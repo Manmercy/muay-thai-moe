@@ -1380,6 +1380,7 @@ function applyResult(G,F,booking){
   const {A,B}=F;const fa=A.f.__base||A.f,fb=B.f.__base||B.f,r=F.result,tier=TIER[booking.tier];
   /* v1.91.217 (Man): regional bouts count now — belt 24 · local 16 · champion series and Naka 36 · Ladda 48; side bouts and dev tests stay unrated */
   const RX=booking.region,rgK=RX&&!RX.side&&!booking.nltest?(RX.nlfinal==="ladda"?48:RX.nlfinal||RX.series!=null||RX.nlleg?36:RX.local?16:24):0;
+  try{const pw=r.win==="A"?fa:r.win==="B"?fb:null;if(pw&&pw.camp==="player"&&!RX&&!booking.beast&&!booking.nltest)vnMine(G,pw,pw===fa?fb:fa,r.type);}catch(e){}
   if((!tier.off||rgK)&&!booking.beast&&!booking.nltest){if(!G.tierStart||G.tierStart.season!==(G.season||1))snapTiers(G);rateBout(G,fa,fb,r.win==="D"?"D":r.win==="A"?"W":"L",booking.tier,rgK);}
   let ret=null;
   for(const [me,op,side] of [[fa,fb,"A"],[fb,fa,"B"]]){
@@ -1445,7 +1446,8 @@ function simNPCWeek(G){
       if((G.season||1)===1&&G.F.ploy.camp==="rival"&&(a.id==="ploy"||b.id==="ploy")&&F.result.win!==(a.id==="ploy"?"A":"B")){
         F.result.win=a.id==="ploy"?"A":"B";F.result.type="Decision win";}
       applyResult(G,F,{tier:st});
-      G.log.push(`[${div}] ${a.name} ${F.result.win==="A"?"Win":F.result.win==="B"?"Loss":"Draw"} ${b.name} (${F.result.type})`);}
+      G.log.push(`[${div}] ${a.name} ${F.result.win==="A"?"Win":F.result.win==="B"?"Loss":"Draw"} ${b.name} (${F.result.type})`);
+      if(F.result.win==="A"||F.result.win==="B")vnFight(G,F.result.win==="A"?a:b,F.result.win==="A"?b:a,F.result.type);}
   }
 }
 function standings(G,div){
@@ -1559,6 +1561,51 @@ function checkCampAwards(G){G.campAwards=Array.isArray(G.campAwards)?G.campAward
   for(const [id,A] of Object.entries(CAMP_AWARDS)){if(G.campAwards.some(x=>x.id===id))continue;let ok=false;try{ok=A.ok(G);}catch(e){}
     if(ok){G.campAwards.push({id,season:G.season||1,week:G.week});got.push(id);}}
   if(got.length){G.newCerts=(G.newCerts||[]).concat(got);}return got;}
+/* v1.91.221 (Man): district camp table + village news ("ข่าวตำบล").
+   A camp = every ranked fighter of one gym; its score is their league points added up. NPC gyms come from the ring surname. */
+const GYM_TIGER="Golden Tiger";
+const gymOf=f=>{if(!f)return "";if(f.camp==="player")return "Sirichai";if(f.gymName)return String(f.gymName).replace(/^ค่าย\s*/,"").trim();if(f.camp==="rival")return GYM_TIGER;const n=String(f.name||""),i=n.indexOf(" ");return i>0?n.slice(i+1):n;};
+function campTable(G){const M={};
+  for(const d of ["A","B"])for(const [id,r] of Object.entries((G.rank&&G.rank[d])||{})){const f=G.F[id];if(!f||f.camp==="free"||f.camp==="quest")continue;
+    const g=gymOf(f);if(!g)continue;const c=M[g]=M[g]||{gym:g,me:false,rival:false,n:0,pts:0,w:0,l:0,d:0,star:null};
+    if(f.camp==="player")c.me=true;if(f.camp==="rival")c.rival=true;c.n++;c.pts+=r.pts||0;c.w+=r.w||0;c.l+=r.l||0;c.d+=r.d||0;if(!c.star||(f.elo||0)>(c.star.elo||0))c.star=f;}
+  return Object.values(M).sort((a,b)=>b.pts-a.pts||b.w-a.w||a.l-b.l||((b.star&&b.star.elo)||0)-((a.star&&a.star.elo)||0)||(a.gym<b.gym?-1:1));}
+const vnPush=(G,t,k)=>{G.vnews=G.vnews||[];if(k&&G.vnews.some(x=>x.k===k))return;G.vnews.unshift({abs:gameWeek(G),t,k:k||null});if(G.vnews.length>10)G.vnews.length=10;};
+const vnThisWeek=G=>(G.vnews||[]).filter(x=>x.abs>=gameWeek(G)-1);
+function vnFight(G,w,l,type){if(!w||!l||vnThisWeek(G).some(x=>x.fx))return;const up=(l.elo||1000)-(w.elo||1000)>=60,ko=/KO|TKO/.test(type||"");
+  if(!up&&!(ko&&(w.camp==="rival"||l.camp==="rival")))return;
+  if(!up&&(G.vnews||[]).some(x=>x.ko===w.id&&gameWeek(G)-x.abs<12))return; /* the same rival's knockouts make the news once every 12 weeks */
+  vnPush(G,up?`Upset! ${w.name} topples ${l.name} despite a big rating gap. The whole ${gymOf(w)} camp partied all night.`:`${w.name} knocks out ${l.name}. The whole crowd is on its feet.`);G.vnews[0].fx=1;if(!up)G.vnews[0].ko=w.id;}
+function vnMine(G,w,l,type){const ko=/KO|TKO/.test(type||""),up=(l.elo||1000)-(w.elo||1000)>=60;if(!ko&&!up)return;
+  if((G.vnews||[]).some(x=>x.mine===w.id&&gameWeek(G)-x.abs<6)||vnThisWeek(G).some(x=>x.mine))return;
+  vnPush(G,up?`${w.name} of Sirichai Camp topples the favorite, ${l.name}! Everyone at the market who backed the favorite has gone very quiet.`:`${w.name} of Sirichai Camp knocks out ${l.name}. The chicken-rice shop by the market already has her photo up.`);G.vnews[0].mine=w.id;}
+const VN_FLAVOR=["{star} of {gym} goes on community radio and reveals she eats two bags of sticky rice before every fight.",
+ "{gym} lands a sponsorship from a famous chicken-rice shop. Their trunks now have a big chicken on the back.",
+ "{gym} repaints its whole ring pink. The trainer says a feng shui master recommended it.",
+ "{star} of {gym} says she'll take on anyone in the district, except on Buddhist holy days.",
+ "{gym} holds a charity run around the reservoir and raises enough for new gloves for the village kids.",
+ "{gym} takes on three new trainees. One of them is Headman Jamnong's grandkid.",
+ "The {gym} trainer wins the last-two-digits lottery prize and treats the whole camp to som tam.",
+ "{star} of {gym} starts a TikTok channel teaching hand wrapping. Seventeen followers so far."];
+function vnFlavor(G,T){const L=T.filter(c=>!c.me&&c.n>0&&c.gym);if(!L.length)return;const r=mulberry32((G.seed||1)*13+gameWeek(G)*977)();const c=L[Math.floor(r*Math.min(L.length,8))];
+  const used=(G.vnews||[]).filter(x=>x.fl!=null).map(x=>x.fl),free=VN_FLAVOR.map((t,i)=>i).filter(i=>!used.includes(i)),k=(free.length?free:VN_FLAVOR.map((t,i)=>i))[Math.floor(r*9973)%(free.length||VN_FLAVOR.length)];
+  const nm=c.star?String(c.star.name).split(" ")[0]:c.gym;vnPush(G,VN_FLAVOR[k].replace("{gym}",c.gym).replace("{star}",nm));G.vnews[0].fl=k;}
+function campTick(G){const T=campTable(G),S=G.season||1,now=gameWeek(G),pos={};T.forEach((c,i)=>{pos[c.gym]=i+1;});
+  const R=G.campRk;if(!R||R.season!==S){G.campRk={season:S,abs:now,prev:{},pos};return;}
+  if(now-R.abs<4||T.length<3)return;const old=R.pos,me=T.find(c=>c.me),my=me?pos[me.gym]:null,mo=me?old[me.gym]:null;
+  if(T[0]&&T[0].pts>0&&old[T[0].gym]!==1)vnPush(G,T[0].me?"Sirichai Camp is number one in the district! Auntie Sri hands out free vegetables across the market.":T[0].gym===GYM_TIGER?"Golden Tiger leads the district camp table. Boss Tiger treats the whole camp to mookata.":`${T[0].gym} takes the lead in the district camp table.`);
+  else if(me&&my<=3&&mo>3)vnPush(G,`Sirichai Camp breaks into the district top 3. The whole subdistrict is talking about it again.`);
+  const rv=T.find(c=>c.gym===GYM_TIGER);if(me&&rv&&my<pos[rv.gym]&&mo>old[rv.gym])vnPush(G,"Sirichai overtakes Golden Tiger in the district table! Boss Tiger's men are spotted spying on training outside the camp.");
+  let big=null;for(const c of T)if(!c.me&&old[c.gym]&&old[c.gym]-pos[c.gym]>=3&&(!big||old[c.gym]-pos[c.gym]>old[big.gym]-pos[big.gym]))big=c;
+  if(big)vnPush(G,`${big.gym} climbs ${old[big.gym]-pos[big.gym]} places in the camp table in just a month.`+(big.star?` ${big.star.name} is on a hot streak`:""));
+  if(!vnThisWeek(G).length)vnFlavor(G,T);
+  G.campRk={season:S,abs:now,prev:old,pos};}
+/* the village headman reads out what the seasons bring — every year */
+function vnSeason(G){const w=G.week+1,S=G.season||1;
+  if(w===(typeof rainWk==="function"?rainWk(G):18)-1)vnPush(G,"📢 Headman Jamnong announces: heavy rain is forecast for next week. Households by the Ping River, move your things up high.","rain"+S);
+  if(w===38)vnPush(G,"📢 Headman Jamnong announces: dust levels are over the limit. No burning leaves, and anyone exercising outdoors, wear a mask.","dust"+S);
+  if(w===44)vnPush(G,"📢 Headman Jamnong announces: hot season is here. Drink plenty of water, and don't panic if you see eggs frying on the roofs.","heat"+S);
+  if(w===41&&ytKey(G)==="elnino")vnPush(G,"📢 Headman Jamnong announces: it's an El Niño year, so the council's water truck will spray the roads every evening. Kids, please don't chase the truck.","nino"+S);}
 function weekFinish(G){if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac.shop)))merchWeek(G);{const A=repFloor(G);if(G.rep>A)G.rep=A+(G.rep-A)*(.96+(G.fac.hall||0)*.01);}repTierCheck(G);if(G.sponsorWk)G.cash+=G.sponsorWk;
   if(ytKey(G)==="sponsor"&&G.yt.acc&&G.week<=40)G.cash+=2000;if(ytKey(G)==="tourist")for(const f of roster(G))f.fatigue=clamp(f.fatigue+1,0,100); /* v1.88 yearly themes */
   if(heatOn(G)&&!coolRoom(G)){for(const f of roster(G))f.fatigue=clamp(f.fatigue+3,0,100);} /* v1.91.217 El Niño */
@@ -1567,6 +1614,7 @@ function weekFinish(G){if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac
   const before=rankSnapshot(G);
   simNPCWeek(G);
   const after=rankSnapshot(G);G.rankMove={A:{},B:{}};
+  try{campTick(G);vnSeason(G);}catch(e){}
   for(const d of ["A","B"])for(const id in after[d]){const b=before[d][id];if(b)G.rankMove[d][id]=b-after[d][id];}
   for(const f of roster(G)){f.morale=clamp(f.morale+G.fac.dorm*1.5,0,100);f.trust=clamp(f.trust+G.fac.dorm*.3,0,100);}
   const inc=classIncome(G),up=upkeep(G),wg=wages(G);

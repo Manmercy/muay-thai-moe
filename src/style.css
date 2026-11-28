@@ -2975,3 +2975,11 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .jmeter .jm-b i{width:12px;height:12px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
 .jmeter .jm-b i.on{background:#ff7aa8;box-shadow:inset 0 0 0 2px #b8325e,inset -3px -3px 0 rgba(0,0,0,.18)}
 .jmeter small{flex-basis:100%;font-size:.72rem;opacity:.85;line-height:1.35}
+/* v1.91.221 camp table + village news */
+.camptbl td:nth-child(3){white-space:nowrap}
+.vnews h3{margin:0 0 6px}
+.vnlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vnlist li{font-size:13px;line-height:1.45;padding:6px 8px;background:rgba(255,255,255,.04);border-left:3px solid var(--gold,#e8b84a)}
+.vnlist small{display:block;opacity:.65;font-size:11px}
+.camptbl small.cmeta{display:block;font-size:11px;opacity:.7;font-weight:400}
+.camptbl td.wld{white-space:nowrap}

@@ -1296,7 +1296,7 @@ EVENTS.push(
   {n:"kati",f:"pout",l:"casual",t:"The bass is so strong the heavy bags are swinging on their own… and we're up at 5 a.m. tomorrow."},
   {n:"coach",t:G=>`${ME(G)}, do we hand out earplugs and sleep, or just go join the party?`},
   {choice:[{t:G=>"Buy earplugs for the whole camp ("+trbB(G,500)+")",fx:G=>{G.cash-=trbC(G,500);},then:[{n:"nar",t:"Everyone sleeps… except Kru Daeng, who takes his earplugs out to listen to his favorite song."}]},
-   {t:"Join the ordination procession",fx:G=>{G.rep+=2;trbRoster(G,f=>{f.fatigue=Math.min(100,f.fatigue+9);f.morale=Math.min(100,f.morale+4);});},then:[
+   {t:"Join the ordination procession",fx:G=>{G.rep+=2;vnPush(G,"A clip of Sirichai's fighters dancing at the head of Auntie Sai's ordination parade passes a hundred shares in the subdistrict group chat.");trbRoster(G,f=>{f.fatigue=Math.min(100,f.fatigue+9);f.morale=Math.min(100,f.morale+4);});},then:[
     {n:"nar",t:"The Sirichai fighters dance at the head of the procession until 1 a.m. Auntie Sai cries happy tears, and the clips go up on the subdistrict group chat."},
     {n:"npc",who:"Auntie Sai",t:"These camp kids dance better than they fight! …Oops, just kidding, they fight great too."}]}]}]},
  {id:"dis_pa",pri:1,look:"casual",when:G=>G.week>=4&&G.cash>=2000,bg:"camp_day",steps:[
@@ -1305,7 +1305,7 @@ EVENTS.push(
   {n:"kati",f:"surprised",l:"casual",t:"It's Sirichai! Si-ri-chai! That's the third time he's said it wrong!"},
   {n:"coach",t:"The whole subdistrict heard it. Ask him to fix it, or let it become a village joke?"},
   {choice:[{t:G=>"Bring the headman coffee and ask for a correction ("+trbB(G,300)+")",fx:G=>{G.cash-=trbC(G,300);G.rep+=1;},then:[{n:"npc",who:"Village Headman Jamnong (loudspeaker)",t:"Correction: it's Sirichai Camp, not Srichai. My apologies. The coffee is delicious, thank you for bringing it."}]},
-   {t:"Let it go, it's funny",fx:G=>{trbRoster(G,f=>{f.morale=Math.min(100,f.morale+3);});},then:[{n:"nar",t:"From then on the camp calls itself 'Team Srichai', and anyone who says the real name has to buy shaved ice."}]}]}]},
+   {t:"Let it go, it's funny",fx:G=>{vnPush(G,"📢 Headman Jamnong announces: congratulations to Sri… Sirichai Camp! Got it right this time.");trbRoster(G,f=>{f.morale=Math.min(100,f.morale+3);});},then:[{n:"nar",t:"From then on the camp calls itself 'Team Srichai', and anyone who says the real name has to buy shaved ice."}]}]}]},
  {id:"dis_monkey",pri:1,look:"casual",when:G=>G.week>=5&&G.cash>=4000,bg:"kitchen",steps:[
   {n:"nar",t:"A troop of monkeys from the mountain temple raids the camp kitchen. Three bunches of bananas for the fighters are gone, the peels laid out in a neat row like an insult."},
   {n:"kati",f:"angry",l:"casual",t:"That one's wearing my towel and sitting on the roof!"},
@@ -1330,7 +1330,7 @@ EVENTS.push(
   {n:"npc",who:"Boy, the TikToker",t:"I've watched three hundred Muay Thai tutorials! I challenge your best fighter! We're live, everyone, smash that heart!"},
   {n:"coach",t:"We don't fight untrained people. Someone gets hurt, it's big trouble. Give him a free class, or let Kati hold pads for him for five minutes?"},
   {choice:[{t:G=>"A free month of classes (waive "+trbB(G,1500)+")",fx:G=>{G.cash-=trbC(G,1500);G.rep+=1;},then:[{n:"nar",t:"Boy never misses a class and livestreams every one. His viewers keep asking where the camp is."}]},
-   {t:"Let Kati hold pads for him for five minutes",fx:G=>{G.rep+=3;const k=G.F.kati;if(k&&k.camp==="player")k.fatigue=Math.min(100,k.fatigue+6);},then:[
+   {t:"Let Kati hold pads for him for five minutes",fx:G=>{G.rep+=3;vnPush(G,"The clip 'TikToker challenges Sirichai Camp, flat on his back in five minutes' hits two hundred thousand views, beating the noodle shop's cat video.");const k=G.F.kati;if(k&&k.camp==="player")k.fatigue=Math.min(100,k.fatigue+6);},then:[
     {n:"nar",t:"Two minutes of full-power kicks. Minute three he slows. Minute four he sits down. Minute five he's flat on his back. The clip gets two hundred thousand views."},
     {n:"npc",who:"Boy, the TikToker",t:"Real… Muay Thai… is this tiring?… I'd like to sign up, please."}]}]}]},
  {id:"dis_sign",pri:1,look:"casual",when:G=>G.week>=10&&G.cash>=5000,bg:"camp_day",steps:[
@@ -1345,7 +1345,7 @@ EVENTS.push(
  {id:"dis_flood",annual:true,pri:2,look:"casual",when:G=>G.week>=rainWk(G)&&G.week<=23&&ytKey(G)!=="flood",bg:"camp_rain",steps:[
   {n:"nar",t:"Late in the rainy season it pours for three days and nights. The Ping River spills into the subdistrict, like every year."},
   {inject:G=>{const L=(G.fac&&G.fac.floodwall)||0;
-   if(L>=2)return [{fx:G=>{G.rep+=1;}},{n:"nar",t:"This time the water stops at the gate. The raised floor and sandbags hold it all back, so the villagers bring their dogs, cats and chickens to shelter in the camp."},{n:"kati",f:"happy",l:"casual",t:"Our camp's become an evacuation center! There's a chicken watching me train!"}];
+   if(L>=2)return [{fx:G=>{G.rep+=1;vnPush(G,"The Ping floods the whole subdistrict, but Sirichai Camp stays bone dry and becomes a shelter for every dog, cat and chicken on the street.");}},{n:"nar",t:"This time the water stops at the gate. The raised floor and sandbags hold it all back, so the villagers bring their dogs, cats and chickens to shelter in the camp."},{n:"kati",f:"happy",l:"casual",t:"Our camp's become an evacuation center! There's a chicken watching me train!"}];
    if(L>=1)return [{fx:G=>{G.cash-=trbC(G,2000);}},{n:"nar",t:G=>"The water only reaches the ankles. The sandbag wall saved a lot. Cleaning up costs just "+trbB(G,2000)+""},{n:"coach",t:"Raise the floor one more level and the water won't get in next year."}];
    return [inCamp(G,"mali")?{n:"mali",f:"sad",l:"casual",t:"Mali's gloves floated away! …Oh, there's a fish swimming into the camp!"}:{n:"kati",f:"sad",l:"casual",t:"The training mats floated over to the door! …Oh, there's a fish swimming in the camp!"},
     {n:"coach",t:G=>`${ME(G)}, the water's knee-deep in camp again and the villagers' houses are flooded too. Do we take the kids to help them first, or rush to fix our camp?`},
