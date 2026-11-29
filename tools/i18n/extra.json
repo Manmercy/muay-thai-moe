@@ -23865,5 +23865,9 @@
  "เลือกจำนวน": "Pick a quantity",
  "แถบบนสุดบอกจำนวนของเทียบกับความจุคลัง · ตัวเลขมุมช่องคือของที่มี <b class=\"pos\">+เขียว</b> = กำลังมาส่ง <b class=\"neg\">−แดง</b> = พรีออเดอร์ที่ค้างส่ง": "The top bar shows stock against stockroom capacity · the number in each slot is what you have, <b class=\"pos\">+green</b> = arriving, <b class=\"neg\">−red</b> = pre-orders owed",
  "ดูของในคลัง": "Check your stock",
- "<button class=\"linkbtn ihelp\" data-act=\"merchhelp\">❔ วิธีใช้คลังสินค้า</button>": "<button class=\"linkbtn ihelp\" data-act=\"merchhelp\">❔ How the stockroom works</button>"
+ "<button class=\"linkbtn ihelp\" data-act=\"merchhelp\">❔ วิธีใช้คลังสินค้า</button>": "<button class=\"linkbtn ihelp\" data-act=\"merchhelp\">❔ How the stockroom works</button>",
+ " ย้ายไปรวมกับหนี้ค่าย ผ่อนเดือนละ 5,000 เหมือนเดิม · ค่ายได้เงินสำรอง ฿5,000 ไว้ตั้งหลัก": " is added to the camp debt, still paid 5,000 a month · the camp gets a ฿5,000 float to steady itself",
+ "ครูแดงไปคุยกับเจ้าหนี้ให้ ยอดที่ติดลบ ฿": "Kru Daeng talked the creditors round: the shortfall of ฿",
+ " สัปดาห์ ถ้ายังติดลบ ครูแดงจะไปขอยืดหนี้ให้ ยอดติดลบจะรวมเข้ากับหนี้ค่าย": " weeks. If it stays negative, Kru Daeng will ask the creditors for more time and the shortfall joins the camp debt",
+ "สบาย ๆ: คู่แข่งพัฒนาช้าลง รายได้มากขึ้น บาดเจ็บน้อยลง ไม่มีล้มละลาย เหมาะกับคนอยากเล่นเนื้อเรื่อง": "Relaxed: rivals grow slower, more income, fewer injuries, no bankruptcy. Best if you are here for the story"
 }
