@@ -2215,7 +2215,9 @@ EVENTS.push(
 // ===== v1.54: Ploy — hard to win over. Needs bond 60+, at least one official win over her, and year 3 (or year 2 with bond 70+) =====
 const ployRival=G=>G.F.ploy&&G.F.ploy.camp==="rival";
 const ployBeaten=G=>((G.h2h||{}).ploy||{}).w>0;
-const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&(G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70));
+const ployWins=G=>((G.h2h||{}).ploy||{}).w||0;
+/* v1.91.228 (Man): a manager's road to Ploy too — she respects whoever beats her; three official wins over her open the same injury arc without the bond route (from year 2) */
+const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&((G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70))||ployWins(G)>=3&&(G.season||1)>=2);
 const pv=G=>(G.flags||{}).ployV||0;
 EVENTS.push(
  {id:"ploy_respect",look:"fight",bg:"ring",when:G=>(G.season||1)>=2&&G.week>=8&&ployRival(G)&&G.F.ploy.met&&(G.F.ploy.bond||0)>=50&&!ployBeaten(G),steps:[
@@ -2374,7 +2376,7 @@ const prodCount=(G,a)=>{G.flags=G.flags||{};const P=G.flags.prodN=G.flags.prodN|
 const byMet=G=>prodN(G,"fah")+prodN(G,"mali");
 EVENTS.push(
  {id:"by_leave",pri:3,look:"casual",bg:"night",when:G=>!!(G.prodigy&&G.prodigy.B&&G.F[G.prodigy.B])&&!byFree(G)&&(G.season||1)>=2&&G.flags.fahJoinedAbs!=null
-    &&((byMet(G)>=2||G.seen.prod_result_fah)&&absWeek(G)>=((G.flags.prodLast||0)+2)||absWeek(G)>=G.flags.fahJoinedAbs+40),steps:[
+    &&(byMet(G)>=3&&absWeek(G)>=G.flags.fahJoinedAbs+20&&absWeek(G)>=((G.flags.prodLast||0)+2)||absWeek(G)>=G.flags.fahJoinedAbs+52),steps:[ /* v1.91.228 (Man): "Baiyok left before I knew who she was" — she now needs three meetings in the ring and at least 20 weeks after her debut (a year at most) */
   {n:"nar",t:"ข่าวสะพัดทั้งตลาดตั้งแต่เช้า ใบหยกเดินออกจากค่ายพยัคฆ์ทองกลางวงซ้อม ทิ้งชุดดำขลิบทองพับไว้บนเวที"},
   {n:"npc",who:"เถ้าแก่เสือ ค่ายพยัคฆ์ทอง",t:"(ให้สัมภาษณ์หน้าค่าย) เด็กที่ผมเลี้ยงมากับมือ… ออกไปแล้วก็ห้ามใช้ชื่อพยัคฆ์ทองอีก ไม่มีค่ายไหนกล้ารับหรอก"},
   {n:"nar",t:"คืนนั้นฝนปรอย มีคนยืนอยู่ใต้ไฟหน้าประตูค่ายศิริชัย ผมสีเงินมัดสูง ชุดขาวทั้งชุด ถือกระเป๋านวมใบเดียว"},

@@ -7758,7 +7758,9 @@ EVENTS.push(
 // ===== v1.54: Ploy — hard to win over. Needs bond 60+, at least one official win over her, and year 3 (or year 2 with bond 70+) =====
 const ployRival=G=>G.F.ploy&&G.F.ploy.camp==="rival";
 const ployBeaten=G=>((G.h2h||{}).ploy||{}).w>0;
-const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&(G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70));
+const ployWins=G=>((G.h2h||{}).ploy||{}).w||0;
+/* v1.91.228 (Man): a manager's road to Ploy too — she respects whoever beats her; three official wins over her open the same injury arc without the bond route (from year 2) */
+const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&((G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70))||ployWins(G)>=3&&(G.season||1)>=2);
 const pv=G=>(G.flags||{}).ployV||0;
 EVENTS.push(
  {id:"ploy_respect",look:"fight",bg:"ring",when:G=>(G.season||1)>=2&&G.week>=8&&ployRival(G)&&G.F.ploy.met&&(G.F.ploy.bond||0)>=50&&!ployBeaten(G),steps:[
@@ -7917,7 +7919,7 @@ const prodCount=(G,a)=>{G.flags=G.flags||{};const P=G.flags.prodN=G.flags.prodN|
 const byMet=G=>prodN(G,"fah")+prodN(G,"mali");
 EVENTS.push(
  {id:"by_leave",pri:3,look:"casual",bg:"night",when:G=>!!(G.prodigy&&G.prodigy.B&&G.F[G.prodigy.B])&&!byFree(G)&&(G.season||1)>=2&&G.flags.fahJoinedAbs!=null
-    &&((byMet(G)>=2||G.seen.prod_result_fah)&&absWeek(G)>=((G.flags.prodLast||0)+2)||absWeek(G)>=G.flags.fahJoinedAbs+40),steps:[
+    &&(byMet(G)>=3&&absWeek(G)>=G.flags.fahJoinedAbs+20&&absWeek(G)>=((G.flags.prodLast||0)+2)||absWeek(G)>=G.flags.fahJoinedAbs+52),steps:[ /* v1.91.228 (Man): "Baiyok left before I knew who she was" — she now needs three meetings in the ring and at least 20 weeks after her debut (a year at most) */
   {n:"nar",t:"ข่าวสะพัดทั้งตลาดตั้งแต่เช้า ใบหยกเดินออกจากค่ายพยัคฆ์ทองกลางวงซ้อม ทิ้งชุดดำขลิบทองพับไว้บนเวที"},
   {n:"npc",who:"เถ้าแก่เสือ ค่ายพยัคฆ์ทอง",t:"(ให้สัมภาษณ์หน้าค่าย) เด็กที่ผมเลี้ยงมากับมือ… ออกไปแล้วก็ห้ามใช้ชื่อพยัคฆ์ทองอีก ไม่มีค่ายไหนกล้ารับหรอก"},
   {n:"nar",t:"คืนนั้นฝนปรอย มีคนยืนอยู่ใต้ไฟหน้าประตูค่ายศิริชัย ผมสีเงินมัดสูง ชุดขาวทั้งชุด ถือกระเป๋านวมใบเดียว"},
@@ -10269,7 +10271,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.228";
+const VERSION="1.91.229";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -11119,8 +11121,8 @@ function joinMeter(f){if(!f||f.camp!=="rival"||!["fah","ploy"].includes(f.id)||t
     if(tr&&b>=40){n=3;h=wait?"ฟ้ารอให้ค่ายเราพร้อมก่อน อย่าลืมเตรียมเงินไว้":G.week<10?"ฟ้ามีเรื่องอยากคุย น่าจะหลังช่วงต้นปีนี้":"ฟ้าน่าจะมาหาเร็ว ๆ นี้ เตรียมเงินไว้ด้วยนะ";}
     return {n,h};}
   const beat=ployBeaten(G),v=(G.flags||{}).ployV||0;let n=1,h="พลอยยอมรับแค่คนที่ชนะเธอได้บนเวที";
-  if(beat){n=2;h="แพ้ครั้งนั้นทำให้พลอยเริ่มมองค่ายเราใหม่ สนิทกันมากกว่านี้อีก";}
-  if(beat&&b>=60){h=ployOpen(G)?"มีบางอย่างกำลังจะเกิดกับพลอย…":"ใจพลอยเริ่มเปิดแล้ว แต่ยังต้องใช้เวลาอีกสักพัก";n=ployOpen(G)?3:2;}
+  if(beat){n=2;h=ployWins(G)>=2?"พลอยเริ่มยอมรับค่ายเรา สนิทกันมากขึ้น หรือชนะเธอบนเวทีอีกสักครั้ง":"แพ้ครั้งนั้นทำให้พลอยเริ่มมองค่ายเราใหม่ สนิทกันมากขึ้น หรือชนะเธอบนเวทีอีก";}
+  if(beat&&(b>=60||ployWins(G)>=3)){h=ployOpen(G)?"มีบางอย่างกำลังจะเกิดกับพลอย…":"ใจพลอยเริ่มเปิดแล้ว แต่ยังต้องใช้เวลาอีกสักพัก";n=ployOpen(G)?3:2;}
   if(v>=1){n=3;h=v>=3?"พลอยน่าจะมีเรื่องสำคัญจะบอก":"ไปเยี่ยมพลอยระหว่างพักฟื้นบ่อย ๆ นะ";}
   if(v>=3)n=4;return {n,h};}
 function joinMeterHTML(f){const m=joinMeter(f);if(!m)return "";
@@ -17810,7 +17812,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="5f3cdc19ca";
+var B="dd9dff662d";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.228";
+const VERSION="1.91.229";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -849,8 +849,8 @@ function joinMeter(f){if(!f||f.camp!=="rival"||!["fah","ploy"].includes(f.id)||t
     if(tr&&b>=40){n=3;h=wait?"ฟ้ารอให้ค่ายเราพร้อมก่อน อย่าลืมเตรียมเงินไว้":G.week<10?"ฟ้ามีเรื่องอยากคุย น่าจะหลังช่วงต้นปีนี้":"ฟ้าน่าจะมาหาเร็ว ๆ นี้ เตรียมเงินไว้ด้วยนะ";}
     return {n,h};}
   const beat=ployBeaten(G),v=(G.flags||{}).ployV||0;let n=1,h="พลอยยอมรับแค่คนที่ชนะเธอได้บนเวที";
-  if(beat){n=2;h="แพ้ครั้งนั้นทำให้พลอยเริ่มมองค่ายเราใหม่ สนิทกันมากกว่านี้อีก";}
-  if(beat&&b>=60){h=ployOpen(G)?"มีบางอย่างกำลังจะเกิดกับพลอย…":"ใจพลอยเริ่มเปิดแล้ว แต่ยังต้องใช้เวลาอีกสักพัก";n=ployOpen(G)?3:2;}
+  if(beat){n=2;h=ployWins(G)>=2?"พลอยเริ่มยอมรับค่ายเรา สนิทกันมากขึ้น หรือชนะเธอบนเวทีอีกสักครั้ง":"แพ้ครั้งนั้นทำให้พลอยเริ่มมองค่ายเราใหม่ สนิทกันมากขึ้น หรือชนะเธอบนเวทีอีก";}
+  if(beat&&(b>=60||ployWins(G)>=3)){h=ployOpen(G)?"มีบางอย่างกำลังจะเกิดกับพลอย…":"ใจพลอยเริ่มเปิดแล้ว แต่ยังต้องใช้เวลาอีกสักพัก";n=ployOpen(G)?3:2;}
   if(v>=1){n=3;h=v>=3?"พลอยน่าจะมีเรื่องสำคัญจะบอก":"ไปเยี่ยมพลอยระหว่างพักฟื้นบ่อย ๆ นะ";}
   if(v>=3)n=4;return {n,h};}
 function joinMeterHTML(f){const m=joinMeter(f);if(!m)return "";

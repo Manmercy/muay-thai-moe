@@ -849,8 +849,8 @@ function joinMeter(f){if(!f||f.camp!=="rival"||!["fah","ploy"].includes(f.id)||t
     if(tr&&b>=40){n=3;h=wait?"Fah is waiting for our camp to be ready. Don't forget to save some money":G.week<10?"Fah wants to talk — probably after the early part of the year":"Fah will probably come by soon. Have some money ready";}
     return {n,h};}
   const beat=ployBeaten(G),v=(G.flags||{}).ployV||0;let n=1,h="Ploy only respects someone who beats her in the ring";
-  if(beat){n=2;h="That loss made Ploy look at our camp differently. Grow closer still";}
-  if(beat&&b>=60){h=ployOpen(G)?"Something is about to happen to Ploy…":"Ploy is opening up, but it will take a little more time";n=ployOpen(G)?3:2;}
+  if(beat){n=2;h=ployWins(G)>=2?"Ploy is starting to accept our camp. Grow closer, or beat her in the ring once more":"That loss made Ploy look at our camp differently. Grow closer, or beat her in the ring again";}
+  if(beat&&(b>=60||ployWins(G)>=3)){h=ployOpen(G)?"Something is about to happen to Ploy…":"Ploy is opening up, but it will take a little more time";n=ployOpen(G)?3:2;}
   if(v>=1){n=3;h=v>=3?"Ploy seems to have something important to tell you":"Visit Ploy often while she recovers";}
   if(v>=3)n=4;return {n,h};}
 function joinMeterHTML(f){const m=joinMeter(f);if(!m)return "";
