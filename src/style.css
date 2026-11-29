@@ -2958,3 +2958,13 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .mhi{font-size:22px;flex:none}
 .ihelp{align-self:flex-end;font-size:13px}
 .gatebtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}.gatebtns .btn{flex:1 1 180px}
+/* v1.91.225: camp fame ladder */
+.replad{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+.replad .rl{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18);opacity:.62}
+.replad .rl.got{opacity:1;border-color:rgba(242,193,78,.45)}
+.replad .rl.cur{border-color:#f2c14e;background:rgba(242,193,78,.14);box-shadow:0 0 0 2px rgba(242,193,78,.25)}
+.replad .rl>b{min-width:2.2em;text-align:center;color:#f2c14e}
+.replad .rl span{display:flex;flex-direction:column;flex:1;min-width:0}
+.replad .rl i{font-style:normal;font-weight:700}
+.replad .rl small{opacity:.8;font-size:.78rem}
+.replad .rl em{font-style:normal;font-size:.7rem;font-weight:800;color:#1b1626;background:#f2c14e;padding:2px 6px}

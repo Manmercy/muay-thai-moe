@@ -385,7 +385,7 @@ const EVENTS=[
   {n:"nar",t:"A gold van parks outside. The side reads 'Three-Headed Elephant Muay Oil'"},
   {n:"npc",who:"Company rep",t:G=>`${ME(G)}, our company would like to be the camp's regular sponsor, 1,500 baht a week. All we ask is that your fighters use our boxing liniment before they fight`},
   {n:"rin",f:"happy",l:"casual",t:"The contract is good. I read all 14 pages. Nothing odd, except the smell of the oil"},
-  {inject:G=>{G.sponsorWk=1500;return [{n:"nar",t:"The camp gains a regular sponsor: ฿1,500 every week"}];}}]},
+  {inject:G=>{G.sponsorWk=Math.max(G.sponsorWk||0,1500);return [{n:"nar",t:"The camp gains a regular sponsor: ฿1,500 every week"}];}}]},
  {id:"fame60",look:"casual",when:G=>G.rep>=60,bg:"camp",steps:[
   {n:"nar",t:"Monday morning, a big carved sign arrives: 'Outstanding Muay Thai Camp of the Province'. The district chief cuts the ribbon himself"},
   {n:"coach",t:G=>`Grandpa Chai always dreamed of this sign. ${ME(G)} made that dream come true`},
