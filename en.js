@@ -1142,13 +1142,13 @@ const CAMP_ACTIONS={
   rest:{name:"Camp day off (no activity)",desc:"Free, everyone rests, fatigue −4",cost:0},
   // v1.68: minigames live inside camp activities — play it yourself, or skip for an average result
   drum:{name:"Bag kicks to the khong khaek drum",desc:"Rhythm minigame · kick/punch, morale, stardust",skip:"Kick/punch +0.1 · morale +3 · ✦ +2",cost:0,mg:"bag"},
-  somtam:{name:"Help at Auntie Taew's som tam stall",desc:"Rhythm minigame · pay, fame, stardust",skip:"Earn ฿550 · morale +3 · ✦ +1",cost:0,mg:"somtam",hidden:true},/* v1.69: now arrives as a job letter; kept so old saves still resolve its name */
+  somtam:{w1:2,name:"Help at Auntie Taew's som tam stall",desc:"Rhythm minigame · pay, fame, stardust",skip:"Earn ฿550 · morale +3 · ✦ +1",cost:0,mg:"somtam",hidden:true},/* v1.69: now arrives as a job letter; kept so old saves still resolve its name */
   class:{name:"Special Sunday class",desc:"+฿1,000 but fighters help teach, fatigue +6",cost:0},
   promo:{name:"Promote the camp online",desc:"Fame +0.6",cost:1000},
-  run:{name:"Camp 100 m sprint",desc:"Running minigame · speed/stamina, morale, stardust",skip:"Speed +0.05 · morale +3 · ✦ +1",cost:0,mg:"run"},
+  run:{w1:3,name:"Camp 100 m sprint",desc:"Running minigame · speed/stamina, morale, stardust",skip:"Speed +0.05 · morale +3 · ✦ +1",cost:0,mg:"run"},
   live:{name:"Camp Merch Live",desc:"Live minigame · profit from sales, fame, stardust",skip:"Earn ฿600 · ✦ +1",cost:0,mg:"live"},
-  repair:{name:"Fix up the camp together",desc:"Camp looks better, morale +3",cost:1500},
-  merit:{name:"Morning alms offering",desc:"Everyone's morale +5, trust +1",cost:300},
+  repair:{w1:4,name:"Fix up the camp together",desc:"Camp looks better, morale +3",cost:1500},
+  merit:{w1:5,name:"Morning alms offering",desc:"Everyone's morale +5, trust +1",cost:300},
   // v1.13: more activities unlock as the camp's name grows
   clip:{name:"Post training clips on social",desc:"Fame +0.9 · fatigue +3",cost:500,rep:10},
   spar:{name:"In-camp sparring night",desc:"Everyone EXP +25 · fatigue +8",cost:0,rep:16},
@@ -1166,7 +1166,8 @@ const CAMP_ACTIONS={
   mask:{name:"Hand out dust masks to the neighbours",desc:"Fame +1.5 · morale +2 (PM2.5 weeks only)",cost:3000,yt:"pm25"},
   waikhru:{name:"Wai khru ceremony at the shrine",desc:"Everyone's morale +8 · trust +2 · fame +1",cost:3000,fac:["shrine",1]},
 };
-const campActLocked=(G,a)=>a.yt&&!ytIn(G,a.yt)?"PM2.5 weeks only":a.rep&&G.rep<a.rep?`Fame ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` level ${a.fac[1]}`:""}`:"";
+/* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
+const campActLocked=(G,a)=>a.w1&&(G.season||1)===1&&G.week<a.w1?`Opens week ${a.w1}`:a.yt&&!ytIn(G,a.yt)?"PM2.5 weeks only":a.rep&&G.rep<a.rep?`Fame ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` level ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||G.cash<A.cost||campActLocked(G,A))return null;G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="Everyone gets a breather, fatigue drops a little";}
   if(k==="class"){G.cash+=1000;R.forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100));note="Extra ฿1,000, fighters a little more tired";}
@@ -1939,17 +1940,18 @@ const COACH={name:"Coach Daeng",color:"#c98a5a"};
 const UNLOCK={blood:15,bday:15,hobby:15,personality:25,story:45,likesAll:55,dislikesAll:70,secret:80};
 
 // ---------- DATES ----------
+/* v1.91.225 (Man): six openings per everyday date spot so a year of hangouts rarely repeats */
 const ACTIVITIES={
-  eat:{name:"Khao soi at Auntie Daeng's",cost:200,bg:"food",intro:["Auntie Daeng's khao soi shop is packed like every evening; you can smell the roasted chili from down the street","Auntie Daeng calls out from the door: \"Oh! The Sirichai crew is here. Your usual table, dear\""]},
-  market:{name:"Saturday night market stroll",cost:300,bg:"night_north",intro:["The walking street glows with orange lights, the sound of a seung and the smell of grilled food drifting by","The market is extra busy tonight; a busking band is playing at the head of the street"]},
-  temple:{name:"Making merit at the temple near camp",cost:0,bg:"temple",intro:["The temple grounds are calm; only the wind chimes on the chapel eaves can be heard","The sun has just set; candlelight in the hall glints off the golden Buddha"]},
-  cafe:{name:"Cafe and fight replays",cost:250,bg:"cafe",intro:["A tiny alley cafe with plugs at every table, perfect for long fight-tape sessions","The smell of light-roast coffee drifts by; the shop TV plays Muay Thai on mute"]},
-  river:{name:"Evening bike ride along the river",cost:100,bg:"river",intro:["A cool breeze blows along the riverside bike path as the sky turns orange","Kids chase each other on the bank; someone is fishing under the bridge"]},
-  jog:{name:"Morning run around the reservoir",cost:0,bg:"river_dawn",intro:["Mist still hangs over the reservoir; running shoes thud on the dirt path in rhythm","Dawn is just breaking; the patongo uncle is heating his wok for the runners"]},
-  cat:{name:"Feed the cats behind the temple",cost:0,bg:"temple",intro:["Five tabby cats wait by the monks' quarters as if they know the time","A fat orange cat rolls on a haystack behind the temple and jumps up at the sound of a snack bag"]},
-  stars:{name:"Stargaze on the camp roof",cost:0,bg:"night",campOnly:true,intro:["All the camp lights are off; on the tin roof there's just a cool breeze and a sky full of stars","An old mat spread on the roof, a thermos of hot tea beside it"]},
-  cook:{name:"Make som tam together at camp",cost:0,bg:"camp_day",campOnly:true,intro:["Grandpa Chai's big wooden mortar comes out of the kitchen; the pounding echoes down the whole lane","Two papayas from the tree behind camp are being shredded into strips"]},
-  spar:{name:"One-on-one extra training",cost:0,bg:"camp",campOnly:true,intro:["Classes are done; only the fan and a still-swinging heavy bag remain","The gym lights are half on, just enough to see shadows on the ring"]},
+  eat:{name:"Khao soi at Auntie Daeng's",cost:200,bg:"food",intro:["Auntie Daeng's khao soi shop is packed like every evening; you can smell the roasted chili from down the street","Auntie Daeng calls out from the door: \"Oh! The Sirichai crew is here. Your usual table, dear\"","The rain has just stopped; Auntie Daeng's tin roof still drips, so the roadside table is free.","The big curry pot is bubbling; Auntie Daeng ladles in the biggest drumstick without being asked.","Three of the camp's morning students are eating there; they all stand up to wai at once.","The shop TV is on the district boxing news; Auntie Daeng turns it up the moment Sirichai is mentioned."]},
+  market:{name:"Saturday night market stroll",cost:300,bg:"night_north",intro:["The walking street glows with orange lights, the sound of a seung and the smell of grilled food drifting by","The market is extra busy tonight; a busking band is playing at the head of the street","The grilled-squid stall at the corner has a long queue; sweet sauce smell drifts down the market.","A scarf seller calls out in rhythm like a song; people walking past laugh all down the row.","Someone has a small speaker going and a circle of aunties is dancing bas lob in the square.","A pop-up mookata stall has tables all over the pavement, smoke rising under the fairy lights."]},
+  temple:{name:"Making merit at the temple near camp",cost:0,bg:"temple",intro:["The temple grounds are calm; only the wind chimes on the chapel eaves can be heard","The sun has just set; candlelight in the hall glints off the golden Buddha","The old monk sweeping by the gate smiles and just points toward the donation box.","Bodhi leaves drift down one by one; two temple boys race to sweep them into a basket.","Evening chanting has started; the prayers hum softly from the sermon hall.","Incense drifts with the smell of jasmine from the garland stall by the temple wall."]},
+  cafe:{name:"Cafe and fight replays",cost:250,bg:"cafe",intro:["A tiny alley cafe with plugs at every table, perfect for long fight-tape sessions","The smell of light-roast coffee drifts by; the shop TV plays Muay Thai on mute","The barista knows the Sirichai order by now and sets the cups down before anyone asks.","A light rain outside fogs the window; inside there's only the coffee grinder.","The window table is free; afternoon sun hits the tablet screen so you shift the chairs.","The owner has stuck a camp fight poster by the counter, signed in marker."]},
+  river:{name:"Evening bike ride along the river",cost:100,bg:"river",intro:["A cool breeze blows along the riverside bike path as the sky turns orange","Kids chase each other on the bank; someone is fishing under the bridge","A line of egrets skims low over the water; the last light stretches across the river.","Only one coconut stall is open by the path; the old man waves you over.","A long-tail boat roars past, the engine echoing round the bend.","The wind messes your hair; the tyres crunch dry leaves the whole way."]},
+  jog:{name:"Morning run around the reservoir",cost:0,bg:"river_dawn",intro:["Mist still hangs over the reservoir; running shoes thud on the dirt path in rhythm","Dawn is just breaking; the patongo uncle is heating his wok for the runners","The reservoir gate guard counts laps out loud, so nobody dares cut one short.","A group of aunties is doing aerobics by the water to remixed luk thung.","Dew still on the grass; your shoes are soaked within the first hundred metres.","Two temple dogs run along for half a lap, then sit at the finish like judges."]},
+  cat:{name:"Feed the cats behind the temple",cost:0,bg:"temple",intro:["Five tabby cats wait by the monks' quarters as if they know the time","A fat orange cat rolls on a haystack behind the temple and jumps up at the sound of a snack bag","Three kittens poke out of a box under the pavilion and mew all at once.","A black cat sits still on the temple wall, watching the snack bag like it's doing sums.","A young novice brings a bowl of rice too and says every cat has a name.","The same ginger cat remembers you and rubs your legs before even looking at the food."]},
+  stars:{name:"Stargaze on the camp roof",cost:0,bg:"night",campOnly:true,intro:["All the camp lights are off; on the tin roof there's just a cool breeze and a sky full of stars","An old mat spread on the roof, a thermos of hot tea beside it","Not a cloud tonight; Doi Suthep is a black shape against the sky.","Frogs call from the ditch behind the camp, between far-off cars.","Chiang Mai's lights glow at the edge of the sky; the stars overhead are brighter than you'd think.","Grandpa's old blanket came up too; it still smells faintly of balm."]},
+  cook:{name:"Make som tam together at camp",cost:0,bg:"camp_day",campOnly:true,intro:["Grandpa Chai's big wooden mortar comes out of the kitchen; the pounding echoes down the whole lane","Two papayas from the tree behind camp are being shredded into strips","A fistful of chillies from the pot by the gate — how hot it ends up is anyone's guess.","Kru Daeng sniffs, says it needs more fish sauce and adds it himself without asking.","Hot sticky rice steams in its basket; the evening students start hovering.","Little tomatoes and long beans from the morning market wait in the basin."]},
+  spar:{name:"One-on-one extra training",cost:0,bg:"camp",campOnly:true,intro:["Classes are done; only the fan and a still-swinging heavy bag remain","The gym lights are half on, just enough to see shadows on the ring","The ring floor is still warm from the evening class; boxing liniment hangs in the air.","Grandpa's old pads come down off the wall — cracked leather, still solid.","A cool breeze slips through the wooden walls; a line of hand wraps flutters on the rack.","The old round timer runs two seconds slow; Kru Daeng says it's been like that since Grandpa's day."]},
 };
 // v1.88: date spots that open with the heart level (♥Lv.12 / 14 / 17) — content only, no gameplay effect
 Object.assign(ACTIVITIES,{
@@ -7279,7 +7281,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.223";
+const VERSION="1.91.225";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -7772,8 +7774,12 @@ function coachTips(force){const T=[],R=roster(G);if(!coachOn()&&!force)return T;
   if(dmOfferOn(G))T.push({p:8,t:"A promoter invites us to an 8-fighter cross-division Death Match, all fought this week. The champion takes ฿40,000!",act:{k:"tab",v:"fights",label:"See offers"}});
   if(!G.campUsed)T.push({p:3,t:"No camp activity chosen this week",act:{k:"campacts",label:"Choose activity"}});
   if(!G.freeUsed)T.push({p:2,t:"Don't forget free time with your fighters. Bond helps morale",act:{k:"tab",v:"people",label:"See characters"}});
-  if(G.flags.maliRecruit&&G.F.mali.camp==="free")T.push({p:6,t:"Mali is ready to sign",act:{k:"tab",v:"camp",sub:"staff",label:"Go sign"}});
-  if(G.flags.rinRecruit&&G.F.rin.camp==="free")T.push({p:6,t:"Rin is ready to sign",act:{k:"tab",v:"camp",sub:"staff",label:"Go sign"}});
+  /* v1.91.225 (Man): a player sitting on cash gets nudged to grow the camp — sign who is waiting, then upgrade */
+  {const buf=Math.max(0,-weeklyNet(G))*8+10000;
+   for(const id of ["mali","rin"])if(G.flags[id+"Recruit"]&&G.F[id]&&G.F[id].camp==="free"){const f=G.F[id],ok=G.cash>=(f.fee||0)+buf;
+     T.push({p:ok?8:6,t:ok?`You can afford to sign ${f.name} now (fee ${fmt(f.fee||0)} · wage ${fmt(f.wage||0)}/week). One more fighter = more fights, more purses and more story`:`${f.name} is ready to sign — save up the signing fee of ${fmt(f.fee||0)}`,act:{k:"tab",v:"camp",sub:"staff",label:"Go sign"}});}
+   const ups=Object.keys(FACILITIES).filter(k=>k!=="shop"&&(G.fac[k]||0)<facMax(G,k)&&!facLocked(G,k)&&FACILITIES[k].cost[G.fac[k]||0]<=G.cash-buf).sort((a,b)=>FACILITIES[a].cost[G.fac[a]||0]-FACILITIES[b].cost[G.fac[b]||0]);
+   if(ups.length&&G.cash>=30000&&facTotal(G)<6){const k=ups[0];T.push({p:5,t:`You have ${fmt(G.cash)} to spare — how about a camp upgrade, like ${FACILITIES[k].name} (${fmt(FACILITIES[k].cost[G.fac[k]||0])}) — the more you upgrade, the higher the camp level`,act:{k:"tab",v:"camp",sub:"fac",label:"Upgrade"}});}}
   if(R.some(f=>!f.injury&&!trLocked(f)))T.push({p:4,t:"Some fighters haven't confirmed this week's training",act:{k:"tab",v:"train",label:"Go to training"}});
   // v1.21: once everything is handled, say so instead of repeating old advice
   if(!T.length&&!weekTodo().length)T.push({p:1,t:pickDone(),act:{k:"endweek",label:"End week"}});
@@ -7840,7 +7846,7 @@ function homeHTML(){const R=roster(G);
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng · what to do this week</b>${tutorialHTML()}</div><button class="xbtn" data-act="hideguide" aria-label="Hide this week's tips">✕</button></section>`;}
   else if(coachOn()&&G.guideHidden!==G.week){const T=coachTips();const i=UI.tipIdx%T.length;const t=T[i];
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng</b><p>${esc(t.t)}</p>
-      <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}">${t.act.label}</button>`:""}${T.length>1?`<button class="btn sm" data-act="tipnext">Next ${i+1}/${T.length} ▸</button>`:""}</div></div>
+      <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}${T.length>1?`<button class="btn sm" data-act="tipnext">Next ${i+1}/${T.length} ▸</button>`:""}</div></div>
       <button class="xbtn" data-act="hideguide" aria-label="Hide this week's tips">✕</button></section>`;}
   // v1.39: while Kru Daeng is on leave, Kati "runs" the camp and it shows
   if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week&&rinIn()){const T=coachTips(true).filter(t=>t.p>=4);const t=T.length?T[G.week%Math.min(2,T.length)]:null;
@@ -8442,7 +8448,7 @@ function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
    ${sc?`<div class="planbars">${Object.entries(A.rates).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="bar"><span>${PLANS[k].name}</span><i style="--v:${pct(x)}%;--bc:${k===A.best?"var(--gold)":"var(--blue)"}"></i><b class="num">${pct(x)}%</b></div>`).join("")}</div>`:`<p class="meta">Scout the tape to see the favorable plan</p>`}
    <p class="meta">Week ${o.week} · ${(o.tierName||TIER[o.tier].name)} · purse ${fmt(o.lose)} · win bonus ${fmt(o.win-o.lose)}</p>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
-function actNear(a){let s=0;if(a.rep)s+=Math.max(0,a.rep-G.rep)*2;if(a.week)s+=Math.max(0,a.week-G.week);if(a.fac)s+=20;if(a.lv)s+=15;return s;}
+function actNear(a){let s=0;if(a.w1&&(G.season||1)===1)s+=Math.max(0,a.w1-G.week);if(a.rep)s+=Math.max(0,a.rep-G.rep)*2;if(a.week)s+=Math.max(0,a.week-G.week);if(a.fac)s+=20;if(a.lv)s+=15;return s;}
 function campActsHTML(){const pk=UI.modal.pick;if(pk){const a=CAMP_ACTIONS[pk];return `<h2>Confirm activity?</h2><div class="px confirm"><b>${a.name}</b><p class="meta">${a.desc}${a.cost?` · cost ${fmt(a.cost)}`:""}</p><p class="meta">One per week</p>${a.mg?`<p class="meta">Play the minigame yourself for a skill-based result · or skip for an average one: ${a.skip}</p>`:""}</div><div class="mfoot"><button class="btn ghost" data-act="campback">Back</button>${a.mg?`<button class="btn" data-act="campok">Skip (average result)</button><button class="btn primary" data-act="campmg">${JOY_PX} Play it</button>`:`<button class="btn primary" data-act="campok">Confirm</button>`}</div>`;}
   // v1.23: locked activities stay hidden except the next one to open, so the list stays short
   const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),open=all.filter(([k,a])=>!campActLocked(G,a)),lockd=all.filter(([k,a])=>campActLocked(G,a));
@@ -8978,11 +8984,10 @@ const COMM={fb:"https://www.facebook.com/share/1TAk6M7Ahy/"};
 function commHTML(){return `<div class="set comm"><span><b>Community</b><small>Update news, event codes, bug reports, chat with other players</small></span><span class="obtns"><a class="btn sm" href="${GATE.url}" target="_blank" rel="noopener">💬 Discord</a><a class="btn sm" href="${COMM.fb}" target="_blank" rel="noopener">📘 Facebook</a></span></div>`;}
 const GATE={code:"U0lSSUNIQUky",url:"https://discord.gg/pgBG3cd9HD",key:"mtm-unlock"};
 function gateOpen(){try{if(localStorage.getItem(GATE.key)==="1")return true;}catch(e){}return !!(G&&(G.unlocked||(G.season||1)>=2));}
-function gateHTML(){return `<section class="px card gate"><span class="pill gold">Demo complete · Year 1</span><h3>Thank you for playing this far!</h3>
-  <p>To keep playing Year 2, join the game Discord and get the code in #continue-code. Your save is kept, so enter the code any time and carry on.</p>
-  <a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">Join the game Discord ▸</a>
-  <div class="gatein"><input id="gatecode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code here" aria-label="Continue code"><button class="btn primary" data-act="gatego">Unlock</button></div>
-  ${UI.gateErr?"<p class=\"meta redt\">That code isn't right. Check the spelling and try again</p>":""}</section>`;}
+/* v1.91.225 (Man): no more code wall — invite to Discord, but anyone can carry on to year 2 */
+function gateHTML(){return `<section class="px card gate"><span class="pill gold">End of Chapter 1</span><h3>Thanks for playing this far!</h3>
+  <p>Your save carries on into year 2 · chat with other players and get update news and event codes on the game's Discord</p>
+  <div class="gatebtns"><a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">💬 Join the game's Discord</a><button class="btn primary big" data-act="gatefree">Continue to year 2 ▸</button></div></section>`;}
 // v1.81.1: year 1 teases the next chapter, year 5 closes the main story (demo), later years are free mode
 function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt")return "";
   if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">Main story complete</span><h3>Thank you for playing the Muay Thai Moe demo!</h3>
@@ -9669,6 +9674,7 @@ const ACT={
   fbrawl:d=>brawlPick(+d.v),
   fbrawldone:()=>{const U=UI.fight;if(!U||!U.brawl)return;const F=U.F,res={sc:U.brawl.sc,stopped:U.brawl.stopped,hpA:Math.round(F.A.hp),hpB:Math.round(F.B.hp)};const done=U.done;UI.fight=null;AU.startMusic("hub");render();if(done)done(res);},
   fdone:()=>{const done=UI.fight.done,after=UI.fight.afterScene;UI.fight=null;render();playHonorQueue(()=>{if(after)playScene(after,done,{bg:"ring",look:"fight"});else done();});},
+  gatefree:()=>{G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}save();AU.sfx("level");render();},
   gatego:()=>{const v=((document.getElementById("gatecode")||{}).value||"").toUpperCase().replace(/\s+/g,"");let ok=false;try{ok=btoa(v)===GATE.code;}catch(e){}
     if(ok){G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}UI.gateErr=false;save();AU.sfx("level");toast("Unlocked! Year 2 is ready to play");}else{UI.gateErr=true;AU.sfx("miss");}render();},
   newseason:()=>{if(!gateOpen())return;const res=seasonResult().map(r=>({id:r.f.id,name:r.f.name,d:r.d,t:r.t,c:r.c}));const snap=JSON.stringify(G);try{newSeason(G);}catch(e){console.error("newSeason",e);G=JSON.parse(snap);toast("Could not start the new year. Your save is safe. Try again, or tell us on Discord.");render();return;}const T=G.titles[G.titles.length-1];if(T)T.res=res;UI.ending=null;UI.tab="home";UI.advCache={};save();AU.startMusic("hub");

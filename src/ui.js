@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.224";
+const VERSION="1.91.225";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -492,8 +492,12 @@ function coachTips(force){const T=[],R=roster(G);if(!coachOn()&&!force)return T;
   if(dmOfferOn(G))T.push({p:8,t:"โปรโมเตอร์ชวนลงศึก Death Match 8 คนข้ามรุ่น ชกรวดเดียวจบในสัปดาห์นี้ แชมป์รับ ฿40,000!",act:{k:"tab",v:"fights",label:"ไปดูข้อเสนอ"}});
   if(!G.campUsed)T.push({p:3,t:"ยังไม่ได้เลือกกิจกรรมค่ายสัปดาห์นี้",act:{k:"campacts",label:"เลือกกิจกรรม"}});
   if(!G.freeUsed)T.push({p:2,t:"อย่าลืมใช้เวลาว่างกับนักมวย ความสนิทช่วยเรื่องกำลังใจ",act:{k:"tab",v:"people",label:"ไปหาตัวละคร"}});
-  if(G.flags.maliRecruit&&G.F.mali.camp==="free")T.push({p:6,t:"มะลิพร้อมเซ็นสัญญาแล้ว",act:{k:"tab",v:"camp",sub:"staff",label:"ไปเซ็นสัญญา"}});
-  if(G.flags.rinRecruit&&G.F.rin.camp==="free")T.push({p:6,t:"รินพร้อมเซ็นสัญญาแล้ว",act:{k:"tab",v:"camp",sub:"staff",label:"ไปเซ็นสัญญา"}});
+  /* v1.91.225 (Man): a player sitting on cash gets nudged to grow the camp — sign who is waiting, then upgrade */
+  {const buf=Math.max(0,-weeklyNet(G))*8+10000;
+   for(const id of ["mali","rin"])if(G.flags[id+"Recruit"]&&G.F[id]&&G.F[id].camp==="free"){const f=G.F[id],ok=G.cash>=(f.fee||0)+buf;
+     T.push({p:ok?8:6,t:ok?`เงินพอเซ็น${f.name}แล้ว (ค่าเซ็น ${fmt(f.fee||0)} · ค่าจ้าง ${fmt(f.wage||0)}/สัปดาห์) นักมวยเพิ่มหนึ่งคน = ไฟต์ ค่าตัว และเรื่องราวเพิ่ม`:`${f.name}พร้อมเซ็นสัญญาแล้ว เก็บเงินไว้ค่าเซ็น ${fmt(f.fee||0)}`,act:{k:"tab",v:"camp",sub:"staff",label:"ไปเซ็นสัญญา"}});}
+   const ups=Object.keys(FACILITIES).filter(k=>k!=="shop"&&(G.fac[k]||0)<facMax(G,k)&&!facLocked(G,k)&&FACILITIES[k].cost[G.fac[k]||0]<=G.cash-buf).sort((a,b)=>FACILITIES[a].cost[G.fac[a]||0]-FACILITIES[b].cost[G.fac[b]||0]);
+   if(ups.length&&G.cash>=30000&&facTotal(G)<6){const k=ups[0];T.push({p:5,t:`มีเงินเหลือ ${fmt(G.cash)} ลองอัปเกรดค่ายดูไหม เช่น ${FACILITIES[k].name} (${fmt(FACILITIES[k].cost[G.fac[k]||0])}) ยิ่งอัปเกรดมาก ค่ายยิ่งเลื่อนระดับ`,act:{k:"tab",v:"camp",sub:"fac",label:"ไปอัปเกรด"}});}}
   if(R.some(f=>!f.injury&&!trLocked(f)))T.push({p:4,t:"ยังมีนักมวยที่ยังไม่ได้ยืนยันโปรแกรมฝึกสัปดาห์นี้",act:{k:"tab",v:"train",label:"ไปหน้าฝึก"}});
   // v1.21: once everything is handled, say so instead of repeating old advice
   if(!T.length&&!weekTodo().length)T.push({p:1,t:pickDone(),act:{k:"endweek",label:"จบสัปดาห์"}});
@@ -560,7 +564,7 @@ function homeHTML(){const R=roster(G);
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>ครูแดง · สิ่งที่ควรทำในหนึ่งสัปดาห์</b>${tutorialHTML()}</div><button class="xbtn" data-act="hideguide" aria-label="ปิดคำแนะนำสัปดาห์นี้">✕</button></section>`;}
   else if(coachOn()&&G.guideHidden!==G.week){const T=coachTips();const i=UI.tipIdx%T.length;const t=T[i];
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>ครูแดง</b><p>${esc(t.t)}</p>
-      <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}">${t.act.label}</button>`:""}${T.length>1?`<button class="btn sm" data-act="tipnext">ถัดไป ${i+1}/${T.length} ▸</button>`:""}</div></div>
+      <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}${T.length>1?`<button class="btn sm" data-act="tipnext">ถัดไป ${i+1}/${T.length} ▸</button>`:""}</div></div>
       <button class="xbtn" data-act="hideguide" aria-label="ปิดคำแนะนำสัปดาห์นี้">✕</button></section>`;}
   // v1.39: while Kru Daeng is on leave, Kati "runs" the camp and it shows
   if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week&&rinIn()){const T=coachTips(true).filter(t=>t.p>=4);const t=T.length?T[G.week%Math.min(2,T.length)]:null;
@@ -1162,7 +1166,7 @@ function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
    ${sc?`<div class="planbars">${Object.entries(A.rates).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="bar"><span>${PLANS[k].name}</span><i style="--v:${pct(x)}%;--bc:${k===A.best?"var(--gold)":"var(--blue)"}"></i><b class="num">${pct(x)}%</b></div>`).join("")}</div>`:`<p class="meta">ดูเทปเพื่อเห็นแผนที่ได้เปรียบ</p>`}
    <p class="meta">สัปดาห์ ${o.week} · ${(o.tierName||TIER[o.tier].name)} · ค่าตัว ${fmt(o.lose)} · ชนะได้เพิ่ม ${fmt(o.win-o.lose)}</p>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
-function actNear(a){let s=0;if(a.rep)s+=Math.max(0,a.rep-G.rep)*2;if(a.week)s+=Math.max(0,a.week-G.week);if(a.fac)s+=20;if(a.lv)s+=15;return s;}
+function actNear(a){let s=0;if(a.w1&&(G.season||1)===1)s+=Math.max(0,a.w1-G.week);if(a.rep)s+=Math.max(0,a.rep-G.rep)*2;if(a.week)s+=Math.max(0,a.week-G.week);if(a.fac)s+=20;if(a.lv)s+=15;return s;}
 function campActsHTML(){const pk=UI.modal.pick;if(pk){const a=CAMP_ACTIONS[pk];return `<h2>ยืนยันกิจกรรม?</h2><div class="px confirm"><b>${a.name}</b><p class="meta">${a.desc}${a.cost?` · ค่าใช้จ่าย ${fmt(a.cost)}`:""}</p><p class="meta">ทำได้สัปดาห์ละ 1 อย่าง</p>${a.mg?`<p class="meta">เล่นมินิเกมเองได้ผลตามฝีมือ · หรือข้ามแล้วรับผลกลาง ๆ: ${a.skip}</p>`:""}</div><div class="mfoot"><button class="btn ghost" data-act="campback">ย้อนกลับ</button>${a.mg?`<button class="btn" data-act="campok">ข้าม (ผลกลาง ๆ)</button><button class="btn primary" data-act="campmg">${JOY_PX}เล่นเอง</button>`:`<button class="btn primary" data-act="campok">ยืนยัน</button>`}</div>`;}
   // v1.23: locked activities stay hidden except the next one to open, so the list stays short
   const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),open=all.filter(([k,a])=>!campActLocked(G,a)),lockd=all.filter(([k,a])=>campActLocked(G,a));
@@ -1698,11 +1702,10 @@ const COMM={fb:"https://www.facebook.com/share/1TAk6M7Ahy/"};
 function commHTML(){return `<div class="set comm"><span><b>ชุมชนของเกม</b><small>ข่าวอัปเดต โค้ดอีเวนต์ แจ้งบั๊ก คุยกับผู้เล่นคนอื่น</small></span><span class="obtns"><a class="btn sm" href="${GATE.url}" target="_blank" rel="noopener">💬 Discord</a><a class="btn sm" href="${COMM.fb}" target="_blank" rel="noopener">📘 Facebook</a></span></div>`;}
 const GATE={code:"U0lSSUNIQUky",url:"https://discord.gg/pgBG3cd9HD",key:"mtm-unlock"};
 function gateOpen(){try{if(localStorage.getItem(GATE.key)==="1")return true;}catch(e){}return !!(G&&(G.unlocked||(G.season||1)>=2));}
-function gateHTML(){return `<section class="px card gate"><span class="pill gold">เดโมจบปีที่ 1</span><h3>ขอบคุณที่เล่นมาถึงตรงนี้!</h3>
-  <p>อยากเล่นต่อปีที่ 2 เข้า Discord ของเกม แล้วรับโค้ดในห้อง #โค้ดเล่นต่อ เซฟของคุณเก็บไว้ครบ ใส่โค้ดเมื่อไหร่ก็เล่นต่อได้ทันที</p>
-  <a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">เข้า Discord ของเกม ▸</a>
-  <div class="gatein"><input id="gatecode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ใส่โค้ดตรงนี้" aria-label="โค้ดเล่นต่อ"><button class="btn primary" data-act="gatego">ปลดล็อก</button></div>
-  ${UI.gateErr?'<p class="meta redt">โค้ดไม่ถูก ลองเช็กตัวสะกดอีกครั้ง</p>':""}</section>`;}
+/* v1.91.225 (Man): no more code wall — invite to Discord, but anyone can carry on to year 2 */
+function gateHTML(){return `<section class="px card gate"><span class="pill gold">จบบทที่ 1</span><h3>ขอบคุณที่เล่นมาถึงตรงนี้!</h3>
+  <p>เซฟของคุณเล่นต่อปีที่ 2 ได้เลย · มาคุยกับผู้เล่นคนอื่น รับข่าวอัปเดตและโค้ดอีเวนต์ได้ที่ Discord ของเกม</p>
+  <div class="gatebtns"><a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">💬 เข้า Discord ของเกม</a><button class="btn primary big" data-act="gatefree">เล่นต่อปีที่ 2 ▸</button></div></section>`;}
 // v1.81.1: year 1 teases the next chapter, year 5 closes the main story (demo), later years are free mode
 function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt")return "";
   if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">จบเนื้อเรื่องหลัก</span><h3>ขอบคุณที่ทดสอบเดโม Muay Thai Moe!</h3>
@@ -2389,6 +2392,7 @@ const ACT={
   fbrawl:d=>brawlPick(+d.v),
   fbrawldone:()=>{const U=UI.fight;if(!U||!U.brawl)return;const F=U.F,res={sc:U.brawl.sc,stopped:U.brawl.stopped,hpA:Math.round(F.A.hp),hpB:Math.round(F.B.hp)};const done=U.done;UI.fight=null;AU.startMusic("hub");render();if(done)done(res);},
   fdone:()=>{const done=UI.fight.done,after=UI.fight.afterScene;UI.fight=null;render();playHonorQueue(()=>{if(after)playScene(after,done,{bg:"ring",look:"fight"});else done();});},
+  gatefree:()=>{G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}save();AU.sfx("level");render();},
   gatego:()=>{const v=((document.getElementById("gatecode")||{}).value||"").toUpperCase().replace(/\s+/g,"");let ok=false;try{ok=btoa(v)===GATE.code;}catch(e){}
     if(ok){G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}UI.gateErr=false;save();AU.sfx("level");toast("ปลดล็อกแล้ว! เล่นต่อปีที่ 2 ได้เลย");}else{UI.gateErr=true;AU.sfx("miss");}render();},
   newseason:()=>{if(!gateOpen())return;const res=seasonResult().map(r=>({id:r.f.id,name:r.f.name,d:r.d,t:r.t,c:r.c}));const snap=JSON.stringify(G);try{newSeason(G);}catch(e){console.error("newSeason",e);G=JSON.parse(snap);toast("ขึ้นปีใหม่ไม่สำเร็จ เซฟยังอยู่ครบ ลองอีกครั้งหรือแจ้งทีมงานใน Discord");render();return;}const T=G.titles[G.titles.length-1];if(T)T.res=res;UI.ending=null;UI.tab="home";UI.advCache={};save();AU.startMusic("hub");

@@ -1132,13 +1132,13 @@ const CAMP_ACTIONS={
   rest:{name:"วันหยุดค่าย (ไม่จัดกิจกรรม)",desc:"ไม่เสียเงิน ทุกคนได้พัก ความล้า -4",cost:0},
   // v1.68: minigames live inside camp activities — play it yourself, or skip for an average result
   drum:{name:"ซ้อมเตะกระสอบตามกลองแขก",desc:"มินิเกมจังหวะ · ค่าเตะ/หมัด กำลังใจ เศษดาว",skip:"ค่าเตะ/หมัด +0.1 · กำลังใจ +3 · ✦ +2",cost:0,mg:"bag"},
-  somtam:{name:"ช่วยร้านส้มตำป้าแต๋ว",desc:"มินิเกมจังหวะ · ค่าจ้าง ชื่อเสียง เศษดาว",skip:"ได้ ฿550 · กำลังใจ +3 · ✦ +1",cost:0,mg:"somtam",hidden:true},/* v1.69: now arrives as a job letter; kept so old saves still resolve its name */
+  somtam:{w1:2,name:"ช่วยร้านส้มตำป้าแต๋ว",desc:"มินิเกมจังหวะ · ค่าจ้าง ชื่อเสียง เศษดาว",skip:"ได้ ฿550 · กำลังใจ +3 · ✦ +1",cost:0,mg:"somtam",hidden:true},/* v1.69: now arrives as a job letter; kept so old saves still resolve its name */
   class:{name:"สอนคลาสพิเศษวันอาทิตย์",desc:"ได้ ฿1,000 แต่นักมวยต้องช่วยสอน ความล้า +6",cost:0},
   promo:{name:"โปรโมทค่ายออนไลน์",desc:"ชื่อเสียง +0.6",cost:1000},
-  run:{name:"วิ่งแข่ง 100 เมตรในค่าย",desc:"มินิเกมวิ่ง · ความเร็ว/ความอึด กำลังใจ เศษดาว",skip:"ความเร็ว +0.05 · กำลังใจ +3 · ✦ +1",cost:0,mg:"run"},
+  run:{w1:3,name:"วิ่งแข่ง 100 เมตรในค่าย",desc:"มินิเกมวิ่ง · ความเร็ว/ความอึด กำลังใจ เศษดาว",skip:"ความเร็ว +0.05 · กำลังใจ +3 · ✦ +1",cost:0,mg:"run"},
   live:{name:"ไลฟ์ขายของค่าย",desc:"มินิเกมไลฟ์ · กำไรจากยอดขาย ชื่อเสียง เศษดาว",skip:"ขายได้ ฿600 · ✦ +1",cost:0,mg:"live"},
-  repair:{name:"ซ่อมแซมค่ายด้วยกัน",desc:"ค่ายสวยขึ้น กำลังใจ +3",cost:1500},
-  merit:{name:"ทำบุญตักบาตรเช้า",desc:"กำลังใจทุกคน +5 ความเชื่อใจ +1",cost:300},
+  repair:{w1:4,name:"ซ่อมแซมค่ายด้วยกัน",desc:"ค่ายสวยขึ้น กำลังใจ +3",cost:1500},
+  merit:{w1:5,name:"ทำบุญตักบาตรเช้า",desc:"กำลังใจทุกคน +5 ความเชื่อใจ +1",cost:300},
   // v1.13: more activities unlock as the camp's name grows
   clip:{name:"ถ่ายคลิปซ้อมลงโซเชียล",desc:"ชื่อเสียง +0.9 · ล้า +3",cost:500,rep:10},
   spar:{name:"จัดชกซ้อมภายในค่าย",desc:"ทุกคนได้ EXP +25 · ล้า +8",cost:0,rep:16},
@@ -1156,7 +1156,8 @@ const CAMP_ACTIONS={
   mask:{name:"แจกหน้ากากกันฝุ่นให้ชาวบ้าน",desc:"ชื่อเสียง +1.5 · กำลังใจ +2 (ช่วงฝุ่น PM2.5 เท่านั้น)",cost:3000,yt:"pm25"},
   waikhru:{name:"พิธีไหว้ครูที่ศาลพ่อแก่",desc:"กำลังใจทุกคน +8 · ความเชื่อใจ +2 · ชื่อเสียง +1",cost:3000,fac:["shrine",1]},
 };
-const campActLocked=(G,a)=>a.yt&&!ytIn(G,a.yt)?"ช่วงฝุ่น PM2.5 เท่านั้น":a.rep&&G.rep<a.rep?`ชื่อเสียง ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` ระดับ ${a.fac[1]}`:""}`:"";
+/* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
+const campActLocked=(G,a)=>a.w1&&(G.season||1)===1&&G.week<a.w1?`เปิดสัปดาห์ ${a.w1}`:a.yt&&!ytIn(G,a.yt)?"ช่วงฝุ่น PM2.5 เท่านั้น":a.rep&&G.rep<a.rep?`ชื่อเสียง ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` ระดับ ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||G.cash<A.cost||campActLocked(G,A))return null;G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="ทุกคนได้พักหายใจ ความล้าลดลงนิดหน่อย";}
   if(k==="class"){G.cash+=1000;R.forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100));note="ได้เงินเพิ่ม ฿1,000 นักมวยเหนื่อยขึ้นนิดหน่อย";}

@@ -1141,13 +1141,13 @@ const CAMP_ACTIONS={
   rest:{name:"Camp day off (no activity)",desc:"Free, everyone rests, fatigue −4",cost:0},
   // v1.68: minigames live inside camp activities — play it yourself, or skip for an average result
   drum:{name:"Bag kicks to the khong khaek drum",desc:"Rhythm minigame · kick/punch, morale, stardust",skip:"Kick/punch +0.1 · morale +3 · ✦ +2",cost:0,mg:"bag"},
-  somtam:{name:"Help at Auntie Taew's som tam stall",desc:"Rhythm minigame · pay, fame, stardust",skip:"Earn ฿550 · morale +3 · ✦ +1",cost:0,mg:"somtam",hidden:true},/* v1.69: now arrives as a job letter; kept so old saves still resolve its name */
+  somtam:{w1:2,name:"Help at Auntie Taew's som tam stall",desc:"Rhythm minigame · pay, fame, stardust",skip:"Earn ฿550 · morale +3 · ✦ +1",cost:0,mg:"somtam",hidden:true},/* v1.69: now arrives as a job letter; kept so old saves still resolve its name */
   class:{name:"Special Sunday class",desc:"+฿1,000 but fighters help teach, fatigue +6",cost:0},
   promo:{name:"Promote the camp online",desc:"Fame +0.6",cost:1000},
-  run:{name:"Camp 100 m sprint",desc:"Running minigame · speed/stamina, morale, stardust",skip:"Speed +0.05 · morale +3 · ✦ +1",cost:0,mg:"run"},
+  run:{w1:3,name:"Camp 100 m sprint",desc:"Running minigame · speed/stamina, morale, stardust",skip:"Speed +0.05 · morale +3 · ✦ +1",cost:0,mg:"run"},
   live:{name:"Camp Merch Live",desc:"Live minigame · profit from sales, fame, stardust",skip:"Earn ฿600 · ✦ +1",cost:0,mg:"live"},
-  repair:{name:"Fix up the camp together",desc:"Camp looks better, morale +3",cost:1500},
-  merit:{name:"Morning alms offering",desc:"Everyone's morale +5, trust +1",cost:300},
+  repair:{w1:4,name:"Fix up the camp together",desc:"Camp looks better, morale +3",cost:1500},
+  merit:{w1:5,name:"Morning alms offering",desc:"Everyone's morale +5, trust +1",cost:300},
   // v1.13: more activities unlock as the camp's name grows
   clip:{name:"Post training clips on social",desc:"Fame +0.9 · fatigue +3",cost:500,rep:10},
   spar:{name:"In-camp sparring night",desc:"Everyone EXP +25 · fatigue +8",cost:0,rep:16},
@@ -1165,7 +1165,8 @@ const CAMP_ACTIONS={
   mask:{name:"Hand out dust masks to the neighbours",desc:"Fame +1.5 · morale +2 (PM2.5 weeks only)",cost:3000,yt:"pm25"},
   waikhru:{name:"Wai khru ceremony at the shrine",desc:"Everyone's morale +8 · trust +2 · fame +1",cost:3000,fac:["shrine",1]},
 };
-const campActLocked=(G,a)=>a.yt&&!ytIn(G,a.yt)?"PM2.5 weeks only":a.rep&&G.rep<a.rep?`Fame ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` level ${a.fac[1]}`:""}`:"";
+/* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
+const campActLocked=(G,a)=>a.w1&&(G.season||1)===1&&G.week<a.w1?`Opens week ${a.w1}`:a.yt&&!ytIn(G,a.yt)?"PM2.5 weeks only":a.rep&&G.rep<a.rep?`Fame ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` level ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||G.cash<A.cost||campActLocked(G,A))return null;G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="Everyone gets a breather, fatigue drops a little";}
   if(k==="class"){G.cash+=1000;R.forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100));note="Extra ฿1,000, fighters a little more tired";}

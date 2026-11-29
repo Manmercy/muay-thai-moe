@@ -2957,3 +2957,4 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .mhn{flex:none;width:22px;height:22px;display:grid;place-items:center;background:var(--gold,#f2c14e);color:#1a1424;font-weight:700}
 .mhi{font-size:22px;flex:none}
 .ihelp{align-self:flex-end;font-size:13px}
+.gatebtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}.gatebtns .btn{flex:1 1 180px}
