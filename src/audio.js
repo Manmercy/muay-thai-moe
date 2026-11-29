@@ -49,8 +49,8 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   MEL:[69,0,71,69,67,0,64,67,69,0,0,67,64,62,64,0,67,69,71,74,71,69,67,0,64,67,69,67,64,62,0,0],
   mode:"fight",
   startMusic(mode="fight"){if(!this.init())return;this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
-    const prev=this.mode;this.mode=mode;this.tempo=mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
-    if(this.music)this.music.gain.setTargetAtTime(mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="date"?.22:.32,this.ctx.currentTime,.4);
+    const prev=this.mode;this.mode=mode;this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
+    if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="date"?.22:.32,this.ctx.currentTime,.4);
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
     if(this.playing)return;this.playing=true;this.step=0;this.next=this.ctx.currentTime+.1;
     this.timer=setInterval(()=>this.sched(),25);},
@@ -60,7 +60,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));},
   sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
   HUB:[76,0,79,0,81,79,76,0,74,0,76,0,0,0,72,74,76,0,79,81,84,0,81,79,76,0,74,72,74,0,0,0],
-  playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){this.waiStep(s,t,spb);return;}
+  playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
     // v1.89.8: the band follows the fight — heat 0 (feeling-out) to 3 (last round, someone hurt)
     const H=this.heat||0;
     // ching (open on 0, closed "chap" on 8); hotter rounds play it twice, then on every beat
@@ -116,6 +116,17 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     if(st===0||st===8)this.tone(t,{f:2900,dur:.9,peak:.025,bus:m});
     const n=this.DATE[s];if(n){const f=440*Math.pow(2,(n-69)/12);this.tone(t,{f,type:"triangle",dur:spb*2.4,peak:.13,bus:m});this.tone(t+.01,{f:f*2,type:"sine",dur:spb*1.2,peak:.035,bus:m});}
   },
+  /* v1.91.220 (Man): live-selling loop — bright shop-pop: four-on-the-floor kick, claps, offbeat hats, bouncy bass and a pluck lead; heat 1–2 adds hats and a higher lead when the stream is hot or time is short */
+  LVM:[79,0,76,79,0,81,79,0,76,0,74,76,0,72,74,0,79,0,76,79,0,84,83,81,79,0,76,0,74,0,72,0],
+  LVB:[48,48,55,48,53,53,57,53,55,55,59,55,53,53,57,55],
+  liveStep(s,t,spb){const m=this.music,st=s%16,H=this.heat||0;
+    if(st%4===0){this.tone(t,{f:110,to:48,dur:.14,peak:.5,bus:m});}
+    if(st===4||st===12){this.noiseHit(t,{f:1800,type:"bandpass",q:.9,dur:.09,peak:.32,bus:m});this.noiseHit(t+.012,{f:2400,type:"bandpass",q:1.2,dur:.06,peak:.2,bus:m});}
+    if(st%4===2||(H>=1&&st%2===1))this.noiseHit(t,{f:8000,type:"highpass",dur:.03,peak:H>=1&&st%2===1?.05:.08,bus:m});
+    if(st%2===0){const b=this.LVB[(s>>1)%16];this.tone(t,{f:440*Math.pow(2,(b-69)/12),type:"square",dur:spb*.8,peak:.08,bus:m});this.tone(t,{f:440*Math.pow(2,(b-81)/12),type:"sine",dur:spb*.9,peak:.22,bus:m});}
+    const n=this.LVM[s];if(n){const f=440*Math.pow(2,(n-69+(H>=2?12:0))/12);this.tone(t,{f,type:"triangle",dur:spb*.7,peak:.12,bus:m});this.tone(t,{f:f*2,type:"square",dur:spb*.25,peak:.025,bus:m});}
+    if(st===0&&s===0)[2600,3900].forEach((f,k)=>this.tone(t,{f,dur:.5/(k+1),peak:.05/(k+1),bus:m}));
+  },
   hubStep(s,t,spb){const m=this.music,st=s%16;
     if(st===0)[2600,3900].forEach((f,k)=>this.tone(t,{f,dur:.6/(k+1),peak:.05/(k+1),bus:m}));
     if(st===8)this.tone(t,{f:3100,dur:.05,peak:.05,bus:m});
@@ -138,3 +149,27 @@ AU.gsfx=function(kind,a){if(!this.init()||this.muted||!SETTINGS.sfx)return;const
   if(kind==="star")T(0,{f:[784,988,1175,1568][a]||1568,type:"square",dur:.09,peak:.12});
   if(kind==="fanfare"){const n=[523,659,784,1047,784,1047,1319];n.forEach((f,i)=>T(i*.09,{f,type:"square",dur:i===n.length-1?.6:.12,peak:.16}));[262,392].forEach(f=>T(.54,{f,type:"triangle",dur:.7,peak:.2}));}
   if(kind==="shimmer")for(let i=0;i<6;i++)T(i*.05,{f:1400+Math.random()*1400,type:"sine",dur:.12,peak:.06});};
+
+/* v1.91.219 (Man): live-selling sounds — comments, answers, sales and every mid-stream incident */
+AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t=this.ctx.currentTime+.01,T=(d,o)=>this.tone(t+d,o),N=(d,o)=>this.noiseHit(t+d,o);
+  if(kind==="live"){[659,880,1175].forEach((f,i)=>T(i*.08,{f,type:"square",dur:.1,peak:.13}));N(.24,{f:4000,type:"highpass",dur:.25,peak:.12});}
+  if(kind==="cmt"){T(0,{f:1320,type:"sine",dur:.06,peak:.09});T(.05,{f:1760,type:"sine",dur:.07,peak:.07});}
+  if(kind==="good"){[784,988,1319].forEach((f,i)=>T(i*.06,{f,type:"triangle",dur:.16,peak:.18}));for(let i=0;i<3;i++)T(.18+i*.07,{f:1600+i*300,type:"sine",dur:.08,peak:.06});}
+  if(kind==="meh"){T(0,{f:440,type:"triangle",dur:.12,peak:.12});T(.1,{f:415,type:"triangle",dur:.16,peak:.1});}
+  if(kind==="bad"){[392,370,349,294].forEach((f,i)=>T(i*.16,{f,type:"sawtooth",dur:i===3?.45:.15,peak:.08}));}
+  if(kind==="sale"){N(0,{f:6000,type:"highpass",dur:.05,peak:.25});T(.02,{f:2093,type:"square",dur:.06,peak:.1});T(.08,{f:2637,type:"square",dur:.18,peak:.1});N(.1,{f:3000,type:"bandpass",q:2,dur:.25,peak:.12});}
+  if(kind==="late"){T(0,{f:220,type:"square",dur:.25,peak:.12});T(0,{f:233,type:"square",dur:.25,peak:.1});}
+  if(kind==="hurry")T(0,{f:1200,type:"square",dur:.025,peak:.07});
+  if(kind==="reg"){[1047,1319,1568,2093].forEach((f,i)=>T(i*.05,{f,type:"sine",dur:.14,peak:.08}));}
+  if(kind==="cameo"){N(0,{f:1800,type:"bandpass",q:.8,dur:.28,peak:.3,sweep:.3});T(.22,{f:784,type:"triangle",dur:.18,peak:.18});T(.38,{f:988,type:"triangle",dur:.3,peak:.16});}
+  if(kind==="end")[523,659,784,1047].forEach((f,i)=>T(i*.1,{f,type:"square",dur:i===3?.4:.1,peak:.14}));
+  /* incidents */
+  if(kind==="ev_pet"){for(let i=0;i<6;i++)N(i*.07,{f:1200+(i%2)*500,type:"bandpass",q:3,dur:.04,peak:.25});T(.45,{f:900,to:1400,type:"sine",dur:.12,peak:.14});T(.58,{f:1400,to:800,type:"sine",dur:.16,peak:.12});}
+  if(kind==="ev_coach"){T(0,{f:1200,to:2200,type:"sine",dur:.18,peak:.16});T(.26,{f:1400,to:700,type:"sine",dur:.38,peak:.16});}
+  if(kind==="ev_power"){T(0,{f:220,to:40,type:"sawtooth",dur:.7,peak:.18});N(0,{f:2000,dur:.08,peak:.5});}
+  if(kind==="ev_lag"){for(let i=0;i<5;i++)T(i*.06,{f:300+Math.random()*1800,type:"square",dur:.04,peak:.08});N(.3,{f:5000,type:"highpass",dur:.12,peak:.15});}
+  if(kind==="ev_bug"){const c=this.ctx,o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();o.type="sawtooth";o.frequency.value=190;l.frequency.value=28;lg.gain.value=40;l.connect(lg);lg.connect(o.frequency);this.env(g,t,.02,.8,.07);o.connect(g);g.connect(this.sfxBus);o.start(t);l.start(t);o.stop(t+.9);l.stop(t+.9);}
+  if(kind==="ev_rack"){for(let i=0;i<7;i++)N(i*.05+Math.random()*.03,{f:1500+Math.random()*3000,type:"bandpass",q:2,dur:.09,peak:.35});T(0,{f:110,to:50,dur:.25,peak:.5});}
+  if(kind==="ev_auntie"){[0,.18].forEach(d=>[1,2.76].forEach((m,k)=>T(d,{f:1175*m,dur:.5/(k+1),peak:.16/(k+1)})));}
+  if(kind==="ev_leak"){[0,.55,1.1].forEach(d=>{T(d,{f:1600,to:500,type:"sine",dur:.08,peak:.15});});}
+};

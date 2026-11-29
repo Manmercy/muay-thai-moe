@@ -940,7 +940,7 @@ RG_ARRIVE.central=(G,D)=>{const top=rgTopGirl(G),rin=rgInT(G,"rin"),me=G.F[(G.re
   {n:"nar",t:"Alicia sweeps the camera across the van, then holds it on the Manager's face several seconds too long. The live comments pour in.",choice:[
     {t:"Wave at the camera",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"See, everyone? The real manager smiles even better than in the clips. …That's what the comments say, I mean. Not me."}]},
     {t:"\"The camera's been stuck on me for a while.\"",fx:G2=>rgMeet(G2,"alicia",2),then:[{n:"alicia",f:"flustered",l:"casual",t:"…! The signal's lagging! Lopburi internet is bad, I didn't do it on purpose!"}]},
-    {t:"Cover the camera with your hand",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"alicia",f:"pout",l:"casual",t:"Hey! Three hundred viewers just left! …Fine. I'll stop filming."}]}]},
+    {t:"Cover the lens",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"alicia",f:"pout",l:"casual",t:"Hey! Three hundred viewers just left! …Fine. I'll stop filming."}]}]},
   ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"Alicia")}]:[]),
   ...rgIf(rin,[{n:"rin",f:"happy",l:"casual",with:"alicia",t:"4,812 viewers on the live right now. Comments per minute are 2.3 times higher than your usual lives."},
     {n:"alicia",f:"happy",l:"casual",t:"…How did you count that since getting off the van? I'm starting to like you."}]),
@@ -1187,7 +1187,7 @@ function rgCup2(G){const R=G.region,rin=rgIn(G,"rin");return [
      rin?{n:"rin",f:"sad",l:"casual",t:"…Let Rin read the contract before you sign. At least then Rin will know what we just sold"}:{n:"coach",t:"Money this big, I've never seen anyone hand it out for free"}]},
    {t:"Let me think about it",fx:G2=>{G2.region.c2="later";},then:[
      {n:"npc",who:"Khun Krerk",t:"Of course. My door is always open"}]},
-   {t:"Decline",fx:G2=>{G2.region.c2="no";},then:[
+   {t:"Refuse",fx:G2=>{G2.region.c2="no";},then:[
      {n:"npc",who:"Khun Krerk",t:"A pity… but I respect that"},
      {n:"nar",t:"He keeps smiling the same way, but the hand pulling the folder back grips it until his knuckles go white"}]}]},
  {n:"nar",t:"While you wait for the elevator down, the doors of the one across are closing. Inside stands a lone woman with white hair, red at the tips. The doors shut before you can see her face"},
@@ -1656,7 +1656,7 @@ const RG_DATEP={};
  RG_DATE.surat=G=>[{n:"nar",bg:"night_south",t:"The walking street along the Tapi River. Chaba passes a toy shop, stops at a round seal plushie for three seconds, then walks on as if nothing happened.",choice:[
     {t:"Go back and buy it for her",fx:G2=>rgMeet(G2,"chaba",3),then:[C("flustered","…Didn't want it."),{n:"nar",t:"But Chaba hugs the seal tight all the way to the hotel."}]},
     {t:"\"You like that one?\"",fx:G2=>rgMeet(G2,"chaba",2),then:[C("flustered","…No."),C("flustered","…A little.")]},
-    {t:"Pretend you didn't notice",fx:G2=>rgMeet(G2,"chaba",1),then:[{n:"nar",t:"Chaba looks back at the toy shop twice more before they reach the hotel."}]}]}];
+    {t:"Pretend you didn't see",fx:G2=>rgMeet(G2,"chaba",1),then:[{n:"nar",t:"Chaba looks back at the toy shop twice more before they reach the hotel."}]}]}];
  RG_DATE.nakhonsi=G=>[{n:"nar",bg:"night_south",t:"A late-night tea shop in Nakhon. The place is full of people watching football. Chaba orders two hot teas and a plate of roti mataba."},
    C("happy","…Tea shop. Southerners talk about everything here. Politics, boxing, dogs."),
    C("happy","…What should we talk about.",{choice:[
