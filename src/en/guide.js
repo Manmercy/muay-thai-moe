@@ -85,6 +85,9 @@ const GUIDE=[
   gl(["Wages for fighters and coaches every week","Camp upkeep, which grows the more you build","Scouting, pet food"])+
   gh("Fame")+
   gp("Comes from wins, big fights and promotion. High fame brings more students and better fight offers")+
+  gl(["<b>Camp steps</b> · 0 small sub-district camp · 20 famous across the district · 40 famous across the province · 60 province's outstanding camp · 80 famous across the North","Each step gives something real, like higher fight purses and a regular sponsor · tap the fame number at the top to see","Without steady wins fame slowly drifts down, but from step 60 up it never falls below a step you have reached"])+
+  gh("Grandpa Chai's debt")+
+  gl(["฿5,000 is taken every 4 weeks automatically, <b>no interest</b> — it pays itself off around year 2","You can clear it in one go (Camp Management) for +2 fame and a special scene, but it does not save money","Money is tight in year one — spend on training and upgrades first, then clear the debt when there's cash to spare"])+
   gh("Building the camp")+
   gl(["<b>Training gear</b> · training pays off more","<b>Recovery room, kitchen</b> · faster recovery, fewer injuries","<b>Class yard, promotion signs</b> · more students","<b>Tape analysis room</b> · scouting at half price","Some open only after a certain week or fame"])+
   gtip("Build what brings students first so money comes in every week, then build what helps training")},
