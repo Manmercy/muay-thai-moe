@@ -2950,3 +2950,10 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .lvhs{right:-2%}
 .lvhs{left:68%;right:auto;transform:translateX(-50%)}
 .lvhero-t{max-width:50%}
+/* v1.91.222 merch how-to */
+.mhelp{display:flex;flex-direction:column;gap:8px}
+.mhs{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 2px #4a3f6b;padding:8px 10px}
+.mhs p{margin:2px 0 0;font-size:13px;color:#d6cfe6}
+.mhn{flex:none;width:22px;height:22px;display:grid;place-items:center;background:var(--gold,#f2c14e);color:#1a1424;font-weight:700}
+.mhi{font-size:22px;flex:none}
+.ihelp{align-self:flex-end;font-size:13px}

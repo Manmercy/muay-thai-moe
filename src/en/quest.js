@@ -2242,4 +2242,12 @@ function merchQtyUpdate(el){const k=el.dataset.mq,q=+el.value,u=merchUnit(k,q),$
 if(typeof document!=="undefined")document.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.mq)merchQtyUpdate(t);});
 function merchBuyQ(G,k){const r=document.getElementById("mqr"),q=r?+r.value:0;if(!q||!MERCH_COST[k]||merchHeld(G)+q>merchCap(G))return false;return merchBuy(G,k+":"+q);}
 /* the whole stockroom page */
-function merchPageHTML(G,sel,selAttr,buyAttr){return `<div class="istore">${merchCapHTML(G)}${merchGridHTML(G,sel,selAttr)}${merchDetailHTML(G,sel,buyAttr)}</div>`;}
+function merchPageHTML(G,sel,selAttr,buyAttr){return `<div class="istore">${typeof UI!=="undefined"&&UI.tab==="camp"?`<button class="linkbtn ihelp" data-act="merchhelp">❔ How the stockroom works</button>`:""}${merchCapHTML(G)}${merchGridHTML(G,sel,selAttr)}${merchDetailHTML(G,sel,buyAttr)}</div>`;}
+
+/* v1.91.222 (Man): how-to for the stockroom, shown the first time the Merch tab opens (and from the ❔ link) */
+function merchHelpMaybe(){if(!G)return;G.flags=G.flags||{};if(G.flags.merchHelp)return;G.flags.merchHelp=1;UI.modal={type:"merchhelp"};save();}
+function merchHelpHTML(){const st=[["📦","Check your stock","The top bar shows stock against stockroom capacity · the number in each slot is what you have, <b class=\"pos\">+green</b> = arriving, <b class=\"neg\">−red</b> = pre-orders owed"],
+  ["👆","Pick a quantity","Tap an item slot, then drag the slider to pick a quantity · 100+ pieces 5% off · 200+ 10% off · the total and cash left update as you drag"],
+  ["🚚","Order","Pay when you order, it arrives next week · a full stockroom takes no more; upgrade the camp shop for more room"],
+  ["📱","Sell","Sell through the live-selling activity, or the camp shop that sells every week · run out mid-stream and you can take pre-orders, but ship within 2 weeks or you refund and lose fame"]];
+  return `<h2>📦 Using the stockroom</h2><div class="mhelp">${st.map(([ic,t,d],i)=>`<div class="mhs"><span class="mhn">${i+1}</span><span class="mhi">${ic}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>`;}

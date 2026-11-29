@@ -2242,4 +2242,12 @@ function merchQtyUpdate(el){const k=el.dataset.mq,q=+el.value,u=merchUnit(k,q),$
 if(typeof document!=="undefined")document.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.mq)merchQtyUpdate(t);});
 function merchBuyQ(G,k){const r=document.getElementById("mqr"),q=r?+r.value:0;if(!q||!MERCH_COST[k]||merchHeld(G)+q>merchCap(G))return false;return merchBuy(G,k+":"+q);}
 /* the whole stockroom page */
-function merchPageHTML(G,sel,selAttr,buyAttr){return `<div class="istore">${merchCapHTML(G)}${merchGridHTML(G,sel,selAttr)}${merchDetailHTML(G,sel,buyAttr)}</div>`;}
+function merchPageHTML(G,sel,selAttr,buyAttr){return `<div class="istore">${typeof UI!=="undefined"&&UI.tab==="camp"?`<button class="linkbtn ihelp" data-act="merchhelp">❔ วิธีใช้คลังสินค้า</button>`:""}${merchCapHTML(G)}${merchGridHTML(G,sel,selAttr)}${merchDetailHTML(G,sel,buyAttr)}</div>`;}
+
+/* v1.91.222 (Man): how-to for the stockroom, shown the first time the Merch tab opens (and from the ❔ link) */
+function merchHelpMaybe(){if(!G)return;G.flags=G.flags||{};if(G.flags.merchHelp)return;G.flags.merchHelp=1;UI.modal={type:"merchhelp"};save();}
+function merchHelpHTML(){const st=[["📦","ดูของในคลัง","แถบบนสุดบอกจำนวนของเทียบกับความจุคลัง · ตัวเลขมุมช่องคือของที่มี <b class=\"pos\">+เขียว</b> = กำลังมาส่ง <b class=\"neg\">−แดง</b> = พรีออเดอร์ที่ค้างส่ง"],
+  ["👆","เลือกจำนวน","แตะช่องสินค้า แล้วเลื่อนแถบเลือกจำนวน · ซื้อ 100 ชิ้นขึ้นไปลด 5% · 200 ขึ้นไปลด 10% · ราคารวมกับเงินที่จะเหลือเปลี่ยนตามทันที"],
+  ["🚚","กดสั่งผลิต","จ่ายเงินตอนสั่ง ของมาถึงสัปดาห์หน้า · คลังเต็มแล้วสั่งไม่ได้ อัปเกรดร้านค่ายเพื่อขยายคลัง"],
+  ["📱","ขายของ","ขายผ่านกิจกรรมไลฟ์ขายของ หรือร้านค่ายที่ขายเองทุกสัปดาห์ · ของหมดกลางไลฟ์รับพรีออเดอร์ได้ แต่ต้องส่งภายใน 2 สัปดาห์ ไม่งั้นต้องคืนเงินและเสียชื่อ"]];
+  return `<h2>📦 วิธีใช้คลังสินค้า</h2><div class="mhelp">${st.map(([ic,t,d],i)=>`<div class="mhs"><span class="mhn">${i+1}</span><span class="mhi">${ic}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>`;}
