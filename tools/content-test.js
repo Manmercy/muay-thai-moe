@@ -184,7 +184,7 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     g.xlov={prod_B:absWeek(g)-60};for(const [k,w] of [['sports',25],['loy',27],['newyear',33],['songkran',48]]){g.week=w;g.xlHeartAbs=-99;if(!E('yb_fest_'+k).when(g))throw Error(k);n+=walkL(g,E('yb_fest_'+k).steps);}
     for(const a of [13,26,52]){g.xlov.prod_B=absWeek(g)-a;g.xlHeartAbs=-99;if(!E('yb_ann_'+a).when(g))throw Error('ann'+a);n+=walkL(g,E('yb_ann_'+a).steps);}
     for(let k=0;k<7;k++)walkL(g,E('yb_ms_'+k).steps);
-    const C=Object.values(CARDS).filter(c=>c.c==='prod_B');if(C.filter(c=>c.xl).length!==9||C.filter(c=>c.g).length!==7||C.some(c=>c.need&&!c.need(g)&&!/ssr$|sr$/.test(c.t)&&false))throw Error('cards '+C.length);for(const c of C)walkL(g,c.steps);
+    const C=Object.values(CARDS).filter(c=>c.c==='prod_B');if(C.filter(c=>c.xl).length!==9||C.filter(c=>c.g).length!==8||C.some(c=>c.need&&!c.need(g)&&!/ssr$|sr$/.test(c.t)&&false))throw Error('cards '+C.length);for(const c of C)walkL(g,c.steps);
     if(n<120)throw Error('lines '+n);if(!LIVE_VOICE.prod_B||!LIVE_HOST.prod_B)throw Error('live');return true;});
   test('Pailin depth: 31 chats, 2 extra heart scenes, 7 chapters (friend or lover), festivals, anniversaries, 9 cards',()=>{const g=fresh();G=g;g.season=4;g.week=10;
     g.arcs=g.arcs||{};g.arcs.vector=g.season;ensureVector(g);xlOpen(g,'pailin');g.xl.pailin.open=absWeek(g)-12;g.F.ploy.met=true;
@@ -195,7 +195,7 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     g.xlov={pailin:absWeek(g)-60};for(const [k,w] of [['sports',25],['loy',27],['newyear',33],['songkran',48]]){g.week=w;g.xlHeartAbs=-99;if(!E('pl_fest_'+k).when(g))throw Error(k);n+=walkL(g,E('pl_fest_'+k).steps);walkL(g,E('pl_fest_'+k).steps,c=>c.length-1);}
     for(const a of [13,26,52]){g.xlov.pailin=absWeek(g)-a;g.xlHeartAbs=-99;if(!E('pl_ann_'+a).when(g))throw Error('ann'+a);n+=walkL(g,E('pl_ann_'+a).steps);walkL(g,E('pl_ann_'+a).steps,c=>c.length-1);}
     for(let k=0;k<7;k++)walkL(g,E('pl_ms_'+k).steps);
-    const C=Object.values(CARDS).filter(c=>c.c==='pailin');if(C.filter(c=>c.xl).length!==9||C.filter(c=>c.g).length!==7)throw Error('cards '+C.length);for(const c of C)walkL(g,c.steps);
+    const C=Object.values(CARDS).filter(c=>c.c==='pailin');if(C.filter(c=>c.xl).length!==9||C.filter(c=>c.g).length!==8)throw Error('cards '+C.length);for(const c of C)walkL(g,c.steps);
     if(n<120)throw Error('lines '+n);return true;});
   test('Arcs run in order: Vector waits for the Golden Tiger to close, the regional chapter waits for Vector + 2 provincial titles',()=>{
     const g=fresh();G=g;g.season=4;g.week=1;arcSync(g);if(g.arcs.vector!=null)throw Error('vector before tiger');

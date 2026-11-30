@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+/* Rin posts the newest in-game update popup (the last entry of PATCHES in src/ui.js) to Discord.
+   Usage:
+     node tools/discord-patch.js                 → print the message (dry run)
+     node tools/discord-patch.js --send          → send to $DISCORD_RIN (Rin's webhook)
+     node tools/discord-patch.js --prev old.js   → only send if the newest popup id differs from old.js
+   Used by .github/workflows/discord-patch.yml on every push to main. */
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const SITE='https://manmercy.github.io/muay-thai-moe/';
+function patchesOf(src){
+  const list=(src.match(/const PATCHES=\[([^\]]*)\]/)||[])[1];if(!list)return [];
+  const names=list.split(',').map(s=>s.trim()).filter(Boolean),out=[];
+  for(const n of names){
+    const i=src.indexOf('const '+n+'=');if(i<0)continue;
+    let j=src.indexOf('{',i),d=0,k=j,q=null;            // walk to the matching }
+    for(;k<src.length;k++){const c=src[k];
+      if(q){if(c==='\\'){k++;continue;}if(c===q)q=null;continue;}
+      if(c==='"'||c==="'"||c==='`'){q=c;continue;}
+      if(c==='{')d++;else if(c==='}'){d--;if(!d)break;}}
+    try{out.push(vm.runInNewContext('('+src.slice(j,k+1)+')',{}));}catch(e){}
+  }
+  return out;
+}
+const args=process.argv.slice(2),send=args.includes('--send'),pi=args.indexOf('--prev');
+const cur=patchesOf(fs.readFileSync(path.join(__dirname,'..','src','ui.js'),'utf8'));
+const P=cur[cur.length-1];
+if(!P){console.log('no popup found');process.exit(0);}
+if(pi>=0&&args[pi+1]&&fs.existsSync(args[pi+1])){
+  const old=patchesOf(fs.readFileSync(args[pi+1],'utf8')),O=old[old.length-1];
+  if(O&&O.id===P.id){console.log('popup '+P.id+' was already announced — nothing to send');process.exit(0);}
+}
+const body=[P.lead,'',...P.items.map(([ic,t,b])=>`${ic} **${t}**\n${b}`)].join('\n\n').replace(/\n{3,}/g,'\n\n');
+const payload={
+  username:'ริน · ค่ายศิริชัย',avatar_url:SITE+'discord/img/avatar_rin.png',
+  content:'ผู้จัดการคะ อัปเดตใหม่มาแล้วค่ะ รินสรุปไว้ให้แล้ว 📒',
+  embeds:[{
+    author:{name:'📜 อัปเดตใหม่ · '+P.ver},
+    title:'🥊 '+P.title,url:SITE,
+    description:body.slice(0,4000),
+    color:0xF2B233,
+    thumbnail:{url:SITE+'a/icon-512.png'},
+    image:P.img?{url:SITE+P.img}:undefined,
+    footer:{text:P.foot||''},
+    timestamp:new Date().toISOString()
+  }]
+};
+if(!send){console.log(JSON.stringify(payload,null,1));process.exit(0);}
+const url=process.env.DISCORD_RIN||process.env.DISCORD_WEBHOOK;
+if(!url){console.log('DISCORD_RIN is not set — skipped');process.exit(0);}
+fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  .then(async r=>{if(!r.ok){console.error('Discord said',r.status,await r.text());process.exit(1);}console.log('sent popup '+P.id+' to Discord');});

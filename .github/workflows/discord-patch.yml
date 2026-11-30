@@ -1,0 +1,30 @@
+name: Rin announces updates on Discord
+# When a push to main brings a NEW in-game update popup (a new last entry in PATCHES),
+# post it to the Discord announcement channel. Silent pushes (no new popup) post nothing.
+on:
+  push:
+    branches: [main]
+    paths: [src/ui.js]
+  workflow_dispatch:   # "Run workflow" button: re-send the newest popup by hand
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Previous ui.js
+        if: github.event_name == 'push'
+        run: git show ${{ github.event.before }}:src/ui.js > /tmp/prev_ui.js 2>/dev/null || git show HEAD~1:src/ui.js > /tmp/prev_ui.js || true
+      - name: Send
+        env:
+          DISCORD_RIN: ${{ secrets.DISCORD_RIN }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            node tools/discord-patch.js --send --prev /tmp/prev_ui.js
+          else
+            node tools/discord-patch.js --send
+          fi
