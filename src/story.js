@@ -2182,7 +2182,7 @@ EVENTS.push(
   {n:"coach",t:G=>G.F.ploy&&G.F.ploy.camp==="rival"?"พลอยเคารพแต่คนที่ชนะเธอได้ในไฟต์จริง และต้องสนิทกันมากพอถึงจะยอมฟัง ชวนเธอออกไปข้างนอกบ้าง":"พลอยอยู่กับเราแล้ว ดูแลเธอให้ดีก็พอ"},
   {n:"coach",t:G=>fahRival(G)?"ส่วนฟ้า ปากแข็งแต่ใจไม่ได้แข็ง ถ้าสนิทกันพอ วันหนึ่งเธออาจอยากย้ายมาเอง":"ฟ้าอยู่กับเราแล้ว คนนั้นไม่ต้องห่วง"},
   {n:"coach",t:"ครูไม่ได้บอกให้ไปแย่งใครนะ แค่อย่าปิดประตูค่ายไว้ก็พอ"}]},
- {id:"fah_join",look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
+ {id:"fah_join",pri:4,look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
   {n:"nar",t:"เช้าวันจันทร์ ฝนเพิ่งหยุด มีกระเป๋าผ้าใบใหญ่วางอยู่หน้าประตูค่าย เจ้าของนั่งยอง ๆ อยู่ข้าง ๆ ทำเป็นมองฟ้า"},
   {n:"fah",f:"flustered",l:"casual",t:"ฟ้าไม่ได้หนีซ้อมนะ… วันนี้ฟ้าตื่นตั้งแต่ตีห้า วิ่งจนฝนหยุดแล้ว ถึงกล้าเดินมาที่นี่"},
   {n:"nar",t:"ฟ้าวางซองสัญญาที่เปียกตรงมุมลงบนโต๊ะ มือที่เคยยกนวมท้าคนทั้งสนามกลับกำสายกระเป๋าแน่น"},

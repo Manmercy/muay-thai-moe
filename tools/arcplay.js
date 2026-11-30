@@ -11,7 +11,7 @@ const URL='http://127.0.0.1:8766/index.html',L=process.argv[2]||'th',PICK=proces
  console.log('start',JSON.stringify(info));
  const beats=[];
  const cnt={};const log=[];let lastWk='';let stuck=0;
- for(let i=0;i<4000;i++){
+ for(let i=0;i<+(process.env.IT||80000);i++){
   const st=await p.evaluate(()=>{if(window.__active&&!UI.scene&&G.week>=14&&(G.season||1)===1){for(const id of ['mali','rin'])if(G.F[id]&&G.F[id].camp!=='player'){joinCamp(G,id,1500);}}if(window.__active&&!UI.scene)(G.offers||[]).slice(0,2).forEach(o=>{try{acceptOffer(G,o.id);}catch(e){}});const has=s=>!!document.querySelector(s);const click=s=>{const e=document.querySelector(s);if(e){e.click();return true;}return false;};
     if(has('.vn')){{const C=[...document.querySelectorAll('[data-act=vchoose]')];if(C.length){(window.__pick==='last'?C[C.length-1]:C[0]).click();return 'choose';}}if(click('.vtap'))return 'vtap';}
     if(UI.ending){if(click('[data-act=newseason]'))return 'NEWSEASON';return 'ending-no-button:'+G.ended;}
@@ -31,5 +31,5 @@ const URL='http://127.0.0.1:8766/index.html',L=process.argv[2]||'th',PICK=proces
   const done=await p.evaluate(([S,W,N])=>((G.season-S)*52+G.week-W)>=N,[S,W,N]);if(done)break;}
 
  const end=await p.evaluate(()=>({titles:(G.honors||[]).filter(h=>h.kind==='province').map(h=>h.season).join(','),roster:roster(G).map(f=>f.id).join(','),cup:G.cup,tg:{abs:tgF(G).tgAbs,end:tgF(G).tgEnd,endAbs:tgF(G).tgEndAbs},arcDoneV:arcDone(G,'vector'),regionReady:regionReady(G),at:Object.entries(G.seenAbs||{}).filter(([k])=>/^vec_(arrive|final_res|after|back)|^tg_(gate|final_res|after)|^cup_|^fah_join|^ploy_(injury|join)|^gl_|^y2_/.test(k)).map(([k,v])=>k+'@Y'+(Math.ceil(v/52))+'w'+(((v-1)%52)+1)).join(' '),cal:(G.cal||[]).filter(c=>/^vec/.test(c.tier)).map(c=>c.a+'-'+c.b+':'+c.res+'@'+c.wk).join(' '),vec:G.vec,seen:Object.keys(G.seen).filter(k=>/^vec_/.test(k)),away:isAway(G,'ploy'),done:arcDone(G,'vector'),season:G.season,week:G.week}));
- console.log('END',JSON.stringify(end));console.log('ERR',JSON.stringify(errs.slice(0,6)));
+ console.log('END',JSON.stringify(end));console.log('CNT',JSON.stringify(cnt));console.log('LAST',JSON.stringify(log.slice(-6)));console.log('ERR',JSON.stringify(errs.slice(0,6)));
  await p.screenshot({path:'/home/claude/work/arcplay_'+(ACTIVE?'active':'passive')+'.png'});await b.close();})();

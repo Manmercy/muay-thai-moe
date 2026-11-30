@@ -129,7 +129,7 @@ function tgLineup(G){const L=[],used=[];const pet=tgPet(G),by=tgBy(G);
   return L;}
 function tgFinalSteps(G){const F=tgF(G),L=tgLineup(G),again=(F.tgFinalTry||0)>0;
   const nm=p=>{const o=G.F[p.b];return G.prodigy&&p.b===G.prodigy.A?"Petcha":G.prodigy&&p.b===G.prodigy.B?"Baiyok":o.name;};
-  return [{n:"nar",t:again?"Half a year after the lost reckoning, Boss Suea sends the same letter again, this time with 'REMATCH' written in red pen.":"Boss Suea holds a press conference in the provincial ring, Coach Kriangkrai at his side with his tablet."},
+  return [{n:"nar",t:again?"Two months after losing the reckoning, Boss Suea sends the same letter again. This time the word 'rematch' is written in red pen.":"Boss Suea holds a press conference in the provincial ring, Coach Kriangkrai at his side with his tablet."},
    {n:"npc",who:TG_BOSS,t:"The reckoning! Three from Golden Tiger, three from Sirichai. Win two of three and take the title of the province's number-one camp!"},
    {n:"npc",who:TG_KR,t:"And if Sirichai wins… I'll stop coaching Golden Tiger. That's how sure I am of my system."},
    {n:"ploy",f:"angry",l:"casual",t:"Accepted. I want Petchara."},{n:"fah",f:"angry",l:"casual",t:"Fah wants Baiyok! This time Fah will show her how hard you can hit when you're happy."},
@@ -150,8 +150,8 @@ function tgFinalResult(G){const F=tgF(G),R=F.tgFinalR||[],w=R.filter(r=>r.w).len
   if((F.tgFinalTry||0)>=2){F.tgEnd="lost";F.tgEndAbs=absWeek(G);G.rep=Math.max(0,G.rep-3);
     return [{n:"nar",t:`The rematch ends ${w} to ${3-w} — Golden Tiger wins again.`},{n:"npc",who:"Petcha",t:"(ringside) We won, but it doesn't feel like winning… your camp fights the way I want to fight."},
      {n:"coach",t:"Losing twice hurts. But the ring's still here and so is every one of us. Next year we go up again."},{n:"nar",t:"(This year's Golden Tiger story is over · Petchara is still Golden Tiger's captain)"}];}
-  F.tgFinalNext=absWeek(G)+26;G.rep=Math.max(0,G.rep-4);
+  F.tgFinalNext=absWeek(G)+10;/* v1.91.256 (Man): no empty half-year — the rematch comes in about ten weeks */G.rep=Math.max(0,G.rep-4);
   return [{n:"nar",t:`The reckoning ends ${w} to ${3-w} to Golden Tiger. Boss Suea raises Coach Kriangkrai's hand in the middle of the ring.`},
    {n:"npc",who:TG_KR,t:"Systems beat feelings every time. Remember that, manager."},
-   {n:"ploy",f:"sad",l:"fight",t:"…I'm sorry, everyone."},{n:"kati",f:"angry",l:"fight",t:"Don't apologise! In half a year we take our rematch!"},
-   {n:"nar",t:"(Reputation −4 · Golden Tiger will offer a rematch in about half a year)"}];}
+   {n:"ploy",f:"sad",l:"fight",t:"…I'm sorry, everyone."},{n:"kati",f:"angry",l:"fight",t:"Don't apologise! In two months we take our rematch!"},
+   {n:"nar",t:"(Reputation −4 · Golden Tiger will offer a rematch in about two months)"}];}
