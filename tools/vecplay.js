@@ -9,7 +9,7 @@ const URL='http://127.0.0.1:8766/index.html',L=process.argv[2]||'th',PICK=proces
  const info=await p.evaluate(()=>{SETTINGS.quick=true;G=newGame({seed:777});G.player=G.player||{};G.player.name='ทดสอบ';G.unlocked=true;G.cash=5e5;G.debt=0;
    EVENTS.forEach(e=>{if(e.when&&!/^vec_|^y[45]_|^vector_|^xl_|^pl_/.test(e.id))G.seen[e.id]=true;});
    let guard=0;while(((G.season||1)<3||G.week<50)&&guard++<2000){weekFinish(G);if(G.ended==='season'){newSeason(G);}}
-   for(const id of ['fah','ploy'])if(!inCamp(G,id))joinCamp(G,id,1800);G.F.ploy.injury=0;G.flags.ployJoinedAbs=absWeek(G)-60;
+   for(const id of ['fah','ploy','mali','rin'])if(!inCamp(G,id))joinCamp(G,id,1800);G.F.ploy.injury=0;G.flags.ployJoinedAbs=absWeek(G)-60;
    tgF(G).tgAbs=absWeek(G)-45;tgF(G).tgEnd='won';tgF(G).tgEndAbs=absWeek(G);
    let g2=0;while(G.ended!=='season'&&g2++<10)weekFinish(G);newSeason(G);
    fixSave(G);UI.slot=1;save();UI.tab='home';render();return {season:G.season,week:G.week,vec:G.vec,arcs:G.arcs,vA:!!G.F.vector_A};});
