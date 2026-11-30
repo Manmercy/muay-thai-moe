@@ -7342,7 +7342,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.232";
+const VERSION="1.91.233";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -14832,6 +14832,8 @@ const YB_MS=[
    xN("The first page is in a child's wobbly hand: 'Left kick 20, right 20'. Below it, in someone else's writing: 'Grandma's girl kicks beautifully'."),
    xB("happy","Grandma wrote that when I was seven. Every page after it, nine notebooks, is only my handwriting. Nobody wrote anything for me again."),
    xB("pout","Ten years at Golden Tiger, I counted every kick but never once counted what I wanted."),
+   xB("sad","Over there, counting was how I proved I wasn't lazy. Nobody listened. Nobody saw."),
+   xB("flustered","The first time you counted for me, I finally understood… having someone count for you means someone is seeing you."),
    {n:"nar",t:"What do you say?",choice:[
     {t:"\"Then start counting now. What do you want?\"",fx:G=>add(G,"prod_B","bond",4),then:[xB("pout","…I don't know. Let me think."),xN("She turns to a fresh page, writes 'Things I want to do' at the top, then stares at the blank page for a long time."),xB("flustered","Item one… eat ice cream before a fight. Don't laugh.")]},
     {t:"Write under Grandma's line: 'Still kicks beautifully'",fx:G=>add(G,"prod_B","bond",4),then:[xB("flustered","…You wrote in my notebook."),xN("She stares at the two lines for a long time — Grandma's handwriting and yours, thirteen years apart."),xB("happy","Don't erase it. I won't.")]}]},
