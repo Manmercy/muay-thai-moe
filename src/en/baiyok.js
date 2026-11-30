@@ -95,8 +95,8 @@ CHAT.prod_B.push(
   ["…I miss you. Typed it. Sent it. Don't reply with too much.",[["Missed you too.",2,"…Nice and short. I'll read it again."],["Can I at least say I'm happy?",2,"Yes. But only one word."],["Noted",0,"…'Noted'?"]]]]},
  {id:"yb_l6",when:ybL,x:[
   ["I made rice porridge myself for the first time. I didn't let Grandma help.",[["How was it?",1,"Very salty. Grandma finished the bowl and said it was the best of her life. She lied."],["Bring me some to taste.",2,"…You're not allowed to say it's salty. Even if it is."],["Buying Grandma's is easier.",0,"…I want to learn how."]]],
-  ["Why people want to cook for someone they like — I only just understood.",[["Because you want to fill their stomach and their heart.",2,"…Yes. I want you to eat and not have to hurry."],["Because you want them to praise you.",1,"I don't need praise… maybe a little."],["I don't know",0,"I know now, but I'm not telling."]]],
-  ["Next time I'll use half the salt and add more heart… Grandma made me type that.",[["Grandma's your love adviser now?",2,"Grandma says she once had a sweetheart who fought at temple fairs… I never knew."],["More heart is plenty.",1,"…Grandma said you'd answer exactly like that."],["Haha.",0,"…Grandma's waiting to read your reply."]]]]},
+  ["Why people want to cook for someone they like — I only just understood.",[["Because you want to watch them clear the bowl",2,"…Yes. I want you to eat and not have to hurry."],["Because you want them to praise you.",1,"I don't need praise… maybe a little."],["I don't know",0,"I know now, but I'm not telling."]]],
+  ["Next time I'll use half the salt and add more heart… Grandma made me type that.",[["Grandma's your love adviser now?",2,"Grandma says she once had a sweetheart who fought at temple fairs… I never knew."],["Half the salt is plenty",1,"…Grandma said you'd answer exactly like that."],["Haha.",0,"…Grandma's waiting to read your reply."]]]]},
  {id:"yb_l7",when:ybL,x:[
   ["People at the gym asked who my sweetheart is. I said your name, and the whole gym went quiet.",[["Why did they go quiet?",1,"Because you're more famous than I thought… the Sirichai manager."],["I'm proud you told them.",2,"…I was proud to say it too."],["You don't have to tell anyone.",0,"I wanted to tell them."]]],
   ["I'm fighting under my own name next time, but I want to wear hand wraps that you tied.",[["I'll wrap them for every fight.",2,"…Every fight. I've written it down. No taking it back."],["You can wrap them yourself, you know.",0,"I can… but it's not the same."],["Is it tight enough?",1,"Just right. Like when you hold my hand."]]],
@@ -120,7 +120,7 @@ EVENTS.push(
   {n:"nar",t:"What do you do?",choice:[
    {t:"\"Let's count together. Breathe in… one…\"",fx:G=>add(G,"prod_B","bond",3),then:[xN("You count slowly to thirty. Her breathing on the line slows little by little."),xB("flustered","…I've counted kicks my whole life. I never knew counting breaths could help.")]},
    {t:"\"You can cry. I'm listening\"",fx:G=>add(G,"prod_B","bond",3),then:[xN("The line goes quiet for a long time, then there's a soft sob. Once. Twice."),xB("flustered","…I'm not crying. Dust in my eye. At eleven at night. In a room with the windows shut.")]}]},
-  xB("happy","Thanks… you can hang up now. No — don't hang up yet. Five more minutes."),
+  xB("happy","Thanks… you can hang up. Five a.m. tomorrow."),
   {inject:G=>ybBond(G,3)}]},
  {id:"ybh_b",look:"casual",bg:"river_dawn",pri:30,when:G=>ybOK(G)&&!!G.seen["xlh_prod_B_2"]&&(ybF(G).bond||0)>=85&&ybGap(G),steps:[{fx:ybMark},
   xN("Five a.m. at the riverside temple yard. Baiyok isn't training. She sits on the bench, her little notebook open to the middle."),
@@ -209,7 +209,7 @@ const YB_MS=[
    {n:"nar",t:"Baiyok turns to you, waiting for you to say something.",choice:[
     {t:"\"Put up a sign: 'Sunday Temple Yard — No Whistles'\"",fx:G=>{add(G,"prod_B","bond",5);(G.flags=G.flags||{}).ybClass=1;},then:[xB("happy","…I'll write the sign myself. Neat handwriting, so Grandma can read it."),xN("The four kids shout the name together, and every pigeon in the temple takes off at once.")]},
     {t:"\"Sirichai Camp will send gloves and pads every month\"",fx:G=>{add(G,"prod_B","bond",5);G.rep=(G.rep||0)+2;(G.flags=G.flags||{}).ybClass=1;},then:[xB("happy","…Don't put the camp's name on it. Kids should have a place that doesn't belong to anyone."),xN("The next month, people in the neighbourhood start mentioning Sunday Temple Yard and Sirichai Camp in the same breath (Reputation +2)")]}]},
-   xB("happy",yL(G,"The last item on my wish page — I wrote it last night: 'Be here, with the one who counts for me and the ones I count for'… this one never gets crossed out.","The last item on my wish page — I wrote it last night: 'Be here, with the people I count for'… thank you for being on that page too.")),
+   xB("happy",yL(G,"The last line on my wish-list page, written last night: 'Sleep in one day.' …Haven't managed it yet.","The last line on my wish-list page, written last night: 'Sleep in one day.' …Can't yet. My eyes open at five on their own.")),
    xN("(All seven chapters of Baiyok's story are complete)")]}];
 YB_MS.forEach((M,k)=>EVENTS.push({id:"yb_ms_"+k,look:"casual",bg:M.bg,pri:24,
   when:G=>ybOK(G)&&ybFree(G)&&(ybL(G)||(ybF(G).bond||0)>=60)&&ybGap(G)&&absWeek(G)-(G.ybMsAbs??-99)>=7&&
@@ -231,10 +231,10 @@ const YB_FEST=[
     {t:"Float one krathong together, both holding its edge",fx:G2=>add(G2,"prod_B","bond",4),then:[xN("The krathong drifts slowly away, the black hair tie vanishing under the candlelight."),xB("happy","…Lighter now. I didn't know it was that heavy.")]}]}]],
  ["newyear",33,"newyear",G=>[xN("New Year's Eve. The yard outside the camp counts down loudly. Baiyok stands beside you, lips silently counting along."),
    xB("pout","For ten years, I went to bed at nine on this night, because there was training at five on New Year's morning."),
-   xB("flustered","All my life I've only counted down to the round bell… this is the first time I'm counting down to something good."),
+   xB("flustered","I usually only count down before the bell… counting down to a day off isn't bad."),
    {n:"nar",t:"Three… two… one…",choice:[
     {t:"Hold her hand as the fireworks burst",fx:G2=>add(G2,"prod_B","bond",4),then:[xN("Her hand is ice-cold, but it squeezes back harder than it grips a glove."),xB("happy","…Happy New Year. This year I'll fill a whole page of things I want to do.")]},
-    {t:"\"This year, let me count for you every day\"",fx:G2=>add(G2,"prod_B","bond",4),then:[xB("flustered","…Three hundred and sixty-five days. Can you count that many?"),xB("happy","Don't answer. I'll count for you too.")]}]}]],
+    {t:"\"Let me keep counting for you this year\"",fx:G2=>add(G2,"prod_B","bond",4),then:[xB("flustered","…Three hundred and sixty-five days. Can you count that many?"),xB("happy","Don't answer. I'll count for you too.")]}]}]],
  ["songkran",48,"songkran",G=>[xN("Songkran. Baiyok takes you to Grandma's house early. A small silver bowl of Thai scented water waits on the table."),
    xB("happy","We pour water for Grandma first, then go play… I've never played Songkran. At my old camp this was a closed-door training day."),
    xN("Grandma sprinkles water back over you both and gives a blessing so long the scented water runs out."),

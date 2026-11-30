@@ -435,7 +435,7 @@ CHAT.kati.push(
    ["First class this Saturday. I'm more nervous than before a fight",[["I'll stand at the back. No talking, just there",2,"…Thank you. If you're there, I won't forget my lines"],["Nerves are good",1,"I'll use them"],["It's just kids",0,"It's not 'just'"]]]]},
   {id:"k_h24",need:G=>hAt(G,"kati")>=24,x:[
    ["Manager, for my birthday this year I don't want a present",[["Then what do you want?",2,"I want the class kids to come play Songkran at the camp, and you to be their target"],["That's unusual",1,"I'm grown up now"],["Great, saves money",0,"Manager…"]]],
-   ["As a kid nobody came to my birthday. This year I want it to be a day other kids remember",[["You're turning loneliness into a gift for someone else",2,"…I need to go wash my face after that"],["That's lovely",1,"Yes!"],["Lots of kids, lots of chaos",0,"Chaos is fun"]]],
+   ["As a kid nobody came to my birthday. This year I want it to be a day other kids remember",[["This year I'll be the first one there",2,"…I need to go wash my face after that"],["That's lovely",1,"Yes!"],["Lots of kids, lots of chaos",0,"Chaos is fun"]]],
    ["Bring a change of shirt. Seven kids, seven water guns. Fah's handing them out",[["I'm ready to be soaked all day",2,"You're Little Sirichai's hero!"],["Of course Fah's behind it",1,"She bought them herself. Too nice"],["Can I hide indoors?",0,"No! Targets stay in the yard"]]]]},
   {id:"k_h27",need:G=>hAt(G,"kati")>=27&&!topLock(G,"kati"),x:[
    ["Manager, I dreamt about Grandpa last night. He didn't say anything. Just smiled and patted my shoulder",[["He must be proud of everything you've done",2,"…I woke up crying. Warm crying, not lonely crying"],["What a lovely dream",1,"The best"],["Dreams are just dreams",0,"…Not to me"]]],
@@ -529,7 +529,7 @@ CHAT.mali.push(
   {id:"m_h24",need:G=>hAt(G,"mali")>=24,x:[
    ["Manager~ I set up a garland stall outside the stadium every Saturday night. Like Mom's",[["Selling well?",2,"Sold out every time!! Fans buy them for the fighters they cheer. I'm so happy"],["Not tiring?",1,"Tiring but fun"],["Wouldn't you rather train?",0,"I did train! I'm not slacking"]]],
    ["Today an auntie bought one and said, 'For the little fighter called Mali.' She didn't know I was the seller",[["Did you tell her?",2,"I did. She hugged me and cried, said she's watched every fight. I cried too"],["You've got fans now",1,"I have fans!! Can't believe it"],["Selling to your own fan",0,"Ha, it is weird"]]],
-   ["I'll make that auntie a special one every week. Free",[["Your kindness is the best thing about you",2,"…Compliment me like that and you get free ones too"],["So kind",1,"Mom taught me"],["You'll lose money",0,"One garland won't hurt"]]]]},
+   ["I'll make that auntie a special one every week. Free",[["You're kinder than you let on",2,"…Compliment me like that and you get free ones too"],["So kind",1,"Mom taught me"],["You'll lose money",0,"One garland won't hurt"]]]]},
   {id:"m_h27",need:G=>hAt(G,"mali")>=27&&!topLock(G,"mali"),x:[
    ["Manager, I finally understand why Mom always smiles, even when things are hard",[["Why?",2,"She isn't smiling to hide being tired. She smiles because she has people to smile with. Like me now"],["Your mom's strong",1,"Strongest in the world"],["Doesn't smiling get tiring?",0,"Not anymore. It's real now"]]],
    ["I used to smile so people wouldn't worry. Now I smile because I'm genuinely happy",[["I can see the difference. Your eyes smile now too",2,"…Really? Hold on, checking the mirror"],["I'm glad",1,"Mm~"],["Looks the same to me",0,"It's not! Look closer"]]],
@@ -558,7 +558,7 @@ CHAT.rin.push(
   {id:"r_h15",need:G=>hAt(G,"rin")>=15,x:[
    ["Manager, a question with no data behind it. Do you believe in instinct?",[["Yes. Instinct is data your body has stored but can't explain yet",2,"…I can accept that definition. You just translated instinct into my language"],["Sometimes",1,"Sometimes is still more than zero"],["No. I trust numbers",0,"…I didn't expect that from you"]]],
    ["Last fight I slipped a punch that wasn't in the plan. My body moved before my brain did",[["That's all your training working",2,"Yes. I finally get it: a plan isn't for following to the letter. It's for the body to remember"],["I saw. It was beautiful",1,"Thank you. I've rewatched it twelve times"],["Maybe luck",0,"I don't believe in luck"]]],
-   ["I'm adding a new column called 'Instinct'. Default value: 'Trustworthy'",[["Best column in the file",2,"…When you say that, I want to hit Save on my whole life"],["Good",1,"It is"],["Strange default",0,"I tested it"]]]]},
+   ["I'm adding a new column called 'Instinct'. Default value: 'Trustworthy'",[["Best column in the file",2,"…I've hit Save on that sentence three times."],["Good",1,"It is"],["Strange default",0,"I tested it"]]]]},
   {id:"r_h16",need:G=>hAt(G,"rin")>=16,x:[
    ["I made a mistake in a spreadsheet today. One wrong formula and the whole table went off",[["You're human. You're allowed",2,"…I used to lose a whole night's sleep. Today I fixed it and went to eat. I think I've changed"],["Can you fix it?",1,"Fixed. Four minutes"],["Can't believe you slipped up",0,"…Thanks for making it worse"]]],
    ["I think it's because here, when you make a mistake nobody yells. They help fix it",[["We mess up a lot here, so we help each other",2,"Ha. True. Kru Daeng breaks the stopwatch weekly"],["That's how it should be everywhere",1,"It should"],["I yell in my head though",0,"…I won't ask what you yell"]]],
@@ -569,7 +569,7 @@ CHAT.rin.push(
    ["Whatever the result, I'll come back to this corner. You'll be waiting, right?",[["Always, right here",2,"Confidence level 100%. No retest needed"],["Yes",1,"It is"],["If you win",0,"…Not the answer I needed"]]]]},
   {id:"r_h20",need:G=>hAt(G,"rin")>=20,x:[
    ["Manager, I have the most important analysis of my life to report",[["Go ahead. I'm listening",2,"The variable with the biggest effect on my happiness isn't wins or losses or stats. …It's you"],["Is it long?",1,"Short. But it took three years"],["Just send the file",0,"…This one has to be said, not sent"]]],
-   ["I've tried to put you into a formula all along. Nothing explains you",[["Then stop calculating and use instinct",2,"…Instinct says stay right here. For good. I trust it now"],["Some things don't need explaining",1,"A concept I'm learning to accept"],["Try another formula?",0,"I've tried forty-seven"]]],
+   ["I've tried to put you into a formula all along. Nothing explains you",[["Then stop calculating and use instinct",2,"…My instinct says stay here. I trust it now."],["Some things don't need explaining",1,"A concept I'm learning to accept"],["Try another formula?",0,"I've tried forty-seven"]]],
    ["Thank you for being the variable I can't calculate. I only just realised how good that is",[["Thank you for letting me into your spreadsheet",2,"Not a part of it. You're the first sheet"],["Let's keep going together",2,"Confirmed. Saved"],["I'm just doing my job",0,"…I don't believe that data"]]]]},
   {id:"r_hr13",need:G=>romOf(G,"rin")&&hAt(G,"rin")>=13,x:[
    ["I've planned our next date. With three backup plans",[["No plan this time. Anywhere with you",2,"…No plan? That scares me a little. But I'll try. Because it's you"],["Which one's best?",1,"Plan B. Bookshop, then café"],["Three's a lot",0,"If anything it's too few"]]],
@@ -629,7 +629,7 @@ CHAT.rin.push(
    ["I'm going to Bangkok for New Year. Mother says bring you",[["Definitely",2,"Then the chicken rice place, as promised. Status: about to be completed"],["If I'm not intruding",1,"She's the one inviting"],["Next year?",0,"…Okay. I'll tell her"]]]]},
   {id:"r_h30",need:G=>hAt(G,"rin")>=30&&!topLock(G,"rin"),x:[
    ["Manager, you can finally see my 'Special data' file (file attached)",[["Opened… it's so long",2,"2,847 rows. Every line you said that I thought about all night, since day one"],["Thank you for showing me",1,"You should see it"],["You logged all this?",0,"…Yes. Don't tease me"]]],
-   ["Row one says, 'Nobody here fights hurt.' You said that the day I applied",[["I remember. And it'll always be true",2,"…Row 2,848, saved"],["You remember that?",1,"Every word"],["I said that?",0,"…I'm adding a 'Things the manager forgot' column"]]],
+   ["Row one says, 'Nobody here fights hurt.' You said that the day I applied",[["I remember. It's still true.",2,"…Row 2,848, saved"],["You remember that?",1,"Every word"],["I said that?",0,"…I'm adding a 'Things the manager forgot' column"]]],
    ["I'll never delete this file. I'll keep adding to it. It'll never be finished",[["Then I'll keep giving you things to log",2,"…It's the only file in my life I never want to finish"],["Guard it well",1,"Backed up in three places"],["It'll get huge",0,"I bought more storage"]]]]});
 CHAT.ploy.push(
   {id:"p_h11",need:G=>hAt(G,"ploy")>=11,x:[
@@ -755,7 +755,7 @@ CHAT.fah.push(
    ["Enough. Enough sad stuff. Sausage-eating contest tomorrow! Loser buys bubble tea!",[["Challenge accepted. I'll lose for you",2,"No letting me win!! Fight for real! …But if you lose, great, I want bubble tea"],["Deal. See you",1,"Prepare your stomach"],["I'll pass",0,"Chicken!"]]]]},
   {id:"f_h20",need:G=>hAt(G,"fah")>=20,x:[
    ["Hey. I'm saying this once. No repeats. Read carefully",[["Reading carefully",2,"…Thanks for not leaving. When I was sharp with you, when I ran home, when I said I hated you. I was lying"],["Ready",1,"Good"],["Can't you send a voice note?",0,"No!! My voice would shake!"]]],
-   ["I've never told anyone I'm glad they're around. You're the first. Count it as bonus points",[["I'm keeping those points forever",2,"…Forever? Then I'll keep giving more, so they never run out"],["I'm glad you're here too",2,"…!!! Enough!! That's all for today!!"],["What do points get me?",0,"One free pass from getting kicked"]]],
+   ["I've never told anyone I'm glad they're around. You're the first. Count it as bonus points",[["Can I trade the points for sausages?",2,"…Yes!! But you're buying Fah some too!"],["I'm glad you're here too",2,"…!!! Enough!! That's all for today!!"],["What do points get me?",0,"One free pass from getting kicked"]]],
    ["Tomorrow I'll pretend I never typed any of this. Don't bring it up!",[["I won't mention it. I won't forget it either",2,"…Me neither"],["Deal",1,"Good"],["Already screenshotted",0,"DELETE IT NOW!!!"]]]]},
   {id:"f_hr13",need:G=>romOf(G,"fah")&&hAt(G,"fah")>=13,x:[
    ["Hey, dar… dar… I can't! I can't type it! You say it first!",[["Darling",2,"…!!!!! I just rolled off the bed. You're responsible!!"],["No rush",1,"I'm not! …Next month maybe"],["Dar-what?",0,"Nothing!! Forget it!!"]]],
@@ -820,7 +820,7 @@ CHAT.fah.push(
   {id:"f_h30",need:G=>hAt(G,"fah")>=30&&!topLock(G,"fah"),x:[
    ["Grandma gave the old motorbike key to you, not me. She said, 'For the one who'll always bring my grandchild home'",[["I'll always bring you home",2,"…!!! You!!! Now I'm crying again. I'm way over my yearly quota!"],["Grandma trusts me that much?",1,"More than she trusts me"],["But I can't ride well",0,"I'll teach you!"]]],
    ["Grandma says tigers mean protection. Now I have a tiger protecting me, not just me protecting others",[["We protect each other",2,"…Two tigers. Fifty-four will be that"],["Glad you feel safe",1,"Safest I've ever felt"],["I'm no tiger",0,"You are! I say so!"]]],
-   ["Hey… thank you for staying. Always. I can type it now. No deleting",[["Thank you for letting me stay",2,"…I never once managed to chase you off. Good"],["Always",2,"Forever. No take-backs"],["No problem",0,"…Your answers are so unromantic"]]]]});
+   ["Hey… thank you for staying. Always. I can type it now. No deleting",[["Thank you for letting me stay",2,"…I never once managed to chase you off. Good"],["I'm not going anywhere",2,"…Remember that. I screenshotted it."],["No problem",0,"…Your answers are so unromantic"]]]]});
 
 // Ringside details and camp life; these topics do not expire with a season.
 CHAT.kati.push({id:'k_ringcraft_102',need:G=>inCamp(G,'kati'),x:[
