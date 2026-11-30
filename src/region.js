@@ -26,7 +26,11 @@ const RG_TRAIT2={baibua:{name:"ใจนิ่งดั่งบึงบัว"
   tabtim:{name:"หัวเราะสู้",desc:"ใช้แรงออกอาวุธน้อยลง 6% · กำลังใจมีผลในไฟต์มากขึ้น 2%",fx:{staSave:.06,mor:.02}},
   alicia:{name:"ต่อหน้ากล้อง",desc:"ความแม่นพื้นฐาน +1.5% · หมัดได้คะแนนเพิ่ม 10%",fx:{prep:.015,pts:{punch:.1}}},
   chaba:{name:"คลื่นใต้น้ำ",desc:"สวนกลับบ่อยขึ้น 4% · สวนกลับแรงขึ้น 12%",fx:{ctr:.04,ctrDmg:.12}}};
-function rgDress(f){const P=f&&f.rg&&RG_PSP[f.rg];if(!P)return f;f.spl=[{w:P[1],def:P[0],npc:1,p:.45}];f.pfx=P[2];return f;}
+/* v1.91.247 (Man): a province champion is a cut above the ordinary rival camps — hotter special effects (faster, hit-stop, heat glow)
+   and two light skills of her own: a home-ground combo with her signature weapon and a champion's guard (skill rank 1, so the v1.90 difficulty barely moves) */
+const RG_PSK={punch:"หมัดชุดเจ้าถิ่น",kick:"เตะชุดเจ้าถิ่น",knee:"เข่าชุดเจ้าถิ่น",elbow:"ศอกชุดเจ้าถิ่น"};
+function rgDress(f){const P=f&&f.rg&&RG_PSP[f.rg];if(!P)return f;f.spl=[{w:P[1],def:P[0],npc:1,p:.45}];f.pfx=P[2];f.rgHot=1;
+  f.nlsk=[{id:"pv_combo",name:RG_PSK[P[1]]||"ชุดเจ้าถิ่น",k:"atk",w:P[1],r:1},{id:"pv_guard",name:"การ์ดแชมป์จังหวัด",k:"def",r:1}];return f;}
 /* v1.90 difficulty (18 Nov 2026, Man): every fighter gets a fair-but-hard bout — belts ~38% → 30%, a championship series ~18% → 10% —
    found by sparring her against the opponent at a few strengths (rgFit). The ladder below is the CEILING: past it the opponent stops
    growing, so a fighter beyond the stat ceiling of 20 (limit break) starts winning more. Ceiling values: */

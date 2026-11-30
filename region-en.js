@@ -303,7 +303,11 @@ const RG_TRAIT2={baibua:{name:"Still as the Lotus Pond",desc:"Recovers 10% more 
   tabtim:{name:"Laugh It Off",desc:"Strikes cost 6% less stamina · morale counts 2% more in fights",fx:{staSave:.06,mor:.02}},
   alicia:{name:"On Camera",desc:"Base accuracy +1.5% · punches score 10% more",fx:{prep:.015,pts:{punch:.1}}},
   chaba:{name:"Undertow",desc:"Counters 4% more often · counters hit 12% harder",fx:{ctr:.04,ctrDmg:.12}}};
-function rgDress(f){const P=f&&f.rg&&RG_PSP[f.rg];if(!P)return f;f.spl=[{w:P[1],def:P[0],npc:1,p:.45}];f.pfx=P[2];return f;}
+/* v1.91.247 (Man): a province champion is a cut above the ordinary rival camps — hotter special effects (faster, hit-stop, heat glow)
+   and two light skills of her own: a home-ground combo with her signature weapon and a champion's guard (skill rank 1, so the v1.90 difficulty barely moves) */
+const RG_PSK={punch:"Home-Ground Punch Combo",kick:"Home-Ground Kick Combo",knee:"Home-Ground Knee Combo",elbow:"Home-Ground Elbow Combo"};
+function rgDress(f){const P=f&&f.rg&&RG_PSP[f.rg];if(!P)return f;f.spl=[{w:P[1],def:P[0],npc:1,p:.45}];f.pfx=P[2];f.rgHot=1;
+  f.nlsk=[{id:"pv_combo",name:RG_PSK[P[1]]||"Home-Ground Combo",k:"atk",w:P[1],r:1},{id:"pv_guard",name:"Province Champion Guard",k:"def",r:1}];return f;}
 /* v1.90 difficulty (18 Nov 2026, Man): every fighter gets a fair-but-hard bout — belts ~38% → 30%, a championship series ~18% → 10% —
    found by sparring her against the opponent at a few strengths (rgFit). The ladder below is the CEILING: past it the opponent stops
    growing, so a fighter beyond the stat ceiling of 20 (limit break) starts winning more. Ceiling values: */
