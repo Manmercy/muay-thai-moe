@@ -2983,3 +2983,12 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .vnlist small{display:block;opacity:.65;font-size:11px}
 .camptbl small.cmeta{display:block;font-size:11px;opacity:.7;font-weight:400}
 .camptbl td.wld{white-space:nowrap}
+
+/* v1.91.231 wai khru posture collection */
+.ramcard{margin-top:12px;padding:10px;background:var(--bg2);box-shadow:inset 0 0 0 3px var(--line),0 0 0 2px #000}
+.ramh{display:grid;gap:2px;margin-bottom:8px}
+.ramgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.ram{display:grid;gap:3px;text-align:left;padding:9px 10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 2px var(--line);color:inherit;font:inherit;cursor:pointer}
+.ram.on{background:rgba(231,180,67,.16);box-shadow:inset 0 0 0 3px var(--gold)}
+.ram.lock{opacity:.55;cursor:default}
+.ram .ramp{color:var(--gold)}
