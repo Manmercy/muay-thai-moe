@@ -9,16 +9,21 @@ TIER.vec={name:"Vector Challenge",win:16000,lose:7000,rep:3};
 TIER.vecfin={name:"Sisters' Bout · Korat Stadium",win:30000,lose:12000,rep:5};
 const VEC_OLD=["y4_pailin_arrive","y4_pailin_sister","y4_pailin_warning","y5_vector_arrive","y5_vector_fighters","y5_vector_contract","y5_vector_challenge","y5_vector_resolve"];
 function vecInit(G){if(G.vec)return G.vec;const seen=k=>!!(G.seen&&G.seen[k]);
-  G.vec=(VEC_OLD.some(seen)||arcYear(G,"vector")>=2||!inCamp(G,"ploy")||(G.week||1)>8)?{legacy:1}:{stay:50};return G.vec;}
+  G.vec=(VEC_OLD.some(seen)||arcYear(G,"vector")>=2||!inCamp(G,"ploy")||(G.week||1)>8)?{legacy:1}:{stay:50,start:absWeek(G)};return G.vec;}
+/* v1.91.254 (Man): Arc 3 counts its own weeks — it starts eight weeks after the Golden Tiger arc closes, whatever the calendar says */
+const sOfAbs=a=>Math.ceil(a/52);
+const vecW=G=>{const V=G.vec;if(!V)return 0;const st=V.start!=null?V.start:((G.arcs&&G.arcs.vector||G.season||1)-1)*52+1;return absWeek(G)-st+1;};
+function vecWeekly(G){if(G.vec||!inCamp(G,"ploy")||typeof tgF!=="function")return;const F=tgF(G);if(!F.tgEnd||absWeek(G)<(F.tgEndAbs||0)+8)return;
+  G.arcs=G.arcs||{};if(G.arcs.vector==null)G.arcs.vector=G.season||1;G.vec={stay:50,start:absWeek(G)};if(typeof ensureVector==="function"){ensureVector(G);if(typeof lateSeasonOpposition==="function"){G.flags.oppositionSeason=0;lateSeasonOpposition(G);}}}
 const vecNew=G=>!!(G.vec&&!G.vec.legacy);
 const vecLeg=G=>!G.vec||!!G.vec.legacy;
-const vecOn=G=>vecNew(G)&&arcYear(G,"vector")===1&&!G.vec.end;
+const vecOn=G=>vecNew(G)&&!G.vec.end&&vecW(G)>=1;
 const vecSettled=G=>!G.vec||!!G.vec.legacy||!!G.vec.end;
-const vecPost=G=>vecLeg(G)?arcYear(G,"vector")>=3:!!G.vec.end&&arcYear(G,"vector")>=2;
+const vecPost=G=>vecLeg(G)?arcYear(G,"vector")>=3:!!G.vec.end2&&(G.season||1)>sOfAbs(G.vec.end2Abs||G.vec.endAbs||1);
 const vecSeen=(G,k)=>!!(G.seen&&G.seen[k]);
 const vecAv=(G,id)=>inCamp(G,id)&&!(G.F[id].injury>0)&&!isAway(G,id);
-const vecWeek=(G,a,b,max)=>[2,3,4,5,6].map(d=>G.week+d).find(w=>w<=(max||40)&&!isBooked(G,b,w)&&!isBooked(G,a,w)&&!G.bookings.some(x=>(x.a===a||x.b===a)&&Math.abs(x.week-w)<=1));
-function vecBook(G,a,b,n){const wk=vecWeek(G,a,b,n==="fin"?42:40);if(!wk)return false;const tier=n==="fin"||n==="re"?"vecfin":"vec",T=TIER[tier];
+const vecWeek=(G,a,b,max)=>[2,3,4,5,6].map(d=>G.week+d).find(w=>w<=(max||46)&&!isBooked(G,b,w)&&!isBooked(G,a,w)&&!G.bookings.some(x=>(x.a===a||x.b===a)&&Math.abs(x.week-w)<=1));
+function vecBook(G,a,b,n){const wk=vecWeek(G,a,b,n==="fin"||n==="re"?48:46);if(!wk)return false;const tier=n==="fin"||n==="re"?"vecfin":"vec",T=TIER[tier];
   G.bookings.push({id:`vc${n}_${absWeek(G)}_${a}`,a,b,week:wk,tier,rounds:5,win:T.win,lose:T.lose,vc:n});return wk;}
 /* Ploy's heart: a line only when it moves enough to notice */
 const vecMove=n=>({fx:G=>{const V=G.vec;if(V)V.stay=Math.max(0,Math.min(100,(V.stay??50)+n));}});
@@ -40,10 +45,10 @@ function vecResultScene(G,b,win){if(!b||!b.vc||b.vc==="fin")return null;
      ...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:`…${me.name} fought well. Much better than that sheet said.`}]:[])];}
 
 /* ---------- the scenes ---------- */
-const vecGap=(G,k,w)=>vecSeen(G,k)&&G.week>=w;
+const vecGap=(G,k,w)=>vecSeen(G,k)&&vecW(G)>=w;
 EVENTS.push(
  /* 1 · the van at the gate (week 3) */
- {id:"vec_arrive",pri:4,look:"casual",bg:"camp_day",when:G=>vecOn(G)&&G.week>=3&&!!G.F.pailin&&!isAway(G,"ploy"),steps:[
+ {id:"vec_arrive",pri:4,look:"casual",bg:"camp_day",when:G=>vecOn(G)&&vecW(G)>=3&&!!G.F.pailin&&!isAway(G,"ploy"),steps:[
   {inject:G=>typeof tgDone==="function"&&tgDone(G)?[{n:"nar",t:"The banner from the Golden Tiger reckoning is still rolled up beside the camp ring. Nobody has had the heart to throw it out."}]:[]},
   {n:"nar",t:"Seven a.m. A black-and-purple van with Bangkok plates sits motionless at the camp gate. Nobody gets out until Ploy comes back from her morning run."},
   {n:"nar",t:"On the side of the van is a sponsor sticker that didn't peel off cleanly, leaving a faded green-gold edge in the shape of some kind of tail."},
@@ -68,7 +73,7 @@ EVENTS.push(
   {n:"nar",t:"The next week Vector signs up for the provincial ring all year, bringing Night in Division A and Vega in Division B. A scout called Mesa hands out business cards all over the fight market."}]},
 
  /* 2 · Night's challenge (week 6) */
- {id:"vec_ch1",pri:3,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",6)&&!!vecPair(G,1),steps:[{inject:G=>vecChallenge(G,1)}]},
+ {id:"vec_ch1",pri:3,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",6)&&!!vecPair(G,1)&&!!vecWeek(G,vecPair(G,1).a,"vector_A"),steps:[{inject:G=>vecChallenge(G,1)}]},
 
  /* 3 · the parents come (week 10) */
  {id:"vec_home",pri:4,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",10)&&!isAway(G,"ploy"),steps:[
@@ -126,7 +131,7 @@ EVENTS.push(
   {n:"pailin",f:"happy",t:"Fighters' rooms are on the twelfth floor. The end room is empty. I haven't let anyone have it."}]},
 
  /* 5 · Vega's challenge (week 17) */
- {id:"vec_ch2",pri:3,look:"casual",bg:"night",when:G=>vecOn(G)&&vecGap(G,"vec_lab",17)&&vecSeen(G,"vec_ch1")&&!!vecPair(G,2),steps:[{inject:G=>vecChallenge(G,2)}]},
+ {id:"vec_ch2",pri:3,look:"casual",bg:"night",when:G=>vecOn(G)&&vecGap(G,"vec_lab",17)&&vecSeen(G,"vec_ch1")&&!!vecPair(G,2)&&!!vecWeek(G,vecPair(G,2).a,"vector_B"),steps:[{inject:G=>vecChallenge(G,2)}]},
 
  /* 6 · the contract and the price (week 21) */
  {id:"vec_offer",pri:4,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_lab",21)&&!isAway(G,"ploy"),steps:[
@@ -194,10 +199,10 @@ EVENTS.push(
    {t:"Let her keep watching quietly",then:vecThen(3,[{n:"nar",t:"Mom watches until the last kid has gone home, then leaves the tea flask at the guard hut without saying a word to her daughter."}])}]}]},
 
  /* 9 · Pailin calls it: the sisters fight in Korat (week 33) */
- {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&G.week<=38&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},
+ {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},
  {id:"vec_final_res",pri:6,look:"fight",bg:"final",when:G=>{const V=G.vec;return vecNew(G)&&!V.end&&!!V.finOn&&(V.fin!=null||!G.bookings.some(b=>b.vc==="fin"));},steps:[{inject:G=>vecFinalResult(G)},{fx:G=>{delete G.seen.vec_final_res;delete G.seen.vec_final;}}]},
  /* the season ran out before the sisters met: Ploy's heart decides */
- {id:"vec_lapse",pri:5,look:"casual",bg:"night",when:G=>vecOn(G)&&vecSeen(G,"vec_mom")&&G.week>=46&&!G.vec.finOn,steps:[{inject:G=>vecLapse(G)}]},
+ {id:"vec_lapse",pri:5,look:"casual",bg:"night",when:G=>vecOn(G)&&vecSeen(G,"vec_mom")&&vecW(G)>=54&&!G.vec.finOn,steps:[{inject:G=>vecLapse(G)}]},
  /* 10 · after (two weeks on) */
  {id:"vec_after",pri:4,look:"casual",bg:"camp",when:G=>vecNew(G)&&(G.vec.end==="won"||G.vec.end==="kept")&&absWeek(G)>=(G.vec.endAbs||0)+2&&!isAway(G,"ploy"),steps:[{inject:G=>vecAfter(G)}]},
  /* Ploy comes home from her sixteen weeks */
@@ -220,6 +225,11 @@ function vecChallenge(G,n){const p=vecPair(G,n),me=G.F[p.a],op=G.F[p.b],odds=vec
     {t:"Decline. Let the numbers do all the talking",fx:G2=>{G2.rep=Math.max(0,G2.rep-1.5);},then:vecThen(-3,[{n:"nar",t:"A Bangkok fight page posts the prediction with the line 'Provincial camp won't touch the data.' The whole market shares it."}])}]}];}
 
 function vecFinalSteps(G){const V=G.vec;V.finOn=1;
+  if(V.reTry)return [{n:"nar",t:"A black-and-purple envelope arrives at the camp. One sheet inside: a date, a ring and two names."},{n:"ploy",f:"angry",l:"casual",t:"…You went and asked her, didn't you?"},
+   ...(["kati","mali","rin","fah"].some(id=>vg(G,id))?[{n:["fah","kati","mali","rin"].find(id=>vg(G,id)),l:"casual",f:"flustered",t:"…We didn't ask for you. We asked for ourselves."}]:[]),
+   {n:"ploy",f:"happy",l:"casual",t:"This whole camp really is bad at lying."},
+   {fx:G2=>{const V2=G2.vec,wk=vecBook(G2,"ploy","pailin","fin");if(!wk){V2.finOn=0;V2.finNext=absWeek(G2)+1;}else V2.finWk=wk;}},
+   {inject:G2=>G2.vec.finOn?[{n:"nar",t:`(${TIER.vecfin.name} · rematch · Ploy vs Pailin · five rounds)`}]:[]}];
   return [{n:"nar",t:"Pailin drives herself. No crew, no folder, no tablet. She stands in the middle of the empty camp ring."},
    {n:"pailin",f:"angry",t:"Ploy, I've talked all year. Numbers, machines, doctors. You listened to all of it, and you still haven't answered."},
    {n:"pailin",f:"angry",t:"Then we answer it the way our family does. Korat stadium, three weeks from now. You and me, five rounds."},
@@ -241,7 +251,7 @@ function vecEnd(G,how){const V=G.vec;V.end=how;V.endAbs=absWeek(G);V.finOn=0;
 
 function vecFinalResult(G){const V=G.vec,mom=!!V.mom;
   if(V.fin==null){/* the bout fell through (injury, calendar) — Pailin reschedules once more, then the heart decides */
-    if((V.finTry||0)<2&&G.week<=38){V.finOn=0;V.finNext=absWeek(G)+2;return [{n:"nar",t:"The sisters' fight is postponed. Pailin sends a short message: 'I can wait. I've waited over ten years.'"}];}
+    if((V.finTry||0)<3&&vecW(G)<=50){V.finOn=0;V.finNext=absWeek(G)+2;return [{n:"nar",t:"The sisters' fight is postponed. Pailin sends a short message: 'I can wait. I've waited over ten years.'"}];}
     return vecLapse(G);}
   const head=[{n:"nar",t:"Korat stadium, Saturday night. A hot wind blows dust from the car park right up to the apron. Every seat is taken and people stand in the aisles."},
    ...(mom?[{n:"nar",t:"Front row, ringside: Ploy's mom sits bolt upright, a handkerchief balled in her fist. Next to her is Dad, a silver stopwatch in his hand."}]:[{n:"nar",t:"Alone at the very back, Ploy's dad leans against a pillar, a silver stopwatch in his hand."}])];
@@ -266,14 +276,33 @@ function vecFinalResult(G){const V=G.vec,mom=!!V.mom;
    {n:"nar",t:"Below the ring, Dad clicks the stopwatch and puts it back in his shirt pocket without looking at the time."},
    ...(mom?[{n:"npc",who:"Ploy's mom",img:"ploy_mom_cry",t:"…My girls. Both of them."}]:[]),
    {n:"nar",t:"(Ploy stays at Sirichai · Fame +2 · Bond with Ploy +6)"}];}
-  vecEnd(G,"loan");return [...head,
+  if((V.stay??50)>=40&&!V.reTry)return vecAgain(G,head);
+  vecEnd(G,"loan");return [...(V.reTry?[{n:"nar",t:"Same ring, a full house again. This time nobody from the camp says anything before she goes up."}]:head),
    {n:"nar",t:"Round five. Pailin reads every step her sister takes half a beat early. The bell goes. The referee raises Pailin's hand."},
+   ...(V.reTry?[{n:"ploy",f:"sad",l:"fight",t:"Twice now. …You lot asked for me once. I won't ask for more."}]:[]),
    {n:"ploy",f:"sad",l:"fight",t:"…I gave my word. I'll go for one season."},
    {n:"nar",t:"Ploy turns to Sirichai's corner and smiles at Kru Daeng. It's not a smile asking anyone to stop her."},
    {n:"ploy",f:"sad",l:"fight",t:"Look after the kids. Tell them Tall Big Sister went to see a doctor. She hasn't gone anywhere."},
    {n:"coach",t:"…Let the doctors have a look, then come back and tell me what their machines can measure."},
    {n:"nar",t:"(Ploy goes to Vector for 16 weeks)"}];}
 
+/* v1.91.254 (Man): lost in Korat, heart half here (stay 40–59) — the girls go to Pailin and ask for one more bout, same stakes */
+function vecAgain(G,head){const V=G.vec;V.reTry=1;V.fin=null;V.finOn=0;V.finNext=absWeek(G)+2;
+  const who=["kati","mali","rin","fah"].filter(id=>vg(G,id)),lead=who[0];
+  return [...head,{n:"nar",t:"Round five. Pailin reads every step her sister takes half a beat early. The bell goes. The referee raises Pailin's hand."},
+   {n:"ploy",f:"sad",l:"fight",t:"…I gave my word."},
+   {n:"nar",bg:"night",t:"Eleven p.m. Outside Pailin's room at the hotel by the stadium, people are standing in a row at her door."},
+   ...(lead?[]:[{n:"coach",t:"I'll ask myself. I'm old. Nothing to lose."}]),
+   ...vgIf(G,"fah",[{n:"fah",f:"angry",l:"casual",t:"One more bout! Ploy's knee wasn't a hundred percent tonight, and you saw it in the data!"}]),
+   ...vgIf(G,"rin",[{n:"rin",l:"casual",t:"Round four: Ploy's heart rate dropped every time she looked at our corner. If you're reading the same numbers I am, you know she hasn't answered yet."}]),
+   ...vgIf(G,"mali",[{n:"mali",f:"sad",l:"casual",t:"Mali doesn't have data. Mali only has plate number twenty of pad mi. …Just one more bout."}]),
+   ...vgIf(G,"kati",[{n:"kati",f:"sad",l:"casual",t:"Grandpa wrote that our camp's door has no lock. Ploy can go if she wants. But let her go after she's answered every round herself, not because she lost by half a beat."}]),
+   {n:"nar",t:"Pailin leans in the doorway and looks at each of them in turn. Her father's watch ticks on for almost a minute."},
+   {n:"pailin",f:"sad",t:"…You've come to ask on Ploy's behalf?"},
+   {inject:G2=>lead?[{n:lead,l:"casual",f:"angry",t:"No. Ploy doesn't know we're here. We're asking for ourselves."}]:[{n:"coach",t:"No. Ploy doesn't know I came. I'm asking for myself."}]},
+   {n:"pailin",f:"happy",t:"One more bout. Same ring, same stakes. If she loses again, there's no third."},
+   {n:"pailin",f:"sad",t:"…Tell Ploy I envy her. Nobody has ever stood outside my door like this."},
+   {n:"nar",t:"(A rematch in Korat · Pailin will send the date soon)"}];}
 function vecLapse(G){const V=G.vec;V.finOn=0;
   if((V.stay??50)>=50){vecEnd(G,"kept");return [{n:"nar",t:"Year's end, and the sisters' fight never happened. Pailin sends one last black-and-purple envelope. No contract inside, just a single sheet."},
    {n:"pailin",f:"sad",t:"(Letter) I waited all year for you to step into the ring, and then I realised you'd been answering me every week. Every morning you chose to get up at five at that camp with nobody making you."},
@@ -282,7 +311,7 @@ function vecLapse(G){const V=G.vec;V.finOn=0;
    {n:"ploy",f:"sad",l:"casual",t:"I'm going to try Vector for one season. Not because my sister won. Because I still can't answer myself."},
    {n:"ploy",l:"casual",t:"If it's not the place, I'll come back on my own. Don't come get me."},{n:"nar",t:"(Ploy goes to Vector for 16 weeks)"}];}
 
-function vecAfter(G){const V=G.vec;V.end2=1;
+function vecAfter(G){const V=G.vec;V.end2=1;V.end2Abs=absWeek(G);
   return [{n:"nar",t:"Two weeks later, Mesa posts a photo of a new sign outside Vector's gym, in Pailin's sharp handwriting: 'A fighter may stop any test, stop any session, and take her own data home.'"},
    {n:"npc",who:"Mesa",t:"Clause 9 was torn up in front of everyone. All eleven names on that list, the boss called each one herself."},
    {n:"npc",who:"Vega",t:"Night and I pick our own fights and rest days now. …Ploy told the boss before she left."},
@@ -295,7 +324,7 @@ function vecAfter(G){const V=G.vec;V.end2=1;
    {n:"pailin",f:"angry",t:"Vector will be back next year to challenge Sirichai. Every year, until we beat this whole camp."},
    {n:"coach",t:"Ha! Now we've got a rival for keeps. Then we'll have to train harder every year too."}];}
 
-function vecBack(G){const V=G.vec;V.end="back";V.endAbs=absWeek(G);V.end2=1;V.stay=100;add(G,"ploy","bond",6);add(G,"ploy","trust",6);
+function vecBack(G){const V=G.vec;V.end="back";V.endAbs=absWeek(G);V.end2=1;V.end2Abs=absWeek(G);V.stay=100;add(G,"ploy","bond",6);add(G,"ploy","trust",6);
   return [{n:"nar",t:"Monday morning, Ploy steps off the coach at the market stop with the same bag. Her left knee is taped in Vector purple."},
    {n:"ploy",f:"happy",l:"casual",t:"The knee really is better. Those three degrees could be fixed. Pailin wasn't lying."},
    {n:"ploy",l:"casual",t:"Everything there gets measured. Pulse, knee angle, hours of sleep… except whether you wake up wanting to train. There's no box for that."},
@@ -413,7 +442,7 @@ EVENTS.push(
    {t:"Go in and sit beside her quietly until she gets up on her own",then:vecThen(3,[{n:"nar",t:"Two minutes later, Ploy stands and wipes her eyes with the back of the hand her father wrapped."},{n:"ploy",l:"fight",t:"Let's go. My corner."}])}]}]},
 
  /* the rematch a year later (only after a loss in Korat) */
- {id:"vec_rematch",pri:3,look:"casual",bg:"camp",when:G=>{const V=G.vec;return vecNew(G)&&V.fin==="L"&&!!V.end2&&!V.reBook&&arcYear(G,"vector")>=2&&G.week>=8&&G.week<=30&&vecAv(G,"ploy")&&!!G.F.pailin;},steps:[
+ {id:"vec_rematch",pri:3,look:"casual",bg:"camp",when:G=>{const V=G.vec;return vecNew(G)&&V.fin==="L"&&!!V.end2&&!V.reBook&&absWeek(G)>=(V.end2Abs||0)+20&&G.week<=40&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin;},steps:[
   {n:"nar",t:"The thinnest black-and-purple envelope she's ever sent. One sheet inside. No prediction."},
   {n:"pailin",f:"happy",t:"(Letter) I haven't predicted this fight. This time I want to find out the result with you."},
   {n:"ploy",f:"happy",l:"casual",t:"No stakes this time. This one's purely to get it back."},

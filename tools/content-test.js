@@ -225,7 +225,15 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     /* low stay + loss → Ploy goes for 16 weeks, comes home by herself */
     const h=mk();h.vec.stay=30;h.week=33;h.seen.vec_mom=true;walk(h,ev('vec_final').steps,2);const hf=h.bookings.find(b=>b.vc==='fin');vecRecord(h,hf,'L');h.bookings=h.bookings.filter(b=>b!==hf);walk(h,ev('vec_final_res').steps,0);
     if(h.vec.end!=='loan'||!isAway(h,'ploy'))throw Error('loan');h.week+=10;if(!ev('vec_loan0').when(h)||!ev('vec_loan1').when(h))throw Error('letters');walk(h,ev('vec_loan1').steps,0);h.week-=10;if(arcDone(h,'vector'))throw Error('loan done');h.season=5;h.week=4;if(isAway(h,'ploy'))throw Error('still away');
-    if(!ev('vec_back').when(h))throw Error('back due');walk(h,ev('vec_back').steps,0);if(!arcDone(h,'vector')||h.vec.end!=='back')throw Error('back');if(ev('vec_after').when(h))throw Error('after twice');
+    if(!ev('vec_back').when(h))throw Error('back due');walk(h,ev('vec_back').steps,0);if(arcDone(h,'vector')||h.vec.end!=='back')throw Error('back');h.week+=6;if(!arcDone(h,'vector'))throw Error('back done');if(ev('vec_after').when(h))throw Error('after twice');
+    /* stay 40–59 and a loss → the girls ask Pailin for one more; a second loss → Vector */
+    const r=mk();r.vec.stay=50;r.week=33;r.seen.vec_mom=true;walk(r,ev('vec_final').steps,0);let rf=r.bookings.find(b=>b.vc==='fin');vecRecord(r,rf,'L');r.bookings=r.bookings.filter(b=>b!==rf);walk(r,ev('vec_final_res').steps,0);
+    if(r.vec.end||!r.vec.reTry||r.vec.finOn)throw Error('again');r.week+=2;if(!ev('vec_final').when(r))throw Error('final 2');walk(r,ev('vec_final').steps,0);rf=r.bookings.find(b=>b.vc==='fin');if(!rf)throw Error('book 2');
+    vecRecord(r,rf,'L');r.bookings=r.bookings.filter(b=>b!==rf);walk(r,ev('vec_final_res').steps,0);if(r.vec.end!=='loan')throw Error('loan after 2');
+    /* the arc starts eight weeks after the Golden Tiger, mid-season */
+    const q=fresh();G=q;q.season=3;q.week=10;for(const id of ['fah','ploy'])joinCamp(q,id,1800);q.F.ploy.injury=0;tgF(q).tgAbs=absWeek(q)-40;tgF(q).tgEnd='won';tgF(q).tgEndAbs=absWeek(q);
+    q.week=17;vecWeekly(q);if(q.vec)throw Error('too early');q.week=18;vecWeekly(q);if(!q.vec||q.vec.legacy||!q.F.vector_A||q.arcs.vector!==3)throw Error('start '+JSON.stringify(q.vec));
+    q.week=20;if(!ev('vec_arrive').when(q))throw Error('arrive w3');
     /* a win settles it outright */
     const k=mk();k.week=34;k.vec.finOn=1;k.vec.fin='W';k.vec.stay=10;walk(k,ev('vec_final_res').steps,0);if(k.vec.end!=='won')throw Error('won');
     /* no Ploy in camp, or the old story already started → the old two-year version */

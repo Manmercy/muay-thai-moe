@@ -9,16 +9,21 @@ TIER.vec={name:"ศึกท้าชนเวกเตอร์",win:16000,lose
 TIER.vecfin={name:"ศึกสองพี่น้อง · เวทีโคราช",win:30000,lose:12000,rep:5};
 const VEC_OLD=["y4_pailin_arrive","y4_pailin_sister","y4_pailin_warning","y5_vector_arrive","y5_vector_fighters","y5_vector_contract","y5_vector_challenge","y5_vector_resolve"];
 function vecInit(G){if(G.vec)return G.vec;const seen=k=>!!(G.seen&&G.seen[k]);
-  G.vec=(VEC_OLD.some(seen)||arcYear(G,"vector")>=2||!inCamp(G,"ploy")||(G.week||1)>8)?{legacy:1}:{stay:50};return G.vec;}
+  G.vec=(VEC_OLD.some(seen)||arcYear(G,"vector")>=2||!inCamp(G,"ploy")||(G.week||1)>8)?{legacy:1}:{stay:50,start:absWeek(G)};return G.vec;}
+/* v1.91.254 (Man): Arc 3 counts its own weeks — it starts eight weeks after the Golden Tiger arc closes, whatever the calendar says */
+const sOfAbs=a=>Math.ceil(a/52);
+const vecW=G=>{const V=G.vec;if(!V)return 0;const st=V.start!=null?V.start:((G.arcs&&G.arcs.vector||G.season||1)-1)*52+1;return absWeek(G)-st+1;};
+function vecWeekly(G){if(G.vec||!inCamp(G,"ploy")||typeof tgF!=="function")return;const F=tgF(G);if(!F.tgEnd||absWeek(G)<(F.tgEndAbs||0)+8)return;
+  G.arcs=G.arcs||{};if(G.arcs.vector==null)G.arcs.vector=G.season||1;G.vec={stay:50,start:absWeek(G)};if(typeof ensureVector==="function"){ensureVector(G);if(typeof lateSeasonOpposition==="function"){G.flags.oppositionSeason=0;lateSeasonOpposition(G);}}}
 const vecNew=G=>!!(G.vec&&!G.vec.legacy);
 const vecLeg=G=>!G.vec||!!G.vec.legacy;
-const vecOn=G=>vecNew(G)&&arcYear(G,"vector")===1&&!G.vec.end;
+const vecOn=G=>vecNew(G)&&!G.vec.end&&vecW(G)>=1;
 const vecSettled=G=>!G.vec||!!G.vec.legacy||!!G.vec.end;
-const vecPost=G=>vecLeg(G)?arcYear(G,"vector")>=3:!!G.vec.end&&arcYear(G,"vector")>=2;
+const vecPost=G=>vecLeg(G)?arcYear(G,"vector")>=3:!!G.vec.end2&&(G.season||1)>sOfAbs(G.vec.end2Abs||G.vec.endAbs||1);
 const vecSeen=(G,k)=>!!(G.seen&&G.seen[k]);
 const vecAv=(G,id)=>inCamp(G,id)&&!(G.F[id].injury>0)&&!isAway(G,id);
-const vecWeek=(G,a,b,max)=>[2,3,4,5,6].map(d=>G.week+d).find(w=>w<=(max||40)&&!isBooked(G,b,w)&&!isBooked(G,a,w)&&!G.bookings.some(x=>(x.a===a||x.b===a)&&Math.abs(x.week-w)<=1));
-function vecBook(G,a,b,n){const wk=vecWeek(G,a,b,n==="fin"?42:40);if(!wk)return false;const tier=n==="fin"||n==="re"?"vecfin":"vec",T=TIER[tier];
+const vecWeek=(G,a,b,max)=>[2,3,4,5,6].map(d=>G.week+d).find(w=>w<=(max||46)&&!isBooked(G,b,w)&&!isBooked(G,a,w)&&!G.bookings.some(x=>(x.a===a||x.b===a)&&Math.abs(x.week-w)<=1));
+function vecBook(G,a,b,n){const wk=vecWeek(G,a,b,n==="fin"||n==="re"?48:46);if(!wk)return false;const tier=n==="fin"||n==="re"?"vecfin":"vec",T=TIER[tier];
   G.bookings.push({id:`vc${n}_${absWeek(G)}_${a}`,a,b,week:wk,tier,rounds:5,win:T.win,lose:T.lose,vc:n});return wk;}
 /* Ploy's heart: a line only when it moves enough to notice */
 const vecMove=n=>({fx:G=>{const V=G.vec;if(V)V.stay=Math.max(0,Math.min(100,(V.stay??50)+n));}});
@@ -40,10 +45,10 @@ function vecResultScene(G,b,win){if(!b||!b.vc||b.vc==="fin")return null;
      ...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:`…${me.name}ชกดีนะ ดีกว่าที่ใบนั่นเขียนไว้ตั้งเยอะ`}]:[])];}
 
 /* ---------- the scenes ---------- */
-const vecGap=(G,k,w)=>vecSeen(G,k)&&G.week>=w;
+const vecGap=(G,k,w)=>vecSeen(G,k)&&vecW(G)>=w;
 EVENTS.push(
  /* 1 · the van at the gate (week 3) */
- {id:"vec_arrive",pri:4,look:"casual",bg:"camp_day",when:G=>vecOn(G)&&G.week>=3&&!!G.F.pailin&&!isAway(G,"ploy"),steps:[
+ {id:"vec_arrive",pri:4,look:"casual",bg:"camp_day",when:G=>vecOn(G)&&vecW(G)>=3&&!!G.F.pailin&&!isAway(G,"ploy"),steps:[
   {inject:G=>typeof tgDone==="function"&&tgDone(G)?[{n:"nar",t:"ป้ายผ้าศึกปิดบัญชีกับพยัคฆ์ทองยังม้วนพิงอยู่ข้างเวทีค่าย ยังไม่มีใครกล้าเอาไปทิ้ง"}]:[]},
   {n:"nar",t:"เจ็ดโมงเช้า รถตู้สีดำม่วงทะเบียนกรุงเทพฯ จอดนิ่งอยู่หน้าประตูค่าย ไม่มีใครลงจากรถ จนกระทั่งพลอยวิ่งรอบเช้ากลับมาถึง"},
   {n:"nar",t:"ข้างรถมีรอยลอกสติกเกอร์สปอนเซอร์ที่ลอกออกไม่หมด เหลือขอบสีเขียวทองจาง ๆ เป็นรูปหางอะไรสักอย่าง"},
@@ -68,7 +73,7 @@ EVENTS.push(
   {n:"nar",t:"สัปดาห์ต่อมา ค่ายเวกเตอร์ลงชื่อชกเวทีจังหวัดตลอดปี พาไนท์รุ่น A กับเวการุ่น B มาด้วย แมวมองชื่อเมษาเดินแจกนามบัตรทั่วตลาดมวย"}]},
 
  /* 2 · Night's challenge (week 6) */
- {id:"vec_ch1",pri:3,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",6)&&!!vecPair(G,1),steps:[{inject:G=>vecChallenge(G,1)}]},
+ {id:"vec_ch1",pri:3,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",6)&&!!vecPair(G,1)&&!!vecWeek(G,vecPair(G,1).a,"vector_A"),steps:[{inject:G=>vecChallenge(G,1)}]},
 
  /* 3 · the parents come (week 10) */
  {id:"vec_home",pri:4,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",10)&&!isAway(G,"ploy"),steps:[
@@ -126,7 +131,7 @@ EVENTS.push(
   {n:"pailin",f:"happy",t:"ห้องพักนักมวยชั้นสิบสอง ห้องริมสุดว่างอยู่ พี่ยังไม่ให้ใครเข้า"}]},
 
  /* 5 · Vega's challenge (week 17) */
- {id:"vec_ch2",pri:3,look:"casual",bg:"night",when:G=>vecOn(G)&&vecGap(G,"vec_lab",17)&&vecSeen(G,"vec_ch1")&&!!vecPair(G,2),steps:[{inject:G=>vecChallenge(G,2)}]},
+ {id:"vec_ch2",pri:3,look:"casual",bg:"night",when:G=>vecOn(G)&&vecGap(G,"vec_lab",17)&&vecSeen(G,"vec_ch1")&&!!vecPair(G,2)&&!!vecWeek(G,vecPair(G,2).a,"vector_B"),steps:[{inject:G=>vecChallenge(G,2)}]},
 
  /* 6 · the contract and the price (week 21) */
  {id:"vec_offer",pri:4,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_lab",21)&&!isAway(G,"ploy"),steps:[
@@ -194,10 +199,10 @@ EVENTS.push(
    {t:"ปล่อยให้แม่ยืนดูเงียบ ๆ ต่อ",then:vecThen(3,[{n:"nar",t:"แม่ยืนดูจนเด็กกลับบ้านหมด แล้วฝากกระติกชาไว้ที่ป้อมยาม โดยไม่ได้ทักลูกสักคำ"}])}]}]},
 
  /* 9 · Pailin calls it: the sisters fight in Korat (week 33) */
- {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&G.week<=38&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},
+ {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},
  {id:"vec_final_res",pri:6,look:"fight",bg:"final",when:G=>{const V=G.vec;return vecNew(G)&&!V.end&&!!V.finOn&&(V.fin!=null||!G.bookings.some(b=>b.vc==="fin"));},steps:[{inject:G=>vecFinalResult(G)},{fx:G=>{delete G.seen.vec_final_res;delete G.seen.vec_final;}}]},
  /* the season ran out before the sisters met: Ploy's heart decides */
- {id:"vec_lapse",pri:5,look:"casual",bg:"night",when:G=>vecOn(G)&&vecSeen(G,"vec_mom")&&G.week>=46&&!G.vec.finOn,steps:[{inject:G=>vecLapse(G)}]},
+ {id:"vec_lapse",pri:5,look:"casual",bg:"night",when:G=>vecOn(G)&&vecSeen(G,"vec_mom")&&vecW(G)>=54&&!G.vec.finOn,steps:[{inject:G=>vecLapse(G)}]},
  /* 10 · after (two weeks on) */
  {id:"vec_after",pri:4,look:"casual",bg:"camp",when:G=>vecNew(G)&&(G.vec.end==="won"||G.vec.end==="kept")&&absWeek(G)>=(G.vec.endAbs||0)+2&&!isAway(G,"ploy"),steps:[{inject:G=>vecAfter(G)}]},
  /* Ploy comes home from her sixteen weeks */
@@ -220,6 +225,11 @@ function vecChallenge(G,n){const p=vecPair(G,n),me=G.F[p.a],op=G.F[p.b],odds=vec
     {t:"ไม่รับ ปล่อยให้ตัวเลขพูดไปฝ่ายเดียว",fx:G2=>{G2.rep=Math.max(0,G2.rep-1.5);},then:vecThen(-3,[{n:"nar",t:"เพจมวยกรุงเทพฯ โพสต์ใบทำนายพร้อมคำว่า 'ค่ายจังหวัดไม่กล้าแตะข้อมูล' คนแชร์ทั้งตลาด"}])}]}];}
 
 function vecFinalSteps(G){const V=G.vec;V.finOn=1;
+  if(V.reTry)return [{n:"nar",t:"ซองดำม่วงมาถึงค่าย ข้างในมีกระดาษแผ่นเดียว เขียนแค่วันที่ เวที และชื่อสองชื่อ"},{n:"ploy",f:"angry",l:"casual",t:"…พวกเธอไปขอพี่มาใช่ไหม"},
+   ...(["kati","mali","rin","fah"].some(id=>vg(G,id))?[{n:["fah","kati","mali","rin"].find(id=>vg(G,id)),l:"casual",f:"flustered",t:"…ไม่ได้ขอแทนพี่นะ ขอให้ตัวเองต่างหาก"}]:[]),
+   {n:"ploy",f:"happy",l:"casual",t:"ทั้งค่ายโกหกไม่เก่งเลยจริง ๆ"},
+   {fx:G2=>{const V2=G2.vec,wk=vecBook(G2,"ploy","pailin","fin");if(!wk){V2.finOn=0;V2.finNext=absWeek(G2)+1;}else V2.finWk=wk;}},
+   {inject:G2=>G2.vec.finOn?[{n:"nar",t:`(${TIER.vecfin.name} · นัดแก้มือ · พลอย ปะทะ ไพลิน · ห้ายก)`}]:[]}];
   return [{n:"nar",t:"ไพลินขับรถมาเอง ไม่มีทีมงาน ไม่มีแฟ้ม ไม่มีแท็บเล็ต เธอยืนอยู่กลางเวทีค่ายที่ว่างเปล่า"},
    {n:"pailin",f:"angry",t:"พลอย พี่พูดมาทั้งปีแล้ว ตัวเลข เครื่อง หมอ เธอก็ฟังทั้งหมด แต่ยังไม่ตอบ"},
    {n:"pailin",f:"angry",t:"งั้นตอบแบบที่บ้านเราตอบกัน เวทีโคราช อีกสามสัปดาห์ พี่กับเธอ ห้ายก"},
@@ -241,7 +251,7 @@ function vecEnd(G,how){const V=G.vec;V.end=how;V.endAbs=absWeek(G);V.finOn=0;
 
 function vecFinalResult(G){const V=G.vec,mom=!!V.mom;
   if(V.fin==null){/* the bout fell through (injury, calendar) — Pailin reschedules once more, then the heart decides */
-    if((V.finTry||0)<2&&G.week<=38){V.finOn=0;V.finNext=absWeek(G)+2;return [{n:"nar",t:"ไฟต์สองพี่น้องถูกเลื่อน ไพลินส่งข้อความสั้น ๆ มาว่า 'พี่รอได้ พี่รอมาสิบกว่าปีแล้ว'"}];}
+    if((V.finTry||0)<3&&vecW(G)<=50){V.finOn=0;V.finNext=absWeek(G)+2;return [{n:"nar",t:"ไฟต์สองพี่น้องถูกเลื่อน ไพลินส่งข้อความสั้น ๆ มาว่า 'พี่รอได้ พี่รอมาสิบกว่าปีแล้ว'"}];}
     return vecLapse(G);}
   const head=[{n:"nar",t:"เวทีโคราชคืนวันเสาร์ ลมร้อนพัดฝุ่นจากลานจอดรถเข้ามาถึงขอบเวที คนดูนั่งเต็มจนต้องยืนตามทางเดิน"},
    ...(mom?[{n:"nar",t:"ที่นั่งริมเวทีแถวหน้าสุด แม่พลอยนั่งตัวตรง มือกำผ้าเช็ดหน้าแน่น ข้าง ๆ เป็นพ่อ ในมือมีนาฬิกาจับเวลาสีเงิน"}]:[{n:"nar",t:"แถวหลังสุด พ่อพลอยยืนพิงเสาคนเดียว ในมือมีนาฬิกาจับเวลาสีเงิน"}])];
@@ -266,14 +276,33 @@ function vecFinalResult(G){const V=G.vec,mom=!!V.mom;
    {n:"nar",t:"ข้างล่างเวที พ่อกดนาฬิกาจับเวลา แล้วใส่มันกลับลงกระเป๋าเสื้อโดยไม่ดูตัวเลข"},
    ...(mom?[{n:"npc",who:"แม่พลอย",img:"ploy_mom_cry",t:"…ลูกแม่ ทั้งสองคนเลย"}]:[]),
    {n:"nar",t:"(พลอยอยู่ที่ศิริชัย · ชื่อเสียง +2 · ความผูกพันกับพลอย +6)"}];}
-  vecEnd(G,"loan");return [...head,
+  if((V.stay??50)>=40&&!V.reTry)return vecAgain(G,head);
+  vecEnd(G,"loan");return [...(V.reTry?[{n:"nar",t:"เวทีเดิม คนดูเต็มเหมือนเดิม คราวนี้ไม่มีใครในค่ายพูดอะไรก่อนขึ้นเวที"}]:head),
    {n:"nar",t:"ยกห้า ไพลินอ่านทุกก้าวของน้องสาวได้ก่อนครึ่งจังหวะ ระฆังดัง กรรมการชูมือไพลิน"},
+   ...(V.reTry?[{n:"ploy",f:"sad",l:"fight",t:"สองครั้งแล้ว …พวกเธอขอให้ฉันมาแล้วหนึ่งครั้ง ฉันจะไม่ขอเพิ่ม"}]:[]),
    {n:"ploy",f:"sad",l:"fight",t:"…ฉันรับปากไว้ ฉันไปหนึ่งฤดู"},
    {n:"nar",t:"พลอยหันมาทางมุมของศิริชัย ยิ้มให้ครูแดง เป็นยิ้มที่ไม่ได้ขอให้ใครห้าม"},
    {n:"ploy",f:"sad",l:"fight",t:"ดูแลเด็ก ๆ ด้วยนะ บอกพวกเขาว่าพี่สาวตัวสูงไปหาหมอ ไม่ได้ไปไหน"},
    {n:"coach",t:"…ไปให้หมอเขาดู แล้วกลับมาเล่าให้ข้าฟังว่าเครื่องเขาวัดอะไรได้บ้าง"},
    {n:"nar",t:"(พลอยไปค่ายเวกเตอร์ 16 สัปดาห์)"}];}
 
+/* v1.91.254 (Man): lost in Korat, heart half here (stay 40–59) — the girls go to Pailin and ask for one more bout, same stakes */
+function vecAgain(G,head){const V=G.vec;V.reTry=1;V.fin=null;V.finOn=0;V.finNext=absWeek(G)+2;
+  const who=["kati","mali","rin","fah"].filter(id=>vg(G,id)),lead=who[0];
+  return [...head,{n:"nar",t:"ยกห้า ไพลินอ่านทุกก้าวของน้องสาวได้ก่อนครึ่งจังหวะ ระฆังดัง กรรมการชูมือไพลิน"},
+   {n:"ploy",f:"sad",l:"fight",t:"…ฉันรับปากไว้"},
+   {n:"nar",bg:"night",t:"ห้าทุ่ม หน้าห้องพักของไพลินที่โรงแรมใกล้เวที มีคนมายืนเรียงกันหน้าประตู"},
+   ...(lead?[]:[{n:"coach",t:"ข้ามาขอเอง แก่แล้ว ไม่มีอะไรจะเสีย"}]),
+   ...vgIf(G,"fah",[{n:"fah",f:"angry",l:"casual",t:"ขออีกนัด! พี่พลอยเข่ายังไม่เต็มร้อยวันนี้ พี่ไพลินก็เห็นในข้อมูล!"}]),
+   ...vgIf(G,"rin",[{n:"rin",l:"casual",t:"ยกสี่ อัตราการเต้นของพี่พลอยลดลงทุกครั้งที่หันมามุมเรา ถ้าคุณดูตัวเลขชุดเดียวกับฉัน คุณรู้ว่าเธอยังไม่ได้ตอบ"}]),
+   ...vgIf(G,"mali",[{n:"mali",f:"sad",l:"casual",t:"มะลิไม่มีข้อมูลค่ะ มะลิมีแต่ผัดหมี่จานที่ยี่สิบ …ขออีกนัดเดียว"}]),
+   ...vgIf(G,"kati",[{n:"kati",f:"sad",l:"casual",t:"ปู่เขียนไว้ว่าประตูค่ายเราไม่มีกลอน พี่พลอยจะไปก็ได้ แต่ขอให้ไปตอนที่พี่ตอบเองครบทุกยก ไม่ใช่เพราะแพ้ครึ่งจังหวะ"}]),
+   {n:"nar",t:"ไพลินยืนพิงกรอบประตู มองทีละคน นาฬิกาของพ่อบนข้อมือเดินไปเกือบนาที"},
+   {n:"pailin",f:"sad",t:"…พวกเธอมาขอแทนพลอยเหรอ"},
+   {inject:G2=>lead?[{n:lead,l:"casual",f:"angry",t:"เปล่าค่ะ พี่พลอยไม่รู้ว่าเรามา เรามาขอให้ตัวเอง"}]:[{n:"coach",t:"เปล่า พลอยไม่รู้ว่าข้ามา ข้ามาขอให้ตัวเอง"}]},
+   {n:"pailin",f:"happy",t:"อีกนัดเดียว เวทีเดิม เดิมพันเดิม ถ้าแพ้อีก ไม่มีครั้งที่สาม"},
+   {n:"pailin",f:"sad",t:"…บอกพลอยด้วยว่า พี่อิจฉาเธอ ไม่เคยมีใครมายืนหน้าห้องพี่แบบนี้"},
+   {n:"nar",t:"(นัดแก้มือที่โคราช · ไพลินจะส่งวันชกมาเร็ว ๆ นี้)"}];}
 function vecLapse(G){const V=G.vec;V.finOn=0;
   if((V.stay??50)>=50){vecEnd(G,"kept");return [{n:"nar",t:"ปลายปี ไฟต์สองพี่น้องยังไม่เกิด ไพลินส่งซองดำม่วงมาฉบับสุดท้าย ข้างในไม่มีสัญญา มีแต่กระดาษแผ่นเดียว"},
    {n:"pailin",f:"sad",t:"(จดหมาย) พี่รอให้เธอขึ้นเวทีมาทั้งปี แล้วก็นึกได้ว่าเธอตอบพี่ทุกสัปดาห์อยู่แล้ว ตอนที่เธอเลือกตื่นตีห้าที่ค่ายนั้นทั้งที่ไม่มีใครบังคับ"},
@@ -282,7 +311,7 @@ function vecLapse(G){const V=G.vec;V.finOn=0;
    {n:"ploy",f:"sad",l:"casual",t:"ฉันจะไปลองที่เวกเตอร์หนึ่งฤดู ไม่ใช่เพราะพี่ชนะ เพราะฉันยังตอบตัวเองไม่ได้"},
    {n:"ploy",l:"casual",t:"ถ้าที่นั่นไม่ใช่ ฉันจะกลับมาเอง ไม่ต้องมารับ"},{n:"nar",t:"(พลอยไปค่ายเวกเตอร์ 16 สัปดาห์)"}];}
 
-function vecAfter(G){const V=G.vec;V.end2=1;
+function vecAfter(G){const V=G.vec;V.end2=1;V.end2Abs=absWeek(G);
   return [{n:"nar",t:"สองสัปดาห์ต่อมา เมษาโพสต์รูปป้ายใหม่หน้าห้องซ้อมเวกเตอร์ ลายมือคมกริบของไพลิน: 'นักมวยมีสิทธิ์หยุดตรวจ หยุดซ้อม และนำข้อมูลของตัวเองกลับบ้าน'"},
    {n:"npc",who:"เมษา",t:"สัญญาข้อ 9 ถูกฉีกต่อหน้าทุกคนค่ะ สิบเอ็ดชื่อในรายชื่อนั้น หัวหน้าโทรหาเองทุกคน"},
    {n:"npc",who:"เวกา",t:"ต่อไปไนท์กับฉันเลือกไฟต์กับวันพักเองได้แล้วค่ะ …พี่พลอยบอกหัวหน้าไว้ก่อนกลับ"},
@@ -295,7 +324,7 @@ function vecAfter(G){const V=G.vec;V.end2=1;
    {n:"pailin",f:"angry",t:"ปีหน้าเวกเตอร์จะกลับมาท้าศิริชัยอีก ทุกปี จนกว่าจะชนะทั้งค่ายให้ได้"},
    {n:"coach",t:"ฮ่า ๆ ได้คู่ปรับประจำค่ายแล้วสิ งั้นเราก็ต้องซ้อมหนักขึ้นทุกปีเหมือนกัน"}];}
 
-function vecBack(G){const V=G.vec;V.end="back";V.endAbs=absWeek(G);V.end2=1;V.stay=100;add(G,"ploy","bond",6);add(G,"ploy","trust",6);
+function vecBack(G){const V=G.vec;V.end="back";V.endAbs=absWeek(G);V.end2=1;V.end2Abs=absWeek(G);V.stay=100;add(G,"ploy","bond",6);add(G,"ploy","trust",6);
   return [{n:"nar",t:"เช้าวันจันทร์ พลอยลงจากรถทัวร์ที่ป้ายหน้าตลาดพร้อมกระเป๋าใบเดิม เข่าซ้ายพันเทปสีม่วงของเวกเตอร์"},
    {n:"ploy",f:"happy",l:"casual",t:"เข่าดีขึ้นจริงนะ สามองศานั่นแก้ได้ พี่ไพลินไม่ได้โกหก"},
    {n:"ploy",l:"casual",t:"ที่นั่นทุกอย่างวัดได้ ชีพจร มุมเข่า ชั่วโมงนอน …ยกเว้นว่าตื่นมาแล้วอยากซ้อมไหม ข้อนั้นไม่มีช่องให้กรอก"},
@@ -413,7 +442,7 @@ EVENTS.push(
    {t:"เข้าไปนั่งข้าง ๆ เงียบ ๆ จนกว่าเธอจะลุกเอง",then:vecThen(3,[{n:"nar",t:"สองนาทีต่อมา พลอยลุกขึ้น เช็ดตาด้วยหลังมือที่พ่อพันให้"},{n:"ploy",l:"fight",t:"ไปกัน คนข้างมุมฉัน"}])}]}]},
 
  /* the rematch a year later (only after a loss in Korat) */
- {id:"vec_rematch",pri:3,look:"casual",bg:"camp",when:G=>{const V=G.vec;return vecNew(G)&&V.fin==="L"&&!!V.end2&&!V.reBook&&arcYear(G,"vector")>=2&&G.week>=8&&G.week<=30&&vecAv(G,"ploy")&&!!G.F.pailin;},steps:[
+ {id:"vec_rematch",pri:3,look:"casual",bg:"camp",when:G=>{const V=G.vec;return vecNew(G)&&V.fin==="L"&&!!V.end2&&!V.reBook&&absWeek(G)>=(V.end2Abs||0)+20&&G.week<=40&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin;},steps:[
   {n:"nar",t:"ซองดำม่วงฉบับบางที่สุดเท่าที่เคยส่งมา ข้างในมีกระดาษแผ่นเดียว ไม่มีใบทำนาย"},
   {n:"pailin",f:"happy",t:"(จดหมาย) พี่ไม่ได้ทำนายไฟต์นี้ เพราะครั้งนี้พี่อยากรู้ผลพร้อมเธอ"},
   {n:"ploy",f:"happy",l:"casual",t:"ไม่มีเดิมพันแล้ว คราวนี้ชกเอาคืนล้วน ๆ"},
