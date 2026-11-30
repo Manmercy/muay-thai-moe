@@ -2376,20 +2376,21 @@ const prodCount=(G,a)=>{G.flags=G.flags||{};const P=G.flags.prodN=G.flags.prodN|
 const byMet=G=>prodN(G,"fah")+prodN(G,"mali");
 EVENTS.push(
  {id:"by_leave",pri:3,look:"casual",bg:"night",when:G=>!!(G.prodigy&&G.prodigy.B&&G.F[G.prodigy.B])&&!byFree(G)&&(G.season||1)>=2&&G.flags.fahJoinedAbs!=null
-    &&(byMet(G)>=3&&absWeek(G)>=G.flags.fahJoinedAbs+20&&absWeek(G)>=((G.flags.prodLast||0)+2)||absWeek(G)>=G.flags.fahJoinedAbs+52),steps:[ /* v1.91.228 (Man): "Baiyok left before I knew who she was" — she now needs three meetings in the ring and at least 20 weeks after her debut (a year at most) */
+    &&(G.flags.tgAbs!=null?/* v1.91.230 (Man): inside the Golden Tiger arc she leaves only after the reckoning with Fah */!!G.flags.tgEnd&&absWeek(G)>=(G.flags.tgEndAbs||0)+3:byMet(G)>=3&&absWeek(G)>=G.flags.fahJoinedAbs+20&&absWeek(G)>=((G.flags.prodLast||0)+2)||absWeek(G)>=G.flags.fahJoinedAbs+52),steps:[ /* v1.91.228 (Man): "Baiyok left before I knew who she was" — she now needs three meetings in the ring and at least 20 weeks after her debut (a year at most) */
   {n:"nar",t:"The news is all over the market by morning: Baiyok walked out of Golden Tiger mid-training, leaving her black-and-gold kit folded on the ring."},
-  {n:"npc",who:"Boss Suea, Golden Tiger Camp",t:"(Interviewed outside the camp) A kid I raised with my own hands… She walks out, she doesn't use the Golden Tiger name again. No camp will dare take her."},
+  {inject:G=>G.flags.tgEnd?[{n:"nar",t:G.flags.tgEnd==="won"?"Three weeks after the reckoning, Petchara chose to stay on as Golden Tiger's captain. Baiyok chose another road.":"Golden Tiger won the reckoning, but Baiyok had already decided. Petchara chose to stay on as captain; Baiyok chose another road."},{n:"npc",who:"Petcha",t:"(outside Golden Tiger) I won't stop her. Baiyok fought Fah twice, and I saw her face at the end… she doesn't want to win the old way anymore."}]:[]},
+  {n:"npc",who:"Boss Suea, Golden Tiger Camp",t:"(interviewed outside the camp) A girl I raised with my own hands… She's gone, so she doesn't get to use the Golden Tiger name again. Let her go wherever she likes."},
   {n:"nar",t:"That night, in a light drizzle, someone stands under the light at Sirichai's gate: silver hair tied high, dressed all in white, carrying a single glove bag."},
   {fx:G=>{G.flags.byFree=absWeek(G);fixProdigies(G);}},
   {n:"npc",who:"Baiyok",t:"I didn't come to ask to join… I just wanted to tell someone that I walked out today."},
   {inject:G=>inCamp(G,"fah")?[{n:"fah",f:"surprised",l:"casual",t:"Baiyok!? White… no tiger stripes at all!"},{n:"npc",who:"Baiyok",t:"The first kit I ever chose myself. No one told me to."},{n:"fah",f:"happy",l:"casual",t:"Suits you way better than the black!"}]:[]},
-  {n:"coach",t:"So where will you train, kid? No camp, no trainer, no ring."},
-  {n:"npc",who:"Baiyok",t:"The temple yard by the river. I have one bag and a skipping rope. That's enough."},
+  {n:"coach",t:"So where will you train from now on, kid?"},
+  {n:"npc",who:"Baiyok",t:"Mornings, I run and kick the bag at the riverside temple ground. Afternoons, I'll guest-train at gyms. This month a boxing gym near Chang Phueak, next month a small camp in Mae Rim."},{n:"npc",who:"Baiyok",t:"I saved every purse for three years. I can pay the guest fees myself… I want to learn how many places fight, and then find out which way is really mine."},{n:"coach",t:"This kid has more of a plan than some grown-ups."},
   {choice:[
    {t:"Tell her the ring here is free every Sunday morning — she can use it",fx:G=>{G.flags.byRing=1;},then:[{n:"npc",who:"Baiyok",t:"…I'll come before anyone wakes, and leave the ring cleaner than I found it."},{n:"coach",t:"That girl says little, but she means it. I like her."}]},
    {t:"Invite her to join Sirichai",fx:G=>{G.flags.byAsked=1;},then:[{n:"npc",who:"Baiyok",t:"Thank you… but if I joined any camp now, I'd just be changing who gives the orders. First I want to find out what my own boxing really looks like."}]},
    {t:"(Hand her an umbrella without a word)",then:[{n:"nar",t:"Baiyok takes the umbrella, looks at it for a long time, then bows slightly before walking off into the rain."}]}]},
-  {n:"nar",t:"(Baiyok has left Golden Tiger · from now on she fights as an independent with no camp · you can still meet her in the ring)"}]});
+  {n:"nar",t:"(Baiyok has left Golden Tiger · from now on she fights as an independent, training as a guest at different gyms · you can still meet her in the ring)"}]});
 
 /* visits: five story beats, then short drop-ins every ~10 weeks for as long as the save runs */
 const BY_GAP=[3,6,7,8,9],BY_DROP_GAP=10;

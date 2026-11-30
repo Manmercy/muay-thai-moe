@@ -175,12 +175,24 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
       if(PAIR_TALK[k].filter(x=>x.bold).length!==1)throw Error('bold '+k);for(const st of [0,1,2])for(const pick of (PAIR_TALK[k][st].bold?[0,1,2]:[0,1])){const g=fresh();G=g;g.season=2;for(const id of [a,b])g.F[id].camp='player';lovUp(g,[a,b]);for(const id of [a,b]){g.F[id].camp='player';g.F[id].awayAbs=null;}
         g.pairSt={[k]:st};g.pairU={[k]:80};g.pairV={[k]:2};g.pairF={[k]:2};const n=walkL(g,ptSteps(g),ch=>ch.findIndex(c=>pick===0?c.ok:pick===1?(!c.ok&&!c.bold):c.bold));if(n<5)throw Error('short '+k+st);}}
     return Object.keys(PAIR_TALK).length===10&&['kati','mali','rin','ploy','fah'].every(id=>HM_FORM.say[id]&&HM_JOIN.newbie[id]&&[3,4,5].every(n=>HM_JOIN.welcome[n][id]));});
+  test('Golden Tiger arc: opens only with Fah + Ploy, books Fah–Baiyok and Ploy–Petchara, reckoning win/lose/rematch, Baiyok leaves after it',()=>{const g=fresh();G=g;g.season=2;g.week=3;
+    joinCamp(g,'fah',1800);g.flags.fahJoinedAbs=absWeek(g)-8;makeProdigy(g,'B','fah');makeProdigy(g,'A','ploy');const ev=id=>EVENTS.find(e=>e.id===id);
+    if(tgT(g)!==-1||ev('tg_gate').when(g))throw Error('open without Ploy');joinCamp(g,'ploy',1800);g.flags.ployJoinedAbs=absWeek(g);g.F.ploy.injury=0;
+    if(tgT(g)!==0||!g.F.tg_A||!g.F.tg_B)throw Error('open/squad');g.week+=1;if(!ev('tg_gate').when(g))throw Error('gate');
+    const p2=tgPair(g,2),p3=tgPair(g,3);if(!p2||p2.a!=='fah'||p2.b!==g.prodigy.B||!p3||p3.a!=='ploy'||p3.b!==g.prodigy.A)throw Error('pairs');
+    for(const n of [1,2,3]){const st=tgChallenge(g,n);if(st.filter(x=>x.choice).length!==1)throw Error('ch'+n);}
+    if(ev('by_leave').when(g))throw Error('Baiyok left mid-arc');
+    const L=tgLineup(g);if(L.length!==3||!L.some(p=>p.a==='ploy'&&p.b===g.prodigy.A)||!L.some(p=>p.a==='fah'&&p.b===g.prodigy.B))throw Error('lineup');
+    const F=g.flags;F.tgFinalOn=1;F.tgFinalTry=1;F.tgFinalR=[{w:false},{w:true},{w:false}];tgFinalResult(g);if(F.tgEnd||!(F.tgFinalNext>absWeek(g)))throw Error('lose → rematch');
+    F.tgFinalOn=1;F.tgFinalTry=2;F.tgFinalR=[{w:true},{w:true},{w:false}];tgFinalResult(g);if(F.tgEnd!=='won')throw Error('win');
+    g.week+=3;if(!ev('by_leave').when(g))throw Error('Baiyok leaves after');const L2=walkL(g,ev('by_leave').steps);if(!byFree(g))throw Error('free');
+    return !ev('tg_ch1').when(g)&&tigerResultScene(g,{a:'fah',b:g.prodigy.B,tg:2,tier:'tiger'},'A').length>2;});
   test('Baiyok: own sprites + camp-suffixed names, leaves Golden Tiger in white, then visits on a loop',()=>{const g=fresh();G=g;g.season=2;g.week=12;
     joinCamp(g,'fah',1800);joinCamp(g,'mali',1200);g.flags.fahJoinedAbs=absWeek(g)-1;const b=makeProdigy(g,'B','fah'),a=makeProdigy(g,'A','ploy');
     if(b.sprite!=='baiyok'||a.sprite!=='petchara'||!/พยัคฆ์ทอง|Golden Tiger/.test(b.full)||!/พยัคฆ์ทอง|Golden Tiger/.test(a.full))throw Error('names/sprites');
     if(npcImg({who:b.name})!=='baiyok_black'||npcImg({who:a.name})!=='petchara')throw Error('portrait before');
     const ev=id=>EVENTS.find(e=>e.id===id);if(ev('by_leave').when(g))throw Error('left too early');
-    const bk=(x)=>({a:x,b:'prod_B'});for(const x of ['mali','mali']){const s=prodigyFightScene(g,bk(x));if(!s||!s.length)throw Error('mali pre');prodigyResultScene(g,bk(x),'A');}
+    const bk=(x)=>({a:x,b:'prod_B'});g.flags.fahJoinedAbs=absWeek(g)-21;/* v1.91.229 pacing: three meetings, 20+ weeks */for(const x of ['mali','mali','fah']){const s=prodigyFightScene(g,bk(x));if(!s||!s.length)throw Error('mali pre');prodigyResultScene(g,bk(x),'A');}
     g.week+=2;if(!ev('by_leave').when(g))throw Error('no leave');walkL(g,ev('by_leave').steps);
     if(!byFree(g)||b.sprite!=='baiyok_white'||b.full!==b.name||!b.indie||npcImg({who:b.name})!=='baiyok')throw Error('free state');
     const pre=prodigyFightScene(g,bk('fah'));if(!pre||!/ชุดขาว|white/.test(JSON.stringify(pre)))throw Error('white intro');
