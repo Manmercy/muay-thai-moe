@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.244";
+const VERSION="1.91.245";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -1395,7 +1395,15 @@ const PATCH_LIVE={id:"2.0",ver:"Muay Thai Moe v2.0",title:"Sirichai Live Shop",l
  ["📦","Camp stockroom","What you sell has to be made first: Camp ▸ Merch · run out mid-stream and you can take pre-orders, just don't forget to ship"],
  ["🛍️","Camp Merch Shop","Build it in camp upgrades and it sells every week · wins make merch sell better"]],
  foot:"An uncle in a gold hat asks… any discount, kid? ✦"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.245 (Man): popup for the gift box, village news, smarter training and new stories — short teasers */
+const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",title:"Camp life, every flavor",lead:"Gifts every day, a subdistrict that moves every week, and training that takes a little more thought",items:[
+ ["🎁","Daily gifts","Tap the gift box at the top: check in every day and get gifts for playtime · 28 days in a row brings an SR card"],
+ ["📰","Village news · camp rankings","Camp news now comes from what really happens in the subdistrict · see where your camp ranks under Fights ▸ Rankings"],
+ ["🥊","Train smarter","Too many heavy weeks in a row and the body goes stale · try training light in fight week and see why ✨"],
+ ["📋","Kru Daeng's camp plan","See the whole camp's training and fight plans on one screen, then confirm Kru's plan in one tap"],
+ ["🐯","New stories","Golden Tiger Gym has a score to settle · Baiyok and Pailin have more stories of their own"]],
+ foot:"Rin has written it all down in her notebook. Go play, Manager! ✦"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>

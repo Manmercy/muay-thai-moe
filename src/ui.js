@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.244";
+const VERSION="1.91.245";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -1395,7 +1395,15 @@ const PATCH_LIVE={id:"2.0",ver:"Muay Thai Moe v2.0",title:"ไลฟ์ขาย
  ["📦","คลังสินค้าค่าย","ของที่ขายต้องสั่งผลิตก่อน อยู่ใน จัดการค่าย ▸ สินค้า · ของหมดกลางไลฟ์รับพรีออเดอร์ได้ แต่อย่าลืมส่ง"],
  ["🛍️","ร้านของที่ระลึกค่าย","สร้างได้ในหน้าอัปเกรดค่าย ขายเองทุกสัปดาห์ · ชนะไฟต์แล้วของขายดีขึ้น"]],
  foot:"ลุงใส่หมวกสีทองคนหนึ่งฝากถามมาว่า… ลดได้ไหมหลาน ✦"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.245 (Man): popup for the gift box, village news, smarter training and new stories — short teasers */
+const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",title:"ชีวิตค่ายครบรส",lead:"มีของให้ทุกวัน ข่าวในตำบลขยับทุกสัปดาห์ และการซ้อมที่ต้องคิดมากขึ้นอีกนิด",items:[
+ ["🎁","ของขวัญประจำวัน","กดกล่องของขวัญบนหัวจอ เช็กอินทุกวัน เล่นครบเวลาก็มีของ · ต่อเนื่องครบ 28 วันมีการ์ด SR รออยู่"],
+ ["📰","ข่าวตำบล · อันดับค่าย","ข่าวหน้าค่ายมาจากเรื่องที่เกิดขึ้นจริงในตำบล · ดูว่าค่ายเราอยู่อันดับเท่าไหร่ได้ที่ ไฟต์ ▸ อันดับ"],
+ ["🥊","ซ้อมให้ฉลาด","ซ้อมหนักติดกันนานไปร่างกายจะตัน · สัปดาห์ที่ขึ้นชกลองซ้อมเบาดู แล้วจะรู้ว่าทำไม ✨"],
+ ["📋","ครูแดงสรุปแผนให้","ดูแผนซ้อมและแผนไฟต์ของทั้งค่ายในหน้าเดียว แล้วกดยืนยันตามครูได้เลย"],
+ ["🐯","เรื่องราวใหม่","ค่ายพยัคฆ์ทองมีเรื่องต้องสะสาง · ใบหยกกับไพลินก็มีเรื่องของตัวเองเพิ่มขึ้น"]],
+ foot:"รินจดทุกอย่างไว้ในสมุดแล้วค่ะ ผู้จัดการไปเล่นได้เลย ✦"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>

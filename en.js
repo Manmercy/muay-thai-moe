@@ -7358,7 +7358,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.244";
+const VERSION="1.91.245";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -8754,7 +8754,15 @@ const PATCH_LIVE={id:"2.0",ver:"Muay Thai Moe v2.0",title:"Sirichai Live Shop",l
  ["📦","Camp stockroom","What you sell has to be made first: Camp ▸ Merch · run out mid-stream and you can take pre-orders, just don't forget to ship"],
  ["🛍️","Camp Merch Shop","Build it in camp upgrades and it sells every week · wins make merch sell better"]],
  foot:"An uncle in a gold hat asks… any discount, kid? ✦"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.245 (Man): popup for the gift box, village news, smarter training and new stories — short teasers */
+const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",title:"Camp life, every flavor",lead:"Gifts every day, a subdistrict that moves every week, and training that takes a little more thought",items:[
+ ["🎁","Daily gifts","Tap the gift box at the top: check in every day and get gifts for playtime · 28 days in a row brings an SR card"],
+ ["📰","Village news · camp rankings","Camp news now comes from what really happens in the subdistrict · see where your camp ranks under Fights ▸ Rankings"],
+ ["🥊","Train smarter","Too many heavy weeks in a row and the body goes stale · try training light in fight week and see why ✨"],
+ ["📋","Kru Daeng's camp plan","See the whole camp's training and fight plans on one screen, then confirm Kru's plan in one tap"],
+ ["🐯","New stories","Golden Tiger Gym has a score to settle · Baiyok and Pailin have more stories of their own"]],
+ foot:"Rin has written it all down in her notebook. Go play, Manager! ✦"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -15664,6 +15672,10 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
    up to 1 hour a day (kept per device in localStorage, claims kept per save). */
 const GIFT_PX=pxIcon(["..rr....rr..","...rr..rr...","....rrrr....","kkkkkrrkkkkk","kyyyyrryyyyk","kkkkkrrkkkkk",".kgggrrgggk.",".kgggrrgggk.",".kgggrrgggk.",".kgggrrgggk.",".kkkkkkkkkk."],{k:"#1b1530",y:"#e04a5e",g:"#c8283c",r:"#f2c94c"}).replace('class="pxi"','class="pxi giftpx"');
 const DAY_REW=[{dust:10},{dust:15},{card:"N"},{dust:20},{dust:30},{card:"N"},{card:"R",dust:20}] /* v1.91.238 (Man): day 7 is an R card + stardust, so the gacha keeps its SR */;
+/* v1.91.245 (Man): 28 days in a row (four full weeks, never missing a day) = one SR card on top of the day's gift */
+const RUN_SR=28;
+function dailyRun(G){const D=G.daily||{},t=dToday();if(D.last===t)return {run:D.run||D.n||0,claimed:true};
+  const run=D.last===dYesterday()?(D.run||D.n||0):0;return {run,claimed:false};}
 const PLAY_TIERS=[{min:10,dust:10},{min:20,treat:1},{min:40,dust:20},{min:60,dust:30}];
 const PLAY_MAX=3600,PLAY_IDLE=120000;
 const dKey=t=>{const x=new Date(t);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
@@ -15704,7 +15716,9 @@ function dgDayTab(){const S=dailyState(G),streak=S.claimed?S.day:S.day-1;
     const right=done?`<b class="dgok">Claimed</b>`:now?`<button class="btn primary sm" data-act="dgiftday">Claim</button>`:next?`<span class="dgcd" data-cd="mid">${dgClock(dgToMidnight())}</span>`:`<span class="dglock">🔒</span>`;
     const sub=now?`<small class="dgsub">Claim before the day ends: <b data-cd="mid">${dgClock(dgToMidnight())}</b></small>`:next?`<small class="dgsub">Opens tomorrow. Don't miss it!</small>`:"";
     return `<li class="dgrow ${st} ${d===7?"big":""}">${dgNode(st,done?"✓":d)}<div class="dgcard"><div class="dgt"><small>Day ${d}</small><b>${dgIcon(r)} ${rewLabel(r)}</b>${sub}</div>${right}</div></li>`;}).join("");
-  return `<div class="dghead"><span class="dgstreak">🔥 Streak: <b>${streak}</b> days</span><span class="meta">Miss a day and it starts again from day 1</span></div>${S.reset?`<p class="dgwarn">You missed yesterday, so it started again from day 1</p>`:""}<ol class="dgline" style="--fill:${Math.min(1,(S.claimed?S.day:S.day-1)/6)}">${rows}</ol>`;}
+  const R=dailyRun(G),into=R.run%RUN_SR,left=RUN_SR-into,gotToday=R.claimed&&R.run>0&&into===0,srToday=!R.claimed&&left===1;
+  const srBar=`<div class="dgsr${srToday?" hot":""}"><span class="dgsrt"><span class="rch rSR">SR</span> ${RUN_SR} days in a row = SR card</span><span class="dgsrn">${gotToday?"Got it today!":srToday?"Claim it today!":`<b>${left}</b> days`}</span><i class="dgsrbar"><s style="width:${gotToday?100:into/RUN_SR*100}%"></s>${[1,2,3].map(k=>`<u style="left:${k*25}%"></u>`).join("")}</i></div>`;
+  return `<div class="dghead"><span class="dgstreak">🔥 Streak: <b>${streak}</b> days</span><span class="meta">Miss a day and it starts again from day 1</span></div>${srBar}${S.reset?`<p class="dgwarn">You missed yesterday, so it started again from day 1</p>`:""}<ol class="dgline" style="--fill:${Math.min(1,(S.claimed?S.day:S.day-1)/6)}">${rows}</ol>`;}
 /* the line fills node by node: the nodes are evenly spaced, the minutes are not */
 function dgPlayFill(sec){const m=sec/60,T=PLAY_TIERS.map(t=>t.min);if(m>=T[T.length-1])return 1;let i=T.findIndex(x=>m<x);if(i<=0)return 0;return Math.min(1,(i-1+(m-T[i-1])/(T[i]-T[i-1]))/(T.length-1));}
 function dgPlayTab(){const P=playGet(),got=playGot(G),nxt=PLAY_TIERS.findIndex(T=>P.sec<T.min*60);
@@ -15735,7 +15749,8 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   dgiftday:()=>{const S=dailyState(G);if(S.claimed)return;const r=DAY_REW[S.day-1];let msg="";
     if(r.dust){G.dust=(G.dust||0)+r.dust;msg=`Got stardust <b>${r.dust}</b> · you now have ${G.dust}`;}
     if(r.card)msg=giftCardMsg(dailyCard(G,r.card))+(r.dust?` · stardust +${r.dust}`:"");
-    G.daily={n:S.day,last:dToday()};UI.giftMsg=`🎁 Day ${S.day}: ${msg}`;save();render();},
+    const run=dailyRun(G).run+1;let bonus="";if(run%RUN_SR===0)bonus=`<br>🌟 ${RUN_SR} days! ${giftCardMsg(dailyCard(G,"SR"))}`;
+    G.daily={n:S.day,last:dToday(),run};UI.giftMsg=`🎁 Day ${S.day}: ${msg}${bonus}`;save();render();},
   dgiftplay:d=>{const i=+d.v,T=PLAY_TIERS[i],got=playGot(G);if(!T||got.includes(i)||playGet().sec<T.min*60)return;got.push(i);let msg="";
     if(T.dust){G.dust=(G.dust||0)+T.dust;msg=`Got stardust <b>${T.dust}</b> · you now have ${G.dust}`;}
     if(T.treat){const t=giveTreat(G);save();UI.giftMsg=null;UI.modal=null;
