@@ -474,6 +474,13 @@ const PRESETS={
   rest:{name:"พักฟื้น",w:{},load:0,desc:"ลดความล้าเร็ว ขวัญกำลังใจดีขึ้น"},
 };
 const INTENSITY={light:{name:"เบา",g:.6,l:.6},normal:{name:"ปกติ",g:1,l:1},heavy:{name:"หนัก",g:1.4,l:1.5}};
+/* v1.91.238 (Man): heavy every week stopped meaning anything once recovery rooms cancel the fatigue.
+   Heavy 3 weeks in a row = the body goes stale (gains x0.8); a light / rest week before a fight = peak form on fight night */
+const HEAVY_STALE=.8,PEAK={prep:.05,sta:10,fat:30};
+function heavyRun(f){const L=f.intLog||[];let n=0;for(let i=L.length-1;i>=0&&L[i]==="heavy";i--)n++;return n;}
+function staleNow(f,intensity){return intensity==="heavy"&&heavyRun(f)>=2;}
+function peakForm(f){if(!f||f.camp!=="player"||f.injury)return false;const L=f.intLog||[],T=f.trainLog||[];const li=L[L.length-1],lp=T[T.length-1];return (li==="light"||lp==="rest")&&f.fatigue<=PEAK.fat;}
+const STALE_LINES=["แขนจะหลุดแล้วค่ะ… ขอเบาลงสักสัปดาห์ได้ไหม","ซ้อมหนักติดกันจนตัวตันไปหมดแล้วค่ะ ต่อยไปก็ไม่เข้าหัวแล้ว","ครูคะ เมื่อวานหลับคากระสอบทรายไปแล้วรอบนึงนะคะ","ขาสั่นตอนขึ้นบันไดหอแล้วค่ะ ขอพักหายใจหน่อย"];
 
 // v1.32: one formula for "fatigue after this week", used by both the engine and the UI (training card, coach advice)
 function fatigueAfter(G,f,preset,intensity){const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=G.staff||[];let v=f.fatigue;
@@ -500,6 +507,8 @@ function trainWeek(G,f,rng){
   if(fx.hall)f.morale=clamp(f.morale+fx.hall,0,100);
   if(f.injury>0){f.injury--;if(f.injury>0&&clin&&rng()<.3*clin)f.injury--;f.fatigue=clamp(f.fatigue-15-G.fac.recovery*5-G.fac.kitchen*2-clin*3,0,100);gainXP(G,f,2);if(f.injury===0)G.log.push(`${f.name} หายบาดเจ็บแล้ว`);return;}
   gainXP(G,f,f.plan.preset==="rest"?3:Math.round(6+8*it.g));
+  const stale=f.camp==="player"&&f.plan.preset!=="rest"&&staleNow(f,f.plan.intensity);if(stale){f.morale=clamp(f.morale-2,0,100);G.log.push(`${f.name}: "${STALE_LINES[(G.week+f.name.length)%STALE_LINES.length]}" (ซ้อมหนัก ${heavyRun(f)+1} สัปดาห์ติด ผลการฝึกลดลง)`);}
+  f.intLog=(f.intLog||[]).concat([f.plan.preset==="rest"?"rest":f.plan.intensity]).slice(-4);
   f.trainLog=(f.trainLog||[]).concat([f.plan.preset]).slice(-4);
   // v1.15: Kati's answer to talent — every honest training week builds "grit" that shows on fight night
   if(f.id==="kati"&&traitOf(f)==="grit"&&f.plan.preset!=="rest"&&f.plan.preset!=="prep")f.grit=Math.min(.1,(f.grit||0)+(f.plan.intensity==="heavy"?.004:f.plan.intensity==="normal"?.003:.0015));
@@ -510,7 +519,7 @@ function trainWeek(G,f,rng){
   for(const [k,w] of Object.entries(p.w)){
     // v1.18: training your own style's core weapons fights diminishing returns less (style mastery path)
     const dim=1-Math.pow(f.a[k]/(f.potential+(core.includes(k)?CK:1.5)),2.2);
-    const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1);
+    const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1)*(stale?HEAVY_STALE:1);
     if(g>0){const g2=f.a[k]>=20?g*LB_RATE:g,b4=f.a[k];f.a[k]=Math.max(b4,Math.min(stCap(f),b4+g2));f.gains[k]=f.a[k]-b4;}
   }
   f.drillBonus=0;
@@ -627,8 +636,8 @@ const VET_FX={hit:.08,dmg:.25,ev:.06}; // calibrated: vet 1 ≈ +1 stat point
 const hurtW=s=>s&&s.f.hurt?clamp(1-s.hp/(s.hp0||100),0,1):0;
 function fightSide(f,plan,rng){const sk=skillMods(f);if(typeof scFightMods==="function")scFightMods(f,sk); /* v1.91.177 support cards */{const m=mastery(f)*MK,s=mainStyle(f);if(m){if(s==="defense"){sk.evade+=MDEF.ev*m;sk.ctr+=MDEF.ctr*m;sk.ctrDmg+=MDEF.cd*m;}else{const w=s;sk.hit[w]=(sk.hit[w]||0)+MWPN.hit*m;sk.dmg[w]=(sk.dmg[w]||0)+MWPN.dmg*m;sk.pts[w]=(sk.pts[w]||0)+.1*m;}}}if(f.aura)sk.evade+=f.aura*.5;if(f.vet>0){const v=f.vet;for(const w of ["punch","kick","knee","elbow"]){sk.hit[w]=(sk.hit[w]||0)+VET_FX.hit*v;sk.dmg[w]=(sk.dmg[w]||0)+VET_FX.dmg*v;}sk.evade+=VET_FX.ev*v;}const gr=f.id==="kati"&&traitOf(f)!=="grit"?0:(f.grit||0)*(f.id==="kati"?traitK(f):1);if(gr)sk.evade+=gr*.4;
   const hp0=100-(f.injury?15:0)+Math.round(gr*30)+(f.hpX||0),tl=f.trainLog||[];const brk=STA.brk+f.a.stamina*STA.brkK+(tl[tl.length-1]==="prep"?STA.prep:0)+(tl.slice(-2).includes("cond")?STA.cond:0)+(f.id==="fah"?STA.fah:0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).brk:0); /* Fah: hot-blooded and tireless, gets her breath back faster */
-  return {f,id:f.id,name:f.name,plan,instr:"none",hp:hp0,hp0,brk,staMax:STA_TANK(f),sta:clamp(100-f.fatigue*.4,40,100),pts:0,rpts:0,kd:0,cuts:0,
-    thrown:0,landed:0,dmgDealt:0,legs:0,tac:{focus:"auto",pace:"steady",target:"head"},sk,prep:(f.camp==="player"?(HERO_K[f.id]||0)+(LINE_K[f.id]?(LINE_K[f.id][heroLine(f)]||0)+(LINE_KR[f.id]?(LINE_KR[f.id][heroLine(f)]||0)*clamp(((f.lvl||1)-25)/7,0,1):0):0):0)+(f.prepBonus?.04:0)+(f.counterPrep?.05:0)+sk.prep+(f.aura||0)+gr+(f.labPrep||0)+(f.camp==="player"?(f.facPrep||0):0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).prep:0),counterPrep:!!f.counterPrep,trait:traitOf(f),trk:traitK(f),mor:(f.morale-60)/400+sk.mor,wl:{punch:0,kick:0,knee:0,elbow:0}};
+  return {f,id:f.id,name:f.name,plan,instr:"none",hp:hp0,hp0,brk,staMax:STA_TANK(f),sta:clamp(100-f.fatigue*.4+(peakForm(f)?PEAK.sta:0),40,100),peak:peakForm(f),pts:0,rpts:0,kd:0,cuts:0,
+    thrown:0,landed:0,dmgDealt:0,legs:0,tac:{focus:"auto",pace:"steady",target:"head"},sk,prep:(f.camp==="player"?(HERO_K[f.id]||0)+(LINE_K[f.id]?(LINE_K[f.id][heroLine(f)]||0)+(LINE_KR[f.id]?(LINE_KR[f.id][heroLine(f)]||0)*clamp(((f.lvl||1)-25)/7,0,1):0):0):0)+(f.prepBonus?.04:0)+(peakForm(f)?PEAK.prep:0)+(f.counterPrep?.05:0)+sk.prep+(f.aura||0)+gr+(f.labPrep||0)+(f.camp==="player"?(f.facPrep||0):0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).prep:0),counterPrep:!!f.counterPrep,trait:traitOf(f),trk:traitK(f),mor:(f.morale-60)/400+sk.mor,wl:{punch:0,kick:0,knee:0,elbow:0}};
 }
 function aiPlan(f,opp,rng){
   const a=f.a;const opts=[["balanced",1],["pressure",(a.punch+a.elbow+a.power)/30],["counter",(a.counter+a.iq)/22],["outside",(a.kick+a.foot)/22],["clinch",(a.knee+a.clinch)/22]];
