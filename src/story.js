@@ -2182,7 +2182,7 @@ EVENTS.push(
   {n:"coach",t:G=>G.F.ploy&&G.F.ploy.camp==="rival"?"พลอยเคารพแต่คนที่ชนะเธอได้ในไฟต์จริง และต้องสนิทกันมากพอถึงจะยอมฟัง ชวนเธอออกไปข้างนอกบ้าง":"พลอยอยู่กับเราแล้ว ดูแลเธอให้ดีก็พอ"},
   {n:"coach",t:G=>fahRival(G)?"ส่วนฟ้า ปากแข็งแต่ใจไม่ได้แข็ง ถ้าสนิทกันพอ วันหนึ่งเธออาจอยากย้ายมาเอง":"ฟ้าอยู่กับเราแล้ว คนนั้นไม่ต้องห่วง"},
   {n:"coach",t:"ครูไม่ได้บอกให้ไปแย่งใครนะ แค่อย่าปิดประตูค่ายไว้ก็พอ"}]},
- {id:"fah_join",look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&G.seen.fah_trainer&&fahRival(G)&&(G.F.fah.bond||0)>=40&&absWeek(G)>=((G.flags||{}).fahRetry||0),steps:[
+ {id:"fah_join",look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
   {n:"nar",t:"เช้าวันจันทร์ ฝนเพิ่งหยุด มีกระเป๋าผ้าใบใหญ่วางอยู่หน้าประตูค่าย เจ้าของนั่งยอง ๆ อยู่ข้าง ๆ ทำเป็นมองฟ้า"},
   {n:"fah",f:"flustered",l:"casual",t:"ฟ้าไม่ได้หนีซ้อมนะ… วันนี้ฟ้าตื่นตั้งแต่ตีห้า วิ่งจนฝนหยุดแล้ว ถึงกล้าเดินมาที่นี่"},
   {n:"nar",t:"ฟ้าวางซองสัญญาที่เปียกตรงมุมลงบนโต๊ะ มือที่เคยยกนวมท้าคนทั้งสนามกลับกำสายกระเป๋าแน่น"},
@@ -2193,7 +2193,7 @@ EVENTS.push(
   {n:"fah",f:"flustered",l:"casual",t:"ถ้าที่นี่มีที่ว่าง ฟ้าขอเริ่มใหม่ได้ไหมคะ? ซ้อมหนักได้ ตื่นเช้าได้ ล้างจานก็ได้… ขออย่างเดียว อย่าให้ฟ้าต้องทำเป็นไม่เจ็บตลอดเวลา"},
   {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"ฟ้า!? เธอเอากระเป๋ามาด้วย… จะมาอยู่กับพวกเราเหรอ?"},{n:"fah",f:"happy",l:"casual",t:"แล้วเธอก็ลุกขึ้นมาต่อยฟ้าคืนจนตาเขียวไง! ถือว่าเจ๊ากัน!"}]:[]},
   {choice:[
-   {t:"ยินดีต้อนรับ (ค่าไถ่สัญญา ฿60,000 · ค่าจ้าง ฿1,800/สัปดาห์)",fx:G=>{if(G.cash>=60000){G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>G.cup&&G.cup.fahFree?"ยินดีต้อนรับ (พยัคฆ์ทองยกเลิกสัญญาแล้ว · ค่าจ้าง ฿1,800/สัปดาห์)":"ยินดีต้อนรับ (ค่าไถ่สัญญา ฿60,000 · ค่าจ้าง ฿1,800/สัปดาห์)",fx:G=>{const free=!!(G.cup&&G.cup.fahFree);if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"จริงนะ!? …ห้ามเปลี่ยนใจแล้วนะ! ฟ้าจะเป็นฟ้าแบบเดิมที่นี่ ยิ้มบนเวทีได้ เต้นตอนชนะได้!"},{n:"nar",t:"(ฟ้าเข้าค่ายศิริชัยแล้ว)"}]
       :[{n:"nar",t:"ค่าไถ่สัญญาฟ้าแพงถึง ฿60,000 ค่ายพยัคฆ์ทองไม่ยอมปล่อยดาวง่าย ๆ เงินในค่ายยังไม่พอ ฟ้าบอกว่าจะรอ แล้วจะกลับมาถามใหม่"},{n:"fah",f:"pout",l:"casual",t:"…ไม่เป็นไร ฟ้ารอได้ แต่อย่านานนะ!"}]}]},
    {t:"ขอเวลาเตรียมค่ายก่อน",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"ก็ได้! ฟ้าไม่ได้รีบสักหน่อย! …อีกเดือนนึงฟ้ามาถามใหม่นะ"}]}]}]},
@@ -2217,14 +2217,14 @@ const ployRival=G=>G.F.ploy&&G.F.ploy.camp==="rival";
 const ployBeaten=G=>((G.h2h||{}).ploy||{}).w>0;
 const ployWins=G=>((G.h2h||{}).ploy||{}).w||0;
 /* v1.91.228 (Man): a manager's road to Ploy too — she respects whoever beats her; three official wins over her open the same injury arc without the bond route (from year 2) */
-const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&((G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70))||ployWins(G)>=3&&(G.season||1)>=2);
+const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&((G.cup&&G.cup.done&&(G.season||1)===G.cup.season&&absWeek(G)>=(G.cup.doneAbs||0)+2)||(G.season||1)>=3||/* v1.91.256: after the District Cup final, or from year 3, Ploy's story moves on whatever the closeness */(G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70))||ployWins(G)>=3&&(G.season||1)>=2);
 const pv=G=>(G.flags||{}).ployV||0;
 EVENTS.push(
  {id:"ploy_respect",look:"fight",bg:"ring",when:G=>(G.season||1)>=2&&G.week>=8&&ployRival(G)&&G.F.ploy.met&&(G.F.ploy.bond||0)>=50&&!ployBeaten(G),steps:[
   {n:"nar",t:"หลังไฟต์ที่เวทีอำเภอ พลอยเดินสวนมาตรงทางออก หยุดอยู่ข้าง ๆ คุณครู่หนึ่ง"},
   {n:"ploy",f:"angry",l:"fight",t:"นายคุยกับฉันบ่อยขึ้นนะช่วงนี้ …แต่จำไว้ ฉันไม่เปิดใจให้ค่ายที่ยังไม่เคยล้มฉันได้บนเวทีหรอก"},
   {n:"nar",t:"(พลอยเคารพแต่คนที่ชนะเธอได้จริง · ต้องชนะพลอยในไฟต์ทางการอย่างน้อยหนึ่งครั้ง)"}]},
- {id:"ploy_injury",look:"casual",bg:"night",when:G=>ployOpen(G)&&G.week>=6&&G.week<=40,steps:[
+ {id:"ploy_injury",look:"casual",bg:"night",when:G=>ployOpen(G)&&G.week>=6&&G.week<=40&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),steps:[
   {n:"nar",t:"ข่าวลือไปทั่วตลาด พลอยเอ็นเข่าฉีกระหว่างซ้อมสปาร์ริ่งที่โค้ชเกรียงไกรสั่งให้ซ้อมต่อทั้งที่เจ็บ หมอสั่งพักยาว"},
   {n:"nar",t:"ค่ายพยัคฆ์ทองประกาศดันนักมวยใหม่ 'เพชรา' ขึ้นแทนทันทีในวันรุ่งขึ้น"},
   {n:"nar",t:"โรงพยาบาลอำเภอ ทางเดินยาวเงียบ พลอยนั่งรถเข็นอยู่คนเดียวหน้าห้องกายภาพ"},

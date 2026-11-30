@@ -2182,7 +2182,7 @@ EVENTS.push(
   {n:"coach",t:G=>G.F.ploy&&G.F.ploy.camp==="rival"?"Ploy only respects someone who beats her in a real fight, and she only listens to people she's close to. Take her out now and then.":"Ploy's with us already. Just look after her."},
   {n:"coach",t:G=>fahRival(G)?"As for Fah — tough talk, soft heart. If you two get close enough, one day she might want to move here herself.":"Fah's with us already. No need to worry about that one."},
   {n:"coach",t:"I'm not telling you to poach anyone. Just don't keep the camp gate shut."}]},
- {id:"fah_join",look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&G.seen.fah_trainer&&fahRival(G)&&(G.F.fah.bond||0)>=40&&absWeek(G)>=((G.flags||{}).fahRetry||0),steps:[
+ {id:"fah_join",look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
   {n:"nar",t:"Monday morning, the rain has just stopped. A big canvas bag sits outside the gate, its owner crouched beside it, pretending to look at the sky."},
   {n:"fah",f:"flustered",l:"casual",t:"Fah didn't skip training… I woke up at five today and ran until the rain stopped. Only then did I dare walk here."},
   {n:"nar",t:"Fah sets a contract envelope, wet at one corner, on the table. The hands that once raised gloves to challenge a whole stadium now grip her bag strap tight."},
@@ -2193,7 +2193,7 @@ EVENTS.push(
   {n:"fah",f:"flustered",l:"casual",t:"If there's room here, can Fah start over? I can train hard, wake up early, wash dishes… I only ask one thing: don't make Fah pretend it doesn't hurt all the time."},
   {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[]},
   {choice:[
-   {t:"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{if(G.cash>=60000){G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>G.cup&&G.cup.fahFree?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!(G.cup&&G.cup.fahFree);if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"Really!? …No take-backs! I get to be the old Fah here. Smile in the ring, dance when I win!"},{n:"nar",t:"(Fah has joined Sirichai Camp)"}]
       :[{n:"nar",t:"Fah's buyout is a steep ฿60,000. Golden Tiger won't let its star go cheap. The camp can't afford it yet. Fah says she'll wait and ask again."},{n:"fah",f:"pout",l:"casual",t:"…It's okay. I can wait. Just not too long!"}]}]},
    {t:"Give me time to get the camp ready first.",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine! I'm not in a hurry anyway! …I'll ask again in a month."}]}]}]},
@@ -2217,14 +2217,14 @@ const ployRival=G=>G.F.ploy&&G.F.ploy.camp==="rival";
 const ployBeaten=G=>((G.h2h||{}).ploy||{}).w>0;
 const ployWins=G=>((G.h2h||{}).ploy||{}).w||0;
 /* v1.91.228 (Man): a manager's road to Ploy too — she respects whoever beats her; three official wins over her open the same injury arc without the bond route (from year 2) */
-const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&((G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70))||ployWins(G)>=3&&(G.season||1)>=2);
+const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&((G.cup&&G.cup.done&&(G.season||1)===G.cup.season&&absWeek(G)>=(G.cup.doneAbs||0)+2)||(G.season||1)>=3||/* v1.91.256: after the District Cup final, or from year 3, Ploy's story moves on whatever the closeness */(G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70))||ployWins(G)>=3&&(G.season||1)>=2);
 const pv=G=>(G.flags||{}).ployV||0;
 EVENTS.push(
  {id:"ploy_respect",look:"fight",bg:"ring",when:G=>(G.season||1)>=2&&G.week>=8&&ployRival(G)&&G.F.ploy.met&&(G.F.ploy.bond||0)>=50&&!ployBeaten(G),steps:[
   {n:"nar",t:"After a fight at the district stadium, Ploy passes you at the exit and stops beside you for a moment."},
   {n:"ploy",f:"angry",l:"fight",t:"You've been talking to me a lot lately… But remember. I don't open up to a camp that's never beaten me in the ring."},
   {n:"nar",t:"(Ploy only respects those who can actually beat her · you need at least one official win over Ploy)"}]},
- {id:"ploy_injury",look:"casual",bg:"night",when:G=>ployOpen(G)&&G.week>=6&&G.week<=40,steps:[
+ {id:"ploy_injury",look:"casual",bg:"night",when:G=>ployOpen(G)&&G.week>=6&&G.week<=40&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),steps:[
   {n:"nar",t:"Word spreads through the market: Ploy tore a knee ligament in sparring after Coach Kraingkrai made her keep going while hurt. The doctor ordered a long rest."},
   {n:"nar",t:"Golden Tiger announces their new fighter, 'Petcha', will take her place the very next day."},
   {n:"nar",t:"District hospital. A long, quiet corridor. Ploy sits alone in a wheelchair outside the physiotherapy room."},

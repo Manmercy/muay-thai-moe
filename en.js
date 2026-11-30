@@ -920,7 +920,7 @@ See the details and plan your trips under Fights › Four Regions.
 Respectfully,
 Kerk, Chairman of NAGA Energy Drink`});}
 /* weekly: send the invitation once the camp qualifies, tidy finished trips */
-function regionWeek(G){if(typeof vecWeekly==="function")vecWeekly(G);/* v1.91.254: Arc 3 starts eight weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
+function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);/* v1.91.254: Arc 3 starts eight weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}
 /* a regional bout just ended: queue it for region.js (it may still be loading) */
 function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!/^ชนะคะแนน|^เสมอ/.test(rt)});
@@ -1413,7 +1413,7 @@ function applyResult(G,F,booking){
     const pmods=passiveMods(me);if(isLov(G,me.id)&&lovSolo(G))pmods.moraleLoss+=.3;if(me.camp==="player"&&me.trust>=60)pmods.moraleLoss+=.25;me.morale=clamp(me.morale+(res==="W"?10:res==="L"?-10*(1-Math.min(.9,pmods.moraleLoss)):2),0,100);
     // v1.21: beating someone stronger is worth more (ranking point, fame, EXP) — a reason to take the hard offers
     const gapR=effGap(G,me,op),upset=res==="W"&&gapR>.4;
-    if(!off&&booking.tier!=="exhibition"&&booking.tier!=="special"&&!booking.tg&&!booking.vc&&booking.tier!=="lab"&&booking.tier!=="final"){const rk=G.rank[me.div][me.id];if(rk){rk.pts+=res==="W"?(gapR<-.6?2:3)+(upset?1:0):res==="D"?1:0;/* v1.47: farming weaker fighters earns fewer ranking points */rk[res==="W"?"w":res==="L"?"l":"d"]++;}}
+    if(!off&&booking.tier!=="exhibition"&&booking.tier!=="special"&&!booking.tg&&!booking.vc&&!booking.cup&&booking.tier!=="lab"&&booking.tier!=="final"){const rk=G.rank[me.div][me.id];if(rk){rk.pts+=res==="W"?(gapR<-.6?2:3)+(upset?1:0):res==="D"?1:0;/* v1.47: farming weaker fighters earns fewer ranking points */rk[res==="W"?"w":res==="L"?"l":"d"]++;}}
     if(me.camp==="player"){
       const nopay=!!(booking.region&&(booking.region.nlfinal||booking.region.nlleg))||!!booking.nltest; /* v1.91.47 (playtest): underground/legend bouts pay nothing (win:0 fell back to the exhibition purse) */const W=nopay?0:booking.win||tier.win,Lo=nopay?0:booking.lose||tier.lose;const pay=res==="W"?W:res==="D"?(W+Lo)/2:Lo;if(booking.fair){G.fairPay=G.fairPay||[];G.fairPay.push({amt:pay,op:op.name,res});}else{G.cash+=pay;G.wkFight=(G.wkFight||0)+pay;}
       G.rep=Math.max(0,G.rep+(res==="W"?tier.rep*clamp(1+gapR*.5,.35,1.6)*(ytKey(G)==="tv"?1.4:1):res==="L"?(ytKey(G)==="tv"?-.4:0):.5)/(1+Math.max(0,G.rep-25)/25));
@@ -1427,6 +1427,7 @@ function applyResult(G,F,booking){
       gainXP(G,me,Math.round((res==="W"?45*xpm:res==="D"?35*clamp(xpm,.75,1.2):30)*(1+pmods.fightXp+(res==="L"?pmods.lossXp:0))*(booking.tier==="district"?1.3:booking.tier==="semi"?1.6:booking.tier==="final"?2:1)));
       if(booking.tg&&typeof tgRecord==="function")tgRecord(G,booking,res);/* v1.91.230 Golden Tiger arc */
       if(booking.vc&&typeof vecRecord==="function")vecRecord(G,booking,res);/* v1.91.249 Vector arc */
+      if(booking.cup&&typeof cupRecord==="function")cupRecord(G,booking,res);/* v1.91.256 District Cup */
       G.cal=G.cal||[];G.cal.push({wk:G.week,season:G.season||1,absWeek:gameWeek(G),a:me.id,b:op.id,bn:op.name,tier:booking.tier,...(booking.tierName?{tierName:booking.tierName}:{}),res,type:r.type,cards:(F.cards||[]).map(c=>[...c]),pay});
       oppRemember(G,me,op,res,r.type);
       ret={pay,res,upset};
@@ -4814,7 +4815,7 @@ EVENTS.push(
   {n:"coach",t:G=>G.F.ploy&&G.F.ploy.camp==="rival"?"Ploy only respects someone who beats her in a real fight, and she only listens to people she's close to. Take her out now and then.":"Ploy's with us already. Just look after her."},
   {n:"coach",t:G=>fahRival(G)?"As for Fah — tough talk, soft heart. If you two get close enough, one day she might want to move here herself.":"Fah's with us already. No need to worry about that one."},
   {n:"coach",t:"I'm not telling you to poach anyone. Just don't keep the camp gate shut."}]},
- {id:"fah_join",look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&G.seen.fah_trainer&&fahRival(G)&&(G.F.fah.bond||0)>=40&&absWeek(G)>=((G.flags||{}).fahRetry||0),steps:[
+ {id:"fah_join",look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
   {n:"nar",t:"Monday morning, the rain has just stopped. A big canvas bag sits outside the gate, its owner crouched beside it, pretending to look at the sky."},
   {n:"fah",f:"flustered",l:"casual",t:"Fah didn't skip training… I woke up at five today and ran until the rain stopped. Only then did I dare walk here."},
   {n:"nar",t:"Fah sets a contract envelope, wet at one corner, on the table. The hands that once raised gloves to challenge a whole stadium now grip her bag strap tight."},
@@ -4825,7 +4826,7 @@ EVENTS.push(
   {n:"fah",f:"flustered",l:"casual",t:"If there's room here, can Fah start over? I can train hard, wake up early, wash dishes… I only ask one thing: don't make Fah pretend it doesn't hurt all the time."},
   {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[]},
   {choice:[
-   {t:"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{if(G.cash>=60000){G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>G.cup&&G.cup.fahFree?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!(G.cup&&G.cup.fahFree);if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"Really!? …No take-backs! I get to be the old Fah here. Smile in the ring, dance when I win!"},{n:"nar",t:"(Fah has joined Sirichai Camp)"}]
       :[{n:"nar",t:"Fah's buyout is a steep ฿60,000. Golden Tiger won't let its star go cheap. The camp can't afford it yet. Fah says she'll wait and ask again."},{n:"fah",f:"pout",l:"casual",t:"…It's okay. I can wait. Just not too long!"}]}]},
    {t:"Give me time to get the camp ready first.",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine! I'm not in a hurry anyway! …I'll ask again in a month."}]}]}]},
@@ -4849,14 +4850,14 @@ const ployRival=G=>G.F.ploy&&G.F.ploy.camp==="rival";
 const ployBeaten=G=>((G.h2h||{}).ploy||{}).w>0;
 const ployWins=G=>((G.h2h||{}).ploy||{}).w||0;
 /* v1.91.228 (Man): a manager's road to Ploy too — she respects whoever beats her; three official wins over her open the same injury arc without the bond route (from year 2) */
-const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&((G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70))||ployWins(G)>=3&&(G.season||1)>=2);
+const ployOpen=G=>ployRival(G)&&G.F.ploy.met&&((G.cup&&G.cup.done&&(G.season||1)===G.cup.season&&absWeek(G)>=(G.cup.doneAbs||0)+2)||(G.season||1)>=3||/* v1.91.256: after the District Cup final, or from year 3, Ploy's story moves on whatever the closeness */(G.F.ploy.bond||0)>=60&&ployBeaten(G)&&((G.season||1)>=3||((G.season||1)>=2&&(G.F.ploy.bond||0)>=70))||ployWins(G)>=3&&(G.season||1)>=2);
 const pv=G=>(G.flags||{}).ployV||0;
 EVENTS.push(
  {id:"ploy_respect",look:"fight",bg:"ring",when:G=>(G.season||1)>=2&&G.week>=8&&ployRival(G)&&G.F.ploy.met&&(G.F.ploy.bond||0)>=50&&!ployBeaten(G),steps:[
   {n:"nar",t:"After a fight at the district stadium, Ploy passes you at the exit and stops beside you for a moment."},
   {n:"ploy",f:"angry",l:"fight",t:"You've been talking to me a lot lately… But remember. I don't open up to a camp that's never beaten me in the ring."},
   {n:"nar",t:"(Ploy only respects those who can actually beat her · you need at least one official win over Ploy)"}]},
- {id:"ploy_injury",look:"casual",bg:"night",when:G=>ployOpen(G)&&G.week>=6&&G.week<=40,steps:[
+ {id:"ploy_injury",look:"casual",bg:"night",when:G=>ployOpen(G)&&G.week>=6&&G.week<=40&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),steps:[
   {n:"nar",t:"Word spreads through the market: Ploy tore a knee ligament in sparring after Coach Kraingkrai made her keep going while hurt. The doctor ordered a long rest."},
   {n:"nar",t:"Golden Tiger announces their new fighter, 'Petcha', will take her place the very next day."},
   {n:"nar",t:"District hospital. A long, quiet corridor. Ploy sits alone in a wheelchair outside the physiotherapy room."},
@@ -7515,7 +7516,7 @@ const cardArtHTML=(C,lazy=false)=>{const art=cardFaceArt(C),f=cardFaceSrc(C),src
   return `<span class="card-art${art?" art":" body"}" style="--card-scene:url('${ASSET}${BGIMG[C.bg]||BGIMG.camp}')"><img src="${src}" alt="" ${src!==f?`onerror="this.onerror=null;this.src='${f}';this.parentNode.classList.remove('body')"`:""} ${lazy?'loading="lazy" decoding="async"':""}></span>`;};
 // v1.34: portraits for the market and helmet-gang side characters (matched by speaker name, or st.img)
 const NPC_IMG=[[/ไนอา|Nia Okafor/,"nl_nia_por"],[/วาร์ยา|Varya/,"nl_varya_por"],[/เหม่ยลี่|Meili/,"nl_meili_por"],[/Corazón Rosa/,"nl_rosa_por"],[/ใบหยก|Baiyok/,()=>typeof byFree==="function"&&byFree(G)?"baiyok":"baiyok_black"],[/เพชรา|Petcha/,"petchara"],[/เถ้าแก่เสือ|เถ้าแก่พยัคฆ์ทอง|Boss Suea|Golden Tiger owner/,"tiger_boss"],[/เกริก|เกรียงไกร|Krerk|Kriangkrai/,"krerk"],[/นายอำเภอ|District Chief/,"nai"],[/แม่ค้า|ป้าศรี|Auntie Sri|vendor/,"vendor_green"],[/ป้าแต๋ว|เจ๊หมวย|ป้าขาย|Auntie Taew|Jae Muay/,"vendor_red"],[/ไอ้ตุ๋ย|Tuy the Red Mask/,"thief2"],[/ไอ้ตุ่ม|โจรงมกระทง|Krathong Thief/,"thief"],[/เสี่ยหมวกทองคำ|Big Boss Golden Helmet/,"gang_boss"],[/หมวกเงิน|Silver Helmet/,"gang_silver"],[/หมวกทองดำ|ลูกน้องหมวกทอง|Gold-Black Helmet|Golden Helmet's (man|men)|Gold Helmet/,"gang_goldblack"],[/หมวก|แจ็กเก็ต|Helmet|Jacket/,"gang_group"],[/ยาย|Grandma/,"grandma"]];
-NPC_IMG.unshift([/^แม่มะลิ|^Mali's mom/,"mali_mom"],[/^แม่พลอย|^Ploy's mom/,"ploy_mom"],[/^นักพากย์|^Commentator|^โฆษก|announcer$/,"caster"],[/^พิธีกรขบวนแห่|^Parade announcer/,"caster"],[/^พิธีกร$|^MC$/,"gala_mc"],[/^พิธีกรสาวท้องถิ่น/,"mc_north_f"],[/^พิธีกรท้องถิ่น|^Local MC/,"mc_central"],[/^พ่อ(ของ)?ใบบัว|^Baibua's father/,"baibua_dad"],[/^พี่ชายชบา|^Chaba's brother/,"chaba_bro"],[/^พ่อทับทิม|^Tabtim's father/,"tabtim_dad"],[/^แม่(ของ)?อลิเซีย|^Alicia's mother/,"alicia_mom"],[/^มาร์ก|^Mark/,"mark_guide"]); /* v1.91.160: Man's new supporting-cast portraits */
+NPC_IMG.unshift([/^พ่อพลอย|^พ่อของ(ไพลิน|พลอย)|^Ploy's dad|^Pailin's father/,"pailin_dad"],[/^แม่(ของ)?ใบบัว|^Baibua's mother/,"baibua_mom"],[/^แม่ทับทิม|^Tabtim's mother/,"tabtim_mom"],[/^พ่อชบา|^Chaba's father/,"chaba_dad"],[/^ลุงหมัด|^Uncle Mat/,"uncle_mat"],/* v1.91.256 (Man): five family portraits */[/^แม่มะลิ|^Mali's mom/,"mali_mom"],[/^แม่พลอย|^Ploy's mom/,"ploy_mom"],[/^นักพากย์|^Commentator|^โฆษก|announcer$/,"caster"],[/^พิธีกรขบวนแห่|^Parade announcer/,"caster"],[/^พิธีกร$|^MC$/,"gala_mc"],[/^พิธีกรสาวท้องถิ่น/,"mc_north_f"],[/^พิธีกรท้องถิ่น|^Local MC/,"mc_central"],[/^พ่อ(ของ)?ใบบัว|^Baibua's father/,"baibua_dad"],[/^พี่ชายชบา|^Chaba's brother/,"chaba_bro"],[/^พ่อทับทิม|^Tabtim's father/,"tabtim_dad"],[/^แม่(ของ)?อลิเซีย|^Alicia's mother/,"alicia_mom"],[/^มาร์ก|^Mark/,"mark_guide"]); /* v1.91.160: Man's new supporting-cast portraits */
 NPC_IMG.unshift([/มาเบลล์|Mabelle/,"mabelle"],[/มินนี่|Minnie/,"minnie"],[/คุณกฤต|Mr\. Krit/,"krit"],[/มิ้นท์|Mint/,"mint"]); /* v1.91.140 (Man): Sportygal, Alicia's managers */
 NPC_IMG.unshift([/เฮียหลง|Hia Long/,"hialong"],[/พี่เพชร|Brother Petch/,"phet"],[/พี่นิล|Brother Nil/,"nil"],[/บอริส|Boris/,"boris"],[/เสือด่าง|Seua Dang/,"suea"]); /* v1.91.136 (Man): portraits for the regional chapter's side characters */
 /* v1.91.241 (Man): supporting people without art of their own borrow the closest existing portrait — no new drawing needed */
@@ -9007,10 +9008,10 @@ function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];AU.sfx("ui");if(c.fx)
 /* v1.91.77: art drawn crouching/sitting (not standing full height) is shown smaller so heads match everyone else */
 const STAND_LOW=["npc:thief"],STAND_SOLO=["lada"];
 /* Most scene portraits are 960px tall; these painted originals are about 1500px tall. */
-const STAND_HIRES=/^(?:pailin_fight_|nl_(?:meili|nia|rosa|rosa_win|varya)_por$|npc_(?:krerk|petchara|tiger_boss|hialong|hialong_angry|mabelle|mabelle_excited|minnie|minnie_smirk|krit|krit_panic|mali_mom|mali_mom_laugh|mali_mom_tear|ploy_mom|ploy_mom_cry|caster|caster_shout|gala_mc|gala_mc_awk|gala_mc_hype|mc_north|mc_north_hype|mc_north_f|mc_north_f_hype|mc_isan|mc_isan_hype|mc_south|mc_south_hype|mc_central|mc_central_hype|baibua_dad|baibua_dad_smile|chaba_bro|chaba_bro_sad|chaba_bro_stand|tabtim_dad|tabtim_dad_laugh|alicia_mom|alicia_mom_soft|mark_guide|mark_guide_pain|mint|mint_flustered|phet|phet_smile|boris|nil|nil_smirk|suea|suea_angry)$)/;
+const STAND_HIRES=/^(?:pailin_fight_|nl_(?:meili|nia|rosa|rosa_win|varya)_por$|npc_(?:krerk|petchara|tiger_boss|hialong|hialong_angry|mabelle|mabelle_excited|minnie|minnie_smirk|krit|krit_panic|mali_mom|mali_mom_laugh|mali_mom_tear|ploy_mom|ploy_mom_cry|caster|caster_shout|gala_mc|gala_mc_awk|gala_mc_hype|mc_north|mc_north_hype|mc_north_f|mc_north_f_hype|mc_isan|mc_isan_hype|mc_south|mc_south_hype|mc_central|mc_central_hype|baibua_dad|baibua_dad_smile|chaba_bro|chaba_bro_sad|chaba_bro_stand|tabtim_dad|tabtim_dad_laugh|alicia_mom|alicia_mom_soft|pailin_dad|pailin_dad_soft|baibua_mom|baibua_mom_soft|tabtim_mom|tabtim_mom_laugh|chaba_dad|chaba_dad_soft|uncle_mat|uncle_mat_smile|mark_guide|mark_guide_pain|mint|mint_flustered|phet|phet_smile|boris|nil|nil_smirk|suea|suea_angry)$)/;
 /* Portrait measurements still frame skill cut-ins; dialogue portraits use the shared scene size again. [height, bottom, face centre x] */
 /* v1.91.162 (Man: some characters stood too far left) — face centres re-measured on the current art (the Nov 24 refresh moved faces) */
-const STANDFIT={"npc_baiyok_train":[1.833,-0.838,0.495],"npc_mabelle":[1.333,-0.46,0.518],"npc_mabelle_excited":[1.333,-0.46,0.502],"npc_minnie":[1.333,-0.46,0.491],"npc_minnie_smirk":[1.333,-0.46,0.49],"npc_krit":[1.333,-0.46,0.491],"npc_mali_mom":[1.333,-0.46,0.486],"npc_mali_mom_laugh":[1.333,-0.46,0.487],"npc_mali_mom_tear":[1.333,-0.46,0.485],"npc_ploy_mom":[1.333,-0.46,0.488],"npc_ploy_mom_cry":[1.333,-0.46,0.497],"npc_caster":[1.333,-0.46,0.373],"npc_caster_shout":[1.333,-0.46,0.36],"npc_gala_mc":[1.333,-0.46,0.339],"npc_gala_mc_awk":[1.333,-0.46,0.369],"npc_gala_mc_hype":[1.333,-0.46,0.348],"npc_mc_north":[1.333,-0.46,0.427],"npc_mc_north_hype":[1.333,-0.46,0.417],"npc_mc_north_f":[1.333,-0.46,0.387],"npc_mc_north_f_hype":[1.333,-0.46,0.403],"npc_mc_isan":[1.333,-0.46,0.532],"npc_mc_isan_hype":[1.333,-0.46,0.567],"npc_mc_south":[1.333,-0.46,0.351],"npc_mc_south_hype":[1.333,-0.46,0.356],"npc_mc_central":[1.333,-0.46,0.481],"npc_mc_central_hype":[1.333,-0.46,0.521],"npc_baibua_dad":[1.333,-0.46,0.475],"npc_baibua_dad_smile":[1.333,-0.46,0.475],"npc_chaba_bro":[1.333,-0.46,0.411],"npc_chaba_bro_sad":[1.333,-0.46,0.391],"npc_chaba_bro_stand":[1.333,-0.46,0.396],"npc_tabtim_dad":[1.333,-0.46,0.471],"npc_tabtim_dad_laugh":[1.333,-0.46,0.459],"npc_alicia_mom":[1.333,-0.46,0.474],"npc_alicia_mom_soft":[1.333,-0.46,0.477],"npc_mark_guide":[1.333,-0.46,0.458],"npc_mark_guide_pain":[1.333,-0.46,0.504],"npc_krit_panic":[1.333,-0.46,0.497],"npc_mint":[1.333,-0.46,0.512],"npc_mint_flustered":[1.333,-0.46,0.449],"npc_hialong":[1.333,-0.46,0.498],"npc_hialong_angry":[1.333,-0.46,0.499],"npc_phet":[1.333,-0.46,0.492],"npc_phet_smile":[1.333,-0.46,0.495],"npc_boris":[1.333,-0.46,0.498],"npc_nil":[1.333,-0.46,0.475],"npc_nil_smirk":[1.333,-0.46,0.478],"npc_suea":[1.333,-0.46,0.476],"npc_suea_angry":[1.333,-0.46,0.487],"alicia_casual":[1.63,-0.751,0.54],"alicia_casual_flustered":[1.606,-0.728,0.505],"alicia_casual_pout":[1.63,-0.751,0.504],"alicia_fight_angry":[1.571,-0.694,0.54],"alicia_fight_flustered":[1.606,-0.728,0.502],"alicia_fight_happy":[1.549,-0.673,0.497],"alicia_fight_sad":[1.679,-0.791,0.499],"alicia_fight_surprised":[1.606,-0.728,0.505],"baibua_casual":[2.0,-1.05,0.46],"baibua_casual_flustered":[1.833,-0.893,0.457],"baibua_casual_pout":[1.897,-0.953,0.459],"baibua_fight_angry":[1.88,-0.938,0.459],"baibua_fight_flustered":[1.947,-1.0,0.457],"baibua_fight_happy":[1.964,-1.016,0.461],"baibua_fight_sad":[1.849,-0.908,0.462],"baibua_fight_surprised":[1.947,-1.0,0.452],"chaba_casual":[1.654,-0.779,0.5],"chaba_casual_flustered":[1.63,-0.756,0.5],"chaba_casual_pout":[1.654,-0.779,0.507],"chaba_fight_angry":[1.618,-0.744,0.48],"chaba_fight_flustered":[1.583,-0.713,0.53],"chaba_fight_happy":[1.654,-0.779,0.5],"chaba_fight_sad":[1.642,-0.767,0.5],"chaba_fight_surprised":[1.594,-0.724,0.5],"coach":[1.833,-0.955,0.483],"fah_casual":[1.789,-0.896,0.502],"fah_casual_flustered":[1.719,-0.829,0.5],"fah_casual_pout":[1.257,-0.358,0.542],"fah_fight_angry":[1.849,-0.971,0.525],"fah_fight_flustered":[1.849,-0.971,0.474],"fah_fight_happy":[1.849,-0.971,0.489],"fah_fight_sad":[1.849,-0.971,0.516],"fah_thai":[1.849,-0.971,0.519],"fah_thai_fl":[1.849,-0.971,0.511],"fah_thai_pout":[1.864,-0.969,0.5],"fah_thai_sad":[1.803,-0.91,0.48],"kati_casual":[1.692,-0.786,0.51],"kati_casual_flustered":[1.913,-0.987,0.53],"kati_casual_pout":[1.467,-0.556,0.454],"kati_fight_angry":[1.692,-0.768,0.46],"kati_fight_flustered":[1.692,-0.788,0.46],"kati_fight_happy":[1.692,-0.801,0.468],"kati_fight_sad":[1.692,-0.801,0.506],"kati_thai":[1.692,-0.808,0.47],"kati_thai_fl":[1.692,-0.774,0.455],"kati_thai_pout":[1.705,-0.785,0.472],"kati_thai_sad":[1.594,-0.677,0.467],"lada_casual":[1.913,-0.987,0.413],"lada_casual_flustered":[1.913,-0.987,0.413],"lada_casual_pout":[1.913,-0.987,0.413],"lada_fight_angry":[1.549,-0.691,0.555],"lada_fight_flustered":[1.549,-0.691,0.513],"lada_fight_happy":[1.549,-0.691,0.521],"lada_fight_sad":[1.549,-0.691,0.513],"lada_fight_surprised":[1.549,-0.691,0.521],"mali_casual":[1.571,-0.694,0.471],"mali_casual_flustered":[1.419,-0.51,0.487],"mali_casual_pout":[1.419,-0.533,0.474],"mali_fight_angry":[1.571,-0.663,0.487],"mali_fight_flustered":[1.571,-0.68,0.491],"mali_fight_happy":[1.571,-0.694,0.497],"mali_fight_sad":[1.447,-0.559,0.53],"mali_thai":[1.571,-0.694,0.502],"mali_thai_fl":[1.571,-0.668,0.484],"mali_thai_pout":[1.76,-0.842,0.48],"mali_thai_sad":[1.732,-0.816,0.49],"nl_meili_por":[1.419,-0.561,0.5],"nl_nia_por":[1.294,-0.374,0.5],"nl_rosa_por":[1.571,-0.686,0.5],"nl_rosa_win_por":[1.571,-0.686,0.5],"nl_varya_por":[1.333,-0.397,0.5],"npc_baiyok":[1.913,-0.94,0.47],"npc_baiyok_black":[1.719,-0.786,0.451],"npc_gang_boss":[1.76,-0.812,0.5],"npc_gang_goldblack":[1.571,-0.672,0.5],"npc_gang_silver":[1.571,-0.672,0.45],"npc_grandma":[1.63,-0.759,0.494],"npc_krerk":[2.316,-1.421,0.55],"npc_nai":[2.095,-1.204,0.512],"npc_petchara":[1.746,-0.797,0.448],"npc_tiger_boss":[1.333,-0.46,0.5],"npc_tiger_boss_cry":[1.158,-0.263,0.4],"npc_vendor_green":[1.76,-0.868,0.398],"npc_vendor_red":[1.63,-0.759,0.445],"pailin_fight_angry":[2.2,-1.15,0.5],"pailin_fight_happy":[2.2,-1.15,0.505],"pailin_fight_sad":[2.2,-1.15,0.505],"pailin_fight_surprised":[2.2,-1.15,0.5],"ploy_casual":[2.095,-1.213,0.51],"ploy_casual_flustered":[1.56,-0.722,0.507],"ploy_casual_pout":[1.56,-0.722,0.53],"ploy_fight_angry":[2.095,-1.213,0.504],"ploy_fight_flustered":[2.095,-1.2,0.492],"ploy_fight_happy":[2.095,-1.213,0.509],"ploy_fight_sad":[2.095,-1.213,0.481],"ploy_thai":[1.833,-0.958,0.47],"ploy_thai_fl":[1.833,-0.958,0.513],"ploy_thai_pout":[1.818,-0.925,0.5],"ploy_thai_sad":[1.93,-1.032,0.5],"rin_casual":[1.76,-0.86,0.443],"rin_casual_flustered":[1.457,-0.558,0.464],"rin_casual_pout":[1.457,-0.561,0.459],"rin_fight_angry":[1.705,-0.78,0.473],"rin_fight_flustered":[1.705,-0.814,0.464],"rin_fight_happy":[1.705,-0.814,0.473],"rin_fight_sad":[1.705,-0.814,0.493],"rin_thai":[1.667,-0.777,0.456],"rin_thai_fl":[1.667,-0.777,0.471],"rin_thai_pout":[1.864,-0.951,0.454],"rin_thai_sad":[1.833,-0.921,0.455],"tabtim_casual":[1.719,-0.837,0.461],"tabtim_casual_flustered":[1.571,-0.694,0.461],"tabtim_casual_pout":[1.654,-0.775,0.48],"tabtim_fight_angry":[1.719,-0.82,0.5],"tabtim_fight_flustered":[1.594,-0.716,0.455],"tabtim_fight_happy":[1.56,-0.683,0.462],"tabtim_fight_sad":[1.467,-0.585,0.5],"tabtim_fight_surprised":[1.507,-0.632,0.46],"npc_baiyok_black_angry":[1.594,-0.669,0.428],"npc_baiyok_black_flustered":[1.692,-0.761,0.429],"npc_baiyok_black_happy":[1.719,-0.786,0.429],"npc_baiyok_casual":[1.913,-0.94,0.465],"npc_baiyok_casual_pout":[1.913,-0.94,0.465],"npc_baiyok_white_angry":[1.913,-0.94,0.47],"npc_baiyok_black_sad":[1.618,-0.691,0.442],"npc_baiyok_white_sad":[1.913,-0.94,0.47],"npc_baiyok_casual_flustered":[1.913,-0.94,0.465],"npc_baiyok_white_flustered":[1.913,-0.94,0.47],"npc_baiyok_white_surprised":[1.913,-0.94,0.46],"npc_baiyok_white_happy":[1.913,-0.94,0.47],"npc_vector_knight":[1.774,-0.9,0.47],"npc_vector_mesa":[1.719,-0.837,0.48],"npc_vector_vega":[1.833,-0.93,0.49],"pailin_casual":[2.2,-1.172,0.48],"pailin_casual_flustered":[2.2,-1.172,0.48],"pailin_casual_pout":[2.2,-1.172,0.48],"pailin_fight_flustered":[2.2,-1.15,0.505]};
+const STANDFIT={"npc_baibua_mom":[1.333,-0.46,0.496],"npc_baibua_mom_soft":[1.333,-0.46,0.494],"npc_chaba_dad":[1.333,-0.46,0.482],"npc_chaba_dad_soft":[1.333,-0.46,0.482],"npc_pailin_dad":[1.333,-0.46,0.476],"npc_pailin_dad_soft":[1.333,-0.46,0.474],"npc_tabtim_mom":[1.333,-0.46,0.455],"npc_tabtim_mom_laugh":[1.333,-0.46,0.455],"npc_uncle_mat":[1.333,-0.46,0.481],"npc_uncle_mat_smile":[1.333,-0.46,0.48],"npc_baiyok_train":[1.833,-0.838,0.495],"npc_mabelle":[1.333,-0.46,0.518],"npc_mabelle_excited":[1.333,-0.46,0.502],"npc_minnie":[1.333,-0.46,0.491],"npc_minnie_smirk":[1.333,-0.46,0.49],"npc_krit":[1.333,-0.46,0.491],"npc_mali_mom":[1.333,-0.46,0.486],"npc_mali_mom_laugh":[1.333,-0.46,0.487],"npc_mali_mom_tear":[1.333,-0.46,0.485],"npc_ploy_mom":[1.333,-0.46,0.488],"npc_ploy_mom_cry":[1.333,-0.46,0.497],"npc_caster":[1.333,-0.46,0.373],"npc_caster_shout":[1.333,-0.46,0.36],"npc_gala_mc":[1.333,-0.46,0.339],"npc_gala_mc_awk":[1.333,-0.46,0.369],"npc_gala_mc_hype":[1.333,-0.46,0.348],"npc_mc_north":[1.333,-0.46,0.427],"npc_mc_north_hype":[1.333,-0.46,0.417],"npc_mc_north_f":[1.333,-0.46,0.387],"npc_mc_north_f_hype":[1.333,-0.46,0.403],"npc_mc_isan":[1.333,-0.46,0.532],"npc_mc_isan_hype":[1.333,-0.46,0.567],"npc_mc_south":[1.333,-0.46,0.351],"npc_mc_south_hype":[1.333,-0.46,0.356],"npc_mc_central":[1.333,-0.46,0.481],"npc_mc_central_hype":[1.333,-0.46,0.521],"npc_baibua_dad":[1.333,-0.46,0.475],"npc_baibua_dad_smile":[1.333,-0.46,0.475],"npc_chaba_bro":[1.333,-0.46,0.411],"npc_chaba_bro_sad":[1.333,-0.46,0.391],"npc_chaba_bro_stand":[1.333,-0.46,0.396],"npc_tabtim_dad":[1.333,-0.46,0.471],"npc_tabtim_dad_laugh":[1.333,-0.46,0.459],"npc_alicia_mom":[1.333,-0.46,0.474],"npc_alicia_mom_soft":[1.333,-0.46,0.477],"npc_mark_guide":[1.333,-0.46,0.458],"npc_mark_guide_pain":[1.333,-0.46,0.504],"npc_krit_panic":[1.333,-0.46,0.497],"npc_mint":[1.333,-0.46,0.512],"npc_mint_flustered":[1.333,-0.46,0.449],"npc_hialong":[1.333,-0.46,0.498],"npc_hialong_angry":[1.333,-0.46,0.499],"npc_phet":[1.333,-0.46,0.492],"npc_phet_smile":[1.333,-0.46,0.495],"npc_boris":[1.333,-0.46,0.498],"npc_nil":[1.333,-0.46,0.475],"npc_nil_smirk":[1.333,-0.46,0.478],"npc_suea":[1.333,-0.46,0.476],"npc_suea_angry":[1.333,-0.46,0.487],"alicia_casual":[1.63,-0.751,0.54],"alicia_casual_flustered":[1.606,-0.728,0.505],"alicia_casual_pout":[1.63,-0.751,0.504],"alicia_fight_angry":[1.571,-0.694,0.54],"alicia_fight_flustered":[1.606,-0.728,0.502],"alicia_fight_happy":[1.549,-0.673,0.497],"alicia_fight_sad":[1.679,-0.791,0.499],"alicia_fight_surprised":[1.606,-0.728,0.505],"baibua_casual":[2.0,-1.05,0.46],"baibua_casual_flustered":[1.833,-0.893,0.457],"baibua_casual_pout":[1.897,-0.953,0.459],"baibua_fight_angry":[1.88,-0.938,0.459],"baibua_fight_flustered":[1.947,-1.0,0.457],"baibua_fight_happy":[1.964,-1.016,0.461],"baibua_fight_sad":[1.849,-0.908,0.462],"baibua_fight_surprised":[1.947,-1.0,0.452],"chaba_casual":[1.654,-0.779,0.5],"chaba_casual_flustered":[1.63,-0.756,0.5],"chaba_casual_pout":[1.654,-0.779,0.507],"chaba_fight_angry":[1.618,-0.744,0.48],"chaba_fight_flustered":[1.583,-0.713,0.53],"chaba_fight_happy":[1.654,-0.779,0.5],"chaba_fight_sad":[1.642,-0.767,0.5],"chaba_fight_surprised":[1.594,-0.724,0.5],"coach":[1.833,-0.955,0.483],"fah_casual":[1.789,-0.896,0.502],"fah_casual_flustered":[1.719,-0.829,0.5],"fah_casual_pout":[1.257,-0.358,0.542],"fah_fight_angry":[1.849,-0.971,0.525],"fah_fight_flustered":[1.849,-0.971,0.474],"fah_fight_happy":[1.849,-0.971,0.489],"fah_fight_sad":[1.849,-0.971,0.516],"fah_thai":[1.849,-0.971,0.519],"fah_thai_fl":[1.849,-0.971,0.511],"fah_thai_pout":[1.864,-0.969,0.5],"fah_thai_sad":[1.803,-0.91,0.48],"kati_casual":[1.692,-0.786,0.51],"kati_casual_flustered":[1.913,-0.987,0.53],"kati_casual_pout":[1.467,-0.556,0.454],"kati_fight_angry":[1.692,-0.768,0.46],"kati_fight_flustered":[1.692,-0.788,0.46],"kati_fight_happy":[1.692,-0.801,0.468],"kati_fight_sad":[1.692,-0.801,0.506],"kati_thai":[1.692,-0.808,0.47],"kati_thai_fl":[1.692,-0.774,0.455],"kati_thai_pout":[1.705,-0.785,0.472],"kati_thai_sad":[1.594,-0.677,0.467],"lada_casual":[1.913,-0.987,0.413],"lada_casual_flustered":[1.913,-0.987,0.413],"lada_casual_pout":[1.913,-0.987,0.413],"lada_fight_angry":[1.549,-0.691,0.555],"lada_fight_flustered":[1.549,-0.691,0.513],"lada_fight_happy":[1.549,-0.691,0.521],"lada_fight_sad":[1.549,-0.691,0.513],"lada_fight_surprised":[1.549,-0.691,0.521],"mali_casual":[1.571,-0.694,0.471],"mali_casual_flustered":[1.419,-0.51,0.487],"mali_casual_pout":[1.419,-0.533,0.474],"mali_fight_angry":[1.571,-0.663,0.487],"mali_fight_flustered":[1.571,-0.68,0.491],"mali_fight_happy":[1.571,-0.694,0.497],"mali_fight_sad":[1.447,-0.559,0.53],"mali_thai":[1.571,-0.694,0.502],"mali_thai_fl":[1.571,-0.668,0.484],"mali_thai_pout":[1.76,-0.842,0.48],"mali_thai_sad":[1.732,-0.816,0.49],"nl_meili_por":[1.419,-0.561,0.5],"nl_nia_por":[1.294,-0.374,0.5],"nl_rosa_por":[1.571,-0.686,0.5],"nl_rosa_win_por":[1.571,-0.686,0.5],"nl_varya_por":[1.333,-0.397,0.5],"npc_baiyok":[1.913,-0.94,0.47],"npc_baiyok_black":[1.719,-0.786,0.451],"npc_gang_boss":[1.76,-0.812,0.5],"npc_gang_goldblack":[1.571,-0.672,0.5],"npc_gang_silver":[1.571,-0.672,0.45],"npc_grandma":[1.63,-0.759,0.494],"npc_krerk":[2.316,-1.421,0.55],"npc_nai":[2.095,-1.204,0.512],"npc_petchara":[1.746,-0.797,0.448],"npc_tiger_boss":[1.333,-0.46,0.5],"npc_tiger_boss_cry":[1.158,-0.263,0.4],"npc_vendor_green":[1.76,-0.868,0.398],"npc_vendor_red":[1.63,-0.759,0.445],"pailin_fight_angry":[2.2,-1.15,0.5],"pailin_fight_happy":[2.2,-1.15,0.505],"pailin_fight_sad":[2.2,-1.15,0.505],"pailin_fight_surprised":[2.2,-1.15,0.5],"ploy_casual":[2.095,-1.213,0.51],"ploy_casual_flustered":[1.56,-0.722,0.507],"ploy_casual_pout":[1.56,-0.722,0.53],"ploy_fight_angry":[2.095,-1.213,0.504],"ploy_fight_flustered":[2.095,-1.2,0.492],"ploy_fight_happy":[2.095,-1.213,0.509],"ploy_fight_sad":[2.095,-1.213,0.481],"ploy_thai":[1.833,-0.958,0.47],"ploy_thai_fl":[1.833,-0.958,0.513],"ploy_thai_pout":[1.818,-0.925,0.5],"ploy_thai_sad":[1.93,-1.032,0.5],"rin_casual":[1.76,-0.86,0.443],"rin_casual_flustered":[1.457,-0.558,0.464],"rin_casual_pout":[1.457,-0.561,0.459],"rin_fight_angry":[1.705,-0.78,0.473],"rin_fight_flustered":[1.705,-0.814,0.464],"rin_fight_happy":[1.705,-0.814,0.473],"rin_fight_sad":[1.705,-0.814,0.493],"rin_thai":[1.667,-0.777,0.456],"rin_thai_fl":[1.667,-0.777,0.471],"rin_thai_pout":[1.864,-0.951,0.454],"rin_thai_sad":[1.833,-0.921,0.455],"tabtim_casual":[1.719,-0.837,0.461],"tabtim_casual_flustered":[1.571,-0.694,0.461],"tabtim_casual_pout":[1.654,-0.775,0.48],"tabtim_fight_angry":[1.719,-0.82,0.5],"tabtim_fight_flustered":[1.594,-0.716,0.455],"tabtim_fight_happy":[1.56,-0.683,0.462],"tabtim_fight_sad":[1.467,-0.585,0.5],"tabtim_fight_surprised":[1.507,-0.632,0.46],"npc_baiyok_black_angry":[1.594,-0.669,0.428],"npc_baiyok_black_flustered":[1.692,-0.761,0.429],"npc_baiyok_black_happy":[1.719,-0.786,0.429],"npc_baiyok_casual":[1.913,-0.94,0.465],"npc_baiyok_casual_pout":[1.913,-0.94,0.465],"npc_baiyok_white_angry":[1.913,-0.94,0.47],"npc_baiyok_black_sad":[1.618,-0.691,0.442],"npc_baiyok_white_sad":[1.913,-0.94,0.47],"npc_baiyok_casual_flustered":[1.913,-0.94,0.465],"npc_baiyok_white_flustered":[1.913,-0.94,0.47],"npc_baiyok_white_surprised":[1.913,-0.94,0.46],"npc_baiyok_white_happy":[1.913,-0.94,0.47],"npc_vector_knight":[1.774,-0.9,0.47],"npc_vector_mesa":[1.719,-0.837,0.48],"npc_vector_vega":[1.833,-0.93,0.49],"pailin_casual":[2.2,-1.172,0.48],"pailin_casual_flustered":[2.2,-1.172,0.48],"pailin_casual_pout":[2.2,-1.172,0.48],"pailin_fight_flustered":[2.2,-1.15,0.505]};
 /* v1.91.194 (playtest): "เอาชนะCorazón Rosa" → "เอาชนะ Corazón Rosa" — a space where Thai text meets a Latin word, only in story lines */
 function thLat(s){return String(s).replace(/([\u0E01-\u0E3A\u0E40-\u0E4E])([A-Za-zÀ-ÿ]{2})/g,"$1 $2").replace(/([a-zà-ÿ])([\u0E01-\u0E2E\u0E40-\u0E44])/g,"$1 $2");}
 /* v1.91.215: update the open scene without rebuilding it — the background and portraits stay put, a new face fades in only once it has loaded */
@@ -14910,6 +14911,164 @@ function tgFinalResult(G){const F=tgF(G),R=F.tgFinalR||[],w=R.filter(r=>r.w).len
    {n:"ploy",f:"sad",l:"fight",t:"…I'm sorry, everyone."},{n:"kati",f:"angry",l:"fight",t:"Don't apologise! In half a year we take our rematch!"},
    {n:"nar",t:"(Reputation −4 · Golden Tiger will offer a rematch in about half a year)"}];}
 
+/* v1.91.256 (Man): year 2 gets a goal — the District Cup, a three-fighter team tournament. Arc 1 ends here: our three against
+   Golden Tiger with Ploy as captain and Fah beside her. Rounds in weeks 8, 15 and 22 (three bouts each, two wins go through).
+   After the final Golden Tiger turns on both of them (Ploy is pushed onto a hurt knee, Fah is thrown off the team for trying to stop it),
+   and both end up at our gate around mid-year whatever the closeness — closeness only brings them sooner and warmer.
+   Saves already past week 3 of year 2, or beyond year 2, never see the cup. */
+TIER.cup={name:"District Cup Team Bouts",win:9000,lose:4000,rep:2};
+TIER.cupfin={name:"District Cup Team Bouts · Final",win:15000,lose:6000,rep:3};
+const CUP_WK=[8,15,22],CUP_TEAM=["San Sai All-Stars","Mae Rim All-Stars"];
+const cupS=G=>G.cup||null;
+const cupOn=G=>!!(G.cup&&!G.cup.done&&(G.season||1)===G.cup.season);
+const cupLetJoin=G=>!G.cup||!!G.cup.done||(G.season||1)!==G.cup.season; /* Fah and Ploy wait for the final */
+function cupWeekly(G){if(G.cup||(G.season||1)!==2||(G.week||1)>3)return;G.cup={season:2,round:0,res:{},done:0};}
+const cupAv=(G,id)=>inCamp(G,id)&&!(G.F[id].injury>0)&&!isAway(G,id);
+/* our three: best available, one per bout; their side matches each one's division */
+function cupLineup(G){return roster(G).filter(f=>cupAv(G,f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
+function cupFoes(G,n,ours){const used=[];
+  if(n===3){if(typeof tgSquad==="function")tgSquad(G);/* Amphan and Thongkwao join the Golden Tiger side a year early */ensureStageNPCs(G,"district");const tg=Object.values(G.F).filter(f=>f.camp==="rival"&&!f.lab&&!f.indie&&!(f.injury>0));
+    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id));
+      const o=pref[0]||tg.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0]||Object.values(G.F).filter(f=>f.camp==="npc"&&/^x/.test(f.id)&&f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0];if(o)used.push(o.id);return o||null;});}
+  ensureStageNPCs(G,n===1?"local":"district");const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&!(f.injury>0)&&(n===1?/^l/.test(f.id):/^x/.test(f.id)));
+  return ours.map(me=>{const o=pool.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>Math.abs(ovr(a.a)-ovr(me.a)+(n===1?.8:0))-Math.abs(ovr(b.a)-ovr(me.a)+(n===1?.8:0)))[0];if(o)used.push(o.id);return o||null;});}
+function cupBook(G,n){const C=G.cup,wk=Math.max(CUP_WK[n-1],G.week+1),ours=cupLineup(G),foes=cupFoes(G,n,ours),tier=n===3?"cupfin":"cup",T=TIER[tier];C.lineup=C.lineup||{};C.lineup[n]=[];
+  ours.forEach((me,i)=>{const o=foes[i];if(!o)return;G.bookings=G.bookings.filter(b=>!((b.a===me.id||b.b===me.id)&&Math.abs(b.week-wk)<=1&&!b.cup));
+    G.bookings.push({id:`cup${n}_${absWeek(G)}_${me.id}`,a:me.id,b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});C.lineup[n].push([me.id,o.id]);});
+  C.round=n;C.booked=n;(C.wk=C.wk||{})[n]=wk;return C.lineup[n];}
+function cupRecord(G,b,res){const C=G.cup;if(!C)return;C.res[b.cup]=C.res[b.cup]||[];if(C.res[b.cup].some(r=>r.id===b.id))return;C.res[b.cup].push({id:b.id,a:b.a,b:b.b,w:res==="W"});}
+const cupDue=(G,n)=>cupOn(G)&&G.cup.booked===n&&G.week>((G.cup.wk||{})[n]||CUP_WK[n-1])&&!G.bookings.some(b=>b.cup===n);
+const cupWins=(G,n)=>((G.cup.res||{})[n]||[]).filter(r=>r.w).length;
+const cupNames=(G,n)=>(G.cup.lineup&&G.cup.lineup[n]||[]).map(([a])=>G.F[a]&&G.F[a].name).filter(Boolean).join(" · ");
+
+EVENTS.push(
+ /* week 2 · the poster */
+ {id:"cup_open",pri:4,look:"casual",bg:"market",when:G=>cupOn(G)&&G.week>=2&&!G.cup.round,steps:[
+  {n:"nar",t:"A huge vinyl banner goes up outside the market: 'Women's Team Muay Thai · District Chief's Cup · Edition 1 · Three to a team'."},
+  {n:"coach",t:"Three to a team, one bout each, two wins go through, three rounds to the cup. …Grandpa Chai once took a team to the final, back when I was young."},
+  {n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out with two fighters in black trimmed with gold."},
+  {n:"npc",who:"Boss Suea",t:"This cup's already booked for Golden Tiger! Captain Ploy and rising star Fah. Whoever the third is, we win anyway."},
+  {n:"ploy",f:"happy",t:"How many fighters does Sirichai have now? A team needs three. Three not counting Kru Daeng."},
+  {n:"fah",f:"happy",t:"I'll be waiting in the final! If you don't make it, I'll send you a photo of the cup!"},
+  {inject:G=>{const n=roster(G).length;return n>=3?[{n:"kati",f:"angry",l:"casual",t:"Our team's full! See you in the final!"}]
+    :[{n:"kati",f:"angry",l:"casual",t:"…There are only "+n+" of us, Kru."},{n:"coach",t:"There's time before the first round in week eight. Go find teammates. There are plenty of fighters hesitating outside our gate."}];}},
+  {n:"nar",t:"(District Cup team bouts · first round week 8 · semi-final week 15 · final week 22 · three fighters per team, two wins go through)"},
+  {fx:G=>{G.cup.round=.5;}}]},
+ /* rounds 1 and 2: the line-up, two weeks before */
+ ...[1,2].map(n=>({id:"cup_r"+n,pri:4,look:"casual",bg:"camp",when:G=>cupOn(G)&&!G.cup.out&&G.week>=CUP_WK[n-1]-2&&G.cup.round===(n===1?.5:1.5),steps:[
+  {inject:G=>{const L=cupBook(G,n),foe=CUP_TEAM[n-1];
+    const head=[{n:"nar",t:n===1?`The first-round draw is in: Sirichai face the ${foe}. Bouts in week ${CUP_WK[0]}`:`Semi-final: Sirichai face the ${foe}, a team that just won three–nil. Bouts in week ${CUP_WK[1]}`}];
+    if(!L.length)return [...head,{n:"coach",t:"Nobody's fit to fight. …We withdraw this round."}];
+    return [...head,{n:"nar",t:`(Sending in: ${cupNames(G,n)}${L.length<3?` · ${3-L.length} short, counted as losses`:""})`},
+     ...(L.length<3?[{n:"coach",t:"A missing fighter is a point handed to them. We'll have to win every bout we've got."}]:[]),
+     n===1?{n:"kati",f:"happy",l:"casual",t:"Our camp's first team fight since Grandpa died. …Can I go first?"}
+      :{n:"coach",t:"This round won't be easy. The Mae Rim All-Stars all kick hard. Get to the final first, then think about Golden Tiger."}];}}]})),
+ ...[1,2].map(n=>({id:"cup_r"+n+"_res",pri:5,look:"casual",bg:"camp",when:G=>cupDue(G,n)&&G.cup.round===n,steps:[{inject:G=>cupRoundResult(G,n)}]})),
+ /* the final: Golden Tiger (week 20 line-up, bouts week 22) */
+ {id:"cup_final",pri:5,look:"casual",bg:"hall",when:G=>cupOn(G)&&!G.cup.out&&G.week>=CUP_WK[2]-2&&G.cup.round===2.5,steps:[{inject:G=>cupFinalSteps(G)}]},
+ {id:"cup_final_res",pri:6,look:"fight",bg:"final",when:G=>cupDue(G,3)&&G.cup.round===3,steps:[{inject:G=>cupFinalResult(G)}]},
+ /* knocked out early: Golden Tiger lifts the cup and we watch what it costs them */
+ {id:"cup_watch",pri:5,look:"casual",bg:"final",when:G=>cupOn(G)&&!!G.cup.out&&G.week>=CUP_WK[2]+1,steps:[{inject:G=>cupWatch(G)}]},
+ /* after the final: Golden Tiger turns on Fah (Ploy's knee follows in ploy_injury) */
+ {id:"cup_fah_out",pri:5,look:"casual",bg:"night",when:G=>!!(G.cup&&G.cup.done)&&(G.season||1)===G.cup.season&&absWeek(G)>=(G.cup.doneAbs||0)+1&&fahRival(G)&&!!G.F.fah.met,steps:[
+  {n:"nar",t:"News from Golden Tiger reaches the market before anyone does: the night after the final, the head coach ordered Ploy to spar on a swollen left knee, 'so people see Golden Tiger's captain never stops'."},
+  {n:"nar",t:"Fah walked up into the training ring, knocked the sparring partner's pads aside, and stood in front of Ploy in front of everyone."},
+  {n:"npc",who:"Boss Suea",t:"(In a clip shared all over the market) A fighter who disobeys her coach is no longer a Golden Tiger fighter. Fah's contract ends tonight."},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"sad",l:"casual",t:"Fah got thrown out for protecting Ploy… where's she going to go now?"}]:[{n:"kati",f:"sad",l:"casual",t:"Fah got thrown out for protecting Ploy… where's she going to go now?"}]},
+  {n:"coach",t:"Don't worry. That girl knows the way here."},
+  {fx:G=>{G.cup.fahFree=1;G.F.fah.bond=Math.max(G.F.fah.bond||0,40);G.seen.fah_trainer=true;}}]}
+);
+
+function cupRoundResult(G,n){const C=G.cup,R=(C.res[n]||[]),w=R.filter(r=>r.w).length,sent=(C.lineup[n]||[]).length,won=w>=2;
+  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"Win":"Loss"} ${G.F[r.b].name}`).join(" · ")||"no bouts";
+  if(won){C.round=n+.5;G.rep+=1;
+    return [{n:"nar",t:`Result of the ${n===1?"first round":"semi-final"}: ${lines} · Sirichai win ${w} to ${3-w}`},
+     n===1?{n:"coach",t:"Through the first round! Grandpa Chai must be smiling. On to the semi-final."}:{n:"coach",t:"Into the final! This time we get Golden Tiger at full strength."},
+     ...(n===2?[{n:"ploy",f:"happy",t:"You made it, Sirichai. …I'll be waiting in the final. I won't hold back."},{n:"fah",f:"happy",t:"I said I'd wait! Get ready!"}]:[])];}
+  C.out=n;C.round=n+.5;
+  return [{n:"nar",t:`Result of the ${n===1?"first round":"semi-final"}: ${lines} · Sirichai lose ${w} to ${3-w}`+(sent<3?` (only ${sent} fighters)`:"")},
+   {n:"coach",t:sent<3?"A team that isn't full loses before it gets in the ring. Next year this camp needs more people.":"We lost, but everyone fought to the bell. I'm proud."},
+   {n:"kati",f:"sad",l:"casual",t:"…The final will be Golden Tiger against someone. I want to go and watch. I want to see how Ploy and Fah fight."}];}
+
+function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.map(([a,b])=>`${G.F[a].name} vs ${G.F[b].name}`).join(" · ");
+  return [{n:"nar",t:"District hall, the press call for the District Cup final. On the left, Sirichai's red sign, freshly painted by Kru Daeng. On the right, a life-size golden tiger."},
+   {n:"npc",who:"Boss Suea",t:"Last year this camp had one fighter. Three this year is already an achievement. Don't get your hopes up for the cup."},
+   {n:"ploy",f:"happy",t:"Boss, talk a little less. We're the ones getting in the ring."},
+   {n:"nar",t:"Ploy gets up from her chair more slowly than usual, one hand on the table edge as she stands. Fah glances at her knee, then quickly looks away."},
+   {n:"fah",f:"angry",t:"I'm going to win. My way. And I'll dance when I win. Try and stop me!"},
+   {n:"nar",t:"In the corner, Golden Tiger's head coach stands with his arms folded, noting something on his tablet every time Ploy moves her leg."},
+   {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"angry",l:"casual",t:"…Ploy's left knee isn't taking full weight. If I can see it, that coach can too."}]:[{n:"kati",f:"sad",l:"casual",t:"Kru, is Ploy walking strangely, or am I imagining it?"}]},
+   {n:"coach",t:"Just watch what happens in the ring for now. Their camp's business will come out on its own."},
+   {n:"nar",t:L.length?`(Final, week ${C.wk[3]}: ${bouts}${L.length<3?` · ${3-L.length} short, counted as losses`:""})`:"(Nobody is fit to fight. Sirichai withdraws from the final)"}];}
+
+function cupFinalResult(G){const C=G.cup,R=C.res[3]||[],w=R.filter(r=>r.w).length,won=w>=2;C.done=1;C.doneAbs=absWeek(G);C.won=won?1:0;
+  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"Win":"Loss"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy");
+  const head=[{n:"nar",t:`District Cup final: ${lines} · ${won?"Sirichai win":"Golden Tiger win"} ${won?w:3-w} to ${won?3-w:w}`}];
+  if(won){G.rep+=4;roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);});
+    return [...head,{n:"nar",t:"The district chief hands the little silver cup to Kru Daeng. He holds it in both hands, as if scared he'll drop it."},
+     {n:"coach",t:"…The camp's first cup since Grandpa Chai."},
+     ...(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"You beat me. Remember I wasn't holding back today."}]:[{n:"ploy",f:"happy",t:"I won my bout, but your team won. …Congratulations, Sirichai."}]),
+     {n:"nar",t:"At ringside, Golden Tiger's head coach calls Ploy and Fah into the dressing room. The door slams."},
+     {n:"fah",f:"sad",t:"(Through the door) …But Ploy's knee is hurt! You know it is!"},
+     {n:"nar",t:"(District Cup won · Fame +4 · camp morale +10)"}];}
+  G.rep+=1;return [...head,{n:"nar",t:"The little silver cup is in Boss Suea's hands. He holds it up to every camera in the room, but neither Ploy nor Fah smiles."},
+   {n:"coach",t:"Losing in a final is nothing to be ashamed of. A camp with one fighter last year made it to the final."},
+   {n:"ploy",f:"sad",t:"Winning feels like nothing. …The coach says we train again tonight, 'so the captain sets an example'."},
+   {n:"fah",f:"angry",t:"Ploy's knee is swollen!"},
+   {n:"nar",t:"(District Cup final · Fame +1)"}];}
+
+function cupWatch(G){const C=G.cup;C.done=1;C.doneAbs=absWeek(G);C.won=0;
+  return [{n:"nar",t:"District Cup final. The whole Sirichai camp watches from row ten. Golden Tiger beat the Mae Rim All-Stars three–nil."},
+   {n:"nar",t:"Ploy wins her bout but comes down the steps almost on one leg. Fah runs to hold her up. Golden Tiger's head coach pulls Fah away by the arm."},
+   {n:"kati",f:"sad",l:"casual",t:"…Kru, why won't they let Fah help Ploy?"},
+   {n:"coach",t:"A camp that won't let its people help each other doesn't last long, however big the cup."}];}
+
+/* ---------- v1.91.256 (Man): Grandpa Chai's letter box — opened one letter at a time through year 2; seeds for Arcs 3 and 4 ---------- */
+const glAt=(G,k)=>(G.flags&&G.flags.glBox!=null)?absWeek(G)>=G.flags.glBox+k:false;
+EVENTS.push(
+ {id:"gl_box",pri:3,look:"casual",bg:"camp_day",when:G=>(G.season||1)>=2&&G.week>=5&&inCamp(G,"kati")&&!isAway(G,"kati"),steps:[
+  {n:"nar",t:"Before the merit-making for Grandpa Chai's anniversary, Kati goes up to tidy his room. Under the bed is a flowered biscuit tin with a rusty lid."},
+  {n:"nar",t:"No biscuits inside. Just a dozen or so envelopes, all addressed and stamped, none of them ever posted."},
+  {n:"kati",f:"surprised",l:"casual",t:"Kru… Grandpa wrote so many letters, and never sent a single one."},
+  {n:"coach",t:"That was him. Wrote it, then put it away. He used to say, 'If I read it again and still want to send it, I'll send it.'"},
+  {n:"nar",t:"The top envelope reads 'To my granddaughter Kati, when you're old enough to read this'."},
+  {n:"kati",f:"sad",l:"casual",t:"(Reading) 'If one day this camp is down to a few people, don't think it's over. A boxing camp isn't counted in people. It's counted in who stays in each other's corner until the last bell.'"},
+  {n:"kati",f:"sad",l:"casual",t:"…Grandpa wrote this when I was ten, when the camp was still full. How did he know?"},
+  {n:"coach",t:"He didn't know. He was just scared. …Open the rest one at a time. He wrote them slowly. You can read them slowly."},
+  {fx:G=>{G.flags.glBox=absWeek(G);}},{n:"nar",t:"(Grandpa Chai's letter box · one letter at a time through the year)"}]},
+ {id:"gl_ploy",pri:2,look:"casual",bg:"night",when:G=>glAt(G,7)&&inCamp(G,"kati"),steps:[
+  {n:"nar",t:"The second envelope is thinner than the rest: a carbon copy, the original already sent. It's addressed to 'Ploy, age fifteen, Korat'."},
+  {n:"kati",l:"casual",t:"(Reading) 'My name is Chai. I have a small boxing camp in Chiang Mai. I saw you fight at the temple fair. Your punch has something nobody can teach.'"},
+  {n:"kati",l:"casual",t:"(Reading) 'This camp's door has no lock. Come whenever you like. Leave whenever you like.'"},
+  {n:"kati",f:"surprised",l:"casual",t:"…Grandpa invited Ploy when she was fifteen! And she went to Golden Tiger instead."},
+  {n:"coach",t:"Her family needed a scholarship. Golden Tiger gave one. Grandpa Chai could only offer food and a bed. …He was never angry with that girl."},
+  {inject:G=>inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:"…The original's still in my bag. I've carried it for over ten years."}]:[{n:"kati",f:"sad",l:"casual",t:"I'll keep this copy. One day Ploy might want to read it again."}]},
+  {fx:G=>{G.flags.glPloy=1;}}]},
+ {id:"gl_fah",pri:2,look:"casual",bg:"market",when:G=>glAt(G,13)&&inCamp(G,"kati"),steps:[
+  {n:"nar",t:"The third envelope is addressed to 'Grandma in the wooden house by the Ping'. Grandpa's handwriting shakes more than on the others."},
+  {n:"kati",l:"casual",t:"(Reading) 'This morning I saw your silver-haired granddaughter kick a motorbike tyre at the market until it went flat. If you don't mind, send her to train at my camp. No fees.'"},
+  {n:"kati",f:"surprised",l:"casual",t:"Silver-haired granddaughter… Fah?!"},
+  {n:"coach",t:"That year Golden Tiger offered her grandma a scholarship three days before Grandpa could post this. So he kept it."},
+  {inject:G=>inCamp(G,"fah")?[{n:"nar",t:"Kati hands the envelope to Fah. Fah reads it to the end, then folds it back in very carefully."},{n:"fah",f:"flustered",l:"casual",t:"…Grandpa saw me before Golden Tiger did. Not fair! If I'd come then, I'd have kicked every tyre in the market flat by now!"},{n:"fah",f:"sad",l:"casual",t:"Can I keep it? I'll read it to Grandma."}]
+    :[{n:"kati",f:"sad",l:"casual",t:"I'll keep it for Fah. Whenever she comes here, she'll know someone asked her first."}]},
+  {fx:G=>{G.flags.glFah=1;}}]},
+ /* the one Fah never saw: she reads it once she is here */
+ {id:"gl_fah_give",pri:2,look:"casual",bg:"camp",when:G=>!!(G.flags&&G.flags.glFah)&&inCamp(G,"fah")&&!G.seen.gl_fah_read&&G.flags.fahJoinedAbs!=null&&absWeek(G)>=G.flags.fahJoinedAbs+2&&inCamp(G,"kati"),steps:[
+  {n:"nar",t:"Kati hands Fah an old envelope over dinner and says only, 'Grandpa's. I kept it for you.'"},
+  {n:"fah",f:"flustered",l:"casual",t:"…Grandpa saw me kicking tyres at the market and invited me to train for free. Before Golden Tiger did."},
+  {n:"fah",f:"sad",l:"casual",t:"I took years to get to this door."},
+  {n:"kati",f:"happy",l:"casual",t:"You're not late. This door has no lock."},
+  {fx:G=>{G.seen.gl_fah_read=true;add(G,"fah","bond",3);add(G,"kati","bond",2);}}]},
+ {id:"gl_green",pri:2,look:"casual",bg:"night",when:G=>glAt(G,25),steps:[
+  {n:"nar",t:"The last envelope in the box has no stamp and no address. It's a draft, crossed out and rewritten three times."},
+  {n:"coach",t:"(Reading) 'To whoever sends the green-gold envelope every month: this camp is not for sale, whatever you offer. I'm old, but I can still count. I can count that you're offering more than a small camp is really worth.'"},
+  {n:"coach",t:"(Reading) 'Someone who pays more than a thing is worth doesn't want the thing. He wants it gone.'"},
+  {n:"nar",t:"Kru Daeng folds the letter slowly."},
+  {n:"coach",t:"Green-gold envelopes… The year Grandpa was ill, someone really did send one every month. I thought it was some property company. He never said who."},
+  {inject:G=>inCamp(G,"kati")?[{n:"kati",f:"sad",l:"casual",t:"Kru… are they still sending them?"},{n:"coach",t:"They stopped when Grandpa died. …Or maybe they just started sending them somewhere else."}]:[]},
+  {fx:G=>{G.flags.glGreen=1;}},{n:"nar",t:"(Grandpa Chai's letter box is fully opened)"}]}
+);
+
 /* v1.91.231 (Man): Baiyok gets as much to say as the five heroines — twenty more chats, two more heart scenes, seven chapters
    of her own (for a lover, or a close friend at closeness 60), four festivals and three anniversaries once she is yours,
    five more cards, and her own voice in the live-sale minigame once she trains with us.
@@ -15547,17 +15706,17 @@ EVENTS.push(
 
  /* 3 · the parents come (week 10) */
  {id:"vec_home",pri:4,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",10)&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"Five a.m. A man with half-grey hair stands beside the camp's running track, holding a silver stopwatch worn down to bare metal."},
+  {n:"nar",t:"Five a.m. A man with a full head of white hair stands beside the camp's running track, holding a silver stopwatch worn down to bare metal."},
   {n:"nar",t:"Ploy comes out of the dorm for her run and stops dead."},
   {n:"ploy",f:"surprised",l:"casual",t:"…Dad."},
-  {n:"npc",who:"Ploy's dad",show:[],t:"Run."},
+  {n:"npc",who:"Ploy's dad",t:"Run."},
   {n:"nar",t:"Ploy runs. Nobody tells her how many laps. She runs until her father clicks the watch, and then he doesn't tell her the time."},
   {n:"nar",t:"Pailin's car is at the gate. Ploy's mom gets out with a three-tier tiffin and a flask of oolong tea."},
   {n:"npc",who:"Ploy's mom",t:"I told Pailin not to come yet, but your father got on the bus at ten last night. He wouldn't listen."},
   {n:"nar",bg:"kitchen",t:"Lunch in the camp kitchen. Nobody mentions the purple folder, until Dad puts down his spoon."},
-  {n:"npc",who:"Ploy's dad",show:[{id:"ploy",l:"casual",f:"surprised"}],t:"Go stay with your sister. They've got doctors there."},
+  {n:"npc",who:"Ploy's dad",t:"Go stay with your sister. They've got doctors there."},
   {n:"ploy",f:"angry",l:"casual",t:"Dad, you rode nine hours to say that?"},
-  {n:"npc",who:"Ploy's dad",show:[{id:"ploy",l:"casual",f:"angry"}],t:"I don't know how to say long things."},
+  {n:"npc",who:"Ploy's dad",t:"I don't know how to say long things."},
   {n:"ploy",f:"angry",l:"casual",t:"When I was ten you didn't say much either. 'Too slow.' 'Again.' 'Not enough.' When Pailin went to Bangkok, you didn't say anything at all."},
   {n:"ploy",f:"sad",l:"casual",t:"When my knee tore, Dad called to ask how many months the doctor said. …That's all he asked."},
   {n:"npc",who:"Ploy's mom",t:"Ploy…"},
@@ -15885,7 +16044,7 @@ EVENTS.push(
   {n:"ploy",f:"surprised",l:"casual",t:"Why all of a sudden?"},
   {n:"kati",f:"sad",l:"casual",t:"If you go, I want your punch to still be at this camp."},
   {n:"nar",t:"They run until the sun is up. Then Ploy takes Kati's hands and sets the punch joint by joint, slow and patient in a way nobody ever taught her."},
-  {n:"kati",l:"casual",t:"Yesterday I went through Grandpa's drawer and found a copy of the letter he sent you when you were fifteen."},
+  {n:"kati",l:"casual",t:G=>G.flags&&G.flags.glPloy?"I brought the copy from Grandpa's tin. The letter he sent you when you were fifteen.":"Yesterday I went through Grandpa's drawer and found a copy of the letter he sent you when you were fifteen."},
   {n:"kati",f:"sad",l:"casual",t:"Grandpa's last line says, 'This camp's door has no lock. Come whenever you like. Leave whenever you like.'"},
   {n:"ploy",f:"sad",l:"casual",t:"…I know that line. I have the original in my bag. I've read it for over ten years."},
   {n:"ploy",f:"sad",l:"casual",t:"In my family there was never a door without a lock."},
@@ -15905,8 +16064,8 @@ EVENTS.push(
   {n:"nar",t:"Dad picks up a roll of hand wraps. Ploy holds out her hands without a word."},
   {n:"nar",t:"Dad wraps slowly, one turn at a time, the same way as when she was ten. Tight over the knuckles, loose at the wrist."},
   {n:"ploy",f:"sad",l:"casual",t:"…Don't tell me the time today, Dad."},
-  {n:"npc",who:"Ploy's dad",show:[{id:"ploy",l:"casual",f:"sad"}],t:"I haven't looked at the numbers since you were fifteen."},
-  {n:"npc",who:"Ploy's dad",show:[{id:"ploy",l:"casual",f:"surprised"}],t:"I just press it so you can hear I'm still watching."},
+  {n:"npc",who:"Ploy's dad",t:"I haven't looked at the numbers since you were fifteen."},
+  {n:"npc",who:"Ploy's dad",img:"pailin_dad_soft",t:"I just press it so you can hear I'm still watching."},
   {n:"nar",t:"Dad pats the back of each finished hand twice, then walks out. Ploy sits very still for a long time, until the manager knocks.",choice:[
    {t:"\"Ready?\"",then:vecThen(2,[{n:"ploy",l:"fight",t:"…Ready. Let's go answer her."}])},
    {t:"Go in and sit beside her quietly until she gets up on her own",then:vecThen(3,[{n:"nar",t:"Two minutes later, Ploy stands and wipes her eyes with the back of the hand her father wrapped."},{n:"ploy",l:"fight",t:"Let's go. My corner."}])}]}]},

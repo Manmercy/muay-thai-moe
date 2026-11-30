@@ -204,6 +204,22 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     tgF(h).tgEnd='won';tgF(h).tgEndAbs=absWeek(h);h.week=40;arcSync(h);if(h.arcs.vector!=null)throw Error('same season');
     h.season=4;h.week=1;arcSync(h);if(h.arcs.vector!==4)throw Error('next season '+h.arcs.vector);
     h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.seen.y5_vector_resolve=1;return regionReady(h);});
+  test('District Cup (year 2): 3 rounds, Golden Tiger final with Ploy & Fah, then Fah is let go (free) and Ploy\'s knee story starts — joins wait for the final',()=>{
+    const walk=(g,steps,pick)=>{for(const st of steps){if(st.fx)st.fx(g);if(st.inject)walk(g,st.inject(g)||[],pick);if(st.choice){const c=st.choice[Math.min(pick,st.choice.length-1)];if(c.fx)c.fx(g);if(c.then)walk(g,c.then,pick);}}};
+    const ev=id=>EVENTS.find(e=>e.id===id);const g=fresh();G=g;g.season=2;g.week=1;for(const id of ['mali','rin'])joinCamp(g,id,1800);g.F.fah.met=true;g.F.ploy.met=true;g.F.fah.bond=60;g.seen.fah_trainer=true;
+    cupWeekly(g);if(!g.cup)throw Error('no cup');g.week=11;if(ev('fah_join').when(g))throw Error('Fah joins before the final');g.week=2;
+    const run=(id,wk)=>{g.week=wk;const e=ev(id);if(!e.when(g))throw Error(id+' not due w'+wk);walk(g,e.steps,0);g.seen[id]=true;};
+    const play=(n,wins)=>{const B=g.bookings.filter(b=>b.cup===n);if(B.length!==3)throw Error('round '+n+' bouts '+B.length);B.forEach((b,i)=>cupRecord(g,b,i<wins?'W':'L'));g.bookings=g.bookings.filter(b=>b.cup!==n);};
+    run('cup_open',2);run('cup_r1',6);play(1,2);run('cup_r1_res',9);run('cup_r2',13);play(2,3);run('cup_r2_res',16);run('cup_final',20);
+    const F=g.bookings.filter(b=>b.cup===3);if(!F.some(b=>b.b==='ploy')||!F.some(b=>b.b==='fah'))throw Error('final foes '+F.map(b=>b.b));play(3,2);run('cup_final_res',23);
+    if(!g.cup.done||!g.cup.won)throw Error('cup result');g.week=24;if(!ev('cup_fah_out').when(g))throw Error('fah out');walk(g,ev('cup_fah_out').steps,0);g.seen.cup_fah_out=true;
+    if(!ev('fah_join').when(g))throw Error('fah join');const cash=g.cash;walk(g,ev('fah_join').steps,0);if(!inCamp(g,'fah')||g.cash!==cash)throw Error('free join');
+    g.week=25;if(!ployOpen(g)||!ev('ploy_injury').when(g))throw Error('ploy story');
+    /* knocked out in round 1 → we watch the final */
+    const h=fresh();G=h;h.season=2;h.week=1;cupWeekly(h);h.week=2;walk(h,ev('cup_open').steps,0);h.week=6;walk(h,ev('cup_r1').steps,0);const B=h.bookings.filter(b=>b.cup===1);B.forEach(b=>cupRecord(h,b,'L'));h.bookings=h.bookings.filter(b=>!b.cup);
+    h.week=9;walk(h,ev('cup_r1_res').steps,0);if(!h.cup.out)throw Error('out');h.week=13;if(ev('cup_r2').when(h))throw Error('r2 after out');h.week=23;if(!ev('cup_watch').when(h))throw Error('watch');walk(h,ev('cup_watch').steps,0);if(!h.cup.done)throw Error('done');
+    /* a save already past week 3 of year 2 never gets the cup */
+    const k=fresh();G=k;k.season=2;k.week=10;cupWeekly(k);return !k.cup;});
   test('Vector arc in one year: Pailin wants Ploy — 2 data challenges, the family, the price, Korat; won / kept / loan / legacy saves',()=>{
     const walk=(g,steps,pick)=>{for(const st of steps){if(st.fx)st.fx(g);if(st.inject)walk(g,st.inject(g)||[],pick);if(st.choice){const c=st.choice[Math.min(pick,st.choice.length-1)];if(c.fx)c.fx(g);if(c.then)walk(g,c.then,pick);}}};
     const ev=id=>EVENTS.find(e=>e.id===id);
