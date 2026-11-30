@@ -556,6 +556,9 @@ const SPECIALS={
  rin:[{img:"rin_special",w:"knee",def:"The Winning Equation",sk:"lb_shadow",when:e=>e.ev==="counter",p:.35}],
  ploy:[{img:"ploy_special",w:"punch",def:"Buffalo Swing",sk:"kr_thunder",when:e=>e.ev==="hit"&&e.w==="punch"&&e.crit,p:.6}],
  fah:[{img:"fah_special",w:"punch",def:"Thundering Sky Storm",sk:"f_hurricane",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&hp<50,p:.5}]};
+/* v1.91.243 (Man): Pailin has her own special-move sheet (drawn from her game sprite) — visual only, like the girls' */
+const SP_XTRA={pailin:[{img:"pailin_special",w:"punch",def:"Vector Counter",npc:1,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&e.crit,p:.45}]};
+const spExtra=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||null):null;
 /* v1.89.24: arena art with the ring in the middle distance — zoom in so the fighters' feet (80% down the stage) land on the canvas (fy = that spot in the art) */
 const BG_FIT={"bg_loy_ring.webp":{z:1.6,fy:.655}};
 const SP_FRAME=150,SP_LEN=SP_FRAME*8+200,FX_LEN=1250;
@@ -610,9 +613,9 @@ function silFrame(sheet,row,col,color){if(!sheet||!(sheet.width||sheet.naturalWi
   const c=document.createElement("canvas");c.width=cw;c.height=ch;c._cw=cw;const x=c.getContext("2d");x.drawImage(sheet,col*cw,row*ch,cw,ch,0,0,cw,ch);x.globalCompositeOperation="source-in";x.fillStyle=color;x.fillRect(0,0,cw,ch);return m[k]=c;}
 /* v1.90: a fighter may carry her own move list (f.spl — the province champions' moves, code effects only) */
 const SP_PER_RD=2,SP_BONUS=.14;
-const spList=f=>f?(SPECIALS[f.id]||f.spl||null):null;
-function spSheet(id,w,kind,f){const L=SPECIALS[id]||(f&&f.spl)||[];if(kind==="def")return L.find(m=>m.dodge)||null;return L.find(m=>!m.dodge&&m.w===w)||null;}
-function spOpen(f){if(!f||!spList(f)||(!f.canon&&!f.spl))return false;if(f.camp!=="player")return true;
+const spList=f=>f?(SPECIALS[f.id]||spExtra(f)||f.spl||null):null;
+function spSheet(id,w,kind,f){const L=SPECIALS[id]||spExtra(f)||(f&&f.spl)||[];if(kind==="def")return L.find(m=>m.dodge)||null;return L.find(m=>!m.dodge&&m.w===w)||null;}
+function spOpen(f){if(!f||!spList(f)||(!f.canon&&!f.spl&&!spExtra(f)))return false;if(f.camp!=="player"||spExtra(f))return true;
   return hasSignature(f)||skillList(f.id).some(k=>k.row===4&&((f.skills||{})[k.id]||0)>0);}
 function spName(f,mv){const k=mv.sk&&skillList(f.id).find(x=>x.id===mv.sk);return k&&((f.skills||{})[k.id]||0)>0?k.name:mv.def;}
 /* which special (if any) this fight event sets off: {side, mv, name} */
@@ -635,6 +638,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     const mk=(f,side)=>({f,side,x:side==="A"?370:590,base:side==="A"?370:590,anim:"guard",t0:0,flash:0,down:0,ko:false,win:false});
     this.A=mk(fa,"A");this.B=mk(fb,"B");this.fx=[];this.shake=0;this.spR={A:-1,B:-1};this.spN={A:0,B:0};this.banner=null;
     for(const f of [fa,fb])if(f&&f.canon&&SPECIALS[f.id])SPECIALS[f.id].forEach(m=>m.img&&img(spriteFile(loyImg(f.id,m.img,f))));
+    for(const f of [fa,fb])if(f&&spExtra(f))spExtra(f).forEach(m=>img(spriteFile(m.img)));
     for(const f of [fa,fb])if(f&&!f.canon){(f.spl||[]).forEach(m=>m.img&&img(spriteFile(m.img)));(f.phases||[]).forEach(P=>img(P.sprite+"_sheet.webp"));if(f.phases)this[f===fa?"A":"B"].f={...f,sprite:f.phases[0].sprite,blood:0};}},
   attach(cv){if(!cv)return;this.cv=cv;this.ctx=cv.getContext("2d");},
   play(e,now){const at=e.at||(e.ev==="counter"?(e.mside?e.mside:null):null);
