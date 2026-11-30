@@ -10642,7 +10642,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.257";
+const VERSION="1.91.258";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -19018,7 +19018,7 @@ EVENTS.push(
   {n:"nar",t:"แม่ยืนดูอยู่หลังรั้วนาน ไม่ยอมเข้ามา จนผู้จัดการเดินออกไปหา"},
   {n:"npc",who:"แม่พลอย",t:"ป้าไม่ได้ยินลูกหัวเราะตอนซ้อมมาตั้งแต่ลูกสิบขวบ"},
   {n:"npc",who:"แม่พลอย",t:"พ่อเขาไม่ได้ใจร้ายนะ พ่อเขากลัว ตอนไพลินเลิกชก พ่อเก็บนวมคู่แรกของไพลินไว้ใต้เตียงจนทุกวันนี้"},
-  {n:"npc",who:"แม่พลอย",img:"ploy_mom_cry",t:"ป้าไม่รู้หรอกว่าที่ไหนดีกว่า หมอ เครื่อง ป้าไม่รู้เรื่อง ป้ารู้แค่ว่าที่ไหนลูกหัวเราะ"},
+  {n:"npc",who:"แม่พลอย",img:"ploy_mom_cry",t:"ป้าไม่รู้หรอกว่าที่ไหนดีกว่า หมอ เครื่อง ป้าไม่รู้เรื่อง ป้ารู้แค่ว่าอยู่ที่นี่ ลูกป้าหัวเราะได้"},
   {n:"nar",t:"จะทำยังไง?",choice:[
    {t:"ชวนแม่เข้ามานั่งดูพลอยสอนเด็กใกล้ ๆ",fx:G=>{G.vec.mom=1;add(G,"ploy","bond",3);},then:vecThen(6,[
      {n:"nar",t:"พลอยหันมาเห็นแม่นั่งอยู่ริมเบาะ เตะเป้าค้างไปครึ่งจังหวะ"},{n:"ploy",f:"flustered",l:"casual",t:"…แม่มาตั้งแต่เมื่อไหร่ ทำไมไม่บอก"},
@@ -19748,7 +19748,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="110fdf2df2";
+var B="ca90484eb4";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

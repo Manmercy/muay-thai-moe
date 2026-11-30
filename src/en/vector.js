@@ -187,7 +187,7 @@ EVENTS.push(
   {n:"nar",t:"Mom stands behind the fence for a long time and won't come in, until the manager walks out to her."},
   {n:"npc",who:"Ploy's mom",t:"I haven't heard her laugh in training since she was ten."},
   {n:"npc",who:"Ploy's mom",t:"Her father isn't cruel. He's scared. When Pailin quit, he kept her first pair of gloves under the bed. They're still there."},
-  {n:"npc",who:"Ploy's mom",img:"ploy_mom_cry",t:"I don't know which place is better. Doctors, machines, I don't understand any of that. I only know where my girl laughs."},
+  {n:"npc",who:"Ploy's mom",img:"ploy_mom_cry",t:"I don't know which place is better. Doctors, machines, I don't understand any of that. I only know that here, my girl can laugh."},
   {n:"nar",t:"What do you do?",choice:[
    {t:"Invite her in to sit close and watch Ploy teach",fx:G=>{G.vec.mom=1;add(G,"ploy","bond",3);},then:vecThen(6,[
      {n:"nar",t:"Ploy turns and sees her mother sitting by the mat. Her kick freezes half a beat."},{n:"ploy",f:"flustered",l:"casual",t:"…Mom, how long have you been here? Why didn't you say?"},
