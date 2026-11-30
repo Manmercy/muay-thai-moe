@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.253";
+const VERSION="1.91.254";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -45,7 +45,7 @@ const BGIMG={river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hide
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
-const CARD_ART={g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy.jpg",f2:"ssr_g_ploy_2.jpg",at:5},
+const CARD_ART={g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1},g_by_sr2:{f:"sr_g_by_sr2",at:1},g_pl_sr2:{f:"sr_g_pl_sr2",at:6}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy.jpg",f2:"ssr_g_ploy_2.jpg",at:5},
   g_fah_ssr:{f:"ssr_g_fah",f2:"ssr_g_fah_2",at:3},g_team_ssr:{f:"ssr_g_team.jpg",f2:"ssr_g_team_2",at:3},lg_team_ssr:{f:"ssr_lg_team",f2:"ssr_lg_team_2",at:0},
   lv_ssr_kati:{f:"ssr_love_kati",f2:"ssr_love_kati_2",at:0},lv_ssr_mali:{f:"ssr_love_mali",f2:"ssr_love_mali_2",at:0},lv_ssr_rin:{f:"ssr_love_rin",f2:"ssr_love_rin_2",at:0},lv_ssr_ploy:{f:"ssr_love_ploy",f2:"ssr_love_ploy_2.jpg",at:0},lv_ssr_fah:{f:"ssr_love_fah",f2:"ssr_love_fah_2",at:0},lv_ssr_team:{f:"ssr_love_team.jpg",f2:"ssr_love_team_2",at:0},
   /* SR cards: one illustration each, no secret art */
@@ -1403,7 +1403,7 @@ const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",title:"ชีวิตค่�
  ["🥊","ซ้อมให้ฉลาด","ซ้อมหนักติดกันนานไปร่างกายจะตัน · สัปดาห์ที่ขึ้นชกลองซ้อมเบาดู แล้วจะรู้ว่าทำไม ✨"],
  ["📋","ครูแดงสรุปแผนให้","ดูแผนซ้อมและแผนไฟต์ของทั้งค่ายในหน้าเดียว แล้วกดยืนยันตามครูได้เลย"],
  ["🐯","เรื่องราวใหม่","ค่ายพยัคฆ์ทองมีเรื่องต้องสะสาง · ใบหยกกับไพลินก็มีเรื่องของตัวเองเพิ่มขึ้น"],
- ["🃏","การ์ดใหม่ 40 ใบ","กาชามีการ์ดระดับ R แล้ว · สาวๆ ครูแดง นางตานี ใบหยก และไพลินมีการ์ดใหม่ ตั้งแต่เรื่องฮาๆ ไปจนถึงเรื่องผี · การ์ด SR บางใบมีภาพซ่อนรอเปิด"]],
+ ["🃏","การ์ดใหม่ 44 ใบ","กาชามีการ์ดระดับ R แล้ว · สาวๆ ครูแดง นางตานี ใบหยก และไพลินมีการ์ดใหม่ ตั้งแต่เรื่องฮาๆ ไปจนถึงเรื่องผี · การ์ด SR บางใบมีภาพซ่อนรอเปิด"]],
  foot:"รินจดทุกอย่างไว้ในสมุดแล้วค่ะ ผู้จัดการไปเล่นได้เลย ✦"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
