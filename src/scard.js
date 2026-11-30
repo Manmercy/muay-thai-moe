@@ -17,6 +17,8 @@ const SC_THEME={
   fah:{tr:["elbow","power","speed"],fk:"clutch",txt:"เลือดต่ำแม่นขึ้น"},
   prod_B:{tr:["elbow","counter"],fk:"ctr",txt:"สวนกลับ"},
   pailin:{tr:["iq","comp"],fk:"corner",txt:"คำสั่งพักยก"},
+  coach:{tr:["guard","iq","foot"],fk:"regen",txt:"ฟื้นแรง"},
+  tani:{tr:["speed","kick","foot"],fk:"evade",txt:"หลบ"}, /* v1.91.249: Nang Tani — hard to pin down */ /* v1.91.249: Kru Daeng — basics and a second wind */
   team:{tr:null,half:1,fk:"regen",txt:"ฟื้นแรง"}};
 const SC_FKNAME={crit:"คริ",evade:"หลบ",ctr:"สวนกลับ",clutch:"เลือดต่ำแม่นขึ้น",regen:"ฟื้นแรง",corner:"คำสั่งพักยก"};
 const scTeam=id=>/team/.test(id);

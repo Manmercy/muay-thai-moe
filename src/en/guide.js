@@ -106,7 +106,7 @@ const GUIDE=[
  {id:"card",ic:"🃏",t:"Guard",h:()=>
   gl(["Cards come from the story, bond, and the <b>gacha</b>","Card rarity N · R · SR · SSR (SSR is the rarest)","Finish a card's story to unlock its art · SSR cards hide a secret art too"])+
   gh("Gacha")+
-  gl(["Each pull costs <b>30 ✦</b> (stardust)","SSR 3% · SR 27%","30 pulls without an SSR guarantees an SSR you don't have yet"])+
+  gl(["Each pull costs <b>30 ✦</b> (stardust)","Odds: SSR 3% · SR 22% · R 25%","30 pulls without an SSR guarantees an SSR you don't have yet"])+
   gh("Duplicate cards")+
   gl(["<b>Level up the card</b> · up to Lv.3 for more story, and a little more bond with the card's owner","<b>Break down into ✦</b> · N 5 ✦ · R 10 ✦ · SR 25 ✦ · SSR 60 ✦"])+
   gtip("Some camp activities give ✦ too. Save them up and keep pulling")},
