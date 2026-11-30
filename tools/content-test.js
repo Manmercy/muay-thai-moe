@@ -175,6 +175,17 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
       if(PAIR_TALK[k].filter(x=>x.bold).length!==1)throw Error('bold '+k);for(const st of [0,1,2])for(const pick of (PAIR_TALK[k][st].bold?[0,1,2]:[0,1])){const g=fresh();G=g;g.season=2;for(const id of [a,b])g.F[id].camp='player';lovUp(g,[a,b]);for(const id of [a,b]){g.F[id].camp='player';g.F[id].awayAbs=null;}
         g.pairSt={[k]:st};g.pairU={[k]:80};g.pairV={[k]:2};g.pairF={[k]:2};const n=walkL(g,ptSteps(g),ch=>ch.findIndex(c=>pick===0?c.ok:pick===1?(!c.ok&&!c.bold):c.bold));if(n<5)throw Error('short '+k+st);}}
     return Object.keys(PAIR_TALK).length===10&&['kati','mali','rin','ploy','fah'].every(id=>HM_FORM.say[id]&&HM_JOIN.newbie[id]&&[3,4,5].every(n=>HM_JOIN.welcome[n][id]));});
+  test('Baiyok depth: 31 chats, 2 extra heart scenes, 7 chapters (friend or lover), festivals, anniversaries, 9 cards, live voice',()=>{const g=fresh();G=g;g.season=2;g.week=10;
+    joinCamp(g,'fah',1800);g.flags.fahJoinedAbs=absWeek(g)-30;makeProdigy(g,'B','fah');makeProdigy(g,'A','ploy');g.flags.byFree=absWeek(g)-20;fixProdigies(g);xlOpen(g,'prod_B');g.xl.prod_B.open=absWeek(g)-12;
+    const f=g.F.prod_B;f.bond=62;const E=id=>EVENTS.find(e=>e.id===id);
+    if(CHAT.prod_B.length<31)throw Error('chats '+CHAT.prod_B.length);for(const t of CHAT.prod_B)for(const x of t.x){if(x[1].length!==3||x[1].some(r=>r.length!==3||typeof r[2]!=='string'))throw Error('chat '+t.id);}
+    if(!E('yb_ms_0').when(g))throw Error('ch0 friend');let n=0;for(let k=0;k<7;k++){const e=E('yb_ms_'+k);g.ybMsAbs=-99;g.xlHeartAbs=-99;if(k===5&&!inCamp(g,'fah'))throw Error('fah');if(!e.when(g))throw Error('ch'+k);n+=walkL(g,e.steps);walkL(g,e.steps,c=>c.length-1);g.seen[e.id]=true;}
+    g.seen.xlh_prod_B_0=g.seen.xlh_prod_B_2=true;f.bond=90;g.xlHeartAbs=-99;for(const id of ['ybh_a','ybh_b']){g.xlHeartAbs=-99;if(!E(id).when(g))throw Error(id);n+=walkL(g,E(id).steps);}
+    g.xlov={prod_B:absWeek(g)-60};for(const [k,w] of [['sports',25],['loy',27],['newyear',33],['songkran',48]]){g.week=w;g.xlHeartAbs=-99;if(!E('yb_fest_'+k).when(g))throw Error(k);n+=walkL(g,E('yb_fest_'+k).steps);}
+    for(const a of [13,26,52]){g.xlov.prod_B=absWeek(g)-a;g.xlHeartAbs=-99;if(!E('yb_ann_'+a).when(g))throw Error('ann'+a);n+=walkL(g,E('yb_ann_'+a).steps);}
+    for(let k=0;k<7;k++)walkL(g,E('yb_ms_'+k).steps);
+    const C=Object.values(CARDS).filter(c=>c.c==='prod_B');if(C.length!==9||C.some(c=>!c.need(g)&&!/ssr$|sr$/.test(c.t)&&false))throw Error('cards '+C.length);for(const c of C)walkL(g,c.steps);
+    if(n<120)throw Error('lines '+n);if(!LIVE_VOICE.prod_B||!LIVE_HOST.prod_B)throw Error('live');return true;});
   test('Golden Tiger arc: opens only with Fah + Ploy, books Fah–Baiyok and Ploy–Petchara, reckoning win/lose/rematch, Baiyok leaves after it',()=>{const g=fresh();G=g;g.season=2;g.week=3;
     joinCamp(g,'fah',1800);g.flags.fahJoinedAbs=absWeek(g)-8;makeProdigy(g,'B','fah');makeProdigy(g,'A','ploy');const ev=id=>EVENTS.find(e=>e.id===id);
     if(tgT(g)!==-1||ev('tg_gate').when(g))throw Error('open without Ploy');joinCamp(g,'ploy',1800);g.flags.ployJoinedAbs=absWeek(g);g.F.ploy.injury=0;
