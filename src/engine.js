@@ -1271,7 +1271,9 @@ const effGap=(G,me,op)=>ovr(lbA(op.a))-ovr(lbA(me.a))+((op.lvl||1)-(me.lvl||1))*
 function genOffers(G,opt){
   const rng=mulberry32(G.seed+G.week*7919+11);G.snub=G.snub||{};const ignored=new Set();
   /* v1.82.3: only offers the NPC really sent and the player let lapse at week end count as a snub — not temple-fair or Vector bookings, not a mid-week refresh */
-  if(!(opt&&opt.midweek))for(const o of G.offers||[])if(!o.beast&&!o.fair&&!o.lab&&o.status!=="conflict"&&!ignored.has(o.b)&&G.F[o.a]?.camp==="player"&&!isBooked(G,o.b)){
+  /* v1.91.237 (Man): a lapse while our fighter was already booked that week or the camp was away on a regional trip is not a snub */
+  if(!(opt&&opt.midweek))for(const o of G.offers||[]){if(o.beast&&G.F[o.a]?.camp==="player"&&!(opt&&opt.midweek))G.beastNextAbs=Math.max(G.beastNextAbs||0,gameWeek(G)+8);}
+  if(!(opt&&opt.midweek))for(const o of G.offers||[])if(!o.beast&&!o.fair&&!o.lab&&o.status!=="conflict"&&!ignored.has(o.b)&&G.F[o.a]?.camp==="player"&&!isBooked(G,o.b)&&!isBooked(G,o.a,o.week)&&!(typeof rgTripSoon==="function"&&rgTripSoon(G,o.week))){
     ignored.add(o.b);G.snub[o.b]=(G.snub[o.b]||0)+1;}
   G.offers=[];const st=stageOf(G.week);
   const stageEnd=st==="local"?20:st==="district"?40:0;const nOff=G.week<=8?1:(2+(G.rep>=30?1:0)); // v1.32: one offer per fighter early, a third only once the camp is famous
