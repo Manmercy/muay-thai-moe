@@ -197,6 +197,13 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     for(let k=0;k<7;k++)walkL(g,E('pl_ms_'+k).steps);
     const C=Object.values(CARDS).filter(c=>c.c==='pailin');if(C.length!==9)throw Error('cards '+C.length);for(const c of C)walkL(g,c.steps);
     if(n<120)throw Error('lines '+n);return true;});
+  test('Arcs run in order: Vector waits for the Golden Tiger to close, the regional chapter waits for Vector + 2 provincial titles',()=>{
+    const g=fresh();G=g;g.season=4;g.week=1;arcSync(g);if(g.arcs.vector!=null)throw Error('vector before tiger');
+    g.season=5;arcSync(g);if(g.arcs.vector!==5)throw Error('fallback y5 '+g.arcs.vector);
+    const h=fresh();G=h;h.season=3;h.week=20;tgF(h).tgAbs=absWeek(h)-30;arcSync(h);if(h.arcs.vector!=null)throw Error('during tiger');
+    tgF(h).tgEnd='won';tgF(h).tgEndAbs=absWeek(h);h.week=40;arcSync(h);if(h.arcs.vector!=null)throw Error('same season');
+    h.season=4;h.week=1;arcSync(h);if(h.arcs.vector!==4)throw Error('next season '+h.arcs.vector);
+    h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.seen.y5_vector_resolve=1;return regionReady(h);});
   test('Golden Tiger arc: opens only with Fah + Ploy, books Fah–Baiyok and Ploy–Petchara, reckoning win/lose/rematch, Baiyok leaves after it',()=>{const g=fresh();G=g;g.season=2;g.week=3;
     joinCamp(g,'fah',1800);g.flags.fahJoinedAbs=absWeek(g)-8;makeProdigy(g,'B','fah');makeProdigy(g,'A','ploy');const ev=id=>EVENTS.find(e=>e.id===id);
     if(tgT(g)!==-1||ev('tg_gate').when(g))throw Error('open without Ploy');joinCamp(g,'ploy',1800);g.flags.ployJoinedAbs=absWeek(g);g.F.ploy.injury=0;

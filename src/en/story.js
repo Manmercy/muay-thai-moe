@@ -2572,15 +2572,15 @@ EVENTS.push(
     return [{n:"nar",t:"At year's end, a black-and-purple envelope arrives at the camp. Sharp handwriting everyone recognizes."},{n:"pailin",f:"happy",t:body},
       ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",t:"Sis wrote an even longer letter than last year… I'll be waiting next year."}]:[])];}}]}
 );
-function vectorFightScene(G,b){const op=G.F[b.b];if((G.season||1)<4||!op||!op.lab)return null;G.seenY=G.seenY||{};
-  const key="vector_face_"+op.id,first=G.seenY[key]!==G.season;G.seenY[key]=G.season;const y=G.season||1,late=y>=6;
+function vectorFightScene(G,b){const op=G.F[b.b];if(arcYear(G,"vector")<1||!op||!op.lab)return null;G.seenY=G.seenY||{};
+  const key="vector_face_"+op.id,first=G.seenY[key]!==G.season;G.seenY[key]=G.season;const y=G.season||1,late=arcYear(G,"vector")>=3;
   if(op.id==="pailin")return [{n:"nar",t:first?(late?`Year ${y}: Pailin steps into the ring in a new black-and-purple kit. The crowd roars at once. Everyone knows this is the yearly showdown.`:"Pailin steps into the ring in black and purple. She never glances at the analysis screens. Her eyes go straight to the Sirichai corner."):"Pailin comes back to challenge Sirichai again in the same year. Same fierce smile."},
     {n:"pailin",f:"angry",l:"fight",t:b.a==="ploy"?(first?(late?"Ploy, this year I'm not holding back like before. Get up here!":"Ploy, stop hiding behind the gym's name. Show me YOUR Muay Thai!"):"Last time wasn't enough. I want to see you fight again."):(first?(late?`Year ${y} already. Still not tired of losing to me? …Kidding. Come on!`:"The data says I win. But I want to see it with my own eyes."):"I logged every beat of our last fight. Get in here!")},
     {n:b.a,f:"angry",l:"fight",t:b.a==="ploy"?"I'll fight under my own name. Watch closely, sis.":"Sirichai is ready."}];
   return [{n:"nar",t:first?`A Vector fighter in black and purple enters the ring. A screen behind her charts the movements of ${G.F[b.a].name}`:`${op.name} meets Sirichai again. This time the analysis screen goes dark before the bell.`},
     {n:"npc",who:op.name,t:op.id==="vector_A"?(first?"I've watched every round of your tape, but I'll make my own decisions in the ring.":"This time I'll read you with my own eyes, not just a graph."):(first?"The monitor told me to rest yesterday. I did, and I'm ready today.":"Data helps, but the final answer is in the gloves.")},
     {n:b.a,f:"angry",l:"fight",t:"Then let's settle it in the ring."}];}
-function vectorResultScene(G,b,win){const op=G.F[b.b];if((G.season||1)<4||!op||!op.lab)return null;G.seenY=G.seenY||{};
+function vectorResultScene(G,b,win){const op=G.F[b.b];if(arcYear(G,"vector")<1||!op||!op.lab)return null;G.seenY=G.seenY||{};
   G.vecRec=G.vecRec||{};const R=G.vecRec[G.season]=G.vecRec[G.season]||{w:0,l:0};if(win==="A")R.w++;else if(win==="B")R.l++;
   const key="vector_result_"+op.id;if(G.seenY[key]===G.season)return null;G.seenY[key]=G.season;
   if(op.id==="pailin")return [{n:"nar",t:"The final bell rings. Pailin pulls off one glove and crosses the ring to her opponent herself."},

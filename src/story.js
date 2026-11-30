@@ -2572,15 +2572,15 @@ EVENTS.push(
     return [{n:"nar",t:"ปลายปี จดหมายซองดำม่วงมาถึงค่าย ลายมือคมกริบแบบที่ทุกคนจำได้"},{n:"pailin",f:"happy",t:body},
       ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",t:"พี่เขียนจดหมายยาวกว่าทุกปีอีกแล้ว …ปีหน้าฉันจะรอ"}]:[])];}}]}
 );
-function vectorFightScene(G,b){const op=G.F[b.b];if((G.season||1)<4||!op||!op.lab)return null;G.seenY=G.seenY||{};
-  const key="vector_face_"+op.id,first=G.seenY[key]!==G.season;G.seenY[key]=G.season;const y=G.season||1,late=y>=6;
+function vectorFightScene(G,b){const op=G.F[b.b];if(arcYear(G,"vector")<1||!op||!op.lab)return null;G.seenY=G.seenY||{};
+  const key="vector_face_"+op.id,first=G.seenY[key]!==G.season;G.seenY[key]=G.season;const y=G.season||1,late=arcYear(G,"vector")>=3;
   if(op.id==="pailin")return [{n:"nar",t:first?(late?`ปีที่ ${y} ไพลินขึ้นเวทีในชุดดำม่วงตัวใหม่ เสียงคนดูดังขึ้นทันทีเพราะทุกคนรู้ว่าศึกนี้คือศึกประจำปี`:"ไพลินขึ้นเวทีในชุดดำม่วง เธอไม่มองจอวิเคราะห์เลย สายตาจ้องตรงมาที่มุมค่ายศิริชัย"):"ไพลินกลับมาท้าค่ายศิริชัยอีกครั้งในปีเดียวกัน รอยยิ้มดุ ๆ ยังเหมือนเดิม"},
     {n:"pailin",f:"angry",l:"fight",t:b.a==="ploy"?(first?(late?"พลอย ปีนี้พี่ไม่ออมมือให้เหมือนเดิม ขึ้นมา!":"พลอย อย่าหลบอยู่หลังชื่อค่าย แสดงมวยของเธอให้พี่เห็น!"):"คราวก่อนยังไม่พอ พี่อยากเห็นเธอชกอีก"):(first?(late?`ปีที่ ${y} แล้ว เธอยังไม่เบื่อแพ้ฉันอีกเหรอ …ล้อเล่น มาเลย!`:"ข้อมูลบอกว่าฉันชนะ แต่ฉันอยากเห็นด้วยตาตัวเอง"):"ไฟต์ที่แล้วฉันจดทุกจังหวะไว้แล้ว ขึ้นมา!")},
     {n:b.a,f:"angry",l:"fight",t:b.a==="ploy"?"ฉันจะชกในชื่อของฉัน พี่ดูให้ดี":"ค่ายศิริชัยพร้อมแล้วค่ะ"}];
   return [{n:"nar",t:first?`นักมวยค่ายเวกเตอร์ในชุดดำม่วงขึ้นเวที จอด้านหลังแสดงกราฟการเคลื่อนไหวของ${G.F[b.a].name}`:`${op.name}กลับมาเจอศิริชัยอีกครั้ง คราวนี้จอวิเคราะห์ดับลงก่อนระฆัง`},
     {n:"npc",who:op.name,t:op.id==="vector_A"?(first?"ฉันดูเทปเธอมาทุกยก แต่จะตัดสินใจเองเมื่อขึ้นเวที":"คราวนี้ฉันจะอ่านเธอด้วยตา ไม่ใช่แค่กราฟ"):(first?"เครื่องบอกให้ฉันพักเมื่อวาน ฉันพักแล้ว วันนี้พร้อมชก":"ข้อมูลช่วยได้ แต่คำตอบสุดท้ายอยู่ในนวม")},
     {n:b.a,f:"angry",l:"fight",t:"งั้นมาวัดกันบนเวที"}];}
-function vectorResultScene(G,b,win){const op=G.F[b.b];if((G.season||1)<4||!op||!op.lab)return null;G.seenY=G.seenY||{};
+function vectorResultScene(G,b,win){const op=G.F[b.b];if(arcYear(G,"vector")<1||!op||!op.lab)return null;G.seenY=G.seenY||{};
   G.vecRec=G.vecRec||{};const R=G.vecRec[G.season]=G.vecRec[G.season]||{w:0,l:0};if(win==="A")R.w++;else if(win==="B")R.l++;
   const key="vector_result_"+op.id;if(G.seenY[key]===G.season)return null;G.seenY[key]=G.season;
   if(op.id==="pailin")return [{n:"nar",t:"เสียงระฆังจบ ไพลินถอดนวมข้างหนึ่ง แล้วเดินข้ามเวทีมาหาคู่ชกด้วยตัวเอง"},

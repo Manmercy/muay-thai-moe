@@ -897,7 +897,7 @@ const TIER={local:{name:"Subdistrict",win:4000,lose:2000,rep:1.5},district:{name
 const REGION_LIVE=false;
 TIER.region={name:"Four Regions Championship",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>(G.season||1)>=6&&(G.honors||[]).filter(h=>h.kind==="province").length>=3; /* year 5 is over + three provincial titles */
+const regionReady=G=>arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2; /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -1667,8 +1667,15 @@ const VECTOR_SPEC={
    (or that skipped it) start the arc now, so nobody misses Pailin, Vector or the second-year stories of Fah and Ploy. */
 const ARCS={y2:{min:2,win:16,ev:["y2_fah_rooftop","y2_ploy_stands","y2_fah_team","y2_fah_letter","y2_ploy_rehab","y2_ploy_team"]},
   vector:{min:4,win:30,ev:["y4_pailin_arrive","y4_pailin_sister","y4_pailin_warning"],ev2:["y5_vector_arrive","y5_vector_fighters","y5_vector_contract","y5_vector_challenge","y5_vector_resolve"]}};
+/* v1.91.248 (Man): the story runs arc by arc — 1 the province vs Fah & Ploy · 2 the Golden Tiger (five fighters) · 3 Pailin & Vector · 4 the regional chapter.
+   Vector waits for the season after the Golden Tiger arc closes (won or lost). If Fah or Ploy never joins, Vector still comes in year 5; a stalled tiger arc holds it back three seasons at most. */
+function arcGate(G,id){if(id!=="vector")return true;const S=G.season||1;if(typeof tgF!=="function")return true;const F=tgF(G),sOf=a=>Math.ceil(a/52);
+  if(F.tgEnd)return S>sOf(F.tgEndAbs||1);
+  if(F.tgAbs==null)return S>=5;
+  return S>=sOf(F.tgAbs+1)+3;}
+const arcDone=(G,id)=>id==="vector"?!!(G.seen&&G.seen.y5_vector_resolve)||arcYear(G,"vector")>=3:true;
 function arcSync(G){G.arcs=G.arcs||{};const S=G.season||1,seen=k=>!!(G.seen&&G.seen[k]);
-  for(const id in ARCS){if(G.arcs[id]!=null)continue;const A=ARCS[id];if(S<A.min)continue;let st;
+  for(const id in ARCS){if(G.arcs[id]!=null)continue;const A=ARCS[id];if(S<A.min||!arcGate(G,id))continue;let st;
     if(A.ev2&&A.ev2.some(seen))st=A.min;
     else if(A.ev.some(seen))st=A.ev2?Math.max(A.min,S-1):A.min;
     else if(S===A.min)st=A.min;
@@ -1721,7 +1728,7 @@ function rivalCatchUp(G,only){const year=G.season||1;if(year<2&&!only)return [];
       const R=storyRivalTarget(G,f,best,bestLab,year,d),T=rivalT(f,Math.min(f.lab?21.5:25,Math.max(R.floor,(f.lab?bestLab:best)+R.gap))),b0=ovr(f.a)+(f.vet||0);
       liftOpponent(f,T,only?R.max:Math.max(1.2,R.max*.5));if(ovr(f.a)+(f.vet||0)-b0>.3)moved.push(f.name);}}
   return moved;}
-function lateSeasonOpposition(G){arcSync(G);const year=G.season||1;ensureStageNPCs(G);if(year<2)return;G.flags=G.flags||{};const created=year>=4?ensureVector(G):false;
+function lateSeasonOpposition(G){arcSync(G);const year=G.season||1;ensureStageNPCs(G);if(year<2)return;G.flags=G.flags||{};const created=ensureVector(G);
   if(G.flags.oppositionSeason===year&&!created)return;
   const d=G.diff||"normal",rng=mulberry32(((G.seed||1)*31+year*7919)>>>0),back=[];
   for(const div of ["A","B"]){const mine=roster(G).filter(f=>f.div===div);const best=Math.max(year>=4?12+(year-4)*.6:10.5+(year-2)*.6,...mine.map(f=>effOvr(G,f))),bestLab=Math.max(year>=4?12+(year-4)*.6:10.5+(year-2)*.6,...mine.map(f=>ovr(f.a)+edgeOf(G,f)*.5));/* story bosses only take half the edge — their fights were tuned by hand */
