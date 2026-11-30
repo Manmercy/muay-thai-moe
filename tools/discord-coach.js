@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Coach Daeng's daily tip on Discord. One tip a day from discord/coach-tips.json, in order,
-   looping when the list ends (day 0 = 1 Dec 2026, Thailand time). No state to keep.
+   looping when the list ends (day 0 = 30 Nov 2026, Thailand time — tip 1 was sent by hand that night). No state to keep.
    node tools/discord-coach.js          → print today's message (dry run)
    node tools/discord-coach.js --send   → send to $DISCORD_COACH
    node tools/discord-coach.js --day 5  → print tip for day 5 */
@@ -9,7 +9,7 @@ const SITE='https://manmercy.github.io/muay-thai-moe/';
 const tips=JSON.parse(fs.readFileSync(path.join(__dirname,'..','discord','coach-tips.json'),'utf8'));
 const args=process.argv.slice(2),di=args.indexOf('--day');
 const now=new Date(Date.now()+7*3600e3);                         // Bangkok date
-const day=di>=0?+args[di+1]:Math.floor((Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-Date.UTC(2026,11,1))/864e5);
+const day=di>=0?+args[di+1]:Math.floor((Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-Date.UTC(2026,10,30))/864e5);
 const n=((day%tips.length)+tips.length)%tips.length,T=tips[n];
 const payload={
   username:'ครูแดง · ค่ายศิริชัย',avatar_url:SITE+'discord/img/avatar_coach.png',
