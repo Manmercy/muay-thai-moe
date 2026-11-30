@@ -559,7 +559,19 @@ const SPECIALS={
 /* v1.91.243 (Man): Pailin has her own special-move sheet (drawn from her game sprite) — visual only, like the girls' */
 const BY_SP=[{w:"kick",def:"White Lotus Moon Kick",npc:1,col:"#ffe07a",when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="kick"&&e.crit,p:.45}]; /* v1.91.244 (Man): Baiyok keeps her sprite — her special is drawn in code (aura, afterimages, speed lines) until a matching sheet is drawn */
 const SP_XTRA={pailin:[{img:"pailin_special",w:"punch",def:"Vector Counter",npc:1,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&e.crit,p:.45}],baiyok:BY_SP,baiyok_white:BY_SP};
-const spExtra=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||null):null;
+/* v1.91.246 (Man): effects follow story weight — drawn sheets for the main cast (the girls, champions, Naka League, Pailin) ·
+   full code effects for named story rivals (Baiyok, Petchara, the Golden Tiger squad, Night and Vega) · a light flourish for ordinary rival-camp fighters,
+   named from their strongest weapon (no banner, no announcer shout) */
+const SP_NAMED={petchara:[{w:"elbow",def:"Diamond-Cut Elbow",col:"#ffd34a"}],tg_A:[{w:"knee",def:"Amber Rising Knee",col:"#ffb43a"}],tg_B:[{w:"kick",def:"Golden Shower Bloom Kick",col:"#ff8a3a"}],
+ vector_A:[{w:"punch",def:"By-the-Equation Straight",col:"#b07aff"}],vector_B:[{w:"kick",def:"Orbit Kick",col:"#c58aff"}]};
+for(const k in SP_NAMED)SP_NAMED[k]=SP_NAMED[k].map(m=>({...m,npc:1,p:.45,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w===m.w&&(e.crit||e.ev==="counter")}));
+const NPC_SPN={punch:["Rice-Field Haymaker","Guard-Breaker Straight","Lightning Counter","Temple-Yard Heavy Hand"],kick:["Whirlwind Neck Kick","Banana-Trunk Cutter Kick","Naga-Tail Slant Kick","Iron Shin"],
+ knee:["Soaring Knee","Rib-Crusher Curved Knee","Crocodile-Tail Knee","Wall-Breaker Knee"],elbow:["Shadow-Turn Elbow","Forehead-Cutter Elbow","Lightning Return Elbow","Chin-Lift Spinning Elbow"]};
+const npcSpCache={};
+function npcSp(f){if(!f||f.canon||f.spl||f.nl||f.rg||f.sprite||f.camp==="player"||f.camp==="quest"||!f.a)return null;
+  if(npcSpCache[f.id])return npcSpCache[f.id];const W=["punch","kick","knee","elbow"],w=W.reduce((b,k)=>(f.a[k]||0)>(f.a[b]||0)?k:b,"punch"),L=NPC_SPN[w],h=hashStr(f.id);
+  return npcSpCache[f.id]=[{w,def:L[h%L.length],npc:1,lite:1,p:.25,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w===w&&e.crit}];}
+const spExtra=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||SP_NAMED[f.id]||(f.sprite&&SP_NAMED[f.sprite])||npcSp(f)||null):null;
 /* v1.89.24: arena art with the ring in the middle distance — zoom in so the fighters' feet (80% down the stage) land on the canvas (fy = that spot in the art) */
 const BG_FIT={"bg_loy_ring.webp":{z:1.6,fy:.655}};
 const SP_FRAME=150,SP_LEN=SP_FRAME*8+200,FX_LEN=1250;
@@ -679,6 +691,9 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     const tier=spTier(s.f),T=SP_TIER[tier];
     if(sp.mv&&sp.mv.img){s.anim="special";const hi=SP_HIT[sp.mv.img]??5;s.sp={im:img(spriteFile(loyImg(s.f.id,sp.mv.img,s.f))),t0:now,tier,fr:T.fr,hold:T.hold,hi,len:T.fr*8+T.hold+200,hit:false,dodge:!!(sp.mv.dodge||sp.mv.noHit),col:SP_COL[s.f.id]||(s.f&&s.f.color)||"#ffd34a"};this.shake=sp.mv.dodge?6:tier===3?20:tier===2?16:14;if(tier>1){this.heat={tier,t0:now,side:sp.side,len:s.sp.len};}
       if(sp.mv.td){const o=s===this.A?this.B:this.A,P=s.sp,g=(TH_GRAB[sp.mv.img]??2);if(o&&o.gnd){o.throwT=now;o.slam=false;o.th={st:thStyle(s.f),grab:g*P.fr,imp:P.hi*P.fr,hide:!!TH_HIDE[sp.mv.img]};P.td={o,gap:TH_HIDE[sp.mv.img]?34:o.th.st==="slam"?70:88};}}return;}
+    if(sp.mv&&sp.mv.lite){const o=s===this.A?this.B:this.A,H=this.cv?this.cv.height:540,foot=H*.8,h=H*.5,col=(s.f&&s.f.color)||"#ffd34a";this.banner=null;
+      s.anim=(sp.w==="kick"||sp.w==="knee")?"knee":"punch";s.t0=now;s.flash=now;this.shake=7;
+      this.fx.push({x:s.x,y:foot-h*1.02,t0:now,txt:sp.name,big:true});if(o){this.fx.push({ring:1,x:o.x,y:foot-h*.5,t0:now+160,col});this.fx.push({burst:1,x:o.x,y:foot-h*.5,t0:now+160,col,n:10,sp:.7});}return;}
     if(tier>1)this.heat={tier,t0:now,side:sp.side,len:SUP.len};
     /* v1.91.67 (Man): a real suplex, animated in code from the thrower's own frames until a drawn sheet arrives —
        she closes in, clinches, arches back into a bridge and carries her opponent over her head, head-first into the mat */

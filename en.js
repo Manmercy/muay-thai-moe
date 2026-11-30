@@ -6255,7 +6255,19 @@ const SPECIALS={
 /* v1.91.243 (Man): Pailin has her own special-move sheet (drawn from her game sprite) — visual only, like the girls' */
 const BY_SP=[{w:"kick",def:"White Lotus Moon Kick",npc:1,col:"#ffe07a",when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="kick"&&e.crit,p:.45}]; /* v1.91.244 (Man): Baiyok keeps her sprite — her special is drawn in code (aura, afterimages, speed lines) until a matching sheet is drawn */
 const SP_XTRA={pailin:[{img:"pailin_special",w:"punch",def:"Vector Counter",npc:1,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&e.crit,p:.45}],baiyok:BY_SP,baiyok_white:BY_SP};
-const spExtra=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||null):null;
+/* v1.91.246 (Man): effects follow story weight — drawn sheets for the main cast (the girls, champions, Naka League, Pailin) ·
+   full code effects for named story rivals (Baiyok, Petchara, the Golden Tiger squad, Night and Vega) · a light flourish for ordinary rival-camp fighters,
+   named from their strongest weapon (no banner, no announcer shout) */
+const SP_NAMED={petchara:[{w:"elbow",def:"Diamond-Cut Elbow",col:"#ffd34a"}],tg_A:[{w:"knee",def:"Amber Rising Knee",col:"#ffb43a"}],tg_B:[{w:"kick",def:"Golden Shower Bloom Kick",col:"#ff8a3a"}],
+ vector_A:[{w:"punch",def:"By-the-Equation Straight",col:"#b07aff"}],vector_B:[{w:"kick",def:"Orbit Kick",col:"#c58aff"}]};
+for(const k in SP_NAMED)SP_NAMED[k]=SP_NAMED[k].map(m=>({...m,npc:1,p:.45,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w===m.w&&(e.crit||e.ev==="counter")}));
+const NPC_SPN={punch:["Rice-Field Haymaker","Guard-Breaker Straight","Lightning Counter","Temple-Yard Heavy Hand"],kick:["Whirlwind Neck Kick","Banana-Trunk Cutter Kick","Naga-Tail Slant Kick","Iron Shin"],
+ knee:["Soaring Knee","Rib-Crusher Curved Knee","Crocodile-Tail Knee","Wall-Breaker Knee"],elbow:["Shadow-Turn Elbow","Forehead-Cutter Elbow","Lightning Return Elbow","Chin-Lift Spinning Elbow"]};
+const npcSpCache={};
+function npcSp(f){if(!f||f.canon||f.spl||f.nl||f.rg||f.sprite||f.camp==="player"||f.camp==="quest"||!f.a)return null;
+  if(npcSpCache[f.id])return npcSpCache[f.id];const W=["punch","kick","knee","elbow"],w=W.reduce((b,k)=>(f.a[k]||0)>(f.a[b]||0)?k:b,"punch"),L=NPC_SPN[w],h=hashStr(f.id);
+  return npcSpCache[f.id]=[{w,def:L[h%L.length],npc:1,lite:1,p:.25,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w===w&&e.crit}];}
+const spExtra=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||SP_NAMED[f.id]||(f.sprite&&SP_NAMED[f.sprite])||npcSp(f)||null):null;
 /* v1.89.24: arena art with the ring in the middle distance — zoom in so the fighters' feet (80% down the stage) land on the canvas (fy = that spot in the art) */
 const BG_FIT={"bg_loy_ring.webp":{z:1.6,fy:.655}};
 const SP_FRAME=150,SP_LEN=SP_FRAME*8+200,FX_LEN=1250;
@@ -6375,6 +6387,9 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     const tier=spTier(s.f),T=SP_TIER[tier];
     if(sp.mv&&sp.mv.img){s.anim="special";const hi=SP_HIT[sp.mv.img]??5;s.sp={im:img(spriteFile(loyImg(s.f.id,sp.mv.img,s.f))),t0:now,tier,fr:T.fr,hold:T.hold,hi,len:T.fr*8+T.hold+200,hit:false,dodge:!!(sp.mv.dodge||sp.mv.noHit),col:SP_COL[s.f.id]||(s.f&&s.f.color)||"#ffd34a"};this.shake=sp.mv.dodge?6:tier===3?20:tier===2?16:14;if(tier>1){this.heat={tier,t0:now,side:sp.side,len:s.sp.len};}
       if(sp.mv.td){const o=s===this.A?this.B:this.A,P=s.sp,g=(TH_GRAB[sp.mv.img]??2);if(o&&o.gnd){o.throwT=now;o.slam=false;o.th={st:thStyle(s.f),grab:g*P.fr,imp:P.hi*P.fr,hide:!!TH_HIDE[sp.mv.img]};P.td={o,gap:TH_HIDE[sp.mv.img]?34:o.th.st==="slam"?70:88};}}return;}
+    if(sp.mv&&sp.mv.lite){const o=s===this.A?this.B:this.A,H=this.cv?this.cv.height:540,foot=H*.8,h=H*.5,col=(s.f&&s.f.color)||"#ffd34a";this.banner=null;
+      s.anim=(sp.w==="kick"||sp.w==="knee")?"knee":"punch";s.t0=now;s.flash=now;this.shake=7;
+      this.fx.push({x:s.x,y:foot-h*1.02,t0:now,txt:sp.name,big:true});if(o){this.fx.push({ring:1,x:o.x,y:foot-h*.5,t0:now+160,col});this.fx.push({burst:1,x:o.x,y:foot-h*.5,t0:now+160,col,n:10,sp:.7});}return;}
     if(tier>1)this.heat={tier,t0:now,side:sp.side,len:SUP.len};
     /* v1.91.67 (Man): a real suplex, animated in code from the thrower's own frames until a drawn sheet arrives —
        she closes in, clinches, arches back into a bridge and carries her opponent over her head, head-first into the mat */
@@ -7358,7 +7373,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.245";
+const VERSION="1.91.246";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -9576,7 +9591,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
   if(e.bell){AU.sfx("bell");U.caption=e.cap;}
   else if(e.tired){U.caption=e.cap;wait=1300;}
   else if(e.ev){const sd=sideOf(e,F);FS.play({...e,side:sd},now);if(e.sc&&typeof scPop==="function")scPop(e.sc);FS.burst&&FS.burst(e);if(e.ev==="skill"&&FS.skill)FS.skill(sd,e.skrow||0,e.skk,now);if(e.ev==="rage"&&FS.rage)FS.rage(sd,now);U.caption={text:comLine(e,F,U.rng),side:e.ev==="miss"?"":sd,heat:fightHeat(F)};
-    if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[`Here comes the finisher!! ${sp.name}!!`,`${n} unleashes ${sp.name}!! The whole crowd is on its feet!`,`That right there is ${sp.name}!! The real deal, folks!!`];
+    if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp&&sp.mv&&sp.mv.lite){FS.special(sp,F.round||1,now);AU.cheer(.6);U.spWait=900;}else if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[`Here comes the finisher!! ${sp.name}!!`,`${n} unleashes ${sp.name}!! The whole crowd is on its feet!`,`That right there is ${sp.name}!! The real deal, folks!!`];
       U.caption={text:R[Math.floor(U.rng()*R.length)],side:sp.side,heat:fightHeat(F)};AU.cheer(1);U.spWait=1900;}}
     if(e.ev==="hit"||e.ev==="counter"){AU.sfx(e.w||"punch");if(e.crit)AU.cheer(.8);}
     if(e.ev==="miss"){AU.sfx("miss");wait=1150;}
