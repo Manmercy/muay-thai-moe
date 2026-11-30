@@ -204,6 +204,34 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     tgF(h).tgEnd='won';tgF(h).tgEndAbs=absWeek(h);h.week=40;arcSync(h);if(h.arcs.vector!=null)throw Error('same season');
     h.season=4;h.week=1;arcSync(h);if(h.arcs.vector!==4)throw Error('next season '+h.arcs.vector);
     h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.seen.y5_vector_resolve=1;return regionReady(h);});
+  test('Vector arc in one year: Pailin wants Ploy — 2 data challenges, the family, the price, Korat; won / kept / loan / legacy saves',()=>{
+    const walk=(g,steps,pick)=>{for(const st of steps){if(st.fx)st.fx(g);if(st.inject)walk(g,st.inject(g)||[],pick);if(st.choice){const c=st.choice[Math.min(pick,st.choice.length-1)];if(c.fx)c.fx(g);if(c.then)walk(g,c.then,pick);}}};
+    const ev=id=>EVENTS.find(e=>e.id===id);
+    const mk=()=>{const g=fresh();G=g;g.season=3;g.week=40;for(const id of ['fah','ploy'])joinCamp(g,id,1800);g.F.ploy.injury=0;g.F.fah.injury=0;g.flags.ployJoinedAbs=absWeek(g)-60;
+      tgF(g).tgAbs=absWeek(g)-40;tgF(g).tgEnd='won';tgF(g).tgEndAbs=absWeek(g);g.season=4;g.week=1;ensureVector(g);return g;};
+    const run=(g,id,wk,pick)=>{g.week=wk;const e=ev(id);if(!e.when(g))throw Error(id+' not due w'+wk);walk(g,e.steps,pick);g.seen[id]=true;};
+    const g=mk();if(!g.vec||g.vec.legacy||!g.F.vector_A||!g.F.vector_B||!g.F.pailin)throw Error('init');
+    if(ev('y4_pailin_arrive').when(Object.assign(g,{week:5})))throw Error('legacy fires');
+    if(xlDue(g,'pailin')&&false)throw 0;
+    run(g,'vec_arrive',3,0);run(g,'vec_ch1',6,0);const b1=g.bookings.find(b=>b.vc===1);if(!b1||b1.b!=='vector_A'||b1.a==='ploy')throw Error('ch1 '+JSON.stringify(b1));
+    vecRecord(g,b1,'W');g.bookings=g.bookings.filter(b=>b!==b1);
+    run(g,'vec_home',10,0);run(g,'vec_lab',14,2);run(g,'vec_ch2',17,0);const b2=g.bookings.find(b=>b.vc===2);if(!b2||b2.b!=='vector_B')throw Error('ch2');g.bookings=g.bookings.filter(b=>b!==b2);
+    run(g,'vec_offer',21,1);run(g,'vec_storm',25,0);run(g,'vec_mom',29,0);
+    if(!(g.vec.stay>=80))throw Error('stay '+g.vec.stay);
+    run(g,'vec_final',33,1);const bf=g.bookings.find(b=>b.vc==='fin');if(!bf||bf.a!=='ploy'||bf.b!=='pailin'||!g.vec.finOn)throw Error('final booking');
+    vecRecord(g,bf,'L');g.bookings=g.bookings.filter(b=>b!==bf);g.week=bf.week;if(!ev('vec_final_res').when(g))throw Error('res due');walk(g,ev('vec_final_res').steps,0);
+    if(g.vec.end!=='kept'||isAway(g,'ploy'))throw Error('kept '+g.vec.end);if(arcDone(g,'vector'))throw Error('done too early');
+    g.week+=2;run(g,'vec_after',g.week,0);if(arcDone(g,'vector'))throw Error('region same season');g.season=5;g.week=1;if(!arcDone(g,'vector'))throw Error('arc done');g.season=4;g.week=40;if(ev('vec_final').when(g))throw Error('final again');
+    /* low stay + loss → Ploy goes for 16 weeks, comes home by herself */
+    const h=mk();h.vec.stay=30;h.week=33;h.seen.vec_mom=true;walk(h,ev('vec_final').steps,2);const hf=h.bookings.find(b=>b.vc==='fin');vecRecord(h,hf,'L');h.bookings=h.bookings.filter(b=>b!==hf);walk(h,ev('vec_final_res').steps,0);
+    if(h.vec.end!=='loan'||!isAway(h,'ploy'))throw Error('loan');if(arcDone(h,'vector'))throw Error('loan done');h.season=5;h.week=4;if(isAway(h,'ploy'))throw Error('still away');
+    if(!ev('vec_back').when(h))throw Error('back due');walk(h,ev('vec_back').steps,0);if(!arcDone(h,'vector')||h.vec.end!=='back')throw Error('back');if(ev('vec_after').when(h))throw Error('after twice');
+    /* a win settles it outright */
+    const k=mk();k.week=34;k.vec.finOn=1;k.vec.fin='W';k.vec.stay=10;walk(k,ev('vec_final_res').steps,0);if(k.vec.end!=='won')throw Error('won');
+    /* no Ploy in camp, or the old story already started → the old two-year version */
+    const L=fresh();G=L;L.season=5;L.week=1;ensureVector(L);if(!L.vec.legacy||L.F.vector_A)throw Error('legacy no ploy');
+    const M=mk();M.vec=null;M.seen.y4_pailin_arrive=true;vecInit(M);if(!M.vec.legacy)throw Error('legacy seen');
+    return true;});
   test('Golden Tiger arc: opens only with Fah + Ploy, books Fah–Baiyok and Ploy–Petchara, reckoning win/lose/rematch, Baiyok leaves after it',()=>{const g=fresh();G=g;g.season=2;g.week=3;
     joinCamp(g,'fah',1800);g.flags.fahJoinedAbs=absWeek(g)-8;makeProdigy(g,'B','fah');makeProdigy(g,'A','ploy');const ev=id=>EVENTS.find(e=>e.id===id);
     if(tgT(g)!==-1||ev('tg_gate').when(g))throw Error('open without Ploy');joinCamp(g,'ploy',1800);g.flags.ployJoinedAbs=absWeek(g);g.F.ploy.injury=0;

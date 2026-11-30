@@ -2493,18 +2493,18 @@ EVENTS.push(
 // Year 5 closes the main story. From year 6 Pailin returns every year (free mode) and her lines follow the year and the record.
 const vecRec=(G,s)=>((G.vecRec||{})[s==null?(G.season||1):s])||{w:0,l:0};
 const vecAll=G=>Object.values(G.vecRec||{}).reduce((a,r)=>({w:a.w+(r.w||0),l:a.l+(r.l||0)}),{w:0,l:0});
-const vecPick=(G,arr)=>arr[((G.season||1)-6)%arr.length];
+const vecPick=(G,arr)=>{const k=(G.season||1)-(G.arcs&&G.arcs.vector||1)-(vecLeg(G)?2:1);return arr[((k%arr.length)+arr.length)%arr.length];}; /* v1.91.249: counted from the arc, not the calendar */
 EVENTS.push(
- {id:"y4_pailin_arrive",pri:3,look:"fight",bg:"hall",when:G=>arcYear(G,"vector")===1&&G.week>=3&&!!G.F.pailin,steps:[
+ {id:"y4_pailin_arrive",pri:3,look:"fight",bg:"hall",when:G=>vecLeg(G)&&arcYear(G,"vector")===1&&G.week>=3&&!!G.F.pailin,steps:[
   {n:"nar",t:"รถตู้สีดำม่วงจากกรุงเทพฯ จอดหน้าเวทีจังหวัด ผู้หญิงในเสื้อคลุมดำก้าวลงมาก่อน ตามด้วยทีมงานที่ขนกล้องวิเคราะห์การชกลงจากรถ"},
   {n:"pailin",f:"happy",t:"ฉันชื่อไพลิน หัวหน้าค่ายเวกเตอร์ เราใช้วิทยาศาสตร์การกีฬาทุกขั้นตอน …แต่ตัวเลขไม่เคยขึ้นชกแทนใคร สุดท้ายก็ต้องมีคนกล้าขึ้นเวทีอยู่ดี"},
   {inject:G=>G.F.ploy&&G.F.ploy.met?[{n:"ploy",f:"surprised",t:"พี่ไพลิน… พี่เคยบอกว่าจะไม่กลับมาเชียงใหม่อีก"},{n:"pailin",f:"angry",t:"พี่กลับมาเพราะอยากรู้ว่าน้องสาวพี่โตขึ้นแค่ไหนแล้ว พลอย"}]:[{n:"kati",f:"angry",t:"ค่ายศิริชัยรับคำท้าค่ะ แต่นักมวยไม่ใช่หนูทดลองนะคะ"},{n:"pailin",f:"happy",t:"พูดแรงดีนี่ งั้นไว้พิสูจน์กันบนเวที"}]},
   {n:"nar",t:"ชื่อไพลินขึ้นในอันดับรุ่น A ภายในสัปดาห์เดียว และคำท้าฉบับแรกจากค่ายเวกเตอร์ก็ส่งมาถึงศิริชัย"}]},
- {id:"y4_pailin_sister",pri:2,look:"casual",bg:"river",when:G=>arcYear(G,"vector")===1&&G.week>=17&&G.seen.y4_pailin_arrive&&!!G.F.ploy?.met,steps:[
+ {id:"y4_pailin_sister",pri:2,look:"casual",bg:"river",when:G=>vecLeg(G)&&arcYear(G,"vector")===1&&G.week>=17&&G.seen.y4_pailin_arrive&&!!G.F.ploy?.met,steps:[
   {n:"nar",t:"พลอยเปิดรูปเก่าในโทรศัพท์ ในรูปไพลินวัยรุ่นกำลังพันผ้าพันมือให้น้องสาว ก่อนที่พี่สาวจะย้ายไปกรุงเทพฯ"},
   {n:"ploy",f:"sad",t:"พี่เคยยืนข้างมุมฉันทุกไฟต์ แต่พอมีค่ายใหญ่ พี่เริ่มพูดถึงคนเป็นตัวเลข …ฉันยังไม่รู้ว่าพี่เปลี่ยนไปจริง ๆ หรือแค่กลัวแพ้"},
   {choice:[{t:"ให้พลอยคุยกับพี่ด้วยตัวเอง",fx:G=>add(G,"ploy","trust",4),then:[{n:"ploy",f:"happy",t:"ใช่ เรื่องนี้ฉันต้องถามพี่เอง ไม่ใช่ให้ใครตัดสินแทน"}]},{t:"บอกว่าบนเวทีพลอยไม่ต้องเป็นเงาของพี่",fx:G=>add(G,"ploy","bond",4),then:[{n:"ploy",f:"angry",t:"ฉันจะชกแบบของฉัน ให้พี่เห็นกับตาเลย"}]}]}]},
- {id:"y4_pailin_warning",pri:2,look:"casual",bg:"camp",when:G=>arcYear(G,"vector")===1&&G.week>=34&&G.seen.y4_pailin_arrive,steps:[
+ {id:"y4_pailin_warning",pri:2,look:"casual",bg:"camp",when:G=>vecLeg(G)&&arcYear(G,"vector")===1&&G.week>=34&&G.seen.y4_pailin_arrive,steps:[
   {n:"nar",t:"ข่าวจากกรุงเทพฯ: ค่ายเวกเตอร์จะกลับมาปีหน้า พร้อมนักมวยที่ไพลินคัดเองจากค่ายต่างจังหวัด"},
   {n:"pailin",f:"angry",t:"ปีนี้ฉันมาดูฝีมือเฉย ๆ ปีหน้าไนท์กับเวกาจะมาด้วย แล้วค่อยมาดูกันว่าศิริชัยตามทันไหม"},
   {n:"kati",f:"angry",t:"ค่ายเราไม่หนีค่ะ ปีหน้าเจอกันบนเวที"}]}
@@ -2513,29 +2513,29 @@ EVENTS.push(
 // Year 5: Vector comes back with a full team. The technology is useful; the conflict is the
 // gym treating provincial fighters as test subjects. The arc resolves before the year ends.
 EVENTS.push(
- {id:"y5_vector_arrive",pri:3,look:"casual",bg:"camp",when:G=>arcYear(G,"vector")===2&&G.week>=3&&!!G.F.vector_A,steps:[
+ {id:"y5_vector_arrive",pri:3,look:"casual",bg:"camp",when:G=>vecLeg(G)&&arcYear(G,"vector")===2&&G.week>=3&&!!G.F.vector_A,steps:[
   {inject:G=>G.seen.y4_pailin_arrive?[{n:"nar",t:"ต้นปี ไพลินกลับมาตามที่ลั่นวาจาไว้ คราวนี้เธอเดินเข้าประตูค่ายศิริชัยเอง ข้างหลังมีผู้หญิงในชุดซ้อมสีดำม่วงถือแฟ้มหนาเดินตามมา"},{n:"pailin",f:"happy",t:"บอกแล้วว่าฉันจะกลับมา ปีนี้เวกเตอร์มาครบทีม"}]:[{n:"nar",t:"รถตู้สีดำม่วงจากกรุงเทพฯ จอดหน้าค่ายศิริชัย ผู้หญิงในเสื้อคลุมดำเดินนำทีมงานเข้ามา"},{n:"pailin",f:"happy",t:"ฉันชื่อไพลิน พี่สาวของพลอย และเป็นหัวหน้าค่ายเวกเตอร์ ปีนี้ฉันมาดูว่าค่ายศิริชัยชกได้แค่ไหน"}]},
   {n:"npc",who:"เมษา · แมวมองเวกเตอร์",t:"สวัสดีค่ะ ฉันเมษา อดีตนักมวยเวกเตอร์ ตอนนี้เป็นแมวมอง เราตระเวนหานักมวยต่างจังหวัดที่มีแวว เข้าโปรแกรมวิทยาศาสตร์การกีฬาของเรา ค่าเดินทางกับค่าตรวจร่างกายเราออกให้หมดค่ะ"},
   {n:"kati",f:"pout",t:"แต่ทำไมใบสมัครถึงเขียนว่า 'ผู้เข้าร่วมการทดลอง' ตัวใหญ่กว่าคำว่านักมวยล่ะคะ"},
   {n:"pailin",f:"angry",t:"ข้อมูลที่แม่นยำทำให้คนชกปลอดภัยขึ้น แต่จะแม่นได้ ก็ต้องมีคนยอมให้วัดทุกอย่าง"},
   {choice:[{t:"ขอดูสัญญาและสิทธิ์ของนักมวยก่อน",fx:G=>{add(G,"kati","trust",4);G.flags.vectorContract=1;},then:[{n:"npc",who:"เมษา",t:"…ได้ค่ะ จริง ๆ มีบางหน้าที่ฉันเองก็อยากให้คนอ่านเหมือนกัน"}]},{t:"บอกว่าค่ายเราตัดสินใจเอง ไม่ใช่หนูทดลอง",fx:G=>{add(G,"kati","bond",4);G.rep+=.5;},then:[{n:"kati",f:"happy",t:"หนูจะขึ้นเวทีในนามค่ายศิริชัยค่ะ"}]}]}]},
- {id:"y5_vector_fighters",pri:2,look:"fight",bg:"hall",when:G=>arcYear(G,"vector")===2&&G.week>=9&&!!G.F.vector_B,steps:[
+ {id:"y5_vector_fighters",pri:2,look:"fight",bg:"hall",when:G=>vecLeg(G)&&arcYear(G,"vector")===2&&G.week>=9&&!!G.F.vector_B,steps:[
   {n:"nar",t:"งานแถลงข่าวค่ายเวกเตอร์ เปิดตัวไนท์รุ่น A กับเวการุ่น B ทั้งคู่สวมเสื้อคลุมดำม่วง จอด้านหลังมีกราฟชีพจรวิ่งไม่หยุด"},
   {n:"npc",who:"ไนท์ · รุ่น A",t:"ฉันมาจากค่ายเล็ก ๆ ที่อุบล พอได้ใช้เครื่องวิเคราะห์ ฉันถึงเห็นข้อผิดพลาดที่ครูเก่าไม่เคยมีเวลาบอก"},
   {n:"npc",who:"เวกา · รุ่น B",t:"ฉันชอบข้อมูลนะ แต่เวลาเครื่องเตือนว่าควรพัก แล้วค่ายยังสั่งให้ซ้อมต่อ …ไม่มีใครดูตัวเลขนั้นเลย"},
   {n:"nar",t:"ชื่อทั้งสองขึ้นตารางชกปีนี้ และคำท้าจากค่ายเวกเตอร์ก็ส่งมาถึงศิริชัยอีกหลายฉบับ"}]},
- {id:"y5_vector_contract",pri:3,look:"casual",bg:"night",when:G=>arcYear(G,"vector")===2&&G.week>=18&&G.seen.y5_vector_arrive,steps:[
+ {id:"y5_vector_contract",pri:3,look:"casual",bg:"night",when:G=>vecLeg(G)&&arcYear(G,"vector")===2&&G.week>=18&&G.seen.y5_vector_arrive,steps:[
   {n:"nar",t:"เมษากลับมาพร้อมสัญญาฉบับใหม่ เธอวงปากกาแดงไว้ที่บรรทัดหนึ่ง: ค่ายเก็บข้อมูลร่างกายนักมวยต่อได้ แม้นักมวยจะถอนตัวไปแล้ว"},
   {n:"npc",who:"เมษา",t:"ฉันเคยคิดว่าพาเด็กต่างจังหวัดไปกรุงเทพฯ คือการช่วยเขา แต่บางคนถูกตัดชื่อทันทีที่ผลทดสอบออกมาไม่ดี …ฉันไม่อยากชวนใครอีก โดยไม่บอกเรื่องนี้"},
   {n:"pailin",f:"angry",t:"กฎนั่นฉันตั้งเอง ถ้ามันทำร้ายนักมวย ฉันก็ต้องเป็นคนแก้ …แต่อย่าคิดว่าฉันจะเลิกชกเพื่อชนะ"},
   {inject:G=>inCamp(G,"rin")?[{n:"rin",f:"angry",t:"ข้อมูลช่วยวางแผนชกได้จริงค่ะ แต่เจ้าของข้อมูลต้องเป็นนักมวย ไม่ใช่ค่าย"}]:[{n:"kati",f:"angry",t:"ร่างกายเป็นของคนชกค่ะ ไม่ใช่ของค่ายไหนทั้งนั้น"}]},
   {choice:[{t:"ให้เมษานำสัญญาไปแก้และให้นักมวยตัดสินใจเอง",fx:G=>{G.flags.vectorEthics=1;add(G,"rin","trust",5);},then:[{n:"npc",who:"เมษา",t:"ขอบคุณค่ะ ฉันจะเอาคำนี้ไปพูดกับหัวหน้าเอง"}]},{t:"เตือนนักมวยในจังหวัดให้รู้ข้อสัญญา",fx:G=>{G.flags.vectorEthics=2;G.rep+=1;},then:[{n:"kati",f:"angry",t:"ค่ายเราไม่ได้ห้ามใครไปไหนค่ะ แค่อยากให้ทุกคนรู้ก่อนว่ากำลังเซ็นอะไร"}]}]}]},
- {id:"y5_vector_challenge",pri:2,look:"casual",bg:"hall",when:G=>arcYear(G,"vector")===2&&G.week>=36&&G.seen.y5_vector_fighters,steps:[
+ {id:"y5_vector_challenge",pri:2,look:"casual",bg:"hall",when:G=>vecLeg(G)&&arcYear(G,"vector")===2&&G.week>=36&&G.seen.y5_vector_fighters,steps:[
   {n:"nar",t:"ปลายปี เวกเตอร์กลับมาที่เวทีจังหวัดพร้อมรายงานหนาเป็นปึก ไพลินประกาศว่าสถิติทำนายผลไฟต์ได้เกือบทุกไฟต์"},
   {n:"pailin",f:"happy",t:"เกือบทุกไฟต์นะ ส่วนที่ทำนายไม่ได้นั่นแหละ คือเหตุผลที่ฉันยังขึ้นชกเอง"},
   {n:"kati",f:"happy",t:"งั้นบนเวทีก็ยังมีเรื่องที่ตัวเลขไม่รู้ สินะคะ"},
   {inject:G=>G.h2h&&((G.h2h.vector_A||{}).w||(G.h2h.vector_B||{}).w)?[{n:"npc",who:"ไนท์",t:"ฉันแพ้พวกเธอมาแล้วครั้งหนึ่ง ตัวเลขไม่ได้บอกเลยว่าพวกเธอจะเปลี่ยนแผนกลางยกได้ขนาดนั้น"}]:[{n:"npc",who:"เวกา",t:"ถ้าได้เจอกันอีก ฉันอยากชกโดยไม่ต้องกลัวว่าผลตรวจหลังไฟต์จะตัดชื่อฉันออก"}]}]},
- {id:"y5_vector_resolve",pri:3,look:"casual",bg:"hall",when:G=>arcYear(G,"vector")===2&&G.week>=41&&G.seen.y5_vector_contract,steps:[
+ {id:"y5_vector_resolve",pri:3,look:"casual",bg:"hall",when:G=>vecLeg(G)&&arcYear(G,"vector")===2&&G.week>=41&&G.seen.y5_vector_contract,steps:[
   {n:"nar",t:"คืนก่อนศึกปลายปี เมษาติดป้ายใหม่ไว้ข้างมุมค่ายเวกเตอร์: 'นักมวยมีสิทธิ์หยุดตรวจ หยุดซ้อม และนำข้อมูลของตัวเองกลับบ้าน'"},
   {n:"npc",who:"เวกา",t:"พี่ไพลินฉีกสัญญาฉบับเก่าต่อหน้าทุกคนเลยค่ะ ตอนนี้พวกเราเลือกไฟต์กับวันพักเองได้แล้ว"},
   {n:"pailin",f:"sad",t:"ฉันเคยคิดว่าแค่ชนะ ทุกอย่างก็ถูกต้องเอง ที่จริงถ้าคนชกไม่มีสิทธิ์เลือก ต่อให้ข้อมูลดีแค่ไหนก็ถูกใช้ผิดทาง"},
@@ -2546,7 +2546,7 @@ EVENTS.push(
 
 // Year 6 onward (free mode): Pailin returns every year. Lines follow the year, last year's record and who is in camp.
 EVENTS.push(
- {id:"vector_annual_return",annual:true,pri:2,look:"casual",bg:"camp",when:G=>arcYear(G,"vector")>=3&&G.week>=5&&!!G.F.pailin,steps:[
+ {id:"vector_annual_return",annual:true,pri:2,look:"casual",bg:"camp",when:G=>vecPost(G)&&G.week>=5&&!!G.F.pailin,steps:[
   {inject:G=>{const y=G.season,last=vecRec(G,y-1),all=vecAll(G);
     const open=vecPick(G,[`ปีที่ ${y} รถตู้ดำม่วงคันเดิมจอดหน้าค่ายอีกครั้ง คราวนี้ไนท์กับเวกาลงจากรถก่อนทีมงาน ต่างคนต่างถือแผนซ้อมที่ตัวเองแก้เอง`,
       `ปีที่ ${y} ยังไม่ทันพ้นเดือนแรก ซองจดหมายสีดำม่วงก็มาวางอยู่หน้าประตูค่ายตามเคย ข้างในมีคำท้าลายมือไพลิน`,
@@ -2561,10 +2561,10 @@ EVENTS.push(
     out.push(inCamp(G,"ploy")?{n:"ploy",f:"happy",t:vecPick(G,["พี่มาเร็วกว่าปีที่แล้วอีกนะ","ปีนี้พี่ผมยาวขึ้น แต่หมัดคงยังหนักเหมือนเดิม","พี่ไพลิน ปีนี้กินข้าวกับค่ายเราก่อนค่อยท้าก็ได้","ฉันเตรียมสมุดเล่มใหม่ไว้จดมวยพี่แล้ว"])}
       :{n:"kati",f:"happy",t:vecPick(G,["รับคำท้าค่ะ แต่ขอให้ทุกคนได้พักตามแผนด้วยนะคะ","มาอีกแล้วเหรอคะ! …ดีค่ะ หนูก็รออยู่","ปีนี้ค่ายเราแข็งขึ้นเยอะนะคะ อย่าประมาท","ค่ายศิริชัยพร้อมเสมอค่ะ"])});
     return out;}}]},
- {id:"vector_annual_plan",annual:true,pri:2,look:"casual",bg:"hall",when:G=>arcYear(G,"vector")>=3&&G.week>=28&&!!G.F.vector_B,steps:[
+ {id:"vector_annual_plan",annual:true,pri:2,look:"casual",bg:"hall",when:G=>vecPost(G)&&G.week>=28&&!!G.F.vector_B,steps:[
   {inject:G=>[{n:"nar",t:vecPick(G,["ก่อนศึกกลางปี เวกเตอร์ส่งเทปไฟต์ของไนท์กับเวกามาให้ พร้อมขอดูแผนซ้อมของค่ายเราเป็นการแลกเปลี่ยน","ดร.วิรา นักวิจัยของเวกเตอร์ ส่งผลวิจัยการฟื้นตัวฉบับใหม่มาให้ค่ายศิริชัย พร้อมขอแลกข้อมูลซ้อม","เวกาแวะมาที่ค่ายคนเดียว ยื่นแฟ้มแผนซ้อมของเวกเตอร์ให้ แล้วขอดูแผนของเราบ้าง","ไนท์โทรมาตรง ๆ ว่าอยากแลกเทปไฟต์ก่อนศึกกลางปี ไพลินรู้แล้วและไม่ได้ห้าม"])}]},
   {choice:[{t:"แลกข้อมูลซ้อมโดยถามนักมวยก่อน",fx:G=>roster(G).forEach(f=>add(G,f.id,"trust",2)),then:[{inject:G=>inCamp(G,"rin")?[{n:"rin",f:"happy",t:"ข้อมูลที่ทุกฝ่ายยินยอม ใช้ได้จริงค่ะ"}]:[{n:"kati",f:"happy",t:"ทุกคนเลือกเองแล้วค่ะ แบบนี้สบายใจ"}]}]},{t:"เก็บแผนไว้ แล้วเจอกันบนเวที",fx:G=>roster(G).forEach(f=>add(G,f.id,"morale",4)),then:[{n:"npc",who:"ไนท์",t:"ดี ฉันก็อยากเห็นของจริงบนเวทีมากกว่า"}]}]}]},
- {id:"vector_annual_letter",annual:true,pri:1,look:"casual",bg:"night",when:G=>arcYear(G,"vector")>=3&&G.week>=46&&(G.seenY||{}).vector_annual_return===G.season,steps:[
+ {id:"vector_annual_letter",annual:true,pri:1,look:"casual",bg:"night",when:G=>vecPost(G)&&G.week>=46&&(G.seenY||{}).vector_annual_return===G.season,steps:[
   {inject:G=>{const r=vecRec(G),y=G.season;const body=r.w+r.l===0?"ปีนี้เราไม่ได้เจอกันบนเวทีเลย น่าเสียดาย ปีหน้าฉันจะส่งคำท้าให้เร็วกว่าเดิม"
      :r.w>r.l?`ปีนี้ศิริชัยชนะเวกเตอร์ ${r.w} ต่อ ${r.l} ฉันยอมรับ แต่ปีที่ ${y+1} ฉันจะกลับมาพร้อมแผนใหม่`
      :r.w<r.l?`ปีนี้เวกเตอร์ชนะ ${r.l} ต่อ ${r.w} อย่าเพิ่งหมดแรงล่ะ ปีที่ ${y+1} ฉันอยากเจอศิริชัยที่เก่งกว่านี้`
@@ -2572,7 +2572,7 @@ EVENTS.push(
     return [{n:"nar",t:"ปลายปี จดหมายซองดำม่วงมาถึงค่าย ลายมือคมกริบแบบที่ทุกคนจำได้"},{n:"pailin",f:"happy",t:body},
       ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",t:"พี่เขียนจดหมายยาวกว่าทุกปีอีกแล้ว …ปีหน้าฉันจะรอ"}]:[])];}}]}
 );
-function vectorFightScene(G,b){const op=G.F[b.b];if(arcYear(G,"vector")<1||!op||!op.lab)return null;G.seenY=G.seenY||{};
+function vectorFightScene(G,b){const op=G.F[b.b];if(arcYear(G,"vector")<1||!op||!op.lab||b.vc==="fin")return null;G.seenY=G.seenY||{};
   const key="vector_face_"+op.id,first=G.seenY[key]!==G.season;G.seenY[key]=G.season;const y=G.season||1,late=arcYear(G,"vector")>=3;
   if(op.id==="pailin")return [{n:"nar",t:first?(late?`ปีที่ ${y} ไพลินขึ้นเวทีในชุดดำม่วงตัวใหม่ เสียงคนดูดังขึ้นทันทีเพราะทุกคนรู้ว่าศึกนี้คือศึกประจำปี`:"ไพลินขึ้นเวทีในชุดดำม่วง เธอไม่มองจอวิเคราะห์เลย สายตาจ้องตรงมาที่มุมค่ายศิริชัย"):"ไพลินกลับมาท้าค่ายศิริชัยอีกครั้งในปีเดียวกัน รอยยิ้มดุ ๆ ยังเหมือนเดิม"},
     {n:"pailin",f:"angry",l:"fight",t:b.a==="ploy"?(first?(late?"พลอย ปีนี้พี่ไม่ออมมือให้เหมือนเดิม ขึ้นมา!":"พลอย อย่าหลบอยู่หลังชื่อค่าย แสดงมวยของเธอให้พี่เห็น!"):"คราวก่อนยังไม่พอ พี่อยากเห็นเธอชกอีก"):(first?(late?`ปีที่ ${y} แล้ว เธอยังไม่เบื่อแพ้ฉันอีกเหรอ …ล้อเล่น มาเลย!`:"ข้อมูลบอกว่าฉันชนะ แต่ฉันอยากเห็นด้วยตาตัวเอง"):"ไฟต์ที่แล้วฉันจดทุกจังหวะไว้แล้ว ขึ้นมา!")},
