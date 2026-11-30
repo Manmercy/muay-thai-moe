@@ -28823,5 +28823,15 @@
  "ใบหยกเดินขึ้นบันไดวัดบนดอย นับออกเสียงทุกขั้นตั้งแต่ขั้นแรก": "Baiyok climbs the stairs to the mountain temple, counting every step out loud from the first.",
  "สามร้อยสองขั้น": "Three Hundred and Two",
  "กาชามีการ์ดระดับ R แล้ว · สาวๆ ครูแดง นางตานี ใบหยก และไพลินมีการ์ดใหม่ ตั้งแต่เรื่องฮาๆ ไปจนถึงเรื่องผี · การ์ด SR บางใบมีภาพซ่อนรอเปิด": "The gacha now has R cards · The girls, Coach Daeng, Nang Tani, Baiyok and Pailin all get new cards, from silly to spooky · Some SR cards hide secret art to unlock",
- "การ์ดใหม่ 40 ใบ": "40 new cards"
+ "การ์ดใหม่ 40 ใบ": "40 new cards",
+ "<div class=\"onote mutt\">ชนะคู่อ่อนได้ชื่อเสียงน้อย</div>": "<div class=\"onote mutt\">Beating a weaker fighter earns little fame</div>",
+ "<div class=\"onote goldt\">★ ชนะได้โบนัสแต้ม/ชื่อเสียง</div>": "<div class=\"onote goldt\">★ Win for bonus points/fame</div>",
+ "</b></span><span><small>คู่ชก</small><b class=\"": "</b></span><span><small>Opponent</small><b class=\"",
+ "</b></span><span><small>ถ้าชนะ</small><b class=\"goldt\">+": "</b></span><span><small>If you win</small><b class=\"goldt\">+",
+ "\n       <div class=\"ostats\"><span><small>ค่าตัว</small><b>": "\n       <div class=\"ostats\"><span><small>Purse</small><b>",
+ "</div></div>\n       <div class=\"meta ometa\">สด.": "</div></div>\n       <div class=\"meta ometa\">Week ",
+ "\" aria-label=\"ปฏิเสธข้อเสนอนี้\">✕</button><div class=\"ohead\"><span class=\"vdot ": "\" aria-label=\"Decline this offer\">✕</button><div class=\"ohead\"><span class=\"vdot ",
+ "<div class=\"ostats bk-stats\"><span><small>ค่าตัว</small><b>": "<div class=\"ostats bk-stats\"><span><small>Purse</small><b>",
+ " ยก</div>": " rounds</div>",
+ "</div></div>\n       <div class=\"meta bk-meta\">สัปดาห์ ": "</div></div>\n       <div class=\"meta bk-meta\">Week "
 }
