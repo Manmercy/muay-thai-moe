@@ -31,7 +31,7 @@ const cupNames=(G,n)=>(G.cup.lineup&&G.cup.lineup[n]||[]).map(([a])=>G.F[a]&&G.F
 EVENTS.push(
  /* week 2 · the poster */
  {id:"cup_open",pri:4,look:"casual",bg:"market",when:G=>cupOn(G)&&G.week>=2&&!G.cup.round,steps:[
-  {n:"nar",t:"A huge vinyl banner goes up outside the market: 'Women's Team Muay Thai · District Chief's Cup · Edition 1 · Three to a team'."},
+  {n:"nar",t:"A huge vinyl banner goes up outside the market: 'Women's Team Muay Thai · District Chief's Cup · Three to a team'."},
   {n:"coach",t:"Three to a team, one bout each, two wins go through, three rounds to the cup. …Grandpa Chai once took a team to the final, back when I was young."},
   {n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out with two fighters in black trimmed with gold."},
   {n:"npc",who:"Boss Suea",t:"This cup's already booked for Golden Tiger! Captain Ploy and rising star Fah. Whoever the third is, we win anyway."},
@@ -81,7 +81,7 @@ function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.m
   return [{n:"nar",t:"District hall, the press call for the District Cup final. On the left, Sirichai's red sign, freshly painted by Kru Daeng. On the right, a life-size golden tiger."},
    {n:"npc",who:"Boss Suea",t:"Last year this camp had one fighter. Three this year is already an achievement. Don't get your hopes up for the cup."},
    {n:"ploy",f:"happy",t:"Boss, talk a little less. We're the ones getting in the ring."},
-   {n:"nar",t:"Ploy gets up from her chair more slowly than usual, one hand on the table edge as she stands. Fah glances at her knee, then quickly looks away."},
+   {n:"nar",t:"Ploy gets up from her chair more slowly than usual, one hand on the table edge as she stands. Fah glances at Ploy's knee, then quickly looks away."},
    {n:"fah",f:"angry",t:"I'm going to win. My way. And I'll dance when I win. Try and stop me!"},
    {n:"nar",t:"In the corner, Golden Tiger's head coach stands with his arms folded, noting something on his tablet every time Ploy moves her leg."},
    {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"angry",l:"casual",t:"…Ploy's left knee isn't taking full weight. If I can see it, that coach can too."}]:[{n:"kati",f:"sad",l:"casual",t:"Kru, is Ploy walking strangely, or am I imagining it?"}]},
@@ -148,7 +148,7 @@ EVENTS.push(
   {fx:G=>{G.seen.gl_fah_read=true;add(G,"fah","bond",3);add(G,"kati","bond",2);}}]},
  {id:"gl_green",pri:2,look:"casual",bg:"night",when:G=>glAt(G,25),steps:[
   {n:"nar",t:"The last envelope in the box has no stamp and no address. It's a draft, crossed out and rewritten three times."},
-  {n:"coach",t:"(Reading) 'To whoever sends the green-gold envelope every month: this camp is not for sale, whatever you offer. I'm old, but I can still count. I can count that you're offering more than a small camp is really worth.'"},
+  {n:"coach",t:"(Reading) 'To whoever sends the green-gold envelope every month: this camp is not for sale, whatever you offer. I'm old, but I can still count. What you're offering is more than a small camp is really worth.'"},
   {n:"coach",t:"(Reading) 'Someone who pays more than a thing is worth doesn't want the thing. He wants it gone.'"},
   {n:"nar",t:"Kru Daeng folds the letter slowly."},
   {n:"coach",t:"Green-gold envelopes… The year Grandpa was ill, someone really did send one every month. I thought it was some property company. He never said who."},
