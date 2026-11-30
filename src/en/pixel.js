@@ -557,7 +557,8 @@ const SPECIALS={
  ploy:[{img:"ploy_special",w:"punch",def:"Buffalo Swing",sk:"kr_thunder",when:e=>e.ev==="hit"&&e.w==="punch"&&e.crit,p:.6}],
  fah:[{img:"fah_special",w:"punch",def:"Thundering Sky Storm",sk:"f_hurricane",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&hp<50,p:.5}]};
 /* v1.91.243 (Man): Pailin has her own special-move sheet (drawn from her game sprite) — visual only, like the girls' */
-const SP_XTRA={pailin:[{img:"pailin_special",w:"punch",def:"Vector Counter",npc:1,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&e.crit,p:.45}]};
+const BY_SP=[{w:"kick",def:"White Lotus Moon Kick",npc:1,col:"#ffe07a",when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="kick"&&e.crit,p:.45}]; /* v1.91.244 (Man): Baiyok keeps her sprite — her special is drawn in code (aura, afterimages, speed lines) until a matching sheet is drawn */
+const SP_XTRA={pailin:[{img:"pailin_special",w:"punch",def:"Vector Counter",npc:1,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&e.crit,p:.45}],baiyok:BY_SP,baiyok_white:BY_SP};
 const spExtra=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||null):null;
 /* v1.89.24: arena art with the ring in the middle distance — zoom in so the fighters' feet (80% down the stage) land on the canvas (fy = that spot in the art) */
 const BG_FIT={"bg_loy_ring.webp":{z:1.6,fy:.655}};
@@ -638,7 +639,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     const mk=(f,side)=>({f,side,x:side==="A"?370:590,base:side==="A"?370:590,anim:"guard",t0:0,flash:0,down:0,ko:false,win:false});
     this.A=mk(fa,"A");this.B=mk(fb,"B");this.fx=[];this.shake=0;this.spR={A:-1,B:-1};this.spN={A:0,B:0};this.banner=null;
     for(const f of [fa,fb])if(f&&f.canon&&SPECIALS[f.id])SPECIALS[f.id].forEach(m=>m.img&&img(spriteFile(loyImg(f.id,m.img,f))));
-    for(const f of [fa,fb])if(f&&spExtra(f))spExtra(f).forEach(m=>img(spriteFile(m.img)));
+    for(const f of [fa,fb])if(f&&spExtra(f))spExtra(f).forEach(m=>m.img&&img(spriteFile(m.img)));
     for(const f of [fa,fb])if(f&&!f.canon){(f.spl||[]).forEach(m=>m.img&&img(spriteFile(m.img)));(f.phases||[]).forEach(P=>img(P.sprite+"_sheet.webp"));if(f.phases)this[f===fa?"A":"B"].f={...f,sprite:f.phases[0].sprite,blood:0};}},
   attach(cv){if(!cv)return;this.cv=cv;this.ctx=cv.getContext("2d");},
   play(e,now){const at=e.at||(e.ev==="counter"?(e.mside?e.mside:null):null);
@@ -684,7 +685,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(sp.mv&&sp.mv.code==="suplex"){const o=s===this.A?this.B:this.A;if(o){const dir=Math.sign(o.x-s.x)||1;s.anim="suplex";s.sx={t0:now,dir,ox:o.x,tier};{o.gnd=true;o.throwT=now;o.slam=false;o.thrownBy=tier;o.th={st:"suplex2",grab:SUP.grab,imp:SUP.imp,by:s};}this.shake=6;return;}}
     /* no drawn sheet for this move: the normal row, dressed up in code — aura, afterimages, speed lines, a dash and an impact ring */
     const kind=sp.kind||"atk",row=kind==="def"?"guard":kind==="rec"?"win":(sp.w==="kick"||sp.w==="knee")?"knee":"punch";
-    s.anim="fx";s.fx={t0:now,row,kind,col:sp.col||(kind==="def"?"#5ab0ff":kind==="rec"?"#4fe08a":(s.f&&s.f.color)||"#ffd34a"),hit:false};if(kind==="atk")s.x+=s.side==="A"?40:-40;this.shake=kind==="atk"?8:4;},
+    s.anim="fx";s.fx={t0:now,row,kind,col:sp.col||(sp.mv&&sp.mv.col)||(kind==="def"?"#5ab0ff":kind==="rec"?"#4fe08a":(s.f&&s.f.color)||"#ffd34a"),hit:false};if(kind==="atk")s.x+=s.side==="A"?40:-40;this.shake=kind==="atk"?8:4;},
   render(t){const S=FS;if(!S.cv||!S.cv.isConnected)return;const x=S.ctx,W=S.cv.width,H=S.cv.height;
     x.save();const sh=S.shake;if(sh>.3){x.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);S.shake*=.88;}
     if(S.bg&&S.bg.naturalWidth){const r=S.bg.naturalWidth/S.bg.naturalHeight,fit=BG_FIT[(S.bg.src||"").split("/").pop()];
