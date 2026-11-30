@@ -3666,3 +3666,888 @@ Object.assign(REGION,{
 /* v1.91.47 (playtest): styles go in as soon as the chapter loads — the underground board opened before the regional tab was visited showed full-size portraits */
 try{REGION.css();}catch(e){}
 
+/* v1.91.235 (Man): the four regional champions get as much to say as the five heroines — twenty more chats each, two more heart
+   scenes (closeness 30 and 85, around the 40/55/70 ones), seven chapters of their own (a lover, or a close friend at 60, while
+   she trains with us), four festivals and three anniversaries as a lover, and five more cards. Ships with region.js. */
+const rgdF=(G,c)=>G&&G.F&&G.F[c];
+const rgdIn=(G,c)=>!!G.region&&!!rgdF(G,c)&&rgdF(G,c).camp==="player"&&!isAway(G,c);
+const rgdL=(G,c)=>!!(G.region&&G.region.lov&&G.region.lov[c]!=null&&rgdF(G,c));
+const rgdLW=(G,c)=>rgdL(G,c)?gameWeek(G)-G.region.lov[c]:-1;
+const rgdGap=G=>gameWeek(G)-(G.rgdAbs??-99)>=2&&gameWeek(G)-(G.xlHeartAbs??-99)>=2;
+const rgdMark=G=>{G.rgdAbs=gameWeek(G);};
+const rgdS=c=>(f,t)=>({n:c,f,l:"casual",t});
+const rgdN=t=>({n:"nar",t});
+const rgdC=(c,t,n,then)=>({t,fx:G=>add(G,c,"bond",n),then});
+const rgdBond=(G,c,n)=>{add(G,c,"bond",n);return [{n:"nar",t:`Bond with ${G.F[c].name} +${n}`}];};
+const rgdYL=(G,c,a,b)=>rgdL(G,c)?a:b;
+const RGD_FEST_WK={sports:[25],loy:[27],newyear:[33],songkran:[48],salak:[20,8],kathin:[25,9],cny:[5,1]};
+const rgdFestWk=k=>{const w=RGD_FEST_WK[k];return w.length===1?w[0]:dateWeek(w[0],w[1]);};
+/* D = {chats, hearts:{30:fn,85:fn}, ms:[{bg,steps}], fest:[[key,bg,fn]], anniv:[[weeks,bg,fn]], cards:{id:card}} */
+function rgdRegister(c,D){
+  if(D.chats&&typeof CHAT!=="undefined"){CHAT[c]=CHAT[c]||[];CHAT[c].push(...D.chats);}
+  if(D.hearts&&typeof RG_HEART!=="undefined"){RG_HEART[c]=RG_HEART[c]||{};for(const k in D.hearts){const th=+k;RG_HEART[c][th]=G=>[{fx:rgdMark},...D.hearts[k](G),{inject:G2=>rgdBond(G2,c,3)}];if(!RG_HEART_AT.includes(th)){RG_HEART_AT.push(th);RG_HEART_AT.sort((a,b)=>a-b);}}}
+  (D.ms||[]).forEach((M,k)=>EVENTS.push({id:`rgd_${c}_ms_${k}`,look:"casual",bg:M.bg,pri:24,
+    when:G=>rgdIn(G,c)&&(rgdL(G,c)||(rgdF(G,c).bond||0)>=60)&&rgdGap(G)&&gameWeek(G)-((G.rgdMs||{})[c]??-99)>=7&&
+      (k===0||!!G.seen[`rgd_${c}_ms_${k-1}`])&&(!M.need||M.need(G)),
+    steps:[{fx:G=>{(G.rgdMs=G.rgdMs||{})[c]=gameWeek(G);rgdMark(G);}},{inject:G=>M.steps(G)},{inject:G=>rgdBond(G,c,3)}]}));
+  (D.fest||[]).forEach(([k,bg,S])=>EVENTS.push({id:`rgd_${c}_fest_${k}`,annual:true,look:"casual",bg,pri:29,
+    when:G=>{const w=rgdFestWk(k);return rgdL(G,c)&&rgdIn(G,c)&&!G.harem&&rgdLW(G,c)>=3&&G.week>=w&&G.week<=w+2&&G.rgdFestWk!==G.week+"_"+(G.season||1)&&rgdGap(G);},
+    steps:[{fx:G=>{rgdMark(G);G.rgdFestWk=G.week+"_"+(G.season||1);}},{inject:G=>S(G)},{inject:G=>rgdBond(G,c,2)}]}));
+  (D.anniv||[]).forEach(([n,bg,S])=>EVENTS.push({id:`rgd_${c}_ann_${n}`,look:"casual",bg,pri:31,
+    when:G=>rgdIn(G,c)&&rgdLW(G,c)>=n&&rgdLW(G,c)<=n+6&&rgdGap(G),
+    steps:[{fx:rgdMark},{inject:G=>S(G)},{inject:G=>rgdBond(G,c,3)}]}));
+  if(D.cards&&typeof CARDS!=="undefined")for(const k in D.cards)CARDS[k]=Object.assign({c,rg:1},D.cards[k]);}
+
+/* v1.91.235 (Man): ใบบัว — the girl who apologises before every elbow learns to take her own space:
+   her father's little camp, the tin-jok she embroiders slowly on purpose, the camera she hides from, her mother at the spa,
+   Kati and the Tha Sao line they share, and the erased line in her first letter. Northern speech (เจ้า · บ่ · เน้อ · จะใด). */
+{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t});
+rgdRegister(c,{
+ chats:[
+  {id:"bbd_sorry",x:[
+   ["Today Kati said I said 'sorry' seventeen times during sparring.",[["You count them?",1,"Kati counted… and then teased me about it all evening."],["You don't need to apologise to your sparring partner.",2,"I know. But my mouth always speaks before my head thinks."],["That's polite of you.",0,"…So polite that Kati laughed."]]],
+   ["At Dad's camp, if I did something wrong, Dad had to apologise to customers for me. So I always rushed to apologise before he had to.",[["You've been carrying things for your dad for a long time.",2,"…Yes. I only realised when you said it."],["Your dad probably didn't want you to think that way.",2,"Dad says so too, but it's stuck now."],["That's good manners.",0,"…Jao."]]],
+   ["Tomorrow I'll count how many times I apologise. If it's under ten, you owe me khao soi.",[["Deal",2,"It's a promise! I'll bite my lip all day."],["And if it's more than ten?",1,"…Then I'll treat. Either way we eat khao soi together."],["Count yourself.",0,"Okay…"]]]]},
+  {id:"bbd_camp",x:[
+   ["Dad called. There are only three kids left training at the camp back home. He wants to close it.",[["Do you want it to close?",2,"…I don't. But I don't live there anymore. I have no right to say."],["Three kids is still a camp.",2,"…Dad said that when I was the only kid in the camp."],["Maybe closing is fine.",0,"…Jao."]]],
+   ["Those three kids are the grandchildren of the somtam auntie outside the camp. I taught them their first kicks myself.",[["They must miss Teacher Bua.",2,"…Teacher Bua. No one's ever called me that."],["You still remember the kids.",1,"I remember every one. The littlest couldn't kick with his left at all."],["Are there many kids around there?",1,"Lots. But they all play video games."]]],
+   ["If I go back to teach once a month, will you think I'm abandoning this camp?",[["Not at all. You can have two homes.",2,"…Two homes. I'll remember that."],["If it doesn't affect training, go.",1,"It won't. I promise."],["I need to think about it.",0,"…Okay. I can wait."]]]]},
+  {id:"bbd_tinjok",x:[
+   ["I've done three rows of a new tin-jok cloth. Slower than usual.",[["Why slower?",1,"…I won't say."],["Who's it for?",2,"…It's a secret. Don't ask again."],["Embroidering it to sell?",0,"Not for sale."]]],
+   ["Grandma says a cloth for someone must only be embroidered while thinking of them, or the pattern won't be beautiful.",[["Then the pattern must be beautiful.",2,"…When you say that, I mess up a stitch."],["Your grandma says lovely things.",1,"Grandma is Tai Lue. She speaks in verse about everything."],["That's a bit superstitious.",0,"…It's not superstition. It's true."]]],
+   ["When this one's finished… nothing. Forget it.",[["I can wait until it's done.",2,"…You'll really wait? Then I'll keep embroidering slowly."],["Tell me.",1,"I'm not telling. It's not time yet."],["OK",0,""]]]]},
+  {id:"bbd_camera",x:[
+   ["A boxing magazine wants a cover shoot of the Northern champion. I really don't want to go.",[["If you don't want to, you can say no.",1,"…But Dad wants to see me on a cover."],["Scared of cameras?",2,"I'm afraid of being stared at. When I was little, someone photographed me crying after losing my first fight, and it got shared around the whole village."],["Go — you'll be famous.",0,"…I don't want to be famous."]]],
+   ["That photo is still on the neighbour's Facebook. I've asked him three times to delete it.",[["I'm sorry you went through that.",2,"…It's not your fault. But thank you for apologising for it."],["A crying kid photo is cute.",0,"…It's not cute."],["Want me to talk to that neighbour?",1,"No need. He deleted it… just today, after I told you. What a coincidence."]]],
+   ["If I really have to do it, can I be photographed while training, without looking at the camera?",[["Of course. Let's tell them together",2,"…Come with me, okay? I can't say it alone."],["Look at the camera for one shot",1,"Just one photo, okay?"],["Just do what they want.",0,"…Jao."]]]]},
+  {id:"bbd_mother",x:[
+   ["Mum called on her lunch break. The fake waterfall was louder than her voice.",[["Your mum works hard.",2,"Twenty years. Eight customers a day. Her hands are harder than my fists."],["Do you miss your mum?",2,"…I do. Mum hardly gets to come home."],["Which spa?",1,"In the old city. I can take you. Mum will do acupressure for free."]]],
+   ["I just learned Mum went to work at the spa because Dad's camp was in debt, since I was little.",[["Your mum probably didn't want you to feel guilty.",2,"…Yes. Mum said exactly that."],["Now you can help your mum.",2,"I send half my purse every month. Mum sends half of it back every month."],["Is the debt paid off?",1,"Only a little left. It'll be gone next year."]]],
+   ["Mum asked if your shoulders are stiff. She'll massage them.",[["I'd love a massage.",2,"…Mum says she'll prepare the best room. I'll come too."],["Your mum knows about me?",1,"I talk about you every time I call… I won't say what."],["No problem",0,"Mum will be hurt."]]]]},
+  {id:"bbd_kati",x:[
+   ["Kati and I are both Tha Sao, but Kati kicks faster and my elbows are tighter.",[["You complement each other perfectly.",2,"…Yes. Kati's grandpa and my dad used to say that too."],["Who's better?",0,"…No comment. Kati's reading the chat over my shoulder."],["Do you spar together often?",1,"Every morning. Kati gets up before me every day."]]],
+   ["Kati calls me Bua. I've never been anyone's big sister — I'm an only child.",[["You're a good big sister.",2,"…I'll try. Kati already asked me to braid her hair every morning."],["Do you like it?",1,"I do. It's like having another home."],["Kati's everyone's little sister.",1,"…Yes, but I'll think of it as special."]]],
+   ["If Kati and I fight each other in a big event, don't feel torn, okay? We've already agreed.",[["What did you agree?",1,"Fight all out, and no crying if you lose… I'll probably cry first."],["I'll watch every round.",2,"…Watch both of us, okay?"],["I hope you don't meet.",0,"…Jao."]]]]},
+  {id:"bbd_mist",x:[
+   ["Five a.m. The mist is so thick I can't see the ring. I've run three laps around the camp.",[["Don't run into a post.",1,"I already ran into one. A mango tree."],["Send me a photo of the mist",2,"…Sent. I'm in the photo too, but the mist hides my face."],["Is it cold?",1,"Cold, but I like it."]]],
+   ["At home, the mist rises off the rice fields every morning. Dad says the mist is the mountain's blanket.",[["Your dad's a poet.",2,"…Dad doesn't know he is. I'll tell him."],["Homesick?",1,"Just a little. There's mist here too."],["Mist comes from humidity.",0,"…You're not romantic at all."]]],
+   ["If the mist comes down again tomorrow, will you run with me?",[["Sure. See you at five",2,"…I'll wait by the mango tree. The one I ran into."],["Five's too early. Half past five.",1,"At half past five the mist will still be there."],["I'd rather sleep.",0,"…Jao."]]]]},
+  {id:"bbd_kammuang",x:[
+   ["Do you know what 'muan jai' means?",[["It means fun, right?",2,"Yes! You're good!"],["Does it mean dizzy?",0,"Haha, no. It means joyful."],["Teach me.",1,"Muan jai means a happy heart, a joyful heart."]]],
+   ["Another word today: 'khit toeng ha' means I miss you.",[["Khit toeng ha too.",2,"…When you speak Kham Mueang my face gets hot."],["It sounds sweeter than Central Thai.",1,"The language of my home is gentle."],["It's hard to remember.",0,"Remember slowly."]]],
+   ["If you speak Kham Mueang to Dad, he'll love you for sure.",[["Then I'll practise every day.",2,"…I'll teach you every day. One word a day."],["Your dad will laugh more than anything.",1,"He'll laugh, and then he'll love you."],["Is your dad scary?",1,"Dad's kind. He just has a stern face."]]]]},
+  {id:"bbd_khaosoi",x:[
+   ["The owner of my secret khao soi shop behind the market is closing down.",[["Let's eat there together before it closes",2,"…Let's go. I've booked the window table."],["Why is she stopping?",1,"Auntie's eighty. Her grandchildren are taking her to live in Bangkok."],["There are lots of other shops.",0,"…It's not the same."]]],
+   ["I asked Auntie for her curry paste recipe. She gave it to me, but said I have to pound it by hand — no machines.",[["You can pound it yourself, surely.",2,"Boxer's arms. Three hours of pounding and I won't be tired."],["Want help pounding?",2,"…Please help. Two of us is faster."],["Ready-made is easier.",0,"…No. Auntie would know."]]],
+   ["If I can make Auntie's khao soi, the secret shop will live on — in our camp kitchen.",[["A secret shop with the whole camp as customers.",2,"…Yes. Secret only within our camp."],["It has to be as good as Auntie's.",1,"I'll practise until it is."],["Make it often.",1,"Every other Sunday."]]]]},
+  {id:"bbd_elbow2",x:[
+   ["Today I countered with an elbow without apologising for the first time. My sparring partner was more surprised than I was.",[["I'm so proud of you.",2,"…Yes. I'm a little proud too."],["Did the elbow land clean?",1,"Full. But I secretly apologised in my head."],["Careful not to get hurt.",0,"It didn't hurt. We wore headguards."]]],
+   ["Kru Daeng says my elbows got faster because I don't hesitate anymore.",[["Hesitation is a half second lost.",2,"…The half second I spent apologising."],["Kru Daeng rarely praises.",1,"I've written it down."],["You really have improved.",1,"Thank you."]]],
+   ["Dad came up with the blooming-lotus elbow when he saw a lotus open… a lotus never apologises when it blooms.",[["That's a beautiful line.",2,"…I thought of it myself, while kicking the bag."],["A blooming lotus has to bloom.",1,""],["What does 'bua ban' mean?",0,"It means the lotus blooms."]]]]},
+  {id:"bbd_rain",x:[
+   ["It's been raining all day. I'm embroidering by the window. The rain sounds like Grandma's loom.",[["Send me the sound of the rain.",2,"…I recorded it and sent it. Three minutes. Don't skip."],["How far have you got?",1,"Row five… slow as always."],["If it rains, train indoors.",0,"Today's a rest day."]]],
+   ["When I was little and it rained, Dad's camp roof leaked. Dad and I caught the water in twelve basins.",[["Is the roof fixed now?",1,"Fixed. With my purse from my first fight."],["That sounds cosy.",2,"…It was. Dad told a story every time a drop fell."],["That sounds hard.",0,"It wasn't hard. It was fun."]]],
+   ["If Sirichai's roof ever leaks, I have twelve basins.",[["Then I'll trust the roof to you.",2,"…You can. I'll catch every drop."],["Let's hope it doesn't leak.",1,"I hope so too."],["Why bring them?",0,"…Just in case."]]]]},
+  {id:"bbd_letter",x:[
+   ["I still keep my first promise letter. The paper gets thinner every day.",[["Why is it getting thinner?",1,"…Because I keep erasing one line. Erased it many times."],["You read it every day?",2,"Not every day… on days I miss home."],["Throw it away.",0,"I won't throw it out."]]],
+   ["The line I erased — I wrote it at two a.m. and erased it at three.",[["What did it say?",1,"…I'm not telling yet."],["Two a.m. is the hour of truth.",2,"…Yes. But three a.m. is the hour of fear."],["Go to sleep early.",0,"…Jao."]]],
+   ["Someday I'll tell you what that line said. I promise.",[["I can wait forever.",2,"…You won't have to wait long."],["Tell me now.",0,"I can't."],["I really want to know.",1,"…Be patient, okay?"]]]]},
+  {id:"bbd_alms",x:[
+   ["I gave alms outside the camp this morning. The monk from my home village is ordained at a temple nearby.",[["What a coincidence.",1,"The monk remembered me. He asked if I'm still good at apologising."],["Let's give alms together tomorrow",2,"…I'll steam extra sticky rice."],["You're up early.",0,"I wake at five every day."]]],
+   ["The monk said people who apologise a lot are afraid they're taking up someone else's space.",[["You always have a place.",2,"…I'll remember."],["The monk's very direct.",1,"The monk boxed before he was ordained."],["That's deep.",1,"I thought about it all day."]]],
+   ["I wished that no one in this camp gets badly hurt… and one more, which I won't tell.",[["The second one must come true.",2,"…If it comes true, I'll tell you."],["Tell me.",0,"I won't tell."],["Wish for yourself sometimes.",2,"…The second one is for me."]]]]},
+  {id:"bbd_gloves",x:[
+   ["My first gloves were second-hand from the flea market — Dad bought them. The leather's all peeled and I still keep them.",[["Those gloves must have lots of stories.",2,"Twelve fights. Lost three, won nine."],["Buy a new pair to show your dad?",1,"Dad says the old pair is better."],["You can throw them out now.",0,"…I won't throw them out."]]],
+   ["Do you keep old things?",[["I keep everything that means something.",2,"…Could I be something meaningful you keep? Just kidding."],["Not really.",1,"Then I'll keep things for you."],["I keep receipts.",0,"Haha."]]],
+   ["The camp's new gloves — may I embroider small names on the wrists?",[["Sure, embroider the camp's name too",2,"…I'll embroider both names. Home's name and this camp's."],["Why embroider them?",1,"So they don't get lost… and because I want to."],["No need",0,"…Jao."]]]]},
+  /* when she is yours */
+  {id:"bbd_l1",need:G=>rgdL(G,c),x:[
+   ["I'm still not used to the word 'sweetheart'. Every time I say it my face gets hot.",[["No need to rush it.",2,"…Get used to it slowly, okay?"],["Say it a lot and you'll get used to it.",1,"Sweetheart, sweetheart, sweetheart… I'm not used to it. My face is even hotter."],["Then call it something else.",1,"…I'll keep calling you manager for now."]]],
+   ["Kati asked when I started liking you. I couldn't answer.",[["So when?",2,"…When you took Dad's notebook with both hands."],["Tell Kati it's a secret",1,"I said that, and Kati pestered me even more."],["You don't have to answer.",0,""]]],
+   ["Tonight I embroidered two rows — the fastest since I started.",[["Why faster?",2,"…Because now I'm not afraid that once it's done I'll have no reason to be near you."],["Don't embroider too late.",1,"Bed at eleven."],["Great job",0,"Thank you."]]]]},
+  {id:"bbd_l2",need:G=>rgdL(G,c),x:[
+   ["Dad's asking when I'll bring you home for dinner again. He's already fermenting naem.",[["Let's go this Saturday",2,"…I'll tell Dad right now."],["Your dad makes naem himself?",1,"Grandpa's recipe. Very sour."],["When I'm free.",0,"…Okay. Dad can wait."]]],
+   ["I like it when you call me Bua. Call me that a lot.",[["Bua",2,"…Jao."],["Blooming lotus",1,"No teasing!"],["Of course.",1,""]]],
+   ["I want one day where no one knows where we've gone. Just the two of us.",[["Let's go to Doi Inthanon",2,"…When the mist comes down, okay? I'll make a packed lunch."],["Go to the morning market quietly",1,"I know every stall at the market. Hard to keep it quiet."],["Everyone would find out anyway.",0,"…Jao."]]]]},
+  {id:"bbd_l3",need:G=>rgdL(G,c),x:[
+   ["Someone at the competition asked if I have a sweetheart. I said yes, and I didn't apologise.",[["Well done, Bua.",2,"…I've grown up."],["Why did he ask?",1,"He wanted my number. I said no."],["Why would you apologise?",0,"…Habit."]]],
+   ["If I do something you don't like, tell me straight, okay? I won't be angry.",[["You can tell me straight too.",2,"…I'll try. First: you stay up too late."],["Nothing so far.",1,"Strange. I thought there'd be something."],["OK",0,""]]],
+   ["That tin-jok cloth has three rows left.",[["No need to hurry.",2,"…I'm not hurrying anymore. But I'm not going slow to run away either."],["Who's it for when it's done?",1,"You're still asking! …You already know."],["Finish it soon.",0,""]]]]},
+  {id:"bbd_l4",need:G=>rgdL(G,c),x:[
+   ["I can massage your shoulders the way Mum taught me now. She sent me tutorial clips.",[["One session tonight, please.",2,"…Sit outside your room, okay? I'll come after my shower."],["She teaches you by video?",1,"Mum demonstrates on a teddy bear."],["No need",0,"…Mum will be disappointed."]]],
+   ["Mum says stiff shoulders belong to people who carry other people's worries — like me and Dad.",[["Then we take turns massaging.",2,"…Take turns carrying, take turns massaging."],["Your mum is very wise.",1,"Mum reads people from their shoulders."],["Stiff shoulders come from sitting too long.",0,"…Not romantic again."]]],
+   ["One day I want to bring Mum to watch me fight at a big stadium. She's never come — she always has to work.",[["Book your mum a front-row seat",2,"…Next to you, okay? So she has someone to talk to."],["Get your mum a day off too.",2,"Mum says she'll take that day off herself."],["She could watch the live.",0,"…It's not the same."]]]]},
+  {id:"bbd_l5",need:G=>rgdL(G,c),x:[
+   ["Kati secretly asked me if we'll get married. I spilled hot water.",[["Was it hot?",1,"Hot… the water and my face."],["What did you answer?",2,"…I said it isn't time yet. But I was smiling when I said it."],["Kati's good at teasing.",1,"Kati teases everyone, but she teases me the hardest."]]],
+   ["In the North, if you want to ask for someone's hand, you first have a wrist-tying ceremony with her elders… I'm just mentioning it.",[["Noted.",2,"…Don't write it down! I'm just mentioning it."],["Your grandma will tie it for sure.",1,"Grandma already has cotton thread ready. I don't know who it's for."],["Why are you telling me?",0,"…It's nothing."]]],
+   ["Never mind. Let's go train. My face is so red Kru Daeng asked if I have a fever.",[["Go on, red-face.",2,"…You're red too. I can see it."],["Is it a real fever?",1,"Love fever."],["Go train.",0,""]]]]},
+  {id:"bbd_l6",need:G=>rgdL(G,c),x:[
+   ["Today it's been one year since I moved here, and I didn't apologise to anyone all day.",[["Let's celebrate.",2,"…Let's celebrate with Auntie's khao soi recipe. I can make it now."],["You counted?",1,"Kati counted for me. Kati gives up."],["Great job",1,"Thank you… no — thank you for being here."]]],
+   ["I just realised I apologise so much because I thought I didn't deserve to get anything easily.",[["You deserve every good thing.",2,"…You're too direct. I wasn't ready for that."],["And what do you think now?",2,"Now I think: once you have something, take good care of it."],["Who taught you that?",0,"Nobody taught me. I thought it myself."]]],
+   ["Khit toeng ha.",[["Khit toeng ha too.",2,"…Your Kham Mueang is getting clearer. I'm proud."],["I'm right in the next room.",1,"You can miss someone in the next room too."],["Go to sleep",0,"…Jao."]]]]},
+  /* things that happen */
+  {id:"bbd_vs_kati",need:G=>{const L=(G.cal||[]).filter(x=>(x.a==="kati"&&x.b===c)||(x.a===c&&x.b==="kati"));const x=L[L.length-1];return !!x&&gameWeek(G)-(x.absWeek||0)<=2;},rep:12,x:[
+   ["Kati and I just fought each other. We both cried in the locker room.",[["Why were you crying?",1,"…Because we were happy the other one had got better. Sounds strange?"],["It's not strange at all.",2,"…You always understand."],["Who won?",0,"It doesn't matter."]]],
+   ["Kati said my elbows didn't hesitate at all today. She's prouder of me than of herself.",[["That's a good little sister.",2,"…Little sister."],["Kati's right.",1,"I didn't apologise when I countered with my elbow, either."],["And what did you say?",1,"I said Kati's kicks were so fast I couldn't see them."]]],
+   ["Kati's grandpa and my dad would be smiling if they saw this fight.",[["Your dad's watching for sure.",2,"Dad watched the live and called me crying… this whole family cries easily."],["And Grandpa Chai too.",2,"…Jao."],["Probably",0,""]]]]},
+  {id:"bbd_moved",need:G=>rgdIn(G,c)&&!!G.region.joined&&G.region.joined[c]!=null&&gameWeek(G)-(+G.region.joined[c]||gameWeek(G))<=6,x:[
+   ["My first night at this camp, I fell asleep to people laughing in the next room.",[["Must be Fah and Ploy's room.",1,"…Yes. They played cards until one in the morning."],["Too noisy?",0,"It wasn't loud. It was fun."],["It's never quiet here.",2,"…I like it this way. Home is too quiet."]]],
+   ["I got up and washed last night's dishes before anyone else. Auntie Daeng chased me off to training.",[["You don't have to carry everything alone here.",2,"…I have to learn. Learn to let other people help."],["Auntie Daeng guards her kitchen.",1,"Auntie Daeng says washing up is the job of whoever loses at cards."],["So hardworking.",0,""]]],
+   ["I sent Dad a photo of my room. He says it's tidier than at home.",[["Because you don't have much stuff yet.",1,"…It'll fill up soon."],["Your dad must be happy.",2,"Dad says he's glad I have another place to come home to."],["Send me a photo too.",1,"Sent."]]]]}],
+ hearts:{
+  30:G=>[N("Heavy rain at night. Baibua runs out through the downpour to bring in the washing behind the camp and comes back soaked, arms full of everyone's training clothes."),{...N("Not one of them is hers."),bg:"camp_rain"},
+   B("flustered","Sorry! I got the floor wet, sorry, sorry!"),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"Stop apologising for a second and go dry off\"",3,[B("sad","…I've apologised so much I'm used to it. Since I was little — if I don't apologise first, I'm afraid people will think I shouldn't be here."),B("flustered","You told me to stop… I'll try to stop for one minute.")]),
+    C("Grab a towel and drape it over her head",3,[N("Baibua goes completely still. From under the towel comes a small voice."),B("flustered","…Th— thank you. I almost said sorry again.")])]},
+   B("happy","Everyone's clothes are dry now… only mine is wet. It's fine, I'm used to it."),
+   N("That night, Baibua's pink training shirt hangs in the middle of the line, between Kati's shirt and yours.")],
+  85:G=>[{...N("Sunday night. Baibua hands you a sheet folded in four — the first promise letter she wrote when she decided to move here. The paper is so thin the light shines through."),bg:"dorm_room"},
+   B("sad","The line I erased… today I'll tell you."),
+   N("She holds the paper up to the light. The pencil, erased many times, is still just legible: 'I want to stay here, because here there's someone I want to see me when I'm not apologising.'"),
+   B("flustered","I erased it because I was afraid writing it would look selfish… wanting a place of my own like this."),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"Write it back in. In big letters\"",4,[N("Baibua picks up a ballpoint pen, not a pencil, and writes the same sentence over the erased marks, pressing so hard the paper nearly tears."),B("happy","…A pen can't be erased anymore.")]),
+    C("\"I saw it already — the first time you countered with your elbow without apologising\"",4,[B("flustered","…You remember that?"),B("happy","Then I don't need to rewrite it. It's already come true.")])]}]},
+ ms:[
+  {bg:"camp",steps:G=>[N("Monday morning sparring. Baibua lands a full-power counter elbow on Kati's guard, then immediately bows her head."),B("flustered","Sorry! Does it hurt? Sorry, sorry!"),
+   K("pout","Bua! That's the eighteenth time! Are you going to apologise to your opponent in a real fight too?"),
+   B("sad","…Sorr— no. I didn't mean it. My mouth says it by itself."),
+   N("Kru Daeng turns to you, as if waiting to see what the manager will say."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("\"Change the word. Every time you want to say sorry, say thank you instead\"",4,[B("flustered","Thank you… for getting hit by my elbow?"),K("happy","Thank you for sparring with me, see? I like it this way!"),N("Next round Baibua mutters 'thank you' after every counter elbow. The whole camp laughs, but her elbows get so fast Kati has to back off.")]),
+    C("\"You can apologise — after the bell, not during the round\"",3,[B("pout","…After the bell. I'll save my apologies for the end."),N("At the end of the round Baibua walks over to Kati, opens her mouth to apologise, stops, and laughs instead."),K("happy","See! You don't have to apologise!")])]},
+   B("happy",rgdYL(G,c,"Today I only apologised five times… so you owe me khao soi, as promised.","Today I only apologised five times… Kati counted."))]},
+  {bg:"camp_buatasao",steps:G=>[N("Baibua takes you back to her father's little camp at home. The wooden sign 'Bua Tha Sao Camp' is peeling; one side of the ring ropes sags."),
+   N("Three kids wait on the edge of the ring. The littlest hugs an adult-sized glove to his chest."),
+   {n:"npc",who:"Baibua's father",t:"These three come every Saturday. I can't teach anymore — my knee won't let me… it's time to close this camp, dear."},
+   B("sad","…Dad, I grew up in this camp. I threw my first kick right in that corner."),
+   N("The littlest kid gets up wearing one glove, kicks left at the air and lands on his bottom."),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"Could Bua come back to teach once a month? Sirichai will send equipment\"",4,[{n:"npc",who:"Baibua's father",t:"…My daughter got a new camp without leaving the old one. First time I've heard anyone say that."},B("flustered","Every first Saturday of the month. I promise.")]),
+    C("Hand Baibua the gloves and step back so she can teach",4,[N("Baibua kneels beside the littlest kid and adjusts his legs into stance bit by bit. Not one apology — only 'well done'."),{n:"npc",who:"Baibua's father",t:"…She teaches just like her mother. That calm."}])]},
+   B("happy","The Bua Tha Sao sign stays… and I'll repaint it too.")]},
+  {bg:"dorm_room",steps:G=>[N("Months pass. The tin-jok Baibua is embroidering is still only half done, folded in a basket by her bed."),
+   K("pout","(whispering) Bua embroiders that cloth slowly on purpose. I've seen her unpick the thread at night!"),
+   N("That night you knock on Baibua's door. She really is unpicking the row she just finished."),
+   B("sad","…Kati told on me, didn't she."),
+   B("sad","Grandma says a cloth embroidered for someone must be given once it's finished. And I'm afraid that once I give it, I won't have a reason to stay near that person anymore."),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"You don't need a reason to be close to someone\"",4,[B("flustered","…No reason needed."),N("Baibua sets the needle down, then rethreads the row she unpicked, stitch by stitch. Slowly — but not slow out of fear.")]),
+    C("Sit down beside her and hold the embroidery hoop",4,[N("You embroider together until midnight. She teaches you one stitch — the most crooked in the whole cloth."),B("happy","I'm not unpicking this stitch. It has to stay in this cloth.")])]},
+   B("happy",rgdYL(G,c,"It'll be finished… and I'll embroider the next one for the same person.","It'll be finished… and I'll give it to the one who should have it."))]},
+  {bg:"tvstudio",steps:G=>[N("A boxing magazine cover shoot. Blinding flashes. The photographer tells her 'look at the camera, smile a little' for the tenth time."),
+   B("sad","…I can't look at it. Every time I see a lens, I see the picture of me crying when I was ten."),
+   N("Baibua stands frozen in the middle of the white backdrop, gripping her gloves so hard her knuckles go pale."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Ask the photographer to put on music and let her hit pads with you instead",4,[N("You hold the pads. Baibua strikes to the beat and forgets the camera within three minutes. The shutter never stops."),N("The cover shot catches her mid-elbow, eyes on the pad, a small smile on her lips."),B("flustered","…That's me? I didn't know I smile when I fight.")]),
+    C("\"Look at me instead of the camera. I'm right behind the photographer\"",4,[N("Baibua looks past the photographer's shoulder, meets your eyes, and her shoulders slowly drop."),N("The cover shot is her looking straight out — not smiling widely, but no longer looking away."),B("flustered","…Everyone who buys the magazine will see me looking at you.")])]},
+   B("happy","Dad bought ten copies and gave them out to the whole village… including that neighbour.")]},
+  {bg:"market_morning",steps:G=>[N("A small spa in the old city, smelling of lemongrass and massage oil. Baibua's mother has just finished her eighth customer of the day."),
+   {n:"npc",who:"Baibua's mother",t:"You're here, dear… so this is the manager. Shoulders as stiff as you said."},
+   N("While massaging your shoulder, her mother tells a story Baibua has never heard."),
+   {n:"npc",who:"Baibua's mother",t:"When your father's camp was in debt, I sold the gold necklace your grandmother gave me at my wedding and came to work here. I never told you because I was afraid you'd spend your whole life apologising to me."},
+   B("sad","…Mum, I—"),
+   {n:"npc",who:"Baibua's mother",t:"Don't apologise. I chose this. I wanted you to fight in the place your father built."},
+   {n:"nar",t:"Baibua turns to you, eyes brimming.",choice:[
+    C("\"Tell your mum what you want to say instead of sorry\"",4,[B("flustered","…Thank you, Mum. Thank you for choosing me."),N("Baibua's mother stops kneading your shoulder and hugs her daughter, massage oil and all.")]),
+    C("\"Next fight, Mum gets a front-row seat\"",4,[{n:"npc",who:"Baibua's mother",t:"…I'll take leave three days ahead."},B("happy","That necklace — I'll buy it back for Mum with my purse from that fight.")])]},
+   B("happy","Is your shoulder less stiff now…? Mum says it's only a little less stiff than mine.")]},
+  {bg:"tasao_shrine",steps:G=>[N("The Tha Sao boxing masters' shrine in Uttaradit. Kati and Baibua pay respects together while you wait on the steps."),
+   N("The shrine keeper shows you an old black-and-white photo: two young men with arms around each other in front of a wooden ring."),
+   K("surprised","That's Grandpa! Grandpa Chai when he was young! And the man next to him is…"),B("surprised","…That's my dad. Dad at twenty."),
+   {n:"npc",who:"Shrine keeper",t:"These two trained under the same teacher, sparred every morning, then set up camps in different provinces. They promised their children would fight each other one day."},
+   K("happy","Then Bua and I have kept Grandpa's promise!"),
+   {n:"nar",t:"They both turn to look at you.",choice:[
+    C("\"Take a photo in the same pose as Grandpa and Dad?\"",4,[N("Kati and Baibua put their arms around each other in front of the shrine, in the same pose as the old photo. Kati grins; Baibua smiles shyly but doesn't hide from the lens."),B("happy","I'll send this photo to Dad… I'm not hiding from the camera anymore.")]),
+    C("\"Two Tha Sao lines in one camp\"",4,[K("happy","You're officially my big sister now, Bua!"),B("flustered","…Okay. Officially sisters.")])]},
+   B("happy","Dad and Grandpa Chai never saw each other again after they split… but today their grandchildren are in the same camp.")]},
+  {bg:"night_north",steps:G=>[N("A big fight at the Chiang Mai stadium. Baibua wears pink shorts embroidered at the hem with two small names: 'Bua Tha Sao' and 'Sirichai'."),
+   N("In the front row sit her father, her mother and her Tai Lue grandmother. Her mother wears a new gold necklace."),
+   N("Round three: Baibua lands her blooming-lotus elbow straight through her opponent's guard. No hesitation, no apology. The opponent drops; the referee counts."),
+   B("happy","(raising her hand in victory, then turning to her corner) …Thank you!"),
+   N("After the fight, in the locker room, Baibua hands you the tin-jok cloth, every row finished — a lotus rising above the water, one crooked stitch in the middle."),
+   B("flustered",rgdYL(G,c,"It's finished. I'm giving it to the one I want to be near, without needing a reason.","It's finished. I'm giving it to the one who made me stop apologising for being here.")),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"Thank you, Bua\"",5,[B("happy","…You said my words. Thank you instead of sorry.")]),
+    C("Tie it around your wrist, beside the small one she wove before",5,[B("flustered","…That's two now. I'll embroider the next one faster.")])]},
+   B("happy","I don't apologise anymore. I say thank you instead… thank you for letting me have a place of my own."),N("(All seven chapters of Baibua's story are complete)")]}],
+ fest:[
+  ["sports","sportsday",G=>[N("District sports day. Sirichai Camp is the pink cheer squad, and Kati drags Baibua to the very front to hold the sign."),
+   B("flustered","I've never cheered loudly for anyone… at Dad's camp it was only me and Dad. There was no one to cheer for."),
+   {n:"nar",t:"Pink's relay team is about to lose.",choice:[
+    C("Cheer beside her as loud as you can",4,[N("Baibua watches you shout yourself hoarse, then shouts along in Kham Mueang — 'Su su nae!' — so loud the whole field turns."),B("happy","…I shouted! So much fun!")]),
+    C("Let her run the last leg instead",4,[N("Baibua runs the last leg, passes green on the final bend — then turns and bows an apology to the runner she passed."),K("happy","Bua! You won, you don't need to apologise!"),B("flustered","…Habit.")])]}]],
+  ["salak","temple",G=>[N("The Salak festival at the temple near camp. Baibua weaves a small bamboo basket and fills it with rice, sweets and one small piece of tin-jok cloth."),
+   B("happy","In the North we offer salak baskets to those who've passed… this one's for my grandfather. I never met him."),
+   B("sad","But this year I want to add another name too — Grandpa Chai, Kati's grandfather, the one who made this camp."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Help write Grandpa Chai's name in your own hand",4,[N("The monk draws Baibua's lot and reads the two names on the basket slowly aloud. Kati stands behind, eyes brimming."),B("happy","…Two grandfathers fed by the same granddaughter now.")]),
+    C("Invite Kati to make the offering together",4,[K("sad","…Bua, I didn't know you could do that in the North."),B("happy","Of course. Your grandfather is like my grandfather too.")])]}]],
+  ["newyear","newyear",G=>[N("New Year's Eve. Baibua carries two thick blankets up to the camp roof to watch the fireworks."),
+   B("happy","Every year Dad and I watch the fireworks from the roof of our camp. This year I called to tell him I'd watch here."),
+   B("flustered","Dad said, 'Good. Next year bring them home to watch too.' …He means you."),
+   {n:"nar",t:"Three… two… one…",choice:[
+    C("Share one blanket",4,[N("Baibua inches closer little by little until your shoulders touch as the first firework bursts."),B("happy","…The first New Year I haven't been cold at all.")]),
+    C("\"Next year let's watch them at your home\"",4,[B("flustered","…Dad will be fermenting naem all year for that."),B("happy","It's a promise, okay? Next New Year, on the roof of Bua Tha Sao Camp.")])]}]],
+  ["songkran","songkran",G=>[N("Northern New Year. Baibua takes you home to pay respects to her parents. A bowl of som poi water waits on the wooden table."),
+   {n:"npc",who:"Baibua's father",t:"You're doing the dam hua for me too…? I'm not your father, you know."},B("flustered","Dad!"),
+   {n:"npc",who:"Baibua's mother",t:"(laughing) Let him do the dam hua. He'll have to do it next year anyway."},
+   {n:"nar",t:"Baibua's father holds out his hands, waiting.",choice:[
+    C("Pour the som poi water over his hands and say a blessing in Kham Mueang",4,[N("You get two Northern words wrong. Her father laughs so hard he spills the som poi water, then ties a cotton thread around your wrist."),{n:"npc",who:"Baibua's father",t:"…Keep practising. My daughter's a good teacher."}]),
+    C("Pour the water and thank him for building the camp Bua grew up in",4,[{n:"npc",who:"Baibua's father",t:"…My camp is small, but my daughter's bigger than the camp."},N("Her father ties a cotton thread around your wrist, the same knot he ties for his daughter every year.")])]},
+   B("happy","Don't cut that thread, okay? Let it break on its own — that's how the blessing works.")]]],
+ anniv:[
+  [13,"camp",G=>[N("Exactly three months. Baibua hands you a small cloth pouch; inside is a handkerchief embroidered with a single lotus bud."),
+   B("flustered","A bud… at three months it's still a bud. I'll embroider one for you every three months, and the flower will slowly open."),
+   B("happy","I embroidered this one really fast. Two nights. Because I'm not afraid of it being finished anymore.")]],
+  [26,"kitchen",G=>[N("Half a year. Baibua cooks the secret shop's khao soi recipe for the whole camp, pounding the curry paste herself for three hours."),
+   B("happy","The auntie who owns the recipe video-called to taste through the screen. She says it's ninety percent the same."),
+   {n:"nar",t:"How does the khao soi taste?",choice:[
+    C("\"The other ten percent is Bua's own taste\"",4,[B("flustered","…You get better with words every day. I have to be careful now.")]),
+    C("Finish the bowl and ask for another",3,[B("happy","You can have more! I made a big pot — enough for the whole camp and two bowls for you.")])]}]],
+  [52,"river",G=>[N("One year. Baibua takes you to the Ping river landing behind the camp — the same spot where she once borrowed the neighbour's raft to pole."),
+   N("She hands you a fourth handkerchief, embroidered with a lotus in full bloom."),
+   B("happy","Three months, six months, nine months, a year… it's bloomed."),
+   B("flustered","Next year I'll start a new flower. After the lotus blooms there's a seed pod, and the pod has seeds… I mean the fabric pattern, okay!"),
+   {n:"nar",t:"What do you say?",choice:[C("\"Just a fabric pattern is fine. Keep every one\"",4,[B("happy","…Every one, okay? That's a promise.")]),C("\"Next year let's release lanterns at your home\"",4,[B("flustered","…Yi Peng next year at home. Dad will get two lanterns ready.")])]}]]],
+ cards:{
+  rgd_bb_n:{r:"N",t:"Thank You Instead of Sorry",hint:"Read Baibua's first chapter",bg:"camp",need:G=>!!G.seen.rgd_baibua_ms_0,steps:[N("A small paper note taped to Baibua's heavy bag, in Kati's handwriting: 'Sorry = 0 times / Thank you = unlimited'"),B("flustered","Kati wrote it… I don't dare take it down."),B("happy","Today I said thank you twenty-three times and sorry once… and that one time I really did step on Auntie Daeng's foot.")]},
+  rgd_bb_r1:{r:"R",t:"Bua Tha Sao Camp",hint:"Return to Baibua's father's little camp",bg:"camp_buatasao",need:G=>!!G.seen.rgd_baibua_ms_1,steps:[N("The wooden sign 'Bua Tha Sao Camp', freshly painted pink. Ropes taut on all four sides. Seven kids lined up for the first Saturday of the month."),B("happy","From three kids to seven… and the littlest one can kick with her left now.")]},
+  rgd_bb_r2:{r:"R",t:"The Cover That Doesn't Look Away",hint:"Baibua shoots a magazine cover",bg:"tvstudio",need:G=>!!G.seen.rgd_baibua_ms_3,steps:[N("Boxing magazines lined up at the market stall. On the cover, Baibua in pink — not smiling widely, but not looking away from anyone."),B("flustered","…Whenever I pass this stall I look at the ground. But the girl on the cover doesn't anymore.")]},
+  rgd_bb_sr:{r:"SR",t:"Two Tha Sao Lines",hint:"Baibua and Kati at the Tha Sao shrine",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("Two photos side by side on the shelf in Baibua's room: an old black-and-white one of two young men with arms around each other, and a new colour one of two girls in the same pose."),K("happy","Fifty years later — the exact same pose!"),B("happy","…This time I didn't hide from the camera.")]},
+  rgd_bb_ssr:{r:"SSR",t:"The Lotus Rises",hint:"Baibua's last chapter",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("A finished tin-jok cloth, a lotus rising from the water, with one crooked stitch in the middle — tied around your wrist beside the first small one."),B("happy","The lotus has risen above the water and bloomed. It doesn't have to apologise to anyone for blooming."),B("flustered","…Thank you for waiting for it to bloom, okay?")]}}});}
+
+/* v1.91.235 (Man): ทับทิม — the loud one who can't stand silence or eating alone. Her arc: why the table matters
+   (the year her father stopped eating with her after she chose kicks over his punches), her two big brothers, sitting in silence,
+   Ploy and the Korat line, her little brother's law degree, her father's phin, and a mo lam stage at Phimai.
+   Isan speech (ข้อย · เด้อ · บ่ · อีหลี · คัก · ม่วน). */
+{const c="tabtim",T=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),P=(f,t)=>({n:"ploy",f,l:"casual",t}),D=t=>({n:"npc",who:"Tabtim's father",t});
+rgdRegister(c,{
+ chats:[
+  {id:"ttd_alone",x:[
+   ["Have you eaten yet? I don't want to eat alone!",[["Just about to. Come along.",2,"Let's go! I'm already waiting outside your room with a plate, haha."],["I already ate.",0,"…Oh no, too late again."],["Why don't you like eating alone?",1,"…I'll tell you another day. Let's eat first."]]],
+   ["At home in Korat, we eat in a circle — ten people at least. If you don't show up, Mum comes to your bedroom.",[["Sounds warm.",2,"So much! So loud the neighbour's dog barks."],["The camp has a long table too.",2,"Yes! That's why I loved this camp from the first meal."],["Sounds chaotic.",0,"Chaotic but fun!"]]],
+   ["If I ever eat alone, just message me. That's all I need.",[["I'll message every time.",2,"…That's a promise! I screenshotted it."],["We can eat together over video call.",2,"Oh, great idea! Prop the phone against a glass!"],["You're grown up — you can eat alone.",0,"…I can. But I don't like it."]]]]},
+  {id:"ttd_bros",x:[
+   ["Phet sent me a fight clip — knockout in round one. Showing off.",[["Your brother's good.",1,"He's good! Heavy hands like Dad. I admit it."],["What did you reply?",2,"I sent back a clip of me knocking someone out with a neck kick, haha. He hasn't even read it."],["You two are always competing.",1,"Since birth!"]]],
+   ["Nil still says women's boxing is pretty kicks for photos.",[["He's never taken one of your kicks full on.",2,"Haha! He'll get one soon!"],["Don't take it to heart.",1,"I do care! I care a lot!"],["Your brother's harsh.",1,"Harsh words, but his heart isn't that harsh."]]],
+   ["As kids, my brothers used me as a living punching bag, so I learned to dodge before I learned to punch.",[["That's what made you good.",2,"…I never thought of it that way. They taught me without meaning to."],["Poor you.",0,"Don't pity me! I kicked back at twelve."],["Your parents didn't stop them?",1,"Mum chased them both with a fly swatter, haha."]]]]},
+  {id:"ttd_quiet",x:[
+   ["The camp's so quiet today. Where did everyone go? My heart feels cold.",[["They went to the market. They'll be back soon.",1,"…I've put mo lam on while I wait."],["Let's talk for a bit.",2,"Yay! Let's talk for ages. Don't hang up."],["Quiet is nice.",0,"It's not good!"]]],
+   ["Why am I scared of silence… I don't know. Only that it feels like when Dad wouldn't speak to me.",[["Your dad went silent on you?",2,"…A whole year, when I was twelve. I'll tell you when I'm ready."],["Silence doesn't always mean anger.",2,"I know… but my heart doesn't."],["Put some music on.",0,"It's on! Already at full volume!"]]],
+   ["If you ever go quiet on me, tell me why first. That's all I ask.",[["Promise. I'll tell you every time.",2,"…Thank you. I'll keep that in my heart."],["I'll never go quiet on you.",1,"That's not true, but I love hearing it."],["Sure",0,"…All right."]]]]},
+  {id:"ttd_ploy",x:[
+   ["Ploy's Korat like me, but so quiet! I say ten sentences, Ploy answers with one word.",[["You complement each other.",2,"Yes! I do the talking, Ploy does the thinking."],["Does Ploy get annoyed?",1,"Ploy says it doesn't annoy her… with an annoyed face, haha."],["Can you two even talk?",1,"We talk with knees. We train knees together every morning."]]],
+   ["Today Ploy laughed at my joke about eating meatballs standing up. I'm so proud.",[["Ploy doesn't laugh easily.",2,"Yes! I wrote down the date!"],["What joke?",1,"Can't tell. Korat joke — nobody else gets it."],["Great job",1,"Haha, thanks!"]]],
+   ["Ploy told me about her knee. I cried for her.",[["You're so kind.",2,"…I cry easily, but I really was crying because it hurt for her."],["What did Ploy say?",1,"Ploy handed me a tissue and said, 'The one telling it doesn't cry, the one listening does', haha."],["You cry easily.",0,"…Yes. I cry easily."]]]]},
+  {id:"ttd_law",x:[
+   ["My little brother came third in his year in the law midterms!",[["I'm proud for you.",2,"I'm crying! Crying in front of the heavy bag!"],["Because his sister paid for school.",2,"…No, it's because he works hard. I just pay the fees."],["Only third?",0,"Third out of three hundred!"]]],
+   ["He says he wants to drop out and work to pay me back. I'm so angry.",[["He just wants to repay you.",2,"…I know. But I didn't pay his tuition to get money back."],["Tell him straight.",1,"I already shouted at him over the phone, haha."],["Let him decide.",1,"…If he chooses it because he wants to, fine. If he chooses it out of guilt, no."]]],
+   ["My brother says he studies law because he wants to write contracts that don't exploit fighters, like the one I nearly signed.",[["Your brother's amazing.",2,"…I only found out today. I cried again."],["Our camp could hire him in the future.",2,"What! Really?! I'm telling him right now!"],["A good career.",1,"So good!"]]]]},
+  {id:"ttd_phin",x:[
+   ["Dad's phin has had a broken string for three years. I still carry it even though I can't play.",[["Why not fix it?",1,"…I want Dad to fix it himself, but I don't dare ask."],["That phin means a lot to you.",2,"Dad played this one the night I was born. Mum told me."],["Buy new ones",0,"No! This is the only one."]]],
+   ["Dad taught me that good boxing needs rhythm like a phin, so I kick to the lam phloen beat.",[["Now I want to see it.",2,"Come watch! I'll kick like a song."],["Your dad taught you well.",1,"He taught well — back when he still talked to me."],["What's lam phloen?",1,"A slow, fun mo lam rhythm."]]],
+   ["If Dad ever fixes the phin for me, I'll cry harder than when I won the cup.",[["I'll be there that day.",2,"…Promise. You have to hold the tissues for me."],["Maybe soon.",1,"…Don't get my hopes up."],["You cry a lot.",0,"Yes! I cry a lot!"]]]]},
+  {id:"ttd_molam",x:[
+   ["Do you listen to mo lam? I sent you ten songs — listen to all of them!",[["Listened to all of them. I like the third.",2,"The third one's my favourite! Our hearts match!"],["That's long.",0,"Listen to all of them!"],["I'll listen while driving.",1,"Great! Sing along!"]]],
+   ["As a kid I wanted to be a mo lam dancer, even before I wanted to be a fighter.",[["What changed?",1,"Because long legs kick further than they dance, haha."],["You still can be, in your heart.",2,"…Yes! I dance alone every night."],["I can picture it.",1,"And pretty, I guarantee it."]]],
+   ["If our camp has a party, can I play mo lam sing?",[["Sure, play it loud.",2,"Yay! I'll hire a mo lam band myself — kidding… or not."],["Something quieter, please.",1,"There's no such thing as quiet mo lam."],["Kru Daeng will complain.",0,"Kru Daeng dances better than anyone. I've seen it!"]]]]},
+  {id:"ttd_somtam",x:[
+   ["Somtam with ten chillies — how many can you handle?",[["Two is enough.",1,"Weak! I'll make you three."],["Ten, like you.",2,"Whoa! Brave! But don't cry."],["I don't eat spicy",0,"…I'll make you a sweet Thai-style one."]]],
+   ["Auntie Daeng banned me from pounding in the kitchen. She says the chilli dust makes everyone cough.",[["Pound it outside.",2,"I moved my mortar outside the camp. People walking by stop to buy some!"],["Use fewer chillies.",1,"Not cutting down! I can only cut down my feelings."],["Auntie Daeng's right.",0,"…True. The whole camp was coughing."]]],
+   ["Today Fah ate ten chillies to match me and cried all evening, haha.",[["Fah won't give up, surely.",2,"Fah says eleven tomorrow! I love Fah."],["Teasing Fah again.",1,"I didn't tease her! Fah dared me!"],["Poor Fah.",1,"I already gave her a pink milk."]]]]},
+  {id:"ttd_cry",x:[
+   ["I cried three times today: once at a video of a dog greeting its owner, once after training, and now.",[["Why this time?",2,"…Because you messaged just when I was alone."],["That's a lot of crying.",0,"Crying makes me feel lighter."],["Send me the dog video too.",1,"Sent! Don't cry along!"]]],
+   ["My brothers said crying is weak, so I always cried in the bathroom.",[["Cry anywhere. It's not weak.",2,"…I'll cry outside from now on. In front of you, too."],["Your brothers are wrong.",1,"I know! But they won't admit it."],["The bathroom is private, at least.",0,"…It's cold in there."]]],
+   ["People who cry easily feel a lot. My primary-school teacher told me that.",[["Your teacher was right.",2,"…I only believed her today."],["Feeling a lot is a good thing.",2,"Good when you're happy, exhausting when you're sad."],["You remember that?",1,"I remember every word that makes me feel good."]]]]},
+  {id:"ttd_silk",x:[
+   ["Mum's weaving a new mudmee silk with a naga pattern. Four months so far.",[["It must be beautiful.",1,"Mum sent a photo! It's gorgeous!"],["Who's it for?",2,"…She won't say, but she asked for your measurements."],["Four months is a long time.",1,"Good silk takes time."]]],
+   ["Last time I sold Mum's silk on a live, people asked about the model more than the silk.",[["Next time you model it",2,"…When I wear it nobody asks, haha. Kidding. I'll wear it."],["Models are expensive, you know.",1,"Can I pay in somtam?"],["No more lives.",0,"…Mum would be sad."]]],
+   ["Mum says the first silk she ever wove was for Dad, before they married.",[["Your mum's romantic.",2,"…Mum says back then Dad didn't even know the cloth was a confession."],["Does your dad still have it?",1,"Dad wears it to every merit ceremony. It's worn thin."],["How long did it take?",0,"Six months!"]]]]},
+  {id:"ttd_kicks",x:[
+   ["My family's a heavy-punch camp, but I kick, so Dad gave me the camp nickname 'the stray'.",[["That sounds painful.",2,"…It hurt. I never told anyone."],["Does your dad still call you that?",1,"He stopped, since I won the cup."],["That's funny",0,"…It's not funny."]]],
+   ["At twelve I chose kicks because of my long legs. Dad didn't speak to me for a year.",[["A whole year?",2,"…The whole year. Dad ate before I got back from training every day, so I always ate alone."],["Your dad's tough.",1,"Dad's hard on his kids but soft on fighting cocks."],["When did it change?",1,"…The day I won the Isan cup."]]],
+   ["Now I know why I hate eating alone.",[["Because of that year, right?",2,"…Yes, you guessed right. You always listen to me."],["From now on you don't have to eat alone.",2,"…Promise! I'll remember."],["That's in the past.",0,"…It's not over."]]]]},
+  {id:"ttd_rice",x:[
+   ["It's raining in Korat. Mum sent a photo of green rice fields. I miss home so much.",[["Want to visit your home?",2,"Let's go! I'll take you rice planting — wet up to your knees."],["Beautiful photo.",1,"The rice fields at home are the most beautiful in the world."],["It's raining here too.",1,"But there are no rice fields."]]],
+   ["As a kid I ran along the rice-field dikes to practise balance. I fell in a hundred times.",[["That's what gives you high kicks.",2,"…Yes! You understand my boxing."],["You must have got soaked.",1,"Soaked, and then Mum chased me with a stick, haha."],["That's hilarious.",1,"Haha, yes!"]]],
+   ["If I ever stop fighting, I want to go home and farm with Mum — but with a little camp next to the rice field.",[["Sounds wonderful.",2,"…Will you come visit?"],["It'll be a long time before you quit.",1,"A long time. I can still kick."],["Farming is hard work.",0,"Tiring but filling."]]]]},
+  /* when she is yours */
+  {id:"ttd_l1",need:G=>rgdL(G,c),x:[
+   ["I told Mum I have a sweetheart! Her first question was whether you can eat spicy food.",[["Tell her I can handle three chillies",1,"Mum says practise more, haha."],["Tell her I can eat anything you make",2,"…Mum heard that and screamed into the phone."],["Your mum didn't ask anything else?",1,"The second was whether you can eat sticky rice."]]],
+   ["I practised saying 'mak' in front of the mirror for three weeks before saying it to you for real.",[["Now I want to hear it again.",2,"…Mak… enough! My face is hot!"],["The mirror heard it before me.",1,"The mirror doesn't answer. You do."],["Three whole weeks?",1,"Three weeks and five days!"]]],
+   ["I haven't eaten alone for thirty days now. I counted.",[["Day thirty-one won't be alone either.",2,"…When you say things like that I cry again."],["You count like Rin.",1,"Rin taught me, haha."],["Good",0,"So good!"]]]]},
+  {id:"ttd_l2",need:G=>rgdL(G,c),x:[
+   ["A fan asked to hold my hand today. I said my left hand is reserved.",[["Reserved by whom?",2,"…Why ask? You know."],["Let them hold your right hand.",1,"The right one's for kicking, haha."],["You have lots of fans.",1,"Lots, but only one who matters."]]],
+   ["If you go quiet for a long time, my heart still sinks, even though I know you're busy.",[["I'll send a ginger cat sticker every hour.",2,"…I'll keep every one."],["Sorry, I've been busy.",1,"No need to apologise. Just tell me before you go quiet, like we promised."],["Don't worry.",0,"…I do worry."]]],
+   ["Tonight I was quiet for ten minutes without music, because I was sitting next to you.",[["Quiet like this is nice.",2,"…Strangely nice. I could hear my own heart."],["Ten whole minutes.",1,"Yes! New record!"],["Why not put music on?",0,"…No need for music anymore."]]]]},
+  {id:"ttd_l3",need:G=>rgdL(G,c),x:[
+   ["Phet and Nil found out I have a sweetheart. They both sent you threatening messages. I deleted them.",[["What did they threaten?",1,"…If you make me cry, they'll come to Chiang Mai. I told them I cry every day anyway, haha."],["You didn't need to delete them.",2,"…You're brave. Then I'll forward them."],["Your brothers care about you.",2,"…Worrying the Korat way. Worrying with fists."]]],
+   ["Nil asked for your number. He says he wants to talk about the women fighters at our camp.",[["Give it to him.",2,"…Nil apologised for the 'women's boxing' thing too — through me."],["What does he want to talk about?",1,"He wants to send our cousin to train with us!"],["Afraid of getting punched.",0,"…He wouldn't punch his sister's sweetheart. Probably."]]],
+   ["My family is really loud. Can you handle it?",[["I like loud like this.",2,"…Good, because you'll be hearing it your whole life."],["I'll buy earplugs.",1,"Haha, they don't work. Mum's louder than earplugs."],["Maybe I'll manage.",0,"'Maybe' isn't allowed!"]]]]},
+  {id:"ttd_l4",need:G=>rgdL(G,c),x:[
+   ["I'm writing you a mo lam song! Not finished — only one verse so far.",[["Sing me that verse.",2,"…I sent a voice note. Don't play it in front of anyone!"],["One verse is already good.",1,"Only one verse, but it took my whole heart."],["You can write songs too?",1,"A little. Dad taught me."]]],
+   ["That verse goes, 'The ginger cat isn't lonely anymore, because someone eats with her'… don't laugh.",[["I won't laugh. It's touching.",2,"…I cried while writing it."],["The ginger cat is cute.",1,"Haha, the ginger cat is me!"],["Isn't it a bit short?",0,"I'll write more!"]]],
+   ["One day I want to sing this on a real mo lam stage, in front of you.",[["I'll stand in front of the stage.",2,"…The front row! I'll look for you."],["Sing it at camp first.",1,"If you sing at camp, Kru Daeng will definitely dance!"],["Embarrassed?",1,"Embarrassed! But I'll sing!"]]]]},
+  {id:"ttd_l5",need:G=>rgdL(G,c),x:[
+   ["Dad asked if you can box. I said no. He went quiet for a long time.",[["What does your dad think?",1,"Dad said, 'That's fine — someone who doesn't box won't punch my daughter.' Haha."],["I could learn boxing from your dad.",2,"…Dad would be thrilled. He wants another heavy-punch student."],["You don't need to be able to box.",0,"Dad doesn't think like that."]]],
+   ["Mum finished that silk — the naga pattern. Exactly your size.",[["Your mum wove it for me?",2,"…Mum says the first cloth was for Dad, and this one's for her son-in-law — oops, I said too much!"],["It's beautiful. Thank your mum for me.",2,"Mum says wear it to merit-making ceremonies!"],["Isn't it hot to wear?",0,"Silk keeps you cool!"]]],
+   ["I said too much — forget it! …Or maybe you don't have to.",[["No need to forget.",2,"…I won't forget either."],["Forgotten.",0,"…You really forgot?"],["I'll remember every word.",2,"Oh, my face is so hot!"]]]]},
+  {id:"ttd_l6",need:G=>rgdL(G,c),x:[
+   ["Since you, I cry less, but I laugh twice as much.",[["Laughing more is good.",2,"…You laugh along every time I laugh. I see it."],["You count that too?",1,"Rin counts for me! Haha."],["You can cry, you know.",2,"I know! Because I know I'm allowed to cry, I cry less."]]],
+   ["Today I ate alone without feeling lonely for the first time, because I knew I'd eat with you tonight.",[["What are we eating tonight?",2,"Grilled chicken and sticky rice! Already ordered!"],["You've grown up.",1,"…Yes. I've grown up."],["Good",0,"So good!"]]],
+   ["I mak you. I didn't practise in the mirror. I can just say it.",[["Mak too.",2,"…You said an Isan word! I'm going to cry again!"],["You really don't need to practise anymore.",1,"No need anymore. It just comes out."],["I know.",0,"…Say mak back!"]]]]},
+  {id:"ttd_vs_ploy",need:G=>{const L=(G.cal||[]).filter(x=>(x.a==="ploy"&&x.b===c)||(x.a===c&&x.b==="ploy"));const x=L[L.length-1];return !!x&&gameWeek(G)-(x.absWeek||0)<=2;},rep:12,x:[
+   ["Ploy and I just fought — Korat versus Korat! Dad watched the live and called us both.",[["What did your dad say?",1,"Dad said, 'These two Korat girls — one kicks, one knees. I'm proud of both.' …Dad finally said the word 'kick'!"],["Was it fun?",2,"So much fun! Ploy smiled in round five too!"],["Who won?",0,"It doesn't matter! We went for somtam afterwards."]]],
+   ["Ploy says my kicks made her knees have to think. I'm so proud.",[["That's big praise from Ploy.",2,"…Yes! Ploy's harder to impress than Kru Daeng."],["Good kicks, really.",1,"Thank you!"],["Is Ploy's knee okay?",1,"It's fine. Ploy says it's stronger than before."]]],
+   ["Tonight Ploy and I ate meatballs standing up together. Ploy laughed at my joke again.",[["The same joke?",1,"Same joke! Ploy laughs every time."],["I'm glad you two are close.",2,"…Two Korat girls in one camp. So good."],["Were the meatballs good?",1,"Delicious! I bought you some."]]]]},
+  {id:"ttd_moved",need:G=>rgdIn(G,c)&&!!G.region.joined&&G.region.joined[c]!=null&&gameWeek(G)-(+G.region.joined[c]||gameWeek(G))<=6,x:[
+   ["My first meal here, I sat between Fah and Kati. Louder than my house!",[["Welcome.",2,"…Thank you. I cried a little while serving my rice."],["Fah's the loudest, right?",1,"Fah and I are tied! Kru Daeng had to bang on a plate."],["Used to it yet?",1,"Since the first bite!"]]],
+   ["My room's next to Ploy's. She's knocked on the wall three times telling me to turn down the mo lam.",[["Turn it down a bit.",1,"…Turned it down two notches. Still loud."],["Ploy will get used to it.",2,"Ploy says the third song is nice! Haha."],["Use headphones.",0,"It's no fun that way."]]],
+   ["Auntie Daeng says I eat more sticky rice than the male fighters.",[["Sticky rice is power.",2,"Yes! Korat power!"],["You eat a lot but don't get fat.",1,"Kicking burns it all!"],["Cut down a bit?",0,"Not cutting down!"]]]]}],
+ hearts:{
+  30:G=>[{...N("Past ten at night, Tabtim calls from the roadside porridge stall behind the stadium. It's unusually quiet around her."),bg:"night_isan"},
+   T("sad","I lost on points today… everyone went back to camp. I said I'd follow, but I'm sitting here alone."),
+   T("sad","This porridge has gone cold and I haven't had a single bite… I can't eat alone."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("\"Wait there. I'm coming to eat with you\"",3,[N("Twenty minutes later you sit down opposite her and order another bowl. Tabtim finishes the cold one completely."),T("flustered","…The porridge is cold, but it's better than any bowl ever.")]),
+    C("Video-call, prop the phone against a glass, and eat instant noodles together through the screen",3,[N("Tabtim laughs through her tears at the sight of you boiling instant noodles in the camp kitchen at ten at night."),T("happy","…I'm not eating alone anymore.")])]},
+   T("happy","Thank you… I'll never forget tonight.")],
+  85:G=>[{...N("A small party after training. Tabtim blasts mo lam as always — then suddenly switches it off and stands in the middle of the yard holding her father's repaired phin."),bg:"camp_night"},
+   T("flustered","I finished the song — the one I said had only one verse… now it has four."),
+   N("Tabtim plucks the three-string phin, her voice still trembling a little, and sings a slow lam phloen. The whole camp falls silent; nobody even dares breathe loudly."),
+   N("The last verse goes: 'The ginger cat isn't lonely anymore — not because it's loud, but because she can be quiet with this one.'"),
+   T("sad","…It's over. Everyone's gone quiet. I'm scared of this kind of silence."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Be the first to clap, then shout for an encore",4,[N("The whole camp joins in. Fah cries, Kati shouts for an encore, Ploy nods slowly."),T("happy","…So the silence just now was everyone listening hard? I only just understood.")]),
+    C("Walk over, sit beside her in silence and take her hand",4,[N("You sit down beside Tabtim in the middle of the yard without a word. The silence lasts ten seconds, then the whole camp starts to applaud."),T("flustered","…Ten seconds where I wasn't scared at all.")])]}]},
+ ms:[
+  {bg:"kitchen",steps:G=>[N("One evening, only you and Tabtim are left at the camp's long table; the others have gone to the temple fair. Tabtim is unusually quiet."),
+   T("sad","Brother… I'll tell you the story I said I'd tell later. Why I hate eating alone."),
+   T("sad","At twelve I chose kicks over punches because of my long legs. Dad's camp is a heavy-punchers' camp, and his daughter chose kicks… Dad didn't speak to me for a whole year."),
+   T("sad","Dad ate before I got home from training every day. My food waited under a cover. I ate alone in the kitchen for three hundred and sixty-five days."),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"From now on, at this table, nobody eats alone\"",4,[T("flustered","…Is that a camp rule?"),N("The next day there's a sheet taped to the head of the table, in Kru Daeng's writing: 'Rule 1 of this table: Nobody eats alone.'"),T("happy","Kru Daeng wrote it himself! I took a photo!")]),
+    C("Put sticky rice on her plate and sit with her until she finishes",4,[N("You eat as slowly as you can. Tabtim slows down too, and the two of you sit until the curry goes cold."),T("happy","…If someone had sat with me like this even once that year, I wouldn't be this scared.")])]},
+   T("happy",rgdYL(G,c,"I've never told anyone this except Mum… you're the second.","I've never told anyone this… thank you for listening to the end."))]},
+  {bg:"camp_phimai",steps:G=>[N("The Phimai heavy-hitters' camp. Phet and Nil wait at the ring behind the house, arms folded."),
+   {n:"npc",who:"Brother Nil",t:"I hear your Chiang Mai camp is something special, Tabtim. Get in here for a round and show me what your pretty kicks can do against my punches."},
+   T("pout","…One round. You'll see."),
+   N("Round one, Nil drives forward with heavy punches. Tabtim circles back on the lam phloen beat, then lands a left kick to the neck in a single beat. Nil staggers into the ropes."),
+   {n:"npc",who:"Brother Petch",t:"…Nil, come down. Your sister's been better than you for three years."},
+   {n:"nar",t:"Nil stands still, then turns to look at you.",choice:[
+    C("\"Tabtim's kicks came from dodging both your punches when she was little\"",4,[{n:"npc",who:"Brother Nil",t:"…Really, Tabtim?"},T("flustered","It's true! You two taught me to dodge without meaning to!"),{n:"npc",who:"Brother Nil",t:"…Then it's our family's kick too. Sorry, sis, about the 'pretty kicks'."}]),
+    C("Hand Nil a cold towel",3,[{n:"npc",who:"Brother Nil",t:"…This camp has good manners, Tabtim."},T("happy","It's my camp!"),{n:"npc",who:"Brother Nil",t:"Next year come teach me to kick. I want to learn at forty."}])]},
+   T("happy","All my life I waited for my brothers to see me… today they did.")]},
+  {bg:"temple",steps:G=>[N("Five a.m. at the Phimai stone sanctuary. Tabtim brought you to watch the sunrise through the doorway. Not a single tourist."),
+   T("flustered","I'll try being quiet. Ten minutes — no talking, no music… and you're not allowed to speak first."),
+   N("Minute one, Tabtim fidgets. Minute three, she taps her foot in rhythm. Minute five, she's still, watching the first light slowly enter the stone doorway."),
+   N("In the eighth minute, tears run silently down her cheeks without a sob."),
+   {n:"nar",t:"Ten minutes are up.",choice:[
+    C("Stay quiet. Let her speak first",4,[T("sad","…I miss Dad. The year he didn't speak to me, I thought he hated me. But just now, in the quiet, I thought maybe he didn't know how to talk either."),T("happy","Silence doesn't always mean hate… I only just learned that here.")]),
+    C("\"That's ten minutes of quiet\"",3,[T("happy","…Ten minutes where I wasn't scared at all, because someone was sitting next to me."),T("sad","But I don't know why I'm crying… maybe I miss Dad.")])]},
+   T("happy","This sanctuary has stood for a thousand years, silent for a thousand years, and it isn't lonely… so I won't be either.")]},
+  {bg:"camp",steps:G=>[N("Ploy sits alone in a corner of the yard wrapping her knee. Tabtim walks over and sits beside her with two meatball skewers."),
+   T("happy","Ploy! New joke! Why do Korat people eat meatballs standing up… because sitting down kills the Korat mood!"),
+   P("pout","…That's the worst joke I've ever heard."),N("Ploy finishes speaking and bursts out laughing, louder than anyone in camp has ever heard."),
+   P("sad","Tabtim… nobody at the Korat camp I used to be at laughed like you. We trained in silence, won in silence, got hurt in silence."),
+   T("sad","…I'm loud because I'm scared of silence, Ploy. It's not a talent."),
+   {n:"nar",t:"The two Korat girls turn to look at you.",choice:[
+    C("\"One person's noise and the other's stillness — together that's Korat boxing, both sides of it\"",4,[P("happy","…I never thought of it that way."),T("happy","Then Ploy teaches me calm and I teach Ploy to laugh! Deal!")]),
+    C("Sit down and eat meatballs with them",3,[N("The three of you eat meatballs in a short silence. Tabtim isn't afraid; Ploy isn't uncomfortable."),P("happy","…Quiet like this is fine, Tabtim."),T("happy","Yes! Quiet with Ploy and you — I can do that!")])]},
+   T("happy","Two Korat girls in one camp. I'm calling Dad!")]},
+  {bg:"lecture_hall",steps:G=>[N("Tabtim takes you to Bangkok to watch her little brother present in his law class: 'Fair Contracts for Athletes'."),
+   N("On the screen is Naka League contract clause 14.3, underlined in red. Her brother calmly explains how it exploits fighters."),
+   {n:"npc",who:"Tabtim's little brother",t:"I chose law because my sister nearly signed a contract like this… I want every fighter to have someone read their contract for them, the way my sister never did."},
+   T("sad","…I never knew. I thought you studied because I made you."),
+   N("After class, her brother comes over and hands you a stack of papers."),
+   {n:"npc",who:"Tabtim's little brother",t:"A new fighter's contract — I wrote it as my final project. I'd like your camp to try it, if you don't mind."},
+   {n:"nar",t:"What will you reply?",choice:[
+    C("\"Sirichai will use it, and hire this legal adviser when he graduates\"",4,[T("happy","…Hey! I'm crying again — in front of the whole faculty!"),{n:"npc",who:"Tabtim's little brother",t:"You've been crying since I came on screen."}]),
+    C("\"Thank you for looking after your sister this way\"",4,[{n:"npc",who:"Tabtim's little brother",t:"…My sister looks after me with kicks. I look after her with a pen. Seems fair."},T("happy","Totally fair!")])]},
+   T("happy","Every baht of tuition I paid… came back as fair contracts for everyone.")]},
+  {bg:"home_tabtim",steps:G=>[N("The farmhouse at Phimai. Tabtim's father sits under the mango tree, rough hands cradling the old wooden phin with a broken string that Tabtim brought."),
+   D("…You still have this phin? I thought it was thrown away."),T("sad","I didn't throw it away, Dad. I was waiting for you to fix it."),
+   N("Her father is quiet for a long time, then goes into the house for a new string and restrings it himself, slowly, hands trembling a little."),
+   D("I played this song the night you were born… back then I hoped this child would punch heavy like me."),
+   D("The year I didn't speak to you, I wasn't angry. I was ashamed — ashamed that my child chose a path I couldn't teach… and then you got better than me on that path."),
+   N("Her father plays a slow lam phloen. Tabtim cries so loudly the chickens wake up in the coop."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Hand her tissues, as promised",4,[T("flustered","…You really brought tissues!"),D("Haha, my son-in-law knows what's needed."),T("flustered","Dad! He's not your son-in-law yet!")]),
+    C("\"Uncle, would you teach Tabtim to play this song?\"",4,[D("…Come sit here, child."),N("Her father places his daughter's hand on the strings and teaches her note by note, like fifteen years ago, before anyone had chosen kicks or punches.")])]},
+   T("happy","Dad called me his child… not 'the stray' anymore.")]},
+  {bg:"fair_fest",steps:G=>[N("The Phimai festival. A big mo lam stage beside the stone sanctuary. Tabtim is invited to open with a boxing wai khru, accompanied by her father's phin."),
+   N("Her father plays phin beside the stage, Phet and Nil keep time on drums, her mother and siblings sit in the front row, and her law-student brother holds a light-up sign that says 'Tabtim'."),
+   N("Tabtim performs the wai khru slowly. Every move is Korat boxing, every step on the lam phloen beat. The whole crowd watches in silence; nobody makes a sound."),
+   N("Tabtim isn't afraid of that silence at all."),
+   T("happy","(finishing the dance, she turns to you in front of the stage and shouts into the mic) Manager! I finished! Tonight the whole family eats together!"),
+   N("That night the khao pa circle under the mango tree is the longest this house has ever seen — Tabtim's family, the Sirichai camp who came to watch, and you beside her."),
+   {n:"nar",t:"Tabtim raises her glass of water.",choice:[
+    C("\"To a table where nobody eats alone\"",5,[T("happy","…To a table where nobody eats alone!"),N("The whole circle raises their glasses. Tabtim's father raises his highest.")]),
+    C("Ask her to sing the ginger cat song in front of everyone",5,[T("flustered","…In front of Dad?!"),N("Tabtim sings those four verses under the mango tree, her father following on the phin without needing the key.")])]},
+   T("happy",rgdYL(G,c,"The ginger cat isn't lonely anymore — not because it's loud, but because someone eats with her every meal… every meal from now on, too.","The ginger cat isn't lonely anymore… thank you for always eating with me.")),N("(All seven chapters of Tabtim's story are complete)")]}],
+ fest:[
+  ["sports","sportsday",G=>[N("District sports day. Tabtim volunteers as pink's cheerleader without anyone asking — full make-up, a pom-pom in each hand."),
+   T("happy","I was a school cheerleader for three years! I still remember all the moves!"),
+   {n:"nar",t:"Tabtim holds out one pom-pom.",choice:[
+    C("Take the pom-pom and dance along",4,[N("Your dancing is so bad the green cheer squad laughs. Tabtim laughs louder, and both colours end up dancing together across the stands."),T("happy","Who wins doesn't matter. This is already so much fun!")]),
+    C("Hold a cheer sign with her name instead",4,[T("flustered","…A sign with my name?! Who made it?!"),N("The sign says 'Go Ginger Cat!' in your handwriting. Tabtim bursts into tears in the middle of the stands in front of every colour's cheer squad.")])]}]],
+  ["loy","loy_night",G=>[N("Loy Krathong night. Tabtim builds the biggest banana-trunk krathong at the festival, crammed with so many candles and incense sticks there's barely room."),
+   T("happy","Big, so I can make lots of wishes! One for my brother to graduate, two for Dad's health, three for my brothers to calm down, four…"),
+   T("flustered","Wish four is a secret."),
+   {n:"nar",t:"How will you float the krathong?",choice:[
+    C("Float the same one and guess wish number four",4,[T("flustered","…You guessed right! Don't say it out loud!"),N("The big krathong drifts slowly away, a dozen candles lighting up the water.")]),
+    C("Make a small krathong to float beside hers",4,[T("happy","Your small one and my big one, floating together!"),N("The two krathongs drift the same way; the small one bumps the big one and they stay together all the way.")])]}]],
+  ["newyear","newyear",G=>[N("New Year's Eve. Tabtim sets up a moo kratha grill outside the camp and invites everyone — the shops next door and three stray dogs included."),
+   T("happy","New Year has to be eaten with lots of people! Lots of people means a year that isn't lonely!"),
+   {n:"nar",t:"Three… two… one…",choice:[
+    C("Grill her the first piece of pork of the year",4,[T("flustered","…The first piece of the year! I'll eat it slowly."),N("Tabtim chews more slowly than ever in her life as fireworks fill the sky.")]),
+    C("Get everyone to count down in Isan",4,[N("The whole camp counts 'three, two, one' in a wobbly Isan accent. Tabtim laughs so hard she has to sit on the ground."),T("happy","The most fun New Year of my life!")])]}]],
+  ["kathin","temple",G=>[N("The kathin merit ceremony at the Phimai village temple. Tabtim takes you home to join the procession, her mother leading it with robes she wove herself."),
+   T("happy","Mum wove these monk's robes over three months. Every year I couldn't come home because of fights. This year I can."),
+   {n:"npc",who:"Tabtim's mother",t:"Come help carry the kathin tree, son-in-law. It's as heavy as my daughter was as a child."},T("flustered","Mum!"),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Carry the kathin tree with Phet and Nil",4,[N("The three of you carry the kathin tree around the ordination hall three times. Nil quietly tells you, 'My sister loves hard. Take good care of her.'"),T("happy","…What did Nil say to you? I saw that!")]),
+    C("Walk beside Tabtim's mother and help carry the robes",4,[{n:"npc",who:"Tabtim's mother",t:"My daughter's loud but soft-hearted. Look after her."},T("flustered","…What did Mum say to you?! I heard the words 'soft heart'!")])]}]]],
+ anniv:[
+  [13,"food",G=>[N("Three months. Tabtim takes you to the roadside porridge stall behind the stadium — the same one where she sat alone the night she lost."),
+   T("happy","This used to be the saddest place in the world for me… today it's the happiest."),
+   T("flustered","I ordered two bowls of porridge, both piping hot. Not letting them go cold anymore.")]],
+  [26,"home_tabtim",G=>[N("Half a year. Tabtim takes you back to Phimai, and her mother presents the naga-pattern mudmee silk with both hands."),
+   {n:"npc",who:"Tabtim's mother",t:"The first cloth I wove was for her father. This one I wove for the person who makes sure my daughter eats her fill."},
+   {n:"nar",t:"What do you do?",choice:[
+    C("Put on the silk right away and wai her mother",4,[T("flustered","…You look so handsome in it! Mum! Don't go showing the whole village!"),N("Her mother has already taken thirty photos.")]),
+    C("\"Thank you for weaving this, Mum\"",4,[{n:"npc",who:"Tabtim's mother",t:"…You called me Mum, too."},T("happy","Mum's crying now! This whole family cries!")])]}]],
+  [52,"camp_night",G=>[N("One year. Tabtim turns off the mo lam in the whole camp and drags two chairs up to the roof. No music, no snacks, only the sky."),
+   T("happy","A year ago, silence was what scared me most in the world."),
+   T("flustered","Tonight I want to sit quietly with you all night… not because there's nothing to say, but because I don't need to say it — you already know."),
+   {n:"nar",t:"What do you do?",choice:[C("Sit in silence until the sky fills with stars",4,[N("You sit in silence for two hours. Tabtim says one word when a shooting star passes: 'mak'."),T("happy","…That doesn't count as talking.")]),C("Whisper \"mak\" and stay quiet",4,[T("flustered","…Cheater! Now I have to be quiet with my heart pounding!")])]}]]],
+ cards:{
+  rgd_tt_n:{r:"N",t:"Rule 1 of This Table",hint:"Read Tabtim's first chapter",bg:"kitchen",need:G=>!!G.seen.rgd_tabtim_ms_0,steps:[N("A sheet of paper taped to the head of the camp's long table, in Kru Daeng's writing: 'Rule 1 of this table: Nobody eats alone.'"),T("happy","I laminated it! Rain won't ruin it!")]},
+  rgd_tt_r1:{r:"R",t:"Two Big Brothers",hint:"Tabtim steps into the ring with Nil at Phimai",bg:"camp_phimai",need:G=>!!G.seen.rgd_tabtim_ms_1,steps:[N("Brothers Phet and Nil flank Tabtim in front of the Phimai heavy-hitters' ring, each raising a fist; Tabtim raises a foot instead."),T("happy","Two punchers and one kicker… our family's full recipe!")]},
+  rgd_tt_r2:{r:"R",t:"Ten Minutes at Phimai",hint:"Tabtim sits in silence at Phimai",bg:"temple",need:G=>!!G.seen.rgd_tabtim_ms_2,steps:[N("First light slips through the stone doorway. Tabtim sits still on the steps — no music, no sound, only dried tear tracks on her cheeks."),T("flustered","…Don't tell anyone I can be quiet. It'll ruin my reputation.")]},
+  rgd_tt_sr:{r:"SR",t:"Two Korat Girls",hint:"Tabtim and Ploy share meatballs",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("A corner of the training yard. Ploy and Tabtim lean on the same post, a meatball skewer each. Ploy is laughing; Tabtim is telling the same joke for the fifth time."),P("happy","…Fifth time. Still terrible."),T("happy","But Ploy laughs every time!")]},
+  rgd_tt_ssr:{r:"SSR",t:"Mo Lam on the Phimai Stage",hint:"Tabtim's last chapter",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("The mo lam stage beside the Phimai stone sanctuary. Tabtim performs the wai khru in Korat style to her father's phin, her two big brothers on drums, the whole crowd watching in silence."),T("happy","The whole festival went silent, but I wasn't scared at all… because I knew everyone was listening."),T("flustered","Tonight the whole family eats together! Nobody eats alone!")]}}});}
+
+/* v1.91.235 (Man): ชบา — few words, fixes things that aren't broken. Her arc: why she fixes everything (she couldn't fix her
+   brother), saying "tired" for the first time in ten years, a stray cat she keeps instead of fixing, her brother walking to her
+   fight, a twelfth letter, the sea she secretly fears, and a fight for herself. Southern speech, terse (ม่าย · หรอย · แหลง · ฉาน). */
+{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"Chaba's brother",t});
+rgdRegister(c,{
+ chats:[
+  {id:"cbd_fix",x:[
+   ["…The fence behind camp. Fixed.",[["Was it broken?",1,"…Not broken. Going to break."],["Thanks",2,"…Mm."],["Why didn't you tell me first?",0,"…Telling you now."]]],
+   ["Second-floor bathroom door. Fixed. Squeaky hinge.",[["That's been squeaking for three years. Nobody fixed it.",2,"…It's quiet now."],["You're good at fixing things.",1,"…Dad taught me. Fixing boats."],["Let them rest",0,"…No."]]],
+   ["…Tomorrow I'll fix the kitchen fan.",[["It still blows cold.",2,"…I know. Fix before it breaks."],["Want help?",1,"…Just hold the screwdriver."],["Auntie Daeng must be pleased.",1,"…Auntie Daeng chased me off."]]]]},
+  {id:"cbd_tired",x:[
+   ["…Don't need to ask.",[["Ask what?",1,"…If I'm tired. Everyone asks."],["I don't have to ask.",2,"…Thanks."],["Tired?",0,"…I said don't ask."]]],
+   ["When my brother's boat capsized, everyone asked Mum if she was tired. She said no. Every time.",[["Your mum lied?",1,"…Mum was tired. But if she said so, my brother would feel guilty."],["So you answer like your mum.",2,"…Mm. Picked it up."],["Your mum's strong.",1,"…So strong she got tired."]]],
+   ["…Today, not tired.",[["Okay, I won't ask more.",2,"…Thanks… a little tired."],["Really?",0,"…Really."],["You can tell me if you're tired.",2,"…I know."]]]]},
+  {id:"cbd_cat",x:[
+   ["The same stray cat. Back again.",[["Have you named her yet?",2,"…Not naming. Name it and you love it."],["You feed her every day?",1,"…Twice a day."],["There are lots of strays around here.",0,"…This one's different."]]],
+   ["She limps on her back leg. Like a car hit her.",[["Let's take her to the vet",2,"…Yes. Tomorrow. I'll pay."],["Can she still run?",1,"…Runs slow. But runs."],["That's how stray cats are.",0,"…Shouldn't be."]]],
+   ["…She slept on my lap. One hour. Legs numb.",[["Don't move.",2,"…Not moving."],["That's sweet",1,"…Cute. Very."],["Put her down.",0,"…No."]]]]},
+  {id:"cbd_brother",x:[
+   ["My brother walked five steps.",[["Congratulations!",2,"…He cried. I didn't… a little."],["Faster than the doctor said.",2,"…Doctor said never. My brother didn't listen."],["Only five steps.",0,"…Five steps is five years."]]],
+   ["My brother says next month he'll come watch me fight. Walking.",[["Come together — the camp will save a seat.",2,"…Thanks."],["Is it dangerous?",1,"…Scared he'll fall."],["That's lovely",1,"…Good. Scared too."]]],
+   ["…If he falls in front of the crowd, what do I do?",[["Let him fall and get up on his own.",2,"…Hardest thing. Not helping."],["I'll stand beside your brother.",1,"…Thanks."],["He won't fall.",0,"…Don't know."]]]]},
+  {id:"cbd_sea",x:[
+   ["The sea's calm tonight.",[["Want to sit and watch it together?",2,"…The beach behind the camp. Nine p.m."],["There's no sea here.",0,"…In a photo."],["Missing Phuket?",1,"…A little."]]],
+   ["As a kid I was the best swimmer in Chaiya… before that night.",[["The night your brother's boat capsized.",2,"…Mm. Haven't gone in since."],["Can you still swim?",1,"…Don't know. Haven't tried."],["Better than Mali?",1,"…Better. Mali always sank."]]],
+   ["…I can sail but can't go in the water. Strange?",[["Not strange. Being on the water and in the water are different.",2,"…Yes. Not the same."],["You'll manage soon.",1,"…Don't know."],["A little strange.",0,"…Mm."]]]]},
+  {id:"cbd_mali",x:[
+   ["Mali slipped a letter under my door again. Four lines.",[["How many lines did you reply?",1,"…Four. Equal. Fair."],["You two are so sweet.",2,"…Mali's sweet. I'm not."],["You could just use LINE.",0,"…Not like me."]]],
+   ["Mali says when we were kids I taught her to tie her shoelaces. She remembers.",[["Do you remember?",2,"…I remember. Mali cried because the laces came undone. Three times."],["Mali's got a good memory.",1,"…Good about me."],["So sweet.",1,"…Mm."]]],
+   ["…Eleven letters. Still in the drawer. Mali wants to read them.",[["Let her read them.",2,"…One a day."],["Up to you.",1,"…Thinking about it."],["You can throw them out now.",0,"…No."]]]]},
+  {id:"cbd_food",x:[
+   ["Khao yam. I'll make it myself. Tomorrow morning.",[["I'd love some.",2,"…Making two plates."],["What's khao yam?",1,"…Rice, vegetables, budu. Roi."],["I don't eat vegetables.",0,"…Have to."]]],
+   ["This budu — Mum sent it from Phuket. She ferments it herself.",[["Your mum's good at fermenting.",1,"…Three years. In a jar."],["Share some with Auntie Daeng.",2,"…Auntie Daeng likes it. Stole half the bottle."],["Is the smell strong?",1,"…Strong. Roi."]]],
+   ["…Roi?",[["So roi.",2,"...Speaking southern now. Who taught you."],["Delicious.",1,"…Good."],["A little salty.",0,"…Budu's salty. Normal."]]]]},
+  {id:"cbd_words",x:[
+   ["You talk a lot.",[["You talk little.",1,"…Just right."],["Annoyed?",2,"…No. I like listening."],["What's 'laeng'?",1,"…Talk."]]],
+   ["At home, Dad says ten words a day. Mum talks for the whole house.",[["You're like your dad.",2,"…Mm. Dad and I talk by fixing boats."],["Your mum must get tired.",1,"…Mum likes talking."],["A quiet house.",1,"…A house full of waves."]]],
+   ["…I talked a lot today. Thirty words already.",[["You count them?",1,"…Mali counted."],["Glad to hear it.",2,"…Thirty-one tomorrow."],["Great job",0,"…Mm."]]]]},
+  {id:"cbd_boat",x:[
+   ["The little sailboat at the dam. Torn sail. I sewed it.",[["You can sew sails too?",2,"…Dad taught me. At seven."],["Want to go sailing again?",2,"…Sunday. Good wind."],["Does the owner know?",0,"…He knows. He's given it to me now."]]],
+   ["On a boat I'm not scared, because I have to keep my hands steady.",[["Steady hands like when you fight.",2,"…Mm. Wind and opponents. Same."],["But you're scared in the water?",1,"…In the water there's nothing to hold."],["Boats are risky too.",0,"…I know."]]],
+   ["…One day, I'll take my brother sailing.",[["Your brother would love that.",2,"…He used to be the one taking me."],["Is it safe?",1,"…I'll watch it myself."],["Can I come too?",2,"…Yes. Three of us."]]]]},
+  {id:"cbd_naka",x:[
+   ["Naka once used my brother's story in an ad. Didn't ask once.",[["Still angry?",2,"…Angry. Quietly."],["That's awful.",1,"…Mm."],["That's in the past.",0,"…Not over it."]]],
+   ["In the ad, my brother's in a wheelchair with sad music… he's never been sad like that. He's funny.",[["How is your brother funny?",2,"…Jokes about his own legs every day. I don't laugh. He laughs himself."],["They don't know your brother at all.",2,"…Don't know him."],["Ads are like that.",0,"…Shouldn't be."]]],
+   ["…Thanks for not asking about my brother with pity.",[["Your brother's an ordinary guy who's funny.",2,"…Yes. Ordinary."],["I don't pity him.",1,"…Good."],["My pleasure",0,"…Mm."]]]]},
+  {id:"cbd_gloves",x:[
+   ["Oiled gloves for the whole camp. Twenty-three pairs.",[["Every single pair?",1,"…Yours too. You don't fight, but I oiled them."],["Thanks so much.",2,"…Leather dries and cracks. Not good."],["Hands tired?",0,"…Don't need to ask."]]],
+   ["Kati's gloves have the most patches. I stitched more on.",[["Does Kati know?",1,"…She doesn't know. Don't tell."],["You quietly look after everyone.",2,"…Looking after things is easier than looking after people."],["You could buy her a new pair.",0,"…That pair was Grandpa Chai's."]]],
+   ["…Looking after people, hard. I'm not good at it.",[["You're better than you think.",2,"…Don't know."],["Learn slowly.",1,"…Mm."],["That's true",0,"…Mm."]]]]},
+  {id:"cbd_storm",x:[
+   ["Storm coming. Checked the camp roof. Added more ropes.",[["Come down, it's dangerous.",2,"…Down. All tied."],["Great job",1,"…Mm."],["Why go up during a storm?",1,"…Before the storm. Not during."]]],
+   ["Storm nights, I can't sleep. Since that night.",[["Was there a storm the night the boat capsized?",2,"…Mm. Wind like this."],["Let's talk before bed",2,"…Talk until the storm stops."],["Go to sleep.",0,"…Can't sleep."]]],
+   ["…Wind's stopped.",[["You can sleep now.",2,"…Will try… thanks for talking."],["Nothing broke, right?",1,"…Not broken. Tied down."],["Good",0,"…Mm."]]]]},
+  {id:"cbd_smile",x:[
+   ["Mali says I smile a lot lately. Not true.",[["It's true. I've noticed too.",2,"…Not true… a little true."],["Mali has sharp eyes.",1,"…Sharp eyes about me."],["Smiling is nice.",1,"…Careful."]]],
+   ["When I smile, I don't know. Only when people tell me.",[["Then I'll tell you every time.",2,"…No need to tell me… tell me, then."],["Smiling without knowing is the best kind.",2,"…Mm."],["Smile often.",0,"…No."]]],
+   ["…Did I just smile?",[["Smile",2,"…Mm."],["I can't see — we're in chat.",1,"…Could send a photo. Won't."],["I don't know",0,"…Mm."]]]]},
+  {id:"cbd_shop",x:[
+   ["My brother's boat-repair shop in Phuket. He runs it alone.",[["Your brother repairs boats too?",1,"…Better at fixing than me. Fixes sitting down."],["Your brother must miss you.",2,"…Calls every night. Talks a lot."],["Does he have staff?",1,"…None. Can't afford to hire."]]],
+   ["My last fight purse — I sent it to buy tools for my brother.",[["Your brother must be happy.",2,"…He scolded me. Said save the money."],["So kind",1,"…Not kind. He's my brother."],["Keep some for yourself.",1,"…Kept half."]]],
+   ["…My brother says the tools are great. Fixes twice as fast.",[["You and your brother are so alike.",2,"…Fix, same."],["I'm happy for you",1,"…Mm."],["What's next to fix?",1,"…Dad's boat."]]]]},
+  /* when she is yours */
+  {id:"cbd_l1",need:G=>rgdL(G,c),x:[
+   ["…Sweetheart.",[["Yes. Sweetheart.",2,"…Mm."],["Just one word?",1,"…One word is enough."],["Is something up?",0,"…Try typing it."]]],
+   ["Mali told Mum. Mum told all of Chaiya and all of Phuket.",[["Now we're famous.",1,"…The khao yam shop in Phuket asked your name."],["Was your mum happy?",2,"…Mum cried. Mum never cried for me."],["Mali's got a big mouth.",1,"…Very fast."]]],
+   ["…Tomorrow, what should I fix for you?",[["You don't have to fix anything.",2,"…No fixing, then what?"],["Fix my chair",1,"…The leg wobbles. Know. Fixed it last night."],["Just sit together",2,"…Hardest thing. But okay."]]]]},
+  {id:"cbd_l2",need:G=>rgdL(G,c),x:[
+   ["…Today I didn't fix anything. All day.",[["I'm proud of you.",2,"…Hands itchy."],["How did it go?",1,"…Watched the cat. Three hours."],["That's unusual.",0,"…Mm."]]],
+   ["The cat's named 'Som'. Fix.",[["Perfect name.",2,"…She fixes me. Not me fixing her."],["Why 'Som'?",1,"…Guess."],["Strange name.",0,"…Not strange."]]],
+   ["…Som's sleeping on your pillow. Don't know how she got up there.",[["Let her sleep.",2,"…You don't mind?"],["Shoo her down.",0,"…Won't come down."],["She knows who's important.",2,"…Smart cat."]]]]},
+  {id:"cbd_l3",need:G=>rgdL(G,c),x:[
+   ["…Tired.",[["Come lean on my shoulder.",2,"...Let's go."],["Rest.",1,"…Resting."],["Tired from what?",1,"…Nothing happened. Just tired. Just saying."]]],
+   ["I only say that word to you. Not anyone else.",[["Thanks for telling me.",2,"…Mm."],["You can tell others too.",1,"…Slowly."],["Tell me often.",2,"…Not often. Just right."]]],
+   ["…Leaned on your shoulder. Slept ten minutes.",[["You can keep sleeping.",2,"…Your legs have gone numb."],["Cute when you sleep.",1,"…Don't need to say."],["Awake already?",0,"…Mm."]]]]},
+  {id:"cbd_l4",need:G=>rgdL(G,c),x:[
+   ["Dad's invited us fishing again. All night this time.",[["I'm in",2,"…Dad will get two life jackets ready. A big one for you."],["All night?",1,"…Fish come out at three a.m."],["I get seasick.",0,"…Seasickness pills. Already bought."]]],
+   ["Dad said twelve words to you. More than he says to me in a month.",[["What did your dad say?",1,"…Not telling. Men's secret."],["Your dad's kind.",2,"…Kind. Few words. Like me."],["I didn't count.",0,"…I counted."]]],
+   ["…Dad said, 'This one — steady hands.' His highest praise.",[["Then I've passed.",2,"…You passed."],["Steady hands hauling the net.",1,"…Mm."],["Happy.",1,"…I'm happy too."]]]]},
+  {id:"cbd_l5",need:G=>rgdL(G,c),x:[
+   ["Letter twelve. Written. To you.",[["Can you send it?",2,"…Under your door. Tonight."],["What did it say?",1,"…Read it yourself."],["Is it long?",1,"…Three lines."]]],
+   ["…Three lines. Reply three lines. Equal.",[["Already replied.",2,"…Read it. Three times."],["Three lines is hard.",1,"…Hard. Took me three days."],["Can I not reply?",0,"…No."]]],
+   ["Your last line — I'll keep it in a steel box. Waterproof.",[["Waterproof, even?",1,"…In case of the sea."],["Keep every one, okay?",2,"…Every one."],["Which line?",1,"…The third line."]]]]},
+  {id:"cbd_l6",need:G=>rgdL(G,c),x:[
+   ["…If I ever stop fighting, I'll go back to fixing boats with my brother.",[["I'll come help fix things.",2,"…Hold the screwdriver."],["Phuket's far.",1,"…Far. But there's sea."],["That's a long way off, right?",1,"…A long time."]]],
+   ["But if you're in Chiang Mai, I'll open a repair shop in Chiang Mai.",[["There are no boats in Chiang Mai.",1,"…Wheelchairs. Bicycles."],["What about your brother?",1,"…My brother said I should choose for myself. First time."],["Wherever you go, I'll go too.",2,"…Mm… good."]]],
+   ["…Sea or mountains, doesn't matter.",[["What matters is who you're with.",2,"…Mm."],["Mountains are better.",0,"…No sea."],["The South has both.",1,"…There are."]]]]},
+  {id:"cbd_vs_mali",need:G=>{const L=(G.cal||[]).filter(x=>(x.a==="mali"&&x.b===c)||(x.a===c&&x.b==="mali"));const x=L[L.length-1];return !!x&&gameWeek(G)-(x.absWeek||0)<=2;},rep:12,x:[
+   ["Fought Mali. Mali cried from round one, but never stopped fighting.",[["Mali's got much better.",2,"…Good. Chaiya elbows, like my dad's."],["She cried while fighting?",1,"…Cried and fought, fought and cried."],["Who won?",0,"…Doesn't matter."]]],
+   ["After the fight, Mali tied Chaba's shoelaces, saying she was paying her back for when they were kids.",[["That's touching.",2,"…Mm. I cried. A little."],["Mali remembers everything.",1,"…Everything."],["Is it tight enough?",1,"…Tight. Won't come undone."]]],
+   ["…Two Chaiya fighters in one camp.",[["Your dad must be proud.",2,"…Dad said three words: 'good, good, good'."],["Spar together more often.",1,"…Once a year. Enough."],["Good",0,"…Mm."]]]]},
+  {id:"cbd_moved",need:G=>rgdIn(G,c)&&!!G.region.joined&&G.region.joined[c]!=null&&gameWeek(G)-(+G.region.joined[c]||gameWeek(G))<=6,x:[
+   ["New room. Fixed it.",[["The room's brand new.",1,"…The drawer stuck. Not anymore."],["Welcome.",2,"...Mm. Thanks."],["What did you fix?",1,"…Three things. Not telling."]]],
+   ["Mali knocks on my door every morning to wake me for a run. I'm already up.",[["Mali's happy you're here.",2,"…Mm. Me too."],["You run together every morning?",1,"…Mali's slow. I wait."],["Doesn't it annoy you?",0,"…No."]]],
+   ["…No sea here. But there are people's voices.",[["Is that a fair trade?",1,"…Yes. Some nights."],["Tell me when you miss the sea.",2,"…You'll take me to the sea? …Okay."],["Used to it yet?",1,"…Used to it."]]]]}],
+ hearts:{
+  30:G=>[{...N("One in the morning, the sound of a screwdriver from the manager's office. Chaba is squatting beside the chair that's wobbled for two months."),bg:"camp_night"},
+   S("flustered","…I didn't sneak in. The door wasn't locked."),S("sad","Every time you sit, the chair wobbles and you shift. I can hear it… I don't like the sound of things about to break."),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"Why do you have to fix everything before it breaks?\"",3,[S("sad","…That night, my brother's boat. The old sail rope. I saw it that evening. Didn't tell anyone."),S("sad","…Since then, if I see something about to break, I have to fix it."),N("Chaba tightens the last screw until her hand trembles.")]),
+    C("Sit down beside her and hold the torch",3,[N("Chaba works in silence for ten more minutes. The torch beam never wavers."),S("happy","…Steady hands. Good.")])]},
+   S("happy","…The chair doesn't wobble now. You can sit.")],
+  85:G=>[{...N("Chaba puts an old hardback notebook on the table. The cover says 'Things I've fixed'. Inside is a long list going back to age thirteen."),bg:"dorm_room"},
+   N("'Mum's fence · door hinge · Dad's sail · my brother's wheelchair (left wheel) · ...' The latest page has one line unlike the rest."),
+   N("'The manager — doesn't need fixing'"),
+   S("flustered","…The first one in this book I don't need to fix."),S("sad","Everything in this book, I was scared would break… you, I'm not scared of."),
+   {n:"nar",t:"What do you say?",choice:[
+    C("Write the next line for her: 'Chaba — doesn't need fixing either'",4,[N("Chaba stares at the line for a long time, then slowly closes the notebook."),S("flustered","…I'm not broken, Chaba?"),S("happy","…Mm. Not broken.")]),
+    C("\"If I ever wobble, just tell me\"",4,[S("happy","…Tell you, then fix it together."),S("flustered","Not fixing alone anymore.")])]}]},
+ ms:[
+  {bg:"camp_day",steps:G=>[N("An afternoon off for the whole camp. Chaba is fixing the same fence for the third time. It doesn't wobble at all."),M("sad","Chaba fixes this fence once a week. I asked and she won't answer."),
+   N("You go and stand beside Chaba. She stops."),S("sad","…If I don't fix it, it'll break."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Put your hand on the fence and shake it hard to show her",4,[N("The fence doesn't budge at all. Chaba looks at the fence, at your hand, then at the screwdriver in her own."),S("sad","…Not broken."),S("flustered","It isn't broken and I'm still scared… so scared I fix good things.")]),
+    C("\"How about trying a day of not fixing anything?\"",4,[S("sad","…No fixing, then what do I do?"),N("You take her to sit under the mango tree. The screwdriver lies in her lap; she grips it all afternoon."),N("At five in the evening, Chaba puts the screwdriver on the ground herself, without anyone telling her to.")])]},
+   S("happy",rgdYL(G,c,"…This fence. I won't fix it again until it really breaks. Promise.","…This fence. I won't fix it again. I'll try."))]},
+  {bg:"night_south",steps:G=>[N("After the hardest five-round fight of the year, Chaba sits in the locker room, hand wraps still on, head against the wall."),
+   N("Officials, the MC, reporters — everyone asks the same thing: 'Tired?' Chaba answers 'no' every time."),
+   N("When everyone's gone and only you remain, Chaba still says nothing."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Don't ask. Just sit down and undo her hand wraps",4,[N("You unwind her left hand wrap slowly, round after round. Chaba looks at her own swollen red hand."),S("sad","…Tired."),N("One word, the quietest you've ever heard."),S("sad","Ten years I never said it… Mum didn't, so I didn't.")]),
+    C("\"Today nobody needs an answer anymore\"",4,[S("sad","…Then, tired."),S("sad","Tired since I was thirteen… never told anyone.")])]},
+   N("Chaba falls asleep on your shoulder in the locker room, her right hand wrap still half on."),
+   S("flustered","(waking) …I fell asleep? Don't tell anyone.")]},
+  {bg:"camp",steps:G=>[N("One morning the stray cat isn't waiting outside Chaba's room. Chaba searches the whole camp three times."),
+   N("She finds it breathing faintly under a water tank behind the kitchen, its back leg swollen."),S("sad","…I don't know how to fix this."),
+   N("The vet clinic in town. The vet says the leg needs surgery and someone has to look after her for at least two months."),
+   {n:"npc",who:"Vet",t:"If there's no owner, we can pass her on to a foundation."},
+   S("sad","…I've never looked after anything. I don't know if I can. If she dies…"),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"Keeping a pet isn't fixing. It's just living together\"",4,[S("sad","…Just living together."),N("Chaba signs in the 'owner' box in small, neat handwriting."),S("flustered","Her name… 'Som'. Fix."),S("happy","I don't fix her. She fixes me.")]),
+    C("\"The camp will help look after her — everyone\"",4,[M("happy","I'll give the medicine! Kati will play with her!"),S("happy","…Then, I'll keep her."),S("flustered","Her name's 'Som'… don't ask.")])]},
+   S("happy","…Two months, Som walks now. Just a little limp. Like my brother.")]},
+  {bg:"phuket_beach",steps:G=>[N("Phuket. Chaba's brother stands on two crutches outside his boat-repair shop, grinning just like in the photos she's described."),
+   BR("Chaba! Next month I'm walking to watch you fight in Chiang Mai. On my own, from the door to my seat — thirty steps. I counted."),
+   S("sad","…No. No need. Come in the wheelchair. I'll push."),BR("No! I've been practising for three months."),
+   S("sad","If you fall in front of the crowd… I won't be able to fight."),
+   {n:"nar",t:"The siblings turn to look at you.",choice:[
+    C("\"Let him walk. If he falls, he gets up himself, and Chaba keeps fighting\"",4,[BR("See! The manager gets it."),S("sad","…Hardest thing. Not helping."),BR("My sister's been worrying about me for five years. Let me worry about myself for once.")]),
+    C("\"The camp will build a walkway with a handrail all thirty steps\"",4,[BR("…A rail's fine. But I won't hold it unless I fall."),S("happy","…I'll fix the rail myself. This rail I can fix.")])]},
+   N("The next month, fight night in Chiang Mai. Her brother walks thirty steps from the door to his seat, wobbles once at step twenty-two, and stays on his feet. The whole stadium applauds."),
+   S("happy","…I saw from the corner. I didn't cry… I did.")]},
+  {bg:"mali_home",steps:G=>[N("Chaiya. The old house next to Mali's belongs to someone else now, but the hibiscus out front is still there, covered in red flowers."),
+   M("happy","This is the tree! Chaba picked a flower for me every day, and then one day she was gone…"),
+   N("Chaba takes eleven old envelopes from her bag and hands them all to Mali, then pulls out a twelfth, still unsealed."),
+   S("sad","…Letter twelve isn't to Mali. It's to me at thirteen, the night we moved."),
+   {n:"nar",t:"Chaba hands you the envelope to read aloud.",choice:[
+    C("Read it aloud slowly",4,[N("'Chaba, it wasn't your fault you didn't say goodbye to Mali. You were thirteen, your brother had just capsized. It wasn't your fault you didn't mention the sail rope. You saw an old rope, not a storm.'"),M("sad","…Chaba."),S("sad","…Not my fault."),N("Mali hugs Chaba under the hibiscus tree. They both cry; nobody tells them to stop.")]),
+    C("\"Mali should read it\"",4,[M("sad","(reading, voice shaking) 'Chaba, it wasn't your fault…'"),N("Mali can't finish the sentence. She hugs the girl from next door tight."),S("sad","…Not my fault. It wasn't my fault.")])]},
+   S("happy","…Hibiscus. One for Mali. One for you.")]},
+  {bg:"andaman",steps:G=>[N("The Andaman Sea under a full moon. Chaba stands at the water's edge, the sea touching only her ankles. She's been standing like this for ten minutes."),
+   S("sad","…I can sail, oil gloves, fix anything… but I can't go into the sea. Not since that night."),
+   S("flustered","Tonight… I'll try. If you're standing here."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Wade in to your waist first, then hold out your hand",4,[N("Chaba holds your hand and wades in step by step — knee, waist, chest. She squeezes so hard it hurts."),N("Then she lets go and leans back, floating, eyes on the moon."),S("sad","…I can float. I still remember."),S("happy","The sea. It isn't that night anymore.")]),
+    C("\"No rush. Let's just stand here together first\"",4,[N("You stand in the shallows while a hundred waves come and go. On the hundred and first, Chaba steps in on her own."),N("She swims out ten metres, then turns back and waves."),S("happy","…Still a better swimmer than Mali.")])]},
+   S("flustered","Don't tell anyone… you can tell my brother. He'll cry.")]},
+  {bg:"ring",steps:G=>[N("The night before a big fight, Chaba's brother calls. She puts him on speaker so you can hear."),
+   BR("Chaba, I've got one thing to ask. Tomorrow, don't fight for me. You've been fighting for me for five years. I can walk now. I can fix boats now."),
+   BR("Fight for yourself for once. Fight because you love it, not because my legs are bad."),
+   S("sad","…I don't know how to fight for myself."),
+   {n:"nar",t:"Chaba turns to you.",choice:[
+    C("\"Tomorrow I'll be in your corner. Fight the first round to find out what you like about boxing\"",5,[S("sad","…What I like?"),S("flustered","I like it when the elbow lands on the beat, like a wave hitting the shore… I like that moment.")]),
+    C("\"Ask yourself why you still fight, if you don't have to fight for anyone else\"",5,[S("sad","…Because the ring is the only place I don't have to fix anything. I just fight."),S("happy","…Fighting because I like it.")])]},
+   N("Fight night. Her brother stands in the corner beside you, crutches against the ropes. Chaba fights five full rounds; every elbow lands on rhythm like waves reaching the shore."),
+   N("At the final bell, Chaba doesn't look to her brother first. She raises her hand, looks at the sky through the stadium roof, and smiles."),
+   S("happy","…This time, I fought for me."),
+   S("flustered",rgdYL(G,c,"…And a little bit for the one I don't need to fix.","…Thanks for being in my corner.")),N("(All seven chapters of Chaba's story are complete)")]}],
+ fest:[
+  ["sports","sportsday",G=>[N("District sports day. Mali has dragged Chaba into the tug-of-war. She stands at the back of the line looking like she's about to fight a title bout."),
+   S("flustered","…Never played."),
+   {n:"nar",t:"The tug-of-war final.",choice:[
+    C("Stand behind Chaba and pull together",4,[N("Chaba hauls in rhythm like pulling a net — a 'hup' every two seconds. The whole line pulls to her beat and pink wins easily."),S("happy","…Like hauling nets with Dad. Fun.")]),
+    C("Cheer from the sidelines as loud as you can",3,[N("Chaba glances at you once when the rope is tightest, then pulls until the other team falls over in a heap."),M("happy","Chaba won because you cheered, manager~!"),S("flustered","…No… yes.")])]}]],
+  ["loy","loy_night",G=>[N("Loy Krathong night. Chaba builds a krathong from coconut husk like they do in Chaiya — sturdy enough to float to the Gulf of Thailand."),
+   S("happy","…As a kid I thought krathong lights were shooting stars. I still do."),
+   {n:"nar",t:"What will you wish for?",choice:[
+    C("\"I wish Chaba never has to fix anything again\"",4,[S("flustered","…Strange wish."),S("happy","…But good. I wish the same.")]),
+    C("Float the krathong together and count the drifting lights like shooting stars",4,[N("You count a hundred and thirty-seven lights. Chaba doesn't miscount a single one."),S("happy","…A hundred and thirty-seven. That's a hundred and thirty-seven wishes.")])]}]],
+  ["newyear","newyear",G=>[N("New Year's Eve. Chaba takes you up onto the camp roof — where she climbed to tie ropes during the storm."),
+   S("happy","…From here you can see the whole city's fireworks. Nobody knows."),
+   {n:"nar",t:"Three… two… one…",choice:[
+    C("\"Happy New Year, Chaba\"",4,[S("flustered","…Happy New Year."),S("happy","This year… thirty-one words a day.")]),
+    C("Hand her a blanket and lean on each other",4,[N("Chaba leans on your shoulder from the first firework to the last without a word."),S("happy","…New Year. No need to talk.")])]}]],
+  ["songkran","songkran",G=>[N("Songkran. Chaba flies you to Phuket. Her father, mother and brother wait at the boat-repair shop with three water bowls lined up."),
+   S("happy","…We pour for Mum and Dad, then my brother. He asks us to pour over his head too — says it's cool."),
+   {n:"npc",who:"Chaba's father",t:"…Steady hands. Good."},BR("That's all the praise Dad gives in a whole year. You've had it twice."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Pour water over Chaba's father's hands, steady with both hands",4,[{n:"npc",who:"Chaba's father",t:"…Good. Good."},S("happy","…Two words. Dad praised you twice.")]),
+    C("Play Songkran with her brother outside the shop",4,[N("Her brother fires water from his chair outside the shop with perfect aim. Chaba fires back. Their mother laughs so hard she has to sit."),BR("My sister's laughing! Do you see, manager?"),S("flustered","…I wasn't laughing.")])]}]]],
+ anniv:[
+  [13,"camp_night",G=>[N("Three months. Chaba slips an envelope under your door. No letter inside — just one small screw."),
+   S("flustered","(the next morning) …The chair screw. The one from that night. Keep it."),S("happy","…Three months. Not loose.")]],
+  [26,"food",G=>[N("Half a year. Chaba lays out a full table of khao yam — budu from her mother's jar, nine kinds of greens she went out to buy at five a.m."),
+   S("happy","…Mum's khao yam. She made it for Dad on their half-year anniversary, she says."),
+   {n:"nar",t:"How does the khao yam taste?",choice:[C("\"So roi\"",4,[S("flustered","…Your Southern's getting clear. Mum will like that.")]),C("Clean the plate and ask for the recipe",3,[S("happy","…Mum's recipe. I don't tell anyone… I'm telling you.")])]}]],
+  [52,"andaman",G=>[N("One year. Chaba rents a small sailboat in Phang Nga Bay. Perfect wind, calm sea."),
+   N("In the middle of the bay she drops the sail, lets the boat drift, then dives in and swims a lap around it."),
+   S("happy","…One year. The sea isn't scary anymore."),S("flustered","Coming in? …I'll hold on to you."),
+   {n:"nar",t:"What do you do?",choice:[C("Jump in and swim with her",4,[N("You both float on your backs beside the boat, looking at the sky. Chaba holds your hand the whole time."),S("happy","…Good.")]),C("Stay on the boat and hold the sail line steady",4,[S("happy","…Steady hands, steady sail. I can swim far."),N("Chaba swims three laps around the boat, turning each time to check you're still there.")])]}]]],
+ cards:{
+  rgd_cb_n:{r:"N",t:"The Fence That Doesn't Wobble",hint:"Read Chaba's first chapter",bg:"camp_day",need:G=>!!G.seen.rgd_chaba_ms_0,steps:[N("The fence behind the camp has a small note taped to it in Chaba's writing: 'Don't fix. Not until it really breaks.'"),S("flustered","…Mali already took a photo and sent it to the whole camp.")]},
+  rgd_cb_r1:{r:"R",t:"Tired",hint:"Chaba says \"tired\" for the first time",bg:"night_south",need:G=>!!G.seen.rgd_chaba_ms_1,steps:[N("The locker room after the fight. Chaba asleep against your shoulder, her right hand wrap only half undone."),S("flustered","…No photos.")]},
+  rgd_cb_r2:{r:"R",t:"A Cat Named Som",hint:"Chaba adopts the stray cat",bg:"camp",need:G=>!!G.seen.rgd_chaba_ms_2,steps:[N("A calico cat with a slight limp in her back leg sleeps on Chaba's lap on the dorm balcony. She hasn't moved for an hour."),S("happy","…Som's asleep. Don't wake her.")]},
+  rgd_cb_sr:{r:"SR",t:"Thirty Steps",hint:"Chaba's brother walks to watch her fight",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("The walkway from the stadium door to the front row. Chaba's brother walks on crutches; at step thirty he turns and gives his sister in the ring a thumbs-up."),BR("Thirty steps! I counted them myself!"),S("happy","…I counted too.")]},
+  rgd_cb_ssr:{r:"SSR",t:"Chaba Fights for Chaba",hint:"Chaba's last chapter",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("The final bell. Chaba raises her hand and looks up at the stadium roof, smiling wider than anyone has ever seen. Her brother leans on his crutches against the red corner ropes."),S("happy","…This time, I fought for me."),BR("See! My sister can smile!")]}}});}
+
+/* v1.91.235 (Man): อลิเซีย — famous for her face, works harder than anyone so people remember her fists. Her arc: four hundred
+   unposted 2 a.m. clips, the torn hand wraps from the Lopburi market, firing the manager who told her to smile, Rin and the Lopburi
+   line, her mother's own unfinished dream, smiling only when she means it, and a channel of her own: "fists, not face".
+   Polite central Thai, slipping into English when flustered. */
+{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"Alicia's mother",t});
+rgdRegister(c,{
+ chats:[
+  {id:"ald_clips",x:[
+   ["It's two a.m. and I'm still editing training clips. Not insomnia. Just… working.",[["What clip?",1,"This morning's kick practice, cut so you can see the hip turn clearly… I'm not going to post it."],["You can sleep now.",1,"Five more minutes. …Ten."],["Send it to me.",2,"…Sent. Watch alone. Don't forward it."]]],
+   ["I have over four hundred clips like this on my phone. Never posted one.",[["Why not post them?",2,"…Because every time I post, the comments talk about my face, not my kick."],["Four hundred is a lot.",1,"Four hundred and seventeen. I counted yesterday."],["Keeping them for yourself is nice too.",0,"…True."]]],
+   ["The clip I sent… is the kick okay? Asking like a coach, not a fan.",[["Your hip turn is beautiful.",2,"…That's what I wanted to hear. Thank you."],["Good",1,"Very good how? Be specific."],["Cute",0,"…I asked about the kick, not about cute."]]]]},
+  {id:"ald_wraps",x:[
+   ["These hand wraps are half torn, but I bring them to every fight.",[["Your first pair?",2,"…Yes. I bought them myself at fifteen with money from singing at the Lopburi market."],["Buy new ones?",0,"I have new ones. This pair isn't for using."],["Sounds like there's a lot of stories.",1,"Plenty. I'll tell you sometime."]]],
+   ["At fifteen I sang by the monkey stall at the Phra Kan shrine. Three hundred baht a day.",[["Did the monkeys steal your money?",1,"They did! Snatched my money box twice, haha."],["You've sung since you were a kid.",2,"I sang because I wanted to buy hand wraps. I never wanted to be a singer."],["You're good.",0,"…Thank you."]]],
+   ["Funny, isn't it? I sang so I could box, and now the label wants me to quit boxing to sing.",[["You can choose both.",2,"…I'm learning that I can choose."],["That's darkly funny.",1,"Very dark."],["Singing pays better.",0,"…I didn't ask about income."]]]]},
+  {id:"ald_smile",x:[
+   ["Today the shoot team told me to smile forty times. I counted.",[["How many times did you smile?",1,"Zero real smiles. Forty fake ones."],["If you don't want to smile, don't.",2,"…Nobody's ever said that to me on a shoot."],["You have a lovely smile.",0,"…Yes. That's exactly the problem."]]],
+   ["People say I don't smile much, even though I smile in the ring every time I win.",[["A winning smile is a real smile.",2,"…Yes. Nobody can order a smile like that."],["Smiling often is nice.",0,"…No."],["They don't watch boxing.",1,"They don't. Only photos."]]],
+   ["…At your camp, nobody's told me to smile once. Strange.",[["Because you smile on your own anyway.",2,"…I do? When? Not true."],["This isn't a film set.",1,"…Yes. This is a place to train."],["Give me a smile.",0,"…That's exactly what I don't like."]]]]},
+  {id:"ald_manager",x:[
+   ["My personal manager sent next month's schedule: twelve days of shoots, three of training.",[["Can't you swap them?",2,"…That's exactly what I'm about to ask him. Cheer me on a bit."],["Lots of work is good.",0,"Too much. Not good."],["Tell him no.",1,"I told him. He said we'll talk later."]]],
+   ["He's the one who nearly had me sign the Naka League contract. Clause 14.3, that one.",[["Do you still trust him?",2,"…Not anymore. Not since the night of the red pen."],["Maybe he didn't read it.",1,"He reads them. He gets a fifteen percent commission."],["You can change people.",2,"…I'm thinking about it. Seriously."]]],
+   ["Without a personal manager I'd have to read contracts myself, negotiate myself. Can I do that?",[["You can. And Rin can help.",2,"…Rin charges in royal Thai sweets. Seems fair."],["The camp can help.",2,"…Thank you. I didn't ask for help, I was just asking."],["That's hard.",0,"…I know."]]]]},
+  {id:"ald_rin",x:[
+   ["Rin says my left is 0.04 seconds slower than my right. She measured it with her phone camera.",[["Rin's very detailed.",1,"Scarily detailed."],["Can you fix it?",2,"Fixable. I did three hundred extra lefts… don't tell Rin I listened."],["0.04 is tiny.",0,"In the ring it's punch lands or punch doesn't."]]],
+   ["Two from Lopburi in one camp. I use feel, Rin uses numbers.",[["Together you're the best.",2,"…Rin would say 'statistically'. Yes."],["Who's more right?",0,"Neither of us is right. You need both."],["Do you argue often?",1,"Every day. But we both get better after we argue."]]],
+   ["Today Rin admitted my low kick is unpredictable. She said it like an insult, but I know it's a compliment.",[["From Rin, that's the highest praise.",2,"…Yes. I've written it down."],["Rin's hard to impress.",1,"Harder than Coach Daeng."],["Insult or compliment?",0,"Praising! Can't you tell?"]]]]},
+  {id:"ald_mom",x:[
+   ["Mum called to say she watches my training lives every day. She's watched through a screen for ten years.",[["Your mum has never watched live?",2,"…Mum says she's afraid of distracting me. I think she's afraid of seeing me hurt."],["Your mum must be proud.",1,"…Mum doesn't say much. She just watches."],["Nice that someone watches every day.",1,"It's nice. But I want Mum ringside once."]]],
+   ["Mum was a backup dancer at concerts when she was young. She never got to stand at the front.",[["You've stood at the front for her.",2,"…I never thought of it like that. Mum never said."],["Is your mum a good dancer?",1,"Better than me. I've heard people say."],["So she pushed you?",1,"…No. Mum never pushed. She just stood and watched."]]],
+   ["If I invite Mum to watch a fight, will she come?",[["Try inviting her.",2,"…I'll try. If she comes, you have to sit next to her."],["She'll come.",1,"…I hope so."],["Your mum watching the live is enough.",0,"…Not enough."]]]]},
+  {id:"ald_desserts",x:[
+   ["Royal Thai sweets from an old shop near Talat Noi. I bought some for the whole camp.",[["You like Thai sweets?",1,"I do. You have to make them with care, no shortcuts. Like boxing."],["Thanks",2,"…Your luk chup — I picked the colours myself."],["Too sweet?",0,"…Not too sweet. Just right."]]],
+   ["As an idol, the team banned sweets — afraid I'd get fat. So I ate them secretly in the bathroom.",[["Now you can eat all you want.",2,"…Yes. I fight in a weight class that can eat sweets, haha."],["You hid in the bathroom?",1,"A five-star hotel bathroom. At least it was fancy."],["Poor thing.",1,"…Don't pity me. Sweets taste better when you sneak them."]]],
+   ["Auntie Daeng asked for my luk chup recipe. I don't have one. I'm just good at buying.",[["Then let's learn together.",2,"…Learn to make sweets? With you? …Okay. Not excited, though."],["Being good at buying is a skill.",1,"It's an important skill."],["Auntie Daeng will be disappointed.",0,"…I'll buy more for Auntie Daeng."]]]]},
+  {id:"ald_boat",x:[
+   ["Tonight, another boat ride round the island city. Nobody filming, nobody live.",[["Can I come too?",2,"…I've already booked two seats. Not booked just in case — I just booked two."],["It's fun.",1,"Peaceful. Not fun."],["Do you go often?",1,"Whenever I want to disappear from the screen."]]],
+   ["On the boat I don't have to be Alicia. I can be anyone.",[["Then who are you tonight?",2,"…The Lopburi kid who sang by the monkey stall."],["Just be yourself.",2,"…What kind of myself? I'm still looking."],["You don't have to be anyone.",1,"…That's nice."]]],
+   ["The boatman didn't recognise me. He said I looked a bit like some celebrity.",[["What did you say?",1,"I said I'm a boxer. He said I don't look like one, haha."],["Nice that nobody recognised you.",2,"…Good. Very good."],["Just tell him.",0,"No."]]]]},
+  {id:"ald_song",x:[
+   ["That song I chose myself back then — I've kept writing it. Haven't told anyone.",[["Sing me some.",2,"…Just the first verse. I've sent a voice note. Don't play it loud."],["What's the song about?",1,"It's about hands, not faces."],["Will you release it?",1,"Not yet. I'm not ready."]]],
+   ["The label says this song won't sell. There's no hook for people to dance to.",[["It doesn't have to sell.",2,"…Just sing for the people who want to listen, right?"],["Add a hook.",0,"…No."],["The label won't understand.",1,"They haven't understood since year one."]]],
+   ["There's no last verse yet. I've written and erased it for two months.",[["No need to hurry.",2,"…The last verse has to be the truest. That's why it's hard."],["Want help thinking?",1,"…No. This song has to be mine."],["Just write anything.",0,"…I can't."]]]]},
+  {id:"ald_lopburi",x:[
+   ["The old gym in Lopburi is closing. Uncle Mat is seventy-five now.",[["Who's Uncle Mat?",2,"My first teacher. The only one who told me at fifteen, 'A pretty face won't help when you get punched.'"],["Shall we visit?",2,"…Let's go. I'll bring him sweets."],["Lots of old gyms are closing.",0,"…Yes."]]],
+   ["Uncle Mat is the only person who's never taken a photo with me, even now I'm famous.",[["Because he sees you as a fighter.",2,"…Yes. I only just understood."],["That's unusual.",1,"Uncle doesn't have a phone."],["That's a shame.",0,"No regrets."]]],
+   ["If the gym closes, I'll buy the gym's sign to keep.",[["Buy the whole gym?",2,"…You're joking, right? I'm thinking seriously."],["A sign means something too.",1,"A wooden sign. Hand-painted."],["Why keep it?",0,"…Because I want to keep it."]]]]},
+  {id:"ald_words",x:[
+   ["Have you noticed I mix in English when I'm flustered?",[["Noticed from the start.",2,"…Oh no. From the very start?"],["Never noticed.",0,"…Good."],["Cute",1,"I'm not trying to be cute!"]]],
+   ["As an idol, the team made me speak English on lives to seem international. Now it slips out when I'm flustered.",[["It's a handy flustered signal.",2,"…You'll catch my signal every time. Unfair."],["Can you stop?",1,"I'm trying."],["That's funny",0,"…"]]],
+   ["Today I spoke only Thai with you all day. That means I wasn't flustered at all.",[["Really?",1,"Really… totally."],["One slipped out just now.",2,"…That doesn't count!"],["Great job",1,"Thank— thank you."]]]]},
+  {id:"ald_fans",x:[
+   ["A fan wrote to say they've stopped supporting me because I cut my hair short.",[["Are you sad?",1,"…A little. They'd cheered for five years."],["Short hair suits boxing.",2,"It does. No tying it back, nothing to grab."],["Why did you cut it?",0,"…Because I wanted to."]]],
+   ["But someone else wrote saying she started boxing because she watched my fight. She's thirteen.",[["That's the fan who matters.",2,"…Yes. I wrote that kid back. Two pages."],["I'm happy for you",1,"I'm so happy."],["Thirteen is still young.",0,"I started at fifteen. Not that young."]]],
+   ["I want lots of fans like that kid, more than people who like my long hair.",[["It'll happen.",2,"…Thank you. I'll make it happen."],["You can have both kinds.",1,"Sure, but I'd choose the first kind."],["People who like long hair are fine too.",0,"…"]]]]},
+  {id:"ald_late",x:[
+   ["Can't sleep. Not because I miss anyone. Because of coffee.",[["How many coffees?",1,"One. At nine a.m.… the coffee probably isn't why."],["Then let's talk till you're sleepy.",2,"…Okay. Let's talk about anything that isn't me."],["You can sleep now.",0,"I told you, I can't sleep."]]],
+   ["Tell me about you. I don't know anything about you except camp stuff.",[["I like fried rice late at night.",1,"…Noted. Not written down — remembered."],["As a kid I wanted to be a footballer.",2,"What position? …I won't tease."],["There's nothing worth telling.",0,"Of course there is."]]],
+   ["…I'm sleepy now. Thanks for talking. I didn't talk because I was lonely.",[["Got it. Sweet dreams.",2,"…Sweet dreams."],["It's okay to be lonely.",2,"…A little. Good night."],["Bye",0,"Bye."]]]]},
+  {id:"ald_stage",x:[
+   ["What's the difference between a concert stage and a boxing ring — people always ask.",[["What do you answer?",1,"At a concert, the audience wants me pretty. In the ring, my opponent wants me down. I prefer the second."],["The ring is more real.",2,"…Yes. In the ring nobody pretends."],["Concerts are more fun.",0,"…For the audience, maybe."]]],
+   ["But before the last song, when the lights go out for one second — I love that moment.",[["Why?",2,"Because nobody can see my face… one second where I'm just a voice."],["Nice and dark.",1,"It's nice and dark."],["That's unusual.",0,"…"]]],
+   ["Next concert, I'll make the blackout longer and sing a song I wrote myself.",[["I'll definitely be there.",2,"…Stand in the same spot. I'll find you."],["Did the label agree?",1,"They didn't. I'm doing it anyway."],["Good",1,"…Thank you."]]]]},
+  /* when she is yours */
+  {id:"ald_l1",need:G=>rgdL(G,c),x:[
+   ["I changed my LINE profile picture to a photo of hands, not my face. Whoever asks, I won't say whose.",[["Whose hands?",2,"…The hands that hold pads for me. Why ask? You know."],["Why a photo of hands?",1,"Because there are plenty of photos of my face online already."],["Nice photo.",1,"…Thank you."]]],
+   ["A reporter asked today if I have a boyfriend. I said, 'That's not about boxing.'",[["Great answer.",2,"…But I smiled while answering, so the reporters knew."],["You can just tell them.",1,"Not yet. It'd become content."],["Don't tell anyone.",1,"Not telling… but smiling."]]],
+   ["…Nothing. I just wanted to message you. You don't have to reply.",[["Replying anyway.",2,"…I knew you would."],["Missed you too.",2,"I didn't say I miss you! …Fine. I miss you."],["OK",0,"…That's all you're replying?"]]]]},
+  {id:"ald_l2",need:G=>rgdL(G,c),x:[
+   ["I wrote my label a new contract. Not one 'forever' in it.",[["I'm proud of you.",2,"…Rin helped read, you cheered, I wrote it. Good team."],["Did the label agree?",1,"They agreed. I threatened to go to another label, haha."],["Read it to me.",1,"Twelve pages. I could read it to you before bed."]]],
+   ["I don't like the word 'forever' in contracts… but if you said it, it might be okay.",[["Then I won't say it until you're ready.",2,"…That's exactly what makes me want to hear it. Unfair."],["Forever.",2,"…! I didn't mean say it now!"],["I won't say it.",0,"…Why?"]]],
+   ["…Forget what I just typed.",[["I won't forget.",2,"…Fine. Don't forget."],["Forgotten.",0,"…Really? That fast?"],["I'll keep it in our heart contract.",1,"…Cheesy. But okay."]]]]},
+  {id:"ald_l3",need:G=>rgdL(G,c),x:[
+   ["Mum's asking what you can eat. She'll cook for you. She's never cooked for anyone I've brought before.",[["I eat anything.",1,"…She'll really make everything. Be warned."],["I most want to try her cooking.",2,"…If Mum heard that she'd cry. She's a quiet crier."],["She doesn't have to",0,"Mum wants to go to the trouble."]]],
+   ["When I was little, Mum made me omelette rice every day before I went to sing at the market.",[["I'd love your mum's omelette.",2,"…I'll tell Mum. She'll load it with minced pork like when I was little."],["Your mum takes good care of you.",1,"She does. Quietly."],["Just ordinary omelette rice.",0,"…It's not ordinary."]]],
+   ["I've never taken anyone home. You're the first. Not saying that to make you nervous.",[["Still nervous.",2,"…Me too."],["What an honour.",1,"…Too formal."],["Where's your home?",1,"Lopburi. Near the Phra Kan shrine. Watch out for monkeys."]]]]},
+  {id:"ald_l4",need:G=>rgdL(G,c),x:[
+   ["The last verse of the song I'm writing — I finally finished it.",[["Can I hear it?",2,"…You'll hear it with everyone else at the concert. I'll sing it for the first time there."],["What did it say?",1,"Not telling. You have to listen."],["Congratulations.",1,"…Thank you."]]],
+   ["That verse is about someone who saw my hands before my face.",[["I know who it's about.",2,"…Don't say it out loud. I'm already embarrassed."],["That's touching.",1,"I haven't even heard it yet!"],["Who?",0,"…Are you serious?"]]],
+   ["Next concert, stand in the same spot. When the lights go out, I'll sing that verse.",[["Same spot, for sure.",2,"…I won't point anymore. I'll just sing."],["Bring a light stick in your colour",1,"…Wave it in time like before."],["What if I can't make it?",0,"…You have to."]]]]},
+  {id:"ald_l5",need:G=>rgdL(G,c),x:[
+   ["Today I smiled in a photo without anyone telling me to. The photographer was shocked.",[["What made you smile?",2,"…Because you were pulling a weird face behind the camera. Don't do that again… you can."],["Did the photo come out nice?",1,"It's pretty. But I like it because it's real."],["Smile often.",0,"…No ordering, please."]]],
+   ["People in the comments say I look happy in this photo. Not one says pretty.",[["The best ever.",2,"…Yes. The best I've ever posted."],["You look beautiful too.",1,"…No need to say so. I don't need it… a little."],["People have changed.",1,"I changed. People followed."]]],
+   ["I'll post photos like this again, if I have reasons to smile.",[["I'll give you a reason every day.",2,"…Cheesy. But I believe you."],["Whatever you like.",1,"It is"],["Post every day.",0,"No."]]]]},
+  {id:"ald_l6",need:G=>rgdL(G,c),x:[
+   ["This New Year I turn a year older — same day as New Year. Every year people forget my birthday because they're busy celebrating.",[["I won't forget this year.",2,"…I know. You remember every year."],["Celebrate both at once.",1,"Yes, but the birthday part gets lost."],["That's a shame.",0,"I'm used to it."]]],
+   ["When I was little, Mum made my birthday cake on the second of January. She said the first belongs to the whole country; the second is mine alone.",[["Then let's celebrate the second too.",2,"…Two days. I've never had two days."],["Your mum's clever.",1,"Mum's quietly smart."],["Complicated.",0,"…"]]],
+   ["This year I want the second of January — the whole day. No work, no training, just you.",[["Sure. Booked.",2,"…I booked it first. Three months ago."],["One hour of training?",0,"…No."],["Where shall we go?",1,"A boat ride. The same one."]]]]},
+  {id:"ald_vs_rin",need:G=>{const L=(G.cal||[]).filter(x=>(x.a==="rin"&&x.b===c)||(x.a===c&&x.b==="rin"));const x=L[L.length-1];return !!x&&gameWeek(G)-(x.absWeek||0)<=2;},rep:12,x:[
+   ["Fought Rin. Rin read eighty percent of me; the other twenty I confused her.",[["That twenty is what makes you you.",2,"…Yes. Rin said the same, in statistics."],["Was it fun?",1,"Fun. More tiring for the brain than the body."],["Who won?",0,"…Does it matter?"]]],
+   ["After the fight Rin handed me a sheet — a graph of my movement over all five rounds.",[["Rin gives presents the Rin way.",2,"…Yes. The best present this year."],["Can you read the graph?",1,"I can. I retreat to the left too much."],["That's unusual",0,"…It's not strange."]]],
+   ["Two from Lopburi in one camp. Your teachers must be proud.",[["Of course",2,"…I'll send the graph to Uncle Mat. He won't be able to read it, haha."],["Spar together often.",1,"Every Wednesday."],["Good",0,"…Okay."]]]]},
+  {id:"ald_moved",need:G=>rgdIn(G,c)&&!!G.region.joined&&G.region.joined[c]!=null&&gameWeek(G)-(+G.region.joined[c]||gameWeek(G))<=6,x:[
+   ["The new room doesn't have a big mirror. I like that.",[["Why do you like that?",2,"…Because I don't have to look at my face all the time."],["Want me to buy you a mirror?",0,"No need!"],["Isn't the room small?",1,"Ten times smaller than the condo, but warmer."]]],
+   ["First night: Fah asked for a selfie, Kati for an autograph, Rin for my height data.",[["Everyone's excited.",2,"…I gave them everything except my weight."],["Annoying?",1,"No. It's nice. Nobody asks me to smile."],["You really are famous.",0,"…Here I don't have to be famous."]]],
+   ["Auntie Daeng gives me more rice than anyone. She says I'm too skinny.",[["Auntie Daeng cares.",2,"…Nobody's ever worried I'm too thin. Everyone worries I'll get fat."],["Eat it all.",1,"Finished it all. And asked for more."],["Auntie Daeng gives everyone a lot.",1,"…Let me think I'm special."]]]]}],
+ hearts:{
+  30:G=>[{...N("2:15 a.m. Your phone buzzes. Alicia has sent a clip with no message — thirty seconds of kicks, no make-up, no music."),bg:"camp_night"},
+   N("Five minutes later a message follows: 'Sent by mistake.' A minute after that: 'Not by mistake.'"),
+   A("flustered","(calling) …Clip four hundred and eighteen. I wanted someone to watch it. Just one person."),
+   A("sad","Everyone who watches my clips looks at my face first. I want to know if anyone looks at my kick first."),
+   {n:"nar",t:"What do you say?",choice:[
+    C("\"At second twelve, your hips turn a little slower than on the first kick\"",3,[A("flustered","…You really watched the kick."),A("happy","At second twelve I was tired. Nobody's ever caught that. Thank you.")]),
+    C("\"I've watched it three times and haven't looked at your face yet\"",3,[A("flustered","…Liar."),A("happy","But it's a lie I want to believe.")])]},
+   A("happy","…Clip number 419, tomorrow. I'll send it.")],
+  85:G=>[{...N("Alicia sets a stack of paper on the table. The heading reads 'CONTRACT'. She has already signed; the other box is empty."),bg:"rooftop"},
+   A("flustered","It's not a real contract. Joking… half joking."),
+   N("Clause 1: Nobody has to smile if they don't want to · Clause 2: Look at the hands before the face · Clause 3: No 'forever' · Clause 4: But 'every day', auto-renewing"),
+   A("flustered","Clause four… I wrote it at two a.m. Rin says legally it's 'forever' in disguise."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Sign in the empty box",4,[A("happy","…You actually signed."),A("flustered","I'll keep it in the same bag as my first hand wraps. Deal.")]),
+    C("\"Add clause 5: every second of January is Alicia's day alone\"",4,[A("flustered","…You know about that too."),A("happy","Added. Clause five, in your handwriting.")])]}]},
+ ms:[
+  {bg:"dorm_room",steps:G=>[N("Half past two in the morning. Alicia opens her laptop: a folder called 'Not posting', four hundred and seventeen clips in date order, going back three years."),
+   A("sad","I edit every clip myself so you can see the hips, the feet, the guard… but every time I go to post, I think about the comments."),
+   A("sad","'So pretty' 'Single?' 'Why box, what a waste of a face'… not one person talks about the kick."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("\"Post one clip, the one you're proudest of, and turn comments off for now\"",4,[A("flustered","…You can turn comments off? I didn't know."),N("Alicia picks a thirty-second low-kick clip — no music, no make-up — captions it 'Low kick, rep 300', and presses post with a shaking hand."),N("By morning it has more shares than any of her idol clips. Coaches from several camps share it with the note 'Watch the hips.'")]),
+    C("\"Post it, and let's read the comments together\"",4,[N("The clip goes up at 3:05 a.m. For the first ten minutes, comments about her face still come — then suddenly one: 'Lopburi-style hip turn. Who's your teacher?'"),A("happy","…The first person to ask about boxing. I'll answer only this one.")])]},
+   A("happy",rgdYL(G,c,"…I'll always send clip number 418 to you first. Before the world.","…Thank you for watching my kicks before my face."))]},
+  {bg:"lopburi_monkeys",steps:G=>[N("Lopburi. An old gym behind the Phra Kan shrine with a hand-painted sign, 'Uncle Mat's Gym'. Three monkeys sit on the tin roof."),
+   {n:"npc",who:"Uncle Mat",t:"…Alicia. What are you doing here? The gym's closing."},A("sad","I brought you something, Uncle. The royal Thai sweets you like."),
+   N("Uncle Mat opens a drawer in his wooden desk and takes out a brittle old receipt: 'Hand wraps, 1 pair, 280 baht. Buyer: the girl singing by the monkey stall.'"),
+   {n:"npc",who:"Uncle Mat",t:"That day you paid with fifty-six five-baht coins. I kept the receipt, because nobody had ever bought hand wraps with busking money."},
+   A("sad","…You never took a photo with me. I thought you weren't proud."),
+   {n:"npc",who:"Uncle Mat",t:"I never took photos because everyone took photos of you. I wanted to be the one who remembered you by your fists."},
+   {n:"nar",t:"Alicia turns to you, eyes brimming.",choice:[
+    C("\"This gym can't close. Sirichai and Alicia will look after it together\"",4,[{n:"npc",who:"Uncle Mat",t:"…I'm old now."},A("happy","You teach, I pay the electricity, the camp helps find kids. Don't you dare refuse. No 'forever' — but 'every year'.")]),
+    C("Ask to take a photo of Uncle Mat and Alicia — their first",4,[{n:"npc",who:"Uncle Mat",t:"…One photo. Just the hands."},N("The photo is Uncle Mat's wrinkled hand holding Alicia's hand, wrapped in the old half-torn wraps."),A("flustered","…The best photo I've ever had.")])]},
+   A("happy","These wraps — 280 baht, fifty-six coins… I'll tell this story every time someone asks why I'm famous.")]},
+  {bg:"cafe",steps:G=>[N("A café in Bangkok. Alicia's personal manager lays out a schedule: twenty days of shoots, zero days of training."),
+   {n:"npc",who:"Personal manager",t:"Put boxing on hold, sweetie. Your face is trending right now — smile lots, post lots. We'll talk next year."},
+   A("sad","…You said that last year too."),
+   N("Alicia takes out the same red pen from the night she read the Naka League contract and sets it on the table, hand steady."),
+   {n:"nar",t:"Alicia turns to you.",choice:[
+    C("\"You can say it yourself. I'm right here\"",4,[A("happy","(turning to her manager) Thank you for five years. From today, I'll manage my own schedule."),{n:"npc",who:"Personal manager",t:"How can you possibly manage yourself?!"},A("happy","Rin reads my contracts, Sirichai helps with boxing, and I read my own heart.")]),
+    C("Slide the schedule over to her and hand her the pen",4,[N("Alicia draws red lines through fifteen shoot days and writes 'TRAINING' over each one."),A("happy","Five days of shoots, fifteen of training… if you don't agree, I'll terminate under clause 9.2, which Rin underlined for me.")])]},
+   A("flustered","…I just fired my personal manager. Oh my god. I actually did it."),
+   A("happy","I'm not scared… a little scared. But mostly relieved.")]},
+  {bg:"lopburi_monkeys",steps:G=>[N("Uncle Mat's training yard, Sunday. Alicia and Rin spar for ten Lopburi kids. Rin has set up three cameras; Alicia ignores them all."),
+   R("happy","The data says you kick left after a right hand seventy-three percent of the time."),A("happy","The data doesn't know I'll kick right next time."),
+   N("Alicia really does kick right. Rin dodges by a hair; the kids scream across the yard."),
+   R("pout","…The remaining twenty-seven percent, I call 'the Alicia variable'."),
+   {n:"nar",t:"They both turn to you.",choice:[
+    C("\"Design a move together — our camp's Lopburi move\"",4,[N("Half an hour later there's a new move: a right hand following Rin's data, then a kick from Alicia that no data could predict."),R("happy","The move's name… 'Margin of Error'."),A("happy","No! It's called 'Lopburi Monkey'. The kids voted.")]),
+    C("\"Each of you teach half the kids\"",4,[N("Rin teaches five kids to count their footwork; Alicia teaches the other five to close their eyes and feel the distance. The two groups pair up again and laugh."),A("happy","…Rin and I teach differently, but the kids get both.")])]},
+   R("happy","Two from Lopburi… statistically, we should beat every camp."),A("happy","By feel, we've already won.")]},
+  {bg:"home_alicia",steps:G=>[N("A small townhouse in Lopburi. Alicia's mother has made omelette rice with minced pork — more pork than egg."),
+   MOM("I didn't know what to make, so I made what you liked as a kid… nothing fancy."),
+   N("After the meal, her mother opens an old shoebox. Inside is a photo of a young woman in a dancer's costume, standing in the very back row of a concert stage."),
+   MOM("I danced at the back for six years and never stood at the front. The night you first went on stage, I watched on a screen and cried all night."),
+   MOM("I didn't dare watch live because I was afraid you'd think I wanted you to do it for me… I didn't. I'm just proud."),
+   A("sad","…Mum, I never knew you used to dance."),
+   {n:"nar",t:"Alicia turns to you.",choice:[
+    C("\"Next concert, Mum sits in the front row with me\"",4,[MOM("…The front row?"),A("happy","Front row, Mum. Next to this one — he waves the light stick in time. Help him keep the beat.")]),
+    C("\"Could we see you dance a little?\"",4,[MOM("…I'm old now."),N("Her mother gets up and dances a section in the middle of the living room, so precise Alicia's jaw drops; then she joins in, and mother and daughter laugh until they're out of breath."),A("flustered","…Mum really dances better than me. Unfair.")])]},
+   A("happy","Mum wasn't just standing and watching… she watched because she didn't want me to choose for her sake.")]},
+  {bg:"tvstudio",steps:G=>[N("A sports-drink ad shoot. The photographer says 'Smile a little, Alicia' for the fifteenth time."),
+   A("sad","(walking off set) …Five minutes, please."),
+   N("Behind the set, Alicia sits on an equipment case, expressionless."),
+   A("sad","Every time someone tells me to smile, it feels like my face isn't mine."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Talk to the photographer — ask to shoot her really hitting pads, no orders to smile",4,[N("The photographer agrees. You hold pads; Alicia hits them full power for five rounds, drenched in sweat."),N("In round five you trip over a cable and land on your backside. Alicia bursts out laughing across the studio as every shutter fires."),A("flustered","…That shot's unusable. I'm smiling too wide."),N("That photo ends up on billboards all over Bangkok.")]),
+    C("\"Smile when you want to. If not, don't\"",4,[A("sad","…And what if I don't feel like smiling all day?"),N("You don't answer — just hand her one luk chup shaped like a grumpy pink pig."),A("happy","…A grumpy luk chup. Just like me. Oh no."),N("Alicia laughs, then walks back onto the set by herself.")])]},
+   A("happy","That smile was mine. Nobody ordered it… from today, I only smile for the camera when it's real.")]},
+  {bg:"rooftop",steps:G=>[N("The camp rooftop. Alicia sets up one camera — no ring light, no make-up artist, just a phone on a tripod and the old half-torn hand wraps on the table."),
+   A("happy","(to the camera) Hello. This channel is called 'Fists, Not Face'. Each clip teaches one basic, for girls who want to box but get told it'd be a waste of a pretty face."),
+   A("happy","Clip one: hand wrapping… this pair cost two hundred and eighty baht. I bought them with fifty-six five-baht coins when I was fifteen."),
+   N("A twelve-minute clip. No edits, no music, not a single fake smile. Two real ones: when she talks about Uncle Mat, and when she looks past the camera at the person holding the tripod."),
+   N("In the morning, the first comment is from the thirteen-year-old who once wrote to her: 'I wrapped my hands like you did. Is this right?'"),
+   {n:"nar",t:"Alicia turns the screen to show you.",choice:[
+    C("\"Reply to that kid before anyone\"",5,[A("happy","…Replied. 'That's right. Wrap the wrist once more and your punches won't hurt.'"),A("flustered","I cried while typing. Don't tell anyone.")]),
+    C("\"This channel will help more people than every billboard\"",5,[A("happy","…I know. I've already chosen.")])]},
+   A("happy",rgdYL(G,c,"I'm not famous for my face anymore. I'm famous because I chose… and because someone looked at my hands before my face.","I'm not famous for my face anymore. I'm famous because I chose.")),N("(All seven chapters of Alicia's story are complete)")]}],
+ fest:[
+  ["sports","sportsday",G=>[N("District sports day. People recognise Alicia, and a queue for photos stretches from the stadium gate."),
+   A("sad","…I came to cheer for the camp, not for photos."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Get her into the sack race — people will watch the race instead",4,[N("Alicia hops way ahead in her sack, falls at the finish line and laughs out loud. The crowd laughs with her; nobody raises a camera."),A("happy","…A sack race. Oh my god. Don't post this in the camp group chat.")]),
+    C("Shield her and take her to sit with the pink cheer squad",4,[N("Alicia sits at the very back of the cheer squad in a cap, shouting for Fah in the relay until she's hoarse."),A("happy","…Nobody recognised me, because my voice isn't pretty when I shout, haha.")])]}]],
+  ["loy","loy_night",G=>[N("Loy Krathong at the pond outside town. Alicia doesn't buy a pretty krathong from a stall; she sits folding banana leaves herself though she has no idea how."),
+   A("flustered","I don't know how to fold. Don't help… you can help."),
+   {n:"nar",t:"One lopsided krathong, done.",choice:[
+    C("Float that lopsided krathong together",4,[N("The krathong tilts to one side but doesn't sink, drifting further than plenty of pretty ones."),A("happy","…Not pretty, but it floats. I like it.")]),
+    C("\"What did you wish for?\"",3,[A("flustered","…That I'll be able to fold a krathong next year."),A("happy","And to fold one with the same person again. That's all.")])]}]],
+  ["cny","fair",G=>[N("Chinese New Year in Yaowarat, the whole street red. Alicia wears a face mask and cap so no one recognises her."),
+   A("happy","Mum's grandmother was Chinese. Every Chinese New Year Mum brought me here to pray and buy khanom kheng."),
+   {n:"nar",t:"Alicia hands you a red ang pao envelope.",choice:[
+    C("Open the envelope",4,[N("There's no money in the envelope — just a small folded note in her handwriting: 'One Smile Voucher. Valid whenever you want to see me really smile.'"),A("flustered","…Not for using now! Keep it!")]),
+    C("Give her an ang pao back — with one luk chup inside",4,[A("flustered","…The grumpy-faced luk chup? The same one?"),A("happy","You still kept it? …Unbelievable. I'm eating it today. Together.")])]}]],
+  ["songkran","songkran",G=>[N("Songkran in Lopburi. Alicia takes you to pour water for her mother, then for Uncle Mat at the gym."),
+   {n:"npc",who:"Uncle Mat",t:"Pour it over my hands. Not my head — I've got no hair left."},
+   N("A big troop of monkeys from the Phra Kan shrine snatches two water bowls. Alicia chases them half way down the lane."),
+   {n:"nar",t:"What do you do?",choice:[
+    C("Help chase the monkeys",4,[N("You both chase the monkeys until you're soaked. You get one bowl back; the monkeys keep the other."),A("happy","…The monkeys win this year. Next year we take it back.")]),
+    C("Splash Alicia while her back is turned",4,[A("flustered","…! You!"),N("Alicia splashes back as accurately as a low kick. Uncle Mat laughs so hard he has to sit on the ring apron.")])]}]]],
+ anniv:[
+  [13,"camp_night",G=>[N("Three months. Alicia sends a file at two a.m. called 'Clip 501'. It isn't a training clip."),
+   N("It's a montage of brief moments she secretly filmed over three months: your hand holding pads, your hand passing water, your hand unwrapping her hands. Not a single face."),
+   A("flustered","…I didn't make it to be touching. I made it because I was free. At two a.m.")]],
+  [26,"kitchen",G=>[N("Half a year. Alicia has been learning to make luk chup with Auntie Daeng for three weeks. Today she finished a tray; not one looks like its fruit."),
+   A("flustered","This one's a mango… this one's a mango too. They're all mangoes. Mangoes are all I can make."),
+   {n:"nar",t:"What do you say?",choice:[C("\"The best mango I've ever eaten\"",4,[A("happy","…You don't have to lie. But thank you.")]),C("Mould one luk chup into a boxing glove for her",4,[A("happy","…A glove! Cuter than the whole tray of mangoes. Not fair.")])]}]],
+  [52,"rooftop",G=>[N("One year. The camp rooftop at sunset. Alicia brings out an acoustic guitar she's never played in front of anyone."),
+   A("flustered","A song I wrote myself — the whole thing, four verses. You're the first to hear it, before the concert, before Mum, before the world."),
+   N("She sings about hands holding pads, hand wraps that cost two hundred and eighty baht, and someone who watched her kicks before her face. Her voice trembles only on the last verse."),
+   {n:"nar",t:"The song ends.",choice:[C("Clap slowly and ask to hear it again",4,[A("happy","…Once more, and next time at the concert. Stand in the same spot.")]),C("\"Thank you for letting me hear it before the world\"",4,[A("flustered","…There's no 'forever' in this song. But 'every day' appears three times.")])]}]]],
+ cards:{
+  rgd_al_n:{r:"N",t:"Clip No. 418",hint:"Read Alicia's first chapter",bg:"dorm_room",need:G=>!!G.seen.rgd_alicia_ms_0,steps:[N("A laptop screen at three a.m. A thirty-second low-kick clip, shares climbing nonstop. Top comment: 'Watch the hips.'"),A("happy","…The first comment about my kick. I screenshotted it.")]},
+  rgd_al_r1:{r:"R",t:"Fifty-Six Coins",hint:"Alicia returns to Uncle Mat's gym in Lopburi",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_1,steps:[N("A brittle receipt in a small frame on Alicia's wall: 'Hand wraps, 1 pair, 280 baht. Buyer: the girl singing by the monkey stall.'"),A("happy","Uncle Mat gave it to me. He said he'd kept it long enough.")]},
+  rgd_al_r2:{r:"R",t:"The Red Pen",hint:"Alicia takes charge of her own schedule",bg:"cafe",need:G=>!!G.seen.rgd_alicia_ms_2,steps:[N("Next month's schedule is covered in red. Photo-shoot days are crossed out and 'TRAINING' written over them in Alicia's right-slanting hand."),A("flustered","…This pen's almost out of ink. I use it a lot.")]},
+  rgd_al_sr:{r:"SR",t:"The Alicia Variable",hint:"Alicia and Rin design a move together in Lopburi",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("Uncle Mat's gym. Rin writes figures on the whiteboard; Alicia erases the last number and draws a monkey instead. Ten kids laugh."),R("pout","…The remaining twenty-seven percent."),A("happy","It's the Lopburi monkey!")]},
+  rgd_al_ssr:{r:"SSR",t:"Fists, Not Face",hint:"Alicia's last chapter",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("The camp rooftop. One camera on a tripod. Alicia is wrapping her hands for it, the old half-torn wraps on the table beside her. She looks up past the camera and smiles — a real one."),A("happy","This channel is called 'Fists, Not Face'… that smile doesn't count. That one was for the person behind the camera.")]}}});}
+

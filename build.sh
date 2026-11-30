@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 FILES="engine chibi data story pixel campart campcard audio ui quest chat xlove quizshow ghost pets tiger baiyok scard guide pxemoji stats"
 BUILD=$(cat src/*.js src/en/*.js src/i18n_dict.json src/style.css | md5sum | cut -c1-10)
-LAZY="road region" # v1.90: the regional chapter ships as its own file, loaded once the chapter opens
+LAZY="road region rgd rgd_baibua rgd_tabtim rgd_chaba rgd_alicia" # v1.90: the regional chapter ships as its own file, loaded once the chapter opens
 js(){ d=$1; echo 'window.__MTM_RAN=1;'; for f in $FILES; do if [ -f "src/$d$f.js" ]; then cat "src/$d$f.js"; else cat "src/$f.js"; fi; echo; done | grep -v '^if(typeof module'; }
 {
 echo '<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'

@@ -322,6 +322,19 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
  /* v1.91.219: the on-demand chapter must load next to the core (a clashing top-level name once stopped region.js silently) */
  {const e0=errors.length;await p.evaluate(()=>MTM_JS('region.js?v='+MTM_BUILD));let okR=false;try{await p.waitForFunction(()=>typeof REGION!=='undefined'&&typeof regionStart==='function',null,{timeout:15000});okR=true;}catch(e){}
   out.push(['region.js loads beside the core scripts',okR&&errors.length===e0,okR?(errors.slice(e0).join(' | ')||''):'REGION never defined '+errors.slice(e0).join(' | ')]);}
+ /* v1.91.234: regional champions' depth content — every chat, heart, chapter, festival, anniversary and card walks clean */
+ if(typeof __rgdOK==='undefined'){const r=await p.evaluate(()=>{try{const RES={};for(const c of ['baibua','tabtim','chaba','alicia']){if(!EVENTS.some(e=>e.id===`rgd_${c}_ms_0`))continue;
+   const g=newGame({seed:5,diff:'normal',name:'x'});G=g;g.season=6;g.week=20;if(typeof regionStart==='function'&&!g.region)regionStart(g);g.region=g.region||{};const R=g.region;const r0=RG_ORDER.find(x=>RG_CID0[x]===c);if(!g.F[c])REGION.champFighter(g,r0);R.joined={};R.joined[c]=gameWeek(g)-20;const f=g.F[c];if(!f)throw Error('no fighter '+c);f.camp='player';f.met=true;f.bond=62;
+   const walk=(L,pick)=>{let n=0;const go=A=>{for(const x of A){if(x.inject){go(x.inject(g)||[]);continue;}if(x.fx&&!x.choice&&!x.n){x.fx(g);continue;}if(x.choice){const ch=x.choice[pick?x.choice.length-1:0];if(ch.fx)ch.fx(g);go(ch.then||[]);if(x.n&&x.t)n++;continue;}if(x.n&&typeof x.t!=='string')throw Error('text '+c+' '+JSON.stringify(x).slice(0,80));n++;}};go(L);return n;};
+   const E=id=>EVENTS.find(e=>e.id===id);let n=0;
+   const T=CHAT[c];if(T.length<28)throw Error(c+' chats '+T.length);for(const t of T)for(const x of t.x)if(x[1].length!==3||x[1].some(q=>q.length!==3))throw Error('chat '+t.id);
+   for(let k=0;k<7;k++){g.rgdAbs=-99;g.xlHeartAbs=-99;g.rgdMs={};const e=E(`rgd_${c}_ms_${k}`);if(!e.when(g))throw Error(c+' ch'+k);n+=walk(e.steps);walk(e.steps,1);g.seen[e.id]=true;}
+   for(const th of [30,85])n+=walk(RG_HEART[c][th](g))+walk(RG_HEART[c][th](g),1);
+   R.lov={};R.lov[c]=gameWeek(g)-60;for(const e of EVENTS.filter(e=>e.id.startsWith(`rgd_${c}_fest_`))){g.rgdAbs=-99;g.rgdFestWk=null;const w=rgdFestWk(e.id.split('_').pop());const w0=g.week;g.week=w;if(!e.when(g))throw Error(e.id);n+=walk(e.steps)+walk(e.steps,1);g.week=w0;}
+   for(const a of [13,26,52]){R.lov[c]=gameWeek(g)-a;g.rgdAbs=-99;const e=E(`rgd_${c}_ann_${a}`);if(!e.when(g))throw Error(e.id);n+=walk(e.steps)+walk(e.steps,1);}
+   const C=Object.values(CARDS).filter(x=>x.c===c);if(C.length<6)throw Error(c+' cards '+C.length);for(const x of C){if(x.need&&!x.need(g)&&/^rgd/.test(Object.keys(CARDS).find(k=>CARDS[k]===x)))throw Error('card need '+x.t);walk(x.steps);}
+   RES[c]=n;}return JSON.stringify(RES);}catch(e){return 'ERR '+e.message;}});
+  out.push(['regional champions depth content (chats, hearts, chapters, festivals, anniversaries, cards)',!/^ERR/.test(r)&&r!=='{}',r]);}
  for(const [name,ok,err] of out){console.log(ok?'OK  ':'FAIL',lang,name,err||'');if(!ok)failed++;}for(const e of errors){console.log('PAGE ERROR',lang,e);failed++;}await p.close();}
  await browser.close();process.exit(failed?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

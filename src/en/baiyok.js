@@ -145,7 +145,7 @@ const YB_MS=[
     {t:"\"Then start counting now. What do you want?\"",fx:G=>add(G,"prod_B","bond",4),then:[xB("pout","…I don't know. Let me think."),xN("She turns to a fresh page, writes 'Things I want to do' at the top, then stares at the blank page for a long time."),xB("flustered","Item one… eat ice cream before a fight. Don't laugh.")]},
     {t:"Write under Grandma's line: 'Still kicks beautifully'",fx:G=>add(G,"prod_B","bond",4),then:[xB("flustered","…You wrote in my notebook."),xN("She stares at the two lines for a long time — Grandma's handwriting and yours, thirteen years apart."),xB("happy","Don't erase it. I won't.")]}]},
    xB("happy",yL(G,"From now on I'll write down what I want to do too. Whenever one comes true, you get to cross it out.","From now on I'll write down what I want to do too… thanks for not laughing."))]},
- {bg:"gym",steps:G=>[xN("The boxing gym near Chang Phueak: the smell of old gloves and country songs on a speaker. Baiyok has invited you to watch her guest session."),
+ {bg:"gymdusk",steps:G=>[xN("The boxing gym near Chang Phueak: the smell of old gloves and country songs on a speaker. Baiyok has invited you to watch her guest session."),
    xN("The fifty-year-old boxing coach has her jab the pads. She hits hard enough to snap them back, but lands less than half."),
    {n:"npc",who:"Chang Phueak gym coach",t:"Strong as an elephant, accurate as a blind one! Drop your shoulders, kid. This isn't Muay Thai."},
    xN("The twelve-year-old boy beside her lands every punch, then turns to coach her, though he only comes up to her shoulder."),
@@ -270,7 +270,7 @@ YB_ANNIV.forEach(([n,bg,S])=>EVENTS.push({id:"yb_ann_"+n,look:"casual",bg,pri:31
 Object.assign(CARDS,{
  xl_by_n2:{c:"prod_B",xl:1,r:"N",t:"Ice Cream Before the Fight",hint:"Read Baiyok's first chapter",bg:"market",need:G=>!!G.seen.yb_ms_0,steps:[
   xN("The coconut ice-cream stand outside the stadium, two hours before her fight. Baiyok holds the cup in both hands like a trophy."),xB("pout","…Everyone at the stadium is looking at me. They must think I'm a crazy fighter."),xB("happy","Item one in the notebook — crossed out. Ten times better than I thought.")]},
- xl_by_r2:{c:"prod_B",xl:1,r:"R",t:"Chang Phueak Beginner",hint:"Watch Baiyok guest-train at the boxing gym",bg:"gym",need:G=>!!G.seen.yb_ms_1,steps:[
+ xl_by_r2:{c:"prod_B",xl:1,r:"R",t:"Chang Phueak Beginner",hint:"Watch Baiyok guest-train at the boxing gym",bg:"gymdusk",need:G=>!!G.seen.yb_ms_1,steps:[
   xN("The member board at the Chang Phueak boxing gym. The newest name is in marker: 'Baiyok — beginner'"),xB("flustered","The coach wrote it. I asked him to write 'beginner', not 'prodigy'."),xB("happy","…'Beginner' feels so much lighter.")]},
  xl_by_r3:{c:"prod_B",xl:1,r:"R",t:"Ai Chan's Prajiad",hint:"Hear the story of Baiyok's grandmother's boxing",bg:"food",need:G=>!!G.seen.yb_ms_4,steps:[
   xN("A faded red prajiad tied around her upper arm, in the tight old knot Grandma tied."),xB("happy","Fifty years ago it was on Grandma's arm, in fights where nobody knew she was a woman."),xB("pout","…Now everyone knows. I fight under my own name. So does Grandma.")]},
