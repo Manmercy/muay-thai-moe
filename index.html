@@ -8601,7 +8601,7 @@ Object.assign(CARDS,{
  g_coach_r2:{g:1,c:"coach",face:"coach_face",r:"R",t:"คาราโอเกะสิบบาท",bg:"fair",steps:[{n:"nar",t:"งานวัดมีตู้คาราโอเกะเพลงละสิบบาท ครูแดงแลกเหรียญมาเต็มกำมือ"},{n:"coach",t:"เพลงนี้ครูร้องชนะประกวดตอนอายุยี่สิบ ได้รางวัลเป็นมุ้งหนึ่งหลัง ฟังให้ดีนะ"},{n:"nar",t:"เสียงครูแดงดังทะลุลำโพง ไม่ตรงคีย์สักท่อน แต่คนทั้งซุ้มตบมือตามจังหวะ"},{choice:[{t:"ขึ้นไปร้องคู่",then:[{n:"coach",t:"ร้องเพี้ยนพอ ๆ กับครูเลยนะ ดี! ค่ายเดียวกันต้องเพี้ยนไปด้วยกัน"}]},{t:"อัดคลิปเก็บไว้",then:[{n:"nar",t:"สิบนาทีต่อมาคลิปขึ้นกลุ่มไลน์ค่าย มีสติกเกอร์หัวเราะสี่สิบเจ็ดอัน"},{n:"coach",t:"ใครส่ง!? …ช่างมัน ส่งให้ป้าแสงร้านข้าวแกงด้วย เขาชอบเพลงนี้"}]}]},{n:"coach",t:"คะแนนตู้ขึ้นหกสิบสอง …ตู้นี้ไม่รู้จักลูกคอ"}]}});
 /* v1.91.249 (Man): round 2 — Nang Tani's own cards, funny ghost cards, and more funny cards.
    gh:1 = only in the gacha/album once Tani has woken (no spoilers) · gh:2 = once her shrine stands */
-const cardOpen=(G,k)=>{const C=CARDS[k];if(!C||!C.gh)return true;const S=G&&G.gh;return !!(S&&S.on&&(C.gh<2||S.shrine));};
+const cardOpen=(G,k)=>{const C=CARDS[k];if(!C)return true;if(C.xlg&&!(typeof xlOn==="function"&&xlOn(G,C.c)))return false;if(!C.gh)return true;const S=G&&G.gh;return !!(S&&S.on&&(C.gh<2||S.shrine));};
 const TNC=(img,t)=>({n:"npc",who:"นางตานี",img:"tani_"+img,t});
 Object.assign(CARDS,{
  g_tani_n:{g:1,gh:1,c:"tani",face:"npc_tani_smile",r:"N",t:"ละครหลังข่าว",bg:"night",steps:[{n:"nar",t:"สองทุ่ม ทีวีห้องรวมเปิดละครหลังข่าว ที่หน้าต่างมีเงาสีเขียวเกาะนิ่งอยู่ตั้งแต่ต้นเรื่อง"},TNC("angry_smile","ข้าไม่ได้ดู! …แต่พระเอกมันโง่ นางเอกบอกรักตั้งสามรอบแล้วยังไม่รู้ตัวอีก")]},
@@ -8620,6 +8620,19 @@ Object.assign(CARDS,{
  g_rin_n3:{g:1,c:"rin",r:"N",t:"ตารางโหวตมื้อเที่ยง",bg:"camp",steps:[{n:"nar",t:"รินทำตารางโหวตเมนูมื้อเที่ยงของค่าย ให้คะแนนถ่วงน้ำหนักตามระดับความหิวของแต่ละคน"},{n:"rin",f:"pout",l:"casual",t:"ผลออกมาว่ากะเพราไก่ไข่ดาวค่ะ เหมือนทุกวัน …ฉันทำตารางนี้มาสี่สิบนาที"}]},
  g_ploy_n3:{g:1,c:"ploy",r:"N",t:"ร่มคันเดียว",bg:"market",steps:[{n:"nar",t:"ฝนตกหนักหน้าร้านสะดวกซื้อ พลอยถือร่มคันเดียว มีน้องนักเรียนค่ายสองคนยืนรอฝนหยุดอยู่ข้าง ๆ"},{n:"ploy",f:"pout",l:"casual",t:"เอาไปสิ ฉันวิ่งกลับเอง …ซ้อมคาร์ดิโอไปในตัว ไม่ได้ใจดีหรอก"}]},
  g_fah_n3:{g:1,c:"fah",r:"N",t:"เล็บลายเสือ",bg:"market",steps:[{n:"nar",t:"สองวันก่อนไฟต์ ฟ้านั่งให้ช่างทาเล็บลายเสือครบทั้งสิบนิ้ว"},{n:"fah",f:"happy",l:"casual",t:"พันมือแล้วไม่มีใครเห็นหรอก แต่ฟ้ารู้ว่ามันอยู่ข้างใน ต่อยแล้วมั่นใจกว่า!"}]}});
+/* v1.91.250 (Man): gacha cards for Baiyok and Pailin — in the gacha/album only once the camp has grown close to her (xlOn) */
+const gB=(f,t)=>({n:"prod_B",f,l:"casual",t}),gT=(f,t)=>({n:"prod_B",f,l:"train",t}),gP=(f,t)=>({n:"pailin",f,l:"casual",t}),gN=t=>({n:"nar",t});
+Object.assign(CARDS,{
+ g_by_n:{g:1,xlg:1,c:"prod_B",r:"N",t:"สามร้อยสองขั้น",bg:"temple",steps:[gN("ใบหยกเดินขึ้นบันไดวัดบนดอย นับออกเสียงทุกขั้นตั้งแต่ขั้นแรก"),gT("happy","สามร้อยสองขั้น ป้ายข้างล่างเขียนว่าสามร้อย …ฉันจะไปบอกเจ้าอาวาส")]},
+ g_by_n2:{g:1,xlg:1,c:"prod_B",r:"N",t:"ถุงเท้าวันพุธ",bg:"camp",steps:[gN("ใบหยกมีถุงเท้าขาวเจ็ดคู่ เขียนชื่อวันจันทร์ถึงอาทิตย์ไว้ที่ข้อด้วยปากกาเคมี"),gB("pout","วันพุธหายไปข้างนึงเมื่อเดือนก่อน ตั้งแต่นั้นวันพุธของฉันก็ไม่เหมือนเดิม")]},
+ g_by_r:{g:1,xlg:1,c:"prod_B",r:"R",t:"แปดจังหวะซ้ำสี่รอบ",bg:"camp",steps:[gN("ใบหยกแวะมาค่าย เจอฟ้าเปิดคลิปเต้นในห้องรวม เธอยืนดูอยู่ที่ประตู ปากขยับนับจังหวะเงียบ ๆ"),gT("flustered","แปดจังหวะ ซ้ำสี่รอบ ท่าที่สามยกเข่าเหมือนเข่าตรง …ฉันไม่ได้อยากเต้น ฉันแค่วิเคราะห์"),gN("ห้านาทีต่อมา ใบหยกยืนแถวหน้าสุด ทำท่าเป๊ะทุกจังหวะ แต่หน้านิ่งเหมือนกำลังรอระฆัง"),gT("happy","ผิดไปจังหวะเดียว ฟ้าบอกว่าเพราะฉันยิ้มช้า …ยิ้มต้องซ้อมด้วยเหรอ")]},
+ g_by_r2:{g:1,xlg:1,c:"prod_B",r:"R",t:"เล็มสองเซน",bg:"market",steps:[gN("ใบหยกนั่งเก้าอี้ร้านตัดผมหน้าตลาดครั้งแรกในรอบสามปี ช่างถามว่าจะเอาทรงไหน"),gB("pout","เอาแบบที่ไม่ต้องคิด"),{n:"npc",who:"ช่างตัดผม",t:"ไม่ต้องคิดก็ต้องเลือกนะหนู มีอยู่สามแบบ"},{choice:[{t:"แนะนำให้ลองทรงใหม่",then:[gB("flustered","…ถ้าออกมาแปลก คุณต้องบอกว่าดีนะ สามวันติด")]},{t:"บอกว่าทรงเดิมก็ดีแล้ว",then:[gB("happy","ทรงเดิม เล็มสองเซน พอดีกับที่ฉันนับไว้")]}]}]},
+ g_by_sr:{g:1,xlg:1,c:"prod_B",r:"SR",t:"ครั้งที่หนึ่งพัน",bg:"temple",steps:[gN("สี่ทุ่ม ลานวัดว่างเปล่า ใบหยกกระโดดเชือกอยู่ใต้ไฟถนนดวงเดียว เสียงเชือกตีพื้นเป็นจังหวะเดียวกับแมลงเม่าที่บินวน"),gT("happy","ฉันชอบเวลานี้ที่สุดในวัน ไม่มีใครนับให้ ไม่มีใครต้องชนะ"),gT("flustered","…จะยืนดูก็ได้ แต่ห้ามนับออกเสียง ฉันนับเอง"),gN("ครั้งที่หนึ่งพัน เธอหยุด หอบเบา ๆ แล้วหันมายิ้ม"),gT("happy","หนึ่งพัน …วันนี้ครั้งที่หนึ่งพันมีคนเห็น")]},
+ g_pl_n:{g:1,xlg:1,c:"pailin",r:"N",t:"สติกเกอร์แมวส้ม",bg:"cafe",steps:[gN("หลังแท็บเล็ตของไพลินมีสติกเกอร์แมวส้มติดเบี้ยวอยู่ดวงเดียว"),gP("flustered","ไนท์แปะให้ค่ะ บอกว่าทำให้ฉันดูน่ากลัวน้อยลงสิบเปอร์เซ็นต์ …ฉันยังไม่ได้วัดผล")]},
+ g_pl_n2:{g:1,xlg:1,c:"pailin",r:"N",t:"แก้วที่สามก่อนเที่ยง",bg:"cafe",steps:[gN("ไพลินสั่งอเมริกาโน่สามช็อตไม่ใส่น้ำตาล แล้วจดเวลาที่ดื่มลงในแอป"),gP("happy","สมาธิดีที่สุดคือสี่สิบนาทีหลังแก้วแรกค่ะ …หลังแก้วที่สามคือใจสั่น ข้อมูลชุดนี้ได้มาแบบเจ็บตัว")]},
+ g_pl_r:{g:1,xlg:1,c:"pailin",r:"R",t:"พระรามสี่ชั่วโมงครึ่ง",bg:"night",steps:[gN("วิดีโอคอลจากไพลิน ข้างหลังเธอคือไฟท้ายรถแดงยาวเหยียดบนถนนพระราม 4"),gP("pout","ฉันคำนวณเวลาเดินทางไว้สี่สิบนาที ตอนนี้ชั่วโมงครึ่งแล้วค่ะ กรุงเทพฯ ไม่เคารพโมเดลของใครทั้งนั้น"),{choice:[{t:"ชวนคุยเรื่องอื่นระหว่างรอ",then:[gN("คุยกันเรื่องร้านข้าวซอยในเชียงใหม่จนรถเริ่มขยับ"),gP("happy","…รถขยับแล้วค่ะ ฉันไม่ได้ดูนาฬิกาเลยตั้งยี่สิบนาที แปลกดี")]},{t:"บอกให้ลงไปขึ้นรถไฟฟ้า",then:[gP("flustered","ฉันกำลังจะทำแบบนั้นพอดีค่ะ …ไม่ได้ทำเพราะคุณบอกนะ แต่ก็ขอบคุณ")]}]}]},
+ g_pl_r2:{g:1,xlg:1,c:"pailin",r:"R",t:"กระบองเพชรกลุ่มควบคุม",bg:"cafe",steps:[gN("ไพลินส่งรูปโต๊ะทำงานมา มีกระบองเพชรสามต้น ติดป้ายชื่อกับตารางรดน้ำ"),gP("happy","ต้นซ้ายชื่อ Alpha ต้นขวาชื่อ Beta ต้นกลางคือกลุ่มควบคุม ไม่ได้รดน้ำเลยค่ะ"),gP("sad","…กลุ่มควบคุมโตเร็วที่สุด ฉันกำลังทบทวนชีวิตอยู่ค่ะ"),gN("ข้อความตามมาอีกบรรทัด"),gP("flustered","ถ้าคุณมีกระบองเพชร อย่ารดน้ำบ่อยนะคะ บางอย่างแค่อยากให้วางไว้ข้างหน้าต่างเฉย ๆ")]},
+ g_pl_sr:{g:1,xlg:1,c:"pailin",r:"SR",t:"ตัว O ที่กะพริบ",bg:"night",steps:[gN("สามทุ่มหน้ายิมเวกเตอร์ ป้ายไฟเพิ่งเปลี่ยนหลอดใหม่หมด เหลือตัว O ตัวเดียวที่ยังกะพริบ"),gP("happy","ทุกคนบอกให้เปลี่ยนทั้งป้าย ฉันขอเก็บตัว O ไว้ค่ะ"),gP("flustered","มันกะพริบไม่เป็นจังหวะ ไม่มีโมเดลไหนทายได้ …ฉันชอบมองมันเวลาคิดอะไรไม่ออก"),gN("ตัว O ดับไปหนึ่งวินาที แล้วติดกลับมา"),gP("happy","เห็นไหมคะ ยังอยู่ …ค่าไฟตัวนี้ ฉันจ่ายเองค่ะ")]}});
 const GACHA_COST=30,GACHA_PITY=30,DUST_OF={N:5,R:10,SR:25,SSR:60};
 function gachaPull(G){if((G.dust||0)<GACHA_COST)return null;G.dust-=GACHA_COST;G.pity=(G.pity||0)+1;G.cards=G.cards||{};
   const pool=Object.keys(CARDS).filter(k=>CARDS[k].g&&cardOpen(G,k));const by=r=>pool.filter(k=>CARDS[k].r===r);const x=srand(G,(G.pity*131+(G.pulls||0)*7)|0);G.pulls=(G.pulls||0)+1;
@@ -10566,7 +10579,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.249";
+const VERSION="1.91.250";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -10599,7 +10612,7 @@ const stand=(id,look,mood)=>{if(id==="coach")return `${ASSET}coach.png`;
   /* v1.91.97 (Man): the Thai dress is for the Loy Krathong event only — no more swapping casual for it in other scenes */
   if(look==="thai"&&THAI_IDS.includes(id))return standArt(`${id}_thai${thaiSuf(mood)}`);
 /* v1.91.122: Baiyok as a speaker — her own casual art, white fighting kit once she is free (black-gold before) */
-  if(id==="prod_B"){if(look==="casual")return standArt(`npc_baiyok_casual${mood==="flustered"?"_flustered":["sad","angry","pout"].includes(mood)?"_pout":""}`);const fr=typeof byFree==="function"&&byFree(G),m=["happy","sad","angry","flustered","surprised"].includes(mood)?mood:"happy";return standArt(`npc_baiyok_${fr?"white":"black"}_${!fr&&m==="surprised"?"happy":m}`);}
+  if(id==="prod_B"){if(look==="train")return standArt("npc_baiyok_train");if(look==="casual")return standArt(`npc_baiyok_casual${mood==="flustered"?"_flustered":["sad","angry","pout"].includes(mood)?"_pout":""}`);const fr=typeof byFree==="function"&&byFree(G),m=["happy","sad","angry","flustered","surprised"].includes(mood)?mood:"happy";return standArt(`npc_baiyok_${fr?"white":"black"}_${!fr&&m==="surprised"?"happy":m}`);}
   if(id==="pailin")return standArt(look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":["sad","angry","pout"].includes(mood)?"_pout":""}`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}`);
   if(look==="casual"){const v=mood==="flustered"?"_flustered":["pout","angry","sad"].includes(mood)?"_pout":"";return standArt(`${id}_casual${v}`);}
   // v1.8: one main outfit — training scenes use the fight outfit too, so clothes never flip mid-scene
@@ -10612,7 +10625,7 @@ const BGIMG={river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hide
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
-const CARD_ART={g_tani_sr:{f:"sr_g_tani_sr",at:1}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy.jpg",f2:"ssr_g_ploy_2.jpg",at:5},
+const CARD_ART={g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy.jpg",f2:"ssr_g_ploy_2.jpg",at:5},
   g_fah_ssr:{f:"ssr_g_fah",f2:"ssr_g_fah_2",at:3},g_team_ssr:{f:"ssr_g_team.jpg",f2:"ssr_g_team_2",at:3},lg_team_ssr:{f:"ssr_lg_team",f2:"ssr_lg_team_2",at:0},
   lv_ssr_kati:{f:"ssr_love_kati",f2:"ssr_love_kati_2",at:0},lv_ssr_mali:{f:"ssr_love_mali",f2:"ssr_love_mali_2",at:0},lv_ssr_rin:{f:"ssr_love_rin",f2:"ssr_love_rin_2",at:0},lv_ssr_ploy:{f:"ssr_love_ploy",f2:"ssr_love_ploy_2.jpg",at:0},lv_ssr_fah:{f:"ssr_love_fah",f2:"ssr_love_fah_2",at:0},lv_ssr_team:{f:"ssr_love_team.jpg",f2:"ssr_love_team_2",at:0},
   /* SR cards: one illustration each, no secret art */
@@ -10630,12 +10643,12 @@ function cardArtSteps(id,steps){const A=cardArtOf(id);if(!A)return steps;const o
 function cardArtInit(){if(cardArtInit.ok)return;cardArtInit.ok=1;for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};}
 const cardFaceArt=C=>{cardArtInit();const A=C._art;if(!A||!G||!G.cardArt)return null;const w=G.cardArt[A.id],o=(G.cards||{})[A.id];if(!w||!o||!art1Open(A.id,o))return null;
   if(w===2&&art2Open(A.id,o))return A.f2;return A.f;};
-const cardFaceSrc=C=>{const fa=cardFaceArt(C);if(fa)return `${ASSET}${cardArtFile(fa)}`;if(C.face)return `${ASSET}${C.face}.webp`;const scene=(C.steps||[]).find(s=>s.n===C.c)||{},mood=scene.f||"happy",look=scene.l||"casual";
-  if(look==="train")return `${ASSET}${C.c}_train_face.webp`;
-  if(look==="thai"&&THAI_IDS.includes(C.c))return `${ASSET}${C.c}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`;
-  if(look==="fight")return `${ASSET}${C.c}_${["happy","sad","flustered","angry"].includes(mood)?mood:"happy"}_face.webp`;
+const cardFaceSrc=C=>{const fa=cardFaceArt(C);if(fa)return `${ASSET}${cardArtFile(fa)}`;if(C.face)return `${ASSET}${C.face}.webp`;const scene=(C.steps||[]).find(s=>s.n===C.c)||{},mood=scene.f||"happy",look=scene.l||"casual",cc=C.c==="prod_B"?"npc_baiyok":C.c;/* v1.91.250: Baiyok sprites are npc_baiyok_* */
+  if(look==="train")return `${ASSET}${cc}_train_face.webp`;
+  if(look==="thai"&&THAI_IDS.includes(C.c))return `${ASSET}${cc}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`;
+  if(look==="fight")return `${ASSET}${cc}_${["happy","sad","flustered","angry"].includes(mood)?mood:"happy"}_face.webp`;
   const suffix=["pout","sad","angry"].includes(mood)?"_pout":["flustered","surprised"].includes(mood)?"_flustered":"";
-  return `${ASSET}${C.c}_casual${suffix}_face.webp`;};
+  return `${ASSET}${cc}_casual${suffix}_face.webp`;};
 /* v1.91.26 (Man): the card shows the same character picture as the dialogue (the body sprite), not the cropped face;
    falls back to the face crop if a sprite doesn't exist */
 const cardBodySrc=src=>{const body=src.replace(/\/([a-z]+)_(happy|sad|flustered|angry)_face\.(?:png|webp)$/,"/$1_fight_$2.webp").replace(/_face\.(?:png|webp)$/,".webp"),key=body.startsWith(ASSET)?body.slice(ASSET.length).replace(/\.webp$/,""):null;return key&&STAND_PNG.has(key)?standArt(key):body;};
@@ -11970,7 +11983,8 @@ const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",title:"ชีวิตค่�
  ["📰","ข่าวตำบล · อันดับค่าย","ข่าวหน้าค่ายมาจากเรื่องที่เกิดขึ้นจริงในตำบล · ดูว่าค่ายเราอยู่อันดับเท่าไหร่ได้ที่ ไฟต์ ▸ อันดับ"],
  ["🥊","ซ้อมให้ฉลาด","ซ้อมหนักติดกันนานไปร่างกายจะตัน · สัปดาห์ที่ขึ้นชกลองซ้อมเบาดู แล้วจะรู้ว่าทำไม ✨"],
  ["📋","ครูแดงสรุปแผนให้","ดูแผนซ้อมและแผนไฟต์ของทั้งค่ายในหน้าเดียว แล้วกดยืนยันตามครูได้เลย"],
- ["🐯","เรื่องราวใหม่","ค่ายพยัคฆ์ทองมีเรื่องต้องสะสาง · ใบหยกกับไพลินก็มีเรื่องของตัวเองเพิ่มขึ้น"]],
+ ["🐯","เรื่องราวใหม่","ค่ายพยัคฆ์ทองมีเรื่องต้องสะสาง · ใบหยกกับไพลินก็มีเรื่องของตัวเองเพิ่มขึ้น"],
+ ["🃏","การ์ดใหม่ 40 ใบ","กาชามีการ์ดระดับ R แล้ว · สาวๆ ครูแดง นางตานี ใบหยก และไพลินมีการ์ดใหม่ ตั้งแต่เรื่องฮาๆ ไปจนถึงเรื่องผี · การ์ด SR บางใบมีภาพซ่อนรอเปิด"]],
  foot:"รินจดทุกอย่างไว้ในสมุดแล้วค่ะ ผู้จัดการไปเล่นได้เลย ✦"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
@@ -19053,7 +19067,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="7f634d4334";
+var B="31377e5307";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
