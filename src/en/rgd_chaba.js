@@ -72,7 +72,7 @@ rgdRegister(c,{
   {id:"cbd_l3",need:G=>rgdL(G,c),x:[
    ["…Tired.",[["Come lean on my shoulder.",2,"...Let's go."],["Rest.",1,"…Resting."],["Tired from what?",1,"…Nothing happened. Just tired. Just saying."]]],
    ["I only say that word to you. Not anyone else.",[["Thanks for telling me.",2,"…Mm."],["You can tell others too.",1,"…Slowly."],["Tell me often.",2,"…Not often. Just right."]]],
-   ["…Leaned on your shoulder. Slept ten minutes.",[["You can keep sleeping.",2,"…Your legs have gone numb."],["Cute when you sleep.",1,"…Don't need to say."],["Awake already?",0,"…Mm."]]]]},
+   ["…Leaned on your shoulder. Slept ten minutes.",[["You can keep sleeping.",2,"…Your legs have gone numb."],["Is your leg numb?",1,"…Numb. It's fine."],["Awake already?",0,"…Mm."]]]]},
   {id:"cbd_l4",need:G=>rgdL(G,c),x:[
    ["Dad's invited us fishing again. All night this time.",[["I'm in",2,"…Dad will get two life jackets ready. A big one for you."],["All night?",1,"…Fish come out at three a.m."],["I get seasick.",0,"…Seasickness pills. Already bought."]]],
    ["Dad said twelve words to you. More than he says to me in a month.",[["What did your dad say?",1,"…Not telling. Men's secret."],["Your dad's kind.",2,"…Kind. Few words. Like me."],["I didn't count.",0,"…I counted."]]],
@@ -83,7 +83,7 @@ rgdRegister(c,{
    ["Your last line — I'll keep it in a steel box. Waterproof.",[["Waterproof, even?",1,"…In case of the sea."],["Keep every one, okay?",2,"…Every one."],["Which line?",1,"…The third line."]]]]},
   {id:"cbd_l6",need:G=>rgdL(G,c),x:[
    ["…If I ever stop fighting, I'll go back to fixing boats with my brother.",[["I'll come help fix things.",2,"…Hold the screwdriver."],["Phuket's far.",1,"…Far. But there's sea."],["That's a long way off, right?",1,"…A long time."]]],
-   ["But if you're in Chiang Mai, I'll open a repair shop in Chiang Mai.",[["There are no boats in Chiang Mai.",1,"…Wheelchairs. Bicycles."],["What about your brother?",1,"…My brother said I should choose for myself. First time."],["Wherever you go, I'll go too.",2,"…Mm… good."]]],
+   ["But if you're in Chiang Mai, I'll open a repair shop in Chiang Mai.",[["There are no boats in Chiang Mai.",1,"…Wheelchairs. Bicycles."],["What about your brother?",1,"…My brother said I should choose for myself. First time."],["You don't have to pick yet",2,"…Mm… good."]]],
    ["…Sea or mountains, doesn't matter.",[["What matters is who you're with.",2,"…Mm."],["Mountains are better.",0,"…No sea."],["The South has both.",1,"…There are."]]]]},
   {id:"cbd_vs_mali",need:G=>{const L=(G.cal||[]).filter(x=>(x.a==="mali"&&x.b===c)||(x.a===c&&x.b==="mali"));const x=L[L.length-1];return !!x&&gameWeek(G)-(x.absWeek||0)<=2;},rep:12,x:[
    ["Fought Mali. Mali cried from round one, but never stopped fighting.",[["Mali's got much better.",2,"…Good. Chaiya elbows, like my dad's."],["She cried while fighting?",1,"…Cried and fought, fought and cried."],["Who won?",0,"…Doesn't matter."]]],

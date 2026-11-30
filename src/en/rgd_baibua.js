@@ -35,7 +35,7 @@ rgdRegister(c,{
   {id:"bbd_kammuang",x:[
    ["Do you know what 'muan jai' means?",[["It means fun, right?",2,"Yes! You're good!"],["Does it mean dizzy?",0,"Haha, no. It means joyful."],["Teach me.",1,"Muan jai means a happy heart, a joyful heart."]]],
    ["Another word today: 'khit toeng ha' means I miss you.",[["Khit toeng ha too.",2,"…When you speak Kham Mueang my face gets hot."],["It sounds sweeter than Central Thai.",1,"The language of my home is gentle."],["It's hard to remember.",0,"Remember slowly."]]],
-   ["If you speak Kham Mueang to Dad, he'll love you for sure.",[["Then I'll practise every day.",2,"…I'll teach you every day. One word a day."],["Your dad will laugh more than anything.",1,"He'll laugh, and then he'll love you."],["Is your dad scary?",1,"Dad's kind. He just has a stern face."]]]]},
+   ["If you speak Kham Mueang to Dad, he'll love you for sure.",[["Then I'll practise every day.",2,"…I'll teach you every day. One word a day."],["Your dad will laugh more than anything.",1,"He'll laugh at your accent first, then like you."],["Is your dad scary?",1,"Dad's kind. He just has a stern face."]]]]},
   {id:"bbd_khaosoi",x:[
    ["The owner of my secret khao soi shop behind the market is closing down.",[["Let's eat there together before it closes",2,"…Let's go. I've booked the window table."],["Why is she stopping?",1,"Auntie's eighty. Her grandchildren are taking her to live in Bangkok."],["There are lots of other shops.",0,"…It's not the same."]]],
    ["I asked Auntie for her curry paste recipe. She gave it to me, but said I have to pound it by hand — no machines.",[["You can pound it yourself, surely.",2,"Boxer's arms. Three hours of pounding and I won't be tired."],["Want help pounding?",2,"…Please help. Two of us is faster."],["Ready-made is easier.",0,"…No. Auntie would know."]]],
@@ -51,7 +51,7 @@ rgdRegister(c,{
   {id:"bbd_letter",x:[
    ["I still keep my first promise letter. The paper gets thinner every day.",[["Why is it getting thinner?",1,"…Because I keep erasing one line. Erased it many times."],["You read it every day?",2,"Not every day… on days I miss home."],["Throw it away.",0,"I won't throw it out."]]],
    ["The line I erased — I wrote it at two a.m. and erased it at three.",[["What did it say?",1,"…I'm not telling yet."],["Two a.m. is the hour of truth.",2,"…Yes. But three a.m. is the hour of fear."],["Go to sleep early.",0,"…Jao."]]],
-   ["Someday I'll tell you what that line said. I promise.",[["I can wait forever.",2,"…You won't have to wait long."],["Tell me now.",0,"I can't."],["I really want to know.",1,"…Be patient, okay?"]]]]},
+   ["Someday I'll tell you what that line said. I promise.",[["I can wait",2,"…You won't have to wait long."],["Tell me now.",0,"I can't."],["I really want to know.",1,"…Be patient, okay?"]]]]},
   {id:"bbd_alms",x:[
    ["I gave alms outside the camp this morning. The monk from my home village is ordained at a temple nearby.",[["What a coincidence.",1,"The monk remembered me. He asked if I'm still good at apologising."],["Let's give alms together tomorrow",2,"…I'll steam extra sticky rice."],["You're up early.",0,"I wake at five every day."]]],
    ["The monk said people who apologise a lot are afraid they're taking up someone else's space.",[["You always have a place.",2,"…I'll remember."],["The monk's very direct.",1,"The monk boxed before he was ordained."],["That's deep.",1,"I thought about it all day."]]],
@@ -80,10 +80,10 @@ rgdRegister(c,{
   {id:"bbd_l5",need:G=>rgdL(G,c),x:[
    ["Kati secretly asked me if we'll get married. I spilled hot water.",[["Was it hot?",1,"Hot… the water and my face."],["What did you answer?",2,"…I said it isn't time yet. But I was smiling when I said it."],["Kati's good at teasing.",1,"Kati teases everyone, but she teases me the hardest."]]],
    ["In the North, if you want to ask for someone's hand, you first have a wrist-tying ceremony with her elders… I'm just mentioning it.",[["Noted.",2,"…Don't write it down! I'm just mentioning it."],["Your grandma will tie it for sure.",1,"Grandma already has cotton thread ready. I don't know who it's for."],["Why are you telling me?",0,"…It's nothing."]]],
-   ["Never mind. Let's go train. My face is so red Kru Daeng asked if I have a fever.",[["Go on, red-face.",2,"…You're red too. I can see it."],["Is it a real fever?",1,"Love fever."],["Go train.",0,""]]]]},
+   ["Never mind. Let's go train. My face is so red Kru Daeng asked if I have a fever.",[["Go on, red-face.",2,"…You're red too. I can see it."],["Is it a real fever?",1,"No. Just hot."],["Go train.",0,""]]]]},
   {id:"bbd_l6",need:G=>rgdL(G,c),x:[
-   ["Today it's been one year since I moved here, and I didn't apologise to anyone all day.",[["Let's celebrate.",2,"…Let's celebrate with Auntie's khao soi recipe. I can make it now."],["You counted?",1,"Kati counted for me. Kati gives up."],["Great job",1,"Thank you… no — thank you for being here."]]],
-   ["I just realised I apologise so much because I thought I didn't deserve to get anything easily.",[["You deserve every good thing.",2,"…You're too direct. I wasn't ready for that."],["And what do you think now?",2,"Now I think: once you have something, take good care of it."],["Who taught you that?",0,"Nobody taught me. I thought it myself."]]],
+   ["Today it's been one year since I moved here, and I didn't apologise to anyone all day.",[["Let's celebrate.",2,"…Let's celebrate with Auntie's khao soi recipe. I can make it now."],["You counted?",1,"Kati counted for me. Kati gives up."],["Great job",1,"Thank you… that's the twelfth time today."]]],
+   ["I just realised I apologise so much because I thought I didn't deserve to get anything easily.",[["You don't have to give it back",2,"…Okay. I won't."],["And what do you think now?",2,"Now I think: once you have something, take good care of it."],["Who taught you that?",0,"Nobody taught me. I thought it myself."]]],
    ["Khit toeng ha.",[["Khit toeng ha too.",2,"…Your Kham Mueang is getting clearer. I'm proud."],["I'm right in the next room.",1,"You can miss someone in the next room too."],["Go to sleep",0,"…Jao."]]]]},
   /* things that happen */
   {id:"bbd_vs_kati",need:G=>{const L=(G.cal||[]).filter(x=>(x.a==="kati"&&x.b===c)||(x.a===c&&x.b==="kati"));const x=L[L.length-1];return !!x&&gameWeek(G)-(x.absWeek||0)<=2;},rep:12,x:[

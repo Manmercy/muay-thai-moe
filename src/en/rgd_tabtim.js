@@ -15,7 +15,7 @@ rgdRegister(c,{
    ["As kids, my brothers used me as a living punching bag, so I learned to dodge before I learned to punch.",[["That's what made you good.",2,"…I never thought of it that way. They taught me without meaning to."],["Poor you.",0,"Don't pity me! I kicked back at twelve."],["Your parents didn't stop them?",1,"Mum chased them both with a fly swatter, haha."]]]]},
   {id:"ttd_quiet",x:[
    ["The camp's so quiet today. Where did everyone go? My heart feels cold.",[["They went to the market. They'll be back soon.",1,"…I've put mo lam on while I wait."],["Let's talk for a bit.",2,"Yay! Let's talk for ages. Don't hang up."],["Quiet is nice.",0,"It's not good!"]]],
-   ["Why am I scared of silence… I don't know. Only that it feels like when Dad wouldn't speak to me.",[["Your dad went silent on you?",2,"…A whole year, when I was twelve. I'll tell you when I'm ready."],["Silence doesn't always mean anger.",2,"I know… but my heart doesn't."],["Put some music on.",0,"It's on! Already at full volume!"]]],
+   ["Why am I scared of silence… I don't know. Only that it feels like when Dad wouldn't speak to me.",[["Your dad went silent on you?",2,"…A whole year, when I was twelve. I'll tell you when I'm ready."],["Silence doesn't always mean anger.",2,"I know… but part of me doesn't believe it yet."],["Put some music on.",0,"It's on! Already at full volume!"]]],
    ["If you ever go quiet on me, tell me why first. That's all I ask.",[["Promise. I'll tell you every time.",2,"…Thank you. I'll keep that in my heart."],["I'll never go quiet on you.",1,"That's not true, but I love hearing it."],["Sure",0,"…All right."]]]]},
   {id:"ttd_ploy",x:[
    ["Ploy's Korat like me, but so quiet! I say ten sentences, Ploy answers with one word.",[["You complement each other.",2,"Yes! I do the talking, Ploy does the thinking."],["Does Ploy get annoyed?",1,"Ploy says it doesn't annoy her… with an annoyed face, haha."],["Can you two even talk?",1,"We talk with knees. We train knees together every morning."]]],
@@ -55,20 +55,20 @@ rgdRegister(c,{
    ["If I ever stop fighting, I want to go home and farm with Mum — but with a little camp next to the rice field.",[["Sounds wonderful.",2,"…Will you come visit?"],["It'll be a long time before you quit.",1,"A long time. I can still kick."],["Farming is hard work.",0,"Tiring but filling."]]]]},
   /* when she is yours */
   {id:"ttd_l1",need:G=>rgdL(G,c),x:[
-   ["I told Mum I have a sweetheart! Her first question was whether you can eat spicy food.",[["Tell her I can handle three chillies",1,"Mum says practise more, haha."],["Tell her I can eat anything you make",2,"…Mum heard that and screamed into the phone."],["Your mum didn't ask anything else?",1,"The second was whether you can eat sticky rice."]]],
+   ["I told Mum I have a sweetheart! Her first question was whether you can eat spicy food.",[["Tell her I can handle three chillies",1,"Mum says practise more, haha."],["Tell your mum I can eat pla ra",2,"…Mum says you pass question one. Question two is an exam at home."],["Your mum didn't ask anything else?",1,"The second was whether you can eat sticky rice."]]],
    ["I practised saying 'mak' in front of the mirror for three weeks before saying it to you for real.",[["Now I want to hear it again.",2,"…Mak… enough! My face is hot!"],["The mirror heard it before me.",1,"The mirror doesn't answer. You do."],["Three whole weeks?",1,"Three weeks and five days!"]]],
    ["I haven't eaten alone for thirty days now. I counted.",[["Day thirty-one won't be alone either.",2,"…When you say things like that I cry again."],["You count like Rin.",1,"Rin taught me, haha."],["Good",0,"So good!"]]]]},
   {id:"ttd_l2",need:G=>rgdL(G,c),x:[
-   ["A fan asked to hold my hand today. I said my left hand is reserved.",[["Reserved by whom?",2,"…Why ask? You know."],["Let them hold your right hand.",1,"The right one's for kicking, haha."],["You have lots of fans.",1,"Lots, but only one who matters."]]],
+   ["A fan asked to hold my hand today. I said my left hand is reserved.",[["Reserved by whom?",2,"…Why ask? You know."],["Let them hold your right hand.",1,"The right one's for kicking, haha."],["You have lots of fans.",1,"Loads. Half of them are aunties from the Korat market, haha."]]],
    ["If you go quiet for a long time, my heart still sinks, even though I know you're busy.",[["I'll send a ginger cat sticker every hour.",2,"…I'll keep every one."],["Sorry, I've been busy.",1,"No need to apologise. Just tell me before you go quiet, like we promised."],["Don't worry.",0,"…I do worry."]]],
-   ["Tonight I was quiet for ten minutes without music, because I was sitting next to you.",[["Quiet like this is nice.",2,"…Strangely nice. I could hear my own heart."],["Ten whole minutes.",1,"Yes! New record!"],["Why not put music on?",0,"…No need for music anymore."]]]]},
+   ["Tonight I was quiet for ten minutes without music, because I was sitting next to you.",[["Quiet like this is nice.",2,"…Strangely nice. First time I've heard crickets at this camp."],["Ten whole minutes.",1,"Yes! New record!"],["Why not put music on?",0,"…No need for music anymore."]]]]},
   {id:"ttd_l3",need:G=>rgdL(G,c),x:[
    ["Phet and Nil found out I have a sweetheart. They both sent you threatening messages. I deleted them.",[["What did they threaten?",1,"…If you make me cry, they'll come to Chiang Mai. I told them I cry every day anyway, haha."],["You didn't need to delete them.",2,"…You're brave. Then I'll forward them."],["Your brothers care about you.",2,"…Worrying the Korat way. Worrying with fists."]]],
    ["Nil asked for your number. He says he wants to talk about the women fighters at our camp.",[["Give it to him.",2,"…Nil apologised for the 'women's boxing' thing too — through me."],["What does he want to talk about?",1,"He wants to send our cousin to train with us!"],["Afraid of getting punched.",0,"…He wouldn't punch his sister's sweetheart. Probably."]]],
    ["My family is really loud. Can you handle it?",[["I like loud like this.",2,"…Good, because you'll be hearing it your whole life."],["I'll buy earplugs.",1,"Haha, they don't work. Mum's louder than earplugs."],["Maybe I'll manage.",0,"'Maybe' isn't allowed!"]]]]},
   {id:"ttd_l4",need:G=>rgdL(G,c),x:[
-   ["I'm writing you a mo lam song! Not finished — only one verse so far.",[["Sing me that verse.",2,"…I sent a voice note. Don't play it in front of anyone!"],["One verse is already good.",1,"Only one verse, but it took my whole heart."],["You can write songs too?",1,"A little. Dad taught me."]]],
-   ["That verse goes, 'The ginger cat isn't lonely anymore, because someone eats with her'… don't laugh.",[["I won't laugh. It's touching.",2,"…I cried while writing it."],["The ginger cat is cute.",1,"Haha, the ginger cat is me!"],["Isn't it a bit short?",0,"I'll write more!"]]],
+   ["I'm writing you a mo lam song! Not finished — only one verse so far.",[["Sing me that verse.",2,"…I sent a voice note. Don't play it in front of anyone!"],["One verse is already good.",1,"One verse, but I've rewritten it thirty times."],["You can write songs too?",1,"A little. Dad taught me."]]],
+   ["That verse goes, 'The ginger cat isn't lonely anymore, because someone eats with her'… don't laugh.",[["I'm not laughing",2,"…I cried while writing it."],["The ginger cat is cute.",1,"Haha, the ginger cat is me!"],["Isn't it a bit short?",0,"I'll write more!"]]],
    ["One day I want to sing this on a real mo lam stage, in front of you.",[["I'll stand in front of the stage.",2,"…The front row! I'll look for you."],["Sing it at camp first.",1,"If you sing at camp, Kru Daeng will definitely dance!"],["Embarrassed?",1,"Embarrassed! But I'll sing!"]]]]},
   {id:"ttd_l5",need:G=>rgdL(G,c),x:[
    ["Dad asked if you can box. I said no. He went quiet for a long time.",[["What does your dad think?",1,"Dad said, 'That's fine — someone who doesn't box won't punch my daughter.' Haha."],["I could learn boxing from your dad.",2,"…Dad would be thrilled. He wants another heavy-punch student."],["You don't need to be able to box.",0,"Dad doesn't think like that."]]],
@@ -91,9 +91,9 @@ rgdRegister(c,{
    T("sad","I lost on points today… everyone went back to camp. I said I'd follow, but I'm sitting here alone."),
    T("sad","This porridge has gone cold and I haven't had a single bite… I can't eat alone."),
    {n:"nar",t:"What do you do?",choice:[
-    C("\"Wait there. I'm coming to eat with you\"",3,[N("Twenty minutes later you sit down opposite her and order another bowl. Tabtim finishes the cold one completely."),T("flustered","…The porridge is cold, but it's better than any bowl ever.")]),
+    C("\"Wait there. I'm coming to eat with you\"",3,[N("Twenty minutes later you sit down opposite her and order another bowl. Tabtim finishes the cold one completely."),T("flustered","…It's gone stone cold, but I ate it all.")]),
     C("Video-call, prop the phone against a glass, and eat instant noodles together through the screen",3,[N("Tabtim laughs through her tears at the sight of you boiling instant noodles in the camp kitchen at ten at night."),T("happy","…I'm not eating alone anymore.")])]},
-   T("happy","Thank you… I'll never forget tonight.")],
+   T("happy","Thanks… I'm paying for the khao tom.")],
   85:G=>[{...N("A small party after training. Tabtim blasts mo lam as always — then suddenly switches it off and stands in the middle of the yard holding her father's repaired phin."),bg:"camp_night"},
    T("flustered","I finished the song — the one I said had only one verse… now it has four."),
    N("Tabtim plucks the three-string phin, her voice still trembling a little, and sings a slow lam phloen. The whole camp falls silent; nobody even dares breathe loudly."),
@@ -108,7 +108,7 @@ rgdRegister(c,{
    T("sad","At twelve I chose kicks over punches because of my long legs. Dad's camp is a heavy-punchers' camp, and his daughter chose kicks… Dad didn't speak to me for a whole year."),
    T("sad","Dad ate before I got home from training every day. My food waited under a cover. I ate alone in the kitchen for three hundred and sixty-five days."),
    {n:"nar",t:"What do you say?",choice:[
-    C("\"From now on, at this table, nobody eats alone\"",4,[T("flustered","…Is that a camp rule?"),N("The next day there's a sheet taped to the head of the table, in Kru Daeng's writing: 'Rule 1 of this table: Nobody eats alone.'"),T("happy","Kru Daeng wrote it himself! I took a photo!")]),
+    C("\"I'll wait to eat with you tomorrow. And the day after.\"",4,[T("flustered","…Promise? I'll be checking."),N("The next day there's a sheet taped to the head of the table, in Kru Daeng's writing: 'Rule 1 of this table: Nobody eats alone.'"),T("happy","Kru Daeng wrote it himself! I took a photo!")]),
     C("Put sticky rice on her plate and sit with her until she finishes",4,[N("You eat as slowly as you can. Tabtim slows down too, and the two of you sit until the curry goes cold."),T("happy","…If someone had sat with me like this even once that year, I wouldn't be this scared.")])]},
    T("happy",rgdYL(G,c,"I've never told anyone this except Mum… you're the second.","I've never told anyone this… thank you for listening to the end."))]},
   {bg:"camp_phimai",steps:G=>[N("The Phimai heavy-hitters' camp. Phet and Nil wait at the ring behind the house, arms folded."),
@@ -127,14 +127,14 @@ rgdRegister(c,{
    {n:"nar",t:"Ten minutes are up.",choice:[
     C("Stay quiet. Let her speak first",4,[T("sad","…I miss Dad. The year he didn't speak to me, I thought he hated me. But just now, in the quiet, I thought maybe he didn't know how to talk either."),T("happy","Silence doesn't always mean hate… I only just learned that here.")]),
     C("\"That's ten minutes of quiet\"",3,[T("happy","…Ten minutes where I wasn't scared at all, because someone was sitting next to me."),T("sad","But I don't know why I'm crying… maybe I miss Dad.")])]},
-   T("happy","This sanctuary has stood for a thousand years, silent for a thousand years, and it isn't lonely… so I won't be either.")]},
+   T("happy","This temple's been quiet for a thousand years… I managed ten minutes. I'll call that good.")]},
   {bg:"camp",steps:G=>[N("Ploy sits alone in a corner of the yard wrapping her knee. Tabtim walks over and sits beside her with two meatball skewers."),
    T("happy","Ploy! New joke! Why do Korat people eat meatballs standing up… because sitting down kills the Korat mood!"),
    P("pout","…That's the worst joke I've ever heard."),N("Ploy finishes speaking and bursts out laughing, louder than anyone in camp has ever heard."),
    P("sad","Tabtim… nobody at the Korat camp I used to be at laughed like you. We trained in silence, won in silence, got hurt in silence."),
    T("sad","…I'm loud because I'm scared of silence, Ploy. It's not a talent."),
    {n:"nar",t:"The two Korat girls turn to look at you.",choice:[
-    C("\"One person's noise and the other's stillness — together that's Korat boxing, both sides of it\"",4,[P("happy","…I never thought of it that way."),T("happy","Then Ploy teaches me calm and I teach Ploy to laugh! Deal!")]),
+    C("\"Take turns teaching each other. One teaches stillness, one teaches laughing.\"",4,[P("happy","…You can teach laughing?"),T("happy","Then Ploy teaches me calm and I teach Ploy to laugh! Deal!")]),
     C("Sit down and eat meatballs with them",3,[N("The three of you eat meatballs in a short silence. Tabtim isn't afraid; Ploy isn't uncomfortable."),P("happy","…Quiet like this is fine, Tabtim."),T("happy","Yes! Quiet with Ploy and you — I can do that!")])]},
    T("happy","Two Korat girls in one camp. I'm calling Dad!")]},
   {bg:"lecture_hall",steps:G=>[N("Tabtim takes you to Bangkok to watch her little brother present in his law class: 'Fair Contracts for Athletes'."),
@@ -164,7 +164,7 @@ rgdRegister(c,{
    T("happy","(finishing the dance, she turns to you in front of the stage and shouts into the mic) Manager! I finished! Tonight the whole family eats together!"),
    N("That night the khao pa circle under the mango tree is the longest this house has ever seen — Tabtim's family, the Sirichai camp who came to watch, and you beside her."),
    {n:"nar",t:"Tabtim raises her glass of water.",choice:[
-    C("\"To a table where nobody eats alone\"",5,[T("happy","…To a table where nobody eats alone!"),N("The whole circle raises their glasses. Tabtim's father raises his highest.")]),
+    C("\"To Auntie Daeng, who has to do the dishes tomorrow\"",5,[T("happy","…To Auntie Daeng! Haha, she's not raising her glass."),N("The whole circle raises their glasses. Tabtim's father raises his highest.")]),
     C("Ask her to sing the ginger cat song in front of everyone",5,[T("flustered","…In front of Dad?!"),N("Tabtim sings those four verses under the mango tree, her father following on the phin without needing the key.")])]},
    T("happy",rgdYL(G,c,"The ginger cat isn't lonely anymore — not because it's loud, but because someone eats with her every meal… every meal from now on, too.","The ginger cat isn't lonely anymore… thank you for always eating with me.")),N("(All seven chapters of Tabtim's story are complete)")]}],
  fest:[
@@ -192,7 +192,7 @@ rgdRegister(c,{
     C("Walk beside Tabtim's mother and help carry the robes",4,[{n:"npc",who:"Tabtim's mother",t:"My daughter's loud but soft-hearted. Look after her."},T("flustered","…What did Mum say to you?! I heard the words 'soft heart'!")])]}]]],
  anniv:[
   [13,"food",G=>[N("Three months. Tabtim takes you to the roadside porridge stall behind the stadium — the same one where she sat alone the night she lost."),
-   T("happy","This used to be the saddest place in the world for me… today it's the happiest."),
+   T("happy","The khao tom here is actually good. That night I never tasted it."),
    T("flustered","I ordered two bowls of porridge, both piping hot. Not letting them go cold anymore.")]],
   [26,"home_tabtim",G=>[N("Half a year. Tabtim takes you back to Phimai, and her mother presents the naga-pattern mudmee silk with both hands."),
    {n:"npc",who:"Tabtim's mother",t:"The first cloth I wove was for her father. This one I wove for the person who makes sure my daughter eats her fill."},
@@ -201,8 +201,8 @@ rgdRegister(c,{
     C("\"Thank you for weaving this, Mum\"",4,[{n:"npc",who:"Tabtim's mother",t:"…You called me Mum, too."},T("happy","Mum's crying now! This whole family cries!")])]}]],
   [52,"camp_night",G=>[N("One year. Tabtim turns off the mo lam in the whole camp and drags two chairs up to the roof. No music, no snacks, only the sky."),
    T("happy","A year ago, silence was what scared me most in the world."),
-   T("flustered","Tonight I want to sit quietly with you all night… not because there's nothing to say, but because I don't need to say it — you already know."),
-   {n:"nar",t:"What do you do?",choice:[C("Sit in silence until the sky fills with stars",4,[N("You sit in silence for two hours. Tabtim says one word when a shooting star passes: 'mak'."),T("happy","…That doesn't count as talking.")]),C("Whisper \"mak\" and stay quiet",4,[T("flustered","…Cheater! Now I have to be quiet with my heart pounding!")])]}]]],
+   T("flustered","Tonight I'll try to stay quiet longer than at Phimai. Time me."),
+   {n:"nar",t:"What do you do?",choice:[C("Sit in silence until the sky fills with stars",4,[N("You sit in silence for two hours. Tabtim says one word when a shooting star passes: 'mak'."),T("happy","…That doesn't count as talking.")]),C("Whisper \"mak\" and stay quiet",4,[T("flustered","…Cheater! Now I can't stay quiet!")])]}]]],
  cards:{
   rgd_tt_n:{r:"N",t:"Rule 1 of This Table",hint:"Read Tabtim's first chapter",bg:"kitchen",need:G=>!!G.seen.rgd_tabtim_ms_0,steps:[N("A sheet of paper taped to the head of the camp's long table, in Kru Daeng's writing: 'Rule 1 of this table: Nobody eats alone.'"),T("happy","I laminated it! Rain won't ruin it!")]},
   rgd_tt_r1:{r:"R",t:"Two Big Brothers",hint:"Tabtim steps into the ring with Nil at Phimai",bg:"camp_phimai",need:G=>!!G.seen.rgd_tabtim_ms_1,steps:[N("Brothers Phet and Nil flank Tabtim in front of the Phimai heavy-hitters' ring, each raising a fist; Tabtim raises a foot instead."),T("happy","Two punchers and one kicker… our family's full recipe!")]},

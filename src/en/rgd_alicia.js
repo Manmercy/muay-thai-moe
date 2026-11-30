@@ -8,7 +8,7 @@ rgdRegister(c,{
   {id:"ald_clips",x:[
    ["It's two a.m. and I'm still editing training clips. Not insomnia. Just… working.",[["What clip?",1,"This morning's kick practice, cut so you can see the hip turn clearly… I'm not going to post it."],["You can sleep now.",1,"Five more minutes. …Ten."],["Send it to me.",2,"…Sent. Watch alone. Don't forward it."]]],
    ["I have over four hundred clips like this on my phone. Never posted one.",[["Why not post them?",2,"…Because every time I post, the comments talk about my face, not my kick."],["Four hundred is a lot.",1,"Four hundred and seventeen. I counted yesterday."],["Keeping them for yourself is nice too.",0,"…True."]]],
-   ["The clip I sent… is the kick okay? Asking like a coach, not a fan.",[["Your hip turn is beautiful.",2,"…That's what I wanted to hear. Thank you."],["Good",1,"Very good how? Be specific."],["Cute",0,"…I asked about the kick, not about cute."]]]]},
+   ["The clip I sent… is the kick okay? Asking like a coach, not a fan.",[["Your hip turn is beautiful.",2,"…That's what I wanted to hear."],["Good",1,"Very good how? Be specific."],["Cute",0,"…I asked about the kick, not about cute."]]]]},
   {id:"ald_wraps",x:[
    ["These hand wraps are half torn, but I bring them to every fight.",[["Your first pair?",2,"…Yes. I bought them myself at fifteen with money from singing at the Lopburi market."],["Buy new ones?",0,"I have new ones. This pair isn't for using."],["Sounds like there's a lot of stories.",1,"Plenty. I'll tell you sometime."]]],
    ["At fifteen I sang by the monkey stall at the Phra Kan shrine. Three hundred baht a day.",[["Did the monkeys steal your money?",1,"They did! Snatched my money box twice, haha."],["You've sung since you were a kid.",2,"I sang because I wanted to buy hand wraps. I never wanted to be a singer."],["You're good.",0,"…Thank you."]]],
@@ -16,7 +16,7 @@ rgdRegister(c,{
   {id:"ald_smile",x:[
    ["Today the shoot team told me to smile forty times. I counted.",[["How many times did you smile?",1,"Zero real smiles. Forty fake ones."],["If you don't want to smile, don't.",2,"…Nobody's ever said that to me on a shoot."],["You have a lovely smile.",0,"…Yes. That's exactly the problem."]]],
    ["People say I don't smile much, even though I smile in the ring every time I win.",[["A winning smile is a real smile.",2,"…Yes. Nobody can order a smile like that."],["Smiling often is nice.",0,"…No."],["They don't watch boxing.",1,"They don't. Only photos."]]],
-   ["…At your camp, nobody's told me to smile once. Strange.",[["Because you smile on your own anyway.",2,"…I do? When? Not true."],["This isn't a film set.",1,"…Yes. This is a place to train."],["Give me a smile.",0,"…That's exactly what I don't like."]]]]},
+   ["…At your camp, nobody's told me to smile once. Strange.",[["Because you smile on your own anyway.",2,"…Do I? When? That's not true."],["This isn't a film set.",1,"…Yes. This is a place to train."],["Give me a smile.",0,"…That's exactly what I don't like."]]]]},
   {id:"ald_manager",x:[
    ["My personal manager sent next month's schedule: twelve days of shoots, three of training.",[["Can't you swap them?",2,"…That's exactly what I'm about to ask him. Cheer me on a bit."],["Lots of work is good.",0,"Too much. Not good."],["Tell him no.",1,"I told him. He said we'll talk later."]]],
    ["He's the one who nearly had me sign the Naka League contract. Clause 14.3, that one.",[["Do you still trust him?",2,"…Not anymore. Not since the night of the red pen."],["Maybe he didn't read it.",1,"He reads them. He gets a fifteen percent commission."],["You can change people.",2,"…I'm thinking about it. Seriously."]]],
@@ -47,7 +47,7 @@ rgdRegister(c,{
    ["If the gym closes, I'll buy the gym's sign to keep.",[["Buy the whole gym?",2,"…You're joking, right? I'm thinking seriously."],["A sign means something too.",1,"A wooden sign. Hand-painted."],["Why keep it?",0,"…Because I want to keep it."]]]]},
   {id:"ald_words",x:[
    ["Have you noticed I mix in English when I'm flustered?",[["Noticed from the start.",2,"…Oh no. From the very start?"],["Never noticed.",0,"…Good."],["Cute",1,"I'm not trying to be cute!"]]],
-   ["As an idol, the team made me speak English on lives to seem international. Now it slips out when I'm flustered.",[["It's a handy flustered signal.",2,"…You'll catch my signal every time. Unfair."],["Can you stop?",1,"I'm trying."],["That's funny",0,"…"]]],
+   ["As an idol, the team made me speak English on lives to seem international. Now it slips out when I'm flustered.",[["It's a handy flustered signal.",2,"…Then you'd catch me every time. Not fair."],["Can you stop?",1,"I'm trying."],["That's funny",0,"…"]]],
    ["Today I spoke only Thai with you all day. That means I wasn't flustered at all.",[["Really?",1,"Really… totally."],["One slipped out just now.",2,"…That doesn't count!"],["Great job",1,"Thank— thank you."]]]]},
   {id:"ald_fans",x:[
    ["A fan wrote to say they've stopped supporting me because I cut my hair short.",[["Are you sad?",1,"…A little. They'd cheered for five years."],["Short hair suits boxing.",2,"It does. No tying it back, nothing to grab."],["Why did you cut it?",0,"…Because I wanted to."]]],
@@ -65,11 +65,11 @@ rgdRegister(c,{
   {id:"ald_l1",need:G=>rgdL(G,c),x:[
    ["I changed my LINE profile picture to a photo of hands, not my face. Whoever asks, I won't say whose.",[["Whose hands?",2,"…The hands that hold pads for me. Why ask? You know."],["Why a photo of hands?",1,"Because there are plenty of photos of my face online already."],["Nice photo.",1,"…Thank you."]]],
    ["A reporter asked today if I have a boyfriend. I said, 'That's not about boxing.'",[["Great answer.",2,"…But I smiled while answering, so the reporters knew."],["You can just tell them.",1,"Not yet. It'd become content."],["Don't tell anyone.",1,"Not telling… but smiling."]]],
-   ["…Nothing. I just wanted to message you. You don't have to reply.",[["Replying anyway.",2,"…I knew you would."],["Missed you too.",2,"I didn't say I miss you! …Fine. I miss you."],["OK",0,"…That's all you're replying?"]]]]},
+   ["…Nothing. I just wanted to message you. You don't have to reply.",[["Replying anyway.",2,"…I knew you would."],["Missed you too.",2,"…I didn't ask. But that's nice."],["OK",0,"…That's all you're replying?"]]]]},
   {id:"ald_l2",need:G=>rgdL(G,c),x:[
    ["I wrote my label a new contract. Not one 'forever' in it.",[["I'm proud of you.",2,"…Rin helped read, you cheered, I wrote it. Good team."],["Did the label agree?",1,"They agreed. I threatened to go to another label, haha."],["Read it to me.",1,"Twelve pages. I could read it to you before bed."]]],
-   ["I don't like the word 'forever' in contracts… but if you said it, it might be okay.",[["Then I won't say it until you're ready.",2,"…That's exactly what makes me want to hear it. Unfair."],["Forever.",2,"…! I didn't mean say it now!"],["I won't say it.",0,"…Why?"]]],
-   ["…Forget what I just typed.",[["I won't forget.",2,"…Fine. Don't forget."],["Forgotten.",0,"…Really? That fast?"],["I'll keep it in our heart contract.",1,"…Cheesy. But okay."]]]]},
+   ["The label wanted one change: a live once a month. I think that's fair.",[["You could do the live while training.",2,"…A live of me wrapping my hands. No music, no make-up. The label will get a headache."],["Isn't that giving in too easily?",1,"I got every clause I wanted. Giving one up costs nothing."],["Good",0,"…Okay."]]],
+   ["Rin says I read contracts faster now. Three nights down to one.",[["You really have improved.",2,"…Still using the same red pen."],["Rin helps a lot",1,"She does. But I found the last clause myself."],["One night's still a late night",0,"…Two a.m. Same as always."]]]]},
   {id:"ald_l3",need:G=>rgdL(G,c),x:[
    ["Mum's asking what you can eat. She'll cook for you. She's never cooked for anyone I've brought before.",[["I eat anything.",1,"…She'll really make everything. Be warned."],["I most want to try her cooking.",2,"…If Mum heard that she'd cry. She's a quiet crier."],["She doesn't have to",0,"Mum wants to go to the trouble."]]],
    ["When I was little, Mum made me omelette rice every day before I went to sing at the market.",[["I'd love your mum's omelette.",2,"…I'll tell Mum. She'll load it with minced pork like when I was little."],["Your mum takes good care of you.",1,"She does. Quietly."],["Just ordinary omelette rice.",0,"…It's not ordinary."]]],
@@ -81,7 +81,7 @@ rgdRegister(c,{
   {id:"ald_l5",need:G=>rgdL(G,c),x:[
    ["Today I smiled in a photo without anyone telling me to. The photographer was shocked.",[["What made you smile?",2,"…Because you were pulling a weird face behind the camera. Don't do that again… you can."],["Did the photo come out nice?",1,"It's pretty. But I like it because it's real."],["Smile often.",0,"…No ordering, please."]]],
    ["People in the comments say I look happy in this photo. Not one says pretty.",[["The best ever.",2,"…Yes. The best I've ever posted."],["You look beautiful too.",1,"…No need to say so. I don't need it… a little."],["People have changed.",1,"I changed. People followed."]]],
-   ["I'll post photos like this again, if I have reasons to smile.",[["I'll give you a reason every day.",2,"…Cheesy. But I believe you."],["Whatever you like.",1,"It is"],["Post every day.",0,"No."]]]]},
+   ["I'll post photos like this again, if I have reasons to smile.",[["Then I'll take them",2,"…Take them when I'm not looking. Otherwise they're not real."],["Whatever you like.",1,"It is"],["Post every day.",0,"No."]]]]},
   {id:"ald_l6",need:G=>rgdL(G,c),x:[
    ["This New Year I turn a year older — same day as New Year. Every year people forget my birthday because they're busy celebrating.",[["I won't forget this year.",2,"…I know. You remember every year."],["Celebrate both at once.",1,"Yes, but the birthday part gets lost."],["That's a shame.",0,"I'm used to it."]]],
    ["When I was little, Mum made my birthday cake on the second of January. She said the first belongs to the whole country; the second is mine alone.",[["Then let's celebrate the second too.",2,"…Two days. I've never had two days."],["Your mum's clever.",1,"Mum's quietly smart."],["Complicated.",0,"…"]]],
@@ -108,7 +108,7 @@ rgdRegister(c,{
    N("Clause 1: Nobody has to smile if they don't want to · Clause 2: Look at the hands before the face · Clause 3: No 'forever' · Clause 4: But 'every day', auto-renewing"),
    A("flustered","Clause four… I wrote it at two a.m. Rin says legally it's 'forever' in disguise."),
    {n:"nar",t:"What do you do?",choice:[
-    C("Sign in the empty box",4,[A("happy","…You actually signed."),A("flustered","I'll keep it in the same bag as my first hand wraps. Deal.")]),
+    C("Sign in the empty box",4,[A("happy","…You actually signed."),A("flustered","I'll keep it in the same bag as my first hand wraps.")]),
     C("\"Add clause 5: every second of January is Alicia's day alone\"",4,[A("flustered","…You know about that too."),A("happy","Added. Clause five, in your handwriting.")])]}]},
  ms:[
   {bg:"dorm_room",steps:G=>[N("Half past two in the morning. Alicia opens her laptop: a folder called 'Not posting', four hundred and seventeen clips in date order, going back three years."),
@@ -117,15 +117,15 @@ rgdRegister(c,{
    {n:"nar",t:"What do you do?",choice:[
     C("\"Post one clip, the one you're proudest of, and turn comments off for now\"",4,[A("flustered","…You can turn comments off? I didn't know."),N("Alicia picks a thirty-second low-kick clip — no music, no make-up — captions it 'Low kick, rep 300', and presses post with a shaking hand."),N("By morning it has more shares than any of her idol clips. Coaches from several camps share it with the note 'Watch the hips.'")]),
     C("\"Post it, and let's read the comments together\"",4,[N("The clip goes up at 3:05 a.m. For the first ten minutes, comments about her face still come — then suddenly one: 'Lopburi-style hip turn. Who's your teacher?'"),A("happy","…The first person to ask about boxing. I'll answer only this one.")])]},
-   A("happy",rgdYL(G,c,"…I'll always send clip number 418 to you first. Before the world.","…Thank you for watching my kicks before my face."))]},
+   A("happy",rgdYL(G,c,"…I'll send you the next clip before I post it. Check my hips for me.","…Thank you for watching my kicks before my face."))]},
   {bg:"lopburi_monkeys",steps:G=>[N("Lopburi. An old gym behind the Phra Kan shrine with a hand-painted sign, 'Uncle Mat's Gym'. Three monkeys sit on the tin roof."),
    {n:"npc",who:"Uncle Mat",t:"…Alicia. What are you doing here? The gym's closing."},A("sad","I brought you something, Uncle. The royal Thai sweets you like."),
    N("Uncle Mat opens a drawer in his wooden desk and takes out a brittle old receipt: 'Hand wraps, 1 pair, 280 baht. Buyer: the girl singing by the monkey stall.'"),
    {n:"npc",who:"Uncle Mat",t:"That day you paid with fifty-six five-baht coins. I kept the receipt, because nobody had ever bought hand wraps with busking money."},
    A("sad","…You never took a photo with me. I thought you weren't proud."),
-   {n:"npc",who:"Uncle Mat",t:"I never took photos because everyone took photos of you. I wanted to be the one who remembered you by your fists."},
+   {n:"npc",who:"Uncle Mat",t:"Everyone takes photos of you. I don't need to. I see your punches every day."},
    {n:"nar",t:"Alicia turns to you, eyes brimming.",choice:[
-    C("\"This gym can't close. Sirichai and Alicia will look after it together\"",4,[{n:"npc",who:"Uncle Mat",t:"…I'm old now."},A("happy","You teach, I pay the electricity, the camp helps find kids. Don't you dare refuse. No 'forever' — but 'every year'.")]),
+    C("\"This gym can't close. Sirichai and Alicia will look after it together\"",4,[{n:"npc",who:"Uncle Mat",t:"…I'm old now."},A("happy","You teach, I pay the electricity, the camp finds kids. Don't you dare refuse.")]),
     C("Ask to take a photo of Uncle Mat and Alicia — their first",4,[{n:"npc",who:"Uncle Mat",t:"…One photo. Just the hands."},N("The photo is Uncle Mat's wrinkled hand holding Alicia's hand, wrapped in the old half-torn wraps."),A("flustered","…The best photo I've ever had.")])]},
    A("happy","These wraps — 280 baht, fifty-six coins… I'll tell this story every time someone asks why I'm famous.")]},
   {bg:"cafe",steps:G=>[N("A café in Bangkok. Alicia's personal manager lays out a schedule: twenty days of shoots, zero days of training."),
@@ -153,7 +153,7 @@ rgdRegister(c,{
    A("sad","…Mum, I never knew you used to dance."),
    {n:"nar",t:"Alicia turns to you.",choice:[
     C("\"Next concert, Mum sits in the front row with me\"",4,[MOM("…The front row?"),A("happy","Front row, Mum. Next to this one — he waves the light stick in time. Help him keep the beat.")]),
-    C("\"Could we see you dance a little?\"",4,[MOM("…I'm old now."),N("Her mother gets up and dances a section in the middle of the living room, so precise Alicia's jaw drops; then she joins in, and mother and daughter laugh until they're out of breath."),A("flustered","…Mum really dances better than me. Unfair.")])]},
+    C("\"Could we see you dance a little?\"",4,[MOM("…I'm old now."),N("Her mother gets up and dances a section in the middle of the living room, so precise Alicia's jaw drops; then she joins in, and mother and daughter laugh until they're out of breath."),A("flustered","…Mum really does dance better than me.")])]},
    A("happy","Mum wasn't just standing and watching… she watched because she didn't want me to choose for her sake.")]},
   {bg:"tvstudio",steps:G=>[N("A sports-drink ad shoot. The photographer says 'Smile a little, Alicia' for the fifteenth time."),
    A("sad","(walking off set) …Five minutes, please."),
@@ -162,7 +162,7 @@ rgdRegister(c,{
    {n:"nar",t:"What do you do?",choice:[
     C("Talk to the photographer — ask to shoot her really hitting pads, no orders to smile",4,[N("The photographer agrees. You hold pads; Alicia hits them full power for five rounds, drenched in sweat."),N("In round five you trip over a cable and land on your backside. Alicia bursts out laughing across the studio as every shutter fires."),A("flustered","…That shot's unusable. I'm smiling too wide."),N("That photo ends up on billboards all over Bangkok.")]),
     C("\"Smile when you want to. If not, don't\"",4,[A("sad","…And what if I don't feel like smiling all day?"),N("You don't answer — just hand her one luk chup shaped like a grumpy pink pig."),A("happy","…A grumpy luk chup. Just like me. Oh no."),N("Alicia laughs, then walks back onto the set by herself.")])]},
-   A("happy","That smile was mine. Nobody ordered it… from today, I only smile for the camera when it's real.")]},
+   A("happy","The photographer wants you tripping over cables at every shoot… joking.")]},
   {bg:"rooftop",steps:G=>[N("The camp rooftop. Alicia sets up one camera — no ring light, no make-up artist, just a phone on a tripod and the old half-torn hand wraps on the table."),
    A("happy","(to the camera) Hello. This channel is called 'Fists, Not Face'. Each clip teaches one basic, for girls who want to box but get told it'd be a waste of a pretty face."),
    A("happy","Clip one: hand wrapping… this pair cost two hundred and eighty baht. I bought them with fifty-six five-baht coins when I was fifteen."),
@@ -170,13 +170,13 @@ rgdRegister(c,{
    N("In the morning, the first comment is from the thirteen-year-old who once wrote to her: 'I wrapped my hands like you did. Is this right?'"),
    {n:"nar",t:"Alicia turns the screen to show you.",choice:[
     C("\"Reply to that kid before anyone\"",5,[A("happy","…Replied. 'That's right. Wrap the wrist once more and your punches won't hurt.'"),A("flustered","I cried while typing. Don't tell anyone.")]),
-    C("\"This channel will help more people than every billboard\"",5,[A("happy","…I know. I've already chosen.")])]},
-   A("happy",rgdYL(G,c,"I'm not famous for my face anymore. I'm famous because I chose… and because someone looked at my hands before my face.","I'm not famous for my face anymore. I'm famous because I chose.")),N("(All seven chapters of Alicia's story are complete)")]}],
+    C("\"That kid really did wrap it right\"",5,[A("happy","…Yes. Wrist nice and tight. I zoomed in three times.")])]},
+   A("happy",rgdYL(G,c,"Next clip is the guard… hold the tripod again, okay?","Next clip is the guard. I bought my own tripod.")),N("(All seven chapters of Alicia's story are complete)")]}],
  fest:[
   ["sports","sportsday",G=>[N("District sports day. People recognise Alicia, and a queue for photos stretches from the stadium gate."),
    A("sad","…I came to cheer for the camp, not for photos."),
    {n:"nar",t:"What do you do?",choice:[
-    C("Get her into the sack race — people will watch the race instead",4,[N("Alicia hops way ahead in her sack, falls at the finish line and laughs out loud. The crowd laughs with her; nobody raises a camera."),A("happy","…A sack race. Oh my god. Don't post this in the camp group chat.")]),
+    C("Get her into the sack race — people will watch the race instead",4,[N("Alicia hops way ahead in her sack, falls at the finish line and laughs out loud. The crowd laughs with her; nobody raises a camera."),A("happy","…A sack race. Don't post this in the camp group chat.")]),
     C("Shield her and take her to sit with the pink cheer squad",4,[N("Alicia sits at the very back of the cheer squad in a cap, shouting for Fah in the relay until she's hoarse."),A("happy","…Nobody recognised me, because my voice isn't pretty when I shout, haha.")])]}]],
   ["loy","loy_night",G=>[N("Loy Krathong at the pond outside town. Alicia doesn't buy a pretty krathong from a stall; she sits folding banana leaves herself though she has no idea how."),
    A("flustered","I don't know how to fold. Don't help… you can help."),
@@ -187,7 +187,7 @@ rgdRegister(c,{
    A("happy","Mum's grandmother was Chinese. Every Chinese New Year Mum brought me here to pray and buy khanom kheng."),
    {n:"nar",t:"Alicia hands you a red ang pao envelope.",choice:[
     C("Open the envelope",4,[N("There's no money in the envelope — just a small folded note in her handwriting: 'One Smile Voucher. Valid whenever you want to see me really smile.'"),A("flustered","…Not for using now! Keep it!")]),
-    C("Give her an ang pao back — with one luk chup inside",4,[A("flustered","…The grumpy-faced luk chup? The same one?"),A("happy","You still kept it? …Unbelievable. I'm eating it today. Together.")])]}]],
+    C("Give her an ang pao back — with one luk chup inside",4,[A("flustered","…The grumpy-faced luk chup? The same one?"),A("happy","You kept it? …It's gone hard. I'll make you a new one.")])]}]],
   ["songkran","songkran",G=>[N("Songkran in Lopburi. Alicia takes you to pour water for her mother, then for Uncle Mat at the gym."),
    {n:"npc",who:"Uncle Mat",t:"Pour it over my hands. Not my head — I've got no hair left."},
    N("A big troop of monkeys from the Phra Kan shrine snatches two water bowls. Alicia chases them half way down the lane."),
@@ -200,11 +200,11 @@ rgdRegister(c,{
    A("flustered","…I didn't make it to be touching. I made it because I was free. At two a.m.")]],
   [26,"kitchen",G=>[N("Half a year. Alicia has been learning to make luk chup with Auntie Daeng for three weeks. Today she finished a tray; not one looks like its fruit."),
    A("flustered","This one's a mango… this one's a mango too. They're all mangoes. Mangoes are all I can make."),
-   {n:"nar",t:"What do you say?",choice:[C("\"The best mango I've ever eaten\"",4,[A("happy","…You don't have to lie. But thank you.")]),C("Mould one luk chup into a boxing glove for her",4,[A("happy","…A glove! Cuter than the whole tray of mangoes. Not fair.")])]}]],
+   {n:"nar",t:"What do you say?",choice:[C("\"The best mango I've ever eaten\"",4,[A("happy","…You don't have to lie. But thank you.")]),C("Mould one luk chup into a boxing glove for her",4,[A("happy","…A glove! How? All I can make is mangoes.")])]}]],
   [52,"rooftop",G=>[N("One year. The camp rooftop at sunset. Alicia brings out an acoustic guitar she's never played in front of anyone."),
-   A("flustered","A song I wrote myself — the whole thing, four verses. You're the first to hear it, before the concert, before Mum, before the world."),
+   A("flustered","A song I wrote myself. Four verses. I've never sung the whole thing for anyone."),
    N("She sings about hands holding pads, hand wraps that cost two hundred and eighty baht, and someone who watched her kicks before her face. Her voice trembles only on the last verse."),
-   {n:"nar",t:"The song ends.",choice:[C("Clap slowly and ask to hear it again",4,[A("happy","…Once more, and next time at the concert. Stand in the same spot.")]),C("\"Thank you for letting me hear it before the world\"",4,[A("flustered","…There's no 'forever' in this song. But 'every day' appears three times.")])]}]]],
+   {n:"nar",t:"The song ends.",choice:[C("Clap slowly and ask to hear it again",4,[A("happy","…Once more, and next time at the concert. Stand in the same spot.")]),C("\"The third verse is the best\"",4,[A("flustered","…I rewrote the third verse twelve times. You could tell.")])]}]]],
  cards:{
   rgd_al_n:{r:"N",t:"Clip No. 418",hint:"Read Alicia's first chapter",bg:"dorm_room",need:G=>!!G.seen.rgd_alicia_ms_0,steps:[N("A laptop screen at three a.m. A thirty-second low-kick clip, shares climbing nonstop. Top comment: 'Watch the hips.'"),A("happy","…The first comment about my kick. I screenshotted it.")]},
   rgd_al_r1:{r:"R",t:"Fifty-Six Coins",hint:"Alicia returns to Uncle Mat's gym in Lopburi",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_1,steps:[N("A brittle receipt in a small frame on Alicia's wall: 'Hand wraps, 1 pair, 280 baht. Buyer: the girl singing by the monkey stall.'"),A("happy","Uncle Mat gave it to me. He said he'd kept it long enough.")]},
