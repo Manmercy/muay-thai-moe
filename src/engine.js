@@ -1647,6 +1647,18 @@ const VN_FLAVOR=["{star} ค่าย {gym} ไปออกรายการว
  "ค่าย {gym} รับเด็กฝึกใหม่สามคน หนึ่งในนั้นเป็นหลานผู้ใหญ่จำนงค์",
  "ครูมวยค่าย {gym} ถูกหวยรางวัลเลขท้ายสองตัว เลี้ยงส้มตำทั้งค่าย",
  "{star} ค่าย {gym} เปิดช่องติ๊กต็อกสอนพันมือ มีคนติดตามแล้วสิบเจ็ดคน"];
+/* v1.91.257: fans from the Discord community (discord/fans.json, written by tools/discord-weekly.js) appear in the village news and on the camp's fan wall */
+let FANS=null;try{FANS=JSON.parse(localStorage.getItem("mtm-fans")||"null");}catch(e){}
+function fansLoad(){try{if(typeof fetch!=="function")return;fetch("discord/fans.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.wall)){FANS=j;try{localStorage.setItem("mtm-fans",JSON.stringify(j));}catch(e){}}}).catch(()=>{});}catch(e){}}
+const VN_FAN=["แฟนมวย {n} ขี่มอไซค์มาจากอำเภอข้าง ๆ เพื่อมาเชียร์ค่ายศิริชัยถึงขอบเวที",
+ "{n} ส่งรูปวาดสาว ๆ ค่ายศิริชัยมาติดบอร์ดหน้าค่าย ครูแดงแอบยิ้มทั้งวัน",
+ "ร้านข้าวมันไก่หน้าตลาดตั้งชื่อเมนูใหม่ว่า 'ชุด {n}' ตามแฟนค่ายที่มาสั่งทุกวันที่มีไฟต์",
+ "{n} ทายผลไฟต์ค่ายศิริชัยถูกสามสัปดาห์ติด ป้าศรีมาขอให้ช่วยดูเลขเด็ด",
+ "ผู้ใหญ่จำนงค์ประกาศเสียงตามสาย ขอบคุณ {n} ที่ช่วยเก็บขยะหลังงานมวยวัด",
+ "{n} ตั้งกองเชียร์ค่ายศิริชัยในตลาด ตีกลองยาวจนแม่ค้าขายดีไปด้วย"];
+function vnFan(G){const L=FANS&&Array.isArray(FANS.news)?FANS.news:[];if(!L.length)return false;G.fanSeen=G.fanSeen||[];
+  const n=L.find(x=>x&&x.n&&!G.fanSeen.includes(x.n+"|"+(FANS.v||0)));if(!n)return false;G.fanSeen.push(n.n+"|"+(FANS.v||0));if(G.fanSeen.length>60)G.fanSeen.shift();
+  const k=(G.fanSeen.length+(G.seed||1))%VN_FAN.length;vnPush(G,VN_FAN[k].replace("{n}",n.n));G.vnews[0].fan=1;return true;}
 function vnFlavor(G,T){const L=T.filter(c=>!c.me&&c.n>0&&c.gym);if(!L.length)return;const r=mulberry32((G.seed||1)*13+gameWeek(G)*977)();const c=L[Math.floor(r*Math.min(L.length,8))];
   const used=(G.vnews||[]).filter(x=>x.fl!=null).map(x=>x.fl),free=VN_FLAVOR.map((t,i)=>i).filter(i=>!used.includes(i)),k=(free.length?free:VN_FLAVOR.map((t,i)=>i))[Math.floor(r*9973)%(free.length||VN_FLAVOR.length)];
   const nm=c.star?String(c.star.name).split(" ")[0]:c.gym;vnPush(G,VN_FLAVOR[k].replace("{gym}",c.gym).replace("{star}",nm));G.vnews[0].fl=k;}
@@ -1658,7 +1670,7 @@ function campTick(G){const T=campTable(G),S=G.season||1,now=gameWeek(G),pos={};T
   const rv=T.find(c=>c.gym===GYM_TIGER);if(me&&rv&&my<pos[rv.gym]&&mo>old[rv.gym])vnPush(G,"ค่ายศิริชัยแซงพยัคฆ์ทองในตารางอำเภอ! ลูกน้องเถ้าแก่เสือแอบมาดูซ้อมหน้าค่าย");
   let big=null;for(const c of T)if(!c.me&&old[c.gym]&&old[c.gym]-pos[c.gym]>=3&&(!big||old[c.gym]-pos[c.gym]>old[big.gym]-pos[big.gym]))big=c;
   if(big)vnPush(G,`${big.gym} ไต่ขึ้น ${old[big.gym]-pos[big.gym]} อันดับในตารางค่ายภายในเดือนเดียว`+(big.star?` ${big.star.name} ฟอร์มกำลังมา`:""));
-  if(!vnThisWeek(G).length)vnFlavor(G,T);
+  if(!vnThisWeek(G).length&&!vnFan(G))vnFlavor(G,T);
   G.campRk={season:S,abs:now,prev:old,pos};}
 /* the village headman reads out what the seasons bring — every year */
 function vnSeason(G){const w=G.week+1,S=G.season||1;

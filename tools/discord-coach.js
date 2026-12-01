@@ -24,5 +24,13 @@ const payload={
 if(!args.includes('--send')){console.log(JSON.stringify(payload,null,1));process.exit(0);}
 const url=process.env.DISCORD_COACH;
 if(!url){console.log('DISCORD_COACH is not set — skipped');process.exit(0);}
+/* GitHub sometimes skips a scheduled run, so the workflow runs three times an evening.
+   With the bot token we look at the tip room first and stop if today's tip is already there. */
+async function postedToday(){const tok=process.env.DISCORD_COACH_APP;if(!tok)return false;
+  try{const w=await (await fetch(url)).json(),r=await fetch('https://discord.com/api/v10/channels/'+w.channel_id+'/messages?limit=20',{headers:{Authorization:'Bot '+tok}});
+    if(!r.ok){console.log('could not read the tip room ('+r.status+') — sending anyway');return false;}
+    const day=t=>new Date(Date.parse(t)+7*3600e3).toISOString().slice(0,10),today=day(new Date().toISOString());
+    return (await r.json()).some(m=>m.webhook_id===w.id&&day(m.timestamp)===today);}catch(e){return false;}}
+postedToday().then(done=>{if(done&&!args.includes('--force')){console.log('today\'s tip is already in Discord');process.exit(0);}
 fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-  .then(async r=>{if(!r.ok){console.error('Discord said',r.status,await r.text());process.exit(1);}console.log('sent tip '+(n+1));});
+  .then(async r=>{if(!r.ok){console.error('Discord said',r.status,await r.text());process.exit(1);}console.log('sent tip '+(n+1));});});

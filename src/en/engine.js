@@ -1656,6 +1656,18 @@ const VN_FLAVOR=["{star} of {gym} goes on community radio and reveals she eats t
  "{gym} takes on three new trainees. One of them is Headman Jamnong's grandkid.",
  "The {gym} trainer wins the last-two-digits lottery prize and treats the whole camp to som tam.",
  "{star} of {gym} starts a TikTok channel teaching hand wrapping. Seventeen followers so far."];
+/* v1.91.257: fans from the Discord community (discord/fans.json, written by tools/discord-weekly.js) appear in the village news and on the camp's fan wall */
+let FANS=null;try{FANS=JSON.parse(localStorage.getItem("mtm-fans")||"null");}catch(e){}
+function fansLoad(){try{if(typeof fetch!=="function")return;fetch("discord/fans.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.wall)){FANS=j;try{localStorage.setItem("mtm-fans",JSON.stringify(j));}catch(e){}}}).catch(()=>{});}catch(e){}}
+const VN_FAN=["Fight fan {n} rides a motorbike in from the next district to cheer Sirichai right at the ringside.",
+ "{n} sends in drawings of the Sirichai girls for the board out front. Coach Daeng smiles all day when he thinks no one's looking.",
+ "The chicken-rice shop names a new dish 'The {n} Set' after the camp fan who orders it every fight day.",
+ "{n} has called Sirichai's fights right three weeks running. Auntie Sri wants lottery tips now.",
+ "Headman Chamnong thanks {n} over the village loudspeaker for clearing up after the temple fight night.",
+ "{n} starts a Sirichai cheer squad at the market, banging a long drum until the stalls sell out too."];
+function vnFan(G){const L=FANS&&Array.isArray(FANS.news)?FANS.news:[];if(!L.length)return false;G.fanSeen=G.fanSeen||[];
+  const n=L.find(x=>x&&x.n&&!G.fanSeen.includes(x.n+"|"+(FANS.v||0)));if(!n)return false;G.fanSeen.push(n.n+"|"+(FANS.v||0));if(G.fanSeen.length>60)G.fanSeen.shift();
+  const k=(G.fanSeen.length+(G.seed||1))%VN_FAN.length;vnPush(G,VN_FAN[k].replace("{n}",n.n));G.vnews[0].fan=1;return true;}
 function vnFlavor(G,T){const L=T.filter(c=>!c.me&&c.n>0&&c.gym);if(!L.length)return;const r=mulberry32((G.seed||1)*13+gameWeek(G)*977)();const c=L[Math.floor(r*Math.min(L.length,8))];
   const used=(G.vnews||[]).filter(x=>x.fl!=null).map(x=>x.fl),free=VN_FLAVOR.map((t,i)=>i).filter(i=>!used.includes(i)),k=(free.length?free:VN_FLAVOR.map((t,i)=>i))[Math.floor(r*9973)%(free.length||VN_FLAVOR.length)];
   const nm=c.star?String(c.star.name).split(" ")[0]:c.gym;vnPush(G,VN_FLAVOR[k].replace("{gym}",c.gym).replace("{star}",nm));G.vnews[0].fl=k;}
@@ -1667,7 +1679,7 @@ function campTick(G){const T=campTable(G),S=G.season||1,now=gameWeek(G),pos={};T
   const rv=T.find(c=>c.gym===GYM_TIGER);if(me&&rv&&my<pos[rv.gym]&&mo>old[rv.gym])vnPush(G,"Sirichai overtakes Golden Tiger in the district table! Boss Tiger's men are spotted spying on training outside the camp.");
   let big=null;for(const c of T)if(!c.me&&old[c.gym]&&old[c.gym]-pos[c.gym]>=3&&(!big||old[c.gym]-pos[c.gym]>old[big.gym]-pos[big.gym]))big=c;
   if(big)vnPush(G,`${big.gym} climbs ${old[big.gym]-pos[big.gym]} places in the camp table in just a month.`+(big.star?` ${big.star.name} is on a hot streak`:""));
-  if(!vnThisWeek(G).length)vnFlavor(G,T);
+  if(!vnThisWeek(G).length&&!vnFan(G))vnFlavor(G,T);
   G.campRk={season:S,abs:now,prev:old,pos};}
 /* the village headman reads out what the seasons bring — every year */
 function vnSeason(G){const w=G.week+1,S=G.season||1;

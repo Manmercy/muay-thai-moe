@@ -1,8 +1,11 @@
 name: Coach Daeng daily tip
-# One play tip a day in Discord, 18:47 Thailand time. "Run workflow" sends today's tip by hand.
+# One play tip a day in Discord, 18:47 Thailand time (tries again 19:53 and 21:29 in case GitHub skips a run;
+# the script stops if today's tip is already posted). "Run workflow" sends today's tip by hand.
 on:
   schedule:
     - cron: '47 11 * * *'
+    - cron: '53 12 * * *'
+    - cron: '29 14 * * *'
   workflow_dispatch:
 jobs:
   tip:
@@ -15,4 +18,5 @@ jobs:
       - name: Send
         env:
           DISCORD_COACH: ${{ secrets.DISCORD_COACH }}
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
         run: node tools/discord-coach.js --send

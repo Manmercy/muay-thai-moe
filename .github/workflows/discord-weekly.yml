@@ -1,0 +1,46 @@
+name: Coach Daeng weekly challenge
+# Monday 19:03 Thailand: post the challenge · Sunday 20:07: judge it, DM codes, update the fan wall
+# 1st of the month 10:13: thank the chat regulars, update the fan wall. Needs secret DISCORD_COACH_APP (bot token).
+on:
+  schedule:
+    - cron: '3 12 * * 1'
+    - cron: '7 13 * * 0'
+    - cron: '13 3 1 * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'prompt / judge / monthly / survey'
+        required: true
+        default: prompt
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pick mode
+        id: m
+        run: |
+          case "${{ github.event.schedule }}" in
+            '3 12 * * 1') echo "mode=prompt" >> $GITHUB_OUTPUT ;;
+            '7 13 * * 0') echo "mode=judge" >> $GITHUB_OUTPUT ;;
+            '13 3 1 * *') echo "mode=monthly" >> $GITHUB_OUTPUT ;;
+            *) echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT ;;
+          esac
+      - name: Run
+        env:
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+        run: node tools/discord-weekly.js ${{ steps.m.outputs.mode }}
+      - name: Save the fan wall and survey
+        run: |
+          if [ -n "$(git status --porcelain -- discord/fans.json discord/survey.json)" ]; then
+            git config user.name "Coach Daeng bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add -- discord/fans.json $( [ -f discord/survey.json ] && echo discord/survey.json )
+            git commit -m "Discord bot: fan wall / server survey"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          fi

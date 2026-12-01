@@ -2534,9 +2534,12 @@ body.qs-cutting .vn .vbg{display:none}
 @keyframes wdrop{0%{transform:translateY(-120%) scale(1.6);opacity:0}60%{transform:translateY(6%) scale(.95);opacity:1}100%{transform:none}}
 .result [data-count]{color:var(--gold);display:inline-block}.result .cbump2{animation:cbump .25s ease-out}
 .confetti{position:fixed;inset:0;z-index:9998;pointer-events:none}
-.iris{position:fixed;inset:0;z-index:9997;pointer-events:none;background:radial-gradient(circle at 50% 45%,transparent 0,transparent var(--r),#0d0818 calc(var(--r) + 2px));animation:iris .85s ease-in-out forwards}
+.iris{position:fixed;inset:0;z-index:9997;pointer-events:none;overflow:hidden} /* v1.91.259: a ring with a hole that shrinks, so frame one is see-through */
+.iris i{position:absolute;left:50%;top:45%;width:300vmax;height:300vmax;border:200vmax solid #0d0818;border-radius:50%;box-sizing:content-box;transform:translate(-50%,-50%);animation:iris2 .85s ease-in-out forwards}
+.iris.open i{width:0;height:0;animation:iris3 .55s ease-out forwards}
 @property --r{syntax:"<length>";inherits:false;initial-value:0px}
-@keyframes iris{0%{--r:120vmax}45%{--r:0px}55%{--r:0px}100%{--r:120vmax}}
+@keyframes iris2{0%{width:300vmax;height:300vmax}45%,58%{width:0;height:0}100%{width:300vmax;height:300vmax}}
+@keyframes iris3{0%,15%{width:0;height:0}100%{width:300vmax;height:300vmax}}
 @media (prefers-reduced-motion:reduce){.iris,.confetti{display:none}.result .big.wdrop{animation:none}}
 
 /* v1.91.185 sprint: one big button */
@@ -3238,3 +3241,7 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .sgoal .sgbtn small{font-weight:400;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 .sgoal.ok{box-shadow:inset 0 0 0 2px var(--gold)}
 .sgoal .sgbtn small,.sgoal .sgbtn small.goldt{white-space:normal}
+/* v1.91.257: fan wall (names from Discord) */
+.fanwall .fwlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.fanwall .fwlist li{padding:5px 9px;background:rgba(232,184,74,.1);border:1px dashed rgba(232,184,74,.5);font-size:13px;line-height:1.3;display:flex;flex-direction:column}
+.fanwall .fwlist li small{font-size:13px;opacity:.75}
