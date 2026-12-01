@@ -29588,5 +29588,15 @@
  "โทรศัพท์ของผู้จัดการสั่นบนโต๊ะ หน้าจอขึ้นว่า 'พ่อ' ซึ่งแทบไม่เคยโทรมาเอง": "The manager's phone buzzes on the table. The screen says 'Dad', who almost never calls.",
  "โทรศัพท์ของผู้จัดการสั่นบนโต๊ะ หน้าจอขึ้นว่า 'แม่'": "The manager's phone buzzes on the table. The screen says 'Mom'.",
  "พ่อ (ปลายสาย)": "Dad (on the phone)",
- "แม่ (ปลายสาย)": "Mom (on the phone)"
+ "แม่ (ปลายสาย)": "Mom (on the phone)",
+ "วิ่งรอบสนาม · กดรัวไปตลอดทาง นักวิ่งผ่อนแรงเองจนถึง 120 เมตรสุดท้าย แล้วค่อยเร่งเต็มที่": "One lap · just keep tapping — the runner paces herself until the last 120 m, then goes all out",
+ "<p class=\"center\">แรงหมดที่ <b class=\"redt\">": "<p class=\"center\">Ran out of legs at <b class=\"redt\">",
+ " ม.</b></p>": " m</b></p>",
+ "ฟาวล์ครั้งที่ 2 · ตัดสิทธิ์รอบนี้": "Second false start · disqualified this race",
+ "ฟาวล์ครั้งที่ 2 · ตัดสิทธิ์": "Second false start · disqualified",
+ "ฟาวล์ครับ! ออกตัวก่อนไฟเขียว · รอไฟเขียวแล้วค่อยกด": "False start! Went before the green · wait for green, then tap",
+ "ฟาวล์! เดี๋ยวเริ่มใหม่ · ฟาวล์อีกครั้งตัดสิทธิ์": "False start! Restarting · one more and you're out",
+ "ตัดสิทธิ์รอบนี้": "Disqualified this race",
+ "เดี๋ยวเริ่มใหม่ · รอไฟเขียวค่อยกด": "Restarting · wait for green before tapping",
+ "\" alt=\"\"><b>ฟาวล์!</b><small>": "\" alt=\"\"><b>False start!</b><small>"
 }

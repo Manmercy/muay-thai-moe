@@ -3199,3 +3199,16 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .ostats b{font-size:16px;line-height:1.2;white-space:nowrap}
 .bookcard>.bk-btns{margin-top:4px}
 .bk-btns .btn{white-space:nowrap}
+
+/* v1.91.261 (Man: the race picker didn't fit a phone) — five small cards to a row, start button pinned to the bottom */
+.mgame .rnpick{gap:8px}
+.mgame .rnpick .mbpick{gap:6px;flex-wrap:wrap}
+.mgame .rnpick .mbf.rcard{width:62px;padding:4px 2px;gap:2px}
+.mgame .rnpick .mbf.rcard img{width:42px;height:42px}
+.mgame .rnpick .mbf.rcard small{max-width:58px;font-size:12px}
+.mgame .rnpick .rstat{font-size:10px;gap:1px}
+.mgame .rnpick .rstat i{width:16px}
+.mgame .rnpick .rstat b{width:6px;height:5px}
+.mgame .rnpick .mbf.rcard .vs,.mgame .rnpick .mbf.rcard em{font-size:10px;padding:1px 3px}
+.mgame .rnpick .mfoot{position:sticky;bottom:-10px;z-index:2;margin:0 -14px -14px;padding:10px 14px;background:#1c1631;box-shadow:0 -2px 0 var(--px2,#4a3f6b)}
+.mgame .mbtn.ready.foul{background:#a8322c;opacity:1;cursor:default}

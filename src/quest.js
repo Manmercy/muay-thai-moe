@@ -1001,7 +1001,7 @@ const runMult=f=>f?runVmax(f)/8.35:1; /* kept for old callers */
 const RUN_LINE={S:"ครูแดงกดนาฬิกาจับเวลาแล้วเงียบไปสองวินาที \"…ลมส่งหรือเปล่าวะเนี่ย\"",A:"ครูแดงพยักหน้า \"ขาดีวันนี้ ไปเตะกระสอบต่อได้แล้ว\"",B:"\"วิ่งได้ แต่ช่วงกลางอย่าแผ่วสิ\" ครูแดงหัวเราะ",C:"\"ขาไม่หยุดนะเว้ย! กดให้สุดจนถึงเส้น!\" ครูแดงตะโกนจากข้างลู่"};
 const RUN_MODES={solo:{n:"จับเวลา 100 ม.",d:"วิ่งคนเดียวแข่งกับเงาสถิติดีสุดของตัวเอง",dist:100},
   duel:{n:"ดวล 1 ต่อ 1",d:"วิ่ง 100 เมตรตัวต่อตัว · ท้าเพื่อนในค่าย หรือไต่บันไดท้าคนในอำเภอ 5 คน",dist:100},
-  m400:{n:"400 ม. 4 คน",d:"วิ่งรอบสนาม · กดตามจังหวะกลอง (ตึก ตึก) แล้วกดรัวสุดแรงช่วง 120 เมตรสุดท้าย",dist:400}};
+  m400:{n:"400 ม. 4 คน",d:"วิ่งรอบสนาม · กดรัวไปตลอดทาง นักวิ่งผ่อนแรงเองจนถึง 120 เมตรสุดท้าย แล้วค่อยเร่งเต็มที่",dist:400}};
 const RACE_TEAMS={me:{c:"#e2443c",n:"สีแดง",hue:0},tiger:{c:"#e8b62c",n:"สีเหลือง",hue:46},teach:{c:"#3a8ee0",n:"สีฟ้า",hue:214},obt:{c:"#3aa65a",n:"สีเขียว",hue:128}};
 /* people of the district who turn up to run: the morning running club, the school, the sub-district office */
 const RUN_LOCALS=[["loc_ton","พี่ต้น ชมรมวิ่งเช้า",13,15],["loc_praew","น้องแพรว",11,10],["loc_wang","ลุงหวังวินมอไซค์",9,13],["loc_fai","น้องฝ้าย นักกีฬาโรงเรียน",14,11]];
@@ -1112,7 +1112,7 @@ const RUN={st:null,
       el.innerHTML=`<div class="mplay rn"><div class="mhud"><b>${esc((cur||me||{}).name||"")}</b><span id="rnmsg">${S.phase==="set"&&!S.armed?"กดเข้าเส้นเตรียม":""}</span><span><b id="rnt">0.00</b> วิ</span><button class="xbtn" data-mb="close" aria-label="ออก">✕</button></div>
        <canvas id="rncv" width="360" height="${S.lanes.length>2?300:236}"></canvas>
        <div class="rncom" id="rncom"><img src="a/npc_caster.webp" alt=""><span id="rncomt">${S.com||"นักพากย์ประจำสนามพร้อมแล้วครับ!"}</span></div>
-       <div class="mbtns ${S.relay&&!(S.phase==="set"&&!S.armed)?"two":"one"}">${S.phase==="set"&&!S.armed?`<button class="mbtn ready" id="rnready"><img src="${faceSrc((cur||me).id,"happy")}" alt=""><b>เข้าเส้นเตรียม</b><small>แตะเมื่อพร้อม</small></button>`:S.relay?`<button class="mbtn L run" id="rnL"><b>วิ่ง!</b><small>กดรัว ๆ · Space</small></button><button class="mbtn pass" id="rnP"><b>ส่งไม้!</b><small>ตอนวงกลมหดพอดี · Enter</small></button>`:`<button class="mbtn L run" id="rnL"><b>วิ่ง!</b><small>กดรัว ๆ · Space</small></button>`}</div></div>`;
+       <div class="mbtns ${S.relay&&!(S.phase==="set"&&!S.armed)?"two":"one"}">${S.phase==="set"&&!S.armed?`${S.lockT&&S.fs&&performance.now()<S.lockT?`<button class="mbtn ready foul" id="rnready" disabled><img src="${faceSrc((cur||me).id,"flustered")}" alt=""><b>ฟาวล์!</b><small>${S.fs>=2?"ตัดสิทธิ์รอบนี้":"เดี๋ยวเริ่มใหม่ · รอไฟเขียวค่อยกด"}</small></button>`:`<button class="mbtn ready" id="rnready"><img src="${faceSrc((cur||me).id,"happy")}" alt=""><b>เข้าเส้นเตรียม</b><small>แตะเมื่อพร้อม</small></button>`}`:S.relay?`<button class="mbtn L run" id="rnL"><b>วิ่ง!</b><small>กดรัว ๆ · Space</small></button><button class="mbtn pass" id="rnP"><b>ส่งไม้!</b><small>ตอนวงกลมหดพอดี · Enter</small></button>`:`<button class="mbtn L run" id="rnL"><b>วิ่ง!</b><small>กดรัว ๆ · Space</small></button>`}</div></div>`;
       const rb=document.getElementById("rnready");if(rb)rb.addEventListener("pointerdown",e=>{e.preventDefault();this.arm();});
       const bl=document.getElementById("rnL");if(bl)bl.addEventListener("pointerdown",e=>{e.preventDefault();this.tap("L");});
       const bp=document.getElementById("rnP");if(bp)bp.addEventListener("pointerdown",e=>{e.preventDefault();this.pass();});
@@ -1124,13 +1124,14 @@ const RUN={st:null,
        ${R.best?`<p class="center"><b class="newrec">สถิติใหม่!</b>${R.prev?` เดิม ${R.prev.toFixed(2)} วิ`:""}</p>`:""}
        ${R.say?`<div class="rsay"><b>${esc(R.say.n)}:</b> "${esc(R.say.t)}"</div>`:""}
        ${R.ladUp?`<p class="center"><b class="newrec">${(G.mini.ladder||0)>=RUN_LADDER.length?"พิชิตบันไดท้าวิ่งครบทั้ง 5 คน!":`ปลดล็อกคู่ท้าคนต่อไป: ${esc(RUN_LADDER[G.mini.ladder].n)}`}</b> · ✦ +2</p>`:""}
-       ${R.p4&&!R.dq?`<p class="center">คุมจังหวะในแถบเขียว <b class="goldt">${R.band.toFixed(1)} วิ</b>${R.empty!=null?` · แรงหมดที่ <b class="redt">${Math.round(R.empty)} ม.</b>`:""}</p>${!R.win&&R.empty!=null?`<p class="center meta">ลองกดตามจังหวะกลองก่อน แล้วค่อยกดรัวสุดแรงตอนถึงป้าย "เร่ง! 120 ม."</p>`:""}`:R.chain?`<p class="center">กดรัวติดกันสูงสุด <b class="goldt">${R.chain} ครั้ง</b></p>`:""}
+       ${R.p4&&!R.dq&&R.empty!=null?`<p class="center">แรงหมดที่ <b class="redt">${Math.round(R.empty)} ม.</b></p>`:R.chain?`<p class="center">กดรัวติดกันสูงสุด <b class="goldt">${R.chain} ครั้ง</b></p>`:""}
        <p class="center meta">ออกตัว ${R.react.toFixed(2)} วิ${R.passes?` · ส่งไม้ ${R.passes}`:""}${R.fs?` · ฟาวล์ ${R.fs} ครั้ง`:""}${R.par?` · เวลาเป้าของ${esc(me?me.name:"")} ${R.par.toFixed(2)} วิ`:""}</p>
        ${ext?(R.rw?`<p class="center">${R.rw}</p>`:""):S.practice?`<p class="center meta">โหมดซ้อม · ไม่มีรางวัล</p>`:`<p class="center">${R.rw}</p>`}
        <div class="mfoot roadbtns">${ext?`<button class="btn primary" data-rn="next">ต่อไป ▸</button>`:`<button class="btn" data-rn="again">วิ่งอีกรอบ (ซ้อม)</button><button class="btn primary" data-mb="close">กลับค่าย</button>`}</div></div>`;}},
   /* v1.91.204 (Man: mashed the whole 400 m, ran out of legs and lost) — the pace read for the 400 m: ok = inside the green cruise band,
      hot = faster than the tank can hold, slow = under it, kick = the last 120 m where mashing is right. null for the sprints and the relay. */
-  pace(S,L){if(!S||!L||L.done||S.relay||S.dist<400||S.phase!=="race")return null;if(L.x>=S.dist-120)return "kick";
+  /* v1.91.260 (Man: the 400 m was too hard — just mash) — no drum-beat band any more, only the "kick" call at 120 m */
+  pace(S,L){if(!S||!L||L.done||S.relay||S.dist<400||S.phase!=="race")return null;if(L.x>=S.dist-120)return "kick";return null;
     const cq=runCruise(L,S.dist),b0=Math.max(.72,cq-.05),q=L.v/Math.max(1,L.vmax);return q>cq+.045?"hot":q<b0-.03?"slow":"ok";},
   /* 0 right on a drum beat → 1 just before the next (music clock when the drum is playing, the gun when muted) */
   beatPh(now){const S=this.st,B=60/152,t=S.mT0!=null&&AU.ctx?AU.ctx.currentTime-S.mT0:(now-(S.gun||now))/1000;return ((t/B)%1+1)%1;},
@@ -1140,7 +1141,7 @@ const RUN={st:null,
     const lanes=this.field(),dist=this.dist();
     /* relay lanes: each leg's runner keeps its own top speed and tank */
     for(const L of lanes)if(L.legs){L.legs=L.legs.map(g=>({f:g.f,vmax:runVmax(g.f),cap:runCap(g.f)}));L.vmax=L.legs[0].vmax;L.cap=L.legs[0].cap;}
-    Object.assign(S,{phase:"set",armed:false,gun:0,fs:S.fs||0,lanes,dist,relay:lanes.some(l=>l.legs),rate:0,lastT:0,stumble:0,done:false,t:0,react:0,com:"",cf:{},fadeT:0,
+    Object.assign(S,{phase:"set",armed:false,gun:0,fs:0,lockT:0,lanes,dist,relay:lanes.some(l=>l.legs),rate:0,lastT:0,stumble:0,done:false,t:0,react:0,com:"",cf:{},fadeT:0,
       chain:0,maxChain:0,lastTap:0,chainT:0,mile:null,shk:0,mbus:null,path:[],pathT:0,passes:[],passMsg:null});
     if(S.race&&S.race.intro)S.com=S.race.intro;else if(S.md==="duel"&&S.dsub==="town"&&!S.race&&!S.duel){const L=RUN_LADDER[S.rung];S.com=`${L.n}: "${L.pre}"`;}
     this.draw();this.loop();},
@@ -1153,9 +1154,14 @@ const RUN={st:null,
         const m3=document.getElementById("rnmsg");if(m3)m3.textContent="ไป!";this.musStart();AU.init&&AU.init()&&AU.tone(AU.ctx.currentTime+.01,{f:880,type:"square",dur:.35,peak:.18});AU.sfx&&AU.sfx("bell");try{navigator.vibrate&&navigator.vibrate(40)}catch(_){} },500+Math.random()*900);};
     this.to=setTimeout(()=>on(1),600);},
   tap(k){const S=this.st;if(!S)return;const b=document.getElementById("rnL");if(b){b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");}
-    if(S.phase==="set"){if(!S.armed){this.arm();return;}S.fs++;clearTimeout(this.to);AU.sfx&&AU.sfx("ui");
-      if(S.fs>=2){this.finish(true);return;}
-      S.armed=false;S.lights=0;S.com="ฟาวล์ครับ! ออกตัวก่อนไฟเขียว!";this.draw();const mm=document.getElementById("rnmsg");if(mm)mm.textContent="ฟาวล์! ออกตัวก่อนไฟเขียว · อีกครั้งเดียวนะ";return;}
+    /* v1.91.261 (Man: a foul threw you straight out, confusing) — a tap right after arming is ignored, a foul pauses with a clear message
+       and re-arms by itself after a second, and only the second foul of the race ends it (after the message has been read) */
+    if(S.phase==="set"){const nowT=performance.now();if(S.lockT&&nowT<S.lockT)return;if(!S.armed){this.arm();S.lockT=nowT+450;return;}
+      S.fs++;clearTimeout(this.to);AU.sfx&&AU.sfx("ui");try{navigator.vibrate&&navigator.vibrate([60,60,60])}catch(_){}
+      S.armed=false;S.lights=0;S.lockT=nowT+1400;
+      if(S.fs>=2){S.com="ฟาวล์ครั้งที่ 2 · ตัดสิทธิ์รอบนี้";this.draw();const m2=document.getElementById("rnmsg");if(m2)m2.textContent="ฟาวล์ครั้งที่ 2 · ตัดสิทธิ์";setTimeout(()=>{if(this.st===S&&S.phase==="set")this.finish(true);},1400);return;}
+      S.com="ฟาวล์ครับ! ออกตัวก่อนไฟเขียว · รอไฟเขียวแล้วค่อยกด";this.draw();const mm=document.getElementById("rnmsg");if(mm)mm.textContent="ฟาวล์! เดี๋ยวเริ่มใหม่ · ฟาวล์อีกครั้งตัดสิทธิ์";
+      setTimeout(()=>{if(this.st===S&&S.phase==="set"&&!S.armed&&S.fs<2){this.arm();}},1400);return;}
     const L=this.meLane();if(S.phase!=="race"||!L||L.done)return;const now=performance.now();
     if(!S.react)S.react=(now-S.gun)/1000;
     const dt=S.lastT?(now-S.lastT)/1000:.25;S.lastT=now;S.rate=Math.min(12,S.rate*.6+(1/Math.max(.07,dt))*.4);
@@ -1217,7 +1223,7 @@ const RUN={st:null,
       let e;if(L.me){e=S.react&&now>=S.stumble?S.rate/7.5:0;
         /* v1.91.206 (Man: what if the 400 had no stamina at all?) — kept the tank but made pacing a rhythm: before the 120 m sign, tapping
            once per drum beat (152 bpm → ~2.5 taps a second, a shrinking ring shows the beat for muted phones) runs exactly your cruise pace; faster burns the tank, slower loses ground */
-        if(e&&D>=400&&!S.relay&&L.x<D-120)e=Math.pow(runCruise(L,D),1/.85)*S.rate/RUN_PACE_HZ;}
+        if(e&&D>=400&&!S.relay&&L.x<D-120)e=Math.pow(runCruise(L,D),1/.85)*Math.min(1,S.rate/7.5);}
       else{if(el<L.react)continue;const lx=L.legs?L.legX:L.x,ld=L.legs?100:D;e=ld>=400&&lx<ld-120?(L.cq??=Math.min(1,runCruise(L,ld)+(L.cruise-.87))):L.eff*(1+.03*Math.sin(el*2.3+L.react*9));
         if(ld<400&&L.style){const fr=lx/ld;if(L.style==="fast")e=fr<.6?1:.9;else if(L.style==="kick"){if(fr<.65)e=.92;else{e=1;if(!L.kicked){L.kicked=1;L.vmax*=1.045;}}}}}
       const x0=L.x;runStep(L,e,dt);if(L.legs){L.legX+=L.x-x0;
