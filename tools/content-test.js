@@ -408,9 +408,9 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
    const T=CHAT[c];if(T.length<28)throw Error(c+' chats '+T.length);for(const t of T)for(const x of t.x)if(x[1].length!==3||x[1].some(q=>q.length!==3))throw Error('chat '+t.id);
    for(let k=0;k<7;k++){g.rgdAbs=-99;g.xlHeartAbs=-99;g.rgdMs={};const e=E(`rgd_${c}_ms_${k}`);if(!e.when(g))throw Error(c+' ch'+k);n+=walk(e.steps);walk(e.steps,1);g.seen[e.id]=true;}
    for(const th of [30,85])n+=walk(RG_HEART[c][th](g))+walk(RG_HEART[c][th](g),1);
-   R.lov={};R.lov[c]=gameWeek(g)-60;for(const e of EVENTS.filter(e=>e.id.startsWith(`rgd_${c}_fest_`))){g.rgdAbs=-99;g.rgdFestWk=null;const w=rgdFestWk(e.id.split('_').pop());const w0=g.week;g.week=w;if(!e.when(g))throw Error(e.id);n+=walk(e.steps)+walk(e.steps,1);g.week=w0;}
-   for(const a of [13,26,52]){R.lov[c]=gameWeek(g)-a;g.rgdAbs=-99;const e=E(`rgd_${c}_ann_${a}`);if(!e.when(g))throw Error(e.id);n+=walk(e.steps)+walk(e.steps,1);}
-   const C=Object.values(CARDS).filter(x=>x.c===c);if(C.length<6)throw Error(c+' cards '+C.length);for(const x of C){if(x.need&&!x.need(g)&&/^rgd/.test(Object.keys(CARDS).find(k=>CARDS[k]===x)))throw Error('card need '+x.t);walk(x.steps);}
+   R.lov={};R.lov[c]=gameWeek(g)-60;for(const e of EVENTS.filter(e=>e.id.startsWith(`rgd_${c}_fest_`))){g.rgdAbs=-99;g.rgdFestWk=null;const w=rgdFestWk(e.id.split('_').pop());const w0=g.week;g.week=w;if(!e.when(g))throw Error(e.id);n+=walk(e.steps)+walk(e.steps,1);g.seen[e.id]=true;g.week=w0;}
+   for(const a of [13,26,52]){R.lov[c]=gameWeek(g)-a;g.rgdAbs=-99;const e=E(`rgd_${c}_ann_${a}`);if(!e.when(g))throw Error(e.id);n+=walk(e.steps)+walk(e.steps,1);g.seen[e.id]=true;}
+   f.bond=90;/* v1.91.263: 17 cards each, the last ones at closeness 80 */const C=Object.values(CARDS).filter(x=>x.c===c);if(C.length<17)throw Error(c+' cards '+C.length);for(const x of C){if(x.need&&!x.need(g)&&/^rgd/.test(Object.keys(CARDS).find(k=>CARDS[k]===x)))throw Error('card need '+x.t);walk(x.steps);}
    RES[c]=n;}return JSON.stringify(RES);}catch(e){return 'ERR '+e.message;}});
   out.push(['regional champions depth content (chats, hearts, chapters, festivals, anniversaries, cards)',!/^ERR/.test(r)&&r!=='{}',r]);}
  for(const [name,ok,err] of out){console.log(ok?'OK  ':'FAIL',lang,name,err||'');if(!ok)failed++;}for(const e of errors){console.log('PAGE ERROR',lang,e);failed++;}await p.close();}
