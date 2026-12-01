@@ -675,7 +675,7 @@ CHAT.ploy.push(
   {id:"p_c_rain",need:G=>[5,6,7,8,9].includes(weekDate(G.week).m),rep:10,x:[
    ["It's raining. The juniors were happy to skip the morning run. I gave them a thousand skips indoors instead",[["Not so happy now, I bet",2,"Their faces at 'a thousand' were worth more than the run"],["You're ruthless",1,"Kindness alone doesn't make champions"],["Let them rest",0,"Rain isn't a rest day"]]],
    ["I like the sound of rain on a temple roof. It calms me",[["When it eases, want to go listen together?",2,"…Better while it's still raining. One umbrella is enough"],["Sounds nice",1,"Try it"],["Rain's rain",0,"Different"]]],
-   ["Change your shoes if your feet get wet. Fungus",[["Thanks for worrying about me",2,"I'm not. General advice. …A little"],["Understood",1,"Good"],["I'll be fine",0,"Everyone says that before it happens"]]]]},
+   ["Change your shoes if your feet get wet. Fungus",[["Thanks for worrying about me",2,"I'm not. General advice. …A little"],["Noted",1,"Good"],["I'll be fine",0,"Everyone says that before it happens"]]]]},
   {id:"p_c_cold",need:G=>[10,11,0,1].includes(weekDate(G.week).m),rep:10,x:[
    ["It's cold. I make ginger tea for the juniors every morning, poured exactly equal so nobody fights over it",[["Pour one for me?",2,"…I've been pouring a thirteenth cup since last week. No one asked"],["You look after everyone",1,"It's my job"],["Teabags are easier",0,"Bagged ginger isn't sharp enough"]]],
    ["New Year and my birthday are close. The juniors are secretly planning something. I'm pretending not to know",[["Act surprised",2,"I've practised a surprised face in the mirror. Not convincing"],["They love you",1,"I know"],["Just tell them you know",0,"I'm only ruthless about training"]]],

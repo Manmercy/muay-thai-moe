@@ -641,7 +641,7 @@ CHATTER.push(
    {t:"The numbers look good",then:[{n:"rin",f:"pout",t:"Look good… that's it? I skipped sleep for three nights"}]}]}]},
  {id:"c_fah_sulk",need:G=>G.F.fah.met&&G.F.fah.bond>=30,bg:"fair",look:"casual",steps:[
   {n:"nar",t:"Fah is squatting behind the temple-fair ring, sulking like a cat whose fish got stolen"},
-  {n:"fah",f:"pout",t:"The boss won't let me eat sausage before weigh-ins… what's left to live for"},
+  {n:"fah",f:"pout",t:"The boss won't let me eat sausage before the weigh-in… what's left to live for."},
   {choice:[{t:"After weigh-ins, a big feast on me",fx:G=>add(G,"fah","bond",4),then:[{n:"fah",f:"flustered",t:"Huh… for real? …Fine. Not that Fah's happy or anything"}]},
    {t:"Hang in there",then:[{n:"fah",f:"pout",t:"Hmph. Anyone can say that"}]}]}]},
  {id:"c_ploy_shy",need:G=>G.F.ploy.met&&G.F.ploy.bond>=35,bg:"river",look:"casual",steps:[

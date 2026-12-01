@@ -2620,7 +2620,7 @@ CHATTER.push(
    {t:"The numbers look good",then:[{n:"rin",f:"pout",t:"Look good… that's it? I skipped sleep for three nights"}]}]}]},
  {id:"c_fah_sulk",need:G=>G.F.fah.met&&G.F.fah.bond>=30,bg:"fair",look:"casual",steps:[
   {n:"nar",t:"Fah is squatting behind the temple-fair ring, sulking like a cat whose fish got stolen"},
-  {n:"fah",f:"pout",t:"The boss won't let me eat sausage before weigh-ins… what's left to live for"},
+  {n:"fah",f:"pout",t:"The boss won't let me eat sausage before the weigh-in… what's left to live for."},
   {choice:[{t:"After weigh-ins, a big feast on me",fx:G=>add(G,"fah","bond",4),then:[{n:"fah",f:"flustered",t:"Huh… for real? …Fine. Not that Fah's happy or anything"}]},
    {t:"Hang in there",then:[{n:"fah",f:"pout",t:"Hmph. Anyone can say that"}]}]}]},
  {id:"c_ploy_shy",need:G=>G.F.ploy.met&&G.F.ploy.bond>=35,bg:"river",look:"casual",steps:[
@@ -3055,8 +3055,8 @@ const EVENTS=[
    {t:"Why didn't you ever tell anyone?",fx:G=>{add(G,"kati","trust",2);},then:[{n:"kati",f:"sad",l:"casual",t:"Because I was scared everyone would see me as the reason the camp collapsed"},{n:"coach",t:"No one thinks that. Grandpa chose what mattered more"}]}]}]},
  {id:"tiger_news",look:"fight",when:G=>G.week>=32&&G.F.fah.met,bg:"fair",steps:[
   {n:"nar",t:"Local headline: 'Golden Tiger Camp Splurges, Poaches Bangkok Trainer in Bid to Sweep Provincial Titles'"},
-  {n:"fah",f:"sad",t:"You saw the news, right… the boss hired someone to watch my every move. What I eat, when I sleep, I have to report it all"},
-  {n:"fah",f:"happy",with:"kati",t:"But it's fine. The more pressure, the harder I fight. Tell Kati: if we meet in the late rounds, I won't hold back"},
+  {n:"fah",f:"sad",t:"Saw the news, right… The boss hired someone to watch my every step. What I eat, when I sleep, all reported."},
+  {n:"fah",f:"happy",with:"kati",t:"But fine, the more they push, the harder I hit. Tell Kati — if we meet in the late rounds, I won't hold back."},
   {n:"kati",f:"happy",l:"train",with:"fah",t:"Who's asking you to hold back! See you in the provincial ring!"}]},
  {id:"district_mid",look:"train",when:G=>G.week>=36,bg:"night",steps:[
   {n:"nar",t:"Four weeks left in the district round. The camp lights are off except one lamp where Coach Daeng sits writing in his log"},
@@ -3677,7 +3677,7 @@ const DILEMMAS=[
    {t:"The camp can't take free students yet",fx:G=>{},then:[{n:"kati",f:"pout",l:"train",t:"…Okay. I'll secretly teach her during lunch break"}]}]}]},
  {id:"d_fah_night",from:24,to:46,need:G=>G.F.fah.met,bg:"night",look:"casual",steps:[
   {n:"nar",t:"Eleven at night, a knock at the camp gate. Fah stands there shivering, lips pale"},
-  {n:"fah",f:"sad",l:"casual",t:"The boss ordered me to cut three kilos in five days… let me borrow your training yard tonight. At my camp, people are watching"},
+  {n:"fah",f:"sad",l:"casual",t:"The boss ordered three kilos off in five days… let me borrow your ring tonight. At my camp, someone's always watching."},
   {choice:[{t:"Let her in and make her some rice porridge",fx:G=>{add(G,"fah","bond",6);add(G,"kati","bond",-2);},then:[{n:"fah",f:"flustered",l:"casual",t:"…You're crazy. Why help a rival… thanks"},{n:"kati",f:"pout",l:"casual",with:"fah",t:"That's my rice porridge!"}]},
    {t:"Stay out of other camps' business",fx:G=>{add(G,"fah","bond",-4);},then:[{n:"fah",f:"pout",l:"casual",t:"Hmph, fine. Wasn't expecting anything anyway"}]}]}]},
  {id:"d_ankle",from:8,to:46,need:G=>G.bookings.some(b=>G.F[b.a].camp==="player"&&b.week-G.week<=2),bg:"gym",look:"train",steps:[
@@ -7441,7 +7441,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.265";
+const VERSION="1.91.266";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
 function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
@@ -13013,7 +13013,7 @@ CHAT.ploy.push(
   {id:"p_c_rain",need:G=>[5,6,7,8,9].includes(weekDate(G.week).m),rep:10,x:[
    ["It's raining. The juniors were happy to skip the morning run. I gave them a thousand skips indoors instead",[["Not so happy now, I bet",2,"Their faces at 'a thousand' were worth more than the run"],["You're ruthless",1,"Kindness alone doesn't make champions"],["Let them rest",0,"Rain isn't a rest day"]]],
    ["I like the sound of rain on a temple roof. It calms me",[["When it eases, want to go listen together?",2,"…Better while it's still raining. One umbrella is enough"],["Sounds nice",1,"Try it"],["Rain's rain",0,"Different"]]],
-   ["Change your shoes if your feet get wet. Fungus",[["Thanks for worrying about me",2,"I'm not. General advice. …A little"],["Understood",1,"Good"],["I'll be fine",0,"Everyone says that before it happens"]]]]},
+   ["Change your shoes if your feet get wet. Fungus",[["Thanks for worrying about me",2,"I'm not. General advice. …A little"],["Noted",1,"Good"],["I'll be fine",0,"Everyone says that before it happens"]]]]},
   {id:"p_c_cold",need:G=>[10,11,0,1].includes(weekDate(G.week).m),rep:10,x:[
    ["It's cold. I make ginger tea for the juniors every morning, poured exactly equal so nobody fights over it",[["Pour one for me?",2,"…I've been pouring a thirteenth cup since last week. No one asked"],["You look after everyone",1,"It's my job"],["Teabags are easier",0,"Bagged ginger isn't sharp enough"]]],
    ["New Year and my birthday are close. The juniors are secretly planning something. I'm pretending not to know",[["Act surprised",2,"I've practised a surprised face in the mirror. Not convincing"],["They love you",1,"I know"],["Just tell them you know",0,"I'm only ruthless about training"]]],

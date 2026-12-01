@@ -420,8 +420,8 @@ const EVENTS=[
    {t:"Why didn't you ever tell anyone?",fx:G=>{add(G,"kati","trust",2);},then:[{n:"kati",f:"sad",l:"casual",t:"Because I was scared everyone would see me as the reason the camp collapsed"},{n:"coach",t:"No one thinks that. Grandpa chose what mattered more"}]}]}]},
  {id:"tiger_news",look:"fight",when:G=>G.week>=32&&G.F.fah.met,bg:"fair",steps:[
   {n:"nar",t:"Local headline: 'Golden Tiger Camp Splurges, Poaches Bangkok Trainer in Bid to Sweep Provincial Titles'"},
-  {n:"fah",f:"sad",t:"You saw the news, right… the boss hired someone to watch my every move. What I eat, when I sleep, I have to report it all"},
-  {n:"fah",f:"happy",with:"kati",t:"But it's fine. The more pressure, the harder I fight. Tell Kati: if we meet in the late rounds, I won't hold back"},
+  {n:"fah",f:"sad",t:"Saw the news, right… The boss hired someone to watch my every step. What I eat, when I sleep, all reported."},
+  {n:"fah",f:"happy",with:"kati",t:"But fine, the more they push, the harder I hit. Tell Kati — if we meet in the late rounds, I won't hold back."},
   {n:"kati",f:"happy",l:"train",with:"fah",t:"Who's asking you to hold back! See you in the provincial ring!"}]},
  {id:"district_mid",look:"train",when:G=>G.week>=36,bg:"night",steps:[
   {n:"nar",t:"Four weeks left in the district round. The camp lights are off except one lamp where Coach Daeng sits writing in his log"},
@@ -1042,7 +1042,7 @@ const DILEMMAS=[
    {t:"The camp can't take free students yet",fx:G=>{},then:[{n:"kati",f:"pout",l:"train",t:"…Okay. I'll secretly teach her during lunch break"}]}]}]},
  {id:"d_fah_night",from:24,to:46,need:G=>G.F.fah.met,bg:"night",look:"casual",steps:[
   {n:"nar",t:"Eleven at night, a knock at the camp gate. Fah stands there shivering, lips pale"},
-  {n:"fah",f:"sad",l:"casual",t:"The boss ordered me to cut three kilos in five days… let me borrow your training yard tonight. At my camp, people are watching"},
+  {n:"fah",f:"sad",l:"casual",t:"The boss ordered three kilos off in five days… let me borrow your ring tonight. At my camp, someone's always watching."},
   {choice:[{t:"Let her in and make her some rice porridge",fx:G=>{add(G,"fah","bond",6);add(G,"kati","bond",-2);},then:[{n:"fah",f:"flustered",l:"casual",t:"…You're crazy. Why help a rival… thanks"},{n:"kati",f:"pout",l:"casual",with:"fah",t:"That's my rice porridge!"}]},
    {t:"Stay out of other camps' business",fx:G=>{add(G,"fah","bond",-4);},then:[{n:"fah",f:"pout",l:"casual",t:"Hmph, fine. Wasn't expecting anything anyway"}]}]}]},
  {id:"d_ankle",from:8,to:46,need:G=>G.bookings.some(b=>G.F[b.a].camp==="player"&&b.week-G.week<=2),bg:"gym",look:"train",steps:[
