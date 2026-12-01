@@ -441,6 +441,26 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
    f.bond=90;/* v1.91.263: 17 cards each, the last ones at closeness 80 */const C=Object.values(CARDS).filter(x=>x.c===c);if(C.length<17)throw Error(c+' cards '+C.length);for(const x of C){if(x.need&&!x.need(g)&&/^rgd/.test(Object.keys(CARDS).find(k=>CARDS[k]===x)))throw Error('card need '+x.t);walk(x.steps);}
    RES[c]=n;}return JSON.stringify(RES);}catch(e){return 'ERR '+e.message;}});
   out.push(['regional champions depth content (chats, hearts, chapters, festivals, anniversaries, cards)',!/^ERR/.test(r)&&r!=='{}',r]);}
+
+ /* v1.91.274 (Man): the champions' edges — Alicia's cut clip (cold → doubt → reveal), Baibua stands in front of a Naka crew, Tabtim × Fah, Nil told off, Chaba's quit-Muay-Thai line + clingy dates */
+ {const r=await p.evaluate(()=>{try{const g=newGame({seed:9,diff:'normal',name:'x'});G=g;g.season=6;g.week=20;if(!g.region)regionStart(g);const R=g.region;
+   for(const id of ['kati','mali','rin','ploy','fah']){const f=g.F[id];if(!f)continue;f.camp='player';f.met=true;f.bond=60;}
+   const walk=(L,pick)=>{let n=0;const go=A=>{for(const x of A){if(!x)continue;if(x.inject){go(x.inject(g)||[]);continue;}if(x.fx&&!x.choice&&!x.n){x.fx(g);continue;}if(x.choice){const ch=x.choice[pick?x.choice.length-1:0];if(ch.fx)ch.fx(g);go(ch.then||[]);if(x.n&&x.t)n++;continue;}if(x.n&&typeof x.t!=='string')throw Error('text '+JSON.stringify(x).slice(0,80));n++;}};go(L);return n;};
+   const D=k=>ROAD_DEST[k];let n=0;R.trip={party:['kati','mali','rin','ploy','fah'],fid:'kati'};
+   n+=walk(RG_ARRIVE.central(g,D('lopburi')));if(alSt(g)!==1)return 'arrive '+alSt(g);
+   R.provMet={lopburi:1};n+=walk(RG_PROV.lopburi(g,D('lopburi')).body);if(alSt(g)!==2)return 'body1 '+alSt(g);
+   const b2=RG_PROV.suphan(g,D('suphan')).body;n+=walk(b2,1);n+=walk(RG_TRIPX.suphan.steps(g));
+   n+=walk(RG_SIDE.central.intro(g,D('suphan')))+walk(RG_SIDE.central.arrive(g))+walk(RG_SIDE.central.noT(g))+walk(REGION.dateLines('alicia',D('lopburi'),'lopburi'),1);
+   R.provMet.suphan=1;R.trip=null;if(!rgClipDue(g))return 'clip due';n+=walk(rgClipSteps(g),1);if(alSt(g)!==3||rgClipDue(g))return 'clip '+alSt(g);
+   n+=walk(rgKritSteps(g));R.alClip=2;n+=walk(rgKritSteps(g),1);if(alSt(g)!==3)return 'krit '+alSt(g);
+   R.trip={party:['kati','mali','rin','ploy','fah'],fid:'kati'};
+   n+=walk(RG_TRIPX.nan.steps(g))+walk(RG_TRIPX.nan.steps(g),1)+walk(RG_TRIPX.khonkaen.steps(g))+walk(RG_TRIPX.khonkaen.steps(g),1);if(!g.flags.ttFah)return 'ttFah';
+   n+=walk(RG_ARRIVE.isan(g,D('buriram')));if(!g.flags.ttJab)return 'jab';n+=walk(RG_TRIPX.buriram.steps(g));
+   const full=RG_SIDE.isan.arrive(g);R.trip={party:[],fid:'kati'};const bare=RG_SIDE.isan.arrive(g);if(full.length-bare.length<5)return 'nil '+(full.length-bare.length);n+=walk(full);
+   R.trip={party:['kati','mali','rin','ploy','fah'],fid:'kati'};n+=walk(RG_ARRIVE.south(g,D('surat')));if(!g.flags.cbQuit)return 'quit';n+=walk(RG_TRIPX.surat.steps(g));
+   for(const f of RG_DATEP.chaba)n+=walk(f(g));const c=RG_CHAT.chaba.find(t=>t.id==='cb_cling');if(!c||c.x.some(x=>x[1].length!==3))return 'chat';
+   const R2={};R2.n=n;return 'ok '+n;}catch(e){return 'ERR '+e.message+' '+(e.stack||'').split('\n')[1];}});
+  out.push(['champion edges: Alicia clip arc, Baibua vs Naka crew, Tabtim×Fah, Nil, Chaba',/^ok/.test(r),r]);}
  for(const [name,ok,err] of out){console.log(ok?'OK  ':'FAIL',lang,name,err||'');if(!ok)failed++;}for(const e of errors){console.log('PAGE ERROR',lang,e);failed++;}await p.close();}
  await browser.close();process.exit(failed?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

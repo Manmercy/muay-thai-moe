@@ -820,8 +820,9 @@ RG_ARRIVE.isan=(G,D)=>{const top=rgTopGirl(G),ploy=rgInT(G,"ploy"),me=G.F[(G.reg
     {t:"หัวเราะแล้วขับรถต่อ",fx:G2=>rgMeet(G2,"tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"ฮ่า ๆ ใจเย็นจังเลยพี่ ทับทิมชอบคนใจเย็น"}]},
     {t:"\"คาดเข็มขัดนิรภัยด้วยนะ\"",fx:G2=>rgMeet(G2,"tabtim",1),then:[{n:"tabtim",f:"pout",l:"casual",t:"คาดแล้ว ๆ… โธ่ พี่ผู้จัดการนี่จริงจังแท้"}]}]},
   ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"ทับทิม")}]:[]),
-  ...rgIf(ploy,[{n:"tabtim",f:"happy",l:"casual",t:"เอ๊ะ! ข้างหลังนั่นพลอยใช่ไหม! พลอยหมัดโคราช คนบ้านเรา! ทับทิมอยากลองโดนสักหมัดมาตั้งแต่งานเปิดตัว"},
-    {n:"ploy",f:"pout",l:"casual",t:"…นั่งหันหน้าไปข้างหน้าเถอะ เดี๋ยวคอเคล็ด"}]),
+  ...rgIf(ploy,[{n:"tabtim",f:"happy",l:"casual",t:"เอ๊ะ! ข้างหลังนั่นพลอยใช่ไหม! คนโคราชที่ไปอยู่เชียงใหม่ตั้งนาน… ยังเรียกว่าหมัดโคราชได้อยู่บ่เด้อ"},
+    {n:"ploy",f:"pout",l:"casual",t:"…นั่งหันหน้าไปข้างหน้าเถอะ เดี๋ยวคอเคล็ด"},
+    {n:"tabtim",f:"happy",l:"casual",t:"ทับทิมถามตรง ๆ เด้อ บ่ได้ว่า …อยากรู้แท้ ๆ"},{fx:G2=>{G2.flags.ttJab=1;}}]),
   {n:"nar",bg:"somtam_stall",t:"ทับทิมคุยไม่หยุดตลอดทาง แล้วสั่งให้แวะร้านส้มตำริมทาง \"ร้านนี้แซบที่สุดในภาค ทับทิมเลี้ยงเอง!\""},
   {n:"tabtim",f:"happy",l:"casual",t:`แชมป์ประจำ${D.name}ก็คนบ้านใกล้ ๆ ทับทิมนี่แหละ เขาเตะหนักแต่การ์ดซ้ายต่ำ เตะซ้ายสวนเข้าไปเลย`},
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
@@ -841,6 +842,7 @@ RG_TRIPX.buriram={bg:"night_isan",steps:G=>{const ploy=rgInT(G,"ploy");return [
    {n:"ploy",f:"happy",l:"casual",t:"ถือให้หน่อย ถือแน่น ๆ นะ"},
    {n:"nar",t:"หมัดเหวี่ยงควายลูกเดียว เสียงดังจนคนทั้งมุมหันมามอง ทับทิมกระเด็นถอยหลังไปสามก้าว"},
    {n:"tabtim",f:"surprised",l:"casual",with:"ploy",t:"โอ๊ย! มือทับทิมชาไปถึงศอก… อันนี้ของแท้เด้อพี่น้อง! ของแท้แท้ ๆ!"},
+   ...(G.flags.ttJab?[{n:"tabtim",f:"flustered",l:"casual",with:"ploy",t:"พลอย… ทับทิมขอถอนคำถามวันนั้นเด้อ ถามผิดคนแท้ ๆ"},{n:"ploy",f:"happy",l:"casual",with:"tabtim",t:"…ถามได้ ฉันก็ถามตัวเองอยู่ทุกวัน"}]:[]),
    {n:"npc",who:"เซียนมวยข้างเวที",t:"…ของแท้"},
    {n:"pailin",f:"sad",t:"…ข้อมูลของพี่ไม่เคยวัดแรงหมัดนี้ได้เลย"},
    {n:"nar",show:[{id:"pailin"},{id:"ploy",l:"casual",f:"sad"}],t:"ไพลินหันหลังเดินออกไปกับเวกา แต่หยุดมองพลอยอีกครั้งก่อนลับประตู",choice:[
@@ -884,7 +886,8 @@ RG_ARRIVE.south=(G,D)=>{const top=rgTopGirl(G),mali=rgInT(G,"mali"),me=G.F[(G.re
     {t:"ให้คนอื่นนั่งไปก่อน",fx:G2=>rgMeet(G2,"chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…ก็ได้ เที่ยวหน้า"},{n:"nar",t:"เที่ยวสุดท้าย ชบากลับมารับผู้จัดการคนเดียว ทั้งที่ทุกคนไปถึงหมดแล้ว"}]}]},
   ...(top&&top.id!=="mali"?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"ชบา")}]:[]),
   ...rgIf(mali,[{n:"mali",f:"happy",l:"casual",with:"chaba",t:"พี่ชบา! มะลิขอนั่งพ่วงข้างเที่ยวที่สองนะ! ตอนเด็ก ๆ พี่ก็เคยพามะลินั่งแบบนี้!"},
-    {n:"chaba",f:"happy",l:"casual",t:"…จำผิดคนแล้ว"},{n:"nar",t:"แต่เที่ยวที่สอง คนที่ได้นั่งพ่วงข้างคือมะลิ และชบาขี่อ้อมไปทางชายหาดหนึ่งรอบโดยไม่มีใครขอ"}]),
+    {n:"chaba",f:"happy",l:"casual",t:"…จำผิดคนแล้ว"},{n:"nar",t:"แต่เที่ยวที่สอง คนที่ได้นั่งพ่วงข้างคือมะลิ และชบาขี่อ้อมไปทางชายหาดหนึ่งรอบโดยไม่มีใครขอ"},
+    {n:"chaba",f:"sad",l:"casual",with:"mali",t:"…มะลิ เลิกชกมวยเถอะ"},{n:"mali",f:"surprised",l:"casual",t:"เอ๊ะ? พี่ชบาว่าอะไรนะคะ"},{n:"chaba",f:"happy",l:"casual",t:"…ไม่มีอะไร"},{fx:G2=>{G2.flags.cbQuit=1;}}]),
   {n:"chaba",f:"happy",l:"casual",t:`${D.name}… แชมป์หมัดหนัก แต่ขาช้า …ยกสามค่อยเข้า`},
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
   {n:"nar",t:me?`${me.name}จำคำแนะนำของชบาไว้ · กำลังใจ +3`:"ทุกคนจำคำแนะนำของชบาไว้"},
@@ -899,6 +902,8 @@ RG_TRIPX.surat={bg:"mali_home",steps:G=>{const mali=rgInT(G,"mali");return mali?
   {n:"nar",bg:"pier_south",t:"บ่ายนั้นที่ท่าเรือดอนสัก ระหว่างรอเรือ ชบาเดินมานั่งข้างมะลิที่ปลายท่า"},
   {n:"chaba",f:"sad",l:"casual",t:"ปีนั้นเรือพี่ชายคว่ำ ขาพี่ไม่ดีอีก แม่พาย้ายไปภูเก็ตคืนนั้นเลย หาหมอ หางาน"},
   {n:"chaba",f:"sad",l:"casual",t:"ไม่ได้ลืมมะลิ …แค่ไม่รู้จะพูดยังไง ยิ่งนานยิ่งพูดไม่ออก"},
+  ...(G.flags.cbQuit?[{n:"chaba",f:"sad",l:"casual",with:"mali",t:"ที่บอกให้เลิกชก… ชบาเห็นพี่ชายบนรถเข็นทุกวัน ไม่อยากเห็นมะลิเป็นแบบนั้น"},
+   {n:"mali",f:"sad",l:"casual",with:"chaba",t:"มะลิชกเพราะอยากชกค่ะ เหมือนที่พี่ชบาก็ยังชกอยู่"},{n:"chaba",f:"flustered",l:"casual",t:"…ก็ได้ งั้นห้ามเจ็บ"}]:[]),
   {n:"mali",f:"sad",l:"casual",with:"chaba",t:"…ทำไมพี่ไม่ส่งจดหมายมาสักฉบับล่ะ มะลิอ่านหนังสือออกแล้วนะตอนนั้น",choice:[
     {t:"\"ตอนนี้ยังไม่สายนะ ทั้งสองคน\"",fx:G2=>{add(G2,"mali","bond",2);rgMeet(G2,"chaba",1);},then:[{n:"chaba",f:"flustered",l:"casual",t:"…ไม่สาย"}]},
     {t:"เงียบ ปล่อยให้สองคนคุยกันเอง",fx:G2=>{add(G2,"mali","bond",1);rgMeet(G2,"chaba",2);},then:[{n:"nar",t:"ผู้จัดการถอยออกมายืนห่าง ๆ เสียงคลื่นกระทบเสาท่าเรือดังแทนคำพูดอยู่นาน"}]}]},
@@ -937,21 +942,23 @@ RG_CHAT.chaba=[
   ["…คุยกับผู้จัดการ แล้วนอนหลับ",[["งั้นทักมาทุกคืนเลย",2,"…ได้"],["ฝันดีนะ",1,"อือ ฝันดี"],["ไปนอนเถอะ",0,"…"]]]]}];
 CHAT.chaba=RG_CHAT.chaba;
 /* v1.90 round 9: the Central Plains in full — Alicia's live stream on the first trip, Lopburi's monkeys, the draft Naka League contract (Rin's story) at Suphan, a richer visit, her post after the cup and Alicia's chats. */
-RG_ARRIVE.central=(G,D)=>{const top=rgTopGirl(G),rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];return [
-  {n:"nar",bg:"camp_hanuman",t:`ระหว่างทางไป${D.name} อลิเซียส่งพิกัดมาให้แวะค่ายหนุมานลพบุรีก่อน \"แค่ทางผ่านค่ะ ไม่ได้ตั้งใจเชิญ\"`},
-  {n:"nar",t:"ประตูรถยังไม่ทันเปิดสุด กล้องมือถือบนไม้เซลฟี่ก็จ่อเข้ามาแล้ว ไฟวงแหวนสว่างจ้า"},
-  {n:"alicia",f:"happy",l:"casual",t:"Hi everyone~ วันนี้มีแขกพิเศษค่ะ! นี่คือค่ายที่ทุกคนในคอมเมนต์พูดถึง… ค่ายศิริชัย!"},
-  {n:"nar",t:"อลิเซียหันกล้องกวาดไปทั้งรถ แล้วค้างไว้ที่หน้าผู้จัดการนานเกินไปหลายวินาที คอมเมนต์ในไลฟ์ไหลรัว",choice:[
-    {t:"โบกมือให้กล้อง",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"เห็นไหมคะทุกคน ผู้จัดการตัวจริงยิ้มเก่งกว่าในคลิปอีก …หมายถึงคอมเมนต์บอกนะ ไม่ใช่ฉัน"}]},
-    {t:"\"กล้องค้างที่ฉันนานแล้วนะ\"",fx:G2=>rgMeet(G2,"alicia",2),then:[{n:"alicia",f:"flustered",l:"casual",t:"…! สัญญาณกระตุกค่ะ! เน็ตลพบุรีไม่ดี ไม่ใช่ฉันตั้งใจ!"}]},
-    {t:"เอามือบังกล้อง",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"alicia",f:"pout",l:"casual",t:"อ้าว! คนดูหายไปสามร้อยคนเลยนะ …ก็ได้ ไม่ถ่ายแล้วก็ได้"}]}]},
-  ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"อลิเซีย")}]:[]),
-  ...rgIf(rin,[{n:"rin",f:"happy",l:"casual",with:"alicia",t:"คนดูไลฟ์ตอนนี้ 4,812 คนค่ะ อัตราคอมเมนต์ต่อนาทีสูงกว่าไลฟ์ปกติของคุณ 2.3 เท่า"},
-    {n:"alicia",f:"happy",l:"casual",t:"…เธอนับได้ยังไงตั้งแต่ลงจากรถ ฉันชักชอบเธอแล้วนะ"}]),
-  {n:"alicia",f:"happy",l:"casual",t:`แชมป์จังหวัดนี้ซ้อมที่ค่ายฉันมาก่อนค่ะ เธอเก่งหมัดตรง แต่ไม่ชอบโดนเตะต่ำ …ฉันไม่ได้บอกนะ คุณเดาเอง`},
+RG_ARRIVE.central=(G,D)=>{const rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];G.region.alClip=1; /* v1.91.274 (Man): Mr. Krit's cut clip — she starts out set against Sirichai */
+ const A=rgLine("alicia");return [
+  {n:"nar",bg:"camp_hanuman",t:`ระหว่างทางไป${D.name} รถของค่ายถูกโบกให้จอดหน้าค่ายหนุมานลพบุรี ไฟวงแหวนกับกล้องบนไม้เซลฟี่ตั้งรออยู่ แต่ไม่ได้เปิดไลฟ์`},
+  A("pout","ค่ายศิริชัยใช่ไหมคะ ฉันอลิเซีย ค่ายหนุมาน ไม่ต้องลงจากรถก็ได้ค่ะ ฉันพูดไม่นาน"),
+  {n:"npc",who:"คุณกฤต ผู้จัดการส่วนตัว",img:"krit",t:"อลิเซียเป็นหน้าเป็นตาของมวยไทยหญิงทั้งประเทศครับ เรื่องที่ผู้จัดการค่ายนี้พูดไว้ เธอปล่อยผ่านไม่ได้"},
+  A("pout","ฉันดูคลิปสัมภาษณ์ของคุณแล้วค่ะ ประโยคที่ว่า 'นักมวยหญิงขายได้เพราะหน้าตา'"),
+  A("angry","ฉันโดนคนพูดแบบนั้นใส่มาทั้งชีวิต ไม่คิดว่าจะได้ยินจากปากผู้จัดการค่ายมวยหญิงเอง",{choice:[
+    {t:"\"ประโยคนั้นยังไม่จบนะ\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","คลิปไม่โกหกค่ะ ฉันเห็นปากคุณพูดเอง")]},
+    {t:"\"ขอดูคลิปหน่อยได้ไหม\"",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"nar",t:"คลิปยาวหกวินาที ตัดเข้ากลางประโยค และตัดออกก่อนประโยคจะจบ"},A("pout","หกวินาทีก็พอแล้วค่ะ")]},
+    {t:"ฟังเธอพูดจนจบโดยไม่แย้ง",fx:G2=>rgMeet(G2,"alicia",2),then:[A("pout","…อย่างน้อยคุณก็ฟังจนจบ")]}]}),
+  ...rgIf(rin,[{n:"rin",f:"pout",l:"casual",with:"alicia",t:"คลิปนี้ยาวหกวินาทีค่ะ บทสัมภาษณ์นั้นยาวสิบสี่นาที ฉันจำได้เพราะฉันนั่งอยู่ในห้องด้วย"},
+    A("pout","…เธอเป็นคนของค่ายนี้ ก็ต้องพูดแบบนั้นอยู่แล้ว")]),
+  A("angry","ฉันจะชนะค่ายคุณทุกเวทีในภาคกลาง ให้คนดูเห็นว่ามวยไทยหญิงไม่ใช่ของขาย"),
+  A("pout","…แชมป์จังหวัดนี้ซ้อมที่ค่ายฉันมาก่อนค่ะ เก่งหมัดตรง แต่ไม่ชอบโดนเตะต่ำ ฉันไม่ได้ช่วยคุณนะคะ ฉันแค่ไม่อยากให้ใครแพ้เพราะไม่รู้"),
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
   {n:"nar",t:me?`${me.name}จำคำแนะนำของอลิเซียไว้ · กำลังใจ +3`:"ทุกคนจำคำแนะนำของอลิเซียไว้"},
-  {n:"coach",t:"ไลฟ์เสร็จแล้วใช่ไหม ครูจะได้เอาแว่นดำออก"}];};
+  {n:"coach",t:"เด็กคนนี้โกรธเรา แต่ยังบอกทางให้ …ครูว่าเขาไม่ได้ใจร้ายหรอก มีใครป้อนอะไรผิด ๆ ให้เขามากกว่า"}];};
 RG_TRIPX.lopburi={bg:"lopburi_monkeys",steps:G=>{const top=rgTopGirl(G),fah=rgInT(G,"fah");return [
   {n:"nar",t:"เย็นนั้นทั้งค่ายแวะพระปรางค์สามยอดซื้อของฝาก ยังไม่ทันลงรถ ลิงฝูงใหญ่ก็กระโดดขึ้นหลังคามาเป็นสิบตัว"},
   {n:"nar",t:"ลิงตัวโตที่สุดคว้าถุงขนมของฝากไปทั้งถุง แล้วนั่งแกะกินบนเสาไฟต่อหน้าทุกคน"},
@@ -2321,6 +2328,7 @@ const REGION={
     /* v1.91.201 (Man): the travel button waits until the opening gala has actually been watched; a gala cut short plays again next week */
     if(!R.gala||R.galaDone===0){if(R.galaAbs==null)R.galaAbs=now+1;if(now>=R.galaAbs){R.gala=1;R.galaDone=0;AU.startMusic&&AU.startMusic("hub");playScene(rgGala(G),()=>{R.galaDone=1;save();done();},{bg:"gala",look:"casual"});return;}}
     if(rgKritDue(G)){playScene(rgKritSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;}
+    if(rgClipDue(G)){playScene(rgClipSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;} /* v1.91.274: the full interview, if the backstage night never came */
     {const hs=rgRelDue(G);if(hs){playScene(hs.steps,()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.26 (Man): Kru Daeng reminds you to watch tape and train the counter before each regional title bout — no new buttons */
     for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;const left=x.abs-now;if(left<1||left>2)continue;
@@ -3420,7 +3428,7 @@ Object.assign(REGION,{
     /* v1.91.38: in the camp she fights like a main-cast fighter on her lineage's lines — her own home line, the line's style, the same per-line balance as her partner */
     if(typeof HOME_STYLE!=="undefined"&&!HOME_STYLE[cid]){const L=RG_HOME_LINE[cid],sch=(SKILLS[pr]||[]).find(s=>s.school&&s.school!=="build");HOME_LINE[cid]=L;HOME_STYLE[cid]=((LINE_STYLE[sch&&sch.school]||[])[L])||HOME_STYLE[pr];if(LINE_K[pr]&&!LINE_K[cid])LINE_K[cid]=LINE_K[pr];}}},
   joinWeekly(G){const R=G.region,F=R.final,now=gameWeek(G);if(!F||!F.won||now<(F.wonAbs||0)+3)return;R.joined=R.joined||{};R.offers=R.offers||[];R.joinQ=R.joinQ||[];R.offers=R.offers.filter(c=>!R.joined[c]);R.joinQ=R.joinQ.filter(c=>!R.joined[c]&&!(R.joinPend&&R.joinPend.cid===c));
-    const m=R.meet||{};for(const r of RG_ORDER){const cid=RG_CID0[r];if(rgEd(G)>=2&&!(R.nc&&R.nc[r])&&!(R.champ[r]&&R.champ[r].state==="won"))continue;if(!R.joined[cid]&&!(R.joinPend&&R.joinPend.cid===cid)&&!R.offers.includes(cid)&&!R.joinQ.includes(cid)&&!(R.joinGone||{})[cid]&&(m[cid]||0)>=RG_JOIN_MIN)R.joinQ.push(cid);}
+    const m=R.meet||{};for(const r of RG_ORDER){const cid=RG_CID0[r];if(rgEd(G)>=2&&!(R.nc&&R.nc[r])&&!(R.champ[r]&&R.champ[r].state==="won"))continue;if(!R.joined[cid]&&!(R.joinPend&&R.joinPend.cid===cid)&&!R.offers.includes(cid)&&!R.joinQ.includes(cid)&&!(R.joinGone||{})[cid]&&(m[cid]||0)>=RG_JOIN_MIN&&(cid!=="alicia"||alSt(G)>=3))R.joinQ.push(cid);}
     R.joinQ.sort((a,b)=>(m[b]||0)-(m[a]||0));
     if(R.joinQ.length&&now>=(R.joinNext||0)){const cid=R.joinQ.shift(),r=RG_ORDER.find(x=>RG_CID0[x]===cid);R.offers.push(cid);R.joinNext=now+RG_JOIN_GAP;
       rgSay(G,r,`ใบสมัครจาก${RG[r].champ}`,RG_JOIN[cid].letter+`\n\n(สัญญา: ค่าเซ็น ${fmt(RG_JOIN_FEE)} · ค่าจ้าง ${fmt(RG_JOIN_WAGE)}/สัปดาห์ · ลักษณะพิเศษ: ${RG_TRAIT[cid].name} · ย้ายมาแล้วต้องปั้นใหม่: เลเวลลดลง 5 ค่าพลังลดลงเล็กน้อย · ดูสัญญาที่หน้าค่าย › ครู & นักมวย)`);}},
@@ -3630,6 +3638,132 @@ Object.assign(REGION,{
 
 /* v1.91.47 (playtest): styles go in as soon as the chapter loads — the underground board opened before the regional tab was visited showed full-size portraits */
 try{REGION.css();}catch(e){}
+
+/* ===================== v1.91.274 (Man): the champions get edges — who they are under the first meeting =====================
+   Baibua: strong under the fragile look · Tabtim: blunt and friendly, Fah's closest friend, her brother Nil looks down on women (Fah and Ploy stand up for her)
+   Chaba: hard to read, clingy underneath · Alicia: idol charm, naive but sincere — Mr. Krit's 6-second cut of the manager's interview turns her against Sirichai
+   (R.alClip: 1 set against us · 2 doubting · 3 knows the truth; saves from before this have no value and count as 3). */
+const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
+{const A=rgLine("alicia");
+ /* the first Central province she films: the vlog is meant to show how this camp treats its fighters — it shows it */
+ const AL_BODY1=(G,D)=>[{n:"nar",t:`อลิเซียตามมาถึงลานซ้อมชั่วคราวที่${D.name} ตั้งกล้องไว้มุมห้อง ไม่ได้ชวนใครคุย`},
+  A("pout","วล็อกซีรีส์ 'สี่จังหวัดกับค่ายศิริชัย' ค่ะ ฉันจะถ่ายให้คนดูเห็นว่าค่ายนี้ปฏิบัติกับนักมวยหญิงยังไง ตามจริง ไม่ตัดต่อ"),
+  {n:"nar",t:"กล้องจับภาพทั้งบ่าย ครูแดงพันมือให้ทีละคน ผู้จัดการนั่งจดตารางเจ็บของนักมวยทุกคน ไม่มีใครถูกสั่งให้ยิ้มใส่กล้องสักครั้ง"},
+  A("sad","…ไม่มีใครถูกสั่งให้ยิ้มเลย",{choice:[
+   {t:"\"ถ่ายต่อได้เลย ไม่ต้องตัดอะไรออก\"",fx:G2=>rgMeet(G2,"alicia",2),then:[A("flustered","…ฉันบอกแล้วว่าไม่ตัดต่อ ไม่ต้องย้ำค่ะ")]},
+   {t:"ยื่นน้ำให้หนึ่งขวด",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","ฉันไม่ได้มาเป็นแขกนะคะ …แต่ขอบคุณ")]}]}),
+  A("pout","ตอนนี้ฉันยังไม่ตัดสินค่ะ เรื่องคลิปยังไม่จบ"),{fx:G2=>{G2.region.alClip=2;}}];
+ for(const k of RG.central.prov){const _p=RG_PROV[k];if(!_p)continue;RG_PROV[k]=(G,D)=>{const o=_p(G,D),st=alSt(G);
+   if(st===1)o.body=[...AL_BODY1(G,D),o.body[o.body.length-1]];
+   else if(st===2)o.body.splice(o.body.length-1,0,A("pout","…อย่าเข้าใจผิดนะคะ เรื่องคลิปฉันยังไม่ได้ลืม"));return o;};}
+ /* the Suphan contract night: she came for Rin, not for you — and isn't ready to watch the full interview yet */
+ {const _s=RG_TRIPX.suphan.steps;RG_TRIPX.suphan.steps=G=>{const S=_s(G);if(alSt(G)>=3)return S;
+   const at=t=>S.findIndex(x=>x&&x.t===t);let i=at("ขอโทษที่มาดึกค่ะ… ฉันขอยืมตัวรินได้ไหม แค่ชั่วโมงเดียว");
+   if(i>=0){S.splice(i+1,0,A("pout","ฉันไม่ได้มาหาคุณนะคะ ฉันมาหาริน"));i=at("เพื่อน… บันทึกไว้แล้วค่ะ");
+     if(i>=0)S.splice(i+1,0,{n:"rin",f:"happy",l:"casual",with:"alicia",t:"อีกเรื่องค่ะ ฉันมีไฟล์บทสัมภาษณ์ผู้จัดการตัวเต็ม สิบสี่นาที ถ้าคุณอยากดู"},A("flustered","…ไม่ใช่คืนนี้ ฉันยังไม่พร้อมจะผิดสองเรื่องในคืนเดียว"));}
+   else S.push(A("pout","…ขอบคุณค่ะ แต่เรื่องคลิป ฉันยังไม่ลืมนะคะ"));return S;};}
+ /* the backstage night: she won't call a camp she is angry with, so Mabelle does */
+ {const X=RG_SIDE.central,_i=X.intro,_a=X.arrive,_n=X.noT;
+  X.intro=(G,D)=>alSt(G)>=3?_i(G,D):[{n:"nar",t:"สี่ทุ่ม ข้อความเสียงจากเบอร์ที่ไม่รู้จักเด้งขึ้นมาในมือถือผู้จัดการ เสียงพื้นหลังดังอื้ออึง"},
+   {n:"npc",who:"มาเบลล์",t:`ผู้จัดการค่ายศิริชัยใช่ไหมคะ! มาเบลล์ Sportygal ค่ะ คืนนี้มีมินิคอนเสิร์ตที่${D.name} แฟนคลับซาแซงกลุ่มหนึ่งตามอลิเซียมาตั้งแต่ลพบุรี`},
+   {n:"npc",who:"มาเบลล์",t:"อลิเซียไม่ยอมโทรหาค่ายคุณเพราะเรื่องคลิปบ้า ๆ นั่น แต่การ์ดมีแค่สองคน ฉันเลยโทรเอง!"}];
+  X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"มาเบลล์",t:"…โอเคค่ะ ฉันจะหาทางเอง"}];
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+    if(i>=0)S[i]={...S[i],t:"ฉันสัญญาว่าจะเจอแฟนคลับ ไม่ได้สัญญาว่าจะให้คนบุกห้องแต่งตัว! …ผู้จัดการ? ทำไมถึงมา ทั้งที่ฉันพูดกับค่ายคุณไว้แบบนั้น"};}return S;};}
+ /* a night out before she knows: not a date, one question */
+ {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
+   return [{n:"nar",bg:"night_central",t:"อลิเซียตอบคำชวนด้วยข้อความคำเดียวว่า 'ได้' แล้วมาถึงร้านก่อนเวลาสิบนาที"},
+    A("pout","นี่ไม่ใช่เดตนะคะ ฉันมีคำถามข้อเดียว"),
+    A("sad","ถ้าคุณไม่ได้คิดแบบนั้นจริง ทำไมไม่เคยออกมาพูดอะไรเลย",{choice:[
+     {t:"\"เพราะไม่รู้ว่ามีคลิปนี้ จนเธอเอามาให้ดู\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","…ไม่รู้เลยเหรอคะ"),{n:"nar",t:"อลิเซียเงียบไปนาน แล้วไม่พูดถึงคลิปอีกเลยทั้งคืน"}]},
+     {t:"\"พูดไปเธอก็ยังไม่เชื่อ เลยอยากให้เห็นเอง\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","…ฉันกำลังดูอยู่ค่ะ ยังดูไม่จบ")]}]})];};}
+ /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
+   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+      {n:"npc",who:"มิ้นท์",img:"mint_flustered",t:"แล้ว… หน้าสุดท้ายค่ะ แชตคุณกฤตกับฝ่ายตัดต่อ เรื่องคลิปสัมภาษณ์ผู้จัดการค่ายนี้"},
+      {n:"nar",t:"'ตัดให้เหลือหกวินาที อลิเซียต้องเลิกสนิทกับค่ายนั้นก่อนเซ็นนาคาลีก'"},
+      A("sad","…คลิปที่ฉันเอามาโกรธค่ายนี้ ก็ฝีมือเขา"),A("sad","ฉันตัดสินคุณจากหกวินาที ทั้งที่คนในค่ายนี้เลือดออกเพื่อกันประตูให้ฉัน"));
+     i=S.findIndex(x=>x&&x.fx&&!x.n&&!x.choice&&S.indexOf(x)===S.length-1);
+     S.splice(i<0?S.length:i,0,A("flustered","…ผู้จัดการคะ ขอโทษเรื่องคลิปนะคะ ฉันจะแก้ให้ถูกต่อหน้าทุกคน"),
+      {n:"nar",t:"คืนนั้นอลิเซียเปิดไลฟ์จากห้องซ้อมค่ายหนุมาน ไม่มีไฟวงแหวน ไม่มีสคริปต์"},
+      A("happy","ทุกคนคะ ฉันเคยพูดถึงค่ายศิริชัยจากคลิปหกวินาที ฉันผิดเองค่ะ คลิปเต็มแปะไว้ใต้ไลฟ์นี้แล้ว …แค่นี้ค่ะ ไปซ้อมต่อแล้ว"),
+      {fx:G2=>{G2.region.alClip=3;}});}
+   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","ตัดคลิปใส่ร้ายค่ายนี้ยังไม่พอ ยังขายตารางงานฉันอีก"));}
+   return S;};}
+}
+/* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
+function rgClipDue(G){const R=G.region;return !!R&&R.alClip===2&&!R.trip&&rgProvN(G,"central")>=2&&!rgKritDue(G);}
+function rgClipSteps(G){const A=rgLine("alicia");return [
+ {n:"nar",bg:"camp_day",show:[{id:"npc:mint_flustered"}],t:"เย็นวันพฤหัส ผู้หญิงผมสีมินต์ยืนหลบอยู่หลังเสารั้วค่าย ยื่นหน้าออกมามองทีละนิด กอดแท็บเล็ตไว้กับอก"},
+ {n:"npc",who:"มิ้นท์",img:"mint_flustered",t:"ข-ขอโทษค่ะ! ดิฉันมิ้นท์ ผู้จัดการวง Sportygal ดิฉันเจอบางอย่างในไดรฟ์งานของวง …เกี่ยวกับค่ายนี้ค่ะ"},
+ {n:"npc",who:"มิ้นท์",img:"mint",t:"นี่คือคลิปสัมภาษณ์ตัวเต็มของผู้จัดการค่ายนี้ค่ะ สิบสี่นาที ส่วนนี่… แชตของคุณกฤตกับฝ่ายการตลาดนาคา"},
+ {n:"nar",t:"ข้อความในแชตสั้นมาก: 'ตัดให้เหลือหกวินาที อลิเซียต้องเลิกสนิทกับค่ายนั้นก่อนเซ็นนาคาลีก'"},
+ {n:"coach",t:"…ตัดคลิปให้เด็กเกลียดกัน เพื่อขายสัญญา"},
+ {n:"nar",t:"คุณส่งข้อความหาอลิเซีย ครึ่งชั่วโมงต่อมาเธอมาถึงค่าย ยังใส่ชุดซ้อม ผ้าพันมือยังไม่ได้แกะ"},
+ {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"อลิเซียดูคลิปเต็มบนแท็บเล็ตของมิ้นท์ ยืนดูทั้งสิบสี่นาทีโดยไม่นั่ง จนถึงประโยคที่เธอเคยได้ยินแค่ครึ่งเดียว"},
+ {n:"nar",t:"'คนชอบพูดว่านักมวยหญิงขายได้เพราะหน้าตา …ไม่จริงเลย คนที่พูดแบบนั้นไม่เคยดูพวกเธอซ้อม'"},
+ A("sad","…หกวินาทีที่ฉันเอามาโกรธ อยู่ในประโยคที่ปกป้องพวกเราทุกคน"),
+ A("sad","ฉันชอบพูดว่าคนตัดสินฉันจากภาพแค่ภาพเดียว …แล้วฉันก็ทำแบบเดียวกันกับคุณ",{choice:[
+  {t:"\"ไม่เป็นไร เธอโกรธเพราะรักมวยไทยหญิง\"",fx:G2=>rgMeet(G2,"alicia",3),then:[A("flustered","…อย่าใจดีเร็วขนาดนั้นค่ะ ฉันยังไม่ได้ขอโทษเลย")]},
+  {t:"\"เรื่องคุณกฤต จะเอายังไงต่อ\"",fx:G2=>rgMeet(G2,"alicia",2),then:[A("angry","ฉันจะเก็บหลักฐานให้ครบก่อนค่ะ แล้วจะจัดการต่อหน้าทุกคน ไม่ใช่แค่ในแชต")]}]}),
+ A("flustered","ขอโทษค่ะ ผู้จัดการค่ายศิริชัย …ขอโทษจริง ๆ"),
+ {n:"nar",t:"คืนนั้นอลิเซียเปิดไลฟ์จากห้องซ้อมค่ายหนุมาน ไม่มีไฟวงแหวน ไม่มีสคริปต์ ไม่มีทีมงาน"},
+ A("happy","ทุกคนคะ หลายสัปดาห์ก่อนฉันพูดถึงค่ายศิริชัยจากคลิปหกวินาที ฉันผิดเองค่ะ คลิปเต็มแปะไว้ใต้ไลฟ์นี้แล้ว"),
+ A("happy","ถ้าฉันอยากให้คนเลิกตัดสินนักมวยหญิงจากภาพเดียว ฉันก็ต้องเลิกเหมือนกัน …แค่นี้ค่ะ ไปซ้อมต่อแล้ว"),
+ {n:"nar",t:"ไลฟ์ยาวสี่นาที ยอดแชร์มากกว่าทุกไลฟ์ที่มีสคริปต์รวมกัน"},
+ {n:"npc",who:"มิ้นท์",img:"mint",t:"ด-ดิฉันแชร์ไปแล้วสามรอบค่ะ…"},
+ {fx:G2=>{G2.region.alClip=3;rgMeet(G2,"alicia",2);}}];}
+
+/* Baibua: soft voice, no step back — a Naka crew wants a "poor little camp" sob clip from one of ours */
+RG_TRIPX.nan={bg:"rg_north",steps:G=>{const B=rgLine("baibua"),t=rgTopGirl(G),k=rgInT(G,"kati")?"kati":(t&&t.id)||null,who=k?G.F[k].name:"เด็กค่ายเล็กคนหนึ่ง";return [
+ {n:"nar",t:`ก่อนกลับโรงแรม ลานหน้าเวทีน่านมีบูธเขียวทองของนาคาเอเนอร์จี้ดริงค์ ทีมงานถือกล้องเดินตรงเข้าไปหา${who}`},
+ {n:"npc",who:"ทีมงานนาคา",t:"น้องครับ ขอสัมภาษณ์สั้น ๆ เรื่องค่ายจน ๆ ที่สู้มาจากศูนย์ ร้องไห้นิดนึงได้ไหมครับ คลิปแนวนี้ยอดวิวดี"},
+ ...(k?[{n:k,f:"surprised",l:"casual",t:k==="kati"?"เอ๊ะ… หนูไม่ได้…":"…เอ๊ะ"}]:[]),
+ {n:"nar",show:[{id:"baibua",l:"casual"}],t:"ยังไม่ทันมีใครตอบ ใบบัวก็เดินมายืนคั่นกลาง ตัวเล็กกว่าทีมงานครึ่งหัว"},
+ B("flustered","ขอโทษเจ้า… ขอโทษแท้ ๆ เน้อ แต่เปิ้นบ่ได้ยินดีเจ้า เอากล้องลงก่อนได้ก่"),
+ {n:"npc",who:"ทีมงานนาคา",t:"น้องใบบัวครับ นาคาเป็นสปอนเซอร์ศึกนี้นะครับ ขอแค่ห้านาที—"},
+ {n:"nar",t:"ใบบัวยิ้มบาง ๆ ยื่นมือไปกดปุ่มข้างกล้อง ถอดการ์ดความจำออกมาวางบนฝ่ามือทีมงานอย่างสุภาพ"},
+ B("happy","ขอโทษอีกเทื่อเจ้า …ค่ายเล็กบ่ได้จน ค่ายเล็กแค่คนน้อย"),
+ {n:"nar",t:`ทีมงานยืนอ้าปากค้าง ใบบัวไหว้หนึ่งที แล้วจูง${who}เดินกลับมาหาค่ายเฉยเลย`},
+ ...(k==="kati"?[{n:"kati",f:"happy",l:"casual",with:"baibua",t:"ใบบัว… เมื่อกี้เท่มากเลยค่ะ"}]:[]),
+ B("flustered","…ขาหนูยังสั่นอยู่เลยเจ้า อย่าบอกไผเน้อ",{choice:[
+  {t:"\"ตัวเล็กแต่ไม่ถอยเลยนะ\"",fx:G2=>rgMeet(G2,"baibua",3),then:[B("flustered","…บนเวทีหนูก็บ่ถอยเจ้า ลงจากเวทีถึงจะรู้ตัวว่ากลัว")]},
+  {t:`"ขอบใจที่ปกป้อง${who}นะ"`,fx:G2=>{rgMeet(G2,"baibua",2);if(k)add(G2,k,"bond",1);},then:[B("happy","คนค่ายศิริชัยช่วยกันหมด… คืนนี้หนูขอเป็นหนึ่งในนั้นคืนเดียวเจ้า")]}]}),
+ {n:"coach",t:"เด็กคนนี้พูดเบา แต่ไม่เคยพูดผิดที่"}];}};
+
+/* Tabtim × Fah: two loud mouths, two kinds of funny — they meet over the hottest dipping sauce in Khon Kaen */
+RG_PAIR.khonkaen="fah";
+RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgInT(G,"fah")?[
+ {n:"nar",t:"คืนนั้นที่ขอนแก่น ทับทิมลากทั้งค่ายไปร้านหมูกระทะริมบึงแก่นนคร ได้โต๊ะยาวที่สุดในร้าน"},
+ T("happy","ใครกินเผ็ดได้มาทางนี้เด้อ! น้ำจิ้มทับทิมตำเอง พริกสามสิบเม็ด!"),
+ {n:"fah",f:"happy",l:"casual",t:"สามสิบเหรอ ฟ้ากินสี่สิบยังไหว! เอามา!"},
+ {n:"nar",t:"สิบนาทีต่อมา ทั้งสองคนน้ำตาไหลพราก แต่ไม่มีใครยอมวางช้อนก่อน"},
+ T("happy","ฮ่า ๆ ฟ้าเก่งแท้! คนที่แข่งเผ็ดกับทับทิมจนน้ำตาไหลแต่ยังเถียงอยู่ ทับทิมนับเป็นเพื่อนเด้อ",{with:"fah"}),
+ {n:"fah",f:"flustered",l:"casual",with:"tabtim",t:"ฟ้าไม่ได้ร้องไห้! …แต่เป็นเพื่อนก็ได้ เธอพูดตรงดี ฟ้าชอบคนพูดตรง"},
+ T("happy","ข้อยก็ชอบคนปากแข็งแต่ใจดีเด้อ ฮ่า ๆ",{choice:[
+  {t:"ยื่นนมเย็นให้ทั้งสองคน",fx:G2=>{rgMeet(G2,"tabtim",2);add(G2,"fah","bond",1);},then:[{n:"nar",t:"สองคนแย่งแก้วเดียวกัน แล้วหัวเราะออกมาพร้อมกัน เสียงดังที่สุดในร้าน"}]},
+  {t:"\"เสมอกันนะ\"",fx:G2=>{rgMeet(G2,"tabtim",1);add(G2,"fah","bond",1);},then:[{n:"fah",f:"pout",l:"casual",t:"เสมอได้ไง! ครั้งหน้าห้าสิบเม็ด!"},T("happy","ได้เลยเด้อ!")]}]}),
+ {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"ฟ้ากับทับทิมแลกเบอร์กันก่อนกลับ"}]
+ :[{n:"nar",t:"คืนนั้นทับทิมพาทั้งค่ายไปกินหมูกระทะริมบึงแก่นนคร ตำน้ำจิ้มเผ็ดจนไม่มีใครกล้าแตะ"},T("pout","บ่มีไผกินเผ็ดสู้ทับทิมได้เลยบ้อ… เหงาเด้อ"),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
+/* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+  const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
+  if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"นี่! พี่ชายประสาอะไร ยืนหัวเราะตามคนที่ดูถูกน้องตัวเอง! ฟ้าเกลียดผู้ชายแบบนี้ที่สุดเลย!"},
+   {n:"npc",who:"พี่นิล",img:"nil_smirk",t:"เด็กที่ไหนมาเห่า"},{n:"fah",f:"angry",l:"casual",t:"เด็กที่พร้อมขึ้นเวทีตอนนี้เลยไง! จะลองไหม!"});
+  if(ploy)ex.push({n:"ploy",f:"pout",l:"casual",t:G.flags.ployKorat?"ที่บุรีรัมย์มีคนถามว่าหมัดโคราชของฉันยังแท้อยู่ไหม คนที่ถือเป้าให้ฉันคืนนั้นคือน้องสาวคุณ …เธอรู้ดีกว่าใครว่าของแท้หน้าตาเป็นยังไง":"นามสกุลไม่ได้ขึ้นชกมวยหรอกค่ะ คนที่ขึ้นเวทีต่างหาก"});
+  if(ex.length)ex.push({n:"tabtim",f:"flustered",l:"casual",t:"…ขอบใจเด้อ แต่เรื่องพี่นิล ทับทิมจะตอบเองบนเวทีสักวัน"});
+  S.splice(i+1,0,...ex);return S;};}
+
+/* Chaba: hard to read, clingy underneath */
+RG_DATEP.chaba.push(
+ G=>[{n:"nar",bg:"night_south",t:"เรือหางยาวลำเล็กพาออกไปดูแพลงก์ตอนเรืองแสงกลางอ่าว ชบานั่งข้าง ๆ แล้วเอนหัวพิงไหล่ผู้จัดการเฉย ๆ ไม่ถามสักคำ"},
+  {n:"chaba",f:"flustered",l:"casual",t:"…ห้ามขยับ"},{n:"nar",t:"ชบาหลับไปจริง ๆ จนเรือเทียบท่า ตื่นมาก็ทำเหมือนไม่มีอะไรเกิดขึ้น"},{n:"chaba",f:"happy",l:"casual",t:"…ไหล่ใช้ได้"}],
+ G=>[{n:"nar",bg:"night_south",t:"ห้าทุ่ม ข้อความจากชบาเด้งขึ้นมาคำเดียว: \"ว่างไหม\" ผ่านไปหนึ่งนาที: \"ไม่มีอะไร\" ผ่านไปอีกหนึ่งนาที: \"…ลงมาหน่อย\""},
+  {n:"nar",t:"ชบานั่งรออยู่หน้าโรงแรม ถือข้าวยำมาสองห่อ"},{n:"chaba",f:"flustered",l:"casual",t:"…กินคนเดียวไม่อร่อย"}]);
+RG_CHAT.chaba.push({id:"cb_cling",x:[
+ ["…ว่างไหม",[["ว่างสิ มีอะไร",2,"…ไม่มีอะไร อยากรู้เฉย ๆ ว่าว่าง"],["ยุ่งนิดหน่อย",1,"…อืม งั้นแค่นี้"],["ทำไมเหรอ",1,"ม่ายบอก"]]],
+ ["วันนี้ซ่อมนาฬิกาพี่ชายเสร็จ ไม่มีใครให้อวด",[["อวดมาเลย",2,"(ส่งรูปมาสิบรูป ทุกรูปมุมเดียวกัน)"],["เก่งจัง",2,"…รู้ แต่อยากได้ยินคนพูด"],["ดีแล้ว",0,"…อืม"]]],
+ ["ไปนอนแล้ว …ม่ายได้อยากคุยต่อหรอก",[["งั้นคุยต่ออีกห้านาที",2,"…สิบนาทีก็ได้"],["ฝันดีนะ",1,"…ฝันดี"],["โอเค",0,"…"]]]]});
 
 /* v1.91.235 (Man): the four regional champions get as much to say as the five heroines — twenty more chats each, two more heart
    scenes (closeness 30 and 85, around the 40/55/70 ones), seven chapters of their own (a lover, or a close friend at 60, while

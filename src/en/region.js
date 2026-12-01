@@ -543,8 +543,9 @@ RG_ARRIVE.isan=(G,D)=>{const top=rgTopGirl(G),ploy=rgInT(G,"ploy"),me=G.F[(G.reg
     {t:"Laugh and keep driving",fx:G2=>rgMeet(G2,"tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"Haha, you're so calm. Tabtim likes calm people."}]},
     {t:"\"Put your seatbelt on.\"",fx:G2=>rgMeet(G2,"tabtim",1),then:[{n:"tabtim",f:"pout",l:"casual",t:"Okay, okay… geez, Manager, you're so serious."}]}]},
   ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"Tabtim")}]:[]),
-  ...rgIf(ploy,[{n:"tabtim",f:"happy",l:"casual",t:"Eh! Is that Ploy in the back? Ploy of the Korat punch, from our own home turf! Tabtim's been wanting to take one of those since the launch party!"},
-    {n:"ploy",f:"pout",l:"casual",t:"…Face the front. You'll hurt your neck."}]),
+  ...rgIf(ploy,[{n:"tabtim",f:"happy",l:"casual",t:"Hey! Is that Ploy in the back! A Korat girl who's been in Chiang Mai so long… can you still call it a Korat punch, eh?"},
+    {n:"ploy",f:"pout",l:"casual",t:"…Face the front. You'll hurt your neck."},
+    {n:"tabtim",f:"happy",l:"casual",t:"Tabtim's just asking straight, eh, not insulting… really want to know."},{fx:G2=>{G2.flags.ttJab=1;}}]),
   {n:"nar",bg:"somtam_stall",t:"Tabtim talks the whole way, then makes them stop at a roadside som tam stall. \"Best in the region, and Tabtim's paying!\""},
   {n:"tabtim",f:"happy",l:"casual",t:`The champion of ${D.name} is from near Tabtim's home. She kicks hard but drops her left guard, so counter with a left kick.`},
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
@@ -564,6 +565,7 @@ RG_TRIPX.buriram={bg:"night_isan",steps:G=>{const ploy=rgInT(G,"ploy");return [
    {n:"ploy",f:"happy",l:"casual",t:"Hold these for me. Hold them tight."},
    {n:"nar",t:"One swinging Korat punch. It's so loud the whole corner turns to look, and Tabtim staggers three steps back."},
    {n:"tabtim",f:"surprised",l:"casual",with:"ploy",t:"Ow! Tabtim's hand is numb up to the elbow… that's the real thing, everyone! The real deal!"},
+   ...(G.flags.ttJab?[{n:"tabtim",f:"flustered",l:"casual",with:"ploy",t:"Ploy… Tabtim takes that question back, eh. Asked the wrong person entirely."},{n:"ploy",f:"happy",l:"casual",with:"tabtim",t:"…You can ask. I ask myself every day."}]:[]),
    {n:"npc",who:"Ringside gambler",t:"…The real thing."},
    {n:"pailin",f:"sad",t:"…My data has never been able to measure that punch."},
    {n:"nar",show:[{id:"pailin"},{id:"ploy",l:"casual",f:"sad"}],t:"Pailin turns and leaves with Vega, but stops to look back at Ploy once more before the door.",choice:[
@@ -607,7 +609,8 @@ RG_ARRIVE.south=(G,D)=>{const top=rgTopGirl(G),mali=rgInT(G,"mali"),me=G.F[(G.re
     {t:"Let someone else go first",fx:G2=>rgMeet(G2,"chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…Fine. Next run."},{n:"nar",t:"On the last run, Chaba comes back for the Manager alone, even though everyone else has already arrived."}]}]},
   ...(top&&top.id!=="mali"?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"Chaba")}]:[]),
   ...rgIf(mali,[{n:"mali",f:"happy",l:"casual",with:"chaba",t:"Big sis Chaba! Mali gets the second ride! You used to give Mali sidecar rides when we were little!"},
-    {n:"chaba",f:"happy",l:"casual",t:"…Wrong person."},{n:"nar",t:"But on the second run it's Mali in the sidecar, and Chaba takes a loop along the beach that nobody asked for."}]),
+    {n:"chaba",f:"happy",l:"casual",t:"…Wrong person."},{n:"nar",t:"But on the second run it's Mali in the sidecar, and Chaba takes a loop along the beach that nobody asked for."},
+    {n:"chaba",f:"sad",l:"casual",with:"mali",t:"…Mali, quit Muay Thai."},{n:"mali",f:"surprised",l:"casual",t:"Huh? What did you say, Chaba?"},{n:"chaba",f:"happy",l:"casual",t:"…Nothing."},{fx:G2=>{G2.flags.cbQuit=1;}}]),
   {n:"chaba",f:"happy",l:"casual",t:`${D.name}… The champion hits hard but moves slowly. …Go in from round three.`},
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
   {n:"nar",t:me?`${me.name} remembers Chaba's tips · morale +3`:"Everyone remembers Chaba's tips."},
@@ -622,6 +625,8 @@ RG_TRIPX.surat={bg:"mali_home",steps:G=>{const mali=rgInT(G,"mali");return mali?
   {n:"nar",bg:"pier_south",t:"That afternoon at Don Sak pier, while they wait for the boat, Chaba comes and sits beside Mali at the end of the pier."},
   {n:"chaba",f:"sad",l:"casual",t:"That year my brother's boat capsized. His leg never got better. Mum moved us to Phuket that same night. Doctors. Work."},
   {n:"chaba",f:"sad",l:"casual",t:"I didn't forget you, Mali. …Just didn't know how to say it. The longer it got, the harder."},
+  ...(G.flags.cbQuit?[{n:"chaba",f:"sad",l:"casual",with:"mali",t:"Telling you to quit… Chaba sees her brother in his wheelchair every day. Doesn't want to see Mali like that."},
+   {n:"mali",f:"sad",l:"casual",with:"chaba",t:"Mali fights because she wants to. Same as you still do, Chaba."},{n:"chaba",f:"flustered",l:"casual",t:"…Fine. Then don't get hurt."}]:[]),
   {n:"mali",f:"sad",l:"casual",with:"chaba",t:"…Why didn't you send even one letter? Mali could read by then.",choice:[
     {t:"\"It's not too late, for either of you.\"",fx:G2=>{add(G2,"mali","bond",2);rgMeet(G2,"chaba",1);},then:[{n:"chaba",f:"flustered",l:"casual",t:"…Not too late."}]},
     {t:"Stay quiet and let them talk",fx:G2=>{add(G2,"mali","bond",1);rgMeet(G2,"chaba",2);},then:[{n:"nar",t:"The Manager steps back and stands at a distance. For a long time, waves against the pier posts speak instead of them."}]}]},
@@ -660,21 +665,23 @@ RG_CHAT.chaba=[
   ["…Talked to you. Now I can sleep.",[["Then message me every night.",2,"…All right."],["What a lovely dream",1,"Mm. Good night."],["Go to sleep.",0,"…"]]]]}];
 CHAT.chaba=RG_CHAT.chaba;
 /* v1.90 round 9: the Central Plains in full — Alicia's live stream on the first trip, Lopburi's monkeys, the draft Naka League contract (Rin's story) at Suphan, a richer visit, her post after the cup and Alicia's chats. */
-RG_ARRIVE.central=(G,D)=>{const top=rgTopGirl(G),rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];return [
-  {n:"nar",bg:"camp_hanuman",t:`On the way to ${D.name}, Alicia sends a pin asking the camp to stop by Hanuman camp in Lopburi first. "Just on the way. Not an invitation."`},
-  {n:"nar",t:"The van door isn't even fully open when a phone on a selfie stick pokes in, ring light blazing."},
-  {n:"alicia",f:"happy",l:"casual",t:"Hi everyone~ We have a special guest today! This is the camp everyone in the comments has been talking about… Sirichai camp!"},
-  {n:"nar",t:"Alicia sweeps the camera across the van, then holds it on the Manager's face several seconds too long. The live comments pour in.",choice:[
-    {t:"Wave at the camera",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"See, everyone? The real manager smiles even better than in the clips. …That's what the comments say, I mean. Not me."}]},
-    {t:"\"The camera's been stuck on me for a while.\"",fx:G2=>rgMeet(G2,"alicia",2),then:[{n:"alicia",f:"flustered",l:"casual",t:"…! The signal's lagging! Lopburi internet is bad, I didn't do it on purpose!"}]},
-    {t:"Cover the lens",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"alicia",f:"pout",l:"casual",t:"Hey! Three hundred viewers just left! …Fine. I'll stop filming."}]}]},
-  ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"Alicia")}]:[]),
-  ...rgIf(rin,[{n:"rin",f:"happy",l:"casual",with:"alicia",t:"4,812 viewers on the live right now. Comments per minute are 2.3 times higher than your usual lives."},
-    {n:"alicia",f:"happy",l:"casual",t:"…How did you count that since getting off the van? I'm starting to like you."}]),
-  {n:"alicia",f:"happy",l:"casual",t:`This province's champion trained at my camp before. She's good with straight punches but hates low kicks. …I didn't tell you that. You guessed.`},
+RG_ARRIVE.central=(G,D)=>{const rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];G.region.alClip=1; /* v1.91.274 (Man): Mr. Krit's cut clip — she starts out set against Sirichai */
+ const A=rgLine("alicia");return [
+  {n:"nar",bg:"camp_hanuman",t:`On the way to ${D.name}, the camp's van is flagged down outside Hanuman Lopburi camp. A ring light and a phone on a selfie stick are set up and waiting, but she isn't live.`},
+  A("pout","Sirichai camp? I'm Alicia, Hanuman camp. No need to get out. I won't be long."),
+  {n:"npc",who:"Mr. Krit, personal manager",img:"krit",t:"Alicia is the face of women's Muay Thai for the whole country. What this camp's manager said — she can't let it pass."},
+  A("pout","I watched your interview clip. The line where you say 'women fighters sell on their looks'."),
+  A("angry","I've had people say that to me my whole life. I never thought I'd hear it from the manager of a women's camp.",{choice:[
+    {t:"\"That sentence isn't finished\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","The clip doesn't lie. I saw you say it.")]},
+    {t:"\"Can I see the clip?\"",fx:G2=>rgMeet(G2,"alicia",1),then:[{n:"nar",t:"The clip is six seconds long — it cuts in mid-sentence and cuts out before the sentence ends."},A("pout","Six seconds is enough.")]},
+    {t:"Hear her out without arguing",fx:G2=>rgMeet(G2,"alicia",2),then:[A("pout","…At least you listened to the end.")]}]}),
+  ...rgIf(rin,[{n:"rin",f:"pout",l:"casual",with:"alicia",t:"That clip is six seconds long. The interview was fourteen minutes. I remember because I was in the room."},
+    A("pout","…She's from this camp. Of course she'd say that.")]),
+  A("angry","I'll beat your camp on every Central stage, so viewers see that women's Muay Thai isn't for sale."),
+  A("pout","…This province's champion trained at my camp before. Good straight punches, hates low kicks. I'm not helping you. I just don't want anyone to lose because they didn't know."),
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
   {n:"nar",t:me?`${me.name} remembers Alicia's advice · Morale +3`:"Everyone remembers Alicia's advice"},
-  {n:"coach",t:"Is the live over? Then Kru can take off the sunglasses."}];};
+  {n:"coach",t:"That girl's angry at us, but she still showed us the way… I don't think she's cruel. Someone fed her something wrong, more like."}];};
 RG_TRIPX.lopburi={bg:"lopburi_monkeys",steps:G=>{const top=rgTopGirl(G),fah=rgInT(G,"fah");return [
   {n:"nar",t:"That evening the whole camp stops at Phra Prang Sam Yot to buy souvenirs. Before anyone's out of the van, a troop of monkeys leaps onto the roof, a dozen of them."},
   {n:"nar",t:"The biggest monkey snatches the whole bag of souvenir snacks, then sits on a lamppost unwrapping them in front of everyone."},
@@ -2044,6 +2051,7 @@ const REGION={
     /* v1.91.201 (Man): the travel button waits until the opening gala has actually been watched; a gala cut short plays again next week */
     if(!R.gala||R.galaDone===0){if(R.galaAbs==null)R.galaAbs=now+1;if(now>=R.galaAbs){R.gala=1;R.galaDone=0;AU.startMusic&&AU.startMusic("hub");playScene(rgGala(G),()=>{R.galaDone=1;save();done();},{bg:"gala",look:"casual"});return;}}
     if(rgKritDue(G)){playScene(rgKritSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;}
+    if(rgClipDue(G)){playScene(rgClipSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;} /* v1.91.274: the full interview, if the backstage night never came */
     {const hs=rgRelDue(G);if(hs){playScene(hs.steps,()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.26 (Man): Kru Daeng reminds you to watch tape and train the counter before each regional title bout — no new buttons */
     for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;const left=x.abs-now;if(left<1||left>2)continue;
@@ -3163,7 +3171,7 @@ Object.assign(REGION,{
     /* v1.91.38: in the camp she fights like a main-cast fighter on her lineage's lines — her own home line, the line's style, the same per-line balance as her partner */
     if(typeof HOME_STYLE!=="undefined"&&!HOME_STYLE[cid]){const L=RG_HOME_LINE[cid],sch=(SKILLS[pr]||[]).find(s=>s.school&&s.school!=="build");HOME_LINE[cid]=L;HOME_STYLE[cid]=((LINE_STYLE[sch&&sch.school]||[])[L])||HOME_STYLE[pr];if(LINE_K[pr]&&!LINE_K[cid])LINE_K[cid]=LINE_K[pr];}}},
   joinWeekly(G){const R=G.region,F=R.final,now=gameWeek(G);if(!F||!F.won||now<(F.wonAbs||0)+3)return;R.joined=R.joined||{};R.offers=R.offers||[];R.joinQ=R.joinQ||[];R.offers=R.offers.filter(c=>!R.joined[c]);R.joinQ=R.joinQ.filter(c=>!R.joined[c]&&!(R.joinPend&&R.joinPend.cid===c));
-    const m=R.meet||{};for(const r of RG_ORDER){const cid=RG_CID0[r];if(rgEd(G)>=2&&!(R.nc&&R.nc[r])&&!(R.champ[r]&&R.champ[r].state==="won"))continue;if(!R.joined[cid]&&!(R.joinPend&&R.joinPend.cid===cid)&&!R.offers.includes(cid)&&!R.joinQ.includes(cid)&&!(R.joinGone||{})[cid]&&(m[cid]||0)>=RG_JOIN_MIN)R.joinQ.push(cid);}
+    const m=R.meet||{};for(const r of RG_ORDER){const cid=RG_CID0[r];if(rgEd(G)>=2&&!(R.nc&&R.nc[r])&&!(R.champ[r]&&R.champ[r].state==="won"))continue;if(!R.joined[cid]&&!(R.joinPend&&R.joinPend.cid===cid)&&!R.offers.includes(cid)&&!R.joinQ.includes(cid)&&!(R.joinGone||{})[cid]&&(m[cid]||0)>=RG_JOIN_MIN&&(cid!=="alicia"||alSt(G)>=3))R.joinQ.push(cid);}
     R.joinQ.sort((a,b)=>(m[b]||0)-(m[a]||0));
     if(R.joinQ.length&&now>=(R.joinNext||0)){const cid=R.joinQ.shift(),r=RG_ORDER.find(x=>RG_CID0[x]===cid);R.offers.push(cid);R.joinNext=now+RG_JOIN_GAP;
       rgSay(G,r,`Application from ${RG[r].champ}`,RG_JOIN[cid].letter+`
@@ -3392,3 +3400,129 @@ Object.assign(REGION,{
 
 /* v1.91.47 (playtest): styles go in as soon as the chapter loads — the underground board opened before the regional tab was visited showed full-size portraits */
 try{REGION.css();}catch(e){}
+
+/* ===================== v1.91.274 (Man): the champions get edges — who they are under the first meeting =====================
+   Baibua: strong under the fragile look · Tabtim: blunt and friendly, Fah's closest friend, her brother Nil looks down on women (Fah and Ploy stand up for her)
+   Chaba: hard to read, clingy underneath · Alicia: idol charm, naive but sincere — Mr. Krit's 6-second cut of the manager's interview turns her against Sirichai
+   (R.alClip: 1 set against us · 2 doubting · 3 knows the truth; saves from before this have no value and count as 3). */
+const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
+{const A=rgLine("alicia");
+ /* the first Central province she films: the vlog is meant to show how this camp treats its fighters — it shows it */
+ const AL_BODY1=(G,D)=>[{n:"nar",t:`Alicia follows the camp to its makeshift training floor in ${D.name}, sets up a camera in the corner and doesn't talk to anyone.`},
+  A("pout","The vlog series 'Four Provinces with Sirichai'. I'll show viewers how this camp treats women fighters. As it is, no editing."),
+  {n:"nar",t:"The camera runs all afternoon: Kru Daeng wraps hands one fighter at a time, the manager logs every fighter's injuries. Not once is anyone told to smile for the camera."},
+  A("sad","…Nobody was told to smile.",{choice:[
+   {t:"\"Keep filming. No need to cut anything\"",fx:G2=>rgMeet(G2,"alicia",2),then:[A("flustered","…I said I'm not editing it. You don't have to say it again.")]},
+   {t:"Hand her a bottle of water",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","I'm not here as a guest… but thank you.")]}]}),
+  A("pout","I'm not passing judgment yet. The clip business isn't over."),{fx:G2=>{G2.region.alClip=2;}}];
+ for(const k of RG.central.prov){const _p=RG_PROV[k];if(!_p)continue;RG_PROV[k]=(G,D)=>{const o=_p(G,D),st=alSt(G);
+   if(st===1)o.body=[...AL_BODY1(G,D),o.body[o.body.length-1]];
+   else if(st===2)o.body.splice(o.body.length-1,0,A("pout","…Don't get the wrong idea. I haven't forgotten the clip."));return o;};}
+ /* the Suphan contract night: she came for Rin, not for you — and isn't ready to watch the full interview yet */
+ {const _s=RG_TRIPX.suphan.steps;RG_TRIPX.suphan.steps=G=>{const S=_s(G);if(alSt(G)>=3)return S;
+   const at=t=>S.findIndex(x=>x&&x.t===t);let i=at("Sorry for coming so late… Could I borrow Rin? Just for an hour.");
+   if(i>=0){S.splice(i+1,0,A("pout","I didn't come to see you. I came for Rin."));i=at("Friend… Noted.");
+     if(i>=0)S.splice(i+1,0,{n:"rin",f:"happy",l:"casual",with:"alicia",t:"One more thing. I have the full interview file — fourteen minutes. If you'd like to watch it."},A("flustered","…Not tonight. I'm not ready to be wrong about two things in one night."));}
+   else S.push(A("pout","…Thank you. But I haven't forgotten the clip."));return S;};}
+ /* the backstage night: she won't call a camp she is angry with, so Mabelle does */
+ {const X=RG_SIDE.central,_i=X.intro,_a=X.arrive,_n=X.noT;
+  X.intro=(G,D)=>alSt(G)>=3?_i(G,D):[{n:"nar",t:"Ten at night, a voice message from an unknown number pops up on the manager's phone, a roar of noise behind it."},
+   {n:"npc",who:"Mabelle",t:`Is this Sirichai's manager? It's Mabelle from Sportygal! We have a mini concert tonight in ${D.name}. A group of sasaeng fans has followed Alicia all the way from Lopburi.`},
+   {n:"npc",who:"Mabelle",t:"Alicia won't call your camp because of that stupid clip, but there are only two guards, so I'm calling!"}];
+  X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"Mabelle",t:"…Okay. I'll find a way myself."}];
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+    if(i>=0)S[i]={...S[i],t:"I promised to meet fans, not to let people break into my dressing room! …Manager? Why did you come, after what I said to your camp?"};}return S;};}
+ /* a night out before she knows: not a date, one question */
+ {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
+   return [{n:"nar",bg:"night_central",t:"Alicia answers the invitation with a single word — 'Fine' — and arrives ten minutes early."},
+    A("pout","This isn't a date. I have one question."),
+    A("sad","If you didn't really mean it, why did you never say anything?",{choice:[
+     {t:"\"Because I didn't know the clip existed until you showed me\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","…You didn't know at all?"),{n:"nar",t:"Alicia goes quiet for a long time, and doesn't mention the clip again all night."}]},
+     {t:"\"If I'd said it, you wouldn't have believed me. I wanted you to see for yourself\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","…I'm watching. I haven't finished yet.")]}]})];};}
+ /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
+   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+      {n:"npc",who:"Mint",img:"mint_flustered",t:"And… the last page. Mr. Krit's chat with the editors, about the interview clip of this camp's manager."},
+      {n:"nar",t:"'Cut it to six seconds. Alicia has to drop that camp before she signs with the Naka League.'"},
+      A("sad","…The clip I was angry at this camp over — that was him too."),A("sad","I judged you from six seconds, while people from this camp bled holding my door shut."));
+     i=S.findIndex(x=>x&&x.fx&&!x.n&&!x.choice&&S.indexOf(x)===S.length-1);
+     S.splice(i<0?S.length:i,0,A("flustered","…Manager, I'm sorry about the clip. I'll set it right in front of everyone."),
+      {n:"nar",t:"That night Alicia goes live from the Hanuman training room. No ring light, no script."},
+      A("happy","Everyone, I talked about Sirichai camp based on a six-second clip. I was wrong. The full clip is linked under this live… That's all. Back to training."),
+      {fx:G2=>{G2.region.alClip=3;}});}
+   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","Cutting a clip to smear this camp wasn't enough — you sold my schedule too."));}
+   return S;};}
+}
+/* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
+function rgClipDue(G){const R=G.region;return !!R&&R.alClip===2&&!R.trip&&rgProvN(G,"central")>=2&&!rgKritDue(G);}
+function rgClipSteps(G){const A=rgLine("alicia");return [
+ {n:"nar",bg:"camp_day",show:[{id:"npc:mint_flustered"}],t:"Thursday evening, a woman with mint-coloured hair hides behind the camp's fence post, peeking out bit by bit, a tablet hugged to her chest."},
+ {n:"npc",who:"Mint",img:"mint_flustered",t:"S-sorry! I'm Mint, Sportygal's group manager. I found something in the band's work drive… about this camp."},
+ {n:"npc",who:"Mint",img:"mint",t:"This is the full interview with this camp's manager — fourteen minutes. And this… is Mr. Krit's chat with Naka's marketing team."},
+ {n:"nar",t:"The chat is very short: 'Cut it to six seconds. Alicia has to drop that camp before she signs with the Naka League.'"},
+ {n:"coach",t:"…Cutting a clip to make a kid hate us, to sell a contract."},
+ {n:"nar",t:"You message Alicia. Half an hour later she arrives, still in training gear, hand wraps still on."},
+ {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"Alicia watches the full clip on Mint's tablet, standing the whole fourteen minutes without sitting, until she reaches the sentence she'd only ever heard half of."},
+ {n:"nar",t:"'People like to say women fighters sell on their looks… that's not true at all. The people who say that have never watched them train.'"},
+ A("sad","…The six seconds I was angry about were inside a sentence that defends all of us."),
+ A("sad","I always say people judge me from a single picture… and then I did exactly that to you.",{choice:[
+  {t:"\"It's fine. You were angry because you love women's Muay Thai\"",fx:G2=>rgMeet(G2,"alicia",3),then:[A("flustered","…Don't be kind that fast. I haven't even apologised yet.")]},
+  {t:"\"What are you going to do about Mr. Krit?\"",fx:G2=>rgMeet(G2,"alicia",2),then:[A("angry","I'll get all the evidence first. Then I'll deal with him in front of everyone, not just in a chat.")]}]}),
+ A("flustered","I'm sorry, Sirichai's manager… truly sorry."),
+ {n:"nar",t:"That night Alicia goes live from the Hanuman training room. No ring light, no script, no crew."},
+ A("happy","Everyone, weeks ago I talked about Sirichai camp based on a six-second clip. I was wrong. The full clip is linked under this live."),
+ A("happy","If I want people to stop judging women fighters from one picture, I have to stop too… That's all. Back to training."),
+ {n:"nar",t:"The live is four minutes long. It gets more shares than all her scripted lives put together."},
+ {n:"npc",who:"Mint",img:"mint",t:"I-I've shared it three times already…"},
+ {fx:G2=>{G2.region.alClip=3;rgMeet(G2,"alicia",2);}}];}
+
+/* Baibua: soft voice, no step back — a Naka crew wants a "poor little camp" sob clip from one of ours */
+RG_TRIPX.nan={bg:"rg_north",steps:G=>{const B=rgLine("baibua"),t=rgTopGirl(G),k=rgInT(G,"kati")?"kati":(t&&t.id)||null,who=k?G.F[k].name:"a kid from a small camp";return [
+ {n:"nar",t:`Before heading back to the hotel, there's a green-and-gold Naka Energy Drink booth outside the Nan ring. A crewman with a camera heads straight for ${who}`},
+ {n:"npc",who:"Naka crew",t:"Hi there! Quick interview about a poor little camp fighting up from nothing? Could you cry a little? Clips like that get great views."},
+ ...(k?[{n:k,f:"surprised",l:"casual",t:k==="kati"?"Huh… I didn't…":"…Huh?"}]:[]),
+ {n:"nar",show:[{id:"baibua",l:"casual"}],t:"Before anyone can answer, Baibua steps in between — half a head shorter than the crewman."},
+ B("flustered","Sorry, jao… truly sorry. But she didn't agree to this, jao. Could you lower the camera first?"),
+ {n:"npc",who:"Naka crew",t:"Baibua, Naka is sponsoring this tournament, you know. Just five minutes—"},
+ {n:"nar",t:"Baibua smiles faintly, reaches over, presses the button on the side of the camera, takes out the memory card and places it politely in the crewman's palm."},
+ B("happy","Sorry once more, jao… a small camp isn't poor. A small camp just has fewer people."),
+ {n:"nar",t:`The crew stands there with their mouths open. Baibua gives them a wai, then leads ${who} back to the camp as if nothing happened.`},
+ ...(k==="kati"?[{n:"kati",f:"happy",l:"casual",with:"baibua",t:"Baibua… that was so cool just now!"}]:[]),
+ B("flustered","…My legs are still shaking, jao. Don't tell anyone.",{choice:[
+  {t:"\"Small, but you didn't step back at all\"",fx:G2=>rgMeet(G2,"baibua",3),then:[B("flustered","…In the ring I don't step back either, jao. I only notice I was scared once I'm down.")]},
+  {t:`"Thanks for standing up for ${who}"`,fx:G2=>{rgMeet(G2,"baibua",2);if(k)add(G2,k,"bond",1);},then:[B("happy","Everyone at Sirichai helps each other… tonight I'd like to be one of them, just for one night, jao.")]}]}),
+ {n:"coach",t:"She speaks softly, that one, but never in the wrong place."}];}};
+
+/* Tabtim × Fah: two loud mouths, two kinds of funny — they meet over the hottest dipping sauce in Khon Kaen */
+RG_PAIR.khonkaen="fah";
+RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgInT(G,"fah")?[
+ {n:"nar",t:"That night in Khon Kaen, Tabtim drags the whole camp to a mookata place by Kaen Nakhon lake and grabs the longest table."},
+ T("happy","Who can take the heat? Over here, eh! Tabtim pounded this sauce herself — thirty chillies!"),
+ {n:"fah",f:"happy",l:"casual",t:"Thirty? Fah can handle forty! Bring it!"},
+ {n:"nar",t:"Ten minutes later both of them have tears streaming down their faces, and neither will put her spoon down first."},
+ T("happy","Ha ha, Fah's tough! Anyone who goes chilli for chilli with Tabtim till she cries and still argues — Tabtim counts as a friend, eh!",{with:"fah"}),
+ {n:"fah",f:"flustered",l:"casual",with:"tabtim",t:"Fah's not crying! …But fine, we can be friends. You say things straight. Fah likes people who say things straight."},
+ T("happy","And I like stubborn mouths with soft hearts, eh! Ha ha",{choice:[
+  {t:"Hand them both an iced pink milk",fx:G2=>{rgMeet(G2,"tabtim",2);add(G2,"fah","bond",1);},then:[{n:"nar",t:"They grab the same glass, then burst out laughing at the same time — the loudest table in the place."}]},
+  {t:"\"Call it a draw\"",fx:G2=>{rgMeet(G2,"tabtim",1);add(G2,"fah","bond",1);},then:[{n:"fah",f:"pout",l:"casual",t:"How is that a draw! Next time, fifty chillies!"},T("happy","You're on, eh!")]}]}),
+ {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"Fah and Tabtim swap numbers before they leave."}]
+ :[{n:"nar",t:"That night Tabtim takes the whole camp to a mookata place by Kaen Nakhon lake and pounds a dipping sauce so hot nobody dares touch it."},T("pout","Nobody can out-eat Tabtim on spice… lonely, eh."),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
+/* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+  const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
+  if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"Hey! What kind of brother laughs along with someone putting his own sister down! Fah hates guys like that the most!"},
+   {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"Where'd this kid come from, barking?"},{n:"fah",f:"angry",l:"casual",t:"A kid who's ready to get in the ring right now! Want to try?"});
+  if(ploy)ex.push({n:"ploy",f:"pout",l:"casual",t:G.flags.ployKorat?"In Buriram someone asked if my Korat punch was still real. The one holding the pads for me that night was your sister… she knows better than anyone what the real thing looks like.":"A surname doesn't step into the ring. The fighter does."});
+  if(ex.length)ex.push({n:"tabtim",f:"flustered",l:"casual",t:"…Thanks, both of you. But Nil's my business. Tabtim will answer him in the ring one day."});
+  S.splice(i+1,0,...ex);return S;};}
+
+/* Chaba: hard to read, clingy underneath */
+RG_DATEP.chaba.push(
+ G=>[{n:"nar",bg:"night_south",t:"A small longtail boat takes you out to see the glowing plankton in the bay. Chaba sits beside you and leans her head on your shoulder without a word."},
+  {n:"chaba",f:"flustered",l:"casual",t:"…Don't move."},{n:"nar",t:"Chaba actually falls asleep and stays that way until the boat docks. When she wakes she acts like nothing happened."},{n:"chaba",f:"happy",l:"casual",t:"…Your shoulder's all right."}],
+ G=>[{n:"nar",bg:"night_south",t:"Eleven at night, a one-word message from Chaba: \"Free?\" A minute later: \"Nothing.\" Another minute: \"…Come down.\""},
+  {n:"nar",t:"Chaba is waiting outside the hotel with two packets of khao yam."},{n:"chaba",f:"flustered",l:"casual",t:"…Eating alone doesn't taste good."}]);
+RG_CHAT.chaba.push({id:"cb_cling",x:[
+ ["…You free?",[["Sure, what's up?",2,"…Nothing. Just wanted to know if you were."],["A bit busy",1,"…Mm. That's all, then."],["Why?",1,"Not telling."]]],
+ ["Finished fixing my brother's watch today. No one to show it to.",[["Show it off, then",2,"(Sends ten photos, all from the same angle)"],["That's impressive",2,"…I know. I just wanted to hear someone say it."],["Good",0,"…Mm"]]],
+ ["Going to sleep… not that I want to keep talking.",[["Then five more minutes",2,"…Ten minutes, then."],["What a lovely dream",1,"…Sweet dreams."],["OK",0,"…"]]]]});
