@@ -697,7 +697,7 @@ function rgGala(G){const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),
    {t:"Greet Tabtim first",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"Manager! Tabtim recognises you! Your camp's lives are so much fun!"}]},
    {t:"Greet Alicia first",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh, the camp everyone talks about. You look more ordinary than in the clips. …That's a compliment."}]},
    {t:"Greet Chaba first",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…Chaba."},{n:"nar",t:"Chaba nods once, then stays standing there longer than she needs to."}]}]},
- ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"You're Kati, aren't you? Tha Sao, same as me… I've heard your name for a long time."},{n:"kati",f:"flustered",l:"casual",t:"I-I've heard of you too, Big sis Baibua! That reverse spinning elbow everyone talks about…"}]),
+ ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"You're Kati, aren't you? Tha Sao, same as me… I've heard your name for a long time."},{n:"kati",f:"flustered",l:"casual",t:"I-I've heard of you too, Baibua! That reverse spinning elbow everyone talks about…"}]),
  ...rgIf(ploy,[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"Oh! So this is Ploy of the Korat punch — one of our own who made her name at a Chiang Mai camp. Tabtim wants to take one of those punches!"},{n:"ploy",f:"happy",l:"casual",t:"…If you want to try, get in the ring."}]),
  ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"You're the one who read a fourteen-page contract before signing, right? That clip got more views than my fight clips."},{n:"rin",f:"happy",l:"casual",t:"Of course I read it. The small print at the end of a contract is usually the most expensive part."}]),
  ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"Big sis Chaba!! It's you, isn't it! It's Mali! Little Mali from Chaiya!"},{n:"chaba",f:"happy",l:"casual",t:"…Wrong person."},
@@ -751,7 +751,7 @@ const RG_ARRIVE={
     {t:"Say it's the prettiest wrap of all",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"You noticed, jao… I put the most care into that one."}]},
     {t:"Say thanks and eat quietly",fx:G2=>rgMeet(G2,"baibua",1),then:[{n:"baibua",f:"happy",l:"casual",t:"Is it good, jao? …Good. I'm glad."}]}]},
   {n:"baibua",f:"sad",l:"casual",t:"And… sorry about the gala, jao. I spoke too softly. The MC had to hold the mic right up to my mouth."},
-  ...rgIf(kati,[{n:"kati",with:"baibua",f:"happy",l:"casual",t:"Don't worry, Big sis Baibua! Everyone in the room heard the elbow part loud and clear."},{n:"baibua",f:"flustered",l:"casual",t:"…That part I said loudly on purpose, jao."}]),
+  ...rgIf(kati,[{n:"kati",with:"baibua",f:"happy",l:"casual",t:"Don't worry, Baibua! Everyone in the room heard the elbow part loud and clear."},{n:"baibua",f:"flustered",l:"casual",t:"…That part I said loudly on purpose, jao."}]),
   {n:"baibua",f:"happy",l:"casual",t:`The champion of ${D.name}, I've fought her before, jao. She starts fast, so be careful in round one. By round three she starts to tire.`},
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
   {n:"nar",t:me?`${me.name} notes down Baibua's tips on her phone · morale +3`:"Everyone notes down Baibua's tips."},
@@ -776,7 +776,7 @@ const RG_TRIPX={
    {n:"baibua",f:"happy",l:"casual",t:"Kati has Kru Daeng, the Manager, the whole camp watching over her. Her Tha Sao didn't come from one teacher. It came from everyone at the camp."},
    {n:"baibua",f:"happy",l:"casual",t:"Boxing doesn't live in your blood, jao. It lives in the people who still fight it… let's pay our respects together."},
    {n:"nar",t:"Kati and Baibua kneel before the shrine together and bow three times. The breeze gently sways the old gloves beside the altar."},
-   {n:"kati",with:"baibua",f:"happy",l:"casual",t:"…Big sis Baibua, let's come and pay respects together again next year."},
+   {n:"kati",with:"baibua",f:"happy",l:"casual",t:"…Baibua, let's come and pay respects together again next year."},
    {n:"baibua",f:"happy",l:"casual",t:"I promise, jao."},
    {fx:G2=>{add(G2,"kati","bond",2);const k=G2.F.kati;if(k)k.morale=Math.min(100,(k.morale||0)+5);rgMeet(G2,"baibua",2);G2.flags.tasaoShrine=1;}},
    {n:"nar",t:"Kati morale +5 · Kati and Baibua grow closer"}]
@@ -1426,7 +1426,7 @@ const RG_DATEP={};
     {t:"\"Then let's follow your dad's notebook together on this trip.\"",fx:G2=>rgMeet(G2,"baibua",2),then:[B("flustered","…Together… Jao. I'll bring the notebook to every province, jao.")]},
     {t:"Ask to see the other pages",fx:G2=>rgMeet(G2,"baibua",1),then:[B("happy","The other pages have to wait until we reach each province, jao. I'll show you one page at a time. No peeking.")]},
     {t:"\"Your dad must be glad you've kept it so well.\"",fx:G2=>rgMeet(G2,"baibua",2),then:[B("sad","Dad has forgotten he ever had this notebook, jao. I found it in a box under the house…"),B("happy","But I remember it for him, jao.")]}]}),
-   ...rgIf(kati,[{n:"kati",with:"baibua",f:"happy",l:"casual",t:"Sister Baibua, is there an Uttaradit page in the notebook?"},B("happy","It does, jao. It's the thickest page. I'll tell you about it when we get there, Kati.")]),
+   ...rgIf(kati,[{n:"kati",with:"baibua",f:"happy",l:"casual",t:"Baibua, is there an Uttaradit page in the notebook?"},B("happy","It does, jao. It's the thickest page. I'll tell you about it when we get there, Kati.")]),
    ...rgJealStep(G,"Baibua",0,"near"),
    B("happy","This notebook has four pages, jao: Chiang Rai, Nan, Uttaradit, Lampang… only one page has no winning ticket. Guess which one, jao."),
    ...book(G,"north")]};};
@@ -3019,7 +3019,7 @@ const RG_JOIN={
   leave:[{n:"nar",t:"Moving day. The morning mist hasn't lifted. Baibua bows to her teacher at the wooden shrine in front of her old camp"},{n:"baibua",f:"sad",l:"casual",t:"Teacher, I'm going to another camp… I'm not leaving Tha Sao behind. I'm taking it with me"},
    {n:"nar",t:"Her coach ties a white thread around her wrist, then pats her back lightly twice"},{n:"baibua",f:"happy",l:"casual",t:"My father sent sai ua for the whole camp. He says if it tastes good, take good care of his daughter"}],
   arrive:[{n:"nar",t:"Baibua stands under the Sirichai Camp sign with two bags and one box of sai ua"},{n:"baibua",f:"flustered",l:"casual",t:"Manager… please take care of me. I won't let you down"}],
-  pair:"Pi Baibua! Your room's right next to mine. I already made the bed for you!",pairBack:"…Thank you, Kati. Two Tha Sao fighters in one camp. Our teacher must be smiling",
+  pair:"Baibua! Your room's right next to mine. I already made the bed for you!",pairBack:"…Thank you, Kati. Two Tha Sao fighters in one camp. Our teacher must be smiling",
   hang:[
    [{n:"nar",t:"Baibua takes you to the morning market. She picks vegetables as carefully as she picks opponents"},{n:"baibua",f:"happy",l:"casual",t:"Hang lay curry needs pork belly… can you eat spicy food, manager?",choice:[
      {t:"\"Sure, as spicy as you like\"",b:4,then:[{n:"baibua",f:"flustered",l:"casual",t:"Then I'll add more chillies… but if you cry, don't blame me"}]},
@@ -3331,7 +3331,7 @@ if(typeof BDAY_DM!=="undefined"&&typeof EVENTS!=="undefined")for(const id of Obj
       {t:"Heartfelt wishes",fx:G2=>{add(G2,id,"bond",3);(G2.bday=G2.bday||{})[id]={y:G2.season||1,c:2};},then:[{n:id,f:"happy",l:"casual",t:B.wish}]}]}]);}}]});}
 /* v1.91.135: the week after she and the manager get together, her partner in the camp says something (only when there is no one else) */
 const RG_PAIRSAY={
- baibua:[{n:"kati",f:"happy",l:"casual",t:"Baibua and the manager... I'm so happy for you! I knew it the day they went all the way to Chiang Mai to fetch you."},{n:"baibua",f:"flustered",l:"casual",t:"Kati... thank you. I promise I won't steal the manager from your morning runs."}],
+ baibua:[{n:"kati",f:"happy",l:"casual",t:"Baibua and the manager... I'm so happy for you! I knew it the day the manager went all the way to Chiang Mai to fetch you."},{n:"baibua",f:"flustered",l:"casual",t:"Kati... thank you. I promise I won't steal the manager from your morning runs."}],
  tabtim:[{n:"ploy",f:"happy",l:"casual",t:"Tabtim has been twice as loud since last week. The whole camp knows. ...Look after each other, both of you."},{n:"tabtim",f:"happy",l:"casual",t:"Big sister Ploy gave us her blessing! Korat girls have to understand each other!"}],
  alicia:[{n:"rin",f:"happy",l:"casual",t:"The probability of me guessing this wrong was zero. I knew since the Ayutthaya boat trip. ...Congratulations."},{n:"alicia",f:"flustered",l:"casual",t:"...Rin guessed right again. Annoying. Thank you."}],
  chaba:[{n:"mali",f:"happy",l:"casual",t:"Big sister Chaba has a boyfriend~! I'm calling Mum. She'll be happier than anyone, I just know it."},{n:"chaba",f:"flustered",l:"casual",t:"...Don't tell Mum. Mum tells all of Chaiya. ...Fine, tell her."}]};
@@ -3730,7 +3730,7 @@ rgdRegister(c,{
    ["Mum asked if your shoulders are stiff. She'll massage them.",[["I'd love a massage.",2,"…Mum says she'll prepare the best room. I'll come too."],["Your mum knows about me?",1,"I talk about you every time I call… I won't say what."],["No problem",0,"Mum will be hurt."]]]]},
   {id:"bbd_kati",x:[
    ["Kati and I are both Tha Sao, but Kati kicks faster and my elbows are tighter.",[["You complement each other perfectly.",2,"…Yes. Kati's grandpa and my dad used to say that too."],["Who's better?",0,"…No comment. Kati's reading the chat over my shoulder."],["Do you spar together often?",1,"Every morning. Kati gets up before me every day."]]],
-   ["Kati calls me Bua. I've never been anyone's big sister — I'm an only child.",[["You're a good big sister.",2,"…I'll try. Kati already asked me to braid her hair every morning."],["Do you like it?",1,"I do. It's like having another home."],["Kati's everyone's little sister.",1,"…Yes, but I'll think of it as special."]]],
+   ["Kati asked me to braid her hair every morning. I never had a little sister — I'm an only child.",[["You're a good big sister.",2,"…I'll try. Tomorrow I'll braid it even nicer."],["Do you like it?",1,"I do. It's like having another home."],["Kati's everyone's little sister.",1,"…Yes, but I'll think of it as special."]]],
    ["If Kati and I fight each other in a big event, don't feel torn, okay? We've already agreed.",[["What did you agree?",1,"Fight all out, and no crying if you lose… I'll probably cry first."],["I'll watch every round.",2,"…Watch both of us, okay?"],["I hope you don't meet.",0,"…Jao."]]]]},
   {id:"bbd_mist",x:[
    ["Five a.m. The mist is so thick I can't see the ring. I've run three laps around the camp.",[["Don't run into a post.",1,"I already ran into one. A mango tree."],["Send me a photo of the mist",2,"…Sent. I'm in the photo too, but the mist hides my face."],["Is it cold?",1,"Cold, but I like it."]]],
@@ -3815,7 +3815,7 @@ rgdRegister(c,{
     C("\"I saw it already — the first time you countered with your elbow without apologising\"",4,[B("flustered","…You remember that?"),B("happy","Then I don't need to rewrite it. It's already come true.")])]}]},
  ms:[
   {bg:"camp",steps:G=>[N("Monday morning sparring. Baibua lands a full-power counter elbow on Kati's guard, then immediately bows her head."),B("flustered","Sorry! Does it hurt? Sorry, sorry!"),
-   K("pout","Bua! That's the eighteenth time! Are you going to apologise to your opponent in a real fight too?"),
+   K("pout","Baibua! That's the eighteenth time! Are you going to apologise to your opponent in a real fight too?"),
    B("sad","…Sorr— no. I didn't mean it. My mouth says it by itself."),
    N("Kru Daeng turns to you, as if waiting to see what the manager will say."),
    {n:"nar",t:"What do you do?",choice:[
@@ -3828,11 +3828,11 @@ rgdRegister(c,{
    B("sad","…Dad, I grew up in this camp. I threw my first kick right in that corner."),
    N("The littlest kid gets up wearing one glove, kicks left at the air and lands on his bottom."),
    {n:"nar",t:"What do you say?",choice:[
-    C("\"Could Bua come back to teach once a month? Sirichai will send equipment\"",4,[{n:"npc",who:"Baibua's father",t:"…My daughter got a new camp without leaving the old one. First time I've heard anyone say that."},B("flustered","Every first Saturday of the month. I promise.")]),
+    C("\"Could Baibua come back to teach once a month? Sirichai will send equipment\"",4,[{n:"npc",who:"Baibua's father",t:"…My daughter got a new camp without leaving the old one. First time I've heard anyone say that."},B("flustered","Every first Saturday of the month. I promise.")]),
     C("Hand Baibua the gloves and step back so she can teach",4,[N("Baibua kneels beside the littlest kid and adjusts his legs into stance bit by bit. Not one apology — only 'well done'."),{n:"npc",who:"Baibua's father",t:"…She teaches just like her mother. That calm."}])]},
    B("happy","The Bua Tha Sao sign stays… and I'll repaint it too.")]},
   {bg:"dorm_room",steps:G=>[N("Months pass. The tin-jok Baibua is embroidering is still only half done, folded in a basket by her bed."),
-   K("pout","(whispering) Bua embroiders that cloth slowly on purpose. I've seen her unpick the thread at night!"),
+   K("pout","(whispering) Baibua embroiders that cloth slowly on purpose. I've seen her unpick the thread at night!"),
    N("That night you knock on Baibua's door. She really is unpicking the row she just finished."),
    B("sad","…Kati told on me, didn't she."),
    B("sad","Grandma says a cloth embroidered for someone must be given once it's finished. And I'm afraid that once I give it, I won't have a reason to stay near that person anymore."),
@@ -3861,10 +3861,10 @@ rgdRegister(c,{
    N("The shrine keeper shows you an old black-and-white photo: two young men with arms around each other in front of a wooden ring."),
    K("surprised","That's Grandpa! Grandpa Chai when he was young! And the man next to him is…"),B("surprised","…That's my dad. Dad at twenty."),
    {n:"npc",who:"Shrine keeper",t:"These two trained under the same teacher, sparred every morning, then set up camps in different provinces. They promised their children would fight each other one day."},
-   K("happy","Then Bua and I have kept Grandpa's promise!"),
+   K("happy","Then Baibua and I have kept Grandpa's promise!"),
    {n:"nar",t:"They both turn to look at you.",choice:[
     C("\"Take a photo in the same pose as Grandpa and Dad?\"",4,[N("Kati and Baibua put their arms around each other in front of the shrine, in the same pose as the old photo. Kati grins; Baibua smiles shyly but doesn't hide from the lens."),B("happy","I'll send this photo to Dad… I'm not hiding from the camera anymore.")]),
-    C("\"Two Tha Sao lines in one camp\"",4,[K("happy","You're officially my big sister now, Bua!"),B("flustered","…Okay. Officially sisters.")])]},
+    C("\"Two Tha Sao lines in one camp\"",4,[K("happy","Baibua and I are officially line sisters now!"),B("flustered","…Yes. Officially line sisters.")])]},
    B("happy","Dad and Grandpa Chai never saw each other again after they split… but today their grandchildren are in the same camp.")]},
   {bg:"night_north",steps:G=>[N("A big fight at the Chiang Mai stadium. Baibua wears pink shorts embroidered at the hem with two small names: 'Bua Tha Sao' and 'Sirichai'."),
    N("In the front row sit her father, her mother and her Tai Lue grandmother. Her mother wears a new gold necklace."),
@@ -3881,13 +3881,13 @@ rgdRegister(c,{
    B("flustered","I've never cheered loudly for anyone… at Dad's camp it was only me and Dad. There was no one to cheer for."),
    {n:"nar",t:"Pink's relay team is about to lose.",choice:[
     C("Cheer beside her as loud as you can",4,[N("Baibua watches you shout yourself hoarse, then shouts along in Kham Mueang — 'Su su nae!' — so loud the whole field turns."),B("happy","…I shouted! So much fun!")]),
-    C("Let her run the last leg instead",4,[N("Baibua runs the last leg, passes green on the final bend — then turns and bows an apology to the runner she passed."),K("happy","Bua! You won, you don't need to apologise!"),B("flustered","…Habit.")])]}]],
+    C("Let her run the last leg instead",4,[N("Baibua runs the last leg, passes green on the final bend — then turns and bows an apology to the runner she passed."),K("happy","Baibua! You won, you don't need to apologise!"),B("flustered","…Habit.")])]}]],
   ["salak","temple",G=>[N("The Salak festival at the temple near camp. Baibua weaves a small bamboo basket and fills it with rice, sweets and one small piece of tin-jok cloth."),
    B("happy","In the North we offer salak baskets to those who've passed… this one's for my grandfather. I never met him."),
    B("sad","But this year I want to add another name too — Grandpa Chai, Kati's grandfather, the one who made this camp."),
    {n:"nar",t:"What do you do?",choice:[
     C("Help write Grandpa Chai's name in your own hand",4,[N("The monk draws Baibua's lot and reads the two names on the basket slowly aloud. Kati stands behind, eyes brimming."),B("happy","…Two grandfathers fed by the same granddaughter now.")]),
-    C("Invite Kati to make the offering together",4,[K("sad","…Bua, I didn't know you could do that in the North."),B("happy","Of course. Your grandfather is like my grandfather too.")])]}]],
+    C("Invite Kati to make the offering together",4,[K("sad","…Baibua, I didn't know you could do that in the North."),B("happy","Of course. Your grandfather is like my grandfather too.")])]}]],
   ["newyear","newyear",G=>[N("New Year's Eve. Baibua carries two thick blankets up to the camp roof to watch the fireworks."),
    B("happy","Every year Dad and I watch the fireworks from the roof of our camp. This year I called to tell him I'd watch here."),
    B("flustered","Dad said, 'Good. Next year bring them home to watch too.' …He means you."),
