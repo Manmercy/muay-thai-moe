@@ -10968,7 +10968,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.271";
+const VERSION="1.91.272";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -17142,9 +17142,9 @@ EVENTS.push({id:"xl_sis2",look:"casual",bg:"night",pri:36,when:G=>xlOn(G,"pailin
    {t:"\"คุยกันเองก่อน ฉันจะออกไปรอข้างนอก\"",fx:G2=>{add(G2,"ploy","bond",3);add(G2,"pailin","bond",3);},then:[xN("ยี่สิบนาทีต่อมา เสียงหัวเราะของสองพี่น้องลอดออกมาจากห้อง เป็นครั้งแรกที่คุณได้ยินพร้อมกัน"),{n:"ploy",f:"happy",l:"casual",t:"…เราตกลงกันได้แล้ว รายละเอียดเป็นความลับ"}]}]}];}}]});
 
 /* ---------- when a heroine notices (once per new romance, if she is close to you) ---------- */
-const XL_TWO={kati:"ครูคะ… หนูเห็นแล้วนะคะว่าครูยิ้มให้โทรศัพท์ทั้งวัน หนูไม่ถามก็ได้ค่ะ แต่หนูรู้",mali:"คุณคะ มะลิได้ยินว่าคุณไปวิ่งตอนเช้ากับใครบางคน… มะลิไม่ได้เสียใจหรอก แค่ซ้อมเตะแรงขึ้นนิดหน่อยค่ะ~",
+const XL_TWO={kati:"ผู้จัดการคะ… หนูเห็นแล้วนะคะว่าผู้จัดการยิ้มให้โทรศัพท์ทั้งวัน หนูไม่ถามก็ได้ค่ะ แต่หนูรู้",mali:"คุณคะ มะลิได้ยินว่าคุณไปวิ่งตอนเช้ากับใครบางคน… มะลิไม่ได้เสียใจหรอก แค่ซ้อมเตะแรงขึ้นนิดหน่อยค่ะ~",
  rin:"สามสัปดาห์นี้คุณออกนอกค่ายเช้าวันอาทิตย์ทุกครั้งค่ะ ฉันบันทึกไว้แล้ว ไม่ได้ต้องการคำอธิบาย",ploy:"…ไม่ต้องพูด ฉันเห็นแล้ว",fah:"นี่! คิดว่าฟ้าไม่รู้เหรอว่าใครส่งข้อความมาทุกคืน! …ไม่ต้องตอบ ฟ้าไปซ้อมก่อน"};
-const xlTwoWho=(G,id)=>{const P=partners(G).filter(k=>XL_TWO[k]&&G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k));if(P.length)return P[0];
+const xlTwoWho=(G,id)=>{if(G.harem&&G.xlHm&&G.xlHm[id]!=null)return null;const P=partners(G).filter(k=>XL_TWO[k]&&G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k));if(P.length)return P[0];
   const L=["kati","mali","rin","ploy","fah"].map(k=>G.F[k]).filter(f=>f&&f.camp==="player"&&f.met&&(f.bond||0)>=50&&!isAway(G,f.id)&&!(id==="pailin"&&f.id==="ploy")).sort((a,b)=>(b.bond||0)-(a.bond||0));return L.length?L[0].id:null;};
 for(const id of XL_IDS)EVENTS.push({id:"xl_two_"+id,look:"casual",bg:"camp",pri:34,when:G=>xlLov(G,id)&&absWeek(G)-G.xlov[id]>=1&&!!xlTwoWho(G,id),
  steps:[{inject:G=>{const k=xlTwoWho(G,id);add(G,k,"bond",-2);return [{n:k,f:"pout",l:"casual",t:XL_TWO[k]},xN(`${G.F[k].name}รู้เรื่องคุณกับ${xlWho(id)}แล้ว`)];}}]});
@@ -17171,8 +17171,8 @@ const XL_DARE={prod_B:n=>`ฉันส่งคำท้าไปที่ค่
 Object.assign(TELL_WAIT,{prod_B:G=>G.tellAbs&&G.tellAbs.prod_B!=null&&!xlProofWon(G,"prod_B")?"…ฉันบอกแล้ว ชนะฉันบนเวทีก่อน ไม่ใช่เพราะฉันไม่อยากฟัง ฉันอยากรู้ว่าคุณสู้เพื่อมันได้แค่ไหน":XL_WAIT.prod_B,
  pailin:G=>G.tellAbs&&G.tellAbs.pailin!=null&&!xlProofWon(G,"pailin")?"ตัวแปรสุดท้ายยังไม่ผ่านค่ะ ค่ายคุณต้องชนะฉันบนเวทีก่อน …ฉันต้องการหลักฐาน ไม่ใช่คำพูด":XL_WAIT.pailin});
 /* on the harem route neither of them joins the group */
-const XL_HAREM_NO={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…ฉันได้ยินเรื่องที่ค่ายแล้ว ว่าคุณมีหลายคน"},{n:"prod_B",f:"sad",l:"casual",t:"ฉันโตมากับการเป็นหนึ่งในยี่สิบคนที่โค้ชต้องเลือก …ฉันไม่อยากเป็นหนึ่งในหลายคนอีกแล้ว"},{n:"prod_B",f:"happy",l:"casual",t:"แต่วันอาทิตย์ฉันยังมาเหมือนเดิมนะ เป็นเพื่อนกันได้"}],
- pailin:[{n:"pailin",f:"pout",l:"casual",t:"ฉันวิเคราะห์ความสัมพันธ์ในค่ายคุณแล้วค่ะ …มีหลายตัวแปรเกินไป"},{n:"pailin",f:"sad",l:"casual",t:"ฉันไม่เข้าการทดลองที่ฉันไม่ได้เป็นตัวแปรหลักค่ะ ขอโทษนะคะ"},{n:"pailin",f:"happy",l:"casual",t:"แต่กาแฟยังกินด้วยกันได้ ฉันจะยังขึ้นมาเชียงใหม่เหมือนเดิม"}]};
+const XL_HAREM_NO={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…ฉันได้ยินเรื่องที่ค่ายแล้ว ว่าคุณมีหลายคน"},{n:"prod_B",f:"sad",l:"casual",t:"ฉันโตมากับการเป็นหนึ่งในยี่สิบคนที่โค้ชต้องเลือก …ฉันไม่อยากเป็นหนึ่งในหลายคนอีกแล้ว"},{n:"prod_B",f:"pout",l:"casual",t:"ถ้าคุณอยากให้ฉันอยู่ตรงนั้นจริง ๆ ไม่ต้องพูด ทำให้ฉันเห็นว่าฉันไม่ใช่แค่หนึ่งในหลายคน"},{n:"prod_B",f:"happy",l:"casual",t:"วันอาทิตย์ฉันยังมาเหมือนเดิมนะ"}],
+ pailin:[{n:"pailin",f:"pout",l:"casual",t:"ฉันวิเคราะห์ความสัมพันธ์ในค่ายคุณแล้วค่ะ …มีหลายตัวแปรเกินไป"},{n:"pailin",f:"sad",l:"casual",t:"ฉันไม่เข้าการทดลองที่ฉันไม่ได้เป็นตัวแปรหลักค่ะ ขอโทษนะคะ"},{n:"pailin",f:"pout",l:"casual",t:"ถ้าคุณอยากให้ฉันเป็นตัวแปรหลักในระบบที่มีหลายตัวแปร …พิสูจน์ด้วยเวลาค่ะ ไม่ใช่คำพูด"},{n:"pailin",f:"happy",l:"casual",t:"กาแฟยังกินด้วยกันได้นะคะ ฉันจะยังขึ้นมาเชียงใหม่เหมือนเดิม"}]};
 {const _tell=tellSteps;tellSteps=function(G,id){if(xlIs(id)&&G.harem)return [{n:"nar",t:`คืนนั้นคุณไปตามนัดที่${TELL_SPOT[id]}`},{fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}},...XL_HAREM_NO[id],{n:"nar",t:`${G.F[id].name}ไม่เข้าร่วมฮาเร็ม · ยังเป็นเพื่อนกันได้${id==="prod_B"?" และยังย้ายมาค่ายได้":""}`}];return _tell(G,id);};}
 
 /* ---------- v1.91.124: chats for when she is yours, and chats that follow what happens ---------- */
@@ -17295,6 +17295,155 @@ Object.assign(CARDS,{
   xN("แล็บเวกเตอร์ตอนดึก ไพลินเปิดเทปไฟต์ที่เพิ่งแพ้ซ้ำเป็นรอบที่สิบ"),xP("pout","ข้อมูลของฉันผิดค่ะ ฉันยอมรับ"),xP("flustered","และตามที่ตกลงกันไว้ …ฉันพร้อมฟังทุกอย่างที่คุณอยากพูดแล้ว")]},
  xl_pl_ssr:{c:"pailin",xl:1,r:"SSR",t:"สิ่งที่ไม่ต้องวัด",hint:"ไพลินเป็นแฟน",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
   xN("ทะเลหมอกเขาใหญ่ ไพลินไม่ได้ใส่นาฬิกาสักเรือน"),xP("happy","วันนี้ฉันไม่รู้ว่ากี่โมง ไม่รู้ว่าชีพจรเท่าไหร่"),xP("flustered","…รู้แค่ว่าอยากอยู่ตรงนี้นานกว่าที่วางแผนไว้ค่ะ")]}});
+
+/* ---------- v1.91.271 (Man): Baiyok and Pailin can join the harem — the hard way. The first time on the harem route she still says no
+   ("not one of many"). After that: closeness 85, the camp has beaten her in her challenge, 8 weeks since the no, three more times together,
+   and every heroine on the team is close to you (60). Then she asks the team herself, in front of everyone. ---------- */
+const XL_HM_BOND=85,XL_HM_WK=8,XL_HM_DATES=3,XL_HM_GIRL=60;
+const xlInHm=(G,id)=>!!(G&&G.harem&&xlLov(G,id)&&G.xlHm&&G.xlHm[id]!=null);
+function xlHmLeft(G,id){const f=G.F[id],N=(G.xlHmNo||{})[id],L=[];if(!N)return L;
+  if((f.bond||0)<XL_HM_BOND)L.push(`ความสนิท ${Math.floor(f.bond||0)}/${XL_HM_BOND}`);
+  if(!xlProofWon(G,id))L.push("ค่ายเรายังไม่ชนะคำท้าของเธอ");
+  const d=XL_HM_DATES-((f.xlDate||0)-N.d);if(d>0)L.push(`ใช้เวลากับเธออีก ${d} ครั้ง`);
+  const w=XL_HM_WK-(absWeek(G)-N.abs);if(w>0)L.push(`รออีก ${w} สัปดาห์`);
+  const low=hmList(G).filter(k=>!isAway(G,k)&&(G.F[k].bond||0)<XL_HM_GIRL).map(k=>G.F[k].name);if(low.length)L.push(`${low.join(" ")} ต้องสนิทกับคุณถึง ${XL_HM_GIRL}`);
+  return L;}
+const xlHmReady=(G,id)=>!!(G.xlHmNo||{})[id]&&!xlHmLeft(G,id).length;
+const XL_HM_WAIT={prod_B:"ฉันบอกแล้ว ไม่ต้องพูด ทำให้ดู …ฉันยังดูอยู่",pailin:"ข้อมูลยังไม่ครบค่ะ ฉันไม่รีบ คุณก็ไม่ต้องรีบ"};
+const XL_HM_OPEN={prod_B:"หลังซ้อมเย็น ใบหยกขอให้ทุกคนในทีมผู้จัดการอยู่ต่อ เธอยืนกลางลานซ้อม ผ้าพันมือขาวยังไม่ได้แกะ",
+ pailin:"ไพลินบินขึ้นเชียงใหม่โดยไม่บอกล่วงหน้า เธอขอใช้ห้องเล็กของค่าย แล้วเชิญทุกคนในทีมผู้จัดการเข้ามา บนโต๊ะไม่มีแท็บเล็ต"};
+const XL_HM_ASK={prod_B:"ฉันไม่ได้มาขอ ฉันมาถาม …ถ้าฉันอยู่ตรงนี้ด้วย ทุกคนรับได้ไหม",
+ pailin:"ฉันเตรียมสไลด์มาสิบสองหน้าค่ะ แต่ตัดสินใจไม่เปิด …ฉันจะถามตรง ๆ ทุกคนรับฉันได้ไหมคะ"};
+const XL_HM_SAY={prod_B:{kati:"หนูไม่มีอะไรต้องรับหรือไม่รับเลยค่ะ ใบหยกตื่นตีห้าเหมือนหนู แค่นี้ก็อยู่ค่ายเดียวกันได้แล้ว",
+  mali:"พี่ใบหยกมาอยู่ด้วยกันเลยค่า~ มะลิจะได้มีคนช่วยกินขนมครกถาดที่สอง",
+  rin:"ฉันไม่มีข้อคัดค้านค่ะ ใบหยกมาที่นี่ทุกวันอาทิตย์มาหลายเดือนแล้ว ฉันว่าเธออยู่ที่นี่นานกว่าที่เธอคิด",
+  ploy:"พยัคฆ์ทองสอนให้เราแย่งที่ยืนกันเอง ที่นี่ไม่ต้อง …พี่รับรอง",
+  fah:"ใบหยก! ฟ้ารับได้ …แต่บนเวทีฟ้ายังจะชนะเธอเหมือนเดิม อย่าคิดว่าอยู่ทีมเดียวกันแล้วฟ้าจะออมมือ!"},
+ pailin:{kati:"หนูไม่เคยคิดว่าจะได้นั่งโต๊ะเดียวกับหัวหน้าค่ายเวกเตอร์แบบนี้ …แต่ถ้าผู้จัดการมีความสุข หนูก็ยินดีค่ะ พี่ไพลิน",
+  mali:"พี่ไพลินมาค่า~ มะลิขอข้อเดียว ขึ้นมาเชียงใหม่ทีไรต้องกินหมูกระทะกับทุกคนด้วยนะคะ ห้ามกินแต่กาแฟดำ",
+  rin:"ฉันกับพี่ไพลินใช้ตัวเลขกันคนละแบบค่ะ …แต่ได้เถียงกันเรื่องเทปไฟต์ตอนกินข้าวคงสนุกดี ยินดีต้อนรับค่ะ",
+  ploy:"พี่… ฉันไม่เคยคิดว่าจะต้องคุยเรื่องนี้กับพี่ตัวเอง แต่ถ้าพี่มีความสุข ฉันไม่ขวาง มีข้อเดียว ห้ามวิเคราะห์ฉันต่อหน้าเขา",
+  fah:"พี่ไพลินเป็นหัวหน้าค่ายคู่แข่งนะ! …แต่ถ้านายเลือกแล้ว ฟ้าไม่ว่า ขอแค่อย่าเอาเทปฟ้าไปเปิดที่โต๊ะกินข้าว"}};
+const XL_HM_PLOY="ตกลง พี่สัญญา …เธอโตขึ้นเยอะนะ พลอย";
+const XL_HM_CLOSE={prod_B:"ที่พยัคฆ์ทองมียี่สิบคน ไม่มีใครถามฉันว่าอยากอยู่ไหม …ที่นี่ทุกคนถาม",
+ pailin:"ฉันวางแผนชีวิตมาตลอดค่ะ ครั้งนี้ฉันให้คนอื่นตอบแทน …ไม่น่ากลัวอย่างที่คิด"};
+const XL_HM_CH={prod_B:[{t:"\"เธอไม่ใช่หนึ่งในยี่สิบ เธอคือใบหยก\"",then:[xB("flustered","…พูดต่อหน้าทุกคนแบบนี้ ฉันจะเอาหน้าไปไว้ไหน")]},
+  {t:"ยื่นมือให้เธอ",then:[xN("ใบหยกมองมือคุณอยู่นาน แล้วจับไว้ต่อหน้าทุกคน มือเธอยังพันผ้าขาวอยู่")]}],
+ pailin:[{t:"\"ไม่ต้องมีสไลด์ แค่อยู่ก็พอ\"",then:[xP("flustered","…ข้อเสนอที่ไม่มีเงื่อนไข ฉันรับค่ะ")]},
+  {t:"เลื่อนเก้าอี้ว่างข้างตัวให้เธอ",then:[xN("ไพลินนั่งลงโดยไม่ถามว่าเก้าอี้ของใคร ครั้งแรกที่เธอไม่ถาม")]}]};
+function xlHmMeet(G,id){const P=hmList(G).filter(k=>!isAway(G,k)),who=xlWho(id);
+  const out=[xN(XL_HM_OPEN[id]),{n:id,f:"pout",l:"casual",t:XL_HM_ASK[id]}];
+  for(const k of P)if(XL_HM_SAY[id][k])out.push({n:k,f:"happy",l:"casual",t:XL_HM_SAY[id][k],with:id});
+  if(id==="pailin"&&P.includes("ploy"))out.push(xP("flustered",XL_HM_PLOY));
+  out.push({n:id,f:"happy",l:"casual",t:XL_HM_CLOSE[id]},{n:"nar",t:"จะทำอย่างไร?",choice:XL_HM_CH[id].map(o=>({t:o.t,then:o.then}))},
+    {fx:G2=>{xlTake(G2,id);(G2.xlHm=G2.xlHm||{})[id]=absWeek(G2);if(G2.xlHmNo)delete G2.xlHmNo[id];add(G2,id,"bond",3);hmList(G2).forEach(k=>add(G2,k,"bond",2));}},
+    xN(`${who}เข้าร่วมทีมผู้จัดการ ♥ · ความสนิทกับทุกคนในทีม +2${id==="pailin"?" · ไพลินยังทำงานที่ค่ายเวกเตอร์ กรุงเทพฯ":""}`));
+  return out;}
+{const _t=tellSteps;tellSteps=function(G,id){if(!(xlIs(id)&&G.harem))return _t(G,id);
+  const f=G.F[id],open=xN(`คืนนั้นคุณไปตามนัดที่${TELL_SPOT[id]}`),mark={fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}};
+  G.xlHmNo=G.xlHmNo||{};
+  if(!G.xlHmNo[id]&&G.tellAbs&&G.tellAbs[id]!=null)G.xlHmNo[id]={abs:G.tellAbs[id],d:f.xlDate||0}; /* saves where she already said no the old way */
+  if(!G.xlHmNo[id])return [open,mark,{fx:G2=>{(G2.xlHmNo=G2.xlHmNo||{})[id]={abs:absWeek(G2),d:G2.F[id].xlDate||0};}},...XL_HAREM_NO[id],
+    xN(`${f.name}ยังไม่เข้าร่วมทีมผู้จัดการ · ต้องสนิท ${XL_HM_BOND} · ชนะคำท้าของเธอ · ใช้เวลากับเธออีก ${XL_HM_DATES} ครั้ง · ทุกคนในทีมสนิทกับคุณ ${XL_HM_GIRL} · บอกใหม่ได้อีก ${XL_TELL_CD} สัปดาห์`)];
+  if(!xlHmReady(G,id))return [open,mark,{n:id,f:"pout",l:"casual",t:XL_HM_WAIT[id]},xN(`${f.name}ยังไม่พร้อม · ${xlHmLeft(G,id).join(" · ")} · บอกใหม่ได้อีก ${XL_TELL_CD} สัปดาห์`)];
+  return [open,...xlHmMeet(G,id)];};}
+{const _b=xlBreak;xlBreak=function(G,id){_b(G,id);if(G.xlHm)delete G.xlHm[id];};}
+Object.assign(ACT,{xbreak:d=>xlBreakAsk(d.v)});
+/* she turns up in the group scenes: Baiyok in person, Pailin by message from Bangkok */
+const XL_HM_LINE={prod_B:["ฉันมาสาย …ไม่ได้สาย ฉันวิ่งมาจากลานวัด มันไกล","ทุกคนพูดพร้อมกันได้ยังไง ฉันนับจังหวะไม่ทัน","ครั้งหน้าฉันจะพูดมากกว่านี้ …ไม่สัญญา"],
+ pailin:["ฉันดูอยู่ทางวิดีโอคอลค่ะ เสียงหัวเราะของทุกคนดังจนคนในแล็บหันมามอง","ส่งรูปมาด้วยนะคะ ครบทุกคน ห้ามขาด","สุดสัปดาห์หน้าฉันขึ้นไปค่ะ เก็บที่นั่งไว้ให้ฉันหนึ่งที่"]};
+{const _h=hmSteps;hmSteps=function(G,S,rot){const out=_h(G,S,rot);try{const n=hmList(G).filter(k=>!isAway(G,k)).length,ex=[];let i=(G.hmXlN=(G.hmXlN||0)+1);
+  for(const id of XL_IDS)if(xlInHm(G,id)&&!isAway(G,id)){const t=XL_HM_LINE[id][i++%3];if(id==="pailin")ex.push(xN("📱 ไพลินส่งข้อความเข้ากลุ่ม"),xP("happy",t));else ex.push(xB("happy",t));}
+  if(ex.length)out.splice(1+n,0,...ex);}catch(e){console.error("xl hm",e);}return out;};}
+
+/* ---------- v1.91.271 (Man): one love with Baiyok or Pailin —
+   a title at one year, her own scene at two years and one every year after,
+   a line at every year end and her own ending from year 5. (The 13/26/52-week anniversaries in baiyok.js / pailin.js play for any lover.) "One love" = she is the only one (no heroine, champion or harem). ---------- */
+const xlSoloOf=G=>{if(!G||G.harem||partners(G).length)return null;const L=Object.keys(G.xlov||{}).filter(k=>G.F[k]);
+  if(L.length!==1||(G.region&&G.region.lov&&Object.keys(G.region.lov).length))return null;return L[0];};
+function xlSoloSync(G){const id=xlSoloOf(G);if(!id){if(G.xlSolo)delete G.xlSolo;return null;}
+  if(!G.xlSolo||G.xlSolo.id!==id)G.xlSolo={id,abs:G.xlSolo==null&&!G.xlSoloInit?G.xlov[id]:absWeek(G)};G.xlSoloInit=1;return id;}
+const XL_SOLO={
+ prod_B:{52:[xN("ใบหยกส่งข้อความมาตอนตีห้า สั้นกว่าทุกวัน"),xB("flustered","หนึ่งปีที่ไม่ต้องแบ่งใคร …ฉันไม่เคยมีอะไรที่ไม่ต้องแบ่งมาก่อน")],
+  104:[xN("ครบสองปี ใบหยกยื่นห่อผ้าเล็ก ๆ ให้คุณที่ลานวัดตอนตีห้า ข้างในเป็นผ้าพันมือสีขาวขลิบด้ายทองหนึ่งคู่"),
+   xB("flustered","ฉันพันมือทุกวันมาตั้งแต่เจ็ดขวบ คู่นี้เป็นคู่แรกที่ฉันพันเก็บไว้ให้คนอื่น"),xB("happy","ไม่ได้ให้ชก ให้เก็บ …วันไหนฉันขึ้นเวที คุณถือไว้ที่มุมก็พอ"),{n:"nar",t:"จะทำอย่างไร?",choice:[
+    {t:"พันมือให้เธอบ้าง",then:[xN("คุณพันผิดตั้งแต่รอบแรก ใบหยกไม่แก้ ปล่อยให้คุณพันจนจบ แล้วใส่คู่นั้นซ้อมทั้งเช้า")]},
+    {t:"\"สองปีแล้วนะ\"",then:[xB("happy","ปีแรกฉันขีดปฏิทินทุกวัน ปีนี้ลืมขีดไปหลายวัน …เพราะไม่กลัวว่ามันจะหายแล้ว")]}]}],
+  yr:[[xN("วันครบรอบปีนี้ ใบหยกไม่รอให้ยายเตือน เธอเขียนตัวเลขปีไว้หลังตั๋วไฟต์ใบล่าสุด แล้วยื่นให้คุณเก็บ"),xB("happy","กล่องรองเท้าใบที่สี่เต็มแล้ว …ฉันต้องซื้อใบที่ห้า")],
+   [xN("ตีห้าวันครบรอบ ใบหยกกระโดดเชือกด้ามไม้ของยายครบสามร้อยครั้ง แล้วยื่นเชือกให้คุณ"),xB("happy","สิบครั้งก็พอ …ฉันนับให้")]],
+  ye:"ปีหน้าก็ตีห้าที่เดิมนะ …ไม่ได้ถาม บอกเฉย ๆ",
+  end:[xN("รูปประจำปีปีที่ห้า ใบหยกยืนแถวหน้า ชุดขาวเปื้อนฝุ่นจากการซ้อมเช้า และเธอไม่ขอไปเปลี่ยน"),
+   xB("sad","ตอนอยู่พยัคฆ์ทอง ฉันกลัวรูปถ่ายทุกรูป เพราะมันบอกว่าวันนั้นฉันเก่งพอหรือเปล่า"),xB("happy","รูปนี้ไม่มีอะไรต้องพิสูจน์ …มีแค่ฉัน กับคนที่นับเตะให้"),
+   xN("ใบหยกขอรูปไปหนึ่งใบ เก็บไว้ในกล่องรองเท้าใบใหม่ ใบแรกที่ไม่มีตั๋วไฟต์")]},
+ pailin:{52:[xN("📱 ข้อความจากไพลิน ตอนห้าทุ่มคืนครบรอบหนึ่งปี"),xP("flustered","หนึ่งปีที่ไม่มีตัวแปรอื่นเลยค่ะ ฉันตรวจสอบแล้ว …ไม่ได้ตรวจหรอก ฉันรู้เอง")],
+  104:[xN("คืนครบรอบสองปี ไพลินโทรมา แต่ไม่ได้โทรมาเรื่องครบรอบ"),xP("sad","อีกไม่กี่วันวันเกิดพลอยค่ะ ทุกปีฉันให้ของที่เธอต้องใช้ นาฬิกา รองเท้าวิ่ง สายวัดชีพจร"),
+   xP("flustered","ปีนี้ฉันอยากให้ของที่เธออยากได้ …แต่ฉันไม่รู้ว่าน้องตัวเองอยากได้อะไร"),{n:"nar",t:"จะแนะนำว่าอะไร?",choice:[
+    {t:"ชาอู่หลงที่แม่ชง กับการ์ดที่เขียนด้วยมือ",then:[xP("happy","…ของที่ไม่มีสเปกเลย ฉันจะลองค่ะ")]},
+    {t:"\"ถามพลอยตรง ๆ สิ\"",then:[xP("flustered","ถามตรง ๆ… ยี่สิบหกปี ฉันไม่เคยถามเลยสักครั้ง"),xN("สองวันต่อมา พลอยส่งข้อความมาหาคุณ: 'พี่โทรมาถามว่าฉันอยากได้อะไร …คุณสอนใช่ไหม'")]}]}],
+  yr:[[xN("วันครบรอบปีนี้ ไพลินส่งรูปนาฬิกาเรือนที่สี่มาให้ดู เรือนที่บอกแค่เวลา เข็มหยุดอยู่ที่ตีห้าครึ่ง"),xP("happy","ถ่านหมดตั้งแต่เมื่อวานค่ะ ฉันไม่เปลี่ยน …ตีห้าครึ่งคือเวลาที่เราวิ่งคูเมืองกันครั้งแรก")],
+   [xN("ไพลินโทรมาตอนห้าทุ่มคืนครบรอบ ไม่มีเรื่องงาน ไม่มีเรื่องเทป"),xP("flustered","ไม่มีอะไรค่ะ แค่อยากได้ยินเสียง")]],
+  ye:"ปีหน้าฉันจองตั๋วขึ้นเชียงใหม่ไว้ครบทุกเดือนแล้วค่ะ ยกเลิกไม่ได้ ฉันเช็กแล้ว",
+  end:[xN("ไพลินขึ้นมาถ่ายรูปประจำปีของค่ายศิริชัยเป็นปีที่ห้า เธอยืนริมสุดเหมือนทุกปี ปีนี้มีคนดึงแขนให้มายืนตรงกลาง"),
+   xP("happy","ห้าปีค่ะ ถ้านับเป็นข้อมูล นี่คือเรื่องที่นิ่งที่สุดในชีวิตฉัน"),xP("flustered","…แต่ฉันเลิกนับไปตั้งแต่ปีที่สองแล้วค่ะ"),
+   xN("กล้องตั้งเวลาดังแชะ ไพลินไม่ได้มองกล้อง เธอมองคุณ")]}};
+const XL_SOLO_T={pailin:{t:"ข้อมูลจากไพลิน",d:"นักมวยทุกคนในค่ายเข้าเป้า +1% (เมื่อคบกับไพลินคนเดียวครบหนึ่งปี)",get:"ฉายาใหม่: ข้อมูลจากไพลิน · นักมวยทุกคนในค่ายเข้าเป้า +1%"}};
+const xlSoloMile=r=>r>=52?Math.floor(r/52)*52:0;
+function xlSoloDue(G){const id=xlSoloSync(G);if(!id||isAway(G,id)||!G.xlSolo)return null;const r=absWeek(G)-G.xlSolo.abs,m=xlSoloMile(r);
+  if(!m||m<=((G.xlSoloAnn||{})[id]||0)||r-m>=13||gameWeek(G)-(G.xlHeartAbs||-99)<2)return null;return m;}
+function xlSoloSteps(G){const id=xlSoloOf(G),m=xlSoloDue(G);if(!id||m==null)return [];const D=XL_SOLO[id];(G.xlSoloAnn=G.xlSoloAnn||{})[id]=m;G.xlHeartAbs=gameWeek(G);G.lvEvAbs=absWeek(G);
+  const S=D[m]||D.yr[(m/52)%2],g=m===52?3:m===104?5:4,first=m===52&&!((G.flags.xlSolo1y||{})[id]!=null);
+  const out=[...(m>52?[{n:"nar",t:ANNIV_LBL[m]||ANNIV_LBL[52*40]}]:[]),...S,{fx:G2=>{add(G2,id,"bond",g);if(m>=52){G2.flags.xlSolo1y=G2.flags.xlSolo1y||{};if(G2.flags.xlSolo1y[id]==null)G2.flags.xlSolo1y[id]=absWeek(G2);}}},xN(`ความสนิทกับ${G.F[id].name} +${g}`)];
+  if(first)out.push(xN(id==="pailin"?XL_SOLO_T.pailin.get:LOVE_TITLE.mono_get));return out;}
+EVENTS.push({id:"xl_solo",look:"casual",bg:"camp",pri:58,when:G=>xlSoloDue(G)!=null&&!lvBusyWeek(G),steps:[{inject:G=>xlSoloSteps(G)},{fx:G=>{delete G.seen.xl_solo;}}]});
+
+/* ---------- v1.91.271 (Man): the manager who loves no one — a year in (from year 2) with nobody ever, and three heroines close to you:
+   the girls hold a "meeting" and give you a hand-sewn armband. Title for every fighter in the camp, a line every year end, an ending from year 5.
+   Gone for good once you are with anyone (or ever were). ---------- */
+const everLov=G=>{const fl=G.flags||{},n=o=>Object.keys(o||{}).length;return !!(fl.everLov||lovList(G).length||n(G.promise)||n(G.exAbs)||n(G.xlov)||n(G.xlex)||G.harem||G.haremOK||(G.region&&(n(G.region.lov)||n(G.region.ex))));};
+const singleOn=G=>!!G&&!everLov(G);
+const SG_IDS=["kati","mali","rin","ploy","fah"];
+const sgHere=G=>SG_IDS.filter(k=>{const f=G.F[k];return f&&f.camp==="player"&&f.met&&!isAway(G,k);});
+const SG_T={t:"ผู้จัดการของทุกคน",d:"นักมวยทุกคนในค่ายเข้าเป้า +1% และฟื้นแรงระหว่างยก +2 · หายไปถ้ามีคนรัก"};
+const SG_MEET={kati:"หนูบอกแล้วว่าผู้จัดการไม่ได้เหงา! ผู้จัดการแค่ยุ่งกับพวกเราทุกคน",
+ mali:"มะลิแพ้พนันพี่ฟ้าไปสามถุงขนมครกแล้วค่า~ มะลิทายว่าผู้จัดการจะแอบมีแฟนภายในสามเดือน",
+ rin:"เปิดประชุมค่ะ ตลอดปีที่ผ่านมา ผู้จัดการไม่ได้คบกับใครเลยสักคน ฉันตรวจสอบแล้ว",
+ ploy:"พี่ว่าไม่ต้องถามเรื่องส่วนตัว …คนที่อยู่กับค่ายทั้งปีแบบนี้ ไม่ได้ขาดอะไรหรอก",
+ fah:"ฟ้าชนะพนัน! …ไม่ใช่ว่าฟ้าดีใจที่นายไม่มีใครนะ! ฟ้าแค่ชอบชนะ"};
+const SG_GIFT={kati:"ทุกคนช่วยกันปักค่ะ เขียนว่า 'ผู้จัดการของทุกคน' …ห้ามให้ใครยืมนะคะ",mali:"ทุกคนช่วยกันปักค่า~ ตรงที่เบี้ยว ๆ ไม่ใช่ของมะลินะ",
+ rin:"ทุกคนปักคนละช่วงค่ะ ฉันวัดระยะตัวอักษรให้เท่ากันแล้ว ยกเว้นช่วงของฟ้า",ploy:"ทุกคนช่วยกันปัก พี่ปักตัวสุดท้าย ใส่ไว้นะ",fah:"ทุกคนช่วยกันปัก! ช่วงที่สวยที่สุดเป็นของฟ้า ไม่ต้องถาม!"};
+const SG_YE={kati:"ปีหน้าผู้จัดการก็ยังเป็นของทุกคนนะคะ หนูจะคอยดู",mali:"มะลิยังไม่ยอมแพ้พนันนะคะ~ ปีหน้าต้องมีสักคนแหละ!",
+ rin:"สรุปปีนี้ค่ะ ผู้จัดการคบกับใคร 0 คน อยู่กับค่ายครบ 52 สัปดาห์",ploy:"ปลอกแขนเริ่มซีดแล้ว ปีหน้าพี่ปักให้ใหม่",fah:"ปลอกแขนนั่นยังใส่อยู่อีก! …ดีแล้ว"};
+const SG_END={kati:"ห้าปีแล้วค่ะ ไม่มีใครได้ผู้จัดการไปคนเดียว …หนูว่าแบบนี้แหละดีที่สุดสำหรับค่ายนี้",mali:"มะลิเลิกพนันแล้วค่ะ ห้าปีไม่มีใครชนะเลยสักคน~",
+ rin:"ห้าปี ข้อมูลชัดแล้วค่ะ ผู้จัดการแต่งงานกับค่ายนี้ไปแล้ว",ploy:"พี่เคยคิดว่าครอบครัวต้องเป็นคนสายเลือดเดียวกัน ค่ายนี้ทำให้พี่คิดใหม่",
+ fah:"นายไม่มีแฟนห้าปี! …แต่มีพวกเราครบทุกคน ไม่ขาดทุนหรอก"};
+EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)>=2&&singleOn(G)&&!(G.flags||{}).single1y&&!lvBusyWeek(G)&&sgHere(G).filter(k=>(G.F[k].bond||0)>=60).length>=3,
+ steps:[{inject:G=>{const P=sgHere(G),g=P.includes("kati")?"kati":P[0];G.lvEvAbs=absWeek(G);
+  const out=[xN("เย็นวันศุกร์ คุณถูกเรียกเข้าห้องเล็กของค่าย บนกระดานเขียนว่า 'วาระพิเศษ: ผู้จัดการ' ทุกคนนั่งรออยู่แล้ว")];
+  for(const k of ["rin",...P.filter(x=>x!=="rin")])if(P.includes(k))out.push({n:k,f:k==="fah"?"pout":"happy",l:"casual",t:SG_MEET[k]});
+  out.push(xN(`${G.F[g].name}ยื่นปลอกแขนผ้าสีแดงให้ ปักด้วยด้ายหลายสี เห็นชัดว่าปักกันคนละช่วง`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
+   {n:"nar",t:"จะทำอย่างไร?",choice:[{t:"\"งั้นปีหน้าก็ฝากตัวด้วยนะ ทุกคน\"",then:[xN("ทุกคนตอบพร้อมกันเสียงดังจนป้าข้างค่ายชะโงกหน้ามาดู")]},
+    {t:"ใส่ปลอกแขนทันที",then:[xN("คุณใส่ปลอกแขนเดี๋ยวนั้น ด้ายหลุดออกมาหนึ่งเส้น ไม่มีใครยอมบอกว่าเป็นช่วงที่ตัวเองปัก")]}]},
+   {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`ความสนิทกับทุกคน +3 · ฉายาใหม่: ${SG_T.t} · ${SG_T.d}`));return out;}}]});
+
+/* titles, perks and year-end lines for the three new routes */
+{const _lt=loveTitle;loveTitle=function(G,f){const T=_lt(G,f);if(T||!G||!f||!f.id)return T;const fl=G.flags||{},x=xlSoloOf(G);
+  if(f.id==="prod_B"&&x==="prod_B"&&(fl.xlSolo1y||{}).prod_B!=null)return {k:"mono",t:LOVE_TITLE.mono_t,d:LOVE_TITLE.mono_d};
+  if(G.harem&&fl.harem1y&&xlInHm(G,f.id))return {k:"harem",t:LOVE_TITLE.harem_t,d:LOVE_TITLE.harem_d};
+  if(f.camp!=="player")return null;
+  if(x==="pailin"&&(fl.xlSolo1y||{}).pailin!=null)return {k:"pdata",t:XL_SOLO_T.pailin.t,d:XL_SOLO_T.pailin.d};
+  if(fl.single1y!=null&&singleOn(G))return {k:"single",t:SG_T.t,d:SG_T.d};return null;};}
+{const _lp=lovePerk;lovePerk=function(f){try{if(typeof G!=="undefined"&&G&&G.F&&f&&f.camp==="player"){const T=loveTitle(G,f);
+  if(T&&T.k==="single")return {prep:.01,brk:2};if(T&&T.k==="pdata")return {prep:.01,brk:0};}}catch(e){}return _lp(f);};}
+{const _ye=loveYearEnd;loveYearEnd=function(G,y){const out=_ye(G,y);if(out.length)return out;const fl=G.flags||{},x=xlSoloOf(G);
+  if(x&&XL_SOLO[x]){const D=XL_SOLO[x];if(y>=5&&!fl.loveEnd&&(fl.xlSolo1y||{})[x]!=null)return [...D.end,{fx:G2=>{G2.flags.loveEnd="mono_"+x;}}];
+    return x==="pailin"?[xN("📱 ข้อความจากไพลิน"),xP("happy",D.ye)]:[xB("happy",D.ye)];}
+  if(fl.single1y!=null&&singleOn(G)){const P=sgHere(G);if(!P.length)return out;
+    if(y>=5&&!fl.loveEnd)return [xN("รูปประจำปีปีที่ห้า ปลอกแขนผ้าสีแดงซีดจนเกือบเป็นสีชมพู แต่คุณยังใส่มันทุกครั้งที่ถ่ายรูป"),...P.map(k=>({n:k,f:"happy",l:"casual",t:SG_END[k]})),
+      xN("กล้องตั้งเวลาดังแชะ รูปปีที่ห้าไม่มีใครได้ยืนข้างผู้จัดการคนเดียว ทุกคนเบียดกันเข้ามาจนเฟรมแทบไม่พอ"),{fx:G2=>{G2.flags.loveEnd="single";}}];
+    const k=P[y%P.length];return [{n:k,f:"happy",l:"casual",t:SG_YE[k]}];}
+  return out;};}
+/* weekly: once anyone has been your lover, the manager-of-everyone route is closed for good; keep the one-love clock in step */
+{const _w=xlWeekly;xlWeekly=function(G){_w(G);try{G.flags=G.flags||{};if(!G.flags.everLov&&everLov(G))G.flags.everLov=absWeek(G);xlSoloSync(G);}catch(e){console.error("xl routes",e);}};}
 
 // ================= MUAY THAI MOE — RADIO GAME SHOW "แฟนพันแท้มวยเด็ดเจ็ดครก" (v1.91.127, Man 24 พ.ย.) =================
 // The community radio invites the player after they keep answering its weekly quiz right (every 3 right answers, at most 4 shows a season).
@@ -20420,7 +20569,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="6d24ae509b";
+var B="916fe66979";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

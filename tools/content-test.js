@@ -397,6 +397,26 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     if(UI.modal.type!=='confirm')throw Error('confirm');ACT.lvno();if(UI.modal.type!=='chat')throw Error('back to chat');ACT.lvask();ACT.lvbreak();if(!UI.scene)throw Error('scene');
     let guard=0;while(UI.scene&&guard++<40){if(UI.scene.cur&&UI.scene.cur.choice)sceneChoose(0);else sceneNext();}UI.modal=null;render();
     const card=[...document.querySelectorAll('.pcard')].find(c=>c.querySelector('.chatb[data-id="mali"]'));return !isLov(g,'mali')&&isAway(g,'mali')&&!!card&&card.querySelector('.chatb').disabled&&card.querySelector('[data-act="hang"]').disabled;});
+
+  /* v1.91.271 (Man): Baiyok/Pailin join the harem the hard way · their one-love rewards · the manager who loves no one */
+  const xlSet=g=>{joinCamp(g,'fah',1800);g.flags.fahJoinedAbs=absWeek(g)-30;makeProdigy(g,'B','fah');makeProdigy(g,'A','ploy');g.flags.byFree=absWeek(g)-20;fixProdigies(g);xlTestSetup(g);for(const id of XL_IDS){xlOpen(g,id);g.xl[id].open=absWeek(g)-20;}};
+  test('Baiyok and Pailin: harem says no first, then joins after the proofs',()=>{const g=fresh();G=g;g.season=2;g.week=10;xlSet(g);lovUp(g,['kati','mali','ploy']);hmSet(g,['kati','mali','ploy']);if(!g.harem)throw Error('harem');
+    for(const id of XL_IDS){const f=g.F[id];f.bond=80;walkL(g,tellSteps(g,id));if(xlLov(g,id)||!g.xlHmNo[id])throw Error('first no '+id);
+      walkL(g,tellSteps(g,id));if(xlLov(g,id))throw Error('too early '+id);if(!xlHmLeft(g,id).length)throw Error('left '+id);
+      f.bond=90;(g.xlProof=g.xlProof||{})[id]={from:0,won:1};f.xlDate=(g.xlHmNo[id].d||0)+3;g.xlHmNo[id].abs-=10;if(xlHmLeft(g,id).length)throw Error('still '+xlHmLeft(g,id).join());
+      const n=walkL(g,tellSteps(g,id));if(!xlInHm(g,id)||n<8)throw Error('join '+id+' '+n);if(xlTwoWho(g,id))throw Error('two '+id);}
+    const st=hmSteps(g,HAREM_SCENES[0]);if(!st.some(x=>x.n==='prod_B')||!st.some(x=>x.n==='pailin'))throw Error('group lines');
+    xlBreak(g,'prod_B');return !g.xlHm.prod_B&&xlInHm(g,'pailin');});
+  test('one love with Baiyok / Pailin: 1-year title, year-2 scene, yearly scenes, ending',()=>{for(const id of XL_IDS){const g=fresh();G=g;g.season=2;g.week=10;xlSet(g);g.F.prod_B.camp=id==='prod_B'?'player':g.F.prod_B.camp;xlTake(g,id);
+      if(xlSoloSync(g)!==id)throw Error('solo '+id);const E=ev('xl_solo');for(const a of [52,104,156,208]){g.xlSolo.abs=absWeek(g)-a;g.xlHeartAbs=-99;g.lvEvAbs=-1;if(!E.when(g))throw Error(id+' due '+a);walkL(g,E.steps);walkL(g,xlSoloSteps(g));}
+      if((g.flags.xlSolo1y||{})[id]==null)throw Error('1y '+id);const T=loveTitle(g,id==='prod_B'?g.F.prod_B:g.F.kati);if(!T||T.k!==(id==='prod_B'?'mono':'pdata'))throw Error('title '+id+' '+(T&&T.k));
+      if(id==='pailin'&&lovePerk(g.F.kati).prep!==.01)throw Error('perk');if(walkL(g,loveYearEnd(g,3))!==1+(id==='pailin'?1:0))throw Error('ye '+id);if(walkL(g,loveYearEnd(g,5))<3||g.flags.loveEnd!=='mono_'+id)throw Error('end '+id);
+      takeLover(g,'kati');if(xlSoloOf(g))throw Error('two-timing still solo');}return true;});
+  test('the manager who loves no one: meeting, title for every fighter, year-end lines, ending, gone once you date',()=>{const g=fresh();G=g;g.season=2;g.week=10;
+    for(const id of ['kati','mali','rin']){const f=g.F[id];f.met=true;f.camp='player';f.bond=70;}const E=ev('lv_single');if(!E.when(g))throw Error('due');if(walkL(g,E.steps)<5)throw Error('scene');
+    if(g.flags.single1y==null||E.when(g))throw Error('once');const T=loveTitle(g,g.F.mali);if(!T||T.k!=='single')throw Error('title');const P=lovePerk(g.F.mali);if(P.prep!==.01||P.brk!==2)throw Error('perk');
+    if(walkL(g,loveYearEnd(g,3))!==1)throw Error('ye');if(walkL(g,loveYearEnd(g,5))<5||g.flags.loveEnd!=='single')throw Error('end');
+    takeLover(g,'kati');xlWeekly(g);doBreak(g,'kati');return !singleOn(g)&&!(loveTitle(g,g.F.mali)||{}).k&&!!g.flags.everLov;});
   return R;});
  /* v1.91.264: corner crew + care team — wages, per-fight fee paid once, effects reach the fight side, screens render */
  {const r=await p.evaluate(()=>{try{const g=newGame({seed:3,diff:'normal',name:'x'});G=g;g.cash=200000;const w0=wages(g);crewHire(g,'main');crewHire(g,'cut');crewHire(g,'rub');if(wages(g)-w0!==1600)return 'wages '+(wages(g)-w0);
