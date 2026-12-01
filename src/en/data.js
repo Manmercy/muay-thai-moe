@@ -150,17 +150,17 @@ const DATE_CLOSE={
 // ---------- CHATTER (two characters meet) ----------
 const CHATTER=[
  {id:"c_kati_mali",need:G=>G.F.mali.camp==="player",bg:"camp",look:"train",steps:[
-  {n:"mali",f:"happy",t:"Kati! I strung a garland for you. Hang it on the ring corner~",with:"kati"},
-  {n:"kati",f:"flustered",t:"Oh, it's pretty! But hanging there, a kick will send it flying. I'll keep it by the corner for you."},
-  {n:"mali",f:"happy",t:"Sure. She's been training since five a.m. I want her to see flowers before she steps in the ring."},
-  {choice:[{t:"It's nice that you two run the corner together.",fx:G=>{add(G,"kati","morale",4);add(G,"mali","bond",2);},then:[{n:"kati",f:"happy",t:"Yes, Manager! I'll take this corner. Mali, go warm up first."}]},
+  {n:"mali",f:"happy",t:"Kati! Mali made you a garland. Hang it on the corner post~",with:"kati"},
+  {n:"kati",f:"flustered",t:"Oh, so pretty! But hang it there and a kick'll send it flying. I'll keep it by the corner for you."},
+  {n:"mali",f:"happy",t:"Sure~ You train from five a.m., Mali wanted you to see flowers before you go up."},
+  {choice:[{t:"It's nice that you two run the corner together.",fx:G=>{add(G,"kati","morale",4);add(G,"mali","bond",2);},then:[{n:"kati",f:"happy",t:"Yes, Manager! I'll watch this corner. Mali, go warm up first."}]},
    {t:"You two really are like sisters",fx:G=>{add(G,"kati","bond",2);add(G,"mali","bond",2);},then:[{n:"mali",f:"happy",t:"Right? Our camp has more sisters now~"}]}]}]},
  {id:"c_kati_rin",need:G=>G.F.rin.camp==="player",bg:"camp",look:"train",steps:[
   {n:"rin",f:"happy",t:"Kati, your left guard drops three centimeters every time you throw the right. I counted 41 times in one clip",with:"kati"},
-  {n:"kati",f:"flustered",t:"Forty-one!? You actually counted, Rin!"},
+  {n:"kati",f:"flustered",t:"Forty-one!? Rin, you actually counted?!"},
   {n:"rin",f:"happy",t:"I did, and I made a chart. Want to see?"},
   {n:"kati",f:"sad",t:"…Manager, help me"},
-  {choice:[{t:"Listen to Rin, this data is useful",fx:G=>{G.F.kati.a.guard=Math.min(20,G.F.kati.a.guard+.4);add(G,"rin","trust",3);add(G,"kati","trust",-1);},then:[{n:"kati",f:"happy",t:"Fine… thanks, Rin (Kati's guard +0.4)"}]},
+  {choice:[{t:"Listen to Rin, this data is useful",fx:G=>{G.F.kati.a.guard=Math.min(20,G.F.kati.a.guard+.4);add(G,"rin","trust",3);add(G,"kati","trust",-1);},then:[{n:"kati",f:"happy",t:"Fine… thank you, Rin. (Kati's guard +0.4)"}]},
    {t:"Rin, could you say it a bit gentler? Kati's trying her best",fx:G=>{add(G,"kati","bond",3);add(G,"rin","bond",1);},then:[{n:"rin",f:"flustered",t:"…Sorry. I'll add a smiley sticker to the chart"}]}]}]},
  {id:"c_mali_rin",need:G=>G.F.mali.camp==="player"&&G.F.rin.camp==="player",bg:"camp",look:"train",steps:[
   {n:"mali",f:"happy",t:"Rin! Want some khanom khrok? I bought ten boxes!",with:"rin"},
@@ -184,14 +184,14 @@ const CHATTER=[
   {n:"ploy",f:"happy",t:"Kati, I watched your fight just now",with:"kati"},
   {n:"kati",f:"flustered",t:"Ploy! …Why were you watching?"},
   {n:"ploy",f:"happy",t:"If you keep dropping your guard on the right hand, Fah will drop an elbow right there. Remember that"},
-  {n:"kati",f:"happy",t:"…Thank you. Why are you telling me this?"},
+  {n:"kati",f:"happy",t:"…Thank you. Why tell me?"},
   {n:"ploy",f:"sad",t:"Because I want to see the best possible final, not one that ends early"},
   {fx:G=>{G.F.kati.a.guard=Math.min(20,G.F.kati.a.guard+.3);add(G,"ploy","bond",2);}}]},
  {id:"c_fah_mali",need:G=>G.F.mali.met&&G.F.fah.met&&G.week>=12,bg:"fair",look:"casual",steps:[
   {n:"fah",f:"happy",t:"Who's this tiny thing? Lost on the way from kindergarten?",with:"mali"},
-  {n:"mali",f:"happy",t:"Fah! Your tattoo is so pretty. What's this tiger's name?"},
+  {n:"mali",f:"happy",t:"Fah! Your tattoo's so pretty. What's this tiger called?"},
   {n:"fah",f:"flustered",t:"Huh…? It doesn't have a name… why aren't you mad I teased you?"},
-  {n:"mali",f:"happy",t:"You didn't really tell me~ So I'll name it myself: 'Little Sky Tiger'!"},
+  {n:"mali",f:"happy",t:"You didn't mean it~ So Mali'll name it. 'Little Tiger Fah'!"},
   {n:"fah",f:"flustered",t:"…Never call it that in front of anyone!"},
   {fx:G=>{add(G,"fah","bond",2);add(G,"mali","morale",3);}}]},
  {id:"c_coach_kati",need:G=>G.week>=10,bg:"night",look:"train",steps:[
@@ -626,7 +626,7 @@ const GIFT_FREQ={
  rin:[[{n:"rin",f:"flustered",t:"I've been keeping stats. You've given me gifts 5 times, well above the average person… I'm not complaining"}],
   [{n:"rin",f:"happy",t:"This time I prepared something for you. A summary of every fight our camp has had, handwritten, the whole book"},{n:"nar",t:"The first page reads: 'For the Manager, who gives every number its meaning'"}]],
  ploy:[[{n:"ploy",f:"flustered",t:"You give me things so often the juniors at Golden Tiger are getting suspicious. I have to say a fan sent them"}],
-  [{n:"ploy",f:"happy",t:"Take it. Tea from the hills that I roasted with my grandma. I've never given it to anyone outside family"},{n:"nar",t:"A neat packet of tea leaves tied with banana string, with small handwriting: 'Brew at 85 degrees'"}]],
+  [{n:"ploy",f:"happy",t:"Take it. Oolong my mom brewed and sent. I've never given it to anyone outside the family."},{n:"nar",t:"A neat packet of tea leaves tied with banana string, with small handwriting: 'Brew at 85 degrees'"}]],
  fah:[[{n:"fah",f:"flustered",t:"You give Fah stuff so often, Iron Fist is getting jealous! …Fah's not jealous, Fah said the CAT is jealous!"}],
   [{n:"fah",f:"pout",t:"Here! I didn't buy it for you, I just found it"},{n:"nar",t:"A leather wristband stitched with tiny letters: 'Team Fah'. The price tag is still on it: ฿390"}]]};
 // v1.5: sulky / shy moments that use the new casual expressions

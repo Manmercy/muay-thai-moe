@@ -2019,8 +2019,8 @@ const RG_WARM=[
  {id:"duo_rin_ploy",g:["rin","ploy"],ok:G=>rgB(G)>=2,bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:"Rin's light is still on. She and Ploy are watching tonight's fight together on a laptop."},
   {n:"ploy",f:"happy",l:"casual",t:"Back at Golden Tiger we watched tape like this every night, remember?"},
-  {n:"rin",f:"sad",l:"casual",t:"I remember... I left without saying goodbye to you. I never apologised for that."},
-  {n:"ploy",f:"happy",l:"casual",t:"You were right to leave. I just left a bit later than you... come on, play it. Round two, my guard drops here, doesn't it?",choice:[
+  {n:"rin",f:"sad",l:"casual",t:"I remember. …The night I left without saying goodbye to you. I've never told you what happened that night."},
+  {n:"ploy",f:"happy",l:"casual",t:"You don't have to tell me. You were right to leave. I just left a bit later than you. …Come on, keep going. Round two here, my guard drops, right?",choice:[
    {t:"Pull up a chair and watch the tape too",fx:G2=>{add(G2,"rin","bond",2);add(G2,"ploy","bond",2);},then:[{n:"rin",f:"happy",l:"casual",t:"Three watch better than two. Statistically... I made that statistic up just now."}]},
    {t:"Close the door quietly and leave them to talk",fx:G2=>{add(G2,"rin","bond",1);add(G2,"ploy","bond",1);},then:[{n:"nar",t:"The two of them keep laughing behind the door until late."}]}]}]},
  {id:"duo_fah_kati",g:["fah","kati"],bg:"night",s:(G,D)=>[
