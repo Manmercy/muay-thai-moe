@@ -111,7 +111,7 @@ async function survey(){const g=await guild(),roles=await api('GET','/guilds/'+g
 /* ranks: the role ladder (Man: who gets a role or a level gets a ping and a picture).
    Counts every room since the server began: messages of 8+ characters and the days someone talked. Roles only go up;
    a new level replaces the one below it. ⭐ legend is given by hand and never touched. Runs every evening. */
-const SITE='https://manmercy.github.io/muay-thai-moe/';
+const SITE='https://manmercy.github.io/muay-thai-moe/',INTRO='📢 ระบบใหม่ของค่ายศิริชัย';
 const RANK_TXT={fair:'ขึ้นเวทีงานวัดแล้ว! เสียงเชียร์ดังลั่น ครูแดงพยักหน้าให้หนึ่งที',tambon:'ชื่อเริ่มติดปากคนในตำบล ผู้ใหญ่จำนงค์ประกาศเสียงตามสายแล้ว',amphoe:'ขาประจำค่ายตัวจริง ครูแดงจำชื่อได้ไม่ต้องดูโพย',prov:'หนึ่งในเสาหลักของค่ายศิริชัย ทั้งค่ายยืนปรบมือ',artist:'ผลงานได้ขึ้นบอร์ดหน้าค่ายแล้ว ใบหยกขอดูใกล้ ๆ'};
 async function ranks(){const g=await guild(),roles=await api('GET','/guilds/'+g.id+'/roles'),chs=await api('GET','/guilds/'+g.id+'/channels');
   const R=n=>roles.find(r=>r.name.includes(n)),L=(CFG.ladder||[]).map(x=>({...x,r:R(x.role)})).filter(x=>x.r),legend=CFG.legend&&R(CFG.legend),art=CFG.artist&&R(CFG.artist.role);
@@ -131,6 +131,11 @@ async function ranks(){const g=await guild(),roles=await api('GET','/guilds/'+g.
       catch(e){fail++;console.log('role failed: '+e.message.slice(0,120));}await sleep(300);}
     if(wantArt&&art&&!have.has(art.id)){try{await api('PUT','/guilds/'+g.id+'/members/'+id+'/roles/'+art.id);add('artist',id);}catch(e){fail++;}await sleep(300);}}
   const room=await chatRoom(g.id,null);let posted=0;
+  /* the first time, Kru Daeng tells the chat room what the roles and the weekly challenge are */
+  if(room){const me=await api('GET','/users/@me'),last=await api('GET','/channels/'+room.id+'/messages?limit=100');
+    if(!(last||[]).some(m=>m.author.id===me.id&&(m.content||'').includes(INTRO))){const lad=L.slice(1).map(t=>t.r.name+' — '+t.msgs+' ข้อความ · '+t.days+' วัน').join('\n');
+      await api('POST','/channels/'+room.id+'/messages',{content:INTRO,embeds:[{title:'ครูแดงขอประกาศ 🥊',color:0xD94B3D,
+        description:'ตั้งแต่วันนี้ ใครมาคุยในค่ายบ่อย ๆ ครูจะเลื่อนขั้นให้เองทุกเย็น\n\n**ขั้นของค่าย** (นับข้อความที่ยาวหน่อย + จำนวนวันที่แวะมา)\n'+lad+'\n'+(legend?legend.name+' — ครูให้เอง\n':'')+(art?'\n'+art.name+' — เคยลงรูปในห้องแฟนอาร์ต\n':'')+'\n**ทุกวันจันทร์** ครูตั้งโจทย์ในห้องกิจกรรม ใครร่วมได้โค้ดเศษดาวทาง DM ผลงานที่ได้ ⭐ มากสุดได้โค้ดใหญ่ และได้ชื่อขึ้นกำแพงแฟนค่ายในเกม\n\nพิมพ์รัว ๆ วันเดียวไม่ช่วยนะ มาคุยกันบ่อย ๆ ดีกว่า 😄',footer:{text:'ค่ายศิริชัย · Muay Thai Moe'}}]});await sleep(800);}}
   if(room)for(const k of ['prov','amphoe','tambon','fair','artist']){const ids=up.get(k);if(!ids)continue;const role=k==='artist'?art:L.find(t=>t.key===k).r;
     await api('POST','/channels/'+room.id+'/messages',{content:'🔔 '+ids.map(i=>'<@'+i+'>').join(' ')+(ids.length>1?' ได้เลื่อนขั้นเป็น ':' ได้เลื่อนขั้นเป็น ')+'**'+role.name+'**!',
       embeds:[{title:'ครูแดงประกาศ · '+role.name,description:RANK_TXT[k]+(k==='artist'?'':'\nคุยต่อไปเรื่อย ๆ นะ ขั้นต่อไปรออยู่'),color:role.color||0xE8B84A,image:{url:SITE+'discord/rank/'+k+'.jpg'},footer:{text:'ค่ายศิริชัย · Muay Thai Moe'}}],
