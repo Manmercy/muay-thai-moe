@@ -40,7 +40,7 @@ const careInjMul=f=>careOn(f,"physio")?.7:1;
 function crewHTML(){const c0=G.crew||{};
   return `<h3>ทีมมุม</h3><p class="meta">ยืนมุมเวทีกับนักมวยตอนพักยก · ไม่กินตำแหน่งครูฝึก · จ่ายค่าตัวรายสัปดาห์ และค่าตัวต่อไฟต์ที่พาไป · เลือกได้ในแผนไฟต์ว่าไฟต์ไหนพาใครไป (ค่าเริ่มต้น: ไฟต์ใหญ่พาไปครบ ไฟต์ทั่วไปพาคนคุมมุมหลัก)</p>
    <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],away=c&&c.awayAbs>absWeek(G);
-    return `<div class="item nw crew ${c?"on":""}"><div><div class="t">${C.role} · ${C.name}${c&&c.lv>=2?' <span class="pill">ขั้น 2</span>':""}${away?` <span class="pill">อบรมถึงสัปดาห์ ${c.awayAbs-absWeek(G)+G.week}</span>`:""}</div>
+    return `<div class="item nw crew ${c?"on":""}"><img class="crewface" src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><div class="t">${C.role} · ${C.name}${c&&c.lv>=2?' <span class="pill">ขั้น 2</span>':""}${away?` <span class="pill">อบรมถึงสัปดาห์ ${c.awayAbs-absWeek(G)+G.week}</span>`:""}</div>
      <div class="meta">${C.desc} ${C.lv[c&&c.lv>=2?1:0]}${!c||c.lv<2?` (ขั้น 2: ${C.lv[1]})`:""}</div><div class="meta">ค่าตัว ${fmt(C.wage)}/สัปดาห์ · ไฟต์ละ ${fmt(C.per)}${c?"":` · ค่าจ้างแรกเข้า ${fmt(C.fee)}`}</div></div>
      <div class="rbtns">${c?`${c.lv<2&&!away?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>ส่งอบรม ${fmt(CREW_TRAIN)}</button>`:""}<button class="btn sm" data-act="crewfire" data-v="${k}">เลิกจ้าง</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>จ้าง</button>`}</div></div>`;}).join("")}</div>`;}
 function crewPlanHTML(b){const ks=Object.keys(G.crew||{});if(!ks.length||!b)return "";const pick=crewPick(G,b);

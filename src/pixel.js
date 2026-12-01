@@ -9,7 +9,7 @@ function preloadCore(){/* v1.87: the title only needs Kati — the rest arrives 
 // sprite rows in sheets (4 frames each): 0 idle,1 guard,2 step,3 punch,4 knee/kick,5 victory
 const ROW={idle:0,guard:1,walk:2,punch:3,knee:4,win:5};
 /* v1.91.268: coaches with their own art (Man draws them). Add a key here once a/staff_<key>_sheet.webp (512×768, 4×6 cells of 128) is in the folder; until then the coach keeps the generated sprite. */
-const STAFF_ART=[];
+const STAFF_ART=["amnat","bunruean","chaloem","danny","james","jan","kenji","marco","noina","nok","oi","paeng","pin","sming","som","tewan","tong","tui","wilai","wit","yai","ying"];
 const PRESET_ROW={balanced:"cycle",punch:"punch",kick:"knee",knee:"knee",elbow:"punch",defense:"guard",cond:"walk",prep:"guard",rest:"idle"};
 const CELL=128;
 

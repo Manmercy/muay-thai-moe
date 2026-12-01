@@ -3253,3 +3253,7 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 /* v1.91.269 folded staff tier */
 .sttier{margin:10px 0;padding:8px 10px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}.sttier summary{cursor:pointer;line-height:1.5}.sttier[open] summary{margin-bottom:8px}
 .sgoal summary{cursor:pointer;line-height:1.6}
+
+/* v1.91.273 corner-crew faces (Man art) */
+.crew .crewface{width:56px;height:56px;flex:0 0 56px;image-rendering:auto;box-shadow:inset 0 0 0 2px var(--line);background:var(--bg2)}
+.item.crew{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:start;column-gap:10px}.item.crew .rbtns{grid-column:2}

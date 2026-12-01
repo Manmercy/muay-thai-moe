@@ -6041,7 +6041,7 @@ function preloadCore(){/* v1.87: the title only needs Kati — the rest arrives 
 // sprite rows in sheets (4 frames each): 0 idle,1 guard,2 step,3 punch,4 knee/kick,5 victory
 const ROW={idle:0,guard:1,walk:2,punch:3,knee:4,win:5};
 /* v1.91.268: coaches with their own art (Man draws them). Add a key here once a/staff_<key>_sheet.webp (512×768, 4×6 cells of 128) is in the folder; until then the coach keeps the generated sprite. */
-const STAFF_ART=[];
+const STAFF_ART=["amnat","bunruean","chaloem","danny","james","jan","kenji","marco","noina","nok","oi","paeng","pin","sming","som","tewan","tong","tui","wilai","wit","yai","ying"];
 const PRESET_ROW={balanced:"cycle",punch:"punch",kick:"knee",knee:"knee",elbow:"punch",defense:"guard",cond:"walk",prep:"guard",rest:"idle"};
 const CELL=128;
 
@@ -7711,7 +7711,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.272";
+const VERSION="1.91.273";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10433,7 +10433,7 @@ const careInjMul=f=>careOn(f,"physio")?.7:1;
 function crewHTML(){const c0=G.crew||{};
   return `<h3>Corner crew</h3><p class="meta">They stand in the corner with the fighter between rounds · They don't take a trainer slot · Pay a weekly retainer plus a fee for each fight they work · Choose who goes to which fight on the fight plan (default: the whole crew for big fights, the head of the corner for ordinary ones)</p>
    <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],away=c&&c.awayAbs>absWeek(G);
-    return `<div class="item nw crew ${c?"on":""}"><div><div class="t">${C.role} · ${C.name}${c&&c.lv>=2?" <span class=\"pill\">Level 2</span>":""}${away?` <span class="pill">Training until week ${c.awayAbs-absWeek(G)+G.week}</span>`:""}</div>
+    return `<div class="item nw crew ${c?"on":""}"><img class="crewface" src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><div class="t">${C.role} · ${C.name}${c&&c.lv>=2?" <span class=\"pill\">Level 2</span>":""}${away?` <span class="pill">Training until week ${c.awayAbs-absWeek(G)+G.week}</span>`:""}</div>
      <div class="meta">${C.desc} ${C.lv[c&&c.lv>=2?1:0]}${!c||c.lv<2?` (Level 2: ${C.lv[1]})`:""}</div><div class="meta">Retainer ${fmt(C.wage)}/week · per fight ${fmt(C.per)}${c?"":` · Signing fee ${fmt(C.fee)}`}</div></div>
      <div class="rbtns">${c?`${c.lv<2&&!away?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>Train up ${fmt(CREW_TRAIN)}</button>`:""}<button class="btn sm" data-act="crewfire" data-v="${k}">Dismiss</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>Hire</button>`}</div></div>`;}).join("")}</div>`;}
 function crewPlanHTML(b){const ks=Object.keys(G.crew||{});if(!ks.length||!b)return "";const pick=crewPick(G,b);
