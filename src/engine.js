@@ -1071,8 +1071,8 @@ const STAFF={
 };
 /* v1.91.264 (Man): kid teachers — a department of their own, each one opens more seats for children */
 const KIDS={
-  noina:{name:"ครูน้อยหน่า",role:"ครูเด็กเล็ก",fee:5000,wage:4000,seats:6,dem:4,desc:"รับเด็กเพิ่ม 6 คน · คนอยากเรียน +4"},
-  pin:{name:"ครูปิ่น",role:"ครูสายฟิต",fee:5000,wage:4500,seats:6,dem:2,stay:1,desc:"รับเด็กเพิ่ม 6 คน · นักเรียนอยู่นานขึ้น"},
+  noina:{name:"ครูน้อยหน่า",role:"ครูเด็กเล็ก",fee:5000,wage:4000,req:{rep:15},seats:6,dem:4,desc:"รับเด็กเพิ่ม 6 คน · คนอยากเรียน +4"},
+  pin:{name:"ครูปิ่น",role:"ครูสายฟิต",fee:5000,wage:4500,req:{rep:15},seats:6,dem:2,stay:1,desc:"รับเด็กเพิ่ม 6 คน · นักเรียนอยู่นานขึ้น"},
   james:{name:"ครูเจมส์",role:"ครูภาษาอังกฤษ",fee:6000,wage:5000,seats:6,dem:3,feeUp:.05,desc:"รับเด็กเพิ่ม 6 คน · ค่าเรียน +5% (มีนักเรียนต่างชาติ)",req:{rep:25}},
   oi:{name:"ครูอ้อย",role:"ครูรำไหว้ครูเด็ก",fee:6000,wage:4500,seats:6,dem:3,rep:.02,desc:"รับเด็กเพิ่ม 6 คน · ชื่อเสียงค่ายค่อย ๆ ขึ้น",req:{rep:20}},
   tui:{name:"ครูตุ๋ย",role:"ครูมวยเด็ก",fee:8000,wage:6000,seats:8,dem:3,desc:"รับเด็กเพิ่ม 8 คน · คนอยากเรียน +3",req:{rep:35}},
@@ -1087,11 +1087,15 @@ const staffLv=(G,k)=>(G.staffLv&&G.staffLv[k])||1;
 const staffAway=(G,k)=>!!(G.staffCourse&&G.staffCourse[k]&&gameWeek(G)<G.staffCourse[k].until);
 const staffActive=G=>(G.staff||[]).filter(k=>STAFF[k]&&!staffAway(G,k));
 const kidsActive=G=>(G.kids||[]).filter(k=>KIDS[k]&&!staffAway(G,k));
-const staffWage=(G,k)=>{const S=anyStaff(k);return S?Math.round(S.wage*STAFF_LVW[staffLv(G,k)]*((G.staffRaise&&G.staffRaise[k])||1)/100)*100:0;};
+/* v1.91.268 (Man): top coaches ask for more as the camp's fighters get famous — ×1 while the best rating is ≤1300, up to ×1.6 at 1800+ (local coaches and kid teachers never change) */
+const staffFameMul=G=>{let top=0;for(const f of roster(G))top=Math.max(top,ratingOf(f));return 1+clamp((top-1300)/500,0,1)*.6;};
+const staffPrice=(G,k)=>{const S=anyStaff(k);return S&&S.tier?staffFameMul(G):1;};
+const staffFee=(G,k)=>{const S=anyStaff(k);return S?Math.round(S.fee*staffPrice(G,k)/1000)*1000:0;};
+const staffWage=(G,k)=>{const S=anyStaff(k);return S?Math.round(S.wage*staffPrice(G,k)*STAFF_LVW[staffLv(G,k)]*((G.staffRaise&&G.staffRaise[k])||1)/100)*100:0;};
 const staffSp=(G,k)=>(STAFF[k].sp||.1)+((STAFF_COURSE[staffLv(G,k)]||{}).b||0);
 function courseFor(G,k){const d=deptOf(k),nx=staffLv(G,k)+1;if(!d||nx>DEPT_MAX[d])return null;const C=STAFF_COURSE[nx];return {to:nx,c:Math.round(C.c*DEPT_COST[d]/1000)*1000,w:d==="coach"?C.w:Math.max(1,C.w-1)};}
 function staffCourseGo(G,k){const d=deptOf(k),C=courseFor(G,k);if(!C||!deptList(G,d).includes(k)||staffAway(G,k)||G.cash<C.c)return false;G.cash-=C.c;G.staffCourse=G.staffCourse||{};G.staffCourse[k]={to:C.to,until:gameWeek(G)+C.w};G.log.push(`${anyStaff(k).name} ไปอบรมเลื่อนขั้น ${C.to} · กลับมาในอีก ${C.w} สัปดาห์`);return true;}
-function staffCourseWeek(G){const C=G.staffCourse;if(!C)return;for(const k of Object.keys(C)){if(gameWeek(G)>=C[k].until){G.staffLv=G.staffLv||{};G.staffLv[k]=C[k].to;delete C[k];if(anyStaff(k)){G.log.push(`${anyStaff(k).name} กลับจากอบรม เลื่อนเป็นขั้น ${G.staffLv[k]} แล้ว`);(G.staffBack=G.staffBack||[]).push(k);}}}}
+function staffCourseWeek(G){const C=G.staffCourse;if(!C)return;for(const k of Object.keys(C)){if(gameWeek(G)>=C[k].until){G.staffLv=G.staffLv||{};G.staffLv[k]=C[k].to;(G.staffBackQ=G.staffBackQ||[]).push(k);delete C[k];if(anyStaff(k)){G.log.push(`${anyStaff(k).name} กลับจากอบรม เลื่อนเป็นขั้น ${G.staffLv[k]} แล้ว`);(G.staffBack=G.staffBack||[]).push(k);}}}}
 const kidSeats=G=>kidsActive(G).reduce((n,k)=>n+KIDS[k].seats+(staffLv(G,k)-1)*2,0);
 const kidSlots=G=>Math.min(6,1+(G.fac.classroom||0));
 const staffHas=(G,prop)=>staffActive(G).some(k=>STAFF[k][prop]);
@@ -1099,7 +1103,7 @@ const staffCut=(st,pr)=>Math.min(.3,(st||[]).reduce((n,k)=>n+((STAFF[k]&&STAFF[k
 const staffSlots=G=>1+campLevel(G)+((G.fac.ring||0)>=1?1:0);
 const hasStaff=(G,k)=>(G.staff||[]).includes(k);
 const staffLocked=(G,k)=>{const S=anyStaff(k),r=S&&S.req;if(!r)return "";if(r.rg&&!G.region)return "เปิดศึกสี่ภาค";if(r.lv&&campLevel(G)<r.lv)return `ค่าย Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `ชื่อเสียง ${r.rep}`;return "";};
-function hireStaff(G,k){const S=STAFF[k];G.staff=G.staff||[];if(!S||hasStaff(G,k)||G.staff.length>=staffSlots(G)||staffLocked(G,k)||G.cash<S.fee)return false;G.cash-=S.fee;G.staff.push(k);G.fac.assistants=G.staff.length;return true;}
+function hireStaff(G,k){const S=STAFF[k];G.staff=G.staff||[];if(!S||hasStaff(G,k)||G.staff.length>=staffSlots(G)||staffLocked(G,k)||G.cash<staffFee(G,k))return false;G.cash-=staffFee(G,k);G.staff.push(k);G.fac.assistants=G.staff.length;return true;}
 function fireStaff(G,k){G.staff=(G.staff||[]).filter(x=>x!==k);G.fac.assistants=G.staff.length;if(G.staffCourse)delete G.staffCourse[k];if(G.staffLv)delete G.staffLv[k];return true;}
 function hireDept(G,k){const d=deptOf(k),S=anyStaff(k);if(d!=="kid")return false;const L=(G.kids=G.kids||[]);if(L.includes(k)||staffLocked(G,k)||G.cash<S.fee||L.length>=kidSlots(G))return false;G.cash-=S.fee;L.push(k);return true;}
 function fireDept(G,k){const d=deptOf(k);if(d==="kid")G.kids=(G.kids||[]).filter(x=>x!==k);else return false;if(G.staffCourse)delete G.staffCourse[k];if(G.staffLv)delete G.staffLv[k];return true;}
@@ -1179,7 +1183,7 @@ const repPurse=G=>1+Math.min(G.rep,40)/200+clamp((G.rep||0)-40,0,50)/500;
 function repTierCheck(G){const b0=repTierIx(G.repBest||0);G.repBest=Math.max(G.repBest||0,G.rep||0);const b1=repTierIx(G.repBest);
   for(let k=b0+1;k<=b1;k++){const T=REP_TIERS[k];if(k===3)G.sponsorWk=Math.max(G.sponsorWk||0,2500);if(k===4)G.sponsorWk=Math.max(G.sponsorWk||0,4000);
     G.log.push(`ชื่อเสียงค่ายขึ้นขั้นใหม่: ${T.n} · ${T.p}`);(G.repNews=G.repNews||[]).push({k,week:G.week});}}
-function studentDemand(G){return Math.round(campCutDem(G)*(3+Math.min(G.rep,30)*.4+clamp((G.rep||0)-30,0,60)*.1+G.fac.brand*3+(G.fac.ring||0)*2+(G.fac.van||0)*4+campLevel(G)*2+(G.camp?G.camp.beauty:0)*.4+(G.kids?kidsActive(G).reduce((n,k)=>n+KIDS[k].dem,0):0)+(dreamDone(G,"kati")?3:0))+clFriendDem(G)+sgDem(G));}
+function studentDemand(G){return Math.round(campCutDem(G)*(3+Math.min(G.rep,30)*.4+clamp((G.rep||0)-30,0,60)*.1+G.fac.brand*3+(G.fac.ring||0)*2+(G.fac.van||0)*4+campLevel(G)*2+(G.camp?G.camp.beauty:0)*.4+(G.kids?kidsActive(G).reduce((n,k)=>n+KIDS[k].dem,0):0)+(dreamDone(G,"kati")?3:0))+clFriendDem(G)+sgDem(G)+hostDem(G));}
 function students(G){if(G.stu==null)G.stu=Math.min(studentCap(G),studentDemand(G));return Math.min(G.stu,studentCap(G));}
 function growStudents(G){const t=Math.min(studentCap(G),studentDemand(G)),n=students(G),stay=G.kids&&kidsActive(G).some(k=>KIDS[k].stay);G.stu=n<t?n+(t-n>=8?2:1):n>t?(stay&&G.week%2?n:n-1):n;}
 const studentFee=G=>Math.round(dif(G).inc*560*(1+(G.fac.daeng-1)*.12)*(1+(campLevel(G)-1)*.2)*(1+(G.kids?kidsActive(G).reduce((n,k)=>n+(KIDS[k].feeUp||0),0):0))*campFeeMul(G));
@@ -1438,7 +1442,7 @@ function applyResult(G,F,booking){
   const {A,B}=F;const fa=A.f.__base||A.f,fb=B.f.__base||B.f,r=F.result,tier=TIER[booking.tier];
   /* v1.91.217 (Man): regional bouts count now — belt 24 · local 16 · champion series and Naka 36 · Ladda 48; side bouts and dev tests stay unrated */
   const RX=booking.region,rgK=RX&&!RX.side&&!booking.nltest?(RX.nlfinal==="ladda"?48:RX.nlfinal||RX.series!=null||RX.nlleg?36:RX.local?16:24):0;
-  try{const pw=r.win==="A"?fa:r.win==="B"?fb:null;if(pw&&pw.camp==="player"&&!RX&&!booking.beast&&!booking.nltest)vnMine(G,pw,pw===fa?fb:fa,r.type);}catch(e){}
+  try{const pw=r.win==="A"?fa:r.win==="B"?fb:null;if(pw&&pw.camp==="player"&&!RX&&!booking.beast&&!booking.nltest)vnMine(G,pw,pw===fa?fb:fa,r.type);clBeat(G,pw,pw===fa?fb:fa);}catch(e){}
   if((!tier.off||rgK)&&!booking.beast&&!booking.nltest){if(!G.tierStart||G.tierStart.season!==(G.season||1))snapTiers(G);rateBout(G,fa,fb,r.win==="D"?"D":r.win==="A"?"W":"L",booking.tier,rgK);}
   let ret=null;
   for(const [me,op,side] of [[fa,fb,"A"],[fb,fa,"B"]]){
@@ -1700,11 +1704,16 @@ const clT=(t,a,b,s)=>t.split("{a}").join(a).split("{b}").join(b||"").split("{s}"
 const clPromo=G=>Math.max(8000,Math.round(classIncome(G)*.8/1000)*1000);
 const clRefund=(G,k)=>{let n=0;for(let l=2;l<=staffLv(G,k);l++)n+=STAFF_COURSE[l].c;return Math.round(n*.5/1000)*1000;};
 function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next:now+(S===1?Math.max(6,16-G.week):6),ally:{}};const L=G.cl;L.ally=L.ally||{};
+  /* v1.91.269 (Man, spec §5): a camp whose fighters we keep beating loses face — it goes quiet for a while, then comes back with news */
+  L.heat=L.heat||{};L.quiet=L.quiet||{};for(const g of Object.keys(L.heat)){L.heat[g]=Math.max(0,L.heat[g]-.12);
+    if(L.heat[g]>=2&&!L.quiet[g]){L.quiet[g]=1;vnPush(G,`ค่าย ${g} เงียบไปหลังแพ้ค่ายศิริชัยติดกัน ครูใหญ่ปิดค่ายซ้อมหนักไม่รับแขก`);}
+    else if(L.heat[g]<.5&&L.quiet[g]){delete L.quiet[g];vnPush(G,`ค่าย ${g} กลับมาแล้ว ประกาศว่า "ปิดค่ายไปซ้อมมาเต็มที่ คราวนี้ไม่แพ้ง่าย ๆ"`);}
+    if(!L.heat[g])delete L.heat[g];}
   for(const m of G.mail||[])if(m.kind==="camp"&&!m.done&&m.expAbs!=null&&now>m.expAbs)clAnswer(G,m,"def");
   if(L.cut&&!L.cut.end&&now>=L.cut.until){L.cut.end=1;vnPush(G,`คอร์สลดราคาของค่าย ${L.cut.gym} จบแล้ว ${L.cut.resp==="none"?"เด็กบางส่วนเดินกลับมาสมัครที่ค่ายศิริชัย":"ครูค่ายนั้นบ่นว่าลดราคาไปก็ไม่ได้เด็กเพิ่มเท่าไหร่"}`);}
   if(G.ended||now<L.next)return;
   if(G.week>=49||(typeof rgTripSoon==="function"&&rgTripSoon(G,G.week+1))||(G.mail||[]).filter(m=>m.wk===G.week&&m.season===S).length>=3){L.next=now+1;return;}
-  const T=campTable(G).filter(c=>c.n>0),npc=T.filter(c=>!c.me);if(npc.length<3){L.next=now+4;return;}
+  const T=campTable(G).filter(c=>c.n>0),npc=T.filter(c=>!c.me&&!(L.quiet&&L.quiet[c.gym]));if(npc.length<3){L.next=now+4;return;}
   const r=mulberry32((G.seed||1)*29+now*131),pk=A=>A[Math.floor(r()*A.length)%A.length];
   L.next=now+6+Math.floor(r()*3);
   const meI=T.findIndex(c=>c.me),near=npc.filter(c=>meI<0||Math.abs(T.indexOf(c)-meI)<=3),star=c=>c.star?String(c.star.name).split(" ")[0]:"";
@@ -1717,8 +1726,13 @@ function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next
   M.push("feud","feud","board");
   const mv=pk(M);
   if(mv==="cut"){const P=near.filter(c=>["biz","flash"].includes(clPers(c.gym))),a=pk(P.length?P:near.length?near:npc);
+    const sm=npc.filter(c=>T.indexOf(c)>=Math.floor(T.length/2)&&c.gym!==GYM_TIGER&&c!==a&&L.ally[c.gym]!=="friend");
+    if(r()<.6&&sm.length>=2&&r()<.35){const b2=sm.filter(c=>c.gym!==a.gym),x=b2[0],y=b2[1]||a,nm=`${x.gym} กับค่าย ${y.gym}`;L.cut={gym:nm,until:now+8,resp:null,duo:1};L.cutAbs=now;
+      addMail(G,{kind:"camp",ev:"cut",gym:nm,cost:clPromo(G),from:"แม่ค้าตลาดเช้า",title:`ค่ายเล็กสองค่ายจับมือกันตัดราคา`,exp:G.week+2,
+        body:`ได้ข่าวมาจากตลาดจ้ะ ค่าย ${x.gym} กับค่าย ${y.gym} จับมือกันเปิดคอร์สลดราคาร่วมแปดสัปดาห์ เรียนค่ายไหนก็ได้ราคาเดียว ป้ายติดทั่วตลาดเลย เขาบอกว่าค่ายเล็กต้องรวมกันถึงจะสู้ค่ายศิริชัยได้`});
+      vnPush(G,`ค่าย ${x.gym} กับค่าย ${y.gym} จับมือกันตัดราคาค่าเรียน หวังสู้ค่ายศิริชัย`);return;}
     if(r()<.6){L.cut={gym:a.gym,until:now+8,resp:null};L.cutAbs=now;
-      addMail(G,{kind:"camp",ev:"cut",gym:a.gym,cost:clPromo(G),from:"ป้าศรี (ตลาด)",title:`ค่าย ${a.gym} เปิดคอร์สลดราคาแย่งเด็ก`,exp:G.week+2,
+      addMail(G,{kind:"camp",ev:"cut",gym:a.gym,cost:clPromo(G),from:"แม่ค้าตลาดเช้า",title:`ค่าย ${a.gym} เปิดคอร์สลดราคาแย่งเด็ก`,exp:G.week+2,
         body:`ได้ข่าวมาจากตลาดจ้ะ ค่าย ${a.gym} ติดป้ายลดค่าเรียนครึ่งราคาแปดสัปดาห์ ป้ายใหญ่ตั้งอยู่ตรงทางเข้าซอยค่ายเราเลย เด็ก ๆ บางคนเริ่มถามแล้วว่าที่นี่ลดด้วยไหม`});
       vnPush(G,`ค่าย ${a.gym} เปิดคอร์สลดราคาครึ่งหนึ่งแปดสัปดาห์ ป้ายตั้งอยู่ปากซอยค่ายศิริชัยพอดี`);}
     else{const i=T.indexOf(a),b=T[i>0&&!T[i-1].me?i-1:i+1<T.length&&!T[i+1].me?i+1:-1]||pk(npc.filter(c=>c!==a));
@@ -1733,6 +1747,7 @@ function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next
       body:`สวัสดีครับ ค่ายผมเล็ก เวทีพังมาสองเดือนยังไม่มีเงินซ่อม ${a.star?star(a)+"มีไฟต์สำคัญเดือนหน้า ":""}ขอส่งเด็กมาอาศัยเวทีกับคู่ซ้อมค่ายศิริชัยสักอาทิตย์ได้ไหมครับ ผมจะไม่ลืมบุญคุณ`});
     return;}
   if(mv==="board"){const P=npc.filter(c=>["flash","biz","family"].includes(clPers(c.gym))),a=pk(P.length?P:npc);vnPush(G,clT(CL_BOARD[clPers(a.gym)],a.gym,"",star(a)));return;}
+  if(clStoryNews(G,r))return;
   const fr=clFriends(G),foes=Object.keys(L.ally).filter(g=>L.ally[g]==="foe"&&npc.some(c=>c.gym===g)),last=npc[npc.length-1],x=r();
   if(fr.length&&x<.25){vnPush(G,`ค่าย ${pk(fr)} ส่งเด็กที่ล้นค่ายมาเรียนกับค่ายศิริชัย บอกว่า "ที่นั่นใจดี เคยช่วยเราไว้"`);return;}
   if(foes.length&&x<.45){vnPush(G,`ค่าย ${pk(foes)} ส่งนักมวยไปเป็นคู่ซ้อมให้ค่ายพยัคฆ์ทอง ลูกน้องเถ้าแก่เสือขับรถไปรับถึงหน้าค่าย`);return;}
@@ -1740,7 +1755,11 @@ function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next
   const a=pk(npc),i=T.indexOf(a),b=(T[i-1]&&!T[i-1].me?T[i-1]:T[i+1]&&!T[i+1].me?T[i+1]:null)||pk(npc.filter(c=>c!==a));
   if(b)vnPush(G,clT(CL_FEUD[clPers(a.gym)],a.gym,b.gym));}
 /* the manager's answer to a camp letter; "def" = the letter expired unanswered */
-function clAnswer(G,m,k){if(m.done)return true;if(m.ev==="inj"){if(!injCareGo(G,m,k==="def"?"rest":k))return false;m.done=true;return true;}const L=G.cl=G.cl||{ally:{}};L.ally=L.ally||{};
+function clAnswer(G,m,k){if(m.done)return true;
+  if(m.ev==="frn"){if(k==="yes"){G.frn={lv:0,stars:null,guests:[]};m.res="ตอบรับแล้ว · สร้างบ้านพักได้ที่ ค่าย ▸ อัปเกรด";vnPush(G,"สมาคมมวยไทยจังหวัดชวนค่ายศิริชัยเปิดคอร์สมวยไทยสำหรับชาวต่างชาติ");}
+    else{G.frnAskAbs=gameWeek(G)+10;m.res="ยังไม่รับตอนนี้ · สมาคมจะถามใหม่ภายหลัง";}m.done=true;return true;}
+  if(m.ev==="host"){if(!hostGo(G,m,k))return false;m.done=true;return true;}
+  if(m.ev==="vcut"){if(k==="ads"){if(G.cash<m.cost)return false;G.cash-=m.cost;(G.cl=G.cl||{ally:{}}).vads=1;m.res=`ลงโฆษณาแล้ว (${fmt(m.cost)}) · การจองไม่ตก`;}else m.res="ปล่อยไป · หกสัปดาห์นี้คนจองน้อยลง";m.done=true;return true;}if(m.ev==="inj"){if(!injCareGo(G,m,k==="def"?"rest":k))return false;m.done=true;return true;}const L=G.cl=G.cl||{ally:{}};L.ally=L.ally||{};
   if(m.ev==="cut"){if(k==="def")k="none";if(k==="promo"){if(G.cash<m.cost)return false;G.cash-=m.cost;G.rep+=.5;}
     if(L.cut&&L.cut.gym===m.gym)L.cut.resp=k;m.res=k==="match"?"ลดค่าเรียนสู้ 15% จนคอร์สเขาจบ":k==="promo"?`ทำโปรโมชั่นแล้ว (${fmt(m.cost)}) เด็กไม่ไหลไป`:"ไม่สนใจ เด็กบางส่วนไปลองที่นั่น";
     if(k==="promo")vnPush(G,`ค่ายศิริชัยตอบโต้ด้วยคลาสทดลองฟรีกับเสื้อค่าย เด็กในซอยกลับมาต่อแถวเหมือนเดิม`);}
@@ -1784,6 +1803,83 @@ function sgWeek(G){const g=sgOf(G);if(!g||g.done)return;const P=sgProgress(G);if
   G.log.push(`🎯 เป้าหมายฤดูสำเร็จ: ${SGOAL[g.k].n} · ${SGOAL[g.k].r}`);vnPush(G,`ค่ายศิริชัยทำเป้าปีนี้สำเร็จ: ${SGOAL[g.k].n} ครูแดงเลี้ยงข้าวเหนียวหมูปิ้งทั้งค่าย`);}
 const sgTrainMul=G=>{const b=G.sgBuff;return b&&b.season===(G.season||1)&&b.train?1+b.train:1;};
 const sgDem=G=>{const b=G.sgBuff;return b&&b.season===(G.season||1)&&b.dem?b.dem:0;};
+/* v1.91.268 (Man, spec §8 + foreigner-course-spec): "Sirichai Fight Camp Stay" — a guest house for foreign students.
+   Opened by a letter from the provincial association (year 2+, reputation 50+, camp Lv.2+). Three levels: ฿300k / ฿600k / ฿1M for 4 / 8 / 12 guests.
+   Guests pay ~3.5× a Thai student per week and stay 1–4 weeks; reviews (★) set how many come; high season is weeks 26–40. One heroine may help teach. */
+const FRN_LV=[null,{c:300000,cap:4,up:1500},{c:600000,cap:8,up:3000},{c:1000000,cap:12,up:4500}];
+const FRN_INTERP=3000,FRN_PER=800; /* per guest per week: food and room */
+const FRN_HELP={rin:"รินทำสไลด์ภาษาอังกฤษสอนทฤษฎีมวย นักเรียนจดตามกันยิกเลย",mali:"นักเรียนต่างชาติรุมถ่ายรูปกับมะลิ รีวิวบอกว่ารอยยิ้มเธอคือเหตุผลที่จะกลับมาอีก",
+  fah:"ฟ้าถ่ายคลิปนักเรียนต่างชาติโดนเตะล้มลงเน็ต ยอดวิวพุ่ง ค่ายดังไปถึงยุโรป",kati:"กะทิพูดอังกฤษตะกุกตะกัก \"sorry ka… kick!\" แต่ทุกคนเข้าใจและหัวเราะกันทั้งคลาส",
+  ploy:"พลอยสอนโหดจนนักเรียนบางคนร้องไห้ แต่รีวิวเขียนว่า \"life-changing\" กันทุกคน"};
+const FRN_GUEST=["หนุ่มสาย MMA ตัวใหญ่ท้ากะทิซ้อม แล้วโดนถีบล้มตั้งแต่สิบวินาทีแรก",
+  "วิศวกรเยอรมันจับเวลาทุกยกด้วยนาฬิกาจับเวลา จนรินต้องขอยืมไปดูข้อมูล",
+  "ยูทูบเบอร์ญี่ปุ่นบอกว่ามาเพราะเล่นเกมมวยไทยแล้วอยากเห็นของจริง",
+  "คู่รักแบ็กแพ็กเกอร์มาเพื่อลดน้ำหนัก กินส้มตำเผ็ดจนน้ำตาไหลทุกมื้อ",
+  "นักเรียนต่างชาติไหว้ครูครั้งแรก ผูกประเจียดแล้วถ่ายรูปไม่หยุด",
+  "นักเรียนต่างชาติหัดพูด \"สู้ ๆ\" แล้วตะโกนเชียร์ข้างเวทีเสียงดังกว่าคนไทย"];
+const frnOn=G=>!!G.frn;
+const frnCap=G=>G.frn&&G.frn.lv?FRN_LV[G.frn.lv].cap:0;
+const frnFee=G=>Math.round(studentFee(G)*3.5/100)*100;
+const frnHigh=G=>G.week>=26&&G.week<=40;
+const frnInterp=G=>G.kids&&kidsActive(G).includes("james")?0:FRN_INTERP;
+function frnStarsNow(G){const F=G.frn,hp=F.help&&G.F[F.help]&&G.F[F.help].camp==="player"&&!G.F[F.help].injury;
+  return clamp(2.2+clamp((G.camp&&G.camp.beauty)||0,0,10)*.12+(G.fac.kitchen||0)*.25+((G.fac.daeng||1)-1)*.2+(hp?.5:0)+(G.kids&&kidsActive(G).includes("james")?.3:0)-(G.cl&&G.cl.vcut&&gameWeek(G)<G.cl.vcut?.4:0),1,5);}
+function frnWeek(G){const now=gameWeek(G),S=G.season||1;G.wkFrn=0;
+  if(!G.frn){if(S>=2&&(G.rep||0)>=50&&campLevel(G)>=2&&!G.ended&&now>=(G.frnAskAbs||0)&&!(G.mail||[]).some(m=>m.ev==="frn"&&!m.done)){G.frnAskAbs=now+999;
+      addMail(G,{kind:"camp",ev:"frn",from:"สมาคมมวยไทยจังหวัด",title:"ชวนเปิดคอร์สมวยไทยสำหรับชาวต่างชาติ",exp:G.week+3,
+        body:"เรียนผู้จัดการค่ายศิริชัย ทางสมาคมเห็นคลิปงานเปิดเวทีให้นักท่องเที่ยวขึ้นซ้อมของค่ายที่มีคนแชร์กันมาก ช่วงนี้มีชาวต่างชาติถามหาค่ายที่สอนมวยไทยแบบอยู่กินในค่ายหลายสัปดาห์ สมาคมอยากชวนค่ายศิริชัยเปิดคอร์สนี้ ถ้าสนใจ ต้องสร้างบ้านพักนักเรียนต่างชาติก่อน (เริ่ม ฿300,000)"});}
+    return;}
+  const F=G.frn;if(!F.lv)return;const cap=frnCap(G);F.guests=(F.guests||[]).filter(g=>g>0);
+  const st=frnStarsNow(G);F.stars=Math.round((F.stars==null?st:F.stars*.7+st*.3)*100)/100;
+  const free=cap-F.guests.length,want=Math.max(0,(F.stars-1.5)*.35*F.lv*(frnHigh(G)?2:1)*(G.cl&&G.cl.vcut&&now<G.cl.vcut&&!G.cl.vads?.6:1));
+  let n=Math.min(free,Math.floor(want)+(Math.random()<want%1?1:0));for(let i=0;i<n;i++)F.guests.push(1+Math.floor(Math.random()*4));
+  if(n&&Math.random()<.3)vnPush(G,FRN_GUEST[Math.floor(Math.random()*FRN_GUEST.length)]);
+  const hp=F.help&&G.F[F.help]&&G.F[F.help].camp==="player"&&!G.F[F.help].injury?G.F[F.help]:null;
+  const inc=Math.round(F.guests.length*frnFee(G)*(hp?1.1:1)),cost=FRN_LV[F.lv].up+frnInterp(G)+F.guests.length*FRN_PER;
+  G.cash+=inc-cost;G.wkFrn=inc-cost;F.tot=(F.tot||0)+inc-cost;F.served=(F.served||0)+n;
+  if(hp){hp.fatigue=clamp(hp.fatigue+6,0,100);hp.morale=clamp(hp.morale+1,0,100);if(n&&Math.random()<.35)vnPush(G,FRN_HELP[hp.id]||`${hp.name}ช่วยสอนนักเรียนต่างชาติ`);}
+  if(F.stars>=4.5&&n)F.intl=(F.intl||0)+1;
+  F.guests=F.guests.map(g=>g-1);}
+function frnBuild(G){const F=G.frn;if(!F||F.lv>=3)return false;const L=FRN_LV[F.lv+1];if(G.cash<L.c)return false;G.cash-=L.c;F.lv++;
+  G.log.push(`สร้างบ้านพักนักเรียนต่างชาติ ระดับ ${F.lv} (รับได้ ${L.cap} คน)`);vnPush(G,F.lv===1?"ค่ายศิริชัยเปิดบ้านพักนักเรียนต่างชาติหลังแรกในตำบล ชาวบ้านมามุงดูฝรั่งหัดไหว้ครู":`บ้านพักนักเรียนต่างชาติของค่ายศิริชัยขยายเป็น ${L.cap} ห้อง`);return true;}
+
+/* v1.91.268 (Man, spec §9): once a year (from year 2) the village head asks the camp to host something for the community */
+const HOST={fair:{n:"เป็นเจ้าภาพงานวัดประจำปี",c:30000,rep:1,dem:2,merit:3},
+  edu:{n:"ตั้งทุนการศึกษาเด็กในตำบล",c:60000,rep:2,dem:3,merit:5},
+  ring:{n:"สร้างศาลาเวทีมวยให้โรงเรียน",c:100000,rep:3,dem:4,merit:8}};
+const hostDem=G=>{const h=G.hostBuff;return h&&h.season===(G.season||1)?h.dem:0;};
+function hostWeek(G){const S=G.season||1;if(S<2||G.ended||G.week<8||G.week>40||(G.hostAsk||{})[S])return;
+  if((G.mail||[]).filter(m=>m.wk===G.week&&m.season===S).length>=3)return;
+  (G.hostAsk=G.hostAsk||{})[S]=1;
+  addMail(G,{kind:"camp",ev:"host",from:"ผู้ใหญ่บ้าน",title:"ชวนค่ายช่วยงานของตำบลปีนี้",exp:G.week+4,
+    body:"ปีนี้ค่ายศิริชัยมีชื่อเสียงขึ้นเยอะ ชาวบ้านภูมิใจกันมาก ผมเลยอยากชวนค่ายมาเป็นเจ้าภาพงานของตำบลสักงาน จะงานวัด ทุนการศึกษาเด็ก หรือศาลาเวทีมวยให้โรงเรียนก็ได้ ถ้าปีนี้ไม่สะดวกก็ไม่เป็นไรนะ"});}
+function hostGo(G,m,k){if(k==="def"||k==="no"){m.res="ปีนี้ยังไม่ได้เป็นเจ้าภาพ";return true;}const H=HOST[k];if(!H)return false;if(G.cash<H.c)return false;
+  G.cash-=H.c;G.rep+=H.rep;G.hostBuff={season:G.season||1,dem:H.dem,k};try{if(typeof ghAdd==="function")ghAdd(G,H.merit);}catch(e){}
+  for(const f of roster(G))f.morale=clamp(f.morale+3,0,100);
+  m.res=`${H.n} (${fmt(H.c)}) · ชื่อเสียง +${H.rep} · คนอยากเรียน +${H.dem} ทั้งปีนี้`;G.log.push(m.res);
+  vnPush(G,k==="fair"?"งานวัดปีนี้ค่ายศิริชัยเป็นเจ้าภาพ จัดมวยเด็กโชว์หน้าเวทีลิเก คนแน่นวัดจนรถติดถึงตลาด":k==="edu"?"ค่ายศิริชัยมอบทุนการศึกษาเด็กในตำบล ผู้ปกครองหลายบ้านพาลูกมาสมัครเรียนมวยต่อ":"ศาลาเวทีมวยหลังใหม่ของโรงเรียนประจำตำบลเปิดแล้ว ป้ายหน้าศาลาเขียนว่า \"ค่ายศิริชัยสร้างให้\"");return true;}
+
+/* v1.91.268 (Man, spec §5): rival camps talk about us when our fighter beats one of theirs; Golden Tiger after Naka cut its money; Vector's online course */
+const CL_BEAT={old:"ครูใหญ่ค่าย {g} บอกว่า{w}ชนะลูกค่ายเขาเพราะดวง \"ปีหน้าเจอกันใหม่\"",flash:"ค่าย {g} ไลฟ์ท้าค่ายศิริชัยรีแมตช์ หลัง{w}ชนะ{l}",
+  family:"แม่ครัวค่าย {g} ส่งแกงส้มมาแสดงความยินดีกับ{w} แต่ฝากบอกว่า \"ครั้งหน้าไม่ยอมแล้ว\"",biz:"ค่าย {g} ประกาศจ้างครูเพิ่มสองคน หลัง{l}แพ้{w}"};
+function clBeat(G,w,l){try{const g=gymOf(l);if(!g||g===GYM_TIGER||(G.season||1)<2)return;const L=G.cl=G.cl||{ally:{}},now=gameWeek(G);L.heat=L.heat||{};L.heat[g]=(L.heat[g]||0)+1;if(L.beatAbs&&now-L.beatAbs<4)return;if(Math.random()>.35)return;
+  L.beatAbs=now;vnPush(G,clT(CL_BEAT[clPers(g)],g).split("{g}").join(g).split("{w}").join(w.name).split("{l}").join(l.name));}catch(e){}}
+const CL_TIGER_LATE=["ค่ายพยัคฆ์ทองติดป้ายลดค่าเรียนลงอีกรอบ ทั้งที่ป้ายเดิมยังไม่ทันซีด",
+  "เถ้าแก่เสือขับรถสีทองคันเดิมผ่านตลาด คนแซวกันว่า \"รถทองยังอยู่ แต่น้ำมันเต็มถังไหม\"",
+  "ค่ายพยัคฆ์ทองประกาศทางวิทยุว่าปีนี้จะทวงเข็มขัดคืนจากค่ายศิริชัยให้ได้",
+  "ร้านในค่ายพยัคฆ์ทองลดราคาเสื้อค่ายครึ่งราคา หัวหน้าค่ายเวกเตอร์บอกว่า \"เมื่อก่อนใช้เงินแทนสมอง ตอนนี้ไม่มีทั้งสองอย่าง\""];
+const CL_VECTOR=["ค่ายเวกเตอร์เปิดคอร์สมวยไทยออนไลน์ มีคนต่างชาติสมัครเป็นร้อย ครูแดงบอกว่า \"ต่อยผ่านจอไม่เจ็บหรอก\"",
+  "ค่ายเวกเตอร์ท้าจัดไฟต์โชว์ติดเซนเซอร์วัดแรงเตะ ถ่ายทอดสดทางเน็ต",
+  "หัวหน้าค่ายเวกเตอร์บอกนักข่าวว่าค่ายพยัคฆ์ทอง \"ใช้เงินแทนสมอง\""];
+function clStoryNews(G,r){const tl=G.flags&&G.flags.tgEnd,vx=(G.season||1)>=5,x=r();
+  if(tl&&x<.3){vnPush(G,CL_TIGER_LATE[Math.floor(r()*CL_TIGER_LATE.length)%CL_TIGER_LATE.length]);return true;}
+  if(vx&&x<.5){const L=G.cl,now=gameWeek(G);
+    if(G.frn&&G.frn.lv&&!(L.vcut>now)&&(!L.vcutAbs||now-L.vcutAbs>=26)&&r()<.5){L.vcut=now+6;L.vcutAbs=now;L.vads=0;
+      addMail(G,{kind:"camp",ev:"vcut",gym:"เวกเตอร์",from:"บ้านพักนักเรียนต่างชาติ",title:"ค่ายเวกเตอร์ดึงนักเรียนต่างชาติ",exp:G.week+2,cost:20000,
+        body:"ค่ายเวกเตอร์เปิดคอร์สออนไลน์พร้อมแพ็กเกจที่พักราคาถูก รีวิวในแพลตฟอร์มท่องเที่ยวถูกดันขึ้นไปอยู่บนเรา หกสัปดาห์นี้นักเรียนต่างชาติจะจองน้อยลง ถ้าลงโฆษณาบนแพลตฟอร์มท่องเที่ยวจะกันไว้ได้"});
+      vnPush(G,"ค่ายเวกเตอร์เปิดแพ็กเกจมวยไทยออนไลน์พร้อมที่พัก แย่งนักเรียนต่างชาติจากค่ายในจังหวัด");return true;}
+    vnPush(G,CL_VECTOR[Math.floor(r()*CL_VECTOR.length)%CL_VECTOR.length]);return true;}
+  return false;}
 function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduce((n,k)=>n+(KIDS[k].rep||0),0);if(r)G.rep+=r;}if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac.shop)))merchWeek(G);{const A=repFloor(G);if(G.rep>A)G.rep=A+(G.rep-A)*(.96+(G.fac.hall||0)*.01);}repTierCheck(G);if(G.sponsorWk)G.cash+=G.sponsorWk;if(dreamDone(G,"mali"))G.cash+=1500;
   if(ytKey(G)==="sponsor"&&G.yt.acc&&G.week<=40)G.cash+=2000;if(ytKey(G)==="tourist")for(const f of roster(G))f.fatigue=clamp(f.fatigue+1,0,100); /* v1.88 yearly themes */
   if(heatOn(G)&&!coolRoom(G)){for(const f of roster(G))f.fatigue=clamp(f.fatigue+3,0,100);} /* v1.91.217 El Niño */
@@ -1792,7 +1888,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   const before=rankSnapshot(G);
   simNPCWeek(G);
   const after=rankSnapshot(G);G.rankMove={A:{},B:{}};
-  try{campTick(G);vnSeason(G);}catch(e){}try{campLifeWeek(G);}catch(e){}try{injCareWeek(G);}catch(e){}try{sgWeek(G);}catch(e){}
+  try{campTick(G);vnSeason(G);}catch(e){}try{campLifeWeek(G);}catch(e){}try{injCareWeek(G);}catch(e){}try{sgWeek(G);}catch(e){}try{frnWeek(G);}catch(e){}try{hostWeek(G);}catch(e){}
   for(const d of ["A","B"])for(const id in after[d]){const b=before[d][id];if(b)G.rankMove[d][id]=b-after[d][id];}
   for(const f of roster(G)){f.morale=clamp(f.morale+G.fac.dorm*1.5,0,100);f.trust=clamp(f.trust+G.fac.dorm*.3,0,100);}
   const inc=classIncome(G),up=upkeep(G),wg=wages(G);
@@ -1807,7 +1903,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   grantDecorUnlocks(G);checkCampAwards(G);
   G.lastReport={heartUp:(()=>{const m={};for(const x of G.heartNews||[])m[x.id]=x;G.heartNews=[];return Object.values(m);})(),tierUp:(G.tierNews||[]).filter(x=>x.week===G.week),prog,week:G.week,inc,up,wg,debtPay,students:students(G),rank:after,move:G.rankMove,stage:stageOf(G.week),cash:G.cash,log:[...G.log],gains:roster(G).map(f=>({id:f.id,name:f.name,gains:{...f.gains},fatigue:f.fatigue,injury:f.injury,xp:f.xpGain||0,lvl:f.lvl,preset:f.plan.preset}))};
   stageTransition(G);
-  {const pv=G.history.length?G.history[G.history.length-1].cash:60000,sp=G.sponsorWk||0;G.history.push({w:G.week,season:G.season||1,cash:Math.round(G.cash),rep:+G.rep.toFixed(1),inc,up,wg,debt:debtPay,sponsor:sp,fight:G.wkFight||0,...(G.merch?{mr:Math.round(G.merch.wk.rev||0),mc:Math.round(G.merch.wk.cost||0),ms:Math.round(G.merch.wk.shop||0)}:{}),oth:Math.round(G.cash-pv-(inc+sp-up-wg-debtPay)-(G.wkFight||0))});G.wkFight=0;if(G.merch)G.merch.wk={rev:0,cost:0,shop:0};}
+  {const pv=G.history.length?G.history[G.history.length-1].cash:60000,sp=G.sponsorWk||0;G.history.push({w:G.week,season:G.season||1,cash:Math.round(G.cash),rep:+G.rep.toFixed(1),inc,up,wg,debt:debtPay,sponsor:sp,fight:G.wkFight||0,...(G.merch?{mr:Math.round(G.merch.wk.rev||0),mc:Math.round(G.merch.wk.cost||0),ms:Math.round(G.merch.wk.shop||0)}:{}),frn:G.wkFrn||0,oth:Math.round(G.cash-pv-(inc+sp-up-wg-debtPay)-(G.wkFight||0)-(G.wkFrn||0))});G.wkFrn=0;G.wkFight=0;if(G.merch)G.merch.wk={rev:0,cost:0,shop:0};}
   if((G.negWeeks>=4&&G.cash<-10000)||G.cash<-40000){
     /* v1.91.224 (Man): easy mode never ends in bankruptcy — Kru Daeng talks the creditors round: the shortfall joins the camp debt (5,000 a month as usual) and the camp restarts with a small float */
     if(G.diff==="easy"){const roll=Math.round((5000-G.cash)/100)*100;G.debt=(G.debt||0)+roll;G.cash=5000;G.negWeeks=0;G.easyBail=(G.easyBail||0)+1;

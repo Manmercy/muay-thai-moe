@@ -8,6 +8,8 @@ const spriteFile=(name)=>name+(REGIONAL_SPRITE_IDS.has(name.split("_")[0])?".png
 function preloadCore(){/* v1.87: the title only needs Kati — the rest arrives with the save that uses it */img("kati_sheet.webp");}
 // sprite rows in sheets (4 frames each): 0 idle,1 guard,2 step,3 punch,4 knee/kick,5 victory
 const ROW={idle:0,guard:1,walk:2,punch:3,knee:4,win:5};
+/* v1.91.268: coaches with their own art (Man draws them). Add a key here once a/staff_<key>_sheet.webp (512×768, 4×6 cells of 128) is in the folder; until then the coach keeps the generated sprite. */
+const STAFF_ART=[];
 const PRESET_ROW={balanced:"cycle",punch:"punch",kick:"knee",knee:"knee",elbow:"punch",defense:"guard",cond:"walk",prep:"guard",rest:"idle"};
 const CELL=128;
 
@@ -523,7 +525,7 @@ function mountCanvases(){
   document.querySelectorAll("canvas[data-staff]").forEach(cv=>{const x=cv.getContext("2d");const pf={id:"staff_"+cv.dataset.staff,canon:false};const ph=hashStr(pf.id)%2000;
     LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);const row=Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
       x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.26,cv.height*.035,0,0,7);x.fill();
-      drawFrame(x,sheetFor(pf),ROW[row],fr,cv.width/2,cv.height*.95,cv.height*.95,false);});});
+      const own=STAFF_ART.includes(cv.dataset.staff)?img("staff_"+cv.dataset.staff+"_sheet.webp"):null;drawFrame(x,own&&own.complete&&own.naturalWidth?own:sheetFor(pf),ROW[row],fr,cv.width/2,cv.height*.95,cv.height*.95,false);});});
   document.querySelectorAll("canvas[data-chibi]").forEach(cv=>{const x=cv.getContext("2d");const key=cv.dataset.chibi;
     LOOPS.add(t=>{if(!cv.isConnected)return;const look=key==="coach"?COACH_LOOK:key==="player"?(G?G.avatar:UI.creator):UI.creator;if(!look)return;
       x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=false;const fr={dy:Math.floor(t/400)%2,blink:Math.floor(t/150)%24===0};

@@ -242,6 +242,8 @@ function mailWeekly(G){G.mail=G.mail||[];if(typeof thiefMail==="function"){thief
   for(const q of ["rooster","cow"])if(G.mailSeen[q]&&G.runawayNext[q]==null){const first=G.mail.find(m=>m.q===q&&!m.repeat);G.runawayNext[q]=first?.expAbs!=null?first.expAbs+1:gameWeek(G)+2;}
   if(G.week>=5&&G.week<=48)for(const q of ["rooster","cow"]){
     if(!G.mailSeen[q]||gameWeek(G)<G.runawayNext[q]||G.mail.some(m=>m.q===q&&!m.done&&!m.expired))continue;
+    /* v1.91.271 (playtest): at most one escaped-animal letter a week, and none in a week that already brought two quest letters (belt weeks) — it simply comes next week */
+    {const qw=G.mail.filter(m=>m.kind==="quest"&&m.wk===G.week&&(m.season||1)===(G.season||1));if(qw.length>=2||qw.some(m=>m.q==="rooster"||m.q==="cow"))continue;}
     const cow=q==="cow",year=G.season||1;
     const k=cow?(year>=4?"bull3":"bull2"):(year>=4?"rooster5":"rooster3");
     G.runawayNext[q]=gameWeek(G)+3;
@@ -374,7 +376,7 @@ function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upke
    <p class="meta">${why} · Upkeep grows with each upgrade · Fight purses and events are counted when they happen</p>
    ${G.merch?merchMonthHTML(G):""}
    <h3>Last 4 weeks</h3>${R.length?R.map(h=>`<details class="cfw"><summary><span>Week ${h.w}${h.fight?" · fight purse":""}</span><b class="num ${h.d<0?"negt":"post"}">${h.d<0?"−":"+"}${fmt(Math.abs(Math.round(h.d)))}</b></summary>
-     ${row("Tuition",h.inc)}${row("Sponsor",h.sponsor||0)}${row("Fight purses",h.fight||0)}${row("Camp upkeep",-(h.up||0))}${row("Wages",-(h.wg||0))}${row("Debt payment",-(h.debt||0))}${row("Merch sales",h.mr||0)}${row("Merch production",-(h.mc||0))}${row("Events, upgrades and other",(h.oth||0)-(h.mr||0)+(h.mc||0))}</details>`).join(""):`<p class="meta">No history yet. Finish your first week to see entries</p>`}`;}
+     ${row("Tuition",h.inc)}${row("Sponsor",h.sponsor||0)}${row("Fight purses",h.fight||0)}${row("Camp upkeep",-(h.up||0))}${row("Wages",-(h.wg||0))}${row("Debt payment",-(h.debt||0))}${row("Merch sales",h.mr||0)}${h.frn?row("Foreign students (net)",h.frn):""}${row("Merch production",-(h.mc||0))}${row("Events, upgrades and other",(h.oth||0)-(h.mr||0)+(h.mc||0))}</details>`).join(""):`<p class="meta">No history yet. Finish your first week to see entries</p>`}`;}
 function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),pv=[...S].reverse().find(([n])=>r>=n);const lo=pv?pv[0]:0,hi=nx?nx[0]:Math.max(lo+1,r);
   return `<h2>Camp fame <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`${(nx[0]-r).toFixed(1)} more to unlock: ${nx[1]}`:"Everything unlocked"}</span></div>
     <div class="gauge" role="img" aria-label="Fame ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
@@ -1520,9 +1522,12 @@ function loyPreload(){if(loyPreload.done)return;loyPreload.done=1;try{
 function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||"")}</p>`;if(m.expired)return "";
   const s=STAFF[m.sk],O=m.ev==="cut"?[["match","Cut our fees 15% until their course ends"],["promo",`Run a free-trial-class promotion ${fmt(m.cost)}`],["none","Ignore it (fewer new sign-ups for a while)"]]
    :m.ev==="inj"?(G.F[m.fid]&&G.F[m.fid].injury?[["physio",`Private physio clinic ${fmt(m.cost)} · heals faster by ${Math.round(injPct(G.F[m.fid],"physio")*100)}%`],["massage",`Thai massage ${injMassageCost(G)?" "+fmt(injMassageCost(G)):" (Auntie Chan does it free)"} · heals 20% faster`],["rest","Rest at the camp (free)"]]:[["rest","Noted"]])
+   :m.ev==="frn"?[["yes","Yes — let's open it"],["no","Not ready yet"]]
+   :m.ev==="host"?[...Object.entries(HOST).map(([k,H])=>[k,`${H.n} ${fmt(H.c)} · Reputation +${H.rep} · class demand +${H.dem}`]),["no","Not this year"]]
+   :m.ev==="vcut"?[["ads",`Advertise on travel platforms ${fmt(m.cost)}`],["none","Let it go"]]
    :m.ev==="poach"?[["keep",`Keep him with a +30% raise (${fmt(s?Math.round(staffWage(G,m.sk)*.3/100)*100:0)}/wk)`],["let",`Let him go, get back ${fmt(m.amt)}`]]
    :[["help","Help them (fatigue +4 · rep +1 · a friendly camp)"],["no","Refuse"]];
-  return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${(k==="promo"||k==="physio")&&G.cash<m.cost?"disabled":""}>${t}</button>`).join("")}</div>`;}
+  return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${((k==="promo"||k==="physio"||k==="ads")&&G.cash<m.cost)||(m.ev==="host"&&HOST[k]&&G.cash<HOST[k].c)?"disabled":""}>${t}</button>`).join("")}</div>`;}
 function evMailAct(m){loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
     return has?(f.camp==="player"?`<p class="meta center">Dress received</p><button class="btn" data-act="loydresswear" data-v="${f.id}">${f.outfit==="loy"?"Wearing":`Dress ${esc(f.name)}`}</button>`:`<p class="meta center">Dress received · can be worn once ${esc(f.name)} joins the camp</p>`)
       :`<button class="btn primary" data-act="loydress1" data-v="${m.id}">Claim Thai dress: ${esc(f.name)}</button>`;}

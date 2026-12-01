@@ -242,6 +242,8 @@ function mailWeekly(G){G.mail=G.mail||[];if(typeof thiefMail==="function"){thief
   for(const q of ["rooster","cow"])if(G.mailSeen[q]&&G.runawayNext[q]==null){const first=G.mail.find(m=>m.q===q&&!m.repeat);G.runawayNext[q]=first?.expAbs!=null?first.expAbs+1:gameWeek(G)+2;}
   if(G.week>=5&&G.week<=48)for(const q of ["rooster","cow"]){
     if(!G.mailSeen[q]||gameWeek(G)<G.runawayNext[q]||G.mail.some(m=>m.q===q&&!m.done&&!m.expired))continue;
+    /* v1.91.271 (playtest): at most one escaped-animal letter a week, and none in a week that already brought three quest letters (belt weeks) — it simply comes next week */
+    {const qw=G.mail.filter(m=>m.kind==="quest"&&m.wk===G.week&&(m.season||1)===(G.season||1));if(qw.length>=3||qw.some(m=>m.q==="rooster"||m.q==="cow"))continue;}
     const cow=q==="cow",year=G.season||1;
     const k=cow?(year>=4?"bull3":"bull2"):(year>=4?"rooster5":"rooster3");
     G.runawayNext[q]=gameWeek(G)+3;
@@ -374,7 +376,7 @@ function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upke
    <p class="meta">${why} · ค่าดูแลเพิ่มตามจำนวนอัปเกรด · ค่าตัวไฟต์และกิจกรรมคิดตอนเกิดขึ้นจริง</p>
    ${G.merch?merchMonthHTML(G):""}
    <h3>ย้อนดู 4 สัปดาห์ล่าสุด</h3>${R.length?R.map(h=>`<details class="cfw"><summary><span>สัปดาห์ ${h.w}${h.fight?" · มีค่าตัวไฟต์":""}</span><b class="num ${h.d<0?"negt":"post"}">${h.d<0?"−":"+"}${fmt(Math.abs(Math.round(h.d)))}</b></summary>
-     ${row("ค่าเรียน",h.inc)}${row("ผู้สนับสนุน",h.sponsor||0)}${row("ค่าตัวไฟต์",h.fight||0)}${row("ค่าดูแลค่าย",-(h.up||0))}${row("ค่าจ้าง",-(h.wg||0))}${row("ผ่อนหนี้",-(h.debt||0))}${row("ขายสินค้าค่าย",h.mr||0)}${row("ผลิตสินค้าค่าย",-(h.mc||0))}${row("กิจกรรม อัปเกรด และอื่น ๆ",(h.oth||0)-(h.mr||0)+(h.mc||0))}</details>`).join(""):`<p class="meta">ยังไม่มีประวัติ จบสัปดาห์แรกแล้วจะเห็นรายการ</p>`}`;}
+     ${row("ค่าเรียน",h.inc)}${row("ผู้สนับสนุน",h.sponsor||0)}${row("ค่าตัวไฟต์",h.fight||0)}${row("ค่าดูแลค่าย",-(h.up||0))}${row("ค่าจ้าง",-(h.wg||0))}${row("ผ่อนหนี้",-(h.debt||0))}${row("ขายสินค้าค่าย",h.mr||0)}${h.frn?row("นักเรียนต่างชาติ (สุทธิ)",h.frn):""}${row("ผลิตสินค้าค่าย",-(h.mc||0))}${row("กิจกรรม อัปเกรด และอื่น ๆ",(h.oth||0)-(h.mr||0)+(h.mc||0))}</details>`).join(""):`<p class="meta">ยังไม่มีประวัติ จบสัปดาห์แรกแล้วจะเห็นรายการ</p>`}`;}
 function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),pv=[...S].reverse().find(([n])=>r>=n);const lo=pv?pv[0]:0,hi=nx?nx[0]:Math.max(lo+1,r);
   return `<h2>ชื่อเสียงค่าย <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`อีก ${(nx[0]-r).toFixed(1)} ปลดล็อก: ${nx[1]}`:"ปลดล็อกครบทุกขั้นแล้ว"}</span></div>
     <div class="gauge" role="img" aria-label="ชื่อเสียง ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
@@ -1520,9 +1522,12 @@ function loyPreload(){if(loyPreload.done)return;loyPreload.done=1;try{
 function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||"")}</p>`;if(m.expired)return "";
   const s=STAFF[m.sk],O=m.ev==="cut"?[["match","ลดค่าเรียนสู้ 15% จนคอร์สเขาจบ"],["promo",`ทำโปรโมชั่นคลาสทดลองฟรี ${fmt(m.cost)}`],["none","ไม่สนใจ (เด็กสมัครใหม่ลดลงช่วงนี้)"]]
    :m.ev==="inj"?(G.F[m.fid]&&G.F[m.fid].injury?[["physio",`คลินิกกายภาพเอกชน ${fmt(m.cost)} · หายเร็วขึ้น ${Math.round(injPct(G.F[m.fid],"physio")*100)}%`],["massage",`หมอนวดแผนไทย${injMassageCost(G)?" "+fmt(injMassageCost(G)):" (ป้าจันทร์ นวดให้ฟรี)"} · หายเร็วขึ้น 20%`],["rest","พักที่ค่าย (ฟรี)"]]:[["rest","รับทราบ"]])
+   :m.ev==="frn"?[["yes","สนใจ เปิดคอร์ส"],["no","ยังไม่พร้อม"]]
+   :m.ev==="host"?[...Object.entries(HOST).map(([k,H])=>[k,`${H.n} ${fmt(H.c)} · ชื่อเสียง +${H.rep} · คนอยากเรียน +${H.dem}`]),["no","ปีนี้ขอผ่าน"]]
+   :m.ev==="vcut"?[["ads",`ลงโฆษณาบนแพลตฟอร์มท่องเที่ยว ${fmt(m.cost)}`],["none","ปล่อยไป"]]
    :m.ev==="poach"?[["keep",`ขึ้นเงินเดือนรั้งไว้ +30% (${fmt(s?Math.round(staffWage(G,m.sk)*.3/100)*100:0)}/สัปดาห์)`],["let",`ปล่อยไป รับค่าตัวคืน ${fmt(m.amt)}`]]
    :[["help","ไปช่วย (นักมวยเหนื่อย +4 · ชื่อเสียง +1 · ได้ค่ายเพื่อน)"],["no","ปฏิเสธ"]];
-  return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${(k==="promo"||k==="physio")&&G.cash<m.cost?"disabled":""}>${t}</button>`).join("")}</div>`;}
+  return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${((k==="promo"||k==="physio"||k==="ads")&&G.cash<m.cost)||(m.ev==="host"&&HOST[k]&&G.cash<HOST[k].c)?"disabled":""}>${t}</button>`).join("")}</div>`;}
 function evMailAct(m){loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
     return has?(f.camp==="player"?`<p class="meta center">รับชุดแล้ว</p><button class="btn" data-act="loydresswear" data-v="${f.id}">${f.outfit==="loy"?"ใส่อยู่":`ใส่ชุดนี้ให้${esc(f.name)}`}</button>`:`<p class="meta center">รับชุดแล้ว · ใส่ได้เมื่อ${esc(f.name)}เข้าค่าย</p>`)
       :`<button class="btn primary" data-act="loydress1" data-v="${m.id}">รับชุดไทยของ${esc(f.name)}</button>`;}
