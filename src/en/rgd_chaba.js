@@ -118,7 +118,7 @@ rgdRegister(c,{
    N("Officials, the MC, reporters — everyone asks the same thing: 'Tired?' Chaba answers 'no' every time."),
    N("When everyone's gone and only you remain, Chaba still says nothing."),
    {n:"nar",t:"What do you do?",choice:[
-    C("Don't ask. Just sit down and undo her hand wraps",4,[N("You unwind her left hand wrap slowly, round after round. Chaba looks at her own swollen red hand."),S("sad","…Tired."),N("One word, the quietest you've ever heard."),S("sad","Ten years I never said it… Mum didn't, so I didn't.")]),
+    C("Don't ask. Just sit down and undo her hand wraps",4,[N("You unwind her left hand wrap slowly, round after round. Chaba looks at her own swollen red hand."),S("sad","…Tired."),N("One word, the quietest you've ever heard."),S("sad","Over ten years I never said it… Mum didn't, so I didn't.")]),
     C("\"Today nobody needs an answer anymore\"",4,[S("sad","…Then, tired."),S("sad","Tired since I was thirteen… never told anyone.")])]},
    N("Chaba falls asleep on your shoulder in the locker room, her right hand wrap still half on."),
    S("flustered","(waking) …I fell asleep? Don't tell anyone.")]},

@@ -693,7 +693,7 @@ function rgGala(G){const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),
  {n:"chaba",f:"happy",l:"casual",t:"…I came to fight, not to talk."},
  {n:"nar",t:"The room goes silent for three seconds, then the MC hurriedly calls for applause."},
  {n:"nar",t:"Once the opening is over, the four champions step down from the stage and head straight for Sirichai's table.",choice:[
-   {t:"Greet Baibua first",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"The real manager of Sirichai Camp… I watch your camp's fight lives every single time."}]},
+   {t:"Greet Baibua first",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"The real Sirichai manager… a small camp like my father's, and you made it here. I've wanted to know for ages how you did it, jao."}]},
    {t:"Greet Tabtim first",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"Manager! Tabtim recognises you! Your camp's lives are so much fun!"}]},
    {t:"Greet Alicia first",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh, the camp everyone talks about. You look more ordinary than in the clips. …That's a compliment."}]},
    {t:"Greet Chaba first",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…Chaba."},{n:"nar",t:"Chaba nods once, then stays standing there longer than she needs to."}]}]},
@@ -702,6 +702,9 @@ function rgGala(G){const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),
  ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"You're the one who read a fourteen-page contract before signing, right? That clip got more views than my fight clips."},{n:"rin",f:"happy",l:"casual",t:"Of course I read it. The small print at the end of a contract is usually the most expensive part."}]),
  ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"Big sis Chaba!! It's you, isn't it! It's Mali! Little Mali from Chaiya!"},{n:"chaba",f:"happy",l:"casual",t:"…Wrong person."},
    {n:"nar",t:"Chaba turns and walks off, but Mali catches her ears turning red all the way down her neck."},{n:"mali",f:"sad",l:"casual",t:"…It's not the wrong person. Mali remembers."}]),
+ {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:krit"}],t:"Before the four champions head back to their tables, a man in a beige suit leans in to whisper in Alicia's ear and holds out his phone."},
+ {n:"alicia",f:"pout",l:"casual",t:"…Excuse me."},
+ {n:"nar",show:[],t:"Alicia glances at the manager once, her eyes colder than a moment ago, and leaves the room with the man."},
  ...rgIf(fah,[{n:"fah",f:"pout",l:"casual",t:"Wait! Baibua has Kati, Tabtim has Ploy, Alicia has Rin, Chaba has Mali… and Fah?! Why doesn't Fah get a single style sibling!"},
    {n:"coach",t:"Then give your style a name yourself."}]),
  ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"all four champions")}]:[]),
@@ -713,9 +716,9 @@ function rgGala(G){const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),
  {fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{n:"coach",t:"Right, back to training. Sixteen belts don't come from looking sharp in a suit."}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
- north:["You got the green envelope too, Manager… Clause fourteen point three. I tripped over it as well.","When Vector came to buy my camp, their contract had a clause just like this. Exactly the same wording."],
+ north:["You got the green envelope too, Manager… Clause fourteen point three. I tripped over it as well.","Vector sent me a contract early this year, inviting me to train in Bangkok. It had a clause like this too — word for word, jao."],
  isan:["Manager! Did you get a green envelope too? Tabtim couldn't finish it, but my little brother studies law and he says clause fourteen is weird.","And guess what! Vector sent Tabtim a contract at the start of the year, and it had the exact same clause!"],
- central:["Has the green-gold envelope reached you yet? My manager says sign it, but I've read clause 14.3…","I know that sentence. Vector sent me an offer before the tour, and it uses the same words, letter for letter."],
+ central:["Has the green-and-gold envelope arrived? Mr. Krit used to tell me to sign things like this without reading. But I read clause 14.3…","I know that sentence. Vector sent me an offer before the tour, and it uses the same words, letter for letter."],
  south:["…The green envelope came, didn't it.","Vector sent me a contract before the tour. Same clause, same words. …That's no coincidence."]};
 function rgCup1(G,r){const cid=RG_CID[r],rin=rgIn(G,"rin"),R=G.region,L=RG_C1_CALL[r];return [
  {n:"nar",bg:"camp",t:"A sealed green-gold envelope arrives at the camp, the naga crest pressed in wax at its centre."},
@@ -820,7 +823,7 @@ RG_ARRIVE.isan=(G,D)=>{const top=rgTopGirl(G),ploy=rgInT(G,"ploy"),me=G.F[(G.reg
     {t:"Laugh and keep driving",fx:G2=>rgMeet(G2,"tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"Haha, you're so calm. Tabtim likes calm people."}]},
     {t:"\"Put your seatbelt on.\"",fx:G2=>rgMeet(G2,"tabtim",1),then:[{n:"tabtim",f:"pout",l:"casual",t:"Okay, okay… geez, Manager, you're so serious."}]}]},
   ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"Tabtim")}]:[]),
-  ...rgIf(ploy,[{n:"tabtim",f:"happy",l:"casual",t:"Hey! Is that Ploy in the back! A Korat girl who's been in Chiang Mai so long… can you still call it a Korat punch, eh?"},
+  ...rgIf(ploy,[{n:"tabtim",f:"happy",l:"casual",t:"Ploy! We meet again! Tabtim's been wondering since the gala, eh… a Korat girl who's been in Chiang Mai so long — can you still call it a Korat punch?"},
     {n:"ploy",f:"pout",l:"casual",t:"…Face the front. You'll hurt your neck."},
     {n:"tabtim",f:"happy",l:"casual",t:"Tabtim's just asking straight, eh, not insulting… really want to know."},{fx:G2=>{G2.flags.ttJab=1;}}]),
   {n:"nar",bg:"somtam_stall",t:"Tabtim talks the whole way, then makes them stop at a roadside som tam stall. \"Best in the region, and Tabtim's paying!\""},
@@ -886,7 +889,7 @@ RG_ARRIVE.south=(G,D)=>{const top=rgTopGirl(G),mali=rgInT(G,"mali"),me=G.F[(G.re
     {t:"Let someone else go first",fx:G2=>rgMeet(G2,"chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…Fine. Next run."},{n:"nar",t:"On the last run, Chaba comes back for the Manager alone, even though everyone else has already arrived."}]}]},
   ...(top&&top.id!=="mali"?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"Chaba")}]:[]),
   ...rgIf(mali,[{n:"mali",f:"happy",l:"casual",with:"chaba",t:"Big sis Chaba! Mali gets the second ride! You used to give Mali sidecar rides when we were little!"},
-    {n:"chaba",f:"happy",l:"casual",t:"…Wrong person."},{n:"nar",t:"But on the second run it's Mali in the sidecar, and Chaba takes a loop along the beach that nobody asked for."},
+    {n:"chaba",f:"happy",l:"casual",t:"…Still got the wrong person."},{n:"nar",t:"But on the second run it's Mali in the sidecar, and Chaba takes a loop along the beach that nobody asked for."},
     {n:"chaba",f:"sad",l:"casual",with:"mali",t:"…Mali, quit Muay Thai."},{n:"mali",f:"surprised",l:"casual",t:"Huh? What did you say, Chaba?"},{n:"chaba",f:"happy",l:"casual",t:"…Nothing."},{fx:G2=>{G2.flags.cbQuit=1;}}]),
   {n:"chaba",f:"happy",l:"casual",t:`${D.name}… The champion hits hard but moves slowly. …Go in from round three.`},
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
@@ -1000,7 +1003,7 @@ RG_CHAT.alicia=[
   ["The sponsor team makes me smile at the camera three hours a day.",[["Sounds exhausting. Take a break.",2,"…You're the first person who's told me to rest instead of telling me to smile more."],["Your smile is pretty anyway.",1,"I know. …But thank you."],["Work is work.",0,"…Yes, work is work."]]],
   ["Off to train. Real training, not training for a clip.",[["Train well.",1,"Of course."],["Send me a clip of the real training.",2,"…A clip no one's ever seen. Just for you."],["OK",0,"Bye"]]]]},
  {id:"al_rin",x:[
-  ["Rin sent me a seventeen-page analysis of my punches.",[["Rin likes you, that's why she did that much.",2,"…Really? Then I'll read all seventeen pages."],["Can you read all that?",1,"Read two pages, then called Rin to ask about the rest."],["Isn't that a lot?",0,"Rin says this is the short version."]]],
+  ["Rin sent me a seventeen-page analysis of my punches.",[["Rin likes you, that's why she did that much.",2,"…Really? Then I'll read all seventeen pages."],["Can you manage it?",1,"Read two pages, then called Rin to ask about the rest."],["Isn't that a lot?",0,"Rin says this is the short version."]]],
   ["I took Rin to a buffet. She counted the calories on every plate.",[["That's Rin for you.",1,"Yes. And she still ate more than me."],["You two get along well.",2,"…I've never had a friend who doesn't care about view counts. It's comfortable."],["Was it good?",0,"It was delicious."]]],
   ["Don't tell Rin I told you.",[["I definitely won't.",1,"Promise"],["Too late. Rin knows everything.",2,"…True. Rin probably calculated it from the start."],["Already told her",0,"Manager!!"]]]]},
  {id:"al_hanuman",x:[
@@ -1019,6 +1022,7 @@ CHAT.alicia=RG_CHAT.alicia;
 /* v1.91.135 (Man): chats that only open once she has moved into the camp; the old problem chats close once that problem is behind her */
 {const J=G=>!!(G.region&&G.region.joined),inJ=c=>G=>!!(J(G)&&G.region.joined[c]),notJ=c=>G=>!inJ(c)(G),L=c=>G=>!!(inJ(c)(G)&&G.region.lov&&G.region.lov[c]!=null);
 for(const [c,id] of [["baibua","bb_vector"],["chaba","cb_naka"],["alicia","al_mgr"]]){const t=(RG_CHAT[c]||[]).find(x=>x.id===id);if(t)t.when=notJ(c);}
+{const t=RG_CHAT.alicia.find(x=>x.id==="al_mgr");if(t){const w=t.when;t.when=G=>w(G)&&rgKritOut(G);}} /* v1.91.275: "I fired my manager" only once she has */
 const ADD={
  baibua:[
   {id:"bb_j_room",when:inJ("baibua"),x:[
@@ -2338,7 +2342,7 @@ const REGION={
           :`A regional champion isn't a temple-fair opponent. ${tape?"You've seen the tape":"Watch her tape first"}, then train the counter to match what you saw. Switch to fight prep in fight week. Train like that and you'll have the edge from the first round`}],()=>{save();done();},{bg:"camp",look:"casual"});return;}
     /* v1.91.28 round 12: a champion moves in · a camp girl notices a two-timing champion romance · a champion confesses */
     if(R.joinPend&&now>=R.joinPend.abs){const cid=R.joinPend.cid;delete R.joinPend;const S=this.joinSteps(G,cid),k=S.findIndex(x=>x.t==="This week, Sirichai Camp has a new member");this.joinApply(G,cid);
-      const B={baibua:"temple",tabtim:"night",alicia:"vector_lab",chaba:"sea"};playScene(S.slice(0,k),()=>playScene(S.slice(k),()=>{save();done();},{bg:"camp",look:"casual"}),{bg:B[cid]||"camp",look:"casual"});return;}
+      const B={baibua:"temple",tabtim:"night",alicia:"camp_hanuman",chaba:"sea"};playScene(S.slice(0,k),()=>playScene(S.slice(k),()=>{save();done();},{bg:"camp",look:"casual"}),{bg:B[cid]||"camp",look:"casual"});return;}
     if(R.twoQ&&now>=R.twoQ.abs){const q=R.twoQ;delete R.twoQ;const g=G.F[q.id];if(g&&g.camp==="player"&&!isAway(G,q.id)&&this.isLovC(G,q.cid)&&RG_TWO[q.id]&&(isPartner(G,q.id)||this.isLovC(G,q.id))){add(G,q.id,"bond",-8);
       playScene([{n:q.id,f:"sad",l:"casual",t:RG_TWO[q.id]},{n:"nar",t:`${g.name} now knows about you and ${G.F[q.cid].name}`}],()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     {const cid=this.confDue(G);if(cid){playScene(this.confSteps(G,cid),()=>{save();done();},{bg:"camp_night",look:"casual"});return;}}
@@ -3059,11 +3063,11 @@ const RG_JOIN={
   love:[{n:"nar",t:"The Mekong at dusk. Tabtim is quiet for longer than ever"},{n:"tabtim",f:"flustered",l:"casual",t:"I used to think happiness was winning… now it's sitting here with you"},{n:"tabtim",f:"happy",l:"casual",t:"Don't tell anyone I can talk sweet!"}],
   conf:()=>[{n:"nar",t:"Tabtim pulls you out behind the camp, where the mor lam from her room can't be heard"},{n:"tabtim",f:"flustered",l:"casual",t:"Manager! I'm saying this once. I'm not joking like before"},{n:"tabtim",f:"flustered",l:"casual",t:"I really, really like you …answer now. I'm not scared of the answer"}],
   yes:()=>"…Really?! Haha, I'm telling the whole camp! …No, no, too embarrassing. Later",no:"It's fine. I'm still at this camp. We still eat sticky rice together every meal, same as before",bye:"…I get it. I'm not angry. I just need to go kick the bag hard for a while"},
- alicia:{letter:"To the manager\n\nMy contract with Vector is over. I'm not renewing, and I won't sign anything with the word \"forever\" in it, like I said\n\nRin says Sirichai Camp's contract is only two pages. You can read it in five minutes. I'm interested. That doesn't mean I want to come because of you. It's because the contract is short\n\nIf there's a room, send the contract\n— Alicia",
-  leave:[{n:"nar",t:"Her last day at Vector camp. The sponsor team asks Alicia for a farewell live stream"},{n:"alicia",f:"pout",l:"casual",t:"No. Today isn't content"},
+ alicia:{letter:"To the manager\n\nHanuman camp's sponsor deal with Naka is over. I'm not renewing, and I won't sign anything with the word \"forever\" in it, like I said\n\nRin says Sirichai Camp's contract is only two pages. You can read it in five minutes. I'm interested. That doesn't mean I want to come because of you. It's because the contract is short\n\nIf there's a room, send the contract\n— Alicia",
+  leave:[{n:"nar",t:"On her last day at Hanuman camp, the Naka sponsor team asks Alicia for a farewell live."},{n:"alicia",f:"pout",l:"casual",t:"No. Today isn't content"},
    {n:"nar",t:"She leaves her pass on the desk and takes off the sponsor's wristband, keeping only the old hand wraps she bought herself at fifteen"},{n:"alicia",f:"happy",l:"casual",t:"I feel so light… don't tell anyone about this"}],
   arrive:[{n:"nar",t:"Alicia arrives with five suitcases: four of clothes, one of royal Thai sweets for the whole camp"},{n:"alicia",f:"flustered",l:"casual",t:"I didn't buy them to please anyone. My hand just picked them up"}],
-  pair:"I've made a dishwashing roster. Miss Alicia gets Wednesdays and Saturdays",pairBack:"Fine. …Which dish soap do I use?",
+  pair:"I've made a dishwashing roster. Alicia gets Wednesdays and Saturdays",pairBack:"Fine. …Which dish soap do I use?",
   hang:[
    [{n:"nar",t:"Alicia asks you to hold the camera, but once it's on she turns the lens on you"},{n:"alicia",f:"happy",l:"casual",t:"Today I'm filming you. The content's called 'The Manager Who Won't Smile'",choice:[
      {t:"Smile for the camera",b:5,then:[{n:"alicia",f:"flustered",l:"casual",t:"…You don't have to smile that much. This file isn't getting posted. I'm keeping it to watch. I mean, to review"}]},
@@ -3398,15 +3402,15 @@ const RG_PROF={
   dislikes:["Being stared at while she talks","Cameras","Food that isn't spicy"],hobby:"Embroiders teen chok for the people who matter, slowly, so it finishes later",
   story:"Carried her father's small camp alone since his knee went: training, dishes, accounts, until she saw Sirichai Camp where everyone helps",secret:"Her first contract letter had one sentence she wrote and erased, erased until the paper wore thin"},
  tabtim:{height:"168 cm",blood:"B",bday:"14 April",home:"Korat · a rice-field house where her father once boxed at temple fairs",heritage:"Muay Korat (same lineage as Ploy)",
-  personality:"Loud, laughs easily, cries even more easily. Wild outside the ring, calculates every step inside it",likes:["Som tam with ten chillies","Mor lam sing","Grilled chicken with hot sticky rice"],
+  personality:"Says everything straight. Loud, laughs easily, cries even more easily. Wild outside the ring, calculates every step inside it",likes:["Som tam with ten chillies","Mor lam sing","Grilled chicken with hot sticky rice"],
   dislikes:["Long silences","Eating alone","People who look down on country kids"],hobby:"Dancing alone in the middle of the yard when nobody's watching (everyone is)",
   story:"Fights to put her younger brother through law school. Her father, a temple-fair boxer, never came to watch her fight until the day she won the Isan cup",secret:"Practised saying 'I like you' in Isan in the mirror for three weeks before saying it"},
  alicia:{height:"170 cm",blood:"AB",bday:"January 1",home:"Bangkok · a condo the sponsor rented (moved out)",heritage:"Muay Lopburi (same lineage as Rin)",
-  personality:"Tsundere, stubborn, works harder than she lets anyone see, slips into English when flustered",likes:["Royal Thai sweets","Boat rides at night","Contracts you can read in five minutes"],
+  personality:"Naive but sincere, prickly only in front of the camera. Works harder than she lets anyone see; mixes in English when flustered.",likes:["Royal Thai sweets","Boat rides at night","Contracts you can read in five minutes"],
   dislikes:["The words 'famous for her face'","Contracts with the word forever","Being told to smile"],hobby:"Edits her training clips at 2 a.m. and never posts them",
   story:"Famous since her first fight for her looks, so she trained harder than anyone so people would remember her fists, not her face",secret:"The first hand wraps she bought herself at fifteen are still in her bag, though half of them are torn"},
  chaba:{height:"160 cm",blood:"O",bday:"5 October",home:"Born in Chaiya next door to Mali · grew up in Phuket",heritage:"Muay Chaiya (same lineage as Mali)",
-  personality:"Still, quiet, deadpan funny, weak to anything cute",likes:["Khao yam","Stray cats","The sea at night"],
+  personality:"Calm, quiet, hard to read, deadpan funny, weak to anything cute — and clingy when you least expect it.",likes:["Khao yam","Stray cats","The sea at night"],
   dislikes:["People who talk too long","Cameras pointed at her brother","Being asked if she's tired"],hobby:"Fixing things that aren't broken",
   story:"Her brother's boat capsized and left him in a wheelchair. Chaba has fought in his place since that night, and moved from Chaiya to Phuket without saying goodbye to Mali",secret:"Eleven letters to Mali she never sent. She still remembers every line"}};
 const RG_GPREF={baibua:{love:["malai","tea","n_umbrella"],like:["sketch","wrap","khanom","photo"],dislike:["coffee"]},
@@ -3778,7 +3782,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
  {n:"fah",f:"happy",l:"casual",t:"Thirty? Fah can handle forty! Bring it!"},
  {n:"nar",t:"Ten minutes later both of them have tears streaming down their faces, and neither will put her spoon down first."},
  T("happy","Ha ha, Fah's tough! Anyone who goes chilli for chilli with Tabtim till she cries and still argues — Tabtim counts as a friend, eh!",{with:"fah"}),
- {n:"fah",f:"flustered",l:"casual",with:"tabtim",t:"Fah's not crying! …But fine, we can be friends. You say things straight. Fah likes people who say things straight."},
+ {n:"fah",f:"flustered",l:"casual",with:"tabtim",t:"Fah's not crying! …But fine, we can be friends. You say things straight, Tabtim. Fah likes people who say things straight."},
  T("happy","And I like stubborn mouths with soft hearts, eh! Ha ha",{choice:[
   {t:"Hand them both an iced pink milk",fx:G2=>{rgMeet(G2,"tabtim",2);add(G2,"fah","bond",1);},then:[{n:"nar",t:"They grab the same glass, then burst out laughing at the same time — the loudest table in the place."}]},
   {t:"\"Call it a draw\"",fx:G2=>{rgMeet(G2,"tabtim",1);add(G2,"fah","bond",1);},then:[{n:"fah",f:"pout",l:"casual",t:"How is that a draw! Next time, fifty chillies!"},T("happy","You're on, eh!")]}]}),
@@ -3803,6 +3807,11 @@ RG_CHAT.chaba.push({id:"cb_cling",x:[
  ["…You free?",[["Sure, what's up?",2,"…Nothing. Just wanted to know if you were."],["A bit busy",1,"…Mm. That's all, then."],["Why?",1,"Not telling."]]],
  ["Finished fixing my brother's watch today. No one to show it to.",[["Show it off, then",2,"(Sends ten photos, all from the same angle)"],["That's impressive",2,"…I know. I just wanted to hear someone say it."],["Good",0,"…Mm"]]],
  ["Going to sleep… not that I want to keep talking.",[["Then five more minutes",2,"…Ten minutes, then."],["What a lovely dream",1,"…Sweet dreams."],["OK",0,"…"]]]]});
+/* v1.91.275 (story pass): chats that assume something has happened wait for it — Chaba writes about Mali only after the pier,
+   Alicia about Rin only after the Suphan night, and Alicia's chats at all only once she knows the clip was cut */
+{const g=(c,id,f)=>{const t=(RG_CHAT[c]||[]).find(x=>x.id===id);if(t){const w=t.when;t.when=G=>(!w||w(G))&&f(G);}};
+ g("chaba","cb_mali",G=>!!(G.flags&&G.flags.chabaMali));g("alicia","al_rin",G=>!!(G.flags&&G.flags.rinAlicia));
+ for(const t of RG_CHAT.alicia)g("alicia",t.id,G=>alSt(G)>=3);}
 
 /* v1.91.235 (Man): the four regional champions get as much to say as the five heroines — twenty more chats each, two more heart
    scenes (closeness 30 and 85, around the 40/55/70 ones), seven chapters of their own (a lover, or a close friend at 60, while
@@ -4388,7 +4397,7 @@ rgdRegister(c,{
    N("Officials, the MC, reporters — everyone asks the same thing: 'Tired?' Chaba answers 'no' every time."),
    N("When everyone's gone and only you remain, Chaba still says nothing."),
    {n:"nar",t:"What do you do?",choice:[
-    C("Don't ask. Just sit down and undo her hand wraps",4,[N("You unwind her left hand wrap slowly, round after round. Chaba looks at her own swollen red hand."),S("sad","…Tired."),N("One word, the quietest you've ever heard."),S("sad","Ten years I never said it… Mum didn't, so I didn't.")]),
+    C("Don't ask. Just sit down and undo her hand wraps",4,[N("You unwind her left hand wrap slowly, round after round. Chaba looks at her own swollen red hand."),S("sad","…Tired."),N("One word, the quietest you've ever heard."),S("sad","Over ten years I never said it… Mum didn't, so I didn't.")]),
     C("\"Today nobody needs an answer anymore\"",4,[S("sad","…Then, tired."),S("sad","Tired since I was thirteen… never told anyone.")])]},
    N("Chaba falls asleep on your shoulder in the locker room, her right hand wrap still half on."),
    S("flustered","(waking) …I fell asleep? Don't tell anyone.")]},
@@ -4495,9 +4504,9 @@ rgdRegister(c,{
    ["People say I don't smile much, even though I smile in the ring every time I win.",[["A winning smile is a real smile.",2,"…Yes. Nobody can order a smile like that."],["Smiling often is nice.",0,"…No."],["They don't watch boxing.",1,"They don't. Only photos."]]],
    ["…At your camp, nobody's told me to smile once. Strange.",[["Because you smile on your own anyway.",2,"…Do I? When? That's not true."],["This isn't a film set.",1,"…Yes. This is a place to train."],["Give me a smile.",0,"…That's exactly what I don't like."]]]]},
   {id:"ald_manager",x:[
-   ["My personal manager sent next month's schedule: twelve days of shoots, three of training.",[["Can't you swap them?",2,"…That's exactly what I'm about to ask him. Cheer me on a bit."],["Lots of work is good.",0,"Too much. Not good."],["Tell him no.",1,"I told him. He said we'll talk later."]]],
-   ["He's the one who nearly had me sign the Naka League contract. Clause 14.3, that one.",[["Do you still trust him?",2,"…Not anymore. Not since the night of the red pen."],["Maybe he didn't read it.",1,"He reads them. He gets a fifteen percent commission."],["You can change people.",2,"…I'm thinking about it. Seriously."]]],
-   ["Without a personal manager I'd have to read contracts myself, negotiate myself. Can I do that?",[["You can. And Rin can help.",2,"…Rin charges in royal Thai sweets. Seems fair."],["The camp can help.",2,"…Thank you. I didn't ask for help, I was just asking."],["That's hard.",0,"…I know."]]]]},
+   ["The label sent next month's schedule: twelve days of shoots, three of training. Mint forwarded it with three apology stickers.",[["Can't you swap them?",2,"…That's exactly what I'm about to ask him. Cheer me on a bit."],["Lots of work is good.",0,"Too much. Not good."],["Tell him no.",1,"I did. The label said we'd talk later."]]],
+   ["Mr. Krit used to call clause 14.3 \"industry standard\"… now I read every contract myself.",[["You've got so much better",2,"…Rin taught me. She charges tuition in palace desserts."],["Can you manage it?",1,"I can. Slowly, but nobody can fool me anymore."],["Mint could read them",0,"Mint reads them and cries. The print's too small."]]],
+   ["If the label won't cut the shoots, I'll have to negotiate myself. Can I do that?",[["You can. And Rin can help.",2,"…Rin charges in royal Thai sweets. Seems fair."],["The camp can help.",2,"…Thank you. I didn't ask for help, I was just asking."],["That's hard.",0,"…I know."]]]]},
   {id:"ald_rin",x:[
    ["Rin says my left is 0.04 seconds slower than my right. She measured it with her phone camera.",[["Rin's very detailed.",1,"Scarily detailed."],["Can you fix it?",2,"Fixable. I did three hundred extra lefts… don't tell Rin I listened."],["0.04 is tiny.",0,"In the ring it's punch lands or punch doesn't."]]],
    ["Two from Lopburi in one camp. I use feel, Rin uses numbers.",[["Together you're the best.",2,"…Rin would say 'statistically'. Yes."],["Who's more right?",0,"Neither of us is right. You need both."],["Do you argue often?",1,"Every day. But we both get better after we argue."]]],
@@ -4605,14 +4614,14 @@ rgdRegister(c,{
     C("\"This gym can't close. Sirichai and Alicia will look after it together\"",4,[{n:"npc",who:"Uncle Mat",t:"…I'm old now."},A("happy","You teach, I pay the electricity, the camp finds kids. Don't you dare refuse.")]),
     C("Ask to take a photo of Uncle Mat and Alicia — their first",4,[{n:"npc",who:"Uncle Mat",t:"…One photo. Just the hands."},N("The photo is Uncle Mat's wrinkled hand holding Alicia's hand, wrapped in the old half-torn wraps."),A("flustered","…The best photo I've ever had.")])]},
    A("happy","These wraps — 280 baht, fifty-six coins… I'll tell this story every time someone asks why I'm famous.")]},
-  {bg:"cafe",steps:G=>[N("A café in Bangkok. Alicia's personal manager lays out a schedule: twenty days of shoots, zero days of training."),
-   {n:"npc",who:"Personal manager",t:"Put boxing on hold, sweetie. Your face is trending right now — smile lots, post lots. We'll talk next year."},
+  {bg:"cafe",steps:G=>[N("A café in Bangkok. Sportygal's label executive lays the schedule on the table: twenty days of shoots, zero days of training. Mint sits beside Alicia, hugging her folder tight."),
+   {n:"npc",who:"Label executive",t:"Put boxing on hold, sweetie. Your face is trending right now — smile lots, post lots. We'll talk next year."},
    A("sad","…You said that last year too."),
    N("Alicia takes out the same red pen from the night she read the Naka League contract and sets it on the table, hand steady."),
    {n:"nar",t:"Alicia turns to you.",choice:[
-    C("\"You can say it yourself. I'm right here\"",4,[A("happy","(turning to her manager) Thank you for five years. From today, I'll manage my own schedule."),{n:"npc",who:"Personal manager",t:"How can you possibly manage yourself?!"},A("happy","Rin reads my contracts, Sirichai helps with boxing, and I read my own heart.")]),
+    C("\"You can say it yourself. I'm right here\"",4,[A("happy","(turning to the label executive) Thank you for looking after the band for five years. But my schedule — from today, Mint and I set it ourselves."),{n:"npc",who:"Label executive",t:"How can you possibly manage yourself?!"},{n:"npc",who:"Mint",img:"mint_flustered",t:"I-I'm on Alicia's side!"},A("happy","Rin reads my contracts, Sirichai helps with boxing, and I read my own heart.")]),
     C("Slide the schedule over to her and hand her the pen",4,[N("Alicia draws red lines through fifteen shoot days and writes 'TRAINING' over each one."),A("happy","Five days of shoots, fifteen of training… if you don't agree, I'll terminate under clause 9.2, which Rin underlined for me.")])]},
-   A("flustered","…I just fired my personal manager. Oh my god. I actually did it."),
+   A("flustered","…I just negotiated with the label myself for the first time. Oh my god. I actually did it."),
    A("happy","I'm not scared… a little scared. But mostly relieved.")]},
   {bg:"lopburi_monkeys",steps:G=>[N("Uncle Mat's training yard, Sunday. Alicia and Rin spar for ten Lopburi kids. Rin has set up three cameras; Alicia ignores them all."),
    R("happy","The data says you kick left after a right hand seventy-three percent of the time."),A("happy","The data doesn't know I'll kick right next time."),
