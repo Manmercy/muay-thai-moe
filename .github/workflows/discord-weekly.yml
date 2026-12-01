@@ -1,15 +1,16 @@
 name: Coach Daeng weekly challenge
 # Monday 19:03 Thailand: post the challenge · Sunday 20:07: judge it, DM codes, update the fan wall
-# 1st of the month 10:13: thank the chat regulars, update the fan wall. Needs secret DISCORD_COACH_APP (bot token).
+# 1st of the month 10:13: thank the chat regulars, update the fan wall. Every day 20:17: role ladder (ranks). Needs secret DISCORD_COACH_APP (bot token).
 on:
   schedule:
     - cron: '3 12 * * 1'
     - cron: '7 13 * * 0'
     - cron: '13 3 1 * *'
+    - cron: '17 13 * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'prompt / judge / monthly / survey'
+        description: 'prompt / judge / monthly / ranks / survey'
         required: true
         default: prompt
 permissions:
@@ -29,6 +30,7 @@ jobs:
             '3 12 * * 1') echo "mode=prompt" >> $GITHUB_OUTPUT ;;
             '7 13 * * 0') echo "mode=judge" >> $GITHUB_OUTPUT ;;
             '13 3 1 * *') echo "mode=monthly" >> $GITHUB_OUTPUT ;;
+            '17 13 * * *') echo "mode=ranks" >> $GITHUB_OUTPUT ;;
             *) echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT ;;
           esac
       - name: Run

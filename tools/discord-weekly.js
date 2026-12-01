@@ -4,6 +4,8 @@
    node tools/discord-weekly.js judge     Sunday: read the thread, DM a code to everyone who joined (KRUP…), the most ⭐ wins (KRUW…),
                                           announce the winner, add them to discord/fans.json if they said yes to names in the game
    node tools/discord-weekly.js monthly   1st of the month: count who chatted most last month in the chat channel → fans.json
+   node tools/discord-weekly.js ranks     every evening: role ladder from chat activity, ping + picture for each promotion
+   node tools/discord-weekly.js survey    server look-around → discord/survey.json (totals only)
    node tools/discord-weekly.js codes     print this week's codes (no Discord)
    Channels come from discord/config.json (name or ID). The codes match kruCode() in src/quest.js. */
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -30,7 +32,8 @@ async function channel(gid,want){if(!want)return null;const all=await api('GET',
 /* the challenge room: found by name, or made under the category in config (needs Manage Channels) */
 async function eventRoom(gid){let ch=await channel(gid,CFG.eventChannel);if(ch)return ch;
   const all=await api('GET','/guilds/'+gid+'/channels'),cat=all.find(c=>c.type===4&&CFG.category&&c.name.includes(CFG.category));
-  ch=await api('POST','/guilds/'+gid+'/channels',{name:CFG.eventName||CFG.eventChannel,type:0,parent_id:cat?cat.id:undefined,topic:'กิจกรรมประจำสัปดาห์ของครูแดง · ส่งผลงานในเธรด กด ⭐ ให้ผลงานที่ชอบ · ทุกคนที่ร่วมได้โค้ดเศษดาว'});
+  const af=CFG.after&&all.find(c=>c.type===0&&c.name.includes(CFG.after));
+  ch=await api('POST','/guilds/'+gid+'/channels',{name:CFG.eventName||CFG.eventChannel,type:0,parent_id:cat?cat.id:af?af.parent_id:undefined,position:af?af.position+1:undefined,topic:'กิจกรรมประจำสัปดาห์ของครูแดง · ส่งผลงานในเธรด กด ⭐ ให้ผลงานที่ชอบ · ทุกคนที่ร่วมได้โค้ดเศษดาว'});
   console.log('made the challenge room '+ch.name+(cat?' under '+cat.name:''));return ch;}
 /* the chat room to count: from config, or the busiest text room of the last 2 weeks */
 async function chatRoom(gid,skip){if(CFG.chatChannel&&CFG.chatChannel!=='auto')return channel(gid,CFG.chatChannel);
@@ -105,10 +108,38 @@ async function survey(){const g=await guild(),roles=await api('GET','/guilds/'+g
     people:{active:A.length,msgs_5:bucket('n',5),msgs_20:bucket('n',20),msgs_50:bucket('n',50),msgs_100:bucket('n',100),msgs_300:bucket('n',300),days_3:A.filter(o=>o.days.size>=3).length,days_7:A.filter(o=>o.days.size>=7).length,days_15:A.filter(o=>o.days.size>=15).length,days_30:A.filter(o=>o.days.size>=30).length},
     members_total:members&&members.total||null,note:members&&members.error||''};
   fs.writeFileSync(path.join(ROOT,'discord','survey.json'),JSON.stringify(out,null,1)+'\n');console.log('survey written: '+out.roles.length+' roles, '+rooms.length+' rooms, '+A.length+' active people');}
+/* ranks: the role ladder (Man: who gets a role or a level gets a ping and a picture).
+   Counts every room since the server began: messages of 8+ characters and the days someone talked. Roles only go up;
+   a new level replaces the one below it. ⭐ legend is given by hand and never touched. Runs every evening. */
+const SITE='https://manmercy.github.io/muay-thai-moe/';
+const RANK_TXT={fair:'ขึ้นเวทีงานวัดแล้ว! เสียงเชียร์ดังลั่น ครูแดงพยักหน้าให้หนึ่งที',tambon:'ชื่อเริ่มติดปากคนในตำบล ผู้ใหญ่จำนงค์ประกาศเสียงตามสายแล้ว',amphoe:'ขาประจำค่ายตัวจริง ครูแดงจำชื่อได้ไม่ต้องดูโพย',prov:'หนึ่งในเสาหลักของค่ายศิริชัย ทั้งค่ายยืนปรบมือ',artist:'ผลงานได้ขึ้นบอร์ดหน้าค่ายแล้ว ใบหยกขอดูใกล้ ๆ'};
+async function ranks(){const g=await guild(),roles=await api('GET','/guilds/'+g.id+'/roles'),chs=await api('GET','/guilds/'+g.id+'/channels');
+  const R=n=>roles.find(r=>r.name.includes(n)),L=(CFG.ladder||[]).map(x=>({...x,r:R(x.role)})).filter(x=>x.r),legend=CFG.legend&&R(CFG.legend),art=CFG.artist&&R(CFG.artist.role);
+  if(!L.length){console.log('no ladder roles found');return;}
+  const per=new Map(),artists=new Set();
+  for(const c of chs.filter(c=>c.type===0||c.type===5)){let m=[];try{m=await history(c.id,0,20000);}catch(e){continue;}
+    for(const x of m){if(x.author.bot||x.webhook_id)continue;const o=per.get(x.author.id)||{u:x.author,n:0,days:new Set()};
+      if((x.content||'').trim().length>=8){o.n++;o.days.add(x.timestamp.slice(0,10));}per.set(x.author.id,o);
+      if(art&&CFG.artist.room&&c.name.includes(CFG.artist.room)&&(x.attachments||[]).some(a=>/^image\//.test(a.content_type||'')||/\.(png|jpe?g|gif|webp)$/i.test(a.filename||'')))artists.add(x.author.id);}}
+  const up=new Map(),add=(k,id)=>{if(!up.has(k))up.set(k,[]);up.get(k).push(id);};let fail=0;
+  for(const [id,o] of per){let tier=-1;L.forEach((t,i)=>{if(o.n>=t.msgs&&o.days.size>=t.days)tier=i;});
+    const wantArt=artists.has(id);if(tier<1&&!wantArt)continue;
+    let mb;try{mb=await api('GET','/guilds/'+g.id+'/members/'+id);}catch(e){continue;} /* left the server */
+    const have=new Set(mb.roles);let cur=-1;L.forEach((t,i)=>{if(have.has(t.r.id))cur=i;});
+    if(tier>=1&&tier>cur&&!(legend&&have.has(legend.id))){const t=L[tier];
+      try{await api('PUT','/guilds/'+g.id+'/members/'+id+'/roles/'+t.r.id);for(const lo of L.slice(0,tier))if(have.has(lo.r.id))await api('DELETE','/guilds/'+g.id+'/members/'+id+'/roles/'+lo.r.id);add(t.key,id);}
+      catch(e){fail++;console.log('role failed: '+e.message.slice(0,120));}await sleep(300);}
+    if(wantArt&&art&&!have.has(art.id)){try{await api('PUT','/guilds/'+g.id+'/members/'+id+'/roles/'+art.id);add('artist',id);}catch(e){fail++;}await sleep(300);}}
+  const room=await chatRoom(g.id,null);let posted=0;
+  if(room)for(const k of ['prov','amphoe','tambon','fair','artist']){const ids=up.get(k);if(!ids)continue;const role=k==='artist'?art:L.find(t=>t.key===k).r;
+    await api('POST','/channels/'+room.id+'/messages',{content:'🔔 '+ids.map(i=>'<@'+i+'>').join(' ')+(ids.length>1?' ได้เลื่อนขั้นเป็น ':' ได้เลื่อนขั้นเป็น ')+'**'+role.name+'**!',
+      embeds:[{title:'ครูแดงประกาศ · '+role.name,description:RANK_TXT[k]+(k==='artist'?'':'\nคุยต่อไปเรื่อย ๆ นะ ขั้นต่อไปรออยู่'),color:role.color||0xE8B84A,image:{url:SITE+'discord/rank/'+k+'.jpg'},footer:{text:'ค่ายศิริชัย · Muay Thai Moe'}}],
+      allowed_mentions:{users:ids}});posted++;await sleep(800);}
+  console.log('ranks: '+per.size+' people counted, '+[...up.values()].flat().length+' promotions in '+posted+' posts'+(fail?', '+fail+' failed (is the bot role above the ladder roles?)':''));}
 /* ---- main ---- */
 (async()=>{const mode=process.argv[2]||'codes';
   if(mode==='codes'){const w=kruWeek();console.log('week',w+1,'participant',kruCode(w,'P'),'winner',kruCode(w,'W'));return;}
   if(!TOKEN){console.log('DISCORD_COACH_APP is not set — skipped');return;}
-  if(!CFG.eventChannel&&mode!=='survey'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
-  if(mode==='survey')return survey();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
+  if(!CFG.eventChannel&&mode!=='survey'&&mode!=='ranks'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
+  if(mode==='survey')return survey();if(mode==='ranks')return ranks();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
   console.log('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
