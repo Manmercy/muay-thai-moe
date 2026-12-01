@@ -397,6 +397,13 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     let guard=0;while(UI.scene&&guard++<40){if(UI.scene.cur&&UI.scene.cur.choice)sceneChoose(0);else sceneNext();}UI.modal=null;render();
     const card=[...document.querySelectorAll('.pcard')].find(c=>c.querySelector('.chatb[data-id="mali"]'));return !isLov(g,'mali')&&isAway(g,'mali')&&!!card&&card.querySelector('.chatb').disabled&&card.querySelector('[data-act="hang"]').disabled;});
   return R;});
+ /* v1.91.264: corner crew + care team — wages, per-fight fee paid once, effects reach the fight side, screens render */
+ {const r=await p.evaluate(()=>{try{const g=newGame({seed:3,diff:'normal',name:'x'});G=g;g.cash=200000;const w0=wages(g);crewHire(g,'main');crewHire(g,'cut');crewHire(g,'rub');if(wages(g)-w0!==1600)return 'wages '+(wages(g)-w0);
+   const k=g.F.kati;k.elo=1450;k.care={spar:true,physio:true,nutri:true};if(wages(g)-w0!==3300)return 'care '+(wages(g)-w0);
+   const b={id:'ct',a:'kati',b:Object.keys(g.F).find(x=>g.F[x].camp!=='player'&&g.F[x].a),week:g.week,tier:'final',rounds:5};const S={},c0=g.cash;crewApply(g,S,b);crewApply(g,S,b);if(c0-g.cash!==3100||!S.crewMain||!S.crewCut||!S.crewRub)return 'apply '+(c0-g.cash);
+   const b2={...b,id:'ct2',tier:'local',rounds:3,crewPaid:0};if(crewPick(g,b2).join()!=='main')return 'default pick';
+   if(!/crewfire/.test(crewHTML()))return 'staff pane';if(!/caretog/.test(careHTML(k)))return 'care';if(!/crewtog/.test(crewPlanHTML(b2)))return 'plan';return 'ok';}catch(e){return 'ERR '+e.message;}});
+  out.push(['corner crew and care team',r==='ok',r]);}
  /* v1.91.219: the on-demand chapter must load next to the core (a clashing top-level name once stopped region.js silently) */
  {const e0=errors.length;await p.evaluate(()=>MTM_JS('region.js?v='+MTM_BUILD));let okR=false;try{await p.waitForFunction(()=>typeof REGION!=='undefined'&&typeof regionStart==='function',null,{timeout:15000});okR=true;}catch(e){}
   out.push(['region.js loads beside the core scripts',okR&&errors.length===e0,okR?(errors.slice(e0).join(' | ')||''):'REGION never defined '+errors.slice(e0).join(' | ')]);}
