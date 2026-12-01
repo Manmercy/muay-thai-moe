@@ -461,7 +461,7 @@ const RG_CH={
    {n:"nar",t:"Chaba turns to face the sea the moment she finishes, but her ears are red enough to see in the moonlight."}]}};
 /* the camp girl closest to you (bond 40+) — she reacts when a champion gets near */
 function rgTopGirl(G){const TP=G.region&&G.region.trip&&G.region.trip.party,L=CANON_IDS.map(id=>G.F[id]).filter(f=>f&&f.camp==="player"&&(f.bond||0)>=40&&(!TP||TP.includes(f.id))).sort((a,b)=>(b.bond||0)-(a.bond||0));return L[0]||null;}
-function rgJeal(id,champ){const L={kati:`Coach… ${champ} was standing a little close, wasn't she? I'm only noticing.`,mali:`Mali wants a hug too~ …Just kidding. (Not kidding.)`,
+function rgJeal(id,champ){const L={kati:`Coach… ${champ} was standing a little close, wasn't she? I'm only noticing.`,mali:`Mali wants the manager standing close too~ …Just kidding. (Not kidding.)`,
   rin:`The distance between the Manager and ${champ} just now was below the average for the whole night. Just data.`,ploy:`What's with the smiling… Nothing. I didn't say anything.`,fah:`Hey, ${champ}! The manager belongs to Sirichai Camp! …I mean, he's the camp's manager!`};return L[id]||"…";}
 function rgMeet(G,cid,v){const R=G.region,m=R.meet;m[cid]=(m[cid]||0)+v;if(v>0&&R.joined&&R.joined[cid]&&G.F[cid])add(G,cid,"bond",v);rgTouch(G,cid);(R.meetPk=R.meetPk||{})[cid]=Math.max(R.meetPk[cid]||0,m[cid]);}
 /* v1.90: any real contact with a champion (a trip to her region, a bout, a visit, a duel, a night out) resets her "haven't seen you" clock */
@@ -1040,7 +1040,7 @@ const ADD={
  tabtim:[
   {id:"tt_j_camp",when:inJ("tabtim"),x:[
    ["Manager! I've covered my room in Mum's silk. Prettiest room in the camp!",[["Let me see it.",2,"Come on over! I've tidied up... almost tidied up."],["Prettier than Ploy's room?",2,"Of course! Don't tell Ploy, ha ha."],["Don't put up too much, it's a fire hazard.",0,"Silk doesn't burn that easily! ...I think."]]],
-   ["Big sister Ploy taught me hooks. She says kicks alone aren't enough.",[["Ploy and Tabtim, two Korat girls running the camp now.",2,"Yes! Team Korat!"],["Listen to Ploy carefully.",1,"I'm listening, even if she's a bit strict."],["But your kicks are already good.",1,"Right! That's what I think too, ha ha."]]],
+   ["Ploy taught me hooks. She says kicks alone aren't enough.",[["Ploy and Tabtim, two Korat girls running the camp now.",2,"Yes! Team Korat!"],["Listen to Ploy carefully.",1,"I'm listening, even if she's a bit strict."],["But your kicks are already good.",1,"Right! That's what I think too, ha ha."]]],
    ["This camp's more fun than I thought. Thank you!",[["Glad you came, Tabtim.",2,"I'm glad I came too! So much fun!"],["The camp's a lot louder now.",1,"Ha ha, well, I'm here now!"],["I haven't done anything yet.",1,"You've done a lot. You just don't notice."]]]]},
   {id:"tt_j_nil",when:inJ("tabtim"),x:[
    ["Brother Nil sent me a sticker! One sticker!",[["That's the first step.",2,"Yes! An orange cat... he even remembered I'm called Orange Cat."],["Reply to him.",2,"I did! I replied with ten stickers, ha ha."],["It's just a sticker.",0,"You don't get it! For Brother Nil that's a lot!"]]],
@@ -1407,13 +1407,13 @@ function rgJealGirl(G){const R=G.region,TP=R&&R.trip&&R.trip.party,L=CANON_IDS.m
   return L.length?L[((R&&R.jealN)||0)%L.length]:null;}
 const RG_JEALP={
   near:{kati:["Um… {c} was standing a little close, wasn't she? I'm only noticing.","{c} is really nice, isn't she… to you, anyway."],
-   mali:["Mali wants a hug too~ …Just kidding. (Not kidding.)","{c} is so cute~ Mali's not jealous. Mali just can't quite smile right now~"],
+   mali:["Mali wants the manager standing close too~ …Just kidding. (Not kidding.)","{c} is so cute~ Mali's not jealous. Mali just can't quite smile right now~"],
    rin:["The distance between you and {c} just now was below average. Just data.","{c}… I've added that name to my notebook. Under \"Uncontrollable variables.\""],
    ploy:["What's with the smiling… Nothing. I didn't say anything.","…I'll wait in the van. I'm not sulking. It's just hot."],
    fah:["Hey! {c}! The manager belongs to Sirichai Camp! …I mean, he's the camp's manager!","Why are you smiling like that! …Not that I'm looking!"]},
   date:{kati:["You went walking with {c}? …No, I'm not asking.","I'm not sulking… I'm just going to bed first. And I didn't leave the light on for you."],
    mali:["Mali saw that~ You went out with {c}, didn't you… Mali wants to go too.","Mali saved some snacks for you… but she's eaten half of them, because you took too long~"],
-   rin:["Two hours and twelve minutes with {c}. I wasn't timing it. I just happened to look at the clock.","Rin wasn't waiting in the lobby. Rin came down to read the newspaper… yesterday's."],
+   rin:["Two hours and twelve minutes with {c}. I wasn't timing it. I just happened to look at the clock.","I wasn't waiting in the lobby. I came down to read the newspaper… yesterday's."],
    ploy:["You went out with {c}? Good for you. …Why are you even asking me?","I wasn't waiting up. My light was on because I was reading… the same book, the same page, all night."],
    fah:["Oh, so you went out with {c}! I'm not sulking! I'm just… hungry!","Not that I care! …But you carried {c}'s stuff for her, didn't you? I saw!"]}};
 /* kind: "near" when she is standing next to the champion, "date" after a night out with her */
@@ -1722,7 +1722,7 @@ const RG_DATEP={};
    A("happy","Phetchaburi! The most famous khanom mo kaeng shop. You have to queue early… I didn't queue myself, my assistant did. …Okay, I queued. An hour and a half."),
    ...rgProvTip(G,"phetchaburi",[A("happy",`${opp} uses the Khao Wang Knee. Her knees come up high like climbing a hill. Very heavy.`),A("happy","She always grabs the neck first. The moment her hand touches your neck, push your elbow out. Don't wait.")],"Alicia")],
   body:[{n:"nar",t:"At the top of Khao Wang the wind blows hard, and all of Phetchaburi spreads below. Alicia sets up her camera, then puts it down without pressing record."},
-   A("sad","My personal manager called this morning about the Naka contract again. I told him I was filming a vlog and hung up."),
+   A("sad","Naka's people called this morning, asking about the league contract again. I said I was filming a vlog and hung up."),
    A("sad","Sometimes I wish I were just an ordinary boxer. Nobody knows me, and after training I come up the hill for sweets. No camera.",{choice:[
     {t:"\"There's no camera now.\"",fx:G2=>rgMeet(G2,"alicia",3),then:[A("flustered","…That's true."),{n:"nar",t:"Alicia takes a big bite of khanom mo kaeng, gets it on the corner of her mouth, and laughs without caring who sees."}]},
     {t:"\"People know you because you fight well.\"",fx:G2=>rgMeet(G2,"alicia",2),then:[A("happy","…You always say exactly what I want to hear, don't you.")]},
@@ -2414,7 +2414,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
       R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,abs+RG_TRIP_GAP);(R.gc=R.gc||[]).push(p.b);}},
   /* weekly: post-cup letters and champion chats */
   letters(G){const R=G.region,now=gameWeek(G);R.postDone=R.postDone||{};
-    for(const r of RG_ORDER){if(R.post&&R.post[r]!=null&&now>=R.post[r]&&!R.postDone[r]&&RG_POST[r]){R.postDone[r]=1;rgSay(G,r,`A letter from ${RG[r].champ}`,RG_POST[r]);}
+    for(const r of RG_ORDER){if(R.post&&R.post[r]!=null&&now>=R.post[r]&&!R.postDone[r]&&RG_POST[r]){R.postDone[r]=1;rgSay(G,r,`A letter from ${RG[r].champ}`,typeof RG_POST[r]==="function"?RG_POST[r](G):RG_POST[r]);}
       const cid=RG_CID0[r],c=R.champ[r]||{},open=RG_CHAT[cid]&&G.F[cid]&&((R.joined&&R.joined[cid])||c.visit==="done"||c.state==="won"||rgEd(G)>=2);G.chatIn=G.chatIn||{};
       if(open&&!G.chatIn[cid]&&now-((G.chatLastAbs||{})[cid]??-999)>=2&&mulberry32((G.seed||1)+now*31+cid.length)()<.45)G.chatIn[cid]=G.week;}},
   fade(G){const R=G.region,now=gameWeek(G),m=R.meet||{};R.meetT=R.meetT||{};R.miss=R.miss||{};
@@ -3343,7 +3343,7 @@ if(typeof BDAY_DM!=="undefined"&&typeof EVENTS!=="undefined")for(const id of Obj
 /* v1.91.135: the week after she and the manager get together, her partner in the camp says something (only when there is no one else) */
 const RG_PAIRSAY={
  baibua:[{n:"kati",f:"happy",l:"casual",t:"Baibua and the manager... I'm so happy for you! I knew it the day the manager went all the way to Chiang Mai to fetch you."},{n:"baibua",f:"flustered",l:"casual",t:"Kati... thank you. I promise I won't steal the manager from your morning runs."}],
- tabtim:[{n:"ploy",f:"happy",l:"casual",t:"Tabtim has been twice as loud since last week. The whole camp knows. ...Look after each other, both of you."},{n:"tabtim",f:"happy",l:"casual",t:"Big sister Ploy gave us her blessing! Korat girls have to understand each other!"}],
+ tabtim:[{n:"ploy",f:"happy",l:"casual",t:"Tabtim has been twice as loud since last week. The whole camp knows. ...Look after each other, both of you."},{n:"tabtim",f:"happy",l:"casual",t:"Ploy gave us her blessing! Korat girls have to understand each other!"}],
  alicia:[{n:"rin",f:"happy",l:"casual",t:"The probability of me guessing this wrong was zero. I knew since the Ayutthaya boat trip. ...Congratulations."},{n:"alicia",f:"flustered",l:"casual",t:"...Rin guessed right again. Annoying. Thank you."}],
  chaba:[{n:"mali",f:"happy",l:"casual",t:"Big sister Chaba has a boyfriend~! I'm calling Mum. She'll be happier than anyone, I just know it."},{n:"chaba",f:"flustered",l:"casual",t:"...Don't tell Mum. Mum tells all of Chaiya. ...Fine, tell her."}]};
 
@@ -3798,8 +3798,8 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
 
 /* Chaba: hard to read, clingy underneath */
 RG_DATEP.chaba.push(
- G=>[{n:"nar",bg:"night_south",t:"A small longtail boat takes you out to see the glowing plankton in the bay. Chaba sits beside you and leans her head on your shoulder without a word."},
-  {n:"chaba",f:"flustered",l:"casual",t:"…Don't move."},{n:"nar",t:"Chaba actually falls asleep and stays that way until the boat docks. When she wakes she acts like nothing happened."},{n:"chaba",f:"happy",l:"casual",t:"…Your shoulder's all right."}],
+ G=>[{n:"nar",bg:"night_south",t:"A seaside night market, packed shoulder to shoulder. Chaba walks ahead in silence, then reaches back and takes hold of the manager's shirt hem without turning around."},
+  {n:"chaba",f:"flustered",l:"casual",t:"…Crowded. Might get lost."},{n:"nar",t:"By the end of the market the crowd has thinned to almost nobody. Chaba still hasn't let go."},{n:"chaba",f:"happy",l:"casual",t:"…Still crowded."}],
  G=>[{n:"nar",bg:"night_south",t:"Eleven at night, a one-word message from Chaba: \"Free?\" A minute later: \"Nothing.\" Another minute: \"…Come down.\""},
   {n:"nar",t:"Chaba is waiting outside the hotel with two packets of khao yam."},{n:"chaba",f:"flustered",l:"casual",t:"…Eating alone doesn't taste good."}]);
 RG_CHAT.chaba.push({id:"cb_cling",x:[
@@ -3811,6 +3811,12 @@ RG_CHAT.chaba.push({id:"cb_cling",x:[
 {const g=(c,id,f)=>{const t=(RG_CHAT[c]||[]).find(x=>x.id===id);if(t){const w=t.when;t.when=G=>(!w||w(G))&&f(G);}};
  g("chaba","cb_mali",G=>!!(G.flags&&G.flags.chabaMali));g("alicia","al_rin",G=>!!(G.flags&&G.flags.rinAlicia));
  for(const t of RG_CHAT.alicia)g("alicia",t.id,G=>alSt(G)>=3);}
+
+/* v1.91.277 (story pass 2): Chaba's after-cup letter mentions the eleven letters only once she and Mali have made up ·
+   the Suphan contract night speaks of Mr. Krit in the past once he is fired */
+{const P=RG_POST.south,P0="Manager,\n\nTold Naka to take down the ad that used my brother's story.\n\nThey took it down.\n\nMy brother says thank you to Sirichai Camp. He says the day he watched from his wheelchair by the ring was the best day since the boat.\n\nThe cup is yours now. Look after it.\n\n— Chaba";RG_POST.south=G=>(G.flags&&G.flags.chabaMali)?P:P0;}
+{const _s=RG_TRIPX.suphan.steps,M=[["This is the draft Naka League contract. My personal manager says it's great and wants me to sign this week. You're good at reading contracts, right? Please take a look.","This is the draft Naka League contract. Naka's marketing team brought it to my room themselves, said it's great, sign within the week. You're good at reading contracts, right? Please look it over."],["…Thirty percent, ten years, forever. My manager called it \"industry standard\".","…Thirty percent, ten years, forever. Mr. Krit used to call it \"industry standard\"."],["The Naka League contract. My personal manager says to sign it this week. …Could you read clause 14.3 to me? My hands shake when I read it.","It's the Naka League contract. Naka's marketing team says to sign within the week… could you read clause 14.3 to me? My hands shake when I read it."]];
+ RG_TRIPX.suphan.steps=G=>{const S=_s(G);if(!rgKritOut(G))return S;return S.map(x=>{if(!x||typeof x.t!=="string")return x;for(const [a,b] of M)if(x.t===a)return {...x,t:b};return x;});};}
 
 /* v1.91.235 (Man): the four regional champions get as much to say as the five heroines — twenty more chats each, two more heart
    scenes (closeness 30 and 85, around the 40/55/70 ones), seven chapters of their own (a lover, or a close friend at 60, while
