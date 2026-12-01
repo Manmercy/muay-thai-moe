@@ -71,6 +71,8 @@ async function dm(uid,text){try{const c=await api('POST','/users/@me/channels',{
 /* ---- modes ---- */
 async function prompt(){const g=await guild(),ch=await eventRoom(g.id);
   await ensureConsent(ch.id);const wk=kruWeek(),P=PROMPTS[((wk%PROMPTS.length)+PROMPTS.length)%PROMPTS.length];
+  /* the workflow tries three times in case GitHub skips a run: stop if this week's challenge is already up */
+  {const me=await api('GET','/users/@me'),r=await history(ch.id,Date.now()-6*864e5,200);if(r.some(m=>m.author.id===me.id&&m.content.startsWith(MARK)&&m.content.includes('สัปดาห์ที่ '+(wk+1)))){console.log('this week\'s challenge is already posted');return;}}
   const m=await api('POST','/channels/'+ch.id+'/messages',{content:MARK+' · สัปดาห์ที่ '+(wk+1),embeds:[{title:P.t,description:P.b+'\n\n**กติกา**\n• ส่งผลงานในเธรดใต้ข้อความนี้ถึงคืนวันอาทิตย์ 2 ทุ่ม\n• กด '+STAR+' ให้ผลงานที่ชอบ ผลงานที่ได้ '+STAR+' มากที่สุดชนะ\n• ทุกคนที่ร่วมได้โค้ดเศษดาวทาง DM · ผู้ชนะได้โค้ดใหญ่ และได้ชื่อขึ้นกำแพงแฟนค่ายในเกม (ถ้ากด ✅ ในโพสต์ปักหมุดไว้)',color:0xD94B3D,footer:{text:'ครูแดง · ค่ายศิริชัย'}}]});
   await api('POST','/channels/'+ch.id+'/messages/'+m.id+'/threads',{name:'ส่งผลงาน · สัปดาห์ที่ '+(wk+1),auto_archive_duration:10080});
   console.log('prompt posted: week '+(wk+1)+' · '+P.t);}
@@ -78,11 +80,12 @@ async function judge(){const g=await guild(),ch=await eventRoom(g.id);
   const me=await api('GET','/users/@me'),wk=kruWeek(),since=Date.now()-7*864e5;
   const recent=await history(ch.id,since,300),pm=recent.find(m=>m.author.id===me.id&&m.content.startsWith(MARK)&&m.content.includes('สัปดาห์ที่ '+(wk+1)));
   if(!pm){console.log('no prompt this week — nothing to judge');return;}
+  if(recent.some(m=>m.author.id===me.id&&((m.content||'').includes('🏆 ผู้ชนะกิจกรรมสัปดาห์ที่ '+(wk+1)+' ')||(m.content||'').includes('[สัปดาห์ที่ '+(wk+1)+']')))){console.log('this week is already judged');return;}
   const P=PROMPTS[((wk%PROMPTS.length)+PROMPTS.length)%PROMPTS.length];
   const msgs=(await history(pm.id,since,2000)).filter(m=>!m.author.bot);
   const ok=m=>P.need==='img'?(m.attachments||[]).some(a=>/^image\//.test(a.content_type||'')||/\.(png|jpe?g|gif|webp)$/i.test(a.filename||'')):(m.content||'').trim().length>=5;
   const entries=msgs.filter(ok),people=new Map();for(const m of entries)if(!people.has(m.author.id))people.set(m.author.id,m.author);
-  if(!people.size){await api('POST','/channels/'+ch.id+'/messages',{content:'สัปดาห์นี้ยังไม่มีใครส่งผลงานเลย ครูรอสัปดาห์หน้านะ 🥊'});console.log('no entries');return;}
+  if(!people.size){await api('POST','/channels/'+ch.id+'/messages',{content:'สัปดาห์นี้ยังไม่มีใครส่งผลงานเลย ครูรอสัปดาห์หน้านะ 🥊 [สัปดาห์ที่ '+(wk+1)+']'});console.log('no entries');return;}
   const stars=m=>{const r=(m.reactions||[]).find(x=>x.emoji&&x.emoji.name===STAR);return r?r.count-(r.me?1:0):0;};
   let best=null;for(const m of entries)if(!best||stars(m)>stars(best)||(stars(m)===stars(best)&&Date.parse(m.timestamp)<Date.parse(best.timestamp)))best=m;
   const W=best.author,cP=kruCode(wk,'P'),cW=kruCode(wk,'W');let sent=0;
@@ -92,6 +95,7 @@ async function judge(){const g=await guild(),ch=await eventRoom(g.id);
   await api('POST','/channels/'+ch.id+'/messages',{content:`🏆 ผู้ชนะกิจกรรมสัปดาห์ที่ ${wk+1} คือ <@${W.id}> ได้ ${stars(best)} ${STAR}!\nขอบคุณทุกคนที่ร่วมสนุก ${people.size} คน ครูส่งโค้ดเศษดาวให้ทาง DM แล้ว (ใครไม่ได้ ลองเปิดรับ DM จากสมาชิกในเซิร์ฟเวอร์ แล้วทักแอดมินนะ)`+(named?'\nชื่อผู้ชนะจะขึ้นกำแพงแฟนค่ายในเกม รอบอัปเดตนี้เลย 🧱':''),allowed_mentions:{users:[W.id]}});
   console.log('judged: '+people.size+' entries, winner '+who(W)+', DMs '+sent);}
 async function monthly(){const g=await guild(),ev=await eventRoom(g.id),ch=await chatRoom(g.id,ev.id);if(!ch)throw new Error('no chat room found');
+  {const me=await api('GET','/users/@me'),r=await history(ev.id,Date.now()-2*864e5,200);if(r.some(m=>m.author.id===me.id&&(m.content||'').startsWith('📣 ขาประจำห้องคุยเล่นเดือนที่แล้ว'))){console.log('this month is already done');return;}}
   const since=Date.now()-31*864e5,msgs=(await history(ch.id,since,8000)).filter(m=>!m.author.bot&&(m.content||'').trim().length>=8);
   const per=new Map(),day=new Map();for(const m of msgs){const d=m.author.id+'|'+m.timestamp.slice(0,10);const c=day.get(d)||0;if(c>=20)continue;day.set(d,c+1);
     const o=per.get(m.author.id)||{u:m.author,n:0};o.n++;per.set(m.author.id,o);}
