@@ -83,9 +83,9 @@ rgdRegister(c,{
    ["People in the comments say I look happy in this photo. Not one says pretty.",[["The best ever.",2,"…Yes. The best I've ever posted."],["You look beautiful too.",1,"…No need to say so. I don't need it… a little."],["People have changed.",1,"I changed. People followed."]]],
    ["I'll post photos like this again, if I have reasons to smile.",[["Then I'll take them",2,"…Take them when I'm not looking. Otherwise they're not real."],["Whatever you like.",1,"It is"],["Post every day.",0,"No."]]]]},
   {id:"ald_l6",need:G=>rgdL(G,c),x:[
-   ["This New Year I turn a year older — same day as New Year. Every year people forget my birthday because they're busy celebrating.",[["I won't forget this year.",2,"…I know. You remember every year."],["Celebrate both at once.",1,"Yes, but the birthday part gets lost."],["That's a shame.",0,"I'm used to it."]]],
-   ["When I was little, Mum made my birthday cake on the second of January. She said the first belongs to the whole country; the second is mine alone.",[["Then let's celebrate the second too.",2,"…Two days. I've never had two days."],["Your mum's clever.",1,"Mum's quietly smart."],["Complicated.",0,"…"]]],
-   ["This year I want the second of January — the whole day. No work, no training, just you.",[["Sure. Booked.",2,"…I booked it first. Three months ago."],["One hour of training?",0,"…No."],["Where shall we go?",1,"A boat ride. The same one."]]]]},
+   ["My birthday falls when the Lopburi sunflowers bloom. Every year the team takes me to shoot in the fields, but I've never really looked at them.",[["Let's just go and look this year",2,"…Not a single photo. Promise."],["Must be beautiful",1,"It is. In photos."],["Photos are nice, though",0,"…Okay."]]],
+   ["When I was little, Mum bought me one sunflower every birthday. She said it turns to the sun the way I turn to the stage.",[["What do you turn to now?",2,"…Not telling. You already know."],["Your mum was right",1,"She's always right. It's annoying."],["Sunflowers are pretty",0,"It is"]]],
+   ["This year I want the fifteenth, all day. No work, no training. Just you.",[["Sure. Booked.",2,"…I booked it first. Three months ago."],["One hour of training?",0,"…No."],["Where shall we go?",1,"The sunflower fields. Before dawn, before the crowds."]]]]},
   {id:"ald_vs_rin",need:G=>{const L=(G.cal||[]).filter(x=>(x.a==="rin"&&x.b===c)||(x.a===c&&x.b==="rin"));const x=L[L.length-1];return !!x&&gameWeek(G)-(x.absWeek||0)<=2;},rep:12,x:[
    ["Fought Rin. Rin read eighty percent of me; the other twenty I confused her.",[["That twenty is what makes you you.",2,"…Yes. Rin said the same, in statistics."],["Was it fun?",1,"Fun. More tiring for the brain than the body."],["Who won?",0,"…Does it matter?"]]],
    ["After the fight Rin handed me a sheet — a graph of my movement over all five rounds.",[["Rin gives presents the Rin way.",2,"…Yes. The best present this year."],["Can you read the graph?",1,"I can. I retreat to the left too much."],["That's unusual",0,"…It's not strange."]]],
@@ -109,7 +109,7 @@ rgdRegister(c,{
    A("flustered","Clause four… I wrote it at two a.m. Rin says legally it's 'forever' in disguise."),
    {n:"nar",t:"What do you do?",choice:[
     C("Sign in the empty box",4,[A("happy","…You actually signed."),A("flustered","I'll keep it in the same bag as my first hand wraps.")]),
-    C("\"Add clause 5: every second of January is Alicia's day alone\"",4,[A("flustered","…You know about that too."),A("happy","Added. Clause five, in your handwriting.")])]}]},
+    C("\"Add clause 5: every 15 December belongs to Alicia alone\"",4,[A("flustered","…You remember that day every year."),A("happy","Added. Clause five, in your handwriting.")])]}]},
  ms:[
   {bg:"dorm_room",steps:G=>[N("Half past two in the morning. Alicia opens her laptop: a folder called 'Not posting', four hundred and seventeen clips in date order, going back three years."),
    A("sad","I edit every clip myself so you can see the hips, the feet, the guard… but every time I go to post, I think about the comments."),
