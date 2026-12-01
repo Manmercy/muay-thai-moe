@@ -35,6 +35,13 @@ async function eventRoom(gid){let ch=await channel(gid,CFG.eventChannel);if(ch)r
   const af=CFG.after&&all.find(c=>c.type===0&&c.name.includes(CFG.after));
   ch=await api('POST','/guilds/'+gid+'/channels',{name:CFG.eventName||CFG.eventChannel,type:0,parent_id:cat?cat.id:af?af.parent_id:undefined,position:af?af.position+1:undefined,topic:'กิจกรรมประจำสัปดาห์ของครูแดง · ส่งผลงานในเธรด กด ⭐ ให้ผลงานที่ชอบ · ทุกคนที่ร่วมได้โค้ดเศษดาว'});
   console.log('made the challenge room '+ch.name+(cat?' under '+cat.name:''));return ch;}
+/* Man: promotions in the chat room were too busy — they go to their own read-only room (made once, next to the tips room) */
+async function rankRoom(gid){let ch=await channel(gid,CFG.rankRoom);if(ch)return ch;const all=await api('GET','/guilds/'+gid+'/channels'),me=await api('GET','/users/@me');
+  const af=all.find(c=>c.type===0&&CFG.eventChannel&&c.name.includes(CFG.eventChannel))||all.find(c=>c.type===0&&CFG.after&&c.name.includes(CFG.after));
+  ch=await api('POST','/guilds/'+gid+'/channels',{name:CFG.rankName||CFG.rankRoom,type:0,parent_id:af?af.parent_id:undefined,position:af?af.position+1:undefined,
+    topic:'ครูแดงประกาศเลื่อนขั้นทุกเย็น · มาคุยในค่ายบ่อย ๆ แล้วขั้นจะขึ้นเอง',
+    permission_overwrites:[{id:gid,type:0,deny:String(2048)},{id:me.id,type:1,allow:String(1024|2048|16384|32768|65536)}]});
+  console.log('made the rank room '+ch.name);return ch;}
 /* the chat room to count: from config, or the busiest text room of the last 2 weeks */
 async function chatRoom(gid,skip){if(CFG.chatChannel&&CFG.chatChannel!=='auto')return channel(gid,CFG.chatChannel);
   const all=(await api('GET','/guilds/'+gid+'/channels')).filter(c=>c.type===0&&c.id!==skip);let best=null,bn=-1;const since=Date.now()-14*864e5;
@@ -130,12 +137,12 @@ async function ranks(){const g=await guild(),roles=await api('GET','/guilds/'+g.
       try{await api('PUT','/guilds/'+g.id+'/members/'+id+'/roles/'+t.r.id);for(const lo of L.slice(0,tier))if(have.has(lo.r.id))await api('DELETE','/guilds/'+g.id+'/members/'+id+'/roles/'+lo.r.id);add(t.key,id);}
       catch(e){fail++;console.log('role failed: '+e.message.slice(0,120));}await sleep(300);}
     if(wantArt&&art&&!have.has(art.id)){try{await api('PUT','/guilds/'+g.id+'/members/'+id+'/roles/'+art.id);add('artist',id);}catch(e){fail++;}await sleep(300);}}
-  const room=await chatRoom(g.id,null);let posted=0;
-  /* the first time, Kru Daeng tells the chat room what the roles and the weekly challenge are */
+  const room=CFG.rankRoom?await rankRoom(g.id):await chatRoom(g.id,null);let posted=0;
+  /* the first time, Kru Daeng explains the roles and the weekly challenge in the rank room (pinned) */
   if(room){const me=await api('GET','/users/@me'),last=await api('GET','/channels/'+room.id+'/messages?limit=100');
     if(!(last||[]).some(m=>m.author.id===me.id&&(m.content||'').includes(INTRO))){const lad=L.slice(1).map(t=>t.r.name+' — '+t.msgs+' ข้อความ · '+t.days+' วัน').join('\n');
-      await api('POST','/channels/'+room.id+'/messages',{content:INTRO,embeds:[{title:'ครูแดงขอประกาศ 🥊',color:0xD94B3D,
-        description:'ตั้งแต่วันนี้ ใครมาคุยในค่ายบ่อย ๆ ครูจะเลื่อนขั้นให้เองทุกเย็น\n\n**ขั้นของค่าย** (นับข้อความที่ยาวหน่อย + จำนวนวันที่แวะมา)\n'+lad+'\n'+(legend?legend.name+' — ครูให้เอง\n':'')+(art?'\n'+art.name+' — เคยลงรูปในห้องแฟนอาร์ต\n':'')+'\n**ทุกวันจันทร์** ครูตั้งโจทย์ในห้องกิจกรรม ใครร่วมได้โค้ดเศษดาวทาง DM ผลงานที่ได้ ⭐ มากสุดได้โค้ดใหญ่ และได้ชื่อขึ้นกำแพงแฟนค่ายในเกม\n\nพิมพ์รัว ๆ วันเดียวไม่ช่วยนะ มาคุยกันบ่อย ๆ ดีกว่า 😄',footer:{text:'ค่ายศิริชัย · Muay Thai Moe'}}]});await sleep(800);}}
+      const im=await api('POST','/channels/'+room.id+'/messages',{content:INTRO,embeds:[{title:'ครูแดงขอประกาศ 🥊',color:0xD94B3D,
+        description:'ใครมาคุยในค่ายบ่อย ๆ ครูจะเลื่อนขั้นให้เองทุกเย็น แล้วมาประกาศในห้องนี้\n\n**ขั้นของค่าย** (นับข้อความที่ยาวหน่อย + จำนวนวันที่แวะมา)\n'+lad+'\n'+(legend?legend.name+' — ครูให้เอง\n':'')+(art?'\n'+art.name+' — เคยลงรูปในห้องแฟนอาร์ต\n':'')+'\n**ทุกวันจันทร์** ครูตั้งโจทย์ในห้องกิจกรรม ใครร่วมได้โค้ดเศษดาวทาง DM ผลงานที่ได้ ⭐ มากสุดได้โค้ดใหญ่ และได้ชื่อขึ้นกำแพงแฟนค่ายในเกม\n\nพิมพ์รัว ๆ วันเดียวไม่ช่วยนะ มาคุยกันบ่อย ๆ ดีกว่า 😄',footer:{text:'ค่ายศิริชัย · Muay Thai Moe'}}]});try{await api('PUT','/channels/'+room.id+'/pins/'+im.id);}catch(e){}await sleep(800);}}
   if(room)for(const k of ['prov','amphoe','tambon','fair','artist']){const ids=up.get(k);if(!ids)continue;const role=k==='artist'?art:L.find(t=>t.key===k).r;
     await api('POST','/channels/'+room.id+'/messages',{content:'🔔 '+ids.map(i=>'<@'+i+'>').join(' ')+(ids.length>1?' ได้เลื่อนขั้นเป็น ':' ได้เลื่อนขั้นเป็น ')+'**'+role.name+'**!',
       embeds:[{title:'ครูแดงประกาศ · '+role.name,description:RANK_TXT[k]+(k==='artist'?'':'\nคุยต่อไปเรื่อย ๆ นะ ขั้นต่อไปรออยู่'),color:role.color||0xE8B84A,image:{url:SITE+'discord/rank/'+k+'.jpg'},footer:{text:'ค่ายศิริชัย · Muay Thai Moe'}}],
