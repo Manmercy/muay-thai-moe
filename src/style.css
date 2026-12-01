@@ -3212,3 +3212,29 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .mgame .rnpick .mbf.rcard .vs,.mgame .rnpick .mbf.rcard em{font-size:10px;padding:1px 3px}
 .mgame .rnpick .mfoot{position:sticky;bottom:-10px;z-index:2;margin:0 -14px -14px;padding:10px 14px;background:#1c1631;box-shadow:0 -2px 0 var(--px2,#4a3f6b)}
 .mgame .mbtn.ready.foul{background:#a8322c;opacity:1;cursor:default}
+
+/* v1.91.264 camp team departments */
+.sttabs{margin:6px 0}
+.sth{margin:10px 0 4px;font-size:14px;color:var(--gold)}
+.staff .slv{font-size:11px;color:var(--gold);font-weight:400}
+.staff.t-champ{box-shadow:inset 0 0 0 2px #b0763a}.staff.t-intl{box-shadow:inset 0 0 0 2px #4a8fd0}
+.staff.on.t-champ,.staff.on.t-intl{box-shadow:inset 0 0 0 3px var(--gold)}
+.staff .sinfo .btn{justify-self:start;margin-top:3px}
+.staffs{max-height:none}
+
+/* v1.91.265 year-end bonus */
+.yblist{display:grid;gap:8px;margin:8px 0}
+.ybrow{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:start;padding:8px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}
+.ybrow img{width:52px;height:52px;object-fit:cover}
+.ybinfo{display:grid;gap:3px;min-width:0}
+.ybbar{height:8px;background:#000;box-shadow:inset 0 0 0 1px var(--line)}.ybbar i{display:block;height:100%;background:var(--gold)}
+
+/* v1.91.266 opponent tag + ring condition */
+.oflav{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.oflav small{flex-basis:100%}
+
+/* v1.91.266 season goal */
+.sgoal .sglist{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:6px}
+.sgoal .sgbtn{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;max-width:100%;box-sizing:border-box;margin:0;text-align:left;white-space:normal;height:auto;padding:8px 10px}
+.sgoal .sgbtn small{font-weight:400;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.sgoal.ok{box-shadow:inset 0 0 0 2px var(--gold)}
+.sgoal .sgbtn small,.sgoal .sgbtn small.goldt{white-space:normal}

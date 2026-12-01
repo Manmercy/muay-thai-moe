@@ -399,8 +399,8 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
   return R;});
  /* v1.91.264: corner crew + care team — wages, per-fight fee paid once, effects reach the fight side, screens render */
  {const r=await p.evaluate(()=>{try{const g=newGame({seed:3,diff:'normal',name:'x'});G=g;g.cash=200000;const w0=wages(g);crewHire(g,'main');crewHire(g,'cut');crewHire(g,'rub');if(wages(g)-w0!==1600)return 'wages '+(wages(g)-w0);
-   const k=g.F.kati;k.elo=1450;k.care={spar:true,physio:true,nutri:true};if(wages(g)-w0!==3300)return 'care '+(wages(g)-w0);
-   const b={id:'ct',a:'kati',b:Object.keys(g.F).find(x=>g.F[x].camp!=='player'&&g.F[x].a),week:g.week,tier:'final',rounds:5};const S={},c0=g.cash;crewApply(g,S,b);crewApply(g,S,b);if(c0-g.cash!==3100||!S.crewMain||!S.crewCut||!S.crewRub)return 'apply '+(c0-g.cash);
+   const k=g.F.kati;k.elo=1450;k.care={spar:true,physio:true,nutri:true};if(wages(g)-w0!==5000)return 'care '+(wages(g)-w0);
+   const b={id:'ct',a:'kati',b:Object.keys(g.F).find(x=>g.F[x].camp!=='player'&&g.F[x].a),week:g.week,tier:'final',rounds:5};const S={},c0=g.cash;crewApply(g,S,b);crewApply(g,S,b);if(c0-g.cash!==4650||!S.crewMain||!S.crewCut||!S.crewRub)return 'apply '+(c0-g.cash);
    const b2={...b,id:'ct2',tier:'local',rounds:3,crewPaid:0};if(crewPick(g,b2).join()!=='main')return 'default pick';
    if(!/crewfire/.test(crewHTML()))return 'staff pane';if(!/caretog/.test(careHTML(k)))return 'care';if(!/crewtog/.test(crewPlanHTML(b2)))return 'plan';return 'ok';}catch(e){return 'ERR '+e.message;}});
   out.push(['corner crew and care team',r==='ok',r]);}

@@ -4,9 +4,9 @@
    - a care team per fighter, opened by her rating (pay weekly while she has it, drop it any time)
    Nothing here is needed early on; every hook in the engine is a no-op when nobody is hired. */
 const CREW={
- main:{name:"P'Moo",role:"Head of the corner",fee:3000,wage:800,per:1500,fx:[.15,.25],desc:"Corner orders between rounds work harder",lv:["+15%","+25%"]},
- cut:{name:"Uncle Piak",role:"Cutman",fee:2000,wage:400,per:800,fx:[.5,.65],desc:"Lower chance the doctor stops the fight for a cut",lv:["−50%","−65%"]},
- rub:{name:"Auntie Si",role:"Ringside masseuse",fee:2000,wage:400,per:800,fx:[.10,.15],desc:"More stamina back between rounds",lv:["+10%","+15%"]}};
+ main:{name:"P'Moo",role:"Chief second",fee:3000,wage:800,per:2250,fx:[.15,.25],desc:"Corner orders between rounds work harder",lv:["+15%","+25%"]},
+ cut:{name:"Uncle Piak",role:"Cutman",fee:2000,wage:400,per:1200,fx:[.5,.65],desc:"Lower chance the doctor stops the fight for a cut",lv:["−50%","−65%"]},
+ rub:{name:"Auntie Si",role:"Ringside masseuse",fee:2000,wage:400,per:1200,fx:[.10,.15],desc:"More stamina back between rounds",lv:["+10%","+15%"]}};
 const CREW_TRAIN=20000,CREW_AWAY=2;
 const crewOf=(G,k)=>(G.crew||{})[k]||null;
 const crewHas=(G,k)=>{const c=crewOf(G,k);return !!c&&!(c.awayAbs>absWeek(G));};
@@ -25,10 +25,10 @@ function crewTrain(G,k){const c=crewOf(G,k);if(!c||c.lv>=2||c.awayAbs>absWeek(G)
 
 /* ---- care team per fighter, opened by her rating ---- */
 const CARETEAM={
- spar:{name:"Hired sparring partner",elo:1250,wage:500,desc:"Training +5%"},
- physio:{name:"Physio",elo:1400,wage:1200,desc:"Injury chance after a fight −30% · heals faster"},
- nutri:{name:"Nutritionist",elo:1550,wage:1500,desc:"Fatigue drops by 3 more every week"},
- team:{name:"Personal care team",elo:1700,wage:2500,desc:"A loss barely dents her morale"}};
+ spar:{name:"hired sparring partners",elo:1250,wage:1000,desc:"Training +5%"},
+ physio:{name:"+ physio",elo:1400,wage:2400,desc:"Injury chance after a fight −30% · heals faster"},
+ nutri:{name:"Nutritionist",elo:1550,wage:3000,desc:"Fatigue drops by 3 more every week"},
+ team:{name:"+ personal care team",elo:1700,wage:5000,desc:"A loss barely dents her morale"}};
 const careOpen=(f,k)=>(f.elo||1000)>=CARETEAM[k].elo;
 const careOn=(f,k)=>!!f&&f.camp==="player"&&!!(f.care&&f.care[k])&&careOpen(f,k);
 const careWeekly=G=>roster(G).reduce((s,f)=>s+Object.keys(CARETEAM).reduce((t,k)=>t+(careOn(f,k)?CARETEAM[k].wage:0),0),0);

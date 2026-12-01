@@ -484,10 +484,10 @@ function peakForm(f){if(!f||f.camp!=="player"||f.injury)return false;const L=f.i
 const STALE_LINES=["My arms are about to fall off… can we go lighter for one week?","So many heavy weeks I've gone numb. Nothing's sinking in anymore.","Kru, I fell asleep hugging the heavy bag yesterday. Just so you know.","My legs shake on the dorm stairs now. Can I catch my breath a bit?"];
 
 // v1.32: one formula for "fatigue after this week", used by both the engine and the UI (training card, coach advice)
-function fatigueAfter(G,f,preset,intensity){const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=G.staff||[];let v=f.fatigue;
-  if(st.includes("jan"))v-=4;if(fx.sauna)v-=3*fx.sauna;v=clamp(v,0,100);
+function fatigueAfter(G,f,preset,intensity){const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=staffActive(G);let v=f.fatigue;
+  if(st.includes("jan"))v-=4;v-=st.reduce((n,k)=>n+(STAFF[k].fat||0),0);if(fx.sauna)v-=3*fx.sauna;v=clamp(v,0,100);
   if(f.injury>0)return clamp(v-15-fx.recovery*5-fx.kitchen*2-clin*3,0,100);
-  const p=PRESETS[preset],it=INTENSITY[intensity]||INTENSITY.normal;let load=p.load*it.l*7*(preset==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1);
+  const p=PRESETS[preset],it=INTENSITY[intensity]||INTENSITY.normal;let load=p.load*it.l*7*(preset==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1)*(1-staffCut(st,preset));
   {const pm=passiveMods(f);load*=clamp(1-pm.fatAll-(preset==="kick"?pm.fatKick:0),.4,1);}
   return clamp(v+load-(10+fx.recovery*5+fx.kitchen*2+clin*3)-(preset==="rest"?22:0),0,100);}
 /* v1.90 limit break: a fighter's stat ceiling (20; 25 after the regional limit break, 30 later at national level).
@@ -500,31 +500,35 @@ function lbView(f){if(!f||!f.a)return f;const a=lbA(f.a);if(a===f.a)return f;con
 function trainWeek(G,f,rng){
   const p=PRESETS[f.plan.preset],it=INTENSITY[f.plan.intensity];f.gains={};
   f.xpGain=0;
-  const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=G.staff||[];
-  if(f.camp==="player")f.facPrep=(fx.video||0)*.008+(st.includes("wit")?.012:0);
+  const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=f.camp==="player"?staffActive(G):(G.staff||[]);
+  if(f.camp==="player")f.facPrep=(fx.video||0)*.008+(st.includes("wit")?.012:0)+st.reduce((n,k)=>n+(STAFF[k].prep||0),0);
   if(st.includes("jan"))f.fatigue=clamp(f.fatigue-4,0,100),f.morale=clamp(f.morale+1,0,100);
+  if(f.camp==="player"){if(dreamDone(G,"ploy"))f.morale=clamp(f.morale+1,0,100);if(f.id==="fah"&&dreamDone(G,"fah"))f.morale=clamp(f.morale+2,0,100);}
+  {const ft=st.reduce((n,k)=>n+(STAFF[k].fat||0),0);if(ft)f.fatigue=clamp(f.fatigue-ft,0,100);if(st.some(k=>STAFF[k].ab==="mor"))f.morale=clamp(f.morale+1,0,100);}
   if(fx.shrine)f.morale=clamp(f.morale+2*fx.shrine,0,100);
   if(fx.sauna)f.fatigue=clamp(f.fatigue-3*fx.sauna,0,100),f.morale=clamp(f.morale+fx.sauna,0,100);
   if(fx.hall)f.morale=clamp(f.morale+fx.hall,0,100);
-  if(f.injury>0){f.injury--;if(f.injury>0&&clin&&rng()<.3*clin)f.injury--;if(f.injury>0&&typeof careOn==="function"&&careOn(f,"physio")&&rng()<.25)f.injury--;f.fatigue=clamp(f.fatigue-15-G.fac.recovery*5-G.fac.kitchen*2-clin*3,0,100);gainXP(G,f,2);if(f.injury===0)G.log.push(`${f.name} has recovered from injury`);return;}
+  if(f.injury>0){f.injury--;if(f.injury>0&&clin&&rng()<.3*clin)f.injury--;if(f.injury>0&&typeof careOn==="function"&&careOn(f,"physio")&&rng()<.25)f.injury--;if(f.injury>0&&st.some(k=>STAFF[k].ab==="heal")&&rng()<.3)f.injury--;f.fatigue=clamp(f.fatigue-15-G.fac.recovery*5-G.fac.kitchen*2-clin*3,0,100);gainXP(G,f,2);if(f.injury===0)G.log.push(`${f.name} has recovered from injury`);return;}
   gainXP(G,f,f.plan.preset==="rest"?3:Math.round(6+8*it.g));
   const stale=f.camp==="player"&&f.plan.preset!=="rest"&&staleNow(f,f.plan.intensity);if(stale){f.morale=clamp(f.morale-2,0,100);G.log.push(`${f.name}: "${STALE_LINES[(G.week+f.name.length)%STALE_LINES.length]}" (heavy training ${heavyRun(f)+1} weeks in a row, training gains drop)`);}
   f.intLog=(f.intLog||[]).concat([f.plan.preset==="rest"?"rest":f.plan.intensity]).slice(-4);
   f.trainLog=(f.trainLog||[]).concat([f.plan.preset]).slice(-4);
   // v1.15: Kati's answer to talent — every honest training week builds "grit" that shows on fight night
   if(f.id==="kati"&&traitOf(f)==="grit"&&f.plan.preset!=="rest"&&f.plan.preset!=="prep")f.grit=Math.min(.1,(f.grit||0)+(f.plan.intensity==="heavy"?.004:f.plan.intensity==="normal"?.003:.0015));
-  const pr=f.plan.preset,spec=st.some(k=>STAFF[k].pre===pr||STAFF[k].pre2===pr);
-  const coach=dif(G).train*(1+st.length*.02+(G.fac.daeng-1)*.05+(spec?.1:0))+(pr==="cond"?hill*.2:0),fac=1+G.fac.gym*.1+(G.fac.lights||0)*.06+(G.fac.airgym||0)*.03;
+  /* v1.91.264: the best matching coach sets the bonus (local 10%, former champion 16%, foreign 20%, + training courses); foreign coaches lift every drill */
+  const pr=f.plan.preset,spec=st.filter(k=>STAFF[k].pre===pr||STAFF[k].pre2===pr).reduce((m,k)=>Math.max(m,staffSp(G,k)),0),allB=st.reduce((n,k)=>n+(STAFF[k].all||0),0);
+  if(st.some(k=>STAFF[k].ab==="xp"&&(STAFF[k].pre===pr||STAFF[k].pre2===pr)))gainXP(G,f,3);
+  const coach=dif(G).train*(1+st.length*.02+(G.fac.daeng-1)*.05+spec+allB)+(pr==="cond"?hill*.2:0),fac=1+G.fac.gym*.1+(G.fac.lights||0)*.06+(G.fac.airgym||0)*.03;
   const ms=mainStyle(f),core=pr===ms?STYLE_ATTRS[ms]:[];
   const ready=1-f.fatigue/160,mot=.8+f.morale/250;
   for(const [k,w] of Object.entries(p.w)){
     // v1.18: training your own style's core weapons fights diminishing returns less (style mastery path)
     const dim=1-Math.pow(f.a[k]/(f.potential+(core.includes(k)?CK:1.5)),2.2);
-    const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1)*(stale?HEAVY_STALE:1)*(typeof careTrainMul==="function"?careTrainMul(f):1);
+    const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1)*(stale?HEAVY_STALE:1)*(typeof careTrainMul==="function"?careTrainMul(f):1)*(f.camp==="player"?sgTrainMul(G):1);
     if(g>0){const g2=f.a[k]>=20?g*LB_RATE:g,b4=f.a[k];f.a[k]=Math.max(b4,Math.min(stCap(f),b4+g2));f.gains[k]=f.a[k]-b4;}
   }
   f.drillBonus=0;
-  let load=p.load*it.l*7*(pr==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1);{const pm=passiveMods(f);load*=clamp(1-pm.fatAll-(pr==="kick"?pm.fatKick:0),.4,1);}{const tr=traitOf(f);if(tr==="surge")load*=1+.05*traitK(f);if(tr==="talent")load*=1-.05*traitK(f);}
+  let load=p.load*it.l*7*(pr==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1)*(1-staffCut(st,pr));{const pm=passiveMods(f);load*=clamp(1-pm.fatAll-(pr==="kick"?pm.fatKick:0),.4,1);}{const tr=traitOf(f);if(tr==="surge")load*=1+.05*traitK(f);if(tr==="talent")load*=1-.05*traitK(f);}
   f.fatigue=clamp(f.fatigue+load-(10+G.fac.recovery*5+G.fac.kitchen*2+clin*3)-(f.plan.preset==="rest"?22:0),0,100);
   if(typeof careOn==="function"&&careOn(f,"nutri"))f.fatigue=clamp(f.fatigue-3,0,100); /* v1.91.264 care team */
   if(f.plan.preset==="rest")f.morale=clamp(f.morale+3,0,100);
@@ -957,7 +961,7 @@ const roster=G=>Object.values(G.F).filter(f=>f.camp==="player");
 /* v1.91.215 (Man): a fighter's purse follows her own name — rating 1000→1600 adds up to +50%, and a regional champion who joined us draws a crowd (+50%) so buying one pays for herself if she fights · wageOf: she is paid her contract, the 5,000/week the letter promised (it used to grow with level to ~8,900) */
 const fameMult=f=>(1+clamp((ratingOf(f)-1000)/600,0,1)*.5+clamp((ratingOf(f)-1600)/200,0,1)*.25)* /* v1.91.217: keeps climbing to ×1.75 at 1800 */(f&&f.camp==="player"&&f.joinAbs!=null?1.5:1);
 const wageOf=f=>f&&f.joinAbs!=null?f.wage:Math.round(f.wage*(1+(Math.min(f.lvl||1,15)-1)*.06)/100)*100; // v1.43: stars ask for more as they level up
-const wages=G=>roster(G).reduce((s,f)=>s+wageOf(f),0)+(G.staff?G.staff.reduce((s,k)=>s+STAFF[k].wage,0):G.fac.assistants*2500)+(typeof crewWeekly==="function"?crewWeekly(G):0);
+const wages=G=>roster(G).reduce((s,f)=>s+wageOf(f),0)+(G.staff?G.staff.reduce((s,k)=>s+(STAFF[k]?staffWage(G,k):0),0):G.fac.assistants*2500)+(G.kids||[]).reduce((s,k)=>s+staffWage(G,k),0)+(typeof crewWeekly==="function"?crewWeekly(G):0);
 // ---------- CAMP FACILITIES & STUDENTS ----------
 // Fixed camp slots: rarity indicates acquisition difficulty, never an extra stat bonus.
 const DECOR_RARITY={N:"#aab0ba",R:"#5ba9e8",SR:"#bd83e8",SSR:"#f4c75b",SS:"#ff8f62"};
@@ -1063,13 +1067,52 @@ const STAFF={
   ying:{name:"Khru Ying",role:"Defense coach",pre:"defense",fee:5000,wage:1800,desc:"Defense-counter training +10%",req:{rep:8}},
   tong:{name:"Coach Tong",role:"Fitness trainer",pre:"cond",fee:6000,wage:2000,desc:"Conditioning +10%, less fatigue",req:{rep:12}},
   jan:{name:"Auntie Jan",role:"Camp masseuse",fee:6000,wage:2000,desc:"Everyone's fatigue −4/wk · morale +1",req:{rep:16}},
-  wit:{name:"Ajarn Wit",role:"Game analyst",fee:9000,wage:2500,desc:"Fight readiness +1.2% · free tapes",req:{lv:2}},
+  wit:{name:"Ajarn Wit",role:"Game analyst",fee:9000,wage:2500,desc:"Fight readiness +1.2% · free tapes",req:{lv:2},tape:1},
+  /* v1.91.264 (Man): coaches in three tiers — former champions and foreign coaches cost real money and do more */
+  sming:{tier:"champ",name:"Kru Sming",role:"Ex-champion · punches",pre:"punch",sp:.16,ab:"xp",fee:80000,wage:9000,desc:"Punch drills +16% · punch trainees earn extra XP",req:{lv:2,rep:30}},
+  tewan:{tier:"champ",name:"Kru Tewan",role:"Ex-champion · kicks",pre:"kick",sp:.16,cut:{kick:.12},fee:90000,wage:10000,desc:"Kick drills +16% · kicking is less tiring",req:{lv:2,rep:32}},
+  bunruean:{tier:"champ",name:"Kru Bunruean",role:"Ex-champion · inside fighting",pre:"knee",pre2:"elbow",sp:.16,ab:"mor",fee:110000,wage:11000,desc:"Knees, clinch & elbows +16% · everyone morale +1 a week",req:{lv:2,rep:36}},
+  wilai:{tier:"champ",name:"Kru Wilaiwan",role:"Ex-women’s champion · defense",pre:"defense",sp:.16,ab:"heal",fee:110000,wage:11000,desc:"Defense & counters +16% · the injured may heal faster",req:{lv:2,rep:36}},
+  amnat:{tier:"champ",name:"Kru Amnat",role:"Ex-champion · conditioning",pre:"cond",sp:.16,cut:{cond:.15},fee:120000,wage:12000,desc:"Conditioning +16% · far less tiring",req:{lv:2,rep:40}},
+  chaloem:{tier:"champ",name:"Kru Chaloem",role:"Ex-champion · fight IQ",pre:"prep",sp:.16,prep:.01,fee:150000,wage:13500,desc:"Fight prep +16% · fight readiness +1%",req:{lv:3,rep:45}},
+  kenji:{tier:"intl",name:"Coach Kenji",role:"Fitness trainer from Japan",pre:"cond",sp:.2,all:.04,cut:{cond:.1},fat:3,fee:250000,wage:18000,desc:"Every drill +4% · conditioning +20% · everyone −3 fatigue a week",req:{rg:1}},
+  marco:{tier:"intl",name:"Coach Marco",role:"Analyst from Europe",pre:"defense",sp:.2,all:.04,prep:.015,tape:1,fee:320000,wage:21000,desc:"Every drill +4% · fight readiness +1.5% · free tapes",req:{rg:1}},
+  danny:{tier:"intl",name:"Coach Danny",role:"Boxing coach",pre:"punch",sp:.2,all:.05,ab:"xp",fee:400000,wage:22500,desc:"Every drill +5% · punch drills +20% and extra XP",req:{rg:1}},
 };
+/* v1.91.264 (Man): kid teachers — a department of their own, each one opens more seats for children */
+const KIDS={
+  noina:{name:"Kru Noina",role:"Little-kids teacher",fee:5000,wage:4000,seats:6,dem:4,desc:"+6 seats for kids · demand +4"},
+  pin:{name:"Kru Pin",role:"Fitness teacher",fee:5000,wage:4500,seats:6,dem:2,stay:1,desc:"+6 seats for kids · students stay longer"},
+  james:{name:"Teacher James",role:"English teacher",fee:6000,wage:5000,seats:6,dem:3,feeUp:.05,desc:"+6 seats for kids · fees +5% (foreign students)",req:{rep:25}},
+  oi:{name:"Kru Oi",role:"Kids’ wai khru dance teacher",fee:6000,wage:4500,seats:6,dem:3,rep:.02,desc:"+6 seats for kids · camp fame rises slowly",req:{rep:20}},
+  tui:{name:"Kru Tui",role:"Kids’ Muay Thai teacher",fee:8000,wage:6000,seats:8,dem:3,desc:"+8 seats for kids · demand +3",req:{rep:35}},
+  som:{name:"Kru Som-O",role:"Family-class teacher",fee:8000,wage:5500,seats:6,dem:5,desc:"+6 seats for kids · demand +5",req:{lv:3}},
+};
+const STAFF_LVW=[1,1,1.25,1.5,1.8,2.2],STAFF_COURSE={2:{c:20000,w:2,b:.02},3:{c:50000,w:3,b:.04},4:{c:120000,w:4,b:.06},5:{c:250000,w:6,b:.08}};
+const DEPT_MAX={coach:5,kid:3},DEPT_COST={coach:1,kid:.4};
+const anyStaff=k=>STAFF[k]||KIDS[k];
+const deptOf=k=>STAFF[k]?"coach":KIDS[k]?"kid":"";
+const deptList=(G,d)=>d==="coach"?(G.staff||[]):(G.kids||[]);
+const staffLv=(G,k)=>(G.staffLv&&G.staffLv[k])||1;
+const staffAway=(G,k)=>!!(G.staffCourse&&G.staffCourse[k]&&gameWeek(G)<G.staffCourse[k].until);
+const staffActive=G=>(G.staff||[]).filter(k=>STAFF[k]&&!staffAway(G,k));
+const kidsActive=G=>(G.kids||[]).filter(k=>KIDS[k]&&!staffAway(G,k));
+const staffWage=(G,k)=>{const S=anyStaff(k);return S?Math.round(S.wage*STAFF_LVW[staffLv(G,k)]*((G.staffRaise&&G.staffRaise[k])||1)/100)*100:0;};
+const staffSp=(G,k)=>(STAFF[k].sp||.1)+((STAFF_COURSE[staffLv(G,k)]||{}).b||0);
+function courseFor(G,k){const d=deptOf(k),nx=staffLv(G,k)+1;if(!d||nx>DEPT_MAX[d])return null;const C=STAFF_COURSE[nx];return {to:nx,c:Math.round(C.c*DEPT_COST[d]/1000)*1000,w:d==="coach"?C.w:Math.max(1,C.w-1)};}
+function staffCourseGo(G,k){const d=deptOf(k),C=courseFor(G,k);if(!C||!deptList(G,d).includes(k)||staffAway(G,k)||G.cash<C.c)return false;G.cash-=C.c;G.staffCourse=G.staffCourse||{};G.staffCourse[k]={to:C.to,until:gameWeek(G)+C.w};G.log.push(`${anyStaff(k).name} left for the grade course ${C.to} · back in ${C.w} weeks`);return true;}
+function staffCourseWeek(G){const C=G.staffCourse;if(!C)return;for(const k of Object.keys(C)){if(gameWeek(G)>=C[k].until){G.staffLv=G.staffLv||{};G.staffLv[k]=C[k].to;delete C[k];if(anyStaff(k)){G.log.push(`${anyStaff(k).name} is back from the course — now grade ${G.staffLv[k]}`);(G.staffBack=G.staffBack||[]).push(k);}}}}
+const kidSeats=G=>kidsActive(G).reduce((n,k)=>n+KIDS[k].seats+(staffLv(G,k)-1)*2,0);
+const kidSlots=G=>Math.min(6,1+(G.fac.classroom||0));
+const staffHas=(G,prop)=>staffActive(G).some(k=>STAFF[k][prop]);
+const staffCut=(st,pr)=>Math.min(.3,(st||[]).reduce((n,k)=>n+((STAFF[k]&&STAFF[k].cut&&STAFF[k].cut[pr])||0),0));
 const staffSlots=G=>1+campLevel(G)+((G.fac.ring||0)>=1?1:0);
 const hasStaff=(G,k)=>(G.staff||[]).includes(k);
-const staffLocked=(G,k)=>{const r=STAFF[k].req;if(!r)return "";if(r.lv&&campLevel(G)<r.lv)return `Camp Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `Fame ${r.rep}`;return "";};
+const staffLocked=(G,k)=>{const S=anyStaff(k),r=S&&S.req;if(!r)return "";if(r.rg&&!G.region)return "Four-Region Championship open";if(r.lv&&campLevel(G)<r.lv)return `Camp Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `Fame ${r.rep}`;return "";};
 function hireStaff(G,k){const S=STAFF[k];G.staff=G.staff||[];if(!S||hasStaff(G,k)||G.staff.length>=staffSlots(G)||staffLocked(G,k)||G.cash<S.fee)return false;G.cash-=S.fee;G.staff.push(k);G.fac.assistants=G.staff.length;return true;}
-function fireStaff(G,k){G.staff=(G.staff||[]).filter(x=>x!==k);G.fac.assistants=G.staff.length;return true;}
+function fireStaff(G,k){G.staff=(G.staff||[]).filter(x=>x!==k);G.fac.assistants=G.staff.length;if(G.staffCourse)delete G.staffCourse[k];if(G.staffLv)delete G.staffLv[k];return true;}
+function hireDept(G,k){const d=deptOf(k),S=anyStaff(k);if(d!=="kid")return false;const L=(G.kids=G.kids||[]);if(L.includes(k)||staffLocked(G,k)||G.cash<S.fee||L.length>=kidSlots(G))return false;G.cash-=S.fee;L.push(k);return true;}
+function fireDept(G,k){const d=deptOf(k);if(d==="kid")G.kids=(G.kids||[]).filter(x=>x!==k);else return false;if(G.staffCourse)delete G.staffCourse[k];if(G.staffLv)delete G.staffLv[k];return true;}
 function fixSave(G){if(G.repBest==null)G.repBest=G.rep||0;/* v1.91.217: ratings over the new เจ้าสังเวียน line that were not won in the regional chapter come back under it */for(const f of Object.values(G.F||{}))if(f&&f.elo>ELO_CAP&&!f.rgFame)f.elo=ELO_CAP;/* v1.91.209 regional audit: the league's "Tabtim Kiatsiam" shared a first name with the Isan champion Tabtim — she is Mukda now */for(const f of Object.values(G.F||{}))if(f&&f.camp!=="player"&&f.id!=="tabtim"&&/^(ทับทิม เกียรติสยาม|Thapthim Kiatsiam)$/.test(f.name||"")){const en=f.name[0]==="T";f.name=en?"Mukda Kiatsiam":"Mukda Kiatsiam";if(f.full)f.full=f.name;}if(typeof byCampKit==="function")byCampKit(G);for(const [id,k] of [["ploy","captain"],["fah","grin"]])if(G.F&&G.F[id]&&G.F[id].skills&&(G.F[id].skills[k]||0)>3)G.F[id].skills[k]=3; /* v1.91.195: undo the old runaway yearly rank-up */ /* v1.91.166: Baiyok in the camp gets her tree *//* v1.91.42: a card counts as read only if its story was ever opened (o.seen is set only there) — v1.91.41 wrongly marked every owned card read */if(G&&(G.cardRd||0)<2){for(const k in (G.cards||{})){const o=G.cards[k];o.rd=o.seen?1:0;}G.cardRd=2;}if(G&&G.F&&typeof hmFix==="function")hmFix(G);if(G&&G.F&&typeof monoFix==="function")monoFix(G);if(G&&G.ev&&G.ev.loy&&typeof thiefFix==="function")thiefFix(G);if(G&&G.F&&G.prodigy)fixProdigies(G);if(G&&G.flags&&G.flags.beat_ploy&&G.flags.beatS_ploy==null)G.flags.beatS_ploy=G.season||1;
   // Legacy saves used week-of-season values. Infer only short, plausible effects;
   // otherwise expire them instead of resurrecting an old effect after New Year.
@@ -1135,8 +1178,8 @@ function facTotal(G){return Object.keys(FACILITIES).filter(k=>!FACILITIES[k].pro
 function campLevel(G){const t=facTotal(G);return t>=13?3:t>=5?2:1;}
 const CAMP_LV_NAME=["","Run-down old camp","Camp on the mend","Modern Muay Thai camp"];
 // v1.23: the class starts with one student and grows a person or two a week; a fully built camp holds 30
-const STU_MAX=30;
-function studentCap(G){return Math.min(STU_MAX,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants));}
+const STU_MAX=30,STU_MAX_KIDS=54;
+function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_KIDS,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants)+ks);}
 /* v1.91.225 (Man): camp fame in named steps — each step is a real perk, and a step once reached is kept (the weekly drift stops at its floor) */
 const REP_TIERS=[{min:0,n:"A small sub-district camp",p:"Just starting to be known"},{min:20,n:"Famous across the district",p:"More people want to learn Muay Thai here"},{min:40,n:"Famous across the province",p:"Fight purses +20% · 3 fight offers per fighter"},{min:60,n:"Province's Outstanding Camp",p:"Sponsor rises to ฿2,500/week · fight purses +24%"},{min:80,n:"Famous across the North",p:"Sponsor ฿4,000/week · fight purses +28% · students flock in"}];
 const repTierIx=r=>{let i=0;REP_TIERS.forEach((t,k)=>{if(r>=t.min)i=k;});return i;};
@@ -1146,10 +1189,10 @@ const repPurse=G=>1+Math.min(G.rep,40)/200+clamp((G.rep||0)-40,0,50)/500;
 function repTierCheck(G){const b0=repTierIx(G.repBest||0);G.repBest=Math.max(G.repBest||0,G.rep||0);const b1=repTierIx(G.repBest);
   for(let k=b0+1;k<=b1;k++){const T=REP_TIERS[k];if(k===3)G.sponsorWk=Math.max(G.sponsorWk||0,2500);if(k===4)G.sponsorWk=Math.max(G.sponsorWk||0,4000);
     G.log.push(`Camp fame reached a new step: ${T.n} · ${T.p}`);(G.repNews=G.repNews||[]).push({k,week:G.week});}}
-function studentDemand(G){return Math.round(3+Math.min(G.rep,30)*.4+clamp((G.rep||0)-30,0,60)*.1+G.fac.brand*3+(G.fac.ring||0)*2+(G.fac.van||0)*4+campLevel(G)*2+(G.camp?G.camp.beauty:0)*.4);}
+function studentDemand(G){return Math.round(campCutDem(G)*(3+Math.min(G.rep,30)*.4+clamp((G.rep||0)-30,0,60)*.1+G.fac.brand*3+(G.fac.ring||0)*2+(G.fac.van||0)*4+campLevel(G)*2+(G.camp?G.camp.beauty:0)*.4+(G.kids?kidsActive(G).reduce((n,k)=>n+KIDS[k].dem,0):0)+(dreamDone(G,"kati")?3:0))+clFriendDem(G)+sgDem(G));}
 function students(G){if(G.stu==null)G.stu=Math.min(studentCap(G),studentDemand(G));return Math.min(G.stu,studentCap(G));}
-function growStudents(G){const t=Math.min(studentCap(G),studentDemand(G)),n=students(G);G.stu=n<t?n+(t-n>=8?2:1):n>t?n-1:n;}
-const studentFee=G=>Math.round(dif(G).inc*560*(1+(G.fac.daeng-1)*.12)*(1+(campLevel(G)-1)*.2));
+function growStudents(G){const t=Math.min(studentCap(G),studentDemand(G)),n=students(G),stay=G.kids&&kidsActive(G).some(k=>KIDS[k].stay);G.stu=n<t?n+(t-n>=8?2:1):n>t?(stay&&G.week%2?n:n-1):n;}
+const studentFee=G=>Math.round(dif(G).inc*560*(1+(G.fac.daeng-1)*.12)*(1+(campLevel(G)-1)*.2)*(1+(G.kids?kidsActive(G).reduce((n,k)=>n+(KIDS[k].feeUp||0),0):0))*campFeeMul(G));
 const classIncome=G=>Math.round(students(G)*studentFee(G)*(ytKey(G)==="tourist"?1.2:1)*(G.disaster&&gameWeek(G)<G.disaster.untilAbs?(G.disaster.inc||0):1));
 function campLook(G){return clamp(Math.round(facTotal(G)+(G.camp?G.camp.beauty:0)/2+Math.min(G.rep,30)/8),0,20);}
 /* v1.90: the dorm's fourth level (v1.91.122: and fifth) opens with the regional chapter · main characters get 5 + dorm level rooms */
@@ -1237,6 +1280,10 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
   if(p.k==="rooster")R.forEach(f=>{f.morale=Math.min(100,f.morale+1);f.fatigue=Math.max(0,f.fatigue-1);});if(p.k==="turtle")R.forEach(f=>f.morale=Math.min(100,f.morale+3));
   if(p.k==="otter")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1)); /* v1.89.25: the Loy Krathong otter helps a little (Man's call) */
   const fav=p.fav&&G.F[p.fav];if(fav&&fav.camp==="player")fav.morale=Math.min(100,fav.morale+3);return true;}
+/* v1.91.265 (Man): year-end bonus — the manager chooses; the money goes to her dream, never into a raise she asked for */
+const DREAM={kati:{n:"Gear for the Saturday kids’ class",goal:150000,perk:"Kids’ demand +3"},mali:{n:"A khanom krok shop",goal:150000,perk:"Khanom krok stall income ฿1,500 a week"},rin:{n:"Doctorate fund",goal:150000,perk:"Free opponent tapes"},ploy:{n:"A scholarship for Korat kids",goal:150000,perk:"Whole camp morale +1 a week"},fah:{n:"Fixing Grandma's house",goal:150000,perk:"Fah morale +2 a week"}};
+const dreamDone=(G,id)=>!!(G&&G.dreamDone&&G.dreamDone[id]);
+const BONUS_BASE=[0,10000,30000,60000],bonusMul=G=>Math.min(2,1+.25*((G.season||1)-1)),bonusAmt=(G,i)=>Math.round(BONUS_BASE[i]*bonusMul(G)/1000)*1000;
 const upkeep=G=>1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+[0,0,800,1800][campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
 function weeklyNet(G){return classIncome(G)-upkeep(G)-wages(G);}
 
@@ -1289,6 +1336,13 @@ function lvInfo(f){if(!f)return {lv:1,rate:null};if(f.camp==="player"||f.canon)r
   if(f.plv&&f.plv>v)v=f.plv;f.plv=v;return {lv:v,rate,me};}
 function lvOf(f){return lvInfo(f).lv;}
 const effGap=(G,me,op)=>ovr(lbA(op.a))-ovr(lbA(me.a))+((op.lvl||1)-(me.lvl||1))*.15-edgeOf(G,me)+edgeOf(G,op);
+/* v1.91.266 (Man, spec §6): lower-tier offers say something about the opponent (one tag) and sometimes about the night (ring condition) — small ±3–5% effects, from year 2 */
+const OPP_TAG={heavy:{n:"Power punch",d:"punches harder than usual"},south:{n:"Southpaw",d:"a little harder to hit"},fastk:{n:"Fast kicks",d:"kicks land more often"},tank:{n:"Iron lungs",d:"recovers fast between rounds"},glass:{n:"Fragile heart",d:"wilts under pressure"}};
+const RING_COND={ref:{n:"Strict referee",d:"breaks clinches fast — knees land less for both"},rain:{n:"Rain, slippery ring",d:"kicks miss more for both"},crowd:{n:"Crowd backs the opponent",d:"our morale −"},heat:{n:"Scorching heat",d:"both tire faster"}};
+function offerFlavor(G,o,rng){if((G.season||1)<2)return;const K=Object.keys(OPP_TAG);o.otag=K[Math.floor(rng()*K.length)%K.length];if(rng()<.25){const C=Object.keys(RING_COND);o.cond=C[Math.floor(rng()*C.length)%C.length];}}
+function applyFlavor(F,b){const A=F.A,B=F.B,add=(S,k,w,v)=>{S.sk[k]=S.sk[k]||{};S.sk[k][w]=(S.sk[k][w]||0)+v;};
+  if(b.otag==="heavy")add(B,"dmg","punch",.05);else if(b.otag==="south")B.sk.evade=(B.sk.evade||0)+.03;else if(b.otag==="fastk")add(B,"hit","kick",.05);else if(b.otag==="tank")B.brk*=1.1;else if(b.otag==="glass")B.mor-=.05;
+  if(b.cond==="ref")for(const S of [A,B])add(S,"hit","knee",-.04);else if(b.cond==="rain")for(const S of [A,B])add(S,"hit","kick",-.05);else if(b.cond==="crowd")A.mor-=.04;else if(b.cond==="heat")for(const S of [A,B])S.brk*=.9;}
 function genOffers(G,opt){
   const rng=mulberry32(G.seed+G.week*7919+11);G.snub=G.snub||{};const ignored=new Set();
   /* v1.82.3: only offers the NPC really sent and the player let lapse at week end count as a snub — not temple-fair or Vector bookings, not a mid-week refresh */
@@ -1315,7 +1369,7 @@ function genOffers(G,opt){
       const o=pickW(rng,pool.map(x=>{const d=effGap(G,f,x);return [x,Math.exp(-((d-c)**2)/(2*.45*.45))+.01];}));used.add(o.id);
       // v1.15: purse = fee (paid win or lose) + win bonus; a better opponent, a crowd-drawing name or our own fame raise it
       const mult=clamp(1+effGap(G,f,o)*.12,.7,1.6)*(o.canon?1.35:1)*(1+(Math.min(f.lvl,20)-1)*.04)*repPurse(G)*fameMult(f);
-      G.offers.push({id:`o${G.week}_${f.id}_${i}`,a:f.id,b:o.id,week:wk,tier,win:Math.round(TIER[tier].win*mult/100)*100,lose:Math.round(TIER[tier].lose*mult/100)*100});
+      G.offers.push({id:`o${G.week}_${f.id}_${i}`,a:f.id,b:o.id,week:wk,tier,win:Math.round(TIER[tier].win*mult/100)*100,lose:Math.round(TIER[tier].lose*mult/100)*100});offerFlavor(G,G.offers[G.offers.length-1],rng);
     }
     // v1.26: every 3 weeks a promoter offers a clearly stronger opponent for a bigger purse
     if(G.week>=9&&G.week<=42&&G.week%3===0){const wk=weeks[weeks.length-1],tier=ranked&&wk<=stageEnd?st:"exhibition";
@@ -1362,7 +1416,7 @@ function acceptOffer(G,oid){const o=G.offers.find(x=>x.id===oid);
   const duplicate=(G.bookings||[]).some(b=>b.id==="b"+oid);
   const bad=duplicate?"This offer was already accepted":clash?`${G.F[clash.a===o.a||clash.b===o.a?o.a:o.b]?.name||"Fighter"} is already booked in week ${o.week}`:null;
   if(bad){o.status="conflict";o.reason=bad;return {ok:false,reason:bad};}
-  const booking={id:"b"+oid,a:o.a,b:o.b,week:o.week,tier:o.tier,rounds:3,win:o.win,lose:o.lose,...(o.fair?{fair:1,cross:o.cross}:{})};
+  const booking={id:"b"+oid,a:o.a,b:o.b,week:o.week,tier:o.tier,rounds:3,win:o.win,lose:o.lose,...(o.otag?{otag:o.otag}:{}),...(o.cond?{cond:o.cond}:{}),...(o.fair?{fair:1,cross:o.cross}:{})};
   G.bookings.push(booking);G.snub=G.snub||{};G.snub[o.b]=0;for(const m of G.mail||[])if(m.q==="challenge"&&m.npc===o.b&&!m.done){m.done=true;m.resolved=true;}
   G.offers=G.offers.filter(x=>!(x.a===o.a&&Math.abs(x.week-o.week)<=1)&&!(x.a===o.a&&x.b===o.b));
   for(const x of G.offers)if(x.week===o.week&&(x.a===o.b||x.b===o.b)){x.status="conflict";x.reason=`${G.F[o.b].name} is already booked in week ${o.week}`;}
@@ -1622,7 +1676,113 @@ function vnSeason(G){const w=G.week+1,S=G.season||1;
   if(w===38)vnPush(G,"📢 Headman Jamnong announces: dust levels are over the limit. No burning leaves, and anyone exercising outdoors, wear a mask.","dust"+S);
   if(w===44)vnPush(G,"📢 Headman Jamnong announces: hot season is here. Drink plenty of water, and don't panic if you see eggs frying on the roofs.","heat"+S);
   if(w===41&&ytKey(G)==="elnino")vnPush(G,"📢 Headman Jamnong announces: it's an El Niño year, so the council's water truck will spray the roads every evening. Kids, please don't chase the truck.","nino"+S);}
-function weekFinish(G){if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac.shop)))merchWeek(G);{const A=repFloor(G);if(G.rep>A)G.rep=A+(G.rep-A)*(.96+(G.fac.hall||0)*.01);}repTierCheck(G);if(G.sponsorWk)G.cash+=G.sponsorWk;
+/* v1.91.266 (Man): living rival camps — every 6–8 weeks one district gym makes a move of its own: a price-cut course, poaching a graded coach,
+   a small camp asking for help, a feud with another gym, a billboard. No camp ever closes; they compete and talk about each other instead. */
+const CL_PERS=["old","flash","family","biz"];
+const clHash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
+const clPers=g=>g===GYM_TIGER?"biz":CL_PERS[clHash(g)%4];
+const clCut=G=>{const C=G.cl&&G.cl.cut;return C&&gameWeek(G)<C.until?C:null;};
+const campCutDem=G=>{const C=clCut(G);return C&&(!C.resp||C.resp==="none")?.8:1;};
+const campFeeMul=G=>{const C=clCut(G);return C&&C.resp==="match"?.85:1;};
+const clFriends=G=>Object.keys((G.cl&&G.cl.ally)||{}).filter(g=>G.cl.ally[g]==="friend");
+const clFriendDem=G=>Math.min(4,clFriends(G).length*2);
+const CL_FEUD={old:"Camp {a}'s head coach tells community radio that Camp {b} only teaches show boxing. Camp {b}'s reply: \"See you in the ring.\"",
+ flash:"Camp {a} goes live to dare Camp {b} to a bout at next month's temple fair — over three hundred views",
+ family:"The cooks of Camp {a} and Camp {b} argue mid-market over whose sour curry is better — and then whose boxers are",
+ biz:"Camp {a} offers to buy two trainees from Camp {b}; Camp {b}'s coach shuts the door in their face"};
+const CL_BOARD={old:"Camp {a} repaints its wooden sign: \"Real boxing, not camera boxing.\" Everyone knows who it's aimed at",
+ flash:"Camp {a} puts up a huge vinyl banner at the market — {s} grinning with gloves raised. People stop for photos all evening",
+ family:"Camp {a} hands out flyers at the school gate: \"Bring a sibling, they train free.\" Parents queue to ask prices",
+ biz:"Camp {a} hires an advert truck to loop the subdistrict, blasting luk thung from dawn"};
+const clT=(t,a,b,s)=>t.split("{a}").join(a).split("{b}").join(b||"").split("{s}").join(s||"its star");
+const clPromo=G=>Math.max(8000,Math.round(classIncome(G)*.8/1000)*1000);
+const clRefund=(G,k)=>{let n=0;for(let l=2;l<=staffLv(G,k);l++)n+=STAFF_COURSE[l].c;return Math.round(n*.5/1000)*1000;};
+function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next:now+(S===1?Math.max(6,16-G.week):6),ally:{}};const L=G.cl;L.ally=L.ally||{};
+  for(const m of G.mail||[])if(m.kind==="camp"&&!m.done&&m.expAbs!=null&&now>m.expAbs)clAnswer(G,m,"def");
+  if(L.cut&&!L.cut.end&&now>=L.cut.until){L.cut.end=1;vnPush(G,`The cut-price course at Camp ${L.cut.gym} is over — ${L.cut.resp==="none"?"some kids have walked back to sign up at Sirichai":"their coach grumbles the discount barely brought in any kids"}`);}
+  if(G.ended||now<L.next)return;
+  if(G.week>=49||(typeof rgTripSoon==="function"&&rgTripSoon(G,G.week+1))||(G.mail||[]).filter(m=>m.wk===G.week&&m.season===S).length>=3){L.next=now+1;return;}
+  const T=campTable(G).filter(c=>c.n>0),npc=T.filter(c=>!c.me);if(npc.length<3){L.next=now+4;return;}
+  const r=mulberry32((G.seed||1)*29+now*131),pk=A=>A[Math.floor(r()*A.length)%A.length];
+  L.next=now+6+Math.floor(r()*3);
+  const meI=T.findIndex(c=>c.me),near=npc.filter(c=>meI<0||Math.abs(T.indexOf(c)-meI)<=3),star=c=>c.star?String(c.star.name).split(" ")[0]:"";
+  const poach=(G.staff||[]).filter(k=>STAFF[k]&&staffLv(G,k)>=3&&!staffAway(G,k)&&!(G.staffRaise&&G.staffRaise[k]));
+  const small=npc.filter(c=>T.indexOf(c)>=Math.floor(T.length/2)&&c.gym!==GYM_TIGER&&!L.ally[c.gym]);
+  const M=[],y1=S<2; /* Man: year 1 stays untouched — only news, no letters that cost money or students */
+  if(!y1&&!clCut(G)&&students(G)>=6&&(!L.cutAbs||now-L.cutAbs>=20))M.push("cut","cut","cut");
+  if(!y1&&poach.length&&(!L.poAbs||now-L.poAbs>=26))M.push("poach","poach");
+  if(!y1&&small.length&&(!L.helpAbs||now-L.helpAbs>=16))M.push("help","help");
+  M.push("feud","feud","board");
+  const mv=pk(M);
+  if(mv==="cut"){const P=near.filter(c=>["biz","flash"].includes(clPers(c.gym))),a=pk(P.length?P:near.length?near:npc);
+    if(r()<.6){L.cut={gym:a.gym,until:now+8,resp:null};L.cutAbs=now;
+      addMail(G,{kind:"camp",ev:"cut",gym:a.gym,cost:clPromo(G),from:"Auntie Sri (market)",title:` camps ${a.gym} opens a cut-price course to steal kids`,exp:G.week+2,
+        body:`Word from the market, dear: Camp ${a.gym} has put up a half-price sign for eight weeks, a big one right at the entrance to our lane. Some kids are already asking if we're cheaper too.`});
+      vnPush(G,` camps ${a.gym} opens a half-price course for eight weeks — its sign stands right at the mouth of Sirichai's lane`);}
+    else{const i=T.indexOf(a),b=T[i>0&&!T[i-1].me?i-1:i+1<T.length&&!T[i+1].me?i+1:-1]||pk(npc.filter(c=>c!==a));
+      vnPush(G,` camps ${a.gym} opens a cut-price course to steal kids from Camp ${b.gym} Coach of Camp ${b.gym} says, "Cheap is never good."`);}
+    return;}
+  if(mv==="poach"){const k=pk(poach),a=G.flags&&G.flags.tgEnd?"Vector":T.some(c=>c.gym===GYM_TIGER)&&r()<.6?GYM_TIGER:(npc[0]||{}).gym; /* spec: Golden Tiger courts coaches only while Naka still funds it; afterwards it is Vector */L.poAbs=now;
+    addMail(G,{kind:"camp",ev:"poach",gym:a,sk:k,amt:clRefund(G,k),from:STAFF[k].name,title:` camps ${a} is courting ${STAFF[k].name}`,exp:G.week+3,
+      body:`Let me be straight with you. Camp ${a} sent someone to court me with a bigger wage. I'd like to stay, but my family has bills. If you can keep me, I stay. If you let me go, they'll pay our camp back half of what my courses cost.`});
+    vnPush(G,`Market rumour: Camp ${a} is courting one of Sirichai's best coaches`);return;}
+  if(mv==="help"){const a=pk(small);L.helpAbs=now;
+    addMail(G,{kind:"camp",ev:"help",gym:a.gym,from:`Coach of Camp ${a.gym}`,title:` camps ${a.gym} asks to borrow our ring`,exp:G.week+2,
+      body:`Hello. Mine is a small camp — our ring broke two months ago and we can't afford the repair. ${a.star?star(a)+" has a big fight next month. ":""} Could my kids use Sirichai's ring and sparring partners for a week? I won't forget it.`});
+    return;}
+  if(mv==="board"){const P=npc.filter(c=>["flash","biz","family"].includes(clPers(c.gym))),a=pk(P.length?P:npc);vnPush(G,clT(CL_BOARD[clPers(a.gym)],a.gym,"",star(a)));return;}
+  const fr=clFriends(G),foes=Object.keys(L.ally).filter(g=>L.ally[g]==="foe"&&npc.some(c=>c.gym===g)),last=npc[npc.length-1],x=r();
+  if(fr.length&&x<.25){vnPush(G,` camps ${pk(fr)} sends its overflow kids to Sirichai: "They're kind there. They helped us once."`);return;}
+  if(foes.length&&x<.45){vnPush(G,` camps ${pk(foes)} sends fighters to spar for Golden Tiger; Boss Tiger's men drive over to pick them up`);return;}
+  if(last&&x<.6){vnPush(G,` camps ${last.gym} sits bottom of the table, but its coach says it is not closing — two new kids signed up this year`);return;}
+  const a=pk(npc),i=T.indexOf(a),b=(T[i-1]&&!T[i-1].me?T[i-1]:T[i+1]&&!T[i+1].me?T[i+1]:null)||pk(npc.filter(c=>c!==a));
+  if(b)vnPush(G,clT(CL_FEUD[clPers(a.gym)],a.gym,b.gym));}
+/* the manager's answer to a camp letter; "def" = the letter expired unanswered */
+function clAnswer(G,m,k){if(m.done)return true;if(m.ev==="inj"){if(!injCareGo(G,m,k==="def"?"rest":k))return false;m.done=true;return true;}const L=G.cl=G.cl||{ally:{}};L.ally=L.ally||{};
+  if(m.ev==="cut"){if(k==="def")k="none";if(k==="promo"){if(G.cash<m.cost)return false;G.cash-=m.cost;G.rep+=.5;}
+    if(L.cut&&L.cut.gym===m.gym)L.cut.resp=k;m.res=k==="match"?"Cut our fees 15% until their course ends":k==="promo"?`Promotion run (${fmt(m.cost)}) — the kids stayed`:"Ignored — some kids went to try them out";
+    if(k==="promo")vnPush(G,`Sirichai hits back with free trial classes and camp T-shirts — the lane's kids are queuing again`);}
+  else if(m.ev==="poach"){const s=STAFF[m.sk];if(k==="def"||k==="keep"){G.staffRaise=G.staffRaise||{};G.staffRaise[m.sk]=1.3;m.res=`${s.name} stays · wage +30%`;vnPush(G,`${s.name} turned down the offer from Camp ${m.gym}: "Sirichai is home."`);}
+    else{if((G.staff||[]).includes(m.sk))fireStaff(G,m.sk);G.cash+=m.amt;m.res=`${s.name} moved to Camp ${m.gym} · transfer fee back: ${fmt(m.amt)}`;vnPush(G,`${s.name} has moved to Camp ${m.gym} — Sirichai's old students saw him off at the car`);}}
+  else if(m.ev==="help"){if(k==="help"){for(const f of roster(G))f.fatigue=clamp(f.fatigue+4,0,100);G.rep+=1;L.ally[m.gym]="friend";m.res=`You helped. Camp ${m.gym} is now a friendly camp`;vnPush(G,` camps ${m.gym} thanks Sirichai for lending its ring and sparring partners: "We won't forget this."`);}
+    else if(k==="no"){L.ally[m.gym]="foe";m.res=`Declined. Camp ${m.gym} sided with Golden Tiger instead`;vnPush(G,` camps ${m.gym} has joined hands with Golden Tiger after Sirichai turned them down`);}
+    else{L.ally[m.gym]="cold";m.res="No answer — they went elsewhere for help";}}
+  m.done=true;return true;}
+/* v1.91.266 (Man, spec §7): an injury of 2+ weeks asks how to look after her — rest at the camp, a private physio clinic, or a Thai massage. No surgery for the main fighters. */
+const injPhysioCost=n=>Math.min(40000,Math.max(8000,8000*(n-1)));
+const injMassageCost=G=>staffActive(G).includes("jan")?0:3000;
+const injPct=(f,k)=>k==="physio"?(typeof careOn==="function"&&careOn(f,"physio")?.25:.4):k==="massage"?.2:0;
+function injCareWeek(G){for(const f of roster(G)){if(!f.injury){f.injAsk=0;continue;}
+    if(f.injury<2||f.injAsk)continue;f.injAsk=1;
+    addMail(G,{kind:"camp",ev:"inj",fid:f.id,inj:f.injury,cost:injPhysioCost(f.injury),from:"Stadium doctor",title:`${f.name} Hurt ${f.injury} weeks — how should we look after her?`,exp:G.week+1,
+      body:`${f.name} is fairly banged up and needs to rest about ${f.injury} weeks. A private physio clinic would get her back much sooner, a Thai massage helps a little, or she can simply rest at the camp. No surgery, nothing to worry about.`});}}
+function injCareGo(G,m,k){const f=G.F[m.fid];if(!f||!f.injury){m.res="Already healed";return true;}
+  const cost=k==="physio"?m.cost:k==="massage"?injMassageCost(G):0;if(G.cash<cost)return false;G.cash-=cost;
+  const red=f.injury*injPct(f,k),n=Math.min(f.injury-1,k==="physio"?Math.max(1,Math.round(red)):Math.floor(red)+(Math.random()<red%1?1:0));if(n>0)f.injury-=n;
+  if(k==="physio")f.morale=clamp(f.morale+3,0,100);if(k==="massage")f.fatigue=clamp(f.fatigue-10,0,100);
+  m.res=k==="physio"?`Take ${f.name} to a physio clinic (${fmt(cost)}) · weeks left: ${f.injury} weeks`:k==="massage"?`Thai massage for ${f.name}${cost?` (${fmt(cost)})`:""} · weeks left: ${f.injury} weeks`:`${f.name} rests at the camp · ${f.injury} weeks`;
+  G.log.push(m.res);return true;}
+/* v1.91.266 (Man, spec §4): a season goal, chosen at the start of each year from year 2 — the rewards are never money; missing it costs nothing */
+const SGOAL={star:{n:"Raise a Rising Star",d:"One fighter gains 5 levels this year",r:"+3 skill points for her · whole-camp training +5% all next year"},
+ belt:{n:"Belt Hunt",d:"Win 2 belts this year",r:"Reputation +3 · a trophy for the camp · +1 skill point for every belt winner"},
+ brand:{n:"Build the Brand",d:"Reputation +15, or ฿150,000 in camp-shop sales this year",r:"A new camp-shirt design · class demand +3 all next year"}};
+const sgOf=G=>{const g=G.sgoal;return g&&g.season===(G.season||1)?g:null;};
+const sgCanPick=G=>(G.season||1)>=2&&!sgOf(G)&&G.week<=12&&!G.ended;
+function sgPick(G,k){if(!SGOAL[k]||!sgCanPick(G))return false;const lv={},bl={};for(const f of roster(G)){lv[f.id]=f.lvl||1;bl[f.id]=f.belts||0;}
+  G.sgoal={season:G.season||1,k,lv,bl,rep:G.rep||0,done:0};G.log.push(`This season's goal: ${SGOAL[k].n}`);return true;}
+function sgProgress(G){const g=sgOf(G);if(!g)return null;const R=roster(G);
+  if(g.k==="star"){let best=null,n=0;for(const f of R){const d=(f.lvl||1)-(g.lv[f.id]||f.lvl||1);if(d>n){n=d;best=f;}}return {now:n,goal:5,who:best,ok:n>=5};}
+  if(g.k==="belt"){const won=R.filter(f=>(f.belts||0)>(g.bl[f.id]||0)),n=R.reduce((s,f)=>s+Math.max(0,(f.belts||0)-(g.bl[f.id]||0)),0);return {now:n,goal:2,won,ok:n>=2};}
+  const S=G.season||1,mr=(G.history||[]).filter(h=>(h.season||1)===S).reduce((s,h)=>s+(h.mr||0),0),rp=Math.max(0,(G.rep||0)-g.rep);
+  return {now:Math.round(rp*10)/10,goal:15,mr,ok:rp>=15||mr>=150000};}
+function sgWeek(G){const g=sgOf(G);if(!g||g.done)return;const P=sgProgress(G);if(!P||!P.ok)return;g.done=G.week;const nx=(G.season||1)+1;
+  if(g.k==="star"&&P.who){P.who.sp=(P.who.sp||0)+3;g.who=P.who.id;G.sgBuff={season:nx,train:.05};}
+  if(g.k==="belt"){G.rep+=3;for(const f of P.won)f.sp=(f.sp||0)+1;(G.trophies=G.trophies||[]).push({k:"sgbelt",season:g.season});}
+  if(g.k==="brand"){G.sgBuff={season:nx,dem:3};G.shirtNew=g.season;}
+  G.log.push(`🎯 Season goal reached: ${SGOAL[g.k].n} · ${SGOAL[g.k].r}`);vnPush(G,`Sirichai hits this year's goal: ${SGOAL[g.k].n} — Kru Daeng treats the whole camp to sticky rice and grilled pork`);}
+const sgTrainMul=G=>{const b=G.sgBuff;return b&&b.season===(G.season||1)&&b.train?1+b.train:1;};
+const sgDem=G=>{const b=G.sgBuff;return b&&b.season===(G.season||1)&&b.dem?b.dem:0;};
+function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduce((n,k)=>n+(KIDS[k].rep||0),0);if(r)G.rep+=r;}if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac.shop)))merchWeek(G);{const A=repFloor(G);if(G.rep>A)G.rep=A+(G.rep-A)*(.96+(G.fac.hall||0)*.01);}repTierCheck(G);if(G.sponsorWk)G.cash+=G.sponsorWk;if(dreamDone(G,"mali"))G.cash+=1500;
   if(ytKey(G)==="sponsor"&&G.yt.acc&&G.week<=40)G.cash+=2000;if(ytKey(G)==="tourist")for(const f of roster(G))f.fatigue=clamp(f.fatigue+1,0,100); /* v1.88 yearly themes */
   if(heatOn(G)&&!coolRoom(G)){for(const f of roster(G))f.fatigue=clamp(f.fatigue+3,0,100);} /* v1.91.217 El Niño */
  growStudents(G); // v1.22.1: fame above 40 needs upkeep
@@ -1630,7 +1790,7 @@ function weekFinish(G){if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac
   const before=rankSnapshot(G);
   simNPCWeek(G);
   const after=rankSnapshot(G);G.rankMove={A:{},B:{}};
-  try{campTick(G);vnSeason(G);}catch(e){}
+  try{campTick(G);vnSeason(G);}catch(e){}try{campLifeWeek(G);}catch(e){}try{injCareWeek(G);}catch(e){}try{sgWeek(G);}catch(e){}
   for(const d of ["A","B"])for(const id in after[d]){const b=before[d][id];if(b)G.rankMove[d][id]=b-after[d][id];}
   for(const f of roster(G)){f.morale=clamp(f.morale+G.fac.dorm*1.5,0,100);f.trust=clamp(f.trust+G.fac.dorm*.3,0,100);}
   const inc=classIncome(G),up=upkeep(G),wg=wages(G);
@@ -8006,6 +8166,12 @@ function rinNoteHTML(){const n=G.rinNote;if(!n||!G.F.rin||G.F.rin.camp!=="player
 // v1.51: pets on the home card — tap once a week to play
 function petsRowHTML(){const P=G.pets||[];if(!P.length)return "";return `<div class="petrow">${P.map((p,i)=>{const done=p.wk===gameWeek(G);
   return `<span class="petg"><button class="petchip ${done?"done":""}" data-act="petplay" data-v="${i}" ${done?"disabled":""} title="${esc(PETS[p.k].eff)}"><img class="peti" src="${petIcon(p.k)}" alt=""><span><b>${esc(p.name)}</b><small>${done?"Played ✓":"Play"}</small></span></button><button class="btn sm petren" data-act="petren" data-v="${i}" aria-label="Rename ${esc(p.name)}">Rename</button></span>`;}).join("")}</div>`;}
+/* v1.91.266 season goal card on the home page */
+function sgoalHTML(){if((G.season||1)<2)return "";const g=sgOf(G);
+  if(!g){if(!sgCanPick(G))return "";return `<section class="px card sgoal"><h3>🎯 Goal for season ${G.season}</h3><p class="meta">Pick one by week 12 · missing it costs nothing</p><div class="sglist">${Object.entries(SGOAL).map(([k,S])=>`<button class="btn sgbtn" data-act="sgpick" data-v="${k}"><b>${S.n}</b><small>${S.d}</small><small class="goldt">Reward: ${S.r}</small></button>`).join("")}</div></section>`;}
+  const S=SGOAL[g.k],P=sgProgress(G),pct=Math.min(100,Math.round(P.now/P.goal*100));
+  return `<section class="px card sgoal ${g.done?"ok":""}"><h3>🎯 ${S.n}${g.done?" · Done!":""}</h3><p class="meta">${S.d}</p>
+   ${g.done?`<p class="meta goldt">Earned: ${S.r}</p>`:`<div class="ybbar"><i style="width:${g.k==="brand"?Math.max(pct,Math.min(100,Math.round(P.mr/1500))):pct}%"></i></div><p class="meta">${g.k==="star"?`Best so far: ${P.who?esc(P.who.name)+" ":""}+${P.now}/5 levels`:g.k==="belt"?`Belts this year: ${P.now}/2 belts`:`Fame +${P.now}/15 · sales ${fmt(P.mr)}/${fmt(150000)}`}</p>`}</section>`;}
 function homeHTML(){const R=roster(G);
   let guide="";
   if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)){
@@ -8020,7 +8186,7 @@ function homeHTML(){const R=roster(G);
   else if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week){const KS=["Coach Daeng's away, so I made everyone run three extra laps …I ran too!","I tried blowing the whistle like Coach Daeng. It came out like a duck","Coach Daeng called to ask if everyone's eaten. Four times today","Mali secretly switched the gym music to luk thung. I didn't stop her… because it's actually great","Coach Daeng's training schedule is on the wall, but I can't read his handwriting at all"];
     guide=`<section class="px guide away"><img class="gface" src="${faceSrc("kati","happy")}" alt="Kati"><div class="gtxt"><b>Kati (acting coach · Coach Daeng back in week ${((G.coachAwayAbs-1)%52)+1})</b><p>${esc(KS[G.week%KS.length])}</p><p class="meta">No coach advice for now; you make every call yourself</p></div><button class="xbtn" data-act="hideguide" aria-label="Close">✕</button></section>`;}
   const lv=campLevel(G);
-  return `${rinNoteHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
+  return `${rinNoteHTML()}${sgoalHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" and ")} wants to join</b><small>Tap to see the contract</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="Sirichai camp overview · tap for the camp menu"></canvas><button class="campcam" data-act="showcase" aria-label="Camp card">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 Camp card</button><button class="btn sm" data-act="merchopen">📦 Stockroom</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 Trophy room</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 Decorate camp</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="Travel to fight for the Four Regions title"><span class="triptag">Travel</span></button>`:""}
     ${goalHidden()?`<button class="goal ov mini" data-act="goaltog" aria-label="Show goal">Goal ▾</button>`:`<button class="goal ov" data-act="goaltog" aria-label="Hide goal">${(()=>{const rg=rgGoal();return rg?`${rg}<span class="gx">▴ Hide</span><small class="gsub">${goalText()}</small>`:`${goalText()}<span class="gx">▴ Hide</span>`;})()}</button>`}</div>
     ${G.campUsed?`<button class="campact done" data-act="campacts"><span class="ci">✓</span><span><small>This week's camp activity</small><b>${esc(CAMP_ACTIONS[G.campUsed].name)}</b></span></button>`
@@ -8200,7 +8366,7 @@ const SCOUT_COST=400;const rinIn=()=>G.F.rin.camp==="player";const RIN_GAP=3;con
 function tapeCtx(id){return [...(G.bookings||[]),...(G.offers||[])].find(x=>x.b===id)||null;}
 const tapeMarkup=()=>1+Math.min(.2,Math.max(0,G.rep||0)*.002);
 function tapeBase(id){const x=tapeCtx(id),op=G.F[id],me=x&&G.F[x.a],R=roster(G),level=me?.lvl||Math.max(1,...R.map(f=>f.lvl||1));const base=op?400+Math.min(600,ovr(op.a)*25):SCOUT_COST;return clamp(Math.round(base*(1+Math.min(.6,Math.max(0,level-1)*.015))*(1+Math.min(.2,Math.max(0,G.rep||0)*.002))/50)*50,300,2000);}
-const scoutCost=id=>rinFree()||(G.staff||[]).includes("wit")?0:Math.round(tapeBase(id)*((G.fac.video||0)>=1?.5:1)/50)*50;
+const scoutCost=id=>rinFree()||staffHas(G,"tape")||dreamDone(G,"rin")?0:Math.round(tapeBase(id)*((G.fac.video||0)>=1?.5:1)/50)*50;
 /* the tape seller has something to say about his prices */
 function tapeQuip(id){const m=tapeMarkup(),x=tapeCtx(id),reg=x&&(x.region||(G.F[id]&&(G.F[id].rg||G.F[id].camp==="region")));
   const L=reg?["Cross-region tape, bro. Bus fare and fuel included.","Shot out in the provinces, this one's hard to find."]:m>=1.8?["A camp this famous haggling with me? Come on.","Celebrity price. Secrets included.","Saw your camp's van parked out front, so the price went up on its own."]:m>=1.3?["Your camp's getting famous lately, prices gotta follow.","Lots of people asking for this tape, so it went up a bit."]:["Friendship price, small camps stick together.","Last copy, bro. Just take it."];
@@ -8261,13 +8427,13 @@ function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").
   return `${mine.length?`<section class="px card"><h3>Booked fights</h3><div class="list">${mine.map(b=>{const o=G.F[b.b],me=G.F[b.a];
      return `<div class="bookcard"><div class="vsstage"><canvas width="150" height="150" data-sprite="${me.id}" data-mode="guard"></canvas><b class="vsx">VS</b><canvas width="150" height="150" data-sprite="${o.id}" data-mode="guard" data-flip="1"></canvas></div>
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(o.name)}</div><div class="bk-tags"><span class="pill ${b.week===G.week?"red":"gold"}">${b.week===G.week?"This week":`${b.week-G.week} wk`}</span>${(()=>{const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate);return `<span class="pill dtag ${v.c}">${v.t}</span>`;})()}</div></div>
-       <div class="meta bk-meta">Week ${b.week} · ${(b.title||(b.tierName||TIER[b.tier].name))} · ${b.rounds} rounds</div>${b.win?`<div class="ostats bk-stats"><span><small>Purse</small><b>${fmt(b.lose)}</b></span><span><small>If you win</small><b class="goldt">+${fmt(b.win-b.lose)}</b></span></div>`:""}<div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ Plan: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">Set fight plan</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ Rin analyzed":"✓ Scouted"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
+       <div class="meta bk-meta">Week ${b.week} · ${(b.title||(b.tierName||TIER[b.tier].name))} · ${b.rounds} rounds</div>${flavorHTML(b)}${b.win?`<div class="ostats bk-stats"><span><small>Purse</small><b>${fmt(b.lose)}</b></span><span><small>If you win</small><b class="goldt">+${fmt(b.win-b.lose)}</b></span></div>`:""}<div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ Plan: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">Set fight plan</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ Rin analyzed":"✓ Scouted"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
    ${dmCardHTML()}<section class="px card"><div class="card-h"><h3>This week's offers</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">Review the loss</button>`:`<span class="legend"><i class="dot green"></i>Weaker <i class="dot gold"></i>Even <i class="dot red"></i>Stronger</span>`}</div><div class="list">${
      [...G.offers].sort((x,y)=>(y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
        const sp=o.xlp?["rv",o.b==="pailin"?"Pailin's challenge to prove it":"Baiyok's challenge to prove it"]:o.by?["rv","Baiyok's rematch letter"]:o.pc?["rv","Challenge letter from Petcha"]:o.rv?["rv","Grudge match · the whole province is watching"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"Wild bout · Human vs fighting rooster":"Wild bout · Bull wrestling, Muay Thai edition"]:o.tier==="special"?["sp","Special cross-division bout"]:o.hard?["hard","Punch up · purse ×1.5"]:o.fair?["fair",o.cross?"Temple fair · cross-division star!":"Temple fair bout · not ranked"]:null;
        return `<div class="item offer ${v.c} ${sp?"spx "+sp[0]:""}">${sp?`<span class="ribbon">${sp[1]}</span>`:""}<button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="Decline this offer">✕</button><div class="ohead"><span class="vdot ${v.c}" aria-label="${v.t}"></span>${faceImg(op,"sm")}<div class="t">${esc(me.name)} vs ${esc(op.name)} ${tierChip(op,1)}</div></div>
        <div class="meta ometa">Week ${o.week} · ${(o.tierName||TIER[o.tier].name)}${o.beast?" · off the record":""}${o.fair?" · not ranked · purse paid by mail":""}${o.tier==="lab"?" · Unranked bout":""} · ${styleOf(op.a)}${op.camp==="rival"?op.lab?" · Vector Gym, Bangkok":op.indie?" · Independent":" · Golden Tiger":""}${personaOf(op)?` · ${personaOf(op).tag}`:""}</div>${h2hText(op)?`<div class="meta goldt">${h2hText(op)}</div>`:""}
-       <div class="ostats"><span><small>Purse</small><b>${fmt(o.lose)}</b></span><span><small>If you win</small><b class="goldt">+${fmt(o.win-o.lose)}</b></span><span><small>Opponent</small><b class="${v.c}t vchip">${v.t}</b></span></div>${effGap(G,me,op)>.4?`<div class="onote goldt">★ Win for bonus points/fame</div>`:effGap(G,me,op)<-.6?`<div class="onote mutt">Beating a weaker fighter earns little fame</div>`:""}
+       <div class="ostats"><span><small>Purse</small><b>${fmt(o.lose)}</b></span><span><small>If you win</small><b class="goldt">+${fmt(o.win-o.lose)}</b></span><span><small>Opponent</small><b class="${v.c}t vchip">${v.t}</b></span></div>${effGap(G,me,op)>.4?`<div class="onote goldt">★ Win for bonus points/fame</div>`:effGap(G,me,op)<-.6?`<div class="onote mutt">Beating a weaker fighter earns little fame</div>`:""}${flavorHTML(o)}
        
        <div class="obtns3"><button class="btn sm" data-act="consider" data-v="${o.id}">${scouted(o.b)?"Opponent info":"Scout"}</button>${coachOn()?`<button class="btn sm" data-act="otip" data-v="${o.id}">Coach's advice</button>`:""}<button class="btn sm gold" data-act="accept" data-v="${o.id}" ${o.status==="conflict"?"disabled title=\""+esc(o.reason)+"\"":""}>Accept</button></div></div>`;}).join("")||`<p class="lead">${G.bookings.length?"Fight booked. New offers arrive next week":"No offers (injured, or season over)"}</p>`}</div></section>`;}
 // v1.84: career tier chips
@@ -8346,9 +8512,9 @@ function campRankHTML(seg){const T=campTable(G),R=G.campRk||{},prev=R.prev||{},m
   const mv=(c,i)=>{const p=prev[c.gym];return p?moveIcon(p-(i+1)):moveIcon(0);};
   const VN=(G.vnews||[]).slice(0,6);
   return `<section class="px card"><div class="card-h">${seg}</div>
-   <div class="rkhelp"><p class="meta">District camps, ranked by the total points of all their fighters this season · arrows compare with last month</p></div>
+   <div class="rkhelp"><p class="meta">District camps, ranked by the total points of all their fighters this season · arrows compare with last month</p>${clCut(G)?`<p class="meta warnt">Camp ${esc(clCut(G).gym)} is running a cut-price course for ${clCut(G).until-gameWeek(G)} weeks ${clCut(G).resp==="match"?" · we're matching with lower fees":clCut(G).resp==="promo"?" · our promotion is holding the kids":" · fewer new sign-ups"}</p>`:""}</div>
    <div class="tbl-wrap"><table class="camptbl"><thead><tr><th>#</th><th></th><th>Camp</th><th>Pts</th><th>W-L-D</th></tr></thead><tbody>
-   ${show.map(c=>{const i=T.indexOf(c);return `<tr class="${c.me?"me":c.rival?"rival":""}"><td class="num">${i+1}</td><td>${mv(c,i)}</td><td><b>${esc(c.gym)}</b><small class="cmeta">Fighters: ${c.n}${c.star?` · star: ${esc(String(c.star.name).split(" ")[0])}`:""}</small></td><td class="num"><b>${c.pts}</b></td><td class="num wld">${c.w}-${c.l}-${c.d}</td></tr>`;}).join("")}
+   ${show.map(c=>{const i=T.indexOf(c);return `<tr class="${c.me?"me":c.rival?"rival":""}"><td class="num">${i+1}</td><td>${mv(c,i)}</td><td><b>${esc(c.gym)}</b>${(G.cl&&G.cl.ally&&G.cl.ally[c.gym])==="friend"?` <span class="pill sm" title="A friendly camp — sends us students">Friend</span>`:(G.cl&&G.cl.ally&&G.cl.ally[c.gym])==="foe"?` <span class="pill sm red" title="Allied with Golden Tiger">Tiger's side</span>`:""}<small class="cmeta">Fighters: ${c.n}${c.star?` · star: ${esc(String(c.star.name).split(" ")[0])}`:""}</small></td><td class="num"><b>${c.pts}</b></td><td class="num wld">${c.w}-${c.l}-${c.d}</td></tr>`;}).join("")}
    </tbody></table></div></section>
    <section class="px card vnews"><h3>📢 Village news</h3>${VN.length?`<ul class="vnlist">${VN.map(x=>`<li><small>Wk ${((x.abs-1)%52)+1}${Math.floor((x.abs-1)/52)+1!==(G.season||1)?` · last year`:""}</small> ${esc(x.t)}</li>`).join("")}</ul>`:`<p class="meta">All quiet for now. Headman Jamnong will have something to announce soon.</p>`}</section>`;}
 function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G.region?(REGION.bondSync(G),REGION.peopleIds(G)):[];const xlP=typeof XL_IDS!=="undefined"?XL_IDS.filter(id=>xlOn(G,id)).map(id=>G.F[id]):[];const met=[...CANON_IDS.map(id=>G.F[id]).filter(f=>f&&f.met),...rgP.map(id=>G.F[id]).filter(Boolean),...xlP];const xl=f=>typeof xlIs==="function"&&xlIs(f.id),rgc=f=>!CANON_IDS.includes(f.id)&&!xl(f),out=f=>rgc(f)&&f.camp!=="player"; /* v1.91.122: Baiyok and Pailin join the list once they open up */ /* v1.91.30 (Man): regional champions you know and can chat with are in the Characters tab — at her own camp until she moves in */
@@ -8456,7 +8622,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="kv-row"><span>Want to join ${studentDemand(G)}· capacity ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"Over!":"Just right"}</b></div>
     <div class="item nw"><div class="l"><img class="face sm" src="${faceSrc("coach")}" alt=""><div><div class="t">Coach Daeng Lv.${G.fac.daeng}</div><div class="meta">Students +${(G.fac.daeng-1)*2} · fees +12%/lv · training +5%/lv</div></div></div>
      ${G.fac.daeng<3?`<button class="btn sm gold" data-act="daeng" ${G.cash<DAENG_COST[G.fac.daeng]?"disabled":""}>Train up ${fmt(DAENG_COST[G.fac.daeng])}</button>`:"<span class=\"pill green\">Max</span>"}</div>
-    ${staffHTML()}${typeof crewHTML==="function"?crewHTML():""}</section>
+    ${staffHTML()}</section>
    </div>
    <section class="px card cpane ${cs==="fac"?"on":""}"><h3>Facilities</h3><div class="facs">${(()=>{const E=Object.entries(FACILITIES),lk=E.filter(([k])=>facLocked(G,k));return [...E.filter(([k])=>!facLocked(G,k)),...lk.slice(0,1)];})().map(([k,F])=>{const l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k);
      return `<div class="item fac ${lk?"locked":""}"><div><div class="t">${F.name} ${dots(l,m)}${F.req&&!l&&!lk?" <span class=\"newb sm\">New</span>":""}</div><div class="meta">${F.desc}${k==="dorm"?` · <b>Main-fighter rooms ${dormUsed(G)}/${dormRooms(G)}</b>${l>=3&&!G.region?" · levels 4–5 open with the regional chapter":""}`:""}${k==="shop"?` · <button class="linkbtn" data-act="merchopen">📦 Stockroom</button>`:""}</div></div>${lk?`<span class="pill">Unlocks: ${lk}</span>`:l<m?`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<F.cost[l]?"disabled":""}>${fmt(F.cost[l])}</button>`:"<span class=\"pill green\">Max</span>"}</div>`;}).join("")}</div></section>
@@ -8469,12 +8635,22 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
 `;}
 
 // v1.18: hired trainers with their own pixel sprite
-function staffHTML(){const st=G.staff||[],n=staffSlots(G);
-  return `<div class="kv-row"><span>Coaching staff</span><b>${st.length}/${n} slots</b></div><p class="meta">Slots grow with camp level and the standard ring · each coach adds +1 student capacity and +2% training</p>
-   <div class="staffs">${Object.entries(STAFF).map(([k,S])=>{const h=st.includes(k),lk=staffLocked(G,k);
-    return `<div class="staff ${h?"on":""} ${lk?"locked":""}"><canvas width="84" height="84" data-staff="${k}" aria-label="${S.name}"></canvas>
-     <div class="sinfo"><b>${S.name}</b><span class="role">${S.role}</span><span class="meta">${S.desc}</span><span class="meta">Wage ${fmt(S.wage)}/wk ${h?"":` · signing fee ${fmt(S.fee)}`}</span></div>
-     ${h?`<button class="btn sm" data-act="firestaff" data-v="${k}">Dismiss</button>`:lk?`<span class="pill">Unlocks: ${lk}</span>`:`<button class="btn sm gold" data-act="hirestaff" data-v="${k}" ${G.cash<S.fee||st.length>=n?"disabled":""}>${st.length>=n?"Full":"Hire"}</button>`}</div>`;}).join("")}</div>`;}
+/* v1.91.264 (Man): the camp team in departments — coaches in three tiers, kid teachers, the corner team; anyone hired can be sent on a course to level up */
+function staffCard(k,S,h,lk,btn){const lv=staffLv(G,k),aw=staffAway(G,k),C=h?courseFor(G,k):null,cr=G.staffCourse&&G.staffCourse[k];
+  return `<div class="staff ${h?"on":""} ${lk?"locked":""} ${S.tier?"t-"+S.tier:""}"><canvas width="84" height="84" data-staff="${k}" aria-label="${S.name}"></canvas>
+   <div class="sinfo"><b>${S.name}${h?` <small class="slv">grade ${lv}</small>`:""}</b><span class="role">${S.role}</span><span class="meta">${S.desc}</span><span class="meta">Wage ${fmt(h?staffWage(G,k):S.wage)}/wk ${S.fight?` · per fight ${fmt(S.fight)}`:""}${h?"":` · signing fee ${fmt(S.fee)}`}</span>
+   ${aw?`<span class="meta goldt">On the grade course ${cr.to} · back in ${cr.until-gameWeek(G)} more weeks</span>`:h&&C?`<button class="btn sm ghost" data-act="staffcourse" data-v="${k}" ${G.cash<C.c?"disabled":""}>Course to grade ${C.to} · ${fmt(C.c)} · ${C.w} wk</button>`:""}</div>${btn}</div>`;}
+function staffHTML(){const st=G.staff||[],n=staffSlots(G),kd=G.kids||[],ks=kidSlots(G);
+  const coach=(tier)=>Object.entries(STAFF).filter(([k,S])=>(S.tier||"local")===tier).map(([k,S])=>{const h=st.includes(k),lk=staffLocked(G,k);
+    return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firestaff" data-v="${k}">Dismiss</button>`:lk?`<span class="pill">Unlocks: ${lk}</span>`:`<button class="btn sm gold" data-act="hirestaff" data-v="${k}" ${G.cash<S.fee||st.length>=n?"disabled":""}>${st.length>=n?"Full":"Hire"}</button>`);}).join("");
+  const dept=(REG,L,full)=>Object.entries(REG).map(([k,S])=>{const h=L.includes(k),lk=staffLocked(G,k);
+    return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firedept" data-v="${k}">Dismiss</button>`:lk?`<span class="pill">Unlocks: ${lk}</span>`:`<button class="btn sm gold" data-act="hiredept" data-v="${k}" ${G.cash<S.fee||full?"disabled":""}>${full?"Full":"Hire"}</button>`);}).join("");
+  const tab=UI.stTab||"coach";
+  return `<div class="seg sttabs">${[["coach","Coaches",`${st.length}/${n}`],["kid","Kid teachers",`${kd.length}/${ks}`],["crew","Corner team",`${Object.keys(G.crew||{}).length}`]].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
+   ${tab==="coach"?`<p class="meta">Coach slots grow with camp level and a standard ring · the best coach matching the drill sets the bonus · courses make them better and pricier</p>
+     <h4 class="sth">Local coaches</h4><div class="staffs">${coach("local")}</div><h4 class="sth">Former champions</h4><div class="staffs">${coach("champ")}</div><h4 class="sth">Foreign coaches</h4><div class="staffs">${coach("intl")}</div>`
+   :tab==="kid"?`<p class="meta">Doesn’t use coach slots · slots grow with the course yard · each opens more seats for kids (max students ${STU_MAX_KIDS})</p><div class="staffs">${dept(KIDS,kd,kd.length>=ks)}</div>`
+   :(typeof crewHTML==="function"?crewHTML():"")}`;}
 // v1.9: a fighter who wants to join is the headline of the camp tab
 function recruitHTML(recs){if(!recs.length)return "";
   return `<section class="px card recruit"><h3><span class="newb">NEW!</span> Fighters want to join</h3>${recs.map(([id])=>{const f=G.F[id];
@@ -8700,11 +8876,16 @@ function weekCards(r){const R=roster(G);if(!R.length)return "";const P={};(r.pro
 function upkeepParts(G){const t=facTotal(G),lv=campLevel(G),pf=petFood(G),P=[["Base camp upkeep",1800],[`Camp upgrades: ${t} levels × ฿220`,t*220]];
   if(lv>1)P.push([`Bigger camp (camp Lv.${lv})`,[0,0,800,1800][lv]]);if(pf)P.push([`Pet food (${(G.pets||[]).length} pets)`,pf]);const ac=acBill(G);if(ac)P.push(["AC and air purifier electricity (hot/dust season)",ac]);return P;}
 function wageParts(G){const P=roster(G).map(f=>[`${f.name} (Lv.${f.lvl||1})`,wageOf(f)]).filter(x=>x[1]>0);
-  if(G.staff)G.staff.forEach(k=>STAFF[k]&&P.push([`${STAFF[k].name} · ${STAFF[k].role}`,STAFF[k].wage]));else if(G.fac.assistants)P.push([`Assistant coaches: ${G.fac.assistants} fighters in camp`,G.fac.assistants*2500]);if(typeof CREW!=="undefined"){for(const k in G.crew||{})P.push([`${CREW[k].name} · ${CREW[k].role}`,CREW[k].wage]);P.push(...careParts(G));}return P;}
+  if(G.staff)G.staff.forEach(k=>STAFF[k]&&P.push([`${STAFF[k].name} · ${STAFF[k].role}`,staffWage(G,k)]));else if(G.fac.assistants)P.push([`Assistant coaches: ${G.fac.assistants} fighters in camp`,G.fac.assistants*2500]);
+  (G.kids||[]).forEach(k=>KIDS[k]&&P.push([`${KIDS[k].name} · ${KIDS[k].role}`,staffWage(G,k)]));if(typeof CREW!=="undefined"){for(const k in G.crew||{})P.push([`${CREW[k].name} · ${CREW[k].role}`,CREW[k].wage]);P.push(...careParts(G));}return P;}
 const kvDetails=(label,total,parts)=>`<details class="kvd"><summary class="kv-row"><span>${label} <small class="meta">(tap for details)</small></span><b class="num neg">-${fmt(total)}</b></summary><div class="kv-sub">${parts.map(([n,v])=>`<div><span>${esc(n)}</span><span class="num">-${fmt(v)}</span></div>`).join("")}</div></details>`;
 function incNote(G){const L=[];if(ytKey(G)==="tourist")L.push("Tourist year: student income ×1.2");if(G.disaster&&gameWeek(G)<G.disaster.untilAbs)L.push(`${G.disaster.name}: student income at ${Math.round((G.disaster.inc||0)*100)}% (${G.disaster.untilAbs-gameWeek(G)} wk)`);
   return L.length?`<div class="kv-sub">${L.map(t=>`<div><span>${esc(t)}</span></div>`).join("")}</div>`:"";}
 /* v1.91.237 (Man): one line for the four-region campaign, so the weekly report shows the province and the regions side by side */
+/* v1.91.265: while a rival's price-cut course runs, the weekly report says so */
+function clReportLine(){const C=typeof clCut==="function"&&clCut(G);if(!C)return "";const left=C.until-gameWeek(G);
+  return `<div class="mnews">🏷️ Camp ${esc(C.gym)} is running a cut-price course for ${left} weeks left · ${C.resp==="match"?"we're matching (fees −15%)":C.resp==="promo"?"our promotion is holding the kids":"our class demand −20%"}</div>`;}
+const flavorHTML=o=>!o.otag&&!o.cond?"":`<div class="oflav">${o.otag&&OPP_TAG[o.otag]?`<span class="pill sm" title="${OPP_TAG[o.otag].d}">🥊 ${OPP_TAG[o.otag].n}</span>`:""}${o.cond&&RING_COND[o.cond]?`<span class="pill sm red" title="${RING_COND[o.cond].d}">⚠ ${RING_COND[o.cond].n}</span>`:""}<small class="meta">${[o.otag&&OPP_TAG[o.otag]?OPP_TAG[o.otag].d:"",o.cond&&RING_COND[o.cond]?RING_COND[o.cond].d:""].filter(Boolean).join(" · ")}</small></div>`;
 function rgReportLine(){const R=G.region;if(!R||!R.belts)return "";const belts=Object.values(R.belts).reduce((n,v)=>n+Object.keys(v||{}).length,0),cups=(R.cups||[]).length;
   const ser=Object.values(R.champ||{}).find(c=>c&&c.state==="series"&&c.next),nx=R.trip&&R.trip.wk?`next trip week ${R.trip.wk}`:ser?`regional title bout week ${ser.next.wk}`:"";
   return `<div class="mnews rgline">🏆 Four-Region Championship · regional belts ${belts}/16 · cups ${cups}/4${nx?` · ${nx}`:""}</div>`;}
@@ -8720,7 +8901,7 @@ function reportHTML(){const r=G.lastReport;const ann=[];
    ${ann.length&&cut?`<div class="announce"><div class="ann-h">Rankings · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">Div ${a.d}</span><span class="rk">Rank ${a.pos}</span>${moveIcon(a.m)}${cut?`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"In the qualifying zone":"Outside the zone"}</span>`:""}</div>`).join("")}</div>`:""}
    ${r.prog?`<details class="prog"><summary class="ann-h">4-week progress chart (tap to view)</summary><div class="progrow">${r.prog.filter(p=>G.F[p.id]).map(p=>{const f=G.F[p.id];const sum=Object.keys(p.before).reduce((s,k)=>s+(f.a[k]-p.before[k]),0);
      return `<div class="pcell">${radarSVG(f,150,p.before)}<b>${esc(f.name)}</b><span class="meta">Overall ${sum>=0?"+":""}${sum.toFixed(1)}</span></div>`;}).join("")}</div></details>`:""}
-   ${rgReportLine()}
+   ${rgReportLine()}${clReportLine()}
    ${G.merch&&(G.merch.news||[]).length?`<div class="mnews">${G.merch.news.map(x=>`<div>${esc(x)}</div>`).join("")}</div>`:""}
    <div class="chips3"><span class="chip"><small>Students</small><b class="num pos">+${fmt(r.inc)}</b></span><span class="chip"><small>Expenses</small><b class="num neg">-${fmt(r.up+r.wg+(r.debtPay||0))}</b></span><span class="chip"><small>Cash</small><b class="num ${r.cash<0?"neg":""}">${fmt(r.cash)}</b></span></div>
    <details><summary>Results around the circuit (${r.log.length})</summary><div class="log">${r.log.map(l=>`<div>${esc(l)}</div>`).join("")||"<div>All quiet</div>"}</div></details>`;}
@@ -8919,6 +9100,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
     <div class="row2"><button class="btn" data-act="closeModal">Better not</button><button class="btn red" data-act="loanyes">Borrow ${fmt(LOAN_AMT)}</button></div>`;}
   if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
    <div class="cr-res"><h2>${esc(a.name)}</h2><p class="cr-note">${esc(m.note)}</p>${a.cost?`<p class="meta">Costs ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">Great!</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
+  if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
   if(m.type==="endwarn"){foot=false;body=`<h2>End the week now?</h2><ul class="mlist">${m.todo.map(t=>`<li>${t}</li>`).join("")}</ul><p class="meta">You can skip without penalty, but you might miss chances this week</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> Don't ask again (turn back on in Settings)</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">Go back</button><button class="btn primary" data-act="endgo">End week now</button></div>`;}
   if(m.type==="signwarn"){const f=G.F[m.id],net=weeklyNet(G)-f.wage;foot=false;
     body=`<h2>Sign ${esc(f.name)}?</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>Coach Daeng warns:</b> ${net<0?`If you sign now, the camp runs a deficit of ${fmt(-net)} every week and must rely on fight purses. In the red 4 weeks and below ฿10,000, the camp goes bankrupt`:`The signing fee of ${fmt(f.fee)} leaves only ${fmt(G.cash-f.fee)}. Keep an emergency fund too`}</span></div>
@@ -9159,9 +9341,31 @@ function afterWeekFlow(){playHonorQueue(afterWeekFlowMain);}
 function afterWeekFlowMain(){if(typeof cardCheck==="function"){const got=cardCheck(G);if(got.length){G.cardPend=(G.cardPend||[]).concat(got);}}if(typeof mailWeekly==="function"&&!G.ended)mailWeekly(G);if(typeof chatWeekly==="function"&&!G.ended)chatWeekly(G);runEvents(played=>{const fin=()=>{if(G.ended){startEnding();return;}
     if(typeof cardCheck==="function"){const g2=cardCheck(G);if(g2.length)G.cardPend=(G.cardPend||[]).concat(g2);}relTierCheck();if((G.newCerts||[]).length){const n=G.newCerts.map(k=>CAMP_AWARDS[k]?CAMP_AWARDS[k].name:k);G.newCerts=[];setTimeout(()=>toast(`📜 Certificate received: ${n.join(", ")} · see them in the Trophy Room`),600);}if(typeof OUTFITS!=="undefined"){G.outSeen=G.outSeen||{};const nu=Object.keys(OUTFITS).filter(k=>k!=="base"&&k!=="heart"&&!G.outSeen[k]&&outfitOk(G,null,k));nu.forEach(k=>G.outSeen[k]=1);if(nu.length)setTimeout(()=>toast(`New outfit unlocked: ${nu.map(k=>OUTFITS[k].name).join(", ")} · change it in the fighter profile, "Outfit" tab`),400);}if(UI.relUp&&UI.relUp.length){const m=UI.relUp.join(" / ");UI.relUp=[];setTimeout(()=>toast("♥ "+m),300);}
     if(G.levelUps&&G.levelUps.length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");UI.modal={type:"levelup",ids};}else if((G.cardPend||[]).length){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}render();};
-    const go=()=>coachBackScene(()=>aftermathScene(()=>tiredScene(()=>rinScene(()=>contestScene(()=>regionScenes(()=>sportsDayYear(()=>waiKhruYear(fin))))))));if(played)go();else weeklyExtra(go);});}
+    const go=()=>coachBackScene(()=>aftermathScene(()=>tiredScene(()=>rinScene(()=>contestScene(()=>regionScenes(()=>sportsDayYear(()=>waiKhruYear(()=>yearBonus(fin)))))))));if(played)go();else weeklyExtra(go);});}
 // v1.90 (hidden): regional chapter story beats that land at the end of a week (gala, contract…) — region.js loads on demand
 function regionScenes(done){if(G.ended||!G.region||!regionOn()){done();return;}regionLoad().then(R=>{if(R.weekScene)R.weekScene(G,done);else done();},()=>done());}
+/* v1.91.265 (Man): year-end bonus — the manager decides; the money goes into each girl's dream fund (no one asks for a raise) */
+const YB_REACT={"kati": [null, "I can buy the Saturday kids two whole pads with this! Thank you, Manager!", "This much…? I'll get gloves for every kid, no more sharing pairs.", "M-Manager! That's way too much… I'll make the Saturday class the best in the district."], "mali": [null, "Straight into the khanom krok jar~ just a bit more and I get a new pan.", "Wow~ Mali can buy a big pan like the one Mom used to have!", "…Thank you. Mali's not crying~ just… a little dust in my eye."], "rin": [null, "Thank you. Into the study fund — right on my three-year plan.", "…This number moves my study plan up a full year. I won't forget it.", "Did I calculate this right…? Thank you, really. I'm bad at saying this."], "ploy": [null, "Thanks. It goes into the Korat kids' scholarship — maybe enough for one kid next year.", "That's a lot… I'll make part of it a scholarship for a Korat kid who wants to box.", "…You didn't have to give me this much. But thank you. Every baht will count."], "fah": [null, "I didn't want it! …but Grandma's roof does leak.", "Hmph, why so much… fine, I'll fix Grandma's porch.", "Y-you! …Grandma's going to be so happy. I'll tell her it's from you. I'm not touched!"]},YB_NONE={"kati": "It's fine. The camp spent a lot this year, I understand.", "mali": "No worries~ next year then.", "rin": "Understood. This year's budget really is tight.", "ploy": "Don't worry about me. The camp comes first.", "fah": "Hmph. Didn't want it anyway."},DREAM_SCENE={"kati": [["nar", "Saturday morning, the kids run in and stop dead: brand-new kids' gloves line the wall and red pads wait in every corner."], ["kati", "Everyone! No more sharing gloves from now on!"], ["kati", "…Manager, the kids say they'll bring their friends. Our class is going to be full."], ["nar", "Kati's Saturday kids' class draws more children."]], "mali": [["nar", "At the lane by the camp stands a little wooden stall with a hand-painted sign: \"Mali's Khanom Krok.\" Coconut scent fills the street."], ["mali", "Mali's first shop~ only Sunday evenings, but it's a real shop!"], ["mali", "The first tray's for you… Dad would've loved this smell."], ["nar", "Mali's khanom krok stall is open — a small income every week."]], "rin": [["nar", "A university letter sits on Rin's desk. She reads it three times before handing it to you."], ["rin", "I got into a part-time doctorate. The topic… analysing women's Muay Thai."], ["rin", "My first study will use our camp's data. …Thank you for believing in my numbers."], ["nar", "Rin now analyses opponents' tapes for free."]], "ploy": [["nar", "A letter in Ploy's mother's hand arrives with a flask of oolong tea and a photo of three Korat kids grinning in boxing gloves."], ["ploy", "The scholarship… three kids are training now. Mom says one has knees like mine at that age."], ["ploy", "I've carried things my whole life… today it feels like I put some of it down. Thank you."], ["nar", "Ploy's heart is lighter — the whole camp's morale rises every week."]], "fah": [["nar", "Grandma's wooden house by the Ping has a new roof and a steady porch. She waves from a new chair as you pull up."], ["fah", "I'm not showing off! …Grandma wanted to meet you, that's all."], ["fah", "If it thunders tonight… I won't be scared. This house doesn't leak anymore."], ["nar", "Fah's morale rises every week."]]};
+const ybGirls=()=>Object.keys(DREAM).filter(id=>G.F[id]&&G.F[id].camp==="player");
+function yearBonus(done){const S=G.season||1,L=ybGirls();if(G.ended||G.week<50||(G.ybonus||{})[S]||!L.length){done();return;}
+  UI.ybDone=done;UI.yb={};for(const id of L)UI.yb[id]=G.cash>bonusAmt(G,1)*L.length*2?1:0;UI.modal={type:"ybonus"};render();}
+function ybonusHTML(){const L=ybGirls(),tot=L.reduce((n,id)=>n+bonusAmt(G,UI.yb[id]||0),0);
+  return `<h2>Year-end bonus ${G.season||1}</h2><div class="ctip"><img src="${faceSrc("coach")}" alt=""><span>The girls worked hard this year. Give each of them whatever bonus you like. It won’t just sit in a pocket — each one is saving for a dream.</span></div>
+   <div class="yblist">${L.map(id=>{const f=G.F[id],Dr=DREAM[id],have=(G.dream||{})[id]||0,done=dreamDone(G,id),pct=Math.min(100,Math.round(have/Dr.goal*100));
+     return `<div class="ybrow"><img src="${faceSrc(id,"happy")}" alt=""><div class="ybinfo"><b>${esc(f.name)}</b><span class="meta">Dream: ${Dr.n}${done?" · achieved":""}</span>
+      <div class="ybbar"><i style="width:${done?100:pct}%"></i></div><span class="meta">${done?"Goal reached · "+Dr.perk:`${fmt(have)} / ${fmt(Dr.goal)}`}</span>
+      <div class="seg sm">${[0,1,2,3].map(i=>`<button aria-pressed="${(UI.yb[id]||0)===i}" data-act="ybset" data-id="${id}" data-v="${i}">${i?fmt(bonusAmt(G,i)):"None"}</button>`).join("")}</div></div></div>`;}).join("")}</div>
+   <p class="center">Total <b class="goldt">${fmt(tot)}</b> · cash ${fmt(G.cash)}</p>
+   <div class="mfoot"><button class="btn gold" data-act="ybgo" ${tot>G.cash?"disabled":""}>Give bonuses</button></div>`;}
+function ybGo(){const L=ybGirls(),S=G.season||1,steps=[],dreamsNow=[];G.ybonus=G.ybonus||{};G.ybonus[S]=1;G.dream=G.dream||{};G.dreamDone=G.dreamDone||{};
+  const tot=L.reduce((n,id)=>n+bonusAmt(G,UI.yb[id]||0),0);if(tot>G.cash)return;
+  for(const id of L){const i=UI.yb[id]||0,amt=bonusAmt(G,i);if(i){G.cash-=amt;add(G,id,"bond",3);const f=G.F[id];f.morale=clamp(f.morale+[0,5,8,10][i],0,100); /* spec review: the same closeness whatever the amount — money never buys love */
+      if(!G.dreamDone[id]){G.dream[id]=(G.dream[id]||0)+amt;if(G.dream[id]>=DREAM[id].goal){G.dreamDone[id]=S;dreamsNow.push(id);}}
+      steps.push({n:id,f:i===3?"flustered":"happy",l:"casual",t:YB_REACT[id][i]});}
+    else steps.push({n:id,f:"sad",l:"casual",t:YB_NONE[id]});}
+  if(tot)G.log.push(`Year-end bonuses paid: ${fmt(tot)}`);
+  for(const id of dreamsNow){steps.push({n:"nar",t:`— The dream of ${G.F[id].name}: ${DREAM[id].n} —`});for(const [n,t] of DREAM_SCENE[id])steps.push(n==="nar"?{n,t}:{n,f:"happy",l:"casual",t});}
+  const done=UI.ybDone;UI.modal=null;UI.ybDone=null;save();playScene(steps,()=>{render();done&&done();});}
 // v1.90: week 37 — the camp's annual wai kru; pick the offering, then watch the rite
 function waiKhruYear(done){const S=G.season||1;if(G.ended||G.week<WAIKHRU_WEEK||G.week>48||(G.waikhru||{})[S]||!roster(G).length){done();return;}
   UI.wkDone=done;UI.wkSkip=false;UI.modal={type:"waikhru",ph:"pick"};AU.startMusic&&AU.startMusic("waikhru");render();}
@@ -9622,7 +9826,7 @@ function rinNote(F){const A=F.A;const best=Object.entries(A.wl).sort((a,b)=>b[1]
 let LASTF=null; /* v1.80: the last fight, read by the gauntlet to carry HP between bouts */
 function fightStart(quick){const U=UI.fight,b=U.b;AU.resume();
   U.F=newFight(b.ev&&typeof loyBoost==="function"?loyBoost(G.F[b.a]):G.F[b.a],G.F[b.b],{seed:(G.seed+G.week*131+b.b.length*7+(b.region?stableHash(b.id):0))>>>0, /* v1.91.47 (playtest): a regional bout fought again in the same week (underground retry) is a new fight, not a replay */rounds:b.rounds,tier:b.tier,planA:U.plan,gprepA:b.gprep||null,forceRage:!quick&&!(G.flags&&G.flags.rageShown)});U.F.dai=(DIFF[G.diff||"normal"]||DIFF.normal).ai;if(b.ev)U.F.ev=1;U.F.live=!quick;
-  if(WAI_ACC[b.wai])U.F.A.careMor=WAI_ACC[b.wai];if(WAI_FMOR[b.wai])U.F.A.mor+=WAI_FMOR[b.wai];if(b.cheer)U.F.A.mor+=b.cheer*.01;U.F.A.mor+=trustBonus(G.F[b.a]);{const fam=(G.fam||{})[b.b]||0;if(fam)U.F.A.mor+=fam*.015;}setTactics(U.F,U.tac);if(b.ev)U.F.A.sta=100;if(typeof crewApply==="function")crewApply(G,U.F.A,b); /* v1.89.31: event bouts ignore camp fatigue — the ladder shows full stamina, so start from it */if(b.carry){U.F.A.hp=Math.min(U.F.A.hp,b.carry.hp);U.F.A.sta=Math.min(U.F.A.sta,b.carry.sta);}LASTF=U.F;
+  if(WAI_ACC[b.wai])U.F.A.careMor=WAI_ACC[b.wai];if(WAI_FMOR[b.wai])U.F.A.mor+=WAI_FMOR[b.wai];if(b.cheer)U.F.A.mor+=b.cheer*.01;U.F.A.mor+=trustBonus(G.F[b.a]);{const fam=(G.fam||{})[b.b]||0;if(fam)U.F.A.mor+=fam*.015;}setTactics(U.F,U.tac);if(b.otag||b.cond)applyFlavor(U.F,b);if(b.ev)U.F.A.sta=100;if(typeof crewApply==="function")crewApply(G,U.F.A,b); /* v1.89.31: event bouts ignore camp fatigue — the ladder shows full stamina, so start from it */if(b.carry){U.F.A.hp=Math.min(U.F.A.hp,b.carry.hp);U.F.A.sta=Math.min(U.F.A.sta,b.carry.sta);}LASTF=U.F;
   if(quick){FS.init(null,fightBg(b)||"bg_local.webp",G.F[b.a],G.F[b.b]);const F=U.F;while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);const lg=fightRound(F);U.shown.push({rd:`Round ${F.round}`},...lg);}fightEnd();return;}
   FS.init(null,fightBg(b)||"bg_local.webp",G.F[b.a],G.F[b.b]);AU.setTempo(104);AU.setHeat&&AU.setHeat(0);AU.startMusic();playRound();}
 function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=false;if(U.brawl){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}roundBegin(F);
@@ -9918,6 +10122,14 @@ const ACT={
   skswapdo:d=>{const m=UI.modal;if(!m||m.type!=="skswap")return;const f=G.F[m.id];if(f&&toggleEquip(G,m.id,d.v)&&toggleEquip(G,m.id,m.sk)){AU.sfx("ui");save();const nm=(skillDef(m.id,m.sk)||{}).name||"";UI.modal=m.prev||null;render();toast(`Equipped ${nm} equipped in its place`);}},
   skswapclose:()=>{const m=UI.modal;UI.modal=(m&&m.prev)||null;render();},
   hirestaff:d=>{if(hireStaff(G,d.v)){AU.sfx("level");save();toast(`${STAFF[d.v].name} joined the camp`);render();}},
+  hiredept:d=>{if(hireDept(G,d.v)){AU.sfx("level");save();toast(`${anyStaff(d.v).name} joined the camp`);render();}},
+  firedept:d=>{if(fireDept(G,d.v)){save();toast(`Dismissed ${anyStaff(d.v).name}`);render();}},
+  staffcourse:d=>{if(staffCourseGo(G,d.v)){AU.sfx("ui");save();toast(`${anyStaff(d.v).name} left for the course`);render();}},
+  sttab:d=>{UI.stTab=d.v;render();},
+  sgpick:d=>{if(sgPick(G,d.v)){save();toast(`This season's goal: ${SGOAL[d.v].n}`);}render();},
+  campans:d=>{const m=(G.mail||[]).find(x=>x.id===d.id);if(!m)return;if(!clAnswer(G,m,d.v)){toast("Not enough money");return;}save();toast(m.res);render();},
+  ybset:d=>{UI.yb[d.id]=+d.v;render();},
+  ybgo:()=>ybGo(),
   firestaff:d=>{fireStaff(G,d.v);save();toast(`Dismissed ${STAFF[d.v].name}`);render();},
   paydebt:()=>{const p=Math.min(10000,G.debt);G.cash-=p;G.debt-=p;save();render();},
   sign:d=>{const f=G.F[d.v];if(G.cash<f.fee)return;
@@ -9947,7 +10159,7 @@ const ACT={
   bplanb:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;b.plan=d.v;save();render();},
   btgt:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;b.tac={...(b.tac||{}),target:d.v};save();render();},ctac:d=>{UI.fight.F.A.tac[d.k]=d.v;render();},
   /* v1.91.80 (Man): send Rin to the other gym — free, a tape's worth of intel plus what she is drilling right now; Rin skips this week's training. Every 3 weeks. */
-  scout:d=>{const c=scoutCost(d.v),q=c?tapeQuip(d.v):"";if(!G.F[d.v]||G.cash<c||scouted(d.v))return;const free=rinFree()&&!(G.staff||[]).includes("wit");G.cash-=c;if(free)G.rinTapeAbs=gameWeek(G);G.scoutAbs=G.scoutAbs||{};G.scoutAbs[d.v]=gameWeek(G);save();toast(q?`Tape watched · tape seller: "${q}"`:"Tape scouted, Coach has noted the weak spots");render();},
+  scout:d=>{const c=scoutCost(d.v),q=c?tapeQuip(d.v):"";if(!G.F[d.v]||G.cash<c||scouted(d.v))return;const free=rinFree()&&!staffHas(G,"tape");G.cash-=c;if(free)G.rinTapeAbs=gameWeek(G);G.scoutAbs=G.scoutAbs||{};G.scoutAbs[d.v]=gameWeek(G);save();toast(q?`Tape watched · tape seller: "${q}"`:"Tape scouted, Coach has noted the weak spots");render();},
   corner:d=>{AU.sfx("ui");UI.fight.F.A.instr=d.v;playRound();},
   chint:()=>{UI.fight.hint=!UI.fight.hint;render();},
   repinfo:()=>{UI.modal={type:"repinfo"};render();},
@@ -10018,9 +10230,9 @@ Anything in slot 3 will be replaced`))return;
    - a care team per fighter, opened by her rating (pay weekly while she has it, drop it any time)
    Nothing here is needed early on; every hook in the engine is a no-op when nobody is hired. */
 const CREW={
- main:{name:"P'Moo",role:"Head of the corner",fee:3000,wage:800,per:1500,fx:[.15,.25],desc:"Corner orders between rounds work harder",lv:["+15%","+25%"]},
- cut:{name:"Uncle Piak",role:"Cutman",fee:2000,wage:400,per:800,fx:[.5,.65],desc:"Lower chance the doctor stops the fight for a cut",lv:["−50%","−65%"]},
- rub:{name:"Auntie Si",role:"Ringside masseuse",fee:2000,wage:400,per:800,fx:[.10,.15],desc:"More stamina back between rounds",lv:["+10%","+15%"]}};
+ main:{name:"P'Moo",role:"Chief second",fee:3000,wage:800,per:2250,fx:[.15,.25],desc:"Corner orders between rounds work harder",lv:["+15%","+25%"]},
+ cut:{name:"Uncle Piak",role:"Cutman",fee:2000,wage:400,per:1200,fx:[.5,.65],desc:"Lower chance the doctor stops the fight for a cut",lv:["−50%","−65%"]},
+ rub:{name:"Auntie Si",role:"Ringside masseuse",fee:2000,wage:400,per:1200,fx:[.10,.15],desc:"More stamina back between rounds",lv:["+10%","+15%"]}};
 const CREW_TRAIN=20000,CREW_AWAY=2;
 const crewOf=(G,k)=>(G.crew||{})[k]||null;
 const crewHas=(G,k)=>{const c=crewOf(G,k);return !!c&&!(c.awayAbs>absWeek(G));};
@@ -10039,10 +10251,10 @@ function crewTrain(G,k){const c=crewOf(G,k);if(!c||c.lv>=2||c.awayAbs>absWeek(G)
 
 /* ---- care team per fighter, opened by her rating ---- */
 const CARETEAM={
- spar:{name:"Hired sparring partner",elo:1250,wage:500,desc:"Training +5%"},
- physio:{name:"Physio",elo:1400,wage:1200,desc:"Injury chance after a fight −30% · heals faster"},
- nutri:{name:"Nutritionist",elo:1550,wage:1500,desc:"Fatigue drops by 3 more every week"},
- team:{name:"Personal care team",elo:1700,wage:2500,desc:"A loss barely dents her morale"}};
+ spar:{name:"hired sparring partners",elo:1250,wage:1000,desc:"Training +5%"},
+ physio:{name:"+ physio",elo:1400,wage:2400,desc:"Injury chance after a fight −30% · heals faster"},
+ nutri:{name:"Nutritionist",elo:1550,wage:3000,desc:"Fatigue drops by 3 more every week"},
+ team:{name:"+ personal care team",elo:1700,wage:5000,desc:"A loss barely dents her morale"}};
 const careOpen=(f,k)=>(f.elo||1000)>=CARETEAM[k].elo;
 const careOn=(f,k)=>!!f&&f.camp==="player"&&!!(f.care&&f.care[k])&&careOpen(f,k);
 const careWeekly=G=>roster(G).reduce((s,f)=>s+Object.keys(CARETEAM).reduce((t,k)=>t+(careOn(f,k)?CARETEAM[k].wage:0),0),0);
@@ -10170,7 +10382,7 @@ let MAILN=0;
 function addMail(G,m){G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
 /* v1.91.165 (Man): a daily/weekly event letter whose fight can no longer be taken (played today, or the event window has closed) settles as done — no blinking frame, no red dot, no badge */
 function evSettle(m){if(m&&!m.done&&m.kind==="event"&&((m.ev==="tuy"&&typeof tuyReady==="function"&&!tuyReady(G))||(m.ev==="thief"&&typeof thiefReady==="function"&&!thiefReady(G))))m.done=true;return m;}
-const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest"].includes(m.kind)||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="dress"||m.ev==="qshow")));
+const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="dress"||m.ev==="qshow")));
 /* v1.91.32: the player may delete letters — never an event invitation, and only once a letter no longer waits on an answer */
 function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&m.ev==="loy")return "event";if(m.bk&&!m.done)return "event";if(m.lg)return "event";if(m.done||m.expired)return "";if(mailOpen(m))return "act";
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
@@ -10409,6 +10621,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="job"&&m.job==="run")act=m.done?`<p class="meta center">${m.declined?"Didn't take the dare":m.won?"Beat Suea Dam at the temple yard!":"Lost at the temple yard"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<span class="mgtag">${JOY_PX}MINIGAME</span><button class="btn" data-act="mrdecl" data-v="${m.id}">Decline</button><button class="btn primary" data-act="mrplay" data-v="${m.id}">${JOY_PX} Accept</button>`;
   else if(m.kind==="job")act=m.done?`<p class="meta center">${m.declined?"Didn't go":m.grade?`Helped out · grade ${m.grade}`:"Sent someone to help: ฿550"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<span class="mgtag">${JOY_PX}MINIGAME</span><button class="btn" data-act="mjdecl" data-v="${m.id}">Too busy</button><button class="btn" data-act="mjskip" data-v="${m.id}">Send someone (฿550)</button><button class="btn primary" data-act="mjplay" data-v="${m.id}">${JOY_PX} Help in person</button>`;
   if(m.kind==="event")act=evMailAct(m);
+  if(m.kind==="camp")act=campMailAct(m);
   if((m.bk||m.lg)&&typeof REGION!=="undefined"&&REGION.letterAct)act=REGION.letterAct(m); /* v1.91.72: Krerk's black card is the way into the warehouse */
   if(m.kind==="loan")act=m.done?`<p class="meta center">${m.took?"Loan taken":"Card binned"}</p>`:!loanOk(G)?`<p class="meta center">${G.loan>0?"A Gold Helmet loan is still unpaid. You can't borrow again.":"Cash is out of the danger zone. No need for this card."}</p>`:`<button class="btn" data-act="mloanno" data-v="${m.id}">Bin the card</button><button class="btn red" data-act="mloan" data-v="${m.id}">See loan ${fmt(LOAN_AMT)}</button>`;
   if(m.kind==="lotto")act=lottoLetterAct(m);
@@ -11576,6 +11789,13 @@ function loyPreload(){if(loyPreload.done)return;loyPreload.done=1;try{
   img("mali_loykrathong_dodge.webp");for(const s of ["gang1","gang2","gang3","gangsilver","gang4","gang5","thief","thief2"])img(s+"_sheet.webp");
   for(const b of ["bg_loy_ring.webp","bg_loy_night.webp","bg_river.webp","bg_river_dawn.webp"])img(b);
   for(const n of ["gang_group","gang_silver","gang_goldblack","gang_boss","gang_boss_face","thief","thief2","vendor_red"])warm(`${ASSET}npc_${n}.webp`);}catch(e){}}
+/* v1.91.266 rival-camp letters: a price-cut course, a coach being poached, a small camp asking for help */
+function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||"")}</p>`;if(m.expired)return "";
+  const s=STAFF[m.sk],O=m.ev==="cut"?[["match","Cut our fees 15% until their course ends"],["promo",`Run a free-trial-class promotion ${fmt(m.cost)}`],["none","Ignore it (fewer new sign-ups for a while)"]]
+   :m.ev==="inj"?(G.F[m.fid]&&G.F[m.fid].injury?[["physio",`Private physio clinic ${fmt(m.cost)} · heals faster by ${Math.round(injPct(G.F[m.fid],"physio")*100)}%`],["massage",`Thai massage ${injMassageCost(G)?" "+fmt(injMassageCost(G)):" (Auntie Chan does it free)"} · heals 20% faster`],["rest","Rest at the camp (free)"]]:[["rest","Noted"]])
+   :m.ev==="poach"?[["keep",`Keep him with a +30% raise (${fmt(s?Math.round(staffWage(G,m.sk)*.3/100)*100:0)}/wk)`],["let",`Let him go, get back ${fmt(m.amt)}`]]
+   :[["help","Help them (fatigue +4 · rep +1 · a friendly camp)"],["no","Refuse"]];
+  return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${(k==="promo"||k==="physio")&&G.cash<m.cost?"disabled":""}>${t}</button>`).join("")}</div>`;}
 function evMailAct(m){loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
     return has?(f.camp==="player"?`<p class="meta center">Dress received</p><button class="btn" data-act="loydresswear" data-v="${f.id}">${f.outfit==="loy"?"Wearing":`Dress ${esc(f.name)}`}</button>`:`<p class="meta center">Dress received · can be worn once ${esc(f.name)} joins the camp</p>`)
       :`<button class="btn primary" data-act="loydress1" data-v="${m.id}">Claim Thai dress: ${esc(f.name)}</button>`;}

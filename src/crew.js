@@ -4,9 +4,9 @@
    - a care team per fighter, opened by her rating (pay weekly while she has it, drop it any time)
    Nothing here is needed early on; every hook in the engine is a no-op when nobody is hired. */
 const CREW={
- main:{name:"พี่หมู",role:"คนคุมมุมหลัก",fee:3000,wage:800,per:1500,fx:[.15,.25],desc:"คำสั่งพักยกได้ผลแรงขึ้น",lv:["+15%","+25%"]},
- cut:{name:"น้าเปี๊ยก",role:"พี่เลี้ยงห้ามเลือด",fee:2000,wage:400,per:800,fx:[.5,.65],desc:"โอกาสโดนแพทย์สั่งยุติเพราะแผลแตกลดลง",lv:["−50%","−65%"]},
- rub:{name:"ป้าศรี",role:"หมอนวดข้างเวที",fee:2000,wage:400,per:800,fx:[.10,.15],desc:"ฟื้นแรงช่วงพักยกมากขึ้น",lv:["+10%","+15%"]}};
+ main:{name:"พี่หมู",role:"คนคุมมุมหลัก",fee:3000,wage:800,per:2250,fx:[.15,.25],desc:"คำสั่งพักยกได้ผลแรงขึ้น",lv:["+15%","+25%"]},
+ cut:{name:"น้าเปี๊ยก",role:"พี่เลี้ยงห้ามเลือด",fee:2000,wage:400,per:1200,fx:[.5,.65],desc:"โอกาสโดนแพทย์สั่งยุติเพราะแผลแตกลดลง",lv:["−50%","−65%"]},
+ rub:{name:"ป้าศรี",role:"หมอนวดข้างเวที",fee:2000,wage:400,per:1200,fx:[.10,.15],desc:"ฟื้นแรงช่วงพักยกมากขึ้น",lv:["+10%","+15%"]}};
 const CREW_TRAIN=20000,CREW_AWAY=2;
 const crewOf=(G,k)=>(G.crew||{})[k]||null;
 const crewHas=(G,k)=>{const c=crewOf(G,k);return !!c&&!(c.awayAbs>absWeek(G));};
@@ -25,10 +25,10 @@ function crewTrain(G,k){const c=crewOf(G,k);if(!c||c.lv>=2||c.awayAbs>absWeek(G)
 
 /* ---- care team per fighter, opened by her rating ---- */
 const CARETEAM={
- spar:{name:"คู่ซ้อมจ้าง",elo:1250,wage:500,desc:"ซ้อมได้ผล +5%"},
- physio:{name:"นักกายภาพ",elo:1400,wage:1200,desc:"โอกาสเจ็บหลังไฟต์ −30% · หายเจ็บเร็วขึ้น"},
- nutri:{name:"นักโภชนาการ",elo:1550,wage:1500,desc:"ความล้าลดลงอีก 3 ทุกสัปดาห์"},
- team:{name:"ทีมดูแลส่วนตัว",elo:1700,wage:2500,desc:"แพ้แล้วกำลังใจแทบไม่ตก"}};
+ spar:{name:"คู่ซ้อมจ้าง",elo:1250,wage:1000,desc:"ซ้อมได้ผล +5%"},
+ physio:{name:"นักกายภาพ",elo:1400,wage:2400,desc:"โอกาสเจ็บหลังไฟต์ −30% · หายเจ็บเร็วขึ้น"},
+ nutri:{name:"นักโภชนาการ",elo:1550,wage:3000,desc:"ความล้าลดลงอีก 3 ทุกสัปดาห์"},
+ team:{name:"ทีมดูแลส่วนตัว",elo:1700,wage:5000,desc:"แพ้แล้วกำลังใจแทบไม่ตก"}};
 const careOpen=(f,k)=>(f.elo||1000)>=CARETEAM[k].elo;
 const careOn=(f,k)=>!!f&&f.camp==="player"&&!!(f.care&&f.care[k])&&careOpen(f,k);
 const careWeekly=G=>roster(G).reduce((s,f)=>s+Object.keys(CARETEAM).reduce((t,k)=>t+(careOn(f,k)?CARETEAM[k].wage:0),0),0);

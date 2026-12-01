@@ -483,10 +483,10 @@ function peakForm(f){if(!f||f.camp!=="player"||f.injury)return false;const L=f.i
 const STALE_LINES=["แขนจะหลุดแล้วค่ะ… ขอเบาลงสักสัปดาห์ได้ไหม","ซ้อมหนักติดกันจนตัวตันไปหมดแล้วค่ะ ต่อยไปก็ไม่เข้าหัวแล้ว","ครูคะ เมื่อวานหลับคากระสอบทรายไปแล้วรอบนึงนะคะ","ขาสั่นตอนขึ้นบันไดหอแล้วค่ะ ขอพักหายใจหน่อย"];
 
 // v1.32: one formula for "fatigue after this week", used by both the engine and the UI (training card, coach advice)
-function fatigueAfter(G,f,preset,intensity){const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=G.staff||[];let v=f.fatigue;
-  if(st.includes("jan"))v-=4;if(fx.sauna)v-=3*fx.sauna;v=clamp(v,0,100);
+function fatigueAfter(G,f,preset,intensity){const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=staffActive(G);let v=f.fatigue;
+  if(st.includes("jan"))v-=4;v-=st.reduce((n,k)=>n+(STAFF[k].fat||0),0);if(fx.sauna)v-=3*fx.sauna;v=clamp(v,0,100);
   if(f.injury>0)return clamp(v-15-fx.recovery*5-fx.kitchen*2-clin*3,0,100);
-  const p=PRESETS[preset],it=INTENSITY[intensity]||INTENSITY.normal;let load=p.load*it.l*7*(preset==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1);
+  const p=PRESETS[preset],it=INTENSITY[intensity]||INTENSITY.normal;let load=p.load*it.l*7*(preset==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1)*(1-staffCut(st,preset));
   {const pm=passiveMods(f);load*=clamp(1-pm.fatAll-(preset==="kick"?pm.fatKick:0),.4,1);}
   return clamp(v+load-(10+fx.recovery*5+fx.kitchen*2+clin*3)-(preset==="rest"?22:0),0,100);}
 /* v1.90 limit break: a fighter's stat ceiling (20; 25 after the regional limit break, 30 later at national level).
@@ -499,31 +499,35 @@ function lbView(f){if(!f||!f.a)return f;const a=lbA(f.a);if(a===f.a)return f;con
 function trainWeek(G,f,rng){
   const p=PRESETS[f.plan.preset],it=INTENSITY[f.plan.intensity];f.gains={};
   f.xpGain=0;
-  const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=G.staff||[];
-  if(f.camp==="player")f.facPrep=(fx.video||0)*.008+(st.includes("wit")?.012:0);
+  const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=f.camp==="player"?staffActive(G):(G.staff||[]);
+  if(f.camp==="player")f.facPrep=(fx.video||0)*.008+(st.includes("wit")?.012:0)+st.reduce((n,k)=>n+(STAFF[k].prep||0),0);
   if(st.includes("jan"))f.fatigue=clamp(f.fatigue-4,0,100),f.morale=clamp(f.morale+1,0,100);
+  if(f.camp==="player"){if(dreamDone(G,"ploy"))f.morale=clamp(f.morale+1,0,100);if(f.id==="fah"&&dreamDone(G,"fah"))f.morale=clamp(f.morale+2,0,100);}
+  {const ft=st.reduce((n,k)=>n+(STAFF[k].fat||0),0);if(ft)f.fatigue=clamp(f.fatigue-ft,0,100);if(st.some(k=>STAFF[k].ab==="mor"))f.morale=clamp(f.morale+1,0,100);}
   if(fx.shrine)f.morale=clamp(f.morale+2*fx.shrine,0,100);
   if(fx.sauna)f.fatigue=clamp(f.fatigue-3*fx.sauna,0,100),f.morale=clamp(f.morale+fx.sauna,0,100);
   if(fx.hall)f.morale=clamp(f.morale+fx.hall,0,100);
-  if(f.injury>0){f.injury--;if(f.injury>0&&clin&&rng()<.3*clin)f.injury--;if(f.injury>0&&typeof careOn==="function"&&careOn(f,"physio")&&rng()<.25)f.injury--;f.fatigue=clamp(f.fatigue-15-G.fac.recovery*5-G.fac.kitchen*2-clin*3,0,100);gainXP(G,f,2);if(f.injury===0)G.log.push(`${f.name} หายบาดเจ็บแล้ว`);return;}
+  if(f.injury>0){f.injury--;if(f.injury>0&&clin&&rng()<.3*clin)f.injury--;if(f.injury>0&&typeof careOn==="function"&&careOn(f,"physio")&&rng()<.25)f.injury--;if(f.injury>0&&st.some(k=>STAFF[k].ab==="heal")&&rng()<.3)f.injury--;f.fatigue=clamp(f.fatigue-15-G.fac.recovery*5-G.fac.kitchen*2-clin*3,0,100);gainXP(G,f,2);if(f.injury===0)G.log.push(`${f.name} หายบาดเจ็บแล้ว`);return;}
   gainXP(G,f,f.plan.preset==="rest"?3:Math.round(6+8*it.g));
   const stale=f.camp==="player"&&f.plan.preset!=="rest"&&staleNow(f,f.plan.intensity);if(stale){f.morale=clamp(f.morale-2,0,100);G.log.push(`${f.name}: "${STALE_LINES[(G.week+f.name.length)%STALE_LINES.length]}" (ซ้อมหนัก ${heavyRun(f)+1} สัปดาห์ติด ผลการฝึกลดลง)`);}
   f.intLog=(f.intLog||[]).concat([f.plan.preset==="rest"?"rest":f.plan.intensity]).slice(-4);
   f.trainLog=(f.trainLog||[]).concat([f.plan.preset]).slice(-4);
   // v1.15: Kati's answer to talent — every honest training week builds "grit" that shows on fight night
   if(f.id==="kati"&&traitOf(f)==="grit"&&f.plan.preset!=="rest"&&f.plan.preset!=="prep")f.grit=Math.min(.1,(f.grit||0)+(f.plan.intensity==="heavy"?.004:f.plan.intensity==="normal"?.003:.0015));
-  const pr=f.plan.preset,spec=st.some(k=>STAFF[k].pre===pr||STAFF[k].pre2===pr);
-  const coach=dif(G).train*(1+st.length*.02+(G.fac.daeng-1)*.05+(spec?.1:0))+(pr==="cond"?hill*.2:0),fac=1+G.fac.gym*.1+(G.fac.lights||0)*.06+(G.fac.airgym||0)*.03;
+  /* v1.91.264: the best matching coach sets the bonus (local 10%, former champion 16%, foreign 20%, + training courses); foreign coaches lift every drill */
+  const pr=f.plan.preset,spec=st.filter(k=>STAFF[k].pre===pr||STAFF[k].pre2===pr).reduce((m,k)=>Math.max(m,staffSp(G,k)),0),allB=st.reduce((n,k)=>n+(STAFF[k].all||0),0);
+  if(st.some(k=>STAFF[k].ab==="xp"&&(STAFF[k].pre===pr||STAFF[k].pre2===pr)))gainXP(G,f,3);
+  const coach=dif(G).train*(1+st.length*.02+(G.fac.daeng-1)*.05+spec+allB)+(pr==="cond"?hill*.2:0),fac=1+G.fac.gym*.1+(G.fac.lights||0)*.06+(G.fac.airgym||0)*.03;
   const ms=mainStyle(f),core=pr===ms?STYLE_ATTRS[ms]:[];
   const ready=1-f.fatigue/160,mot=.8+f.morale/250;
   for(const [k,w] of Object.entries(p.w)){
     // v1.18: training your own style's core weapons fights diminishing returns less (style mastery path)
     const dim=1-Math.pow(f.a[k]/(f.potential+(core.includes(k)?CK:1.5)),2.2);
-    const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1)*(stale?HEAVY_STALE:1)*(typeof careTrainMul==="function"?careTrainMul(f):1);
+    const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1)*(stale?HEAVY_STALE:1)*(typeof careTrainMul==="function"?careTrainMul(f):1)*(f.camp==="player"?sgTrainMul(G):1);
     if(g>0){const g2=f.a[k]>=20?g*LB_RATE:g,b4=f.a[k];f.a[k]=Math.max(b4,Math.min(stCap(f),b4+g2));f.gains[k]=f.a[k]-b4;}
   }
   f.drillBonus=0;
-  let load=p.load*it.l*7*(pr==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1);{const pm=passiveMods(f);load*=clamp(1-pm.fatAll-(pr==="kick"?pm.fatKick:0),.4,1);}{const tr=traitOf(f);if(tr==="surge")load*=1+.05*traitK(f);if(tr==="talent")load*=1-.05*traitK(f);}
+  let load=p.load*it.l*7*(pr==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1)*(1-staffCut(st,pr));{const pm=passiveMods(f);load*=clamp(1-pm.fatAll-(pr==="kick"?pm.fatKick:0),.4,1);}{const tr=traitOf(f);if(tr==="surge")load*=1+.05*traitK(f);if(tr==="talent")load*=1-.05*traitK(f);}
   f.fatigue=clamp(f.fatigue+load-(10+G.fac.recovery*5+G.fac.kitchen*2+clin*3)-(f.plan.preset==="rest"?22:0),0,100);
   if(typeof careOn==="function"&&careOn(f,"nutri"))f.fatigue=clamp(f.fatigue-3,0,100); /* v1.91.264 care team */
   if(f.plan.preset==="rest")f.morale=clamp(f.morale+3,0,100);
@@ -947,7 +951,7 @@ const roster=G=>Object.values(G.F).filter(f=>f.camp==="player");
 /* v1.91.215 (Man): a fighter's purse follows her own name — rating 1000→1600 adds up to +50%, and a regional champion who joined us draws a crowd (+50%) so buying one pays for herself if she fights · wageOf: she is paid her contract, the 5,000/week the letter promised (it used to grow with level to ~8,900) */
 const fameMult=f=>(1+clamp((ratingOf(f)-1000)/600,0,1)*.5+clamp((ratingOf(f)-1600)/200,0,1)*.25)* /* v1.91.217: keeps climbing to ×1.75 at 1800 */(f&&f.camp==="player"&&f.joinAbs!=null?1.5:1);
 const wageOf=f=>f&&f.joinAbs!=null?f.wage:Math.round(f.wage*(1+(Math.min(f.lvl||1,15)-1)*.06)/100)*100; // v1.43: stars ask for more as they level up
-const wages=G=>roster(G).reduce((s,f)=>s+wageOf(f),0)+(G.staff?G.staff.reduce((s,k)=>s+STAFF[k].wage,0):G.fac.assistants*2500)+(typeof crewWeekly==="function"?crewWeekly(G):0);
+const wages=G=>roster(G).reduce((s,f)=>s+wageOf(f),0)+(G.staff?G.staff.reduce((s,k)=>s+(STAFF[k]?staffWage(G,k):0),0):G.fac.assistants*2500)+(G.kids||[]).reduce((s,k)=>s+staffWage(G,k),0)+(typeof crewWeekly==="function"?crewWeekly(G):0);
 // ---------- CAMP FACILITIES & STUDENTS ----------
 // Fixed camp slots: rarity indicates acquisition difficulty, never an extra stat bonus.
 const DECOR_RARITY={N:"#aab0ba",R:"#5ba9e8",SR:"#bd83e8",SSR:"#f4c75b",SS:"#ff8f62"};
@@ -1053,13 +1057,52 @@ const STAFF={
   ying:{name:"ครูหญิง",role:"ครูป้องกัน-สวน",pre:"defense",fee:5000,wage:1800,desc:"ฝึกป้องกัน-สวนได้ผล +10%",req:{rep:8}},
   tong:{name:"โค้ชต้อง",role:"เทรนเนอร์ฟิตเนส",pre:"cond",fee:6000,wage:2000,desc:"ฝึกฟิตร่างกายได้ผล +10% ล้าน้อยลง",req:{rep:12}},
   jan:{name:"ป้าจันทร์",role:"หมอนวดประจำค่าย",fee:6000,wage:2000,desc:"ทุกคนล้าลด 4/สัปดาห์ · กำลังใจ +1",req:{rep:16}},
-  wit:{name:"อาจารย์วิทย์",role:"นักวิเคราะห์เกม",fee:9000,wage:2500,desc:"ความพร้อมในไฟต์ +1.2% · ดูเทปฟรี",req:{lv:2}},
+  wit:{name:"อาจารย์วิทย์",role:"นักวิเคราะห์เกม",fee:9000,wage:2500,desc:"ความพร้อมในไฟต์ +1.2% · ดูเทปฟรี",req:{lv:2},tape:1},
+  /* v1.91.264 (Man): coaches in three tiers — former champions and foreign coaches cost real money and do more */
+  sming:{tier:"champ",name:"ครูสมิง",role:"อดีตแชมป์ · หมัด",pre:"punch",sp:.16,ab:"xp",fee:80000,wage:9000,desc:"ฝึกเน้นหมัดได้ผล +16% · คนที่ฝึกหมัดได้ประสบการณ์เพิ่ม",req:{lv:2,rep:30}},
+  tewan:{tier:"champ",name:"ครูเทวัญ",role:"อดีตแชมป์ · เตะ",pre:"kick",sp:.16,cut:{kick:.12},fee:90000,wage:10000,desc:"ฝึกเน้นเตะได้ผล +16% · ซ้อมเตะล้าน้อยลง",req:{lv:2,rep:32}},
+  bunruean:{tier:"champ",name:"ครูบุญเรือน",role:"อดีตแชมป์ · วงใน",pre:"knee",pre2:"elbow",sp:.16,ab:"mor",fee:110000,wage:11000,desc:"ฝึกเข่า-คลินช์ และศอก ได้ผล +16% · ทุกคนกำลังใจ +1/สัปดาห์",req:{lv:2,rep:36}},
+  wilai:{tier:"champ",name:"ครูวิไลวรรณ",role:"อดีตแชมป์หญิง · ป้องกัน-สวน",pre:"defense",sp:.16,ab:"heal",fee:110000,wage:11000,desc:"ฝึกป้องกัน-สวนได้ผล +16% · คนเจ็บมีโอกาสหายเร็วขึ้น",req:{lv:2,rep:36}},
+  amnat:{tier:"champ",name:"ครูอำนาจ",role:"อดีตแชมป์ · ฟิตร่างกาย",pre:"cond",sp:.16,cut:{cond:.15},fee:120000,wage:12000,desc:"ฝึกฟิตร่างกายได้ผล +16% · ซ้อมฟิตล้าน้อยลงมาก",req:{lv:2,rep:40}},
+  chaloem:{tier:"champ",name:"ครูเฉลิม",role:"อดีตแชมป์ · เกมมวย",pre:"prep",sp:.16,prep:.01,fee:150000,wage:13500,desc:"เตรียมไฟต์ได้ผล +16% · ความพร้อมในไฟต์ +1%",req:{lv:3,rep:45}},
+  kenji:{tier:"intl",name:"โค้ชเคนจิ",role:"เทรนเนอร์ฟิตเนสจากญี่ปุ่น",pre:"cond",sp:.2,all:.04,cut:{cond:.1},fat:3,fee:250000,wage:18000,desc:"ทุกท่าฝึก +4% · ฝึกฟิต +20% · ทุกคนล้าลด 3/สัปดาห์",req:{rg:1}},
+  marco:{tier:"intl",name:"โค้ชมาร์โก",role:"นักวิเคราะห์จากยุโรป",pre:"defense",sp:.2,all:.04,prep:.015,tape:1,fee:320000,wage:21000,desc:"ทุกท่าฝึก +4% · ความพร้อมในไฟต์ +1.5% · ดูเทปฟรี",req:{rg:1}},
+  danny:{tier:"intl",name:"โค้ชแดนนี่",role:"โค้ชมวยสากล",pre:"punch",sp:.2,all:.05,ab:"xp",fee:400000,wage:22500,desc:"ทุกท่าฝึก +5% · ฝึกหมัด +20% และได้ประสบการณ์เพิ่ม",req:{rg:1}},
 };
+/* v1.91.264 (Man): kid teachers — a department of their own, each one opens more seats for children */
+const KIDS={
+  noina:{name:"ครูน้อยหน่า",role:"ครูเด็กเล็ก",fee:5000,wage:4000,seats:6,dem:4,desc:"รับเด็กเพิ่ม 6 คน · คนอยากเรียน +4"},
+  pin:{name:"ครูปิ่น",role:"ครูสายฟิต",fee:5000,wage:4500,seats:6,dem:2,stay:1,desc:"รับเด็กเพิ่ม 6 คน · นักเรียนอยู่นานขึ้น"},
+  james:{name:"ครูเจมส์",role:"ครูภาษาอังกฤษ",fee:6000,wage:5000,seats:6,dem:3,feeUp:.05,desc:"รับเด็กเพิ่ม 6 คน · ค่าเรียน +5% (มีนักเรียนต่างชาติ)",req:{rep:25}},
+  oi:{name:"ครูอ้อย",role:"ครูรำไหว้ครูเด็ก",fee:6000,wage:4500,seats:6,dem:3,rep:.02,desc:"รับเด็กเพิ่ม 6 คน · ชื่อเสียงค่ายค่อย ๆ ขึ้น",req:{rep:20}},
+  tui:{name:"ครูตุ๋ย",role:"ครูมวยเด็ก",fee:8000,wage:6000,seats:8,dem:3,desc:"รับเด็กเพิ่ม 8 คน · คนอยากเรียน +3",req:{rep:35}},
+  som:{name:"ครูส้มโอ",role:"ครูคลาสครอบครัว",fee:8000,wage:5500,seats:6,dem:5,desc:"รับเด็กเพิ่ม 6 คน · คนอยากเรียน +5",req:{lv:3}},
+};
+const STAFF_LVW=[1,1,1.25,1.5,1.8,2.2],STAFF_COURSE={2:{c:20000,w:2,b:.02},3:{c:50000,w:3,b:.04},4:{c:120000,w:4,b:.06},5:{c:250000,w:6,b:.08}};
+const DEPT_MAX={coach:5,kid:3},DEPT_COST={coach:1,kid:.4};
+const anyStaff=k=>STAFF[k]||KIDS[k];
+const deptOf=k=>STAFF[k]?"coach":KIDS[k]?"kid":"";
+const deptList=(G,d)=>d==="coach"?(G.staff||[]):(G.kids||[]);
+const staffLv=(G,k)=>(G.staffLv&&G.staffLv[k])||1;
+const staffAway=(G,k)=>!!(G.staffCourse&&G.staffCourse[k]&&gameWeek(G)<G.staffCourse[k].until);
+const staffActive=G=>(G.staff||[]).filter(k=>STAFF[k]&&!staffAway(G,k));
+const kidsActive=G=>(G.kids||[]).filter(k=>KIDS[k]&&!staffAway(G,k));
+const staffWage=(G,k)=>{const S=anyStaff(k);return S?Math.round(S.wage*STAFF_LVW[staffLv(G,k)]*((G.staffRaise&&G.staffRaise[k])||1)/100)*100:0;};
+const staffSp=(G,k)=>(STAFF[k].sp||.1)+((STAFF_COURSE[staffLv(G,k)]||{}).b||0);
+function courseFor(G,k){const d=deptOf(k),nx=staffLv(G,k)+1;if(!d||nx>DEPT_MAX[d])return null;const C=STAFF_COURSE[nx];return {to:nx,c:Math.round(C.c*DEPT_COST[d]/1000)*1000,w:d==="coach"?C.w:Math.max(1,C.w-1)};}
+function staffCourseGo(G,k){const d=deptOf(k),C=courseFor(G,k);if(!C||!deptList(G,d).includes(k)||staffAway(G,k)||G.cash<C.c)return false;G.cash-=C.c;G.staffCourse=G.staffCourse||{};G.staffCourse[k]={to:C.to,until:gameWeek(G)+C.w};G.log.push(`${anyStaff(k).name} ไปอบรมเลื่อนขั้น ${C.to} · กลับมาในอีก ${C.w} สัปดาห์`);return true;}
+function staffCourseWeek(G){const C=G.staffCourse;if(!C)return;for(const k of Object.keys(C)){if(gameWeek(G)>=C[k].until){G.staffLv=G.staffLv||{};G.staffLv[k]=C[k].to;delete C[k];if(anyStaff(k)){G.log.push(`${anyStaff(k).name} กลับจากอบรม เลื่อนเป็นขั้น ${G.staffLv[k]} แล้ว`);(G.staffBack=G.staffBack||[]).push(k);}}}}
+const kidSeats=G=>kidsActive(G).reduce((n,k)=>n+KIDS[k].seats+(staffLv(G,k)-1)*2,0);
+const kidSlots=G=>Math.min(6,1+(G.fac.classroom||0));
+const staffHas=(G,prop)=>staffActive(G).some(k=>STAFF[k][prop]);
+const staffCut=(st,pr)=>Math.min(.3,(st||[]).reduce((n,k)=>n+((STAFF[k]&&STAFF[k].cut&&STAFF[k].cut[pr])||0),0));
 const staffSlots=G=>1+campLevel(G)+((G.fac.ring||0)>=1?1:0);
 const hasStaff=(G,k)=>(G.staff||[]).includes(k);
-const staffLocked=(G,k)=>{const r=STAFF[k].req;if(!r)return "";if(r.lv&&campLevel(G)<r.lv)return `ค่าย Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `ชื่อเสียง ${r.rep}`;return "";};
+const staffLocked=(G,k)=>{const S=anyStaff(k),r=S&&S.req;if(!r)return "";if(r.rg&&!G.region)return "เปิดศึกสี่ภาค";if(r.lv&&campLevel(G)<r.lv)return `ค่าย Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `ชื่อเสียง ${r.rep}`;return "";};
 function hireStaff(G,k){const S=STAFF[k];G.staff=G.staff||[];if(!S||hasStaff(G,k)||G.staff.length>=staffSlots(G)||staffLocked(G,k)||G.cash<S.fee)return false;G.cash-=S.fee;G.staff.push(k);G.fac.assistants=G.staff.length;return true;}
-function fireStaff(G,k){G.staff=(G.staff||[]).filter(x=>x!==k);G.fac.assistants=G.staff.length;return true;}
+function fireStaff(G,k){G.staff=(G.staff||[]).filter(x=>x!==k);G.fac.assistants=G.staff.length;if(G.staffCourse)delete G.staffCourse[k];if(G.staffLv)delete G.staffLv[k];return true;}
+function hireDept(G,k){const d=deptOf(k),S=anyStaff(k);if(d!=="kid")return false;const L=(G.kids=G.kids||[]);if(L.includes(k)||staffLocked(G,k)||G.cash<S.fee||L.length>=kidSlots(G))return false;G.cash-=S.fee;L.push(k);return true;}
+function fireDept(G,k){const d=deptOf(k);if(d==="kid")G.kids=(G.kids||[]).filter(x=>x!==k);else return false;if(G.staffCourse)delete G.staffCourse[k];if(G.staffLv)delete G.staffLv[k];return true;}
 function fixSave(G){if(G.repBest==null)G.repBest=G.rep||0;/* v1.91.217: ratings over the new เจ้าสังเวียน line that were not won in the regional chapter come back under it */for(const f of Object.values(G.F||{}))if(f&&f.elo>ELO_CAP&&!f.rgFame)f.elo=ELO_CAP;/* v1.91.209 regional audit: the league's "Tabtim Kiatsiam" shared a first name with the Isan champion Tabtim — she is Mukda now */for(const f of Object.values(G.F||{}))if(f&&f.camp!=="player"&&f.id!=="tabtim"&&/^(ทับทิม เกียรติสยาม|Thapthim Kiatsiam)$/.test(f.name||"")){const en=f.name[0]==="T";f.name=en?"Mukda Kiatsiam":"มุกดา เกียรติสยาม";if(f.full)f.full=f.name;}if(typeof byCampKit==="function")byCampKit(G);for(const [id,k] of [["ploy","captain"],["fah","grin"]])if(G.F&&G.F[id]&&G.F[id].skills&&(G.F[id].skills[k]||0)>3)G.F[id].skills[k]=3; /* v1.91.195: undo the old runaway yearly rank-up */ /* v1.91.166: Baiyok in the camp gets her tree *//* v1.91.42: a card counts as read only if its story was ever opened (o.seen is set only there) — v1.91.41 wrongly marked every owned card read */if(G&&(G.cardRd||0)<2){for(const k in (G.cards||{})){const o=G.cards[k];o.rd=o.seen?1:0;}G.cardRd=2;}if(G&&G.F&&typeof hmFix==="function")hmFix(G);if(G&&G.F&&typeof monoFix==="function")monoFix(G);if(G&&G.ev&&G.ev.loy&&typeof thiefFix==="function")thiefFix(G);if(G&&G.F&&G.prodigy)fixProdigies(G);if(G&&G.flags&&G.flags.beat_ploy&&G.flags.beatS_ploy==null)G.flags.beatS_ploy=G.season||1;
   // Legacy saves used week-of-season values. Infer only short, plausible effects;
   // otherwise expire them instead of resurrecting an old effect after New Year.
@@ -1125,8 +1168,8 @@ function facTotal(G){return Object.keys(FACILITIES).filter(k=>!FACILITIES[k].pro
 function campLevel(G){const t=facTotal(G);return t>=13?3:t>=5?2:1;}
 const CAMP_LV_NAME=["","ค่ายเก่าทรุดโทรม","ค่ายที่กำลังฟื้นตัว","ค่ายมวยทันสมัย"];
 // v1.23: the class starts with one student and grows a person or two a week; a fully built camp holds 30
-const STU_MAX=30;
-function studentCap(G){return Math.min(STU_MAX,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants));}
+const STU_MAX=30,STU_MAX_KIDS=54;
+function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_KIDS,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants)+ks);}
 /* v1.91.225 (Man): camp fame in named steps — each step is a real perk, and a step once reached is kept (the weekly drift stops at its floor) */
 const REP_TIERS=[{min:0,n:"ค่ายเล็ก ๆ ในตำบล",p:"เพิ่งเริ่มมีคนรู้จัก"},{min:20,n:"ดังทั่วอำเภอ",p:"คนอยากมาเรียนมวยมากขึ้น"},{min:40,n:"ดังทั่วจังหวัด",p:"ค่าตัวไฟต์ +20% · ข้อเสนอไฟต์ 3 คู่ต่อคน"},{min:60,n:"ค่ายดีเด่นประจำจังหวัด",p:"สปอนเซอร์ขึ้นเป็น ฿2,500/สัปดาห์ · ค่าตัวไฟต์ +24%"},{min:80,n:"ดังไปทั่วภาคเหนือ",p:"สปอนเซอร์ ฿4,000/สัปดาห์ · ค่าตัวไฟต์ +28% · คนแห่มาเรียน"}];
 const repTierIx=r=>{let i=0;REP_TIERS.forEach((t,k)=>{if(r>=t.min)i=k;});return i;};
@@ -1136,10 +1179,10 @@ const repPurse=G=>1+Math.min(G.rep,40)/200+clamp((G.rep||0)-40,0,50)/500;
 function repTierCheck(G){const b0=repTierIx(G.repBest||0);G.repBest=Math.max(G.repBest||0,G.rep||0);const b1=repTierIx(G.repBest);
   for(let k=b0+1;k<=b1;k++){const T=REP_TIERS[k];if(k===3)G.sponsorWk=Math.max(G.sponsorWk||0,2500);if(k===4)G.sponsorWk=Math.max(G.sponsorWk||0,4000);
     G.log.push(`ชื่อเสียงค่ายขึ้นขั้นใหม่: ${T.n} · ${T.p}`);(G.repNews=G.repNews||[]).push({k,week:G.week});}}
-function studentDemand(G){return Math.round(3+Math.min(G.rep,30)*.4+clamp((G.rep||0)-30,0,60)*.1+G.fac.brand*3+(G.fac.ring||0)*2+(G.fac.van||0)*4+campLevel(G)*2+(G.camp?G.camp.beauty:0)*.4);}
+function studentDemand(G){return Math.round(campCutDem(G)*(3+Math.min(G.rep,30)*.4+clamp((G.rep||0)-30,0,60)*.1+G.fac.brand*3+(G.fac.ring||0)*2+(G.fac.van||0)*4+campLevel(G)*2+(G.camp?G.camp.beauty:0)*.4+(G.kids?kidsActive(G).reduce((n,k)=>n+KIDS[k].dem,0):0)+(dreamDone(G,"kati")?3:0))+clFriendDem(G)+sgDem(G));}
 function students(G){if(G.stu==null)G.stu=Math.min(studentCap(G),studentDemand(G));return Math.min(G.stu,studentCap(G));}
-function growStudents(G){const t=Math.min(studentCap(G),studentDemand(G)),n=students(G);G.stu=n<t?n+(t-n>=8?2:1):n>t?n-1:n;}
-const studentFee=G=>Math.round(dif(G).inc*560*(1+(G.fac.daeng-1)*.12)*(1+(campLevel(G)-1)*.2));
+function growStudents(G){const t=Math.min(studentCap(G),studentDemand(G)),n=students(G),stay=G.kids&&kidsActive(G).some(k=>KIDS[k].stay);G.stu=n<t?n+(t-n>=8?2:1):n>t?(stay&&G.week%2?n:n-1):n;}
+const studentFee=G=>Math.round(dif(G).inc*560*(1+(G.fac.daeng-1)*.12)*(1+(campLevel(G)-1)*.2)*(1+(G.kids?kidsActive(G).reduce((n,k)=>n+(KIDS[k].feeUp||0),0):0))*campFeeMul(G));
 const classIncome=G=>Math.round(students(G)*studentFee(G)*(ytKey(G)==="tourist"?1.2:1)*(G.disaster&&gameWeek(G)<G.disaster.untilAbs?(G.disaster.inc||0):1));
 function campLook(G){return clamp(Math.round(facTotal(G)+(G.camp?G.camp.beauty:0)/2+Math.min(G.rep,30)/8),0,20);}
 /* v1.90: the dorm's fourth level (v1.91.122: and fifth) opens with the regional chapter · main characters get 5 + dorm level rooms */
@@ -1227,6 +1270,10 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
   if(p.k==="rooster")R.forEach(f=>{f.morale=Math.min(100,f.morale+1);f.fatigue=Math.max(0,f.fatigue-1);});if(p.k==="turtle")R.forEach(f=>f.morale=Math.min(100,f.morale+3));
   if(p.k==="otter")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1)); /* v1.89.25: the Loy Krathong otter helps a little (Man's call) */
   const fav=p.fav&&G.F[p.fav];if(fav&&fav.camp==="player")fav.morale=Math.min(100,fav.morale+3);return true;}
+/* v1.91.265 (Man): year-end bonus — the manager chooses; the money goes to her dream, never into a raise she asked for */
+const DREAM={kati:{n:"อุปกรณ์คลาสเด็กวันเสาร์",goal:150000,perk:"เด็กอยากเรียน +3"},mali:{n:"ร้านขนมครก",goal:150000,perk:"รายได้ร้านขนมครก ฿1,500/สัปดาห์"},rin:{n:"ทุนปริญญาเอก",goal:150000,perk:"ดูเทปคู่ชกฟรี"},ploy:{n:"ทุนเด็กโคราช",goal:150000,perk:"ทั้งค่ายกำลังใจ +1/สัปดาห์"},fah:{n:"ซ่อมบ้านยาย",goal:150000,perk:"ฟ้ากำลังใจ +2/สัปดาห์"}};
+const dreamDone=(G,id)=>!!(G&&G.dreamDone&&G.dreamDone[id]);
+const BONUS_BASE=[0,10000,30000,60000],bonusMul=G=>Math.min(2,1+.25*((G.season||1)-1)),bonusAmt=(G,i)=>Math.round(BONUS_BASE[i]*bonusMul(G)/1000)*1000;
 const upkeep=G=>1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+[0,0,800,1800][campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
 function weeklyNet(G){return classIncome(G)-upkeep(G)-wages(G);}
 
@@ -1279,6 +1326,13 @@ function lvInfo(f){if(!f)return {lv:1,rate:null};if(f.camp==="player"||f.canon)r
   if(f.plv&&f.plv>v)v=f.plv;f.plv=v;return {lv:v,rate,me};}
 function lvOf(f){return lvInfo(f).lv;}
 const effGap=(G,me,op)=>ovr(lbA(op.a))-ovr(lbA(me.a))+((op.lvl||1)-(me.lvl||1))*.15-edgeOf(G,me)+edgeOf(G,op);
+/* v1.91.266 (Man, spec §6): lower-tier offers say something about the opponent (one tag) and sometimes about the night (ring condition) — small ±3–5% effects, from year 2 */
+const OPP_TAG={heavy:{n:"หมัดหนัก",d:"หมัดเขาแรงกว่าปกติ"},south:{n:"ถนัดซ้าย",d:"ออกอาวุธเข้าเป้ายากขึ้นนิดหน่อย"},fastk:{n:"เตะเร็ว",d:"เตะเข้าเป้าบ่อยกว่าปกติ"},tank:{n:"อึดมาก",d:"ฟื้นแรงระหว่างยกเร็ว"},glass:{n:"ใจเสาะ",d:"โดนกดดันแล้วใจฝ่อง่าย"}};
+const RING_COND={ref:{n:"กรรมการเข้ม",d:"แยกคลินช์เร็ว เข่าเข้ายากขึ้นทั้งคู่"},rain:{n:"ฝนตก เวทีลื่น",d:"เตะพลาดง่ายทั้งคู่"},crowd:{n:"คนดูเชียร์คู่แข่ง",d:"กำลังใจเรา −"},heat:{n:"ร้อนจัด",d:"ล้าเร็วทั้งคู่"}};
+function offerFlavor(G,o,rng){if((G.season||1)<2)return;const K=Object.keys(OPP_TAG);o.otag=K[Math.floor(rng()*K.length)%K.length];if(rng()<.25){const C=Object.keys(RING_COND);o.cond=C[Math.floor(rng()*C.length)%C.length];}}
+function applyFlavor(F,b){const A=F.A,B=F.B,add=(S,k,w,v)=>{S.sk[k]=S.sk[k]||{};S.sk[k][w]=(S.sk[k][w]||0)+v;};
+  if(b.otag==="heavy")add(B,"dmg","punch",.05);else if(b.otag==="south")B.sk.evade=(B.sk.evade||0)+.03;else if(b.otag==="fastk")add(B,"hit","kick",.05);else if(b.otag==="tank")B.brk*=1.1;else if(b.otag==="glass")B.mor-=.05;
+  if(b.cond==="ref")for(const S of [A,B])add(S,"hit","knee",-.04);else if(b.cond==="rain")for(const S of [A,B])add(S,"hit","kick",-.05);else if(b.cond==="crowd")A.mor-=.04;else if(b.cond==="heat")for(const S of [A,B])S.brk*=.9;}
 function genOffers(G,opt){
   const rng=mulberry32(G.seed+G.week*7919+11);G.snub=G.snub||{};const ignored=new Set();
   /* v1.82.3: only offers the NPC really sent and the player let lapse at week end count as a snub — not temple-fair or Vector bookings, not a mid-week refresh */
@@ -1305,7 +1359,7 @@ function genOffers(G,opt){
       const o=pickW(rng,pool.map(x=>{const d=effGap(G,f,x);return [x,Math.exp(-((d-c)**2)/(2*.45*.45))+.01];}));used.add(o.id);
       // v1.15: purse = fee (paid win or lose) + win bonus; a better opponent, a crowd-drawing name or our own fame raise it
       const mult=clamp(1+effGap(G,f,o)*.12,.7,1.6)*(o.canon?1.35:1)*(1+(Math.min(f.lvl,20)-1)*.04)*repPurse(G)*fameMult(f);
-      G.offers.push({id:`o${G.week}_${f.id}_${i}`,a:f.id,b:o.id,week:wk,tier,win:Math.round(TIER[tier].win*mult/100)*100,lose:Math.round(TIER[tier].lose*mult/100)*100});
+      G.offers.push({id:`o${G.week}_${f.id}_${i}`,a:f.id,b:o.id,week:wk,tier,win:Math.round(TIER[tier].win*mult/100)*100,lose:Math.round(TIER[tier].lose*mult/100)*100});offerFlavor(G,G.offers[G.offers.length-1],rng);
     }
     // v1.26: every 3 weeks a promoter offers a clearly stronger opponent for a bigger purse
     if(G.week>=9&&G.week<=42&&G.week%3===0){const wk=weeks[weeks.length-1],tier=ranked&&wk<=stageEnd?st:"exhibition";
@@ -1352,7 +1406,7 @@ function acceptOffer(G,oid){const o=G.offers.find(x=>x.id===oid);
   const duplicate=(G.bookings||[]).some(b=>b.id==="b"+oid);
   const bad=duplicate?"รับข้อเสนอนี้ไปแล้ว":clash?`${G.F[clash.a===o.a||clash.b===o.a?o.a:o.b]?.name||"นักมวย"}มีไฟต์ในสัปดาห์ ${o.week} แล้ว`:null;
   if(bad){o.status="conflict";o.reason=bad;return {ok:false,reason:bad};}
-  const booking={id:"b"+oid,a:o.a,b:o.b,week:o.week,tier:o.tier,rounds:3,win:o.win,lose:o.lose,...(o.fair?{fair:1,cross:o.cross}:{})};
+  const booking={id:"b"+oid,a:o.a,b:o.b,week:o.week,tier:o.tier,rounds:3,win:o.win,lose:o.lose,...(o.otag?{otag:o.otag}:{}),...(o.cond?{cond:o.cond}:{}),...(o.fair?{fair:1,cross:o.cross}:{})};
   G.bookings.push(booking);G.snub=G.snub||{};G.snub[o.b]=0;for(const m of G.mail||[])if(m.q==="challenge"&&m.npc===o.b&&!m.done){m.done=true;m.resolved=true;}
   G.offers=G.offers.filter(x=>!(x.a===o.a&&Math.abs(x.week-o.week)<=1)&&!(x.a===o.a&&x.b===o.b));
   for(const x of G.offers)if(x.week===o.week&&(x.a===o.b||x.b===o.b)){x.status="conflict";x.reason=`${G.F[o.b].name}มีไฟต์ในสัปดาห์ ${o.week} แล้ว`;}
@@ -1612,7 +1666,113 @@ function vnSeason(G){const w=G.week+1,S=G.season||1;
   if(w===38)vnPush(G,"📢 ผู้ใหญ่จำนงค์ประกาศ: ค่าฝุ่นเริ่มเกินมาตรฐาน งดเผาใบไม้ ใครออกกำลังกายกลางแจ้งใส่หน้ากากด้วยครับ","dust"+S);
   if(w===44)vnPush(G,"📢 ผู้ใหญ่จำนงค์ประกาศ: หน้าร้อนมาแล้ว ดื่มน้ำเยอะ ๆ ใครเห็นไข่ดาวสุกบนหลังคาไม่ต้องตกใจครับ","heat"+S);
   if(w===41&&ytKey(G)==="elnino")vnPush(G,"📢 ผู้ใหญ่จำนงค์ประกาศ: ปีนี้เอลนีโญ อบต. จะเอารถน้ำมาฉีดถนนทุกเย็น เด็ก ๆ อย่าวิ่งตามรถนะครับ","nino"+S);}
-function weekFinish(G){if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac.shop)))merchWeek(G);{const A=repFloor(G);if(G.rep>A)G.rep=A+(G.rep-A)*(.96+(G.fac.hall||0)*.01);}repTierCheck(G);if(G.sponsorWk)G.cash+=G.sponsorWk;
+/* v1.91.266 (Man): living rival camps — every 6–8 weeks one district gym makes a move of its own: a price-cut course, poaching a graded coach,
+   a small camp asking for help, a feud with another gym, a billboard. No camp ever closes; they compete and talk about each other instead. */
+const CL_PERS=["old","flash","family","biz"];
+const clHash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
+const clPers=g=>g===GYM_TIGER?"biz":CL_PERS[clHash(g)%4];
+const clCut=G=>{const C=G.cl&&G.cl.cut;return C&&gameWeek(G)<C.until?C:null;};
+const campCutDem=G=>{const C=clCut(G);return C&&(!C.resp||C.resp==="none")?.8:1;};
+const campFeeMul=G=>{const C=clCut(G);return C&&C.resp==="match"?.85:1;};
+const clFriends=G=>Object.keys((G.cl&&G.cl.ally)||{}).filter(g=>G.cl.ally[g]==="friend");
+const clFriendDem=G=>Math.min(4,clFriends(G).length*2);
+const CL_FEUD={old:"ครูใหญ่ค่าย {a} ออกวิทยุชุมชนว่าค่าย {b} สอนแต่มวยโชว์ ฝั่งค่าย {b} ตอบสั้น ๆ ว่า \"เจอกันบนเวที\"",
+ flash:"ค่าย {a} ไลฟ์ท้าค่าย {b} ให้ส่งนักมวยมาเจอกันงานวัดเดือนหน้า ยอดวิวทะลุสามร้อย",
+ family:"แม่ครัวค่าย {a} กับค่าย {b} เถียงกันกลางตลาดว่าใครทำแกงส้มอร่อยกว่า ลามไปถึงว่าใครมีมวยดีกว่า",
+ biz:"ค่าย {a} ยื่นข้อเสนอซื้อตัวเด็กฝึกจากค่าย {b} สองคน ครูค่าย {b} ปิดประตูใส่หน้า"};
+const CL_BOARD={old:"ค่าย {a} ทาสีป้ายไม้หน้าค่ายใหม่ เขียนว่า \"มวยครู ไม่ใช่มวยกล้อง\" ใครผ่านไปก็รู้ว่าแซะใคร",
+ flash:"ค่าย {a} ขึ้นป้ายไวนิลใหญ่หน้าตลาด รูป{s}ชูนวมยิ้มกว้าง คนแวะถ่ายรูปกันทั้งเย็น",
+ family:"ค่าย {a} แจกใบปลิวหน้าโรงเรียน \"เรียนมวยพาน้องมาเรียนฟรี\" ผู้ปกครองต่อแถวถามราคากันเพียบ",
+ biz:"ค่าย {a} จ้างรถแห่โฆษณารอบตำบล เปิดเพลงลูกทุ่งเสียงดังตั้งแต่เช้า"};
+const clT=(t,a,b,s)=>t.split("{a}").join(a).split("{b}").join(b||"").split("{s}").join(s||"นักมวยดาวเด่น");
+const clPromo=G=>Math.max(8000,Math.round(classIncome(G)*.8/1000)*1000);
+const clRefund=(G,k)=>{let n=0;for(let l=2;l<=staffLv(G,k);l++)n+=STAFF_COURSE[l].c;return Math.round(n*.5/1000)*1000;};
+function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next:now+(S===1?Math.max(6,16-G.week):6),ally:{}};const L=G.cl;L.ally=L.ally||{};
+  for(const m of G.mail||[])if(m.kind==="camp"&&!m.done&&m.expAbs!=null&&now>m.expAbs)clAnswer(G,m,"def");
+  if(L.cut&&!L.cut.end&&now>=L.cut.until){L.cut.end=1;vnPush(G,`คอร์สลดราคาของค่าย ${L.cut.gym} จบแล้ว ${L.cut.resp==="none"?"เด็กบางส่วนเดินกลับมาสมัครที่ค่ายศิริชัย":"ครูค่ายนั้นบ่นว่าลดราคาไปก็ไม่ได้เด็กเพิ่มเท่าไหร่"}`);}
+  if(G.ended||now<L.next)return;
+  if(G.week>=49||(typeof rgTripSoon==="function"&&rgTripSoon(G,G.week+1))||(G.mail||[]).filter(m=>m.wk===G.week&&m.season===S).length>=3){L.next=now+1;return;}
+  const T=campTable(G).filter(c=>c.n>0),npc=T.filter(c=>!c.me);if(npc.length<3){L.next=now+4;return;}
+  const r=mulberry32((G.seed||1)*29+now*131),pk=A=>A[Math.floor(r()*A.length)%A.length];
+  L.next=now+6+Math.floor(r()*3);
+  const meI=T.findIndex(c=>c.me),near=npc.filter(c=>meI<0||Math.abs(T.indexOf(c)-meI)<=3),star=c=>c.star?String(c.star.name).split(" ")[0]:"";
+  const poach=(G.staff||[]).filter(k=>STAFF[k]&&staffLv(G,k)>=3&&!staffAway(G,k)&&!(G.staffRaise&&G.staffRaise[k]));
+  const small=npc.filter(c=>T.indexOf(c)>=Math.floor(T.length/2)&&c.gym!==GYM_TIGER&&!L.ally[c.gym]);
+  const M=[],y1=S<2; /* Man: year 1 stays untouched — only news, no letters that cost money or students */
+  if(!y1&&!clCut(G)&&students(G)>=6&&(!L.cutAbs||now-L.cutAbs>=20))M.push("cut","cut","cut");
+  if(!y1&&poach.length&&(!L.poAbs||now-L.poAbs>=26))M.push("poach","poach");
+  if(!y1&&small.length&&(!L.helpAbs||now-L.helpAbs>=16))M.push("help","help");
+  M.push("feud","feud","board");
+  const mv=pk(M);
+  if(mv==="cut"){const P=near.filter(c=>["biz","flash"].includes(clPers(c.gym))),a=pk(P.length?P:near.length?near:npc);
+    if(r()<.6){L.cut={gym:a.gym,until:now+8,resp:null};L.cutAbs=now;
+      addMail(G,{kind:"camp",ev:"cut",gym:a.gym,cost:clPromo(G),from:"ป้าศรี (ตลาด)",title:`ค่าย ${a.gym} เปิดคอร์สลดราคาแย่งเด็ก`,exp:G.week+2,
+        body:`ได้ข่าวมาจากตลาดจ้ะ ค่าย ${a.gym} ติดป้ายลดค่าเรียนครึ่งราคาแปดสัปดาห์ ป้ายใหญ่ตั้งอยู่ตรงทางเข้าซอยค่ายเราเลย เด็ก ๆ บางคนเริ่มถามแล้วว่าที่นี่ลดด้วยไหม`});
+      vnPush(G,`ค่าย ${a.gym} เปิดคอร์สลดราคาครึ่งหนึ่งแปดสัปดาห์ ป้ายตั้งอยู่ปากซอยค่ายศิริชัยพอดี`);}
+    else{const i=T.indexOf(a),b=T[i>0&&!T[i-1].me?i-1:i+1<T.length&&!T[i+1].me?i+1:-1]||pk(npc.filter(c=>c!==a));
+      vnPush(G,`ค่าย ${a.gym} เปิดคอร์สลดราคาแย่งเด็กจากค่าย ${b.gym} ครูค่าย ${b.gym} บอกว่า "ของถูกไม่มีของดี"`);}
+    return;}
+  if(mv==="poach"){const k=pk(poach),a=G.flags&&G.flags.tgEnd?"เวกเตอร์":T.some(c=>c.gym===GYM_TIGER)&&r()<.6?GYM_TIGER:(npc[0]||{}).gym; /* spec: Golden Tiger courts coaches only while Naka still funds it; afterwards it is Vector */L.poAbs=now;
+    addMail(G,{kind:"camp",ev:"poach",gym:a,sk:k,amt:clRefund(G,k),from:STAFF[k].name,title:`ค่าย ${a} มาทาบทาม${STAFF[k].name}`,exp:G.week+3,
+      body:`ขอคุยตรง ๆ นะครับ ค่าย ${a} ให้คนมาทาบทามผม เสนอเงินเดือนมากกว่าที่นี่ ผมยังอยากอยู่ แต่ที่บ้านก็มีภาระ ถ้าผู้จัดการรั้งไว้ได้ผมก็อยู่ ถ้าปล่อย เขาจะจ่ายค่าตัวคืนให้ค่ายเราครึ่งหนึ่งของค่าอบรมที่ลงไป`});
+    vnPush(G,`ข่าวลือในตลาด: ค่าย ${a} กำลังทาบทามโค้ชฝีมือดีจากค่ายศิริชัย`);return;}
+  if(mv==="help"){const a=pk(small);L.helpAbs=now;
+    addMail(G,{kind:"camp",ev:"help",gym:a.gym,from:`ครูค่าย ${a.gym}`,title:`ค่าย ${a.gym} ขอยืมเวทีซ้อม`,exp:G.week+2,
+      body:`สวัสดีครับ ค่ายผมเล็ก เวทีพังมาสองเดือนยังไม่มีเงินซ่อม ${a.star?star(a)+"มีไฟต์สำคัญเดือนหน้า ":""}ขอส่งเด็กมาอาศัยเวทีกับคู่ซ้อมค่ายศิริชัยสักอาทิตย์ได้ไหมครับ ผมจะไม่ลืมบุญคุณ`});
+    return;}
+  if(mv==="board"){const P=npc.filter(c=>["flash","biz","family"].includes(clPers(c.gym))),a=pk(P.length?P:npc);vnPush(G,clT(CL_BOARD[clPers(a.gym)],a.gym,"",star(a)));return;}
+  const fr=clFriends(G),foes=Object.keys(L.ally).filter(g=>L.ally[g]==="foe"&&npc.some(c=>c.gym===g)),last=npc[npc.length-1],x=r();
+  if(fr.length&&x<.25){vnPush(G,`ค่าย ${pk(fr)} ส่งเด็กที่ล้นค่ายมาเรียนกับค่ายศิริชัย บอกว่า "ที่นั่นใจดี เคยช่วยเราไว้"`);return;}
+  if(foes.length&&x<.45){vnPush(G,`ค่าย ${pk(foes)} ส่งนักมวยไปเป็นคู่ซ้อมให้ค่ายพยัคฆ์ทอง ลูกน้องเถ้าแก่เสือขับรถไปรับถึงหน้าค่าย`);return;}
+  if(last&&x<.6){vnPush(G,`ค่าย ${last.gym} รั้งท้ายตาราง แต่ครูบอกว่ายังไม่ปิดค่ายแน่นอน ปีนี้รับเด็กใหม่เพิ่มอีกสองคน`);return;}
+  const a=pk(npc),i=T.indexOf(a),b=(T[i-1]&&!T[i-1].me?T[i-1]:T[i+1]&&!T[i+1].me?T[i+1]:null)||pk(npc.filter(c=>c!==a));
+  if(b)vnPush(G,clT(CL_FEUD[clPers(a.gym)],a.gym,b.gym));}
+/* the manager's answer to a camp letter; "def" = the letter expired unanswered */
+function clAnswer(G,m,k){if(m.done)return true;if(m.ev==="inj"){if(!injCareGo(G,m,k==="def"?"rest":k))return false;m.done=true;return true;}const L=G.cl=G.cl||{ally:{}};L.ally=L.ally||{};
+  if(m.ev==="cut"){if(k==="def")k="none";if(k==="promo"){if(G.cash<m.cost)return false;G.cash-=m.cost;G.rep+=.5;}
+    if(L.cut&&L.cut.gym===m.gym)L.cut.resp=k;m.res=k==="match"?"ลดค่าเรียนสู้ 15% จนคอร์สเขาจบ":k==="promo"?`ทำโปรโมชั่นแล้ว (${fmt(m.cost)}) เด็กไม่ไหลไป`:"ไม่สนใจ เด็กบางส่วนไปลองที่นั่น";
+    if(k==="promo")vnPush(G,`ค่ายศิริชัยตอบโต้ด้วยคลาสทดลองฟรีกับเสื้อค่าย เด็กในซอยกลับมาต่อแถวเหมือนเดิม`);}
+  else if(m.ev==="poach"){const s=STAFF[m.sk];if(k==="def"||k==="keep"){G.staffRaise=G.staffRaise||{};G.staffRaise[m.sk]=1.3;m.res=`${s.name}อยู่ต่อ เงินเดือนขึ้น 30%`;vnPush(G,`${s.name}ปฏิเสธข้อเสนอค่าย ${m.gym} บอกว่า "ค่ายศิริชัยคือบ้าน"`);}
+    else{if((G.staff||[]).includes(m.sk))fireStaff(G,m.sk);G.cash+=m.amt;m.res=`${s.name}ย้ายไปค่าย ${m.gym} ได้ค่าตัวคืน ${fmt(m.amt)}`;vnPush(G,`${s.name}ย้ายไปอยู่ค่าย ${m.gym} ศิษย์เก่าค่ายศิริชัยไปส่งถึงรถ`);}}
+  else if(m.ev==="help"){if(k==="help"){for(const f of roster(G))f.fatigue=clamp(f.fatigue+4,0,100);G.rep+=1;L.ally[m.gym]="friend";m.res=`ไปช่วยแล้ว ค่าย ${m.gym} เป็นค่ายเพื่อน`;vnPush(G,`ค่าย ${m.gym} ขอบคุณค่ายศิริชัยที่ให้ยืมเวทีกับคู่ซ้อม "บุญคุณนี้จะไม่ลืม"`);}
+    else if(k==="no"){L.ally[m.gym]="foe";m.res=`ปฏิเสธ ค่าย ${m.gym} ไปจับมือกับพยัคฆ์ทองแทน`;vnPush(G,`ค่าย ${m.gym} หันไปจับมือกับค่ายพยัคฆ์ทอง หลังขอความช่วยเหลือจากค่ายศิริชัยไม่ได้`);}
+    else{L.ally[m.gym]="cold";m.res="ไม่ได้ตอบ เขาไปขอความช่วยเหลือที่อื่น";}}
+  m.done=true;return true;}
+/* v1.91.266 (Man, spec §7): an injury of 2+ weeks asks how to look after her — rest at the camp, a private physio clinic, or a Thai massage. No surgery for the main fighters. */
+const injPhysioCost=n=>Math.min(40000,Math.max(8000,8000*(n-1)));
+const injMassageCost=G=>staffActive(G).includes("jan")?0:3000;
+const injPct=(f,k)=>k==="physio"?(typeof careOn==="function"&&careOn(f,"physio")?.25:.4):k==="massage"?.2:0;
+function injCareWeek(G){for(const f of roster(G)){if(!f.injury){f.injAsk=0;continue;}
+    if(f.injury<2||f.injAsk)continue;f.injAsk=1;
+    addMail(G,{kind:"camp",ev:"inj",fid:f.id,inj:f.injury,cost:injPhysioCost(f.injury),from:"หมอประจำสนาม",title:`${f.name}เจ็บ ${f.injury} สัปดาห์ จะดูแลยังไงดี`,exp:G.week+1,
+      body:`${f.name}เจ็บหนักพอสมควร ต้องพักประมาณ ${f.injury} สัปดาห์ ถ้าพาไปคลินิกกายภาพเอกชนจะหายเร็วขึ้นมาก ส่วนหมอนวดแผนไทยก็ช่วยได้บ้าง หรือจะให้พักที่ค่ายตามปกติก็ไม่เป็นไร ไม่ต้องผ่าตัด ไม่มีอะไรน่าห่วง`});}}
+function injCareGo(G,m,k){const f=G.F[m.fid];if(!f||!f.injury){m.res="หายแล้ว";return true;}
+  const cost=k==="physio"?m.cost:k==="massage"?injMassageCost(G):0;if(G.cash<cost)return false;G.cash-=cost;
+  const red=f.injury*injPct(f,k),n=Math.min(f.injury-1,k==="physio"?Math.max(1,Math.round(red)):Math.floor(red)+(Math.random()<red%1?1:0));if(n>0)f.injury-=n;
+  if(k==="physio")f.morale=clamp(f.morale+3,0,100);if(k==="massage")f.fatigue=clamp(f.fatigue-10,0,100);
+  m.res=k==="physio"?`พา${f.name}ไปคลินิกกายภาพ (${fmt(cost)}) · เหลือพัก ${f.injury} สัปดาห์`:k==="massage"?`นวดแผนไทยให้${f.name}${cost?` (${fmt(cost)})`:""} · เหลือพัก ${f.injury} สัปดาห์`:`${f.name}พักที่ค่าย · ${f.injury} สัปดาห์`;
+  G.log.push(m.res);return true;}
+/* v1.91.266 (Man, spec §4): a season goal, chosen at the start of each year from year 2 — the rewards are never money; missing it costs nothing */
+const SGOAL={star:{n:"ปั้นดาวรุ่น",d:"นักมวยคนหนึ่งขึ้น 5 เลเวลในปีนี้",r:"แต้มสกิล +3 ให้คนนั้น · ซ้อมทั้งค่าย +5% ทั้งปีหน้า"},
+ belt:{n:"ล่าเข็มขัด",d:"ได้เข็มขัด 2 เส้นในปีนี้",r:"ชื่อเสียง +3 · ถ้วยประดับค่าย · แต้มสกิล +1 ทุกคนที่ได้เข็มขัด"},
+ brand:{n:"สร้างแบรนด์",d:"ชื่อเสียง +15 หรือยอดขายร้านค่าย ฿150,000 ในปีนี้",r:"เสื้อค่ายลายใหม่ · คนอยากเรียน +3 ทั้งปีหน้า"}};
+const sgOf=G=>{const g=G.sgoal;return g&&g.season===(G.season||1)?g:null;};
+const sgCanPick=G=>(G.season||1)>=2&&!sgOf(G)&&G.week<=12&&!G.ended;
+function sgPick(G,k){if(!SGOAL[k]||!sgCanPick(G))return false;const lv={},bl={};for(const f of roster(G)){lv[f.id]=f.lvl||1;bl[f.id]=f.belts||0;}
+  G.sgoal={season:G.season||1,k,lv,bl,rep:G.rep||0,done:0};G.log.push(`เป้าหมายฤดูนี้: ${SGOAL[k].n}`);return true;}
+function sgProgress(G){const g=sgOf(G);if(!g)return null;const R=roster(G);
+  if(g.k==="star"){let best=null,n=0;for(const f of R){const d=(f.lvl||1)-(g.lv[f.id]||f.lvl||1);if(d>n){n=d;best=f;}}return {now:n,goal:5,who:best,ok:n>=5};}
+  if(g.k==="belt"){const won=R.filter(f=>(f.belts||0)>(g.bl[f.id]||0)),n=R.reduce((s,f)=>s+Math.max(0,(f.belts||0)-(g.bl[f.id]||0)),0);return {now:n,goal:2,won,ok:n>=2};}
+  const S=G.season||1,mr=(G.history||[]).filter(h=>(h.season||1)===S).reduce((s,h)=>s+(h.mr||0),0),rp=Math.max(0,(G.rep||0)-g.rep);
+  return {now:Math.round(rp*10)/10,goal:15,mr,ok:rp>=15||mr>=150000};}
+function sgWeek(G){const g=sgOf(G);if(!g||g.done)return;const P=sgProgress(G);if(!P||!P.ok)return;g.done=G.week;const nx=(G.season||1)+1;
+  if(g.k==="star"&&P.who){P.who.sp=(P.who.sp||0)+3;g.who=P.who.id;G.sgBuff={season:nx,train:.05};}
+  if(g.k==="belt"){G.rep+=3;for(const f of P.won)f.sp=(f.sp||0)+1;(G.trophies=G.trophies||[]).push({k:"sgbelt",season:g.season});}
+  if(g.k==="brand"){G.sgBuff={season:nx,dem:3};G.shirtNew=g.season;}
+  G.log.push(`🎯 เป้าหมายฤดูสำเร็จ: ${SGOAL[g.k].n} · ${SGOAL[g.k].r}`);vnPush(G,`ค่ายศิริชัยทำเป้าปีนี้สำเร็จ: ${SGOAL[g.k].n} ครูแดงเลี้ยงข้าวเหนียวหมูปิ้งทั้งค่าย`);}
+const sgTrainMul=G=>{const b=G.sgBuff;return b&&b.season===(G.season||1)&&b.train?1+b.train:1;};
+const sgDem=G=>{const b=G.sgBuff;return b&&b.season===(G.season||1)&&b.dem?b.dem:0;};
+function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduce((n,k)=>n+(KIDS[k].rep||0),0);if(r)G.rep+=r;}if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac.shop)))merchWeek(G);{const A=repFloor(G);if(G.rep>A)G.rep=A+(G.rep-A)*(.96+(G.fac.hall||0)*.01);}repTierCheck(G);if(G.sponsorWk)G.cash+=G.sponsorWk;if(dreamDone(G,"mali"))G.cash+=1500;
   if(ytKey(G)==="sponsor"&&G.yt.acc&&G.week<=40)G.cash+=2000;if(ytKey(G)==="tourist")for(const f of roster(G))f.fatigue=clamp(f.fatigue+1,0,100); /* v1.88 yearly themes */
   if(heatOn(G)&&!coolRoom(G)){for(const f of roster(G))f.fatigue=clamp(f.fatigue+3,0,100);} /* v1.91.217 El Niño */
  growStudents(G); // v1.22.1: fame above 40 needs upkeep
@@ -1620,7 +1780,7 @@ function weekFinish(G){if(typeof merchWeek==="function"&&(G.merch||(G.fac&&G.fac
   const before=rankSnapshot(G);
   simNPCWeek(G);
   const after=rankSnapshot(G);G.rankMove={A:{},B:{}};
-  try{campTick(G);vnSeason(G);}catch(e){}
+  try{campTick(G);vnSeason(G);}catch(e){}try{campLifeWeek(G);}catch(e){}try{injCareWeek(G);}catch(e){}try{sgWeek(G);}catch(e){}
   for(const d of ["A","B"])for(const id in after[d]){const b=before[d][id];if(b)G.rankMove[d][id]=b-after[d][id];}
   for(const f of roster(G)){f.morale=clamp(f.morale+G.fac.dorm*1.5,0,100);f.trust=clamp(f.trust+G.fac.dorm*.3,0,100);}
   const inc=classIncome(G),up=upkeep(G),wg=wages(G);
