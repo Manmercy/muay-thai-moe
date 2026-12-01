@@ -1,0 +1,250 @@
+{
+ "when": "2026-12-01",
+ "window_days": 120,
+ "roles": [
+  {
+   "name": "ตำแหน่งใหม่",
+   "position": 27,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "Welcomer",
+   "position": 26,
+   "managed": true,
+   "members": null
+  },
+  {
+   "name": "👑 เจ้าของค่าย (ผู้พัฒนา)",
+   "position": 25,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🥋 ครูแดง (แอดมิน)",
+   "position": 23,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🧹 ผู้ช่วยครู (ม็อด)",
+   "position": 22,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🧹 ผู้ช่วยครู (ม็อด)",
+   "position": 21,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "👶 เด็กฝึกหัด (เพิ่งเข้ามา)",
+   "position": 20,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🥊 นักมวยงานวัด",
+   "position": 19,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🏟 เวทีตำบล",
+   "position": 18,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🏆 เวทีอำเภอ",
+   "position": 17,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🔥 แชมป์จังหวัด",
+   "position": 16,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "⭐ ตำนานศิริชัย",
+   "position": 15,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "❤️ ทีมกะทิ",
+   "position": 14,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "💙 ทีมมะลิ",
+   "position": 13,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "💚 ทีมริน",
+   "position": 12,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "💛 ทีมฟ้า",
+   "position": 11,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "💜 ทีมพลอย",
+   "position": 10,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "💰 ผู้อุปถัมภ์ค่าย",
+   "position": 9,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🎨 ศิลปินค่าย",
+   "position": 8,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "📺 สตรีมเมอร์ค่าย",
+   "position": 7,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🌶 สายเผ็ดระดับกะทิ",
+   "position": 6,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🥗 ลูกค้าประจำป้าแต๋ว",
+   "position": 5,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🪖 แก๊งหมวกกันน็อก",
+   "position": 4,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "🐓 ผู้รอดชีวิตจากไก่ชน",
+   "position": 3,
+   "managed": false,
+   "members": null
+  },
+  {
+   "name": "Lofi Radio",
+   "position": 1,
+   "managed": true,
+   "members": null
+  },
+  {
+   "name": "ครูแดง",
+   "position": 1,
+   "managed": true,
+   "members": null
+  }
+ ],
+ "rooms": [
+  {
+   "room": "💬-ระเบียงนาริมสระ-พูดคุย",
+   "cat": "พูดคุยทั่วไป",
+   "msgs": 450,
+   "people": 11
+  },
+  {
+   "room": "ไอเดีย-ข้อเสนอ-แนะ",
+   "cat": "พูดคุยทั่วไป",
+   "msgs": 29,
+   "people": 5
+  },
+  {
+   "room": "🐣-เด็กใหม่เข้าค่าย",
+   "cat": "──── ୨୧ ────Wlcome──── ୨୧ ────",
+   "msgs": 28,
+   "people": 27
+  },
+  {
+   "room": "แจ้ง-bug",
+   "cat": "พูดคุยทั่วไป",
+   "msgs": 22,
+   "people": 5
+  },
+  {
+   "room": "แฟนอาร์ต",
+   "cat": "พูดคุยทั่วไป",
+   "msgs": 13,
+   "people": 4
+  },
+  {
+   "room": "🆙-อัพเดตเกม",
+   "cat": "──── ୨୧ ────Wlcome──── ୨୧ ────",
+   "msgs": 11,
+   "people": 1
+  },
+  {
+   "room": "📖-เรื่องสั้นชาวค่าย",
+   "cat": "──── ୨୧ ────Wlcome──── ୨୧ ────",
+   "msgs": 7,
+   "people": 1
+  },
+  {
+   "room": "🎟️-codeเล่นต่อ",
+   "cat": "──── ୨୧ ────Wlcome──── ୨୧ ────",
+   "msgs": 3,
+   "people": 1
+  },
+  {
+   "room": "📍-ประกาศสำคัญ",
+   "cat": "──── ୨୧ ────Wlcome──── ୨୧ ────",
+   "msgs": 2,
+   "people": 2
+  },
+  {
+   "room": "🧾-กฎค่าย",
+   "cat": "──── ୨୧ ────Wlcome──── ୨୧ ────",
+   "msgs": 2,
+   "people": 1
+  },
+  {
+   "room": "🥳-ต้อนรับผู้จัดการใหม่",
+   "cat": "──── ୨୧ ────Wlcome──── ୨୧ ────",
+   "msgs": 1,
+   "people": 1
+  },
+  {
+   "room": "👊-เทคนิคการเล่น",
+   "cat": "──── ୨୧ ────Wlcome──── ୨୧ ────",
+   "msgs": 0,
+   "people": 0
+  }
+ ],
+ "people": {
+  "active": 28,
+  "msgs_5": 9,
+  "msgs_20": 6,
+  "msgs_50": 3,
+  "msgs_100": 1,
+  "msgs_300": 0,
+  "days_3": 7,
+  "days_7": 5,
+  "days_15": 1,
+  "days_30": 0
+ },
+ "members_total": null,
+ "note": "members list needs the Server Members intent"
+}
