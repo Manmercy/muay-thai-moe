@@ -580,7 +580,7 @@ const SP_FRAME=150,SP_LEN=SP_FRAME*8+200,FX_LEN=1250;
 /* v1.91.63 (Man): special-move heat tiers — the five girls as before (1) · regional champions + Naka League "hot" (2) · Ladda far beyond (3).
    Hotter tiers play faster and freeze on the impact frame (hit-stop) so the blow lands hard */
 const SP_TIER={1:{fr:150,hold:0},2:{fr:92,hold:150},3:{fr:70,hold:260}};
-const SP_HIT={nl_ladda_sp_superman:5,nl_ladda_sp_headkick:3,nl_ladda_sp_spinkick:6,nl_ladda_sp_backfist:5,nl_ladda_sp_bloodfist:5,nl_ladda_sp_bloodkick:5,nl_ladda_sp_bloodslam:5,nl_ladda_sp_awaken:3,nl_varya_special:4,nl_rosa_special:6};
+const SP_HIT={nl_ladda_sp_hoodnagapunch:5,nl_ladda_sp_hoodnagakick:5,nl_ladda_sp_nagapunch:5,nl_ladda_sp_nagakick:5,nl_ladda_sp_superman:5,nl_ladda_sp_headkick:3,nl_ladda_sp_spinkick:5,nl_ladda_sp_backfist:5,nl_ladda_sp_bloodfist:4,nl_ladda_sp_bloodkick:3,nl_ladda_sp_bloodslam:5,nl_ladda_sp_awaken:3,nl_varya_special:4,nl_rosa_special:6};
 /* v1.91.64 (Man): how the thrown fighter moves, matched to the thrower — leg = driven back onto her back (shoot/double-leg) · rana = flipped forward head over heels · slam = hoisted overhead and spiked straight down · hip = carried over the hip in an arc */
 const TH_STY={nl_varya:"leg",nl_rosa:"rana",nl_ladda:"slam",nl_nia:"hip",nl_meili:"hip"},TH_GRAB={nl_varya_special:2,nl_rosa_special:4,nl_ladda_sp_bloodslam:4},TH_HIDE={nl_ladda_sp_bloodslam:1}; /* Ladda's blood-slam frames draw the victim on her shoulders: the real one is hidden while she is carried */
 function thStyle(f){const id=String((f&&f.id)||"");for(const k in TH_STY)if(id.startsWith(k))return TH_STY[k];return "hip";}
@@ -640,7 +640,7 @@ function spPick(e,side,F,rng){if(!e||!e.ev||!F||!F.A||!F.B)return null;const R=F
     if(mv&&d.f.camp==="player"&&ok(ds,d)&&rng()<mv.p)return {side:ds,mv,name:spName(d.f,mv)};return null;}
   const me=F[side];if(!me||!spList(me.f)||!ok(side,me))return null;
   const big=e.ev==="ko"||(e.ev==="kd"&&rng()<.6),hp=100*(side==="A"?(e.ha??me.hp):(e.hb??me.hp))/(me.hp0||100);
-  for(const mv of spList(me.f)){if(mv.dodge||mv.awaken)continue;if(mv.ph&&mv.ph!==((me.ph&&me.ph.n)||1))continue;if(mv.td){if(e.ev==="takedown")return {side,mv,name:mv.def};continue;}
+  for(const mv of spList(me.f)){if(mv.dodge||mv.awaken)continue;if(mv.ph&&mv.ph!==((me.ph&&me.ph.n)||1))continue;if(mv.prey&&!(FS[side]&&FS[side].prey))continue;if(mv.td){if(e.ev==="takedown")return {side,mv,name:mv.def};continue;}
     if((me.f.camp==="player"||mv.npc)&&mv.when&&mv.when(e,hp)&&(!mv.p||rng()<mv.p))return {side,mv,name:spName(me.f,mv)};
     /* v1.90: a province champion's move — her weapon landing clean, or a big hit when she's hurt */
     if(mv.npc&&(e.ev==="hit"||e.ev==="counter")&&e.w===mv.w&&(e.crit||hp<40)&&rng()<mv.p)return {side,mv,w:mv.w,name:mv.def};}
@@ -666,7 +666,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(e.ev==="kd"){def.down=now;this.shake=14;}
     if(e.ev==="ko"){def.ko=true;def.down=now;atk.win=true;atk.anim="win";this.shake=16;}
     if(e.ev==="cut"){this.fx.push({x:def.x,y:250,t0:now,txt:"แตก!",cut:true});}
-    if(e.ev==="venom"){const dv=e.dn===this.A.f.name?this.A:this.B;this.fx.push({x:dv.x,y:240,t0:now,txt:"พิษ!",venom:true});dv.venT=now;} /* v1.91.279 (Man): Ladda's venom */
+    if(e.ev==="venom"){const dv=e.dn===this.A.f.name?this.A:this.B;this.fx.push({x:dv.x,y:240,t0:now,txt:"พิษ!",venom:true});dv.venT=now;if(e.venom)(dv===this.A?this.B:this.A).prey=1;} /* v1.91.286: full venom = her prey is ready (Phaya Naga moves open) */ /* v1.91.279 (Man): Ladda's venom */
     /* v1.90 open rules: on the ground the bottom fighter lies flat, the top one kneels over her */
     /* v1.90: a boss changes form — new sheet, and the blood-mode awakening plays its own sheet */
     if(e.ev==="phase"){const P=(atk.f.phases||[])[(e.ph||1)-1];if(P){if(P.lvUp&&typeof G!=="undefined"&&G.F[atk.f.id]&&!G.F[atk.f.id].lvUpd){G.F[atk.f.id].lvl+=P.lvUp;G.F[atk.f.id].lvUpd=1;}/* v1.90.20: Ladda +1 level in blood mode */atk.f={...atk.f,sprite:P.sprite,blood:P.blood||0};const keep={...this.spR};

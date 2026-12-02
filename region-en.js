@@ -1157,7 +1157,9 @@ const NL={
    {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"Hood Spread — Ladda flings off her hood, long green hair spills out, her two-coloured eyes flare, and her speed changes in an instant!"},
    {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"Ladda punches her own face twice — Naka's medicine boils her blood! A green-and-pink haze bursts around her, only her pink eye flares, and she starts laughing… Blood Venom!"}],
   spl:[{img:"nl_ladda_sp_superman",w:"punch",def:"Viper Strike",npc:1,p:.55,ph:1},{img:"nl_ladda_sp_headkick",w:"kick",def:"Fang Kick",npc:1,p:.55,ph:1},
-   {img:"nl_ladda_sp_spinkick",w:"kick",def:"Naga Slash",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"Tail Whip",npc:1,p:.55,ph:2},
+   {img:"nl_ladda_sp_hoodnagapunch",w:"punch",def:"Naga Fang",npc:1,p:.9,ph:1,prey:1},{img:"nl_ladda_sp_hoodnagakick",w:"kick",def:"Naga Slash",npc:1,p:.9,ph:1,prey:1},
+   {img:"nl_ladda_sp_nagapunch",w:"punch",def:"Naga Fang",npc:1,p:.9,ph:2,prey:1},{img:"nl_ladda_sp_nagakick",w:"kick",def:"Naga Slash",npc:1,p:.9,ph:2,prey:1}, /* v1.91.286 (Man's Phaya Naga art): once the venom is full she finishes the play with a naga strike */
+   {img:"nl_ladda_sp_spinkick",w:"kick",def:"Serpent Spin",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"Tail Whip",npc:1,p:.55,ph:2},
    {img:"nl_ladda_sp_bloodfist",w:"punch",def:"Toxin Fist",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodkick",w:"kick",def:"Venom Rise",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodslam",def:"Naga Coil",td:1,ph:3},{img:"nl_ladda_sp_awaken",def:"Way of the Naga",awaken:1,ph:3}],
   tip:"Changes form mid-fight · rounds 1–2 Coiled (hooded, heavy) · rounds 3–4 Hood Spread (hood off, very fast) · round 5 Blood Venom · hits the same spot until the venom takes hold, then circles and lets it work"}};
 const NL_ORDER=["nia","varya","meili","rosa","ladda"];
@@ -1260,7 +1262,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"Khun Krerk hears them out without interrupting, then sets his glass down softly on the table."},
  {n:"npc",who:"Khun Krerk",t:"I respect your decision. But my league must be the strongest, and for people to believe that, they have to see it with their own eyes."},
  {n:"npc",who:"Khun Krerk",t:"Ladda Naka"},
- {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"A woman in a black hoodie lined with pink rises from a corner table, the hood over half her face, a lock of green hair at her cheek. She walks over with a low laugh in her throat, looking at no one — not her father, not anyone."},
+ {n:"nar",show:[{id:"lada",l:"casual",f:"glow"}],t:"A woman in a black hoodie lined with pink rises from a corner table, the hood over half her face, a lock of green hair at her cheek. She walks over with a low laugh in her throat, looking at no one — not her father, not anyone."},
  /* v1.91.285 (Man): someone has to know who she is — Rin, the camp's data girl, recognises her from the international circuit */
  ...(rin?[{n:"rin",f:"surprised",l:"fight",t:"Green hair, two-coloured eyes… no doubt about it. The Green Viper."},
   {n:"rin",f:"surprised",l:"fight",t:"An international-level women's MMA fighter, near the top of the world rankings in her division. Three years on foreign stages, and not one opponent has lasted the full round… the scene calls her the killing machine."},
@@ -2925,7 +2927,7 @@ The door is open every night. Send your fighters.
         if(t)playScene([spk(t)],fin,{bg:"naka_underground",look:"fight"});else if(k==="ladda"&&res==="L")playScene([{n:"nar",t:"Ladda walks back to her corner licking the cut on her knuckle, never once looking back."}],fin,{bg:"naka_underground",look:"fight"});else fin();};
     F.inBout=k;const go=()=>openFight(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id);me.injury=keep.injury;me.fatigue=keep.fatigue;this.flush(G);
       if(!F.cur[k])F.cur[k]="L";F.inBout=null;save();after();});
-    if(S)playScene([spk(F.tries?S.again:S.first)],go,{bg:"naka_underground",look:"fight"});else go();},
+    if(S)playScene([{...spk(F.tries?S.again:S.first),...(k==="ladda"?{f:"beckon"}:{})}],go,{bg:"naka_underground",look:"fight"});else go();},
   finalEnd(){const R=G.region,F=R.final,v=Object.values(F.cur||{}),w=v.filter(x=>x==="W").length,l=v.filter(x=>x==="L").length,beat=(F.cur||{}).ladda==="W";F.tries=(F.tries||0)+1;F.live=false;UI.modal=null;
     if(w>=3){for(const m of G.mail||[])if(m.bk)m.done=true;F.won=true;F.stage="done";F.wonAbs=gameWeek(G);F.score=`${w}–${l}`;F.beatLadda=beat;R.hall=R.hall||[];R.hall.push({k:"naka",season:G.season||1,score:F.score,ladda:beat});
       for(const r of RG_ORDER)rgTouch(G,RG_CID[r]);G.rep+=3;

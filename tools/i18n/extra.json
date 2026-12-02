@@ -31448,5 +31448,7 @@
  "\"><span class=\"rtbar\" data-tip=\"ความพร้อม ": "\"><span class=\"rtbar\" data-tip=\"Readiness ",
  " data-tip=\"สัปดาห์ก่อน +": " data-tip=\"Last week +",
  " คน)</button><span class=\"meta\">ใช้โปรแกรมที่ตั้งไว้ · ข้ามมินิเกมซ้อม</span></div>": ")</button><span class=\"meta\">Uses each fighter's set programme · skips the drill mini-game</span></div>",
- "<div class=\"rt-top\"><button class=\"btn sm gold\" data-act=\"tlockall\">ยืนยันทั้งหมด (": "<div class=\"rt-top\"><button class=\"btn sm gold\" data-act=\"tlockall\">Confirm all ("
+ "<div class=\"rt-top\"><button class=\"btn sm gold\" data-act=\"tlockall\">ยืนยันทั้งหมด (": "<div class=\"rt-top\"><button class=\"btn sm gold\" data-act=\"tlockall\">Confirm all (",
+ "หางงูหวด": "Serpent Spin",
+ "พญานาคฉก (Naga Fang)": "Naga Fang"
 }

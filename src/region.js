@@ -880,7 +880,9 @@ const NL={
    {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"แผ่แม่เบี้ย — ลดาสะบัดฮู้ดทิ้ง ผมสีเขียวยาวสยายออกมา ตาสองสีวาวขึ้น ความเร็วเปลี่ยนไปทันที!"},
    {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"ลดาต่อยหน้าตัวเองสองหมัด — วิชาแพทย์ของนาคากระตุ้นเลือด! ไอสีเขียวชมพูพลุ่งรอบตัว ตาข้างชมพูวาวขึ้นข้างเดียว เธอหัวเราะออกมา… Blood Venom!"}],
   spl:[{img:"nl_ladda_sp_superman",w:"punch",def:"ฉกอสรพิษ",npc:1,p:.55,ph:1},{img:"nl_ladda_sp_headkick",w:"kick",def:"เขี้ยวพิษ",npc:1,p:.55,ph:1},
-   {img:"nl_ladda_sp_spinkick",w:"kick",def:"Naga Slash · หางนาคาฟาด",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"หางงูสะบัด",npc:1,p:.55,ph:2},
+   {img:"nl_ladda_sp_hoodnagapunch",w:"punch",def:"พญานาคฉก (Naga Fang)",npc:1,p:.9,ph:1,prey:1},{img:"nl_ladda_sp_hoodnagakick",w:"kick",def:"Naga Slash · หางนาคาฟาด",npc:1,p:.9,ph:1,prey:1},
+   {img:"nl_ladda_sp_nagapunch",w:"punch",def:"พญานาคฉก (Naga Fang)",npc:1,p:.9,ph:2,prey:1},{img:"nl_ladda_sp_nagakick",w:"kick",def:"Naga Slash · หางนาคาฟาด",npc:1,p:.9,ph:2,prey:1}, /* v1.91.286 (Man's Phaya Naga art): once the venom is full she finishes the play with a naga strike */
+   {img:"nl_ladda_sp_spinkick",w:"kick",def:"หางงูหวด",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"หางงูสะบัด",npc:1,p:.55,ph:2},
    {img:"nl_ladda_sp_bloodfist",w:"punch",def:"หมัดพิษ (Toxin Fist)",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodkick",w:"kick",def:"พิษพุ่ง (Venom Rise)",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodslam",def:"นาคารัดกระดูก (Naga Coil)",td:1,ph:3},{img:"nl_ladda_sp_awaken",def:"วิถีนาคา",awaken:1,ph:3}],
   tip:"เปลี่ยนร่างระหว่างไฟต์ · ยก 1–2 งูขดรอเหยื่อ (คลุมฮู้ด หนักแน่น) · ยก 3–4 แผ่แม่เบี้ย (ถอดฮู้ด เร็วมาก) · ยก 5 Blood Venom · ซ้ำจุดเดิมจนคู่ชกติดพิษ แล้วถอยวนรอให้พิษทำงาน"}};
 const NL_ORDER=["nia","varya","meili","rosa","ladda"];
@@ -983,7 +985,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"คุณเกริกฟังจนจบโดยไม่ขัด แล้ววางแก้วลงบนโต๊ะเบา ๆ"},
  {n:"npc",who:"คุณเกริก",t:"ผมเคารพการตัดสินใจครับ แต่ลีกของผมต้องแข็งที่สุด และคนจะเชื่อแบบนั้นได้ ก็ต้องเห็นกับตา"},
  {n:"npc",who:"คุณเกริก",t:"ลดา นาคา"},
- {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"ผู้หญิงใส่ฮู้ดดำซับในสีชมพูลุกจากโต๊ะมุมห้อง ฮู้ดคลุมครึ่งหน้า ปอยผมสีเขียวโผล่ข้างแก้ม เธอเดินมาพลางหัวเราะเบา ๆ ในลำคอ ไม่มองพ่อ ไม่มองใคร"},
+ {n:"nar",show:[{id:"lada",l:"casual",f:"glow"}],t:"ผู้หญิงใส่ฮู้ดดำซับในสีชมพูลุกจากโต๊ะมุมห้อง ฮู้ดคลุมครึ่งหน้า ปอยผมสีเขียวโผล่ข้างแก้ม เธอเดินมาพลางหัวเราะเบา ๆ ในลำคอ ไม่มองพ่อ ไม่มองใคร"},
  /* v1.91.285 (Man): someone has to know who she is — Rin, the camp's data girl, recognises her from the international circuit */
  ...(rin?[{n:"rin",f:"surprised",l:"fight",t:"ผมสีเขียว ตาสองสี… ไม่ผิดแน่ค่ะ อสรพิษสีเขียว"},
   {n:"rin",f:"surprised",l:"fight",t:"นักสู้ MMA หญิงระดับอินเตอร์ อันดับต้น ๆ ของโลกในรุ่น ชกเวทีต่างประเทศมาสามปี ยังไม่มีคู่ชกคนไหนอยู่ครบยก… ในวงการเรียกเธอว่าเครื่องจักรสังหาร"},
@@ -2628,7 +2630,7 @@ Object.assign(REGION,{
         if(t)playScene([spk(t)],fin,{bg:"naka_underground",look:"fight"});else if(k==="ladda"&&res==="L")playScene([{n:"nar",t:"ลดาเดินกลับมุมพลางเลียแผลที่ข้อนิ้ว ไม่หันมามองแม้แต่ครั้งเดียว"}],fin,{bg:"naka_underground",look:"fight"});else fin();};
     F.inBout=k;const go=()=>openFight(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id);me.injury=keep.injury;me.fatigue=keep.fatigue;this.flush(G);
       if(!F.cur[k])F.cur[k]="L";F.inBout=null;save();after();});
-    if(S)playScene([spk(F.tries?S.again:S.first)],go,{bg:"naka_underground",look:"fight"});else go();},
+    if(S)playScene([{...spk(F.tries?S.again:S.first),...(k==="ladda"?{f:"beckon"}:{})}],go,{bg:"naka_underground",look:"fight"});else go();},
   finalEnd(){const R=G.region,F=R.final,v=Object.values(F.cur||{}),w=v.filter(x=>x==="W").length,l=v.filter(x=>x==="L").length,beat=(F.cur||{}).ladda==="W";F.tries=(F.tries||0)+1;F.live=false;UI.modal=null;
     if(w>=3){for(const m of G.mail||[])if(m.bk)m.done=true;F.won=true;F.stage="done";F.wonAbs=gameWeek(G);F.score=`${w}–${l}`;F.beatLadda=beat;R.hall=R.hall||[];R.hall.push({k:"naka",season:G.season||1,score:F.score,ladda:beat});
       for(const r of RG_ORDER)rgTouch(G,RG_CID[r]);G.rep+=3;
