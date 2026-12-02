@@ -1150,12 +1150,12 @@ const NL={
   spl:[{img:"nl_rosa_special",def:"เฮอริคานรานา",td:1}],tip:"อึดและทนมาก ชอบทุ่มโชว์คนดู · การ์ดเปิดบ่อย"},
  /* boss: three forms, one per round (Man 18 Nov 2026) — 1 hood: heavy · 2 hood off: fast and sharp · 3 blood mode: the Naka family's sports medicine,
     she punches herself to boil the blood — red skin, red eyes, furious, very fast */
- ladda:{name:"ลดา",nick:"เครื่องจักรสังหารแห่งมวยหญิง",art:"MMA + มวยไทยสมัยใหม่",col:"#f2f2f2",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5}/* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
+ ladda:{name:"ลดา",nick:"เครื่องจักรสังหารแห่งมวยหญิง",art:"MMA + มวยไทยสมัยใหม่",col:"#3ddc84",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5}/* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
   shape:{elbow:2,knee:1,clinch:2,iq:2,comp:2},grap:16,sub:16,tdName:["ดับเบิลเลก","จับขาล้ม"],tdSty:["leg","leg"],subName:["รัดคอจากด้านหลัง","กิโยติน"],pfx:{dmg:{elbow:.1},gnp:.15},
   nlsk:[{id:"nl_ld_double",name:"ดับเบิลเลก",k:"td"},{id:"nl_ld_superman",name:"ซูเปอร์แมนพันช์",k:"atk",w:"punch"},{id:"nl_ld_rnc",name:"รัดคอจากด้านหลัง",k:"sub"}],
   phases:[{n:1,fst:"power",sprite:"nl_ladda_hood",dmg:1.18,hit:-.01,ini:-1,say:"ลดาดึงฮู้ดลงปิดครึ่งหน้า ยืนนิ่งไม่ขยับ… ทุกหมัดที่ออกมาหนักเหมือนค้อน"},
-   {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"ลดาสะบัดฮู้ดทิ้ง ผมขาวปลายแดงสยายออกมา — ความเร็วเปลี่ยนไปทันที!"},
-   {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"ลดาต่อยหน้าตัวเองสองหมัด — วิชาแพทย์ของนาคากระตุ้นเลือด! ตัวแดง ตาแดงก่ำ… โหมดเลือดเดือด!"}],
+   {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"ลดาสะบัดฮู้ดทิ้ง ผมสีเขียวยาวสยายออกมา ตาสองสีวาวขึ้น — ความเร็วเปลี่ยนไปทันที!"},
+   {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"ลดาต่อยหน้าตัวเองสองหมัด — วิชาแพทย์ของนาคากระตุ้นเลือด! ไอสีเขียวชมพูพลุ่งรอบตัว เธอหัวเราะออกมา… โหมดเลือดเดือด!"}],
   spl:[{img:"nl_ladda_sp_superman",w:"punch",def:"ซูเปอร์แมนพันช์",npc:1,p:.55,ph:1},{img:"nl_ladda_sp_headkick",w:"kick",def:"เฮดคิก",npc:1,p:.55,ph:1},
    {img:"nl_ladda_sp_spinkick",w:"kick",def:"สปินนิงแบ็กคิก",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"สปินนิงแบ็กฟิสต์",npc:1,p:.55,ph:2},
    {img:"nl_ladda_sp_bloodfist",w:"punch",def:"หมัดโลหิตนาคา",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodkick",w:"kick",def:"สปินนิงวีลคิก",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodslam",def:"ทุ่มเลือดเดือด",td:1,ph:3},{img:"nl_ladda_sp_awaken",def:"โหมดเลือดเดือด",awaken:1,ph:3}],
@@ -1205,7 +1205,7 @@ function rgCup2(G){const R=G.region,rin=rgIn(G,"rin");return [
    {t:"ปฏิเสธ",fx:G2=>{G2.region.c2="no";},then:[
      {n:"npc",who:"คุณเกริก",t:"เสียดายครับ… แต่ผมเคารพ"},
      {n:"nar",t:"เขายังยิ้มเหมือนเดิม แต่มือที่ดึงแฟ้มกลับไปกำแน่นจนข้อนิ้วขาว"}]}]},
- {n:"nar",t:"ระหว่างรอลิฟต์ลง ประตูลิฟต์ฝั่งตรงข้ามกำลังปิด ในลิฟต์มีผู้หญิงผมขาวปลายแดงยืนอยู่คนเดียว ประตูปิดก่อนจะเห็นหน้าชัด"},
+ {n:"nar",t:"ระหว่างรอลิฟต์ลง ประตูลิฟต์ฝั่งตรงข้ามกำลังปิด ในลิฟต์มีผู้หญิงผมสีเขียวยืนอยู่คนเดียว ประตูปิดก่อนจะเห็นหน้าชัด"},
  {fx:()=>{R.c2=R.c2||"later";}}];}
 /* the week after the third cup: Pailin "forgets" a tablet */
 function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=rgIn(G,"kati");return [
@@ -1213,7 +1213,7 @@ function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=r
  {n:"pailin",f:"sad",t:"ฉันไม่ได้มาหาใครนะ แค่ผ่านมา"},
  {n:"nar",t:"เธอยื่นแท็บเล็ตของเวกเตอร์มาให้ หน้าจอเปิดค้างไว้สามไฟล์"},
  {n:"nar",t:"ไฟล์แรกคือร่างสัญญานาคาลีกฉบับเต็ม ไฟล์ที่สองคือสลิปโอนเงินจากนาคาเอเนอร์จี้เข้าบัญชีเวกเตอร์ทุกเดือนตั้งแต่ปีก่อน ไฟล์ที่สามเป็นคลิปวิดีโอ"},
- {n:"nar",bg:"naka_lab",t:"ในคลิป ผู้หญิงสี่คนจากศาสตร์ต่างกันซ้อมอยู่บนเบาะ มวยสากล แซมโบ้ กังฟู มวยปล้ำลูชา และคนที่ห้าใส่ฮู้ดขาว จับคู่ซ้อมล้มทีละคน"},
+ {n:"nar",bg:"naka_lab",t:"ในคลิป ผู้หญิงสี่คนจากศาสตร์ต่างกันซ้อมอยู่บนเบาะ มวยสากล แซมโบ้ กังฟู มวยปล้ำลูชา และคนที่ห้าใส่ฮู้ดดำขลิบเขียว จับคู่ซ้อมล้มทีละคน"},
  {n:"pailin",f:"sad",t:"ทุนวิจัย ค่าแล็บ ค่าอุปกรณ์… ฉันคิดว่าเขาให้เพราะเชื่อในวิทยาศาสตร์การกีฬาเหมือนฉัน"},
  {n:"pailin",f:"sad",t:"แต่เขาเอาข้อมูลทุกไฟต์ที่ฉันเก็บ ไปสร้างคนคนนั้น"},
  ...rgIf(ploy,[{n:"ploy",f:"sad",l:"casual",t:"พี่…"},{n:"pailin",f:"sad",t:"ไม่ต้องพูดอะไร พลอย พี่รู้ว่าพี่โง่"},{n:"ploy",l:"casual",t:"พี่ไม่ได้โง่ พี่แค่เชื่อคนผิด…ครั้งเดียว"}]),
@@ -1260,7 +1260,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"คุณเกริกฟังจนจบโดยไม่ขัด แล้ววางแก้วลงบนโต๊ะเบา ๆ"},
  {n:"npc",who:"คุณเกริก",t:"ผมเคารพการตัดสินใจครับ แต่ลีกของผมต้องแข็งที่สุด และคนจะเชื่อแบบนั้นได้ ก็ต้องเห็นกับตา"},
  {n:"npc",who:"คุณเกริก",t:"ลดา"},
- {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"ผู้หญิงใส่ฮู้ดขาวลุกจากโต๊ะมุมห้อง ฮู้ดคลุมครึ่งหน้า ปอยผมขาวปลายแดงโผล่ข้างแก้ม เธอเดินมาพลางหัวเราะเบา ๆ ในลำคอ ไม่มองพ่อ ไม่มองใคร"},
+ {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"ผู้หญิงใส่ฮู้ดดำซับในสีชมพูลุกจากโต๊ะมุมห้อง ฮู้ดคลุมครึ่งหน้า ปอยผมสีเขียวโผล่ข้างแก้ม เธอเดินมาพลางหัวเราะเบา ๆ ในลำคอ ไม่มองพ่อ ไม่มองใคร"},
  {n:"npc",who:"คุณเกริก",t:"จัดการ"},
  {n:"lada",f:"angry",l:"casual",t:"ขึ้นมาพร้อมกันทั้งสี่คนเลยสิ… ทีละคนมันจบเร็วเกิน น่าเบื่อ"},
  fah?{n:"fah",f:"surprised",l:"fight",t:"เดี๋ยวสิ! นี่มันงานเลี้ยงนะ!"}:{n:"coach",t:"เดี๋ยวก่อน! นี่มันงานเลี้ยง"},
@@ -1272,7 +1272,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
     {n:"nar",show:[],t:"คุณลอดเชือกขึ้นไปพยุงใบบัว พาดแขนเธอไว้บนบ่า สาว ๆ ในค่ายตามขึ้นมาช่วยพยุงอีกสามคนลงจากเวที"},
     {n:"baibua",f:"sad",l:"fight",t:"…หนูยังลุกไหว… ยังไหว"}]},
    {t:"ก้าวขึ้นไปยืนขวางหน้าลดา",fx:G2=>{rgMeet(G2,"chaba",3);for(const c of ["baibua","tabtim","alicia"])rgMeet(G2,c,1);R.closeFace=1;},then:[
-    {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"คุณก้าวขึ้นไปยืนระหว่างลดากับชบา ลดาหันมามอง ตาสีแดงนิ่งสนิท"},
+    {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"คุณก้าวขึ้นไปยืนระหว่างลดากับชบา ลดาหันมามอง ตาข้างชมพูข้างฟ้านิ่งสนิท แต่มุมปากยังยิ้ม"},
     {n:"lada",f:"angry",l:"casual",t:"คุณไม่ใช่นักมวยนี่… ฉันต่อยทีเดียวก็หักแล้ว"},
     {n:"lada",f:"angry",l:"casual",t:"แต่ไม่ถอย… ชื่ออะไร ไม่ได้อยากรู้หรอกนะ แค่ถามเฉย ๆ"},
     {n:"chaba",f:"sad",l:"fight",t:"…ไม่ต้อง ชบาลุกเองได้"}]},
@@ -1370,7 +1370,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  {n:"nar",t:"ลดาไม่ตอบ เธอเปิดฮู้ดออก มองเงาตัวเองในกระจกนานกว่าทุกคืน"},
  ...(fah?[{n:"nar",t:"ในหัวยังได้ยินเสียงเด็กผมเงินคนนั้นดังอยู่ไม่หยุด \"ฟ้าเลือกเอง!\""}]:[]),
  {n:"coach",bg:"camp",show:[],t:"กลับบ้านกันเถอะ พรุ่งนี้เช้าตีห้าเหมือนเดิม"},
- ...(fah?[{n:"nar",bg:"camp_night",t:"ดึกคืนนั้น ฟ้านั่งวาดเสือตัวที่ห้าสิบกว่าอยู่ใต้ไฟหน้าหอ มุมกระดาษมีงูตัวเล็ก ๆ สีขาวปลายแดงขดอยู่ตัวหนึ่ง"},
+ ...(fah?[{n:"nar",bg:"camp_night",t:"ดึกคืนนั้น ฟ้านั่งวาดเสือตัวที่ห้าสิบกว่าอยู่ใต้ไฟหน้าหอ มุมกระดาษมีงูตัวเล็ก ๆ สีเขียว ตาข้างชมพูข้างฟ้า ขดอยู่ตัวหนึ่ง"},
   {n:"fah",f:"pout",l:"casual",t:"ไม่ใช่งูของใครทั้งนั้น! วาดเล่นเฉย ๆ …ไว้เจอกันใหม่ ฟ้าจะวาดให้มันหันหน้ามาบ้าง"}]:[])];}
 function rgFinalLose(G,w,l){return [
  {n:"nar",bg:"naka_underground",t:`จบห้านัด ศิริชัย ${w} – ${l} นาคาลีก`},
@@ -3625,7 +3625,7 @@ Object.assign(REGION,{
     const el=document.createElement("div");el.id="rg-show";el.className="rg-show";
     el.innerHTML=`<div class="rgs-in"><canvas width="960" height="540"></canvas><div class="rgs-cap"></div><button class="btn sm rgs-skip">ข้ามฉาก ▸</button></div>`;document.body.appendChild(el);
     const cv=el.querySelector("canvas"),cap=el.querySelector(".rgs-cap"),T=[];let fin=false;
-    const L={id:"nl_ladda_show",name:"ลดา",sprite:"nl_ladda_hood",canon:false,color:"#f2f2f7"};
+    const L={id:"nl_ladda_show",name:"ลดา",sprite:"nl_ladda_hood",canon:false,color:"#3ddc84"};
     const end=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);LOOPS.delete&&LOOPS.delete(FS.render);el.remove();FS.cv=null;done();};
     el.querySelector(".rgs-skip").onclick=()=>{AU.sfx&&AU.sfx("ui");end();};
     const champ=cid=>{const f=G.F[cid];return f?{...f,camp:f.camp==="player"?"rival":f.camp}:{id:cid,name:cid,canon:true};};
@@ -3638,7 +3638,7 @@ Object.assign(REGION,{
         else if(st[1]==="sp"){FS.special({side:st[2],mv:{img:st[3],noHit:st[2]==="A"}, /* v1.91.63: the champions' specials miss Ladda — no impact burst on her */name:st[4],head:st[2]==="B"?"ลดา":RG[RG_ORDER.find(r=>RG_CID0[r]===B.cid)].champ},0,now);AU.sfx&&AU.sfx(st[2]==="B"?"kd":"elbow");}
         else if(st[1]==="play"){FS.play({ev:st[2],side:st[3],w:st[4],crit:true},now);AU.sfx&&AU.sfx(st[2]==="miss"?"miss":st[2]==="ko"?"kd":st[4]||"punch");}},t0+st[0])));
       at+=B.end;});
-    T.push(setTimeout(()=>{const now=performance.now();FS.init(cv,"bg_closing_ceremony.webp",champ("chaba"),L);FS.A.ko=true;FS.A.down=now-2000;FS.B.win=true;FS.B.anim="win";FS.B.x=FS.B.base=560;cap.textContent="ลดายืนอยู่คนเดียวกลางเวที ฮู้ดสีขาวไม่เลื่อนหลุดเลยสักครั้ง";},at));
+    T.push(setTimeout(()=>{const now=performance.now();FS.init(cv,"bg_closing_ceremony.webp",champ("chaba"),L);FS.A.ko=true;FS.A.down=now-2000;FS.B.win=true;FS.B.anim="win";FS.B.x=FS.B.base=560;cap.textContent="ลดายืนอยู่คนเดียวกลางเวที ฮู้ดสีดำไม่เลื่อนหลุดเลยสักครั้ง";},at));
     T.push(setTimeout(end,at+3200));}});
 
 /* v1.91.47 (playtest): styles go in as soon as the chapter loads — the underground board opened before the regional tab was visited showed full-size portraits */

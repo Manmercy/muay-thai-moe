@@ -1150,12 +1150,12 @@ const NL={
   spl:[{img:"nl_rosa_special",def:"Hurricanrana",td:1}],tip:"Tireless and tough, loves a showy throw for the crowd · leaves her guard open a lot"},
  /* boss: three forms, one per round (Man 18 Nov 2026) — 1 hood: heavy · 2 hood off: fast and sharp · 3 blood mode: the Naka family's sports medicine,
     she punches herself to boil the blood — red skin, red eyes, furious, very fast */
- ladda:{name:"Ladda",nick:"The Killing Machine of Women's Muay Thai",art:"MMA + Modern Muay Thai",col:"#f2f2f2",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5}/* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
+ ladda:{name:"Ladda",nick:"The Killing Machine of Women's Muay Thai",art:"MMA + Modern Muay Thai",col:"#3ddc84",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5}/* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
   shape:{elbow:2,knee:1,clinch:2,iq:2,comp:2},grap:16,sub:16,tdName:["Double Leg","Leg Grab"],tdSty:["leg","leg"],subName:["Rear-Naked Choke","Guillotine"],pfx:{dmg:{elbow:.1},gnp:.15},
   nlsk:[{id:"nl_ld_double",name:"Double Leg",k:"td"},{id:"nl_ld_superman",name:"Superman Punch",k:"atk",w:"punch"},{id:"nl_ld_rnc",name:"Rear-Naked Choke",k:"sub"}],
   phases:[{n:1,fst:"power",sprite:"nl_ladda_hood",dmg:1.18,hit:-.01,ini:-1,say:"Ladda pulls the hood down over half her face and stands still… every punch lands like a hammer"},
-   {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"Ladda flings the hood away, white hair with red tips spilling out — her speed changes in an instant!"},
-   {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"Ladda punches herself in the face twice — the Naka family's sports medicine wakes the blood! Red skin, red eyes… blood mode!"}],
+   {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"Ladda flings off her hood — long green hair spills out, her two-coloured eyes flare — and her speed changes in an instant!"},
+   {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"Ladda punches her own face twice — Naka's medicine boils her blood! A green-and-pink haze bursts around her and she starts laughing… Blood-boil mode!"}],
   spl:[{img:"nl_ladda_sp_superman",w:"punch",def:"Superman Punch",npc:1,p:.55,ph:1},{img:"nl_ladda_sp_headkick",w:"kick",def:"Head Kick",npc:1,p:.55,ph:1},
    {img:"nl_ladda_sp_spinkick",w:"kick",def:"Spinning Back Kick",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"Spinning Back Fist",npc:1,p:.55,ph:2},
    {img:"nl_ladda_sp_bloodfist",w:"punch",def:"Naka Blood Fist",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodkick",w:"kick",def:"Spinning Wheel Kick",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodslam",def:"Blood Boil Slam",td:1,ph:3},{img:"nl_ladda_sp_awaken",def:"Blood-boil mode",awaken:1,ph:3}],
@@ -1205,7 +1205,7 @@ function rgCup2(G){const R=G.region,rin=rgIn(G,"rin");return [
    {t:"Refuse",fx:G2=>{G2.region.c2="no";},then:[
      {n:"npc",who:"Khun Krerk",t:"A pity… but I respect that"},
      {n:"nar",t:"He keeps smiling the same way, but the hand pulling the folder back grips it until his knuckles go white"}]}]},
- {n:"nar",t:"While you wait for the elevator down, the doors of the one across are closing. Inside stands a lone woman with white hair, red at the tips. The doors shut before you can see her face"},
+ {n:"nar",t:"While you wait for the lift down, the doors of the lift opposite are closing. Inside stands a single woman with green hair. The doors shut before you can see her face."},
  {fx:()=>{R.c2=R.c2||"later";}}];}
 /* the week after the third cup: Pailin "forgets" a tablet */
 function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=rgIn(G,"kati");return [
@@ -1213,7 +1213,7 @@ function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=r
  {n:"pailin",f:"sad",t:"I didn't come to see anyone. I was just passing by"},
  {n:"nar",t:"She hands over Vector's tablet, three files left open on the screen"},
  {n:"nar",t:"The first file is the full Naka League contract draft. The second is monthly transfer slips from Naga Energy to Vector since last year. The third is a video clip"},
- {n:"nar",bg:"naka_lab",t:"In the clip, four women from different disciplines train on the mats: boxing, sambo, kung fu, lucha wrestling. A fifth in a white hood takes them down one at a time"},
+ {n:"nar",bg:"naka_lab",t:"In the clip, four women from different arts spar on the mats — boxing, sambo, kung fu, lucha libre — and a fifth in a black hood trimmed with green takes them down one by one."},
  {n:"pailin",f:"sad",t:"Research funding, lab fees, equipment… I thought he gave it because he believed in sports science like I do"},
  {n:"pailin",f:"sad",t:"But he used the data from every fight I logged to build that person"},
  ...rgIf(ploy,[{n:"ploy",f:"sad",l:"casual",t:"Sis…"},{n:"pailin",f:"sad",t:"Don't say anything, Ploy. I know I was stupid"},{n:"ploy",l:"casual",t:"You weren't stupid. You just trusted the wrong person… once"}]),
@@ -1260,7 +1260,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"Khun Krerk hears them out without interrupting, then sets his glass down softly on the table."},
  {n:"npc",who:"Khun Krerk",t:"I respect your decision. But my league must be the strongest, and for people to believe that, they have to see it with their own eyes."},
  {n:"npc",who:"Khun Krerk",t:"Ladda"},
- {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"A woman in a white hoodie rises from a corner table, the hood over half her face, a lock of white hair with red tips at her cheek. She walks over with a low laugh in her throat, looking at no one — not her father, not anyone."},
+ {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"A woman in a black hoodie lined with pink rises from a corner table, the hood over half her face, a lock of green hair at her cheek. She walks over with a low laugh in her throat, looking at no one — not her father, not anyone."},
  {n:"npc",who:"Khun Krerk",t:"Handle it."},
  {n:"lada",f:"angry",l:"casual",t:"Come up, all four at once… one at a time ends too fast. Boring."},
  fah?{n:"fah",f:"surprised",l:"fight",t:"Wait! This is a party!"}:{n:"coach",t:"Wait! This is a party."},
@@ -1272,7 +1272,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
     {n:"nar",show:[],t:"You duck through the ropes and lift Baibua, her arm over your shoulder. The girls from your camp follow to help the other three down."},
     {n:"baibua",f:"sad",l:"fight",t:"…I can still stand… I can."}]},
    {t:"Step up and stand in front of Ladda",fx:G2=>{rgMeet(G2,"chaba",3);for(const c of ["baibua","tabtim","alicia"])rgMeet(G2,c,1);R.closeFace=1;},then:[
-    {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"You step up between Ladda and Chaba. Ladda turns to look at you, red eyes perfectly still."},
+    {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"You step up between Ladda and Chaba. Ladda turns to look at you — one eye pink, one blue, perfectly still — but the corner of her mouth is still smiling."},
     {n:"lada",f:"angry",l:"casual",t:"You're not a fighter… one punch and you'd break."},
     {n:"lada",f:"angry",l:"casual",t:"But you don't back off… What's your name? Not that I care. Just asking."},
     {n:"chaba",f:"sad",l:"fight",t:"…Don't. I can get up myself."}]},
@@ -1370,7 +1370,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  {n:"nar",t:"Ladda doesn't answer. She pushes back her hood and looks at her reflection in the window longer than on any other night."},
  ...(fah?[{n:"nar",t:"The silver-haired girl's voice keeps ringing in her head: \"Fah chose!\""}]:[]),
  {n:"coach",bg:"camp",show:[],t:"Let's go home. Five a.m. tomorrow, same as always"},
- ...(fah?[{n:"nar",bg:"camp_night",t:"Late that night Fah sits under the dorm light drawing her fifty-something tiger. In the corner of the page, a small white snake with red-tipped scales lies coiled."},
+ ...(fah?[{n:"nar",bg:"camp_night",t:"Late that night, Fah sits under the dorm light drawing her fiftieth-something tiger. In the corner of the page, a small green snake lies coiled — one eye pink, one eye blue."},
   {n:"fah",f:"pout",l:"casual",t:"It's nobody's snake! Fah's just doodling... next time, Fah will draw it facing this way."}]:[])];}
 function rgFinalLose(G,w,l){return [
  {n:"nar",bg:"naka_underground",t:`Five bouts done. Sirichai ${w} – ${l} Naka League`},
@@ -3664,7 +3664,7 @@ Object.assign(REGION,{
     const el=document.createElement("div");el.id="rg-show";el.className="rg-show";
     el.innerHTML=`<div class="rgs-in"><canvas width="960" height="540"></canvas><div class="rgs-cap"></div><button class="btn sm rgs-skip">Skip scene ▸</button></div>`;document.body.appendChild(el);
     const cv=el.querySelector("canvas"),cap=el.querySelector(".rgs-cap"),T=[];let fin=false;
-    const L={id:"nl_ladda_show",name:"Ladda",sprite:"nl_ladda_hood",canon:false,color:"#f2f2f7"};
+    const L={id:"nl_ladda_show",name:"Ladda",sprite:"nl_ladda_hood",canon:false,color:"#3ddc84"};
     const end=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);LOOPS.delete&&LOOPS.delete(FS.render);el.remove();FS.cv=null;done();};
     el.querySelector(".rgs-skip").onclick=()=>{AU.sfx&&AU.sfx("ui");end();};
     const champ=cid=>{const f=G.F[cid];return f?{...f,camp:f.camp==="player"?"rival":f.camp}:{id:cid,name:cid,canon:true};};
@@ -3677,7 +3677,7 @@ Object.assign(REGION,{
         else if(st[1]==="sp"){FS.special({side:st[2],mv:{img:st[3],noHit:st[2]==="A"}, /* v1.91.63: the champions' specials miss Ladda — no impact burst on her */name:st[4],head:st[2]==="B"?"Ladda":RG[RG_ORDER.find(r=>RG_CID0[r]===B.cid)].champ},0,now);AU.sfx&&AU.sfx(st[2]==="B"?"kd":"elbow");}
         else if(st[1]==="play"){FS.play({ev:st[2],side:st[3],w:st[4],crit:true},now);AU.sfx&&AU.sfx(st[2]==="miss"?"miss":st[2]==="ko"?"kd":st[4]||"punch");}},t0+st[0])));
       at+=B.end;});
-    T.push(setTimeout(()=>{const now=performance.now();FS.init(cv,"bg_closing_ceremony.webp",champ("chaba"),L);FS.A.ko=true;FS.A.down=now-2000;FS.B.win=true;FS.B.anim="win";FS.B.x=FS.B.base=560;cap.textContent="Ladda stands alone in the middle of the ring. The white hood never slipped once.";},at));
+    T.push(setTimeout(()=>{const now=performance.now();FS.init(cv,"bg_closing_ceremony.webp",champ("chaba"),L);FS.A.ko=true;FS.A.down=now-2000;FS.B.win=true;FS.B.anim="win";FS.B.x=FS.B.base=560;cap.textContent="Ladda stands alone in the middle of the ring. Her black hood never slipped once.";},at));
     T.push(setTimeout(end,at+3200));}});
 
 /* v1.91.47 (playtest): styles go in as soon as the chapter loads — the underground board opened before the regional tab was visited showed full-size portraits */
