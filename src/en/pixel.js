@@ -604,10 +604,10 @@ function fsAura(x,s,t,H,S){const foot=H*.8,h=H*.5,cy=foot-h*.45;
   if(s.healT&&t-s.healT<2600){const e=t-s.healT,a=Math.min(1,e/200)*(e>2000?(2600-e)/600:1);x.save();x.globalCompositeOperation="lighter";const g=x.createRadialGradient(s.x,cy,6,s.x,cy,h*.75);g.addColorStop(0,`rgba(90,255,150,${.45*a})`);g.addColorStop(1,"rgba(40,200,90,0)");x.fillStyle=g;x.fillRect(s.x-h,foot-h*1.3,h*2,h*1.5);
     for(let i=0;i<9;i++){const ph=((e/1400)+i/9)%1,px=s.x+Math.sin(i*2.3+e/300)*h*.32,py=foot-ph*h*1.1,sz=(5+(i%3)*2)*(1-ph*.5);x.globalAlpha=a*(1-ph);x.fillStyle=i%2?"#8dffb8":"#e8fff0";x.fillRect(px-sz/2,py-sz*1.5,sz,sz*3);x.fillRect(px-sz*1.5,py-sz/2,sz*3,sz);}x.restore();}
   /* v1.91.82 (Man): anyone in blood-rage mode burns with a red aura while it lasts */
-  if(s.rageT&&t-s.rageT<(s.rageMs||9000)){const e=t-s.rageT,L=s.rageMs||9000,a=Math.min(1,e/250)*(e>L-600?(L-e)/600:1),fl=.8+.2*Math.sin(t/70)+.1*Math.sin(t/23);x.save();x.globalCompositeOperation="lighter";
-    const g=x.createRadialGradient(s.x,cy,h*.1,s.x,cy,h*.78);g.addColorStop(0,`rgba(255,40,40,${.75*a*fl})`);g.addColorStop(.55,`rgba(230,20,30,${.5*a*fl})`);g.addColorStop(1,"rgba(120,0,0,0)");x.fillStyle=g;x.fillRect(s.x-h,foot-h*1.35,h*2,h*1.5);
-    for(let i=0;i<24;i++){const ph=((t/650)+i/24)%1,px=s.x+Math.sin(i*3.7+t/240)*h*(.2+.07*(i%3)),py=foot-ph*h*1.1,sz=(7+(i%3)*3)*(1-ph*.55);x.globalAlpha=a*(1-ph);x.fillStyle=i%3?"#ff3030":"#ffb0a0";x.beginPath();x.moveTo(px,py-sz*2.4);x.lineTo(px+sz*.6,py);x.lineTo(px-sz*.6,py);x.closePath();x.fill();}
-    x.globalAlpha=a*.8*fl;x.strokeStyle="#ff2a2a";x.lineWidth=4;x.beginPath();x.ellipse(s.x,foot,h*.42,h*.1,0,0,7);x.stroke();x.restore();}
+  if(s.rageT&&t-s.rageT<(s.rageMs||9000)){const e=t-s.rageT,L=s.rageMs||9000,a=Math.min(1,e/250)*(e>L-600?(L-e)/600:1),fl=.8+.2*Math.sin(t/70)+.1*Math.sin(t/23);x.save();x.globalCompositeOperation="lighter";const LG=s.f&&s.f.nl==="ladda"; /* v1.91.279 (Man): Ladda burns green and pink, not red */
+    const g=x.createRadialGradient(s.x,cy,h*.1,s.x,cy,h*.78);g.addColorStop(0,LG?`rgba(60,255,140,${.7*a*fl})`:`rgba(255,40,40,${.75*a*fl})`);g.addColorStop(.55,LG?`rgba(255,70,190,${.45*a*fl})`:`rgba(230,20,30,${.5*a*fl})`);g.addColorStop(1,LG?"rgba(40,0,60,0)":"rgba(120,0,0,0)");x.fillStyle=g;x.fillRect(s.x-h,foot-h*1.35,h*2,h*1.5);
+    for(let i=0;i<24;i++){const ph=((t/650)+i/24)%1,px=s.x+Math.sin(i*3.7+t/240)*h*(.2+.07*(i%3)),py=foot-ph*h*1.1,sz=(7+(i%3)*3)*(1-ph*.55);x.globalAlpha=a*(1-ph);x.fillStyle=LG?(i%3?(i%2?"#3dff8c":"#ff5ccf"):"#e8ffe0"):(i%3?"#ff3030":"#ffb0a0");x.beginPath();x.moveTo(px,py-sz*2.4);x.lineTo(px+sz*.6,py);x.lineTo(px-sz*.6,py);x.closePath();x.fill();}
+    x.globalAlpha=a*.8*fl;x.strokeStyle=LG?"#ff5ccf":"#ff2a2a";x.lineWidth=4;x.beginPath();x.ellipse(s.x,foot,h*.42,h*.1,0,0,7);x.stroke();x.restore();}
   const K=s.skf;if(K){const e=t-K.t0,L=900+K.g*260;if(e>L)s.skf=null;else{const a=Math.min(1,e/120)*(e>L-250?(L-e)/250:1),col=K.col,g5=K.g;x.save();x.globalCompositeOperation="lighter";
     const R=h*(.45+.12*g5),gr=x.createRadialGradient(s.x,cy,4,s.x,cy,R);gr.addColorStop(0,col+"bb");gr.addColorStop(1,col+"00");x.globalAlpha=a*(.6+.4*Math.sin(e/60));x.fillStyle=gr;x.fillRect(s.x-R,cy-R*1.2,R*2,R*2);
     /* v1.91.82 (Man): even the lowest tier reads as a skill — a ring bursts out at her feet and a few sparks rise */
@@ -666,11 +666,12 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(e.ev==="kd"){def.down=now;this.shake=14;}
     if(e.ev==="ko"){def.ko=true;def.down=now;atk.win=true;atk.anim="win";this.shake=16;}
     if(e.ev==="cut"){this.fx.push({x:def.x,y:250,t0:now,txt:"Crack!",cut:true});}
+    if(e.ev==="venom"){const dv=e.dn===this.A.f.name?this.A:this.B;this.fx.push({x:dv.x,y:240,t0:now,txt:"Venom!",venom:true});dv.venT=now;} /* v1.91.279 (Man): Ladda's venom */
     /* v1.90 open rules: on the ground the bottom fighter lies flat, the top one kneels over her */
     /* v1.90: a boss changes form — new sheet, and the blood-mode awakening plays its own sheet */
     if(e.ev==="phase"){const P=(atk.f.phases||[])[(e.ph||1)-1];if(P){if(P.lvUp&&typeof G!=="undefined"&&G.F[atk.f.id]&&!G.F[atk.f.id].lvUpd){G.F[atk.f.id].lvl+=P.lvUp;G.F[atk.f.id].lvUpd=1;}/* v1.90.20: Ladda +1 level in blood mode */atk.f={...atk.f,sprite:P.sprite,blood:P.blood||0};const keep={...this.spR};
       if(P.n===3){const mv=(atk.f.spl||[]).find(m=>m.awaken);this.special({side:atk.side,mv,head:"TRANSFORM!",name:mv?mv.def:"Blood-boil mode"},0,now);}
-      else if(P.n===2)this.special({side:atk.side,mv:null,kind:"def",col:"#ff5a6e",head:"TRANSFORM!",name:"Hood Off"},0,now);this.spR=keep;this.shake=P.n===3?18:10;}}
+      else if(P.n===2)this.special({side:atk.side,mv:null,kind:"def",col:atk.f.nl==="ladda"?"#3dff8c":"#ff5a6e",head:"TRANSFORM!",name:"Hood Off"},0,now);this.spR=keep;this.shake=P.n===3?18:10;}}
     if(e.ev==="takedown"){def.gnd=true;def.down=0;def.throwT=now;def.thrownBy=spTier(atk.f);def.slam=false;{const st=e.tdSt||thStyle(atk.f);def.th={st,grab:0,imp:st==="slam"?440:st==="rana"||st==="suplex"?420:st==="ddt"?320:st==="leg"?300:380};}atk.top=true;atk.anim="punch";atk.t0=now;this.shake=8;this.fx.push({x:def.x,y:300,t0:now,txt:"THROW!",big:true});}
     if(e.ev==="gnp"){atk.anim="punch";atk.t0=now;def.flash=now;this.shake=6;this.fx.push({x:def.x,y:320,t0:now,txt:["Thud!","Thwack!","SLAM!"][Math.floor(Math.random()*3)]});}
     if(e.ev==="subtry"){this.shake=4;this.fx.push({x:(atk.x+def.x)/2,y:300,t0:now,txt:"LOCK!",miss:true});}
@@ -811,8 +812,8 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       if(f.ring){x.save();x.globalAlpha=Math.max(0,1-k*1.4);x.strokeStyle=f.col;x.lineWidth=16*(1-k)+3;x.beginPath();x.arc(f.x,f.y,30+k*170,0,7);x.stroke();
         x.strokeStyle="#ffffff";x.lineWidth=3;x.beginPath();x.arc(f.x,f.y,18+k*110,0,7);x.stroke();for(let i=0;i<12;i++){const a=i/12*6.283;x.fillStyle="#fff3a6";x.fillRect(f.x+Math.cos(a)*(40+k*150)-3,f.y+Math.sin(a)*(40+k*150)-3,6,6);}x.restore();continue;}
       x.save();x.globalAlpha=1-k;x.translate(f.x,f.y-40*k);
-      if(!f.miss){x.fillStyle=f.cut?"#ff4b5c":"#fff3a6";for(let i=0;i<8;i++){const a=i/8*6.283;x.fillRect(Math.cos(a)*(14+40*k)-3,Math.sin(a)*(14+40*k)-3,6,6);}}
-      x.font=`700 ${f.big?34:24}px "Pixelify Sans","Chakra Petch",sans-serif`;x.textAlign="center";x.lineWidth=6;x.strokeStyle="#1b1230";x.strokeText(f.txt,0,-24);x.fillStyle=f.heal?"#7dffae":f.miss?"#bfe3ff":f.cut?"#ff8a97":"#ffe36b";x.fillText(f.txt,0,-24);x.restore();}
+      if(!f.miss){x.fillStyle=f.venom?(Math.random()<.5?"#3dff8c":"#ff5ccf"):f.cut?"#ff4b5c":"#fff3a6";for(let i=0;i<8;i++){const a=i/8*6.283;x.fillRect(Math.cos(a)*(14+40*k)-3,Math.sin(a)*(14+40*k)-3,6,6);}}
+      x.font=`700 ${f.big?34:24}px "Pixelify Sans","Chakra Petch",sans-serif`;x.textAlign="center";x.lineWidth=6;x.strokeStyle="#1b1230";x.strokeText(f.txt,0,-24);x.fillStyle=f.venom?"#ff7ad6":f.heal?"#7dffae":f.miss?"#bfe3ff":f.cut?"#ff8a97":"#ffe36b";x.fillText(f.txt,0,-24);x.restore();}
     if(S.flashAt&&t-S.flashAt<(S.flashCol?170:110)){const L=S.flashCol?170:110;x.save();x.globalAlpha=(S.flashCol?.5:.28)*(1-(t-S.flashAt)/L);x.fillStyle=S.flashCol&&t-S.flashAt<60?"#ffffff":(S.flashCol||"#ffffff");x.fillRect(0,0,W,H);x.restore();}
     if(S.flashCol&&t-S.flashAt>=170)S.flashCol=null;
     if(S.banner){const k=(t-S.banner.t0)/1600;if(k>=1)S.banner=null;else{x.save();x.globalAlpha=k<.12?k/.12:k>.8?(1-k)/.2:1;const y=H*.29,pop=1+Math.max(0,.25-k)*.8;

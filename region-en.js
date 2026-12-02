@@ -319,7 +319,7 @@ const RG_RETRY={bout:.03,sMax:2};
 /* v1.90.21 (Man): one bar for everyone — opponent strength is fixed, not fitted to your fighter. It climbs with progress (later belts and champions have studied the tapes of earlier fights).
    Set from a "casual" fighter (stats 20, Lv.18, every skill she can learn, morale 70, no fight prep): the middle of the five heroines wins belts 48% → 32%,
    championship series 22% → 12%, the Naka members 45/40/35/30% and Ladda 20%. Morale, fight prep, the camp and limit-break growth all push past that */
-const RG_FIX={belt:n=>22.25+.65*Math.min(15,n)/15,champ:(cups,tries)=>23.41+.1067*Math.min(3,cups)-.15*Math.min(2,tries||0),nl:{nia:23.41,varya:25.35,meili:23.82,rosa:25.51,ladda:24.0}} /* v1.91.54 (Man, option B): the four members −0.4 now that a lost night starts over (about level with the regional champions; Ladda unchanged) */; /* v1.91.38 (Man): champions a little harder (+.3 → maxed series ~56→45%), the Naka members harder (+.5 → ~40%), Ladda a brutal final (+1.3 → ~18%) */ /* v1.91.13 (Man): set for a maxed fighter (Lv.32, every bonus, stat 20) — belts ~80% · series ~60% · Naka ~50% · Ladda ~40% */ /* v1.91.6: re-set after the heroine rebalance (v1.91.0–1.91.5), same targets, middle of the five home-line builds · v1.91.7: champions −0.35 after opponents got fixed styles */
+const RG_FIX={belt:n=>22.25+.65*Math.min(15,n)/15,champ:(cups,tries)=>23.41+.1067*Math.min(3,cups)-.15*Math.min(2,tries||0),nl:{nia:23.41,varya:25.35,meili:23.82,rosa:25.51,ladda:23.75}} /* v1.91.279: Ladda −0.25 to pay for her venom (same overall win rate) */ /* v1.91.54 (Man, option B): the four members −0.4 now that a lost night starts over (about level with the regional champions; Ladda unchanged) */; /* v1.91.38 (Man): champions a little harder (+.3 → maxed series ~56→45%), the Naka members harder (+.5 → ~40%), Ladda a brutal final (+1.3 → ~18%) */ /* v1.91.13 (Man): set for a maxed fighter (Lv.32, every bonus, stat 20) — belts ~80% · series ~60% · Naka ~50% · Ladda ~40% */ /* v1.91.6: re-set after the heroine rebalance (v1.91.0–1.91.5), same targets, middle of the five home-line builds · v1.91.7: champions −0.35 after opponents got fixed styles */
 /* v1.90.18 (Man): belts 40% every time, championship series 20% → 12% — the chapter in about 3 years for a fighter who never outgrows the fit */
 const RG_ODDS={belt:n=>.40,series:cups=>.20-.08*Math.min(3,cups)/3,bout:s=>{let lo=0,hi=1;for(let i=0;i<30;i++){const m=(lo+hi)/2;m*m*(3-2*m)<s?lo=m:hi=m;}return (lo+hi)/2;}};
 /* the opponent strength (≤ ceil) at which `me` wins about `p` of 5-round bouts. setT(T) rebuilds the opponent at strength T. */
@@ -1150,7 +1150,7 @@ const NL={
   spl:[{img:"nl_rosa_special",def:"Hurricanrana",td:1}],tip:"Tireless and tough, loves a showy throw for the crowd · leaves her guard open a lot"},
  /* boss: three forms, one per round (Man 18 Nov 2026) — 1 hood: heavy · 2 hood off: fast and sharp · 3 blood mode: the Naka family's sports medicine,
     she punches herself to boil the blood — red skin, red eyes, furious, very fast */
- ladda:{name:"Ladda",nick:"The Killing Machine of Women's Muay Thai",art:"MMA + Modern Muay Thai",col:"#f2f2f2",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},
+ ladda:{name:"Ladda",nick:"The Killing Machine of Women's Muay Thai",art:"MMA + Modern Muay Thai",col:"#f2f2f2",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5}/* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
   shape:{elbow:2,knee:1,clinch:2,iq:2,comp:2},grap:16,sub:16,tdName:["Double Leg","Leg Grab"],tdSty:["leg","leg"],subName:["Rear-Naked Choke","Guillotine"],pfx:{dmg:{elbow:.1},gnp:.15},
   nlsk:[{id:"nl_ld_double",name:"Double Leg",k:"td"},{id:"nl_ld_superman",name:"Superman Punch",k:"atk",w:"punch"},{id:"nl_ld_rnc",name:"Rear-Naked Choke",k:"sub"}],
   phases:[{n:1,fst:"power",sprite:"nl_ladda_hood",dmg:1.18,hit:-.01,ini:-1,say:"Ladda pulls the hood down over half her face and stands still… every punch lands like a hammer"},
@@ -1175,7 +1175,7 @@ if(typeof POST_BUBBLE!=="undefined")Object.assign(POST_BUBBLE,{
  chaba:{win:["…Just a little more.","If you can stand, stand.","More training."],lose:["…That hurt. Good.","You don't stop. Like the waves.","…Next time."]}});
 function nlFighter(G,k,me,p,ceil,leg){const D=NL[k],id="nl_"+k;let f=G.F[id];
   if(!f){f=baseFighter(id,mkNPC(id,D.name,"X",14,mulberry32(hashStr(id)),2));f.camp="quest";f.div="X";G.F[id]=f;}
-  Object.assign(f,{name:D.name,full:D.name,color:D.col,grap:D.grap,sub:D.sub,tdName:D.tdName,tdSty:D.tdSty||null,subName:D.subName,pfx:D.pfx,nlsk:D.nlsk,spl:D.spl.length?D.spl:null,nl:k,lvUpd:0,phases:D.phases||null,phR:D.phR||null,rgSty:D.sty||null,hpX:D.hpX||0,hurt:D.hurt||null});
+  Object.assign(f,{name:D.name,full:D.name,color:D.col,grap:D.grap,sub:D.sub,tdName:D.tdName,tdSty:D.tdSty||null,subName:D.subName,pfx:D.pfx,nlsk:D.nlsk,spl:D.spl.length?D.spl:null,nl:k,lvUpd:0,phases:D.phases||null,phR:D.phR||null,rgSty:D.sty||null,hpX:D.hpX||0,hurt:D.hurt||null,venom:D.venom||null});
   if(D.sprite)f.sprite=D.sprite;f.fatigue=0;f.injury=0;f.morale=75;f.lvl=Math.max(me&&me.lvl||1,1)+(k==="ladda"?9:NL_ORDER.indexOf(k)<2?7:8)/* v1.90.20 (Man): members +7–8, Ladda +9 (+10 in blood mode) — the label only, strength comes from the fit */;
   const setT=T=>{f.vet=0;for(const [a] of ATTRS)f.a[a]=Math.max(1,Math.min(20,T-.6+(D.shape[a]||0)));liftOpponent(f,T,20);};
   {const T=RG_FIX.nl[k]+(leg?(k==="ladda"?LEG_UP.l:LEG_UP.n):0);setT(T);f.nlT=T;}if(leg)f.lvl+=2;f.leg=!!leg;return f;} /* v1.90.21: fixed strength (p and ceil kept only for the old dev calls) */
@@ -1260,21 +1260,21 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"Khun Krerk hears them out without interrupting, then sets his glass down softly on the table."},
  {n:"npc",who:"Khun Krerk",t:"I respect your decision. But my league must be the strongest, and for people to believe that, they have to see it with their own eyes."},
  {n:"npc",who:"Khun Krerk",t:"Ladda"},
- {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"A woman in a white hoodie rises from the corner table, the hood over half her face, a lock of white hair tipped in red at her cheek. She doesn't look at her father, or at anyone."},
+ {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"A woman in a white hoodie rises from a corner table, the hood over half her face, a lock of white hair with red tips at her cheek. She walks over with a low laugh in her throat, looking at no one — not her father, not anyone."},
  {n:"npc",who:"Khun Krerk",t:"Handle it."},
- {n:"lada",f:"angry",l:"casual",t:"…Come up. All four at once is fine."},
+ {n:"lada",f:"angry",l:"casual",t:"Come up, all four at once… one at a time ends too fast. Boring."},
  fah?{n:"fah",f:"surprised",l:"fight",t:"Wait! This is a party!"}:{n:"coach",t:"Wait! This is a party."},
  rin?{n:"rin",f:"surprised",l:"fight",t:"Manager, don't let them go up… No referee, no doctor."}:{n:"coach",t:"Don't go up! No referee, no doctor."},
  {n:"nar",show:[],t:"Too late. The four champions look at each other — none of them will gang up on one woman. Baibua kicks off her shoes and slips through the ropes before anyone else.",cut:"ladda"},
  {n:"nar",show:[],t:"The ring is dead silent. The four regional champions lie in separate corners. Baibua coughs until she curls up, Tabtim clutches her knee, Alicia can't catch her breath, and Chaba tries to rise a third time before sinking down again."},
- {n:"nar",show:[],t:"Blood seeps from the corner of Ladda's mouth where Baibua's elbow grazed her. She touches it with a fingertip and stares at it, as if writing down a number.",
+ {n:"nar",show:[],t:"Blood seeps from the corner of Ladda's mouth where Baibua's elbow grazed her. She touches it with a fingertip, then laughs — a laugh that makes the whole room step back half a pace.",
   choice:[{t:"Run up and help the champions down",fx:G2=>{for(const c of ["baibua","tabtim","alicia","chaba"])rgMeet(G2,c,2);},then:[
     {n:"nar",show:[],t:"You duck through the ropes and lift Baibua, her arm over your shoulder. The girls from your camp follow to help the other three down."},
     {n:"baibua",f:"sad",l:"fight",t:"…I can still stand… I can."}]},
    {t:"Step up and stand in front of Ladda",fx:G2=>{rgMeet(G2,"chaba",3);for(const c of ["baibua","tabtim","alicia"])rgMeet(G2,c,1);R.closeFace=1;},then:[
     {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"You step up between Ladda and Chaba. Ladda turns to look at you, red eyes perfectly still."},
-    {n:"lada",f:"angry",l:"casual",t:"…You're not a fighter."},
-    {n:"lada",f:"angry",l:"casual",t:"But you don't back down either… What's your name?"},
+    {n:"lada",f:"angry",l:"casual",t:"You're not a fighter… one punch and you'd break."},
+    {n:"lada",f:"angry",l:"casual",t:"But you don't back off… What's your name? Not that I care. Just asking."},
     {n:"chaba",f:"sad",l:"fight",t:"…Don't. I can get up myself."}]},
    ...(fah?[{t:"Grab Fah's arm and keep her off the ring",fx:G2=>{add(G2,"fah","trust",3);for(const c of ["baibua","tabtim","alicia","chaba"])rgMeet(G2,c,1);},then:[
     {n:"fah",f:"angry",l:"fight",t:"Let go of Fah! Fah's going up there to hit her—"},
@@ -1288,11 +1288,12 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  rin?{n:"rin",f:"angry",l:"fight",t:"If they'd signed, clause 14.3 would make every move they've ever thrown Naka's… Ladda wouldn't have to guess a single punch."}:{n:"coach",t:"If they'd signed, every move they've ever thrown would belong to Naka. Ladda wouldn't have to guess a single punch."},
  {n:"alicia",f:"sad",l:"fight",t:rin?"If Rin and your camp hadn't read that contract for me… I'd be standing next to him by now.":"If it weren't for your camp… I'd be standing next to him by now."},
  {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"Ladda pulls her hood up and follows her father without stopping, but says something quietly as she passes you."},
- {n:"lada",f:"sad",l:"casual",t:"…They didn't sign because of your camp. I want to know what your camp has."},
- fah?{n:"fah",f:"surprised",l:"fight",t:"That's… modern boxing. Like mine. Except there's nothing left inside it at all."}:{n:"coach",t:"That's not just Muay Thai… that's everything combined"},
+ {n:"lada",f:"sad",l:"casual",t:"…Not that I'm interested. I just want to know what your camp has, that made them refuse to sign."},
+ fah?{n:"fah",f:"surprised",l:"fight",t:"That's… modern Muay Thai, like mine. But she laughed when she bled… what's even left inside her?"}:{n:"coach",t:"That's not just Muay Thai… that's everything combined"},
  {n:"pailin",f:"sad",t:"Manager… I've known Khun Krerk for twenty years. May I tell you something?"},
  {n:"pailin",f:"sad",t:"The night the national-team van overturned, Khun Krerk's wife was riding with them. She never came home. He lost his knee, the Olympics, and her, all in one night."},
  {n:"pailin",f:"sad",t:"Ladda was four. From that day on, everything the Nakas had, doctors, coaches, labs, data, was poured into one child."},
+ {n:"pailin",f:"sad",t:"Naka's doctors can heal any wound, so she has never been afraid of pain. That's why people fear her… but I don't think anyone has ever told her that when it hurts, she's allowed to stop."},
  {n:"pailin",f:"sad",t:"He didn't raise a daughter. He built an answer to the luck that took everything from him… and Ladda never got to choose, not once."},
  kati?{n:"kati",f:"sad",l:"fight",t:"…Grandpa Chai taught me because I wanted to fight, not because he wanted to beat anyone."}:{n:"coach",t:"…A good teacher doesn't build a fighter to take revenge on anyone."},
  {n:"nar",bg:"camp",show:[],t:"Three days later a black envelope edged in red reaches the camp. No stamp, only one signature everyone knows: Krerk Naka."},
@@ -1320,12 +1321,12 @@ const NL_SAY={
    win:"Did you see my leg? You didn't, did you?",lose:"…Who taught you to come in that close? That's not fair."},
  rosa:{first:"¡Hola, cariño! Corazón Rosa is here! Tonight you fly for the first time in your life.",again:"¡Otra vez! The crowd loves you, you fall so beautifully.",
    win:"¡Olé! Prettiest fall in the whole warehouse!",lose:"…Wow. You knocked my mask crooked. Nobody's ever done that."},
- ladda:{first:"…Come.",again:"Last time you breathed off the beat in round three… I remember.",win:null,lose:null}};
+ ladda:{first:"Come on… hit hard. I can't feel the soft ones.",again:"Last time you breathed off-rhythm in round three. I remember… Back to give me another fun night?",win:null,lose:null}};
 function rgFinalIntro(G){const R=G.region,F=R.final;return [
  {n:"nar",bg:"naka_underground",t:F.tries?"The same warehouse by Khlong Toei port, as dim as last time. The same small crowd stands silent in the shadows":"An old warehouse by Khlong Toei port. Dim lights, the smell of sour syrup drifting from old tanks. In the middle, a ring with black ropes and soft MMA-style mats on the floor"},
  {n:"npc",who:"Khun Krerk",t:F.tries?"Back again, I see. I like that kind of stubbornness":"Welcome. No cameras, no press, no prize money. Just one question"},
  {n:"npc",who:"Khun Krerk",t:"Five bouts, first to three. My daughter fights the last one."},
- {n:"nar",t:"Ladda leans on a pillar in the dark, hood over half her face. She says nothing at all."},
+ {n:"nar",t:"Ladda sits on the ring ropes, legs swinging, hood over half her face, humming softly as if no one else were in the warehouse."},
  {n:"coach",t:"Pick a counter for each opponent. Stop the throws, escape the locks, and if you trade, finish it fast."}];}
 function rgFinalBetween(G,i,me,o,res,w,l){return [
  {n:"nar",t:`${res==="W"?`${me.name} Win ${o.name}`:res==="D"?`${me.name} Tied with ${o.name}`:`${o.name} Win ${me.name}`} · Sirichai ${w} – ${l} Naka League`}];}
@@ -1341,7 +1342,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  {n:"npc",who:NL.rosa.name,t:"¡Hasta luego! The crowd was a little small tonight. My real mask is still in my bag."},
  {n:"npc",who:"Khun Krerk",t:"My team fought by the rules I drew for them. Tonight I only wanted to know what your camp has... now I know."},
  {n:"npc",who:"Khun Krerk",t:"Next time, there are no rules of mine. I'll see you on the international stage."},
- ...(beatLadda?[{n:"nar",show:[{id:"lada",l:"casual"}],t:"Ladda rises slowly from the mat and licks the blood from the corner of her mouth"},{n:"lada",l:"casual",t:"…that was fun"}]
+ ...(beatLadda?[{n:"nar",show:[{id:"lada",l:"casual"}],t:"Ladda rises slowly from the mat and licks the blood from the corner of her mouth"},{n:"lada",l:"casual",t:"…That was fun. Hit harder next time."}]
   :[{n:"lada",l:"casual",t:"You beat the team. You haven't beaten me yet"}]),
  {n:"nar",show:[{id:"lada",l:"casual"}],t:`Before following her father out, Ladda stops and looks ${looked} One beat too long. Then she pulls the hood back over her head`},
  /* v1.91.124 (Man): Fah calls her out — the first time anyone asks Ladda what she chose */
@@ -1350,7 +1351,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
   {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"Ladda stops walking, but doesn't turn around."},
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"You fight that well, but all night you never once looked at your father... are you just a machine? Why do you obey him like that?"},
   {n:"npc",who:"Khun Krerk",t:"Ladda. Let's go."},
-  {n:"lada",f:"angry",l:"casual",with:"fah",t:"...Machines don't answer questions."},
+  {n:"lada",f:"angry",l:"casual",with:"fah",t:"Ha… a machine? Sure. Machines don't have to answer questions."},
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"Fah doesn't even have parents to obey. They left when Fah was little... but at least every fight Fah fights, Fah chose!"},
   {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"Ladda falters half a step. Her hand, gripping the edge of her hood, slowly loosens."},
   {n:"lada",f:"sad",l:"casual",with:"fah",t:"...No one has ever asked me what I chose."},
@@ -1374,7 +1375,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
 function rgFinalLose(G,w,l){return [
  {n:"nar",bg:"naka_underground",t:`Five bouts done. Sirichai ${w} – ${l} Naka League`},
  {n:"npc",who:"Khun Krerk",t:"It's all right. The door is still open. Come back whenever you like"},
- {n:"lada",l:"casual",t:"…not enough yet"},
+ {n:"lada",l:"casual",t:"…That's all? It doesn't even hurt yet."},
  {n:"coach",t:"Get hurt, remember it, and come back"}];}
 /* v1.91.23 (Man): the week after the underground final — Tiger Boss comes without an envelope (once per save) */
 function rgTiger(G){const kati=rgIn(G,"kati"),ploy=rgIn(G,"ploy");return [
@@ -2325,14 +2326,15 @@ function rgWarmPick(G,T){const R=G.region,D=ROAD_DEST[T.dest];if(!R||!D)return n
 function rgMsQ(G,q){const R=G.region;R.ms=R.ms||{};if(R.ms[q.k])return;R.ms[q.k]=1;(R.msQ=R.msQ||[]).push(q);}
 const REGION={
   /* end of week (after the weekly events): the gala the week after the invitation, the contract beat the week after the first cup */
-  weekScene(G,done){const R=G.region;if(!R){done();return;}rgApply(G);const now=gameWeek(G);if(lbWeek(G,done))return;
+  weekScene(G,done){const R=G.region;if(!R){done();return;}rgApply(G);rgAllySync(G);const now=gameWeek(G);if(lbWeek(G,done))return;
     /* v1.91.122 (Man): the five celebrate the camp's milestones back home, one a week */
     if(R.msQ&&R.msQ.length){const q=R.msQ.shift(),S=rgMsSteps(G,q);if(S){playScene(S,()=>{save();done();},{bg:RG_MSL[q.k].bg,look:"casual"});return;}}
     /* v1.91.194 (playtest): the opening gala comes before every other regional scene, and no trip leaves before it */
     /* v1.91.201 (Man): the travel button waits until the opening gala has actually been watched; a gala cut short plays again next week */
     if(!R.gala||R.galaDone===0){if(R.galaAbs==null)R.galaAbs=now+1;if(now>=R.galaAbs){R.gala=1;R.galaDone=0;AU.startMusic&&AU.startMusic("hub");playScene(rgGala(G),()=>{R.galaDone=1;save();done();},{bg:"gala",look:"casual"});return;}}
     if(rgKritDue(G)){playScene(rgKritSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;}
-    if(rgClipDue(G)){playScene(rgClipSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;} /* v1.91.274: the full interview, if the backstage night never came */
+    if(rgClipDue(G)){playScene(rgClipSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;}
+    if(typeof rgRinOfferDue==="function"&&rgRinOfferDue(G)){playScene(rgRinOfferSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;} /* v1.91.279 (Man): Krerk wants Rin */ /* v1.91.274: the full interview, if the backstage night never came */
     {const hs=rgRelDue(G);if(hs){playScene(hs.steps,()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.26 (Man): Kru Daeng reminds you to watch tape and train the counter before each regional title bout — no new buttons */
     for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;const left=x.abs-now;if(left<1||left>2)continue;
@@ -2915,7 +2917,7 @@ The door is open every night. Send your fighters.
     G.bookings.push(b);save();
     const S=NL_SAY[k],spk=t=>k==="ladda"?{n:"lada",l:"fight",f:"angry",t}:{n:"npc",who:NL[k].name,t},
       after=()=>{const res=F.cur[k],t=S&&(res==="W"?S.lose:res==="L"?S.win:null);const fin=()=>{UI.modal={type:"rgfline"};render();};
-        if(t)playScene([spk(t)],fin,{bg:"naka_underground",look:"fight"});else if(k==="ladda"&&res==="L")playScene([{n:"nar",t:"Ladda walks back to her corner without looking back once."}],fin,{bg:"naka_underground",look:"fight"});else fin();};
+        if(t)playScene([spk(t)],fin,{bg:"naka_underground",look:"fight"});else if(k==="ladda"&&res==="L")playScene([{n:"nar",t:"Ladda walks back to her corner licking the cut on her knuckle, never once looking back."}],fin,{bg:"naka_underground",look:"fight"});else fin();};
     const go=()=>openFight(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id);me.injury=keep.injury;me.fatigue=keep.fatigue;this.flush(G);
       if(!F.cur[k])F.cur[k]="L";save();after();});
     if(S)playScene([spk(F.tries?S.again:S.first)],go,{bg:"naka_underground",look:"fight"});else go();},
@@ -3851,6 +3853,36 @@ function rgJoinMend(G,cid){const F=G.flags||(G.flags={}),S=[];
 /* her letter no longer assumes she and Mali are already talking */
 {const J=RG_JOIN.chaba,L=J.letter;Object.defineProperty(J,"letter",{configurable:true,get(){const g=typeof G!=="undefined"?G:null;
   if(!g||(g.flags&&g.flags.chabaMali))return L;return L.replace("Mali says the room next to hers is still free",rgIn(g,"mali")?"Heard the room next to Mali's is still free":"Heard the camp still has a room free");}});}
+/* v1.91.279 (Man): Khun Krerk comes to the camp himself to hire Rin as the Naka League's head analyst — two weeks after his dinner, once, if Rin is in the camp */
+{const _c2=rgCup2;rgCup2=G=>{if(G.region)G.region.c2Abs=gameWeek(G);return _c2(G);};}
+function rgRinOfferDue(G){const R=G.region;if(!R||!R.c2||R.rinOff||R.trip||!rgIn(G,"rin")||isAway(G,"rin"))return false;const now=gameWeek(G);if(R.c2Abs==null)R.c2Abs=now;return now>=R.c2Abs+2;}
+function rgRinOfferSteps(G){const R=G.region;return [
+ {n:"nar",bg:"camp_day",show:[{id:"npc:krerk"}],t:"Thursday afternoon, a long black car pulls up at the camp. Khun Krerk steps out himself, no entourage — and he hasn't come for the manager."},
+ {n:"npc",who:"Khun Krerk",t:"Good afternoon. I'd like ten minutes with Rin. The manager is welcome to sit in. I have nothing to hide."},
+ {n:"npc",who:"Khun Krerk",t:"I've read this camp's fight plans for every bout of the Four Regions. My people couldn't work out who wrote them — until they saw your name at the end of the file."},
+ {n:"npc",who:"Khun Krerk",t:"Naka has labs, doctors, data on three thousand fighters. I want you as head analyst of the Naka League. Write down whatever salary you like."},
+ {n:"rin",f:"surprised",l:"casual",t:"…Three thousand."},
+ {n:"nar",t:"Rin is quiet longer than usual. The pen in her hand stops spinning.",choice:[
+   {t:"Say nothing — let Rin decide",fx:G2=>{add(G2,"rin","bond",2);add(G2,"rin","trust",2);},then:[{n:"nar",t:"Rin glances at you once, then turns back to Khun Krerk."}]},
+   {t:"\"Rin stays here.\"",fx:G2=>{add(G2,"rin","bond",1);},then:[{n:"rin",f:"flustered",l:"casual",t:"…Manager, let me answer myself."}]}]},
+ {n:"rin",f:"happy",l:"casual",t:"Thank you. Data on three thousand fighters is genuinely fascinating."},
+ {n:"rin",f:"happy",l:"casual",t:"But my data doesn't start with numbers. I know who kicks left when she's tired and who smiles when she's scared, because I see them every morning — not because a camera caught it."},
+ {n:"rin",f:"angry",l:"casual",t:"And one more thing. I've read clause 14.3. I don't want to be the one who writes clauses like that for anyone."},
+ {n:"npc",who:"Khun Krerk",t:"I knew you'd answer like this. My data told me so… but I wanted to hear it myself."},
+ {n:"nar",t:"He leaves a green-and-gold business card on the table. \"This offer never expires.\" Then he walks back to the car."},
+ {n:"nar",t:"Rin picks up the card, looks at it a long while, then slips it into the last page of her notebook."},
+ {n:"rin",f:"flustered",l:"casual",t:"…I'm not keeping it just in case. I'm keeping it as data."},
+ {n:"rin",f:"happy",l:"casual",t:"Three thousand, huh… this camp only has a few, and I haven't finished writing a single one of them."},
+ {fx:G2=>{G2.region.rinOff=1;add(G2,"rin","bond",3);const f=G2.F.rin;if(f)f.morale=Math.min(100,(f.morale||0)+5);}},
+ {n:"nar",t:"Rin morale +5"}];}
+
+/* v1.91.279 (Man): a champion who joins the camp, or grows close to the manager, brings her home camp in as an ally —
+   kept in the save now (R.ally[cid] = {abs, why}) for the branch-camp system later */
+const RG_ALLY_MEET=20; /* meet 20 ≈ closeness 60 */
+function rgAllySync(G){const R=G.region;if(!R)return;R.ally=R.ally||{};const now=gameWeek(G);
+  for(const r of RG_ORDER){const cid=RG_CID0[r];if(R.ally[cid])continue;const why=R.joined&&R.joined[cid]?"join":((R.meetPk||{})[cid]||(R.meet||{})[cid]||0)>=RG_ALLY_MEET?"bond":null;
+    if(why){R.ally[cid]={abs:now,why};(G.log=G.log||[]).push(`The camp of ${RG[r].champ} is now an ally of Sirichai Camp`);}}}
+{const _a=REGION.joinApply;REGION.joinApply=function(G,cid){_a.call(this,G,cid);rgAllySync(G);};}
 
 /* v1.91.235 (Man): the four regional champions get as much to say as the five heroines — twenty more chats each, two more heart
    scenes (closeness 30 and 85, around the 40/55/70 ones), seven chapters of their own (a lover, or a close friend at 60, while

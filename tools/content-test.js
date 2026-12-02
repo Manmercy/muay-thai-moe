@@ -473,6 +473,16 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
    const k=t0.findIndex(x=>x.t==='สัปดาห์นี้ ค่ายศิริชัยมีสมาชิกใหม่');if(k<0)return 'anchor';
    return 'ok '+(t0.length-t1.length);}catch(e){return 'ERR '+e.message;}});
   out.push(['champions join with their knot untied (Tabtim/Ploy, Tabtim/Fah, Chaba/Mali mending at move-in)',/^ok/.test(r),r]);}
+ /* v1.91.279 (Man): Krerk tries to hire Rin · Ladda's venom · champion camps become allies */
+ {const r=await p.evaluate(()=>{try{const g=newGame({seed:13,diff:'normal',name:'x'});G=g;g.season=6;g.week=20;if(!g.region)regionStart(g);const R=g.region;
+   const rin=g.F.rin;rin.camp='player';rin.met=true;R.c2='no';R.c2Abs=gameWeek(g);if(rgRinOfferDue(g))return 'too early';R.c2Abs-=2;if(!rgRinOfferDue(g))return 'not due';
+   const b0=rin.bond||0;for(const x of rgRinOfferSteps(g)){if(x.fx&&!x.n)x.fx(g);if(x.choice){const c=x.choice[0];if(c.fx)c.fx(g);}}if(!R.rinOff||rgRinOfferDue(g)||(rin.bond||0)<=b0)return 'after';
+   const me=g.F.kati;me.camp='player';const o=nlFighter(g,'ladda',me);if(!o.venom)return 'no venom';liftOpponent(me,23.5,20);let st=0,said=0;
+   for(let i=0;i<40;i++){const F=newFight(me,o,{seed:50+i,rounds:5});F.A.tac=aiTac(me,F.rng);F.B.tac=aiTac(o,F.rng);while(!F.over){roundBegin(F);while(!roundDone(F)){const L=fightEx(F);if(L.some(e=>e.ev==='venom'))said++;if(F.A.ven>st)st=F.A.ven;}roundFinish(F);}}
+   if(st<2||!said)return 'venom '+st+'/'+said;
+   R.meet.baibua=25;rgAllySync(g);if(!R.ally.baibua||R.ally.baibua.why!=='bond'||R.ally.chaba)return 'ally';
+   return 'ok venom max '+st+' · logs '+said;}catch(e){return 'ERR '+e.message;}});
+  out.push(['Krerk tries to hire Rin (once) · Ladda venom stacks · champion camps become allies',/^ok/.test(r),r]);}
  for(const [name,ok,err] of out){console.log(ok?'OK  ':'FAIL',lang,name,err||'');if(!ok)failed++;}for(const e of errors){console.log('PAGE ERROR',lang,e);failed++;}await p.close();}
  await browser.close();process.exit(failed?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
