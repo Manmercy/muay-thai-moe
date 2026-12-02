@@ -3257,3 +3257,8 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 /* v1.91.273 corner-crew faces (Man art) */
 .crew .crewface{width:56px;height:56px;flex:0 0 56px;image-rendering:auto;box-shadow:inset 0 0 0 2px var(--line);background:var(--bg2)}
 .item.crew{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:start;column-gap:10px}.item.crew .rbtns{grid-column:2}
+/* v1.91.282: phone HUD — with three header buttons (gift, mail, settings) the English week line pushed the settings button off the right edge; the week column now shrinks (round name ellipsis) and the bar uses 14px side padding */
+@media (max-width:700px){.hud-in{grid-template-columns:minmax(64px,1fr) auto auto;padding-left:14px;padding-right:14px}.hud .wk{min-width:0}.hud .wk>span{max-width:100%}}
+@media (max-width:440px){.hud .wk small{display:none}}
+/* v1.91.282: a locked coach card's unlock pill ("Unlocks: Four-Region Championship open") ran past the card edge in English — it wraps now */
+.staff .pill{white-space:normal;max-width:100%}
