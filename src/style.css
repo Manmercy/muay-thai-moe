@@ -3262,3 +3262,7 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 @media (max-width:440px){.hud .wk small{display:none}}
 /* v1.91.282: a locked coach card's unlock pill ("Unlocks: Four-Region Championship open") ran past the card edge in English — it wraps now */
 .staff .pill{white-space:normal;max-width:100%}
+/* v1.91.286: .goldt is nowrap for inline chips, but on whole lines (camp-level unlock list, notes) it stretched the modal past the phone edge — block-level gold lines wrap */
+li.goldt,p.goldt,div.goldt{white-space:normal}
+/* v1.91.286: long modal titles ran under the close button on narrow phones ("Coach Daeng's advice · Kati" at 360px) */
+.modal h2:first-of-type{padding-right:36px}
