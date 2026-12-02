@@ -1259,8 +1259,13 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:fav,f:"angry",l:"fight",t:RG_CLOSE_SAY[fav]},
  {n:"nar",show:[{id:"npc:krerk"}],t:"Khun Krerk hears them out without interrupting, then sets his glass down softly on the table."},
  {n:"npc",who:"Khun Krerk",t:"I respect your decision. But my league must be the strongest, and for people to believe that, they have to see it with their own eyes."},
- {n:"npc",who:"Khun Krerk",t:"Ladda"},
+ {n:"npc",who:"Khun Krerk",t:"Ladda Naka"},
  {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"A woman in a black hoodie lined with pink rises from a corner table, the hood over half her face, a lock of green hair at her cheek. She walks over with a low laugh in her throat, looking at no one — not her father, not anyone."},
+ /* v1.91.285 (Man): someone has to know who she is — Rin, the camp's data girl, recognises her from the international circuit */
+ ...(rin?[{n:"rin",f:"surprised",l:"fight",t:"Green hair, two-coloured eyes… no doubt about it. The Green Viper."},
+  {n:"rin",f:"surprised",l:"fight",t:"An international-level women's MMA fighter, near the top of the world rankings in her division. Three years on foreign stages, and not one opponent has lasted the full round… the scene calls her the killing machine."},
+  {n:"rin",f:"sad",l:"fight",t:"Nobody ever knew where she came from… I never thought she'd be Krerk's daughter."}]
+  :[{n:"coach",t:"The Green Viper… a world-class MMA fighter nobody knew the origin of. So she's Krerk's daughter."}]),
  {n:"npc",who:"Khun Krerk",t:"Handle it."},
  {n:"lada",f:"angry",l:"casual",t:"Come up, all four at once… one at a time ends too fast. Boring."},
  fah?{n:"fah",f:"surprised",l:"fight",t:"Wait! This is a party!"}:{n:"coach",t:"Wait! This is a party."},
