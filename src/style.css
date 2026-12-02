@@ -3266,3 +3266,139 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 li.goldt,p.goldt,div.goldt{white-space:normal}
 /* v1.91.286: long modal titles ran under the close button on narrow phones ("Coach Daeng's advice · Kati" at 360px) */
 .modal h2:first-of-type{padding-right:36px}
+/* v1.91.283 desktop pass (Man): on wide screens the pages used the phone layout stretched out — cards squeezed, fight offers 1400px wide, small text, a phone-size album */
+.tabs kbd{display:none}
+@media (min-width:980px){
+  .meta{font-size:14px}
+  .card-h h3{font-size:18px}
+  .tabs button{font-size:16px}
+  .tabs kbd{display:inline-block;margin-left:6px;padding:0 5px;font:600 11px/16px inherit;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);opacity:.7}
+  .tabs button[aria-current] kbd{color:var(--gold);opacity:1}
+  .tcards{grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:12px}
+  .tcard{grid-template-columns:170px minmax(0,1fr)}
+  .plist{grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:12px}
+  .pcard{grid-template-columns:124px minmax(0,1fr)}
+  .pcard .pthumb{min-height:170px}
+  .newsbar{width:min(820px,calc(100vw - 48px));font-size:14px}
+  .m-album{width:min(1180px,100%)}
+  .m-album .albg{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
+@media (min-width:1120px){
+  .list:has(>.offer){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+}
+@media (min-width:1280px){
+  .txt{font-size:21px}
+  .vbox{width:min(1000px,calc(100% - 48px));padding:18px 24px 14px}
+}
+/* v1.91.284 (Man): football-manager style desktop tools — squad table, side-panel profile, hover tips */
+.tvbar,.rtable,.fswitch{display:none}
+.tipbox{position:fixed;z-index:400;display:none;max-width:280px;padding:6px 9px;background:#0d0a18;color:var(--ink,#f4ecff);font-size:13px;line-height:1.45;box-shadow:inset 0 0 0 2px var(--gold),0 4px 0 rgba(0,0,0,.45);pointer-events:none}
+@media (min-width:980px){
+  .tvbar{display:flex;justify-content:flex-end;margin-bottom:-4px}
+  .trwrap.tv-table .tcards{display:none}
+  .trwrap.tv-table .rtable{display:block}
+  .rtable{overflow-x:auto;padding:4px}
+  .rtable table{width:100%;border-collapse:collapse;font-size:14px}
+  .rtable th{position:sticky;top:0;background:var(--bg2);text-align:center;padding:0;white-space:nowrap}
+  .rtable th button{width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:9px 8px;cursor:pointer}
+  .rtable th button:hover{color:var(--ink,#fff);background:rgba(255,255,255,.05)}
+  .rtable th.on button{color:var(--gold)}
+  .rtable th.l,.rtable td.l{text-align:left}
+  .rtable td{padding:6px 8px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
+  .rtable tbody tr:hover td{background:rgba(255,255,255,.04)}
+  .rtable tr.inj td{opacity:.7}
+  .rtable td.num{font-variant-numeric:tabular-nums}
+  .rtable .t1{color:var(--muted)}.rtable .t2{color:var(--ink,#fff)}.rtable .t3{color:var(--green)}.rtable .t4{color:var(--gold);font-weight:700}
+  .rtn{display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:2px 4px 2px 0}
+  .rtn .face{width:36px;height:36px}.rtn b{font-size:15px}.rtn:hover b{color:var(--gold);text-decoration:underline}
+  .rtbar{display:inline-flex;align-items:center;gap:6px}
+  .rtbar i{display:block;width:64px;height:8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line);position:relative}
+  .rtbar i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--c)}
+  .rtbar small{min-width:22px;text-align:right;font-size:13px}
+  .rtp{border:0;background:var(--bg2);color:inherit;font:inherit;font-size:13px;padding:5px 9px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+  .rtp:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+  /* profile as a side panel */
+  .overlay:has(>.m-fighter){align-items:flex-end;justify-content:stretch;padding:0;background:rgba(8,6,14,.5)}
+  .overlay>.m-fighter{margin:0 0 0 auto!important;width:min(760px,56vw);max-height:none;height:100dvh;align-content:start;animation:fpslide .2s ease-out}
+  .fswitch{display:flex;gap:6px;padding-right:44px;margin-bottom:-4px}
+  .modal.fpm:has(>.fswitch){grid-template-rows:auto auto auto minmax(0,1fr) auto}
+  .fswitch button{border:0;padding:0;background:none;cursor:pointer;opacity:.55;box-shadow:inset 0 0 0 2px transparent}
+  .fswitch button:hover{opacity:1}
+  .fswitch button[aria-current]{opacity:1;box-shadow:0 0 0 2px var(--gold)}
+  .fswitch .face{width:40px;height:40px;display:block}
+  .attr[data-tip]{cursor:help}
+}
+@keyframes fpslide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.overlay>.m-fighter{animation:none}}
+@media (min-width:980px){.rtable .rtovr{font-weight:800;font-size:15px}}
+/* v1.91.284 (Man): desktop pre-fight screen — bigger faces, names and the strength comparison (only when the screen is tall enough); scene choices show their number key */
+@media (min-width:980px) and (min-height:840px){
+  .pre{padding:18px 32px;gap:10px}
+  .pre .vsrow .face{width:88px;height:88px}
+  .pre .vsrow .vsc b{font-size:22px}
+  .pre .vs{font-size:34px}
+  .pre .vsrow .meta,.pre .meta{font-size:15px}
+  .pre .quote{font-size:17px}
+  .pre .prebox>div{padding:9px}.pre .prebox small{font-size:14px}.pre .prebox b{font-size:20px}
+  .pre .pcmp{width:100%;max-width:780px;margin:4px auto 2px;gap:7px}
+  .pre .pcr{font-size:15px;grid-template-columns:54px 1fr 96px 1fr 70px}
+  .pre .pcr b.rng{font-size:15px}
+}
+/* v1.91.284 (Man): desktop fights page — each offer shows the strength comparison right away; booked fights two per row; a roomier update note */
+.ocmp{display:none}
+@media (min-width:980px){
+  .ocmp{display:block;margin:2px 0 4px;padding:6px 10px 8px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--line)}
+  .ocmp .pcmp{margin:0;gap:4px}
+  .ocmp .pcr{font-size:13px;grid-template-columns:40px 1fr 80px 1fr 56px}
+  .m-whatsnew{max-width:480px;padding:18px 20px 14px}
+}
+@media (min-width:1120px){
+  .list:has(>.bookcard){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+}
+/* v1.91.284 (Man): six-week fight timeline on the desktop home */
+.ftl{display:none}
+@media (min-width:980px){
+  .ftl{display:block;padding:10px 12px}
+  .ftl-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.ftl-h b{font-size:15px}
+  .ftl-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .ftl-c{display:grid;gap:4px;align-content:start;min-height:64px;padding:5px 4px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+  .ftl-c small{font-size:11px;color:var(--muted);white-space:nowrap}
+  .ftl-c.now{box-shadow:inset 0 0 0 2px var(--gold)}.ftl-c.now small{color:var(--gold)}
+  .ftl-c.has{background:rgba(220,60,80,.12)}
+  .ftl-x{color:var(--line);font-style:normal;font-size:18px;line-height:28px}
+  .ftl-b{display:grid;justify-items:center;gap:2px;border:0;padding:2px;background:none;color:inherit;cursor:pointer;font:inherit}
+  .ftl-b .face{width:30px;height:30px}
+  .ftl-b span{font-size:11px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ftl-b:hover span{color:var(--gold)}
+}
+@media (min-width:980px){
+  .pre .ctrl .btn.big:not([disabled])::after{content:" ⏎";opacity:.6;font-size:.75em}
+  .vn{counter-reset:vch}
+  .vn [data-act="vchoose"]{counter-increment:vch}
+  .vn [data-act="vchoose"]::before{content:counter(vch);display:inline-block;min-width:20px;margin-right:10px;padding:0 5px;font-size:12px;line-height:18px;text-align:center;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);opacity:.8;vertical-align:1px}
+}
+@media (min-width:980px){.ocmp .pcmp-h .dtag{display:none}.ocmp .pcmp-h{justify-content:flex-start}}
+/* v1.91.285 (Man): table juice — confirm-all stamp, last week's gains, sort flash; timeline pulse; week report MVP */
+@media (min-width:980px){
+  .rtable .rt-top{display:flex;align-items:center;gap:10px;padding:6px 6px 8px}
+  .rt-top .btn{flex:none;white-space:nowrap;width:auto}
+  .rtable .rtup{font-style:normal;font-size:9px;color:var(--green);margin-left:3px;vertical-align:2px}
+  .rtable.flash td.son{animation:rtflash .55s ease-out}
+  .rtable.flash tbody tr{animation:rtin .25s ease-out}
+  .rtable th.on{box-shadow:inset 0 -2px 0 var(--gold)}
+  .rtable tr.stamp td{animation:rtstamp .5s ease-out var(--sd,0s) backwards}
+  .rtable .stampok{display:inline-block;animation:rtok .45s cubic-bezier(.2,1.6,.4,1) var(--sd,0s) backwards}
+  .ftl-c.next{animation:ftlpulse 1.6s ease-in-out infinite}
+}
+@keyframes rtflash{0%{background:rgba(242,196,76,.22)}100%{background:transparent}}
+@keyframes rtin{from{opacity:.4;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes rtstamp{0%{background:rgba(242,196,76,.25)}100%{background:transparent}}
+@keyframes rtok{0%{transform:scale(2.6) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ftlpulse{0%,100%{box-shadow:inset 0 0 0 1px var(--red)}50%{box-shadow:inset 0 0 0 2px var(--red),0 0 10px rgba(220,60,80,.45)}}
+@media (prefers-reduced-motion:reduce){.rtable.flash td.son,.rtable.flash tbody tr,.rtable tr.stamp td,.rtable .stampok,.ftl-c.next{animation:none}}
+.wkhi{display:grid;gap:6px;margin:-2px 0 2px}
+.wkh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(90deg,rgba(242,196,76,.16),rgba(242,196,76,.03));box-shadow:inset 0 0 0 2px var(--gold);animation:wkhin .45s ease-out}
+.wkh .face{width:44px;height:44px}
+.wkh span{display:grid;gap:1px}.wkh small{font-size:12px;color:var(--gold);font-weight:700}.wkh b{font-size:17px}.wkh em{font-style:normal;font-size:13px;color:var(--green)}
+@keyframes wkhin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.wkh{animation:none}}

@@ -3,15 +3,10 @@ name: Coach Daeng weekly challenge
 # Each of these is tried again later the same evening (GitHub sometimes skips a scheduled run); the script stops if it was already done.
 # 1st of the month 10:13: thank the chat regulars, update the fan wall. Every day 20:17: role ladder (ranks). Needs secret DISCORD_COACH_APP (bot token).
 on:
+  # Man (2 Dec): no weekly challenge for now — only the daily role ladder runs on its own.
+  # To bring the challenge back, add these again: prompt '3 12 * * 1' '33 13 * * 1' '13 15 * * 1' ·
+  # judge '7 13 * * 0' '37 14 * * 0' '7 16 * * 0' · monthly '13 3 1 * *' '43 6 1 * *'
   schedule:
-    - cron: '3 12 * * 1'
-    - cron: '33 13 * * 1'
-    - cron: '13 15 * * 1'
-    - cron: '7 13 * * 0'
-    - cron: '37 14 * * 0'
-    - cron: '7 16 * * 0'
-    - cron: '13 3 1 * *'
-    - cron: '43 6 1 * *'
     - cron: '17 13 * * *'
   workflow_dispatch:
     inputs:
