@@ -873,16 +873,16 @@ const NL={
   spl:[{img:"nl_rosa_special",def:"Hurricanrana",td:1}],tip:"Tireless and tough, loves a showy throw for the crowd · leaves her guard open a lot"},
  /* boss: three forms, one per round (Man 18 Nov 2026) — 1 hood: heavy · 2 hood off: fast and sharp · 3 blood mode: the Naka family's sports medicine,
     she punches herself to boil the blood — red skin, red eyes, furious, very fast */
- ladda:{name:"Ladda",nick:"The Killing Machine of Women's Muay Thai",art:"MMA + Modern Muay Thai",col:"#3ddc84",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5}/* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
-  shape:{elbow:2,knee:1,clinch:2,iq:2,comp:2},grap:16,sub:16,tdName:["Double Leg","Leg Grab"],tdSty:["leg","leg"],subName:["Rear-Naked Choke","Guillotine"],pfx:{dmg:{elbow:.1},gnp:.15},
-  nlsk:[{id:"nl_ld_double",name:"Double Leg",k:"td"},{id:"nl_ld_superman",name:"Superman Punch",k:"atk",w:"punch"},{id:"nl_ld_rnc",name:"Rear-Naked Choke",k:"sub"}],
-  phases:[{n:1,fst:"power",sprite:"nl_ladda_hood",dmg:1.18,hit:-.01,ini:-1,say:"Ladda pulls the hood down over half her face and stands still… every punch lands like a hammer"},
-   {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"Ladda flings off her hood — long green hair spills out, her two-coloured eyes flare — and her speed changes in an instant!"},
-   {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"Ladda punches her own face twice — Naka's medicine boils her blood! A green-and-pink haze bursts around her and she starts laughing… Blood-boil mode!"}],
-  spl:[{img:"nl_ladda_sp_superman",w:"punch",def:"Superman Punch",npc:1,p:.55,ph:1},{img:"nl_ladda_sp_headkick",w:"kick",def:"Head Kick",npc:1,p:.55,ph:1},
-   {img:"nl_ladda_sp_spinkick",w:"kick",def:"Spinning Back Kick",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"Spinning Back Fist",npc:1,p:.55,ph:2},
-   {img:"nl_ladda_sp_bloodfist",w:"punch",def:"Naka Blood Fist",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodkick",w:"kick",def:"Spinning Wheel Kick",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodslam",def:"Blood Boil Slam",td:1,ph:3},{img:"nl_ladda_sp_awaken",def:"Blood-boil mode",awaken:1,ph:3}],
-  tip:"Changes form mid-fight · rounds 1–2 hooded, heavy and steady · rounds 3–4 hood off, very fast · round 5 blood mode"}};
+ ladda:{name:"Ladda",nick:"Green Viper",art:"MMA + Modern Muay Thai",col:"#3ddc84",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5,prey:.06}/* v1.91.284 (Man): plays with her prey — dodges more while the venom does the work */ /* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
+  shape:{elbow:2,knee:1,clinch:2,iq:2,comp:2},grap:16,sub:16,tdName:["Snake Dive","Snake Dive takedown"],tdSty:["leg","leg"],subName:["Constrictor","Front Constrictor"],pfx:{dmg:{elbow:.1},gnp:.15},
+  nlsk:[{id:"nl_ld_double",name:"Snake Dive",k:"td"},{id:"nl_ld_superman",name:"Viper Strike",k:"atk",w:"punch"},{id:"nl_ld_rnc",name:"Constrictor",k:"sub"}],
+  phases:[{n:1,fst:"power",sprite:"nl_ladda_hood",dmg:1.18,hit:-.01,ini:-1,say:"Coiled — Ladda pulls her hood down over half her face and stands perfectly still… every punch lands like a hammer"},
+   {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"Hood Spread — Ladda flings off her hood, long green hair spills out, her two-coloured eyes flare, and her speed changes in an instant!"},
+   {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"Ladda punches her own face twice — Naka's medicine boils her blood! A green-and-pink haze bursts around her, only her pink eye flares, and she starts laughing… Blood Venom!"}],
+  spl:[{img:"nl_ladda_sp_superman",w:"punch",def:"Viper Strike",npc:1,p:.55,ph:1},{img:"nl_ladda_sp_headkick",w:"kick",def:"Fang Kick",npc:1,p:.55,ph:1},
+   {img:"nl_ladda_sp_spinkick",w:"kick",def:"Naga Slash",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"Tail Whip",npc:1,p:.55,ph:2},
+   {img:"nl_ladda_sp_bloodfist",w:"punch",def:"Toxin Fist",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodkick",w:"kick",def:"Venom Rise",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodslam",def:"Naga Coil",td:1,ph:3},{img:"nl_ladda_sp_awaken",def:"Way of the Naga",awaken:1,ph:3}],
+  tip:"Changes form mid-fight · rounds 1–2 Coiled (hooded, heavy) · rounds 3–4 Hood Spread (hood off, very fast) · round 5 Blood Venom · hits the same spot until the venom takes hold, then circles and lets it work"}};
 const NL_ORDER=["nia","varya","meili","rosa","ladda"];
 /* build (or refresh) a team member sized against `me`: she wins about `p` of 5-round bouts, never above the ceiling `ceil` */
 /* v1.91.78 (Man): the Naka team and the regional champions talk in their own voice after a bout, not the generic NPC lines */
@@ -3372,13 +3372,13 @@ if(typeof G!=="undefined"&&G&&G.region)REGION.flush(G);
 /* v1.91.60 (Man): the closing ceremony's climax is a real cutscene — the hooded Ladda takes the four regional champions apart one by one on the ring (sprites, specials, effects), then the dialogue picks up */
 const RG_SHOW=[
  {cid:"baibua",steps:[[200,"cap","Baibua is first into the ring, elbows up in the Tha Sao guard."],[900,"sp","A","baibua_special","Blooming Lotus Back Elbow"],[2400,"play","miss","A","elbow"],[2500,"cap","Ladda tilts her head. The elbow misses her chin by millimetres."],
-   [3100,"sp","B","nl_ladda_sp_superman","Superman Punch"],[4500,"play","ko","B","punch"],[4600,"cap","Baibua drops in the middle of the ring before her guard comes up."]],end:6200},
+   [3100,"sp","B","nl_ladda_sp_superman","Viper Strike"],[4500,"play","ko","B","punch"],[4600,"cap","Baibua drops in the middle of the ring before her guard comes up."]],end:6200},
  {cid:"tabtim",steps:[[200,"cap","Tabtim vaults the ropes before anyone can stop her."],[800,"sp","A","tabtim_special","Ruby Leaping Kick"],[2300,"play","miss","A","kick"],[2400,"cap","Ladda steps under the kick before the leg can fully extend."],
    [3000,"sp","B","nl_ladda_sp_headkick","Neck-Line Kick"],[4400,"play","ko","B","kick"],[4500,"cap","Tabtim spins in mid-air and crashes down in the corner."]],end:6000},
  {cid:"alicia",steps:[[200,"cap","Alicia raises a high guard. Not one camera dares to click."],[800,"sp","A","alicia_special","Princess Uppercut"],[2300,"play","miss","A","punch"],[2700,"play","miss","A","punch"],[3000,"cap","Ladda slips every punch, then vanishes behind her."],
-   [3600,"play","takedown","B","punch"],[4500,"play","tap","B","punch"],[4700,"cap","A choke from behind… Alicia taps in five seconds."]],end:6300},
+   [3600,"play","takedown","B","punch"],[4500,"play","tap","B","punch"],[4700,"cap","Constrictor from behind… Alicia taps within five seconds"]],end:6300},
  {cid:"chaba",steps:[[200,"cap","Chaba charges in and never takes a single step back."],[700,"play","hit","A","punch"],[1100,"play","hit","A","punch"],[1500,"play","hit","A","elbow"],[1700,"cap","Ladda lets three shots land, backing up until the ropes are at her back…"],
-   [2600,"sp","B","nl_ladda_sp_superman","Superman Punch"],[3900,"play","takedown","B","punch"],[4400,"play","gnp","B","punch"],[4800,"play","gnp","B","punch"],[5200,"play","ko","B","punch"],[5300,"cap","…then uses that same force to drag Chaba to the canvas."]],end:6800}];
+   [2600,"sp","B","nl_ladda_sp_superman","Viper Strike"],[3900,"play","takedown","B","punch"],[4400,"play","gnp","B","punch"],[4800,"play","gnp","B","punch"],[5200,"play","ko","B","punch"],[5300,"cap","…then uses that same force to drag Chaba to the canvas."]],end:6800}];
 Object.assign(REGION,{
   playClose(done){if(G.region){delete G.region.closeDare;delete G.region.closeFace;}const S=rgClose(G),i=S.findIndex(x=>x&&x.cut==="ladda"),a=i<0?S:S.slice(0,i+1),b=i<0?[]:S.slice(i+1),opt={bg:"closing_ceremony",look:"fight"}; /* v1.91.74 (Man): tense faces — the casual art has no shocked/sad face, the ring gear does */
     playScene(a,()=>{if(i<0){done();return;}this.laddaShow(()=>playScene(b,done,opt));},opt);},

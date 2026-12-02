@@ -1150,16 +1150,16 @@ const NL={
   spl:[{img:"nl_rosa_special",def:"เฮอริคานรานา",td:1}],tip:"อึดและทนมาก ชอบทุ่มโชว์คนดู · การ์ดเปิดบ่อย"},
  /* boss: three forms, one per round (Man 18 Nov 2026) — 1 hood: heavy · 2 hood off: fast and sharp · 3 blood mode: the Naka family's sports medicine,
     she punches herself to boil the blood — red skin, red eyes, furious, very fast */
- ladda:{name:"ลดา",nick:"เครื่องจักรสังหารแห่งมวยหญิง",art:"MMA + มวยไทยสมัยใหม่",col:"#3ddc84",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5}/* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
-  shape:{elbow:2,knee:1,clinch:2,iq:2,comp:2},grap:16,sub:16,tdName:["ดับเบิลเลก","จับขาล้ม"],tdSty:["leg","leg"],subName:["รัดคอจากด้านหลัง","กิโยติน"],pfx:{dmg:{elbow:.1},gnp:.15},
-  nlsk:[{id:"nl_ld_double",name:"ดับเบิลเลก",k:"td"},{id:"nl_ld_superman",name:"ซูเปอร์แมนพันช์",k:"atk",w:"punch"},{id:"nl_ld_rnc",name:"รัดคอจากด้านหลัง",k:"sub"}],
-  phases:[{n:1,fst:"power",sprite:"nl_ladda_hood",dmg:1.18,hit:-.01,ini:-1,say:"ลดาดึงฮู้ดลงปิดครึ่งหน้า ยืนนิ่งไม่ขยับ… ทุกหมัดที่ออกมาหนักเหมือนค้อน"},
-   {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"ลดาสะบัดฮู้ดทิ้ง ผมสีเขียวยาวสยายออกมา ตาสองสีวาวขึ้น — ความเร็วเปลี่ยนไปทันที!"},
-   {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"ลดาต่อยหน้าตัวเองสองหมัด — วิชาแพทย์ของนาคากระตุ้นเลือด! ไอสีเขียวชมพูพลุ่งรอบตัว เธอหัวเราะออกมา… โหมดเลือดเดือด!"}],
-  spl:[{img:"nl_ladda_sp_superman",w:"punch",def:"ซูเปอร์แมนพันช์",npc:1,p:.55,ph:1},{img:"nl_ladda_sp_headkick",w:"kick",def:"เฮดคิก",npc:1,p:.55,ph:1},
-   {img:"nl_ladda_sp_spinkick",w:"kick",def:"สปินนิงแบ็กคิก",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"สปินนิงแบ็กฟิสต์",npc:1,p:.55,ph:2},
-   {img:"nl_ladda_sp_bloodfist",w:"punch",def:"หมัดโลหิตนาคา",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodkick",w:"kick",def:"สปินนิงวีลคิก",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodslam",def:"ทุ่มเลือดเดือด",td:1,ph:3},{img:"nl_ladda_sp_awaken",def:"โหมดเลือดเดือด",awaken:1,ph:3}],
-  tip:"เปลี่ยนร่างระหว่างไฟต์ · ยก 1–2 คลุมฮู้ดหนักแน่น · ยก 3–4 ถอดฮู้ดเร็วมาก · ยก 5 โหมดเลือดเดือด"}};
+ ladda:{name:"ลดา",nick:"อสรพิษสีเขียว",art:"MMA + มวยไทยสมัยใหม่",col:"#3ddc84",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5,prey:.06}/* v1.91.284 (Man): plays with her prey — dodges more while the venom does the work */ /* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
+  shape:{elbow:2,knee:1,clinch:2,iq:2,comp:2},grap:16,sub:16,tdName:["ฉกขา","ฉกขาล้ม"],tdSty:["leg","leg"],subName:["รัดเหยื่อ","รัดเหยื่อหน้า"],pfx:{dmg:{elbow:.1},gnp:.15},
+  nlsk:[{id:"nl_ld_double",name:"ฉกขา (Snake Dive)",k:"td"},{id:"nl_ld_superman",name:"ฉกอสรพิษ (Viper Strike)",k:"atk",w:"punch"},{id:"nl_ld_rnc",name:"รัดเหยื่อ (Constrictor)",k:"sub"}],
+  phases:[{n:1,fst:"power",sprite:"nl_ladda_hood",dmg:1.18,hit:-.01,ini:-1,say:"งูขดรอเหยื่อ — ลดาดึงฮู้ดลงปิดครึ่งหน้า ยืนนิ่งไม่ขยับ… ทุกหมัดที่ออกมาหนักเหมือนค้อน"},
+   {n:2,fst:"read",fall:"footwork",sprite:"nl_ladda",dmg:1,hit:.05,ini:3,ev:.04,say:"แผ่แม่เบี้ย — ลดาสะบัดฮู้ดทิ้ง ผมสีเขียวยาวสยายออกมา ตาสองสีวาวขึ้น ความเร็วเปลี่ยนไปทันที!"},
+   {n:3,fst:"pressure",lvUp:1,sprite:"nl_ladda_blood",dmg:1.3,hit:.08,ini:4,ev:.03,self:5,blood:1,say:"ลดาต่อยหน้าตัวเองสองหมัด — วิชาแพทย์ของนาคากระตุ้นเลือด! ไอสีเขียวชมพูพลุ่งรอบตัว ตาข้างชมพูวาวขึ้นข้างเดียว เธอหัวเราะออกมา… Blood Venom!"}],
+  spl:[{img:"nl_ladda_sp_superman",w:"punch",def:"ฉกอสรพิษ",npc:1,p:.55,ph:1},{img:"nl_ladda_sp_headkick",w:"kick",def:"เขี้ยวพิษ",npc:1,p:.55,ph:1},
+   {img:"nl_ladda_sp_spinkick",w:"kick",def:"Naga Slash · หางนาคาฟาด",npc:1,p:.55,ph:2},{img:"nl_ladda_sp_backfist",w:"punch",def:"หางงูสะบัด",npc:1,p:.55,ph:2},
+   {img:"nl_ladda_sp_bloodfist",w:"punch",def:"หมัดพิษ (Toxin Fist)",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodkick",w:"kick",def:"พิษพุ่ง (Venom Rise)",npc:1,p:.6,ph:3},{img:"nl_ladda_sp_bloodslam",def:"นาคารัดกระดูก (Naga Coil)",td:1,ph:3},{img:"nl_ladda_sp_awaken",def:"วิถีนาคา",awaken:1,ph:3}],
+  tip:"เปลี่ยนร่างระหว่างไฟต์ · ยก 1–2 งูขดรอเหยื่อ (คลุมฮู้ด หนักแน่น) · ยก 3–4 แผ่แม่เบี้ย (ถอดฮู้ด เร็วมาก) · ยก 5 Blood Venom · ซ้ำจุดเดิมจนคู่ชกติดพิษ แล้วถอยวนรอให้พิษทำงาน"}};
 const NL_ORDER=["nia","varya","meili","rosa","ladda"];
 /* build (or refresh) a team member sized against `me`: she wins about `p` of 5-round bouts, never above the ceiling `ceil` */
 /* v1.91.78 (Man): the Naka team and the regional champions talk in their own voice after a bout, not the generic NPC lines */
@@ -3610,13 +3610,13 @@ if(typeof G!=="undefined"&&G&&G.region)REGION.flush(G);
 /* v1.91.60 (Man): the closing ceremony's climax is a real cutscene — the hooded Ladda takes the four regional champions apart one by one on the ring (sprites, specials, effects), then the dialogue picks up */
 const RG_SHOW=[
  {cid:"baibua",steps:[[200,"cap","ใบบัวขึ้นเวทีเป็นคนแรก ยกศอกตั้งการ์ดแบบท่าเสา"],[900,"sp","A","baibua_special","ศอกบัวบานกลับหลัง"],[2400,"play","miss","A","elbow"],[2500,"cap","ลดาเอียงหน้าหลบ ศอกเฉียดคางไปไม่กี่มิล"],
-   [3100,"sp","B","nl_ladda_sp_superman","ซูเปอร์แมนพันช์"],[4500,"play","ko","B","punch"],[4600,"cap","ใบบัวล้มลงกลางเวที ไม่ทันได้ยกการ์ด"]],end:6200},
+   [3100,"sp","B","nl_ladda_sp_superman","ฉกอสรพิษ"],[4500,"play","ko","B","punch"],[4600,"cap","ใบบัวล้มลงกลางเวที ไม่ทันได้ยกการ์ด"]],end:6200},
  {cid:"tabtim",steps:[[200,"cap","ทับทิมกระโดดข้ามเชือกเข้ามา ไม่รอให้ใครห้าม"],[800,"sp","A","tabtim_special","เตะกระโดดทับทิมแดง"],[2300,"play","miss","A","kick"],[2400,"cap","ลดาก้าวเข้าใต้ลูกเตะก่อนขาจะเหยียดสุด"],
    [3000,"sp","B","nl_ladda_sp_headkick","เตะก้านคอ"],[4400,"play","ko","B","kick"],[4500,"cap","ทับทิมหมุนกลางอากาศแล้วตกลงไปกองที่มุมเวที"]],end:6000},
  {cid:"alicia",steps:[[200,"cap","อลิเซียตั้งการ์ดสูง ไม่มีกล้องตัวไหนกล้ากดถ่าย"],[800,"sp","A","alicia_special","อัปเปอร์คัตเจ้าหญิง"],[2300,"play","miss","A","punch"],[2700,"play","miss","A","punch"],[3000,"cap","ลดาก้มหลบทุกหมัด แล้วหายไปด้านหลัง"],
-   [3600,"play","takedown","B","punch"],[4500,"play","tap","B","punch"],[4700,"cap","รัดคอจากด้านหลัง… อลิเซียตบพื้นในห้าวินาที"]],end:6300},
+   [3600,"play","takedown","B","punch"],[4500,"play","tap","B","punch"],[4700,"cap","รัดเหยื่อจากด้านหลัง… อลิเซียตบพื้นในห้าวินาที"]],end:6300},
  {cid:"chaba",steps:[[200,"cap","ชบาบุกเข้ามาไม่ถอยเลยสักก้าว"],[700,"play","hit","A","punch"],[1100,"play","hit","A","punch"],[1500,"play","hit","A","elbow"],[1700,"cap","ลดาปล่อยให้โดนสามหมัด ถอยจนหลังติดเชือก…"],
-   [2600,"sp","B","nl_ladda_sp_superman","ซูเปอร์แมนพันช์"],[3900,"play","takedown","B","punch"],[4400,"play","gnp","B","punch"],[4800,"play","gnp","B","punch"],[5200,"play","ko","B","punch"],[5300,"cap","…แล้วใช้แรงนั้นเองดึงชบาลงพื้น"]],end:6800}];
+   [2600,"sp","B","nl_ladda_sp_superman","ฉกอสรพิษ"],[3900,"play","takedown","B","punch"],[4400,"play","gnp","B","punch"],[4800,"play","gnp","B","punch"],[5200,"play","ko","B","punch"],[5300,"cap","…แล้วใช้แรงนั้นเองดึงชบาลงพื้น"]],end:6800}];
 Object.assign(REGION,{
   playClose(done){if(G.region){delete G.region.closeDare;delete G.region.closeFace;}const S=rgClose(G),i=S.findIndex(x=>x&&x.cut==="ladda"),a=i<0?S:S.slice(0,i+1),b=i<0?[]:S.slice(i+1),opt={bg:"closing_ceremony",look:"fight"}; /* v1.91.74 (Man): tense faces — the casual art has no shocked/sad face, the ring gear does */
     playScene(a,()=>{if(i<0){done();return;}this.laddaShow(()=>playScene(b,done,opt));},opt);},
