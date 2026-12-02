@@ -480,9 +480,15 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
    const me=g.F.kati;me.camp='player';const o=nlFighter(g,'ladda',me);if(!o.venom)return 'no venom';liftOpponent(me,23.5,20);let st=0,said=0;
    for(let i=0;i<40;i++){const F=newFight(me,o,{seed:50+i,rounds:5});F.A.tac=aiTac(me,F.rng);F.B.tac=aiTac(o,F.rng);while(!F.over){roundBegin(F);while(!roundDone(F)){const L=fightEx(F);if(L.some(e=>e.ev==='venom'))said++;if(F.A.ven>st)st=F.A.ven;}roundFinish(F);}}
    if(st<2||!said)return 'venom '+st+'/'+said;
-   R.meet.baibua=25;rgAllySync(g);if(!R.ally.baibua||R.ally.baibua.why!=='bond'||R.ally.chaba)return 'ally';
+   R.meet.baibua=25;rgAllySync(g);if(R.ally.baibua)return 'ally before cup';R.champ.north.state='won';rgAllySync(g);if(!R.ally.baibua||R.ally.baibua.why!=='bond'||R.ally.chaba)return 'ally';
    return 'ok venom max '+st+' · logs '+said;}catch(e){return 'ERR '+e.message;}});
   out.push(['Krerk tries to hire Rin (once) · Ladda venom stacks · champion camps become allies',/^ok/.test(r),r]);}
+ /* v1.91.282 (playtest): the underground board redrawn mid-bout keeps that bout's fighter, so "one bout each" holds */
+ {const r=await p.evaluate(()=>{try{const g=newGame({seed:17,diff:'normal',name:'x'});G=g;g.season=6;g.week=20;if(!g.region)regionStart(g);const R=g.region;
+   for(const id of ['kati','mali','rin','ploy','fah']){const f=g.F[id];f.camp='player';f.met=true;}REGION.openFinal(g);const F=R.final;F.live=true;F.cur={};F.line={nia:'kati'};F.inBout='nia';
+   REGION.boardHTML();if(F.line.nia!=='kati')return 'wiped mid-bout';F.cur.nia='L';F.inBout=null;REGION.boardHTML();if(REGION.finalUses(F,'kati')!==1)return 'uses '+REGION.finalUses(F,'kati');
+   return 'ok';}catch(e){return 'ERR '+e.message;}});
+  out.push(['underground final: one bout each holds even if the board redraws mid-bout',/^ok/.test(r),r]);}
  for(const [name,ok,err] of out){console.log(ok?'OK  ':'FAIL',lang,name,err||'');if(!ok)failed++;}for(const e of errors){console.log('PAGE ERROR',lang,e);failed++;}await p.close();}
  await browser.close();process.exit(failed?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
