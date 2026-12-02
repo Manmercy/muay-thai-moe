@@ -985,14 +985,14 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"Khun Krerk hears them out without interrupting, then sets his glass down softly on the table."},
  {n:"npc",who:"Khun Krerk",t:"I respect your decision. But my league must be the strongest, and for people to believe that, they have to see it with their own eyes."},
  {n:"npc",who:"Khun Krerk",t:"Ladda Naka"},
- {n:"nar",show:[{id:"lada",l:"casual",f:"glow"}],t:"A woman in a black hoodie lined with pink rises from a corner table, the hood over half her face, a lock of green hair at her cheek. She walks over with a low laugh in her throat, looking at no one — not her father, not anyone."},
+ {n:"nar",show:[{id:"lada",l:"casual",f:"glow"}],t:"A woman in a black hoodie lined with pink gets up from a corner table, the hood covering half her face, a lock of green hair at her cheek. She walks over humming, smiling wide at every table she passes like she's at a temple fair, and never once looks at her father."},
  /* v1.91.285 (Man): someone has to know who she is — Rin, the camp's data girl, recognises her from the international circuit */
  ...(rin?[{n:"rin",f:"surprised",l:"fight",t:"Green hair, two-coloured eyes… no doubt about it. The Green Viper."},
   {n:"rin",f:"surprised",l:"fight",t:"An international-level women's MMA fighter, near the top of the world rankings in her division. Three years on foreign stages, and not one opponent has lasted the full round… the scene calls her the killing machine."},
   {n:"rin",f:"sad",l:"fight",t:"Nobody ever knew where she came from… I never thought she'd be Krerk's daughter."}]
   :[{n:"coach",t:"The Green Viper… a world-class MMA fighter nobody knew the origin of. So she's Krerk's daughter."}]),
  {n:"npc",who:"Khun Krerk",t:"Handle it."},
- {n:"lada",f:"angry",l:"casual",t:"Come up, all four at once… one at a time ends too fast. Boring."},
+ {n:"lada",f:"angry",l:"casual",t:"All four of you at once, come on. One at a time ends too fast, it's no fun… I wonder whose blood is the prettiest colour."},
  fah?{n:"fah",f:"surprised",l:"fight",t:"Wait! This is a party!"}:{n:"coach",t:"Wait! This is a party."},
  rin?{n:"rin",f:"surprised",l:"fight",t:"Manager, don't let them go up… No referee, no doctor."}:{n:"coach",t:"Don't go up! No referee, no doctor."},
  {n:"nar",show:[],t:"Too late. The four champions look at each other — none of them will gang up on one woman. Baibua kicks off her shoes and slips through the ropes before anyone else.",cut:"ladda"},
@@ -1003,8 +1003,8 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
     {n:"baibua",f:"sad",l:"fight",t:"…I can still stand… I can."}]},
    {t:"Step up and stand in front of Ladda",fx:G2=>{rgMeet(G2,"chaba",3);for(const c of ["baibua","tabtim","alicia"])rgMeet(G2,c,1);R.closeFace=1;},then:[
     {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"You step up between Ladda and Chaba. Ladda turns to look at you — one eye pink, one blue, perfectly still — but the corner of her mouth is still smiling."},
-    {n:"lada",f:"angry",l:"casual",t:"You're not a fighter… one punch and you'd break."},
-    {n:"lada",f:"angry",l:"casual",t:"But you don't back off… What's your name? Not that I care. Just asking."},
+    {n:"lada",f:"angry",l:"casual",t:"Oh, you're not a fighter… you're so skinny, one punch and you'd snap."},
+    {n:"lada",f:"angry",l:"casual",t:"But you didn't back off either… that's cute. What's your name? I'll remember it."},
     {n:"chaba",f:"sad",l:"fight",t:"…Don't. I can get up myself."}]},
    ...(fah?[{t:"Grab Fah's arm and keep her off the ring",fx:G2=>{add(G2,"fah","trust",3);for(const c of ["baibua","tabtim","alicia","chaba"])rgMeet(G2,c,1);},then:[
     {n:"fah",f:"angry",l:"fight",t:"Let go of Fah! Fah's going up there to hit her—"},
@@ -1017,7 +1017,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
    {t:"(Say nothing. Turn and lead the champions off the ring.)",then:[{n:"nar",show:[],t:"You turn your back on Mr. Krerk. The hall stays silent except for the footsteps of the Sirichai camp going down the steps."}]}]},
  rin?{n:"rin",f:"angry",l:"fight",t:"If they'd signed, clause 14.3 would make every move they've ever thrown Naka's… Ladda wouldn't have to guess a single punch."}:{n:"coach",t:"If they'd signed, every move they've ever thrown would belong to Naka. Ladda wouldn't have to guess a single punch."},
  {n:"alicia",f:"sad",l:"fight",t:rin?"If Rin and your camp hadn't read that contract for me… I'd be standing next to him by now.":"If it weren't for your camp… I'd be standing next to him by now."},
- {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"Ladda pulls her hood up and follows her father without stopping, but says something quietly as she passes you."},
+ {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"Ladda pulls her hood over her head, and the smile vanishes like someone flipped a switch. As she passes you, her blue eye looks down, and she speaks so quietly you can barely hear."},
  {n:"lada",f:"sad",l:"casual",t:"…Not that I'm interested. I just want to know what your camp has, that made them refuse to sign."},
  fah?{n:"fah",f:"surprised",l:"fight",t:"That's… modern Muay Thai, like mine. But she laughed when she bled… what's even left inside her?"}:{n:"coach",t:"That's not just Muay Thai… that's everything combined"},
  {n:"pailin",f:"sad",t:"Manager… I've known Khun Krerk for twenty years. May I tell you something?"},
@@ -1051,7 +1051,7 @@ const NL_SAY={
    win:"Did you see my leg? You didn't, did you?",lose:"…Who taught you to come in that close? That's not fair."},
  rosa:{first:"¡Hola, cariño! Corazón Rosa is here! Tonight you fly for the first time in your life.",again:"¡Otra vez! The crowd loves you, you fall so beautifully.",
    win:"¡Olé! Prettiest fall in the whole warehouse!",lose:"…Wow. You knocked my mask crooked. Nobody's ever done that."},
- ladda:{first:"Come on… hit hard. I can't feel the soft ones.",again:"Last time you breathed off-rhythm in round three. I remember… Back to give me another fun night?",win:null,lose:null}};
+ ladda:{first:"You're here! I've been waiting forever… I'm going to hit the same spot over and over, nice and slow, until you can't move. No rush. We've got five whole rounds.",again:"You came back! I'm so happy! Last time you breathed off-beat in round three, I remember… this time I'll play with you longer.",win:null,lose:null}};
 function rgFinalIntro(G){const R=G.region,F=R.final;return [
  {n:"nar",bg:"naka_underground",t:F.tries?"The same warehouse by Khlong Toei port, as dim as last time. The same small crowd stands silent in the shadows":"An old warehouse by Khlong Toei port. Dim lights, the smell of sour syrup drifting from old tanks. In the middle, a ring with black ropes and soft MMA-style mats on the floor"},
  {n:"npc",who:"Khun Krerk",t:F.tries?"Back again, I see. I like that kind of stubbornness":"Welcome. No cameras, no press, no prize money. Just one question"},
@@ -1072,8 +1072,8 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  {n:"npc",who:NL.rosa.name,t:"¡Hasta luego! The crowd was a little small tonight. My real mask is still in my bag."},
  {n:"npc",who:"Khun Krerk",t:"My team fought by the rules I drew for them. Tonight I only wanted to know what your camp has... now I know."},
  {n:"npc",who:"Khun Krerk",t:"Next time, there are no rules of mine. I'll see you on the international stage."},
- ...(beatLadda?[{n:"nar",show:[{id:"lada",l:"casual"}],t:"Ladda rises slowly from the mat and licks the blood from the corner of her mouth"},{n:"lada",l:"casual",t:"…That was fun. Hit harder next time."}]
-  :[{n:"lada",l:"casual",t:"You beat the team. You haven't beaten me yet"}]),
+ ...(beatLadda?[{n:"nar",show:[{id:"lada",l:"casual"}],t:"Ladda rises slowly from the mat and licks the blood from the corner of her mouth"},{n:"lada",l:"casual",t:"Ha… that hurts. That was the most fun ever! Next time hit me even harder, okay? Promise."}]
+  :[{n:"lada",l:"casual",t:"You beat the team? Wow, good for you… but you haven't beaten me yet. Come back again, okay?"}]),
  {n:"nar",show:[{id:"lada",l:"casual"}],t:`Before following her father out, Ladda stops and looks ${looked} One beat too long. Then she pulls the hood back over her head`},
  /* v1.91.124 (Man): Fah calls her out — the first time anyone asks Ladda what she chose */
  ...rgIf(fah,[
@@ -1081,10 +1081,11 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
   {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"Ladda stops walking, but doesn't turn around."},
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"You fight that well, but all night you never once looked at your father... are you just a machine? Why do you obey him like that?"},
   {n:"npc",who:"Khun Krerk",t:"Ladda. Let's go."},
-  {n:"lada",f:"angry",l:"casual",with:"fah",t:"Ha… a machine? Sure. Machines don't have to answer questions."},
+  {n:"lada",f:"angry",l:"casual",with:"fah",t:"A machine? Haha, sure, that's a cute name… machines don't have to answer questions."},
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"Fah doesn't even have parents to obey. They left when Fah was little... but at least every fight Fah fights, Fah chose!"},
-  {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"Ladda falters half a step. Her hand, gripping the edge of her hood, slowly loosens."},
+  {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"Ladda stops half a step. The laughter goes quiet, and the hand gripping the edge of her hood slowly loosens. For a moment her blue eye wavers, as if someone else were looking out."},
   {n:"lada",f:"sad",l:"casual",with:"fah",t:"...No one has ever asked me what I chose."},
+  {n:"nar",show:[{id:"lada",l:"casual"}],t:"Then the pink eye lights up again. Ladda grins as wide as before and waves at Fah like they just finished playing."},
   {n:"nar",show:[{id:"npc:krerk"}],t:"Mr. Krerk looks at his daughter from the second-floor balcony with an expression no one in the warehouse has seen before, then turns and leaves first."},
   {n:"nar",show:[{id:"fah",l:"casual"}],t:"Ladda follows her father out without another word. The warehouse's steel door slides shut."},
   {n:"fah",f:"pout",l:"casual",t:"...Hey. Did Fah say too much?",choice:[
@@ -1097,7 +1098,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  /* v1.91.124 (Man): the hook — the back seat of the black car */
  {n:"nar",bg:"night_central",show:[],t:"The Naka family's black car pulls away from the Khlong Toei docks, city lights sliding across the back-seat window."},
  {n:"npc",who:"Khun Krerk",t:"You lost the rhythm twice tonight. Tomorrow the doctor will add hours to your training."},
- {n:"nar",t:"Ladda doesn't answer. She pushes back her hood and looks at her reflection in the window longer than on any other night."},
+ {n:"nar",t:"Ladda doesn't answer, doesn't smile. She pushes her hood back and looks at her reflection in the glass longer than any other night. In the reflection, her blue eye looks like the eye of a child who never grew up."},
  ...(fah?[{n:"nar",t:"The silver-haired girl's voice keeps ringing in her head: \"Fah chose!\""}]:[]),
  {n:"coach",bg:"camp",show:[],t:"Let's go home. Five a.m. tomorrow, same as always"},
  ...(fah?[{n:"nar",bg:"camp_night",t:"Late that night, Fah sits under the dorm light drawing her fiftieth-something tiger. In the corner of the page, a small green snake lies coiled — one eye pink, one eye blue."},
@@ -1105,7 +1106,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
 function rgFinalLose(G,w,l){return [
  {n:"nar",bg:"naka_underground",t:`Five bouts done. Sirichai ${w} – ${l} Naka League`},
  {n:"npc",who:"Khun Krerk",t:"It's all right. The door is still open. Come back whenever you like"},
- {n:"lada",l:"casual",t:"…That's all? It doesn't even hurt yet."},
+ {n:"lada",l:"casual",t:"That's it…? It doesn't even hurt yet. What a shame."},
  {n:"coach",t:"Get hurt, remember it, and come back"}];}
 /* v1.91.23 (Man): the week after the underground final — Tiger Boss comes without an envelope (once per save) */
 function rgTiger(G){const kati=rgIn(G,"kati"),ploy=rgIn(G,"ploy");return [
@@ -2647,7 +2648,7 @@ The door is open every night. Send your fighters.
     G.bookings.push(b);save();
     const S=NL_SAY[k],spk=t=>k==="ladda"?{n:"lada",l:"fight",f:"angry",t}:{n:"npc",who:NL[k].name,t},
       after=()=>{const res=F.cur[k],t=S&&(res==="W"?S.lose:res==="L"?S.win:null);const fin=()=>{UI.modal={type:"rgfline"};render();};
-        if(t)playScene([spk(t)],fin,{bg:"naka_underground",look:"fight"});else if(k==="ladda"&&res==="L")playScene([{n:"nar",t:"Ladda walks back to her corner licking the cut on her knuckle, never once looking back."}],fin,{bg:"naka_underground",look:"fight"});else fin();};
+        if(t)playScene([spk(t)],fin,{bg:"naka_underground",look:"fight"});else if(k==="ladda"&&res==="L")playScene([{n:"nar",t:"Ladda walks back to her corner licking the blood off her knuckles, humming, then turns and waves at the Sirichai side like she just finished a game."}],fin,{bg:"naka_underground",look:"fight"});else fin();};
     F.inBout=k;const go=()=>openFight(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id);me.injury=keep.injury;me.fatigue=keep.fatigue;this.flush(G);
       if(!F.cur[k])F.cur[k]="L";F.inBout=null;save();after();});
     if(S)playScene([{...spk(F.tries?S.again:S.first),...(k==="ladda"?{f:"beckon"}:{})}],go,{bg:"naka_underground",look:"fight"});else go();},

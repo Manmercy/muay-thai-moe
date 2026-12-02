@@ -31450,5 +31450,20 @@
  " คน)</button><span class=\"meta\">ใช้โปรแกรมที่ตั้งไว้ · ข้ามมินิเกมซ้อม</span></div>": ")</button><span class=\"meta\">Uses each fighter's set programme · skips the drill mini-game</span></div>",
  "<div class=\"rt-top\"><button class=\"btn sm gold\" data-act=\"tlockall\">ยืนยันทั้งหมด (": "<div class=\"rt-top\"><button class=\"btn sm gold\" data-act=\"tlockall\">Confirm all (",
  "หางงูหวด": "Serpent Spin",
- "พญานาคฉก (Naga Fang)": "Naga Fang"
+ "พญานาคฉก (Naga Fang)": "Naga Fang",
+ "ลดาเดินกลับมุมพลางเลียเลือดที่ข้อนิ้ว ฮัมเพลงเบา ๆ แล้วหันมาโบกมือให้ฝั่งศิริชัยเหมือนเพิ่งเล่นเกมเสร็จ": "Ladda walks back to her corner licking the blood off her knuckles, humming, then turns and waves at the Sirichai side like she just finished a game.",
+ "แค่นี้เองเหรอ… ยังไม่เจ็บเลย เสียดายจัง": "That's it…? It doesn't even hurt yet. What a shame.",
+ "ลดาไม่ตอบ ไม่ยิ้ม เธอเปิดฮู้ดออก มองเงาตัวเองในกระจกนานกว่าทุกคืน ในเงาสะท้อน ตาข้างฟ้าดูเหมือนตาของเด็กที่ยังไม่โต": "Ladda doesn't answer, doesn't smile. She pushes her hood back and looks at her reflection in the glass longer than any other night. In the reflection, her blue eye looks like the eye of a child who never grew up.",
+ "แล้วตาข้างชมพูก็วาวขึ้นอีกครั้ง ลดายิ้มกว้างเหมือนเดิม โบกมือให้ฟ้าเหมือนเพิ่งเลิกเล่นกันเสร็จ": "Then the pink eye lights up again. Ladda grins as wide as before and waves at Fah like they just finished playing.",
+ "ลดาชะงักครึ่งก้าว เสียงหัวเราะเงียบลง มือที่กำขอบฮู้ดค่อย ๆ คลายออก ตาข้างฟ้าไหวไปครู่หนึ่ง เหมือนมีใครอีกคนมองออกมา": "Ladda stops half a step. The laughter goes quiet, and the hand gripping the edge of her hood slowly loosens. For a moment her blue eye wavers, as if someone else were looking out.",
+ "เครื่องจักรเหรอ ฮ่า ๆ ก็ได้นะ ชื่อน่ารักดี… เครื่องจักรไม่ต้องตอบคำถามหรอก": "A machine? Haha, sure, that's a cute name… machines don't have to answer questions.",
+ "ชนะทีมแล้วเหรอ เก่งจัง… แต่ยังไม่ได้ชนะฉันนะ กลับมาอีกน้า": "You beat the team? Wow, good for you… but you haven't beaten me yet. Come back again, okay?",
+ "ฮ่า… เจ็บจัง สนุกที่สุดเลย! ครั้งหน้าตีให้แรงกว่านี้อีกนะ สัญญาสิ": "Ha… that hurts. That was the most fun ever! Next time hit me even harder, okay? Promise.",
+ "กลับมาอีกแล้ว ดีใจจัง! ครั้งที่แล้วเธอหายใจผิดจังหวะตอนยกสาม ฉันจำได้นะ… รอบนี้ฉันจะเล่นให้นานกว่าเดิม": "You came back! I'm so happy! Last time you breathed off-beat in round three, I remember… this time I'll play with you longer.",
+ "มาแล้ว! ฉันรอตั้งนาน… เดี๋ยวฉันจะตีตรงเดิมซ้ำ ๆ นะ ช้า ๆ จนเธอขยับไม่ได้ ไม่ต้องรีบหรอก เรามีตั้งห้ายก": "You're here! I've been waiting forever… I'm going to hit the same spot over and over, nice and slow, until you can't move. No rush. We've got five whole rounds.",
+ "ลดาดึงฮู้ดคลุมหัว รอยยิ้มหายไปจากหน้าเหมือนมีคนปิดสวิตช์ ตอนเดินสวนคุณ ตาข้างฟ้ามองต่ำ แล้วพูดเสียงเบาจนแทบไม่ได้ยิน": "Ladda pulls her hood over her head, and the smile vanishes like someone flipped a switch. As she passes you, her blue eye looks down, and she speaks so quietly you can barely hear.",
+ "แต่ไม่ถอยด้วย… น่ารักจัง ชื่ออะไรเหรอ ฉันจะจำไว้นะ": "But you didn't back off either… that's cute. What's your name? I'll remember it.",
+ "อ้าว คุณไม่ใช่นักมวยนี่นา… ตัวบางแค่นี้ ต่อยทีเดียวก็หักแล้วมั้ง": "Oh, you're not a fighter… you're so skinny, one punch and you'd snap.",
+ "ขึ้นมาพร้อมกันสี่คนเลยนะ ทีละคนมันจบเร็วไป ไม่สนุกเลย… เลือดใครสีสวยสุดน้า": "All four of you at once, come on. One at a time ends too fast, it's no fun… I wonder whose blood is the prettiest colour.",
+ "ผู้หญิงใส่ฮู้ดดำซับในสีชมพูลุกจากโต๊ะมุมห้อง ฮู้ดคลุมครึ่งหน้า ปอยผมสีเขียวโผล่ข้างแก้ม เธอเดินมาพลางฮัมเพลง ยิ้มกว้างให้ทุกโต๊ะที่เดินผ่าน เหมือนมาเที่ยวงานวัด ไม่มองพ่อเลยสักครั้ง": "A woman in a black hoodie lined with pink gets up from a corner table, the hood covering half her face, a lock of green hair at her cheek. She walks over humming, smiling wide at every table she passes like she's at a temple fair, and never once looks at her father."
 }
