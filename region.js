@@ -3778,6 +3778,40 @@ RG_CHAT.chaba.push({id:"cb_cling",x:[
 {const P=RG_POST.south,P0="ผู้จัดการ\n\nบอกนาคาแล้ว ให้ถอดโฆษณาที่ใช้เรื่องพี่ชาย\n\nเขาถอดแล้ว\n\nพี่ชายฝากขอบคุณค่ายศิริชัย บอกว่าวันที่นั่งรถเข็นดูข้างเวที เป็นวันที่ดีที่สุดตั้งแต่เรือคว่ำ\n\nถ้วยอยู่กับผู้จัดการแล้ว ดูแลด้วย\n\n— ชบา";RG_POST.south=G=>(G.flags&&G.flags.chabaMali)?P:P0;}
 {const _s=RG_TRIPX.suphan.steps,M=[["นี่สัญญานาคาลีกฉบับร่าง ผู้จัดการส่วนตัวฉันบอกว่าดีมาก ให้เซ็นภายในสัปดาห์นี้ เธออ่านสัญญาเก่งใช่ไหม ช่วยดูให้หน่อย","นี่สัญญานาคาลีกฉบับร่าง ฝ่ายการตลาดนาคาส่งมาถึงห้องเอง บอกว่าดีมาก ให้เซ็นภายในสัปดาห์นี้ เธออ่านสัญญาเก่งใช่ไหม ช่วยดูให้หน่อย"],["…สามสิบเปอร์เซ็นต์ สิบปี ตลอดไป ผู้จัดการของฉันบอกว่ามัน \"มาตรฐานวงการ\"","…สามสิบเปอร์เซ็นต์ สิบปี ตลอดไป คุณกฤตเคยบอกว่ามัน \"มาตรฐานวงการ\""],["สัญญานาคาลีกค่ะ ผู้จัดการส่วนตัวบอกให้เซ็นภายในสัปดาห์นี้ …คุณช่วยอ่านข้อ 14.3 ให้ฟังหน่อยได้ไหม ฉันอ่านแล้วมือสั่น","สัญญานาคาลีกค่ะ ฝ่ายการตลาดนาคาบอกให้เซ็นภายในสัปดาห์นี้ …คุณช่วยอ่านข้อ 14.3 ให้ฟังหน่อยได้ไหม ฉันอ่านแล้วมือสั่น"]];
  RG_TRIPX.suphan.steps=G=>{const S=_s(G);if(!rgKritOut(G))return S;return S.map(x=>{if(!x||typeof x.t!=="string")return x;for(const [a,b] of M)if(x.t===a)return {...x,t:b};return x;});};}
+/* v1.91.278 (Man): every champion joins with her knot untied — if the player missed Tabtim's or Chaba's key scene on the road,
+   a short version plays the night she moves in (never locks the join, never repeats for players who saw the full scene) */
+function rgJoinMend(G,cid){const F=G.flags||(G.flags={}),S=[];
+  if(cid==="tabtim"){
+    if(F.ttJab&&!F.ployKorat&&!F.ttMend&&rgIn(G,"ploy"))S.push(
+      {n:"nar",t:"คืนแรก ทับทิมยืนหน้าห้องพลอยอยู่นาน ยกมือจะเคาะแล้วก็ลดลงสามรอบ"},
+      {n:"tabtim",f:"flustered",l:"casual",with:"ploy",t:"พลอย… ที่ทับทิมถามบนรถวันนั้น ว่าหมัดโคราชยังแท้อยู่บ่ ทับทิมขอถอนเด้อ ถามผิดคนแท้ ๆ"},
+      {n:"ploy",f:"pout",l:"casual",with:"tabtim",t:"…ถอนไม่ได้หรอก ถามไปแล้ว"},
+      {n:"ploy",f:"happy",l:"casual",with:"tabtim",t:"พรุ่งนี้หกโมง มาถือเป้าให้ฉัน แล้วจะรู้คำตอบเอง"},
+      {n:"nar",t:"เช้าวันรุ่งขึ้น ทั้งค่ายตื่นเพราะเสียงหมัดดังสนั่น ตามด้วยเสียงทับทิมร้องลั่น \"ของแท้เด้อ! ของแท้แท้ ๆ!\""},
+      {fx:G2=>{G2.flags.ttMend=1;add(G2,"ploy","bond",1);}});
+    if(!F.ttFah&&rgIn(G,"fah"))S.push(
+      {n:"nar",t:"มื้อเย็นแรก ทับทิมวางครกส้มตำกลางโต๊ะ \"พริกสามสิบเม็ด ใครกล้า\""},
+      {n:"fah",f:"happy",l:"casual",t:"สามสิบเหรอ ฟ้ากินสี่สิบยังไหว! เอามา!"},
+      {n:"nar",t:"สิบนาทีต่อมา สองคนน้ำตาไหลพราก แต่ไม่มีใครยอมวางช้อนก่อน"},
+      {n:"tabtim",f:"happy",l:"casual",with:"fah",t:"ฮ่า ๆ คนปากแข็งแต่ใจสู้แบบนี้ ทับทิมนับเป็นเพื่อนเด้อ"},
+      {n:"fah",f:"flustered",l:"casual",with:"tabtim",t:"ฟ้าไม่ได้ร้องไห้! …แต่เป็นเพื่อนก็ได้ พี่ทับทิมพูดตรงดี"},
+      {fx:G2=>{G2.flags.ttFah=1;add(G2,"fah","bond",1);}});}
+  if(cid==="chaba"&&!F.chabaMali&&rgIn(G,"mali")){
+    if(!F.cbQuit)S.push({n:"mali",f:"surprised",l:"casual",with:"chaba",t:"เดี๋ยวนะ… พี่ชบา? พี่ชบาข้างบ้านที่ไชยาใช่ไหมคะ!"},{n:"chaba",f:"flustered",l:"casual",with:"mali",t:"…จำได้ด้วย"});
+    S.push({n:"nar",t:"ตอนช่วยยกเป้ขึ้นห้อง มะลิเห็นซองจดหมายปึกหนึ่งมัดหนังยางไว้ในกระเป๋าข้างของชบา จ่าหน้าถึงมะลิทุกซอง"},
+      {n:"chaba",f:"flustered",l:"casual",with:"mali",t:"…สิบเอ็ดฉบับ เขียนตั้งแต่ย้ายไปภูเก็ต ไม่เคยส่ง"});
+    if(F.cbQuit)S.push({n:"chaba",f:"sad",l:"casual",with:"mali",t:"ที่บอกให้เลิกชก… เพราะเห็นพี่ชายบนรถเข็นทุกวัน ไม่ใช่เพราะมะลิไม่เก่ง"});
+    S.push({n:"mali",f:"sad",l:"casual",with:"chaba",t:"ตอนพี่หายไป มะลิรอพี่อยู่หน้าบ้านทุกเย็นเลยนะคะ"},
+      {n:"chaba",f:"sad",l:"casual",with:"mali",t:"…รู้ ขอโทษ"},
+      {n:"nar",t:"มะลิกอดปึกจดหมายไว้แน่น แล้วกอดชบาทับอีกที ชบายืนนิ่งอยู่พักหนึ่ง ก่อนยกมือลูบหัวมะลิสองที"},
+      {n:"chaba",f:"happy",l:"casual",with:"mali",t:"…ขี้แยเท่าเดิม"},
+      {fx:G2=>{G2.flags.chabaMali=1;add(G2,"mali","bond",2);}});}
+  return S;}
+{const _j=REGION.joinSteps;REGION.joinSteps=function(G,cid){const S=_j.call(this,G,cid),M=rgJoinMend(G,cid);if(!M.length)return S;
+  const i=S.findIndex(x=>x&&x.t==="สัปดาห์นี้ ค่ายศิริชัยมีสมาชิกใหม่"),J=RG_JOIN[cid],k=i<0?S.length:i+1+((J&&J.arrive)||[]).length;S.splice(k,0,...M);return S;};}
+/* her letter no longer assumes she and Mali are already talking */
+{const J=RG_JOIN.chaba,L=J.letter;Object.defineProperty(J,"letter",{configurable:true,get(){const g=typeof G!=="undefined"?G:null;
+  if(!g||(g.flags&&g.flags.chabaMali))return L;return L.replace("มะลิว่าห้องข้าง ๆ ยังว่าง",rgIn(g,"mali")?"ได้ยินว่าห้องข้างมะลิยังว่าง":"ได้ยินว่าค่ายยังมีห้องว่าง");}});}
 
 /* v1.91.235 (Man): the four regional champions get as much to say as the five heroines — twenty more chats each, two more heart
    scenes (closeness 30 and 85, around the 40/55/70 ones), seven chapters of their own (a lover, or a close friend at 60, while

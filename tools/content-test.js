@@ -461,6 +461,18 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
    for(const f of RG_DATEP.chaba)n+=walk(f(g));const c=RG_CHAT.chaba.find(t=>t.id==='cb_cling');if(!c||c.x.some(x=>x[1].length!==3))return 'chat';
    const R2={};R2.n=n;return 'ok '+n;}catch(e){return 'ERR '+e.message+' '+(e.stack||'').split('\n')[1];}});
   out.push(['champion edges: Alicia clip arc, Baibua vs Naka crew, Tabtim×Fah, Nil, Chaba',/^ok/.test(r),r]);}
+ /* v1.91.278 (Man): a champion who joins with her knot still tied gets the short mending scene at move-in, once */
+ {const r=await p.evaluate(()=>{try{const g=newGame({seed:11,diff:'normal',name:'x'});G=g;g.season=6;g.week=20;if(!g.region)regionStart(g);
+   for(const id of ['mali','ploy','fah']){const f=g.F[id];if(f){f.camp='player';f.met=true;}}g.flags=g.flags||{};
+   const run=L=>{for(const x of L)if(x&&x.fx&&!x.n)x.fx(g);return L;};
+   const base=REGION.joinSteps(g,'chaba').length;g.flags.chabaMali=1;const done=REGION.joinSteps(g,'chaba').length;delete g.flags.chabaMali;
+   if(base-done<7)return 'chaba mend '+(base-done);if(!/ได้ยินว่าห้องข้างมะลิยังว่าง/.test(RG_JOIN.chaba.letter))return 'letter';
+   run(REGION.joinSteps(g,'chaba'));if(!g.flags.chabaMali||REGION.joinSteps(g,'chaba').length!==done)return 'chaba once';
+   g.flags.ttJab=1;const t0=REGION.joinSteps(g,'tabtim');if(!t0.some(x=>x.n==='ploy'&&/ถือเป้า/.test(x.t||''))||!t0.some(x=>x.n==='fah'))return 'tabtim mend';
+   run(t0);const t1=REGION.joinSteps(g,'tabtim');if(t1.some(x=>/ถือเป้าให้ฉัน|สามสิบเม็ด/.test(x.t||'')))return 'tabtim once';
+   const k=t0.findIndex(x=>x.t==='สัปดาห์นี้ ค่ายศิริชัยมีสมาชิกใหม่');if(k<0)return 'anchor';
+   return 'ok '+(t0.length-t1.length);}catch(e){return 'ERR '+e.message;}});
+  out.push(['champions join with their knot untied (Tabtim/Ploy, Tabtim/Fah, Chaba/Mali mending at move-in)',/^ok/.test(r),r]);}
  for(const [name,ok,err] of out){console.log(ok?'OK  ':'FAIL',lang,name,err||'');if(!ok)failed++;}for(const e of errors){console.log('PAGE ERROR',lang,e);failed++;}await p.close();}
  await browser.close();process.exit(failed?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

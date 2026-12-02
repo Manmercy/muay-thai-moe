@@ -3540,3 +3540,37 @@ RG_CHAT.chaba.push({id:"cb_cling",x:[
 {const P=RG_POST.south,P0="Manager,\n\nTold Naka to take down the ad that used my brother's story.\n\nThey took it down.\n\nMy brother says thank you to Sirichai Camp. He says the day he watched from his wheelchair by the ring was the best day since the boat.\n\nThe cup is yours now. Look after it.\n\n— Chaba";RG_POST.south=G=>(G.flags&&G.flags.chabaMali)?P:P0;}
 {const _s=RG_TRIPX.suphan.steps,M=[["This is the draft Naka League contract. My personal manager says it's great and wants me to sign this week. You're good at reading contracts, right? Please take a look.","This is the draft Naka League contract. Naka's marketing team brought it to my room themselves, said it's great, sign within the week. You're good at reading contracts, right? Please look it over."],["…Thirty percent, ten years, forever. My manager called it \"industry standard\".","…Thirty percent, ten years, forever. Mr. Krit used to call it \"industry standard\"."],["The Naka League contract. My personal manager says to sign it this week. …Could you read clause 14.3 to me? My hands shake when I read it.","It's the Naka League contract. Naka's marketing team says to sign within the week… could you read clause 14.3 to me? My hands shake when I read it."]];
  RG_TRIPX.suphan.steps=G=>{const S=_s(G);if(!rgKritOut(G))return S;return S.map(x=>{if(!x||typeof x.t!=="string")return x;for(const [a,b] of M)if(x.t===a)return {...x,t:b};return x;});};}
+/* v1.91.278 (Man): every champion joins with her knot untied — if the player missed Tabtim's or Chaba's key scene on the road,
+   a short version plays the night she moves in (never locks the join, never repeats for players who saw the full scene) */
+function rgJoinMend(G,cid){const F=G.flags||(G.flags={}),S=[];
+  if(cid==="tabtim"){
+    if(F.ttJab&&!F.ployKorat&&!F.ttMend&&rgIn(G,"ploy"))S.push(
+      {n:"nar",t:"Her first night, Tabtim stands outside Ploy's door a long time, raising her hand to knock and lowering it three times."},
+      {n:"tabtim",f:"flustered",l:"casual",with:"ploy",t:"Ploy… that question in the car, whether your Korat punch is still the real thing. I take it back. I asked the wrong person."},
+      {n:"ploy",f:"pout",l:"casual",with:"tabtim",t:"…You can't take it back. You already asked."},
+      {n:"ploy",f:"happy",l:"casual",with:"tabtim",t:"Six tomorrow morning. Hold the pads for me and you'll have your answer."},
+      {n:"nar",t:"Next morning the whole camp wakes to one thunderous punch, then Tabtim shouting, \"The real thing! The real real thing!\""},
+      {fx:G2=>{G2.flags.ttMend=1;add(G2,"ploy","bond",1);}});
+    if(!F.ttFah&&rgIn(G,"fah"))S.push(
+      {n:"nar",t:"At her first dinner, Tabtim sets a mortar of som tam in the middle of the table. \"Thirty chillies. Who's brave enough?\""},
+      {n:"fah",f:"happy",l:"casual",t:"Thirty? Fah can handle forty! Bring it!"},
+      {n:"nar",t:"Ten minutes later both of them are streaming tears, and neither will put her spoon down first."},
+      {n:"tabtim",f:"happy",l:"casual",with:"fah",t:"Ha ha, stubborn mouth, fighting heart. That makes you my friend!"},
+      {n:"fah",f:"flustered",l:"casual",with:"tabtim",t:"I'm not crying! …But fine, we can be friends. You say things straight."},
+      {fx:G2=>{G2.flags.ttFah=1;add(G2,"fah","bond",1);}});}
+  if(cid==="chaba"&&!F.chabaMali&&rgIn(G,"mali")){
+    if(!F.cbQuit)S.push({n:"mali",f:"surprised",l:"casual",with:"chaba",t:"Wait… Chaba? Chaba from next door in Chaiya!?"},{n:"chaba",f:"flustered",l:"casual",with:"mali",t:"…You remember."});
+    S.push({n:"nar",t:"Carrying Chaba's pack up to her room, Mali spots a bundle of envelopes held by a rubber band in the side pocket. Every one is addressed to Mali."},
+      {n:"chaba",f:"flustered",l:"casual",with:"mali",t:"…Eleven. Wrote them since moving to Phuket. Never sent one."});
+    if(F.cbQuit)S.push({n:"chaba",f:"sad",l:"casual",with:"mali",t:"Telling you to quit… it's because I see my brother in his wheelchair every day. Not because you're not good."});
+    S.push({n:"mali",f:"sad",l:"casual",with:"chaba",t:"When you disappeared, I waited in front of the house every evening."},
+      {n:"chaba",f:"sad",l:"casual",with:"mali",t:"…I know. Sorry."},
+      {n:"nar",t:"Mali hugs the bundle of letters tight, then hugs Chaba on top of it. Chaba stands still for a moment, then pats Mali's head twice."},
+      {n:"chaba",f:"happy",l:"casual",with:"mali",t:"…Still a crybaby."},
+      {fx:G2=>{G2.flags.chabaMali=1;add(G2,"mali","bond",2);}});}
+  return S;}
+{const _j=REGION.joinSteps;REGION.joinSteps=function(G,cid){const S=_j.call(this,G,cid),M=rgJoinMend(G,cid);if(!M.length)return S;
+  const i=S.findIndex(x=>x&&x.t==="This week, Sirichai Camp has a new member"),J=RG_JOIN[cid],k=i<0?S.length:i+1+((J&&J.arrive)||[]).length;S.splice(k,0,...M);return S;};}
+/* her letter no longer assumes she and Mali are already talking */
+{const J=RG_JOIN.chaba,L=J.letter;Object.defineProperty(J,"letter",{configurable:true,get(){const g=typeof G!=="undefined"?G:null;
+  if(!g||(g.flags&&g.flags.chabaMali))return L;return L.replace("Mali says the room next to hers is still free",rgIn(g,"mali")?"Heard the room next to Mali's is still free":"Heard the camp still has a room free");}});}
