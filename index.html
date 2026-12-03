@@ -3412,6 +3412,18 @@ li.goldt,p.goldt,div.goldt{white-space:normal}
 
 /* v1.91.299 region pixel icons */
 .rgpx{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:5px}.rgpx .pxi{width:100%;height:100%}.rg-ncard .rgpx{width:22px;height:28px;margin:0}h2 .rgpx,h3 .rgpx{width:20px;height:20px}.btn.big .rgpx{width:20px;height:20px}
+/* v1.91.303 (Man): support cards — every bonus has its own colour (pill + the label on the card), a quieter pop in fights, empty slots clearly different from locked ones */
+[data-fk="tr"]{--fkc:#7bd88f}[data-fk="crit"]{--fkc:#ff7b7b}[data-fk="evade"]{--fkc:#5cc8ff}[data-fk="ctr"]{--fkc:#c29bff}[data-fk="clutch"]{--fkc:#ffa94d}[data-fk="regen"]{--fkc:#ffd84a}[data-fk="corner"]{--fkc:#ff8cc6}
+.scsum .pill.scp{color:var(--fkc);border-color:var(--fkc);background:#1d1630;background:color-mix(in srgb,var(--fkc) 14%,#15102a)}
+.sct>.sci,.scslot .sci{background:var(--fkc,#fff);color:#140d22;font-weight:700}
+.scslot .scbtn{position:relative}.scslot .sci{position:absolute;left:2px;bottom:2px;font-style:normal;font-size:9.5px;line-height:1.2;padding:1px 3px;pointer-events:none;z-index:3}
+.scpop{gap:4px;padding:2px 8px 2px 3px;border-width:1px;box-shadow:0 2px 0 #3d2700,0 0 8px rgba(242,201,76,.45)}
+.scpop .scm{width:20px;border-width:1px}.scpop small{font-size:8.5px;max-width:110px}.scpop b{font-size:11.5px}
+.scpop.l{animation-duration:1s}.scpop.r{animation-duration:1s}
+.scbtn.empty{background:#2a2148;border:2px dashed #b9a6ff;color:#e9e0ff;box-shadow:inset 0 0 12px rgba(185,166,255,.25)}
+.scbtn.locked{background:repeating-linear-gradient(135deg,#17131f 0 6px,#1d1828 6px 12px);border:2px solid #2d2738;color:#5f586e;filter:saturate(.6)}
+.scbtn.locked small{color:#6f6880}
+.scbtn.locked[data-act]{background:#2a2112;border:2px solid var(--gold,#f2c94c);color:var(--gold,#f2c94c)}.scbtn.locked[data-act] small{color:#f2d58a}
 </style></head><body>
 <script>window.__MTM_ART=["alicia_sheet.png","alicia_special.png","baibua_sheet.png","baibua_special.png","baiyok_sheet.webp","baiyok_white_sheet.webp","bull1_sheet.webp","bull2_sheet.webp","bull3_sheet.webp","chaba_sheet.png","chaba_special.png","coach_daeng_sheet.webp","fah_loykrathong_sheet.webp","fah_loykrathong_special.webp","fah_sheet.webp","fah_special.webp","gang1_sheet.webp","gang2_sheet.webp","gang3_sheet.webp","gang4_sheet.webp","gang5_sheet.webp","gangsilver_sheet.webp","kati_loykrathong_sheet.webp","kati_loykrathong_special.webp","kati_sheet.webp","kati_special.webp","krahang_sheet.webp","krasue_sheet.webp","mabong_sheet.webp","mali_loykrathong_sheet.webp","mali_loykrathong_special.webp","mali_sheet.webp","mali_special.webp","nl_ladda_blood_sheet.webp","nl_ladda_hood_sheet.webp","nl_ladda_sheet.webp","nl_meili_sheet.webp","nl_meili_special.webp","nl_nia_sheet.webp","nl_nia_special.webp","nl_rosa_sheet.webp","nl_rosa_special.webp","nl_varya_sheet.webp","nl_varya_special.webp","npc10_sheet.webp","npc11_sheet.webp","npc12_sheet.webp","npc13_sheet.webp","npc14_sheet.webp","npc1_sheet.webp","npc2_sheet.webp","npc3_sheet.webp","npc4_sheet.webp","npc5_sheet.webp","npc6_sheet.webp","npc7_sheet.webp","npc8_sheet.webp","npc9_sheet.webp","npc_alicia_mom.webp","npc_alicia_mom_soft.webp","npc_baibua_dad.webp","npc_baibua_dad_smile.webp","npc_baibua_mom.webp","npc_baibua_mom_soft.webp","npc_baiyok_black_angry.png","npc_baiyok_black_flustered.png","npc_baiyok_black_happy.png","npc_baiyok_black_sad.png","npc_baiyok_casual.png","npc_baiyok_casual_flustered.png","npc_baiyok_casual_pout.png","npc_baiyok_train.png","npc_baiyok_white_angry.png","npc_baiyok_white_flustered.png","npc_baiyok_white_happy.png","npc_baiyok_white_sad.png","npc_baiyok_white_surprised.png","npc_boris.webp","npc_caster.webp","npc_caster_shout.webp","npc_chaba_bro.webp","npc_chaba_bro_sad.webp","npc_chaba_bro_stand.webp","npc_chaba_dad.webp","npc_chaba_dad_soft.webp","npc_gala_mc.webp","npc_gala_mc_awk.webp","npc_gala_mc_hype.webp","npc_gang_boss.webp","npc_gang_boss_face.webp","npc_gang_goldblack.webp","npc_gang_group.webp","npc_gang_silver.webp","npc_grandma.webp","npc_hialong.webp","npc_hialong_angry.webp","npc_krerk.webp","npc_krerk_face.webp","npc_krit.webp","npc_krit_panic.webp","npc_luangpho.webp","npc_mabelle.webp","npc_mabelle_excited.webp","npc_mali_mom.webp","npc_mali_mom_laugh.webp","npc_mali_mom_tear.webp","npc_mark_guide.webp","npc_mark_guide_pain.webp","npc_mc_central.webp","npc_mc_central_hype.webp","npc_mc_isan.webp","npc_mc_isan_hype.webp","npc_mc_north.webp","npc_mc_north_f.webp","npc_mc_north_f_hype.webp","npc_mc_north_hype.webp","npc_mc_south.webp","npc_mc_south_hype.webp","npc_minnie.webp","npc_minnie_smirk.webp","npc_mint.webp","npc_mint_flustered.webp","npc_morphi.webp","npc_nai.webp","npc_nil.webp","npc_nil_smirk.webp","npc_pailin_dad.webp","npc_pailin_dad_soft.webp","npc_petchara.png","npc_phet.webp","npc_phet_smile.webp","npc_ploy_mom.webp","npc_ploy_mom_cry.webp","npc_qhost_correct.webp","npc_qhost_excited.webp","npc_qhost_smile.webp","npc_qhost_suspense.webp","npc_qhost_wrong.webp","npc_suea.webp","npc_suea_angry.webp","npc_tabtim_dad.webp","npc_tabtim_dad_laugh.webp","npc_tabtim_mom.webp","npc_tabtim_mom_laugh.webp","npc_tani_angry.webp","npc_tani_angry_smile.webp","npc_tani_face.webp","npc_tani_neutral.webp","npc_tani_scary.webp","npc_tani_shy.webp","npc_tani_smile.webp","npc_thief.webp","npc_thief2.webp","npc_tiger_boss.webp","npc_tiger_boss_cry.webp","npc_uncle_mat.webp","npc_uncle_mat_smile.webp","npc_vector_knight.png","npc_vector_mesa.png","npc_vector_vega.png","npc_vendor_green.webp","npc_vendor_red.webp","pailin_sheet.webp","pailin_special.webp","petchara_sheet.webp","phiphong_sheet.webp","ploy_loykrathong_sheet.webp","ploy_loykrathong_special.webp","ploy_sheet.webp","ploy_special.webp","rg_chaytrae1_sheet.webp","rg_chaytrae2_sheet.webp","rg_jinlong1_sheet.webp","rg_jinlong2_sheet.webp","rg_russian1_sheet.webp","rg_russian2_sheet.webp","rg_sasaeng1_sheet.webp","rg_sasaeng2_sheet.webp","rgp_buriram_sheet.webp","rgp_chanthaburi_sheet.webp","rgp_chiangrai_sheet.webp","rgp_chumphon_sheet.webp","rgp_khonkaen_sheet.webp","rgp_lampang_sheet.webp","rgp_lopburi_sheet.webp","rgp_nakhonsi_sheet.webp","rgp_nan_sheet.webp","rgp_phetchaburi_sheet.webp","rgp_songkhla_sheet.webp","rgp_suphan_sheet.webp","rgp_surat_sheet.webp","rgp_ubon_sheet.webp","rgp_udon_sheet.webp","rgp_uttaradit_sheet.webp","rin_loykrathong_sheet.webp","rin_loykrathong_special.webp","rin_sheet.webp","rin_special.webp","rooster1_sheet.webp","rooster2_sheet.webp","rooster3_sheet.webp","rooster4_sheet.webp","rooster5_sheet.webp","staff_amnat_sheet.webp","staff_bunruean_sheet.webp","staff_chaloem_sheet.webp","staff_danny_sheet.webp","staff_james_sheet.webp","staff_jan_sheet.webp","staff_kenji_sheet.webp","staff_marco_sheet.webp","staff_noina_sheet.webp","staff_nok_sheet.webp","staff_oi_sheet.webp","staff_paeng_sheet.webp","staff_pin_sheet.webp","staff_sming_sheet.webp","staff_som_sheet.webp","staff_tewan_sheet.webp","staff_tong_sheet.webp","staff_tui_sheet.webp","staff_wilai_sheet.webp","staff_wit_sheet.webp","staff_yai_sheet.webp","staff_ying_sheet.webp","tabtim_sheet.png","tabtim_special.png","tani_sheet.webp","thief2_sheet.webp","thief_sheet.webp"];</script>
 <script>window.__MTM_PETART=["cat","dog","mudlek","otter","rooster","turtle"];</script>
@@ -11133,7 +11145,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.302";
+const VERSION="1.91.303";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -20391,11 +20403,11 @@ function scDiff(G,f,L){const cur=f.scards||[],add=L.filter(id=>!cur.includes(id)
 function scPresetHit(f,id){const T=scTheme(id),w=(PRESETS[f.plan&&f.plan.preset]||{}).w||{};if(!T.tr)return Object.keys(w).length>0;return T.tr.some(k=>(w[k]||0)>0);}
 function scBonusLines(G,f,b){const A=Object.fromEntries(ATTRS),tr=Object.entries(b.tr).sort((x,y)=>y[1]-x[1]);const out=[];
   const allSame=tr.length===ATTRS.length&&tr.every(x=>Math.abs(x[1]-tr[0][1])<1e-9);
-  if(allSame)out.push(`ซ้อมทุกค่าพลัง +${(tr[0][1]*100).toFixed(1).replace(/\.0$/,"")}%`);
-  else for(const [k,v] of tr.slice(0,6))out.push(`ซ้อม${A[k]} +${(v*100).toFixed(1).replace(/\.0$/,"")}%${v>=SC_CAP.train-1e-9?" (เต็ม)":""}`);
-  for(const [w,v] of Object.entries(b.fx.crit))out.push(`${w==="kick"?"คริลูกเตะ":w==="punch"?"คริลูกหมัด":"คริติคอล"} +${(v*100).toFixed(1).replace(/\.0$/,"")}%`);
-  for(const k of ["evade","ctr","clutch"])if(b.fx[k])out.push(`${SC_FKNAME[k]} +${(b.fx[k]*100).toFixed(1).replace(/\.0$/,"")}%`);
-  if(b.fx.regen)out.push(`ฟื้นแรงระหว่างชก +${(b.fx.regen*100).toFixed(1).replace(/\.0$/,"")}%`);if(b.fx.corner)out.push(`คำสั่งพักยกได้ผล +${Math.round(b.fx.corner*100)}%`);
+  if(allSame)out.push([`ซ้อมทุกค่าพลัง +${(tr[0][1]*100).toFixed(1).replace(/\.0$/,"")}%`,"tr"]);
+  else for(const [k,v] of tr.slice(0,6))out.push([`ซ้อม${A[k]} +${(v*100).toFixed(1).replace(/\.0$/,"")}%${v>=SC_CAP.train-1e-9?" (เต็ม)":""}`,"tr"]);
+  for(const [w,v] of Object.entries(b.fx.crit))out.push([`${w==="kick"?"คริลูกเตะ":w==="punch"?"คริลูกหมัด":"คริติคอล"} +${(v*100).toFixed(1).replace(/\.0$/,"")}%`,"crit"]);
+  for(const k of ["evade","ctr","clutch"])if(b.fx[k])out.push([`${SC_FKNAME[k]} +${(b.fx[k]*100).toFixed(1).replace(/\.0$/,"")}%`,k]);
+  if(b.fx.regen)out.push([`ฟื้นแรงระหว่างชก +${(b.fx.regen*100).toFixed(1).replace(/\.0$/,"")}%`,"regen"]);if(b.fx.corner)out.push([`คำสั่งพักยกได้ผล +${Math.round(b.fx.corner*100)}%`,"corner"]);
   return out;}
 function scHowHTML(){return `<div class="px schow"><b>ครูแดงสอนติดการ์ด</b><ol><li>แตะช่องว่างเพื่อเลือกการ์ดจากอัลบั้ม</li><li>ลองใส่ได้ก่อน ดูเลยว่าได้อะไรเพิ่ม ยังไม่เสียเงิน</li><li>กด <b>ยืนยัน</b> แล้วค่อยจ่ายค่าติด · ถอดฟรี · การ์ดของตัวเองแรง ×1.5</li></ol>
   <p class="meta">ช่องเพิ่มได้ถึง 5 ช่อง ปลดตามเลเวลของนักมวยคนนั้น · การ์ด 1 ใบติดได้ทีละคน</p><p class="meta">โบนัสซ้อมซ้อนกันได้ · เอฟเฟคตอนชกแบบเดียวกันไม่ซ้อน ใช้ใบที่แรงสุด ผสมหลายแบบคุ้มกว่า</p><div class="center"><button class="btn sm gold" data-act="schow">เข้าใจแล้ว</button></div></div>`;}
@@ -20427,7 +20439,7 @@ function scPickHTML(f,D){const own=G.cards||{},F=UI.scf=UI.scf||{o:"rec",r:"",hi
   const rchips=["","SSR","SR","R","N"].map(r=>chip("scfr",r,F.r===r,r||"ทุกระดับ")).join("");
   const sel=D.sel&&own[D.sel]&&!base.includes(D.sel)?D.sel:null;
   const tile=id=>{const g=scInfo(f,base,id),h=hold(id),tag=g.none?SCT.no:g.dup?SCT.dup:g.tr<=1e-9?SCT.trfull:"";
-    return `<button class="sct${sel===id?" sel":""}${g.none?" dim":""}" data-act="scsel" data-v="${id}" aria-label="${esc(CARDS[id].t)}">${scMini(id)}<i class="sci">${scIco(id)}</i>${scOwn(f,id)?'<i class="scown">×1.5</i>':""}${h?`<i class="schold">${esc(h.name)}</i>`:""}${tag?`<i class="sccap">${tag}</i>`:""}</button>`;};
+    return `<button class="sct${sel===id?" sel":""}${g.none?" dim":""}" data-act="scsel" data-v="${id}" aria-label="${esc(CARDS[id].t)}">${scMini(id)}<i class="sci" data-fk="${scTheme(id).fk}">${scIco(id)}</i>${scOwn(f,id)?'<i class="scown">×1.5</i>':""}${h?`<i class="schold">${esc(h.name)}</i>`:""}${tag?`<i class="sccap">${tag}</i>`:""}</button>`;};
   let det=`<p class="meta scdet">${SCT.tap}</p>`;
   if(sel){const C=CARDS[sel],T=scTheme(sel),h=hold(sel),o=own[sel],g=scInfo(f,base,sel);
     det=`<div class="scdet">${scMini(sel)}<span><b>${esc(C.t)}</b><small>${C.r}${(o.lv||1)>1?" · Lv."+o.lv:""} · ${T.tr?"ซ้อม"+T.tr.map(k=>SK_AN[k]).join("/"):"ซ้อมทุกด้านครึ่งเดียว"}${SC_FIGHT[C.r][0]?" · ชก: "+T.txt:""}${scOwn(f,sel)?' · <b class="goldt">การ์ดตัวเอง ×1.5</b>':""}</small><small class="meta">${SCT.fee} ${fmt(SC_FEE[C.r])}${h?` · ติดอยู่กับ${esc(h.name)} (ย้ายมาได้)`:""}${g.dup?` · <b class="no">${SCT.dupd} ${esc(CARDS[g.dup].t)} ${SCT.dupd2}</b>`:""}${g.tr<=1e-9?` · <b class="no">${SCT.full}</b>`:""}</small></span><button class="btn sm gold" data-act="scput" data-v="${sel}">${SCT.put}</button></div>`;}
@@ -20435,7 +20447,7 @@ function scPickHTML(f,D){const own=G.cards||{},F=UI.scf=UI.scf||{o:"rec",r:"",hi
 function scTabHTML(f){const D=scDraft(f),n=scSlots(f),lv=lvOf(f),b=scBonus(G,f,D.L),df=scDiff(G,f,D.L);
   const how=!(G.flags||{}).scHow||UI.scHowOpen;
   const slot=i=>{if(i<n){const id=D.L[i];if(id){const tr=!(f.scards||[]).includes(id),hit=scPresetHit(f,id);
-        return `<div class="scslot on${tr?" try":""}"><button class="scbtn" data-act="scpick" data-v="${i}" aria-label="เปลี่ยนการ์ด ${esc(CARDS[id].t)}">${scMini(id,hit?"glow":"")}</button>${tr?'<i class="sctry">ลองใส่</i>':""}<button class="scx" data-act="scrm" data-v="${i}" aria-label="ถอด">×</button></div>`;}
+        return `<div class="scslot on${tr?" try":""}"><button class="scbtn" data-act="scpick" data-v="${i}" aria-label="เปลี่ยนการ์ด ${esc(CARDS[id].t)}">${scMini(id,hit?"glow":"")}<i class="sci" data-fk="${scTheme(id).fk}">${scIco(id)}</i></button>${tr?'<i class="sctry">ลองใส่</i>':""}<button class="scx" data-act="scrm" data-v="${i}" aria-label="ถอด">×</button></div>`;}
       return `<div class="scslot"><button class="scbtn empty${D.pk===i?" pk":""}" data-act="scpick" data-v="${i}" aria-label="เลือกการ์ดใส่ช่อง ${i+1}">+</button></div>`;}
     const ok=i===n&&lv>=SC_LV[i];
     return `<div class="scslot lock"><button class="scbtn locked" ${ok?`data-act="scunlock" data-id="${f.id}"`:"disabled"} aria-label="ช่อง ${i+1}">🔒<small>Lv.${SC_LV[i]}</small><small class="${ok?"goldt":""}">${fmt(SC_COST[i])}</small>${ok?"<small class=\"goldt\">แตะเพื่อปลด</small>":""}</button></div>`;};
@@ -20443,7 +20455,7 @@ function scTabHTML(f){const D=scDraft(f),n=scSlots(f),lv=lvOf(f),b=scBonus(G,f,D
   const pick=D.pk!=null?scPickHTML(f,D):"";
   return `<div class="sctab">${how?scHowHTML():""}<div class="schead"><b>การ์ดช่วยซ้อม</b><span class="meta">ช่อง ${n}/${SC_MAX}</span><button class="btn sm" data-act="scauto" data-id="${f.id}">ครูจัดให้</button><button class="btn sm qbtn" data-act="schelp" aria-label="วิธีติดการ์ด">?</button></div>
    <div class="scslots">${[0,1,2,3,4].map(slot).join("")}</div>
-   <div class="scsum">${lines.length?lines.map(t=>`<span class="pill">${t}</span>`).join(""):'<span class="meta">ยังไม่ได้ติดการ์ด</span>'}</div>
+   <div class="scsum">${lines.length?lines.map(([t,k])=>`<span class="pill scp" data-fk="${k}">${t}</span>`).join(""):'<span class="meta">ยังไม่ได้ติดการ์ด</span>'}</div>
    ${df.changed?`<div class="scbar"><span>${df.add.length?`ติดใหม่ ${df.add.length} ใบ · <b class="${G.cash<df.fee?"no":"goldt"}">${fmt(df.fee)}</b>`:"ถอดการ์ด · ไม่มีค่าใช้จ่าย"}${G.cash<df.fee?` <small class="no">ขาดอีก ${fmt(df.fee-G.cash)}</small>`:""}</span><button class="btn sm" data-act="sccancel">ยกเลิก</button><button class="btn sm gold" data-act="scok" data-id="${f.id}" ${G.cash<df.fee?"disabled":""}>ยืนยัน</button></div>`:""}
    ${pick}<p class="meta">การ์ดที่เข้ากับโปรแกรมซ้อมตอนนี้จะเรืองแสง · ตอนชกการ์ดจะเด้งขึ้นเมื่อทำงาน</p></div>`;}
 /* the strip on each training card */
@@ -20793,7 +20805,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="77d7195795";
+var B="a932aef165";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

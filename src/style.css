@@ -3407,3 +3407,15 @@ li.goldt,p.goldt,div.goldt{white-space:normal}
 
 /* v1.91.299 region pixel icons */
 .rgpx{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:5px}.rgpx .pxi{width:100%;height:100%}.rg-ncard .rgpx{width:22px;height:28px;margin:0}h2 .rgpx,h3 .rgpx{width:20px;height:20px}.btn.big .rgpx{width:20px;height:20px}
+/* v1.91.303 (Man): support cards — every bonus has its own colour (pill + the label on the card), a quieter pop in fights, empty slots clearly different from locked ones */
+[data-fk="tr"]{--fkc:#7bd88f}[data-fk="crit"]{--fkc:#ff7b7b}[data-fk="evade"]{--fkc:#5cc8ff}[data-fk="ctr"]{--fkc:#c29bff}[data-fk="clutch"]{--fkc:#ffa94d}[data-fk="regen"]{--fkc:#ffd84a}[data-fk="corner"]{--fkc:#ff8cc6}
+.scsum .pill.scp{color:var(--fkc);border-color:var(--fkc);background:#1d1630;background:color-mix(in srgb,var(--fkc) 14%,#15102a)}
+.sct>.sci,.scslot .sci{background:var(--fkc,#fff);color:#140d22;font-weight:700}
+.scslot .scbtn{position:relative}.scslot .sci{position:absolute;left:2px;bottom:2px;font-style:normal;font-size:9.5px;line-height:1.2;padding:1px 3px;pointer-events:none;z-index:3}
+.scpop{gap:4px;padding:2px 8px 2px 3px;border-width:1px;box-shadow:0 2px 0 #3d2700,0 0 8px rgba(242,201,76,.45)}
+.scpop .scm{width:20px;border-width:1px}.scpop small{font-size:8.5px;max-width:110px}.scpop b{font-size:11.5px}
+.scpop.l{animation-duration:1s}.scpop.r{animation-duration:1s}
+.scbtn.empty{background:#2a2148;border:2px dashed #b9a6ff;color:#e9e0ff;box-shadow:inset 0 0 12px rgba(185,166,255,.25)}
+.scbtn.locked{background:repeating-linear-gradient(135deg,#17131f 0 6px,#1d1828 6px 12px);border:2px solid #2d2738;color:#5f586e;filter:saturate(.6)}
+.scbtn.locked small{color:#6f6880}
+.scbtn.locked[data-act]{background:#2a2112;border:2px solid var(--gold,#f2c94c);color:var(--gold,#f2c94c)}.scbtn.locked[data-act] small{color:#f2d58a}

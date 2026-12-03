@@ -7722,7 +7722,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.302";
+const VERSION="1.91.303";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -16981,11 +16981,11 @@ function scDiff(G,f,L){const cur=f.scards||[],add=L.filter(id=>!cur.includes(id)
 function scPresetHit(f,id){const T=scTheme(id),w=(PRESETS[f.plan&&f.plan.preset]||{}).w||{};if(!T.tr)return Object.keys(w).length>0;return T.tr.some(k=>(w[k]||0)>0);}
 function scBonusLines(G,f,b){const A=Object.fromEntries(ATTRS),tr=Object.entries(b.tr).sort((x,y)=>y[1]-x[1]);const out=[];
   const allSame=tr.length===ATTRS.length&&tr.every(x=>Math.abs(x[1]-tr[0][1])<1e-9);
-  if(allSame)out.push(`Training all stats +${(tr[0][1]*100).toFixed(1).replace(/\.0$/,"")}%`);
-  else for(const [k,v] of tr.slice(0,6))out.push(`Trains ${A[k]} +${(v*100).toFixed(1).replace(/\.0$/,"")}%${v>=SC_CAP.train-1e-9?" (max)":""}`);
-  for(const [w,v] of Object.entries(b.fx.crit))out.push(`${w==="kick"?"Kick crit":w==="punch"?"Punch crit":"Critical hits"} +${(v*100).toFixed(1).replace(/\.0$/,"")}%`);
-  for(const k of ["evade","ctr","clutch"])if(b.fx[k])out.push(`${SC_FKNAME[k]} +${(b.fx[k]*100).toFixed(1).replace(/\.0$/,"")}%`);
-  if(b.fx.regen)out.push(`Stamina recovery in fights +${(b.fx.regen*100).toFixed(1).replace(/\.0$/,"")}%`);if(b.fx.corner)out.push(`Corner orders work +${Math.round(b.fx.corner*100)}%`);
+  if(allSame)out.push([`Training all stats +${(tr[0][1]*100).toFixed(1).replace(/\.0$/,"")}%`,"tr"]);
+  else for(const [k,v] of tr.slice(0,6))out.push([`Trains ${A[k]} +${(v*100).toFixed(1).replace(/\.0$/,"")}%${v>=SC_CAP.train-1e-9?" (max)":""}`,"tr"]);
+  for(const [w,v] of Object.entries(b.fx.crit))out.push([`${w==="kick"?"Kick crit":w==="punch"?"Punch crit":"Critical hits"} +${(v*100).toFixed(1).replace(/\.0$/,"")}%`,"crit"]);
+  for(const k of ["evade","ctr","clutch"])if(b.fx[k])out.push([`${SC_FKNAME[k]} +${(b.fx[k]*100).toFixed(1).replace(/\.0$/,"")}%`,k]);
+  if(b.fx.regen)out.push([`Stamina recovery in fights +${(b.fx.regen*100).toFixed(1).replace(/\.0$/,"")}%`,"regen"]);if(b.fx.corner)out.push([`Corner orders work +${Math.round(b.fx.corner*100)}%`,"corner"]);
   return out;}
 function scHowHTML(){return `<div class="px schow"><b>Kru Daeng: how cards work</b><ol><li>Tap an empty slot to pick a card from your album</li><li>Try it first — see what she gains before you pay</li><li>Press <b>Confirm</b> to pay the fee · removing is free · her own card counts ×1.5</li></ol>
   <p class="meta">Up to 5 slots, unlocked by that fighter’s level · a card can be on one fighter at a time</p><p class="meta">Training bonuses stack · fight effects of the same kind don't, the strongest card works, so mixing kinds pays off</p><div class="center"><button class="btn sm gold" data-act="schow">Got it</button></div></div>`;}
@@ -17017,7 +17017,7 @@ function scPickHTML(f,D){const own=G.cards||{},F=UI.scf=UI.scf||{o:"rec",r:"",hi
   const rchips=["","SSR","SR","R","N"].map(r=>chip("scfr",r,F.r===r,r||"All")).join("");
   const sel=D.sel&&own[D.sel]&&!base.includes(D.sel)?D.sel:null;
   const tile=id=>{const g=scInfo(f,base,id),h=hold(id),tag=g.none?SCT.no:g.dup?SCT.dup:g.tr<=1e-9?SCT.trfull:"";
-    return `<button class="sct${sel===id?" sel":""}${g.none?" dim":""}" data-act="scsel" data-v="${id}" aria-label="${esc(CARDS[id].t)}">${scMini(id)}<i class="sci">${scIco(id)}</i>${scOwn(f,id)?'<i class="scown">×1.5</i>':""}${h?`<i class="schold">${esc(h.name)}</i>`:""}${tag?`<i class="sccap">${tag}</i>`:""}</button>`;};
+    return `<button class="sct${sel===id?" sel":""}${g.none?" dim":""}" data-act="scsel" data-v="${id}" aria-label="${esc(CARDS[id].t)}">${scMini(id)}<i class="sci" data-fk="${scTheme(id).fk}">${scIco(id)}</i>${scOwn(f,id)?'<i class="scown">×1.5</i>':""}${h?`<i class="schold">${esc(h.name)}</i>`:""}${tag?`<i class="sccap">${tag}</i>`:""}</button>`;};
   let det=`<p class="meta scdet">${SCT.tap}</p>`;
   if(sel){const C=CARDS[sel],T=scTheme(sel),h=hold(sel),o=own[sel],g=scInfo(f,base,sel);
     det=`<div class="scdet">${scMini(sel)}<span><b>${esc(C.t)}</b><small>${C.r}${(o.lv||1)>1?" · Lv."+o.lv:""} · ${T.tr?"Trains "+T.tr.map(k=>SK_AN[k]).join("/"):"Trains everything at half"}${SC_FIGHT[C.r][0]?" · fight: "+T.txt:""}${scOwn(f,sel)?" · <b class=\"goldt\">her own card ×1.5</b>":""}</small><small class="meta">${SCT.fee} ${fmt(SC_FEE[C.r])}${h?` · on ${esc(h.name)} (can move here)`:""}${g.dup?` · <b class="no">${SCT.dupd} ${esc(CARDS[g.dup].t)} ${SCT.dupd2}</b>`:""}${g.tr<=1e-9?` · <b class="no">${SCT.full}</b>`:""}</small></span><button class="btn sm gold" data-act="scput" data-v="${sel}">${SCT.put}</button></div>`;}
@@ -17025,7 +17025,7 @@ function scPickHTML(f,D){const own=G.cards||{},F=UI.scf=UI.scf||{o:"rec",r:"",hi
 function scTabHTML(f){const D=scDraft(f),n=scSlots(f),lv=lvOf(f),b=scBonus(G,f,D.L),df=scDiff(G,f,D.L);
   const how=!(G.flags||{}).scHow||UI.scHowOpen;
   const slot=i=>{if(i<n){const id=D.L[i];if(id){const tr=!(f.scards||[]).includes(id),hit=scPresetHit(f,id);
-        return `<div class="scslot on${tr?" try":""}"><button class="scbtn" data-act="scpick" data-v="${i}" aria-label="Change card ${esc(CARDS[id].t)}">${scMini(id,hit?"glow":"")}</button>${tr?"<i class=\"sctry\">Trying</i>":""}<button class="scx" data-act="scrm" data-v="${i}" aria-label="Remove">×</button></div>`;}
+        return `<div class="scslot on${tr?" try":""}"><button class="scbtn" data-act="scpick" data-v="${i}" aria-label="Change card ${esc(CARDS[id].t)}">${scMini(id,hit?"glow":"")}<i class="sci" data-fk="${scTheme(id).fk}">${scIco(id)}</i></button>${tr?"<i class=\"sctry\">Trying</i>":""}<button class="scx" data-act="scrm" data-v="${i}" aria-label="Remove">×</button></div>`;}
       return `<div class="scslot"><button class="scbtn empty${D.pk===i?" pk":""}" data-act="scpick" data-v="${i}" aria-label="Pick a card for slot ${i+1}">+</button></div>`;}
     const ok=i===n&&lv>=SC_LV[i];
     return `<div class="scslot lock"><button class="scbtn locked" ${ok?`data-act="scunlock" data-id="${f.id}"`:"disabled"} aria-label="Slot ${i+1}">🔒<small>Lv.${SC_LV[i]}</small><small class="${ok?"goldt":""}">${fmt(SC_COST[i])}</small>${ok?"<small class=\"goldt\">Tap to unlock</small>":""}</button></div>`;};
@@ -17033,7 +17033,7 @@ function scTabHTML(f){const D=scDraft(f),n=scSlots(f),lv=lvOf(f),b=scBonus(G,f,D
   const pick=D.pk!=null?scPickHTML(f,D):"";
   return `<div class="sctab">${how?scHowHTML():""}<div class="schead"><b>Support cards</b><span class="meta">Slots ${n}/${SC_MAX}</span><button class="btn sm" data-act="scauto" data-id="${f.id}">Coach picks</button><button class="btn sm qbtn" data-act="schelp" aria-label="How to equip cards">?</button></div>
    <div class="scslots">${[0,1,2,3,4].map(slot).join("")}</div>
-   <div class="scsum">${lines.length?lines.map(t=>`<span class="pill">${t}</span>`).join(""):"<span class=\"meta\">No cards equipped yet</span>"}</div>
+   <div class="scsum">${lines.length?lines.map(([t,k])=>`<span class="pill scp" data-fk="${k}">${t}</span>`).join(""):"<span class=\"meta\">No cards equipped yet</span>"}</div>
    ${df.changed?`<div class="scbar"><span>${df.add.length?`Equip ${df.add.length} new · <b class="${G.cash<df.fee?"no":"goldt"}">${fmt(df.fee)}</b>`:"Remove cards · free"}${G.cash<df.fee?` <small class="no">Short by ${fmt(df.fee-G.cash)}</small>`:""}</span><button class="btn sm" data-act="sccancel">Cancel</button><button class="btn sm gold" data-act="scok" data-id="${f.id}" ${G.cash<df.fee?"disabled":""}>Confirm</button></div>`:""}
    ${pick}<p class="meta">Cards that suit this week’s training glow · in fights a card pops up when it works</p></div>`;}
 /* the strip on each training card */
