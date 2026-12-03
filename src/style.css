@@ -3402,3 +3402,5 @@ li.goldt,p.goldt,div.goldt{white-space:normal}
 .wkh span{display:grid;gap:1px}.wkh small{font-size:12px;color:var(--gold);font-weight:700}.wkh b{font-size:17px}.wkh em{font-style:normal;font-size:13px;color:var(--green)}
 @keyframes wkhin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.wkh{animation:none}}
+/* v1.91.295: framing for the new exact-place backgrounds on a phone (fireflies, the jogging path, the bike path and bridge) */
+.vbg.bg-temple_dusk{background-position:66% 60%}.vbg.bg-amphawa_night{background-position:88% 60%}.vbg.bg-gym_night{background-position:center 70%}.vbg.bg-reservoir{background-position:68% 60%}.vbg.bg-river_bike{background-position:58% 60%}.vbg.bg-khaosoi{background-position:45% 60%}.vbg.bg-sea_day{background-position:40% 60%}

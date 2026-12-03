@@ -1247,8 +1247,8 @@ const RG_DATEP={};
  /* her usual nights after that, in turn */
  RG_DATEP.baibua=[
   G=>[{n:"nar",bg:"night_north",t:"The walking street is crowded tonight. Baibua walks slowly so the manager can keep up."},B("flustered","If we get separated… you can hold on to my sleeve, jao."),{n:"nar",t:"Their hands almost bump a few times, but neither of them says anything."}],
-  G=>[{n:"nar",bg:"night_north",t:"The temple fair near the hotel has a balloon-dart stall. Baibua hits one balloon out of ten and wins a tiny elephant doll."},B("flustered","Take it, jao… this elephant looks like you when you're sleepy.")],
-  G=>[{n:"nar",bg:"night_north",t:"On the hotel roof the cold wind blows hard and the sky is full of stars. Baibua unwinds her tin-jok scarf and wraps it around the manager."},B("happy","I feel the cold less than you, jao… I've lived up north my whole life."),{n:"nar",t:"Five minutes later Baibua sneezes twice, but she won't take the scarf back."}]];
+  G=>[{n:"nar",bg:"fair",t:"The temple fair near the hotel has a balloon-dart stall. Baibua hits one balloon out of ten and wins a tiny elephant doll."},B("flustered","Take it, jao… this elephant looks like you when you're sleepy.")],
+  G=>[{n:"nar",bg:"rooftop_nan",t:"On the hotel roof the cold wind blows hard and the sky is full of stars. Baibua unwinds her tin-jok scarf and wraps it around the manager."},B("happy","I feel the cold less than you, jao… I've lived up north my whole life."),{n:"nar",t:"Five minutes later Baibua sneezes twice, but she won't take the scarf back."}]];
 }
 
 /* ---------- Isan: Tabtim's somtam card — one stamp a province, the prize waits in Korat ---------- */
@@ -1420,7 +1420,7 @@ const RG_DATEP={};
     {t:"Take photos from lots of angles",fx:G2=>rgMeet(G2,"chaba",2),then:[C("happy","…This angle. Good. Sending it to my brother.")]},
     {t:"\"Smile a little.\"",fx:G2=>rgMeet(G2,"chaba",2),then:[{n:"nar",t:"Chaba smiles so wide her eyes crinkle, the first smile in any photo of her, then hurries to grab the phone to delete it. The manager won't let her."}]}]})];
  RG_DATEP.chaba=[
-  G=>[{n:"nar",bg:"night_south",t:"The beach in front of the hotel. The sea is quiet at night, only the sound of waves."},C("happy","…The sea is pretty at night."),{n:"nar",t:"Chaba says nothing more, but she stays beside you until the tide reaches her ankles."}],
+  G=>[{n:"nar",bg:"andaman",t:"The beach in front of the hotel. The sea is quiet at night, only the sound of waves."},C("happy","…The sea is pretty at night."),{n:"nar",t:"Chaba says nothing more, but she stays beside you until the tide reaches her ankles."}],
   G=>[{n:"nar",bg:"night_south",t:"Chaba takes the manager in her sidecar out to a cape past town to watch the moon rise from the sea."},C("happy","…No need to talk. Just watch."),{n:"nar",t:"The whole moon clears the water. Chaba glances over to check the manager is watching, then quickly looks away."}],
   G=>[{n:"nar",bg:"night_south",t:"At the roti stall outside the hotel, Chaba orders two plates of banana roti and puts both in front of the manager."},C("happy","…Eat it all. Too thin.")]];
 }
@@ -1482,13 +1482,13 @@ const RG_DATEP={};
     {t:"\"Then ordinary people just sit and talk.\"",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"They talk until the café closes. Alicia doesn't touch her phone once."}]},
     {t:"\"It can be a date.\"",fx:G2=>rgMeet(G2,"alicia",3),then:[A("flustered","…! You said it, not me. Remember that.")]},
     {t:"Take a photo of the monkeys on the wires",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","So now you're taking photos for me? …Fine. Send them to me.")]}]})];
- RG_DATE.suphan=G=>[{n:"nar",bg:"night_central",t:"The Wat Pa Lelai temple fair is packed tonight. The Ferris wheel turns slowly. Alicia buys two tickets without asking."},
+ RG_DATE.suphan=G=>[{n:"nar",bg:"fair",t:"The Wat Pa Lelai temple fair is packed tonight. The Ferris wheel turns slowly. Alicia buys two tickets without asking."},
    {n:"nar",t:"The gondola stops right at the top. The wind is cool, and Alicia grips the rail tight."},
    A("flustered","I'm not scared of heights… I'm scared of getting stuck up here for a long time.",{choice:[
     {t:"Offer your hand",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"Alicia holds the hand tight all the way down, then lets go very fast and pretends to fix her hair."}]},
     {t:"Point out the lights of the whole town",fx:G2=>rgMeet(G2,"alicia",2),then:[A("happy","…It's beautiful. I'll remember it without a photo.")]},
     {t:"Rock the gondola to tease her",fx:G2=>rgMeet(G2,"alicia",1),then:[A("angry","…! When we get down you're getting one uppercut!")]}]})];
- RG_DATE.phetchaburi=G=>[{n:"nar",bg:"night_central",t:"Cha-am beach at night. Seafood restaurants glow along the shore. Alicia carries her white boots and walks barefoot on the sand."},
+ RG_DATE.phetchaburi=G=>[{n:"nar",bg:"sea",t:"Cha-am beach at night. Seafood restaurants glow along the shore. Alicia carries her white boots and walks barefoot on the sand."},
    A("happy","These are the most expensive boots I own, and the most painful to wear… just like fame.",{choice:[
     {t:"\"I'll carry your boots, then.\"",fx:G2=>rgMeet(G2,"alicia",2),then:[A("happy","…Carrying a girl's shoes on the beach. If my viewers saw that, the whole channel would scream… lucky no one's watching.")]},
     {t:"Take your shoes off and walk barefoot with her",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"A wave washes up over both their ankles. Alicia lets out a small shriek, then laughs louder than she ever does on a live."}]},
