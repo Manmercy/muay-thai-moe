@@ -53,7 +53,7 @@ const QS_Q=[
 ["Who is remembered every year on 17 March?",["Nai Khanom Tom, grandmaster of Muay Thai","Phraya Phichai Dap Hak","Every boxer who ever got knocked out","Papa Piak"],0,""],
 ["Which title made Buakaw Banchamek world famous?",["K-1 World MAX","Wimbledon","SEA Games chess","A country-music singing contest"],0,"He won it twice, in 2004 and 2006"],
 ["What is a “sok klap” (spinning elbow)?",["Spinning and swinging the elbow backwards","Borrowing someone's elbow and giving it back","An elbow that sprained and healed itself","Walking back to the corner"],0,""],
-["What is the elbow that chops down onto the opponent from above called?",["Chopping elbow","Rising elbow","Sideways elbow","Toothpick elbow"],0,"The rising elbow is the one that comes up from below"],
+["What is the elbow that chops down onto the opponent from above called?",["Chopping Elbow","Rising elbow","Sideways elbow","Toothpick elbow"],0,"The rising elbow is the one that comes up from below"],
 ["Which is against the rules of pro Muay Thai?",["Headbutting","Clinch knees","Slashing elbow","Neck-Line Kick"],0,""],
 ["Who should take the mongkhon off the boxer's head before the fight?",["The kru or cornerman","The referee","Opponent","A kind fan in the front row"],0,"The mongkhon is sacred — never put it on the floor or step over it"],
 ["How many times does a boxer usually bow down during the wai kru?",["Three times","Once","Seven, one per studio mortar","Ten if the purse is big"],0,""],
