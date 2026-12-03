@@ -4861,6 +4861,13 @@ add2(c,{
   B("sad","All my life I waited for others to offer first. I've never asked anyone for anything straight out."),
   B("happy","…Will you come with me to Dad's camp tomorrow? That's all. I asked. I actually asked."),
   N("Next morning Baibua smiles the whole way to Bua Tha Sao camp, like someone who just won a fight.")]},
+ /* v1.91.311 (Man): one more SR each — friends and family, not just the manager */
+ rgd2_bb_sr4:{r:"SR",t:"The Lantern We Share",hint:"Very close with Baibua",bg:"night_north",need:inB(c,70),steps:[
+  N("Yi Peng night. The temple grounds are full of lanterns, and Baibua has brought all the girls from camp to release one together."),
+  B("happy","Everyone hold a corner. On three, we let go together. No rush."),
+  G5("kati","happy","What should I wish for? Can I wish to win every fight?"),
+  B("flustered","I wish that next year… I can still release lanterns with all of you, just like this."),
+  N("The lanterns rise slowly over Doi Suthep. Nobody says a word until they vanish among the stars.")]},
  rgd2_bb_ssr:{r:"SSR",t:"The Elbow That Doesn't Apologise",hint:"Date Baibua for a year",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
   N("The anniversary fight, round three. Baibua's counter elbow lands on the chin right on time. Her opponent staggers into the ropes."),
   N("The whole camp holds its breath at ringside, waiting to see if she'll raise her hand to apologise like always."),
@@ -4922,6 +4929,12 @@ add2(c,{
   T("happy","But today I want to punch because I want to, not because anyone told me to."),
   N("The bag swings until the chain clanks. Tabtim laughs out loud with tears running down."),
   T("happy","Kicks are mine, punches are mine. …I'm taking both, P'.")]},
+ rgd2_tt_sr4:{r:"SR",t:"A Rocket Named Orange Cat",hint:"Very close with Tabtim",bg:"fair_fest",need:inB(c,70),steps:[
+  N("Rocket festival. Phet and Nil drive their pickup all the way to the camp to fetch Tabtim — this year the family rocket has their little sister's name on it."),
+  {n:"npc",who:"Brother Petch",t:"This one's called 'Orange Cat'. If it doesn't go high, blame Nil."},
+  {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"I just mixed the powder. The one who names it owns it."},
+  T("happy","Up! Up it goes! Orange Cat is higher than the house next door!"),
+  N("The rocket punches up through the smoke until they lose sight of it. Three siblings hug in the middle of the field, and nobody cares which village won.")]},
  rgd2_tt_ssr:{r:"SSR",t:"The Long Table at Phimai",hint:"Date Tabtim for a year",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
   N("On the anniversary, a long table stands in the middle of the Mat Nak Phimai yard, six tables joined end to end."),
   N("Every seat is full: Phet, Mom, the little ones, everyone from Sirichai, and at the head of the table, Tabtim's father scooping sticky rice onto each plate."),
@@ -4987,6 +5000,12 @@ add2(c,{
   {n:"npc",who:"Chaba's brother",t:"You did this all night?"},
   S("happy","…Manager held the torch. Chaba hammered the nails."),
   S("flustered","Can't fix you, brother. …But can make a way for you.")]},
+ rgd2_cb_sr4:{r:"SR",t:"In the Same Boat Again",hint:"Very close with Chaba",bg:"pier_south",need:inB(c,70),steps:[
+  N("The sailing club in Phuket has a two-seater rigged so someone in a wheelchair can steer. Chaba booked one."),
+  {n:"npc",who:"Chaba's brother",t:"…You really want me on the helm? I haven't touched a boat in years."},
+  S("happy","You take the helm, I'll trim the sail. Like when I was eight."),
+  N("The little boat leaves the pier and runs slowly with the wind. Her brother laughs so loudly that people on shore turn to look."),
+  S("flustered","…Hearing that laugh, I don't want to beat anyone today.")]},
  rgd2_cb_ssr:{r:"SSR",t:"Chaba Talks a Long Time",hint:"Date Chaba for a year",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
   N("The beach at dusk. Chaba sits facing the sea, not turning her back on it like she used to."),
   S("happy","Last year Chaba barely talked, because she was scared talking would break things. Like her brother. Like the boat. Like everything."),
@@ -5051,6 +5070,19 @@ add2(c,{
   A("happy","…Yes, really. Not very famous. Look, guard up like this, elbows in."),
   G5("kati","happy","The kids don't know Sportygal at all. They only remember Alicia as the one who kicks the pads loudest."),
   A("flustered","Best review ever. …Manager, can I come again next Saturday?")]},
+ rgd2_al_sr4:{r:"SR",t:"Sportygal, All Three",hint:"Very close with Alicia",bg:"gala",need:inB(c,70),steps:[
+  N("A charity mini-concert in Lopburi. The poster says Sportygal, all three of them, for the first time in two years."),
+  MN("We only rehearsed three days, so if we mess up the dance, blame Alicia. She's spent the whole year kicking bags."),
+  MB("Your spin on the hook is way faster than it used to be."),
+  A("happy","I spin like I'm slipping a kick. A whole year of practice."),
+  N("On the last chorus the three of them stand in a row, Alicia in the middle. She raises a fist instead of blowing a kiss, and the other two raise theirs without being told."),
+  A("flustered","…We never rehearsed that. Everyone just knew.")]},
+ rgd2_al_sr5:{r:"SR",t:"A Cover With Her Guard Up",hint:"Get very close to Alicia",bg:"tvstudio",need:inB(c,55),steps:[
+  N("A sportswear magazine cover shoot. The studio lights are blinding, and the photographer asks for the usual poses: sweet smile, head tilt, a look over the shoulder."),
+  A("happy","Can I try one other pose? Just one."),
+  N("Alicia wraps her own hands, raises her guard, elbows tight, eyes locked on the lens. The photographer lowers the camera, lifts it again, and fires off a burst."),
+  {n:"npc",who:"Photographer",t:"…That's the cover. We're done shooting."},
+  A("flustered","It's the first cover where I'm not smiling at all. And it's my favourite.")]},
  rgd2_al_ssr:{r:"SSR",t:"A Stage Without a Script",hint:"Date Alicia for a year",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
   N("Sportygal's big concert, last song. Alicia asks for the mic and signals the band to stop."),
   A("happy","This song isn't in the script. It's my song, but tonight it has five verses. I only finished the last one last night."),
