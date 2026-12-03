@@ -995,7 +995,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
   {n:"rin",f:"sad",l:"fight",t:"ไม่เคยมีใครรู้ว่าเธอมาจากไหน… ไม่คิดเลยว่าจะเป็นลูกสาวคุณเกริก"}]
   :[{n:"coach",t:"อสรพิษสีเขียว… นักสู้ MMA ระดับโลกที่ไม่มีใครรู้ว่ามาจากไหน ที่แท้ก็เป็นลูกสาวคุณเกริก"}]),
  {n:"npc",who:"คุณเกริก",t:"จัดการ"},
- {n:"lada",f:"angry",l:"casual",t:"ขึ้นมาพร้อมกันสี่คนเลยนะ ทีละคนมันจบเร็วไป ไม่สนุกเลย… เลือดใครสีสวยสุดน้า"},
+ {n:"lada",f:"happy",l:"casual",t:"ขึ้นมาพร้อมกันสี่คนเลยนะ ทีละคนมันจบเร็วไป ไม่สนุกเลย… เลือดใครสีสวยสุดน้า"},
  fah?{n:"fah",f:"surprised",l:"fight",t:"เดี๋ยวสิ! นี่มันงานเลี้ยงนะ!"}:{n:"coach",t:"เดี๋ยวก่อน! นี่มันงานเลี้ยง"},
  rin?{n:"rin",f:"surprised",l:"fight",t:"ผู้จัดการคะ อย่าให้พวกเธอขึ้น… ไม่มีกรรมการ ไม่มีหมอ"}:{n:"coach",t:"อย่าขึ้นไป! ไม่มีกรรมการ ไม่มีหมอ"},
  {n:"nar",show:[],t:"สายไปแล้ว แชมป์สี่คนมองหน้ากัน ไม่มีใครยอมรุมคนคนเดียว ใบบัวถอดรองเท้า ลอดเชือกขึ้นไปก่อนใคร",cut:"ladda"},
@@ -1006,8 +1006,8 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
     {n:"baibua",f:"sad",l:"fight",t:"…หนูยังลุกไหว… ยังไหว"}]},
    {t:"ก้าวขึ้นไปยืนขวางหน้าลดา",fx:G2=>{rgMeet(G2,"chaba",3);for(const c of ["baibua","tabtim","alicia"])rgMeet(G2,c,1);R.closeFace=1;},then:[
     {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"คุณก้าวขึ้นไปยืนระหว่างลดากับชบา ลดาหันมามอง ตาข้างชมพูข้างฟ้านิ่งสนิท แต่มุมปากยังยิ้ม"},
-    {n:"lada",f:"angry",l:"casual",t:"อ้าว คุณไม่ใช่นักมวยนี่นา… ตัวบางแค่นี้ ต่อยทีเดียวก็หักแล้วมั้ง"},
-    {n:"lada",f:"angry",l:"casual",t:"แต่ไม่ถอยด้วย… น่ารักจัง ชื่ออะไรเหรอ ฉันจะจำไว้นะ"},
+    {n:"lada",f:"happy",l:"casual",t:"อ้าว คุณไม่ใช่นักมวยนี่นา… ตัวบางแค่นี้ ต่อยทีเดียวก็หักแล้วมั้ง"},
+    {n:"lada",f:"happy",l:"casual",t:"แต่ไม่ถอยด้วย… น่ารักจัง ชื่ออะไรเหรอ ฉันจะจำไว้นะ"},
     {n:"chaba",f:"sad",l:"fight",t:"…ไม่ต้อง ชบาลุกเองได้"}]},
    ...(fah?[{t:"คว้าแขนฟ้าไว้ ไม่ให้ขึ้นเวที",fx:G2=>{add(G2,"fah","trust",3);for(const c of ["baibua","tabtim","alicia","chaba"])rgMeet(G2,c,1);},then:[
     {n:"fah",f:"angry",l:"fight",t:"ปล่อยฟ้า! ฟ้าจะขึ้นไปต่อยมันให้—"},
@@ -1075,8 +1075,8 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  {n:"npc",who:NL.rosa.name,t:"¡Hasta luego! คืนนี้คนดูน้อยไปหน่อย หน้ากากจริงของฉันยังอยู่ในกระเป๋าเลย"},
  {n:"npc",who:"คุณเกริก",t:"ทีมผมชกตามกฎที่ผมขีดไว้ให้ คืนนี้ผมแค่อยากรู้ว่าค่ายคุณมีอะไร …ตอนนี้ผมรู้แล้ว"},
  {n:"npc",who:"คุณเกริก",t:"ครั้งหน้าไม่มีกฎของผมแล้วครับ แล้วพบกันบนเวทีนานาชาตินะครับ"},
- ...(beatLadda?[{n:"nar",show:[{id:"lada",l:"casual"}],t:"ลดาลุกขึ้นจากเบาะช้า ๆ เลียเลือดที่มุมปาก"},{n:"lada",l:"casual",t:"ฮ่า… เจ็บจัง สนุกที่สุดเลย! ครั้งหน้าตีให้แรงกว่านี้อีกนะ สัญญาสิ"}]
-  :[{n:"lada",l:"casual",t:"ชนะทีมแล้วเหรอ เก่งจัง… แต่ยังไม่ได้ชนะฉันนะ กลับมาอีกน้า"}]),
+ ...(beatLadda?[{n:"nar",show:[{id:"lada",l:"casual"}],t:"ลดาลุกขึ้นจากเบาะช้า ๆ เลียเลือดที่มุมปาก"},{n:"lada",f:"happy",l:"casual",t:"ฮ่า… เจ็บจัง สนุกที่สุดเลย! ครั้งหน้าตีให้แรงกว่านี้อีกนะ สัญญาสิ"}]
+  :[{n:"lada",f:"happy",l:"casual",t:"ชนะทีมแล้วเหรอ เก่งจัง… แต่ยังไม่ได้ชนะฉันนะ กลับมาอีกน้า"}]),
  {n:"nar",show:[{id:"lada",l:"casual"}],t:`ก่อนเดินตามพ่อออกไป ลดาหยุดมอง${looked}นานเกินไปหนึ่งจังหวะ แล้วดึงฮู้ดขึ้นคลุมหัว`},
  /* v1.91.124 (Man): Fah calls her out — the first time anyone asks Ladda what she chose */
  ...rgIf(fah,[
@@ -1084,7 +1084,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
   {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"ลดาหยุดเดิน แต่ไม่หันกลับมา"},
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"ชกเก่งขนาดนั้น แต่ทั้งคืนเธอไม่มองหน้าพ่อเลยสักครั้ง… เธอเป็นแค่เครื่องจักรรึไง ทำไมถึงยอมพ่อขนาดนั้น"},
   {n:"npc",who:"คุณเกริก",t:"ลดา ไปได้แล้ว"},
-  {n:"lada",f:"angry",l:"casual",with:"fah",t:"เครื่องจักรเหรอ ฮ่า ๆ ก็ได้นะ ชื่อน่ารักดี… เครื่องจักรไม่ต้องตอบคำถามหรอก"},
+  {n:"lada",f:"happy",l:"casual",with:"fah",t:"เครื่องจักรเหรอ ฮ่า ๆ ก็ได้นะ ชื่อน่ารักดี… เครื่องจักรไม่ต้องตอบคำถามหรอก"},
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"ฟ้าไม่มีพ่อแม่ให้ยอมด้วยซ้ำ เขาไปตั้งแต่ฟ้ายังเด็ก …แต่อย่างน้อยทุกไฟต์ที่ฟ้าชก ฟ้าเลือกเอง!"},
   {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"ลดาชะงักครึ่งก้าว เสียงหัวเราะเงียบลง มือที่กำขอบฮู้ดค่อย ๆ คลายออก ตาข้างฟ้าไหวไปครู่หนึ่ง เหมือนมีใครอีกคนมองออกมา"},
   {n:"lada",f:"sad",l:"casual",with:"fah",t:"…ไม่เคยมีใครถามฉันว่าเลือกอะไร"},
@@ -1109,7 +1109,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
 function rgFinalLose(G,w,l){return [
  {n:"nar",bg:"naka_underground",t:`จบห้านัด ศิริชัย ${w} – ${l} นาคาลีก`},
  {n:"npc",who:"คุณเกริก",t:"ไม่เป็นไรครับ ประตูยังเปิดอยู่ จะกลับมาเมื่อไหร่ก็ได้"},
- {n:"lada",l:"casual",t:"แค่นี้เองเหรอ… ยังไม่เจ็บเลย เสียดายจัง"},
+ {n:"lada",f:"happy",l:"casual",t:"แค่นี้เองเหรอ… ยังไม่เจ็บเลย เสียดายจัง"},
  {n:"coach",t:"เจ็บแล้วจำ แล้วกลับมาใหม่"}];}
 /* v1.91.23 (Man): the week after the underground final — Tiger Boss comes without an envelope (once per save) */
 function rgTiger(G){const kati=rgIn(G,"kati"),ploy=rgIn(G,"ploy");return [
@@ -2629,7 +2629,7 @@ Object.assign(REGION,{
     const keep={injury:me.injury||0,fatigue:me.fatigue||0},o=nlFighter(G,k,me);
     const b={id:`nlf${F.tries||0}_${i}_${gameWeek(G)}`,a:me.id,b:o.id,week:G.week,tier:"exhibition",tierName:"ไฟต์ใต้ดินนาคา",rounds:5,win:0,lose:0,bg:"bg_naka_underground.webp",gprep:null,region:{nlfinal:k}};
     G.bookings.push(b);save();
-    const S=NL_SAY[k],spk=t=>k==="ladda"?{n:"lada",l:"fight",f:"angry",t}:{n:"npc",who:NL[k].name,t},
+    const S=NL_SAY[k],spk=t=>k==="ladda"?{n:"lada",l:"fight",f:"happy",t}:{n:"npc",who:NL[k].name,t},
       after=()=>{const res=F.cur[k],t=S&&(res==="W"?S.lose:res==="L"?S.win:null);const fin=()=>{UI.modal={type:"rgfline"};render();};
         if(t)playScene([spk(t)],fin,{bg:"naka_underground",look:"fight"});else if(k==="ladda"&&res==="L")playScene([{n:"nar",t:"ลดาเดินกลับมุมพลางเลียเลือดที่ข้อนิ้ว ฮัมเพลงเบา ๆ แล้วหันมาโบกมือให้ฝั่งศิริชัยเหมือนเพิ่งเล่นเกมเสร็จ"}],fin,{bg:"naka_underground",look:"fight"});else fin();};
     F.inBout=k;const go=()=>openFight(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id);me.injury=keep.injury;me.fatigue=keep.fatigue;this.flush(G);
