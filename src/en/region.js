@@ -2862,10 +2862,86 @@ const RG_HANG2={},RG_AGAIN={},RG_HEART={},RG_LOVE2={},RG_HEART_AT=[40,55,70],RG_
 function rgRelDue(G){const R=G.region;if(!R||!R.joined)return null;const now=gameWeek(G);R.hs=R.hs||{};R.ls=R.ls||{};
   for(const cid of Object.keys(R.joined)){const f=G.F[cid];if(!f||f.camp!=="player"||(typeof isAway==="function"&&isAway(G,cid)))continue;
     const hs=R.hs[cid]=R.hs[cid]||{};if(RG_HEART[cid])for(const th of RG_HEART_AT)if(!hs[th]&&(f.bond||0)>=th&&RG_HEART[cid][th]){hs[th]=now;return {cid,steps:RG_HEART[cid][th](G)};}
+    {const ar=rgArcDue(G,cid,f,now);if(ar)return ar;}
     if(R.lov&&R.lov[cid]!=null&&RG_PAIRSAY[cid]){R.lr=R.lr||{};const r=RG_ORDER.find(x=>RG_CID0[x]===cid),pid=r&&RG_CH[r]&&RG_CH[r].pair,pf=pid&&G.F[pid],solo=!(typeof partners==="function"&&partners(G).length)&&!Object.keys(R.lov).some(k=>k!==cid&&G.F[k]);
       if(!R.lr[cid]&&now-R.lov[cid]>=1&&solo&&pf&&pf.camp==="player"&&!(typeof isAway==="function"&&isAway(G,pid))){R.lr[cid]=now;return {cid,steps:RG_PAIRSAY[cid]};}}
     if(R.lov&&R.lov[cid]!=null&&RG_LOVE2[cid]){const ls=R.ls[cid]=R.ls[cid]||{};for(const w of RG_LOVE_AT)if(!ls[w]&&now-R.lov[cid]>=w){ls[w]=now;return {cid,steps:RG_LOVE2[cid][w](G)};}}}
   return null;}
+/* v1.91.317 (Man 4 ธ.ค.): Sportygal arc — the group is famous because of Alicia alone. Six camp scenes after she moves in
+   (offer to go solo → a sea of light sticks with one name → camp clips that make Mabelle and Minnie known by their own names →
+   2 a.m. rehearsal on the camp ring → "no solo, three names the same size" → the sunflower-field concert that doesn't sell out).
+   Plan: claude/alicia-sportygal-arc.md. Finishing it unlocks the SSR "ป้ายไฟสามชื่อ". */
+const RG_ARC={};
+const rgArcDone=(G,c)=>!!(G.region&&G.region.arc&&G.region.arc[c]&&G.region.arc[c].i>=(RG_ARC[c]||[]).length&&(RG_ARC[c]||[]).length>0);
+function rgArcDue(G,cid,f,now){const L=RG_ARC[cid];if(!L)return null;const R=G.region;R.arc=R.arc||{};const a=R.arc[cid]=R.arc[cid]||{i:0,w:-99};
+  if(a.i>=L.length)return null;const S=L[a.i];if(now-a.w<S.gap||!S.need(G,f))return null;a.i++;a.w=now;return {cid,steps:S.steps(G)};}
+{const AL=(f,t,x)=>Object.assign({n:"alicia",f,l:"casual",t},x||{}),NR=(t,x)=>Object.assign({n:"nar",t},x||{}),
+ MB=(t,img)=>({n:"npc",who:"Mabelle",img:img||"mabelle",t}),MN=(t,img)=>({n:"npc",who:"Minnie",img:img||"minnie",t}),
+ MT=(t,img)=>({n:"npc",who:"Mint",img:img||"mint",t}),EX=t=>({n:"npc",who:"Label executive",t}),bo=n=>G2=>add(G2,"alicia","bond",n);
+RG_ARC.alicia=[
+ {gap:0,need:(G,f)=>rgHSeen(G,"alicia",40)&&(f.bond||0)>=45,steps:G=>[
+  NR("It's late. Alicia sits alone on the bench outside the camp, her phone face down on her lap.",{bg:"night"}),
+  AL("sad","An email from the label. A solo album, with ALICIA in huge letters on the cover."),
+  AL("sad","Sportygal is only credited on two songs. 'featuring' in letters smaller than the producer's name.",{choice:[
+   {t:"\"So what do you want?\"",fx:bo(5),then:[AL("flustered","I want everything, like a kid. I want to fight, I want to sing, and I want people to remember Mabelle's and Minnie's names too. ...Too much?")]},
+   {t:"\"Have you told the other two?\"",fx:bo(4),then:[AL("sad","Not yet. If I tell them, Mabelle will smile and say 'go for it'... and I'll never know what she really thinks.")]},
+   {t:"Sit quietly beside her",fx:bo(4),then:[NR("Ten minutes pass. Alicia leans her head on your shoulder. The phone is still face down."),AL("happy","Thanks for not asking. I don't have an answer tonight.")]}]})]},
+ {gap:2,need:()=>true,steps:G=>[
+  NR("A mini concert in Suphan Buri. The manager helps Mint carry gear. Out front there are over three hundred light signs.",{bg:"backstage"}),
+  NR("Every one says ALICIA. Some have hearts, some have gloves. Not a single other name."),
+  NR("Backstage, Mabelle eats a boxed lunch alone on the fire stairs. Minnie walks by with a water bottle."),
+  MN("We're the pretty backup dancers, Mabelle. Dancers don't get light signs. Ha.","minnie_smirk"),
+  MB("Ha... yeah."),
+  NR("The dressing room door is ajar. Alicia hears every word.",{choice:[
+   {t:"Go eat with Mabelle",fx:bo(4),then:[MB("Why is a boxing camp manager sitting on the fire stairs? ...I'm not sulking. When I raced for the national team, nobody held up signs with my name either. I'm used to it."),NR("She says it with a smile, but her lunch box is still almost full.")]},
+   {t:"Go find Minnie",fx:bo(4),then:[MN("Relax, I'm joking. ...But if one day there's a sign with my name on it, I'm taking it home. Hanging it next to my national team shirt.")]}]}),
+  AL("sad","...Three hundred light signs, and I counted one name.")]},
+ {gap:2,need:()=>true,steps:G=>[
+  NR("The manager invites Mabelle and Minnie to stay at the camp for two days. No label, no sponsor, just Alicia's phone camera.",{bg:"camp_day"}),
+  NR("The first morning, Mabelle leads the fighters' run on her bike. On the first hill, nobody can keep up."),
+  NR("In the afternoon, Minnie teaches Kati's kids' class to shoot at a hoop nailed to a camp post. The smallest kid sinks his first shot and runs a lap around the ring."),
+  {n:"kati",f:"happy",l:"casual",t:"The kids want Minnie to come every Saturday!"},
+  AL("happy","I stayed behind the camera both days, not one second on screen. ...Which clip should we post first?",{choice:[
+   {t:"\"Mabelle leading the run\"",fx:bo(4),then:[NR("That night the clip hits the feed. The first comment: 'Mabelle climbing hills like that — the national team must regret it.'"),MB("Someone remembered I was on the national team... and Alicia isn't even in the clip.","mabelle_excited")]},
+   {t:"\"Minnie teaching the kids\"",fx:bo(4),then:[NR("That night the clip hits the feed, and people share it with the words 'Teacher Minnie'."),MN("Teacher Minnie! Who came up with that? ...Can I use it as my IG name?","minnie_smirk")]}]}),
+  AL("flustered","Half the views of my clips, but not one comment mentions my name. ...Best numbers ever.")]},
+ {gap:2,need:()=>true,steps:G=>[
+  NR("2 a.m. The lights over the camp ring are still on. The three of them rehearse a new song on the canvas.",{bg:"gym_night"}),
+  MN("This part, spin and slide left. Just like when Alicia slips a punch."),
+  AL("happy","Muay Thai footwork. Short steps, weight on the balls of your feet. You won't fall, promise."),
+  NR("Mint climbs up with a pot of rice porridge and four bowls. Everyone eats sitting on the edge of the ring."),
+  AL("sad","That year all three of us dropped off the national team. Mabelle hurt her knee, Minnie got cut. I'm the one who called them both to start a group."),
+  AL("sad","I told them, 'People will remember us like when we wore the national team shirt.' ...Three years later, they remember only one of us."),
+  MB("You idiot. If you hadn't asked me, I'd be selling secondhand bikes at home right now. Never would've stood on a stage."),
+  MN("I didn't come because I wanted to be famous. I came because you called me at 2 a.m., just like this.",{}),
+  NR("Alicia looks down into her bowl of porridge.",{choice:[
+   {t:"\"You can answer the label now\"",fx:bo(5),then:[AL("happy","...I do now. Tomorrow, Mint and I will go together.")]},
+   {t:"Raise a bowl of porridge for a toast",fx:bo(4),then:[NR("Four bowls clink in the middle of the ring. Mint spills rice porridge on her lap."),AL("happy","Cheers. ...Tomorrow we go give the label our answer.")]}]})]},
+ {gap:1,need:()=>true,steps:G=>[
+  NR("The label's meeting room. Alicia sits across from the executive; Mint sits beside her, hugging a folder tight.",{bg:"hall"}),
+  EX("A solo album will sell, guaranteed. The trio sells because you're in it. I'm just reading the numbers."),
+  AL("sad","I'm not going solo. And for the next show, the poster has all three names the same size."),
+  EX("And if people don't buy tickets?"),
+  MT("I-I've already booked a stage. A concert in the middle of the Lopburi sunflower fields, while they're in bloom. Three names, the same size. One show to try.","mint_flustered"),
+  EX("One show. If the numbers don't make it, we come back and talk about the solo album."),
+  NR("Out of the room, Mint crouches in front of the elevator, hands still shaking."),
+  MT("I booked the stage yesterday. I haven't asked anyone yet...","mint_flustered"),
+  AL("happy","Mint, you're the best manager. ...Manager, sit in the front row on concert day.")]},
+ {gap:2,need:()=>true,steps:G=>[
+  NR("Sportygal's concert in the middle of Lopburi's sunflower field. The poster at the gate has all three names the same size.",{bg:"sunflower_stage"}),
+  NR("About three quarters of the seats are filled; several back rows are still empty. The label executive watches from the side of the stage, not smiling."),
+  AL("happy","I'm opening the first song myself!"),
+  NR("Last song. The stage lights dim. ALICIA signs are still the most, but MABELLE and MINNIE signs are scattered all across the field, some written by hand."),
+  MN("Who spelled my name MINIE with one N?! ...Don't take it down. I'm keeping it.","minnie_smirk"),
+  NR("The whole field sings the hook back until Alicia has to lower her mic."),
+  MB("Alicia's crying again. Second time this year.","mabelle_excited"),
+  AL("flustered","I'm not crying. I'm counting names. ...They're all here."),
+  NR("Backstage, the executive hands over the ticket sales sheet. It's short of the target."),
+  EX("The numbers didn't make it."),
+  AL("happy","Okay. Then next year we sell it ourselves. The three of us."),
+  NR("The executive puts the paper in his bag and walks off, but stops for a long moment to look at a MINIE sign lying on the ground.",{choice:[
+   {t:"\"I'll be in the front row again next year\"",fx:bo(5),then:[AL("happy","It's a promise. Front row, dead centre, holding a sign with three names.")]},
+   {t:"\"Which sign did you like best?\"",fx:bo(4),then:[AL("flustered","MINIE with one N. Whoever wrote it really meant it. ...Spelled wrong, but they meant it. Just like us.")]}]})]}];}
 /* ---- ใบบัว ---- */
 RG_HANG2.baibua=[
  [{n:"nar",t:"Sunday afternoon, Baibua borrows a bamboo raft from the old man next to the camp and waits at the Ping River landing, pole in hand."},

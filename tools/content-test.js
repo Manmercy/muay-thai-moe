@@ -438,7 +438,7 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
    for(const th of [30,85])n+=walk(RG_HEART[c][th](g))+walk(RG_HEART[c][th](g),1);
    R.lov={};R.lov[c]=gameWeek(g)-60;for(const e of EVENTS.filter(e=>e.id.startsWith(`rgd_${c}_fest_`))){g.rgdAbs=-99;g.rgdFestWk=null;const w=rgdFestWk(e.id.split('_').pop());const w0=g.week;g.week=w;if(!e.when(g))throw Error(e.id);n+=walk(e.steps)+walk(e.steps,1);g.seen[e.id]=true;g.week=w0;}
    for(const a of [13,26,52]){R.lov[c]=gameWeek(g)-a;g.rgdAbs=-99;const e=E(`rgd_${c}_ann_${a}`);if(!e.when(g))throw Error(e.id);n+=walk(e.steps)+walk(e.steps,1);g.seen[e.id]=true;}
-   f.bond=90;/* v1.91.263: 17 cards each, the last ones at closeness 80 */const C=Object.values(CARDS).filter(x=>x.c===c);if(C.length<17)throw Error(c+' cards '+C.length);for(const x of C){if(x.need&&!x.need(g)&&/^rgd/.test(Object.keys(CARDS).find(k=>CARDS[k]===x)))throw Error('card need '+x.t);walk(x.steps);}
+   f.bond=90;R.arc={};R.arc[c]={i:99,w:0};/* v1.91.263: 17 cards each, the last ones at closeness 80 */const C=Object.values(CARDS).filter(x=>x.c===c);if(C.length<17)throw Error(c+' cards '+C.length);for(const x of C){if(x.need&&!x.need(g)&&/^rgd/.test(Object.keys(CARDS).find(k=>CARDS[k]===x)))throw Error('card need '+x.t);walk(x.steps);}
    RES[c]=n;}return JSON.stringify(RES);}catch(e){return 'ERR '+e.message;}});
   out.push(['regional champions depth content (chats, hearts, chapters, festivals, anniversaries, cards)',!/^ERR/.test(r)&&r!=='{}',r]);}
 
@@ -473,6 +473,18 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
    const k=t0.findIndex(x=>x.t==='สัปดาห์นี้ ค่ายศิริชัยมีสมาชิกใหม่');if(k<0)return 'anchor';
    return 'ok '+(t0.length-t1.length);}catch(e){return 'ERR '+e.message;}});
   out.push(['champions join with their knot untied (Tabtim/Ploy, Tabtim/Fah, Chaba/Mali mending at move-in)',/^ok/.test(r),r]);}
+ /* v1.91.317 (Man): Alicia's Sportygal arc — six camp scenes in order (after her bond-40 heart scene, two weeks apart), then the SSR unlocks */
+ {const r=await p.evaluate(()=>{try{const g=newGame({seed:13,diff:'normal',name:'x'});G=g;g.season=6;g.week=20;if(!g.region)regionStart(g);const R=g.region;
+   const r0=RG_ORDER.find(x=>RG_CID0[x]==='alicia');if(!g.F.alicia)REGION.champFighter(g,r0);R.joined={alicia:gameWeek(g)-20};const f=g.F.alicia;f.camp='player';f.met=true;f.bond=50;
+   R.hs={alicia:{}};for(const th of RG_HEART_AT)R.hs.alicia[th]=1;const seen=[];let n=0,guard=0;
+   const walk=L=>{for(const x of L){if(!x)continue;if(x.n&&typeof x.t!=='string')throw Error('text '+JSON.stringify(x).slice(0,60));n++;if(x.choice){for(const ch of x.choice){if(ch.fx)ch.fx(g);walk(ch.then||[]);}}}};
+   if(CARDS.rgd2_al_ssr2.need(g))return 'ssr early';
+   while(seen.length<6&&guard++<40){const d=rgRelDue(g);if(d&&d.cid==='alicia'){seen.push(gameWeek(g)+':'+String((d.steps[0]||{}).t).slice(0,20));walk(d.steps);}g.week++;}
+   if(seen.length!==6)return 'scenes '+seen.length+' '+seen.join('|');for(let i=1;i<6;i++)if(seen[i]-seen[i-1]<1)return 'gap '+i;
+   if(!CARDS.rgd2_al_ssr2.need(g))return 'ssr locked '+seen.join('|');if(rgRelDue(g)&&rgRelDue(g).steps===undefined)return 'extra';
+   if(typeof CARD_ART==='undefined'||!CARD_ART.rgd2_al_ssr2||!CARD_ART.rgd2_al_ssr2.f2)return 'art';
+   return 'ok '+n;}catch(e){return 'ERR '+e.message;}});
+  out.push(['Alicia Sportygal arc: six scenes in order, then the SSR',/^ok/.test(r),r]);}
  /* v1.91.279 (Man): Krerk tries to hire Rin · Ladda's venom · champion camps become allies */
  {const r=await p.evaluate(()=>{try{const g=newGame({seed:13,diff:'normal',name:'x'});G=g;g.season=6;g.week=20;if(!g.region)regionStart(g);const R=g.region;
    const rin=g.F.rin;rin.camp='player';rin.met=true;R.c2='no';R.c2Abs=gameWeek(g);if(rgRinOfferDue(g))return 'too early';R.c2Abs-=2;if(!rgRinOfferDue(g))return 'not due';
