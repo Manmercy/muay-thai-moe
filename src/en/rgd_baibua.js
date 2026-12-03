@@ -115,7 +115,7 @@ rgdRegister(c,{
    B("sad","…Sorr— no. I didn't mean it. My mouth says it by itself."),
    N("Kru Daeng turns to you, as if waiting to see what the manager will say."),
    {n:"nar",t:"What do you do?",choice:[
-    C("\"Change the word. Every time you want to say sorry, say thank you instead\"",4,[B("flustered","Thank you… for getting hit by my elbow?"),K("happy","Thank you for sparring with me, see? I like it this way!"),N("Next round Baibua mutters 'thank you' after every counter elbow. The whole camp laughs, but her elbows get so fast Kati has to back off.")]),
+    C("\"Change the word. Every time you want to say sorry, say thank you instead\"",4,[B("flustered","Thank you… for getting hit by my elbow?"),K("happy","Thank you for sparring with me, Baibua! I love it!"),N("Next round Baibua mutters 'thank you' after every counter elbow. The whole camp laughs, but her elbows get so fast Kati has to back off.")]),
     C("\"You can apologise — after the bell, not during the round\"",3,[B("pout","…After the bell. I'll save my apologies for the end."),N("At the end of the round Baibua walks over to Kati, opens her mouth to apologise, stops, and laughs instead."),K("happy","See! You don't have to apologise!")])]},
    B("happy",rgdYL(G,c,"Today I only apologised five times… so you owe me khao soi, as promised.","Today I only apologised five times… Kati counted."))]},
   {bg:"camp_buatasao",steps:G=>[N("Baibua takes you back to her father's little camp at home. The wooden sign 'Bua Tha Sao Camp' is peeling; one side of the ring ropes sags."),

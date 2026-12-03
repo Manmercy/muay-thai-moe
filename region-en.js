@@ -375,7 +375,7 @@ const RG_CH={
      {t:"\"Boxing camps can stand together. Ours is here to help.\"",fx:G2=>{rgMeet(G2,"baibua",3);},then:[{n:"baibua",f:"happy",l:"casual",t:"…That's Sirichai Camp. Everyone helps each other. I'm a little jealous."}]},
      {t:"\"You don't have to carry it alone\"",fx:G2=>{rgMeet(G2,"baibua",4);},then:[{n:"baibua",f:"flustered",l:"casual",t:"…When you say that, I don't know where to put my face."}]}]},
    {n:"nar",t:"The sun rises above the sea of mist. Baibua murmurs something very softly."},
-   {n:"baibua",f:"flustered",l:"casual",t:"…Ai."},
+   {n:"baibua",f:"flustered",l:"casual",t:G.player.gender==="f"?"…Phi":"…Ai."},
    {n:"baibua",f:"flustered",l:"casual",t:"Eh! No, I didn't say anything! Let's go down, everyone will wake up and look for us."},
    {n:"nar",t:"On the way down the mountain, Baibua rides almost twice as slowly as on the way up."}]},
  isan:{ring:"northeast",venue:"Phimai Stone Castle Ring, Nakhon Ratchasima",pair:"ploy",nightBg:"mekong",
@@ -590,7 +590,7 @@ const RG_PRE2={
  tabtim:[[n=>`Back again, der! Tabtim's been counting, ha ha. Tabtim's feet are as light as ever. Catch me first.`,n=>`${n}! Tabtim missed you so much… no, no, missed the fight, ha ha. Today Tabtim will run circles round the ring till you're dizzy.`,
  n=>`The village asked when Sirichai was coming back. Tabtim said today, ha ha. Light feet ready, der.`,n=>`My little brother wrote me a fight plan. One word: "Run." Ha ha.`],
  [n=>`Tabtim jumps a hand higher than last time. Mind your head, der.`,n=>`Watch your feet, Tabtim's jumping over your head again.`,n=>`The new Red Ruby jumping kick, trained just for today, der.`],
- [n=>`The last bout again… This time Tabtim isn't running. Pure Korat heavy hands, for Dad to see one more time.`,n=>`Dad's in the front row again… Tabtim will stand and trade heavy for him, like before.`,n=>`No running this bout. Heavy hands only, like Dad taught.`]],
+ [n=>`Last bout again… This time I'm done running. Full-hip Korat swinging kicks, for Dad to see once more.`,n=>`Dad's in the front row again… I'll stand and throw swinging kicks for him like last time.`,n=>`No running this bout. Swinging kicks only, hips turning the way Dad taught his punch.`]],
  alicia:[[n=>`Back again? My stream viewers are starting to know your face… I'll dance around you like last time. Keep up.`,n=>`${n} again… Don't get the wrong idea. I'm not happy to see you, the camera is. Try to keep up with me today.`,
  n=>`My team already titled the clip "The Rematch"… I hope the winner in it is me. Keep up with my feet.`,n=>`I rebuilt my footwork since last time. Don't think it was because of you.`],
  [n=>`Same as before. I wait, you come in, I counter… only this time the counter is faster.`,n=>`The stats say you come in after the second punch. That's where I'll be waiting.`,n=>`I'll wait like before. Come in and you get countered.`],
@@ -720,7 +720,7 @@ function rgGala(G){const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
  north:["You got the green envelope too, Manager… Clause fourteen point three. I tripped over it as well.","Vector sent me a contract early this year, inviting me to train in Bangkok. It had a clause like this too — word for word, jao."],
- isan:["Manager! Did you get a green envelope too? Tabtim couldn't finish it, but my little brother studies law and he says clause fourteen is weird.","And guess what! Vector sent Tabtim a contract at the start of the year, and it had the exact same clause!"],
+ isan:["Phi Manager, did you get a green envelope too! I can't read it all, but my little brother who's about to take the law entrance exam says clause fourteen looks weird.","And guess what! Vector sent Tabtim a contract at the start of the year, and it had the exact same clause!"],
  central:["Has the green-and-gold envelope arrived? Mr. Krit used to tell me to sign things like this without reading. But I read clause 14.3…","I know that sentence. Vector sent me an offer before the tour, and it uses the same words, letter for letter."],
  south:["…The green envelope came, didn't it.","Vector sent me a contract before the tour. Same clause, same words. …That's no coincidence."]};
 function rgCup1(G,r){const cid=RG_CID[r],rin=rgIn(G,"rin"),R=G.region,L=RG_C1_CALL[r];return [
@@ -999,7 +999,7 @@ RG_TRIPX.suphan={bg:"hotel_room",steps:G=>{const rin=rgInT(G,"rin");return rin?[
   {n:"nar",t:"The Manager reads it aloud slowly: the same sentence as in the green envelope, word for word. Alicia quietly closes the folder."},
   {n:"alicia",f:"happy",l:"casual",t:"…Thank you. I know what to do with it now."},
   {fx:G2=>rgMeet(G2,"alicia",2)}];}};
-RG_POST.central="📱 Notification: Alicia (@alicia.hanuman) posted\n\n\"Thank you everyone for cheering on the Central Championship. The cup now belongs to Sirichai camp, and they earned every punch of it.\n\nThere are rumours that I've signed with a new league. Let me answer right here: I haven't signed with anyone.\n\nAnd I will never sign anything with the word 'forever' in it.\"\n\n— 48,000 likes within an hour\n\n📩 One private message follows: \"You saw the post, right? …You don't have to reply. I just wanted you to see it before anyone else.\"";
+RG_POST.central="Notification: Alicia (@alicia.hanuman) posted\n\n\"Thank you everyone for cheering on the Central Championship. The cup now belongs to Sirichai camp, and they earned every punch of it.\n\nThere are rumours that I've signed with a new league. Let me answer right here: I haven't signed with anyone.\n\nAnd I will never sign anything with the word 'forever' in it.\"\n\n— 48,000 likes within an hour\n\nOne private message follows: \"You saw the post, right? …You don't have to reply. I just wanted you to see it before anyone else.\"";
 RG_CHAT.alicia=[
  {id:"al_live",x:[
   ["Twenty thousand watched my live last night, but half the comments asked \"where's the Sirichai manager?\"",[["Tell them I'm working.",1,"…Already did. The viewers spammed the sad reaction."],["Then invite me on your next live.",2,"No way! …The viewers would get ideas about us… No, no."],["Forget the comments.",0,"Can't. That's my job."]]],
@@ -1047,7 +1047,7 @@ const ADD={
    ["This camp's more fun than I thought. Thank you!",[["Glad you came, Tabtim.",2,"I'm glad I came too! So much fun!"],["The camp's a lot louder now.",1,"Ha ha, well, I'm here now!"],["I haven't done anything yet.",1,"You've done a lot. You just don't notice."]]]]},
   {id:"tt_j_nil",when:inJ("tabtim"),x:[
    ["Brother Nil sent me a sticker! One sticker!",[["That's the first step.",2,"Yes! An orange cat... he even remembered I'm called Orange Cat."],["Reply to him.",2,"I did! I replied with ten stickers, ha ha."],["It's just a sticker.",0,"You don't get it! For Brother Nil that's a lot!"]]],
-   ["Brother Petch asked if he can visit the camp on his day off.",[["Come any time. He's welcome.",2,"Yay! I'll tell him right away. I'll take him for som tam at the stall outside camp."],["Have him come train with us.",2,"Oh wow, Brother Petch is going to love that."],["Ask Kati first.",0,"Why do you have to ask Kati, ha ha. Okay."]]],
+   ["Phet asked if he can visit the camp on a day off",[["Come any time. He's welcome.",2,"Yay! I'll tell him right away. I'll take him for som tam at the stall outside camp."],["Have him come train with us.",2,"Oh wow, Brother Petch is going to love that."],["Ask Kati first.",0,"Why do you have to ask Kati, ha ha. Okay."]]],
    ["Someday I want all three of us siblings on the same stage again.",[["That day will come.",2,"...Thank you. I believe you."],["I'll definitely be cheering ringside.",2,"You have to sit in the front row!"],["Nil has to get out of the Naka League first.",1,"Mm... I know. But I can wait."]]]]},
   {id:"tt_j_love",when:L("tabtim"),x:[
    ["Manager! On last night's live someone asked if I have a boyfriend. I already answered!",[["What did you say?",2,"I said yes! My boyfriend's great at kicking, ha ha. Well, I am."],["Don't go saying anything weird.",1,"I only said I have one! ...With a big grin."],["That's Tabtim for you.",2,"That's me!"]]],
@@ -1113,7 +1113,7 @@ const LB_BACK={
  ploy:[{n:"nar",t:"Ploy comes back in new running shoes. The old pair died on the mountain."},{n:"ploy",f:"happy",t:"Dad timed my hill runs every day. On the last day I beat the record he set when he was young."},
   {n:"ploy",f:"flustered",t:"Dad didn't praise me… he just wiped his own name off the board and wrote mine instead."}],
  fah:[{n:"nar",t:"Fah comes back with ten bags of mountain coffee."},{n:"fah",f:"happy",t:"Fah ran to the summit fourteen times! The last time I watched the sunrise all alone."},
-  {n:"fah",f:"sad",t:"…and I missed the camp a lot. Don't tell anyone."},{n:"fah",f:"happy",t:"This coffee's for everyone! Manager, pay me back!"}]};
+  {n:"fah",f:"sad",t:"…and I missed the camp a lot. Don't tell anyone."},{n:"fah",f:"happy",t:"Coffee for everyone! You're paying me back, okay!"}]};
 const lbGo=(f)=>LB_GO[f.id]||[{n:"coach",t:`${f.name} has maxed every stat. I'll send her to train with an old master I know, for two weeks.`}];
 const lbBack=(f)=>LB_BACK[f.id]||[{n:"nar",t:`${f.name} is back from two weeks of training, eyes calmer than before`},{n:"coach",t:"Don't tell me. I can see it in how you walk."}];
 function lbStart(G,id){const f=G.F[id];if(!f||lbBlock(G,f))return;const who=LB_GO[id]?id:"coach";
@@ -1293,17 +1293,17 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"npc",who:"Khun Krerk",t:"I don't look down on the regional rings. I paid for every baht of them, and I love them… but tonight everyone saw what the very top of fighting looks like."},
  {n:"nar",show:[{id:"npc:krerk"}],t:"The whole hall turns to look at you.",choice:[
    {t:"\"That wasn't a fight. That was hurting people who weren't ready.\"",then:[{n:"npc",who:"Khun Krerk",t:"The real world never waits for anyone to get ready. I learned that from that van."}]},
-   {t:"\"If you want to know who's strongest, send your fighters to face my camp.\"",fx:G2=>{R.closeDare=1;},then:[{n:"npc",who:"Khun Krerk",t:"…That's exactly what I was hoping for, Manager."}]},
+   {t:"\"If you want to know who's strongest, send your fighters to face our camp.\"",fx:G2=>{R.closeDare=1;},then:[{n:"npc",who:"Khun Krerk",t:"…That's exactly what I was hoping for, Manager."}]},
    {t:"(Say nothing. Turn and lead the champions off the ring.)",then:[{n:"nar",show:[],t:"You turn your back on Mr. Krerk. The hall stays silent except for the footsteps of the Sirichai camp going down the steps."}]}]},
  rin?{n:"rin",f:"angry",l:"fight",t:"If they'd signed, clause 14.3 would make every move they've ever thrown Naka's… Ladda wouldn't have to guess a single punch."}:{n:"coach",t:"If they'd signed, every move they've ever thrown would belong to Naka. Ladda wouldn't have to guess a single punch."},
  {n:"alicia",f:"sad",l:"fight",t:rin?"If Rin and your camp hadn't read that contract for me… I'd be standing next to him by now.":"If it weren't for your camp… I'd be standing next to him by now."},
  {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"Ladda pulls her hood over her head, and the smile vanishes like someone flipped a switch. As she passes you, her blue eye looks down, and she speaks so quietly you can barely hear."},
  {n:"lada",f:"sad",l:"casual",t:"…Not that I'm interested. I just want to know what your camp has, that made them refuse to sign."},
  fah?{n:"fah",f:"surprised",l:"fight",t:"That's… modern Muay Thai, like mine. But she laughed when she bled… what's even left inside her?"}:{n:"coach",t:"That's not just Muay Thai… that's everything combined"},
- {n:"pailin",f:"sad",t:"Manager… I've known Khun Krerk for twenty years. May I tell you something?"},
+ {n:"pailin",f:"sad",t:"Manager… I've known Mr. Krerk for twenty years. May I tell you something?"},
  {n:"pailin",f:"sad",t:"The night the national-team van overturned, Khun Krerk's wife was riding with them. She never came home. He lost his knee, the Olympics, and her, all in one night."},
  {n:"pailin",f:"sad",t:"Ladda was four. From that day on, everything the Nakas had, doctors, coaches, labs, data, was poured into one child."},
- {n:"pailin",f:"sad",t:"Naka's doctors can heal any wound, so she has never been afraid of pain. That's why people fear her… but I don't think anyone has ever told her that when it hurts, she's allowed to stop."},
+ {n:"pailin",f:"sad",t:"Naka's doctors can heal any wound, so she has never been afraid of getting hurt. People fear her for that… but I don't think anyone has ever told her that when it hurts, you can stop."},
  {n:"pailin",f:"sad",t:"He didn't raise a daughter. He built an answer to the luck that took everything from him… and Ladda never got to choose, not once."},
  kati?{n:"kati",f:"sad",l:"fight",t:"…Grandpa Chai taught me because I wanted to fight, not because he wanted to beat anyone."}:{n:"coach",t:"…A good teacher doesn't build a fighter to take revenge on anyone."},
  {n:"nar",bg:"camp",show:[],t:"Three days later a black envelope edged in red reaches the camp. No stamp, only one signature everyone knows: Krerk Naka."},
@@ -1708,7 +1708,7 @@ const RG_DATEP={};
  RG_PROV.lopburi=(G,D)=>{const opp=REGION.oppName(G,"lopburi");return {
   meet:[{n:"nar",bg:"rg_central",t:"Outside the Phra Kan shrine in Lopburi, Alicia stands with a camera on a gimbal and sunglasses on, two monkeys sitting on her shoulders."},
    A("happy","Welcome to Lopburi~ Don't laugh! The monkeys climbed up on their own. I did not plan for them to be part of the content!"),
-   ...rgProvTip(G,"lopburi",[A("happy",`${opp} uses the Monkey Trick Punch. Fakes left, fakes right, like a monkey snatching your stuff.`),A("happy","But she fakes three times before the real punch. Count in your head and slip on the third.")],"Alicia")],
+   ...rgProvTip(G,"lopburi",[A("happy",`${opp} uses monkey fists, really good at feints. Fake left, fake right, like a monkey snatching things.`),A("happy","But she fakes three times before the real punch. Count in your head and slip on the third.")],"Alicia")],
   body:[A("happy","I have a new project: a vlog series, \"Four Provinces with Sirichai Camp\". One episode in every province we visit."),
    A("flustered","Not because I want to see you more often! The sponsors asked… the fans asked… everyone asked."),
    {n:"nar",t:"The monkey on Alicia's shoulder snatches her sunglasses and runs off up the prang.",choice:[
@@ -3107,7 +3107,7 @@ const RG_JOIN={
      {t:"Sit down beside her and say nothing",b:5,then:[{n:"nar",t:"The cat moves to your lap. Chaba looks at it like she's been betrayed, then laughs softly"}]},
      {t:"\"Want to give it a name?\"",b:4,then:[{n:"chaba",f:"happy",l:"casual",t:"…Khai Khem. (Salted Egg — Mali is happy all day when she hears it)"}]}]}],
    [{n:"nar",t:"Sunday evening, Chaba is on a video call with her brother, and hands you the phone mid-call"},{n:"chaba",f:"flustered",l:"casual",t:"My brother wants to talk to the manager",choice:[
-     {t:"\"You can leave your sister with me\"",b:5,then:[{n:"nar",t:"Her brother laughs. Chaba grabs the phone back and hangs up at once, red all the way down her neck"}]},
+     {t:"\"You can trust your sister to our camp.\"",b:5,then:[{n:"nar",t:"Her brother laughs. Chaba grabs the phone back and hangs up at once, red all the way down her neck"}]},
      {t:"Tell him how hard Chaba trains",b:4,then:[{n:"chaba",f:"happy",l:"casual",t:"…You don't have to tell him everything"}]}]}]],
   love:[{n:"nar",t:"Chaba asks you out to the sea at night. She rides the sidecar bike over herself, even though you have a car"},{n:"chaba",f:"flustered",l:"casual",t:"You ride first, same as always"},{n:"chaba",f:"happy",l:"casual",t:"…Can you stay one more day? Same question as before"}],
   conf:()=>[{n:"nar",t:"Chaba knocks three times, then stands so still for so long that you open the door yourself"},{n:"chaba",f:"flustered",l:"casual",t:"Manager"},{n:"nar",t:"The wind passes once"},{n:"chaba",f:"flustered",l:"casual",t:"…Like you. That's all. Can't talk long"}],
@@ -3150,7 +3150,7 @@ RG_HEART.baibua={
  55:G=>[{n:"nar",t:"Saturday morning, a middle-aged man walks slowly through the camp gate without a cane. Baibua runs to him with her hands still wrapped."},
   {n:"npc",who:"Baibua's father",t:"My knee's better, so I wanted to see my daughter train with my own eyes, just once."},
   {n:"nar",t:"Baibua spends the whole morning on pads with Kati. Her father sits by the ring and says nothing at all."},
-  {n:"npc",who:"Baibua's father",t:"I've kept this ring notebook since her first fight. The last page is still empty... I think you should write the next one."},
+  {n:"npc",who:"Baibua's father",t:"I've kept this notebook of my daughter's fights since her very first one. The last page is still empty… I think you should be the one to write the next page."},
   {n:"baibua",f:"flustered",l:"casual",t:"Dad! ...You don't have to take it.",choice:[
    {t:"Take the notebook with both hands",fx:G2=>add(G2,"baibua","bond",5),then:[{n:"npc",who:"Baibua's father",t:"Good. Please look after my daughter."},{n:"baibua",f:"sad",l:"casual",t:"...Dad has never trusted me to anyone."}]},
    {t:"\"Let's write it together, Baibua and me\"",fx:G2=>add(G2,"baibua","bond",4),then:[{n:"npc",who:"Baibua's father",img:"baibua_dad_smile",t:"Ha ha, all right. That's better."},{n:"baibua",f:"happy",l:"casual",t:"Together... on the next page I'll write \"Sirichai Camp\" in big letters."}]}]}],
@@ -3305,11 +3305,11 @@ RG_HEART.chaba={
   {n:"nar",t:"Tears run down, but Chaba's face stays as still as ever.",choice:[
    {t:"Stand beside her and say nothing",fx:G2=>add(G2,"chaba","bond",5),then:[{n:"chaba",f:"sad",l:"casual",t:"...Thanks. For not talking."}]},
    {t:"\"Call your brother back right now\"",fx:G2=>add(G2,"chaba","bond",4),then:[{n:"npc",who:"Chaba's brother",img:"chaba_bro_stand",t:"Chaba! See? Three steps! Next month I'm walking to watch you fight myself!"},{n:"chaba",f:"happy",l:"casual",t:"...Come. I'll win for you to see."}]}]}],
- 55:G=>[{n:"nar",t:"On the dorm balcony Chaba teaches sailing knots, one after another."},
-  {n:"chaba",f:"sad",l:"casual",t:"...The day the boat capsized, I tied this knot wrong. That's why my brother went in."},
+ 55:G=>[{n:"nar",t:"Chaba sits on the dorm balcony running her eyes along the sail ropes inch by inch, one line after another."},
+  {n:"chaba",f:"sad",l:"casual",t:"…The day the boat went down, that sail rope was old. I saw it that evening, but I didn't tell anyone. That night it snapped, and my brother went into the water."},
   {n:"chaba",f:"sad",l:"casual",t:"No one knows. Not Mum. Not my brother. ...I've been afraid of the sea since that day, but I still sail. Quitting would be giving up.",choice:[
    {t:"\"You've sailed every year because you're the bravest, not because you were wrong\"",fx:G2=>add(G2,"chaba","bond",5),then:[{n:"chaba",f:"sad",l:"casual",t:"...Long words. You always talk long. But this time, I'll listen."}]},
-   {t:"Ask her to teach you to tie that knot right",fx:G2=>add(G2,"chaba","bond",5),then:[{n:"nar",t:"Chaba guides your hands through the same knot ten times. Not one wrong."},{n:"chaba",f:"happy",l:"casual",t:"...Right. Every time. I'll remember these hands when I sail."}]}]}],
+   {t:"Ask her to teach you to spot a rope about to snap",fx:G2=>add(G2,"chaba","bond",5),then:[{n:"nar",t:"Chaba guides your hand along the rope inch by inch, pointing out every frayed spot. She doesn't miss a single one."},{n:"chaba",f:"happy",l:"casual",t:"…Right. Every spot. I'll remember these hands when I sail."}]}]}],
  70:G=>[{n:"nar",t:"Before dawn, an envelope has been slipped under the manager's door. Big, slanted handwriting."},
   {n:"nar",t:"\"Chaba wrote a dozen letters and never sent them. This one I'm sending.\" ...Inside, only three lines."},
   {n:"nar",t:"\"Here is good / Manager is good / Want to stay long\"",choice:[
@@ -3413,10 +3413,10 @@ const RG_PROF={
   personality:"Shy, reserved, soft-spoken, apologises before every counter elbow, yet never backs down in the ring",likes:["Khao soi from a hidden stall behind the market","Mist before dawn","Teen chok embroidery"],
   dislikes:["Being stared at while she talks","Cameras","Food that isn't spicy"],hobby:"Embroiders teen chok for the people who matter, slowly, so it finishes later",
   story:"Carried her father's small camp alone since his knee went: training, dishes, accounts, until she saw Sirichai Camp where everyone helps",secret:"Her first contract letter had one sentence she wrote and erased, erased until the paper wore thin"},
- tabtim:{height:"168 cm",blood:"B",bday:"14 April",home:"Korat · a rice-field house where her father once boxed at temple fairs",heritage:"Muay Korat (same lineage as Ploy)",
+ tabtim:{height:"168 cm",blood:"B",bday:"14 April",home:"Korat · her father's Phimai heavy-punch camp in the rice fields",heritage:"Muay Korat (same lineage as Ploy)",
   personality:"Says everything straight. Loud, laughs easily, cries even more easily. Wild outside the ring, calculates every step inside it",likes:["Som tam with ten chillies","Mor lam sing","Grilled chicken with hot sticky rice"],
   dislikes:["Long silences","Eating alone","People who look down on country kids"],hobby:"Dancing alone in the middle of the yard when nobody's watching (everyone is)",
-  story:"Fights to put her younger brother through law school. Her father, a temple-fair boxer, never came to watch her fight until the day she won the Isan cup",secret:"Practised saying 'I like you' in Isan in the mirror for three weeks before saying it"},
+  story:"Fights to put her little brother through law school. Her father, a former Korat heavy-punch champion, never came to see her fight, until the day Sirichai came to Phimai for the cup.",secret:"Practised saying 'I like you' in Isan in the mirror for three weeks before saying it"},
  alicia:{height:"170 cm",blood:"AB",bday:"15 December (Lopburi sunflowers in bloom)",home:"Bangkok · a condo the sponsor rented (moved out)",heritage:"Muay Lopburi (same lineage as Rin)",
   personality:"Naive but sincere, prickly only in front of the camera. Works harder than she lets anyone see; mixes in English when flustered.",likes:["Royal Thai sweets","Boat rides at night","Contracts you can read in five minutes"],
   dislikes:["The words 'famous for her face'","Contracts with the word forever","Being told to smile"],hobby:"Edits her training clips at 2 a.m. and never posts them",
@@ -4044,7 +4044,7 @@ rgdRegister(c,{
    B("sad","…Sorr— no. I didn't mean it. My mouth says it by itself."),
    N("Kru Daeng turns to you, as if waiting to see what the manager will say."),
    {n:"nar",t:"What do you do?",choice:[
-    C("\"Change the word. Every time you want to say sorry, say thank you instead\"",4,[B("flustered","Thank you… for getting hit by my elbow?"),K("happy","Thank you for sparring with me, see? I like it this way!"),N("Next round Baibua mutters 'thank you' after every counter elbow. The whole camp laughs, but her elbows get so fast Kati has to back off.")]),
+    C("\"Change the word. Every time you want to say sorry, say thank you instead\"",4,[B("flustered","Thank you… for getting hit by my elbow?"),K("happy","Thank you for sparring with me, Baibua! I love it!"),N("Next round Baibua mutters 'thank you' after every counter elbow. The whole camp laughs, but her elbows get so fast Kati has to back off.")]),
     C("\"You can apologise — after the bell, not during the round\"",3,[B("pout","…After the bell. I'll save my apologies for the end."),N("At the end of the round Baibua walks over to Kati, opens her mouth to apologise, stops, and laughs instead."),K("happy","See! You don't have to apologise!")])]},
    B("happy",rgdYL(G,c,"Today I only apologised five times… so you owe me khao soi, as promised.","Today I only apologised five times… Kati counted."))]},
   {bg:"camp_buatasao",steps:G=>[N("Baibua takes you back to her father's little camp at home. The wooden sign 'Bua Tha Sao Camp' is peeling; one side of the ring ropes sags."),
@@ -4196,7 +4196,7 @@ rgdRegister(c,{
    ["Mum says the first silk she ever wove was for Dad, before they married.",[["Your mum's romantic.",2,"…Mum says back then Dad didn't even know the cloth was a confession."],["Does your dad still have it?",1,"Dad wears it to every merit ceremony. It's worn thin."],["How long did it take?",0,"Six months!"]]]]},
   {id:"ttd_kicks",x:[
    ["My family's a heavy-punch camp, but I kick, so Dad gave me the camp nickname 'the stray'.",[["That sounds painful.",2,"…It hurt. I never told anyone."],["Does your dad still call you that?",1,"He stopped, since I won the cup."],["That's funny",0,"…It's not funny."]]],
-   ["At twelve I chose kicks because of my long legs. Dad didn't speak to me for a year.",[["A whole year?",2,"…The whole year. Dad ate before I got back from training every day, so I always ate alone."],["Your dad's tough.",1,"Dad's hard on his kids but soft on fighting cocks."],["When did it change?",1,"…The day I won the Isan cup."]]],
+   ["At twelve I chose kicks because of my long legs. Dad didn't speak to me for a year.",[["A whole year?",2,"…The whole year. Dad ate before I got back from training every day, so I always ate alone."],["Your dad's tough.",1,"Dad's hard on his kids but soft on fighting cocks."],["When did it change?",1,"…The day Dad stood at the back of the hall at Phimai."]]],
    ["Now I know why I hate eating alone.",[["Because of that year, right?",2,"…Yes, you guessed right. You always listen to me."],["From now on you don't have to eat alone.",2,"…Promise! I'll remember."],["That's in the past.",0,"…It's not over."]]]]},
   {id:"ttd_rice",x:[
    ["It's raining in Korat. Mum sent a photo of green rice fields. I miss home so much.",[["Want to visit your home?",2,"Let's go! I'll take you rice planting — wet up to your knees."],["Beautiful photo.",1,"The rice fields at home are the most beautiful in the world."],["It's raining here too.",1,"But there are no rice fields."]]],
@@ -4490,14 +4490,14 @@ rgdRegister(c,{
    S("sad","…I've never looked after anything. I don't know if I can. If she dies…"),
    {n:"nar",t:"What do you say?",choice:[
     C("\"Keeping a pet isn't fixing. It's just living together\"",4,[S("sad","…Just living together."),N("Chaba signs in the 'owner' box in small, neat handwriting."),S("flustered","Her name… 'Som'. Fix."),S("happy","I don't fix her. She fixes me.")]),
-    C("\"The camp will help look after her — everyone\"",4,[M("happy","I'll give the medicine! Kati will play with her!"),S("happy","…Then, I'll keep her."),S("flustered","Her name's 'Som'… don't ask.")])]},
+    C("\"The camp will help look after her — everyone\"",4,[M("happy","Mali will give it the medicine herself! Phi Kati will play with it!"),S("happy","…Then, I'll keep her."),S("flustered","Her name's 'Som'… don't ask.")])]},
    S("happy","…Two months, Som walks now. Just a little limp. Like my brother.")]},
   {bg:"phuket_beach",steps:G=>[N("Phuket. Chaba's brother stands on two crutches outside his boat-repair shop, grinning just like in the photos she's described."),
    BR("Chaba! Next month I'm walking to watch you fight in Chiang Mai. On my own, from the door to my seat — thirty steps. I counted."),
    S("sad","…No. No need. Come in the wheelchair. I'll push."),BR("No! I've been practising for three months."),
    S("sad","If you fall in front of the crowd… I won't be able to fight."),
    {n:"nar",t:"The siblings turn to look at you.",choice:[
-    C("\"Let him walk. If he falls, he gets up himself, and Chaba keeps fighting\"",4,[BR("See! The manager gets it."),S("sad","…Hardest thing. Not helping."),BR("My sister's been worrying about me for five years. Let me worry about myself for once.")]),
+    C("\"Let him walk. If he falls, he gets up himself, and Chaba keeps fighting\"",4,[BR("See! The manager gets it."),S("sad","…Hardest thing. Not helping."),BR("You've been worrying about me for over ten years. Let me worry about myself for once.")]),
     C("\"The camp will build a walkway with a handrail all thirty steps\"",4,[BR("…A rail's fine. But I won't hold it unless I fall."),S("happy","…I'll fix the rail myself. This rail I can fix.")])]},
    N("The next month, fight night in Chiang Mai. Her brother walks thirty steps from the door to his seat, wobbles once at step twenty-two, and stays on his feet. The whole stadium applauds."),
    S("happy","…I saw from the corner. I didn't cry… I did.")]},
@@ -4517,7 +4517,7 @@ rgdRegister(c,{
     C("\"No rush. Let's just stand here together first\"",4,[N("You stand in the shallows while a hundred waves come and go. On the hundred and first, Chaba steps in on her own."),N("She swims out ten metres, then turns back and waves."),S("happy","…Still a better swimmer than Mali.")])]},
    S("flustered","Don't tell anyone… you can tell my brother. He'll cry.")]},
   {bg:"ring",steps:G=>[N("The night before a big fight, Chaba's brother calls. She puts him on speaker so you can hear."),
-   BR("Chaba, I've got one thing to ask. Tomorrow, don't fight for me. You've been fighting for me for five years. I can walk now. I can fix boats now."),
+   BR("Chaba, I only ask one thing. Tomorrow's fight, don't fight for me. You've been fighting for me for over ten years. I can walk now. I can fix boats now."),
    BR("Fight for yourself for once. Fight because you love it, not because my legs are bad."),
    S("sad","…I don't know how to fight for myself."),
    {n:"nar",t:"Chaba turns to you.",choice:[

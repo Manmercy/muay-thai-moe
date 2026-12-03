@@ -129,14 +129,14 @@ rgdRegister(c,{
    S("sad","…I've never looked after anything. I don't know if I can. If she dies…"),
    {n:"nar",t:"What do you say?",choice:[
     C("\"Keeping a pet isn't fixing. It's just living together\"",4,[S("sad","…Just living together."),N("Chaba signs in the 'owner' box in small, neat handwriting."),S("flustered","Her name… 'Som'. Fix."),S("happy","I don't fix her. She fixes me.")]),
-    C("\"The camp will help look after her — everyone\"",4,[M("happy","I'll give the medicine! Kati will play with her!"),S("happy","…Then, I'll keep her."),S("flustered","Her name's 'Som'… don't ask.")])]},
+    C("\"The camp will help look after her — everyone\"",4,[M("happy","Mali will give it the medicine herself! Phi Kati will play with it!"),S("happy","…Then, I'll keep her."),S("flustered","Her name's 'Som'… don't ask.")])]},
    S("happy","…Two months, Som walks now. Just a little limp. Like my brother.")]},
   {bg:"phuket_beach",steps:G=>[N("Phuket. Chaba's brother stands on two crutches outside his boat-repair shop, grinning just like in the photos she's described."),
    BR("Chaba! Next month I'm walking to watch you fight in Chiang Mai. On my own, from the door to my seat — thirty steps. I counted."),
    S("sad","…No. No need. Come in the wheelchair. I'll push."),BR("No! I've been practising for three months."),
    S("sad","If you fall in front of the crowd… I won't be able to fight."),
    {n:"nar",t:"The siblings turn to look at you.",choice:[
-    C("\"Let him walk. If he falls, he gets up himself, and Chaba keeps fighting\"",4,[BR("See! The manager gets it."),S("sad","…Hardest thing. Not helping."),BR("My sister's been worrying about me for five years. Let me worry about myself for once.")]),
+    C("\"Let him walk. If he falls, he gets up himself, and Chaba keeps fighting\"",4,[BR("See! The manager gets it."),S("sad","…Hardest thing. Not helping."),BR("You've been worrying about me for over ten years. Let me worry about myself for once.")]),
     C("\"The camp will build a walkway with a handrail all thirty steps\"",4,[BR("…A rail's fine. But I won't hold it unless I fall."),S("happy","…I'll fix the rail myself. This rail I can fix.")])]},
    N("The next month, fight night in Chiang Mai. Her brother walks thirty steps from the door to his seat, wobbles once at step twenty-two, and stays on his feet. The whole stadium applauds."),
    S("happy","…I saw from the corner. I didn't cry… I did.")]},
@@ -156,7 +156,7 @@ rgdRegister(c,{
     C("\"No rush. Let's just stand here together first\"",4,[N("You stand in the shallows while a hundred waves come and go. On the hundred and first, Chaba steps in on her own."),N("She swims out ten metres, then turns back and waves."),S("happy","…Still a better swimmer than Mali.")])]},
    S("flustered","Don't tell anyone… you can tell my brother. He'll cry.")]},
   {bg:"ring",steps:G=>[N("The night before a big fight, Chaba's brother calls. She puts him on speaker so you can hear."),
-   BR("Chaba, I've got one thing to ask. Tomorrow, don't fight for me. You've been fighting for me for five years. I can walk now. I can fix boats now."),
+   BR("Chaba, I only ask one thing. Tomorrow's fight, don't fight for me. You've been fighting for me for over ten years. I can walk now. I can fix boats now."),
    BR("Fight for yourself for once. Fight because you love it, not because my legs are bad."),
    S("sad","…I don't know how to fight for myself."),
    {n:"nar",t:"Chaba turns to you.",choice:[
