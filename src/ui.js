@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.308";
+const VERSION="1.91.309";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -25,10 +25,11 @@ const val=(x,...a)=>typeof x==="function"?x(G,...a):x;
 // v1.5: the big portrait carries the emotion. fight: happy/sad/flustered/angry · casual: normal/flustered/pout · train: normal only (other moods fall back to the main fight outfit)
 // v1.9: the fight art has no blush face — its "flustered" art is a startled face, so only real surprises use it
 const SURPRISE=/^(…)?\s*(ใครน่ะ|ห้ะ|หา[!?]|เอ๊ะ|อ๊ะ|อะไรนะ|จริงเหรอ|ตะ… |เดี๋ยว|ว้าย|อุ๊ย)/;
-const moodFor=(mood,look,text)=>{if(look==="thai")return mood;if(mood==="surprised")return look==="casual"?"flustered":"surprised";
+const moodFor=(mood,look,text)=>{if(look==="thai"||look==="xmas")return mood;if(mood==="surprised")return look==="casual"?"flustered":"surprised";
   if(look!=="casual"&&mood==="flustered")return SURPRISE.test(text||"")?"surprised":"happy";return mood;};
 const FMOOD=m=>m==="surprised"?"flustered":m==="pout"?"sad":["happy","sad","angry"].includes(m)?m:"happy";
-const stand=(id,look,mood)=>{if(id==="coach")return `${ASSET}coach.png`;
+const stand=(id,look,mood)=>{if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
+  if(id==="coach")return `${ASSET}coach.png`;
   // v1.81: Loy Krathong Thai dress — happy + flustered art only; gold-tier players can dress the girls in it off-stage
   /* v1.91.97 (Man): the Thai dress is for the Loy Krathong event only — no more swapping casual for it in other scenes */
   if(look==="thai"&&THAI_IDS.includes(id))return standArt(`${id}_thai${thaiSuf(mood)}`);
@@ -43,9 +44,9 @@ const stand=(id,look,mood)=>{if(id==="coach")return `${ASSET}coach.png`;
 const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
-const faceSrc=(id,mood,look)=>id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.png`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.png"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":["sad","angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.png`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"png":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"png":"webp"}`;
+const faceSrc=(id,mood,look)=>look==="xmas"&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.png`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.png"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":["sad","angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.png`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"png":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"png":"webp"}`;
 const BGIMG={boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
-  /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
+  /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
 const CARD_ART={rgd_bb_sr:{f:"sr_rgd_bb_sr",at:0},rgd_bb_ssr:{f:"ssr_rgd_bb_ssr",f2:"ssr_rgd_bb_ssr_2",at:0},rgd2_bb_sr1:{f:"sr_rgd2_bb_sr1",at:0},rgd2_bb_sr2:{f:"sr_rgd2_bb_sr2",at:0},rgd2_bb_sr3:{f:"sr_rgd2_bb_sr3",at:1},rgd2_bb_ssr:{f:"ssr_rgd2_bb_ssr",f2:"ssr_rgd2_bb_ssr_2",at:0},rgd_tt_sr:{f:"sr_rgd_tt_sr",at:0},rgd_tt_ssr:{f:"ssr_rgd_tt_ssr",f2:"ssr_rgd_tt_ssr_2",at:0},rgd2_tt_sr1:{f:"sr_rgd2_tt_sr1",at:1},rgd2_tt_sr2:{f:"sr_rgd2_tt_sr2",at:0},rgd2_tt_sr3:{f:"sr_rgd2_tt_sr3",at:3},rgd2_tt_ssr:{f:"ssr_rgd2_tt_ssr",f2:"ssr_rgd2_tt_ssr_2",at:0},rgd_al_sr:{f:"sr_rgd_al_sr",at:0},rgd_al_ssr:{f:"ssr_rgd_al_ssr",f2:"ssr_rgd_al_ssr_2",at:0},rgd2_al_sr1:{f:"sr_rgd2_al_sr1",at:3},rgd2_al_sr2:{f:"sr_rgd2_al_sr2",at:0},rgd2_al_sr3:{f:"sr_rgd2_al_sr3",at:0},rgd2_al_ssr:{f:"ssr_rgd2_al_ssr",f2:"ssr_rgd2_al_ssr_2",at:2},rgd_cb_sr:{f:"sr_rgd_cb_sr",at:0},rgd_cb_ssr:{f:"ssr_rgd_cb_ssr",f2:"ssr_rgd_cb_ssr_2",at:0},rgd2_cb_sr1:{f:"sr_rgd2_cb_sr1",at:2},rgd2_cb_sr2:{f:"sr_rgd2_cb_sr2",at:0},rgd2_cb_sr3:{f:"sr_rgd2_cb_sr3",at:1},rgd2_cb_ssr:{f:"ssr_rgd2_cb_ssr",f2:"ssr_rgd2_cb_ssr_2",at:0}, /* v1.91.305 (Man): art for the four regional champions' story SR/SSR cards, to match the main cast */xl_by_sr:{f:"sr_xl_by_sr",at:0},xl_by_ssr:{f:"ssr_xl_by",f2:"ssr_xl_by_2",at:0},xl_by_sr2:{f:"sr_xl_by_sr2",at:0},xl_by_ssr2:{f:"ssr_xl_by2",f2:"ssr_xl_by2_2",at:1},xl_pl_sr:{f:"sr_xl_pl_sr",at:0},xl_pl_ssr:{f:"ssr_xl_pl",f2:"ssr_xl_pl_2",at:0},xl_pl_sr2:{f:"sr_xl_pl_sr2",at:0},xl_pl_ssr2:{f:"ssr_xl_pl2",f2:"ssr_xl_pl2_2",at:0}, /* v1.91.301 (Man): art for Baiyok's and Pailin's story SR/SSR cards */g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1},g_by_sr2:{f:"sr_g_by_sr2",f2:"sr_g_by_sr2_2",at:1},g_pl_sr2:{f:"sr_g_pl_sr2",f2:"sr_g_pl_sr2_2",at:6},g_pl_sr3:{f:"sr_g_pl_sr3",at:4},g_by_sr3:{f:"sr_g_by_sr3",at:2}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy_v2",f2:"ssr_g_ploy_v2_2",at:5},
@@ -68,6 +69,7 @@ const cardFaceArt=C=>{cardArtInit();const A=C._art;if(!A||!G||!G.cardArt)return 
   if(w===2&&art2Open(A.id,o))return A.f2;return A.f;};
 const cardFaceSrc=C=>{const fa=cardFaceArt(C);if(fa)return `${ASSET}${cardArtFile(fa)}`;if(C.face)return `${ASSET}${C.face}.webp`;const scene=(C.steps||[]).find(s=>s.n===C.c)||{},mood=scene.f||"happy",look=scene.l||"casual",cc=C.c==="prod_B"?"npc_baiyok":C.c;/* v1.91.250: Baiyok sprites are npc_baiyok_* */
   if(C.c==="prod_B")return faceSrc("prod_B",mood,look); /* v1.91.281: her faces are .png (the .webp paths below never existed → broken card art) */
+  if(look==="xmas"&&typeof xmasArt==="function"&&xmasArt(C.c,mood))return faceSrc(C.c,mood,"xmas");
   if(look==="train")return `${ASSET}${cc}_train_face.webp`;
   if(look==="thai"&&THAI_IDS.includes(C.c))return `${ASSET}${cc}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`;
   const RGP=typeof REGIONAL_IDS!=="undefined"&&REGIONAL_IDS.includes(cc); /* v1.91.308: the regional champions' current (redesigned) faces are .png — the .webp ones are the old design */
@@ -98,7 +100,7 @@ const npcPortraitSrc=(im,st={})=>{if(im.startsWith("vector_")||im==="petchara")r
     return `${ASSET}npc_baiyok_${im==="baiyok_black"?"black":"white"}_${mood}.png`;
   }
   return im.startsWith("nl_")?`${ASSET}${im}.webp`:`${ASSET}npc_${im}.webp`;};
-const TIER_BG={evloy:"bg_loy_ring.webp",pro:"bg_fair_fest.webp",semi:"bg_hall.webp",local:"bg_local.webp",district:"bg_district.webp",final:"bg_final.webp",exhibition:"bg_fair_fest.webp",special:"bg_district.webp",lab:"bg_hall.webp",quest:"bg_food.webp",beast:"bg_fair_fest.webp",dm:"bg_hall.webp"};
+const TIER_BG={evloy:"bg_loy_ring.webp",evxmas:"bg_xmas_gate.webp",pro:"bg_fair_fest.webp",semi:"bg_hall.webp",local:"bg_local.webp",district:"bg_district.webp",final:"bg_final.webp",exhibition:"bg_fair_fest.webp",special:"bg_district.webp",lab:"bg_hall.webp",quest:"bg_food.webp",beast:"bg_fair_fest.webp",dm:"bg_hall.webp"};
 // v1.91.177 (Man): rooster/bull fair bouts fight in their own arena (chicken yard / farm), not the fair ring — older saved offers too
 function fightBg(b){return b.bg||(b.tier==="beast"&&b.beast&&typeof QK!=="undefined"&&QK[b.beast]&&typeof QGRP_BG!=="undefined"?QGRP_BG[QK[b.beast].grp]:null)||TIER_BG[b.tier];}
 
@@ -334,7 +336,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const general=`<div class="set"><span><b>ภาษา · Language</b><small>สลับแล้วเกมจะโหลดใหม่ เซฟยังอยู่</small></span>${langSwitch()}</div>${fsHTML()}${G?`<div class="set"><span><b>ใส่โค้ด</b><small>รับโค้ดอีเวนต์ได้ใน Discord ของเกม (ปุ่มด้านล่าง)</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="โค้ด" aria-label="โค้ด"><button class="btn sm primary" data-act="redeem">ใช้โค้ด</button></span></div>${commHTML()}${typeof codeContentHTML==="function"?codeContentHTML():""}`:commHTML()}
    <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>คู่มือเกม</b><small>สารานุกรมเกม · สไตล์มวย ใครแพ้ทางใคร · คำศัพท์</small></span><span class="setguide-go">›</span></button>`;
   const sound=`<div class="set"><span><b>เสียง</b><small>ปี่ชวา กลองแขก ฉิ่ง · เสียงต่อย เตะ ระฆัง เสียงเชียร์</small></span><span class="obtns">${tg("music","🎵 เพลง")}${tg("sfx","🔊 เอฟเฟกต์")}</span></div>`;
-  const play=t("coach","ครูแดงแนะนำ","ครูคอยไกด์ในหน้าค่าย ข้อเสนอไฟต์ และช่วงพักยก")+t("askEnd","ถามก่อนจบสัปดาห์","เตือนเมื่อยังมีสิ่งที่ยังไม่ได้ทำในสัปดาห์นี้")+t("quick","เล่นเร็ว","ข้ามฉากฝึกซ้อมตอนจบสัปดาห์ ไปสรุปผลทันที");
+  const play=t("coach","ครูแดงแนะนำ","ครูคอยไกด์ในหน้าค่าย ข้อเสนอไฟต์ และช่วงพักยก")+t("askEnd","ถามก่อนจบสัปดาห์","เตือนเมื่อยังมีสิ่งที่ยังไม่ได้ทำในสัปดาห์นี้")+t("quick","เล่นเร็ว","ข้ามฉากฝึกซ้อมตอนจบสัปดาห์ ไปสรุปผลทันที")+(typeof xmasOn==="function"&&xmasOn()?t("snow","หิมะตก","หิมะโปรยเบา ๆ ช่วงอีเวนต์คริสต์มาส")+t("xcamp","ค่ายชุดคริสต์มาส","ช่วงอีเวนต์ ตึกในค่ายแต่งไฟและพวงหรีดคริสต์มาส"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>ตัวละครของคุณ</b><small>${esc(G.player.name)} · เปลี่ยนชื่อ หน้าตา และชุดได้ตลอด</small></span><button class="btn sm" data-act="avedit">แก้ไขตัวละคร</button></div>${t("mgrShow","แสดงตัวคุณในฉากสนทนา","ภาพอนิเมะของคุณยืนคู่กับสาว ๆ ตอนคุณพูด · ปิดได้ถ้าไม่อยากเห็นตัวเอง")}`:""}${G?`<div class="set"><span><b>📸 การ์ดอวดค่าย</b><small>เซฟการ์ดค่ายเป็นสติกเกอร์ไว้แปะสตอรี่</small></span><button class="btn sm gold" data-act="showcase">เปิด</button></div>`:""}${t("classicCamp","ค่ายแบบคลาสสิก","วาดค่ายด้วยพิกเซลแบบเดิม · ปิดไว้จะเห็นค่ายภาพใหม่ มีฟ้า ฝน และกลางคืน")}`;
   const saves=`${!G&&loadSave()?`<div class="set danger"><span><b>จัดการช่องเซฟ</b><small>ดู โหลด หรือลบเซฟแต่ละช่อง</small></span><button class="btn sm" data-act="openload">เปิด</button></div>`:""}${G?`<p class="meta">กำลังเล่นช่องเซฟ ${UI.slot} · บันทึกอัตโนมัติทุกครั้งที่มีความคืบหน้า${CLOUD.ready?" · สำรองบนคลาวด์แล้ว":" · ยังไม่ได้เชื่อมคลาวด์ (เซฟอยู่ในเบราว์เซอร์นี้เท่านั้น)"}</p>
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>เซฟก่อนอัปเดต</b><small>เก็บไว้ตอนเกมอัปเดต · v${esc(String(bakInfo(UI.slot).ver))} สัปดาห์ ${bakInfo(UI.slot).week}</small></span><button class="btn sm" data-act="bakrestore">กู้คืน</button></div>`:""}
@@ -368,7 +370,7 @@ function crPanels(c){const O=CHIBI.OPT;
   const T={base:F("เพศ (มีผลกับบทพูด)",seg("gender",[["m","ชาย"],["f","หญิง"]]))+F("ความยาก",seg("diff",[["easy","ง่าย"],["normal","ปกติ"],["hard","ยาก"]]))+`<p class="meta">${{easy:"สบาย ๆ: คู่แข่งพัฒนาช้าลง รายได้มากขึ้น บาดเจ็บน้อยลง ไม่มีล้มละลาย เหมาะกับคนอยากเล่นเนื้อเรื่อง",normal:"สมดุลตามที่ออกแบบไว้",hard:"พลอยกับฟ้าโหดขึ้น ใช้สกิลแรงขึ้น เงินตึงขึ้น"}[c.diff||"normal"]}</p>`+F("Seed (ไม่บังคับ)",`<input id="pseed" maxlength="20" value="${esc(c.seed||"")}" autocomplete="off" placeholder="เว้นว่าง = สุ่มโลกใหม่">`)+`<p class="meta">ใส่ seed เดียวกับเพื่อน จะได้โลกเดียวกัน: นักมวยคู่แข่ง ข้อเสนอไฟต์ และเหตุการณ์สุ่มตรงกัน ใส่เป็นตัวเลขหรือคำก็ได้</p>`,
    face:F("ทรงผม",seg("hairStyle",O.hairStyle))+F("สีผม",sw("hair",O.hair))+`<div class="two">${F("สีผิว",sw("skin",O.mskin))}${F("สีตา",sw("eyes",O.eyes))}</div>`,
    wear:F("ชุด",seg("outfit",[["tee","เสื้อยืด"],["polo","โปโล"],["suit","สูท"],["hoodie","ฮู้ด"]].concat(loyGoldOn()?[["thai","ชุดไทย"]]:[]))+sw("outfitColor",O.cloth))+F("กางเกง",seg("pants",[["long","ขายาว"],["shorts","ขาสั้น"]])+sw("pantsColor",["#1f1f24","#2c3e6b","#5a4a3a","#8a8f99","#e8dcc0"])),
-   acc:F("หมวก",seg("hat",[["none","ไม่ใส่"],["cap","แก๊ป"],["bucket","บักเก็ต"]].concat(loyGoldOn()?[["krathong","กระทง"]]:[])))+(c.hat!=="none"&&c.hat!=="krathong"?F("สีหมวก",sw("hatColor",O.cloth)):"")+F("แว่น",seg("glasses",[["none","ไม่ใส่"],["glasses","สายตา"],["sun","กันแดด"]]))};
+   acc:F("หมวก",seg("hat",[["none","ไม่ใส่"],["cap","แก๊ป"],["bucket","บักเก็ต"]].concat(loyGoldOn()?[["krathong","กระทง"]]:[]).concat(typeof xmasRew==="function"&&xmasRew("hat")?[["santa","ซานต้า"]]:[])))+(c.hat!=="none"&&c.hat!=="krathong"&&c.hat!=="santa"?F("สีหมวก",sw("hatColor",O.cloth)):"")+F("แว่น",seg("glasses",[["none","ไม่ใส่"],["glasses","สายตา"],["sun","กันแดด"]]))};
   if(c.edit)T.base=F("เพศ (มีผลกับบทพูด)",seg("gender",[["m","ชาย"],["f","หญิง"]]));
   return {tab,T};}
 /* v1.91.68 (prototype): the manager's expressions (anime portrait) */
@@ -891,17 +893,27 @@ function cardLinkHTML(id){const own=G.cards||{},out=[];const pv=CARD_SEQ[id];if(
   Object.keys(CARD_SEQ).filter(k=>CARD_SEQ[k]===id&&own[k]&&CARDS[k]).forEach(k=>out.push(`↪ มีเรื่องต่อใน <button class="clinkb" data-act="cardinfo" data-v="${k}">${esc(CARDS[k].t)}</button>`));
   return out.length?`<p class="clink">${out.join("<br>")}</p>`:"";}
 // v1.87.2: the album keeps its scroll position when a card or the gacha is opened from it and closed again
+/* v1.91.29x (Man): the boxes sit in one compact strip (event boxes first), with a filter by card set under it */
+function albBoxesHTML(){const P=f=>{const A=Object.keys(CARDS).filter(k=>f(CARDS[k])&&cardOpen(G,k));return [A.filter(k=>(G.cards||{})[k]).length,A.length];};const T=[];
+  const tile=(box,img,name,sub,btn,soon)=>`<button class="gbtile ${box}${soon?" soon":""}" ${soon?"disabled":`data-act="gopen" data-v="${box}"`} style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 30%,rgba(14,10,24,.35)),url(${ASSET+img})"><b>${name}</b><small>${sub}</small><i>${btn}</i></button>`;
+  if(typeof xmasOn==="function"&&xmasOn()){const [o,a]=P(C=>C.xg),fr=G.xmasFree||0;T.push(tile("xmas","bg_xmas_lights.webp","🎄 ตู้คริสต์มาส",`ถึง 4 ม.ค. · ${o}/${a} ใบ`,fr?`ฟรี ${fr}`:`${XG_COST}✦`));}
+  else if(typeof xmasSoon==="function"&&xmasSoon())T.push(tile("xmas","bg_xmas_lights.webp","🎄 ตู้คริสต์มาส","เปิด 4 ธ.ค.","🔒",1));
+  if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 ตู้ลอยกระทง",`ถึง 7 ธ.ค. · ${o}/${a} ใบ`,`${LG_COST}✦`));}
+  else if(typeof loySoon==="function"&&loySoon())T.push(tile("loy","bg_river.webp","🏮 ตู้ลอยกระทง","เปิด 18 พ.ย.","🔒",1));
+  {const [o,a]=P(C=>!C.lg&&!C.xg);T.push(tile("n","bg_fair.webp","🎰 ตู้กาชา",`การ์ดปกติ · ${o}/${a} ใบ`,`${GACHA_COST}✦`));}
+  const has=f=>Object.keys(CARDS).some(k=>f(CARDS[k])&&cardOpen(G,k)&&((G.cards||{})[k]||UI.albAll)),F=[["all","ทั้งหมด"],["n","ปกติ"]].concat(has(C=>C.lg)?[["loy","ลอยกระทง"]]:[]).concat(has(C=>C.xg)?[["xmas","คริสต์มาส"]]:[]),AF=UI.albF||"all";
+  return `<div class="gbtiles">${T.join("")}</div>${F.length>2?`<div class="albf" role="tablist">${F.map(([k,n])=>`<button class="${AF===k?"on":""}" role="tab" aria-selected="${AF===k}" data-act="albf" data-v="${k}">${n}</button>`).join("")}</div>`:""}`;}
 function albKeep(){try{const o=document.querySelector(".overlay");if(UI.modal&&UI.modal.type==="album"&&o)UI.albY=o.scrollTop;}catch(e){}}
 function albRestore(){const y=UI.albY||0;if(!y)return;const go=()=>{const o=document.querySelector(".overlay");if(o)o.scrollTop=y;};go();requestAnimationFrame(go);}
 function cardArtPanel(id){const A=cardArtOf(id);if(!A)return "";const o=(G.cards||{})[id]||{},w=(G.cardArt||{})[id]||0,open2=art2Open(id,o);
-  if(!art1Open(id,o))return `<div class="cdart"><div class="cdartrow"><button class="cdartimg lock" data-act="cardplay" data-v="${id}"><b>🔒</b><span>อ่านเรื่องราวการ์ดเพื่อปลดภาพ</span></button></div></div>`;
+  if(!art1Open(id,o))return `<div class="cdart"><div class="cdartrow"><button class="cdartimg lock" data-act="cardplay" data-v="${id}"><img src="${ASSET}${cardArtFile(A.f)}" alt="" aria-hidden="true"><b>🔒</b><span>อ่านเรื่องราวการ์ดเพื่อปลดภาพ</span></button></div></div>`;
   const lab=w===2&&open2?"ภาพลับ":w?"ภาพพิเศษ":"หน้าตัวละคร";
   return `<div class="cdart"><div class="cdartrow"><button class="cdartimg" data-act="cardart" data-v="${id}" aria-label="ดูภาพเต็ม"><img src="${ASSET}${cardArtFile(A.f)}" alt="" loading="lazy"><span>🔍 ภาพพิเศษ</span></button>
     ${A.f2?(open2?`<button class="cdartimg s2" data-act="cardart2" data-v="${id}" aria-label="ดูภาพลับ"><img src="${ASSET}${cardArtFile(A.f2)}" alt="" loading="lazy"><span>✦ ภาพลับ</span></button>`:`<div class="cdartimg lock"><b>🔒</b><span>ภาพลับ · ${art2Hint(id,o)}</span></div>`):""}</div>
     <button class="btn sm ${w?"gold":""}" data-act="cardface" data-v="${id}">หน้าการ์ด: ${lab} ⟳</button></div>`;}
 /* v1.91.249: Kru Daeng has cards too but is not a fighter */
 const cardWho=c=>c==="coach"?"ครูแดง":c==="tani"?"นางตานี":G.F[c]?G.F[c].name:"";
-function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{})[id],R=CARD_R[C.r],who=cardWho(C.c),src=C.lg?"ตู้ลอยกระทง (ช่วงเทศกาล)":C.g?"ตู้สุ่มการ์ด":`${C.hint||"ติดตามเนื้อเรื่องไปเรื่อย ๆ"}`;
+function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{})[id],R=CARD_R[C.r],who=cardWho(C.c),src=C.lg?"ตู้ลอยกระทง (ช่วงเทศกาล)":C.xg?"ตู้คริสต์มาส (ช่วงเทศกาล)":C.g?"ตู้สุ่มการ์ด":`${C.hint||"ติดตามเนื้อเรื่องไปเรื่อย ๆ"}`;
   if(!o)return `<h2>การ์ดที่ยังไม่ได้</h2><div class="cdet" style="--rc:#77747d"><div class="ccard big lock" data-rarity="${C.r}">${cardArtHTML(C,true)}<span class="tstar">${"★".repeat(R.s)}</span><b>???</b><small>${C.r}</small></div>
     <div class="cdinfo"><div class="cdtop"><span class="pill">${C.r} ${"★".repeat(R.s)}</span><span class="meta">${esc(who)}</span></div><p class="meta"><b>วิธีได้:</b> ${esc(src)}</p></div></div>
     <div class="mfoot roadbtns"><button class="btn primary" data-act="album">‹ กลับอัลบั้ม</button></div>`;
@@ -1022,10 +1034,11 @@ const DECOR_STARS={N:1,R:2,SR:3,SSR:4,SS:5};
 const DECOR_SHORT={tree:"ต้นไม้",gate:"ซุ้ม",ring:"เวที",track:"ลู่วิ่ง",vehicle:"รถค่าย",bags:"กระสอบ"};
 const DECOR_ICON={tree:"🌳",gate:"⛩️",ring:"🥊",track:"🏃",vehicle:"🚐",bags:"🎯"};
 function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);const cur=CAMP_DECOR[UI.decorSlot]?UI.decorSlot:"tree";
- const chips=slots.map(([slot,D])=>{const keys=Object.keys(D.items),have=keys.filter(k=>!decorUnlockReason(G,slot,k)).length;total+=keys.length;owned+=have;const pick=D.items[decorChoice(G,slot)];
+ const vis=(slot,k)=>typeof decorVis!=="function"||decorVis(G,slot,k);
+ const chips=slots.map(([slot,D])=>{const keys=Object.keys(D.items).filter(k=>vis(slot,k)),have=keys.filter(k=>!decorUnlockReason(G,slot,k)).length;total+=keys.length;owned+=have;const pick=D.items[decorChoice(G,slot)];
    return `<button class="dchip ${slot===cur?"on":""}" data-act="decorslot" data-v="${slot}" aria-pressed="${slot===cur}"><span class="dic">${DECOR_ICON[slot]||"✦"}</span><b>${DECOR_SHORT[slot]||D.name}</b><small>${esc(pick?pick.name:"")}</small><i>${have}/${keys.length}</i></button>`;}).join("");
  const D=CAMP_DECOR[cur],on=decorChoice(G,cur);
- const tiles=Object.entries(D.items).map(([key,item])=>{const reason=decorUnlockReason(G,cur,key),sel=on===key;
+ const tiles=Object.entries(D.items).filter(([key])=>vis(cur,key)).map(([key,item])=>{const reason=decorUnlockReason(G,cur,key),sel=on===key;
    const price=reason?decorPrice(G,cur,key):0;
    return `<button class="dtile r-${item.r} ${sel?"on":""} ${reason?"lock":""} ${price?"buy":""}" data-act="${price?"decorbuy":"decor"}" data-k="${cur}" data-v="${key}" ${reason&&(!price||G.cash<price)?"disabled":""} aria-pressed="${sel}">
      <span class="dstars" aria-label="ระดับ ${item.r}">${"★".repeat(DECOR_STARS[item.r])}</span>${decorColor(cur,key)?`<span class="dcol${decorColor(cur,key)===yearColor(G).k?" yc":""}" style="--c:${COLOR_HEX[decorColor(cur,key)]}" title="${COLOR_NAME[decorColor(cur,key)]}">${decorColor(cur,key)===yearColor(G).k?"สีปี +2":""}</span>`:""}<b>${esc(item.name)}</b>
@@ -1101,7 +1114,7 @@ function recruitHTML(recs){if(!recs.length)return "";
    <p class="meta">ค่าจ้างเป็นรายจ่ายทุกสัปดาห์ ดูเงินสดให้ไหวก่อนเซ็น</p></section>`;}
 // ---------- fighter popup (tabs) ----------
 /* v1.91.55: the profile remembers the outfit picked for each girl, and the small face in the header follows it (profile only) */
-function pLooks(f){return [["fight","ชุดชก"],...(CHAMP_IDS.includes(f.id)||f.id==="pailin"||f.id==="prod_B"&&!(typeof byFree==="function"&&byFree(G))?[]:[["train","ชุดซ้อม"]]),["casual","ลำลอง"],...(typeof loyThaiLook==="function"&&loyThaiLook(G)&&THAI_IDS.includes(f.id)?[["thai","ชุดไทย"]]:[])];}
+function pLooks(f){return [["fight","ชุดชก"],...(CHAMP_IDS.includes(f.id)||f.id==="pailin"||f.id==="prod_B"&&!(typeof byFree==="function"&&byFree(G))?[]:[["train","ชุดซ้อม"]]),["casual","ลำลอง"],...(typeof loyThaiLook==="function"&&loyThaiLook(G)&&THAI_IDS.includes(f.id)?[["thai","ชุดไทย"]]:[]),...(typeof xmasDressed==="function"&&xmasDressed(f.id)?[["xmas","คริสต์มาส"]]:[])];}
 function pLookOf(f){const def=f.camp==="player"?"train":"fight";if(f.camp!=="player"||!(f.canon||CHAMP_IDS.includes(f.id)))return def;const v=(G.pLook||{})[f.id];return v&&pLooks(f).some(x=>x[0]===v)?v:def;}
 /* v1.91.96 (Man): the character-tab card follows the outfit picked in her profile (the Loy Krathong dress no longer locks it) */
 function pCardSrc(f){const v=(G.pLook||{})[f.id];if(!v||!pLooks(f).some(x=>x[0]===v))return stand(f.id,"casual");if(v==="train")return f.id==="prod_B"?standArt("npc_baiyok_train"):`${ASSET}${f.id}_train.webp`;const h=THAI_HOLD;THAI_HOLD=true;try{return stand(f.id,v,"happy");}finally{THAI_HOLD=h;}}
@@ -1114,7 +1127,7 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&skReady(f)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look"){const cur=f.outfit||"base";
-    body=`<div class="olook"><canvas width="170" height="160" data-sprite="${f.id}" data-floor="1" data-mode="guard" aria-label="${esc(f.name)}"></canvas><div class="olist">${Object.entries(OUTFITS).filter(([k])=>k!=="loy"||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))).map(([k,O])=>{const ok=k==="base"||outfitOk(G,f,k);
+    body=`<div class="olook"><canvas width="170" height="160" data-sprite="${f.id}" data-floor="1" data-mode="guard" aria-label="${esc(f.name)}"></canvas><div class="olist">${Object.entries(OUTFITS).filter(([k])=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))).map(([k,O])=>{const ok=k==="base"||outfitOk(G,f,k);
       return `<button class="obtn ${cur===k?"on":""}" data-act="outfit" data-id="${f.id}" data-v="${k}" ${ok?"":"disabled"}><i style="background:${O.sw||"transparent"}" class="${O.sw?"":"base"}"></i><span><b>${ok?esc(O.name):"???"}</b><small>${cur===k?"ใส่อยู่":ok?"แตะเพื่อใส่":"ปลดล็อก: "+esc(O.hint)}</small></span></button>`;}).join("")}</div></div>
       <p class="meta center">ชุดเปลี่ยนแค่ตัวพิกเซลในค่าย ตอนซ้อม และตอนชก · ไม่มีผลกับค่าพลัง</p>`;}
   if(t==="over"){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id||b.b===f.id);
@@ -1361,38 +1374,54 @@ function reportHTML(){const r=G.lastReport;const ann=[];
    <details><summary>ผลการชกในวงการ (${r.log.length})</summary><div class="log">${r.log.map(l=>`<div>${esc(l)}</div>`).join("")||"<div>เงียบสงบ</div>"}</div></details>`;}
 // v1.81.1: "what's new" popup — shows once per save after loading, for players who started before this update
 /* v1.87: gacha machine popup */
-const GB_RATES={n:[["SSR",3],["SR",27],["N",70]],loy:[["SSR",4],["SR",23],["R",38],["N",35]]};
-function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:CARDS[k].g));
-  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
-function gbCost(){return GB.box==="loy"?LG_COST:GACHA_COST;}
-function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):Math.max(1,GACHA_PITY-(G.pity||0));}
+const GB_RATES={n:[["SSR",3],["SR",27],["N",70]],xmas:[["SSR",4],["SR",22],["R",34],["N",40]],loy:[["SSR",4],["SR",23],["R",38],["N",35]]};
+function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:GB.box==="xmas"?CARDS[k].xg:CARDS[k].g));
+  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
+function gbCost(){return GB.box==="loy"?LG_COST:GB.box==="xmas"?((G.xmasFree||0)>0?0:XG_COST):GACHA_COST;}
+function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):GB.box==="xmas"?Math.max(1,XG_PITY-(G.xgPity||0)):Math.max(1,GACHA_PITY-(G.pity||0));}
 function gbCutHTML(s){const C=CARDS[s.id];const team=/team/.test(s.id)?["mali","rin","kati","ploy","fah"]:null;
-  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];const n=ims.length;
+  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`];const n=ims.length;
   return `<div class="gbglow"></div><div class="gbrays"></div><div class="gbteam">${ims.map((src,i)=>{const off=i-(n-1)/2,h=n>1?74-Math.abs(off)*6:92;
     return `<div class="m" style="left:${50+off*21}%;z-index:${10-Math.abs(off)}"><img src="${src}" alt="" style="height:${h}%;animation-delay:${.12*Math.abs(off)+.05}s"></div>`;}).join("")}</div>
     <div class="gbssr"><b>SSR</b><span>${esc(C.t)}</span></div>`;}
-function gbRevealHTML(s){const C=CARDS[s.id],RR=CARD_R[C.r],res=s.res,o=(G.cards||{})[s.id]||{},d0=.45+RR.s*.14,who=cardWho(C.c);
+function gbMultiHTML(s){const RO={N:0,R:1,SR:2,SSR:3},L=s.multi,nw=L.filter(r=>r.isNew).length;
+  return `<div class="gbmulti">${L.map((r,i)=>{const C=CARDS[r.id],RR=CARD_R[C.r],a=CARD_ART[r.id];const src=a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;
+    return `<button class="gbm" data-act="cardinfo" data-v="${r.id}" data-rarity="${C.r}" style="--rc:${RR.c};animation-delay:${.06*i}s"><span class="gbmi" style="background-image:url(${src})"></span><b>${C.r}</b>${r.isNew?'<i class="gbmn">NEW</i>':""}<small>${esc(C.t)}</small></button>`;}).join("")}</div>
+   <p class="gbmsum">ได้การ์ดใหม่ ${nw} ใบ · ใบซ้ำ ${L.length-nw} ใบ (ใช้อัปขั้นหรือย่อยเป็นเศษดาว)</p>
+   <div class="gbacts" style="animation-delay:.7s"><button class="btn gold" data-act="gok">ตกลง</button></div>`;}
+function gbRevealHTML(s){if(s.multi)return gbMultiHTML(s);const C=CARDS[s.id],RR=CARD_R[C.r],res=s.res,o=(G.cards||{})[s.id]||{},d0=.45+RR.s*.14,who=cardWho(C.c);
   const q=(C.r==="SR"||C.r==="SSR")?(C.q||cardBlurb(C)):"";
   return `<div class="ccard big gbcard" data-rarity="${C.r}" style="--rc:${RR.c}">${cardArtHTML(C)}<span class="tstar">${Array.from({length:RR.s},(_,i)=>`<i style="animation-delay:${.45+i*.14}s">★</i>`).join("")}</span><b>${esc(C.t)}</b><small>${C.r} · ${esc(who)}</small></div>
     <span class="gbtag ${res.isNew?"new":"dup"}" style="animation-delay:${d0}s">${res.isNew?"การ์ดใหม่!":res.canUp?"ได้ใบซ้ำ! อัปขั้นได้แล้ว":"ได้ใบซ้ำ! เก็บไว้ย่อยเป็นเศษดาว"}</span>
     ${q?`<p class="gbq" style="animation-delay:${d0+.25}s">“${esc(q)}” <em>— ${esc(who)}</em></p>`:""}
     <div class="gbacts" style="animation-delay:${d0+.4}s">${res.isNew?`<button class="btn" data-act="cardplay" data-v="${s.id}">ดูเรื่องราว</button>`:`<button class="btn" data-act="cardinfo" data-v="${s.id}">${res.canUp?"⬆ ไปอัปขั้น":"หน้าการ์ด"}</button>`}<button class="btn gold" data-act="gok">ตกลง</button></div>`;}
-function gboxHTML(){const loy=GB.box==="loy",s=GB.st,cost=gbCost(),ok=(G.dust||0)>=cost;
+function gboxHTML(){const loy=GB.box==="loy",xm=GB.box==="xmas",s=GB.st,cost=gbCost(),ok=(G.dust||0)>=cost;
   const rates=GB_RATES[GB.box].map(([r,p])=>`<span class="rr" style="color:${CARD_R[r].c}">${r}</span><span class="bar" style="color:${CARD_R[r].c}"><i style="width:${p}%"></i></span><span class="pc">${p}%</span>`).join("");
-  const pity=loy?LG_PITY:GACHA_PITY,left=gbPityLeft();
-  return `<div class="gbhead"><h2>${loy?"ตู้ลอยกระทง":"ตู้กาชาค่ายศิริชัย"}</h2><span class="gbdust">✦ ${G.dust||0}</span><button class="gbq-btn" data-act="gboxq" aria-label="อัตราออกและการันตี">?</button></div>
-  <div class="gbstage ${loy?"loy":""}" data-act="gskip">
+  const pity=loy?LG_PITY:xm?XG_PITY:GACHA_PITY,left=gbPityLeft();
+  return `<div class="gbhead"><h2>${loy?"ตู้ลอยกระทง":xm?"ตู้คริสต์มาส":"ตู้กาชาค่ายศิริชัย"}</h2><span class="gbdust">✦ ${G.dust||0}</span><button class="gbq-btn" data-act="gboxq" aria-label="อัตราออกและการันตี">?</button></div>
+  <div class="gbstage ${loy?"loy":xm?"loy xmas":""}" data-act="gskip">
    <canvas width="180" height="240" data-gbox="1"></canvas>
    ${s?"":`<button class="gbhit" data-act="gpull" aria-label="หมุนตู้ ใช้ ${cost} เศษดาว"></button>`}
    <div class="gbcut ${s&&s.fired.cut&&!s.shown?"on":""}">${s&&s.fired.cut&&!s.shown?gbCutHTML(s):""}</div>
    <div class="gbrev ${s&&s.shown?"on still":""}">${s&&s.shown?gbRevealHTML(s):""}</div>
    <div class="gbflash"></div>
-   <div class="gbhint ${s||ok?"blink":""}" ${s&&s.shown?'style="display:none"':""}>${s?"แตะเพื่อข้าม":ok?`แตะตู้เพื่อหมุน · ${cost}✦`:`เศษดาวไม่พอ · ต้องใช้ ${cost}✦`}</div>
+   <div class="gbhint ${s||ok?"blink":""}" ${s&&s.shown?'style="display:none"':""}>${s?"แตะเพื่อข้าม":ok?`แตะตู้เพื่อหมุน · ${cost?cost+"✦":"ฟรี!"}`:`เศษดาวไม่พอ · ต้องใช้ ${cost}✦`}</div>
    ${UI.gq?`<div class="gbsheet"><div class="gbsbox"><h3>อัตราออกการ์ด</h3><div class="gbrt">${rates}</div>
      <div class="gbpity">การันตี SSR ทุก ${pity} ครั้ง · ได้ใบที่ยังไม่มี<br>อีก <b>${left}</b> ครั้ง ได้ SSR แน่นอน<div class="gbmeter"><i style="width:${Math.min(100,(pity-left)/pity*100)}%"></i></div></div>
-     <p>${loy?"ตู้นี้เปิดเฉพาะช่วงเทศกาลลอยกระทง ":""}ได้การ์ดที่มีแล้วจะเก็บเป็นใบซ้ำ ใช้อัปขั้นการ์ด หรือย่อยเป็นเศษดาวได้ที่หน้าการ์ด</p>
+     <p>${loy?"ตู้นี้เปิดเฉพาะช่วงเทศกาลลอยกระทง ":xm?"ตู้นี้เปิดเฉพาะช่วงคริสต์มาส-ปีใหม่ ":""}ได้การ์ดที่มีแล้วจะเก็บเป็นใบซ้ำ ใช้อัปขั้นการ์ด หรือย่อยเป็นเศษดาวได้ที่หน้าการ์ด</p>
      <button class="btn" data-act="gboxq">ปิด</button></div></div>`:""}
-  </div>`;}
+  </div>
+  ${s?"":gbFootHTML()}`;}
+const gbPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return GB.box==="loy"?C.lg:GB.box==="xmas"?(C.xg&&cardOpen(G,k)):(C.g&&!C.lg&&!C.xg);});
+function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,RO={SSR:0,SR:1,R:2,N:3};
+  const feat=P.filter(k=>CARDS[k].r==="SSR"||CARDS[k].r==="SR").sort((a,b)=>RO[CARDS[a].r]-RO[CARDS[b].r]||(!!(G.cards||{})[a])-(!!(G.cards||{})[b])).slice(0,3);
+  const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;};
+  const pity=GB.box==="loy"?LG_PITY:GB.box==="xmas"?XG_PITY:GACHA_PITY,left=gbPityLeft(),base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,c1=free?0:base,c10=base*Math.max(0,10-Math.min(free,10)),d=G.dust||0;
+  return `<div class="gbfoot ${GB.box}">
+   ${feat.length?`<div class="gbfeat"><small>การ์ดเด่นในตู้นี้</small><div>${feat.map(k=>{const C=CARDS[k];return `<button class="gbf" data-act="cardinfo" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c}"><span style="background-image:url(${img(k)})"></span><b>${C.r}</b>${(G.cards||{})[k]?'<i>มีแล้ว</i>':""}</button>`;}).join("")}</div></div>`:""}
+   <div class="gbinfo"><div class="gbpb"><span>การันตี SSR อีก <b>${left}</b> ครั้ง</span><div class="gbmeter"><i style="width:${Math.min(100,(pity-left)/pity*100)}%"></i></div></div><span class="gbown">🃏 ${own}/${P.length}</span></div>
+   <div class="gbrates"><small>อัตราออก</small>${GB_RATES[GB.box].map(([r,p])=>`<span style="color:${CARD_R[r].c}">${r} ${p}%</span>`).join("")}</div>
+   <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>สุ่ม 1 ครั้ง · ${c1?c1+"✦":"ฟรี!"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>สุ่ม 10 ครั้ง · ${c10}✦</button></div></div>`;}
 /* v1.91.71 (Man): a fresh popup for the manager's face only — the v1.90 Loy Krathong list is retired */
 const PATCH_AV={id:"1.91.71",ver:"Muay Thai Moe v1.91",title:"ผู้จัดการมีหน้าตาแล้ว",lead:"ตอนนี้คุณแต่งตัวเองได้แล้ว ทั้งตัวพิกเซลและรูปอนิเมะครึ่งตัว เข้าไปเลือกได้ที่ ตั้งค่า → แก้ไขตัวละคร",items:[
  ["🧑‍💼","รูปอนิเมะของคุณ","ผู้จัดการมีรูปครึ่งตัวสไตล์เดียวกับสาว ๆ เปลี่ยนตามที่เลือกทุกอย่าง ทั้งเพศ ทรงผม หมวก สีผม สีผิว สีตา ชุด สีชุด กางเกง และแว่น ลองสีหน้าได้ 6 แบบ"],
@@ -1483,7 +1512,16 @@ const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",img:"discord/news/rin_v2.1.jp
  ["🐯","เรื่องราวใหม่","ค่ายพยัคฆ์ทองมีเรื่องต้องสะสาง · ใบหยกกับไพลินก็มีเรื่องของตัวเองเพิ่มขึ้น"],
  ["🃏","การ์ดใหม่ 46 ใบ","กาชามีการ์ดระดับ R แล้ว · สาวๆ ครูแดง นางตานี ใบหยก และไพลินมีการ์ดใหม่ ตั้งแต่เรื่องฮาๆ ไปจนถึงเรื่องผี · การ์ด SR บางใบมีภาพซ่อนรอเปิด"]],
  foot:"รินจดทุกอย่างไว้ในสมุดแล้วค่ะ ผู้จัดการไปเล่นได้เลย ✦"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21],PATCH=PATCHES[PATCHES.length-1];
+/* v2.2 (4 Dec 2026): Christmas — Rin posts this to Discord; in the game the Christmas popup stands in for it */
+const PATCH_V22={id:"2.2",ver:"Muay Thai Moe v2.2",postAt:"2026-12-04T12:00",img:"discord/news/rin_v2.2.jpg",title:"ซานต้าค่ายศิริชัย",lead:"อีเวนต์คริสต์มาสเปิดแล้ว 4 ธ.ค. – 4 ม.ค. · ใส่โค้ด XMASMOE69 ในหน้าตั้งค่าเพื่อรับอีเวนต์",items:[
+ ["🎁","แจกของขวัญที่โรงเรียน","มินิเกมวันละรอบ ช่วยเด็ก ๆ บ้านดอยหอมหยิบของให้ตรงใจ · ทำได้ดีจะได้ชุดคริสต์มาส สุ่มฟรี และพาสาว ๆ เดินดูไฟในเมือง"],
+ ["🦌","กวางเรนเดียร์ปลอม","ไอ้ตุ่มกลับมาในชุดกวาง ป้าแต๋วจะส่งจดหมายมาเรียกทุกสองวัน"],
+ ["🎅","ล้อมจับซานต้าปลอม","ชก 9 ไฟต์ต่อเนื่องที่ประตูท่าแพ · เปิด 25 ธ.ค."],
+ ["🃏","ตู้การ์ดคริสต์มาส","การ์ดใหม่ 38 ใบ สุ่มทีละใบหรือ 10 ใบรวด · มีเกจความสุขคริสต์มาส สะสมรับหมวกซานต้า ธีมการ์ดค่าย และเลือกการ์ด SR"],
+ ["🏠","ค่ายชุดคริสต์มาส","ทั้งค่ายแต่งไฟและพวงหรีดเองตลอดเดือน · ของแต่งค่ายธีมคริสต์มาส 24 ชิ้น รับฟรีสัปดาห์ละชิ้น · กลางคืนมีใครบางคนบินผ่าน"],
+ ["📸","อวดค่ายใน Discord","แต่งค่ายแล้วโพสต์รูปในห้อง 🎄 แต่งค่ายคริสต์มาส รับโรลกับโค้ดของขวัญ · 5 ม.ค. ครูแดงสุ่ม 3 ค่ายสวยรับกรอบทองกับการ์ดคริสต์มาส"]],
+ foot:"เมอร์รี่คริสต์มาสค่ะ ผู้จัดการ ✦ รินแขวนถุงเท้าไว้หน้าห้องแล้วนะคะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -1511,6 +1549,13 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="showcase"){body=showcaseHTML();foot=false;}
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
+  if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
+  if(m.type==="xmasgang")body=typeof xgangHTML==="function"?xgangHTML():"";
+  if(m.type==="xmastum")body=typeof xtumHTML==="function"?xtumHTML():"";
+  if(m.type==="xsrpick")body=typeof xsrPickHTML==="function"?xsrPickHTML():"";
+  if(m.type==="xbpick")body=typeof xbPickHTML==="function"?xbPickHTML():"";
+  if(m.type==="xpop"){body=typeof xpopHTML==="function"?xpopHTML():"";foot=false;}
+  if(m.type==="ghshrine")body=typeof GHX!=="undefined"&&GHX.ghShrineHTML?GHX.ghShrineHTML():"";
   if(m.type==="repinfo")body=repInfoHTML();
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
@@ -1526,9 +1571,9 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="contest"){body=contestHTML();foot=false;}
   if(m.type==="waikhru"){body=waiKhruHTML();foot=false;}
   if(m.type==="gbox"){body=gboxHTML();foot=false;}
-  if(m.type==="album"){const byC={};for(const id in CARDS)if(cardOpen(G,id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
-    body=`<h2>อัลบั้มการ์ด</h2><p class="meta">เก็บได้ ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} ใบ · แตะการ์ดเพื่อดูรายละเอียด</p>
-     <div class="gacha"><span><b class="goldt">✦ ${G.dust||0}</b> เศษดาว<small>ได้จากชนะไฟต์ การ์ดใหม่ และการ์ดซ้ำ · การันตี SSR อีก ${Math.max(1,GACHA_PITY-(G.pity||0))} ครั้ง</small></span><button class="btn sm gold" data-act="gopen" data-v="n">🎰 ตู้กาชา ${GACHA_COST}✦</button></div>${typeof loyGachaHTML==="function"?loyGachaHTML():""}
+  if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:!C.lg&&!C.xg);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
+    body=`<h2>อัลบั้มการ์ด</h2><p class="meta albtop"><span class="goldt">✦ ${G.dust||0}</span> เศษดาว · เก็บได้ ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} ใบ · แตะการ์ดเพื่อดูรายละเอียด</p>
+     ${albBoxesHTML()}
      ${[...CANON_IDS,...(G.region?CHAMP_IDS:[]),...(typeof XL_IDS!=="undefined"?XL_IDS.filter(c=>xlShow(G,c)):[])].concat(["coach","tani"]).filter(c=>(G.F[c]||c==="coach"||c==="tani")&&byC[c]&&(UI.albAll||byC[c].some(id=>own[id]))).map(c=>`<h4 class="albh">${esc(cardWho(c))} <small>${byC[c].filter(id=>own[id]).length}/${byC[c].length}</small></h4><div class="albg">${byC[c].filter(id=>UI.albAll||own[id]).map(id=>{const C=CARDS[id],o=own[id],R=CARD_R[C.r];
        return o?`<button class="ccard pxc" data-rarity="${C.r}" style="--rc:${R.c}" data-act="cardinfo" data-v="${id}" title="${esc(C.t)}">${!o.seen?'<i class="ndot"></i>':cardFresh(id,o)?'<i class="cnew">✦ใหม่</i>':""}${o.spare?`<i class="cdup">${cardCanUp(id,o)?"⬆ ":""}×${o.spare}</i>`:""}${cardArtHTML(C,true)}<i class="rr">${C.r}${(o.lv||1)>1?`<u>${o.lv}</u>`:""}</i>${typeof scHolder==="function"&&scOn()&&scHolder(G,id)?`<i class="ceq">${esc(scHolder(G,id).name)}</i>`:""}<span class="tstar">${"★".repeat(R.s)}</span><b>${esc(C.t)}</b></button>`
          :`<button class="ccard pxc lock" data-rarity="${C.r}" style="--rc:#77747d" data-act="cardinfo" data-v="${id}" aria-label="การ์ดที่ยังไม่ได้">${cardArtHTML(C,true)}<i class="rr">${C.r}</i><span class="tstar">${"★".repeat(R.s)}</span><b>???</b></button>`;}).join("")}</div>`).join("")}<div class="center"><button class="btn sm" data-act="albtog">${UI.albAll?"ซ่อนการ์ดที่ยังไม่ได้":"แสดงการ์ดที่ยังไม่ได้ (ดูคำใบ้)"}</button></div>`;}
@@ -2122,7 +2167,8 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
        return `<div class="fprep3"><h4>รับมือกติกาเปิด · เลือก 1</h4>${Object.entries(RG_FPREP).map(([k,P])=>`<button class="btn ${b.gprep===k?"gold":""}" data-act="rgfp" data-v="${k}" aria-pressed="${b.gprep===k}"><b>${esc(P.n)}</b><small>${esc(P.d)}</small></button>`).join("")}</div>`;})()}
      <div class="ctrl">${me.injury?`<button class="btn" data-act="withdraw">ถอนตัว</button>`:""}${b.region&&b.region.nlfinal?`<button class="btn" data-act="rgfswap">เปลี่ยนตัว</button>`:""}<button class="btn primary big" data-act="fstart" ${b.region&&b.region.nlfinal&&!b.gprep?"disabled":""}>${b.region&&b.region.nlfinal&&!b.gprep?"เลือกวิธีรับมือก่อน":"ขึ้นชก! ▸"}</button></div></div>`;}
   else{const cap=U.caption;
-    mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}"><canvas id="fstage" width="960" height="540" aria-label="เวทีมวย"></canvas>${roundBanner(U,F)}
+    const xfx=typeof xmasWear==="function"&&[G.F[U.b.a],G.F[U.b.b]].some(x=>xmasWear(x)); /* v1.91.288: snow + fireworks over the ring when a Santa outfit is in the fight */
+    mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}${xfx?" xmasfx":""}"${xfx?` style="--xt:-${(performance.now()/1000%12).toFixed(2)}s"`:""}><canvas id="fstage" width="960" height="540" aria-label="เวทีมวย"></canvas>${roundBanner(U,F)}
       <div class="rnd">${F.round?`ยก ${F.round}/${F.rounds}`:""}</div><div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">ย${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}" aria-live="polite">${cap?esc(cap.text):"…"}</div>`}</div>
@@ -2454,6 +2500,7 @@ const ACT={
   cardhint:d=>{const C=CARDS[d.v];if(C)toast(C.g?"การ์ดใบนี้ได้จากตู้กาชา":`วิธีได้: ${C.hint||"ติดตามเนื้อเรื่องไปเรื่อย ๆ"}`);},
   petren:d=>{UI.modal={type:"petname",i:+d.v};render();setTimeout(()=>{const el=document.getElementById("petname");if(el){el.focus();el.select();}},60);},
   gacha:()=>{const r=gachaPull(G);if(!r)return;if(CARDS[r.id]&&CARDS[r.id].r==="SSR")setTimeout(()=>buzz([60,50,60,50,200]),1400);AU.sfx&&AU.sfx(CARDS[r.id].r==="SSR"||CARDS[r.id].r==="SR"?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
+  albf:d=>{UI.albF=d.v;render();},
   album:()=>{const from=UI.modal&&UI.modal.type;if(from!=="card"&&from!=="gbox")UI.albY=0;UI.modal={type:"album"};render();albRestore();},
   waipick:d=>{const R=runWaiKhru(G,d.v);if(!R)return;save();UI.wkSkip=false;UI.wkT0=performance.now();UI.modal={type:"waikhru",ph:"rite"};AU.sfx&&AU.sfx("bell");render();},
   waiskip:()=>{UI.wkSkip=true;document.querySelectorAll(".wkrow,.wkgo").forEach(e=>e.classList.add("now"));},
@@ -2535,11 +2582,16 @@ const ACT={
   closeModal:()=>{const m=UI.modal;if(m&&m.type==="winpop"){ACT.winpopgo();return;} /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
   trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name}ใช้พลังแฝง "${t.name}"`);},
-  gopen:d=>{GB.box=d.v==="loy"?"loy":"n";if(GB.box==="loy"&&!loyFest()){toast(loySoon()?"ตู้ลอยกระทงเปิด 18 พ.ย. เวลา 00:00":"ตู้ลอยกระทงปิดแล้ว ไว้เจอกันเทศกาลหน้า");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
+  gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"ตู้คริสต์มาสเปิด 4 ธ.ค. เที่ยงตรง":"ตู้คริสต์มาสปิดแล้ว ไว้เจอกันปีหน้า");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?"ตู้ลอยกระทงเปิด 18 พ.ย. เวลา 00:00":"ตู้ลอยกระทงปิดแล้ว ไว้เจอกันเทศกาลหน้า");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
   gpull:()=>{if(GB.st)return;const cost=gbCost();if((G.dust||0)<cost){AU.sfx("ui");toast(`เศษดาวไม่พอ ต้องใช้ ${cost}✦ · ได้จากชนะไฟต์ การ์ดใหม่ และย่อยใบซ้ำ`);return;}
-    const r=GB.box==="loy"?loyPull(G):gachaPull(G);if(!r)return;save();const rr=CARDS[r.id].r;
+    const r=GB.box==="loy"?loyPull(G):GB.box==="xmas"?xmasPull(G):gachaPull(G);if(!r)return;save();const rr=CARDS[r.id].r;
     GB.st={res:r,id:r.id,r:rr,T:gbTimeline(rr),t0:performance.now(),fired:{},upg:rr==="SSR"&&Math.random()<.5};GB.ps=[];UI.gq=false;
     if(RM&&RM.matches)GB.st.t0-=GB.st.T.card;render();},
+  gpull10:()=>{if(GB.st)return;const base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,need=base*Math.max(0,10-Math.min(free,10));
+    if((G.dust||0)<need){AU.sfx("ui");toast(`เศษดาวไม่พอ ต้องใช้ ${need}✦`);return;}const fn=GB.box==="loy"?loyPull:GB.box==="xmas"?xmasPull:gachaPull,L=[];
+    for(let i=0;i<10;i++){const r=fn(G);if(!r)break;L.push(r);}if(!L.length)return;save();const RO={N:0,R:1,SR:2,SSR:3};const best=L.reduce((a,b)=>RO[CARDS[b.id].r]>RO[CARDS[a.id].r]?b:a);const rr=CARDS[best.id].r;
+    const T0=gbTimeline(rr),T={};for(const k in T0)T[k]=Math.round(T0[k]*.5); /* usability: a 10-pull plays at double speed */
+    GB.st={res:best,id:best.id,r:rr,T,t0:performance.now(),fired:{},upg:false,multi:L};GB.ps=[];UI.gq=false;if(RM&&RM.matches)GB.st.t0-=GB.st.T.card;render();},
   gskip:()=>{const s=GB.st;if(!s||s.shown||UI.gq)return;const now=performance.now(),t=now-s.t0;if(s.T.cut&&t<s.T.cut)s.t0=now-s.T.cut;else s.t0=now-s.T.card;},
   gok:()=>{GB.st=null;GB.ps=[];render();},
   gboxq:()=>{UI.gq=!UI.gq;render();},

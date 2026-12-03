@@ -8,10 +8,18 @@ on:
   # judge '7 13 * * 0' '37 14 * * 0' '7 16 * * 0' · monthly '13 3 1 * *' '43 6 1 * *'
   schedule:
     - cron: '17 13 * * *'
+    # Man (3 Dec 2026): Christmas camp contest — announce + open the room 4 Dec 12:03 Thai time (12:33 as a backup), draw + DM on 5 Jan morning (tried twice)
+    - cron: '3 5 4 12 *'
+    - cron: '33 5 4 12 *'
+    - cron: '23 3 5 1 *'
+    - cron: '53 5 5 1 *'
+    # contest room scan every 2 hours, 4 Dec – 4 Jan
+    - cron: '29 */2 4-31 12 *'
+    - cron: '29 */2 1-4 1 *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'prompt / judge / monthly / ranks / survey'
+        description: 'prompt / judge / monthly / ranks / survey / xopen / xscan / xannounce / xjudge'
         required: true
         default: prompt
 permissions:
@@ -32,18 +40,27 @@ jobs:
             '7 13 * * 0'|'37 14 * * 0'|'7 16 * * 0') echo "mode=judge" >> $GITHUB_OUTPUT ;;
             '13 3 1 * *'|'43 6 1 * *') echo "mode=monthly" >> $GITHUB_OUTPUT ;;
             '17 13 * * *') echo "mode=ranks" >> $GITHUB_OUTPUT ;;
+            '3 5 4 12 *'|'33 5 4 12 *') echo "mode=xopen" >> $GITHUB_OUTPUT ;;
+            '23 3 5 1 *'|'53 5 5 1 *') echo "mode=xjudge" >> $GITHUB_OUTPUT ;;
+            '29 */2 4-31 12 *'|'29 */2 1-4 1 *') echo "mode=xscan" >> $GITHUB_OUTPUT ;;
             *) echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT ;;
           esac
       - name: Run
         env:
           DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
         run: node tools/discord-weekly.js ${{ steps.m.outputs.mode }}
+      - name: Rin's update post (4 Dec noon, with the Christmas opening)
+        if: steps.m.outputs.mode == 'xopen'
+        env:
+          DISCORD_RIN: ${{ secrets.DISCORD_RIN }}
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+        run: node tools/discord-patch.js --send --once
       - name: Save the fan wall and survey
         run: |
-          if [ -n "$(git status --porcelain -- discord/fans.json discord/survey.json)" ]; then
+          if [ -n "$(git status --porcelain -- discord/fans.json discord/survey.json discord/xbest.json discord/xmas.json)" ]; then
             git config user.name "Coach Daeng bot"
             git config user.email "actions@users.noreply.github.com"
-            git add -- discord/fans.json $( [ -f discord/survey.json ] && echo discord/survey.json )
+            git add -- discord/fans.json $( [ -f discord/survey.json ] && echo discord/survey.json ) $( [ -f discord/xbest.json ] && echo discord/xbest.json ) $( [ -f discord/xmas.json ] && echo discord/xmas.json )
             git commit -m "Discord bot: fan wall / server survey"
             for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           fi

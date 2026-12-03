@@ -7,10 +7,13 @@
    - until the pictures have loaded (or if one fails) the hand-drawn camp is drawn instead, so nothing ever goes blank
    Everything is in camp units (320x180); sprites are stored at CA_PX canvas pixels per unit so they share one pixel size. */
 const CA_PX=2.5,CA_DIR="camp/";
-const CA_TREE={blossom:[191,261,235],champion:[194,257,232],flame:[227,292,246],golden:[200,256,231],lilawadee:[234,292,246],plain:[199,255,231],rachaphruek:[201,271,229],sakura:[206,259,234],sritrang:[200,264,223],thongkwao:[208,267,226]}; // frame w,h, canopy bottom (px)
+const CA_TREE={xfir:[148,233,227],xbells:[221,241,235],xholly:[221,241,235],xblossom:[203,241,235],blossom:[191,261,235],champion:[194,257,232],flame:[227,292,246],golden:[200,256,231],lilawadee:[234,292,246],plain:[199,255,231],rachaphruek:[201,271,229],sakura:[206,259,234],sritrang:[200,264,223],thongkwao:[208,267,226]}; // frame w,h, canopy bottom (px)
 const CA_BACK=["airgym","hall","clinic","video","kitchen","recovery","classroom"]; // back-row buildings, the grandest first (2 slots)
-const CA_RING_YARD={plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
-const caImg=n=>img(CA_DIR+n+".webp");
+const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
+/* Man (3 Dec 2026): during the Christmas event the camp's buildings wear their Christmas versions (Settings → ค่ายชุดคริสต์มาส turns it off) */
+const CA_XB=new Set(["gym_0","gym_1","gym_2","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
+const caX=n=>CA_XB.has(n)&&typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false)?n+"_x":n;
+const caImg=n=>img(CA_DIR+caX(n)+".webp");
 const caOK=n=>{const i=caImg(n);return i.complete&&i.naturalWidth>0;};
 let caFailed=false;
 /* which weather/time: the player's own clock, rain on some weeks of the rainy season. window.__campMood overrides (tests). */
@@ -60,6 +63,21 @@ function campArt(ctx,G,t){
       if(mood==="sunset"||mood==="dawn"){const sx=mood==="sunset"?250:70,sg=c.createRadialGradient(sx*S,88*S,6*S,sx*S,88*S,40*S);sg.addColorStop(0,"rgba(255,200,120,.55)");sg.addColorStop(1,"rgba(255,200,120,0)");c.fillStyle=sg;c.fillRect((sx-50)*S,40*S,100*S,70*S);
         disc(c,sx,88,10,"#ffd27a");disc(c,sx,88,8,"#ffe3a0");}}}),0,0);
   if(NIGHT){const r=mulberry32(78);ctx.fillStyle="#0b0a22";for(let i=0;i<14;i++){const x=Math.floor(r()*320),y=Math.floor(r()*80);if((Math.floor(t/600)+i)%4===0)ctx.fillRect(x*S,y*S,S,S);}}
+  /* Man (3 Dec 2026): on Christmas-event nights Santa's sleigh and three reindeer flit across the sky now and then (off with the Christmas camp setting) */
+  if(NIGHT&&typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false)){const per=24000,dur=7000,ph=window.__xsl!=null?window.__xsl*dur:t%per;
+    if(ph<dur){const u=ph/dur,x=-60+u*440,y=36+Math.sin(u*Math.PI*1.6)*4-u*7,bob=Math.sin(t/140)*.5;
+      for(let i=1;i<16;i++){const tx=x-2-i*3.4,ty=y+3.4+Math.sin((x-i*3.4)/10)*1.4,big=i%3===1;ctx.globalAlpha=Math.max(0,(1-i/16))*.9;P(tx,ty,big?1.3:.8,big?1.3:.8,i%2?"#ffe9a0":"#ffffff");}ctx.globalAlpha=1;
+      for(let k=0;k<3;k++){const rx=x+13+k*8.5,ry=y-1+Math.sin(t/110+k*1.3)*.7,leg=Math.floor(t/120+k)%2;
+        P(rx-6+k*0,ry+1.4,6,.3,"#b08a50"); /* reins */
+        P(rx,ry,4.6,2,"#7a4e2a");P(rx+.3,ry+.2,4,.6,"#94643a");P(rx+(leg?.4:.9),ry+2,.6,1.5,"#4a2e18");P(rx+(leg?3.4:2.9),ry+2,.6,1.5,"#4a2e18");
+        P(rx+4,ry-1.3,1.2,1.8,"#7a4e2a");P(rx+4.8,ry-1.6,1.4,1.1,"#7a4e2a");P(rx+4.3,ry-2.9,.45,1.4,"#d9b07a");P(rx+4.1,ry-3.1,1.2,.45,"#d9b07a");
+        if(k===2){const on=Math.floor(t/260)%2===0;LIGHTS.push([rx+6.5,ry-1,on?9:6,on?1.1:.7]);P(rx+6.1,ry-1.4,.8,.8,on?"#ff3a4a":"#b8202e");if(on){ctx.globalAlpha=.35;P(rx+5.6,ry-1.9,1.8,1.8,"#ff6a70");ctx.globalAlpha=1;}}}
+      const sx=x,sy=y+bob;
+      LIGHTS.push([sx+5,sy-1,16,1.2],[sx+18,sy,12,.8]); /* a warm glow rides with them so they read against the night tint */
+      P(sx+5.5,sy-2.4,3.2,2.8,"#8a5a32");P(sx+6.4,sy-3,1.2,.8,"#8a5a32"); /* sack */
+      P(sx+1.6,sy-2.6,3.2,3,"#e03040");P(sx+1.6,sy+.1,3.2,.5,"#ffffff");P(sx+2.6,sy-4.1,1.7,1.5,"#f2c9a0");P(sx+2.5,sy-3,1.9,1.2,"#ffffff");
+      P(sx+2.3,sy-5.3,2.2,1.3,"#e03040");P(sx+1.5,sy-5.1,.9,.9,"#ffffff");P(sx+2.3,sy-4.2,2.2,.4,"#ffffff");
+      P(sx,sy,10,3,"#c8283c");P(sx-1.2,sy-1.4,2,2.2,"#c8283c");P(sx,sy+.6,10,.4,"#ffd34a");P(sx-.6,sy+3.6,11,.6,"#ffd34a");P(sx+10.2,sy+2.6,.7,1.2,"#ffd34a");P(sx+1.5,sy+3,.5,.7,"#ffd34a");P(sx+8,sy+3,.5,.7,"#ffd34a");}}
   else{const cl=RAIN?"clouds_storm":"clouds_white",ci=caImg(cl),cw=360,ch=ci.naturalHeight*cw/ci.naturalWidth,ox=(t/(RAIN?120:400))%cw;
     ctx.save();ctx.globalAlpha=RAIN?.95:mood==="sunset"||mood==="dawn"?.55:.9;ctx.imageSmoothingEnabled=true;for(let x=-ox;x<320;x+=cw-.5)ctx.drawImage(ci,x*S,((RAIN?70:58)-ch)*S,cw*S,ch*S);ctx.restore();}
   // --- hills + ground (cached; tinted with source-atop so it works on every browser)
@@ -85,8 +103,10 @@ function campArt(ctx,G,t){
   // back row: up to two buildings beside the dorm, clear of the bag beam (v1.92, Man: they were hidden)
   {let bxx=Math.max(150,98+dimOf("dorm_"+p.dl)[0]-10);p.back.forEach((k,i)=>{const [w,h]=put("fac_"+k,bxx,114-i,26/36);LIGHTS.push([bxx+w/2,114-i-h*.4,14,.7]);if(k==="kitchen"&&(p.F.kitchen||0)>=2)puffs(bxx+w*.4,114-i-h*.7,"#f4f4f4",2);bxx+=w-6;});}
   put("gym_"+(p.lv-1),-4,116,1,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7]));
-  if(p.lights)for(const px of [184,284])put("pole",px,112,1,null,(w,h)=>{LIGHTS.push([px+w/2,112-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,112,16,.8]);
-    const on=(Math.floor(t/90)+px)%23===0?.12:.3,g=ctx.createRadialGradient((px+w/2)*S,(112-h+5)*S,1,(px+w/2)*S,(112-h+5)*S,12*S);g.addColorStop(0,`rgba(255,240,190,${on})`);g.addColorStop(1,"rgba(255,240,190,0)");ctx.fillStyle=g;ctx.fillRect((px+w/2-12)*S,(112-h-7)*S,24*S,24*S);});
+  const PB=101;
+  /* Man (3 Dec 2026): the floodlights stand at the back corners of the ring instead of out in the yard */
+  if(p.lights)for(const px of [190,272])put("pole",px,PB,.85,null,(w,h)=>{LIGHTS.push([px+w/2,PB-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,PB,16,.8]);
+    const on=(Math.floor(t/90)+px)%23===0?.12:.3,g=ctx.createRadialGradient((px+w/2)*S,(PB-h+5)*S,1,(px+w/2)*S,(PB-h+5)*S,12*S);g.addColorStop(0,`rgba(255,240,190,${on})`);g.addColorStop(1,"rgba(255,240,190,0)");ctx.fillStyle=g;ctx.fillRect((px+w/2-12)*S,(PB-h-7)*S,24*S,24*S);});
   if(p.tani)put("shrine_tanee",290,138,32/36,136,(w,h)=>{puffs(290+w*.62,138-h*.35,"#e8e2d8",1);LIGHTS.push([290+w/2,138-h*.4,12,.9]);});
   if(p.shrine)put("shrine_por_kae",98,124,30/36,122,(w,h)=>{puffs(98+w*.5,124-h*.42,"#e8e2d8",1);LIGHTS.push([98+w/2,124-h*.4,12,.9]);});
   if(p.sauna)put("fac_sauna",284,164,34/36,152,(w,h)=>{puffs(284+w*.25,164-h*.92,"#f4f4f4",2);LIGHTS.push([284+w/2,164-h*.4,14,.7]);});

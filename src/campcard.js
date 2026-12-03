@@ -3,6 +3,7 @@
    The card is drawn into a 1080x1350 canvas (4:5, fits a social post); the preview <img> is the PNG itself,
    so a long press saves it even where the share sheet is missing. */
 const CC_W=1080,CC_H=1400;
+const xccOpen=()=>!!((typeof xmasOn==="function"&&xmasOn())||(typeof G!=="undefined"&&G&&G.flags&&G.flags.xcc));
 const CC_THEMES={
   dex:{name:"แดงโปเกเด็กซ์",bg:"#c8283c",bg2:"#a01e30",pat:"dots",panel:"#f4ead8",ink:"#1b1230",sub:"#6a5a7a",acc:"#ffd34a",line:"#1b1230"},
   gold:{name:"ทองแชมป์",bg:"#d9a520",bg2:"#b8861a",pat:"diamond",panel:"#fff6dc",ink:"#3a2408",sub:"#8a6a30",acc:"#c8283c",line:"#3a2408"},
@@ -10,6 +11,9 @@ const CC_THEMES={
   night:{name:"คืนดาว",bg:"#1d1f4a",bg2:"#f4e9ff",pat:"stars",panel:"#2b2d5e",ink:"#f4ecff",sub:"#b8b4e0",acc:"#8ad7ff",line:"#0b0a22",hd:"#ffd34a"},
   jade:{name:"เขียวหยก",bg:"#2f8a4f",bg2:"#226a3c",pat:"stripes",panel:"#eef7e6",ink:"#123a20",sub:"#4a7a5a",acc:"#f2c14e",line:"#123a20"},
   pink:{name:"ชมพูหวาน",bg:"#e07fae",bg2:"#f8b6d3",pat:"check",panel:"#fff0f6",ink:"#5c2140",sub:"#a4427a",acc:"#7a3fc0",line:"#5c2140"},
+  xmas:{name:"คริสต์มาส",bg:"#1d6b3d",bg2:"#c8283c",pat:"stars",panel:"#fff6ec",ink:"#3a1018",sub:"#7a4a50",acc:"#f2c14e",line:"#14361f",need:()=>typeof xmasRew==="function"&&xmasRew("theme")}, /* Christmas joy gauge reward */
+  xsnow:{name:"หิมะคืนคริสต์มาส",bg:"#1a2d5a",bg2:"#e8f2ff",pat:"flake",panel:"#f2f7ff",ink:"#14213d",sub:"#5a6a8a",acc:"#c8283c",line:"#0e1a36",need:()=>xccOpen()}, /* Man (3 Dec 2026): open to everyone in the event, kept afterwards by anyone who played it */
+  xknit:{name:"เสื้อไหมพรมแดง",bg:"#b3202f",bg2:"#f6efe4",pat:"knit",panel:"#fff6ec",ink:"#3a1018",sub:"#7a4a50",acc:"#2f8a4f",line:"#3a1018",need:()=>xccOpen()},
   mono:{name:"ขาวดำย้อนยุค",bg:"#2a2a2e",bg2:"#e8e8e0",pat:"check",panel:"#e8e8e0",ink:"#1a1a1e",sub:"#5a5a60",acc:"#c8283c",line:"#1a1a1e"},
 };
 const CC_MOODS=[["day","☀️ กลางวัน"],["sunset","🌇 เย็น"],["dawn","🌅 รุ่งเช้า"],["rain","🌧️ ฝนตก"],["night","🌙 กลางคืน"]];
@@ -20,7 +24,7 @@ function campCardHTML(){const o=ccOpt();
    <div class="ccprev"><img id="ccardimg" alt="การ์ดค่ายมวย" src=""><div class="ccwait">กำลังวาดการ์ด…</div></div>
    <div class="ccopts">
     <div class="ccrow">${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!!o.lineup,o.lineup?"เรียงแถวชูมือ":"ซ้อมตามปกติ")}</div>
-    <div class="ccrow">${Object.entries(CC_THEMES).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
+    <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 บันทึกสติกเกอร์ PNG</button>
    <p class="meta center ccnote">พื้นหลังใส แปะสตอรี่ได้เลย · กดค้างที่รูปก็บันทึกได้</p>`;}
 let ccBusy=0,ccLastKey="",ccURL="";
@@ -67,6 +71,8 @@ async function campCardDraw(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex,W=CC_W;
     if(T.pat==="dots")on=i%4===1&&j%4===1;else if(T.pat==="check")on=(Math.floor(i/2)+Math.floor(j/2))%2===0;else if(T.pat==="stripes")on=(i+j)%6<2;
     else if(T.pat==="diamond")on=Math.abs((i%8)-4)+Math.abs((j%8)-4)===3;else if(T.pat==="stars")on=((i*37+j*91)%53===0)||((i*13+j*7)%97===0);
     else if(T.pat==="kanok"){const a=i%10,b=j%10;on=(a===5&&b<=6&&b>=2)||(b===6&&Math.abs(a-5)<=2)||(b===3&&Math.abs(a-5)===1)||(a===0&&b===0);}
+    else if(T.pat==="flake"){const a=(i+(Math.floor(j/12)%2)*6)%12-6,b=j%12-6,A=Math.abs(a),Bb=Math.abs(b);on=(a===0&&Bb<=2)||(b===0&&A<=2)||(A===Bb&&A===1)||(a===6&&b===6);}
+    else if(T.pat==="knit"){const r=j%12;on=(r===0&&i%4<2)||(r===1&&(i+1)%4<2)||(r===2&&(i+2)%4<2)||(r===7&&i%6===3)||(r===6&&i%6===3)||(r===8&&i%6===3)||(r===7&&(i%6===2||i%6===4));}
     if(on)B(xx,yy,u,u,T.bg2);}
   x.restore();
   // --- header: manager portrait breaking out of the top-left, camp name, year badge on the top-right corner
@@ -133,7 +139,12 @@ async function campCardDraw(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex,W=CC_W;
       if(!drawn){try{x.imageSmoothingEnabled=false;x.drawImage(petIm[i],cx-34,fy-52,68,52);}catch(e){}}
       txt(p.name||"",cx,PY+120,24,T.ink,"center",700,slot-20);});}
   /* the footer sits on a dark pill so it reads over every frame pattern (the Thai frame's motifs ran through it) */
-  {x.font=FONT(22,700);const fw=x.measureText("Muay Thai Moe").width+36;box(W/2-fw/2,CY+CH-48,fw,36,T.line,T.line,6);txt("Muay Thai Moe",W/2,CY+CH-22,22,"#ffffff","center",700);}
+  {const ft="Muay Thai Moe"+(typeof xmasOn==="function"&&xmasOn()?" · #MuayThaiMoeXmas":"");x.font=FONT(22,700);const fw=x.measureText(ft).width+36;box(W/2-fw/2,CY+CH-48,fw,36,T.line,T.line,6);txt(ft,W/2,CY+CH-22,22,"#ffffff","center",700);} /* Man (3 Dec 2026): the event hashtag rides on shared cards */
+  /* Man (3 Dec 2026): the 3 winners of the Discord camp-decorating contest get a gold frame and a title ribbon */
+  if(G.flags&&G.flags.xbest){const gd="#e8c040",gl="#fff0a0",gk="#7c5c12";
+    for(let i=0;i<3;i++){x.strokeStyle=[gk,gd,gl][i];x.lineWidth=[16,10,3][i];x.strokeRect(CX-14+i*2,CY-14+i*2,CW+28-i*4,CH+28-i*4);}
+    const rt="🏆 ค่ายสวยประจำคริสต์มาส 2026";x.font=FONT(30,700);const rw=Math.min(CW-60,x.measureText(rt).width+80),rx=W/2-rw/2,ry=CY-78;
+    box(rx,ry,rw,56,gd,gk,8);B(rx+12,ry+8,rw-24,4,gl);txt(rt,W/2,ry+39,30,"#3a2408","center",700,rw-40);}
   // --- sticker cut: white rim + shadow following the outline
   const out=document.createElement("canvas");out.width=W;out.height=H;const y=out.getContext("2d");
   const tinted=col=>{const t=document.createElement("canvas");t.width=W;t.height=H;const z=t.getContext("2d");z.drawImage(cv,0,0);z.globalCompositeOperation="source-in";z.fillStyle=col;z.fillRect(0,0,W,H);return t;};

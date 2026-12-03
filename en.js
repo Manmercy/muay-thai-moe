@@ -906,7 +906,7 @@ function quickFight(fa,fb,seed,rounds,tacA){const F=newFight(fa,fb,{seed,rounds}
 
 // ---------- WORLD ----------
 const TIER={local:{name:"Subdistrict",win:4000,lose:2000,rep:1.5},district:{name:"District",win:9000,lose:4500,rep:3},
-  semi:{name:"Provincial semi",win:18000,lose:8000,rep:4},final:{name:"Provincial final",win:50000,lose:20000,rep:8},exhibition:{name:"Temple fair fight",win:2500,lose:1500,rep:.5},pro:{name:"Opening-night temple fair bout",win:1500,lose:1000,rep:.5,off:1},evloy:{name:"Loy Krathong Riverside Brawl",win:0,lose:0,rep:.3,off:1},special:{name:"Special cross-division bout",win:8000,lose:4000,rep:2},
+  semi:{name:"Provincial semi",win:18000,lose:8000,rep:4},final:{name:"Provincial final",win:50000,lose:20000,rep:8},exhibition:{name:"Temple fair fight",win:2500,lose:1500,rep:.5},pro:{name:"Opening-night temple fair bout",win:1500,lose:1000,rep:.5,off:1},evloy:{name:"Loy Krathong Riverside Brawl",win:0,lose:0,rep:.3,off:1},evxmas:{name:"Christmas Night Brawl",win:0,lose:0,rep:.3,off:1},special:{name:"Special cross-division bout",win:8000,lose:4000,rep:2},
   quest:{name:"Off-the-books fight",win:0,lose:0,rep:.4,off:1},dm:{name:"Death Match",win:0,lose:0,rep:.5,off:1},beast:{name:"Wild bout",win:7000,lose:2500,rep:1,off:1},lab:{name:"Vector Gym Challenge",win:18000,lose:8000,rep:3}};
 // v1.90 (hidden): ศึกชิงเจ้าสี่ภาค — the regional chapter lives in region.js (+ road.js) and loads only once the chapter opens.
 // Off for players until the whole chapter ships; #regiondev turns it on for testing on this device.
@@ -2206,6 +2206,7 @@ const LM={
   cap:{0:"........oooooooo........",1:"......ooccccccccoo......",2:".....occcccccccccco.....",3:"....occcccccccccccco....",4:"....oddddddddddddddddo.."},
   bucket:{0:".......oooooooooo.......",1:"......occcccccccco......",2:".....occcccccccccco.....",3:".....occcccccccccco.....",4:"...oddddddddddddddddo...",5:"...oooooooooooooooooo..."},
   thai:{14:"..........owwo..........",15:".....oxxxxwwwwxxxxo.....",16:".....oxxxxxtxxxxxxo.....",17:".....oxoxxxtxxxxoxo.....",18:".....oxoxxxtxxxxoxo.....",19:".....oxoxxxtxxxxoxo.....",20:".....oyoyyyyyyyyoyo.....",21:".......oyyyyyyyyo......."},
+  santa:{0:"...............ww.......",1:"..............oww.......",2:"...........ooorro.......",3:".........oorrrrrro......",4:"........orrrrrrrrro.....",5:"......owwwwwwwwwwwwo....",6:"......owwwwwwwwwwwwo...."},
   krathong:{0:"...........y..i.i.......",1:"...........w..i.i.......",2:"......offfwfffifffo.....",3:"....oggfgfgfgfgfgggo....",4:"....oggggggggggggggo....",5:".....oooooooooooooo....."},
   glasses:{8:".......oooo..oooo.......",9:".......o..oooo..o.......",10:".......oooo..oooo......."},
   sun:{8:".......oooo..oooo.......",9:".......offooooffo.......",10:".......offo..offo......."},
@@ -2222,6 +2223,7 @@ function managerLayers(st){
   out.push({rows:st.pants==="shorts"?LM.pantsShort:LM.pantsLong,map:{o:pa.outline,p:pa.base,q:pa.dark,s:"#3a2a24"},move:"none"});
   out.push({rows:LM[st.outfit]||LM.tee,map:{o:top.outline,x:top.base,y:top.dark,z:top.outline,w:"#f4f1ea",t:st.outfit==="suit"?"#c8283c":top.light},move:"all"});
   out.push({rows:st.hairStyle==="crop"?L.hairFrontCrop:L.hairFrontBob,map:hairMap,move:"all"});
+  if(st.hat==="santa")out.push({rows:LM.santa,map:{o:"#5a1018",r:"#c8283c",w:"#f4f8ff"},move:"all"}); /* Christmas joy gauge reward */
   if(st.hat==="krathong")out.push({rows:LM.krathong,map:{o:"#24502c",g:"#3e8a3c",f:"#f39a1e",y:"#ffd84a",w:"#f4efd8",i:"#8a5a3a"},move:"all"});
   else if(st.hat&&st.hat!=="none")out.push({rows:LM[st.hat],map:{o:hat.outline,c:hat.base,d:hat.dark},move:"all"});
   if(st.glasses&&st.glasses!=="none")out.push({rows:LM[st.glasses],map:{o:"#1b1520",f:"#3a3550"},move:"all"});
@@ -2540,7 +2542,7 @@ const START_HOT={
  last:["Final round!! Whoever wants it has to empty the tank!","Final round! The pi chawa is racing, the whole arena is up!","The deciding round!! Three minutes to remember for a lifetime!"],
  close:["Neck and neck on the cards! This round decides everything!","Nobody's pulled away! The judges can't blink!"]};
 const KO_HOT=["It's over! It's over!! {a} by knockout! History in front of our eyes!!","{d} can't get up!! {a}!! {a}!! The whole arena chants one name!!"];
-const TIER_HEAT={evloy:0,pro:0,exhibition:0,local:0,special:1,district:1,semi:2,final:3,quest:1,beast:1};
+const TIER_HEAT={evloy:0,evxmas:0,pro:0,exhibition:0,local:0,special:1,district:1,semi:2,final:3,quest:1,beast:1};
 function fightHeat(F){const base=TIER_HEAT[F.tier]??0;const sc=F.cards.reduce((x,c)=>x+c[0]-c[1],0);
   return Math.max(0,Math.min(4,base-(F.round<=1&&base>=2?1:0)+(F.round>=F.rounds&&F.rounds>1?1:0)+(Math.abs(sc)<=1&&F.round>=3?1:0)+((F.A.kd+F.B.kd)>0?1:0)+(F.week>=40&&base>0?0:0)));}
 function startLine(F,rng){const R=a=>a[Math.floor(rng()*a.length)];const h=fightHeat(F);const sc=F.cards.reduce((x,c)=>x+c[0]-c[1],0);
@@ -6075,6 +6077,7 @@ const OUTFITS={
  tiger:{name:"Tiger-Hunter Black Kit",h:.08,s:.06,lm:.42,sw:"#2a2630",hint:"Beat Ploy in an official fight",need:G=>(G.flags.beat_ploy||0)>0},
  heart:{name:"Pink Heart Kit",h:.95,s:.55,lm:1.35,sw:"#f59cc4",hint:"Bond with this fighter reaches ♥ Lv.11",need:(G,f)=>!!f&&(f.bond||0)>=100},
  champ:{name:"Gold Champion Kit",h:.14,s:.95,lm:1.3,sw:"#ffd34a",hint:"Win the provincial championship",need:G=>Object.values(G.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player")||(G.titles||[]).some(t=>Object.values(t.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player"))},
+ xmas:{name:"Santa Christmas outfit",sheet:1,sw:"#d8273a",hint:"Reached 'Songs from the Kids' at Ban Doi Hom School's Christmas party",need:G=>!!(G&&G.ev&&G.ev.xmas&&G.ev.xmas.dress)},
  loy:{name:"Loy Krathong Thai Dress",sheet:1,sw:"#2f8f4a",hint:"Win a bout in the Loy Krathong riverside brawl, then claim it from Auntie Taew's letter",need:(G,f)=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.dress&&(f?G.ev.loy.dress[f.id]:Object.keys(G.ev.loy.dress).length)) /* v1.91.223: the week-end unlock check asks with no fighter — f.id on null threw every week after Loy Krathong (js_error "f.id", 7+ players) */}}; /* v1.89.27: the real Thai-dress pixel sheet, one girl at a time */
 const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>h>.53&&h<.74&&s>.25&&l>.1,rin:(h,l,s)=>h>.2&&h<.45&&s>.25&&l>.08,
  ploy:(h,l,s,fy,fx)=>h>.68&&h<.9&&s>.2&&l>.1&&fy>.4&&fx>.3,fah:(h,l,s,fy)=>h>.088&&h<.17&&l>.1&&((s>.5&&fy>.33)||(s>.22&&l<.55&&fy>.55)),
@@ -6096,7 +6099,10 @@ function outfitSheet(f,k){const key=f.id+"|"+k;if(TINTS[key])return TINTS[key];c
 /* v1.89.24: Loy Krathong pixel outfits — every event bout, and off-stage when the gold-tier "Thai dress" toggle is on */
 const LOY_SP=["kati","mali","rin","ploy","fah"];
 function loyLookNow(){try{if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b)return !!UI.fight.b.ev;return false;} /* v1.91.97: Loy Krathong sprites only in the event's own fights */catch(e){return false;}}
-const loyImg=(id,name,f)=>LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
+/* v1.91.288 Christmas: the Santa sheets (Man's art) — worn as an outfit, and in the Christmas event's own bouts */
+function xmasLookNow(){try{return typeof UI!=="undefined"&&!!(UI.fight&&UI.fight.b&&UI.fight.b.xev);}catch(e){return false;}}
+const xmasWear=f=>!!f&&LOY_SP.includes(f.id)&&f.canon&&(xmasLookNow()||(f.outfit==="xmas"&&f.camp==="player"));
+const loyImg=(id,name,f)=>xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
 /* v1.91.206 (Man: draw the men side-on, legs apart when they run) — a code-drawn man in profile, 24x32 pixels per frame, built from
    simple shapes and outlined automatically, laid out as a 512x768 sheet like the girls (row 2 = a 4-frame run, row 5 = arms up). */
 const MAN_SHEETS={};
@@ -6138,6 +6144,7 @@ function manSheet(id,o){if(MAN_SHEETS[id])return MAN_SHEETS[id];
   for(let r=0;r<6;r++)for(let c=0;c<4;c++){const fr=manFrame(o,r===2?"run":r===5?"win":"idle",c);x.drawImage(fr,c*CELL+left,r*CELL+top+(r!==2&&c%2?1:0),w,h);}
   return MAN_SHEETS[id]=cv;}
 function sheetFor(f){
+  if(xmasWear(f))return img(f.id+"_xmas_sheet.webp");
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
@@ -6294,7 +6301,7 @@ function decorGate(P,G,t,F){const k=decorChoice(G,"gate"),x0=3,x1=34,top=104,bot
 
 // ---- running track around the yard
 function decorTrack(P,G,t,F){const k=decorChoice(G,"track");if(k==="dirt")return;if(decorSprite(F,"track",k))return;
-  const band={chalk:"#a8957a",gravel:"#7d7873",rubber:"#b8483a",lantern:"#a83f33",blue:"#2c5fb3",green:"#3f8a4f",pink:"#d77aa6",yellow:"#d9b028",goldcarpet:"#c9961c"}[k],line={chalk:"#f4ead8",gravel:"#c9c3bc",rubber:"#f4ead8",lantern:"#fff1d0",blue:"#f4ead8",green:"#f4ead8",pink:"#fff4fa",yellow:"#fff8e0",goldcarpet:"#fff1a6"}[k],ol="#2a1d1a";if(!band)return;
+  const band={chalk:"#a8957a",gravel:"#7d7873",rubber:"#b8483a",lantern:"#a83f33",blue:"#2c5fb3",green:"#3f8a4f",pink:"#d77aa6",yellow:"#d9b028",goldcarpet:"#c9961c",xsanta:"#3a2c2a",xever:"#2f6e45",xcandy:"#c8a070",xstar:"#b02a30"}[k],line={chalk:"#f4ead8",gravel:"#c9c3bc",rubber:"#f4ead8",lantern:"#fff1d0",blue:"#f4ead8",green:"#f4ead8",pink:"#fff4fa",yellow:"#fff8e0",goldcarpet:"#fff1a6",xsanta:"#c8283c",xever:"#ffd34a",xcandy:"#fff4e0",xstar:"#ffd34a"}[k],ol="#2a1d1a";if(!band)return;
   const X0=112,X1=318,Y0=144,Y1=176,b=4;
   decorCached(F,"track_"+k,F=>{
   const seg=(x,y,w,h)=>{F(x-.5,y-.5,w+1,h+1,ol);F(x,y,w,h,band);F(x,y,w,.5,shadeHex(band,.25));F(x,y+h-.5,w,.5,shadeHex(band,-.3));};
@@ -6304,6 +6311,8 @@ function decorTrack(P,G,t,F){const k=decorChoice(G,"track");if(k==="dirt")return
   if(k==="gravel")for(let i=0;i<70;i++){const gx=X0+((i*37)%(X1-X0)),gy=(i%2?Y0:Y1)+((i*3)%3)+.5;F(gx,gy,1,1,"#5d5955");F(gx,gy,.5,.5,"#b4aea6");}
   if(k==="rubber"||k==="lantern"){for(let s=0;s<6;s++)F(X0+6+s*1.5,Y1,.75,b,s%2?"#f4ead8":"#2a2238");}
   });
+  /* Man (3 Dec 2026): Christmas tracks — a string of fairy lights along both straights, or fresh snow with a glint now and then */
+  if(k&&k[0]==="x"){const C=["#ff4a5a","#5ad17a","#ffd34a","#7ab8ff"];for(const yy of [Y0-1.2,Y1+b+.4])for(let x=X0+4,i=0;x<X1-3;x+=7,i++){const c=C[(i+Math.floor(t/450))%4];F(x-.25,yy,1.5,1.5,"#1b1230");F(x,yy+.25,1,1,c);if((i+Math.floor(t/450))%4===0)F.glow(x+.5,yy+.7,4,"rgba(255,230,160,.22)");}}
   if(k==="goldcarpet"){F.glow(X0+(X1-X0)/2,Y1+2,60,"rgba(255,215,110,.10)");for(let i=0;i<7;i++){const a=t/500+i*1.3;if(Math.sin(a*2)>.6)F.spark(X0+8+((i*37)%(X1-X0-16)),(i%2?Y0:Y1)+1.5);}}
   if(k==="lantern")for(const x of [120,170,220,270,312]){const on=Math.floor(t/600+x)%5;F.glow(x+1,Y0-13,10,"rgba(255,200,120,.28)");
     F.box(x,Y0-12,2,12,"#3a3550",ol,"#5a5570");F.box(x-2,Y0-16,6,4.5,"#2a2238",ol);F(x-1.5,Y0-15,5,2.5,on?"#ffe9a0":"#fff7c4");F(x-2.5,Y0-17,7,1,"#4a4560");}}
@@ -6348,12 +6357,14 @@ function decorVehicle(P,G,t,F){const v=decorChoice(G,"vehicle");if(v==="none")re
 
 // ---- heavy bags
 function decorBag(P,k,x,y,i,look,t,F){const ol="#120c1c";
-  const base={red:"#c8283c",blue:"#2c5fb3",team:"#8b4fa8",gold:"#d9a520",green:"#3f7a3a",black:"#2b2730",pink:"#e46aa0",white:"#ece8df",orange:"#e8892a",yellow:"#e0b41b"}[k]||(i===0&&look<5?"#7a6a5a":["#c8283c","#2b2730","#2c5fb3"][i%3]);
+  const base={red:"#c8283c",blue:"#2c5fb3",team:"#8b4fa8",gold:"#d9a520",green:"#3f7a3a",black:"#2b2730",pink:"#e46aa0",white:"#ece8df",orange:"#e8892a",yellow:"#e0b41b",xcandy:"#f4f0ea",xever:"#2f7a45",xsanta:"#c8283c",xstar:"#d9a520"}[k]||(i===0&&look<5?"#7a6a5a":["#c8283c","#2b2730","#2c5fb3"][i%3]);
   if(decorSprite(F,"bags",k||"plain",[x-1,y-1,7,22]))return;
   F(x-.5,y-.5,6,21,ol);F(x,y,5,20,base);F(x+.5,y+1,1,18,shadeHex(base,.3));F(x+3.5,y+1,1,18,shadeHex(base,-.3));
   F(x,y,5,1.5,shadeHex(base,-.45));F(x,y+18.5,5,1.5,shadeHex(base,-.45));F(x,y+9.5,5,.5,shadeHex(base,-.2));
-  if(!{red:1,blue:1,team:1,gold:1,green:1,black:1,pink:1,white:1,orange:1,yellow:1}[k]&&i===0&&look<5){F(x,y+6,5,1.5,"#c9c4b8");F(x,y+14,5,1.5,"#c9c4b8");}
+  if(!{red:1,blue:1,team:1,gold:1,green:1,black:1,pink:1,white:1,orange:1,yellow:1,xcandy:1,xever:1,xsanta:1,xstar:1}[k]&&i===0&&look<5){F(x,y+6,5,1.5,"#c9c4b8");F(x,y+14,5,1.5,"#c9c4b8");}
   if(k==="team"){F.disc(x+2.5,y+9,1.8,"#ffd36b");F(x+2,y+8.5,1,1,"#c8283c");}
+  if(k==="xcandy")for(let j=0;j<6;j++)F(x,y+1.8+j*3,5,1.2,"#c8283c");
+  if(k==="xever"){F(x,y+5,5,1.5,"#c8283c");F(x,y+13.5,5,1.5,"#c8283c");F.disc(x+2.5,y+9.6,1.3,"#ffd34a");}
   if(k==="gold"){F(x,y+6.5,5,.75,"#fff1a6");F(x,y+13,5,.75,"#fff1a6");if(Math.floor(t/400+i)%4===0)F.spark(x+1.5,y+4);}}
 
 // ---- boxing ring (whole ring, so the base and every skin share one painter)
@@ -7131,6 +7142,7 @@ function mountContest(){document.querySelectorAll("canvas[data-contest]").forEac
 const GB={box:"n",st:null,ps:[]};
 const GB_RC={N:{c:"#9aa3b5",cap:["#e8ecf4","#9aa3b5"],pw:.35},R:{c:"#4a9be0",cap:["#7cc0ff","#2f6fc0"],pw:.6},SR:{c:"#c46be0",cap:["#e39bff","#8a3bb0"],pw:.85},SSR:{c:"#f2c94c",cap:["#ffe27a","#c98a12"],pw:1}};
 const GB_SKIN={n:{body:"#c8323c",dark:"#a8263a",hi:"#e65564",base:"#5a2030",base2:"#7a3040",sign:"#c8323c",sign2:"#9e1f2c",lant:["#ff6b7a","#ffe27a","#8fe3a8","#7cc0ff","#e39bff"],pile:["#ff6b7a","#7cc0ff","#e39bff","#ffe27a","#8fe3a8","#e8ecf4","#ffa95a"]},
+  xmas:{body:"#c8323c",dark:"#9e1f2c",hi:"#e65564",base:"#1d4a30",base2:"#2b6342",sign:"#2f9e5b",sign2:"#1d6b3d",lant:["#ff4d5e","#4ade80","#ffd36a","#ff4d5e","#7cc0ff","#4ade80"],pile:["#ff4d5e","#4ade80","#ffd36a","#e8ecf4","#ff4d5e","#2f9e5b","#ffe27a"]},
   loy:{body:"#2f9e5b",dark:"#217a45",hi:"#55c47e",base:"#1d4a30",base2:"#2b6342",sign:"#e8669a",sign2:"#b8406e",lant:["#ffd36a","#ffb347","#ffe9a0","#ffd36a","#ffc46b"],pile:["#ffe27a","#e39bff","#8fe3a8","#ffb3cf","#e8ecf4","#7cc0ff"]}};
 function gbTimeline(r){const wob={N:450,R:650,SR:1000,SSR:1500}[r],T={crank:900,drop:1550,zoom:1850};T.open=T.zoom+wob;T.cut=r==="SSR"?T.open+200:0;T.card=r==="SSR"?T.open+2500:T.open+260;return T;}
 const GBP=(()=>{const P=[];let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<26;i++){let x,y;do{x=-24+rnd()*48;y=-6+rnd()*30}while(x*x+y*y>23*23);P.push({x,y,i,ph:rnd()*6});}return P.sort((a,b)=>a.y-b.y);})();
@@ -7148,7 +7160,9 @@ function gbDraw(X){
     R(cx-46,62,92,3,"#7a4a12");R(cx-1,30,3,10,"#ffd36a");R(cx-3,28,7,3,"#ffd36a");
     R(cx-46,56,3,6,"#ffd36a");R(cx-49,53,4,4,"#ffd36a");R(cx-50,50,3,4,"#ffd36a");R(cx+43,56,3,6,"#ffd36a");R(cx+45,53,4,4,"#ffd36a");R(cx+47,50,3,4,"#ffd36a");
     R(cx-12,47,24,9,K.sign2);R(cx-11,48,22,7,K.sign);
-    if(GB.box==="loy"){/* lotus kratong on the sign */R(cx-5,51,10,3,"#2f9e5b");R(cx-4,49,2,3,"#ffb3cf");R(cx-1,48,2,4,"#ffd0e2");R(cx+2,49,2,3,"#ffb3cf");R(cx,46,1,2,"#ffe27a");}
+    if(GB.box==="xmas"){/* a wreath with a red bow on the sign, snow on the roof */disc(cx,51,4,"#1d6b3d");disc(cx,51,2,K.sign);R(cx-1,48,1,1,"#ff4d5e");R(cx+2,52,1,1,"#ff4d5e");R(cx-3,53,1,1,"#ffd36a");R(cx-2,55,5,2,"#ff4d5e");
+      for(let i=0;i<22;i+=1){const w=6+i*1.75;if(i%3===0||i<3)R(cx-w,40+i-1,w*2,1,"#f4f8ff");}R(cx-46,61,92,2,"#f4f8ff");for(let x=-44;x<44;x+=7)R(cx+x,63,2,1+((x+44)%3),"#f4f8ff");}
+    else     if(GB.box==="loy"){/* lotus kratong on the sign */R(cx-5,51,10,3,"#2f9e5b");R(cx-4,49,2,3,"#ffb3cf");R(cx-1,48,2,4,"#ffd0e2");R(cx+2,49,2,3,"#ffb3cf");R(cx,46,1,2,"#ffe27a");}
     else{R(cx-7,50,2,2,"#ffe08a");R(cx-1,50,2,2,"#ffe08a");R(cx+5,50,2,2,"#ffe08a");}
     const dy=96;disc(cx,dy,31,"#140c22");disc(cx,dy,30,"rgba(170,215,255,.20)");
     for(const p of GBP){const j=jig?Math.sin(t/40+p.ph)*1.2:0;cap(cx+p.x+j*.6,dy+p.y+j,4,K.pile[p.i%K.pile.length],"#140c22");}
@@ -7169,7 +7183,10 @@ function gbDraw(X){
   return {R,disc,cap,rays,machine,lanterns,burst,parts};}
 function mountGbox(){document.querySelectorAll("canvas[data-gbox]").forEach(cv=>{const X=cv.getContext("2d"),D=gbDraw(X),K=GB_SKIN[GB.box]||GB_SKIN.n,CY=148;
   const stage=cv.closest(".gbstage");
-  LOOPS.add(now=>{if(!cv.isConnected)return;const s=GB.st;X.clearRect(0,0,180,240);D.lanterns(K,now);
+  const snow=GB.box==="xmas"?Array.from({length:34},(_,i)=>({x:(i*53)%180,y:(i*97)%240,v:.18+((i*37)%10)/40,w:((i*13)%7)/7*6.28})):null;
+  LOOPS.add(now=>{if(!cv.isConnected)return;const s=GB.st;X.clearRect(0,0,180,240);
+    if(snow)for(const f of snow){f.y+=f.v;if(f.y>240){f.y=-2;f.x=(f.x+61)%180;}X.fillStyle="rgba(244,248,255,.85)";X.fillRect(Math.round(f.x+Math.sin(now/900+f.w)*3),Math.round(f.y),f.v>.3?2:1,f.v>.3?2:1);}
+    D.lanterns(K,now);
     if(!s){const wig=-Math.PI/2+Math.max(0,Math.sin(now/260))*Math.max(0,Math.sin(now/1300))*.5;D.machine(K,now,wig,0,1,false);D.parts();return;}
     const t=now-s.t0,T=s.T,rc=GB_RC[s.r],clamp=(v)=>Math.max(0,Math.min(1,v)),ease=p=>1-Math.pow(1-p,3),once=(k,fn)=>{if(!s.fired[k]){s.fired[k]=1;fn();}};
     const pc=clamp(t/T.crank),ang=-Math.PI/2+ease(pc)*Math.PI*4;for(let q=1;q<=8;q++)if(pc>=q/8)once("c"+q,()=>AU.gsfx("click"));
@@ -7261,10 +7278,13 @@ const MGRP=(()=>{const W=640,H=960,IM={},MK={},CACHE={},WAIT={};const SKIN0={m:[
    - until the pictures have loaded (or if one fails) the hand-drawn camp is drawn instead, so nothing ever goes blank
    Everything is in camp units (320x180); sprites are stored at CA_PX canvas pixels per unit so they share one pixel size. */
 const CA_PX=2.5,CA_DIR="camp/";
-const CA_TREE={blossom:[191,261,235],champion:[194,257,232],flame:[227,292,246],golden:[200,256,231],lilawadee:[234,292,246],plain:[199,255,231],rachaphruek:[201,271,229],sakura:[206,259,234],sritrang:[200,264,223],thongkwao:[208,267,226]}; // frame w,h, canopy bottom (px)
+const CA_TREE={xfir:[148,233,227],xbells:[221,241,235],xholly:[221,241,235],xblossom:[203,241,235],blossom:[191,261,235],champion:[194,257,232],flame:[227,292,246],golden:[200,256,231],lilawadee:[234,292,246],plain:[199,255,231],rachaphruek:[201,271,229],sakura:[206,259,234],sritrang:[200,264,223],thongkwao:[208,267,226]}; // frame w,h, canopy bottom (px)
 const CA_BACK=["airgym","hall","clinic","video","kitchen","recovery","classroom"]; // back-row buildings, the grandest first (2 slots)
-const CA_RING_YARD={plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
-const caImg=n=>img(CA_DIR+n+".webp");
+const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
+/* Man (3 Dec 2026): during the Christmas event the camp's buildings wear their Christmas versions (Settings → ค่ายชุดคริสต์มาส turns it off) */
+const CA_XB=new Set(["gym_0","gym_1","gym_2","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
+const caX=n=>CA_XB.has(n)&&typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false)?n+"_x":n;
+const caImg=n=>img(CA_DIR+caX(n)+".webp");
 const caOK=n=>{const i=caImg(n);return i.complete&&i.naturalWidth>0;};
 let caFailed=false;
 /* which weather/time: the player's own clock, rain on some weeks of the rainy season. window.__campMood overrides (tests). */
@@ -7314,6 +7334,21 @@ function campArt(ctx,G,t){
       if(mood==="sunset"||mood==="dawn"){const sx=mood==="sunset"?250:70,sg=c.createRadialGradient(sx*S,88*S,6*S,sx*S,88*S,40*S);sg.addColorStop(0,"rgba(255,200,120,.55)");sg.addColorStop(1,"rgba(255,200,120,0)");c.fillStyle=sg;c.fillRect((sx-50)*S,40*S,100*S,70*S);
         disc(c,sx,88,10,"#ffd27a");disc(c,sx,88,8,"#ffe3a0");}}}),0,0);
   if(NIGHT){const r=mulberry32(78);ctx.fillStyle="#0b0a22";for(let i=0;i<14;i++){const x=Math.floor(r()*320),y=Math.floor(r()*80);if((Math.floor(t/600)+i)%4===0)ctx.fillRect(x*S,y*S,S,S);}}
+  /* Man (3 Dec 2026): on Christmas-event nights Santa's sleigh and three reindeer flit across the sky now and then (off with the Christmas camp setting) */
+  if(NIGHT&&typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false)){const per=24000,dur=7000,ph=window.__xsl!=null?window.__xsl*dur:t%per;
+    if(ph<dur){const u=ph/dur,x=-60+u*440,y=36+Math.sin(u*Math.PI*1.6)*4-u*7,bob=Math.sin(t/140)*.5;
+      for(let i=1;i<16;i++){const tx=x-2-i*3.4,ty=y+3.4+Math.sin((x-i*3.4)/10)*1.4,big=i%3===1;ctx.globalAlpha=Math.max(0,(1-i/16))*.9;P(tx,ty,big?1.3:.8,big?1.3:.8,i%2?"#ffe9a0":"#ffffff");}ctx.globalAlpha=1;
+      for(let k=0;k<3;k++){const rx=x+13+k*8.5,ry=y-1+Math.sin(t/110+k*1.3)*.7,leg=Math.floor(t/120+k)%2;
+        P(rx-6+k*0,ry+1.4,6,.3,"#b08a50"); /* reins */
+        P(rx,ry,4.6,2,"#7a4e2a");P(rx+.3,ry+.2,4,.6,"#94643a");P(rx+(leg?.4:.9),ry+2,.6,1.5,"#4a2e18");P(rx+(leg?3.4:2.9),ry+2,.6,1.5,"#4a2e18");
+        P(rx+4,ry-1.3,1.2,1.8,"#7a4e2a");P(rx+4.8,ry-1.6,1.4,1.1,"#7a4e2a");P(rx+4.3,ry-2.9,.45,1.4,"#d9b07a");P(rx+4.1,ry-3.1,1.2,.45,"#d9b07a");
+        if(k===2){const on=Math.floor(t/260)%2===0;LIGHTS.push([rx+6.5,ry-1,on?9:6,on?1.1:.7]);P(rx+6.1,ry-1.4,.8,.8,on?"#ff3a4a":"#b8202e");if(on){ctx.globalAlpha=.35;P(rx+5.6,ry-1.9,1.8,1.8,"#ff6a70");ctx.globalAlpha=1;}}}
+      const sx=x,sy=y+bob;
+      LIGHTS.push([sx+5,sy-1,16,1.2],[sx+18,sy,12,.8]); /* a warm glow rides with them so they read against the night tint */
+      P(sx+5.5,sy-2.4,3.2,2.8,"#8a5a32");P(sx+6.4,sy-3,1.2,.8,"#8a5a32"); /* sack */
+      P(sx+1.6,sy-2.6,3.2,3,"#e03040");P(sx+1.6,sy+.1,3.2,.5,"#ffffff");P(sx+2.6,sy-4.1,1.7,1.5,"#f2c9a0");P(sx+2.5,sy-3,1.9,1.2,"#ffffff");
+      P(sx+2.3,sy-5.3,2.2,1.3,"#e03040");P(sx+1.5,sy-5.1,.9,.9,"#ffffff");P(sx+2.3,sy-4.2,2.2,.4,"#ffffff");
+      P(sx,sy,10,3,"#c8283c");P(sx-1.2,sy-1.4,2,2.2,"#c8283c");P(sx,sy+.6,10,.4,"#ffd34a");P(sx-.6,sy+3.6,11,.6,"#ffd34a");P(sx+10.2,sy+2.6,.7,1.2,"#ffd34a");P(sx+1.5,sy+3,.5,.7,"#ffd34a");P(sx+8,sy+3,.5,.7,"#ffd34a");}}
   else{const cl=RAIN?"clouds_storm":"clouds_white",ci=caImg(cl),cw=360,ch=ci.naturalHeight*cw/ci.naturalWidth,ox=(t/(RAIN?120:400))%cw;
     ctx.save();ctx.globalAlpha=RAIN?.95:mood==="sunset"||mood==="dawn"?.55:.9;ctx.imageSmoothingEnabled=true;for(let x=-ox;x<320;x+=cw-.5)ctx.drawImage(ci,x*S,((RAIN?70:58)-ch)*S,cw*S,ch*S);ctx.restore();}
   // --- hills + ground (cached; tinted with source-atop so it works on every browser)
@@ -7339,8 +7374,10 @@ function campArt(ctx,G,t){
   // back row: up to two buildings beside the dorm, clear of the bag beam (v1.92, Man: they were hidden)
   {let bxx=Math.max(150,98+dimOf("dorm_"+p.dl)[0]-10);p.back.forEach((k,i)=>{const [w,h]=put("fac_"+k,bxx,114-i,26/36);LIGHTS.push([bxx+w/2,114-i-h*.4,14,.7]);if(k==="kitchen"&&(p.F.kitchen||0)>=2)puffs(bxx+w*.4,114-i-h*.7,"#f4f4f4",2);bxx+=w-6;});}
   put("gym_"+(p.lv-1),-4,116,1,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7]));
-  if(p.lights)for(const px of [184,284])put("pole",px,112,1,null,(w,h)=>{LIGHTS.push([px+w/2,112-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,112,16,.8]);
-    const on=(Math.floor(t/90)+px)%23===0?.12:.3,g=ctx.createRadialGradient((px+w/2)*S,(112-h+5)*S,1,(px+w/2)*S,(112-h+5)*S,12*S);g.addColorStop(0,`rgba(255,240,190,${on})`);g.addColorStop(1,"rgba(255,240,190,0)");ctx.fillStyle=g;ctx.fillRect((px+w/2-12)*S,(112-h-7)*S,24*S,24*S);});
+  const PB=101;
+  /* Man (3 Dec 2026): the floodlights stand at the back corners of the ring instead of out in the yard */
+  if(p.lights)for(const px of [190,272])put("pole",px,PB,.85,null,(w,h)=>{LIGHTS.push([px+w/2,PB-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,PB,16,.8]);
+    const on=(Math.floor(t/90)+px)%23===0?.12:.3,g=ctx.createRadialGradient((px+w/2)*S,(PB-h+5)*S,1,(px+w/2)*S,(PB-h+5)*S,12*S);g.addColorStop(0,`rgba(255,240,190,${on})`);g.addColorStop(1,"rgba(255,240,190,0)");ctx.fillStyle=g;ctx.fillRect((px+w/2-12)*S,(PB-h-7)*S,24*S,24*S);});
   if(p.tani)put("shrine_tanee",290,138,32/36,136,(w,h)=>{puffs(290+w*.62,138-h*.35,"#e8e2d8",1);LIGHTS.push([290+w/2,138-h*.4,12,.9]);});
   if(p.shrine)put("shrine_por_kae",98,124,30/36,122,(w,h)=>{puffs(98+w*.5,124-h*.42,"#e8e2d8",1);LIGHTS.push([98+w/2,124-h*.4,12,.9]);});
   if(p.sauna)put("fac_sauna",284,164,34/36,152,(w,h)=>{puffs(284+w*.25,164-h*.92,"#f4f4f4",2);LIGHTS.push([284+w/2,164-h*.4,14,.7]);});
@@ -7400,6 +7437,7 @@ function caLight(ctx,S,t,mood,LIGHTS,p){const NIGHT=mood==="night",RAIN=mood==="
    The card is drawn into a 1080x1350 canvas (4:5, fits a social post); the preview <img> is the PNG itself,
    so a long press saves it even where the share sheet is missing. */
 const CC_W=1080,CC_H=1400;
+const xccOpen=()=>!!((typeof xmasOn==="function"&&xmasOn())||(typeof G!=="undefined"&&G&&G.flags&&G.flags.xcc));
 const CC_THEMES={
   dex:{name:"Dex red",bg:"#c8283c",bg2:"#a01e30",pat:"dots",panel:"#f4ead8",ink:"#1b1230",sub:"#6a5a7a",acc:"#ffd34a",line:"#1b1230"},
   gold:{name:"Champion gold",bg:"#d9a520",bg2:"#b8861a",pat:"diamond",panel:"#fff6dc",ink:"#3a2408",sub:"#8a6a30",acc:"#c8283c",line:"#3a2408"},
@@ -7407,6 +7445,9 @@ const CC_THEMES={
   night:{name:"Starry night",bg:"#1d1f4a",bg2:"#f4e9ff",pat:"stars",panel:"#2b2d5e",ink:"#f4ecff",sub:"#b8b4e0",acc:"#8ad7ff",line:"#0b0a22",hd:"#ffd34a"},
   jade:{name:"Jade",bg:"#2f8a4f",bg2:"#226a3c",pat:"stripes",panel:"#eef7e6",ink:"#123a20",sub:"#4a7a5a",acc:"#f2c14e",line:"#123a20"},
   pink:{name:"Sweet pink",bg:"#e07fae",bg2:"#f8b6d3",pat:"check",panel:"#fff0f6",ink:"#5c2140",sub:"#a4427a",acc:"#7a3fc0",line:"#5c2140"},
+  xmas:{name:"Christmas",bg:"#1d6b3d",bg2:"#c8283c",pat:"stars",panel:"#fff6ec",ink:"#3a1018",sub:"#7a4a50",acc:"#f2c14e",line:"#14361f",need:()=>typeof xmasRew==="function"&&xmasRew("theme")}, /* Christmas joy gauge reward */
+  xsnow:{name:"Christmas Night Snow",bg:"#1a2d5a",bg2:"#e8f2ff",pat:"flake",panel:"#f2f7ff",ink:"#14213d",sub:"#5a6a8a",acc:"#c8283c",line:"#0e1a36",need:()=>xccOpen()}, /* Man (3 Dec 2026): open to everyone in the event, kept afterwards by anyone who played it */
+  xknit:{name:"Red Knit Sweater",bg:"#b3202f",bg2:"#f6efe4",pat:"knit",panel:"#fff6ec",ink:"#3a1018",sub:"#7a4a50",acc:"#2f8a4f",line:"#3a1018",need:()=>xccOpen()},
   mono:{name:"Retro mono",bg:"#2a2a2e",bg2:"#e8e8e0",pat:"check",panel:"#e8e8e0",ink:"#1a1a1e",sub:"#5a5a60",acc:"#c8283c",line:"#1a1a1e"},
 };
 const CC_MOODS=[["day","☀️ Day"],["sunset","🌇 Sunset"],["dawn","🌅 Dawn"],["rain","🌧️ Rain"],["night","🌙 Night"]];
@@ -7417,7 +7458,7 @@ function campCardHTML(){const o=ccOpt();
    <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>
    <div class="ccopts">
     <div class="ccrow">${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!!o.lineup,o.lineup?"Line up & cheer":"Training as usual")}</div>
-    <div class="ccrow">${Object.entries(CC_THEMES).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
+    <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 Save sticker PNG</button>
    <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>`;}
 let ccBusy=0,ccLastKey="",ccURL="";
@@ -7464,6 +7505,8 @@ async function campCardDraw(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex,W=CC_W;
     if(T.pat==="dots")on=i%4===1&&j%4===1;else if(T.pat==="check")on=(Math.floor(i/2)+Math.floor(j/2))%2===0;else if(T.pat==="stripes")on=(i+j)%6<2;
     else if(T.pat==="diamond")on=Math.abs((i%8)-4)+Math.abs((j%8)-4)===3;else if(T.pat==="stars")on=((i*37+j*91)%53===0)||((i*13+j*7)%97===0);
     else if(T.pat==="kanok"){const a=i%10,b=j%10;on=(a===5&&b<=6&&b>=2)||(b===6&&Math.abs(a-5)<=2)||(b===3&&Math.abs(a-5)===1)||(a===0&&b===0);}
+    else if(T.pat==="flake"){const a=(i+(Math.floor(j/12)%2)*6)%12-6,b=j%12-6,A=Math.abs(a),Bb=Math.abs(b);on=(a===0&&Bb<=2)||(b===0&&A<=2)||(A===Bb&&A===1)||(a===6&&b===6);}
+    else if(T.pat==="knit"){const r=j%12;on=(r===0&&i%4<2)||(r===1&&(i+1)%4<2)||(r===2&&(i+2)%4<2)||(r===7&&i%6===3)||(r===6&&i%6===3)||(r===8&&i%6===3)||(r===7&&(i%6===2||i%6===4));}
     if(on)B(xx,yy,u,u,T.bg2);}
   x.restore();
   // --- header: manager portrait breaking out of the top-left, camp name, year badge on the top-right corner
@@ -7530,7 +7573,12 @@ async function campCardDraw(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex,W=CC_W;
       if(!drawn){try{x.imageSmoothingEnabled=false;x.drawImage(petIm[i],cx-34,fy-52,68,52);}catch(e){}}
       txt(p.name||"",cx,PY+120,24,T.ink,"center",700,slot-20);});}
   /* the footer sits on a dark pill so it reads over every frame pattern (the Thai frame's motifs ran through it) */
-  {x.font=FONT(22,700);const fw=x.measureText("Muay Thai Moe").width+36;box(W/2-fw/2,CY+CH-48,fw,36,T.line,T.line,6);txt("Muay Thai Moe",W/2,CY+CH-22,22,"#ffffff","center",700);}
+  {const ft="Muay Thai Moe"+(typeof xmasOn==="function"&&xmasOn()?" · #MuayThaiMoeXmas":"");x.font=FONT(22,700);const fw=x.measureText(ft).width+36;box(W/2-fw/2,CY+CH-48,fw,36,T.line,T.line,6);txt(ft,W/2,CY+CH-22,22,"#ffffff","center",700);} /* Man (3 Dec 2026): the event hashtag rides on shared cards */
+  /* Man (3 Dec 2026): the 3 winners of the Discord camp-decorating contest get a gold frame and a title ribbon */
+  if(G.flags&&G.flags.xbest){const gd="#e8c040",gl="#fff0a0",gk="#7c5c12";
+    for(let i=0;i<3;i++){x.strokeStyle=[gk,gd,gl][i];x.lineWidth=[16,10,3][i];x.strokeRect(CX-14+i*2,CY-14+i*2,CW+28-i*4,CH+28-i*4);}
+    const rt="🏆 Best Christmas Camp 2026";x.font=FONT(30,700);const rw=Math.min(CW-60,x.measureText(rt).width+80),rx=W/2-rw/2,ry=CY-78;
+    box(rx,ry,rw,56,gd,gk,8);B(rx+12,ry+8,rw-24,4,gl);txt(rt,W/2,ry+39,30,"#3a2408","center",700,rw-40);}
   // --- sticker cut: white rim + shadow following the outline
   const out=document.createElement("canvas");out.width=W;out.height=H;const y=out.getContext("2d");
   const tinted=col=>{const t=document.createElement("canvas");t.width=W;t.height=H;const z=t.getContext("2d");z.drawImage(cv,0,0);z.globalCompositeOperation="source-in";z.fillStyle=col;z.fillRect(0,0,W,H);return t;};
@@ -7681,7 +7729,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     const n=this.HUB[s];if(n){const f=440*Math.pow(2,(n-69)/12);this.tone(t,{f,type:"triangle",dur:spb*1.6,peak:.14,bus:m});this.tone(t,{f:f*2,type:"sine",dur:spb*.8,peak:.04,bus:m});}
   },
 };
-const SETTINGS={music:true,sfx:true,coach:true,quick:false,askEnd:true,mgrShow:true,analytics:true,classicCamp:false}; /* mgrShow v1.91.68 (Man): the manager on stage in scenes */
+const SETTINGS={music:true,sfx:true,coach:true,quick:false,askEnd:true,mgrShow:true,analytics:true,classicCamp:false,snow:true,xcamp:true}; /* mgrShow v1.91.68 (Man): the manager on stage in scenes */
 try{Object.assign(SETTINGS,JSON.parse(localStorage.getItem("mtm-settings")||"{}"));}catch(e){}
 function saveSettings(){try{localStorage.setItem("mtm-settings",JSON.stringify(SETTINGS));}catch(e){}}
 
@@ -7722,7 +7770,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.304";
+const VERSION="1.91.309";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -7748,10 +7796,11 @@ const val=(x,...a)=>typeof x==="function"?x(G,...a):x;
 // v1.5: the big portrait carries the emotion. fight: happy/sad/flustered/angry · casual: normal/flustered/pout · train: normal only (other moods fall back to the main fight outfit)
 // v1.9: the fight art has no blush face — its "flustered" art is a startled face, so only real surprises use it
 const SURPRISE=/^(…)?\s*(Who|Huh|What[!?]|Eh|Wait|Whoa|Eek|Really\?|ใครน่ะ|ห้ะ|หา[!?]|เอ๊ะ|อ๊ะ|อะไรนะ|จริงเหรอ|ตะ… |เดี๋ยว|ว้าย|อุ๊ย)/;
-const moodFor=(mood,look,text)=>{if(look==="thai")return mood;if(mood==="surprised")return look==="casual"?"flustered":"surprised";
+const moodFor=(mood,look,text)=>{if(look==="thai"||look==="xmas")return mood;if(mood==="surprised")return look==="casual"?"flustered":"surprised";
   if(look!=="casual"&&mood==="flustered")return SURPRISE.test(text||"")?"surprised":"happy";return mood;};
 const FMOOD=m=>m==="surprised"?"flustered":m==="pout"?"sad":["happy","sad","angry"].includes(m)?m:"happy";
-const stand=(id,look,mood)=>{if(id==="coach")return `${ASSET}coach.png`;
+const stand=(id,look,mood)=>{if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
+  if(id==="coach")return `${ASSET}coach.png`;
   // v1.81: Loy Krathong Thai dress — happy + flustered art only; gold-tier players can dress the girls in it off-stage
   /* v1.91.97 (Man): the Thai dress is for the Loy Krathong event only — no more swapping casual for it in other scenes */
   if(look==="thai"&&THAI_IDS.includes(id))return standArt(`${id}_thai${thaiSuf(mood)}`);
@@ -7766,12 +7815,12 @@ const stand=(id,look,mood)=>{if(id==="coach")return `${ASSET}coach.png`;
 const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
-const faceSrc=(id,mood,look)=>id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.png`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.png"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":["sad","angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.png`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"png":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"png":"webp"}`;
+const faceSrc=(id,mood,look)=>look==="xmas"&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.png`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.png"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":["sad","angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.png`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"png":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"png":"webp"}`;
 const BGIMG={boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
-  /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
+  /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
-const CARD_ART={xl_by_sr:{f:"sr_xl_by_sr",at:0},xl_by_ssr:{f:"ssr_xl_by",f2:"ssr_xl_by_2",at:0},xl_by_sr2:{f:"sr_xl_by_sr2",at:0},xl_by_ssr2:{f:"ssr_xl_by2",f2:"ssr_xl_by2_2",at:1},xl_pl_sr:{f:"sr_xl_pl_sr",at:0},xl_pl_ssr:{f:"ssr_xl_pl",f2:"ssr_xl_pl_2",at:0},xl_pl_sr2:{f:"sr_xl_pl_sr2",at:0},xl_pl_ssr2:{f:"ssr_xl_pl2",f2:"ssr_xl_pl2_2",at:0}, /* v1.91.301 (Man): art for Baiyok's and Pailin's story SR/SSR cards */g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1},g_by_sr2:{f:"sr_g_by_sr2",f2:"sr_g_by_sr2_2",at:1},g_pl_sr2:{f:"sr_g_pl_sr2",f2:"sr_g_pl_sr2_2",at:6},g_pl_sr3:{f:"sr_g_pl_sr3",at:4},g_by_sr3:{f:"sr_g_by_sr3",at:2}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy.jpg",f2:"ssr_g_ploy_2.jpg",at:5},
+const CARD_ART={rgd_bb_sr:{f:"sr_rgd_bb_sr",at:0},rgd_bb_ssr:{f:"ssr_rgd_bb_ssr",f2:"ssr_rgd_bb_ssr_2",at:0},rgd2_bb_sr1:{f:"sr_rgd2_bb_sr1",at:0},rgd2_bb_sr2:{f:"sr_rgd2_bb_sr2",at:0},rgd2_bb_sr3:{f:"sr_rgd2_bb_sr3",at:1},rgd2_bb_ssr:{f:"ssr_rgd2_bb_ssr",f2:"ssr_rgd2_bb_ssr_2",at:0},rgd_tt_sr:{f:"sr_rgd_tt_sr",at:0},rgd_tt_ssr:{f:"ssr_rgd_tt_ssr",f2:"ssr_rgd_tt_ssr_2",at:0},rgd2_tt_sr1:{f:"sr_rgd2_tt_sr1",at:1},rgd2_tt_sr2:{f:"sr_rgd2_tt_sr2",at:0},rgd2_tt_sr3:{f:"sr_rgd2_tt_sr3",at:3},rgd2_tt_ssr:{f:"ssr_rgd2_tt_ssr",f2:"ssr_rgd2_tt_ssr_2",at:0},rgd_al_sr:{f:"sr_rgd_al_sr",at:0},rgd_al_ssr:{f:"ssr_rgd_al_ssr",f2:"ssr_rgd_al_ssr_2",at:0},rgd2_al_sr1:{f:"sr_rgd2_al_sr1",at:3},rgd2_al_sr2:{f:"sr_rgd2_al_sr2",at:0},rgd2_al_sr3:{f:"sr_rgd2_al_sr3",at:0},rgd2_al_ssr:{f:"ssr_rgd2_al_ssr",f2:"ssr_rgd2_al_ssr_2",at:2},rgd_cb_sr:{f:"sr_rgd_cb_sr",at:0},rgd_cb_ssr:{f:"ssr_rgd_cb_ssr",f2:"ssr_rgd_cb_ssr_2",at:0},rgd2_cb_sr1:{f:"sr_rgd2_cb_sr1",at:2},rgd2_cb_sr2:{f:"sr_rgd2_cb_sr2",at:0},rgd2_cb_sr3:{f:"sr_rgd2_cb_sr3",at:1},rgd2_cb_ssr:{f:"ssr_rgd2_cb_ssr",f2:"ssr_rgd2_cb_ssr_2",at:0}, /* v1.91.305 (Man): art for the four regional champions' story SR/SSR cards, to match the main cast */xl_by_sr:{f:"sr_xl_by_sr",at:0},xl_by_ssr:{f:"ssr_xl_by",f2:"ssr_xl_by_2",at:0},xl_by_sr2:{f:"sr_xl_by_sr2",at:0},xl_by_ssr2:{f:"ssr_xl_by2",f2:"ssr_xl_by2_2",at:1},xl_pl_sr:{f:"sr_xl_pl_sr",at:0},xl_pl_ssr:{f:"ssr_xl_pl",f2:"ssr_xl_pl_2",at:0},xl_pl_sr2:{f:"sr_xl_pl_sr2",at:0},xl_pl_ssr2:{f:"ssr_xl_pl2",f2:"ssr_xl_pl2_2",at:0}, /* v1.91.301 (Man): art for Baiyok's and Pailin's story SR/SSR cards */g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1},g_by_sr2:{f:"sr_g_by_sr2",f2:"sr_g_by_sr2_2",at:1},g_pl_sr2:{f:"sr_g_pl_sr2",f2:"sr_g_pl_sr2_2",at:6},g_pl_sr3:{f:"sr_g_pl_sr3",at:4},g_by_sr3:{f:"sr_g_by_sr3",at:2}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy_v2",f2:"ssr_g_ploy_v2_2",at:5},
   g_fah_ssr:{f:"ssr_g_fah",f2:"ssr_g_fah_2",at:3},g_team_ssr:{f:"ssr_g_team.jpg",f2:"ssr_g_team_2",at:3},lg_team_ssr:{f:"ssr_lg_team",f2:"ssr_lg_team_2",at:0},
   lv_ssr_kati:{f:"ssr_love_kati",f2:"ssr_love_kati_2",at:0},lv_ssr_mali:{f:"ssr_love_mali",f2:"ssr_love_mali_2",at:0},lv_ssr_rin:{f:"ssr_love_rin",f2:"ssr_love_rin_2",at:0},lv_ssr_ploy:{f:"ssr_love_ploy",f2:"ssr_love_ploy_2.jpg",at:0},lv_ssr_fah:{f:"ssr_love_fah",f2:"ssr_love_fah_2",at:0},lv_ssr_team:{f:"ssr_love_team.jpg",f2:"ssr_love_team_2",at:0},
   /* SR cards: one illustration each, no secret art */
@@ -7786,16 +7835,18 @@ function art1Open(id,o){return !!(o&&CARDS[id]&&o.rd);}
 function art2Hint(id,o){const C=CARDS[id];if(C.g||C.lg)return "Upgrade card to Lv.3";const left=ART2_WK-(absWeek(G)-(o.wk??0));return `${Math.max(1,left)} weeks`;}
 function cardArtSteps(id,steps){const A=cardArtOf(id);if(!A)return steps;const out=steps.map(x=>x),k=A.at,x=out[k];/* at = index of the story step it shows on */
   if(!x||!("t" in x)||x.choice)return steps;out[k]={...x,cg:A.f};const nx=out[k+1];if(nx&&("t" in nx)&&!nx.choice)out[k+1]={...nx,cg:A.f};return out;}
-function cardArtInit(){if(cardArtInit.ok)return;cardArtInit.ok=1;for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};}
+function cardArtInit(){const n=Object.keys(CARDS).length;if(cardArtInit.n===n)return;cardArtInit.n=n; /* v1.91.305: run again once region.js adds the champions' cards */for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};}
 const cardFaceArt=C=>{cardArtInit();const A=C._art;if(!A||!G||!G.cardArt)return null;const w=G.cardArt[A.id],o=(G.cards||{})[A.id];if(!w||!o||!art1Open(A.id,o))return null;
   if(w===2&&art2Open(A.id,o))return A.f2;return A.f;};
 const cardFaceSrc=C=>{const fa=cardFaceArt(C);if(fa)return `${ASSET}${cardArtFile(fa)}`;if(C.face)return `${ASSET}${C.face}.webp`;const scene=(C.steps||[]).find(s=>s.n===C.c)||{},mood=scene.f||"happy",look=scene.l||"casual",cc=C.c==="prod_B"?"npc_baiyok":C.c;/* v1.91.250: Baiyok sprites are npc_baiyok_* */
   if(C.c==="prod_B")return faceSrc("prod_B",mood,look); /* v1.91.281: her faces are .png (the .webp paths below never existed → broken card art) */
+  if(look==="xmas"&&typeof xmasArt==="function"&&xmasArt(C.c,mood))return faceSrc(C.c,mood,"xmas");
   if(look==="train")return `${ASSET}${cc}_train_face.webp`;
   if(look==="thai"&&THAI_IDS.includes(C.c))return `${ASSET}${cc}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`;
-  if(look==="fight")return `${ASSET}${cc}_${["happy","sad","flustered","angry"].includes(mood)?mood:"happy"}_face.webp`;
+  const RGP=typeof REGIONAL_IDS!=="undefined"&&REGIONAL_IDS.includes(cc); /* v1.91.308: the regional champions' current (redesigned) faces are .png — the .webp ones are the old design */
+  if(look==="fight")return `${ASSET}${cc}_${["happy","sad","flustered","angry"].includes(mood)?mood:"happy"}_face.${RGP?"png":"webp"}`;
   const suffix=["pout","sad","angry"].includes(mood)?"_pout":["flustered","surprised"].includes(mood)?"_flustered":"";
-  return `${ASSET}${cc}_casual${suffix}_face.${cc==="fah"||cc==="pailin"?"png":"webp"}`;}; /* v1.91.297: Fah's and Pailin's casual faces are .png only — their memory cards showed a broken face */
+  return `${ASSET}${cc}_casual${suffix}_face.${cc==="fah"||cc==="pailin"||RGP?"png":"webp"}`;}; /* v1.91.297: Fah's and Pailin's casual faces are .png only — their memory cards showed a broken face */
 /* v1.91.26 (Man): the card shows the same character picture as the dialogue (the body sprite), not the cropped face;
    falls back to the face crop if a sprite doesn't exist */
 const cardBodySrc=src=>{const body=src.replace(/\/([a-z]+)_(happy|sad|flustered|angry)_face\.(?:png|webp)$/,"/$1_fight_$2.webp").replace(/_face\.(?:png|webp)$/,".webp"),key=body.startsWith(ASSET)?body.slice(ASSET.length).replace(/\.webp$/,""):null;return key&&STAND_PNG.has(key)?standArt(key):body;};
@@ -7820,7 +7871,7 @@ const npcPortraitSrc=(im,st={})=>{if(im.startsWith("vector_")||im==="petchara")r
     return `${ASSET}npc_baiyok_${im==="baiyok_black"?"black":"white"}_${mood}.png`;
   }
   return im.startsWith("nl_")?`${ASSET}${im}.webp`:`${ASSET}npc_${im}.webp`;};
-const TIER_BG={evloy:"bg_loy_ring.webp",pro:"bg_fair_fest.webp",semi:"bg_hall.webp",local:"bg_local.webp",district:"bg_district.webp",final:"bg_final.webp",exhibition:"bg_fair_fest.webp",special:"bg_district.webp",lab:"bg_hall.webp",quest:"bg_food.webp",beast:"bg_fair_fest.webp",dm:"bg_hall.webp"};
+const TIER_BG={evloy:"bg_loy_ring.webp",evxmas:"bg_xmas_gate.webp",pro:"bg_fair_fest.webp",semi:"bg_hall.webp",local:"bg_local.webp",district:"bg_district.webp",final:"bg_final.webp",exhibition:"bg_fair_fest.webp",special:"bg_district.webp",lab:"bg_hall.webp",quest:"bg_food.webp",beast:"bg_fair_fest.webp",dm:"bg_hall.webp"};
 // v1.91.177 (Man): rooster/bull fair bouts fight in their own arena (chicken yard / farm), not the fair ring — older saved offers too
 function fightBg(b){return b.bg||(b.tier==="beast"&&b.beast&&typeof QK!=="undefined"&&QK[b.beast]&&typeof QGRP_BG!=="undefined"?QGRP_BG[QK[b.beast].grp]:null)||TIER_BG[b.tier];}
 
@@ -8056,7 +8107,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const general=`<div class="set"><span><b>Language · ภาษา</b><small>Switching reloads the game. Your saves are kept</small></span>${langSwitch()}</div>${fsHTML()}${G?`<div class="set"><span><b>Enter code</b><small>Get event codes in the game's Discord (button below)</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code"><button class="btn sm primary" data-act="redeem">Redeem</button></span></div>${commHTML()}${typeof codeContentHTML==="function"?codeContentHTML():""}`:commHTML()}
    <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · fight styles, who beats whom · glossary</small></span><span class="setguide-go">›</span></button>`;
   const sound=`<div class="set"><span><b>Sound</b><small>Pi java, khaek drums, ching · punches, kicks, bell, cheers</small></span><span class="obtns">${tg("music","🎵 Music")}${tg("sfx","🔊 Effects")}</span></div>`;
-  const play=t("coach","Coach Daeng's tips","Coach guides you on the camp screen, fight offers and between rounds")+t("askEnd","Ask before ending the week","Warn me when something is still left to do this week")+t("quick","Fast mode","Skip the training scenes at week's end and go straight to the summary");
+  const play=t("coach","Coach Daeng's tips","Coach guides you on the camp screen, fight offers and between rounds")+t("askEnd","Ask before ending the week","Warn me when something is still left to do this week")+t("quick","Fast mode","Skip the training scenes at week's end and go straight to the summary")+(typeof xmasOn==="function"&&xmasOn()?t("snow","Snowfall","Light snowfall during the Christmas event")+t("xcamp","Christmas camp","During the event, camp buildings get Christmas lights and wreaths"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>Your character</b><small>${esc(G.player.name)} · change your name, look and outfit any time</small></span><button class="btn sm" data-act="avedit">Edit character</button></div>${t("mgrShow","Show yourself in scenes","Your anime portrait stands beside the girls when you speak · turn it off if you'd rather not see yourself")}`:""}${G?`<div class="set"><span><b>📸 Camp card</b><small>Save your camp card as a sticker for your story</small></span><button class="btn sm gold" data-act="showcase">Open</button></div>`:""}${t("classicCamp","Classic camp","Draw the camp in the original pixel style · leave off for the new camp art with sky, rain and night")}`;
   const saves=`${!G&&loadSave()?`<div class="set danger"><span><b>Manage save slots</b><small>View, load or delete each slot</small></span><button class="btn sm" data-act="openload">Open</button></div>`:""}${G?`<p class="meta">Playing save slot ${UI.slot} · autosaves whenever you make progress ${CLOUD.ready?" · backed up to the cloud":" · not connected to the cloud (saved in this browser only)"}</p>
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>Pre-update save</b><small>Kept when the game updated · v${esc(String(bakInfo(UI.slot).ver))} week ${bakInfo(UI.slot).week}</small></span><button class="btn sm" data-act="bakrestore">Restore</button></div>`:""}
@@ -8090,7 +8141,7 @@ function crPanels(c){const O=CHIBI.OPT;
   const T={base:F("Gender (affects dialogue)",seg("gender",[["m","Male"],["f","Female"]]))+F("Difficulty",seg("diff",[["easy","Easy"],["normal","Normal"],["hard","It is"]]))+`<p class="meta">${{easy:"Relaxed: rivals grow slower, more income, fewer injuries, no bankruptcy. Best if you are here for the story",normal:"Balanced as designed",hard:"Ploy and Fah are tougher, use stronger skills, money is tighter"}[c.diff||"normal"]}</p>`+F("Seed (optional)",`<input id="pseed" maxlength="20" value="${esc(c.seed||"")}" autocomplete="off" placeholder="Leave blank = random world">`)+`<p class="meta">Use the same seed as a friend to get the same world: rival fighters, fight offers and random events all match. Numbers or words both work.</p>`,
    face:F("Hairstyle",seg("hairStyle",O.hairStyle))+F("Hair color",sw("hair",O.hair))+`<div class="two">${F("Skin tone",sw("skin",O.mskin))}${F("Eye color",sw("eyes",O.eyes))}</div>`,
    wear:F("Outfit",seg("outfit",[["tee","T-shirt"],["polo","Polo"],["suit","Suit"],["hoodie","Hoodie"]].concat(loyGoldOn()?[["thai","Thai Dress"]]:[]))+sw("outfitColor",O.cloth))+F("Pants",seg("pants",[["long","Long"],["shorts","Shorts"]])+sw("pantsColor",["#1f1f24","#2c3e6b","#5a4a3a","#8a8f99","#e8dcc0"])),
-   acc:F("Hat",seg("hat",[["none","None"],["cap","Cap"],["bucket","Bucket"]].concat(loyGoldOn()?[["krathong","Krathong"]]:[])))+(c.hat!=="none"&&c.hat!=="krathong"?F("Hat color",sw("hatColor",O.cloth)):"")+F("Glasses",seg("glasses",[["none","None"],["glasses","Prescription"],["sun","Sunglasses"]]))};
+   acc:F("Hat",seg("hat",[["none","None"],["cap","Cap"],["bucket","Bucket"]].concat(loyGoldOn()?[["krathong","Krathong"]]:[]).concat(typeof xmasRew==="function"&&xmasRew("hat")?[["santa","Santa"]]:[])))+(c.hat!=="none"&&c.hat!=="krathong"&&c.hat!=="santa"?F("Hat color",sw("hatColor",O.cloth)):"")+F("Glasses",seg("glasses",[["none","None"],["glasses","Prescription"],["sun","Sunglasses"]]))};
   if(c.edit)T.base=F("Gender (affects dialogue)",seg("gender",[["m","Male"],["f","Female"]]));
   return {tab,T};}
 /* v1.91.68 (prototype): the manager's expressions (anime portrait) */
@@ -8613,17 +8664,27 @@ function cardLinkHTML(id){const own=G.cards||{},out=[];const pv=CARD_SEQ[id];if(
   Object.keys(CARD_SEQ).filter(k=>CARD_SEQ[k]===id&&own[k]&&CARDS[k]).forEach(k=>out.push(`↪ Continues in <button class="clinkb" data-act="cardinfo" data-v="${k}">${esc(CARDS[k].t)}</button>`));
   return out.length?`<p class="clink">${out.join("<br>")}</p>`:"";}
 // v1.87.2: the album keeps its scroll position when a card or the gacha is opened from it and closed again
+/* v1.91.29x (Man): the boxes sit in one compact strip (event boxes first), with a filter by card set under it */
+function albBoxesHTML(){const P=f=>{const A=Object.keys(CARDS).filter(k=>f(CARDS[k])&&cardOpen(G,k));return [A.filter(k=>(G.cards||{})[k]).length,A.length];};const T=[];
+  const tile=(box,img,name,sub,btn,soon)=>`<button class="gbtile ${box}${soon?" soon":""}" ${soon?"disabled":`data-act="gopen" data-v="${box}"`} style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 30%,rgba(14,10,24,.35)),url(${ASSET+img})"><b>${name}</b><small>${sub}</small><i>${btn}</i></button>`;
+  if(typeof xmasOn==="function"&&xmasOn()){const [o,a]=P(C=>C.xg),fr=G.xmasFree||0;T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box",`Until 4 Jan · ${o}/${a} more`,fr?`Free ${fr}`:`${XG_COST}✦`));}
+  else if(typeof xmasSoon==="function"&&xmasSoon())T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box","Opens 4 Dec","🔒",1));
+  if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Until 7 Dec · ${o}/${a} more`,`${LG_COST}✦`));}
+  else if(typeof loySoon==="function"&&loySoon())T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box","Opens 18 Nov","🔒",1));
+  {const [o,a]=P(C=>!C.lg&&!C.xg);T.push(tile("n","bg_fair.webp","🎰 Gacha box",`Regular cards · ${o}/${a} more`,`${GACHA_COST}✦`));}
+  const has=f=>Object.keys(CARDS).some(k=>f(CARDS[k])&&cardOpen(G,k)&&((G.cards||{})[k]||UI.albAll)),F=[["all","All"],["n","Normal"]].concat(has(C=>C.lg)?[["loy","Loy Krathong"]]:[]).concat(has(C=>C.xg)?[["xmas","Christmas"]]:[]),AF=UI.albF||"all";
+  return `<div class="gbtiles">${T.join("")}</div>${F.length>2?`<div class="albf" role="tablist">${F.map(([k,n])=>`<button class="${AF===k?"on":""}" role="tab" aria-selected="${AF===k}" data-act="albf" data-v="${k}">${n}</button>`).join("")}</div>`:""}`;}
 function albKeep(){try{const o=document.querySelector(".overlay");if(UI.modal&&UI.modal.type==="album"&&o)UI.albY=o.scrollTop;}catch(e){}}
 function albRestore(){const y=UI.albY||0;if(!y)return;const go=()=>{const o=document.querySelector(".overlay");if(o)o.scrollTop=y;};go();requestAnimationFrame(go);}
 function cardArtPanel(id){const A=cardArtOf(id);if(!A)return "";const o=(G.cards||{})[id]||{},w=(G.cardArt||{})[id]||0,open2=art2Open(id,o);
-  if(!art1Open(id,o))return `<div class="cdart"><div class="cdartrow"><button class="cdartimg lock" data-act="cardplay" data-v="${id}"><b>🔒</b><span>Read the card story to unlock</span></button></div></div>`;
+  if(!art1Open(id,o))return `<div class="cdart"><div class="cdartrow"><button class="cdartimg lock" data-act="cardplay" data-v="${id}"><img src="${ASSET}${cardArtFile(A.f)}" alt="" aria-hidden="true"><b>🔒</b><span>Read the card's story to unlock the art</span></button></div></div>`;
   const lab=w===2&&open2?"Secret art":w?"Special art":"Portrait";
   return `<div class="cdart"><div class="cdartrow"><button class="cdartimg" data-act="cardart" data-v="${id}" aria-label="View full art"><img src="${ASSET}${cardArtFile(A.f)}" alt="" loading="lazy"><span>🔍 Special art</span></button>
     ${A.f2?(open2?`<button class="cdartimg s2" data-act="cardart2" data-v="${id}" aria-label="View secret art"><img src="${ASSET}${cardArtFile(A.f2)}" alt="" loading="lazy"><span>✦ Secret art</span></button>`:`<div class="cdartimg lock"><b>🔒</b><span>Secret art · ${art2Hint(id,o)}</span></div>`):""}</div>
     <button class="btn sm ${w?"gold":""}" data-act="cardface" data-v="${id}">Card face: ${lab} ⟳</button></div>`;}
 /* v1.91.249: Kru Daeng has cards too but is not a fighter */
 const cardWho=c=>c==="coach"?"Coach Daeng":c==="tani"?"Nang Tani":G.F[c]?G.F[c].name:"";
-function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{})[id],R=CARD_R[C.r],who=cardWho(C.c),src=C.lg?"the Loy Krathong gacha (festival only)":C.g?"the card gacha":`${C.hint||"keep following the story"}`;
+function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{})[id],R=CARD_R[C.r],who=cardWho(C.c),src=C.lg?"the Loy Krathong gacha (festival only)":C.xg?"Christmas box (festival only)":C.g?"the card gacha":`${C.hint||"keep following the story"}`;
   if(!o)return `<h2>Not collected yet</h2><div class="cdet" style="--rc:#77747d"><div class="ccard big lock" data-rarity="${C.r}">${cardArtHTML(C,true)}<span class="tstar">${"★".repeat(R.s)}</span><b>???</b><small>${C.r}</small></div>
     <div class="cdinfo"><div class="cdtop"><span class="pill">${C.r} ${"★".repeat(R.s)}</span><span class="meta">${esc(who)}</span></div><p class="meta"><b>How to get:</b> ${esc(src)}</p></div></div>
     <div class="mfoot roadbtns"><button class="btn primary" data-act="album">‹ Back to album</button></div>`;
@@ -8744,10 +8805,11 @@ const DECOR_STARS={N:1,R:2,SR:3,SSR:4,SS:5};
 const DECOR_SHORT={tree:"Trees",gate:"Gate",ring:"Ring",track:"Track",vehicle:"Vehicle",bags:"Bags"};
 const DECOR_ICON={tree:"🌳",gate:"⛩️",ring:"🥊",track:"🏃",vehicle:"🚐",bags:"🎯"};
 function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);const cur=CAMP_DECOR[UI.decorSlot]?UI.decorSlot:"tree";
- const chips=slots.map(([slot,D])=>{const keys=Object.keys(D.items),have=keys.filter(k=>!decorUnlockReason(G,slot,k)).length;total+=keys.length;owned+=have;const pick=D.items[decorChoice(G,slot)];
+ const vis=(slot,k)=>typeof decorVis!=="function"||decorVis(G,slot,k);
+ const chips=slots.map(([slot,D])=>{const keys=Object.keys(D.items).filter(k=>vis(slot,k)),have=keys.filter(k=>!decorUnlockReason(G,slot,k)).length;total+=keys.length;owned+=have;const pick=D.items[decorChoice(G,slot)];
    return `<button class="dchip ${slot===cur?"on":""}" data-act="decorslot" data-v="${slot}" aria-pressed="${slot===cur}"><span class="dic">${DECOR_ICON[slot]||"✦"}</span><b>${DECOR_SHORT[slot]||D.name}</b><small>${esc(pick?pick.name:"")}</small><i>${have}/${keys.length}</i></button>`;}).join("");
  const D=CAMP_DECOR[cur],on=decorChoice(G,cur);
- const tiles=Object.entries(D.items).map(([key,item])=>{const reason=decorUnlockReason(G,cur,key),sel=on===key;
+ const tiles=Object.entries(D.items).filter(([key])=>vis(cur,key)).map(([key,item])=>{const reason=decorUnlockReason(G,cur,key),sel=on===key;
    const price=reason?decorPrice(G,cur,key):0;
    return `<button class="dtile r-${item.r} ${sel?"on":""} ${reason?"lock":""} ${price?"buy":""}" data-act="${price?"decorbuy":"decor"}" data-k="${cur}" data-v="${key}" ${reason&&(!price||G.cash<price)?"disabled":""} aria-pressed="${sel}">
      <span class="dstars" aria-label="Rank ${item.r}">${"★".repeat(DECOR_STARS[item.r])}</span>${decorColor(cur,key)?`<span class="dcol${decorColor(cur,key)===yearColor(G).k?" yc":""}" style="--c:${COLOR_HEX[decorColor(cur,key)]}" title="${COLOR_NAME[decorColor(cur,key)]}">${decorColor(cur,key)===yearColor(G).k?"Year colour +2":""}</span>`:""}<b>${esc(item.name)}</b>
@@ -8823,7 +8885,7 @@ function recruitHTML(recs){if(!recs.length)return "";
    <p class="meta">Wages are a weekly expense. Make sure the cash can handle it before signing</p></section>`;}
 // ---------- fighter popup (tabs) ----------
 /* v1.91.55: the profile remembers the outfit picked for each girl, and the small face in the header follows it (profile only) */
-function pLooks(f){return [["fight","Fight gear"],...(CHAMP_IDS.includes(f.id)||f.id==="pailin"||f.id==="prod_B"&&!(typeof byFree==="function"&&byFree(G))?[]:[["train","Training gear"]]),["casual","Casual"],...(typeof loyThaiLook==="function"&&loyThaiLook(G)&&THAI_IDS.includes(f.id)?[["thai","Thai Dress"]]:[])];}
+function pLooks(f){return [["fight","Fight gear"],...(CHAMP_IDS.includes(f.id)||f.id==="pailin"||f.id==="prod_B"&&!(typeof byFree==="function"&&byFree(G))?[]:[["train","Training gear"]]),["casual","Casual"],...(typeof loyThaiLook==="function"&&loyThaiLook(G)&&THAI_IDS.includes(f.id)?[["thai","Thai Dress"]]:[]),...(typeof xmasDressed==="function"&&xmasDressed(f.id)?[["xmas","Christmas"]]:[])];}
 function pLookOf(f){const def=f.camp==="player"?"train":"fight";if(f.camp!=="player"||!(f.canon||CHAMP_IDS.includes(f.id)))return def;const v=(G.pLook||{})[f.id];return v&&pLooks(f).some(x=>x[0]===v)?v:def;}
 /* v1.91.96 (Man): the character-tab card follows the outfit picked in her profile (the Loy Krathong dress no longer locks it) */
 function pCardSrc(f){const v=(G.pLook||{})[f.id];if(!v||!pLooks(f).some(x=>x[0]===v))return stand(f.id,"casual");if(v==="train")return f.id==="prod_B"?standArt("npc_baiyok_train"):`${ASSET}${f.id}_train.webp`;const h=THAI_HOLD;THAI_HOLD=true;try{return stand(f.id,v,"happy");}finally{THAI_HOLD=h;}}
@@ -8836,7 +8898,7 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&skReady(f)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look"){const cur=f.outfit||"base";
-    body=`<div class="olook"><canvas width="170" height="160" data-sprite="${f.id}" data-floor="1" data-mode="guard" aria-label="${esc(f.name)}"></canvas><div class="olist">${Object.entries(OUTFITS).filter(([k])=>k!=="loy"||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))).map(([k,O])=>{const ok=k==="base"||outfitOk(G,f,k);
+    body=`<div class="olook"><canvas width="170" height="160" data-sprite="${f.id}" data-floor="1" data-mode="guard" aria-label="${esc(f.name)}"></canvas><div class="olist">${Object.entries(OUTFITS).filter(([k])=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))).map(([k,O])=>{const ok=k==="base"||outfitOk(G,f,k);
       return `<button class="obtn ${cur===k?"on":""}" data-act="outfit" data-id="${f.id}" data-v="${k}" ${ok?"":"disabled"}><i style="background:${O.sw||"transparent"}" class="${O.sw?"":"base"}"></i><span><b>${ok?esc(O.name):"???"}</b><small>${cur===k?"Wearing":ok?"Tap to wear":"Unlocks: "+esc(O.hint)}</small></span></button>`;}).join("")}</div></div>
       <p class="meta center">Outfits only change the pixel sprite in camp, training and fights · no effect on stats</p>`;}
   if(t==="over"){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id||b.b===f.id);
@@ -9083,38 +9145,54 @@ function reportHTML(){const r=G.lastReport;const ann=[];
    <details><summary>Results around the circuit (${r.log.length})</summary><div class="log">${r.log.map(l=>`<div>${esc(l)}</div>`).join("")||"<div>All quiet</div>"}</div></details>`;}
 // v1.81.1: "what's new" popup — shows once per save after loading, for players who started before this update
 /* v1.87: gacha machine popup */
-const GB_RATES={n:[["SSR",3],["SR",27],["N",70]],loy:[["SSR",4],["SR",23],["R",38],["N",35]]};
-function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:CARDS[k].g));
-  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
-function gbCost(){return GB.box==="loy"?LG_COST:GACHA_COST;}
-function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):Math.max(1,GACHA_PITY-(G.pity||0));}
+const GB_RATES={n:[["SSR",3],["SR",27],["N",70]],xmas:[["SSR",4],["SR",22],["R",34],["N",40]],loy:[["SSR",4],["SR",23],["R",38],["N",35]]};
+function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:GB.box==="xmas"?CARDS[k].xg:CARDS[k].g));
+  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
+function gbCost(){return GB.box==="loy"?LG_COST:GB.box==="xmas"?((G.xmasFree||0)>0?0:XG_COST):GACHA_COST;}
+function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):GB.box==="xmas"?Math.max(1,XG_PITY-(G.xgPity||0)):Math.max(1,GACHA_PITY-(G.pity||0));}
 function gbCutHTML(s){const C=CARDS[s.id];const team=/team/.test(s.id)?["mali","rin","kati","ploy","fah"]:null;
-  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];const n=ims.length;
+  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`];const n=ims.length;
   return `<div class="gbglow"></div><div class="gbrays"></div><div class="gbteam">${ims.map((src,i)=>{const off=i-(n-1)/2,h=n>1?74-Math.abs(off)*6:92;
     return `<div class="m" style="left:${50+off*21}%;z-index:${10-Math.abs(off)}"><img src="${src}" alt="" style="height:${h}%;animation-delay:${.12*Math.abs(off)+.05}s"></div>`;}).join("")}</div>
     <div class="gbssr"><b>SSR</b><span>${esc(C.t)}</span></div>`;}
-function gbRevealHTML(s){const C=CARDS[s.id],RR=CARD_R[C.r],res=s.res,o=(G.cards||{})[s.id]||{},d0=.45+RR.s*.14,who=cardWho(C.c);
+function gbMultiHTML(s){const RO={N:0,R:1,SR:2,SSR:3},L=s.multi,nw=L.filter(r=>r.isNew).length;
+  return `<div class="gbmulti">${L.map((r,i)=>{const C=CARDS[r.id],RR=CARD_R[C.r],a=CARD_ART[r.id];const src=a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;
+    return `<button class="gbm" data-act="cardinfo" data-v="${r.id}" data-rarity="${C.r}" style="--rc:${RR.c};animation-delay:${.06*i}s"><span class="gbmi" style="background-image:url(${src})"></span><b>${C.r}</b>${r.isNew?'<i class="gbmn">NEW</i>':""}<small>${esc(C.t)}</small></button>`;}).join("")}</div>
+   <p class="gbmsum">New cards: ${nw} · duplicates ${L.length-nw} (level up cards or turn into stardust)</p>
+   <div class="gbacts" style="animation-delay:.7s"><button class="btn gold" data-act="gok">OK</button></div>`;}
+function gbRevealHTML(s){if(s.multi)return gbMultiHTML(s);const C=CARDS[s.id],RR=CARD_R[C.r],res=s.res,o=(G.cards||{})[s.id]||{},d0=.45+RR.s*.14,who=cardWho(C.c);
   const q=(C.r==="SR"||C.r==="SSR")?(C.q||cardBlurb(C)):"";
   return `<div class="ccard big gbcard" data-rarity="${C.r}" style="--rc:${RR.c}">${cardArtHTML(C)}<span class="tstar">${Array.from({length:RR.s},(_,i)=>`<i style="animation-delay:${.45+i*.14}s">★</i>`).join("")}</span><b>${esc(C.t)}</b><small>${C.r} · ${esc(who)}</small></div>
     <span class="gbtag ${res.isNew?"new":"dup"}" style="animation-delay:${d0}s">${res.isNew?"New card!":res.canUp?"Duplicate! Ready to level up":"Duplicate! Keep it to break into stardust"}</span>
     ${q?`<p class="gbq" style="animation-delay:${d0+.25}s">“${esc(q)}” <em>— ${esc(who)}</em></p>`:""}
     <div class="gbacts" style="animation-delay:${d0+.4}s">${res.isNew?`<button class="btn" data-act="cardplay" data-v="${s.id}">View story</button>`:`<button class="btn" data-act="cardinfo" data-v="${s.id}">${res.canUp?"⬆ Level it up":"Card page"}</button>`}<button class="btn gold" data-act="gok">OK</button></div>`;}
-function gboxHTML(){const loy=GB.box==="loy",s=GB.st,cost=gbCost(),ok=(G.dust||0)>=cost;
+function gboxHTML(){const loy=GB.box==="loy",xm=GB.box==="xmas",s=GB.st,cost=gbCost(),ok=(G.dust||0)>=cost;
   const rates=GB_RATES[GB.box].map(([r,p])=>`<span class="rr" style="color:${CARD_R[r].c}">${r}</span><span class="bar" style="color:${CARD_R[r].c}"><i style="width:${p}%"></i></span><span class="pc">${p}%</span>`).join("");
-  const pity=loy?LG_PITY:GACHA_PITY,left=gbPityLeft();
-  return `<div class="gbhead"><h2>${loy?"Loy Krathong Machine":"Sirichai Gacha Machine"}</h2><span class="gbdust">✦ ${G.dust||0}</span><button class="gbq-btn" data-act="gboxq" aria-label="Drop rates and guarantee">?</button></div>
-  <div class="gbstage ${loy?"loy":""}" data-act="gskip">
+  const pity=loy?LG_PITY:xm?XG_PITY:GACHA_PITY,left=gbPityLeft();
+  return `<div class="gbhead"><h2>${loy?"Loy Krathong Machine":xm?"Christmas box":"Sirichai Gacha Machine"}</h2><span class="gbdust">✦ ${G.dust||0}</span><button class="gbq-btn" data-act="gboxq" aria-label="Drop rates and guarantee">?</button></div>
+  <div class="gbstage ${loy?"loy":xm?"loy xmas":""}" data-act="gskip">
    <canvas width="180" height="240" data-gbox="1"></canvas>
    ${s?"":`<button class="gbhit" data-act="gpull" aria-label="Spin the machine for ${cost} stardust"></button>`}
    <div class="gbcut ${s&&s.fired.cut&&!s.shown?"on":""}">${s&&s.fired.cut&&!s.shown?gbCutHTML(s):""}</div>
    <div class="gbrev ${s&&s.shown?"on still":""}">${s&&s.shown?gbRevealHTML(s):""}</div>
    <div class="gbflash"></div>
-   <div class="gbhint ${s||ok?"blink":""}" ${s&&s.shown?'style="display:none"':""}>${s?"Tap to skip":ok?`Tap the machine to spin · ${cost}✦`:`Not enough stardust · need ${cost}✦`}</div>
+   <div class="gbhint ${s||ok?"blink":""}" ${s&&s.shown?'style="display:none"':""}>${s?"Tap to skip":ok?`Tap the machine to spin · ${cost?cost+"✦":"Free!"}`:`Not enough stardust · need ${cost}✦`}</div>
    ${UI.gq?`<div class="gbsheet"><div class="gbsbox"><h3>Drop rates</h3><div class="gbrt">${rates}</div>
      <div class="gbpity">Guaranteed SSR every ${pity} pulls · always one you don't own yet<br><b>${left}</b> more pulls to a guaranteed SSR<div class="gbmeter"><i style="width: ${Math.min(100,(pity-left)/pity*100)}%"></i></div></div>
-     <p>${loy?"This machine is only open during Loy Krathong. ":""} Cards you already own are kept as spares. Use them to level up the card or break them into stardust on the card page.</p>
+     <p>${loy?"This machine is only open during Loy Krathong. ":xm?"This box is only open over Christmas and New Year ":""} Cards you already own are kept as spares. Use them to level up the card or break them into stardust on the card page.</p>
      <button class="btn" data-act="gboxq">Close</button></div></div>`:""}
-  </div>`;}
+  </div>
+  ${s?"":gbFootHTML()}`;}
+const gbPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return GB.box==="loy"?C.lg:GB.box==="xmas"?(C.xg&&cardOpen(G,k)):(C.g&&!C.lg&&!C.xg);});
+function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,RO={SSR:0,SR:1,R:2,N:3};
+  const feat=P.filter(k=>CARDS[k].r==="SSR"||CARDS[k].r==="SR").sort((a,b)=>RO[CARDS[a].r]-RO[CARDS[b].r]||(!!(G.cards||{})[a])-(!!(G.cards||{})[b])).slice(0,3);
+  const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;};
+  const pity=GB.box==="loy"?LG_PITY:GB.box==="xmas"?XG_PITY:GACHA_PITY,left=gbPityLeft(),base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,c1=free?0:base,c10=base*Math.max(0,10-Math.min(free,10)),d=G.dust||0;
+  return `<div class="gbfoot ${GB.box}">
+   ${feat.length?`<div class="gbfeat"><small>Featured cards</small><div>${feat.map(k=>{const C=CARDS[k];return `<button class="gbf" data-act="cardinfo" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c}"><span style="background-image:url(${img(k)})"></span><b>${C.r}</b>${(G.cards||{})[k]?"<i>Owned</i>":""}</button>`;}).join("")}</div></div>`:""}
+   <div class="gbinfo"><div class="gbpb"><span>Guaranteed SSR in <b>${left}</b> pulls</span><div class="gbmeter"><i style="width: ${Math.min(100,(pity-left)/pity*100)}%"></i></div></div><span class="gbown">🃏 ${own}/${P.length}</span></div>
+   <div class="gbrates"><small>Drop rates</small>${GB_RATES[GB.box].map(([r,p])=>`<span style="color:${CARD_R[r].c}">${r} ${p}%</span>`).join("")}</div>
+   <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>1 pull · ${c1?c1+"✦":"Free!"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>10 pulls · ${c10}✦</button></div></div>`;}
 /* v1.91.71 (Man): a fresh popup for the manager's face only — the v1.90 Loy Krathong list is retired */
 const PATCH_AV={id:"1.91.71",ver:"Muay Thai Moe v1.91",title:"The manager gets a face",lead:"You can dress yourself now, both the pixel you and a half-body anime portrait. Go to Settings → Edit character",items:[
  ["🧑‍💼","Your anime portrait","The manager has a half-body portrait in the same style as the girls, following every choice: gender, hairstyle, hat, hair colour, skin, eyes, outfit and its colour, trousers and glasses. Try 6 expressions"],
@@ -9205,7 +9283,16 @@ const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",img:"discord/news/rin_v2.1.jp
  ["🐯","New stories","Golden Tiger Gym has a score to settle · Baiyok and Pailin have more stories of their own"],
  ["🃏","46 new cards","The gacha now has R cards · The girls, Coach Daeng, Nang Tani, Baiyok and Pailin all get new cards, from silly to spooky · Some SR cards hide secret art to unlock"]],
  foot:"Rin has written it all down in her notebook. Go play, Manager! ✦"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21],PATCH=PATCHES[PATCHES.length-1];
+/* v2.2 (4 Dec 2026): Christmas — Rin posts this to Discord; in the game the Christmas popup stands in for it */
+const PATCH_V22={id:"2.2",ver:"Muay Thai Moe v2.2",postAt:"2026-12-04T12:00",img:"discord/news/rin_v2.2.jpg",title:"Sirichai Camp's Santas",lead:"The Christmas event is on, 4 Dec – 4 Jan · enter code XMASMOE69 in Settings to join",items:[
+ ["🎁","Hand out presents at the school","A once-a-day minigame: hand the Ban Doi Hom kids the present they wished for · do well for a Christmas outfit, a free pull and a walk to see the lights with the girls"],
+ ["🦌","The fake reindeer","Tum is back in a reindeer suit · Auntie Taew writes for help every two days"],
+ ["🎅","Round up the fake Santas","Nine fights in a row at Tha Phae Gate · opens 25 Dec"],
+ ["🃏","Christmas card box","38 new cards, pull one or ten at once · fill the Christmas joy gauge for a Santa hat, a camp card theme and an SR card of your choice"],
+ ["🏠","Christmas camp","The whole camp wears lights and wreaths all month · 24 Christmas decor pieces, one free each week · at night someone flies past"],
+ ["📸","Show off your camp on Discord","Post your camp in the 🎄 Christmas camp room for a role and a gift code · on 5 Jan Coach Daeng draws 3 camps for a gold frame and a Christmas card"]],
+ foot:"Merry Christmas, manager ✦ I've hung a stocking by the door"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -9233,6 +9320,13 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="showcase"){body=showcaseHTML();foot=false;}
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
+  if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
+  if(m.type==="xmasgang")body=typeof xgangHTML==="function"?xgangHTML():"";
+  if(m.type==="xmastum")body=typeof xtumHTML==="function"?xtumHTML():"";
+  if(m.type==="xsrpick")body=typeof xsrPickHTML==="function"?xsrPickHTML():"";
+  if(m.type==="xbpick")body=typeof xbPickHTML==="function"?xbPickHTML():"";
+  if(m.type==="xpop"){body=typeof xpopHTML==="function"?xpopHTML():"";foot=false;}
+  if(m.type==="ghshrine")body=typeof GHX!=="undefined"&&GHX.ghShrineHTML?GHX.ghShrineHTML():"";
   if(m.type==="repinfo")body=repInfoHTML();
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
@@ -9248,9 +9342,9 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="contest"){body=contestHTML();foot=false;}
   if(m.type==="waikhru"){body=waiKhruHTML();foot=false;}
   if(m.type==="gbox"){body=gboxHTML();foot=false;}
-  if(m.type==="album"){const byC={};for(const id in CARDS)if(cardOpen(G,id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
-    body=`<h2>Card album</h2><p class="meta">Collected ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} · tap a card for details</p>
-     <div class="gacha"><span><b class="goldt">✦ ${G.dust||0}</b> stardust<small>Earned from wins, new cards and duplicates · guaranteed SSR in ${Math.max(1,GACHA_PITY-(G.pity||0))} more</small></span><button class="btn sm gold" data-act="gopen" data-v="n">🎰 Gacha machine ${GACHA_COST}✦</button></div>${typeof loyGachaHTML==="function"?loyGachaHTML():""}
+  if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:!C.lg&&!C.xg);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
+    body=`<h2>Card Album</h2><p class="meta albtop"><span class="goldt">✦ ${G.dust||0}</span> stardust · collected ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} cards · tap a card for details</p>
+     ${albBoxesHTML()}
      ${[...CANON_IDS,...(G.region?CHAMP_IDS:[]),...(typeof XL_IDS!=="undefined"?XL_IDS.filter(c=>xlShow(G,c)):[])].concat(["coach","tani"]).filter(c=>(G.F[c]||c==="coach"||c==="tani")&&byC[c]&&(UI.albAll||byC[c].some(id=>own[id]))).map(c=>`<h4 class="albh">${esc(cardWho(c))} <small>${byC[c].filter(id=>own[id]).length}/${byC[c].length}</small></h4><div class="albg">${byC[c].filter(id=>UI.albAll||own[id]).map(id=>{const C=CARDS[id],o=own[id],R=CARD_R[C.r];
        return o?`<button class="ccard pxc" data-rarity="${C.r}" style="--rc:${R.c}" data-act="cardinfo" data-v="${id}" title="${esc(C.t)}">${!o.seen?'<i class="ndot"></i>':cardFresh(id,o)?"<i class=\"cnew\">✦NEW</i>":""}${o.spare?`<i class="cdup">${cardCanUp(id,o)?"⬆ ":""}×${o.spare}</i>`:""}${cardArtHTML(C,true)}<i class="rr">${C.r}${(o.lv||1)>1?`<u>${o.lv}</u>`:""}</i>${typeof scHolder==="function"&&scOn()&&scHolder(G,id)?`<i class="ceq">${esc(scHolder(G,id).name)}</i>`:""}<span class="tstar">${"★".repeat(R.s)}</span><b>${esc(C.t)}</b></button>`
          :`<button class="ccard pxc lock" data-rarity="${C.r}" style="--rc:#77747d" data-act="cardinfo" data-v="${id}" aria-label="Uncollected card">${cardArtHTML(C,true)}<i class="rr">${C.r}</i><span class="tstar">${"★".repeat(R.s)}</span><b>???</b></button>`;}).join("")}</div>`).join("")}<div class="center"><button class="btn sm" data-act="albtog">${UI.albAll?"Hide cards not yet collected":"Show cards not yet collected (hints)"}</button></div>`;}
@@ -9844,7 +9938,8 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
        return `<div class="fprep3"><h4>Open-rules counter · pick 1</h4>${Object.entries(RG_FPREP).map(([k,P])=>`<button class="btn ${b.gprep===k?"gold":""}" data-act="rgfp" data-v="${k}" aria-pressed="${b.gprep===k}"><b>${esc(P.n)}</b><small>${esc(P.d)}</small></button>`).join("")}</div>`;})()}
      <div class="ctrl">${me.injury?`<button class="btn" data-act="withdraw">Withdraw</button>`:""}${b.region&&b.region.nlfinal?`<button class="btn" data-act="rgfswap">Swap fighter</button>`:""}<button class="btn primary big" data-act="fstart" ${b.region&&b.region.nlfinal&&!b.gprep?"disabled":""}>${b.region&&b.region.nlfinal&&!b.gprep?"Pick a counter plan first":"Fight! ▸"}</button></div></div>`;}
   else{const cap=U.caption;
-    mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}"><canvas id="fstage" width="960" height="540" aria-label="Boxing ring"></canvas>${roundBanner(U,F)}
+    const xfx=typeof xmasWear==="function"&&[G.F[U.b.a],G.F[U.b.b]].some(x=>xmasWear(x)); /* v1.91.288: snow + fireworks over the ring when a Santa outfit is in the fight */
+    mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}${xfx?" xmasfx":""}"${xfx?` style="--xt:-${(performance.now()/1000%12).toFixed(2)}s"`:""}><canvas id="fstage" width="960" height="540" aria-label="Boxing ring"></canvas>${roundBanner(U,F)}
       <div class="rnd">${F.round?`Round ${F.round}/${F.rounds}`:""}</div><div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">R${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}" aria-live="polite">${cap?esc(cap.text):"…"}</div>`}</div>
@@ -10176,6 +10271,7 @@ const ACT={
   cardhint:d=>{const C=CARDS[d.v];if(C)toast(C.g?"This card comes from the gacha":`How to get it: ${C.hint||"keep following the story"}`);},
   petren:d=>{UI.modal={type:"petname",i:+d.v};render();setTimeout(()=>{const el=document.getElementById("petname");if(el){el.focus();el.select();}},60);},
   gacha:()=>{const r=gachaPull(G);if(!r)return;if(CARDS[r.id]&&CARDS[r.id].r==="SSR")setTimeout(()=>buzz([60,50,60,50,200]),1400);AU.sfx&&AU.sfx(CARDS[r.id].r==="SSR"||CARDS[r.id].r==="SR"?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
+  albf:d=>{UI.albF=d.v;render();},
   album:()=>{const from=UI.modal&&UI.modal.type;if(from!=="card"&&from!=="gbox")UI.albY=0;UI.modal={type:"album"};render();albRestore();},
   waipick:d=>{const R=runWaiKhru(G,d.v);if(!R)return;save();UI.wkSkip=false;UI.wkT0=performance.now();UI.modal={type:"waikhru",ph:"rite"};AU.sfx&&AU.sfx("bell");render();},
   waiskip:()=>{UI.wkSkip=true;document.querySelectorAll(".wkrow,.wkgo").forEach(e=>e.classList.add("now"));},
@@ -10257,11 +10353,16 @@ const ACT={
   closeModal:()=>{const m=UI.modal;if(m&&m.type==="winpop"){ACT.winpopgo();return;} /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
   trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name} now uses the hidden power "${t.name}"`);},
-  gopen:d=>{GB.box=d.v==="loy"?"loy":"n";if(GB.box==="loy"&&!loyFest()){toast(loySoon()?"The Loy Krathong gacha opens Nov 18 at 00:00":"The Loy Krathong machine is closed. See you next festival!");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
+  gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"The Christmas box opens at noon on 4 Dec":"The Christmas box is closed. See you next year");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?"The Loy Krathong gacha opens Nov 18 at 00:00":"The Loy Krathong machine is closed. See you next festival!");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
   gpull:()=>{if(GB.st)return;const cost=gbCost();if((G.dust||0)<cost){AU.sfx("ui");toast(`Not enough stardust. You need ${cost}✦ · earn it by winning fights, getting new cards and breaking down spares`);return;}
-    const r=GB.box==="loy"?loyPull(G):gachaPull(G);if(!r)return;save();const rr=CARDS[r.id].r;
+    const r=GB.box==="loy"?loyPull(G):GB.box==="xmas"?xmasPull(G):gachaPull(G);if(!r)return;save();const rr=CARDS[r.id].r;
     GB.st={res:r,id:r.id,r:rr,T:gbTimeline(rr),t0:performance.now(),fired:{},upg:rr==="SSR"&&Math.random()<.5};GB.ps=[];UI.gq=false;
     if(RM&&RM.matches)GB.st.t0-=GB.st.T.card;render();},
+  gpull10:()=>{if(GB.st)return;const base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,need=base*Math.max(0,10-Math.min(free,10));
+    if((G.dust||0)<need){AU.sfx("ui");toast(`Not enough stardust. You need ${need}✦`);return;}const fn=GB.box==="loy"?loyPull:GB.box==="xmas"?xmasPull:gachaPull,L=[];
+    for(let i=0;i<10;i++){const r=fn(G);if(!r)break;L.push(r);}if(!L.length)return;save();const RO={N:0,R:1,SR:2,SSR:3};const best=L.reduce((a,b)=>RO[CARDS[b.id].r]>RO[CARDS[a.id].r]?b:a);const rr=CARDS[best.id].r;
+    const T0=gbTimeline(rr),T={};for(const k in T0)T[k]=Math.round(T0[k]*.5); /* usability: a 10-pull plays at double speed */
+    GB.st={res:best,id:best.id,r:rr,T,t0:performance.now(),fired:{},upg:false,multi:L};GB.ps=[];UI.gq=false;if(RM&&RM.matches)GB.st.t0-=GB.st.T.card;render();},
   gskip:()=>{const s=GB.st;if(!s||s.shown||UI.gq)return;const now=performance.now(),t=now-s.t0;if(s.T.cut&&t<s.T.cut)s.t0=now-s.T.cut;else s.t0=now-s.T.card;},
   gok:()=>{GB.st=null;GB.ps=[];render();},
   gboxq:()=>{UI.gq=!UI.gq;render();},
@@ -10616,9 +10717,9 @@ let MAILN=0;
 function addMail(G,m){G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
 /* v1.91.165 (Man): a daily/weekly event letter whose fight can no longer be taken (played today, or the event window has closed) settles as done — no blinking frame, no red dot, no badge */
 function evSettle(m){if(m&&!m.done&&m.kind==="event"&&((m.ev==="tuy"&&typeof tuyReady==="function"&&!tuyReady(G))||(m.ev==="thief"&&typeof thiefReady==="function"&&!thiefReady(G))))m.done=true;return m;}
-const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="dress"||m.ev==="qshow")));
+const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
 /* v1.91.32: the player may delete letters — never an event invitation, and only once a letter no longer waits on an answer */
-function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&m.ev==="loy")return "event";if(m.bk&&!m.done)return "event";if(m.lg)return "event";if(m.done||m.expired)return "";if(mailOpen(m))return "act";
+function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="loy"||m.ev==="xmas"))return "event";if(m.bk&&!m.done)return "event";if(m.lg)return "event";if(m.done||m.expired)return "";if(mailOpen(m))return "act";
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
   if(m.kind==="loan")return typeof loanOk==="function"&&loanOk(G)?"act":"";if(m.kind==="job"||m.kind==="event")return "act";return "";}
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
@@ -10844,7 +10945,7 @@ function questExtra(done,rng){if(!G||G.ended)return false;G.gang=G.gang||{st:0,n
 
 // ---------- modals ----------
 /* v1.89.24: the Loy Krathong invitation glows green until it is read and the gauntlet has been played once */
-function loyMailHot(m){evSettle(m);if(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="dress"||m.ev==="qshow"))return !m.done&&!m.expired;return m.kind==="event"&&m.ev==="loy";} /* v1.90.4: the Loy invitation always glows green so it is easy to find again */
+function loyMailHot(m){evSettle(m);if(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow"))return !m.done&&!m.expired;if(m.kind==="event"&&m.ev==="xmas")return typeof xmasHot==="function"&&xmasHot(G);return m.kind==="event"&&m.ev==="loy";} /* v1.90.4: the Loy invitation always glows green so it is easy to find again */
 /* v1.91.72 (Man): Naka League letters are green with a blinking green frame, regional letters have a blinking blue frame, the black card is black with a blinking red frame */
 function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไม่มีชื่อผู้ส่ง|no sender/i.test(f))return "black";if(/นาคา|Naka|ไม่ลงชื่อ|Unsigned/i.test(f))return "naka";if(/แชมป์ภาค|regional champ/i.test(f))return "region";return "";}
 function mailListHTML(){const L=G.mail||[];
@@ -11998,7 +12099,7 @@ Object.assign(CARDS,{
   {n:"coach",t:"In Grandpa Chai's day the camp sold ten shirts a year… today we sold them in five minutes. The world really has changed."}]}});
 
 /* ===== v1.80: redeem codes + the Loy Krathong event (a floating-market gauntlet against the helmet gang) ===== */
-const REDEEM={"U0lSSUNIQUky":{k:"gate"},"TE9ZS1JBVEhPTkc2OQ==":{k:"loy",from:"2026-11-18",to:"2026-12-07"}};
+const REDEEM={"U0lSSUNIQUky":{k:"gate"},"U0lSSUNIQUlYTUFT":{k:"xmas"},"WE1BU01PRTY5":{k:"xmas"},"TE9ZS1JBVEhPTkc2OQ==":{k:"loy",from:"2026-11-18",to:"2026-12-07"}};
 function evTest(){try{return !/github\.io$/.test(location.hostname)||/evtest/.test(location.hash)||localStorage.getItem("mtm-evtest")==="1";}catch(e){return false;}}
 function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 const LOY_LADDER=["gang1","gang1","gang2","gang2","gang3","gang3","gang4","gang6","gang5"];
@@ -12023,6 +12124,7 @@ function kruRedeem(v){const w=kruWeek();for(const wk of [w,w-1])for(const tier o
 function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v)return;let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
   if(!R&&kruRedeem(v))return;
   if(!R){AU.sfx("miss");toast("Code not found. Check the spelling and try again");return;}
+  if(R.k==="xmas"){if(typeof xmasRedeem==="function")xmasRedeem();return;}
   if(R.k==="gate"){G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}save();AU.sfx("level");toast("Year 2 unlocked!");return;}
   if(R.k==="loy"){const t=todayStr();if(!evTest()){if(t<R.from){toast("This code opens on Nov 18. Watch the page and Discord for the announcement");return;}/* v1.89.19: the Loy Krathong code stays redeemable after the festival (only the gacha machine is seasonal) */}
     if(loyOf(G)){toast("This save already used that code. Find the invitation in your mailbox");return;}
@@ -12046,7 +12148,7 @@ function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||""
    :m.ev==="poach"?[["keep",`Keep him with a +30% raise (${fmt(s?Math.round(staffWage(G,m.sk)*.3/100)*100:0)}/wk)`],["let",`Let him go, get back ${fmt(m.amt)}`]]
    :[["help","Help them (fatigue +4 · rep +1 · a friendly camp)"],["no","Refuse"]];
   return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${((k==="promo"||k==="physio"||k==="ads")&&G.cash<m.cost)||(m.ev==="host"&&HOST[k]&&G.cash<HOST[k].c)?"disabled":""}>${t}</button>`).join("")}</div>`;}
-function evMailAct(m){loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
+function evMailAct(m){if(m.ev==="xmas"||m.ev==="xtum")return typeof xmasMailAct==="function"?xmasMailAct(m):"";loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
     return has?(f.camp==="player"?`<p class="meta center">Dress received</p><button class="btn" data-act="loydresswear" data-v="${f.id}">${f.outfit==="loy"?"Wearing":`Dress ${esc(f.name)}`}</button>`:`<p class="meta center">Dress received · can be worn once ${esc(f.name)} joins the camp</p>`)
       :`<button class="btn primary" data-act="loydress1" data-v="${m.id}">Claim Thai dress: ${esc(f.name)}</button>`;}
   if(m.ev==="tuy"){const L=loyOf(G);return m.done||!L||!tuyReady(G)?`<p class="meta center">Tuy caught</p>`:m.expired?"":`<button class="btn primary" data-act="tuy">Go catch Tuy</button>`;}
@@ -14644,7 +14746,7 @@ const QS_AUDC=["You heard it loud and clear — expert opinion from the front ro
 // hints lottery numbers and keeps the fighters healthy. A mor phi can be hired as an expensive, unreliable shortcut.
 // Light comedy on purpose: at most one ghost-fever at a time, haunts several weeks apart, a skip option that never forces a fight.
 (()=>{
-const GH_MAX=100,GH_DECAY=3,GH_CD=4;
+const GH_MAX=100,GH_DECAY=1,GH_HOLD=50,GH_CD=4;
 const ghSt=G=>{if(!G.gh)G.gh={merit:40,on:0,stage:0,last:-99,haunts:0,wins:0,shrine:0,shrineOK:0,calm:0,mw:-1};return G.gh;};
 const ghAdd=(G,n)=>{const S=ghSt(G);S.merit=clamp(Math.round(S.merit+n),0,GH_MAX);S.mw=gameWeek(G);return S.merit;};
 const ghWk=(d,m)=>dateWeek(d,m);
@@ -14730,7 +14832,7 @@ const GH_MERIT_ACTS={merit:6,waikhru:10};
   return h.replace("</h2>",`</h2><div class="ghbar" title="Camp merit"><span>🪷 Camp merit</span><i><b style="width: ${m}%"></b></i><em>${m} · ${lab}</em></div>`);};}
 
 /* ---------- Tani wakes up ---------- */
-const ghReady=G=>{try{return G.week>=6&&roster(G).length>=4&&students(G)>=30&&facTotal(G)>=8;}catch(e){return false;}};
+const ghReady=G=>{try{return G.week>=6&&roster(G).length>=4&&students(G)>=15&&facTotal(G)>=8;}catch(e){return false;}};
 EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).on&&ghReady(G),steps:[
  N("Sirichai camp is busier than ever: rooms full, kids kicking pads in the course yard every evening. And the banana grove behind camp… gets kicked every day too"),
  C("Kicking banana trees, that's the real thing! When Kru was a kid there were no heavy bags — Kru kicked banana trees till his shins were like wood"),
@@ -14756,7 +14858,7 @@ EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).o
 
 /* ---------- weekly: merit drifts down, the shrine looks after the fighters, story beats unlock ---------- */
 function ghWeekly(G){const S=ghSt(G);if(!S.on&&G.seen&&G.seen.gh_wake){S.on=1;S.wakeAbs=gameWeek(G);S.last=gameWeek(G);}if(!S.on)return;
-  if(gameWeek(G)-(S.mw??-99)>1)S.merit=clamp(S.merit-GH_DECAY,0,GH_MAX); /* no merit made last week: it runs down */
+  if(gameWeek(G)-(S.mw??-99)>1&&S.merit<GH_HOLD&&!(S.shrine&&(S.slv||1)>=4))S.merit=clamp(S.merit-GH_DECAY,0,GH_MAX); /* v1.91.29x (Man): merit at 50+ holds; below that it runs down by 1 a week (was 3 at any level) */
   if(S.merit>=45&&S.stage<1&&S.haunts>=1)S.stage=1;if(S.merit>=60&&S.stage<2&&S.haunts>=2)S.stage=2;
   if(!S.shrineOK&&S.merit>=60&&gameWeek(G)-(S.wakeAbs||0)>=6)S.shrineOK=1;
   if(S.shrine){for(const f of roster(G))f.fatigue=clamp(f.fatigue-(S.merit>=40?2:1),0,100);}
@@ -15242,7 +15344,7 @@ function ghGoal(G){const S=ghSt(G),y=ghYear(G);if(!S.on)return "";
   if(!S.f3)return "Year three: grow close to Nang Tani, float a krathong together, and get ready for the challenge after Lent";
   return "Keep camp merit at 25 or above — or her shrine gathers dust and Nang Tani sulks";}
 const GH_HELP=G=>{const S=ghSt(G);return [N("🪷 What is camp merit?"),
-  N(`Camp merit now ${S.merit}/100 · shown on the home screen (camp-activity button) and on the camp-activity list. Any week without merit-making, it drops by 3`),
+  N(`Camp merit now ${S.merit}/100 · Shown on the home screen (Camp activity button) and above the camp activity list. Merit at 50 or more holds steady; below 50 it drops by 1 in any week without a merit activity`),
   N("High merit: fewer, weaker ghosts and fewer fevers · merit 60+: you command the corner in dream fights · below 25: frequent, stronger ghosts and longer fevers"),
   N("Make merit through \"Camp activities\" (one a week): morning alms +6 · wai kru +10 · shrine offering +4 · pha pa +12 (every 6 weeks) · big merit meal +16 · summer ordination +24 (April) · kathin +30 (after Lent)"),
   N("During Buddhist Lent (late July–late October) Luang Pho stays in the temple and the other ghosts come out often."),
@@ -15297,7 +15399,115 @@ Object.assign(ACT,{ghgift:()=>{UI.modal=null;ghGift();}});
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const S=G&&G.gh;if(!S||!S.shrine)return h;const used=S.giftW===gameWeek(G);
   return h.replace(/(data-act="ghtalk"[^>]*>[^<]*<\/button>)/,`$1<button class="btn sm" data-act="ghgift" ${used?"disabled":""}>${used?"Offered this week":"Make an offering"}</button>`).replace(/(ความสนิท|closeness) (\d+)\/100/,(a,w,n)=>w+" "+n+"/"+(+n>ghCapY(G)?100:ghCapY(G)));}catch(e){return h;}};}
 
-try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap};}catch(e){}
+/* ================= Phase 6 (Man, 3 Dec 2026): the shrine grows with money, Tani gets her own skills, a ritual corner, and ghosts come in waves =================
+   - shrine Lv.1–5 (money): Tani a little stronger each level, more rituals per fight, small camp perks
+   - Tani's skills: points from closeness (every 10 = 1), three branches, used whenever she fights a ghost
+   - in her fights the break is a ritual at the shrine (incense, khanom tom, red soda, chanting, sacred thread) — one a break, as many a fight as the shrine level
+   - with the shrine up, the Lent ghosts no longer haunt one by one: they come as a wave every ~11 weeks (every ~4 in Lent) and Tani fights them back to back */
+const W4=["punch","kick","knee","elbow"];
+const GH_SLV=[null,
+ {n:"Small teak shrine",c:0,d:"Nang Tani fights ghosts for the camp · 1 rite per fight (incense · khanom tom)"},
+ {n:"Shrine with a wooden porch and courtyard",c:40000,d:"Nang Tani stronger · 2 rites per fight · Unlocks the red soda offering"},
+ {n:"Two-storey shrine with a bamboo fence round the grove",c:90000,d:"Nang Tani stronger again · 3 rites per fight · Unlocks chanting · Fighters recover from fatigue faster"},
+ {n:"Carved banana-leaf shrine with seven-colour silks",c:160000,d:"Nang Tani stronger again · 4 rites per fight · Unlocks the sacred thread · Camp merit never drops"},
+ {n:"A beautiful Thai-house shrine whose flowers never wilt",c:250000,d:"Nang Tani at full power · 5 rites per fight · Ghost-raid rewards +50%"}];
+const GH_SLV_UP=[null,null,
+ ["A new porch! …Now I can swing my legs and don't have to sit on anyone's chest.","smile"],
+ ["Two floors! I sleep upstairs, guests downstairs… no ghost guests, though.","angry_smile"],
+ ["Banana-leaf carvings… prettier than my real stalks. Hmph, I'm not jealous.","shy"],
+ ["A whole Thai house… you really are crazy. I'll guard this camp for a hundred years.","smile"]];
+const ghSlv=G=>{const S=ghSt(G);return S.shrine?clamp(S.slv||1,1,5):0;};
+/* --- Tani's own skills --- */
+const GH_TREE=[
+ {k:"leaf1",b:0,c:1,n:"Banana-stalk lash",d:"Kick power +6% · Kick accuracy +2%",fx:{dmg:{kick:.06},hit:{kick:.02}}},
+ {k:"leaf2",b:0,c:1,pre:"leaf1",n:"Banana-leaf wrap",d:"Evasion +2.5% · Starting HP +6",fx:{evade:.025},hp:6},
+ {k:"leaf3",b:0,c:2,pre:"leaf2",n:"Banana grove around the ring",d:"All weapons +5% power, +1% accuracy",fx:{dmg:{punch:.05,kick:.05,knee:.05,elbow:.05},hit:{punch:.01,kick:.01,knee:.01,elbow:.01}}},
+ {k:"dew1",b:1,c:1,n:"Morning dew",d:"Recovers stamina during exchanges",fx:{regen:.1}},
+ {k:"dew2",b:1,c:1,pre:"dew1",n:"Cool breath of banana leaves",d:"Incense and khanom tom rites are 50% stronger",rit:1.5},
+ {k:"dew3",b:1,c:2,pre:"dew2",n:"Call the field's dew",d:"Starting HP +10 · 1 extra rite per fight",hp:10,ch:1},
+ {k:"ex1",b:2,c:1,n:"Sacred thread on her wrist",d:"Ghosts dodge 3% less",gfx:{evade:-.03}},
+ {k:"ex2",b:2,c:1,pre:"ex1",n:"Knows what ghosts fear",d:"Ghost accuracy −2.5%",gfx:{hit:-.025}},
+ {k:"ex3",b:2,c:2,pre:"ex2",n:"Luang Pho's warding spell",d:"Ghosts hit 6% softer",gfx:{dmg:-.06}}];
+const GH_BR=["🍃 Banana · attack","💧 Dew · recovery","🧵 Exorcism · counters"];
+const ghTkPts=G=>Math.floor((ghSt(G).tb||0)/10),ghTkSpent=G=>GH_TREE.reduce((s,n)=>s+((ghSt(G).tk||{})[n.k]?n.c:0),0);
+const ghTk=G=>{const S=ghSt(G),T=S.tk||{},o={fx:{hit:{},dmg:{},evade:0,regen:0},g:{hit:0,dmg:0,evade:0},hp:0,ch:0,rit:1};
+  for(const n of GH_TREE){if(!T[n.k])continue;if(n.fx)for(const x in n.fx){if(typeof n.fx[x]==="object")for(const w in n.fx[x])o.fx[x][w]=(o.fx[x][w]||0)+n.fx[x][w];else o.fx[x]+=n.fx[x];}
+    if(n.gfx)for(const x in n.gfx)o.g[x]+=n.gfx[x];o.hp+=n.hp||0;o.ch+=n.ch||0;if(n.rit)o.rit=n.rit;}return o;};
+/* Tani's strength: the shrine level and the camp's merit add to what she already had */
+{const _a=ghAlly;ghAlly=function(G,f){const S=ghSt(G),lv=ghSlv(G),aura=S.merit>=70?.4:S.merit>=45?.2:S.merit<25?-.4:0,up=Math.max(0,lv-1)*.25+aura;const id=_a(G,f),o=G.F[id];
+  if(up)for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+up,3,19.8);const T=ghTk(G);o.pfx=T.fx;o.hpX=T.hp;o.lvl=clamp(Math.round(ovr(o.a)-6),1,10);return id;};}
+/* her exorcism branch works on the ghost across the ring */
+{const _n=newFight;newFight=function(fa,fb,o){const F=_n(fa,fb,o);try{if(F.A.f.id==="q_tani_ally"&&F.B.f.grp==="ghost"&&typeof G!=="undefined"&&G&&G.gh){const g=ghTk(G).g;
+  for(const w of W4){F.B.sk.hit[w]=(F.B.sk.hit[w]||0)+g.hit;F.B.sk.dmg[w]=(F.B.sk.dmg[w]||0)+g.dmg;}F.B.sk.evade+=g.evade;}}catch(e){}return F;};}
+/* --- the ritual corner --- */
+const GH_RIT=[
+ {k:"incense",lv:1,n:"Incense",ic:"🕯️",d:"Nang Tani recovers stamina",t:"The smell of incense… I'm not tired anymore.",fx:(F,m)=>{staAddPts(F.A,22*m);}},
+ {k:"tom",lv:1,n:"Khanom tom",ic:"🍡",d:"Nang Tani recovers HP",t:"Khanom tom! Just sweet enough. I could go ten more rounds.",fx:(F,m)=>{F.A.hp=clamp(F.A.hp+Math.round(12*m),0,Math.max(100,F.A.hp0||100));}},
+ {k:"red",lv:2,n:"Red soda",ic:"🥤",d:"Nang Tani hits harder for the rest of the fight",t:"Ice-cold red soda! Now I'm hitting for real.",fx:F=>{for(const w of W4)F.A.sk.dmg[w]=(F.A.sk.dmg[w]||0)+.12;}},
+ {k:"chant",lv:3,n:"Chant",ic:"📿",d:"The ghost misses more for the rest of the fight",t:"Hear that chanting? That ghost's ears must be ringing.",fx:F=>{for(const w of W4)F.B.sk.hit[w]=(F.B.sk.hit[w]||0)-.06;}},
+ {k:"thread",lv:4,n:"Sacred thread",ic:"🧵",d:"The ghost dodges less and loses stamina",t:"The sacred thread rings the stage now. You can't run from me!",fx:F=>{F.B.sk.evade-=.08;staAddPts(F.B,-15);}}];
+const ghRitLeft=F=>{const R=F.rit||{used:[]};return ghSlv(G)+ghTk(G).ch-R.used.length;};
+{const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream||!F||F.A.f.id!=="q_tani_ally"||typeof G==="undefined"||!G||!ghSlv(G))return _c(F);
+  if(U.care&&!U.care.done){U.care.mode="off";U.care.done=true;U.care.q=0;}
+  const R=F.rit||(F.rit={used:[],r:-1,now:null});if(R.r!==F.round)R.now=null;const h=_c(F),lv=ghSlv(G),left=ghRitLeft(F),cur=R.now&&GH_RIT.find(r=>r.k===R.now);
+  const btns=GH_RIT.map(r=>{const lock=lv<r.lv,used=R.used.includes(r.k);return `<button data-act="ghrit" data-v="${r.k}" ${lock||used||left<=0||R.now?"disabled":""} class="${R.now===r.k?"picked":""}"><span>${r.ic}</span><small>${lock?`🔒 Shrine Lv.${r.lv}`:r.n}</small></button>`;}).join("");
+  const blk=`<div class="care ghrit"><div class="need"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>${cur?`${cur.n} done · ${cur.d}`:left>0?`Shrine rites, one per break · ${left} left this fight`:"All rites used this fight"}</span></div><div class="carebtns five">${btns}</div></div>`;
+  return h.includes('<div class="ohead">')?h.replace('<div class="ohead">',blk+'<div class="ohead">'):h.replace('<div class="opts">',blk+'<div class="opts">');};}
+Object.assign(ACT,{ghrit:d=>{const U=UI.fight,F=U&&U.F;if(!F||!F.rit||F.rit.now||ghRitLeft(F)<=0)return;const r=GH_RIT.find(x=>x.k===d.v);if(!r||ghSlv(G)<r.lv||F.rit.used.includes(r.k))return;
+  r.fx(F,r.lv===1?ghTk(G).rit:1);F.rit.used.push(r.k);F.rit.now=r.k;F.rit.r=F.round;U.caption={text:`${TANI}: “${r.t}”`,side:"A"};try{AU.sfx("level");}catch(e){}render();}});
+/* --- the shrine panel: level, upgrade, Tani's skills --- */
+function ghShrineHTML(){const S=ghSt(G),lv=ghSlv(G),L=GH_SLV[lv],nx=GH_SLV[lv+1],pts=ghTkPts(G),sp=ghTkSpent(G),T=S.tk||{};
+  const node=n=>{const on=!!T[n.k],ok=!n.pre||T[n.pre],can=!on&&ok&&pts-sp>=n.c;return `<button class="ghnode ${on?"on":""}" data-act="ghtk" data-v="${n.k}" ${can?"":"disabled"}><b>${n.n}</b><small>${n.d}</small><i>${on?"✓ Learned":`${n.c} pts`}</i></button>`;};
+  const wk=S.wvAbs!=null?Math.max(0,ghWaveGap(G)-(gameWeek(G)-S.wvAbs)):null;
+  return `<h2>🏮 Nang Tani's Shrine</h2>
+  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>Shrine Lv.${lv}/5 · 💚 Closeness ${S.tb||0} · 🪷 Camp merit ${S.merit}</small><small>${L.d}</small></div></div>
+  ${nx?`<div class="ghup"><div><b>Next: ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>Upgrade ${fmt(nx.c)}</button></div>`:`<p class="meta">The shrine is fully upgraded</p>`}
+  <h3>Nang Tani's skills · Points left ${pts-sp}/${pts}</h3><p class="meta">Points come from closeness (1 per 10) · They work whenever Nang Tani fights a ghost · The higher the shrine, the stronger she gets on her own</p>
+  <div class="ghtree">${GH_BR.map((b,i)=>`<div class="ghbr"><h4>${b}</h4>${GH_TREE.filter(n=>n.b===i).map(node).join("")}</div>`).join("")}</div>
+  ${wk!=null?`<p class="meta">👻 Next ghost raid in about ${wk} weeks ${ghIn(G,GH_LENT())?" (more often during Lent)":""} · Cleared ${S.wvWin||0} raids</p>`:`<p class="meta">👻 During Buddhist Lent the ghosts raid more often, and Nang Tani fights several in a row</p>`}
+  ${sp?`<div class="center endbtns"><button class="btn ghost" data-act="ghtkreset">Refund all points</button></div>`:""}`;}
+Object.assign(ACT,{
+ ghshrine:()=>{if(!ghSlv(G))return;UI.modal={type:"ghshrine"};render();},
+ ghtk:d=>{const S=ghSt(G),n=GH_TREE.find(x=>x.k===d.v);if(!n)return;S.tk=S.tk||{};if(S.tk[n.k]||(n.pre&&!S.tk[n.pre])||ghTkPts(G)-ghTkSpent(G)<n.c)return;S.tk[n.k]=1;try{AU.sfx("level");}catch(e){}save();render();},
+ ghtkreset:()=>{ghSt(G).tk={};save();render();},
+ ghslvup:()=>{const S=ghSt(G),lv=ghSlv(G),nx=GH_SLV[lv+1];if(!nx||G.cash<nx.c)return;G.cash-=nx.c;S.slv=lv+1;save();UI.modal=null;const L=GH_SLV_UP[lv+1];
+   playScene([N(`The carpenters work on the shrine all week · ${nx.n}`),TN(L[0],L[1]),N(`🏮 Shrine Lv.${lv+1} · ${nx.d}`)],()=>{UI.modal={type:"ghshrine"};render();},{bg:"camp_night",look:"casual"});}});
+{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{if(!G||!ghSlv(G))return h;return h.replace(/(<button class="btn sm primary" data-act="ghtalk")/,`<button class="btn sm gold" data-act="ghshrine">🏮 Shrine Lv.${ghSlv(G)}</button>$1`);}catch(e){return h;}};}
+/* --- camp perks of the higher shrine --- */
+{const _w=ghWeekly;ghWeekly=function(G){_w(G);const S=ghSt(G);if(!S.on||!S.shrine)return;if(ghSlv(G)>=3)for(const f of roster(G))f.fatigue=clamp(f.fatigue-1,0,100);};}
+/* --- ghost waves --- */
+const ghWaveGap=G=>ghIn(G,GH_LENT())?4:11;
+const ghWaveDue=G=>{const S=ghSt(G);if(!S.on||!S.shrine||S.sulk===1||S.pendShrine)return false;const w=gameWeek(G);if(w-S.shrine<3)return false;return w-(S.wvAbs??S.shrine)>=ghWaveGap(G);};
+{const _o=ghOtherDue;ghOtherDue=function(G,rng){const S=ghSt(G);if(S.shrine&&S.sulk!==1)return null;return _o(G,rng);};} /* with the shrine up, the Lent ghosts come as waves */
+const GH_WV_IN=[["2 a.m. Green light flickers at the shrine three times. You open your eyes in a dream — Nang Tani is waiting on the banana-tree ring.","Wake up! They've come in a whole parade tonight. Help me with the rites in my corner."],
+ ["A moonless night. A cold wind blows through the banana grove though every door is shut. In the dream, the shrine bell won't stop ringing.","Uninvited guests are knocking at your camp's door… I'll chase them off one at a time. Hold that incense steady."],
+ ["Three dogs next to the camp howl at once, then fall dead silent. In the dream you stand by the shrine and see shadows lined up at the edge of the field.","Hmph… what a crowd. Did you think this camp has no guardian spirit? Come on! I'm ready."]];
+const GH_WV_NEXT=["Next one! Pass me some khanom tom, I'm hungry.","Not done yet… another one's waiting with its arms crossed.","I can still go! Cheer louder!"];
+const GH_WV_WIN=["That's the whole parade! Go tell your friends — this camp has me guarding it.","Hee hee hee, I won all night! Bring me two bottles of red soda tomorrow.","The kids are sleeping soundly now… you go to bed too. I'll keep watch."];
+const GH_WV_LOSE=["One got past me… it slipped off to haunt one of your kids. I'm sorry.","I wasn't strong enough tonight… upgrade my shrine, or make more merit. I'll come back stronger."];
+function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=>ovr(b.a)-ovr(a.a)),ref=R[0];S.wvAbs=gameWeek(G);save();if(!ref){done();return;}
+  const lent=ghIn(G,GH_LENT()),n=lent?3:2,pool=GH_OTHER.slice().sort(()=>Math.random()-.5),kinds=pool.slice(0,n),wv=S.wvN=(S.wvN||0)+1;
+  const I=GH_WV_IN[wv%GH_WV_IN.length],W={k:0,hp:100,sta:100,beat:0,live:1};
+  const intro=[N(I[0]),TN(I[1],"angry_smile"),N(`👻 Ghost raid × ${n}${lent?" (Buddhist Lent)":""}: ${kinds.map(k=>GH_NAME[k]).join(" → ")} · Nang Tani fights them back to back; HP and stamina don't fully refill in between`),
+   ...(ghSlv(G)?[N(`🏮 Shrine Lv.${ghSlv(G)}: rites between rounds × ${ghSlv(G)+ghTk(G).ch} per ghost`)]:[]),
+   {choice:[{t:"Stand by Nang Tani and perform rites in her corner (dream fight)",fx:()=>{W.live=1;}},{t:"Let Nang Tani handle it (auto result)",fx:()=>{W.live=0;},then:[N("You sit lighting incense at the shrine, listening to the thuds of the dream far away…")]}]}];
+  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"Ringleader · ":"")+GH_NAME[kinds[k]];return qid;};
+  const end=()=>{const S2=ghSt(G),all=W.beat===n,boost=ghSlv(G)>=5?1.5:1,cash=Math.round((W.beat*1500+(all?3000:0))*boost);G.cash+=cash;S2.tb=clamp((S2.tb||0)+W.beat*2+(all?3:0),0,ghCap(G));S2.merit=clamp(S2.merit+W.beat*2-(all?0:3),0,GH_MAX);if(all)S2.wvWin=(S2.wvWin||0)+1;
+    let sick=null;if(!all&&!S2.sick&&((S2.fy&&S2.fy[G.season||1])||0)<GH_FEVER_MAX){const P=roster(G).filter(f=>!f.injury);sick=P[Math.floor(Math.random()*P.length)];if(sick){S2.fy=S2.fy||{};S2.fy[G.season||1]=(S2.fy[G.season||1]||0)+1;sick.injury=Math.max(sick.injury||0,1);S2.sick=sick.id;G.log.push(`${sick.name} caught a fever after the ghost raid · 1 week off training`);}}
+    save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 Ghosts beaten: ${W.beat}/${n} · ฿${cash.toLocaleString()} · 💚 Closeness +${W.beat*2+(all?3:0)}${all?"":" · 🪷 Camp merit −3"}`),GMOFF(),MORNING(),
+      sick?(GH_ENTER[sick.id]?GL(sick.id,"sad",`Achoo… last night I dreamed of a ${GH_NAME[kinds[W.beat]]||"the ghost"} standing at the foot of my bed, and I woke up with a fever`):N(`${sick.name} has a fever and needs a week off`)):(all?C("Best night's sleep I've had all year… but why is every khanom tom at the shrine gone?"):N("The whole camp wakes up quietly. Nobody mentions last night's dream."))],done,{bg:"dream",look:"casual"});};
+  const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"dream",rounds,ev:1,dream:1,ctrl:ghCtrl(G,1),waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_dream.webp"};ghCtrlToast(bk);
+    try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
+  ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
+{const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
+{const _g=ghGoal;ghGoal=function(G){const S=ghSt(G),g=_g(G);return S.shrine&&S.sulk!==1?`${g} · Upgrade the shrine and Nang Tani's skills from her card (People tab)`:g;};}
+
+/* Man (3 Dec 2026): Tani's card always sits last in the People tab, even if a later module adds people — this wrapper goes on after every file has loaded */
+setTimeout(()=>{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const m=h.match(/<div class="pcard ghcard">[\s\S]*?<\/div>[\s\S]*?<\/div>/);if(!m)return h;const rest=h.slice(0,m.index)+h.slice(m.index+m[0].length);return rest+m[0];}catch(e){return h;}};},0);
+try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();
 
 // ================= MUAY THAI MOE — camp pets, deeper (v1.91.144, Man) =================
@@ -17299,13 +17509,771 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
       playScene([{n:t.id,f:"happy",l:"casual",t:t.t},{n:"nar",t:"🎁 A treat from the girls: whole camp fatigue −8 · morale +3"}],()=>{UI.giftMsg=`⏱ ${T.min} min: treat received. Whole camp fatigue −8 · morale +3`;UI.modal={type:"dgift"};render();},{bg:"camp",look:"casual"});return;}
     UI.giftMsg=`⏱ ${T.min} min: ${msg}`;save();render();}});
 
+// ================= MUAY THAI MOE — Christmas event 2026 "ซานต้าค่ายศิริชัย" =================
+/* v1.91.288 (Man): a Christmas event like Loy Krathong — a code brings a letter from the village school; the camp plays Santa
+   for the kids' party (story scenes in the Christmas outfits), a gift-handing mini-game with three endings, a walk under the
+   city lights with one girl, and a seasonal gacha machine. Event and machine run 20 Dec – 4 Jan; the code works any time.
+   Cast: the five heroines + Kru Daeng in every save; Baiyok (once she is free), Pailin (once met) and Nang Tani (shrine built) join. */
+const XMAS_FEST={from:"2026-12-04",to:"2027-01-04"}; /* Man (3 Dec 2026): opens 4 Dec, the day of release; the round-up still waits for 25 Dec */
+/* Man (3 Dec 2026): the event opens at noon on 4 Dec, together with Coach Daeng's announcement */
+const xmasBeforeNoon=()=>todayStr()===XMAS_FEST.from&&new Date().getHours()<12;
+function xmasOn(){const t=todayStr();return evTest()||(t>=XMAS_FEST.from&&t<=XMAS_FEST.to&&!xmasBeforeNoon());}
+function xmasSoon(){return !evTest()&&(todayStr()<XMAS_FEST.from||xmasBeforeNoon());}
+const xmasOf=G=>G&&G.ev&&G.ev.xmas;
+const XMAS_GIRLS=["kati","mali","rin","ploy","fah"];
+/* art: <id>_xmas[_fl|_pout].webp (+ _face) — Baiyok uses npc_baiyok_xmas, Kru Daeng coach_xmas (one picture) */
+function xmasArt(id,mood){const suf=["flustered","surprised"].includes(mood)?"_fl":["pout","angry","sad"].includes(mood)?"_pout":"";
+  if(id==="coach")return "coach_xmas";if(id==="tani")return "npc_tani_xmas"; /* her N/R cards showed a missing picture in the box and album */if(id==="prod_B")return "npc_baiyok_xmas"+suf;
+  if(XMAS_GIRLS.includes(id)||id==="pailin")return id+"_xmas"+suf;return null;}
+const xmasBy=G=>typeof ybFree==="function"&&ybFree(G);
+const xmasPl=G=>!!(G.F.pailin&&G.F.pailin.met);
+const xmasTani=G=>!!(G&&G.gh&&G.gh.shrine); /* ghSt lives inside ghost.js, so read the save directly */
+/* the Christmas look in the profile once the tier-2 ending gave the outfits away */
+const xmasDressed=id=>{const L=typeof G!=="undefined"&&xmasOf(G);return !!(L&&L.dress&&(XMAS_GIRLS.includes(id)||(id==="prod_B"&&xmasBy(G))||(id==="pailin"&&xmasPl(G))));};
+
+/* ---------- code + letter ---------- */
+function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("This code opens at noon on 4 Dec · follow the page and Discord for the announcement");return;}
+  if(xmasOf(G)){toast("This save has already used this code. Check the letter in your mailbox");return;}
+  G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0};
+  addMail(G,{kind:"event",ev:"xmas",from:"Teacher Nuch · Ban Doi Hom School",title:"Could We Borrow a Camp of Santas?",
+    body:"Dear manager of Sirichai camp, every year on the 24th our school throws a Christmas party for the kids. This year our usual Santa (Uncle Chan, the caretaker) has a bad back and can't bend down to hand out presents in the suit. Forty-odd kids from Grades 1–6 have already written letters asking for presents, and the gifts donated by the villagers are all wrapped — we just need someone to hand them out. Many of the kids watch the Sirichai girls fight on community TV. If you could bring them along as Santas, the kids would be so happy. P.S. The school has a Santa suit ready, but only one in adult size"});
+  save();AU.sfx("level");toast("A letter from Ban Doi Hom School! Check your mailbox");}
+const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasOn()&&L.day!==todayStr();};
+function xmasMailAct(m){const L=xmasOf(G);if(!L)return "";const T=XMAS_TIERS[L.tier-1];
+  const play=!xmasOn()?`<p class="meta center">${xmasSoon()?"The Christmas event starts 4 Dec":"This year's Christmas party is over. Thank you for helping!"}</p>`
+    :`<button class="btn primary" data-act="evxmas" ${xmasReady(G)?"":"disabled"}>${!L.runs?"Go to Ban Doi Hom School":xmasReady(G)?"Go help hand out presents again":"All presents handed out today (come back tomorrow)"}</button>`;
+  const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
+  const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 Round up the fake Santas opens 25 Dec</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 Round up the fake Santas · Fight ${L.grun.k+1}/9 (continue)`:"🎅 Round up the fake Santas · Tha Phae Gate"}</button>`}
+    <button class="btn gold" data-act="xtumopen" ${xtumReady(G)?"":"disabled"}>${xtumReady(G)?`🦌 Catch ${xthief(L).name}`:"Reindeer caught today (come back tomorrow)"}</button></div>`:"";
+  return `${L.runs?`<p class="meta center">Best score <b class="goldt num">${L.best}</b>${T?` · ${T.n}`:""}</p>`:""}${play}${ex}
+   ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">Watch the opening again</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.tier>=3?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 See the lights in town</button>`:""}</div>`:""}`;}
+
+/* ---------- story ---------- */
+const XL=(n,f,t,l="xmas")=>({n,f,l,t});
+const XN=(t,bg)=>bg?{n:"nar",bg,t}:{n:"nar",t};
+const XC=t=>({n:"coach",l:"xmas",t});
+const XNPC=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
+function xmasGuests(G){return XMAS_GIRLS.filter(id=>!inCamp(G,id)).map(id=>G.F[id]&&G.F[id].name).filter(Boolean);}
+function xmasIntro(G){const g=xmasGuests(G);const A=[
+  XN("On the morning of 24 December a box from Ban Doi Hom School arrives at the camp. Inside: one adult Santa suit, one red hat and one fake white beard","camp_day"),
+  ...(g.length?[XN(`${g.join(" ")} heard from Auntie Taew that the Sirichai camp was playing Santa, and dropped by to help`)]:[]),
+  XL("fah","happy","Only one suit! Then we fight for it! Winner gets to be Santa!","casual"),
+  XL("rin","happy","This suit has a 120-centimetre chest. Only one person here fits it","casual"),
+  XN("Everyone turns to look at Coach Daeng at once"),
+  {n:"coach",t:"No way! I'm a Muay Thai coach, not some uncle handing out sweets!"},
+  XL("mali","happy","But Coach, Santa's big, stern-faced, white-haired… you fit every requirement~","casual"),
+  XL("kati","happy","Forty-odd kids are waiting for Santa, Coach. If nobody goes, this year's party has no Santa at all","casual"),
+  XN("Coach Daeng is silent for a long time"),
+  {n:"coach",t:"…One hour only. Anyone who posts a photo on Facebook runs ten laps of the mountain"},
+  XL("ploy","happy","…So what do we wear?","casual"),
+  XN("Auntie Taew turns up outside the camp lugging three big bags"),
+  XNPC("Auntie Taew","Wear what you've got on to the school, girls, and help Coach Daeng hand out the presents! The bags have Christmas outfits from my niece's costume rental — save them for the camp party tonight. No peeking!"),
+  XL("mali","flustered","…That bag's awfully small, Auntie, for six outfits","casual")];
+  if(xmasBy(G))A.push(XN("Baiyok has been wrapping presents in front of the camp since dawn. Auntie Taew dragged her in to help"),
+    {n:"prod_B",f:"happy",t:"I've wrapped 47 presents. Average 2 minutes 10 seconds each"},
+    {n:"prod_B",f:"flustered",t:"…Grandma never did Christmas, so I don't know what face to make. But I've written down that today is the 24th"});
+  if(xmasPl(G))A.push(XN("Vector's black van pulls up outside the camp. Pailin gets out with two cardboard crates"),
+    {n:"pailin",f:"happy",t:"Vector's sponsor donated two crates of toys. I'm just dropping them off"},
+    {n:"pailin",f:"flustered",t:"…Auntie Taew said there's a party tonight. I didn't plan to stay, Ploy. Don't look at me like that"});
+  return A;}
+/* v1.91.288 (Man): no Santa outfits in front of the kids — the girls go to the school in their own clothes (only Kru Daeng wears the school's Santa suit);
+   the Christmas outfits come out at the camp party that night (xmasParty), the city walk and the event bouts */
+function xmasOpening(after){playScene(xmasIntro(G),()=>playScene(xmasSchool(),after,{bg:"xmas_school",look:"casual"}),{bg:"camp_day",look:"casual"});}
+function xmasParty(G){const S=[XN("That night at camp, Auntie Taew sets up a moo kratha grill in the yard, fairy lights wound round every ring post","camp_night"),
+  XNPC("Auntie Taew","Right! Open the bags, girls, go change quickly, the pork's about to burn!"),
+  XN("Ten minutes later, everyone comes out in Christmas outfits"),
+  XL("fah","happy","This outfit! This red! Fah was born for this outfit!"),
+  XL("rin","flustered","It came with antlers… Auntie Taew says the reindeer has to lead the way. I'm not sure that's a compliment"),
+  XL("ploy","pout","…The skirt's shorter than I thought. With a bag that small, it figures"),
+  XL("mali","happy","Mali's has a hooded cape~ Like Little Red Riding Hood, Christmas version!"),
+  XL("kati","flustered","Manager… don't stare so long. I've never worn anything this short"),
+  XC("…I haven't even taken the Santa suit off. I've been in it all day. Too late now")];
+  if(xmasBy(G))S.push({n:"prod_B",f:"flustered",l:"xmas",t:"Auntie Taew said there was one outfit left over. I put it on… I don't know what face to make anymore"});
+  if(xmasPl(G))S.push({n:"pailin",f:"flustered",l:"xmas",t:"I didn't mean to stay, but Auntie Taew locked the van door… and she made me wear this"});
+  S.push(XNPC("Auntie Taew","Looking good, everyone! Glasses up — to the Sirichai Santas!"));return S;}
+const xmasSchool=()=>[XN("Ban Doi Hom School's hall is decorated with fairy lights and a Christmas tree made of pine branches. Forty-odd kids sit waiting on the floor","xmas_school"),
+  XN("Coach Daeng walks in wearing the school's Santa suit, the Sirichai girls behind him carrying sacks of presents. The front row goes completely silent, and one kid starts crying"),
+  XC("…Ho ho ho, I… er, Santa's here"),
+  XNPC("Teacher Nuch","The kids have written what they want on cards. Call them up one at a time, read the card and pick the matching box. No two presents are the same, so be careful not to mix them up"),
+  XL("rin","happy","Forty-two kids, forty-two presents, one hour before lunch… doable","casual")];
+const xmasAgain=()=>[XN("Teacher Nuch calls again: the branch school up the mountain wants the Sirichai Santas to hand out presents there too","xmas_school"),
+  XC("Ho ho ho… I'm getting used to this. Don't tell anyone")];
+const XMAS_TIERS=[{n:"Every Hand Filled",min:250,dust:20,re:5},{n:"Songs from the Kids",min:600,dust:40,re:10},{n:"The First Gloves",min:900,dust:60,re:15}];
+const xmasTierOf=sc=>XMAS_TIERS.reduce((t,T,i)=>sc>=T.min?i+1:t,0);
+const XMAS_END=[
+  ()=>[XN("The last present reaches a child just as the lunch bell rings. A few got mixed up, but the kids swapped among themselves until everyone had theirs","xmas_school"),
+    XN("Coach Daeng's white beard falls on the floor. The whole room bursts out laughing"),
+    XC("…Nobody saw that. Nobody saw"),
+    XNPC("Teacher Nuch","Thank you so much. Please come again next year — Uncle Chan says he's retiring from being Santa")],
+  ()=>[XN("Before you leave, the whole Grade 2 class stands up and sings Jingle Bells in northern dialect, Teacher Nuch's own version. Off-key the whole way through, but nobody wants it to stop"),
+    XL("fah","flustered","…Fah's not crying. Dust in her eye. Dust from Coach Daeng's beard","casual"),
+    XNPC("Auntie Taew","(calling on the way back) Those Christmas outfits from the party — my niece says you can keep them, dear. Wear them for New Year photos. You can even fight in them!")],
+  ()=>[XN("A small boy is still sitting at the back of the room. His card says, in pencil, \"I want boxing gloves so I can fight as good as the Sirichai girls\""),
+    XN("There was only one pair of boxing gloves in the pile, and it's already gone to another child"),
+    XL("kati","happy","(takes her own training gloves out of her bag) These are mine. I've used them three years… wait, everyone sign them too!","casual"),
+    XN("Everyone signs the gloves. Coach Daeng signs biggest of all"),
+    XC("Kiddo, when you're bigger, come train at my camp. No fees"),
+    XN("The boy hugs the gloves tight, speechless, then runs to tell his mum waiting at the door"),
+    XL("rin","flustered","I got one calculation wrong: today didn't count as work","casual")]];
+const XMAS_SHORT=["Every child got a present. The kids run back to class hugging their boxes","The kids sing the Sirichai Santas off once more, off-key as ever","Every child got the right present. Teacher Nuch keeps thanking everyone until she forgets her lunch break"];
+/* the walk under the city lights — one girl, two lines */
+const XMAS_WALK={kati:[["happy","I've never come to see the Christmas lights in town before. I thought it was a city-people thing… but it's pretty"],["flustered","Manager… next year, can we come again? You don't have to dress as Santa"]],
+  mali:[["happy","The Christmas tree's bigger than Mali's house~ Take a photo for me, get the whole tree in"],["flustered","…You don't have to get the whole tree. Just make sure the Manager's in the photo too"]],
+  rin:[["happy","There are about thirty thousand lights on this street. I couldn't count them all because people kept walking in front"],["flustered","…I mean I couldn't finish counting because I kept looking at you. That's a flaw in the data collection method, nothing else"]],
+  ploy:[["happy","There are no light streets like this in Korat… I'm not used to crowds"],["flustered","But walking next to you, I'm not looking at anyone else"]],
+  fah:[["pout","It's freezing! Why doesn't the Santa outfit have long sleeves!"],["flustered","…Then I'm borrowing your arm instead of a sleeve. No complaints"]],
+  prod_B:[["happy","I counted two hundred and ten people smiling on this street"],["flustered","…Two hundred and eleven. I forgot to count myself"]],
+  pailin:[["happy","I didn't open my tablet once today. First time all year"],["flustered","Today's data, I'll just remember myself"]]};
+const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]),...(xmasBy(G)?["prod_B"]:[]),...(xmasPl(G)?["pailin"]:[])];
+function xmasWalkScene(id){return [XN("That evening the streets of Chiang Mai are lit from end to end, and a cold wind blows down from the mountains","xmas_lights"),
+  ...XMAS_WALK[id].map(([f,t])=>({n:id,f,l:"xmas",t}))];}
+const xmasTaniScene=()=>[XN("Late at night, a red Santa hat sits on the shrine by the banana grove. Nobody remembers putting it there","night"),
+  XNPC("Nang Tani","I could hear the children singing all the way out here… Next year, could I have a card too? Nobody has ever written me a letter asking for anything","tani_xmas"),
+  XN("The next morning every banana by the shrine ripens at once")];
+
+/* ---------- mini-game: hand each kid the gift on their card ---------- */
+const XG_ITEMS=[["🧸","Teddy bear"],["🚗","RC car"],["🥊","Boxing gloves"],["🖍","Crayons"],["⚽","Ball"],["📚","Storybook"],["🪁","Kite"],["🎸","Toy guitar"],["🦖","Dinosaur"]];
+const XG_KIDS=["Tonkhao, Grade 1","Praewa, Grade 2","Boss, Grade 3","Baitoey, Grade 1","Guy, Grade 4","Muk, Grade 2","Keng, Grade 5","Namwan, Grade 3","Pan, Grade 6","Ob-un, Grade 1","Jedi, Grade 4","Khaohom, Grade 2","Itim, Grade 3","Phupha, Grade 5"];
+const XG_CHEER={kati:"Great job! Almost there!",mali:"They're smiling~ Keep going!",rin:"Hit rate's very high right now. Keep it up",ploy:"…Good. Next",fah:"Combo! Fah told you we're good!",prod_B:"I'm counting. That's a streak",pailin:"Very good data"};
+const XG={st:null,
+  start(done){const L=xmasOf(G);this.st={t0:0,left:60,score:0,combo:0,best:0,served:0,miss:0,kid:null,done,over:false,cheer:null,cheerT:0,tick:null};
+    let el=document.getElementById("xmg");if(!el){el=document.createElement("div");el.id="xmg";el.className="xmg";document.body.appendChild(el);}
+    el.onclick=e=>{const b=e.target.closest("[data-xg]");if(!b)return;const v=b.dataset.xg;if(v==="go")this.begin();else if(v==="end")this.finish();else this.pick(+v);};
+    this.draw();try{AU.startMusic&&AU.startMusic("hub");}catch(e){}},
+  begin(){const S=this.st;S.t0=performance.now();S.phase="live";this.next();S.tick=setInterval(()=>this.step(),100);this.draw();},
+  boxesFor(t){return t<20?3:t<40?4:5;}, /* Man (3 Dec 2026): easier — five boxes at the end, kids wait longer, picture wishes until 45 s, tiers 250/600/900 */
+  next(){const S=this.st,el=performance.now()-S.t0,t=el/1000,n=this.boxesFor(t),want=Math.floor(Math.random()*XG_ITEMS.length);
+    const pool=XG_ITEMS.map((_,i)=>i).filter(i=>i!==want).sort(()=>Math.random()-.5).slice(0,n-1);pool.splice(Math.floor(Math.random()*n),0,want);
+    S.kid={name:XG_KIDS[Math.floor(Math.random()*XG_KIDS.length)],want,boxes:pool,text:t>=45,pat:Math.max(3.6,6.5-t*.04),born:performance.now(),mood:""};},
+  step(){const S=this.st;if(!S||S.over)return;const now=performance.now();S.left=Math.max(0,60-(now-S.t0)/1000);
+    if(S.kid&&(now-S.kid.born)/1000>S.kid.pat){S.miss++;S.combo=0;AU.sfx("miss");this.next();}
+    if(S.cheer&&now>S.cheerT)S.cheer=null;
+    if(S.left<=0){this.end();return;}this.tick();},
+  /* every 100 ms only the clock and the kid's patience bar change — the rest is rebuilt when the kid, score or cheer changes,
+     so the enter animations play once instead of restarting ten times a second */
+  tick(){const S=this.st,el=document.getElementById("xmg");if(!S||!el)return;const key=(S.kid?S.kid.born+S.kid.mood:"")+"|"+S.score+"|"+(S.cheer?S.cheerT:"");
+    if(key!==S.key){S.key=key;this.draw();return;}const K=S.kid;
+    const c=el.querySelector(".xmg-clock");if(c)c.textContent="⏱ "+Math.ceil(S.left);
+    const b=el.querySelector(".xmg-pat");if(b&&K)b.style.setProperty("--v",Math.round(Math.max(0,1-(performance.now()-K.born)/1000/K.pat)*100)+"%");},
+  pick(i){const S=this.st;if(!S||S.over||!S.kid)return;const K=S.kid,now=performance.now();
+    if(K.boxes[i]===K.want){const pf=Math.max(0,1-(now-K.born)/1000/K.pat);S.combo++;S.best=Math.max(S.best,S.combo);S.served++;
+      S.score+=10+Math.min(S.combo,10)*2+Math.floor(pf*10);AU.sfx(S.combo%5===0?"level":"ui");
+      if(S.combo%5===0){const C=xmasWalkers(G).filter(id=>XG_CHEER[id]);const id=C[Math.floor(Math.random()*C.length)]||"kati";S.cheer={id,t:XG_CHEER[id]};S.cheerT=now+1800;}
+      this.next();}
+    else{S.combo=0;S.score=Math.max(0,S.score-5);K.born-=1000;AU.sfx("miss");K.mood="wrong";setTimeout(()=>{if(S.kid===K)K.mood="";},300);}
+    this.draw();},
+  end(){const S=this.st;S.over=true;clearInterval(S.tick);S.kid=null;this.draw();},
+  finish(){const S=this.st;const el=document.getElementById("xmg");if(el)el.remove();this.st=null;if(S&&S.done)S.done(S);},
+  draw(){const S=this.st,el=document.getElementById("xmg");if(!S||!el)return;
+    if(!S.phase){el.innerHTML=`<div class="xmg-card px"><h2>🎁 Hand Out Presents</h2><p>The kids come up one at a time with a card showing what they want. Tap the matching box as fast as you can</p>
+      <ul class="xmg-rules"><li>Get them right in a row for a combo and big points</li><li>Kids can't wait long — too slow and they sulk off</li><li>Near the end the cards are words, so you have to read</li><li>60 seconds · ${XMAS_TIERS.map(t=>`${t.n} ${t.min}+`).join(" · ")}</li></ul>
+      <button class="btn primary big" data-xg="go">Start handing out! ▸</button></div>`;return;}
+    if(S.over){const k=xmasTierOf(S.score),T=XMAS_TIERS[k-1];
+      el.innerHTML=`<div class="xmg-card px"><h2>${T?`🎄 ${T.n}`:"Not everyone got a present…"}</h2><p class="xmg-big num">${S.score}</p>
+       <p class="meta">Right presents ${S.served} · best combo ${S.best} · kids who sulked ${S.miss}</p>${T?"":`<p class="meta">You need ${XMAS_TIERS[0].min} points or more · This round doesn't count, try again</p>`}
+       <button class="btn primary big" data-xg="end">Continue ▸</button></div>`;return;}
+    const K=S.kid,fr=K?Math.max(0,1-(performance.now()-K.born)/1000/K.pat):0,[ic,nm]=K?XG_ITEMS[K.want]:["",""];
+    S.key=(K?K.born+K.mood:"")+"|"+S.score+"|"+(S.cheer?S.cheerT:"");
+    el.innerHTML=`<div class="xmg-top"><span class="num xmg-clock">⏱ ${Math.ceil(S.left)}</span><b class="num">${S.score}</b><span class="xmg-combo${S.combo>=5?" hot":""}">Combo ×${S.combo}</span></div>
+     ${K?`<div class="xmg-kid ${K.mood}"><small>${esc(K.name)}</small><div class="xmg-wish">${K.text?`<b class="xmg-txt">${nm}</b>`:`<span class="xmg-ic">${ic}</span><b>${nm}</b>`}</div><i class="xmg-pat" style="--v:${Math.round(fr*100)}%"></i></div>`:""}
+     ${S.cheer?`<div class="xmg-cheer"><img src="${faceSrc(S.cheer.id,"happy","casual")}" alt=""><span>${esc(S.cheer.t)}</span></div>`:""}
+     <div class="xmg-boxes n${K?K.boxes.length:0}">${K?K.boxes.map((b,i)=>`<button data-xg="${i}" aria-label="${XG_ITEMS[b][1]}"><span class="xmg-bow"></span><span class="xmg-ic">${XG_ITEMS[b][0]}</span></button>`).join(""):""}</div>`;}};
+
+/* ---------- flow ---------- */
+function xmasRun(){const L=xmasOf(G);if(!L||!xmasReady(G))return;UI.modal=null;
+  const go=()=>XG.start(S=>xmasResult(S));
+  if(!L.intro)xmasOpening(()=>{L.intro=1;save();go();});
+  else playScene(xmasAgain(),go,{bg:"xmas_school",look:"casual"});}
+function xmasResult(S){const L=xmasOf(G);if(!L)return;const k=xmasTierOf(S.score);
+  if(!k){render();toast("Not every kid got a present. Try again — this round doesn't count");return;}
+  L.runs++;L.day=todayStr();L.best=Math.max(L.best,S.score);xpAdd(G,Math.min(300,Math.floor(S.score/10)),"Hand out presents");const was=L.tier;let dust=0;const msg=[];
+  if(k>was){for(let i=was;i<k;i++)dust+=XMAS_TIERS[i].dust;L.tier=k;if(k>=2&&!L.dress){L.dress=1;msg.push("Christmas outfit (see the profile page)");}
+    if(k>=3&&was<3){G.xmasFree=(G.xmasFree||0)+1;msg.push("1 free Christmas box pull");}}
+  else dust=XMAS_TIERS[k-1].re;
+  G.dust=(G.dust||0)+dust;save();
+  const tail0=()=>{toast(`Stardust +✦ ${dust}${msg.length?" · "+msg.join(" · "):""}`);
+    if(xmasTani(G)&&!L.tani){L.tani=1;save();playScene(xmasTaniScene(),()=>render(),{bg:"night",look:"xmas"});return;}
+    if(k>=3){UI.modal={type:"xmaswalk"};}render();};
+  const tail=()=>{if(!L.party){L.party=1;save();playScene(xmasParty(G),tail0,{bg:"camp_night",look:"xmas"});}else tail0();};
+  if(k>was){const steps=[];for(let i=Math.max(0,was);i<k;i++)steps.push(...XMAS_END[i]());playScene(steps,tail,{bg:"xmas_school",look:"casual"});}
+  else playScene([XN(XMAS_SHORT[k-1],"xmas_school")],tail,{bg:"xmas_school",look:"casual"});}
+function xmasWalkHTML(){const L=xmasOf(G);if(!L)return "";const W=xmasWalkers(G);
+  return `<h2>🎄 See the Lights in Town</h2><p class="meta">Tonight the streets in town are lit up end to end. Who should you ask to come along?</p>
+   <div class="xmw">${W.map(id=>`<button class="px" data-act="xmaswalk" data-v="${id}">${`<img src="${faceSrc(id,"happy","xmas")}" alt="">`}<b>${esc(G.F[id].name)}</b>${L.walk[id]?"<small class=\"meta\">Already walked</small>":""}</button>`).join("")}</div>`;}
+Object.assign(ACT,{
+  evxmas:()=>xmasRun(),
+  xmasintro:()=>{UI.modal=null;xmasOpening(()=>render());},
+  xmasend:d=>{const k=+d.v;UI.modal=null;const steps=[];for(let i=0;i<k;i++)steps.push(...XMAS_END[i]());playScene(steps,()=>render(),{bg:"xmas_school",look:"casual"});},
+  xmasparty:()=>{UI.modal=null;playScene(xmasParty(G),()=>render(),{bg:"camp_night",look:"xmas"});},
+  xmaswalkopen:()=>{UI.modal={type:"xmaswalk"};render();},
+  xmaswalk:d=>{const L=xmasOf(G);if(!L||!XMAS_WALK[d.v]||!G.F[d.v])return;L.walk[d.v]=1;save();UI.modal=null;playScene(xmasWalkScene(d.v),()=>render(),{bg:"xmas_lights",look:"xmas"});}});
+
+/* ---------- the Christmas gacha machine (xg:1) — 20 Dec – 4 Jan, cards stay in the album for good ---------- */
+const XG_COST=30,XG_PITY=10,XG_HINT="From the Christmas box (festival only, 4 Dec – 4 Jan)";
+const XT=(n,f,t)=>({n,f,l:"xmas",t}),XNa=t=>({n:"nar",t}),XB=(f,t)=>({n:"prod_B",f,l:"xmas",t}),XPl=(f,t)=>({n:"pailin",f,l:"xmas",t});
+Object.assign(CARDS,{
+ xg_kati_r:{c:"kati",r:"R",xg:1,t:"Wrapped Like Hand Wraps",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("That night's party has a gift-swap draw. Kati finishes wrapping hers first: layer after layer of paper wound round the box, tight as a drum"),
+  XT("kati","happy","I wrapped it like hand wraps before a fight. Three times round the wrist, twice over the knuckles, crossed in the middle. It's not coming off!"),
+  XNa("Ten minutes later Coach Daeng, who drew that box, is trying to open it with his teeth"),
+  XT("kati","flustered","…Manager, could you find Coach a box cutter? It's a little tight")]},
+ xg_mali_r:{c:"mali",r:"R",xg:1,t:"Luk Thung Jingle Bells",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Auntie Taew's Bluetooth speaker plays Jingle Bells. Mali listens for two lines, then grabs the karaoke mic"),
+  XT("mali","happy","This line needs a luk thung slide~ Jingle bells, jingle bells, oh-oh-oh-oi~"),
+  XNa("The whole camp sings along. Auntie Taew laughs so hard she has to sit down by the grill"),
+  XT("mali","flustered","Manager, if anyone recorded that, please tell them not to send it to Mali's mum. She'll post it in the village LINE group")]},
+ xg_rin_r:{c:"rin",r:"R",xg:1,t:"Santa Has to Be a Team",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("The party's winding down. Rin sits doing sums at a table covered in scraps of wrapping paper. The reindeer antlers on her head wobble every time she presses the calculator"),
+  XT("rin","happy","About two billion kids in the world, one night. Santa would have to hand out over twenty thousand presents a second"),
+  XT("rin","happy","Only one conclusion: Santa can't do it alone. It has to be a team"),
+  XT("rin","flustered","…Just like our camp. That's not me being sentimental. It's a mathematical conclusion")]},
+ xg_ploy_r:{c:"ploy",r:"R",xg:1,t:"A Hat and Two Braids",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Ploy's Santa hat falls off every time she leans in for the pork, because her two braids are heavier than the hat"),
+  XT("ploy","pout","…This hat wasn't made for people with long hair"),
+  XNa("Auntie Taew comes up behind her, takes two red hairpins from her shirt pocket and pins the hat to both braids"),
+  XT("ploy","flustered","…Thank you, Auntie. Mum in Korat used to pin it like this too")]},
+ xg_fah_r:{c:"fah",r:"R",xg:1,t:"Santa's High Kick",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Someone dares Santa to show off some Muay Thai mid-party. Fah is on her feet at once"),
+  XT("fah","happy","Watch closely! The Santa edition neck kick!"),
+  XNa("Fah's Santa hat flies up and lands right on top of the pine in front of the camp, as if planned. The whole camp applauds"),
+  XT("fah","flustered","…On purpose! Fah kicked the hat up next to the star on purpose! Who said she hit it with her elbow by mistake!")]},
+ xg_coach_r:{c:"coach",r:"R",xg:1,face:"coach_xmas_face",t:"The Spare Beard",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("Back at camp that evening, Coach Daeng folds the Santa suit into its box, but the fake white beard isn't in the box"),
+  {n:"coach",t:"The beard? I threw it out. Who'd keep a silly thing like that"},
+  XNa("When Coach Daeng digs for a lighter for the mosquito coil, a fluffy tuft of white pokes out of his shirt pocket"),
+  {n:"coach",t:"…In case of next year. Uncle Chan's back still isn't better. Not that I like it"}]},
+ xg_kati_sr:{c:"kati",r:"SR",xg:1,t:"The Red Sack Under the Bed",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("Before the party you walk past Kati's room. The door's ajar, and a big red cloth sack is poking out of the wooden chest under her bed"),
+  XT("kati","flustered","Ah! Manager! Don't look yet! …Fine, come in. But don't tell anyone"),
+  XT("kati","happy","I saved a little of my fight money every month to buy presents for everyone in camp. Knitted gloves for Ploy — I knitted them myself. A new notebook for Rin. Pink hand wraps for Fah…"),
+  XT("kati","flustered","And this Santa hat I sewed myself, for Coach Daeng, because the school's suit has to go back… but it's a bit lopsided"),
+  {choice:[{t:"\"Wonky like that, he'll love it\"",fx:G=>add(G,"kati","bond",3),then:[XT("kati","happy","Really? Then I won't unpick it. So Coach knows I really made it myself")]},
+   {t:"Help Kati wrap the rest",fx:G=>add(G,"kati","bond",2),then:[XNa("You and Kati sit on the floor wrapping until nearly 8 p.m. She ties the ribbons so tight every one has to be cut with scissors")]}]},
+  XT("kati","flustered","…And the Manager's is at the bottom of the sack. No feeling around for it!")]},
+ xg_mali_sr:{c:"mali",r:"SR",xg:1,t:"A Thousand Paper Birds",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("It's late, the party long over. Mali still sits cross-legged on the mat in front of the camp, folding one paper bird after another"),
+  XT("mali","happy","At the school today Mali taught the kids to fold birds. I got so into it I couldn't stop~"),
+  XT("mali","pout","When I was little Mum said if you fold a thousand you get one wish. Mali never finished — I always had to help Mum string garlands to sell first"),
+  {choice:[{t:"Sit down and help Mali fold",fx:G=>add(G,"mali","bond",3),then:[XNa("You fold thirty wonky birds. Mali puts every one of them in the jar with hers. She doesn't throw out a single one")]},
+   {t:"Ask what she'll wish for this year",fx:G=>add(G,"mali","bond",2),then:[XT("mali","flustered","It's a secret~ All I can say is it's about Mum's new house in Chaiya… and one more thing. No asking")]}]},
+  XT("mali","flustered","Manager, tonight Mali got more presents than anyone. No idea why")]},
+ xg_rin_sr:{c:"rin",r:"SR",xg:1,t:"The Card She Didn't Calculate",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("While everyone fights over the moo kratha, Rin stands under the fairy lights in a corner of the camp, hugging a handmade card to her chest"),
+  XT("rin","flustered","…This afternoon the kids at the school made cards for Coach Daeng. I tried too. It came out asymmetrical. Nobody should see it"),
+  XT("rin","happy","But statistically, people keep handmade cards about three times longer than shop-bought ones. So I… made you one"),
+  {choice:[{t:"Open it right in front of Rin",fx:G=>add(G,"rin","bond",3),then:[XNa("Inside, in careful handwriting: \"Thank you for never asking why I'm always doing sums.\" Rin turns away so fast the antlers on her head wobble")]},
+   {t:"Keep it to open alone later",fx:G=>add(G,"rin","bond",2),then:[XT("rin","happy","…The right choice. Then I don't have to watch your face while you read it")]}]},
+  XT("rin","flustered","I won't log this card in my work schedule")]},
+ xg_ploy_sr:{c:"ploy",r:"SR",xg:1,t:"Christmas in Korat",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("Ploy stands in front of the mall's Christmas tree for a long time, holding a hot cocoa she hasn't drunk"),
+  XT("ploy","happy","In Korat we never had a Christmas tree, just one string of fairy lights Mum wrapped round the post of the house"),
+  XT("ploy","pout","The year Pailin went to Bangkok, half that string stopped working. Nobody fixed it"),
+  {choice:[{t:"Buy Ploy a string of fairy lights",fx:G=>add(G,"ploy","bond",3),then:[XT("ploy","flustered","…I'll wrap them round the post outside my room. I don't need a tree")]},
+   {t:"Ask Ploy to stay and look at the tree a little longer",fx:G=>add(G,"ploy","bond",2),then:[XNa("Ploy finishes her cocoa without a word, but stands half a step closer to you")]}]},
+  XT("ploy","flustered","This year my lights aren't broken anymore")]},
+ xg_fah_sr:{c:"fah",r:"SR",xg:1,t:"The Star on the Pine",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Before the party starts, the little pine in front of the camp is already wrapped in lights. Only the star on top is missing. Fah stands, hands on hips, holding a gold paper star"),
+  XT("fah","happy","A little wooden ladder, nobody needs to hold it! Fah can do it herself! A tree this short, she could kick the top!"),
+  XNa("Fah reaches the top rung, and the wooden ladder starts leaning the same way Fah does"),
+  {choice:[{t:"Hold the ladder steady at the bottom",fx:G=>add(G,"fah","bond",3),then:[XT("fah","flustered","Hold it tight! If Fah falls, you catch her! …Not that she wants you to!")]},
+   {t:"Lift Fah so she can place the star from the ground",fx:G=>add(G,"fah","bond",2),then:[XT("fah","flustered","Huh!? Wait! …Fine, it's on! Put me down now! Right now!")]}]},
+  XT("fah","happy","The star on top is Fah, the lights round the tree are everyone else. That's fair!")]},
+ xg_by_sr:{c:"prod_B",r:"SR",xg:1,xlg:1,t:"The 24th in the Notebook",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("Baiyok sits on the camp's front steps with her thirteenth notebook open. The page for 24 December is still blank"),
+  XB("happy","Every day I write down what I trained and how many times. Today I didn't train. I don't know what to write"),
+  XB("flustered","Grandma used to say that on days with nothing to count, you count the people who smiled at you"),
+  {choice:[{t:"\"Then count today\"",fx:G=>add(G,"prod_B","bond",3),then:[XB("happy","Forty-two kids, plus Teacher Nuch, plus Auntie Taew, plus everyone in camp… plus you")]},
+   {t:"Write one line in her notebook for her",fx:G=>add(G,"prod_B","bond",2),then:[XNa("You write \"Today Baiyok was Santa\". Baiyok reads it and doesn't erase it")]}]},
+  XB("flustered","…I won't tear this page out")]},
+ xg_pl_sr:{c:"pailin",r:"SR",xg:1,xlg:1,t:"A Gift With No Data",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("Pailin hands you a small box in silver paper. Under the bow, Ploy's name is written in tiny handwriting"),
+  XPl("happy","Please give this to Ploy. Don't say who it's from"),
+  XPl("flustered","Inside is a string of fairy lights, the same kind Mum used to wrap round the post at our house in Korat… I couldn't find the old kind. There's no data online"),
+  {choice:[{t:"\"Better to give it yourself\"",fx:G=>add(G,"pailin","bond",3),then:[XPl("flustered","…Next year. This year I just want it to get there")]},
+   {t:"Take the box quietly",fx:G=>add(G,"pailin","bond",2),then:[XNa("Pailin nods once, then walks back to the black van without turning round")]}]},
+  XPl("happy","Merry Christmas, manager of Sirichai camp")]},
+ xg_team_ssr:{c:"kati",r:"SSR",xg:1,t:"Sirichai Camp's Santas",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("On New Year's Eve everyone sits round the moo kratha in front of the camp again, a red box of names beside them"),
+  {n:"coach",l:"xmas",t:"Gift swap draw! No complaining about what you get. I stuck to the 150-baht budget"},
+  XT("fah","happy","Fah got Coach Daeng's! …Two rolls of hand wraps. Coach, that's training gear, not a present!"),
+  XT("rin","happy","I got Mali's: dried jasmine in a glass jar labelled \"Our camp's scent\" …full marks"),
+  XT("ploy","flustered","…Kati's: hand-knitted gloves. The left thumb's a bit longer than the right. I'll wear them every day"),
+  XT("mali","happy","Mali got Rin's! A training planner… but every Sunday page says \"day off\"~"),
+  XT("kati","flustered","And I got the Manager's… I'm not telling what it is. I'm keeping it"),
+  {n:"coach",l:"xmas",t:"Come on, squeeze in, I'll take it… no need to put me in it. My face breaks cameras"},
+  XNa("Coach Daeng's phone flash goes off: the first group photo of the Sirichai girls in Santa outfits. Everyone throws up a peace sign, except Ploy, who manages half of one")]}});
+Object.assign(CARD_ART,{xg_kati_sr:{f:"sr_xg_kati",at:1},xg_mali_sr:{f:"sr_xg_mali",at:1},xg_rin_sr:{f:"sr_xg_rin",at:1},xg_ploy_sr:{f:"sr_xg_ploy",at:1},xg_fah_sr:{f:"sr_xg_fah",at:2},
+ xg_by_sr:{f:"sr_xg_by",at:1},xg_pl_sr:{f:"sr_xg_pl",at:1},xg_team_ssr:{f:"ssr_xg_team",at:8}});
+const xmasPool=G=>Object.keys(CARDS).filter(k=>CARDS[k].xg&&cardOpen(G,k));
+function xmasPull(G){const free=(G.xmasFree||0)>0;if(!xmasOn()||(!free&&(G.dust||0)<XG_COST))return null;if(free)G.xmasFree--;else G.dust-=XG_COST;
+  G.xgPity=(G.xgPity||0)+1;G.xgPulls=(G.xgPulls||0)+1;G.cards=G.cards||{};const pool=xmasPool(G),by=r=>pool.filter(k=>CARDS[k].r===r);
+  const x=srand(G,(G.xgPity*191+G.xgPulls*13)|0),pity=G.xgPity>=XG_PITY;let r=pity?"SSR":x<.04?"SSR":x<.26?"SR":x<.60?"R":"N";if(r==="SSR")G.xgPity=0;
+  let L=by(r);if(pity){const nw=L.filter(k=>!G.cards[k]);if(nw.length)L=nw;}if(!L.length)L=by("R");if(!L.length)L=by("N");const id=L[Math.floor(srand(G,G.xgPulls*97+7)*L.length)];
+  const o=G.cards[id];let res;if(!o){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};res={id,isNew:true};}else{o.n=(o.n||1)+1;o.spare=(o.spare||0)+1;res={id,spare:o.spare,canUp:(o.lv||1)<3};}
+  res.xmas=1;return res;}
+function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div class="gacha loyg xmg-box soon"><span><b class="goldt">Christmas box</b> <small>Open 4 Dec to 4 Jan · Christmas cards ${all} cards · save up stardust for it</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens 4 Dec</button></div>`;
+  if(!xmasOn())return "";const own=xmasPool(G).filter(k=>(G.cards||{})[k]).length,free=G.xmasFree||0;
+  return `<div class="gacha loyg xmg-box"><span><b class="goldt">Christmas box</b> <small>Open until 4 Jan only · Christmas cards ${own}/${all} cards · guaranteed SSR in ${Math.max(1,XG_PITY-(G.xgPity||0))} times ${free?` · free pull ${free} times`:""}</small></span><button class="btn sm gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${free?"Free":XG_COST+"✦"}</button></div>`;}
+
+/* ---------- v1.91.288 (Man): the Christmas Day brawl with the Gold Helmet's fake Santas + Tum the reindeer thief ----------
+   Both open once the school party is done (L.runs>0). The fake Santas: three bouts in a row from 25 Dec (once a real day),
+   one girl per bout, lose and the night ends. Tum: one 2-round bout once a real day for the whole festival. No injuries (ev bouts). */
+const XMAS_GANG_FROM="2026-12-25";
+const xgangOpen=()=>evTest()||todayStr()>=XMAS_GANG_FROM;
+const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
+const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
+const xtumReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&L.tday!==todayStr();};
+const xmasHot=G=>{const L=xmasOf(G);if(!L)return false;const t=todayStr();if(L.day===t||L.gday===t)return false; /* Man: the letter stops glowing once you have played something today */return xmasReady(G)||xgangHot(G);};
+/* a bout left half-way (app closed mid-fight) never reaches its callback — sweep any leftover event foes before building new ones */
+const xmasSweep=G=>{for(const k of Object.keys(G.F))if(/^q_evx/.test(k))delete G.F[k];};
+function xmasFoe(G,f,kind,mul,name,sprite,id,lv,tint){const K=QK[kind],target=Math.max(6,thiefBase(G,f)*mul),t=Math.min(19.5,target),rng=mulberry32((G.seed^0x5a7a)+absWeek(G)*31+lv*7);const a={};
+  for(const [x] of ATTRS)a[x]=clamp(t+(K.tilt[x]||0)+(rng()*1.2-.6),3,19.5);
+  const o=baseFighter(id,{name,full:name,div:"X",camp:"quest",color:K.color,potential:t+2,a});o.vet=Math.min(12,Math.max(0,target-ovr(a)));
+  o.nlsk=QSK.gang.slice(0,lv);o.sprite=sprite;if(tint!=null)o.tintHue=tint;o.kind=kind;o.grp="gang";o.lvl=campLv(G)+lv;o.fatigue=0;o.morale=70;G.F[id]=o;return id;}
+const xmasPool2=()=>{const R=roster(G).filter(f=>!f.injury);return R.length?R:roster(G);};
+const xSay=(id,f,t)=>G.F[id]&&G.F[id].canon?{n:id,f,l:"xmas",t}:{n:"nar",t:`${G.F[id]?G.F[id].name:""} steps into the ring`};
+/* the gang */
+/* v1.91.288 (Man): the gang has been beaten before, so they don't call anyone out — they try to blend into the crowd and slip away,
+   get spotted and cornered by the old city wall, and only then fight their way out. No ring: the bouts happen on the square itself.
+   Man: run it like the Loy Krathong gauntlet he liked — nine helmets in Santa suits, three girls, three bouts each in a row,
+   health and stamina only partly back between bouts, the next girl steps in when one falls; score tiers bronze / silver / gold (gold needs the boss). */
+const XLAD=["gang1","gang1","gang2","gang2","gang3","gang3","gang4","gang6","gang5"];
+const XSANTA={gang1:"Fake Santa, Red Helmet",gang2:"Fake Santa, Black Jacket",gang3:"Fake Santa, Black-and-Red Helmet",gang4:"Silver Helmet Santa",gang6:"Black-and-Gold Helmet Santa",gang5:"Boss Gold Helmet (Golden Santa)"};
+const XG_TAUNT={gang1:"I'm just a regular Santa! …Don't believe me? Fine. You'll have to catch me first!",gang2:"This leather jacket under the Santa suit is roasting. Don't make me take it off!",
+ gang3:"A lieutenant like me never runs! …That was just walking fast",gang4:"A silver helmet under the Santa hat. I polished it all night for this. Not one punch mark",
+ gang6:"To get to the boss you go through his right hand first. A Santa suit doesn't make me any nicer"};
+const XG_BOSS_IN=[{n:"nar",t:"His goons sit slumped on the brick ground. Boss Gold Helmet rips off his fake beard and tosses it, clamping the donation box tight under his arm"},
+ {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
+const XG_TIERS=[["gold","Gold",1200,60,5000],["silver","Silver",800,40,2000],["bronze","Bronze",400,20,0]];
+const xgTier=(sc,boss)=>{for(const T of XG_TIERS)if(sc>=T[2]&&(T[0]!=="gold"||boss))return T;return null;};
+const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it back right now!",mali:"What kind of Santa takes kids' money~? Mali'll deliver your present by elbow",
+ rin:"No foundation registration number, no receipts. Three laws broken. Too late to run",ploy:"…That way's a dead end. Don't bother running",fah:"Running again?! Fah'll kick your beard off right here in the square!",
+ prod_B:"I've counted what you collected: thirty-two thousand four hundred baht. I'm getting every baht back",pailin:"The data says real Santas don't wear motorbike helmets"};
+const XGANG_IN=[{n:"nar",bg:"xmas_gate",t:"The night of the 25th, the square at Tha Phae Gate is packed. Several Santas walk round with red donation boxes labelled \"Help the kids of Ban Doi Hom School\""},
+ {n:"npc",who:"Auntie Taew",t:"Wait… Ban Doi Hom School? Teacher Nuch never mentioned anyone collecting for them"},
+ {n:"rin",f:"pout",l:"xmas",t:"The middle Santa's hat bulges oddly. Under it is something round and hard… and gold"},
+ {n:"nar",t:"That Santa turns and sees you, then quickly turns away, pulls his hat down over his eyes and whispers to the Santa beside him"},
+ {n:"npc",who:"Fake Santa",img:"gang5_xmas",t:"(quietly) Sirichai camp…! Split up, act natural, walk slowly, don't run. Just regular Santas. Ho… ho…"},
+ {n:"nar",t:"The Santa gang slowly slip into the crowd, boxes clutched tight, but every way out is blocked by people looking at the lights. They back up until they hit the city wall"},
+ {n:"npc",who:"Black-and-Gold Helmet Santa",img:"gang4_xmas",t:"Boss! There's a wall behind us! We're trapped!"},
+ {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"…Fine! We're caught anyway! One at a time — whoever breaks through, grab the boxes and run!"},
+ {n:"coach",l:"xmas",t:"The crowd's made a circle already, no ring needed. Send three in, three each. When one runs out of gas, the next takes over"}];
+/* later nights: the gang tries a new disguise each time, gets spotted again */
+const XGANG_RE=[["The fake Santas move to another corner of the square to collect, now wearing sunglasses over their Santa hats","I'm not the boss! I'm Sunglasses Santa! …Damn, they recognised me again! Surround them!"],
+ ["The fake Santas' donation box now says \"Help Tha Phae's Stray Cats\", but the one holding it still wears a motorbike helmet under his Santa hat","Cats need to eat too! …Don't look at me like that! Get 'em!"],
+ ["The fake Santa gang is back, this time the whole gang dressed as reindeer","Tum said the reindeer costume was the best disguise! …Tum lied to me!"],
+ ["It's New Year now, and the fake Santas have switched to god-of-fortune costumes. Same box, fresh coat of gold paint","I changed outfits! I changed festivals! How do you still recognise me?!"]];
+const xgangIntro=L=>{if(!L.gtry)return XGANG_IN;const R=XGANG_RE[(L.gtry-1)%XGANG_RE.length];
+  return [{n:"nar",bg:"xmas_gate",t:R[0]},{n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:R[1]},{n:"coach",l:"xmas",t:"Same three as before. Go"}];};
+const XGANG_WIN=[{n:"nar",bg:"xmas_gate",t:"Boss Gold Helmet hits the brick ground. His fake beard flies off and catches on the Christmas tree. The crowd round the square bursts into applause"},
+ {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"The donation boxes… take them! Take them all! But you're not getting my helmet!"},
+ {n:"npc",who:"Auntie Taew",t:"I've called Teacher Nuch! All the money's going on school shoes for every kid in the school!"},
+ {n:"coach",l:"xmas",t:"…Ho ho ho, this year the Sirichai Santas give out presents twice"}];
+const XGANG_LOSE=[{n:"nar",bg:"xmas_gate",t:"The fake Santa gang pushes through the crowd and escapes with the donation boxes into a lane by the wall"},
+ {n:"npc",who:"Auntie Taew",t:"Never mind, dear. That money won't even cover his helmet. He'll be back collecting in this square for sure. I'll come lie in wait with you"}];
+function xgangHTML(){const L=xmasOf(G);if(!L)return "";const R=L.grun;
+  const head=`<h2>🎅 Round Up the Fake Santas · Tha Phae Gate</h2><p class="meta">Three fighters, three fights each in a row. Strength doesn't fully refill between fights; when one loses, the next steps in · The last fight is Boss Gold Helmet (3 rounds) · No injuries · Everyone fights in Santa outfits</p>`;
+  const ladder=cur=>`<div class="gl">${XLAD.map((k,i)=>{const lg=R&&R.log[i];const st=lg?(lg.res==="W"?"ok":lg.res==="D"?"dr":"ng"):R&&i===cur?"now":"";
+    return `<div class="glr ${st}"><canvas width="40" height="40" data-qsprite="${QK[k].sprite}_xmas"></canvas><span><b>${i+1}. ${esc(XSANTA[k])}</b><small>${lg?lg.txt:R&&(R.done||i<cur)?"Skipped (previous fighter lost)":i===8?"Boss · 3 rounds":"2 rounds"}</small></span><i>${lg?(lg.res==="W"?"+"+lg.pts:lg.res==="D"?"+"+lg.pts:"✕"):""}</i></div>`;}).join("")}</div>`;
+  if(!R){const pool=xmasPool2(),P=L.gpick||[],need=Math.min(3,pool.length);
+    return head+`<p><b>Choose your fighter order</b> <small class="meta">(${P.length}/${need}) tap fighters in the order they go in</small></p><div class="gpick">${pool.map(f=>{const i=P.indexOf(f.id);
+      return `<button class="gpk ${i>=0?"on":""}" data-act="xgpick" data-v="${f.id}">${faceImg(f)}<span><b>${esc(f.name)}</b><small>Lv.${f.lvl}</small></span>${i>=0?`<i>${i+1}</i>`:""}</button>`;}).join("")}</div>
+      ${pool.length<3?`<p class="meta">Your camp has fewer than three fighters, so some will go again (full HP each new turn)</p>`:""}
+      <div class="center endbtns"><button class="btn primary" data-act="xgstart" ${P.length<need?"disabled":""}>Start the round-up</button><button class="btn" data-act="closeModal">Later</button></div>
+      <p class="meta">First-time reward for each tier: Bronze ${XG_TIERS[2][2]}+ stardust ✦ ${XG_TIERS[2][3]} · money ${XG_TIERS[1][2]}+ stardust ✦ ${XG_TIERS[1][3]} + ${fmt(XG_TIERS[1][4])} · Gold ${XG_TIERS[0][2]}+ and beat the boss: stardust ✦ ${XG_TIERS[0][3]} + ${fmt(XG_TIERS[0][4])}${L.gbest?` · Best ${L.gbest}`:""}</p>${ladder(-1)}`;}
+  if(R.done){const T=xgTier(R.score,R.boss);return head+`<div class="gres2"><p class="meta">Total score</p><p class="gsc num">${R.score}</p>${T?`<span class="pill gold">Tier ${T[1]}</span>`:`<span class="pill">No reward tier yet (Bronze ${XG_TIERS[2][2]})</span>`}
+    ${(R.got||[]).length?`<ul class="glist">${R.got.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<p class="meta">Best ${L.gbest||0} · Gold needs ${XG_TIERS[0][2]}+ and beat Boss Gold Helmet</p></div>
+    <div class="center endbtns"><button class="btn primary" data-act="xgretry">Round them up again</button><button class="btn" data-act="closeModal">Close</button></div>${ladder(-1)}`;}
+  const f=G.F[R.order[R.slot]];
+  return head+`<div class="gnow"><p class="meta">Score <b class="goldt num">${R.score}</b> · Fighter ${R.slot+1}/3 · Bout ${R.k+1}/9</p>
+    <div class="gcur">${faceImg(f)}<span><b>${esc(f.name)}</b><small>HP ${Math.round(R.hp)} · Stamina ${Math.round(R.sta)}</small><div class="meter"><i style="--v:${clamp(R.hp,0,100)}%;--bc:${R.hp>50?"var(--green)":R.hp>25?"var(--warn)":"var(--red)"}"></i></div></span></div></div>
+    <div class="center endbtns"><button class="btn primary" data-act="xgfight">Take fight ${R.k+1}</button><button class="btn" data-act="xgquit">Call it (keep your score)</button></div>${ladder(R.k)}`;}
+/* lines between bouts: the corner story on the first bout, each helmet's first taunt, the hand-over when the next girl steps in, the boss's own entrance */
+function xgBanter(L,R,f){const S=[],kind=XLAD[R.k];R.seenK=R.seenK||{};
+  if(R.k===0&&R.j===0&&!R.intro){R.intro=1;S.push(...xgangIntro(L));L.gtry=(L.gtry||0)+1;}
+  if(R.slot>0&&R.j===0){const pid=R.order[R.slot-1],p=G.F[pid];if(p&&pid!==f.id){const prev=R.log[R.k-1],lost=!prev||prev.res==="L";
+    S.push(LOY_OUT[pid]?{n:pid,f:lost?"sad":"happy",l:"xmas",t:LOY_OUT[pid][lost?0:1]}:{n:"nar",t:`${p.name} steps out of the circle and tags in the next fighter`});
+    S.push(LOY_IN[f.id]?{n:f.id,f:"angry",l:"xmas",t:LOY_IN[f.id]}:{n:"nar",t:`${f.name} steps into the circle`});}}
+  if(!R.seenK[kind]){R.seenK[kind]=1;
+    if(kind==="gang5"){S.push(...XG_BOSS_IN);S.push(XGANG_REPLY[f.id]?xSay(f.id,"angry",XGANG_REPLY[f.id]):{n:"nar",t:`${f.name} doesn't answer, just raises her guard`});}
+    else S.push({n:"npc",who:XSANTA[kind],img:QK[kind].sprite+"_xmas",t:XG_TAUNT[kind]});}
+  return S;}
+function xgFoe(R,f){const kind=XLAD[R.k],id=evGang(G,R.k,f),o=G.F[id];o.sprite=QK[kind].sprite+"_xmas";o.name=o.full=XSANTA[kind];return id;}
+function xgNextSlot(L,R){R.slot++;R.j=0;R.k=R.slot*3;R.hp=100;R.sta=100;if(R.slot>=3||R.k>=9)xgFinish(L,R);}
+function xgFinish(L,R){R.done=true;if(L.gpd!==todayStr()){L.gpd=todayStr();xpAdd(G,Math.min(250,Math.floor(R.score/6)),"Round up the fake Santas");} /* joy points once a day; replays stay free */L.gruns=(L.gruns||0)+1;L.gbest=Math.max(L.gbest||0,R.score);R.got=[];L.gtiers=L.gtiers||{};
+  const T=xgTier(R.score,R.boss);
+  if(T){for(const X of XG_TIERS.slice(XG_TIERS.indexOf(T)))if(!L.gtiers[X[0]]){L.gtiers[X[0]]=1;G.dust=(G.dust||0)+X[3];G.cash+=X[4];G.rep+=X[0]==="gold"?1:.3;
+      R.got.push(`Tier ${X[1]} first time: stardust ✦ +${X[3]}${X[4]?` · money +${fmt(X[4])}`:""}`);}
+    if(!R.got.length&&L.gdd!==todayStr()){L.gdd=todayStr();G.dust=(G.dust||0)+5;R.got.push("First round-up of the day: stardust ✦ +5");}}
+  if(R.boss)L.gwin=(L.gwin||0)+1;
+  for(let i=0;i<9;i++)delete G.F["q_evloy_"+i];save();
+  const sc=R.boss?XGANG_WIN:XGANG_LOSE;R.endSeen=0;
+  playScene(R.boss&&L.gwin>1?[sc[0],sc[sc.length-1]]:sc,()=>{UI.modal={type:"xmasgang"};render();},{bg:"xmas_gate",look:"xmas"});}
+function xgAfter(){const L=xmasOf(G),R=L&&L.grun,F=LASTF;if(!R||!F){UI.modal={type:"xmasgang"};render();return;}
+  const r=F.result,res=r.win==="D"?"D":r.win==="A"?"W":"L",rds=R.k===8?3:2;let pts=0,txt="";
+  if(res==="W"){pts=100+(/KO|น็อก/.test(r.type||"")?60:0)+Math.max(0,rds-F.round)*30+Math.round(Math.max(0,F.A.hp)*.6);txt=/KO|น็อก/.test(r.type||"")?`Won by KO, round ${F.round}`:"Decision win";if(R.k===8)R.boss=1;}
+  else if(res==="D"){pts=30;txt="Draw";}else txt=/KO|น็อก/.test(r.type||"")?`Lost by KO, round ${F.round}`:"Lost on points";
+  R.log[R.k]={res,pts,txt};R.score+=pts;const f=G.F[R.order[R.slot]];if(f&&f.camp==="player")gainXP(G,f,res==="W"?12:4);
+  if(res==="L")xgNextSlot(L,R);
+  else{R.hp=Math.min(100,Math.max(0,F.A.hp)+20);R.sta=Math.min(100,Math.max(0,F.A.sta)+20);R.j++;R.k++;if(R.k>=9)xgFinish(L,R);else if(R.j>=3)xgNextSlot(L,R);}
+  save();if(!R.done){UI.modal={type:"xmasgang"};render();}}
+/* Tum (green balaclava) and his little brother Tuy (red balaclava, the tougher one — same as Loy Krathong) take turns: one reindeer a night, Man's portraits and sprites */
+const XTUM={name:"Tum the Reindeer",img:"thief_xmas",sprite:"thief_xmas",
+ pre:[{n:"nar",bg:"camp_night",t:"Late at night, bells jingle behind the camp. A shadow with two antlers is dragging a red sack of presents toward the fence"},
+  {n:"npc",who:"Auntie Taew",t:"Tum!! Diving for krathong coins wasn't enough, now you dress up as a reindeer to steal Christmas presents!"},
+  {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"Santa has reindeer to pull the sleigh, right?! I'm a reindeer, so I can pull stuff too! Want it back? Come get it!"}],
+ re:[["Tum is back again, this time with three more bells tied round his neck","I'm the lead reindeer! The bells show the way, not that I'm coming!"],
+  ["Tum stands outside the camp holding a paper sign: \"Reindeer will mind your presents\"","I'm here to help deliver them! Every Santa needs a reindeer!"],
+  ["Tum has repainted his red nose with somebody's lipstick","Tonight I'm Rudolph! The real red-nosed reindeer gets the biggest present!"],
+  ["Tum turns up in a freshly washed reindeer suit, smelling of fabric softener","Auntie Taew hired me to wash dishes, so I washed them! But after that I was gonna take the sack with me!"]],
+ win:[{n:"nar",bg:"camp_night",t:"Tum lands hard on his backside, antlers knocked sideways. The sack rolls back"},
+  {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"…I just wanted a present too. Nobody's ever given me one, not one year"},
+  {n:"npc",who:"Auntie Taew",t:"Well then! Take a plate of moo kratha and go find a job! Come help me wash dishes at the stall tomorrow"}],
+ lose:[{n:"nar",bg:"camp_night",t:"Tum leaps the fence. The sack rips on the way and presents scatter down the lane"},
+  {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"Hey! Those are mine!! …I'll be back tomorrow!"},{n:"npc",who:"Auntie Taew",t:"We got almost everything back, dear. It's fine"}]};
+const XTUY={name:"Tuy the Reindeer",img:"thief2_xmas",sprite:"thief2_xmas",
+ pre:[{n:"nar",bg:"camp_night",t:"Tonight the bell behind the camp rings again, but this reindeer wears a red knitted balaclava and stands on the pile of presents, finger to his lips"},
+  {n:"npc",who:"Auntie Taew",t:"Tuy, Tum's little brother! His brother gets caught every night, so they've sent the little one again!"},
+  {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"Shh… brother Tum's soft. A real reindeer is quiet like me. Come and get it back if you're so tough!"}],
+ re:[["Tuy is back, this time with a green cloth sack twice the size of his brother's","Brother Tum's sack is too small, so I brought a big one. One trip and done!"],
+  ["Tuy creeps in over the roof, the bell at his neck wrapped in cloth so it won't ring","No bells this time! …How did you know?! Oh, the antlers caught the fairy lights"],
+  ["Tuy came with brother Tum, but Tum is washing dishes at Auntie Taew's stall and won't join him","Brother Tum's quit! One plate of moo kratha and he went soft! I won't!"]],
+ win:[{n:"nar",bg:"camp_night",t:"Tuy falls flat on his back, red balaclava sliding down over his eyes. The sack slips from his hands and rolls back"},
+  {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"…Fine, fine, I give up. But can I have moo kratha like brother Tum got?"},
+  {n:"npc",who:"Auntie Taew",t:"Both brothers! Tomorrow you can both go wash dishes!"}],
+ lose:[{n:"nar",bg:"camp_night",t:"Tuy steps off the wall and hops the fence without a sound. Half the sack of presents goes with him"},
+  {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"Shh… told you I'm not like my brother!"},{n:"npc",who:"Auntie Taew",t:"Never mind, dear. I saw him run toward the market. I'll go collect tomorrow"}]};
+XTUM.line={kati:"I wrapped every present in that sack myself! Put it down right now!",mali:"What reindeer has a red nose from drinking~? Give the sack back",rin:"Real reindeer run 80 km an hour. You can't do ten. Don't bother running",
+  ploy:"…Take the antlers off first. They'll break",fah:"A fake reindeer! Fah's gonna kick his antlers clean off!",prod_B:"That sack has 14 presents in it. I wrapped them myself. Put it down",pailin:"The camp's front camera got all of it"};
+XTUY.line=XTUM.line;
+/* nights go Tum, Tuy, Tum, Tuy… — the first visit of each plays the full set-up, later ones a new excuse */
+const xthief=L=>(L.tumC||0)%2?XTUY:XTUM;
+const xtumPre=L=>{const T=xthief(L),n=Math.floor((L.tumC||0)/2);if(!n)return T.pre;const R=T.re[(n-1)%T.re.length];
+  return [{n:"nar",bg:"camp_night",t:R[0]},{n:"npc",who:T.name,img:T.img,t:R[1]}];};
+function xtumHTML(){const L=xmasOf(G),T=L?xthief(L):XTUM,tuy=T===XTUY;return `<h2>🦌 Catch ${T.name.split(" ")[0]} the Reindeer</h2><p class="meta">2-round fight, no injuries · Win for EXP, money and stardust ✦ (a little stardust even if you lose) · Scales with the fighter you send ${tuy?" · Tuy is a little stronger than his big brother":""} · Tum and Tuy take turns, one a night, once a day</p>
+  <div class="gpick">${xmasPool2().map(f=>`<button class="gpk" data-act="xtumgo" data-v="${f.id}">${faceImg(f)}<span><b>${esc(f.name)}</b><small>Lv.${f.lvl}</small></span></button>`).join("")}</div>
+  <div class="center endbtns"><button class="btn" data-act="closeModal">Later</button></div>${L&&L.tumN?`<p class="meta">Fake reindeer caught: ${L.tumN} times</p>`:""}`;}
+function xtumGo(fid){const L=xmasOf(G);const f=G.F[fid];if(!L||!f||!xtumReady(G))return;UI.modal=null;xmasSweep(G);const T=xthief(L),tuy=T===XTUY,P0=xtumPre(L);L.tumC=(L.tumC||0)+1;L.tday=todayStr();save();
+  const pre=[...P0,T.line[fid]?xSay(fid,"angry",T.line[fid]):{n:"nar",t:`${f.name} runs out after him by the fence`}];
+  playScene(pre,()=>{const qid=xmasFoe(G,f,"gang1",tuy?THIEF_SCALE.mt:THIEF_SCALE.m,T.name,T.sprite,"q_evxtum",tuy?2:1);
+    openFight2({id:"bxtum",a:fid,b:qid,week:G.week,tier:"evxmas",rounds:2,ev:1,xev:1,bg:"bg_camp_night.webp"},()=>{const F=LASTF,win=F&&F.result&&F.result.win==="A";delete G.F[qid];
+      const yr=G.season||1,xp=win?30+10*yr+(tuy?10:0):10,du=win?(tuy?7:5):1,cash=win?(tuy?500:300):0;if(f.camp==="player")gainXP(G,f,xp);G.dust=(G.dust||0)+du;G.cash+=cash;if(win)L.tumN=(L.tumN||0)+1;(G.mail||[]).forEach(m=>{if(m.ev==="xtum"&&!m.done)m.done=true;});xpAdd(G,win?60:20,"Catch the fake reindeer");save();
+      const rw=[cash?`Cash +${fmt(cash)}`:"",f.camp==="player"?`${f.name} EXP +${xp}`:"",`Stardust ✦ +${du}`].filter(Boolean).join(" · ");
+      playScene([...(win?T.win:T.lose),{n:"nar",t:(win?`Fake reindeer caught: ${L.tumN} · `:"")+rw}],()=>{AU.startMusic("hub");UI.tab="home";render();},{bg:"camp_night",look:"xmas"});});},{bg:"camp_night",look:"xmas"});}
+Object.assign(ACT,{
+  xgopen:()=>{const L=xmasOf(G);if(!L||!xgangReady(G))return;for(const k of ["gang1","gang2","gang3","gangsilver","gang4","gang5"])img(k+"_xmas_sheet.webp");if(!L.grun||L.grun.done){L.grun=null;L.gpick=[];}UI.modal={type:"xmasgang"};render();},
+  xgpick:d=>{const L=xmasOf(G);if(!L)return;const P=L.gpick=L.gpick||[];const i=P.indexOf(d.v);if(i>=0)P.splice(i,1);else if(P.length<Math.min(3,xmasPool2().length))P.push(d.v);render();},
+  xgstart:()=>{const L=xmasOf(G);if(!L||!xgangReady(G))return;const P=(L.gpick||[]).filter(id=>G.F[id]);if(!P.length)return;xmasSweep(G);
+    L.grun={order:[0,1,2].map(i=>P[i%P.length]),slot:0,j:0,k:0,hp:100,sta:100,score:0,log:[],boss:0};L.gday=todayStr();save();ACT.xgfight();},
+  xgfight:()=>{const L=xmasOf(G),R=L&&L.grun;if(!R||R.done)return;const f=G.F[R.order[R.slot]];const qid=xgFoe(R,f);
+    const bk={id:"bxg"+R.k,a:f.id,b:qid,week:G.week,tier:"evxmas",rounds:R.k===8?3:2,ev:1,xev:1,carry:{hp:R.hp,sta:R.sta},bg:"bg_xmas_gate.webp"};
+    UI.modal=null;const go=()=>openFight2(bk,xgAfter),S=xgBanter(L,R,f);save();if(S.length)playScene(S,go,{bg:"xmas_gate",look:"xmas"});else go();},
+  xgquit:()=>{const L=xmasOf(G),R=L&&L.grun;if(!R||R.done)return;xgFinish(L,R);},
+  xgretry:()=>{const L=xmasOf(G);if(!L)return;L.grun=null;L.gpick=[];render();},
+  xtumopen:()=>{if(!xtumReady(G))return;for(const k of ["thief_xmas","thief2_xmas"])img(k+"_sheet.webp");UI.modal={type:"xmastum"};render();},
+  xtumgo:d=>xtumGo(d.v)});
+/* v1.91.288 (Man): seven more Christmas cards — 21 in the machine */
+const XC2=(n,f,t)=>({n,f,l:"casual",t});
+Object.assign(CARDS,{
+ xg_by_r:{c:"prod_B",r:"R",xg:1,xlg:1,t:"Counting the Moo Kratha",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Baiyok sits by the moo kratha grill, placing pork on the pan one piece at a time in a perfectly straight row"),
+  XB("happy","Twelve pieces per round, all done at once. Exactly two each"),
+  XNa("Fah grabs three pieces in a row. Baiyok stares at Fah for a long time"),
+  XB("flustered","…I've noted it. Fah owes me one piece of pork")]},
+ xg_pl_r:{c:"pailin",r:"R",xg:1,xlg:1,t:"Santa Hat Data",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Pailin stands exactly three steps from the party circle, holding a soda she doesn't drink"),
+  XPl("happy","I'm not here for the party. I'm here to collect data on why this camp improves every month"),
+  XNa("Ploy walks over and puts a Santa hat on her older sister's head without a word, then goes back to the grill"),
+  XPl("flustered","…First data point: people here don't ask before they act")]},
+ xg_mali_school:{c:"mali",r:"SR",xg:1,ci:"mali_casual",face:"mali_casual_face",t:"Teach the Kids to Fold Birds",hint:XG_HINT,bg:"xmas_school",need:()=>false,steps:[
+  XNa("The presents are handed out half an hour early. Teacher Nuch passes over a big stack of coloured paper. \"Could you play with the kids a little longer?\""),
+  XC2("mali","happy","Shall we fold paper birds~? Mali's the best folder in the whole camp!"),
+  {n:"npc",who:"Muk, Grade 2",t:"Miss, why is my bird's head stuck in the ground?"},
+  XC2("mali","flustered","Oh… your bird's bending down to look for worms! It's the hardest-working bird in the room"),
+  {choice:[{t:"Help fold birds for the kids who can't yet",fx:G=>add(G,"mali","bond",3),then:[XNa("Every one of your birds nosedives. The kids name them \"Big Santa's birds\". Mali laughs till she has to wipe her eyes")]},
+   {t:"Take a photo of Mali with the kids",fx:G=>add(G,"mali","bond",2),then:[XNa("In the photo Mali sits in the middle of the kids, hands full of coloured paper, smiling wider than after any win")]}]},
+  XC2("mali","happy","Manager, next year can Mali come back to teach origami birds? We don't even need to bring presents~")]},
+ xg_kati_sr2:{c:"kati",r:"SR",xg:1,t:"Christmas Night Punch",hint:XG_HINT,bg:"xmas_gate",need:()=>false,steps:[
+  XNa("In the square at Tha Phae Gate, people out to see the lights stop and form a circle. In the middle: Kati in her Santa outfit, and the fake Santa gang cornered against the city wall"),
+  XT("kati","flustered","Manager… there's a bigger crowd than any fight I've ever had. No ring, no referee, and I'm wearing this"),
+  XT("kati","happy","But it's okay. The money in those boxes belongs to the kids we gave presents to yesterday. I'm getting it back"),
+  {choice:[{t:"\"Brick ground's fine for fighting. Same as always\"",fx:G=>add(G,"kati","bond",3),then:[XT("kati","happy","Yes! Same as always! …Except the skirt. I won't kick high")]},
+   {t:"Wrap Kati's hands yourself",fx:G=>add(G,"kati","bond",2),then:[XNa("You wrap Kati's hands yourself: three turns round the wrist, two over the knuckles, crossed in the middle — the way she teaches everyone in camp. She makes a fist, then nods")]}]},
+  XT("kati","happy","Merry Christmas, all you fake Santas! Put the boxes down first, please!")]},
+ xg_rin_sr2:{c:"rin",r:"SR",xg:1,t:"A Donation Box Without Receipts",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("After the fake Santas are rounded up, Rin carries the red donation box to a bench by the moat to count it, calculator in her other hand"),
+  XT("rin","happy","Thirty-two thousand four hundred baht, three buttons, and a lottery ticket that won the last-two-digits prize"),
+  XT("rin","pout","Someone put buttons in a charity box… humans are the least predictable data there is"),
+  {choice:[{t:"Help Rin with a second count",fx:G=>add(G,"rin","bond",3),then:[XT("rin","flustered","…They match. Normally I don't trust anyone's count but mine, but this time they match")]},
+   {t:"Bring her a hot cocoa",fx:G=>add(G,"rin","bond",2),then:[XNa("For the first time since the brawl, Rin puts the calculator down and holds the cup in both hands")]}]},
+  XT("rin","flustered","I'll cash that ticket in for the school. Not that I want to know how much it won")]},
+ xg_ploy_sr2:{c:"ploy",r:"SR",xg:1,t:"One Antler",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("The night Tum is caught, Ploy sits on the camp's front steps holding a felt antler with one prong snapped off"),
+  XT("ploy","happy","He ran so hard his antler came off… I kept it for him. Nobody should lose things on Christmas night, not even a thief"),
+  XNa("Beside Ploy sits a plate of sticky rice and grilled pork that nobody has touched"),
+  {choice:[{t:"\"Is that plate for Tum?\"",fx:G=>add(G,"ploy","bond",3),then:[XT("ploy","flustered","…He said nobody's ever given him a present. I'm not going soft. I just had rice left over")]},
+   {t:"Sit down quietly beside Ploy",fx:G=>add(G,"ploy","bond",2),then:[XNa("At 1 a.m. the plate of sticky rice is gone from the step. So are the antlers she'd left beside it")]}]},
+  XT("ploy","happy","He'll probably come again next year… I'll make extra")]},
+ xg_fah_sr2:{c:"fah",r:"SR",xg:1,t:"Santa Chases the Reindeer",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("Tum, in a reindeer suit, drags the sack of presents along the lit-up moat road. Fah is right behind him in her Santa outfit"),
+  XT("fah","happy","Stop! No story has Santa chasing her own reindeer, but tonight does!"),
+  XNa("Three lanes later Tum runs out of steam and slumps against a lamppost. Fah snatches the sack back, then keeps running another fifty metres because she can't stop in time"),
+  {choice:[{t:"Shout to Fah that she's run past him",fx:G=>add(G,"fah","bond",3),then:[XT("fah","flustered","On purpose! Fah meant to do a cool-down run! …Don't laugh!")]},
+   {t:"Run after her and help carry the sack",fx:G=>add(G,"fah","bond",2),then:[XT("fah","happy","No need! Fah can carry it! …Fine, half each. Don't tell anyone Fah got tired")]}]},
+  XT("fah","happy","Next year let Fah be the reindeer! She runs way faster than Tum!")]}});
+Object.assign(CARD_ART,{xg_mali_school:{f:"sr_xg_mali_school",at:1},xg_kati_sr2:{f:"sr_xg_kati2",at:1},xg_rin_sr2:{f:"sr_xg_rin2",at:1},xg_ploy_sr2:{f:"sr_xg_ploy2",at:1},xg_fah_sr2:{f:"sr_xg_fah2",at:1}});
+/* v1.91.288 (Man): a proper rarity pyramid — N 19 · R 14 · SR 13 · SSR 1 — and Nang Tani's own Christmas cards: in the machine once you have met her (gh:1), not only after the shrine — the machine is only open for the festival */
+const XTN=(t,img="tani_xmas")=>({n:"npc",who:"Nang Tani",img,t});
+Object.assign(CARDS,{
+ xg_kati_n1:{c:"kati",r:"N",xg:1,t:"Leftover Ribbon",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("After wrapping there's a whole roll of red ribbon left over. Kati ties bows on both her training gloves"),
+  XT("kati","happy","Pretty, right? Christmas gloves! …Coach Daeng says I have to take them off before sparring or the bows'll go in my partner's eyes")]},
+ xg_kati_n2:{c:"kati",r:"N",xg:1,t:"Socks by the Bed",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("Kati hangs her running socks at the head of her bed. \"That's what they do in movies. So Santa knows where to put things\""),
+  XT("kati","flustered","In the morning there were two sweets and a banana… nobody will admit who put them there")]},
+ xg_kati_n3:{c:"kati",r:"N",xg:1,face:"kati_casual_face",t:"Boxes Taller Than Her",hint:XG_HINT,bg:"xmas_school",need:()=>false,steps:[
+  XNa("At the school, Kati carries five present boxes stacked so high she can't see where she's going"),
+  {n:"kati",f:"flustered",l:"casual",t:"Manager, give me directions! Left… right… oh, that's a pillar, not Teacher Nuch!"}]},
+ xg_mali_n1:{c:"mali",r:"N",xg:1,t:"Jasmine on a Santa Hat",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Mali tucks a fresh jasmine flower into the white pom-pom of her Santa hat. The scent drifts round the whole group"),
+  XT("mali","happy","A Chaiya Santa has to smell like this~ A red hat on its own is missing something")]},
+ xg_mali_n2:{c:"mali",r:"N",xg:1,t:"Reindeer Cookies",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Mali bakes reindeer cookies in Auntie Taew's oven. Every one comes out looking like a temple dog"),
+  XT("mali","pout","…The antlers melted, okay? It's not that Mali can't shape them. Taste it first — definitely reindeer flavour~")]},
+ xg_mali_n3:{c:"mali",r:"N",xg:1,t:"Video Call to Chaiya",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Mali twirls to show Mum her Santa outfit over video call. Her three younger siblings squeeze into the screen"),
+  XT("mali","flustered","Mum asked just one thing: \"Aren't you cold, dear?\" …Back in Chaiya she's never seen anyone wear a short skirt in the cool season")]},
+ xg_rin_n1:{c:"rin",r:"N",xg:1,t:"The 150-Baht Budget",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Rin opens the gift-swap budget sheet. Everyone agreed on 150 baht"),
+  XT("rin","pout","Coach Daeng spent 153 baht. Three over… I won't chase it, but I'm writing it down")]},
+ xg_rin_n2:{c:"rin",r:"N",xg:1,t:"Antlers vs Glasses",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Rin's antler headband slides down and pushes her glasses every three minutes"),
+  XT("rin","flustered","I timed it: three minutes ten seconds, very consistent… at least it's good data")]},
+ xg_rin_n3:{c:"rin",r:"N",xg:1,t:"Round-Timer Lights",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("The fairy lights round the camp ring blink in an odd rhythm: three minutes on, one minute off"),
+  XT("rin","happy","I set them to match sparring rounds, so anyone shadowboxing knows when to rest… pretty and useful")]},
+ xg_ploy_n1:{c:"ploy",r:"N",xg:1,t:"The Extra Cocoa",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Ploy brings two hot cocoas and hands you one without looking at you"),
+  XT("ploy","flustered","…I made too much. I didn't make it for you. Drink it")]},
+ xg_ploy_n2:{c:"ploy",r:"N",xg:1,t:"Ninety-Degree Corners",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Every present Ploy wraps has corners folded as if with a ruler"),
+  XT("ploy","happy","Hand wraps have to be tight, presents have to be tight… same principle")]},
+ xg_ploy_n3:{c:"ploy",r:"N",xg:1,t:"Jingle Bells, Korat Style",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Washing up, Ploy hums Jingle Bells under her breath, but the last line turns into a Korat folk tune"),
+  XT("ploy","flustered","…That's how Mum sang it, so that's how I sing it. Don't laugh")]},
+ xg_fah_n1:{c:"fah",r:"N",xg:1,t:"Sparkler at Arm's Length",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Fah holds a sparkler out at arm's length, leaning away at forty-five degrees"),
+  XT("fah","flustered","Fah's not scared! She just wants the sparks to look pretty from far away! …Too close isn't pretty!")]},
+ xg_fah_n2:{c:"fah",r:"N",xg:1,t:"Baubles Aren't Targets",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Three red baubles go missing from the Christmas tree. They turn up behind the heavy bag"),
+  {n:"coach",l:"xmas",t:"Fah! The tree baubles are not kick targets!"},XT("fah","happy","But it was hanging right at neck height, Coach!")]},
+ xg_fah_n3:{c:"fah",r:"N",xg:1,t:"Santa on a Motorbike",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("The ice runs out mid-party. Fah grabs the motorbike keys and goes to buy more, still in her Santa outfit, hat blown back onto her neck"),
+  XT("fah","happy","Modern Santas don't use reindeer! They use a Wave 110!")]},
+ xg_coach_n:{c:"coach",r:"N",xg:1,face:"coach_xmas_face",t:"Jingle Bells Ringtone",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Coach Daeng's phone rings in the middle of the moo kratha circle: a luk thung version of Jingle Bells"),
+  {n:"coach",l:"xmas",t:"Who changed my ringtone?! …Mali! I don't know how to change it back!"}]},
+ xg_by_n:{c:"prod_B",r:"N",xg:1,xlg:1,t:"Three Bells",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Baiyok watches Tum run off over the fence, counting the bells at his neck"),
+  XB("happy","Three bells, three rings a step. I know where he is with every step… no need to hurry after him")]},
+ xg_pl_n:{c:"pailin",r:"N",xg:1,xlg:1,t:"The Midnight Message",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("At midnight on the 24th Pailin types a long message to Ploy, then deletes all of it"),
+  XPl("flustered","…I sent a single dot: \".\" Ploy replied \"same\". I don't know how we communicate, but we do")]},
+ xg_tani_n:{c:"tani",r:"N",xg:1,gh:1,face:"npc_tani_xmas_face",t:"A Whole Bunch of Bananas",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("Christmas morning: every banana on the grove behind the camp has ripened at once, a red bow tied to the stalk"),
+  XTN("A present… I saw humans tie bows, so I tied one too")]},
+ xg_kati_r2:{c:"kati",r:"R",xg:1,t:"Laps at 9 p.m.",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("The party's still going, but Kati has vanished. You find her running laps of the camp alone in her Santa outfit"),
+  XT("kati","flustered","Three plates of moo kratha… I have to run it all off before Monday's weigh-in"),
+  XNa("You follow her for two more laps. Kati laughs so hard she has to stop"),
+  XT("kati","happy","Didn't you eat four plates, Manager? Then you have to run two more laps than me!")]},
+ xg_mali_r2:{c:"mali",r:"R",xg:1,t:"The First Piece",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Mali mans the moo kratha grill and places the first perfectly cooked piece of pork on your plate before anyone else's"),
+  XT("mali","happy","The first piece goes to the hardest-working person in camp~"),
+  XNa("Fah asks why it didn't go to Coach Daeng"),
+  XT("mali","flustered","…Coach Daeng gets the second piece! Don't overthink it, just eat!")]},
+ xg_rin_r2:{c:"rin",r:"R",xg:1,t:"Santa's Chiang Mai Route",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Rin spreads a map of Chiang Mai on the table and draws a red-pen loop all over the city"),
+  XT("rin","happy","If Santa delivered to all of Chiang Mai in one night, this is the shortest route. It starts at our camp"),
+  XNa("You ask why it starts at the camp"),
+  XT("rin","flustered","…Because the most important presents are here. Logistically speaking")]},
+ xg_ploy_r2:{c:"ploy",r:"R",xg:1,face:"ploy_casual_face",t:"New Year's Morning Gloves",hint:XG_HINT,bg:"camp_day",need:()=>false,steps:[
+  {n:"nar",t:"New Year's morning, thick with mist. Ploy comes out to run in her tracksuit, wearing the knitted gloves Kati made her"},
+  {n:"ploy",f:"happy",l:"casual",t:"The left thumb's a bit long… but they're the warmest I've ever worn"},
+  {n:"nar",t:"Kati peeks from her bedroom window, then ducks away when Ploy turns round"},
+  {n:"ploy",f:"flustered",l:"casual",t:"…I saw you. No need to hide. Thanks"}]},
+ xg_fah_r2:{c:"fah",r:"R",xg:1,t:"Lend Me Your Antlers",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("Fah walks up to Rin with her hand held out"),
+  XT("fah","happy","Lend me your antlers! Tonight Fah's dressing as a reindeer to ambush Tum. A reindeer meeting a reindeer — he'll be so confused!"),
+  XT("rin","pout","The chance he gets confused is very low. The chance you snap my antlers is very high"),
+  XT("fah","flustered","…Fah'll give them both back! Unless Tum grabs them first!")]},
+ xg_tani_r:{c:"tani",r:"R",xg:1,gh:1,face:"npc_tani_xmas_face",t:"Merry… What Was It?",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("Late at night, a whisper repeats over and over from the banana grove"),
+  XTN("Mer… Merry… Chris… I've practised for three nights. Farang words are hard"),
+  XNa("You say it for her slowly, once. The banana leaves sway gently"),
+  XTN("Merry Christmas …did I say it right? Don't tell anyone I practised")]},
+ xg_tani_sr:{c:"tani",r:"SR",xg:1,gh:1,face:"npc_tani_xmas_face",t:"Nang Tani's First Card",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("Mali writes a little card and leaves it at the banana grove behind the camp. \"Nang Tani's been here so long. I bet nobody's ever written her a card\""),
+  XNa("Late at night the fairy lights wound round the banana trees switch on by themselves, one by one. Nang Tani sits at the foot of a trunk, holding the card in both hands"),
+  XTN("\"Thank you for looking after our camp. May every bunch of bananas ripen next year\" …this human's handwriting is as round as a banana"),
+  {choice:[{t:"\"Next year everyone will write you one each\"",fx:G=>add(G,"mali","bond",1),then:[XTN("Everyone? …Then I need somewhere to keep them. One banana sheath won't be enough")]},
+   {t:"Ask what she'd like as a present",then:[XTN("I got it… I used to be here all alone. Now people walk past every day and say hello every day")]}]},
+  XNa("The next morning Mali's card is gone from the banana grove. In its place sits a banana leaf folded into a heart"),
+  {n:"mali",f:"flustered",l:"xmas",t:"…Manager, Nang Tani wrote back to Mali! Mali's keeping it forever~"}]}});
+Object.assign(CARD_ART,{xg_tani_sr:{f:"sr_xg_tani",at:1}});
+
+/* ---------- v1.91.29x (Man, 3 Dec 2026): the Christmas letter opens as an event hub — banner and countdown, the three-step track, one card per activity, shortcuts, and the replays and the letter folded away ---------- */
+const XH_REW=["✦ 20","✦ 40 · Christmas outfit","✦ 60 · free pull · lights walk"];
+function xmasDaysLeft(){const t=todayStr(),a=new Date(t+"T00:00:00"),b=new Date(XMAS_FEST.to+"T00:00:00");return Math.max(0,Math.round((b-a)/864e5)+1);}
+function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";m.read=true;const on=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
+  const pct=Math.min(100,best/top*100),nx=XMAS_TIERS[tier],dl=xmasDaysLeft();
+  const ban=`<div class="xhban" style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 0%,rgba(14,10,24,.55) 55%,rgba(14,10,24,.15)),url(${ASSET+"bg_xmas_lights.webp"})">
+    <div class="xhbt"><small>Christmas event</small><h2>Sirichai Camp's Santas</h2><span class="xhcd">${on?(evTest()&&!(todayStr()>=XMAS_FEST.from)?"🎄 Test mode · ":(dl<=1?"🎄 Last day · ":`🎄 ${dl} days left · `))+" 4 Dec – 4 Jan":soon?"🎄 Starts 4 Dec":"This year's event is over. Thank you for helping!"}</span></div>
+    <div class="xhfaces">${["fah","ploy","kati","mali","rin"].map(id=>`<img src="${ASSET}${id}_xmas_face.webp" alt="">`).join("")}</div></div>`;
+  const track=`<div class="xhtrack"><div class="xhbar"><i style="width:${pct}%"></i>${XMAS_TIERS.map((T,i)=>`<span class="xhnode ${tier>i?"on":""}" style="left:${T.min/top*100}%"><b>${tier>i?"✓":i+1}</b></span>`).join("")}</div>
+    <div class="xhsteps">${XMAS_TIERS.map((T,i)=>`<div class="${tier>i?"on":""}"><b>${T.n}</b><small>${T.min}+ · ${XH_REW[i]}</small></div>`).join("")}</div>
+    <p class="meta">${best?`Best score <b class="goldt num">${best}</b>`:"No presents handed out yet"}${nx?` · <b class="num">${Math.max(0,nx.min-best)}</b> points to “${nx.n}”`:" · every tier done!"}</p></div>`;
+  const card=(img,title,desc,st,stc,btn)=>`<div class="xhact"><div class="xhimg" style="background-image:url(${ASSET}${img});${/^npc_/.test(img)?"background-position:center 12%":""}"></div><div class="xhbody"><b>${title}</b><small>${desc}</small><span class="xhst ${stc}">${st}</span>${btn}</div></div>`;
+  const gOpen=xgangOpen(),gRun=L.grun&&!L.grun.done,med=XG_TIERS.slice().reverse().map(T=>`<i class="xmed ${T[0]} ${(L.gtiers||{})[T[0]]?"got":""}" title="${T[1]}"></i>`).join("");
+  const acts=on?`<div class="xhacts">
+    ${card("bg_xmas_school.webp","🎁 Hand Out Presents at the School","60-second mini-game · once a day · your best score sets the reward tier",xmasReady(G)?(L.runs?"Ready":"Start here"):"All handed out today",xmasReady(G)?"go":"done",`<button class="btn primary" data-act="evxmas" ${xmasReady(G)?"":"disabled"}>${!L.runs?"Go to Ban Doi Hom School":xmasReady(G)?"Hand out again":"back tomorrow"}</button>`)}
+    ${card("bg_xmas_gate.webp","🎅 Round Up the Fake Santas","9 fights back to back at Tha Phae Gate · win bronze, silver and gold medals",!L.runs?"Hand out presents first":!gOpen?"🔒 Opens 25 Dec":gRun?`Fighting ${L.grun.k+1}/9`:`Best ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"Continue":"Round up"}</button>`)}
+   </div>${xpGaugeHTML(L)}`:"";
+  const own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length,all=xmasPool(G).length;
+  const links=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${(G.xmasFree||0)>0?` · <b>free pulls ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button>${L.tier>=3&&on?`<button class="btn" data-act="xmaswalkopen">🌃 See the lights in town</button>`:""}</div>`;
+  const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
+  const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}</div></details>`:"";
+  const letter=`<details class="xhmore" ${L.runs?"":"open"}><summary>Letter from ${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
+  return `<button class="btn sm ghost mback" data-act="mail">◂ Mailbox</button><div class="xhub">${ban}${track}${acts}${links}${letter}${reps}<small class="mlock">🔒 Event letters can't be deleted</small></div>`;}
+{const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xmas"&&xmasOf(G))return xmasHubHTML(m);}catch(e){console.error("xmas hub",e);}return _l(m);};}
+
+/* ---------- v1.91.29x (Man, 3 Dec 2026): the Christmas joy gauge, Tum/Tuy by letter, the manager's Santa hat, a Christmas camp-card theme ---------- */
+const XP_TRACK=[{at:100,k:"dust",n:20,t:"Stardust ✦ 20"},{at:250,k:"hat",t:"The manager's Santa hat"},{at:450,k:"free",n:1,t:"1 free Christmas box pull"},{at:700,k:"theme",t:"Camp card theme “Christmas”"},{at:1000,k:"dust",n:80,t:"Stardust ✦ 80"},{at:1300,k:"srpick",t:"Pick 1 Christmas SR card"}];
+const XP_MAX=XP_TRACK[XP_TRACK.length-1].at;
+const xmasRew=k=>{try{const L=xmasOf(G);return !!(L&&L.rew&&L.rew[k]);}catch(e){return false;}};
+function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.pts=was+n;L.rew=L.rew||{};const got=[];
+  for(const T of XP_TRACK){if(was<T.at&&L.pts>=T.at&&!L.rew["t"+T.at]){L.rew["t"+T.at]=1;
+    if(T.k==="dust")G.dust=(G.dust||0)+T.n;else if(T.k==="free")G.xmasFree=(G.xmasFree||0)+T.n;else if(T.k==="hat")L.rew.hat=1;else if(T.k==="theme")L.rew.theme=1;else if(T.k==="srpick")L.rew.srpick=(L.rew.srpick||0)+1;got.push(T.t);}}
+  try{toast(`🎄 Christmas joy +${n}${why?` (${why})`:""}${got.length?` · earned ${got.join(" · ")}`:""}`);}catch(e){}}
+function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
+  return `<div class="xhgauge"><div class="xhgh"><b>🎄 Christmas Joy</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
+   <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} pts: ${T.t}${p>=T.at?" (collected)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
+   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · earn points by handing out presents, rounding up fake Santas and catching fake reindeer (letters from Auntie Taew)</p>
+   ${pick?`<button class="btn gold" data-act="xsrpick">🎁 Pick a Christmas SR card (${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 Pick your Best Camp card</button>`:""}</div>`;}
+/* the last step: the player picks one Christmas SR they do not own yet */
+function xsrPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&CARDS[k].r==="SR"&&cardOpen(G,k)&&!(G.cards||{})[k]);
+  return `<h2>🎁 Pick 1 Christmas SR Card</h2><p class="meta">The last reward on the Christmas joy gauge · only cards you don't have yet</p>
+   ${P.length?`<div class="gbmulti xsrp">${P.map(k=>{const C=CARDS[k],a=CARD_ART[k];return `<button class="gbm" data-act="xsrget" data-v="${k}" data-rarity="SR" style="--rc:${CARD_R.SR.c};opacity:1;animation:none"><span class="gbmi" style="background-image:url(${a&&a.f?ASSET+a.f+(/\./.test(a.f)?"":".webp"):ASSET+xmasArt(C.c)+".webp"})"></span><b>SR</b><small>${esc(C.t)}</small></button>`;}).join("")}</div>`
+   :`<p>You already have every Christmas SR card. Take ✦ 120 stardust instead</p><div class="center endbtns"><button class="btn gold" data-act="xsrget" data-v="dust">Take stardust</button></div>`}`;}
+Object.assign(ACT,{
+ xpnode:d=>{const T=XP_TRACK.find(x=>x.at===+d.v);if(T)toast(`🎁 ${T.at} pts: ${T.t}${(xmasOf(G).pts||0)>=T.at?" · collected":""}`);},
+ xsrpick:()=>{const L=xmasOf(G);if(!L||!(L.rew&&L.rew.srpick))return;UI.modal={type:"xsrpick"};render();},
+ xsrget:d=>{const L=xmasOf(G);if(!L||!(L.rew&&L.rew.srpick))return;L.rew.srpick--;if(d.v==="dust"){G.dust=(G.dust||0)+120;save();UI.modal=null;render();toast("Stardust ✦ +120");return;}
+   const C=CARDS[d.v];if(!C||!C.xg||(G.cards||{})[d.v]){L.rew.srpick++;return;}G.cards=G.cards||{};G.cards[d.v]={lv:1,n:1,spare:0,at:G.week};save();UI.modal={type:"card",id:d.v};render();toast(`Got the card “${C.t}”`);}});
+/* Tum and Tuy come by letter now, every other day while the event runs (after the first present run) */
+const xdays=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
+function xtumMail(G){const L=xmasOf(G);if(!L||!xtumReady(G))return;if((G.mail||[]).some(m=>m.ev==="xtum"&&!m.done&&!m.expired))return;const t=todayStr();if(L.tmail&&xdays(L.tmail,t)<2)return;
+  L.tmail=t;const T=xthief(L),tuy=T===XTUY;
+  addMail(G,{kind:"event",ev:"xtum",from:"Auntie Taew, som tam stall by the temple",title:tuy?"Tuy's in a reindeer suit too!":"A fake reindeer is stealing presents!",
+    body:tuy?"Manager dear, Tum's agreed to wash dishes, but his little brother Tuy in the red mask is sneaking round the camp in a reindeer suit too, with a sack even bigger than his brother's. Send the kids to catch him. I saw him circling the back fence today":"Manager dear, it's Tum the krathong-coin thief again. This year he's in a red-nosed reindeer suit dragging off a sack of the villagers' presents. I heard his bells out behind your camp. Send the kids to catch him, would you? Get the presents back and I'll treat everyone to moo kratha"});}
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xtumMail(G);}catch(e){console.error("xtum mail",e);}};}
+{const _e=evSettle;evSettle=function(m){if(m&&!m.done&&m.kind==="event"&&m.ev==="xtum"&&!xtumReady(G))m.done=true;return _e(m);};}
+{const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xtum"){const L=xmasOf(G);return m.done||!L||!xtumReady(G)?`<p class="meta center">Reindeer caught · Christmas joy added to the gauge</p>`:`<button class="btn primary" data-act="xtumopen">🦌 Go catch ${xthief(L).name.split(" ")[0]}</button><p class="meta center">2-round fight, no injuries · Win: Christmas joy +60 (lose: +20)</p>`;}return _a(m);};}
+/* the manager's Santa hat (chibi) and the Christmas camp-card theme */
+
+/* ---------- v1.91.29x (Man, 3 Dec 2026): the event announces itself — a one-time popup with the poster and the code, and a slim banner on the home screen ---------- */
+const XMAS_CODE="XMASMOE69";
+function xpopHTML(){const L=xmasOf(G),own=xmasPool(G).filter(k=>(G.cards||{})[k]).length;
+  return `<div class="xpop"><img class="xpopimg" src="${ASSET+"xmas_pop.webp"}" alt="Christmas event poster: the Sirichai camp in Santa outfits">
+   <h2>🎄 The Christmas event is here!</h2><p class="meta">Sirichai Camp's Santas · 4 Dec – 4 Jan</p>
+   <ul class="xpopl"><li>🎁 Help hand out presents at Ban Doi Hom School (once a day)</li><li>🦌 Catch the fake reindeer · 🎅 Round up the fake Santas (25 Dec)</li><li>🃏 Christmas card box: ${xmasPool(G).length} cards · a Santa hat for the manager</li></ul>
+   <div class="xpcode"><small>Event code</small><b>${XMAS_CODE}</b></div>
+   <div class="xpbtns">${L?`<button class="btn primary" data-act="xpopgo">Go to the event</button>`:`<button class="btn primary" data-act="xpopgo">Use the code and join</button>`}<button class="btn gold" data-act="xpopbox">🎄 See the Christmas box</button></div>
+   <button class="btn ghost sm" data-act="closeModal">Later</button></div>`;}
+const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&((G.season||1)>1||G.week>=2));}catch(e){return false;}};
+/* Man (3 Dec 2026): light snow over the game while the event runs; off in scenes and fights, with reduced motion, or from Settings */
+let xrDay="";
+/* the v2.2 "what's new" card is the Christmas popup in the game (Rin posts the long version on Discord) */
+{const _w=maybeWhatsNew;maybeWhatsNew=function(){try{const P=nextPatch();if(P&&P.id==="2.2"&&G){if(xmasOn())G.newsSeen="2.2";return;} /* before 4 Dec: keep it for later; from 4 Dec the Christmas popup takes its place */}catch(e){}return _w.apply(this,arguments);};}
+function xsnowSync(){try{let el=document.getElementById("xsnow");const rm=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const on=!!G&&xmasOn()&&SETTINGS.snow!==false&&!rm;if(!on){if(el)el.remove();return;}if(el)return;
+  el=document.createElement("div");el.id="xsnow";el.setAttribute("aria-hidden","true");let s="";
+  for(let i=0;i<26;i++){const x=(i*37+11)%100,d=9+(i*7)%9,dl=-((i*13)%17),z=2+(i*5)%4,o=(.3+(i%4)*.12).toFixed(2);
+    s+=`<i style="left:${x}%;width:${z}px;height:${z}px;opacity:${o};animation-duration:${d}s,${(d/3).toFixed(1)}s;animation-delay:${dl}s,${dl}s"></i>`;}
+  el.innerHTML=s;document.body.appendChild(el);}catch(e){}}
+{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpop=1;try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xtumMail(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
+const xopenHub=()=>{if(!xmasOf(G))xmasRedeem();const m=(G.mail||[]).find(x=>x.ev==="xmas");if(m){UI.modal={type:"letter",id:m.id};render();save();}};
+Object.assign(ACT,{xpopgo:()=>{UI.modal=null;xopenHub();},xpopbox:()=>{UI.modal=null;if(!xmasOf(G))xmasRedeem();ACT.gopen({v:"xmas"});},xhome:()=>xopenHub(),xpopshow:()=>{UI.modal={type:"xpop"};render();}});
+/* Man (3 Dec 2026): no home-screen event banner — the opening popup and the glowing letter are enough */
+
+/* ---------- Man (3 Dec 2026): Discord camp-decorating contest (#แต่งค่ายคริสต์มาส) ----------
+   Everyone who posts their camp gets XCAMP… by DM from Coach Daeng (✦130 — plain dust, because the codes arrive on 5 Jan after the Christmas box has closed).
+   Coach Daeng draws 3 posters at the end: each gets a one-off XBEST… code by DM — gold frame + title on the camp card,
+   and any Christmas card they pick. The bot writes only hashes of those codes to discord/xbest.json (public repo). */
+const XC_SALT="siriCHAI-xmascamp";
+function xcFnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h;}
+function xcampCode(){return "XCAMP"+(xcFnv(XC_SALT+"|all").toString(36).toUpperCase()+"00000").slice(0,5);}
+async function xbestOk(v){try{const r=await fetch("discord/xbest.json",{cache:"no-store"});if(!r.ok)return false;const j=await r.json();
+  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mtm-xbest|"+v));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  return Array.isArray(j.h)&&j.h.includes(h);}catch(e){return false;}}
+function xcRedeem(v){if(!G)return false;G.flags=G.flags||{};
+  if(v===xcampCode()){if(G.flags.xcamp){toast("This save has already used this code.");return true;}
+    G.flags.xcamp=1;G.dust=(G.dust||0)+130;save();AU.sfx("level");toast("Thanks for showing off your camp! Stardust ✦ 130");return true;}
+  if(/^XBEST[0-9A-Z]{6}$/.test(v)){if(G.flags.xbest){toast("This save already claimed the Best Camp prize");return true;}
+    xbestOk(v).then(ok=>{if(!ok){AU.sfx("miss");toast("This code isn't active yet. If Coach Daeng just sent it, wait 5 minutes and try again");return;}
+      G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 Congratulations! Best Christmas Camp 2026");});return true;}
+  return false;}
+{const _rc=redeemCode;redeemCode=function(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(v&&xcRedeem(v))return;return _rc.apply(this,arguments);};}
+function xbPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&(CARDS[k].r==="SR"||CARDS[k].r==="SSR")&&!(G.cards||{})[k]).sort((a,b)=>(CARDS[b].r==="SSR")-(CARDS[a].r==="SSR"));
+  return `<h2>🏆 Best Christmas Camp 2026</h2><p class="meta">Your camp card now has a gold frame and the title · pick 1 Christmas card you don't have yet</p>
+   ${P.length?`<div class="gbmulti xsrp">${P.map(k=>{const C=CARDS[k],a=CARD_ART[k];return `<button class="gbm" data-act="xbget" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c};opacity:1;animation:none"><span class="gbmi" style="background-image:url(${a&&a.f?ASSET+a.f+(/\./.test(a.f)?"":".webp"):ASSET+xmasArt(C.c)+".webp"})"></span><b>${C.r}</b><small>${esc(C.t)}</small></button>`;}).join("")}</div>`
+   :`<p>You already own every Christmas SR and SSR card — take Stardust ✦ 300 instead</p><div class="center endbtns"><button class="btn gold" data-act="xbget" data-v="dust">Take Stardust</button></div>`}`;}
+Object.assign(ACT,{
+ xbpick:()=>{if(G&&G.flags&&G.flags.xbpick){UI.modal={type:"xbpick"};render();}},
+ xbget:d=>{if(!G.flags||!G.flags.xbpick)return;if(d.v==="dust"){G.flags.xbpick--;G.dust=(G.dust||0)+300;save();UI.modal=null;render();toast("Stardust ✦ +300");return;}
+   const C=CARDS[d.v];if(!C||!C.xg||(G.cards||{})[d.v])return;G.flags.xbpick--;G.cards=G.cards||{};G.cards[d.v]={lv:1,n:1,spare:0,at:G.week};save();UI.modal={type:"card",id:d.v};render();toast(`Got the card “${C.t}”`);}});
+
+/* ---------- Man (3 Dec 2026): Christmas camp decor — the shop sells all of it during the event; one piece a week is free for playing the event ----------
+   Man drew all 24 pieces (+ the 4 matching training yards and the event versions of the buildings); art:1 pieces show once their layer is in a/camp/. */
+const XDEC={tree:{xfir:{name:"Santa Christmas Tree",r:"SR",price:38000,art:1},xbells:{name:"Golden Bells Tree",r:"SR",price:38000,art:1},xholly:{name:"Holly Frangipani",r:"R",price:30000,art:1},xblossom:{name:"Twinkle Blossom",r:"R",price:30000,art:1}},
+ gate:{xsanta:{name:"Santa Arch",r:"R",price:22000,art:1},xever:{name:"Evergreen Arch",r:"R",price:22000,art:1},xcandy:{name:"Candy Cane Arch",r:"R",price:22000,art:1},xstar:{name:"Starlight Arch",r:"SR",price:32000,art:1}},
+ ring:{xsanta:{name:"Santa Ring",r:"SR",price:42000,art:1},xever:{name:"Evergreen Ring",r:"SR",price:42000,art:1},xcandy:{name:"Candy Cane Ring",r:"SR",price:42000,art:1},xstar:{name:"Starlight Ring",r:"SR",price:52000,art:1}},
+ vehicle:{xsanta:{name:"Santa Rot Daeng",r:"SR",price:48000,art:1},xever:{name:"Evergreen Minibus",r:"SR",price:48000,art:1},xcandy:{name:"Candy Cane Van",r:"SR",price:48000,art:1},xstar:{name:"Starlight Tuk-tuk",r:"SR",price:48000,art:1}},
+ track:{xsanta:{name:"Santa Track",r:"R",price:20000,art:1},xever:{name:"Evergreen Track",r:"R",price:20000,art:1},xcandy:{name:"Candy Cane Track",r:"R",price:20000,art:1},xstar:{name:"Starlight Track",r:"SR",price:28000,art:1}},
+ bags:{xsanta:{name:"Santa Bag",r:"R",price:12000,art:1},xever:{name:"Evergreen Bag",r:"R",price:12000,art:1},xcandy:{name:"Candy Cane Bag",r:"R",price:12000,art:1},xstar:{name:"Starlight Bag",r:"R",price:16000,art:1}}};
+for(const [slot,O] of Object.entries(XDEC))for(const [k,v] of Object.entries(O))CAMP_DECOR[slot].items[k]={...v,shop:1,xm:1};
+/* colours count in the yearly camp beauty contest: santa red, evergreen green, candy cane white, starlight gold; the trees by what they look like */
+{const TC={xsanta:"red",xever:"green",xcandy:"white",xstar:"gold",xfir:"green",xbells:"gold",xholly:"white",xblossom:"pink"};
+ for(const [slot,O] of Object.entries(XDEC))for(const k of Object.keys(O))DECOR_COL[slot]=Object.assign(DECOR_COL[slot]||{},{[k]:TC[k]});}
+/* a drawn piece shows once its layer for the painted camp is in a/camp/ (the build lists them in __MTM_CAMPART); a tree also needs its 8-frame sheet, leaf layer and CA_TREE entry */
+const XDEC_PFX={tree:"tree_",gate:"gate_",ring:"ring_",vehicle:"car_",track:"track_",bags:"bag_"};
+function xdecArt(slot,key){const L=(typeof window!=="undefined"&&window.__MTM_CAMPART)||[];if(!L.includes(XDEC_PFX[slot]+key+".webp"))return false;
+  return slot!=="tree"||(L.includes("leaf_"+key+".webp")&&typeof CA_TREE!=="undefined"&&!!CA_TREE[key]);}
+function decorOwned(G,slot,key){return !!(G&&G.decorUnlocks&&G.decorUnlocks[slot]&&G.decorUnlocks[slot].includes(key));}
+function decorVis(G,slot,key){const D=CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key];if(!D)return false;
+  if(D.art&&!xdecArt(slot,key))return false;
+  if(D.xm&&!xmasOn()&&!decorOwned(G,slot,key))return false;return true;}
+/* the free piece of each event week: drawn pieces first once they exist, the coded ones fill in */
+const XDEC_FREE=[["bags","xsanta"],["track","xsanta"],["gate","xsanta"],["tree","xfir"],["ring","xsanta"],["vehicle","xsanta"],["bags","xcandy"],["gate","xcandy"]];
+const xwk=()=>{const t=todayStr();return t<XMAS_FEST.from?0:Math.min(4,Math.floor(xdays(XMAS_FEST.from,t)/7));};
+function xdecFree(G){return XDEC_FREE.filter(([s,k])=>decorVis(G,s,k)||decorOwned(G,s,k));}
+function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const weeks=(L.xw||[]).length,got=L.xdec||0,list=xdecFree(G);
+  if(got>=weeks)return null;const nx=list.slice(got).find(([s,k])=>!decorOwned(G,s,k));return nx||null;}
+{const _xa=xpAdd;xpAdd=function(G,n){const L=xmasOf(G);if(L&&n){L.xw=L.xw||[];const w=xwk();if(!L.xw.includes(w))L.xw.push(w);}return _xa.apply(this,arguments);};}
+{const _xg=xpGaugeHTML;xpGaugeHTML=function(L){const h=_xg.apply(this,arguments);const c=xdecClaimable(G),got=L.xdec||0;
+  const box=c?`<div class="xdec"><span class="xdec-ic">🎁</span><span><b>Decor of the week</b><small>${esc(CAMP_DECOR[c[0]].items[c[1]].name)} · free for playing the event this week</small></span><button class="btn sm gold" data-act="xdecget">Claim</button></div>`
+   :`<div class="xdec dim"><span class="xdec-ic">🎄</span><span><b>Decor of the week</b><small>${got?`Claimed ${got} so far · `:""} Play a Christmas activity once a week to get 1 free piece a week · the rest are sold on the decor page</small></span></div>`;
+  return h+box;};}
+ACT.xdecget=()=>{const L=xmasOf(G),c=xdecClaimable(G);if(!L||!c)return;const [slot,key]=c;L.xdec=(L.xdec||0)+1;G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];
+  if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("level");render();toast(`Got “${CAMP_DECOR[slot].items[key].name}” — it's up in your camp now`);};
+
 // ================= MUAY THAI MOE — pixel emoji (v1.91.144, Man: "every icon in the game in pixel style") =================
 // Any emoji in text on screen is swapped for a 10x10 pixel icon as it appears (screens, scenes, toasts, letters, both languages).
 // Strings in the game stay untouched, so other code keeps working; an emoji with no icon here simply stays an emoji.
 // "x" pixels take the text colour, so ♥ ★ ✦ ✓ ✕ keep whatever colour the CSS gives them.
 ;(function(){if(typeof document==="undefined")return;
 const PAL={"k": "#1b1530", "w": "#ffffff", "l": "#fff4d6", "y": "#ffd34a", "Y": "#c98a1a", "o": "#f08a2a", "r": "#e8434f", "R": "#8a1e2e", "p": "#ff8fb8", "P": "#c2477a", "g": "#5cc46a", "G": "#2e7a45", "b": "#4aa3ff", "B": "#2a5aa8", "c": "#9fe6ff", "v": "#a77bff", "V": "#5b3aa8", "n": "#b07a40", "N": "#6a4420", "s": "#d8d2ea", "S": "#8f86b0", "d": "#4a4366", "t": "#f6cfa4", "T": "#c98f62", "x": "currentColor"};
-const R={"✦": ["....x.....", "....x.....", "...xxx....", "xxxxxxxxx.", "...xxx....", "....x.....", "....x.....", "..........", "..........", ".........."], "♥": ["..........", ".xx...xx..", "xxxx.xxxx.", "xxxxxxxxx.", "xxxxxxxxx.", ".xxxxxxx..", "..xxxxx...", "...xxx....", "....x.....", ".........."], "❤": ["..........", ".kk...kk..", "krrk.krrk.", "krwrrrrRk.", "krrrrrRRk.", ".krrrRRk..", "..krRRk...", "...kRk....", "....k.....", ".........."], "♡": ["..........", ".xx...xx..", "x..x.x..x.", "x...x...x.", "x.......x.", ".x.....x..", "..x...x...", "...x.x....", "....x.....", ".........."], "★": ["....x.....", "....x.....", "...xxx....", "xxxxxxxxx.", ".xxxxxxx..", "..xxxxx...", "..xx.xx...", ".xx...xx..", ".x.....x..", ".........."], "✓": ["..........", "........xx", ".......xx.", "......xx..", "x....xx...", "xx..xx....", ".xxxx.....", "..xx......", "..........", ".........."], "✕": ["..........", "xx....xx..", ".xx..xx...", "..xxxx....", "...xx.....", "..xxxx....", ".xx..xx...", "xx....xx..", "..........", ".........."], "♪": ["....xxxx..", "....x..x..", "....x..x..", "....x.....", "....x.....", "..xxx.....", ".xxxx.....", ".xxx......", "..........", ".........."], "🪷": ["....k.....", "...kpk....", "..kpPpk...", ".kkpPpkk..", "kpkpPpkpk.", "kppkPkppk.", ".kppppPk..", "kGgggggGk.", ".kkkkkkk..", ".........."], "🔒": ["..kkkk....", ".kSkkSk...", ".kS..Sk...", ".kS..Sk...", "kkkkkkkk..", "kyyykyyk..", "kyyYkyYk..", "kyyyyyyk..", "kYYYYYYk..", "kkkkkkkk.."], "🏆": ["kkkkkkkkk.", "kyyyyyyyk.", "kyyyyyyYk.", ".kyyyyYk..", "..kyyYk...", "...kYk....", "...kyk....", "..kYYYk...", ".kkkkkkk..", ".........."], "⚠": ["....k.....", "...kyk....", "...kyk....", "..kykyk...", "..kykyk...", ".kyykyyk..", ".kyyyyyk..", "kyyykyyyk.", "kkkkkkkkk.", ".........."], "💚": ["..........", ".kk...kk..", "kggk.kggk.", "kgwggggGk.", "kggggggGk.", ".kgggggk..", "..kgggk...", "...kGk....", "....k.....", ".........."], "💖": ["..........", ".kk...kk..", "kppk.kpwk.", "kpwppppPk.", "kppppPPPk.", ".kpppPPk..", "..kpPPk..y", "...kPk..yy", "....k....y", ".........."], "🎯": ["..kkkkk...", ".krrrrrk..", "krwwwwwrk.", "krwrrrwrk.", "krwrkrwrk.", "krwrrrwrk.", "krwwwwwrk.", ".krrrrrk..", "..kkkkk...", ".........."], "🏮": ["....k.....", "..kkkkk...", ".krrrrrk..", "kryrrryrk.", "krrrrrrrk.", "kryrrryrk.", ".krrrrrk..", "..kkkkk...", "...kyk....", "....y....."], "⚡": [".....kkk..", "....kyyk..", "...kyyk...", "..kyyk....", ".kyyyyyk..", "....kyk...", "...kyk....", "..kyk.....", "..kk......", ".........."], "🚐": ["..........", ".kkkkkkk..", "kwccwccwk.", "kwccwccwwk", "kwwwwwwwwk", "kbbbbbbbbk", "kwwwwwwwwk", "kkdkkkkdkk", ".kSk..kSk.", "..k....k.."], "🃏": ["..kkkkkk..", ".klllllk..", ".klrlllk..", ".kllllPk..", ".kllrllk..", ".klPlllk..", ".klllrlk..", ".klllllk..", ".kkkkkkk..", ".........."], "🂠": ["..kkkkkk..", ".klllllk..", ".klrlllk..", ".kllllPk..", ".kllrllk..", ".klPlllk..", ".klllrlk..", ".klllllk..", ".kkkkkkk..", ".........."], "🎴": ["..kkkkkk..", ".klllllk..", ".klrlllk..", ".kllllPk..", ".kllrllk..", ".klPlllk..", ".klllrlk..", ".klllllk..", ".kkkkkkk..", ".........."], "📱": ["..kkkkkk..", "..kddddk..", "..kcccck..", "..kcbcck..", "..kcccck..", "..kcccbk..", "..kcccck..", "..kdwddk..", "..kkkkkk..", ".........."], "🔥": ["....k.....", "...kok....", "...kork...", "..korrok..", ".korryrok.", ".koryyrok.", "korywyrok.", ".koryyrok.", "..kkkkkk..", ".........."], "🌙": ["...kkk....", "..kyyk....", ".kyyk.....", ".kyk......", "kyyk......", "kyyk......", "kyyyk...k.", ".kyyykkyk.", "..kyyyyk..", "...kkkk..."], "📜": ["kkkkkkkk..", "klllllnk..", ".kllllk...", ".klSSlk...", ".kllllk...", ".klSSlk...", ".kllllk...", "kkllllnk..", "knkkkkkk..", ".........."], "💡": ["...kkkk...", "..kyyyyk..", ".kyywyyyk.", ".kywyyyyk.", ".kyyyyyyk.", "..kyyyyk..", "...kYYk...", "...kssk...", "...kSSk...", "....kk...."], "🎂": ["..r.r.r...", "..y.y.y...", ".kkkkkkk..", ".kpwpwpk..", ".kppppPk..", "kkkkkkkkk.", "klllllllk.", "kpppppPPk.", "kkkkkkkkk.", ".........."], "🥊": ["..kkkkk...", ".krrrrrk..", "krrwrrrrk.", "krwrrrrrk.", "krrrrrrRkk", "krrrrrRrrk", "kRrrrRRrk.", ".kRRRRRk..", ".kwwwwwk..", ".kkkkkkk.."], "🏃": [".....kk...", "....ktk...", ".....kk...", "...kkbbk..", "..kbbbkbk.", "..k.kbk...", "...kbbk...", "..kbk.kbk.", ".kk....kk.", ".........."], "🛒": ["kk........", ".kkkkkkkk.", ".kbsbsbsk.", ".kbbbbbbk.", "..kbsbsk..", "..kkkkkk..", "..k.......", "..kkkkkk..", "..kSk.kSk.", "...k...k.."], "🎲": [".kkkkkkk..", "kwwwwwwwk.", "kwkwwwkwk.", "kwwwwwwwk.", "kwwwkwwwk.", "kwwwwwwwk.", "kwkwwwkwk.", "kSSSSSSSk.", ".kkkkkkk..", ".........."], "📊": ["kkkkkkkkk.", "klllllllk.", "kllllllrk.", "kllllbllk.", "klllkbllk.", "kllgkbrlk.", "klgggbrlk.", "kkkkkkkkk.", "..........", ".........."], "🎞": ["kkkkkkkkk.", "kwkwkwkwk.", "kkkkkkkkk.", "kbbbkccck.", "kbbbkccck.", "kkkkkkkkk.", "kwkwkwkwk.", "kkkkkkkkk.", "..........", ".........."], "📼": ["kkkkkkkkk.", "kwkwkwkwk.", "kkkkkkkkk.", "kbbbkccck.", "kbbbkccck.", "kkkkkkkkk.", "kwkwkwkwk.", "kkkkkkkkk.", "..........", ".........."], "💍": ["...kck....", "..kcwck...", "...kck....", "..kkkkk...", ".kyk.kyk..", "kyk...kyk.", "kyk...kyk.", ".kyk.kyk..", "..kkkkk...", ".........."], "💼": ["...kkk....", "..kk.kk...", "kkkkkkkkk.", "knnnnnnnk.", "knnnyynnk.", "kNNNkkNNk.", "knnnnnnnk.", "knnnnnnnk.", "kkkkkkkkk.", ".........."], "🧳": ["...kkk....", "..kk.kk...", "kkkkkkkkk.", "knnnnnnnk.", "knnnyynnk.", "kNNNkkNNk.", "knnnnnnnk.", "knnnnnnnk.", "kkkkkkkkk.", ".........."], "🏳": ["kkkkkk....", "kwwwwwk...", "kwwwwwwk..", "kwwwwwwk..", "kwwwwwk...", "kkkkkk....", "k.........", "k.........", "k.........", "k........."], "🎌": ["k...k.....", "kkkkkkkkk.", "kwrwkwrwk.", "kwwwkwwwk.", "kkkkkkkkk.", "k...k.....", "k...k.....", "k...k.....", "k...k.....", ".........."], "🏅": ["kbk...kbk.", ".kbk.kbk..", "..kbkbk...", "...kkk....", "..kyyyk...", ".kyywyyk..", ".kyyyYyk..", ".kyyYYyk..", "..kyyyk...", "...kkk...."], "🥇": ["kbk...kbk.", ".kbk.kbk..", "..kbkbk...", "...kkk....", "..kyyyk...", ".kyywyyk..", ".kyyyYyk..", ".kyyYYyk..", "..kyyyk...", "...kkk...."], "🥈": ["kbk...kbk.", ".kbk.kbk..", "..kbkbk...", "...kkk....", "..ksssk...", ".ksswssk..", ".ksssSsk..", ".kssSSsk..", "..ksssk...", "...kkk...."], "🥉": ["kbk...kbk.", ".kbk.kbk..", "..kbkbk...", "...kkk....", "..koook...", ".koowook..", ".koooNok..", ".kooNNok..", "..koook...", "...kkk...."], "📞": ["..........", ".kkk......", "krrrk.....", "krrk......", "krrk......", ".krrk.kkk.", "..krrkrrrk", "...krrrrk.", "....kkkk..", ".........."], "🧪": ["...kkkk...", "....kk....", "....kk....", "...kwwk...", "...kwwk...", "..kwwwwk..", ".kgggggk..", "kgggwgggk.", "kgggggGGk.", ".kkkkkkk.."], "🥁": ["k.......k.", ".k.....k..", "..kkkkk...", ".kwwwwwk..", "kSwwwwwSk.", "krrrrrrrk.", "krwrwrwrk.", "krrrrrrrk.", ".kkkkkkk..", ".........."], "💭": ["..........", "..kkkkk...", ".kwwwwwk..", "kwwwwwwwk.", "kwwwwwwwk.", ".kwwwwwk..", "..kkkkk...", "...kk.....", "..kwk.....", "...k......"], "💬": ["..........", ".kkkkkkk..", "kwwwwwwwk.", "kwkwkwkwk.", "kwwwwwwwk.", ".kkwkkkk..", "..kwk.....", "..kk......", "..........", ".........."], "🧑": ["...kkkk...", "..kNNNNk..", ".kNtttTNk.", ".ktktktTk.", ".kttttTTk.", ".ktwwwwTk.", "..kwwwwk..", ".kbbbbbbk.", "kbbbbbbbbk", "kkkkkkkkkk"], "💆": ["...kkkk...", "..kNNNNk..", ".kNtttTNk.", ".ktktktTk.", ".kttttTTk.", ".ktwwwwTk.", "..kwwwwk..", ".kbbbbbbk.", "kbbbbbbbbk", "kkkkkkkkkk"], "😷": ["...kkkk...", "..kNNNNk..", ".kNtttTNk.", ".ktktktTk.", ".kttttTTk.", ".ktwwwwTk.", "..kwwwwk..", ".kbbbbbbk.", "kbbbbbbbbk", "kkkkkkkkkk"], "✉": ["..........", "kkkkkkkkk.", "kwkwwwkwk.", "kwwkwkwwk.", "kwwwkwwwk.", "kwwwwwwwk.", "kwwwwwwwk.", "kkkkkkkkk.", "..........", ".........."], "📩": ["..........", "kkkkkkkkk.", "kwkwwwkwk.", "kwwkwkwwk.", "kwwwkwwwk.", "kwwwwwwwk.", "kwwwwwwwk.", "kkkkkkkkk.", "..........", ".........."], "💌": ["..........", "kkkkkkkkk.", "kwkwwwkwk.", "kwwkwkwwk.", "kwwkrkrwk.", "kwwkrrrwk.", "kwwwkrkwk.", "kkkkkkkkk.", "..........", ".........."], "👑": ["..........", "y...y...y.", "yk.kyk.ky.", "kyykyykyy.", "kyyyyyyyk.", "kyryyyryk.", "kyyyyyyyk.", "kYYYYYYYk.", "kkkkkkkkk.", ".........."], "🗑": ["...kkk....", "kkkkkkkkk.", "kSSSSSSSk.", ".kSdSdSk..", ".kSdSdSk..", ".kSdSdSk..", ".kSdSdSk..", ".kSSSSSk..", "..kkkkk...", ".........."], "🎆": ["....y.....", "..y.y.y...", "...yyy....", "yyyywyyyy.", "...yyy....", "..y.y.y...", "....y..p..", "..b....pwp", "........p.", ".........."], "🎉": ["....y.....", "..y.y.y...", "...yyy....", "yyyywyyyy.", "...yyy....", "..y.y.y...", "....y..p..", "..b....pwp", "........p.", ".........."], "✨": ["....y.....", "..y.y.y...", "...yyy....", "yyyywyyyy.", "...yyy....", "..y.y.y...", "....y..p..", "..b....pwp", "........p.", ".........."], "🙏": ["....kk....", "...ktTk...", "...ktTk...", "..kttTTk..", "..kttTTk..", "..kttTTk..", ".kttkkTTk.", ".kbbkkbbk.", "kbbbkkbbbk", "kkkk..kkkk"], "💦": ["....k.....", "...kck....", "...kck....", "..kcwbk...", "..kcbbk...", ".kcbbbBk..", ".kbbbbBk..", "..kBBBk...", "...kkk....", ".........."], "💧": ["....k.....", "...kck....", "...kck....", "..kcwbk...", "..kcbbk...", ".kcbbbBk..", ".kbbbbBk..", "..kBBBk...", "...kkk....", ".........."], "🌸": ["....k.....", "...kpk....", ".kkkpkkk..", "kpppkpppk.", ".kpkykpk..", "..kpypk...", ".kppkppk..", ".kpk.kpk..", "..k...k...", ".........."], "🪢": ["...kkk....", "..knnnk...", ".knNkNnk..", ".knk.knk..", "..knnnk...", "...knk....", "...knk....", "..knNk....", "..knk.....", "...k......"], "⛽": ["kkkkkk....", "krrrrrk.k.", "krwwwrkkSk", "krwwwrk.Sk", "krrrrrk.Sk", "krrrrrkkSk", "krrrrrk.k.", "krrrrrk...", "kkkkkkk...", ".........."], "🌊": ["..........", "...kkk....", "..kbcck...", ".kbbkwck..", "kbbk.kk...", "kbbbk..kk.", "kbbbbkkbbk", "kBbbbbbbBk", "kkkkkkkkkk", ".........."], "📺": ["..k...k...", "...k.k....", "kkkkkkkkk.", "kdddddddk.", "kdcccccdk.", "kdcbcccdk.", "kdcccccdk.", "kdddddddk.", "kkkkkkkkk.", ".k.....k.."], "⚔": ["ks......sk", "ksk....ksk", ".ksk..ksk.", "..ksksk...", "...ksk....", "..ksksk...", ".knk..knk.", "kNk....kNk", "kk......kk", ".........."], "📷": ["..........", "...kkk....", "kkkSSSkkk.", "kSSSSSSSk.", "kSSkkkSSk.", "kSkcbckSk.", "kSkbbbkSk.", "kSSkkkSSk.", "kkkkkkkkk.", ".........."], "📸": ["..........", "...kkk....", "kkkSSSkkk.", "kSSSSSSSk.", "kSSkkkSSk.", "kSkcbckSk.", "kSkbbbkSk.", "kSSkkkSSk.", "kkkkkkkkk.", ".........."], "🖼": ["kkkkkkkkk.", "knnnnnnnk.", "knccccynk.", "kncccccnk.", "kncgcccnk.", "kngggcgnk.", "knggggnk..", "knnnnnnnk.", "kkkkkkkkk.", ".........."], "📒": ["kkkkkkkk..", "kBbbbbbbk.", "kBbwwwwbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBlllllk..", "kkkkkkkk..", ".........."], "📘": ["kkkkkkkk..", "kBbbbbbbk.", "kBbwwwwbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBlllllk..", "kkkkkkkk..", ".........."], "🔍": ["..kkkk....", ".kccwck...", "kccwcck...", "kcccccck..", "kcccccck..", ".kccccck..", "..kkkkkk..", ".....kNk..", "......kNk.", ".......kk."], "💾": ["kkkkkkkk..", "kbsssbbk..", "kbsSsbbbk.", "kbbbbbbbk.", "kbbbbbbbk.", "kbwwwwwbk.", "kbwdddwbk.", "kbwwwwwbk.", "kkkkkkkkk.", ".........."], "🌳": ["...kkkk...", "..kgggGk..", ".kggwggGk.", "kgggggggGk", "kggggggGGk", ".kgggGGGk.", "..kkNNkk..", "....Nk....", "....Nk....", "...kkkk..."], "🌱": ["...kkkk...", "..kgggGk..", ".kggwggGk.", "kgggggggGk", "kggggggGGk", ".kgggGGGk.", "..kkNNkk..", "....Nk....", "....Nk....", "...kkkk..."], "⛩": ["kkkkkkkkkk", "rrrrrrrrrr", "kkkkkkkkkk", ".kr....rk.", "kkkkkkkkk.", ".kr....rk.", ".kr....rk.", ".kr....rk.", ".kr....rk.", ".kk....kk."], "✏": ["......kkk.", ".....kprk.", "....kyyk..", "...kyyk...", "..kyyk....", ".kyyk.....", ".ktk......", "kdk.......", "kk........", ".........."], "💸": ["..........", "..........", "kkkkkkkkk.", "kgggggggk.", "kgkgggkgk.", "kggkykggk.", "kgkgggkgk.", "kgggggggk.", "kkkkkkkkk.", ".........."], "🏫": ["....k.....", "...krk....", "..krrrk...", ".krrrrrk..", "krrrrrrrk.", ".klllllk..", ".klbklbk..", ".kllkllk..", ".kllkllk..", ".kkkkkkk.."], "🏠": ["....k.....", "...krk....", "..krrrk...", ".krrrrrk..", "krrrrrrrk.", ".klllllk..", ".klbklbk..", ".kllkllk..", ".kllkllk..", ".kkkkkkk.."], "🎰": ["kkkkkkkk..", "krrrrrrk..", "kkkkkkkkk.", "kwkwkwkSk.", "krkykykSk.", "kwkwkwkSk.", "kkkkkkkkk.", "krrrrrrk..", "kkkkkkkk..", ".........."], "🎟": ["..........", "kkkkkkkkk.", "kooookook.", "kooookook.", ".kooo.ok..", ".kooo.ok..", "kooookook.", "kkkkkkkkk.", "..........", ".........."], "🥗": ["..........", "..g.g.....", ".gkgrgk...", "kgrgggGgk.", "kkkkkkkkk.", "kwwwwwwwk.", ".kwwwwwk..", "..kkkkk...", "..........", ".........."], "👁": ["..........", "..kkkkk...", ".kwwwwwk..", "kwwkbkwwk.", "kwkbbbkwk.", "kwwkbkwwk.", ".kwwwwwk..", "..kkkkk...", "..........", ".........."], "👏": ["..........", "..k.k.....", ".ktktk....", ".ktttkk...", "kttttTtk..", "kttttTTk..", ".kttTTTk..", "..ktTTk...", "...kkk....", ".........."], "💪": ["..........", "..k.k.....", ".ktktk....", ".ktttkk...", "kttttTtk..", "kttttTTk..", ".kttTTTk..", "..ktTTk...", "...kkk....", ".........."], "💨": ["..........", "....kkk...", "kkkkSSSk..", "SSSSSSkSk.", "kkkkkkkSk.", "..kkkkSk..", "SSSSSSk...", "kkkkkk....", "..........", ".........."], "⌛": ["kkkkkkkk..", "kwwwwwwk..", ".kyyyyk...", "..kyyk....", "...kk.....", "..kwyk....", ".kwyyyk...", "kyyyyyyk..", "kkkkkkkk..", ".........."], "🌧": ["...kkk....", ".kksssk...", "kssssssk..", "kssssSSk..", ".kkkkkk...", "..b..b....", ".b..b..b..", "b..b..b...", "..........", ".........."], "✂": ["kk.....kk.", "ksk...ksk.", ".ksk.ksk..", "..kskskk..", "...ksk....", "..kkkkk...", ".krk.krk..", "krrk.krrk.", ".kk...kk..", ".........."], "📣": ["......kk..", "....kkrk..", "..kkrrrk..", "kkrrrrrk..", "kwrrrrrk..", "kkrrrrrk..", "..kkrrrk..", "...kkkkk..", "...kk.....", ".........."], "🛡": ["kkkkkkkkk.", "kbbbbsssk.", "kbbbbsssk.", "kbbbbsssk.", "kssssbbbk.", ".ksssbbk..", ".ksssbbk..", "..kssbk...", "...kkk....", ".........."], "🧻": ["..kkkkkk..", ".klllllkk.", "kllllllkSk", "kllllllkSk", "kllllllkk.", "kllllllk..", "kllllllk..", ".kllllk...", "..kkkk....", ".........."], "⭐": ["....k.....", "...kyk....", "kkkkykkkk.", "kyyyyyyyk.", ".kyywyyk..", "..kyyyyk..", ".kyykkyyk.", ".kyk..kyk.", ".kk....kk.", ".........."], "💎": ["..kkkkk...", ".kcwcbck..", "kcwcccbbk.", "kkkkkkkkk.", ".kcccbbk..", "..kccbk...", "...kbk....", "....k.....", "..........", ".........."], "🟢": ["..kkkk....", ".kggggk...", "kggwgggk..", "kgwggggk..", "kggggGGk..", "kgggGGGk..", ".kGGGGk...", "..kkkk....", "..........", ".........."], "🔴": ["..kkkk....", ".krrrrk...", "krrwrrrk..", "krwrrrrk..", "krrrrRRk..", "krrrRRRk..", ".kRRRRk...", "..kkkk....", "..........", ".........."], "⚪": ["..kkkk....", ".kwwwwk...", "kwwwwwwk..", "kwwwwwwk..", "kwwwwssk..", "kwwwsssk..", ".kssssk...", "..kkkk....", "..........", ".........."], "🛍": ["...kkk....", "..k...k...", "..k...k...", "kkkkkkkkk.", "kpppppppk.", "kpppppppk.", "kppwwwppk.", "kpppppppk.", "kPPPPPPPk.", "kkkkkkkkk."], "ⓘ": ["..kkkkk...", ".kbbbbbk..", "kbbbwbbbk.", "kbbbbbbbk.", "kbbbwbbbk.", "kbbbwbbbk.", "kbbbwbbbk.", ".kbbbbbk..", "..kkkkk...", ".........."]};
+const R={"✦": ["....x.....", "....x.....", "...xxx....", "xxxxxxxxx.", "...xxx....", "....x.....", "....x.....", "..........", "..........", ".........."], "♥": ["..........", ".xx...xx..", "xxxx.xxxx.", "xxxxxxxxx.", "xxxxxxxxx.", ".xxxxxxx..", "..xxxxx...", "...xxx....", "....x.....", ".........."], "❤": ["..........", ".kk...kk..", "krrk.krrk.", "krwrrrrRk.", "krrrrrRRk.", ".krrrRRk..", "..krRRk...", "...kRk....", "....k.....", ".........."], "♡": ["..........", ".xx...xx..", "x..x.x..x.", "x...x...x.", "x.......x.", ".x.....x..", "..x...x...", "...x.x....", "....x.....", ".........."], "★": ["....x.....", "....x.....", "...xxx....", "xxxxxxxxx.", ".xxxxxxx..", "..xxxxx...", "..xx.xx...", ".xx...xx..", ".x.....x..", ".........."], "✓": ["..........", "........xx", ".......xx.", "......xx..", "x....xx...", "xx..xx....", ".xxxx.....", "..xx......", "..........", ".........."], "✕": ["..........", "xx....xx..", ".xx..xx...", "..xxxx....", "...xx.....", "..xxxx....", ".xx..xx...", "xx....xx..", "..........", ".........."], "♪": ["....xxxx..", "....x..x..", "....x..x..", "....x.....", "....x.....", "..xxx.....", ".xxxx.....", ".xxx......", "..........", ".........."], "🪷": ["....k.....", "...kpk....", "..kpPpk...", ".kkpPpkk..", "kpkpPpkpk.", "kppkPkppk.", ".kppppPk..", "kGgggggGk.", ".kkkkkkk..", ".........."], "🔒": ["..kkkk....", ".kSkkSk...", ".kS..Sk...", ".kS..Sk...", "kkkkkkkk..", "kyyykyyk..", "kyyYkyYk..", "kyyyyyyk..", "kYYYYYYk..", "kkkkkkkk.."], "🏆": ["kkkkkkkkk.", "kyyyyyyyk.", "kyyyyyyYk.", ".kyyyyYk..", "..kyyYk...", "...kYk....", "...kyk....", "..kYYYk...", ".kkkkkkk..", ".........."], "⚠": ["....k.....", "...kyk....", "...kyk....", "..kykyk...", "..kykyk...", ".kyykyyk..", ".kyyyyyk..", "kyyykyyyk.", "kkkkkkkkk.", ".........."], "💚": ["..........", ".kk...kk..", "kggk.kggk.", "kgwggggGk.", "kggggggGk.", ".kgggggk..", "..kgggk...", "...kGk....", "....k.....", ".........."], "💖": ["..........", ".kk...kk..", "kppk.kpwk.", "kpwppppPk.", "kppppPPPk.", ".kpppPPk..", "..kpPPk..y", "...kPk..yy", "....k....y", ".........."], "🎯": ["..kkkkk...", ".krrrrrk..", "krwwwwwrk.", "krwrrrwrk.", "krwrkrwrk.", "krwrrrwrk.", "krwwwwwrk.", ".krrrrrk..", "..kkkkk...", ".........."], "🏮": ["....k.....", "..kkkkk...", ".krrrrrk..", "kryrrryrk.", "krrrrrrrk.", "kryrrryrk.", ".krrrrrk..", "..kkkkk...", "...kyk....", "....y....."], "⚡": [".....kkk..", "....kyyk..", "...kyyk...", "..kyyk....", ".kyyyyyk..", "....kyk...", "...kyk....", "..kyk.....", "..kk......", ".........."], "🚐": ["..........", ".kkkkkkk..", "kwccwccwk.", "kwccwccwwk", "kwwwwwwwwk", "kbbbbbbbbk", "kwwwwwwwwk", "kkdkkkkdkk", ".kSk..kSk.", "..k....k.."], "🃏": ["..kkkkkk..", ".klllllk..", ".klrlllk..", ".kllllPk..", ".kllrllk..", ".klPlllk..", ".klllrlk..", ".klllllk..", ".kkkkkkk..", ".........."], "🂠": ["..kkkkkk..", ".klllllk..", ".klrlllk..", ".kllllPk..", ".kllrllk..", ".klPlllk..", ".klllrlk..", ".klllllk..", ".kkkkkkk..", ".........."], "🎴": ["..kkkkkk..", ".klllllk..", ".klrlllk..", ".kllllPk..", ".kllrllk..", ".klPlllk..", ".klllrlk..", ".klllllk..", ".kkkkkkk..", ".........."], "📱": ["..kkkkkk..", "..kddddk..", "..kcccck..", "..kcbcck..", "..kcccck..", "..kcccbk..", "..kcccck..", "..kdwddk..", "..kkkkkk..", ".........."], "🔥": ["....k.....", "...kok....", "...kork...", "..korrok..", ".korryrok.", ".koryyrok.", "korywyrok.", ".koryyrok.", "..kkkkkk..", ".........."], "🌙": ["...kkk....", "..kyyk....", ".kyyk.....", ".kyk......", "kyyk......", "kyyk......", "kyyyk...k.", ".kyyykkyk.", "..kyyyyk..", "...kkkk..."], "📜": ["kkkkkkkk..", "klllllnk..", ".kllllk...", ".klSSlk...", ".kllllk...", ".klSSlk...", ".kllllk...", "kkllllnk..", "knkkkkkk..", ".........."], "💡": ["...kkkk...", "..kyyyyk..", ".kyywyyyk.", ".kywyyyyk.", ".kyyyyyyk.", "..kyyyyk..", "...kYYk...", "...kssk...", "...kSSk...", "....kk...."], "🎂": ["..r.r.r...", "..y.y.y...", ".kkkkkkk..", ".kpwpwpk..", ".kppppPk..", "kkkkkkkkk.", "klllllllk.", "kpppppPPk.", "kkkkkkkkk.", ".........."], "🧸": ["..NN..NN..", ".NnnNNnnN.", ".NnnnnnnN.", "..NkNNkN..", "..NnllnN..", "...NkkN...", ".NNnnnnNN.", "NnnnllnnnN", ".NnnnnnnN.", "..NN..NN.."], "🚗": ["..........", "...kkkk...", "..krccrk..", ".krccccrk.", "krrrrrrrrk", "krryrrryrk", "kRRRRRRRRk", ".kkk..kkk.", ".kdk..kdk.", ".kkk..kkk."], "🖍": ["........kk", ".......kyk", "......kook", ".....kook.", "....kook..", "...kook...", "..kook....", ".kook.....", "kook......", "kkk......."], "⚽": ["...kkkk...", "..kwwwwk..", ".kwwkkwwk.", "kwwkkkkwwk", "kwkwwwwkwk", "kwkwwwwkwk", "kwwkkkkwwk", ".kwwkkwwk.", "..kwwwwk..", "...kkkk..."], "📚": ["..........", ".kkkkkkkk.", ".kbbbbbbk.", ".kBBBBBBk.", "kkkkkkkkk.", "kggggggggk", "kGGGGGGGGk", "kkkkkkkkkk", ".krrrrrrk.", ".kkkkkkkk."], "🪁": ["....k.....", "...kpk....", "..kpppk...", ".kpppppk..", "kkkkkkkkk.", ".kbbbbbk..", "..kbbbk...", "...kbk....", "....k.....", "....yk...."], "🎸": ["........kk", ".......kNk", "......kNk.", ".....kNk..", "..kkkNk...", ".koookk...", "kooYook...", "kooooook..", ".kooook...", "..kkkk...."], "🦖": ["....kkkk..", "...kggwgk.", "...kgggggk", "...kgggkk.", "k..kggk...", "kk.kgggk..", "kgkggggk..", ".kggggggk.", "..kgkkgk..", "..kk..kk.."], "🎁": ["...k..k...", "..kyk.kyk.", "...kkkk...", "kkkkyykkkk", "krrryyrrrk", "krrryyrrrk", "kyyyyyyyyk", "krrryyrrrk", "krrryyrrrk", "kkkkkkkkkk"], "🎄": ["....yy....", "....gg....", "...kggk...", "..kgrggk..", "...kggk...", "..kggygk..", ".kgrgggk..", "kggggrggk.", "....nn....", "...kNNk..."], "🔔": ["....kk....", "...kyyk...", "..kyyyyk..", "..kyyyyk..", "..kyyyyk..", ".kyyyyyyk.", "kyyyyyyyyk", "kkkkkkkkkk", "....kk....", ".........."], "🥊": ["..kkkkk...", ".krrrrrk..", "krrwrrrrk.", "krwrrrrrk.", "krrrrrrRkk", "krrrrrRrrk", "kRrrrRRrk.", ".kRRRRRk..", ".kwwwwwk..", ".kkkkkkk.."], "🏃": [".....kk...", "....ktk...", ".....kk...", "...kkbbk..", "..kbbbkbk.", "..k.kbk...", "...kbbk...", "..kbk.kbk.", ".kk....kk.", ".........."], "🛒": ["kk........", ".kkkkkkkk.", ".kbsbsbsk.", ".kbbbbbbk.", "..kbsbsk..", "..kkkkkk..", "..k.......", "..kkkkkk..", "..kSk.kSk.", "...k...k.."], "🎲": [".kkkkkkk..", "kwwwwwwwk.", "kwkwwwkwk.", "kwwwwwwwk.", "kwwwkwwwk.", "kwwwwwwwk.", "kwkwwwkwk.", "kSSSSSSSk.", ".kkkkkkk..", ".........."], "📊": ["kkkkkkkkk.", "klllllllk.", "kllllllrk.", "kllllbllk.", "klllkbllk.", "kllgkbrlk.", "klgggbrlk.", "kkkkkkkkk.", "..........", ".........."], "🎞": ["kkkkkkkkk.", "kwkwkwkwk.", "kkkkkkkkk.", "kbbbkccck.", "kbbbkccck.", "kkkkkkkkk.", "kwkwkwkwk.", "kkkkkkkkk.", "..........", ".........."], "📼": ["kkkkkkkkk.", "kwkwkwkwk.", "kkkkkkkkk.", "kbbbkccck.", "kbbbkccck.", "kkkkkkkkk.", "kwkwkwkwk.", "kkkkkkkkk.", "..........", ".........."], "💍": ["...kck....", "..kcwck...", "...kck....", "..kkkkk...", ".kyk.kyk..", "kyk...kyk.", "kyk...kyk.", ".kyk.kyk..", "..kkkkk...", ".........."], "💼": ["...kkk....", "..kk.kk...", "kkkkkkkkk.", "knnnnnnnk.", "knnnyynnk.", "kNNNkkNNk.", "knnnnnnnk.", "knnnnnnnk.", "kkkkkkkkk.", ".........."], "🧳": ["...kkk....", "..kk.kk...", "kkkkkkkkk.", "knnnnnnnk.", "knnnyynnk.", "kNNNkkNNk.", "knnnnnnnk.", "knnnnnnnk.", "kkkkkkkkk.", ".........."], "🏳": ["kkkkkk....", "kwwwwwk...", "kwwwwwwk..", "kwwwwwwk..", "kwwwwwk...", "kkkkkk....", "k.........", "k.........", "k.........", "k........."], "🎌": ["k...k.....", "kkkkkkkkk.", "kwrwkwrwk.", "kwwwkwwwk.", "kkkkkkkkk.", "k...k.....", "k...k.....", "k...k.....", "k...k.....", ".........."], "🏅": ["kbk...kbk.", ".kbk.kbk..", "..kbkbk...", "...kkk....", "..kyyyk...", ".kyywyyk..", ".kyyyYyk..", ".kyyYYyk..", "..kyyyk...", "...kkk...."], "🥇": ["kbk...kbk.", ".kbk.kbk..", "..kbkbk...", "...kkk....", "..kyyyk...", ".kyywyyk..", ".kyyyYyk..", ".kyyYYyk..", "..kyyyk...", "...kkk...."], "🥈": ["kbk...kbk.", ".kbk.kbk..", "..kbkbk...", "...kkk....", "..ksssk...", ".ksswssk..", ".ksssSsk..", ".kssSSsk..", "..ksssk...", "...kkk...."], "🥉": ["kbk...kbk.", ".kbk.kbk..", "..kbkbk...", "...kkk....", "..koook...", ".koowook..", ".koooNok..", ".kooNNok..", "..koook...", "...kkk...."], "📞": ["..........", ".kkk......", "krrrk.....", "krrk......", "krrk......", ".krrk.kkk.", "..krrkrrrk", "...krrrrk.", "....kkkk..", ".........."], "🧪": ["...kkkk...", "....kk....", "....kk....", "...kwwk...", "...kwwk...", "..kwwwwk..", ".kgggggk..", "kgggwgggk.", "kgggggGGk.", ".kkkkkkk.."], "🥁": ["k.......k.", ".k.....k..", "..kkkkk...", ".kwwwwwk..", "kSwwwwwSk.", "krrrrrrrk.", "krwrwrwrk.", "krrrrrrrk.", ".kkkkkkk..", ".........."], "💭": ["..........", "..kkkkk...", ".kwwwwwk..", "kwwwwwwwk.", "kwwwwwwwk.", ".kwwwwwk..", "..kkkkk...", "...kk.....", "..kwk.....", "...k......"], "💬": ["..........", ".kkkkkkk..", "kwwwwwwwk.", "kwkwkwkwk.", "kwwwwwwwk.", ".kkwkkkk..", "..kwk.....", "..kk......", "..........", ".........."], "🧑": ["...kkkk...", "..kNNNNk..", ".kNtttTNk.", ".ktktktTk.", ".kttttTTk.", ".ktwwwwTk.", "..kwwwwk..", ".kbbbbbbk.", "kbbbbbbbbk", "kkkkkkkkkk"], "💆": ["...kkkk...", "..kNNNNk..", ".kNtttTNk.", ".ktktktTk.", ".kttttTTk.", ".ktwwwwTk.", "..kwwwwk..", ".kbbbbbbk.", "kbbbbbbbbk", "kkkkkkkkkk"], "😷": ["...kkkk...", "..kNNNNk..", ".kNtttTNk.", ".ktktktTk.", ".kttttTTk.", ".ktwwwwTk.", "..kwwwwk..", ".kbbbbbbk.", "kbbbbbbbbk", "kkkkkkkkkk"], "✉": ["..........", "kkkkkkkkk.", "kwkwwwkwk.", "kwwkwkwwk.", "kwwwkwwwk.", "kwwwwwwwk.", "kwwwwwwwk.", "kkkkkkkkk.", "..........", ".........."], "📩": ["..........", "kkkkkkkkk.", "kwkwwwkwk.", "kwwkwkwwk.", "kwwwkwwwk.", "kwwwwwwwk.", "kwwwwwwwk.", "kkkkkkkkk.", "..........", ".........."], "💌": ["..........", "kkkkkkkkk.", "kwkwwwkwk.", "kwwkwkwwk.", "kwwkrkrwk.", "kwwkrrrwk.", "kwwwkrkwk.", "kkkkkkkkk.", "..........", ".........."], "👑": ["..........", "y...y...y.", "yk.kyk.ky.", "kyykyykyy.", "kyyyyyyyk.", "kyryyyryk.", "kyyyyyyyk.", "kYYYYYYYk.", "kkkkkkkkk.", ".........."], "🗑": ["...kkk....", "kkkkkkkkk.", "kSSSSSSSk.", ".kSdSdSk..", ".kSdSdSk..", ".kSdSdSk..", ".kSdSdSk..", ".kSSSSSk..", "..kkkkk...", ".........."], "🎆": ["....y.....", "..y.y.y...", "...yyy....", "yyyywyyyy.", "...yyy....", "..y.y.y...", "....y..p..", "..b....pwp", "........p.", ".........."], "🎉": ["....y.....", "..y.y.y...", "...yyy....", "yyyywyyyy.", "...yyy....", "..y.y.y...", "....y..p..", "..b....pwp", "........p.", ".........."], "✨": ["....y.....", "..y.y.y...", "...yyy....", "yyyywyyyy.", "...yyy....", "..y.y.y...", "....y..p..", "..b....pwp", "........p.", ".........."], "🙏": ["....kk....", "...ktTk...", "...ktTk...", "..kttTTk..", "..kttTTk..", "..kttTTk..", ".kttkkTTk.", ".kbbkkbbk.", "kbbbkkbbbk", "kkkk..kkkk"], "💦": ["....k.....", "...kck....", "...kck....", "..kcwbk...", "..kcbbk...", ".kcbbbBk..", ".kbbbbBk..", "..kBBBk...", "...kkk....", ".........."], "💧": ["....k.....", "...kck....", "...kck....", "..kcwbk...", "..kcbbk...", ".kcbbbBk..", ".kbbbbBk..", "..kBBBk...", "...kkk....", ".........."], "🌸": ["....k.....", "...kpk....", ".kkkpkkk..", "kpppkpppk.", ".kpkykpk..", "..kpypk...", ".kppkppk..", ".kpk.kpk..", "..k...k...", ".........."], "🪢": ["...kkk....", "..knnnk...", ".knNkNnk..", ".knk.knk..", "..knnnk...", "...knk....", "...knk....", "..knNk....", "..knk.....", "...k......"], "⛽": ["kkkkkk....", "krrrrrk.k.", "krwwwrkkSk", "krwwwrk.Sk", "krrrrrk.Sk", "krrrrrkkSk", "krrrrrk.k.", "krrrrrk...", "kkkkkkk...", ".........."], "🌊": ["..........", "...kkk....", "..kbcck...", ".kbbkwck..", "kbbk.kk...", "kbbbk..kk.", "kbbbbkkbbk", "kBbbbbbbBk", "kkkkkkkkkk", ".........."], "📺": ["..k...k...", "...k.k....", "kkkkkkkkk.", "kdddddddk.", "kdcccccdk.", "kdcbcccdk.", "kdcccccdk.", "kdddddddk.", "kkkkkkkkk.", ".k.....k.."], "⚔": ["ks......sk", "ksk....ksk", ".ksk..ksk.", "..ksksk...", "...ksk....", "..ksksk...", ".knk..knk.", "kNk....kNk", "kk......kk", ".........."], "📷": ["..........", "...kkk....", "kkkSSSkkk.", "kSSSSSSSk.", "kSSkkkSSk.", "kSkcbckSk.", "kSkbbbkSk.", "kSSkkkSSk.", "kkkkkkkkk.", ".........."], "📸": ["..........", "...kkk....", "kkkSSSkkk.", "kSSSSSSSk.", "kSSkkkSSk.", "kSkcbckSk.", "kSkbbbkSk.", "kSSkkkSSk.", "kkkkkkkkk.", ".........."], "🖼": ["kkkkkkkkk.", "knnnnnnnk.", "knccccynk.", "kncccccnk.", "kncgcccnk.", "kngggcgnk.", "knggggnk..", "knnnnnnnk.", "kkkkkkkkk.", ".........."], "📒": ["kkkkkkkk..", "kBbbbbbbk.", "kBbwwwwbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBlllllk..", "kkkkkkkk..", ".........."], "📘": ["kkkkkkkk..", "kBbbbbbbk.", "kBbwwwwbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBbbbbbbk.", "kBlllllk..", "kkkkkkkk..", ".........."], "🔍": ["..kkkk....", ".kccwck...", "kccwcck...", "kcccccck..", "kcccccck..", ".kccccck..", "..kkkkkk..", ".....kNk..", "......kNk.", ".......kk."], "💾": ["kkkkkkkk..", "kbsssbbk..", "kbsSsbbbk.", "kbbbbbbbk.", "kbbbbbbbk.", "kbwwwwwbk.", "kbwdddwbk.", "kbwwwwwbk.", "kkkkkkkkk.", ".........."], "🌳": ["...kkkk...", "..kgggGk..", ".kggwggGk.", "kgggggggGk", "kggggggGGk", ".kgggGGGk.", "..kkNNkk..", "....Nk....", "....Nk....", "...kkkk..."], "🌱": ["...kkkk...", "..kgggGk..", ".kggwggGk.", "kgggggggGk", "kggggggGGk", ".kgggGGGk.", "..kkNNkk..", "....Nk....", "....Nk....", "...kkkk..."], "⛩": ["kkkkkkkkkk", "rrrrrrrrrr", "kkkkkkkkkk", ".kr....rk.", "kkkkkkkkk.", ".kr....rk.", ".kr....rk.", ".kr....rk.", ".kr....rk.", ".kk....kk."], "✏": ["......kkk.", ".....kprk.", "....kyyk..", "...kyyk...", "..kyyk....", ".kyyk.....", ".ktk......", "kdk.......", "kk........", ".........."], "💸": ["..........", "..........", "kkkkkkkkk.", "kgggggggk.", "kgkgggkgk.", "kggkykggk.", "kgkgggkgk.", "kgggggggk.", "kkkkkkkkk.", ".........."], "🏫": ["....k.....", "...krk....", "..krrrk...", ".krrrrrk..", "krrrrrrrk.", ".klllllk..", ".klbklbk..", ".kllkllk..", ".kllkllk..", ".kkkkkkk.."], "🏠": ["....k.....", "...krk....", "..krrrk...", ".krrrrrk..", "krrrrrrrk.", ".klllllk..", ".klbklbk..", ".kllkllk..", ".kllkllk..", ".kkkkkkk.."], "🎰": ["kkkkkkkk..", "krrrrrrk..", "kkkkkkkkk.", "kwkwkwkSk.", "krkykykSk.", "kwkwkwkSk.", "kkkkkkkkk.", "krrrrrrk..", "kkkkkkkk..", ".........."], "🎟": ["..........", "kkkkkkkkk.", "kooookook.", "kooookook.", ".kooo.ok..", ".kooo.ok..", "kooookook.", "kkkkkkkkk.", "..........", ".........."], "🥗": ["..........", "..g.g.....", ".gkgrgk...", "kgrgggGgk.", "kkkkkkkkk.", "kwwwwwwwk.", ".kwwwwwk..", "..kkkkk...", "..........", ".........."], "👁": ["..........", "..kkkkk...", ".kwwwwwk..", "kwwkbkwwk.", "kwkbbbkwk.", "kwwkbkwwk.", ".kwwwwwk..", "..kkkkk...", "..........", ".........."], "👏": ["..........", "..k.k.....", ".ktktk....", ".ktttkk...", "kttttTtk..", "kttttTTk..", ".kttTTTk..", "..ktTTk...", "...kkk....", ".........."], "💪": ["..........", "..k.k.....", ".ktktk....", ".ktttkk...", "kttttTtk..", "kttttTTk..", ".kttTTTk..", "..ktTTk...", "...kkk....", ".........."], "💨": ["..........", "....kkk...", "kkkkSSSk..", "SSSSSSkSk.", "kkkkkkkSk.", "..kkkkSk..", "SSSSSSk...", "kkkkkk....", "..........", ".........."], "⌛": ["kkkkkkkk..", "kwwwwwwk..", ".kyyyyk...", "..kyyk....", "...kk.....", "..kwyk....", ".kwyyyk...", "kyyyyyyk..", "kkkkkkkk..", ".........."], "🌧": ["...kkk....", ".kksssk...", "kssssssk..", "kssssSSk..", ".kkkkkk...", "..b..b....", ".b..b..b..", "b..b..b...", "..........", ".........."], "✂": ["kk.....kk.", "ksk...ksk.", ".ksk.ksk..", "..kskskk..", "...ksk....", "..kkkkk...", ".krk.krk..", "krrk.krrk.", ".kk...kk..", ".........."], "📣": ["......kk..", "....kkrk..", "..kkrrrk..", "kkrrrrrk..", "kwrrrrrk..", "kkrrrrrk..", "..kkrrrk..", "...kkkkk..", "...kk.....", ".........."], "🛡": ["kkkkkkkkk.", "kbbbbsssk.", "kbbbbsssk.", "kbbbbsssk.", "kssssbbbk.", ".ksssbbk..", ".ksssbbk..", "..kssbk...", "...kkk....", ".........."], "🧻": ["..kkkkkk..", ".klllllkk.", "kllllllkSk", "kllllllkSk", "kllllllkk.", "kllllllk..", "kllllllk..", ".kllllk...", "..kkkk....", ".........."], "⭐": ["....k.....", "...kyk....", "kkkkykkkk.", "kyyyyyyyk.", ".kyywyyk..", "..kyyyyk..", ".kyykkyyk.", ".kyk..kyk.", ".kk....kk.", ".........."], "💎": ["..kkkkk...", ".kcwcbck..", "kcwcccbbk.", "kkkkkkkkk.", ".kcccbbk..", "..kccbk...", "...kbk....", "....k.....", "..........", ".........."], "🟢": ["..kkkk....", ".kggggk...", "kggwgggk..", "kgwggggk..", "kggggGGk..", "kgggGGGk..", ".kGGGGk...", "..kkkk....", "..........", ".........."], "🔴": ["..kkkk....", ".krrrrk...", "krrwrrrk..", "krwrrrrk..", "krrrrRRk..", "krrrRRRk..", ".kRRRRk...", "..kkkk....", "..........", ".........."], "⚪": ["..kkkk....", ".kwwwwk...", "kwwwwwwk..", "kwwwwwwk..", "kwwwwssk..", "kwwwsssk..", ".kssssk...", "..kkkk....", "..........", ".........."], "🛍": ["...kkk....", "..k...k...", "..k...k...", "kkkkkkkkk.", "kpppppppk.", "kpppppppk.", "kppwwwppk.", "kpppppppk.", "kPPPPPPPk.", "kkkkkkkkk."], "ⓘ": ["..kkkkk...", ".kbbbbbk..", "kbbbwbbbk.", "kbbbbbbbk.", "kbbbwbbbk.", "kbbbwbbbk.", "kbbbwbbbk.", ".kbbbbbk..", "..kkkkk...", ".........."]};
 const MONO=new Set(["✦", "♥", "♡", "★", "✓", "✕", "♪"]);
 const svg={};const mk=k=>svg[k]||(svg[k]=(()=>{let r="";R[k].forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=="."&&PAL[c])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`;}));
   return `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;})());

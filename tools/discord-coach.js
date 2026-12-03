@@ -6,18 +6,20 @@
    node tools/discord-coach.js --day 5  → print tip for day 5 */
 const fs=require('fs'),path=require('path');
 const SITE='https://manmercy.github.io/muay-thai-moe/';
+/* Man (3 Dec 2026): Coach Daeng wears the Santa outfit while the Christmas event runs */
+const COACH_AV=(d=>d>='2026-12-04'&&d<='2027-01-04')(new Date(Date.now()+7*3600e3).toISOString().slice(0,10))?'discord/img/avatar_coach_xmas.png':'discord/img/avatar_coach.png';
 const tips=JSON.parse(fs.readFileSync(path.join(__dirname,'..','discord','coach-tips.json'),'utf8'));
 const args=process.argv.slice(2),di=args.indexOf('--day');
 const now=new Date(Date.now()+7*3600e3);                         // Bangkok date
 const day=di>=0?+args[di+1]:Math.floor((Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-Date.UTC(2026,10,30))/864e5);
 const n=((day%tips.length)+tips.length)%tips.length,T=tips[n];
 const payload={
-  username:'ครูแดง · ค่ายศิริชัย',avatar_url:SITE+'discord/img/avatar_coach.png',
+  username:'ครูแดง · ค่ายศิริชัย',avatar_url:SITE+COACH_AV,
   embeds:[{
     author:{name:'💡 ทริคประจำวันจากครูแดง · ข้อ '+(n+1)},
     title:T.t,description:T.b,color:0xD94B3D,
     image:T.img?{url:SITE+'discord/img/tip_'+T.img+'.jpg'}:undefined,
-    thumbnail:T.img?undefined:{url:SITE+'discord/img/avatar_coach.png'},
+    thumbnail:T.img?undefined:{url:SITE+COACH_AV},
     footer:{text:'Muay Thai Moe · เล่นได้ที่ manmercy.github.io/muay-thai-moe'}
   }]
 };

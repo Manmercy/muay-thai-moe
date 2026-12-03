@@ -6,7 +6,7 @@
 // hints lottery numbers and keeps the fighters healthy. A mor phi can be hired as an expensive, unreliable shortcut.
 // Light comedy on purpose: at most one ghost-fever at a time, haunts several weeks apart, a skip option that never forces a fight.
 (()=>{
-const GH_MAX=100,GH_DECAY=3,GH_CD=4;
+const GH_MAX=100,GH_DECAY=1,GH_HOLD=50,GH_CD=4;
 const ghSt=G=>{if(!G.gh)G.gh={merit:40,on:0,stage:0,last:-99,haunts:0,wins:0,shrine:0,shrineOK:0,calm:0,mw:-1};return G.gh;};
 const ghAdd=(G,n)=>{const S=ghSt(G);S.merit=clamp(Math.round(S.merit+n),0,GH_MAX);S.mw=gameWeek(G);return S.merit;};
 const ghWk=(d,m)=>dateWeek(d,m);
@@ -92,7 +92,7 @@ const GH_MERIT_ACTS={merit:6,waikhru:10};
   return h.replace("</h2>",`</h2><div class="ghbar" title="Camp merit"><span>🪷 Camp merit</span><i><b style="width: ${m}%"></b></i><em>${m} · ${lab}</em></div>`);};}
 
 /* ---------- Tani wakes up ---------- */
-const ghReady=G=>{try{return G.week>=6&&roster(G).length>=4&&students(G)>=30&&facTotal(G)>=8;}catch(e){return false;}};
+const ghReady=G=>{try{return G.week>=6&&roster(G).length>=4&&students(G)>=15&&facTotal(G)>=8;}catch(e){return false;}};
 EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).on&&ghReady(G),steps:[
  N("Sirichai camp is busier than ever: rooms full, kids kicking pads in the course yard every evening. And the banana grove behind camp… gets kicked every day too"),
  C("Kicking banana trees, that's the real thing! When Kru was a kid there were no heavy bags — Kru kicked banana trees till his shins were like wood"),
@@ -118,7 +118,7 @@ EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).o
 
 /* ---------- weekly: merit drifts down, the shrine looks after the fighters, story beats unlock ---------- */
 function ghWeekly(G){const S=ghSt(G);if(!S.on&&G.seen&&G.seen.gh_wake){S.on=1;S.wakeAbs=gameWeek(G);S.last=gameWeek(G);}if(!S.on)return;
-  if(gameWeek(G)-(S.mw??-99)>1)S.merit=clamp(S.merit-GH_DECAY,0,GH_MAX); /* no merit made last week: it runs down */
+  if(gameWeek(G)-(S.mw??-99)>1&&S.merit<GH_HOLD&&!(S.shrine&&(S.slv||1)>=4))S.merit=clamp(S.merit-GH_DECAY,0,GH_MAX); /* v1.91.29x (Man): merit at 50+ holds; below that it runs down by 1 a week (was 3 at any level) */
   if(S.merit>=45&&S.stage<1&&S.haunts>=1)S.stage=1;if(S.merit>=60&&S.stage<2&&S.haunts>=2)S.stage=2;
   if(!S.shrineOK&&S.merit>=60&&gameWeek(G)-(S.wakeAbs||0)>=6)S.shrineOK=1;
   if(S.shrine){for(const f of roster(G))f.fatigue=clamp(f.fatigue-(S.merit>=40?2:1),0,100);}
@@ -604,7 +604,7 @@ function ghGoal(G){const S=ghSt(G),y=ghYear(G);if(!S.on)return "";
   if(!S.f3)return "Year three: grow close to Nang Tani, float a krathong together, and get ready for the challenge after Lent";
   return "Keep camp merit at 25 or above — or her shrine gathers dust and Nang Tani sulks";}
 const GH_HELP=G=>{const S=ghSt(G);return [N("🪷 What is camp merit?"),
-  N(`Camp merit now ${S.merit}/100 · shown on the home screen (camp-activity button) and on the camp-activity list. Any week without merit-making, it drops by 3`),
+  N(`Camp merit now ${S.merit}/100 · Shown on the home screen (Camp activity button) and above the camp activity list. Merit at 50 or more holds steady; below 50 it drops by 1 in any week without a merit activity`),
   N("High merit: fewer, weaker ghosts and fewer fevers · merit 60+: you command the corner in dream fights · below 25: frequent, stronger ghosts and longer fevers"),
   N("Make merit through \"Camp activities\" (one a week): morning alms +6 · wai kru +10 · shrine offering +4 · pha pa +12 (every 6 weeks) · big merit meal +16 · summer ordination +24 (April) · kathin +30 (after Lent)"),
   N("During Buddhist Lent (late July–late October) Luang Pho stays in the temple and the other ghosts come out often."),
@@ -659,5 +659,113 @@ Object.assign(ACT,{ghgift:()=>{UI.modal=null;ghGift();}});
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const S=G&&G.gh;if(!S||!S.shrine)return h;const used=S.giftW===gameWeek(G);
   return h.replace(/(data-act="ghtalk"[^>]*>[^<]*<\/button>)/,`$1<button class="btn sm" data-act="ghgift" ${used?"disabled":""}>${used?"Offered this week":"Make an offering"}</button>`).replace(/(ความสนิท|closeness) (\d+)\/100/,(a,w,n)=>w+" "+n+"/"+(+n>ghCapY(G)?100:ghCapY(G)));}catch(e){return h;}};}
 
-try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap};}catch(e){}
+/* ================= Phase 6 (Man, 3 Dec 2026): the shrine grows with money, Tani gets her own skills, a ritual corner, and ghosts come in waves =================
+   - shrine Lv.1–5 (money): Tani a little stronger each level, more rituals per fight, small camp perks
+   - Tani's skills: points from closeness (every 10 = 1), three branches, used whenever she fights a ghost
+   - in her fights the break is a ritual at the shrine (incense, khanom tom, red soda, chanting, sacred thread) — one a break, as many a fight as the shrine level
+   - with the shrine up, the Lent ghosts no longer haunt one by one: they come as a wave every ~11 weeks (every ~4 in Lent) and Tani fights them back to back */
+const W4=["punch","kick","knee","elbow"];
+const GH_SLV=[null,
+ {n:"Small teak shrine",c:0,d:"Nang Tani fights ghosts for the camp · 1 rite per fight (incense · khanom tom)"},
+ {n:"Shrine with a wooden porch and courtyard",c:40000,d:"Nang Tani stronger · 2 rites per fight · Unlocks the red soda offering"},
+ {n:"Two-storey shrine with a bamboo fence round the grove",c:90000,d:"Nang Tani stronger again · 3 rites per fight · Unlocks chanting · Fighters recover from fatigue faster"},
+ {n:"Carved banana-leaf shrine with seven-colour silks",c:160000,d:"Nang Tani stronger again · 4 rites per fight · Unlocks the sacred thread · Camp merit never drops"},
+ {n:"A beautiful Thai-house shrine whose flowers never wilt",c:250000,d:"Nang Tani at full power · 5 rites per fight · Ghost-raid rewards +50%"}];
+const GH_SLV_UP=[null,null,
+ ["A new porch! …Now I can swing my legs and don't have to sit on anyone's chest.","smile"],
+ ["Two floors! I sleep upstairs, guests downstairs… no ghost guests, though.","angry_smile"],
+ ["Banana-leaf carvings… prettier than my real stalks. Hmph, I'm not jealous.","shy"],
+ ["A whole Thai house… you really are crazy. I'll guard this camp for a hundred years.","smile"]];
+const ghSlv=G=>{const S=ghSt(G);return S.shrine?clamp(S.slv||1,1,5):0;};
+/* --- Tani's own skills --- */
+const GH_TREE=[
+ {k:"leaf1",b:0,c:1,n:"Banana-stalk lash",d:"Kick power +6% · Kick accuracy +2%",fx:{dmg:{kick:.06},hit:{kick:.02}}},
+ {k:"leaf2",b:0,c:1,pre:"leaf1",n:"Banana-leaf wrap",d:"Evasion +2.5% · Starting HP +6",fx:{evade:.025},hp:6},
+ {k:"leaf3",b:0,c:2,pre:"leaf2",n:"Banana grove around the ring",d:"All weapons +5% power, +1% accuracy",fx:{dmg:{punch:.05,kick:.05,knee:.05,elbow:.05},hit:{punch:.01,kick:.01,knee:.01,elbow:.01}}},
+ {k:"dew1",b:1,c:1,n:"Morning dew",d:"Recovers stamina during exchanges",fx:{regen:.1}},
+ {k:"dew2",b:1,c:1,pre:"dew1",n:"Cool breath of banana leaves",d:"Incense and khanom tom rites are 50% stronger",rit:1.5},
+ {k:"dew3",b:1,c:2,pre:"dew2",n:"Call the field's dew",d:"Starting HP +10 · 1 extra rite per fight",hp:10,ch:1},
+ {k:"ex1",b:2,c:1,n:"Sacred thread on her wrist",d:"Ghosts dodge 3% less",gfx:{evade:-.03}},
+ {k:"ex2",b:2,c:1,pre:"ex1",n:"Knows what ghosts fear",d:"Ghost accuracy −2.5%",gfx:{hit:-.025}},
+ {k:"ex3",b:2,c:2,pre:"ex2",n:"Luang Pho's warding spell",d:"Ghosts hit 6% softer",gfx:{dmg:-.06}}];
+const GH_BR=["🍃 Banana · attack","💧 Dew · recovery","🧵 Exorcism · counters"];
+const ghTkPts=G=>Math.floor((ghSt(G).tb||0)/10),ghTkSpent=G=>GH_TREE.reduce((s,n)=>s+((ghSt(G).tk||{})[n.k]?n.c:0),0);
+const ghTk=G=>{const S=ghSt(G),T=S.tk||{},o={fx:{hit:{},dmg:{},evade:0,regen:0},g:{hit:0,dmg:0,evade:0},hp:0,ch:0,rit:1};
+  for(const n of GH_TREE){if(!T[n.k])continue;if(n.fx)for(const x in n.fx){if(typeof n.fx[x]==="object")for(const w in n.fx[x])o.fx[x][w]=(o.fx[x][w]||0)+n.fx[x][w];else o.fx[x]+=n.fx[x];}
+    if(n.gfx)for(const x in n.gfx)o.g[x]+=n.gfx[x];o.hp+=n.hp||0;o.ch+=n.ch||0;if(n.rit)o.rit=n.rit;}return o;};
+/* Tani's strength: the shrine level and the camp's merit add to what she already had */
+{const _a=ghAlly;ghAlly=function(G,f){const S=ghSt(G),lv=ghSlv(G),aura=S.merit>=70?.4:S.merit>=45?.2:S.merit<25?-.4:0,up=Math.max(0,lv-1)*.25+aura;const id=_a(G,f),o=G.F[id];
+  if(up)for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+up,3,19.8);const T=ghTk(G);o.pfx=T.fx;o.hpX=T.hp;o.lvl=clamp(Math.round(ovr(o.a)-6),1,10);return id;};}
+/* her exorcism branch works on the ghost across the ring */
+{const _n=newFight;newFight=function(fa,fb,o){const F=_n(fa,fb,o);try{if(F.A.f.id==="q_tani_ally"&&F.B.f.grp==="ghost"&&typeof G!=="undefined"&&G&&G.gh){const g=ghTk(G).g;
+  for(const w of W4){F.B.sk.hit[w]=(F.B.sk.hit[w]||0)+g.hit;F.B.sk.dmg[w]=(F.B.sk.dmg[w]||0)+g.dmg;}F.B.sk.evade+=g.evade;}}catch(e){}return F;};}
+/* --- the ritual corner --- */
+const GH_RIT=[
+ {k:"incense",lv:1,n:"Incense",ic:"🕯️",d:"Nang Tani recovers stamina",t:"The smell of incense… I'm not tired anymore.",fx:(F,m)=>{staAddPts(F.A,22*m);}},
+ {k:"tom",lv:1,n:"Khanom tom",ic:"🍡",d:"Nang Tani recovers HP",t:"Khanom tom! Just sweet enough. I could go ten more rounds.",fx:(F,m)=>{F.A.hp=clamp(F.A.hp+Math.round(12*m),0,Math.max(100,F.A.hp0||100));}},
+ {k:"red",lv:2,n:"Red soda",ic:"🥤",d:"Nang Tani hits harder for the rest of the fight",t:"Ice-cold red soda! Now I'm hitting for real.",fx:F=>{for(const w of W4)F.A.sk.dmg[w]=(F.A.sk.dmg[w]||0)+.12;}},
+ {k:"chant",lv:3,n:"Chant",ic:"📿",d:"The ghost misses more for the rest of the fight",t:"Hear that chanting? That ghost's ears must be ringing.",fx:F=>{for(const w of W4)F.B.sk.hit[w]=(F.B.sk.hit[w]||0)-.06;}},
+ {k:"thread",lv:4,n:"Sacred thread",ic:"🧵",d:"The ghost dodges less and loses stamina",t:"The sacred thread rings the stage now. You can't run from me!",fx:F=>{F.B.sk.evade-=.08;staAddPts(F.B,-15);}}];
+const ghRitLeft=F=>{const R=F.rit||{used:[]};return ghSlv(G)+ghTk(G).ch-R.used.length;};
+{const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream||!F||F.A.f.id!=="q_tani_ally"||typeof G==="undefined"||!G||!ghSlv(G))return _c(F);
+  if(U.care&&!U.care.done){U.care.mode="off";U.care.done=true;U.care.q=0;}
+  const R=F.rit||(F.rit={used:[],r:-1,now:null});if(R.r!==F.round)R.now=null;const h=_c(F),lv=ghSlv(G),left=ghRitLeft(F),cur=R.now&&GH_RIT.find(r=>r.k===R.now);
+  const btns=GH_RIT.map(r=>{const lock=lv<r.lv,used=R.used.includes(r.k);return `<button data-act="ghrit" data-v="${r.k}" ${lock||used||left<=0||R.now?"disabled":""} class="${R.now===r.k?"picked":""}"><span>${r.ic}</span><small>${lock?`🔒 Shrine Lv.${r.lv}`:r.n}</small></button>`;}).join("");
+  const blk=`<div class="care ghrit"><div class="need"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>${cur?`${cur.n} done · ${cur.d}`:left>0?`Shrine rites, one per break · ${left} left this fight`:"All rites used this fight"}</span></div><div class="carebtns five">${btns}</div></div>`;
+  return h.includes('<div class="ohead">')?h.replace('<div class="ohead">',blk+'<div class="ohead">'):h.replace('<div class="opts">',blk+'<div class="opts">');};}
+Object.assign(ACT,{ghrit:d=>{const U=UI.fight,F=U&&U.F;if(!F||!F.rit||F.rit.now||ghRitLeft(F)<=0)return;const r=GH_RIT.find(x=>x.k===d.v);if(!r||ghSlv(G)<r.lv||F.rit.used.includes(r.k))return;
+  r.fx(F,r.lv===1?ghTk(G).rit:1);F.rit.used.push(r.k);F.rit.now=r.k;F.rit.r=F.round;U.caption={text:`${TANI}: “${r.t}”`,side:"A"};try{AU.sfx("level");}catch(e){}render();}});
+/* --- the shrine panel: level, upgrade, Tani's skills --- */
+function ghShrineHTML(){const S=ghSt(G),lv=ghSlv(G),L=GH_SLV[lv],nx=GH_SLV[lv+1],pts=ghTkPts(G),sp=ghTkSpent(G),T=S.tk||{};
+  const node=n=>{const on=!!T[n.k],ok=!n.pre||T[n.pre],can=!on&&ok&&pts-sp>=n.c;return `<button class="ghnode ${on?"on":""}" data-act="ghtk" data-v="${n.k}" ${can?"":"disabled"}><b>${n.n}</b><small>${n.d}</small><i>${on?"✓ Learned":`${n.c} pts`}</i></button>`;};
+  const wk=S.wvAbs!=null?Math.max(0,ghWaveGap(G)-(gameWeek(G)-S.wvAbs)):null;
+  return `<h2>🏮 Nang Tani's Shrine</h2>
+  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>Shrine Lv.${lv}/5 · 💚 Closeness ${S.tb||0} · 🪷 Camp merit ${S.merit}</small><small>${L.d}</small></div></div>
+  ${nx?`<div class="ghup"><div><b>Next: ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>Upgrade ${fmt(nx.c)}</button></div>`:`<p class="meta">The shrine is fully upgraded</p>`}
+  <h3>Nang Tani's skills · Points left ${pts-sp}/${pts}</h3><p class="meta">Points come from closeness (1 per 10) · They work whenever Nang Tani fights a ghost · The higher the shrine, the stronger she gets on her own</p>
+  <div class="ghtree">${GH_BR.map((b,i)=>`<div class="ghbr"><h4>${b}</h4>${GH_TREE.filter(n=>n.b===i).map(node).join("")}</div>`).join("")}</div>
+  ${wk!=null?`<p class="meta">👻 Next ghost raid in about ${wk} weeks ${ghIn(G,GH_LENT())?" (more often during Lent)":""} · Cleared ${S.wvWin||0} raids</p>`:`<p class="meta">👻 During Buddhist Lent the ghosts raid more often, and Nang Tani fights several in a row</p>`}
+  ${sp?`<div class="center endbtns"><button class="btn ghost" data-act="ghtkreset">Refund all points</button></div>`:""}`;}
+Object.assign(ACT,{
+ ghshrine:()=>{if(!ghSlv(G))return;UI.modal={type:"ghshrine"};render();},
+ ghtk:d=>{const S=ghSt(G),n=GH_TREE.find(x=>x.k===d.v);if(!n)return;S.tk=S.tk||{};if(S.tk[n.k]||(n.pre&&!S.tk[n.pre])||ghTkPts(G)-ghTkSpent(G)<n.c)return;S.tk[n.k]=1;try{AU.sfx("level");}catch(e){}save();render();},
+ ghtkreset:()=>{ghSt(G).tk={};save();render();},
+ ghslvup:()=>{const S=ghSt(G),lv=ghSlv(G),nx=GH_SLV[lv+1];if(!nx||G.cash<nx.c)return;G.cash-=nx.c;S.slv=lv+1;save();UI.modal=null;const L=GH_SLV_UP[lv+1];
+   playScene([N(`The carpenters work on the shrine all week · ${nx.n}`),TN(L[0],L[1]),N(`🏮 Shrine Lv.${lv+1} · ${nx.d}`)],()=>{UI.modal={type:"ghshrine"};render();},{bg:"camp_night",look:"casual"});}});
+{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{if(!G||!ghSlv(G))return h;return h.replace(/(<button class="btn sm primary" data-act="ghtalk")/,`<button class="btn sm gold" data-act="ghshrine">🏮 Shrine Lv.${ghSlv(G)}</button>$1`);}catch(e){return h;}};}
+/* --- camp perks of the higher shrine --- */
+{const _w=ghWeekly;ghWeekly=function(G){_w(G);const S=ghSt(G);if(!S.on||!S.shrine)return;if(ghSlv(G)>=3)for(const f of roster(G))f.fatigue=clamp(f.fatigue-1,0,100);};}
+/* --- ghost waves --- */
+const ghWaveGap=G=>ghIn(G,GH_LENT())?4:11;
+const ghWaveDue=G=>{const S=ghSt(G);if(!S.on||!S.shrine||S.sulk===1||S.pendShrine)return false;const w=gameWeek(G);if(w-S.shrine<3)return false;return w-(S.wvAbs??S.shrine)>=ghWaveGap(G);};
+{const _o=ghOtherDue;ghOtherDue=function(G,rng){const S=ghSt(G);if(S.shrine&&S.sulk!==1)return null;return _o(G,rng);};} /* with the shrine up, the Lent ghosts come as waves */
+const GH_WV_IN=[["2 a.m. Green light flickers at the shrine three times. You open your eyes in a dream — Nang Tani is waiting on the banana-tree ring.","Wake up! They've come in a whole parade tonight. Help me with the rites in my corner."],
+ ["A moonless night. A cold wind blows through the banana grove though every door is shut. In the dream, the shrine bell won't stop ringing.","Uninvited guests are knocking at your camp's door… I'll chase them off one at a time. Hold that incense steady."],
+ ["Three dogs next to the camp howl at once, then fall dead silent. In the dream you stand by the shrine and see shadows lined up at the edge of the field.","Hmph… what a crowd. Did you think this camp has no guardian spirit? Come on! I'm ready."]];
+const GH_WV_NEXT=["Next one! Pass me some khanom tom, I'm hungry.","Not done yet… another one's waiting with its arms crossed.","I can still go! Cheer louder!"];
+const GH_WV_WIN=["That's the whole parade! Go tell your friends — this camp has me guarding it.","Hee hee hee, I won all night! Bring me two bottles of red soda tomorrow.","The kids are sleeping soundly now… you go to bed too. I'll keep watch."];
+const GH_WV_LOSE=["One got past me… it slipped off to haunt one of your kids. I'm sorry.","I wasn't strong enough tonight… upgrade my shrine, or make more merit. I'll come back stronger."];
+function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=>ovr(b.a)-ovr(a.a)),ref=R[0];S.wvAbs=gameWeek(G);save();if(!ref){done();return;}
+  const lent=ghIn(G,GH_LENT()),n=lent?3:2,pool=GH_OTHER.slice().sort(()=>Math.random()-.5),kinds=pool.slice(0,n),wv=S.wvN=(S.wvN||0)+1;
+  const I=GH_WV_IN[wv%GH_WV_IN.length],W={k:0,hp:100,sta:100,beat:0,live:1};
+  const intro=[N(I[0]),TN(I[1],"angry_smile"),N(`👻 Ghost raid × ${n}${lent?" (Buddhist Lent)":""}: ${kinds.map(k=>GH_NAME[k]).join(" → ")} · Nang Tani fights them back to back; HP and stamina don't fully refill in between`),
+   ...(ghSlv(G)?[N(`🏮 Shrine Lv.${ghSlv(G)}: rites between rounds × ${ghSlv(G)+ghTk(G).ch} per ghost`)]:[]),
+   {choice:[{t:"Stand by Nang Tani and perform rites in her corner (dream fight)",fx:()=>{W.live=1;}},{t:"Let Nang Tani handle it (auto result)",fx:()=>{W.live=0;},then:[N("You sit lighting incense at the shrine, listening to the thuds of the dream far away…")]}]}];
+  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"Ringleader · ":"")+GH_NAME[kinds[k]];return qid;};
+  const end=()=>{const S2=ghSt(G),all=W.beat===n,boost=ghSlv(G)>=5?1.5:1,cash=Math.round((W.beat*1500+(all?3000:0))*boost);G.cash+=cash;S2.tb=clamp((S2.tb||0)+W.beat*2+(all?3:0),0,ghCap(G));S2.merit=clamp(S2.merit+W.beat*2-(all?0:3),0,GH_MAX);if(all)S2.wvWin=(S2.wvWin||0)+1;
+    let sick=null;if(!all&&!S2.sick&&((S2.fy&&S2.fy[G.season||1])||0)<GH_FEVER_MAX){const P=roster(G).filter(f=>!f.injury);sick=P[Math.floor(Math.random()*P.length)];if(sick){S2.fy=S2.fy||{};S2.fy[G.season||1]=(S2.fy[G.season||1]||0)+1;sick.injury=Math.max(sick.injury||0,1);S2.sick=sick.id;G.log.push(`${sick.name} caught a fever after the ghost raid · 1 week off training`);}}
+    save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 Ghosts beaten: ${W.beat}/${n} · ฿${cash.toLocaleString()} · 💚 Closeness +${W.beat*2+(all?3:0)}${all?"":" · 🪷 Camp merit −3"}`),GMOFF(),MORNING(),
+      sick?(GH_ENTER[sick.id]?GL(sick.id,"sad",`Achoo… last night I dreamed of a ${GH_NAME[kinds[W.beat]]||"the ghost"} standing at the foot of my bed, and I woke up with a fever`):N(`${sick.name} has a fever and needs a week off`)):(all?C("Best night's sleep I've had all year… but why is every khanom tom at the shrine gone?"):N("The whole camp wakes up quietly. Nobody mentions last night's dream."))],done,{bg:"dream",look:"casual"});};
+  const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"dream",rounds,ev:1,dream:1,ctrl:ghCtrl(G,1),waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_dream.webp"};ghCtrlToast(bk);
+    try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
+  ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
+{const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
+{const _g=ghGoal;ghGoal=function(G){const S=ghSt(G),g=_g(G);return S.shrine&&S.sulk!==1?`${g} · Upgrade the shrine and Nang Tani's skills from her card (People tab)`:g;};}
+
+/* Man (3 Dec 2026): Tani's card always sits last in the People tab, even if a later module adds people — this wrapper goes on after every file has loaded */
+setTimeout(()=>{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const m=h.match(/<div class="pcard ghcard">[\s\S]*?<\/div>[\s\S]*?<\/div>/);if(!m)return h;const rest=h.slice(0,m.index)+h.slice(m.index+m[0].length);return rest+m[0];}catch(e){return h;}};},0);
+try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

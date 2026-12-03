@@ -25,6 +25,8 @@ const args=process.argv.slice(2),send=args.includes('--send'),pi=args.indexOf('-
 const cur=patchesOf(fs.readFileSync(path.join(__dirname,'..','src','ui.js'),'utf8'));
 const P=cur[cur.length-1];
 if(!P){console.log('no popup found');process.exit(0);}
+/* a popup can carry postAt (Thai time, e.g. "2026-12-04T12:00"): the push may come early, the post waits — the Coach Daeng workflow sends it on time */
+if(send&&P.postAt&&Date.now()<Date.parse(P.postAt+':00+07:00')&&!args.includes('--now')){console.log('popup '+P.id+' is set for '+P.postAt+' (Thai time) — not sent yet');process.exit(0);}
 if(pi>=0&&args[pi+1]&&fs.existsSync(args[pi+1])){
   const old=patchesOf(fs.readFileSync(args[pi+1],'utf8')),O=old[old.length-1];
   if(O&&O.id===P.id){console.log('popup '+P.id+' was already announced — nothing to send');process.exit(0);}
@@ -47,5 +49,10 @@ const payload={
 if(!send){console.log(JSON.stringify(payload,null,1));process.exit(0);}
 const url=process.env.DISCORD_RIN||process.env.DISCORD_WEBHOOK;
 if(!url){console.log('DISCORD_RIN is not set — skipped');process.exit(0);}
+/* --once (scheduled runs): with the bot token, skip if Rin already posted this version in her room */
+async function already(){if(!args.includes('--once')||!process.env.DISCORD_COACH_APP)return false;
+  try{const w=await (await fetch(url)).json(),r=await fetch('https://discord.com/api/v10/channels/'+w.channel_id+'/messages?limit=30',{headers:{Authorization:'Bot '+process.env.DISCORD_COACH_APP}});
+    if(!r.ok)return false;return (await r.json()).some(m=>m.webhook_id===w.id&&(m.embeds||[]).some(e=>e.author&&e.author.name&&e.author.name.includes(P.ver)));}catch(e){return false;}}
+already().then(done=>{if(done){console.log('popup '+P.id+' is already on Discord');process.exit(0);}
 fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-  .then(async r=>{if(!r.ok){console.error('Discord said',r.status,await r.text());process.exit(1);}console.log('sent popup '+P.id+' to Discord');});
+  .then(async r=>{if(!r.ok){console.error('Discord said',r.status,await r.text());process.exit(1);}console.log('sent popup '+P.id+' to Discord');});});

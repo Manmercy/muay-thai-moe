@@ -6,7 +6,7 @@
 // hints lottery numbers and keeps the fighters healthy. A mor phi can be hired as an expensive, unreliable shortcut.
 // Light comedy on purpose: at most one ghost-fever at a time, haunts several weeks apart, a skip option that never forces a fight.
 (()=>{
-const GH_MAX=100,GH_DECAY=3,GH_CD=4;
+const GH_MAX=100,GH_DECAY=1,GH_HOLD=50,GH_CD=4;
 const ghSt=G=>{if(!G.gh)G.gh={merit:40,on:0,stage:0,last:-99,haunts:0,wins:0,shrine:0,shrineOK:0,calm:0,mw:-1};return G.gh;};
 const ghAdd=(G,n)=>{const S=ghSt(G);S.merit=clamp(Math.round(S.merit+n),0,GH_MAX);S.mw=gameWeek(G);return S.merit;};
 const ghWk=(d,m)=>dateWeek(d,m);
@@ -92,7 +92,7 @@ const GH_MERIT_ACTS={merit:6,waikhru:10};
   return h.replace("</h2>",`</h2><div class="ghbar" title="บุญค่าย"><span>🪷 บุญค่าย</span><i><b style="width:${m}%"></b></i><em>${m} · ${lab}</em></div>`);};}
 
 /* ---------- Tani wakes up ---------- */
-const ghReady=G=>{try{return G.week>=6&&roster(G).length>=4&&students(G)>=30&&facTotal(G)>=8;}catch(e){return false;}};
+const ghReady=G=>{try{return G.week>=6&&roster(G).length>=4&&students(G)>=15&&facTotal(G)>=8;}catch(e){return false;}};
 EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).on&&ghReady(G),steps:[
  N("ค่ายศิริชัยตอนนี้คึกคักกว่าที่เคย ห้องพักเต็ม ลานสอนคอร์สมีเด็กมาเตะเป้าทุกเย็น ส่วนกอกล้วยหลังค่าย… โดนเตะทุกวันเหมือนกัน"),
  C("เตะต้นกล้วยนี่แหละของจริง! สมัยครูยังเด็ก ไม่มีกระสอบทราย เตะต้นกล้วยจนหน้าแข้งด้านเป็นไม้"),
@@ -118,7 +118,7 @@ EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).o
 
 /* ---------- weekly: merit drifts down, the shrine looks after the fighters, story beats unlock ---------- */
 function ghWeekly(G){const S=ghSt(G);if(!S.on&&G.seen&&G.seen.gh_wake){S.on=1;S.wakeAbs=gameWeek(G);S.last=gameWeek(G);}if(!S.on)return;
-  if(gameWeek(G)-(S.mw??-99)>1)S.merit=clamp(S.merit-GH_DECAY,0,GH_MAX); /* no merit made last week: it runs down */
+  if(gameWeek(G)-(S.mw??-99)>1&&S.merit<GH_HOLD&&!(S.shrine&&(S.slv||1)>=4))S.merit=clamp(S.merit-GH_DECAY,0,GH_MAX); /* v1.91.29x (Man): merit at 50+ holds; below that it runs down by 1 a week (was 3 at any level) */
   if(S.merit>=45&&S.stage<1&&S.haunts>=1)S.stage=1;if(S.merit>=60&&S.stage<2&&S.haunts>=2)S.stage=2;
   if(!S.shrineOK&&S.merit>=60&&gameWeek(G)-(S.wakeAbs||0)>=6)S.shrineOK=1;
   if(S.shrine){for(const f of roster(G))f.fatigue=clamp(f.fatigue-(S.merit>=40?2:1),0,100);}
@@ -604,7 +604,7 @@ function ghGoal(G){const S=ghSt(G),y=ghYear(G);if(!S.on)return "";
   if(!S.f3)return "ปีที่สาม: คุยกับนางตานีให้สนิท ลอยกระทงด้วยกัน และเตรียมรับคำท้าหลังออกพรรษา";
   return "รักษาบุญค่ายไว้ไม่ให้ต่ำกว่า 25 — ไม่งั้นศาลฝุ่นเกาะ นางตานีงอน";}
 const GH_HELP=G=>{const S=ghSt(G);return [N("🪷 บุญค่ายคืออะไร"),
-  N(`บุญค่ายตอนนี้ ${S.merit}/100 · ดูได้ที่หน้าแรก (ปุ่มกิจกรรมค่าย) และบนรายการกิจกรรมค่าย ถ้าสัปดาห์ไหนไม่ได้ทำบุญเลย บุญจะลดลง 3`),
+  N(`บุญค่ายตอนนี้ ${S.merit}/100 · ดูได้ที่หน้าแรก (ปุ่มกิจกรรมค่าย) และบนรายการกิจกรรมค่าย บุญตั้งแต่ 50 ขึ้นไปจะคงที่ ต่ำกว่า 50 ถ้าสัปดาห์ไหนไม่ได้ทำบุญ บุญจะลดลง 1`),
   N("บุญสูง: ผีมาน้อย ผีอ่อนลง นักมวยไม่ค่อยไข้ · บุญ 60 ขึ้นไป สั่งมุมในไฟต์ฝันได้เอง · บุญต่ำกว่า 25: ผีมาบ่อย ผีแรง ไข้นานขึ้น"),
   N("ทำบุญได้จาก “กิจกรรมค่าย” (สัปดาห์ละหนึ่งอย่าง): ตักบาตรเช้า +6 · ไหว้ครู +10 · ถวายของที่ศาล +4 · ผ้าป่า +12 (ทุก 6 สัปดาห์) · ทำบุญใหญ่ +16 · บวชเณรภาคฤดูร้อน +24 (เมษายน) · ทอดกฐิน +30 (หลังออกพรรษา)"),
   N("ช่วงเข้าพรรษา (ปลายกรกฎาคม–ปลายตุลาคม) หลวงพ่อจำพรรษาในวัด ผีตนอื่นจะออกมาบ่อย"),
@@ -659,5 +659,113 @@ Object.assign(ACT,{ghgift:()=>{UI.modal=null;ghGift();}});
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const S=G&&G.gh;if(!S||!S.shrine)return h;const used=S.giftW===gameWeek(G);
   return h.replace(/(data-act="ghtalk"[^>]*>[^<]*<\/button>)/,`$1<button class="btn sm" data-act="ghgift" ${used?"disabled":""}>${used?"ถวายแล้วสัปดาห์นี้":"ถวายของ"}</button>`).replace(/(ความสนิท|closeness) (\d+)\/100/,(a,w,n)=>w+" "+n+"/"+(+n>ghCapY(G)?100:ghCapY(G)));}catch(e){return h;}};}
 
-try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap};}catch(e){}
+/* ================= Phase 6 (Man, 3 Dec 2026): the shrine grows with money, Tani gets her own skills, a ritual corner, and ghosts come in waves =================
+   - shrine Lv.1–5 (money): Tani a little stronger each level, more rituals per fight, small camp perks
+   - Tani's skills: points from closeness (every 10 = 1), three branches, used whenever she fights a ghost
+   - in her fights the break is a ritual at the shrine (incense, khanom tom, red soda, chanting, sacred thread) — one a break, as many a fight as the shrine level
+   - with the shrine up, the Lent ghosts no longer haunt one by one: they come as a wave every ~11 weeks (every ~4 in Lent) and Tani fights them back to back */
+const W4=["punch","kick","knee","elbow"];
+const GH_SLV=[null,
+ {n:"ศาลไม้สักหลังเล็ก",c:0,d:"นางตานีชกกับผีแทนค่าย · พิธีพักยก 1 ครั้งต่อไฟต์ (จุดธูป · ถวายขนมต้ม)"},
+ {n:"ศาลมีชานไม้กับลานหน้าศาล",c:40000,d:"นางตานีแข็งแรงขึ้น · พิธี 2 ครั้งต่อไฟต์ · ปลดพิธีถวายน้ำแดง"},
+ {n:"ศาลสองชั้น รั้วไม้ไผ่ล้อมกอกล้วย",c:90000,d:"นางตานีแข็งแรงขึ้นอีก · พิธี 3 ครั้งต่อไฟต์ · ปลดพิธีสวดมนต์ · นักมวยหายล้าเร็วขึ้นอีก"},
+ {n:"ศาลไม้แกะสลักลายใบตอง ผ้าแพรเจ็ดสี",c:160000,d:"นางตานีแข็งแรงขึ้นอีก · พิธี 4 ครั้งต่อไฟต์ · ปลดพิธีผูกสายสิญจน์ · บุญค่ายไม่ตกเลย"},
+ {n:"ศาลเรือนไทยหลังงาม ดอกไม้หน้าศาลไม่เคยเหี่ยว",c:250000,d:"นางตานีเต็มพลัง · พิธี 5 ครั้งต่อไฟต์ · ของรางวัลจากผีบุกเพิ่มครึ่งหนึ่ง"}];
+const GH_SLV_UP=[null,null,
+ ["ชานไม้ใหม่! …ข้านั่งแกว่งขาได้แล้ว ไม่ต้องนั่งบนหัวใครอีก","smile"],
+ ["สองชั้น! ข้างบนข้านอน ข้างล่างไว้รับแขก …แขกผีไม่รับนะ","angry_smile"],
+ ["ลายใบตอง… ช่างแกะได้สวยกว่ากาบกล้วยจริงของข้าอีก ฮึ ข้าไม่อิจฉาหรอก","shy"],
+ ["เรือนไทยทั้งหลัง… เจ้านี่มันบ้าจริง ๆ ข้าจะเฝ้าค่ายนี้ให้ร้อยปีเลย","smile"]];
+const ghSlv=G=>{const S=ghSt(G);return S.shrine?clamp(S.slv||1,1,5):0;};
+/* --- Tani's own skills --- */
+const GH_TREE=[
+ {k:"leaf1",b:0,c:1,n:"กาบกล้วยฟาด",d:"เตะแรง +6% · เตะแม่น +2%",fx:{dmg:{kick:.06},hit:{kick:.02}}},
+ {k:"leaf2",b:0,c:1,pre:"leaf1",n:"ใบตองพันตัว",d:"หลบ +2.5% · เลือดเริ่ม +6",fx:{evade:.025},hp:6},
+ {k:"leaf3",b:0,c:2,pre:"leaf2",n:"กอกล้วยล้อมเวที",d:"ทุกอาวุธแรง +5% แม่น +1%",fx:{dmg:{punch:.05,kick:.05,knee:.05,elbow:.05},hit:{punch:.01,kick:.01,knee:.01,elbow:.01}}},
+ {k:"dew1",b:1,c:1,n:"น้ำค้างยามเช้า",d:"ฟื้นแรงระหว่างแลกอาวุธ",fx:{regen:.1}},
+ {k:"dew2",b:1,c:1,pre:"dew1",n:"ไอเย็นจากใบกล้วย",d:"พิธีจุดธูปกับถวายขนมต้มได้ผลเพิ่มครึ่งหนึ่ง",rit:1.5},
+ {k:"dew3",b:1,c:2,pre:"dew2",n:"เรียกน้ำค้างทั้งทุ่ง",d:"เลือดเริ่ม +10 · พิธีเพิ่ม 1 ครั้งต่อไฟต์",hp:10,ch:1},
+ {k:"ex1",b:2,c:1,n:"ด้ายสายสิญจน์ติดตัว",d:"ผีหลบยากขึ้น 3%",gfx:{evade:-.03}},
+ {k:"ex2",b:2,c:1,pre:"ex1",n:"รู้ว่าผีกลัวอะไร",d:"ผีตีแม่นลดลง 2.5%",gfx:{hit:-.025}},
+ {k:"ex3",b:2,c:2,pre:"ex2",n:"คาถากันผีของหลวงพ่อ",d:"ผีตีเบาลง 6%",gfx:{dmg:-.06}}];
+const GH_BR=["🍃 ต้นกล้วย · บุก","💧 น้ำค้าง · ฟื้น","🧵 ปราบผี · แก้ทาง"];
+const ghTkPts=G=>Math.floor((ghSt(G).tb||0)/10),ghTkSpent=G=>GH_TREE.reduce((s,n)=>s+((ghSt(G).tk||{})[n.k]?n.c:0),0);
+const ghTk=G=>{const S=ghSt(G),T=S.tk||{},o={fx:{hit:{},dmg:{},evade:0,regen:0},g:{hit:0,dmg:0,evade:0},hp:0,ch:0,rit:1};
+  for(const n of GH_TREE){if(!T[n.k])continue;if(n.fx)for(const x in n.fx){if(typeof n.fx[x]==="object")for(const w in n.fx[x])o.fx[x][w]=(o.fx[x][w]||0)+n.fx[x][w];else o.fx[x]+=n.fx[x];}
+    if(n.gfx)for(const x in n.gfx)o.g[x]+=n.gfx[x];o.hp+=n.hp||0;o.ch+=n.ch||0;if(n.rit)o.rit=n.rit;}return o;};
+/* Tani's strength: the shrine level and the camp's merit add to what she already had */
+{const _a=ghAlly;ghAlly=function(G,f){const S=ghSt(G),lv=ghSlv(G),aura=S.merit>=70?.4:S.merit>=45?.2:S.merit<25?-.4:0,up=Math.max(0,lv-1)*.25+aura;const id=_a(G,f),o=G.F[id];
+  if(up)for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+up,3,19.8);const T=ghTk(G);o.pfx=T.fx;o.hpX=T.hp;o.lvl=clamp(Math.round(ovr(o.a)-6),1,10);return id;};}
+/* her exorcism branch works on the ghost across the ring */
+{const _n=newFight;newFight=function(fa,fb,o){const F=_n(fa,fb,o);try{if(F.A.f.id==="q_tani_ally"&&F.B.f.grp==="ghost"&&typeof G!=="undefined"&&G&&G.gh){const g=ghTk(G).g;
+  for(const w of W4){F.B.sk.hit[w]=(F.B.sk.hit[w]||0)+g.hit;F.B.sk.dmg[w]=(F.B.sk.dmg[w]||0)+g.dmg;}F.B.sk.evade+=g.evade;}}catch(e){}return F;};}
+/* --- the ritual corner --- */
+const GH_RIT=[
+ {k:"incense",lv:1,n:"จุดธูป",ic:"🕯️",d:"นางตานีฟื้นแรง",t:"กลิ่นธูป… ข้าหายเหนื่อยแล้ว",fx:(F,m)=>{staAddPts(F.A,22*m);}},
+ {k:"tom",lv:1,n:"ถวายขนมต้ม",ic:"🍡",d:"นางตานีฟื้นเลือด",t:"ขนมต้ม! หวานกำลังดี ข้าลุกได้อีกสิบยก",fx:(F,m)=>{F.A.hp=clamp(F.A.hp+Math.round(12*m),0,Math.max(100,F.A.hp0||100));}},
+ {k:"red",lv:2,n:"ถวายน้ำแดง",ic:"🥤",d:"นางตานีตีแรงขึ้นจนจบไฟต์",t:"น้ำแดงเย็น ๆ! คราวนี้ข้าฟาดจริงแล้วนะ",fx:F=>{for(const w of W4)F.A.sk.dmg[w]=(F.A.sk.dmg[w]||0)+.12;}},
+ {k:"chant",lv:3,n:"สวดมนต์",ic:"📿",d:"ผีตีพลาดบ่อยขึ้นจนจบไฟต์",t:"ได้ยินเสียงสวดแล้ว ผีตนนั้นหูอื้อไปแล้วแน่",fx:F=>{for(const w of W4)F.B.sk.hit[w]=(F.B.sk.hit[w]||0)-.06;}},
+ {k:"thread",lv:4,n:"ผูกสายสิญจน์",ic:"🧵",d:"ผีหลบยากขึ้นและเสียแรง",t:"สายสิญจน์ล้อมเวทีแล้ว หนีข้าไม่พ้นหรอก!",fx:F=>{F.B.sk.evade-=.08;staAddPts(F.B,-15);}}];
+const ghRitLeft=F=>{const R=F.rit||{used:[]};return ghSlv(G)+ghTk(G).ch-R.used.length;};
+{const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream||!F||F.A.f.id!=="q_tani_ally"||typeof G==="undefined"||!G||!ghSlv(G))return _c(F);
+  if(U.care&&!U.care.done){U.care.mode="off";U.care.done=true;U.care.q=0;}
+  const R=F.rit||(F.rit={used:[],r:-1,now:null});if(R.r!==F.round)R.now=null;const h=_c(F),lv=ghSlv(G),left=ghRitLeft(F),cur=R.now&&GH_RIT.find(r=>r.k===R.now);
+  const btns=GH_RIT.map(r=>{const lock=lv<r.lv,used=R.used.includes(r.k);return `<button data-act="ghrit" data-v="${r.k}" ${lock||used||left<=0||R.now?"disabled":""} class="${R.now===r.k?"picked":""}"><span>${r.ic}</span><small>${lock?`🔒 ศาล Lv.${r.lv}`:r.n}</small></button>`;}).join("");
+  const blk=`<div class="care ghrit"><div class="need"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>${cur?`${cur.n}แล้ว · ${cur.d}`:left>0?`พิธีหน้าศาล ยกละ 1 อย่าง · เหลือ ${left} ครั้งในไฟต์นี้`:"ใช้พิธีครบแล้วในไฟต์นี้"}</span></div><div class="carebtns five">${btns}</div></div>`;
+  return h.includes('<div class="ohead">')?h.replace('<div class="ohead">',blk+'<div class="ohead">'):h.replace('<div class="opts">',blk+'<div class="opts">');};}
+Object.assign(ACT,{ghrit:d=>{const U=UI.fight,F=U&&U.F;if(!F||!F.rit||F.rit.now||ghRitLeft(F)<=0)return;const r=GH_RIT.find(x=>x.k===d.v);if(!r||ghSlv(G)<r.lv||F.rit.used.includes(r.k))return;
+  r.fx(F,r.lv===1?ghTk(G).rit:1);F.rit.used.push(r.k);F.rit.now=r.k;F.rit.r=F.round;U.caption={text:`${TANI}: “${r.t}”`,side:"A"};try{AU.sfx("level");}catch(e){}render();}});
+/* --- the shrine panel: level, upgrade, Tani's skills --- */
+function ghShrineHTML(){const S=ghSt(G),lv=ghSlv(G),L=GH_SLV[lv],nx=GH_SLV[lv+1],pts=ghTkPts(G),sp=ghTkSpent(G),T=S.tk||{};
+  const node=n=>{const on=!!T[n.k],ok=!n.pre||T[n.pre],can=!on&&ok&&pts-sp>=n.c;return `<button class="ghnode ${on?"on":""}" data-act="ghtk" data-v="${n.k}" ${can?"":"disabled"}><b>${n.n}</b><small>${n.d}</small><i>${on?"✓ ได้แล้ว":`${n.c} แต้ม`}</i></button>`;};
+  const wk=S.wvAbs!=null?Math.max(0,ghWaveGap(G)-(gameWeek(G)-S.wvAbs)):null;
+  return `<h2>🏮 ศาลนางตานี</h2>
+  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>ศาล Lv.${lv}/5 · 💚 ความสนิท ${S.tb||0} · 🪷 บุญค่าย ${S.merit}</small><small>${L.d}</small></div></div>
+  ${nx?`<div class="ghup"><div><b>ขั้นต่อไป: ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>อัปเกรด ${fmt(nx.c)}</button></div>`:`<p class="meta">ศาลเต็มขั้นแล้ว</p>`}
+  <h3>ฝีมือนางตานี · แต้มเหลือ ${pts-sp}/${pts}</h3><p class="meta">ได้แต้มจากความสนิท (ทุก 10 ได้ 1 แต้ม) · ใช้ทุกครั้งที่นางตานีชกกับผี · ศาลยิ่งสูง นางตานียิ่งแข็งแรงเอง</p>
+  <div class="ghtree">${GH_BR.map((b,i)=>`<div class="ghbr"><h4>${b}</h4>${GH_TREE.filter(n=>n.b===i).map(node).join("")}</div>`).join("")}</div>
+  ${wk!=null?`<p class="meta">👻 ผีบุกระลอกถัดไป อีกราว ${wk} สัปดาห์${ghIn(G,GH_LENT())?" (ช่วงเข้าพรรษามาถี่)":""} · ปราบไปแล้ว ${S.wvWin||0} ระลอก</p>`:`<p class="meta">👻 ช่วงเข้าพรรษา ผีจะบุกมาเป็นระลอกถี่ขึ้น นางตานีจะชกต่อเนื่องหลายตน</p>`}
+  ${sp?`<div class="center endbtns"><button class="btn ghost" data-act="ghtkreset">คืนแต้มทั้งหมด</button></div>`:""}`;}
+Object.assign(ACT,{
+ ghshrine:()=>{if(!ghSlv(G))return;UI.modal={type:"ghshrine"};render();},
+ ghtk:d=>{const S=ghSt(G),n=GH_TREE.find(x=>x.k===d.v);if(!n)return;S.tk=S.tk||{};if(S.tk[n.k]||(n.pre&&!S.tk[n.pre])||ghTkPts(G)-ghTkSpent(G)<n.c)return;S.tk[n.k]=1;try{AU.sfx("level");}catch(e){}save();render();},
+ ghtkreset:()=>{ghSt(G).tk={};save();render();},
+ ghslvup:()=>{const S=ghSt(G),lv=ghSlv(G),nx=GH_SLV[lv+1];if(!nx||G.cash<nx.c)return;G.cash-=nx.c;S.slv=lv+1;save();UI.modal=null;const L=GH_SLV_UP[lv+1];
+   playScene([N(`ช่างไม้มาปรับศาลทั้งสัปดาห์ · ${nx.n}`),TN(L[0],L[1]),N(`🏮 ศาล Lv.${lv+1} · ${nx.d}`)],()=>{UI.modal={type:"ghshrine"};render();},{bg:"camp_night",look:"casual"});}});
+{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{if(!G||!ghSlv(G))return h;return h.replace(/(<button class="btn sm primary" data-act="ghtalk")/,`<button class="btn sm gold" data-act="ghshrine">🏮 ศาล Lv.${ghSlv(G)}</button>$1`);}catch(e){return h;}};}
+/* --- camp perks of the higher shrine --- */
+{const _w=ghWeekly;ghWeekly=function(G){_w(G);const S=ghSt(G);if(!S.on||!S.shrine)return;if(ghSlv(G)>=3)for(const f of roster(G))f.fatigue=clamp(f.fatigue-1,0,100);};}
+/* --- ghost waves --- */
+const ghWaveGap=G=>ghIn(G,GH_LENT())?4:11;
+const ghWaveDue=G=>{const S=ghSt(G);if(!S.on||!S.shrine||S.sulk===1||S.pendShrine)return false;const w=gameWeek(G);if(w-S.shrine<3)return false;return w-(S.wvAbs??S.shrine)>=ghWaveGap(G);};
+{const _o=ghOtherDue;ghOtherDue=function(G,rng){const S=ghSt(G);if(S.shrine&&S.sulk!==1)return null;return _o(G,rng);};} /* with the shrine up, the Lent ghosts come as waves */
+const GH_WV_IN=[["ตีสอง แสงเขียวกะพริบที่ศาลสามครั้ง คุณลืมตาขึ้นในฝัน นางตานียืนรออยู่บนเวทีต้นกล้วย","ตื่น ๆ! พวกมันมากันเป็นขบวนเลยคืนนี้ เจ้าช่วยข้าทำพิธีที่มุมนะ"],
+ ["คืนเดือนมืด ลมเย็นพัดผ่านกอกล้วยทั้งที่ประตูปิดหมด ในฝันคุณได้ยินเสียงกระดิ่งศาลดังไม่หยุด","มีแขกไม่ได้รับเชิญมาเคาะประตูค่ายเจ้า… ข้าจะไล่ให้ทีละตน ถือธูปไว้ให้มั่นล่ะ"],
+ ["หมาข้างค่ายหอนพร้อมกันสามตัว แล้วเงียบกริบ ในฝันคุณยืนอยู่ข้างศาล เห็นเงาหลายเงายืนเรียงอยู่ริมทุ่ง","ฮึ… มากันเยอะเชียว นึกว่าค่ายนี้ไม่มีเจ้าที่หรือไง มา! ข้าพร้อมแล้ว"]];
+const GH_WV_NEXT=["ตนต่อไปแล้ว! ส่งขนมต้มมาด้วยนะ ข้าหิว","ยังไม่หมด… อีกตนยืนกอดอกรออยู่","ข้ายังไหว! เจ้าตะโกนเชียร์ดัง ๆ หน่อย"];
+const GH_WV_WIN=["หมดขบวนแล้ว! ไปบอกพวกพ้องเจ้าด้วยนะ ค่ายนี้มีข้าเฝ้าอยู่","ฮิ ๆ ๆ ข้าชนะทั้งคืน! พรุ่งนี้เอาน้ำแดงมาสองขวด","เด็ก ๆ ในค่ายนอนหลับสบายแล้ว …เจ้าก็ไปนอนเถอะ ข้าเฝ้าเอง"];
+const GH_WV_LOSE=["มันเหลืออีกตน… ข้าไล่ไม่ทัน มันหลุดไปหลอกเด็กในค่ายแล้ว ข้าขอโทษ","คืนนี้ข้าแรงไม่พอ… อัปศาลให้ข้าหน่อย หรือทำบุญเพิ่มก็ได้ ข้าจะกลับมาแรงกว่าเดิม"];
+function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=>ovr(b.a)-ovr(a.a)),ref=R[0];S.wvAbs=gameWeek(G);save();if(!ref){done();return;}
+  const lent=ghIn(G,GH_LENT()),n=lent?3:2,pool=GH_OTHER.slice().sort(()=>Math.random()-.5),kinds=pool.slice(0,n),wv=S.wvN=(S.wvN||0)+1;
+  const I=GH_WV_IN[wv%GH_WV_IN.length],W={k:0,hp:100,sta:100,beat:0,live:1};
+  const intro=[N(I[0]),TN(I[1],"angry_smile"),N(`👻 ผีบุก ${n} ตน${lent?" (ช่วงเข้าพรรษา)":""}: ${kinds.map(k=>GH_NAME[k]).join(" → ")} · นางตานีชกต่อเนื่อง เลือดกับแรงไม่เต็มระหว่างตน`),
+   ...(ghSlv(G)?[N(`🏮 ศาล Lv.${ghSlv(G)}: พักยกทำพิธีได้ ${ghSlv(G)+ghTk(G).ch} ครั้งต่อตน`)]:[]),
+   {choice:[{t:"ยืนข้างนางตานี ทำพิธีที่มุม (ชกในฝัน)",fx:()=>{W.live=1;}},{t:"ให้นางตานีจัดการเอง (ผลออกเอง)",fx:()=>{W.live=0;},then:[N("คุณนั่งจุดธูปหน้าศาล ฟังเสียงตุบตับในฝันอยู่ไกล ๆ…")]}]}];
+  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"หัวโจก · ":"")+GH_NAME[kinds[k]];return qid;};
+  const end=()=>{const S2=ghSt(G),all=W.beat===n,boost=ghSlv(G)>=5?1.5:1,cash=Math.round((W.beat*1500+(all?3000:0))*boost);G.cash+=cash;S2.tb=clamp((S2.tb||0)+W.beat*2+(all?3:0),0,ghCap(G));S2.merit=clamp(S2.merit+W.beat*2-(all?0:3),0,GH_MAX);if(all)S2.wvWin=(S2.wvWin||0)+1;
+    let sick=null;if(!all&&!S2.sick&&((S2.fy&&S2.fy[G.season||1])||0)<GH_FEVER_MAX){const P=roster(G).filter(f=>!f.injury);sick=P[Math.floor(Math.random()*P.length)];if(sick){S2.fy=S2.fy||{};S2.fy[G.season||1]=(S2.fy[G.season||1]||0)+1;sick.injury=Math.max(sick.injury||0,1);S2.sick=sick.id;G.log.push(`${sick.name}จับไข้หลังผีบุกค่าย พักซ้อม 1 สัปดาห์`);}}
+    save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 ปราบผีได้ ${W.beat}/${n} ตน · ฿${cash.toLocaleString()} · 💚 ความสนิท +${W.beat*2+(all?3:0)}${all?"":" · 🪷 บุญค่าย −3"}`),GMOFF(),MORNING(),
+      sick?(GH_ENTER[sick.id]?GL(sick.id,"sad",`ฮัดชิ่ว… เมื่อคืนฝันว่า${GH_NAME[kinds[W.beat]]||"ผี"}มายืนปลายเตียง ตื่นมาไข้ขึ้นเลย`):N(`${sick.name}ไข้ขึ้น ต้องพักหนึ่งสัปดาห์`)):(all?C("เมื่อคืนครูหลับสบายที่สุดในรอบปี… แต่ทำไมขนมต้มที่ศาลหายเกลี้ยงก็ไม่รู้"):N("ทั้งค่ายตื่นมาเงียบ ๆ ไม่มีใครพูดถึงความฝันเมื่อคืน"))],done,{bg:"dream",look:"casual"});};
+  const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"dream",rounds,ev:1,dream:1,ctrl:ghCtrl(G,1),waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_dream.webp"};ghCtrlToast(bk);
+    try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
+  ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
+{const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
+{const _g=ghGoal;ghGoal=function(G){const S=ghSt(G),g=_g(G);return S.shrine&&S.sulk!==1?`${g} · อัปศาลและสกิลนางตานีได้ที่การ์ดของเธอ (แท็บตัวละคร)`:g;};}
+
+/* Man (3 Dec 2026): Tani's card always sits last in the People tab, even if a later module adds people — this wrapper goes on after every file has loaded */
+setTimeout(()=>{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const m=h.match(/<div class="pcard ghcard">[\s\S]*?<\/div>[\s\S]*?<\/div>/);if(!m)return h;const rest=h.slice(0,m.index)+h.slice(m.index+m[0].length);return rest+m[0];}catch(e){return h;}};},0);
+try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

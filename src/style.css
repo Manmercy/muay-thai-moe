@@ -3419,3 +3419,178 @@ li.goldt,p.goldt,div.goldt{white-space:normal}
 .scbtn.locked{background:repeating-linear-gradient(135deg,#17131f 0 6px,#1d1828 6px 12px);border:2px solid #2d2738;color:#5f586e;filter:saturate(.6)}
 .scbtn.locked small{color:#6f6880}
 .scbtn.locked[data-act]{background:#2a2112;border:2px solid var(--gold,#f2c94c);color:var(--gold,#f2c94c)}.scbtn.locked[data-act] small{color:#f2d58a}
+/* v1.91.288 Christmas event — gift-handing mini-game + city-lights walk picker */
+.xmg{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;
+  background:radial-gradient(ellipse at 50% 20%,#3a1c2c 0%,#160f24 70%);color:#fff;user-select:none;-webkit-user-select:none}
+.xmg::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(2px 2px at 20% 30%,#ffd34a 50%,transparent 51%),radial-gradient(2px 2px at 70% 15%,#5cc46a 50%,transparent 51%),radial-gradient(2px 2px at 85% 60%,#e8434f 50%,transparent 51%),radial-gradient(2px 2px at 35% 80%,#ffd34a 50%,transparent 51%),radial-gradient(2px 2px at 10% 65%,#4aa3ff 50%,transparent 51%);animation:xmgtw 2.4s steps(2) infinite}
+@keyframes xmgtw{50%{opacity:.15}}
+.xmg-card{position:relative;max-width:420px;width:100%;padding:20px;display:grid;gap:12px;text-align:center}
+.xmg-rules{text-align:left;margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.xmg-big{font-size:44px;font-weight:800;color:var(--gold);margin:0}
+.xmg-top{position:relative;display:flex;gap:18px;align-items:center;font-size:18px}
+.xmg-top b{font-size:26px;color:var(--gold)}
+.xmg-combo{padding:2px 10px;box-shadow:inset 0 0 0 2px var(--line)}.xmg-combo.hot{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.xmg-kid{position:relative;min-width:240px;padding:12px 18px 16px;background:#fff8ea;color:#2a1a10;box-shadow:inset 0 0 0 3px #1b1530,0 5px 0 rgba(0,0,0,.4);text-align:center;display:grid;gap:6px;animation:xmgin .2s ease-out}
+.xmg-kid small{font-size:13px;color:#6a4420;font-weight:700}
+.xmg-kid.wrong{animation:xmgno .3s}
+.xmg-wish{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;min-height:48px}
+.xmg-wish .xmg-ic{font-size:40px}.xmg-txt{font-size:26px}
+.xmg-pat{display:block;height:8px;background:#e7d8c0;box-shadow:inset 0 0 0 1px #1b1530;position:relative}
+.xmg-pat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--v);background:#5cc46a}
+.xmg-boxes{position:relative;display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,92px))}
+.xmg-boxes.n4{grid-template-columns:repeat(4,minmax(0,84px))}.xmg-boxes.n6{grid-template-columns:repeat(3,minmax(0,92px))}
+.xmg-boxes button{position:relative;aspect-ratio:1;border:0;cursor:pointer;background:#c62f3f;box-shadow:inset 0 0 0 3px #1b1530,inset 0 -8px 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.4);display:grid;place-items:center;transition:transform .08s}
+.xmg-boxes button::before{content:"";position:absolute;left:calc(50% - 6px);top:3px;bottom:3px;width:12px;background:#ffd34a}
+.xmg-boxes button .xmg-ic{position:relative;z-index:1;font-size:34px;background:#fff8ea;padding:6px;box-shadow:inset 0 0 0 2px #1b1530}
+.xmg-boxes button:active{transform:translateY(3px)}
+.xmg-cheer{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;max-width:280px;padding:6px 10px 6px 6px;background:#120f22;box-shadow:inset 0 0 0 2px var(--gold);font-size:14px;animation:xmgin .25s ease-out}
+.xmg-cheer img{width:44px;height:44px}
+@keyframes xmgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes xmgno{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.xmg::before,.xmg-kid,.xmg-cheer,.xmg-kid.wrong{animation:none}}
+@media (min-width:700px){.xmg-boxes{grid-template-columns:repeat(3,110px)}.xmg-boxes.n4{grid-template-columns:repeat(4,110px)}.xmg-boxes.n6{grid-template-columns:repeat(6,100px)}.xmg-kid{min-width:320px}}
+.xmw{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.xmex{display:flex;flex-direction:column;gap:6px;margin:8px 0}.xmex .btn{width:100%}
+.xmw button{border:0;cursor:pointer;display:grid;justify-items:center;gap:4px;padding:10px 6px;color:inherit;font:inherit;background:var(--bg2)}
+.xmw button:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+.xmw img{width:72px;height:72px}
+/* v1.91.288: Christmas ring — snow drifting down and small fireworks over the crowd (the fight screen re-renders each beat, so --xt keeps the loop going instead of restarting) */
+.stagewrap.xmasfx{position:relative}
+.stagewrap.xmasfx::before,.stagewrap.xmasfx::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3}
+.stagewrap.xmasfx::before{background-image:radial-gradient(5px 5px at 8% 10%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(4px 4px at 22% 40%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(6px 6px at 37% 20%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(4px 4px at 51% 55%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(5px 5px at 66% 8%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(4px 4px at 79% 35%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(6px 6px at 92% 62%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(4px 4px at 14% 75%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(5px 5px at 58% 85%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(4px 4px at 86% 90%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(5px 5px at 30% 68%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%),radial-gradient(3px 3px at 72% 48%,#fff 40%,rgba(255,255,255,.6) 60%,transparent 70%);
+  background-size:34% 50%;background-repeat:repeat;opacity:.95;animation:xsnow 7s linear infinite;animation-delay:var(--xt,0s)}
+@keyframes xsnow{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:0 100%,0 100%,0 100%,0 100%,0 100%,0 100%,0 100%,0 100%,0 100%,0 100%,0 100%,0 100%}}
+.stagewrap.xmasfx::after{background:radial-gradient(circle at 20% 22%,transparent 0 22px,#ffd34a 23px 27px,transparent 28px),radial-gradient(circle at 78% 18%,transparent 0 28px,#e8434f 29px 33px,transparent 34px),radial-gradient(circle at 52% 12%,transparent 0 18px,#5cc46a 19px 23px,transparent 24px),radial-gradient(circle at 20% 22%,#fff6c8 0 4px,transparent 5px),radial-gradient(circle at 78% 18%,#ffd0d4 0 5px,transparent 6px);
+  background-repeat:no-repeat;opacity:0;animation:xfire 4s steps(8) infinite;animation-delay:var(--xt,0s)}
+@keyframes xfire{0%,55%{opacity:0;transform:scale(.6)}62%{opacity:1;transform:scale(1)}80%{opacity:.6;transform:scale(1.15)}90%,100%{opacity:0;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.stagewrap.xmasfx::before,.stagewrap.xmasfx::after{animation:none}.stagewrap.xmasfx::after{opacity:0}}
+
+/* Nang Tani's shrine panel + ritual corner */
+.carebtns.five{grid-template-columns:repeat(5,1fr)}.carebtns.five button small{font-size:12px}
+.ghrit .need{display:flex;align-items:center;gap:8px}
+.ghsh{display:flex;gap:12px;align-items:center;margin:6px 0 10px}.ghsh .face{width:64px;height:64px;flex:none}.ghsh div{display:grid;gap:2px}.ghsh small{opacity:.85}
+.ghup{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);margin-bottom:10px}.ghup div{display:grid;gap:2px}.ghup small{opacity:.8}.ghup .btn{flex:none}
+.ghtree{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ghbr{display:grid;gap:6px;align-content:start}.ghbr h4{margin:0;font-size:14px}
+.ghnode{display:grid;gap:2px;text-align:left;padding:8px;border:0;font:inherit;color:var(--fg);background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}
+.ghnode small{font-size:12px;opacity:.8}.ghnode i{font-style:normal;font-size:12px;color:var(--gold)}.ghnode.on{box-shadow:inset 0 0 0 2px #6fcf7f;background:rgba(111,207,127,.12)}.ghnode.on i{color:#6fcf7f}.ghnode:disabled:not(.on){opacity:.5;cursor:default}
+@media (max-width:560px){.ghtree{grid-template-columns:1fr}.ghup{flex-direction:column;align-items:stretch}}
+.ghcard{flex-wrap:wrap}.ghcard div{min-width:150px}
+@media (max-width:560px){.ghcard>.btn{flex:1 1 30%}.ghcard>.btn+.btn{margin-left:0}.ghcard div{flex-basis:calc(100% - 60px)}}
+/* Christmas event hub (Man, 3 Dec 2026) */
+.xhub{display:grid;gap:12px}
+.xhban{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:132px;padding:14px;background-size:cover;background-position:center;box-shadow:inset 0 0 0 2px var(--gold,#e7b443);image-rendering:pixelated}
+.xhbt{display:grid;gap:3px;z-index:1}.xhbt small{color:#9fe3a8;font-family:var(--f-pixel);letter-spacing:.06em}.xhbt h2{margin:0;font-size:24px;line-height:1.1;color:#fff;text-shadow:0 2px 0 #7a1020}
+.xhcd{justify-self:start;padding:3px 8px;background:#c8323c;color:#fff;font-size:13px;box-shadow:0 2px 0 #6e1420}
+.xhfaces{display:flex;z-index:1}.xhfaces img{width:42px;height:42px;object-fit:cover;border-radius:50%;margin-left:-12px;box-shadow:0 0 0 2px #fff,0 0 0 4px #2f9e5b;background:#1c1430}
+.xhtrack{padding:12px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}
+.xhbar{position:relative;height:10px;margin:10px 12px 18px;background:#2a2140;box-shadow:inset 0 0 0 2px #140c22}.xhbar>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2f9e5b,#e7b443 70%,#c8323c)}
+.xhnode{position:absolute;top:50%;transform:translate(-50%,-50%)}.xhnode b{display:grid;place-items:center;width:24px;height:24px;font-size:12px;background:#2a2140;color:#cbc3e3;box-shadow:0 0 0 2px #140c22}.xhnode.on b{background:#e7b443;color:#1a1222}
+.xhsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.xhsteps div{display:grid;gap:1px;opacity:.65}.xhsteps div.on{opacity:1}.xhsteps b{font-size:13px}.xhsteps small{font-size:11px;color:var(--muted,#cbc3e3)}.xhsteps div.on b{color:var(--gold,#e7b443)}
+.xhtrack .meta{margin:8px 0 0;text-align:center}
+.xhacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.xhact{display:grid;grid-template-rows:96px 1fr;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
+.xhimg{background-size:cover;background-position:center;image-rendering:pixelated;box-shadow:inset 0 -24px 24px -12px rgba(14,10,24,.9)}
+.xhbody{display:grid;gap:5px;padding:8px 10px 10px;align-content:start}.xhbody small{color:var(--muted,#cbc3e3);font-size:12px;line-height:1.35}.xhbody .btn{margin-top:2px}
+.xhst{justify-self:start;font-size:12px;padding:1px 7px;background:#2a2140;color:#cbc3e3}.xhst.go{background:#2f9e5b;color:#fff}.xhst.done{background:#3a2f55}.xhst.lock{background:#3a2f55;color:#9a90b8}
+.xmeds{display:flex;gap:5px}.xmed{width:16px;height:16px;border-radius:50%;background:#2a2140;box-shadow:inset 0 0 0 2px #140c22;opacity:.55}.xmed.got{opacity:1}.xmed.bronze.got{background:#c47a3a}.xmed.silver.got{background:#cfd6e3}.xmed.gold.got{background:#f2c94c}
+.xhlinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.xhmore{background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);padding:8px 10px}.xhmore summary{cursor:pointer;font-weight:600}.xhmore .letter{margin-top:8px}.xhmore .evrep{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.xhub .mlock{text-align:center}
+@media (max-width:640px){.xhacts{grid-template-columns:1fr}.xhact{grid-template-rows:none;grid-template-columns:96px 1fr}.xhimg{box-shadow:inset -24px 0 24px -12px rgba(14,10,24,.9)}.xhfaces img{width:34px;height:34px}.xhbt h2{font-size:20px}.xhban{flex-direction:column;align-items:flex-start}}
+/* gacha: per-box themes, featured strip, pity bar, 10-pull grid (Man, 3 Dec 2026) */
+.gbstage.xmas{background-image:url(a/bg_xmas_lights.webp)}
+.gbfoot{display:grid;gap:8px;margin-top:8px}
+.gbfeat>small{display:block;font-size:12px;color:var(--muted,#cbc3e3);margin-bottom:4px}.gbfeat>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gbf{position:relative;aspect-ratio:3/4;padding:0;border:0;cursor:pointer;background:#140c22;box-shadow:0 0 0 2px var(--rc),0 0 10px color-mix(in srgb,var(--rc) 45%,transparent);overflow:hidden}
+.gbf span{position:absolute;inset:0;background-size:cover;background-position:center 18%}.gbf b{position:absolute;left:4px;top:4px;padding:0 5px;font-size:11px;background:var(--rc);color:#1a1222;font-family:var(--f-pixel)}.gbf i{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:11px;padding:0 5px;background:rgba(14,10,24,.85);color:#9fe3a8}
+.gbinfo{display:flex;align-items:center;gap:10px}.gbpb{flex:1;display:grid;gap:3px;font-size:13px}.gbpb b{color:var(--gold,#e7b443)}.gbown{font-size:13px;white-space:nowrap}
+.gbfoot .gbmeter{height:8px;background:#2a2140;box-shadow:inset 0 0 0 2px #140c22;position:relative}.gbfoot .gbmeter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c46be0,#f2c94c)}
+.gbbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gbbtns .btn{min-height:42px}
+.gbfoot.xmas .gbbtns .btn.gold{background:#c8323c;color:#fff;box-shadow:inset 0 -3px 0 #7a1020}
+.gbmulti{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%}
+.gbm{position:relative;aspect-ratio:3/4;padding:0;border:0;cursor:pointer;background:#140c22;box-shadow:0 0 0 2px var(--rc);overflow:hidden;opacity:0;animation:gbmIn .35s cubic-bezier(.3,1.5,.5,1) forwards}
+.gbm[data-rarity="SSR"]{box-shadow:0 0 0 2px var(--rc),0 0 14px var(--rc)}.gbm[data-rarity="SR"]{box-shadow:0 0 0 2px var(--rc),0 0 8px color-mix(in srgb,var(--rc) 60%,transparent)}
+.gbmi{position:absolute;inset:0;background-size:cover;background-position:center 18%}.gbm b{position:absolute;left:2px;top:2px;padding:0 3px;font-size:10px;background:var(--rc);color:#1a1222;font-family:var(--f-pixel)}
+.gbm .gbmn{position:absolute;right:2px;top:2px;font-style:normal;font-size:9px;padding:0 3px;background:#c8323c;color:#fff;font-family:var(--f-pixel)}
+.gbm small{position:absolute;left:0;right:0;bottom:0;padding:8px 2px 2px;font-size:9px;line-height:1.15;color:#fff;background:linear-gradient(transparent,rgba(14,10,24,.95));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes gbmIn{from{opacity:0;transform:translateY(8px) scale(.85)}to{opacity:1;transform:none}}
+.gbmsum{margin:2px 0 0;font-size:12px;text-align:center;color:#fff3c4;text-shadow:1px 1px 0 #000}
+@media (prefers-reduced-motion:reduce){.gbm{animation:none;opacity:1}}
+@media (min-width:900px){.modal.m-gbox{width:min(740px,100%);display:grid;grid-template-columns:360px 1fr;column-gap:16px;align-items:start}.modal.m-gbox .gbhead{grid-column:1/-1}.modal.m-gbox .gbfoot{margin-top:0;align-content:start;gap:14px}.gbfeat>div{gap:10px}}
+.gbrates{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-family:var(--f-pixel)}.gbrates small{color:var(--muted,#cbc3e3);font-family:inherit}
+/* mobile: keep the event hub and the gacha box within one screen (Man, 3 Dec 2026) */
+@media (max-width:640px){
+ .xhub{gap:8px}
+ .xhban{flex-direction:row;align-items:flex-end;min-height:0;padding:10px}.xhbt h2{font-size:18px}.xhbt small{font-size:11px}.xhcd{font-size:12px;padding:2px 6px}
+ .xhfaces img{width:28px;height:28px;margin-left:-10px;box-shadow:0 0 0 2px #fff}
+ .xhtrack{padding:8px 8px 6px}.xhbar{margin:8px 10px 12px;height:8px}.xhnode b{width:20px;height:20px;font-size:11px}
+ .xhsteps b{font-size:12px}.xhsteps small{font-size:10px;line-height:1.2}.xhtrack .meta{margin-top:4px;font-size:12px}
+ .xhacts{gap:6px}.xhact{grid-template-columns:72px 1fr;grid-template-rows:none}
+ .xhbody{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:7px 8px}.xhbody>b{flex-basis:100%;font-size:14px}.xhbody>small{display:none}
+ .xhbody .btn{margin:0 0 0 auto;min-height:32px;padding:4px 14px;font-size:14px}.xmeds{gap:3px}.xmed{width:12px;height:12px}
+ .xhlinks{gap:6px}.xhlinks .btn{min-height:34px;padding:4px 10px;font-size:13px}
+ .xhmore{padding:6px 8px}.xhmore summary{font-size:13px}
+ .modal.m-gbox{gap:6px}
+ .gbstage{width:min(100%,calc((100dvh - 290px)*.75));margin-inline:auto}
+ .gbfoot{gap:6px;margin-top:2px}.gbfeat>small{display:none}.gbfeat>div{gap:5px}.gbf{aspect-ratio:auto;height:58px}.gbf span{background-position:center 16%}
+ .gbrates{display:none}.gbinfo{gap:8px}.gbpb{font-size:12px}.gbbtns .btn{min-height:38px;font-size:14px}
+ .gbmulti{gap:4px}.gbm small{display:none}
+}
+@media (max-width:640px) and (max-height:720px){.xhsteps small{display:none}.xhbar{margin-bottom:10px}.xhban{padding:8px 10px}.xhub>.mlock{display:none}}
+.xhgauge{padding:10px 12px;background:linear-gradient(180deg,rgba(47,158,91,.14),rgba(200,50,60,.10)),var(--bg2);box-shadow:inset 0 0 0 2px #2f9e5b;display:grid;gap:6px}
+.xhgh{display:flex;justify-content:space-between;align-items:center}.xhgh .num{color:var(--gold,#e7b443);font-family:var(--f-pixel)}
+.xgbar{margin:10px 12px 12px}.xgbar>i{background:linear-gradient(90deg,#c8283c,#f2c14e 50%,#2f9e5b)}.xgbar .xhnode b{font-size:11px}
+.xhgauge .meta{margin:0;font-size:12px}.xhgauge .btn{justify-self:center}
+.xsrp{grid-template-columns:repeat(4,1fr)}@media (max-width:640px){.xsrp{grid-template-columns:repeat(3,1fr)}.xsrp .gbm small{display:block}}
+/* album: compact box strip, set filter, locked art teaser (Man, 3 Dec 2026) */
+.albtop{margin:2px 0 8px}
+.gbtiles{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.gbtile{flex:0 0 min(230px,72%);scroll-snap-align:start;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:0 8px;min-height:64px;padding:8px 10px;border:0;text-align:left;font:inherit;color:#fff;cursor:pointer;background-size:cover;background-position:center;image-rendering:pixelated;box-shadow:inset 0 0 0 2px var(--line)}
+.gbtile b{font-size:14px}.gbtile small{grid-column:1;font-size:12px;color:#e3dcf5}.gbtile i{grid-row:1/3;grid-column:2;font-style:normal;padding:4px 10px;background:#e7b443;color:#1a1222;font-family:var(--f-pixel);box-shadow:inset 0 -3px 0 #9a6f16}
+.gbtile.xmas{box-shadow:inset 0 0 0 2px #2f9e5b}.gbtile.xmas i{background:#c8323c;color:#fff;box-shadow:inset 0 -3px 0 #7a1020}.gbtile.loy{box-shadow:inset 0 0 0 2px #e7b443}
+.gbtile.soon{cursor:default;opacity:.7}.gbtile.soon i{background:#3a2f55;color:#cbc3e3;box-shadow:none}
+.gbtile:hover:not(.soon){filter:brightness(1.1)}
+@media (min-width:900px){.gbtile{flex:1 1 0}}
+.albf{display:flex;gap:4px;margin:6px 0 4px;flex-wrap:wrap}.albf button{padding:4px 12px;border:0;font:inherit;font-size:13px;color:var(--muted,#cbc3e3);background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}.albf button.on{color:#1a1222;background:var(--gold,#e7b443);box-shadow:none}
+.cdartimg.lock{overflow:hidden;border-style:solid;opacity:1;cursor:pointer}.cdartimg.lock img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(9px) brightness(.5) saturate(.8);transform:scale(1.15)}.cdartimg.lock b,.cdartimg.lock span{position:relative;z-index:1;text-shadow:0 1px 2px #000;color:#fff}
+/* Man: boxes back to full-width stacked bars, slimmer, with their picture */
+.gbtiles{flex-direction:column;overflow:visible;gap:6px;padding:0 0 4px;scroll-snap-type:none}
+.gbtile{flex:none;width:100%;min-height:50px;padding:6px 10px;background-position:center 40%}
+.gbtile b{font-size:14px;line-height:1.2}.gbtile small{font-size:12px;line-height:1.25}.gbtile i{padding:5px 12px}
+@media (min-width:900px){.gbtile{flex:none}}
+/* usability pass (3 Dec 2026): bigger tap targets, no text under 12px in the new screens, readable status chips */
+.xhub .btn,.xhub .xhmore summary,.gbtiles .gbtile,.albf button,.gbbtns .btn{min-height:44px}
+.xhbody .btn{min-height:40px}.xhmore summary{display:flex;align-items:center}
+.xhsteps small{font-size:12px}.xhbt small{font-size:12px}.xhnode b{font-size:12px}
+button.xhnode{padding:6px;margin:-6px;border:0;background:none;cursor:pointer}
+.xhst.go{background:#1f7a45}.xhst.lock{background:#3a2f55;color:#d4cce8}
+.gbf b,.gbm b{font-size:12px}.gbm .gbmn{font-size:11px}.gbrates{font-size:12px}
+.albf button{padding:6px 14px;font-size:14px}
+@media (max-width:640px){.xhbody .btn{min-height:40px}.xhlinks .btn{min-height:44px}.gbm b{font-size:11px}}
+.xhmore summary{list-style:none;gap:8px}.xhmore summary::-webkit-details-marker{display:none}.xhmore summary::before{content:"▸";transition:transform .15s}.xhmore[open] summary::before{transform:rotate(90deg)}
+/* event popup + home banner */
+.xpop{display:grid;gap:8px;text-align:center}.xpopimg{width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:inset 0 0 0 2px #e7b443,0 0 0 2px #e7b443}
+.xpop h2{margin:4px 0 0}.xpop .meta{margin:0}
+.xpopl{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px;text-align:left}
+.xpcode{display:grid;justify-self:center;padding:6px 18px;background:#1d4a30;box-shadow:inset 0 0 0 2px #2f9e5b}.xpcode small{font-size:12px;color:#9fe3a8}.xpcode b{font-family:var(--f-pixel);font-size:22px;letter-spacing:.08em;color:#fff3c4}
+.xpbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xpbtns .btn{min-height:44px}.xpop>.btn.ghost{justify-self:center;min-height:40px}
+.xhome{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin:0 0 10px;padding:8px 12px;border:0;font:inherit;color:#fff;text-align:left;cursor:pointer;background-size:cover;background-position:center 40%;image-rendering:pixelated;box-shadow:inset 0 0 0 2px #2f9e5b}
+.xhome span{display:grid;gap:1px}.xhome b{font-size:15px}.xhome small{font-size:12px;color:#e3dcf5}.xhome i{font-style:normal;padding:5px 12px;background:#c8323c;color:#fff;font-size:13px;white-space:nowrap;box-shadow:inset 0 -3px 0 #7a1020}
+.xhome:not(.hot) i{background:#2a2140;box-shadow:inset 0 0 0 2px #3a2f55}
+.xhome.hot{animation:xhglow 1.6s ease-in-out infinite}@keyframes xhglow{50%{box-shadow:inset 0 0 0 2px #2f9e5b,0 0 14px rgba(47,158,91,.65)}}
+@media (prefers-reduced-motion:reduce){.xhome.hot{animation:none}}
+
+/* Man (3 Dec 2026): event snow */
+#xsnow{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+#xsnow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.7);animation-name:xsfall,xssway;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite;animation-direction:normal,alternate}
+@keyframes xsfall{to{transform:translateY(calc(100vh + 24px))}}
+@keyframes xssway{from{translate:-10px 0}to{translate:10px 0}}
+html.vnopen #xsnow{display:none}
+
+/* Man (3 Dec 2026): weekly free Christmas decor */
+.xdec{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(47,122,69,.35),rgba(200,40,60,.25));border:1px solid rgba(255,211,74,.45)}
+.xdec.dim{opacity:.8;border-color:rgba(255,255,255,.15)}
+.xdec>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.xdec small{opacity:.85;line-height:1.35}
+.xdec-ic{font-size:22px}
+.xdec .btn{min-height:44px}

@@ -153,9 +153,84 @@ async function ranks(){const g=await guild(),roles=await api('GET','/guilds/'+g.
       allowed_mentions:{users:ids}});posted++;await sleep(800);}
   console.log('ranks: '+per.size+' people counted, '+[...up.values()].flat().length+' promotions in '+posted+' posts'+(fail?', '+fail+' failed (is the bot role above the ladder roles?)':''));}
 /* ---- main ---- */
+/* ---- Man (3 Dec 2026): Christmas camp-decorating contest, 4 Dec 2026 – 4 Jan 2027 ----
+   xopen   make/find the contest room, post + pin the rules, dress the bot as Santa
+   xjudge  (5 Jan) everyone who posted a picture of their camp gets XCAMP… by DM; 3 random posters get their own XBEST… code;
+           only SHA-256 hashes of those go into discord/xbest.json (the game checks them); the bot takes the Santa hat off
+   xscan   every 2 h during the event: new posters get the role 🎄 อวดค่ายคริสต์มาส, a ✅ and the participant code by DM (discord/xmas.json keeps hashed ids)
+   xannounce  4 Dec (run by xopen): Coach Daeng posts the event + poster in the announcement room
+   xcodes  print the participant code (no Discord) */
+const XC_SALT='siriCHAI-xmascamp',XC_FROM=Date.UTC(2026,11,3,17),XC_TAG='🎄 แต่งค่ายคริสต์มาส',XC_DONE='🏆 ผลประกวดแต่งค่ายคริสต์มาส';
+function xcampCode(){let h=0x811c9dc5;const t=XC_SALT+'|all';for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return 'XCAMP'+(h.toString(36).toUpperCase()+'00000').slice(0,5);}
+const XB_F=path.join(ROOT,'discord','xbest.json');
+/* who already got the participant code / role (hashed Discord ids — the repo is public) */
+const XS_F=path.join(ROOT,'discord','xmas.json');
+const xsLoad=()=>{try{return JSON.parse(fs.readFileSync(XS_F,'utf8'));}catch(e){return {done:[],asked:[]};}};
+const xsSave=X=>{X.updated=new Date().toISOString().slice(0,16);fs.writeFileSync(XS_F,JSON.stringify(X,null,1)+'\n');};
+const xh=id=>crypto.createHash('sha256').update('mtm-xmas|'+id).digest('hex').slice(0,20);
+const xPic=m=>(m.attachments||[]).some(a=>/^image\//.test(a.content_type||'')||/\.(png|jpe?g|gif|webp)$/i.test(a.filename||''))||/https?:\/\/\S+/.test(m.content||'');
+const XROLE=CFG.xmasRole||'🎄 อวดค่ายคริสต์มาส';
+async function xRole(gid){const R=await api('GET','/guilds/'+gid+'/roles');let r=(R||[]).find(x=>x.name===XROLE);
+  if(!r){try{r=await api('POST','/guilds/'+gid+'/roles',{name:XROLE,color:0xc8283c,hoist:false,mentionable:false});console.log('made role '+XROLE);}catch(e){console.log('cannot make role: '+e.message.slice(0,100));return null;}}return r;}
+const xThanks=()=>`🎄 ครูเห็นค่ายของเราแล้ว สวยมาก! ขอบคุณที่มาอวดนะ\nโค้ดร่วมกิจกรรม: **${xcampCode()}** (เศษดาว ✦ 130)\nใส่โค้ดในเกม: ตั้งค่า › ใส่โค้ด\n\nวันที่ 5 ม.ค. ครูจะสุ่ม 3 ค่ายรับรางวัล "ค่ายสวยประจำคริสต์มาส 2026" ถ้าได้ ครูจะทักมาอีกรอบนะ`;
+/* every two hours during the event: new posters get the role, a ✅ on their post and the code by DM */
+async function xscan(){const g=await guild(),ch=await channel(g.id,CFG.xmasChannel||'แต่งค่ายคริสต์มาส');if(!ch){console.log('contest room not open yet (xopen makes it) — skipped');return;}const me=await api('GET','/users/@me'),gd=await api('GET','/guilds/'+g.id);
+  const staff=new Set([gd&&gd.owner_id,me.id,...(CFG.xmasExclude||[])]),X=xsLoad(),done=new Set(X.done),asked=new Set(X.asked||[]),role=await xRole(g.id);
+  const msgs=await history(ch.id,XC_FROM,6000),seen=new Set();let n=0,fail=0;
+  for(const m of msgs.slice().reverse()){if(m.author.bot||staff.has(m.author.id)||!xPic(m)||seen.has(m.author.id))continue;seen.add(m.author.id);const h=xh(m.author.id);if(done.has(h))continue;
+    if(role)try{await api('PUT','/guilds/'+g.id+'/members/'+m.author.id+'/roles/'+role.id);}catch(e){console.log('role failed: '+e.message.slice(0,80));}
+    try{await api('PUT','/channels/'+ch.id+'/messages/'+m.id+'/reactions/'+encodeURIComponent('✅')+'/@me');}catch(e){}
+    if(await dm(m.author.id,xThanks())){done.add(h);n++;}
+    else if(!asked.has(h)){asked.add(h);fail++;await api('POST','/channels/'+ch.id+'/messages',{content:`<@${m.author.id}> ครูส่งโค้ดทาง DM ไม่ได้ ช่วยเปิด "รับข้อความจากสมาชิกเซิร์ฟเวอร์" แล้วรอรอบหน้านะ ครูจะลองส่งใหม่ทุก 2 ชั่วโมง`,allowed_mentions:{users:[m.author.id]},message_reference:{message_id:m.id}});}
+    await sleep(500);}
+  X.done=[...done];X.asked=[...asked];X.posters=Math.max(X.posters||0,seen.size);xsSave(X);console.log('xscan: '+seen.size+' posters, '+n+' new codes sent, '+fail+' asked to open DMs');}
+/* 4 Dec: Coach Daeng's announcement with the poster */
+async function xannounce(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me');
+  const want=CFG.announce||'ประกาศ',ch=all.find(c=>c.type===0&&c.name===want)||all.find(c=>(c.type===0||c.type===5)&&c.name.includes(want)&&c.name!==CFG.rankName&&!c.name.includes(CFG.rankRoom||'~'));
+  if(!ch){console.log('no announcement room matching "'+want+'" — set "announce" in discord/config.json');return;}
+  const recent=await api('GET','/channels/'+ch.id+'/messages?limit=30');if((recent||[]).some(m=>m.author.id===me.id&&(m.content||'').includes('XMASMOE69'))){console.log('announcement already posted');return;}
+  const room=await xRoom(g.id);
+  await api('POST','/channels/'+ch.id+'/messages',{content:`@everyone\n🎄 **อีเวนต์คริสต์มาส "ซานต้าค่ายศิริชัย" เปิดแล้ว!** 4 ธ.ค. – 4 ม.ค.\n\nครูนุชจากโรงเรียนบ้านดอยหอมขอยืมซานต้าหนึ่งค่าย ค่ายเราเลยต้องแต่งชุดแดงไปแจกของขวัญให้เด็ก ๆ ทั้งเดือน ครูเตรียมไว้ให้แล้ว:\n🎁 แจกของขวัญที่โรงเรียน (วันละรอบ)\n🦌 ไล่จับกวางเรนเดียร์ปลอม\n🎅 ล้อมจับซานต้าปลอม (เปิด 25 ธ.ค.)\n🃏 ตู้การ์ดคริสต์มาส 38 ใบ\n🏠 ของแต่งค่ายธีมคริสต์มาส 24 ชิ้น + ค่ายแต่งไฟทั้งค่าย\n\n🎟️ โค้ดรับอีเวนต์: **XMASMOE69** (ตั้งค่า › ใส่โค้ด)\n📸 แต่งค่ายเสร็จแล้วมาอวดกันที่ <#${room.id}> รับโค้ดของขวัญทุกคน และลุ้นรางวัลค่ายสวยประจำคริสต์มาส 3 รางวัล\n\nเล่นได้ที่ ${SITE}`,
+    embeds:[{title:'🎄 ซานต้าค่ายศิริชัย · Xmas Event',url:SITE,color:0xc8283c,image:{url:SITE+'discord/news/xmas_poster_h.jpg'}}],allowed_mentions:{parse:['everyone']}});
+  console.log('announced in '+ch.name);}
+
+async function xRoom(gid){const want=CFG.xmasChannel||'แต่งค่ายคริสต์มาส';let ch=await channel(gid,want);if(ch)return ch;
+  const all=await api('GET','/guilds/'+gid+'/channels'),ev=all.find(c=>c.type===0&&CFG.eventChannel&&c.name.includes(CFG.eventChannel));
+  ch=await api('POST','/guilds/'+gid+'/channels',{name:CFG.xmasName||'🎄・แต่งค่ายคริสต์มาส',type:0,parent_id:ev?ev.parent_id:undefined,position:ev?ev.position+1:undefined,
+    topic:'อวดค่ายที่แต่งของคริสต์มาส · ส่งรูปได้ถึง 4 ม.ค. · ทุกคนได้โค้ด ครูแดงสุ่ม 3 คนรับรางวัลค่ายสวย'});console.log('made the contest room '+ch.name);return ch;}
+async function botAvatar(file){try{const b=fs.readFileSync(path.join(ROOT,'discord','img',file)).toString('base64');await api('PATCH','/users/@me',{avatar:'data:image/png;base64,'+b});console.log('bot avatar → '+file);}catch(e){console.log('avatar not changed: '+e.message.slice(0,120));}}
+async function xopen(){const g=await guild(),ch=await xRoom(g.id),me=await api('GET','/users/@me');
+  const pins=await api('GET','/channels/'+ch.id+'/pins');if((pins||[]).some(m=>m.author.id===me.id&&(m.content||'').startsWith(XC_TAG))){console.log('rules already pinned');}
+  else{const m=await api('POST','/channels/'+ch.id+'/messages',{content:XC_TAG+' · 4 ธ.ค. 2569 – 4 ม.ค. 2570',embeds:[{title:'โชว์ค่ายคริสต์มาสของคุณหน่อย!',color:0xc8283c,
+    description:'ครูแดงอยากเห็นค่ายของทุกคนในชุดคริสต์มาส 🎄\n\n**วิธีร่วมสนุก**\n• แต่งค่ายด้วยของคริสต์มาส (หน้าค่าย › แต่งค่าย)\n• กดแชร์ "การ์ดอวดค่าย" หรือแคปหน้าค่าย แล้วโพสต์รูปในห้องนี้\n• แชร์ลงโซเชียลด้วยก็ได้ ติด #MuayThaiMoeXmas แล้วแปะลิงก์ไว้ในห้องนี้\n\n**รางวัล**\n• ทุกคนที่ส่งรูป: ได้โรล 🎄 อวดค่ายคริสต์มาส + โค้ดเศษดาว ✦ 130 ทาง DM (ครูเช็กห้องทุก 2 ชั่วโมง ส่งแล้วจะมี ✅ ที่รูป)\n• 5 ม.ค. ครูสุ่ม 3 คน: กรอบทอง + ฉายา "ค่ายสวยประจำคริสต์มาส 2026" บนการ์ดค่าย และเลือกการ์ดคริสต์มาสได้ 1 ใบ\n\nคนละ 1 สิทธิ์ ส่งใหม่ได้ ครูนับคนไม่ใช่นับรูป · เปิดรับ DM จากสมาชิกเซิร์ฟเวอร์ไว้ด้วยนะ ครูจะได้ส่งโค้ดให้ได้'}]});
+    await api('PUT','/channels/'+ch.id+'/pins/'+m.id);console.log('rules posted');}
+  await botAvatar('avatar_coach_xmas.png');try{await xannounce();}catch(e){console.log('announce failed: '+e.message.slice(0,120));}}
+async function xjudge(){const g=await guild(),ch=await xRoom(g.id),me=await api('GET','/users/@me');
+  const msgs=await history(ch.id,XC_FROM,6000);if(msgs.some(m=>m.author.id===me.id&&(m.content||'').startsWith(XC_DONE))){console.log('already judged');return;}
+  const pic=m=>(m.attachments||[]).some(a=>/^image\//.test(a.content_type||'')||/\.(png|jpe?g|gif|webp)$/i.test(a.filename||''))||/https?:\/\/\S+/.test(m.content||'');
+  const gd=await api('GET','/guilds/'+g.id),staff=new Set([gd&&gd.owner_id,me.id,...(CFG.xmasExclude||[])]);const people=new Map();
+  for(const m of msgs)if(!m.author.bot&&!staff.has(m.author.id)&&pic(m)&&!people.has(m.author.id))people.set(m.author.id,m.author);
+  if(!people.size){await api('POST','/channels/'+ch.id+'/messages',{content:XC_DONE+'\nปีนี้ยังไม่มีใครส่งรูปเลย ครูขอบคุณทุกคนที่มาเล่นอีเวนต์นะ 🎄'});await botAvatar('avatar_coach.png');return;}
+  const ids=[...people.keys()];for(let i=ids.length-1;i>0;i--){const j=crypto.randomInt(i+1);[ids[i],ids[j]]=[ids[j],ids[i]];}
+  const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=()=>'XBEST'+Array.from({length:6},()=>AB[crypto.randomInt(AB.length)]).join(''),cP=xcampCode();
+  const thanks=`🎄 ขอบคุณที่มาอวดค่ายคริสต์มาสนะ! โค้ดร่วมกิจกรรม: **${cP}** (เศษดาว ✦ 130)\nใส่โค้ดในเกม: ตั้งค่า › ใส่โค้ด`;
+  /* winners are drawn among people the bot can reach: a code that can't be delivered is never made (the run log is public, so codes are never printed) */
+  const W=[],noDM=[],done=new Set();let sent=0;
+  for(const id of ids){if(W.length>=3)break;const c=code();
+    const ok=await dm(id,`🏆 ยินดีด้วย! ครูแดงสุ่มได้ค่ายของคุณเป็น **ค่ายสวยประจำคริสต์มาส 2026**\nโค้ดรางวัลของคุณ: **${c}** (ใช้ได้กับเซฟเดียว อย่าส่งต่อนะ) · ได้กรอบทอง + ฉายาบนการ์ดค่าย และเลือกการ์ดคริสต์มาสได้ 1 ใบ\n(ถ้าโค้ดยังใช้ไม่ได้ รอสัก 5 นาทีแล้วลองใหม่)\n\n`+thanks);
+    done.add(id);if(ok){W.push({id,code:c});sent++;}else noDM.push(id);await sleep(400);}
+  const X=(()=>{try{return JSON.parse(fs.readFileSync(XB_F,'utf8'));}catch(e){return {h:[]};}})();X.h=[...(X.h||[]),...W.map(w=>crypto.createHash('sha256').update('mtm-xbest|'+w.code).digest('hex'))];
+  X.updated=new Date().toISOString().slice(0,10);fs.writeFileSync(XB_F,JSON.stringify(X,null,1)+'\n');console.log('xbest.json: '+X.h.length+' hashes');
+  const XD=new Set(xsLoad().done);for(const id of ids){if(done.has(id)||XD.has(xh(id)))continue;if(await dm(id,thanks))sent++;else noDM.push(id);await sleep(400);}
+  const wl=W.map((w,i)=>`${i+1}. <@${w.id}>`).join('\n');
+  await api('POST','/channels/'+ch.id+'/messages',{content:`${XC_DONE}\nครูแดงสุ่มแล้ว! ค่ายสวยประจำคริสต์มาส 2026 ได้แก่\n${wl}\n\nขอบคุณทุกคนที่ส่งรูปมา ${people.size} คน ครูส่งโค้ดให้ทาง DM แล้ว`+(noDM.length?`\n\nครูส่ง DM ไม่ถึง: ${noDM.map(id=>'<@'+id+'>').join(' ')} เปิดรับข้อความจากสมาชิกเซิร์ฟเวอร์แล้วทักแอดมินได้เลยนะ`:''),allowed_mentions:{users:[...W.map(w=>w.id),...noDM].slice(0,100)}});
+  console.log('xjudge: '+people.size+' posters, '+W.length+' winners, DMs '+sent+', failed '+noDM.length);
+  await botAvatar('avatar_coach.png');}
 (async()=>{const mode=process.argv[2]||'codes';
+  if(mode==='xcodes'){console.log('participant',xcampCode());return;}
   if(mode==='codes'){const w=kruWeek();console.log('week',w+1,'participant',kruCode(w,'P'),'winner',kruCode(w,'W'));return;}
   if(!TOKEN){console.log('DISCORD_COACH_APP is not set — skipped');return;}
   if(!CFG.eventChannel&&mode!=='survey'&&mode!=='ranks'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
   if(mode==='survey')return survey();if(mode==='ranks')return ranks();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
+  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();
   console.log('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
