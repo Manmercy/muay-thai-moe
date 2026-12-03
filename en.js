@@ -7722,7 +7722,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.301";
+const VERSION="1.91.302";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -17048,8 +17048,11 @@ function scAuto(G,f){const own=G.cards||{},n=scSlots(f);const used=new Set();for
   const home=SC_THEME[f.id]||SC_THEME[(typeof REQ_ALIAS!=="undefined"&&REQ_ALIAS[f.id])]||null;
   const sc=id=>{const C=CARDS[id],T=scTheme(id);return (scOwn(f,id)?60:0)+CARD_R[C.r].s*10+((own[id].lv)||1)*2+(scPresetHit(f,id)?8:0)+(home&&T===home?6:0);};
   /* greedy: each pick is the card that adds most on top of what's already in — so it mixes fight effects instead of doubling one */
+  /* v1.91.302: the coach keeps cards she already paid for (they cost nothing to keep) and never builds a deck you can't afford */
+  const worn=new Set(f.scards||[]),fee=id=>worn.has(id)?0:SC_FEE[CARDS[id].r];let left=Math.max(0,G.cash||0);
   const pool=Object.keys(CARDS).filter(id=>own[id]&&!used.has(id)).sort((x,y)=>sc(y)-sc(x)).slice(0,40),L=[];
-  while(L.length<n&&pool.length){let bi=0,bv=-1e9;pool.forEach((id,i)=>{const g=scInfo(f,L,id,G),v=g.score-(g.dup?100:0)-(g.none?1000:0)+sc(id)*.01;if(v>bv){bv=v;bi=i;}});L.push(pool.splice(bi,1)[0]);}
+  for(const id of worn)if(own[id]&&!used.has(id)&&!pool.includes(id))pool.push(id);
+  while(L.length<n&&pool.length){let bi=-1,bv=-1e9;pool.forEach((id,i)=>{if(fee(id)>left)return;const g=scInfo(f,L,id,G),v=g.score-(g.dup?100:0)-(g.none?1000:0)+sc(id)*.01+(worn.has(id)?.5:0);if(v>bv){bv=v;bi=i;}});if(bi<0)break;const id=pool.splice(bi,1)[0];left-=fee(id);L.push(id);}
   return L;}
 Object.assign(ACT,{
   scpick:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);D.pk=+d.v;render();},
