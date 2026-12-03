@@ -55,11 +55,11 @@ add2(c,{
   B("happy","Grandma says good cloth has to be woven slowly. Too fast and it doesn't remember who wove it."),
   B("flustered","Three months, half a cloth. …I'm weaving slowly on purpose, so I have a reason to sit next to you every night.")]},
  rgd2_bb_sr3:{r:"SR",t:"I'm Asking",hint:"Become Baibua's closest friend",bg:"night_north",need:inB(c,80),steps:[
-  N("The night before a visit home, Baibua stops right in front of the manager, gripping the hem of her shirt."),
+  N("The night before the first Saturday of the month, when Baibua goes back to teach the kids at her father's camp, she stops in front of the manager, gripping the hem of her shirt."),
   B("flustered","I… want to ask… not to apologise, I mean. I want to ask for something."),
   B("sad","All my life I waited for others to offer first. I've never asked anyone for anything straight out."),
-  B("happy","…Could you take me to the bus station? That's all. I asked. I really asked."),
-  N("Baibua smiles wide the whole way to the bus station, like she just won a fight.")]},
+  B("happy","…Will you come with me to Dad's camp tomorrow? That's all. I asked. I actually asked."),
+  N("Next morning Baibua smiles the whole way to Bua Tha Sao camp, like someone who just won a fight.")]},
  rgd2_bb_ssr:{r:"SSR",t:"The Elbow That Doesn't Apologise",hint:"Date Baibua for a year",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
   N("The anniversary fight, round three. Baibua's counter elbow lands on the chin right on time. Her opponent staggers into the ropes."),
   N("The whole camp holds its breath at ringside, waiting to see if she'll raise her hand to apologise like always."),
@@ -124,7 +124,7 @@ add2(c,{
  rgd2_tt_ssr:{r:"SSR",t:"The Long Table at Phimai",hint:"Date Tabtim for a year",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
   N("On the anniversary, a long table stands in the middle of the Mat Nak Phimai yard, six tables joined end to end."),
   N("Every seat is full: Phet, Mom, the little ones, everyone from Sirichai, and at the head of the table, Tabtim's father scooping sticky rice onto each plate."),
-  T("sad","…Dad's eating with me. First time in ten years, P'."),
+  T("sad","…Dad put rice on my plate himself. First time since that year, phi."),
   T("happy","We don't have to say anything. Sitting at the same table is enough."),
   N("The only empty seat is Nil's. Tabtim sets a plate there anyway, with the biggest piece of grilled chicken.")]}});}
 
