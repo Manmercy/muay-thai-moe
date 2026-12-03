@@ -535,7 +535,7 @@ const RG_CHAT={
    ["Did you know, Manager? Dad came up with this elbow when he saw a lotus blooming in the temple pond.",[["Beautiful, just like Tha Sao boxing.",2,"Yes… Dad's boxing is truly beautiful. I want the whole country to see it."],["Do lotuses even have thorns?",1,"They don't! Other people started calling me that, I didn't choose it, hehe."],["Lotus flowers are nice.",0,""]]],
    ["If I ever meet Kati in the ring one day, who will you cheer for, jao?",[["Baibua, quietly.",2,"…Don't tell Kati, jao. I'll cheer for you quietly too."],["Both of you.",1,"Good answer, jao… I'd cheer for Kati too."],["Kati, obviously.",0,"Hehe, that's the right answer, jao."]]]]},
   {id:"bb_vector",x:[
-   ["Jin Long resort sent someone again, jao. They raised their offer for the land by another two million.",[["Don't decide on your own yet.",2,"…Yes. I'll talk to you before I decide anything, every time."],["Bua Tha Sao Camp isn't for sale.",2,"That's exactly what Dad said, jao… I'm glad to hear someone else say it."],["Two hundred thousand is a lot.",0,"…Yes. I know."]]],
+   ["Jin Long resort sent someone again, jao. They raised their offer for the land by another two million.",[["Don't decide on your own yet.",2,"…Yes. I'll talk to you before I decide anything, every time."],["Bua Tha Sao Camp isn't for sale.",2,"That's exactly what Dad said, jao… I'm glad to hear someone else say it."],["Two million is a lot, you know.",0,"…Yes. I know."]]],
    ["Sometimes I think if we sold the land, the thugs would finally leave Mum and the massage ladies alone.",[["There are other ways. I'll help you look.",2,"…You're really thinking it through with me. Thank you, jao."],["I know how hard that is.",1,"Yes… thank you for understanding."],["It's one option.",0,""]]],
    ["Talking to you makes my heart feel lighter, jao… I don't know why.",[["Because you're not carrying it alone anymore.",2,"…Yes. I'm not carrying it alone anymore."],["Message me anytime.",1,"Yes! I'll message you often, jao."],["Good",0,""]]]]}]};
 if(typeof CHAT!=="undefined")for(const k in RG_CHAT)CHAT[k]=RG_CHAT[k];
@@ -896,7 +896,7 @@ if(typeof POST_BUBBLE!=="undefined")Object.assign(POST_BUBBLE,{
  nl_varya:{win:["On the ground, there's no Muay Thai.","You tapped sooner than I thought, {foe}.","A bear doesn't let go of what it catches."],lose:["…You wouldn't go to the ground. Smart.","Your legs are stronger than the data said.","Next time I'll catch you in the first round."]},
  nl_meili:{win:["Did you see my leg… no, you didn't.","One finger is enough.","Want to come back to Yaowarat for dinner? My treat."],lose:["…Speed alone isn't enough, is it.","My sifu is going to lecture me for ages.","You took my kicks. You've got nerve."]},
  nl_rosa:{win:["¡Olé! Prettiest fall in the whole warehouse!","A pink heart never stops beating!","Don't be sad, give yourself a round of applause!"],lose:["¡Ay! …If you lose, bow beautifully.","My mask stays on, but my heart gives in.","You made the crowd shout for you instead of me. ¡Bravo!"]},
- nl_ladda:{win:["Weak.","……","A dust mite's bite hurts more.","…Next.","This is the camp that made four regional champions turn my father down?","A waste of time.","Weaker than the data said."],lose:["…that was fun","The data… wasn't complete.","Next time I won't miss there."]},
+ nl_ladda:{win:["Ha… that's it?","Your blood's a pretty colour.","Dust mites bite harder than that.","Next. Who else?","So this is the camp that made all four regional champions turn my father down… how cute.","I didn't even get to play yet.","A little weaker than the data said."],lose:["Ha… that hurts. That was fun.","The data… wasn't complete. Haha, I love it.","Next time I'll play with you a little longer, okay?"]} /* v1.91.293: her cheerful-psycho voice */,
  baibua:{win:["Thank you for not backing down, {foe}.","The Tha Sao elbow is still sharp.","Come back again next time, jao."],lose:["…I have to go back and train again.","You really have got better.","It's okay. Dad will understand."]},
  tabtim:{win:["Khak thae! Your time hasn't come yet.","Don't cry over a loss. Tabtim's lost too.","Want to get som tam? Tabtim's treat."],lose:["Ow! Hurts, but that was fun.","A loss is a loss. You hit hard, for real.","Next time Tabtim gets it back for sure."]},
  alicia:{win:["You can turn the camera off now. It's over.","I didn't win because of my face.","Thanks for actually fighting me."],lose:["…Cameras off. Give me five minutes.","You really don't care about the camera. Good.","Next time I won't lose."]},
@@ -995,7 +995,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
   {n:"rin",f:"sad",l:"fight",t:"Nobody ever knew where she came from… I never thought she'd be Krerk's daughter."}]
   :[{n:"coach",t:"The Green Viper… a world-class MMA fighter nobody knew the origin of. So she's Krerk's daughter."}]),
  {n:"npc",who:"Khun Krerk",t:"Handle it."},
- {n:"lada",f:"angry",l:"casual",t:"All four of you at once, come on. One at a time ends too fast, it's no fun… I wonder whose blood is the prettiest colour."},
+ {n:"lada",f:"happy",l:"casual",t:"All four of you at once, come on. One at a time ends too fast, it's no fun… I wonder whose blood is the prettiest colour."},
  fah?{n:"fah",f:"surprised",l:"fight",t:"Wait! This is a party!"}:{n:"coach",t:"Wait! This is a party."},
  rin?{n:"rin",f:"surprised",l:"fight",t:"Manager, don't let them go up… No referee, no doctor."}:{n:"coach",t:"Don't go up! No referee, no doctor."},
  {n:"nar",show:[],t:"Too late. The four champions look at each other — none of them will gang up on one woman. Baibua kicks off her shoes and slips through the ropes before anyone else.",cut:"ladda"},
@@ -1006,8 +1006,8 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
     {n:"baibua",f:"sad",l:"fight",t:"…I can still stand… I can."}]},
    {t:"Step up and stand in front of Ladda",fx:G2=>{rgMeet(G2,"chaba",3);for(const c of ["baibua","tabtim","alicia"])rgMeet(G2,c,1);R.closeFace=1;},then:[
     {n:"nar",show:[{id:"lada",l:"casual",f:"angry"}],t:"You step up between Ladda and Chaba. Ladda turns to look at you — one eye pink, one blue, perfectly still — but the corner of her mouth is still smiling."},
-    {n:"lada",f:"angry",l:"casual",t:"Oh, you're not a fighter… you're so skinny, one punch and you'd snap."},
-    {n:"lada",f:"angry",l:"casual",t:"But you didn't back off either… that's cute. What's your name? I'll remember it."},
+    {n:"lada",f:"happy",l:"casual",t:"Oh, you're not a fighter… you're so skinny, one punch and you'd snap."},
+    {n:"lada",f:"happy",l:"casual",t:"But you didn't back off either… that's cute. What's your name? I'll remember it."},
     {n:"chaba",f:"sad",l:"fight",t:"…Don't. I can get up myself."}]},
    ...(fah?[{t:"Grab Fah's arm and keep her off the ring",fx:G2=>{add(G2,"fah","trust",3);for(const c of ["baibua","tabtim","alicia","chaba"])rgMeet(G2,c,1);},then:[
     {n:"fah",f:"angry",l:"fight",t:"Let go of Fah! Fah's going up there to hit her—"},
@@ -1075,8 +1075,8 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  {n:"npc",who:NL.rosa.name,t:"¡Hasta luego! The crowd was a little small tonight. My real mask is still in my bag."},
  {n:"npc",who:"Khun Krerk",t:"My team fought by the rules I drew for them. Tonight I only wanted to know what your camp has... now I know."},
  {n:"npc",who:"Khun Krerk",t:"Next time, there are no rules of mine. I'll see you on the international stage."},
- ...(beatLadda?[{n:"nar",show:[{id:"lada",l:"casual"}],t:"Ladda rises slowly from the mat and licks the blood from the corner of her mouth"},{n:"lada",l:"casual",t:"Ha… that hurts. That was the most fun ever! Next time hit me even harder, okay? Promise."}]
-  :[{n:"lada",l:"casual",t:"You beat the team? Wow, good for you… but you haven't beaten me yet. Come back again, okay?"}]),
+ ...(beatLadda?[{n:"nar",show:[{id:"lada",l:"casual"}],t:"Ladda rises slowly from the mat and licks the blood from the corner of her mouth"},{n:"lada",f:"happy",l:"casual",t:"Ha… that hurts. That was the most fun ever! Next time hit me even harder, okay? Promise."}]
+  :[{n:"lada",f:"happy",l:"casual",t:"You beat the team? Wow, good for you… but you haven't beaten me yet. Come back again, okay?"}]),
  {n:"nar",show:[{id:"lada",l:"casual"}],t:`Before following her father out, Ladda stops and looks ${looked} One beat too long. Then she pulls the hood back over her head`},
  /* v1.91.124 (Man): Fah calls her out — the first time anyone asks Ladda what she chose */
  ...rgIf(fah,[
@@ -1084,7 +1084,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
   {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"Ladda stops walking, but doesn't turn around."},
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"You fight that well, but all night you never once looked at your father... are you just a machine? Why do you obey him like that?"},
   {n:"npc",who:"Khun Krerk",t:"Ladda. Let's go."},
-  {n:"lada",f:"angry",l:"casual",with:"fah",t:"A machine? Haha, sure, that's a cute name… machines don't have to answer questions."},
+  {n:"lada",f:"happy",l:"casual",with:"fah",t:"A machine? Haha, sure, that's a cute name… machines don't have to answer questions."},
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"Fah doesn't even have parents to obey. They left when Fah was little... but at least every fight Fah fights, Fah chose!"},
   {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"Ladda stops half a step. The laughter goes quiet, and the hand gripping the edge of her hood slowly loosens. For a moment her blue eye wavers, as if someone else were looking out."},
   {n:"lada",f:"sad",l:"casual",with:"fah",t:"...No one has ever asked me what I chose."},
@@ -1109,7 +1109,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
 function rgFinalLose(G,w,l){return [
  {n:"nar",bg:"naka_underground",t:`Five bouts done. Sirichai ${w} – ${l} Naka League`},
  {n:"npc",who:"Khun Krerk",t:"It's all right. The door is still open. Come back whenever you like"},
- {n:"lada",l:"casual",t:"That's it…? It doesn't even hurt yet. What a shame."},
+ {n:"lada",f:"happy",l:"casual",t:"That's it…? It doesn't even hurt yet. What a shame."},
  {n:"coach",t:"Get hurt, remember it, and come back"}];}
 /* v1.91.23 (Man): the week after the underground final — Tiger Boss comes without an envelope (once per save) */
 function rgTiger(G){const kati=rgIn(G,"kati"),ploy=rgIn(G,"ploy");return [
@@ -1531,7 +1531,7 @@ const RG_SIDE={
    {n:"nar",t:"A phone lies beside the ring, its screen still lit. The latest message, from \"Sia Jin Long\": Make it bad enough that her father sells. Five thousand a night."},
    {n:"baibua",f:"surprised",l:"casual",t:"This is... proof the resort hired thugs!",choice:[
     {t:"Take photos of it, and go to the police together tomorrow morning",fx:G2=>{rgMeet(G2,"baibua",4);G2.region.side.north.how="police";},then:[{n:"baibua",f:"flustered",l:"casual",t:"Together...? Okay. I'll be waiting outside the station first thing."}]},
-    {t:"Send it to the local press so the whole province knows",fx:G2=>{rgMeet(G2,"baibua",3);G2.region.side.north.how="news";},then:[{n:"baibua",f:"happy",l:"casual",t:"Let all of Uttaradit know who's been causing trouble... good. They'll be too ashamed to come back."}]}]},
+    {t:"Send it to the local press so the whole province knows",fx:G2=>{rgMeet(G2,"baibua",3);G2.region.side.north.how="news";},then:[{n:"baibua",f:"happy",l:"casual",t:"Let all of Chiang Mai know who caused the trouble… good. They'll be too ashamed to come back."}]}]},
    {n:"nar",t:"Baibua's father limps out of the house and gives a wai to everyone from the camp, one by one."},
    {n:"baibua",f:"happy",l:"casual",t:"Thank you, all of you... Sirichai Camp really came to help."}],
   lose:G=>[{n:"npc",who:"Hia Long",t:"Ha! So that's all a boxing camp's got. We'll be back tomorrow!"},
@@ -1556,7 +1556,7 @@ const RG_SIDE={
     {n:"baibua",f:"flustered",l:"casual",t:"I almost said yes... if you hadn't been standing right here."}],cb,{bg:"camp_buatasao",look:"casual"})),{bg:"camp_buatasao",look:"casual"});},
   /* the trouble ends: the evidence works, the resort backs off */
   done:(G,how)=>addMail(G,{kind:"letter",from:"Baibua",title:"News from Bua Tha Sao",body:how==="news"?
-   "Dear Manager,\n\nWe made the front page of the Uttaradit paper: \"Resort hires thugs to harass local spa.\" The whole province shared it. The Jin Long resort came out to apologise and withdrew its offer for our land.\n\nMum is sending free massage cards for the whole camp. They're good for life.\n\nBaibua":
+   "Manager,\n\nIt made the front page of the Chiang Mai paper: \"Resort hires thugs to harass village spa.\" The whole province is sharing it. Jinlong Resort apologised and withdrew its offer for the land.\n\nMum is sending free massage cards for the whole camp, good for life.\n\nBaibua":
    "Dear Manager,\n\nThe police called Sia Jin Long in for questioning. The messages on that phone were so clear he couldn't argue. This morning the resort sent a letter withdrawing its offer for our land.\n\nDad says that on the day you stood waiting with me outside the police station, he saw it from the car window... he smiled all day.\n\nBaibua"})}};
 /* v1.91.126 (Man): Baibua's minigame — traditional Thai massage at the Bua Tha Sao spa after the Jin Long fight.
    A ring closes on each pressure point along the sen lines; tap as it meets the point. Three grades: ตรงเส้น / ใกล้เส้น / พลาด. */
@@ -1925,7 +1925,7 @@ const RG_MSL={
    rin:"I've started a new black notebook. The first page has no numbers at all. Just everyone's names.",
    ploy:"I used to fight so no one would be disappointed... these days I fight for you all, and it's so much better.",
    fah:"Everyone important leaves... but none of you went anywhere. Fah... Fah's happy. Saying it once. No teasing!"},
-  coach:"National level... Grandpa Chai would have wanted to see this more than anyone. I'll tell him at this year's wai khru.",
+  coach:"National level… Grandpa Chai would have wanted to see this more than anyone. I'll tell him about it at this year's wai khru.",
   end:"That night everyone drags mats out into the training yard and lies counting stars until they fall asleep one by one."}};
 function rgCampGirls(G){return CANON_IDS.filter(id=>G.F[id]&&G.F[id].camp==="player"&&!(typeof isAway==="function"&&isAway(G,id)));}
 function rgMsSteps(G,q){const M=RG_MSL[q.k];if(!M)return null;const gs=rgCampGirls(G),win=q.id&&gs.includes(q.id)?q.id:null;
@@ -2292,12 +2292,12 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
   dateLines(cid,D,dest){const R=G.region;if(dest&&RG_DATE[dest]&&!(R.dated||{})[dest])return RG_DATE[dest](G);const P=RG_DATEP[cid];if(P&&P.length)return P[((R.dateN||{})[cid]||0)%P.length](G);
     const L={
     baibua:[{n:"baibua",f:"flustered",l:"casual",t:`The walking street's crowded tonight, jao… if we get separated, you can hold on to my sleeve, jao.`},{n:"nar",t:"Baibua walks slowly so you can keep up. Your hands almost touch a few times, but neither of you says anything."}],
-    tabtim:[{n:"tabtim",f:"happy",l:"casual",t:"Let's go eat som tam, de! This stall's real spicy… haha, I'm crying already, ai!"},{n:"nar",t:"Tabtim laughs loud enough for the whole stall to hear, but when you hand her a tissue she goes quiet for a moment."}],
+    tabtim:[{n:"tabtim",f:"happy",l:"casual",t:"Let's go eat som tam! This place is so spicy… haha, my eyes are already watering, phi."},{n:"nar",t:"Tabtim laughs loud enough for the whole stall to hear, but when you hand her a tissue she goes quiet for a moment."}],
     alicia:[{n:"alicia",f:"flustered",l:"casual",t:"Don't get the wrong idea. I just wanted someone to walk with. The camera's off tonight…"},{n:"nar",t:"Alicia leaves her phone face down on the table all night. She never picks it up once."}],
     chaba:[{n:"chaba",f:"happy",l:"casual",t:"…The sea is pretty at night."},{n:"nar",t:"Chaba says nothing more, but she stays beside you until the tide reaches her ankles."}]};
     return L[cid]||[{n:"nar",t:`An evening walk in ${D.name}`}];},
-  jealLine(id,champ){const L={kati:`You went walking with ${champ}? …No, I'm not asking.`,mali:`Mali saw that~ You went out with ${champ}, right? …Mali wants to go too.`,
-    rin:`Out with ${champ} for two hours twelve minutes. I wasn't timing it. I just happened to look at my watch.`,ploy:`Out with ${champ}, huh? Good for you. …Why are you even asking?`,fah:`Oh, so you went out with ${champ}, huh! Fah's not sulking! Just… hungry!`};return L[id]||"…";},
+  jealLine(id,champ){const L={kati:`The manager went for a walk with ${champ}? …No, I'm not asking.`,mali:`Mali saw that~ You went out with ${champ}, right? …Mali wants to go too.`,
+    rin:`Out with ${champ} Two hours twelve minutes. I wasn't timing it. I just happened to look at the clock.`,ploy:`Out with ${champ}, huh? Good for you. …Why are you even asking?`,fah:`Oh, so you went out with ${champ}, huh! Fah's not sulking! Just… hungry!`};return L[id]||"…";},
   girlLine(id,city){const L={kati:`The night market in ${city} has so many sweets… could you buy me one? Just one, really.`,mali:`${city} is so pretty at night~ Thank you for bringing Mali. I'll remember this.`,
     rin:`I noted three good places to eat in ${city}. Let's hit the first one; we have just enough time.`,ploy:`Didn't ask you to bring me. …But, thanks.`,fah:`${city} has so much weird food! Fah's trying all of it. Manager's paying!`};return L[id]||`Tonight in ${city} was fun.`;},
 
@@ -2649,7 +2649,7 @@ The door is open every night. Send your fighters.
     const keep={injury:me.injury||0,fatigue:me.fatigue||0},o=nlFighter(G,k,me);
     const b={id:`nlf${F.tries||0}_${i}_${gameWeek(G)}`,a:me.id,b:o.id,week:G.week,tier:"exhibition",tierName:"Naka underground bout",rounds:5,win:0,lose:0,bg:"bg_naka_underground.webp",gprep:null,region:{nlfinal:k}};
     G.bookings.push(b);save();
-    const S=NL_SAY[k],spk=t=>k==="ladda"?{n:"lada",l:"fight",f:"angry",t}:{n:"npc",who:NL[k].name,t},
+    const S=NL_SAY[k],spk=t=>k==="ladda"?{n:"lada",l:"fight",f:"happy",t}:{n:"npc",who:NL[k].name,t},
       after=()=>{const res=F.cur[k],t=S&&(res==="W"?S.lose:res==="L"?S.win:null);const fin=()=>{UI.modal={type:"rgfline"};render();};
         if(t)playScene([spk(t)],fin,{bg:"naka_underground",look:"fight"});else if(k==="ladda"&&res==="L")playScene([{n:"nar",t:"Ladda walks back to her corner licking the blood off her knuckles, humming, then turns and waves at the Sirichai side like she just finished a game."}],fin,{bg:"naka_underground",look:"fight"});else fin();};
     F.inBout=k;const go=()=>openFight(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id);me.injury=keep.injury;me.fatigue=keep.fatigue;this.flush(G);
@@ -3159,7 +3159,7 @@ const RG_GLINES={baibua:{love:"…This is really for me? I'll take good care of 
 for(const cid of Object.keys(RG_PROF)){RG_PROF[cid].age=({baibua:22,tabtim:26,alicia:23,chaba:27})[cid]||18+stableHash(cid+"age")%13; /* v1.91.269 (Man): fixed to match how they talk — Kati 21, Ploy 26, Rin 24, Mali 20; Chaba was 13 when she left Chaiya and Mali was 6 */if(typeof PROFILES!=="undefined"&&!PROFILES[cid])PROFILES[cid]=RG_PROF[cid];if(typeof GIFT_PREF!=="undefined"&&!GIFT_PREF[cid])GIFT_PREF[cid]=RG_GPREF[cid];
   if(typeof GIFT_LINES!=="undefined"&&!GIFT_LINES[cid])GIFT_LINES[cid]=RG_GLINES[cid];if(typeof SOUV_LOVE!=="undefined"&&!SOUV_LOVE[cid])SOUV_LOVE[cid]=RG_GPREF[cid].love.filter(g=>GIFTS[g]&&GIFTS[g].souv);}
 /* the girl closest to you who notices a champion lover while you are with her */
-const RG_TWO={kati:"Coach… I've heard already. I don't have to ask, but it's not like I don't know",mali:"Mali saw who was holding whose hand last night… Mali isn't crying. Not crying",
+const RG_TWO={kati:"Manager… I've already heard. I don't have to ask, but that doesn't mean I don't know.",mali:"Mali saw who was holding whose hand last night… Mali isn't crying. Not crying",
  baibua:"…I've seen it. I don't have to ask, but my heart isn't blind",tabtim:"Manager… I'm not stupid, you know. I see it. I just don't say it",alicia:"I'm not blind. …I just haven't decided how angry to be",chaba:"…Seen it",
  rin:"Lately the hours you disappear don't match the schedule. I've logged it. I don't need an explanation, I just want you to know that I know",ploy:"…Don't say it. I've seen it",fah:"Hey! You think Fah's blind?! …Don't answer. Fah's going to train"};
 Object.assign(REGION,{

@@ -21,7 +21,7 @@ rgdRegister(c,{
    ["My brother says next month he'll come watch me fight. Walking.",[["Come together — the camp will save a seat.",2,"…Thanks."],["Is it dangerous?",1,"…Scared he'll fall."],["That's lovely",1,"…Good. Scared too."]]],
    ["…If he falls in front of the crowd, what do I do?",[["Let him fall and get up on his own.",2,"…Hardest thing. Not helping."],["I'll stand beside your brother.",1,"…Thanks."],["He won't fall.",0,"…Don't know."]]]]},
   {id:"cbd_sea",x:[
-   ["The sea's calm tonight.",[["Want to sit and watch it together?",2,"…The beach behind the camp. Nine p.m."],["There's no sea here.",0,"…In a photo."],["Missing Phuket?",1,"…A little."]]],
+   ["Mum sent a photo of the sea. Tonight, it's calm.",[["Want to go sit by the water together?",2,"…By Ang Kaew. Nine o'clock. Not the sea, but just as still."],["There's no sea here.",0,"…In a photo."],["Missing Phuket?",1,"…A little."]]],
    ["As a kid I was the best swimmer in Chaiya… before that night.",[["The night your brother's boat capsized.",2,"…Mm. Haven't gone in since."],["Can you still swim?",1,"…Don't know. Haven't tried."],["Better than Mali?",1,"…Better. Mali always sank."]]],
    ["…I can sail but can't go in the water. Strange?",[["Not strange. Being on the water and in the water are different.",2,"…Yes. Not the same."],["You'll manage soon.",1,"…Don't know."],["A little strange.",0,"…Mm."]]]]},
   {id:"cbd_mali",x:[
