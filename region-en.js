@@ -4868,6 +4868,13 @@ add2(c,{
   G5("kati","happy","What should I wish for? Can I wish to win every fight?"),
   B("flustered","I wish that next year… I can still release lanterns with all of you, just like this."),
   N("The lanterns rise slowly over Doi Suthep. Nobody says a word until they vanish among the stars.")]},
+ rgd2_bb_sr5:{r:"SR",t:"Gently, I Promise",hint:"Get very close to Baibua",bg:"camp_night",need:inB(c,60),steps:[
+  N("After a hundred kicks, Tabtim's calves are rock-hard. Baibua brings a cup of herbal balm from her mother's spa and sits down beside her."),
+  B("happy","Sorry in advance. I'll press gently."),
+  G5("tabtim","flustered","Really gentle, okay... OW! Is this gentle up north?!"),
+  B("happy","This spot is the tightest. Just a little longer."),
+  N("Tabtim slaps the mat, laughing through tears. Baibua keeps her polite smile, and her thumbs don't give a millimetre."),
+  G5("tabtim","happy","...Can you come again tomorrow? My leg feels like it isn't even mine.")]},
  rgd2_bb_ssr:{r:"SSR",t:"The Elbow That Doesn't Apologise",hint:"Date Baibua for a year",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
   N("The anniversary fight, round three. Baibua's counter elbow lands on the chin right on time. Her opponent staggers into the ropes."),
   N("The whole camp holds its breath at ringside, waiting to see if she'll raise her hand to apologise like always."),
@@ -4935,6 +4942,12 @@ add2(c,{
   {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"I just mixed the powder. The one who names it owns it."},
   T("happy","Up! Up it goes! Orange Cat is higher than the house next door!"),
   N("The rocket punches up through the smoke until they lose sight of it. Three siblings hug in the middle of the field, and nobody cares which village won.")]},
+ rgd2_tt_sr5:{r:"SR",t:"The Orange Cat from the Ring Toss",hint:"Get very close to Tabtim",bg:"fair",need:inB(c,55),steps:[
+  N("Friday night at the temple fair, Tabtim has spent ten rounds of rings and won a single keychain."),
+  T("flustered","Last round, okay? If I miss, I'm going to sit in the car and sulk."),
+  N("The last ring drops over the neck of the biggest bottle. The stall owner hauls down an orange cat plush as big as a person."),
+  T("happy","Got it! The orange cat got an orange cat! Awesome!"),
+  T("happy","One ring left. Manager, you throw it. We paid, so we use them all.")]},
  rgd2_tt_ssr:{r:"SSR",t:"The Long Table at Phimai",hint:"Date Tabtim for a year",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
   N("On the anniversary, a long table stands in the middle of the Mat Nak Phimai yard, six tables joined end to end."),
   N("Every seat is full: Phet, Mom, the little ones, everyone from Sirichai, and at the head of the table, Tabtim's father scooping sticky rice onto each plate."),
@@ -5006,6 +5019,12 @@ add2(c,{
   S("happy","You take the helm, I'll trim the sail. Like when I was eight."),
   N("The little boat leaves the pier and runs slowly with the wind. Her brother laughs so loudly that people on shore turn to look."),
   S("flustered","…Hearing that laugh, I don't want to beat anyone today.")]},
+ rgd2_cb_sr5:{r:"SR",t:"Not Chaba's Cat",hint:"Get very close to Chaba",bg:"camp_day",need:inB(c,55),steps:[
+  N("A grey tabby kitten from who-knows-where has been curled up on Chaba's lap on the bench under the camp roof since three in the afternoon."),
+  S("flustered","...Not Chaba's cat. It came and slept here by itself."),
+  G5("mali","happy","Chaba's been sitting still like this for two hours. She won't get up to train at all."),
+  S("flustered","If I get up it wakes up. ...Not that I care. Chaba's just lazy."),
+  N("In the evening a little bowl of rice sits outside the camp, with a note beside it in big letters: 'Its. Not Chaba's.'")]},
  rgd2_cb_ssr:{r:"SSR",t:"Chaba Talks a Long Time",hint:"Date Chaba for a year",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
   N("The beach at dusk. Chaba sits facing the sea, not turning her back on it like she used to."),
   S("happy","Last year Chaba barely talked, because she was scared talking would break things. Like her brother. Like the boat. Like everything."),
