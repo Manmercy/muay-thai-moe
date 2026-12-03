@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.307";
+const VERSION="1.91.308";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -70,9 +70,10 @@ const cardFaceSrc=C=>{const fa=cardFaceArt(C);if(fa)return `${ASSET}${cardArtFil
   if(C.c==="prod_B")return faceSrc("prod_B",mood,look); /* v1.91.281: her faces are .png (the .webp paths below never existed → broken card art) */
   if(look==="train")return `${ASSET}${cc}_train_face.webp`;
   if(look==="thai"&&THAI_IDS.includes(C.c))return `${ASSET}${cc}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"png":"webp"}`;
-  if(look==="fight")return `${ASSET}${cc}_${["happy","sad","flustered","angry"].includes(mood)?mood:"happy"}_face.webp`;
+  const RGP=typeof REGIONAL_IDS!=="undefined"&&REGIONAL_IDS.includes(cc); /* v1.91.308: the regional champions' current (redesigned) faces are .png — the .webp ones are the old design */
+  if(look==="fight")return `${ASSET}${cc}_${["happy","sad","flustered","angry"].includes(mood)?mood:"happy"}_face.${RGP?"png":"webp"}`;
   const suffix=["pout","sad","angry"].includes(mood)?"_pout":["flustered","surprised"].includes(mood)?"_flustered":"";
-  return `${ASSET}${cc}_casual${suffix}_face.${cc==="fah"||cc==="pailin"?"png":"webp"}`;}; /* v1.91.297: Fah's and Pailin's casual faces are .png only — their memory cards showed a broken face */
+  return `${ASSET}${cc}_casual${suffix}_face.${cc==="fah"||cc==="pailin"||RGP?"png":"webp"}`;}; /* v1.91.297: Fah's and Pailin's casual faces are .png only — their memory cards showed a broken face */
 /* v1.91.26 (Man): the card shows the same character picture as the dialogue (the body sprite), not the cropped face;
    falls back to the face crop if a sprite doesn't exist */
 const cardBodySrc=src=>{const body=src.replace(/\/([a-z]+)_(happy|sad|flustered|angry)_face\.(?:png|webp)$/,"/$1_fight_$2.webp").replace(/_face\.(?:png|webp)$/,".webp"),key=body.startsWith(ASSET)?body.slice(ASSET.length).replace(/\.webp$/,""):null;return key&&STAND_PNG.has(key)?standArt(key):body;};
