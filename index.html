@@ -2111,7 +2111,7 @@ html[lang=en] .fight .fctl2 .skbtn2 b{font-size:12px;display:-webkit-box;-webkit
 .rnknob{position:absolute;top:3px;width:48px;height:48px;margin-left:-24px;background:#f4ead8;box-shadow:0 0 0 3px #120c1c;cursor:grab;touch-action:none}
 .rnknob img{width:100%;height:100%;object-fit:cover;object-position:top;pointer-events:none}
 .mbtn.L.run{background:#c8553d}.mbtn.R.run{background:#3d7ec8}
-.duel-dots{display:flex;gap:6px;justify-content:center;font-size:20px}.duel-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.duel-dots{display:flex;gap:6px;justify-content:center;font-size:20px}.duel-dots .dd{width:14px;height:14px;border:2px solid #000;background:#ddd;box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}.duel-dots .dd.w{background:#3fb950}.duel-dots .dd.l{background:#e5484d}.duel-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
 .duel-vs img{width:72px;height:72px;object-fit:cover;object-position:top;box-shadow:inset 0 0 0 2px #4a3f6b}
 /* v1.90 sports day */
 .mbox.sp h2{margin-bottom:.4rem}.sp-tab{display:grid;gap:4px;margin:.5rem 0}.sp-row{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;border:2px solid var(--tc);background:rgba(0,0,0,.25)}.sp-row i{width:12px;height:12px;background:var(--tc)}.sp-row span{flex:1;font-size:.85rem}.sp-row.me{background:rgba(217,71,59,.18)}
@@ -11130,7 +11130,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.297";
+const VERSION="1.91.298";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -20787,7 +20787,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="6941fbbf82";
+var B="fd48594a39";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

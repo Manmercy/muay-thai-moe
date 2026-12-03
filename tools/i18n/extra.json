@@ -31529,5 +31529,19 @@
  "…วันที่พ่อมายืนท้ายเวทีที่พิมาย": "…The day Dad stood at the back of the hall at Phimai.",
  "ชบา พี่มีอย่างเดียวจะขอ ไฟต์พรุ่งนี้ อย่าชกแทนพี่ สิบกว่าปีแล้วที่เอ็งชกแทนพี่ พี่เดินได้แล้ว พี่ซ่อมเรือได้แล้ว": "Chaba, I only ask one thing. Tomorrow's fight, don't fight for me. You've been fighting for me for over ten years. I can walk now. I can fix boats now.",
  "น้องพี่ห่วงพี่มาสิบกว่าปี ปล่อยให้พี่ห่วงตัวเองบ้าง": "You've been worrying about me for over ten years. Let me worry about myself for once.",
- "มะลิป้อนยาเองค่ะ! พี่กะทิจะเล่นด้วย!": "Mali will give it the medicine herself! Phi Kati will play with it!"
+ "มะลิป้อนยาเองค่ะ! พี่กะทิจะเล่นด้วย!": "Mali will give it the medicine herself! Phi Kati will play with it!",
+ "คุณมีคนรักอยู่แล้ว ถ้าตอบรับจะกลายเป็นคบซ้อน… แชมป์ภาคเข้าทีมฮาเร็มไม่ได้": "You already have someone. Saying yes means two-timing… a regional champion can't join the harem team",
+ "<div class=\"rgl-in\"><b>ท่าเรือคลองเตย</b><p>รถค่ายเลี้ยวเข้าซอยโกดังร้าง ไฟหน้ารถส่องประตูเหล็กที่เปิดแง้มไว้รอ…</p><div class=\"rgl-bar\"><i></i></div></div>": "<div class=\"rgl-in\"><b>Khlong Toei Port</b><p>The camp van turns into the alley of an abandoned warehouse. Its headlights find a steel door left ajar, waiting…</p><div class=\"rgl-bar\"><i></i></div></div>",
+ "<section class=\"px card rg-final\"><h3>การ์ดสีดำ · ไฟต์ใต้ดินนาคาลีก</h3>\n      <p class=\"meta\">ห้าต่อห้า · ชนะสามได้ไป · กติกาเปิด ทุ่มได้ ล็อกได้ · ไม่มีรางวัล": "<section class=\"px card rg-final\"><h3>Black card · Naka League underground fight</h3>\n      <p class=\"meta\">Five on five · first to three · open rules, throws and locks allowed · no prize",
+ "<button class=\"btn red big\" data-act=\"rgfline\">ไปโกดังท่าเรือคลองเตย ▸</button>": "<button class=\"btn red big\" data-act=\"rgfline\">Go to the Khlong Toei warehouse ▸</button>",
+ "<h2>ชิงแชมป์": "<h2>Title match · ",
+ "\">นัดชิงแชมป์": "\">Title match · ",
+ " <small>มีเรื่องกับ": " <small>has a story with ",
+ "<div class=\"px rg-nstrip won\"><span><b>ไฟต์ใต้ดิน 5 ต่อ 5 · ชนะแล้ว ": "<div class=\"px rg-nstrip won\"><span><b>Underground 5 vs 5 · won ",
+ "<div class=\"px rg-nstrip\"><span><b>ไฟต์ใต้ดิน 5 ต่อ 5 · นาคาลีก</b><small>โกดังเก่าท่าเรือคลองเตย · กติกาเปิด · ชนะ 3 ใน 5": "<div class=\"px rg-nstrip\"><span><b>Underground 5 vs 5 · Naga League</b><small>Old Khlong Toei dock warehouse · open rules · best of 5",
+ "<p class=\"meta rg-gala\">งานเปิดตัวศึกชิงเจ้าสี่ภาคที่กรุงเทพฯ ": "<p class=\"meta rg-gala\">The Four Regions Cup opening gala in Bangkok ",
+ "<span class=\"rg-belt\">ได้เข็มขัด</span>": "<span class=\"rg-belt\">Belt won</span>",
+ "<span class=\"meta\">รอจดหมายนัดจากแชมป์</span>": "<span class=\"meta\">Waiting for the champion's letter</span>",
+ "<span class=\"meta\">ครบ 4 เข็มขัดก่อน (": "<span class=\"meta\">Win all 4 belts first (",
+ "<span class=\"rg-belt\">ได้ถ้วย</span>": "<span class=\"rg-belt\">Cup won</span>"
 }
