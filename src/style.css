@@ -3404,3 +3404,6 @@ li.goldt,p.goldt,div.goldt{white-space:normal}
 @media (prefers-reduced-motion:reduce){.wkh{animation:none}}
 /* v1.91.295: framing for the new exact-place backgrounds on a phone (fireflies, the jogging path, the bike path and bridge) */
 .vbg.bg-temple_dusk{background-position:66% 60%}.vbg.bg-amphawa_night{background-position:88% 60%}.vbg.bg-gym_night{background-position:center 70%}.vbg.bg-reservoir{background-position:68% 60%}.vbg.bg-river_bike{background-position:58% 60%}.vbg.bg-khaosoi{background-position:45% 60%}.vbg.bg-sea_day{background-position:40% 60%}
+
+/* v1.91.299 region pixel icons */
+.rgpx{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:5px}.rgpx .pxi{width:100%;height:100%}.rg-ncard .rgpx{width:22px;height:28px;margin:0}h2 .rgpx,h3 .rgpx{width:20px;height:20px}.btn.big .rgpx{width:20px;height:20px}
