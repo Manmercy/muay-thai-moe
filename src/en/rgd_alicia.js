@@ -201,8 +201,8 @@ rgdRegister(c,{
   [26,"kitchen",G=>[N("Half a year. Alicia has been learning to make luk chup with Auntie Daeng for three weeks. Today she finished a tray; not one looks like its fruit."),
    A("flustered","This one's a mango… this one's a mango too. They're all mangoes. Mangoes are all I can make."),
    {n:"nar",t:"What do you say?",choice:[C("\"The best mango I've ever eaten\"",4,[A("happy","…You don't have to lie. But thank you.")]),C("Mould one luk chup into a boxing glove for her",4,[A("happy","…A glove! How? All I can make is mangoes.")])]}]],
-  [52,"rooftop",G=>[N("One year. The camp rooftop at sunset. Alicia brings out an acoustic guitar she's never played in front of anyone."),
-   A("flustered","A song I wrote myself. Four verses. I've never sung the whole thing for anyone."),
+  [52,"rooftop",G=>[N(rgHSeen(G,"alicia",70)?"One year. The camp rooftop at sunset. Alicia brings out the same acoustic guitar from that night.":"One year. The camp rooftop at sunset. Alicia brings out an acoustic guitar she's never played in front of anyone."),
+   A("flustered",rgLSeen(G,"alicia",8)?"At the concert I sang this for tens of thousands of people… Today I want to sing it just for you. All four verses, no mic, nobody else listening.":rgHSeen(G,"alicia",70)?"That night on the rooftop I only got through half the song… Today it has all four verses. You're the first to hear the whole thing.":"A song I wrote myself. Four verses. I've never sung the whole thing for anyone."),
    N("She sings about hands holding pads, hand wraps that cost two hundred and eighty baht, and someone who watched her kicks before her face. Her voice trembles only on the last verse."),
    {n:"nar",t:"The song ends.",choice:[C("Clap slowly and ask to hear it again",4,[A("happy","…Once more, and next time at the concert. Stand in the same spot.")]),C("\"The third verse is the best\"",4,[A("flustered","…I rewrote the third verse twelve times. You could tell.")])]}]]],
  cards:{

@@ -97,7 +97,7 @@ rgdRegister(c,{
   30:G=>[{...N("One in the morning, the sound of a screwdriver from the manager's office. Chaba is squatting beside the chair that's wobbled for two months."),bg:"camp_night"},
    S("flustered","…I didn't sneak in. The door wasn't locked."),S("sad","Every time you sit, the chair wobbles and you shift. I can hear it… I don't like the sound of things about to break."),
    {n:"nar",t:"What do you say?",choice:[
-    C("\"Why do you have to fix everything before it breaks?\"",3,[S("sad","…That night, my brother's boat. The old sail rope. I saw it that evening. Didn't tell anyone."),S("sad","…Since then, if I see something about to break, I have to fix it."),N("Chaba tightens the last screw until her hand trembles.")]),
+    C("\"Why do you have to fix everything before it breaks?\"",3,[S("sad",rgHSeen(G,c,55)?"…You know already. About the sail rope that night.":"…That night, my brother's boat. The old sail rope. I saw it that evening. Didn't tell anyone."),S("sad","…Since then, if I see something about to break, I have to fix it."),N("Chaba tightens the last screw until her hand trembles.")]),
     C("Sit down beside her and hold the torch",3,[N("Chaba works in silence for ten more minutes. The torch beam never wavers."),S("happy","…Steady hands. Good.")])]},
    S("happy","…The chair doesn't wobble now. You can sit.")],
   85:G=>[{...N("Chaba puts an old hardback notebook on the table. The cover says 'Things I've fixed'. Inside is a long list going back to age thirteen."),bg:"dorm_room"},

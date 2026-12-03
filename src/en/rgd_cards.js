@@ -252,7 +252,7 @@ add2(c,{
   A("flustered","Best review ever. …Manager, can I come again next Saturday?")]},
  rgd2_al_ssr:{r:"SSR",t:"A Stage Without a Script",hint:"Date Alicia for a year",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
   N("Sportygal's big concert, last song. Alicia asks for the mic and signals the band to stop."),
-  A("happy","This song isn't in the script. I wrote it myself. Five verses. Finished it last night."),
+  A("happy","This song isn't in the script. It's my song, but tonight it has five verses. I only finished the last one last night."),
   N("She sang about a small camp and a ring light, and ended the last verse by raising her fist instead of blowing a kiss like always."),
   MB("…This girl's crying on stage. First time ever."),
   A("flustered","I'm not crying. It's sweat. …Fine, a little. Because someone by the stage cried first.")]}});}

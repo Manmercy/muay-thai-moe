@@ -294,7 +294,7 @@ const RG={
 const RG_PXD={
  cup:[["kkkkkkkkkk","kyywyyyyyk","kyywyyyyyk",".kyyyyyyk.","..kyyyyk..","...kyyk...","....kk....","...kyyk...","..kkkkkk..","..kddddk.."],{k:"#3a2412",y:"#f7d24a",w:"#fff3b0",d:"#b8862a"}],
  belt:[["..........","...kkkk...","kkkyyyykkk","krkywwykrk","krkyyyykrk","krkywyykrk","kkkyyyykkk","...kkkk...","..........",".........."],{k:"#3a1420",r:"#c8283a",y:"#f7d24a",w:"#fff3b0"}],
- lock:[["...kkkk...","..kg..gk..","..kg..gk..",".kkkkkkkk.",".kyyyyyyk.",".kyyykyyk.",".kyyykyyk.",".kyyyyyyk.",".kkkkkkkk.",".........."],{k:"#2a2638",g:"#8f86b0",y:"#c9c3d8"}],
+ lock:[["...gggg...","..g....g..","..g....g..",".kkkkkkkk.",".kyyyyyyk.",".kyyykyyk.",".kyyykyyk.",".kyyyyyyk.",".kkkkkkkk.",".........."],{k:"#2a2638",g:"#8f86b0",y:"#c9c3d8"}],
  mail:[["..........","kkkkkkkkkk","kwkwwwwkwk","kwwkwwkwwk","kwwwkkwwwk","kwwwwrwwwk","kwwwwwwwwk","kkkkkkkkkk","..........",".........."],{k:"#3a3550",w:"#f4f1ea",r:"#e23b4e"}],
  card:[["kkkkkkkk","kddddddk","kdggggdk","kdgddgdk","kdgddgdk","kdggggdk","kddddddk","kdggggdk","kddddddk","kkkkkkkk"],{k:"#000000",d:"#1b1b22",g:"#2ea84a"}],
  vs:[["k........k",".w......w.","..w....w..","...w..w...","....ww....","....ww....","...b..b...","..kb..bk..",".k......k.",".........."],{k:"#3a2412",w:"#e8e8f0",b:"#8a5a2a"}],
@@ -3130,6 +3130,8 @@ const RG_JOIN={
 /* ---------- v1.91.134 (Man): champions who moved in get the heroines' rhythm ----------
    time together: her first three + two more new places, then short visits · heart scenes at bond 40/55/70 (before she confesses at 75)
    · as lovers: scenes after 2, 8 and 16 weeks. Heart and love scenes play at camp, one a week, through the regional week scene. */
+/* v1.91.300: has this heart (bond threshold) / lover scene already played? lets overlapping scenes acknowledge each other */
+const rgHSeen=(G,c,th)=>!!(G.region&&G.region.hs&&G.region.hs[c]&&G.region.hs[c][th]),rgLSeen=(G,c,w)=>!!(G.region&&G.region.ls&&G.region.ls[c]&&G.region.ls[c][w]);
 const RG_HANG2={},RG_AGAIN={},RG_HEART={},RG_LOVE2={},RG_HEART_AT=[40,55,70],RG_LOVE_AT=[2,8,16];
 function rgRelDue(G){const R=G.region;if(!R||!R.joined)return null;const now=gameWeek(G);R.hs=R.hs||{};R.ls=R.ls||{};
   for(const cid of Object.keys(R.joined)){const f=G.F[cid];if(!f||f.camp!=="player"||(typeof isAway==="function"&&isAway(G,cid)))continue;
@@ -3273,7 +3275,7 @@ RG_HEART.alicia={
    {t:"\"Use both. Rin reads the plan, Alicia reads the person\"",fx:G2=>{add(G2,"alicia","bond",4);add(G2,"rin","bond",3);},then:[{n:"rin",f:"happy",l:"casual",t:"...This answer has very high statistical significance."},{n:"alicia",f:"happy",l:"casual",t:"Two Lopburi fighters in one camp. Our next opponent is in trouble. Rin, high five?"}]},
    {t:"\"Have them hit pads against each other and see who reads whom\"",fx:G2=>{add(G2,"alicia","bond",5);add(G2,"rin","bond",2);},then:[{n:"nar",t:"Three rounds later, every round a draw. They sit panting and laughing on the ring floor."},{n:"alicia",f:"happy",l:"casual",t:"...You're better than I thought, Rin. I'll say it once."}]}]}],
  70:G=>[{n:"nar",t:"The camp roof at ten at night. Alicia sits with an acoustic guitar you've never seen her play."},
-  {n:"alicia",f:"flustered",l:"casual",t:"Every song I sing, the label wrote for me... I wrote this one. No one has heard it. No camera, no live."},
+  {n:"alicia",f:"flustered",l:"casual",t:"Every song I sing, the label wrote for me… I wrote this one myself. It's not finished. I've never sung it in front of anyone. No camera, no live."},
   {n:"nar",t:"A short song, sung softly. The hook is about someone who looks at her without a screen in between."},
   {n:"alicia",f:"flustered",l:"casual",t:"...That's it. You don't have to say anything. No, I want you to. But say something nice.",choice:[
    {t:"\"Play it again\"",fx:G2=>add(G2,"alicia","bond",5),then:[{n:"alicia",f:"happy",l:"casual",t:"...An encore? One audience member wants an encore, so I'll sing it. My voice won't shake this time."}]},
@@ -3320,8 +3322,8 @@ RG_HEART.chaba={
    {t:"Stand beside her and say nothing",fx:G2=>add(G2,"chaba","bond",5),then:[{n:"chaba",f:"sad",l:"casual",t:"...Thanks. For not talking."}]},
    {t:"\"Call your brother back right now\"",fx:G2=>add(G2,"chaba","bond",4),then:[{n:"npc",who:"Chaba's brother",img:"chaba_bro_stand",t:"Chaba! See? Three steps! Next month I'm walking to watch you fight myself!"},{n:"chaba",f:"happy",l:"casual",t:"...Come. I'll win for you to see."}]}]}],
  55:G=>[{n:"nar",t:"Chaba sits on the dorm balcony running her eyes along the sail ropes inch by inch, one line after another."},
-  {n:"chaba",f:"sad",l:"casual",t:"…The day the boat went down, that sail rope was old. I saw it that evening, but I didn't tell anyone. That night it snapped, and my brother went into the water."},
-  {n:"chaba",f:"sad",l:"casual",t:"No one knows. Not Mum. Not my brother. ...I've been afraid of the sea since that day, but I still sail. Quitting would be giving up.",choice:[
+  {n:"chaba",f:"sad",l:"casual",t:rgHSeen(G,"chaba",30)?"…Ever since I told you about that sail rope, I check every rope, every night. None of them gets to snap again.":"…The day the boat went down, that sail rope was old. I saw it that evening, but I didn't tell anyone. That night it snapped, and my brother went into the water."},
+  {n:"chaba",f:"sad",l:"casual",t:(rgHSeen(G,"chaba",30)?"Nobody knows but you. ":"Nobody knows. ")+" Not Mum, not my brother… I've been afraid of the sea since that day. But I still sail, because quitting would be giving up.",choice:[
    {t:"\"You've sailed every year because you're the bravest, not because you were wrong\"",fx:G2=>add(G2,"chaba","bond",5),then:[{n:"chaba",f:"sad",l:"casual",t:"...Long words. You always talk long. But this time, I'll listen."}]},
    {t:"Ask her to teach you to spot a rope about to snap",fx:G2=>add(G2,"chaba","bond",5),then:[{n:"nar",t:"Chaba guides your hand along the rope inch by inch, pointing out every frayed spot. She doesn't miss a single one."},{n:"chaba",f:"happy",l:"casual",t:"…Right. Every spot. I'll remember these hands when I sail."}]}]}],
  70:G=>[{n:"nar",t:"Before dawn, an envelope has been slipped under the manager's door. Big, slanted handwriting."},
@@ -4472,7 +4474,7 @@ rgdRegister(c,{
   30:G=>[{...N("One in the morning, the sound of a screwdriver from the manager's office. Chaba is squatting beside the chair that's wobbled for two months."),bg:"camp_night"},
    S("flustered","…I didn't sneak in. The door wasn't locked."),S("sad","Every time you sit, the chair wobbles and you shift. I can hear it… I don't like the sound of things about to break."),
    {n:"nar",t:"What do you say?",choice:[
-    C("\"Why do you have to fix everything before it breaks?\"",3,[S("sad","…That night, my brother's boat. The old sail rope. I saw it that evening. Didn't tell anyone."),S("sad","…Since then, if I see something about to break, I have to fix it."),N("Chaba tightens the last screw until her hand trembles.")]),
+    C("\"Why do you have to fix everything before it breaks?\"",3,[S("sad",rgHSeen(G,c,55)?"…You know already. About the sail rope that night.":"…That night, my brother's boat. The old sail rope. I saw it that evening. Didn't tell anyone."),S("sad","…Since then, if I see something about to break, I have to fix it."),N("Chaba tightens the last screw until her hand trembles.")]),
     C("Sit down beside her and hold the torch",3,[N("Chaba works in silence for ten more minutes. The torch beam never wavers."),S("happy","…Steady hands. Good.")])]},
    S("happy","…The chair doesn't wobble now. You can sit.")],
   85:G=>[{...N("Chaba puts an old hardback notebook on the table. The cover says 'Things I've fixed'. Inside is a long list going back to age thirteen."),bg:"dorm_room"},
@@ -4783,8 +4785,8 @@ rgdRegister(c,{
   [26,"kitchen",G=>[N("Half a year. Alicia has been learning to make luk chup with Auntie Daeng for three weeks. Today she finished a tray; not one looks like its fruit."),
    A("flustered","This one's a mango… this one's a mango too. They're all mangoes. Mangoes are all I can make."),
    {n:"nar",t:"What do you say?",choice:[C("\"The best mango I've ever eaten\"",4,[A("happy","…You don't have to lie. But thank you.")]),C("Mould one luk chup into a boxing glove for her",4,[A("happy","…A glove! How? All I can make is mangoes.")])]}]],
-  [52,"rooftop",G=>[N("One year. The camp rooftop at sunset. Alicia brings out an acoustic guitar she's never played in front of anyone."),
-   A("flustered","A song I wrote myself. Four verses. I've never sung the whole thing for anyone."),
+  [52,"rooftop",G=>[N(rgHSeen(G,"alicia",70)?"One year. The camp rooftop at sunset. Alicia brings out the same acoustic guitar from that night.":"One year. The camp rooftop at sunset. Alicia brings out an acoustic guitar she's never played in front of anyone."),
+   A("flustered",rgLSeen(G,"alicia",8)?"At the concert I sang this for tens of thousands of people… Today I want to sing it just for you. All four verses, no mic, nobody else listening.":rgHSeen(G,"alicia",70)?"That night on the rooftop I only got through half the song… Today it has all four verses. You're the first to hear the whole thing.":"A song I wrote myself. Four verses. I've never sung the whole thing for anyone."),
    N("She sings about hands holding pads, hand wraps that cost two hundred and eighty baht, and someone who watched her kicks before her face. Her voice trembles only on the last verse."),
    {n:"nar",t:"The song ends.",choice:[C("Clap slowly and ask to hear it again",4,[A("happy","…Once more, and next time at the concert. Stand in the same spot.")]),C("\"The third verse is the best\"",4,[A("flustered","…I rewrote the third verse twelve times. You could tell.")])]}]]],
  cards:{
@@ -5048,7 +5050,7 @@ add2(c,{
   A("flustered","Best review ever. …Manager, can I come again next Saturday?")]},
  rgd2_al_ssr:{r:"SSR",t:"A Stage Without a Script",hint:"Date Alicia for a year",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
   N("Sportygal's big concert, last song. Alicia asks for the mic and signals the band to stop."),
-  A("happy","This song isn't in the script. I wrote it myself. Five verses. Finished it last night."),
+  A("happy","This song isn't in the script. It's my song, but tonight it has five verses. I only finished the last one last night."),
   N("She sang about a small camp and a ring light, and ended the last verse by raising her fist instead of blowing a kiss like always."),
   MB("…This girl's crying on stage. First time ever."),
   A("flustered","I'm not crying. It's sweat. …Fine, a little. Because someone by the stage cried first.")]}});}
