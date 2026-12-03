@@ -60,7 +60,7 @@ add2(c,{
   B("sad","All my life I waited for others to offer first. I've never asked anyone for anything straight out."),
   B("happy","…Will you come with me to Dad's camp tomorrow? That's all. I asked. I actually asked."),
   N("Next morning Baibua smiles the whole way to Bua Tha Sao camp, like someone who just won a fight.")]},
- /* v1.91.311 (Man): one more SR each — friends and family, not just the manager */
+ /* v1.91.312 (Man): one more SR each — friends and family, not just the manager */
  rgd2_bb_sr4:{r:"SR",t:"The Lantern We Share",hint:"Very close with Baibua",bg:"night_north",need:inB(c,70),steps:[
   N("Yi Peng night. The temple grounds are full of lanterns, and Baibua has brought all the girls from camp to release one together."),
   B("happy","Everyone hold a corner. On three, we let go together. No rush."),
@@ -252,12 +252,13 @@ add2(c,{
   MN("Alicia, can we help pull in the tug of war? Slam dunk!"),
   A("flustered","No! This is a community sports day, not the national team!"),
   N("In the end Minnie refereed the tug of war, Mabelle cheered for both colours, and Kru Daeng got Minnie's autograph on his tank top.")]},
- rgd2_al_sr1:{r:"SR",t:"A Light Stick at Ringside",hint:"Read Alicia's fifth chapter",bg:"ring",need:sn("rgd_alicia_ms_4"),steps:[
-  N("A fight in Lopburi. In the front row by the red corner, a woman in her fifties sits up straight holding a blue, white and gold Sportygal light stick."),
-  {n:"npc",who:"Uncle Mat",t:"…This is a fight, ma'am, not a concert."},
-  {n:"npc",who:"Alicia's mother",t:"This is all I have, Uncle. It's my first time watching my daughter. I didn't know what to bring."},
-  N("Every time Alicia throws a punch, the light stick waves with it, on the beat every time, like someone who danced for six years."),
-  A("happy","…Mum waved more on the beat than the whole hall of fans. I saw it from round one.")]},
+ rgd2_al_sr1:{r:"SR",t:"The Light Stick in Mom's Bag",hint:"Read Alicia's fifth chapter",bg:"gym",need:sn("rgd_alicia_ms_4"),steps:[
+  N("After the fight in Lopburi, in the fighters' room, a neatly dressed woman in her fifties waits by the door, a Sportygal light stick poking out of her handbag."),
+  {n:"npc",who:"Alicia's mother",t:"It's my first time watching you. I didn't know what to bring, so I grabbed this. But I didn't dare switch it on the whole fight."},
+  A("flustered","...Where were you sitting, Mom? I didn't see you at all."),
+  {n:"npc",who:"Alicia's mother",t:"The very last row, next to Uncle Mat. He told me to sit still and not scream."},
+  N("Mom sits down by the bench and unwinds the hand wraps one turn at a time, her hands steady like someone who taped her feet for dance practice for six years."),
+  A("happy","...Next time turn it on, Mom. I want to see it.")]},
  rgd2_al_sr2:{r:"SR",t:"Three Months of 2 a.m. Clips",hint:"Date Alicia for three months",bg:"dorm_room",need:sn("rgd_alicia_ann_13"),steps:[
   N("A new folder on Alicia's laptop is called 'Not posting — ours'. It has ninety-something short clips."),
   A("flustered","Still 2 a.m. clips. But they aren't training clips anymore."),
