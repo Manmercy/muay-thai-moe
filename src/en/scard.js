@@ -8,7 +8,7 @@ const SC_TRAIN={N:[.01,.015,.02],R:[.02,.025,.03],SR:[.03,.035,.04],SSR:[.04,.05
 const SC_FIGHT={N:[0,0,0],R:[.003,.004,.005],SR:[.006,.008,.01],SSR:[.01,.0125,.015]};
 const SC_CAP={train:.2,crit:.07,evade:.01,ctr:.07,clutch:.09,regen:.06,corner:.25};
 const SC_OWN=1.5;
-const SC_FKM={crit:2,evade:.2,ctr:1.2,clutch:3.2,regen:1,corner:7}; /* per-effect weight so every girl's fight bonus is worth about the same (sim) */
+const SC_FKM={crit:2,evade:.2,ctr:1.2,clutch:3.2,regen:.8,corner:5.6}; /* v1.91.301 (Man): the team / Kru Daeng card (second wind) and Pailin's card (corner orders) went into every deck — both 20% weaker; a girl's own card keeps its ×1.5 */ /* per-effect weight so every girl's fight bonus is worth about the same (sim) */
 const SC_THEME={
   kati:{tr:["kick","foot","guard"],fk:"crit",w:"all",txt:"Critical hits"},
   mali:{tr:["elbow","knee","clinch","foot"],fk:"evade",txt:"Evade"},
