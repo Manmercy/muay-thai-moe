@@ -1356,6 +1356,8 @@ function offerFlavor(G,o,rng){if((G.season||1)<2)return;const K=Object.keys(OPP_
 function applyFlavor(F,b){const A=F.A,B=F.B,add=(S,k,w,v)=>{S.sk[k]=S.sk[k]||{};S.sk[k][w]=(S.sk[k][w]||0)+v;};
   if(b.otag==="heavy")add(B,"dmg","punch",.05);else if(b.otag==="south")B.sk.evade=(B.sk.evade||0)+.03;else if(b.otag==="fastk")add(B,"hit","kick",.05);else if(b.otag==="tank")B.brk*=1.1;else if(b.otag==="glass")B.mor-=.05;
   if(b.cond==="ref")for(const S of [A,B])add(S,"hit","knee",-.04);else if(b.cond==="rain")for(const S of [A,B])add(S,"hit","kick",-.05);else if(b.cond==="crowd")A.mor-=.04;else if(b.cond==="heat")for(const S of [A,B])S.brk*=.9;}
+/* v1.91.323 (Man): a brand-new camp gets no event invitations or event popups before week 3 — the first weeks are for learning the camp */
+const NEW_QUIET_WK=3;function newQuiet(G){return !!G&&(G.season||1)===1&&(G.week||1)<NEW_QUIET_WK;}
 function genOffers(G,opt){
   const rng=mulberry32(G.seed+G.week*7919+11);G.snub=G.snub||{};const ignored=new Set();
   /* v1.82.3: only offers the NPC really sent and the player let lapse at week end count as a snub — not temple-fair or Vector bookings, not a mid-week refresh */

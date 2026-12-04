@@ -741,7 +741,7 @@ function xpopHTML(){const L=xmasOf(G),own=xmasPool(G).filter(k=>(G.cards||{})[k]
    <div class="xpcode"><small>โค้ดอีเวนต์</small><b>${XMAS_CODE}</b></div>
    <div class="xpbtns">${L?`<button class="btn primary" data-act="xpopgo">ไปหน้าอีเวนต์</button>`:`<button class="btn primary" data-act="xpopgo">ใช้โค้ด รับอีเวนต์เลย</button>`}<button class="btn gold" data-act="xpopbox">🎄 ดูตู้คริสต์มาส</button></div>
    <button class="btn ghost sm" data-act="closeModal">ไว้ทีหลัง</button></div>`;}
-const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&((G.season||1)>1||G.week>=2));}catch(e){return false;}};
+const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&!newQuiet(G));}catch(e){return false;}};
 /* Man (3 Dec 2026): light snow over the game while the event runs; off in scenes and fights, with reduced motion, or from Settings */
 let xrDay="";
 /* the v2.2 "what's new" card is the Christmas popup in the game (Rin posts the long version on Discord) */
