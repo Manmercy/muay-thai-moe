@@ -3603,3 +3603,5 @@ html.vnopen #xsnow{display:none}
 
 /* v1.91.318 Christmas outfit popup */
 .xdr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px}.xdr img{width:64px;height:64px;border:2px solid #c8283c;background:#2a1830;image-rendering:auto;object-fit:cover}
+
+.xwrew{margin:6px 0 10px;padding-left:1.1em;font-size:.9em;line-height:1.5}

@@ -7770,7 +7770,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.318";
+const VERSION="1.91.319";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9285,9 +9285,9 @@ const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",img:"discord/news/rin_v2.1.jp
  foot:"Rin has written it all down in her notebook. Go play, Manager! ✦"};
 /* v2.2 (4 Dec 2026): Christmas — Rin posts this to Discord; in the game the Christmas popup stands in for it */
 const PATCH_V22={id:"2.2",ver:"Muay Thai Moe v2.2",postAt:"2026-12-04T12:00",img:"discord/news/rin_v2.2.jpg",title:"Sirichai Camp's Santas",lead:"The Christmas event is on, 4 Dec – 4 Jan · enter code XMASMOE69 in Settings to join",items:[
- ["🎁","Hand out presents at the school","A once-a-day minigame: hand the Ban Doi Hom kids the present they wished for · do well for a Christmas outfit, a free pull and a walk to see the lights with the girls"],
+ ["🎁","Hand out presents at the school","A replayable minigame — help the Ban Doi Hom kids pick the right presents · do well for Christmas outfits, a free pull and a walk under the city lights"],
  ["🦌","The fake reindeer","Tum is back in a reindeer suit · Auntie Taew writes for help every two days"],
- ["🎅","Round up the fake Santas","Nine fights in a row at Tha Phae Gate · opens 25 Dec"],
+ ["🎅","Round up the fake Santas","Nine fights in a row at Tha Phae Gate · opens once the gifts reach the top step"],
  ["🃏","Christmas card box","38 new cards, pull one or ten at once · fill the Christmas joy gauge for a Santa hat, a camp card theme and an SR card of your choice"],
  ["🏠","Christmas camp","The whole camp wears lights and wreaths all month · 24 Christmas decor pieces, one free each week · at night someone flies past"],
  ["📸","Show off your camp on Discord","Post your camp in the 🎄 Christmas camp room for a role and a gift code · on 5 Jan Coach Daeng draws 3 camps for a gold frame and a Christmas card"]],
@@ -17544,12 +17544,14 @@ function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("This code opens at noon o
   addMail(G,{kind:"event",ev:"xmas",from:"Teacher Nuch · Ban Doi Hom School",title:"Could We Borrow a Camp of Santas?",
     body:"Dear manager of Sirichai camp, every year on the 24th our school throws a Christmas party for the kids. This year our usual Santa (Uncle Chan, the caretaker) has a bad back and can't bend down to hand out presents in the suit. Forty-odd kids from Grades 1–6 have already written letters asking for presents, and the gifts donated by the villagers are all wrapped — we just need someone to hand them out. Many of the kids watch the Sirichai girls fight on community TV. If you could bring them along as Santas, the kids would be so happy. P.S. The school has a Santa suit ready, but only one in adult size"});
   save();AU.sfx("level");toast("A letter from Ban Doi Hom School! Check your mailbox");}
-const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasOn()&&L.day!==todayStr();};
+const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasOn()&&L.day!==todayStr();}; /* = the first round of the day (fills the joy meter) */
+/* v1.91.319 (Man): the gift game can be played again and again, like the Loy Krathong gauntlet — only the first round of the day fills the joy meter and gives the daily dust */
+const xmasCan=G=>!!xmasOf(G)&&xmasOn();
 function xmasMailAct(m){const L=xmasOf(G);if(!L)return "";const T=XMAS_TIERS[L.tier-1];
   const play=!xmasOn()?`<p class="meta center">${xmasSoon()?"The Christmas event starts 4 Dec":"This year's Christmas party is over. Thank you for helping!"}</p>`
-    :`<button class="btn primary" data-act="evxmas" ${xmasReady(G)?"":"disabled"}>${!L.runs?"Go to Ban Doi Hom School":xmasReady(G)?"Go help hand out presents again":"All presents handed out today (come back tomorrow)"}</button>`;
+    :`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to Ban Doi Hom School":xmasReady(G)?"Go help hand out presents again":"Hand out gifts again"}</button>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
-  const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 Round up the fake Santas opens 25 Dec</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 Round up the fake Santas · Fight ${L.grun.k+1}/9 (continue)`:"🎅 Round up the fake Santas · Tha Phae Gate"}</button>`}
+  const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 Fake Santa round-up · get the gifts to “${XMAS_TIERS[2].n}” first</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 Round up the fake Santas · Fight ${L.grun.k+1}/9 (continue)`:"🎅 Round up the fake Santas · Tha Phae Gate"}</button>`}
     <button class="btn gold" data-act="xtumopen" ${xtumReady(G)?"":"disabled"}>${xtumReady(G)?`🦌 Catch ${xthief(L).name}`:"Reindeer caught today (come back tomorrow)"}</button></div>`:"";
   return `${L.runs?`<p class="meta center">Best score <b class="goldt num">${L.best}</b>${T?` · ${T.n}`:""}</p>`:""}${play}${ex}
    ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">Watch the opening again</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.tier>=3?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 See the lights in town</button>`:""}</div>`:""}`;}
@@ -17631,8 +17633,39 @@ const XMAS_WALK={kati:[["happy","I've never come to see the Christmas lights in 
   prod_B:[["happy","I counted two hundred and ten people smiling on this street"],["flustered","…Two hundred and eleven. I forgot to count myself"]],
   pailin:[["happy","I didn't open my tablet once today. First time all year"],["flustered","Today's data, I'll just remember myself"]]};
 const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]&&(G.F[id].met||inCamp(G,id))), /* v1.91.303 (Man): only girls you have met walk with you (and cheer in the gift game) */...(xmasBy(G)?["prod_B"]:[]),...(xmasPl(G)?["pailin"]:[])];
-function xmasWalkScene(id){return [XN("That evening the streets of Chiang Mai are lit from end to end, and a cold wind blows down from the mountains","xmas_lights"),
-  ...XMAS_WALK[id].map(([f,t])=>({n:id,f,l:"xmas",t}))];}
+/* v1.91.319 (Man): "after the walk, what then? so little story, and it drops you on the home screen" — each walk is now a short scene with a choice of where to go (everyone has a favourite spot), the first walk with each girl gives closeness + ✦30, walking with everyone gives a free Christmas pull, and the walk ends back on the event page */
+const XW_SPOTS=[["tree","🎄 The giant Christmas tree outside the mall"],["cocoa","☕ The hot cocoa stall by the moat"],["bridge","🌉 Nawarat Bridge, lights on the Ping"]];
+const XW_FAV={kati:"cocoa",mali:"tree",rin:"bridge",ploy:"bridge",fah:"cocoa",prod_B:"tree",pailin:"bridge"};
+const XW_RE={
+ kati:{tree:[["happy","It's as tall as two camp roofs! Let me stand here a moment. I want to remember it."]],
+  cocoa:[["happy","So warm… I hardly ever just sit like this. Normally I'd be running laps round the camp by now."],["flustered","Can we sit a little longer tonight, manager?"]],
+  bridge:[["happy","The lights on the Ping look like golden skipping ropes… I'm thinking about training again. Sorry."]]},
+ mali:{tree:[["happy","Take Mali's picture~ This angle, bend your knees a bit… oh no, the manager cut Mali's head off again!"],["flustered","…but this blurry one is Mali's favourite."]],
+  cocoa:[["happy","Cocoa with five marshmallows~ Mali counted. The manager's got four — not fair!"]],
+  bridge:[["flustered","The river wind is so cold… can Mali walk a little closer~? Just to block the wind."]]},
+ rin:{tree:[["happy","The baubles come in three colours. Twelve more red than gold… I like that they're uneven."]],
+  cocoa:[["happy","Sixty-five baht a cup. Three times the cost price… I'm ordering a second one anyway."]],
+  bridge:[["happy","The lights on the bridge and the lights in the water come out exactly even. I like things balanced like that."],["flustered","…Two of us standing here. Two of us in the water too."]]},
+ ploy:{tree:[["happy","Too many people taking photos. This corner is fine… I can only see half the tree, but I can see all of you."]],
+  cocoa:[["happy","I don't do sweet… that cup's yours. Just one sip."]],
+  bridge:[["happy","Quiet here. Just the water."],["flustered","In Korat I used to sit by the Lam Takhong… this feels the same, except someone is sitting next to me."]]},
+ fah:{tree:[["happy","Fah's climbing up to touch the star on top! …Kidding. The guard is looking. Go, go!"]],
+  cocoa:[["happy","Hot! Hot! But so good! Fah wants the biggest cup — manager's paying!"],["flustered","…Cold hands? You can hold the cup with me. Fah's not being nice, the cup's just big."]],
+  bridge:[["pout","River wind! It's even colder! Why did you bring me here!"]]},
+ prod_B:{tree:[["happy","The lights on this tree blink every seven seconds. I've counted thirty rounds."],["flustered","…I usually count because I can't settle. Tonight I'm counting because I don't want it to end."]],
+  cocoa:[["happy","Grandma puts a pinch of salt in her cocoa every New Year. This place doesn't… but drinking it with you, it's just as good."]],
+  bridge:[["happy","The bridge rail has forty-eight posts. I'll count them on the way back too, if you're not in a hurry."]]},
+ pailin:{tree:[["happy","About twelve metres tall. That's by eye, not measured… tonight I'm going on feeling."]],
+  cocoa:[["happy","Ploy likes it unsweetened. I like it as sweet as it gets. Don't tell anyone."]],
+  bridge:[["happy","The Ping is flowing slower than usual tonight. Or maybe I'm the one walking slower."],["flustered","You don't have to answer. I already know."]]}};
+const XW_DUST=30,XW_BOND=4,XW_FAVB=3;
+function xmasWalkScene(id){const L=xmasOf(G),first=!(L&&L.walk[id]),W=XMAS_WALK[id],nm=G.F[id]?G.F[id].name:"";
+  const pick=sp=>({t:XW_SPOTS.find(x=>x[0]===sp)[1],fx:G=>{const L=xmasOf(G);if(!L)return;const fav=XW_FAV[id]===sp;if(first){add(G,id,"bond",XW_BOND+(fav?XW_FAVB:0));G.dust=(G.dust||0)+XW_DUST;}else if(fav&&!(L.wfav||{})[id]){L.wfav=L.wfav||{};L.wfav[id]=1;add(G,id,"bond",XW_FAVB);}L.walk[id]=1;save();},
+    then:[...XW_RE[id][sp].map(([f,t])=>({n:id,f,l:"xmas",t})),{n:id,f:W[1][0],l:"xmas",t:W[1][1]},
+      ...(XW_FAV[id]===sp?[{n:"nar",t:"Looks like this is a favourite spot of "+nm}]:[]),
+      ...(first?[{n:"nar",t:"Bond with "+nm+" went up · ✦ "+XW_DUST}]:[])]});
+  return [XN("That evening the streets of Chiang Mai are lit from end to end, and a cold wind blows down from the mountains","xmas_lights"),{n:id,f:W[0][0],l:"xmas",t:W[0][1]},
+    {n:"nar",t:"Where will you take "+nm+"?"},{choice:XW_SPOTS.map(([k])=>pick(k))}];}
 const xmasTaniScene=()=>[XN("Late at night, a red Santa hat sits on the shrine by the banana grove. Nobody remembers putting it there","night"),
   XNPC("Nang Tani","I could hear the children singing all the way out here… Next year, could I have a card too? Nobody has ever written me a letter asking for anything","tani_xmas"),
   XN("The next morning every banana by the shrine ripens at once")];
@@ -17686,18 +17719,19 @@ const XG={st:null,
      <div class="xmg-boxes n${K?K.boxes.length:0}">${K?K.boxes.map((b,i)=>`<button data-xg="${i}" aria-label="${XG_ITEMS[b][1]}"><span class="xmg-bow"></span><span class="xmg-ic">${XG_ITEMS[b][0]}</span></button>`).join(""):""}</div>`;}};
 
 /* ---------- flow ---------- */
-function xmasRun(){const L=xmasOf(G);if(!L||!xmasReady(G))return;UI.modal=null;
+function xmasRun(){const L=xmasOf(G);if(!L||!xmasCan(G))return;UI.modal=null;
   const go=()=>XG.start(S=>xmasResult(S));
   if(!L.intro)xmasOpening(()=>{L.intro=1;save();go();});
   else playScene(xmasAgain(),go,{bg:"xmas_school",look:"casual"});}
 function xmasResult(S){const L=xmasOf(G);if(!L)return;const k=xmasTierOf(S.score);
   if(!k){render();toast("Not every kid got a present. Try again — this round doesn't count");return;}
-  L.runs++;L.day=todayStr();L.best=Math.max(L.best,S.score);xpAdd(G,Math.min(300,Math.floor(S.score/10)),"Hand out presents");const was=L.tier;let dust=0;const msg=[];
+  const gw=xgangOpen(),fresh=L.day!==todayStr();if(fresh)L.gdays=xgDays(L)+1;L.runs++;L.day=todayStr();L.best=Math.max(L.best,S.score);if(fresh)xpAdd(G,Math.min(300,Math.floor(S.score/10)),"Hand out presents");const was=L.tier;let dust=0;const msg=[];
   if(k>was){for(let i=was;i<k;i++)dust+=XMAS_TIERS[i].dust;L.tier=k;if(k>=2&&!L.dress){L.dress=1;L.dressNew=1;msg.push("Christmas outfits");}
     if(k>=3&&was<3){G.xmasFree=(G.xmasFree||0)+1;msg.push("1 free Christmas box pull");}}
-  else dust=XMAS_TIERS[k-1].re;
+  else dust=fresh?XMAS_TIERS[k-1].re:0;
+  if(!gw&&xgangOpen())msg.push("🎅 The fake Santa round-up is open!");
   G.dust=(G.dust||0)+dust;save();
-  const tail0=()=>{toast(`Stardust +✦ ${dust}${msg.length?" · "+msg.join(" · "):""}`);
+  const tail0=()=>{toast(dust||msg.length?`${dust?`Stardust +✦ ${dust}`:""}${msg.length?(dust?" · ":"")+msg.join(" · "):""}`:`Score ${S.score} · Best ${L.best}`);
     if(xmasTani(G)&&!L.tani){L.tani=1;save();playScene(xmasTaniScene(),()=>render(),{bg:"night",look:"xmas"});return;}
     if(L.dressNew){L.dressNew=0;save();UI.modal={type:"xdress",next:k>=3};render();return;}
     if(k>=3){UI.modal={type:"xmaswalk"};}render();};
@@ -17705,7 +17739,9 @@ function xmasResult(S){const L=xmasOf(G);if(!L)return;const k=xmasTierOf(S.score
   if(k>was){const steps=[];for(let i=Math.max(0,was);i<k;i++)steps.push(...XMAS_END[i]());playScene(steps,tail,{bg:"xmas_school",look:"casual"});}
   else playScene([XN(XMAS_SHORT[k-1],"xmas_school")],tail,{bg:"xmas_school",look:"casual"});}
 function xmasWalkHTML(){const L=xmasOf(G);if(!L)return "";const W=xmasWalkers(G);
-  return `<h2>🎄 See the Lights in Town</h2><p class="meta">Tonight the streets in town are lit up end to end. Who should you ask to come along?</p>
+  const left=W.filter(id=>!L.walk[id]).length;
+  return `<h2>🎄 A walk under the city lights</h2><p class="meta">Tonight every street in town is strung with lights. Who will you ask along?</p>
+   <ul class="xwrew"><li>💗 First walk with each girl: closeness up + ✦ ${XW_DUST}</li><li>📍 Everyone has a favourite spot — take her there for extra closeness</li><li>🎄 Walk with everyone: one free Christmas pull ${L.wall?" · got it ✓":left?` · ${left} fighters in camp`:""}</li></ul>
    <div class="xmw">${W.map(id=>`<button class="px" data-act="xmaswalk" data-v="${id}">${`<img src="${faceSrc(id,"happy","xmas")}" alt="">`}<b>${esc(G.F[id].name)}</b>${L.walk[id]?"<small class=\"meta\">Already walked</small>":""}</button>`).join("")}</div>`;}
 /* v1.91.318 (Man): unlocking the girls' Christmas outfits gets its own popup that says where to change them (a toast was easy to miss) */
 function xDressHTML(){const L=xmasOf(G);if(!L)return "";const ids=xmasWalkers(G).slice(0,7);
@@ -17721,7 +17757,9 @@ Object.assign(ACT,{
   xmasend:d=>{const k=+d.v;UI.modal=null;const steps=[];for(let i=0;i<k;i++)steps.push(...XMAS_END[i]());playScene(steps,()=>render(),{bg:"xmas_school",look:"casual"});},
   xmasparty:()=>{UI.modal=null;playScene(xmasParty(G),()=>render(),{bg:"camp_night",look:"xmas"});},
   xmaswalkopen:()=>{UI.modal={type:"xmaswalk"};render();},
-  xmaswalk:d=>{const L=xmasOf(G);if(!L||!XMAS_WALK[d.v]||!G.F[d.v])return;L.walk[d.v]=1;save();UI.modal=null;playScene(xmasWalkScene(d.v),()=>render(),{bg:"xmas_lights",look:"xmas"});}});
+  xmaswalk:d=>{const L=xmasOf(G);if(!L||!XMAS_WALK[d.v]||!G.F[d.v])return;UI.modal=null;playScene(xmasWalkScene(d.v),()=>{
+    if(!L.wall&&xmasWalkers(G).every(id=>L.walk[id])){L.wall=1;G.xmasFree=(G.xmasFree||0)+1;save();toast("🎄 You walked with everyone! One free Christmas pull");}
+    xopenHub();},{bg:"xmas_lights",look:"xmas"});}});
 
 /* ---------- the Christmas gacha machine (xg:1) — 20 Dec – 4 Jan, cards stay in the album for good ---------- */
 const XG_COST=30,XG_PITY=10,XG_HINT="From the Christmas box (festival only, 4 Dec – 4 Jan)";
@@ -17834,7 +17872,10 @@ function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div
    Both open once the school party is done (L.runs>0). The fake Santas: three bouts in a row from 25 Dec (once a real day),
    one girl per bout, lose and the night ends. Tum: one 2-round bout once a real day for the whole festival. No injuries (ev bouts). */
 const XMAS_GANG_FROM="2026-12-25";
-const xgangOpen=()=>evTest()||todayStr()>=XMAS_GANG_FROM;
+/* v1.91.319 (Man): the round-up opens after three days of handing out gifts (the 25th was too late — everyone is busy that day); the 25th still opens it for everyone */
+const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
+/* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก"); the 25th opens it for everyone */
+const xgangOpen=()=>evTest()||((xgL()||{}).tier||0)>=3||todayStr()>=XMAS_GANG_FROM;
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
 const xtumReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&L.tday!==todayStr();};
@@ -17864,7 +17905,7 @@ const xgTier=(sc,boss)=>{for(const T of XG_TIERS)if(sc>=T[2]&&(T[0]!=="gold"||bo
 const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it back right now!",mali:"What kind of Santa takes kids' money~? Mali'll deliver your present by elbow",
  rin:"No foundation registration number, no receipts. Three laws broken. Too late to run",ploy:"…That way's a dead end. Don't bother running",fah:"Running again?! Fah'll kick your beard off right here in the square!",
  prod_B:"I've counted what you collected: thirty-two thousand four hundred baht. I'm getting every baht back",pailin:"The data says real Santas don't wear motorbike helmets"};
-const XGANG_IN=[{n:"nar",bg:"xmas_gate",t:"The night of the 25th, the square at Tha Phae Gate is packed. Several Santas walk round with red donation boxes labelled \"Help the kids of Ban Doi Hom School\""},
+const XGANG_IN=[{n:"nar",bg:"xmas_gate",t:"Saturday night, the square at Tha Phae Gate is packed with people out to see the lights. Several Santas walk round with red donation boxes labelled \"Help the kids of Ban Doi Hom School\""},
  {n:"npc",who:"Auntie Taew",t:"Wait… Ban Doi Hom School? Teacher Nuch never mentioned anyone collecting for them"},
  {n:"rin",f:"pout",l:"xmas",t:"The middle Santa's hat bulges oddly. Under it is something round and hard… and gold"},
  {n:"nar",t:"That Santa turns and sees you, then quickly turns away, pulls his hat down over his eyes and whispers to the Santa beside him"},
@@ -18146,9 +18187,9 @@ function xmasNextHTML(L,on){if(!on||!L.runs)return "";const R=[];const T=XMAS_TI
   const W=(L.tier||0)>=3?xmasWalkers(G).filter(id=>!L.walk[id]):[];
   if(W.length)R.push(`<li>${"🌃 You can invite {n} for a walk under the lights".replace("{n}",W.map(id=>esc(G.F[id].name)).join(" · "))}<button class="btn sm gold xglow" data-act="xmaswalkopen">Invite</button></li>`);
   if((G.xmasFree||0)>0)R.push(`<li>${"🎄 {n} free Christmas pulls".replace("{n}",G.xmasFree)}<button class="btn sm gold xglow" data-act="gopen" data-v="xmas">Pull</button></li>`);
-  if(T&&!xmasReady(G))R.push(`<li>${"{n} more points to “{t}” · hand out gifts again tomorrow".replace("{n}",Math.max(0,T.min-(L.best||0))).replace("{t}",T.n)}</li>`);
-  if(!xgangOpen())R.push(`<li class="meta">🎅 Fake Santa round-up opens 25 Dec</li>`);
-  if(!R.some(x=>x.includes("xglow")))R.unshift(`<li>✅ All done for today · come back tomorrow to hand out gifts again and fill the joy meter</li>`);
+  if(T&&!xmasReady(G))R.push(`<li>${"{n} more points to “{t}” · play another round".replace("{n}",Math.max(0,T.min-(L.best||0))).replace("{t}",T.n)}<button class="btn sm primary xglow" data-act="evxmas">Hand out gifts</button></li>`);
+  if(!xgangOpen())R.push(`<li class="meta">🎅 The fake Santa round-up opens once the gifts reach “${XMAS_TIERS[2].n}”</li>`);
+  if(!R.some(x=>x.includes("xglow")))R.unshift(`<li>✅ Joy meter filled for today · come back tomorrow for the day's first round</li>`);
   return `<div class="px xhnext"><b>What's next</b><ul>${R.join("")}</ul></div>`;}
 function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";m.read=true;const on=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
   const pct=Math.min(100,best/top*100),nx=XMAS_TIERS[tier],dl=xmasDaysLeft();
@@ -18161,8 +18202,8 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";m.read=true;const on=x
   const card=(img,title,desc,st,stc,btn)=>`<div class="xhact"><div class="xhimg" style="background-image:url(${ASSET}${img});${/^npc_/.test(img)?"background-position:center 12%":""}"></div><div class="xhbody"><b>${title}</b><small>${desc}</small><span class="xhst ${stc}">${st}</span>${btn}</div></div>`;
   const gOpen=xgangOpen(),gRun=L.grun&&!L.grun.done,med=XG_TIERS.slice().reverse().map(T=>`<i class="xmed ${T[0]} ${(L.gtiers||{})[T[0]]?"got":""}" title="${T[1]}"></i>`).join("");
   const acts=on?`<div class="xhacts">
-    ${card("bg_xmas_school.webp","🎁 Hand Out Presents at the School","60-second mini-game · once a day · your best score sets the reward tier",xmasReady(G)?(L.runs?"Ready":"Start here"):"All handed out today",xmasReady(G)?"go":"done",`<button class="btn primary" data-act="evxmas" ${xmasReady(G)?"":"disabled"}>${!L.runs?"Go to Ban Doi Hom School":xmasReady(G)?"Hand out again":"back tomorrow"}</button>`)}
-    ${card("bg_xmas_gate.webp","🎅 Round Up the Fake Santas","9 fights back to back at Tha Phae Gate · win bronze, silver and gold medals",!L.runs?"Hand out presents first":!gOpen?"🔒 Opens 25 Dec":gRun?`Fighting ${L.grun.k+1}/9`:`Best ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"Continue":"Round up"}</button>`)}
+    ${card("bg_xmas_school.webp","🎁 Hand Out Presents at the School","60-second minigame · replay as often as you like · your best score sets the reward step · the first round of the day fills the joy meter",xmasReady(G)?(L.runs?"Ready":"Start here"):"Replay","go",`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to Ban Doi Hom School":"Hand out again"}</button>`)}
+    ${card("bg_xmas_gate.webp","🎅 Round Up the Fake Santas","9 fights back to back at Tha Phae Gate · win bronze, silver and gold medals",!L.runs?"Hand out presents first":!gOpen?`🔒 Reach “${XMAS_TIERS[2].n}” first`:gRun?`Fighting ${L.grun.k+1}/9`:`Best ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"Continue":"Round up"}</button>`)}
    </div>${xpGaugeHTML(L)}`:"";
   const own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length,all=xmasPool(G).length;
   const links=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${(G.xmasFree||0)>0?` · <b>free pulls ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button>${L.tier>=3&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 Walk under the lights</button>`:""}</div>`;
@@ -18211,7 +18252,7 @@ const XMAS_CODE="XMASMOE69";
 function xpopHTML(){const L=xmasOf(G),own=xmasPool(G).filter(k=>(G.cards||{})[k]).length;
   return `<div class="xpop"><img class="xpopimg" src="${ASSET+"xmas_pop.webp"}" alt="Christmas event poster: the Sirichai camp in Santa outfits">
    <h2>🎄 The Christmas event is here!</h2><p class="meta">Sirichai Camp's Santas · 4 Dec – 4 Jan</p>
-   <ul class="xpopl"><li>🎁 Help hand out presents at Ban Doi Hom School (once a day)</li><li>🦌 Catch the fake reindeer · 🎅 Round up the fake Santas (25 Dec)</li><li>🃏 Christmas card box: ${xmasPool(G).length} cards · a Santa hat for the manager</li></ul>
+   <ul class="xpopl"><li>🎁 Help hand out presents at Ban Doi Hom School (replayable)</li><li>🦌 Catch the fake reindeer · 🎅 Round up the fake Santas</li><li>🃏 Christmas card box: ${xmasPool(G).length} cards · a Santa hat for the manager</li></ul>
    <div class="xpcode"><small>Event code</small><b>${XMAS_CODE}</b></div>
    <div class="xpbtns">${L?`<button class="btn primary" data-act="xpopgo">Go to the event</button>`:`<button class="btn primary" data-act="xpopgo">Use the code and join</button>`}<button class="btn gold" data-act="xpopbox">🎄 See the Christmas box</button></div>
    <button class="btn ghost sm" data-act="closeModal">Later</button></div>`;}
