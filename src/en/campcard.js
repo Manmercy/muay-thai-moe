@@ -34,7 +34,7 @@ function campCardMount(){const im=document.getElementById("ccardimg");if(!im||ty
     if(JSON.stringify(ccOpt())+"|"+(G.week||0)!==key)campCardMount();}).catch(e=>{ccBusy=0;console.error(e);});}
 /* the camp scene, as the live camp would draw it with the chosen weather / line-up */
 function ccScene(o,W,H){return new Promise(res=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");let n=0;
-  const step=()=>{window.__campMood=o.mood;window.__campLineup=o.lineup?1:0;try{x.clearRect(0,0,W,H);for(let i=0;i<3;i++)drawCamp(x,G,61000+i*40);}finally{window.__campMood=null;window.__campLineup=0;}
+  const step=()=>{window.__campMood=o.mood;window.__campLineup=o.lineup?1:0;const xs=window.__xsl;window.__xsl=.52; /* v1.91.318 (Man): a night camp card during the Christmas event always catches Santa's sleigh mid-sky */try{x.clearRect(0,0,W,H);for(let i=0;i<3;i++)drawCamp(x,G,61000+i*40);}finally{window.__campMood=null;window.__campLineup=0;window.__xsl=xs;}
     if(c.__caOn||++n>40||(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp))res(c);else setTimeout(step,80);};step();});}
 const ccWaitImg=im=>new Promise(r=>{if(!im||(im.complete&&im.naturalWidth)||im.complete)return r();im.addEventListener("load",r,{once:true});im.addEventListener("error",r,{once:true});setTimeout(r,2500);});
 /* v1.92 (Man): the pill shows the relationship — heart level and the step on her ladder — not injuries */

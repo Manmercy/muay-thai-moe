@@ -176,12 +176,13 @@ function xmasRun(){const L=xmasOf(G);if(!L||!xmasReady(G))return;UI.modal=null;
 function xmasResult(S){const L=xmasOf(G);if(!L)return;const k=xmasTierOf(S.score);
   if(!k){render();toast("ยังแจกไม่ครบ ลองใหม่ได้เลย รอบนี้ไม่นับ");return;}
   L.runs++;L.day=todayStr();L.best=Math.max(L.best,S.score);xpAdd(G,Math.min(300,Math.floor(S.score/10)),"แจกของขวัญ");const was=L.tier;let dust=0;const msg=[];
-  if(k>was){for(let i=was;i<k;i++)dust+=XMAS_TIERS[i].dust;L.tier=k;if(k>=2&&!L.dress){L.dress=1;msg.push("ชุดคริสต์มาส (ดูได้ในหน้าโปรไฟล์)");}
+  if(k>was){for(let i=was;i<k;i++)dust+=XMAS_TIERS[i].dust;L.tier=k;if(k>=2&&!L.dress){L.dress=1;L.dressNew=1;msg.push("ชุดคริสต์มาส");}
     if(k>=3&&was<3){G.xmasFree=(G.xmasFree||0)+1;msg.push("สุ่มตู้คริสต์มาสฟรี 1 ครั้ง");}}
   else dust=XMAS_TIERS[k-1].re;
   G.dust=(G.dust||0)+dust;save();
   const tail0=()=>{toast(`ได้เศษดาว ✦ ${dust}${msg.length?" · "+msg.join(" · "):""}`);
     if(xmasTani(G)&&!L.tani){L.tani=1;save();playScene(xmasTaniScene(),()=>render(),{bg:"night",look:"xmas"});return;}
+    if(L.dressNew){L.dressNew=0;save();UI.modal={type:"xdress",next:k>=3};render();return;}
     if(k>=3){UI.modal={type:"xmaswalk"};}render();};
   const tail=()=>{if(!L.party){L.party=1;save();playScene(xmasParty(G),tail0,{bg:"camp_night",look:"xmas"});}else tail0();};
   if(k>was){const steps=[];for(let i=Math.max(0,was);i<k;i++)steps.push(...XMAS_END[i]());playScene(steps,tail,{bg:"xmas_school",look:"casual"});}
@@ -189,8 +190,16 @@ function xmasResult(S){const L=xmasOf(G);if(!L)return;const k=xmasTierOf(S.score
 function xmasWalkHTML(){const L=xmasOf(G);if(!L)return "";const W=xmasWalkers(G);
   return `<h2>🎄 เดินดูไฟในเมือง</h2><p class="meta">ค่ำนี้ถนนในตัวเมืองประดับไฟทั้งสาย ชวนใครไปเดินด้วยดี?</p>
    <div class="xmw">${W.map(id=>`<button class="px" data-act="xmaswalk" data-v="${id}">${`<img src="${faceSrc(id,"happy","xmas")}" alt="">`}<b>${esc(G.F[id].name)}</b>${L.walk[id]?'<small class="meta">เดินด้วยแล้ว</small>':""}</button>`).join("")}</div>`;}
+/* v1.91.318 (Man): unlocking the girls' Christmas outfits gets its own popup that says where to change them (a toast was easy to miss) */
+function xDressHTML(){const L=xmasOf(G);if(!L)return "";const ids=xmasWalkers(G).slice(0,7);
+  const go=ids.find(id=>G.F[id].camp==="player")||ids[0];
+  return `<h2>🎄 ได้ชุดคริสต์มาสของสาว ๆ แล้ว!</h2><div class="xdr">${ids.map(id=>`<img src="${faceSrc(id,"happy","xmas")}" alt="${esc(G.F[id].name)}">`).join("")}</div>
+   <p>เปลี่ยนชุดได้ที่ <b>ตัวละคร › แตะที่สาว ๆ › ปุ่ม “คริสต์มาส”</b> ใต้รูป</p><p class="meta">ชุดที่เลือกจะขึ้นบนการ์ดในหน้าตัวละครด้วย · ในฉากปาร์ตี้และเดินดูไฟ ทุกคนใส่ชุดคริสต์มาสเอง</p>
+   <div class="row"><button class="btn primary" data-act="xdressgo" data-v="${go}">ไปเปลี่ยนชุดเลย</button><button class="btn" data-act="xdressok">ไว้ทีหลัง</button></div>`;}
 Object.assign(ACT,{
   evxmas:()=>xmasRun(),
+  xdressgo:d=>{const id=d.v;UI.tab="people";ACT.fighter({id});ACT.plook({v:"xmas"});},
+  xdressok:()=>{const nx=UI.modal&&UI.modal.next;UI.modal=nx?{type:"xmaswalk"}:null;render();},
   xmasintro:()=>{UI.modal=null;xmasOpening(()=>render());},
   xmasend:d=>{const k=+d.v;UI.modal=null;const steps=[];for(let i=0;i<k;i++)steps.push(...XMAS_END[i]());playScene(steps,()=>render(),{bg:"xmas_school",look:"casual"});},
   xmasparty:()=>{UI.modal=null;playScene(xmasParty(G),()=>render(),{bg:"camp_night",look:"xmas"});},
@@ -417,7 +426,7 @@ const XTUM={name:"ไอ้ตุ่ม กวางเรนเดียร์"
   ["ไอ้ตุ่มมาในชุดกวางที่ซักแล้ว หอมกลิ่นน้ำยาปรับผ้านุ่ม","ป้าแต๋วจ้างข้าล้างจาน ข้าก็ล้าง! แต่ล้างเสร็จแล้วกะว่าจะเอาถุงไปด้วย!"]],
  win:[{n:"nar",bg:"camp_night",t:"ไอ้ตุ่มล้มก้นจ้ำเบ้า เขากวางเอียงไปข้างหนึ่ง ถุงของขวัญกลิ้งคืนมา"},
   {n:"npc",who:"ไอ้ตุ่ม กวางเรนเดียร์",img:"thief_xmas",t:"…ข้าแค่อยากได้ของขวัญบ้าง ไม่เคยมีใครให้ข้าเลยสักปี"},
-  {n:"npc",who:"ป้าแต๋ว",t:"เอ้า! งั้นเอาหมูกระทะไปจานนึง แล้วไปหางานทำซะ! พรุ่งนี้มาช่วยป้าล้างจานที่ร้าน"}],
+  {n:"npc",who:"ป้าแต๋ว",t:"เอ้า! งั้นคืนนี้มานั่งล้อมวงหมูกระทะกับพวกเราก่อน พรุ่งนี้มาช่วยป้าล้างจานที่ร้าน แล้วหางานทำเป็นหลักเป็นแหล่งซะ!"}],
  lose:[{n:"nar",bg:"camp_night",t:"ไอ้ตุ่มกระโดดข้ามรั้ว ถุงขาดกลางทาง ของขวัญร่วงกระจายตามซอย"},
   {n:"npc",who:"ไอ้ตุ่ม กวางเรนเดียร์",img:"thief_xmas",t:"เฮ้ย! ของข้า!! …พรุ่งนี้มาใหม่!"},{n:"npc",who:"ป้าแต๋ว",t:"เก็บคืนมาได้เกือบครบแล้วลูก ไม่เป็นไร"}]};
 const XTUY={name:"ไอ้ตุ๋ย กวางเรนเดียร์",img:"thief2_xmas",sprite:"thief2_xmas",

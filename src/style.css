@@ -3597,4 +3597,9 @@ html.vnopen #xsnow{display:none}
 
 /* v1.91.304 what's-next list on the Christmas hub */
 .xhnext{margin:10px 0;padding:10px 12px}.xhnext>b{display:block;margin-bottom:6px;color:var(--gold)}.xhnext ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.xhnext li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;line-height:1.35}.xhnext li .btn{flex:none}
-.xglow{animation:readyglow 1.2s steps(2) infinite}
+.xglow{animation:xglow 1.6s ease-in-out infinite} /* v1.91.318 (Man): a soft pulse instead of an on/off blink */
+@keyframes xglow{0%,100%{box-shadow:0 0 0 0 rgba(255,214,90,0);filter:none}50%{box-shadow:0 0 10px 2px rgba(255,214,90,.75);filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.xglow{animation:none}}
+
+/* v1.91.318 Christmas outfit popup */
+.xdr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px}.xdr img{width:64px;height:64px;border:2px solid #c8283c;background:#2a1830;image-rendering:auto;object-fit:cover}
