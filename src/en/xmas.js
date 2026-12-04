@@ -113,7 +113,7 @@ const XMAS_WALK={kati:[["happy","I've never come to see the Christmas lights in 
   fah:[["pout","It's freezing! Why doesn't the Santa outfit have long sleeves!"],["flustered","…Then I'm borrowing your arm instead of a sleeve. No complaints"]],
   prod_B:[["happy","I counted two hundred and ten people smiling on this street"],["flustered","…Two hundred and eleven. I forgot to count myself"]],
   pailin:[["happy","I didn't open my tablet once today. First time all year"],["flustered","Today's data, I'll just remember myself"]]};
-const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]),...(xmasBy(G)?["prod_B"]:[]),...(xmasPl(G)?["pailin"]:[])];
+const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]&&(G.F[id].met||inCamp(G,id))), /* v1.91.303 (Man): only girls you have met walk with you (and cheer in the gift game) */...(xmasBy(G)?["prod_B"]:[]),...(xmasPl(G)?["pailin"]:[])];
 function xmasWalkScene(id){return [XN("That evening the streets of Chiang Mai are lit from end to end, and a cold wind blows down from the mountains","xmas_lights"),
   ...XMAS_WALK[id].map(([f,t])=>({n:id,f,l:"xmas",t}))];}
 const xmasTaniScene=()=>[XN("Late at night, a red Santa hat sits on the shrine by the banana grove. Nobody remembers putting it there","night"),

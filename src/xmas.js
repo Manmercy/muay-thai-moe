@@ -113,7 +113,7 @@ const XMAS_WALK={kati:[["happy","หนูยังไม่เคยมาด�
   fah:[["pout","เย็นจะตาย! ทำไมชุดซานต้าไม่มีแขนยาว!"],["flustered","…งั้นขอยืมแขนคุณแทนแขนเสื้อ ห้ามบ่น"]],
   prod_B:[["happy","ฉันนับคนที่ยิ้มบนถนนเส้นนี้ได้สองร้อยสิบคน"],["flustered","…สองร้อยสิบเอ็ด ฉันลืมนับตัวเอง"]],
   pailin:[["happy","วันนี้ฉันไม่ได้เปิดแท็บเล็ตเลยค่ะ ครั้งแรกในรอบปี"],["flustered","ข้อมูลของวันนี้ ฉันจะจำเอาเองนะคะ"]]};
-const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]),...(xmasBy(G)?["prod_B"]:[]),...(xmasPl(G)?["pailin"]:[])];
+const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]&&(G.F[id].met||inCamp(G,id))), /* v1.91.303 (Man): only girls you have met walk with you (and cheer in the gift game) */...(xmasBy(G)?["prod_B"]:[]),...(xmasPl(G)?["pailin"]:[])];
 function xmasWalkScene(id){return [XN("ค่ำวันนั้น ถนนในตัวเมืองเชียงใหม่ประดับไฟทั้งสาย ลมหนาวพัดมาจากดอย","xmas_lights"),
   ...XMAS_WALK[id].map(([f,t])=>({n:id,f,l:"xmas",t}))];}
 const xmasTaniScene=()=>[XN("กลางดึก ที่ศาลข้างกอกล้วย มีหมวกซานต้าสีแดงวางอยู่บนศาล ไม่มีใครจำได้ว่าเอามาวาง","night"),
