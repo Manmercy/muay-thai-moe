@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.321";
+const VERSION="1.91.322";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -270,16 +270,17 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   if(typeof newsSync==="function")newsSync();
 }
 // v1.12.1 spotlight intro: dim the screen and teach one part of it at a time
+/* v1.91.322 (Man: new players met a 9-step tour all at once) — the first-day tour is three steps; each tab explains itself the first time it is opened (TAB_TIP) */
 const SPOT=[
-  {sel:".hud .stats",t:"These are your <b>cash</b> and <b>fame</b>. Run out of cash and the camp closes! A flashing ⚠ means money is about to run out"},
-  {sel:".hud .wk",t:"A season has <b>52 weeks</b>. First goal: reach the <b>subdistrict top 4</b> by week 20"},
-  {sel:".campact",t:"Choose one <b>camp activity</b> per week. A <b>special class</b> earns money; if you don't want to spend, choose <b>camp day off</b>"},
-  {sel:".fgrid",t:"<b>Fighter cards</b>: tap to see stats, skills and relationships. The green bar is <b>readiness</b>, the orange bar is <b>fatigue</b>"},
-  {sel:'.tabs [data-v="train"]',t:"<b>Train</b>: set the training program. Over <b>50</b> fatigue, rest and recover"},
-  {sel:'.tabs [data-v="fights"]',t:"<b>Fights</b>: accept fight offers. <b>Scout tapes</b> first to know what <b>counter-training</b> to do"},
-  {sel:'.tabs [data-v="people"]',t:"<b>Characters</b>: use free time to take fighters out. The <b>closer</b> you are, the harder they fight"},
-  {sel:'.tabs [data-v="camp"]',t:"<b>Camp</b>: finances, hire coaches, upgrade the camp, sign new fighters"},
-  {sel:".endweek",t:"When you're done, press <b>End week</b>. Let's go!"}];
+  {sel:".hud .stats",t:"This is your <b>cash</b> and <b>fame</b>. If the cash runs out, the camp closes! First goal: reach the <b>sub-district top 4</b> by week 20."},
+  {sel:".guide",t:"Work through <b>Kru Daeng</b>'s list one item at a time. Each tab explains itself the first time you open it."},
+  {sel:".endweek",t:"When you're done, press <b>End week</b>. A <b>temple-fair show bout</b> is waiting this first week. Let's go!"}];
+const TAB_TIP={train:"<b>Train</b> Pick a training program and confirm it. Over <b>50</b> fatigue, let her recover.",
+  fights:"<b>Fights</b> Take fight offers here. <b>Watch tape</b> on the opponent first to know what to train against.",
+  people:"<b>Characters</b>: use free time to take fighters out. The <b>closer</b> you are, the harder they fight",
+  camp:"<b>Camp</b>: finances, hire coaches, upgrade the camp, sign new fighters"};
+function tabTipHTML(k){if(!G||(G.season||1)>1||!TAB_TIP[k]||(G.seen&&G.seen["tt_"+k]))return "";
+  return `<div class="ctip tabtip"><img src="${faceSrc("coach")}" alt=""><span>${TAB_TIP[k]}</span><button class="xbtn" data-act="ttclose" data-v="${k}" aria-label="Close">✕</button></div>`;}
 function spotPaint(){document.querySelectorAll(".spot-ov").forEach(e=>e.remove());if(UI.spot==null||!G||UI.scene||UI.fight||UI.modal||!document.querySelector(".hud"))return;
   const st=SPOT[UI.spot];if(!st){UI.spot=null;G.seen.spot=true;save();return;}const el=document.querySelector(st.sel);if(!el){UI.spot++;spotPaint();return;}
   const main=document.querySelector("main");if(main&&main.contains(el)){const r0=el.getBoundingClientRect(),m0=main.getBoundingClientRect();if(r0.bottom>innerHeight-150||r0.top<m0.top)main.scrollTop+=r0.top-m0.top-60;}
@@ -464,6 +465,8 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
   return `<div class="px rinnote"><img src="${faceSrc("rin","happy")}" alt=""><span><b>Rin's report</b>${t}</span></div>`;}
 function hubHTML(){
   const dots={fights:G.offers.some(o=>!G.bookings.some(b=>b.a===o.a))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id]))),home:!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f))};
+  /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
+  if((G.season||1)===1&&G.week<=2){const nx=["train","fights","home","people"].find(k=>dots[k]);for(const k in dots)dots[k]=k===nx;}
   return `<header class="hud"><div class="hud-in">
     <div class="brand">MUAY THAI <b>MOE</b></div>
     <div class="wk"><strong class="num">Week ${Math.min(G.week,52)}<small> / Year ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
@@ -472,7 +475,7 @@ function hubHTML(){
     <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek">${weekTodo().length?`End week ▸ <small>(${weekTodo().length} left)</small>`:"Ready · End week ▸"}</button>
   </div>
   <nav class="tabs" aria-label="Menu">${TABS.map(([k,t])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${TABS.findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav></header>
-  <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · Week ${Math.min(G.week,52)}</h1>${({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
+  <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · Week ${Math.min(G.week,52)}</h1>${tabTipHTML(UI.tab)}${({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
 
 const DONE_LINES=["Everything's handled this week. Go ahead and end the week","All done. Go grab some sticky rice and grilled pork, then end the week","Everything's ready, Coach has nothing to nitpick. End the week","Work done, training done, plans done. Let's end the week"];
 const pickDone=()=>DONE_LINES[G.week%DONE_LINES.length];
@@ -872,8 +875,8 @@ function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(o.name)}</div><div class="bk-tags"><span class="pill ${b.week===G.week?"red":"gold"}">${b.week===G.week?"This week":`${b.week-G.week} wk`}</span>${(()=>{const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate);return `<span class="pill dtag ${v.c}">${v.t}</span>`;})()}</div></div>
        <div class="meta bk-meta">Week ${b.week} · ${(b.title||(b.tierName||TIER[b.tier].name))} · ${b.rounds} rounds</div>${flavorHTML(b)}${b.win?`<div class="ostats bk-stats"><span><small>Purse</small><b>${fmt(b.lose)}</b></span><span><small>If you win</small><b class="goldt">+${fmt(b.win-b.lose)}</b></span></div>`:""}<div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ Plan: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">Set fight plan</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ Rin analyzed":"✓ Scouted"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
    ${dmCardHTML()}<section class="px card"><div class="card-h"><h3>This week's offers</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">Review the loss</button>`:`<span class="legend"><i class="dot green"></i>Weaker <i class="dot gold"></i>Even <i class="dot red"></i>Stronger</span>`}</div><div class="list">${
-     [...G.offers].sort((x,y)=>(y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
-       const sp=o.xlp?["rv",o.b==="pailin"?"Pailin's challenge to prove it":"Baiyok's challenge to prove it"]:o.by?["rv","Baiyok's rematch letter"]:o.pc?["rv","Challenge letter from Petcha"]:o.rv?["rv","Grudge match · the whole province is watching"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"Wild bout · Human vs fighting rooster":"Wild bout · Bull wrestling, Muay Thai edition"]:o.tier==="special"?["sp","Special cross-division bout"]:o.hard?["hard","Punch up · purse ×1.5"]:o.fair?["fair",o.cross?"Temple fair · cross-division star!":"Temple fair bout · not ranked"]:null;
+     [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
+       const sp=o.first?["rv","Temple-fair show bout · fights this weekend"]:o.xlp?["rv",o.b==="pailin"?"Pailin's challenge to prove it":"Baiyok's challenge to prove it"]:o.by?["rv","Baiyok's rematch letter"]:o.pc?["rv","Challenge letter from Petcha"]:o.rv?["rv","Grudge match · the whole province is watching"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"Wild bout · Human vs fighting rooster":"Wild bout · Bull wrestling, Muay Thai edition"]:o.tier==="special"?["sp","Special cross-division bout"]:o.hard?["hard","Punch up · purse ×1.5"]:o.fair?["fair",o.cross?"Temple fair · cross-division star!":"Temple fair bout · not ranked"]:null;
        return `<div class="item offer ${v.c} ${sp?"spx "+sp[0]:""}">${sp?`<span class="ribbon">${sp[1]}</span>`:""}<button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="Decline this offer">✕</button><div class="ohead"><span class="vdot ${v.c}" aria-label="${v.t}"></span>${faceImg(op,"sm")}<div class="t">${esc(me.name)} vs ${esc(op.name)} ${tierChip(op,1)}</div></div>
        <div class="meta ometa">Week ${o.week} · ${(o.tierName||TIER[o.tier].name)}${o.beast?" · off the record":""}${o.fair?" · not ranked · purse paid by mail":""}${o.tier==="lab"?" · Unranked bout":""} · ${styleOf(op.a)}${op.camp==="rival"?op.lab?" · Vector Gym, Bangkok":op.indie?" · Independent":" · Golden Tiger":""}${personaOf(op)?` · ${personaOf(op).tag}`:""}</div>${h2hText(op)?`<div class="meta goldt">${h2hText(op)}</div>`:""}
        <div class="ostats"><span><small>Purse</small><b>${fmt(o.lose)}</b></span><span><small>If you win</small><b class="goldt">+${fmt(o.win-o.lose)}</b></span><span><small>Opponent</small><b class="${v.c}t vchip">${v.t}</b></span></div>${effGap(G,me,op)>.4?`<div class="onote goldt">★ Win for bonus points/fame</div>`:effGap(G,me,op)<-.6?`<div class="onote mutt">Beating a weaker fighter earns little fame</div>`:""}${flavorHTML(o)}
@@ -1365,14 +1368,17 @@ function reportHTML(){const r=G.lastReport;const ann=[];
     const m=(r.move&&r.move[d]&&r.move[d][id])||0;ann.push({f,pos,m,d});}
   ann.sort((a,b)=>(b.f.camp==="player")-(a.f.camp==="player"));
   const cut=r.stage==="local"?4:r.stage==="district"?4:0;
+  /* v1.91.322 (Man: new players quit after the first weekly report — red "out of zone" and money going down read as losing) — the first weeks of a new camp read as a start, not a verdict */
+  const early=(G.season||1)===1&&r.stage==="local"&&r.week<=6;
+  const coachEarly=early&&r.week<=3?`<div class="ctip wkcoach"><img src="${faceSrc("coach")}" alt=""><span><b>Coach Daeng:</b> ${r.week===1?"Stats creep up a little in the first week, that's normal. Once you start winning fights, ranking points and money follow.":r.week===2?"The camp is just finding its feet, so costs beat income for now. The real money comes from fight purses and special classes.":`Still ${20-r.week} weeks until the sub-district cut. Win three or four fights and you're in the top four.`}</span></div>`:"";
   const tu=(r.tierUp||[]).filter(x=>G.F[x.id]),hu=(r.heartUp||[]).filter(x=>G.F[x.id]);
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>Training MVP of the week</small><b>${esc(G.F[mvp.x.id].name)}</b><em>Stats total +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>Week ${r.week}</h2>${hi}<p class="goal">${goalText()}</p>
+  return `<h2>Week ${r.week}</h2>${hi}${coachEarly}<p class="goal">${goalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>Bond with <b>${esc(G.F[x.id].name)}</b> rose to <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"moved up to":"dropped to"} <b>${tierIc(b)} ${b.n}</b><small class="meta">from ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
-   ${ann.length&&cut?`<div class="announce"><div class="ann-h">Rankings · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">Div ${a.d}</span><span class="rk">Rank ${a.pos}</span>${moveIcon(a.m)}${cut?`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"In the qualifying zone":"Outside the zone"}</span>`:""}</div>`).join("")}</div>`:""}
+   ${ann.length&&cut?`<div class="announce"><div class="ann-h">Rankings · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">Div ${a.d}</span><span class="rk">Rank ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">${Math.max(1,20-r.week)} wks to the cut</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"In the qualifying zone":"Outside the zone"}</span>`):""}</div>`).join("")}</div>`:""}
    ${r.prog?`<details class="prog"><summary class="ann-h">4-week progress chart (tap to view)</summary><div class="progrow">${r.prog.filter(p=>G.F[p.id]).map(p=>{const f=G.F[p.id];const sum=Object.keys(p.before).reduce((s,k)=>s+(f.a[k]-p.before[k]),0);
      return `<div class="pcell">${radarSVG(f,150,p.before)}<b>${esc(f.name)}</b><span class="meta">Overall ${sum>=0?"+":""}${sum.toFixed(1)}</span></div>`;}).join("")}</div></details>`:""}
    ${rgReportLine()}${clReportLine()}${frnReportLine()}
@@ -2565,7 +2571,8 @@ const ACT={
   askdel:()=>{UI.confirmDel=true;render();},
   delsave:()=>{clearSave();UI.confirmDel=false;UI.modal=null;G=null;UI.title="menu";render();},
   trsel:d=>{UI.trSel=d.v;render();},
-  tab:d=>{UI.tab=d.v;UI.campMenu=false;if(d.sub)UI.csub=d.sub;if(G&&(d.v==="train"||d.v==="fights")){G.tut=G.tut||{};G.tut[d.v]=true;}UI.resetScroll=true;render();window.scrollTo(0,0);},
+  ttclose:d=>{G.seen["tt_"+d.v]=true;save();render();},
+  tab:d=>{if(G&&UI.tab!==d.v&&TAB_TIP[UI.tab]&&(G.season||1)===1)G.seen["tt_"+UI.tab]=true; /* v1.91.322: a tab's first-visit tip goes once you move on */UI.tab=d.v;UI.campMenu=false;if(d.sub)UI.csub=d.sub;if(G&&(d.v==="train"||d.v==="fights")){G.tut=G.tut||{};G.tut[d.v]=true;}UI.resetScroll=true;render();window.scrollTo(0,0);},
   endweek:()=>{if(G.dm&&!G.dm.done&&G.dm.wk===G.week){toast("The Death Match isn't over yet. Finish it first");UI.modal={type:"dm"};render();return;}const todo=weekTodo();
     if(todo.length&&!UI.skipWarn&&SETTINGS.askEnd!==false){UI.modal={type:"endwarn",todo};render();return;}UI.skipWarn=false;endWeek();},
   endgo:()=>{UI.modal=null;UI.skipWarn=true;ACT.endweek();},

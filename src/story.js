@@ -147,7 +147,7 @@ const EVENTS=[
      {n:"kati",f:"flustered",t:"…ไม่เคยมีใครถามแบบนี้เลยค่ะ"},
      {n:"kati",f:"happy",t:"หนูอยากให้คนเห็นว่าผู้หญิงจากค่ายเก่า ๆ ก็เป็นแชมป์ได้ ไม่ต้องมีเงิน ไม่ต้องมีชื่อเสียง มีแค่หัวใจก็พอ"}]}]}]},
 
- {id:"rival_meet",look:"casual",when:G=>G.week>=5,bg:"fair",steps:[
+ {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=2,bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
   {n:"nar",t:"ตลาดนัดคืนวันเสาร์ คุณกับกะทิออกมาซื้อเทปพันมือ แต่กลับเจอคนที่ไม่อยากเจอ"},
   {n:"fah",f:"happy",t:"อ้าว กะทิ ยังไม่ปิดค่ายอีกเหรอ ได้ยินว่าได้ผู้จัดการมือใหม่มาแล้วนี่"},
   {n:"fah",f:"happy",t:G=>`นี่เหรอ หลานลุงชัย… หวังว่าจะรู้นะว่ามวยเขาไม่ได้ชกกันในตารางเอ็กเซล`},

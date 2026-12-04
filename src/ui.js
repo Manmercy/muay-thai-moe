@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.321";
+const VERSION="1.91.322";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -270,16 +270,17 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   if(typeof newsSync==="function")newsSync();
 }
 // v1.12.1 spotlight intro: dim the screen and teach one part of it at a time
+/* v1.91.322 (Man: new players met a 9-step tour all at once) — the first-day tour is three steps; each tab explains itself the first time it is opened (TAB_TIP) */
 const SPOT=[
-  {sel:".hud .stats",t:"ตรงนี้คือ<b>เงินสด</b>กับ<b>ชื่อเสียง</b> เงินหมดเมื่อไหร่ค่ายปิด! ถ้าเห็น ⚠ กระพริบ แปลว่าเงินกำลังจะหมด"},
-  {sel:".hud .wk",t:"ฤดูกาลมี <b>52 สัปดาห์</b> เป้าแรก: ติด<b>ท็อป 4 รอบตำบล</b>ภายในสัปดาห์ 20"},
-  {sel:".campact",t:"เลือก<b>กิจกรรมค่าย</b>ได้สัปดาห์ละ 1 อย่าง <b>สอนคลาสพิเศษ</b>ได้เงิน ไม่อยากจ่ายก็เลือก<b>วันหยุดค่าย</b>"},
-  {sel:".fgrid",t:"<b>การ์ดนักมวย</b> แตะเพื่อดูค่าพลัง สกิล และความสัมพันธ์ แถบเขียวคือ<b>ความพร้อม</b> แถบส้มคือ<b>ความล้า</b>"},
-  {sel:'.tabs [data-v="train"]',t:"<b>ฝึก</b> ตั้งโปรแกรมซ้อม ล้าเกิน <b>50</b> ควรพักฟื้น"},
-  {sel:'.tabs [data-v="fights"]',t:"<b>ไฟต์</b> รับข้อเสนอชก <b>ดูเทป</b>คู่ชกก่อน จะรู้ว่าควร<b>ฝึกแก้ทาง</b>อะไร"},
-  {sel:'.tabs [data-v="people"]',t:"<b>ตัวละคร</b> ใช้เวลาว่างชวนนักมวยไปเที่ยว ยิ่ง<b>สนิท</b> ยิ่งสู้ไม่ถอย"},
-  {sel:'.tabs [data-v="camp"]',t:"<b>จัดการค่าย</b> ดูการเงิน จ้างครู อัปเกรดค่าย รับนักมวยใหม่"},
-  {sel:".endweek",t:"ทำเสร็จแล้วกด<b>จบสัปดาห์</b> ลุยกันเลย!"}];
+  {sel:".hud .stats",t:"ตรงนี้คือ<b>เงินสด</b>กับ<b>ชื่อเสียง</b> เงินหมดเมื่อไหร่ค่ายปิด! เป้าแรก: ติด<b>ท็อป 4 รอบตำบล</b>ภายในสัปดาห์ 20"},
+  {sel:".guide",t:"ทำตามรายการของ<b>ครูแดง</b>ทีละข้อ แต่ละแท็บจะอธิบายตัวเองตอนเปิดครั้งแรก"},
+  {sel:".endweek",t:"ทำเสร็จแล้วกด<b>จบสัปดาห์</b> สัปดาห์แรกมี<b>ไฟต์โชว์งานวัด</b>รออยู่ ลุยกันเลย!"}];
+const TAB_TIP={train:"<b>ฝึก</b> เลือกโปรแกรมซ้อมแล้วกดยืนยัน ล้าเกิน <b>50</b> ควรพักฟื้น",
+  fights:"<b>ไฟต์</b> รับข้อเสนอชกที่นี่ <b>ดูเทป</b>คู่ชกก่อน จะรู้ว่าควรฝึกแก้ทางอะไร",
+  people:"<b>ตัวละคร</b> ใช้เวลาว่างชวนนักมวยไปเที่ยว ยิ่ง<b>สนิท</b> ยิ่งสู้ไม่ถอย",
+  camp:"<b>จัดการค่าย</b> ดูการเงิน จ้างครู อัปเกรดค่าย รับนักมวยใหม่"};
+function tabTipHTML(k){if(!G||(G.season||1)>1||!TAB_TIP[k]||(G.seen&&G.seen["tt_"+k]))return "";
+  return `<div class="ctip tabtip"><img src="${faceSrc("coach")}" alt=""><span>${TAB_TIP[k]}</span><button class="xbtn" data-act="ttclose" data-v="${k}" aria-label="ปิด">✕</button></div>`;}
 function spotPaint(){document.querySelectorAll(".spot-ov").forEach(e=>e.remove());if(UI.spot==null||!G||UI.scene||UI.fight||UI.modal||!document.querySelector(".hud"))return;
   const st=SPOT[UI.spot];if(!st){UI.spot=null;G.seen.spot=true;save();return;}const el=document.querySelector(st.sel);if(!el){UI.spot++;spotPaint();return;}
   const main=document.querySelector("main");if(main&&main.contains(el)){const r0=el.getBoundingClientRect(),m0=main.getBoundingClientRect();if(r0.bottom>innerHeight-150||r0.top<m0.top)main.scrollTop+=r0.top-m0.top-60;}
@@ -464,6 +465,8 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
   return `<div class="px rinnote"><img src="${faceSrc("rin","happy")}" alt=""><span><b>รินสรุปข้อมูล</b>${t}</span></div>`;}
 function hubHTML(){
   const dots={fights:G.offers.some(o=>!G.bookings.some(b=>b.a===o.a))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id]))),home:!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f))};
+  /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
+  if((G.season||1)===1&&G.week<=2){const nx=["train","fights","home","people"].find(k=>dots[k]);for(const k in dots)dots[k]=k===nx;}
   return `<header class="hud"><div class="hud-in">
     <div class="brand">MUAY THAI <b>MOE</b></div>
     <div class="wk"><strong class="num">สัปดาห์ ${Math.min(G.week,52)}<small> / ปีที่ ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
@@ -472,7 +475,7 @@ function hubHTML(){
     <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek">${weekTodo().length?`จบสัปดาห์ ▸ <small>(เหลือ ${weekTodo().length} อย่าง)</small>`:"พร้อมแล้ว · จบสัปดาห์ ▸"}</button>
   </div>
   <nav class="tabs" aria-label="เมนู">${TABS.map(([k,t])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${TABS.findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav></header>
-  <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · สัปดาห์ ${Math.min(G.week,52)}</h1>${({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
+  <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · สัปดาห์ ${Math.min(G.week,52)}</h1>${tabTipHTML(UI.tab)}${({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
 
 const DONE_LINES=["สัปดาห์นี้จัดการครบแล้ว กดจบสัปดาห์ได้เลย","เรียบร้อยหมดแล้ว ไปพักกินข้าวเหนียวหมูปิ้งกันเถอะ แล้วค่อยจบสัปดาห์","ทุกอย่างพร้อม ครูไม่มีอะไรจะติแล้ว จบสัปดาห์ได้","งานครบ ซ้อมครบ วางแผนครบ ไปจบสัปดาห์กันเลย"];
 const pickDone=()=>DONE_LINES[G.week%DONE_LINES.length];
@@ -872,8 +875,8 @@ function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(o.name)}</div><div class="bk-tags"><span class="pill ${b.week===G.week?"red":"gold"}">${b.week===G.week?"สัปดาห์นี้":`อีก ${b.week-G.week} สด.`}</span>${(()=>{const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate);return `<span class="pill dtag ${v.c}">${v.t}</span>`;})()}</div></div>
        <div class="meta bk-meta">สัปดาห์ ${b.week} · ${(b.title||(b.tierName||TIER[b.tier].name))} · ${b.rounds} ยก</div>${flavorHTML(b)}${b.win?`<div class="ostats bk-stats"><span><small>ค่าตัว</small><b>${fmt(b.lose)}</b></span><span><small>ถ้าชนะ</small><b class="goldt">+${fmt(b.win-b.lose)}</b></span></div>`:""}<div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ แผน: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">ตั้งแผนไฟต์</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ รินวิเคราะห์แล้ว":"✓ ดูเทปแล้ว"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
    ${dmCardHTML()}<section class="px card"><div class="card-h"><h3>ข้อเสนอสัปดาห์นี้</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">ทบทวนความพ่ายแพ้</button>`:`<span class="legend"><i class="dot green"></i>อ่อนกว่า <i class="dot gold"></i>สูสี <i class="dot red"></i>เก่งกว่า</span>`}</div><div class="list">${
-     [...G.offers].sort((x,y)=>(y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
-       const sp=o.xlp?["rv",o.b==="pailin"?"คำท้าพิสูจน์ใจจากไพลิน":"คำท้าพิสูจน์ใจจากใบหยก"]:o.by?["rv","จดหมายนัดล้างตาจากใบหยก"]:o.pc?["rv","จดหมายท้าจากเพชรา"]:o.rv?["rv","ศึกล้างตา · ทั้งจังหวัดรอดู"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"ศึกพิสดาร · คนปะทะไก่ชน":"ศึกพิสดาร · ล้มวัวฉบับมวยไทย"]:o.tier==="special"?["sp","ศึกพิเศษข้ามรุ่น"]:o.hard?["hard","ท้าชนคู่เหนือชั้น · ค่าตัว ×1.5"]:o.fair?["fair",o.cross?"งานวัด · ดาราข้ามรุ่น!":"ไฟต์งานวัด · ไม่นับอันดับ"]:null;
+     [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
+       const sp=o.first?["rv","ไฟต์โชว์งานวัด · ชกสิ้นสัปดาห์นี้"]:o.xlp?["rv",o.b==="pailin"?"คำท้าพิสูจน์ใจจากไพลิน":"คำท้าพิสูจน์ใจจากใบหยก"]:o.by?["rv","จดหมายนัดล้างตาจากใบหยก"]:o.pc?["rv","จดหมายท้าจากเพชรา"]:o.rv?["rv","ศึกล้างตา · ทั้งจังหวัดรอดู"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"ศึกพิสดาร · คนปะทะไก่ชน":"ศึกพิสดาร · ล้มวัวฉบับมวยไทย"]:o.tier==="special"?["sp","ศึกพิเศษข้ามรุ่น"]:o.hard?["hard","ท้าชนคู่เหนือชั้น · ค่าตัว ×1.5"]:o.fair?["fair",o.cross?"งานวัด · ดาราข้ามรุ่น!":"ไฟต์งานวัด · ไม่นับอันดับ"]:null;
        return `<div class="item offer ${v.c} ${sp?"spx "+sp[0]:""}">${sp?`<span class="ribbon">${sp[1]}</span>`:""}<button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="ปฏิเสธข้อเสนอนี้">✕</button><div class="ohead"><span class="vdot ${v.c}" aria-label="${v.t}"></span>${faceImg(op,"sm")}<div class="t">${esc(me.name)} vs ${esc(op.name)} ${tierChip(op,1)}</div></div>
        <div class="meta ometa">สด.${o.week} · ${(o.tierName||TIER[o.tier].name)}${o.beast?" · ไม่นับสถิติ":""}${o.fair?" · ไม่นับอันดับ · ค่าตัวส่งทางจดหมาย":""}${o.tier==="lab"?" · ไม่นับอันดับ":""} · ${styleOf(op.a)}${op.camp==="rival"?op.lab?" · เวกเตอร์ กรุงเทพฯ":op.indie?" · อิสระ":" · พยัคฆ์ทอง":""}${personaOf(op)?` · ${personaOf(op).tag}`:""}</div>${h2hText(op)?`<div class="meta goldt">${h2hText(op)}</div>`:""}
        <div class="ostats"><span><small>ค่าตัว</small><b>${fmt(o.lose)}</b></span><span><small>ถ้าชนะ</small><b class="goldt">+${fmt(o.win-o.lose)}</b></span><span><small>คู่ชก</small><b class="${v.c}t vchip">${v.t}</b></span></div>${effGap(G,me,op)>.4?`<div class="onote goldt">★ ชนะได้โบนัสแต้ม/ชื่อเสียง</div>`:effGap(G,me,op)<-.6?`<div class="onote mutt">ชนะคู่อ่อนได้ชื่อเสียงน้อย</div>`:""}${flavorHTML(o)}
@@ -1365,14 +1368,17 @@ function reportHTML(){const r=G.lastReport;const ann=[];
     const m=(r.move&&r.move[d]&&r.move[d][id])||0;ann.push({f,pos,m,d});}
   ann.sort((a,b)=>(b.f.camp==="player")-(a.f.camp==="player"));
   const cut=r.stage==="local"?4:r.stage==="district"?4:0;
+  /* v1.91.322 (Man: new players quit after the first weekly report — red "out of zone" and money going down read as losing) — the first weeks of a new camp read as a start, not a verdict */
+  const early=(G.season||1)===1&&r.stage==="local"&&r.week<=6;
+  const coachEarly=early&&r.week<=3?`<div class="ctip wkcoach"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแดง:</b> ${r.week===1?"สัปดาห์แรกค่าพลังขึ้นทีละนิด เป็นเรื่องปกติ ชนะไฟต์เมื่อไหร่ แต้มอันดับกับเงินจะเข้ามาเอง":r.week===2?"ค่ายเพิ่งตั้งตัว รายจ่ายมากกว่ารายรับไปก่อน เงินจริงมาจากค่าตัวไฟต์กับคลาสพิเศษ":`ยังเหลือ ${20-r.week} สัปดาห์ก่อนตัดรอบตำบล ชนะสักสามสี่ไฟต์ก็ติดท็อปสี่แล้ว`}</span></div>`:"";
   const tu=(r.tierUp||[]).filter(x=>G.F[x.id]),hu=(r.heartUp||[]).filter(x=>G.F[x.id]);
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>MVP ซ้อมประจำสัปดาห์</small><b>${esc(G.F[mvp.x.id].name)}</b><em>ค่าพลังรวม +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>สรุปสัปดาห์ที่ ${r.week}</h2>${hi}<p class="goal">${goalText()}</p>
+  return `<h2>สรุปสัปดาห์ที่ ${r.week}</h2>${hi}${coachEarly}<p class="goal">${goalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>ความสนิทกับ <b>${esc(G.F[x.id].name)}</b> ขึ้นเป็น <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"เลื่อนขึ้นเป็น":"ตกลงเป็น"} <b>${tierIc(b)} ${b.n}</b><small class="meta">จาก ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
-   ${ann.length&&cut?`<div class="announce"><div class="ann-h">ประกาศอันดับ · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">รุ่น ${a.d}</span><span class="rk">อันดับ ${a.pos}</span>${moveIcon(a.m)}${cut?`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"อยู่ในโซนเข้ารอบ":"นอกโซน"}</span>`:""}</div>`).join("")}</div>`:""}
+   ${ann.length&&cut?`<div class="announce"><div class="ann-h">ประกาศอันดับ · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">รุ่น ${a.d}</span><span class="rk">อันดับ ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">อีก ${Math.max(1,20-r.week)} สด. ตัดรอบ</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"อยู่ในโซนเข้ารอบ":"นอกโซน"}</span>`):""}</div>`).join("")}</div>`:""}
    ${r.prog?`<details class="prog"><summary class="ann-h">กราฟพัฒนาการ 4 สัปดาห์ (แตะเพื่อดู)</summary><div class="progrow">${r.prog.filter(p=>G.F[p.id]).map(p=>{const f=G.F[p.id];const sum=Object.keys(p.before).reduce((s,k)=>s+(f.a[k]-p.before[k]),0);
      return `<div class="pcell">${radarSVG(f,150,p.before)}<b>${esc(f.name)}</b><span class="meta">ค่ารวม ${sum>=0?"+":""}${sum.toFixed(1)}</span></div>`;}).join("")}</div></details>`:""}
    ${rgReportLine()}${clReportLine()}${frnReportLine()}
@@ -2565,7 +2571,8 @@ const ACT={
   askdel:()=>{UI.confirmDel=true;render();},
   delsave:()=>{clearSave();UI.confirmDel=false;UI.modal=null;G=null;UI.title="menu";render();},
   trsel:d=>{UI.trSel=d.v;render();},
-  tab:d=>{UI.tab=d.v;UI.campMenu=false;if(d.sub)UI.csub=d.sub;if(G&&(d.v==="train"||d.v==="fights")){G.tut=G.tut||{};G.tut[d.v]=true;}UI.resetScroll=true;render();window.scrollTo(0,0);},
+  ttclose:d=>{G.seen["tt_"+d.v]=true;save();render();},
+  tab:d=>{if(G&&UI.tab!==d.v&&TAB_TIP[UI.tab]&&(G.season||1)===1)G.seen["tt_"+UI.tab]=true; /* v1.91.322: a tab's first-visit tip goes once you move on */UI.tab=d.v;UI.campMenu=false;if(d.sub)UI.csub=d.sub;if(G&&(d.v==="train"||d.v==="fights")){G.tut=G.tut||{};G.tut[d.v]=true;}UI.resetScroll=true;render();window.scrollTo(0,0);},
   endweek:()=>{if(G.dm&&!G.dm.done&&G.dm.wk===G.week){toast("ศึก Death Match ยังไม่จบ ชกให้จบก่อนนะ");UI.modal={type:"dm"};render();return;}const todo=weekTodo();
     if(todo.length&&!UI.skipWarn&&SETTINGS.askEnd!==false){UI.modal={type:"endwarn",todo};render();return;}UI.skipWarn=false;endWeek();},
   endgo:()=>{UI.modal=null;UI.skipWarn=true;ACT.endweek();},
