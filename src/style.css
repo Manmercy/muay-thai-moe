@@ -3594,3 +3594,7 @@ html.vnopen #xsnow{display:none}
 .xdec small{opacity:.85;line-height:1.35}
 .xdec-ic{font-size:22px}
 .xdec .btn{min-height:44px}
+
+/* v1.91.304 what's-next list on the Christmas hub */
+.xhnext{margin:10px 0;padding:10px 12px}.xhnext>b{display:block;margin-bottom:6px;color:var(--gold)}.xhnext ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.xhnext li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;line-height:1.35}.xhnext li .btn{flex:none}
+.xglow{animation:readyglow 1.2s steps(2) infinite}

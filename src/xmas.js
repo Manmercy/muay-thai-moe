@@ -14,7 +14,7 @@ const XMAS_GIRLS=["kati","mali","rin","ploy","fah"];
 function xmasArt(id,mood){const suf=["flustered","surprised"].includes(mood)?"_fl":["pout","angry","sad"].includes(mood)?"_pout":"";
   if(id==="coach")return "coach_xmas";if(id==="tani")return "npc_tani_xmas"; /* her N/R cards showed a missing picture in the box and album */if(id==="prod_B")return "npc_baiyok_xmas"+suf;
   if(XMAS_GIRLS.includes(id)||id==="pailin")return id+"_xmas"+suf;return null;}
-const xmasBy=G=>typeof ybFree==="function"&&ybFree(G);
+const xmasBy=G=>!!(G&&G.F&&G.F.prod_B&&G.F.prod_B.met); /* v1.91.304 (Man): Baiyok joins the Christmas party (and the walk) once you have met her, not only after she leaves Golden Tiger */
 const xmasPl=G=>!!(G.F.pailin&&G.F.pailin.met);
 const xmasTani=G=>!!(G&&G.gh&&G.gh.shrine); /* ghSt lives inside ghost.js, so read the save directly */
 /* the Christmas look in the profile once the tier-2 ending gave the outfits away */
@@ -614,6 +614,16 @@ Object.assign(CARD_ART,{xg_tani_sr:{f:"sr_xg_tani",at:1}});
 /* ---------- v1.91.29x (Man, 3 Dec 2026): the Christmas letter opens as an event hub — banner and countdown, the three-step track, one card per activity, shortcuts, and the replays and the letter folded away ---------- */
 const XH_REW=["✦ 20","✦ 40 · ชุดคริสต์มาส","✦ 60 · สุ่มฟรี · เดินดูไฟ"];
 function xmasDaysLeft(){const t=todayStr(),a=new Date(t+"T00:00:00"),b=new Date(XMAS_FEST.to+"T00:00:00");return Math.max(0,Math.round((b-a)/864e5)+1);}
+/* v1.91.304 (Man): "I don't know what to do next" — a short what's-next list at the top of the hub; the walk button glows while someone is still waiting */
+function xmasNextHTML(L,on){if(!on||!L.runs)return "";const R=[];const T=XMAS_TIERS[L.tier||0];
+  if(xmasReady(G))R.push(`<li>🎁 วันนี้ไปแจกของที่โรงเรียนได้อีกรอบ<button class="btn sm primary xglow" data-act="evxmas">ไปแจกของ</button></li>`);
+  const W=(L.tier||0)>=3?xmasWalkers(G).filter(id=>!L.walk[id]):[];
+  if(W.length)R.push(`<li>${"🌃 ชวน {n} ไปเดินดูไฟในเมืองได้".replace("{n}",W.map(id=>esc(G.F[id].name)).join(" · "))}<button class="btn sm gold xglow" data-act="xmaswalkopen">ชวนไปเดิน</button></li>`);
+  if((G.xmasFree||0)>0)R.push(`<li>${"🎄 สุ่มตู้คริสต์มาสฟรีได้ {n} ครั้ง".replace("{n}",G.xmasFree)}<button class="btn sm gold xglow" data-act="gopen" data-v="xmas">ไปสุ่ม</button></li>`);
+  if(T&&!xmasReady(G))R.push(`<li>${"อีก {n} คะแนนถึง “{t}” · พรุ่งนี้มาแจกของใหม่ได้".replace("{n}",Math.max(0,T.min-(L.best||0))).replace("{t}",T.n)}</li>`);
+  if(!xgangOpen())R.push(`<li class="meta">🎅 ล้อมจับซานต้าปลอม เปิด 25 ธ.ค.</li>`);
+  if(!R.some(x=>x.includes("xglow")))R.unshift(`<li>✅ วันนี้ทำครบแล้ว · พรุ่งนี้มาแจกของอีกรอบเพื่อเติมหลอดความสุข</li>`);
+  return `<div class="px xhnext"><b>ต่อไปทำอะไรดี</b><ul>${R.join("")}</ul></div>`;}
 function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";m.read=true;const on=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
   const pct=Math.min(100,best/top*100),nx=XMAS_TIERS[tier],dl=xmasDaysLeft();
   const ban=`<div class="xhban" style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 0%,rgba(14,10,24,.55) 55%,rgba(14,10,24,.15)),url(${ASSET+"bg_xmas_lights.webp"})">
@@ -629,11 +639,11 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";m.read=true;const on=x
     ${card("bg_xmas_gate.webp","🎅 ล้อมจับซานต้าปลอม","ชก 9 ไฟต์ต่อเนื่องที่ประตูท่าแพ · เก็บเหรียญทองแดง เงิน ทอง",!L.runs?"แจกของครั้งแรกก่อน":!gOpen?"🔒 เปิด 25 ธ.ค.":gRun?`กำลังชก ${L.grun.k+1}/9`:`ดีที่สุด ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"ชกต่อ":"ล้อมจับ"}</button>`)}
    </div>${xpGaugeHTML(L)}`:"";
   const own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length,all=xmasPool(G).length;
-  const links=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 ตู้คริสต์มาส${(G.xmasFree||0)>0?` · <b>สุ่มฟรี ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 การ์ดคริสต์มาส ${own}/${all}</button>${L.tier>=3&&on?`<button class="btn" data-act="xmaswalkopen">🌃 เดินดูไฟในเมือง</button>`:""}</div>`;
+  const links=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 ตู้คริสต์มาส${(G.xmasFree||0)>0?` · <b>สุ่มฟรี ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 การ์ดคริสต์มาส ${own}/${all}</button>${L.tier>=3&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 เดินดูไฟในเมือง</button>`:""}</div>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">ฉากจบ · ${t.n}</button>`).join("");
   const reps=L.intro?`<details class="xhmore"><summary>ดูฉากย้อนหลัง</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">ฉากเปิด</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">ปาร์ตี้คืนวันที่ 24</button>`:""}</div></details>`:"";
   const letter=`<details class="xhmore" ${L.runs?"":"open"}><summary>จดหมายจาก${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
-  return `<button class="btn sm ghost mback" data-act="mail">◂ ตู้จดหมาย</button><div class="xhub">${ban}${track}${acts}${links}${letter}${reps}<small class="mlock">🔒 จดหมายอีเวนต์ ลบไม่ได้</small></div>`;}
+  return `<button class="btn sm ghost mback" data-act="mail">◂ ตู้จดหมาย</button><div class="xhub">${ban}${xmasNextHTML(L,on)}${track}${acts}${links}${letter}${reps}<small class="mlock">🔒 จดหมายอีเวนต์ ลบไม่ได้</small></div>`;}
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xmas"&&xmasOf(G))return xmasHubHTML(m);}catch(e){console.error("xmas hub",e);}return _l(m);};}
 
 /* ---------- v1.91.29x (Man, 3 Dec 2026): the Christmas joy gauge, Tum/Tuy by letter, the manager's Santa hat, a Christmas camp-card theme ---------- */
