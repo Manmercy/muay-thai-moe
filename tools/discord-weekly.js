@@ -184,10 +184,22 @@ async function xscan(){const g=await guild(),ch=await channel(g.id,CFG.xmasChann
     else if(!asked.has(h)){asked.add(h);fail++;await api('POST','/channels/'+ch.id+'/messages',{content:`<@${m.author.id}> ครูส่งโค้ดทาง DM ไม่ได้ ช่วยเปิด "รับข้อความจากสมาชิกเซิร์ฟเวอร์" แล้วรอรอบหน้านะ ครูจะลองส่งใหม่ทุก 2 ชั่วโมง`,allowed_mentions:{users:[m.author.id]},message_reference:{message_id:m.id}});}
     await sleep(500);}
   X.done=[...done];X.asked=[...asked];X.posters=Math.max(X.posters||0,seen.size);xsSave(X);console.log('xscan: '+seen.size+' posters, '+n+' new codes sent, '+fail+' asked to open DMs');}
+async function botPerms(gid,uid){const roles=await api('GET','/guilds/'+gid+'/roles'),mem=await api('GET','/guilds/'+gid+'/members/'+uid),R=new Map(roles.map(r=>[r.id,r]));
+  const mine=[gid,...mem.roles];let base=0n;for(const id of mine){const r=R.get(id);if(r)base|=BigInt(r.permissions);}
+  console.log('bot roles: '+mine.map(id=>(R.get(id)||{}).name).join(', ')+(base&8n?' (administrator)':''));
+  return c=>{if(base&8n)return base;let p=base;const ow=c.permission_overwrites||[],f=t=>ow.find(o=>o.id===t);
+    const e=f(gid);if(e)p=(p&~BigInt(e.deny))|BigInt(e.allow);let al=0n,de=0n;for(const o of ow)if(o.type===0&&o.id!==gid&&mem.roles.includes(o.id)){al|=BigInt(o.allow);de|=BigInt(o.deny);}
+    p=(p&~de)|al;const m=ow.find(o=>o.type===1&&o.id===uid);if(m)p=(p&~BigInt(m.deny))|BigInt(m.allow);return p;};}
 /* 4 Dec: Coach Daeng's announcement with the poster */
 async function xannounce(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me');
-  const want=CFG.announce||'ประกาศ',ch=all.find(c=>c.type===0&&c.name===want)||all.find(c=>(c.type===0||c.type===5)&&c.name.includes(want)&&c.name!==CFG.rankName&&!c.name.includes(CFG.rankRoom||'~'));
-  if(!ch){console.log('no announcement room matching "'+want+'" — set "announce" in discord/config.json');return;}
+  const want=CFG.announce||'ประกาศ',cands=all.filter(c=>(c.type===0||c.type===5)&&c.name.includes(want)&&c.name!==CFG.rankName&&!c.name.includes(CFG.rankRoom||'~')).sort((x,y)=>(y.name===want)-(x.name===want));
+  if(!cands.length){console.log('no announcement room matching "'+want+'" — set "announce" in discord/config.json');return;}
+  /* Man (4 Dec): a 403 said nothing about which permission was missing — work out the bot's own permissions in each matching room and log them */
+  const P=await botPerms(g.id,me.id);let ch=null;
+  for(const c of cands){const q=P(c),has=b=>(q&b)===b||(q&8n)===8n;
+    console.log(`room "${c.name}" id ${c.id} type ${c.type}: view ${has(1n<<10n)} · send ${has(1n<<11n)} · embed ${has(1n<<14n)} · attach ${has(1n<<15n)} · @everyone ${has(1n<<17n)}`);
+    if(!ch&&has(1n<<10n)&&has(1n<<11n))ch=c;}
+  if(!ch){console.log('the bot cannot post in any matching room (see the lines above)');process.exitCode=1;return;}
   const recent=await api('GET','/channels/'+ch.id+'/messages?limit=30');if((recent||[]).some(m=>m.author.id===me.id&&(m.content||'').includes('XMASMOE69'))){console.log('announcement already posted');return;}
   const room=await xRoom(g.id);
   await api('POST','/channels/'+ch.id+'/messages',{content:`@everyone\n🎄 **อีเวนต์คริสต์มาส "ซานต้าค่ายศิริชัย" เปิดแล้ว!** 4 ธ.ค. – 4 ม.ค.\n\nครูนุชจากโรงเรียนบ้านดอยหอมขอยืมซานต้าหนึ่งค่าย ค่ายเราเลยต้องแต่งชุดแดงไปแจกของขวัญให้เด็ก ๆ ทั้งเดือน ครูเตรียมไว้ให้แล้ว:\n🎁 แจกของขวัญที่โรงเรียน (วันละรอบ)\n🦌 ไล่จับกวางเรนเดียร์ปลอม\n🎅 ล้อมจับซานต้าปลอม (เปิด 25 ธ.ค.)\n🃏 ตู้การ์ดคริสต์มาส 38 ใบ\n🏠 ของแต่งค่ายธีมคริสต์มาส 24 ชิ้น + ค่ายแต่งไฟทั้งค่าย\n\n🎟️ โค้ดรับอีเวนต์: **XMASMOE69** (ตั้งค่า › ใส่โค้ด)\n📸 แต่งค่ายเสร็จแล้วมาอวดกันที่ <#${room.id}> รับโค้ดของขวัญทุกคน และลุ้นรางวัลค่ายสวยประจำคริสต์มาส 3 รางวัล\n\nเล่นได้ที่ ${SITE}`,
