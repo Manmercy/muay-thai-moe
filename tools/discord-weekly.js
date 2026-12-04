@@ -200,6 +200,21 @@ async function xcode(){const g=await guild(),all=await api('GET','/guilds/'+g.id
   const recent=await api('GET','/channels/'+ch.id+'/messages?limit=30');if((recent||[]).some(m=>m.author.id===me.id&&(m.content||'').includes('XMASMOE69'))){console.log('code already posted in '+ch.name);return;}
   await api('POST','/channels/'+ch.id+'/messages',{content:`@everyone\n🎟️ **โค้ดอีเวนต์คริสต์มาส "ซานต้าค่ายศิริชัย"**\n# XMASMOE69\nใส่ในเกม: **ตั้งค่า › ใส่โค้ด** จดหมายจากครูนุช โรงเรียนบ้านดอยหอม จะเข้ากล่องทันที แล้วไปเป็นซานต้ากันได้เลย 🎅\nใช้ได้ 4 ธ.ค. – 4 ม.ค. · เซฟละ 1 ครั้ง\n\nถ้าขึ้นว่าโค้ดไม่ถูก ปิดเกมแล้วเปิดใหม่ (หรือรีเฟรชหน้าเว็บ) ให้โหลดเวอร์ชันล่าสุดก่อนนะ\nเล่นได้ที่ ${SITE}`,
     embeds:[{color:0xc8283c,image:{url:SITE+'discord/news/xmas_code.jpg'}}],allowed_mentions:{parse:['everyone']}});console.log('code posted in '+ch.name);}
+/* Man (4 Dec): the gift game became replayable and the round-up opens earlier — fix the announcement in place (an edit sends no ping) */
+async function xfix(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me'),want=CFG.announce||'ประกาศ';
+  for(const c of all.filter(c=>(c.type===0||c.type===5)&&c.name.includes(want))){const L=await api('GET','/channels/'+c.id+'/messages?limit=30');
+    for(const m of (L||[]).filter(m=>m.author.id===me.id&&(m.content||'').includes('XMASMOE69'))){
+      const t=m.content.replace('🎁 แจกของขวัญที่โรงเรียน (วันละรอบ)','🎁 แจกของขวัญที่โรงเรียน (เล่นซ้ำได้)').replace('🎅 ล้อมจับซานต้าปลอม (เปิด 25 ธ.ค.)','🎅 ล้อมจับซานต้าปลอม (แจกของถึงขั้นสูงสุดแล้วเปิด)');
+      if(t===m.content){console.log('announcement in '+c.name+' is already up to date');continue;}
+      await api('PATCH','/channels/'+c.id+'/messages/'+m.id,{content:t,allowed_mentions:{parse:[]}});console.log('fixed the announcement in '+c.name);}}}
+/* Man (4 Dec): a mid-event nudge, no @everyone — the fake Santas have shown up at Tha Phae */
+async function xmid(){if(!(XMAS_ON()))return console.log('event is over');const g=await guild(),me=await api('GET','/users/@me'),want=CFG.announce||'ประกาศ',all=await api('GET','/guilds/'+g.id+'/channels');
+  const ch=all.find(c=>(c.type===0||c.type===5)&&c.name.includes(want));if(!ch)return console.log('no announcement room');
+  const L=await api('GET','/channels/'+ch.id+'/messages?limit=30');if((L||[]).some(m=>m.author.id===me.id&&(m.content||'').includes('ซานต้าปลอมโผล่'))){console.log('nudge already posted');return;}
+  const room=await channel(g.id,CFG.xmasChannel||'แต่งค่ายคริสต์มาส');
+  await api('POST','/channels/'+ch.id+'/messages',{content:`🎅 **แก๊งซานต้าปลอมโผล่ที่ประตูท่าแพแล้วเว้ย!**\nถือกล่องบริจาคเดินเนียนอยู่กลางฝูงคน ครูดูทรงแล้วไม่น่าไว้ใจ\nใครแจกของขวัญถึงขั้น "นวมคู่แรก" แล้ว เปิดจดหมายคริสต์มาสไปล้อมจับได้เลย ชกติดกัน 9 ไฟต์ เก็บเหรียญทองให้ได้!\n\nยังไม่ได้เริ่มอีเวนต์? โค้ด **XMASMOE69** (ตั้งค่า › ใส่โค้ด) · อีเวนต์ถึง 4 ม.ค.${room?`\n📸 อวดค่ายคริสต์มาสยังส่งได้ที่ <#${room.id}> นะ`:""}\n${SITE}`,
+    embeds:[{color:0xc8283c,image:{url:SITE+'a/bg_xmas_gate.webp'}}],allowed_mentions:{parse:[]}});console.log('nudge posted in '+ch.name);}
+const XMAS_ON=()=>{const t=new Date(Date.now()+7*36e5).toISOString().slice(0,10);return t>="2026-12-04"&&t<="2027-01-04";};
 /* 4 Dec: Coach Daeng's announcement with the poster */
 async function xannounce(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me');
   const want=CFG.announce||'ประกาศ',cands=all.filter(c=>(c.type===0||c.type===5)&&c.name.includes(want)&&c.name!==CFG.rankName&&!c.name.includes(CFG.rankRoom||'~')).sort((x,y)=>(y.name===want)-(x.name===want));
@@ -212,7 +227,7 @@ async function xannounce(){const g=await guild(),all=await api('GET','/guilds/'+
   if(!ch){console.log('the bot cannot post in any matching room (see the lines above)');process.exitCode=1;return;}
   const recent=await api('GET','/channels/'+ch.id+'/messages?limit=30');if((recent||[]).some(m=>m.author.id===me.id&&(m.content||'').includes('XMASMOE69'))){console.log('announcement already posted');return;}
   const room=await xRoom(g.id);
-  await api('POST','/channels/'+ch.id+'/messages',{content:`@everyone\n🎄 **อีเวนต์คริสต์มาส "ซานต้าค่ายศิริชัย" เปิดแล้ว!** 4 ธ.ค. – 4 ม.ค.\n\nครูนุชจากโรงเรียนบ้านดอยหอมขอยืมซานต้าหนึ่งค่าย ค่ายเราเลยต้องแต่งชุดแดงไปแจกของขวัญให้เด็ก ๆ ทั้งเดือน ครูเตรียมไว้ให้แล้ว:\n🎁 แจกของขวัญที่โรงเรียน (วันละรอบ)\n🦌 ไล่จับกวางเรนเดียร์ปลอม\n🎅 ล้อมจับซานต้าปลอม (เปิด 25 ธ.ค.)\n🃏 ตู้การ์ดคริสต์มาส 38 ใบ\n🏠 ของแต่งค่ายธีมคริสต์มาส 24 ชิ้น + ค่ายแต่งไฟทั้งค่าย\n\n🎟️ โค้ดรับอีเวนต์: **XMASMOE69** (ตั้งค่า › ใส่โค้ด)\n📸 แต่งค่ายเสร็จแล้วมาอวดกันที่ <#${room.id}> รับโค้ดของขวัญทุกคน และลุ้นรางวัลค่ายสวยประจำคริสต์มาส 3 รางวัล\n\nเล่นได้ที่ ${SITE}`,
+  await api('POST','/channels/'+ch.id+'/messages',{content:`@everyone\n🎄 **อีเวนต์คริสต์มาส "ซานต้าค่ายศิริชัย" เปิดแล้ว!** 4 ธ.ค. – 4 ม.ค.\n\nครูนุชจากโรงเรียนบ้านดอยหอมขอยืมซานต้าหนึ่งค่าย ค่ายเราเลยต้องแต่งชุดแดงไปแจกของขวัญให้เด็ก ๆ ทั้งเดือน ครูเตรียมไว้ให้แล้ว:\n🎁 แจกของขวัญที่โรงเรียน (เล่นซ้ำได้)\n🦌 ไล่จับกวางเรนเดียร์ปลอม\n🎅 ล้อมจับซานต้าปลอม (แจกของถึงขั้นสูงสุดแล้วเปิด)\n🃏 ตู้การ์ดคริสต์มาส 38 ใบ\n🏠 ของแต่งค่ายธีมคริสต์มาส 24 ชิ้น + ค่ายแต่งไฟทั้งค่าย\n\n🎟️ โค้ดรับอีเวนต์: **XMASMOE69** (ตั้งค่า › ใส่โค้ด)\n📸 แต่งค่ายเสร็จแล้วมาอวดกันที่ <#${room.id}> รับโค้ดของขวัญทุกคน และลุ้นรางวัลค่ายสวยประจำคริสต์มาส 3 รางวัล\n\nเล่นได้ที่ ${SITE}`,
     embeds:[{title:'🎄 ซานต้าค่ายศิริชัย · Xmas Event',url:SITE,color:0xc8283c,image:{url:SITE+'discord/news/xmas_poster_h.jpg'}}],allowed_mentions:{parse:['everyone']}});
   console.log('announced in '+ch.name);}
 
@@ -254,5 +269,5 @@ async function xjudge(){const g=await guild(),ch=await xRoom(g.id),me=await api(
   if(!TOKEN){console.log('DISCORD_COACH_APP is not set — skipped');return;}
   if(!CFG.eventChannel&&mode!=='survey'&&mode!=='ranks'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
   if(mode==='survey')return survey();if(mode==='ranks')return ranks();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
-  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();
+  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();if(mode==='xfix')return xfix();if(mode==='xmid')return xmid();
   console.log('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});

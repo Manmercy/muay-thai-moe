@@ -34,7 +34,7 @@ function xmasMailAct(m){const L=xmasOf(G);if(!L)return "";const T=XMAS_TIERS[L.t
   const play=!xmasOn()?`<p class="meta center">${xmasSoon()?"งานคริสต์มาสเริ่ม 4 ธ.ค.":"งานคริสต์มาสปีนี้จบแล้ว ขอบคุณที่มาช่วยนะคะ"}</p>`
     :`<button class="btn primary" data-act="evxmas">${!L.runs?"ไปโรงเรียนบ้านดอยหอม":xmasReady(G)?"ไปช่วยแจกของขวัญอีกรอบ":"แจกของอีกรอบ"}</button>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">ฉากจบ · ${t.n}</button>`).join("");
-  const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 ล้อมจับซานต้าปลอม · แจกของถึงขั้น “${XMAS_TIERS[2].n}” ก่อน</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 ล้อมจับซานต้าปลอม · ไฟต์ที่ ${L.grun.k+1}/9 (ชกต่อ)`:"🎅 ล้อมจับซานต้าปลอม · ประตูท่าแพ"}</button>`}
+  const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 ล้อมจับซานต้าปลอม · ${xgNeed()}</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 ล้อมจับซานต้าปลอม · ไฟต์ที่ ${L.grun.k+1}/9 (ชกต่อ)`:"🎅 ล้อมจับซานต้าปลอม · ประตูท่าแพ"}</button>`}
     <button class="btn gold" data-act="xtumopen" ${xtumReady(G)?"":"disabled"}>${xtumReady(G)?`🦌 ไล่จับ${xthief(L).name}`:"จับกวางปลอมแล้ววันนี้ (พรุ่งนี้มาอีก)"}</button></div>`:"";
   return `${L.runs?`<p class="meta center">คะแนนดีที่สุด <b class="goldt num">${L.best}</b>${T?` · ${T.n}`:""}</p>`:""}${play}${ex}
    ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">ดูฉากเปิดอีกครั้ง</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">ปาร์ตี้คืนวันที่ 24</button>`:""}${L.tier>=3?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 เดินดูไฟในเมือง</button>`:""}</div>`:""}`;}
@@ -357,8 +357,10 @@ function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div
 const XMAS_GANG_FROM="2026-12-25";
 /* v1.91.319 (Man): the round-up opens after three days of handing out gifts (the 25th was too late — everyone is busy that day); the 25th still opens it for everyone */
 const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
-/* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก"); the 25th opens it for everyone */
-const xgangOpen=()=>evTest()||((xgL()||{}).tier||0)>=3||todayStr()>=XMAS_GANG_FROM;
+/* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก") on at least the second day of handing out gifts — keeps a reason to come back tomorrow; the 25th opens it for everyone */
+const XG_DAYS=2,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
+const xgangOpen=()=>evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM;
+const xgNeed=()=>((xgL()||{}).tier||0)>=3?"พรุ่งนี้มาแจกของอีกวัน":"แจกของถึงขั้น “{t}” · เล่นครบ {n} วัน".replace("{t}",XMAS_TIERS[2].n).replace("{n}",XG_DAYS);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
 const xtumReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&L.tday!==todayStr();};
@@ -671,7 +673,7 @@ function xmasNextHTML(L,on){if(!on||!L.runs)return "";const R=[];const T=XMAS_TI
   if(W.length)R.push(`<li>${"🌃 ชวน {n} ไปเดินดูไฟในเมืองได้".replace("{n}",W.map(id=>esc(G.F[id].name)).join(" · "))}<button class="btn sm gold xglow" data-act="xmaswalkopen">ชวนไปเดิน</button></li>`);
   if((G.xmasFree||0)>0)R.push(`<li>${"🎄 สุ่มตู้คริสต์มาสฟรีได้ {n} ครั้ง".replace("{n}",G.xmasFree)}<button class="btn sm gold xglow" data-act="gopen" data-v="xmas">ไปสุ่ม</button></li>`);
   if(T&&!xmasReady(G))R.push(`<li>${"อีก {n} คะแนนถึง “{t}” · แจกอีกรอบได้เลย".replace("{n}",Math.max(0,T.min-(L.best||0))).replace("{t}",T.n)}<button class="btn sm primary xglow" data-act="evxmas">ไปแจกของ</button></li>`);
-  if(!xgangOpen())R.push(`<li class="meta">🎅 ล้อมจับซานต้าปลอม เปิดเมื่อแจกของถึงขั้น “${XMAS_TIERS[2].n}”</li>`);
+  if(!xgangOpen())R.push(`<li class="meta">🎅 ล้อมจับซานต้าปลอม · ${xgNeed()}</li>`);
   if(!R.some(x=>x.includes("xglow")))R.unshift(`<li>✅ วันนี้เติมหลอดความสุขแล้ว · พรุ่งนี้มาแจกของรอบแรกของวันอีกนะ</li>`);
   return `<div class="px xhnext"><b>ต่อไปทำอะไรดี</b><ul>${R.join("")}</ul></div>`;}
 function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";m.read=true;const on=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
@@ -686,7 +688,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";m.read=true;const on=x
   const gOpen=xgangOpen(),gRun=L.grun&&!L.grun.done,med=XG_TIERS.slice().reverse().map(T=>`<i class="xmed ${T[0]} ${(L.gtiers||{})[T[0]]?"got":""}" title="${T[1]}"></i>`).join("");
   const acts=on?`<div class="xhacts">
     ${card("bg_xmas_school.webp","🎁 แจกของขวัญที่โรงเรียน","มินิเกม 60 วินาที · เล่นซ้ำได้ไม่จำกัด · คะแนนดีที่สุดนับขั้นรางวัล · รอบแรกของวันเติมหลอดความสุข",xmasReady(G)?(L.runs?"พร้อมเล่น":"เริ่มที่นี่"):"เล่นซ้ำได้","go",`<button class="btn primary" data-act="evxmas">${!L.runs?"ไปโรงเรียนบ้านดอยหอม":"ไปแจกอีกรอบ"}</button>`)}
-    ${card("bg_xmas_gate.webp","🎅 ล้อมจับซานต้าปลอม","ชก 9 ไฟต์ต่อเนื่องที่ประตูท่าแพ · เก็บเหรียญทองแดง เงิน ทอง",!L.runs?"แจกของครั้งแรกก่อน":!gOpen?`🔒 ถึงขั้น “${XMAS_TIERS[2].n}” ก่อน`:gRun?`กำลังชก ${L.grun.k+1}/9`:`ดีที่สุด ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"ชกต่อ":"ล้อมจับ"}</button>`)}
+    ${card("bg_xmas_gate.webp","🎅 ล้อมจับซานต้าปลอม","ชก 9 ไฟต์ต่อเนื่องที่ประตูท่าแพ · เก็บเหรียญทองแดง เงิน ทอง",!L.runs?"แจกของครั้งแรกก่อน":!gOpen?`🔒 ${xgNeed()}`:gRun?`กำลังชก ${L.grun.k+1}/9`:`ดีที่สุด ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"ชกต่อ":"ล้อมจับ"}</button>`)}
    </div>${xpGaugeHTML(L)}`:"";
   const own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length,all=xmasPool(G).length;
   const links=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 ตู้คริสต์มาส${(G.xmasFree||0)>0?` · <b>สุ่มฟรี ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 การ์ดคริสต์มาส ${own}/${all}</button>${L.tier>=3&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 เดินดูไฟในเมือง</button>`:""}</div>`;

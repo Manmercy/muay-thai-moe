@@ -32968,5 +32968,10 @@
  "🎄 ต้นคริสต์มาสยักษ์หน้าห้าง": "🎄 The giant Christmas tree outside the mall",
  "” ก่อน</button>": "” first</button>",
  "<button class=\"btn\" disabled>🔒 ล้อมจับซานต้าปลอม · แจกของถึงขั้น “": "<button class=\"btn\" disabled>🔒 Fake Santa round-up · get the gifts to “",
- "แจกของอีกรอบ": "Hand out gifts again"
+ "แจกของอีกรอบ": "Hand out gifts again",
+ "ชก 9 ไฟต์ต่อเนื่องที่ประตูท่าแพ · เปิดเมื่อแจกของถึงขั้นสูงสุด (เล่นมาแล้ว 2 วัน)": "Nine fights in a row at Tha Phae Gate · opens once the gifts reach the top step (after two days of play)",
+ "<li class=\"meta\">🎅 ล้อมจับซานต้าปลอม · ": "<li class=\"meta\">🎅 Fake Santa round-up · ",
+ "พรุ่งนี้มาแจกของอีกวัน": "hand out gifts again tomorrow",
+ "<button class=\"btn\" disabled>🔒 ล้อมจับซานต้าปลอม · ": "<button class=\"btn\" disabled>🔒 Fake Santa round-up · ",
+ "แจกของถึงขั้น “{t}” · เล่นครบ {n} วัน": "get the gifts to “{t}” · play on {n} days"
 }

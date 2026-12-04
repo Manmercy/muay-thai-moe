@@ -1516,7 +1516,7 @@ const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",img:"discord/news/rin_v2.1.jp
 const PATCH_V22={id:"2.2",ver:"Muay Thai Moe v2.2",postAt:"2026-12-04T12:00",img:"discord/news/rin_v2.2.jpg",title:"Sirichai Camp's Santas",lead:"The Christmas event is on, 4 Dec – 4 Jan · enter code XMASMOE69 in Settings to join",items:[
  ["🎁","Hand out presents at the school","A replayable minigame — help the Ban Doi Hom kids pick the right presents · do well for Christmas outfits, a free pull and a walk under the city lights"],
  ["🦌","The fake reindeer","Tum is back in a reindeer suit · Auntie Taew writes for help every two days"],
- ["🎅","Round up the fake Santas","Nine fights in a row at Tha Phae Gate · opens once the gifts reach the top step"],
+ ["🎅","Round up the fake Santas","Nine fights in a row at Tha Phae Gate · opens once the gifts reach the top step (after two days of play)"],
  ["🃏","Christmas card box","38 new cards, pull one or ten at once · fill the Christmas joy gauge for a Santa hat, a camp card theme and an SR card of your choice"],
  ["🏠","Christmas camp","The whole camp wears lights and wreaths all month · 24 Christmas decor pieces, one free each week · at night someone flies past"],
  ["📸","Show off your camp on Discord","Post your camp in the 🎄 Christmas camp room for a role and a gift code · on 5 Jan Coach Daeng draws 3 camps for a gold frame and a Christmas card"]],

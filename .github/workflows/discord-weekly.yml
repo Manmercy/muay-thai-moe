@@ -16,10 +16,13 @@ on:
     # contest room scan every 2 hours, 4 Dec – 4 Jan
     - cron: '29 */2 4-31 12 *'
     - cron: '29 */2 1-4 1 *'
+    # Man (4 Dec): mid-event nudge (no @everyone) 13 Dec 19:07 Thai, tried again 20:37
+    - cron: '7 12 13 12 *'
+    - cron: '37 13 13 12 *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'prompt / judge / monthly / ranks / survey / xopen / xscan / xannounce / xcode / xjudge'
+        description: 'prompt / judge / monthly / ranks / survey / xopen / xscan / xannounce / xcode / xfix / xmid / xjudge'
         required: true
         default: prompt
 permissions:
@@ -43,6 +46,7 @@ jobs:
             '3 5 4 12 *'|'33 5 4 12 *') echo "mode=xopen" >> $GITHUB_OUTPUT ;;
             '23 3 5 1 *'|'53 5 5 1 *') echo "mode=xjudge" >> $GITHUB_OUTPUT ;;
             '29 */2 4-31 12 *'|'29 */2 1-4 1 *') echo "mode=xscan" >> $GITHUB_OUTPUT ;;
+            '7 12 13 12 *'|'37 13 13 12 *') echo "mode=xmid" >> $GITHUB_OUTPUT ;;
             *) echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT ;;
           esac
       - name: Run
@@ -55,6 +59,12 @@ jobs:
           DISCORD_RIN: ${{ secrets.DISCORD_RIN }}
           DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
         run: node tools/discord-patch.js --send --once
+      - name: Rin's update post fixed in place
+        if: steps.m.outputs.mode == 'xfix'
+        env:
+          DISCORD_RIN: ${{ secrets.DISCORD_RIN }}
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+        run: node tools/discord-patch.js --send --edit
       - name: Save the fan wall and survey
         run: |
           if [ -n "$(git status --porcelain -- discord/fans.json discord/survey.json discord/xbest.json discord/xmas.json)" ]; then

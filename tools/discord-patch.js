@@ -53,6 +53,12 @@ if(!url){console.log('DISCORD_RIN is not set — skipped');process.exit(0);}
 async function already(){if(!args.includes('--once')||!process.env.DISCORD_COACH_APP)return false;
   try{const w=await (await fetch(url)).json(),r=await fetch('https://discord.com/api/v10/channels/'+w.channel_id+'/messages?limit=30',{headers:{Authorization:'Bot '+process.env.DISCORD_COACH_APP}});
     if(!r.ok)return false;return (await r.json()).some(m=>m.webhook_id===w.id&&(m.embeds||[]).some(e=>e.author&&e.author.name&&e.author.name.includes(P.ver)));}catch(e){return false;}}
-already().then(done=>{if(done){console.log('popup '+P.id+' is already on Discord');process.exit(0);}
+/* --edit (Man, 4 Dec): rewrite Rin's existing post for this version in place, without a new ping */
+if(args.includes('--edit')){(async()=>{const w=await (await fetch(url)).json(),r=await fetch('https://discord.com/api/v10/channels/'+w.channel_id+'/messages?limit=50',{headers:{Authorization:'Bot '+process.env.DISCORD_COACH_APP}});
+  if(!r.ok){console.error('cannot read Rin\'s room',r.status);process.exit(1);}const m=(await r.json()).find(m=>m.webhook_id===w.id&&(m.embeds||[]).some(e=>e.author&&e.author.name&&e.author.name.includes(P.ver)));
+  if(!m){console.log('no post for '+P.ver+' to edit');process.exit(0);}const ts=(m.embeds[0]||{}).timestamp;if(ts)payload.embeds[0].timestamp=ts;
+  const e=await fetch(url+'/messages/'+m.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:payload.content,embeds:payload.embeds})});
+  if(!e.ok){console.error('Discord said',e.status,await e.text());process.exit(1);}console.log('edited Rin\'s post for '+P.ver);})();}
+else already().then(done=>{if(done){console.log('popup '+P.id+' is already on Discord');process.exit(0);}
 fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
   .then(async r=>{if(!r.ok){console.error('Discord said',r.status,await r.text());process.exit(1);}console.log('sent popup '+P.id+' to Discord');});});
