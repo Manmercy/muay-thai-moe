@@ -195,7 +195,7 @@ async function xannounce(){const g=await guild(),all=await api('GET','/guilds/'+
   console.log('announced in '+ch.name);}
 
 async function xRoom(gid){const want=CFG.xmasChannel||'แต่งค่ายคริสต์มาส';let ch=await channel(gid,want);if(ch)return ch;
-  const all=await api('GET','/guilds/'+gid+'/channels'),ev=all.find(c=>c.type===0&&CFG.eventChannel&&c.name.includes(CFG.eventChannel));
+  const all=await api('GET','/guilds/'+gid+'/channels'),ev=all.find(c=>c.type===0&&CFG.eventChannel&&c.name.includes(CFG.eventChannel))||all.find(c=>c.type===0&&CFG.rankRoom&&c.name.includes(CFG.rankRoom))||all.find(c=>c.type===0&&CFG.after&&c.name.includes(CFG.after));
   ch=await api('POST','/guilds/'+gid+'/channels',{name:CFG.xmasName||'🎄・แต่งค่ายคริสต์มาส',type:0,parent_id:ev?ev.parent_id:undefined,position:ev?ev.position+1:undefined,
     topic:'อวดค่ายที่แต่งของคริสต์มาส · ส่งรูปได้ถึง 4 ม.ค. · ทุกคนได้โค้ด ครูแดงสุ่ม 3 คนรับรางวัลค่ายสวย'});console.log('made the contest room '+ch.name);return ch;}
 async function botAvatar(file){try{const b=fs.readFileSync(path.join(ROOT,'discord','img',file)).toString('base64');await api('PATCH','/users/@me',{avatar:'data:image/png;base64,'+b});console.log('bot avatar → '+file);}catch(e){console.log('avatar not changed: '+e.message.slice(0,120));}}
