@@ -32973,5 +32973,12 @@
  "<li class=\"meta\">🎅 ล้อมจับซานต้าปลอม · ": "<li class=\"meta\">🎅 Fake Santa round-up · ",
  "พรุ่งนี้มาแจกของอีกวัน": "hand out gifts again tomorrow",
  "<button class=\"btn\" disabled>🔒 ล้อมจับซานต้าปลอม · ": "<button class=\"btn\" disabled>🔒 Fake Santa round-up · ",
- "แจกของถึงขั้น “{t}” · เล่นครบ {n} วัน": "get the gifts to “{t}” · play on {n} days"
+ "แจกของถึงขั้น “{t}” · เล่นครบ {n} วัน": "get the gifts to “{t}” · play on {n} days",
+ "<button class=\"tapstart\" data-act=\"tapstart\">TAP TO START</button><p class=\"tsub\">แตะเพื่อเริ่มเล่น</p><p class=\"ttag\">เกมบริหารค่ายมวยไทยหญิง · ปั้นนักมวย · ขึ้นชก<br><b>เล่นฟรีบนเว็บ ไม่ต้องสมัคร</b></p>": "<button class=\"tapstart\" data-act=\"tapstart\">TAP TO START</button><p class=\"tsub\">Tap anywhere to play</p><p class=\"ttag\">Run a women’s Muay Thai camp · train fighters · win bouts<br><b>Free in your browser, no sign-up</b></p>",
+ "\n   <button class=\"inx\" data-act=\"iaclose\" aria-label=\"ปิด\">✕</button></div>": "\n   <button class=\"inx\" data-act=\"iaclose\" aria-label=\"Close\">✕</button></div>",
+ "<small>แตะ <b>⋯</b> มุมขวาบน แล้วเลือก <b>“เปิดในเบราว์เซอร์”</b></small>": "<small>Tap <b>⋯</b> at the top right, then choose <b>“Open in browser”</b></small>",
+ "'})}catch(e){}\">เปิดเลย</a>": "'})}catch(e){}\">Open now</a>",
+ " จะลื่นกว่า และเซฟไม่หาย</b>\n   ": " runs smoother and keeps your save</b>\n   ",
+ "เบราว์เซอร์": " your browser",
+ "<div class=\"inapp px\" role=\"note\"><b>🎮 เปิดใน": "<div class=\"inapp px\" role=\"note\"><b>🎮 Open in"
 }

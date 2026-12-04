@@ -3605,3 +3605,9 @@ html.vnopen #xsnow{display:none}
 .xdr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px}.xdr img{width:64px;height:64px;border:2px solid #c8283c;background:#2a1830;image-rendering:auto;object-fit:cover}
 
 .xwrew{margin:6px 0 10px;padding-left:1.1em;font-size:.9em;line-height:1.5}
+
+/* v1.91.321 title tagline + open-in-browser note */
+.ttag{margin:4px 0 0;color:#ffe9b8;font-size:13px;line-height:1.45;text-align:center;text-shadow:1px 1px 0 #000,0 0 6px #000;max-width:340px}
+.ttag b{color:#f2b233}
+.inapp{position:absolute;left:10px;right:10px;top:58px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 34px 10px 12px;background:rgba(20,12,32,.94);border:2px solid #f2b233;font-size:13px;line-height:1.4}
+.inapp b{color:#fff}.inapp small{flex-basis:100%;color:#e8dcc4}.inapp .inx{position:absolute;right:6px;top:6px;background:none;border:0;color:#ccc;font-size:16px;cursor:pointer}
