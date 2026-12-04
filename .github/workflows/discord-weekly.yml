@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'prompt / judge / monthly / ranks / survey / xopen / xscan / xannounce / xjudge'
+        description: 'prompt / judge / monthly / ranks / survey / xopen / xscan / xannounce / xcode / xjudge'
         required: true
         default: prompt
 permissions:

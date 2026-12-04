@@ -190,6 +190,16 @@ async function botPerms(gid,uid){const roles=await api('GET','/guilds/'+gid+'/ro
   return c=>{if(base&8n)return base;let p=base;const ow=c.permission_overwrites||[],f=t=>ow.find(o=>o.id===t);
     const e=f(gid);if(e)p=(p&~BigInt(e.deny))|BigInt(e.allow);let al=0n,de=0n;for(const o of ow)if(o.type===0&&o.id!==gid&&mem.roles.includes(o.id)){al|=BigInt(o.allow);de|=BigInt(o.deny);}
     p=(p&~de)|al;const m=ow.find(o=>o.type===1&&o.id===uid);if(m)p=(p&~BigInt(m.deny))|BigInt(m.allow);return p;};}
+/* Man (4 Dec): the event code in the event-code room, with the code picture */
+async function xcode(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me');
+  const keys=(CFG.codeRoom?[CFG.codeRoom]:['โค้ด','code','Code','CODE']),cands=all.filter(c=>(c.type===0||c.type===5)&&keys.some(k=>c.name.toLowerCase().includes(k.toLowerCase())));
+  if(!cands.length){console.log('no code room (name with โค้ด / code) — set "codeRoom" in discord/config.json');console.log('rooms: '+all.filter(c=>c.type===0||c.type===5).map(c=>c.name).join(' | '));return;}
+  const P=await botPerms(g.id,me.id);let ch=null;
+  for(const c of cands){const q=P(c),has=b=>(q&b)===b||(q&8n)===8n;console.log(`room "${c.name}" id ${c.id}: view ${has(1n<<10n)} · send ${has(1n<<11n)} · embed ${has(1n<<14n)}`);if(!ch&&has(1n<<10n)&&has(1n<<11n))ch=c;}
+  if(!ch){console.log('the bot cannot post in the code room');process.exitCode=1;return;}
+  const recent=await api('GET','/channels/'+ch.id+'/messages?limit=30');if((recent||[]).some(m=>m.author.id===me.id&&(m.content||'').includes('XMASMOE69'))){console.log('code already posted in '+ch.name);return;}
+  await api('POST','/channels/'+ch.id+'/messages',{content:`@everyone\n🎟️ **โค้ดอีเวนต์คริสต์มาส "ซานต้าค่ายศิริชัย"**\n# XMASMOE69\nใส่ในเกม: **ตั้งค่า › ใส่โค้ด** จดหมายจากครูนุช โรงเรียนบ้านดอยหอม จะเข้ากล่องทันที แล้วไปเป็นซานต้ากันได้เลย 🎅\nใช้ได้ 4 ธ.ค. – 4 ม.ค. · เซฟละ 1 ครั้ง\n\nถ้าขึ้นว่าโค้ดไม่ถูก ปิดเกมแล้วเปิดใหม่ (หรือรีเฟรชหน้าเว็บ) ให้โหลดเวอร์ชันล่าสุดก่อนนะ\nเล่นได้ที่ ${SITE}`,
+    embeds:[{color:0xc8283c,image:{url:SITE+'discord/news/xmas_code.jpg'}}],allowed_mentions:{parse:['everyone']}});console.log('code posted in '+ch.name);}
 /* 4 Dec: Coach Daeng's announcement with the poster */
 async function xannounce(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me');
   const want=CFG.announce||'ประกาศ',cands=all.filter(c=>(c.type===0||c.type===5)&&c.name.includes(want)&&c.name!==CFG.rankName&&!c.name.includes(CFG.rankRoom||'~')).sort((x,y)=>(y.name===want)-(x.name===want));
@@ -244,5 +254,5 @@ async function xjudge(){const g=await guild(),ch=await xRoom(g.id),me=await api(
   if(!TOKEN){console.log('DISCORD_COACH_APP is not set — skipped');return;}
   if(!CFG.eventChannel&&mode!=='survey'&&mode!=='ranks'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
   if(mode==='survey')return survey();if(mode==='ranks')return ranks();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
-  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();
+  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();
   console.log('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
