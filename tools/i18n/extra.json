@@ -33016,5 +33016,6 @@
  "ปุ่ม<b>สกิล</b>จะขึ้นตรงนี้เมื่อได้สกิลจากการเลเวลอัป ใช้ได้ยกละ 1 ครั้ง ตอนนี้ดูกะทิชกได้เลย": "<b>Skill</b> buttons show up here once she learns skills by levelling up. One per round. For now, just watch Kati fight.",
  "หลอด<b>เขียว</b>คือเลือด หลอด<b>ทอง</b>คือแรง แรงหมดจะออกอาวุธช้าลง เลือดหมดคือแพ้น็อก": "The <b>green</b> bar is health, the <b>gold</b> bar is stamina. Low stamina slows her strikes; no health means a knockout loss.",
  "พร้อมแล้ว กด<b>ขึ้นชก!</b>": "Ready. Press <b>Fight!</b>",
- "แถบ<b>แดง</b>คือกะทิ แถบ<b>ฟ้า</b>คือคู่ชก ยาวกว่าแปลว่าเก่งกว่าด้านนั้น ป้าย<b>อ่อนกว่า</b>แปลว่าคู่นี้ไม่ยาก": "The <b>red</b> bars are Kati, the <b>blue</b> bars her opponent. Longer means stronger at that. <b>Weaker</b> means this one isn't hard."
+ "แถบ<b>แดง</b>คือกะทิ แถบ<b>ฟ้า</b>คือคู่ชก ยาวกว่าแปลว่าเก่งกว่าด้านนั้น ป้าย<b>อ่อนกว่า</b>แปลว่าคู่นี้ไม่ยาก": "The <b>red</b> bars are Kati, the <b>blue</b> bars her opponent. Longer means stronger at that. <b>Weaker</b> means this one isn't hard.",
+ "ได้<b>แต้มสกิล</b>แล้ว! กด<b>+</b>อัปท่าแรก ท่าที่อัปแล้วใช้ตอนชกได้ ที่เหลือเก็บไว้อัปทีหลังได้": "<b>Skill points</b>! Press <b>+</b> to learn a first move. Learned moves can be used in fights; save the rest for later."
 }

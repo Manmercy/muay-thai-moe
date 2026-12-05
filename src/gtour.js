@@ -20,6 +20,9 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
       if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"เลือก<b>คำสั่งยกถัดไป</b> เช่น บุกเพิ่มแรงกดดัน หรือป้องกันเก็บคะแนน"};
       return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"กด<b>เริ่มยก 2</b> ยกต่อไปกะทิจะชกตามคำสั่งนี้"};}
     return null;}
+  /* first level-up: ring one "+" so the skill page isn't a wall */
+  if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"ได้<b>แต้มสกิล</b>แล้ว! กด<b>+</b>อัปท่าแรก ท่าที่อัปแล้วใช้ตอนชกได้ ที่เหลือเก็บไว้อัปทีหลังได้"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
     if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"มินิเกมซ้อม: กด<b>ต่อย!</b>ให้ครบ 3 ที":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"กิจกรรมค่ายไว้เรียนสัปดาห์หน้า กด<b>จบสัปดาห์เลย</b>"};
@@ -56,6 +59,7 @@ function gtPaint(){document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gt
 function gtHold(){const st=gtCur;return !!(st&&st.mode==="info"&&UI.fight&&UI.fight.stage==="playing");}
 Object.assign(ACT,{gtnext:d=>{gtMark(d.v);try{save();}catch(e){}render();},
   gtskip:()=>{G.gtOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();}});
+{const _ln=ACT.learn;if(_ln)ACT.learn=function(){if(gtOn())gtMark("lv");return _ln.apply(this,arguments);};}
 {const _cg=ACT.cgo;ACT.cgo=function(){if(gtOn()&&UI.fight&&UI.fight.b&&UI.fight.b.id===GT_BOUT&&UI.fight.pick)gtMark("f_corner");return _cg.apply(this,arguments);};}
 {const _t=tick;tick=function(){const U=UI.fight;if(U&&U.stage==="playing"&&gtHold()){clearTimeout(U.timer);U.timer=setTimeout(tick,250);return;}return _t.apply(this,arguments);};}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{gtPaint();}catch(e){}return r;};}
