@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.327";
+const VERSION="1.91.328";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1559,7 +1559,16 @@ const PATCH_V22={id:"2.2",ver:"Muay Thai Moe v2.2",postAt:"2026-12-04T12:00",img
  ["🏠","Christmas camp","The whole camp wears lights and wreaths all month · 24 Christmas decor pieces, one free each week · at night someone flies past"],
  ["📸","Show off your camp on Discord","Post your camp in the 🎄 Christmas camp room for a role and a gift code · on 5 Jan Coach Daeng draws 3 camps for a gold frame and a Christmas card"]],
  foot:"Merry Christmas, manager ✦ I've hung a stocking by the door"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22],PATCH=PATCHES[PATCHES.length-1];
+const PATCH_V23={id:"2.3",ver:"Muay Thai Moe v2.3",img:"discord/news/rin_v2.3.jpg",title:"Christmas, Complete",lead:"The Christmas page is reorganised — no more guessing what to press · plus a hard mode, a Christmas-night scene and Mor Phi Plian's challenge",items:[
+ ["🎄","New Christmas event page","Progress bars on top, then a \"What you can do today\" list: dots on what's waiting, done items say when they're back · Kru Nuch sends one reminder letter a day"],
+ ["🔥","Gift hand-out: hard mode","Opens at 900 in the gift game · six boxes, word cards from the first kid · top-5 scores on your device · earns the starlight decor set, not sold in the shop"],
+ ["🎁","The night of the 25th","Fill the joy gauge for a special Christmas-night scene — each girl has a present for you"],
+ ["👗","Christmas outfits are easier to get","600+ in the gift game unlocks everyone, or walk the lights with someone for 3 days to unlock hers · Baiyok and Pailin have Christmas fight sprites · a dot marks new outfits, and one button dresses everyone"],
+ ["🏮","Camp decor from events","Round-up medals give evergreen decor · the night of the 25th gives the holly frangipani tree"],
+ ["👻","Mor Phi Plian's Challenge","Once Nang Tani wakes, Mor Phi Plian comes back to challenge her now and then; stand in her corner and fight as her · Nang Tani's Christmas cards are in the Christmas machine"],
+ ["🧑","New character creator","Pick your look by category: top, pants, hat, glasses, hair & face"]],
+ foot:"This year I'll be the Santa who keeps your stats ✦ Don't forget to fill the joy gauge every day!"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>

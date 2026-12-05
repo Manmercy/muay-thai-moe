@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.327";
+const VERSION="1.91.328";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1559,7 +1559,16 @@ const PATCH_V22={id:"2.2",ver:"Muay Thai Moe v2.2",postAt:"2026-12-04T12:00",img
  ["🏠","ค่ายชุดคริสต์มาส","ทั้งค่ายแต่งไฟและพวงหรีดเองตลอดเดือน · ของแต่งค่ายธีมคริสต์มาส 24 ชิ้น รับฟรีสัปดาห์ละชิ้น · กลางคืนมีใครบางคนบินผ่าน"],
  ["📸","อวดค่ายใน Discord","แต่งค่ายแล้วโพสต์รูปในห้อง 🎄 แต่งค่ายคริสต์มาส รับโรลกับโค้ดของขวัญ · 5 ม.ค. ครูแดงสุ่ม 3 ค่ายสวยรับกรอบทองกับการ์ดคริสต์มาส"]],
  foot:"เมอร์รี่คริสต์มาสค่ะ ผู้จัดการ ✦ รินแขวนถุงเท้าไว้หน้าห้องแล้วนะคะ"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22],PATCH=PATCHES[PATCHES.length-1];
+const PATCH_V23={id:"2.3",ver:"Muay Thai Moe v2.3",img:"discord/news/rin_v2.3.jpg",title:"คริสต์มาสครบสูตร",lead:"หน้าอีเวนต์คริสต์มาสจัดใหม่ ไม่ต้องเดาแล้วว่าต้องกดอะไร · มีโหมดยาก ฉากคืนวันที่ 25 และหมอผีเปลี่ยนท้าดวล",items:[
+ ["🎄","หน้างานคริสต์มาสใหม่","แถบความคืบหน้าอยู่บนสุด ต่อด้วยรายการ \"วันนี้ทำอะไรได้\" มีจุดบอกสิ่งที่ยังไม่ได้ทำ ทำแล้วบอกว่ากลับมาได้เมื่อไร · ครูนุชส่งจดหมายเตือนวันละฉบับ"],
+ ["🔥","แจกของโหมดยาก","เปิดเมื่อแจกของถึง 900 · กล่องหกใบ การ์ดเป็นตัวหนังสือตั้งแต่คนแรก · เก็บคะแนนสูงสุด 5 อันดับในเครื่อง · ได้ของแต่งชุดแสงดาวที่ไม่มีขายในร้าน"],
+ ["🎁","คืนวันที่ 25","หลอดความสุขเต็มแล้วจะมีฉากพิเศษคืนคริสต์มาส สาว ๆ เตรียมของขวัญไว้ให้ผู้จัดการคนละชิ้น"],
+ ["👗","ชุดคริสต์มาสได้ง่ายขึ้น","แจกของ 600+ ได้ทุกคน หรือเดินดูไฟกับใครครบ 3 วันได้ชุดคนนั้น · ใบหยกกับไพลินมีชุดคริสต์มาสบนเวทีแล้ว · มีจุดแจ้งเมื่อได้ชุดใหม่ และปุ่มให้ทุกคนใส่ทีเดียว"],
+ ["🏮","ของแต่งค่ายจากกิจกรรม","เหรียญล้อมจับซานต้าปลอมได้ของแต่งชุดสนเขียว · ฉากคืนวันที่ 25 ได้ต้นลีลาวดีฮอลลี่"],
+ ["👻","หมอผีเปลี่ยนท้าดวล","หลังนางตานีตื่น หมอผีเปลี่ยนจะกลับมาท้าดวลเป็นระยะ ยืนมุมคุมนางตานีชกเองได้ · การ์ดนางตานีชุดคริสต์มาสอยู่ในตู้คริสต์มาสแล้ว"],
+ ["🧑","หน้าสร้างตัวใหม่","เลือกชุดเป็นหมวด เสื้อ กางเกง หมวก แว่น ผม·หน้า"]],
+ foot:"ปีนี้รินขอเป็นซานต้าช่วยจดสถิติให้นะคะ ✦ อย่าลืมเติมหลอดความสุขทุกวันค่ะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
