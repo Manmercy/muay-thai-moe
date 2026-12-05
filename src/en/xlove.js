@@ -128,7 +128,7 @@ Object.assign(TELL_SPOT,{prod_B:"the riverside temple ground",pailin:"a late-nig
 const XL_YES={prod_B:"…I don't know how to answer. No one taught me this. …But my heart's beating faster than in round five, so I guess that means yes.",
  pailin:"I'd calculated you would say it today. …I hadn't calculated I'd be this happy. Yes."};
 const XL_WAIT={prod_B:"…I don't know what I feel yet. Give me time. It doesn't mean no.",pailin:"Not enough data yet. …Let me collect a little more. Don't misunderstand. It doesn't mean no."};
-const XL_BREAK={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…Got it."},{n:"prod_B",f:"pout",l:"casual",t:"I won't cry in front of anyone, Grandma taught me. …But tonight I'll kick the bag a little longer."}],
+const XL_BREAK={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…I understand."},{n:"prod_B",f:"pout",l:"casual",t:"I won't cry in front of anyone, Grandma taught me. …But tonight I'll kick the bag a little longer."}],
  pailin:[{n:"pailin",f:"sad",l:"casual",t:"…I've seen the signs for a while. I just didn't want to believe my own data."},{n:"pailin",f:"sad",l:"casual",t:"Thank you for being honest. Go, before I change my mind and ask you to stay."}]};
 
 /* the opening scenes — after 6 bouts and 4 losses she comes to find out why */
