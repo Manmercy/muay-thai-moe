@@ -381,17 +381,52 @@ const TH=[
   TN("But I think… we can be friends. Friends who watch over this camp together, until you're too old to kick a banana tree","smile"),
   MY("Friends it is"),TN("Good! Then a friend brings red soda every Buddhist holy day. Don't forget!","angry_smile"),
   N("Far away, fireworks burst over the river. A faint green light rises from the banana grove and mixes with the sparks"),N("💚 Nang Tani is your close friend now — she'll guard the camp even harder")]}];
+/* v1.91.331 (Man): Tani's own route past "best friend" — never the harem, the girls never learn of it, no clash with anyone.
+   Two more heart scenes (85, 100) end in a status of its own: คู่บุญ (souls bound by merit made together). */
+const TH_KB=[
+ {at:85,steps:()=>[N("It's late. The whole camp is asleep, only crickets left. Out of habit, you go sit on the shrine's step."),
+  TN("Give me your hand. Left wrist.","neutral"),MY("What are you doing?"),
+  N("Nang Tani draws a white thread from the edge of her sash, yellowed with age."),
+  TN("The last sacred thread your grandfather tied to my tree. I've kept it fifty years.","shy"),
+  TN("With this, other spirits will know this one… has a guardian. Hands off.","angry_smile"),
+  N("Her hands are cool as dew, but she ties the knot very slowly, as if she doesn't want to finish."),
+  MY("And if the kids ask?"),TN("Say you went to the temple! What happens at this shrine is between us two. The living don't need to know everything.","shy"),
+  TN("…You sit here every night like this, and I've got used to it. If you ever don't come, I'll sit counting banana leaves until you do.","neutral"),
+  N("The thread on your wrist glows faint green for a moment, then it's just thread again."),N("💚 Nang Tani tied a sacred thread on your wrist.")]},
+ {at:100,steps:()=>[N("A holy night under a full moon. You bring a bowl of water and a lotus to the shrine. This morning you made merit at the temple."),
+  TN("A bowl of water… you're dedicating merit to me?","neutral"),
+  MY("All the merit from this year, the camp's and mine. May it reach you."),
+  TN("You fool… don't you know a ghost given enough merit can be reborn?","shy"),
+  N("The water trickles from the bowl onto the roots. The green light around Nang Tani grows brighter until the whole grove glows."),
+  MY("……Are you leaving?"),
+  TN("I get to choose. And I've chosen.","neutral"),
+  TN("I'm staying. I'll keep the merit you gave me, and we'll make merit together like this every year, until you're old.","smile"),
+  TN("The old folks call it being merit-bound. Make merit together, and you meet again in every life.","shy"),
+  TN("Wherever you're born next, I'll be the banana tree in front of your house. No kicking! …You can kick, but ask first.","angry_smile"),
+  MY("Deal. Merit-bound."),
+  N("In the camp everyone sleeps soundly. No one knows the banana grove behind the camp glowed all night."),
+  N("🪷 You and Nang Tani are now merit-bound."),{inject:G=>{ghSt(G).kb=1;return [];}}]}];
+/* after คู่บุญ, a talk at the shrine can be one of these */
+const TT_KB=[
+ {k:"kb_thread",o:[TN("Do you still have the sacred thread? Let me see.","neutral")],
+  c:[["Still here. I never take it off.",3,"…Good. Don't take it off. Five knots, you couldn't if you tried. Hehe.","shy"],["It slipped off in the shower.",1,"What?! …Come here. I'll tie a new one. Seven knots this time.","angry"],["The kids asked who tied it.",2,"And what did you say? …The temple? That's half true.","smile"]]},
+ {k:"kb_next",o:[TN("What do you want to be born as in your next life?","neutral")],
+  c:[["A world champion fighter.",2,"Fine, I'll be your heavy bag… no, that hurts. I'll stay a banana tree.","smile"],["The same person I am now.",3,"…That answer was too good. I don't know what to say.","shy"],["A banana tree next to yours.",3,"No copying! …but if you grew close by, I wouldn't mind.","shy"]]},
+ {k:"kb_merit",o:[TN("Tomorrow is a holy day. Are you going to the temple?","neutral")],
+  c:[["I'll go, and pour the merit water for you.",3,"I'll be waiting at the foot of my tree. I like the water cool.","smile"],["Can Coach Daeng go instead?",1,"Your coach spills the merit water on his own feet every time. No. You go yourself.","angry_smile"],["Want to come with me?",2,"Ghosts can only go as far as the temple gate… but I can wait for you at the gate.","shy"]]}];
 function ghTalk(){const S=ghSt(G);if(!S.shrine||G.freeUsed)return;G.freeUsed=true;S.tb=S.tb||0;S.th=S.th||0;S.tt=S.tt||[];
   const heart=TH.find((h,i)=>i>=S.th&&S.tb>=h.at);
+  /* คู่บุญ route: its own counter (S.kh), opens once she is a best friend (3 hearts, the last on Loy Krathong night) */
+  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("You walk to Nang Tani's shrine"),...kh.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}}
   if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("You walk to Nang Tani's shrine"),...heart.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}
-  let pool=TT.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TT;}const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
+  const TTx=S.kb?[...TT,...TT_KB]:TT;let pool=TTx.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TTx;}const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
   playScene([N("You walk to Nang Tani's shrine and light one incense stick. A soft green glow drifts down to sit on the shrine's ledge"),...T.o,
    {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},
    {inject:()=>[N(`💚 Closeness with Nang Tani ${S.tb}`)]}],()=>render(),{bg:"camp_night",look:"casual"});}
 Object.assign(ACT,{ghtalk:()=>{UI.modal=null;ghTalk();}});
 /* she sits at the end of the people list once the shrine stands */
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();const S=G&&G.gh;if(!S||!S.shrine)return h;const tb=S.tb||0;
-  return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>Nang Tani</b><small>The camp's guardian spirit · closeness ${tb}/100${S.th>=3?" · best friends":""}</small></div>
+  return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>Nang Tani</b><small>The camp's guardian spirit · closeness ${tb}/100${S.kb?" · 🪷 Merit-bound":S.th>=3?" · best friends":""}</small></div>
    <button class="btn sm primary" data-act="ghtalk" ${G.freeUsed?"disabled":""}>Sit at the shrine</button></div>`;};}
 
 
@@ -720,7 +755,7 @@ function ghShrineHTML(){const S=ghSt(G),lv=ghSlv(G),L=GH_SLV[lv],nx=GH_SLV[lv+1]
   const node=n=>{const on=!!T[n.k],ok=!n.pre||T[n.pre],can=!on&&ok&&pts-sp>=n.c;return `<button class="ghnode ${on?"on":""}" data-act="ghtk" data-v="${n.k}" ${can?"":"disabled"}><b>${n.n}</b><small>${n.d}</small><i>${on?"✓ Learned":`${n.c} pts`}</i></button>`;};
   const wk=S.wvAbs!=null?Math.max(0,ghWaveGap(G)-(gameWeek(G)-S.wvAbs)):null;
   return `<h2>🏮 Nang Tani's Shrine</h2>
-  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>Shrine Lv.${lv}/5 · 💚 Closeness ${S.tb||0} · 🪷 Camp merit ${S.merit}</small><small>${L.d}</small></div></div>
+  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>Shrine Lv.${lv}/5 · 💚 Closeness ${S.tb||0}${S.kb?" · Merit-bound":""} · 🪷 Camp merit ${S.merit}</small><small>${L.d}</small></div></div>
   ${nx?`<div class="ghup"><div><b>Next: ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>Upgrade ${fmt(nx.c)}</button></div>`:`<p class="meta">The shrine is fully upgraded</p>`}
   <h3>Nang Tani's skills · Points left ${pts-sp}/${pts}</h3><p class="meta">Points come from closeness (1 per 10) · They work whenever Nang Tani fights a ghost · The higher the shrine, the stronger she gets on her own</p>
   <div class="ghtree">${GH_BR.map((b,i)=>`<div class="ghbr"><h4>${b}</h4>${GH_TREE.filter(n=>n.b===i).map(node).join("")}</div>`).join("")}</div>
@@ -815,5 +850,77 @@ function ghMp(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=
   ghPlay(intro,go,{bg:"night",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);
   if(ghMpDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP&&(!S.mpd||rng()<.6)){S.lastAny=gameWeek(G);ghMp(done);return true;}}}catch(e){console.error("morphi",e);}return false;};}
+/* ================= v1.91.331 (Man): Tani's story with the camp and the community, by closeness =================
+   Six one-off scenes, comedy first and sweeter as she warms up. Never the harem: the girls stay out of it.
+   One at a time, at least four weeks apart and never in the same week as another ghost scene. */
+const TS_GAP=4,LV="Banana-fritter vendor",tsOK=(G,n,at,more)=>{const S=ghSt(G);return S.on&&S.shrine&&(S.tb||0)>=at&&(n===1||G.seen["gh_ts"+(n-1)])&&gameWeek(G)-(S.tsW??-99)>=TS_GAP&&gameWeek(G)-(S.lastAny??-99)>=1&&(!more||more(S));},
+ TSEND=n=>({inject:G=>{const S=ghSt(G);S.tsW=gameWeek(G);S.tb=clamp((S.tb||0)+2,0,ghCap(G));return [N("💚 Closeness with Nang Tani +2")];}});
+EVENTS.push(
+ /* 1 · funny · Kru Daeng's chanting */
+ {id:"gh_ts1",look:"casual",bg:"camp_night",pri:2,when:G=>tsOK(G,1,15),steps:[
+  N("9 p.m. Coach Daeng chants in front of Nang Tani's shrine as he does every night. His deep voice carries across the camp."),
+  C("Itipi so bhagava… araham… samma… samma…"),N("Coach Daeng stops and frowns. He can't remember the next line."),
+  TN("…Sammasambuddho.","neutral"),C("Sammasambuddho! Thanks…"),
+  N("Coach Daeng goes still for three seconds, then slowly turns to look at you."),C("Just now… that was you prompting me, right?"),MY("I've been standing right here the whole time, Coach."),
+  C("……"),N("Coach Daeng chants to the end, twice as fast and three times as loud as usual."),
+  TN("Your coach drops that line every single night. I couldn't take it anymore.","angry_smile"),MY("He'll definitely bring a chant book tomorrow."),
+  TN("Good! And tell him being off-key is fine. I like listening.","smile"),TSEND(1)]},
+ /* 2 · funny · Mor Phi Plian comes to "save" the manager */
+ {id:"gh_ts2",look:"casual",bg:"camp_day",pri:2,when:G=>tsOK(G,2,30),steps:[
+  N("Late morning, Mor Phi Plian walks into the camp with his shoulder bag, more serious than ever."),
+  {n:"npc",who:MP,img:"morphi_confident",t:"Listen! I read your fortune last night. A woman ghost is clinging to your side. Clinging tight."},
+  MY("A woman ghost in green who likes red soda, right?"),{n:"npc",who:MP,img:"morphi",t:"……How do you know that?"},
+  MY("Last night she complained to me about termites for two hours."),
+  {n:"npc",who:MP,img:"morphi_confident",t:"Danger! I must cut the bond. Three handfuls of blessed rice…"},
+  N("Mor Phi Plian's bag feels oddly light. He reaches in and pulls out a bunch of bananas."),
+  {n:"npc",who:MP,img:"morphi_scared",t:"Where's my rice!! Who turned it into bananas!"},
+  TN("Your blessed rice? I fed it to the neighbour's chickens. They're nice and plump now.","angry_smile"),
+  {n:"npc",who:MP,img:"morphi_scared",t:"……No need to cut this one loose. I can't. I'll cut myself loose from this camp instead."},
+  N("Mor Phi Plian leaves very fast, but doesn't forget to take the bananas."),TSEND(2)]},
+ /* 3 · community · the banana-fritter vendor and the missing bananas */
+ {id:"gh_ts3",look:"casual",bg:"market_morning",pri:2,when:G=>tsOK(G,3,45),steps:[
+  N("A holy-day morning at the market by the temple. Your usual banana-fritter vendor waves you over."),
+  {n:"npc",who:LV,img:"vendor_red",t:"Boxing camp boss! A bunch of my bananas goes missing every holy day lately. Nobody sees who takes them."},
+  {n:"npc",who:LV,img:"vendor_red",t:"But in the morning there's a quarter-baht coin in the basket instead. Very old. No idea which reign it's from."},
+  MY("……I'll pay you back for the bananas."),{n:"npc",who:LV,img:"vendor_red",t:"Why would you pay? You didn't take them."},
+  MY("I know who took them. She… doesn't really get out to shop in the daytime."),
+  N("That night there are two bunches of bananas at the shrine. One has a note stuck on it: “The boss's. Paid.”"),
+  TN("I did pay! I've kept those coins since the camp was first built. They're worth far more than bananas.","angry"),
+  MY("Nobody uses quarter-baht coins anymore."),TN("……Really? Then what money do I pay with now?","shy"),
+  MY("I'll pay for you. One bunch a month, on holy days."),TN("……Then I owe you. A ghost's debt must be repaid. What should I repay you with?","smile"),TSEND(3)]},
+ /* 4 · gentle · Luang Pho on people and spirits */
+ {id:"gh_ts4",look:"casual",bg:"temple",pri:2,when:G=>tsOK(G,4,60,S=>S.th>=3),steps:[
+  N("A holy-day afternoon. You help wash alms bowls at the temple. The abbot rests under the bodhi tree and calls you over."),
+  {n:"npc",who:LP,img:"luangpho",t:"I see you go sit at the shrine every night. Your flashlight flickers past while I do walking meditation."},
+  MY("Are you going to scold me, Luang Pho?"),
+  {n:"npc",who:LP,img:"luangpho",t:"Why would I? People and spirits can be friends, as long as neither harms the other."},
+  {n:"npc",who:LP,img:"luangpho",t:"But I'll tell you this. A spirit stays because something binds it. Some are bound by anger, some by worry."},
+  {n:"npc",who:LP,img:"luangpho",t:"Your Nang Tani used to be bound by loneliness. Now, I think… she's bound by something else."},
+  MY("Something else like what?"),{n:"npc",who:LP,img:"luangpho",t:"Go ask her yourself. I'm a monk, not a matchmaker."},
+  N("That night at the shrine, you tell Nang Tani."),TN("The abbot said that……?","shy"),
+  TN("I'm not answering! Go to bed. The kids train early tomorrow.","angry"),
+  N("You walk back to your room. When you look back, the green light at the shrine is still on, like someone sitting there smiling to herself."),TSEND(4)]},
+ /* 5 · sweet · a blackout in the rain */
+ {id:"gh_ts5",look:"casual",bg:"camp_rain",pri:2,when:G=>tsOK(G,5,80,S=>S.th>=3),steps:[
+  N("A storm hits at 11 p.m. and the whole subdistrict loses power. You go out with a flashlight to check the gym roof. The rain is so heavy you can't see the path."),
+  N("The flashlight flickers twice and dies."),
+  N("Beside you a soft green light slowly brightens, just enough to see the path."),
+  TN("Bought a cheap flashlight again.","angry_smile"),MY("……Why are you out in the rain?"),
+  TN("Ghosts don't get wet. The rain goes right through me. …But you do.","neutral"),
+  N("Nang Tani picks the biggest leaf in the grove and holds it over your head. One banana leaf, wide enough for two."),
+  TN("Careful, it's slippery here.","shy"),N("You check the whole roof. The two of you walk back slower than you came, though the rain is heavier."),
+  MY("Thank you."),TN("…Don't thank me. You're mine to look after.","shy"),
+  N("The power comes back at 1 a.m. In the morning you find that banana leaf leaning by your door, still fresh."),TSEND(5)]},
+ /* 6 · funny + warm · the village rumour, after คู่บุญ */
+ {id:"gh_ts6",look:"casual",bg:"camp_day",pri:2,when:G=>tsOK(G,6,90,S=>S.kb),steps:[
+  N("Coach Daeng walks into the office, shuts the door and sits across from you, face tense like before a big fight."),
+  C("The village says the owner of Sirichai camp talks to a banana tree every night. And laughs alone."),MY("……"),
+  C("The som tam stall says they saw you hand red soda to a banana tree, and half the glass vanished."),
+  C("So I told everyone you're rehearsing a radio drama. Love in the Banana Grove. Very sad ending."),
+  MY("Since when are you this good at making things up, Coach?"),C("Since your grandfather talked to that same banana tree. I made up stories for him for forty years."),
+  N("Coach Daeng gets up, walks to the door, and stops."),
+  C("……This evening I'll bring her a glass of red soda too. Tell her I'm grateful she looks after the camp."),
+  N("That night there are two glasses of red soda at the shrine. One is yours. The other has a note in scrawled handwriting: “From Daeng.”"),
+  TN("Your coach knew all along……?","shy"),TN("Most embarrassing thing in a hundred years! …But the red soda is good.","smile"),TSEND(6)]});
 try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

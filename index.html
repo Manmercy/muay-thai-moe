@@ -11521,7 +11521,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.334";
+const VERSION="1.91.335";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -19045,17 +19045,52 @@ const TH=[
   TN("แต่ข้าว่า… เราเป็นเพื่อนกันได้นะ เพื่อนที่จะคอยดูค่ายนี้ไปด้วยกัน จนกว่าเจ้าจะแก่จนเตะต้นกล้วยไม่ไหว","smile"),
   MY("เพื่อนกันครับ"),TN("ดี! งั้นเพื่อนต้องเอาน้ำแดงมาฝากทุกวันพระ ห้ามลืม!","angry_smile"),
   N("ไกล ๆ เสียงพลุดังขึ้นเหนือแม่น้ำ แสงสีเขียวจาง ๆ ลอยขึ้นจากกอกล้วยไปปนกับแสงพลุ"),N("💚 นางตานีเป็นเพื่อนสนิทของคุณแล้ว — เธอจะคุ้มครองค่ายแรงขึ้นอีก")]}];
+/* v1.91.331 (Man): Tani's own route past "best friend" — never the harem, the girls never learn of it, no clash with anyone.
+   Two more heart scenes (85, 100) end in a status of its own: คู่บุญ (souls bound by merit made together). */
+const TH_KB=[
+ {at:85,steps:()=>[N("ดึกแล้ว ทั้งค่ายหลับหมด เหลือแต่เสียงจิ้งหรีด คุณเดินมานั่งที่ชานศาลตามความเคยชิน"),
+  TN("ยื่นมือมาสิ ข้อมือซ้าย","neutral"),MY("จะทำอะไรครับ"),
+  N("นางตานีดึงด้ายสีขาวเส้นหนึ่งออกจากชายผ้าสไบ เส้นด้ายเก่าจนเหลืองนวล"),
+  TN("สายสิญจน์เส้นสุดท้ายที่ปู่ของเจ้าผูกไว้ที่ต้นกล้วยข้า ข้าเก็บไว้ห้าสิบปีแล้ว","shy"),
+  TN("ผูกไว้ ผีตนอื่นจะได้รู้ว่าคนนี้… มีเจ้าที่ดูแลอยู่ ห้ามแตะ","angry_smile"),
+  N("มือเธอเย็นเหมือนน้ำค้าง แต่ผูกปมช้ามาก ช้าเหมือนไม่อยากให้เสร็จ"),
+  MY("แล้วถ้าเด็ก ๆ ถามล่ะ"),TN("ก็บอกว่าไปวัดมาสิ! เรื่องที่ศาลนี้เป็นเรื่องของเราสองคน คนเป็นไม่ต้องรู้หมดทุกเรื่องหรอก","shy"),
+  TN("…เจ้ามานั่งตรงนี้ทุกคืนแบบนี้ ข้าชินแล้วนะ ถ้าวันไหนไม่มา ข้าจะนั่งนับใบกล้วยรอ","neutral"),
+  N("สายสิญจน์บนข้อมือเรืองแสงเขียวจาง ๆ ครู่หนึ่ง แล้วก็กลายเป็นด้ายธรรมดา"),N("💚 นางตานีผูกสายสิญจน์ให้คุณ")]},
+ {at:100,steps:()=>[N("คืนวันพระ พระจันทร์เต็มดวง คุณถือขันน้ำกับดอกบัวมาที่ศาล ตอนเช้าคุณไปทำบุญที่วัดมาแล้ว"),
+  TN("ขันน้ำ… เจ้าจะกรวดน้ำให้ข้าเหรอ","neutral"),
+  MY("บุญที่ทำมาทั้งปี ทั้งของค่าย ทั้งของผม ขอให้ถึงคุณ"),
+  TN("เจ้าโง่… รู้ไหมว่าผีที่ได้บุญมากพอ เขาไปเกิดใหม่กันได้นะ","shy"),
+  N("น้ำไหลจากขันลงโคนต้นกล้วยช้า ๆ แสงสีเขียวรอบตัวนางตานีสว่างขึ้นเรื่อย ๆ จนกอกล้วยทั้งกอเรืองแสง"),
+  MY("……คุณจะไปเหรอ"),
+  TN("ข้าเลือกได้ และข้าเลือกแล้ว","neutral"),
+  TN("ข้าจะอยู่ บุญที่เจ้าให้ ข้าจะเก็บไว้ ทำบุญด้วยกันแบบนี้ไปทุกปี จนกว่าเจ้าจะแก่","smile"),
+  TN("คนโบราณเรียกว่าคู่บุญ ทำบุญร่วมกันมา ชาติไหนก็จะได้เจอกันอีก","shy"),
+  TN("ชาติหน้าถ้าเจ้าไปเกิดที่ไหน ข้าจะไปเป็นต้นกล้วยหน้าบ้านเจ้า ห้ามเตะนะ! …เตะได้ แต่ต้องขอก่อน","angry_smile"),
+  MY("ตกลงครับ คู่บุญ"),
+  N("ในค่าย ทุกคนยังหลับสนิท ไม่มีใครรู้ว่าคืนนี้กอกล้วยหลังค่ายสว่างอยู่ทั้งคืน"),
+  N("🪷 คุณกับนางตานีเป็นคู่บุญกันแล้ว"),{inject:G=>{ghSt(G).kb=1;return [];}}]}];
+/* after คู่บุญ, a talk at the shrine can be one of these */
+const TT_KB=[
+ {k:"kb_thread",o:[TN("สายสิญจน์ยังอยู่ไหม ให้ข้าดูหน่อย","neutral")],
+  c:[["ยังอยู่ครับ ไม่เคยถอด",3,"…ดี ห้ามถอด ข้าผูกปมห้าชั้น ถอดไม่ออกหรอก ฮิ ๆ","shy"],["หลุดไปตอนอาบน้ำ",1,"ว่าไงนะ! …มานี่ ข้าผูกใหม่ให้ คราวนี้เจ็ดชั้น","angry"],["เด็ก ๆ ถามว่าใครผูกให้",2,"แล้วเจ้าตอบว่าอะไร …วัดเหรอ ก็ถูกครึ่งหนึ่งนะ","smile"]]},
+ {k:"kb_next",o:[TN("ชาติหน้าเจ้าอยากเกิดเป็นอะไร","neutral")],
+  c:[["นักมวยแชมป์โลก",2,"ได้ ข้าจะไปเป็นกระสอบทรายให้ …ไม่เอา เจ็บ ข้าเป็นต้นกล้วยเหมือนเดิมดีกว่า","smile"],["คนเดิมนี่แหละ",3,"…ตอบดีเกินไปแล้ว ข้าไม่รู้จะตอบยังไง","shy"],["ต้นกล้วยข้าง ๆ คุณ",3,"ห้ามเลียนแบบ! …แต่ถ้าปลูกใกล้กันก็ไม่ว่าหรอก","shy"]]},
+ {k:"kb_merit",o:[TN("พรุ่งนี้วันพระ เจ้าจะไปวัดไหม","neutral")],
+  c:[["ไปครับ เดี๋ยวกรวดน้ำให้",3,"ข้ารออยู่ตรงโคนต้นนะ น้ำเย็น ๆ ข้าชอบ","smile"],["ฝากครูแดงไปแทนได้ไหม",1,"ครูเจ้ากรวดน้ำหกใส่เท้าตัวเองทุกที ไม่เอา เจ้าไปเอง","angry_smile"],["ไปด้วยกันไหม",2,"ผีเข้าวัดได้แค่ถึงประตูนะ …แต่ข้าไปนั่งรอที่ประตูก็ได้","shy"]]}];
 function ghTalk(){const S=ghSt(G);if(!S.shrine||G.freeUsed)return;G.freeUsed=true;S.tb=S.tb||0;S.th=S.th||0;S.tt=S.tt||[];
   const heart=TH.find((h,i)=>i>=S.th&&S.tb>=h.at);
+  /* คู่บุญ route: its own counter (S.kh), opens once she is a best friend (3 hearts, the last on Loy Krathong night) */
+  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("คุณเดินไปนั่งที่ศาลนางตานี"),...kh.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}}
   if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("คุณเดินไปนั่งที่ศาลนางตานี"),...heart.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}
-  let pool=TT.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TT;}const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
+  const TTx=S.kb?[...TT,...TT_KB]:TT;let pool=TTx.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TTx;}const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
   playScene([N("คุณเดินไปนั่งที่ศาลนางตานี จุดธูปหนึ่งดอก แสงสีเขียวค่อย ๆ ลอยลงมานั่งบนชานศาล"),...T.o,
    {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},
    {inject:()=>[N(`💚 ความสนิทกับนางตานี ${S.tb}`)]}],()=>render(),{bg:"camp_night",look:"casual"});}
 Object.assign(ACT,{ghtalk:()=>{UI.modal=null;ghTalk();}});
 /* she sits at the end of the people list once the shrine stands */
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();const S=G&&G.gh;if(!S||!S.shrine)return h;const tb=S.tb||0;
-  return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>นางตานี</b><small>เจ้าที่ประจำค่าย · ความสนิท ${tb}/100${S.th>=3?" · เพื่อนสนิท":""}</small></div>
+  return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>นางตานี</b><small>เจ้าที่ประจำค่าย · ความสนิท ${tb}/100${S.kb?" · 🪷 คู่บุญ":S.th>=3?" · เพื่อนสนิท":""}</small></div>
    <button class="btn sm primary" data-act="ghtalk" ${G.freeUsed?"disabled":""}>ไปนั่งคุยที่ศาล</button></div>`;};}
 
 
@@ -19384,7 +19419,7 @@ function ghShrineHTML(){const S=ghSt(G),lv=ghSlv(G),L=GH_SLV[lv],nx=GH_SLV[lv+1]
   const node=n=>{const on=!!T[n.k],ok=!n.pre||T[n.pre],can=!on&&ok&&pts-sp>=n.c;return `<button class="ghnode ${on?"on":""}" data-act="ghtk" data-v="${n.k}" ${can?"":"disabled"}><b>${n.n}</b><small>${n.d}</small><i>${on?"✓ ได้แล้ว":`${n.c} แต้ม`}</i></button>`;};
   const wk=S.wvAbs!=null?Math.max(0,ghWaveGap(G)-(gameWeek(G)-S.wvAbs)):null;
   return `<h2>🏮 ศาลนางตานี</h2>
-  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>ศาล Lv.${lv}/5 · 💚 ความสนิท ${S.tb||0} · 🪷 บุญค่าย ${S.merit}</small><small>${L.d}</small></div></div>
+  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>ศาล Lv.${lv}/5 · 💚 ความสนิท ${S.tb||0}${S.kb?" · คู่บุญ":""} · 🪷 บุญค่าย ${S.merit}</small><small>${L.d}</small></div></div>
   ${nx?`<div class="ghup"><div><b>ขั้นต่อไป: ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>อัปเกรด ${fmt(nx.c)}</button></div>`:`<p class="meta">ศาลเต็มขั้นแล้ว</p>`}
   <h3>ฝีมือนางตานี · แต้มเหลือ ${pts-sp}/${pts}</h3><p class="meta">ได้แต้มจากความสนิท (ทุก 10 ได้ 1 แต้ม) · ใช้ทุกครั้งที่นางตานีชกกับผี · ศาลยิ่งสูง นางตานียิ่งแข็งแรงเอง</p>
   <div class="ghtree">${GH_BR.map((b,i)=>`<div class="ghbr"><h4>${b}</h4>${GH_TREE.filter(n=>n.b===i).map(node).join("")}</div>`).join("")}</div>
@@ -19479,6 +19514,78 @@ function ghMp(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=
   ghPlay(intro,go,{bg:"night",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);
   if(ghMpDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP&&(!S.mpd||rng()<.6)){S.lastAny=gameWeek(G);ghMp(done);return true;}}}catch(e){console.error("morphi",e);}return false;};}
+/* ================= v1.91.331 (Man): Tani's story with the camp and the community, by closeness =================
+   Six one-off scenes, comedy first and sweeter as she warms up. Never the harem: the girls stay out of it.
+   One at a time, at least four weeks apart and never in the same week as another ghost scene. */
+const TS_GAP=4,LV="แม่ค้ากล้วยทอด",tsOK=(G,n,at,more)=>{const S=ghSt(G);return S.on&&S.shrine&&(S.tb||0)>=at&&(n===1||G.seen["gh_ts"+(n-1)])&&gameWeek(G)-(S.tsW??-99)>=TS_GAP&&gameWeek(G)-(S.lastAny??-99)>=1&&(!more||more(S));},
+ TSEND=n=>({inject:G=>{const S=ghSt(G);S.tsW=gameWeek(G);S.tb=clamp((S.tb||0)+2,0,ghCap(G));return [N("💚 ความสนิทกับนางตานี +2")];}});
+EVENTS.push(
+ /* 1 · funny · Kru Daeng's chanting */
+ {id:"gh_ts1",look:"casual",bg:"camp_night",pri:2,when:G=>tsOK(G,1,15),steps:[
+  N("สามทุ่ม ครูแดงนั่งสวดมนต์หน้าศาลนางตานีเหมือนทุกคืน เสียงทุ้ม ๆ ดังไปทั้งค่าย"),
+  C("อิติปิ โส ภะคะวา… อะระหัง… สัมมา… สัมมา…"),N("ครูแดงหยุด ขมวดคิ้ว ท่องต่อไม่ได้"),
+  TN("…สัมมาสัมพุทโธ","neutral"),C("สัมมาสัมพุทโธ! ขอบใจ…"),
+  N("ครูแดงนิ่งไปสามวินาที แล้วหันมามองคุณช้า ๆ"),C("เมื่อกี้… เอ็งบอกครูใช่ไหม"),MY("ผมยืนอยู่ตรงนี้ตั้งแต่แรกนะครับครู"),
+  C("……"),N("ครูแดงสวดต่อจนจบ เร็วกว่าทุกคืนสองเท่า เสียงดังกว่าทุกคืนสามเท่า"),
+  TN("ครูเจ้าสวดตกบรรทัดนี้ทุกคืนเลย ข้าทนไม่ไหวแล้ว","angry_smile"),MY("พรุ่งนี้ครูคงพกหนังสือสวดมนต์มาแน่"),
+  TN("ดี! แล้วบอกเขาด้วยว่าเสียงเพี้ยนไม่เป็นไร ข้าชอบฟัง","smile"),TSEND(1)]},
+ /* 2 · funny · Mor Phi Plian comes to "save" the manager */
+ {id:"gh_ts2",look:"casual",bg:"camp_day",pri:2,when:G=>tsOK(G,2,30),steps:[
+  N("สาย ๆ หมอผีเปลี่ยนเดินเข้าค่ายพร้อมย่าม หน้าตาจริงจังกว่าทุกครั้ง"),
+  {n:"npc",who:MP,img:"morphi_confident",t:"โยม! ข้าดูดวงให้โยมเมื่อคืน ดวงโยมมีผีผู้หญิงเกาะอยู่ข้างตัว เกาะแน่นมาก"},
+  MY("ผีผู้หญิงชุดเขียว ชอบน้ำแดง ใช่ไหมครับ"),{n:"npc",who:MP,img:"morphi",t:"……โยมรู้ได้ยังไง"},
+  MY("เมื่อคืนเธอเพิ่งบ่นเรื่องปลวกให้ผมฟังสองชั่วโมง"),
+  {n:"npc",who:MP,img:"morphi_confident",t:"อันตราย! ข้าต้องทำพิธีตัด เอาข้าวสารเสกสามกำ…"},
+  N("ย่ามของหมอผีเปลี่ยนเบาหวิว เขาล้วงลงไป ได้กล้วยน้ำว้าออกมาหนึ่งหวี"),
+  {n:"npc",who:MP,img:"morphi_scared",t:"ข้าวสารข้าไปไหน!! ใครเปลี่ยนเป็นกล้วย!"},
+  TN("ข้าวสารเสกน่ะ ข้าเอาไปให้ไก่ป้าข้างค่ายกินแล้ว อ้วนท้วนดี","angry_smile"),
+  {n:"npc",who:MP,img:"morphi_scared",t:"……โยม ผีตนนี้ไม่ต้องตัดแล้ว ข้าตัดไม่ไหว ข้าขอตัดตัวเองออกจากค่ายนี้แทน"},
+  N("หมอผีเปลี่ยนเดินออกไปเร็วมาก แต่ยังไม่ลืมหยิบกล้วยหวีนั้นไปด้วย"),TSEND(2)]},
+ /* 3 · community · the banana-fritter vendor and the missing bananas */
+ {id:"gh_ts3",look:"casual",bg:"market_morning",pri:2,when:G=>tsOK(G,3,45),steps:[
+  N("เช้าวันพระ คุณไปตลาดเช้าข้างวัด แม่ค้ากล้วยทอดเจ้าประจำกวักมือเรียก"),
+  {n:"npc",who:LV,img:"vendor_red",t:"เถ้าแก่ค่ายมวย! ช่วงนี้กล้วยน้ำว้าฉันหายทุกวันพระ วันละหวี ไม่มีใครเห็นใครเอาไป"},
+  {n:"npc",who:LV,img:"vendor_red",t:"แต่ตอนเช้ามีเหรียญสลึงวางแทนไว้ตรงตะกร้า เหรียญเก่ามาก ทันสมัยรัชกาลไหนก็ไม่รู้"},
+  MY("……เดี๋ยวผมจ่ายค่ากล้วยย้อนหลังให้ครับ"),{n:"npc",who:LV,img:"vendor_red",t:"เถ้าแก่จ่ายทำไม เถ้าแก่ไม่ได้เอาไปซะหน่อย"},
+  MY("ผมรู้จักคนเอาไปครับ เขา… ไม่ค่อยได้ออกมาซื้อตอนกลางวัน"),
+  N("คืนนั้นที่ศาล มีกล้วยน้ำว้าวางอยู่สองหวี หวีหนึ่งเขียนกระดาษแปะไว้ว่า “ของเถ้าแก่ จ่ายแล้ว”"),
+  TN("ข้าจ่ายแล้วนะ! เหรียญสลึงนั่นข้าเก็บมาจากตอนสร้างค่ายแรก ๆ มีค่ากว่ากล้วยตั้งเยอะ","angry"),
+  MY("สมัยนี้เขาไม่ใช้สลึงกันแล้วครับ"),TN("……จริงเหรอ แล้วข้าเอาเงินอะไรจ่ายล่ะทีนี้","shy"),
+  MY("ผมจ่ายให้เอง เดือนละหวี วันพระ"),TN("……งั้นข้าติดหนี้เจ้า หนี้ผีต้องใช้คืนนะ จะใช้คืนเป็นอะไรดี","smile"),TSEND(3)]},
+ /* 4 · gentle · Luang Pho on people and spirits */
+ {id:"gh_ts4",look:"casual",bg:"temple",pri:2,when:G=>tsOK(G,4,60,S=>S.th>=3),steps:[
+  N("บ่ายวันพระ คุณไปช่วยวัดล้างบาตร หลวงพ่อนั่งพักใต้ต้นโพธิ์ เรียกคุณไปนั่งด้วย"),
+  {n:"npc",who:LP,img:"luangpho",t:"โยม อาตมาเห็นโยมไปนั่งที่ศาลทุกคืนเลยนะ ไฟฉายส่องแวบ ๆ ตอนอาตมาเดินจงกรม"},
+  MY("หลวงพ่อจะว่าผมไหมครับ"),
+  {n:"npc",who:LP,img:"luangpho",t:"ว่าทำไม คนกับผีเป็นเพื่อนกันได้ ถ้าต่างคนต่างไม่เบียดเบียนกัน"},
+  {n:"npc",who:LP,img:"luangpho",t:"แต่อาตมาบอกอย่างนี้ ผีที่ยังอยู่ เพราะยังมีอะไรผูกไว้ บางตนผูกด้วยความโกรธ บางตนผูกด้วยความห่วง"},
+  {n:"npc",who:LP,img:"luangpho",t:"นางตานีของโยม เมื่อก่อนผูกด้วยความเหงา เดี๋ยวนี้อาตมาว่า… ผูกด้วยอย่างอื่นแล้ว"},
+  MY("อย่างอื่นคืออะไรครับ"),{n:"npc",who:LP,img:"luangpho",t:"อันนั้นโยมไปถามเขาเองเถอะ อาตมาเป็นพระ ไม่ใช่แม่สื่อ"},
+  N("คืนนั้นที่ศาล คุณเล่าให้นางตานีฟัง"),TN("หลวงพ่อพูดแบบนั้นเหรอ……","shy"),
+  TN("ข้าไม่ตอบหรอก! ไปนอนได้แล้ว พรุ่งนี้เด็ก ๆ ต้องซ้อมเช้า","angry"),
+  N("คุณเดินกลับห้อง พอหันกลับไปมอง แสงสีเขียวที่ศาลยังไม่ดับ เหมือนมีคนนั่งยิ้มอยู่คนเดียว"),TSEND(4)]},
+ /* 5 · sweet · a blackout in the rain */
+ {id:"gh_ts5",look:"casual",bg:"camp_rain",pri:2,when:G=>tsOK(G,5,80,S=>S.th>=3),steps:[
+  N("พายุเข้าตอนห้าทุ่ม ไฟดับทั้งตำบล คุณถือไฟฉายออกมาเช็กหลังคาโรงยิม ฝนตกหนักจนมองไม่เห็นทาง"),
+  N("ไฟฉายกะพริบสองที แล้วดับ"),
+  N("ข้าง ๆ ตัวคุณ แสงสีเขียวนวล ๆ ค่อย ๆ สว่างขึ้น พอให้เห็นทางเดิน"),
+  TN("ซื้อไฟฉายถูก ๆ อีกแล้ว","angry_smile"),MY("……คุณออกมาเปียกฝนทำไม"),
+  TN("ผีไม่เปียกหรอก ฝนผ่านตัวข้าไปเฉย ๆ …แต่เจ้าเปียก","neutral"),
+  N("นางตานีเด็ดใบกล้วยใบใหญ่ที่สุดในกอ ยื่นมาบังฝนเหนือหัวคุณ ใบกล้วยใบเดียว กว้างพอสำหรับสองคน"),
+  TN("เดินดี ๆ ตรงนี้ลื่น","shy"),N("คุณเช็กหลังคาจนครบ ทั้งคู่เดินกลับช้ากว่าตอนมา ทั้งที่ฝนตกหนักกว่าเดิม"),
+  MY("ขอบคุณครับ"),TN("…ไม่ต้องขอบคุณ คนของข้า ข้าก็ต้องดูแล","shy"),
+  N("ไฟฟ้ากลับมาตอนตีหนึ่ง เช้ามาคุณเจอใบกล้วยใบนั้นพิงอยู่หน้าห้อง ยังไม่เหี่ยวเลย"),TSEND(5)]},
+ /* 6 · funny + warm · the village rumour, after คู่บุญ */
+ {id:"gh_ts6",look:"casual",bg:"camp_day",pri:2,when:G=>tsOK(G,6,90,S=>S.kb),steps:[
+  N("ครูแดงเดินเข้ามาในออฟฟิศ ปิดประตู นั่งลงตรงข้ามคุณ หน้าเครียดเหมือนก่อนไฟต์ใหญ่"),
+  C("ชาวบ้านลือกันว่าเจ้าของค่ายศิริชัยคุยกับต้นกล้วยทุกคืน หัวเราะคนเดียวด้วย"),MY("……"),
+  C("ร้านส้มตำบอกว่าเห็นเอ็งยื่นน้ำแดงให้ต้นกล้วย แล้วน้ำแดงหายไปครึ่งแก้ว"),
+  C("ครูเลยบอกทุกคนไปแล้ว ว่าเอ็งซ้อมบทละครวิทยุ เรื่องรักในกอกล้วย ตอนจบเศร้ามาก"),
+  MY("ครูแต่งเรื่องเก่งขนาดนี้ตั้งแต่เมื่อไหร่ครับ"),C("ตั้งแต่ปู่เอ็งคุยกับต้นกล้วยต้นเดียวกันนั่นแหละ ครูแต่งให้ปู่เอ็งมาสี่สิบปี"),
+  N("ครูแดงลุกขึ้น เดินไปที่ประตู แล้วหยุด"),
+  C("……เย็นนี้ครูจะเอาน้ำแดงไปไหว้ด้วยอีกแก้ว ฝากบอกเขาว่าครูขอบใจที่ช่วยดูแลค่าย"),
+  N("คืนนั้น ที่ศาลมีน้ำแดงสองแก้ว แก้วหนึ่งของคุณ อีกแก้วมีกระดาษเขียนลายมือหวัด ๆ ว่า “จากแดง”"),
+  TN("ครูเจ้ารู้มาตลอดเลยเหรอ……","shy"),TN("น่าอายที่สุดในรอบร้อยปี! …แต่น้ำแดงอร่อยนะ","smile"),TSEND(6)]});
 try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();
 
@@ -22667,7 +22774,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="bf392b4fbd";
+var B="5c6e538d54";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
