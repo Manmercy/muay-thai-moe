@@ -109,7 +109,7 @@ function sheetFor(f){
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
-  if(f.sprite==="tani"&&typeof xmasOn==="function"&&xmasOn())return img("tani_xmas_sheet.webp"); /* v1.91.339 (Man): Nang Tani dresses for Christmas in the dream fights during the festival */
+  if(f.sprite==="tani"&&typeof xmasOn==="function"&&xmasOn()&&typeof G!=="undefined"&&G&&G.gh&&G.gh.xg)return img("tani_xmas_sheet.webp"); /* v1.91.339 (Man): Nang Tani dresses for Christmas in the dream fights during the festival, once she has her present (v1.91.340) */
   if(f.sprite)return f.tintHue!=null?spriteTint(f.sprite,f.tintHue):img(f.sprite+"_sheet.webp"); // v1.23: gang, roosters, bulls · v1.89.24: tintHue re-dyes the red kit (the krathong thief)
   if(TINTS[f.id])return TINTS[f.id];
   const nb=npcBase(f.id),base=nb.base,blonde=!!(f.prodigy||(f.id||"").startsWith("prod_")),lab=!!f.lab&&!blonde,hue=blonde?42:lab?276:nb.hue,dark=blonde?true:lab?false:nb.dark; /* v1.88: Vector camp fighters wear their black-purple kit */const src=img(base+"_sheet.webp"); /* v1.56: Golden Tiger prodigies: black-gold kit; v1.88: hair dyed silver like Fah */if(!src.complete||!src.naturalWidth)return src;

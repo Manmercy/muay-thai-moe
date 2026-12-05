@@ -989,3 +989,25 @@ function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const w
   return h+box;};}
 ACT.xdecget=()=>{const L=xmasOf(G),c=xdecClaimable(G);if(!L||!c)return;const [slot,key]=c;L.xdec=(L.xdec||0)+1;G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];
   if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("level");render();toast(`Got “${CAMP_DECOR[slot].items[key].name}” — it's up in your camp now`);};
+
+/* v1.91.340 (Man): Nang Tani's Christmas outfit — once per festival-time camp, leave her a present at the banana grove (or her shrine).
+   Pick one of three; whichever it is, she turns up in the dream that night wearing the outfit, and wears it in dream fights during the festival. */
+CAMP_ACTIONS.xm_tani_gift={get name(){return typeof G!=="undefined"&&G&&G.gh&&G.gh.shrine?"Offer a Christmas present at Nang Tani's shrine":"Leave a Christmas present at the banana grove";},
+  desc:"Once only · pick a present for Nang Tani · unlocks her Christmas outfit",cost:500,
+  get hidden(){try{return typeof G==="undefined"||!G||!xmasOn()||!G.gh||!G.gh.on||!!G.gh.xg;}catch(e){return true;}}};
+function xtGiftScene(G){const S=G.gh,sh=!!S.shrine,give=(k,m)=>G2=>{S.xg=k;S.merit=Math.min(100,(S.merit||0)+m);S.mw=typeof gameWeek==="function"?gameWeek(G2):S.mw;};
+  const dream={n:"nar",bg:"dream",t:"That night you dream of the banana grove, every tree wrapped in blinking red and green lights."};
+  return [XN(sh?"Christmas Eve. You carry a small gift box to Nang Tani's shrine by the banana grove. The fairy lights from the front only reach halfway.":"Christmas Eve. You carry a small gift box to the banana grove behind the camp. The fairy lights from the front only reach halfway.","camp_night"),
+    XNa("What should go in the box?"),
+    {choice:[
+      {t:"Khanom tom wrapped in red paper with a green bow",fx:give("khanom",3),then:[XNa("You set the box at the foot of the banana trees. The leaves stir softly, though there's no wind."),dream,
+        XTN("Hmph… nicely wrapped. I haven't unwrapped a present in a long time."),XTN("Your khanom tom is a little too sweet. I ate them all anyway. Don't ask how many.")]},
+      {t:"Three-coloured silk with gold stars",fx:give("silk",8),then:[XNa("You tie the silk around the biggest banana tree. The gold stars catch the fairy lights and twinkle."),dream,
+        XTN("Silk with stars on it… tied so tight. Afraid I'll run off?"),XTN("…Prettiest tree in the grove now. The others are all jealous of me. Heh heh.")]},
+      {t:"A little Santa hat",fx:give("hat",3),then:[XNa("You set the little Santa hat on a banana stalk. The white pom-pom sways in the breeze. When you look back, the hat is gone."),dream,
+        XTN("Someone left this hat lying around. I'm only trying it on."),XTN("…Don't stare! I'm not embarrassed!")]}]},
+    XTN("I saw the children in town wearing these everywhere, so I tried one. I don't like it! I'm just trying it on."),
+    XTN("Any night I come to box your people in a dream, I'll wear this. Call it a present in return."),
+    {inject:G2=>[XNa(`🎄 Nang Tani's Christmas outfit unlocked · during the festival she wears it in dream fights · camp merit +${G2.gh.xg==="silk"?8:3}`)]}];}
+{const _c=ACT.campact;ACT.campact=function(d){if(d&&d.v==="xm_tani_gift"){UI.cfxIds=null;const note=doCampAction(G,d.v);if(note==null)return;UI.modal=null;save();
+    playScene(xtGiftScene(G),()=>{save();render();},{bg:"camp_night",look:"casual"});render();return;}return _c.apply(this,arguments);};}

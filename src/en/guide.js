@@ -103,15 +103,15 @@ const GUIDE=[
   gh("Break up")+
   gp("You can break up through chat. She'll be hurt and leave the camp for a while, and can't train meanwhile. If you're still close later, you might get back together")+
   gtip("One love goes deep, a harem goes wide. Keep two-timing without ever becoming a team, and you get neither")},
- {id:"merit",ic:"🪷",t:"Camp merit and Nang Tani",on:()=>typeof G!=="undefined"&&!!(G&&G.gh&&G.gh.on),h:()=>
-  gl(["<b>บุญค่าย</b> 0–100 ดูได้ที่หัวรายการกิจกรรมค่าย","ต่ำกว่า 50 บุญลดลงสัปดาห์ละ 1 · 50 ขึ้นไปบุญไม่ลด","ต่ำกว่า 25 นางตานีมาหลอกบ่อยและดุขึ้น"])+
-  gh("ทำบุญ (กิจกรรมค่าย)")+
-  gl(["<b>ทำบุญตักบาตรเช้า</b> ฿300 · +6 ทุกสัปดาห์","<b>ไหว้ครู</b> +10 (ต้องมีศาลพ่อแก่)","<b>เลี้ยงพระที่ค่าย</b> ฿8,000 · +16 · <b>ทอดผ้าป่า</b> ฿4,000 · +12 (เว้น 6 สัปดาห์)","<b>กฐิน</b> หลังออกพรรษา +30 · <b>บวชเณร</b> เดือนเมษายน +24 (ปีละครั้ง)"])+
-  gh("ผีหลอกในฝัน")+
-  gl(["นักมวยหนึ่งคนชกกับผีในฝัน แพ้แล้วเป็นไข้หนึ่งสัปดาห์","จ้าง<b>หมอผี</b> ฿6,000 ผีเงียบไปสักพัก ถ้าพิธีได้ผล (ไม่รับประกัน)"])+
-  gh("ศาลนางตานี")+
-  gl(["ปีที่สอง หลังออกพรรษา ถ้าบุญค่ายถึง 50 หลวงพ่อจะมาแนะนำ","ครูแดงหาที่ตั้งศาล → สั่งไม้สักจากแพร่ ฿15,000 → นางตานีทดสอบในฝัน (ตอบถูก 2 ข้อ) → ตั้งศาล ฿60,000","ตั้งแล้ว ผีเลิกหลอก นักมวยหายล้าเร็วขึ้นทุกสัปดาห์ · บอกใบ้หวย · <b>ถวายของ</b> ฿300 บุญ +4","บุญค่ายต่ำกว่า 25 นาน 3 สัปดาห์ นางตานีจะงอนและกลับมาหลอก"])+
-  gtip("ทำบุญตักบาตรทุกสัปดาห์ที่ว่าง บุญจะขึ้นเองช้า ๆ")},
+ {id:"merit",ic:"🪷",t:"Camp merit & Nang Tani",on:()=>typeof G!=="undefined"&&!!(G&&G.gh&&G.gh.on),h:()=>
+  gl(["<b>Camp merit</b> 0–100, shown at the top of the camp-activity list","Under 50, merit drops by 1 a week · at 50 or more it holds","Under 25, Nang Tani haunts more often and fights harder"])+
+  gh("Making merit (camp activities)")+
+  gl(["<b>Morning alms</b> ฿300 · +6, every week","<b>Wai kru</b> +10 (needs the Por Gae shrine)","<b>Feed the monks at camp</b> ฿8,000 · +16 · <b>Pha pa offering</b> ฿4,000 · +12 (6 weeks apart)","<b>Kathin</b> after Lent +30 · <b>novice ordination</b> in April +24 (once a year)"])+
+  gh("Haunted dreams")+
+  gl(["One fighter boxes the ghost in a dream; losing means a week in bed with a fever","Hire a <b>mor phi</b> ฿6,000: the ghost goes quiet for a while if the rite works (no guarantee)"])+
+  gh("Nang Tani's shrine")+
+  gl(["In year two, after Buddhist Lent ends, Luang Pho comes by if camp merit has reached 50","Kru Daeng finds a spot → order teak from Phrae ฿15,000 → Nang Tani's test in a dream (2 right answers) → build the shrine ฿60,000","Once it stands: no more haunting, fighters shake off fatigue faster every week · lottery hints · <b>make an offering</b> ฿300, merit +4","If camp merit stays under 25 for 3 weeks, Nang Tani sulks and starts haunting again"])+
+  gtip("Give morning alms any week you have a free slot and merit climbs slowly on its own")},
  {id:"card",ic:"🃏",t:"Guard",h:()=>
   gl(["Cards come from the story, bond, and the <b>gacha</b>","Card rarity N · R · SR · SSR (SSR is the rarest)","Finish a card's story to unlock its art · SSR cards hide a secret art too"])+
   gh("Gacha")+

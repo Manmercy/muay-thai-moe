@@ -989,3 +989,25 @@ function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const w
   return h+box;};}
 ACT.xdecget=()=>{const L=xmasOf(G),c=xdecClaimable(G);if(!L||!c)return;const [slot,key]=c;L.xdec=(L.xdec||0)+1;G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];
   if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("level");render();toast(`ได้ “${CAMP_DECOR[slot].items[key].name}” ตกแต่งให้แล้วในค่าย`);};
+
+/* v1.91.340 (Man): Nang Tani's Christmas outfit — once per festival-time camp, leave her a present at the banana grove (or her shrine).
+   Pick one of three; whichever it is, she turns up in the dream that night wearing the outfit, and wears it in dream fights during the festival. */
+CAMP_ACTIONS.xm_tani_gift={get name(){return typeof G!=="undefined"&&G&&G.gh&&G.gh.shrine?"ถวายของขวัญคริสต์มาสที่ศาลนางตานี":"วางของขวัญคริสต์มาสที่กอกล้วย";},
+  desc:"ครั้งเดียว · เลือกของขวัญให้นางตานี · ได้ชุดคริสต์มาสของเธอ",cost:500,
+  get hidden(){try{return typeof G==="undefined"||!G||!xmasOn()||!G.gh||!G.gh.on||!!G.gh.xg;}catch(e){return true;}}};
+function xtGiftScene(G){const S=G.gh,sh=!!S.shrine,give=(k,m)=>G2=>{S.xg=k;S.merit=Math.min(100,(S.merit||0)+m);S.mw=typeof gameWeek==="function"?gameWeek(G2):S.mw;};
+  const dream={n:"nar",bg:"dream",t:"คืนนั้น คุณฝันเห็นกอกล้วยมีไฟกะพริบสีแดงสลับเขียวพันรอบทุกต้น"};
+  return [XN(sh?"คืนก่อนคริสต์มาส คุณถือกล่องของขวัญใบเล็กเดินไปที่ศาลนางตานีข้างกอกล้วย ไฟประดับจากหน้าค่ายส่องมาถึงแค่ครึ่งทาง":"คืนก่อนคริสต์มาส คุณถือกล่องของขวัญใบเล็กเดินไปที่กอกล้วยหลังค่าย ไฟประดับจากหน้าค่ายส่องมาถึงแค่ครึ่งทาง","camp_night"),
+    XNa("ในกล่องจะใส่อะไรดี"),
+    {choice:[
+      {t:"ขนมต้มห่อกระดาษสีแดง ผูกโบสีเขียว",fx:give("khanom",3),then:[XNa("คุณวางกล่องไว้ที่โคนกล้วย ใบกล้วยไหวเบา ๆ ทั้งที่ไม่มีลม"),dream,
+        XTN("ฮึ… ห่อสวยนะ ข้าไม่ได้แกะของขวัญมานานแล้ว"),XTN("ขนมต้มของเจ้าหวานไปนิด แต่ข้ากินหมดแล้ว อย่าถามว่ากี่ลูก")]},
+      {t:"ผ้าแพรสามสี ลายดาวสีทอง",fx:give("silk",8),then:[XNa("คุณผูกผ้าแพรรอบต้นกล้วยต้นที่ใหญ่ที่สุด ลายดาวสะท้อนไฟประดับวิบวับ"),dream,
+        XTN("ผ้าแพรลายดาว… ผูกแน่นเชียว กลัวข้าหนีไปไหนรึ"),XTN("…สวยที่สุดในกอแล้ว ต้นอื่นอิจฉาข้ากันใหญ่ ฮึ ฮึ")]},
+      {t:"หมวกซานต้าใบเล็ก",fx:give("hat",3),then:[XNa("คุณวางหมวกซานต้าไว้บนกาบกล้วย ปุยขาวไหวตามลม พอหันกลับไปดูอีกที หมวกก็หายไปแล้ว"),dream,
+        XTN("หมวกนี่ใครทิ้งไว้ก็ไม่รู้ ข้าลองใส่ดูเฉย ๆ"),XTN("…อย่ามองนานสิ! ข้าไม่ได้เขินนะ!")]}]},
+    XTN("ชุดนี่ข้าเห็นเด็ก ๆ ในเมืองใส่กันทั้งเมือง ก็เลยลองบ้าง ข้าไม่ได้ชอบนะ! แค่ลองใส่ดู"),
+    XTN("ถ้าคืนไหนข้ามาชกกับคนของเจ้าในฝัน ข้าจะใส่ชุดนี้มา ถือว่าเป็นของขวัญตอบแทน"),
+    {inject:G2=>[XNa(`🎄 ได้ชุดคริสต์มาสของนางตานี · ช่วงเทศกาล เวลาชกในฝันเธอจะใส่ชุดนี้ · บุญค่าย +${G2.gh.xg==="silk"?8:3}`)]}];}
+{const _c=ACT.campact;ACT.campact=function(d){if(d&&d.v==="xm_tani_gift"){UI.cfxIds=null;const note=doCampAction(G,d.v);if(note==null)return;UI.modal=null;save();
+    playScene(xtGiftScene(G),()=>{save();render();},{bg:"camp_night",look:"casual"});render();return;}return _c.apply(this,arguments);};}

@@ -6177,6 +6177,7 @@ function sheetFor(f){
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
+  if(f.sprite==="tani"&&typeof xmasOn==="function"&&xmasOn()&&typeof G!=="undefined"&&G&&G.gh&&G.gh.xg)return img("tani_xmas_sheet.webp"); /* v1.91.339 (Man): Nang Tani dresses for Christmas in the dream fights during the festival, once she has her present (v1.91.340) */
   if(f.sprite)return f.tintHue!=null?spriteTint(f.sprite,f.tintHue):img(f.sprite+"_sheet.webp"); // v1.23: gang, roosters, bulls · v1.89.24: tintHue re-dyes the red kit (the krathong thief)
   if(TINTS[f.id])return TINTS[f.id];
   const nb=npcBase(f.id),base=nb.base,blonde=!!(f.prodigy||(f.id||"").startsWith("prod_")),lab=!!f.lab&&!blonde,hue=blonde?42:lab?276:nb.hue,dark=blonde?true:lab?false:nb.dark; /* v1.88: Vector camp fighters wear their black-purple kit */const src=img(base+"_sheet.webp"); /* v1.56: Golden Tiger prodigies: black-gold kit; v1.88: hair dyed silver like Fah */if(!src.complete||!src.naturalWidth)return src;
@@ -7803,7 +7804,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.337";
+const VERSION="1.91.340";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -17752,15 +17753,15 @@ const GUIDE=[
   gh("Break up")+
   gp("You can break up through chat. She'll be hurt and leave the camp for a while, and can't train meanwhile. If you're still close later, you might get back together")+
   gtip("One love goes deep, a harem goes wide. Keep two-timing without ever becoming a team, and you get neither")},
- {id:"merit",ic:"🪷",t:"Camp merit and Nang Tani",on:()=>typeof G!=="undefined"&&!!(G&&G.gh&&G.gh.on),h:()=>
-  gl(["<b>บุญค่าย</b> 0–100 ดูได้ที่หัวรายการกิจกรรมค่าย","ต่ำกว่า 50 บุญลดลงสัปดาห์ละ 1 · 50 ขึ้นไปบุญไม่ลด","ต่ำกว่า 25 นางตานีมาหลอกบ่อยและดุขึ้น"])+
-  gh("ทำบุญ (กิจกรรมค่าย)")+
-  gl(["<b>ทำบุญตักบาตรเช้า</b> ฿300 · +6 ทุกสัปดาห์","<b>ไหว้ครู</b> +10 (ต้องมีศาลพ่อแก่)","<b>เลี้ยงพระที่ค่าย</b> ฿8,000 · +16 · <b>ทอดผ้าป่า</b> ฿4,000 · +12 (เว้น 6 สัปดาห์)","<b>กฐิน</b> หลังออกพรรษา +30 · <b>บวชเณร</b> เดือนเมษายน +24 (ปีละครั้ง)"])+
-  gh("ผีหลอกในฝัน")+
-  gl(["นักมวยหนึ่งคนชกกับผีในฝัน แพ้แล้วเป็นไข้หนึ่งสัปดาห์","จ้าง<b>หมอผี</b> ฿6,000 ผีเงียบไปสักพัก ถ้าพิธีได้ผล (ไม่รับประกัน)"])+
-  gh("ศาลนางตานี")+
-  gl(["ปีที่สอง หลังออกพรรษา ถ้าบุญค่ายถึง 50 หลวงพ่อจะมาแนะนำ","ครูแดงหาที่ตั้งศาล → สั่งไม้สักจากแพร่ ฿15,000 → นางตานีทดสอบในฝัน (ตอบถูก 2 ข้อ) → ตั้งศาล ฿60,000","ตั้งแล้ว ผีเลิกหลอก นักมวยหายล้าเร็วขึ้นทุกสัปดาห์ · บอกใบ้หวย · <b>ถวายของ</b> ฿300 บุญ +4","บุญค่ายต่ำกว่า 25 นาน 3 สัปดาห์ นางตานีจะงอนและกลับมาหลอก"])+
-  gtip("ทำบุญตักบาตรทุกสัปดาห์ที่ว่าง บุญจะขึ้นเองช้า ๆ")},
+ {id:"merit",ic:"🪷",t:"Camp merit & Nang Tani",on:()=>typeof G!=="undefined"&&!!(G&&G.gh&&G.gh.on),h:()=>
+  gl(["<b>Camp merit</b> 0–100, shown at the top of the camp-activity list","Under 50, merit drops by 1 a week · at 50 or more it holds","Under 25, Nang Tani haunts more often and fights harder"])+
+  gh("Making merit (camp activities)")+
+  gl(["<b>Morning alms</b> ฿300 · +6, every week","<b>Wai kru</b> +10 (needs the Por Gae shrine)","<b>Feed the monks at camp</b> ฿8,000 · +16 · <b>Pha pa offering</b> ฿4,000 · +12 (6 weeks apart)","<b>Kathin</b> after Lent +30 · <b>novice ordination</b> in April +24 (once a year)"])+
+  gh("Haunted dreams")+
+  gl(["One fighter boxes the ghost in a dream; losing means a week in bed with a fever","Hire a <b>mor phi</b> ฿6,000: the ghost goes quiet for a while if the rite works (no guarantee)"])+
+  gh("Nang Tani's shrine")+
+  gl(["In year two, after Buddhist Lent ends, Luang Pho comes by if camp merit has reached 50","Kru Daeng finds a spot → order teak from Phrae ฿15,000 → Nang Tani's test in a dream (2 right answers) → build the shrine ฿60,000","Once it stands: no more haunting, fighters shake off fatigue faster every week · lottery hints · <b>make an offering</b> ฿300, merit +4","If camp merit stays under 25 for 3 weeks, Nang Tani sulks and starts haunting again"])+
+  gtip("Give morning alms any week you have a free slot and merit climbs slowly on its own")},
  {id:"card",ic:"🃏",t:"Guard",h:()=>
   gl(["Cards come from the story, bond, and the <b>gacha</b>","Card rarity N · R · SR · SSR (SSR is the rarest)","Finish a card's story to unlock its art · SSR cards hide a secret art too"])+
   gh("Gacha")+
@@ -18874,6 +18875,28 @@ function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const w
 ACT.xdecget=()=>{const L=xmasOf(G),c=xdecClaimable(G);if(!L||!c)return;const [slot,key]=c;L.xdec=(L.xdec||0)+1;G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];
   if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("level");render();toast(`Got “${CAMP_DECOR[slot].items[key].name}” — it's up in your camp now`);};
 
+/* v1.91.340 (Man): Nang Tani's Christmas outfit — once per festival-time camp, leave her a present at the banana grove (or her shrine).
+   Pick one of three; whichever it is, she turns up in the dream that night wearing the outfit, and wears it in dream fights during the festival. */
+CAMP_ACTIONS.xm_tani_gift={get name(){return typeof G!=="undefined"&&G&&G.gh&&G.gh.shrine?"Offer a Christmas present at Nang Tani's shrine":"Leave a Christmas present at the banana grove";},
+  desc:"Once only · pick a present for Nang Tani · unlocks her Christmas outfit",cost:500,
+  get hidden(){try{return typeof G==="undefined"||!G||!xmasOn()||!G.gh||!G.gh.on||!!G.gh.xg;}catch(e){return true;}}};
+function xtGiftScene(G){const S=G.gh,sh=!!S.shrine,give=(k,m)=>G2=>{S.xg=k;S.merit=Math.min(100,(S.merit||0)+m);S.mw=typeof gameWeek==="function"?gameWeek(G2):S.mw;};
+  const dream={n:"nar",bg:"dream",t:"That night you dream of the banana grove, every tree wrapped in blinking red and green lights."};
+  return [XN(sh?"Christmas Eve. You carry a small gift box to Nang Tani's shrine by the banana grove. The fairy lights from the front only reach halfway.":"Christmas Eve. You carry a small gift box to the banana grove behind the camp. The fairy lights from the front only reach halfway.","camp_night"),
+    XNa("What should go in the box?"),
+    {choice:[
+      {t:"Khanom tom wrapped in red paper with a green bow",fx:give("khanom",3),then:[XNa("You set the box at the foot of the banana trees. The leaves stir softly, though there's no wind."),dream,
+        XTN("Hmph… nicely wrapped. I haven't unwrapped a present in a long time."),XTN("Your khanom tom is a little too sweet. I ate them all anyway. Don't ask how many.")]},
+      {t:"Three-coloured silk with gold stars",fx:give("silk",8),then:[XNa("You tie the silk around the biggest banana tree. The gold stars catch the fairy lights and twinkle."),dream,
+        XTN("Silk with stars on it… tied so tight. Afraid I'll run off?"),XTN("…Prettiest tree in the grove now. The others are all jealous of me. Heh heh.")]},
+      {t:"A little Santa hat",fx:give("hat",3),then:[XNa("You set the little Santa hat on a banana stalk. The white pom-pom sways in the breeze. When you look back, the hat is gone."),dream,
+        XTN("Someone left this hat lying around. I'm only trying it on."),XTN("…Don't stare! I'm not embarrassed!")]}]},
+    XTN("I saw the children in town wearing these everywhere, so I tried one. I don't like it! I'm just trying it on."),
+    XTN("Any night I come to box your people in a dream, I'll wear this. Call it a present in return."),
+    {inject:G2=>[XNa(`🎄 Nang Tani's Christmas outfit unlocked · during the festival she wears it in dream fights · camp merit +${G2.gh.xg==="silk"?8:3}`)]}];}
+{const _c=ACT.campact;ACT.campact=function(d){if(d&&d.v==="xm_tani_gift"){UI.cfxIds=null;const note=doCampAction(G,d.v);if(note==null)return;UI.modal=null;save();
+    playScene(xtGiftScene(G),()=>{save();render();},{bg:"camp_night",look:"casual"});render();return;}return _c.apply(this,arguments);};}
+
 /* v1.91.324 (Man: the tour was too much reading — "ring the button and let the player press it"; lock the rest of the screen while a button is ringed; teach the first fight too)
    Guided first weeks for a brand-new camp (G.gt). Each step is worked out from the game state, so it can never get out of step:
    week 1 = train → fights → accept the temple-fair show bout → end week; the first fight = what the bars mean, the corner break;
@@ -18950,22 +18973,22 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
   const open=(k,t1,t2)=>{if(M)return null;if(UI.tab!=="home")return {k:k+"_home",mode:"tap",sel:[home],t:t1};return {k:k+"_act",mode:"tap",sel:[".campact"],t:t2};};
   if(!gtDone("gh_t9")){
     if(M&&M.type==="campacts"){
-      if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"กด<b>ยืนยัน</b> พรุ่งนี้เช้าทั้งค่ายไปตักบาตรด้วยกัน"}:null;
-      if(!gtDone("gh_bar")&&document.querySelector(".ghbar"))return {k:"gh_bar",mode:"info",sel:[".ghbar"],t:"นี่คือ<b>บุญค่าย 🪷</b> ยิ่งสูง นางตานียิ่งใจเย็น<br>ต่ำกว่า <b>50</b> บุญจะลดลงสัปดาห์ละ 1 · ต่ำกว่า <b>25</b> ผีมาหลอกบ่อยและดุขึ้น"};
-      if(!gtDone("gh_did")&&!G.campUsed)return {k:"gh_pick",mode:"tap",sel:['[data-act="campick"][data-v="merit"]:not([disabled])'],t:"เริ่มง่าย ๆ กด<b>ทำบุญตักบาตรเช้า</b> ฿300 · บุญค่าย <b>+6</b> ทำได้ทุกสัปดาห์"};
+      if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"Tap <b>Confirm</b>. Tomorrow morning the whole camp gives alms together"}:null;
+      if(!gtDone("gh_bar")&&document.querySelector(".ghbar"))return {k:"gh_bar",mode:"info",sel:[".ghbar"],t:"This is <b>camp merit 🪷</b>. The higher it is, the calmer Nang Tani gets<br>Under <b>50</b> it drops by 1 a week · under <b>25</b> she haunts more often and fights harder"};
+      if(!gtDone("gh_did")&&!G.campUsed)return {k:"gh_pick",mode:"tap",sel:['[data-act="campick"][data-v="merit"]:not([disabled])'],t:"Start simple: tap <b>Morning alms</b> ฿300 · camp merit <b>+6</b>, any week"};
       return null;}
-    if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","นางตานีมาเข้าฝันแล้ว ต้องรีบทำบุญ! แตะแท็บ<b>หน้าค่าย</b>","งานบุญทุกอย่างอยู่ใน<b>กิจกรรมค่าย</b> แตะเปิดเลย");
-    if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"อีกนิดเดียว แตะแท็บ<b>หน้าค่าย</b>"};
-    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".campact"],t:(gtDone("gh_did")?"เยี่ยม! บุญค่าย +6 แล้ว<br>":"สัปดาห์นี้ใช้กิจกรรมค่ายไปแล้ว ตักบาตรได้สัปดาห์หน้า<br>")+"บุญเพิ่มได้อีกหลายทางในกิจกรรมค่าย: <b>ไหว้ครู</b> +10 · <b>เลี้ยงพระที่ค่าย</b> +16 · <b>ทอดผ้าป่า</b> +12<br>งานตามฤดู <b>กฐิน</b> (หลังออกพรรษา) +30 · <b>บวชเณร</b> (เมษายน) +24 จะโผล่เองเมื่อถึงเวลา"};
-    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".campact"],t:"เป้าหมายระยะยาวคือ<b>ศาลนางตานี 🏮</b><br>ปีนี้: รักษาบุญค่ายให้สูง ผีจะมาน้อยลง นักมวยไม่ค่อยไข้<br>ปีหน้า: หลังออกพรรษา ถ้าบุญค่ายถึง <b>50</b> หลวงพ่อจะมาแนะนำเรื่องศาล แล้วเกมจะพาทำทีละขั้น"};
-    return {k:"gh_t9",mode:"info",sel:[".campact"],t:"ถ้าโดนหลอกในฝัน นักมวยต้องชกกับผี <b>แพ้แล้วเป็นไข้หนึ่งสัปดาห์</b> · จ้าง<b>หมอผี</b>ไล่ได้ แต่ไม่รับประกันผล<br>อ่านซ้ำได้ที่ปุ่ม<b>บุญค่ายคืออะไร?</b> ในกิจกรรมค่าย หรือ<b>คู่มือเกม</b>"};}
+    if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","Nang Tani is haunting your dreams. Time to make merit! Tap the <b>Camp</b> tab","All merit-making is in <b>camp activities</b>. Tap to open");
+    if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"Almost done. Tap the <b>Camp</b> tab"};
+    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".campact"],t:(gtDone("gh_did")?"Nice! Camp merit +6<br>":"This week's camp activity is used. You can give alms next week<br>")+" There are more ways to make merit in camp activities: <b>Wai kru</b> +10 · <b>feed the monks at camp</b> +16 · <b>pha pa offering</b> +12<br>Seasonal ones, <b>Kathin</b> (after Lent) +30 and <b>novice ordination</b> (April) +24, appear by themselves when it's time"};
+    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".campact"],t:"The long-term goal is <b>Nang Tani's shrine 🏮</b><br>This year: keep camp merit high so she haunts less and fighters rarely fall ill<br>Next year: after Lent, if camp merit reaches <b>50</b>, Luang Pho comes about the shrine, and the game walks you through it step by step"};
+    return {k:"gh_t9",mode:"info",sel:[".campact"],t:"If she haunts a dream, a fighter has to box the ghost. <b>Losing means a week with a fever</b> · a <b>mor phi</b> can chase her off, but it may not work<br>Read this again from <b>What is camp merit?</b> in camp activities, or in the <b>Game guide</b>"};}
   /* the shrine quest, step by step: teak from Phrae (sq 2) → Tani's test in a dream (sq 3) → build it (sq 4) */
   if(!S.shrine&&(S.sq===2||S.sq===4)){const k=S.sq===2?"gh_w":"gh_s",act=S.sq===2?"gh_wood":"gh_shrine";if(gtDone(k))return null;
-    if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"เควสต์ศาลขั้นที่ 2: <b>สั่งไม้สักจากแพร่</b> ฿15,000<br>สั่งแล้ว สัปดาห์ถัดไปนางตานีจะมาทดสอบในฝัน ตอบถูก <b>2 ข้อขึ้นไป</b>ถึงจะผ่าน":"ผ่านบททดสอบแล้ว! <b>ตั้งศาลนางตานี</b> ฿60,000 (ครั้งเดียว)<br>ผีเลิกหลอก · นักมวยหายล้าเร็วขึ้นทุกสัปดาห์ · นางตานีกระซิบเลขเด็ดตอนครูแดงชวนซื้อหวย<br>"+(G.cash>=60000?"เงินพอแล้ว กดตั้งศาลได้เลย":"เก็บเงินให้พอแล้วกลับมากดตรงนี้")};}
-    return open(k,"เรื่องศาลนางตานีเดินต่อแล้ว แตะแท็บ<b>หน้าค่าย</b>","ขั้นต่อไปอยู่ใน<b>กิจกรรมค่าย</b> แตะเปิดดู");}
+    if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"Shrine quest step 2: <b>order teak from Phrae</b> ฿15,000<br>The week after, Nang Tani tests you in a dream. Get <b>2 or more</b> right to pass":"You passed her test! <b>Build Nang Tani's shrine</b> ฿60,000 (once)<br>No more haunting · fighters shake off fatigue faster every week · she whispers lucky numbers when Kru Daeng buys lottery tickets<br>"+(G.cash>=60000?"You have enough. Tap to build the shrine":"Save up, then come back and tap here")};}
+    return open(k,"The shrine quest has moved on. Tap the <b>Camp</b> tab","The next step is in <b>camp activities</b>. Tap to open");}
   /* the shrine stands: show the offering once, next time the list is open */
   if(S.shrine&&!gtDone("gh_o")&&M&&M.type==="campacts"&&!M.pick&&document.querySelector('[data-act="campick"][data-v="gh_offer"]'))
-    return {k:"gh_o",mode:"info",sel:['[data-act="campick"][data-v="gh_offer"]'],t:"<b>ถวายของที่ศาล</b> ฿300 · บุญค่าย +4<br>ถวายบ่อย ๆ นางตานีอารมณ์ดี คอยดูแลนักมวยให้"};
+    return {k:"gh_o",mode:"info",sel:['[data-act="campick"][data-v="gh_offer"]'],t:"<b>Offering at the shrine</b> ฿300 · camp merit +4<br>Make offerings often and Nang Tani stays in a good mood and looks after your fighters"};
   return null;}
 {const _s=gtStep;gtStep=function(){return _s()||ghTutStep();};}
 {const _d=doCampAction;doCampAction=function(G2,k){const r=_d(G2,k);try{if(k==="merit"&&G2.ghTut)gtMark("gh_did");}catch(e){}return r;};}

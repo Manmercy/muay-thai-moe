@@ -74,22 +74,22 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
   const open=(k,t1,t2)=>{if(M)return null;if(UI.tab!=="home")return {k:k+"_home",mode:"tap",sel:[home],t:t1};return {k:k+"_act",mode:"tap",sel:[".campact"],t:t2};};
   if(!gtDone("gh_t9")){
     if(M&&M.type==="campacts"){
-      if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"กด<b>ยืนยัน</b> พรุ่งนี้เช้าทั้งค่ายไปตักบาตรด้วยกัน"}:null;
-      if(!gtDone("gh_bar")&&document.querySelector(".ghbar"))return {k:"gh_bar",mode:"info",sel:[".ghbar"],t:"นี่คือ<b>บุญค่าย 🪷</b> ยิ่งสูง นางตานียิ่งใจเย็น<br>ต่ำกว่า <b>50</b> บุญจะลดลงสัปดาห์ละ 1 · ต่ำกว่า <b>25</b> ผีมาหลอกบ่อยและดุขึ้น"};
-      if(!gtDone("gh_did")&&!G.campUsed)return {k:"gh_pick",mode:"tap",sel:['[data-act="campick"][data-v="merit"]:not([disabled])'],t:"เริ่มง่าย ๆ กด<b>ทำบุญตักบาตรเช้า</b> ฿300 · บุญค่าย <b>+6</b> ทำได้ทุกสัปดาห์"};
+      if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"Tap <b>Confirm</b>. Tomorrow morning the whole camp gives alms together"}:null;
+      if(!gtDone("gh_bar")&&document.querySelector(".ghbar"))return {k:"gh_bar",mode:"info",sel:[".ghbar"],t:"This is <b>camp merit 🪷</b>. The higher it is, the calmer Nang Tani gets<br>Under <b>50</b> it drops by 1 a week · under <b>25</b> she haunts more often and fights harder"};
+      if(!gtDone("gh_did")&&!G.campUsed)return {k:"gh_pick",mode:"tap",sel:['[data-act="campick"][data-v="merit"]:not([disabled])'],t:"Start simple: tap <b>Morning alms</b> ฿300 · camp merit <b>+6</b>, any week"};
       return null;}
-    if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","นางตานีมาเข้าฝันแล้ว ต้องรีบทำบุญ! แตะแท็บ<b>หน้าค่าย</b>","งานบุญทุกอย่างอยู่ใน<b>กิจกรรมค่าย</b> แตะเปิดเลย");
-    if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"อีกนิดเดียว แตะแท็บ<b>หน้าค่าย</b>"};
-    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".campact"],t:(gtDone("gh_did")?"เยี่ยม! บุญค่าย +6 แล้ว<br>":"สัปดาห์นี้ใช้กิจกรรมค่ายไปแล้ว ตักบาตรได้สัปดาห์หน้า<br>")+"บุญเพิ่มได้อีกหลายทางในกิจกรรมค่าย: <b>ไหว้ครู</b> +10 · <b>เลี้ยงพระที่ค่าย</b> +16 · <b>ทอดผ้าป่า</b> +12<br>งานตามฤดู <b>กฐิน</b> (หลังออกพรรษา) +30 · <b>บวชเณร</b> (เมษายน) +24 จะโผล่เองเมื่อถึงเวลา"};
-    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".campact"],t:"เป้าหมายระยะยาวคือ<b>ศาลนางตานี 🏮</b><br>ปีนี้: รักษาบุญค่ายให้สูง ผีจะมาน้อยลง นักมวยไม่ค่อยไข้<br>ปีหน้า: หลังออกพรรษา ถ้าบุญค่ายถึง <b>50</b> หลวงพ่อจะมาแนะนำเรื่องศาล แล้วเกมจะพาทำทีละขั้น"};
-    return {k:"gh_t9",mode:"info",sel:[".campact"],t:"ถ้าโดนหลอกในฝัน นักมวยต้องชกกับผี <b>แพ้แล้วเป็นไข้หนึ่งสัปดาห์</b> · จ้าง<b>หมอผี</b>ไล่ได้ แต่ไม่รับประกันผล<br>อ่านซ้ำได้ที่ปุ่ม<b>บุญค่ายคืออะไร?</b> ในกิจกรรมค่าย หรือ<b>คู่มือเกม</b>"};}
+    if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","Nang Tani is haunting your dreams. Time to make merit! Tap the <b>Camp</b> tab","All merit-making is in <b>camp activities</b>. Tap to open");
+    if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"Almost done. Tap the <b>Camp</b> tab"};
+    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".campact"],t:(gtDone("gh_did")?"Nice! Camp merit +6<br>":"This week's camp activity is used. You can give alms next week<br>")+" There are more ways to make merit in camp activities: <b>Wai kru</b> +10 · <b>feed the monks at camp</b> +16 · <b>pha pa offering</b> +12<br>Seasonal ones, <b>Kathin</b> (after Lent) +30 and <b>novice ordination</b> (April) +24, appear by themselves when it's time"};
+    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".campact"],t:"The long-term goal is <b>Nang Tani's shrine 🏮</b><br>This year: keep camp merit high so she haunts less and fighters rarely fall ill<br>Next year: after Lent, if camp merit reaches <b>50</b>, Luang Pho comes about the shrine, and the game walks you through it step by step"};
+    return {k:"gh_t9",mode:"info",sel:[".campact"],t:"If she haunts a dream, a fighter has to box the ghost. <b>Losing means a week with a fever</b> · a <b>mor phi</b> can chase her off, but it may not work<br>Read this again from <b>What is camp merit?</b> in camp activities, or in the <b>Game guide</b>"};}
   /* the shrine quest, step by step: teak from Phrae (sq 2) → Tani's test in a dream (sq 3) → build it (sq 4) */
   if(!S.shrine&&(S.sq===2||S.sq===4)){const k=S.sq===2?"gh_w":"gh_s",act=S.sq===2?"gh_wood":"gh_shrine";if(gtDone(k))return null;
-    if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"เควสต์ศาลขั้นที่ 2: <b>สั่งไม้สักจากแพร่</b> ฿15,000<br>สั่งแล้ว สัปดาห์ถัดไปนางตานีจะมาทดสอบในฝัน ตอบถูก <b>2 ข้อขึ้นไป</b>ถึงจะผ่าน":"ผ่านบททดสอบแล้ว! <b>ตั้งศาลนางตานี</b> ฿60,000 (ครั้งเดียว)<br>ผีเลิกหลอก · นักมวยหายล้าเร็วขึ้นทุกสัปดาห์ · นางตานีกระซิบเลขเด็ดตอนครูแดงชวนซื้อหวย<br>"+(G.cash>=60000?"เงินพอแล้ว กดตั้งศาลได้เลย":"เก็บเงินให้พอแล้วกลับมากดตรงนี้")};}
-    return open(k,"เรื่องศาลนางตานีเดินต่อแล้ว แตะแท็บ<b>หน้าค่าย</b>","ขั้นต่อไปอยู่ใน<b>กิจกรรมค่าย</b> แตะเปิดดู");}
+    if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"Shrine quest step 2: <b>order teak from Phrae</b> ฿15,000<br>The week after, Nang Tani tests you in a dream. Get <b>2 or more</b> right to pass":"You passed her test! <b>Build Nang Tani's shrine</b> ฿60,000 (once)<br>No more haunting · fighters shake off fatigue faster every week · she whispers lucky numbers when Kru Daeng buys lottery tickets<br>"+(G.cash>=60000?"You have enough. Tap to build the shrine":"Save up, then come back and tap here")};}
+    return open(k,"The shrine quest has moved on. Tap the <b>Camp</b> tab","The next step is in <b>camp activities</b>. Tap to open");}
   /* the shrine stands: show the offering once, next time the list is open */
   if(S.shrine&&!gtDone("gh_o")&&M&&M.type==="campacts"&&!M.pick&&document.querySelector('[data-act="campick"][data-v="gh_offer"]'))
-    return {k:"gh_o",mode:"info",sel:['[data-act="campick"][data-v="gh_offer"]'],t:"<b>ถวายของที่ศาล</b> ฿300 · บุญค่าย +4<br>ถวายบ่อย ๆ นางตานีอารมณ์ดี คอยดูแลนักมวยให้"};
+    return {k:"gh_o",mode:"info",sel:['[data-act="campick"][data-v="gh_offer"]'],t:"<b>Offering at the shrine</b> ฿300 · camp merit +4<br>Make offerings often and Nang Tani stays in a good mood and looks after your fighters"};
   return null;}
 {const _s=gtStep;gtStep=function(){return _s()||ghTutStep();};}
 {const _d=doCampAction;doCampAction=function(G2,k){const r=_d(G2,k);try{if(k==="merit"&&G2.ghTut)gtMark("gh_did");}catch(e){}return r;};}
