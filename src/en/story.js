@@ -1487,7 +1487,7 @@ EVENTS.push(
   {n:"nar",t:"Community radio reports tonight's results: \"Ploy Golden Tiger wins by first-round knockout in just 40 seconds\""},
   {n:"kati",f:"sad",l:"casual",t:"Forty seconds… I've trained my whole life, and she needed forty seconds"},
   {choice:[{t:"Talent got her to the top, but effort can take you further than that",fx:G=>{add(G,"kati","morale",8);add(G,"kati","bond",3);},then:[{n:"kati",f:"flustered",l:"casual",t:"…Further than that. Mm, I'll remember that"}]},
-   {t:"Then an extra hour of training tomorrow",fx:G=>{gainXP(G,G.F.kati,15);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+6);},then:[{n:"kati",f:"angry",l:"train",t:"Two hours!"}]}]}]},
+   {t:"Then an extra hour of training tomorrow",fx:G=>{gainXP(G,G.F.kati,15);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+6);},then:[{n:"kati",f:"angry",l:"casual",t:"Two hours!"}]}]}]},
  {id:"kati_overwork",look:"train",when:G=>G.week>=28&&G.F.kati.camp==="player",bg:"night",steps:[
   {n:"nar",t:"Midnight, the gym light is still on. Kati sits leaning against the heavy bag, hands still wrapped, fallen asleep at some point"},
   {n:"kati",f:"sad",l:"train",t:"…Oh, Manager, I just… wanted to kick a bit more. Ploy doesn't need to train this much and she's still better than me"},
@@ -1956,7 +1956,7 @@ EVENTS.push(
   {n:"kati",f:"happy",l:"casual",t:"Your room's next to mine. The window gets morning sun. Your jasmine will love it."},
   {n:"mali",f:"flustered",l:"casual",t:"…This is the first time I've ever had a room of my own."},
   {choice:[{t:"Welcome home.",fx:G=>{add(G,"mali","bond",5);add(G,"mali","trust",3);},then:[{n:"mali",f:"flustered",l:"casual",t:"…Home… I'll remember you said that."}]},
-   {t:"Five a.m. tomorrow, first day of training.",fx:G=>{add(G,"mali","bond",3);add(G,"mali","morale",6);},then:[{n:"mali",f:"happy",l:"train",t:"Five a.m.! I'll get up at four!"}]}]}]});
+   {t:"Five a.m. tomorrow, first day of training.",fx:G=>{add(G,"mali","bond",3);add(G,"mali","morale",6);},then:[{n:"mali",f:"happy",l:"casual",t:"Five a.m.! I'll get up at four!"}]}]}]});
 
 // v1.45: mid-season stakes — Golden Tiger tries to poach one of your girls; trust decides
 const POACH_WHY={mali:"The owner says he'll double my pay… I could send so much more to Mom.",rin:"The owner says this time he'll listen to my data, and give me my own analysis room… something they never had."};

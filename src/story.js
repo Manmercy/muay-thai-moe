@@ -1487,7 +1487,7 @@ EVENTS.push(
   {n:"nar",t:"วิทยุชุมชนรายงานผลมวยคืนนี้: \"พลอย พยัคฆ์ทอง ชนะน็อกตั้งแต่ยกแรก ใช้เวลาแค่ 40 วินาที\""},
   {n:"kati",f:"sad",l:"casual",t:"สี่สิบวินาที… หนูซ้อมมาทั้งชีวิต แต่พี่เขาใช้สี่สิบวินาที"},
   {choice:[{t:"พรสวรรค์พาเขามาถึงยอด แต่ความพยายามพาเธอไปได้ไกลกว่านั้น",fx:G=>{add(G,"kati","morale",8);add(G,"kati","bond",3);},then:[{n:"kati",f:"flustered",l:"casual",t:"…ไกลกว่านั้น อือ หนูจะจำคำนี้ไว้นะคะ"}]},
-   {t:"งั้นพรุ่งนี้ซ้อมเพิ่มอีกชั่วโมง",fx:G=>{gainXP(G,G.F.kati,15);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+6);},then:[{n:"kati",f:"angry",l:"train",t:"สองชั่วโมงเลยค่ะ!"}]}]}]},
+   {t:"งั้นพรุ่งนี้ซ้อมเพิ่มอีกชั่วโมง",fx:G=>{gainXP(G,G.F.kati,15);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+6);},then:[{n:"kati",f:"angry",l:"casual",t:"สองชั่วโมงเลยค่ะ!"}]}]}]},
  {id:"kati_overwork",look:"train",when:G=>G.week>=28&&G.F.kati.camp==="player",bg:"night",steps:[
   {n:"nar",t:"เที่ยงคืน ไฟห้องซ้อมยังเปิดอยู่ กะทินั่งพิงกระสอบ มือยังพันผ้าอยู่ หลับไปตอนไหนไม่รู้"},
   {n:"kati",f:"sad",l:"train",t:"…อ๊ะ ผู้จัดการ หนูแค่… อยากเตะเพิ่มอีกนิด พี่พลอยไม่ต้องซ้อมขนาดนี้ก็เก่งกว่าหนูแล้ว"},
@@ -1956,7 +1956,7 @@ EVENTS.push(
   {n:"kati",f:"happy",l:"casual",t:"ห้องนอนอยู่ข้างห้องหนูนะ มีหน้าต่างรับแดดเช้า ต้นมะลิน่าจะชอบ"},
   {n:"mali",f:"flustered",l:"casual",t:"…นี่เป็นครั้งแรกเลยค่ะ ที่หนูมีห้องเป็นของตัวเอง"},
   {choice:[{t:"ยินดีต้อนรับกลับบ้านนะ",fx:G=>{add(G,"mali","bond",5);add(G,"mali","trust",3);},then:[{n:"mali",f:"flustered",l:"casual",t:"…กลับบ้าน… หนูจะจำคำนี้ไว้นะคะ"}]},
-   {t:"พรุ่งนี้ตีห้า ซ้อมวันแรกนะ",fx:G=>{add(G,"mali","bond",3);add(G,"mali","morale",6);},then:[{n:"mali",f:"happy",l:"train",t:"ตีห้า! หนูจะตื่นตีสี่เลยค่ะ!"}]}]}]});
+   {t:"พรุ่งนี้ตีห้า ซ้อมวันแรกนะ",fx:G=>{add(G,"mali","bond",3);add(G,"mali","morale",6);},then:[{n:"mali",f:"happy",l:"casual",t:"ตีห้า! หนูจะตื่นตีสี่เลยค่ะ!"}]}]}]});
 
 // v1.45: mid-season stakes — Golden Tiger tries to poach one of your girls; trust decides
 const POACH_WHY={mali:"เถ้าแก่บอกว่าจะให้เงินเดือนสองเท่า… หนูจะส่งเงินให้แม่ได้เยอะขึ้นมาก",rin:"เถ้าแก่บอกว่าคราวนี้จะฟังข้อมูลของฉัน ให้ห้องวิเคราะห์เป็นของตัวเอง… ซึ่งที่นั่นไม่เคยมี"};
