@@ -114,7 +114,7 @@ EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).o
  C("คืนนี้ครูจะสวดมนต์ก่อนนอน… สวดทุกคืนเลย สวดดัง ๆ ด้วย ใครนอนห้องติดครูขอโทษล่วงหน้า"),
 ],fx:null});
 /* the wake event turns the system on (events have no fx, so a watcher does it right after) */
-{const _rv=runEvents;runEvents=function(done){_rv(function(n){try{const S=ghSt(G);if(!S.on&&G.seen&&G.seen.gh_wake){S.on=1;S.wakeAbs=gameWeek(G);S.last=gameWeek(G);save();}}catch(e){}if(done)done(n);});};}
+{const _rv=runEvents;runEvents=function(done){_rv(function(n){try{const S=ghSt(G);if(!S.on&&G.seen&&G.seen.gh_wake){S.on=1;G.ghTut=1;S.wakeAbs=gameWeek(G);S.last=gameWeek(G);save();}}catch(e){}if(done)done(n);});};}
 
 /* ---------- weekly: merit drifts down, the shrine looks after the fighters, story beats unlock ---------- */
 function ghWeekly(G){const S=ghSt(G);if(!S.on&&G.seen&&G.seen.gh_wake){S.on=1;S.wakeAbs=gameWeek(G);S.last=gameWeek(G);}if(!S.on)return;
