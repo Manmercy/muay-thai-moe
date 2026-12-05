@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.329";
+const VERSION="1.91.330";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -259,9 +259,12 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   h+=toastH;
   const keep={};document.querySelectorAll("[data-sk]").forEach(e=>keep[e.dataset.sk]=e.scrollTop);const fsEl=document.querySelector(".fight"),fsTop=fsEl?fsEl.scrollTop:0;
   const albumTop=document.querySelector(".m-album")?.parentElement.scrollTop||0;
-  $app.innerHTML=h;
   /* v1.91.232 (Man): the screen under a scene changed on the first tap, so the whole dialogue was rebuilt and blinked. Keep the same dialogue node and patch it */
-  if(vnKeep){const sl=document.getElementById("vnslot");if(sl){sl.replaceWith(vnKeep);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}}
+  /* v1.91.330 (Man): …and it still blinked when a line changed money or fame — the dialogue was taken off the page while the screen under it was rebuilt. Now it never leaves the page: only the nodes around it are swapped */
+  if(vnKeep&&vnKeep.parentNode===$app){const t=document.createElement("template");t.innerHTML=h;const sl=t.content.getElementById("vnslot"),pre=[],post=[];let past=false;
+    for(const n of [...t.content.childNodes]){if(n===sl){past=true;continue;}(past?post:pre).push(n);}
+    for(const n of [...$app.childNodes])if(n!==vnKeep)n.remove();vnKeep.before(...pre);vnKeep.after(...post);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}
+  else{$app.innerHTML=h;if(vnKeep){const sl=document.getElementById("vnslot");if(sl){sl.replaceWith(vnKeep);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}}}
   {const pp=document.querySelector(".modal .skpop-ov");if(pp)$app.appendChild(pp);} /* v1.89.2: skill details pop up in the middle of the screen, outside the scrolling modal */
   document.querySelectorAll("[data-sk]").forEach(e=>{const k=e.dataset.sk;if(keep[k]!=null&&!UI.resetScroll)e.scrollTop=keep[k];});{const f2=document.querySelector(".fight");if(f2&&fsTop)f2.scrollTop=fsTop;} /* v1.80: the fight screen re-renders every beat; keep its scroll put */UI.resetScroll=false;{const cb=document.querySelector(".cbody");if(cb)cb.scrollTop=cb.scrollHeight;}
   if(albumTop&&UI.modal?.type==="album"){const modal=document.querySelector(".m-album");if(modal)modal.parentElement.scrollTop=albumTop;}
@@ -1757,7 +1760,9 @@ function vnPatch(old,html){try{const t=document.createElement("template");t.inne
     for(const ni of nis){if(got.has(ni))continue;const src=ni.getAttribute("src"),o=pool.find(e=>![...got.values()].includes(e)&&pos(e)===pos(ni));
       if(o){got.set(ni,o);o.dataset.want=src;const im=new Image();im.src=src;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(o.dataset.want===src){o.setAttribute("src",src);delete o.dataset.want;}});}}
     const keep=nis.map(ni=>{const o=got.get(ni)||ni.cloneNode(true);o.className=ni.className;if(ni.hasAttribute("style"))o.setAttribute("style",ni.getAttribute("style"));else o.removeAttribute("style");return o;});
-    oc.className=nc.className;oc.replaceChildren(...keep);}
+    if(oc.className!==nc.className)oc.className=nc.className;
+    /* v1.91.330 (Man): portraits still blinked on a tap (iPhone) — replaceChildren pulled every portrait out and put it back each line. Only move what is out of place */
+    keep.forEach((e,i)=>{if(oc.children[i]!==e)oc.insertBefore(e,oc.children[i]||null);});[...oc.children].forEach(e=>{if(!keep.includes(e))e.remove();});}
   if(ob&&nb&&ob.outerHTML!==nb.outerHTML)old.replaceChild(nb,ob);
   /* v1.91.259 (Man): the box still blinked on every tap — it was taken out and put back each line. Keep each node that is
      still there (matched by its first class) and only change what is inside the dialogue box */
