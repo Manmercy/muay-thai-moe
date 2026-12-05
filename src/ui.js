@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.330";
+const VERSION="1.91.331";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -323,6 +323,42 @@ function titleHTML(){const sv=loadSave();
      <button class="btn gold" data-act="openload" ${sv?"":"disabled"}>โหลดเกม<small>${sv?`${[1,2,3].filter(i=>loadSlot(i)).length} ช่องที่มีเซฟ`:"ยังไม่มีเซฟ"}</small></button>
      <button class="btn" data-act="settings">ตั้งค่า</button>${TEST_HOST?`<button class="btn sm ghost tsbtn" data-act="testsave">${UI.tsAsk?"แตะอีกครั้งเพื่อโหลด (แทนช่องเซฟ 3)":"🧪 เล่นเซฟทดสอบ"}</button>`:""}</nav>`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
+/* v1.91.326 (Man, after looking at Blaze Eleven): opening cut-in before the title — one of the five on the pixel ring lands her signature move,
+   a slanted cut-in band with her portrait and the move's name, speed lines, a white flash, then the poster and the logo slamming down.
+   Plays once per browser session; tap/key skips; reduced motion and automated browsers skip it (#intro forces it for checks). */
+const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
+function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
+  const force=/intro/.test(location.hash||"");
+  if(!force){if(RM&&RM.matches)return;if(navigator.webdriver)return;try{if(sessionStorage.getItem("mtmIntro"))return;}catch(e){}}
+  try{sessionStorage.setItem("mtmIntro","1");}catch(e){}
+  const ids=Object.keys(INTRO_MATCH),id=ids[Math.floor(Math.random()*ids.length)],opp=INTRO_MATCH[id],mv=SPECIALS[id][0];
+  const C=id=>CANON[id]||{},fa={id,name:C(id).name||id,color:C(id).color,canon:true,camp:"rival"},fb={id:opp,name:C(opp).name||opp,color:C(opp).color,canon:true,camp:"rival"};
+  const pics=[img(spriteFile(id+"_sheet")),img(spriteFile(opp+"_sheet")),img(spriteFile(mv.img)),img("bg_final.webp")];
+  const el=document.createElement("div");el.className="tintro";el.setAttribute("aria-hidden","true");
+  el.innerHTML=`<div class="ti-stage"><canvas width="960" height="540"></canvas></div><div class="ti-lines"></div>
+    <div class="ti-cut" style="--c:${fa.color||"#d23246"}"><div class="ti-band"><div class="ti-txt"><b>${mv.def}</b><small>ท่าไม้ตาย · ${fa.name}</small></div></div><div class="ti-pix" style="background-image:url(${pics[0].src})"></div></div>
+    <div class="ti-flash"></div><span class="ti-skip">แตะเพื่อข้าม ▸</span>`;
+  document.body.appendChild(el);
+  const cv=el.querySelector("canvas"),T=[];let fin=false;
+  const sfx=k=>{try{AU.sfx&&AU.sfx(k);}catch(e){}};
+  const end=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);document.removeEventListener("keydown",key,true);
+    el.classList.add("ti-out");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+    setTimeout(()=>{LOOPS.delete(FS.render);if(FS.cv===cv)FS.cv=null;el.remove();},450);};
+  const key=e=>{if(e.key===" "||e.key==="Enter"||e.key==="Escape"){e.preventDefault();e.stopPropagation();end();}};
+  el.addEventListener("pointerdown",e=>{e.preventDefault();end();});document.addEventListener("keydown",key,true);
+  const at=(ms,fn)=>T.push(setTimeout(()=>{if(!fin)try{fn(performance.now());}catch(e){console.error(e);end();}},ms));
+  /* wait (briefly) for the sheets so the fighters never pop in half-drawn */
+  const ready=()=>pics.every(i=>i.complete&&i.naturalWidth);let waited=0;
+  const go=()=>{if(fin)return;if(!ready()&&waited<2500){waited+=100;return void T.push(setTimeout(go,100));}if(!ready()){end();return;}
+    el.classList.add("ti-on");FS.init(cv,"bg_final.webp",fa,fb);FS.A.x=FS.A.base=350;FS.B.x=FS.B.base=610;LOOPS.add(FS.render);startLoops();sfx("bell1");
+    at(650,n=>{FS.play({ev:"miss",side:"B",w:"punch"},n);sfx("miss");});
+    at(1100,n=>{FS.play({ev:"hit",side:"A",w:"punch"},n);sfx("punch");});
+    at(1500,()=>{el.classList.add("ti-cutin");sfx("level");});
+    at(2450,n=>{el.classList.remove("ti-cutin");el.classList.add("ti-go");FS.special({side:"A",mv,name:mv.def},1,n);FS.banner=null;sfx(mv.w==="elbow"?"elbow":mv.w||"punch");});
+    at(3250,n=>{FS.play({ev:"ko",side:"A",w:mv.w,crit:true},n);sfx("kd");});
+    at(3750,()=>el.classList.add("ti-white"));
+    at(3950,end);};
+  go();}
 // v1.48: shareable world seeds — digits are used as-is, words are hashed
 function seedFrom(v){v=String(v||"").trim();if(!v)return undefined;if(/^\d{1,10}$/.test(v))return Number(v)>>>0;let h=2166136261;for(const ch of v.toLowerCase()){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 function crSeed(){const e=document.getElementById("pseed");if(e&&UI.creator)UI.creator.seed=e.value.trim();}
@@ -2844,7 +2880,7 @@ document.addEventListener("keydown",e=>{
   if(!G&&UI.title==="tap"&&(e.key===" "||e.key==="Enter")){e.preventDefault();ACT.tapstart();return;}
   if(UI.scene&&!(UI.scene.cur&&UI.scene.cur.choice)&&(e.key===" "||e.key==="Enter")){e.preventDefault();sceneNext();return;}
   if(e.key==="Enter"&&e.target&&e.target.id){const b={petname:"petnamebtn",redeemcode:null,gatecode:null}[e.target.id];const el=b?document.getElementById(b):e.target.id==="redeemcode"?document.querySelector("[data-act=redeem]"):e.target.id==="gatecode"?document.querySelector("[data-act=gatego]"):null;if(el){e.preventDefault();el.click();}}});
-preloadCore();setTimeout(()=>{if(!G){["happy","surprised","sad"].forEach(m=>warm(stand("kati","fight",m)));warm(`${ASSET}coach.png`);}},4000);render();
+preloadCore();setTimeout(()=>{if(!G){["happy","surprised","sad"].forEach(m=>warm(stand("kati","fight",m)));warm(`${ASSET}coach.png`);}},4000);render();try{titleIntro();}catch(e){}
 /* v1.91.80 (Man): on the test link (any host but the real game) the title menu offers a mid-game test save, so a fix can be seen without starting over */
 const TEST_HOST=typeof location!=="undefined"&&!/(^|\.)github\.io$/.test(location.hostname);
 function loadTestSave(name){fetch(`saves/${name}.json?v=${Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}).then(s=>{if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);fixSave(s);if(typeof xlTestSetup==="function")xlTestSetup(s);G=s;UI.slot=3;save();UI.modal=null;UI.title=null;UI.tab="home";UI.tsAsk=0;
