@@ -905,7 +905,7 @@ function quickFight(fa,fb,seed,rounds,tacA){const F=newFight(fa,fb,{seed,rounds}
 
 // ---------- WORLD ----------
 const TIER={local:{name:"Subdistrict",win:4000,lose:2000,rep:1.5},district:{name:"District",win:9000,lose:4500,rep:3},
-  semi:{name:"Provincial semi",win:18000,lose:8000,rep:4},final:{name:"Provincial final",win:50000,lose:20000,rep:8},exhibition:{name:"Temple fair fight",win:2500,lose:1500,rep:.5},pro:{name:"Opening-night temple fair bout",win:1500,lose:1000,rep:.5,off:1},evloy:{name:"Loy Krathong Riverside Brawl",win:0,lose:0,rep:.3,off:1},evxmas:{name:"Christmas Night Brawl",win:0,lose:0,rep:.3,off:1},special:{name:"Special cross-division bout",win:8000,lose:4000,rep:2},
+  semi:{name:"Provincial semi",win:18000,lose:8000,rep:4},final:{name:"Provincial final",win:50000,lose:20000,rep:8},exhibition:{name:"Temple fair fight",win:2500,lose:1500,rep:.5},pro:{name:"Opening-night temple fair bout",win:1500,lose:1000,rep:.5,off:1},evloy:{name:"Loy Krathong Riverside Brawl",win:0,lose:0,rep:.3,off:1},evxmas:{name:"Christmas Night Brawl",win:0,lose:0,rep:.3,off:1},evybg:{name:"Fighting the whole camp",win:0,lose:0,rep:0,off:1},special:{name:"Special cross-division bout",win:8000,lose:4000,rep:2},
   quest:{name:"Off-the-books fight",win:0,lose:0,rep:.4,off:1},dm:{name:"Death Match",win:0,lose:0,rep:.5,off:1},beast:{name:"Wild bout",win:7000,lose:2500,rep:1,off:1},lab:{name:"Vector Gym Challenge",win:18000,lose:8000,rep:3}};
 // v1.90 (hidden): ศึกชิงเจ้าสี่ภาค — the regional chapter lives in region.js (+ road.js) and loads only once the chapter opens.
 // Off for players until the whole chapter ships; #regiondev turns it on for testing on this device.
@@ -1354,6 +1354,8 @@ const OPP_TAG={heavy:{n:"Power punch",d:"punches harder than usual"},south:{n:"S
 const RING_COND={ref:{n:"Strict referee",d:"breaks clinches fast — knees land less for both"},rain:{n:"Rain, slippery ring",d:"kicks miss more for both"},crowd:{n:"Crowd backs the opponent",d:"our morale −"},heat:{n:"Scorching heat",d:"both tire faster"}};
 function offerFlavor(G,o,rng){if((G.season||1)<2)return;const K=Object.keys(OPP_TAG);o.otag=K[Math.floor(rng()*K.length)%K.length];if(rng()<.25){const C=Object.keys(RING_COND);o.cond=C[Math.floor(rng()*C.length)%C.length];}}
 function applyFlavor(F,b){const A=F.A,B=F.B,add=(S,k,w,v)=>{S.sk[k]=S.sk[k]||{};S.sk[k][w]=(S.sk[k][w]||0)+v;};
+  /* v1.91.325 (Man): the teaching show bout should end well — the fair-ground opponent is out of shape (misses more, hits softer, tires sooner) */
+  if(b.first){for(const w of ["punch","kick","knee","elbow"]){add(B,"hit",w,-.07);add(B,"dmg",w,-.12);}B.mor-=.1;B.brk*=1.15;}
   if(b.otag==="heavy")add(B,"dmg","punch",.05);else if(b.otag==="south")B.sk.evade=(B.sk.evade||0)+.03;else if(b.otag==="fastk")add(B,"hit","kick",.05);else if(b.otag==="tank")B.brk*=1.1;else if(b.otag==="glass")B.mor-=.05;
   if(b.cond==="ref")for(const S of [A,B])add(S,"hit","knee",-.04);else if(b.cond==="rain")for(const S of [A,B])add(S,"hit","kick",-.05);else if(b.cond==="crowd")A.mor-=.04;else if(b.cond==="heat")for(const S of [A,B])S.brk*=.9;}
 /* v1.91.323 (Man): a brand-new camp gets no event invitations or event popups before week 3 — the first weeks are for learning the camp */

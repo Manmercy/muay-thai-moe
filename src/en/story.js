@@ -548,6 +548,19 @@ const VAL_CAUGHT={kati:"…Manager, could you explain why so many people brought
   fah:"Huh!? What is this! You've been dating a bunch of us at once!? Should Fah just punch you first!"};
 const VAL_AGAIN={kati:"I forgave you last year… and it's the same again?",mali:"Mali thought this year would be different… guess that was just Mali",
   rin:"I gave this model a full year. Same result",ploy:"I'm not here for excuses. I came to see what you'll say this year",fah:"Again!? You didn't learn last year!?"};
+/* v1.91.327 (Man): "I love you all" — each of them answers in her own way: Fah tells you off, Kati sulks, Rin stops talking, Ploy goes cold, Mali can't stay angry */
+const VAL_ALL={fah:[["angry","HUH!? What kind of nonsense is that!? You love ALL of us!?"],["angry","…You idiot! Hold still, Fah's gonna punch the crazy out of you!"]],
+ kati:[["pout","…All of us?"],["pout","I'm not talking to you until you figure out where I stand, Manager."]],
+ rin:[["pout","……"],["pout","I won't be answering that. Or any other question of yours. Until Monday."]],
+ ploy:[["pout","I see."],["pout","I heard you. No need to say it twice."]],
+ mali:[["sad","Everyone…? Mali thought Mali was special…"],["sad","…but Mali still can't stay mad at you. Waah."]]};
+/* in a quarrel, "I love you both — stop it": two or three answers each, taken in turn */
+const SPAT_LOVE={fah:["Saying that just makes me want to punch you more!","BOTH of us!? You've got the thickest face in this whole camp!","…Don't talk about love while Fah's mad at you!"],
+ kati:["…How am I supposed to stay mad when you say that?","Manager, that's cheating! I'm still mad!","Both of us… I heard you. That doesn't mean I agree!"],
+ rin:["That proposal has no supporting evidence.","Let the record show you changed the subject.","……I need three days to think about that."],
+ ploy:["That answer gets zero points from me.","Love us both… easy thing to say.","I didn't ask who you love. I asked who's wrong."],
+ mali:["Hnn… when you say it like that, Mali just melts.","Mali hasn't forgiven you! …But maybe a tiny smile~","Both of us…? Hmm, fine, Mali won't mind. Just for today, though."]};
+const spatLove=(G,id)=>{const L=SPAT_LOVE[id];if(!L)return null;G.spLov=G.spLov||{};const i=(G.spLov[id]=(G.spLov[id]||0)+1)-1;return L[i%L.length];};
 const FIGHT_TAUNT={kati:"This is Grandpa's ring. I won't let anyone mess around in it",mali:"Mali doesn't want to hit a friend… but today, just one round!",
   rin:"I've studied all your stats. This round ends in two minutes",ploy:"Want to see what Golden Tiger is really made of? Fine",fah:"Come on! Fah's waited a long time for this. No referee!",_ploy:"Want to see what your senior can really do? Fine"};
 /* v1.89.11: the ring is a live bout on auto (one round) — three times the player gets to shout something from ringside */
@@ -589,7 +602,7 @@ function valSteps(G){const P=partners(G),hard=(G.valCaught||0)>=1,drop=hard?25:1
     ...P.map(k=>({n:k,f:hard?"pout":"happy",l:"casual",t:vx(G,k,hard?VAL_AGAIN:VAL_GIFT)})),
     ...(hard?[]:[{n:"nar",t:`${P.map(k=>G.F[k].name).join(" ")} look at each other, then at what everyone's holding`},...P.map(k=>({n:k,f:k==="mali"?"sad":"angry",l:"casual",t:VAL_CAUGHT[k]}))]),
     {choice:[{t:"I'm sorry. It's my fault",then:[{n:"nar",t:"Nobody answers. The crickets are the loudest thing in the world right now"}]},
-      {t:"I really do love all of you. I never lied to anyone",fx:G2=>{G2.haremOK=true;for(const x of P)for(const y of P)if(x<y)addU(G2,x,y,10);},then:[{n:"nar",t:"A long silence… a few of them blush, angry as they are"}]},
+      {t:"I really do love all of you. I never lied to anyone",fx:G2=>{G2.haremOK=true;for(const x of P)for(const y of P)if(x<y)addU(G2,x,y,10);},then:[...P.filter(k=>VAL_ALL[k]&&!isAway(G,k)).flatMap(k=>VAL_ALL[k].map(([f,t])=>({n:k,f,l:"casual",t}))),{n:"nar",t:"Nobody says another word to you all night… but nobody walks home early either."}]},
       {t:"Calm down, let me explain",then:[{n:"nar",t:"Before you get a word out, a bag of sweets hits you in the face"}]}]},
     {fx:G2=>{P.forEach(k=>add(G2,k,"bond",-drop));G2.pairV=G2.pairV||{};for(const x of P)for(const y of P)if(x<y)G2.pairV[pairKey(x,y)]=(G2.pairV[pairKey(x,y)]||0)+1;G2.valAbs=absWeek(G2);G2.valFloor=Object.fromEntries(P.map(k=>[k,bondTot(G2.F[k])]));}},{n:"nar",t:`Bond with everyone you're seeing −${drop}`},
     ...(two.length>=2?ringSteps(G,two[0],two[1],hard):[{n:"nar",t:"Nobody steps into a ring. Everyone just leaves in silence, which is worse than a fight"},{inject:G2=>runAway(G2,byBond[0],hard?3:2)}])];}
@@ -792,10 +805,10 @@ const spatPair=G=>{const P=lvPresent(G);let best=null,inner=null;const need=(a,b
     const better=(x,y)=>!y||x.n<y.n||(x.n===y.n&&x.s<y.s);if(both){if(better(c,inner))inner=c;}else if(better(c,best))best=c;}return best||inner;}; /* v1.91.4: pairs not on the same team argue first, the ones still short of fights before the rest; team members only when nobody else is left */
 const sideOpts=(a,b,G)=>[{t:`Side with ${G.F[a].name}`,fx:G2=>{add(G2,a,"bond",3);add(G2,b,"bond",-5);addU(G2,a,b,4);},then:[{n:a,f:"happy",l:"casual",t:SIDE_WIN[a],with:b},{n:b,f:"sad",l:"casual",t:SIDE_LOSE[b],with:a}]},
   {t:`Side with ${G.F[b].name}`,fx:G2=>{add(G2,b,"bond",3);add(G2,a,"bond",-5);addU(G2,a,b,4);},then:[{n:b,f:"happy",l:"casual",t:SIDE_WIN[b],with:a},{n:a,f:"sad",l:"casual",t:SIDE_LOSE[a],with:b}]},
-  {t:"Stop them both, take no side",fx:G2=>{add(G2,a,"bond",-2);add(G2,b,"bond",-2);addU(G2,a,b,12);},then:[{n:"nar",t:"They stop arguing, but neither of them is happy with you"}]}];
+  {t:"I love you both. Stop fighting already",fx:G2=>{add(G2,a,"bond",-2);add(G2,b,"bond",-2);addU(G2,a,b,12);},then:[...[a,b].map(k=>{const t=spatLove(G,k);return t?{n:k,f:"pout",l:"casual",t,with:k===a?b:a}:null;}).filter(Boolean),{n:"nar",t:"They stop arguing, but neither of them is happy with you"}]}];
 function spatSteps(G){const p=spatPair(G);if(!p)return [];const {a,b}=p,k=pairKey(a,b);G.spatDone=G.spatDone||{};const first=!G.spatDone[k];addF(G,a,b);G.spatDone[k]=(G.spatDone[k]||0)+1;G.spatAbs=absWeek(G);
   const lines=first&&pairOf(a,b)?pairOf(a,b).spat.map(([n,f,t])=>({n,f,l:"casual",t,with:n===a?b:a})):(()=>{const r=(G.spatDone[k]-2)%(1+SPAT_V[a].length),t=x=>r?SPAT_V[x][r-1]:SPAT_AGAIN[x];return [{n:a,f:"angry",l:"casual",t:t(a),with:b},{n:b,f:"angry",l:"casual",t:t(b),with:a}];})(); /* v1.91.4: repeat spats rotate through 4 lines each */
-  return [{n:"nar",bg:"camp",t:`Raised voices behind the camp. ${G.F[a].name} and ${G.F[b].name} turn and see you`},...lines,{choice:sideOpts(a,b,G)},{n:"nar",t:"Whoever you side with +3 bond, the other −5 · Stopping both: −2 each"}];}
+  return [{n:"nar",bg:"camp",t:`Raised voices behind the camp. ${G.F[a].name} and ${G.F[b].name} turn and see you`},...lines,{choice:sideOpts(a,b,G)},{n:"nar",t:"Side with one: she gets closeness +3, the other −5 · Love them both: −2 each, but they understand each other better"}];}
 function clashSteps(G){const Q=outPairs(G),[a,b]=Q[Math.floor(lvRoll(G,9)*Q.length)]||[];if(!a)return [];G.clashAbs=absWeek(G);
   /* v1.91.4: each girl's invitation rotates through 5 versions, the opening line through 5 */G.clashV=G.clashV||{};const V={};for(const x of [a,b]){const r=(G.clashV[x]||0)%5;G.clashV[x]=(G.clashV[x]||0)+1;V[x]=r?CLASH_V[x][r-1]:[CLASH_ASK[x],CLASH_YES[x],CLASH_NO[x]];}
   const op=CLASH_OPEN[(G.clashN=(G.clashN||0)+1)%CLASH_OPEN.length];

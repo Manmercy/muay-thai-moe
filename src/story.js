@@ -548,6 +548,19 @@ const VAL_CAUGHT={kati:"…ผู้จัดการคะ ช่วยอธ�
   fah:"ห้ะ!? นี่มันอะไรกัน! นายจีบทีเดียวหลายคนเลยเหรอ!? ฟ้าต่อยนายก่อนเลยดีไหม!"};
 const VAL_AGAIN={kati:"ปีที่แล้วหนูยกโทษให้แล้วนะคะ… ปีนี้ยังเหมือนเดิมอีกเหรอ",mali:"มะลินึกว่าปีนี้จะต่างจากปีก่อน… มะลิคิดไปเองแหละค่ะ",
   rin:"ฉันให้โอกาสโมเดลนี้มาปีหนึ่งแล้วค่ะ ผลออกมาเหมือนเดิม",ploy:"พี่ไม่ได้มาฟังคำแก้ตัวนะ มาดูว่าปีนี้คุณจะพูดอะไร",fah:"อีกแล้วเหรอ!? ปีที่แล้วยังไม่เข็ดอีก!"};
+/* v1.91.327 (Man): "I love you all" — each of them answers in her own way: Fah tells you off, Kati sulks, Rin stops talking, Ploy goes cold, Mali can't stay angry */
+const VAL_ALL={fah:[["angry","หา!? นายพูดบ้าอะไรของนายน่ะ! รักทุกคนเนี่ยนะ!?"],["angry","…ไอ้บ้า! ยืนนิ่ง ๆ เลย ฟ้าจะต่อยให้หายเพี้ยน!"]],
+ kati:[["pout","…ทุกคนเลยเหรอคะ"],["pout","หนูไม่คุยด้วยแล้วค่ะ จนกว่าผู้จัดการจะคิดออกว่าหนูอยู่ตรงไหน"]],
+ rin:[["pout","……"],["pout","ฉันจะไม่ตอบคำถามนี้ค่ะ และคำถามอื่นของคุณด้วย จนถึงวันจันทร์"]],
+ ploy:[["pout","อย่างนั้นเอง"],["pout","พี่ได้ยินแล้ว ไม่ต้องพูดซ้ำ"]],
+ mali:[["sad","ทุกคน… เหรอคะ มะลินึกว่ามะลิพิเศษซะอีก…"],["sad","…แต่มะลิก็ยังโกรธคุณไม่ลงอยู่ดี ฮือ"]]};
+/* in a quarrel, "I love you both — stop it": two or three answers each, taken in turn */
+const SPAT_LOVE={fah:["พูดแบบนี้ยิ่งน่าต่อยเข้าไปใหญ่!","ทั้งสองคนเหรอ!? นายนี่มันหน้าด้านที่สุดในค่ายเลย!","…อย่ามาพูดเรื่องรักตอนฟ้ากำลังโกรธสิ!"],
+ kati:["…พูดแบบนี้หนูจะโกรธต่อยังไงล่ะคะ","ผู้จัดการขี้โกง! หนูยังโกรธอยู่นะคะ!","ทั้งสองคน… ค่ะ หนูได้ยินแล้ว แต่ไม่ได้แปลว่าหนูยอมนะคะ"],
+ rin:["ข้อเสนอนี้ไม่มีเหตุผลรองรับค่ะ","ฉันขอบันทึกไว้ว่าคุณเปลี่ยนเรื่องค่ะ","……ขอเวลาคิดสามวันค่ะ"],
+ ploy:["คำตอบแบบนี้ พี่ไม่ให้คะแนน","รักทั้งสองคน …พูดง่ายดีนะ","พี่ไม่ได้ถามว่าเธอรักใคร พี่ถามว่าใครผิด"],
+ mali:["ฮือ… พูดแบบนี้มะลิก็ใจอ่อนสิคะ","มะลิยังไม่ยอมนะ! …แต่ยิ้มนิดนึงก็ได้~","ทั้งสองคนเหรอคะ… อืม มะลิไม่ว่าก็ได้ แต่วันนี้เท่านั้นนะ"]};
+const spatLove=(G,id)=>{const L=SPAT_LOVE[id];if(!L)return null;G.spLov=G.spLov||{};const i=(G.spLov[id]=(G.spLov[id]||0)+1)-1;return L[i%L.length];};
 const FIGHT_TAUNT={kati:"เวทีนี้เป็นของคุณปู่ หนูไม่ยอมให้ใครมาเหยียบเล่น ๆ หรอกนะคะ",mali:"มะลิไม่อยากต่อยเพื่อนเลย… แต่วันนี้ขอยกเดียวพอค่ะ!",
   rin:"ฉันศึกษาสถิติเธอมาหมดแล้วค่ะ ยกนี้จบในสองนาที",ploy:"อยากเห็นของจริงของพยัคฆ์ทองใช่ไหม ได้เลย",fah:"มาเลย! ฟ้ารอวันนี้มานานแล้ว ไม่ต้องมีกรรมการ!",_ploy:"อยากเห็นของจริงของรุ่นพี่ใช่ไหม ได้เลย"};
 /* v1.89.11: the ring is a live bout on auto (one round) — three times the player gets to shout something from ringside */
@@ -589,7 +602,7 @@ function valSteps(G){const P=partners(G),hard=(G.valCaught||0)>=1,drop=hard?25:1
     ...P.map(k=>({n:k,f:hard?"pout":"happy",l:"casual",t:vx(G,k,hard?VAL_AGAIN:VAL_GIFT)})),
     ...(hard?[]:[{n:"nar",t:`${P.map(k=>G.F[k].name).join(" ")} หันมามองหน้ากัน แล้วมองของในมือกันและกัน`},...P.map(k=>({n:k,f:k==="mali"?"sad":"angry",l:"casual",t:VAL_CAUGHT[k]}))]),
     {choice:[{t:"ขอโทษ ฉันผิดเอง",then:[{n:"nar",t:"ไม่มีใครตอบ มีแต่เสียงจิ้งหรีดที่ดังกว่าทุกอย่างในตอนนั้น"}]},
-      {t:"ฉันรักทุกคนจริง ๆ ไม่ได้หลอกใครเลย",fx:G2=>{G2.haremOK=true;for(const x of P)for(const y of P)if(x<y)addU(G2,x,y,10);},then:[{n:"nar",t:"ทุกคนเงียบไปนาน… มีบางคนหน้าแดง ทั้งที่ยังโกรธอยู่"}]},
+      {t:"ฉันรักทุกคนจริง ๆ ไม่ได้หลอกใครเลย",fx:G2=>{G2.haremOK=true;for(const x of P)for(const y of P)if(x<y)addU(G2,x,y,10);},then:[...P.filter(k=>VAL_ALL[k]&&!isAway(G,k)).flatMap(k=>VAL_ALL[k].map(([f,t])=>({n:k,f,l:"casual",t}))),{n:"nar",t:"ไม่มีใครพูดกับคุณอีกเลยทั้งคืน …แต่ก็ไม่มีใครเดินกลับไปก่อนเหมือนกัน"}]},
       {t:"ใจเย็นก่อน ฟังฉันอธิบายก่อน",then:[{n:"nar",t:"ยังไม่ทันได้อธิบายสักคำ ถุงขนมก็ลอยมาโดนหน้าคุณ"}]}]},
     {fx:G2=>{P.forEach(k=>add(G2,k,"bond",-drop));G2.pairV=G2.pairV||{};for(const x of P)for(const y of P)if(x<y)G2.pairV[pairKey(x,y)]=(G2.pairV[pairKey(x,y)]||0)+1;G2.valAbs=absWeek(G2);G2.valFloor=Object.fromEntries(P.map(k=>[k,bondTot(G2.F[k])]));}},{n:"nar",t:`ความสนิทกับทุกคนที่คบอยู่ −${drop}`},
     ...(two.length>=2?ringSteps(G,two[0],two[1],hard):[{n:"nar",t:"ไม่มีใครขึ้นเวที แต่ละคนแยกย้ายกลับไปเงียบ ๆ ซึ่งแย่กว่าการทะเลาะกันเสียอีก"},{inject:G2=>runAway(G2,byBond[0],hard?3:2)}])];}
@@ -792,10 +805,10 @@ const spatPair=G=>{const P=lvPresent(G);let best=null,inner=null;const need=(a,b
     const better=(x,y)=>!y||x.n<y.n||(x.n===y.n&&x.s<y.s);if(both){if(better(c,inner))inner=c;}else if(better(c,best))best=c;}return best||inner;}; /* v1.91.4: pairs not on the same team argue first, the ones still short of fights before the rest; team members only when nobody else is left */
 const sideOpts=(a,b,G)=>[{t:`เข้าข้าง${G.F[a].name}`,fx:G2=>{add(G2,a,"bond",3);add(G2,b,"bond",-5);addU(G2,a,b,4);},then:[{n:a,f:"happy",l:"casual",t:SIDE_WIN[a],with:b},{n:b,f:"sad",l:"casual",t:SIDE_LOSE[b],with:a}]},
   {t:`เข้าข้าง${G.F[b].name}`,fx:G2=>{add(G2,b,"bond",3);add(G2,a,"bond",-5);addU(G2,a,b,4);},then:[{n:b,f:"happy",l:"casual",t:SIDE_WIN[b],with:a},{n:a,f:"sad",l:"casual",t:SIDE_LOSE[a],with:b}]},
-  {t:"ห้ามทั้งคู่ ไม่เข้าข้างใคร",fx:G2=>{add(G2,a,"bond",-2);add(G2,b,"bond",-2);addU(G2,a,b,12);},then:[{n:"nar",t:"ทั้งคู่หยุดเถียง แต่ไม่มีใครพอใจคุณเลยสักคน"}]}];
+  {t:"รักทั้งสองคนนั่นแหละ เลิกทะเลาะกันได้แล้ว",fx:G2=>{add(G2,a,"bond",-2);add(G2,b,"bond",-2);addU(G2,a,b,12);},then:[...[a,b].map(k=>{const t=spatLove(G,k);return t?{n:k,f:"pout",l:"casual",t,with:k===a?b:a}:null;}).filter(Boolean),{n:"nar",t:"ทั้งคู่หยุดเถียง แต่ไม่มีใครพอใจคุณเลยสักคน"}]}];
 function spatSteps(G){const p=spatPair(G);if(!p)return [];const {a,b}=p,k=pairKey(a,b);G.spatDone=G.spatDone||{};const first=!G.spatDone[k];addF(G,a,b);G.spatDone[k]=(G.spatDone[k]||0)+1;G.spatAbs=absWeek(G);
   const lines=first&&pairOf(a,b)?pairOf(a,b).spat.map(([n,f,t])=>({n,f,l:"casual",t,with:n===a?b:a})):(()=>{const r=(G.spatDone[k]-2)%(1+SPAT_V[a].length),t=x=>r?SPAT_V[x][r-1]:SPAT_AGAIN[x];return [{n:a,f:"angry",l:"casual",t:t(a),with:b},{n:b,f:"angry",l:"casual",t:t(b),with:a}];})(); /* v1.91.4: repeat spats rotate through 4 lines each */
-  return [{n:"nar",bg:"camp",t:`เสียงเถียงกันดังมาจากหลังค่าย ${G.F[a].name}กับ${G.F[b].name}หันมาเห็นคุณพอดี`},...lines,{choice:sideOpts(a,b,G)},{n:"nar",t:"เข้าข้างคนไหน คนนั้นความสนิท +3 อีกคน −5 · ห้ามทั้งคู่ −2 ทั้งคู่"}];}
+  return [{n:"nar",bg:"camp",t:`เสียงเถียงกันดังมาจากหลังค่าย ${G.F[a].name}กับ${G.F[b].name}หันมาเห็นคุณพอดี`},...lines,{choice:sideOpts(a,b,G)},{n:"nar",t:"เข้าข้างคนไหน คนนั้นความสนิท +3 อีกคน −5 · บอกรักทั้งคู่ −2 ทั้งคู่ แต่ทั้งคู่เข้าใจกันมากขึ้น"}];}
 function clashSteps(G){const Q=outPairs(G),[a,b]=Q[Math.floor(lvRoll(G,9)*Q.length)]||[];if(!a)return [];G.clashAbs=absWeek(G);
   /* v1.91.4: each girl's invitation rotates through 5 versions, the opening line through 5 */G.clashV=G.clashV||{};const V={};for(const x of [a,b]){const r=(G.clashV[x]||0)%5;G.clashV[x]=(G.clashV[x]||0)+1;V[x]=r?CLASH_V[x][r-1]:[CLASH_ASK[x],CLASH_YES[x],CLASH_NO[x]];}
   const op=CLASH_OPEN[(G.clashN=(G.clashN||0)+1)%CLASH_OPEN.length];

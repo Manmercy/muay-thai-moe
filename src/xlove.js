@@ -263,7 +263,8 @@ const XL_HEART={
 for(const id of XL_IDS)XL_HEART[id].forEach((st,k)=>EVENTS.push({id:"xlh_"+id+"_"+k,look:"casual",bg:id==="pailin"?["cafe","night","camp"][k]:["camp_night","hospital","hall"][k],pri:30,
   when:G=>xlHeartDue(G,id,k),steps:[{fx:G=>{G.xlHeartAbs=gameWeek(G);}},...st,{inject:G=>{add(G,id,"bond",3);return [{n:"nar",t:`ความสนิทกับ${G.F[id].name} +3`}];}}]}));
 
-/* ---------- Baiyok moves in while she fights free in white and a dorm room is open: four weeks after she is yours, or (Man) as a close friend (closeness 60) eight weeks after she opened up ---------- */
+/* ---------- Baiyok moves in while she fights free in white and a dorm room is open: four weeks after she is yours, or (Man) as a close friend (closeness 60) eight weeks after she opened up
+   — v1.91.327: if she moves in before the camp has beaten her dare, the "fight everyone" event (xl_yb_gaunt, below) stands in for it ---------- */
 const xlJoinDue=G=>{const f=G.F.prod_B;return !!f&&xlOn(G,"prod_B")&&(xlLov(G,"prod_B")?absWeek(G)-G.xlov.prod_B>=4:(f.bond||0)>=60&&absWeek(G)-G.xl.prod_B.open>=8)&&f.camp!=="player"&&byFree(G)&&!(G.xlJoinNo&&absWeek(G)-G.xlJoinNo<8);};
 EVENTS.push({id:"xl_join_prod_B",look:"casual",bg:"camp",pri:40,when:xlJoinDue,steps:[
  xN("เช้าวันอาทิตย์ ใบหยกมาถึงค่ายก่อนทุกคนเหมือนเคย แต่วันนี้ข้างตัวมีกระเป๋าเดินทางใบเก่า"),xB("pout","ลานวัดเขาจะซ่อมศาลา ห้ามซ้อมสามเดือน"),
@@ -458,7 +459,7 @@ function xlHmLeft(G,id){const f=G.F[id],N=(G.xlHmNo||{})[id],L=[];if(!N)return L
   return L;}
 const xlHmReady=(G,id)=>!!(G.xlHmNo||{})[id]&&!xlHmLeft(G,id).length;
 const XL_HM_WAIT={prod_B:"ฉันบอกแล้ว ไม่ต้องพูด ทำให้ดู …ฉันยังดูอยู่",pailin:"ข้อมูลยังไม่ครบค่ะ ฉันไม่รีบ คุณก็ไม่ต้องรีบ"};
-const XL_HM_OPEN={prod_B:"หลังซ้อมเย็น ใบหยกขอให้ทุกคนในทีมผู้จัดการอยู่ต่อ เธอยืนกลางลานซ้อม ผ้าพันมือขาวยังไม่ได้แกะ",
+const XL_HM_OPEN={prod_B:"หลังซ้อมเย็น ใบหยกขอให้ทุกคนในทีมผู้จัดการอยู่ต่อ เธอยืนกลางลานซ้อม เปลี่ยนชุดแล้ว แต่ผมยังชื้นเหงื่ออยู่",
  pailin:"ไพลินบินขึ้นเชียงใหม่โดยไม่บอกล่วงหน้า เธอขอใช้ห้องเล็กของค่าย แล้วเชิญทุกคนในทีมผู้จัดการเข้ามา บนโต๊ะไม่มีแท็บเล็ต"};
 const XL_HM_ASK={prod_B:"ฉันไม่ได้มาขอ ฉันมาถาม …ถ้าฉันอยู่ตรงนี้ด้วย ทุกคนรับได้ไหม",
  pailin:"ฉันเตรียมสไลด์มาสิบสองหน้าค่ะ แต่ตัดสินใจไม่เปิด …ฉันจะถามตรง ๆ ทุกคนรับฉันได้ไหมคะ"};
@@ -476,11 +477,11 @@ const XL_HM_PLOY="ตกลง พี่สัญญา …เธอโตขึ
 const XL_HM_CLOSE={prod_B:"ที่พยัคฆ์ทองมียี่สิบคน ไม่มีใครถามฉันว่าอยากอยู่ไหม …ที่นี่ทุกคนถาม",
  pailin:"ฉันวางแผนชีวิตมาตลอดค่ะ ครั้งนี้ฉันให้คนอื่นตอบแทน …ไม่น่ากลัวอย่างที่คิด"};
 const XL_HM_CH={prod_B:[{t:"\"เธอไม่ใช่หนึ่งในยี่สิบ เธอคือใบหยก\"",then:[xB("flustered","…พูดต่อหน้าทุกคนแบบนี้ ฉันจะเอาหน้าไปไว้ไหน")]},
-  {t:"ยื่นมือให้เธอ",then:[xN("ใบหยกมองมือคุณอยู่นาน แล้วจับไว้ต่อหน้าทุกคน มือเธอยังพันผ้าขาวอยู่")]}],
+  {t:"ยื่นมือให้เธอ",then:[xN("ใบหยกมองมือคุณอยู่นาน แล้วจับไว้ต่อหน้าทุกคน มือเธอยังอุ่นจากการซ้อม")]}],
  pailin:[{t:"\"ไม่ต้องมีสไลด์ แค่อยู่ก็พอ\"",then:[xP("flustered","…ข้อเสนอที่ไม่มีเงื่อนไข ฉันรับค่ะ")]},
   {t:"เลื่อนเก้าอี้ว่างข้างตัวให้เธอ",then:[xN("ไพลินนั่งลงโดยไม่ถามว่าเก้าอี้ของใคร ครั้งแรกที่เธอไม่ถาม")]}]};
 function xlHmMeet(G,id){const P=hmList(G).filter(k=>!isAway(G,k)),who=xlWho(id);
-  const out=[xN(XL_HM_OPEN[id]),{n:id,f:"pout",l:"casual",t:XL_HM_ASK[id]}];
+  const out=[{...xN(XL_HM_OPEN[id]),bg:id==="pailin"?"camp":"gym_night"},{n:id,f:"pout",l:"casual",t:XL_HM_ASK[id]}];
   for(const k of P)if(XL_HM_SAY[id][k])out.push({n:k,f:"happy",l:"casual",t:XL_HM_SAY[id][k],with:id});
   if(id==="pailin"&&P.includes("ploy"))out.push(xP("flustered",XL_HM_PLOY));
   out.push({n:id,f:"happy",l:"casual",t:XL_HM_CLOSE[id]},{n:"nar",t:"จะทำอย่างไร?",choice:XL_HM_CH[id].map(o=>({t:o.t,then:o.then}))},
@@ -494,7 +495,7 @@ function xlHmMeet(G,id){const P=hmList(G).filter(k=>!isAway(G,k)),who=xlWho(id);
   if(!G.xlHmNo[id])return [open,mark,{fx:G2=>{(G2.xlHmNo=G2.xlHmNo||{})[id]={abs:absWeek(G2),d:G2.F[id].xlDate||0};}},...XL_HAREM_NO[id],
     xN(`${f.name}ยังไม่เข้าร่วมทีมผู้จัดการ · ต้องสนิท ${XL_HM_BOND} · ชนะคำท้าของเธอ · ใช้เวลากับเธออีก ${XL_HM_DATES} ครั้ง · ทุกคนในทีมสนิทกับคุณ ${XL_HM_GIRL} · บอกใหม่ได้อีก ${XL_TELL_CD} สัปดาห์`)];
   if(!xlHmReady(G,id))return [open,mark,{n:id,f:"pout",l:"casual",t:XL_HM_WAIT[id]},xN(`${f.name}ยังไม่พร้อม · ${xlHmLeft(G,id).join(" · ")} · บอกใหม่ได้อีก ${XL_TELL_CD} สัปดาห์`)];
-  return [open,...xlHmMeet(G,id)];};}
+  return xlHmMeet(G,id);};} /* v1.91.327: no "that night you went to the temple" line before a scene set at the training yard after practice */
 {const _b=xlBreak;xlBreak=function(G,id){_b(G,id);if(G.xlHm)delete G.xlHm[id];};}
 Object.assign(ACT,{xbreak:d=>xlBreakAsk(d.v)});
 /* she turns up in the group scenes: Baiyok in person, Pailin by message from Bangkok */
@@ -592,3 +593,64 @@ EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)
   return out;};}
 /* weekly: once anyone has been your lover, the manager-of-everyone route is closed for good; keep the one-love clock in step */
 {const _w=xlWeekly;xlWeekly=function(G){_w(G);try{G.flags=G.flags||{};if(!G.flags.everLov&&everLov(G))G.flags.everLov=absWeek(G);xlSoloSync(G);}catch(e){console.error("xl routes",e);}};}
+
+/* ---------- v1.91.327 (Man): Baiyok's challenge when she already lives here. She moved in as a friend, so no camp can send her a dare any more
+   and her route stalled (Discord). Now (Man) she may still move in as a friend, and once here she gets this —
+   she came last and used to be the enemy, so (Man) she dares every one of them herself, without telling you, to prove she loves you no less than anyone; you corner each of ours against her
+   (event bouts you only watch — Man: no corner, you stand at the ropes — no injury, no record) and she carries her damage from bout to bout. Win or lose, everyone takes her in — that counts as her dare. ---------- */
+const YBG_IDS=["kati","mali","rin","ploy","fah"],YBG_MAX=5,YBG_WAIT=4;
+function ybgFoes(G){const ok=f=>f&&f.camp==="player"&&f.id!=="prod_B"&&!f.injury&&!isAway(G,f.id);
+  const L=YBG_IDS.map(k=>G.F[k]).filter(ok);for(const f of roster(G).filter(ok).sort((a,b)=>ovr(b.a)-ovr(a.a)))if(L.length<YBG_MAX&&!L.includes(f))L.push(f);return L.slice(0,YBG_MAX).map(f=>f.id);}
+const ybgDue=G=>{const f=G.F.prod_B;return !!f&&f.camp==="player"&&xlOn(G,"prod_B")&&!xlProofWon(G,"prod_B")&&!f.injury&&!isAway(G,"prod_B")&&(f.bond||0)>=75&&!!G.seen["xlh_prod_B_2"]&&ybgFoes(G).length>=1;};
+const YBG_PRE={kati:"เวทีนี้ของคุณปู่ หนูไม่ออมมือให้ใครทั้งนั้นค่ะ …รวมถึงพี่ใบหยกด้วย",mali:"มะลิตัวเล็กกว่าก็จริง แต่มะลิไม่หนีนะคะ! มาเลย~",
+ rin:"ฉันดูไฟต์ของเธอมาสิบสองไฟต์แล้วค่ะ วันนี้ขอดูจากระยะใกล้",ploy:"พี่รอวันนี้มาตั้งแต่ชุดขาวยังอยู่คนละมุมกับพี่",fah:"มาเลย! ฟ้าค้างเธออยู่ไฟต์นึงตั้งแต่ปีก่อน!"};
+const YBG_AFTER={W:{kati:"…พี่ใบหยกยังยืนอยู่ได้อีกเหรอคะ",mali:"ฮือ ชนะแล้ว! …เจ็บมือจังเลยค่ะ",rin:"ตรงตามที่คำนวณไว้ค่ะ …เกือบตรง",ploy:"ยังไม่หมดแรงนี่ ยกหน้าอย่าเพิ่งล้มนะ",fah:"เห็นไหม! ฟ้าบอกแล้ว!"},
+ L:{kati:"…เก่งจริง ๆ ค่ะ หนูยอม",mali:"มะลิแพ้… แต่สนุกมากเลยค่ะ",rin:"ข้อมูลของฉันผิดไปสองจุดค่ะ น่าสนใจ",ploy:"ดี …ดีกว่าที่พี่คิด",fah:"ฮึ! วันนี้ฟ้าแค่ยังไม่ตื่น!"},
+ D:{kati:"เสมอ… งั้นไว้ต่อกันวันหลังนะคะ",mali:"เสมอเหรอคะ งั้นก็เก่งทั้งคู่~",rin:"ผลเสมอ ยุติธรรมดีค่ะ",ploy:"เสมอ พี่รับได้",fah:"เสมอไม่นับ! ไว้ต่อใหม่!"}};
+/* v1.91.327 (Man): what each of them was thinking, told only at the end, when they gather round her */
+const YBG_HUG={kati:["ระหว่างชก หนูคิดอยู่ตลอดเลยค่ะ ว่าที่ตรงนี้เป็นของพี่ตั้งแต่วันที่พี่ยกกระเป๋าเข้ามาแล้ว","พวกเรายอมรับพี่ตั้งแต่วันแรก แค่รอให้พี่ยอมรับตัวเองค่ะ"],
+ mali:["ข้าววันนั้นไม่ต้องขอบคุณหรอกค่ะ คนในบ้านเดียวกันเขาไม่ขอบคุณกัน","ส้มตำจานที่สามบนโต๊ะทุกเย็น มะลิทำเผื่อพี่มาตลอดเลยนะคะ รอแค่พี่มานั่งกินด้วยกัน~"],
+ rin:["ฉันอ่านเธอออกตั้งแต่เดือนแรกค่ะ ว่าเธอกลัวว่าที่นี่จะไม่มีที่ให้เธอ","ตารางซ้อมมีชื่อเธอมาตั้งนานแล้วค่ะ ที่ขาดไปมีแค่ลายเซ็นของเธอเอง"],
+ ploy:["พี่ก็ยังได้ยินเสียงโค้ชชุดขาวเหมือนกัน …แต่พี่เลือกฟังเสียงคนที่นี่แทน","เคยเป็นศัตรูกัน แล้วไง พี่ก็เคย ครอบครัวไม่ได้ถามว่าเธอมาจากไหน"],
+ fah:["ฟ้ารออยู่ข้างเวทีมาตั้งนานแล้ว! เธอเองแหละที่ไม่ยอมหันมามอง!","…ก็ได้! ฟ้าพูดครั้งเดียวนะ! เธอเป็นคนในบ้านนี้ตั้งนานแล้ว ยัยบื้อ!"]};
+/* her thoughts in the box during each bout */
+const YBG_THINK={kati:["กะทิ… เธออยู่กับผู้จัดการมาตั้งแต่วันแรก ตั้งแต่ค่ายนี้ยังไม่มีใครรู้จัก","ฉันอิจฉาเธอ …อิจฉาจนไม่กล้ายอมรับกับตัวเอง","แต่ฉันก็อยากมีที่ยืนข้างเขาเหมือนกัน"],
+ mali:["มะลิ… วันแรกที่ฉันย้ายมา เธอเป็นคนแรกที่ยื่นข้าวให้ฉัน","ฉันไม่เคยขอบคุณเธอเลย ฉันรู้แต่วิธีชก","ขอโทษนะ …วันนี้ฉันจะไม่ออมมือ"],
+ rin:["ริน… เธออ่านทุกคนออกหมด คงอ่านฉันออกตั้งนานแล้ว","ว่าฉันกลัวแค่ไหน ว่าสักวันที่นี่จะไม่มีที่ให้ฉัน","ถ้าอ่านออกแล้ว …ก็อย่าเพิ่งบอกใครนะ"],
+ ploy:["พลอย… เราเคยยืนอยู่ในมุมของคนอื่นเหมือนกัน","เธอข้ามมาฝั่งนี้ได้ยังไง ฉันยังได้ยินเสียงโค้ชชุดขาวทุกครั้งที่หลับตา","วันนี้ฉันจะชกจนเสียงนั้นเงียบไป"],
+ fah:["ฟ้า… เธอแพ้กี่ครั้งก็ลุกขึ้นมาใหม่ และทุกครั้งก็มีคนรออยู่ข้างเวที","ฉันชนะมาตลอด แต่ไม่เคยมีใครรอฉันเลยสักครั้ง","…วันนี้ผู้จัดการยืนอยู่ข้างเวที ฉันขอแค่นั้นก็พอ"]};
+const ybgThink=(G,fid)=>(YBG_THINK[fid]||[`${G.F[fid].name}… ฉันยังไม่รู้จักเธอดีพอด้วยซ้ำ`,"แต่ฉันอยากให้ทุกคนเห็นว่าฉันจริงจังแค่ไหน","ฉันรักเขาไม่แพ้ใคร"]).map(t=>({n:"prod_B",f:"sad",t}));
+const ybgN=G=>G.F.prod_B.name||"ใบหยก";
+const yF=(f,t)=>({n:"prod_B",f,l:"fight",t});
+/* she doesn't ask you — she has already dared all of them; you find out at the ropes */
+EVENTS.push({id:"xl_yb_gaunt",look:"fight",bg:"gym_night",pri:38,when:ybgDue,steps:[
+ xN("ค่ำวันศุกร์ ค่ายเลิกซ้อมไปนานแล้ว แต่คุณได้ยินเสียงนวมกระทบกันดังมาจากเวที"),
+ {inject:G=>{const L=ybgFoes(G),k=L[0],n=L.map(x=>G.F[x].name).join(" ");return [
+   xN(`ใบหยกยืนรออยู่มุมแดงในชุดชกครบชุด รอบเวทีมี ${n} พันมือรอไว้แล้วทุกคน`),
+   {n:k,f:"surprised",l:"fight",t:"ผู้จัดการ… พี่ใบหยกมาท้าพวกเราทุกคนตั้งแต่เมื่อเช้าค่ะ บอกว่าห้ามบอกผู้จัดการเด็ดขาด"}];}},
+ yF("angry","…ใครบอกเขาน่ะ"),
+ yF("sad","ฉันมาทีหลังทุกคน เคยยืนอยู่อีกฝั่งของเวที ทุกคนใจดีกับฉัน …ใจดีเกินไป"),
+ yF("angry","ฉันไม่ได้อยากให้ใครใจดี ฉันอยากพิสูจน์ ว่าฉันรักคุณไม่แพ้ใครในค่ายนี้"),
+ yF("flustered","…ยืนดูอยู่ตรงนั้นแหละ ห้ามห้ามเด็ดขาด"),
+ xN("คุณยืนอยู่ข้างเชือก ไม่มีใครพูดอะไรอีก แล้วระฆังก็ดังขึ้น"),
+ {fx:G=>{UI.evThen=ybgRun;}}]});
+/* the run: our fighters in turn (you watch), she keeps her damage, a little breath between bouts */
+function ybgRun(next){const ids=ybgFoes(G),R={i:0,hp:100,sta:100,res:[]};const yb=G.F.prod_B;
+  const bout=()=>{const fid=ids[R.i];if(!fid||!G.F[fid]){fin();return;}const f=G.F[fid];
+    const pre=[{n:"nar",bg:"gym_night",t:`ไฟต์ที่ ${R.i+1} จาก ${ids.length} · ${f.name} ขึ้นเวที · ${ybgN(G)}เหลือแรง ${Math.round(R.hp)}%`},YBG_PRE[fid]?{n:fid,f:"angry",l:"fight",t:YBG_PRE[fid]}:{n:"nar",t:`${f.name}ไหว้ครูสั้น ๆ แล้วยกการ์ดขึ้น`}];
+    playScene(pre,()=>openFight2({id:"bybg"+R.i,a:fid,b:"prod_B",week:G.week,tier:"evybg",rounds:2,ev:1,watch:1,waiDone:true,think:ybgThink(G,fid),carryB:{hp:R.hp,sta:R.sta},bg:"bg_gym_night.webp"},()=>{
+      const F=LASTF,w=F&&F.result&&F.result.win,r=w==="A"?"W":w==="B"?"L":"D";R.res.push([fid,r]);
+      if(F&&F.B){R.hp=Math.max(8,F.B.hp);R.sta=Math.max(10,F.B.sta);}
+      const L=(YBG_AFTER[r]||{})[fid];playScene([L?{n:fid,f:r==="W"?"happy":r==="L"?"pout":"surprised",l:"fight",t:L}:{n:"nar",t:`${f.name}${r==="W"?"ชนะ":r==="L"?"แพ้":"เสมอกับ"}${ybgN(G)}`}],()=>{R.i++;bout();},{bg:"gym_night",look:"fight"});}),{bg:"gym_night",look:"fight"});};
+  const fin=()=>{const won=R.res.filter(x=>x[1]==="W").length,lost=R.res.filter(x=>x[1]==="L").length,she=lost>won;
+    G.xlProof=G.xlProof||{};G.xlProof.prod_B=Object.assign(G.xlProof.prod_B||{from:absWeek(G),at:-99},{won:absWeek(G),gaunt:1});
+    add(G,"prod_B","bond",5);yb.morale=clamp((yb.morale||0)+20,0,100);if(G.flags)delete G.flags.ybgGo;save();
+    const hug=R.res.map(x=>x[0]).filter(k=>YBG_HUG[k]).flatMap(k=>YBG_HUG[k].map((t,i)=>({n:k,f:i?"happy":"sad",l:"fight",t})));
+    playScene([{n:"nar",bg:"gym_night",t:`จบ ${R.res.length} ไฟต์ · ค่ายเราชนะ ${won} · ${ybgN(G)}ชนะ ${lost}${R.res.length-won-lost?` · เสมอ ${R.res.length-won-lost}`:""}`},
+      she?yF("sad","…ฉันชนะ แต่ทำไมรู้สึกเหมือนแพ้ก็ไม่รู้"):yF("sad","…ฉันแพ้ ก็ดี อย่างน้อยฉันก็รู้แล้วว่าที่นี่แข็งแค่ไหน"),
+      xN(`ยังไม่ทันลงจากเวที ทุกคนก็ปีนเชือกเข้ามาล้อม${ybgN(G)}ไว้กลางเวที`),...hug,
+      xN(`น้ำตาของ${ybgN(G)}ไหลออกมาทั้งที่ยังยิ้มอยู่`),{n:"prod_B",f:"cry",l:"fight",t:"…พวกเธอนี่มัน ฉันพันมือมาทั้งชั่วโมงเพื่อจะร้องไห้ตรงนี้เหรอ"},
+      {n:"prod_B",f:"cry",l:"fight",t:"ฉันไม่อยากเป็นแขกที่ทุกคนใจดีด้วยอีกแล้ว"},{n:"prod_B",f:"flustered",l:"fight",t:"ฉันขออยู่ที่นี่ ในฐานะครอบครัว …ได้ไหม"},
+      xN("ไม่มีใครตอบเป็นคำพูด ทุกคนแค่กอดเธอแน่นกว่าเดิม"),yF("flustered","…แล้วคุณ เห็นแล้วใช่ไหม ว่าฉันจริงจังแค่ไหน"),
+      xN(`${ybgN(G)}เลือกค่ายนี้เป็นครอบครัวแล้ว · ผ่านคำท้า · ความสนิท +5`)],()=>{AU.startMusic&&AU.startMusic("hub");next&&next();},{bg:"gym_night",look:"fight"});};
+  bout();}
