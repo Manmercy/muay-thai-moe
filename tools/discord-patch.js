@@ -41,7 +41,7 @@ const payload={
     description:body.slice(0,4000),
     color:0xF2B233,
     thumbnail:{url:SITE+'a/icon-512.png'},
-    image:P.img?{url:SITE+P.img}:undefined,
+    image:P.img?{url:SITE+P.img+'?v='+encodeURIComponent(P.id)}:undefined, /* ?v= gives Discord a fresh URL, so a failed fetch is not cached */
     footer:{text:P.foot||''},
     timestamp:new Date().toISOString()
   }]
@@ -53,12 +53,16 @@ if(!url){console.log('DISCORD_RIN is not set — skipped');process.exit(0);}
 async function already(){if(!args.includes('--once')||!process.env.DISCORD_COACH_APP)return false;
   try{const w=await (await fetch(url)).json(),r=await fetch('https://discord.com/api/v10/channels/'+w.channel_id+'/messages?limit=30',{headers:{Authorization:'Bot '+process.env.DISCORD_COACH_APP}});
     if(!r.ok)return false;return (await r.json()).some(m=>m.webhook_id===w.id&&(m.embeds||[]).some(e=>e.author&&e.author.name&&e.author.name.includes(P.ver)));}catch(e){return false;}}
+/* v1.91.329 (Man, 5 Dec): the post fired ~30 s after the push, before GitHub Pages had the new image up (~70 s), so Discord showed no picture.
+   Wait (up to 6 min) until the image URL answers 200 before sending or editing. */
+async function imgReady(){if(!P.img)return;const u=SITE+P.img;for(let i=0;i<36;i++){try{const r=await fetch(u+'?t='+Date.now(),{method:'HEAD'});if(r.ok){console.log('image is live');return;}}catch(e){}await new Promise(r=>setTimeout(r,10000));}console.log('image still not live — sending anyway');}
 /* --edit (Man, 4 Dec): rewrite Rin's existing post for this version in place, without a new ping */
-if(args.includes('--edit')){(async()=>{const w=await (await fetch(url)).json(),r=await fetch('https://discord.com/api/v10/channels/'+w.channel_id+'/messages?limit=50',{headers:{Authorization:'Bot '+process.env.DISCORD_COACH_APP}});
+if(args.includes('--edit')){(async()=>{await imgReady();const w=await (await fetch(url)).json(),r=await fetch('https://discord.com/api/v10/channels/'+w.channel_id+'/messages?limit=50',{headers:{Authorization:'Bot '+process.env.DISCORD_COACH_APP}});
   if(!r.ok){console.error('cannot read Rin\'s room',r.status);process.exit(1);}const m=(await r.json()).find(m=>m.webhook_id===w.id&&(m.embeds||[]).some(e=>e.author&&e.author.name&&e.author.name.includes(P.ver)));
   if(!m){console.log('no post for '+P.ver+' to edit');process.exit(0);}const ts=(m.embeds[0]||{}).timestamp;if(ts)payload.embeds[0].timestamp=ts;
   const e=await fetch(url+'/messages/'+m.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:payload.content,embeds:payload.embeds})});
   if(!e.ok){console.error('Discord said',e.status,await e.text());process.exit(1);}console.log('edited Rin\'s post for '+P.ver);})();}
-else already().then(done=>{if(done){console.log('popup '+P.id+' is already on Discord');process.exit(0);}
+else already().then(async done=>{if(done){console.log('popup '+P.id+' is already on Discord');process.exit(0);}
+await imgReady();
 fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
   .then(async r=>{if(!r.ok){console.error('Discord said',r.status,await r.text());process.exit(1);}console.log('sent popup '+P.id+' to Discord');});});

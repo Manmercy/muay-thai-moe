@@ -123,7 +123,9 @@ const XMAS_WALK={kati:[["happy","I've never come to see the Christmas lights in 
   fah:[["pout","It's freezing! Why doesn't the Santa outfit have long sleeves!"],["flustered","…Then I'm borrowing your arm instead of a sleeve. No complaints"]],
   prod_B:[["happy","I counted two hundred and ten people smiling on this street"],["flustered","…Two hundred and eleven. I forgot to count myself"]],
   pailin:[["happy","I didn't open my tablet once today. First time all year"],["flustered","Today's data, I'll just remember myself"]]};
-const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]&&(G.F[id].met||inCamp(G,id))), /* v1.91.303 (Man): only girls you have met walk with you (and cheer in the gift game) */...(xmasBy(G)?["prod_B"]:[]),...(xmasPl(G)?["pailin"]:[])];
+/* v1.91.329 (Man): Baiyok and Pailin walk the lights (and cheer, give a finale gift) only once their relationship is open — met alone is not enough. An outfit already earned keeps her. */
+const xmasRel=(G,id)=>!!(G.F[id]&&G.F[id].met&&((typeof xlOn==="function"&&xlOn(G,id))||inCamp(G,id)||((xmasOf(G)||{}).dp||{})[id]));
+const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]&&(G.F[id].met||inCamp(G,id))), /* v1.91.303 (Man): only girls you have met walk with you (and cheer in the gift game) */...["prod_B","pailin"].filter(id=>xmasRel(G,id))];
 /* v1.91.319 (Man): "after the walk, what then? so little story, and it drops you on the home screen" — each walk is now a short scene with a choice of where to go (everyone has a favourite spot), the first walk with each girl gives closeness + ✦30, walking with everyone gives a free Christmas pull, and the walk ends back on the event page */
 const XW_SPOTS=[["tree","🎄 The giant Christmas tree outside the mall"],["cocoa","☕ The hot cocoa stall by the moat"],["bridge","🌉 Nawarat Bridge, lights on the Ping"]];
 const XW_FAV={kati:"cocoa",mali:"tree",rin:"bridge",ploy:"bridge",fah:"cocoa",prod_B:"tree",pailin:"bridge"};
