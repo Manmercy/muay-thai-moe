@@ -103,7 +103,7 @@ const GUIDE=[
   gh("Break up")+
   gp("You can break up through chat. She'll be hurt and leave the camp for a while, and can't train meanwhile. If you're still close later, you might get back together")+
   gtip("One love goes deep, a harem goes wide. Keep two-timing without ever becoming a team, and you get neither")},
- {id:"merit",ic:"🪷",t:"Camp merit & Nang Tani",on:()=>typeof G!=="undefined"&&!!(G&&G.gh&&G.gh.on),h:()=>
+ {id:"merit",ic:"🪷",t:"Camp merit and Nang Tani",on:()=>typeof G!=="undefined"&&!!(G&&G.gh&&G.gh.on),h:()=>
   gl(["<b>Camp merit</b> 0–100, shown at the top of the camp-activity list","Under 50, merit drops by 1 a week · at 50 or more it holds","Under 25, Nang Tani haunts more often and fights harder"])+
   gh("Making merit (camp activities)")+
   gl(["<b>Morning alms</b> ฿300 · +6, every week","<b>Wai kru</b> +10 (needs the Por Gae shrine)","<b>Feed the monks at camp</b> ฿8,000 · +16 · <b>Pha pa offering</b> ฿4,000 · +12 (6 weeks apart)","<b>Kathin</b> after Lent +30 · <b>novice ordination</b> in April +24 (once a year)"])+

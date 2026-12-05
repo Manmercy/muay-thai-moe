@@ -11,7 +11,7 @@ rgdRegister(c,{
   {id:"cbd_tired",x:[
    ["…Don't need to ask.",[["Ask what?",1,"…If I'm tired. Everyone asks."],["I don't have to ask.",2,"…Thanks."],["Tired?",0,"…I said don't ask."]]],
    ["When my brother's boat capsized, everyone asked Mum if she was tired. She said no. Every time.",[["Your mum lied?",1,"…Mum was tired. But if she said so, my brother would feel guilty."],["So you answer like your mum.",2,"…Mm. Picked it up."],["Your mum's strong.",1,"…So strong she got tired."]]],
-   ["…Today, not tired.",[["Okay, I won't ask more.",2,"…Thanks… a little tired."],["Really?",0,"…Really."],["You can tell me if you're tired.",2,"…Got it."]]]]},
+   ["…Today, not tired.",[["Okay, I won't ask more.",2,"…Thanks… a little tired."],["Really?",0,"…Really."],["You can tell me if you're tired.",2,"…I know."]]]]},
   {id:"cbd_cat",x:[
    ["The same stray cat. Back again.",[["Have you named her yet?",2,"…Not naming. Name it and you love it."],["You feed her every day?",1,"…Twice a day."],["There are lots of strays around here.",0,"…This one's different."]]],
    ["She limps on her back leg. Like a car hit her.",[["Let's take her to the vet",2,"…Yes. Tomorrow. I'll pay."],["Can she still run?",1,"…Runs slow. But runs."],["That's how stray cats are.",0,"…Shouldn't be."]]],
