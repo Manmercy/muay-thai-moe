@@ -1529,7 +1529,7 @@ function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||""
    :m.ev==="poach"?[["keep",`Keep him with a +30% raise (${fmt(s?Math.round(staffWage(G,m.sk)*.3/100)*100:0)}/wk)`],["let",`Let him go, get back ${fmt(m.amt)}`]]
    :[["help","Help them (fatigue +4 · rep +1 · a friendly camp)"],["no","Refuse"]];
   return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${((k==="promo"||k==="physio"||k==="ads")&&G.cash<m.cost)||(m.ev==="host"&&HOST[k]&&G.cash<HOST[k].c)?"disabled":""}>${t}</button>`).join("")}</div>`;}
-function evMailAct(m){if(m.ev==="xmas"||m.ev==="xtum")return typeof xmasMailAct==="function"?xmasMailAct(m):"";loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
+function evMailAct(m){if(m.ev==="xmas"||m.ev==="xtum"||m.ev==="xrem")return typeof xmasMailAct==="function"?xmasMailAct(m):"";loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
     return has?(f.camp==="player"?`<p class="meta center">Dress received</p><button class="btn" data-act="loydresswear" data-v="${f.id}">${f.outfit==="loy"?"Wearing":`Dress ${esc(f.name)}`}</button>`:`<p class="meta center">Dress received · can be worn once ${esc(f.name)} joins the camp</p>`)
       :`<button class="btn primary" data-act="loydress1" data-v="${m.id}">Claim Thai dress: ${esc(f.name)}</button>`;}
   if(m.ev==="tuy"){const L=loyOf(G);return m.done||!L||!tuyReady(G)?`<p class="meta center">Tuy caught</p>`:m.expired?"":`<button class="btn primary" data-act="tuy">Go catch Tuy</button>`;}

@@ -995,6 +995,7 @@ function decorUnlockReason(G,slot,key){const D=CAMP_DECOR[slot]&&CAMP_DECOR[slot
  if(D.honors&&(G.honors||[]).length<D.honors)need.push("Collect "+D.honors+" honors (current: "+(G.honors||[]).length+")");
  if(D.titles&&(G.honors||[]).filter(h=>h.kind==="province").length<D.titles)need.push("Win the provincial title "+D.titles+" times");
  if(D.beauty&&(G.beautyWins||0)<D.beauty)need.push("Win the Camp Beauty Contest");
+ if(D.xq)need.push(D.xq);
  if(D.bossWins&&(G.goldHelmetWins||0)<D.bossWins)need.push("Defeat the Golden Helmet boss "+D.bossWins+" wins (current: "+(G.goldHelmetWins||0)+")");
  return need.join(" · ");}
 function decorUnlocked(G,slot,key){return !!(CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key])&&!decorUnlockReason(G,slot,key);}
@@ -5759,7 +5760,8 @@ Object.assign(CARDS,{
  g_coach_r2:{g:1,c:"coach",face:"coach_face",r:"R",t:"Ten-Baht Karaoke",bg:"fair",steps:[{n:"nar",t:"The temple fair has a karaoke booth, ten baht a song. Kru Daeng comes back with a fistful of coins."},{n:"coach",t:"I won a contest with this song when I was twenty. The prize was a mosquito net. Listen closely."},{n:"nar",t:"Kru Daeng's voice blasts through the speaker, not one line in key, but the whole booth claps along."},{choice:[{t:"Get up and sing a duet",then:[{n:"coach",t:"You're as off-key as I am. Good! Same camp, same wrong notes."}]},{t:"Record it for posterity",then:[{n:"nar",t:"Ten minutes later the clip is in the camp's LINE group, with forty-seven laughing stickers."},{n:"coach",t:"Who sent that!? …Fine. Send it to Auntie Saeng at the curry shop too. She likes this song."}]}]},{n:"coach",t:"The machine scores it 62 …this machine knows nothing about real crooning."}]}});
 /* v1.91.249 (Man): round 2 — Nang Tani's own cards, funny ghost cards, and more funny cards.
    gh:1 = only in the gacha/album once Tani has woken (no spoilers) · gh:2 = once her shrine stands */
-const cardOpen=(G,k)=>{const C=CARDS[k];if(!C)return true;if(C.xlg&&!(typeof xlOn==="function"&&xlOn(G,C.c)))return false;if(!C.gh)return true;const S=G&&G.gh;return !!(S&&S.on&&(C.gh<2||S.shrine));};
+const cardOpen=(G,k)=>{const C=CARDS[k];if(!C)return true;if(C.xlg&&!(typeof xlOn==="function"&&xlOn(G,C.c)))return false;if(!C.gh)return true;/* v1.91.326 (Man: new and old players should both see Tani's Christmas look) — her festival cards sit in the machine for everyone while it runs, and stay in the album for whoever drew them */
+if(C.xg&&C.gh===1&&((typeof xmasOn==="function"&&xmasOn())||(G&&G.cards&&G.cards[k])))return true;const S=G&&G.gh;return !!(S&&S.on&&(C.gh<2||S.shrine));};
 const TNC=(img,t)=>({n:"npc",who:"Nang Tani",img:"tani_"+img,t});
 Object.assign(CARDS,{
  g_tani_n:{g:1,gh:1,c:"tani",face:"npc_tani_smile",r:"N",t:"The Evening Drama",bg:"night",steps:[{n:"nar",t:"Eight p.m. The common-room TV is on the evening drama. A green shadow has been pressed to the window since the opening credits."},TNC("angry_smile","I'm not watching! …But the hero is an idiot. She's confessed three times and he still doesn't get it.")]},
@@ -6099,7 +6101,7 @@ const OUTFITS={
  tiger:{name:"Tiger-Hunter Black Kit",h:.08,s:.06,lm:.42,sw:"#2a2630",hint:"Beat Ploy in an official fight",need:G=>(G.flags.beat_ploy||0)>0},
  heart:{name:"Pink Heart Kit",h:.95,s:.55,lm:1.35,sw:"#f59cc4",hint:"Bond with this fighter reaches ♥ Lv.11",need:(G,f)=>!!f&&(f.bond||0)>=100},
  champ:{name:"Gold Champion Kit",h:.14,s:.95,lm:1.3,sw:"#ffd34a",hint:"Win the provincial championship",need:G=>Object.values(G.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player")||(G.titles||[]).some(t=>Object.values(t.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player"))},
- xmas:{name:"Santa Christmas outfit",sheet:1,sw:"#d8273a",hint:"Reached 'Songs from the Kids' at Ban Doi Hom School's Christmas party",need:G=>!!(G&&G.ev&&G.ev.xmas&&G.ev.xmas.dress)},
+ xmas:{name:"Santa Christmas outfit",sheet:1,sw:"#d8273a",hint:"Reached 'Songs from the Kids' at Ban Doi Hom School's Christmas party",need:(G,f)=>!!(G&&G.ev&&G.ev.xmas&&(G.ev.xmas.dress||(f&&(G.ev.xmas.dp||{})[f.id])))}, /* v1.91.326: or three Christmas walks with her */
  loy:{name:"Loy Krathong Thai Dress",sheet:1,sw:"#2f8f4a",hint:"Win a bout in the Loy Krathong riverside brawl, then claim it from Auntie Taew's letter",need:(G,f)=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.dress&&(f?G.ev.loy.dress[f.id]:Object.keys(G.ev.loy.dress).length)) /* v1.91.223: the week-end unlock check asks with no fighter — f.id on null threw every week after Loy Krathong (js_error "f.id", 7+ players) */}}; /* v1.89.27: the real Thai-dress pixel sheet, one girl at a time */
 const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>h>.53&&h<.74&&s>.25&&l>.1,rin:(h,l,s)=>h>.2&&h<.45&&s>.25&&l>.08,
  ploy:(h,l,s,fy,fx)=>h>.68&&h<.9&&s>.2&&l>.1&&fy>.4&&fx>.3,fah:(h,l,s,fy)=>h>.088&&h<.17&&l>.1&&((s>.5&&fy>.33)||(s>.22&&l<.55&&fy>.55)),
@@ -6124,6 +6126,10 @@ function loyLookNow(){try{if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b)retur
 /* v1.91.288 Christmas: the Santa sheets (Man's art) — worn as an outfit, and in the Christmas event's own bouts */
 function xmasLookNow(){try{return typeof UI!=="undefined"&&!!(UI.fight&&UI.fight.b&&UI.fight.b.xev);}catch(e){return false;}}
 const xmasWear=f=>!!f&&LOY_SP.includes(f.id)&&f.canon&&(xmasLookNow()||(f.outfit==="xmas"&&f.camp==="player"));
+/* v1.91.326 (Man drew Pailin's and Baiyok's Christmas sprites + specials): they wear them in the event bouts, or whenever their profile look is set to
+   Christmas once the outfit is unlocked (they have no Outfit tab — the profile's “คริสต์มาส” button is the switch) */
+const xmasKey2=f=>!f?null:f.id==="pailin"?"pailin":(f.sprite==="baiyok"||f.sprite==="baiyok_white")?"baiyok":null;
+const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;return typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")&&typeof G!=="undefined"&&G&&G.pLook&&G.pLook[f.id]==="xmas"?k:null;}catch(e){return null;}};
 const loyImg=(id,name,f)=>xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
 /* v1.91.206 (Man: draw the men side-on, legs apart when they run) — a code-drawn man in profile, 24x32 pixels per frame, built from
    simple shapes and outlined automatically, laid out as a 512x768 sheet like the girls (row 2 = a 4-frame run, row 5 = arms up). */
@@ -6166,6 +6172,7 @@ function manSheet(id,o){if(MAN_SHEETS[id])return MAN_SHEETS[id];
   for(let r=0;r<6;r++)for(let c=0;c<4;c++){const fr=manFrame(o,r===2?"run":r===5?"win":"idle",c);x.drawImage(fr,c*CELL+left,r*CELL+top+(r!==2&&c%2?1:0),w,h);}
   return MAN_SHEETS[id]=cv;}
 function sheetFor(f){
+  {const k2=xmasWear2(f);if(k2)return img(k2+"_xmas_sheet.webp");}
   if(xmasWear(f))return img(f.id+"_xmas_sheet.webp");
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
@@ -6635,7 +6642,10 @@ const SPECIALS={
  fah:[{img:"fah_special",w:"punch",def:"Thundering Sky Storm",sk:"f_hurricane",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&hp<50,p:.5}]};
 /* v1.91.243 (Man): Pailin has her own special-move sheet (drawn from her game sprite) — visual only, like the girls' */
 const BY_SP=[{w:"kick",def:"White Lotus Moon Kick",npc:1,col:"#ffe07a",when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="kick"&&e.crit,p:.45}]; /* v1.91.244 (Man): Baiyok keeps her sprite — her special is drawn in code (aura, afterimages, speed lines) until a matching sheet is drawn */
-const SP_XTRA={pailin:[{img:"pailin_special",w:"punch",def:"Vector Counter",npc:1,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&e.crit,p:.45}],baiyok:BY_SP,baiyok_white:BY_SP};
+const SP_XTRA={pailin:[{img:"pailin_special",w:"punch",def:"Vector Counter",npc:1,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&e.crit,p:.45}],baiyok:BY_SP,baiyok_white:BY_SP,
+ /* v1.91.326 (Man): the mor phi's two drawn specials — holy water flicked from the leaf whisk, blessed rice thrown by the handful */
+ morphi:[{img:"morphi_water",w:"punch",def:"Seven-Temple Holy Water",npc:1,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w==="punch"&&e.crit,p:.6},
+  {img:"morphi_rice",w:"elbow",def:"Blessed Rice Barrage",npc:1,when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||hp<50),p:.6}]};
 /* v1.91.246 (Man): effects follow story weight — drawn sheets for the main cast (the girls, champions, Naka League, Pailin) ·
    full code effects for named story rivals (Baiyok, Petchara, the Golden Tiger squad, Night and Vega) · a light flourish for ordinary rival-camp fighters,
    named from their strongest weapon (no banner, no announcer shout) */
@@ -6648,7 +6658,8 @@ const npcSpCache={};
 function npcSp(f){if(!f||f.canon||f.spl||f.nl||f.rg||f.sprite||f.camp==="player"||f.camp==="quest"||!f.a)return null;
   if(npcSpCache[f.id])return npcSpCache[f.id];const W=["punch","kick","knee","elbow"],w=W.reduce((b,k)=>(f.a[k]||0)>(f.a[b]||0)?k:b,"punch"),L=NPC_SPN[w],h=hashStr(f.id);
   return npcSpCache[f.id]=[{w,def:L[h%L.length],npc:1,lite:1,p:.25,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w===w&&e.crit}];}
-const spExtra=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||SP_NAMED[f.id]||(f.sprite&&SP_NAMED[f.sprite])||npcSp(f)||null):null;
+const spExtra=f=>{const L=spExtra0(f),k=xmasWear2(f);return L&&k?L.map(m=>({...m,img:k+"_xmas_special"})):L;};
+const spExtra0=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||SP_NAMED[f.id]||(f.sprite&&SP_NAMED[f.sprite])||npcSp(f)||null):null;
 /* v1.89.24: arena art with the ring in the middle distance — zoom in so the fighters' feet (80% down the stage) land on the canvas (fy = that spot in the art) */
 const BG_FIT={"bg_loy_ring.webp":{z:1.6,fy:.655}};
 const SP_FRAME=150,SP_LEN=SP_FRAME*8+200,FX_LEN=1250;
@@ -7792,7 +7803,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.326";
+const VERSION="1.91.327";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8163,12 +8174,31 @@ function crPanels(c){const O=CHIBI.OPT;
   const seg=(prop,list)=>`<div class="seg">${list.map(([v,t])=>`<button data-act="cset" data-k="${prop}" data-v="${v}" aria-pressed="${c[prop]===v}">${t}</button>`).join("")}</div>`;
   const F=(label,inner)=>`<div class="field"><span class="lb">${label}</span>${inner}</div>`;
   const tab=c.tab||(c.edit?"face":"base");
-  const T={base:F("Gender (affects dialogue)",seg("gender",[["m","Male"],["f","Female"]]))+F("Difficulty",seg("diff",[["easy","Easy"],["normal","Normal"],["hard","It is"]]))+`<p class="meta">${{easy:"Relaxed: rivals grow slower, more income, fewer injuries, no bankruptcy. Best if you are here for the story",normal:"Balanced as designed",hard:"Ploy and Fah are tougher, use stronger skills, money is tighter"}[c.diff||"normal"]}</p>`+F("Seed (optional)",`<input id="pseed" maxlength="20" value="${esc(c.seed||"")}" autocomplete="off" placeholder="Leave blank = random world">`)+`<p class="meta">Use the same seed as a friend to get the same world: rival fighters, fight offers and random events all match. Numbers or words both work.</p>`,
+  const T={base:F("Gender (affects dialogue)",seg("gender",[["m","Male"],["f","Female"]]))+F("Difficulty",seg("diff",[["easy","Easy"],["normal","Normal"],["hard","It is"]]))+`<p class="meta">${{easy:"Relaxed: rivals grow slower, more income, fewer injuries, no bankruptcy. Best if you are here for the story",normal:"Balanced as designed",hard:"Ploy and Fah are tougher, use stronger skills, money is tighter"}[c.diff||"normal"]}</p>`,
    face:F("Hairstyle",seg("hairStyle",O.hairStyle))+F("Hair color",sw("hair",O.hair))+`<div class="two">${F("Skin tone",sw("skin",O.mskin))}${F("Eye color",sw("eyes",O.eyes))}</div>`,
    wear:F("Outfit",seg("outfit",[["tee","T-shirt"],["polo","Polo"],["suit","Suit"],["hoodie","Hoodie"]].concat(loyGoldOn()?[["thai","Thai Dress"]]:[]))+sw("outfitColor",O.cloth))+F("Pants",seg("pants",[["long","Long"],["shorts","Shorts"]])+sw("pantsColor",["#1f1f24","#2c3e6b","#5a4a3a","#8a8f99","#e8dcc0"])),
    acc:F("Hat",seg("hat",[["none","None"],["cap","Cap"],["bucket","Bucket"]].concat(loyGoldOn()?[["krathong","Krathong"]]:[]).concat(typeof xmasRew==="function"&&xmasRew("hat")?[["santa","Santa"]]:[])))+(c.hat!=="none"&&c.hat!=="krathong"&&c.hat!=="santa"?F("Hat color",sw("hatColor",O.cloth)):"")+F("Glasses",seg("glasses",[["none","None"],["glasses","Prescription"],["sun","Sunglasses"]]))};
   if(c.edit)T.base=F("Gender (affects dialogue)",seg("gender",[["m","Male"],["f","Female"]]));
   return {tab,T};}
+/* v1.91.326 (Man: "tabs by clothing type, tap to pick") — one picker for the creator and the mid-game editor: a strip of
+   wearable categories (top · pants · hat · glasses · hair/face), the picked one opens as icon tiles plus big colour chips */
+const CQ_PX={"tee":["............","...kk..kk...",".kkcckkcckk.","kcccccccccck","kcccccccccck","kkkccccccckk","..kcccccck..","..kcccccck..","..kcccccck..","..kddddddk..","..kkkkkkkk..","............"],"polo":["............","...kk..kk...",".kkwwkkwwkk.","kcccwkkwccck","kccccwwcccck","kkkccwwcckkk","..kcccccck..","..kcccccck..","..kcccccck..","..kddddddk..","..kkkkkkkk..","............"],"suit":["............","...kk..kk...",".kkckwwkckk.","kccckwwkccck","kcccckdkccck","kckcccdcccck","kckcccccckck","kckcccccckck","kkkddddddkkk","..kkkkkkkk..","............","............"],"hoodie":["...kkkkkk...","..kckkkkck..",".kkcckkcckk.","kcccckkcccck","kcccccccccck","kckcccccckck","kckcddddckck","kckcdccdckck","kkkkddddkkkk","..kkkkkkkk..","............","............"],"thai":["............","...kk..kk...",".kkyykkcckk.","kcccyyccccck","kccccyycccck","kkkcccyyckkk","..kcccyyck..","..kccccyyk..","..kcccccyk..","..kddddddk..","..kkkkkkkk..","............"],"long":["............","..kkkkkkkk..","..kddddddk..","..kcccccck..","..kcccccck..","..kcckkcck..","..kcckkcck..","..kcckkcck..","..kcckkcck..","..kcckkcck..","..kddkkddk..","..kkkkkkkk.."],"shorts":["............","............","............","..kkkkkkkk..","..kddddddk..","..kcccccck..","..kcccccck..","..kcckkcck..","..kcckkcck..","..kddkkddk..","..kkkkkkkk..","............"],"cap":["............","............","............","....kkkk....","...kcccck...","..kccwcccck.","..kcccccck..","..kkkkkkkkkk","....kddddddk","....kkkkkkk.","............","............"],"bucket":["............","............","............","....kkkk....","...kcccck...","...kcwcck...","...kddddk...",".kkkkkkkkkk.","kcccccccccck",".kkkkkkkkkk.","............","............"],"krathong":["............","............",".....kk.....","....kpwk....","..kkkppkkk..",".kppkppkppk.",".kppppppppk.","..kppppppk..","kggkkkkkkggk",".kggggggggk.","..kkkkkkkk..","............"],"santa":["..........kk","........kkwk",".......krk..","......krrk..","....kkrrk...","...krrrrk...","..krrrrrrk..","..krrrrrrk..",".kwwwwwwwwk.",".kwwwwwwwwk.","..kkkkkkkk..","............"],"none":["............","............","..kk....kk..","..kxk..kxk..","...kxkkxk...","....kxxk....","....kxxk....","...kxkkxk...","..kxk..kxk..","..kk....kk..","............","............"],"glasses":["............","............","............","............","kkkkkkkkkkkk","kllllkkllllk","klwllkkllwlk","kllllk.klllk",".kkkk...kkkk","............","............","............"],"sun":["............","............","............","............","kkkkkkkkkkkk","kbbbbkkbbbbk","kbwbbkkbwbbk","kbbbbk.kbbbk",".kkkk...kkk.","............","............","............"],"hair":["...kkkkkk...","..khhhhhhk..",".khhhhhhhhk.",".khhssssshk.","khhsssssshhk","khsskssksskk","khsssssssskk",".khsssrssk..",".khssssssk..","..kkssssk...","...kkkkk....","............"]};
+const cqDark=h=>{const n=parseInt((h||"#888888").slice(1),16),f=v=>Math.round(v*.62);return "#"+[f(n>>16&255),f(n>>8&255),f(n&255)].map(v=>v.toString(16).padStart(2,"0")).join("");};
+const cqLum=h=>{const n=parseInt((h||"#888888").slice(1),16);return ((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255;};
+function cqIcon(k,col,ex){return pxIcon(CQ_PX[k],Object.assign({k:col&&cqLum(col)<.3?"#a79fc8":"#1b1530",c:col,d:cqDark(col),w:"#ffffff",r:"#d8283c",y:"#f2c14e",g:"#3f9a55",p:"#f29ac0",x:"#9a93b8",l:"#bfe0ff",b:"#15121f",h:"#5a3a2a",s:"#eec1a0"},ex||{})).replace('class="pxi"','class="pxi cqpx"');}
+function crCatHTML(c){const O=CHIBI.OPT,lg=typeof loyGoldOn==="function"&&loyGoldOn(),xs=typeof xmasRew==="function"&&xmasRew("hat");
+  const sw=(prop,list,lab)=>`<div class="sw cq-sw" role="group" aria-label="${lab}">${list.map(v=>`<button style="background:${v}" aria-label="${v}" aria-pressed="${c[prop]===v}" data-act="cset" data-k="${prop}" data-v="${v}"></button>`).join("")}</div>`;
+  const tiles=(prop,list)=>`<div class="seg cq-tiles">${list.map(([v,t,i])=>`<button data-act="cset" data-k="${prop}" data-v="${v}" aria-pressed="${c[prop]===v}">${i?`<i>${i}</i>`:""}<span>${t}</span></button>`).join("")}</div>`;
+  const sub=t=>`<div class="cq-sub">${t}</div>`;
+  const oc=c.outfitColor||O.cloth[0],pc=c.pantsColor||"#1f1f24",hc=c.hatColor||O.cloth[0],oi=k=>cqIcon(k,oc);
+  const CAT=[["top","Top",oi(c.outfit&&CQ_PX[c.outfit]?c.outfit:"tee")],["pants","Pants",cqIcon(c.pants==="shorts"?"shorts":"long",pc)],["hat","Hat",cqIcon("cap",hc)],["glasses","Glasses",cqIcon(c.glasses==="sun"?"sun":"glasses")],["hair","Hair · Face",cqIcon("hair","#000",{h:c.hair||"#5a3a2a",s:c.skin||"#eec1a0"})]];
+  const k=CAT.some(x=>x[0]===c.qtab)?c.qtab:"top",capC=c.hat&&c.hat!=="none"&&c.hat!=="krathong"&&c.hat!=="santa";
+  const P={top:tiles("outfit",[["tee","T-shirt",oi("tee")],["polo","Polo",oi("polo")],["suit","Suit",oi("suit")],["hoodie","Hoodie",oi("hoodie")]].concat(lg?[["thai","Thai Dress",oi("thai")]]:[]))+sub("Top colour")+sw("outfitColor",O.cloth,"Top colour"),
+   pants:tiles("pants",[["long","Long",cqIcon("long",pc)],["shorts","Shorts",cqIcon("shorts",pc)]])+sub("Pants colour")+sw("pantsColor",["#1f1f24","#2c3e6b","#5a4a3a","#8a8f99","#e8dcc0"],"Pants colour"),
+   hat:tiles("hat",[["none","None",cqIcon("none")],["cap","Cap",cqIcon("cap",hc)],["bucket","Bucket",cqIcon("bucket",hc)]].concat(lg?[["krathong","Krathong",cqIcon("krathong")]]:[]).concat(xs?[["santa","Santa",cqIcon("santa")]]:[]))+(capC?sub("Hat color")+sw("hatColor",O.cloth,"Hat color"):""),
+   glasses:tiles("glasses",[["none","None",cqIcon("none")],["glasses","Prescription",cqIcon("glasses")],["sun","Sunglasses",cqIcon("sun")]]),
+   hair:sub("Hairstyle")+tiles("hairStyle",O.hairStyle)+sub("Hair color")+sw("hair",O.hair,"Hair color")+sub("Skin tone")+sw("skin",O.mskin,"Skin tone")+sub("Eye color")+sw("eyes",O.eyes,"Eye color")};
+  return `<div class="cq"><div class="seg cq-tabs" role="tablist" aria-label="Clothing type">${CAT.map(([v,t,i])=>`<button role="tab" data-act="cqtab" data-v="${v}" aria-selected="${k===v}" aria-pressed="${k===v}"><i>${i}</i><span>${t}</span></button>`).join("")}</div><div class="px cq-panel" role="tabpanel">${P[k]}</div></div>`;}
 /* v1.91.68 (prototype): the manager's expressions (anime portrait) */
 const MGRP_E=[["normal","Normal"],["smile","Smile"],["sad","Sad"],["serious","Serious"],["surprised","Surprised"],["flustered","Flustered"]];
 /* v1.91.51: change your name and look mid-game (Settings → แก้ไขตัวละคร) — difficulty and seed stay as they were */
@@ -8189,19 +8219,30 @@ function avEditHTML(){const c=UI.creator;if(!c)return "";const {T}=crPanels(c);c
     </div>
     <div class="ae-expr" role="group" aria-label="Try expressions">${MGRP_E.map(([k,t])=>`<button data-act="mgre" data-v="${k}" aria-pressed="${(UI.mgrE||"normal")===k}">${t}</button>`).join("")}</div>
    </div>
-   <div class="seg cr-tabs ae-tabs" role="tablist">${TABS.map(([k,t])=>`<button role="tab" data-act="ctab" data-v="${k}" aria-pressed="${tab===k}">${t}</button>`).join("")}</div>
-   <div class="px cr-opts ae-opts">${T[tab]}</div>
+   ${crCatHTML(c)}
    <div class="ae-foot"><small>Difficulty and seed stay the same</small><button class="btn ghost" data-act="avcancel">Cancel</button><button class="btn primary" data-act="avsave">Save</button></div></div>`;}
-function creatorHTML(){const c=UI.creator;const {tab,T}=crPanels(c);
-  return `<div class="creator v2"><div class="cr-in">
-   <header class="cr-head"><h1>The new camp owner</h1><p class="lead">You are Grandpa Chai's grandchild, heir to Sirichai Camp</p></header>
-   <div class="px cr-top">${(u=>`<div class="ae-port nc-port">${u?`<img src="${u}" alt="Manager portrait">`:`<div class="cr-portload">Drawing…</div>`}<div class="ae-chibi"><canvas width="240" height="320" data-chibi="creator" aria-label="Character preview"></canvas></div></div>`)(mgrU(c))}
-     <div class="cr-id"><div class="field"><label for="pname">Name</label><input id="pname" maxlength="14" value="${esc(c.name||"")}" autocomplete="off" placeholder="${c.gender==="m"?"Ton":"Dao"}"></div>
-      <button class="btn sm" data-act="crand">🎲 Shuffle all</button><label class="ae-chk"><input type="checkbox" data-act="mgrshow" ${SETTINGS.mgrShow!==false?"checked":""}><span>Show yourself in scenes</span></label></div></div>
+/* v1.91.326 (Man: 5 of 13 new players left on this screen) — a quick start: a ready-made look, name, gender and one big button; the full editor and difficulty sit behind "ปรับแต่ง" */
+function creatorHTML(){const c=UI.creator;const {tab,T}=crPanels(c);const u=mgrU(c),ph=c.gender==="m"?"Ton":"Dao";
+  const nameF=`<div class="field crn"><label for="pname">Name</label><input id="pname" maxlength="14" value="${esc(c.name||"")}" autocomplete="off" placeholder="${ph}"></div>`;
+  const port=u?`<img src="${u}" alt="Manager portrait">`:`<div class="cr-portload">Drawing…</div>`;
+  const head=`<header class="cr-head"><h1>The New Camp Owner</h1><p class="lead">You're Grandpa Chai's grandchild, taking over Sirichai Muay Thai Camp</p></header>`;
+  const foot=`<div class="cr-foot"><button class="btn ghost" data-act="cancelCreate">Back</button><button class="btn primary cr-go" data-act="startGame">Inherit the camp · Start ▸</button></div>`;
+  /* v1.91.326 (Man: "lay it out properly — and showing the outfit is better") — quick start: the anime portrait beside the full-body pixel self on a little stage,
+     name · gender · dice in one row, the outfit card open below; hair, face, extras and difficulty behind "ปรับแต่งเพิ่ม" */
+  if(!c.full)return `<div class="creator v2 q"><div class="cr-in">${head}
+   <div class="px cr-top"><div class="ae-port nc-port">${port}<div class="ae-chibi"><canvas width="240" height="320" data-chibi="creator" aria-label="Pixel character"></canvas></div></div>
+     <div class="cr-id">${nameF}<div class="seg cr-gq" role="group" aria-label="Gender">${[["m","Male"],["f","Female"]].map(([v,t])=>`<button data-act="cset" data-k="gender" data-v="${v}" aria-pressed="${c.gender===v}">${t}</button>`).join("")}</div>
+      <button class="btn sm" data-act="crand">🎲 Randomize all</button></div></div>
+   ${crCatHTML(c)}
+   <div class="cr-morerow"><button class="btn ghost sm cr-more" data-act="crfull">Difficulty · Normal ▾</button></div>
+   ${foot}</div></div>`;
+  return `<div class="creator v2"><div class="cr-in">${head}
+   <div class="px cr-top"><div class="ae-port nc-port">${port}<div class="ae-chibi"><canvas width="240" height="320" data-chibi="creator" aria-label="Character preview"></canvas></div></div>
+     <div class="cr-id">${nameF}
+      <button class="btn sm" data-act="crand">🎲 Randomize all</button><label class="ae-chk"><input type="checkbox" data-act="mgrshow" ${SETTINGS.mgrShow!==false?"checked":""}><span>Show yourself in scenes</span></label></div></div>
    <div class="seg cr-tabs" role="tablist">${[["base","Basics"],["face","Hair · Face"],["wear","Outfit"],["acc","Extras"]].map(([k,t])=>`<button role="tab" data-act="ctab" data-v="${k}" aria-pressed="${tab===k}">${t}</button>`).join("")}</div>
    <div class="px cr-opts">${T[tab]}</div>
-   <div class="cr-foot"><button class="btn ghost" data-act="cancelCreate">Back</button><button class="btn primary" data-act="startGame">Inherit the camp ▸</button></div>
-  </div></div>`;}
+   ${foot}</div></div>`;}
 
 // ---------- hub ----------
 const TABS=[["home","Camp"],["train","Train"],["fights","Fights"],["people","People"],["camp","Manage"]];
@@ -8252,7 +8293,7 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
   else{const w=R.map(f=>[f,RADAR_AX.map(([n,fn])=>[n,fn(f.a)]).sort((a,b)=>a[1]-b[1])[0]]).sort((a,b)=>a[1][1]-b[1][1])[0];t=`The weakest spot in the team right now is ${w[1][0]} of ${w[0].name}. Fix it and the win rate should rise a lot`;}
   return `<div class="px rinnote"><img src="${faceSrc("rin","happy")}" alt=""><span><b>Rin's report</b>${t}</span></div>`;}
 function hubHTML(){
-  const dots={fights:G.offers.some(o=>!G.bookings.some(b=>b.a===o.a))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id]))),home:!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f))};
+  const dots={fights:G.offers.some(o=>!G.bookings.some(b=>b.a===o.a))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f))};
   /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
   if((G.season||1)===1&&G.week<=2){const nx=["train","fights","home","people"].find(k=>dots[k]);for(const k in dots)dots[k]=k===nx;}
   return `<header class="hud"><div class="hud-in">
@@ -8766,7 +8807,7 @@ function fanWallHTML(){const W=typeof FANS!=="undefined"&&FANS&&Array.isArray(FA
   return `<section class="px card fanwall"><h3>🧱 The Fan Wall</h3><p class="meta">Baiyok left the right corner of the wall for whoever hadn't arrived yet. Now it's full of fans' names from Discord.</p><ul class="fwlist">${W.map(x=>`<li><b>${esc(x.n)}</b>${x.why==="win"?"<small>Won Coach Daeng's challenge</small>":x.why==="chat"?"<small>Chat-room regular</small>":""}</li>`).join("")}</ul></section>`;}
 function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G.region?(REGION.bondSync(G),REGION.peopleIds(G)):[];const xlP=typeof XL_IDS!=="undefined"?XL_IDS.filter(id=>xlOn(G,id)).map(id=>G.F[id]):[];const met=[...CANON_IDS.map(id=>G.F[id]).filter(f=>f&&f.met),...rgP.map(id=>G.F[id]).filter(Boolean),...xlP];const xl=f=>typeof xlIs==="function"&&xlIs(f.id),rgc=f=>!CANON_IDS.includes(f.id)&&!xl(f),out=f=>rgc(f)&&f.camp!=="player"; /* v1.91.122: Baiyok and Pailin join the list once they open up */ /* v1.91.30 (Man): regional champions you know and can chat with are in the Characters tab — at her own camp until she moves in */
   return `<div class="card-h"><p class="meta">Spend time with one person per week · Once you are close, they will sometimes text you first</p><button class="btn sm gold albbtn" data-act="album">🃏 Card album ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}</button>${G.freeUsed?"<span class=\"pill\">Free time: used</span>":"<span class=\"pill gold\">Free time: 1 left</span>"}</div>
-   <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="rel" aria-label="View profile of ${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy"></button>
+   <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="View profile of ${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"New outfit\"></i>":""}</button>
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?"Sirichai Camp":out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"Golden Tiger":"Independent"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
       <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">Profile</button><button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"Meet her in her region":isAway(G,f.id)?"Away":"Hang out"}</button><button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"Given":"Gift"}</span></button><button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"New chat":isAway(G,f.id)?"Not answering":canChatLov(f)||canChatTell(f)?"Chat":(f.bond||0)<CHAT_BOND?"Not close yet":"No messages"}</span>${nw?'<i class="dot"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">Break up</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">Break up</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">Likes</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">Dislikes</i>":"";
@@ -8922,10 +8963,10 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   const tabs=mine?[["rel","Profile"],["over","Stats"],["skill","Skills"]].concat(typeof scOn==="function"&&scOn()?[["card","Cards"]]:[]).concat(f.canon&&KIT_MASK[f.id]?[["look","Outfit"]]:[]):[["rel","Profile"],["over","Stats"]].concat(f.camp==="region"&&hasTree(f.id)&&!skInert(f)?[["skill","Skills"]]:[]); /* v1.91.45: a regional champion's tree can be looked at while she is still a rival */
   let t=UI.ptab;if(!tabs.some(x=>x[0]===t))t="over";
   const head=`<div class="fp-head">${pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+" yrs · ":""}${f.camp==="player"?"Sirichai Camp":f.lab?"Vector Gym, Bangkok":f.camp==="rival"&&!f.indie?"Golden Tiger Camp":"Free agent"} · Div ${f.div} · ${styleOf(f.a)} · ${rec(f)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 Tha Phae Stadium champion</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 ${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">Former stadium champion</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">Rating <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="Fight purses rise with fame (rating)${f.joinAbs!=null?" · a regional champion draws a bigger crowd":""}">Purse from fame <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
-   <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&skReady(f)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
+   <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&skReady(f)||k==="look"&&G.newLook&&G.newLook[f.id]?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look"){const cur=f.outfit||"base";
-    body=`<div class="olook"><canvas width="170" height="160" data-sprite="${f.id}" data-floor="1" data-mode="guard" aria-label="${esc(f.name)}"></canvas><div class="olist">${Object.entries(OUTFITS).filter(([k])=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))).map(([k,O])=>{const ok=k==="base"||outfitOk(G,f,k);
+    body=`<div class="olook"><canvas width="170" height="160" data-sprite="${f.id}" data-floor="1" data-mode="guard" aria-label="${esc(f.name)}"></canvas><div class="olist">${Object.entries(OUTFITS).filter(([k])=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))).sort((x,y)=>(y[0]==="base"||outfitOk(G,f,y[0]))-(x[0]==="base"||outfitOk(G,f,x[0]))).map(([k,O])=>{const ok=k==="base"||outfitOk(G,f,k); /* v1.91.326: outfits she can wear come first, the locked ones after */
       return `<button class="obtn ${cur===k?"on":""}" data-act="outfit" data-id="${f.id}" data-v="${k}" ${ok?"":"disabled"}><i style="background:${O.sw||"transparent"}" class="${O.sw?"":"base"}"></i><span><b>${ok?esc(O.name):"???"}</b><small>${cur===k?"Wearing":ok?"Tap to wear":"Unlocks: "+esc(O.hint)}</small></span></button>`;}).join("")}</div></div>
       <p class="meta center">Outfits only change the pixel sprite in camp, training and fights · no effect on stats</p>`;}
   if(t==="over"){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id||b.b===f.id);
@@ -9355,7 +9396,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="xmastum")body=typeof xtumHTML==="function"?xtumHTML():"";
   if(m.type==="xsrpick")body=typeof xsrPickHTML==="function"?xsrPickHTML():"";
   if(m.type==="xbpick")body=typeof xbPickHTML==="function"?xbPickHTML():"";
-  if(m.type==="xdress")body=typeof xDressHTML==="function"?xDressHTML():"";
+  if(m.type==="xdress"){body=typeof xDressHTML==="function"?xDressHTML():"";foot=false;}
   if(m.type==="xpop"){body=typeof xpopHTML==="function"?xpopHTML():"";foot=false;}
   if(m.type==="ghshrine")body=typeof GHX!=="undefined"&&GHX.ghShrineHTML?GHX.ghShrineHTML():"";
   if(m.type==="repinfo")body=repInfoHTML();
@@ -10354,6 +10395,8 @@ const ACT={
   crand:()=>{const o=UI.creator||{};crName();crSeed();const c={...o};c.gender=Math.random()<.5?"m":"f";["face","wear","acc"].forEach(k=>crRoll(c,k));c.name=crRandName(c.gender,(o.name||"").trim());UI.creator=c;render();}, /* v1.91.68 (Man): one dice for everything — name, gender, face, outfit, extras */
   mgrshow:()=>{crName();crSeed();SETTINGS.mgrShow=SETTINGS.mgrShow===false;saveSettings();render();}, /* v1.91.68 (Man): the same switch as Settings, right under the dice */
   crreset:()=>{const c=UI.creator;if(!c||!c.orig)return;UI.creator={...c.orig,orig:c.orig,edit:1,tab:c.tab};render();},
+  crfull:()=>{crSeed();const e=document.getElementById("pname");if(e&&UI.creator)UI.creator.name=e.value;UI.creator.full=1;UI.creator.tab="base";render();},
+  cqtab:d=>{UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;UI.creator.qtab=d.v;render();},
   ctab:d=>{UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator.tab=d.v;render();},
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"Ton":"Dao");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
@@ -10378,8 +10421,8 @@ const ACT={
     /* v1.91.285 (Man): confirm the whole squad from the table — no drill mini-game, a stamp runs down the rows instead */
     UI.stampIds=ids;AU.sfx("level");ids.forEach((_,i)=>setTimeout(()=>AU.sfx("ui"),i*140));render();setTimeout(()=>{UI.stampIds=null;},1600);toast(`Training confirmed for ${ids.length} fighters in camp`);},
   rsort:d=>{UI.rsortT=Date.now();const S=UI.rsort||{k:"ovr",d:-1};UI.rsort=S.k===d.v?{k:d.v,d:-S.d}:{k:d.v,d:d.v==="name"||d.v==="next"||d.v==="prog"||d.v==="fat"?1:-1};render();},
-  fighter:d=>{UI.ptab=d.v||"over";UI.scd=null;UI.look=pLookOf(G.F[d.id]);UI.modal={type:"fighter",id:d.id};render();},
-  ptab:d=>{UI.ptab=d.v;render();},
+  fighter:d=>{{const f=G.F[d.id];if(f&&G.newLook&&G.newLook[d.id]&&(d.v==="look"||!(f.camp==="player"&&f.canon&&KIT_MASK[d.id]))){delete G.newLook[d.id];save();}}UI.ptab=d.v||"over";UI.scd=null;UI.look=pLookOf(G.F[d.id]);UI.modal={type:"fighter",id:d.id};render();},
+  ptab:d=>{UI.ptab=d.v;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
   plook:d=>{UI.look=d.v;const id=UI.modal&&UI.modal.id,f=id&&G.F[id];if(f&&(f.canon||f.camp==="player"&&CHAMP_IDS.includes(f.id))){G.pLook=G.pLook||{};G.pLook[id]=d.v;save();} /* v1.91.318 (Man): Ploy/Fah before they join keep the outfit picked in their profile too (the Christmas one did not stick on Ploy's character card) */render();},
   albtog:()=>{UI.albAll=!UI.albAll;render();},
   learn:d=>{const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(learnSkill(G,d.id,d.v)){AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;}},
@@ -12193,7 +12236,7 @@ function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||""
    :m.ev==="poach"?[["keep",`Keep him with a +30% raise (${fmt(s?Math.round(staffWage(G,m.sk)*.3/100)*100:0)}/wk)`],["let",`Let him go, get back ${fmt(m.amt)}`]]
    :[["help","Help them (fatigue +4 · rep +1 · a friendly camp)"],["no","Refuse"]];
   return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${((k==="promo"||k==="physio"||k==="ads")&&G.cash<m.cost)||(m.ev==="host"&&HOST[k]&&G.cash<HOST[k].c)?"disabled":""}>${t}</button>`).join("")}</div>`;}
-function evMailAct(m){if(m.ev==="xmas"||m.ev==="xtum")return typeof xmasMailAct==="function"?xmasMailAct(m):"";loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
+function evMailAct(m){if(m.ev==="xmas"||m.ev==="xtum"||m.ev==="xrem")return typeof xmasMailAct==="function"?xmasMailAct(m):"";loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
     return has?(f.camp==="player"?`<p class="meta center">Dress received</p><button class="btn" data-act="loydresswear" data-v="${f.id}">${f.outfit==="loy"?"Wearing":`Dress ${esc(f.name)}`}</button>`:`<p class="meta center">Dress received · can be worn once ${esc(f.name)} joins the camp</p>`)
       :`<button class="btn primary" data-act="loydress1" data-v="${m.id}">Claim Thai dress: ${esc(f.name)}</button>`;}
   if(m.ev==="tuy"){const L=loyOf(G);return m.done||!L||!tuyReady(G)?`<p class="meta center">Tuy caught</p>`:m.expired?"":`<button class="btn primary" data-act="tuy">Go catch Tuy</button>`;}
@@ -15614,7 +15657,55 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
 
 /* Man (3 Dec 2026): Tani's card always sits last in the People tab, even if a later module adds people — this wrapper goes on after every file has loaded */
 setTimeout(()=>{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const m=h.match(/<div class="pcard ghcard">[\s\S]*?<\/div>[\s\S]*?<\/div>/);if(!m)return h;const rest=h.slice(0,m.index)+h.slice(m.index+m[0].length);return rest+m[0];}catch(e){return h;}};},0);
-try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* ---------- v1.91.326 (Man: "he keeps coming back to challenge Nang Tani, and the player gets to control her") ----------
+   หมอผีเปลี่ยน turns up on his own every couple of months to duel Tani at the banana grove. The player stands in her corner and
+   calls her moves (always — no closeness needed), or watches from behind a post. Low stakes: he drops his fee when he loses,
+   nobody gets a fever when he wins. Art: npc_morphi{,_confident,_scared}, morphi_sheet, morphi_water / morphi_rice specials. */
+QK.morphi={fst:"pressure",name:MP,sprite:"morphi",lvl:.2,tilt:{punch:1.5,elbow:1.5,power:1,iq:1,kick:-1,foot:-1.5},color:"#3b3f8f",grp:"ghost"};
+GSK.morphi=[{id:"g_mp_water",name:"Seven-Temple Holy Water",k:"atk",w:"punch"},{id:"g_mp_rice",name:"Blessed Rice Barrage",k:"atk",w:"elbow"},{id:"g_mp_chant",name:"Ghost-Warding Chant",k:"def"}];
+GH_NAME.morphi=MP;TIER.mpduel={...TIER.dream,name:"Mor Phi Plian's Challenge"};TIER_BG.mpduel="bg_camp_night.webp";GH_SOUND.morphi="Jingle… jingle…";
+const MPS=(t,e)=>({n:"npc",who:MP,img:e?"morphi_"+e:"morphi",t});
+const MP_AGAIN=[
+ [N("Buddhist holy-day night. The bells ring at the gate again: Mor Phi Plian is back, with a new, bigger bowl of holy water."),MPS("I've trained under a master at Khao Yai. This time you're done for!","confident"),{tani:["You again… I was just about to sleep.","neutral"]}],
+ [N("1 am. Grains of rice tap against your window. Tik, tik, tik."),MPS("Wake up, manager! I'm here to challenge Nang Tani again. Tell her to come out!","confident"),{tani:["That exorcist again. Doesn't he have any other work?","angry_smile"]}],
+ [N("After training, Mor Phi Plian has been squatting by the banana grove since dusk, two hands of bananas beside him."),MPS("These aren't an offering! I brought them as bait… er, as a greeting. Tonight, another round!","confident"),{tani:["…I'm keeping the bananas. As for you, get in the ring.","smile"]}],
+ [N("The rain has just stopped. Mor Phi Plian wades through the mud into camp, in two sandals of different colours."),MPS("Don't look at my feet! I lost both of my old sandals running from you. Tonight I'm taking them back!","confident"),{tani:["Hee hee, your sandals are hanging up on that banana tree. Beat me and you can fetch them.","angry_smile"]}]];
+const MP_SHRINE=[N("Mor Phi Plian stands before the shrine with palms pressed together for a long time, then slowly rolls up his sleeves."),MPS("A new shrine deserves a test. Let's see how strong this camp's guardian really is.","confident"),{tani:["If you came to visit my shrine, pay respects and go home. Why roll up your sleeves?","smile"]}];
+const MP_LOSE=["My bowl ran dry! Doesn't count! Next time I'm bringing a whole water jar!","Wait! My rice got damp, it rained today. Doesn't count!","What ghost kicks harder than a boxer?! I'll go and regroup first.","I yield… but only for tonight!"];
+const MP_FLEE=["Mor Phi Plian grabs his bowl and flees the camp, leaving yet another sandal behind.","Mor Phi Plian runs so fast his sash falls off. He comes back for it, then keeps running.","The jingle of his amulets fades further and further away, until it's gone."];
+const MP_TWIN=["Hee hee… his holy water is nice and cool. I like it.","You call timing better than I thought. Stand in my corner again next time.","He'll be back, I know it… good. I was getting bored."];
+const MP_WIN=["See?! My magic is the real thing! Tomorrow the whole market will hear about it.","Ha! So that's all a banana ghost has! …Don't look at me like that."];
+const MP_TLOSE=["I was just sleepy! Tomorrow night I'll be far stronger.","…Don't tell anyone I lost to a man with a topknot.","Next time I'm serious. And you, shout louder."];
+const ghMpDue=G=>{const S=ghSt(G);if(!S.on||S.pendShrine||S.sulk===1)return false;const w=gameWeek(G);if(w-(S.wakeAbs||0)<4)return false;return w-(S.mpdW??-99)>=(S.mpd?9:0);};
+function ghMp(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=>ovr(b.a)-ovr(a.a)),ref=R[0];if(!ref){done();return;}
+  const n=S.mpd=(S.mpd||0)+1;S.mpdW=gameWeek(G);save();const W={live:1};
+  const tl=([t,m])=>TN(t,m),open=n===1?[N("11 pm. Amulets jingle at the camp gate. A man with a white-streaked topknot stands under the streetlight, holding a bowl of holy water."),
+     MPS("This is Sirichai camp? I am Mor Phi Plian. Word is a banana-grove ghost goes about scaring the kids here.","confident"),
+     S.mp?MPS("Last time I only slipped a little. I still haven't got my left sandal back. Tonight I've come for my honour.","confident"):MPS("Tonight I'll exorcise it for free. No fee… just a good story to tell at the market.","confident"),
+     N("Every leaf in the grove sways at once, though there's no wind."),TN("Who's shouting at my banana grove in the dead of night?","angry"),
+     MPS("So you show yourself! Nang Tani, I challenge you, one on one. Whoever loses leaves this camp.","confident"),
+     TN("Hmph… fine. You there, stand in my corner and shout the timing. I've never fought a living man before.","angry_smile")]
+   :(S.shrine&&n%2===0?MP_SHRINE:MP_AGAIN[(n-2)%MP_AGAIN.length]).map(x=>x.tani?tl(x.tani):x);
+  const intro=[...open,N(`🔔 Mor Phi Plian's challenge no. ${n} · Nang Tani has won ${S.mpW||0} times`),
+   {choice:[{t:"Stand in Nang Tani's corner and call her moves (control Nang Tani)",fx:()=>{W.live=1;}},
+     {t:"Watch from a distance (auto result)",fx:()=>{W.live=0;},then:[N("You watch from behind a post. For a long while there's nothing but splashing water and slapping banana bark…")]}]}];
+  const qid=ghFoe(G,"morphi",ref),o=G.F[qid],m0=S.merit,d=Math.min(.6,.12*(n-1))-(m0<25?1.2:m0<45?.5:m0>=70?-.5:0); /* he is no ghost: camp merit does not feed him */for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=MP;
+  let a=null;const clean=()=>{delete G.F[qid];if(a)delete G.F[a];};
+  const end=win=>{clean();const S2=ghSt(G);if(win){S2.mpW=(S2.mpW||0)+1;G.cash+=1000;S2.tb=clamp((S2.tb||0)+3,0,ghCap(G));S2.merit=clamp(S2.merit+1,0,GH_MAX);}save();
+    const steps=win?[MPS(pk(MP_LOSE),"scared"),N(pk(MP_FLEE)),TN(pk(MP_TWIN),"smile"),
+        ...(S2.mpW===3?[MPS("…Fine, I admit it. You're the strongest guardian spirit I've ever met. But I'll keep coming back until I win!","confident"),TN("Then I'll wait… and don't forget to bring bananas.","shy")]:[]),
+        N("💚 Closeness with Nang Tani +3 · 🪷 Camp merit +1 · You pick up the ฿1,000 he dropped")]
+      :[MPS(pk(MP_WIN),"confident"),N("Mor Phi Plian strides out of camp like a champion… and trips over a banana root, face-first, right at the gate."),TN(pk(MP_TLOSE),"angry"),
+        N("Nobody's hurt, nobody catches a fever. Only Nang Tani, who sulks all night.")];
+    ghPlay(steps,done,{bg:"night",look:"casual"});};
+  const go=()=>{a=ghAlly(G,ref);
+    if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x6f0e)+gameWeek(G)*23,2);end(dmWinFrom(F)==="A");return;}
+    const bk={id:"bmp"+gameWeek(G),a,b:qid,week:G.week,tier:"mpduel",rounds:2,ev:1,dream:1,ctrl:true,waiDone:true,bg:"bg_camp_night.webp"};ghCtrlToast(bk);
+    openFight2(bk,()=>{const F=LASTF;end(!!(F&&F.result&&F.result.win==="A"));});};
+  ghPlay(intro,go,{bg:"night",look:"casual"});}
+{const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);
+  if(ghMpDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP&&(!S.mpd||rng()<.6)){S.lastAny=gameWeek(G);ghMp(done);return true;}}}catch(e){console.error("morphi",e);}return false;};}
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();
 
 // ================= MUAY THAI MOE — camp pets, deeper (v1.91.144, Man) =================
@@ -17636,7 +17727,10 @@ const xmasBy=G=>!!(G&&G.F&&G.F.prod_B&&G.F.prod_B.met); /* v1.91.304 (Man): Baiy
 const xmasPl=G=>!!(G.F.pailin&&G.F.pailin.met);
 const xmasTani=G=>!!(G&&G.gh&&G.gh.shrine); /* ghSt lives inside ghost.js, so read the save directly */
 /* the Christmas look in the profile once the tier-2 ending gave the outfits away */
-const xmasDressed=id=>{const L=typeof G!=="undefined"&&xmasOf(G);return !!(L&&L.dress&&(XMAS_GIRLS.includes(id)||(id==="prod_B"&&xmasBy(G))||(id==="pailin"&&xmasPl(G))));};
+const xmasDressed=id=>{const L=typeof G!=="undefined"&&xmasOf(G);return !!(L&&((L.dress&&(XMAS_GIRLS.includes(id)||(id==="prod_B"&&xmasBy(G))||(id==="pailin"&&xmasPl(G))))||(L.dp&&L.dp[id])));};
+/* v1.91.326 (Man: "the outfit came in and nothing showed a dot") — newly unlocked looks wait with a dot on the People tab, her card and her “ชุด” tab */
+const xmasNewLook=ids=>{G.newLook=G.newLook||{};for(const id of ids)if(G.F[id])G.newLook[id]=1;};
+const XW_NEED=3;
 
 /* ---------- code + letter ---------- */
 function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("This code opens at noon on 4 Dec · follow the page and Discord for the announcement");return;}
@@ -17655,7 +17749,7 @@ function xmasMailAct(m){const L=xmasOf(G);if(!L)return "";const T=XMAS_TIERS[L.t
   const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 Fake Santa round-up · ${xgNeed()}</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 Round up the fake Santas · Fight ${L.grun.k+1}/9 (continue)`:"🎅 Round up the fake Santas · Tha Phae Gate"}</button>`}
     <button class="btn gold" data-act="xtumopen" ${xtumReady(G)?"":"disabled"}>${xtumReady(G)?`🦌 Catch ${xthief(L).name}`:"Reindeer caught today (come back tomorrow)"}</button></div>`:"";
   return `${L.runs?`<p class="meta center">Best score <b class="goldt num">${L.best}</b>${T?` · ${T.n}`:""}</p>`:""}${play}${ex}
-   ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">Watch the opening again</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.tier>=3?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 See the lights in town</button>`:""}</div>`:""}`;}
+   ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">Watch the opening again</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.tier>=1?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 See the lights in town</button>`:""}</div>`:""}`;}
 
 /* ---------- story ---------- */
 const XL=(n,f,t,l="xmas")=>({n,f,l,t});
@@ -17709,6 +17803,11 @@ const xmasAgain=()=>[XN("Teacher Nuch calls again: the branch school up the moun
   XC("Ho ho ho… I'm getting used to this. Don't tell anyone")];
 const XMAS_TIERS=[{n:"Every Hand Filled",min:250,dust:20,re:5},{n:"Songs from the Kids",min:600,dust:40,re:10},{n:"The First Gloves",min:900,dust:60,re:15}];
 const xmasTierOf=sc=>XMAS_TIERS.reduce((t,T,i)=>sc>=T.min?i+1:t,0);
+/* v1.91.326 (Man: "this time it's all confusing — what did I get?") — every step names its prize up front, and the result card lists what this round gave */
+const XT_REW=["🚶 Unlocks the city-lights walk with the girls","🎄 The girls' Christmas outfits (in-ring outfit + scene art)","🎁 1 free Christmas machine pull"];
+function xmasGain(sc){const L=xmasOf(G);if(!L)return null;const k=xmasTierOf(sc),was=L.tier||0,fresh=L.day!==todayStr(),it=[];let dust=0;
+  if(k>was){for(let i=was;i<k;i++){dust+=XMAS_TIERS[i].dust;if(XT_REW[i])it.push(XT_REW[i]);}}else if(k)dust=fresh?XMAS_TIERS[k-1].re:0;
+  return {k,was,dust,it,fresh,next:XMAS_TIERS[k]||null};}
 const XMAS_END=[
   ()=>[XN("The last present reaches a child just as the lunch bell rings. A few got mixed up, but the kids swapped among themselves until everyone had theirs","xmas_school"),
     XN("Coach Daeng's white beard falls on the floor. The whole room bursts out laughing"),
@@ -17770,21 +17869,32 @@ function xmasWalkScene(id){const L=xmasOf(G),first=!(L&&L.walk[id]),W=XMAS_WALK[
 const xmasTaniScene=()=>[XN("Late at night, a red Santa hat sits on the shrine by the banana grove. Nobody remembers putting it there","night"),
   XNPC("Nang Tani","I could hear the children singing all the way out here… Next year, could I have a card too? Nobody has ever written me a letter asking for anything","tani_xmas"),
   XN("The next morning every banana by the shrine ripens at once")];
+/* v1.91.326 (Man): no shrine yet? she still drops by once in the festival — a stranger under the banana leaves for a new camp,
+   a few shy words for a camp that has met her (the shrine scene above still plays later if the shrine goes up in time) */
+const xmasTaniPeek=G=>G.gh&&G.gh.on?[XN("Late at night, a red Santa hat hangs from a banana stalk beside the camp. Nobody remembers hanging it there.","night"),
+  XNPC("Nang Tani","Those children sang loud enough to reach all the way here… I wasn't eavesdropping. I was just passing by.","tani_xmas"),
+  XNPC("Nang Tani","Someone left this hat lying around. I'm only trying it on… don't stare.","tani_xmas"),
+  XN("A cold wind passes, the banana leaves sway, and the spot is empty again, with only a faint scent of incense. With a shrine for her, she might stay to talk longer.")]
+ :[XN("That night, walking back into camp, you hear a faint bell from the banana grove behind the camp.","night"),
+  XN("Under the banana leaves stands a long-haired woman in a Santa hat. She looks your way and smiles."),
+  XNPC("Woman in the banana grove","The children sang so sweetly today… thank them for me.","tani_xmas"),
+  XN("You blink, and there's only a red hat hanging from a banana stalk."),
+  {n:"coach",l:"xmas",t:"Why're you staring at the banana grove? …Best keep clear of it at night."}];
 
 /* ---------- mini-game: hand each kid the gift on their card ---------- */
 const XG_ITEMS=[["🧸","Teddy bear"],["🚗","RC car"],["🥊","Boxing gloves"],["🖍","Crayons"],["⚽","Ball"],["📚","Storybook"],["🪁","Kite"],["🎸","Toy guitar"],["🦖","Dinosaur"]];
 const XG_KIDS=["Tonkhao, Grade 1","Praewa, Grade 2","Boss, Grade 3","Baitoey, Grade 1","Guy, Grade 4","Muk, Grade 2","Keng, Grade 5","Namwan, Grade 3","Pan, Grade 6","Ob-un, Grade 1","Jedi, Grade 4","Khaohom, Grade 2","Itim, Grade 3","Phupha, Grade 5"];
 const XG_CHEER={kati:"Great job! Almost there!",mali:"They're smiling~ Keep going!",rin:"Hit rate's very high right now. Keep it up",ploy:"…Good. Next",fah:"Combo! Fah told you we're good!",prod_B:"I'm counting. That's a streak",pailin:"Very good data"};
 const XG={st:null,
-  start(done){const L=xmasOf(G);this.st={t0:0,left:60,score:0,combo:0,best:0,served:0,miss:0,kid:null,done,over:false,cheer:null,cheerT:0,tick:null};
+  start(done,o){const L=xmasOf(G);this.st={hard:!!(o&&o.hard),t0:0,left:60,score:0,combo:0,best:0,served:0,miss:0,kid:null,done,over:false,cheer:null,cheerT:0,tick:null};
     let el=document.getElementById("xmg");if(!el){el=document.createElement("div");el.id="xmg";el.className="xmg";document.body.appendChild(el);}
     el.onclick=e=>{const b=e.target.closest("[data-xg]");if(!b)return;const v=b.dataset.xg;if(v==="go")this.begin();else if(v==="end")this.finish();else this.pick(+v);};
     this.draw();try{AU.startMusic&&AU.startMusic("hub");}catch(e){}},
   begin(){const S=this.st;S.t0=performance.now();S.phase="live";this.next();S.tick=setInterval(()=>this.step(),100);this.draw();},
-  boxesFor(t){return t<20?3:t<40?4:5;}, /* Man (3 Dec 2026): easier — five boxes at the end, kids wait longer, picture wishes until 45 s, tiers 250/600/900 */
+  boxesFor(t){return this.st&&this.st.hard?6:t<20?3:t<40?4:5;}, /* Man (3 Dec 2026): easier — five boxes at the end, kids wait longer, picture wishes until 45 s, tiers 250/600/900 */
   next(){const S=this.st,el=performance.now()-S.t0,t=el/1000,n=this.boxesFor(t),want=Math.floor(Math.random()*XG_ITEMS.length);
     const pool=XG_ITEMS.map((_,i)=>i).filter(i=>i!==want).sort(()=>Math.random()-.5).slice(0,n-1);pool.splice(Math.floor(Math.random()*n),0,want);
-    S.kid={name:XG_KIDS[Math.floor(Math.random()*XG_KIDS.length)],want,boxes:pool,text:t>=45,pat:Math.max(3.6,6.5-t*.04),born:performance.now(),mood:""};},
+    S.kid={name:XG_KIDS[Math.floor(Math.random()*XG_KIDS.length)],want,boxes:pool,text:S.hard||t>=45,pat:S.hard?Math.max(2,3.4-t*.025):Math.max(3.6,6.5-t*.04),born:performance.now(),mood:""};},
   step(){const S=this.st;if(!S||S.over)return;const now=performance.now();S.left=Math.max(0,60-(now-S.t0)/1000);
     if(S.kid&&(now-S.kid.born)/1000>S.kid.pat){S.miss++;S.combo=0;AU.sfx("miss");this.next();}
     if(S.cheer&&now>S.cheerT)S.cheer=null;
@@ -17797,20 +17907,26 @@ const XG={st:null,
     const b=el.querySelector(".xmg-pat");if(b&&K)b.style.setProperty("--v",Math.round(Math.max(0,1-(performance.now()-K.born)/1000/K.pat)*100)+"%");},
   pick(i){const S=this.st;if(!S||S.over||!S.kid)return;const K=S.kid,now=performance.now();
     if(K.boxes[i]===K.want){const pf=Math.max(0,1-(now-K.born)/1000/K.pat);S.combo++;S.best=Math.max(S.best,S.combo);S.served++;
-      S.score+=10+Math.min(S.combo,10)*2+Math.floor(pf*10);AU.sfx(S.combo%5===0?"level":"ui");
+      S.score+=10+Math.min(S.combo,S.hard?20:10)*2+Math.floor(pf*10);AU.sfx(S.combo%5===0?"level":"ui");
       if(S.combo%5===0){const C=xmasWalkers(G).filter(id=>XG_CHEER[id]);const id=C[Math.floor(Math.random()*C.length)]||"kati";S.cheer={id,t:XG_CHEER[id]};S.cheerT=now+1800;}
       this.next();}
-    else{S.combo=0;S.score=Math.max(0,S.score-5);K.born-=1000;AU.sfx("miss");K.mood="wrong";setTimeout(()=>{if(S.kid===K)K.mood="";},300);}
+    else{S.combo=0;S.score=Math.max(0,S.score-(S.hard?15:5));K.born-=1000;AU.sfx("miss");K.mood="wrong";setTimeout(()=>{if(S.kid===K)K.mood="";},300);}
     this.draw();},
   end(){const S=this.st;S.over=true;clearInterval(S.tick);S.kid=null;this.draw();},
   finish(){const S=this.st;const el=document.getElementById("xmg");if(el)el.remove();this.st=null;if(S&&S.done)S.done(S);},
   draw(){const S=this.st,el=document.getElementById("xmg");if(!S||!el)return;
-    if(!S.phase){el.innerHTML=`<div class="xmg-card px"><h2>🎁 Hand Out Presents</h2><p>The kids come up one at a time with a card showing what they want. Tap the matching box as fast as you can</p>
-      <ul class="xmg-rules"><li>Get them right in a row for a combo and big points</li><li>Kids can't wait long — too slow and they sulk off</li><li>Near the end the cards are words, so you have to read</li><li>60 seconds · ${XMAS_TIERS.map(t=>`${t.n} ${t.min}+`).join(" · ")}</li></ul>
+    if(!S.phase&&S.hard){el.innerHTML=xhIntroHTML();return;}
+    if(S.over&&S.hard){el.innerHTML=xhOverHTML(S);return;}
+    if(!S.phase){el.innerHTML=`<div class="xmg-card px"><h2>🎁 Gift Hand-out</h2><p>Children come up one at a time with a card showing what they want. Tap the matching box as fast as you can.</p>
+      <ul class="xmg-rules"><li>Matches in a row build a combo, and the score shoots up</li><li>Kids can't wait long; too slow and they sulk off</li><li>Near the end the cards are words; you'll have to read them</li><li>60 seconds</li></ul>
+      <div class="xmg-tiers">${XMAS_TIERS.map((t,i)=>{const got=((xmasOf(G)||{}).tier||0)>i;return `<div class="${got?"got":""}"><b>${t.min}+ · ${t.n}</b><span>${got?`Got it ✓ · replay on a new day ✦${t.re}`:`✦${t.dust}${XT_REW[i]?" · "+XT_REW[i]:""}`}</span></div>`;}).join("")}</div>
       <button class="btn primary big" data-xg="go">Start handing out! ▸</button></div>`;return;}
     if(S.over){const k=xmasTierOf(S.score),T=XMAS_TIERS[k-1];
       el.innerHTML=`<div class="xmg-card px"><h2>${T?`🎄 ${T.n}`:"Not everyone got a present…"}</h2><p class="xmg-big num">${S.score}</p>
        <p class="meta">Right presents ${S.served} · best combo ${S.best} · kids who sulked ${S.miss}</p>${T?"":`<p class="meta">You need ${XMAS_TIERS[0].min} points or more · This round doesn't count, try again</p>`}
+       ${(()=>{const R=xmasGain(S.score);if(!R||!T)return "";const got=[...(R.dust?[`✦ Stardust ${R.dust}`]:[]),...R.it];
+         return `<div class="xmg-rew"><b>You got</b>${got.length?got.map(x=>`<div>${x}</div>`).join(""):`<div class="meta">${R.fresh?"—":"You've had today's stardust. Come back tomorrow to hand out more."}</div>`}
+          ${R.next?`<small>${R.next.min-S.score} more points to “${R.next.n}” → ${XT_REW[R.k]||"✦"+R.next.dust}</small>`:""}</div>`;})()}
        <button class="btn primary big" data-xg="end">Continue ▸</button></div>`;return;}
     const K=S.kid,fr=K?Math.max(0,1-(performance.now()-K.born)/1000/K.pat):0,[ic,nm]=K?XG_ITEMS[K.want]:["",""];
     S.key=(K?K.born+K.mood:"")+"|"+S.score+"|"+(S.cheer?S.cheerT:"");
@@ -17827,13 +17943,17 @@ function xmasRun(){const L=xmasOf(G);if(!L||!xmasCan(G))return;UI.modal=null;
 function xmasResult(S){const L=xmasOf(G);if(!L)return;const k=xmasTierOf(S.score);
   if(!k){render();toast("Not every kid got a present. Try again — this round doesn't count");return;}
   const gw=xgangOpen(),fresh=L.day!==todayStr();if(fresh)L.gdays=xgDays(L)+1;L.runs++;L.day=todayStr();L.best=Math.max(L.best,S.score);if(fresh)xpAdd(G,Math.min(300,Math.floor(S.score/10)),"Hand out presents");const was=L.tier;let dust=0;const msg=[];
-  if(k>was){for(let i=was;i<k;i++)dust+=XMAS_TIERS[i].dust;L.tier=k;if(k>=2&&!L.dress){L.dress=1;L.dressNew=1;msg.push("Christmas outfits");}
+  if(k>was){for(let i=was;i<k;i++)dust+=XMAS_TIERS[i].dust;L.tier=k;
     if(k>=3&&was<3){G.xmasFree=(G.xmasFree||0)+1;msg.push("1 free Christmas box pull");}}
   else dust=fresh?XMAS_TIERS[k-1].re:0;
+  if(Math.max(k,L.tier||0)>=2&&!L.dress){L.dress=1;L.dressNew=1;msg.push("Christmas outfits");xmasNewLook(xmasWalkers(G).filter(id=>!(L.dp||{})[id]));}
   if(!gw&&xgangOpen())msg.push("🎅 The fake Santa round-up is open!");
   G.dust=(G.dust||0)+dust;save();
-  const tail0=()=>{toast(dust||msg.length?`${dust?`Stardust +✦ ${dust}`:""}${msg.length?(dust?" · ":"")+msg.join(" · "):""}`:`Score ${S.score} · Best ${L.best}`);
-    if(xmasTani(G)&&!L.tani){L.tani=1;save();playScene(xmasTaniScene(),()=>render(),{bg:"night",look:"xmas"});return;}
+  const tail0=()=>{if(!gw&&xgangOpen())toast("🎅 The fake Santa round-up is open!");
+    if(xmasTani(G)&&!L.tani){L.tani=1;save();playScene(xmasTaniScene(),rest,{bg:"night",look:"xmas"});return;}
+    if(!xmasTani(G)&&!L.taniPeek&&L.runs>=2){L.taniPeek=1;save();playScene(xmasTaniPeek(G),rest,{bg:"night",look:"xmas"});return;}
+    rest();};
+  const rest=()=>{
     if(L.dressNew){L.dressNew=0;save();UI.modal={type:"xdress",next:k>=3};render();return;}
     if(k>=3){UI.modal={type:"xmaswalk"};}render();};
   const tail=()=>{if(!L.party){L.party=1;save();playScene(xmasParty(G),tail0,{bg:"camp_night",look:"xmas"});}else tail0();};
@@ -17843,22 +17963,36 @@ function xmasWalkHTML(){const L=xmasOf(G);if(!L)return "";const W=xmasWalkers(G)
   const left=W.filter(id=>!L.walk[id]).length;
   return `<h2>🎄 A walk under the city lights</h2><p class="meta">Tonight every street in town is strung with lights. Who will you ask along?</p>
    <ul class="xwrew"><li>💗 First walk with each girl: closeness up + ✦ ${XW_DUST}</li><li>📍 Everyone has a favourite spot — take her there for extra closeness</li><li>🎄 Walk with everyone: one free Christmas pull ${L.wall?" · got it ✓":left?` · ${left} fighters in camp`:""}</li></ul>
-   <div class="xmw">${W.map(id=>`<button class="px" data-act="xmaswalk" data-v="${id}">${`<img src="${faceSrc(id,"happy","xmas")}" alt="">`}<b>${esc(G.F[id].name)}</b>${L.walk[id]?"<small class=\"meta\">Already walked</small>":""}</button>`).join("")}</div>`;}
+   ${L.dress?"":`<p class="xwdp">🎄 Walk ${XW_NEED} days (once a day) with someone to earn her Christmas outfit</p>`}
+   <div class="xmw">${W.map(id=>{const n=Math.min(XW_NEED,(L.wn||{})[id]||0),dd=xmasDressed(id),tdy=(L.wd||{})[id]===todayStr();
+     return `<button class="px" data-act="xmaswalk" data-v="${id}">${`<img src="${faceSrc(id,"happy","xmas")}" alt="">`}<b>${esc(G.F[id].name)}</b>${L.dress?(L.walk[id]?"<small class=\"meta\">Already walked</small>":""):dd?"<small class=\"goldt\">Outfit unlocked ✓</small>":`<small class="${tdy?"meta":"goldt"}">Dates ${n}/${XW_NEED}${tdy?" · walked today":""}</small>`}</button>`;}).join("")}</div>`;}
 /* v1.91.318 (Man): unlocking the girls' Christmas outfits gets its own popup that says where to change them (a toast was easy to miss) */
-function xDressHTML(){const L=xmasOf(G);if(!L)return "";const ids=xmasWalkers(G).slice(0,7);
-  const go=ids.find(id=>G.F[id].camp==="player")||ids[0];
+function xDressHTML(){const L=xmasOf(G);if(!L)return "";const one=UI.modal&&UI.modal.one,ids=one?[one]:xmasWalkers(G).slice(0,7);
+  if(one){const f=G.F[one],ring=LOY_SP.includes(one);return `<h2>🎄 Christmas outfit unlocked: ${esc(f.name)}!</h2><div class="xdr"><img src="${faceSrc(one,"happy","xmas")}" alt="${esc(f.name)}"></div>
+   <p>You walked the lights together for ${XW_NEED} days</p><ul class="xwrew">${ring?`<li>🥊 <b>In-ring fight outfit</b> · ${esc(f.name)}'s profile › “Outfit” tab › Christmas Santa outfit ${f.camp==="player"?"":` <small class="meta">(wearable once she's in your camp)</small>`}</li>`:""}
+    <li>🖼 <b>Scene and profile art</b> · the “Christmas” button under the profile picture</li></ul>
+   <div class="row"><button class="btn primary" data-act="xdressall" data-v="${one}">Wear it now</button><button class="btn ghost" data-act="xdressok">Later</button></div>`;}
+  const go=ids.find(id=>G.F[id].camp==="player"&&LOY_SP.includes(id))||ids.find(id=>G.F[id].camp==="player")||ids[0];
   return `<h2>🎄 The girls' Christmas outfits are unlocked!</h2><div class="xdr">${ids.map(id=>`<img src="${faceSrc(id,"happy","xmas")}" alt="${esc(G.F[id].name)}">`).join("")}</div>
-   <p>Change them in <b>Characters › tap a girl › the “Christmas” button</b> under her picture</p><p class="meta">The outfit you pick shows on her card in the Characters tab too · at the party and the walk everyone wears Christmas outfits anyway</p>
-   <div class="row"><button class="btn primary" data-act="xdressgo" data-v="${go}">Change outfits now</button><button class="btn" data-act="xdressok">Later</button></div>`;}
+   <p>Unlocked for everyone at once. Two ways to wear it:</p>
+   <ul class="xwrew"><li>🥊 <b>In-ring fight outfit</b> · Fighters › tap a fighter › “Outfit” tab › Christmas Santa outfit <small class="meta">(Kati, Mali, Rin, Ploy and Fah, while in your camp)</small></li>
+    <li>🖼 <b>Scene and profile art</b> · the “Christmas” button under the profile picture</li></ul>
+   <div class="row"><button class="btn primary" data-act="xdressall">Dress everyone now</button><button class="btn" data-act="xdressgo" data-v="${go}">Choose one by one</button><button class="btn ghost" data-act="xdressok">Later</button></div>`;}
 Object.assign(ACT,{
   evxmas:()=>xmasRun(),
-  xdressgo:d=>{const id=d.v;UI.tab="people";ACT.fighter({id});ACT.plook({v:"xmas"});},
-  xdressok:()=>{const nx=UI.modal&&UI.modal.next;UI.modal=nx?{type:"xmaswalk"}:null;render();},
+  xdressgo:d=>{const id=d.v,f=G.F[id];UI.tab="people";ACT.fighter({id,v:f&&f.camp==="player"&&f.canon&&KIT_MASK[id]?"look":undefined});ACT.plook({v:"xmas"});},
+  xdressall:d=>{let n=0;for(const id of (d&&d.v?[d.v]:xmasWalkers(G))){const f=G.F[id];if(!f||!xmasDressed(id))continue;let did=0;
+      if(f.camp==="player"&&LOY_SP.includes(id)&&outfitOk(G,f,"xmas")){f.outfit="xmas";did=1;}
+      if(f.canon||(f.camp==="player"&&CHAMP_IDS.includes(id))||id==="prod_B"||id==="pailin"){G.pLook=G.pLook||{};G.pLook[id]="xmas";did=1;}if(did&&G.newLook)delete G.newLook[id];n+=did;}
+    save();toast(`🎄 Christmas outfits on: ${n} dressed · change back in their profile`);ACT.xdressok();},
+  xdressok:()=>{const M=UI.modal||{},nx=M.next;UI.modal=nx?{type:"xmaswalk"}:null;if(M.one){xopenHub();return;}render();},
   xmasintro:()=>{UI.modal=null;xmasOpening(()=>render());},
   xmasend:d=>{const k=+d.v;UI.modal=null;const steps=[];for(let i=0;i<k;i++)steps.push(...XMAS_END[i]());playScene(steps,()=>render(),{bg:"xmas_school",look:"casual"});},
   xmasparty:()=>{UI.modal=null;playScene(xmasParty(G),()=>render(),{bg:"camp_night",look:"xmas"});},
   xmaswalkopen:()=>{UI.modal={type:"xmaswalk"};render();},
   xmaswalk:d=>{const L=xmasOf(G);if(!L||!XMAS_WALK[d.v]||!G.F[d.v])return;UI.modal=null;playScene(xmasWalkScene(d.v),()=>{
+    {const id=d.v,td=todayStr();L.wd=L.wd||{};L.wn=L.wn||{};if(L.wd[id]!==td){L.wd[id]=td;L.wn[id]=(L.wn[id]||0)+1;}
+     if(!xmasDressed(id)&&L.wn[id]>=XW_NEED){L.dp=L.dp||{};L.dp[id]=1;xmasNewLook([id]);save();UI.modal={type:"xdress",one:id};render();return;}save();}
     if(!L.wall&&xmasWalkers(G).every(id=>L.walk[id])){L.wall=1;G.xmasFree=(G.xmasFree||0)+1;save();toast("🎄 You walked with everyone! One free Christmas pull");}
     xopenHub();},{bg:"xmas_lights",look:"xmas"});}});
 
@@ -18062,7 +18196,8 @@ function xgNextSlot(L,R){R.slot++;R.j=0;R.k=R.slot*3;R.hp=100;R.sta=100;if(R.slo
 function xgFinish(L,R){R.done=true;if(L.gpd!==todayStr()){L.gpd=todayStr();xpAdd(G,Math.min(250,Math.floor(R.score/6)),"Round up the fake Santas");} /* joy points once a day; replays stay free */L.gruns=(L.gruns||0)+1;L.gbest=Math.max(L.gbest||0,R.score);R.got=[];L.gtiers=L.gtiers||{};
   const T=xgTier(R.score,R.boss);
   if(T){for(const X of XG_TIERS.slice(XG_TIERS.indexOf(T)))if(!L.gtiers[X[0]]){L.gtiers[X[0]]=1;G.dust=(G.dust||0)+X[3];G.cash+=X[4];G.rep+=X[0]==="gold"?1:.3;
-      R.got.push(`Tier ${X[1]} first time: stardust ✦ +${X[3]}${X[4]?` · money +${fmt(X[4])}`:""}`);}
+      R.got.push(`Tier ${X[1]} first time: stardust ✦ +${X[3]}${X[4]?` · money +${fmt(X[4])}`:""}`);
+      {const d=XG_MED_DEC[X[0]];if(d&&xUnlockDec(d[0],d[1]))R.got.push(`🏮 Camp decor “${CAMP_DECOR[d[0]].items[d[1]].name}”`);}}
     if(!R.got.length&&L.gdd!==todayStr()){L.gdd=todayStr();G.dust=(G.dust||0)+5;R.got.push("First round-up of the day: stardust ✦ +5");}}
   if(R.boss)L.gwin=(L.gwin||0)+1;
   for(let i=0;i<9;i++)delete G.F["q_evloy_"+i];save();
@@ -18282,38 +18417,140 @@ Object.assign(CARDS,{
 Object.assign(CARD_ART,{xg_tani_sr:{f:"sr_xg_tani",at:1}});
 
 /* ---------- v1.91.29x (Man, 3 Dec 2026): the Christmas letter opens as an event hub — banner and countdown, the three-step track, one card per activity, shortcuts, and the replays and the letter folded away ---------- */
-const XH_REW=["✦ 20","✦ 40 · Christmas outfit","✦ 60 · free pull · lights walk"];
+const XH_REW=["✦ 20 · city-lights walk","✦ 40 · Christmas outfit","✦ 60 · free pull"];
 function xmasDaysLeft(){const t=todayStr(),a=new Date(t+"T00:00:00"),b=new Date(XMAS_FEST.to+"T00:00:00");return Math.max(0,Math.round((b-a)/864e5)+1);}
 /* v1.91.304 (Man): "I don't know what to do next" — a short what's-next list at the top of the hub; the walk button glows while someone is still waiting */
 function xmasNextHTML(L,on){if(!on||!L.runs)return "";const R=[];const T=XMAS_TIERS[L.tier||0];
   if(xmasReady(G))R.push(`<li>🎁 You can hand out gifts at the school again today<button class="btn sm primary xglow" data-act="evxmas">Go</button></li>`);
-  const W=(L.tier||0)>=3?xmasWalkers(G).filter(id=>!L.walk[id]):[];
-  if(W.length)R.push(`<li>${"🌃 You can invite {n} for a walk under the lights".replace("{n}",W.map(id=>esc(G.F[id].name)).join(" · "))}<button class="btn sm gold xglow" data-act="xmaswalkopen">Invite</button></li>`);
+  const td=todayStr(),W=(L.tier||0)>=1?xmasWalkers(G).filter(id=>L.dress?!L.walk[id]:!xmasDressed(id)&&(L.wd||{})[id]!==td):[];
+  if(W.length)R.push(`<li>${(L.dress?"🌃 You can invite {n} for a walk under the lights":"🌃 Take {n} to see the lights today · 3 days with someone earns her Christmas outfit").replace("{n}",W.map(id=>esc(G.F[id].name)).join(" · "))}<button class="btn sm gold xglow" data-act="xmaswalkopen">Invite</button></li>`);
   if((G.xmasFree||0)>0)R.push(`<li>${"🎄 {n} free Christmas pulls".replace("{n}",G.xmasFree)}<button class="btn sm gold xglow" data-act="gopen" data-v="xmas">Pull</button></li>`);
   if(T&&!xmasReady(G))R.push(`<li>${"{n} more points to “{t}” · play another round".replace("{n}",Math.max(0,T.min-(L.best||0))).replace("{t}",T.n)}<button class="btn sm primary xglow" data-act="evxmas">Hand out gifts</button></li>`);
   if(!xgangOpen())R.push(`<li class="meta">🎅 Fake Santa round-up · ${xgNeed()}</li>`);
   if(!R.some(x=>x.includes("xglow")))R.unshift(`<li>✅ Joy meter filled for today · come back tomorrow for the day's first round</li>`);
   return `<div class="px xhnext"><b>What's next</b><ul>${R.join("")}</ul></div>`;}
-function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";m.read=true;const on=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
+function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
+  /* v1.91.326 (Man reached 900+ before the outfit reward existed and never got it): a save past the second step always holds the outfit */
+  if((L.tier||0)>=2&&!L.dress){L.dress=1;xmasNewLook(xmasWalkers(G));save();setTimeout(()=>{UI.modal={type:"xdress"};render();},0);}
+  else if(xfinDue(G))setTimeout(()=>xmasFinaleGo(),0);
+  for(const [md,[slot,key]] of Object.entries(XG_MED_DEC))if((L.gtiers||{})[md]&&xUnlockDec(slot,key))save(); /* medals won before the decor came with them */m.read=true;const on=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
   const pct=Math.min(100,best/top*100),nx=XMAS_TIERS[tier],dl=xmasDaysLeft();
   const ban=`<div class="xhban" style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 0%,rgba(14,10,24,.55) 55%,rgba(14,10,24,.15)),url(${ASSET+"bg_xmas_lights.webp"})">
     <div class="xhbt"><small>Christmas event</small><h2>Sirichai Camp's Santas</h2><span class="xhcd">${on?(evTest()&&!(todayStr()>=XMAS_FEST.from)?"🎄 Test mode · ":(dl<=1?"🎄 Last day · ":`🎄 ${dl} days left · `))+" 4 Dec – 4 Jan":soon?"🎄 Starts 4 Dec":"This year's event is over. Thank you for helping!"}</span></div>
     <div class="xhfaces">${["fah","ploy","kati","mali","rin"].map(id=>`<img src="${ASSET}${id}_xmas_face.webp" alt="">`).join("")}</div></div>`;
-  const track=`<div class="xhtrack"><div class="xhbar"><i style="width:${pct}%"></i>${XMAS_TIERS.map((T,i)=>`<span class="xhnode ${tier>i?"on":""}" style="left:${T.min/top*100}%"><b>${tier>i?"✓":i+1}</b></span>`).join("")}</div>
+  const track=tier>=XMAS_TIERS.length?`<div class="xhdone px">🎁 Gift hand-out: all 3 steps done ✓ · best score <b class="goldt num">${best.toLocaleString()}</b></div>`:`<div class="xhtrack"><div class="xhbar"><i style="width:${pct}%"></i>${XMAS_TIERS.map((T,i)=>`<span class="xhnode ${tier>i?"on":""}" style="left:${T.min/top*100}%"><b>${tier>i?"✓":i+1}</b></span>`).join("")}</div>
     <div class="xhsteps">${XMAS_TIERS.map((T,i)=>`<div class="${tier>i?"on":""}"><b>${T.n}</b><small>${T.min}+ · ${XH_REW[i]}</small></div>`).join("")}</div>
     <p class="meta">${best?`Best score <b class="goldt num">${best}</b>`:"No presents handed out yet"}${nx?` · <b class="num">${Math.max(0,nx.min-best)}</b> points to “${nx.n}”`:" · every tier done!"}</p></div>`;
   const card=(img,title,desc,st,stc,btn)=>`<div class="xhact"><div class="xhimg" style="background-image:url(${ASSET}${img});${/^npc_/.test(img)?"background-position:center 12%":""}"></div><div class="xhbody"><b>${title}</b><small>${desc}</small><span class="xhst ${stc}">${st}</span>${btn}</div></div>`;
   const gOpen=xgangOpen(),gRun=L.grun&&!L.grun.done,med=XG_TIERS.slice().reverse().map(T=>`<i class="xmed ${T[0]} ${(L.gtiers||{})[T[0]]?"got":""}" title="${T[1]}"></i>`).join("");
-  const acts=on?`<div class="xhacts">
+  const acts0=on?`<div class="xhacts">
     ${card("bg_xmas_school.webp","🎁 Hand Out Presents at the School","60-second minigame · replay as often as you like · your best score sets the reward step · the first round of the day fills the joy meter",xmasReady(G)?(L.runs?"Ready":"Start here"):"Replay","go",`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to Ban Doi Hom School":"Hand out again"}</button>`)}
     ${card("bg_xmas_gate.webp","🎅 Round Up the Fake Santas","9 fights back to back at Tha Phae Gate · win bronze, silver and gold medals",!L.runs?"Hand out presents first":!gOpen?`🔒 ${xgNeed()}`:gRun?`Fighting ${L.grun.k+1}/9`:`Best ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"Continue":"Round up"}</button>`)}
    </div>${xpGaugeHTML(L)}`:"";
   const own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length,all=xmasPool(G).length;
-  const links=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${(G.xmasFree||0)>0?` · <b>free pulls ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button>${L.tier>=3&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 Walk under the lights</button>`:""}</div>`;
+  const acts=on?xpGaugeHTML(L):"";
+  const links0=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${(G.xmasFree||0)>0?` · <b>free pulls ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button>${L.tier>=1&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 Walk under the lights</button>`:""}</div>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
-  const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}</div></details>`:"";
+  const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">The night of the 25th</button>`:""}</div></details>`:"";
   const letter=`<details class="xhmore" ${L.runs?"":"open"}><summary>Letter from ${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
-  return `<button class="btn sm ghost mback" data-act="mail">◂ Mailbox</button><div class="xhub">${ban}${xmasNextHTML(L,on)}${track}${acts}${links}${letter}${reps}<small class="mlock">🔒 Event letters can't be deleted</small></div>`;}
+  return `<button class="btn sm ghost mback" data-act="mail">◂ Mailbox</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button></div>${letter}${reps}<small class="mlock">🔒 Event letters can't be deleted</small></div>`;}
+
+/* ---------- v1.91.326 (Man: "a harder mode people can keep replaying, best scores, rare decor as the prize — only from this quest") ----------
+   Opens once the gift game reaches its top step. Six boxes from the first kid, word cards only, kids wait about half as long,
+   combo counts up to ×20, a wrong box costs 15. Prizes: the starlight decor set (taken off the shop — only earned here).
+   Best five scores are kept on this device. */
+const XH_DEC=[[1200,"bags","xstar"],[1700,"track","xstar"],[2200,"gate","xstar"],[2600,"ring","xstar"],[3000,"vehicle","xstar"],[3400,"tree","xbells"]];
+const xhOn=G=>{const L=xmasOf(G);return !!L&&(L.tier||0)>=3&&xmasOn();};
+const xhGot=G=>XH_DEC.filter(([n,s,k])=>decorOwned(G,s,k)).length;
+const xhName=([n,s,k])=>CAMP_DECOR[s].items[k].name;
+function xhIntroHTML(){const L=xmasOf(G),hs=L.hs||[];
+  return `<div class="xmg-card px xmg-hard"><h2>🔥 Gift Hand-out: Hard Mode</h2><p>The kids are in a hurry, every card is words from the first kid, and there are six boxes all game.</p>
+   <ul class="xmg-rules"><li>Combo counts up to ×20 · a wrong box costs 15 points</li><li>60 seconds · replay as often as you like</li></ul>
+   <div class="xmg-tiers">${XH_DEC.map(d=>{const got=decorOwned(G,d[1],d[2]);return `<div class="${got?"got":""}"><b>${d[0].toLocaleString()}+</b><span>${got?"Got ✓ · ":"🏮 "}${esc(xhName(d))}</span></div>`;}).join("")}</div>
+   ${hs.length?`<div class="xmg-hs"><b>Best scores on this device</b>${hs.map((h,i)=>`<div><span>${i+1}.</span><b class="num">${h.s.toLocaleString()}</b><small>${h.d.slice(8)}/${h.d.slice(5,7)}</small></div>`).join("")}</div>`:""}
+   <button class="btn primary big" data-xg="go">Start! ▸</button></div>`;}
+function xhGain(sc){return XH_DEC.filter(([n,s,k])=>sc>=n&&!decorOwned(G,s,k));}
+function xhOverHTML(S){const L=xmasOf(G),hs=(L.hs||[]).concat([{s:S.score,d:todayStr(),now:1}]).sort((a,b)=>b.s-a.s).slice(0,5),rank=hs.findIndex(h=>h.now)+1,g=xhGain(S.score),nx=XH_DEC.find(([n,s,k])=>!decorOwned(G,s,k)&&S.score<n);
+  return `<div class="xmg-card px xmg-hard"><h2>${rank===1&&S.score>0?"🏆 New record!":"🔥 Hard mode"}</h2><p class="xmg-big num">${S.score.toLocaleString()}</p>
+   <p class="meta">Right gifts: ${S.served} · best combo ${S.best} · kids who sulked ${S.miss} fighters in camp ${rank?` · rank ${rank} on this device`:""}</p>
+   <div class="xmg-rew"><b>You got</b>${g.length?g.map(d=>`<div>🏮 ${esc(xhName(d))} <small class="meta">(camp decor)</small></div>`).join(""):`<div class="meta">—</div>`}
+    ${nx?`<small>${(nx[0]-S.score).toLocaleString()} points → ${esc(xhName(nx))}</small>`:xhGot(G)+g.length>=XH_DEC.length?`<small>Full starlight decor set collected!</small>`:""}</div>
+   <div class="xmg-hs"><b>Best scores on this device</b>${hs.map((h,i)=>`<div class="${h.now?"now":""}"><span>${i+1}.</span><b class="num">${h.s.toLocaleString()}</b><small>${h.now?"this run":h.d.slice(8)+"/"+h.d.slice(5,7)}</small></div>`).join("")}</div>
+   <button class="btn primary big" data-xg="end">Continue ▸</button></div>`;}
+function xmasHard(){if(!xhOn(G))return;UI.modal=null;render();XG.start(S=>xmasHardResult(S),{hard:1});}
+function xmasHardResult(S){const L=xmasOf(G);if(!L)return;L.hruns=(L.hruns||0)+1;L.hb=Math.max(L.hb||0,S.score);
+  L.hs=(L.hs||[]).concat([{s:S.score,d:todayStr()}]).sort((a,b)=>b.s-a.s).slice(0,5);
+  const g=xhGain(S.score);G.decorUnlocks=G.decorUnlocks||{};for(const [n,slot,key] of g){G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);}
+  save();if(g.length){AU.sfx("level");toast(`🏮 New camp decor: ${g.map(xhName).join(" · ")} · use it in Camp › Decor`);}xopenHub();}
+Object.assign(ACT,{xhard:()=>xmasHard(),xtumletter:()=>{const m=(G.mail||[]).find(x=>x.ev==="xtum"&&!x.done&&!x.expired);if(m){UI.modal={type:"letter",id:m.id};render();}}});
+
+/* ---------- v1.91.326 (Man: "I don't know what to press") — the hub becomes one list of what can be done today:
+   one button per thing, a dot on what is still waiting, finished things dimmed with when they come back, the gift-step track
+   folds to one line once all three steps are done ---------- */
+function xmasTomorrow(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),h=Math.ceil((m-n)/36e5);return h<=1?"Back in under an hour":`Back tomorrow (in ${h} h)`;}
+function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
+  const row=(o)=>rows.push(o);
+  /* gifts */
+  {const T=XMAS_TIERS[L.tier||0],ready=xmasReady(G);
+   row({ic:"🎁",t:"Hand out presents at the school",s:!L.runs?"Start the event here":ready?"Today's first round fills the joy gauge "+(T?` · ${Math.max(0,T.min-(L.best||0))} to “${T.n}”`:""):T?`${Math.max(0,T.min-(L.best||0))} points to “${T.n}” · replay any time`:"Joy gauge filled today · "+xmasTomorrow(),
+     todo:!L.runs||ready||!!T,btn:`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to the school":"Hand out gifts"}</button>`,cool:!ready&&!T&&L.runs});}
+  if(!L.runs)return xmasRowsHTML(rows);
+  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"The night of the 25th",s:"The joy gauge is full · everyone's preparing something for you… come back on the night of the 25th",todo:false,cool:true,btn:""});
+  /* hard mode */
+  if(xhOn(G)){const g=xhGot(G),nx=XH_DEC.find(([n,s,k])=>!decorOwned(G,s,k));
+   row({ic:"🔥",t:"Gift hand-out: hard mode",s:`Best ${(L.hb||0).toLocaleString()} · starlight decor ${g}/${XH_DEC.length}${nx?` · next ${nx[0].toLocaleString()}+`:" · full set!"}`,todo:!!nx&&!L.hruns,btn:`<button class="btn" data-act="xhard">Try hard mode</button>`,isNew:!L.hruns});}
+  /* round-up */
+  {const open=xgangOpen(),run=L.grun&&!L.grun.done,meds=XG_TIERS.slice().reverse().map(T=>`<i class="xmed ${T[0]} ${(L.gtiers||{})[T[0]]?"got":""}" title="${T[1]} ${T[2]}+"></i><small>${T[2]}</small>`).join(""),allMed=XG_TIERS.every(T=>(L.gtiers||{})[T[0]]),today=L.gday===td||L.gpd===td;
+   row({ic:"🎅",t:"Round up the fake Santas",s:!open?`🔒 ${xgNeed()}`:run?`In progress · fight ${L.grun.k+1}/9`:`<span class="xmeds">${meds}</span>`+(L.gbest?` · Best ${L.gbest}`:" · 9 fights, score points for medals"),
+     todo:open&&(run||!allMed||!today),isNew:open&&!L.gruns,lock:!open,btn:open?`<button class="btn red" data-act="xgopen">${run?"Continue":"Go"}</button>`:"",cool:open&&allMed&&today});}
+  /* reindeer */
+  /* v1.91.326 (Man: "how does catching the reindeer work? it should come by letter, like Loy Krathong") — the row only opens Aunt Taew's letter */
+  {const mt=(G.mail||[]).find(m=>m.ev==="xtum"&&!m.done&&!m.expired),r=!!mt&&xtumReady(G);
+   row({ic:"🦌",t:`Catch ${xthief(L).name.split(" ")[0]} (fake reindeer)`,s:r?"Aunt Taew's letter is here · a short 2-round fight for cash, ✦ and joy points":"The fake reindeer comes by letter from Aunt Taew every 2 days · wait for the next one",todo:r,cool:!r,btn:r?`<button class="btn" data-act="xtumletter">Open letter</button>`:""});}
+  /* walk */
+  if((L.tier||0)>=1){const W=xmasWalkers(G),wait=L.dress?W.filter(id=>!L.walk[id]):W.filter(id=>!xmasDressed(id)&&(L.wd||{})[id]!==td);
+   row({ic:"🌃",t:"City-lights walk",s:wait.length?`Waiting for a walk: ${wait.map(id=>esc(G.F[id].name)).join(" · ")}${L.dress?"":" · 3 days earns her outfit"}`:L.dress?"Walked with everyone · you can walk again":"Walked with everyone today · "+xmasTomorrow(),todo:wait.length>0,cool:!wait.length,btn:`<button class="btn" data-act="xmaswalkopen">Invite</button>`});}
+  /* machine */
+  {const fr=G.xmasFree||0;row({ic:"🎰",t:"Christmas box",s:fr?`Free pulls: ${fr} times`:`Costs ✦${XG_COST} per pull · you have ✦${G.dust||0}`,todo:fr>0,btn:`<button class="btn" data-act="gopen" data-v="xmas">Open machine</button>`});}
+  return xmasRowsHTML(rows);}
+function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.todo);let first=true;
+  const one=r=>{const b=r.todo&&first&&r.btn?r.btn.replace(/class="btn( [a-z]+)?"/,'class="btn primary"'):r.btn;if(r.todo&&r.btn)first=false;
+    return `<div class="xtd ${r.todo?"todo":"done"} ${r.lock?"lock":""}">${r.todo?"<i class=\"tdot2\" aria-label=\"Not done yet\"></i>":""}<span class="xtd-ic">${r.ic}</span><span class="xtd-b"><b>${r.t}${r.isNew?" <em class=\"xnew\">New!</em>":""}</b><small>${r.s}</small></span>${b||""}</div>`;};
+  return `<div class="px xtoday"><h3>🎄 What you can do today</h3>${A.map(one).join("")}${B.length?`<div class="xtd-sep">Done / back tomorrow</div>${B.map(one).join("")}`:""}</div>`;}
+
+/* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
+   Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
+   Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
+const XFIN_DAY="2026-12-25";
+const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=XFIN_DAY||evTest());};
+const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name stitched at the wrist."],["flustered","…the letters are a bit crooked. The needle was stubborn."]],
+ mali:[["happy","Gingerbread cookies~ Mali baked them at 5 am. The one shaped like you is the biggest."],["happy","Don't eat them all yourself~ share some with Kru Daeng."]],
+ rin:[["happy","The camp's statistics for the whole year. Every fight, every decision you made."],["flustered","I wrote a summary on the last page… don't read it in front of me."]],
+ ploy:[["pout","(Holds out a box without looking at you) …Winter gloves."],["flustered","Chiang Mai gets cold. If you get sick, nobody plans our training. That's all."]],
+ fah:[["happy","Fah's is the biggest! A teddy bear as tall as a person!"],["happy","If you don't know where to put it, keep it in your room. Then Fah can visit it a lot."]],
+ prod_B:[["happy","A boxing-glove keyring. I bought two."],["flustered","…the other one's with me. That's all. It doesn't mean anything."]],
+ pailin:[["happy","A pen. By my calculation you lose two pens a month on average."],["flustered","This one has a lanyard… not because I worry. It's about efficiency."]]};
+function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().reverse().filter(T=>(L.gtiers||{})[T[0]]).map(T=>T[1]),walk=W.filter(id=>L.walk[id]).length,own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length;
+  const recap=[`🎁 Gift rounds at the school: ${L.runs||0} rounds · best score ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 Best hard-mode score ${L.hb.toLocaleString()}`]:[]),
+    `🎅 Fake Santa round-up nights: ${L.gruns||0} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`,`🦌 Fake reindeer caught: ${L.tumC||0} times`,`🌃 Walked the lights with ${walk} fighters in camp`,`🃏 Christmas cards: ${own} more`];
+  const S=[XN("The night of 25 December. The lights around camp blink slowly, and Kru Daeng calls everyone to sit around the table in the yard.","camp_night"),
+   XC("This year our camp played Santa for a whole month. I wrote it all down. Listen."),{n:"nar",t:recap.join("\n")},
+   XC("…I've never seen a camp work this hard for something that pays nothing. But it was worth it."),
+   XN("Then the girls, one by one, bring out the boxes they'd hidden under the table.")];
+  for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});}
+  if(G.gh&&G.gh.on){S.push(XN("A cool wind passes the banana grove. A whole bunch of bananas sits at the end of the table, and nobody saw who put it there."));
+    if(G.gh.shrine)S.push(XNPC("Nang Tani","Mine needs no wrapping… happy whatever-day-it-is to you all.","tani_xmas"));}
+  S.push(XC("And mine… (pulls an old Santa hat from his shirt) I sewed the camp's name on the back. Next year, you wear it instead of me."),
+   {choice:[{t:"Thank you, everyone. Let's be Santas together again next year.",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","That's a promise! Whoever breaks it wears Kru Daeng's beard!")]},
+    {t:"(Hug the presents tight) …I don't know what to say.",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","You don't have to say anything~ your face says it all.")]},
+    {t:"Wait, I haven't got presents for anyone!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","You don't need to… you've given us plenty this year.")]}]},
+   XN("The holly frangipani everyone decorated together stands in the middle of the camp from that night on."),
+   XN(`🎄 New camp decor: “${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · closeness +3 with everyone who brought a present`));
+  return S;}
+function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
+  if(first){L.fin=1;xUnlockDec(XFIN_DEC[0],XFIN_DEC[1]);for(const id of xmasWalkers(G))if(XFIN_GIFT[id]&&G.F[id])add(G,id,"bond",3);save();}
+  UI.modal=null;playScene(xmasFinale(G),()=>{xopenHub();},{bg:"camp_night",look:"xmas"});}
+Object.assign(ACT,{xfinale:()=>xmasFinaleGo()});
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xmas"&&xmasOf(G))return xmasHubHTML(m);}catch(e){console.error("xmas hub",e);}return _l(m);};}
 
 /* ---------- v1.91.29x (Man, 3 Dec 2026): the Christmas joy gauge, Tum/Tuy by letter, the manager's Santa hat, a Christmas camp-card theme ---------- */
@@ -18327,7 +18564,7 @@ function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.
 function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
   return `<div class="xhgauge"><div class="xhgh"><b>🎄 Christmas Joy</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
    <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} pts: ${T.t}${p>=T.at?" (collected)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
-   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · earn points by handing out presents, rounding up fake Santas and catching fake reindeer (letters from Auntie Taew)</p>
+   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · ${L.fin?"":"Full gauge: the night of the 25th + presents from everyone · "} Earn points from gifts, the Santa round-up and catching the fake reindeer (Aunt Taew's letters)</p>
    ${pick?`<button class="btn gold" data-act="xsrpick">🎁 Pick a Christmas SR card (${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 Pick your Best Camp card</button>`:""}</div>`;}
 /* the last step: the player picks one Christmas SR they do not own yet */
 function xsrPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&CARDS[k].r==="SR"&&cardOpen(G,k)&&!(G.cards||{})[k]);
@@ -18345,7 +18582,23 @@ function xtumMail(G){const L=xmasOf(G);if(!L||!xtumReady(G))return;if((G.mail||[
   L.tmail=t;const T=xthief(L),tuy=T===XTUY;
   addMail(G,{kind:"event",ev:"xtum",from:"Auntie Taew, som tam stall by the temple",title:tuy?"Tuy's in a reindeer suit too!":"A fake reindeer is stealing presents!",
     body:tuy?"Manager dear, Tum's agreed to wash dishes, but his little brother Tuy in the red mask is sneaking round the camp in a reindeer suit too, with a sack even bigger than his brother's. Send the kids to catch him. I saw him circling the back fence today":"Manager dear, it's Tum the krathong-coin thief again. This year he's in a red-nosed reindeer suit dragging off a sack of the villagers' presents. I heard his bells out behind your camp. Send the kids to catch him, would you? Get the presents back and I'll treat everyone to moo kratha"});}
-{const _f=thiefFix;thiefFix=function(G){_f(G);try{xtumMail(G);}catch(e){console.error("xtum mail",e);}};}
+/* v1.91.326 (Man: "a letter that reminds the player what is still waiting in the event and what it gives; the button goes to the overview") —
+   at most one a real day, the old reminder is taken away when a new one comes, Tum keeps his own letter */
+function xremList(G){const L=xmasOf(G),td=todayStr(),R=[];if(!L||!xmasOn()||!L.runs)return R;
+  if(xmasReady(G))R.push("🎁 Today's first gift round · fills the joy gauge");
+  {const T=XMAS_TIERS[L.tier||0];if(T)R.push(`🎁 Reach ${T.min} points · gives ✦${T.dust}${XT_REW[L.tier||0]?" · "+XT_REW[L.tier||0]:""}`);}
+  if(xgangOpen()&&!(L.grun&&!L.grun.done)){const left=XG_TIERS.slice().reverse().filter(T=>!(L.gtiers||{})[T[0]]);if(left.length)R.push(`🎅 Fake Santa round-up · ${left.map(T=>`Medal: ${T[1]} ${T[2]}+ gives ✦${T[3]}${T[4]?" ฿"+T[4].toLocaleString():""}`).join(" · ")}`);}
+  else if(L.grun&&!L.grun.done)R.push(`🎅 Fake Santa round-up · unfinished, fight ${L.grun.k+1}/9`);
+  if((L.tier||0)>=1){const W=xmasWalkers(G).filter(id=>L.dress?!L.walk[id]:!xmasDressed(id)&&(L.wd||{})[id]!==td);if(W.length)R.push(`🌃 Walk the lights with ${W.map(id=>G.F[id].name).join(" · ")}${L.dress?" · closeness up + ✦":" · 3 days earns her Christmas outfit"}`);}
+  if(xhOn(G)){const nx=XH_DEC.find(([n,s2,k])=>!decorOwned(G,s2,k));if(nx)R.push(`🔥 Gift hand-out hard mode ${nx[0].toLocaleString()}+ · earns the camp decor “${xhName(nx)}” (not sold in the shop)`);}
+  if((G.xmasFree||0)>0)R.push(`🎰 Free Christmas machine pulls: ${G.xmasFree} times`);
+  return R;}
+function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs)return;const td=todayStr();if(L.remD===td)return;const R=xremList(G);L.remD=td;if(!R.length)return;
+  G.mail=(G.mail||[]).filter(m=>m.ev!=="xrem");
+  addMail(G,{kind:"event",ev:"xrem",from:"Teacher Nuch · Ban Doi Hom School",title:"The Christmas event is still waiting for you today",body:"Hello, manager! Today there are still "+R.length+" things you can still do.\n\n"+R.map(x=>"• "+x).join("\n")+"\n\nThe children send their thanks to Sirichai camp."});}
+{const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 Go to the Christmas page</button>`;return _a(m);};}
+ACT.xremgo=()=>{const m=(G.mail||[]).find(x=>x.ev==="xrem");if(m){m.read=true;m.done=true;}xopenHub();};
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xtumMail(G);xremMail(G);}catch(e){console.error("xtum mail",e);}};}
 {const _e=evSettle;evSettle=function(m){if(m&&!m.done&&m.kind==="event"&&m.ev==="xtum"&&!xtumReady(G))m.done=true;return _e(m);};}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xtum"){const L=xmasOf(G);return m.done||!L||!xtumReady(G)?`<p class="meta center">Reindeer caught · Christmas joy added to the gauge</p>`:`<button class="btn primary" data-act="xtumopen">🦌 Go catch ${xthief(L).name.split(" ")[0]}</button><p class="meta center">2-round fight, no injuries · Win: Christmas joy +60 (lose: +20)</p>`;}return _a(m);};}
 /* the manager's Santa hat (chibi) and the Christmas camp-card theme */
@@ -18370,7 +18623,7 @@ function xsnowSync(){try{let el=document.getElementById("xsnow");const rm=typeof
   for(let i=0;i<26;i++){const x=(i*37+11)%100,d=9+(i*7)%9,dl=-((i*13)%17),z=2+(i*5)%4,o=(.3+(i%4)*.12).toFixed(2);
     s+=`<i style="left:${x}%;width:${z}px;height:${z}px;opacity:${o};animation-duration:${d}s,${(d/3).toFixed(1)}s;animation-delay:${dl}s,${dl}s"></i>`;}
   el.innerHTML=s;document.body.appendChild(el);}catch(e){}}
-{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xtumMail(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
+{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xtumMail(G);xremMail(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
 const xopenHub=()=>{if(!xmasOf(G))xmasRedeem();const m=(G.mail||[]).find(x=>x.ev==="xmas");if(m){UI.modal={type:"letter",id:m.id};render();save();}};
 Object.assign(ACT,{xpopgo:()=>{G.flags.xpop=1;UI.modal=null;xopenHub();},xpopbox:()=>{G.flags.xpop=1;UI.modal=null;if(!xmasOf(G))xmasRedeem();ACT.gopen({v:"xmas"});},xhome:()=>xopenHub(),xpopshow:()=>{UI.modal={type:"xpop"};render();}});
 {const _cm=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="xpop"&&G){G.flags=G.flags||{};G.flags.xpop=1;}return _cm.apply(this,arguments);};}
@@ -18412,6 +18665,13 @@ const XDEC={tree:{xfir:{name:"Santa Christmas Tree",r:"SR",price:38000,art:1},xb
  track:{xsanta:{name:"Santa Track",r:"R",price:20000,art:1},xever:{name:"Evergreen Track",r:"R",price:20000,art:1},xcandy:{name:"Candy Cane Track",r:"R",price:20000,art:1},xstar:{name:"Starlight Track",r:"SR",price:28000,art:1}},
  bags:{xsanta:{name:"Santa Bag",r:"R",price:12000,art:1},xever:{name:"Evergreen Bag",r:"R",price:12000,art:1},xcandy:{name:"Candy Cane Bag",r:"R",price:12000,art:1},xstar:{name:"Starlight Bag",r:"R",price:16000,art:1}}};
 for(const [slot,O] of Object.entries(XDEC))for(const [k,v] of Object.entries(O))CAMP_DECOR[slot].items[k]={...v,shop:1,xm:1};
+/* v1.91.326 (Man: "is there enough camp decor in the event?") — the round-up medals and the joy-gauge finale give decor too; those pieces leave the shop */
+const XG_MED_DEC={bronze:["bags","xever"],silver:["track","xever"],gold:["ring","xever"]},XFIN_DEC=["tree","xholly"];
+for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Fake Santa round-up medal: ${{bronze:"Bronze",silver:"Silver",gold:"Gold"}[m]}`;}
+{const D=CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]];D.shop=0;D.xq="Christmas night scene (full joy gauge)";}
+function xUnlockDec(slot,key){G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];if(G.decorUnlocks[slot].includes(key))return false;G.decorUnlocks[slot].push(key);return true;}
+/* v1.91.326: the starlight set (and the golden bells tree) leave the shop — they come only from the hard gift mode (XH_DEC) */
+for(const [n,slot,key] of XH_DEC){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Gift hard mode ${n.toLocaleString()}+ points`;D.r="SR";}
 /* colours count in the yearly camp beauty contest: santa red, evergreen green, candy cane white, starlight gold; the trees by what they look like */
 {const TC={xsanta:"red",xever:"green",xcandy:"white",xstar:"gold",xfir:"green",xbells:"gold",xholly:"white",xblossom:"pink"};
  for(const [slot,O] of Object.entries(XDEC))for(const k of Object.keys(O))DECOR_COL[slot]=Object.assign(DECOR_COL[slot]||{},{[k]:TC[k]});}
@@ -18432,7 +18692,7 @@ function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const w
 {const _xa=xpAdd;xpAdd=function(G,n){const L=xmasOf(G);if(L&&n){L.xw=L.xw||[];const w=xwk();if(!L.xw.includes(w))L.xw.push(w);}return _xa.apply(this,arguments);};}
 {const _xg=xpGaugeHTML;xpGaugeHTML=function(L){const h=_xg.apply(this,arguments);const c=xdecClaimable(G),got=L.xdec||0;
   const box=c?`<div class="xdec"><span class="xdec-ic">🎁</span><span><b>Decor of the week</b><small>${esc(CAMP_DECOR[c[0]].items[c[1]].name)} · free for playing the event this week</small></span><button class="btn sm gold" data-act="xdecget">Claim</button></div>`
-   :`<div class="xdec dim"><span class="xdec-ic">🎄</span><span><b>Decor of the week</b><small>${got?`Claimed ${got} so far · `:""} Play a Christmas activity once a week to get 1 free piece a week · the rest are sold on the decor page</small></span></div>`;
+   :`<p class="meta xdec-line">🎄 One free camp decor piece a week ${got?` · claimed: ${got} sold`:""} · come back next week for the next one</p>`;
   return h+box;};}
 ACT.xdecget=()=>{const L=xmasOf(G),c=xdecClaimable(G);if(!L||!c)return;const [slot,key]=c;L.xdec=(L.xdec||0)+1;G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];
   if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("level");render();toast(`Got “${CAMP_DECOR[slot].items[key].name}” — it's up in your camp now`);};
@@ -18505,6 +18765,33 @@ Object.assign(ACT,{gtnext:d=>{gtMark(d.v);try{save();}catch(e){}render();},
 if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint();});addEventListener("scroll",()=>{if(gtCur&&!gtPaint.again){gtPaint.again=2;requestAnimationFrame(()=>{gtPaint();gtPaint.again=0;});}},true);
   /* keys can't jump past a ringed button: only Enter on a "ต่อไป" step goes through */
   document.addEventListener("keydown",e=>{if(!gtCur)return;if(e.key==="Enter"&&gtCur.mode==="info"){e.preventDefault();e.stopImmediatePropagation();ACT.gtnext({v:gtCur.k});return;}if(e.key!=="Tab"){e.preventDefault();e.stopImmediatePropagation();}},true);}
+
+/* v1.91.326 (Man: 3 players were still on 1.91.289 / 1.91.317 — tabs left open for days never reload)
+   Ask version.json (no cache) on start, every 10 minutes and whenever the tab comes back into view.
+   On the title screen a newer version just loads; in a game a small bar offers "อัปเดตเลย" (the game saves first) — never in the middle of a fight or a scene. */
+const UPD={newer:null,last:0,tried:false};
+function verNum(v){return String(v||"").split(".").map(x=>parseInt(x,10)||0);}
+function verGT(a,b){const A=verNum(a),B=verNum(b);for(let i=0;i<Math.max(A.length,B.length);i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x>y;}return false;}
+function updBusy(){return !!(UI.fight||UI.scene||UI.montage||UI.ending||UI.creator||(typeof gtCur!=="undefined"&&gtCur));}
+function updGo(){try{if(typeof G!=="undefined"&&G&&typeof save==="function")save();}catch(e){}
+  try{sessionStorage.setItem("mtm_upd_try",UPD.newer||"1");}catch(e){}
+  const done=()=>location.reload();
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.update().catch(()=>{})))).finally(done);else done();}catch(e){done();}}
+function updCheck(force){if(location.protocol!=="https:")return;const now=Date.now();if(!force&&now-UPD.last<60000)return;UPD.last=now;
+  fetch("version.json?t="+now,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||!verGT(j.v,VERSION))return;
+    let tried="";try{tried=sessionStorage.getItem("mtm_upd_try")||"";}catch(e){}
+    if(tried===j.v)return; /* already reloaded once for this version this session: the server copy is still catching up */
+    UPD.newer=j.v;
+    if(UI.title&&!(typeof G!=="undefined"&&G)&&!updBusy()){updGo();return;}
+    if(typeof render==="function")render();}).catch(()=>{});}
+function updBarHTML(){if(!UPD.newer||updBusy()||!(typeof G!=="undefined"&&G))return "";
+  return `<div class="updbar px" role="status"><span>New version ${esc(UPD.newer)}</span><button class="btn sm primary" data-act="updgo">Update now</button><button class="xbtn" data-act="updlater" aria-label="Later">✕</button></div>`;}
+Object.assign(ACT,{updgo:()=>updGo(),updlater:()=>{UPD.newer=null;render();}});
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{document.querySelectorAll(".updbar").forEach(e=>e.remove());const h=updBarHTML();if(h)document.body.insertAdjacentHTML("beforeend",h);}catch(e){}return r;};}
+if(typeof window!=="undefined"){setTimeout(()=>updCheck(true),4000);setInterval(()=>updCheck(true),600000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updCheck(false);});}
+/* v1.91.326: the name under the pixel self follows what's typed */
+if(typeof document!=="undefined")document.addEventListener("input",e=>{if(e.target&&e.target.id==="pname"){const t=document.querySelector(".crh-tag");if(t)t.textContent=e.target.value.trim()||e.target.placeholder;}});
 
 // ================= MUAY THAI MOE — pixel emoji (v1.91.144, Man: "every icon in the game in pixel style") =================
 // Any emoji in text on screen is swapped for a 10x10 pixel icon as it appears (screens, scenes, toasts, letters, both languages).

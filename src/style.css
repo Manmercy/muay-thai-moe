@@ -3624,3 +3624,52 @@ html.vnopen #xsnow{display:none}
 .gt-box img{width:46px;height:46px;object-fit:cover;border-radius:6px;grid-row:span 2}.gt-box p{margin:0;font-size:15px;line-height:1.5}
 .gt-ft{display:flex;align-items:center;justify-content:space-between;gap:8px}.gt-hint{font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.gt-ring{animation:none}}
+/* v1.91.326 update bar */
+.updbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:8500;display:flex;align-items:center;gap:10px;background:#1e1230;border:2px solid var(--gold);padding:8px 10px 8px 14px;font-size:14px;max-width:94vw}
+.updbar span,.updbar .btn{white-space:nowrap}.updbar .xbtn{position:static;transform:none;margin:0}
+/* v1.91.326 creator: classic portrait + small pixel self, then the clothing-category picker */
+.creator.v2.q .cr-in{grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px}
+.creator.v2.q .cr-foot{display:flex;gap:10px;align-items:center}.creator.v2.q .cr-foot .btn{height:auto}
+.creator.v2.q .cr-go{flex:1;font-size:17px;padding:12px 18px;animation:gtpulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.creator.v2.q .cr-go{animation:none}}
+.creator.v2.q .cr-gq{margin:0}
+.cr-morerow{display:flex;justify-content:center}
+.cq{display:flex;flex-direction:column;gap:6px;min-height:0}
+.cq-tabs.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0}
+.cq-tabs.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;min-height:54px;min-width:0}
+.cq-tabs i,.cq-tiles i{font-style:normal;line-height:1}.cq-tabs i .cqpx{width:30px;height:30px}.cq-tiles i .cqpx{width:42px;height:42px}.cqpx{display:block;image-rendering:pixelated}.cq-tabs i{font-size:20px}.cq-tabs span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cq{flex:1 1 auto}.cq-panel{flex:1 1 auto;overflow-y:auto;min-height:0;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.cq-tiles.seg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:0}
+.cq-tiles.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:8px 4px;min-width:0}
+.cq-tiles i{font-size:24px}.cq-tiles span{font-size:13px}
+.cq-sub{font-size:13px;opacity:.85}
+.cq-sw.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:380px}.cq-sw.sw button{width:auto;height:auto;aspect-ratio:1}
+.cq-tiles.seg button:not(:has(i)){min-height:44px}
+@media (min-width:900px){.creator.v2.q .cr-in{max-width:760px}}
+/* category tabs read as "where you are", choices as "what you picked": tabs get a gold underline, tiles keep the red fill */
+.cq-tabs.seg button[aria-pressed="true"]{background:rgba(242,193,78,.14);box-shadow:inset 0 0 0 2px var(--gold),inset 0 -4px 0 var(--gold);color:var(--gold)}
+/* v1.91.326 gift game: prizes per step, and what this round gave */
+.xmg-tiers{display:grid;gap:6px;margin:8px 0 12px;text-align:left}
+.xmg-tiers>div{display:grid;gap:2px;padding:6px 10px;border:2px solid rgba(242,193,78,.35);background:rgba(0,0,0,.18)}
+.xmg-tiers b{color:var(--gold);font-size:14px}.xmg-tiers span{font-size:13px}.xmg-tiers .got{opacity:.6;border-color:rgba(255,255,255,.15)}
+.xmg-rew{margin:8px 0 12px;padding:8px 12px;border:2px solid var(--gold);background:rgba(242,193,78,.12);text-align:left;display:grid;gap:3px}
+.xmg-rew>b{color:var(--gold)}.xmg-rew small{opacity:.8;margin-top:4px}
+.pcard .pthumb{position:relative}.pcard .pthumb .nlk{position:absolute;top:6px;right:6px;width:12px;height:12px;margin:0}
+.xwdp{margin:0 0 8px;padding:6px 10px;border:2px solid rgba(242,193,78,.45);background:rgba(242,193,78,.1);font-size:13px}
+/* v1.91.326 Christmas hub: one list of what can be done today */
+.xtoday{padding:10px 12px;display:grid;gap:6px}.xtoday h3{margin:0 0 2px;color:var(--gold);font-size:16px}
+.xtd{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px 8px 8px;background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08)}
+.xtd.todo{border-color:rgba(242,193,78,.35);background:rgba(242,193,78,.06)}
+.xtd.done{opacity:.5}.xtd.lock{opacity:.6}
+.xtd>.tdot2{position:absolute;top:-4px;left:-4px;margin:0;width:10px;height:10px}
+.xtd-ic{font-size:20px;text-align:center}.xtd-b{display:grid;gap:2px;min-width:0}.xtd-b b{font-size:14px}.xtd-b small{font-size:12px;opacity:.85;line-height:1.35}
+.xtd .btn{white-space:nowrap;padding:8px 12px;font-size:13px}
+.xnew{font-style:normal;font-size:11px;background:var(--red);color:#fff;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.xtd-sep{font-size:12px;opacity:.6;margin:4px 0 0}
+.xtd .xmeds{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}.xtd .xmeds small{font-size:10px;margin-right:4px}
+.xhdone{padding:8px 12px;font-size:13px}
+.xmg-hs{display:grid;gap:2px;margin:6px 0 12px;text-align:left;font-size:13px}.xmg-hs>b{color:var(--gold)}
+.xmg-hs>div{display:grid;grid-template-columns:24px 1fr auto;gap:6px}.xmg-hs>div.now{color:var(--gold)}
+.xmg-hard h2{color:#ff8a4a}
+.letter p{white-space:pre-line}
+.xdec-line{margin:-4px 0 0;padding:0 4px;font-size:12px}

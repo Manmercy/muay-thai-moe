@@ -767,5 +767,53 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
 
 /* Man (3 Dec 2026): Tani's card always sits last in the People tab, even if a later module adds people — this wrapper goes on after every file has loaded */
 setTimeout(()=>{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const m=h.match(/<div class="pcard ghcard">[\s\S]*?<\/div>[\s\S]*?<\/div>/);if(!m)return h;const rest=h.slice(0,m.index)+h.slice(m.index+m[0].length);return rest+m[0];}catch(e){return h;}};},0);
-try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* ---------- v1.91.326 (Man: "he keeps coming back to challenge Nang Tani, and the player gets to control her") ----------
+   หมอผีเปลี่ยน turns up on his own every couple of months to duel Tani at the banana grove. The player stands in her corner and
+   calls her moves (always — no closeness needed), or watches from behind a post. Low stakes: he drops his fee when he loses,
+   nobody gets a fever when he wins. Art: npc_morphi{,_confident,_scared}, morphi_sheet, morphi_water / morphi_rice specials. */
+QK.morphi={fst:"pressure",name:MP,sprite:"morphi",lvl:.2,tilt:{punch:1.5,elbow:1.5,power:1,iq:1,kick:-1,foot:-1.5},color:"#3b3f8f",grp:"ghost"};
+GSK.morphi=[{id:"g_mp_water",name:"Seven-Temple Holy Water",k:"atk",w:"punch"},{id:"g_mp_rice",name:"Blessed Rice Barrage",k:"atk",w:"elbow"},{id:"g_mp_chant",name:"Ghost-Warding Chant",k:"def"}];
+GH_NAME.morphi=MP;TIER.mpduel={...TIER.dream,name:"Mor Phi Plian's Challenge"};TIER_BG.mpduel="bg_camp_night.webp";GH_SOUND.morphi="Jingle… jingle…";
+const MPS=(t,e)=>({n:"npc",who:MP,img:e?"morphi_"+e:"morphi",t});
+const MP_AGAIN=[
+ [N("Buddhist holy-day night. The bells ring at the gate again: Mor Phi Plian is back, with a new, bigger bowl of holy water."),MPS("I've trained under a master at Khao Yai. This time you're done for!","confident"),{tani:["You again… I was just about to sleep.","neutral"]}],
+ [N("1 am. Grains of rice tap against your window. Tik, tik, tik."),MPS("Wake up, manager! I'm here to challenge Nang Tani again. Tell her to come out!","confident"),{tani:["That exorcist again. Doesn't he have any other work?","angry_smile"]}],
+ [N("After training, Mor Phi Plian has been squatting by the banana grove since dusk, two hands of bananas beside him."),MPS("These aren't an offering! I brought them as bait… er, as a greeting. Tonight, another round!","confident"),{tani:["…I'm keeping the bananas. As for you, get in the ring.","smile"]}],
+ [N("The rain has just stopped. Mor Phi Plian wades through the mud into camp, in two sandals of different colours."),MPS("Don't look at my feet! I lost both of my old sandals running from you. Tonight I'm taking them back!","confident"),{tani:["Hee hee, your sandals are hanging up on that banana tree. Beat me and you can fetch them.","angry_smile"]}]];
+const MP_SHRINE=[N("Mor Phi Plian stands before the shrine with palms pressed together for a long time, then slowly rolls up his sleeves."),MPS("A new shrine deserves a test. Let's see how strong this camp's guardian really is.","confident"),{tani:["If you came to visit my shrine, pay respects and go home. Why roll up your sleeves?","smile"]}];
+const MP_LOSE=["My bowl ran dry! Doesn't count! Next time I'm bringing a whole water jar!","Wait! My rice got damp, it rained today. Doesn't count!","What ghost kicks harder than a boxer?! I'll go and regroup first.","I yield… but only for tonight!"];
+const MP_FLEE=["Mor Phi Plian grabs his bowl and flees the camp, leaving yet another sandal behind.","Mor Phi Plian runs so fast his sash falls off. He comes back for it, then keeps running.","The jingle of his amulets fades further and further away, until it's gone."];
+const MP_TWIN=["Hee hee… his holy water is nice and cool. I like it.","You call timing better than I thought. Stand in my corner again next time.","He'll be back, I know it… good. I was getting bored."];
+const MP_WIN=["See?! My magic is the real thing! Tomorrow the whole market will hear about it.","Ha! So that's all a banana ghost has! …Don't look at me like that."];
+const MP_TLOSE=["I was just sleepy! Tomorrow night I'll be far stronger.","…Don't tell anyone I lost to a man with a topknot.","Next time I'm serious. And you, shout louder."];
+const ghMpDue=G=>{const S=ghSt(G);if(!S.on||S.pendShrine||S.sulk===1)return false;const w=gameWeek(G);if(w-(S.wakeAbs||0)<4)return false;return w-(S.mpdW??-99)>=(S.mpd?9:0);};
+function ghMp(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=>ovr(b.a)-ovr(a.a)),ref=R[0];if(!ref){done();return;}
+  const n=S.mpd=(S.mpd||0)+1;S.mpdW=gameWeek(G);save();const W={live:1};
+  const tl=([t,m])=>TN(t,m),open=n===1?[N("11 pm. Amulets jingle at the camp gate. A man with a white-streaked topknot stands under the streetlight, holding a bowl of holy water."),
+     MPS("This is Sirichai camp? I am Mor Phi Plian. Word is a banana-grove ghost goes about scaring the kids here.","confident"),
+     S.mp?MPS("Last time I only slipped a little. I still haven't got my left sandal back. Tonight I've come for my honour.","confident"):MPS("Tonight I'll exorcise it for free. No fee… just a good story to tell at the market.","confident"),
+     N("Every leaf in the grove sways at once, though there's no wind."),TN("Who's shouting at my banana grove in the dead of night?","angry"),
+     MPS("So you show yourself! Nang Tani, I challenge you, one on one. Whoever loses leaves this camp.","confident"),
+     TN("Hmph… fine. You there, stand in my corner and shout the timing. I've never fought a living man before.","angry_smile")]
+   :(S.shrine&&n%2===0?MP_SHRINE:MP_AGAIN[(n-2)%MP_AGAIN.length]).map(x=>x.tani?tl(x.tani):x);
+  const intro=[...open,N(`🔔 Mor Phi Plian's challenge no. ${n} · Nang Tani has won ${S.mpW||0} times`),
+   {choice:[{t:"Stand in Nang Tani's corner and call her moves (control Nang Tani)",fx:()=>{W.live=1;}},
+     {t:"Watch from a distance (auto result)",fx:()=>{W.live=0;},then:[N("You watch from behind a post. For a long while there's nothing but splashing water and slapping banana bark…")]}]}];
+  const qid=ghFoe(G,"morphi",ref),o=G.F[qid],m0=S.merit,d=Math.min(.6,.12*(n-1))-(m0<25?1.2:m0<45?.5:m0>=70?-.5:0); /* he is no ghost: camp merit does not feed him */for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=MP;
+  let a=null;const clean=()=>{delete G.F[qid];if(a)delete G.F[a];};
+  const end=win=>{clean();const S2=ghSt(G);if(win){S2.mpW=(S2.mpW||0)+1;G.cash+=1000;S2.tb=clamp((S2.tb||0)+3,0,ghCap(G));S2.merit=clamp(S2.merit+1,0,GH_MAX);}save();
+    const steps=win?[MPS(pk(MP_LOSE),"scared"),N(pk(MP_FLEE)),TN(pk(MP_TWIN),"smile"),
+        ...(S2.mpW===3?[MPS("…Fine, I admit it. You're the strongest guardian spirit I've ever met. But I'll keep coming back until I win!","confident"),TN("Then I'll wait… and don't forget to bring bananas.","shy")]:[]),
+        N("💚 Closeness with Nang Tani +3 · 🪷 Camp merit +1 · You pick up the ฿1,000 he dropped")]
+      :[MPS(pk(MP_WIN),"confident"),N("Mor Phi Plian strides out of camp like a champion… and trips over a banana root, face-first, right at the gate."),TN(pk(MP_TLOSE),"angry"),
+        N("Nobody's hurt, nobody catches a fever. Only Nang Tani, who sulks all night.")];
+    ghPlay(steps,done,{bg:"night",look:"casual"});};
+  const go=()=>{a=ghAlly(G,ref);
+    if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x6f0e)+gameWeek(G)*23,2);end(dmWinFrom(F)==="A");return;}
+    const bk={id:"bmp"+gameWeek(G),a,b:qid,week:G.week,tier:"mpduel",rounds:2,ev:1,dream:1,ctrl:true,waiDone:true,bg:"bg_camp_night.webp"};ghCtrlToast(bk);
+    openFight2(bk,()=>{const F=LASTF;end(!!(F&&F.result&&F.result.win==="A"));});};
+  ghPlay(intro,go,{bg:"night",look:"casual"});}
+{const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);
+  if(ghMpDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP&&(!S.mpd||rng()<.6)){S.lastAny=gameWeek(G);ghMp(done);return true;}}}catch(e){console.error("morphi",e);}return false;};}
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

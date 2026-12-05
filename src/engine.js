@@ -985,6 +985,7 @@ function decorUnlockReason(G,slot,key){const D=CAMP_DECOR[slot]&&CAMP_DECOR[slot
  if(D.honors&&(G.honors||[]).length<D.honors)need.push("สะสมเกียรติยศ "+D.honors+" รายการ (มี "+(G.honors||[]).length+")");
  if(D.titles&&(G.honors||[]).filter(h=>h.kind==="province").length<D.titles)need.push("คว้าแชมป์จังหวัด "+D.titles+" ครั้ง");
  if(D.beauty&&(G.beautyWins||0)<D.beauty)need.push("ชนะเลิศประกวดค่ายสวยประจำปี");
+ if(D.xq)need.push(D.xq);
  if(D.bossWins&&(G.goldHelmetWins||0)<D.bossWins)need.push("ชนะเสี่ยหมวกทองคำ "+D.bossWins+" ครั้ง (มี "+(G.goldHelmetWins||0)+")");
  return need.join(" · ");}
 function decorUnlocked(G,slot,key){return !!(CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key])&&!decorUnlockReason(G,slot,key);}

@@ -767,5 +767,53 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
 
 /* Man (3 Dec 2026): Tani's card always sits last in the People tab, even if a later module adds people — this wrapper goes on after every file has loaded */
 setTimeout(()=>{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const m=h.match(/<div class="pcard ghcard">[\s\S]*?<\/div>[\s\S]*?<\/div>/);if(!m)return h;const rest=h.slice(0,m.index)+h.slice(m.index+m[0].length);return rest+m[0];}catch(e){return h;}};},0);
-try{window.GHX={ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* ---------- v1.91.326 (Man: "he keeps coming back to challenge Nang Tani, and the player gets to control her") ----------
+   หมอผีเปลี่ยน turns up on his own every couple of months to duel Tani at the banana grove. The player stands in her corner and
+   calls her moves (always — no closeness needed), or watches from behind a post. Low stakes: he drops his fee when he loses,
+   nobody gets a fever when he wins. Art: npc_morphi{,_confident,_scared}, morphi_sheet, morphi_water / morphi_rice specials. */
+QK.morphi={fst:"pressure",name:MP,sprite:"morphi",lvl:.2,tilt:{punch:1.5,elbow:1.5,power:1,iq:1,kick:-1,foot:-1.5},color:"#3b3f8f",grp:"ghost"};
+GSK.morphi=[{id:"g_mp_water",name:"ประพรมน้ำมนต์เจ็ดวัด",k:"atk",w:"punch"},{id:"g_mp_rice",name:"ซัดข้าวสารเสก",k:"atk",w:"elbow"},{id:"g_mp_chant",name:"ท่องคาถากันผี",k:"def"}];
+GH_NAME.morphi=MP;TIER.mpduel={...TIER.dream,name:"หมอผีเปลี่ยนท้าดวล"};TIER_BG.mpduel="bg_camp_night.webp";GH_SOUND.morphi="กรุ๊งกริ๊ง… กรุ๊งกริ๊ง…";
+const MPS=(t,e)=>({n:"npc",who:MP,img:e?"morphi_"+e:"morphi",t});
+const MP_AGAIN=[
+ [N("คืนวันพระ เสียงกระดิ่งดังมาจากหน้าค่ายอีกแล้ว หมอผีเปลี่ยนกลับมาพร้อมขันน้ำมนต์ใบใหม่ที่ใหญ่กว่าเดิม"),MPS("ข้าไปเรียนวิชาเพิ่มมาจากอาจารย์ที่เขาใหญ่ คราวนี้เจ้าไม่รอดแน่!","confident"),{tani:["เจ้าอีกแล้วรึ… ข้ากำลังจะนอนพอดี","neutral"]}],
+ [N("ตีหนึ่ง มีข้าวสารเม็ดเล็ก ๆ ปลิวมากระทบหน้าต่างห้องคุณ ก๊อก ๆ ๆ"),MPS("ตื่น! ผู้จัดการ ข้ามาท้านางตานีอีกรอบ ไปบอกให้นางออกมาที","confident"),{tani:["หมอผีคนนั้นอีกแล้ว ไม่มีงานอื่นทำหรือไง","angry_smile"]}],
+ [N("หลังเลิกซ้อม หมอผีเปลี่ยนนั่งยอง ๆ รออยู่ข้างกอกล้วยตั้งแต่หัวค่ำ มีกล้วยหอมวางอยู่สองหวี"),MPS("นี่ไม่ใช่ของเซ่นนะ! ข้าเอามาล่อ… เอ้ย เอามาทักทาย คืนนี้มาดวลกันอีกยก","confident"),{tani:["…กล้วยหอมข้าเก็บไว้นะ ส่วนเจ้า ขึ้นเวทีมา","smile"]}],
+ [N("ฝนเพิ่งหยุด หมอผีเปลี่ยนเดินลุยโคลนเข้ามาในค่าย ใส่รองเท้าแตะคนละสีกัน"),MPS("ไม่ต้องมองเท้าข้า! รองเท้าคู่เดิมหายไปตอนหนีเจ้าทั้งคู่แล้ว คืนนี้ข้ามาเอาคืน!","confident"),{tani:["ฮิ ๆ รองเท้าเจ้าข้าแขวนไว้บนต้นกล้วยนู่น เอาชนะข้าได้ก็ไปเก็บเอง","angry_smile"]}]];
+const MP_SHRINE=[N("หมอผีเปลี่ยนยืนพนมมือหน้าศาลอยู่นาน แล้วค่อย ๆ ถลกแขนเสื้อขึ้น"),MPS("มีศาลแล้วก็ต้องมีบททดสอบ ข้าขอลองของหน่อย ว่าเจ้าที่ค่ายนี้แน่แค่ไหน","confident"),{tani:["มาเยี่ยมศาลก็ไหว้แล้วกลับไปสิ ทำไมต้องถลกแขนเสื้อ","smile"]}];
+const MP_LOSE=["น้ำมนต์ข้าหมดขันแล้ว! ไม่นับ ๆ คราวหน้าข้าจะขนมาทั้งโอ่ง!","เดี๋ยว! ข้าวสารข้าชื้น วันนี้ฝนตก ไม่นับ!","ผีอะไรเตะแรงกว่านักมวยตู้… ข้าขอกลับไปตั้งหลักก่อน","ข้ายอมก็ได้… แต่แค่คืนนี้นะ!"];
+const MP_FLEE=["หมอผีเปลี่ยนคว้าขันวิ่งออกจากค่าย ทิ้งรองเท้าแตะไว้อีกข้างหนึ่ง","หมอผีเปลี่ยนวิ่งหนีจนผ้าขาวม้าหลุด ต้องย้อนกลับมาเก็บ แล้ววิ่งต่อ","เสียงกระดิ่งเครื่องรางดังกรุ๊งกริ๊งไกลออกไปเรื่อย ๆ จนเงียบ"];
+const MP_TWIN=["ฮิ ๆ ๆ น้ำมนต์ของเขาเย็นดีนะ ข้าชอบ","เจ้าบอกจังหวะดีกว่าที่คิด คราวหน้ามายืนมุมข้าอีกนะ","เขาจะกลับมาอีกแน่ ข้ารู้ …ก็ดี ข้าเบื่ออยู่พอดี"];
+const MP_WIN=["เห็นไหม! วิชาข้าของจริง! พรุ่งนี้ข้าจะไปเล่าที่ตลาดให้ทั่ว","ฮ่า ๆ ผีกอกล้วยก็แค่นี้! …อย่าเพิ่งมองข้าแบบนั้นสิ"];
+const MP_TLOSE=["ข้าแค่ง่วง! คืนพรุ่งนี้ข้าแรงกว่านี้เยอะ","…อย่าบอกใครนะว่าข้าแพ้คนผูกจุก","ครั้งหน้าข้าเอาจริง เจ้าก็ตะโกนให้ดังกว่านี้ด้วย"];
+const ghMpDue=G=>{const S=ghSt(G);if(!S.on||S.pendShrine||S.sulk===1)return false;const w=gameWeek(G);if(w-(S.wakeAbs||0)<4)return false;return w-(S.mpdW??-99)>=(S.mpd?9:0);};
+function ghMp(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=>ovr(b.a)-ovr(a.a)),ref=R[0];if(!ref){done();return;}
+  const n=S.mpd=(S.mpd||0)+1;S.mpdW=gameWeek(G);save();const W={live:1};
+  const tl=([t,m])=>TN(t,m),open=n===1?[N("ห้าทุ่ม มีเสียงกรุ๊งกริ๊งของเครื่องรางดังมาจากหน้าค่าย ชายผมจุกแซมขาวยืนถือขันน้ำมนต์อยู่ใต้แสงไฟถนน"),
+     MPS("ค่ายศิริชัยใช่ไหม ข้าคือหมอผีเปลี่ยน ได้ข่าวว่ามีผีกอกล้วยตนหนึ่งเที่ยวหลอกเด็กในค่ายนี้","confident"),
+     S.mp?MPS("คราวก่อนข้าพลาดไปนิดเดียว รองเท้าข้างซ้ายข้ายังไม่ได้คืนเลย คืนนี้ข้ามาเอาศักดิ์ศรีคืน","confident"):MPS("คืนนี้ข้ามาปราบให้ฟรี ไม่คิดค่าครู …เอาแค่ชื่อเสียงไปเล่าต่อที่ตลาดก็พอ","confident"),
+     N("ใบตองทั้งกอไหวพร้อมกันทั้งที่ไม่มีลม"),TN("ใครมายืนตะโกนหน้ากอกล้วยข้าตอนดึกดื่น","angry"),
+     MPS("ออกมาแล้วรึ! นางตานี ข้าท้าเจ้าดวลกันตัวต่อตัว ใครแพ้ต้องออกไปจากค่ายนี้","confident"),
+     TN("ฮึ… ได้ เจ้าคนตรงนั้น มายืนมุมข้า ตะโกนบอกจังหวะให้ที ข้าไม่เคยชกกับคนเป็น ๆ มาก่อน","angry_smile")]
+   :(S.shrine&&n%2===0?MP_SHRINE:MP_AGAIN[(n-2)%MP_AGAIN.length]).map(x=>x.tani?tl(x.tani):x);
+  const intro=[...open,N(`🔔 หมอผีเปลี่ยนท้าดวล ครั้งที่ ${n} · นางตานีชนะมาแล้ว ${S.mpW||0} ครั้ง`),
+   {choice:[{t:"ยืนมุมนางตานี บอกจังหวะให้นาง (คุมนางตานีชกเอง)",fx:()=>{W.live=1;}},
+     {t:"ยืนดูอยู่ห่าง ๆ (ผลออกเอง)",fx:()=>{W.live=0;},then:[N("คุณยืนดูอยู่หลังเสา ได้ยินเสียงน้ำกระเซ็นกับเสียงกาบกล้วยฟาดกันอยู่พักใหญ่…")]}]}];
+  const qid=ghFoe(G,"morphi",ref),o=G.F[qid],m0=S.merit,d=Math.min(.6,.12*(n-1))-(m0<25?1.2:m0<45?.5:m0>=70?-.5:0); /* he is no ghost: camp merit does not feed him */for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=MP;
+  let a=null;const clean=()=>{delete G.F[qid];if(a)delete G.F[a];};
+  const end=win=>{clean();const S2=ghSt(G);if(win){S2.mpW=(S2.mpW||0)+1;G.cash+=1000;S2.tb=clamp((S2.tb||0)+3,0,ghCap(G));S2.merit=clamp(S2.merit+1,0,GH_MAX);}save();
+    const steps=win?[MPS(pk(MP_LOSE),"scared"),N(pk(MP_FLEE)),TN(pk(MP_TWIN),"smile"),
+        ...(S2.mpW===3?[MPS("…ข้ายอมรับก็ได้ ว่าเจ้าเป็นเจ้าที่ที่เก่งที่สุดที่ข้าเคยเจอ แต่ข้าจะกลับมาอีกจนกว่าจะชนะ!","confident"),TN("งั้นข้าจะรอ …อย่าลืมเอากล้วยมาด้วยล่ะ","shy")]:[]),
+        N("💚 ความสนิทกับนางตานี +3 · 🪷 บุญค่าย +1 · เก็บเงินที่หมอผีทำตกไว้ได้ ฿1,000")]
+      :[MPS(pk(MP_WIN),"confident"),N("หมอผีเปลี่ยนเดินออกจากค่ายอย่างผู้ชนะ …แล้วสะดุดรากกล้วยล้มหน้าคะมำตรงประตู"),TN(pk(MP_TLOSE),"angry"),
+        N("ไม่มีใครเจ็บ ไม่มีใครไข้ขึ้น มีแค่นางตานีที่งอนไปทั้งคืน")];
+    ghPlay(steps,done,{bg:"night",look:"casual"});};
+  const go=()=>{a=ghAlly(G,ref);
+    if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x6f0e)+gameWeek(G)*23,2);end(dmWinFrom(F)==="A");return;}
+    const bk={id:"bmp"+gameWeek(G),a,b:qid,week:G.week,tier:"mpduel",rounds:2,ev:1,dream:1,ctrl:true,waiDone:true,bg:"bg_camp_night.webp"};ghCtrlToast(bk);
+    openFight2(bk,()=>{const F=LASTF;end(!!(F&&F.result&&F.result.win==="A"));});};
+  ghPlay(intro,go,{bg:"night",look:"casual"});}
+{const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);
+  if(ghMpDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP&&(!S.mpd||rng()<.6)){S.lastAny=gameWeek(G);ghMp(done);return true;}}}catch(e){console.error("morphi",e);}return false;};}
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();
