@@ -258,6 +258,10 @@ img.tagc{width:52px;height:52px;image-rendering:auto}
 .choices button{text-align:left;padding:12px 14px;border:0;background:rgba(242,193,78,.1);cursor:pointer;font-weight:700;font-size:16px;box-shadow:inset 0 0 0 3px var(--gold);color:var(--fg)}
 .choices button:hover{background:rgba(242,193,78,.25)}
 .vtap{position:absolute;inset:0;z-index:3;background:none;border:0;cursor:pointer}
+/* v1.91.336 (Man): tapping the dialogue box made it blink on phones — the browser's own tap highlight (grey on iPhone, blue on Android) flashed over the whole box. The scene has no use for it */
+.vn,.vn *{-webkit-tap-highlight-color:transparent}
+/* …and the same flash on every other button in the game (Man): off everywhere — buttons already have their own pressed look */
+html,html *{-webkit-tap-highlight-color:transparent}
 .vskip{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:6}
 
 /* ---------- fight ---------- */
@@ -11521,7 +11525,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.335";
+const VERSION="1.91.336";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -22774,7 +22778,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="5c6e538d54";
+var B="1b0718c822";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

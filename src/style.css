@@ -252,6 +252,10 @@ img.tagc{width:52px;height:52px;image-rendering:auto}
 .choices button{text-align:left;padding:12px 14px;border:0;background:rgba(242,193,78,.1);cursor:pointer;font-weight:700;font-size:16px;box-shadow:inset 0 0 0 3px var(--gold);color:var(--fg)}
 .choices button:hover{background:rgba(242,193,78,.25)}
 .vtap{position:absolute;inset:0;z-index:3;background:none;border:0;cursor:pointer}
+/* v1.91.336 (Man): tapping the dialogue box made it blink on phones — the browser's own tap highlight (grey on iPhone, blue on Android) flashed over the whole box. The scene has no use for it */
+.vn,.vn *{-webkit-tap-highlight-color:transparent}
+/* …and the same flash on every other button in the game (Man): off everywhere — buttons already have their own pressed look */
+html,html *{-webkit-tap-highlight-color:transparent}
 .vskip{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:6}
 
 /* ---------- fight ---------- */
