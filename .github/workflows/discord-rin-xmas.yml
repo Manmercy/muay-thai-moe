@@ -1,0 +1,23 @@
+name: Rin's Christmas reminders
+# Man (6 Dec 2026): Rin reminds players about the Christmas event every 3 days — 7, 10, 13, 16, 19, 22, 25 Dec at 12:07 Thai time,
+# tried again at 13:37 (GitHub sometimes skips a scheduled run; the script won't post twice). No @everyone.
+on:
+  schedule:
+    - cron: '7 5 7,10,13,16,19,22,25 12 *'
+    - cron: '37 6 7,10,13,16,19,22,25 12 *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Post today's reminder
+        env:
+          DISCORD_RIN: ${{ secrets.DISCORD_RIN }}
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+        run: node tools/discord-rin-xmas.js --send
