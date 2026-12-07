@@ -1231,12 +1231,15 @@ const CAMP_ACTIONS={
   fightnight:{name:"จัดไฟต์ไนท์ในค่าย ขายตั๋ว",desc:"ได้ ฿4,000 · ชื่อเสียง +1 · ล้า +6",cost:0,fac:["ring",1]},
   clinicday:{name:"วันฟื้นฟูที่คลินิก",desc:"ความล้า −15 · บาดเจ็บหายเร็วขึ้น 1 สัปดาห์",cost:1000,fac:["clinic",1]},
   mask:{name:"แจกหน้ากากกันฝุ่นให้ชาวบ้าน",desc:"ชื่อเสียง +1.5 · กำลังใจ +2 (ช่วงฝุ่น PM2.5 เท่านั้น)",cost:3000,yt:"pm25"},
+  /* v1.91.343 (Man): a camp teacher (ครูอ้อย, ครูใหญ่, a regional champion who joined) teaches the camp one wai khru posture — each teacher once a month */
+  ramfuk:{name:"ฝึกรำไหว้ครู",desc:"ครูในค่ายสอนท่ารำไหว้ครูใหม่ 1 ท่า · ทุกคนเลือกพกได้ · กำลังใจทุกคน +2",cost:0,lk:G=>typeof ramTeachLock==="function"?ramTeachLock(G):"ยังไม่มีครูสอนท่าใหม่"},
   waikhru:{name:"พิธีไหว้ครูที่ศาลพ่อแก่",desc:"กำลังใจทุกคน +8 · ความเชื่อใจ +2 · ชื่อเสียง +1",cost:3000,fac:["shrine",1]},
 };
 /* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
-const campActLocked=(G,a)=>a.w1&&(G.season||1)===1&&G.week<a.w1?`เปิดสัปดาห์ ${a.w1}`:a.yt&&!ytIn(G,a.yt)?"ช่วงฝุ่น PM2.5 เท่านั้น":a.rep&&G.rep<a.rep?`ชื่อเสียง ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` ระดับ ${a.fac[1]}`:""}`:"";
+const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):a.w1&&(G.season||1)===1&&G.week<a.w1?`เปิดสัปดาห์ ${a.w1}`:a.yt&&!ytIn(G,a.yt)?"ช่วงฝุ่น PM2.5 เท่านั้น":a.rep&&G.rep<a.rep?`ชื่อเสียง ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` ระดับ ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||G.cash<A.cost||campActLocked(G,A))return null;G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="ทุกคนได้พักหายใจ ความล้าลดลงนิดหน่อย";}
+  if(k==="ramfuk"){const t=typeof ramTeachDo==="function"?ramTeachDo(G):null;G.ramLastTeach=t;note=t?`${t.who}สอนท่า${RAM[t.k].name} · ค่ายได้ท่ารำใหม่ ทุกคนเลือกพกได้ · กำลังใจทุกคน +2`:"วันนี้ไม่มีครูว่างสอน";}
   if(k==="class"){G.cash+=1000;R.forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100));note="ได้เงินเพิ่ม ฿1,000 นักมวยเหนื่อยขึ้นนิดหน่อย";}
   if(k==="promo"){G.rep+=.6;if(typeof merchOf==="function"){merchOf(G).promo={live:1,until:gameWeek(G)+2};}note="ชื่อเสียง +0.6 · ไลฟ์ครั้งหน้าคนดู +30% · ร้านค่ายขาย +25% สองสัปดาห์";}
   if(k==="run"){const f=R.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];if(f)f.a.speed=Math.min(stCap(f),f.a.speed+.05);R.forEach(x=>x.morale=clamp(x.morale+3,0,100));G.dust=(G.dust||0)+1;note="วิ่งแข่งกันรอบลานค่าย ความเร็ว +0.05 · ✦ +1";}

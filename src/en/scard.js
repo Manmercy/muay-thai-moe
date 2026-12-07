@@ -23,7 +23,7 @@ const SC_THEME={
 const SC_FKNAME={crit:"Crit ",evade:"Evade",ctr:"Counter",clutch:"Accuracy when hurt",regen:"Recovery",corner:"Corner orders"};
 const scTeam=id=>/team/.test(id);
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
-function scOn(){try{if(typeof location!=="undefined"){const m=/[#&]sc=([01])/.exec(location.hash||"");if(m){if(m[1]==="1")localStorage.setItem("mtm_sc","1");else localStorage.removeItem("mtm_sc");}}return typeof localStorage!=="undefined"&&localStorage.getItem("mtm_sc")==="1";}catch(e){return false;}}
+function scOn(){return true;} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone */
 function scTheme(id){const C=CARDS[id];if(!C||scTeam(id))return SC_THEME.team;return SC_THEME[C.c]||(typeof REQ_ALIAS!=="undefined"&&SC_THEME[REQ_ALIAS[C.c]])||SC_THEME.team;}
 const scSlots=f=>Math.min(SC_MAX,Math.max(1,f.cslot||1));
 const scOwn=(f,id)=>{const C=CARDS[id];if(!C)return false;return scTeam(id)?!!(f.canon):C.c===f.id;};
@@ -69,7 +69,9 @@ function scHowHTML(){return `<div class="px schow"><b>Kru Daeng: how cards work<
 const SCT={hide:"Hide cards others wear",fee:"Fee",full:"Training bonus already maxed",dupd:"Same fight effect, uses",dupd2:"instead",no:"Adds nothing",dup:"Same effect",trfull:"Train maxed",put:"Equip",tap:"Tap a card to see details"};
 const SC_MAIN=["kati","mali","rin","ploy","fah"];
 const SC_ICO={crit:"Crit ",evade:"Evade",ctr:"Counter",clutch:"Grit",regen:"Regen",corner:"Corner"};
-function scOwnerKey(id){if(scTeam(id))return "team";const c=CARDS[id].c,a=(typeof REQ_ALIAS!=="undefined"&&REQ_ALIAS[c])||c;return SC_MAIN.includes(a)?a:"other";}
+/* v1.91.343 (Man): Baiyok's cards sat under Fah's filter (her lineage alias) and Pailin's under "Other" — both get a filter of their own (shown once she has cards) */
+const SC_OWNERS=[...SC_MAIN,"prod_B","pailin"];
+function scOwnerKey(id){if(scTeam(id))return "team";const c=CARDS[id].c;if(SC_OWNERS.includes(c))return c;const a=(typeof REQ_ALIAS!=="undefined"&&REQ_ALIAS[c])||c;return SC_MAIN.includes(a)?a:"other";}
 const scIco=id=>{const T=scTheme(id);return T.fk==="crit"&&T.w==="punch"?"Punch":SC_ICO[T.fk]||"";};
 const scSum=b=>Object.values(b.tr).reduce((a,v)=>a+v,0)+Object.values(b.fx.crit).reduce((a,v)=>a+v,0)+["evade","ctr","clutch","regen","corner"].reduce((a,k)=>a+b.fx[k],0);
 /* what one more card adds on top of L: training gain after the cap, and whether its fight effect is beaten by another card of the same kind */
@@ -87,9 +89,9 @@ function scPickHTML(f,D){const own=G.cards||{},F=UI.scf=UI.scf||{o:"rec",r:"",hi
   const gn={};for(const id of ids){const g=scInfo(f,base,id);gn[id]=g.score-(g.dup?100:0)-(g.none?1000:0);}
   const sc=id=>(scOwn(f,id)?100:0)+CARD_R[CARDS[id].r].s*10+((own[id].lv)||1)+(scPresetHit(f,id)?3:0);
   if(F.o==="rec")ids=ids.sort((x,y)=>gn[y]-gn[x]||sc(y)-sc(x)).slice(0,12);else ids.sort((x,y)=>sc(y)-sc(x));
-  const nm=k=>k==="rec"?"Suggested":k==="team"?"Team":k==="other"?"Others":(G.F[k]?G.F[k].name:k);
+  const nm=k=>k==="rec"?"Suggested":k==="team"?"Team":k==="other"?"Others":(G.F[k]?G.F[k].name:({prod_B:"Baiyok",pailin:"Pailin"}[k]||k));
   const chip=(act,v,on,t)=>`<button class="scf${on?" on":""}" data-act="${act}" data-v="${v}">${t}</button>`;
-  const ochips=["rec",...SC_MAIN,"team","other"].filter(k=>k==="rec"||cnt[k]).map(k=>chip("scfo",k,F.o===k,nm(k)+(k!=="rec"?`<small>${cnt[k]}</small>`:""))).join("");
+  const ochips=["rec",...SC_OWNERS,"team","other"].filter(k=>k==="rec"||cnt[k]).map(k=>chip("scfo",k,F.o===k,nm(k)+(k!=="rec"?`<small>${cnt[k]}</small>`:""))).join("");
   const rchips=["","SSR","SR","R","N"].map(r=>chip("scfr",r,F.r===r,r||"All")).join("");
   const sel=D.sel&&own[D.sel]&&!base.includes(D.sel)?D.sel:null;
   const tile=id=>{const g=scInfo(f,base,id),h=hold(id),tag=g.none?SCT.no:g.dup?SCT.dup:g.tr<=1e-9?SCT.trfull:"";

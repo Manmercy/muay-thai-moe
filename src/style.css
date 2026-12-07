@@ -2570,6 +2570,8 @@ body.qs-cutting .vn .vbg{display:none}
 .schead{display:flex;align-items:center;gap:8px}.schead b{font-family:var(--f-display);font-size:16px}.schead .meta{margin-right:auto}.schead .qbtn{min-width:32px}
 .schow{padding:10px 12px;border:2px solid var(--gold,#f2c94c);background:rgba(242,201,76,.08)}.schow ol{margin:6px 0 6px 20px;padding:0;font-size:13px;line-height:1.55}.schow b{font-family:var(--f-display)}
 .scslots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+/* v1.91.343 (Man): the "trying" tag covered the effect tag in the card corner — it now hangs just under the card */
+.scslots:has(.scslot.try){padding-bottom:12px}
 .scslot{position:relative;display:flex;justify-content:center}
 .scbtn{width:100%;aspect-ratio:3/4.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;background:#1b1530;border:2px dashed #4d4466;color:#cfc6e6;font:700 22px var(--f-pixel,monospace);cursor:pointer}
 .scbtn.pk{border-color:var(--gold,#f2c94c);color:var(--gold,#f2c94c)}
@@ -2582,7 +2584,7 @@ body.qs-cutting .vn .vbg{display:none}
 @keyframes scglow{0%,100%{box-shadow:inset 0 0 0 1px #0f0c17,0 0 0 0 var(--rc)}50%{box-shadow:inset 0 0 0 1px #0f0c17,0 0 4px 1px var(--rc)}}
 .scm[data-rarity="SSR"].glow{animation:scrain 2.4s linear infinite}
 @keyframes scrain{0%,100%{box-shadow:0 0 4px 1px #f2c94c}33%{box-shadow:0 0 4px 1px #ff8fd0}66%{box-shadow:0 0 4px 1px #7fe3ff}}
-.scslot.try .scm{opacity:.9}.sctry{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:var(--gold,#f2c94c);color:#1b1026;font:700 10px/14px var(--f-body);padding:0 5px;white-space:nowrap;font-style:normal}
+.scslot.try .scm{opacity:.9}.sctry{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);background:var(--gold,#f2c94c);color:#1b1026;font:700 10px/14px var(--f-body);padding:0 5px;white-space:nowrap;font-style:normal}
 .scx{position:absolute;top:-6px;right:-4px;width:22px;height:22px;border-radius:50%;border:2px solid #0f0c17;background:#e2465d;color:#fff;font:700 14px/16px var(--f-body);padding:0;cursor:pointer;z-index:3}
 .scsum{display:flex;flex-wrap:wrap;gap:5px}.scsum .pill{font-size:13px}
 .scbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#241b3a;border:2px solid var(--gold,#f2c94c)}.scbar span{margin-right:auto;font-size:13px}
@@ -3000,6 +3002,22 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .ram.on{background:rgba(231,180,67,.16);box-shadow:inset 0 0 0 3px var(--gold)}
 .ram.lock{opacity:.55;cursor:default}
 .ram .ramp{color:var(--gold)}
+/* v1.91.343 (Man): posture book — carried on top, the camp's other postures as small cards, locked ones only in the book */
+.ramsec{margin:10px 0 6px;font:700 13px/1.3 var(--f-body);color:var(--gold);display:flex;gap:8px;align-items:baseline}
+.ramsec .meta{color:var(--muted,#aaa)}
+.ramcard .ramgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ramcard .ramgrid.on{grid-template-columns:1fr}
+.ramc{position:relative;display:grid;gap:2px;text-align:left;padding:7px 9px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 2px var(--line);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.ramc b{font-size:13px;line-height:1.3}.ramc .meta{font-size:11.5px;line-height:1.35}
+.ramgrid.on .ramc{padding:9px 10px}.ramgrid.on .ramc b{font-size:14px}
+.ramc.on{background:rgba(231,180,67,.16);box-shadow:inset 0 0 0 3px var(--gold)}
+.ramc.lock{opacity:.6;cursor:default}.ramc .ramp{color:var(--gold)}
+.ramc .rmn{position:absolute;top:4px;right:4px}
+.ramtag{justify-self:start;font:600 10.5px/1.2 var(--f-body);padding:1px 5px;background:rgba(231,180,67,.18);color:var(--gold)}
+.ramopen{margin-top:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+.rampx{display:inline-flex;width:18px;height:18px;vertical-align:middle;margin-right:6px}.rampx svg{width:100%;height:100%}
+.ramtag.no{background:rgba(255,255,255,.08);color:var(--muted,#aaa)}
+.modal .ramgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
 /* v1.91.232 gift box: daily check-in + playtime gifts */
 .giftbtn .giftpx{width:22px;height:22px}
 .giftbtn.has .giftpx{animation:giftwob 1.6s ease-in-out infinite}
