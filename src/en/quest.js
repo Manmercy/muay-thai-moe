@@ -461,7 +461,7 @@ function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEa
 
 // ---------- news bar: home only, one item at a time, slides through once, then gone ----------
 var NEWS={el:null,q:[],i:0,wk:0};
-function newsSync(){if(!NEWS)return;const want=G&&!UI.ending&&UI.tab==="home"&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.modal&&UI.spot==null&&UI.newsWeek!==G.week&&!!document.querySelector(".hud");
+function newsSync(){if(!NEWS)return;const want=G&&!UI.ending&&UI.tab==="home"&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.modal&&UI.spot==null&&UI.newsWeek!==G.week&&!!document.querySelector(".hud")&&(typeof obOpen!=="function"||obOpen("news"))&&!document.querySelector(".obnew"); /* v1.91.357: the news bar waits until the "what's unlocked" card is closed, so it never covers it */
   if(!want){if(NEWS.el&&G&&UI.tab!=="home"){UI.newsWeek=G.week;}if(NEWS.el){NEWS.el.remove();NEWS.el=null;}document.body.classList.remove("hasnews");return;}
   const hud=document.querySelector(".hud");const top=Math.round(hud.getBoundingClientRect().bottom)+6;
   if(NEWS.el){NEWS.el.style.top=top+"px";document.body.classList.add("hasnews");return;}

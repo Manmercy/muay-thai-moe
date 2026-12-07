@@ -35263,5 +35263,15 @@
  "ทุกชุดเป็นรูปตัวพิกเซลใส่ชุดนั้นจริง แบ่งเป็น ชุดประจำตัว · ชุดเทศกาล · ชุดรางวัล · บอกว่าปลดไปแล้วกี่ชุด": "Every outfit shows her sprite actually wearing it, grouped into Signature, Festival and Reward, with how many you've unlocked",
  "เห็นชุดจริงก่อนใส่": "See the outfit before you wear it",
  "แท็บ \"ชุด\" ในหน้านักมวยทำใหม่ เห็นตัวพิกเซลใส่ชุดจริงก่อนเลือก · แตะครั้งเดียวใส่เลย": "The fighter's \"Outfit\" tab is redone: see her wearing each outfit before you pick · One tap to wear it",
- "ห้องแต่งตัวโฉมใหม่": "A New Dressing Room"
+ "ห้องแต่งตัวโฉมใหม่": "A New Dressing Room",
+ "มาดูค่ายมวยของฉัน เล่นฟรีบนเว็บ https://manmercy.github.io/muay-thai-moe/?ref=share": "Come see my Muay Thai camp. Free to play on the web https://manmercy.github.io/muay-thai-moe/?ref=share",
+ "เกมบริหารค่ายมวยไทยหญิง": "A women's Muay Thai camp sim",
+ "เล่นฟรีบนเว็บ · สแกนเลย!": "Free on the web · scan to play!",
+ "<li>ตั้งชื่อและแต่งตัวผู้จัดการได้ที่ <b>ตั้งค่า → แก้ไขตัวละคร</b></li></ul></div>\n    <button class=\"xbtn\" data-act=\"obseen\" aria-label=\"ปิด\">✕</button></section>": "<li>Name and dress your manager in <b>Settings → Edit character</b></li></ul></div>\n    <button class=\"xbtn\" data-act=\"obseen\" aria-label=\"Close\">✕</button></section>",
+ "<li><b>อีเวนต์คริสต์มาส</b> เปิดให้เล่นแล้ว</li>": "<li>The <b>Christmas event</b> is open</li>",
+ "\" alt=\"ครูแดง\"><div class=\"gtxt\"><b>🔓 ค่ายเข้าที่แล้ว ปลดล็อกของใหม่</b>\n    <ul><li><b>คำแนะนำครูแดง</b> ขึ้นที่หน้าค่ายทุกสัปดาห์</li><li><b>ข่าวมวย</b> วิ่งด้านบน บอกความเคลื่อนไหวรอบค่าย</li>": "\" alt=\"Kru Daeng\"><div class=\"gtxt\"><b>🔓 The camp has found its feet — new things unlocked</b>\n    <ul><li><b>Kru Daeng's tips</b> on the camp page every week</li><li><b>Boxing news</b> scrolling up top, with what's happening around the camp</li>",
+ "! ใช่ ๆ ปู่เรียกแบบนี้เลยค่ะ": "! Yes, yes — that's exactly what Grandpa called you!",
+ "…ขอโทษค่ะ หนูจำได้แต่หน้า ชื่ออะไรนะคะ?": "…Sorry, I only remember your face. What was your name again?",
+ "\"><button class=\"btn gold\" data-act=\"vname\">ตกลง</button></div><small>เว้นว่างไว้ก็ได้ เปลี่ยนทีหลังได้ที่ตั้งค่า</small></div>": "\"><button class=\"btn gold\" data-act=\"vname\">OK</button></div><small>You can leave it as is and change it later in Settings</small></div>",
+ "<div class=\"vask\"><label for=\"vname\">ชื่อของคุณ (ผู้จัดการ)</label><div class=\"vaskrow\"><input id=\"vname\" maxlength=\"14\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"": "<div class=\"vask\"><label for=\"vname\">Your name (the manager)</label><div class=\"vaskrow\"><input id=\"vname\" maxlength=\"14\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\""
 }

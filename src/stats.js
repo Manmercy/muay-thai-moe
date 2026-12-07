@@ -25,9 +25,13 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
       if(q.length>=20)send();else{clearTimeout(timer);timer=setTimeout(()=>send(),8000);}}catch(e){}};
   window.MTM_STATS={track,flush:()=>send(true),id:()=>aid};
   /* session start + pageview */
+  /* v1.91.356 (Man: which channel brings players) — ?ref=tiktok|fb|discord|card|itch… on the link; the first one a player arrives with is kept */
+  const ref=(()=>{try{const u=new URL(location.href),r=(u.searchParams.get("ref")||u.searchParams.get("utm_source")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
+    if(r&&!localStorage.getItem("mtm_ref"))localStorage.setItem("mtm_ref",r);if(r){u.searchParams.delete("ref");u.searchParams.delete("utm_source");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}return r;}catch(e){return "";}})();
+  let ref0="";try{ref0=localStorage.getItem("mtm_ref")||"";}catch(e){}
   setTimeout(()=>{let saves=0;try{for(let i=1;i<=3;i++)if(typeof slotKey==="function"&&localStorage.getItem(slotKey(i)))saves++;}catch(e){}
-    track("$pageview",{$set_once:{first_seen_v:typeof VERSION!=="undefined"?VERSION:"",first_lang:window.LANG||"th"},$set:{lang:window.LANG||"th",device:mobile?"mobile":"desktop",os}});
-    track("session_start",{new_player:first,saves,referrer:document.referrer?(()=>{try{return new URL(document.referrer).hostname;}catch(e){return "";}})():""});},1500);
+    track("$pageview",{ref,$set_once:{first_seen_v:typeof VERSION!=="undefined"?VERSION:"",first_lang:window.LANG||"th",first_ref:ref0||"(none)"},$set:{lang:window.LANG||"th",device:mobile?"mobile":"desktop",os}});
+    track("session_start",{new_player:first,saves,ref,first_ref:ref0,referrer:document.referrer?(()=>{try{return new URL(document.referrer).hostname;}catch(e){return "";}})():""});},1500);
   /* session end */
   /* v1.91.320 (Man, 4 Dec: "where do people stop playing?"): where the player was when the session ended */
   const where=()=>{try{if(typeof UI==="undefined")return {};const g=typeof G!=="undefined"&&G&&G.player;return {stage:!g?(UI.creator?"creator":"title"):UI.scene?"scene":UI.fight?"fight":UI.modal?"modal":"camp",tab:g?UI.tab:null,modal:UI.modal&&UI.modal.type||null,scene_id:UI.scene&&UI.scene.id||null,prologue_done:!!(g&&G.flags&&G.flags.stPro),clicks:clicks};}catch(e){return {};}};

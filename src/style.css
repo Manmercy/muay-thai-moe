@@ -3777,3 +3777,15 @@ html.vnopen #xsnow{display:none}
 .otile span{font-size:13px}
 .oundo{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--good,#7fe0a0);flex-wrap:wrap}
 @media (max-height:740px){.olprev{padding:5px;gap:8px}.olprev canvas{width:72px}.olname b{font-size:14px}.olname small{font-size:12px}.ogrid{gap:5px}.otile canvas{max-width:70px}}
+
+/* v1.91.357: week-4 "what's unlocked" card for new camps */
+.obnew{margin:0 0 10px}
+.obnew ul{margin:6px 0 0;padding-left:18px;line-height:1.55;font-size:14px}
+
+/* v1.91.358: name box inside the prologue */
+.vask{display:grid;gap:8px;padding:4px 2px}
+.vask label{font-weight:700;color:var(--gold,#e8b84a)}
+.vaskrow{display:flex;gap:8px}
+.vaskrow input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;background:#100c1e;color:#fff;border:2px solid #5a4a86;border-radius:0}
+.vaskrow input:focus{outline:none;border-color:var(--gold,#e8b84a)}
+.vask small{color:var(--mute,#9a91ad)}

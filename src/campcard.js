@@ -44,6 +44,8 @@ function ccStatus(f){let lv=1,lab="";try{lv=heartLv(f).lv||1;}catch(e){}try{lab=
 function ccPortrait(e){return new Promise(res=>{if(typeof MGRP==="undefined"||!G)return res(null);const L=G.avatar||{gender:(G.player&&G.player.gender)||"m"};let done=0;
   const go=()=>{if(done)return;const u=MGRP.url(L,e,go);if(!u)return;done=1;const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u;};go();setTimeout(()=>{if(!done){done=1;res(null);}},4000);});}
 /* the card is drawn on a transparent canvas, then cut out like a sticker: a white rim and a soft drop shadow around its outline */
+/* v1.91.356 (Man: more players) — the card carries a QR to the game, tagged ?ref=card so shares can be counted */
+const CC_QR="111111101100010011011111001111111|100000101101110010101111101000001|101110100011100001010010101011101|101110101011101110011000101011101|101110100100101001001010101011101|100000100010010000111110101000001|111111101010101010101010101111111|000000001000000001101001100000000|101101110111101001110100001001011|100110010001101010111001001101101|110100101001001011001011110111011|000010000110011000111000101101010|111111101111000000100011110111010|111100001100000011100000100101110|101111101100110111000110001110000|111011010010110010111111111011100|011100110011010100010111011011100|110000000011111101001001111011001|001111110010100111001000110110110|001000011011000110001010111010011|101000110111100100100101110001101|110101000110011101100001001000101|001000100000001010101001110100011|010101000101000010011001100101011|101110100010000101000001111110000|000000001110101101010001100011000|111111101110011000011011101010010|100000101100001010011111100011110|101110100101101101001111111110100|101110101110011001101101000100101|101110101100010000100010101101100|100000100001110111111000110111001|111111101110011111110100001010100",CC_LINK="manmercy.github.io/muay-thai-moe";
 async function campCardDraw(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex,W=CC_W;let H=CC_H;
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
   const R=roster(G).slice().sort((a,b)=>(b.lvl||0)-(a.lvl||0)),pets=(G.pets||[]);
@@ -56,7 +58,7 @@ async function campCardDraw(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex,W=CC_W;
   try{for(const t of trophyItems()){if(t.kind==="cert")continue;const k=t.kind+"|"+t.title+"|"+(t.pal&&t.pal.b)+"|"+(t.pal&&t.pal.c);let g=HG.find(z=>z.k===k);if(!g)HG.push(g={k,t,n:0});g.n++;}}catch(e){}
   HG.sort((a,b)=>(LVR[a.t.lv]??9)-(LVR[b.t.lv]??9)||b.n-a.n);
   const HS=HG.length?182:0;
-  const CX=48,CY=120,CW=W-96,HY=CY+30,SY=HY+190,FY=SY+572+HS,nr=Math.ceil(Math.min(6,R.length)/2),PY=FY+(nr?nr*112+30:0),END=(pets.length?PY+136:PY-14)+64,CH=END-CY;H=END+48;
+  const CX=48,CY=120,CW=W-96,HY=CY+30,SY=HY+190,FY=SY+572+HS,nr=Math.ceil(Math.min(6,R.length)/2),PY=FY+(nr?nr*112+30:0),QY=(pets.length?PY+136:PY-14)+16,QH=176,END=QY+QH+64,CH=END-CY;H=END+48;
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   const B=(X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h));};
   const box=(X,Y,w,h,fill,line,u)=>{u=u||6;B(X+u,Y,w-2*u,h,line);B(X,Y+u,w,h-2*u,line);B(X+u,Y+u,w-2*u,h-2*u,fill);};
@@ -138,6 +140,11 @@ async function campCardDraw(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex,W=CC_W;
       try{x.imageSmoothingEnabled=true;drawn=typeof petHub==="function"&&petHub(x,p.k,cx,fy,1,0,false,p.k==="otter"?3.6:2.4); /* the otter sprite is drawn small */}catch(e){}
       if(!drawn){try{x.imageSmoothingEnabled=false;x.drawImage(petIm[i],cx-34,fy-52,68,52);}catch(e){}}
       txt(p.name||"",cx,PY+120,24,T.ink,"center",700,slot-20);});}
+  // --- play link: a pixel QR + the address, so anyone who sees a shared card can find the game
+  {box(CX+30,QY,CW-60,QH,T.panel,T.line,8);const Q=CC_QR.split("|"),qs=4,qn=Q.length,qw=qn*qs,qx=CX+62,qy=QY+(QH-qw)/2;
+    B(qx-16,qy-16,qw+32,qw+32,"#ffffff");Q.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==="1")B(qx+i*qs,qy+j*qs,qs,qs,"#141020");}));
+    const tx=qx+qw+40,tw=CX+CW-50-tx;txt("เล่นฟรีบนเว็บ · สแกนเลย!",tx,QY+68,34,T.ink,"left",700,tw);
+    txt(CC_LINK,tx,QY+108,26,T.sub,"left",700,tw);txt("เกมบริหารค่ายมวยไทยหญิง",tx,QY+140,22,T.sub,"left",600,tw);}
   /* the footer sits on a dark pill so it reads over every frame pattern (the Thai frame's motifs ran through it) */
   {const ft="Muay Thai Moe"+(typeof xmasOn==="function"&&xmasOn()?" · #MuayThaiMoeXmas":"");x.font=FONT(22,700);const fw=x.measureText(ft).width+36;box(W/2-fw/2,CY+CH-48,fw,36,T.line,T.line,6);txt(ft,W/2,CY+CH-22,22,"#ffffff","center",700);} /* Man (3 Dec 2026): the event hashtag rides on shared cards */
   /* Man (3 Dec 2026): the 3 winners of the Discord camp-decorating contest get a gold frame and a title ribbon */
@@ -155,6 +162,6 @@ async function campCardDraw(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex,W=CC_W;
 async function campCardSave(){let url=ccURL;if(!url){const cv=await campCardDraw(ccOpt());url=cv.toDataURL("image/png");}
   const fn=`muay-thai-moe-camp-y${G.season||1}.png`;
   try{const blob=await (await fetch(url)).blob(),file=new File([blob],fn,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"ค่ายมวยศิริชัย"});return;}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"ค่ายมวยศิริชัย",text:"มาดูค่ายมวยของฉัน เล่นฟรีบนเว็บ https://manmercy.github.io/muay-thai-moe/?ref=share"});return;}
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast("บันทึกการ์ดค่ายแล้ว");}
   catch(e){if(e&&e.name==="AbortError")return;toast("เครื่องนี้บันทึกตรง ๆ ไม่ได้ กดค้างที่รูปการ์ดแล้วเลือกบันทึกรูปได้เลย");}}
