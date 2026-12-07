@@ -453,7 +453,7 @@ function campYard(ctx,G,t,S,P,L){
     else{const w=wander(900+i,t+i*700,L.stu,3600+i*260);chib(look2,"s"+i,w.x,w.y,.72,w.flip,w.moving?Math.floor(t/120)%2:Math.floor(t/500+i)%2);
       if(i===who)bubble.push([w.x+9,w.y-2]);}}
   // coach paces in front of the class, assistants help out
-  const cw=wander(77,t,L.coach,4200),csh=img("coach_daeng_sheet.webp"); /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
+  const cw=wander(77,t,L.coach,4200),csh=img(typeof xmasOn==="function"&&xmasOn()?"coach_daeng_xmas_sheet.webp":"coach_daeng_sheet.webp"); /* v1.91.355 (Man): Santa Kru Daeng during the festival */ /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
   if(csh.complete&&csh.naturalWidth){const row=L.lineup?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
     D.push({y:fy,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,csh,row,fr,(cw.x+10)*S,fy*S,44*S,cw.flip);}});}
   else chib(COACH_LOOK,"coach",cw.x,cw.y,.85,cw.flip,cw.moving?Math.floor(t/140)%2:Math.floor(t/500)%2);
