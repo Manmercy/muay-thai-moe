@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.351";
+const VERSION="1.91.352";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -752,7 +752,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
      <div class="mfoot"><button class="btn primary" data-act="dskip">OK</button></div></div>`
    :`<div class="dctl"><span class="dpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"Kick!":"Punch!"}</button><button class="btn sm ghost" data-act="dskip">Skip</button></div>`;
-  return `<h2>Training ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">Tap to have ${esc(f.name)}${DRILL_ROW[f.plan.preset]==="knee"?"Kick":"Punch"} the bag ${D.need} times for a training bonus</p>
+  return `<h2>Training ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">Tap to have ${esc(f.name)}${DRILL_ROW[f.plan.preset]==="knee"?"Kick":"Punch"} the bag ${D.need} times for a training bonus</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
   if(A.two)return `<h2>Coach Daeng's advice · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
@@ -801,6 +801,8 @@ function rosterTableHTML(R){const S=UI.rsort||{k:"ovr",d:-1};const on=k=>S.k===k
    </tbody></table></div>`;}
 /* v1.91.237 (Man): one button to do the week the way Kru Daeng suggests — fewer taps for big camps.
    Only touches fighters not yet confirmed, and fight plans not yet set; anyone can still be changed by hand. */
+/* v1.91.349 (Man: one tap for the whole camp felt too easy) — the confirm-all button opens once the camp has 5 fighters and Kru Daeng is Lv.3 */
+const coachAllOn=G=>roster(G).length>=5&&(G.fac.daeng||1)>=3;
 function coachAllTodo(R){return R.filter(f=>!f.injury&&!trLocked(f));}
 function coachAllPlans(R){const ids=new Set(R.map(f=>f.id));return (G.bookings||[]).filter(b=>ids.has(b.a)&&!b.planSet&&G.F[b.a]&&G.F[b.a].camp==="player"&&!G.F[b.a].injury&&b.week-G.week<=2);}
 function coachPick(b){const op=G.F[b.b];let pl="balanced",tg="body";try{if(op&&op.a&&scouted(op.id)){pl=adviseCached(b.a,b.b,b.rounds||3).best||"balanced";const a=op.a;tg=a.stamina<=Math.min(a.foot,a.guard)?"body":a.foot<=a.guard?"legs":"head";}}catch(e){}return {pl,tg};}
@@ -823,7 +825,8 @@ function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R)
   return `<div class="wnew cq"><div class="cqh"><img src="${faceSrc("coach")}" alt=""><div><h2>Kru Daeng's plan this week</h2><p class="lead">${lead}</p></div></div>
    <div class="cqlist">${rows}</div>
    <p class="meta wnhint">Tap a name for the reason · to change one fighter, tap her card</p></div>
-   <div class="mfoot"><button class="btn" data-act="closeModal">Close</button><button class="btn gold" data-act="coachall">Go with Kru</button></div>`;}
+   ${coachAllOn(G)?"":`<p class="meta wnhint">🔒 The confirm-all button opens once the camp has 5 fighters and Kru Daeng is Lv.3 (now ${roster(G).length} fighters · Lv.${G.fac.daeng||1})</p>`}
+   <div class="mfoot"><button class="btn" data-act="closeModal">Close</button>${coachAllOn(G)?`<button class="btn gold" data-act="coachall">Go with Kru</button>`:""}</div>`;}
 /* v1.91.238 (Man): heavy/light finally matter — stale after 3 heavy weeks, peak form after a light week before a fight */
 function peakSoon(f){const b=nextBooking(f);return !!(b&&b.week===G.week&&!f.injury&&(f.plan.preset==="rest"||f.plan.intensity==="light")&&projFatigue(f)<=PEAK.fat);}
 function intHint(f){const n=heavyRun(f),b=nextBooking(f),wk=b?b.week-G.week:99;
@@ -834,8 +837,16 @@ function intHint(f){const n=heavyRun(f),b=nextBooking(f),wk=b?b.week-G.week:99;
 /* v1.91.238 (Man): the old gauge's white tick read as noise. Solid = fatigue she keeps, stripes = what this week adds, faded = what she recovers */
 function fatGauge(now,nx){now=Math.round(clamp(now,0,100));nx=Math.round(clamp(nx,0,100));const d=nx-now,bc=nx>70?"var(--red)":nx>55?"var(--warn)":"var(--green)";
   return `<div class="fatg2" data-tip="Fatigue now ${now} → after this week's training ${nx}${nx>70?" · over 70 risks injury":""}"><span class="fl">Fatigue</span><i class="fg2 ${d>0?"up":"down"}" style="--lo:${Math.min(now,nx)}%;--hi:${Math.max(now,nx)}%;--bc:${bc}"></i><span class="fv"><b class="num">${nx}</b>${d?`<small class="${d>0?"redt":"greent"}">${d>0?"+":"−"}${Math.abs(d)}</small>`:""}</span></div>`;}
+/* v1.91.352 (Man: picking her programme yourself should feel alive) — her one-line reaction when you confirm a programme on her card */
+const TR_SAY={"kati":{"rest":["Rest? …Okay. But I'm still stretching.","I'll sleep like a rock and come back stronger!"],"prep":["The fight's close. I'm ready. Grandpa's watching for sure.","Drilling the plan till it's sharp. No hesitating in the ring."],"tired":["I can do it… probably.","My legs are a bit heavy. But you said so, so I'm going!"],"again":["Same program again! Good. I haven't maxed it yet."],"balanced":["A bit of everything. Like Grandpa taught."],"punch":["Good punches, used in the right place. I remember!"],"kick":["Kicks?! That bag's in trouble today."],"knee":["Knees and clinch. Nobody's slipping out of my grip."],"elbow":["Elbows! I've been waiting all week for this one!"],"defense":["Defense and counters… I'll stay calm. Promise."],"cond":["Running? I'll reach the temple before the monks ring the bell!"],"heavy":["Heavy! That's how I like it!","Full power. Don't worry about me!"],"light":["Light's fine. I'll save my strength."]},"mali":{"rest":["Rest~? Then I'll go help Pa Daeng make sweets.","I'm going to nap till I'm full~"],"prep":["Fight's close. I'll make my feet as light as they get.","Fight prep~ I won't forget the plan, promise."],"tired":["I'm smiling… but my legs stopped smiling.","Okay~ If I fall asleep in the ring, no laughing."],"again":["Same one~ I'll beat last week!"],"balanced":["Balanced~ Like a garland, every flower even."],"punch":["Punches! My hands are quick from garlands~"],"kick":["Kicks~ I'm small but my kicks are loud!"],"knee":["Knees? I'll have to jump really high~"],"elbow":["Elbows inside~ I'll sneak in close."],"defense":["Defense and counters~? I won't run away this time!"],"cond":["Running~? Thirty thousand steps is easy."],"heavy":["Heavy~? Okay! No whining from me!","Training this hard, Dad would be happy~"],"light":["Light~ I'll sing while I train."]},"rin":{"rest":["Rest. The data agrees. I won't argue.","I'll use the day off to watch tape. …Does that count as rest?"],"prep":["Three pages of notes. This fight is calculable.","Fight prep. Every preventable mistake gets prevented."],"tired":["My fatigue is above the recommended level. …But if you're sure, I'll trust you.","I'll do it. Just noting for the record that I warned you."],"again":["Same program. Bigger sample size."],"balanced":["Balanced. Low variance. I like it."],"punch":["Punches. I'll time every single one."],"kick":["Kicks. Hip angle at forty-five degrees. I'll measure."],"knee":["Knees and clinch. Center of gravity is everything. I'll keep it low."],"elbow":["Elbows inside. Shortest range, lowest error."],"defense":["Defense and counters. Reading the fight is what I do best."],"cond":["Running. I've already set a step goal."],"heavy":["Heavy. I won't complain. I'll log it.","My body can take this load. I checked."],"light":["Light but precise. Best efficiency per effort."]},"ploy":{"rest":["Rest. …Not used to it. But fine.","Rest is fine. Still waking at five, though."],"prep":["Fight's close. I'll drill the plan till I can do it blind.","Fight prep. Like Dad taught. No shortcuts."],"tired":["The knee's holding. …Keep an eye on it for me.","A bit much. Not backing down."],"again":["Again. You sound just like Dad."],"balanced":["Balanced. Good. Basics first."],"punch":["Punches. Light, but solid."],"kick":["Kicks. Long range is home."],"knee":["Knees and clinch. I'll keep the neck locked still."],"elbow":["Elbows. Good. Nobody likes inside range, but you need it."],"defense":["Defense and counters. Let them make the mistake first."],"cond":["Running. Good. These legs never say no to a run."],"heavy":["Heavy. Fine. I won't let you down.","Heavy. …Dad would smile."],"light":["Light. Understood. Saving it for fight night."]},"fah":{"rest":["Rest?! …Fine. Not that Fah's tired!","Rest it is! Watch Fah sleep like a champ!"],"prep":["Fight's close! Fah'll drill the plan by heart. Not because you said so!","Fight prep! Whoever's in the way gets kicked!"],"tired":["Fah can do it!! …Stop looking at Fah like that!","Heavy again… Fine! But you're buying dinner!"],"again":["Same again! Fah's not bored… only a little."],"balanced":["Balanced? Boring! …But fine."],"punch":["Punches! Fah's breaking that bag!"],"kick":["Kicks! Fah's specialty! Watch closely!"],"knee":["Knees! Whoever clinches Fah will regret it!"],"elbow":["Elbows! A tiger needs fangs!"],"defense":["Defense… Fah hates waiting! But Fah'll try."],"cond":["Running?! Fah can outrun the neighbor's dog!"],"heavy":["Heavy, obviously! Light isn't Fah's style!","Heavy it is! Not doing it for you!"],"light":["Light? …You think Fah can't take it?! …Fine."]},"any":{"rest":["Resting up. Back at full strength soon."],"prep":["Fight's close. Ready!"],"tired":["A little tired. I can manage."],"again":["Same program. Got it!"],"balanced":["Balanced. Understood."],"punch":["Punches. Let's go!"],"kick":["Kicks. Here we go!"],"knee":["Knees and clinch. On it!"],"elbow":["Elbows inside. Let's go!"],"defense":["Defense and counters. Staying calm."],"cond":["Running! Off I go."],"heavy":["Heavy's fine. I've got this!"],"light":["Light. Saving energy."]}};
+const TR_SAY_IDS=["kati","mali","rin","ploy","fah"];
+function trSayPick(f){const S=TR_SAY[TR_SAY_IDS.includes(f.id)?f.id:"any"],p=f.plan.preset,it=f.plan.intensity,T=f.trainLog||[],r=Math.random();
+  const k=p==="rest"?"rest":p==="prep"?"prep":it==="heavy"&&(f.fatigue>=55||heavyRun(f)>=2)?"tired":T[T.length-1]===p&&r<.5?"again":it==="heavy"&&r<.4?"heavy":it==="light"&&r<.4?"light":p;
+  const a=S[k]||S[p]||S.balanced;let t=a[Math.floor(Math.random()*a.length)];if(a.length>1&&t===UI.trSayLast)t=a[(a.indexOf(t)+1)%a.length];UI.trSayLast=t;return t;}
+const trSayHTML=f=>`<div class="trsay"><img class="cav" src="${faceSrc(f.id,"happy")}" alt=""><p>${esc(UI.trSay.t)}</p></div>`;
 function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const tired=!f.injury&&f.fatigue>=55&&!rest;
-  return `<section class="px tcard ${L?"locked":""}">${!L&&!f.injury?"<i class=\"tdot\" aria-label=\"Program not confirmed\"></i>":""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="Info ${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
+  const say=UI.trSay&&UI.trSay.id===f.id&&UI.trSay.card?trSayHTML(f):"";
+  return `<section class="px tcard ${L?"locked":""}">${say}${!L&&!f.injury?"<i class=\"tdot\" aria-label=\"Program not confirmed\"></i>":""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="Info ${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
      <span class="tr-pre">${isAway(G,f.id)?"Away":f.injury?"Recovering":PRESETS[f.plan.preset].name}</span></div>
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
@@ -1594,7 +1605,7 @@ const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",img:"discord/news/rin_v2.1.jp
  ["🎁","Daily gifts","Tap the gift box at the top: check in every day and get gifts for playtime · 28 days in a row brings an SR card"],
  ["📰","Village news · camp rankings","Camp news now comes from what really happens in the subdistrict · see where your camp ranks under Fights ▸ Rankings"],
  ["🥊","Train smarter","Too many heavy weeks in a row and the body goes stale · try training light in fight week and see why ✨"],
- ["📋","Kru Daeng's camp plan","See the whole camp's training and fight plans on one screen, then confirm Kru's plan in one tap"],
+ ["📋","Kru Daeng's camp plan","See the whole camp's training and fight plans on one page. Once the camp is big, confirm them all at once"],
  ["🐯","New stories","Golden Tiger Gym has a score to settle · Baiyok and Pailin have more stories of their own"],
  ["🃏","46 new cards","The gacha now has R cards · The girls, Coach Daeng, Nang Tani, Baiyok and Pailin all get new cards, from silly to spooky · Some SR cards hide secret art to unlock"]],
  foot:"Rin has written it all down in her notebook. Go play, Manager! ✦"};
@@ -2871,7 +2882,7 @@ const ACT={
   repayloan:()=>{if(repayLoan(G)){save();AU.sfx("level");toast("Gold Helmet loan fully repaid. You can breathe again");render();}},
   advice:d=>{UI.modal={type:"advice",id:d.id};render();},
   coachsheet:()=>{UI.modal={type:"coachsheet"};render();},
-  coachall:()=>{const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);
+  coachall:()=>{if(!coachAllOn(G))return;const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);
     for(const f of T){const A=trainAdvice(f);f.plan.preset=A.p;if(A.p!=="rest")f.plan.intensity=A.i;f.lockWeek=gameWeek(G);f.drillBonus=0;}
     for(const b of P){const c=coachPick(b);b.plan=c.pl;b.tac={...(b.tac||{}),target:c.tg};b.planSet=true;b.autoPlan=true;}
     AU.sfx("level");UI.modal=null;save();render();toast(`Kru Daeng set it up ${T.length?` · training ${T.length} fighters`:""}${P.length?` · fight plans ${P.length}`:""}`);},
@@ -2952,12 +2963,15 @@ const ACT={
   tpick:d=>{if(handLocked(G.F[d.id]))return;UI.modal={type:"tpick",id:d.id};render();},
   tlock:d=>{const f=G.F[d.id];if(!f)return;f.lockWeek=gameWeek(G);f.drillBonus=0;AU.sfx("level");save();
     // v1.19.1: a short drill scene — tap to make her strike, then see how the session went
-    const pr=f.plan.preset;if(!f.injury&&pr!=="rest"&&pr!=="prep"){UI.drill={id:f.id,taps:0,need:f.plan.intensity==="light"?2:3,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
+    const pr=f.plan.preset,drill=!f.injury&&pr!=="rest"&&pr!=="prep";
+    /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
+    const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
+    if(drill){UI.drill={id:f.id,taps:0,need:f.plan.intensity==="light"?2:3,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
   dtap:()=>{const D=UI.drill;if(!D||D.taps>=D.need)return;const r=srand(G,D.taps*31+D.need*7+(G.campUsed?3:0));const q=r<.3?"perfect":r<.85?"good":"ok";D.res.push(q);D.taps++;D.hitT=performance.now();D.q=q;
     AU.sfx(DRILL_ROW[G.F[D.id].plan.preset]==="knee"?"kick":"punch");
     if(D.taps>=D.need){const b=D.res.reduce((x,q)=>x+(q==="perfect"?4:q==="good"?2:0),0);G.F[D.id].drillBonus=b/100;D.bonus=b;save();setTimeout(()=>{if(UI.drill===D){D.done=true;AU.sfx(b>=8?"level":"ui");render();}},700);}
     render();},
-  dskip:()=>{UI.drill=null;UI.modal=null;render();},
+  dskip:()=>{UI.drill=null;UI.trSay=null;UI.modal=null;render();},
   fplan:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;UI.fpDraft={plan:b.plan||"balanced",target:(b.tac&&b.tac.target)||"body"};UI.modal={type:"fplan",id:d.id};render();},
   fpd:d=>{UI.fpDraft[d.k]=d.v;render();},
   fpok:d=>{const b=fpBooking(d.id);if(b){b.plan=UI.fpDraft.plan;b.tac={...(b.tac||{}),target:UI.fpDraft.target};b.planSet=true;if(b!==UI.qb)save();}const m=UI.modal;UI.modal=null;render();if(m&&m.after)m.after();},

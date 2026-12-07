@@ -3743,3 +3743,11 @@ html.vnopen #xsnow{display:none}
 .scsheet .scdet{flex-wrap:wrap}.sceq{display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:100%}.sceq .btn{width:100%}
 /* v1.91.348 (Man): the pop-up grew and shrank with each filter — it now keeps one height, the grid scrolls inside, chips stay on one line */
 .scsheet .scgrid{align-content:start}.scsheet .scfs{flex:none;flex-wrap:nowrap}.scsheet .scdet,.scsheet .sceq{flex:none}
+
+/* v1.91.352: her reaction when you confirm a programme — bubble over the card / under the drill title */
+.tcard{position:relative}
+.tcard>.trsay{position:absolute;left:8px;right:8px;top:8px;z-index:3;animation:trsayIn .25s ease-out}
+.trsay{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.trsay p{margin:0;padding:7px 10px;line-height:1.45;font-size:14px;background:#f4ead8;color:#2a1a10;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+@keyframes trsayIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tcard>.trsay{animation:none}}

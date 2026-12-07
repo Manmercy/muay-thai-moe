@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.351";
+const VERSION="1.91.352";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -752,7 +752,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
      <div class="mfoot"><button class="btn primary" data-act="dskip">ตกลง</button></div></div>`
    :`<div class="dctl"><span class="dpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"เตะ!":"ต่อย!"}</button><button class="btn sm ghost" data-act="dskip">ข้าม</button></div>`;
-  return `<h2>ซ้อม${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">กดให้${esc(f.name)}${DRILL_ROW[f.plan.preset]==="knee"?"เตะ":"ต่อย"}กระสอบ ${D.need} ครั้ง ลุ้นโบนัสการฝึก</p>
+  return `<h2>ซ้อม${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">กดให้${esc(f.name)}${DRILL_ROW[f.plan.preset]==="knee"?"เตะ":"ต่อย"}กระสอบ ${D.need} ครั้ง ลุ้นโบนัสการฝึก</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
   if(A.two)return `<h2>ครูแดงแนะนำ · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
@@ -801,6 +801,8 @@ function rosterTableHTML(R){const S=UI.rsort||{k:"ovr",d:-1};const on=k=>S.k===k
    </tbody></table></div>`;}
 /* v1.91.237 (Man): one button to do the week the way Kru Daeng suggests — fewer taps for big camps.
    Only touches fighters not yet confirmed, and fight plans not yet set; anyone can still be changed by hand. */
+/* v1.91.349 (Man: one tap for the whole camp felt too easy) — the confirm-all button opens once the camp has 5 fighters and Kru Daeng is Lv.3 */
+const coachAllOn=G=>roster(G).length>=5&&(G.fac.daeng||1)>=3;
 function coachAllTodo(R){return R.filter(f=>!f.injury&&!trLocked(f));}
 function coachAllPlans(R){const ids=new Set(R.map(f=>f.id));return (G.bookings||[]).filter(b=>ids.has(b.a)&&!b.planSet&&G.F[b.a]&&G.F[b.a].camp==="player"&&!G.F[b.a].injury&&b.week-G.week<=2);}
 function coachPick(b){const op=G.F[b.b];let pl="balanced",tg="body";try{if(op&&op.a&&scouted(op.id)){pl=adviseCached(b.a,b.b,b.rounds||3).best||"balanced";const a=op.a;tg=a.stamina<=Math.min(a.foot,a.guard)?"body":a.foot<=a.guard?"legs":"head";}}catch(e){}return {pl,tg};}
@@ -823,7 +825,8 @@ function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R)
   return `<div class="wnew cq"><div class="cqh"><img src="${faceSrc("coach")}" alt=""><div><h2>แผนสัปดาห์นี้ของครูแดง</h2><p class="lead">${lead}</p></div></div>
    <div class="cqlist">${rows}</div>
    <p class="meta wnhint">แตะชื่อเพื่อดูเหตุผล · อยากปรับรายคน กดที่การ์ดของคนนั้น</p></div>
-   <div class="mfoot"><button class="btn" data-act="closeModal">ปิด</button><button class="btn gold" data-act="coachall">ยืนยันตามครู</button></div>`;}
+   ${coachAllOn(G)?"":`<p class="meta wnhint">🔒 ปุ่มยืนยันทั้งค่ายจะเปิดเมื่อค่ายมีนักมวย 5 คน และครูแดง Lv.3 (ตอนนี้ ${roster(G).length} คน · Lv.${G.fac.daeng||1})</p>`}
+   <div class="mfoot"><button class="btn" data-act="closeModal">ปิด</button>${coachAllOn(G)?`<button class="btn gold" data-act="coachall">ยืนยันตามครู</button>`:""}</div>`;}
 /* v1.91.238 (Man): heavy/light finally matter — stale after 3 heavy weeks, peak form after a light week before a fight */
 function peakSoon(f){const b=nextBooking(f);return !!(b&&b.week===G.week&&!f.injury&&(f.plan.preset==="rest"||f.plan.intensity==="light")&&projFatigue(f)<=PEAK.fat);}
 function intHint(f){const n=heavyRun(f),b=nextBooking(f),wk=b?b.week-G.week:99;
@@ -834,8 +837,16 @@ function intHint(f){const n=heavyRun(f),b=nextBooking(f),wk=b?b.week-G.week:99;
 /* v1.91.238 (Man): the old gauge's white tick read as noise. Solid = fatigue she keeps, stripes = what this week adds, faded = what she recovers */
 function fatGauge(now,nx){now=Math.round(clamp(now,0,100));nx=Math.round(clamp(nx,0,100));const d=nx-now,bc=nx>70?"var(--red)":nx>55?"var(--warn)":"var(--green)";
   return `<div class="fatg2" data-tip="ความล้าตอนนี้ ${now} → หลังซ้อมสัปดาห์นี้ ${nx}${nx>70?" · เกิน 70 เสี่ยงบาดเจ็บ":""}"><span class="fl">ล้า</span><i class="fg2 ${d>0?"up":"down"}" style="--lo:${Math.min(now,nx)}%;--hi:${Math.max(now,nx)}%;--bc:${bc}"></i><span class="fv"><b class="num">${nx}</b>${d?`<small class="${d>0?"redt":"greent"}">${d>0?"+":"−"}${Math.abs(d)}</small>`:""}</span></div>`;}
+/* v1.91.352 (Man: picking her programme yourself should feel alive) — her one-line reaction when you confirm a programme on her card */
+const TR_SAY={"kati":{"rest":["พักเหรอคะ… ก็ได้ค่ะ แต่หนูขอยืดเส้นนะ","หนูจะนอนให้เต็มที่ แล้วกลับมาแรงกว่าเดิมค่ะ!"],"prep":["ไฟต์ใกล้แล้ว หนูพร้อมค่ะ ปู่ดูอยู่แน่ ๆ","ซ้อมแผนให้แม่นค่ะ ขึ้นเวทีแล้วจะไม่ลังเล"],"tired":["ไหวค่ะ… มั้งคะ","ขาหนูหนักนิดนึงค่ะ แต่ผู้จัดการสั่ง หนูไปค่ะ!"],"again":["โปรแกรมเดิมอีกแล้ว! ดีค่ะ หนูยังทำได้ไม่สุด"],"balanced":["ทุกอย่างเท่า ๆ กัน เหมือนที่ปู่สอนค่ะ"],"punch":["หมัดดี แต่ต้องใช้ให้ถูกที่ หนูจำได้ค่ะ!"],"kick":["เตะเหรอคะ! กระสอบวันนี้แย่แน่ ๆ"],"knee":["เข่าคลินช์ หนูจะไม่ยอมให้ใครหลุดคอค่ะ"],"elbow":["ศอก! หนูรอโปรแกรมนี้มาทั้งอาทิตย์ค่ะ!"],"defense":["ป้องกันสวน… หนูจะใจเย็นค่ะ สัญญา"],"cond":["วิ่งเหรอคะ หนูจะวิ่งถึงวัดก่อนพระตีระฆังเลย!"],"heavy":["หนักเลยค่ะ! หนูชอบแบบนี้!","เต็มที่ค่ะ ผู้จัดการไม่ต้องห่วง!"],"light":["เบา ๆ ก็ได้ค่ะ หนูจะเก็บแรงไว้"]},"mali":{"rest":["พักเหรอคะ~ งั้นมะลิไปช่วยป้าแดงทำขนมนะ","มะลิจะนอนกลางวันให้เต็มอิ่มเลยค่ะ~"],"prep":["ไฟต์ใกล้แล้ว มะลิจะซ้อมเท้าให้เบาที่สุดค่ะ","เตรียมไฟต์~ มะลิจะไม่ลืมแผนแน่นอนค่ะ"],"tired":["มะลิยิ้มอยู่นะคะ… แต่ขามะลิไม่ยิ้มแล้ว","ได้ค่ะ~ ถ้ามะลิหลับกลางเวทีห้ามขำนะ"],"again":["โปรแกรมเดิมค่ะ~ มะลิจะทำให้ดีกว่าอาทิตย์ก่อน!"],"balanced":["สมดุลค่ะ~ เหมือนร้อยมาลัย ต้องเท่ากันทุกดอก"],"punch":["หมัดค่ะ! มือมะลิไวเพราะร้อยมาลัยนะ~"],"kick":["เตะค่ะ~ มะลิตัวเล็กแต่เตะดังนะ!"],"knee":["เข่าเหรอคะ มะลิต้องกระโดดสูง ๆ เลย~"],"elbow":["ศอกวงใน~ มะลิจะเข้าไปใกล้ ๆ แบบไม่ให้รู้ตัว"],"defense":["ป้องกันสวนเหรอคะ~ มะลิจะไม่หลบหนีแล้วนะ!"],"cond":["วิ่งเหรอคะ~ สามหมื่นก้าวสบายมากค่ะ"],"heavy":["หนักเหรอคะ~ ได้ค่ะ มะลิไม่งอแง!","หนักแบบนี้ พ่อต้องดีใจแน่ค่ะ~"],"light":["เบา ๆ ค่ะ~ มะลิจะซ้อมไปร้องเพลงไป"]},"rin":{"rest":["พักค่ะ ข้อมูลบอกว่าถูกต้อง ฉันจะไม่เถียง","ฉันจะใช้วันพักดูเทปคู่ชกค่ะ …นั่นนับว่าพักไหมคะ"],"prep":["ฉันจดแผนไว้สามหน้าแล้วค่ะ ไฟต์นี้คำนวณได้","เตรียมไฟต์ค่ะ ความผิดพลาดที่ป้องกันได้ ฉันจะป้องกันให้หมด"],"tired":["ความล้าฉันสูงกว่าค่าที่แนะนำค่ะ …แต่ถ้าคุณมั่นใจ ฉันจะไว้ใจคุณ","ฉันจะทำค่ะ แต่ขอบันทึกไว้ว่าฉันเตือนแล้ว"],"again":["โปรแกรมเดิมค่ะ ตัวอย่างข้อมูลจะได้ใหญ่ขึ้น"],"balanced":["สมดุลค่ะ ความแปรปรวนต่ำ ฉันชอบ"],"punch":["หมัดค่ะ ฉันจะนับจังหวะทุกหมัด"],"kick":["เตะค่ะ มุมสะโพกต้องสี่สิบห้าองศา ฉันจะวัด"],"knee":["เข่าคลินช์ค่ะ จุดศูนย์ถ่วงคือทุกอย่าง ฉันจะคุมให้ต่ำ"],"elbow":["ศอกวงใน ระยะสั้นที่สุด ความผิดพลาดต่ำที่สุดค่ะ"],"defense":["ป้องกันสวนค่ะ อ่านเกมคือสิ่งที่ฉันถนัดที่สุด"],"cond":["วิ่งค่ะ ฉันตั้งเป้าก้าวไว้แล้ว"],"heavy":["หนักค่ะ ฉันจะไม่บ่น แต่จะจดไว้","ร่างกายฉันพร้อมรับโหลดนี้ค่ะ ฉันตรวจแล้ว"],"light":["เบาแต่แม่น ประสิทธิภาพต่อแรงดีที่สุดค่ะ"]},"ploy":{"rest":["พัก …ไม่ชิน แต่จะพัก","พักก็ได้ แต่ตีห้ายังตื่นอยู่ดี"],"prep":["ไฟต์ใกล้แล้ว ซ้อมแผนจนหลับตาทำได้","เตรียมไฟต์ เหมือนที่พ่อสอน ไม่ลัดขั้น"],"tired":["เข่ายังไหว …คุณดูให้ด้วยนะ","หนักไปนิด แต่ไม่ถอย"],"again":["อีกรอบ เหมือนพ่อเลยนะคุณ"],"balanced":["สมดุล ดี พื้นฐานต้องแน่นก่อน"],"punch":["หมัด ได้ ซ้อมให้เบาแต่แน่น"],"kick":["เตะ ระยะยาวเป็นของถนัด"],"knee":["เข่าคลินช์ จะคุมคอไว้ให้นิ่ง"],"elbow":["ศอก ดี วงในไม่มีใครชอบ แต่ต้องเป็น"],"defense":["ป้องกันสวน รอให้เขาพลาดก่อน"],"cond":["วิ่ง ดี ขาไม่เคยปฏิเสธการวิ่ง"],"heavy":["หนัก ได้ จะไม่ทำให้ผิดหวัง","หนัก …พ่อจะยิ้มถ้าเห็น"],"light":["เบา เข้าใจ เก็บแรงไว้วันชก"]},"fah":{"rest":["พักเหรอ!? …ก็ได้ ไม่ได้เหนื่อยหรอกนะ!","พักก็พัก! ฟ้าจะนอนให้ดูเลย!"],"prep":["ไฟต์ใกล้แล้ว! ฟ้าจะซ้อมแผนจนจำขึ้นใจ ไม่ได้ทำเพราะนายสั่งนะ!","เตรียมไฟต์! ใครขวางฟ้า ฟ้าเตะ!"],"tired":["ฟ้าไหว!! …อย่ามองหน้าฟ้าแบบนั้น!","หนักอีกแล้วเหรอ… ก็ได้! แต่ข้าวเย็นนายเลี้ยง!"],"again":["เดิมอีกแล้ว! ฟ้าไม่เบื่อหรอก… นิดเดียว"],"balanced":["สมดุลเหรอ น่าเบื่อ! …แต่ก็ดี"],"punch":["หมัด! ฟ้าจะต่อยกระสอบให้ขาด!"],"kick":["เตะ! ของถนัดฟ้า! นายดูไว้นะ!"],"knee":["เข่า! ใครล็อกคอฟ้า คนนั้นเสียใจ!"],"elbow":["ศอก! เสือต้องมีเขี้ยว!"],"defense":["ป้องกัน… ฟ้าไม่ชอบรอ! แต่จะลองดู"],"cond":["วิ่ง!? ฟ้าวิ่งแซงหมาข้างบ้านได้นะ!"],"heavy":["หนักสิ! ของเบาไม่ใช่ทางฟ้า!","หนักก็หนัก! ไม่ได้ทำให้นายนะ!"],"light":["เบาเหรอ… นายคิดว่าฟ้าไม่ไหวเหรอ! …ก็ได้"]},"any":{"rest":["พักก่อนนะ แล้วจะกลับมาเต็มที่"],"prep":["ไฟต์ใกล้แล้ว พร้อม!"],"tired":["เหนื่อยหน่อย แต่ไหว"],"again":["โปรแกรมเดิม รับทราบ!"],"balanced":["สมดุล รับทราบ"],"punch":["หมัด ลุยเลย!"],"kick":["เตะ จัดไป!"],"knee":["เข่าคลินช์ รับทราบ!"],"elbow":["ศอกวงใน ลุย!"],"defense":["ป้องกันสวน จะใจเย็นไว้"],"cond":["วิ่ง! ไปเลย"],"heavy":["หนักก็หนัก ไหวอยู่แล้ว!"],"light":["เบา ๆ เก็บแรงไว้"]}};
+const TR_SAY_IDS=["kati","mali","rin","ploy","fah"];
+function trSayPick(f){const S=TR_SAY[TR_SAY_IDS.includes(f.id)?f.id:"any"],p=f.plan.preset,it=f.plan.intensity,T=f.trainLog||[],r=Math.random();
+  const k=p==="rest"?"rest":p==="prep"?"prep":it==="heavy"&&(f.fatigue>=55||heavyRun(f)>=2)?"tired":T[T.length-1]===p&&r<.5?"again":it==="heavy"&&r<.4?"heavy":it==="light"&&r<.4?"light":p;
+  const a=S[k]||S[p]||S.balanced;let t=a[Math.floor(Math.random()*a.length)];if(a.length>1&&t===UI.trSayLast)t=a[(a.indexOf(t)+1)%a.length];UI.trSayLast=t;return t;}
+const trSayHTML=f=>`<div class="trsay"><img class="cav" src="${faceSrc(f.id,"happy")}" alt=""><p>${esc(UI.trSay.t)}</p></div>`;
 function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const tired=!f.injury&&f.fatigue>=55&&!rest;
-  return `<section class="px tcard ${L?"locked":""}">${!L&&!f.injury?'<i class="tdot" aria-label="ยังไม่ได้ยืนยันโปรแกรม"></i>':""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="ข้อมูล ${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
+  const say=UI.trSay&&UI.trSay.id===f.id&&UI.trSay.card?trSayHTML(f):"";
+  return `<section class="px tcard ${L?"locked":""}">${say}${!L&&!f.injury?'<i class="tdot" aria-label="ยังไม่ได้ยืนยันโปรแกรม"></i>':""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="ข้อมูล ${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
      <span class="tr-pre">${isAway(G,f.id)?"ไม่อยู่ค่าย":f.injury?"พักรักษา":PRESETS[f.plan.preset].name}</span></div>
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
@@ -1594,7 +1605,7 @@ const PATCH_V21={id:"2.1",ver:"Muay Thai Moe v2.1",img:"discord/news/rin_v2.1.jp
  ["🎁","ของขวัญประจำวัน","กดกล่องของขวัญบนหัวจอ เช็กอินทุกวัน เล่นครบเวลาก็มีของ · ต่อเนื่องครบ 28 วันมีการ์ด SR รออยู่"],
  ["📰","ข่าวตำบล · อันดับค่าย","ข่าวหน้าค่ายมาจากเรื่องที่เกิดขึ้นจริงในตำบล · ดูว่าค่ายเราอยู่อันดับเท่าไหร่ได้ที่ ไฟต์ ▸ อันดับ"],
  ["🥊","ซ้อมให้ฉลาด","ซ้อมหนักติดกันนานไปร่างกายจะตัน · สัปดาห์ที่ขึ้นชกลองซ้อมเบาดู แล้วจะรู้ว่าทำไม ✨"],
- ["📋","ครูแดงสรุปแผนให้","ดูแผนซ้อมและแผนไฟต์ของทั้งค่ายในหน้าเดียว แล้วกดยืนยันตามครูได้เลย"],
+ ["📋","ครูแดงสรุปแผนให้","ดูแผนซ้อมและแผนไฟต์ของทั้งค่ายในหน้าเดียว ค่ายใหญ่แล้วกดยืนยันตามครูได้ทีเดียว"],
  ["🐯","เรื่องราวใหม่","ค่ายพยัคฆ์ทองมีเรื่องต้องสะสาง · ใบหยกกับไพลินก็มีเรื่องของตัวเองเพิ่มขึ้น"],
  ["🃏","การ์ดใหม่ 46 ใบ","กาชามีการ์ดระดับ R แล้ว · สาวๆ ครูแดง นางตานี ใบหยก และไพลินมีการ์ดใหม่ ตั้งแต่เรื่องฮาๆ ไปจนถึงเรื่องผี · การ์ด SR บางใบมีภาพซ่อนรอเปิด"]],
  foot:"รินจดทุกอย่างไว้ในสมุดแล้วค่ะ ผู้จัดการไปเล่นได้เลย ✦"};
@@ -2871,7 +2882,7 @@ const ACT={
   repayloan:()=>{if(repayLoan(G)){save();AU.sfx("level");toast("คืนเงินกู้หมวกทองครบแล้ว หายใจโล่ง");render();}},
   advice:d=>{UI.modal={type:"advice",id:d.id};render();},
   coachsheet:()=>{UI.modal={type:"coachsheet"};render();},
-  coachall:()=>{const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);
+  coachall:()=>{if(!coachAllOn(G))return;const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);
     for(const f of T){const A=trainAdvice(f);f.plan.preset=A.p;if(A.p!=="rest")f.plan.intensity=A.i;f.lockWeek=gameWeek(G);f.drillBonus=0;}
     for(const b of P){const c=coachPick(b);b.plan=c.pl;b.tac={...(b.tac||{}),target:c.tg};b.planSet=true;b.autoPlan=true;}
     AU.sfx("level");UI.modal=null;save();render();toast(`ครูจัดให้แล้ว${T.length?` · ฝึก ${T.length} คน`:""}${P.length?` · แผนไฟต์ ${P.length}`:""}`);},
@@ -2952,12 +2963,15 @@ const ACT={
   tpick:d=>{if(handLocked(G.F[d.id]))return;UI.modal={type:"tpick",id:d.id};render();},
   tlock:d=>{const f=G.F[d.id];if(!f)return;f.lockWeek=gameWeek(G);f.drillBonus=0;AU.sfx("level");save();
     // v1.19.1: a short drill scene — tap to make her strike, then see how the session went
-    const pr=f.plan.preset;if(!f.injury&&pr!=="rest"&&pr!=="prep"){UI.drill={id:f.id,taps:0,need:f.plan.intensity==="light"?2:3,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
+    const pr=f.plan.preset,drill=!f.injury&&pr!=="rest"&&pr!=="prep";
+    /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
+    const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
+    if(drill){UI.drill={id:f.id,taps:0,need:f.plan.intensity==="light"?2:3,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
   dtap:()=>{const D=UI.drill;if(!D||D.taps>=D.need)return;const r=srand(G,D.taps*31+D.need*7+(G.campUsed?3:0));const q=r<.3?"perfect":r<.85?"good":"ok";D.res.push(q);D.taps++;D.hitT=performance.now();D.q=q;
     AU.sfx(DRILL_ROW[G.F[D.id].plan.preset]==="knee"?"kick":"punch");
     if(D.taps>=D.need){const b=D.res.reduce((x,q)=>x+(q==="perfect"?4:q==="good"?2:0),0);G.F[D.id].drillBonus=b/100;D.bonus=b;save();setTimeout(()=>{if(UI.drill===D){D.done=true;AU.sfx(b>=8?"level":"ui");render();}},700);}
     render();},
-  dskip:()=>{UI.drill=null;UI.modal=null;render();},
+  dskip:()=>{UI.drill=null;UI.trSay=null;UI.modal=null;render();},
   fplan:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;UI.fpDraft={plan:b.plan||"balanced",target:(b.tac&&b.tac.target)||"body"};UI.modal={type:"fplan",id:d.id};render();},
   fpd:d=>{UI.fpDraft[d.k]=d.v;render();},
   fpok:d=>{const b=fpBooking(d.id);if(b){b.plan=UI.fpDraft.plan;b.tac={...(b.tac||{}),target:UI.fpDraft.target};b.planSet=true;if(b!==UI.qb)save();}const m=UI.modal;UI.modal=null;render();if(m&&m.after)m.after();},
