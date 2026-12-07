@@ -1616,8 +1616,8 @@ const PATCH_V23={id:"2.3",ver:"Muay Thai Moe v2.3",img:"discord/news/rin_v2.3.jp
  ["👻","Mor Phi Plian's Challenge","Once Nang Tani wakes, Mor Phi Plian comes back to challenge her now and then; stand in her corner and fight as her · Nang Tani's Christmas cards are in the Christmas machine"],
  ["🧑","New character creator","Pick your look by category: top, pants, hat, glasses, hair & face"]],
  foot:"This year I'll be the Santa who keeps your stats ✦ Don't forget to fill the joy gauge every day!"};
-/* v1.91.344: postAt 2099 = held, the Discord post waits until Man approves the draft */
-const PATCH_V24={id:"2.4",ver:"Muay Thai Moe v2.4",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.4.jpg",title:"Training Cards × Posture Book",lead:"Deeper fighter builds: equip album cards on each fighter · Wai khru postures grow to 47, learned from camp teachers and boxing teachers across the country",items:[
+/* v1.91.344: Man approved the draft 7 Dec 14:06 */
+const PATCH_V24={id:"2.4",ver:"Muay Thai Moe v2.4",postAt:"2026-12-07T14:00",img:"discord/news/rin_v2.4.jpg",title:"Training Cards × Posture Book",lead:"Deeper fighter builds: equip album cards on each fighter · Wai khru postures grow to 47, learned from camp teachers and boxing teachers across the country",items:[
  ["🎴","Support cards","The \"Cards\" tab on a fighter's page: equip up to 5 album cards · Slots open with that fighter's level · Cards boost training in their theme and add fight effects like crits, evasion and counters · A fighter's own card is ×1.5 stronger"],
  ["🗂","Easy card picking","Filter by whose card it is (Baiyok and Pailin included) · A recommended tab, and you can try a card to see its effect before you confirm · Taking a card off is free"],
  ["📜","Wai khru posture book","Now 47 postures: basics, signatures, traditional schools, provincial and secret · Any posture you learn can be carried by anyone in the camp"],
