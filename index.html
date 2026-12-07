@@ -10648,8 +10648,15 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       if(f.crack){x.save();x.globalAlpha=Math.max(0,1-k);x.strokeStyle="#1a0006";x.lineWidth=5;x.lineCap="round";let r=f.seed;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
         for(let i=0;i<7;i++){let px=f.x,py=f.y;const a=(i/7)*Math.PI+Math.PI*1.0+(rnd()-.5)*.3,len=60+rnd()*90;x.beginPath();x.moveTo(px,py);for(let j=0;j<4;j++){px+=Math.cos(a)*len/4*(i<3||i>4?1.6:1)+(rnd()-.5)*14;py+=Math.abs(Math.sin(a))*len/16+(rnd()-.5)*5;x.lineTo(px,py);}x.stroke();}
         x.strokeStyle="rgba(255,40,60,.8)";x.lineWidth=2;x.stroke();x.restore();continue;}
-      if(f.ring){x.save();x.globalAlpha=Math.max(0,1-k*1.4);x.strokeStyle=f.col;x.lineWidth=16*(1-k)+3;x.beginPath();x.arc(f.x,f.y,30+k*170,0,7);x.stroke();
-        x.strokeStyle="#ffffff";x.lineWidth=3;x.beginPath();x.arc(f.x,f.y,18+k*110,0,7);x.stroke();for(let i=0;i<12;i++){const a=i/12*6.283;x.fillStyle="#fff3a6";x.fillRect(f.x+Math.cos(a)*(40+k*150)-3,f.y+Math.sin(a)*(40+k*150)-3,6,6);}x.restore();continue;}
+      /* v1.91.350 (Man: "make the rings juicy, fast and fun"): a snap-out shockwave — ~0.3 s with ease-out, a white core flash, a thick ring that thins,
+         a second ring chasing it, and speed lines that shoot out and fade. Squashed a little so it sits on the ring floor. */
+      if(f.ring){const L=f.big?420:300,e=(t-f.t0)/L;if(e<0||e>1)continue;const ez=1-Math.pow(1-e,3),R=(f.big?200:140)*(W/900+.45);
+        x.save();x.translate(f.x,f.y);x.scale(1,.78);x.globalCompositeOperation="lighter";
+        if(e<.28){const c=1-e/.28;x.globalAlpha=c;x.fillStyle="#ffffff";x.beginPath();x.arc(0,0,R*.16+R*.18*ez,0,7);x.fill();}
+        x.globalAlpha=Math.max(0,1-e*e);x.strokeStyle=f.col;x.lineWidth=Math.max(1.5,R*.13*(1-ez));x.beginPath();x.arc(0,0,R*.2+R*ez,0,7);x.stroke();
+        const e2=Math.max(0,(t-f.t0-45)/L),z2=1-Math.pow(1-Math.min(1,e2),3);if(e2>0&&e2<1){x.globalAlpha=(1-e2)*.9;x.strokeStyle="#ffffff";x.lineWidth=Math.max(1,R*.05*(1-z2));x.beginPath();x.arc(0,0,R*.12+R*.72*z2,0,7);x.stroke();}
+        if(e<.6){const q=e/.6;x.globalAlpha=1-q;x.strokeStyle="#fff6c8";x.lineCap="round";for(let i=0;i<10;i++){const a=i/10*6.283+(f.x%7)*.3,r1=R*(.25+.85*Math.pow(q,.6)),r2=r1+R*.35*(1-q);x.lineWidth=i%2?2:3.5;x.beginPath();x.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);x.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);x.stroke();}}
+        x.restore();continue;}
       x.save();x.globalAlpha=1-k;x.translate(f.x,f.y-40*k);
       if(!f.miss){x.fillStyle=f.venom?(Math.random()<.5?"#3dff8c":"#ff5ccf"):f.cut?"#ff4b5c":"#fff3a6";for(let i=0;i<8;i++){const a=i/8*6.283;x.fillRect(Math.cos(a)*(14+40*k)-3,Math.sin(a)*(14+40*k)-3,6,6);}}
       x.font=`700 ${f.big?34:24}px "Pixelify Sans","Chakra Petch",sans-serif`;x.textAlign="center";x.lineWidth=6;x.strokeStyle="#1b1230";x.strokeText(f.txt,0,-24);x.fillStyle=f.venom?"#ff7ad6":f.heal?"#7dffae":f.miss?"#bfe3ff":f.cut?"#ff8a97":"#ffe36b";x.fillText(f.txt,0,-24);x.restore();}
@@ -11556,7 +11563,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.349";
+const VERSION="1.91.350";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -23039,7 +23046,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="bcc314564a";
+var B="1932782bc8";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
