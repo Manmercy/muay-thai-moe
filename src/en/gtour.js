@@ -94,3 +94,18 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
 {const _s=gtStep;gtStep=function(){return _s()||ghTutStep();};}
 {const _d=doCampAction;doCampAction=function(G2,k){const r=_d(G2,k);try{if(k==="merit"&&G2.ghTut)gtMark("gh_did");}catch(e){}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^gh_/.test(gtCur.k)){G.ghTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+
+/* v1.91.345 (Man): the first time the card tab opens, walk the player through one card: empty slot → a card → "ติดการ์ดนี้" → what it gives.
+   Only while nobody in the camp wears a card yet · "ข้ามการสอน" turns just this lesson off. */
+function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done")||UI.scene||UI.fight)return null;
+  const M=UI.modal;if(!M||M.type!=="fighter"||UI.ptab!=="card")return null;const f=G.F[M.id];if(!f||f.camp!=="player"||!Object.keys(G.cards||{}).length)return null;
+  const D=UI.scd&&UI.scd.fid===f.id?UI.scd:null;
+  if(gtDone("sc_on")){if(document.querySelector(".scsum .scp"))return {k:"sc_done",mode:"info",sel:[".scsum"],t:"Done! This shows <b>what</b> the cards add · <b>Training</b> means stats grow faster · the rest works in <b>fights</b><br>Up to 5 slots open with level · tap <b>?</b> to read this again"};return null;}
+  if(Object.values(G.F).some(x=>x.camp==="player"&&(x.scards||[]).length)&&!(D&&D.pk!=null))return null;
+  if(!D||D.pk==null)return {k:"sc_slot",mode:"tap",sel:[".scbtn.empty"],t:"Let's give a <b>training card</b> to "+esc(f.name)+". Tap an <b>empty slot</b>"};
+  if(!D.sel)return {k:"sc_pick",mode:"tap",sel:[".scsheet .sct"],t:"The first row is the coach's pick. Tap a card to see what it gives"};
+  if(document.querySelector('[data-act="scequip"]:not([disabled])'))return {k:"sc_eq",mode:"tap",sel:['[data-act="scequip"]'],t:"Press <b>Equip this card</b>. You pay the fee once and can take it off for free any time"};
+  return {k:"sc_cash",mode:"area",sel:[".scsheet"],t:"Not enough money for this one. Try an <b>N</b> or <b>R</b> card, they cost less to equip"};}
+{const _s=gtStep;gtStep=function(){return _s()||scTutStep();};}
+{const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
+{const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}

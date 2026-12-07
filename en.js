@@ -7807,7 +7807,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.344";
+const VERSION="1.91.345";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -17709,8 +17709,8 @@ function scBonusLines(G,f,b){const A=Object.fromEntries(ATTRS),tr=Object.entries
   for(const k of ["evade","ctr","clutch"])if(b.fx[k])out.push([`${SC_FKNAME[k]} +${(b.fx[k]*100).toFixed(1).replace(/\.0$/,"")}%`,k]);
   if(b.fx.regen)out.push([`Stamina recovery in fights +${(b.fx.regen*100).toFixed(1).replace(/\.0$/,"")}%`,"regen"]);if(b.fx.corner)out.push([`Corner orders work +${Math.round(b.fx.corner*100)}%`,"corner"]);
   return out;}
-function scHowHTML(){return `<div class="px schow"><b>Kru Daeng: how cards work</b><ol><li>Tap an empty slot to pick a card from your album</li><li>Try it first — see what she gains before you pay</li><li>Press <b>Confirm</b> to pay the fee · removing is free · her own card counts ×1.5</li></ol>
-  <p class="meta">Up to 5 slots, unlocked by that fighter’s level · a card can be on one fighter at a time</p><p class="meta">Training bonuses stack · fight effects of the same kind don't, the strongest card works, so mixing kinds pays off</p><div class="center"><button class="btn sm gold" data-act="schow">Got it</button></div></div>`;}
+function scHowHTML(){return `<div class="px schow"><b>Coach Daeng: equipping cards</b><ol><li>Tap an empty slot and the card list pops up</li><li>Tap a card to see what it adds</li><li>Press <b>Equip this card</b>. You pay the fee once · removing is free · a fighter's own card is ×1.5</li></ol>
+  <p class="meta">Up to 5 slots, opened by that fighter's level · each card can be on one fighter at a time</p><p class="meta">Training bonuses stack · fight effects of the same kind don't, the strongest is used, so mixing kinds pays off</p><div class="center"><button class="btn sm gold" data-act="schelp">Close</button></div></div>`;}
 /* picker: filters + grid + detail */
 const SCT={hide:"Hide cards others wear",fee:"Fee",full:"Training bonus already maxed",dupd:"Same fight effect, uses",dupd2:"instead",no:"Adds nothing",dup:"Same effect",trfull:"Train maxed",put:"Equip",tap:"Tap a card to see details"};
 const SC_MAIN=["kati","mali","rin","ploy","fah"];
@@ -17743,11 +17743,11 @@ function scPickHTML(f,D){const own=G.cards||{},F=UI.scf=UI.scf||{o:"rec",r:"",hi
   const tile=id=>{const g=scInfo(f,base,id),h=hold(id),tag=g.none?SCT.no:g.dup?SCT.dup:g.tr<=1e-9?SCT.trfull:"";
     return `<button class="sct${sel===id?" sel":""}${g.none?" dim":""}" data-act="scsel" data-v="${id}" aria-label="${esc(CARDS[id].t)}">${scMini(id)}<i class="sci" data-fk="${scTheme(id).fk}">${scIco(id)}</i>${scOwn(f,id)?'<i class="scown">×1.5</i>':""}${h?`<i class="schold">${esc(h.name)}</i>`:""}${tag?`<i class="sccap">${tag}</i>`:""}</button>`;};
   let det=`<p class="meta scdet">${SCT.tap}</p>`;
-  if(sel){const C=CARDS[sel],T=scTheme(sel),h=hold(sel),o=own[sel],g=scInfo(f,base,sel);
-    det=`<div class="scdet">${scMini(sel)}<span><b>${esc(C.t)}</b><small>${C.r}${(o.lv||1)>1?" · Lv."+o.lv:""} · ${T.tr?"Trains "+T.tr.map(k=>SK_AN[k]).join("/"):"Trains everything at half"}${SC_FIGHT[C.r][0]?" · fight: "+T.txt:""}${scOwn(f,sel)?" · <b class=\"goldt\">her own card ×1.5</b>":""}</small><small class="meta">${SCT.fee} ${fmt(SC_FEE[C.r])}${h?` · on ${esc(h.name)} (can move here)`:""}${g.dup?` · <b class="no">${SCT.dupd} ${esc(CARDS[g.dup].t)} ${SCT.dupd2}</b>`:""}${g.tr<=1e-9?` · <b class="no">${SCT.full}</b>`:""}</small></span><button class="btn sm gold" data-act="scput" data-v="${sel}">${SCT.put}</button></div>`;}
-  return `<div class="scpick"><div class="scpick-h"><b>${"Pick a card for slot"} ${D.pk+1}</b><button class="btn sm" data-act="scpkx">${"Close"}</button></div><div class="scfs">${ochips}</div><div class="scfs">${rchips}<label class="scfh"><input type="checkbox" data-act="scfh" ${F.hide?"checked":""}> ${SCT.hide}</label></div><div class="scgrid">${ids.length?ids.map(tile).join(""):`<p class="meta">${Object.keys(own).length?"No cards match this filter":"No free cards yet · pull some at the gacha in the album"}</p>`}</div>${det}</div>`;}
+  if(sel){const C=CARDS[sel],T=scTheme(sel),h=hold(sel),o=own[sel],g=scInfo(f,base,sel),fe=(f.scards||[]).includes(sel)?0:SC_FEE[C.r];
+    det=`<div class="scdet">${scMini(sel)}<span><b>${esc(C.t)}</b><small>${C.r}${(o.lv||1)>1?" · Lv."+o.lv:""} · ${T.tr?"Trains "+T.tr.map(k=>SK_AN[k]).join("/"):"Trains everything at half"}${SC_FIGHT[C.r][0]?" · fight: "+T.txt:""}${scOwn(f,sel)?" · <b class=\"goldt\">her own card ×1.5</b>":""}</small><small class="meta">${SCT.fee} ${fmt(SC_FEE[C.r])}${h?` · on ${esc(h.name)} (can move here)`:""}${g.dup?` · <b class="no">${SCT.dupd} ${esc(CARDS[g.dup].t)} ${SCT.dupd2}</b>`:""}${g.tr<=1e-9?` · <b class="no">${SCT.full}</b>`:""}</small></span></div><div class="sceq">${G.cash<fe?`<small class="no">Not enough money, short by ${fmt(fe-G.cash)}</small>`:""}<button class="btn gold" data-act="scequip" data-v="${sel}" ${G.cash<fe?"disabled":""}>${D.L[D.pk]?"Swap to this card":"Equip this card"} · ${fe?fmt(fe):"Free"}</button></div>`;}
+  return `<div class="scsheet-bg" data-act="scpkx"></div><div class="scpick scsheet px" role="dialog" aria-modal="true"><div class="scpick-h"><b>${"Pick a card for slot"} ${D.pk+1}</b><button class="btn sm" data-act="scpkx">${"Close"}</button></div><div class="scfs">${ochips}</div><div class="scfs">${rchips}<label class="scfh"><input type="checkbox" data-act="scfh" ${F.hide?"checked":""}> ${SCT.hide}</label></div><div class="scgrid">${ids.length?ids.map(tile).join(""):`<p class="meta">${Object.keys(own).length?"No cards match this filter":"No free cards yet · pull some at the gacha in the album"}</p>`}</div>${det}</div>`;}
 function scTabHTML(f){const D=scDraft(f),n=scSlots(f),lv=lvOf(f),b=scBonus(G,f,D.L),df=scDiff(G,f,D.L);
-  const how=!(G.flags||{}).scHow||UI.scHowOpen;
+  const how=!!UI.scHowOpen; /* v1.91.345 (Man): the lesson box ate the screen — first visit gets a ringed walk-through instead, "?" still opens this */
   const slot=i=>{if(i<n){const id=D.L[i];if(id){const tr=!(f.scards||[]).includes(id),hit=scPresetHit(f,id);
         return `<div class="scslot on${tr?" try":""}"><button class="scbtn" data-act="scpick" data-v="${i}" aria-label="Change card ${esc(CARDS[id].t)}">${scMini(id,hit?"glow":"")}<i class="sci" data-fk="${scTheme(id).fk}">${scIco(id)}</i></button>${tr?"<i class=\"sctry\">Trying</i>":""}<button class="scx" data-act="scrm" data-v="${i}" aria-label="Remove">×</button></div>`;}
       return `<div class="scslot"><button class="scbtn empty${D.pk===i?" pk":""}" data-act="scpick" data-v="${i}" aria-label="Pick a card for slot ${i+1}">+</button></div>`;}
@@ -17785,8 +17785,16 @@ Object.assign(ACT,{
   scfo:d=>{UI.scf=UI.scf||{o:"rec",r:"",hide:0};UI.scf.o=d.v;if(UI.scd)UI.scd.sel=null;render();},
   scfr:d=>{UI.scf=UI.scf||{o:"rec",r:"",hide:0};UI.scf.r=d.v;if(UI.scd)UI.scd.sel=null;render();},
   scfh:()=>{UI.scf=UI.scf||{o:"rec",r:"",hide:0};UI.scf.hide=UI.scf.hide?0:1;render();},
-  scput:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);if(D.pk==null)return;D.L[D.pk]=d.v;D.L=D.L.filter(Boolean).slice(0,scSlots(f));D.pk=null;D.sel=null;AU.sfx("ui");render();},
-  scrm:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);D.L.splice(+d.v,1);D.pk=null;render();},
+  scput:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);if(D.pk==null)return;D.L[D.pk]=d.v;D.L=D.L.filter(Boolean).slice(0,scSlots(f));D.pk=null;D.sel=null;AU.sfx("ui");render();setTimeout(()=>{const e=document.querySelector(".scslots");if(e&&e.scrollIntoView)e.scrollIntoView({block:"start",behavior:"smooth"});},30);},
+  scrm:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);const id=D.L[+d.v];D.L.splice(+d.v,1);D.pk=null;
+    /* taking off a card that is really on: done at once, it's free */
+    if(id&&(f.scards||[]).includes(id)&&!scDiff(G,f,D.L).add.length){f.scards=D.L.slice();UI.scd=null;toast(`Card removed · ${f.name}`);if(typeof save==="function")save();}render();},
+  /* v1.91.345 (Man): tap a slot → pick in the pop-up → this one button puts the card on and pays */
+  scequip:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f||!CARDS[d.v])return;const D=scDraft(f);if(D.pk==null)return;
+    const L=(f.scards||[]).slice(),i=Math.min(D.pk,L.length);L[i]=d.v;const NL=L.filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j).slice(0,scSlots(f)),df=scDiff(G,f,NL);
+    if(G.cash<df.fee){toast(`Not enough cash. Short by ${fmt(df.fee-G.cash)}`);return;}
+    G.cash-=df.fee;const h=scHolder(G,d.v);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==d.v);f.scards=NL;UI.scd=null;AU.sfx("level");
+    toast(`Equipped ${esc(CARDS[d.v].t)} · ${f.name}${df.fee?" · paid "+fmt(df.fee):""}`);if(typeof save==="function")save();render();},
   sccancel:()=>{UI.scd=null;render();},
   scok:d=>{const f=G.F[d.id];if(!f)return;const D=scDraft(f),df=scDiff(G,f,D.L);if(G.cash<df.fee){toast(`Not enough cash. Short by ${fmt(df.fee-G.cash)}`);return;}
     G.cash-=df.fee;for(const id of D.L){const h=scHolder(G,id);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==id);}f.scards=D.L.slice();UI.scd=null;AU.sfx("level");
@@ -19142,6 +19150,21 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
 {const _s=gtStep;gtStep=function(){return _s()||ghTutStep();};}
 {const _d=doCampAction;doCampAction=function(G2,k){const r=_d(G2,k);try{if(k==="merit"&&G2.ghTut)gtMark("gh_did");}catch(e){}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^gh_/.test(gtCur.k)){G.ghTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+
+/* v1.91.345 (Man): the first time the card tab opens, walk the player through one card: empty slot → a card → "ติดการ์ดนี้" → what it gives.
+   Only while nobody in the camp wears a card yet · "ข้ามการสอน" turns just this lesson off. */
+function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done")||UI.scene||UI.fight)return null;
+  const M=UI.modal;if(!M||M.type!=="fighter"||UI.ptab!=="card")return null;const f=G.F[M.id];if(!f||f.camp!=="player"||!Object.keys(G.cards||{}).length)return null;
+  const D=UI.scd&&UI.scd.fid===f.id?UI.scd:null;
+  if(gtDone("sc_on")){if(document.querySelector(".scsum .scp"))return {k:"sc_done",mode:"info",sel:[".scsum"],t:"Done! This shows <b>what</b> the cards add · <b>Training</b> means stats grow faster · the rest works in <b>fights</b><br>Up to 5 slots open with level · tap <b>?</b> to read this again"};return null;}
+  if(Object.values(G.F).some(x=>x.camp==="player"&&(x.scards||[]).length)&&!(D&&D.pk!=null))return null;
+  if(!D||D.pk==null)return {k:"sc_slot",mode:"tap",sel:[".scbtn.empty"],t:"Let's give a <b>training card</b> to "+esc(f.name)+". Tap an <b>empty slot</b>"};
+  if(!D.sel)return {k:"sc_pick",mode:"tap",sel:[".scsheet .sct"],t:"The first row is the coach's pick. Tap a card to see what it gives"};
+  if(document.querySelector('[data-act="scequip"]:not([disabled])'))return {k:"sc_eq",mode:"tap",sel:['[data-act="scequip"]'],t:"Press <b>Equip this card</b>. You pay the fee once and can take it off for free any time"};
+  return {k:"sc_cash",mode:"area",sel:[".scsheet"],t:"Not enough money for this one. Try an <b>N</b> or <b>R</b> card, they cost less to equip"};}
+{const _s=gtStep;gtStep=function(){return _s()||scTutStep();};}
+{const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
+{const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
 
 /* v1.91.326 (Man: 3 players were still on 1.91.289 / 1.91.317 — tabs left open for days never reload)
    Ask version.json (no cache) on start, every 10 minutes and whenever the tab comes back into view.

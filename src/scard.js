@@ -63,8 +63,8 @@ function scBonusLines(G,f,b){const A=Object.fromEntries(ATTRS),tr=Object.entries
   for(const k of ["evade","ctr","clutch"])if(b.fx[k])out.push([`${SC_FKNAME[k]} +${(b.fx[k]*100).toFixed(1).replace(/\.0$/,"")}%`,k]);
   if(b.fx.regen)out.push([`ฟื้นแรงระหว่างชก +${(b.fx.regen*100).toFixed(1).replace(/\.0$/,"")}%`,"regen"]);if(b.fx.corner)out.push([`คำสั่งพักยกได้ผล +${Math.round(b.fx.corner*100)}%`,"corner"]);
   return out;}
-function scHowHTML(){return `<div class="px schow"><b>ครูแดงสอนติดการ์ด</b><ol><li>แตะช่องว่างเพื่อเลือกการ์ดจากอัลบั้ม</li><li>ลองใส่ได้ก่อน ดูเลยว่าได้อะไรเพิ่ม ยังไม่เสียเงิน</li><li>กด <b>ยืนยัน</b> แล้วค่อยจ่ายค่าติด · ถอดฟรี · การ์ดของตัวเองแรง ×1.5</li></ol>
-  <p class="meta">ช่องเพิ่มได้ถึง 5 ช่อง ปลดตามเลเวลของนักมวยคนนั้น · การ์ด 1 ใบติดได้ทีละคน</p><p class="meta">โบนัสซ้อมซ้อนกันได้ · เอฟเฟคตอนชกแบบเดียวกันไม่ซ้อน ใช้ใบที่แรงสุด ผสมหลายแบบคุ้มกว่า</p><div class="center"><button class="btn sm gold" data-act="schow">เข้าใจแล้ว</button></div></div>`;}
+function scHowHTML(){return `<div class="px schow"><b>ครูแดงสอนติดการ์ด</b><ol><li>แตะช่องว่าง รายการการ์ดจะเด้งขึ้นมา</li><li>แตะการ์ดดูว่าได้อะไรเพิ่ม</li><li>กด <b>ติดการ์ดนี้</b> จ่ายค่าติดครั้งเดียว · ถอดฟรี · การ์ดของตัวเองแรง ×1.5</li></ol>
+  <p class="meta">ช่องเพิ่มได้ถึง 5 ช่อง ปลดตามเลเวลของนักมวยคนนั้น · การ์ด 1 ใบติดได้ทีละคน</p><p class="meta">โบนัสซ้อมซ้อนกันได้ · เอฟเฟคตอนชกแบบเดียวกันไม่ซ้อน ใช้ใบที่แรงสุด ผสมหลายแบบคุ้มกว่า</p><div class="center"><button class="btn sm gold" data-act="schelp">ปิด</button></div></div>`;}
 /* picker: filters + grid + detail */
 const SCT={hide:"ซ่อนใบที่คนอื่นติดอยู่",fee:"ค่าติด",full:"โบนัสซ้อมเต็มแล้ว",dupd:"เอฟเฟคชกซ้ำ ใช้",dupd2:"แทน",no:"ไม่ได้เพิ่ม",dup:"เอฟเฟคซ้ำ",trfull:"ซ้อมเต็ม",put:"ใส่",tap:"แตะการ์ดเพื่อดูรายละเอียด"};
 const SC_MAIN=["kati","mali","rin","ploy","fah"];
@@ -97,11 +97,11 @@ function scPickHTML(f,D){const own=G.cards||{},F=UI.scf=UI.scf||{o:"rec",r:"",hi
   const tile=id=>{const g=scInfo(f,base,id),h=hold(id),tag=g.none?SCT.no:g.dup?SCT.dup:g.tr<=1e-9?SCT.trfull:"";
     return `<button class="sct${sel===id?" sel":""}${g.none?" dim":""}" data-act="scsel" data-v="${id}" aria-label="${esc(CARDS[id].t)}">${scMini(id)}<i class="sci" data-fk="${scTheme(id).fk}">${scIco(id)}</i>${scOwn(f,id)?'<i class="scown">×1.5</i>':""}${h?`<i class="schold">${esc(h.name)}</i>`:""}${tag?`<i class="sccap">${tag}</i>`:""}</button>`;};
   let det=`<p class="meta scdet">${SCT.tap}</p>`;
-  if(sel){const C=CARDS[sel],T=scTheme(sel),h=hold(sel),o=own[sel],g=scInfo(f,base,sel);
-    det=`<div class="scdet">${scMini(sel)}<span><b>${esc(C.t)}</b><small>${C.r}${(o.lv||1)>1?" · Lv."+o.lv:""} · ${T.tr?"ซ้อม"+T.tr.map(k=>SK_AN[k]).join("/"):"ซ้อมทุกด้านครึ่งเดียว"}${SC_FIGHT[C.r][0]?" · ชก: "+T.txt:""}${scOwn(f,sel)?' · <b class="goldt">การ์ดตัวเอง ×1.5</b>':""}</small><small class="meta">${SCT.fee} ${fmt(SC_FEE[C.r])}${h?` · ติดอยู่กับ${esc(h.name)} (ย้ายมาได้)`:""}${g.dup?` · <b class="no">${SCT.dupd} ${esc(CARDS[g.dup].t)} ${SCT.dupd2}</b>`:""}${g.tr<=1e-9?` · <b class="no">${SCT.full}</b>`:""}</small></span><button class="btn sm gold" data-act="scput" data-v="${sel}">${SCT.put}</button></div>`;}
-  return `<div class="scpick"><div class="scpick-h"><b>${"เลือกการ์ดใส่ช่อง"} ${D.pk+1}</b><button class="btn sm" data-act="scpkx">${"ปิด"}</button></div><div class="scfs">${ochips}</div><div class="scfs">${rchips}<label class="scfh"><input type="checkbox" data-act="scfh" ${F.hide?"checked":""}> ${SCT.hide}</label></div><div class="scgrid">${ids.length?ids.map(tile).join(""):`<p class="meta">${Object.keys(own).length?"ไม่มีการ์ดตามตัวกรองนี้":"ยังไม่มีการ์ดว่าง · สุ่มการ์ดได้ที่ตู้กาชาในอัลบั้ม"}</p>`}</div>${det}</div>`;}
+  if(sel){const C=CARDS[sel],T=scTheme(sel),h=hold(sel),o=own[sel],g=scInfo(f,base,sel),fe=(f.scards||[]).includes(sel)?0:SC_FEE[C.r];
+    det=`<div class="scdet">${scMini(sel)}<span><b>${esc(C.t)}</b><small>${C.r}${(o.lv||1)>1?" · Lv."+o.lv:""} · ${T.tr?"ซ้อม"+T.tr.map(k=>SK_AN[k]).join("/"):"ซ้อมทุกด้านครึ่งเดียว"}${SC_FIGHT[C.r][0]?" · ชก: "+T.txt:""}${scOwn(f,sel)?' · <b class="goldt">การ์ดตัวเอง ×1.5</b>':""}</small><small class="meta">${SCT.fee} ${fmt(SC_FEE[C.r])}${h?` · ติดอยู่กับ${esc(h.name)} (ย้ายมาได้)`:""}${g.dup?` · <b class="no">${SCT.dupd} ${esc(CARDS[g.dup].t)} ${SCT.dupd2}</b>`:""}${g.tr<=1e-9?` · <b class="no">${SCT.full}</b>`:""}</small></span></div><div class="sceq">${G.cash<fe?`<small class="no">เงินไม่พอ ขาดอีก ${fmt(fe-G.cash)}</small>`:""}<button class="btn gold" data-act="scequip" data-v="${sel}" ${G.cash<fe?"disabled":""}>${D.L[D.pk]?"เปลี่ยนเป็นการ์ดนี้":"ติดการ์ดนี้"} · ${fe?fmt(fe):"ฟรี"}</button></div>`;}
+  return `<div class="scsheet-bg" data-act="scpkx"></div><div class="scpick scsheet px" role="dialog" aria-modal="true"><div class="scpick-h"><b>${"เลือกการ์ดใส่ช่อง"} ${D.pk+1}</b><button class="btn sm" data-act="scpkx">${"ปิด"}</button></div><div class="scfs">${ochips}</div><div class="scfs">${rchips}<label class="scfh"><input type="checkbox" data-act="scfh" ${F.hide?"checked":""}> ${SCT.hide}</label></div><div class="scgrid">${ids.length?ids.map(tile).join(""):`<p class="meta">${Object.keys(own).length?"ไม่มีการ์ดตามตัวกรองนี้":"ยังไม่มีการ์ดว่าง · สุ่มการ์ดได้ที่ตู้กาชาในอัลบั้ม"}</p>`}</div>${det}</div>`;}
 function scTabHTML(f){const D=scDraft(f),n=scSlots(f),lv=lvOf(f),b=scBonus(G,f,D.L),df=scDiff(G,f,D.L);
-  const how=!(G.flags||{}).scHow||UI.scHowOpen;
+  const how=!!UI.scHowOpen; /* v1.91.345 (Man): the lesson box ate the screen — first visit gets a ringed walk-through instead, "?" still opens this */
   const slot=i=>{if(i<n){const id=D.L[i];if(id){const tr=!(f.scards||[]).includes(id),hit=scPresetHit(f,id);
         return `<div class="scslot on${tr?" try":""}"><button class="scbtn" data-act="scpick" data-v="${i}" aria-label="เปลี่ยนการ์ด ${esc(CARDS[id].t)}">${scMini(id,hit?"glow":"")}<i class="sci" data-fk="${scTheme(id).fk}">${scIco(id)}</i></button>${tr?'<i class="sctry">ลองใส่</i>':""}<button class="scx" data-act="scrm" data-v="${i}" aria-label="ถอด">×</button></div>`;}
       return `<div class="scslot"><button class="scbtn empty${D.pk===i?" pk":""}" data-act="scpick" data-v="${i}" aria-label="เลือกการ์ดใส่ช่อง ${i+1}">+</button></div>`;}
@@ -139,8 +139,16 @@ Object.assign(ACT,{
   scfo:d=>{UI.scf=UI.scf||{o:"rec",r:"",hide:0};UI.scf.o=d.v;if(UI.scd)UI.scd.sel=null;render();},
   scfr:d=>{UI.scf=UI.scf||{o:"rec",r:"",hide:0};UI.scf.r=d.v;if(UI.scd)UI.scd.sel=null;render();},
   scfh:()=>{UI.scf=UI.scf||{o:"rec",r:"",hide:0};UI.scf.hide=UI.scf.hide?0:1;render();},
-  scput:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);if(D.pk==null)return;D.L[D.pk]=d.v;D.L=D.L.filter(Boolean).slice(0,scSlots(f));D.pk=null;D.sel=null;AU.sfx("ui");render();},
-  scrm:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);D.L.splice(+d.v,1);D.pk=null;render();},
+  scput:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);if(D.pk==null)return;D.L[D.pk]=d.v;D.L=D.L.filter(Boolean).slice(0,scSlots(f));D.pk=null;D.sel=null;AU.sfx("ui");render();setTimeout(()=>{const e=document.querySelector(".scslots");if(e&&e.scrollIntoView)e.scrollIntoView({block:"start",behavior:"smooth"});},30);},
+  scrm:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f)return;const D=scDraft(f);const id=D.L[+d.v];D.L.splice(+d.v,1);D.pk=null;
+    /* taking off a card that is really on: done at once, it's free */
+    if(id&&(f.scards||[]).includes(id)&&!scDiff(G,f,D.L).add.length){f.scards=D.L.slice();UI.scd=null;toast(`ถอดการ์ด · ${f.name}`);if(typeof save==="function")save();}render();},
+  /* v1.91.345 (Man): tap a slot → pick in the pop-up → this one button puts the card on and pays */
+  scequip:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f||!CARDS[d.v])return;const D=scDraft(f);if(D.pk==null)return;
+    const L=(f.scards||[]).slice(),i=Math.min(D.pk,L.length);L[i]=d.v;const NL=L.filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j).slice(0,scSlots(f)),df=scDiff(G,f,NL);
+    if(G.cash<df.fee){toast(`เงินไม่พอ ขาดอีก ${fmt(df.fee-G.cash)}`);return;}
+    G.cash-=df.fee;const h=scHolder(G,d.v);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==d.v);f.scards=NL;UI.scd=null;AU.sfx("level");
+    toast(`ติด${esc(CARDS[d.v].t)} · ${f.name}${df.fee?" · จ่าย "+fmt(df.fee):""}`);if(typeof save==="function")save();render();},
   sccancel:()=>{UI.scd=null;render();},
   scok:d=>{const f=G.F[d.id];if(!f)return;const D=scDraft(f),df=scDiff(G,f,D.L);if(G.cash<df.fee){toast(`เงินไม่พอ ขาดอีก ${fmt(df.fee-G.cash)}`);return;}
     G.cash-=df.fee;for(const id of D.L){const h=scHolder(G,id);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==id);}f.scards=D.L.slice();UI.scd=null;AU.sfx("level");

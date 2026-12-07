@@ -33863,5 +33863,18 @@
  "เลือกการ์ดง่าย": "Easy card picking",
  "แท็บ \"การ์ด\" ในหน้านักมวย ติดการ์ดจากอัลบั้มได้สูงสุด 5 ใบ · ช่องเปิดตามเลเวลของนักมวยคนนั้น · การ์ดช่วยการซ้อมตามธีม และเพิ่มผลตอนชก เช่น คริ หลบ สวนกลับ · การ์ดของตัวเองแรงกว่า ×1.5": "The \"Cards\" tab on a fighter's page: equip up to 5 album cards · Slots open with that fighter's level · Cards boost training in their theme and add fight effects like crits, evasion and counters · A fighter's own card is ×1.5 stronger",
  "บิ้วนักมวยได้ลึกขึ้น ติดการ์ดจากอัลบั้มให้แต่ละคน · ท่ารำไหว้ครูเพิ่มเป็น 47 ท่า เรียนจากครูในค่ายและครูมวยทั่วประเทศ": "Deeper fighter builds: equip album cards on each fighter · Wai khru postures grow to 47, learned from camp teachers and boxing teachers across the country",
- "การ์ดช่วยซ้อม × ตำราท่ารำ": "Training Cards × Posture Book"
+ "การ์ดช่วยซ้อม × ตำราท่ารำ": "Training Cards × Posture Book",
+ "\n   <p class=\"meta\">การ์ดที่เข้ากับโปรแกรมซ้อมตอนนี้จะเรืองแสง · ตอนชกการ์ดจะเด้งขึ้นเมื่อทำงาน</p></div>": "\n   <p class=\"meta\">Cards that suit this week’s training glow · in fights a card pops up when it works</p></div>",
+ "ติด": "Equipped ",
+ "ถอดการ์ด · ": "Card removed · ",
+ "ติดการ์ดนี้": "Equip this card",
+ "เปลี่ยนเป็นการ์ดนี้": "Swap to this card",
+ "<small class=\"no\">เงินไม่พอ ขาดอีก ": "<small class=\"no\">Not enough money, short by ",
+ "<div class=\"px schow\"><b>ครูแดงสอนติดการ์ด</b><ol><li>แตะช่องว่าง รายการการ์ดจะเด้งขึ้นมา</li><li>แตะการ์ดดูว่าได้อะไรเพิ่ม</li><li>กด <b>ติดการ์ดนี้</b> จ่ายค่าติดครั้งเดียว · ถอดฟรี · การ์ดของตัวเองแรง ×1.5</li></ol>\n  <p class=\"meta\">ช่องเพิ่มได้ถึง 5 ช่อง ปลดตามเลเวลของนักมวยคนนั้น · การ์ด 1 ใบติดได้ทีละคน</p><p class=\"meta\">โบนัสซ้อมซ้อนกันได้ · เอฟเฟคตอนชกแบบเดียวกันไม่ซ้อน ใช้ใบที่แรงสุด ผสมหลายแบบคุ้มกว่า</p><div class=\"center\"><button class=\"btn sm gold\" data-act=\"schelp\">ปิด</button></div></div>": "<div class=\"px schow\"><b>Coach Daeng: equipping cards</b><ol><li>Tap an empty slot and the card list pops up</li><li>Tap a card to see what it adds</li><li>Press <b>Equip this card</b>. You pay the fee once · removing is free · a fighter's own card is ×1.5</li></ol>\n  <p class=\"meta\">Up to 5 slots, opened by that fighter's level · each card can be on one fighter at a time</p><p class=\"meta\">Training bonuses stack · fight effects of the same kind don't, the strongest is used, so mixing kinds pays off</p><div class=\"center\"><button class=\"btn sm gold\" data-act=\"schelp\">Close</button></div></div>",
+ "ใบนี้เงินยังไม่พอ ลองแตะการ์ดระดับ <b>N</b> หรือ <b>R</b> ค่าติดถูกกว่า": "Not enough money for this one. Try an <b>N</b> or <b>R</b> card, they cost less to equip",
+ "กด<b>ติดการ์ดนี้</b> จ่ายค่าติดครั้งเดียว ถอดได้ฟรีทุกเมื่อ": "Press <b>Equip this card</b>. You pay the fee once and can take it off for free any time",
+ "การ์ดแถวแรกคือที่ครูแนะนำ แตะการ์ดเพื่อดูว่าได้อะไร": "The first row is the coach's pick. Tap a card to see what it gives",
+ "กัน แตะ<b>ช่องว่าง</b>": ". Tap an <b>empty slot</b>",
+ "ติด<b>การ์ดช่วยซ้อม</b>ให้": "Let's give a <b>training card</b> to ",
+ "ติดแล้ว! ตรงนี้บอกว่าการ์ดเสริม<b>อะไร</b> · <b>ซ้อม</b>คือค่าพลังขึ้นเร็วขึ้น · ที่เหลือทำงานตอน<b>ชก</b><br>ช่องเพิ่มได้ถึง 5 ช่องตามเลเวล · กด <b>?</b> อ่านซ้ำได้": "Done! This shows <b>what</b> the cards add · <b>Training</b> means stats grow faster · the rest works in <b>fights</b><br>Up to 5 slots open with level · tap <b>?</b> to read this again"
 }
