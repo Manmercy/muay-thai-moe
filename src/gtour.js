@@ -101,7 +101,8 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
   const M=UI.modal;if(!M||M.type!=="fighter"||UI.ptab!=="card")return null;const f=G.F[M.id];if(!f||f.camp!=="player"||!Object.keys(G.cards||{}).length)return null;
   const D=UI.scd&&UI.scd.fid===f.id?UI.scd:null;
   if(gtDone("sc_on")){if(document.querySelector(".scsum .scp"))return {k:"sc_done",mode:"info",sel:[".scsum"],t:"ติดแล้ว! ตรงนี้บอกว่าการ์ดเสริม<b>อะไร</b> · <b>ซ้อม</b>คือค่าพลังขึ้นเร็วขึ้น · ที่เหลือทำงานตอน<b>ชก</b><br>ช่องเพิ่มได้ถึง 5 ช่องตามเลเวล · กด <b>?</b> อ่านซ้ำได้"};return null;}
-  if(Object.values(G.F).some(x=>x.camp==="player"&&(x.scards||[]).length)&&!(D&&D.pk!=null))return null;
+  /* v1.91.356: a camp that already wears cards never gets the lesson (it used to jump in when such a player opened a slot) */
+  if(!G.scTutGo){if(Object.values(G.F).some(x=>x.camp==="player"&&(x.scards||[]).length)){gtMark("sc_done");return null;}G.scTutGo=1;}
   if(!D||D.pk==null)return {k:"sc_slot",mode:"tap",sel:[".scbtn.empty"],t:"ติด<b>การ์ดช่วยซ้อม</b>ให้"+esc(f.name)+"กัน แตะ<b>ช่องว่าง</b>"};
   if(!D.sel)return {k:"sc_pick",mode:"tap",sel:[".scsheet .sct"],t:"การ์ดแถวแรกคือที่ครูแนะนำ แตะการ์ดเพื่อดูว่าได้อะไร"};
   if(document.querySelector('[data-act="scequip"]:not([disabled])'))return {k:"sc_eq",mode:"tap",sel:['[data-act="scequip"]'],t:"กด<b>ติดการ์ดนี้</b> จ่ายค่าติดครั้งเดียว ถอดได้ฟรีทุกเมื่อ"};

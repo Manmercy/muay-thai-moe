@@ -3751,3 +3751,8 @@ html.vnopen #xsnow{display:none}
 .trsay p{margin:0;padding:7px 10px;line-height:1.45;font-size:14px;background:#f4ead8;color:#2a1a10;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
 @keyframes trsayIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tcard>.trsay{animation:none}}
+/* v1.91.356: the three CSS rings are replaced by canvas fireworks drawn in the fight stage (pixel.js) */
+.stagewrap.xmasfx::after{display:none}
+/* v1.91.356: card pop-up - filter chips scroll sideways instead of running off the sheet; on the desktop side panel it sits inside the panel */
+.scsheet .scfs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.scsheet .scfs::-webkit-scrollbar{display:none}
+@media (min-width:980px){.scpick.scsheet{left:auto;right:12px;transform:none;width:min(560px,calc(100% - 24px))}}

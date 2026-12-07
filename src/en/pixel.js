@@ -818,8 +818,14 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         const tx=s.x+(flip?-1:1)*h*(.2+i*.12),ty=foot-h*(.3+i*.08);x.strokeText("TAP!",tx,ty);x.fillText("TAP!",tx,ty);x.restore();}}
       if(s.ko){for(let i=0;i<3;i++){const a=t/300+i*2.1;x.fillStyle="#ffe36b";x.fillRect(s.x+Math.cos(a)*30-3+(flip?20:-20),foot-60+Math.sin(a)*8,6,6);}}
     }x.shadowBlur=0;
+    /* v1.91.356 (Man: the three coloured rings looked stiff — make them juicy): Christmas fights get real fireworks over the crowd —
+       a quick rising spark, then a burst that snaps out, droops and twinkles away. Replaces the CSS ring loop. */
+    if(S.cv.parentNode&&S.cv.parentNode.classList&&S.cv.parentNode.classList.contains("xmasfx")&&!(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      if(!S.fwT||t>S.fwT){const P=["#ffd34a","#ff5a6a","#5cff8a","#ffffff","#7fd8ff"],n=1+(Math.random()<.35?1:0);
+        for(let i=0;i<n;i++)S.fx.push({fw:1,x:W*(.12+Math.random()*.76),y:H*(.1+Math.random()*.2),t0:t+i*170,col:P[Math.floor(Math.random()*P.length)],n:18+Math.floor(Math.random()*8),seed:Math.random()*6});
+        S.fwT=t+900+Math.random()*1000;}}
     // effects
-    S.fx=S.fx.filter(f=>t-f.t0<(f.petal?2200:900));
+    S.fx=S.fx.filter(f=>t-f.t0<(f.petal?2200:f.fw?1100:900));
     for(const f of S.fx){const k=(t-f.t0)/900;if(k<0)continue;
       if(f.petal){const e=(t-f.t0)/2200;x.save();for(let i=0;i<26;i++){const px=((i*97)%W)+Math.sin(e*6+i)*30,py=-20+((e*1.3+i*.071)%1.1)*H,r=6+(i%3)*2;x.globalAlpha=Math.max(0,1-e)*.9;x.fillStyle=i%3?f.col:"#ffe9a8";x.save();x.translate(px,py);x.rotate(e*4+i);x.beginPath();x.ellipse(0,0,r,r*.45,0,0,7);x.fill();x.restore();}x.restore();continue;}
       if(f.burst){x.save();x.globalCompositeOperation="lighter";for(let i=0;i<f.n;i++){const a=i/f.n*6.283+(i%3)*.4,d=(30+(i*37%60))*f.sp*(.3+k*2.2),sz=(9-k*8)*(i%2?1:.6)+1;x.globalAlpha=Math.max(0,1-k*1.3);x.fillStyle=i%3?f.col:"#ffffff";
@@ -830,6 +836,14 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         x.strokeStyle="rgba(255,40,60,.8)";x.lineWidth=2;x.stroke();x.restore();continue;}
       /* v1.91.350 (Man: "make the rings juicy, fast and fun"): a snap-out shockwave — ~0.3 s with ease-out, a white core flash, a thick ring that thins,
          a second ring chasing it, and speed lines that shoot out and fade. Squashed a little so it sits on the ring floor. */
+      if(f.fw){const e=(t-f.t0)/1100,R=Math.min(W,H)*.3;x.save();x.globalCompositeOperation="lighter";
+        if(e<.14){const q=e/.14;x.globalAlpha=.9;x.fillStyle="#fff6c8";x.fillRect(f.x-3,f.y+R*.9*(1-q)-10,6,18);}
+        else{const q=(e-.14)/.86,ez=1-Math.pow(1-q,3);
+          if(q<.18){x.globalAlpha=1-q/.18;x.fillStyle="#ffffff";x.beginPath();x.arc(f.x,f.y,R*.18*(1+q*2),0,7);x.fill();}
+          for(let i=0;i<f.n;i++){const a=i/f.n*6.283+f.seed,d=R*ez*(.75+.25*((i*7)%3)/2),px=f.x+Math.cos(a)*d,py=f.y+Math.sin(a)*d+q*q*R*.45,tw=(Math.floor(t/70+i)%3)?1:.4;
+            x.globalAlpha=Math.max(0,(1-q))*tw;x.fillStyle=i%4?f.col:"#ffffff";const sz=Math.max(3,14*(1-q*.8));x.fillRect(px-sz/2,py-sz/2,sz,sz);
+            if(q<.45){x.globalAlpha=(1-q/.45)*.5;x.strokeStyle=f.col;x.lineWidth=5;x.beginPath();x.moveTo(f.x+Math.cos(a)*d*.55,f.y+Math.sin(a)*d*.55);x.lineTo(px,py);x.stroke();}}}
+        x.restore();continue;}
       if(f.ring){const L=f.big?420:300,e=(t-f.t0)/L;if(e<0||e>1)continue;const ez=1-Math.pow(1-e,3),R=(f.big?200:140)*(W/900+.45);
         x.save();x.translate(f.x,f.y);x.scale(1,.78);x.globalCompositeOperation="lighter";
         if(e<.28){const c=1-e/.28;x.globalAlpha=c;x.fillStyle="#ffffff";x.beginPath();x.arc(0,0,R*.16+R*.18*ez,0,7);x.fill();}

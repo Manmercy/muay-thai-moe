@@ -148,7 +148,7 @@ Object.assign(ACT,{
     const L=(f.scards||[]).slice(),i=Math.min(D.pk,L.length);L[i]=d.v;const NL=L.filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j).slice(0,scSlots(f)),df=scDiff(G,f,NL);
     if(G.cash<df.fee){toast(`Not enough cash. Short by ${fmt(df.fee-G.cash)}`);return;}
     G.cash-=df.fee;const h=scHolder(G,d.v);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==d.v);f.scards=NL;UI.scd=null;AU.sfx("level");
-    toast(`Equipped ${esc(CARDS[d.v].t)} · ${f.name}${df.fee?" · paid "+fmt(df.fee):""}`);if(typeof save==="function")save();render();},
+    toast(`Equipped ${CARDS[d.v].t} · ${f.name}${df.fee?" · paid "+fmt(df.fee):""}`);if(typeof save==="function")save();render();},
   sccancel:()=>{UI.scd=null;render();},
   scok:d=>{const f=G.F[d.id];if(!f)return;const D=scDraft(f),df=scDiff(G,f,D.L);if(G.cash<df.fee){toast(`Not enough cash. Short by ${fmt(df.fee-G.cash)}`);return;}
     G.cash-=df.fee;for(const id of D.L){const h=scHolder(G,id);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==id);}f.scards=D.L.slice();UI.scd=null;AU.sfx("level");
