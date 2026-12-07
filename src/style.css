@@ -3737,7 +3737,9 @@ html.vnopen #xsnow{display:none}
 /* v1.91.345 (Man): the card tab could not scroll on phones, and the card list now pops up over the profile */
 .modal.fpm.t-card .fp-body{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .scsheet-bg{position:fixed;inset:0;z-index:70;background:rgba(8,6,14,.72)}
-.scpick.scsheet{position:fixed;z-index:71;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 16px));max-height:calc(100dvh - 40px);overflow:hidden;background:#1a1430;border:2px solid #e8b84a;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.scpick.scsheet{position:fixed;z-index:71;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 16px));height:min(640px,calc(100dvh - 90px));overflow:hidden;background:#1a1430;border:2px solid #e8b84a;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .scsheet .scgrid{max-height:none;flex:1 1 auto;min-height:120px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .scsheet .scpick-h b{font-family:var(--f-display);font-size:16px}
 .scsheet .scdet{flex-wrap:wrap}.sceq{display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:100%}.sceq .btn{width:100%}
+/* v1.91.348 (Man): the pop-up grew and shrank with each filter — it now keeps one height, the grid scrolls inside, chips stay on one line */
+.scsheet .scgrid{align-content:start}.scsheet .scfs{flex:none;flex-wrap:nowrap}.scsheet .scdet,.scsheet .sceq{flex:none}
