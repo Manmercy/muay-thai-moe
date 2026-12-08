@@ -532,11 +532,11 @@ function mountCanvases(){
   LOOPS.clear();
   document.querySelectorAll("canvas[data-camp]").forEach(cv=>{const x=cv.getContext("2d");LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);drawCamp(x,G,t);});});
   document.querySelectorAll("canvas[data-sprite]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.sprite;const mode=cv.dataset.mode||"";
-    LOOPS.add(t=>{if(!cv.isConnected||!G)return;const f=G.F[id];if(!f)return;x.clearRect(0,0,cv.width,cv.height);
+    LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id];if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
       let row=mode||(f.injury?"idle":PRESET_ROW[f.plan.preset]||"guard");if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/1800)%4];
       const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=true;
       if(cv.dataset.floor){x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.28,cv.height*.035,0,0,7);x.fill();}
-      drawFrame(x,sheetFor(f),ROW[row],fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");});});
+      if(cv.dataset.sil){x.save();x.filter="brightness(0) opacity(.55)";}drawFrame(x,sheetFor(f),ROW[row],cv.dataset.outfit?0:fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");if(cv.dataset.sil)x.restore();});});
   document.querySelectorAll("canvas[data-staff]").forEach(cv=>{const x=cv.getContext("2d");const pf={id:"staff_"+cv.dataset.staff,canon:false};const ph=hashStr(pf.id)%2000;
     LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);const row=Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
       x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.26,cv.height*.035,0,0,7);x.fill();

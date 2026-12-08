@@ -6603,11 +6603,11 @@ function mountCanvases(){
   LOOPS.clear();
   document.querySelectorAll("canvas[data-camp]").forEach(cv=>{const x=cv.getContext("2d");LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);drawCamp(x,G,t);});});
   document.querySelectorAll("canvas[data-sprite]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.sprite;const mode=cv.dataset.mode||"";
-    LOOPS.add(t=>{if(!cv.isConnected||!G)return;const f=G.F[id];if(!f)return;x.clearRect(0,0,cv.width,cv.height);
+    LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id];if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
       let row=mode||(f.injury?"idle":PRESET_ROW[f.plan.preset]||"guard");if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/1800)%4];
       const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=true;
       if(cv.dataset.floor){x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.28,cv.height*.035,0,0,7);x.fill();}
-      drawFrame(x,sheetFor(f),ROW[row],fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");});});
+      if(cv.dataset.sil){x.save();x.filter="brightness(0) opacity(.55)";}drawFrame(x,sheetFor(f),ROW[row],cv.dataset.outfit?0:fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");if(cv.dataset.sil)x.restore();});});
   document.querySelectorAll("canvas[data-staff]").forEach(cv=>{const x=cv.getContext("2d");const pf={id:"staff_"+cv.dataset.staff,canon:false};const ph=hashStr(pf.id)%2000;
     LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);const row=Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
       x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.26,cv.height*.035,0,0,7);x.fill();
@@ -7828,7 +7828,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.356";
+const VERSION="1.91.357";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9043,16 +9043,38 @@ function pLookOf(f){const def=f.camp==="player"?"train":"fight";if((f.camp!=="pl
 function pCardSrc(f){const v=(G.pLook||{})[f.id];if(!v||!pLooks(f).some(x=>x[0]===v))return stand(f.id,"casual");if(v==="train")return f.id==="prod_B"?standArt("npc_baiyok_train"):`${ASSET}${f.id}_train.webp`;const h=THAI_HOLD;THAI_HOLD=true;try{return stand(f.id,v,"happy");}finally{THAI_HOLD=h;}}
 function pArtSrc(f){if(UI.look==="train"&&!CHAMP_IDS.includes(f.id)&&pLooks(f).some(x=>x[0]==="train"))return f.id==="prod_B"?standArt("npc_baiyok_train"):`${ASSET}${f.id}_train.webp`;const h=THAI_HOLD;THAI_HOLD=true;try{return stand(f.id,UI.look==="train"?"casual":UI.look,"happy");}finally{THAI_HOLD=h;}} /* "ลำลอง" stays casual here even with the Thai dress worn day to day — the dress has its own button */
 function pFace(f){if(UI.look==="fight"||!(f.canon||CHAMP_IDS.includes(f.id))||!pLooks(f).some(x=>x[0]===UI.look))return faceImg(f);return faceImg(f).replace(faceSrc(f.id,"happy"),faceSrc(f.id,"happy",UI.look));} /* v1.91.161 (player report): the face comes from faceSrc (which knows each look's real file) — deriving it from the body art broke once casual bodies moved to .png while their faces stayed .webp */
+/* v1.91.357 (Man: "make the outfit UI better"): a big preview that stays on top and cycles her moves, then a grid of real
+   pixel thumbnails in three groups; tap a thumbnail to wear it at once (outfits change looks only); locked ones are dark
+   silhouettes that tell how to unlock; festival outfits get "everyone wear this". The header face follows the worn outfit. */
+const LOOK_GROUPS=[["Signature Kit",["base"]],["Festival outfits",["sk","kt","ny","loy","xmas"]],["Reward outfits",["drum","live","tiger","heart","champ"]]];
+const LOOK_FEST=["sk","kt","ny","loy","xmas"];
+const LOCK_PX=pxIcon(["..kkkk..",".kwwwwk.",".kw..wk.",".kw..wk.","kkkkkkkk","kggggggk","kgg..ggk","kggg.ggk","kggggggk","kkkkkkkk"],{k:"#1b1530",w:"#cfc6e6",g:"#e8b53a"});
+const CHECK_PX=pxIcon(["......kk",".....kgk","k...kgk.","kk.kgk..","kgkgk...",".kgk....","..k....."],{k:"#1b1530",g:"#ffd34a"});
+function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));}
+function lookFace(f){const o=f.outfit||"base",lk=o==="xmas"&&typeof xmasArt==="function"&&xmasArt(f.id,"happy")?"xmas":o==="loy"&&THAI_IDS.includes(f.id)?"thai":"fight";
+  return faceImg(f).replace(faceSrc(f.id,"happy"),faceSrc(f.id,"happy",lk));}
+function lookTabHTML(f){const cur=f.outfit||"base",have=lookOutfits(f),ok=k=>k==="base"||outfitOk(G,f,k),O=OUTFITS[cur]||OUTFITS.base;
+  /* outfits unlocked since she last opened this tab get a NEW badge (first visit on an old save: nothing is "new") */
+  G.lookSeen=G.lookSeen||{};const unl=have.filter(ok),seen=G.lookSeen[f.id];const isNew=k=>!!seen&&!seen.includes(k);G.lookSeen[f.id]=unl;
+  const camp=Object.values(G.F).filter(x=>x.camp==="player"&&x.canon&&KIT_MASK[x.id]&&x.id!==f.id);
+  const allBtn=LOOK_FEST.includes(cur)&&camp.some(x=>x.outfit!==cur&&outfitOk(G,x,cur))?`<button class="btn sm gold" data-act="outfitall" data-id="${f.id}" data-v="${cur}">Everyone wear this</button>`:"";
+  const tile=k=>{const on=cur===k,o=ok(k),N=OUTFITS[k];
+    return `<button class="otile${on?" on":""}${o?"":" lock"}" data-act="${o?"outfit":"olock"}" data-id="${f.id}" data-v="${k}" aria-pressed="${on}" aria-label="${o?esc(N.name):"Not unlocked yet"}">
+      <canvas width="96" height="96" data-sprite="${f.id}" data-outfit="${k}" data-mode="guard"${o?"":` data-sil="1"`}></canvas>${on?`<i class="ochk">${CHECK_PX}</i>`:""}${o?"":`<i class="olk">${LOCK_PX}</i>`}${o&&!on&&isNew(k)?`<i class="onew">NEW</i>`:""}
+      <span>${esc(N.name.replace(/^ชุด/,""))}</span></button>`;};
+  return `<div class="olook2"><div class="olprev"><canvas width="200" height="190" data-sprite="${f.id}" data-floor="1" data-mode="cycle" aria-label="${esc(f.name)}"></canvas>
+      <div class="olname"><b>${esc(O.name)}</b><small>Wearing</small>${UI.oUndo&&UI.oUndo.by===f.id?`<span class="oundo">Everyone's wearing it · <button class="btn sm" data-act="outfitundo">Undo</button></span>`:allBtn}</div></div>
+    ${LOOK_GROUPS.map(([h,ks])=>{const L=ks.filter(k=>have.includes(k));if(!L.length)return "";const n=L.filter(ok).length;
+      const H=UI.olockHint&&UI.olockHint.id===f.id&&L.includes(UI.olockHint.k)?`<div class="olhint px">${LOCK_PX}<span><b>Not unlocked yet</b>${esc(OUTFITS[UI.olockHint.k].hint)}</span></div>`:""; /* the hint opens right under its own group */
+      return `<h4 class="olh">${h} <small>${n}/${L.length}</small></h4><div class="ogrid">${L.map(tile).join("")}</div>${H}`;}).join("")}
+    <p class="meta center">Tap a picture to wear it · Outfits only change the pixel sprite at camp, in training and in fights · No effect on stats</p></div>`;}
 function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   const tabs=mine?[["rel","Profile"],["over","Stats"],["skill","Skills"]].concat(typeof scOn==="function"&&scOn()?[["card","Cards"]]:[]).concat(f.canon&&KIT_MASK[f.id]?[["look","Outfit"]]:[]):[["rel","Profile"],["over","Stats"]].concat(f.camp==="region"&&hasTree(f.id)&&!skInert(f)?[["skill","Skills"]]:[]); /* v1.91.45: a regional champion's tree can be looked at while she is still a rival */
   let t=UI.ptab;if(!tabs.some(x=>x[0]===t))t="over";
-  const head=`<div class="fp-head">${pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+" yrs · ":""}${f.camp==="player"?"Sirichai Camp":f.lab?"Vector Gym, Bangkok":f.camp==="rival"&&!f.indie?"Golden Tiger Camp":"Free agent"} · Div ${f.div} · ${styleOf(f.a)} · ${rec(f)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 Tha Phae Stadium champion</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 ${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">Former stadium champion</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">Rating <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="Fight purses rise with fame (rating)${f.joinAbs!=null?" · a regional champion draws a bigger crowd":""}">Purse from fame <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
+  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+" yrs · ":""}${f.camp==="player"?"Sirichai Camp":f.lab?"Vector Gym, Bangkok":f.camp==="rival"&&!f.indie?"Golden Tiger Camp":"Free agent"} · Div ${f.div} · ${styleOf(f.a)} · ${rec(f)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 Tha Phae Stadium champion</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 ${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">Former stadium champion</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">Rating <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="Fight purses rise with fame (rating)${f.joinAbs!=null?" · a regional champion draws a bigger crowd":""}">Purse from fame <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&(skReady(f)||f.camp==="player"&&G.ramNew&&Object.keys(G.ramNew).length)||k==="look"&&G.newLook&&G.newLook[f.id]?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
-  if(t==="look"){const cur=f.outfit||"base";
-    body=`<div class="olook"><canvas width="170" height="160" data-sprite="${f.id}" data-floor="1" data-mode="guard" aria-label="${esc(f.name)}"></canvas><div class="olist">${Object.entries(OUTFITS).filter(([k])=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))).sort((x,y)=>(y[0]==="base"||outfitOk(G,f,y[0]))-(x[0]==="base"||outfitOk(G,f,x[0]))).map(([k,O])=>{const ok=k==="base"||outfitOk(G,f,k); /* v1.91.326: outfits she can wear come first, the locked ones after */
-      return `<button class="obtn ${cur===k?"on":""}" data-act="outfit" data-id="${f.id}" data-v="${k}" ${ok?"":"disabled"}><i style="background:${O.sw||"transparent"}" class="${O.sw?"":"base"}"></i><span><b>${ok?esc(O.name):"???"}</b><small>${cur===k?"Wearing":ok?"Tap to wear":"Unlocks: "+esc(O.hint)}</small></span></button>`;}).join("")}</div></div>
-      <p class="meta center">Outfits only change the pixel sprite in camp, training and fights · no effect on stats</p>`;}
+  if(t==="look")body=lookTabHTML(f); /* v1.91.357 (Man): outfit tab redesign */
   if(t==="over"){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id||b.b===f.id);
     body=`${mine&&typeof lbCardHTML==="function"?lbCardHTML(f):""}${styleCardHTML(f)}${hotStreakLine(f)}<div class="fp-over">${radarSVG(f,240)}<div><div class="bars">${bar("Readiness",c,condColor(c))}${bar("Fatigue",f.fatigue,"var(--warn)")}${bar("Morale",f.morale,"var(--blue)")}</div>
       ${mine?`<p class="meta goldt">${masteryLine(f)}</p>`:""}${TRAITS[f.id]?`<p class="meta trov">${TRAIT_PX[traitOf(f)]||""} Hidden power: <b>${TRAITS[f.id].find(t=>t.id===traitOf(f)).name}</b></p>`:""}<p class="meta">Form ${formHTML(f)}${nb?` · next fight week ${nb.week}`:""}</p><details><summary>Detailed stats</summary>${attrsHTML(f,mine)}</details>${mine&&typeof careHTML==="function"?careHTML(f):""}</div></div>`;}
@@ -9062,7 +9084,7 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   if(t==="skill")body=traitHTML(f,mine)+body+(mine?ramCardHTML(f):"");
   if(t==="rel")body=relHTML(f);
   if(t==="card"&&typeof scTabHTML==="function")body=scTabHTML(f);
-  return head+`<div class="fp-body"${t==="skill"?' data-sk="fpb"':""}>${body}</div>`;}
+  return head+`<div class="fp-body"${t==="skill"||t==="look"?' data-sk="fpb"':""}>${body}</div>`;}
 const SK_AN=Object.fromEntries(ATTRS);
 const SK_LINES={kati:["Shin line","Punch & elbow line","Guard & heart line"],mali:["Elbow line","Kick & speed line","Defense line"],rin:["Counter line","Ring-IQ line","Range line"],ploy:["Korat Punch line","Neck-Cutter Kick line","Tiger Wall line"],fah:["Tiger Elbow line","Reckless Rush line","Mocking Smile line"]};
 const SK_SHARED=["Knockout build","Points build","Iron build"];const SK_RESET_COST=10000;
@@ -9465,7 +9487,15 @@ const PATCH_V24={id:"2.4",ver:"Muay Thai Moe v2.4",postAt:"2026-12-07T14:00",img
  ["🏨","Learn from local teachers","Regional chapter · After you win a bout in a province, you can ask to learn its posture in the evening at the hotel"],
  ["❔","6 secret postures","The book gives you clues, so go hunting · The girls' signature postures unlock at closeness 60 (old saves keep the ones they already used)"]],
  foot:"I've written down every posture, Manager ✦ Whoever finds a secret one first, come show it off on Discord!"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.357: outfit tab redesign · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
+const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.5.jpg",title:"A New Dressing Room",lead:"The fighter's \"Outfit\" tab is redone: see her wearing each outfit before you pick · One tap to wear it",items:[
+ ["👗","See the outfit before you wear it","Every outfit shows her sprite actually wearing it, grouped into Signature, Festival and Reward, with how many you've unlocked"],
+ ["✨","A preview that stays on top","Her sprite shows guard, punch, knee and walk · It stays in view while you scroll · Her face follows the Thai dress and Christmas outfits"],
+ ["🔒","Locked outfits","Shown as a dark silhouette with its name; tap to see how to unlock it · Newly unlocked outfits get a \"NEW\" badge"],
+ ["🎄","Dress everyone for the festival","Wear a festival outfit and press \"Everyone wear this\" to dress the whole camp at once · Undo puts everyone back"],
+ ["🎆","Others","New Christmas fireworks over the ring · Kru Daeng wears Santa all festival · Cleaner Christmas sprites, same size as the normal kit"]],
+ foot:"I tried on every outfit, Manager ✦ If one's still locked, tap it to see how to unlock it!"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -10724,7 +10754,11 @@ const ACT={
   studinfo:()=>{UI.modal={type:"studinfo"};render();},
   campick:d=>{UI.modal.pick=d.v;render();},campback:()=>{UI.modal.pick=null;render();},
   campok:()=>{ACT.campact({v:UI.modal.pick});},
-  outfit:d=>{const f=G.F[d.id];if(!f||f.camp!=="player")return;if(d.v!=="base"&&!outfitOk(G,f,d.v))return;f.outfit=d.v;AU.sfx&&AU.sfx("ui");save();render();},
+  outfit:d=>{const f=G.F[d.id];if(!f||f.camp!=="player")return;if(d.v!=="base"&&!outfitOk(G,f,d.v))return;f.outfit=d.v;UI.olockHint=null;UI.oUndo=null;AU.sfx&&AU.sfx("ui");save();render();},
+  olock:d=>{UI.olockHint={id:d.id,k:d.v};render();},
+  outfitundo:()=>{const U=UI.oUndo;if(!U)return;for(const [id,o] of Object.entries(U.was))if(G.F[id])G.F[id].outfit=o;UI.oUndo=null;toast("Everyone is back in their own outfit");save();render();},
+  outfitall:d=>{const k=d.v;let n=0;const was={};for(const x of Object.values(G.F))if(x.camp==="player"&&x.canon&&KIT_MASK[x.id]&&(k==="base"||outfitOk(G,x,k))&&x.outfit!==k){was[x.id]=x.outfit||"base";x.outfit=k;n++;}if(n)UI.oUndo={by:d.id,was};
+    toast(n?`${OUTFITS[k].name} · now worn by everyone at camp`:"Everyone is already wearing this");AU.sfx&&AU.sfx("level");save();render();},
   campmg:()=>{const k=UI.modal.pick,a=CAMP_ACTIONS[k];if(!a||!a.mg||G.campUsed)return;UI.modal=null;render();BAG.openMode(a.mg,k);},
   cfxskip:()=>{if(UI.modal&&UI.modal.type==="campres"&&!UI.modal.skip){UI.modal.skip=true;const el=document.querySelector(".campres");if(el)el.classList.add("skip");}},
   campact:d=>{UI.cfxIds=null;const note=doCampAction(G,d.v);if(note==null)return;G.campNote=note;AU.sfx("level");

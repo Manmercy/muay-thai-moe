@@ -3756,3 +3756,24 @@ html.vnopen #xsnow{display:none}
 /* v1.91.356: card pop-up - filter chips scroll sideways instead of running off the sheet; on the desktop side panel it sits inside the panel */
 .scsheet .scfs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.scsheet .scfs::-webkit-scrollbar{display:none}
 @media (min-width:980px){.scpick.scsheet{left:auto;right:12px;transform:none;width:min(560px,calc(100% - 24px))}}
+/* v1.91.357 (Man): outfit tab - sticky preview, thumbnail grid in groups */
+.olook2{display:grid;gap:8px}
+.olprev{position:sticky;top:0;z-index:3;display:flex;gap:12px;align-items:center;padding:8px;background:#1e1834;box-shadow:inset 0 0 0 2px var(--line),0 6px 10px rgba(10,6,20,.55)}
+.olprev canvas{width:120px;height:auto;flex:none;image-rendering:pixelated;background:radial-gradient(#3a2f5c,#1b1530 70%);box-shadow:inset 0 0 0 2px #4a3f6b}
+.olname{display:grid;gap:4px;align-content:center}.olname b{font-family:var(--f-display);font-size:16px;line-height:1.25}.olname small{color:var(--gold);font-size:13px}.olname .btn{justify-self:start;margin-top:4px}
+.olh{margin:6px 0 0;font-size:14px;display:flex;align-items:baseline;gap:6px}.olh small{color:var(--mute,#9a91ad);font-weight:400}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.otile{position:relative;display:grid;justify-items:center;gap:2px;padding:4px 2px 6px;border:0;font:inherit;color:inherit;background:#2a2340;box-shadow:inset 0 0 0 2px #4a3f6b;cursor:pointer}
+.otile canvas{width:100%;max-width:84px;height:auto;image-rendering:pixelated}
+.otile span{font-size:12px;line-height:1.25;text-align:center;min-height:2.5em;display:flex;align-items:center}
+.otile.on{box-shadow:inset 0 0 0 2px var(--gold);background:#3a2f18}
+.otile.lock{background:#1f1a30}.otile.lock span{color:var(--mute,#9a91ad)}
+.otile:active{transform:translateY(1px)}
+.otile .ochk,.otile .olk{position:absolute;top:4px;right:4px;width:16px;height:16px;line-height:0}.otile .ochk svg,.otile .olk svg,.olhint svg{width:100%;height:100%}
+.olhint{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#2a2340;font-size:13px}.olhint svg{width:20px;height:24px;flex:none}.olhint span{display:grid;gap:2px}
+@media (min-width:980px){.olprev canvas{width:150px}.ogrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+/* v1.91.357 usability pass: NEW badge, undo strip, readable names, compact preview on short phones */
+.otile .onew{position:absolute;top:3px;left:3px;padding:1px 4px;font-style:normal;font-size:11px;font-weight:700;line-height:1.3;color:#1b1530;background:var(--gold);box-shadow:0 0 0 1px #1b1530}
+.otile span{font-size:13px}
+.oundo{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--good,#7fe0a0);flex-wrap:wrap}
+@media (max-height:740px){.olprev{padding:5px;gap:8px}.olprev canvas{width:72px}.olname b{font-size:14px}.olname small{font-size:12px}.ogrid{gap:5px}.otile canvas{max-width:70px}}
