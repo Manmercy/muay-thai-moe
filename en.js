@@ -3051,6 +3051,7 @@ const EVENTS=[
   {n:"nar",t:"“My dear grandchild, if this letter has reached you, I have passed on. I leave you Sirichai Muay Thai camp, the place I built over a lifetime.”"},
   {n:"nar",t:"“Only one fighter remains at the camp. Her name is Kati, and she has the heart of a fighter. Please look after her. — Grandpa Chai”"},
   {n:"nar",bg:"gymdusk",t:"You fold the letter away and pass Sirichai's faded sign. Inside, you can still hear fists striking pads. Someone is training."},
+  {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
   {n:"kati",f:"surprised",t:"…Who is there? Oh, sorry. The door startled me."},
   {n:"kati",f:"flustered",t:"Wait… you are Grandpa Chai’s grandchild? I am Kati! He took me in when I was eight. That summer you taught me to ride a bike, and we both fell into the ditch. Remember?"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
@@ -7891,7 +7892,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.375";
+const VERSION="1.91.376";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9767,6 +9768,7 @@ function sceneNext(){const S=UI.scene;if(!S)return;
     if(st.fx&&!st.n&&!st.choice&&!st.choiceFn){try{st.fx(G);}catch(e){console.error("scene fx",e);}S.i++;continue;}
     if((st.choice||st.choiceFn)&&st.t!=null&&!st._ask){const {choice,choiceFn,...line}=st;S.steps.splice(S.i,1,line,{choice,choiceFn,_ask:1});continue;} /* v1.90: a line that carries a choice is shown first, then the options */
     if(st.choice||st.choiceFn){S.cur={choice:(st.choice||st.choiceFn(G))};render();return;}
+    if(st.vid){S.i++;if(sceneVid(st.vid,sceneNext))return;continue;}
     if(st.ask==="name"){if(!(S.cur&&S.cur.ask))UI.vnameVal=null;S.cur={choice:[],ask:"name",n:"kati",f:"flustered"};render();return;} /* v1.91.358: type the manager's name inside the prologue */
     const rawN=val(st.n),npcF=G&&G.F[rawN]&&G.F[rawN].prodigy?G.F[rawN]:null,n=npcF?"npc":rawN,speakerWho=val(st.who)||(npcF&&npcF.name)||st.who;S.lookOf=S.lookOf||{};
     // v1.8: each character keeps one outfit for the whole scene
@@ -9822,6 +9824,23 @@ function vnPatch(old,html){try{const t=document.createElement("template");t.inne
   out.forEach((e,i)=>{if(old.children[i]!==e)old.insertBefore(e,old.children[i]||null);});
   for(const a of ["class","style"])if(nv.getAttribute(a)!==old.getAttribute(a)){if(nv.hasAttribute(a))old.setAttribute(a,nv.getAttribute(a));else old.removeAttribute(a);}
   return true;}catch(e){console.error("vnPatch",e);return false;}}
+/* v1.91.374 (Man: "an anime clip of Kati hitting the bag the first time you meet her, as full-screen as a phone allows"):
+   a scene step {vid:"name"} plays a/<name>_m.mp4 (portrait, re-framed per shot) or _d.mp4 (landscape) over the whole screen,
+   music paused, a Skip button; it ends on its own and the scene carries on. Automated browsers, reduced motion, or a clip that
+   will not play skip straight past it, so the scene never hangs. */
+function vidWarm(name){try{if(typeof document==="undefined"||navigator.webdriver)return;const land=matchMedia("(orientation:landscape)").matches;
+  if(document.querySelector(`link[data-vw="${name}"]`))return;const l=document.createElement("link");l.rel="preload";l.as="video";l.href=`${ASSET}${name}_${land?"d":"m"}.mp4`;l.dataset.vw=name;document.head.appendChild(l);}catch(e){}}
+function sceneVid(name,next){if(typeof document==="undefined"||navigator.webdriver||(typeof RM!=="undefined"&&RM&&RM.matches))return false;
+  const land=matchMedia("(orientation:landscape)").matches,k=land?"d":"m";
+  const el=document.createElement("div");el.className="svid";
+  el.innerHTML=`<video playsinline preload="auto" disablepictureinpicture poster="${ASSET}${name}_${k}_0.webp" src="${ASSET}${name}_${k}.mp4"></video><button class="svid-skip" type="button">Skip ▸</button>`;
+  document.body.appendChild(el);const v=el.querySelector("video"),mode=AU.mode,wasOn=!!AU.playing;let done=false;
+  try{AU.stopMusic();}catch(e){}
+  const end=()=>{if(done)return;done=true;clearTimeout(guard);el.classList.add("out");setTimeout(()=>el.remove(),260);try{if(wasOn&&mode)AU.startMusic(mode);}catch(e){}next();};
+  const guard=setTimeout(()=>{if(!(v.currentTime>0))end();},6000);
+  v.addEventListener("ended",end);v.addEventListener("error",end);el.querySelector(".svid-skip").addEventListener("click",e=>{e.stopPropagation();end();});
+  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end);});
+  return true;}
 function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?{name:c.tel?"Coach Daeng (on the phone)":"Coach Daeng",color:"#d98a4a"}:c.n==="npc"?{name:c.who||"",color:"#8fbf6a"}:(SPK[c.n]||{name:""});
   const who=c.n==="me"?esc(G.player.name):c.n==="nar"?"":esc(sp.name||"");
   const spk=c.n||S.lastN;if(c.n)S.lastN=c.n;
@@ -10803,7 +10822,7 @@ const ACT={
   ctab:d=>{UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator.tab=d.v;render();},
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"Ton":"Dao");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
-    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
+    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
   continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;UI.slot=si;UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   exportsave:()=>exportSave(),
   bakrestore:()=>{const b=bakInfo(UI.slot);if(!b)return;UI.modal={type:"confirm",title:"Restore the pre-update save?",text:`This goes back to week ${b.week} (v${b.ver}). Progress after that in this slot will be lost`,yes:"bakyes"};render();},
