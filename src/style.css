@@ -3789,3 +3789,9 @@ html.vnopen #xsnow{display:none}
 .vaskrow input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;background:#100c1e;color:#fff;border:2px solid #5a4a86;border-radius:0}
 .vaskrow input:focus{outline:none;border-color:var(--gold,#e8b84a)}
 .vask small{color:var(--mute,#9a91ad)}
+/* v1.91.361 Casual Mode picker */
+.caspick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:10px 0}
+.cascard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:var(--panel,#241a36);border:2px solid #3a2d52;border-radius:6px;color:inherit;font:inherit;cursor:pointer;text-align:center}
+.cascard img{width:72px;height:72px;object-fit:cover;border-radius:50%;background:#1b1230}
+.cascard b{font-size:15px}.cascard small{font-size:12px;opacity:.8;line-height:1.3}
+.cascard.on{border-color:#f2c14e;box-shadow:0 0 0 2px #f2c14e inset}

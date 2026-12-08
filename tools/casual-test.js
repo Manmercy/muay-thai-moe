@@ -1,0 +1,20 @@
+// Casual Mode checks: setup for each of the five picks, scene filter, the parade, the ending, separate save slot.
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{});let fail=0;
+for(const lang of ['th','en']){const p=await b.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8766/index.html#lang='+lang);await p.waitForFunction(()=>typeof casualSetup==='function',null,{timeout:60000});
+ const R=await p.evaluate(()=>{const out=[];const t=(n,f)=>{try{out.push([n,f()!==false]);}catch(e){out.push([n,false,e.message]);}};
+  for(const pick of CASUAL_IDS){const g=casualSetup(newGame({seed:42}),pick);G=g;
+   t(pick+': only she is in the camp',()=>roster(g).length===1&&roster(g)[0].id===pick);
+   t(pick+': two rivals in her division',()=>g.casual.rivals.length===2&&g.casual.rivals.every(id=>g.F[id].div===g.F[pick].div&&g.F[id].camp==='rival'));
+   t(pick+': each girl ranked once, in her own division',()=>CASUAL_IDS.every(id=>['A','B'].filter(d=>g.rank[d]&&g.rank[d][id]).length===1&&g.rank[g.F[id].div][id]));
+   t(pick+': starts at level 1',()=>g.F[pick].lvl===1&&Math.abs(ovr(g.F[pick].a)-8.4)<.6);
+   t(pick+': intro and ending scenes build',()=>casualIntroSteps(g).length>=5&&casualEnding(g).steps.length===4);
+   g.week=10;t(pick+': no Story Mode scene can play',()=>pendingEvents().every(e=>e.casual));
+   g.week=50;g.champ={[g.F[pick].div]:pick};t(pick+': the parade plays when she wins',()=>pendingEvents().some(e=>e.id==='champ_parade'));
+   t(pick+': ending says champion',()=>casualEnding(g).key==='champion');}
+  const s=newGame({seed:42});G=s;s.week=10;s.seen.prologue=1;t('Story Mode still plays its scenes',()=>pendingEvents().some(e=>!e.casual));
+  t('casual saves to its own slot',()=>slotKey(CASUAL_SLOT)!==slotKey(1)&&![1,2,3].map(slotKey).includes(slotKey(CASUAL_SLOT)));
+  return out;});
+ for(const [n,ok,e] of R){console.log((ok?'OK  ':'FAIL')+' '+lang+' '+n+(e?' '+e:''));if(!ok)fail++;}
+ if(errs.length){console.log('ERR',errs.slice(0,3));fail++;}await p.close();}
+await b.close();console.log(fail?'FAILED '+fail:'ALL OK');process.exit(fail?1:0);})();

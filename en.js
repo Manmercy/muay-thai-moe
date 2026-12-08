@@ -1947,6 +1947,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   G.week++;G.freeUsed=false;G.campUsed=null;
   syncFighterAges(G);
   if(G.week>52&&!G.ended)G.ended="season";
+  if(G.casual&&G.week>50&&!G.ended)G.ended="season"; /* v1.91.361: Casual Mode ends the week after the provincial final (and its parade) */
   genOffers(G);
 }
 // Late-game opponents catch up once per season. Existing saves receive the same
@@ -3910,7 +3911,7 @@ function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G
   steps.push({n:"nar",t:`The self-timer clicks. The photo for year ${y} is hung next to last year's on the camp wall.`});
   steps.unshift(...yearAlbumSteps(G));if(y===5)steps.push(...fiveYearSteps(G));
   return {key:"year",title:pChamp.length?`Year ${y} · Champions again`:`Year ${y} · The camp goes on`,steps,bg:"camp",look:"casual"};}
-function endingScene(G){if((G.season||1)>=2&&G.ended!=="bankrupt")return yearEndScene(G);
+function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==="function")return casualEnding(G); /* v1.91.361 Casual Mode */if((G.season||1)>=2&&G.ended!=="bankrupt")return yearEndScene(G);
   const pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const pFinal=[...G.finalists.A,...G.finalists.B].some(id=>G.F[id].camp==="player");
   const pQual=[...G.qual.A,...G.qual.B].some(id=>G.F[id].camp==="player");
@@ -7840,7 +7841,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.360";
+const VERSION="1.91.361";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8170,6 +8171,7 @@ function titleHTML(){const sv=loadSave();
    <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">Tap anywhere to play</p><p class="ttag">Run a women’s Muay Thai camp · train fighters · win bouts<br><b>Free in your browser, no sign-up</b></p>`:
    `<nav class="px tmenu" aria-label="Main menu">
      <button class="btn primary" data-act="newgame">New game</button>
+     <button class="btn" data-act="casualmenu">Casual Mode<small>Train one fighter to a title in one year</small></button>
      <button class="btn gold" data-act="openload" ${sv?"":"disabled"}>Load game<small>${sv?`${[1,2,3].filter(i=>loadSlot(i)).length}/3 slots used`:"No saves yet"}</small></button>
      <button class="btn" data-act="settings">Settings</button>${TEST_HOST?`<button class="btn sm ghost tsbtn" data-act="testsave">${UI.tsAsk?"Tap again to load (replaces slot 3)":"🧪 Play the test save"}</button>`:""}</nav>`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
@@ -9542,6 +9544,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
      <p class="meta">${c?`Cost ${fmt(c)} (next time ${fmt(Math.min(3,(f.skReset||0)+1)*10000)})`:"First reset is free, the next costs ฿10,000"}</p>
      <div class="mfoot"><button class="btn ghost" data-act="skresetno">Cancel</button><button class="btn primary" data-act="skresetgo">Reset skills: ${esc(f.name)}</button></div>`;}
   if(m.type==="showcase"){body=showcaseHTML();foot=false;}
+  if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;} /* v1.91.361 Casual Mode */
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
   if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
@@ -9827,7 +9830,7 @@ EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
 // v1.49: annual events can play once per year
 const evSeen=e=>e.id==="coach_talk"?G.coachTalkWk===gameWeek(G):e.annual?((G.seenY||{})[e.id]===(G.season||1)):!!G.seen[e.id];
-function pendingEvents(){return EVENTS.filter(e=>{try{return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
+function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Casual Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
 function runEvents(done){const list=pendingEvents().sort((a,b)=>(b.pri||0)-(a.pri||0));let played=0,opt=0;/* time-limited scenes go first */
@@ -9974,7 +9977,7 @@ function gateHTML(){return `<section class="px card gate"><span class="pill gold
   <p>Your save carries on into year 2 · chat with other players and get update news and event codes on the game's Discord</p>
   <div class="gatebtns"><a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">💬 Join the game's Discord</a><button class="btn primary big" data-act="gatefree">Continue to year 2 ▸</button></div></section>`;}
 // v1.81.1: year 1 teases the next chapter, year 5 closes the main story (demo), later years are free mode
-function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt")return "";
+function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt"||G.casual)return "";
   if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">Main story complete</span><h3>Thank you for playing the Muay Thai Moe demo!</h3>
     <p>The demo's main story ends in year 5. From here on it's <b>free mode</b>: play on as long as you like. Rivals get stronger every year, and Pailin and Vector Gym come back to challenge you every year.</p>
     <p class="meta">Stay tuned for more. We plan to keep adding new story, characters and stages.</p></section>`;
@@ -9991,7 +9994,7 @@ function yearMoneyHTML(){const S=G.season||1,H=(G.history||[]).filter(h=>(h.seas
   return `<section class="px card"><h3>This year's money</h3>${R.map(([t,v])=>`<div class="kv-row"><span>${t}</span><b class="num ${v<0?"redt":"goldt"}">${v<0?"−":"+"}${fmt(Math.abs(v))}</b></div>`).join("")}<div class="kv-row"><span><b>Whole year</b></span><b class="num ${net<0?"redt":"goldt"}">${net<0?"−":"+"}${fmt(Math.abs(net))}</b></div></section>`;}
 function endingHTML(){const E=UI.ending,all=roster(G),res=seasonResult();
   return `<main class="endpage"><section class="px card end-hero"><img class="endlogo" src="${ASSET}logo.webp" alt="Muay Thai Moe">
-    <span class="pill gold">${G.ended==="bankrupt"?"Camp closed":(G.season||1)>=2?`End of Year ${G.season}`:"End of Chapter 1 · Year 1"}</span><h1>${(G.season||1)>=2&&G.ended!=="bankrupt"?esc(E.title):`Ending: ${E.title}`}</h1>
+    <span class="pill gold">${G.casual?"Casual Mode · The end":G.ended==="bankrupt"?"Camp closed":(G.season||1)>=2?`End of Year ${G.season}`:"End of Chapter 1 · Year 1"}</span><h1>${(G.season||1)>=2&&G.ended!=="bankrupt"?esc(E.title):`Ending: ${E.title}`}</h1>
     <p class="lead">${(G.season||1)>=2&&G.ended!=="bankrupt"?`Year ${G.season} is over. ${esc(G.player.name)} and Sirichai Camp carry on`:`Thank you for playing <b>Muay Thai Moe</b>! ${esc(G.player.name)} brought Sirichai Camp this far`}</p></section>
    ${(()=>{const mv=tierMoves(G);if(!mv.length)return "";const mine=mv.filter(m=>m.f.camp==="player"),oth=mv.filter(m=>m.f.camp!=="player"&&m.up).slice(0,6);
      return `<section class="px card"><h3>Who moved up this year</h3>${mine.concat(oth).map(m=>`<div class="kv-row"><span>${faceImg(m.f,"sm")} ${esc(m.f.name)} · Div ${m.f.div}${m.f.camp==="player"?" · our camp ":""}</span><span>${tierIc(m.from)} ${m.from.n} <b class="${m.up?"goldt":"mutt"}">${m.up?"▲":"▼"}</b> ${tierChip(m.f,1)}</span></div>`).join("")}</section>`;})()}
@@ -10001,7 +10004,7 @@ function endingHTML(){const E=UI.ending,all=roster(G),res=seasonResult();
    <section class="px card"><h3>Relationships</h3>${CANON_IDS.map(id=>G.F[id]).filter(f=>f.met).map(f=>`<div class="kv-row"><span>${esc(f.name)}${relTag(G,f).replace(/^ · /," ")}</span>${hearts(f.bond,f)}</div>`).join("")}</section></div>
    ${yearMoneyHTML()}
    ${endTeaserHTML()}
-   <p class="meta center">Seed ${esc(G.seedText||String(G.seed))} · Year ${G.season||1}</p>${!DEMO&&G.ended==="season"&&!gateOpen()?gateHTML():""}<div class="center endbtns">${!DEMO&&G.ended==="season"&&gateOpen()?`<button class="btn primary" data-act="newseason">Continue to Year ${(G.season||1)+1} ▸</button><p class="meta center">The camp, fighters and relationships all carry over · the rivals trained harder too</p>`:""}<button class="btn primary" data-act="replay">Play again</button><button class="btn" data-act="restart">Back to title</button></div></main>`;}
+   <p class="meta center">Seed ${esc(G.seedText||String(G.seed))} · Year ${G.season||1}</p>${!DEMO&&G.ended==="season"&&!gateOpen()&&!G.casual?gateHTML():""}<div class="center endbtns">${!DEMO&&G.ended==="season"&&gateOpen()&&!G.casual?`<button class="btn primary" data-act="newseason">Continue to Year ${(G.season||1)+1} ▸</button><p class="meta center">The camp, fighters and relationships all carry over · the rivals trained harder too</p>`:""}<button class="btn primary" data-act="replay">Play again</button><button class="btn" data-act="restart">Back to title</button></div></main>`;}
 
 // ---------- FIGHT ----------
 function fightFaceoff(b){const me=G.F[b.a],op=G.F[b.b],key=`${b.a}_${b.b}`,h=G.h2h&&G.h2h[op.id],s=G.faceoffStats&&G.faceoffStats[key],last=G.faceoffLast&&G.faceoffLast[key];
@@ -10904,7 +10907,7 @@ const ACT={
   newseason:()=>{if(!gateOpen())return;const res=seasonResult().map(r=>({id:r.f.id,name:r.f.name,d:r.d,t:r.t,c:r.c}));const snap=JSON.stringify(G);try{newSeason(G);}catch(e){console.error("newSeason",e);G=JSON.parse(snap);toast("Could not start the new year. Your save is safe. Try again, or tell us on Discord.");render();return;}const T=G.titles[G.titles.length-1];if(T)T.res=res;UI.ending=null;UI.tab="home";UI.advCache={};save();AU.startMusic("hub");
     playScene([{n:"coach",bg:"gym",t:`A new season is here, ${G.player.name}. Rankings reset for everyone, but our camp isn't starting from zero anymore`},
       {n:"kati",f:"happy",l:"train",with:"coach",t:"This year I won't let anyone pass me! Let's go!"}],()=>render(),{bg:"gym",look:"train"});},
-  replay:()=>{const i=UI.slot;ACT.restart();ACT.beginNew(i);},
+  replay:()=>{const i=UI.slot;const cas=!!(G&&G.casual);ACT.restart();if(cas){ACT.casualmenu();return;}ACT.beginNew(i);},
   restart:()=>{AU.startMusic("title");G=null;UI.ending=null;UI.creator=null;UI.tab="home";UI.title="menu";render();},
 };
 const QUIET_ACTS=new Set(["gpull","gskip","vnext","vchoose","corner","tapstart","fspeed","care","cgo"]);
@@ -19295,6 +19298,94 @@ function wmtChaiSteps(){return [
 if(typeof EVENTS!=="undefined")EVENTS.push(
  {id:"champ_parade",annual:true,pri:90,look:"fight",bg:"final",when:G=>G.week>=49&&wmtChamps(G).length>0,steps:[{inject:G=>champParadeSteps(G)}]},
  {id:"chai_girls",pri:20,look:"train",bg:"night",when:G=>(G.season||1)===1&&G.week>=9&&G.week<=40&&!!(G.seen&&G.seen.prologue)&&inCamp(G,"kati"),steps:wmtChaiSteps()});
+
+/* v1.91.361 (Man, 8 Dec): Casual Mode — pick one of the five girls and take her to the provincial title in one year, then it ends.
+   The other four become rivals (two of them, drawn at random, in her division). Its own save (slot "c"), apart from the three Story Mode slots.
+   Story Mode events are switched off here (pendingEvents in ui.js lets only e.casual through); this file adds the few scenes Casual needs. */
+const CASUAL_IDS=["kati","mali","rin","ploy","fah"];
+const CASUAL_SLOT="c";
+const CASUAL_BLURB={kati:"Heavy kicks, footwork, never backs down",mali:"Elbows, knees, clinch, slippery",rin:"Planner, counters, quick wits",ploy:"Heavy hands, huge power",fah:"Fierce elbows, fast, sharper when hurt"};
+const casualOn=G=>!!(G&&G.casual);
+const casualSave=()=>{try{return loadSlot(CASUAL_SLOT);}catch(e){return null;}};
+function casScale(f,target){const o=ovr(f.a);if(!o)return;const k=target/o;for(const [a] of ATTRS)f.a[a]=clamp(f.a[a]*k,1,20);}
+function casualSetup(G,pick){const rng=mulberry32((G.seed^0x5bd1e995)>>>0),me=G.F[pick],div=me.div,others=CASUAL_IDS.filter(id=>id!==pick);
+  for(let i=others.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[others[i],others[j]]=[others[j],others[i]];}
+  const same=others.slice(0,2),away=others.slice(2);
+  /* the one you train starts where Kati starts: level 1, the same strength, her own style */
+  me.camp="player";me.met=true;me.lvl=1;delete me.aura;casScale(me,8.4);me.potential=19;me.wage=1500;me.bond=Math.max(me.bond||0,12);me.trust=Math.max(me.trust||0,10);
+  /* two rivals in her division: one ahead of her, one about level · the other two fight in the other division */
+  const prof=[[5,11.6,17],[3,9.8,16]];
+  same.forEach((id,i)=>{const f=G.F[id];f.camp="rival";f.div=div;f.met=true;f.lvl=prof[i][0];casScale(f,prof[i][1]);f.potential=prof[i][2];f.wage=0;});
+  away.forEach(id=>{const f=G.F[id];f.camp="rival";f.div=div==="A"?"B":"A";f.met=true;f.lvl=2;casScale(f,9.4);f.potential=15.5;f.wage=0;});
+  for(const id of CASUAL_IDS){for(const d of ["A","B"])if(G.rank[d])delete G.rank[d][id];const f=G.F[id];G.rank[f.div]=G.rank[f.div]||{};G.rank[f.div][id]={pts:0,w:0,l:0,d:0};}
+  G.casual={pick,rivals:same,at:Date.now()};G.cash=80000;G.debt=30000;G.gt=0;G.ob=0;G.seen.prologue=true;G.seen.spot=true;
+  return G;}
+
+/* ---- scenes ---- */
+const CAS_INTRO={kati:"This year I'll show Grandpa this camp isn't dead. I'm in your hands, Manager!",
+ mali:"Mali's from Chaiya, and she wants to send money home to Mom too~ One belt this year, please!",
+ rin:"I've done the maths. One year is enough for the provincial title if the Manager follows my schedule. …Kidding. We'll plan it together.",
+ ploy:"I've fought for a big camp before. This year I want to see how far a small one can take me.",
+ fah:"Bit of a small camp… but fine! This year Fah will make the whole province know it!"};
+const CAS_MID={kati:"Halfway there! My legs can still take it, and my heart can take even more!",
+ mali:"Half a year already~? Mali hasn't even tried khanom khrok from every stall in the village yet.",
+ rin:"We're two weeks behind plan. …But the muscle came faster than planned, so call it even.",
+ ploy:"Halfway. I'm starting to like this camp. …Don't tell anyone.",
+ fah:"Half a year! In the second half, Fah won't lose to anyone!"};
+const CAS_WIN={kati:"Just one year… Grandpa, the Manager and I did it!",
+ mali:"Mom~ Mali won the belt! Half the prize goes home, the other half buys khanom khrok for the whole camp~",
+ rin:"I'm keeping this whole year's stats in one notebook. …The first page says 'Manager'.",
+ ploy:"One year to make me champion. You're no ordinary manager.",
+ fah:"Told you, Fah's the strongest! …The Manager helped too. A little."};
+const CAS_LOSE={kati:"This wasn't our year, but I'm not quitting. Next year we go again!",
+ mali:"Such a shame~ But Mali had so much fun this year. Thank you, Manager.",
+ rin:"I have a full year of data now. If there's a next year, I know exactly what to fix.",
+ ploy:"A loss is a loss. …But I don't regret coming to this camp.",
+ fah:"Fah's not crying! …Just dust in her eye. Next year Fah gets it back!"};
+const casPick=G=>G.casual.pick,casName=(G,id)=>(G.F[id]||{}).name||"";
+function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>casName(G,id));return [
+ {n:"nar",bg:"gymdusk",t:`Casual Mode: one year, one fighter, one goal, the provincial belt · Saved apart from Story Mode`},
+ {n:"nar",t:`The Sirichai Camp Grandpa Chai left you has just one fighter this year: ${casName(G,p)}`},
+ {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
+ {n:"coach",t:"There's one goal: the provincial final in week 49. Before that, get through the sub-district round, the district round and the semifinal."},
+ {n:"coach",t:R.length?`The rivals to watch in your division are ${R.join(" and ")}, both from Golden Tiger`:"This year's rivals are no joke. Train hard."},
+ {n:p,f:"flustered",l:"train",t:"…Then let's start training!"}];}
+function casualMidSteps(G){const p=casPick(G),cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;return [
+ {n:"coach",bg:"gym",t:`Half the year gone. ${casName(G,p)} has won ${w} fights and lost ${l} fights. Twenty-odd weeks to the final`},
+ {n:p,f:"happy",l:"train",t:CAS_MID[p]}];}
+function casualQualSteps(G){const p=casPick(G),inS=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);return [
+ {n:"coach",bg:"hall",t:inS?`District results! ${casName(G,p)} is in the last four! Semifinal in week 44. Win one more and she fights for the provincial title!`:"We didn't make the last four in the district round this year… but there are still fights to fight until the year ends."},
+ {n:p,f:inS?"happy":"sad",l:"train",t:inS?"Two more fights… just two more!":"It's not over! Every fight left, I'll give it everything!"}];}
+function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...(G.finalists.A||[]),...(G.finalists.B||[])].includes(p),semi=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);
+  const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
+  const key=champ?"champion":fin?"final":semi?"semi":"growth",title=champ?"Provincial champion in one year!":fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training";
+  return {key,title,steps:[
+   {n:"nar",bg:"camp",t:`${casName(G,p)}'s year at Sirichai Camp: ${w+l} fights, won ${w} lost ${l}`},
+   {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
+   {n:"coach",t:champ?"One year, one belt. Grandpa Chai must be smiling wider than he ever did since he opened this camp.":"One year wasn't enough, and that's nothing to be ashamed of. A camp is measured by never quitting."},
+   {n:"nar",t:"— End of Casual Mode · Try another fighter, or play Story Mode for the full story —"}]};}
+if(typeof EVENTS!=="undefined"){EVENTS.push(
+ {id:"cas_mid",casual:true,pri:60,look:"train",bg:"gym",when:G=>casualOn(G)&&G.week>=26&&G.week<=30,steps:[{inject:G=>casualMidSteps(G)}]},
+ {id:"cas_qual",casual:true,pri:80,look:"fight",bg:"hall",when:G=>casualOn(G)&&G.week>=41&&G.week<=44,steps:[{inject:G=>casualQualSteps(G)}]});
+ for(const id of ["semi_result","champ_parade"]){const e=EVENTS.find(x=>x.id===id);if(e)e.casual=true;}}
+
+/* ---- title menu ---- */
+function casualHTML(){const sv=casualSave(),ask=UI.casAsk;
+  const cont=sv&&sv.casual?`<div class="slot"><div class="sl-i">▶</div><div class="sl-t"><b>Continue</b><small>${esc(casName(sv,sv.casual.pick))} · Week ${Math.min(sv.week,52)}${sv.ended?" · finished":""}</small></div><button class="btn sm gold" data-act="casualcont">Load</button></div>`:"";
+  return `<h2>Casual Mode</h2><p class="meta">Pick one fighter and take her to the provincial title within one year, then it ends · The other four become your rivals · Saved apart from Story Mode</p>
+   ${cont?`<div class="slots">${cont}</div><p class="meta">Starting again replaces your current Casual game</p>`:""}
+   <div class="caspick">${CASUAL_IDS.map(id=>`<button class="cascard ${ask===id?"on":""}" data-act="casualpick" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(CANON[id].name)}</b><small>${CASUAL_BLURB[id]}</small></button>`).join("")}</div>
+   ${ask?`<div class="mfoot"><button class="btn ghost" data-act="casualno">Cancel</button><button class="btn primary" data-act="casualgo">Train ${esc(CANON[ask].name)} ▸</button></div>`:`<div class="mfoot"><button class="btn ghost" data-act="closeModal">Close</button></div>`}`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+ casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
+ casualpick:d=>{UI.casAsk=d.v;render();},casualno:()=>{UI.casAsk=null;render();},
+ casualgo:()=>{const pick=UI.casAsk;if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
+  const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"Ton":"Dao");
+  G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);
+  UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
+  playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:"gymdusk",look:"train"});},
+ casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}
+  G=s;UI.slot=CASUAL_SLOT;UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
 
 /* v1.91.324 (Man: the tour was too much reading — "ring the button and let the player press it"; lock the rest of the screen while a button is ringed; teach the first fight too)
    Guided first weeks for a brand-new camp (G.gt). Each step is worked out from the game state, so it can never get out of step:

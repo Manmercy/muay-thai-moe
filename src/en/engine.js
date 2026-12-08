@@ -1946,6 +1946,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   G.week++;G.freeUsed=false;G.campUsed=null;
   syncFighterAges(G);
   if(G.week>52&&!G.ended)G.ended="season";
+  if(G.casual&&G.week>50&&!G.ended)G.ended="season"; /* v1.91.361: Casual Mode ends the week after the provincial final (and its parade) */
   genOffers(G);
 }
 // Late-game opponents catch up once per season. Existing saves receive the same
