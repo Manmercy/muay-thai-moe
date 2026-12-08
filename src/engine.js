@@ -1597,6 +1597,8 @@ function storyTop4(G,div){let t=standings(G,div).slice(0,4).map(s=>s.id);const m
   if((G.season||1)===1&&!G.casual)for(const id of [rv,me]){ /* v1.91.383: Quick Mode qualifies on points only — no story wildcard */const f=G.F[id];if(!f||t.includes(id))continue;if(id===me&&f.camp!=="player")continue;if(id===rv&&f.camp!=="rival")continue;
     const drop=[...t].reverse().find(x=>![me,rv].includes(x));if(!drop)continue;t[t.indexOf(drop)]=id;G.wild[id]=G.week;G.wildDrop=G.wildDrop||{};G.wildDrop[id]=drop;G.wildRank=G.wildRank||{};G.wildRank[id]=standings(G,div).findIndex(x=>x.id===id)+1;
     if(!G.rank[div][id])G.rank[div][id]={pts:0,w:0,l:0,d:0};}
+  /* v1.91.385 Quick Mode: a merit wildcard instead of the story one — her pick makes the cut with a winning table record (at least 3 wins, more wins than losses) (bot runs: 6 bouts by week 20 made the cut a coin toss) */
+  if(G.casual&&typeof casPick==="function"){const q=casPick(G),r=(G.rank[div]||{})[q];if(r&&!t.includes(q)&&r.w>=3&&r.w>r.l&&t.length){const drop=t[t.length-1];t[t.length-1]=q;G.wild=G.wild||{};G.wild[q]=G.week;G.wildDrop=G.wildDrop||{};G.wildDrop[q]=drop;G.wildRank=G.wildRank||{};G.wildRank[q]=standings(G,div).findIndex(x=>x.id===q)+1;}}
   // seeds: pairs are [0,3] and [1,2]; keep me and rival apart
   const im=t.indexOf(me),ir=t.indexOf(rv),half=i=>i===0||i===3?0:1;
   if(im>=0&&ir>=0&&half(im)===half(ir)){const j=half(ir)===0?1:0;[t[ir],t[j]]=[t[j],t[ir]];}
