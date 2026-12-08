@@ -32,6 +32,19 @@ jobs:
           echo "D1 id found: ${ID:+yes}"
           sed -i "s/__D1_ID__/$ID/" wrangler.toml
           wrangler d1 execute mtm --remote --file=schema.sql
+      - name: workers.dev subdomain
+        run: |
+          A="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          H="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          CUR=$(curl -s -H "$H" "$A" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log((JSON.parse(s).result||{}).subdomain||'')}catch(e){console.log('')}})")
+          if [ -z "$CUR" ]; then
+            for SUB in muaythaimoe muaythaimoe-game mtm-moe; do
+              R=$(curl -s -X PUT -H "$H" -H "Content-Type: application/json" -d "{\"subdomain\":\"$SUB\"}" "$A")
+              echo "$R" | grep -q '"success":true' && { CUR=$SUB; break; }
+              echo "$SUB: $(echo "$R" | head -c 300)"
+            done
+          fi
+          echo "subdomain: $CUR"
       - name: Deploy
         run: wrangler deploy 2>&1 | tee deploy.log
       - name: Ping
