@@ -290,6 +290,7 @@ function startLine(F,rng){const R=a=>a[Math.floor(rng()*a.length)];const h=fight
   let t=F.round>=F.rounds&&F.rounds>1&&TIER_HEAT[F.tier]>=1?R(START_HOT.last):START_HOT[F.tier]?R(START_HOT[F.tier]):R(COM.start);
   if(F.round>=3&&Math.abs(sc)<=1&&TIER_HEAT[F.tier]>=1)t+=" "+R(START_HOT.close);
   if(F.round===1&&typeof isMonoT==="function"&&typeof G!=="undefined"&&G&&F.A&&F.A.f&&isMonoT(G,G.F[F.A.f.id]))t=R(MONO_CALL).replace(/\{n\}/g,F.A.f.name)+" "+t;
+  else if(typeof wmtCall==="function")t=wmtCall(F)+t; /* v1.91.360: now and then a word on women's Muay Thai (wmt.js) — no rng, so fights roll the same */
   return {text:t.replace("{r}",F.round),heat:h};}
 /* v1.91.32: the ring call for the one you chose */
 const MONO_CALL=["In the red corner tonight, {n}! The soulmate of Sirichai's own manager, ladies and gentlemen!","Make some noise for {n}! Word is there's one person ringside who has never missed a single fight of hers!","{n} steps into the ring! The manager's soulmate — and she's brought her own personal cheering section!"];

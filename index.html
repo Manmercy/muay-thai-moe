@@ -6357,6 +6357,7 @@ function startLine(F,rng){const R=a=>a[Math.floor(rng()*a.length)];const h=fight
   let t=F.round>=F.rounds&&F.rounds>1&&TIER_HEAT[F.tier]>=1?R(START_HOT.last):START_HOT[F.tier]?R(START_HOT[F.tier]):R(COM.start);
   if(F.round>=3&&Math.abs(sc)<=1&&TIER_HEAT[F.tier]>=1)t+=" "+R(START_HOT.close);
   if(F.round===1&&typeof isMonoT==="function"&&typeof G!=="undefined"&&G&&F.A&&F.A.f&&isMonoT(G,G.F[F.A.f.id]))t=R(MONO_CALL).replace(/\{n\}/g,F.A.f.name)+" "+t;
+  else if(typeof wmtCall==="function")t=wmtCall(F)+t; /* v1.91.360: now and then a word on women's Muay Thai (wmt.js) — no rng, so fights roll the same */
   return {text:t.replace("{r}",F.round),heat:h};}
 /* v1.91.32: the ring call for the one you chose */
 const MONO_CALL=["มุมแดงคืนนี้ {n}! คู่ใจของผู้จัดการค่ายศิริชัยครับท่านผู้ชม!","ขอเสียงให้ {n}! ข่าวว่าทุกไฟต์มีคนหนึ่งยืนลุ้นอยู่ข้างเวทีไม่เคยขาด!","{n} ขึ้นเวทีแล้วครับ! คู่ใจของผู้จัดการ วันนี้มีคนเชียร์ส่วนตัวมาด้วย!"];
@@ -11634,7 +11635,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.359";
+const VERSION="1.91.360";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12143,7 +12144,7 @@ function newsItems(){const N=[...(G.lvNews||[]).slice(0,1)],VN=(typeof vnThisWee
   for(const f of R){const h=f.rec||{w:0,l:0};if(h.w>=3)N.push(`${f.name} ค่ายศิริชัย ฟอร์มแรง ชนะแล้ว ${h.w} ไฟต์`);}
   if(G.rep>=10)N.push(`ค่ายมวยศิริชัยกลับมาเป็นที่พูดถึงอีกครั้ง หลังเงียบไปหลายปี`);
   const nb=G.bookings.filter(b=>G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week)[0];if(nb)N.push(`โปรแกรมสัปดาห์ ${nb.week}: ${G.F[nb.a].name} ปะทะ ${G.F[nb.b].name}`);
-  N.unshift(...funnyNews(VN.length?1:2));N.unshift(...VN); /* v1.91.221: village news comes first */
+  N.unshift(...funnyNews(VN.length?1:2));N.unshift(...VN);{const w=typeof wmtNews==="function"?wmtNews(G):null;if(w)N.splice(VN.length?1:0,0,w);} /* v1.91.360: women's Muay Thai news (wmt.js) */ /* v1.91.221: village news comes first */
   if(typeof bdayWeek==="function")for(const id of (typeof BDAY_DM!=="undefined"?Object.keys(BDAY_DM):["kati","mali","rin","ploy","fah"])){const f=G.F[id];if(!f||!(f.camp==="player"||f.met))continue;const d=bdayWeek(id)-G.week;if(d>=0&&d<=2)N.unshift(d===0?`🎂 สัปดาห์นี้วันเกิด${f.name}!`:`🎂 อีก ${d} สัปดาห์ วันเกิด${f.name}`);}
   N.push(["ราคาน้ำมันมวยปรับขึ้น 5 บาท แม่ค้าบอก 'ช่วงนี้ขายดี'","สนามมวยอำเภอติดแอร์ใหม่ คนดูไม่ต้องพัดวีแล้ว","ครูมวยโคราชวัย 80 ยังสอนหมัดเหวี่ยงควายทุกเช้า","มวยหญิงได้รับความนิยมขึ้น ผู้ชมเพิ่มเกือบเท่าตัว","ชาวต่างชาติแห่เรียนมวยไทยช่วงไฮซีซัน"][G.week%5]);
   return N;}
@@ -13623,7 +13624,7 @@ EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(
 const evSeen=e=>e.id==="coach_talk"?G.coachTalkWk===gameWeek(G):e.annual?((G.seenY||{})[e.id]===(G.season||1)):!!G.seen[e.id];
 function pendingEvents(){return EVENTS.filter(e=>{try{return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
-const EV_MUST=/^(lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
+const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
 function runEvents(done){const list=pendingEvents().sort((a,b)=>(b.pri||0)-(a.pri||0));let played=0,opt=0;/* time-limited scenes go first */
   const step=()=>{const e=list.shift();if(!e||G.ended){done&&done(played);return;}if(evSeen(e)||!(()=>{try{return e.when(G);}catch(x){return false;}})()){step();return;}
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
@@ -23014,6 +23015,81 @@ function xtGiftScene(G){const S=G.gh,sh=!!S.shrine,give=(k,m)=>G2=>{S.xg=k;S.mer
 {const _c=ACT.campact;ACT.campact=function(d){if(d&&d.v==="xm_tani_gift"){UI.cfxIds=null;const note=doCampAction(G,d.v);if(note==null)return;UI.modal=null;save();
     playScene(xtGiftScene(G),()=>{save();render();},{bg:"camp_night",look:"casual"});render();return;}return _c.apply(this,arguments);};}
 
+/* v1.91.360 (Man, 8 Dec): women's Muay Thai, the real story behind the game — and a proper celebration when the camp wins the province.
+   Real events are told with made-up stadium and camp names, the way the rest of the game does it.
+   Hooks: newsItems (ui.js) · startLine (data.js) · EV_MUST (ui.js) · quiz questions pushed into QS_Q. */
+
+/* ---- news bar: one item every third week ---- */
+const WMT_NEWS=[
+ "เวทีมวยใหญ่ในกรุงประกาศเปิดรุ่นมวยหญิงเป็นครั้งแรกในรอบหลายสิบปี แฟนมวยต่อคิวซื้อตั๋วยาวถึงถนน",
+ "ศึกใหญ่ปีนี้ให้เงินรางวัลแชมป์มวยหญิงเท่าแชมป์ชายทุกบาท ครูมวยรุ่นเก่าบอก 'สมัยก่อนไม่มีใครเชื่อว่าจะมีวันนี้'",
+ "สมาคมมวยจังหวัดเปิดอบรมกรรมการหญิงรุ่นแรก ที่นั่งเต็มภายในสองวัน",
+ "ค่ายมวยหลายค่ายในจังหวัดเปิดคลาสมวยไทยหญิง นักเรียนใหม่เพิ่มขึ้นเกือบเท่าตัว",
+ "เวทีงานวัดบางแห่งยังให้นักมวยหญิงลอดใต้เชือกขึ้นเวที ชาวเน็ตถกเถียงกันทั้งคืน",
+ "ครูมวยวัยเจ็ดสิบเล่า 'สมัยก่อนผู้หญิงห้ามแตะเวทีด้วยซ้ำ วันนี้ลูกศิษย์ผมเป็นแชมป์หญิงแล้ว'",
+ "นักมวยหญิงไทยคว้าแชมป์โลกอีกเส้น ภาพไหว้ครูกลางเวทีต่างประเทศถูกแชร์ทั่วโซเชียล"];
+function wmtNews(G){if(!G||(G.week||0)%3!==0)return null;const i=Math.floor(((G.season||1)*17+(G.week||0))/3)%WMT_NEWS.length;return WMT_NEWS[i];}
+
+/* ---- ring call: now and then, round 1 of a proper bout ---- */
+const WMT_CALL=["คู่นี้มวยหญิงครับท่านผู้ชม! สมัยก่อนผู้หญิงยังห้ามแตะเวทีด้วยซ้ำ วันนี้ขึ้นมาเป็นคู่เอก!",
+ "ใครว่ามวยหญิงเป็นแค่คู่ประกอบ คืนนี้ได้เห็นของจริงแน่ครับ!",
+ "นักมวยหญิงทั้งสองฝั่งข้ามเชือกขึ้นเวทีอย่างสง่า ยุคนี้เวทีเป็นของทุกคนแล้วครับ!"];
+const WMT_TIERS={local:1,district:1,semi:1,final:1,special:1};
+function wmtCall(F){if(!F||F.round!==1||!WMT_TIERS[F.tier])return "";const id=(F.A&&F.A.f&&F.A.f.id)||"",h=((F.week||0)*7+id.length*3+((F.B&&F.B.f&&F.B.f.id)||"").length)%9;
+  return h===0?WMT_CALL[((F.week||0)+id.length)%WMT_CALL.length]+" ":"";}
+
+/* ---- quiz show: real history, checked against news and the Ministry of Culture ---- */
+if(typeof QS_Q!=="undefined"&&Array.isArray(QS_Q)&&QS_Q.length>=3){QS_Q[1].push(
+ ["“วันมวยไทย” ของประเทศไทย ตรงกับวันที่เท่าไร?",["6 กุมภาพันธ์","17 มีนาคม","13 เมษายน","1 พฤษภาคม"],0,"ตรงกับวันที่สมเด็จพระเจ้าเสือ พระบิดาแห่งมวยไทย เสด็จขึ้นครองราชย์"],
+ ["กษัตริย์พระองค์ใดได้รับการยกย่องเป็น “พระบิดาแห่งมวยไทย”?",["สมเด็จพระเจ้าเสือ","พ่อขุนรามคำแหง","สมเด็จพระเจ้าตากสิน","สมเด็จพระนารายณ์"],0,""]);QS_Q[2].push(
+ ["เวทีราชดำเนินห้ามนักมวยหญิงขึ้นชกมานานราวกี่ปี ก่อนจะเปิดให้มวยหญิงขึ้นชกเป็นครั้งแรก?",["ราว 77 ปี","5 ปี","ไม่เคยห้ามเลย","200 ปี"],0,"เวทีมวยแห่งแรกของไทยเปิดให้มวยหญิงขึ้นชกในศึก RWS"],
+ ["ศึก RWS ปี 2023 ให้เงินรางวัลแชมป์มวยหญิงอย่างไรเมื่อเทียบกับแชมป์ชาย?",["เท่ากันทุกประการ","ได้ครึ่งเดียว","ไม่มีเงินรางวัล","ได้เป็นของขวัญแทน"],0,"แชมป์ทัวร์นาเมนต์ได้ 3 ล้านบาทเท่ากัน"],
+ ["ธรรมเนียมเก่าของบางเวที ให้นักมวยหญิงขึ้นเวทีอย่างไร?",["ลอดใต้เชือกเส้นล่างสุด","ข้ามเชือกเส้นบนสุด","ปีนขึ้นจากเสามุม","กระโดดข้ามทั้งเวที"],0,"เพราะความเชื่อเก่าว่าผู้หญิงไม่ควรข้ามเหนือเชือกเวที"]);}
+
+/* ---- the championship parade (each year the camp wins the province) ---- */
+const WMT_RING={kati:"คุณปู่คะ… หนูขึ้นมายืนตรงนี้ได้แล้วนะคะ! ผู้จัดการ! เราทำได้แล้ว!",
+ mali:"แม่ต้องดูไลฟ์อยู่แน่ ๆ เลยค่ะ! แม่~ มะลิได้แชมป์แล้ว~!",
+ rin:"ทุกอย่างเป็นไปตามแผนค่ะ… ยกเว้นน้ำตา อันนี้ไม่ได้อยู่ในแผน",
+ ploy:"เข็มขัดเส้นนี้หนักกว่าที่คิด …พี่ขอยกให้ค่ายศิริชัยทั้งค่ายเลย",
+ fah:"เห็นไหมล่ะ! ฟ้าบอกแล้วว่าฟ้าแข็งแกร่งที่สุด! …ผู้จัดการ อย่าเพิ่งมองหน้าฟ้าตอนนี้นะ!"};
+const WMT_PARADE={kati:"ตอนเด็ก ๆ หนูเคยนั่งท้ายกระบะคันนี้ไปชกงานวัด วันนี้นั่งกลับมาพร้อมเข็มขัด…",
+ mali:"มะลิโบกมือจนแขนล้าแล้วค่า~ ใครเอาขนมครกมาให้อีกเนี่ย!",
+ rin:"คนมายืนรอสองข้างทางประมาณสามร้อยคน… ไม่สิ ฉันนับไม่ทันแล้วค่ะ",
+ ploy:"พี่ไม่ชินกับการมีคนโบกมือให้แบบนี้เลย …แต่ก็ไม่ได้แย่",
+ fah:"ทุกคนโบกให้ฟ้า! …ไม่ใช่ฟ้าเหรอ ก็ได้ โบกให้ค่ายเรา!"};
+function wmtChamps(G){return Object.values(G.champ||{}).filter(id=>G.F[id]&&G.F[id].camp==="player");}
+function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];const c=ids[0],names=ids.map(id=>G.F[id].name).join(" และ "),
+  times=(G.honors||[]).filter(h=>h.kind==="province"&&h.id===c).length;
+  const out=[{n:"nar",bg:"final",t:`กรรมการชูมือ${names} เสียงปี่ชวาเปลี่ยนเป็นเพลงฉลอง ทั้งสนามลุกขึ้นยืนพร้อมกัน`},
+   {n:"nar",t:`${G.F[c].name}คุกเข่ากลางเวที ก้มกราบไปทางมุมที่ครูแดงยืนอยู่ แล้วหันไปไหว้ขอบคุณคนดูทั้งสี่ทิศ`},
+   {n:c,f:"happy",l:"fight",t:WMT_RING[c]||"ขอบคุณทุกคนที่เชื่อในฉันค่ะ! เข็มขัดเส้นนี้เป็นของค่ายศิริชัย!"}];
+  if(ids[1])out.push({n:ids[1],f:"happy",l:"fight",t:WMT_RING[ids[1]]||"สองรุ่นสองเข็มขัด ค่ายเดียวกันค่ะ!"});
+  out.push({n:"coach",t:times>1?"ร้องได้ แต่ไปไหว้คนดูให้ครบก่อน …ปีนี้ร้องน้อยกว่าปีก่อนหน่อยก็ดี":"ไม่ต้องร้อง ไปไหว้คนดูให้ครบก่อน แล้วค่อยไปร้องบนรถ"},
+   {n:"nar",bg:"market_morning",t:times>1?"เช้าวันรุ่งขึ้น ขบวนรถกระบะแห่เข้าตำบลอีกครั้ง ปีนี้ชาวบ้านเตรียมป้ายผ้ารอไว้ตั้งแต่เมื่อวาน":"เช้าวันรุ่งขึ้น วินมอไซค์ลุงหวังขี่นำรถกระบะติดลำโพงแห่เข้าตำบล ป้าแต๋วยืนโบกผ้าขาวม้าอยู่หน้าร้านส้มตำ"},
+   {n:c,f:"flustered",l:"fight",t:WMT_PARADE[c]||"ไม่คิดเลยว่าคนในตำบลจะออกมารอเยอะขนาดนี้…"},
+   {n:"nar",bg:"camp",t:`ขบวนจอดหน้าป้ายค่ายศิริชัย เข็มขัดแชมป์ถูกแขวนไว้ที่มุมเกียรติยศ ทุกคนเบียดกันถ่ายรูปหมู่หน้าเวทีซ้อม`},
+   {inject:()=>{try{if(typeof UI!=="undefined"&&UI){UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};UI.ccard.theme="gold";UI.ccard.lineup=1;}}catch(e){}return [];}},
+   {n:"nar",t:"📸 รูปนี้เข้าสมุดภาพประจำปีแล้ว · แตะ 📸 ที่หน้าค่ายเพื่อเซฟการ์ดค่ายธีม “ทองแชมป์” ไปอวดเพื่อนได้เลย"});
+  return out;}
+
+/* ---- Grandpa Chai took in girls when no camp would ---- */
+function wmtChaiSteps(){return [
+ {n:"nar",bg:"night",t:"คืนหนึ่งหลังซ้อม คุณเจอครูแดงนั่งเช็ดรูปเก่าในกรอบไม้ รูปปู่ชัยยืนข้างเด็กผู้หญิงตัวเล็กที่ใส่กางเกงมวยตัวโคร่ง"},
+ {n:"coach",t:"ตอนปู่ชัยรับกะทิมาซ้อม คนทั้งอำเภอหัวเราะเยาะ ค่ายมวยสมัยนั้นเขาไม่รับผู้หญิงกัน บางเวทียังห้ามผู้หญิงแตะเชือกด้วยซ้ำ"},
+ {n:"coach",t:"นักมวยรุ่นพี่บางคนย้ายค่ายเพราะเรื่องนี้ ปู่ชัยไม่ห้ามใคร แค่บอกว่า 'หมัดมันไม่ถามหรอกว่าใครเป็นคนปล่อย'"},
+ {n:"kati",f:"flustered",l:"casual",t:"ครูคะ! เล่าเรื่องนี้อีกแล้ว…"},
+ {n:"kati",f:"sad",l:"casual",t:"ตอนหนูขึ้นชกงานวัดครั้งแรก เขาให้หนูลอดใต้เชือกเส้นล่างขึ้นเวที เพราะผู้หญิงห้ามข้ามเชือก หนูอายจนหน้าชาไปหมด"},
+ {n:"kati",f:"happy",l:"casual",t:"พอกลับมาถึงค่าย คุณปู่จูงมือหนูข้ามเชือกเส้นบนสุดของเวทีซ้อม แล้วบอกว่า 'ที่ค่ายนี้ หนูข้ามได้เสมอ'"},
+ {n:"coach",t:"ค่ายนี้ถึงเป็นแบบนี้ไง เด็กผู้หญิงที่ค่ายอื่นไม่รับ ปู่ชัยรับหมด"},
+ {choice:[
+  {t:"ปู่ชัยหัวก้าวหน้ากว่าที่คิดนะ",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"happy",l:"casual",t:"ใช่ค่ะ! …แล้วตอนนี้หน้าที่นั้นเป็นของผู้จัดการแล้วนะคะ"}]},
+  {t:"ต่อไปนี้ทุกเวทีต้องให้พวกเธอข้ามเชือก",fx:G=>add(G,"kati","trust",3),then:[{n:"coach",t:"พูดง่ายนะ… แต่ถ้าค่ายเราได้แชมป์มากพอ เวทีไหนก็ต้องเปิดทางให้เอง"}]}]},
+ {n:"nar",t:"รูปเก่าในกรอบไม้ถูกแขวนกลับที่เดิม ข้างเชือกเวทีซ้อมที่ไม่เคยมีใครต้องลอด"}];}
+
+if(typeof EVENTS!=="undefined")EVENTS.push(
+ {id:"champ_parade",annual:true,pri:90,look:"fight",bg:"final",when:G=>G.week>=49&&wmtChamps(G).length>0,steps:[{inject:G=>champParadeSteps(G)}]},
+ {id:"chai_girls",pri:20,look:"train",bg:"night",when:G=>(G.season||1)===1&&G.week>=9&&G.week<=40&&!!(G.seen&&G.seen.prologue)&&inCamp(G,"kati"),steps:wmtChaiSteps()});
+
 /* v1.91.324 (Man: the tour was too much reading — "ring the button and let the player press it"; lock the rest of the screen while a button is ringed; teach the first fight too)
    Guided first weeks for a brand-new camp (G.gt). Each step is worked out from the game state, so it can never get out of step:
    week 1 = train → fights → accept the temple-fair show bout → end week; the first fight = what the bars mean, the corner break;
@@ -23256,7 +23332,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="27d162e8e1";
+var B="a4f4c5e902";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
