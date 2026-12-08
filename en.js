@@ -1045,7 +1045,7 @@ function decorChoice(G,slot){const key=G.decor&&G.decor[slot];return decorUnlock
 const FACILITIES={
   gym:{name:"Training gear",cost:[20000,35000,60000],desc:"Training effect +10% per level"},
   recovery:{name:"Recovery room & ice baths",cost:[15000,30000,50000],desc:"Fatigue recovery +5/wk per level"},
-  classroom:{name:"Class yard",cost:[8000,14000,22000,32000,45000,60000,80000,110000,150000,200000],desc:"Holds 3 more students per level"},
+  classroom:{name:"Class yard",cost:[8000,14000,22000,32000,45000,100000,200000,350000,550000,800000],desc:"Holds 3 more students per level"},
   brand:{name:"Signs & camp promotion",cost:[8000,20000,40000,50000],desc:"+3 people want to join per level, fame +0.5"},
   dorm:{name:"Fighter dorm",cost:[30000,80000,180000,600000,1500000],desc:"+1 main-fighter room per level (5 → 10 rooms) · morale +1.5 and trust +0.3 every week per level"} /* v1.91.122 (Man): a fifth level, up to ten rooms; levels 4–5 still open with the regional chapter and are priced as late-game money sinks (players hold millions by then) */,
   shop:{name:"Camp Merch Shop",cost:[8000,15000,35000],desc:"Sells camp merch from stock every week · Lv1 table stall 4–8 pcs · Lv2 wooden kiosk 10–18 · Lv3 glass shop 20–32 · stockroom holds 300/500/800 · no extra upkeep"},/* v1.91.220 (Man) */
@@ -6530,14 +6530,21 @@ function campYard(ctx,G,t,S,P,L){
     if(flip){ctx.translate((x+24*sc)*S,0);ctx.scale(-1,1);ctx.drawImage(c,0,y*S,24*S*sc,32*S*sc);}else ctx.drawImage(c,x*S,y*S,24*S*sc,32*S*sc);ctx.restore();}});};
   const n=Math.min(14,campStudents(G)),srng=mulberry32(4242);const SAYS=L.says||["Hup!","Yay!","Coach!","Thwack!","So tired~","Again!","Go go!"];
   const bubble=[];const bi=Math.floor(t/2600);const who=n?Math.floor(mulberry32(bi*31)()*n):-1;
+  /* v1.91.380 (Man: "don't the students go home at night?"): they file out through the gate at sunset, two wait by the gate for a lift at night,
+     and they walk back in at dawn. Fighters, the coach and the pets stay. */
+  const mood=L.mood||"day",ph=L.phase||0,POS={s:[]},GATE=[-14,158],late=Math.min(2,n);
   for(let i=0;i<n;i++){const look2=CHIBI.random(srng);
-    if(i%3===0){// class drill near the coach: shadow-boxing in place
-      const x=L.drill[0]+(i/3)*L.drill[1],y=L.drill[2],jab=Math.floor(t/220+i)%4;chib(look2,"s"+i,x+(jab===1?2:0),y,.72,false,jab%2);
-      if(i===who)bubble.push([x+9,y-2]);}
-    else{const w=wander(900+i,t+i*700,L.stu,3600+i*260);chib(look2,"s"+i,w.x,w.y,.72,w.flip,w.moving?Math.floor(t/120)%2:Math.floor(t/500+i)%2);
-      if(i===who)bubble.push([w.x+9,w.y-2]);}}
+    if(mood==="night"){if(i<n-late)continue;const j=i-(n-late),x=10+j*13,y=140+j*2;chib(look2,"s"+i,x,y,.72,false,Math.floor(t/700+j)%2);POS.s.push([x+9,y-2]);continue;}
+    let x,y,flip=false,dy;
+    if(i%3===0){const jab=Math.floor(t/220+i)%4;x=L.drill[0]+(i/3)*L.drill[1]+(jab===1?2:0);y=L.drill[2];dy=jab%2;}
+    else{const w=wander(900+i,t+i*700,L.stu,3600+i*260);x=w.x;y=w.y;flip=w.flip;dy=w.moving?Math.floor(t/120)%2:Math.floor(t/500+i)%2;}
+    if((mood==="sunset"||mood==="dawn")&&!L.shelter&&!(mood==="sunset"&&i>=n-late)){const at=(i+.5)/n*.72;
+      if(mood==="sunset"){if(ph>at+.26)continue;if(ph>at){const u=(ph-at)/.26;x+=(GATE[0]-x)*u;y+=(GATE[1]-y)*u;flip=true;dy=Math.floor(t/120)%2;}}
+      else{if(ph<at)continue;if(ph<at+.26){const u=(ph-at)/.26;x=GATE[0]+(x-GATE[0])*u;y=GATE[1]+(y-GATE[1])*u;flip=false;dy=Math.floor(t/120)%2;}}}
+    chib(look2,"s"+i,x,y,.72,flip,dy);POS.s.push([x+9,y-2]);if(i===who)bubble.push([x+9,y-2]);}
   // coach paces in front of the class, assistants help out
   const cw=wander(77,t,L.coach,4200),csh=img(typeof xmasOn==="function"&&xmasOn()?"coach_daeng_xmas_sheet.webp":"coach_daeng_sheet.webp"); /* v1.91.355 (Man): Santa Kru Daeng during the festival */ /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
+  POS.c=[cw.x+10,cw.y-12];
   if(csh.complete&&csh.naturalWidth){const row=L.lineup?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
     D.push({y:fy,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,csh,row,fr,(cw.x+10)*S,fy*S,44*S,cw.flip);}});}
   else chib(COACH_LOOK,"coach",cw.x,cw.y,.85,cw.flip,cw.moving?Math.floor(t/140)%2:Math.floor(t/500)%2);
@@ -6545,11 +6552,12 @@ function campYard(ctx,G,t,S,P,L){
   (G.staff||[]).forEach((k,i)=>{const a=wander(500+i,t+i*1300,L.staff,3900+i*300);const sf={id:"staff_"+k,canon:false};const ph=hashStr(sf.id)%2000;
     const row=a.moving?"walk":Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
     D.push({y:a.y+24,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(sf),ROW[row],fr,(a.x+10)*S,(a.y+24)*S,30*S,a.flip);}});});
-  if(G.avatar){const pw=wander(31,t,L.player,5200);chib(G.avatar,"player",pw.x,pw.y,.85,pw.flip,pw.moving?Math.floor(t/130)%2:Math.floor(t/420)%2);}
+  if(G.avatar){const pw=wander(31,t,L.player,5200);POS.me=[pw.x+10,pw.y-2];POS.meFoot=[pw.x+10,pw.y+27];chib(G.avatar,"player",pw.x,pw.y,.85,pw.flip,pw.moving?Math.floor(t/130)%2:Math.floor(t/420)%2);}
   // v1.51: adopted pets roam the yard (the stray soi dog stays until a dog is adopted)
   (G.pets||[]).forEach((p,i)=>{const w=wander(600+i*13,t+i*900,(L.pet&&L.pet(p.k))||PET_BOX[p.k]||[20,150,300,170],PET_SPD[p.k]||3000);const px=w.x,py=w.y,fl=w.flip?-1:1,wd=p.k==="dog"?15:11,Z=2;
+    if(p.k==="dog")POS.d=[px+wd,py-2];else POS[p.k]=[px+wd,py-2];
     D.push({y:py+14,f:()=>{if(typeof petHub==="function"&&petHub(ctx,p.k,(px+wd*Z/2)*S,(py+9*Z)*S,fl,t+i*333,w.moving,S))return;/* v1.91.144: pets with sprite art draw themselves (src/pets.js) */const Q=(x,y,ww,h,c)=>P(fl>0?px+x*Z:px+(wd-x-ww)*Z,py+y*Z,ww*Z,h*Z,c);drawPetQ(Q,p.k,t+i*333,w.moving);}});});
-  if(!(G.pets||[]).some(p=>p.k==="dog")){const dw=wander(5,t,L.dog,2600);const dx=dw.x,dy=dw.y+8,fl=dw.flip?-1:1,leg=dw.moving&&Math.floor(t/90)%2;
+  if(!(G.pets||[]).some(p=>p.k==="dog")){const dw=wander(5,t,L.dog,2600);const dx=dw.x,dy=dw.y+8,fl=dw.flip?-1:1,leg=dw.moving&&Math.floor(t/90)%2;POS.d=[dx+5,dy-3];
    D.push({y:dy+6,f:()=>{const Q=(x,y,w,h,c)=>P(fl>0?dx+x:dx+10-x-w,dy+y,w,h,c);Q(1,1,8,4,"#c99a5e");Q(8,-1,3,3,"#c99a5e");Q(10,0,1,1,"#2b2530");Q(0,Math.floor(t/150)%2?0:1,2,1,"#c99a5e");
      Q(1+(leg?1:0),5,1,2,"#a87a44");Q(7-(leg?1:0),5,1,2,"#a87a44");}});}
   for(let k=0;k<2;k++){const cx=L.hens[0]+k*22+Math.sin(t/1700+k)*6,cy=L.hens[1]+k*4,peck=Math.floor(t/300+k*2)%5===0;
@@ -6560,19 +6568,228 @@ function campYard(ctx,G,t,S,P,L){
     if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/2200+p.k)%4];
     if(L.lineup){const n=PPL.length,span=Math.min(220,n*34);x=160-span/2+(p.pi+.5)*span/n;y=158+(p.pi%2)*4;row="win";fr=Math.floor(t/180+p.pi)%4;} /* v1.92: camp card — everyone lines up and cheers */
     else if(L.shelter){const w=wander(60+p.k,t,L.shelter,5200);x=w.x;y=w.y;flip=w.flip;row=w.moving?"walk":"idle";}
-    else if(p.spot==="ring"){x=L.ring[0]+40+p.k*44+Math.sin(t/700+p.k)*10;y=L.ring[1]+30;flip=p.k%2===1;}
-    else if(p.spot==="bag"){x=L.bag[0]-p.k*14;y=L.bag[1];}
-    else if(p.spot==="run"){const RL=260,pos=((t/30+p.k*90)%(RL*2));x=40+(pos<RL?pos:RL*2-pos);y=172;flip=pos>=RL;row="walk";}
-    else {const w=wander(60+p.k,t,[20,128,150,150],4600);x=w.x+20;y=w.y+40;flip=w.flip;row=w.moving?"walk":"idle";}
+    else{const m=campMove(G,p,t,L,POS,PPL,mood);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;}
+    POS[p.f.id]=[x,y-40];
     const f=p.f,rr=row;D.push({y,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(f),ROW[rr],fr,x*S,y*S,46*S,flip);}});}
   // birds cross the sky now and then
   {const bt=(t%14000)/14000;if(bt<.5){const bxp=-10+bt*2*340;for(let k=0;k<3;k++){const yy=26+k*5+Math.sin(t/200+k)*2,wing=Math.floor(t/160+k)%2;P(bxp-k*9,yy,2,1,"#1b1230");P(bxp-k*9-2,yy-wing,2,1,"#1b1230");P(bxp-k*9+2,yy-wing,2,1,"#1b1230");}}}
+  /* v1.91.380 (Man: Nang Tani shows up at night and everyone jumps): once her shrine stands she drifts out beside it for part of the night */
+  if(mood==="night"&&L.taniAt&&G.gh&&G.gh.shrine&&ph>.18&&ph<.86&&!L.lineup){const [tx,ty]=L.taniAt,fade=Math.min(1,(ph-.18)/.06,(.86-ph)/.06),bob=Math.sin(t/600)*1.2,fr=Math.floor(t/260)%4;
+    POS.t=[tx,ty-40+bob];D.push({y:ty,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor({id:"tani",sprite:"tani"}),ROW.idle,fr,tx*S,(ty+bob)*S,44*S,true,.78*fade);}});}
   (L.extra||[]).forEach(e=>D.push(e));if(L.pre)L.pre();
   D.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
   if(L.post)L.post();
-  for(const [x,y] of bubble){const tx=SAYS[bi%SAYS.length];ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch",sans-serif`;const w=ctx.measureText(tx).width/S+6;
+  const talking=!L.lineup&&campTalk(ctx,G,t,S,P,POS,mood,L);
+  if(!talking)for(const [x,y] of bubble){const tx=SAYS[bi%SAYS.length];ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch",sans-serif`;const w=ctx.measureText(tx).width/S+6;
     P(x-w/2,y-10,w,9,"#ffffff");P(x-1,y-1,2,2,"#ffffff");ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.fillText(tx,x*S,(y-3)*S);ctx.restore();}
 }
+/* v1.91.380 (Man: "people box in the same spot all day — I want them walking around: swapping partners in the ring, chatting here and there,
+   playing with the pets, teaching the students, coming over to talk to the player"). Every 10-18 s each fighter picks something to do and walks there.
+   Their training plan still counts: a bag-work plan goes to the bag more often. The ring takes two at a time, the bags two, one visitor for the manager.
+   Hurt or resting fighters only rest, see the pets, chat or visit the manager. Rain and the camp-card line-up keep their old behaviour. */
+const CAMP_FB={};let fbRingNext=0;
+function fbChoose(G,p,t,L,POS,PPL,st,mood){const id=p.f.id,R=Math.random;
+  const busy=(a,ex)=>Object.entries(CAMP_FB).filter(([k,v])=>k!==ex&&v.act===a&&t<v.end&&PPL.some(q=>q.f.id===k));
+  const pets=["d","cat","rooster","turtle","otter"].filter(k=>POS[k]);
+  const hurt=p.f.injury||p.f.plan.preset==="rest";const pref=p.spot;
+  const W=hurt?{rest:3,pet:pets.length?2:0,chat:1,mgr:POS.me?1:0}
+    :{ring:2+(pref==="ring"?3:0),bag:1.5+(pref==="bag"?3:0),run:.8+(pref==="run"?3:0),chat:2,pet:pets.length?1.2:0,teach:(POS.s||[]).length&&mood!=="night"?1.5:0,mgr:POS.me?1:0,shadow:1};
+  /* v1.91.380 (Man: "I like the sparring — keep it longer"): the ring always takes a pair, stays busy most of the time, 25-35 s a pair */
+  const freeMates=PPL.filter(q=>q.f.id!==id&&!q.f.injury&&q.f.plan.preset!=="rest"&&!(CAMP_FB[q.f.id]&&["ring","mgr"].includes(CAMP_FB[q.f.id].act)&&t<CAMP_FB[q.f.id].end));
+  if(W.ring!=null){if(busy("ring",id).length||!freeMates.length||t<fbRingNext)W.ring=0;else W.ring+=5;}if(busy("bag",id).length>=2)W.bag=0;if(busy("mgr",id).length>=1)W.mgr=0;
+  const mates=PPL.filter(q=>q.f.id!==id&&!(CAMP_FB[q.f.id]&&["ring","mgr"].includes(CAMP_FB[q.f.id].act)&&t<CAMP_FB[q.f.id].end));if(!mates.length)W.chat=0;
+  if(st.act&&W[st.act])W[st.act]*=.35; /* don't do the same thing twice running */
+  let tot=0;for(const k in W)tot+=W[k];let r=R()*tot,act="shadow";for(const k in W){r-=W[k];if(r<=0){act=k;break;}}
+  st.act=act;st.end=t+9000+R()*9000;st.onTrack=false;st.with=null;
+  if(act==="ring"){const b=freeMates[Math.floor(R()*freeMates.length)].f.id;st.slot=0;st.end=t+25000+R()*10000;st.with=b;fbRingNext=st.end+3500+R()*5000; /* a breather between pairs */
+    const bs=CAMP_FB[b]||(CAMP_FB[b]={pos:null});Object.assign(bs,{act:"ring",slot:1,end:st.end,with:id,onTrack:false});}
+  else if(act==="bag"){const used=busy("bag",id).map(([,v])=>v.slot);st.slot=used.includes(0)?1:0;}
+  else if(act==="pet")st.pet=pets[Math.floor(R()*pets.length)];
+  else if(act==="teach")st.tx=R();
+  else if(act==="rest")st.at=[30+R()*90,158+R()*12];
+  else if(act==="shadow")st.at=[50+R()*230,140+R()*30];
+  else if(act==="chat"){const b=mates[Math.floor(R()*mates.length)],bid=b.f.id,m=[80+R()*190,142+R()*26];
+    st.at=[m[0]-13,m[1]];st.with=bid;const bs=CAMP_FB[bid]||(CAMP_FB[bid]={pos:null});Object.assign(bs,{act:"chat",end:st.end,at:[m[0]+13,m[1]],with:id,onTrack:false});}}
+function fbTarget(st,L,POS){const a=st.act;
+  if(a==="ring")return [L.ring[0]+40+st.slot*44,L.ring[1]+30];
+  if(a==="bag")return [L.bag[0]-st.slot*14,L.bag[1]];
+  if(a==="run")return [40,172];
+  if(a==="pet"){const q=POS[st.pet];return q?[q[0]+13,Math.min(176,q[1]+18)]:st.pos;}
+  if(a==="mgr"){const q=POS.meFoot;return q?[q[0]+17,q[1]]:st.pos;}
+  if(a==="teach")return [L.drill[0]+st.tx*L.drill[1]*4,Math.min(176,L.drill[2]+34)];
+  return st.at||st.pos;}
+function campMove(G,p,t,L,POS,PPL,mood){const id=p.f.id,st=CAMP_FB[id]||(CAMP_FB[id]={});
+  if(!st.pos){const h=hashStr(id);st.pos=[60+h%200,145+h%25];}
+  const dt=Math.min(80,st.lt?t-st.lt:0);st.lt=t;
+  if(!st.act||t>st.end||((st.act==="chat"||st.act==="ring")&&(!CAMP_FB[st.with]||CAMP_FB[st.with].with!==id))||(st.act==="pet"&&!POS[st.pet])||(st.act==="mgr"&&!POS.me))fbChoose(G,p,t,L,POS,PPL,st,mood);
+  if(st.act==="run"&&st.onTrack){const RL=260,ps=((t-st.t0)/30)%(RL*2);st.pos=[40+(ps<RL?ps:RL*2-ps),172];return {x:st.pos[0],y:172,flip:ps>=RL,row:"walk",fr:Math.floor(t/150)%4};}
+  const tg=fbTarget(st,L,POS),dx=tg[0]-st.pos[0],dy=tg[1]-st.pos[1],d=Math.hypot(dx,dy);
+  if(d>2.5){const k=Math.min(1,.042*dt/d);st.pos[0]+=dx*k;st.pos[1]+=dy*k;st.here=false;return {x:st.pos[0],y:st.pos[1],flip:dx<0,row:"walk",fr:Math.floor(t/150)%4};}
+  if(st.act==="run"){st.onTrack=true;st.t0=t;}
+  st.here=true;const ph=hashStr(id)%997,cyc=(rows,ms)=>rows[Math.floor((t+ph)/ms)%rows.length];
+  const face=q=>q?q[0]<st.pos[0]:false;let row="idle",flip=false;
+  if(st.act==="ring"){/* the pair closes in and backs off together; one attacks while the other covers up, then they swap */
+    const o=CAMP_FB[st.with],both=o&&o.here,turn=Math.floor(t/1700)%2,att=both?turn===st.slot:true,gap=both?Math.sin(t/900)*7:0,lean=att&&both?(st.slot===0?4:-4):0;
+    const k=Math.floor((t%1700)/425);row=att?["guard","punch","knee","punch"][k]:"guard";flip=st.slot===1;
+    const sh=Math.sin(t/2300)*8,x=st.pos[0]+sh+(st.slot===0?-gap:gap)+lean;POS["R"+st.slot]=[x,st.pos[1]-40];
+    return {x,y:st.pos[1],flip,row,fr:att?Math.floor(t/120)%4:Math.floor(t/260)%4};}
+  if(st.act==="bag")row=cyc(["punch","knee","punch","guard"],1200);
+  else if(st.act==="teach"){row=cyc(["guard","punch","guard","guard"],1100);flip=true;}
+  else if(st.act==="shadow")row=cyc(["guard","punch","knee","guard"],1500);
+  else if(st.act==="chat"){const o=CAMP_FB[st.with];flip=o&&o.pos?o.pos[0]<st.pos[0]:false;}
+  else if(st.act==="pet")flip=face(POS[st.pet]);
+  else if(st.act==="mgr")flip=face(POS.meFoot);
+  return {x:st.pos[0],y:st.pos[1],flip,row,fr:Math.floor(t/(row==="idle"?260:150))%4};}
+/* v1.91.380 (Man: "make the camp feel alive — Kru Daeng and the others saying funny things, Nang Tani at night with everyone jumping, festival lines too").
+   Little two-to-three-line skits in speech bubbles over the yard. A skit only plays when everyone in it is on screen
+   (c coach · k Kati · m Mali · r Rin · p Ploy · f Fah · b Baiyok · s a student · d the dog · t Nang Tani · x a hurt or worn-out fighter of ours).
+   What's going on (night, rain, haze, heat, a festival, money, injuries, Nang Tani) picks the pool first; the everyday pool fills the rest. */
+const CTALK_DAY=[
+ [["c","Hips lower! You're not waiting for a bus!"]],
+ [["c","Soft kickers wash dishes tonight!"],["s","Kru, I've always kicked soft…"]],
+ [["k","I'm kicking this bag apart today!"],["c","That bag costs two thousand, Kati!"]],
+ [["m","Mali snuck two spoons of fish sauce into Kru's som tam~"],["c","…Why's the som tam so salty today?"]],
+ [["r","1,204 punches today."],["k","Rin, you count those?!"],["r","Counting the sound of the bag."]],
+ [["f","Fah's not here to watch you train! Just passing!"]],
+ [["p","Stretch before training. I don't want anyone hurt."]],
+ [["m","Fah~ can I borrow a hair tie?"],["f","Keep it. Fah has a dozen."]],
+ [["c","When I was young I ran up Doi Suthep every morning."],["k","Yesterday you said Doi Pui, Kru."],["c","…Both mountains, then."]],
+ [["s","Kati! Can I get your autograph?"],["k","Sure! On your glove?"]],
+ [["b","…Two hundred ninety-nine, three hundred."],["b","Lost count. Start over."]],
+ [["d","Woof!"],["c","Spot! He took the hand wraps again!"]],
+ [["r","Power bill's up 12%. Who left the fan on?"],["m","…Wasn't Mali."]],
+ [["p","Mali, elbow's dropping again."],["m","How did you see that, Ploy?! Your back was turned!"]],
+ [["f","Who ate Fah's snacks in the fridge!"],["r","That bag has Mali's name on it."],["m","Mali wrote on the wrong bag~"]],
+ [["c","Auntie Daeng made sticky rice and grilled pork! Eat after training!"],["s","Yay!!"]],
+ [["k","Rin, am I kicking higher?"],["r","2 cm higher."]],
+ [["f","Fah kicks higher than Kati."],["k","Fah! Let's measure it!"]],
+ [["c","Breathe out when you strike! Not hold it till you turn green!"]],
+ [["s","Kru, why don't you have hair?"],["c","…Three laps. Go."]],
+ [["b","I've got Kati's last move down now."],["k","Huh!? I only came up with that move yesterday!"]],
+ [["p","Water. Drink water, everyone."],["m","Ploy's like a mom~"],["p","…Drink water."]],
+];
+const CTALK_NIGHT=[
+ [["c","Ten o'clock! Bed, everyone!"],["k","One more round, Kru!"]],
+ [["r","I count 52 stars."]],
+ [["s","Mom's still not here…"],["c","I'll ride you home myself."]],
+ [["m","Mali's hungry again. Who wants to grab a bite~"],["f","…Fah's coming too. Not hungry though."]],
+ [["f","Fah's not scared of the dark! Just… walk closer."]],
+ [["p","Lights off in the gym. I'll lock up."]],
+ [["c","The crickets sound nice tonight."],["k","Grandpa loved this sound too."]],
+ [["d","Woof! Woof!"],["c","Who are you barking at… it's pitch dark."]],
+];
+const CTALK_TANI=[
+ [["t","…"],["k","K-Kru Daeng! Someone's by the shrine!"],["c","Good evening, Mae Tani. Please look after the camp."]],
+ [["t","Hungry for bananas…"],["m","Eeek! Mali left bananas at the shrine!"]],
+ [["t","Your gloves are on the wrong hands."],["f","…G-ghosts can talk!?"]],
+ [["t","Keep it down. I'm sleeping."],["c","Sorry! We're done training!"]],
+ [["t","…"],["r","Not in the spreadsheet… not…"]],
+ [["t","Your elbow's dropping."],["p","…Yes. Thank you."],["p","Wait. Who did I just talk to?"]],
+ [["t","I'm not here to watch you train. Just passing by."],["c","…Those two are exactly alike."]],
+ [["t","…"],["s","Mom! Are you here to pick me up…"],["s","That's NOT Mom!!!"]],
+ [["t","…"],["d","Whimper…"]],
+];
+const CTALK_RAIN=[
+ [["c","Rain like this? Shadowbox under the roof!"]],
+ [["m","Mali's washing is on the line!!"],["k","I already brought it in!"]],
+ [["r","94% humidity. Frizz incoming."],["f","Fah's hair doesn't frizz…"],["f","…It's frizzy."]],
+ [["s","Can we stop early when it rains, Kru?"],["c","Sure, after ten laps in the rain."]],
+];
+const CTALK_HAZE=[[["c","Dusty out. Masks on before you run!"]],[["r","Dust is 3x the safe level."],["k","Where did Doi Suthep go?"]]];
+const CTALK_HOT=[[["m","So hot my gloves are melting~"]],[["c","Hot or not, we train! …Water break, five minutes."]],[["f","Fah gets the fan first. No stealing!"]]];
+const CTALK_FLOOD=[[["c","Gloves up high, quick!"]],[["m","The camp's flooded~ Mali's a great swimmer!"],["p","Not the time to swim, Mali. Help lift the bags."]]];
+const CTALK_BROKE=[[["c","Manager… did we pay the power bill?"]],[["r","Money's fine. If nobody eats a lot."],["m","…Mali can eat less."]]];
+const CTALK_HURT=[[["x","My knee's still tight…"],["c","Rest. Don't be stubborn!"]],[["x","My legs are done…"],["c","Water break, five minutes! No sneaky training!"]]];
+const CTALK_XMAS=[
+ [["c","Ho ho ho! …The manager made me wear this."],["k","Merry Christmas, Kru!"]],
+ [["m","Does Santa visit boxing camps?"],["f","If he comes, Fah's kicking his sleigh over."]],
+ [["s","Kru Daeng, are you Santa?!"],["c","…No. Back to training."]],
+ [["r","Gift budget: 99 baht each."],["m","Mali wants fried bananas~"]],
+];
+const CTALK_LOY=[[["m","Full moon tonight, let's float krathongs~"],["k","I made my krathong from banana leaves!"]],[["r","Bread krathongs break down in 3 days."],["c","…The fish get dinner too."]],[["f","Fah didn't wish anything about you!"]]];
+const CTALK_NY=[[["c","New year wish: nobody gets hurt!"],["k","Sathu!"]],[["m","This year Mali won't be late for training~"],["p","…You said that last year too."]]];
+const CTALK_SK=[[["m","Water fight!!"],["c","Not into the gear room!"]],[["k","Pouring water for Kru Daeng's blessing!"],["c","…Thank you, kid."]],[["s","Fah's soaked!"],["f","Fah's getting everyone back!!"]]];
+/* v1.91.380 (Man: "a few lines for the pets would be nice") — only for pets the camp has adopted */
+const CTALK_PET=[
+ [["cat","Meow…"],["m","The kitty's sleeping on Mali's gloves again~"]],
+ [["cat","Mrrow!"],["c","Who fed the cat mackerel again!"]],
+ [["cat","Meow~"],["r","Cats sleep 16 hours a day. Jealous."]],
+ [["rooster","Cock-a-doodle-doo!"],["f","It's afternoon! Why crow now!"]],
+ [["rooster","Cock-a!"],["k","Our rooster cheers every round!"]],
+ [["rooster","Cluck cluck"],["c","Don't peck the fighters' feet!"]],
+ [["turtle","…"],["r","The turtle walked 3 m today. A new record."]],
+ [["turtle","…"],["k","The turtle's calmer than Ploy."]],
+ [["otter","Squeak squeak!"],["m","The otter stole Mali's towel again!"]],
+ [["otter","Squeak!"],["p","…Stay out of the ice bucket."]],
+ [["d","Woof!"],["s","The camp dog's barking at Kru again!"]],
+ [["d","Whine…"],["b","I've drawn this dog 12 times now."]],
+];
+const CTALK_PETN=[[["cat","…"],["f","Cat eyes glowing… Fah's not scared."]],[["rooster","Cock-a!"],["c","It's 2 a.m.! Why are you crowing!"]]];
+const CTALK_TANIP=[[["t","…"],["cat","Hiss!!"]],[["t","…"],["rooster","Cluck…"],["c","Even the rooster's scared."]],[["t","And what's your name, little round one?"],["turtle","…"]]];
+/* v1.91.380: someone came over to the manager ("me" has no line: it only says the manager must be close) / a fighter teaching the class */
+const CTALK_MGR=[[["me",""],["k","Manager! I finished all my training today!"]],[["me",""],["m","Manager~ can Mali have a snack?"]],[["me",""],["r","Manager, tomorrow's schedule is in the chat."]],
+ [["me",""],["p","Have you… eaten yet?"]],[["me",""],["f","Hey! Why are you staring at Fah!"]],[["me",""],["b","Hold still. I'm drawing you."]],[["me",""],["c","Manager! The kids are on fire today!"]],
+ [["me",""],["k","Manager, did you see that kick!"]],[["me",""],["f","…Fah's not here for you. Just passing."]]];
+const CTALK_TEACH=[[["k","Guard up high, like me!"],["s","Like this?"]],[["m","Turn your hips when you kick~ like this!"],["s","Mali, that's so cool!"]],[["r","Breathe out when you punch."],["s","Whoosh!"]],
+ [["p","Plant your feet. Don't sway."],["s","Yes, Ploy!"]],[["f","Watch Fah! …Cool, right?"],["s","So cool!"]],[["b","Copy me. One, two."],["s","One, two!"]]];
+/* v1.91.380: lines while a pair spars (R0 / R1 = whoever is in the ring) */
+const CTALK_RING=[[["c","Time! Water break!"]],[["c","Last round! Push!"]],[["c","Good! Use every weapon!"]],[["c","No hugging! Break!"]],
+ [["R0","Another round!"],["R1","Bring it!"]],[["R0","Too slow!"],["R1","I was just testing you!"]],[["R1","Ow! It's sparring, go easy!"],["R0","Sorry! Slipped!"]],
+ [["k","Fah! I'm not losing today!"],["f","You say that every day, Kati."]],[["m","Rin reads every one of Mali's punches!"],["r","You lead left every time you breathe in, Mali."]],
+ [["p","Guard's dropping."],["k","…Thanks, Ploy."]],[["f","Ploy, go easy!"],["p","This IS gentle."]],[["b","Got that last move down."],["f","Don't copy Fah's moves!"]],
+ [["m","Kati! Mali landed a kick!"],["k","That hit my arm. Doesn't count!"]]];
+const CTALK_WHO={k:"kati",m:"mali",r:"rin",p:"ploy",f:"fah",b:"prod_B"};
+const CTALK={cur:null,i:0,t0:0,wait:2500,hist:[]};
+function talkAt(POS,sp,x){return sp==="s"?null:sp==="c"?POS.c:sp==="x"?(x&&POS[x.id]):CTALK_WHO[sp]?POS[CTALK_WHO[sp]]:POS[sp];}
+function talkHas(POS,G,sp,x){if(sp==="me")return !!POS.me;if(sp==="c")return !!POS.c;if(sp==="s")return POS.s&&POS.s.length>0;if(sp==="d")return !!POS.d;if(sp==="t")return !!POS.t;if(sp==="x")return !!x;
+  if(!CTALK_WHO[sp])return !!POS[sp];
+  const id=CTALK_WHO[sp];return !!(id&&POS[id]&&G.F[id]&&G.F[id].camp==="player");}
+function talkPick(G,POS,mood,L){
+  const wk=((typeof gameWeek==="function"?gameWeek(G):1)-1)%52+1,R=roster(G);
+  const hurt=R.find(f=>POS[f.id]&&(f.injury||(f.fatigue||0)>=70));
+  const pools=[];
+  if(POS.t)pools.push(CTALK_TANI,CTALK_TANI,CTALK_TANI);
+  if(L.shelter)pools.push(CTALK_RAIN);
+  if(typeof xmasOn==="function"&&xmasOn())pools.push(CTALK_XMAS);
+  if((typeof loyFest==="function"&&loyFest())||(wk>=25&&wk<=27))pools.push(CTALK_LOY);
+  if(wk>=31&&wk<=33)pools.push(CTALK_NY);if(wk>=46&&wk<=48)pools.push(CTALK_SK);
+  if(typeof ytIn==="function"&&ytIn(G,"flood"))pools.push(CTALK_FLOOD);
+  if((typeof ytIn==="function"&&ytIn(G,"pm25"))||(wk>=38&&wk<=46&&mood!=="night"))pools.push(CTALK_HAZE);
+  if(wk>=44&&wk<=50&&mood==="day")pools.push(CTALK_HOT);
+  if((G.cash||0)<3000)pools.push(CTALK_BROKE);
+  if(hurt)pools.push(CTALK_HURT);
+  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(mood!=="night")pools.push(CTALK_TEACH);
+  const base=mood==="night"?CTALK_NIGHT:CTALK_DAY;
+  /* v1.91.380 (Man: "watch the positions — when they're far apart the scene gets confusing"): everyone in a skit must stand close together;
+     a student line goes to the student nearest the others */
+  const near=sk=>{const pts=sk.filter(([sp])=>sp!=="s").map(([sp])=>talkAt(POS,sp,hurt)).filter(Boolean);if(!pts.length)return true;
+    const lim=sk[0][0]==="t"?150:105;for(const a of pts)for(const b of pts)if(Math.abs(a[0]-b[0])>lim||Math.abs(a[1]-b[1])>60)return false;
+    if(sk.some(([sp])=>sp==="s"))return (POS.s||[]).some(q=>pts.every(a=>Math.abs(a[0]-q[0])<lim&&Math.abs(a[1]-q[1])<60));return true;};
+  const ok=sk=>sk.every(([sp])=>talkHas(POS,G,sp,hurt))&&!CTALK.hist.includes(sk)&&near(sk);
+  let cand=[];if(pools.length&&(POS.t||Math.random()<.55)){for(const P of pools)cand=cand.concat(P.filter(ok));}
+  if(!cand.length)cand=base.filter(ok);if(!cand.length)cand=CTALK_DAY.filter(ok);if(!cand.length)return null;
+  const sk=cand[Math.floor(Math.random()*cand.length)];CTALK.hist.push(sk);if(CTALK.hist.length>8)CTALK.hist.shift();
+  const pts=sk.filter(([sp])=>sp!=="s").map(([sp])=>talkAt(POS,sp,hurt)).filter(Boolean),cx=pts.length?pts.reduce((a,q)=>a+q[0],0)/pts.length:160;
+  let si=0;(POS.s||[]).forEach((q,i)=>{if(Math.abs(q[0]-cx)<Math.abs(POS.s[si][0]-cx))si=i;});
+  return {sk,hurt:hurt&&hurt.id,si};}
+/* draws the current line; returns true while a line is up */
+function campTalk(ctx,G,t,S,P,POS,mood,L){
+  if(typeof window!=="undefined"&&window.__campTalk===false)return false;
+  if(!CTALK.cur){if(!CTALK.t0)CTALK.t0=t;if(t-CTALK.t0<CTALK.wait)return false;const pk=talkPick(G,POS,mood,L);if(!pk){CTALK.t0=t;CTALK.wait=4000;return false;}CTALK.cur=pk;CTALK.i=0;CTALK.t0=t;}
+  while(CTALK.cur.sk[CTALK.i]&&!CTALK.cur.sk[CTALK.i][1])CTALK.i++;if(CTALK.i>=CTALK.cur.sk.length){CTALK.cur=null;CTALK.wait=3000;return false;}
+  const sk=CTALK.cur.sk,[sp,tx0]=sk[CTALK.i],dur=Math.min(4400,2300+tx0.length*55);
+  if(t-CTALK.t0>dur){CTALK.i++;CTALK.t0=t;if(CTALK.i>=sk.length){CTALK.cur=null;CTALK.wait=3200+Math.random()*2600;return false;}return true;}
+  const id=sp==="x"?CTALK.cur.hurt:CTALK_WHO[sp]||sp;let at=sp==="s"?POS.s&&(POS.s[CTALK.cur.si]||POS.s[0]):sp==="c"?POS.c:sp==="d"?POS.d:sp==="t"?POS.t:POS[id];
+  if(!at)return false;
+  const tx=tx0,scare=sk[0][0]==="t"&&sp!=="t"&&sp!=="c"&&/[!?]/.test(tx0),jx=scare?Math.sin(t/30)*1.2:0;
+  ctx.save();const px=7.6;ctx.font=`700 ${px*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;const mw=q=>ctx.measureText(q).width/S;
+  /* v1.91.380 (Man: Rin's bubble was too long): anything wider than ~120 units wraps onto two lines at the space nearest the middle */
+  let lines=[tx];if(mw(tx)>120){const sp=[...tx.matchAll(/ /g)].map(m=>m.index);if(sp.length){const c=sp.reduce((a,b)=>Math.abs(b-tx.length/2)<Math.abs(a-tx.length/2)?b:a);lines=[tx.slice(0,c),tx.slice(c+1)];}}
+  const w=Math.min(170,Math.max(...lines.map(mw))+9),bh=lines.length*9.4+3;
+  let bx=at[0]-w/2+jx;bx=Math.max(2,Math.min(318-w,bx));const by=Math.max(2,at[1]-bh-3);const bg=sp==="t"?"#e3f6e6":"#ffffff",ink=sp==="t"?"#1d4a2a":"#1b1230";
+  const pop=Math.min(1,(t-CTALK.t0)/140);ctx.globalAlpha=pop;
+  P(bx-.5,by-.5,w+1,bh+1,"#1b1230");P(bx,by,w,bh,bg);P(at[0]-1+jx,by+bh,2,2,bg);P(at[0]-.5+jx,by+bh+2,1,1,bg);
+  ctx.fillStyle=ink;ctx.textAlign="center";ctx.textBaseline="middle";lines.forEach((q,k)=>ctx.fillText(q,(bx+w/2)*S,(by+6.2+k*9.4)*S,(w-4)*S));ctx.restore();return true;}
 /* v1.88 yearly themes on the camp scene: flood water over the yard, PM2.5 haze over everything */
 function yearFx(ctx,P,G,t){if(typeof ytIn!=="function")return;
   if(ytIn(G,"flood")){P(0,146,320,34,"rgba(70,120,175,.55)");for(let i=0;i<14;i++){const x=((i*53+t/40)%340)-10,y=150+(i*7)%26;P(x,y,12,1,"rgba(210,235,255,.55)");}
@@ -7366,6 +7583,9 @@ function campMood(G){if(typeof window!=="undefined"&&window.__campMood)return wi
      day 150 s → sunset 30 s → night 75 s → dawn 25 s (~4.7 min a lap) instead of following the device clock */
   const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [m,d] of CA_DAY){acc+=d;if(c<acc)return m;}return "day";}
 const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",150],["sunset",30],["night",75],["dawn",25]];
+/* v1.91.380: how far into the current part of the day the camp is (0..1) — students leave through the sunset and come back through the dawn */
+function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)return window.__campPhase;
+  const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [,d] of CA_DAY){if(c<acc+d)return (c-acc)/d;acc+=d;}return 0;}
 /* everything the current camp needs */
 function campArtPlan(G){const lv=Math.max(1,Math.min(3,campLevel(G))),dl=Math.max(0,Math.min(5,(G.fac&&G.fac.dorm)||0)),F=G.fac||{};
   const tree=decorChoice(G,"tree"),gate=decorChoice(G,"gate"),ring=decorChoice(G,"ring"),track=decorChoice(G,"track"),car=decorChoice(G,"vehicle"),bags=decorChoice(G,"bags");
@@ -7456,7 +7676,7 @@ function campArt(ctx,G,t){
   put("yard_"+p.yard,34,162,1,121);
   put("ring_"+p.ring,196,138,1,104);
   // bags on the beam: one per training-gear level; the first swings away from whoever is punching it
-  const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitter=campPeople(G).some(q=>q.spot==="bag");
+  const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitter=Object.values(typeof CAMP_FB!=="undefined"?CAMP_FB:{}).some(q=>q.act==="bag"&&q.here&&q.slot===0);
   EX.push({y:133,f:()=>{caShadow(ctx,S,bx0,bbot,bw);spr(ctx,"beam",bx0,bbot);}});
   for(let j=0;j<nb;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:133.5,f:()=>{let a=Math.sin(t/350+j)*(RAIN?.05:.024);if(j===0&&hitter&&!RAIN){const dt=(((t/150-2)%4)+4)%4*150;a+=-.26*Math.exp(-dt/260)*Math.sin(dt/70);}
     ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,24/24);ctx.restore();}});}
@@ -7473,6 +7693,7 @@ function campArt(ctx,G,t){
   // --- people (rain: everyone under the camp house roof)
   const YL={drill:[52,19,118],stu:[56,120,140,124],coach:[60,108,140,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-9,bbot+1],extra:EX,
     pet:k=>({cat:[60,120,140,128],dog:[150,140,200,150],rooster:[120,140,160,150],turtle:[60,150,130,154],otter:[150,150,250,156]})[k]};
+  YL.mood=mood;YL.phase=campPhase();if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
   if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["Rain~","Soaked!","Wait it out"]});
   YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
@@ -7900,7 +8121,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.381";
+const VERSION="1.91.382";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);

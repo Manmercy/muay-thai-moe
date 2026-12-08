@@ -1044,7 +1044,7 @@ function decorChoice(G,slot){const key=G.decor&&G.decor[slot];return decorUnlock
 const FACILITIES={
   gym:{name:"Training gear",cost:[20000,35000,60000],desc:"Training effect +10% per level"},
   recovery:{name:"Recovery room & ice baths",cost:[15000,30000,50000],desc:"Fatigue recovery +5/wk per level"},
-  classroom:{name:"Class yard",cost:[8000,14000,22000,32000,45000,60000,80000,110000,150000,200000],desc:"Holds 3 more students per level"},
+  classroom:{name:"Class yard",cost:[8000,14000,22000,32000,45000,100000,200000,350000,550000,800000],desc:"Holds 3 more students per level"},
   brand:{name:"Signs & camp promotion",cost:[8000,20000,40000,50000],desc:"+3 people want to join per level, fame +0.5"},
   dorm:{name:"Fighter dorm",cost:[30000,80000,180000,600000,1500000],desc:"+1 main-fighter room per level (5 → 10 rooms) · morale +1.5 and trust +0.3 every week per level"} /* v1.91.122 (Man): a fifth level, up to ten rooms; levels 4–5 still open with the regional chapter and are priced as late-game money sinks (players hold millions by then) */,
   shop:{name:"Camp Merch Shop",cost:[8000,15000,35000],desc:"Sells camp merch from stock every week · Lv1 table stall 4–8 pcs · Lv2 wooden kiosk 10–18 · Lv3 glass shop 20–32 · stockroom holds 300/500/800 · no extra upkeep"},/* v1.91.220 (Man) */
