@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.362";
+const VERSION="1.91.363";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1709,7 +1709,16 @@ const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2026-12-08T18:15",img
  ["🎄","ให้ทุกคนใส่ชุดเทศกาล","ใส่ชุดเทศกาลแล้วกด \"ให้ทุกคนใส่ชุดนี้\" ได้ทีเดียวทั้งค่าย · กดย้อนกลับคืนชุดเดิมได้"],
  ["🎆","อื่น ๆ","พลุคริสต์มาสบนเวทีแบบใหม่ · ครูแดงใส่ชุดซานต้าช่วงเทศกาล · สไปรต์ชุดคริสต์มาสสะอาดขึ้น ขนาดเท่าชุดปกติ"]],
  foot:"รินลองใส่ให้ครบทุกชุดแล้วค่ะ ✦ ชุดไหนยังล็อกอยู่ ลองแตะดูวิธีปลดนะคะ"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.363: 2.5D intro + music across the game · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
+const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.6.jpg",title:"อินโทรใหม่ เพลงใหม่ทั้งค่าย",lead:"เปิดเกมมาเจออินโทร 2.5D บินผ่านค่ายศิริชัย · เพลงในเกมทำใหม่เกือบทั้งหมด · แนะนำให้เปิดเสียงนะคะ",items:[
+ ["🎬","อินโทร 2.5D","กล้องบินจากฟ้าลงมาที่ค่าย เห็นสาว ๆ ซ้อมกันแล้วตัดเข้าโปสเตอร์ · ถ้ายังไม่แตะจะวนเล่นเอง · แตะตอนไหนก็เข้าเกมได้"],
+ ["🔊","ปุ่มเพลงหน้าแรก","แตะลำโพงมุมซ้ายบนเพื่อฟังเพลงธีมใหม่ได้เลย โดยยังไม่ต้องเข้าเกม"],
+ ["🎻","เพลงเดิม เรียบเรียงใหม่","เพลงค่าย · เดต · ชนะ · ไลฟ์ขายของ ทำนองเดิมที่คุ้นหู เล่นด้วยเครื่องดนตรีจริง · ไลฟ์ยิ่งปัง เพลงยิ่งขึ้น"],
+ ["🥁","วงปี่กลองเสียงจริง","ตอนชกและไหว้ครูได้ยินปี่ กลองแขก ฉิ่ง แบบเสียงจริง · ยังเร่งตามยกและความดุของไฟต์เหมือนเดิม"],
+ ["🎙","เพลงใหม่อีกเพียบ","รายการตอบคำถามมีเพลงลุ้นและเสียงตอบถูก/ผิด · เพลงคริสต์มาส · เพลงมินิเกม · เพลงหน้าก่อนไฟต์ใหญ่ · เพลงฉากจบซีซัน"],
+ ["👗","อื่น ๆ","ภาพพลอยหน้าโกรธใส่ชุดตรงกับภาพอื่นแล้ว"]],
+ foot:"รินฟังครบทุกเพลงแล้วค่ะ ✦ ชอบเพลงไหน มาบอกกันในดิสคอร์ดได้นะคะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>

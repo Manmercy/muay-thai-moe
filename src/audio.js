@@ -2,7 +2,7 @@
 /* v1.91.361 (Man): recorded tracks per music mode — title is the new theme; hub/victory/date/live are the old melodies re-orchestrated
    (tools/music/arrange.py → FluidR3 GM). Each plays its intro once, then loops [loop0, loop1] seconds. Fight, wai khru and ghost stay on the step sequencer (Thai band that follows the fight). */
 const TRACKS={title:{f:"title_theme.mp3",loop:[10.457,43.942],vol:.62},hub:{f:"bgm_hub.mp3",loop:[9.6,48.0],vol:.42},
-  victory:{f:"bgm_victory.mp3",loop:[6.9565,34.7826],vol:.6},date:{f:"bgm_date.mp3",loop:[12.6316,63.1579],vol:.45},live:{f:"bgm_live.mp3",loop:[7.7419,38.7097],vol:.5},
+  victory:{f:"bgm_victory.mp3",loop:[6.9565,34.7826],vol:.6},date:{f:"bgm_date.mp3",loop:[12.6316,63.1579],vol:.45},live:{f:"bgm_live.mp3",hot:"bgm_live_hot.mp3",loop:[7.7419,38.7097],vol:.5},
   /* v1.91.362 (Man): more places get their own music — radio quiz bed (+ answer stings), Christmas event, minigames (the energetic camp arrangement),
      big fights' pre-fight screen (theme B) and the season/game ending (theme C). Until a file loads these fall back to the camp melody, never the fight band. */
   quiz:{f:"bgm_quiz.mp3",loop:[8.988,32.988],vol:.42},xmas:{f:"bgm_xmas.mp3",loop:[8.175,37.263],vol:.5},mini:{f:"alt_hub_energetic.mp3",loop:[8.5714,42.8571],vol:.48},
@@ -62,11 +62,15 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   MEL:[69,0,71,69,67,0,64,67,69,0,0,67,64,62,64,0,67,69,71,74,71,69,67,0,64,67,69,67,64,62,0,0],
   mode:"fight",
   trkFetch(mode){const T=TRACKS[mode];if(!T||!this.ctx)return null;const L=this.trkLoad||(this.trkLoad={}),B=this.trkBuf||(this.trkBuf={});if(L[mode])return L[mode];const c=this.ctx;
-    L[mode]=fetch(ASSET+"music/"+T.f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{B[mode]=buf;if(this.mode===mode&&this.playing)this.trkStart(mode);return buf;}).catch(()=>{delete L[mode];});
+    const get=f=>fetch(ASSET+"music/"+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no)));
+    L[mode]=Promise.all([get(T.f),T.hot?get(T.hot).catch(()=>null):null]).then(([buf,hot])=>{if(hot)B[mode+"_hot"]=hot;B[mode]=buf;if(this.mode===mode&&this.playing)this.trkStart(mode);return buf;}).catch(()=>{delete L[mode];});
     return L[mode];},
   trkStart(mode){const T=TRACKS[mode],buf=this.trkBuf&&this.trkBuf[mode];if(!T||!buf)return;if(this.trk&&this.trkMode===mode)return;this.trkStop();const c=this.ctx;
     const g=c.createGain();g.connect(this.master);const t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(T.vol,t+.35);
-    const src=c.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=T.loop[0];src.loopEnd=Math.min(T.loop[1],buf.duration);src.connect(g);src.start(t);this.trk=src;this.trkG=g;this.trkMode=mode;},
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=T.loop[0];src.loopEnd=Math.min(T.loop[1],buf.duration);const bg=c.createGain();bg.connect(g);this.trkBase=bg;src.connect(bg);src.start(t);this.trk=src;this.trkG=g;this.trkMode=mode;
+    /* v1.91.363: live selling keeps its "hot stream" lift — a second, sample-aligned layer (lead an octave up, busier hats) crossfades in at heat 2+ */
+    const hb=T.hot&&this.trkBuf[mode+"_hot"];if(hb){const hs=c.createBufferSource(),hg=c.createGain();hs.buffer=hb;hs.loop=true;hs.loopStart=src.loopStart;hs.loopEnd=src.loopEnd;hg.gain.value=0;hs.connect(hg);hg.connect(g);hs.start(t);this.trkHot={s:hs,g:hg};this.trkHeat();}},
+  trkHeat(){const H=this.trkHot;if(!H||!this.trk)return;const hot=(this.heat||0)>=2,t=this.ctx.currentTime;H.g.gain.setTargetAtTime(hot?1:0,t,.25);if(this.trkBase)this.trkBase.gain.setTargetAtTime(hot?0:1,t,.25);},
   /* v1.91.362 (Man): the fight band (pi java · klong khaek · ching) and the wai khru now play recorded instrument samples (a/music/fband.mp3 sprite, FluidR3 GM)
      through the same step sequencer — tempo and heat still follow the fight. Synth voices stay as the fallback until the sprite loads. */
   FB_MAP:{"p62":0.0,"p64":1.5,"p67":3.0,"p69":4.5,"p71":6.0,"p72":7.5,"p74":9.0,"p76":10.5,"p79":12.0,"p81":13.5,"p83":15.0,"p84":16.5,"p86":18.0,"tum":19.5,"ting":21.0,"ting2":22.5,"ching":24.0,"chap":25.5,"tum2":27.0},
@@ -94,7 +98,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   sting(k){if(!this.init()||this.muted||!SETTINGS.sfx)return;const S=this.stBuf||(this.stBuf={}),c=this.ctx;const go=b=>{const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.8;s.connect(g);g.connect(this.sfxBus);s.start();};
     if(S[k]){go(S[k]);return;}fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;go(b);}).catch(()=>{});},
   stPre(){if(!this.ctx)return;["ok","ng"].forEach(k=>{const S=this.stBuf||(this.stBuf={});if(S[k])return;fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;}).catch(()=>{});});},
-  trkStop(){if(!this.trk)return;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;this.trkMode=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.4);try{src.stop(t+.45);}catch(e){}},
+  trkStop(){if(!this.trk)return;if(this.trkHot){try{this.trkHot.s.stop(this.ctx.currentTime+.45);}catch(e){}this.trkHot=null;}this.trkBase=null;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;this.trkMode=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.4);try{src.stop(t+.45);}catch(e){}},
   startMusic(mode="fight"){if(!this.init())return;this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
     const prev=this.mode;this.mode=mode;this.fbLoad&&(TRACKS[mode]?0:this.fbLoad());if(TRACKS[mode]){this.trkFetch(mode);this.trkStart(mode);if(!this.trkPre){this.trkPre=1;setTimeout(()=>{["hub","date","victory","live"].forEach(k=>this.trkFetch(k));this.fbLoad();},15000);}}else this.trkStop();this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
     if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="date"?.22:.32,this.ctx.currentTime,.4);
@@ -104,7 +108,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   watch(){if(!this.ctx||!this.playing)return;if(this.ctx.state!=="running")this.resume();if(this.next<this.ctx.currentTime-.2)this.next=this.ctx.currentTime+.05;},
   stopMusic(){this.playing=false;clearInterval(this.timer);this.trkStop();if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
   setTempo(b){this.tempo=b;},
-  setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));},
+  setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));if(this.trkHot)this.trkHeat();},
   sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){if(!this.trk)this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
   HUB:[76,0,79,0,81,79,76,0,74,0,76,0,0,0,72,74,76,0,79,81,84,0,81,79,76,0,74,72,74,0,0,0],
   playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"||(TRACKS[this.mode]&&!TRK_SEQ_OWN.includes(this.mode))){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){if(this.fbBuf)this.waiFbStep(s,t,spb);else this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}

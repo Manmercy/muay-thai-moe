@@ -35276,5 +35276,19 @@
  "<div class=\"vask\"><label for=\"vname\">ชื่อของคุณ (ผู้จัดการ)</label><div class=\"vaskrow\"><input id=\"vname\" maxlength=\"14\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"": "<div class=\"vask\"><label for=\"vname\">Your name (the manager)</label><div class=\"vaskrow\"><input id=\"vname\" maxlength=\"14\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"",
  "\"></video><div class=\"ta-front\"><span class=\"tapstart ta-tap\">TAP TO START</span><p class=\"tsub\">แตะเพื่อเริ่มเล่น</p></div>": "\"></video><div class=\"ta-front\"><span class=\"tapstart ta-tap\">TAP TO START</span><p class=\"tsub\">Tap to start</p></div>",
  "เปิดเพลง": "Music on",
- "ปิดเพลง": "Music off"
+ "ปิดเพลง": "Music off",
+ "รินฟังครบทุกเพลงแล้วค่ะ ✦ ชอบเพลงไหน มาบอกกันในดิสคอร์ดได้นะคะ": "I've listened to every track ✦ Tell us your favourite on Discord!",
+ "ภาพพลอยหน้าโกรธใส่ชุดตรงกับภาพอื่นแล้ว": "Ploy's angry portrait now wears the same top as her other portraits",
+ "รายการตอบคำถามมีเพลงลุ้นและเสียงตอบถูก/ผิด · เพลงคริสต์มาส · เพลงมินิเกม · เพลงหน้าก่อนไฟต์ใหญ่ · เพลงฉากจบซีซัน": "Radio quiz gets suspense music and right/wrong stings · Christmas theme · minigame music · walk-out music before big fights · season-ending theme",
+ "เพลงใหม่อีกเพียบ": "Lots more new music",
+ "ตอนชกและไหว้ครูได้ยินปี่ กลองแขก ฉิ่ง แบบเสียงจริง · ยังเร่งตามยกและความดุของไฟต์เหมือนเดิม": "Fights and the wai khru now use real-sounding pi, klong khaek and ching · the band still speeds up with the rounds and the heat of the fight",
+ "วงปี่กลองเสียงจริง": "A real-sounding Thai fight band",
+ "เพลงค่าย · เดต · ชนะ · ไลฟ์ขายของ ทำนองเดิมที่คุ้นหู เล่นด้วยเครื่องดนตรีจริง · ไลฟ์ยิ่งปัง เพลงยิ่งขึ้น": "Camp · date · victory · live-selling music: the same familiar melodies, played by real instruments · the hotter the stream, the bigger the music",
+ "เพลงเดิม เรียบเรียงใหม่": "Familiar tunes, new arrangements",
+ "แตะลำโพงมุมซ้ายบนเพื่อฟังเพลงธีมใหม่ได้เลย โดยยังไม่ต้องเข้าเกม": "Tap the speaker in the top-left corner to hear the new theme without starting the game",
+ "ปุ่มเพลงหน้าแรก": "Music button on the title screen",
+ "กล้องบินจากฟ้าลงมาที่ค่าย เห็นสาว ๆ ซ้อมกันแล้วตัดเข้าโปสเตอร์ · ถ้ายังไม่แตะจะวนเล่นเอง · แตะตอนไหนก็เข้าเกมได้": "The camera flies down from the sky into the camp, past the girls training, then cuts to the poster · it loops until you tap · tap any time to start",
+ "อินโทร 2.5D": "2.5D intro",
+ "เปิดเกมมาเจออินโทร 2.5D บินผ่านค่ายศิริชัย · เพลงในเกมทำใหม่เกือบทั้งหมด · แนะนำให้เปิดเสียงนะคะ": "A new 2.5D flyover of Sirichai camp greets you · almost all the music is new · sound on, please!",
+ "อินโทรใหม่ เพลงใหม่ทั้งค่าย": "New intro, new music everywhere"
 }

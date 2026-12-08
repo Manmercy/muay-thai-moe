@@ -82,7 +82,8 @@ def build(name, mel, chords_a, chords_b, bpm, out, calm=0):
     mid.save(out)
     return 4*bar/TPB*60/bpm  # seconds per pass
 
-def build_alt(name,mel,chords_a,chords_b,bpm,out,style):
+def build_alt(name,mel,chords_a,chords_b,bpm,out,style,hot=0):
+    HOT=12 if hot else 0
     mid=mido.MidiFile(ticks_per_beat=TPB);meta=mido.MidiTrack();mid.tracks.append(meta);meta.append(mido.MetaMessage('set_tempo',tempo=mido.bpm2tempo(bpm),time=0))
     T={}
     def tr(ch,prog,vol=100,pan=64,rev=50):
@@ -118,10 +119,13 @@ def build_alt(name,mel,chords_a,chords_b,bpm,out,style):
         LEAD=tr(0,80,86,64,30);EP=tr(1,4,80,60);SYN=tr(2,62,78,64,40);BS=tr(3,38,104,64,10);PAD=tr(4,89,62,64,60);GL=tr(5,9,64,80);DR=9;T[9]=(mido.MidiTrack(),[]);mid.tracks.append(T[9][0])
         for pi,p in enumerate(passes):
             off=pi*4*bar;ch=chords_a if p in (1,2,4) else chords_b
-            if p==1: mel_notes(off,EP,90,0,1.2); mel_notes(off,GL,48,12,1)
-            if p==2: mel_notes(off,LEAD,78,0,1.2); mel_notes(off,EP,60,-12,1.2)
-            if p==3: mel_notes(off,SYN,86,0,1.4); mel_notes(off,GL,56,12,1)
-            if p==4: mel_notes(off,LEAD,80,12,1.2); mel_notes(off,SYN,74,0,1.4); mel_notes(off,GL,54,12,1)
+            if p==1: mel_notes(off,EP,90,HOT,1.2); mel_notes(off,GL,48,12,1)
+            if p==2: mel_notes(off,LEAD,78,HOT,1.2); mel_notes(off,EP,60,-12+HOT,1.2)
+            if p==3: mel_notes(off,SYN,86,HOT,1.4); mel_notes(off,GL,56,12,1)
+            if p==4: mel_notes(off,LEAD,80,12,1.2); mel_notes(off,SYN,74,HOT,1.4); mel_notes(off,GL,54,12,1)
+            if hot:
+                for b2 in range(4):
+                    for k in range(16): note(DR,off+b2*bar+k*E//2,40,42,56 if k%2 else 66)
             for b in range(4):
                 bo=off+b*bar;tri=triad(ch[b])
                 for n in tri: note(PAD,bo,bar-20,n+12,50)
@@ -141,5 +145,5 @@ def build_alt(name,mel,chords_a,chords_b,bpm,out,style):
 if __name__=='__main__':
     cfg=json.load(open(sys.argv[1]))
     st=cfg.get('style','band')
-    sec=build(cfg['name'],cfg['mel'],cfg['a'],cfg['b'],cfg['bpm'],cfg['name']+'.mid',cfg.get('calm',0)) if st=='band' else build_alt(cfg['name'],cfg['mel'],cfg['a'],cfg['b'],cfg['bpm'],cfg['name']+'.mid',st)
+    sec=build(cfg['name'],cfg['mel'],cfg['a'],cfg['b'],cfg['bpm'],cfg['name']+'.mid',cfg.get('calm',0)) if st=='band' else build_alt(cfg['name'],cfg['mel'],cfg['a'],cfg['b'],cfg['bpm'],cfg['name']+'.mid',st,cfg.get('hot',0))
     print(json.dumps({'pass':sec,'loopStart':sec,'loopEnd':5*sec}))
