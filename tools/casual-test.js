@@ -19,7 +19,11 @@ for(const lang of ['th','en']){const p=await b.newPage(),errs=[];p.on('pageerror
    h.week=29;qGoalCheck(h);t('goal 2 fails without 2 wins',()=>h.casual.fail===1);
    t('no contest or year bonus in Quick Mode',()=>{let n=0;h.ended=null;h.week=32;contestScene(()=>n++);h.week=50;yearBonus(()=>n++);return n===2;});
    t('Christmas and Loy Krathong are off',()=>!xmasOn()&&!loyFest());
-   t('a finished run leaves a memory for the next one',()=>{localStorage.removeItem(QL_KEY);const k=casualSetup(newGame({seed:7}),'fah');G=k;k.champ={B:'fah'};casualEnding(k);const L=qlLoad();const n=casualSetup(newGame({seed:8}),'kati');return L.runs.length===1&&!!n.casual.legacy;});}
+   t('a finished run goes into the hall with a grade',()=>{localStorage.removeItem(QH_KEY);const k=casualSetup(newGame({seed:7}),'fah');G=k;k.champ={B:'fah'};const E=casualEnding(k);casualEnding(k);const H=qHall();return H.length===1&&H[0].res==='champion'&&/^[SABCDEG]$/.test(H[0].g)&&E.title.includes(H[0].g);});
+   t('her own ending plays',()=>{const k=casualSetup(newGame({seed:11}),'ploy');G=k;k.champ={A:'ploy'};return casualEnding(k).steps.some(s=>s.n==='ploy');});
+   t('a chosen mentor passes on her best weapon',()=>{const r=qHall()[0];UI.qMentorSel=[r.id];const n=casualSetup(newGame({seed:8}),'kati');const m=n.casual.mentors;return m.length===1&&m[0].top===r.top&&m[0].v>0;});
+   t('titles: first run and first champion',()=>{const T=qTitlesOf(qHall());return T.includes('first')&&T.includes('champ1');});
+   localStorage.removeItem(QH_KEY);}
   t('Pailin and Baiyok start locked',()=>{localStorage.removeItem(QU_KEY);[1,2,3].forEach(i=>localStorage.removeItem(slotKey(i)));return quLocked('pailin')&&quLocked('prod_B')&&!quLocked('kati');});
   t('a Story save that met them unlocks them',()=>{const st=newGame({seed:9});casEnsure(st);st.flags=st.flags||{};st.flags.byFree=20;localStorage.setItem(slotKey(1),JSON.stringify(st));return !quLocked('pailin')&&!quLocked('prod_B');});
   t('unlock stays after the save is deleted',()=>{localStorage.removeItem(slotKey(1));const ok=!quLocked('pailin');localStorage.removeItem(QU_KEY);return ok;});

@@ -7851,7 +7851,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.371";
+const VERSION="1.91.372";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9558,7 +9558,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
      <p class="meta">${c?`Cost ${fmt(c)} (next time ${fmt(Math.min(3,(f.skReset||0)+1)*10000)})`:"First reset is free, the next costs ฿10,000"}</p>
      <div class="mfoot"><button class="btn ghost" data-act="skresetno">Cancel</button><button class="btn primary" data-act="skresetgo">Reset skills: ${esc(f.name)}</button></div>`;}
   if(m.type==="showcase"){body=showcaseHTML();foot=false;}
-  if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;} /* v1.91.361 Quick Mode */
+  if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;}if(m.type==="qmentor"&&typeof qmentorHTML==="function"){body=qmentorHTML();foot=false;}if(m.type==="qhall"&&typeof qhallHTML==="function"){body=qhallHTML();foot=false;} /* v1.91.361 Quick Mode */
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
   if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
@@ -19438,7 +19438,7 @@ function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CAS
   const figs=[-2,-1,0,1,2].map(s=>{const x=CASUAL_IDS[((i+s)%n+n)%n];return `<div class="qp-fig${quLocked(x)?" lk":""}" data-s="${s}" style="${qpFig(x,s)}"><img src="${qpArt(x)}" alt="${s||quLocked(x)?"":esc(qpName(x))}" draggable="false"></div>`;}).join("");
   return `<div class="qp" style="--qbg:url('${ASSET}bg_qpick_gym.webp');--qc:${col}">
    <div class="qp-bg"></div>
-   <div class="qp-top"><button class="qp-back" data-act="closeModal" aria-label="Back">‹</button><div class="qp-title"><b>Quick Mode</b><small>Pick a fighter · One year, one belt</small></div></div>
+   <div class="qp-top"><button class="qp-back" data-act="closeModal" aria-label="Back">‹</button><div class="qp-title"><b>Quick Mode</b><small>Pick a fighter · One year, one belt</small></div><button class="qp-hallb" data-act="qhall" aria-label="Quick Mode Hall of Fame">🏆</button></div>
    ${cont?`<div class="qp-controw">${cont}</div>`:""}
    <div class="qp-stage" id="qpStage"><div class="qp-floor"></div>${figs}
     <button class="qp-arr l" data-act="qprev" aria-label="Previous fighter">‹</button><button class="qp-arr r" data-act="qnext" aria-label="Next fighter">›</button>
@@ -19560,6 +19560,224 @@ function quUnlocked(){let U={};try{U=JSON.parse(localStorage.getItem(QU_KEY)||"{
     if(ch)try{localStorage.setItem(QU_KEY,JSON.stringify(U));}catch(e){}}
   return U;}
 const quLocked=id=>!!QU_RULE[id]&&!quUnlocked()[id];
+
+/* v1.91.372 (Man, 8 Dec): Quick Mode, complete — every run now ends in itself.
+   · Each fighter has four endings of her own (champion / lost the final / out earlier / missed a checkpoint) that close the story her camp opened.
+   · A grade G–S for the run, a Quick Mode hall of fame (every run, best per fighter, titles to collect).
+   · Before a run you may pick up to two mentors from finished runs (Umamusume-style inheritance): each passes on her best weapon,
+     more for more stars; a champion also passes on composure.
+   · When all seven have been champions, a special scene opens in the hall.
+   Loaded after casual.js; it replaces casualEnding and the old automatic "memories". */
+
+/* ---- endings: [champion, final, lose, missed] ---- */
+const QEND={
+ kati:{champion:[
+   {n:"nar",t:"That night Kati sets the belt in front of Grandpa Chai's photo in the storeroom, and sits there until the lights go out."},
+   {n:"kati",f:"happy",l:"casual",t:"Grandpa, the camp everyone said was about to close has a provincial champion this year."},
+   {n:"nar",t:"On Saturday morning, three little girls cling to the camp fence and quietly ask if girls can train here."},
+   {n:"kati",f:"happy",l:"casual",t:"We do! At this camp, you can always step over the ropes!"}],
+  final:[
+   {n:"nar",t:"Kati doesn't cry in the ring. She cries behind the camp while putting the gloves away."},
+   {n:"kati",f:"sad",l:"casual",t:"Just one more fight… Next year I'll step into that ring again."},
+   {n:"coach",t:"Grandpa Chai lost three finals before his first belt. You've lost one."},
+   {n:"kati",f:"happy",l:"casual",t:"So I still have two losses left, right! …Just kidding. Next time I'll take it."}],
+  lose:[
+   {n:"nar",t:"This year Kati went out before the final. The camp was silent for two whole days."},
+   {n:"kati",f:"sad",l:"casual",t:"I'm sorry, Manager… I didn't reach what I promised."},
+   {n:"nar",t:"On the third day, Kati is the first to unlock the camp gate at five a.m., like every other day."},
+   {n:"kati",f:"happy",l:"casual",t:"Back to training! This camp has never closed because of a loss."}],
+  missed:[
+   {n:"nar",t:"This year our job ended before the big rounds even came."},
+   {n:"kati",f:"sad",l:"casual",t:"I rushed… too hot-headed. Grandpa used to tell me that too."},
+   {n:"coach",t:"Good that you know it. Next year, run at the right pace."}]},
+ mali:{champion:[
+   {n:"nar",t:"Mali video-calls her mother in Chaiya while still in her fight gear."},
+   {n:"mali",f:"happy",l:"casual",t:"Mom~ can you see the belt? The prize money's already gone to Grandma's hospital bills~"},
+   {n:"nar",t:"Her little brother shouts in the background that the school boxing team is putting her photo up outside the classroom."},
+   {n:"mali",f:"flustered",l:"casual",t:"Not the photo with my swollen face! Pick a nice one~!"}],
+  final:[
+   {n:"mali",f:"sad",l:"casual",t:"Runner-up still pays prize money… enough for Grandma's medicine for months."},
+   {n:"nar",t:"Mali smiles the whole way, until the car stops outside the house in Chaiya — then she cries on her mother's shoulder."},
+   {n:"mali",f:"happy",l:"casual",t:"Next year Mali will bring home the gold one~ Promise."}],
+  lose:[
+   {n:"nar",t:"Mali sits alone at the Don Sak pier until the sun goes down."},
+   {n:"mali",f:"sad",l:"casual",t:"Mali wanted Mom to be proud… not this year."},
+   {n:"nar",t:"Mom sends a short message: “Come home for gaeng tai pla. I've been proud of you since the day you dared to step into the ring.”"},
+   {n:"mali",f:"happy",l:"casual",t:"…Mom's a cheat. Sending that right when I'm sad~"}],
+  missed:[
+   {n:"mali",f:"sad",l:"casual",t:"I didn't even get to fight the big rounds…"},
+   {n:"coach",t:"You're the toughest kid I've ever seen. This just wasn't your year."},
+   {n:"mali",f:"happy",l:"casual",t:"Then next year Mali will start faster~"}]},
+ rin:{champion:[
+   {n:"nar",t:"Rin opens her laptop, types the last fight result into the last row of her sheet, and goes very still."},
+   {n:"rin",f:"flustered",l:"casual",t:"The column called “chance of the title” — at the start of the year I put it at 31%."},
+   {n:"rin",f:"happy",l:"casual",t:"I won't change that number. I want it to stay there, to remind me some things can't be calculated."},
+   {n:"nar",t:"That night Rin's channel has a new clip: #CANNOT_CALCULATE."}],
+  final:[
+   {n:"rin",f:"sad",l:"casual",t:"My opponent changed plans in round three. I read it one beat too late."},
+   {n:"rin",f:"sad",l:"casual",t:"One beat… next year I won't be late."},
+   {n:"coach",t:"Stop watching fight videos and go to sleep."},
+   {n:"rin",f:"flustered",l:"casual",t:"…Yes. Sleep is a variable too."}],
+  lose:[
+   {n:"rin",f:"sad",l:"casual",t:"The data said I'd probably win. But the data didn't fight. I did."},
+   {n:"nar",t:"Rin deletes every old plan, leaving a single blank page with one line: “Train more than you calculate.”"}],
+  missed:[
+   {n:"rin",f:"sad",l:"casual",t:"I planned the whole year in detail, but forgot to allow for it falling apart in the first months."},
+   {n:"coach",t:"However good the plan, it means nothing if you never get to fight."},
+   {n:"rin",f:"happy",l:"casual",t:"Logged. Lesson number one."}]},
+ ploy:{champion:[
+   {n:"nar",t:"Ploy's father, the white-haired PE teacher who turned his school gym into a camp, starts the stopwatch as the referee raises her hand — and forgets to stop it."},
+   {n:"ploy",f:"happy",l:"casual",t:"Dad… the stopwatch is still running."},
+   {n:"nar",t:"Dad laughs, then turns away to wipe his eyes at the edge of the bleachers."},
+   {n:"ploy",f:"flustered",l:"casual",t:"I'm hanging this belt in the school trophy case, so the kids see it every day."}],
+  final:[
+   {n:"ploy",f:"sad",l:"casual",t:"My knee is fine. Today the other girl was just better."},
+   {n:"nar",t:"Dad comes over, pats her shoulder twice, says nothing, and hands her a bottle of water."},
+   {n:"ploy",f:"happy",l:"casual",t:"…Next year, Dad. Next year."}],
+  lose:[
+   {n:"ploy",f:"sad",l:"casual",t:"I carried the whole school's hopes… and dropped them."},
+   {n:"coach",t:"You've carried everything alone. This year, let others help carry it."},
+   {n:"ploy",f:"happy",l:"casual",t:"…That's advice I don't hear often. Thank you, Kru."}],
+  missed:[
+   {n:"ploy",f:"sad",l:"casual",t:"I started too slowly. This year I was too careful with my knee."},
+   {n:"nar",t:"Dad fills a whole sheet with next year's training plan. The first box says “Don't fear the knee.”"}]},
+ fah:{champion:[
+   {n:"nar",t:"Fah rides Grandma's motorbike to the wooden house by the Ping with the belt. Grandma has been waiting at the door since the afternoon."},
+   {n:"fah",f:"flustered",l:"casual",t:"Grandma! Don't get up! …I just brought it to show you. I'm not crying, okay!"},
+   {n:"nar",t:"Grandma strokes the tiger on Fah's arm and says softly, “My tiger has come home.”"},
+   {n:"fah",f:"happy",l:"casual",t:"…Fine, I'll cry a little today. Just today!"}],
+  final:[
+   {n:"fah",f:"angry",l:"casual",t:"Lost! I lost the final! …I'm not sad, okay, just angry!"},
+   {n:"nar",t:"That night Grandma called to ask about the fight, like every fight. Fah was quiet for a long time."},
+   {n:"fah",f:"sad",l:"casual",t:"Grandma… next year I'll bring it home. Wait for me, okay?"}],
+  lose:[
+   {n:"fah",f:"sad",l:"casual",t:"Everyone who matters leaves… this year even winning left."},
+   {n:"coach",t:"I'm still here. The manager's still here. Nobody's going anywhere."},
+   {n:"fah",f:"flustered",l:"casual",t:"…Who asked! But… good."}],
+  missed:[
+   {n:"fah",f:"angry",l:"casual",t:"I didn't even get to show what I can do! Not fair!"},
+   {n:"coach",t:"If you want to show off, you have to reach the ring first."},
+   {n:"fah",f:"flustered",l:"casual",t:"I know already! Next year, fine!"}]},
+ pailin:{champion:[
+   {n:"nar",t:"Vector's lab sends a congratulations email with twelve pages of graphs. Pailin closes it unread."},
+   {n:"pailin",f:"happy",l:"fight",t:"I wore Dad's watch in every fight this year. Today it kept perfect time."},
+   {n:"nar",t:"The first message Pailin sends isn't to her camp but to Ploy: “I did it. I'll come home to Korat and tell you everything.”"}],
+  final:[
+   {n:"pailin",f:"sad",l:"fight",t:"Every number said I should win… I forgot my opponent doesn't read my numbers."},
+   {n:"coach",t:"Still not used to training like a human, huh."},
+   {n:"pailin",f:"happy",l:"fight",t:"Not used to it yet. But I like it far more."}],
+  lose:[
+   {n:"pailin",f:"sad",l:"fight",t:"The lab will ask why the result didn't match the model. I'll tell them: “Because this year I trained as a person, not a graph.”"},
+   {n:"nar",t:"That night Pailin took out her first pair of gloves, the ones Dad kept under the bed, and trained in them for the first time in ten years."}],
+  missed:[
+   {n:"pailin",f:"sad",l:"fight",t:"The lab gave me everything except time. This year I really ran out of it."},
+   {n:"coach",t:"Nobody gives you time. You have to take it."}]},
+ prod_B:{champion:[
+   {n:"nar",t:"Baiyok opens her little notebook. The last page has a single line: “Goal: 1 belt.”"},
+   {n:"prod_B",f:"flustered",l:"fight",t:"Baiyok will cross this line out… her hand won't do it."},
+   {n:"nar",t:"In the end she didn't cross it out. Underneath, she wrote: “Grandma's style — won.”"}],
+  final:[
+   {n:"prod_B",f:"sad",l:"fight",t:"Final result: lost on points, 48 to 47. One point apart."},
+   {n:"prod_B",f:"angry",l:"fight",t:"Baiyok has logged that one point. She'll take it back next year."},
+   {n:"coach",t:"This kid really counts everything."}],
+  lose:[
+   {n:"prod_B",f:"sad",l:"fight",t:"At Golden Tiger, one loss and your name disappears from the list."},
+   {n:"nar",t:"But this year your roster had only her name on it, and you didn't cross it out."},
+   {n:"prod_B",f:"happy",l:"fight",t:"…Thank you. Baiyok has logged this on a special page."}],
+  missed:[
+   {n:"prod_B",f:"sad",l:"fight",t:"Not enough data. Baiyok started too late this year."},
+   {n:"coach",t:"Data is never enough. Fight more."},
+   {n:"prod_B",f:"happy",l:"fight",t:"Understood: fight more."}]}};
+
+/* ---- grade ---- */
+const QG_RES={champion:60,final:45,semi:34,growth:22,missed:10};
+const QG_CUT=[["S",95],["A",82],["B",70],["C",58],["D",46],["E",34],["G",0]];
+function qRunScore(G,res,w,l){const f=G.F[casPick(G)],gain=f?Math.max(0,Math.min(20,(ovr(f.a)-8.4)*5)):0,goals=Object.keys((G.casual||{}).done||{}).length;
+  return Math.round(QG_RES[res]+goals*4+gain+Math.min(12,w*1.2)-l*.5);}
+const qGradeOf=sc=>QG_CUT.find(([g,c])=>sc>=c)[0];
+
+/* ---- hall of fame (kept on this device, apart from the saves) ---- */
+const QH_KEY="mtm-quick-hall";
+const qHall=()=>{try{return JSON.parse(localStorage.getItem(QH_KEY)||"[]")||[];}catch(e){return [];}};
+const qHallSave=H=>{try{localStorage.setItem(QH_KEY,JSON.stringify(H.slice(-200)));}catch(e){}};
+const QSTARS={S:3,A:3,B:2,C:2,D:1,E:1,G:1};
+const QTITLES=[
+ {id:"first",t:"First Run",d:"Train a fighter for a full year",ok:H=>H.length>=1},
+ {id:"champ1",t:"First Champion",d:"Win the provincial title for the first time",ok:H=>H.some(r=>r.res==="champion")},
+ {id:"poor",t:"From a Poor Camp to the Belt",d:"Win the title from a poor camp",ok:H=>H.some(r=>r.res==="champion"&&QP_CAMP[r.p]&&QP_CAMP[r.p].w===0)},
+ {id:"unbeaten",t:"Unbeaten Year",d:"Win the title without losing a fight",ok:H=>H.some(r=>r.res==="champion"&&r.l===0)},
+ {id:"gradeS",t:"Grade S",d:"Finish a run with grade S",ok:H=>H.some(r=>r.g==="S")},
+ {id:"comeback",t:"The Comeback",d:"A fighter who fell short comes back as champion",ok:H=>H.some((r,i)=>r.res==="champion"&&H.slice(0,i).some(x=>x.p===r.p&&x.res!=="champion"))},
+ {id:"three",t:"Three-Camp Champion",d:"Win the title with 3 fighters",ok:H=>new Set(H.filter(r=>r.res==="champion").map(r=>r.p)).size>=3},
+ {id:"all7",t:"All Seven Camps",d:"Train all 7 fighters",ok:H=>new Set(H.map(r=>r.p)).size>=7},
+ {id:"allchamp",t:"Seven Belts",d:"Win the title with all 7 fighters",ok:H=>new Set(H.filter(r=>r.res==="champion").map(r=>r.p)).size>=7}];
+const qTitlesOf=H=>QTITLES.filter(x=>x.ok(H)).map(x=>x.id);
+function qHallAdd(G,res,w,l){if(G.casual.hall)return G.casual.hall;const p=casPick(G),f=G.F[p],H=qHall(),before=qTitlesOf(H);
+  const sc=qRunScore(G,res,w,l),g=qGradeOf(sc),top=["punch","kick","knee","elbow","clinch"].sort((x,y)=>(f.a[y]||0)-(f.a[x]||0))[0];
+  const rng=mulberry32((G.seed^0x2c1b3c6d)>>>0),st=Math.max(1,Math.min(3,QSTARS[g]-(rng()<.35?1:0)+(g==="B"&&rng()<.25?1:0)));
+  const rec={id:Date.now().toString(36)+Math.floor(rng()*1e4).toString(36),p,camp:G.casual.camp,res,g,sc,w,l,o:Math.round(ovr(f.a)*10)/10,top,st,at:Date.now(),m:(G.casual.mentors||[]).map(m=>m.p)};
+  H.push(rec);qHallSave(H);const now=qTitlesOf(H),fresh=now.filter(x=>!before.includes(x));
+  G.casual.hall={rec,fresh};try{save();}catch(e){}return G.casual.hall;}
+
+/* ---- the ending ---- */
+function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...((G.finalists||{}).A||[]),...((G.finalists||{}).B||[])].includes(p),semi=[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(p);
+  const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&(!c.a||c.a===p)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
+  const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
+  const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth";
+  const H=G.casual?qHallAdd(G,key,w,l):{rec:{g:"G",st:1},fresh:[]},g=H.rec.g;
+  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · grade ${g}`;
+  const E=(QEND[p]||QEND.kati)[champ?"champion":miss?"missed":fin?"final":"lose"]||[];
+  return {key,title,grade:g,steps:[
+   {n:"nar",bg:qcKey(G),t:`${casName(G,p)} and ${G.casual.camp||"Sirichai Camp"}: fought ${w+l} fights, won ${w} lost ${l}`},
+   ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcKey(G)}:s),
+   {n:"nar",t:`Result: grade ${g} · ${"★".repeat(H.rec.st)}${"☆".repeat(3-H.rec.st)} · Saved in the Quick Mode Hall of Fame ${H.fresh.length?` · New title: ${H.fresh.map(id=>QTITLES.find(x=>x.id===id).t).join(", ")}`:""}`},
+   {n:"nar",t:`${casName(G,p)} can now mentor your next fighter (choose before a new run)`},
+   {n:"nar",t:"— End of Quick Mode · Try another fighter, or play Story Mode for the full story —"}]};}
+
+/* ---- mentors (replace the old automatic memories) ---- */
+const qMentorGain=r=>({top:r.top,v:Math.round(r.st*.25*100)/100,comp:r.res==="champion"?.3:0});
+function qLegacyApply(G,f){const sel=(UI.qMentorSel||[]).map(id=>qHall().find(r=>r.id===id)).filter(Boolean).slice(0,2);UI.qMentorSel=null;
+  G.casual.mentors=sel.map(r=>{const m=qMentorGain(r);f.a[m.top]=Math.min(20,(f.a[m.top]||0)+m.v);if(m.comp)f.a.comp=Math.min(20,f.a.comp+m.comp);return {p:r.p,g:r.g,st:r.st,top:m.top,v:m.v,comp:m.comp};});
+  G.casual.legacy=null;}
+function qLegacyHTML(){return "";}
+function qmentorHTML(){const m=UI.modal,H=qHall().slice().reverse(),sel=UI.qMentorSel||[],pick=m.pick;
+  const card=r=>{const g=qMentorGain(r),on=sel.includes(r.id);return `<button class="qm-c ${on?"on":""}" data-act="qmtog" data-v="${r.id}" aria-pressed="${on}"><img src="${faceSrc(r.p,"happy")}" alt=""><span class="qm-t"><b>${esc(qpName(r.p))}</b><small>${esc(r.camp||"")} · ${QRES_T[r.res]||""}</small></span><span class="qm-g"><b class="qp-g g-${r.g}">${r.g}</b><i>${"★".repeat(r.st)}</i></span><span class="qm-b">${ATTR_LABEL[g.top]||g.top} +${g.v}${g.comp?` · composure +${g.comp}`:""}</span></button>`;};
+  return `<div class="qm"><h2>Choose mentors</h2><p class="meta">Pick up to 2 from finished runs. Each mentor passes her best weapon on to ${esc(qpName(pick))} — more stars, more. A champion also passes on composure.</p>
+   <div class="qm-list">${H.map(card).join("")}</div>
+   <div class="qm-foot"><button class="btn" data-act="qmgo" data-v="0">No mentor</button><button class="btn primary" data-act="qmgo" data-v="1">Train ${esc(qpName(pick))}${sel.length?` (${sel.length})`:""} ▸</button></div></div>`;}
+const QRES_T={champion:"Champion",final:"Runner-up",semi:"Semi-final",growth:"Out before the district round",missed:"Missed a goal"};
+
+/* ---- the Quick Mode hall ---- */
+function qhallHTML(){const H=qHall(),T=qTitlesOf(H),byP={};for(const r of H){const b=byP[r.p]=byP[r.p]||{n:0,best:null,champ:0};b.n++;if(r.res==="champion")b.champ++;if(!b.best||QG_CUT.findIndex(x=>x[0]===r.g)<QG_CUT.findIndex(x=>x[0]===b.best))b.best=r.g;}
+  const all7=new Set(H.filter(r=>r.res==="champion").map(r=>r.p)).size>=7;
+  return `<div class="qhl"><h2>Quick Mode Hall of Fame</h2>
+   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<div class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} runs · best ${b.best}`:"Not trained yet"}</small>${b&&b.champ?`<i class="qhl-belt" title="Champion ${b.champ} times">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</div>`;}).join("")}</div>
+   <h3>Titles ${T.length}/${QTITLES.length}</h3>
+   <div class="qhl-titles">${QTITLES.map(x=>`<div class="qhl-t ${T.includes(x.id)?"on":""}"><b>${T.includes(x.id)?"🏅 ":"🔒 "}${x.t}</b><small>${x.d}</small></div>`).join("")}</div>
+   ${all7?`<button class="btn gold qhl-sp" data-act="qall7">✨ Special scene: Seven Belts ▸</button>`:`<p class="meta">Win the title with all 7 fighters to open a special scene</p>`}
+   <h3>Past runs (${H.length})</h3>
+   ${H.length?`<div class="qhl-runs">${H.slice().reverse().slice(0,30).map(r=>`<div class="qhl-r"><img src="${faceSrc(r.p,"happy")}" alt=""><span><b>${esc(qpName(r.p))}</b><small>${esc(r.camp||"")} · won ${r.w} lost ${r.l}</small></span><span class="pill ${r.res==="champion"?"gold":""}">${QRES_T[r.res]||""}</span><b class="qp-g g-${r.g}">${r.g}</b></div>`).join("")}</div>`:`<p class="meta">No finished runs yet</p>`}
+   <div class="mfoot"><button class="btn" data-act="qhallback">Back</button></div></div>`;}
+function qAll7Steps(){return [
+ {n:"nar",bg:"fair_fest",t:"The year-end temple fair. A banner over the ring in the temple grounds reads “Seven Belts, Seven Camps”. Kru Daeng stands in front of the ring, arms folded."},
+ {n:"kati",f:"happy",l:"casual",t:"Everyone really came! Sirichai, Don Sak, the Ping, Korat, Bangkok, Golden Tiger, Vector — all seven camps!"},
+ {n:"mali",f:"happy",l:"casual",t:"Mali brought snacks from Chaiya for every camp~ Anyone who wants seconds has to fight for them."},
+ {n:"rin",f:"happy",l:"casual",t:"Seven fighters, seven styles. I've made a comparison table… but I won't open it tonight."},
+ {n:"ploy",f:"happy",l:"casual",t:"Dad asks if we'd all like a joint training camp at the Korat school gym next year."},
+ {n:"fah",f:"flustered",l:"casual",t:"I didn't come because I missed anyone! Grandma told me to come, that's all!"},
+ {n:"pailin",f:"happy",l:"fight",t:"Last year we were in different camps, on opposite sides of the ring. Tonight, let's stand on the same side."},
+ {n:"prod_B",f:"happy",l:"fight",t:"Logged: seven champions, one manager… the same manager every year."},
+ {n:"coach",t:"Don't look at me. I just follow the manager to every camp… though every camp was worth it."},
+ {n:"nar",t:"That night all seven climbed into the ring together. Not to fight — to pay respect to their teachers together, under temple-fair lights nobody wanted switched off."}];}
+if(typeof ACT!=="undefined"){const _go=ACT.casualgo;Object.assign(ACT,{
+ casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(quLocked(pick)){toast(QU_RULE[pick].hint);return;}
+  if(!(d&&d.mOk)&&qHall().length){UI.qMentorSel=[];UI.modal={type:"qmentor",pick};try{AU.sfx("ui");}catch(e){}render();return;}
+  _go({v:pick});},
+ qmtog:d=>{const s=UI.qMentorSel=UI.qMentorSel||[];const i=s.indexOf(d.v);if(i>=0)s.splice(i,1);else{if(s.length>=2)s.shift();s.push(d.v);}try{AU.sfx("choose");}catch(e){}render();},
+ qmgo:d=>{const pick=UI.modal&&UI.modal.pick;if(!pick)return;if(d.v!=="1")UI.qMentorSel=[];const sel=UI.qMentorSel;ACT.casualgo({v:pick,mOk:1});},
+ qhall:()=>{UI.modal={type:"qhall"};render();},
+ qhallback:()=>{UI.modal={type:"casual"};render();},
+ qall7:()=>{const tmp=!G;if(tmp){G=newGame({seed:7});G.__tmp=1;}UI.modal=null;UI.title=null;try{AU.startMusic("parade");}catch(e){}playScene(qAll7Steps(),()=>{try{AU.startMusic("title");}catch(e){}if(G&&G.__tmp)G=null;UI.title="menu";UI.modal={type:"qhall"};render();},{bg:"fair_fest",look:"casual",parade:true});}});}
 
 /* v1.91.324 (Man: the tour was too much reading — "ring the button and let the player press it"; lock the rest of the screen while a button is ringed; teach the first fight too)
    Guided first weeks for a brand-new camp (G.gt). Each step is worked out from the game state, so it can never get out of step:

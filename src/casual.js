@@ -116,7 +116,7 @@ function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CAS
   const figs=[-2,-1,0,1,2].map(s=>{const x=CASUAL_IDS[((i+s)%n+n)%n];return `<div class="qp-fig${quLocked(x)?" lk":""}" data-s="${s}" style="${qpFig(x,s)}"><img src="${qpArt(x)}" alt="${s||quLocked(x)?"":esc(qpName(x))}" draggable="false"></div>`;}).join("");
   return `<div class="qp" style="--qbg:url('${ASSET}bg_qpick_gym.webp');--qc:${col}">
    <div class="qp-bg"></div>
-   <div class="qp-top"><button class="qp-back" data-act="closeModal" aria-label="กลับ">‹</button><div class="qp-title"><b>Quick Mode</b><small>เลือกนักมวย · 1 ปี 1 เข็มขัด</small></div></div>
+   <div class="qp-top"><button class="qp-back" data-act="closeModal" aria-label="กลับ">‹</button><div class="qp-title"><b>Quick Mode</b><small>เลือกนักมวย · 1 ปี 1 เข็มขัด</small></div><button class="qp-hallb" data-act="qhall" aria-label="หอเกียรติยศ Quick Mode">🏆</button></div>
    ${cont?`<div class="qp-controw">${cont}</div>`:""}
    <div class="qp-stage" id="qpStage"><div class="qp-floor"></div>${figs}
     <button class="qp-arr l" data-act="qprev" aria-label="คนก่อนหน้า">‹</button><button class="qp-arr r" data-act="qnext" aria-label="คนถัดไป">›</button>
