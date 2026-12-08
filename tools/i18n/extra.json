@@ -35509,5 +35509,9 @@
  "ขอบคุณที่เล่น <b>Muay Thai Moe</b>! หนึ่งปีของ": "Thanks for playing <b>Muay Thai Moe</b>! One year: ",
  "เล่น Story Mode จนใบหยกเป็นอิสระจากค่ายพยัคฆ์ทอง": "Play Story Mode until Baiyok is free of Golden Tiger",
  "เล่น Story Mode จนได้พบไพลินจากค่ายเวกเตอร์": "Play Story Mode until you meet Pailin of Vector",
- "<div class=\"qp-lock\" role=\"note\"><b>🔒 ยังไม่ปลดล็อก</b><span>": "<div class=\"qp-lock\" role=\"note\"><b>🔒 Locked</b><span>"
+ "<div class=\"qp-lock\" role=\"note\"><b>🔒 ยังไม่ปลดล็อก</b><span>": "<div class=\"qp-lock\" role=\"note\"><b>🔒 Locked</b><span>",
+ "\n    <div class=\"qp-thumbs\" role=\"tablist\" aria-label=\"นักมวย\">": "\n    <div class=\"qp-thumbs\" role=\"tablist\" aria-label=\"Fighters\">",
+ "<div class=\"qp-name\"><span class=\"qp-ribbon\">???</span><b>???</b></div>\n    <div class=\"qp-lock big\" role=\"note\"><b>🔒 ต้องปลดล็อกในโหมดเนื้อเรื่องก่อน</b><span>": "<div class=\"qp-name\"><span class=\"qp-ribbon\">???</span><b>???</b></div>\n    <div class=\"qp-lock big\" role=\"note\"><b>🔒 Unlock her in Story Mode first</b><span>",
+ "คำใบ้: เล่นเนื้อเรื่องจนได้พบพี่สาวที่หายไปของใครบางคน": "Hint: play the story until you meet someone's long-lost older sister",
+ "คำใบ้: เล่นเนื้อเรื่องจนช่วยใครบางคนให้เป็นอิสระจากค่ายพยัคฆ์ทอง": "Hint: play the story until you help someone break free of Golden Tiger"
 }

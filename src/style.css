@@ -3873,3 +3873,4 @@ html.vnopen #xsnow{display:none}
 .qp-fig.lk img{filter:brightness(0) drop-shadow(0 0 1px #d9c8ff) drop-shadow(0 0 6px #9b62e099)}
 .qp-th.lk{position:relative}.qp-th.lk img{filter:grayscale(1) brightness(.45)}.qp-th.lk::after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
 .qp-lock{display:grid;gap:2px;min-height:54px;padding:8px 14px;border-radius:14px;border:1px dashed var(--line);background:var(--bg2);text-align:center}.qp-lock b{font-family:var(--f-display);color:var(--gold)}.qp-lock span{font-size:13px;color:var(--muted)}
+.qp-lock.big{min-height:150px;align-content:center;gap:6px}.qp-lock.big b{font-size:17px}.qp-lock.big span{font-size:14px}

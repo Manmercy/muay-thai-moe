@@ -113,7 +113,7 @@ function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CAS
   const vals=Object.values(S.a),avg=vals.length?vals.reduce((x,y)=>x+y,0)/vals.length:1;
   const bars=QP_STATS.map(([k,t])=>{const r=(S.a[k]||0)/avg,g=qpApt(r);return `<div class="qp-bar"><span class="qp-bl">${t}</span><b class="qp-g g-${g}">${g}</b><i><u style="width:${Math.round(Math.min(1,Math.max(.08,(r-.55)/.9))*100)}%"></u></i></div>`;}).join("");
   const lock=quLocked(id);
-  const figs=[-2,-1,0,1,2].map(s=>{const x=CASUAL_IDS[((i+s)%n+n)%n];return `<div class="qp-fig${quLocked(x)?" lk":""}" data-s="${s}" style="${qpFig(x,s)}"><img src="${qpArt(x)}" alt="${s?"":esc(qpName(x))}" draggable="false"></div>`;}).join("");
+  const figs=[-2,-1,0,1,2].map(s=>{const x=CASUAL_IDS[((i+s)%n+n)%n];return `<div class="qp-fig${quLocked(x)?" lk":""}" data-s="${s}" style="${qpFig(x,s)}"><img src="${qpArt(x)}" alt="${s||quLocked(x)?"":esc(qpName(x))}" draggable="false"></div>`;}).join("");
   return `<div class="qp" style="--qbg:url('${ASSET}bg_qpick_gym.webp');--qc:${col}">
    <div class="qp-bg"></div>
    <div class="qp-top"><button class="qp-back" data-act="closeModal" aria-label="กลับ">‹</button><div class="qp-title"><b>Quick Mode</b><small>เลือกนักมวย · 1 ปี 1 เข็มขัด</small></div></div>
@@ -122,12 +122,13 @@ function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CAS
     <button class="qp-arr l" data-act="qprev" aria-label="คนก่อนหน้า">‹</button><button class="qp-arr r" data-act="qnext" aria-label="คนถัดไป">›</button>
    </div>
    <div class="qp-card ${pop?"pop":""}">
-    <div class="qp-name"><span class="qp-ribbon">${esc(S.style||"")}</span><b>${esc(qpName(id))}</b></div>
+    ${lock?`<div class="qp-name"><span class="qp-ribbon">???</span><b>???</b></div>
+    <div class="qp-lock big" role="note"><b>🔒 ต้องปลดล็อกในโหมดเนื้อเรื่องก่อน</b><span>${QU_RULE[id].hint}</span></div>`:`<div class="qp-name"><span class="qp-ribbon">${esc(S.style||"")}</span><b>${esc(qpName(id))}</b></div>
     <div class="qp-camp"><b>${QP_CAMP[id].n}</b><span>${QP_CAMP[id].at} · ${QP_WEALTH[QP_CAMP[id].w]}</span><em>${QP_CAMP[id].edge}</em></div>
     <p class="qp-blurb">${CASUAL_BLURB[id]}</p>
-    ${qLegacyHTML()}<div class="qp-apt">ความถนัด</div><div class="qp-bars">${bars}</div>
-    <div class="qp-thumbs" role="tablist" aria-label="นักมวย">${CASUAL_IDS.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="qp-th ${k===i?"on":""}${quLocked(x)?" lk":""}" data-act="casualpick" data-v="${x}" style="--tc:${QP_COL[x]||"#888"}" aria-label="${esc(qpName(x))}"><img src="${faceSrc(x,"happy")}" alt="" draggable="false"></button>`).join("")}</div>
-    ${lock?`<div class="qp-lock" role="note"><b>🔒 ยังไม่ปลดล็อก</b><span>${QU_RULE[id].hint}</span></div>`:`<button class="qp-go" data-act="casualgo" data-v="${id}">ปั้น${esc(qpName(id))} ▸</button>`}
+    ${qLegacyHTML()}<div class="qp-apt">ความถนัด</div><div class="qp-bars">${bars}</div>`}
+    <div class="qp-thumbs" role="tablist" aria-label="นักมวย">${CASUAL_IDS.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="qp-th ${k===i?"on":""}${quLocked(x)?" lk":""}" data-act="casualpick" data-v="${x}" style="--tc:${QP_COL[x]||"#888"}" aria-label="${quLocked(x)?"ยังไม่ปลดล็อก":esc(qpName(x))}"><img src="${faceSrc(x,"happy")}" alt="" draggable="false"></button>`).join("")}</div>
+    ${lock?"":`<button class="qp-go" data-act="casualgo" data-v="${id}">ปั้น${esc(qpName(id))} ▸</button>`}
     ${sv&&sv.casual?`<p class="qp-note">เริ่มใหม่จะเขียนทับเกม Quick Mode เดิม</p>`:""}
    </div></div>`;}
 /* the carousel: p is how far you've dragged, in fighters (−1 = one to the left). Figures follow the finger; on release they glide to
@@ -229,8 +230,8 @@ function qLegacyHTML(){const L=qlLoad(),M=Object.entries(L.mem||{}).filter(([k,v
 /* ---- v1.91.370 (Man): Pailin and Baiyok are locked in Quick Mode until you've reached them in Story Mode.
    Checked across the three Story saves; once unlocked it stays unlocked on this device (even if that save is deleted). ---- */
 const QU_KEY="mtm-quick-unlock";
-const QU_RULE={pailin:{ok:s=>!!(s&&s.F&&s.F.pailin),hint:"เล่น Story Mode จนได้พบไพลินจากค่ายเวกเตอร์"},
- prod_B:{ok:s=>!!(s&&s.flags&&s.flags.byFree!=null),hint:"เล่น Story Mode จนใบหยกเป็นอิสระจากค่ายพยัคฆ์ทอง"}};
+const QU_RULE={pailin:{ok:s=>!!(s&&s.F&&s.F.pailin),hint:"คำใบ้: เล่นเนื้อเรื่องจนได้พบพี่สาวที่หายไปของใครบางคน"},
+ prod_B:{ok:s=>!!(s&&s.flags&&s.flags.byFree!=null),hint:"คำใบ้: เล่นเนื้อเรื่องจนช่วยใครบางคนให้เป็นอิสระจากค่ายพยัคฆ์ทอง"}};
 function quUnlocked(){let U={};try{U=JSON.parse(localStorage.getItem(QU_KEY)||"{}")||{};}catch(e){}
   const need=Object.keys(QU_RULE).filter(id=>!U[id]);if(need.length){let ch=false;
     for(const i of [1,2,3]){const s=typeof loadSlot==="function"?loadSlot(i):null;if(!s)continue;for(const id of need)if(!U[id]&&QU_RULE[id].ok(s)){U[id]=Date.now();ch=true;}}
