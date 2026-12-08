@@ -1044,7 +1044,7 @@ function decorChoice(G,slot){const key=G.decor&&G.decor[slot];return decorUnlock
 const FACILITIES={
   gym:{name:"Training gear",cost:[20000,35000,60000],desc:"Training effect +10% per level"},
   recovery:{name:"Recovery room & ice baths",cost:[15000,30000,50000],desc:"Fatigue recovery +5/wk per level"},
-  classroom:{name:"Class yard",cost:[8000,14000,22000,32000,45000],desc:"Holds 3 more students per level"},
+  classroom:{name:"Class yard",cost:[8000,14000,22000,32000,45000,100000,200000,350000,550000,800000],desc:"Holds 3 more students per level"},
   brand:{name:"Signs & camp promotion",cost:[8000,20000,40000,50000],desc:"+3 people want to join per level, fame +0.5"},
   dorm:{name:"Fighter dorm",cost:[30000,80000,180000,600000,1500000],desc:"+1 main-fighter room per level (5 → 10 rooms) · morale +1.5 and trust +0.3 every week per level"} /* v1.91.122 (Man): a fifth level, up to ten rooms; levels 4–5 still open with the regional chapter and are priced as late-game money sinks (players hold millions by then) */,
   shop:{name:"Camp Merch Shop",cost:[8000,15000,35000],desc:"Sells camp merch from stock every week · Lv1 table stall 4–8 pcs · Lv2 wooden kiosk 10–18 · Lv3 glass shop 20–32 · stockroom holds 300/500/800 · no extra upkeep"},/* v1.91.220 (Man) */
@@ -1191,7 +1191,15 @@ function facTotal(G){return Object.keys(FACILITIES).filter(k=>!FACILITIES[k].pro
 function campLevel(G){const t=facTotal(G);return t>=13?3:t>=5?2:1;}
 const CAMP_LV_NAME=["","Run-down old camp","Camp on the mend","Modern Muay Thai camp"];
 // v1.23: the class starts with one student and grows a person or two a week; a fully built camp holds 30
-const STU_MAX=30,STU_MAX_KIDS=54;
+const STU_MAX=45,STU_MAX_KIDS=69; /* v1.91.381 (Man): the class yard goes to level 10, so the student ceiling rises 30 → 45 (69 with kids' teachers) */
+/* v1.91.379 (player feedback 8 Dec: "classroom is maxed, but it still tells me to upgrade it"): what can still raise the student cap, in order */
+function capWays(G){const ks=kidSeats(G),lv=G.fac.classroom||0,stN=Math.min(5,G.staff?G.staff.length:(G.fac.assistants||0)),
+    raw=6+lv*3+(G.fac.daeng-1)*2+stN+ks,hard=Math.min(STU_MAX+ks,STU_MAX_KIDS),w=[];
+  if(raw<hard){if(lv<FACILITIES.classroom.cost.length&&!(typeof facLocked==="function"&&facLocked(G,"classroom")))w.push("expand the class yard");
+    if((G.fac.daeng||1)<DAENG_COST.length)w.push("send Kru Daeng for training");if(stN<5)w.push("hire another assistant coach");}
+  if(studentCap(G)<STU_MAX_KIDS&&(G.kids||[]).length<kidSlots(G))w.push("hire a kids' class teacher (up to "+STU_MAX_KIDS+" fighters)");
+  return w;}
+function capWayText(G){const w=capWays(G);return w.length?w.slice(0,2).join(" or "):"";}
 function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_KIDS,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants)+ks);}
 /* v1.91.225 (Man): camp fame in named steps — each step is a real perk, and a step once reached is kept (the weekly drift stops at its floor) */
 const REP_TIERS=[{min:0,n:"A small sub-district camp",p:"Just starting to be known"},{min:20,n:"Famous across the district",p:"More people want to learn Muay Thai here"},{min:40,n:"Famous across the province",p:"Fight purses +20% · 3 fight offers per fighter"},{min:60,n:"Province's Outstanding Camp",p:"Sponsor rises to ฿2,500/week · fight purses +24%"},{min:80,n:"Famous across the North",p:"Sponsor ฿4,000/week · fight purses +28% · students flock in"}];
