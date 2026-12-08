@@ -208,7 +208,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
 .vsc{display:grid;gap:4px;justify-items:center}
 .vs{font-family:var(--f-pixel);font-size:28px;color:var(--gold)}
 .planbars{display:grid;gap:6px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--gold);color:#2a1b02;padding:10px 16px;font-weight:700;clip-path:var(--notch);max-width:calc(100% - 32px);animation:pop .3s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--gold);color:#2a1b02;padding:10px 16px;font-weight:700;clip-path:var(--notch);max-width:calc(100% - 32px);animation:pop .3s;pointer-events:none}
 
 /* montage */
 .montage{position:fixed;inset:0;z-index:55;display:grid;place-items:center;overflow-y:auto}
@@ -1678,6 +1678,7 @@ button.goal.ov.mini{right:auto;padding:3px 10px;opacity:.85}
   .fight .logd{order:10}
 }
 body.hasnews main>h1.sr+.homegrid,body.hasnews main>h1.sr+.rinnote{margin-top:46px}
+body.hasnews main .qh{margin-top:46px} /* v1.91.382: Quick Mode hub makes room for the news bar too, so it never covers the goals row */
 @media (max-width:760px){.hud .wk strong{white-space:nowrap}.hud .wk strong small{font-size:13px}}
 @media (max-width:380px){.hud .wk strong small{display:none}.hud .iconbtn{width:40px;height:40px}.hud-in{column-gap:6px!important}.hud .stat b{font-size:15px}}
 /* v1.83: full skill reset row */
