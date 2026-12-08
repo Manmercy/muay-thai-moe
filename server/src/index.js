@@ -5,7 +5,7 @@ const ORIGINS = ["https://manmercy.github.io", "http://localhost:8766"];
 const KEYS = { fight: 20, week: 20, camp: 2 }; // most a single report may add
 const HOF_KINDS = ["local", "district", "province", "belt", "dm", "rgbelt"];
 // v1.91.375 leaderboard: four simple all-time boards, filled automatically (players can switch it off in the game)
-const LB_KEYS = ["wins", "weeks", "lv", "honors"];
+const LB_KEYS = ["fights", "wins", "weeks", "lv", "honors"]; // v1.91.376: the game shows only "fights" for now
 const BAD = /(ควย|เหี้ย|สัส|เย็ด|หี|แตด|fuck|shit|bitch|dick|porn|nazi)/i;
 const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v || 0)));
 const nameOk = s => String(s || "").replace(/[<>&"'`\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);

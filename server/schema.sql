@@ -11,3 +11,4 @@ CREATE INDEX IF NOT EXISTS lb_wins ON lb (wins DESC, t);
 CREATE INDEX IF NOT EXISTS lb_weeks ON lb (weeks DESC, t);
 CREATE INDEX IF NOT EXISTS lb_lv ON lb (lv DESC, t);
 CREATE INDEX IF NOT EXISTS lb_honors ON lb (honors DESC, t);
+CREATE INDEX IF NOT EXISTS lb_fights ON lb (fights DESC, t);
