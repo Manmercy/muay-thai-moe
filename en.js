@@ -7850,7 +7850,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.366";
+const VERSION="1.91.367";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -19415,45 +19415,57 @@ const QP_COL={kati:"#d9373b",mali:"#2f6fdc",rin:"#2f9a5a",ploy:"#7b3fbf",fah:"#c
 /* Umamusume-style letter grades from the 1–20 stat */
 const qpApt=r=>r>=1.3?"S":r>=1.17?"A":r>=1.06?"B":r>=.95?"C":r>=.85?"D":r>=.75?"E":"G";
 const qpGrade=v=>v>=16?"S":v>=13.5?"A":v>=11?"B":v>=9?"C":v>=7?"D":v>=5?"E":"G";
-function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CASUAL_IDS[i],L=CASUAL_IDS[(i+n-1)%n],R=CASUAL_IDS[(i+1)%n],S=qpStats()[id]||{a:{}},dir=UI.casDir||"",col=QP_COL[id]||"#d9373b";UI.casDir="";
+/* v1.91.367 (Man): back to the cleaner card layout, in the game's own colours. The fighters sit on a carousel you drag with a finger:
+   the one in the middle is in colour, the next ones wait as silhouettes; while you drag, the info card folds down and pops back
+   up for the new fighter. The arrows are plain ‹ › glyphs. Full-length figures, nothing faded. */
+const QP_GAP=44; /* % of the stage width between neighbours */
+function qpFigV(e){const d=Math.min(1,Math.abs(e)),o=Math.max(0,1-Math.max(0,Math.abs(e)-1));
+  return {left:(50+e*QP_GAP).toFixed(2)+"%",transform:`translateX(-50%) scale(${(1-.24*d).toFixed(3)})`,filter:`brightness(${(1-d).toFixed(3)})${d>.5?" drop-shadow(0 0 1px #d9c8ff) drop-shadow(0 0 6px #9b62e099)":""}`,opacity:(o*(d>.5?.85:1)).toFixed(2),zIndex:String(3-Math.round(d*2))};}
+function qpFig(k,e){const v=qpFigV(e);return `left:${v.left};transform:${v.transform};filter:${v.filter};opacity:${v.opacity};z-index:${v.zIndex}`;}
+function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CASUAL_IDS[i],S=qpStats()[id]||{a:{}},col=QP_COL[id]||"#d9373b",pop=UI.casPop;UI.casPop=false;
   const cont=sv&&sv.casual?`<button class="qp-cont" data-act="casualcont">▶ Continue · ${esc(casName(sv,sv.casual.pick))} · Week ${Math.min(sv.week,52)}${sv.ended?" · finished":""}</button>`:"";
-  /* aptitude, not raw strength: everyone starts at the same level in a Quick run, so grade each weapon against her own average */
   const vals=Object.values(S.a),avg=vals.length?vals.reduce((x,y)=>x+y,0)/vals.length:1;
   const bars=QP_STATS.map(([k,t])=>{const r=(S.a[k]||0)/avg,g=qpApt(r);return `<div class="qp-bar"><span class="qp-bl">${t}</span><b class="qp-g g-${g}">${g}</b><i><u style="width:${Math.round(Math.min(1,Math.max(.08,(r-.55)/.9))*100)}%"></u></i></div>`;}).join("");
+  const figs=[-2,-1,0,1,2].map(s=>{const x=CASUAL_IDS[((i+s)%n+n)%n];return `<div class="qp-fig" data-s="${s}" style="${qpFig(x,s)}"><img src="${qpArt(x)}" alt="${s?"":esc(qpName(x))}" draggable="false"></div>`;}).join("");
   return `<div class="qp" style="--qbg:url('${ASSET}bg_qpick_gym.webp');--qc:${col}">
    <div class="qp-bg"></div>
    <div class="qp-top"><button class="qp-back" data-act="closeModal" aria-label="Back">‹</button><div class="qp-title"><b>Quick Mode</b><small>Pick a fighter · One year, one belt</small></div></div>
    ${cont?`<div class="qp-controw">${cont}</div>`:""}
-   <div class="qp-stage" id="qpStage">
-    <button class="qp-side l" data-act="qprev" aria-label="Previous fighter" tabindex="-1"><img src="${qpArt(L)}" alt="" draggable="false"></button>
-    <button class="qp-side r" data-act="qnext" aria-label="Next fighter" tabindex="-1"><img src="${qpArt(R)}" alt="" draggable="false"></button>
-    <div class="qp-main ${dir}"><div class="qp-floor"></div><img src="${qpArt(id)}" alt="${esc(qpName(id))}" draggable="false"></div>
-    <div class="qp-dust" aria-hidden="true">${Array.from({length:12},(_,k)=>`<i style="--k:${k}"></i>`).join("")}</div>
-    <button class="qp-arr l" data-act="qprev" aria-label="Previous fighter"><span>‹</span></button><button class="qp-arr r" data-act="qnext" aria-label="Next fighter"><span>›</span></button>
+   <div class="qp-stage" id="qpStage"><div class="qp-floor"></div>${figs}
+    <button class="qp-arr l" data-act="qprev" aria-label="Previous fighter">‹</button><button class="qp-arr r" data-act="qnext" aria-label="Next fighter">›</button>
    </div>
-   <div class="qp-card px">
+   <div class="qp-card ${pop?"pop":""}">
     <div class="qp-name"><span class="qp-ribbon">${esc(S.style||"")}</span><b>${esc(qpName(id))}</b></div>
     <div class="qp-camp"><b>${QP_CAMP[id].n}</b><span>${QP_CAMP[id].at} · ${QP_WEALTH[QP_CAMP[id].w]}</span><em>${QP_CAMP[id].edge}</em></div>
     <p class="qp-blurb">${CASUAL_BLURB[id]}</p>
     <div class="qp-apt">Aptitude</div><div class="qp-bars">${bars}</div>
     <div class="qp-thumbs" role="tablist" aria-label="Fighters">${CASUAL_IDS.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="qp-th ${k===i?"on":""}" data-act="casualpick" data-v="${x}" style="--tc:${QP_COL[x]||"#888"}" aria-label="${esc(qpName(x))}"><img src="${faceSrc(x,"happy")}" alt="" draggable="false"></button>`).join("")}</div>
-    <button class="btn primary qp-go" data-act="casualgo" data-v="${id}">Train ${esc(qpName(id))} ▸</button>
+    <button class="qp-go" data-act="casualgo" data-v="${id}">Train ${esc(qpName(id))} ▸</button>
     ${sv&&sv.casual?`<p class="qp-note">Starting again replaces your current Quick Mode game</p>`:""}
    </div></div>`;}
-function qpMove(d){UI.casIdx=qpIdx()+d;UI.casDir=d<0?"from-l":"from-r";try{AU.sfx("ui");}catch(e){}render();}
-/* tilt + parallax follow the finger or mouse; a swipe changes fighter */
-if(typeof document!=="undefined"&&!window.__qpWired){window.__qpWired=1;let sx=null,sy=0;
+/* the carousel: p is how far you've dragged, in fighters (−1 = one to the left). Figures follow the finger; on release they glide to
+   the nearest fighter, and only then the screen re-renders with her in the middle (same positions, so nothing jumps) */
+function qpLay(p,glide){const st=document.getElementById("qpStage");if(!st)return;const q=st.closest(".qp");
+  st.querySelectorAll(".qp-fig").forEach(el=>{const s=+el.dataset.s;el.style.transition=glide?"left .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1),filter .28s,opacity .28s":"none";Object.assign(el.style,qpFigV(s+p));});
+  if(q){q.style.setProperty("--dx",p.toFixed(3));q.classList.toggle("qp-drag",Math.abs(p)>.04);}}
+function qpGo(t){/* t=+1: the one on the left comes in (previous) · t=−1: the next one */
+  if(qpGo.busy)return;qpGo.busy=1;const rm=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try{AU.sfx("ui");}catch(e){}const done=()=>{qpGo.busy=0;UI.casIdx=qpIdx()-t;UI.casPop=true;render();};
+  if(rm){done();return;}qpLay(t,true);setTimeout(done,290);}
+function qpMove(d){qpGo(-d);}
+if(typeof document!=="undefined"&&!window.__qpWired2){window.__qpWired2=1;let sx=null,sy=0,p=0,on=false,w=1;
   const st=()=>document.getElementById("qpStage");
-  document.addEventListener("pointermove",e=>{const el=st();if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-    const q=el.closest(".qp");if(q){q.style.setProperty("--tx",x.toFixed(3));q.style.setProperty("--ty",y.toFixed(3));}},{passive:true});
-  document.addEventListener("pointerdown",e=>{const el=st();sx=el&&el.contains(e.target)?e.clientX:null;sy=e.clientY;},{passive:true});
-  document.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-sy)){e.preventDefault&&e.preventDefault();qpMove(dx<0?1:-1);window.__qpSwiped=Date.now();}});
-  document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpMove(-1);else if(e.key==="ArrowRight")qpMove(1);});}
+  document.addEventListener("pointerdown",e=>{const el=st();if(!el||!el.contains(e.target)||e.target.closest(".qp-arr")||qpGo.busy){sx=null;return;}sx=e.clientX;sy=e.clientY;p=0;on=false;w=el.getBoundingClientRect().width*QP_GAP/100;},{passive:true});
+  document.addEventListener("pointermove",e=>{if(sx==null)return;const dx=e.clientX-sx;if(!on){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-sy)>Math.abs(dx)){sx=null;return;}on=true;}
+    p=Math.max(-1,Math.min(1,dx/w));qpLay(p,false);},{passive:true});
+  const end=()=>{if(sx==null)return;sx=null;if(!on)return;on=false;window.__qpSwiped=Date.now();const t=p<=-.22?-1:p>=.22?1:0;if(t)qpGo(t);else qpLay(0,true);};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+  document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpGo(1);else if(e.key==="ArrowRight")qpGo(-1);});}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
- qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpMove(-1);},
- qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpMove(1);},
- casualpick:d=>{UI.casIdx=CASUAL_IDS.indexOf(d.v);render();},casualno:()=>{UI.casAsk=null;render();},
+ qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(1);},
+ qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(-1);},
+ casualpick:d=>{const k=CASUAL_IDS.indexOf(d.v);if(k===qpIdx())return;UI.casIdx=k;UI.casPop=true;try{AU.sfx("ui");}catch(e){}render();},casualno:()=>{UI.casAsk=null;render();},
  casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
   const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"Ton":"Dao");
   G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);

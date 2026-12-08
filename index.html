@@ -3810,50 +3810,47 @@ html.vnopen #xsnow{display:none}
 @media (prefers-reduced-motion:reduce){.paradefx>i{animation:none;display:none}}
 .cgrow{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.cgthumb{flex:0 0 96px;display:flex;flex-direction:column;gap:4px;padding:0;background:none;border:0;color:inherit;font-size:12px;cursor:pointer}.cgthumb img{width:96px;height:128px;object-fit:cover;border:2px solid #e0b64c;border-radius:4px}
 
-/* v1.91.366 (Man): Quick Mode picker v3 — back to the game's own look (dark notched panels, gold edges, Chakra Petch), pixel in feel
-   but not blocky; the fighter as a half-body portrait scaled so her arms stay in frame (neighbours may overlap behind her) */
-.modal.m-casual{padding:0;width:min(520px,100%);height:min(100dvh,920px);max-height:100dvh;overflow:hidden;display:block;background:var(--bg)}
+/* v1.91.367 (Man): Quick Mode picker v4 — the cleaner v2 layout in the game's colours (dark violet, gold, Chakra Petch), rounded and
+   digital rather than retro; a sharp gym background; full-length fighters on a finger-drag carousel; plain ‹ › arrows; round faces */
+.modal.m-casual{padding:0;width:min(520px,100%);height:min(100dvh,920px);max-height:100dvh;overflow:hidden;display:block;background:var(--bg);clip-path:none;box-shadow:none}
 .modal.m-casual>.xbtn{display:none}
-.qp{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;--tx:0;--ty:0}
-.qp-bg{position:absolute;inset:-24px -24px 0;background:var(--qbg) center 40%/cover;filter:brightness(.62) saturate(1.05);transform:translate(calc(var(--tx)*-18px),calc(var(--ty)*-8px));transition:transform .25s ease-out}
-.qp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,16,32,.55),transparent 22%,transparent 62%,var(--bg) 96%)}
+.qp{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;--dx:0}
+.qp-bg{position:absolute;inset:0 -30px;background:var(--qbg) center 58%/cover;transform:translateX(calc(var(--dx)*14px))}
+.qp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,16,32,.5),transparent 18%,transparent 70%,rgba(20,16,32,.6))}
 .qp-top{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px 0}
-.qp-back{width:44px;height:44px;border:0;background:var(--surface);color:var(--gold);font-size:26px;line-height:1;clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--line);cursor:pointer}
-.qp-title{display:grid;padding:4px 14px;background:var(--surface);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--line)}.qp-title b{font-family:var(--f-display);font-size:18px;color:var(--gold);text-shadow:0 2px #5a3311}.qp-title small{font-size:12px;color:var(--muted)}
-.qp-controw{position:relative;z-index:5;padding:8px 12px 0}.qp-cont{min-height:44px;padding:0 14px;border:0;clip-path:var(--notch);background:#2a1d10;box-shadow:inset 0 0 0 3px var(--gold-d);color:#ffeb9d;font-family:var(--f-display);font-size:14px;cursor:pointer}
-.qp-stage{position:relative;flex:1;min-height:250px;perspective:1000px;touch-action:pan-y;user-select:none;overflow:hidden}
-.qp-main{position:absolute;inset:0;pointer-events:none;z-index:2;transform:rotateY(calc(var(--tx)*10deg));transform-style:preserve-3d;transition:transform .2s ease-out;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%)}
-.qp-main img{position:absolute;left:50%;top:2%;width:min(118%,560px);max-width:none;transform:translateX(-50%);-webkit-user-drag:none;filter:drop-shadow(0 0 2px var(--edge)) drop-shadow(0 6px 14px #0008);animation:qpBob 3.2s ease-in-out infinite}
-.qp-main.from-r img{animation:qpInR .35s cubic-bezier(.2,.8,.2,1),qpBob 3.2s ease-in-out .35s infinite}.qp-main.from-l img{animation:qpInL .35s cubic-bezier(.2,.8,.2,1),qpBob 3.2s ease-in-out .35s infinite}
-.qp-floor{display:none}
-.qp-side{position:absolute;top:10%;bottom:0;width:46%;padding:0;border:0;background:none;cursor:pointer;z-index:1;transition:transform .2s ease-out}
-.qp-side img{position:absolute;left:50%;top:0;width:200%;max-width:none;transform:translateX(-50%);filter:brightness(0) drop-shadow(0 0 1px #b99cff) drop-shadow(0 0 6px #9b62e099);opacity:.85;-webkit-user-drag:none}
-.qp-side.l{left:-14%;transform:translateX(calc(var(--tx)*8px))}.qp-side.r{right:-14%;transform:translateX(calc(var(--tx)*8px))}
-.qp-arr{position:absolute;top:40%;z-index:6;width:52px;height:60px;border:0;padding:0;clip-path:var(--notch);background:var(--surface);box-shadow:inset 0 0 0 3px var(--gold),inset 3px 3px 0 rgba(255,255,255,.12),inset -3px -4px 0 rgba(0,0,0,.35);color:var(--gold);cursor:pointer;display:grid;place-items:center}
-.qp-arr span{font-family:var(--f-display);font-size:36px;line-height:1;margin-top:-4px}.qp-arr.l{left:6px}.qp-arr.r{right:6px}.qp-arr:active{transform:translateY(2px)}
-.qp-dust{position:absolute;inset:0;z-index:3;pointer-events:none;transform:translate(calc(var(--tx)*14px),0)}
-.qp-dust i{position:absolute;left:calc(var(--k)*8% + 3%);bottom:6%;width:3px;height:3px;background:var(--gold);opacity:.55;animation:qpRise 6s linear infinite;animation-delay:calc(var(--k)*-.5s)}
-.qp-card{z-index:6;margin:-10px 8px 8px;padding:14px 14px 12px;display:grid;gap:8px}
+.qp-back{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(36,29,58,.85);color:var(--fg);font-size:26px;line-height:1;cursor:pointer;backdrop-filter:blur(4px)}
+.qp-title{display:grid;padding:5px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(36,29,58,.85);backdrop-filter:blur(4px)}.qp-title b{font-family:var(--f-display);font-size:17px;color:var(--gold)}.qp-title small{font-size:12px;color:var(--muted)}
+.qp-controw{position:relative;z-index:5;padding:8px 12px 0}.qp-cont{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--gold-d);background:rgba(42,29,16,.9);color:#ffeb9d;font-family:var(--f-display);font-size:14px;cursor:pointer}
+.qp-stage{position:relative;flex:1;min-height:260px;touch-action:pan-y;user-select:none;overflow:hidden;cursor:grab}
+.qp-stage:active{cursor:grabbing}
+.qp-floor{position:absolute;left:50%;bottom:2%;width:50%;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);z-index:1}
+.qp-fig{position:absolute;bottom:3%;height:94%;aspect-ratio:1086/1448;transform-origin:50% 100%;pointer-events:none;will-change:left,transform,filter}
+.qp-fig img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;display:block}
+.qp-fig[data-s="0"] img{animation:qpBob 3.4s ease-in-out infinite}
+.qp-arr{position:absolute;top:40%;z-index:6;width:48px;height:64px;border:0;padding:0;background:none;color:#fff;font-family:var(--f-display);font-size:54px;line-height:1;text-shadow:0 2px 6px #000c,0 0 2px #000;cursor:pointer;opacity:.9}
+.qp-arr.l{left:2px}.qp-arr.r{right:2px}.qp-arr:active{transform:scale(.9)}
+.qp-card{position:relative;z-index:6;padding:14px 14px 12px;background:var(--surface);border-top:2px solid var(--qc);border-radius:18px 18px 0 0;box-shadow:0 -10px 24px rgba(0,0,0,.35);display:grid;gap:8px;transition:transform .22s ease,opacity .22s ease}
+.qp-drag .qp-card{transform:translateY(62%);opacity:.0}
+.qp-card.pop{animation:qpCardIn .32s cubic-bezier(.2,.9,.3,1.2)}
 .qp-name{display:flex;align-items:center;gap:10px}.qp-name b{font-family:var(--f-display);font-size:24px;color:var(--fg)}
-.qp-ribbon{padding:3px 12px 3px 10px;background:var(--qc);color:#fff;font-family:var(--f-display);font-size:13px;clip-path:polygon(0 0,100% 0,90% 100%,0 100%);box-shadow:inset 0 -3px 0 #0004}
-.qp-camp{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:6px 10px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}
+.qp-ribbon{padding:3px 12px;border-radius:12px;background:var(--qc);color:#fff;font-family:var(--f-display);font-size:13px}
+.qp-camp{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:7px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
 .qp-camp b{font-family:var(--f-display);color:var(--gold)}.qp-camp span{font-size:13px;color:var(--muted)}.qp-camp em{font-style:normal;font-size:13px;color:var(--green);margin-left:auto}
 .qp-blurb{margin:0;color:var(--muted);font-size:14px}
+.qp-apt{font-family:var(--f-display);font-size:12px;color:var(--gold);margin-bottom:-4px}
 .qp-bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
 .qp-bar{display:grid;grid-template-columns:54px 24px 1fr;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.qp-g{display:grid;place-items:center;width:24px;height:22px;color:#fff;font-family:var(--f-display);font-weight:700;font-size:14px;box-shadow:inset 0 -3px 0 #0005}
+.qp-g{display:grid;place-items:center;width:24px;height:22px;border-radius:6px;color:#fff;font-family:var(--f-display);font-weight:700;font-size:14px}
 .g-S{background:#e6a817}.g-A{background:#e5533d}.g-B{background:#d9558f}.g-C{background:#3fa463}.g-D{background:#3d8ad6}.g-E{background:#7d6fd0}.g-G{background:#7a7488}
-.qp-bar i{height:8px;background:var(--edge);box-shadow:inset 0 0 0 1px var(--line)}.qp-bar u{display:block;height:8px;background:var(--qc);box-shadow:inset 0 -2px 0 #0004;transition:width .3s}
-.qp-thumbs{display:flex;justify-content:center;gap:4px}
-.qp-th{flex:0 0 44px;width:44px;height:44px;padding:0;border:0;clip-path:var(--notch);background:var(--bg2);box-shadow:inset 0 0 0 3px var(--line);overflow:hidden;cursor:pointer;position:relative}
-.qp-th img{width:100%;height:100%;object-fit:cover}.qp-th::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--line)}
-.qp-th.on::after{box-shadow:inset 0 0 0 3px var(--gold)}.qp-th.on{transform:translateY(-3px)}
-.qp-go{min-height:54px;width:100%;font-size:18px}
+.qp-bar i{height:7px;border-radius:4px;background:var(--edge);overflow:hidden}.qp-bar u{display:block;height:7px;border-radius:4px;background:var(--qc);transition:width .3s}
+.qp-thumbs{display:flex;justify-content:center;gap:5px}
+.qp-th{flex:0 0 44px;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--bg2);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.qp-th img{width:100%;height:100%;object-fit:cover}.qp-th.on{border-color:var(--tc);box-shadow:0 0 0 2px var(--gold);transform:scale(1.08)}
+.qp-go{min-height:54px;border:0;border-radius:14px;background:var(--red);color:#fff;font-family:var(--f-display);font-size:18px;font-weight:700;box-shadow:inset 0 -4px 0 var(--red-d);cursor:pointer}.qp-go:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 var(--red-d)}
 .qp-note{margin:0;text-align:center;font-size:12px;color:var(--muted)}
-@keyframes qpBob{50%{translate:0 -5px}}@keyframes qpInR{from{opacity:0;translate:60px 0}}@keyframes qpInL{from{opacity:0;translate:-60px 0}}@keyframes qpRise{to{transform:translateY(-45vh);opacity:0}}
-@media (prefers-reduced-motion:reduce){.qp-main img,.qp-dust i{animation:none}.qp-bg,.qp-main,.qp-side,.qp-dust{transform:none;transition:none}}
-.qp-apt{font-family:var(--f-display);font-size:12px;color:var(--gold);margin-bottom:-4px}
-@media (max-height:720px){.qp-blurb{display:none}.qp-card{gap:6px;padding:10px 12px}.qp-stage{min-height:200px}.qp-go{min-height:48px}.qp-top{padding-top:6px}}
+@keyframes qpBob{50%{translate:0 -4px}}@keyframes qpCardIn{from{transform:translateY(40%);opacity:0}}
+@media (max-height:720px){.qp-blurb{display:none}.qp-card{gap:6px;padding:10px 12px}.qp-stage{min-height:210px}.qp-go{min-height:48px}.qp-top{padding-top:6px}}
+@media (prefers-reduced-motion:reduce){.qp-fig img,.qp-card.pop{animation:none}.qp-card{transition:none}}
 </style></head><body>
 <div id="bootsp"><img src="a/logo.webp" alt="Muay Thai Moe"><i></i><span>กำลังเปิดค่ายมวย…</span><small>เกมบริหารค่ายมวยไทยหญิง · เล่นฟรีบนเว็บ</small></div>
 <script>window.__MTM_ART=["alicia_sheet.png","alicia_special.png","baibua_sheet.png","baibua_special.png","baiyok_sheet.webp","baiyok_white_sheet.webp","baiyok_xmas_sheet.webp","baiyok_xmas_special.webp","bull1_sheet.webp","bull2_sheet.webp","bull3_sheet.webp","chaba_sheet.png","chaba_special.png","coach_daeng_sheet.webp","coach_daeng_xmas_sheet.webp","fah_loykrathong_sheet.webp","fah_loykrathong_special.webp","fah_sheet.webp","fah_special.webp","fah_xmas_sheet.webp","fah_xmas_special.webp","gang1_sheet.webp","gang1_xmas_sheet.webp","gang2_sheet.webp","gang2_xmas_sheet.webp","gang3_sheet.webp","gang3_xmas_sheet.webp","gang4_sheet.webp","gang4_xmas_sheet.webp","gang5_sheet.webp","gang5_xmas_sheet.webp","gangsilver_sheet.webp","gangsilver_xmas_sheet.webp","kati_loykrathong_sheet.webp","kati_loykrathong_special.webp","kati_sheet.webp","kati_special.webp","kati_xmas_sheet.webp","kati_xmas_special.webp","krahang_sheet.webp","krasue_sheet.webp","mabong_sheet.webp","mali_loykrathong_sheet.webp","mali_loykrathong_special.webp","mali_sheet.webp","mali_special.webp","mali_xmas_sheet.webp","mali_xmas_special.webp","morphi_sheet.webp","nl_ladda_blood_sheet.webp","nl_ladda_hood_sheet.webp","nl_ladda_sheet.webp","nl_meili_sheet.webp","nl_meili_special.webp","nl_nia_sheet.webp","nl_nia_special.webp","nl_rosa_sheet.webp","nl_rosa_special.webp","nl_varya_sheet.webp","nl_varya_special.webp","npc10_sheet.webp","npc11_sheet.webp","npc12_sheet.webp","npc13_sheet.webp","npc14_sheet.webp","npc1_sheet.webp","npc2_sheet.webp","npc3_sheet.webp","npc4_sheet.webp","npc5_sheet.webp","npc6_sheet.webp","npc7_sheet.webp","npc8_sheet.webp","npc9_sheet.webp","npc_alicia_mom.webp","npc_alicia_mom_soft.webp","npc_baibua_dad.webp","npc_baibua_dad_smile.webp","npc_baibua_mom.webp","npc_baibua_mom_soft.webp","npc_baiyok_black_angry.webp","npc_baiyok_black_angry_face.webp","npc_baiyok_black_flustered.webp","npc_baiyok_black_flustered_face.webp","npc_baiyok_black_happy.webp","npc_baiyok_black_happy_face.webp","npc_baiyok_black_sad.webp","npc_baiyok_black_sad_face.webp","npc_baiyok_casual.webp","npc_baiyok_casual_face.webp","npc_baiyok_casual_flustered.webp","npc_baiyok_casual_flustered_face.webp","npc_baiyok_casual_pout.webp","npc_baiyok_casual_pout_face.webp","npc_baiyok_casual_sad.webp","npc_baiyok_casual_sad_face.webp","npc_baiyok_train.webp","npc_baiyok_train_face.webp","npc_baiyok_white_angry.webp","npc_baiyok_white_angry_face.webp","npc_baiyok_white_cry.webp","npc_baiyok_white_cry_face.webp","npc_baiyok_white_flustered.webp","npc_baiyok_white_flustered_face.webp","npc_baiyok_white_happy.webp","npc_baiyok_white_happy_face.webp","npc_baiyok_white_sad.webp","npc_baiyok_white_sad_face.webp","npc_baiyok_white_surprised.webp","npc_baiyok_white_surprised_face.webp","npc_baiyok_xmas.webp","npc_baiyok_xmas_face.webp","npc_baiyok_xmas_fl.webp","npc_baiyok_xmas_fl_face.webp","npc_baiyok_xmas_pout.webp","npc_baiyok_xmas_pout_face.webp","npc_boris.webp","npc_caster.webp","npc_caster_shout.webp","npc_chaba_bro.webp","npc_chaba_bro_sad.webp","npc_chaba_bro_stand.webp","npc_chaba_dad.webp","npc_chaba_dad_soft.webp","npc_gala_mc.webp","npc_gala_mc_awk.webp","npc_gala_mc_hype.webp","npc_gang1_xmas.webp","npc_gang2_xmas.webp","npc_gang3_xmas.webp","npc_gang4_xmas.webp","npc_gang5_xmas.webp","npc_gang_boss.webp","npc_gang_boss_face.webp","npc_gang_goldblack.webp","npc_gang_group.webp","npc_gang_silver.webp","npc_gangsilver_xmas.webp","npc_grandma.webp","npc_hialong.webp","npc_hialong_angry.webp","npc_krerk.webp","npc_krerk_face.webp","npc_krit.webp","npc_krit_panic.webp","npc_luangpho.webp","npc_mabelle.webp","npc_mabelle_excited.webp","npc_mali_mom.webp","npc_mali_mom_laugh.webp","npc_mali_mom_tear.webp","npc_mark_guide.webp","npc_mark_guide_pain.webp","npc_mc_central.webp","npc_mc_central_hype.webp","npc_mc_isan.webp","npc_mc_isan_hype.webp","npc_mc_north.webp","npc_mc_north_f.webp","npc_mc_north_f_hype.webp","npc_mc_north_hype.webp","npc_mc_south.webp","npc_mc_south_hype.webp","npc_minnie.webp","npc_minnie_smirk.webp","npc_mint.webp","npc_mint_flustered.webp","npc_morphi.webp","npc_morphi_confident.webp","npc_morphi_scared.webp","npc_nai.webp","npc_nil.webp","npc_nil_smirk.webp","npc_pailin_dad.webp","npc_pailin_dad_soft.webp","npc_petchara_face.webp","npc_phet.webp","npc_phet_smile.webp","npc_ploy_mom.webp","npc_ploy_mom_cry.webp","npc_qhost_correct.webp","npc_qhost_excited.webp","npc_qhost_smile.webp","npc_qhost_suspense.webp","npc_qhost_wrong.webp","npc_suea.webp","npc_suea_angry.webp","npc_tabtim_dad.webp","npc_tabtim_dad_laugh.webp","npc_tabtim_mom.webp","npc_tabtim_mom_laugh.webp","npc_tani_angry.webp","npc_tani_angry_smile.webp","npc_tani_face.webp","npc_tani_neutral.webp","npc_tani_scary.webp","npc_tani_shy.webp","npc_tani_smile.webp","npc_tani_xmas.webp","npc_tani_xmas_face.webp","npc_thief.webp","npc_thief2.webp","npc_thief2_xmas.webp","npc_thief_xmas.webp","npc_tiger_boss.webp","npc_tiger_boss_cry.webp","npc_uncle_mat.webp","npc_uncle_mat_smile.webp","npc_vector_knight.webp","npc_vector_knight_face.webp","npc_vector_mesa.webp","npc_vector_mesa_face.webp","npc_vector_vega.webp","npc_vector_vega_face.webp","npc_vendor_green.webp","npc_vendor_red.webp","pailin_sheet.webp","pailin_special.webp","pailin_xmas_sheet.webp","pailin_xmas_special.webp","petchara_sheet.webp","phiphong_sheet.webp","ploy_loykrathong_sheet.webp","ploy_loykrathong_special.webp","ploy_sheet.webp","ploy_special.webp","ploy_xmas_sheet.webp","ploy_xmas_special.webp","rg_chaytrae1_sheet.webp","rg_chaytrae2_sheet.webp","rg_jinlong1_sheet.webp","rg_jinlong2_sheet.webp","rg_russian1_sheet.webp","rg_russian2_sheet.webp","rg_sasaeng1_sheet.webp","rg_sasaeng2_sheet.webp","rgp_buriram_sheet.webp","rgp_chanthaburi_sheet.webp","rgp_chiangrai_sheet.webp","rgp_chumphon_sheet.webp","rgp_khonkaen_sheet.webp","rgp_lampang_sheet.webp","rgp_lopburi_sheet.webp","rgp_nakhonsi_sheet.webp","rgp_nan_sheet.webp","rgp_phetchaburi_sheet.webp","rgp_songkhla_sheet.webp","rgp_suphan_sheet.webp","rgp_surat_sheet.webp","rgp_ubon_sheet.webp","rgp_udon_sheet.webp","rgp_uttaradit_sheet.webp","rin_loykrathong_sheet.webp","rin_loykrathong_special.webp","rin_sheet.webp","rin_special.webp","rin_xmas_sheet.webp","rin_xmas_special.webp","rooster1_sheet.webp","rooster2_sheet.webp","rooster3_sheet.webp","rooster4_sheet.webp","rooster5_sheet.webp","staff_amnat_sheet.webp","staff_bunruean_sheet.webp","staff_chaloem_sheet.webp","staff_danny_sheet.webp","staff_james_sheet.webp","staff_jan_sheet.webp","staff_kenji_sheet.webp","staff_marco_sheet.webp","staff_noina_sheet.webp","staff_nok_sheet.webp","staff_oi_sheet.webp","staff_paeng_sheet.webp","staff_pin_sheet.webp","staff_sming_sheet.webp","staff_som_sheet.webp","staff_tewan_sheet.webp","staff_tong_sheet.webp","staff_tui_sheet.webp","staff_wilai_sheet.webp","staff_wit_sheet.webp","staff_yai_sheet.webp","staff_ying_sheet.webp","tabtim_sheet.png","tabtim_special.png","tani_sheet.webp","tani_xmas_sheet.webp","thief2_sheet.webp","thief2_xmas_sheet.webp","thief_sheet.webp","thief_xmas_sheet.webp"];</script>
@@ -11704,7 +11701,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.366";
+const VERSION="1.91.367";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -23268,45 +23265,57 @@ const QP_COL={kati:"#d9373b",mali:"#2f6fdc",rin:"#2f9a5a",ploy:"#7b3fbf",fah:"#c
 /* Umamusume-style letter grades from the 1–20 stat */
 const qpApt=r=>r>=1.3?"S":r>=1.17?"A":r>=1.06?"B":r>=.95?"C":r>=.85?"D":r>=.75?"E":"G";
 const qpGrade=v=>v>=16?"S":v>=13.5?"A":v>=11?"B":v>=9?"C":v>=7?"D":v>=5?"E":"G";
-function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CASUAL_IDS[i],L=CASUAL_IDS[(i+n-1)%n],R=CASUAL_IDS[(i+1)%n],S=qpStats()[id]||{a:{}},dir=UI.casDir||"",col=QP_COL[id]||"#d9373b";UI.casDir="";
+/* v1.91.367 (Man): back to the cleaner card layout, in the game's own colours. The fighters sit on a carousel you drag with a finger:
+   the one in the middle is in colour, the next ones wait as silhouettes; while you drag, the info card folds down and pops back
+   up for the new fighter. The arrows are plain ‹ › glyphs. Full-length figures, nothing faded. */
+const QP_GAP=44; /* % of the stage width between neighbours */
+function qpFigV(e){const d=Math.min(1,Math.abs(e)),o=Math.max(0,1-Math.max(0,Math.abs(e)-1));
+  return {left:(50+e*QP_GAP).toFixed(2)+"%",transform:`translateX(-50%) scale(${(1-.24*d).toFixed(3)})`,filter:`brightness(${(1-d).toFixed(3)})${d>.5?" drop-shadow(0 0 1px #d9c8ff) drop-shadow(0 0 6px #9b62e099)":""}`,opacity:(o*(d>.5?.85:1)).toFixed(2),zIndex:String(3-Math.round(d*2))};}
+function qpFig(k,e){const v=qpFigV(e);return `left:${v.left};transform:${v.transform};filter:${v.filter};opacity:${v.opacity};z-index:${v.zIndex}`;}
+function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CASUAL_IDS[i],S=qpStats()[id]||{a:{}},col=QP_COL[id]||"#d9373b",pop=UI.casPop;UI.casPop=false;
   const cont=sv&&sv.casual?`<button class="qp-cont" data-act="casualcont">▶ เล่นต่อ · ${esc(casName(sv,sv.casual.pick))} · สัปดาห์ ${Math.min(sv.week,52)}${sv.ended?" · จบแล้ว":""}</button>`:"";
-  /* aptitude, not raw strength: everyone starts at the same level in a Quick run, so grade each weapon against her own average */
   const vals=Object.values(S.a),avg=vals.length?vals.reduce((x,y)=>x+y,0)/vals.length:1;
   const bars=QP_STATS.map(([k,t])=>{const r=(S.a[k]||0)/avg,g=qpApt(r);return `<div class="qp-bar"><span class="qp-bl">${t}</span><b class="qp-g g-${g}">${g}</b><i><u style="width:${Math.round(Math.min(1,Math.max(.08,(r-.55)/.9))*100)}%"></u></i></div>`;}).join("");
+  const figs=[-2,-1,0,1,2].map(s=>{const x=CASUAL_IDS[((i+s)%n+n)%n];return `<div class="qp-fig" data-s="${s}" style="${qpFig(x,s)}"><img src="${qpArt(x)}" alt="${s?"":esc(qpName(x))}" draggable="false"></div>`;}).join("");
   return `<div class="qp" style="--qbg:url('${ASSET}bg_qpick_gym.webp');--qc:${col}">
    <div class="qp-bg"></div>
    <div class="qp-top"><button class="qp-back" data-act="closeModal" aria-label="กลับ">‹</button><div class="qp-title"><b>Quick Mode</b><small>เลือกนักมวย · 1 ปี 1 เข็มขัด</small></div></div>
    ${cont?`<div class="qp-controw">${cont}</div>`:""}
-   <div class="qp-stage" id="qpStage">
-    <button class="qp-side l" data-act="qprev" aria-label="คนก่อนหน้า" tabindex="-1"><img src="${qpArt(L)}" alt="" draggable="false"></button>
-    <button class="qp-side r" data-act="qnext" aria-label="คนถัดไป" tabindex="-1"><img src="${qpArt(R)}" alt="" draggable="false"></button>
-    <div class="qp-main ${dir}"><div class="qp-floor"></div><img src="${qpArt(id)}" alt="${esc(qpName(id))}" draggable="false"></div>
-    <div class="qp-dust" aria-hidden="true">${Array.from({length:12},(_,k)=>`<i style="--k:${k}"></i>`).join("")}</div>
-    <button class="qp-arr l" data-act="qprev" aria-label="คนก่อนหน้า"><span>‹</span></button><button class="qp-arr r" data-act="qnext" aria-label="คนถัดไป"><span>›</span></button>
+   <div class="qp-stage" id="qpStage"><div class="qp-floor"></div>${figs}
+    <button class="qp-arr l" data-act="qprev" aria-label="คนก่อนหน้า">‹</button><button class="qp-arr r" data-act="qnext" aria-label="คนถัดไป">›</button>
    </div>
-   <div class="qp-card px">
+   <div class="qp-card ${pop?"pop":""}">
     <div class="qp-name"><span class="qp-ribbon">${esc(S.style||"")}</span><b>${esc(qpName(id))}</b></div>
     <div class="qp-camp"><b>${QP_CAMP[id].n}</b><span>${QP_CAMP[id].at} · ${QP_WEALTH[QP_CAMP[id].w]}</span><em>${QP_CAMP[id].edge}</em></div>
     <p class="qp-blurb">${CASUAL_BLURB[id]}</p>
     <div class="qp-apt">ความถนัด</div><div class="qp-bars">${bars}</div>
     <div class="qp-thumbs" role="tablist" aria-label="นักมวย">${CASUAL_IDS.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="qp-th ${k===i?"on":""}" data-act="casualpick" data-v="${x}" style="--tc:${QP_COL[x]||"#888"}" aria-label="${esc(qpName(x))}"><img src="${faceSrc(x,"happy")}" alt="" draggable="false"></button>`).join("")}</div>
-    <button class="btn primary qp-go" data-act="casualgo" data-v="${id}">ปั้น${esc(qpName(id))} ▸</button>
+    <button class="qp-go" data-act="casualgo" data-v="${id}">ปั้น${esc(qpName(id))} ▸</button>
     ${sv&&sv.casual?`<p class="qp-note">เริ่มใหม่จะเขียนทับเกม Quick Mode เดิม</p>`:""}
    </div></div>`;}
-function qpMove(d){UI.casIdx=qpIdx()+d;UI.casDir=d<0?"from-l":"from-r";try{AU.sfx("ui");}catch(e){}render();}
-/* tilt + parallax follow the finger or mouse; a swipe changes fighter */
-if(typeof document!=="undefined"&&!window.__qpWired){window.__qpWired=1;let sx=null,sy=0;
+/* the carousel: p is how far you've dragged, in fighters (−1 = one to the left). Figures follow the finger; on release they glide to
+   the nearest fighter, and only then the screen re-renders with her in the middle (same positions, so nothing jumps) */
+function qpLay(p,glide){const st=document.getElementById("qpStage");if(!st)return;const q=st.closest(".qp");
+  st.querySelectorAll(".qp-fig").forEach(el=>{const s=+el.dataset.s;el.style.transition=glide?"left .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1),filter .28s,opacity .28s":"none";Object.assign(el.style,qpFigV(s+p));});
+  if(q){q.style.setProperty("--dx",p.toFixed(3));q.classList.toggle("qp-drag",Math.abs(p)>.04);}}
+function qpGo(t){/* t=+1: the one on the left comes in (previous) · t=−1: the next one */
+  if(qpGo.busy)return;qpGo.busy=1;const rm=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try{AU.sfx("ui");}catch(e){}const done=()=>{qpGo.busy=0;UI.casIdx=qpIdx()-t;UI.casPop=true;render();};
+  if(rm){done();return;}qpLay(t,true);setTimeout(done,290);}
+function qpMove(d){qpGo(-d);}
+if(typeof document!=="undefined"&&!window.__qpWired2){window.__qpWired2=1;let sx=null,sy=0,p=0,on=false,w=1;
   const st=()=>document.getElementById("qpStage");
-  document.addEventListener("pointermove",e=>{const el=st();if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-    const q=el.closest(".qp");if(q){q.style.setProperty("--tx",x.toFixed(3));q.style.setProperty("--ty",y.toFixed(3));}},{passive:true});
-  document.addEventListener("pointerdown",e=>{const el=st();sx=el&&el.contains(e.target)?e.clientX:null;sy=e.clientY;},{passive:true});
-  document.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-sy)){e.preventDefault&&e.preventDefault();qpMove(dx<0?1:-1);window.__qpSwiped=Date.now();}});
-  document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpMove(-1);else if(e.key==="ArrowRight")qpMove(1);});}
+  document.addEventListener("pointerdown",e=>{const el=st();if(!el||!el.contains(e.target)||e.target.closest(".qp-arr")||qpGo.busy){sx=null;return;}sx=e.clientX;sy=e.clientY;p=0;on=false;w=el.getBoundingClientRect().width*QP_GAP/100;},{passive:true});
+  document.addEventListener("pointermove",e=>{if(sx==null)return;const dx=e.clientX-sx;if(!on){if(Math.abs(dx)<8)return;if(Math.abs(e.clientY-sy)>Math.abs(dx)){sx=null;return;}on=true;}
+    p=Math.max(-1,Math.min(1,dx/w));qpLay(p,false);},{passive:true});
+  const end=()=>{if(sx==null)return;sx=null;if(!on)return;on=false;window.__qpSwiped=Date.now();const t=p<=-.22?-1:p>=.22?1:0;if(t)qpGo(t);else qpLay(0,true);};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+  document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpGo(1);else if(e.key==="ArrowRight")qpGo(-1);});}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
- qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpMove(-1);},
- qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpMove(1);},
- casualpick:d=>{UI.casIdx=CASUAL_IDS.indexOf(d.v);render();},casualno:()=>{UI.casAsk=null;render();},
+ qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(1);},
+ qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(-1);},
+ casualpick:d=>{const k=CASUAL_IDS.indexOf(d.v);if(k===qpIdx())return;UI.casIdx=k;UI.casPop=true;try{AU.sfx("ui");}catch(e){}render();},casualno:()=>{UI.casAsk=null;render();},
  casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
   const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"ต้น":"ดาว");
   G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);
@@ -23557,7 +23566,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="4189a9f88a";
+var B="58a5518c51";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

@@ -35461,5 +35461,6 @@
  "ความอึด +1.5": "Stamina +1.5",
  "ค่ายริมทะเลดอนสัก": "Don Sak Seaside Camp",
  "ใจสู้ +1.5": "Composure +1.5",
- "</p>\n    <div class=\"qp-apt\">ความถนัด</div><div class=\"qp-bars\">": "</p>\n    <div class=\"qp-apt\">Aptitude</div><div class=\"qp-bars\">"
+ "</p>\n    <div class=\"qp-apt\">ความถนัด</div><div class=\"qp-bars\">": "</p>\n    <div class=\"qp-apt\">Aptitude</div><div class=\"qp-bars\">",
+ "\n    <button class=\"qp-arr l\" data-act=\"qprev\" aria-label=\"คนก่อนหน้า\">‹</button><button class=\"qp-arr r\" data-act=\"qnext\" aria-label=\"คนถัดไป\">›</button>\n   </div>\n   <div class=\"qp-card ": "\n    <button class=\"qp-arr l\" data-act=\"qprev\" aria-label=\"Previous fighter\">‹</button><button class=\"qp-arr r\" data-act=\"qnext\" aria-label=\"Next fighter\">›</button>\n   </div>\n   <div class=\"qp-card "
 }
