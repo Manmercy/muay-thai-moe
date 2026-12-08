@@ -7850,7 +7850,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.362";
+const VERSION="1.91.363";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12509,6 +12509,8 @@ Object.assign(CARDS,{
 /* ===== v1.80: redeem codes + the Loy Krathong event (a floating-market gauntlet against the helmet gang) ===== */
 const REDEEM={"U0lSSUNIQUky":{k:"gate"},"U0lSSUNIQUlYTUFT":{k:"xmas"},"WE1BU01PRTY5":{k:"xmas"},"TE9ZS1JBVEhPTkc2OQ==":{k:"loy",from:"2026-11-18",to:"2026-12-07"}};
 function evTest(){try{return !/github\.io$/.test(location.hostname)||/evtest/.test(location.hash)||localStorage.getItem("mtm-evtest")==="1";}catch(e){return false;}}
+/* v1.91.363 (Man): Quick Mode is a closed one-year run — no live calendar events (Christmas, Loy Krathong, thieves) in it */
+const liveEvOff=()=>typeof G!=="undefined"&&!!G&&!!G.casual;
 function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 const LOY_LADDER=["gang1","gang1","gang2","gang2","gang3","gang3","gang4","gang6","gang5"];
 const LOY_TIERS=[["gold","Gold",1200],["silver","Silver",800],["bronze","Bronze",400]]; /* v1.89.31: easier so most players see more than one ending */
@@ -12994,7 +12996,7 @@ const THIEF_WK=[24,27];
 /* v1.90.8 (Man): Tum comes (1) once a real day 20–23 Nov 2026, (2) every week for the 4 game weeks after you first start the riverside brawl —
    saves that already played it without meeting him get those 4 weeks from now — and (3) game weeks 24–27 every year (was 24–28) */
 const THIEF_DAYS=["2026-11-20","2026-11-23"];
-const thiefDaily=()=>{const t=todayStr();return t>=THIEF_DAYS[0]&&t<=THIEF_DAYS[1];};
+const thiefDaily=()=>{if(liveEvOff())return false;const t=todayStr();return t>=THIEF_DAYS[0]&&t<=THIEF_DAYS[1];};
 const thiefWin=G=>{const L=loyOf(G);if(!L)return false;const w=absWeek(G);return (G.week>=THIEF_WK[0]&&G.week<=THIEF_WK[1])||(L.thiefFrom!=null&&w>=L.thiefFrom&&w<L.thiefFrom+4);};
 /* v1.90.9 (Man): the real-day visits go to Tuy, Tum's younger brother (red mask, own sprite + portrait) — stronger, 3 rounds, bigger reward, once a real day.
    Tum keeps the game-week windows. Each has his own once-per-day/once-per-week clock, so when windows overlap both can be caught. */
@@ -13050,7 +13052,7 @@ Object.assign(ACT,{
 
 /* ===== v1.82: code-content replay in settings + the Loy Krathong gacha (festival only) ===== */
 const LOY_FEST={from:"2026-11-18",to:"2026-12-07"};
-function loyFest(){const t=todayStr();return evTest()||(t>=LOY_FEST.from&&t<=LOY_FEST.to);}
+function loyFest(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=LOY_FEST.from&&t<=LOY_FEST.to);}
 const LG_COST=30,LG_PITY=10;
 function loyPull(G){if(!loyFest()||(G.dust||0)<LG_COST)return null;G.dust-=LG_COST;G.lgPity=(G.lgPity||0)+1;G.lgPulls=(G.lgPulls||0)+1;G.cards=G.cards||{};
   const pool=Object.keys(CARDS).filter(k=>CARDS[k].lg),by=r=>pool.filter(k=>CARDS[k].r===r);const x=srand(G,(G.lgPity*173+G.lgPulls*11)|0);
@@ -13059,7 +13061,7 @@ function loyPull(G){if(!loyFest()||(G.dust||0)<LG_COST)return null;G.dust-=LG_CO
   else{o.n=(o.n||1)+1;o.spare=(o.spare||0)+1;res={id,spare:o.spare,canUp:(o.lv||1)<3};} /* v1.85.1: every duplicate is kept — the player levels the card up or breaks it down on the card page */
   res.loy=1;return res;}
 // v1.87.3: before the festival the box is on show but locked, with its opening time
-function loySoon(){const t=todayStr();return !evTest()&&t<LOY_FEST.from;}
+function loySoon(){if(liveEvOff())return false;const t=todayStr();return !evTest()&&t<LOY_FEST.from;}
 function loyGachaHTML(){if(loySoon()){const all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
     return `<div class="gacha loyg soon"><span><b class="goldt">Loy Krathong gacha</b> <small>Opens Nov 18 at 00:00 until Dec 7 · Thai-dress cards: ${all} cards · save up your stardust</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens Nov 18</button></div>`;}
   if(!loyFest())return "";const own=Object.keys(CARDS).filter(k=>CARDS[k].lg&&(G.cards||{})[k]).length,all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
@@ -18232,8 +18234,8 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 const XMAS_FEST={from:"2026-12-04",to:"2027-01-04"}; /* Man (3 Dec 2026): opens 4 Dec, the day of release; the round-up still waits for 25 Dec */
 /* Man (3 Dec 2026): the event opens at noon on 4 Dec, together with Coach Daeng's announcement */
 const xmasBeforeNoon=()=>todayStr()===XMAS_FEST.from&&new Date().getHours()<12;
-function xmasOn(){const t=todayStr();return evTest()||(t>=XMAS_FEST.from&&t<=XMAS_FEST.to&&!xmasBeforeNoon());}
-function xmasSoon(){return !evTest()&&(todayStr()<XMAS_FEST.from||xmasBeforeNoon());}
+function xmasOn(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=XMAS_FEST.from&&t<=XMAS_FEST.to&&!xmasBeforeNoon());}
+function xmasSoon(){return !liveEvOff()&&!evTest()&&(todayStr()<XMAS_FEST.from||xmasBeforeNoon());}
 const xmasOf=G=>G&&G.ev&&G.ev.xmas;
 const XMAS_GIRLS=["kati","mali","rin","ploy","fah"];
 /* art: <id>_xmas[_fl|_pout].webp (+ _face) — Baiyok uses npc_baiyok_xmas, Kru Daeng coach_xmas (one picture) */
@@ -18630,7 +18632,7 @@ const XMAS_GANG_FROM="2026-12-25";
 const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
 /* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก") on at least the second day of handing out gifts — keeps a reason to come back tomorrow; the 25th opens it for everyone */
 const XG_DAYS=2,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
-const xgangOpen=()=>evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM;
+const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM);
 const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}” · play on {n} days".replace("{t}",XMAS_TIERS[2].n).replace("{n}",XG_DAYS);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
@@ -19321,7 +19323,7 @@ if(typeof EVENTS!=="undefined")EVENTS.push(
    Story Mode events are switched off here (pendingEvents in ui.js lets only e.casual through); this file adds the few scenes Casual needs. */
 const CASUAL_IDS=["kati","mali","rin","ploy","fah"];
 const CASUAL_SLOT="c";
-const CASUAL_BLURB={kati:"Heavy kicks, footwork, never backs down",mali:"Elbows, knees, clinch, slippery",rin:"Planner, counters, quick wits",ploy:"Heavy hands, huge power",fah:"Fierce elbows, fast, sharper when hurt"};
+const CASUAL_BLURB={kati:"Fast hands, high speed, never backs down",mali:"Clean kicks, good footwork, never runs out of gas",rin:"วางแผน สวนBack การ์ดแน่น",ploy:"Heavy knees, strong clinch, takes any punch",fah:"Fierce elbows, heavy hands, hits harder when hurt"}; /* v1.91.364: matched to their real stats */
 const casualOn=G=>!!(G&&G.casual);
 const casualSave=()=>{try{return loadSlot(CASUAL_SLOT);}catch(e){return null;}};
 function casScale(f,target){const o=ovr(f.a);if(!o)return;const k=target/o;for(const [a] of ATTRS)f.a[a]=clamp(f.a[a]*k,1,20);}
@@ -19386,17 +19388,50 @@ if(typeof EVENTS!=="undefined"){EVENTS.push(
  {id:"cas_qual",casual:true,pri:80,look:"fight",bg:"hall",when:G=>casualOn(G)&&G.week>=41&&G.week<=44,steps:[{inject:G=>casualQualSteps(G)}]});
  for(const id of ["semi_result","champ_parade"]){const e=EVENTS.find(x=>x.id===id);if(e)e.casual=true;}}
 
-/* ---- title menu ---- */
-function casualHTML(){const sv=casualSave(),ask=UI.casAsk;
-  const cont=sv&&sv.casual?`<div class="slot"><div class="sl-i">▶</div><div class="sl-t"><b>Continue</b><small>${esc(casName(sv,sv.casual.pick))} · Week ${Math.min(sv.week,52)}${sv.ended?" · finished":""}</small></div><button class="btn sm gold" data-act="casualcont">Load</button></div>`:"";
-  return `<h2>Quick Mode</h2><p class="meta">Pick one fighter and take her to the provincial title within one year, then it ends · The other four become your rivals · Saved apart from Story Mode</p>
-   ${cont?`<div class="slots">${cont}</div><p class="meta">Starting again replaces your current Quick Mode game</p>`:""}
-   <div class="caspick">${CASUAL_IDS.map(id=>`<button class="cascard ${ask===id?"on":""}" data-act="casualpick" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(CANON[id].name)}</b><small>${CASUAL_BLURB[id]}</small></button>`).join("")}</div>
-   ${ask?`<div class="mfoot"><button class="btn ghost" data-act="casualno">Cancel</button><button class="btn primary" data-act="casualgo">Train ${esc(CANON[ask].name)} ▸</button></div>`:`<div class="mfoot"><button class="btn ghost" data-act="closeModal">Close</button></div>`}`;}
+/* ---- title menu: the 2.5D picker (v1.91.364, Man) ----
+   three on stage at a time: the one in the middle in full colour, half-body, tilting with your finger; her neighbours as dark
+   silhouettes behind her. Swipe, tap the arrows or the silhouettes, or use the arrow keys. Stats come from her real numbers. */
+const QP_STATS=[["punch","Punch"],["kick","Kick"],["knee","Knee"],["elbow","Elbow"],["clinch","Clinch"],["speed","Speed"]];
+let QP_A=null;
+function qpStats(){if(QP_A)return QP_A;try{const g=newGame({seed:1});QP_A=Object.fromEntries(CASUAL_IDS.map(id=>[id,{a:{...g.F[id].a},style:styleOf(g.F[id].a)}]));}catch(e){QP_A={};}return QP_A;}
+const qpIdx=()=>((UI.casIdx|0)%CASUAL_IDS.length+CASUAL_IDS.length)%CASUAL_IDS.length;
+const qpArt=id=>`${ASSET}${id}_fight_happy.webp`;
+function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CASUAL_IDS[i],L=CASUAL_IDS[(i+n-1)%n],R=CASUAL_IDS[(i+1)%n],S=qpStats()[id]||{a:{}},dir=UI.casDir||"";UI.casDir="";
+  const cont=sv&&sv.casual?`<button class="qp-cont" data-act="casualcont">▶ Continue · ${esc(casName(sv,sv.casual.pick))} · Week ${Math.min(sv.week,52)}${sv.ended?" · finished":""}</button>`:"";
+  const bars=QP_STATS.map(([k,t])=>{const v=S.a[k]||0;return `<div class="qp-bar"><span>${t}</span><i><b style="width:${Math.round(Math.min(1,v/16)*100)}%"></b></i></div>`;}).join("");
+  return `<div class="qp" style="--qbg:url('${ASSET}${BGIMG.gymdusk||BGIMG.camp}')">
+   <div class="qp-bg"></div>
+   <div class="qp-head"><b>Quick Mode</b><small>Pick one fighter · Win the provincial title in one year</small>${cont}</div>
+   <div class="qp-stage" id="qpStage">
+    <button class="qp-side l" data-act="qprev" aria-label="Previous fighter"><img src="${qpArt(L)}" alt=""></button>
+    <button class="qp-side r" data-act="qnext" aria-label="Next fighter"><img src="${qpArt(R)}" alt=""></button>
+    <div class="qp-main ${dir}"><div class="qp-floor"></div><img src="${qpArt(id)}" alt="${esc(CANON[id].name)}"></div>
+    <div class="qp-dust" aria-hidden="true">${Array.from({length:14},(_,k)=>`<i style="--k:${k}"></i>`).join("")}</div>
+    <button class="qp-arr l" data-act="qprev" aria-label="Previous fighter">‹</button><button class="qp-arr r" data-act="qnext" aria-label="Next fighter">›</button>
+   </div>
+   <div class="qp-info">
+    <div class="qp-dots">${CASUAL_IDS.map((x,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
+    <div class="qp-name"><b>${esc(CANON[id].name)}</b><span class="pill">${esc(S.style||"")}</span></div>
+    <p class="qp-blurb">${CASUAL_BLURB[id]}</p>
+    <div class="qp-bars">${bars}</div>
+    <div class="qp-foot"><button class="btn ghost" data-act="closeModal">Back</button><button class="btn primary" data-act="casualgo" data-v="${id}">Train ${esc(CANON[id].name)} ▸</button></div>
+    ${sv&&sv.casual?`<p class="meta center">Starting again replaces your current Quick Mode game</p>`:""}
+   </div></div>`;}
+function qpMove(d){UI.casIdx=qpIdx()+d;UI.casDir=d<0?"from-l":"from-r";try{AU.sfx("ui");}catch(e){}render();}
+/* tilt + parallax follow the finger or mouse; a swipe changes fighter */
+if(typeof document!=="undefined"&&!window.__qpWired){window.__qpWired=1;let sx=null,sy=0;
+  const st=()=>document.getElementById("qpStage");
+  document.addEventListener("pointermove",e=>{const el=st();if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    const q=el.closest(".qp");if(q){q.style.setProperty("--tx",x.toFixed(3));q.style.setProperty("--ty",y.toFixed(3));}},{passive:true});
+  document.addEventListener("pointerdown",e=>{const el=st();sx=el&&el.contains(e.target)?e.clientX:null;sy=e.clientY;},{passive:true});
+  document.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-sy)){e.preventDefault&&e.preventDefault();qpMove(dx<0?1:-1);window.__qpSwiped=Date.now();}});
+  document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpMove(-1);else if(e.key==="ArrowRight")qpMove(1);});}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
- casualpick:d=>{UI.casAsk=d.v;render();},casualno:()=>{UI.casAsk=null;render();},
- casualgo:()=>{const pick=UI.casAsk;if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
+ qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpMove(-1);},
+ qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpMove(1);},
+ casualpick:d=>{UI.casIdx=CASUAL_IDS.indexOf(d.v);render();},casualno:()=>{UI.casAsk=null;render();},
+ casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
   const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"Ton":"Dao");
   G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");

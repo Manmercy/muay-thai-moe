@@ -35409,5 +35409,18 @@
  "ร้องได้ แต่โบกมือให้ครบทุกคนก่อน …ปีนี้ร้องน้อยกว่าปีก่อนหน่อยก็ดี": "You can cry, but wave to everyone first… and maybe cry a bit less than last year.",
  "ขบวนเลี้ยวเข้าลานวัด วงกลองยาวตีรับเป็นจังหวะ ตึ่ง ตึ่ง ทิง คนทั้งตำบลออกมายืนสองข้างทาง แข่งกันคล้องพวงมาลัยจนแทบมองไม่เห็นหน้า": "The parade turns into the temple grounds. A klong yao drum troupe picks up the beat, tum, tum, ting. The whole tambon lines both sides, and so many people hang garlands on her that you can barely see her face.",
  "เช้าวันรุ่งขึ้น วินมอไซค์ลุงหวังขี่นำรถกระบะติดลำโพงที่ประดับดอกดาวเรืองเต็มคัน ป้าแต๋วยืนโบกผ้าขาวม้าอยู่หน้าร้านส้มตำ": "Next morning, Uncle Wang rides his motorbike taxi ahead of a pickup truck with loudspeakers, covered in marigolds from bumper to bumper. Auntie Taew waves her pha khao ma from outside the som tam stall.",
- "เช้าวันรุ่งขึ้น ขบวนรถกระบะแห่เข้าตำบลอีกครั้ง ปีนี้ชาวบ้านเตรียมป้ายผ้ากับพวงมาลัยรอไว้ตั้งแต่เมื่อคืน": "Next morning, the pickup parade rolls into the tambon again. This year the villagers had their banners and garlands ready since last night."
+ "เช้าวันรุ่งขึ้น ขบวนรถกระบะแห่เข้าตำบลอีกครั้ง ปีนี้ชาวบ้านเตรียมป้ายผ้ากับพวงมาลัยรอไว้ตั้งแต่เมื่อคืน": "Next morning, the pickup parade rolls into the tambon again. This year the villagers had their banners and garlands ready since last night.",
+ "<p class=\"meta center\">เริ่มใหม่จะเขียนทับเกม Quick Mode เดิม</p>": "<p class=\"meta center\">Starting again replaces your current Quick Mode game</p>",
+ "\">ปั้น": "\">Train ",
+ "</div>\n    <div class=\"qp-foot\"><button class=\"btn ghost\" data-act=\"closeModal\">กลับ</button><button class=\"btn primary\" data-act=\"casualgo\" data-v=\"": "</div>\n    <div class=\"qp-foot\"><button class=\"btn ghost\" data-act=\"closeModal\">Back</button><button class=\"btn primary\" data-act=\"casualgo\" data-v=\"",
+ "</div>\n    <button class=\"qp-arr l\" data-act=\"qprev\" aria-label=\"คนก่อนหน้า\">‹</button><button class=\"qp-arr r\" data-act=\"qnext\" aria-label=\"คนถัดไป\">›</button>\n   </div>\n   <div class=\"qp-info\">\n    <div class=\"qp-dots\">": "</div>\n    <button class=\"qp-arr l\" data-act=\"qprev\" aria-label=\"Previous fighter\">‹</button><button class=\"qp-arr r\" data-act=\"qnext\" aria-label=\"Next fighter\">›</button>\n   </div>\n   <div class=\"qp-info\">\n    <div class=\"qp-dots\">",
+ "\" alt=\"\"></button>\n    <button class=\"qp-side r\" data-act=\"qnext\" aria-label=\"คนถัดไป\"><img src=\"": "\" alt=\"\"></button>\n    <button class=\"qp-side r\" data-act=\"qnext\" aria-label=\"Next fighter\"><img src=\"",
+ "</div>\n   <div class=\"qp-stage\" id=\"qpStage\">\n    <button class=\"qp-side l\" data-act=\"qprev\" aria-label=\"คนก่อนหน้า\"><img src=\"": "</div>\n   <div class=\"qp-stage\" id=\"qpStage\">\n    <button class=\"qp-side l\" data-act=\"qprev\" aria-label=\"Previous fighter\"><img src=\"",
+ "')\">\n   <div class=\"qp-bg\"></div>\n   <div class=\"qp-head\"><b>Quick Mode</b><small>เลือกนักมวย 1 คน · ปั้นให้ได้แชมป์จังหวัดใน 1 ปี</small>": "')\">\n   <div class=\"qp-bg\"></div>\n   <div class=\"qp-head\"><b>Quick Mode</b><small>Pick one fighter · Win the provincial title in one year</small>",
+ "<button class=\"qp-cont\" data-act=\"casualcont\">▶ เล่นต่อ · ": "<button class=\"qp-cont\" data-act=\"casualcont\">▶ Continue · ",
+ "ศอกดุ หมัดหนัก ยิ่งเจ็บยิ่งแรง": "Fierce elbows, heavy hands, hits harder when hurt",
+ "เข่าหนัก ปล้ำคอเก่ง ทนทุกหมัด": "Heavy knees, strong clinch, takes any punch",
+ "วางแผน สวนกลับ การ์ดแน่น": "วางแผน สวนBack การ์ดแน่น",
+ "เตะสวย ฟุตเวิร์กดี อึดไม่หมดแรง": "Clean kicks, good footwork, never runs out of gas",
+ "หมัดไว ความเร็วสูง ใจสู้ไม่ถอย": "Fast hands, high speed, never backs down"
 }

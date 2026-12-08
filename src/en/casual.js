@@ -3,7 +3,7 @@
    Story Mode events are switched off here (pendingEvents in ui.js lets only e.casual through); this file adds the few scenes Casual needs. */
 const CASUAL_IDS=["kati","mali","rin","ploy","fah"];
 const CASUAL_SLOT="c";
-const CASUAL_BLURB={kati:"Heavy kicks, footwork, never backs down",mali:"Elbows, knees, clinch, slippery",rin:"Planner, counters, quick wits",ploy:"Heavy hands, huge power",fah:"Fierce elbows, fast, sharper when hurt"};
+const CASUAL_BLURB={kati:"Fast hands, high speed, never backs down",mali:"Clean kicks, good footwork, never runs out of gas",rin:"วางแผน สวนBack การ์ดแน่น",ploy:"Heavy knees, strong clinch, takes any punch",fah:"Fierce elbows, heavy hands, hits harder when hurt"}; /* v1.91.364: matched to their real stats */
 const casualOn=G=>!!(G&&G.casual);
 const casualSave=()=>{try{return loadSlot(CASUAL_SLOT);}catch(e){return null;}};
 function casScale(f,target){const o=ovr(f.a);if(!o)return;const k=target/o;for(const [a] of ATTRS)f.a[a]=clamp(f.a[a]*k,1,20);}
@@ -68,17 +68,50 @@ if(typeof EVENTS!=="undefined"){EVENTS.push(
  {id:"cas_qual",casual:true,pri:80,look:"fight",bg:"hall",when:G=>casualOn(G)&&G.week>=41&&G.week<=44,steps:[{inject:G=>casualQualSteps(G)}]});
  for(const id of ["semi_result","champ_parade"]){const e=EVENTS.find(x=>x.id===id);if(e)e.casual=true;}}
 
-/* ---- title menu ---- */
-function casualHTML(){const sv=casualSave(),ask=UI.casAsk;
-  const cont=sv&&sv.casual?`<div class="slot"><div class="sl-i">▶</div><div class="sl-t"><b>Continue</b><small>${esc(casName(sv,sv.casual.pick))} · Week ${Math.min(sv.week,52)}${sv.ended?" · finished":""}</small></div><button class="btn sm gold" data-act="casualcont">Load</button></div>`:"";
-  return `<h2>Quick Mode</h2><p class="meta">Pick one fighter and take her to the provincial title within one year, then it ends · The other four become your rivals · Saved apart from Story Mode</p>
-   ${cont?`<div class="slots">${cont}</div><p class="meta">Starting again replaces your current Quick Mode game</p>`:""}
-   <div class="caspick">${CASUAL_IDS.map(id=>`<button class="cascard ${ask===id?"on":""}" data-act="casualpick" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(CANON[id].name)}</b><small>${CASUAL_BLURB[id]}</small></button>`).join("")}</div>
-   ${ask?`<div class="mfoot"><button class="btn ghost" data-act="casualno">Cancel</button><button class="btn primary" data-act="casualgo">Train ${esc(CANON[ask].name)} ▸</button></div>`:`<div class="mfoot"><button class="btn ghost" data-act="closeModal">Close</button></div>`}`;}
+/* ---- title menu: the 2.5D picker (v1.91.364, Man) ----
+   three on stage at a time: the one in the middle in full colour, half-body, tilting with your finger; her neighbours as dark
+   silhouettes behind her. Swipe, tap the arrows or the silhouettes, or use the arrow keys. Stats come from her real numbers. */
+const QP_STATS=[["punch","Punch"],["kick","Kick"],["knee","Knee"],["elbow","Elbow"],["clinch","Clinch"],["speed","Speed"]];
+let QP_A=null;
+function qpStats(){if(QP_A)return QP_A;try{const g=newGame({seed:1});QP_A=Object.fromEntries(CASUAL_IDS.map(id=>[id,{a:{...g.F[id].a},style:styleOf(g.F[id].a)}]));}catch(e){QP_A={};}return QP_A;}
+const qpIdx=()=>((UI.casIdx|0)%CASUAL_IDS.length+CASUAL_IDS.length)%CASUAL_IDS.length;
+const qpArt=id=>`${ASSET}${id}_fight_happy.webp`;
+function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CASUAL_IDS[i],L=CASUAL_IDS[(i+n-1)%n],R=CASUAL_IDS[(i+1)%n],S=qpStats()[id]||{a:{}},dir=UI.casDir||"";UI.casDir="";
+  const cont=sv&&sv.casual?`<button class="qp-cont" data-act="casualcont">▶ Continue · ${esc(casName(sv,sv.casual.pick))} · Week ${Math.min(sv.week,52)}${sv.ended?" · finished":""}</button>`:"";
+  const bars=QP_STATS.map(([k,t])=>{const v=S.a[k]||0;return `<div class="qp-bar"><span>${t}</span><i><b style="width:${Math.round(Math.min(1,v/16)*100)}%"></b></i></div>`;}).join("");
+  return `<div class="qp" style="--qbg:url('${ASSET}${BGIMG.gymdusk||BGIMG.camp}')">
+   <div class="qp-bg"></div>
+   <div class="qp-head"><b>Quick Mode</b><small>Pick one fighter · Win the provincial title in one year</small>${cont}</div>
+   <div class="qp-stage" id="qpStage">
+    <button class="qp-side l" data-act="qprev" aria-label="Previous fighter"><img src="${qpArt(L)}" alt=""></button>
+    <button class="qp-side r" data-act="qnext" aria-label="Next fighter"><img src="${qpArt(R)}" alt=""></button>
+    <div class="qp-main ${dir}"><div class="qp-floor"></div><img src="${qpArt(id)}" alt="${esc(CANON[id].name)}"></div>
+    <div class="qp-dust" aria-hidden="true">${Array.from({length:14},(_,k)=>`<i style="--k:${k}"></i>`).join("")}</div>
+    <button class="qp-arr l" data-act="qprev" aria-label="Previous fighter">‹</button><button class="qp-arr r" data-act="qnext" aria-label="Next fighter">›</button>
+   </div>
+   <div class="qp-info">
+    <div class="qp-dots">${CASUAL_IDS.map((x,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
+    <div class="qp-name"><b>${esc(CANON[id].name)}</b><span class="pill">${esc(S.style||"")}</span></div>
+    <p class="qp-blurb">${CASUAL_BLURB[id]}</p>
+    <div class="qp-bars">${bars}</div>
+    <div class="qp-foot"><button class="btn ghost" data-act="closeModal">Back</button><button class="btn primary" data-act="casualgo" data-v="${id}">Train ${esc(CANON[id].name)} ▸</button></div>
+    ${sv&&sv.casual?`<p class="meta center">Starting again replaces your current Quick Mode game</p>`:""}
+   </div></div>`;}
+function qpMove(d){UI.casIdx=qpIdx()+d;UI.casDir=d<0?"from-l":"from-r";try{AU.sfx("ui");}catch(e){}render();}
+/* tilt + parallax follow the finger or mouse; a swipe changes fighter */
+if(typeof document!=="undefined"&&!window.__qpWired){window.__qpWired=1;let sx=null,sy=0;
+  const st=()=>document.getElementById("qpStage");
+  document.addEventListener("pointermove",e=>{const el=st();if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    const q=el.closest(".qp");if(q){q.style.setProperty("--tx",x.toFixed(3));q.style.setProperty("--ty",y.toFixed(3));}},{passive:true});
+  document.addEventListener("pointerdown",e=>{const el=st();sx=el&&el.contains(e.target)?e.clientX:null;sy=e.clientY;},{passive:true});
+  document.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-sy)){e.preventDefault&&e.preventDefault();qpMove(dx<0?1:-1);window.__qpSwiped=Date.now();}});
+  document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpMove(-1);else if(e.key==="ArrowRight")qpMove(1);});}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
- casualpick:d=>{UI.casAsk=d.v;render();},casualno:()=>{UI.casAsk=null;render();},
- casualgo:()=>{const pick=UI.casAsk;if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
+ qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpMove(-1);},
+ qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpMove(1);},
+ casualpick:d=>{UI.casIdx=CASUAL_IDS.indexOf(d.v);render();},casualno:()=>{UI.casAsk=null;render();},
+ casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
   const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"Ton":"Dao");
   G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
