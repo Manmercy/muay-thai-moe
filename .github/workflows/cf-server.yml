@@ -10,6 +10,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DISCORD_BOT: ${{ secrets.DISCORD_COACH_APP }}
     defaults:
       run:
         working-directory: server
@@ -47,6 +48,23 @@ jobs:
           echo "subdomain: $CUR"
       - name: Deploy
         run: wrangler deploy 2>&1 | tee deploy.log
+      - name: Discord feedback room and Worker secrets
+        run: |
+          node - <<'JS' > fbch.txt
+          const T=process.env.DISCORD_BOT,A='https://discord.com/api/v10';
+          const api=async(m,p,b)=>{const r=await fetch(A+p,{method:m,headers:{Authorization:'Bot '+T,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(m+' '+p+' '+r.status+' '+(await r.text()).slice(0,200));return r.json();};
+          (async()=>{const me=await api('GET','/users/@me'),g=(await api('GET','/users/@me/guilds'))[0],chs=await api('GET','/guilds/'+g.id+'/channels');
+            let ch=chs.find(c=>c.type===0&&c.name.includes('ฟีดแบ็กในเกม'));
+            if(!ch){const cat=chs.find(c=>c.type===4&&c.name.includes('เบื้องหลัง'));
+              ch=await api('POST','/guilds/'+g.id+'/channels',{name:'📮・ฟีดแบ็กในเกม',type:0,parent_id:cat?cat.id:undefined,topic:'ความเห็นที่ผู้เล่นส่งจากหน้าตั้งค่าในเกม · เห็นเฉพาะทีมงาน',
+                permission_overwrites:[{id:g.id,type:0,deny:'1024'},{id:me.id,type:1,allow:'19456'}]});
+              console.error('created the private feedback room');}
+            process.stdout.write(ch.id);})().catch(e=>{console.error(e.message);process.exit(1);});
+          JS
+          echo "feedback room id length: $(wc -c < fbch.txt)"
+          wrangler secret put FB_CHANNEL < fbch.txt
+          printf '%s' "$DISCORD_BOT" | wrangler secret put DISCORD_BOT
+          rm -f fbch.txt
       - name: Ping
         run: |
           URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
