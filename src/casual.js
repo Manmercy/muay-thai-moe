@@ -32,7 +32,7 @@ function casualSetup(G,pick){casEnsure(G);const rng=mulberry32((G.seed^0x5bd1e99
   same.forEach((id,i)=>{const f=G.F[id];f.camp="rival";f.gymName=QP_CAMP[id].n;f.div=div;f.met=true;f.lvl=prof[i][0];casScale(f,prof[i][1]);f.potential=prof[i][2];f.wage=0;});
   away.forEach(id=>{const f=G.F[id];f.camp="rival";f.gymName=QP_CAMP[id].n;f.div=div==="A"?"B":"A";f.met=true;f.lvl=2;casScale(f,9.4);f.potential=15.5;f.wage=0;});
   for(const id of CASUAL_IDS){for(const d of ["A","B"])if(G.rank[d])delete G.rank[d][id];const f=G.F[id];G.rank[f.div]=G.rank[f.div]||{};G.rank[f.div][id]={pts:0,w:0,l:0,d:0};}
-  G.casual={pick,rivals:same,at:Date.now(),camp:C.n,campAt:C.at};G.cash=C.cash;G.debt=C.debt;G.gt=0;G.ob=0;G.seen.prologue=true;G.seen.spot=true;
+  G.casual={pick,rivals:same,at:Date.now(),camp:C.n,campAt:C.at};qLegacyApply(G,me);G.cash=C.cash;G.debt=C.debt;G.gt=0;G.ob=0;G.seen.prologue=true;G.seen.spot=true;
   return G;}
 
 /* ---- scenes ---- */
@@ -57,26 +57,32 @@ const CAS_LOSE={pailin:"ปีนี้ยังไม่ใช่ แต่พ�
  ploy:"แพ้ก็คือแพ้ …แต่พี่ไม่เสียใจที่มาค่ายนี้",
  fah:"ฟ้าไม่ได้ร้องนะ! …แค่ฝุ่นเข้าตา ปีหน้าฟ้าเอาคืนแน่!"};
 const casPick=G=>G.casual.pick,casName=(G,id)=>(G.F[id]||{}).name||"";
-function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>casName(G,id));return [
- {n:"nar",bg:"gymdusk",t:`Quick Mode: หนึ่งปี หนึ่งนักมวย หนึ่งเป้าหมาย คือเข็มขัดแชมป์จังหวัด · เซฟแยกจาก Story Mode`},
+const qcKey=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";};
+function casualIntroSteps(G){const p=casPick(G);return [
+ {n:"nar",bg:qcKey(G),t:`Quick Mode: หนึ่งปี หนึ่งนักมวย หนึ่งเป้าหมาย คือเข็มขัดแชมป์จังหวัด · เซฟแยกจาก Story Mode`},
  {n:"nar",t:p==="kati"?`ค่ายมวยศิริชัยที่ปู่ชัยฝากไว้ ปีนี้มีนักมวยอยู่คนเดียว คือ${casName(G,p)}`:`คุณกับครูแดงรับงานปั้นนักมวยหนึ่งปีที่${G.casual.camp} ${G.casual.campAt} นักมวยที่ต้องปั้นคือ${casName(G,p)}`},
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
- {n:"coach",t:"เป้าหมายมีอย่างเดียว ชิงแชมป์จังหวัดสัปดาห์ที่ 49 ระหว่างทางต้องผ่านรอบตำบล รอบอำเภอ แล้วก็รอบรองชิง"},
- {n:"coach",t:R.length?`คู่แข่งในรุ่นเดียวกันที่ต้องระวังคือ ${(G.casual.rivals||[]).map(id=>`${casName(G,id)}จาก${(G.F[id]||{}).gymName||"ค่ายอื่น"}`).join(" กับ ")}`:"คู่แข่งปีนี้ไม่ธรรมดา ซ้อมให้หนัก"},
+ {n:"coach",t:"ปีนี้มีนักมวยคนเดียว งานเราคือฝึกเธอ ทุกสัปดาห์เลือกเมนูฝึกหนึ่งอย่าง ฝั่งซ้ายคืออาวุธ ฝั่งขวาคือร่างกาย การเตรียมไฟต์ แล้วก็การพัก"},
+ {n:"coach",t:"ดูแถบความล้าไว้ด้วย เกินเจ็ดสิบเมื่อไหร่เสี่ยงเจ็บ ซ้อมหนักได้ แต่ต้องรู้จักพัก"},
+ {n:"coach",t:"ไฟต์ไปรับที่หน้าไฟต์ ปีนี้มีเป้าสี่ด่านอยู่บนสุดของหน้าฝึก พลาดด่านไหน งานของเราจบตรงนั้น ด่านสุดท้ายคือแชมป์จังหวัดสัปดาห์ที่ 49"},
+ {n:"coach",t:(G.casual.rivals||[]).length?`คู่แข่งในรุ่นเดียวกันที่ต้องระวังคือ ${(G.casual.rivals||[]).map(id=>`${casName(G,id)}จาก${(G.F[id]||{}).gymName||"ค่ายอื่น"}`).join(" กับ ")}`:"คู่แข่งปีนี้ไม่ธรรมดา ซ้อมให้หนัก"},
  {n:p,f:"flustered",l:"train",t:"…งั้นเริ่มซ้อมกันเลย!"}];}
 function casualMidSteps(G){const p=casPick(G),cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;return [
- {n:"coach",bg:"gym",t:`ครึ่งปีแล้ว ${casName(G,p)}ชนะไปแล้ว ${w} ไฟต์ แพ้ไป ${l} ไฟต์ อีกยี่สิบกว่าสัปดาห์ก็ถึงรอบชิง`},
+ {n:"coach",bg:qcKey(G),t:`ครึ่งปีแล้ว ${casName(G,p)}ชนะไปแล้ว ${w} ไฟต์ แพ้ไป ${l} ไฟต์ อีกยี่สิบกว่าสัปดาห์ก็ถึงรอบชิง`},
  {n:p,f:"happy",l:"train",t:CAS_MID[p]}];}
 function casualQualSteps(G){const p=casPick(G),inS=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);return [
  {n:"coach",bg:"hall",t:inS?`ประกาศผลรอบอำเภอ! ${casName(G,p)}ติดสี่คนสุดท้าย ได้ชกรอบรองชิงสัปดาห์ที่ 44 ชนะอีกไฟต์เดียวก็ได้ชิงแชมป์จังหวัด!`:"รอบอำเภอปีนี้เราไปไม่ถึงสี่คนสุดท้าย… แต่ยังมีไฟต์ให้ชกจนจบปี"},
  {n:p,f:inS?"happy":"sad",l:"train",t:inS?"อีกสองไฟต์… อีกแค่สองไฟต์เท่านั้น!":"ยังไม่จบหรอก! ไฟต์ที่เหลือจะชกให้เต็มที่!"}];}
 function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...(G.finalists.A||[]),...(G.finalists.B||[])].includes(p),semi=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);
   const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
-  const key=champ?"champion":fin?"final":semi?"semi":"growth",title=champ?"แชมป์จังหวัดในปีเดียว!":fin?"รองแชมป์จังหวัด":semi?"ไปถึงรอบรองชิง":"ปีแรกของการปั้น";
+  const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
+  if(G.casual&&!G.casual.legacyDone)qLegacyAdd(G,champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth");
+  const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth",title=champ?"แชมป์จังหวัดในปีเดียว!":miss?`พลาดเป้าหมาย: ${miss.t}`:fin?"รองแชมป์จังหวัด":semi?"ไปถึงรอบรองชิง":"ปีแรกของการปั้น";
   return {key,title,steps:[
-   {n:"nar",bg:"camp",t:`หนึ่งปีของ${casName(G,p)}กับค่ายศิริชัย: ขึ้นชก ${w+l} ไฟต์ ชนะ ${w} แพ้ ${l}`},
+   {n:"nar",bg:qcKey(G),t:`หนึ่งปีของ${casName(G,p)}กับ${G.casual.camp||"ค่ายศิริชัย"}: ขึ้นชก ${w+l} ไฟต์ ชนะ ${w} แพ้ ${l}`},
    {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
    {n:"coach",t:champ?"หนึ่งปี หนึ่งเข็มขัด ปู่ชัยคงยิ้มกว้างที่สุดตั้งแต่เปิดค่ายมา":"ปีเดียวยังไม่พอ ไม่ใช่เรื่องน่าอาย ค่ายมวยวัดกันที่ไม่เลิกซ้อม"},
+   ...(G.casual&&G.casual.legacyDone?[{n:"nar",t:`ความทรงจำจากปีนี้: ${ATTR_LABEL[G.casual.legacyDone.top]||""} +${G.casual.legacyDone.g} ติดตัวไปกับนักมวยรอบหน้า`}]:[]),
    {n:"nar",t:"— จบ Quick Mode · ลองปั้นนักมวยคนอื่น หรือเล่น Story Mode เพื่อเนื้อเรื่องเต็ม —"}]};}
 if(typeof EVENTS!=="undefined"){EVENTS.push(
  {id:"cas_mid",casual:true,pri:60,look:"train",bg:"gym",when:G=>casualOn(G)&&G.week>=26&&G.week<=30,steps:[{inject:G=>casualMidSteps(G)}]},
@@ -118,7 +124,7 @@ function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CAS
     <div class="qp-name"><span class="qp-ribbon">${esc(S.style||"")}</span><b>${esc(qpName(id))}</b></div>
     <div class="qp-camp"><b>${QP_CAMP[id].n}</b><span>${QP_CAMP[id].at} · ${QP_WEALTH[QP_CAMP[id].w]}</span><em>${QP_CAMP[id].edge}</em></div>
     <p class="qp-blurb">${CASUAL_BLURB[id]}</p>
-    <div class="qp-apt">ความถนัด</div><div class="qp-bars">${bars}</div>
+    ${qLegacyHTML()}<div class="qp-apt">ความถนัด</div><div class="qp-bars">${bars}</div>
     <div class="qp-thumbs" role="tablist" aria-label="นักมวย">${CASUAL_IDS.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="qp-th ${k===i?"on":""}" data-act="casualpick" data-v="${x}" style="--tc:${QP_COL[x]||"#888"}" aria-label="${esc(qpName(x))}"><img src="${faceSrc(x,"happy")}" alt="" draggable="false"></button>`).join("")}</div>
     <button class="qp-go" data-act="casualgo" data-v="${id}">ปั้น${esc(qpName(id))} ▸</button>
     ${sv&&sv.casual?`<p class="qp-note">เริ่มใหม่จะเขียนทับเกม Quick Mode เดิม</p>`:""}
@@ -150,6 +156,71 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"ต้น":"ดาว");
   G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
-  playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:"gymdusk",look:"train"});},
+  playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
  casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("เซฟนี้เปิดกับเวอร์ชันนี้ไม่ได้ ข้อมูลยังอยู่ครบ ไม่ถูกลบ");return;}
   G=s;UI.slot=CASUAL_SLOT;UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
+
+/* ---- v1.91.368 (Man): the Quick Mode hub — one fighter, so the home screen is her training room.
+   Her pixel sprite in the middle of her own camp, training menus left and right (tap one = this week's programme, confirmed),
+   intensity under her, Kru Daeng's one-line tip, the next fight, and the year's checkpoints. Camp systems are hidden. ---- */
+if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qc_mali:"bg_qc_mali.webp",qc_fah:"bg_qc_fah.webp",qc_ploy:"bg_qc_ploy.webp",qc_rin:"bg_qc_rin.webp",qc_baiyok:"bg_qc_baiyok.webp"});
+const QC_BG={kati:"camp",mali:"qc_mali",fah:"qc_fah",ploy:"qc_ploy",rin:"qc_rin",prod_B:"qc_baiyok",pailin:"vector_lab"};
+const qcBg=G=>{const k=QC_BG[casPick(G)];return k==="camp"&&typeof gymBg==="function"?gymBg():BGIMG[k]||BGIMG.camp;};
+const QH_L=[["punch","หมัด","👊"],["kick","เตะ","🦶"],["knee","เข่า-คลินช์","🦵"],["elbow","ศอก-วงใน","💪"]];
+const QH_R=[["defense","ป้องกัน-สวน","🛡"],["cond","ฟิตร่างกาย","🏃"],["prep","เตรียมไฟต์","📋"],["rest","พักฟื้น","💤"]];
+const QH_SHOW=[["punch","หมัด"],["kick","เตะ"],["knee","เข่า"],["elbow","ศอก"],["guard","การ์ด"],["stamina","ความอึด"]];
+function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
+  if(f.injury)return "บาดเจ็บอยู่ พักให้หายก่อน ฝืนซ้อมตอนนี้มีแต่เสีย";
+  if(f.fatigue>=65)return "ล้ามากแล้ว สัปดาห์นี้พักฟื้นเถอะ ไม่งั้นเจ็บแน่";
+  if(wk<=1)return "ไฟต์ใกล้แล้ว เตรียมไฟต์ ลดโหลด ซ้อมแผน";
+  if(!nb&&G.offers.some(o=>o.a===f.id))return "มีข้อเสนอไฟต์รออยู่ ไปดูที่หน้าไฟต์ ไม่ขึ้นชกก็ไม่มีชื่อในอันดับ";
+  const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
+  return f.fatigue>=45?"ล้าพอสมควร ลดเป็นซ้อมเบาก็ได้":`จุดแข็งคือ${({punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"})[top]} เน้นตรงนั้นให้คม แล้วค่อยเสริมที่ขาด`;}
+function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
+  const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${esc((PRESETS[k].desc||"").split(":").pop().trim())}</small></button>`;
+  const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");
+  return `<div class="qh" style="--qc:${QP_COL[f.id]||"#d9373b"}">
+   ${typeof qGoalsHTML==="function"?qGoalsHTML(G):""}
+   <div class="qh-main">
+    <div class="qh-col">${QH_L.map(btn).join("")}</div>
+    <div class="qh-stage" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
+     <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
+     <div class="qh-pre ${L?"ok":""}">${f.injury?"พักรักษา":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</div></div>
+    <div class="qh-col">${QH_R.map(btn).join("")}</div>
+   </div>
+   <div class="qh-row">${cur==="rest"||f.injury?"":`<div class="qh-int seg" role="group" aria-label="ความหนัก">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>ครูแดง</b> ${esc(qhTip(G,f))}</p></div>
+   <button class="qh-fight" data-act="tab" data-v="fights">${nb?`<span>ไฟต์ถัดไป · สัปดาห์ ${nb.week}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}</b>`:offers?`<span>มีข้อเสนอไฟต์</span><b>${offers} คู่ · ไปเลือก ▸</b>`:`<span>ยังไม่มีไฟต์</span><b>ดูหน้าไฟต์ ▸</b>`}</button>
+   <div class="qh-stats">${stats}</div>
+   <button class="qh-prof" data-act="fighter" data-id="${f.id}" data-v="over">ข้อมูลนักมวยทั้งหมด ▸</button>
+  </div>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+ qtrain:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!PRESETS[d.v])return;if(f.injury&&d.v!=="rest")return;f.plan.preset=d.v;if(d.v==="rest")f.plan.intensity="normal";f.lockWeek=gameWeek(G);f.drillBonus=0;try{AU.sfx("choose");}catch(e){}save();render();},
+ qint:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!INTENSITY[d.v])return;f.plan.intensity=d.v;f.lockWeek=gameWeek(G);try{AU.sfx("ui");}catch(e){}save();render();}});
+
+/* ---- v1.91.368 (Man): checkpoints through the year, Umamusume-style. Miss one and the run ends there.
+   Set loose on purpose (Man decides any tuning): 1 fight by week 12, 2 wins by week 28, a semi-final place by week 44, then the title. ---- */
+const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===casPick(G));
+const QGOALS=[
+ {wk:12,t:"ขึ้นชกให้ได้อย่างน้อย 1 ไฟต์",ok:G=>qYearFights(G).length>=1},
+ {wk:28,t:"ชนะสะสมอย่างน้อย 2 ไฟต์",ok:G=>qYearFights(G).filter(c=>c.res==="W").length>=2},
+ {wk:44,t:"ติดสี่คนสุดท้าย (รอบรองชิง)",ok:G=>[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(casPick(G))},
+ {wk:49,t:"คว้าแชมป์จังหวัด",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
+function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return QGOALS.map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
+/* called at the end of each week (engine.js) */
+function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
+function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed);
+  return `<div class="qg" role="list" aria-label="เป้าหมายปีนี้">${S.map(g=>{const st=g.failed?"fail":g.done?"done":g===cur?"now":"";const left=g.wk-G.week;
+    return `<div class="qg-i ${st}" role="listitem"><small>สัปดาห์ ${g.wk}</small><b>${g.done?"✓ ":g.failed?"✕ ":""}${g.t}</b>${g===cur?`<em>${left>0?`อีก ${left} สัปดาห์`:"สัปดาห์นี้!"}</em>`:""}</div>`;}).join("")}</div>`;}
+
+/* ---- v1.91.368 (Man): legacy, Umamusume-style. Every finished run leaves a "memory" of the fighter's best weapon;
+   the next run starts with all memories so far (each stat capped at +2). Kept on this device, apart from the saves. ---- */
+const QL_KEY="mtm-quick-legacy",QL_GAIN={champion:.6,final:.45,semi:.35,growth:.2,missed:.1},QL_CAP=2;
+const qlLoad=()=>{try{return JSON.parse(localStorage.getItem(QL_KEY)||"null")||{runs:[],mem:{}};}catch(e){return {runs:[],mem:{}};}};
+function qLegacyAdd(G,res){const p=casPick(G),f=G.F[p];if(!f)return;const L=qlLoad();
+  const top=["punch","kick","knee","elbow","clinch"].sort((x,y)=>(f.a[y]||0)-(f.a[x]||0))[0],g=QL_GAIN[res]||.2;
+  L.mem[top]=Math.min(QL_CAP,Math.round(((L.mem[top]||0)+g)*100)/100);L.runs.push({p,res,top,g,at:Date.now()});L.runs=L.runs.slice(-40);
+  try{localStorage.setItem(QL_KEY,JSON.stringify(L));}catch(e){}G.casual.legacyDone={top,g};try{save();}catch(e){}}
+function qLegacyApply(G,f){const L=qlLoad();let any=0;for(const [k,v] of Object.entries(L.mem||{}))if(f.a[k]!=null&&v>0){f.a[k]=Math.min(20,f.a[k]+v);any+=v;}G.casual.legacy=any?{...L.mem}:null;}
+function qLegacyHTML(){const L=qlLoad(),M=Object.entries(L.mem||{}).filter(([k,v])=>v>0);if(!M.length)return "";
+  return `<div class="qp-leg" title="ได้จากรอบที่ปั้นจบแล้ว ${L.runs.length} รอบ"><b>ความทรงจำ</b>${M.map(([k,v])=>`<span>${ATTR_LABEL[k]||k} +${v.toFixed(2).replace(/0$/,"")}</span>`).join("")}</div>`;}

@@ -32,7 +32,7 @@ function casualSetup(G,pick){casEnsure(G);const rng=mulberry32((G.seed^0x5bd1e99
   same.forEach((id,i)=>{const f=G.F[id];f.camp="rival";f.gymName=QP_CAMP[id].n;f.div=div;f.met=true;f.lvl=prof[i][0];casScale(f,prof[i][1]);f.potential=prof[i][2];f.wage=0;});
   away.forEach(id=>{const f=G.F[id];f.camp="rival";f.gymName=QP_CAMP[id].n;f.div=div==="A"?"B":"A";f.met=true;f.lvl=2;casScale(f,9.4);f.potential=15.5;f.wage=0;});
   for(const id of CASUAL_IDS){for(const d of ["A","B"])if(G.rank[d])delete G.rank[d][id];const f=G.F[id];G.rank[f.div]=G.rank[f.div]||{};G.rank[f.div][id]={pts:0,w:0,l:0,d:0};}
-  G.casual={pick,rivals:same,at:Date.now(),camp:C.n,campAt:C.at};G.cash=C.cash;G.debt=C.debt;G.gt=0;G.ob=0;G.seen.prologue=true;G.seen.spot=true;
+  G.casual={pick,rivals:same,at:Date.now(),camp:C.n,campAt:C.at};qLegacyApply(G,me);G.cash=C.cash;G.debt=C.debt;G.gt=0;G.ob=0;G.seen.prologue=true;G.seen.spot=true;
   return G;}
 
 /* ---- scenes ---- */
@@ -57,26 +57,32 @@ const CAS_LOSE={pailin:"Not this year. But now I know how different it is to tra
  ploy:"A loss is a loss. …But I don't regret coming to this camp.",
  fah:"Fah's not crying! …Just dust in her eye. Next year Fah gets it back!"};
 const casPick=G=>G.casual.pick,casName=(G,id)=>(G.F[id]||{}).name||"";
-function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>casName(G,id));return [
- {n:"nar",bg:"gymdusk",t:`Quick Mode: one year, one fighter, one goal, the provincial belt · Saved apart from Story Mode`},
+const qcKey=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";};
+function casualIntroSteps(G){const p=casPick(G);return [
+ {n:"nar",bg:qcKey(G),t:`Quick Mode: one year, one fighter, one goal, the provincial belt · Saved apart from Story Mode`},
  {n:"nar",t:p==="kati"?`The Sirichai Camp Grandpa Chai left you has just one fighter this year: ${casName(G,p)}`:`You and Kru Daeng take a one-year job training a fighter at ${G.casual.camp} ${G.casual.campAt} The fighter you will train is ${casName(G,p)}`},
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
- {n:"coach",t:"There's one goal: the provincial final in week 49. Before that, get through the sub-district round, the district round and the semifinal."},
- {n:"coach",t:R.length?`The rivals to watch in your division are ${(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`).join(" and ")}`:"This year's rivals are no joke. Train hard."},
+ {n:"coach",t:"One fighter this year, and our job is to train her. Each week, pick one training menu: weapons on the left; body, fight prep and rest on the right."},
+ {n:"coach",t:"Watch the fatigue bar. Past seventy she risks injury. Train hard, but know when to rest."},
+ {n:"coach",t:"Take fights on the Fights page. There are four checkpoints this year, at the top of the Train page. Miss one and our job ends right there. The last one is the provincial title in week 49."},
+ {n:"coach",t:(G.casual.rivals||[]).length?`The rivals to watch in your division are ${(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`).join(" and ")}`:"This year's rivals are no joke. Train hard."},
  {n:p,f:"flustered",l:"train",t:"…Then let's start training!"}];}
 function casualMidSteps(G){const p=casPick(G),cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;return [
- {n:"coach",bg:"gym",t:`Half the year gone. ${casName(G,p)} has won ${w} fights and lost ${l} fights. Twenty-odd weeks to the final`},
+ {n:"coach",bg:qcKey(G),t:`Half the year gone. ${casName(G,p)} has won ${w} fights and lost ${l} fights. Twenty-odd weeks to the final`},
  {n:p,f:"happy",l:"train",t:CAS_MID[p]}];}
 function casualQualSteps(G){const p=casPick(G),inS=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);return [
  {n:"coach",bg:"hall",t:inS?`District results! ${casName(G,p)} is in the last four! Semifinal in week 44. Win one more and she fights for the provincial title!`:"We didn't make the last four in the district round this year… but there are still fights to fight until the year ends."},
  {n:p,f:inS?"happy":"sad",l:"train",t:inS?"Two more fights… just two more!":"It's not over! Every fight left, I'll give it everything!"}];}
 function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...(G.finalists.A||[]),...(G.finalists.B||[])].includes(p),semi=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);
   const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
-  const key=champ?"champion":fin?"final":semi?"semi":"growth",title=champ?"Provincial champion in one year!":fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training";
+  const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
+  if(G.casual&&!G.casual.legacyDone)qLegacyAdd(G,champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth");
+  const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth",title=champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training";
   return {key,title,steps:[
-   {n:"nar",bg:"camp",t:`${casName(G,p)}'s year at Sirichai Camp: ${w+l} fights, won ${w} lost ${l}`},
+   {n:"nar",bg:qcKey(G),t:`${casName(G,p)} and ${G.casual.camp||"Sirichai Camp"}: fought ${w+l} fights, won ${w} lost ${l}`},
    {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
    {n:"coach",t:champ?"One year, one belt. Grandpa Chai must be smiling wider than he ever did since he opened this camp.":"One year wasn't enough, and that's nothing to be ashamed of. A camp is measured by never quitting."},
+   ...(G.casual&&G.casual.legacyDone?[{n:"nar",t:`This year's memory: ${ATTR_LABEL[G.casual.legacyDone.top]||""} +${G.casual.legacyDone.g} carries into your next run`}]:[]),
    {n:"nar",t:"— End of Quick Mode · Try another fighter, or play Story Mode for the full story —"}]};}
 if(typeof EVENTS!=="undefined"){EVENTS.push(
  {id:"cas_mid",casual:true,pri:60,look:"train",bg:"gym",when:G=>casualOn(G)&&G.week>=26&&G.week<=30,steps:[{inject:G=>casualMidSteps(G)}]},
@@ -118,7 +124,7 @@ function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CAS
     <div class="qp-name"><span class="qp-ribbon">${esc(S.style||"")}</span><b>${esc(qpName(id))}</b></div>
     <div class="qp-camp"><b>${QP_CAMP[id].n}</b><span>${QP_CAMP[id].at} · ${QP_WEALTH[QP_CAMP[id].w]}</span><em>${QP_CAMP[id].edge}</em></div>
     <p class="qp-blurb">${CASUAL_BLURB[id]}</p>
-    <div class="qp-apt">Aptitude</div><div class="qp-bars">${bars}</div>
+    ${qLegacyHTML()}<div class="qp-apt">Aptitude</div><div class="qp-bars">${bars}</div>
     <div class="qp-thumbs" role="tablist" aria-label="Fighters">${CASUAL_IDS.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="qp-th ${k===i?"on":""}" data-act="casualpick" data-v="${x}" style="--tc:${QP_COL[x]||"#888"}" aria-label="${esc(qpName(x))}"><img src="${faceSrc(x,"happy")}" alt="" draggable="false"></button>`).join("")}</div>
     <button class="qp-go" data-act="casualgo" data-v="${id}">Train ${esc(qpName(id))} ▸</button>
     ${sv&&sv.casual?`<p class="qp-note">Starting again replaces your current Quick Mode game</p>`:""}
@@ -150,6 +156,71 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"Ton":"Dao");
   G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
-  playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:"gymdusk",look:"train"});},
+  playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
  casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}
   G=s;UI.slot=CASUAL_SLOT;UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
+
+/* ---- v1.91.368 (Man): the Quick Mode hub — one fighter, so the home screen is her training room.
+   Her pixel sprite in the middle of her own camp, training menus left and right (tap one = this week's programme, confirmed),
+   intensity under her, Kru Daeng's one-line tip, the next fight, and the year's checkpoints. Camp systems are hidden. ---- */
+if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qc_mali:"bg_qc_mali.webp",qc_fah:"bg_qc_fah.webp",qc_ploy:"bg_qc_ploy.webp",qc_rin:"bg_qc_rin.webp",qc_baiyok:"bg_qc_baiyok.webp"});
+const QC_BG={kati:"camp",mali:"qc_mali",fah:"qc_fah",ploy:"qc_ploy",rin:"qc_rin",prod_B:"qc_baiyok",pailin:"vector_lab"};
+const qcBg=G=>{const k=QC_BG[casPick(G)];return k==="camp"&&typeof gymBg==="function"?gymBg():BGIMG[k]||BGIMG.camp;};
+const QH_L=[["punch","Punch","👊"],["kick","Kick","🦶"],["knee","Knee-Clinch","🦵"],["elbow","Elbow-Inside","💪"]];
+const QH_R=[["defense","Defense-Counter","🛡"],["cond","Conditioning","🏃"],["prep","Fight prep","📋"],["rest","Recovery","💤"]];
+const QH_SHOW=[["punch","Punch"],["kick","Kick"],["knee","Knee"],["elbow","Elbow"],["guard","Guard"],["stamina","Stamina"]];
+function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
+  if(f.injury)return "She's injured. Let her heal first — pushing now only makes it worse.";
+  if(f.fatigue>=65)return "She's worn out. Rest this week or she'll get hurt.";
+  if(wk<=1)return "The fight is close. Fight prep: lighter load, drill the plan.";
+  if(!nb&&G.offers.some(o=>o.a===f.id))return "There's a fight offer waiting. Check the Fights page — no fights, no ranking.";
+  const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
+  return f.fatigue>=45?"She's fairly tired. Light training is fine this week.":`Her strength is ${({punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"})[top]}. Sharpen that first, then fill the gaps.`;}
+function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
+  const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${esc((PRESETS[k].desc||"").split(":").pop().trim())}</small></button>`;
+  const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");
+  return `<div class="qh" style="--qc:${QP_COL[f.id]||"#d9373b"}">
+   ${typeof qGoalsHTML==="function"?qGoalsHTML(G):""}
+   <div class="qh-main">
+    <div class="qh-col">${QH_L.map(btn).join("")}</div>
+    <div class="qh-stage" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
+     <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
+     <div class="qh-pre ${L?"ok":""}">${f.injury?"Recovering":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</div></div>
+    <div class="qh-col">${QH_R.map(btn).join("")}</div>
+   </div>
+   <div class="qh-row">${cur==="rest"||f.injury?"":`<div class="qh-int seg" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(qhTip(G,f))}</p></div>
+   <button class="qh-fight" data-act="tab" data-v="fights">${nb?`<span>Next fight · Week ${nb.week}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}</b>`:offers?`<span>Fight offers</span><b>${offers} offers · Pick one ▸</b>`:`<span>No fight yet</span><b>See Fights ▸</b>`}</button>
+   <div class="qh-stats">${stats}</div>
+   <button class="qh-prof" data-act="fighter" data-id="${f.id}" data-v="over">Full fighter profile ▸</button>
+  </div>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+ qtrain:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!PRESETS[d.v])return;if(f.injury&&d.v!=="rest")return;f.plan.preset=d.v;if(d.v==="rest")f.plan.intensity="normal";f.lockWeek=gameWeek(G);f.drillBonus=0;try{AU.sfx("choose");}catch(e){}save();render();},
+ qint:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!INTENSITY[d.v])return;f.plan.intensity=d.v;f.lockWeek=gameWeek(G);try{AU.sfx("ui");}catch(e){}save();render();}});
+
+/* ---- v1.91.368 (Man): checkpoints through the year, Umamusume-style. Miss one and the run ends there.
+   Set loose on purpose (Man decides any tuning): 1 fight by week 12, 2 wins by week 28, a semi-final place by week 44, then the title. ---- */
+const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===casPick(G));
+const QGOALS=[
+ {wk:12,t:"Fight at least once",ok:G=>qYearFights(G).length>=1},
+ {wk:28,t:"Win at least 2 fights",ok:G=>qYearFights(G).filter(c=>c.res==="W").length>=2},
+ {wk:44,t:"Reach the last four (semi-final)",ok:G=>[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(casPick(G))},
+ {wk:49,t:"Win the provincial championship",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
+function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return QGOALS.map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
+/* called at the end of each week (engine.js) */
+function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
+function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed);
+  return `<div class="qg" role="list" aria-label="This year's goals">${S.map(g=>{const st=g.failed?"fail":g.done?"done":g===cur?"now":"";const left=g.wk-G.week;
+    return `<div class="qg-i ${st}" role="listitem"><small>Week ${g.wk}</small><b>${g.done?"✓ ":g.failed?"✕ ":""}${g.t}</b>${g===cur?`<em>${left>0?`${left} weeks`:"This week!"}</em>`:""}</div>`;}).join("")}</div>`;}
+
+/* ---- v1.91.368 (Man): legacy, Umamusume-style. Every finished run leaves a "memory" of the fighter's best weapon;
+   the next run starts with all memories so far (each stat capped at +2). Kept on this device, apart from the saves. ---- */
+const QL_KEY="mtm-quick-legacy",QL_GAIN={champion:.6,final:.45,semi:.35,growth:.2,missed:.1},QL_CAP=2;
+const qlLoad=()=>{try{return JSON.parse(localStorage.getItem(QL_KEY)||"null")||{runs:[],mem:{}};}catch(e){return {runs:[],mem:{}};}};
+function qLegacyAdd(G,res){const p=casPick(G),f=G.F[p];if(!f)return;const L=qlLoad();
+  const top=["punch","kick","knee","elbow","clinch"].sort((x,y)=>(f.a[y]||0)-(f.a[x]||0))[0],g=QL_GAIN[res]||.2;
+  L.mem[top]=Math.min(QL_CAP,Math.round(((L.mem[top]||0)+g)*100)/100);L.runs.push({p,res,top,g,at:Date.now()});L.runs=L.runs.slice(-40);
+  try{localStorage.setItem(QL_KEY,JSON.stringify(L));}catch(e){}G.casual.legacyDone={top,g};try{save();}catch(e){}}
+function qLegacyApply(G,f){const L=qlLoad();let any=0;for(const [k,v] of Object.entries(L.mem||{}))if(f.a[k]!=null&&v>0){f.a[k]=Math.min(20,f.a[k]+v);any+=v;}G.casual.legacy=any?{...L.mem}:null;}
+function qLegacyHTML(){const L=qlLoad(),M=Object.entries(L.mem||{}).filter(([k,v])=>v>0);if(!M.length)return "";
+  return `<div class="qp-leg" title="From finished runs: ${L.runs.length} runs"><b>Memories</b>${M.map(([k,v])=>`<span>${ATTR_LABEL[k]||k} +${v.toFixed(2).replace(/0$/,"")}</span>`).join("")}</div>`;}

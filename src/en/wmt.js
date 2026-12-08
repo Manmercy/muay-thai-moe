@@ -30,12 +30,12 @@ if(typeof QS_Q!=="undefined"&&Array.isArray(QS_Q)&&QS_Q.length>=3){QS_Q[1].push(
  ["By an old custom at some stadiums, how did women fighters enter the ring?",["Crawl under the bottom rope","Step over the top rope","Climb up a corner post","Leap over the whole ring"],0,"From an old belief that women shouldn't pass over the ring ropes"]);}
 
 /* ---- the championship parade (each year the camp wins the province) ---- */
-const WMT_RING={kati:"Grandpa… I made it up here! Manager! We did it!",
+const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"Logging… no. Baiyok's hands are shaking too much to write. Manager, please remember this for her.",kati:"Grandpa… I made it up here! Manager! We did it!",
  mali:"Mom must be watching the stream! Mom~ Mali's a champion~!",
  rin:"Everything went according to plan… except the tears. Those weren't in the plan.",
  ploy:"This belt is heavier than I thought. …I'm giving it to all of Sirichai Camp.",
  fah:"See?! Fah told you Fah's the strongest! …Manager, don't look at Fah's face right now!"};
-const WMT_PARADE={kati:"When I was little I rode in the back of this pickup to temple-fair fights. Today I'm riding home with a belt…",
+const WMT_PARADE={pailin:"I haven't ridden in the back of a pickup since I was fifteen. I'd forgotten how good this wind feels.",prod_B:"People are waving on both sides of the road. Baiyok can't count them fast enough… She'll skip counting today.",kati:"When I was little I rode in the back of this pickup to temple-fair fights. Today I'm riding home with a belt…",
  mali:"Mali's arm is tired from waving~ Who handed me more khanom khrok?!",
  rin:"About three hundred people lining the road… no, I can't count fast enough.",
  ploy:"I'm not used to people waving at me like this. …It's not bad, though.",
@@ -45,7 +45,7 @@ function wmtChamps(G){return Object.values(G.champ||{}).filter(id=>G.F[id]&&G.F[
    a flower-decked pickup, klong yao drums, the whole tambon at the temple ground, and a painted picture of her that you only see by winning */
 function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];const c=ids[0],
   times=(G.honors||[]).filter(h=>h.kind==="province"&&h.id===c).length;
-  const cgOf=id=>`cg_champ_${id}`,hasCG=id=>["kati","mali","rin","ploy","fah"].includes(id);
+  const cgOf=id=>`cg_champ_${id}`,hasCG=id=>["kati","mali","rin","ploy","fah","pailin","prod_B"].includes(id);
   const out=[{inject:G=>{try{AU.startMusic("parade");}catch(e){}G.champCG=G.champCG||{};ids.forEach(id=>{if(hasCG(id))G.champCG[id]=G.season||1;});return [];}},
    {n:"nar",bg:"market_morning",t:times>1?"Next morning, the pickup parade rolls into the tambon again. This year the villagers had their banners and garlands ready since last night.":"Next morning, Uncle Wang rides his motorbike taxi ahead of a pickup truck with loudspeakers, covered in marigolds from bumper to bumper. Auntie Taew waves her pha khao ma from outside the som tam stall."},
    {n:"nar",bg:"temple",t:"The parade turns into the temple grounds. A klong yao drum troupe picks up the beat, tum, tum, ting. The whole tambon lines both sides, and so many people hang garlands on her that you can barely see her face."}];

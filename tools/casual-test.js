@@ -8,10 +8,18 @@ for(const lang of ['th','en']){const p=await b.newPage(),errs=[];p.on('pageerror
    t(pick+': two rivals in her division',()=>g.casual.rivals.length===2&&g.casual.rivals.every(id=>g.F[id].div===g.F[pick].div&&g.F[id].camp==='rival'));
    t(pick+': each girl ranked once, in her own division',()=>CASUAL_IDS.every(id=>['A','B'].filter(d=>g.rank[d]&&g.rank[d][id]).length===1&&g.rank[g.F[id].div][id]));
    t(pick+': starts at her camp level',()=>g.F[pick].lvl===(pick==='prod_B'?2:1)&&Math.abs(ovr(g.F[pick].a)-8.4)<.6);
-   t(pick+': intro and ending scenes build',()=>casualIntroSteps(g).length>=5&&casualEnding(g).steps.length===4);
+   t(pick+': intro and ending scenes build',()=>casualIntroSteps(g).length>=5&&casualEnding(g).steps.length>=4);
    g.week=10;t(pick+': no Story Mode scene can play',()=>pendingEvents().every(e=>e.casual));
    g.week=50;g.champ={[g.F[pick].div]:pick};t(pick+': the parade plays when she wins',()=>pendingEvents().some(e=>e.id==='champ_parade'));
    t(pick+': ending says champion',()=>casualEnding(g).key==='champion');}
+  {const g=casualSetup(newGame({seed:5}),'mali');G=g;
+   t('goal 1 fails at week 13 with no fight',()=>{g.week=13;g.cal=[];qGoalCheck(g);return g.casual.fail===0&&g.ended==='season'&&casualEnding(g).key==='missed';});
+   const h=casualSetup(newGame({seed:6}),'rin');G=h;h.week=13;h.cal=[{season:1,a:'rin',res:'L'}];qGoalCheck(h);
+   t('goal 1 passes with one fight',()=>h.casual.fail==null&&!h.ended);
+   h.week=29;qGoalCheck(h);t('goal 2 fails without 2 wins',()=>h.casual.fail===1);
+   t('no contest or year bonus in Quick Mode',()=>{let n=0;h.ended=null;h.week=32;contestScene(()=>n++);h.week=50;yearBonus(()=>n++);return n===2;});
+   t('Christmas and Loy Krathong are off',()=>!xmasOn()&&!loyFest());
+   t('a finished run leaves a memory for the next one',()=>{localStorage.removeItem(QL_KEY);const k=casualSetup(newGame({seed:7}),'fah');G=k;k.champ={B:'fah'};casualEnding(k);const L=qlLoad();const n=casualSetup(newGame({seed:8}),'kati');return L.runs.length===1&&!!n.casual.legacy;});}
   const s=newGame({seed:42});G=s;s.week=10;s.seen.prologue=1;t('Story Mode still plays its scenes',()=>pendingEvents().some(e=>!e.casual));
   t('casual saves to its own slot',()=>slotKey(CASUAL_SLOT)!==slotKey(1)&&![1,2,3].map(slotKey).includes(slotKey(CASUAL_SLOT)));
   return out;});
