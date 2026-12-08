@@ -7892,7 +7892,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.377";
+const VERSION="1.91.378";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8250,17 +8250,21 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   try{const pol=navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy("audiocontext");
     if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const v=ATTRACT.vid=el.querySelector("video");v.muted=true;
   const gone=()=>G||UI.title!=="tap"||!document.querySelector(".title");
-  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;}};
-  const toPoster=()=>{if(gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}
+    if(ATTRACT.el){const e0=ATTRACT.el;ATTRACT.el=ATTRACT.vid=null;ATTRACT.stop=null;if(e0.classList.contains("ta-bg")){e0.classList.add("ta-fade");document.body.classList.remove("ta-vbg");setTimeout(()=>e0.remove(),650);}else e0.remove();}document.body.classList.remove("ta-vbg");};
+  ATTRACT.stop=stop;
+  const toPoster=()=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
     clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);};
   const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
   const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
     if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
-  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}stop();if(!G&&UI.title==="tap")ACT.tapstart();};
-  const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
+  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
+  const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on")||el.classList.contains("ta-bg"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
   v.addEventListener("ended",toPoster);v.addEventListener("error",toPoster);
   el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
   play();}
+/* v1.91.377: the flyover kept behind the title menu goes away as soon as the title does */
+{const _rt=render;render=function(){const r=_rt.apply(this,arguments);try{if(ATTRACT.el&&ATTRACT.stop&&(G||!document.querySelector(".title")||(UI.title!=="menu"&&UI.title!=="tap")))ATTRACT.stop();}catch(e){}return r;};}
 const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
 function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");
@@ -10761,7 +10765,10 @@ const ACT={
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
-  tapstart:()=>{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
+  tapstart:()=>{ /* v1.91.377 (Man): a tap while the camp flyover plays opens the menu right over it — the clip keeps playing behind the buttons and fades to the poster when it ends; no jump to the poster first */
+    const keepVid=!!(ATTRACT.el&&ATTRACT.el.classList.contains("ta-on")&&loadSave());
+    if(keepVid){ATTRACT.el.classList.add("ta-bg");document.body.classList.add("ta-vbg");clearTimeout(ATTRACT.T);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}
+    else if(ATTRACT.stop)ATTRACT.stop();else{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
   newgame:()=>{UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"new"};render();},
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
   confirmow:()=>{const i=UI.owSlot;UI.owSlot=null;ACT.beginNew(i);},cancelow:()=>{UI.owSlot=null;render();},
@@ -19715,7 +19722,7 @@ function lbSync(G,force){if(!G||!G.player||G.ended||!lbOn(G)||!lbLive())return;c
   try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),...st})}).then(r=>{if(r.ok){G.lb=G.lb||{};G.lb.sent=key;}}).catch(()=>{});}catch(e){}}
 function lbLoad(withMe){UI.lbErr=false;const id=withMe&&lbMeId(),me=id?`?me=${id}`:"";
   try{fetch(LB_URL+"/lb"+me).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){UI.lbData=j;}else UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof"||!(typeof G!=="undefined"&&G))render();}).catch(()=>{UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.lbErr=true;}}
-/* v1.91.376 (Man, from his phone: "just the most fights, 1-2-3 scrolling to 10, and the player's rank — cut the rest, it's too much for now"):
+/* v1.91.377 (Man, from his phone: "just the most fights, 1-2-3 scrolling to 10, and the player's rank — cut the rest, it's too much for now"):
    one board, most fights. The milestone tab is gone from view (its code stays). The title screen also sends the latest save's totals,
    so a camp joins the board as soon as its player opens the new version, without pressing Continue. */
 const lbMeId=()=>typeof G!=="undefined"&&G&&G.hofId?G.hofId:UI.lbMe||null;

@@ -3937,3 +3937,10 @@ html.vnopen #xsnow{display:none}
 .lbcat{margin-top:10px}.lbl li{font-size:14px}
 .lbrk{font-size:22px;font-weight:700;color:#F2C14E;text-align:right}.lbrk small{display:block;font-size:12px;font-weight:400;color:#fff;opacity:.75}
 .hofset{display:flex;gap:6px}
+/* v1.91.377: flyover behind the title menu */
+body.ta-vbg .title{z-index:1;background:transparent}
+body.ta-vbg .title .tart,body.ta-vbg .title .sparks{opacity:0}
+.title .tart{transition:opacity .6s}
+.tattract.ta-bg{z-index:0;pointer-events:none;cursor:default}
+.tattract.ta-bg .ta-front{display:none}
+.tattract.ta-fade{opacity:0!important;transition:opacity .6s}
