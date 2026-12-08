@@ -3920,3 +3920,6 @@ button.qhl-g{cursor:pointer;font:inherit;color:inherit}
 .ta-snd:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #5a4a86,0 1px 0 #000}
 @keyframes tasnd{0%{transform:none}50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.ta-snd{animation:none}}
+/* v1.91.375 (usability pass): between-round corner commands and care buttons big enough to tap on a phone */
+.corner .cfoot .btn{min-height:44px}@media (pointer:coarse){.corner .opts button,.corner .carebtns button,.corner .ohead .btn,.corner .towel{min-height:44px}}
+.fight.incorner .cfoot .btn{min-height:44px}

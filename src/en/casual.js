@@ -58,15 +58,12 @@ const CAS_LOSE={pailin:"Not this year. But now I know how different it is to tra
  fah:"Fah's not crying! …Just dust in her eye. Next year Fah gets it back!"};
 const casPick=G=>G.casual.pick,casName=(G,id)=>(G.F[id]||{}).name||"";
 const qcKey=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";};
-function casualIntroSteps(G){const p=casPick(G);return [
- {n:"nar",bg:qcKey(G),t:`Quick Mode: one year, one fighter, one goal, the provincial belt · Saved apart from Story Mode`},
- {n:"nar",t:p==="kati"?`The Sirichai Camp Grandpa Chai left you has just one fighter this year: ${casName(G,p)}`:`You and Kru Daeng take a one-year job training a fighter at ${G.casual.camp} ${G.casual.campAt} The fighter you will train is ${casName(G,p)}`},
+function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`);return [
+ {n:"nar",bg:qcKey(G),t:p==="kati"?`Quick Mode · Sirichai Camp, left in Grandpa Chai's care. This year it has just one fighter: ${casName(G,p)}`:`Quick Mode · You and Kru Daeng take a one-year job training a fighter at ${G.casual.camp} ${G.casual.campAt} The fighter you will train is ${casName(G,p)}`},
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
- {n:"coach",t:"One fighter this year, and our job is to train her. Each week, pick one training menu: weapons on the left; body, fight prep and rest on the right."},
- {n:"coach",t:"Watch the fatigue bar. Past seventy she risks injury. Train hard, but know when to rest."},
- {n:"coach",t:"We don't own this camp. The camp books her fights, about one every three weeks. You'll see the next one on the Train page — time training and rest around it."},
- {n:"coach",t:"There are four checkpoints this year, at the top of the Train page. Miss one and our job ends right there. The last is the provincial title in week 49."},
- {n:"coach",t:(G.casual.rivals||[]).length?`The rivals to watch in your division are ${(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`).join(" and ")}`:"This year's rivals are no joke. Train hard."},
+ {n:"coach",t:"Our job is to train her. Each week, pick one training menu: weapons on the left; body, fight prep and rest on the right. If you don't change it, she keeps the same plan."},
+ {n:"coach",t:"The camp books her fights, about one every three weeks — see the next-fight card. And watch the fatigue bar: past seventy, she risks injury."},
+ {n:"coach",t:`Four checkpoints sit at the top of the Train page. Miss one and the job ends there. The last is the provincial title in week 49.${R.length?` Your rivals in the same division: ${R.join(" and ")}`:""}`},
  {n:p,f:"flustered",l:"train",t:"…Then let's start training!"}];}
 function casualMidSteps(G){const p=casPick(G),cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;return [
  {n:"coach",bg:qcKey(G),t:`Half the year gone. ${casName(G,p)} has won ${w} fights and lost ${l} fights. Twenty-odd weeks to the final`},

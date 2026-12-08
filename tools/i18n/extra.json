@@ -35685,5 +35685,13 @@
  "\">แผนชก: ": "\">Fight plan: ",
  "\"></video><div class=\"ta-front\"><span class=\"tapstart ta-tap\">TAP TO START</span><p class=\"tsub\">แตะเพื่อเริ่มเล่น</p></div>": "\"></video><div class=\"ta-front\"><span class=\"tapstart ta-tap\">TAP TO START</span><p class=\"tsub\">Tap to start</p></div>",
  "เปิดเพลง": "Music on",
- "ปิดเพลง": "Music off"
+ "ปิดเพลง": "Music off",
+ " คู่แข่งรุ่นเดียวกันคือ ": " Your rivals in the same division: ",
+ "เป้าสี่ด่านอยู่บนสุดของหน้าฝึก พลาดด่านไหนงานจบตรงนั้น ด่านสุดท้ายคือแชมป์จังหวัดสัปดาห์ 49": "Four checkpoints sit at the top of the Train page. Miss one and the job ends there. The last is the provincial title in week 49.",
+ "ไฟต์ ค่ายจัดให้ราวสามสัปดาห์ครั้ง ดูได้ที่การ์ดไฟต์ถัดไป แล้วดูแถบความล้าด้วย เกินเจ็ดสิบเสี่ยงเจ็บ": "The camp books her fights, about one every three weeks — see the next-fight card. And watch the fatigue bar: past seventy, she risks injury.",
+ "งานเราคือฝึกเธอ ทุกสัปดาห์เลือกเมนูฝึกหนึ่งอย่าง ฝั่งซ้ายคืออาวุธ ฝั่งขวาคือร่างกาย การเตรียมไฟต์ แล้วก็การพัก ถ้าไม่เปลี่ยน ก็ซ้อมแผนเดิมต่อ": "Our job is to train her. Each week, pick one training menu: weapons on the left; body, fight prep and rest on the right. If you don't change it, she keeps the same plan.",
+ "Quick Mode · คุณกับครูแดงรับงานปั้นนักมวยหนึ่งปีที่": "Quick Mode · You and Kru Daeng take a one-year job training a fighter at ",
+ "Quick Mode · ค่ายมวยศิริชัยที่ปู่ชัยฝากไว้ ปีนี้มีนักมวยอยู่คนเดียว คือ": "Quick Mode · Sirichai Camp, left in Grandpa Chai's care. This year it has just one fighter: ",
+ "<span class=\"chip\"><small>ค่าใช้จ่าย</small><b class=\"num neg\">-": "<span class=\"chip\"><small>Expenses</small><b class=\"num neg\">-",
+ "<span class=\"chip\"><small>นักเรียน</small><b class=\"num pos\">+": "<span class=\"chip\"><small>Students</small><b class=\"num pos\">+"
 }
