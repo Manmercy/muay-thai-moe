@@ -20,6 +20,9 @@ for(const lang of ['th','en']){const p=await b.newPage(),errs=[];p.on('pageerror
    t('no contest or year bonus in Quick Mode',()=>{let n=0;h.ended=null;h.week=32;contestScene(()=>n++);h.week=50;yearBonus(()=>n++);return n===2;});
    t('Christmas and Loy Krathong are off',()=>!xmasOn()&&!loyFest());
    t('a finished run leaves a memory for the next one',()=>{localStorage.removeItem(QL_KEY);const k=casualSetup(newGame({seed:7}),'fah');G=k;k.champ={B:'fah'};casualEnding(k);const L=qlLoad();const n=casualSetup(newGame({seed:8}),'kati');return L.runs.length===1&&!!n.casual.legacy;});}
+  t('Pailin and Baiyok start locked',()=>{localStorage.removeItem(QU_KEY);[1,2,3].forEach(i=>localStorage.removeItem(slotKey(i)));return quLocked('pailin')&&quLocked('prod_B')&&!quLocked('kati');});
+  t('a Story save that met them unlocks them',()=>{const st=newGame({seed:9});casEnsure(st);st.flags=st.flags||{};st.flags.byFree=20;localStorage.setItem(slotKey(1),JSON.stringify(st));return !quLocked('pailin')&&!quLocked('prod_B');});
+  t('unlock stays after the save is deleted',()=>{localStorage.removeItem(slotKey(1));const ok=!quLocked('pailin');localStorage.removeItem(QU_KEY);return ok;});
   const s=newGame({seed:42});G=s;s.week=10;s.seen.prologue=1;t('Story Mode still plays its scenes',()=>pendingEvents().some(e=>!e.casual));
   t('casual saves to its own slot',()=>slotKey(CASUAL_SLOT)!==slotKey(1)&&![1,2,3].map(slotKey).includes(slotKey(CASUAL_SLOT)));
   return out;});

@@ -3869,3 +3869,7 @@ html.vnopen #xsnow{display:none}
 .qg-i small{font-size:10.5px;color:var(--muted)}.qg-i b{font-family:var(--f-display);font-size:12px;line-height:1.25}.qg-i em{font-style:normal;font-size:11px;color:var(--gold)}
 .qg-i.now{opacity:1;border-color:var(--gold);background:var(--raise)}.qg-i.done{opacity:1;border-color:var(--green)}.qg-i.done b{color:var(--green)}.qg-i.fail{opacity:1;border-color:var(--red)}.qg-i.fail b{color:#ff7b8a}
 .qp-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:var(--muted)}.qp-leg b{font-family:var(--f-display);color:#c9a6ff}.qp-leg span{padding:2px 8px;border-radius:10px;background:#3a2a5c;color:#e6d8ff}
+/* v1.91.370: locked fighters — a dark figure on stage, a padlock on the face, and how to unlock instead of the start button */
+.qp-fig.lk img{filter:brightness(0) drop-shadow(0 0 1px #d9c8ff) drop-shadow(0 0 6px #9b62e099)}
+.qp-th.lk{position:relative}.qp-th.lk img{filter:grayscale(1) brightness(.45)}.qp-th.lk::after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+.qp-lock{display:grid;gap:2px;min-height:54px;padding:8px 14px;border-radius:14px;border:1px dashed var(--line);background:var(--bg2);text-align:center}.qp-lock b{font-family:var(--f-display);color:var(--gold)}.qp-lock span{font-size:13px;color:var(--muted)}

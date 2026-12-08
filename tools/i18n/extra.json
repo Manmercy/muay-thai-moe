@@ -35506,5 +35506,8 @@
  "<div class=\"kv-row\"><span>ค่าย</span><b>": "<div class=\"kv-row\"><span>Camp</span><b>",
  "</section>\n   <div class=\"grid g3\"><section class=\"px card\"><h3>ค่าย</h3>": "</section>\n   <div class=\"grid g3\"><section class=\"px card\"><h3>Camp</h3>",
  " จบลงแล้ว": " — complete",
- "ขอบคุณที่เล่น <b>Muay Thai Moe</b>! หนึ่งปีของ": "Thanks for playing <b>Muay Thai Moe</b>! One year: "
+ "ขอบคุณที่เล่น <b>Muay Thai Moe</b>! หนึ่งปีของ": "Thanks for playing <b>Muay Thai Moe</b>! One year: ",
+ "เล่น Story Mode จนใบหยกเป็นอิสระจากค่ายพยัคฆ์ทอง": "Play Story Mode until Baiyok is free of Golden Tiger",
+ "เล่น Story Mode จนได้พบไพลินจากค่ายเวกเตอร์": "Play Story Mode until you meet Pailin of Vector",
+ "<div class=\"qp-lock\" role=\"note\"><b>🔒 ยังไม่ปลดล็อก</b><span>": "<div class=\"qp-lock\" role=\"note\"><b>🔒 Locked</b><span>"
 }
