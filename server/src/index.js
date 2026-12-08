@@ -2,6 +2,8 @@
 // The game works without it: every call from the game is fire-and-forget.
 const ORIGINS = ["https://manmercy.github.io", "http://localhost:8766"];
 const KEYS = { fight: 20, week: 20, camp: 2 }; // most a single report may add
+const HOF_KINDS = ["local", "district", "province", "belt", "dm", "rgbelt"];
+const nameOk = s => String(s || "").replace(/[<>&"'`\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
 const head = (req, extra) => {
   const o = req.headers.get("Origin");
   return { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Vary": "Origin", "Content-Type": "application/json", ...extra };
@@ -40,6 +42,33 @@ export default {
         const st = [];
         for (const k in KEYS) { const n = Math.min(KEYS[k], Math.max(0, Math.floor(+b[k] || 0))); if (n) st.push(env.DB.prepare("UPDATE counters SET n = n + ? WHERE k = ?").bind(n, k)); }
         if (st.length) await env.DB.batch(st);
+        return json(req, { ok: true });
+      }
+      if (p === "/hof" && req.method === "GET") {
+        const out = {};
+        for (const k of HOF_KINDS) {
+          const top = (await env.DB.prepare("SELECT camp, name, fighter, wk FROM hof WHERE kind = ? ORDER BY wk, t LIMIT 5").bind(k).all()).results;
+          const first = await env.DB.prepare("SELECT camp, name FROM hof WHERE kind = ? ORDER BY t LIMIT 1").bind(k).first();
+          const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM hof WHERE kind = ?").bind(k).first()).n;
+          out[k] = { n, first: first ? first.camp.slice(0, 8) : null, top: top.map(r => ({ c: r.camp.slice(0, 8), name: r.name, f: r.fighter, wk: r.wk })) };
+        }
+        return json(req, { ok: true, hof: out }, 200, { "Cache-Control": "public, max-age=30" });
+      }
+      if (p === "/hof" && req.method === "POST") {
+        const b = await body(req, 3000), id = await who(req);
+        const camp = String(b.camp || "");
+        if (!/^[a-z0-9]{12,40}$/.test(camp)) return json(req, { ok: false, error: "bad camp" }, 400);
+        if (!(await allow(env, "hof:" + id, 3600, 30))) return json(req, { ok: false, error: "slow down" }, 429);
+        if (b.remove) { await env.DB.prepare("DELETE FROM hof WHERE camp = ?").bind(camp).run(); return json(req, { ok: true, removed: true }); }
+        const name = nameOk(b.name); if (!name) return json(req, { ok: false, error: "name" }, 400);
+        const now = Date.now(), st = [env.DB.prepare("UPDATE hof SET name = ? WHERE camp = ?").bind(name, camp)];
+        for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 12)) {
+          const wk = Math.floor(+it.wk || 0);
+          if (!HOF_KINDS.includes(it.kind) || wk < 1 || wk > 5200) continue;
+          st.push(env.DB.prepare("INSERT INTO hof (camp, kind, name, fighter, wk, t) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (camp, kind) DO UPDATE SET wk = MIN(wk, excluded.wk), fighter = CASE WHEN excluded.wk < wk THEN excluded.fighter ELSE fighter END")
+            .bind(camp, it.kind, name, nameOk(it.f) || "?", wk, now));
+        }
+        await env.DB.batch(st);
         return json(req, { ok: true });
       }
       if (p === "/fb" && req.method === "POST") {
