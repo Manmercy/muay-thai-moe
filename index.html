@@ -3801,6 +3801,14 @@ html.vnopen #xsnow{display:none}
 .cascard img{width:72px;height:72px;object-fit:cover;border-radius:50%;background:#1b1230}
 .cascard b{font-size:15px}.cascard small{font-size:12px;opacity:.8;line-height:1.3}
 .cascard.on{border-color:#f2c14e;box-shadow:0 0 0 2px #f2c14e inset}
+
+/* v1.91.362 (Man): the champion parade — marigold and jasmine petals drifting down over the scene */
+.paradefx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.paradefx>i{position:absolute;left:calc(var(--i)*4.6% + 1%);top:-18px;width:11px;height:9px;border-radius:60% 40% 60% 40%;background:#ffa81c;box-shadow:inset -2px -2px 0 #d9700a;opacity:.92;animation:paradeFall 6s linear infinite,paradeSway 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.29s),calc(var(--i)*-.13s)}
+.paradefx>i:nth-child(3n){background:#fffaf0;box-shadow:inset -2px -2px 0 #e6dcc3;width:8px;height:8px}.paradefx>i:nth-child(5n){background:#e4559a;box-shadow:inset -2px -2px 0 #a92b6a}
+@keyframes paradeFall{to{top:105%;rotate:540deg}}@keyframes paradeSway{from{translate:-14px 0}to{translate:14px 0}}
+@media (prefers-reduced-motion:reduce){.paradefx>i{animation:none;display:none}}
+.cgrow{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.cgthumb{flex:0 0 96px;display:flex;flex-direction:column;gap:4px;padding:0;background:none;border:0;color:inherit;font-size:12px;cursor:pointer}.cgthumb img{width:96px;height:128px;object-fit:cover;border:2px solid #e0b64c;border-radius:4px}
 </style></head><body>
 <div id="bootsp"><img src="a/logo.webp" alt="Muay Thai Moe"><i></i><span>กำลังเปิดค่ายมวย…</span><small>เกมบริหารค่ายมวยไทยหญิง · เล่นฟรีบนเว็บ</small></div>
 <script>window.__MTM_ART=["alicia_sheet.png","alicia_special.png","baibua_sheet.png","baibua_special.png","baiyok_sheet.webp","baiyok_white_sheet.webp","baiyok_xmas_sheet.webp","baiyok_xmas_special.webp","bull1_sheet.webp","bull2_sheet.webp","bull3_sheet.webp","chaba_sheet.png","chaba_special.png","coach_daeng_sheet.webp","coach_daeng_xmas_sheet.webp","fah_loykrathong_sheet.webp","fah_loykrathong_special.webp","fah_sheet.webp","fah_special.webp","fah_xmas_sheet.webp","fah_xmas_special.webp","gang1_sheet.webp","gang1_xmas_sheet.webp","gang2_sheet.webp","gang2_xmas_sheet.webp","gang3_sheet.webp","gang3_xmas_sheet.webp","gang4_sheet.webp","gang4_xmas_sheet.webp","gang5_sheet.webp","gang5_xmas_sheet.webp","gangsilver_sheet.webp","gangsilver_xmas_sheet.webp","kati_loykrathong_sheet.webp","kati_loykrathong_special.webp","kati_sheet.webp","kati_special.webp","kati_xmas_sheet.webp","kati_xmas_special.webp","krahang_sheet.webp","krasue_sheet.webp","mabong_sheet.webp","mali_loykrathong_sheet.webp","mali_loykrathong_special.webp","mali_sheet.webp","mali_special.webp","mali_xmas_sheet.webp","mali_xmas_special.webp","morphi_sheet.webp","nl_ladda_blood_sheet.webp","nl_ladda_hood_sheet.webp","nl_ladda_sheet.webp","nl_meili_sheet.webp","nl_meili_special.webp","nl_nia_sheet.webp","nl_nia_special.webp","nl_rosa_sheet.webp","nl_rosa_special.webp","nl_varya_sheet.webp","nl_varya_special.webp","npc10_sheet.webp","npc11_sheet.webp","npc12_sheet.webp","npc13_sheet.webp","npc14_sheet.webp","npc1_sheet.webp","npc2_sheet.webp","npc3_sheet.webp","npc4_sheet.webp","npc5_sheet.webp","npc6_sheet.webp","npc7_sheet.webp","npc8_sheet.webp","npc9_sheet.webp","npc_alicia_mom.webp","npc_alicia_mom_soft.webp","npc_baibua_dad.webp","npc_baibua_dad_smile.webp","npc_baibua_mom.webp","npc_baibua_mom_soft.webp","npc_baiyok_black_angry.webp","npc_baiyok_black_angry_face.webp","npc_baiyok_black_flustered.webp","npc_baiyok_black_flustered_face.webp","npc_baiyok_black_happy.webp","npc_baiyok_black_happy_face.webp","npc_baiyok_black_sad.webp","npc_baiyok_black_sad_face.webp","npc_baiyok_casual.webp","npc_baiyok_casual_face.webp","npc_baiyok_casual_flustered.webp","npc_baiyok_casual_flustered_face.webp","npc_baiyok_casual_pout.webp","npc_baiyok_casual_pout_face.webp","npc_baiyok_casual_sad.webp","npc_baiyok_casual_sad_face.webp","npc_baiyok_train.webp","npc_baiyok_train_face.webp","npc_baiyok_white_angry.webp","npc_baiyok_white_angry_face.webp","npc_baiyok_white_cry.webp","npc_baiyok_white_cry_face.webp","npc_baiyok_white_flustered.webp","npc_baiyok_white_flustered_face.webp","npc_baiyok_white_happy.webp","npc_baiyok_white_happy_face.webp","npc_baiyok_white_sad.webp","npc_baiyok_white_sad_face.webp","npc_baiyok_white_surprised.webp","npc_baiyok_white_surprised_face.webp","npc_baiyok_xmas.webp","npc_baiyok_xmas_face.webp","npc_baiyok_xmas_fl.webp","npc_baiyok_xmas_fl_face.webp","npc_baiyok_xmas_pout.webp","npc_baiyok_xmas_pout_face.webp","npc_boris.webp","npc_caster.webp","npc_caster_shout.webp","npc_chaba_bro.webp","npc_chaba_bro_sad.webp","npc_chaba_bro_stand.webp","npc_chaba_dad.webp","npc_chaba_dad_soft.webp","npc_gala_mc.webp","npc_gala_mc_awk.webp","npc_gala_mc_hype.webp","npc_gang1_xmas.webp","npc_gang2_xmas.webp","npc_gang3_xmas.webp","npc_gang4_xmas.webp","npc_gang5_xmas.webp","npc_gang_boss.webp","npc_gang_boss_face.webp","npc_gang_goldblack.webp","npc_gang_group.webp","npc_gang_silver.webp","npc_gangsilver_xmas.webp","npc_grandma.webp","npc_hialong.webp","npc_hialong_angry.webp","npc_krerk.webp","npc_krerk_face.webp","npc_krit.webp","npc_krit_panic.webp","npc_luangpho.webp","npc_mabelle.webp","npc_mabelle_excited.webp","npc_mali_mom.webp","npc_mali_mom_laugh.webp","npc_mali_mom_tear.webp","npc_mark_guide.webp","npc_mark_guide_pain.webp","npc_mc_central.webp","npc_mc_central_hype.webp","npc_mc_isan.webp","npc_mc_isan_hype.webp","npc_mc_north.webp","npc_mc_north_f.webp","npc_mc_north_f_hype.webp","npc_mc_north_hype.webp","npc_mc_south.webp","npc_mc_south_hype.webp","npc_minnie.webp","npc_minnie_smirk.webp","npc_mint.webp","npc_mint_flustered.webp","npc_morphi.webp","npc_morphi_confident.webp","npc_morphi_scared.webp","npc_nai.webp","npc_nil.webp","npc_nil_smirk.webp","npc_pailin_dad.webp","npc_pailin_dad_soft.webp","npc_petchara_face.webp","npc_phet.webp","npc_phet_smile.webp","npc_ploy_mom.webp","npc_ploy_mom_cry.webp","npc_qhost_correct.webp","npc_qhost_excited.webp","npc_qhost_smile.webp","npc_qhost_suspense.webp","npc_qhost_wrong.webp","npc_suea.webp","npc_suea_angry.webp","npc_tabtim_dad.webp","npc_tabtim_dad_laugh.webp","npc_tabtim_mom.webp","npc_tabtim_mom_laugh.webp","npc_tani_angry.webp","npc_tani_angry_smile.webp","npc_tani_face.webp","npc_tani_neutral.webp","npc_tani_scary.webp","npc_tani_shy.webp","npc_tani_smile.webp","npc_tani_xmas.webp","npc_tani_xmas_face.webp","npc_thief.webp","npc_thief2.webp","npc_thief2_xmas.webp","npc_thief_xmas.webp","npc_tiger_boss.webp","npc_tiger_boss_cry.webp","npc_uncle_mat.webp","npc_uncle_mat_smile.webp","npc_vector_knight.webp","npc_vector_knight_face.webp","npc_vector_mesa.webp","npc_vector_mesa_face.webp","npc_vector_vega.webp","npc_vector_vega_face.webp","npc_vendor_green.webp","npc_vendor_red.webp","pailin_sheet.webp","pailin_special.webp","pailin_xmas_sheet.webp","pailin_xmas_special.webp","petchara_sheet.webp","phiphong_sheet.webp","ploy_loykrathong_sheet.webp","ploy_loykrathong_special.webp","ploy_sheet.webp","ploy_special.webp","ploy_xmas_sheet.webp","ploy_xmas_special.webp","rg_chaytrae1_sheet.webp","rg_chaytrae2_sheet.webp","rg_jinlong1_sheet.webp","rg_jinlong2_sheet.webp","rg_russian1_sheet.webp","rg_russian2_sheet.webp","rg_sasaeng1_sheet.webp","rg_sasaeng2_sheet.webp","rgp_buriram_sheet.webp","rgp_chanthaburi_sheet.webp","rgp_chiangrai_sheet.webp","rgp_chumphon_sheet.webp","rgp_khonkaen_sheet.webp","rgp_lampang_sheet.webp","rgp_lopburi_sheet.webp","rgp_nakhonsi_sheet.webp","rgp_nan_sheet.webp","rgp_phetchaburi_sheet.webp","rgp_songkhla_sheet.webp","rgp_suphan_sheet.webp","rgp_surat_sheet.webp","rgp_ubon_sheet.webp","rgp_udon_sheet.webp","rgp_uttaradit_sheet.webp","rin_loykrathong_sheet.webp","rin_loykrathong_special.webp","rin_sheet.webp","rin_special.webp","rin_xmas_sheet.webp","rin_xmas_special.webp","rooster1_sheet.webp","rooster2_sheet.webp","rooster3_sheet.webp","rooster4_sheet.webp","rooster5_sheet.webp","staff_amnat_sheet.webp","staff_bunruean_sheet.webp","staff_chaloem_sheet.webp","staff_danny_sheet.webp","staff_james_sheet.webp","staff_jan_sheet.webp","staff_kenji_sheet.webp","staff_marco_sheet.webp","staff_noina_sheet.webp","staff_nok_sheet.webp","staff_oi_sheet.webp","staff_paeng_sheet.webp","staff_pin_sheet.webp","staff_sming_sheet.webp","staff_som_sheet.webp","staff_tewan_sheet.webp","staff_tong_sheet.webp","staff_tui_sheet.webp","staff_wilai_sheet.webp","staff_wit_sheet.webp","staff_yai_sheet.webp","staff_ying_sheet.webp","tabtim_sheet.png","tabtim_special.png","tani_sheet.webp","tani_xmas_sheet.webp","thief2_sheet.webp","thief2_xmas_sheet.webp","thief_sheet.webp","thief_xmas_sheet.webp"];</script>
@@ -7712,7 +7720,7 @@ function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G
   steps.push({n:"nar",t:`กล้องตั้งเวลาดังแชะ รูปปีที่ ${y} ถูกแขวนต่อจากรูปปีที่แล้วบนผนังค่าย`});
   steps.unshift(...yearAlbumSteps(G));if(y===5)steps.push(...fiveYearSteps(G));
   return {key:"year",title:pChamp.length?`ปีที่ ${y} · แชมป์อีกครั้ง`:`ปีที่ ${y} · ค่ายยังเดินต่อ`,steps,bg:"camp",look:"casual"};}
-function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==="function")return casualEnding(G); /* v1.91.361 Casual Mode */if((G.season||1)>=2&&G.ended!=="bankrupt")return yearEndScene(G);
+function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==="function")return casualEnding(G); /* v1.91.361 Quick Mode */if((G.season||1)>=2&&G.ended!=="bankrupt")return yearEndScene(G);
   const pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const pFinal=[...G.finalists.A,...G.finalists.B].some(id=>G.F[id].camp==="player");
   const pQual=[...G.qual.A,...G.qual.B].some(id=>G.F[id].camp==="player");
@@ -11516,8 +11524,8 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   MEL:[69,0,71,69,67,0,64,67,69,0,0,67,64,62,64,0,67,69,71,74,71,69,67,0,64,67,69,67,64,62,0,0],
   mode:"fight",
   startMusic(mode="fight"){if(!this.init())return;this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
-    const prev=this.mode;this.mode=mode;this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
-    if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="date"?.22:.32,this.ctx.currentTime,.4);
+    const prev=this.mode;this.mode=mode;this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="parade"?132:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
+    if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="parade"?.34:mode==="date"?.22:.32,this.ctx.currentTime,.4);
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
     if(this.playing)return;this.playing=true;this.step=0;this.next=this.ctx.currentTime+.1;
     this.timer=setInterval(()=>this.sched(),25);},
@@ -11527,7 +11535,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));},
   sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
   HUB:[76,0,79,0,81,79,76,0,74,0,76,0,0,0,72,74,76,0,79,81,84,0,81,79,76,0,74,72,74,0,0,0],
-  playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
+  playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="parade"){this.paradeStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
     // v1.89.8: the band follows the fight — heat 0 (feeling-out) to 3 (last round, someone hurt)
     const H=this.heat||0;
     // ching (open on 0, closed "chap" on 8); hotter rounds play it twice, then on every beat
@@ -11546,6 +11554,15 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   },
   // Championship fanfare: brass-like lead over a rising bass, ching and arena drums.
   VICTORY:[72,0,76,79,84,0,79,76,77,0,81,84,89,0,84,81,79,0,83,86,91,0,86,83,84,0,79,76,72,0,72,84],
+  /* v1.91.362 (Man): the champion's homecoming parade — klong yao drums (tum/ting), ching cymbal, a bright pentatonic tune */
+  PARADE:[72,0,74,76,79,0,76,74,72,74,76,0,74,72,69,0,67,0,69,72,74,0,76,79,81,79,76,74,76,0,0,0],
+  paradeStep(s,t,spb){const m=this.music,st=s%8,n=this.PARADE[s],root=[48,48,43,48][Math.floor(s/8)];
+    if(st===0||st===5)this.tone(t,{f:110,to:62,dur:.2,peak:.34,bus:m}); /* klong yao "tum" */
+    if(st===2||st===3||st===6)this.tone(t,{f:330,to:240,dur:.07,peak:.15,bus:m}); /* "ting" */
+    if(st===2||st===6)this.tone(t,{f:3200,dur:.06,peak:.04,bus:m}); /* ching (closed) */
+    if(st===4)this.tone(t,{f:2900,dur:.32,peak:.035,bus:m}); /* chap (open) */
+    if(st===0)this.tone(t,{f:440*Math.pow(2,(root-69)/12),type:"triangle",dur:spb*7,peak:.07,bus:m});
+    if(n){const f=440*Math.pow(2,(n-69)/12);this.tone(t,{f,type:"square",dur:spb*1.1,peak:.06,bus:m});this.tone(t,{f:f/2,type:"triangle",dur:spb*.9,peak:.05,bus:m});}},
   victoryStep(s,t,spb){const m=this.music,st=s%8,n=this.VICTORY[s],ch=[[48,52,55],[53,57,60],[55,59,62],[48,52,55]][Math.floor(s/8)];
     if(st===0){ch.forEach((v,i)=>this.tone(t,{f:440*Math.pow(2,(v-69)/12),type:"sawtooth",dur:spb*7,peak:i===0?.09:.045,bus:m}));this.tone(t,{f:130,to:65,dur:.22,peak:.3,bus:m});}
     if(st===4)this.tone(t,{f:420,to:250,dur:.08,peak:.17,bus:m});
@@ -11642,7 +11659,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.361";
+const VERSION="1.91.362";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11972,7 +11989,7 @@ function titleHTML(){const sv=loadSave();
    <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">แตะเพื่อเริ่มเล่น</p><p class="ttag">เกมบริหารค่ายมวยไทยหญิง · ปั้นนักมวย · ขึ้นชก<br><b>เล่นฟรีบนเว็บ ไม่ต้องสมัคร</b></p>`:
    `<nav class="px tmenu" aria-label="เมนูหลัก">
      <button class="btn primary" data-act="newgame">เริ่มเกมใหม่</button>
-     <button class="btn" data-act="casualmenu">Casual Mode<small>ปั้นนักมวย 1 คนสู่แชมป์ใน 1 ปี</small></button>
+     <button class="btn" data-act="casualmenu">Quick Mode</button>
      <button class="btn gold" data-act="openload" ${sv?"":"disabled"}>โหลดเกม<small>${sv?`${[1,2,3].filter(i=>loadSlot(i)).length} ช่องที่มีเซฟ`:"ยังไม่มีเซฟ"}</small></button>
      <button class="btn" data-act="settings">ตั้งค่า</button>${TEST_HOST?`<button class="btn sm ghost tsbtn" data-act="testsave">${UI.tsAsk?"แตะอีกครั้งเพื่อโหลด (แทนช่องเซฟ 3)":"🧪 เล่นเซฟทดสอบ"}</button>`:""}</nav>`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
@@ -12769,10 +12786,13 @@ function trophyPopHTML(i){const x=trophyItems()[i];if(!x)return `<p>ไม่พ
     ${x.opp?`<div class="kv-row"><span>${/^อันดับ/.test(x.opp)?"ผลงาน":"คู่ชก"}</span><b>${esc(x.opp)}</b></div>`:x.lv!=="cert"?`<div class="kv-row"><span>คู่ชก</span><b class="meta">ไม่ได้บันทึกไว้ (ได้ก่อนอัปเดต)</b></div>`:""}
     <div class="kv-row"><span>เมื่อ</span><b>${x.when}</b></div></div><div class="mfoot"><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
 function showcaseHTML(){return campCardHTML();} /* v1.92 (Man): the camp card (src/campcard.js) */
+/* v1.91.362: the parade pictures, one per girl, once she has won the province */
+function champCgRow(){const C=Object.entries(G.champCG||{}).filter(([id])=>G.F[id]);if(!C.length)return "";
+  return `<div class="hall-y"><b>ภาพฉลองแชมป์</b><div class="cgrow">${C.map(([id,y])=>`<button class="cgthumb" data-act="champcg" data-v="${id}" aria-label="ดูภาพ ${esc(G.F[id].name)}"><img src="${ASSET}cg_champ_${id}.webp" alt="" loading="lazy"><span>${esc(G.F[id].name)} · ปีที่ ${y}</span></button>`).join("")}</div></div>`;}
 function hallHTML(){const T=(G.titles||[]).slice().reverse(),H=(G.honors||[]).slice().reverse(),belts=Object.entries(G.belt||{}).filter(([d,b])=>G.F[b.id]&&G.F[b.id].camp==="player"),venueBelts=Object.entries(G.venueBelts||{}).flatMap(([v,ds])=>Object.entries(ds).filter(([d,b])=>G.F[b.id]?.camp==="player").map(([d,b])=>({v,d,b})));
   const yr=t=>{const res=t.res||Object.entries(t.champ||{}).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>({name:G.F[id].name,d,t:"แชมป์จังหวัด",c:"gold"}));
     return `<div class="hall-y"><b>ปีที่ ${t.season}</b>${res.length?res.map(r=>`<div class="kv-row"><span>${esc(r.name)} · รุ่น ${r.d}</span><span class="pill ${r.c||""}">${r.t}</span></div>`).join(""):'<p class="meta">ปีนั้นยังไม่ผ่านรอบตำบล แต่ค่ายยังอยู่ครบ</p>'}</div>`;};
-  return `${trophyRoomHTML()}${H.length?`<details class="hall-y hall-list"><summary><b>รายการชัยชนะสำคัญ (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · รุ่น ${h.div} · ${h.season?`ปี ${h.season} สัปดาห์ ${h.week}`:"ผลงานก่อนอัปเดต"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
+  return `${trophyRoomHTML()}${champCgRow()}${H.length?`<details class="hall-y hall-list"><summary><b>รายการชัยชนะสำคัญ (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · รุ่น ${h.div} · ${h.season?`ปี ${h.season} สัปดาห์ ${h.week}`:"ผลงานก่อนอัปเดต"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
    ${belts.length||venueBelts.length?`<div class="hall-y"><b>เข็มขัดที่ครองอยู่</b>${belts.map(([d,b])=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · รุ่น ${d}</span><span class="pill gold">🏆 แชมป์เวทีท่าแพ · ป้องกัน ${b.def} ครั้ง</span></div>`).join("")}${venueBelts.map(({v,d,b})=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · รุ่น ${d}</span><span class="pill gold">🏆 แชมป์${STADIUMS[v].name} · ป้องกัน ${b.def} ครั้ง</span></div>`).join("")}</div>`:""}
    ${(()=>{const C=Object.values(G.contests||{}).sort((a,b)=>b.season-a.season);return C.length?`<div class="hall-y"><b>ประกวดค่ายสวยประจำปี</b>${C.map(c=>`<div class="kv-row"><span>ปีที่ ${c.season} · ${(YEAR_COLORS.find(y=>y.k===c.color)||{}).n||""} · ${c.total}/70</span><span class="pill ${c.rank===1?"gold":""}">${c.rank===1?"🏆 ค่ายสวยประจำปี":`อันดับ ${c.rank}`}</span></div>`).join("")}</div>`:"";})()}
    ${T.length?T.map(yr).join(""):`<p class="meta">ยังไม่ครบปีแรก · จบปีแล้วผลงานของทุกคนจะมาอยู่ที่นี่ ปีละหนึ่งแถว</p>`}`;}
@@ -13345,7 +13365,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
      <p class="meta">${c?`ค่าใช้จ่าย ${fmt(c)} (ครั้งถัดไป ${fmt(Math.min(3,(f.skReset||0)+1)*10000)})`:"ครั้งแรกฟรี ครั้งต่อไป ฿10,000"}</p>
      <div class="mfoot"><button class="btn ghost" data-act="skresetno">ยกเลิก</button><button class="btn primary" data-act="skresetgo">รีเซ็ตสกิล${esc(f.name)}</button></div>`;}
   if(m.type==="showcase"){body=showcaseHTML();foot=false;}
-  if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;} /* v1.91.361 Casual Mode */
+  if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;} /* v1.91.361 Quick Mode */
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
   if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
@@ -13367,6 +13387,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="gift")body=giftHTML(m.id);
   if(m.type==="petname"){const p=(G.pets||[])[m.i];if(!p){UI.modal=null;return "";}body=`<h2>ตั้งชื่อ${esc(PETS[p.k].name)}</h2><div class="petnm"><img class="peti" src="${petIcon(p.k)}" alt=""><input id="petname" maxlength="12" value="${esc(p.name)}" autocomplete="off"></div><p class="meta">ชื่อนี้จะโผล่ในฉากต่าง ๆ ของค่าย</p><button class="btn primary" id="petnamebtn" data-act="petnamesave" data-v="${m.i}">ตั้งชื่อ</button>`;}
   if(m.type==="card"){body=cardInfoHTML(m.id);foot=false;}
+  if(m.type==="champcg"){const f=G.F[m.id];if(!f||!(G.champCG||{})[m.id]){UI.modal=null;return "";}body=`<div class="cdfull" data-act="closeModal"><img src="${ASSET}cg_champ_${m.id}.webp" alt=""><p class="meta center">${esc(f.name)} · แชมป์จังหวัด · แตะเพื่อกลับ</p></div>`;foot=false;}
   if(m.type==="cardart"){const A=cardArtOf(m.id),C=CARDS[m.id];if(!A||!C){UI.modal=null;return "";}body=`<div class="cdfull" data-act="cardinfo" data-v="${m.id}"><img src="${ASSET}${cardArtFile(m.w===2&&A.f2?A.f2:A.f)}" alt=""><p class="meta center">${esc(C.t)} · แตะเพื่อกลับ</p></div>`;foot=false;}
   if(m.type==="contest"){body=contestHTML();foot=false;}
   if(m.type==="waikhru"){body=waiKhruHTML();foot=false;}
@@ -13443,7 +13464,7 @@ function bgGuess(steps){let T="";for(const s of (steps||[]).slice(0,3)){if(!s||t
 /* v1.91.327 (Man): Baiyok's "happy" in fight kit is her calm face; every other line or so she breaks into the wide grin instead */
 const ybGrin=(n,f,t,look)=>{/* v1.91.327: wide grin dropped (Man) */if(1||n!=="prod_B"||f!=="happy"||look==="casual"||look==="train"||look==="xmas")return f;let h=0;for(const c of String(t||""))h=(h*31+c.charCodeAt(0))|0;return (h&1)?"grin":f;};
 function playScene(steps,done,opts={}){if(!opts.bg){const g=bgGuess(steps);if(g)opts={...opts,bg:g};}WARM_NEED=[];const noThai=sceneNoThai(steps,opts.look||"fight");THAI_HOLD=noThai;try{warmSteps(steps,opts.look||"fight");if(opts.bg&&BGIMG[opts.bg])warm(ASSET+BGIMG[opts.bg]);}finally{}const need=[...new Set(WARM_NEED)];WARM_NEED=null;
-  THAI_HOLD=false;const S=UI.scene={steps:[...steps],i:0,done,mlook:opts.mlook||null,bg:opts.bg||"night",look:opts.look||"fight",cur:null,cast:[],coachOK:!!opts.coachOK,award:opts.award||null,noThai};
+  THAI_HOLD=false;const S=UI.scene={steps:[...steps],i:0,done,mlook:opts.mlook||null,bg:opts.bg||"night",look:opts.look||"fight",cur:null,cast:[],coachOK:!!opts.coachOK,award:opts.award||null,parade:!!opts.parade,noThai};
   /* v1.91.30 (Man): if the scene's art isn't on the device yet, show the loading screen (bar + tip) until it is — at most 8 s, so nothing ever hangs.
      A scene whose art is already here starts at once; a short wait (<0.2 s) never flashes the loading screen. */
   const wait=need.map(u=>WARMED[u]).filter(i=>i&&!(i.complete&&i.naturalWidth));if(!wait.length){sceneNext();return;}
@@ -13548,7 +13569,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?{name:c
   const tag="";
   return `<div class="vn" role="dialog" aria-label="ฉากเนื้อเรื่อง"><div class="vbg bg-${S.bg==="camp"?"gym":S.bg}" ${bgKey?`style="background-image:url(${ASSET}${bgKey})"`:""}></div>
    ${c.cg?`<div class="vcg" style="--cg:url(${ASSET}${cardArtFile(c.cg)})"><img src="${ASSET}${cardArtFile(c.cg)}" alt=""></div>`:`<div class="cast ${nOn>2?"grp":nOn>1?"duo":""}">${cast}</div>`}
-   ${S.award?`<div class="awardfx" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="--i:${i}"></i>`).join("")}${[["14%","22%","0s","#ffd45a"],["78%","16%","-.8s","#ff6b6b"],["50%","30%","-1.6s","#8fd3ff"],["30%","12%","-1.2s","#c785e6"],["66%","34%","-.4s","#9dffb0"]].map(([x,y,d,c])=>`<span class="fw" style="--x:${x};--y:${y};--d:${d};--c:${c}">${Array.from({length:12},(_,a)=>`<b style="--a:${a}"></b>`).join("")}</span>`).join("")}<div class="awardbelt${(Date.now()-(S.awT0||(S.awT0=Date.now())))>1500?" settled":""}"><span class="strap"></span><span class="seal">★</span><span class="strap"></span></div><div class="awardname${(Date.now()-(S.awT0||Date.now()))>1500?" settled":""}">${esc(honorLabel(S.award.kind,S.award.venue))}</div></div>`:""}
+   ${S.parade?`<div class="paradefx" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</div>`:""}${S.award?`<div class="awardfx" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="--i:${i}"></i>`).join("")}${[["14%","22%","0s","#ffd45a"],["78%","16%","-.8s","#ff6b6b"],["50%","30%","-1.6s","#8fd3ff"],["30%","12%","-1.2s","#c785e6"],["66%","34%","-.4s","#9dffb0"]].map(([x,y,d,c])=>`<span class="fw" style="--x:${x};--y:${y};--d:${d};--c:${c}">${Array.from({length:12},(_,a)=>`<b style="--a:${a}"></b>`).join("")}</span>`).join("")}<div class="awardbelt${(Date.now()-(S.awT0||(S.awT0=Date.now())))>1500?" settled":""}"><span class="strap"></span><span class="seal">★</span><span class="strap"></span></div><div class="awardname${(Date.now()-(S.awT0||Date.now()))>1500?" settled":""}">${esc(honorLabel(S.award.kind,S.award.venue))}</div></div>`:""}
    ${c.choice?"":`<button class="vtap" data-act="vnext" aria-label="ไปต่อ"></button>`}
    <div class="vbox px" data-act="${c.choice?"":"vnext"}" style="--c:${sp.color||"var(--gold)"}">
     ${c.ask==="name"?`<div class="vask"><label for="vname">ชื่อของคุณ (ผู้จัดการ)</label><div class="vaskrow"><input id="vname" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="${esc(G.player.name)}" value="${esc(UI.vnameVal||"")}"><button class="btn gold" data-act="vname">ตกลง</button></div><small>เว้นว่างไว้ก็ได้ เปลี่ยนทีหลังได้ที่ตั้งค่า</small></div>${(setTimeout(()=>{const e=document.getElementById("vname");if(e&&UI.vnameFocus&&document.activeElement!==e){e.focus();const n=e.value.length;try{e.setSelectionRange(n,n);}catch(x){}}},0),"")}`:c.choice?`<div class="choices">${(UI._ck!==c?(UI._ck=c,UI._ct=Date.now()):0,"")}${c.choice.map((o,i)=>{const t=val(o.t),m0=t.match(/^(.*?)\s*\(([^()]*)\)\s*$/),m=m0&&m0[1].trim()?m0:null,act=m0&&!m0[1].trim();return `<button data-act="vchoose" data-v="${i}" ${act?'class="cact"':""}>${esc(act?m0[2]:m?m[1]:t)}${m?`<small class="cfx">${esc(m[2])}</small>`:""}</button>`;}).join("")}</div>`:
@@ -13631,7 +13652,7 @@ EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
 // v1.49: annual events can play once per year
 const evSeen=e=>e.id==="coach_talk"?G.coachTalkWk===gameWeek(G):e.annual?((G.seenY||{})[e.id]===(G.season||1)):!!G.seen[e.id];
-function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Casual Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
+function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
 function runEvents(done){const list=pendingEvents().sort((a,b)=>(b.pri||0)-(a.pri||0));let played=0,opt=0;/* time-limited scenes go first */
@@ -13639,7 +13660,7 @@ function runEvents(done){const list=pendingEvents().sort((a,b)=>(b.pri||0)-(a.pr
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
     if(!EV_MUST.test(e.id)){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:EV_CAP)){step();return;}opt++;}
-    if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{bg:EV_BG[e.id]||e.bg,look:e.look,coachOK:/daeng|coach/.test(e.id)});};step();}
+    if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
 function weeklyExtra(done){const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
   const sinceD=gameWeek(G)-(G.lastDilemma||0);
@@ -13795,7 +13816,7 @@ function yearMoneyHTML(){const S=G.season||1,H=(G.history||[]).filter(h=>(h.seas
   return `<section class="px card"><h3>เงินปีนี้</h3>${R.map(([t,v])=>`<div class="kv-row"><span>${t}</span><b class="num ${v<0?"redt":"goldt"}">${v<0?"−":"+"}${fmt(Math.abs(v))}</b></div>`).join("")}<div class="kv-row"><span><b>รวมทั้งปี</b></span><b class="num ${net<0?"redt":"goldt"}">${net<0?"−":"+"}${fmt(Math.abs(net))}</b></div></section>`;}
 function endingHTML(){const E=UI.ending,all=roster(G),res=seasonResult();
   return `<main class="endpage"><section class="px card end-hero"><img class="endlogo" src="${ASSET}logo.webp" alt="Muay Thai Moe">
-    <span class="pill gold">${G.casual?"Casual Mode · จบ":G.ended==="bankrupt"?"ค่ายปิดตัว":(G.season||1)>=2?`จบปีที่ ${G.season}`:"จบบทที่ 1 · ปีที่ 1"}</span><h1>${(G.season||1)>=2&&G.ended!=="bankrupt"?esc(E.title):`ฉากจบ: ${E.title}`}</h1>
+    <span class="pill gold">${G.casual?"Quick Mode · จบ":G.ended==="bankrupt"?"ค่ายปิดตัว":(G.season||1)>=2?`จบปีที่ ${G.season}`:"จบบทที่ 1 · ปีที่ 1"}</span><h1>${(G.season||1)>=2&&G.ended!=="bankrupt"?esc(E.title):`ฉากจบ: ${E.title}`}</h1>
     <p class="lead">${(G.season||1)>=2&&G.ended!=="bankrupt"?`ปีที่ ${G.season} ผ่านไปแล้ว ${esc(G.player.name)} กับค่ายศิริชัยยังเดินหน้าต่อ`:`ขอบคุณที่เล่น <b>Muay Thai Moe</b>! ${esc(G.player.name)} พาค่ายศิริชัยมาได้ถึงตรงนี้แล้ว`}</p></section>
    ${(()=>{const mv=tierMoves(G);if(!mv.length)return "";const mine=mv.filter(m=>m.f.camp==="player"),oth=mv.filter(m=>m.f.camp!=="player"&&m.up).slice(0,6);
      return `<section class="px card"><h3>ใครขึ้นระดับปีนี้</h3>${mine.concat(oth).map(m=>`<div class="kv-row"><span>${faceImg(m.f,"sm")} ${esc(m.f.name)} · รุ่น ${m.f.div}${m.f.camp==="player"?" · ค่ายเรา":""}</span><span>${tierIc(m.from)} ${m.from.n} <b class="${m.up?"goldt":"mutt"}">${m.up?"▲":"▼"}</b> ${tierChip(m.f,1)}</span></div>`).join("")}</section>`;})()}
@@ -14463,6 +14484,7 @@ const ACT={
       html:`<div class="px confirm"><b>${esc(C.t)} ×${k}</b><p class="meta">ได้เศษดาว ✦ ${DUST_OF[C.r]*k} · ใบซ้ำเหลือ ${(o.spare||0)-k} ใบ</p><p class="meta">การ์ดใบหลัก ขั้นการ์ด และเรื่องราวยังอยู่ครบ ย่อยแล้วเอาคืนไม่ได้</p>${(o.lv||1)<CARD_MAX_LV?`<p class="meta goldt">การ์ดนี้ยังอัปขั้นได้อีก ${CARD_MAX_LV-(o.lv||1)} ขั้น ด้วยใบซ้ำ</p>`:""}</div>`};render();},
   cardup:d=>{const C=CARDS[d.v],F=G.F[C.c],b0=F?F.bond||0:0;const lv=levelCard(G,d.v);if(!lv)return;const db=F?Math.round(((F.bond||0)-b0)*10)/10:0;AU.sfx&&AU.sfx("level");save();UI.cardFx=d.v;toast(`${C.t} อัปเป็น Lv.${lv}${db>0?` · ${F.name} ความสนิท +${db}`:""}`);UI.modal={type:"card",id:d.v};render();},
   carddustok:()=>{const m=UI.modal;if(!m||m.yes!=="carddustok")return;const d=dustCard(G,m.id,m.k);if(d){AU.sfx&&AU.sfx("level");save();toast(`ได้เศษดาว ✦ ${d}`);}UI.modal={type:"card",id:m.id};render();},
+  champcg:d=>{UI.modal={type:"champcg",id:d.v};render();},
   cardart:d=>{if(!cardArtOf(d.v)||!art1Open(d.v,(G.cards||{})[d.v]))return;UI.modal={type:"cardart",id:d.v,back:UI.modal&&UI.modal.back};render();},
   cardface:d=>{const A=cardArtOf(d.v),o=(G.cards||{})[d.v];if(!A||!o||!art1Open(d.v,o))return;G.cardArt=G.cardArt||{};const max=art2Open(d.v,o)?2:1,n=((G.cardArt[d.v]||0)+1)%(max+1);if(n)G.cardArt[d.v]=n;else delete G.cardArt[d.v];save();UI.modal={type:"card",id:d.v,back:UI.modal&&UI.modal.back};render();},
   cardart2:d=>{const A=cardArtOf(d.v),o=(G.cards||{})[d.v];if(!art2Open(d.v,o))return;UI.modal={type:"cardart",id:d.v,w:2,back:UI.modal&&UI.modal.back};render();},
@@ -23067,18 +23089,21 @@ const WMT_PARADE={kati:"ตอนเด็ก ๆ หนูเคยนั่ง
  ploy:"พี่ไม่ชินกับการมีคนโบกมือให้แบบนี้เลย …แต่ก็ไม่ได้แย่",
  fah:"ทุกคนโบกให้ฟ้า! …ไม่ใช่ฟ้าเหรอ ก็ได้ โบกให้ค่ายเรา!"};
 function wmtChamps(G){return Object.values(G.champ||{}).filter(id=>G.F[id]&&G.F[id].camp==="player");}
-function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];const c=ids[0],names=ids.map(id=>G.F[id].name).join(" และ "),
+/* v1.91.362 (Man, 8 Dec): the parade is the spectacle now — the ring moment already plays in the belt award, so this is the next day:
+   a flower-decked pickup, klong yao drums, the whole tambon at the temple ground, and a painted picture of her that you only see by winning */
+function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];const c=ids[0],
   times=(G.honors||[]).filter(h=>h.kind==="province"&&h.id===c).length;
-  const out=[{n:"nar",bg:"final",t:`กรรมการชูมือ${names} เสียงปี่ชวาเปลี่ยนเป็นเพลงฉลอง ทั้งสนามลุกขึ้นยืนพร้อมกัน`},
-   {n:"nar",t:`${G.F[c].name}คุกเข่ากลางเวที ก้มกราบไปทางมุมที่ครูแดงยืนอยู่ แล้วหันไปไหว้ขอบคุณคนดูทั้งสี่ทิศ`},
-   {n:c,f:"happy",l:"fight",t:WMT_RING[c]||"ขอบคุณทุกคนที่เชื่อในฉันค่ะ! เข็มขัดเส้นนี้เป็นของค่ายศิริชัย!"}];
-  if(ids[1])out.push({n:ids[1],f:"happy",l:"fight",t:WMT_RING[ids[1]]||"สองรุ่นสองเข็มขัด ค่ายเดียวกันค่ะ!"});
-  out.push({n:"coach",t:times>1?"ร้องได้ แต่ไปไหว้คนดูให้ครบก่อน …ปีนี้ร้องน้อยกว่าปีก่อนหน่อยก็ดี":"ไม่ต้องร้อง ไปไหว้คนดูให้ครบก่อน แล้วค่อยไปร้องบนรถ"},
-   {n:"nar",bg:"market_morning",t:times>1?"เช้าวันรุ่งขึ้น ขบวนรถกระบะแห่เข้าตำบลอีกครั้ง ปีนี้ชาวบ้านเตรียมป้ายผ้ารอไว้ตั้งแต่เมื่อวาน":"เช้าวันรุ่งขึ้น วินมอไซค์ลุงหวังขี่นำรถกระบะติดลำโพงแห่เข้าตำบล ป้าแต๋วยืนโบกผ้าขาวม้าอยู่หน้าร้านส้มตำ"},
-   {n:c,f:"flustered",l:"fight",t:WMT_PARADE[c]||"ไม่คิดเลยว่าคนในตำบลจะออกมารอเยอะขนาดนี้…"},
-   {n:"nar",bg:"camp",t:`ขบวนจอดหน้าป้ายค่ายศิริชัย เข็มขัดแชมป์ถูกแขวนไว้ที่มุมเกียรติยศ ทุกคนเบียดกันถ่ายรูปหมู่หน้าเวทีซ้อม`},
-   {inject:()=>{try{if(typeof UI!=="undefined"&&UI){UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};UI.ccard.theme="gold";UI.ccard.lineup=1;}}catch(e){}return [];}},
-   {n:"nar",t:"📸 รูปนี้เข้าสมุดภาพประจำปีแล้ว · แตะ 📸 ที่หน้าค่ายเพื่อเซฟการ์ดค่ายธีม “ทองแชมป์” ไปอวดเพื่อนได้เลย"});
+  const cgOf=id=>`cg_champ_${id}`,hasCG=id=>["kati","mali","rin","ploy","fah"].includes(id);
+  const out=[{inject:G=>{try{AU.startMusic("parade");}catch(e){}G.champCG=G.champCG||{};ids.forEach(id=>{if(hasCG(id))G.champCG[id]=G.season||1;});return [];}},
+   {n:"nar",bg:"market_morning",t:times>1?"เช้าวันรุ่งขึ้น ขบวนรถกระบะแห่เข้าตำบลอีกครั้ง ปีนี้ชาวบ้านเตรียมป้ายผ้ากับพวงมาลัยรอไว้ตั้งแต่เมื่อคืน":"เช้าวันรุ่งขึ้น วินมอไซค์ลุงหวังขี่นำรถกระบะติดลำโพงที่ประดับดอกดาวเรืองเต็มคัน ป้าแต๋วยืนโบกผ้าขาวม้าอยู่หน้าร้านส้มตำ"},
+   {n:"nar",bg:"temple",t:"ขบวนเลี้ยวเข้าลานวัด วงกลองยาวตีรับเป็นจังหวะ ตึ่ง ตึ่ง ทิง คนทั้งตำบลออกมายืนสองข้างทาง แข่งกันคล้องพวงมาลัยจนแทบมองไม่เห็นหน้า"}];
+  ids.forEach((id,k)=>{const cg=hasCG(id)?cgOf(id):null,st=x=>cg?{...x,cg}:x;
+   out.push(st({n:id,f:"happy",l:"fight",t:WMT_RING[id]||(k?"สองรุ่นสองเข็มขัด ค่ายเดียวกันค่ะ!":"ขอบคุณทุกคนที่เชื่อในฉันค่ะ! เข็มขัดเส้นนี้เป็นของค่ายศิริชัย!")}),
+    st({n:id,f:"flustered",l:"fight",t:WMT_PARADE[id]||"ไม่คิดเลยว่าคนในตำบลจะออกมารอเยอะขนาดนี้…"}));});
+  out.push({n:"coach",t:times>1?"ร้องได้ แต่โบกมือให้ครบทุกคนก่อน …ปีนี้ร้องน้อยกว่าปีก่อนหน่อยก็ดี":"ไม่ต้องร้อง โบกมือให้ครบทุกคนก่อน แล้วค่อยไปร้องหลังโบสถ์"},
+   {n:"nar",bg:"camp",t:"ขบวนจอดหน้าป้ายค่ายศิริชัย เข็มขัดแชมป์ถูกแขวนไว้ที่มุมเกียรติยศ ทุกคนเบียดกันถ่ายรูปหมู่หน้าเวทีซ้อม"},
+   {inject:()=>{try{if(typeof UI!=="undefined"&&UI){UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};UI.ccard.theme="gold";UI.ccard.lineup=1;}}catch(e){}try{AU.startMusic("hub");}catch(e){}return [];}},
+   {n:"nar",t:"📸 ภาพฉลองแชมป์เก็บไว้ที่หอเกียรติยศแล้ว · แตะ 📸 ที่หน้าค่ายเพื่อเซฟการ์ดค่ายธีม “ทองแชมป์” ไปอวดเพื่อนได้เลย"});
   return out;}
 
 /* ---- Grandpa Chai took in girls when no camp would ---- */
@@ -23096,10 +23121,10 @@ function wmtChaiSteps(){return [
  {n:"nar",t:"รูปเก่าในกรอบไม้ถูกแขวนกลับที่เดิม ข้างเชือกเวทีซ้อมที่ไม่เคยมีใครต้องลอด"}];}
 
 if(typeof EVENTS!=="undefined")EVENTS.push(
- {id:"champ_parade",annual:true,pri:90,look:"fight",bg:"final",when:G=>G.week>=49&&wmtChamps(G).length>0,steps:[{inject:G=>champParadeSteps(G)}]},
+ {id:"champ_parade",annual:true,pri:90,look:"fight",bg:"market_morning",parade:true,when:G=>G.week>=49&&wmtChamps(G).length>0,steps:[{inject:G=>champParadeSteps(G)}]},
  {id:"chai_girls",pri:20,look:"train",bg:"night",when:G=>(G.season||1)===1&&G.week>=9&&G.week<=40&&!!(G.seen&&G.seen.prologue)&&inCamp(G,"kati"),steps:wmtChaiSteps()});
 
-/* v1.91.361 (Man, 8 Dec): Casual Mode — pick one of the five girls and take her to the provincial title in one year, then it ends.
+/* v1.91.361 (Man, 8 Dec): Quick Mode — pick one of the five girls and take her to the provincial title in one year, then it ends.
    The other four become rivals (two of them, drawn at random, in her division). Its own save (slot "c"), apart from the three Story Mode slots.
    Story Mode events are switched off here (pendingEvents in ui.js lets only e.casual through); this file adds the few scenes Casual needs. */
 const CASUAL_IDS=["kati","mali","rin","ploy","fah"];
@@ -23144,7 +23169,7 @@ const CAS_LOSE={kati:"ปีนี้ยังไม่ใช่ปีของ�
  fah:"ฟ้าไม่ได้ร้องนะ! …แค่ฝุ่นเข้าตา ปีหน้าฟ้าเอาคืนแน่!"};
 const casPick=G=>G.casual.pick,casName=(G,id)=>(G.F[id]||{}).name||"";
 function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>casName(G,id));return [
- {n:"nar",bg:"gymdusk",t:`Casual Mode: หนึ่งปี หนึ่งนักมวย หนึ่งเป้าหมาย คือเข็มขัดแชมป์จังหวัด · เซฟแยกจาก Story Mode`},
+ {n:"nar",bg:"gymdusk",t:`Quick Mode: หนึ่งปี หนึ่งนักมวย หนึ่งเป้าหมาย คือเข็มขัดแชมป์จังหวัด · เซฟแยกจาก Story Mode`},
  {n:"nar",t:`ค่ายมวยศิริชัยที่ปู่ชัยฝากไว้ ปีนี้มีนักมวยอยู่คนเดียว คือ${casName(G,p)}`},
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
  {n:"coach",t:"เป้าหมายมีอย่างเดียว ชิงแชมป์จังหวัดสัปดาห์ที่ 49 ระหว่างทางต้องผ่านรอบตำบล รอบอำเภอ แล้วก็รอบรองชิง"},
@@ -23163,7 +23188,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
    {n:"nar",bg:"camp",t:`หนึ่งปีของ${casName(G,p)}กับค่ายศิริชัย: ขึ้นชก ${w+l} ไฟต์ ชนะ ${w} แพ้ ${l}`},
    {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
    {n:"coach",t:champ?"หนึ่งปี หนึ่งเข็มขัด ปู่ชัยคงยิ้มกว้างที่สุดตั้งแต่เปิดค่ายมา":"ปีเดียวยังไม่พอ ไม่ใช่เรื่องน่าอาย ค่ายมวยวัดกันที่ไม่เลิกซ้อม"},
-   {n:"nar",t:"— จบ Casual Mode · ลองปั้นนักมวยคนอื่น หรือเล่น Story Mode เพื่อเนื้อเรื่องเต็ม —"}]};}
+   {n:"nar",t:"— จบ Quick Mode · ลองปั้นนักมวยคนอื่น หรือเล่น Story Mode เพื่อเนื้อเรื่องเต็ม —"}]};}
 if(typeof EVENTS!=="undefined"){EVENTS.push(
  {id:"cas_mid",casual:true,pri:60,look:"train",bg:"gym",when:G=>casualOn(G)&&G.week>=26&&G.week<=30,steps:[{inject:G=>casualMidSteps(G)}]},
  {id:"cas_qual",casual:true,pri:80,look:"fight",bg:"hall",when:G=>casualOn(G)&&G.week>=41&&G.week<=44,steps:[{inject:G=>casualQualSteps(G)}]});
@@ -23172,8 +23197,8 @@ if(typeof EVENTS!=="undefined"){EVENTS.push(
 /* ---- title menu ---- */
 function casualHTML(){const sv=casualSave(),ask=UI.casAsk;
   const cont=sv&&sv.casual?`<div class="slot"><div class="sl-i">▶</div><div class="sl-t"><b>เล่นต่อ</b><small>${esc(casName(sv,sv.casual.pick))} · สัปดาห์ ${Math.min(sv.week,52)}${sv.ended?" · จบแล้ว":""}</small></div><button class="btn sm gold" data-act="casualcont">โหลด</button></div>`:"";
-  return `<h2>Casual Mode</h2><p class="meta">เลือกนักมวย 1 คน ปั้นให้ได้แชมป์จังหวัดภายใน 1 ปี แล้วจบ · อีกสี่คนกลายเป็นคู่แข่ง · เซฟแยกจาก Story Mode</p>
-   ${cont?`<div class="slots">${cont}</div><p class="meta">เริ่มใหม่จะเขียนทับเกม Casual เดิม</p>`:""}
+  return `<h2>Quick Mode</h2><p class="meta">เลือกนักมวย 1 คน ปั้นให้ได้แชมป์จังหวัดภายใน 1 ปี แล้วจบ · อีกสี่คนกลายเป็นคู่แข่ง · เซฟแยกจาก Story Mode</p>
+   ${cont?`<div class="slots">${cont}</div><p class="meta">เริ่มใหม่จะเขียนทับเกม Quick Mode เดิม</p>`:""}
    <div class="caspick">${CASUAL_IDS.map(id=>`<button class="cascard ${ask===id?"on":""}" data-act="casualpick" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(CANON[id].name)}</b><small>${CASUAL_BLURB[id]}</small></button>`).join("")}</div>
    ${ask?`<div class="mfoot"><button class="btn ghost" data-act="casualno">ยกเลิก</button><button class="btn primary" data-act="casualgo">เริ่มปั้น${esc(CANON[ask].name)} ▸</button></div>`:`<div class="mfoot"><button class="btn ghost" data-act="closeModal">ปิด</button></div>`}`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
@@ -23429,7 +23454,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="fe94e648c1";
+var B="c4ca8d5f0b";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

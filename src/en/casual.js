@@ -1,4 +1,4 @@
-/* v1.91.361 (Man, 8 Dec): Casual Mode — pick one of the five girls and take her to the provincial title in one year, then it ends.
+/* v1.91.361 (Man, 8 Dec): Quick Mode — pick one of the five girls and take her to the provincial title in one year, then it ends.
    The other four become rivals (two of them, drawn at random, in her division). Its own save (slot "c"), apart from the three Story Mode slots.
    Story Mode events are switched off here (pendingEvents in ui.js lets only e.casual through); this file adds the few scenes Casual needs. */
 const CASUAL_IDS=["kati","mali","rin","ploy","fah"];
@@ -43,7 +43,7 @@ const CAS_LOSE={kati:"This wasn't our year, but I'm not quitting. Next year we g
  fah:"Fah's not crying! …Just dust in her eye. Next year Fah gets it back!"};
 const casPick=G=>G.casual.pick,casName=(G,id)=>(G.F[id]||{}).name||"";
 function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>casName(G,id));return [
- {n:"nar",bg:"gymdusk",t:`Casual Mode: one year, one fighter, one goal, the provincial belt · Saved apart from Story Mode`},
+ {n:"nar",bg:"gymdusk",t:`Quick Mode: one year, one fighter, one goal, the provincial belt · Saved apart from Story Mode`},
  {n:"nar",t:`The Sirichai Camp Grandpa Chai left you has just one fighter this year: ${casName(G,p)}`},
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
  {n:"coach",t:"There's one goal: the provincial final in week 49. Before that, get through the sub-district round, the district round and the semifinal."},
@@ -62,7 +62,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
    {n:"nar",bg:"camp",t:`${casName(G,p)}'s year at Sirichai Camp: ${w+l} fights, won ${w} lost ${l}`},
    {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
    {n:"coach",t:champ?"One year, one belt. Grandpa Chai must be smiling wider than he ever did since he opened this camp.":"One year wasn't enough, and that's nothing to be ashamed of. A camp is measured by never quitting."},
-   {n:"nar",t:"— End of Casual Mode · Try another fighter, or play Story Mode for the full story —"}]};}
+   {n:"nar",t:"— End of Quick Mode · Try another fighter, or play Story Mode for the full story —"}]};}
 if(typeof EVENTS!=="undefined"){EVENTS.push(
  {id:"cas_mid",casual:true,pri:60,look:"train",bg:"gym",when:G=>casualOn(G)&&G.week>=26&&G.week<=30,steps:[{inject:G=>casualMidSteps(G)}]},
  {id:"cas_qual",casual:true,pri:80,look:"fight",bg:"hall",when:G=>casualOn(G)&&G.week>=41&&G.week<=44,steps:[{inject:G=>casualQualSteps(G)}]});
@@ -71,8 +71,8 @@ if(typeof EVENTS!=="undefined"){EVENTS.push(
 /* ---- title menu ---- */
 function casualHTML(){const sv=casualSave(),ask=UI.casAsk;
   const cont=sv&&sv.casual?`<div class="slot"><div class="sl-i">▶</div><div class="sl-t"><b>Continue</b><small>${esc(casName(sv,sv.casual.pick))} · Week ${Math.min(sv.week,52)}${sv.ended?" · finished":""}</small></div><button class="btn sm gold" data-act="casualcont">Load</button></div>`:"";
-  return `<h2>Casual Mode</h2><p class="meta">Pick one fighter and take her to the provincial title within one year, then it ends · The other four become your rivals · Saved apart from Story Mode</p>
-   ${cont?`<div class="slots">${cont}</div><p class="meta">Starting again replaces your current Casual game</p>`:""}
+  return `<h2>Quick Mode</h2><p class="meta">Pick one fighter and take her to the provincial title within one year, then it ends · The other four become your rivals · Saved apart from Story Mode</p>
+   ${cont?`<div class="slots">${cont}</div><p class="meta">Starting again replaces your current Quick Mode game</p>`:""}
    <div class="caspick">${CASUAL_IDS.map(id=>`<button class="cascard ${ask===id?"on":""}" data-act="casualpick" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(CANON[id].name)}</b><small>${CASUAL_BLURB[id]}</small></button>`).join("")}</div>
    ${ask?`<div class="mfoot"><button class="btn ghost" data-act="casualno">Cancel</button><button class="btn primary" data-act="casualgo">Train ${esc(CANON[ask].name)} ▸</button></div>`:`<div class="mfoot"><button class="btn ghost" data-act="closeModal">Close</button></div>`}`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{

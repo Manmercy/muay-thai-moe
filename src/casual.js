@@ -1,4 +1,4 @@
-/* v1.91.361 (Man, 8 Dec): Casual Mode — pick one of the five girls and take her to the provincial title in one year, then it ends.
+/* v1.91.361 (Man, 8 Dec): Quick Mode — pick one of the five girls and take her to the provincial title in one year, then it ends.
    The other four become rivals (two of them, drawn at random, in her division). Its own save (slot "c"), apart from the three Story Mode slots.
    Story Mode events are switched off here (pendingEvents in ui.js lets only e.casual through); this file adds the few scenes Casual needs. */
 const CASUAL_IDS=["kati","mali","rin","ploy","fah"];
@@ -43,7 +43,7 @@ const CAS_LOSE={kati:"ปีนี้ยังไม่ใช่ปีของ�
  fah:"ฟ้าไม่ได้ร้องนะ! …แค่ฝุ่นเข้าตา ปีหน้าฟ้าเอาคืนแน่!"};
 const casPick=G=>G.casual.pick,casName=(G,id)=>(G.F[id]||{}).name||"";
 function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>casName(G,id));return [
- {n:"nar",bg:"gymdusk",t:`Casual Mode: หนึ่งปี หนึ่งนักมวย หนึ่งเป้าหมาย คือเข็มขัดแชมป์จังหวัด · เซฟแยกจาก Story Mode`},
+ {n:"nar",bg:"gymdusk",t:`Quick Mode: หนึ่งปี หนึ่งนักมวย หนึ่งเป้าหมาย คือเข็มขัดแชมป์จังหวัด · เซฟแยกจาก Story Mode`},
  {n:"nar",t:`ค่ายมวยศิริชัยที่ปู่ชัยฝากไว้ ปีนี้มีนักมวยอยู่คนเดียว คือ${casName(G,p)}`},
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
  {n:"coach",t:"เป้าหมายมีอย่างเดียว ชิงแชมป์จังหวัดสัปดาห์ที่ 49 ระหว่างทางต้องผ่านรอบตำบล รอบอำเภอ แล้วก็รอบรองชิง"},
@@ -62,7 +62,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
    {n:"nar",bg:"camp",t:`หนึ่งปีของ${casName(G,p)}กับค่ายศิริชัย: ขึ้นชก ${w+l} ไฟต์ ชนะ ${w} แพ้ ${l}`},
    {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
    {n:"coach",t:champ?"หนึ่งปี หนึ่งเข็มขัด ปู่ชัยคงยิ้มกว้างที่สุดตั้งแต่เปิดค่ายมา":"ปีเดียวยังไม่พอ ไม่ใช่เรื่องน่าอาย ค่ายมวยวัดกันที่ไม่เลิกซ้อม"},
-   {n:"nar",t:"— จบ Casual Mode · ลองปั้นนักมวยคนอื่น หรือเล่น Story Mode เพื่อเนื้อเรื่องเต็ม —"}]};}
+   {n:"nar",t:"— จบ Quick Mode · ลองปั้นนักมวยคนอื่น หรือเล่น Story Mode เพื่อเนื้อเรื่องเต็ม —"}]};}
 if(typeof EVENTS!=="undefined"){EVENTS.push(
  {id:"cas_mid",casual:true,pri:60,look:"train",bg:"gym",when:G=>casualOn(G)&&G.week>=26&&G.week<=30,steps:[{inject:G=>casualMidSteps(G)}]},
  {id:"cas_qual",casual:true,pri:80,look:"fight",bg:"hall",when:G=>casualOn(G)&&G.week>=41&&G.week<=44,steps:[{inject:G=>casualQualSteps(G)}]});
@@ -71,8 +71,8 @@ if(typeof EVENTS!=="undefined"){EVENTS.push(
 /* ---- title menu ---- */
 function casualHTML(){const sv=casualSave(),ask=UI.casAsk;
   const cont=sv&&sv.casual?`<div class="slot"><div class="sl-i">▶</div><div class="sl-t"><b>เล่นต่อ</b><small>${esc(casName(sv,sv.casual.pick))} · สัปดาห์ ${Math.min(sv.week,52)}${sv.ended?" · จบแล้ว":""}</small></div><button class="btn sm gold" data-act="casualcont">โหลด</button></div>`:"";
-  return `<h2>Casual Mode</h2><p class="meta">เลือกนักมวย 1 คน ปั้นให้ได้แชมป์จังหวัดภายใน 1 ปี แล้วจบ · อีกสี่คนกลายเป็นคู่แข่ง · เซฟแยกจาก Story Mode</p>
-   ${cont?`<div class="slots">${cont}</div><p class="meta">เริ่มใหม่จะเขียนทับเกม Casual เดิม</p>`:""}
+  return `<h2>Quick Mode</h2><p class="meta">เลือกนักมวย 1 คน ปั้นให้ได้แชมป์จังหวัดภายใน 1 ปี แล้วจบ · อีกสี่คนกลายเป็นคู่แข่ง · เซฟแยกจาก Story Mode</p>
+   ${cont?`<div class="slots">${cont}</div><p class="meta">เริ่มใหม่จะเขียนทับเกม Quick Mode เดิม</p>`:""}
    <div class="caspick">${CASUAL_IDS.map(id=>`<button class="cascard ${ask===id?"on":""}" data-act="casualpick" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(CANON[id].name)}</b><small>${CASUAL_BLURB[id]}</small></button>`).join("")}</div>
    ${ask?`<div class="mfoot"><button class="btn ghost" data-act="casualno">ยกเลิก</button><button class="btn primary" data-act="casualgo">เริ่มปั้น${esc(CANON[ask].name)} ▸</button></div>`:`<div class="mfoot"><button class="btn ghost" data-act="closeModal">ปิด</button></div>`}`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{

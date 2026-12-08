@@ -49,8 +49,8 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   MEL:[69,0,71,69,67,0,64,67,69,0,0,67,64,62,64,0,67,69,71,74,71,69,67,0,64,67,69,67,64,62,0,0],
   mode:"fight",
   startMusic(mode="fight"){if(!this.init())return;this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
-    const prev=this.mode;this.mode=mode;this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
-    if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="date"?.22:.32,this.ctx.currentTime,.4);
+    const prev=this.mode;this.mode=mode;this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="parade"?132:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
+    if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="parade"?.34:mode==="date"?.22:.32,this.ctx.currentTime,.4);
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
     if(this.playing)return;this.playing=true;this.step=0;this.next=this.ctx.currentTime+.1;
     this.timer=setInterval(()=>this.sched(),25);},
@@ -60,7 +60,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));},
   sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
   HUB:[76,0,79,0,81,79,76,0,74,0,76,0,0,0,72,74,76,0,79,81,84,0,81,79,76,0,74,72,74,0,0,0],
-  playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
+  playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="parade"){this.paradeStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
     // v1.89.8: the band follows the fight — heat 0 (feeling-out) to 3 (last round, someone hurt)
     const H=this.heat||0;
     // ching (open on 0, closed "chap" on 8); hotter rounds play it twice, then on every beat
@@ -79,6 +79,15 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   },
   // Championship fanfare: brass-like lead over a rising bass, ching and arena drums.
   VICTORY:[72,0,76,79,84,0,79,76,77,0,81,84,89,0,84,81,79,0,83,86,91,0,86,83,84,0,79,76,72,0,72,84],
+  /* v1.91.362 (Man): the champion's homecoming parade — klong yao drums (tum/ting), ching cymbal, a bright pentatonic tune */
+  PARADE:[72,0,74,76,79,0,76,74,72,74,76,0,74,72,69,0,67,0,69,72,74,0,76,79,81,79,76,74,76,0,0,0],
+  paradeStep(s,t,spb){const m=this.music,st=s%8,n=this.PARADE[s],root=[48,48,43,48][Math.floor(s/8)];
+    if(st===0||st===5)this.tone(t,{f:110,to:62,dur:.2,peak:.34,bus:m}); /* klong yao "tum" */
+    if(st===2||st===3||st===6)this.tone(t,{f:330,to:240,dur:.07,peak:.15,bus:m}); /* "ting" */
+    if(st===2||st===6)this.tone(t,{f:3200,dur:.06,peak:.04,bus:m}); /* ching (closed) */
+    if(st===4)this.tone(t,{f:2900,dur:.32,peak:.035,bus:m}); /* chap (open) */
+    if(st===0)this.tone(t,{f:440*Math.pow(2,(root-69)/12),type:"triangle",dur:spb*7,peak:.07,bus:m});
+    if(n){const f=440*Math.pow(2,(n-69)/12);this.tone(t,{f,type:"square",dur:spb*1.1,peak:.06,bus:m});this.tone(t,{f:f/2,type:"triangle",dur:spb*.9,peak:.05,bus:m});}},
   victoryStep(s,t,spb){const m=this.music,st=s%8,n=this.VICTORY[s],ch=[[48,52,55],[53,57,60],[55,59,62],[48,52,55]][Math.floor(s/8)];
     if(st===0){ch.forEach((v,i)=>this.tone(t,{f:440*Math.pow(2,(v-69)/12),type:"sawtooth",dur:spb*7,peak:i===0?.09:.045,bus:m}));this.tone(t,{f:130,to:65,dur:.22,peak:.3,bus:m});}
     if(st===4)this.tone(t,{f:420,to:250,dur:.08,peak:.17,bus:m});

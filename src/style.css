@@ -3795,3 +3795,11 @@ html.vnopen #xsnow{display:none}
 .cascard img{width:72px;height:72px;object-fit:cover;border-radius:50%;background:#1b1230}
 .cascard b{font-size:15px}.cascard small{font-size:12px;opacity:.8;line-height:1.3}
 .cascard.on{border-color:#f2c14e;box-shadow:0 0 0 2px #f2c14e inset}
+
+/* v1.91.362 (Man): the champion parade — marigold and jasmine petals drifting down over the scene */
+.paradefx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.paradefx>i{position:absolute;left:calc(var(--i)*4.6% + 1%);top:-18px;width:11px;height:9px;border-radius:60% 40% 60% 40%;background:#ffa81c;box-shadow:inset -2px -2px 0 #d9700a;opacity:.92;animation:paradeFall 6s linear infinite,paradeSway 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.29s),calc(var(--i)*-.13s)}
+.paradefx>i:nth-child(3n){background:#fffaf0;box-shadow:inset -2px -2px 0 #e6dcc3;width:8px;height:8px}.paradefx>i:nth-child(5n){background:#e4559a;box-shadow:inset -2px -2px 0 #a92b6a}
+@keyframes paradeFall{to{top:105%;rotate:540deg}}@keyframes paradeSway{from{translate:-14px 0}to{translate:14px 0}}
+@media (prefers-reduced-motion:reduce){.paradefx>i{animation:none;display:none}}
+.cgrow{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.cgthumb{flex:0 0 96px;display:flex;flex-direction:column;gap:4px;padding:0;background:none;border:0;color:inherit;font-size:12px;cursor:pointer}.cgthumb img{width:96px;height:128px;object-fit:cover;border:2px solid #e0b64c;border-radius:4px}

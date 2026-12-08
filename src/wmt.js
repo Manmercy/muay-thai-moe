@@ -41,18 +41,21 @@ const WMT_PARADE={kati:"ตอนเด็ก ๆ หนูเคยนั่ง
  ploy:"พี่ไม่ชินกับการมีคนโบกมือให้แบบนี้เลย …แต่ก็ไม่ได้แย่",
  fah:"ทุกคนโบกให้ฟ้า! …ไม่ใช่ฟ้าเหรอ ก็ได้ โบกให้ค่ายเรา!"};
 function wmtChamps(G){return Object.values(G.champ||{}).filter(id=>G.F[id]&&G.F[id].camp==="player");}
-function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];const c=ids[0],names=ids.map(id=>G.F[id].name).join(" และ "),
+/* v1.91.362 (Man, 8 Dec): the parade is the spectacle now — the ring moment already plays in the belt award, so this is the next day:
+   a flower-decked pickup, klong yao drums, the whole tambon at the temple ground, and a painted picture of her that you only see by winning */
+function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];const c=ids[0],
   times=(G.honors||[]).filter(h=>h.kind==="province"&&h.id===c).length;
-  const out=[{n:"nar",bg:"final",t:`กรรมการชูมือ${names} เสียงปี่ชวาเปลี่ยนเป็นเพลงฉลอง ทั้งสนามลุกขึ้นยืนพร้อมกัน`},
-   {n:"nar",t:`${G.F[c].name}คุกเข่ากลางเวที ก้มกราบไปทางมุมที่ครูแดงยืนอยู่ แล้วหันไปไหว้ขอบคุณคนดูทั้งสี่ทิศ`},
-   {n:c,f:"happy",l:"fight",t:WMT_RING[c]||"ขอบคุณทุกคนที่เชื่อในฉันค่ะ! เข็มขัดเส้นนี้เป็นของค่ายศิริชัย!"}];
-  if(ids[1])out.push({n:ids[1],f:"happy",l:"fight",t:WMT_RING[ids[1]]||"สองรุ่นสองเข็มขัด ค่ายเดียวกันค่ะ!"});
-  out.push({n:"coach",t:times>1?"ร้องได้ แต่ไปไหว้คนดูให้ครบก่อน …ปีนี้ร้องน้อยกว่าปีก่อนหน่อยก็ดี":"ไม่ต้องร้อง ไปไหว้คนดูให้ครบก่อน แล้วค่อยไปร้องบนรถ"},
-   {n:"nar",bg:"market_morning",t:times>1?"เช้าวันรุ่งขึ้น ขบวนรถกระบะแห่เข้าตำบลอีกครั้ง ปีนี้ชาวบ้านเตรียมป้ายผ้ารอไว้ตั้งแต่เมื่อวาน":"เช้าวันรุ่งขึ้น วินมอไซค์ลุงหวังขี่นำรถกระบะติดลำโพงแห่เข้าตำบล ป้าแต๋วยืนโบกผ้าขาวม้าอยู่หน้าร้านส้มตำ"},
-   {n:c,f:"flustered",l:"fight",t:WMT_PARADE[c]||"ไม่คิดเลยว่าคนในตำบลจะออกมารอเยอะขนาดนี้…"},
-   {n:"nar",bg:"camp",t:`ขบวนจอดหน้าป้ายค่ายศิริชัย เข็มขัดแชมป์ถูกแขวนไว้ที่มุมเกียรติยศ ทุกคนเบียดกันถ่ายรูปหมู่หน้าเวทีซ้อม`},
-   {inject:()=>{try{if(typeof UI!=="undefined"&&UI){UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};UI.ccard.theme="gold";UI.ccard.lineup=1;}}catch(e){}return [];}},
-   {n:"nar",t:"📸 รูปนี้เข้าสมุดภาพประจำปีแล้ว · แตะ 📸 ที่หน้าค่ายเพื่อเซฟการ์ดค่ายธีม “ทองแชมป์” ไปอวดเพื่อนได้เลย"});
+  const cgOf=id=>`cg_champ_${id}`,hasCG=id=>["kati","mali","rin","ploy","fah"].includes(id);
+  const out=[{inject:G=>{try{AU.startMusic("parade");}catch(e){}G.champCG=G.champCG||{};ids.forEach(id=>{if(hasCG(id))G.champCG[id]=G.season||1;});return [];}},
+   {n:"nar",bg:"market_morning",t:times>1?"เช้าวันรุ่งขึ้น ขบวนรถกระบะแห่เข้าตำบลอีกครั้ง ปีนี้ชาวบ้านเตรียมป้ายผ้ากับพวงมาลัยรอไว้ตั้งแต่เมื่อคืน":"เช้าวันรุ่งขึ้น วินมอไซค์ลุงหวังขี่นำรถกระบะติดลำโพงที่ประดับดอกดาวเรืองเต็มคัน ป้าแต๋วยืนโบกผ้าขาวม้าอยู่หน้าร้านส้มตำ"},
+   {n:"nar",bg:"temple",t:"ขบวนเลี้ยวเข้าลานวัด วงกลองยาวตีรับเป็นจังหวะ ตึ่ง ตึ่ง ทิง คนทั้งตำบลออกมายืนสองข้างทาง แข่งกันคล้องพวงมาลัยจนแทบมองไม่เห็นหน้า"}];
+  ids.forEach((id,k)=>{const cg=hasCG(id)?cgOf(id):null,st=x=>cg?{...x,cg}:x;
+   out.push(st({n:id,f:"happy",l:"fight",t:WMT_RING[id]||(k?"สองรุ่นสองเข็มขัด ค่ายเดียวกันค่ะ!":"ขอบคุณทุกคนที่เชื่อในฉันค่ะ! เข็มขัดเส้นนี้เป็นของค่ายศิริชัย!")}),
+    st({n:id,f:"flustered",l:"fight",t:WMT_PARADE[id]||"ไม่คิดเลยว่าคนในตำบลจะออกมารอเยอะขนาดนี้…"}));});
+  out.push({n:"coach",t:times>1?"ร้องได้ แต่โบกมือให้ครบทุกคนก่อน …ปีนี้ร้องน้อยกว่าปีก่อนหน่อยก็ดี":"ไม่ต้องร้อง โบกมือให้ครบทุกคนก่อน แล้วค่อยไปร้องหลังโบสถ์"},
+   {n:"nar",bg:"camp",t:"ขบวนจอดหน้าป้ายค่ายศิริชัย เข็มขัดแชมป์ถูกแขวนไว้ที่มุมเกียรติยศ ทุกคนเบียดกันถ่ายรูปหมู่หน้าเวทีซ้อม"},
+   {inject:()=>{try{if(typeof UI!=="undefined"&&UI){UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};UI.ccard.theme="gold";UI.ccard.lineup=1;}}catch(e){}try{AU.startMusic("hub");}catch(e){}return [];}},
+   {n:"nar",t:"📸 ภาพฉลองแชมป์เก็บไว้ที่หอเกียรติยศแล้ว · แตะ 📸 ที่หน้าค่ายเพื่อเซฟการ์ดค่ายธีม “ทองแชมป์” ไปอวดเพื่อนได้เลย"});
   return out;}
 
 /* ---- Grandpa Chai took in girls when no camp would ---- */
@@ -70,5 +73,5 @@ function wmtChaiSteps(){return [
  {n:"nar",t:"รูปเก่าในกรอบไม้ถูกแขวนกลับที่เดิม ข้างเชือกเวทีซ้อมที่ไม่เคยมีใครต้องลอด"}];}
 
 if(typeof EVENTS!=="undefined")EVENTS.push(
- {id:"champ_parade",annual:true,pri:90,look:"fight",bg:"final",when:G=>G.week>=49&&wmtChamps(G).length>0,steps:[{inject:G=>champParadeSteps(G)}]},
+ {id:"champ_parade",annual:true,pri:90,look:"fight",bg:"market_morning",parade:true,when:G=>G.week>=49&&wmtChamps(G).length>0,steps:[{inject:G=>champParadeSteps(G)}]},
  {id:"chai_girls",pri:20,look:"train",bg:"night",when:G=>(G.season||1)===1&&G.week>=9&&G.week<=40&&!!(G.seen&&G.seen.prologue)&&inCamp(G,"kati"),steps:wmtChaiSteps()});
