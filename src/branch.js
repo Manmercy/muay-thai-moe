@@ -190,15 +190,15 @@ function brMonthly(G){const L=brList(G);if(!L.length)return;const lines=[];let t
     const best=(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk)[0];
     lines.push(`สาขา${RG[r].name}: นักเรียน ${B.stu} คน · นักมวยชนะ ${M.w} แพ้ ${M.l} · ${net>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(net))}${best?` · นักมวยเด่น ${brName(best,r)}`:""}`);
     B.mon={inc:0,out:0,w:0,l:0};}
-  addMail(G,{kind:"letter",from:"ค่ายศิริชัย สาขาย่อย",title:"รายงานสาขาประจำเดือน",body:lines.join("\n")+`\n\nรวมทุกสาขาเดือนนี้ ${tot>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(tot))} · ดูรายละเอียดได้ที่ ค่าย ▸ สาขาย่อย`,brRep:1});}
+  addMail(G,{kind:"letter",from:"ค่ายศิริชัย สาขาย่อย",title:"รายงานสาขาประจำเดือน",body:lines.join("\n")+`\n\nรวมทุกสาขาเดือนนี้ ${tot>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(tot))} · ดูรายละเอียดได้ที่ ค่าย ▸ สาขา`,brRep:1});}
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];
-function brTourScene(G,r){const cid=brGuide(r),f=G.F[cid],me=f?{n:cid,l:"casual"}:{n:"npc",who:RG[r].champ},L=BR_LOC[r],bg=BR_BG[r];
+function brTourScene(G,r){const cid=brGuide(r),me=cid?{n:cid,l:"casual"}:{n:"npc",who:RG[r].champ},/* v1.92: the champion's own portrait even before she has a G.F record */L=BR_LOC[r],bg=BR_BG[r];
   return [{n:"nar",bg,t:`${RG[r].champ}รับปากว่าจะพาไปดูที่ดินสำหรับเปิดค่ายศิริชัยสาขา${RG[r].name} รถตระเวนดูกันทั้งวัน`},
    {...me,t:r==="north"?"ดูไว้สามที่เจ้า แต่ละที่ดีคนละแบบ ผู้จัดการเลือกเอาเน้อ":r==="isan"?"ข้อยไปเล็งไว้ให้สามที่เด้อ แต่ละที่ดีคนละแบบ":r==="south"?"พาไปดูสามที่แหละ แต่ละที่ดีคนละอย่าง":"ฉันคัดไว้ให้สามที่ค่ะ แต่ละที่ดีคนละแบบ"},
    ...L.map(l=>({...me,t:`${l.n}… ${l.tip}`})),
-   {n:"nar",bg,t:"ตกเย็นทุกคนนั่งกินข้าวด้วยกัน แผนที่สามจุดวางอยู่กลางโต๊ะ เลือกทำเลได้ที่ ค่าย ▸ สาขาย่อย"}];}
+   {n:"nar",bg,t:"ตกเย็นทุกคนนั่งกินข้าวด้วยกัน แผนที่สามจุดวางอยู่กลางโต๊ะ เลือกทำเลได้ที่ ค่าย ▸ สาขา"}];}
 const BR_VISIT=[
  {k:"live",bg:null,s:(g,B,mn)=>[["nar",`${g}ไลฟ์จากหน้าค่ายสาขา เด็กแถวนั้นมามุงจนแน่นซอย`],["g","สวัสดีค่ะทุกคน วันนี้มาเยี่ยมค่ายศิริชัยสาขา${RG[B.r].name}กัน!"],["nar","ยอดคนดูขึ้นเรื่อย ๆ จนผู้จัดการต้องออกมาแจกใบสมัครหน้าค่าย"]],rep:4},
  {k:"kid",s:(g,B)=>[["nar",`เด็กประถมคนหนึ่งท้า${g}เตะเป้าแข่งกัน`],["g","มาเลย! ถ้าเตะแรงกว่าพี่ พี่เลี้ยงไอติมทั้งคลาส"],["nar",`${g}แกล้งเตะเบาให้เด็กชนะ เด็กทั้งคลาสวิ่งไปร้านไอติมพร้อมกัน`]],mood:6},
@@ -215,8 +215,8 @@ function brVisit(G,r,gid,done){const B=brOf(G,r),f=G.F[gid];if(!B||!f||G.cash<BR
   brLog(B,`${f.name}กับผู้จัดการมาเยี่ยมสาขา ทุกคนในค่ายดีใจกันมาก`,"good");
   playScene(st,()=>{save();done&&done();},{bg:BR_BG[r],look:"casual"});return true;}
 
-/* ---------- the page: ค่าย ▸ สาขาย่อย ---------- */
-function brTabBtn(cs){return brShow(G)?`<button data-act="csub" data-v="branch" aria-pressed="${cs==="branch"}"><i class="cico">🏘</i>สาขาย่อย</button>`:"";}
+/* ---------- the page: ค่าย ▸ สาขา ---------- */
+function brTabBtn(cs){return brShow(G)?`<button data-act="csub" data-v="branch" aria-pressed="${cs==="branch"}"><i class="cico">🏘</i>สาขา</button>`:"";}
 function brHTML(){const L=brList(G),sel=L.includes(UI.brSel)?UI.brSel:L[0],open=RG_ORDER.filter(r=>brCanOpen(G,r)),pick=UI.brPick&&brCanOpen(G,UI.brPick)?UI.brPick:null;
   const tabs=L.length>1?`<div class="seg sm brsel">${L.map(r=>`<button data-act="brsel" data-v="${r}" aria-pressed="${r===sel}">${RG[r].name}</button>`).join("")}</div>`:"";
   return `<section class="px card cpane on brpage"><h3>สาขาย่อย</h3>

@@ -78,14 +78,14 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
 function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)return false;
   for(const r of RG_ORDER){const E=EPIC[r],S=R.ep[r];if(!E||!S)continue;
     if(!S.fin&&epAllDone(G,r)&&now>=Math.max(...Object.values(S.done))+1&&(S.finTry==null||now>=S.finTry+2)){S.finTry=now;epFinal(G,r,done);return true;}
-    if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
+    if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin"};let go=0;
   playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ทั้งค่ายพร้อมไหม?",choice:[{t:F.go||"ไปกันทั้งค่าย",fx:()=>{go=1;}},{t:"ขอเวลาเตรียมตัวอีกสองสัปดาห์",then:[epN("ทุกคนแยกย้ายไปซ้อมต่อ เรื่องนี้จะกลับมาอีกครั้ง")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · จบเรื่อง${RG[r].name} · ชื่อเสียง +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
-    epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
+    if(F.pre)F.pre(G,()=>epBoutCamp(G,e,r,0,end));else epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
 function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · ศึกใหญ่ คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
@@ -100,7 +100,7 @@ function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],ri
 
 /* ---------- what the pages show ---------- */
 function epLine(G,r){const E=EPIC[r];if(!E||!G.region||!epStarted(G,r))return "";const S=epS(G,r),n=epClues(G,r),O=epOpen(G,r),R=G.region;
-  if(S.inv)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว${brOf(G,r)?" · มีสาขาแล้ว":" · เปิดสาขาได้ที่ ค่าย ▸ สาขาย่อย"}</div>`;
+  if(S.inv)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว${brOf(G,r)?" · มีสาขาแล้ว":" · เปิดสาขาได้ที่ ค่าย ▸ สาขา"}</div>`;
   if(S.fin)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว · รอข่าวจาก${esc(RG[r].champ)}</div>`;
   if(epAllDone(G,r))return `<div class="ep-line hot">📜 ${esc(E.title)} · เบาะแสครบ ${n}/4 · ศึกใหญ่จะมาถึงค่ายเร็ว ๆ นี้</div>`;
   const next=E.eps.find(e=>!S.done[e.id]),wait=next&&!(R.belts[r]||{})[next.dest];
@@ -216,7 +216,7 @@ EPIC.north={title:"เงาจินหลง",cid:"baibua",land:2,inviteBg:"ho
   epNpc("แม่ใบบัว","ชาวบ้านฝากมาขอบคุณทุกคนเลยจ้ะ","baibua_mom_soft"),
   epNpc("พ่อใบบัว","ที่ดินเชิงดอยแม่ริมที่จินหลงเคยหมายตา เจ้าของเดิมเขาไม่อยากขายให้ใครแล้ว…เขาอยากให้ค่ายที่ช่วยไว้เป็นคนใช้","baibua_dad_smile"),
   epC("north","flustered","พ่อกับแม่อยากให้ค่ายศิริชัยเปิดสาขาที่เชียงใหม่ฝั่งดอยเจ้า…หนูจะช่วยดูที่ให้เอง"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขาย่อย · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -315,7 +315,12 @@ EPIC.isan={title:"สายเลือดมวยโคราช",cid:"tabtim"
   epNpc("พี่นิล","ข้าแค่ขับรถมาส่ง ไม่ได้มาขอบคุณ","nil"),
   epC("isan","happy","พี่นิลขับรถมาสี่ร้อยกิโลเพื่อมาส่งเด้อ ฮ่า ๆ"),
   epN("คืนนั้นสามพี่น้องจุดบั้งไฟลายแมวส้มกลางลานค่ายศิริชัย บั้งไฟพุ่งขึ้นตรงไปบนฟ้าไม่เอียงเลยสักนิด"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขาย่อย · ลานมวยเก่าที่พิมายได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ลานมวยเก่าที่พิมายได้ราคาพิเศษ")],
+ /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
+ inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
+   playScene([epC("isan","happy","พี่ผู้จัดการ ช่วยเล็งอีกรอบเด้อ! คราวนี้สามพี่น้องจุดพร้อมกัน ขอสูงกว่าทุกลูกที่บ้านเคยจุดมา!")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
+     playScene([epN(ok?`บั้งไฟลายแมวส้มพุ่งขึ้นไป ${best} เมตร สูงกว่าทุกลูกที่บ้านทับทิมเคยจุดมา พี่นิลยกมือขึ้นปิดหน้า แต่ทุกคนเห็นว่าเขายิ้ม`:`บั้งไฟลายแมวส้มขึ้นไป ${best} เมตร ยังไม่สุดฟ้า แต่สามพี่น้องหัวเราะกันจนนั่งลงกับพื้น`),
+       {n:"npc",who:"พี่เพชร",img:"phet_smile",t:ok?"…ลูกนี้ของพวกเอ็งสามคน ไม่ใช่ของข้าคนเดียวแล้ว":"ปีหน้าค่อยจุดใหม่ ทั้งสามคน"}],done,{bg:"camp_night",look:"casual"});},{title:"บั้งไฟแมวส้ม · สามพี่น้อง",who:"เป้าสามพี่น้อง",mark:280}),{bg:"camp_night",look:"casual"});}};
 
 /* ================= ภาคใต้ · ชบา · หมีขาวแห่งอันดามัน ================= */
 /* never rewrite her past: the boat capsized in a storm, the old rope, her brother's "เธอม่ายผิด" letter live in her own chapters.
@@ -404,6 +409,10 @@ EPIC.south={title:"หมีขาวแห่งอันดามัน",cid:"
    epC("south","angry","พี่ถือวิทยุ นำทางให้ฉานจากฝั่ง เหมือนตอนพี่สอนฉานแล่นเรือครั้งแรก"),
    epN("ชบากางใบเรือลำเล็กออกไปกลางพายุ เสียงพี่ชายดังมาจากวิทยุทุกสิบวินาที \"ซ้าย…ประคองไว้…อีกนิด\" เรือเร็วของบอริสไล่ตามแสงไฟท้ายเรือใบออกไปทางร่องน้ำลึก"),
    epN("ที่ท่าเรือ คนของบอริสที่รออยู่บนฝั่งหันมาเจอค่ายศิริชัยยืนขวางทางเข้าอู่")],
+  /* the special round: Chaba sails into the storm (RG_SAIL storm mode) while the camp holds the pier */
+  pre:(G,go)=>{if(typeof RG_SAIL==="undefined"){go();return;}
+   playScene([epN("ก่อนเปิดเวทีบนท่าเรือ ทุกสายตาจ้องไปที่แสงไฟท้ายเรือใบลำเล็กกลางพายุ…")],()=>RG_SAIL.open(won=>{const S=epS(G,"south");S.storm=won?1:0;if(typeof rgMeet==="function")rgMeet(G,"chaba",won?3:1);save();
+     playScene([epN(won?"เรือเร็วของบอริสไล่ตามแสงไฟออกไปทางร่องน้ำลึก แล้วเกยหินอยู่กลางทะเล ลูกน้องบนฝั่งเหลือแค่สามคน":"เรือเร็วของบอริสหักหลบกลับเข้าฝั่งได้ บอริสกระโดดขึ้นท่าเรือมาเอง ชบายังลอยลำอยู่กลางพายุ")],go,{bg:"pier_south",look:"casual"});},{storm:1}),{bg:"sea",look:"casual"});},
   win:G=>[epN("บอริสนั่งลงบนพื้นท่าเรือกลางสายฝน หัวเราะเสียงต่ำ แล้วยื่นข้อมือให้ตำรวจน้ำที่เพิ่งมาถึงเอง"),
    epN("ไกลออกไปกลางทะเล แสงไฟท้ายเรือใบลำเล็กยังลอยอยู่ กำลังแล่นกลับเข้าฝั่งช้า ๆ"),
    epNpc("พี่ชายชบา","เอ็งกลับมาแล้ว…เอ็งกลับมาจากพายุได้แล้ว","chaba_bro"),
@@ -416,7 +425,7 @@ EPIC.south={title:"หมีขาวแห่งอันดามัน",cid:"
   epNpc("พ่อชบา","ชาวประมงราไวย์ประชุมกันแล้ว ท่าเรือเก่าข้างอู่ไม่มีใครใช้ เขาอยากให้ค่ายมวยมาอยู่ \"ที่ตรงนี้ปลอดภัยแล้วเพราะค่ายมวย\"","chaba_dad_soft"),
   epC("south","happy","…ค่ายศิริชัยริมทะเล ฉานอยากเห็น"),
   epN("คืนพายุครั้งต่อมา ชบานอนหลับ"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคใต้ได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขาย่อย · ท่าเรือชาวประมงราไวย์ได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคใต้ได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ท่าเรือชาวประมงราไวย์ได้ราคาพิเศษ")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -515,6 +524,6 @@ EPIC.central={title:"เจ้าหญิงที่เลือกเอง",
   epNpc("มินนี่","ที่ที่เด็ก ๆ มาเรียนได้โดยไม่ต้องกลัวใครแฉที่อยู่","minnie_smirk"),
   epC("central","flustered","ค่ายศิริชัยสาขาภาคกลาง…ฉันอยากให้อยู่ในเมืองลพบุรีค่ะ ใกล้พระปรางค์ ใกล้ลิงที่ช่วยฉันไว้"),
   epNpc("แม่อลิเซีย","ที่ดินในเมืองลพบุรีของครอบครัวเราว่างอยู่แปลงหนึ่ง แม่ให้ลูกใช้ในราคาที่ลูกรับได้","alicia_mom_soft"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคกลางได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขาย่อย · ที่ดินในเมืองลพบุรีได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคกลางได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินในเมืองลพบุรีได้ราคาพิเศษ")]};
 
 if(typeof module!=="undefined")module.exports={EPIC,epOpen,epDueAt};

@@ -78,14 +78,14 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
 function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)return false;
   for(const r of RG_ORDER){const E=EPIC[r],S=R.ep[r];if(!E||!S)continue;
     if(!S.fin&&epAllDone(G,r)&&now>=Math.max(...Object.values(S.done))+1&&(S.finTry==null||now>=S.finTry+2)){S.finTry=now;epFinal(G,r,done);return true;}
-    if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
+    if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin"};let go=0;
   playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"Is the whole camp ready?",choice:[{t:F.go||"The whole camp goes",fx:()=>{go=1;}},{t:"Ask for two more weeks to prepare",then:[epN("Everyone goes back to training. This will come back")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · finished the story of ${RG[r].name} · reputation +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
-    epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
+    if(F.pre)F.pre(G,()=>epBoutCamp(G,e,r,0,end));else epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
 function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · big clash, bout ${i+1}/${N} · who steps in?`,choice:[
@@ -216,7 +216,7 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
   epNpc("Baibua's mother","The villagers asked us to thank every one of you","baibua_mom_soft"),
   epNpc("Baibua's father","The hillside plot in Mae Rim that Jin Long had its eye on… the owner won't sell to anyone now. He'd like the camp that saved everyone to use it","baibua_dad_smile"),
   epC("north","flustered","Mum and Dad would like the Sirichai camp to open a branch on the hill side of Chiang Mai… I'll help you find the place myself"),
-  epN("The Sirichai camp can open a branch in the North · see the land in Camp ▸ Branches · the hillside plot in Mae Rim has a special price")]};
+  epN("Sirichai camp can now open a Northern branch · see the land in Camp ▸ Branches · the hillside plot in Mae Rim comes at a special price")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -315,7 +315,12 @@ EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
   epNpc("Brother Nil","I only drove her here. I didn't come to say thanks","nil"),
   epC("isan","happy","Nil drove four hundred kilometres just to drop me off, ha ha"),
   epN("That night the three siblings light the orange-cat rocket in the middle of the Sirichai yard. It shoots straight up into the sky without the slightest tilt"),
-  epN("The Sirichai camp can open a branch in Isan · see the land in Camp ▸ Branches · the old ring in Phimai has a special price")]};
+  epN("Sirichai camp can now open an Isan branch · see the land in Camp ▸ Branches · the old boxing yard in Phimai comes at a special price")],
+ /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
+ inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
+   playScene([epC("isan","happy","Manager, help us aim one more time! This time the three of us light it together. Higher than any rocket our family's ever lit!")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
+     playScene([epN(ok?`The orange-cat bang fai shoots up ${best} metres, higher than any rocket Tabtim's family has ever lit. Nil covers his face with his hand, but everyone sees him smile.`:`The orange-cat bang fai climbs ${best} metres. Not all the way up, but the three siblings laugh until they sit down on the ground.`),
+       {n:"npc",who:"Brother Petch",img:"phet_smile",t:ok?"...This one belongs to the three of you. Not just me anymore.":"Light another one next year. All three of you."}],done,{bg:"camp_night",look:"casual"});},{title:"The orange-cat bang fai · three siblings",who:"Siblings' target",mark:280}),{bg:"camp_night",look:"casual"});}};
 
 /* ================= ภาคใต้ · ชบา · หมีขาวแห่งอันดามัน ================= */
 /* never rewrite her past: the boat capsized in a storm, the old rope, her brother's "เธอม่ายผิด" letter live in her own chapters.
@@ -404,6 +409,10 @@ EPIC.south={title:"The White Bear of the Andaman",cid:"chaba",land:2,inviteBg:"p
    epC("south","angry","You hold the radio and guide me from shore. Like when you first taught me to sail"),
    epN("Chaba raises the sail of a small boat into the storm. Her brother's voice comes over the radio every ten seconds: \"Left… hold it… a little more.\" Boris's speedboat chases the sailboat's stern light out toward the deep channel"),
    epN("On the pier, Boris's men waiting on shore turn to find the Sirichai camp blocking the way into the boatyard")],
+  /* the special round: Chaba sails into the storm (RG_SAIL storm mode) while the camp holds the pier */
+  pre:(G,go)=>{if(typeof RG_SAIL==="undefined"){go();return;}
+   playScene([epN("Before the pier ring opens, every eye is on the stern light of a small sailboat out in the storm...")],()=>RG_SAIL.open(won=>{const S=epS(G,"south");S.storm=won?1:0;if(typeof rgMeet==="function")rgMeet(G,"chaba",won?3:1);save();
+     playScene([epN(won?"Boris's speedboat chases the light out to the deep channel and runs aground on the rocks. Only three of his men are left on shore.":"Boris's speedboat swerves back to shore. Boris jumps onto the pier himself. Chaba is still out in the storm.")],go,{bg:"pier_south",look:"casual"});},{storm:1}),{bg:"sea",look:"casual"});},
   win:G=>[epN("Boris sits down on the pier in the rain, laughs low, and holds out his wrists to the marine police who have just arrived"),
    epN("Far out at sea, the stern light of the little sailboat is still afloat, slowly heading back to shore"),
    epNpc("Chaba's brother","You're back… you came back from the storm","chaba_bro"),
@@ -416,7 +425,7 @@ EPIC.south={title:"The White Bear of the Andaman",cid:"chaba",land:2,inviteBg:"p
   epNpc("Chaba's father","The Rawai fishermen met. The old pier next to the yard isn't used by anyone. They want the boxing camp there: \"This place is safe now because of the camp\"","chaba_dad_soft"),
   epC("south","happy","…A Sirichai camp by the sea. I want to see it"),
   epN("The next stormy night, Chaba slept"),
-  epN("The Sirichai camp can open a branch in the South · see the land in Camp ▸ Branches · the Rawai fishing pier has a special price")]};
+  epN("Sirichai camp can now open a Southern branch · see the land in Camp ▸ Branches · the Rawai fishermen's pier comes at a special price")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -515,6 +524,6 @@ EPIC.central={title:"The princess who chooses",cid:"alicia",land:0,inviteBg:"sun
   epNpc("Minnie","A place where kids can learn without being afraid someone will post their address","minnie_smirk"),
   epC("central","flustered","A Sirichai branch in the Central Plains… I'd like it in Lopburi town. Near the Prang, near the monkeys who saved me"),
   epNpc("Alicia's mother","Our family has an empty plot in Lopburi town. Take it at whatever price you can manage, darling","alicia_mom_soft"),
-  epN("The Sirichai camp can open a branch in the Central Plains · see the land in Camp ▸ Branches · the plot in Lopburi town has a special price")]};
+  epN("Sirichai camp can now open a Central branch · see the land in Camp ▸ Branches · the plot in Lopburi town comes at a special price")]};
 
 if(typeof module!=="undefined")module.exports={EPIC,epOpen,epDueAt};

@@ -1898,7 +1898,7 @@ const RG_MAS={st:null,N:6,
   close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);S.done&&S.done(S.res?S.res.q:null);}}};
 /* v1.91.128 (Man): Tabtim's minigame — light her father's bang fai. Lock the angle while the rocket sways, then the fuse power while it pulses;
    three rockets, the best one counts against Petch's mark from last year. */
-const RG_RKT={st:null,MARK:240,
+const RG_RKT={st:null,MARK:240,mk(){return this.st&&this.st.mark||this.MARK;},
   css(){if(document.getElementById("rgrkt-css"))return;const s=document.createElement("style");s.id="rgrkt-css";s.textContent=`
 #rgrkt{background:linear-gradient(rgba(10,6,22,.6),rgba(10,6,22,.85)),url(a/bg_night_isan.webp) center/cover}#rgrkt .mbox{gap:8px}
 #rgrkt .rsky{position:relative;width:100%;height:46vh;max-height:380px;overflow:hidden;border:3px solid #6b4a32;background:linear-gradient(#141030,#3b2c63 70%,#6b4a32 70%,#4a3322)}
@@ -1913,11 +1913,11 @@ const RG_RKT={st:null,MARK:240,
 #rgrkt .rmark{position:absolute;left:0;right:0;border-top:2px dashed #9bd36a;font-size:12px;color:#9bd36a;text-align:right;padding-right:4px}
 #rgrkt .rhud{display:flex;justify-content:space-between}#rgrkt .rbig{width:100%;padding:14px;font-size:18px}`;document.head.appendChild(s);},
   el(){return document.getElementById("rgrkt");},
-  open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgrkt";el.className="mgame";document.body.appendChild(el);}
-    this.st={n:0,best:0,shots:[],done,phase:"intro"};this.draw();
+  open(done,opt){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgrkt";el.className="mgame";document.body.appendChild(el);}
+    this.st={n:0,best:0,shots:[],done,phase:"intro",title:opt&&opt.title,who:opt&&opt.who,mark:opt&&opt.mark};this.draw();
     el.onclick=e=>{const b=e.target.closest("[data-rk]");if(!b)return;const a=b.dataset.rk;if(a==="go")this.aim();else if(a==="lock")this.lock();else if(a==="next")this.next();else if(a==="end")this.close();};},
-  frame(inner){return `<div class="mbox px"><h2>จุดบั้งไฟของพ่อ</h2><div class="rhud"><span>ลูกที่ <b>${Math.min(3,this.st.n+1)}</b>/3</span><span>สูงสุด <b>${this.st.best}</b> ม.</span><span>พี่เพชร ${this.MARK} ม.</span></div>${inner}</div>`;},
-  sky(extra){const h=this.MARK/340*100;return `<div class="rsky" id="rksky"><div class="rmark" style="bottom:${(8+h*.86).toFixed(1)}%">พี่เพชร ${this.MARK} ม.</div>${extra||""}</div>`;},
+  frame(inner){return `<div class="mbox px"><h2>${this.st.title||"จุดบั้งไฟของพ่อ"}</h2><div class="rhud"><span>ลูกที่ <b>${Math.min(3,this.st.n+1)}</b>/3</span><span>สูงสุด <b>${this.st.best}</b> ม.</span><span>${this.st.who||"พี่เพชร"} ${this.mk()} ม.</span></div>${inner}</div>`;},
+  sky(extra){const h=this.mk()/340*100;return `<div class="rsky" id="rksky"><div class="rmark" style="bottom:${(8+h*.86).toFixed(1)}%">${this.st.who||"พี่เพชร"} ${this.mk()} ม.</div>${extra||""}</div>`;},
   draw(){const S=this.st,el=this.el();if(!S||!el)return;
     if(S.phase==="intro"){el.innerHTML=this.frame(`<div class="mhead" style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("tabtim","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>ตอนบั้งไฟส่าย แตะตอนมันตั้งตรงที่สุดเด้อ แล้วแตะอีกทีตอนแรงดินปืนอยู่ในกรอบสีทอง!</span></div>${this.sky(`<div class="rgauge"></div><div class="rpad"><i></i></div>`)}<button class="btn primary rbig" data-rk="go">เริ่ม ▸</button>`);return;}
     if(S.phase==="aim"||S.phase==="pow"){el.innerHTML=this.frame(`${this.sky(`<div class="rgauge"></div><div class="rpad" id="rkpad"><i></i></div>`)}
@@ -1925,15 +1925,15 @@ const RG_RKT={st:null,MARK:240,
     if(S.phase==="fly"){const sh=S.shots[S.shots.length-1];el.innerHTML=this.frame(`${this.sky(`<div class="rfly" id="rkfly" style="transform:rotate(${sh.ang.toFixed(1)}deg)"></div>`)}
       <p class="center"><b>${sh.boom?"ดินปืนแน่นเกินไป บั้งไฟแตกกลางทาง!":`${sh.h} เมตร`}</b> · ${esc(sh.line)}</p><button class="btn primary rbig" data-rk="next">${S.n>=3?"ดูผล ▸":"ลูกต่อไป ▸"}</button>`);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=document.getElementById("rkfly");if(f){const up=sh.boom?35:Math.min(96,sh.h/340*86);const dx=Math.tan(sh.ang*Math.PI/180)*up*3;f.style.transform=`translate(${dx.toFixed(0)}px,-${(up*3.4).toFixed(0)}px) rotate(${sh.ang.toFixed(1)}deg)`;}}));return;}
-    if(S.phase==="end"){const ok=S.best>=this.MARK;el.innerHTML=this.frame(`<h3 class="center">${ok?"สูงกว่าของพี่เพชร!":"ยังไม่ถึงของพี่เพชร"}</h3><p class="center">${S.shots.map((s,i)=>`ลูก ${i+1}: ${s.boom?"แตก":s.h+" ม."}`).join(" · ")}</p><button class="btn primary rbig" data-rk="end">กลับไปที่งานวัด ▸</button>`);}},
+    if(S.phase==="end"){const ok=S.best>=this.mk();el.innerHTML=this.frame(`<h3 class="center">${ok?(this.st.who?"ถึงเป้าแล้ว!":"สูงกว่าของพี่เพชร!"):(this.st.who?"ยังไม่ถึงเป้า":"ยังไม่ถึงของพี่เพชร")}</h3><p class="center">${S.shots.map((s,i)=>`ลูก ${i+1}: ${s.boom?"แตก":s.h+" ม."}`).join(" · ")}</p><button class="btn primary rbig" data-rk="end">กลับไปที่งานวัด ▸</button>`);}},
   aim(){const S=this.st;S.phase="aim";this.draw();const t0=performance.now(),sp=1.6+S.n*.35;
     const tk=()=>{if(this.st!==S||S.phase!=="aim")return;S.ang=Math.sin((performance.now()-t0)/1000*sp*Math.PI)*38;const p=document.getElementById("rkpad");if(p)p.style.transform=`rotate(${S.ang.toFixed(1)}deg)`;requestAnimationFrame(tk);};tk();},
   lock(){const S=this.st;if(S.phase==="aim"){S.lockAng=S.ang;S.phase="pow";const pad=document.getElementById("rkpad");const btn=document.querySelector("#rgrkt [data-rk=lock]");if(btn)btn.textContent="จุดชนวน!";
       const t0=performance.now(),sp=1.1+S.n*.25;const tk=()=>{if(this.st!==S||S.phase!=="pow")return;S.pow=(1-Math.cos((performance.now()-t0)/1000*sp*Math.PI))/2*100;const b=document.getElementById("rkpow");if(b)b.style.width=S.pow.toFixed(1)+"%";requestAnimationFrame(tk);};tk();return;}
     if(S.phase==="pow"){const a=Math.abs(S.lockAng),p=S.pow,boom=p>95;const pf=p<78?p/78*.8:p<=92?1:1-(p-92)/20;
       const h=boom?0:Math.round(330*Math.cos(a*Math.PI/180)**6*pf);
-      const line=boom?"ลมพัดควันดำไปทั้งลาน คนดูหัวเราะลั่น":h>=this.MARK?"คนทั้งงานวัดเงยหน้าตามจนคอตั้งบ่า":h>=180?"ขึ้นสวย แต่ยังไม่สุดฟ้า":a>20?"เอียงไปทางทุ่งนา ชาวบ้านวิ่งหลบกันวุ่น":"ขึ้นได้นิดเดียวก็หมดแรง";
-      S.shots.push({ang:S.lockAng,pow:p,h,boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="fly";AU.sfx&&AU.sfx(boom?"miss":h>=this.MARK?"level":"ui");this.draw();}},
+      const line=boom?"ลมพัดควันดำไปทั้งลาน คนดูหัวเราะลั่น":h>=this.mk()?"คนทั้งงานวัดเงยหน้าตามจนคอตั้งบ่า":h>=180?"ขึ้นสวย แต่ยังไม่สุดฟ้า":a>20?"เอียงไปทางทุ่งนา ชาวบ้านวิ่งหลบกันวุ่น":"ขึ้นได้นิดเดียวก็หมดแรง";
+      S.shots.push({ang:S.lockAng,pow:p,h,boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="fly";AU.sfx&&AU.sfx(boom?"miss":h>=this.mk()?"level":"ui");this.draw();}},
   next(){const S=this.st;if(S.n>=3){S.phase="end";this.draw();return;}this.aim();},
   close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S&&S.done)S.done(S.best);}};
 if(typeof QK!=="undefined")Object.assign(QK,{
@@ -1987,37 +1987,37 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"ไฟต�
    "พี่ผู้จัดการ\n\nพี่เพชรส่งคลิปบั้งไฟลงกลุ่มไลน์ครอบครัว น้อง ๆ กดหัวใจกันรัว ๆ เลยเด้อ\n\nแล้วพ่อโทรมาหาทับทิมเป็นครั้งแรกในรอบสองปี ถามคำเดียวว่า \"คนที่ยืนเล็งบั้งไฟกับเจ้าเป็นไผ\"\n\nทับทิมบอกว่าผู้จัดการค่ายศิริชัย พ่อเงียบไปนานมาก แล้วบอกว่า \"ฝากขอบใจเขาด้วย\"\n\nส่วนพี่นิลยังไม่ตอบข้อความทับทิมเลย ไว้ทับทิมจะลองใหม่เด้อ\n\nทับทิม"})};
 /* v1.91.129 (Man): Chaba's minigame — lead the gang's speedboat into the reef. Steer left/right through the rocks;
    tap "กางใบ" while a gust passes to pull away. Keep the gap above zero for 30 seconds. */
-const RG_SAIL={st:null,T:30,
+const RG_SAIL={st:null,T:30,tt(){return this.st&&this.st.storm?36:this.T;},
   css(){if(document.getElementById("rgsail-css"))return;const s=document.createElement("style");s.id="rgsail-css";s.textContent=`
 #rgsail{background:linear-gradient(rgba(10,6,22,.6),rgba(10,6,22,.85)),url(a/bg_night_south.webp) center/cover}#rgsail .mbox{gap:8px}
 #rgsail canvas{width:100%;max-height:52vh;aspect-ratio:3/4;display:block;margin:0 auto;border:3px solid #2f5f7a;image-rendering:pixelated;background:#0d3550}
 #rgsail .shud{display:flex;justify-content:space-between;align-items:center;gap:8px}#rgsail .sgap{flex:1;height:14px;background:#2a1d18;border:2px solid #6b4a32;position:relative}#rgsail .sgap b{position:absolute;left:0;top:0;bottom:0;background:#4ec3e0}
 #rgsail .sbtn{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px}#rgsail .sbtn button{padding:14px 4px;font-size:16px}#rgsail .sbtn .gust{background:#e8b23a;color:#1a1208}`;document.head.appendChild(s);},
   el(){return document.getElementById("rgsail");},
-  open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsail";el.className="mgame";document.body.appendChild(el);}
-    this.st={phase:"intro",done};this.draw();
+  open(done,opt){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsail";el.className="mgame";document.body.appendChild(el);}
+    this.st={phase:"intro",done,storm:!!(opt&&opt.storm)};el.classList.toggle("storm",!!(opt&&opt.storm));this.draw();
     el.onclick=e=>{const b=e.target.closest("[data-sl]");if(!b)return;const a=b.dataset.sl;if(a==="go")this.start();else if(a==="end")this.close();else if(a==="sail")this.sail();};
     if(!this.keyH){this.keyH=e=>{const S=this.st;if(!S||S.phase!=="play")return;const k=e.key.toLowerCase();if(k==="arrowleft"||k==="a")S.dir=-1;else if(k==="arrowright"||k==="d")S.dir=1;else if(k===" "){e.preventDefault();this.sail();}};
       this.keyU=e=>{const S=this.st;if(S&&(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="a"||e.key==="d"))S.dir=0;};document.addEventListener("keydown",this.keyH);document.addEventListener("keyup",this.keyU);}},
   draw(){const S=this.st,el=this.el();if(!S||!el)return;
-    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>เรือใบล่อเรือแก๊ง</h2><div style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("chaba","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>…กดซ้ายขวาหลบหิน ลมมาเมื่อไหร่ กด กางใบ ตะ เรือเราเบา เข้าแนวหินได้ เรือมันหนัก เข้าม่ายได้</span></div>
-      <p class="center meta">ประคองระยะห่างให้รอดครบ ${this.T} วินาที</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="go">ออกเรือ ▸</button></div></div>`;return;}
-    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="shud"><span>ระยะห่าง</span><div class="sgap"><b id="slgap"></b></div><span><b id="slt">${this.T}</b> วิ</span></div>
+    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>${S.storm?"ฝ่าพายุราไวย์":"เรือใบล่อเรือแก๊ง"}</h2><div style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("chaba","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>${S.storm?"…ฝนตกหนัก หินโผล่ถี่กว่าเดิม พี่จะบอกทางทางวิทยุ ล่อเรือเร็วออกไปทางร่องน้ำลึกให้ได้":"…กดซ้ายขวาหลบหิน ลมมาเมื่อไหร่ กด กางใบ ตะ เรือเราเบา เข้าแนวหินได้ เรือมันหนัก เข้าม่ายได้"}</span></div>
+      <p class="center meta">ประคองระยะห่างให้รอดครบ ${this.tt()} วินาที</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="go">ออกเรือ ▸</button></div></div>`;return;}
+    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="shud"><span>ระยะห่าง</span><div class="sgap"><b id="slgap"></b></div><span><b id="slt">${this.tt()}</b> วิ</span></div>
       <canvas id="slcv" width="240" height="320"></canvas><div class="sbtn"><button class="btn" id="slL">◀ ซ้าย</button><button class="btn gust" data-sl="sail">กางใบ</button><button class="btn" id="slR">ขวา ▶</button></div></div>`;
       const hold=(id,d)=>{const b=document.getElementById(id);const on=e=>{e.preventDefault();S.dir=d;},off=()=>{if(S.dir===d)S.dir=0;};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);};
       hold("slL",-1);hold("slR",1);return;}
-    if(S.phase==="end"){el.innerHTML=`<div class="mbox px"><h2>${S.win?"เรือแก๊งชนแนวหิน!":"เรือแก๊งตามทัน…"}</h2><p class="center">${S.win?"เรือเร็วของแก๊งพุ่งเข้าแนวหินจนใบพัดพัง ส่วนเรือใบของชบาลอยผ่านไปได้สบาย ๆ":"เรือแก๊งเข้ามาประชิดก่อนถึงแนวหิน แต่ไฟเรือตำรวจน้ำก็โผล่มาที่ขอบอ่าวพอดี"}</p>
+    if(S.phase==="end"){el.innerHTML=`<div class="mbox px"><h2>${S.win?(S.storm?"ล่อเรือเร็วออกไปได้แล้ว!":"เรือแก๊งชนแนวหิน!"):(S.storm?"พายุแรงเกินไป…":"เรือแก๊งตามทัน…")}</h2><p class="center">${S.win?"เรือเร็วของแก๊งพุ่งเข้าแนวหินจนใบพัดพัง ส่วนเรือใบของชบาลอยผ่านไปได้สบาย ๆ":"เรือแก๊งเข้ามาประชิดก่อนถึงแนวหิน แต่ไฟเรือตำรวจน้ำก็โผล่มาที่ขอบอ่าวพอดี"}</p>
       <p class="center meta">ชนหิน ${S.hits} ครั้ง · กางใบรับลม ${S.gusts} ครั้ง</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="end">ต่อไป ▸</button></div></div>`;}},
   start(){const S=this.st;Object.assign(S,{phase:"play",x:120,dir:0,gap:60,t0:performance.now(),last:performance.now(),rocks:[],gust:null,nextRock:0,nextGust:2.5,hits:0,gusts:0,boost:0,scroll:0});this.draw();
     const loop=now=>{if(this.st!==S||S.phase!=="play")return;const dt=Math.min(.05,(now-S.last)/1000);S.last=now;this.step(dt,(now-S.t0)/1000);this.paint();requestAnimationFrame(loop);};requestAnimationFrame(loop);},
   step(dt,t){const S=this.st,sp=110+t*3+(S.boost>0?60:0);S.scroll+=sp*dt;S.x=Math.max(22,Math.min(218,S.x+S.dir*150*dt));S.boost=Math.max(0,S.boost-dt);
-    if(t>=S.nextRock){S.rocks.push({x:20+Math.random()*200,y:-20,r:10+Math.random()*10});S.nextRock=t+Math.max(.32,.8-t*.015);}
+    if(t>=S.nextRock){S.rocks.push({x:20+Math.random()*200,y:-20,r:10+Math.random()*10});S.nextRock=t+Math.max(.32,.8-t*.015)*(S.storm?.78:1);}
     if(t>=S.nextGust&&!S.gust){S.gust={y:-30,used:false};S.nextGust=t+3+Math.random()*2;}
     for(const r of S.rocks){r.y+=sp*dt;if(!r.hit&&Math.abs(r.y-262)<r.r+10&&Math.abs(r.x-S.x)<r.r+9){r.hit=1;S.hits++;S.gap-=14;AU.sfx&&AU.sfx("miss");}}
     S.rocks=S.rocks.filter(r=>r.y<360);if(S.gust){S.gust.y+=sp*dt;if(S.gust.y>360)S.gust=null;}
     S.gap+=(S.boost>0?4:-1.2)*dt*3;S.gap=Math.min(100,S.gap);
-    const g=document.getElementById("slgap");if(g)g.style.width=Math.max(0,S.gap)+"%";const tt=document.getElementById("slt");if(tt)tt.textContent=Math.max(0,Math.ceil(this.T-t));
-    if(S.gap<=0||t>=this.T)this.finish(S.gap>0);},
+    const g=document.getElementById("slgap");if(g)g.style.width=Math.max(0,S.gap)+"%";const tt=document.getElementById("slt");if(tt)tt.textContent=Math.max(0,Math.ceil(this.tt()-t));
+    if(S.gap<=0||t>=this.tt())this.finish(S.gap>0);},
   sail(){const S=this.st;if(!S||S.phase!=="play"||!S.gust||S.gust.used)return;if(Math.abs(S.gust.y-262)<70){S.gust.used=true;S.boost=2.2;S.gusts++;S.gap=Math.min(100,S.gap+10);AU.sfx&&AU.sfx("level");}},
   paint(){const S=this.st,c=document.getElementById("slcv");if(!c)return;const x=c.getContext("2d");x.fillStyle="#0d3550";x.fillRect(0,0,240,320);
     x.fillStyle="#1d5778";for(let i=0;i<14;i++){const yy=((i*40+S.scroll*.9)%360)-20;x.fillRect((i*53)%220,yy,20,3);}
@@ -5353,15 +5353,15 @@ function brMonthly(G){const L=brList(G);if(!L.length)return;const lines=[];let t
     const best=(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk)[0];
     lines.push(`สาขา${RG[r].name}: นักเรียน ${B.stu} คน · นักมวยชนะ ${M.w} แพ้ ${M.l} · ${net>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(net))}${best?` · นักมวยเด่น ${brName(best,r)}`:""}`);
     B.mon={inc:0,out:0,w:0,l:0};}
-  addMail(G,{kind:"letter",from:"ค่ายศิริชัย สาขาย่อย",title:"รายงานสาขาประจำเดือน",body:lines.join("\n")+`\n\nรวมทุกสาขาเดือนนี้ ${tot>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(tot))} · ดูรายละเอียดได้ที่ ค่าย ▸ สาขาย่อย`,brRep:1});}
+  addMail(G,{kind:"letter",from:"ค่ายศิริชัย สาขาย่อย",title:"รายงานสาขาประจำเดือน",body:lines.join("\n")+`\n\nรวมทุกสาขาเดือนนี้ ${tot>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(tot))} · ดูรายละเอียดได้ที่ ค่าย ▸ สาขา`,brRep:1});}
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];
-function brTourScene(G,r){const cid=brGuide(r),f=G.F[cid],me=f?{n:cid,l:"casual"}:{n:"npc",who:RG[r].champ},L=BR_LOC[r],bg=BR_BG[r];
+function brTourScene(G,r){const cid=brGuide(r),me=cid?{n:cid,l:"casual"}:{n:"npc",who:RG[r].champ},/* v1.92: the champion's own portrait even before she has a G.F record */L=BR_LOC[r],bg=BR_BG[r];
   return [{n:"nar",bg,t:`${RG[r].champ}รับปากว่าจะพาไปดูที่ดินสำหรับเปิดค่ายศิริชัยสาขา${RG[r].name} รถตระเวนดูกันทั้งวัน`},
    {...me,t:r==="north"?"ดูไว้สามที่เจ้า แต่ละที่ดีคนละแบบ ผู้จัดการเลือกเอาเน้อ":r==="isan"?"ข้อยไปเล็งไว้ให้สามที่เด้อ แต่ละที่ดีคนละแบบ":r==="south"?"พาไปดูสามที่แหละ แต่ละที่ดีคนละอย่าง":"ฉันคัดไว้ให้สามที่ค่ะ แต่ละที่ดีคนละแบบ"},
    ...L.map(l=>({...me,t:`${l.n}… ${l.tip}`})),
-   {n:"nar",bg,t:"ตกเย็นทุกคนนั่งกินข้าวด้วยกัน แผนที่สามจุดวางอยู่กลางโต๊ะ เลือกทำเลได้ที่ ค่าย ▸ สาขาย่อย"}];}
+   {n:"nar",bg,t:"ตกเย็นทุกคนนั่งกินข้าวด้วยกัน แผนที่สามจุดวางอยู่กลางโต๊ะ เลือกทำเลได้ที่ ค่าย ▸ สาขา"}];}
 const BR_VISIT=[
  {k:"live",bg:null,s:(g,B,mn)=>[["nar",`${g}ไลฟ์จากหน้าค่ายสาขา เด็กแถวนั้นมามุงจนแน่นซอย`],["g","สวัสดีค่ะทุกคน วันนี้มาเยี่ยมค่ายศิริชัยสาขา${RG[B.r].name}กัน!"],["nar","ยอดคนดูขึ้นเรื่อย ๆ จนผู้จัดการต้องออกมาแจกใบสมัครหน้าค่าย"]],rep:4},
  {k:"kid",s:(g,B)=>[["nar",`เด็กประถมคนหนึ่งท้า${g}เตะเป้าแข่งกัน`],["g","มาเลย! ถ้าเตะแรงกว่าพี่ พี่เลี้ยงไอติมทั้งคลาส"],["nar",`${g}แกล้งเตะเบาให้เด็กชนะ เด็กทั้งคลาสวิ่งไปร้านไอติมพร้อมกัน`]],mood:6},
@@ -5378,8 +5378,8 @@ function brVisit(G,r,gid,done){const B=brOf(G,r),f=G.F[gid];if(!B||!f||G.cash<BR
   brLog(B,`${f.name}กับผู้จัดการมาเยี่ยมสาขา ทุกคนในค่ายดีใจกันมาก`,"good");
   playScene(st,()=>{save();done&&done();},{bg:BR_BG[r],look:"casual"});return true;}
 
-/* ---------- the page: ค่าย ▸ สาขาย่อย ---------- */
-function brTabBtn(cs){return brShow(G)?`<button data-act="csub" data-v="branch" aria-pressed="${cs==="branch"}"><i class="cico">🏘</i>สาขาย่อย</button>`:"";}
+/* ---------- the page: ค่าย ▸ สาขา ---------- */
+function brTabBtn(cs){return brShow(G)?`<button data-act="csub" data-v="branch" aria-pressed="${cs==="branch"}"><i class="cico">🏘</i>สาขา</button>`:"";}
 function brHTML(){const L=brList(G),sel=L.includes(UI.brSel)?UI.brSel:L[0],open=RG_ORDER.filter(r=>brCanOpen(G,r)),pick=UI.brPick&&brCanOpen(G,UI.brPick)?UI.brPick:null;
   const tabs=L.length>1?`<div class="seg sm brsel">${L.map(r=>`<button data-act="brsel" data-v="${r}" aria-pressed="${r===sel}">${RG[r].name}</button>`).join("")}</div>`:"";
   return `<section class="px card cpane on brpage"><h3>สาขาย่อย</h3>
@@ -5524,14 +5524,14 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
 function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)return false;
   for(const r of RG_ORDER){const E=EPIC[r],S=R.ep[r];if(!E||!S)continue;
     if(!S.fin&&epAllDone(G,r)&&now>=Math.max(...Object.values(S.done))+1&&(S.finTry==null||now>=S.finTry+2)){S.finTry=now;epFinal(G,r,done);return true;}
-    if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
+    if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin"};let go=0;
   playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ทั้งค่ายพร้อมไหม?",choice:[{t:F.go||"ไปกันทั้งค่าย",fx:()=>{go=1;}},{t:"ขอเวลาเตรียมตัวอีกสองสัปดาห์",then:[epN("ทุกคนแยกย้ายไปซ้อมต่อ เรื่องนี้จะกลับมาอีกครั้ง")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · จบเรื่อง${RG[r].name} · ชื่อเสียง +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
-    epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
+    if(F.pre)F.pre(G,()=>epBoutCamp(G,e,r,0,end));else epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
 function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · ศึกใหญ่ คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
@@ -5546,7 +5546,7 @@ function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],ri
 
 /* ---------- what the pages show ---------- */
 function epLine(G,r){const E=EPIC[r];if(!E||!G.region||!epStarted(G,r))return "";const S=epS(G,r),n=epClues(G,r),O=epOpen(G,r),R=G.region;
-  if(S.inv)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว${brOf(G,r)?" · มีสาขาแล้ว":" · เปิดสาขาได้ที่ ค่าย ▸ สาขาย่อย"}</div>`;
+  if(S.inv)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว${brOf(G,r)?" · มีสาขาแล้ว":" · เปิดสาขาได้ที่ ค่าย ▸ สาขา"}</div>`;
   if(S.fin)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว · รอข่าวจาก${esc(RG[r].champ)}</div>`;
   if(epAllDone(G,r))return `<div class="ep-line hot">📜 ${esc(E.title)} · เบาะแสครบ ${n}/4 · ศึกใหญ่จะมาถึงค่ายเร็ว ๆ นี้</div>`;
   const next=E.eps.find(e=>!S.done[e.id]),wait=next&&!(R.belts[r]||{})[next.dest];
@@ -5662,7 +5662,7 @@ EPIC.north={title:"เงาจินหลง",cid:"baibua",land:2,inviteBg:"ho
   epNpc("แม่ใบบัว","ชาวบ้านฝากมาขอบคุณทุกคนเลยจ้ะ","baibua_mom_soft"),
   epNpc("พ่อใบบัว","ที่ดินเชิงดอยแม่ริมที่จินหลงเคยหมายตา เจ้าของเดิมเขาไม่อยากขายให้ใครแล้ว…เขาอยากให้ค่ายที่ช่วยไว้เป็นคนใช้","baibua_dad_smile"),
   epC("north","flustered","พ่อกับแม่อยากให้ค่ายศิริชัยเปิดสาขาที่เชียงใหม่ฝั่งดอยเจ้า…หนูจะช่วยดูที่ให้เอง"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขาย่อย · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -5761,7 +5761,12 @@ EPIC.isan={title:"สายเลือดมวยโคราช",cid:"tabtim"
   epNpc("พี่นิล","ข้าแค่ขับรถมาส่ง ไม่ได้มาขอบคุณ","nil"),
   epC("isan","happy","พี่นิลขับรถมาสี่ร้อยกิโลเพื่อมาส่งเด้อ ฮ่า ๆ"),
   epN("คืนนั้นสามพี่น้องจุดบั้งไฟลายแมวส้มกลางลานค่ายศิริชัย บั้งไฟพุ่งขึ้นตรงไปบนฟ้าไม่เอียงเลยสักนิด"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขาย่อย · ลานมวยเก่าที่พิมายได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ลานมวยเก่าที่พิมายได้ราคาพิเศษ")],
+ /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
+ inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
+   playScene([epC("isan","happy","พี่ผู้จัดการ ช่วยเล็งอีกรอบเด้อ! คราวนี้สามพี่น้องจุดพร้อมกัน ขอสูงกว่าทุกลูกที่บ้านเคยจุดมา!")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
+     playScene([epN(ok?`บั้งไฟลายแมวส้มพุ่งขึ้นไป ${best} เมตร สูงกว่าทุกลูกที่บ้านทับทิมเคยจุดมา พี่นิลยกมือขึ้นปิดหน้า แต่ทุกคนเห็นว่าเขายิ้ม`:`บั้งไฟลายแมวส้มขึ้นไป ${best} เมตร ยังไม่สุดฟ้า แต่สามพี่น้องหัวเราะกันจนนั่งลงกับพื้น`),
+       {n:"npc",who:"พี่เพชร",img:"phet_smile",t:ok?"…ลูกนี้ของพวกเอ็งสามคน ไม่ใช่ของข้าคนเดียวแล้ว":"ปีหน้าค่อยจุดใหม่ ทั้งสามคน"}],done,{bg:"camp_night",look:"casual"});},{title:"บั้งไฟแมวส้ม · สามพี่น้อง",who:"เป้าสามพี่น้อง",mark:280}),{bg:"camp_night",look:"casual"});}};
 
 /* ================= ภาคใต้ · ชบา · หมีขาวแห่งอันดามัน ================= */
 /* never rewrite her past: the boat capsized in a storm, the old rope, her brother's "เธอม่ายผิด" letter live in her own chapters.
@@ -5850,6 +5855,10 @@ EPIC.south={title:"หมีขาวแห่งอันดามัน",cid:"
    epC("south","angry","พี่ถือวิทยุ นำทางให้ฉานจากฝั่ง เหมือนตอนพี่สอนฉานแล่นเรือครั้งแรก"),
    epN("ชบากางใบเรือลำเล็กออกไปกลางพายุ เสียงพี่ชายดังมาจากวิทยุทุกสิบวินาที \"ซ้าย…ประคองไว้…อีกนิด\" เรือเร็วของบอริสไล่ตามแสงไฟท้ายเรือใบออกไปทางร่องน้ำลึก"),
    epN("ที่ท่าเรือ คนของบอริสที่รออยู่บนฝั่งหันมาเจอค่ายศิริชัยยืนขวางทางเข้าอู่")],
+  /* the special round: Chaba sails into the storm (RG_SAIL storm mode) while the camp holds the pier */
+  pre:(G,go)=>{if(typeof RG_SAIL==="undefined"){go();return;}
+   playScene([epN("ก่อนเปิดเวทีบนท่าเรือ ทุกสายตาจ้องไปที่แสงไฟท้ายเรือใบลำเล็กกลางพายุ…")],()=>RG_SAIL.open(won=>{const S=epS(G,"south");S.storm=won?1:0;if(typeof rgMeet==="function")rgMeet(G,"chaba",won?3:1);save();
+     playScene([epN(won?"เรือเร็วของบอริสไล่ตามแสงไฟออกไปทางร่องน้ำลึก แล้วเกยหินอยู่กลางทะเล ลูกน้องบนฝั่งเหลือแค่สามคน":"เรือเร็วของบอริสหักหลบกลับเข้าฝั่งได้ บอริสกระโดดขึ้นท่าเรือมาเอง ชบายังลอยลำอยู่กลางพายุ")],go,{bg:"pier_south",look:"casual"});},{storm:1}),{bg:"sea",look:"casual"});},
   win:G=>[epN("บอริสนั่งลงบนพื้นท่าเรือกลางสายฝน หัวเราะเสียงต่ำ แล้วยื่นข้อมือให้ตำรวจน้ำที่เพิ่งมาถึงเอง"),
    epN("ไกลออกไปกลางทะเล แสงไฟท้ายเรือใบลำเล็กยังลอยอยู่ กำลังแล่นกลับเข้าฝั่งช้า ๆ"),
    epNpc("พี่ชายชบา","เอ็งกลับมาแล้ว…เอ็งกลับมาจากพายุได้แล้ว","chaba_bro"),
@@ -5862,7 +5871,7 @@ EPIC.south={title:"หมีขาวแห่งอันดามัน",cid:"
   epNpc("พ่อชบา","ชาวประมงราไวย์ประชุมกันแล้ว ท่าเรือเก่าข้างอู่ไม่มีใครใช้ เขาอยากให้ค่ายมวยมาอยู่ \"ที่ตรงนี้ปลอดภัยแล้วเพราะค่ายมวย\"","chaba_dad_soft"),
   epC("south","happy","…ค่ายศิริชัยริมทะเล ฉานอยากเห็น"),
   epN("คืนพายุครั้งต่อมา ชบานอนหลับ"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคใต้ได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขาย่อย · ท่าเรือชาวประมงราไวย์ได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคใต้ได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ท่าเรือชาวประมงราไวย์ได้ราคาพิเศษ")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -5961,6 +5970,6 @@ EPIC.central={title:"เจ้าหญิงที่เลือกเอง",
   epNpc("มินนี่","ที่ที่เด็ก ๆ มาเรียนได้โดยไม่ต้องกลัวใครแฉที่อยู่","minnie_smirk"),
   epC("central","flustered","ค่ายศิริชัยสาขาภาคกลาง…ฉันอยากให้อยู่ในเมืองลพบุรีค่ะ ใกล้พระปรางค์ ใกล้ลิงที่ช่วยฉันไว้"),
   epNpc("แม่อลิเซีย","ที่ดินในเมืองลพบุรีของครอบครัวเราว่างอยู่แปลงหนึ่ง แม่ให้ลูกใช้ในราคาที่ลูกรับได้","alicia_mom_soft"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคกลางได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขาย่อย · ที่ดินในเมืองลพบุรีได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคกลางได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินในเมืองลพบุรีได้ราคาพิเศษ")]};
 
 

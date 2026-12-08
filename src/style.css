@@ -3969,4 +3969,19 @@ body.ta-vbg .title .tart,body.ta-vbg .title .sparks{opacity:0}
 .ep-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:#f2b233;color:#2a1a08;font-size:.8em;font-weight:700;animation:epPulse 1.6s ease-in-out infinite}
 @keyframes epPulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ep-badge{animation:none}}
-@media (prefers-reduced-motion:reduce){
+/* v1.92: the storm sail (epic.js, south finale) */
+#rgsail.storm:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,rgba(180,200,255,.16) 0 2px,transparent 2px 14px);animation:rgRain .45s linear infinite}
+@keyframes rgRain{to{background-position:28px 60px}}
+@media (prefers-reduced-motion:reduce){#rgsail.storm:after{animation:none}}
+/* v1.92: eight camp sub-tabs (with Branches) — keep English labels inside a 360px row */
+.csubs button{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.csubs:has(> button:nth-child(8)){gap:1px;padding:0 1px}
+.csubs:has(> button:nth-child(8)) button{font-size:12px}
+html[lang=en] .csubs:has(> button:nth-child(8)) button{font-size:10.5px;letter-spacing:-.2px}
+/* English short labels for the two long tabs (the translator rewrites button text, so swap it in CSS) */
+html[lang=en] .csubs:has(> button:nth-child(8)) button:is([data-v=decor],[data-v=branch],[data-v=souv]){font-size:0}
+html[lang=en] .csubs:has(> button:nth-child(8)) button[data-v=decor]:after{content:"Decor";font-size:10.5px}
+html[lang=en] .csubs:has(> button:nth-child(8)) button[data-v=branch]:after{content:"Branch";font-size:10.5px}
+html[lang=en] .csubs:has(> button:nth-child(8)) button[data-v=souv]:after{content:"Gifts";font-size:10.5px}
+html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
+@media (min-width:600px){.csubs:has(> button:nth-child(8)) button,html[lang=en] .csubs:has(> button:nth-child(8)) button{font-size:13px;letter-spacing:0}html[lang=en] .csubs:has(> button:nth-child(8)) button:is([data-v=decor],[data-v=branch],[data-v=souv]){font-size:13px}html[lang=en] .csubs:has(> button:nth-child(8)) button:is([data-v=decor],[data-v=branch],[data-v=souv]):after{content:none}}

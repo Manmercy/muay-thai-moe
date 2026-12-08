@@ -200,11 +200,11 @@ All branches this month: ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))} · deta
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];
-function brTourScene(G,r){const cid=brGuide(r),f=G.F[cid],me=f?{n:cid,l:"casual"}:{n:"npc",who:RG[r].champ},L=BR_LOC[r],bg=BR_BG[r];
+function brTourScene(G,r){const cid=brGuide(r),me=cid?{n:cid,l:"casual"}:{n:"npc",who:RG[r].champ},/* v1.92: the champion's own portrait even before she has a G.F record */L=BR_LOC[r],bg=BR_BG[r];
   return [{n:"nar",bg,t:`${RG[r].champ} promised to show you land for a Sirichai branch in ${RG[r].name}. The car tours the area all day.`},
    {...me,t:r==="north"?"I've looked at three places. Each one's good in its own way. You choose, Manager.":r==="isan"?"I've found three places for you. Each one's good in its own way.":r==="south"?"Three places to see. Each one's good in its own way.":"I've picked out three places. Each one is good in its own way."},
    ...L.map(l=>({...me,t:`${l.n}… ${l.tip}`})),
-   {n:"nar",bg,t:"In the evening everyone eats together, a map with three pins in the middle of the table. Choose the plot in Camp ▸ Branches"}];}
+   {n:"nar",bg,t:"In the evening everyone eats together, the three spots marked on a map in the middle of the table. Pick a site in Camp ▸ Branches."}];}
 const BR_VISIT=[
  {k:"live",bg:null,s:(g,B,mn)=>[["nar",`${g} goes live from the branch gate, and the neighbourhood kids pack the lane.`],["g","Hi everyone! Today we're visiting the Sirichai branch in ${RG[B.r].name}!"],["nar","The viewer count keeps climbing until the manager has to hand out sign-up forms at the gate."]],rep:4},
  {k:"kid",s:(g,B)=>[["nar",`A primary-school kid challenges ${g} to a pad-kicking contest`],["g","Come on! If you kick harder than me, ice cream's on me for the whole class."],["nar",`${g} kicks softly on purpose and lets the kid win. The whole class runs off to the ice-cream shop.`]],mood:6},
@@ -221,7 +221,7 @@ function brVisit(G,r,gid,done){const B=brOf(G,r),f=G.F[gid];if(!B||!f||G.cash<BR
   brLog(B,`${f.name} and the manager visited the branch. Everyone there was thrilled`,"good");
   playScene(st,()=>{save();done&&done();},{bg:BR_BG[r],look:"casual"});return true;}
 
-/* ---------- the page: ค่าย ▸ สาขาย่อย ---------- */
+/* ---------- the page: ค่าย ▸ สาขา ---------- */
 function brTabBtn(cs){return brShow(G)?`<button data-act="csub" data-v="branch" aria-pressed="${cs==="branch"}"><i class="cico">🏘</i>Branches</button>`:"";}
 function brHTML(){const L=brList(G),sel=L.includes(UI.brSel)?UI.brSel:L[0],open=RG_ORDER.filter(r=>brCanOpen(G,r)),pick=UI.brPick&&brCanOpen(G,UI.brPick)?UI.brPick:null;
   const tabs=L.length>1?`<div class="seg sm brsel">${L.map(r=>`<button data-act="brsel" data-v="${r}" aria-pressed="${r===sel}">${RG[r].name}</button>`).join("")}</div>`:"";
