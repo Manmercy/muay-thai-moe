@@ -1521,6 +1521,7 @@ function loyPreload(){if(loyPreload.done)return;loyPreload.done=1;try{
   for(const n of ["gang_group","gang_silver","gang_goldblack","gang_boss","gang_boss_face","thief","thief2","vendor_red"])warm(`${ASSET}npc_${n}.webp`);}catch(e){}}
 /* v1.91.266 rival-camp letters: a price-cut course, a coach being poached, a small camp asking for help */
 function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||"")}</p>`;if(m.expired)return "";
+  if(m.ev==="br")return `<div class="qopts">${(m.opts||[]).map(([k,t,c])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${c&&G.cash<c?"disabled":""}>${t}</button>`).join("")}</div>`; /* v1.92: branch camps (branch.js) */
   const s=STAFF[m.sk],O=m.ev==="cut"?[["match","Cut our fees 15% until their course ends"],["promo",`Run a free-trial-class promotion ${fmt(m.cost)}`],["none","Ignore it (fewer new sign-ups for a while)"]]
    :m.ev==="inj"?(G.F[m.fid]&&G.F[m.fid].injury?[["physio",`Private physio clinic ${fmt(m.cost)} · heals faster by ${Math.round(injPct(G.F[m.fid],"physio")*100)}%`],["massage",`Thai massage ${injMassageCost(G)?" "+fmt(injMassageCost(G)):" (Auntie Chan does it free)"} · heals 20% faster`],["rest","Rest at the camp (free)"]]:[["rest","Noted"]])
    :m.ev==="frn"?[["yes","Yes — let's open it"],["no","Not ready yet"]]

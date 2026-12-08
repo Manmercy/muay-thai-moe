@@ -3944,3 +3944,29 @@ body.ta-vbg .title .tart,body.ta-vbg .title .sparks{opacity:0}
 .tattract.ta-bg{z-index:0;pointer-events:none;cursor:default}
 .tattract.ta-bg .ta-front{display:none}
 .tattract.ta-fade{opacity:0!important;transition:opacity .6s}
+/* v1.92: สาขาย่อย (branch camps) */
+.brpage .bropen .item,.brpick .item{margin-top:8px}
+.brpick{border-top:2px dashed rgba(242,178,51,.35);margin-top:10px;padding-top:8px}
+.brpick .brloc .meta i{color:#f2b233;font-style:normal}
+.brsel,.brsubs{margin:10px 0}
+.brhead h3{margin:6px 0 2px}
+.brhead .btn{margin-top:6px}
+.brbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.brcand{margin:4px 0 10px 12px;padding-left:10px;border-left:2px solid rgba(242,178,51,.4)}
+.brslot{margin:10px 0;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+.brords{flex-wrap:wrap;margin-top:6px}
+.brords button{flex:1 1 auto}
+.brordhelp{margin-top:8px;opacity:.85}
+.brgirls{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.brlog{margin:6px 0;line-height:1.5}
+.brlog small{color:#a996bb;margin-right:6px}
+.brlog.good{color:#bfe8b0}
+.brlog.bad{color:#f0a3a3}
+/* v1.92: มหากาพย์สี่ภาค (epic.js) */
+.ep-line{margin:6px 0 8px;padding:6px 8px;border-left:3px solid var(--rc,#f2b233);background:rgba(242,178,51,.08);font-size:.92em;line-height:1.5}
+.ep-line.hot{background:rgba(232,80,80,.14);border-color:#e85050}
+.ep-line.done{opacity:.8}
+.ep-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:#f2b233;color:#2a1a08;font-size:.8em;font-weight:700;animation:epPulse 1.6s ease-in-out infinite}
+@keyframes epPulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.ep-badge{animation:none}}
+@media (prefers-reduced-motion:reduce){

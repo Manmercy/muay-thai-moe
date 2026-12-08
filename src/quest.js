@@ -1521,6 +1521,7 @@ function loyPreload(){if(loyPreload.done)return;loyPreload.done=1;try{
   for(const n of ["gang_group","gang_silver","gang_goldblack","gang_boss","gang_boss_face","thief","thief2","vendor_red"])warm(`${ASSET}npc_${n}.webp`);}catch(e){}}
 /* v1.91.266 rival-camp letters: a price-cut course, a coach being poached, a small camp asking for help */
 function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||"")}</p>`;if(m.expired)return "";
+  if(m.ev==="br")return `<div class="qopts">${(m.opts||[]).map(([k,t,c])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${c&&G.cash<c?"disabled":""}>${t}</button>`).join("")}</div>`; /* v1.92: branch camps (branch.js) */
   const s=STAFF[m.sk],O=m.ev==="cut"?[["match","ลดค่าเรียนสู้ 15% จนคอร์สเขาจบ"],["promo",`ทำโปรโมชั่นคลาสทดลองฟรี ${fmt(m.cost)}`],["none","ไม่สนใจ (เด็กสมัครใหม่ลดลงช่วงนี้)"]]
    :m.ev==="inj"?(G.F[m.fid]&&G.F[m.fid].injury?[["physio",`คลินิกกายภาพเอกชน ${fmt(m.cost)} · หายเร็วขึ้น ${Math.round(injPct(G.F[m.fid],"physio")*100)}%`],["massage",`หมอนวดแผนไทย${injMassageCost(G)?" "+fmt(injMassageCost(G)):" (ป้าจันทร์ นวดให้ฟรี)"} · หายเร็วขึ้น 20%`],["rest","พักที่ค่าย (ฟรี)"]]:[["rest","รับทราบ"]])
    :m.ev==="frn"?[["yes","สนใจ เปิดคอร์ส"],["no","ยังไม่พร้อม"]]

@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.383";
+const VERSION="1.91.384";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1197,7 +1197,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">ค่าย Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
     <p class="meta">อัปเกรดรวม ${facTotal(G)} ขั้น · ${lv<3?`อีก ${lv===1?5-facTotal(G):13-facTotal(G)} ขั้นจะเลื่อนเป็น Lv.${lv+1} · กดดูว่าได้อะไร`:"ระดับสูงสุดของเดโม"}</p></div></section>
-   <div class="seg subtabs csubs"><button data-act="csub" data-v="money" aria-pressed="${cs==="money"}"><i class="cico">💸</i>เงิน</button><button data-act="csub" data-v="staff" aria-pressed="${cs==="staff"}"><i class="cico">🥊</i>ทีม</button><button data-act="csub" data-v="fac" aria-pressed="${cs==="fac"}"><i class="cico">🏠</i>อัปเกรด</button><button data-act="csub" data-v="merch" aria-pressed="${cs==="merch"}"><i class="cico">🛍</i>สินค้า</button><button data-act="csub" data-v="decor" aria-pressed="${cs==="decor"}"><i class="cico">🌸</i>ตกแต่ง</button><button data-act="csub" data-v="hall" aria-pressed="${cs==="hall"}"><i class="cico">🏆</i>ถ้วย</button>${souvHas()?`<button data-act="csub" data-v="souv" aria-pressed="${cs==="souv"}"><i class="cico">🧳</i>ของฝาก${souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`:""}</div>
+   <div class="seg subtabs csubs"><button data-act="csub" data-v="money" aria-pressed="${cs==="money"}"><i class="cico">💸</i>เงิน</button><button data-act="csub" data-v="staff" aria-pressed="${cs==="staff"}"><i class="cico">🥊</i>ทีม</button><button data-act="csub" data-v="fac" aria-pressed="${cs==="fac"}"><i class="cico">🏠</i>อัปเกรด</button><button data-act="csub" data-v="merch" aria-pressed="${cs==="merch"}"><i class="cico">🛍</i>สินค้า</button><button data-act="csub" data-v="decor" aria-pressed="${cs==="decor"}"><i class="cico">🌸</i>ตกแต่ง</button><button data-act="csub" data-v="hall" aria-pressed="${cs==="hall"}"><i class="cico">🏆</i>ถ้วย</button>${typeof brTabBtn==="function"?brTabBtn(cs):""}${souvHas()?`<button data-act="csub" data-v="souv" aria-pressed="${cs==="souv"}"><i class="cico">🧳</i>ของฝาก${souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`:""}</div>
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
    <section class="px card cpane ${cs==="money"?"on":""}"><h3>รายรับ-รายจ่ายต่อสัปดาห์</h3>
@@ -1219,6 +1219,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="item nw"><div><div class="t">เชิญครูมวยโบราณมาสอน</div><div class="meta">${fmt(18000)} · นักมวยได้แต้มสกิล +1 และค่าสถานะตามสำนัก · คนละครั้งต่อฤดูกาล · เปิดสัปดาห์ 16</div></div><button class="btn sm gold" data-act="mastersOpen" ${G.week<16?"disabled":""}>เลือก</button></div>
     <div class="item nw"><div><div class="t">จัดศึกมวยที่ค่ายศิริชัย</div><div class="meta">${fmt(SHOW_COST)} · ชื่อเสียง +3 ค่ายสวยขึ้น กำลังใจทุกคน +8 · รอบละครั้ง</div></div><button class="btn sm gold" data-act="hostshow" ${G.cash<SHOW_COST||G.week<10||G.flags["show_"+stageOf(G.week)]?"disabled":""}>${G.flags["show_"+stageOf(G.week)]?"จัดแล้ว":"จัดงาน"}</button></div>
     <div class="item nw"><div><div class="t">ปิดหนี้ปู่ชัยทั้งหมด</div><div class="meta">${G.debt>0?`คงเหลือ ${fmt(G.debt)} · ไม่มีดอกเบี้ย หักให้งวดละ ฿5,000 ทุก 4 สัปดาห์ · ปิดก้อนเดียวได้ชื่อเสียง +2 และฉากพิเศษ`:"ปิดหนี้เรียบร้อยแล้ว"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>ปิดหนี้</button>`:'<span class="pill green">เรียบร้อย</span>'}</div></section>
+   ${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">กำลังโหลด…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
    ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>ห้องถ้วยรางวัล</h3>${hallHTML()}</section>
 `;}

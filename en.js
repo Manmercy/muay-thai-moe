@@ -1797,6 +1797,7 @@ function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next
   if(b)vnPush(G,clT(CL_FEUD[clPers(a.gym)],a.gym,b.gym));}
 /* the manager's answer to a camp letter; "def" = the letter expired unanswered */
 function clAnswer(G,m,k){if(m.done)return true;
+  if(m.ev==="br"){if(typeof brAnswer==="function")return brAnswer(G,m,k);m.done=true;m.res="";return true;} /* v1.92: branch camps (branch.js, lazy) */
   if(m.ev==="frn"){if(k==="yes"){G.frn={lv:0,stars:null,guests:[]};m.res="Accepted · build the guest house under Camp ▸ Upgrades";vnPush(G,"The provincial Muay Thai association invites Sirichai to open a course for foreigners");}
     else{G.frnAskAbs=gameWeek(G)+10;m.res="Not now · the association will ask again later";}m.done=true;return true;}
   if(m.ev==="host"){if(!hostGo(G,m,k))return false;m.done=true;return true;}
@@ -8152,7 +8153,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.383";
+const VERSION="1.91.384";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9350,7 +9351,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">Camp Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
     <p class="meta">Total upgrades ${facTotal(G)} levels · ${lv<3?`${lv===1?5-facTotal(G):13-facTotal(G)} levels to reach Lv.${lv+1} · tap to see what you get`:"Max level for the demo"}</p></div></section>
-   <div class="seg subtabs csubs"><button data-act="csub" data-v="money" aria-pressed="${cs==="money"}"><i class="cico">💸</i>Money</button><button data-act="csub" data-v="staff" aria-pressed="${cs==="staff"}"><i class="cico">🥊</i>Team</button><button data-act="csub" data-v="fac" aria-pressed="${cs==="fac"}"><i class="cico">🏠</i>Upgrade</button><button data-act="csub" data-v="merch" aria-pressed="${cs==="merch"}"><i class="cico">🛍</i>Merch</button><button data-act="csub" data-v="decor" aria-pressed="${cs==="decor"}"><i class="cico">🌸</i>Decorations</button><button data-act="csub" data-v="hall" aria-pressed="${cs==="hall"}"><i class="cico">🏆</i>Trophies</button>${souvHas()?`<button data-act="csub" data-v="souv" aria-pressed="${cs==="souv"}"><i class="cico">🧳</i>Souvenirs ${souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`:""}</div>
+   <div class="seg subtabs csubs"><button data-act="csub" data-v="money" aria-pressed="${cs==="money"}"><i class="cico">💸</i>Money</button><button data-act="csub" data-v="staff" aria-pressed="${cs==="staff"}"><i class="cico">🥊</i>Team</button><button data-act="csub" data-v="fac" aria-pressed="${cs==="fac"}"><i class="cico">🏠</i>Upgrade</button><button data-act="csub" data-v="merch" aria-pressed="${cs==="merch"}"><i class="cico">🛍</i>Merch</button><button data-act="csub" data-v="decor" aria-pressed="${cs==="decor"}"><i class="cico">🌸</i>Decorations</button><button data-act="csub" data-v="hall" aria-pressed="${cs==="hall"}"><i class="cico">🏆</i>Trophies</button>${typeof brTabBtn==="function"?brTabBtn(cs):""}${souvHas()?`<button data-act="csub" data-v="souv" aria-pressed="${cs==="souv"}"><i class="cico">🧳</i>Souvenirs ${souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`:""}</div>
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
    <section class="px card cpane ${cs==="money"?"on":""}"><h3>Weekly income & expenses</h3>
@@ -9372,6 +9373,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="item nw"><div><div class="t">Invite an old-school master to teach</div><div class="meta">${fmt(18000)} · fighter gains +1 skill point and school stats · once per fighter per season · opens week 16</div></div><button class="btn sm gold" data-act="mastersOpen" ${G.week<16?"disabled":""}>Choose</button></div>
     <div class="item nw"><div><div class="t">Host a fight night at Sirichai</div><div class="meta">${fmt(SHOW_COST)} · fame +3, camp looks better, everyone's morale +8 · once per round</div></div><button class="btn sm gold" data-act="hostshow" ${G.cash<SHOW_COST||G.week<10||G.flags["show_"+stageOf(G.week)]?"disabled":""}>${G.flags["show_"+stageOf(G.week)]?"Hosted":"Host"}</button></div>
     <div class="item nw"><div><div class="t">Pay off Grandpa Chai's debt</div><div class="meta">${G.debt>0?`Remaining ${fmt(G.debt)} · no interest, ฿5,000 is taken every 4 weeks · paying it off in one go gives +2 fame and a special scene`:"Debt fully paid"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>Pay off</button>`:"<span class=\"pill green\">Done</span>"}</div></section>
+   ${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">Loading…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
    ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>Trophy Room</h3>${hallHTML()}</section>
 `;}
@@ -12934,6 +12936,7 @@ function loyPreload(){if(loyPreload.done)return;loyPreload.done=1;try{
   for(const n of ["gang_group","gang_silver","gang_goldblack","gang_boss","gang_boss_face","thief","thief2","vendor_red"])warm(`${ASSET}npc_${n}.webp`);}catch(e){}}
 /* v1.91.266 rival-camp letters: a price-cut course, a coach being poached, a small camp asking for help */
 function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||"")}</p>`;if(m.expired)return "";
+  if(m.ev==="br")return `<div class="qopts">${(m.opts||[]).map(([k,t,c])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${c&&G.cash<c?"disabled":""}>${t}</button>`).join("")}</div>`; /* v1.92: branch camps (branch.js) */
   const s=STAFF[m.sk],O=m.ev==="cut"?[["match","Cut our fees 15% until their course ends"],["promo",`Run a free-trial-class promotion ${fmt(m.cost)}`],["none","Ignore it (fewer new sign-ups for a while)"]]
    :m.ev==="inj"?(G.F[m.fid]&&G.F[m.fid].injury?[["physio",`Private physio clinic ${fmt(m.cost)} · heals faster by ${Math.round(injPct(G.F[m.fid],"physio")*100)}%`],["massage",`Thai massage ${injMassageCost(G)?" "+fmt(injMassageCost(G)):" (Auntie Chan does it free)"} · heals 20% faster`],["rest","Rest at the camp (free)"]]:[["rest","Noted"]])
    :m.ev==="frn"?[["yes","Yes — let's open it"],["no","Not ready yet"]]
