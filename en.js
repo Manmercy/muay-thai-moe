@@ -7850,7 +7850,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.363";
+const VERSION="1.91.365";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -19396,26 +19396,30 @@ let QP_A=null;
 function qpStats(){if(QP_A)return QP_A;try{const g=newGame({seed:1});QP_A=Object.fromEntries(CASUAL_IDS.map(id=>[id,{a:{...g.F[id].a},style:styleOf(g.F[id].a)}]));}catch(e){QP_A={};}return QP_A;}
 const qpIdx=()=>((UI.casIdx|0)%CASUAL_IDS.length+CASUAL_IDS.length)%CASUAL_IDS.length;
 const qpArt=id=>`${ASSET}${id}_fight_happy.webp`;
-function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CASUAL_IDS[i],L=CASUAL_IDS[(i+n-1)%n],R=CASUAL_IDS[(i+1)%n],S=qpStats()[id]||{a:{}},dir=UI.casDir||"";UI.casDir="";
+const QP_COL={kati:"#d9373b",mali:"#2f6fdc",rin:"#2f9a5a",ploy:"#7b3fbf",fah:"#c98d0e"};
+/* Umamusume-style letter grades from the 1–20 stat */
+const qpGrade=v=>v>=16?"S":v>=13.5?"A":v>=11?"B":v>=9?"C":v>=7?"D":v>=5?"E":"G";
+function casualHTML(){const sv=casualSave(),n=CASUAL_IDS.length,i=qpIdx(),id=CASUAL_IDS[i],L=CASUAL_IDS[(i+n-1)%n],R=CASUAL_IDS[(i+1)%n],S=qpStats()[id]||{a:{}},dir=UI.casDir||"",col=QP_COL[id]||"#d9373b";UI.casDir="";
   const cont=sv&&sv.casual?`<button class="qp-cont" data-act="casualcont">▶ Continue · ${esc(casName(sv,sv.casual.pick))} · Week ${Math.min(sv.week,52)}${sv.ended?" · finished":""}</button>`:"";
-  const bars=QP_STATS.map(([k,t])=>{const v=S.a[k]||0;return `<div class="qp-bar"><span>${t}</span><i><b style="width:${Math.round(Math.min(1,v/16)*100)}%"></b></i></div>`;}).join("");
-  return `<div class="qp" style="--qbg:url('${ASSET}${BGIMG.gymdusk||BGIMG.camp}')">
+  const bars=QP_STATS.map(([k,t])=>{const v=S.a[k]||0,g=qpGrade(v);return `<div class="qp-bar"><span class="qp-bl">${t}</span><b class="qp-g g-${g}">${g}</b><i><u style="width:${Math.round(Math.min(1,v/18)*100)}%"></u></i></div>`;}).join("");
+  return `<div class="qp" style="--qbg:url('${ASSET}bg_qpick_gym.webp');--qc:${col}">
    <div class="qp-bg"></div>
-   <div class="qp-head"><b>Quick Mode</b><small>Pick one fighter · Win the provincial title in one year</small>${cont}</div>
+   <div class="qp-top"><button class="qp-back" data-act="closeModal" aria-label="Back">‹</button><div class="qp-title"><b>Quick Mode</b><small>Pick a fighter · One year, one belt</small></div></div>
+   ${cont?`<div class="qp-controw">${cont}</div>`:""}
    <div class="qp-stage" id="qpStage">
-    <button class="qp-side l" data-act="qprev" aria-label="Previous fighter"><img src="${qpArt(L)}" alt=""></button>
-    <button class="qp-side r" data-act="qnext" aria-label="Next fighter"><img src="${qpArt(R)}" alt=""></button>
-    <div class="qp-main ${dir}"><div class="qp-floor"></div><img src="${qpArt(id)}" alt="${esc(CANON[id].name)}"></div>
-    <div class="qp-dust" aria-hidden="true">${Array.from({length:14},(_,k)=>`<i style="--k:${k}"></i>`).join("")}</div>
-    <button class="qp-arr l" data-act="qprev" aria-label="Previous fighter">‹</button><button class="qp-arr r" data-act="qnext" aria-label="Next fighter">›</button>
+    <button class="qp-side l" data-act="qprev" aria-label="Previous fighter" tabindex="-1"><img src="${qpArt(L)}" alt="" draggable="false"></button>
+    <button class="qp-side r" data-act="qnext" aria-label="Next fighter" tabindex="-1"><img src="${qpArt(R)}" alt="" draggable="false"></button>
+    <div class="qp-main ${dir}"><div class="qp-floor"></div><img src="${qpArt(id)}" alt="${esc(CANON[id].name)}" draggable="false"></div>
+    <div class="qp-dust" aria-hidden="true">${Array.from({length:12},(_,k)=>`<i style="--k:${k}"></i>`).join("")}</div>
+    <button class="qp-arr l" data-act="qprev" aria-label="Previous fighter"><span>‹</span></button><button class="qp-arr r" data-act="qnext" aria-label="Next fighter"><span>›</span></button>
    </div>
-   <div class="qp-info">
-    <div class="qp-dots">${CASUAL_IDS.map((x,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
-    <div class="qp-name"><b>${esc(CANON[id].name)}</b><span class="pill">${esc(S.style||"")}</span></div>
+   <div class="qp-card">
+    <div class="qp-name"><span class="qp-ribbon">${esc(S.style||"")}</span><b>${esc(CANON[id].name)}</b></div>
     <p class="qp-blurb">${CASUAL_BLURB[id]}</p>
     <div class="qp-bars">${bars}</div>
-    <div class="qp-foot"><button class="btn ghost" data-act="closeModal">Back</button><button class="btn primary" data-act="casualgo" data-v="${id}">Train ${esc(CANON[id].name)} ▸</button></div>
-    ${sv&&sv.casual?`<p class="meta center">Starting again replaces your current Quick Mode game</p>`:""}
+    <div class="qp-thumbs" role="tablist" aria-label="Fighters">${CASUAL_IDS.map((x,k)=>`<button role="tab" aria-selected="${k===i}" class="qp-th ${k===i?"on":""}" data-act="casualpick" data-v="${x}" style="--tc:${QP_COL[x]||"#888"}" aria-label="${esc(CANON[x].name)}"><img src="${faceSrc(x,"happy")}" alt="" draggable="false"></button>`).join("")}</div>
+    <button class="qp-go" data-act="casualgo" data-v="${id}">Train ${esc(CANON[id].name)} ▸</button>
+    ${sv&&sv.casual?`<p class="qp-note">Starting again replaces your current Quick Mode game</p>`:""}
    </div></div>`;}
 function qpMove(d){UI.casIdx=qpIdx()+d;UI.casDir=d<0?"from-l":"from-r";try{AU.sfx("ui");}catch(e){}render();}
 /* tilt + parallax follow the finger or mouse; a swipe changes fighter */

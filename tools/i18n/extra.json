@@ -35422,5 +35422,11 @@
  "เข่าหนัก ปล้ำคอเก่ง ทนทุกหมัด": "Heavy knees, strong clinch, takes any punch",
  "วางแผน สวนกลับ การ์ดแน่น": "วางแผน สวนBack การ์ดแน่น",
  "เตะสวย ฟุตเวิร์กดี อึดไม่หมดแรง": "Clean kicks, good footwork, never runs out of gas",
- "หมัดไว ความเร็วสูง ใจสู้ไม่ถอย": "Fast hands, high speed, never backs down"
+ "หมัดไว ความเร็วสูง ใจสู้ไม่ถอย": "Fast hands, high speed, never backs down",
+ "<p class=\"qp-note\">เริ่มใหม่จะเขียนทับเกม Quick Mode เดิม</p>": "<p class=\"qp-note\">Starting again replaces your current Quick Mode game</p>",
+ "</div>\n    <div class=\"qp-thumbs\" role=\"tablist\" aria-label=\"นักมวย\">": "</div>\n    <div class=\"qp-thumbs\" role=\"tablist\" aria-label=\"Fighters\">",
+ "</div>\n    <button class=\"qp-arr l\" data-act=\"qprev\" aria-label=\"คนก่อนหน้า\"><span>‹</span></button><button class=\"qp-arr r\" data-act=\"qnext\" aria-label=\"คนถัดไป\"><span>›</span></button>\n   </div>\n   <div class=\"qp-card\">\n    <div class=\"qp-name\"><span class=\"qp-ribbon\">": "</div>\n    <button class=\"qp-arr l\" data-act=\"qprev\" aria-label=\"Previous fighter\"><span>‹</span></button><button class=\"qp-arr r\" data-act=\"qnext\" aria-label=\"Next fighter\"><span>›</span></button>\n   </div>\n   <div class=\"qp-card\">\n    <div class=\"qp-name\"><span class=\"qp-ribbon\">",
+ "\" alt=\"\" draggable=\"false\"></button>\n    <button class=\"qp-side r\" data-act=\"qnext\" aria-label=\"คนถัดไป\" tabindex=\"-1\"><img src=\"": "\" alt=\"\" draggable=\"false\"></button>\n    <button class=\"qp-side r\" data-act=\"qnext\" aria-label=\"Next fighter\" tabindex=\"-1\"><img src=\"",
+ "\n   <div class=\"qp-stage\" id=\"qpStage\">\n    <button class=\"qp-side l\" data-act=\"qprev\" aria-label=\"คนก่อนหน้า\" tabindex=\"-1\"><img src=\"": "\n   <div class=\"qp-stage\" id=\"qpStage\">\n    <button class=\"qp-side l\" data-act=\"qprev\" aria-label=\"Previous fighter\" tabindex=\"-1\"><img src=\"",
+ "\">\n   <div class=\"qp-bg\"></div>\n   <div class=\"qp-top\"><button class=\"qp-back\" data-act=\"closeModal\" aria-label=\"กลับ\">‹</button><div class=\"qp-title\"><b>Quick Mode</b><small>เลือกนักมวย · 1 ปี 1 เข็มขัด</small></div></div>\n   ": "\">\n   <div class=\"qp-bg\"></div>\n   <div class=\"qp-top\"><button class=\"qp-back\" data-act=\"closeModal\" aria-label=\"Back\">‹</button><div class=\"qp-title\"><b>Quick Mode</b><small>Pick a fighter · One year, one belt</small></div></div>\n   "
 }
