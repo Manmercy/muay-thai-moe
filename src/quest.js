@@ -1353,7 +1353,7 @@ const SPORTS_WK=24;
 const SP_TEAMS=[{k:"me",n:"สีแดง · ค่ายศิริชัย",c:"#d9473b"},{k:"tiger",n:"สีเหลือง · ค่ายพยัคฆ์ทอง",c:"#e2b23a"},{k:"teach",n:"สีฟ้า · ทีมครูโรงเรียนอำเภอ",c:"#3a86d9"},{k:"obt",n:"สีเขียว · ทีม อบต.",c:"#3aa65a"}];
 const SP_EV=[{k:"run",n:"วิ่ง 100 เมตร",ic:"🏃",d:"เลือกนักวิ่ง 1 คน ลงแข่ง 4 ลู่กับตัวแทนอีก 3 สี"},{k:"run400",n:"วิ่ง 400 เมตร",ic:"🏃",d:"รอบสนาม 4 ลู่ · ประคองแรงในแถบเขียว แล้วเร่งช่วง 120 เมตรสุดท้าย"},{k:"tug",n:"ชักเย่อ",ic:"🪢",d:"ทั้งค่ายช่วยกันดึง · กดดึงรัว ๆ แล้วกด ฮึบ! ตอนเข็มอยู่ช่องเขียว"},{k:"relay",n:"วิ่งผลัด 4×100",ic:"🏅",d:"4 คนที่เร็วที่สุดในค่ายวิ่งคนละ 100 เมตร · กดรัวให้วิ่ง พอถึงเขตส่งไม้ แตะลู่วิ่งให้ตรงจังหวะ"}];
 function sportsDue(G){return !G.ended&&G.week>=SPORTS_WK&&G.week<=SPORTS_WK+4&&!(G.sports||{})[G.season||1]&&roster(G).length>=1;}
-function sportsDayYear(done){if(!sportsDue(G)){done();return;}SPORTS.open(done);}
+function sportsDayYear(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */if(!sportsDue(G)){done();return;}SPORTS.open(done);}
 /* v1.91.195 the four colours each send real runners: Golden Tiger's fighters (the fastest of them), the district school's teachers, the sub-district office;
    the teachers and the office get a little quicker every year, Golden Tiger is as quick as its fighters are */
 function spSquad(k){const y=G.season||1,T=RACE_TEAMS[k];

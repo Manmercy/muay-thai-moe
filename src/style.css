@@ -3891,3 +3891,18 @@ html.vnopen #xsnow{display:none}
 .qhl-titles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.qhl-t{display:grid;padding:6px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);opacity:.55}.qhl-t.on{opacity:1;border-color:var(--gold)}.qhl-t b{font-family:var(--f-display);font-size:13px}.qhl-t small{font-size:11.5px;color:var(--muted)}
 .qhl-sp{min-height:48px}
 .qhl-runs{display:grid;gap:4px}.qhl-r{display:grid;grid-template-columns:36px 1fr auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface)}.qhl-r img{width:36px;height:36px;border-radius:50%;object-fit:cover}.qhl-r span{display:grid}.qhl-r small{font-size:11.5px;color:var(--muted)}
+button.qhl-g{cursor:pointer;font:inherit;color:inherit}
+.tabs.qtabs{display:none}div.qh-fight{cursor:default}
+.qh-fight{flex-wrap:wrap}.qh-plan{min-height:44px;margin-left:auto}
+/* v1.91.373 (UX audit): header icons and the news close button reach a 44px touch area without changing how they look */
+.iconbtn{position:relative}.iconbtn::after{content:"";position:absolute;inset:-5px}
+.nclose{position:relative}.nclose::after{content:"";position:absolute;inset:-4px -2px}
+.btn.endweek{min-height:44px}
+/* v1.91.373: Quick Mode hub on desktop — training room on the left, coach / next fight / stats on the right */
+@media (min-width:1000px){
+ .qh{max-width:1080px;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);column-gap:16px;align-items:start}
+ .qh>.qg{grid-column:1/-1}
+ .qh>.qh-main{grid-column:1;grid-row:2/span 4}.qh>.qh-row{grid-column:1;grid-row:6}
+ .qh>.qh-coach{grid-column:2;grid-row:2}.qh>.qh-fight{grid-column:2;grid-row:3}.qh>.qh-stats{grid-column:2;grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr))}.qh>.qh-prof{grid-column:2;grid-row:5}
+ .qh-stage{min-height:380px}.qh-stage canvas{max-width:300px}
+}

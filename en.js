@@ -1661,7 +1661,7 @@ function checkCampAwards(G){G.campAwards=Array.isArray(G.campAwards)?G.campAward
 /* v1.91.221 (Man): district camp table + village news ("ข่าวตำบล").
    A camp = every ranked fighter of one gym; its score is their league points added up. NPC gyms come from the ring surname. */
 const GYM_TIGER="Golden Tiger";
-const gymOf=f=>{if(!f)return "";if(f.camp==="player")return "Sirichai";if(f.gymName)return String(f.gymName).replace(/^ค่าย\s*/,"").trim();if(f.camp==="rival")return GYM_TIGER;const n=String(f.name||""),i=n.indexOf(" ");return i>0?n.slice(i+1):n;};
+const gymOf=f=>{if(!f)return "";if(f.camp==="player")return typeof G!=="undefined"&&G&&G.casual&&G.casual.camp?String(G.casual.camp).replace(/^ค่าย\s*/,""):"Sirichai";if(f.gymName)return String(f.gymName).replace(/^ค่าย\s*/,"").trim();if(f.camp==="rival")return GYM_TIGER;const n=String(f.name||""),i=n.indexOf(" ");return i>0?n.slice(i+1):n;};
 function campTable(G){const M={};
   for(const d of ["A","B"])for(const [id,r] of Object.entries((G.rank&&G.rank[d])||{})){const f=G.F[id];if(!f||f.camp==="free"||f.camp==="quest")continue;
     const g=gymOf(f);if(!g)continue;const c=M[g]=M[g]||{gym:g,me:false,rival:false,n:0,pts:0,w:0,l:0,d:0,star:null};
@@ -1950,6 +1950,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   if(G.casual&&typeof qGoalCheck==="function")qGoalCheck(G); /* v1.91.368 Quick Mode checkpoints */
   if(G.casual&&G.week>50&&!G.ended)G.ended="season"; /* v1.91.361: Casual Mode ends the week after the provincial final (and its parade) */
   genOffers(G);
+  if(G.casual&&typeof qAutoBook==="function")qAutoBook(G); /* v1.91.373 Quick Mode: the camp books her fights */
 }
 // Late-game opponents catch up once per season. Existing saves receive the same
 // one-time adjustment on load, without touching the player's fighters.
@@ -7851,7 +7852,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.372";
+const VERSION="1.91.373";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8343,7 +8344,7 @@ function creatorHTML(){const c=UI.creator;const {tab,T}=crPanels(c);const u=mgrU
 
 // ---------- hub ----------
 const TABS=[["home","Camp"],["train","Train"],["fights","Fights"],["people","People"],["camp","Manage"]];
-const QTABS=[["home","Train"],["fights","Fights"]]; /* v1.91.368 Quick Mode: one fighter, no camp to run */
+const QTABS=[["home","Train"]]; /* v1.91.368 Quick Mode: one fighter, no camp to run */
 // v1.12: warn before the money runs out, not after
 function weeksLeft(){const net=weeklyNet(G)-(G.debt>0?Math.min(5000,G.debt)/4:0);if(net>=0)return 99;return Math.max(0,Math.floor(G.cash/-net));}
 // v1.13 news ticker — boxing world, rival camps, our camp
@@ -8376,7 +8377,7 @@ function ytInfoHTML(){const k=ytKey(G);if(!k)return "";const T=YEAR_THEMES[k];le
   if(k==="flood")st=ytIn(G,"flood")?"The camp is still flooded":G.week<T.from?`The flood should arrive around week ${T.from}`:"The water has gone down";
   return `<h2>${T.ic} ${esc(T.name)}</h2><p class="lead">${esc(T.desc)}</p>${st?`<p class="meta goldt">${esc(st)}</p>`:""}<p class="meta">A new yearly theme is drawn at the start of every year.</p>`;}
 function weekTodo(){const R=roster(G),todo=[];if(R.some(f=>!f.injury&&!trLocked(f)))todo.push("Some training programs aren't confirmed yet");if(!G.campUsed&&!G.casual)todo.push("No camp activity chosen yet");
-  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a].camp==="player"))todo.push("No fights scheduled yet");return todo;}
+  if(!G.casual&&G.offers.length&&!G.bookings.some(b=>G.F[b.a].camp==="player"))todo.push("No fights scheduled yet");return todo;}
 // v1.15: what reputation actually does, and what it unlocks next
 function repSteps(){const L=Object.values(CAMP_ACTIONS).filter(a=>a.rep&&!a.fac).map(a=>[a.rep,"Activity: "+a.name]);L.push([14,"Local TV asks to film the camp (event)"],[20,"District paper covers the camp · more students"],[30,"Fight offers rise to 3 per fighter"],[36,"Provincial TV interviews the manager"],[50,"Regular sponsor ฿1,500/week"],[60,"Province's Outstanding Camp sign · sponsor ฿2,500/week"],[80,"Famous across the North · sponsor ฿4,000/week"]);return L.sort((a,b)=>a[0]-b[0]);}
 function repInfoHTML(){const r=G.rep;
@@ -8402,7 +8403,7 @@ function hubHTML(){
     <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek">${weekTodo().length?`End week ▸ <small>(${weekTodo().length} left)</small>`:"Ready · End week ▸"}</button>
   </div>
   <nav class="tabs${G.casual?" qtabs":""}" aria-label="Menu">${(G.casual?QTABS:TABS).map(([k,t])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav></header>
-  <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · Week ${Math.min(G.week,52)}</h1>${G.casual?(UI.tab==="fights"?fightsHTML():qhubHTML()):({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
+  <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · Week ${Math.min(G.week,52)}</h1>${G.casual?qhubHTML():({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
 
 const DONE_LINES=["Everything's handled this week. Go ahead and end the week","All done. Go grab some sticky rice and grilled pork, then end the week","Everything's ready, Coach has nothing to nitpick. End the week","Work done, training done, plans done. Let's end the week"];
 const pickDone=()=>DONE_LINES[G.week%DONE_LINES.length];
@@ -8925,7 +8926,7 @@ function fanWallHTML(){const W=typeof FANS!=="undefined"&&FANS&&Array.isArray(FA
 function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G.region?(REGION.bondSync(G),REGION.peopleIds(G)):[];const xlP=typeof XL_IDS!=="undefined"?XL_IDS.filter(id=>xlOn(G,id)).map(id=>G.F[id]):[];const met=[...CANON_IDS.map(id=>G.F[id]).filter(f=>f&&f.met),...rgP.map(id=>G.F[id]).filter(Boolean),...xlP];const xl=f=>typeof xlIs==="function"&&xlIs(f.id),rgc=f=>!CANON_IDS.includes(f.id)&&!xl(f),out=f=>rgc(f)&&f.camp!=="player"; /* v1.91.122: Baiyok and Pailin join the list once they open up */ /* v1.91.30 (Man): regional champions you know and can chat with are in the Characters tab — at her own camp until she moves in */
   return `<div class="card-h"><p class="meta">Spend time with one person per week · Once you are close, they will sometimes text you first</p><button class="btn sm gold albbtn" data-act="album">🃏 Card album ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}</button>${G.freeUsed?"<span class=\"pill\">Free time: used</span>":"<span class=\"pill gold\">Free time: 1 left</span>"}</div>
    <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="View profile of ${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"New outfit\"></i>":""}</button>
-     <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?"Sirichai Camp":out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"Golden Tiger":"Independent"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
+     <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"Sirichai Camp"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"Golden Tiger":"Independent"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
       <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">Profile</button><button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"Meet her in her region":isAway(G,f.id)?"Away":"Hang out"}</button><button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"Given":"Gift"}</span></button><button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"New chat":isAway(G,f.id)?"Not answering":canChatLov(f)||canChatTell(f)?"Chat":(f.bond||0)<CHAT_BOND?"Not close yet":"No messages"}</span>${nw?'<i class="dot"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">Break up</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">Break up</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">Likes</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">Dislikes</i>":"";
   return `<h2>Time with ${esc(f.name)}</h2><p class="meta">Choose where to go together</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>Visit her at the hospital</b><small>Still hurt for ${f.injury} more weeks · free</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||G.cash<a.cost?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 Unlocks at ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"Free"}</small></button>`;}).join("")}</div>`;}
@@ -9107,7 +9108,7 @@ function lookTabHTML(f){const cur=f.outfit||"base",have=lookOutfits(f),ok=k=>k==
 function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   const tabs=mine?[["rel","Profile"],["over","Stats"],["skill","Skills"]].concat(typeof scOn==="function"&&scOn()?[["card","Cards"]]:[]).concat(f.canon&&KIT_MASK[f.id]?[["look","Outfit"]]:[]):[["rel","Profile"],["over","Stats"]].concat(f.camp==="region"&&hasTree(f.id)&&!skInert(f)?[["skill","Skills"]]:[]); /* v1.91.45: a regional champion's tree can be looked at while she is still a rival */
   let t=UI.ptab;if(!tabs.some(x=>x[0]===t))t="over";
-  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+" yrs · ":""}${f.camp==="player"?"Sirichai Camp":f.lab?"Vector Gym, Bangkok":f.camp==="rival"&&!f.indie?"Golden Tiger Camp":"Free agent"} · Div ${f.div} · ${styleOf(f.a)} · ${rec(f)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 Tha Phae Stadium champion</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 ${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">Former stadium champion</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">Rating <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="Fight purses rise with fame (rating)${f.joinAbs!=null?" · a regional champion draws a bigger crowd":""}">Purse from fame <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
+  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+" yrs · ":""}${f.camp==="player"?(G&&G.casual&&G.casual.camp||"Sirichai Camp"):f.lab?"Vector Gym, Bangkok":f.camp==="rival"&&!f.indie?"Golden Tiger Camp":"Free agent"} · Div ${f.div} · ${styleOf(f.a)} · ${rec(f)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 Tha Phae Stadium champion</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 ${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">Former stadium champion</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">Rating <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="Fight purses rise with fame (rating)${f.joinAbs!=null?" · a regional champion draws a bigger crowd":""}">Purse from fame <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&(skReady(f)||f.camp==="player"&&G.ramNew&&Object.keys(G.ramNew).length)||k==="look"&&G.newLook&&G.newLook[f.id]?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look")body=lookTabHTML(f); /* v1.91.357 (Man): outfit tab redesign */
@@ -9558,7 +9559,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
      <p class="meta">${c?`Cost ${fmt(c)} (next time ${fmt(Math.min(3,(f.skReset||0)+1)*10000)})`:"First reset is free, the next costs ฿10,000"}</p>
      <div class="mfoot"><button class="btn ghost" data-act="skresetno">Cancel</button><button class="btn primary" data-act="skresetgo">Reset skills: ${esc(f.name)}</button></div>`;}
   if(m.type==="showcase"){body=showcaseHTML();foot=false;}
-  if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;}if(m.type==="qmentor"&&typeof qmentorHTML==="function"){body=qmentorHTML();foot=false;}if(m.type==="qhall"&&typeof qhallHTML==="function"){body=qhallHTML();foot=false;} /* v1.91.361 Quick Mode */
+  if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;}if(m.type==="qmentor"&&typeof qmentorHTML==="function"){body=qmentorHTML();foot=false;}if(m.type==="qhall"&&typeof qhallHTML==="function"){body=qhallHTML();foot=false;}if(m.type==="qcg"&&typeof qcgHTML==="function"){body=qcgHTML();foot=false;} /* v1.91.361 Quick Mode */
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
   if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
@@ -9866,11 +9867,11 @@ function weeklyExtra(done){const rng=mulberry32(G.seed+G.week*313);if(typeof que
   if(!pick){done();return;}G.seen[pick.id]=true;playScene(pick.steps,done,{bg:EV_BG[pick.id]||(pick.bg==="camp"?"gym":pick.bg),look:pick.look||"train"});}
 function afterWeekFlow(){playHonorQueue(afterWeekFlowMain);}
 function afterWeekFlowMain(){if(typeof cardCheck==="function"){const got=cardCheck(G);if(got.length){G.cardPend=(G.cardPend||[]).concat(got);}}if(typeof mailWeekly==="function"&&!G.ended)mailWeekly(G);if(typeof chatWeekly==="function"&&!G.ended)chatWeekly(G);runEvents(played=>{const fin=()=>{if(G.ended){startEnding();return;}
-    if(typeof cardCheck==="function"){const g2=cardCheck(G);if(g2.length)G.cardPend=(G.cardPend||[]).concat(g2);}relTierCheck();if((G.newCerts||[]).length){const n=G.newCerts.map(k=>CAMP_AWARDS[k]?CAMP_AWARDS[k].name:k);G.newCerts=[];setTimeout(()=>toast(`📜 Certificate received: ${n.join(", ")} · see them in the Trophy Room`),600);}if(typeof OUTFITS!=="undefined"){G.outSeen=G.outSeen||{};const nu=Object.keys(OUTFITS).filter(k=>k!=="base"&&k!=="heart"&&!G.outSeen[k]&&outfitOk(G,null,k));nu.forEach(k=>G.outSeen[k]=1);if(nu.length)setTimeout(()=>toast(`New outfit unlocked: ${nu.map(k=>OUTFITS[k].name).join(", ")} · change it in the fighter profile, "Outfit" tab`),400);}if(UI.relUp&&UI.relUp.length){const m=UI.relUp.join(" / ");UI.relUp=[];setTimeout(()=>toast("♥ "+m),300);}
+    if(typeof cardCheck==="function"){const g2=cardCheck(G);if(g2.length)G.cardPend=(G.cardPend||[]).concat(g2);}relTierCheck();if(G.casual)G.newCerts=[];if((G.newCerts||[]).length){const n=G.newCerts.map(k=>CAMP_AWARDS[k]?CAMP_AWARDS[k].name:k);G.newCerts=[];setTimeout(()=>toast(`📜 Certificate received: ${n.join(", ")} · see them in the Trophy Room`),600);}if(typeof OUTFITS!=="undefined"){G.outSeen=G.outSeen||{};const nu=Object.keys(OUTFITS).filter(k=>k!=="base"&&k!=="heart"&&!G.outSeen[k]&&outfitOk(G,null,k));nu.forEach(k=>G.outSeen[k]=1);if(nu.length)setTimeout(()=>toast(`New outfit unlocked: ${nu.map(k=>OUTFITS[k].name).join(", ")} · change it in the fighter profile, "Outfit" tab`),400);}if(UI.relUp&&UI.relUp.length){const m=UI.relUp.join(" / ");UI.relUp=[];setTimeout(()=>toast("♥ "+m),300);}
     if(G.levelUps&&G.levelUps.length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");UI.modal={type:"levelup",ids};}else if((G.cardPend||[]).length){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}render();};
     const go=()=>coachBackScene(()=>staffBackScene(()=>sgCeleScene(()=>aftermathScene(()=>tiredScene(()=>rinScene(()=>contestScene(()=>regionScenes(()=>sportsDayYear(()=>waiKhruYear(()=>yearBonus(fin)))))))))));if(played)go();else weeklyExtra(go);});}
 // v1.90 (hidden): regional chapter story beats that land at the end of a week (gala, contract…) — region.js loads on demand
-function regionScenes(done){if(G.ended||!G.region||!regionOn()){done();return;}regionLoad().then(R=>{if(R.weekScene)R.weekScene(G,done);else done();},()=>done());}
+function regionScenes(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */if(G.ended||!G.region||!regionOn()){done();return;}regionLoad().then(R=>{if(R.weekScene)R.weekScene(G,done);else done();},()=>done());}
 /* v1.91.265 (Man): year-end bonus — the manager decides; the money goes into each girl's dream fund (no one asks for a raise) */
 const YB_REACT={"kati": [null, "I can buy the Saturday kids two whole pads with this! Thank you, Manager!", "This much…? I'll get gloves for every kid, no more sharing pairs.", "M-Manager! That's way too much… I'll make the Saturday class the best in the district."], "mali": [null, "Straight into the khanom krok jar~ just a bit more and I get a new pan.", "Wow~ Mali can buy a big pan like the one Mom used to have!", "…Thank you. Mali's not crying~ just… a little dust in my eye."], "rin": [null, "Thank you. Into the study fund — right on my three-year plan.", "…This number moves my study plan up a full year. I won't forget it.", "Did I calculate this right…? Thank you, really. I'm bad at saying this."], "ploy": [null, "Thanks. It goes into the Korat kids' scholarship — maybe enough for one kid next year.", "That's a lot… I'll make part of it a scholarship for a Korat kid who wants to box.", "…You didn't have to give me this much. But thank you. Every baht will count."], "fah": [null, "I didn't want it! …but Grandma's roof does leak.", "Hmph, why so much… fine, I'll fix Grandma's porch.", "Y-you! …Grandma's going to be so happy. I'll tell her it's from you. I'm not touched!"]},YB_NONE={"kati": "It's fine. The camp spent a lot this year, I understand.", "mali": "No worries~ next year then.", "rin": "Understood. This year's budget really is tight.", "ploy": "Don't worry about me. The camp comes first.", "fah": "Hmph. Didn't want it anyway."},DREAM_SCENE={"kati": [["nar", "Saturday morning, the kids run in and stop dead: brand-new kids' gloves line the wall and red pads wait in every corner."], ["kati", "Everyone! No more sharing gloves from now on!"], ["kati", "…Manager, the kids say they'll bring their friends. Our class is going to be full."], ["nar", "Kati's Saturday kids' class draws more children."]], "mali": [["nar", "At the lane by the camp stands a little wooden stall with a hand-painted sign: \"Mali's Khanom Krok.\" Coconut scent fills the street."], ["mali", "Mali's first shop~ only Sunday evenings, but it's a real shop!"], ["mali", "The first tray's for you… Dad would've loved this smell."], ["nar", "Mali's khanom krok stall is open — a small income every week."]], "rin": [["nar", "A university letter sits on Rin's desk. She reads it three times before handing it to you."], ["rin", "I got into a part-time doctorate. The topic… analysing women's Muay Thai."], ["rin", "My first study will use our camp's data. …Thank you for believing in my numbers."], ["nar", "Rin now analyses opponents' tapes for free."]], "ploy": [["nar", "A letter in Ploy's mother's hand arrives with a flask of oolong tea and a photo of three Korat kids grinning in boxing gloves."], ["ploy", "The scholarship… three kids are training now. Mom says one has knees like mine at that age."], ["ploy", "I've carried things my whole life… today it feels like I put some of it down. Thank you."], ["nar", "Ploy's heart is lighter — the whole camp's morale rises every week."]], "fah": [["nar", "Grandma's wooden house by the Ping has a new roof and a steady porch. She waves from a new chair as you pull up."], ["fah", "I'm not showing off! …Grandma wanted to meet you, that's all."], ["fah", "If it thunders tonight… I won't be scared. This house doesn't leak anymore."], ["nar", "Fah's morale rises every week."]]};
 const ybGirls=()=>Object.keys(DREAM).filter(id=>G.F[id]&&G.F[id].camp==="player");
@@ -9932,24 +9933,24 @@ function aftermathScene(done){const L=G.lastBig;if(!L||L.shown||L.absWeek==null|
 // v1.15: Kru Daeng comes back from his leave and checks on everyone
 /* v1.91.269: short scenes — a coach back from a course, and a season goal reached */
 const SG_SAY={kati:"It's all thanks to everyone in the camp. I just didn't give up.",mali:"Mali didn't do it alone~ everyone helped.",rin:"This year's numbers are the best since I started keeping them.",ploy:"Thanks, everyone. Next year we do it again.",fah:"Hmph, told you we could! …Thanks."};
-function staffBackScene(done){const Q=(G.staffBackQ||[]).filter(k=>anyStaff(k));G.staffBackQ=[];if(!Q.length){done();return;}
+function staffBackScene(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */const Q=(G.staffBackQ||[]).filter(k=>anyStaff(k));G.staffBackQ=[];if(!Q.length){done();return;}
   const st=[];for(const k of Q.slice(0,2)){const S=anyStaff(k),lv=staffLv(G,k);
     st.push({n:"nar",t:`${S.name} is back from the course with a grade ${lv} certificate`},{n:"coach",t:lv>=5?`A certified Muay Thai master! Our camp's never had one. Dinner's on me tonight.`:lv>=3?`With all that learning, show the kids tomorrow.`:`Welcome back. The camp was too quiet without you.`});}
   save();playScene(st,()=>{render();done();});}
-function sgCeleScene(done){const g=typeof sgOf==="function"&&sgOf(G);if(!g||!g.done||g.cele){done();return;}g.cele=1;const S=SGOAL[g.k],w=g.who&&G.F[g.who];
+function sgCeleScene(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */const g=typeof sgOf==="function"&&sgOf(G);if(!g||!g.done||g.cele){done();return;}g.cele=1;const S=SGOAL[g.k],w=g.who&&G.F[g.who];
   const lead=w||roster(G).find(f=>SG_SAY[f.id]);
   const st=[{n:"nar",t:g.k==="star"?`Sirichai closes early to celebrate ${w?w.name:"the camp's rising star"} — five levels in one year`:g.k==="belt"?"A new trophy stands in the middle of the camp, beside this year's two belts.":"The new camp shirts fill the shop window; the subdistrict's kids wear them all over the market."},
     {n:"coach",t:g.k==="star"?"Thirty years of teaching and I've seen few kids grow this fast.":g.k==="belt"?"Two belts in one year! Put it right here so the kids see it every morning.":"Our camp's name has gone further than I ever imagined."}];
   if(lead&&SG_SAY[lead.id])st.push({n:lead.id,f:"happy",l:"casual",t:SG_SAY[lead.id]});
   st.push({n:"nar",t:`Season goal reached: ${S.n} · ${S.r}`});save();playScene(st,()=>{render();done();});}
-function coachBackScene(done){if(!G.coachAwayAbs||gameWeek(G)<G.coachAwayAbs||(G.flags&&G.flags.coachBack)){done();return;}G.flags=G.flags||{};G.flags.coachBack=true;const R=roster(G);const k=R[0];
+function coachBackScene(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */if(!G.coachAwayAbs||gameWeek(G)<G.coachAwayAbs||(G.flags&&G.flags.coachBack)){done();return;}G.flags=G.flags||{};G.flags.coachBack=true;const R=roster(G);const k=R[0];
   const tired=R.filter(f=>f.fatigue>=50).map(f=>f.name);
   playScene([{n:"nar",t:"Monday morning, an old motorbike pulls up at the camp gate"},{n:"coach",t:"I'm back! Two weeks away, the camp didn't fall apart, did it? Haha"},
     ...(k?[{n:k.id,f:"happy",l:"train",t:k.id==="kati"?"Coach Daeng! I missed you so much! Nobody yelled at us in the morning, it was so quiet":"Welcome back, Coach!"}]:[]),
     {n:"coach",t:tired.length?`Coach looks at ${tired.join(", ")} and says you're all too tired. This week Coach takes charge of the program`:"Everyone looks fit. The manager did a good job. Then back to full training!"},
     {n:"nar",t:"Coach's advice is available again"}],()=>{AU.startMusic("hub");save();done();},{bg:"gym",look:"train"});}
 // v1.15: Rin drops by every 3 weeks with a plain-language briefing: next fight, training, money
-function rinScene(done){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0||G.rinSeen===G.week){done();return;}G.rinSeen=G.week;const R=roster(G);const W={punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"};const L=[];
+function rinScene(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0||G.rinSeen===G.week){done();return;}G.rinSeen=G.week;const R=roster(G);const W={punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"};const L=[];
   const nb=G.bookings.filter(b=>G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week)[0];
   if(nb){const op=G.F[nb.b],me=G.F[nb.a];L.push(`Next fight: ${me.name} vs ${op.name} week ${nb.week}: she ${COUNTER_WHY[counterPreset(op)]}`);L.push([`Simple. Before fight day, train "${PRESETS[counterPreset(op)].name}", then switch to "Fight prep" in the fight week`,`Once scouted, training "${PRESETS[counterPreset(op)].name}" gives the counter bonus. Don't forget fight prep in the fight week`,`My formula: "${PRESETS[counterPreset(op)].name}" first, then "Fight prep" close to the fight`][Math.floor(G.week/3)%3]);}
   const tired=R.filter(f=>f.fatigue>=50);const w=R.map(f=>[f,RADAR_AX.map(([n,fn])=>[n,fn(f.a)]).sort((a,b)=>a[1]-b[1])[0]]).sort((a,b)=>a[1][1]-b[1][1])[0];
@@ -10311,7 +10312,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
      <div class="prebox"><div><small>Plan</small><b>${PLANS[U.plan].name}</b></div><div><small>Target</small><b>${TGT[U.tac.target]}</b></div><div><small>Readiness</small><b class="num">${c}</b></div></div>
      ${me.fatigue>25?`<p class="meta center warnt">Fatigue ${Math.round(me.fatigue)} · entering the ring at ${Math.round(clamp(100-me.fatigue*.4,40,100))}% energy and tiring faster than usual</p>`:""}
      ${preCompare(me,op,b)}
-     <p class="meta center">${peakForm(me)?"<b class=\"goldt\">✨ Peak form</b> · ":""}${me.prepBonus?"Plan drilled · ":""}${me.injury?"Injured! · ":""}${b.dm?"Plan set before the bout ✓":"Change the plan in the Training tab before fight day"}</p>
+     <p class="meta center">${peakForm(me)?"<b class=\"goldt\">✨ Peak form</b> · ":""}${me.prepBonus?"Plan drilled · ":""}${me.injury?"Injured! · ":""}${b.dm?"Plan set before the bout ✓":(G&&G.casual?"Change the fight plan on the Train page before fight day":"Change the plan in the Training tab before fight day")}</p>
      ${(()=>{const nl=b.region&&b.region.nlfinal;if(!nl||typeof RG_FPREP==="undefined")return "";/* v1.91.72 (Man): the underground bouts add three ways to meet the other martial arts, picked per bout */
        return `<div class="fprep3"><h4>Open-rules counter · pick 1</h4>${Object.entries(RG_FPREP).map(([k,P])=>`<button class="btn ${b.gprep===k?"gold":""}" data-act="rgfp" data-v="${k}" aria-pressed="${b.gprep===k}"><b>${esc(P.n)}</b><small>${esc(P.d)}</small></button>`).join("")}</div>`;})()}
      <div class="ctrl">${me.injury?`<button class="btn" data-act="withdraw">Withdraw</button>`:""}${b.region&&b.region.nlfinal?`<button class="btn" data-act="rgfswap">Swap fighter</button>`:""}<button class="btn primary big" data-act="fstart" ${b.region&&b.region.nlfinal&&!b.gprep?"disabled":""}>${b.region&&b.region.nlfinal&&!b.gprep?"Pick a counter plan first":"Fight! ▸"}</button></div></div>`;}
@@ -11710,7 +11711,7 @@ const BAG={st:null,
     if(S.phase==="result"){const R=S.res,sb=R.song?songBest(G,S.mode,R.song.id):null;
       el.innerHTML=`<div class="mbox px mres">${R.song?`<div class="mbsong big" style="--sc:${R.song.col};--bg:url(a/${R.song.bg})"><b>${esc(R.song.n)}</b><small>${BAG_DIFF[R.song.dk].name} · ${R.song.bpm} BPM</small></div>`:`<h2>Training result</h2>`}
        ${S.mode==="somtam"&&R.rival!=null?`<p class="center tamres">${R.score>=R.rival?`<b class="goldt">Beat Jae Pla's stall!</b>&nbsp; Sold ${Math.floor(R.score/220)} plates to ${Math.floor(R.rival/220)}`:`Jae Pla's stall sold more · ${Math.floor(R.score/220)} to ${Math.floor(R.rival/220)} plates`}</p>`:""}
-       ${R.songBest&&R.prev&&R.prev.s?`<p class="center"><b class="newrec">New best for this song!</b> Was ${R.prev.s.toLocaleString()}</p>`:R.song&&sb&&!R.songBest?`<p class="center meta">Song best ${sb.s.toLocaleString()} · grade ${sb.g||"-"}</p>`:""}<div class="mgrade g${R.grade}">${R.grade}</div>
+       ${R.songBest&&R.prev&&R.prev.s?`<p class="center"><b class="newrec">New best for this song!</b> Was ${R.prev.s.toLocaleString()}</p>`:R.song&&sb&&!R.songBest?`<p class="center meta">Song best ${sb.s.toLocaleString()} · Grade ${sb.g||"-"}</p>`:""}<div class="mgrade g${R.grade}">${R.grade}</div>
        ${R.c.miss===0&&R.maxc>0?`<div class="fullcombo">FULL COMBO!</div>`:""}<p class="center"><b>${R.score}</b> pts · Max combo ${R.maxc} · Accuracy ${Math.round(R.acc*100)}%</p>
        <p class="center meta">Perfect ${R.c.perfect} · Great ${R.c.great} · OK ${R.c.ok} · Miss ${R.c.miss}${R.best?" · <b class=\"goldt\">New record!</b>":""}</p>
        ${S.practice?`<p class="center meta">Practice mode · no rewards</p>`:`<p class="center">${R.rw}</p>`}
@@ -11788,7 +11789,7 @@ const BAG={st:null,
   /* v1.86: a card's Lv.3 minigame — rewards on the first clear only, then free practice */
   openCard(m,cid){const o=(G.cards||{})[cid];if(!o)return;this.openMode(m,null,null);if(this.st){this.st.card=cid;this.st.practice=!!o.mgDone;this.draw();}},
   rewardCard(grade){const S=this.st,o=(G.cards||{})[S.card],C=CARDS[S.card];if(!o)return "";o.mgDone=1;o.mgGrade=grade;const du={S:8,A:6,B:4,C:2}[grade]||2;G.dust=(G.dust||0)+du;return `<b class="goldt">✦ +${du}</b> · ${esc(C?C.t:"")}`;},
-  reward(grade,acc){const S=this.st;if(S.card)return this.rewardCard(grade);if(S.mail){const ml=(G.mail||[]).find(x=>x.id===S.mail);if(ml){ml.done=true;ml.grade=grade;}}else{G.campUsed=S.act||MG_ACT[S.mode];G.campNote=`${CAMP_ACTIONS[G.campUsed].name} · grade ${grade}`;}return S.mode==="somtam"?this.rewardTam(grade,acc):this.rewardBag(grade,acc);},
+  reward(grade,acc){const S=this.st;if(S.card)return this.rewardCard(grade);if(S.mail){const ml=(G.mail||[]).find(x=>x.id===S.mail);if(ml){ml.done=true;ml.grade=grade;}}else{G.campUsed=S.act||MG_ACT[S.mode];G.campNote=`${CAMP_ACTIONS[G.campUsed].name} · Grade ${grade}`;}return S.mode==="somtam"?this.rewardTam(grade,acc):this.rewardBag(grade,acc);},
   rewardTam(grade,acc){const S=this.st,f=G.F[S.id],D=BAG_DIFF[S.dk],out=[];
     const pay=Math.round({S:1200,A:850,B:550,C:250}[grade]*D.mul/50)*50;G.cash+=pay;out.push(`<b class="goldt">฿${pay.toLocaleString()}</b>`);
     if(grade==="S"||grade==="A"){G.rep=Math.round(((G.rep||0)+(grade==="S"?.3:.15))*100)/100;out.push(`Fame +${grade==="S"?.3:.15}`);}
@@ -12000,7 +12001,7 @@ const LIVE={st:null,
     const isBest=S.sold>(G.mini.best.live||0);if(isBest)G.mini.best.live=S.sold;
     if(AU.lsfx){if(grade==="S"||grade==="A")AU.lsfx("end");else AU.sfx("lose");}try{AU.setHeat(0);AU.startMusic("hub");}catch(e){}
     S.res={grade,best:isBest,rw:"",out:this.pickLine(grade==="S"||grade==="A"?"og":"ob")};if(!S.practice)S.res.rw=this.reward(grade);save();this.draw();AU.sfx&&AU.sfx(grade==="S"||grade==="A"?"level":"ui");},
-  reward(grade){const S=this.st,it=this.item(),f=G.F[S.host],out=[];G.campUsed=S.act||"live";G.campNote=`${CAMP_ACTIONS.live.name} · grade ${grade}`;
+  reward(grade){const S=this.st,it=this.item(),f=G.F[S.host],out=[];G.campUsed=S.act||"live";G.campNote=`${CAMP_ACTIONS.live.name} · Grade ${grade}`;
     /* v1.91.220: sold pieces leave the stockroom; anything past it is a pre-order due in two weeks */
     const M=merchOf(G),have=M.st[it.k]||0,fromSt=Math.min(S.sold,have),pre=S.sold-fromSt,rev=S.sold*it.price,cogs=fromSt*MERCH_COST[it.k]+pre*merchUnit(it.k,50);
     M.st[it.k]=have-fromSt;if(pre>0)M.pre.push({k:it.k,n:pre,due:gameWeek(G)+2});G.cash+=rev;M.wk.rev+=rev;
@@ -12364,7 +12365,7 @@ const RUN={st:null,
     else if(S.duel&&typeof DUEL!=="undefined"){DUEL.done({win:out.win,score:t},S);}
     else if(!S.practice)S.res.rw=this.reward(grade,place===1&&live.length>1);
     save();this.draw();AU.sfx&&AU.sfx(place===1?"level":"ui");},
-  reward(grade,win){const S=this.st,f=this.runner(),out=[];G.campUsed=S.act||"run";G.campNote=`${CAMP_ACTIONS.run.name} · grade ${grade}`;
+  reward(grade,win){const S=this.st,f=this.runner(),out=[];G.campUsed=S.act||"run";G.campNote=`${CAMP_ACTIONS.run.name} · Grade ${grade}`;
     const g={S:.16,A:.12,B:.08,C:.04}[grade],cap=Math.min(stCap(f),(f.potential||14)+1.5),key=S.md==="m400"?["stamina","speed"]:["speed","stamina"];
     const up=k=>{const b=f.a[k];f.a[k]=Math.min(cap,Math.round((f.a[k]+g)*100)/100);return f.a[k]>b;};
     if(up(key[0])|up(key[1]))out.push(`Speed/stamina +${g}`);else out.push("Speed/stamina already at potential");
@@ -12382,7 +12383,7 @@ const SPORTS_WK=24;
 const SP_TEAMS=[{k:"me",n:"Red · Sirichai Camp",c:"#d9473b"},{k:"tiger",n:"Yellow · Golden Tiger Camp",c:"#e2b23a"},{k:"teach",n:"Blue · District School teachers",c:"#3a86d9"},{k:"obt",n:"Green · District Office team",c:"#3aa65a"}];
 const SP_EV=[{k:"run",n:"100 m sprint",ic:"🏃",d:"Pick one runner to race the other 3 colours, 4 lanes"},{k:"run400",n:"400 m",ic:"🏃",d:"One lap, 4 lanes · Hold the green band, then go all out for the last 120 m"},{k:"tug",n:"Tug of war",ic:"🪢",d:"The whole camp pulls together · tap Pull fast, then hit Heave! when the needle is in the green"},{k:"relay",n:"4×100 relay",ic:"🏅",d:"The camp's four fastest run 100 m each · Mash to run, then tap the track in time at the hand-over box"}];
 function sportsDue(G){return !G.ended&&G.week>=SPORTS_WK&&G.week<=SPORTS_WK+4&&!(G.sports||{})[G.season||1]&&roster(G).length>=1;}
-function sportsDayYear(done){if(!sportsDue(G)){done();return;}SPORTS.open(done);}
+function sportsDayYear(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */if(!sportsDue(G)){done();return;}SPORTS.open(done);}
 /* v1.91.195 the four colours each send real runners: Golden Tiger's fighters (the fastest of them), the district school's teachers, the sub-district office;
    the teachers and the office get a little quicker every year, Golden Tiger is as quick as its fighters are */
 function spSquad(k){const y=G.season||1,T=RACE_TEAMS[k];
@@ -19277,7 +19278,7 @@ if(typeof QS_Q!=="undefined"&&Array.isArray(QS_Q)&&QS_Q.length>=3){QS_Q[1].push(
 const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"Logging… no. Baiyok's hands are shaking too much to write. Manager, please remember this for her.",kati:"Grandpa… I made it up here! Manager! We did it!",
  mali:"Mom must be watching the stream! Mom~ Mali's a champion~!",
  rin:"Everything went according to plan… except the tears. Those weren't in the plan.",
- ploy:"This belt is heavier than I thought. …I'm giving it to all of Sirichai Camp.",
+ ploy:"This belt is heavier than I thought… I'm giving it to everyone who stood beside me this year.",
  fah:"See?! Fah told you Fah's the strongest! …Manager, don't look at Fah's face right now!"};
 const WMT_PARADE={pailin:"I haven't ridden in the back of a pickup since I was fifteen. I'd forgotten how good this wind feels.",prod_B:"People are waving on both sides of the road. Baiyok can't count them fast enough… She'll skip counting today.",kati:"When I was little I rode in the back of this pickup to temple-fair fights. Today I'm riding home with a belt…",
  mali:"Mali's arm is tired from waving~ Who handed me more khanom khrok?!",
@@ -19291,15 +19292,15 @@ function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];con
   times=(G.honors||[]).filter(h=>h.kind==="province"&&h.id===c).length;
   const cgOf=id=>`cg_champ_${id}`,hasCG=id=>["kati","mali","rin","ploy","fah","pailin","prod_B"].includes(id);
   const out=[{inject:G=>{try{AU.startMusic("parade");}catch(e){}G.champCG=G.champCG||{};ids.forEach(id=>{if(hasCG(id))G.champCG[id]=G.season||1;});return [];}},
-   {n:"nar",bg:"market_morning",t:times>1?"Next morning, the pickup parade rolls into the tambon again. This year the villagers had their banners and garlands ready since last night.":"Next morning, Uncle Wang rides his motorbike taxi ahead of a pickup truck with loudspeakers, covered in marigolds from bumper to bumper. Auntie Taew waves her pha khao ma from outside the som tam stall."},
+   G.casual?{n:"nar",bg:"market_morning",t:`Next morning, the neighbourhood around ${G.casual.camp||"Camp"} puts a loudspeaker pickup together, covered in marigolds, and comes to collect you at the camp. Kru Daeng sits in the back, looking like he didn't want to come but won't get off.`}:{n:"nar",bg:"market_morning",t:times>1?"Next morning, the pickup parade rolls into the tambon again. This year the villagers had their banners and garlands ready since last night.":"Next morning, Uncle Wang rides his motorbike taxi ahead of a pickup truck with loudspeakers, covered in marigolds from bumper to bumper. Auntie Taew waves her pha khao ma from outside the som tam stall."},
    {n:"nar",bg:"temple",t:"The parade turns into the temple grounds. A klong yao drum troupe picks up the beat, tum, tum, ting. The whole tambon lines both sides, and so many people hang garlands on her that you can barely see her face."}];
   ids.forEach((id,k)=>{const cg=hasCG(id)?cgOf(id):null,st=x=>cg?{...x,cg}:x;
    out.push(st({n:id,f:"happy",l:"fight",t:WMT_RING[id]||(k?"Two divisions, two belts, one camp!":"Thank you all for believing in me! This belt belongs to Sirichai Camp!")}),
     st({n:id,f:"flustered",l:"fight",t:WMT_PARADE[id]||"I never thought this many people in the village would come out to wait for us…"}));});
   out.push({n:"coach",t:times>1?"You can cry, but wave to everyone first… and maybe cry a bit less than last year.":"No crying yet. Wave to every last one of them first, then you can go cry behind the chapel."},
-   {n:"nar",bg:"camp",t:"The parade stops at the Sirichai sign. The belt goes up in the hall of honor, and everyone squeezes in for a group photo in front of the practice ring."},
+   G.casual?{n:"nar",bg:typeof qcKey==="function"?qcKey(G):"camp",t:`The parade pulls back up in front of ${G.casual.camp||"Camp"} Everyone squeezes in for a group photo. You stand at the edge, where hired trainers usually stand… but ${G.F[c].name} pulls you into the middle of the photo`}:{n:"nar",bg:"camp",t:"The parade stops at the Sirichai sign. The belt goes up in the hall of honor, and everyone squeezes in for a group photo in front of the practice ring."},
    {inject:()=>{try{if(typeof UI!=="undefined"&&UI){UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};UI.ccard.theme="gold";UI.ccard.lineup=1;}}catch(e){}try{AU.startMusic("hub");}catch(e){}return [];}},
-   {n:"nar",t:"📸 The parade picture is now in the Hall of Fame · Tap 📸 on the camp screen to save a \"Champion Gold\" camp card to show your friends"});
+   {n:"nar",t:G.casual?"📸 The champion's parade picture is now in the Hall of Fame":"📸 The parade picture is now in the Hall of Fame · Tap 📸 on the camp screen to save a \"Champion Gold\" camp card to show your friends"});
   return out;}
 
 /* ---- Grandpa Chai took in girls when no camp would ---- */
@@ -19358,16 +19359,16 @@ function casualSetup(G,pick){casEnsure(G);const rng=mulberry32((G.seed^0x5bd1e99
   return G;}
 
 /* ---- scenes ---- */
-const CAS_INTRO={pailin:"At Vector everything is a number. This year I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has logged it: one new manager, one year, one belt as the goal… Pleased to work with you.",kati:"This year I'll show Grandpa this camp isn't dead. I'm in your hands, Manager!",
- mali:"Mali's from Chaiya, and she wants to send money home to Mom too~ One belt this year, please!",
- rin:"I've done the maths. One year is enough for the provincial title if the Manager follows my schedule. …Kidding. We'll plan it together.",
- ploy:"I've fought for a big camp before. This year I want to see how far a small one can take me.",
- fah:"Bit of a small camp… but fine! This year Fah will make the whole province know it!"};
+const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has written the goal in her notebook: one new manager, one year, one belt… Pleased to work with you.",kati:"This year I'll show Grandpa this camp isn't dead. I'm in your hands, Manager!",
+ mali:"Mali's from Chaiya — this seaside camp isn't far from home~ This year I want prize money for Grandma's treatment. One belt, please!",
+ rin:"I put our chance of the title this year at 31%… not high. But with your help, Manager, that number should move.",
+ ploy:"This camp is the school gym where my father teaches PE. He's timed me since I was small. This year I want him to stop the stopwatch on a win, just once.",
+ fah:"The camp's a shophouse next to Grandma's place. A bit small… but that's fine! This year Fah will make all of Chiang Mai know this camp!"};
 const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I've started closing them unread.",prod_B:"Halfway. Baiyok has counted the punches trained: twelve thousand three hundred and ten.",kati:"Halfway there! My legs can still take it, and my heart can take even more!",
- mali:"Half a year already~? Mali hasn't even tried khanom khrok from every stall in the village yet.",
- rin:"We're two weeks behind plan. …But the muscle came faster than planned, so call it even.",
- ploy:"Halfway. I'm starting to like this camp. …Don't tell anyone.",
- fah:"Half a year! In the second half, Fah won't lose to anyone!"};
+ mali:"Half a year already~ Mali has sent every baht from her fights to Grandma.",
+ rin:"We're two weeks behind plan… but my 31% has gone up. Let's call it even.",
+ ploy:"Halfway. Dad writes my training times in the same notebook he used when I was fifteen… don't tell him I peeked.",
+ fah:"Half a year! Grandma calls about every fight. In the second half, Fah won't let her hear the word “lost” again!"};
 const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Logged: provincial title, one belt… Baiyok has no field for recording how this feels.",kati:"Just one year… Grandpa, the Manager and I did it!",
  mali:"Mom~ Mali won the belt! Half the prize goes home, the other half buys khanom khrok for the whole camp~",
  rin:"I'm keeping this whole year's stats in one notebook. …The first page says 'Manager'.",
@@ -19386,7 +19387,8 @@ function casualIntroSteps(G){const p=casPick(G);return [
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
  {n:"coach",t:"One fighter this year, and our job is to train her. Each week, pick one training menu: weapons on the left; body, fight prep and rest on the right."},
  {n:"coach",t:"Watch the fatigue bar. Past seventy she risks injury. Train hard, but know when to rest."},
- {n:"coach",t:"Take fights on the Fights page. There are four checkpoints this year, at the top of the Train page. Miss one and our job ends right there. The last one is the provincial title in week 49."},
+ {n:"coach",t:"We don't own this camp. The camp books her fights, about one every three weeks. You'll see the next one on the Train page — time training and rest around it."},
+ {n:"coach",t:"There are four checkpoints this year, at the top of the Train page. Miss one and our job ends right there. The last is the provincial title in week 49."},
  {n:"coach",t:(G.casual.rivals||[]).length?`The rivals to watch in your division are ${(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`).join(" and ")}`:"This year's rivals are no joke. Train hard."},
  {n:p,f:"flustered",l:"train",t:"…Then let's start training!"}];}
 function casualMidSteps(G){const p=casPick(G),cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;return [
@@ -19478,7 +19480,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualpick:d=>{const k=CASUAL_IDS.indexOf(d.v);if(k===qpIdx())return;UI.casIdx=k;UI.casPop=true;try{AU.sfx("ui");}catch(e){}render();},casualno:()=>{UI.casAsk=null;render();},
  casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(quLocked(pick)){toast(QU_RULE[pick].hint);return;}if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
   const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"Ton":"Dao");
-  G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);
+  G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);qAutoBook(G);
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
   playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
  casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}
@@ -19497,7 +19499,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   if(f.injury)return "She's injured. Let her heal first — pushing now only makes it worse.";
   if(f.fatigue>=65)return "She's worn out. Rest this week or she'll get hurt.";
   if(wk<=1)return "The fight is close. Fight prep: lighter load, drill the plan.";
-  if(!nb&&G.offers.some(o=>o.a===f.id))return "There's a fight offer waiting. Check the Fights page — no fights, no ranking.";
+  if(nb&&wk>=2&&wk<=3)return `${wk} weeks until she fights ${(G.F[nb.b]||{}).name||"Opponent"}. Plan it well: one more hard week, then fight prep.`;
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"She's fairly tired. Light training is fine this week.":`Her strength is ${({punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"})[top]}. Sharpen that first, then fill the gaps.`;}
 function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
@@ -19514,7 +19516,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    </div>
    <div class="qh-row">${cur==="rest"||f.injury?"":`<div class="qh-int seg" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(qhTip(G,f))}</p></div>
-   <button class="qh-fight" data-act="tab" data-v="fights">${nb?`<span>Next fight · Week ${nb.week}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}</b>`:offers?`<span>Fight offers</span><b>${offers} offers · Pick one ▸</b>`:`<span>No fight yet</span><b>See Fights ▸</b>`}</button>
+   <div class="qh-fight">${nb?`<span>Next fight · Week ${nb.week}${nb.week===G.week?" (this week!)":` (back in ${nb.week-G.week} wk)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b>`+`<button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">Fight plan: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>Injured</span><b>The camp has pulled her out of her fights</b>`:`<span>Next fight</span><b>The camp is finding her an opponent</b>`}</div>
    <div class="qh-stats">${stats}</div>
    <button class="qh-prof" data-act="fighter" data-id="${f.id}" data-v="over">Full fighter profile ▸</button>
   </div>`;}
@@ -19560,6 +19562,20 @@ function quUnlocked(){let U={};try{U=JSON.parse(localStorage.getItem(QU_KEY)||"{
     if(ch)try{localStorage.setItem(QU_KEY,JSON.stringify(U));}catch(e){}}
   return U;}
 const quLocked=id=>!!QU_RULE[id]&&!quUnlocked()[id];
+
+/* ---- v1.91.373 (Man): in Quick Mode you're a hired trainer, not the camp owner — the camp books her fights itself,
+   about every three weeks, from the offers it gets. You see the next one on the training screen and plan training and rest
+   around it. If she's injured, the camp pulls her out of booked (non-tournament) fights. Fight-night tactics are still yours. ---- */
+const QAB_GAP=3;
+const TIER_NAME_Q=t=>({local:"Subdistrict round",district:"District round",semi:"Semi-final",final:"Provincial final"})[t]||"";
+function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f=G.F[p];if(!f)return null;
+  if(f.injury){const out=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>=G.week);if(out.length){G.bookings=G.bookings.filter(b=>!out.includes(b));G.casual.pulled=(G.casual.pulled||0)+out.length;G.casual.lastAuto={wd:true,week:G.week};}return null;}
+  if((G.bookings||[]).some(b=>b.a===p&&b.week>=G.week))return null;
+  const last=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0));
+  const want=Math.max(G.week+1,last?last+QAB_GAP:G.week+1);
+  const O=(G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1).sort((x,y)=>Math.abs(x.week-want)-Math.abs(y.week-want)||(y.win||0)-(x.win||0));
+  for(const o of O){const r=acceptOffer(G,o.id);if(r&&r.ok){G.casual.lastAuto={week:o.week,b:o.b,at:G.week};return o;}}
+  return null;}
 
 /* v1.91.372 (Man, 8 Dec): Quick Mode, complete — every run now ends in itself.
    · Each fighter has four endings of her own (champion / lost the final / out earlier / missed a checkpoint) that close the story her camp opened.
@@ -19725,7 +19741,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth";
   const H=G.casual?qHallAdd(G,key,w,l):{rec:{g:"G",st:1},fresh:[]},g=H.rec.g;
-  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · grade ${g}`;
+  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · Grade ${g}`;
   const E=(QEND[p]||QEND.kati)[champ?"champion":miss?"missed":fin?"final":"lose"]||[];
   return {key,title,grade:g,steps:[
    {n:"nar",bg:qcKey(G),t:`${casName(G,p)} and ${G.casual.camp||"Sirichai Camp"}: fought ${w+l} fights, won ${w} lost ${l}`},
@@ -19751,7 +19767,8 @@ const QRES_T={champion:"Champion",final:"Runner-up",semi:"Semi-final",growth:"Ou
 function qhallHTML(){const H=qHall(),T=qTitlesOf(H),byP={};for(const r of H){const b=byP[r.p]=byP[r.p]||{n:0,best:null,champ:0};b.n++;if(r.res==="champion")b.champ++;if(!b.best||QG_CUT.findIndex(x=>x[0]===r.g)<QG_CUT.findIndex(x=>x[0]===b.best))b.best=r.g;}
   const all7=new Set(H.filter(r=>r.res==="champion").map(r=>r.p)).size>=7;
   return `<div class="qhl"><h2>Quick Mode Hall of Fame</h2>
-   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<div class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} runs · best ${b.best}`:"Not trained yet"}</small>${b&&b.champ?`<i class="qhl-belt" title="Champion ${b.champ} times">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</div>`;}).join("")}</div>
+   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<${b&&b.champ?`button data-act="qcg" data-v="${id}" aria-label="See her parade picture"`:"div"} class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} runs · best ${b.best}`:"Not trained yet"}</small>${b&&b.champ?`<i class="qhl-belt" title="Champion ${b.champ} times">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</${b&&b.champ?"button":"div"}>`;}).join("")}</div>
+   <p class="meta">Tap a face with a trophy to see her parade picture</p>
    <h3>Titles ${T.length}/${QTITLES.length}</h3>
    <div class="qhl-titles">${QTITLES.map(x=>`<div class="qhl-t ${T.includes(x.id)?"on":""}"><b>${T.includes(x.id)?"🏅 ":"🔒 "}${x.t}</b><small>${x.d}</small></div>`).join("")}</div>
    ${all7?`<button class="btn gold qhl-sp" data-act="qall7">✨ Special scene: Seven Belts ▸</button>`:`<p class="meta">Win the title with all 7 fighters to open a special scene</p>`}
@@ -19777,7 +19794,9 @@ if(typeof ACT!=="undefined"){const _go=ACT.casualgo;Object.assign(ACT,{
  qmgo:d=>{const pick=UI.modal&&UI.modal.pick;if(!pick)return;if(d.v!=="1")UI.qMentorSel=[];const sel=UI.qMentorSel;ACT.casualgo({v:pick,mOk:1});},
  qhall:()=>{UI.modal={type:"qhall"};render();},
  qhallback:()=>{UI.modal={type:"casual"};render();},
+ qcg:d=>{UI.modal={type:"qcg",id:d.v};render();},
  qall7:()=>{const tmp=!G;if(tmp){G=newGame({seed:7});G.__tmp=1;}UI.modal=null;UI.title=null;try{AU.startMusic("parade");}catch(e){}playScene(qAll7Steps(),()=>{try{AU.startMusic("title");}catch(e){}if(G&&G.__tmp)G=null;UI.title="menu";UI.modal={type:"qhall"};render();},{bg:"fair_fest",look:"casual",parade:true});}});}
+function qcgHTML(){const id=UI.modal.id;return `<div class="cdfull" data-act="qhall"><img src="${ASSET}cg_champ_${id}.webp" alt=""><p class="meta center">${esc(qpName(id))} · Provincial champion · Tap to go back</p></div>`;}
 
 /* v1.91.324 (Man: the tour was too much reading — "ring the button and let the player press it"; lock the rest of the screen while a button is ringed; teach the first fight too)
    Guided first weeks for a brand-new camp (G.gt). Each step is worked out from the game state, so it can never get out of step:

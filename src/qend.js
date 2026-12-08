@@ -188,7 +188,8 @@ const QRES_T={champion:"แชมป์",final:"รองแชมป์",semi:"
 function qhallHTML(){const H=qHall(),T=qTitlesOf(H),byP={};for(const r of H){const b=byP[r.p]=byP[r.p]||{n:0,best:null,champ:0};b.n++;if(r.res==="champion")b.champ++;if(!b.best||QG_CUT.findIndex(x=>x[0]===r.g)<QG_CUT.findIndex(x=>x[0]===b.best))b.best=r.g;}
   const all7=new Set(H.filter(r=>r.res==="champion").map(r=>r.p)).size>=7;
   return `<div class="qhl"><h2>หอเกียรติยศ Quick Mode</h2>
-   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<div class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} รอบ · ดีสุด ${b.best}`:"ยังไม่เคยปั้น"}</small>${b&&b.champ?`<i class="qhl-belt" title="แชมป์ ${b.champ} ครั้ง">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</div>`;}).join("")}</div>
+   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<${b&&b.champ?`button data-act="qcg" data-v="${id}" aria-label="ดูภาพฉลองแชมป์"`:"div"} class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} รอบ · ดีสุด ${b.best}`:"ยังไม่เคยปั้น"}</small>${b&&b.champ?`<i class="qhl-belt" title="แชมป์ ${b.champ} ครั้ง">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</${b&&b.champ?"button":"div"}>`;}).join("")}</div>
+   <p class="meta">แตะรูปที่มีถ้วยเพื่อดูภาพฉลองแชมป์</p>
    <h3>ตำแหน่ง ${T.length}/${QTITLES.length}</h3>
    <div class="qhl-titles">${QTITLES.map(x=>`<div class="qhl-t ${T.includes(x.id)?"on":""}"><b>${T.includes(x.id)?"🏅 ":"🔒 "}${x.t}</b><small>${x.d}</small></div>`).join("")}</div>
    ${all7?`<button class="btn gold qhl-sp" data-act="qall7">✨ ฉากพิเศษ: เจ็ดเข็มขัด ▸</button>`:`<p class="meta">ได้แชมป์ครบทั้ง 7 คน จะเปิดฉากพิเศษ</p>`}
@@ -214,4 +215,6 @@ if(typeof ACT!=="undefined"){const _go=ACT.casualgo;Object.assign(ACT,{
  qmgo:d=>{const pick=UI.modal&&UI.modal.pick;if(!pick)return;if(d.v!=="1")UI.qMentorSel=[];const sel=UI.qMentorSel;ACT.casualgo({v:pick,mOk:1});},
  qhall:()=>{UI.modal={type:"qhall"};render();},
  qhallback:()=>{UI.modal={type:"casual"};render();},
+ qcg:d=>{UI.modal={type:"qcg",id:d.v};render();},
  qall7:()=>{const tmp=!G;if(tmp){G=newGame({seed:7});G.__tmp=1;}UI.modal=null;UI.title=null;try{AU.startMusic("parade");}catch(e){}playScene(qAll7Steps(),()=>{try{AU.startMusic("title");}catch(e){}if(G&&G.__tmp)G=null;UI.title="menu";UI.modal={type:"qhall"};render();},{bg:"fair_fest",look:"casual",parade:true});}});}
+function qcgHTML(){const id=UI.modal.id;return `<div class="cdfull" data-act="qhall"><img src="${ASSET}cg_champ_${id}.webp" alt=""><p class="meta center">${esc(qpName(id))} · แชมป์จังหวัด · แตะเพื่อกลับ</p></div>`;}

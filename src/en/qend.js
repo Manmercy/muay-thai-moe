@@ -162,7 +162,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth";
   const H=G.casual?qHallAdd(G,key,w,l):{rec:{g:"G",st:1},fresh:[]},g=H.rec.g;
-  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · grade ${g}`;
+  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · Grade ${g}`;
   const E=(QEND[p]||QEND.kati)[champ?"champion":miss?"missed":fin?"final":"lose"]||[];
   return {key,title,grade:g,steps:[
    {n:"nar",bg:qcKey(G),t:`${casName(G,p)} and ${G.casual.camp||"Sirichai Camp"}: fought ${w+l} fights, won ${w} lost ${l}`},
@@ -188,7 +188,8 @@ const QRES_T={champion:"Champion",final:"Runner-up",semi:"Semi-final",growth:"Ou
 function qhallHTML(){const H=qHall(),T=qTitlesOf(H),byP={};for(const r of H){const b=byP[r.p]=byP[r.p]||{n:0,best:null,champ:0};b.n++;if(r.res==="champion")b.champ++;if(!b.best||QG_CUT.findIndex(x=>x[0]===r.g)<QG_CUT.findIndex(x=>x[0]===b.best))b.best=r.g;}
   const all7=new Set(H.filter(r=>r.res==="champion").map(r=>r.p)).size>=7;
   return `<div class="qhl"><h2>Quick Mode Hall of Fame</h2>
-   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<div class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} runs · best ${b.best}`:"Not trained yet"}</small>${b&&b.champ?`<i class="qhl-belt" title="Champion ${b.champ} times">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</div>`;}).join("")}</div>
+   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<${b&&b.champ?`button data-act="qcg" data-v="${id}" aria-label="See her parade picture"`:"div"} class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} runs · best ${b.best}`:"Not trained yet"}</small>${b&&b.champ?`<i class="qhl-belt" title="Champion ${b.champ} times">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</${b&&b.champ?"button":"div"}>`;}).join("")}</div>
+   <p class="meta">Tap a face with a trophy to see her parade picture</p>
    <h3>Titles ${T.length}/${QTITLES.length}</h3>
    <div class="qhl-titles">${QTITLES.map(x=>`<div class="qhl-t ${T.includes(x.id)?"on":""}"><b>${T.includes(x.id)?"🏅 ":"🔒 "}${x.t}</b><small>${x.d}</small></div>`).join("")}</div>
    ${all7?`<button class="btn gold qhl-sp" data-act="qall7">✨ Special scene: Seven Belts ▸</button>`:`<p class="meta">Win the title with all 7 fighters to open a special scene</p>`}
@@ -214,4 +215,6 @@ if(typeof ACT!=="undefined"){const _go=ACT.casualgo;Object.assign(ACT,{
  qmgo:d=>{const pick=UI.modal&&UI.modal.pick;if(!pick)return;if(d.v!=="1")UI.qMentorSel=[];const sel=UI.qMentorSel;ACT.casualgo({v:pick,mOk:1});},
  qhall:()=>{UI.modal={type:"qhall"};render();},
  qhallback:()=>{UI.modal={type:"casual"};render();},
+ qcg:d=>{UI.modal={type:"qcg",id:d.v};render();},
  qall7:()=>{const tmp=!G;if(tmp){G=newGame({seed:7});G.__tmp=1;}UI.modal=null;UI.title=null;try{AU.startMusic("parade");}catch(e){}playScene(qAll7Steps(),()=>{try{AU.startMusic("title");}catch(e){}if(G&&G.__tmp)G=null;UI.title="menu";UI.modal={type:"qhall"};render();},{bg:"fair_fest",look:"casual",parade:true});}});}
+function qcgHTML(){const id=UI.modal.id;return `<div class="cdfull" data-act="qhall"><img src="${ASSET}cg_champ_${id}.webp" alt=""><p class="meta center">${esc(qpName(id))} · Provincial champion · Tap to go back</p></div>`;}

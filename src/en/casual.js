@@ -36,16 +36,16 @@ function casualSetup(G,pick){casEnsure(G);const rng=mulberry32((G.seed^0x5bd1e99
   return G;}
 
 /* ---- scenes ---- */
-const CAS_INTRO={pailin:"At Vector everything is a number. This year I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has logged it: one new manager, one year, one belt as the goal… Pleased to work with you.",kati:"This year I'll show Grandpa this camp isn't dead. I'm in your hands, Manager!",
- mali:"Mali's from Chaiya, and she wants to send money home to Mom too~ One belt this year, please!",
- rin:"I've done the maths. One year is enough for the provincial title if the Manager follows my schedule. …Kidding. We'll plan it together.",
- ploy:"I've fought for a big camp before. This year I want to see how far a small one can take me.",
- fah:"Bit of a small camp… but fine! This year Fah will make the whole province know it!"};
+const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has written the goal in her notebook: one new manager, one year, one belt… Pleased to work with you.",kati:"This year I'll show Grandpa this camp isn't dead. I'm in your hands, Manager!",
+ mali:"Mali's from Chaiya — this seaside camp isn't far from home~ This year I want prize money for Grandma's treatment. One belt, please!",
+ rin:"I put our chance of the title this year at 31%… not high. But with your help, Manager, that number should move.",
+ ploy:"This camp is the school gym where my father teaches PE. He's timed me since I was small. This year I want him to stop the stopwatch on a win, just once.",
+ fah:"The camp's a shophouse next to Grandma's place. A bit small… but that's fine! This year Fah will make all of Chiang Mai know this camp!"};
 const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I've started closing them unread.",prod_B:"Halfway. Baiyok has counted the punches trained: twelve thousand three hundred and ten.",kati:"Halfway there! My legs can still take it, and my heart can take even more!",
- mali:"Half a year already~? Mali hasn't even tried khanom khrok from every stall in the village yet.",
- rin:"We're two weeks behind plan. …But the muscle came faster than planned, so call it even.",
- ploy:"Halfway. I'm starting to like this camp. …Don't tell anyone.",
- fah:"Half a year! In the second half, Fah won't lose to anyone!"};
+ mali:"Half a year already~ Mali has sent every baht from her fights to Grandma.",
+ rin:"We're two weeks behind plan… but my 31% has gone up. Let's call it even.",
+ ploy:"Halfway. Dad writes my training times in the same notebook he used when I was fifteen… don't tell him I peeked.",
+ fah:"Half a year! Grandma calls about every fight. In the second half, Fah won't let her hear the word “lost” again!"};
 const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Logged: provincial title, one belt… Baiyok has no field for recording how this feels.",kati:"Just one year… Grandpa, the Manager and I did it!",
  mali:"Mom~ Mali won the belt! Half the prize goes home, the other half buys khanom khrok for the whole camp~",
  rin:"I'm keeping this whole year's stats in one notebook. …The first page says 'Manager'.",
@@ -64,7 +64,8 @@ function casualIntroSteps(G){const p=casPick(G);return [
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
  {n:"coach",t:"One fighter this year, and our job is to train her. Each week, pick one training menu: weapons on the left; body, fight prep and rest on the right."},
  {n:"coach",t:"Watch the fatigue bar. Past seventy she risks injury. Train hard, but know when to rest."},
- {n:"coach",t:"Take fights on the Fights page. There are four checkpoints this year, at the top of the Train page. Miss one and our job ends right there. The last one is the provincial title in week 49."},
+ {n:"coach",t:"We don't own this camp. The camp books her fights, about one every three weeks. You'll see the next one on the Train page — time training and rest around it."},
+ {n:"coach",t:"There are four checkpoints this year, at the top of the Train page. Miss one and our job ends right there. The last is the provincial title in week 49."},
  {n:"coach",t:(G.casual.rivals||[]).length?`The rivals to watch in your division are ${(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`).join(" and ")}`:"This year's rivals are no joke. Train hard."},
  {n:p,f:"flustered",l:"train",t:"…Then let's start training!"}];}
 function casualMidSteps(G){const p=casPick(G),cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;return [
@@ -156,7 +157,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualpick:d=>{const k=CASUAL_IDS.indexOf(d.v);if(k===qpIdx())return;UI.casIdx=k;UI.casPop=true;try{AU.sfx("ui");}catch(e){}render();},casualno:()=>{UI.casAsk=null;render();},
  casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(quLocked(pick)){toast(QU_RULE[pick].hint);return;}if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
   const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"Ton":"Dao");
-  G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);
+  G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);qAutoBook(G);
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
   playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
  casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}
@@ -175,7 +176,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   if(f.injury)return "She's injured. Let her heal first — pushing now only makes it worse.";
   if(f.fatigue>=65)return "She's worn out. Rest this week or she'll get hurt.";
   if(wk<=1)return "The fight is close. Fight prep: lighter load, drill the plan.";
-  if(!nb&&G.offers.some(o=>o.a===f.id))return "There's a fight offer waiting. Check the Fights page — no fights, no ranking.";
+  if(nb&&wk>=2&&wk<=3)return `${wk} weeks until she fights ${(G.F[nb.b]||{}).name||"Opponent"}. Plan it well: one more hard week, then fight prep.`;
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"She's fairly tired. Light training is fine this week.":`Her strength is ${({punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"})[top]}. Sharpen that first, then fill the gaps.`;}
 function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
@@ -192,7 +193,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    </div>
    <div class="qh-row">${cur==="rest"||f.injury?"":`<div class="qh-int seg" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(qhTip(G,f))}</p></div>
-   <button class="qh-fight" data-act="tab" data-v="fights">${nb?`<span>Next fight · Week ${nb.week}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}</b>`:offers?`<span>Fight offers</span><b>${offers} offers · Pick one ▸</b>`:`<span>No fight yet</span><b>See Fights ▸</b>`}</button>
+   <div class="qh-fight">${nb?`<span>Next fight · Week ${nb.week}${nb.week===G.week?" (this week!)":` (back in ${nb.week-G.week} wk)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b>`+`<button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">Fight plan: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>Injured</span><b>The camp has pulled her out of her fights</b>`:`<span>Next fight</span><b>The camp is finding her an opponent</b>`}</div>
    <div class="qh-stats">${stats}</div>
    <button class="qh-prof" data-act="fighter" data-id="${f.id}" data-v="over">Full fighter profile ▸</button>
   </div>`;}
@@ -238,3 +239,17 @@ function quUnlocked(){let U={};try{U=JSON.parse(localStorage.getItem(QU_KEY)||"{
     if(ch)try{localStorage.setItem(QU_KEY,JSON.stringify(U));}catch(e){}}
   return U;}
 const quLocked=id=>!!QU_RULE[id]&&!quUnlocked()[id];
+
+/* ---- v1.91.373 (Man): in Quick Mode you're a hired trainer, not the camp owner — the camp books her fights itself,
+   about every three weeks, from the offers it gets. You see the next one on the training screen and plan training and rest
+   around it. If she's injured, the camp pulls her out of booked (non-tournament) fights. Fight-night tactics are still yours. ---- */
+const QAB_GAP=3;
+const TIER_NAME_Q=t=>({local:"Subdistrict round",district:"District round",semi:"Semi-final",final:"Provincial final"})[t]||"";
+function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f=G.F[p];if(!f)return null;
+  if(f.injury){const out=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>=G.week);if(out.length){G.bookings=G.bookings.filter(b=>!out.includes(b));G.casual.pulled=(G.casual.pulled||0)+out.length;G.casual.lastAuto={wd:true,week:G.week};}return null;}
+  if((G.bookings||[]).some(b=>b.a===p&&b.week>=G.week))return null;
+  const last=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0));
+  const want=Math.max(G.week+1,last?last+QAB_GAP:G.week+1);
+  const O=(G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1).sort((x,y)=>Math.abs(x.week-want)-Math.abs(y.week-want)||(y.win||0)-(x.win||0));
+  for(const o of O){const r=acceptOffer(G,o.id);if(r&&r.ok){G.casual.lastAuto={week:o.week,b:o.b,at:G.week};return o;}}
+  return null;}

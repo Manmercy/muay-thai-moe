@@ -33,7 +33,7 @@ if(typeof QS_Q!=="undefined"&&Array.isArray(QS_Q)&&QS_Q.length>=3){QS_Q[1].push(
 const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"Logging… no. Baiyok's hands are shaking too much to write. Manager, please remember this for her.",kati:"Grandpa… I made it up here! Manager! We did it!",
  mali:"Mom must be watching the stream! Mom~ Mali's a champion~!",
  rin:"Everything went according to plan… except the tears. Those weren't in the plan.",
- ploy:"This belt is heavier than I thought. …I'm giving it to all of Sirichai Camp.",
+ ploy:"This belt is heavier than I thought… I'm giving it to everyone who stood beside me this year.",
  fah:"See?! Fah told you Fah's the strongest! …Manager, don't look at Fah's face right now!"};
 const WMT_PARADE={pailin:"I haven't ridden in the back of a pickup since I was fifteen. I'd forgotten how good this wind feels.",prod_B:"People are waving on both sides of the road. Baiyok can't count them fast enough… She'll skip counting today.",kati:"When I was little I rode in the back of this pickup to temple-fair fights. Today I'm riding home with a belt…",
  mali:"Mali's arm is tired from waving~ Who handed me more khanom khrok?!",
@@ -47,15 +47,15 @@ function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];con
   times=(G.honors||[]).filter(h=>h.kind==="province"&&h.id===c).length;
   const cgOf=id=>`cg_champ_${id}`,hasCG=id=>["kati","mali","rin","ploy","fah","pailin","prod_B"].includes(id);
   const out=[{inject:G=>{try{AU.startMusic("parade");}catch(e){}G.champCG=G.champCG||{};ids.forEach(id=>{if(hasCG(id))G.champCG[id]=G.season||1;});return [];}},
-   {n:"nar",bg:"market_morning",t:times>1?"Next morning, the pickup parade rolls into the tambon again. This year the villagers had their banners and garlands ready since last night.":"Next morning, Uncle Wang rides his motorbike taxi ahead of a pickup truck with loudspeakers, covered in marigolds from bumper to bumper. Auntie Taew waves her pha khao ma from outside the som tam stall."},
+   G.casual?{n:"nar",bg:"market_morning",t:`Next morning, the neighbourhood around ${G.casual.camp||"Camp"} puts a loudspeaker pickup together, covered in marigolds, and comes to collect you at the camp. Kru Daeng sits in the back, looking like he didn't want to come but won't get off.`}:{n:"nar",bg:"market_morning",t:times>1?"Next morning, the pickup parade rolls into the tambon again. This year the villagers had their banners and garlands ready since last night.":"Next morning, Uncle Wang rides his motorbike taxi ahead of a pickup truck with loudspeakers, covered in marigolds from bumper to bumper. Auntie Taew waves her pha khao ma from outside the som tam stall."},
    {n:"nar",bg:"temple",t:"The parade turns into the temple grounds. A klong yao drum troupe picks up the beat, tum, tum, ting. The whole tambon lines both sides, and so many people hang garlands on her that you can barely see her face."}];
   ids.forEach((id,k)=>{const cg=hasCG(id)?cgOf(id):null,st=x=>cg?{...x,cg}:x;
    out.push(st({n:id,f:"happy",l:"fight",t:WMT_RING[id]||(k?"Two divisions, two belts, one camp!":"Thank you all for believing in me! This belt belongs to Sirichai Camp!")}),
     st({n:id,f:"flustered",l:"fight",t:WMT_PARADE[id]||"I never thought this many people in the village would come out to wait for us…"}));});
   out.push({n:"coach",t:times>1?"You can cry, but wave to everyone first… and maybe cry a bit less than last year.":"No crying yet. Wave to every last one of them first, then you can go cry behind the chapel."},
-   {n:"nar",bg:"camp",t:"The parade stops at the Sirichai sign. The belt goes up in the hall of honor, and everyone squeezes in for a group photo in front of the practice ring."},
+   G.casual?{n:"nar",bg:typeof qcKey==="function"?qcKey(G):"camp",t:`The parade pulls back up in front of ${G.casual.camp||"Camp"} Everyone squeezes in for a group photo. You stand at the edge, where hired trainers usually stand… but ${G.F[c].name} pulls you into the middle of the photo`}:{n:"nar",bg:"camp",t:"The parade stops at the Sirichai sign. The belt goes up in the hall of honor, and everyone squeezes in for a group photo in front of the practice ring."},
    {inject:()=>{try{if(typeof UI!=="undefined"&&UI){UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};UI.ccard.theme="gold";UI.ccard.lineup=1;}}catch(e){}try{AU.startMusic("hub");}catch(e){}return [];}},
-   {n:"nar",t:"📸 The parade picture is now in the Hall of Fame · Tap 📸 on the camp screen to save a \"Champion Gold\" camp card to show your friends"});
+   {n:"nar",t:G.casual?"📸 The champion's parade picture is now in the Hall of Fame":"📸 The parade picture is now in the Hall of Fame · Tap 📸 on the camp screen to save a \"Champion Gold\" camp card to show your friends"});
   return out;}
 
 /* ---- Grandpa Chai took in girls when no camp would ---- */
