@@ -473,6 +473,8 @@ const PRESETS={
   prep:{name:"Fight prep",w:{iq:.4,comp:.4},load:.7,desc:"Lighter load, game-plan drills (+readiness for next fight)"},
   rest:{name:"Recovery",w:{},load:0,desc:"Faster fatigue recovery, better morale"},
 };
+/* v1.91.384: Quick Mode is one year with one fighter — training pays off faster so the player's choices show in the results (tuned by bot runs, see pending-report) */
+var QUICK_GROW=1.85;
 const INTENSITY={light:{name:"Light",g:.6,l:.6},normal:{name:"Normal",g:1,l:1},heavy:{name:"Hard",g:1.4,l:1.5}};
 /* v1.91.238 (Man): heavy every week stopped meaning anything once recovery rooms cancel the fatigue.
    Heavy 3 weeks in a row = the body goes stale (gains x0.8); a light / rest week before a fight = peak form on fight night */
@@ -523,7 +525,7 @@ function trainWeek(G,f,rng){
   for(const [k,w] of Object.entries(p.w)){
     // v1.18: training your own style's core weapons fights diminishing returns less (style mastery path)
     const dim=1-Math.pow(f.a[k]/(f.potential+(core.includes(k)?CK:1.5)),2.2);
-    const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1)*(stale?HEAVY_STALE:1)*(typeof careTrainMul==="function"?careTrainMul(f):1)*(f.camp==="player"?sgTrainMul(G):1);
+    const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1)*(stale?HEAVY_STALE:1)*(typeof careTrainMul==="function"?careTrainMul(f):1)*(f.camp==="player"?sgTrainMul(G):1)*(G.casual&&f.id===G.casual.pick?QUICK_GROW:1);
     if(g>0){const g2=f.a[k]>=20?g*LB_RATE:g,b4=f.a[k];f.a[k]=Math.max(b4,Math.min(stCap(f),b4+g2));f.gains[k]=f.a[k]-b4;}
   }
   f.drillBonus=0;
@@ -1562,7 +1564,7 @@ function stageTransition(G){ // called after week's results, before week++
   const rng=mulberry32(G.seed+G.week*31);
   if(G.week===20){
     for(const div of ["A","B"]){const table=standings(G,div),lead=table[0];if(lead)recordHonor(G,"local",lead.id,div,G.week,null,lead.pts!=null?`Top spot · ${lead.pts} pts`:null,table[1]?.id);}
-    for(const div of ["A","B"]){G.qual[div]=storyTop4(G,div);}
+    for(const div of ["A","B"]){const Q=(G.qqRes||{})[20];G.qual[div]=Q&&Q.div===div&&Q.top4.length===4?[...Q.top4]:storyTop4(G,div);} /* v1.91.386: Quick Mode's division takes the qualifier's last four */
     for(const div of ["A","B"]){NPC_DISTRICT[div].forEach(([n,l],i)=>{const id=`d${div}${i}`;G.F[id]=baseFighter(id,mkNPC(id,n,div,l,rng,i+3));startLv(G.F[id]);G.qual[div].push(id);});
       G.rank[div]={};G.qual[div].forEach((id,i)=>{G.rank[div][id]={pts:id.startsWith("d")?0:[4,3,2,1][i]||0,w:0,l:0,d:0};});}
     G.flags.qualDone=true;ensureStageNPCs(G,"district");
@@ -1571,7 +1573,7 @@ function stageTransition(G){ // called after week's results, before week++
     for(const div of ["A","B"]){const table=standings(G,div),lead=table[0];if(lead)recordHonor(G,"district",lead.id,div,G.week,null,lead.pts!=null?`Top spot · ${lead.pts} pts`:null,table[1]?.id);}
     // v1.4: top 4 of the district stage go to the provincial semi-finals (1v4, 2v3, week 44); winners meet in the final (week 49)
     G.semis=G.semis||{A:[],B:[]};
-    for(const div of ["A","B"]){const t=storyTop4(G,div);G.semis[div]=t;G.finalists[div]=[];
+    for(const div of ["A","B"]){const Q=(G.qqRes||{})[40];const t=Q&&Q.div===div&&Q.top4.length===4?[...Q.top4]:storyTop4(G,div);G.semis[div]=t;G.finalists[div]=[];
       [[t[0],t[3]],[t[1],t[2]]].forEach(([a,b],i)=>{if(a&&b)bookBracket(G,`semi${div}${i}`,a,b,44,"semi",3);});}
     G.flags.finalDone=true;ensureStageNPCs(G,"province");
   }
@@ -1604,6 +1606,8 @@ function storyTop4(G,div){let t=standings(G,div).slice(0,4).map(s=>s.id);const m
   if((G.season||1)===1&&!G.casual)for(const id of [rv,me]){ /* v1.91.383: Quick Mode qualifies on points only — no story wildcard */const f=G.F[id];if(!f||t.includes(id))continue;if(id===me&&f.camp!=="player")continue;if(id===rv&&f.camp!=="rival")continue;
     const drop=[...t].reverse().find(x=>![me,rv].includes(x));if(!drop)continue;t[t.indexOf(drop)]=id;G.wild[id]=G.week;G.wildDrop=G.wildDrop||{};G.wildDrop[id]=drop;G.wildRank=G.wildRank||{};G.wildRank[id]=standings(G,div).findIndex(x=>x.id===id)+1;
     if(!G.rank[div][id])G.rank[div][id]={pts:0,w:0,l:0,d:0};}
+  /* v1.91.385 Quick Mode: a merit wildcard instead of the story one — her pick makes the cut with a winning table record (at least 3 wins, more wins than losses) (bot runs: 6 bouts by week 20 made the cut a coin toss) */
+  if(G.casual&&typeof casPick==="function"){const q=casPick(G),r=(G.rank[div]||{})[q];if(r&&!t.includes(q)&&r.w>=3&&r.w>r.l&&t.length){const drop=t[t.length-1];t[t.length-1]=q;G.wild=G.wild||{};G.wild[q]=G.week;G.wildDrop=G.wildDrop||{};G.wildDrop[q]=drop;G.wildRank=G.wildRank||{};G.wildRank[q]=standings(G,div).findIndex(x=>x.id===q)+1;}}
   // seeds: pairs are [0,3] and [1,2]; keep me and rival apart
   const im=t.indexOf(me),ir=t.indexOf(rv),half=i=>i===0||i===3?0:1;
   if(im>=0&&ir>=0&&half(im)===half(ir)){const j=half(ir)===0?1:0;[t[ir],t[j]]=[t[j],t[ir]];}

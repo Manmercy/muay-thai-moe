@@ -22,11 +22,14 @@ const CASUAL_BLURB={kati:"Fast hands, high speed, never backs down",mali:"Clean 
 const casualOn=G=>!!(G&&G.casual);
 const casualSave=()=>{try{return loadSlot(CASUAL_SLOT);}catch(e){return null;}};
 function casScale(f,target){const o=ovr(f.a);if(!o)return;const k=target/o;for(const [a] of ATTRS)f.a[a]=clamp(f.a[a]*k,1,20);}
+/* v1.91.384: the fight engine favours fast punch/kick styles at this level (bot sims: Kati 69%, Rin 79% vs their local field, Ploy 20%, Fah 24%, Golden Tiger 43%).
+   In Quick Mode every pick should start with a fair chance (~60–67%), so the clinch/elbow fighters get a head start. Story Mode is untouched. */
+const QP_START={ploy:2.7,fah:1.5,prod_B:2,pailin:2.25};
 function casualSetup(G,pick){casEnsure(G);const rng=mulberry32((G.seed^0x5bd1e995)>>>0),me=G.F[pick],div=me.div,others=CASUAL_IDS.filter(id=>id!==pick);
   for(let i=others.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[others[i],others[j]]=[others[j],others[i]];}
   const same=others.slice(0,2),away=others.slice(2),C=QP_CAMP[pick]||QP_CAMP.kati;
   /* the one you train starts where Kati starts: level 1, the same strength, her own style */
-  me.camp="player";me.met=true;me.lvl=1;delete me.aura;me.lab=false;me.indie=false;casScale(me,8.4);C.fx(me);me.potential=19;me.wage=1500;me.bond=Math.max(me.bond||0,12);me.trust=Math.max(me.trust||0,10);
+  me.camp="player";me.met=true;me.lvl=1;delete me.aura;me.lab=false;me.indie=false;casScale(me,8.4);C.fx(me);{const bo=QP_START[pick]||0;if(bo)for(const k in me.a)me.a[k]+=bo;}me.potential=19;me.wage=1500;me.bond=Math.max(me.bond||0,12);me.trust=Math.max(me.trust||0,10);
   /* two rivals in her division: one ahead of her, one about level · the other two fight in the other division */
   const prof=[[5,11.6,17],[3,9.8,16]];
   same.forEach((id,i)=>{const f=G.F[id];f.camp="rival";f.gymName=QP_CAMP[id].n;f.div=div;f.met=true;f.lvl=prof[i][0];casScale(f,prof[i][1]);f.potential=prof[i][2];f.wage=0;});
@@ -191,6 +194,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    </div>
    <div class="qh-row">${cur==="rest"||f.injury?"":`<div class="qh-int seg" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(qhTip(G,f))}</p></div>
+   ${typeof qqCardHTML==="function"?qqCardHTML(G):""}
    <div class="qh-fight">${nb?`<span>Next fight · Week ${nb.week}${nb.week===G.week?" (this week!)":` (back in ${nb.week-G.week} wk)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b>`+`<button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">Fight plan: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>Injured</span><b>The camp has pulled her out of her fights</b>`:`<span>Next fight</span><b>The camp is finding her an opponent</b>`}</div>
    <div class="qh-stats">${stats}</div>
    <button class="qh-prof" data-act="fighter" data-id="${f.id}" data-v="over">Full fighter profile ▸</button>
@@ -246,12 +250,69 @@ const QAB_GAP=3;
 const TIER_NAME_Q=t=>({local:"Subdistrict round",district:"District round",semi:"Semi-final",final:"Provincial final"})[t]||"";
 /* a bout that counts for the division table (mirrors applyResult in engine.js) */
 function qRanked(o){const t=(typeof TIER!=="undefined"&&TIER[o.tier])||{};return (!t.off&&!["exhibition","special","lab","final"].includes(o.tier)&&!o.tg&&!o.vc&&!o.cup)?1:0;}
+/* v1.91.384: how much stronger the opponent is (0 if she is not) — the camp's matchmaker avoids bad mismatches while the table still counts */
+function qGap(G,f,o){const b=G.F[o.b];return b?Math.max(0,Math.round((ovr(b.a)-ovr(f.a))*2)/2):0;}
+/* v1.91.385: before the cuts the matchmaker avoids a big mismatch (a gap under 1 point counts as even) and a rematch with someone she already fought this year —
+   bot runs showed the camp booking the same star rival three times before week 20 */
+function qPick(G,f,o,p){const gap=qGap(G,f,o),seen=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p&&c.b===o.b).length;return (gap<1?0:gap)+seen*2;}
 function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f=G.F[p];if(!f)return null;
   if(f.injury){const out=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>=G.week);if(out.length){G.bookings=G.bookings.filter(b=>!out.includes(b));G.casual.pulled=(G.casual.pulled||0)+out.length;G.casual.lastAuto={wd:true,week:G.week};}return null;}
-  if((G.bookings||[]).some(b=>b.a===p&&b.week>=G.week))return null;
-  const last=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0));
+  const pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
+  if(pend.length>=(G.week<20?2:1))return null; /* v1.91.384: before the week-20 cut the camp keeps two bouts lined up, so she fights about every 2 weeks like the field does */
+  const last=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0),...pend.map(b=>b.week));
   const gap=G.week<20?2:QAB_GAP; /* v1.91.383: every 2 weeks before the week-20 cut, so a winning fighter has enough points to make the top 4 */
   const want=Math.max(G.week+1,last?last+gap:G.week+1);
-  const O=(G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1).sort((x,y)=>(G.week<41?qRanked(y)-qRanked(x):0)||Math.abs(x.week-want)-Math.abs(y.week-want)||(y.win||0)-(x.win||0)); /* v1.91.383: before the cuts, ranked bouts first — exhibitions earn no table points */
+  const O=(G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(typeof QQ!=="undefined"&&(QQ[o.week]||QQ[o.week+1]))) /* v1.91.386: keeps the qualifier week and the week before it clear */.sort((x,y)=>(G.week<41?qRanked(y)-qRanked(x):0)||(G.week<41?qPick(G,f,x,p)-qPick(G,f,y,p):0)||Math.abs(x.week-want)-Math.abs(y.week-want)||(y.win||0)-(x.win||0)); /* v1.91.383: before the cuts, ranked bouts first — exhibitions earn no table points */
   for(const o of O){const r=acceptOffer(G,o.id);if(r&&r.ok){G.casual.lastAuto={week:o.week,b:o.b,at:G.week};return o;}}
   return null;}
+
+/* ---- v1.91.386 (Man): Quick Mode qualifiers. Weeks 20 and 40 are no longer "top 4 of the points table" but a one-day 8-fighter
+   knockout in her division, seeded from the table. Win the first bout = into the last four = through. Every further win pays and
+   seeds her higher for what comes next (week 40's last four are the provincial semi-finals, 1 v 4 and 2 v 3). Story Mode is untouched. ---- */
+const QQ={20:{n:"Subdistrict Qualifier",short:"Subdistrict qualifier",prize:[0,2000,4000,8000],rep:[0,.5,1,2]},40:{n:"District Qualifier",short:"District qualifier",prize:[0,4000,8000,16000],rep:[0,1,2,3]}};
+const qqDue=G=>!!(G&&G.casual&&!G.ended&&QQ[G.week]&&!((G.qqRes||{})[G.week]));
+function qqCardHTML(G){const w=qqNear(G);if(!w||w-G.week>4)return "";const Q=QQ[w],due=w===G.week;
+  return `<div class="qh-qq ${due?"due":""}"><span>${due?"This week!":`${w-G.week} weeks`} · Week ${w}</span><b>${Q.n}</b><small>8 from the division · win the first bout = through · rest up before the day</small>${due?`<button class="btn gold" data-act="qqopen">To the qualifier ▸</button>`:""}</div>`;}
+const qqNear=G=>G&&G.casual?Object.keys(QQ).map(Number).find(w=>w>=G.week&&!((G.qqRes||{})[w])):null;
+function qqBuild(G){const p=casPick(G),f=G.F[p],div=f.div;
+  // the field: her and the 7 best of her division's table (seeded by points), 1v8 4v5 2v7 3v6
+  const tab=standings(G,div).filter(x=>x.id!==p&&G.F[x.id]&&!G.F[x.id].injury).map(x=>x.id);
+  const me=standings(G,div).findIndex(x=>x.id===p);const field=tab.slice(0,7);field.splice(Math.max(0,Math.min(7,me<0?7:me)),0,p);
+  const S=field.slice(0,8);while(S.length<8)S.push(null);
+  const slots=[S[0],S[7],S[3],S[4],S[1],S[6],S[2],S[5]];
+  if(f.injury){f.injury=0;f.fatigue=Math.max(f.fatigue,60);} /* she still walks out — banged up, not benched */
+  (G.bookings||[]).filter(b=>b.a===p&&b.week===G.week).forEach(b=>{G.bookings=G.bookings.filter(x=>x!==b);});
+  return {wk:G.week,absWeek:gameWeek(G),slots,w:[[],[],[]],r:0,mine:[p],out:{},done:false,qq:G.week,div,seed:S.indexOf(p)+1};}
+function qqFinish(D){const p=casPick(G),wk=D.qq,Q=QQ[wk];D.done=true;D.paid=true;
+  const lv=D.champ===p?3:D.w[1].includes(p)?2:D.w[0].includes(p)?1:0;D.best=lv;
+  const sfLost=D.w[0].filter(id=>!D.w[1].includes(id)),runner=D.w[1].find(id=>id!==D.champ);
+  const top4=[D.champ,runner,...sfLost].filter(Boolean);
+  G.qqRes=G.qqRes||{};G.qqRes[wk]={div:D.div,top4,lv,seed:D.seed};
+  D.prize=Q.prize[lv]||0;G.cash+=D.prize;G.wkFight=(G.wkFight||0)+D.prize;G.rep+=Q.rep[lv]||0;
+  if(lv===3)recordHonor(G,"local",p,D.div,wk,null,Q.n,runner);
+  save();}
+function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]?esc(G.F[id].name):"…";
+  const cell=(id,r)=>{if(!id||!G.F[id])return `<div class="dmc tbd">…</div>`;const won=(D.w[r]||[]).includes(id),lost=r<3&&D.w[r]&&D.w[r].length*2>((r===0?D.slots:D.w[r-1]).indexOf(id))&&!won;
+    return `<div class="dmc ${id===p?"mine":""} ${won?"won":""} ${lost?"lost":""}">${G.F[id].canon?`<img src="${faceSrc(id,"happy")}" alt="">`:""}<b>${nm(id)}</b><small>#${D.slots.indexOf(id)>=0?[1,8,4,5,2,7,3,6][D.slots.indexOf(id)]:"–"}</small></div>`;};
+  const col=(L,r,title)=>`<div class="dmcol"><h4>${title}</h4>${Array.from({length:L.length/2},(_,i)=>`<div class="dmm">${cell(L[i*2],r)}${cell(L[i*2+1],r)}</div>`).join("")}</div>`;
+  const pad=(L,n)=>[...L.slice(0,n),...Array(Math.max(0,n-L.length)).fill(null)];
+  const nx=dmNextMatch();let foot="";
+  const through=D.w[0].includes(p),out=D.out[p]!=null||(D.done&&!through);
+  if(D.done){const lab=["out in the first round","through · out in the semi-final","through · runner-up","won the qualifier!"][D.best];
+    foot=`<div class="dmend ${D.best===3?"champ":""}"><b>${D.best>=1?"✓ ":"✕ "}${esc(G.F[p].name)} ${lab}</b><span>${D.best>=1?(D.qq===20?"On to the district round":"Into the provincial semi-final"):"The road ends here this year"}${D.prize?` · prize ${fmt(D.prize)}`:""}</span></div><button class="btn primary big" data-act="qqclose">${D.best>=1?"Back to camp":"Continue"}</button>`;}
+  else if(nx){const a=nx[0]===p?nx[0]:nx[1],b=nx[0]===p?nx[1]:nx[0];
+    foot=`<button class="btn primary big" data-act="dmgo" data-id="${a}" data-v="${b}">Fight! ${nm(a)} vs ${nm(b)} ▸</button><p class="meta center">${["Last 8 · win this bout = through","Semi-final · another win pays and earns a better seed","Final of the qualifier"][D.r]}</p>`;}
+  else if(through&&!D.done)foot=`<button class="btn primary big" data-act="qqrest">See the rest ▸</button>`;
+  return `<h2>${Q.n}</h2><p class="meta">8 fighters from the division, knockout, all this week · win the first bout = through · ${esc(G.F[p].name)} is seed ${D.seed}</p>
+   <div class="dmb">${col(D.slots,0,"Last 8")}${col(pad(D.w[0],4),1,"Last 4")}${col(pad(D.w[1],2),2,"Final")}<div class="dmcol"><h4>Champ</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
+{const _ew=ACT.endweek;ACT.endweek=function(...a){if(qqDue(G)){ACT.qqopen();return;}return _ew.apply(this,a);};}
+Object.assign(ACT,{
+  qqopen:()=>{if(!qqDue(G))return;if(!(G.dm&&G.dm.qq===G.week)){const p=casPick(G);G.dm=qqBuild(G);save();
+      const Q=QQ[G.week];playScene([{n:"npc",who:"Ring announcer",img:"caster_shout",t:`${Q.n}! Eight fighters from the division, all done in one day — win your first bout and you go through!`},
+        {n:"coach",t:`The first bout is the one that matters. Win it and the rest is a bonus.`},{n:p,f:"angry",l:"fight",t:"This is the day. Everything I trained for was for today."}],
+        ()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"hall",look:"fight"});return;}
+    dmAdvance();UI.modal={type:"dm"};render();},
+  qqrest:()=>{const D=G.dm;if(!D||!D.qq)return;/* she is out after making the cut: the rest plays itself */const p=casPick(G);
+    while(!D.done){const nx=dmNextMatch();if(!nx)break;if(nx.includes(p)){const o=nx[0]===p?nx[1]:nx[0];D.w[D.r].push(o);D.out[p]=D.r+1;}dmAdvance();}render();},
+  qqclose:()=>{UI.modal=null;save();render();},
+});
