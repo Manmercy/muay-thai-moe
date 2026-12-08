@@ -3906,3 +3906,17 @@ button.qhl-g{cursor:pointer;font:inherit;color:inherit}
  .qh>.qh-coach{grid-column:2;grid-row:2}.qh>.qh-fight{grid-column:2;grid-row:3}.qh>.qh-stats{grid-column:2;grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr))}.qh>.qh-prof{grid-column:2;grid-row:5}
  .qh-stage{min-height:380px}.qh-stage canvas{max-width:300px}
 }
+
+/* v1.91.360 (Man): title attract loop — 2.5D camp flyover video over the poster, TAP TO START always visible */
+.tattract{position:fixed;inset:0;z-index:60;background:#000;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .45s}
+.tattract.ta-on{opacity:1;pointer-events:auto;transition:opacity .25s}
+.tattract video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tattract .ta-front{position:absolute;left:0;right:0;bottom:max(10dvh,calc(env(safe-area-inset-bottom,0px) + 28px));display:grid;justify-items:center;gap:4px;padding:0 16px}
+.tattract .ta-tap{display:inline-block}
+@media (prefers-reduced-motion:reduce){.tattract{display:none}}
+.ta-snd{position:fixed;z-index:61;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;
+  background:#1b1230;border:2px solid #000;box-shadow:inset 0 0 0 2px #5a4a86,0 3px 0 #000;image-rendering:pixelated;-webkit-tap-highlight-color:transparent;animation:tasnd 1.4s steps(2) infinite}
+.ta-snd.on{box-shadow:inset 0 0 0 2px #ffd45a,0 3px 0 #000;animation:none}
+.ta-snd:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #5a4a86,0 1px 0 #000}
+@keyframes tasnd{0%{transform:none}50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.ta-snd{animation:none}}

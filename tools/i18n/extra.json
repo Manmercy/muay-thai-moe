@@ -35682,5 +35682,8 @@
  "ปีนี้มีเป้าสี่ด่านอยู่บนสุดของหน้าฝึก พลาดด่านไหน งานของเราจบตรงนั้น ด่านสุดท้ายคือแชมป์จังหวัดสัปดาห์ที่ 49": "There are four checkpoints this year, at the top of the Train page. Miss one and our job ends right there. The last is the provincial title in week 49.",
  "เราไม่ใช่เจ้าของค่าย ไฟต์ ค่ายเป็นคนจัดให้ ราวสามสัปดาห์ครั้ง ดูไฟต์ถัดไปได้ที่หน้าฝึก ซ้อมกับพักให้ตรงจังหวะ": "We don't own this camp. The camp books her fights, about one every three weeks. You'll see the next one on the Train page — time training and rest around it.",
  "เปลี่ยนแผนชกได้ที่หน้าฝึกก่อนวันชก": "Change the fight plan on the Train page before fight day",
- "\">แผนชก: ": "\">Fight plan: "
+ "\">แผนชก: ": "\">Fight plan: ",
+ "\"></video><div class=\"ta-front\"><span class=\"tapstart ta-tap\">TAP TO START</span><p class=\"tsub\">แตะเพื่อเริ่มเล่น</p></div>": "\"></video><div class=\"ta-front\"><span class=\"tapstart ta-tap\">TAP TO START</span><p class=\"tsub\">Tap to start</p></div>",
+ "เปิดเพลง": "Music on",
+ "ปิดเพลง": "Music off"
 }

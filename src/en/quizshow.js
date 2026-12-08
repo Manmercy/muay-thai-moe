@@ -229,11 +229,11 @@ const QS={st:null,tm:null,
     while(L.length<3)L.push(this.line(QSL.intro));L.push(QSL.rule);return L;},
   open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}this.st={mid:m.id,phase:m.cq?"q":"intro",step:0,host:"excited",say:QSL.open,me:"smile"};this.st.intro=this.introLines();
     if(m.cq){this.st.host="smile";this.st.say="Welcome back to the studio! The signal just came back — same question, let's carry on!";this.st.left=QS_TIME[qsTier(m.k)]*1000;}
-    save();this.mount();this.draw();if(this.st.phase==="q")this.startTimer();try{AU.sfx("bell");}catch(e){}},
+    save();this.mount();this.draw();if(this.st.phase==="q")this.startTimer();try{AU.sfx("bell");AU.startMusic("quiz");AU.stPre();}catch(e){}},
   shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},
   mount(){let el=document.getElementById("qshow");if(!el){el=document.createElement("div");el.id="qshow";el.className="mgame qshow";document.body.appendChild(el);}
     el.onclick=e=>{const b=e.target.closest("[data-qs]");if(!b||b.disabled)return;if(performance.now()<(this.armAt||0))return;/* swallow the 2nd tap of a double-tap: "next question" and the answer buttons share a spot */this.act(b.dataset.qs,b.dataset.v);};},
-  close(){this.stopTimer();const el=document.getElementById("qshow");if(el)el.remove();this.st=null;save();render();},
+  close(){this.stopTimer();const el=document.getElementById("qshow");if(el)el.remove();this.st=null;save();try{AU.startMusic("hub");}catch(e){}render();},
   q(){const m=this.m();if(!m||!m.cq)return null;const [t,i]=m.cq.split(".").map(Number);const Q=QS_Q[t]&&QS_Q[t][i];return Q?{q:Q[0],o:Q[1],a:Q[2],x:Q[3]||"",t}:null;},
   draw1(){const m=this.m(),t=qsTier(m.k),S=qsState(G),key="t"+t;S.seen[key]=S.seen[key]||[];let pool=QS_Q[t].map((_,i)=>i).filter(i=>!S.seen[key].includes(i));if(!pool.length){S.seen[key]=[];pool=QS_Q[t].map((_,i)=>i);}
     const i=this.pick(pool);S.seen[key].push(i);m.cq=t+"."+i;m.ord=this.shuf([0,1,2,3]);m.cut=null;m.aud=null;m.hint=null;save();},
@@ -243,7 +243,7 @@ const QS={st:null,tm:null,
   stopTimer(){if(this.tm){clearInterval(this.tm);this.tm=null;}if(this.st&&this.st.end)this.st.left=Math.max(0,this.st.end-performance.now());},
   tick(){const S=this.st;if(!S||S.phase!=="q"){this.stopTimer();return;}const left=S.end-performance.now(),m=this.m(),tot=QS_TIME[qsTier(m.k)]*1000;
     const bar=document.querySelector(".qs-time i"),num=document.querySelector(".qs-time b");if(bar)bar.style.width=Math.max(0,left/tot*100)+"%";if(num)num.textContent=Math.max(0,Math.ceil(left/1000));
-    const sec=Math.ceil(left/1000);if(sec<=5&&sec!==S.lastSec&&left>0){S.lastSec=sec;try{AU.sfx("tick");}catch(e){}if(!S.hurried){S.hurried=true;S.me="flustered";S.host="suspense";S.say=this.fill(this.line(QSL.hurry));this.stopTimer();this.st.left=left;this.draw();this.startTimer();}}
+    const sec=Math.ceil(left/1000);if(sec<=5&&sec!==S.lastSec&&left>0){S.lastSec=sec;try{AU.sfx("tick");}catch(e){}if(!S.hurried){S.hurried=true;try{AU.trkRate(1.12);}catch(e){}S.me="flustered";S.host="suspense";S.say=this.fill(this.line(QSL.hurry));this.stopTimer();this.st.left=left;this.draw();this.startTimer();}}
     if(left<=0){this.stopTimer();this.reveal(-1);}},
   act(a,v){const S=this.st,m=this.m();if(!S||!m)return;if(a!=="aud")S.heck=null;
     if(a==="introNext"){S.step++;if(S.step<S.intro.length){S.say=this.fill(S.intro[S.step]);S.host=S.step===S.intro.length-1?"correct":"smile";this.draw();}else this.next();return;}
@@ -275,7 +275,7 @@ const QS={st:null,tm:null,
     if(!R.length&&left>tot-3000&&qsTier(m.k)>0)R.push(this.line(QSL.fast));
     if(!R.length&&left<3000)R.push(this.line(QSL.clutch));
     const f=S._f||{};S._f=null;return R.length?this.fill(R[0].replace(/\{f\}/g,f.f||"").replace(/\{x\}/g,f.x||"").replace(/\{s\}/g,Math.max(1,Math.ceil(left/1000)))):"";},
-  reveal(d){const S=this.st,m=this.m(),Q=this.q();if(!Q)return;const ri=m.ord.indexOf(Q.a),cs=`${QS_ABC[ri]}. ${Q.o[Q.a]}`;S.sel=d;S.rightD=ri;S.lastQ=Q;S.lastOrd=m.ord;S.react=this.reactTo(d,d===ri);
+  reveal(d){const S=this.st,m=this.m(),Q=this.q();if(!Q)return;const ri=m.ord.indexOf(Q.a),cs=`${QS_ABC[ri]}. ${Q.o[Q.a]}`;try{AU.trkRate(1);AU.sting(d===ri?"ok":"ng");}catch(e){}S.sel=d;S.rightD=ri;S.lastQ=Q;S.lastOrd=m.ord;S.react=this.reactTo(d,d===ri);
     if(d===ri){m.k++;m.bank=QS_LAD[m.k-1];S.fact=Q.x;try{AU.sfx("level");}catch(e){}
       if(m.k>=20){S.host="excited";S.me="surprised";S.say=this.fill(QSL.win);this.finish(QS_LAD[19],"win");try{AU.sfx("champ");}catch(e){}return;}
       S.phase="right";S.host="correct";S.me="smile";S.say=this.fill(this.line(QSL.right,QSL.rightShort),{a:m.bank});if(QS_SAFE.includes(m.k-1))S.safe=this.fill(QSL.safeAt[QS_SAFE.indexOf(m.k-1)],{a:m.bank});else S.safe="";m.cq=null;save();this.draw();S.bump=1;return;}

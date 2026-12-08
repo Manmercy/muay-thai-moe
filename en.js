@@ -7667,7 +7667,20 @@ async function campCardSave(){let url=ccURL;if(!url){const cv=await campCardDraw
   catch(e){if(e&&e.name==="AbortError")return;toast("This device can't save it directly — long-press the card and choose Save Image");}}
 
 // ================= MUAY THAI MOE v1.2 — SYNTH AUDIO (no files) =================
+/* v1.91.361 (Man): recorded tracks per music mode — title is the new theme; hub/victory/date/live are the old melodies re-orchestrated
+   (tools/music/arrange.py → FluidR3 GM). Each plays its intro once, then loops [loop0, loop1] seconds. Fight, wai khru and ghost stay on the step sequencer (Thai band that follows the fight). */
+const TRACKS={title:{f:"title_theme.mp3",loop:[10.457,43.942],vol:.62},hub:{f:"bgm_hub.mp3",loop:[9.6,48.0],vol:.42},
+  victory:{f:"bgm_victory.mp3",loop:[6.9565,34.7826],vol:.6},date:{f:"bgm_date.mp3",loop:[12.6316,63.1579],vol:.45},live:{f:"bgm_live.mp3",loop:[7.7419,38.7097],vol:.5},
+  /* v1.91.362 (Man): more places get their own music — radio quiz bed (+ answer stings), Christmas event, minigames (the energetic camp arrangement),
+     big fights' pre-fight screen (theme B) and the season/game ending (theme C). Until a file loads these fall back to the camp melody, never the fight band. */
+  quiz:{f:"bgm_quiz.mp3",loop:[8.988,32.988],vol:.42},xmas:{f:"bgm_xmas.mp3",loop:[8.175,37.263],vol:.5},mini:{f:"alt_hub_energetic.mp3",loop:[8.5714,42.8571],vol:.48},
+  bigfight:{f:"theme_b.mp3",loop:[22.49,56.762],vol:.55},epic:{f:"theme_c_loop.mp3",loop:[12.492,108.54],vol:.55}};
+const TRK_SEQ_OWN=["hub","title","victory","date","live","waikhru","fight"]; /* modes the step sequencer knows; any other track mode borrows the camp melody while loading */
 const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,step:0,next:0,tempo:132,muted:false,playing:false,
+  /* v1.91.360 (Man): the title screen has a recorded theme (a/music/title_theme.mp3, "fun and heroic, like Uma Musume" — an original track).
+     It plays once from the top, then loops bars TRK_LOOP[0]..[1]; the step sequencer stays silent while it plays and takes over on every other screen.
+     Until the file has loaded (or if it fails) the old procedural title music plays. */
+  trk:null,trkBuf:null,trkLoad:null,trkG:null,trkMode:null,trkPre:0,
   init(){if(this.ctx)return true;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;this.ctx=new C();}catch(e){return false;}
     const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.muted?0:.8;this.master.connect(c.destination);
     this.music=c.createGain();this.music.gain.value=.32;this.music.connect(this.master);this.sfxBus=c.createGain();this.sfxBus.gain.value=.9;this.sfxBus.connect(this.master);
@@ -7716,19 +7729,54 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   // --- Sarama-style loop: pi java + klong khaek + ching ---
   MEL:[69,0,71,69,67,0,64,67,69,0,0,67,64,62,64,0,67,69,71,74,71,69,67,0,64,67,69,67,64,62,0,0],
   mode:"fight",
+  trkFetch(mode){const T=TRACKS[mode];if(!T||!this.ctx)return null;const L=this.trkLoad||(this.trkLoad={}),B=this.trkBuf||(this.trkBuf={});if(L[mode])return L[mode];const c=this.ctx;
+    L[mode]=fetch(ASSET+"music/"+T.f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{B[mode]=buf;if(this.mode===mode&&this.playing)this.trkStart(mode);return buf;}).catch(()=>{delete L[mode];});
+    return L[mode];},
+  trkStart(mode){const T=TRACKS[mode],buf=this.trkBuf&&this.trkBuf[mode];if(!T||!buf)return;if(this.trk&&this.trkMode===mode)return;this.trkStop();const c=this.ctx;
+    const g=c.createGain();g.connect(this.master);const t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(T.vol,t+.35);
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=T.loop[0];src.loopEnd=Math.min(T.loop[1],buf.duration);src.connect(g);src.start(t);this.trk=src;this.trkG=g;this.trkMode=mode;},
+  /* v1.91.362 (Man): the fight band (pi java · klong khaek · ching) and the wai khru now play recorded instrument samples (a/music/fband.mp3 sprite, FluidR3 GM)
+     through the same step sequencer — tempo and heat still follow the fight. Synth voices stay as the fallback until the sprite loads. */
+  FB_MAP:{"p62":0.0,"p64":1.5,"p67":3.0,"p69":4.5,"p71":6.0,"p72":7.5,"p74":9.0,"p76":10.5,"p79":12.0,"p81":13.5,"p83":15.0,"p84":16.5,"p86":18.0,"tum":19.5,"ting":21.0,"ting2":22.5,"ching":24.0,"chap":25.5,"tum2":27.0},
+  fbLoad(){if(this.fbBuf||this.fbL||!this.ctx)return;const c=this.ctx;this.fbL=fetch(ASSET+"music/fband.mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{this.fbBuf=b;}).catch(()=>{this.fbL=null;});},
+  samp(k,t,o={}){const off=this.FB_MAP[k];if(off==null||!this.fbBuf)return false;const c=this.ctx,src=c.createBufferSource(),g=c.createGain();src.buffer=this.fbBuf;
+    const pk=(o.peak==null?.6:o.peak)*.45,dur=o.dur||.9; /* .45 ≈ the synth band's level */g.gain.setValueAtTime(pk,t);if(o.dur){g.gain.setValueAtTime(pk,t+Math.max(.02,dur-.08));g.gain.linearRampToValueAtTime(.0001,t+dur);}
+    src.connect(g);g.connect(o.bus||this.music);src.start(t,off+.045,Math.min(1.4,dur+.05));return true;},
+  fbStep(s,t,spb){const st=s%16,H=this.heat||0,S=(k,o)=>this.samp(k,t,o);
+    if(st===0||(H>=2&&st===8))S("ching",{peak:.42});
+    if(st===8&&H<2)S("chap",{peak:.4});
+    if((H>=1&&(st===4||st===12))||(H>=3&&st%2===0&&st%4!==0))S("chap",{peak:H>=3?.34:.3});
+    if([0,3,6,10,12].includes(st)||(H>=2&&(st===9||st===14))){S("tum",{peak:.75});if(H>=2&&(st===0||st===10))S("tum2",{peak:.35});}
+    if([2,5,8,11,14,15].includes(st)||(H>=1&&(st===1||st===7||st===13)))S(st%3?"ting":"ting2",{peak:st===1||st===7||st===13?.38:.55});
+    if(H>=3&&st>=12)this.samp("ting",t+spb/2,{peak:.3});
+    const n=this.MEL[s];if(n){const dur=spb*1.9;S("p"+n,{peak:H>=3?.62:.55,dur});if(H>=3&&this.FB_MAP["p"+(n+12)]!=null)S("p"+(n+12),{peak:.16,dur});}
+  },
+  waiFbStep(s,t,spb){const st=s%16,S=(k,o)=>this.samp(k,t,o);
+    if(st%8===0)S("ching",{peak:.45});if(st%8===4)S("chap",{peak:.36});
+    if(st===0||st===10){S("tum",{peak:.8});S("tum2",{peak:.3});}
+    if(st===6||st===14)S("ting",{peak:.4});
+    const n=this.WAI[s];if(n)S("p"+n,{peak:.5,dur:spb*3.6});
+  },
+  trkRate(r){if(this.trk)try{this.trk.playbackRate.setTargetAtTime(r,this.ctx.currentTime,.25);}catch(e){}},
+  /* one-shot stings (a/music/sting_*.mp3) on the sfx bus */
+  sting(k){if(!this.init()||this.muted||!SETTINGS.sfx)return;const S=this.stBuf||(this.stBuf={}),c=this.ctx;const go=b=>{const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.8;s.connect(g);g.connect(this.sfxBus);s.start();};
+    if(S[k]){go(S[k]);return;}fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;go(b);}).catch(()=>{});},
+  stPre(){if(!this.ctx)return;["ok","ng"].forEach(k=>{const S=this.stBuf||(this.stBuf={});if(S[k])return;fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;}).catch(()=>{});});},
+  trkStop(){if(!this.trk)return;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;this.trkMode=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.4);try{src.stop(t+.45);}catch(e){}},
   startMusic(mode="fight"){if(!this.init())return;this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
-    const prev=this.mode;this.mode=mode;this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="parade"?132:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
+    const prev=this.mode;this.mode=mode;this.fbLoad&&(TRACKS[mode]?0:this.fbLoad());if(TRACKS[mode]){this.trkFetch(mode);this.trkStart(mode);if(!this.trkPre){this.trkPre=1;setTimeout(()=>{["hub","date","victory","live"].forEach(k=>this.trkFetch(k));this.fbLoad();},15000);}}else this.trkStop();this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="parade"?132:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
     if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="parade"?.34:mode==="date"?.22:.32,this.ctx.currentTime,.4);
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
     if(this.playing)return;this.playing=true;this.step=0;this.next=this.ctx.currentTime+.1;
     this.timer=setInterval(()=>this.sched(),25);},
   watch(){if(!this.ctx||!this.playing)return;if(this.ctx.state!=="running")this.resume();if(this.next<this.ctx.currentTime-.2)this.next=this.ctx.currentTime+.05;},
-  stopMusic(){this.playing=false;clearInterval(this.timer);if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
+  stopMusic(){this.playing=false;clearInterval(this.timer);this.trkStop();if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
   setTempo(b){this.tempo=b;},
   setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));},
-  sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
+  sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){if(!this.trk)this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
   HUB:[76,0,79,0,81,79,76,0,74,0,76,0,0,0,72,74,76,0,79,81,84,0,81,79,76,0,74,72,74,0,0,0],
-  playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="parade"){this.paradeStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
+  playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"||(TRACKS[this.mode]&&!TRK_SEQ_OWN.includes(this.mode))){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="parade"){this.paradeStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){if(this.fbBuf)this.waiFbStep(s,t,spb);else this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
+    if(this.fbBuf){this.fbStep(s,t,spb);return;}
     // v1.89.8: the band follows the fight — heat 0 (feeling-out) to 3 (last round, someone hurt)
     const H=this.heat||0;
     // ching (open on 0, closed "chap" on 8); hotter rounds play it twice, then on every beat
@@ -7852,7 +7900,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.373";
+const VERSION="1.91.374";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8189,6 +8237,41 @@ function titleHTML(){const sv=loadSave();
 /* v1.91.326 (Man, after looking at Blaze Eleven): opening cut-in before the title — one of the five on the pixel ring lands her signature move,
    a slanted cut-in band with her portrait and the move's name, speed lines, a white flash, then the poster and the logo slamming down.
    Plays once per browser session; tap/key skips; reduced motion and automated browsers skip it (#intro forces it for checks). */
+/* v1.91.360 (Man): attract loop on the title — the 2.5D camp flyover plays (a short video, a/intro_m.mp4 portrait / intro_d.mp4 landscape),
+   ends on a white flash, cuts to the poster with the logo slamming down, holds, then plays again while nobody taps.
+   TAP TO START stays on screen the whole time; a tap or Enter/Space starts the game from either phase.
+   Reduced motion, automated browsers and a video that will not autoplay all fall back to the plain poster (#intro forces it for checks). */
+const ATTRACT={el:null,vid:null,T:0,hold:10000,snd:null,on:false};
+const TA_SND=on=>`<svg viewBox="0 0 16 14" width="30" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6zM7 1h1v12H7z"/>${on?'<path fill="#ffd45a" d="M9 5h1v4H9zM11 3h1v2h-1zM12 5h1v4h-1zM11 9h1v2h-1zM13 1h1v2h-1zM14 3h1v8h-1zM13 11h1v2h-1z"/>':'<path fill="#ff6b6b" d="M9 4h2v2H9zM11 6h2v2h-2zM13 4h2v2h-2zM9 8h2v2H9zM13 8h2v2h-2z"/>'}</svg>`;
+
+function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")return;
+  const force=/intro/.test(location.hash||"");if(!force){if(RM&&RM.matches)return;if(navigator.webdriver)return;}
+  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,src=`${ASSET}intro_${land?"d":"m"}.mp4`;
+  const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
+  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${ASSET}intro_${land?"d":"m"}_0.webp" src="${src}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">Tap to start</p></div>`;
+  document.body.appendChild(el);ATTRACT.el=el;
+  /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
+  const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","Music on");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
+  sb.addEventListener("pointerdown",e=>e.stopPropagation());
+  sb.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();ATTRACT.on=!ATTRACT.on;
+    if(ATTRACT.on){if(!SETTINGS.music)SETTINGS.music=true;AU.resume();AU.startMusic("title");}else AU.stopMusic();
+    sb.innerHTML=TA_SND(ATTRACT.on);sb.setAttribute("aria-label",ATTRACT.on?"Music off":"Music on");sb.classList.toggle("on",ATTRACT.on);});
+  /* try the music at once — most browsers refuse sound before the first tap (then the button stays off); a browser that allows it (Chrome for a returning visitor) plays it straight away */
+  const setOn=()=>{ATTRACT.on=true;sb.innerHTML=TA_SND(true);sb.setAttribute("aria-label","Music off");sb.classList.add("on");};
+  try{const pol=navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy("audiocontext");
+    if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const v=ATTRACT.vid=el.querySelector("video");v.muted=true;
+  const gone=()=>G||UI.title!=="tap"||!document.querySelector(".title");
+  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;}};
+  const toPoster=()=>{if(gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);};
+  const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
+  const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
+    if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
+  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}stop();if(!G&&UI.title==="tap")ACT.tapstart();};
+  const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
+  v.addEventListener("ended",toPoster);v.addEventListener("error",toPoster);
+  el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
+  play();}
 const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
 function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");
@@ -9975,7 +10058,7 @@ function montageDone(){if(!UI.montage)return;/* v1.91.283: a second click on Con
   openFight(b,next);};next();}
 function finishWeek(){G.bookings=G.bookings.filter(b=>b.week!==G.week);weekFinish(G);G.campNote=null;save();
   if(G.ended){startEnding();return;}UI.modal={type:"report",after:afterWeekFlow};render();}
-function startEnding(){const E=endingScene(G);UI.modal=null;UI.fight=null;UI.montage=null;playScene(E.steps,()=>{UI.ending=E;if(G.ended==="bankrupt"||DEMO)clearSave();else save();render();},{bg:E.steps[0].bg||"camp",look:"casual"});}
+function startEnding(){const E=endingScene(G);try{AU.startMusic("epic");}catch(e){}UI.modal=null;UI.fight=null;UI.montage=null;playScene(E.steps,()=>{UI.ending=E;if(G.ended==="bankrupt"||DEMO)clearSave();else save();render();},{bg:E.steps[0].bg||"camp",look:"casual"});}
 const DEMO=false; // v1.50: the camp carries on into year 2+ (save is kept)
 function seasonResult(){const p=id=>G.F[id]&&G.F[id].camp==="player";const out=[];
   for(const d of ["A","B"]){const ids=new Set([...(G.qual[d]||[]),...((G.semis||{})[d]||[]),...G.finalists[d]]);
@@ -10227,7 +10310,8 @@ const CHEER={"kati": [["Grandpa Chai is watching. Make him proud", "…Yes! I'll
 function cheerLines(f){const P=CHEER[f.id];if(!P)return [["You can do it!","Yes!",1],["Follow the plan","Noted",0],["Don't get hurt","It is",0]];
   const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const best=sh(P.filter(x=>x[2])),rest=sh(P.filter(x=>!x[2]));return sh([best[0],...rest.slice(0,2)].filter(Boolean));}
-function openFight2(b,done){/* v1.91.203 (Man): the iris now closes when the fight starts, not when the pre-fight sheet opens */warmCut(b.a);warmCut(b.b);UI.confirmTowel=false;UI.towelCoach=false;UI.fight={b,done,stage:"pre",plan:b.plan||"balanced",tac:{focus:"auto",pace:"steady",target:(b.tac&&b.tac.target)||"body"},F:null,shown:[],pending:[],timer:null,res:null,caption:null};render();if(b.watch)setTimeout(()=>{const U=UI.fight;if(U&&U.b===b&&U.stage==="pre")beginFight(false);},350);} /* v1.91.327: watch-only bouts start by themselves */
+const BIGFIGHT=b=>!!b&&(b.q==="belt"||["final","champ","region","intl","dream","lab"].includes(b.tier)); /* v1.91.362: walk-out music on the pre-fight screen */
+function openFight2(b,done){if(BIGFIGHT(b))try{AU.startMusic("bigfight");}catch(e){}/* v1.91.203 (Man): the iris now closes when the fight starts, not when the pre-fight sheet opens */warmCut(b.a);warmCut(b.b);UI.confirmTowel=false;UI.towelCoach=false;UI.fight={b,done,stage:"pre",plan:b.plan||"balanced",tac:{focus:"auto",pace:"steady",target:(b.tac&&b.tac.target)||"body"},F:null,shown:[],pending:[],timer:null,res:null,caption:null};render();if(b.watch)setTimeout(()=>{const U=UI.fight;if(U&&U.b===b&&U.stage==="pre")beginFight(false);},350);} /* v1.91.327: watch-only bouts start by themselves */
 // v1.46: side-by-side numbers before the bell (opponent hidden until scouted)
 /* v1.91.0: the fighter's style and the wheel, on her profile — the main heroines can change it with the school line they build */
 /* v1.91.5 hot-form title badge (win HOT_AT in a row) */
@@ -10644,7 +10728,7 @@ const ACT={
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
-  tapstart:()=>{AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
+  tapstart:()=>{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
   newgame:()=>{UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"new"};render();},
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
   confirmow:()=>{const i=UI.owSlot;UI.owSlot=null;ACT.beginNew(i);},cancelow:()=>{UI.owSlot=null;render();},
@@ -10913,7 +10997,7 @@ const ACT={
   towel:()=>{UI.confirmTowel=true;render();},
   towelno:()=>{UI.confirmTowel=false;UI.towelCoach=false;render();},
   towelyes:()=>{UI.confirmTowel=false;UI.towelCoach=false;const U=UI.fight;throwTowel(U.F);U.shown.push({s:"x",t:`${G.F[U.b.a].name}'s corner throws in the towel`});fightEnd();},
-  withdraw:()=>{const U=UI.fight;G.bookings=G.bookings.filter(x=>x!==U.b);G.rep=Math.max(0,G.rep-1);add(G,U.b.a,"trust",3);
+  withdraw:()=>{const U=UI.fight;try{AU.startMusic("hub");}catch(e){}G.bookings=G.bookings.filter(x=>x!==U.b);G.rep=Math.max(0,G.rep-1);add(G,U.b.a,"trust",3);
     G.log.push(`${G.F[U.b.a].name} withdraws due to injury`);const done=U.done;UI.fight=null;render();done();},
   fbrawl:d=>brawlPick(+d.v),fthink:()=>thinkNext(),
   fbrawldone:()=>{const U=UI.fight;if(!U||!U.brawl)return;const F=U.F,res={sc:U.brawl.sc,stopped:U.brawl.stopped,hpA:Math.round(F.A.hp),hpB:Math.round(F.B.hp)};const done=U.done;UI.fight=null;AU.startMusic("hub");render();if(done)done(res);},
@@ -10921,7 +11005,7 @@ const ACT={
   gatefree:()=>{G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}save();AU.sfx("level");render();},
   gatego:()=>{const v=((document.getElementById("gatecode")||{}).value||"").toUpperCase().replace(/\s+/g,"");let ok=false;try{ok=btoa(v)===GATE.code;}catch(e){}
     if(ok){G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}UI.gateErr=false;save();AU.sfx("level");toast("Unlocked! Year 2 is ready to play");}else{UI.gateErr=true;AU.sfx("miss");}render();},
-  newseason:()=>{if(!gateOpen())return;const res=seasonResult().map(r=>({id:r.f.id,name:r.f.name,d:r.d,t:r.t,c:r.c}));const snap=JSON.stringify(G);try{newSeason(G);}catch(e){console.error("newSeason",e);G=JSON.parse(snap);toast("Could not start the new year. Your save is safe. Try again, or tell us on Discord.");render();return;}const T=G.titles[G.titles.length-1];if(T)T.res=res;UI.ending=null;UI.tab="home";UI.advCache={};save();AU.startMusic("hub");
+  newseason:()=>{if(!gateOpen())return;try{AU.startMusic("hub");}catch(e){}const res=seasonResult().map(r=>({id:r.f.id,name:r.f.name,d:r.d,t:r.t,c:r.c}));const snap=JSON.stringify(G);try{newSeason(G);}catch(e){console.error("newSeason",e);G=JSON.parse(snap);toast("Could not start the new year. Your save is safe. Try again, or tell us on Discord.");render();return;}const T=G.titles[G.titles.length-1];if(T)T.res=res;UI.ending=null;UI.tab="home";UI.advCache={};save();AU.startMusic("hub");
     playScene([{n:"coach",bg:"gym",t:`A new season is here, ${G.player.name}. Rankings reset for everyone, but our camp isn't starting from zero anymore`},
       {n:"kati",f:"happy",l:"train",with:"coach",t:"This year I won't let anyone pass me! Let's go!"}],()=>render(),{bg:"gym",look:"train"});},
   replay:()=>{const i=UI.slot;const cas=!!(G&&G.casual);ACT.restart();if(cas){ACT.casualmenu();return;}ACT.beginNew(i);},
@@ -10954,7 +11038,7 @@ document.addEventListener("keydown",e=>{
   if(UI.scene&&!(UI.scene.cur&&UI.scene.cur.choice)&&(e.key===" "||e.key==="Enter")){e.preventDefault();sceneNext();return;}
   if(e.key==="Enter"&&e.target&&e.target.id==="vname"){e.preventDefault();ACT.vname();return;}
   if(e.key==="Enter"&&e.target&&e.target.id){const b={petname:"petnamebtn",redeemcode:null,gatecode:null}[e.target.id];const el=b?document.getElementById(b):e.target.id==="redeemcode"?document.querySelector("[data-act=redeem]"):e.target.id==="gatecode"?document.querySelector("[data-act=gatego]"):null;if(el){e.preventDefault();el.click();}}});
-preloadCore();setTimeout(()=>{if(!G){["happy","surprised","sad"].forEach(m=>warm(stand("kati","fight",m)));warm(`${ASSET}coach.png`);}},4000);render();try{titleIntro();}catch(e){}
+preloadCore();setTimeout(()=>{if(!G){["happy","surprised","sad"].forEach(m=>warm(stand("kati","fight",m)));warm(`${ASSET}coach.png`);}},4000);render();try{titleAttract();}catch(e){} /* v1.91.360: the 2.5D attract loop replaces the one-off cut-in (titleIntro) */
 /* v1.91.80 (Man): on the test link (any host but the real game) the title menu offers a mid-game test save, so a fix can be seen without starting over */
 const TEST_HOST=typeof location!=="undefined"&&!/(^|\.)github\.io$/.test(location.hostname);
 function loadTestSave(name){fetch(`saves/${name}.json?v=${Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}).then(s=>{if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);fixSave(s);if(typeof xlTestSetup==="function")xlTestSetup(s);G=s;UI.slot=3;save();UI.modal=null;UI.title=null;UI.tab="home";UI.tsAsk=0;
@@ -11674,7 +11758,7 @@ const BAG={st:null,
   open(){const F=bagFighters(G);if(!F.length){toast("No fighter is fit to train");return;}
     const pick=(G.mini&&G.mini.bagLast&&F.find(f=>f.id===G.mini.bagLast))||F.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
     this.st={phase:"hub",mode:"bag",id:pick.id,dk:(G.mini&&G.mini.bagDk)||"normal",practice:false};this.mount();this.draw();},
-  openMode(m,act,mail){const F=bagFighters(G);if(!F.length){toast("No fighter is fit to train");return;}const pick=(G.mini&&G.mini.bagLast&&F.find(f=>f.id===G.mini.bagLast))||F.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
+  openMode(m,act,mail){const F=bagFighters(G);if(!F.length){toast("No fighter is fit to train");return;}try{AU.startMusic("mini");}catch(e){}const pick=(G.mini&&G.mini.bagLast&&F.find(f=>f.id===G.mini.bagLast))||F.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
     this.st={phase:"pick",mode:m,act,mail,id:pick.id,dk:(G.mini&&G.mini.bagDk)||"normal",practice:false};this.mount();if(m==="live"){LIVE.pick();LIVE.st.practice=false;LIVE.st.act=act;LIVE.draw();}else if(m==="run"){RUN.pick();RUN.st.practice=false;RUN.st.act=act;RUN.draw();}else this.draw();},
   mount(){let el=document.getElementById("minibag");if(!el){el=document.createElement("div");el.id="minibag";el.className="mgame";document.body.appendChild(el);}
     el.onclick=e=>{const lv=e.target.closest("[data-lv]");if(lv&&typeof LIVE!=="undefined"){LIVE.act(lv.dataset.lv,lv.dataset.v);return;}const rn=e.target.closest("[data-rn]");if(rn&&typeof RUN!=="undefined"){if(rn.dataset.rn!=="L"&&rn.dataset.rn!=="R")RUN.act(rn.dataset.rn,rn.dataset.v);return;}const sp=e.target.closest("[data-sp]");if(sp&&typeof SPORTS!=="undefined"){SPORTS.act(sp.dataset.sp);return;}const du=e.target.closest("[data-du]");if(du&&typeof DUEL!=="undefined"){DUEL.act(du.dataset.du,du.dataset.v);return;}const b=e.target.closest("[data-mb]");if(!b)return;const a=b.dataset.mb,v=b.dataset.v;
@@ -12170,7 +12254,7 @@ const RUN={st:null,
   beatPh(now){const S=this.st,B=60/152,t=S.mT0!=null&&AU.ctx?AU.ctx.currentTime-S.mT0:(now-(S.gun||now))/1000;return ((t/B)%1+1)%1;},
   meLane(){const S=this.st;return S&&S.lanes&&S.lanes.find(l=>l.me);},
   legF(L){return L.legs?L.legs[Math.min(L.leg,L.legs.length-1)].f:L.f;},
-  set(){const S=this.st,me=this.runner();if(!me)return;AU.resume&&AU.resume();try{AU.stopMusic();}catch(e){}G.mini=G.mini||{};if(!S.race)G.mini.runLast=S.id;
+  set(){const S=this.st,me=this.runner();if(!me)return;AU.resume&&AU.resume();try{AU.startMusic("mini");}catch(e){}G.mini=G.mini||{};if(!S.race)G.mini.runLast=S.id;
     const lanes=this.field(),dist=this.dist();
     /* relay lanes: each leg's runner keeps its own top speed and tank */
     for(const L of lanes)if(L.legs){L.legs=L.legs.map(g=>({f:g.f,vmax:runVmax(g.f),cap:runCap(g.f)}));L.vmax=L.legs[0].vmax;L.cap=L.legs[0].cap;}
@@ -15135,11 +15219,11 @@ const QS={st:null,tm:null,
     while(L.length<3)L.push(this.line(QSL.intro));L.push(QSL.rule);return L;},
   open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}this.st={mid:m.id,phase:m.cq?"q":"intro",step:0,host:"excited",say:QSL.open,me:"smile"};this.st.intro=this.introLines();
     if(m.cq){this.st.host="smile";this.st.say="Welcome back to the studio! The signal just came back — same question, let's carry on!";this.st.left=QS_TIME[qsTier(m.k)]*1000;}
-    save();this.mount();this.draw();if(this.st.phase==="q")this.startTimer();try{AU.sfx("bell");}catch(e){}},
+    save();this.mount();this.draw();if(this.st.phase==="q")this.startTimer();try{AU.sfx("bell");AU.startMusic("quiz");AU.stPre();}catch(e){}},
   shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},
   mount(){let el=document.getElementById("qshow");if(!el){el=document.createElement("div");el.id="qshow";el.className="mgame qshow";document.body.appendChild(el);}
     el.onclick=e=>{const b=e.target.closest("[data-qs]");if(!b||b.disabled)return;if(performance.now()<(this.armAt||0))return;/* swallow the 2nd tap of a double-tap: "next question" and the answer buttons share a spot */this.act(b.dataset.qs,b.dataset.v);};},
-  close(){this.stopTimer();const el=document.getElementById("qshow");if(el)el.remove();this.st=null;save();render();},
+  close(){this.stopTimer();const el=document.getElementById("qshow");if(el)el.remove();this.st=null;save();try{AU.startMusic("hub");}catch(e){}render();},
   q(){const m=this.m();if(!m||!m.cq)return null;const [t,i]=m.cq.split(".").map(Number);const Q=QS_Q[t]&&QS_Q[t][i];return Q?{q:Q[0],o:Q[1],a:Q[2],x:Q[3]||"",t}:null;},
   draw1(){const m=this.m(),t=qsTier(m.k),S=qsState(G),key="t"+t;S.seen[key]=S.seen[key]||[];let pool=QS_Q[t].map((_,i)=>i).filter(i=>!S.seen[key].includes(i));if(!pool.length){S.seen[key]=[];pool=QS_Q[t].map((_,i)=>i);}
     const i=this.pick(pool);S.seen[key].push(i);m.cq=t+"."+i;m.ord=this.shuf([0,1,2,3]);m.cut=null;m.aud=null;m.hint=null;save();},
@@ -15149,7 +15233,7 @@ const QS={st:null,tm:null,
   stopTimer(){if(this.tm){clearInterval(this.tm);this.tm=null;}if(this.st&&this.st.end)this.st.left=Math.max(0,this.st.end-performance.now());},
   tick(){const S=this.st;if(!S||S.phase!=="q"){this.stopTimer();return;}const left=S.end-performance.now(),m=this.m(),tot=QS_TIME[qsTier(m.k)]*1000;
     const bar=document.querySelector(".qs-time i"),num=document.querySelector(".qs-time b");if(bar)bar.style.width=Math.max(0,left/tot*100)+"%";if(num)num.textContent=Math.max(0,Math.ceil(left/1000));
-    const sec=Math.ceil(left/1000);if(sec<=5&&sec!==S.lastSec&&left>0){S.lastSec=sec;try{AU.sfx("tick");}catch(e){}if(!S.hurried){S.hurried=true;S.me="flustered";S.host="suspense";S.say=this.fill(this.line(QSL.hurry));this.stopTimer();this.st.left=left;this.draw();this.startTimer();}}
+    const sec=Math.ceil(left/1000);if(sec<=5&&sec!==S.lastSec&&left>0){S.lastSec=sec;try{AU.sfx("tick");}catch(e){}if(!S.hurried){S.hurried=true;try{AU.trkRate(1.12);}catch(e){}S.me="flustered";S.host="suspense";S.say=this.fill(this.line(QSL.hurry));this.stopTimer();this.st.left=left;this.draw();this.startTimer();}}
     if(left<=0){this.stopTimer();this.reveal(-1);}},
   act(a,v){const S=this.st,m=this.m();if(!S||!m)return;if(a!=="aud")S.heck=null;
     if(a==="introNext"){S.step++;if(S.step<S.intro.length){S.say=this.fill(S.intro[S.step]);S.host=S.step===S.intro.length-1?"correct":"smile";this.draw();}else this.next();return;}
@@ -15181,7 +15265,7 @@ const QS={st:null,tm:null,
     if(!R.length&&left>tot-3000&&qsTier(m.k)>0)R.push(this.line(QSL.fast));
     if(!R.length&&left<3000)R.push(this.line(QSL.clutch));
     const f=S._f||{};S._f=null;return R.length?this.fill(R[0].replace(/\{f\}/g,f.f||"").replace(/\{x\}/g,f.x||"").replace(/\{s\}/g,Math.max(1,Math.ceil(left/1000)))):"";},
-  reveal(d){const S=this.st,m=this.m(),Q=this.q();if(!Q)return;const ri=m.ord.indexOf(Q.a),cs=`${QS_ABC[ri]}. ${Q.o[Q.a]}`;S.sel=d;S.rightD=ri;S.lastQ=Q;S.lastOrd=m.ord;S.react=this.reactTo(d,d===ri);
+  reveal(d){const S=this.st,m=this.m(),Q=this.q();if(!Q)return;const ri=m.ord.indexOf(Q.a),cs=`${QS_ABC[ri]}. ${Q.o[Q.a]}`;try{AU.trkRate(1);AU.sting(d===ri?"ok":"ng");}catch(e){}S.sel=d;S.rightD=ri;S.lastQ=Q;S.lastOrd=m.ord;S.react=this.reactTo(d,d===ri);
     if(d===ri){m.k++;m.bank=QS_LAD[m.k-1];S.fact=Q.x;try{AU.sfx("level");}catch(e){}
       if(m.k>=20){S.host="excited";S.me="surprised";S.say=this.fill(QSL.win);this.finish(QS_LAD[19],"win");try{AU.sfx("champ");}catch(e){}return;}
       S.phase="right";S.host="correct";S.me="smile";S.say=this.fill(this.line(QSL.right,QSL.rightShort),{a:m.bank});if(QS_SAFE.includes(m.k-1))S.safe=this.fill(QSL.safeAt[QS_SAFE.indexOf(m.k-1)],{a:m.bank});else S.safe="";m.cq=null;save();this.draw();S.bump=1;return;}
@@ -18413,7 +18497,7 @@ const XG={st:null,
   start(done,o){const L=xmasOf(G);this.st={hard:!!(o&&o.hard),t0:0,left:60,score:0,combo:0,best:0,served:0,miss:0,kid:null,done,over:false,cheer:null,cheerT:0,tick:null};
     let el=document.getElementById("xmg");if(!el){el=document.createElement("div");el.id="xmg";el.className="xmg";document.body.appendChild(el);}
     el.onclick=e=>{const b=e.target.closest("[data-xg]");if(!b)return;const v=b.dataset.xg;if(v==="go")this.begin();else if(v==="end")this.finish();else this.pick(+v);};
-    this.draw();try{AU.startMusic&&AU.startMusic("hub");}catch(e){}},
+    this.draw();try{AU.startMusic&&AU.startMusic("xmas");}catch(e){}},
   begin(){const S=this.st;S.t0=performance.now();S.phase="live";this.next();S.tick=setInterval(()=>this.step(),100);this.draw();},
   boxesFor(t){return this.st&&this.st.hard?6:t<20?3:t<40?4:5;}, /* Man (3 Dec 2026): easier — five boxes at the end, kids wait longer, picture wishes until 45 s, tiers 250/600/900 */
   next(){const S=this.st,el=performance.now()-S.t0,t=el/1000,n=this.boxesFor(t),want=Math.floor(Math.random()*XG_ITEMS.length);
@@ -18437,7 +18521,7 @@ const XG={st:null,
     else{S.combo=0;S.score=Math.max(0,S.score-(S.hard?15:5));K.born-=1000;AU.sfx("miss");K.mood="wrong";setTimeout(()=>{if(S.kid===K)K.mood="";},300);}
     this.draw();},
   end(){const S=this.st;S.over=true;clearInterval(S.tick);S.kid=null;this.draw();},
-  finish(){const S=this.st;const el=document.getElementById("xmg");if(el)el.remove();this.st=null;if(S&&S.done)S.done(S);},
+  finish(){const S=this.st;const el=document.getElementById("xmg");if(el)el.remove();this.st=null;try{AU.startMusic("hub");}catch(e){}if(S&&S.done)S.done(S);},
   draw(){const S=this.st,el=document.getElementById("xmg");if(!S||!el)return;
     if(!S.phase&&S.hard){el.innerHTML=xhIntroHTML();return;}
     if(S.over&&S.hard){el.innerHTML=xhOverHTML(S);return;}
