@@ -7,7 +7,7 @@ for(const lang of ['th','en']){const p=await b.newPage(),errs=[];p.on('pageerror
    t(pick+': only she is in the camp',()=>roster(g).length===1&&roster(g)[0].id===pick);
    t(pick+': two rivals in her division',()=>g.casual.rivals.length===2&&g.casual.rivals.every(id=>g.F[id].div===g.F[pick].div&&g.F[id].camp==='rival'));
    t(pick+': each girl ranked once, in her own division',()=>CASUAL_IDS.every(id=>['A','B'].filter(d=>g.rank[d]&&g.rank[d][id]).length===1&&g.rank[g.F[id].div][id]));
-   t(pick+': starts at her camp level',()=>g.F[pick].lvl===(pick==='prod_B'?2:1)&&Math.abs(ovr(g.F[pick].a)-8.4)<.6);
+   t(pick+': starts at her camp level',()=>g.F[pick].lvl===(pick==='prod_B'?2:1)&&Math.abs(ovr(g.F[pick].a)-8.4-((typeof QP_START!=='undefined'&&QP_START[pick])||0))<.6);
    t(pick+': intro and ending scenes build',()=>casualIntroSteps(g).length>=5&&casualEnding(g).steps.length>=4);
    g.week=10;t(pick+': no Story Mode scene can play',()=>pendingEvents().every(e=>e.casual));
    g.week=50;g.champ={[g.F[pick].div]:pick};t(pick+': the parade plays when she wins',()=>pendingEvents().some(e=>e.id==='champ_parade'));
