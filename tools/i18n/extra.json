@@ -35460,5 +35460,19 @@
  " · ปิดได้ในกระดาน": " · you can hide it on the board",
  "อันดับสะสมของทุกค่าย · ค่ายของคุณแสดงในชื่อ ": "All-time camp rankings · your camp shows as ",
  "<div class=\"set\"><span><b>หอเกียรติยศออนไลน์</b><small>": "<div class=\"set\"><span><b>Online Hall of Fame</b><small>",
- ".mp4\"></video><button class=\"svid-skip\" type=\"button\">ข้าม ▸</button>": ".mp4\"></video><button class=\"svid-skip\" type=\"button\">Skip ▸</button>"
+ ".mp4\"></video><button class=\"svid-skip\" type=\"button\">ข้าม ▸</button>": ".mp4\"></video><button class=\"svid-skip\" type=\"button\">Skip ▸</button>",
+ " ไฟต์</p>": " fights</p>",
+ "<p class=\"onl lbtop\">👑 ค่ายชกมากสุดตอนนี้ <b>": "<p class=\"onl lbtop\">👑 Most fights right now: <b>",
+ "<h3 class=\"hoft\">🏆 หอเกียรติยศออนไลน์</h3>": "<h3 class=\"hoft\">🏆 Online Hall of Fame</h3>",
+ " · ทั้งหมด ": " · ",
+ "<p class=\"meta\">ค่ายที่ชกมากที่สุด นับทุกไฟต์ตั้งแต่เปิดค่าย": "<p class=\"meta\">The camps that have fought the most, counting every fight since the camp opened",
+ "<div class=\"hofme lbme\"><span><b>ค่ายของคุณซ่อนอยู่</b><small>เปิดแสดงได้ในหน้าตั้งค่า</small></span></div>": "<div class=\"hofme lbme\"><span><b>Your camp is hidden</b><small>You can show it again in Settings</small></span></div>",
+ " ไฟต์</small></span></div>": " fights</small></span></div>",
+ "<div class=\"hofme lbme\"><span><b>อันดับของคุณ</b><small>": "<div class=\"hofme lbme\"><span><b>Your rank</b><small>",
+ "</b> ไฟต์</span></li>": "</b> fights</span></li>",
+ "</button><button class=\"btn sm gold\" data-act=\"hofopen\">เปิด</button></span></div>": "</button><button class=\"btn sm gold\" data-act=\"hofopen\">Open</button></span></div>",
+ "แสดงค่ายของฉัน": "Show my camp",
+ "ซ่อนค่ายของฉัน": "Hide my camp",
+ "ค่ายที่ชกมากสุด · ตอนนี้ค่ายของคุณซ่อนอยู่": "Camps with the most fights · your camp is hidden",
+ "ค่ายที่ชกมากสุด · ค่ายของคุณแสดงในชื่อ ": "Camps with the most fights · your camp shows as "
 }

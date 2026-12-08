@@ -7892,7 +7892,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.376";
+const VERSION="1.91.377";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -19654,7 +19654,7 @@ var ONL=(()=>{const URL0="https://mtm-online.muaythaimoe.workers.dev";
   if(typeof addEventListener!=="undefined"){addEventListener("pagehide",()=>flush(true));if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush(true);});}
   return {add,load,line,send,live};})();
 function onlineLineHTML(){return ONL?ONL.line():"";}
-function onlineFbHTML(){return `${typeof G!=="undefined"&&G?`<div class="set"><span><b>Online Hall of Fame</b><small>${lbOn(G)?`All-time camp rankings · your camp shows as ${esc(lbName(G))} · you can hide it on the board`:"All-time camp rankings · your camp is hidden"}</small></span><button class="btn sm gold" data-act="hofopen">Open</button></div>`:""}<div class="set setfb"><span><b>Message the developer</b><small>A bug, a wish, something you liked: write it here. No name needed.</small></span>
+function onlineFbHTML(){return `${typeof G!=="undefined"&&G?`<div class="set"><span><b>Online Hall of Fame</b><small>${lbOn(G)?`Camps with the most fights · your camp shows as ${esc(lbName(G))}`:"Camps with the most fights · your camp is hidden"}</small></span><span class="hofset"><button class="btn sm ghost" data-act="${lbOn(G)?"lboff":"lbon"}">${lbOn(G)?"Hide my camp":"Show my camp"}</button><button class="btn sm gold" data-act="hofopen">Open</button></span></div>`:""}<div class="set setfb"><span><b>Message the developer</b><small>A bug, a wish, something you liked: write it here. No name needed.</small></span>
   <span class="fbrow"><textarea id="fbtext" maxlength="500" rows="3" placeholder="Type here (up to 500 characters)" aria-label="Message to the developer"></textarea><button class="btn sm primary" data-act="fbsend">Send</button></span></div>`;}
 if(typeof ACT!=="undefined"){
   ACT.fbsend=async()=>{const el=document.getElementById("fbtext");const v=el?el.value.trim():"";if(v.length<2){toast("Write something first.");return;}
@@ -19688,7 +19688,7 @@ function hofFastHTML(){const D=UI.hofData,me=typeof G!=="undefined"&&G&&G.hofId?
 const PXI_GEAR='<svg class="pxi pxi-gear" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/></svg>',PXI_CUP='<svg class="pxi pxi-cup" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/></svg>';
 function hofBtnHTML(t){return t?`<button class="tm-sub" data-act="hofopen">${PXI_CUP}<span>Hall of Fame</span></button>`:`<button class="btn sm gold hofbtn" data-act="hofopen">🏆 Online Hall of Fame</button>`;}
 if(typeof ACT!=="undefined"){
-  ACT.hofopen=()=>{UI.modal={type:"hof"};UI.hofTab=UI.hofTab||"lb";hofLoad();lbLoad(true);render();};
+  ACT.hofopen=()=>{UI.modal={type:"hof"};lbLoad(true);render();};
   ACT.hoftab=d=>{UI.hofTab=d.v;render();};
   ACT.hofon=async()=>{const el=document.getElementById("hofname");const n=(el?el.value:"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
     if(!n){toast("Pick a name to show first.");return;}G.hof={on:1,name:n,n:0};hofId(G);save();toast("Sending…");
@@ -19713,29 +19713,36 @@ function lbSync(G,force){if(!G||!G.player||G.ended||!lbOn(G)||!lbLive())return;c
   const st=lbStats(G),key=JSON.stringify(st);if(!force&&G.lb&&G.lb.sent===key)return;lbLast=now;
   if(!G.hofId){hofId(G);try{save();}catch(e){}} /* keep one id per save, or every visit would add the camp again */
   try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),...st})}).then(r=>{if(r.ok){G.lb=G.lb||{};G.lb.sent=key;}}).catch(()=>{});}catch(e){}}
-function lbLoad(withMe){UI.lbErr=false;const me=withMe&&typeof G!=="undefined"&&G&&G.hofId?`?me=${G.hofId}`:"";
+function lbLoad(withMe){UI.lbErr=false;const id=withMe&&lbMeId(),me=id?`?me=${id}`:"";
   try{fetch(LB_URL+"/lb"+me).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){UI.lbData=j;}else UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof"||!(typeof G!=="undefined"&&G))render();}).catch(()=>{UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.lbErr=true;}}
-const lbVal=(k,r)=>k==="wins"?`<b>${r.w}</b> wins<small>from ${r.f} fights</small>`:k==="weeks"?`<b>${r.wk}</b> weeks`:k==="lv"?`<b>Lv.${r.lv}</b>`:`<b>${r.h}</b> titles`;
-const lbSub=(k,r)=>k==="lv"?r.s:k==="weeks"?hofWk(r.wk):k==="honors"?`${r.w} wins`:r.s;
-function lbHTML(){const D=UI.lbData,meC=typeof G!=="undefined"&&G&&G.hofId?G.hofId.slice(0,8):null;
-  const board=!D?`<p class="meta">${UI.lbErr?"Can't reach the board right now. Please try again later.":"Loading…"}</p>`:LB_K.map(k=>{const L=(D.lb||{})[k]||[];
-    return `<div class="hofcat"><div class="hofh"><b>${LB_I[k]} ${LB_N[k]}</b></div>${L.length?`<ol class="hofl">${L.map((r,i)=>`<li class="${r.c===meC?"me":""}"><span class="hofr">${i+1}</span><span class="hofn">${esc(r.name)}<small>${esc(lbSub(k,r)||"")}</small></span><span class="hofw lbv">${lbVal(k,r)}</span></li>`).join("")}</ol>`:`<p class="meta hofe">No camps on the board yet</p>`}</div>`;}).join("");
-  let mine="";if(typeof G!=="undefined"&&G&&G.player){
-    if(lbOn(G)){const M=D&&D.me,st=lbStats(G),rk=k=>M&&M.rank&&M.rank[k]?`#${M.rank[k]}`:"–";
-      mine=`<div class="hofme lbme"><span><b>Your camp · ${esc(st.name)}</b><small>${LB_K.map(k=>`${LB_I[k]} ${rk(k)}`).join(" · ")}${M?"":" · joins the board at the next week end"}</small></span><button class="btn sm ghost" data-act="lboff">Hide my camp</button></div>`;}
-    else mine=`<div class="hofme lbme"><span><b>Your camp isn't on the board</b><small>Turning it on shows the name ${esc(lbName(G))} and your top fighter's name</small></span><button class="btn sm primary" data-act="lbon">Show my camp</button></div>`;}
-  return `<p class="meta">All-time totals for every camp, updated every time a week ends ${D&&D.n?` · on the board: ${D.n} camps`:""}</p>${mine}<div class="hofg">${board}</div>`;}
-function hofHTML(){const tab=UI.hofTab||"lb";
-  return `<h3 class="hoft">🏆 Online Hall of Fame</h3><div class="hoftabs"><button class="chip" aria-pressed="${tab==="lb"}" data-act="hoftab" data-v="lb">Camp rankings</button><button class="chip" aria-pressed="${tab==="fast"}" data-act="hoftab" data-v="fast">Fastest milestones</button></div>${tab==="lb"?lbHTML():hofFastHTML()}`;}
-/* the title screen shows who leads the wins board */
-function lbTitleHTML(){const L=UI.lbData&&UI.lbData.lb&&UI.lbData.lb.wins;if(!L||!L.length)return "";const r=L[0];
-  return `<p class="onl lbtop">👑 Most wins right now: <b>${esc(r.name)}</b> · ${r.w} wins</p>`;}
+/* v1.91.376 (Man, from his phone: "just the most fights, 1-2-3 scrolling to 10, and the player's rank — cut the rest, it's too much for now"):
+   one board, most fights. The milestone tab is gone from view (its code stays). The title screen also sends the latest save's totals,
+   so a camp joins the board as soon as its player opens the new version, without pressing Continue. */
+const lbMeId=()=>typeof G!=="undefined"&&G&&G.hofId?G.hofId:UI.lbMe||null;
+function lbHTML(){const D=UI.lbData,me=lbMeId(),meC=me?me.slice(0,8):null,L=D&&D.lb&&D.lb.fights||[];
+  const list=!D?`<p class="meta">${UI.lbErr?"Can't reach the board right now. Please try again later.":"Loading…"}</p>`:L.length?`<ol class="hofl lbl">${L.map((r,i)=>`<li class="${r.c===meC?"me":""}"><span class="hofr">${i+1}</span><span class="hofn">${esc(r.name)}<small>${esc(r.s||"")}</small></span><span class="hofw lbv"><b>${fmtN(r.f)}</b> fights</span></li>`).join("")}</ol>`:`<p class="meta hofe">No camps on the board yet</p>`;
+  const M=D&&D.me,rk=M&&M.rank&&M.rank.fights;
+  const mine=M?`<div class="hofme lbme"><span><b>Your rank</b><small>${esc(M.name)}</small></span><span class="lbrk">${rk?`#${rk}`:"–"}<small>${fmtN(M.f)} fights</small></span></div>`
+    :typeof G!=="undefined"&&G&&!lbOn(G)?`<div class="hofme lbme"><span><b>Your camp is hidden</b><small>You can show it again in Settings</small></span></div>`:"";
+  return `<p class="meta">The camps that have fought the most, counting every fight since the camp opened ${D&&D.n?` · ${D.n} camps`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
+
+function hofHTML(){return `<h3 class="hoft">🏆 Online Hall of Fame</h3>${lbHTML()}`;}
+/* the title screen shows who has fought the most */
+function lbTitleHTML(){const L=UI.lbData&&UI.lbData.lb&&UI.lbData.lb.fights;if(!L||!L.length)return "";const r=L[0];
+  return `<p class="onl lbtop">👑 Most fights right now: <b>${esc(r.name)}</b> · ${fmtN(r.f)} fights</p>`;}
+/* the latest save on this device joins the board from the title screen */
+function lbTitleSync(){if(typeof G!=="undefined"&&G||typeof loadSlot!=="function"||!lbLive())return lbLoad(false);
+  let bi=0,best=null;for(let i=1;i<=3;i++){const x=loadSlot(i);if(x&&x.player&&(!best||(x.savedAt||0)>(best.savedAt||0))){best=x;bi=i;}}
+  if(!best||!lbOn(best))return lbLoad(false);
+  if(!best.hofId){try{const raw=JSON.parse(localStorage.getItem(slotKey(bi)));raw.hofId=hofId(best);localStorage.setItem(slotKey(bi),JSON.stringify(raw));}catch(e){return lbLoad(false);}}
+  UI.lbMe=best.hofId;
+  try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:best.hofId,...lbStats(best)})}).catch(()=>{}).finally(()=>lbLoad(true));}catch(e){lbLoad(true);}}
 if(typeof ACT!=="undefined"){
   ACT.lboff=async()=>{if(!G)return;G.lb={off:1};save();try{await fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})});}catch(e){}
     toast("Your camp is off the board");lbLoad(true);render();};
   ACT.lbon=()=>{if(!G)return;G.lb={off:0};save();lbLast=0;lbSync(G,true);toast("Your camp will be on the board in a few seconds");setTimeout(()=>lbLoad(true),2500);render();};}
 if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined")lbSync(G);}catch(e){}},30000);
-if(typeof document!=="undefined")lbLoad(false);
+if(typeof document!=="undefined")setTimeout(()=>{try{lbTitleSync();}catch(e){}},1500);
 /* v1.91.366 (Man: announcements without pushing the game): items from the server's news.json, each shown once per player,
    only in the camp screen (never over a scene, fight or another window) and not during a new camp's first quiet weeks. */
 const ANN={list:null,busy:false};
