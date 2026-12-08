@@ -5143,6 +5143,14 @@ function campLevel(G){const t=facTotal(G);return t>=13?3:t>=5?2:1;}
 const CAMP_LV_NAME=["","ค่ายเก่าทรุดโทรม","ค่ายที่กำลังฟื้นตัว","ค่ายมวยทันสมัย"];
 // v1.23: the class starts with one student and grows a person or two a week; a fully built camp holds 30
 const STU_MAX=30,STU_MAX_KIDS=54;
+/* v1.91.379 (player feedback 8 Dec: "classroom is maxed, but it still tells me to upgrade it"): what can still raise the student cap, in order */
+function capWays(G){const ks=kidSeats(G),lv=G.fac.classroom||0,stN=Math.min(5,G.staff?G.staff.length:(G.fac.assistants||0)),
+    raw=6+lv*3+(G.fac.daeng-1)*2+stN+ks,hard=Math.min(STU_MAX+ks,STU_MAX_KIDS),w=[];
+  if(raw<hard){if(lv<FACILITIES.classroom.cost.length&&!(typeof facLocked==="function"&&facLocked(G,"classroom")))w.push("ขยายลานสอนคอร์ส");
+    if((G.fac.daeng||1)<DAENG_COST.length)w.push("ส่งครูแดงอบรม");if(stN<5)w.push("จ้างผู้ช่วยครูเพิ่ม");}
+  if(studentCap(G)<STU_MAX_KIDS&&(G.kids||[]).length<kidSlots(G))w.push("จ้างครูสอนเด็ก (รับนักเรียนได้ถึง "+STU_MAX_KIDS+" คน)");
+  return w;}
+function capWayText(G){const w=capWays(G);return w.length?w.slice(0,2).join(" หรือ"):"";}
 function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_KIDS,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants)+ks);}
 /* v1.91.225 (Man): camp fame in named steps — each step is a real perk, and a step once reached is kept (the weekly drift stops at its floor) */
 const REP_TIERS=[{min:0,n:"ค่ายเล็ก ๆ ในตำบล",p:"เพิ่งเริ่มมีคนรู้จัก"},{min:20,n:"ดังทั่วอำเภอ",p:"คนอยากมาเรียนมวยมากขึ้น"},{min:40,n:"ดังทั่วจังหวัด",p:"ค่าตัวไฟต์ +20% · ข้อเสนอไฟต์ 3 คู่ต่อคน"},{min:60,n:"ค่ายดีเด่นประจำจังหวัด",p:"สปอนเซอร์ขึ้นเป็น ฿2,500/สัปดาห์ · ค่าตัวไฟต์ +24%"},{min:80,n:"ดังไปทั่วภาคเหนือ",p:"สปอนเซอร์ ฿4,000/สัปดาห์ · ค่าตัวไฟต์ +28% · คนแห่มาเรียน"}];
@@ -7237,7 +7245,7 @@ const EVENTS=[
   {n:"coach",t:G=>`ของในค่ายมันเก่ากว่าอายุ${ME(G)}อีกนะ ถ้าได้อุปกรณ์ซ้อมใหม่ เด็ก ๆ จะฝึกได้ผลขึ้นเยอะ อัปครบห้าขั้น ค่ายก็จะเลื่อนระดับ ค่าเรียนขึ้นด้วย`},
   {choice:[{t:"ไปดูหน้าอัปเกรดค่าย",fx:G=>{if(typeof UI!=="undefined"){UI.tab="camp";UI.csub="fac";}},then:[{n:"coach",t:"ดี ดูไว้ก่อน เก็บเงินแล้วค่อยซื้อทีละชิ้น"}]},
    {t:"เอาเทปพันไว้ก่อน",then:[{n:"nar",t:"เทปกาวสามม้วนทำหน้าที่ได้ดีเกินคาด …จนถึงสัปดาห์หน้า"}]}]}]},
- {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2,bg:"camp",steps:[
+ {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2&&capWays(G)[0]==="ขยายลานสอนคอร์ส",bg:"camp",steps:[
   {n:"nar",t:"แม่ลูกคู่หนึ่งยืนรออยู่หน้าค่ายตั้งแต่เช้า ลูกชายใส่นวมสีชมพูที่ใหญ่กว่าหัว"},
   {n:"npc",who:"คุณแม่",t:"ลานเต็มแล้วเหรอคะ ลูกอยากเรียนกับพี่ ๆ ที่ออกทีวีมากเลย"},
   {n:"coach",t:"คนอยากมาเรียนเกินที่เรารับไหวแล้ว ขยายลานสอนคอร์ส เงินค่าเรียนจะเข้าทุกสัปดาห์เลยนะ"},
@@ -11842,7 +11850,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.379";
+const VERSION="1.91.380";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12455,12 +12463,12 @@ function coachTips(force){const T=[],R=roster(G);if(!coachOn()&&!force)return T;
   if(loanOk(G))T.push({p:11,t:"เงินจะไม่พอจ่ายแล้ว ถ้าจำเป็นจริง ๆ ยังมีเงินกู้ด่วน แต่ครูไม่ชอบเลย ดอกแพงและพวกหมวกกันน็อกจะมาวุ่นวาย",act:{k:"loan",label:"ดูเงินกู้ด่วน"}});
   if(weeksLeft()<=6){if(true)T.push({p:10,t:`⚠ ถ้ารายรับเท่าเดิม เงินจะหมดในราว ${weeksLeft()} สัปดาห์! รับไฟต์ สอนคลาสพิเศษ หรือลดค่าจ้าง`,act:{k:"tab",v:"fights",label:"ดูไฟต์"}});}
   else if(weeksLeft()<=10)T.push({p:7,t:`ครูเตือนไว้ก่อน: ถ้ารายรับเท่านี้ เงินจะหมดในราว ${weeksLeft()} สัปดาห์ ลองรับไฟต์เพิ่มหรือดูจดหมายที่มีเงินรออยู่`,act:{k:"tab",v:"fights",label:"ดูข้อเสนอ"}});
-  else if(weeklyNet(G)<0&&!((G.season||1)===1&&G.week<5)){ /* v1.91.325 (Man): no money advice in a new camp's first four weeks — the week-2 report already says costs beat income for now */const full=studentDemand(G)>studentCap(G);T.push({p:6,t:full?`รายจ่ายมากกว่ารายรับ ${fmt(-weeklyNet(G))}/สัปดาห์ คนอยากเรียนเกินที่รับไหว จ้างผู้ช่วยครูหรือขยายลานสอนจะได้เงินเพิ่ม`:`รายจ่ายมากกว่ารายรับ ${fmt(-weeklyNet(G))}/สัปดาห์ ลองสอนคลาสพิเศษหรือรับไฟต์เพิ่ม`,act:full?{k:"tab",v:"camp",sub:"staff",label:"ไปจ้างผู้ช่วยครู"}:{k:"campacts",label:"เลือกกิจกรรมค่าย"}});}
+  else if(weeklyNet(G)<0&&!((G.season||1)===1&&G.week<5)){ /* v1.91.325 (Man): no money advice in a new camp's first four weeks — the week-2 report already says costs beat income for now */const full=studentDemand(G)>studentCap(G);T.push({p:6,t:full&&capWayText(G)?`รายจ่ายมากกว่ารายรับ ${fmt(-weeklyNet(G))}/สัปดาห์ คนอยากเรียนเกินที่รับไหว ${capWayText(G)}จะได้เงินเพิ่ม`:`รายจ่ายมากกว่ารายรับ ${fmt(-weeklyNet(G))}/สัปดาห์ ลองสอนคลาสพิเศษหรือรับไฟต์เพิ่ม`,act:full?{k:"tab",v:"camp",sub:"staff",label:"ไปจ้างผู้ช่วยครู"}:{k:"campacts",label:"เลือกกิจกรรมค่าย"}});}
   /* v1.91.271 (playtest): a new player whose class is full may not know building is the way to grow — say so once it's affordable */
   {const dem=studentDemand(G),cap=studentCap(G),lv=G.fac.classroom||0,c=FACILITIES.classroom.cost[lv];if(dem>cap&&c!=null&&G.cash>=c+15000&&!facLocked(G,"classroom"))T.push({p:6,t:`มีคนอยากเรียน ${dem} คน แต่รับได้แค่ ${cap} ขยายลานสอนคอร์ส (${fmt(c)}) รับเพิ่มได้อีก 3 คน ค่าเรียนจะคืนทุนในไม่กี่สัปดาห์`,act:{k:"tab",v:"camp",sub:"fac",label:"ไปสร้าง"}});}
   if(G.debt>0&&G.cash>=G.debt+60000)T.push({p:4,t:`ตอนนี้เงินพอปิดหนี้ปู่ชัยแล้ว (เหลือ ${fmt(G.debt)}) · หนี้ไม่มีดอกเบี้ย ไม่ต้องรีบ แต่ถ้าปิดจะได้ชื่อเสียงและฉากพิเศษ · ปิดได้ที่หน้าจัดการค่าย`}); /* v1.91.227 (Man): tell players what clearing the debt buys them */
 if(G.cash<0)T.push({p:10,t:G.diff==="easy"?`เงินติดลบมา ${G.negWeeks} สัปดาห์ ถ้ายังติดลบ ครูแดงจะไปขอยืดหนี้ให้ ยอดติดลบจะรวมเข้ากับหนี้ค่าย`:`เงินติดลบมา ${G.negWeeks} สัปดาห์ ถ้าติดลบ 4 สัปดาห์จนเกิน ฿10,000 ค่ายจะล้มละลาย`});
-  if(studentDemand(G)>studentCap(G)+2)T.push({p:5,t:`นักเรียนเต็มค่ายแล้ว ยังมีคนอยากเรียนอีก ${studentDemand(G)-studentCap(G)} คน อัปลานสอนคอร์สจะรับเพิ่มได้ทีละ 3 คน`,act:{k:"tab",v:"camp",sub:"fac",label:"ไปอัปลานสอน"}});
+  if(studentDemand(G)>studentCap(G)+2&&capWays(G).length){const w=capWays(G),cr=w[0]==="ขยายลานสอนคอร์ส";T.push({p:5,t:`นักเรียนเต็มค่ายแล้ว ยังมีคนอยากเรียนอีก ${studentDemand(G)-studentCap(G)} คน ${cr?"อัปลานสอนคอร์สจะรับเพิ่มได้ทีละ 3 คน":capWayText(G)+"จะรับเพิ่มได้"}`,act:{k:"tab",v:"camp",sub:cr?"fac":"staff",label:cr?"ไปอัปลานสอน":"ไปดู"}});}
   {const un=(G.losses||[]).filter(l=>!l.watched&&G.F[l.b]&&G.F[l.b].camp!=="quest"&&l.absWeek!=null&&gameWeek(G)-l.absWeek<=6);if(un.length)T.push({p:4,t:`ยังไม่ได้ดูเทปไฟต์ที่${G.F[un[un.length-1].a].name}แพ้ ดูกับทีมแล้วได้ EXP และรู้ทางคู่ชกคนนั้น`,act:{k:"lossrev",label:"ทบทวนไฟต์"}});}
   if(dustSeason(G)&&ytKey(G)!=="pm25"&&!(G.fac.airgym||G.fac.purifier))T.push({p:6,t:`หน้าฝุ่นประจำปี (สัปดาห์ 38–46) ซ้อมได้ผลลด 10% เครื่องฟอกอากาศ ${fmt(FACILITIES.purifier.cost[0])} ช่วยได้ทุกปี แต่หน้าฝุ่นต้องจ่ายค่าไฟและไส้กรอง`});
   if(heatOn(G)&&!coolRoom(G))T.push({p:8,t:`ร้อนจัดปีเอลนีโญ ซ้อมได้ผลลด 20% และล้าเพิ่มทุกสัปดาห์ ติดแอร์ห้องซ้อม ${fmt(FACILITIES.aircon.cost[0])} ช่วยได้`});
@@ -13325,7 +13333,7 @@ function studInfoHTML(){const n=students(G),cap=studentCap(G),d=studentDemand(G)
    <p class="meta">นักเรียนมาเพิ่มทีละ 1–2 คนต่อสัปดาห์ จนถึงจำนวนที่อยากเรียนหรือที่ค่ายรับไหว ค่ายเต็มที่สุดรับได้ ${STU_MAX} คน</p>
    <h3>คนอยากเรียน ${d} คน มาจาก</h3><ul class="mlist"><li>ชื่อเสียง · ป้ายค่าย · รถสองแถว · เวทีมาตรฐาน · ระดับค่าย</li></ul>
    <h3>รับได้สูงสุด ${cap} คน</h3><ul class="mlist"><li>เริ่มต้น 6 · ลานสอน +3/ระดับ · อัปครูแดง +2/ระดับ · ครูที่จ้าง +1/คน (สูงสุด 5)</li></ul>
-   ${d>cap?`<p class="meta goldt">อยากเรียน ${d} คน แต่รับได้ ${cap} · อัปลานสอนที่จัดการค่าย</p>`:n<Math.min(d,cap)?`<p class="meta">กำลังมาเพิ่ม: อีก ${Math.min(d,cap)-n} คน</p>`:""}`;}
+   ${d>cap?`<p class="meta goldt">อยากเรียน ${d} คน แต่รับได้ ${cap} · ${capWayText(G)||"ค่ายรับนักเรียนได้เต็มที่แล้ว"}</p>`:n<Math.min(d,cap)?`<p class="meta">กำลังมาเพิ่ม: อีก ${Math.min(d,cap)-n} คน</p>`:""}`;}
 function weekCards(r){const R=roster(G);if(!R.length)return "";const P={};(r.prog||[]).forEach(p=>P[p.id]=p);
   return `<div class="wkcards">${R.map(f=>{const p=P[f.id];const nb=nextBooking(f);return `<div class="wkc px">${faceImg(f,"sm")}<b>${esc(f.name)} <span class="lv">Lv.${f.lvl}</span></b>
     <div class="minis"><span>EXP</span>${mini(f.xp/Math.max(1,xpNeed(f))*100,"var(--gold)")}<span>ล้า</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
@@ -15469,7 +15477,7 @@ const kfmt=v=>Math.abs(v)>=1000?(v<0?"-":"")+"฿"+(Math.abs(v)/1000).toFixed(Ma
 function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upkeep(G),wg=wages(G),sp=G.sponsorWk||0,debt=G.debt>0&&(G.week%4===0)?Math.min(5000,G.debt):0,net=inc+sp-up-wg;
   const tip=net<0?(G.cash/-net<6?`รายจ่ายประจำมากกว่ารายรับ เงินพอใช้อีกราว ${Math.max(1,Math.floor(G.cash/-net))} สัปดาห์ ควรรับไฟต์หรือเปิดตู้จดหมายหารายได้`:`รายจ่ายประจำมากกว่ารายรับ ต้องอาศัยค่าตัวไฟต์ เพิ่มนักเรียน หรือลดค่าจ้าง`):`รายรับประจำพอจ่ายแล้ว เหลือสัปดาห์ละ ${fmt(net)} เก็บไว้อัปเกรดค่ายได้`;
   const full=studentDemand(G)>studentCap(G),dis=G.disaster&&G.disaster.untilAbs!=null&&gameWeek(G)<G.disaster.untilAbs;
-  const why=dis?`รายได้ค่าเรียนลดเพราะ${esc(G.disaster.name)}`:full?`คนอยากเรียน ${studentDemand(G)} คน แต่ค่ายรับได้ ${studentCap(G)} คน · ขยายลานสอนจะได้นักเรียนเพิ่ม`:`ค่าเรียนคนละ ${fmt(studentFee(G))} ต่อสัปดาห์`;
+  const why=dis?`รายได้ค่าเรียนลดเพราะ${esc(G.disaster.name)}`:full?`คนอยากเรียน ${studentDemand(G)} คน แต่ค่ายรับได้ ${studentCap(G)} คน · ${capWayText(G)?capWayText(G)+"จะได้นักเรียนเพิ่ม":"ค่ายรับนักเรียนได้เต็มที่แล้ว"}`:`ค่าเรียนคนละ ${fmt(studentFee(G))} ต่อสัปดาห์`;
   const row=(l,v)=>v?`<div class="kv-row"><span>${l}</span><b class="num ${v<0?"neg":"pos"}">${v<0?"−":"+"}${fmt(Math.abs(Math.round(v)))}</b></div>`:"";
   const R=H.slice(-5).map((h,i,a)=>i?{...h,d:h.cash-a[i-1].cash}:null).filter(Boolean).reverse();
   return `<h2>การเงิน</h2><div class="bigcash"><small>เงินสดตอนนี้</small><b class="num">${fmt(G.cash)}</b><span class="num ${net<0?"negt":"post"}">${net<0?"−":"+"}${fmt(Math.abs(net))} ต่อสัปดาห์</span></div>
@@ -23739,7 +23747,7 @@ if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.ke
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="3e3fa3ad13";
+var B="191530bb2c";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

@@ -35474,5 +35474,19 @@
  "แสดงค่ายของฉัน": "Show my camp",
  "ซ่อนค่ายของฉัน": "Hide my camp",
  "ค่ายที่ชกมากสุด · ตอนนี้ค่ายของคุณซ่อนอยู่": "Camps with the most fights · your camp is hidden",
- "ค่ายที่ชกมากสุด · ค่ายของคุณแสดงในชื่อ ": "Camps with the most fights · your camp shows as "
+ "ค่ายที่ชกมากสุด · ค่ายของคุณแสดงในชื่อ ": "Camps with the most fights · your camp shows as ",
+ " หรือ": " or ",
+ "จ้างครูสอนเด็ก (รับนักเรียนได้ถึง ": "hire a kids' class teacher (up to ",
+ "จ้างผู้ช่วยครูเพิ่ม": "hire another assistant coach",
+ "ส่งครูแดงอบรม": "send Kru Daeng for training",
+ "ขยายลานสอนคอร์ส": "expand the class yard",
+ "ค่ายรับนักเรียนได้เต็มที่แล้ว": "the camp is at its student limit",
+ "ไปดู": "Take a look",
+ "จะรับเพิ่มได้": " to take more",
+ "อัปลานสอนคอร์สจะรับเพิ่มได้ทีละ 3 คน": "upgrade the class yard to take 3 more each level",
+ " คน ": " students; ",
+ "จะได้เงินเพิ่ม": " to earn more",
+ "/สัปดาห์ คนอยากเรียนเกินที่รับไหว ": "/week. More people want to learn than you can take: ",
+ "จะได้นักเรียนเพิ่ม": " for more students",
+ " คน · ": " · "
 }

@@ -359,7 +359,7 @@ const EVENTS=[
   {n:"coach",t:G=>`The gear in this camp is older than ${ME(G)}. New training gear would help the kids a lot. Five upgrades and the camp moves up a level, and class fees go up too`},
   {choice:[{t:"Go to camp upgrades",fx:G=>{if(typeof UI!=="undefined"){UI.tab="camp";UI.csub="fac";}},then:[{n:"coach",t:"Good, take a look first. Save up and buy one piece at a time"}]},
    {t:"Tape it up for now",then:[{n:"nar",t:"Three rolls of duct tape do the job better than expected… until next week"}]}]}]},
- {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2,bg:"camp",steps:[
+ {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2&&capWays(G)[0]==="expand the class yard",bg:"camp",steps:[
   {n:"nar",t:"A mother and son have been waiting at the gate since morning; the boy's pink gloves are bigger than his head"},
   {n:"npc",who:"Mother",t:"Is it full already? My son really wants to learn from the girls on TV"},
   {n:"coach",t:"More people want to learn than we can take. Expand the class area and the fees come in every week"},

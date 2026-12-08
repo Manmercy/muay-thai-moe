@@ -1183,6 +1183,14 @@ function campLevel(G){const t=facTotal(G);return t>=13?3:t>=5?2:1;}
 const CAMP_LV_NAME=["","ค่ายเก่าทรุดโทรม","ค่ายที่กำลังฟื้นตัว","ค่ายมวยทันสมัย"];
 // v1.23: the class starts with one student and grows a person or two a week; a fully built camp holds 30
 const STU_MAX=30,STU_MAX_KIDS=54;
+/* v1.91.379 (player feedback 8 Dec: "classroom is maxed, but it still tells me to upgrade it"): what can still raise the student cap, in order */
+function capWays(G){const ks=kidSeats(G),lv=G.fac.classroom||0,stN=Math.min(5,G.staff?G.staff.length:(G.fac.assistants||0)),
+    raw=6+lv*3+(G.fac.daeng-1)*2+stN+ks,hard=Math.min(STU_MAX+ks,STU_MAX_KIDS),w=[];
+  if(raw<hard){if(lv<FACILITIES.classroom.cost.length&&!(typeof facLocked==="function"&&facLocked(G,"classroom")))w.push("ขยายลานสอนคอร์ส");
+    if((G.fac.daeng||1)<DAENG_COST.length)w.push("ส่งครูแดงอบรม");if(stN<5)w.push("จ้างผู้ช่วยครูเพิ่ม");}
+  if(studentCap(G)<STU_MAX_KIDS&&(G.kids||[]).length<kidSlots(G))w.push("จ้างครูสอนเด็ก (รับนักเรียนได้ถึง "+STU_MAX_KIDS+" คน)");
+  return w;}
+function capWayText(G){const w=capWays(G);return w.length?w.slice(0,2).join(" หรือ"):"";}
 function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_KIDS,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants)+ks);}
 /* v1.91.225 (Man): camp fame in named steps — each step is a real perk, and a step once reached is kept (the weekly drift stops at its floor) */
 const REP_TIERS=[{min:0,n:"ค่ายเล็ก ๆ ในตำบล",p:"เพิ่งเริ่มมีคนรู้จัก"},{min:20,n:"ดังทั่วอำเภอ",p:"คนอยากมาเรียนมวยมากขึ้น"},{min:40,n:"ดังทั่วจังหวัด",p:"ค่าตัวไฟต์ +20% · ข้อเสนอไฟต์ 3 คู่ต่อคน"},{min:60,n:"ค่ายดีเด่นประจำจังหวัด",p:"สปอนเซอร์ขึ้นเป็น ฿2,500/สัปดาห์ · ค่าตัวไฟต์ +24%"},{min:80,n:"ดังไปทั่วภาคเหนือ",p:"สปอนเซอร์ ฿4,000/สัปดาห์ · ค่าตัวไฟต์ +28% · คนแห่มาเรียน"}];

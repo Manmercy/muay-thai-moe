@@ -1193,6 +1193,14 @@ function campLevel(G){const t=facTotal(G);return t>=13?3:t>=5?2:1;}
 const CAMP_LV_NAME=["","Run-down old camp","Camp on the mend","Modern Muay Thai camp"];
 // v1.23: the class starts with one student and grows a person or two a week; a fully built camp holds 30
 const STU_MAX=30,STU_MAX_KIDS=54;
+/* v1.91.379 (player feedback 8 Dec: "classroom is maxed, but it still tells me to upgrade it"): what can still raise the student cap, in order */
+function capWays(G){const ks=kidSeats(G),lv=G.fac.classroom||0,stN=Math.min(5,G.staff?G.staff.length:(G.fac.assistants||0)),
+    raw=6+lv*3+(G.fac.daeng-1)*2+stN+ks,hard=Math.min(STU_MAX+ks,STU_MAX_KIDS),w=[];
+  if(raw<hard){if(lv<FACILITIES.classroom.cost.length&&!(typeof facLocked==="function"&&facLocked(G,"classroom")))w.push("expand the class yard");
+    if((G.fac.daeng||1)<DAENG_COST.length)w.push("send Kru Daeng for training");if(stN<5)w.push("hire another assistant coach");}
+  if(studentCap(G)<STU_MAX_KIDS&&(G.kids||[]).length<kidSlots(G))w.push("hire a kids' class teacher (up to "+STU_MAX_KIDS+" fighters)");
+  return w;}
+function capWayText(G){const w=capWays(G);return w.length?w.slice(0,2).join(" or "):"";}
 function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_KIDS,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants)+ks);}
 /* v1.91.225 (Man): camp fame in named steps — each step is a real perk, and a step once reached is kept (the weekly drift stops at its floor) */
 const REP_TIERS=[{min:0,n:"A small sub-district camp",p:"Just starting to be known"},{min:20,n:"Famous across the district",p:"More people want to learn Muay Thai here"},{min:40,n:"Famous across the province",p:"Fight purses +20% · 3 fight offers per fighter"},{min:60,n:"Province's Outstanding Camp",p:"Sponsor rises to ฿2,500/week · fight purses +24%"},{min:80,n:"Famous across the North",p:"Sponsor ฿4,000/week · fight purses +28% · students flock in"}];
@@ -3287,7 +3295,7 @@ const EVENTS=[
   {n:"coach",t:G=>`The gear in this camp is older than ${ME(G)}. New training gear would help the kids a lot. Five upgrades and the camp moves up a level, and class fees go up too`},
   {choice:[{t:"Go to camp upgrades",fx:G=>{if(typeof UI!=="undefined"){UI.tab="camp";UI.csub="fac";}},then:[{n:"coach",t:"Good, take a look first. Save up and buy one piece at a time"}]},
    {t:"Tape it up for now",then:[{n:"nar",t:"Three rolls of duct tape do the job better than expected… until next week"}]}]}]},
- {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2,bg:"camp",steps:[
+ {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2&&capWays(G)[0]==="expand the class yard",bg:"camp",steps:[
   {n:"nar",t:"A mother and son have been waiting at the gate since morning; the boy's pink gloves are bigger than his head"},
   {n:"npc",who:"Mother",t:"Is it full already? My son really wants to learn from the girls on TV"},
   {n:"coach",t:"More people want to learn than we can take. Expand the class area and the fees come in every week"},
@@ -7892,7 +7900,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.379";
+const VERSION="1.91.380";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8505,12 +8513,12 @@ function coachTips(force){const T=[],R=roster(G);if(!coachOn()&&!force)return T;
   if(loanOk(G))T.push({p:11,t:"There won't be enough money soon. If you're truly desperate there's a quick loan, but Coach hates it: steep interest, and the helmet gang will cause trouble",act:{k:"loan",label:"See quick loan"}});
   if(weeksLeft()<=6){if(true)T.push({p:10,t:`⚠ At this rate, money runs out in about ${weeksLeft()} weeks! Take fights, teach special classes, or cut wages`,act:{k:"tab",v:"fights",label:"See fights"}});}
   else if(weeksLeft()<=10)T.push({p:7,t:`Coach's heads-up: at this income, the money runs out in about ${weeksLeft()} weeks. Take more fights or check the mail for money waiting`,act:{k:"tab",v:"fights",label:"See offers"}});
-  else if(weeklyNet(G)<0&&!((G.season||1)===1&&G.week<5)){ /* v1.91.325 (Man): no money advice in a new camp's first four weeks — the week-2 report already says costs beat income for now */const full=studentDemand(G)>studentCap(G);T.push({p:6,t:full?`Spending exceeds income by ${fmt(-weeklyNet(G))}/wk. More people want to learn than we can hold; hiring an assistant coach or expanding the class yard brings more money`:`Spending exceeds income by ${fmt(-weeklyNet(G))}/wk. Try a special class or more fights`,act:full?{k:"tab",v:"camp",sub:"staff",label:"Hire an assistant coach"}:{k:"campacts",label:"Choose a camp activity"}});}
+  else if(weeklyNet(G)<0&&!((G.season||1)===1&&G.week<5)){ /* v1.91.325 (Man): no money advice in a new camp's first four weeks — the week-2 report already says costs beat income for now */const full=studentDemand(G)>studentCap(G);T.push({p:6,t:full&&capWayText(G)?`Spending exceeds income by ${fmt(-weeklyNet(G))}/week. More people want to learn than you can take: ${capWayText(G)} to earn more`:`Spending exceeds income by ${fmt(-weeklyNet(G))}/wk. Try a special class or more fights`,act:full?{k:"tab",v:"camp",sub:"staff",label:"Hire an assistant coach"}:{k:"campacts",label:"Choose a camp activity"}});}
   /* v1.91.271 (playtest): a new player whose class is full may not know building is the way to grow — say so once it's affordable */
   {const dem=studentDemand(G),cap=studentCap(G),lv=G.fac.classroom||0,c=FACILITIES.classroom.cost[lv];if(dem>cap&&c!=null&&G.cash>=c+15000&&!facLocked(G,"classroom"))T.push({p:6,t:`${dem} people want to learn but you only have seats for ${cap} — expand the course yard (${fmt(c)}) for 3 more seats — the fees pay it back in a few weeks`,act:{k:"tab",v:"camp",sub:"fac",label:"Go build"}});}
   if(G.debt>0&&G.cash>=G.debt+60000)T.push({p:4,t:`You now have enough to clear Grandpa Chai's debt (remaining ${fmt(G.debt)}) · the debt has no interest, no need to rush, but clearing it gives fame and a special scene · clear it in Camp Management`}); /* v1.91.227 (Man): tell players what clearing the debt buys them */
 if(G.cash<0)T.push({p:10,t:G.diff==="easy"?`In the red for ${G.negWeeks} weeks. If it stays negative, Kru Daeng will ask the creditors for more time and the shortfall joins the camp debt`:`In the red for ${G.negWeeks} weeks. In the red 4 weeks and below ฿10,000, the camp goes bankrupt`});
-  if(studentDemand(G)>studentCap(G)+2)T.push({p:5,t:`Classes are full and ${studentDemand(G)-studentCap(G)} more people want to join. Upgrading the class yard holds 3 more each level`,act:{k:"tab",v:"camp",sub:"fac",label:"Upgrade the class yard"}});
+  if(studentDemand(G)>studentCap(G)+2&&capWays(G).length){const w=capWays(G),cr=w[0]==="expand the class yard";T.push({p:5,t:`Classes are full and ${studentDemand(G)-studentCap(G)} students; ${cr?"upgrade the class yard to take 3 more each level":capWayText(G)+" to take more"}`,act:{k:"tab",v:"camp",sub:cr?"fac":"staff",label:cr?"Upgrade the class yard":"Take a look"}});}
   {const un=(G.losses||[]).filter(l=>!l.watched&&G.F[l.b]&&G.F[l.b].camp!=="quest"&&l.absWeek!=null&&gameWeek(G)-l.absWeek<=6);if(un.length)T.push({p:4,t:`Haven't reviewed the fight ${G.F[un[un.length-1].a].name} lost. Watch it with the team for EXP and a read on that opponent`,act:{k:"lossrev",label:"Review fight"}});}
   if(dustSeason(G)&&ytKey(G)!=="pm25"&&!(G.fac.airgym||G.fac.purifier))T.push({p:6,t:`Yearly dust season (weeks 38–46): training is 10% less effective. Air purifiers for ${fmt(FACILITIES.purifier.cost[0])} help every year, but you pay for power and filters each dust season`});
   if(heatOn(G)&&!coolRoom(G))T.push({p:8,t:`El Niño heat: training is 20% less effective and fatigue rises every week. Air-conditioning the gym for ${fmt(FACILITIES.aircon.cost[0])} would help`});
@@ -9375,7 +9383,7 @@ function studInfoHTML(){const n=students(G),cap=studentCap(G),d=studentDemand(G)
    <p class="meta">Students join 1–2 per week until reaching how many want to learn or what the camp can hold. A fully built camp holds ${STU_MAX}</p>
    <h3>${d} people want to learn, thanks to</h3><ul class="mlist"><li>Fame · camp signs · songthaew shuttle · standard ring · camp level</li></ul>
    <h3>Max capacity ${cap}</h3><ul class="mlist"><li>Base 6 · class yard +3/lv · Coach Daeng +2/lv · hired coaches +1 each (max 5)</li></ul>
-   ${d>cap?`<p class="meta goldt">${d} want to learn, but capacity is ${cap} · upgrade the class yard in Manage</p>`:n<Math.min(d,cap)?`<p class="meta">On the way: ${Math.min(d,cap)-n}</p>`:""}`;}
+   ${d>cap?`<p class="meta goldt">${d} want to learn, but capacity is ${cap} · ${capWayText(G)||"the camp is at its student limit"}</p>`:n<Math.min(d,cap)?`<p class="meta">On the way: ${Math.min(d,cap)-n}</p>`:""}`;}
 function weekCards(r){const R=roster(G);if(!R.length)return "";const P={};(r.prog||[]).forEach(p=>P[p.id]=p);
   return `<div class="wkcards">${R.map(f=>{const p=P[f.id];const nb=nextBooking(f);return `<div class="wkc px">${faceImg(f,"sm")}<b>${esc(f.name)} <span class="lv">Lv.${f.lvl}</span></b>
     <div class="minis"><span>EXP</span>${mini(f.xp/Math.max(1,xpNeed(f))*100,"var(--gold)")}<span>Fatigue</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
@@ -11520,7 +11528,7 @@ const kfmt=v=>Math.abs(v)>=1000?(v<0?"-":"")+"฿"+(Math.abs(v)/1000).toFixed(Ma
 function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upkeep(G),wg=wages(G),sp=G.sponsorWk||0,debt=G.debt>0&&(G.week%4===0)?Math.min(5000,G.debt):0,net=inc+sp-up-wg;
   const tip=net<0?(G.cash/-net<6?`Regular costs exceed income. Cash lasts about ${Math.max(1,Math.floor(G.cash/-net))} weeks. Take a fight or check the mailbox for income`:`Regular costs exceed income. You'll rely on fight purses, more students, or lower wages`):`Regular income covers costs, leaving per week ${fmt(net)} you can save for camp upgrades`;
   const full=studentDemand(G)>studentCap(G),dis=G.disaster&&G.disaster.untilAbs!=null&&gameWeek(G)<G.disaster.untilAbs;
-  const why=dis?`Tuition income is down because ${esc(G.disaster.name)}`:full?`Students wanting to join: ${studentDemand(G)} but the camp only takes ${studentCap(G)} · expand the teaching area for more students`:`Tuition per student ${fmt(studentFee(G))} per week`;
+  const why=dis?`Tuition income is down because ${esc(G.disaster.name)}`:full?`Students wanting to join: ${studentDemand(G)} but the camp only takes ${studentCap(G)} · ${capWayText(G)?capWayText(G)+" for more students":"the camp is at its student limit"}`:`Tuition per student ${fmt(studentFee(G))} per week`;
   const row=(l,v)=>v?`<div class="kv-row"><span>${l}</span><b class="num ${v<0?"neg":"pos"}">${v<0?"−":"+"}${fmt(Math.abs(Math.round(v)))}</b></div>`:"";
   const R=H.slice(-5).map((h,i,a)=>i?{...h,d:h.cash-a[i-1].cash}:null).filter(Boolean).reverse();
   return `<h2>Finances</h2><div class="bigcash"><small>Cash right now</small><b class="num">${fmt(G.cash)}</b><span class="num ${net<0?"negt":"post"}">${net<0?"−":"+"}${fmt(Math.abs(net))} per week</span></div>
