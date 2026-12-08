@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.375";
+const VERSION="1.91.379";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -326,12 +326,9 @@ function titleHTML(){const sv=loadSave();
    <div class="tshade" aria-hidden="true"></div>
    <div class="sparks" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i*0.7)%6}s;--s:${6+(i*13)%7}s"></i>`).join("")}</div>
    <div class="tfront"><h1 class="tlogo"><img src="${ASSET}logo.webp" alt="Muay Thai Moe — The Women's Muay Thai Management Simulator"></h1>
-   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">แตะเพื่อเริ่มเล่น</p><p class="ttag">เกมบริหารค่ายมวยไทยหญิง · ปั้นนักมวย · ขึ้นชก<br><b>เล่นฟรีบนเว็บ ไม่ต้องสมัคร</b></p>`:
-   `<nav class="px tmenu" aria-label="เมนูหลัก">
-     <button class="btn primary" data-act="newgame">เริ่มเกมใหม่</button>
-     <button class="btn" data-act="casualmenu">Quick Mode</button>
-     <button class="btn gold" data-act="openload" ${sv?"":"disabled"}>โหลดเกม<small>${sv?`${[1,2,3].filter(i=>loadSlot(i)).length} ช่องที่มีเซฟ`:"ยังไม่มีเซฟ"}</small></button>
-     <button class="btn" data-act="settings">ตั้งค่า</button>${TEST_HOST?`<button class="btn sm ghost tsbtn" data-act="testsave">${UI.tsAsk?"แตะอีกครั้งเพื่อโหลด (แทนช่องเซฟ 3)":"🧪 เล่นเซฟทดสอบ"}</button>`:""}</nav>`}</div></div>
+   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">แตะเพื่อเริ่มเล่น</p><p class="ttag">เกมบริหารค่ายมวยไทยหญิง · ปั้นนักมวย · ขึ้นชก<br><b>เล่นฟรีบนเว็บ ไม่ต้องสมัคร</b></p>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`:
+   `<nav class="tmenu" aria-label="เมนูหลัก">${typeof twHTML==="function"?twHTML(sv):""}
+     <div class="tm-row tm-row2"><button class="tm-sub" data-act="settings">${typeof PXI_GEAR!=="undefined"?PXI_GEAR:""}<span>ตั้งค่า</span></button>${typeof hofBtnHTML==="function"?hofBtnHTML(1):""}</div>${TEST_HOST?`<button class="tm-test" data-act="testsave">${UI.tsAsk?"แตะอีกครั้งเพื่อโหลด (แทนช่องเซฟ 3)":"เล่นเซฟทดสอบ"}</button>`:""}</nav>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
 /* v1.91.326 (Man, after looking at Blaze Eleven): opening cut-in before the title — one of the five on the pixel ring lands her signature move,
    a slanted cut-in band with her portrait and the move's name, speed lines, a white flash, then the poster and the logo slamming down.
@@ -360,17 +357,21 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   try{const pol=navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy("audiocontext");
     if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const v=ATTRACT.vid=el.querySelector("video");v.muted=true;
   const gone=()=>G||UI.title!=="tap"||!document.querySelector(".title");
-  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;}};
-  const toPoster=()=>{if(gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}
+    if(ATTRACT.el){const e0=ATTRACT.el;ATTRACT.el=ATTRACT.vid=null;ATTRACT.stop=null;if(e0.classList.contains("ta-bg")){e0.classList.add("ta-fade");document.body.classList.remove("ta-vbg");setTimeout(()=>e0.remove(),650);}else e0.remove();}document.body.classList.remove("ta-vbg");};
+  ATTRACT.stop=stop;
+  const toPoster=()=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
     clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);};
   const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
   const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
     if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
-  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}stop();if(!G&&UI.title==="tap")ACT.tapstart();};
-  const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
+  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
+  const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on")||el.classList.contains("ta-bg"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
   v.addEventListener("ended",toPoster);v.addEventListener("error",toPoster);
   el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
   play();}
+/* v1.91.377: the flyover kept behind the title menu goes away as soon as the title does */
+{const _rt=render;render=function(){const r=_rt.apply(this,arguments);try{if(ATTRACT.el&&ATTRACT.stop&&(G||!document.querySelector(".title")||(UI.title!=="menu"&&UI.title!=="tap")))ATTRACT.stop();}catch(e){}return r;};}
 const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
 function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");
@@ -421,7 +422,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const sec=(title,inner)=>`<div class="setsec"><h4>${title}</h4><div class="sets">${inner}</div></div>`;
   const fold=(title,inner)=>`<details class="setsec setfold"><summary>${title}</summary><div class="sets">${inner}</div></details>`;
   const general=`<div class="set"><span><b>ภาษา · Language</b><small>สลับแล้วเกมจะโหลดใหม่ เซฟยังอยู่</small></span>${langSwitch()}</div>${fsHTML()}${G?`<div class="set"><span><b>ใส่โค้ด</b><small>รับโค้ดอีเวนต์ได้ใน Discord ของเกม (ปุ่มด้านล่าง)</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="โค้ด" aria-label="โค้ด"><button class="btn sm primary" data-act="redeem">ใช้โค้ด</button></span></div>${commHTML()}${typeof codeContentHTML==="function"?codeContentHTML():""}`:commHTML()}
-   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>คู่มือเกม</b><small>สารานุกรมเกม · สไตล์มวย ใครแพ้ทางใคร · คำศัพท์</small></span><span class="setguide-go">›</span></button>`;
+   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>คู่มือเกม</b><small>สารานุกรมเกม · สไตล์มวย ใครแพ้ทางใคร · คำศัพท์</small></span><span class="setguide-go">›</span></button>${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="set"><span><b>เสียง</b><small>ปี่ชวา กลองแขก ฉิ่ง · เสียงต่อย เตะ ระฆัง เสียงเชียร์</small></span><span class="obtns">${tg("music","🎵 เพลง")}${tg("sfx","🔊 เอฟเฟกต์")}</span></div>`;
   const play=t("coach","ครูแดงแนะนำ","ครูคอยไกด์ในหน้าค่าย ข้อเสนอไฟต์ และช่วงพักยก")+t("askEnd","ถามก่อนจบสัปดาห์","เตือนเมื่อยังมีสิ่งที่ยังไม่ได้ทำในสัปดาห์นี้")+t("quick","เล่นเร็ว","ข้ามฉากฝึกซ้อมตอนจบสัปดาห์ ไปสรุปผลทันที")+(typeof xmasOn==="function"&&xmasOn()?t("snow","หิมะตก","หิมะโปรยเบา ๆ ช่วงอีเวนต์คริสต์มาส")+t("xcamp","ค่ายชุดคริสต์มาส","ช่วงอีเวนต์ ตึกในค่ายแต่งไฟและพวงหรีดคริสต์มาส"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>ตัวละครของคุณ</b><small>${esc(G.player.name)} · เปลี่ยนชื่อ หน้าตา และชุดได้ตลอด</small></span><button class="btn sm" data-act="avedit">แก้ไขตัวละคร</button></div>${t("mgrShow","แสดงตัวคุณในฉากสนทนา","ภาพอนิเมะของคุณยืนคู่กับสาว ๆ ตอนคุณพูด · ปิดได้ถ้าไม่อยากเห็นตัวเอง")}`:""}${G?`<div class="set"><span><b>📸 การ์ดอวดค่าย</b><small>เซฟการ์ดค่ายเป็นสติกเกอร์ไว้แปะสตอรี่</small></span><button class="btn sm gold" data-act="showcase">เปิด</button></div>`:""}${t("classicCamp","ค่ายแบบคลาสสิก","วาดค่ายด้วยพิกเซลแบบเดิม · ปิดไว้จะเห็นค่ายภาพใหม่ มีฟ้า ฝน และกลางคืน")}`;
@@ -429,7 +430,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>เซฟก่อนอัปเดต</b><small>เก็บไว้ตอนเกมอัปเดต · v${esc(String(bakInfo(UI.slot).ver))} สัปดาห์ ${bakInfo(UI.slot).week}</small></span><button class="btn sm" data-act="bakrestore">กู้คืน</button></div>`:""}
    <div class="set"><span><b>สำรองเซฟเป็นไฟล์</b><small>เก็บไฟล์ไว้เอง ย้ายเครื่องหรือเบราว์เซอร์ก็นำเข้าได้</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">ส่งออก</button><label class="btn sm">นำเข้า<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>นำเข้าเซฟจากไฟล์</b><small>ไฟล์ที่เคยส่งออกไว้ จะลงช่อง 1</small></span><label class="btn sm">นำเข้า<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>ย้ายรหัสเซฟ</b><small>ย้ายเซฟระหว่าง Facebook กับ Safari</small></span><a class="btn sm" href="./rescue-save.html">ย้ายรหัสเซฟ</a></div>`;
-  return `<h2>ตั้งค่า</h2>${sec("ทั่วไป",general)}${sec("เสียง",sound)}${sec("การเล่น",play)}${sec("ตัวละครและค่าย",look)}${fold("💾 เซฟ",saves)}${fold("อื่น ๆ",t("analytics","ส่งสถิติการเล่น (ไม่ระบุตัวตน)","ช่วยทีมรู้ว่าคนเล่นถึงไหน ส่วนไหนสนุก · ไม่เก็บชื่อ เซฟ หรือข้อมูลส่วนตัว"))}
+  return `<h2>ตั้งค่า</h2>${sec("เสียง",sound)}${sec("ทั่วไป",general)}${sec("การเล่น",play)}${sec("ตัวละครและค่าย",look)}${fold("💾 เซฟ",saves)}${fold("อื่น ๆ",t("analytics","ส่งสถิติการเล่น (ไม่ระบุตัวตน)","ช่วยทีมรู้ว่าคนเล่นถึงไหน ส่วนไหนสนุก · ไม่เก็บชื่อ เซฟ หรือข้อมูลส่วนตัว"))}
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["ความพร้อม","สภาพร่างกายวันชก ยิ่งสูงยิ่งชกได้เต็มที่ ลดลงเมื่อล้าหรือบาดเจ็บ"],["ความล้า","สะสมจากการซ้อม เกิน 70 เริ่มเสี่ยงบาดเจ็บ ลดได้ด้วยพักฟื้น ห้องฟื้นฟู ครัว"],
  ["กำลังใจ","ยิ่งสูงยิ่งชกแม่น ขึ้นจากชนะ เดต ทำบุญ ลดเมื่อแพ้หรือซ้อมหนักเกิน"],["ความสนิท","ความผูกพันกับคุณ ปลดฉากพิเศษ ท่าไม้ตายที่ 60 และเพิ่มโอกาสโหมดเลือดเดือด"],
@@ -1168,7 +1169,7 @@ function champCgRow(){const C=Object.entries(G.champCG||{}).filter(([id])=>G.F[i
 function hallHTML(){const T=(G.titles||[]).slice().reverse(),H=(G.honors||[]).slice().reverse(),belts=Object.entries(G.belt||{}).filter(([d,b])=>G.F[b.id]&&G.F[b.id].camp==="player"),venueBelts=Object.entries(G.venueBelts||{}).flatMap(([v,ds])=>Object.entries(ds).filter(([d,b])=>G.F[b.id]?.camp==="player").map(([d,b])=>({v,d,b})));
   const yr=t=>{const res=t.res||Object.entries(t.champ||{}).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>({name:G.F[id].name,d,t:"แชมป์จังหวัด",c:"gold"}));
     return `<div class="hall-y"><b>ปีที่ ${t.season}</b>${res.length?res.map(r=>`<div class="kv-row"><span>${esc(r.name)} · รุ่น ${r.d}</span><span class="pill ${r.c||""}">${r.t}</span></div>`).join(""):'<p class="meta">ปีนั้นยังไม่ผ่านรอบตำบล แต่ค่ายยังอยู่ครบ</p>'}</div>`;};
-  return `${trophyRoomHTML()}${champCgRow()}${H.length?`<details class="hall-y hall-list"><summary><b>รายการชัยชนะสำคัญ (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · รุ่น ${h.div} · ${h.season?`ปี ${h.season} สัปดาห์ ${h.week}`:"ผลงานก่อนอัปเดต"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
+  return `${typeof hofBtnHTML==="function"?`<div class="hofrow">${hofBtnHTML()}</div>`:""}${trophyRoomHTML()}${champCgRow()}${H.length?`<details class="hall-y hall-list"><summary><b>รายการชัยชนะสำคัญ (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · รุ่น ${h.div} · ${h.season?`ปี ${h.season} สัปดาห์ ${h.week}`:"ผลงานก่อนอัปเดต"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
    ${belts.length||venueBelts.length?`<div class="hall-y"><b>เข็มขัดที่ครองอยู่</b>${belts.map(([d,b])=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · รุ่น ${d}</span><span class="pill gold">🏆 แชมป์เวทีท่าแพ · ป้องกัน ${b.def} ครั้ง</span></div>`).join("")}${venueBelts.map(({v,d,b})=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · รุ่น ${d}</span><span class="pill gold">🏆 แชมป์${STADIUMS[v].name} · ป้องกัน ${b.def} ครั้ง</span></div>`).join("")}</div>`:""}
    ${(()=>{const C=Object.values(G.contests||{}).sort((a,b)=>b.season-a.season);return C.length?`<div class="hall-y"><b>ประกวดค่ายสวยประจำปี</b>${C.map(c=>`<div class="kv-row"><span>ปีที่ ${c.season} · ${(YEAR_COLORS.find(y=>y.k===c.color)||{}).n||""} · ${c.total}/70</span><span class="pill ${c.rank===1?"gold":""}">${c.rank===1?"🏆 ค่ายสวยประจำปี":`อันดับ ${c.rank}`}</span></div>`).join("")}</div>`:"";})()}
    ${T.length?T.map(yr).join(""):`<p class="meta">ยังไม่ครบปีแรก · จบปีแล้วผลงานของทุกคนจะมาอยู่ที่นี่ ปีละหนึ่งแถว</p>`}`;}
@@ -1529,7 +1530,7 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp&&!G.casual?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>MVP ซ้อมประจำสัปดาห์</small><b>${esc(G.F[mvp.x.id].name)}</b><em>ค่าพลังรวม +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>สรุปสัปดาห์ที่ ${r.week}</h2>${hi}${coachEarly}<p class="goal">${goalText()}</p>
+  return `<h2>สรุปสัปดาห์ที่ ${r.week}</h2>${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>ความสนิทกับ <b>${esc(G.F[x.id].name)}</b> ขึ้นเป็น <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"เลื่อนขึ้นเป็น":"ตกลงเป็น"} <b>${tierIc(b)} ${b.n}</b><small class="meta">จาก ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
    ${ann.length&&cut?`<div class="announce"><div class="ann-h">ประกาศอันดับ · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">รุ่น ${a.d}</span><span class="rk">อันดับ ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">อีก ${Math.max(1,20-r.week)} สด. ตัดรอบ</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"อยู่ในโซนเข้ารอบ":"นอกโซน"}</span>`):""}</div>`).join("")}</div>`:""}
@@ -1706,15 +1707,29 @@ const PATCH_V24={id:"2.4",ver:"Muay Thai Moe v2.4",postAt:"2026-12-07T14:00",img
  ["🏨","เรียนจากครูท้องถิ่น","ระดับภาค · ชนะไฟต์ในจังหวัดนั้นแล้ว ตอนค่ำที่โรงแรมไปขอเรียนท่าประจำจังหวัดได้"],
  ["❔","ท่าลับ 6 ท่า","ในตำรามีคำใบ้ให้ ลองตามหาดูนะคะ · ท่าประจำตัวของสาว ๆ ปลดเมื่อความสนิทถึง 60 (เซฟเก่าที่เคยใช้ไว้ยังใช้ได้)"]],
  foot:"รินจดไว้ครบทุกท่าแล้วค่ะ ✦ ใครเจอท่าลับก่อน มาอวดในดิสได้เลยนะคะ"};
-/* v1.91.357: outfit tab redesign · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
-const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.5.jpg",title:"ห้องแต่งตัวโฉมใหม่",lead:"แท็บ \"ชุด\" ในหน้านักมวยทำใหม่ เห็นตัวพิกเซลใส่ชุดจริงก่อนเลือก · แตะครั้งเดียวใส่เลย",items:[
+/* v1.91.357: outfit tab redesign · Man approved Rin's post 8 Dec 18:13 */
+const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2026-12-08T18:15",img:"discord/news/rin_v2.5.jpg",title:"ห้องแต่งตัวโฉมใหม่",lead:"แท็บ \"ชุด\" ในหน้านักมวยทำใหม่ เห็นตัวพิกเซลใส่ชุดจริงก่อนเลือก · แตะครั้งเดียวใส่เลย",items:[
  ["👗","เห็นชุดจริงก่อนใส่","ทุกชุดเป็นรูปตัวพิกเซลใส่ชุดนั้นจริง แบ่งเป็น ชุดประจำตัว · ชุดเทศกาล · ชุดรางวัล · บอกว่าปลดไปแล้วกี่ชุด"],
  ["✨","ตัวอย่างค้างอยู่บนสุด","ตัวพิกเซลออกท่าการ์ด ต่อย เข่า เดิน ให้ดู · เลื่อนลงไปเลือกชุดก็ยังเห็น · รูปหน้าเปลี่ยนตามชุดไทย/ชุดคริสต์มาส"],
  ["🔒","ชุดที่ยังล็อก","เป็นเงาดำพร้อมชื่อชุด แตะแล้วบอกวิธีปลด · ชุดที่เพิ่งปลดมีป้าย \"ใหม่\""],
  ["🎄","ให้ทุกคนใส่ชุดเทศกาล","ใส่ชุดเทศกาลแล้วกด \"ให้ทุกคนใส่ชุดนี้\" ได้ทีเดียวทั้งค่าย · กดย้อนกลับคืนชุดเดิมได้"],
  ["🎆","อื่น ๆ","พลุคริสต์มาสบนเวทีแบบใหม่ · ครูแดงใส่ชุดซานต้าช่วงเทศกาล · สไปรต์ชุดคริสต์มาสสะอาดขึ้น ขนาดเท่าชุดปกติ"]],
  foot:"รินลองใส่ให้ครบทุกชุดแล้วค่ะ ✦ ชุดไหนยังล็อกอยู่ ลองแตะดูวิธีปลดนะคะ"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.363: 2.5D intro + music across the game · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
+const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.6.jpg",title:"อินโทรใหม่ เพลงใหม่ หอเกียรติยศออนไลน์",lead:"เปิดเกมมาเจออินโทร 2.5D บินผ่านค่ายศิริชัย · เพลงในเกมทำใหม่เกือบทั้งหมด · แข่งกับค่ายทั่วประเทศได้แล้วในหอเกียรติยศ · แนะนำให้เปิดเสียงนะคะ",items:[
+ ["🎬","อินโทร 2.5D","กล้องบินจากฟ้าลงมาที่ค่าย เห็นสาว ๆ ซ้อมกันแล้วตัดเข้าโปสเตอร์ · ถ้ายังไม่แตะจะวนเล่นเอง · แตะตอนไหนก็เข้าเกมได้"],
+ ["🔊","ปุ่มเพลงหน้าแรก","แตะลำโพงมุมซ้ายบนเพื่อฟังเพลงธีมใหม่ได้เลย โดยยังไม่ต้องเข้าเกม"],
+ ["🎻","เพลงเดิม เรียบเรียงใหม่","เพลงค่าย · เดต · ชนะ · ไลฟ์ขายของ ทำนองเดิมที่คุ้นหู เล่นด้วยเครื่องดนตรีจริง · ไลฟ์ยิ่งปัง เพลงยิ่งขึ้น"],
+ ["🥁","วงปี่กลองเสียงจริง","ตอนชกและไหว้ครูได้ยินปี่ กลองแขก ฉิ่ง แบบเสียงจริง · ยังเร่งตามยกและความดุของไฟต์เหมือนเดิม"],
+ ["🎙","เพลงใหม่อีกเพียบ","รายการตอบคำถามมีเพลงลุ้นและเสียงตอบถูก/ผิด · เพลงคริสต์มาส · เพลงมินิเกม · เพลงหน้าก่อนไฟต์ใหญ่ · เพลงฉากจบซีซัน"],
+ ["🏆","หอเกียรติยศออนไลน์","กระดาน 6 แบบ ดูว่าค่ายไหนได้แชมป์เร็วที่สุดทั่วประเทศ · กดขึ้นกระดานเองได้ ตั้งชื่อได้ตามใจ เลิกแสดงได้ทุกเมื่อ · เปิดจากหน้าแรก ตั้งค่า หรือห้องถ้วยรางวัล"],
+ ["🕹","เมนูหน้าแรกใหม่","ปุ่มพิกเซลแบบใหม่ ไม่บังหน้าสาว ๆ · กด เล่นต่อ แล้วเข้าเซฟล่าสุดทันที · หน้าแรกบอกด้วยว่าทั้งประเทศชกกันไปแล้วกี่ไฟต์"],
+ ["💬","ส่งความเห็นถึงผู้พัฒนา","อยู่ในหน้าตั้งค่า เจอบั๊ก อยากได้อะไร หรือชอบตรงไหน พิมพ์ส่งได้เลย ไม่ต้องใส่ชื่อ"],
+ ["🧓","ครูแดงสอนแบบใหม่","ค่ายใหม่จะเห็นครูแดงโผล่มาสอนแบบฉากคุย และสอนครบทั้งแชต หัวใจ ไปเที่ยว และให้ของขวัญ"],
+ ["🎯","เป้าหมายสัปดาห์หน้า","สรุปสัปดาห์บอกเลยว่าสัปดาห์หน้ามีอะไรรอ เช่น ไฟต์ของใคร หรืออีกนิดเดียวจะได้ฉากพิเศษ"],
+ ["👗","อื่น ๆ","ภาพพลอยหน้าโกรธใส่ชุดตรงกับภาพอื่นแล้ว"]],
+ foot:"รินฟังครบทุกเพลงแล้วค่ะ ✦ ชอบเพลงไหน มาบอกกันในดิสคอร์ดได้นะคะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -1756,7 +1771,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
   if(m.type==="avedit"){body=avEditHTML();foot=false;}
-  if(m.type==="settings")body=settingsHTML();if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
+  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
   if(m.type==="studinfo"){body=studInfoHTML();}
@@ -1870,6 +1885,7 @@ function sceneNext(){const S=UI.scene;if(!S)return;
     if(st.fx&&!st.n&&!st.choice&&!st.choiceFn){try{st.fx(G);}catch(e){console.error("scene fx",e);}S.i++;continue;}
     if((st.choice||st.choiceFn)&&st.t!=null&&!st._ask){const {choice,choiceFn,...line}=st;S.steps.splice(S.i,1,line,{choice,choiceFn,_ask:1});continue;} /* v1.90: a line that carries a choice is shown first, then the options */
     if(st.choice||st.choiceFn){S.cur={choice:(st.choice||st.choiceFn(G))};render();return;}
+    if(st.vid){S.i++;if(sceneVid(st.vid,sceneNext))return;continue;}
     if(st.ask==="name"){if(!(S.cur&&S.cur.ask))UI.vnameVal=null;S.cur={choice:[],ask:"name",n:"kati",f:"flustered"};render();return;} /* v1.91.358: type the manager's name inside the prologue */
     const rawN=val(st.n),npcF=G&&G.F[rawN]&&G.F[rawN].prodigy?G.F[rawN]:null,n=npcF?"npc":rawN,speakerWho=val(st.who)||(npcF&&npcF.name)||st.who;S.lookOf=S.lookOf||{};
     // v1.8: each character keeps one outfit for the whole scene
@@ -1925,6 +1941,23 @@ function vnPatch(old,html){try{const t=document.createElement("template");t.inne
   out.forEach((e,i)=>{if(old.children[i]!==e)old.insertBefore(e,old.children[i]||null);});
   for(const a of ["class","style"])if(nv.getAttribute(a)!==old.getAttribute(a)){if(nv.hasAttribute(a))old.setAttribute(a,nv.getAttribute(a));else old.removeAttribute(a);}
   return true;}catch(e){console.error("vnPatch",e);return false;}}
+/* v1.91.374 (Man: "an anime clip of Kati hitting the bag the first time you meet her, as full-screen as a phone allows"):
+   a scene step {vid:"name"} plays a/<name>_m.mp4 (portrait, re-framed per shot) or _d.mp4 (landscape) over the whole screen,
+   music paused, a Skip button; it ends on its own and the scene carries on. Automated browsers, reduced motion, or a clip that
+   will not play skip straight past it, so the scene never hangs. */
+function vidWarm(name){try{if(typeof document==="undefined"||navigator.webdriver)return;const land=matchMedia("(orientation:landscape)").matches;
+  if(document.querySelector(`link[data-vw="${name}"]`))return;const l=document.createElement("link");l.rel="preload";l.as="video";l.href=`${ASSET}${name}_${land?"d":"m"}.mp4`;l.dataset.vw=name;document.head.appendChild(l);}catch(e){}}
+function sceneVid(name,next){if(typeof document==="undefined"||navigator.webdriver||(typeof RM!=="undefined"&&RM&&RM.matches))return false;
+  const land=matchMedia("(orientation:landscape)").matches,k=land?"d":"m";
+  const el=document.createElement("div");el.className="svid";
+  el.innerHTML=`<video playsinline preload="auto" disablepictureinpicture poster="${ASSET}${name}_${k}_0.webp" src="${ASSET}${name}_${k}.mp4"></video><button class="svid-skip" type="button">ข้าม ▸</button>`;
+  document.body.appendChild(el);const v=el.querySelector("video"),mode=AU.mode,wasOn=!!AU.playing;let done=false;
+  try{AU.stopMusic();}catch(e){}
+  const end=()=>{if(done)return;done=true;clearTimeout(guard);el.classList.add("out");setTimeout(()=>el.remove(),260);try{if(wasOn&&mode)AU.startMusic(mode);}catch(e){}next();};
+  const guard=setTimeout(()=>{if(!(v.currentTime>0))end();},6000);
+  v.addEventListener("ended",end);v.addEventListener("error",end);el.querySelector(".svid-skip").addEventListener("click",e=>{e.stopPropagation();end();});
+  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end);});
+  return true;}
 function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?{name:c.tel?"ครูแดง (โทรมา)":"ครูแดง",color:"#d98a4a"}:c.n==="npc"?{name:c.who||"",color:"#8fbf6a"}:(SPK[c.n]||{name:""});
   const who=c.n==="me"?esc(G.player.name):c.n==="nar"?"":esc(sp.name||"");
   const spk=c.n||S.lastN;if(c.n)S.lastN=c.n;
@@ -1976,6 +2009,19 @@ function rgGoal(){const R=G&&G.region;if(!R||!R.champ||typeof RG_ORDER==="undefi
   const nx=RG_ORDER.find(r=>R.champ[r]&&(R.champ[r].state==="letter"||R.champ[r].state==="series"));
   if(ch===4)return "🎯 ครองแชมป์ครบสี่ภาค · รักษาเข็มขัดไว้";
   return `🎯 เดินสายภาค · เข็มขัด ${REGION.beltTotal(G)}/${tot} · แชมป์ภาค ${ch}/4${nx?` · ถัดไป ท้าชิง${RG[nx].champ}`:""}`;}
+/* v1.91.361 (Man, after playing Way of Xian's "What next" box): the weekly report's goal line names the nearest thing coming next week; the season goal stays on the home "goal" button */
+function nextGoalText(){try{if(!G||G.ended)return goalText();const nw=G.week;
+  if(G.gt&&(G.season||1)===1){if(nw===2)return "🎯 สัปดาห์หน้า: ครูแดงจะสอนแชต หัวใจ และชวนสาว ๆ ไปเที่ยว";if(nw===3)return "🎯 สัปดาห์หน้า: ให้ของขวัญสาว ๆ ได้แล้ว";if(nw===4)return "🎯 สัปดาห์หน้า: ข่าววงการและเคล็ดลับครูแดงเปิดแล้ว";}
+  const bk=(G.bookings||[]).filter(b=>b.week===nw&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]);
+  if(bk.length)return `🥊 สัปดาห์หน้า: ${G.F[bk[0].a].name} ขึ้นชกกับ ${G.F[bk[0].b].name}${bk.length>1?` · และอีก ${bk.length-1} ไฟต์`:""}`;
+  if(typeof HEART_SCENES!=="undefined"&&typeof heartLv==="function"){let best=null;
+    for(const f of roster(G)){const S=HEART_SCENES[f.id];if(!S||!f.met||(typeof isAway==="function"&&isAway(G,f.id)))continue;const h=heartLv(f);if(h.max)continue;
+      const L=h.lv+1;if(!S[L]||(G.seen||{})[`hs_${f.id}_${L}`]||(typeof heartCapLv==="function"&&L>heartCapLv(G)))continue;const left=h.need-h.into;if(left<=0)continue;
+      const r=left/h.need;if(r<=.5&&(!best||r<best.r))best={f,L,r};}
+    if(best)return `💗 อีกนิดเดียว ${best.f.name} จะถึง ♥ Lv.${best.L} และได้ฉากพิเศษ`;}
+  const st=stageOf(nw),cut=st==="local"?20:st==="district"?40:0;
+  if(cut&&cut-nw>=0&&cut-nw<=3)return `⏳ ตัดรอบ${st==="local"?"ตำบล":"อำเภอ"} ในอีก ${cut-nw+1} สัปดาห์ · ${goalText().replace(/^🎯 /,"")}`;
+  return goalText();}catch(e){return goalText();}}
 function goalText(){const st=stageOf(G.week),me=roster(G);const best=d=>{const rows=standings(G,d);const i=rows.findIndex(r=>r.f.camp==="player");return i<0?null:{i:i+1,f:rows[i].f};};
   const a=best("A");
   if(st==="local")return `🎯 ท็อป 4 ตำบล ก่อน สด.20${a?` · ${a.f.name} (อันดับ ${a.i})`:""}`;
@@ -2384,11 +2430,16 @@ const WAI_W1=["ปี่ชวาขึ้นเสียงแหลมยา�
 const WAI_CTX={"kati": {"rev": ["{O}… ครั้งก่อนหนูแพ้ แต่หนูจำทุกหมัดได้หมดเลยค่ะ", "รอบนี้หนูจะไม่วิ่งเข้าไปแลกตั้งแต่กริ่งแรกแล้ว… อาจจะวิ่งนิดนึง"], "final": ["ไฟต์ใหญ่ขนาดนี้ รำเสร็จแล้วขาหนูสั่นเลย… แต่มือไม่สั่นนะคะ!", "เด็ก ๆ วันเสาร์บอกว่าถ้าหนูชนะ จะยอมวิ่งรอบสนามเพิ่มสามรอบ ต้องชนะแล้ว!"], "debut": ["ไฟต์แรกของหนูในนามศิริชัย… ใจเต้นดังจนได้ยินเสียงตัวเองเลยค่ะ", "หนูซ้อมไหว้ครูมาเป็นร้อยรอบ ทำไมบนเวทีจริงมันเร็วกว่าทุกรอบเลยล่ะคะ"], "lose2": ["แพ้มาสองไฟต์แล้ว… หนูไม่ร้องหรอกค่ะ หนูโกรธตัวเองต่างหาก", "วันนี้หนูจะชกแบบที่ตัวเองชอบ ไม่คิดเรื่องแพ้แล้วค่ะ"], "hot": ["ชนะมา {W} ไฟต์ติดแล้วนะคะ! …อย่าปล่อยให้หนูหลงตัวเองนะ", "คนเริ่มจำชื่อหนูได้แล้วค่ะ วันนี้ป้าที่ตลาดก็มาเชียร์ด้วย!"], "rival": ["พยัคฆ์ทองอีกแล้ว… หนูไม่ชอบรถทองของเขาเลยค่ะ เสียงดังจะตาย", "ค่ายใหญ่ก็แค่ค่ายใหญ่ค่ะ หมัดก็คือหมัดเหมือนกัน"], "vet": ["เมื่อก่อนหนูรำไปตัวสั่นไป ตอนนี้หนูมองเห็นหน้าคนดูได้ทุกคนแล้วค่ะ", "น้อง ๆ รุ่นใหม่ในค่ายดูอยู่… หนูต้องเป็นรุ่นพี่ที่ดีบ้างแล้ว"]}, "mali": {"rev": ["{O} อีกแล้วเหรอ~ ครั้งก่อนมะลิยิ้มไม่ออกเลย ครั้งนี้ขอยิ้มบ้างนะ~", "มะลิดูคลิปไฟต์ที่แพ้ไปสิบรอบ… ร้องไห้ไปสองรอบ แต่จำทางเข้าของเขาได้แล้ว~"], "final": ["ไฟต์นี้ใหญ่จัง~ มะลิยิ้มจนแก้มค้าง แต่ไม่ได้ตื่นเต้นนะ… นิดเดียวเอง", "ถ้าได้เงินรางวัลนี้ ร้านขนมครกของมะลิก็ใกล้เข้าไปอีกนิดแล้ว~"], "debut": ["ไฟต์แรกที่นี่~ มะลิจะยิ้มให้คนดูจำได้ตั้งแต่วันแรกเลย!", "ขาเบาไปหมดเลย~ ดีนะ ฟุตเวิร์กจะได้ไว"], "lose2": ["สองไฟต์แล้วนะ… มะลิยิ้มไว้ก่อน เดี๋ยวคนในค่ายจะห่วง", "ไม่เป็นไร~ เมื่อคืนร้องไปแล้ว วันนี้หมดน้ำตา เหลือแต่ลูกเตะ!"], "hot": ["{W} ไฟต์ติดแล้วน้า~ แฟนคลับเริ่มขอลายเซ็น แต่มะลิเซ็นไม่สวยเลย", "ช่วงนี้ขาดีมาก~ เหมือนเท้าจะลอยได้เลย"], "rival": ["ค่ายนั้นรวยจัง~ แต่ฟุตเวิร์กเงินซื้อไม่ได้หรอกนะ", "เขามีโค้ชตั้งห้าคน~ มะลิมีครูแดงคนเดียวก็พอแล้ว"], "vet": ["จำได้ไหม~ ปีแรกมะลิรำผิดท่ากลางเวทีด้วย ตอนนี้หลับตารำยังได้เลย", "น้อง ๆ ในค่ายเรียกมะลิว่าพี่แล้ว~ ยังไม่ชินเลย"]}, "rin": {"rev": ["{O}… ฉันวิเคราะห์ไฟต์ที่แพ้ไปแล้วสามรอบ จุดอ่อนอยู่ที่ยกสามค่ะ", "ครั้งก่อนฉันเชื่อแผนมากเกินไป ครั้งนี้จะเชื่อตัวเองบ้างค่ะ"], "final": ["ไฟต์ชี้ขาด… ฉันเตรียมแผนไว้สามแบบ แต่ใจอยากใช้แผนที่สี่ที่ยังไม่ได้เขียนค่ะ", "ถ้าชนะ… ฉันจะยอมให้ทุกคนฉลองวันเกิดฉันสักปีค่ะ"], "debut": ["ไฟต์แรกในค่ายนี้… มือฉันเย็นกว่าปกติ แต่ข้อมูลบอกว่าเป็นเรื่องปกติค่ะ", "เคยแต่นั่งวิเคราะห์อยู่ข้างเวที วันนี้ได้ยืนอยู่ในนั้นเองแล้วค่ะ"], "lose2": ["แพ้สองไฟต์ติด… ตัวอย่างยังน้อยเกินไป ฉันยังไม่ยอมสรุปอะไรทั้งนั้นค่ะ", "เมื่อคืนฉันไม่ได้เปิดสมุดเลย วันนี้จะลองชกแบบไม่คิดดูค่ะ"], "hot": ["ชนะ {W} ไฟต์ติด… ฉันเริ่มกลัวว่าตัวเลขจะสวยเกินไปแล้วค่ะ", "ช่วงนี้ทุกแผนเข้าเป้า… ไม่ใช่เพราะฉันคนเดียว ทุกคนในค่ายช่วยกันค่ะ"], "rival": ["พยัคฆ์ทอง… ฉันเคยนั่งวิเคราะห์ให้เขา วันนี้ได้วิเคราะห์เขาบ้างแล้วค่ะ", "ค่ายนั้นมีข้อมูลเยอะกว่าเรา แต่ไม่เคยฟังมันเลยค่ะ"], "vet": ["ปีแรกฉันจดทุกอย่าง ตอนนี้ฉันรู้แล้วว่าอะไรไม่ต้องจดค่ะ", "รุ่นน้องชอบขอยืมสมุดฉันไปอ่าน… ฉันให้ยืมแค่หน้าที่ไม่น่าอายค่ะ"]}, "ploy": {"rev": ["{O}… พี่จำเข่าที่พลาดไปครั้งนั้นได้ ครั้งนี้มันจะไม่พลาด", "แพ้ก็คือแพ้ พี่ไม่ได้มาแก้แค้น พี่มาเอาคืนให้ถูกวิธี"], "final": ["เวทีใหญ่แบบนี้พี่เคยยืนมาหลายครั้ง… แต่ครั้งนี้ยืนในเสื้อค่ายที่พี่เลือกเอง", "น้อง ๆ ทั้งค่ายมาเชียร์ พี่จะไม่ให้พวกเขากลับบ้านมือเปล่า"], "debut": ["ไฟต์แรกในชื่อศิริชัย… แปลกดี พี่เคยยืนอยู่ฝั่งตรงข้ามมาตลอด", "ผ้าคาดสีนี้ยังไม่ชินตัว… แต่ใส่แล้วใจเบากว่าเดิมเยอะ"], "lose2": ["สองไฟต์แล้ว… พี่ไม่ต้องการคำปลอบ ขอแค่เวทีให้แก้ตัว", "ตอนแพ้พี่ชอบแบกไว้คนเดียว… คราวนี้ขอแบ่งให้คุณช่วยถือหน่อยนะ"], "hot": ["ชนะ {W} ไฟต์ติดแล้ว… เด็ก ๆ เริ่มทำท่าเข่าพี่เล่นกันทั่วค่าย", "ฟอร์มดีแบบนี้ยิ่งต้องระวัง วันที่มั่นใจที่สุดคือวันที่ล้มง่ายที่สุด"], "rival": ["พยัคฆ์ทอง… พี่รู้ทุกมุมของค่ายนั้น รวมถึงมุมที่เขาซ่อนไว้ด้วย", "อดีตกัปตันเจอค่ายเก่า… คนดูคงอยากเห็นดราม่า แต่พี่จะให้ดูแค่มวย"], "vet": ["อยู่ศิริชัยมาหลายปีแล้ว… พี่เลิกนับตัวเองเป็นคนใหม่ไปนานแล้ว", "รุ่นน้องเริ่มตื่นตีห้าตามพี่แล้ว… พี่ไม่ได้บังคับนะ สาบานได้"]}, "fah": {"rev": ["{O}… ฟ้าไม่ได้จำหน้าเธอหรอกนะ! …แค่จำได้ทุกหมัดเฉย ๆ", "ครั้งก่อนฟ้าใจร้อน ครั้งนี้ฟ้าจะเป็นเสือที่หมอบรอ"], "final": ["ไฟต์ใหญ่แค่นี้เอง ฟ้าไม่ได้ตื่นเต้นหรอกนะ! …ทำไมมือเย็นอีกแล้วล่ะ", "ถ้าชนะ… ฟ้าจะวาดเสือตัวพิเศษให้นายตัวนึง เฉพาะวันนี้เท่านั้นนะ"], "debut": ["ไฟต์แรกในนามค่ายนี้… ฟ้าไม่เคยมีค่ายไหนให้กลับมาก่อนเลย", "ฮึ คนดูยังไม่รู้จักฟ้าหรอก เดี๋ยวจบไฟต์ก็รู้จักเอง"], "lose2": ["แพ้สองไฟต์… ฟ้ารู้ว่าทุกคนคิดอะไรอยู่ แต่ฟ้าไม่ไปไหนหรอกนะ!", "นาย… ยังจะอยู่มุมนี้ใช่ไหม ถึงฟ้าจะแพ้อีกก็ตาม"], "hot": ["{W} ไฟต์ติดแล้ว! ฟ้าบอกแล้วว่าเสือตัวนี้ไม่ธรรมดา", "ช่วงนี้มีคนขอถ่ายรูปกับลายเสือด้วย… ฟ้าไม่ได้ชอบหรอกนะ! แค่ยืนให้ถ่ายเฉย ๆ"], "rival": ["ค่ายรวยขี้เก๊ก… ฟ้าจะกัดให้รถทองของเขาหมองไปเลย", "เขามีทุกอย่าง แต่ไม่มีค่ายที่รอเขากลับบ้านแบบฟ้า"], "vet": ["เมื่อก่อนฟ้าชกเพราะไม่มีที่ไป… ตอนนี้ฟ้าชกเพราะมีที่ให้กลับ", "รุ่นน้องบอกว่าฟ้าดุ… ฟ้าไม่ได้ดุนะ! ฟ้าแค่สอนแบบเสือ"]}};
 /* v1.91.235 (Man): title fights get the full wai khru too — belt/Death Match finals, belt defences, province belts on regional trips */
 function waiBig(b){return !!((b.dm&&G.dm&&!G.dm.done&&G.dm.r===2)||(b.quest&&b.quest.q==="belt"&&b.quest.defend)||(b.region&&b.region.dest&&!b.region.local&&!b.region.series));}
+/* v1.91.374 (Man): "Kati should call her พี่พลอย" — how one girl names another, from the character bible ages.
+   Younger → "พี่"+name, except: Kati and Fah are rivals (plain names both ways), everyone calls ใบบัว plainly, Alicia calls Rin plainly (one year apart), Thapthim = Ploy's age. NPCs keep their own name. */
+const CALL_AGE={mali:20,prod_B:20,kati:21,fah:22,baibua:22,alicia:23,rin:24,ploy:26,tabtim:26,chaba:27,pailin:31};
+const CALL_PLAIN=new Set(["kati>fah","fah>kati","alicia>rin","tabtim>ploy","ploy>tabtim"]);
+function callName(me,op){const nm=op&&op.name||"",a=CALL_AGE[me],b=op&&CALL_AGE[op.id];if(a==null||b==null||b<=a||op.id==="baibua"||CALL_PLAIN.has(me+">"+op.id))return nm;return "พี่"+nm;}
 function waiCtx(me,op,b){const C=WAI_CTX[me.id];if(!C||!op)return null;const r=me.rec||{},n=(r.w||0)+(r.l||0)+(r.d||0),fm=me.form||[],hard=[],soft=[];
   if((G.losses||[]).some(x=>x.a===me.id&&x.b===op.id))hard.push("rev");if(b.tier==="final"||b.tier==="semi"||waiBig(b)||(b.region&&b.region.series))hard.push("final");if(!n)hard.push("debut");if(fm[0]==="L"&&fm[1]==="L")hard.push("lose2");
   if((me.wst||0)>=3)soft.push("hot");if(op.camp==="rival")soft.push("rival");if((G.season||1)>=4)soft.push("vet");
   const k=hard[0]||(soft.length&&Math.random()<.6?soft[Math.floor(Math.random()*soft.length)]:null);b.ctx=hard[0]||null;if(!k||!C[k])return null;
-  return vary("ctx_"+k+"_"+me.id,C[k]).replace("{O}",op.name).replace("{W}",String(me.wst||0));}
+  return vary("ctx_"+k+"_"+me.id,C[k]).replace("{O}",callName(me.id,op)).replace("{W}",String(me.wst||0));}
 /* v1.91.231: the right words for the moment — a rematch, a slump, a final, a debut */
 const WAI_CHEER_CTX={"kati": {"rev": ["ครั้งนี้เธอรู้ทางเขาแล้ว เหลือแค่เชื่อตัวเอง", "…ค่ะ! ครั้งนี้หนูจะไม่ให้เขาได้หมัดเดิมซ้ำแน่!", 1], "lose2": ["สองไฟต์นั้นไม่ได้บอกว่าเธอเป็นใคร ไฟต์นี้ต่างหาก", "…ค่ะ หนูจะให้ไฟต์นี้เป็นตัวหนูจริง ๆ", 1], "final": ["ไฟต์ใหญ่แค่ไหน ก็ชกแบบที่เธอชกทุกวันที่ค่าย", "แบบทุกวัน… ได้ค่ะ! หนูชกแบบนั้นเป็นที่สุดแล้ว", 1], "debut": ["ไม่ต้องเก่งที่สุด แค่สนุกให้ที่สุดพอ", "สนุกที่สุด… อันนั้นหนูทำได้แน่นอนค่ะ!", 1]}, "mali": {"rev": ["รอบนี้ไม่ต้องยิ้มกลบอะไรแล้ว ชกให้หายค้างใจ", "…จริงด้วย~ มะลิจะชกให้หายค้างใจเลย!", 1], "lose2": ["ร้องไห้ได้ ยิ้มได้ แต่ขาเธอยังเร็วที่สุดในค่ายนะ", "…ฮิ ขาของมะลิไม่เคยแพ้ใครจริง ๆ น้า~", 1], "final": ["เวทีใหญ่ = ที่ให้ฟุตเวิร์กเธอวิ่งเยอะขึ้น", "จริงด้วย~ ที่กว้างขนาดนี้ มะลิเต้นได้ทั้งคืนเลย!", 1], "debut": ["คนดูจะจำรอยยิ้มแรกของเธอได้ตลอด", "งั้นมะลิจะยิ้มให้สวยที่สุดเลย~", 1]}, "rin": {"rev": ["เธอไม่ใช่คนเดิมที่แพ้ครั้งนั้น ข้อมูลเธอก็ไม่ใช่", "…ถูกต้องค่ะ ตัวแปรเปลี่ยนแล้ว ผลก็ต้องเปลี่ยน", 1], "lose2": ["ฉันไม่ได้ดูตัวเลข ฉันดูเธอ และเธอยังพร้อม", "…ประโยคนั้นไม่มีหน่วยวัด แต่ฉันเชื่อค่ะ", 1], "final": ["แผนไหนก็ได้ ฉันเชื่อแผนที่เธอเลือกตอนอยู่บนเวที", "…ขอบคุณค่ะ งั้นแผนที่สี่ก็ไม่ต้องเขียนแล้ว", 1], "debut": ["ข้างเวทีกับบนเวทีต่างกันแค่ก้าวเดียว ก้าวไปเลย", "…ก้าวเดียว ค่ะ ฉันก้าวแล้ว", 1]}, "ploy": {"rev": ["คืนนี้ไม่ต้องพิสูจน์ ให้เข่าพี่พูดแทน", "…ได้ คืนนี้พี่ปล่อยให้เข่าพูดเอง", 1], "lose2": ["ส่งที่แบกมาให้ผมถือครึ่งหนึ่ง แล้วไปชก", "…ขอบใจนะ พี่ตัวเบาขึ้นจริง ๆ", 1], "final": ["เสื้อค่ายนี้เธอเลือกเอง ใส่ให้มันมีความหมาย", "…จะใส่ให้สมกับที่เลือก ไม่ให้ใครเสียใจ", 1], "debut": ["ฝั่งนี้ของเวที ยินดีต้อนรับ", "…ฮึ ขอบใจ ฝั่งนี้อุ่นกว่าที่คิดนะ", 1]}, "fah": {"rev": ["เสือที่หมอบรอ ไม่เคยพลาดรอบสอง", "…ใช่ คราวนี้ฟ้าไม่พลาดแน่!", 1], "lose2": ["ผมอยู่มุมนี้ แพ้กี่ไฟต์ก็อยู่", "ใ-ใครถามล่ะ! …แต่จำไว้นะ ห้ามพูดแล้วไม่ทำ", 1], "final": ["มือเย็นไม่เป็นไร เดี๋ยวได้อุ่นตอนต่อย", "…ฮึ นายพูดถูกครั้งหนึ่งในชีวิตละกัน", 1], "debut": ["ยินดีต้อนรับกลับบ้าน เสือ", "…ไม่ได้ซึ้งหรอกนะ! …แค่ฝุ่นเข้าตา", 1]}};
 Object.assign(WAI_ASK,{"alicia": ["Manager… say something. Anything. ฉันฟังอยู่", "ก่อนขึ้นไป… give me one line. แค่ประโยคเดียวพอ"], "baibua": ["ผู้จัดการ… ใบบัวขอฟังเสียงก่อนขึ้นเวทีเน้อ", "อู้อะหยังกับใบบัวสักกำก่อ… ใบบัวจะได้ใจนิ่ง"], "tabtim": ["ผู้จัดการ! เว้าอีหยังให้ทับทิมฮึดแน่เด้อ!", "ก่อนขึ้นเวที… ขอกำลังใจจักคำแน่บ่"], "chaba": ["…แหลงมาหน่อย", "ฉานพร้อมแล้ว… เหลือแค่คำของหนิ"]});
@@ -2502,7 +2553,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
   else{const cap=U.caption;
     const xfx=typeof xmasWear==="function"&&[G.F[U.b.a],G.F[U.b.b]].some(x=>xmasWear(x)); /* v1.91.288: snow + fireworks over the ring when a Santa outfit is in the fight */
     mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}${xfx?" xmasfx":""}"${xfx?` style="--xt:-${(performance.now()/1000%12).toFixed(2)}s"`:""}><canvas id="fstage" width="960" height="540" aria-label="เวทีมวย"></canvas>${roundBanner(U,F)}
-      <div class="rnd">${F.round?`ยก ${F.round}/${F.rounds}`:""}</div><div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">ย${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
+      ${F.round&&U.stage!=="playing"?`<div class="rnd">ยก ${F.round}/${F.rounds}</div>`:""}<div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">ย${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}" aria-live="polite">${cap?esc(cap.text):"…"}</div>`}</div>
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}แม่นและแรงขึ้นช่วงหนึ่ง`:U.cutin.kind==="def"?"หลบและสวนกลับดีขึ้นช่วงหนึ่ง":"เรียกแรงกลับมา"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>โหมดเลือดเดือด!</b><span>${esc(U.cutin.name)} ตาเปลี่ยน · สวนกลับแรงขึ้น คริติคอลง่ายขึ้น</span></div>`):""}
@@ -2827,7 +2878,10 @@ const ACT={
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
-  tapstart:()=>{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
+  tapstart:()=>{ /* v1.91.377 (Man): a tap while the camp flyover plays opens the menu right over it — the clip keeps playing behind the buttons and fades to the poster when it ends; no jump to the poster first */
+    const keepVid=!!(ATTRACT.el&&ATTRACT.el.classList.contains("ta-on")&&loadSave());
+    if(keepVid){ATTRACT.el.classList.add("ta-bg");document.body.classList.add("ta-vbg");clearTimeout(ATTRACT.T);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}
+    else if(ATTRACT.stop)ATTRACT.stop();else{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
   newgame:()=>{UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"new"};render();},
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
   confirmow:()=>{const i=UI.owSlot;UI.owSlot=null;ACT.beginNew(i);},cancelow:()=>{UI.owSlot=null;render();},
@@ -2889,7 +2943,7 @@ const ACT={
   ctab:d=>{UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator.tab=d.v;render();},
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"ต้น":"ดาว");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
-    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
+    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
   continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("เซฟนี้เปิดกับเวอร์ชันนี้ไม่ได้ ข้อมูลยังอยู่ครบ ไม่ถูกลบ");return;}G=s;UI.slot=si;UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   exportsave:()=>exportSave(),
   bakrestore:()=>{const b=bakInfo(UI.slot);if(!b)return;UI.modal={type:"confirm",title:"กู้เซฟก่อนอัปเดต?",text:`จะย้อนกลับไปสัปดาห์ ${b.week} (v${b.ver}) ความคืบหน้าหลังจากนั้นในช่องนี้จะหายไป`,yes:"bakyes"};render();},
@@ -2927,7 +2981,7 @@ const ACT={
   skselx:()=>{UI.skSel=null;render();},
   skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},
   newsok:()=>{const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||PATCH;G.newsSeen=P.id;UI.modal=null;save();const N=nextPatch();if(N)UI.modal={type:"whatsnew",id:N.id};render();},
-  closeModal:()=>{const m=UI.modal;if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
+  closeModal:()=>{const m=UI.modal;if(m&&/^xmas(gang|tum)$/.test(m.type)&&typeof xopenHub==="function"&&xmasOf(G)){xopenHub();return;} /* v1.91.379 (Man): ✕ on the Santa siege / fake-reindeer page goes back to the Christmas event page, not the camp */if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
   trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name}ใช้พลังแฝง "${t.name}"`);},
   gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"ตู้คริสต์มาสเปิด 4 ธ.ค. เที่ยงตรง":"ตู้คริสต์มาสปิดแล้ว ไว้เจอกันปีหน้า");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?"ตู้ลอยกระทงเปิด 18 พ.ย. เวลา 00:00":"ตู้ลอยกระทงปิดแล้ว ไว้เจอกันเทศกาลหน้า");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
@@ -3041,7 +3095,7 @@ const ACT={
     if(!d.ok&&(weeklyNet(G)-f.wage<0||G.cash-f.fee<15000)){UI.modal={type:"signwarn",id:f.id};render();return;}UI.modal=null;G.cash-=f.fee;f.camp="player";f.met=true;spFloor(f);if(f.id==="mali"){G.flags.maliIn=G.week;G.flags.maliInAbs=gameWeek(G);}add(G,f.id,"trust",5);
     if(stageOf(G.week)==="local")G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};genOffers(G,{midweek:true});save();
     playScene([{n:f.id,f:"happy",l:"train",t:f.id==="mali"?"ฝากตัวด้วยนะคะ! หนูจะเตะให้ค่ายศิริชัยดังไปทั้งจังหวัดเลย~":"สัญญาเรียบร้อยค่ะ ฉันจะส่งแผนการซ้อมสัปดาห์แรกให้ภายในคืนนี้"},
-      {n:"kati",f:"happy",l:"train",with:f.id,t:f.id==="mali"?"ยินดีต้อนรับนะมะลิ! ค่ายเราไม่เหงาแล้ว!":"ยินดีต้อนรับค่ะริน! …ขออย่านับว่าหนูการ์ดตกกี่ครั้งเลยนะ"}],()=>render(),{bg:"gym",look:"train"});},
+      {n:"kati",f:"happy",l:"train",with:f.id,t:f.id==="mali"?"ยินดีต้อนรับนะมะลิ! ค่ายเราไม่เหงาแล้ว!":"ยินดีต้อนรับค่ะพี่ริน! …ขออย่านับว่าหนูการ์ดตกกี่ครั้งเลยนะ"}],()=>render(),{bg:"gym",look:"train"});},
   vname:()=>{const e=document.getElementById("vname"),v=((e&&e.value)||UI.vnameVal||"").replace(/\s+/g," ").trim().slice(0,14);if(v&&G&&G.player){G.player.name=v;save();}UI.vnameVal=null;UI.vnameFocus=false;if(UI.scene&&UI.scene.cur&&UI.scene.cur.ask){UI.scene.i++;UI.scene.cur=null;sceneNext();}},
   vnext:()=>{if(UI.scene&&UI.twKey===UI.scene.cur&&!UI.twDone){UI.twDone=true;const el=document.querySelector(".vn .vbox .txt");render();return;}sceneNext();},vchoose:d=>{if(Date.now()-(UI._ct||0)<500)return;sceneChoose(+d.v);},vskip:()=>sceneSkip(),
   montageDone:()=>montageDone(),

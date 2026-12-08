@@ -3055,6 +3055,7 @@ const EVENTS=[
   {n:"nar",t:"“My dear grandchild, if this letter has reached you, I have passed on. I leave you Sirichai Muay Thai camp, the place I built over a lifetime.”"},
   {n:"nar",t:"“Only one fighter remains at the camp. Her name is Kati, and she has the heart of a fighter. Please look after her. — Grandpa Chai”"},
   {n:"nar",bg:"gymdusk",t:"You fold the letter away and pass Sirichai's faded sign. Inside, you can still hear fists striking pads. Someone is training."},
+  {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
   {n:"kati",f:"surprised",t:"…Who is there? Oh, sorry. The door startled me."},
   {n:"kati",f:"flustered",t:"Wait… you are Grandpa Chai’s grandchild? I am Kati! He took me in when I was eight. That summer you taught me to ride a bike, and we both fell into the ditch. Remember?"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
@@ -3619,7 +3620,7 @@ EVENTS.push(
 // --- v1.89.11: every pair has its own quarrel — in the Valentine ring and in the spats while you see more than one ---
 const pairKey=(a,b)=>[a,b].sort((x,y)=>LOVE_IDS.indexOf(x)-LOVE_IDS.indexOf(y)).join("_");
 const PAIR={
- kati_mali:{ring:{kati:"Mali, I could give you mango sticky rice, but I'm not giving you this one!",mali:"Kati, don't give it to me! I'll win it myself!"},
+ kati_mali:{ring:{kati:"Mali, I could give you mango sticky rice, but I'm not giving you this one!",mali:"You don't have to give it, Kati! Mali will win it herself!"},
   spat:[["mali","pout","Kati's sat next to the manager at dinner three days in a row! Today it's Mali's turn!"],["kati","angry","Well I was here first! I joined this camp before you!"],["mali","angry","Being first doesn't mean you get dibs for life!"]]},
  kati_rin:{ring:{kati:"Rin, you can calculate anything, but not the manager's heart!",rin:"I can. The result says you're at a disadvantage"},
   spat:[["rin","pout","Kati, yesterday the manager talked to you for forty minutes and to me for twenty. I wrote it down"],["kati","angry","Why write that down! Who are you telling!"],["rin","pout","Not tell. The data's unbalanced, and I don't like unbalanced data"]]},
@@ -7670,7 +7671,7 @@ async function campCardSave(){let url=ccURL;if(!url){const cv=await campCardDraw
 /* v1.91.361 (Man): recorded tracks per music mode — title is the new theme; hub/victory/date/live are the old melodies re-orchestrated
    (tools/music/arrange.py → FluidR3 GM). Each plays its intro once, then loops [loop0, loop1] seconds. Fight, wai khru and ghost stay on the step sequencer (Thai band that follows the fight). */
 const TRACKS={title:{f:"title_theme.mp3",loop:[10.457,43.942],vol:.62},hub:{f:"bgm_hub.mp3",loop:[9.6,48.0],vol:.42},
-  victory:{f:"bgm_victory.mp3",loop:[6.9565,34.7826],vol:.6},date:{f:"bgm_date.mp3",loop:[12.6316,63.1579],vol:.45},live:{f:"bgm_live.mp3",loop:[7.7419,38.7097],vol:.5},
+  victory:{f:"bgm_victory.mp3",loop:[6.9565,34.7826],vol:.6},date:{f:"bgm_date.mp3",loop:[12.6316,63.1579],vol:.45},live:{f:"bgm_live.mp3",hot:"bgm_live_hot.mp3",loop:[7.7419,38.7097],vol:.5},
   /* v1.91.362 (Man): more places get their own music — radio quiz bed (+ answer stings), Christmas event, minigames (the energetic camp arrangement),
      big fights' pre-fight screen (theme B) and the season/game ending (theme C). Until a file loads these fall back to the camp melody, never the fight band. */
   quiz:{f:"bgm_quiz.mp3",loop:[8.988,32.988],vol:.42},xmas:{f:"bgm_xmas.mp3",loop:[8.175,37.263],vol:.5},mini:{f:"alt_hub_energetic.mp3",loop:[8.5714,42.8571],vol:.48},
@@ -7730,11 +7731,15 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   MEL:[69,0,71,69,67,0,64,67,69,0,0,67,64,62,64,0,67,69,71,74,71,69,67,0,64,67,69,67,64,62,0,0],
   mode:"fight",
   trkFetch(mode){const T=TRACKS[mode];if(!T||!this.ctx)return null;const L=this.trkLoad||(this.trkLoad={}),B=this.trkBuf||(this.trkBuf={});if(L[mode])return L[mode];const c=this.ctx;
-    L[mode]=fetch(ASSET+"music/"+T.f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{B[mode]=buf;if(this.mode===mode&&this.playing)this.trkStart(mode);return buf;}).catch(()=>{delete L[mode];});
+    const get=f=>fetch(ASSET+"music/"+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no)));
+    L[mode]=Promise.all([get(T.f),T.hot?get(T.hot).catch(()=>null):null]).then(([buf,hot])=>{if(hot)B[mode+"_hot"]=hot;B[mode]=buf;if(this.mode===mode&&this.playing)this.trkStart(mode);return buf;}).catch(()=>{delete L[mode];});
     return L[mode];},
   trkStart(mode){const T=TRACKS[mode],buf=this.trkBuf&&this.trkBuf[mode];if(!T||!buf)return;if(this.trk&&this.trkMode===mode)return;this.trkStop();const c=this.ctx;
     const g=c.createGain();g.connect(this.master);const t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(T.vol,t+.35);
-    const src=c.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=T.loop[0];src.loopEnd=Math.min(T.loop[1],buf.duration);src.connect(g);src.start(t);this.trk=src;this.trkG=g;this.trkMode=mode;},
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=T.loop[0];src.loopEnd=Math.min(T.loop[1],buf.duration);const bg=c.createGain();bg.connect(g);this.trkBase=bg;src.connect(bg);src.start(t);this.trk=src;this.trkG=g;this.trkMode=mode;
+    /* v1.91.363: live selling keeps its "hot stream" lift — a second, sample-aligned layer (lead an octave up, busier hats) crossfades in at heat 2+ */
+    const hb=T.hot&&this.trkBuf[mode+"_hot"];if(hb){const hs=c.createBufferSource(),hg=c.createGain();hs.buffer=hb;hs.loop=true;hs.loopStart=src.loopStart;hs.loopEnd=src.loopEnd;hg.gain.value=0;hs.connect(hg);hg.connect(g);hs.start(t);this.trkHot={s:hs,g:hg};this.trkHeat();}},
+  trkHeat(){const H=this.trkHot;if(!H||!this.trk)return;const hot=(this.heat||0)>=2,t=this.ctx.currentTime;H.g.gain.setTargetAtTime(hot?1:0,t,.25);if(this.trkBase)this.trkBase.gain.setTargetAtTime(hot?0:1,t,.25);},
   /* v1.91.362 (Man): the fight band (pi java · klong khaek · ching) and the wai khru now play recorded instrument samples (a/music/fband.mp3 sprite, FluidR3 GM)
      through the same step sequencer — tempo and heat still follow the fight. Synth voices stay as the fallback until the sprite loads. */
   FB_MAP:{"p62":0.0,"p64":1.5,"p67":3.0,"p69":4.5,"p71":6.0,"p72":7.5,"p74":9.0,"p76":10.5,"p79":12.0,"p81":13.5,"p83":15.0,"p84":16.5,"p86":18.0,"tum":19.5,"ting":21.0,"ting2":22.5,"ching":24.0,"chap":25.5,"tum2":27.0},
@@ -7762,7 +7767,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   sting(k){if(!this.init()||this.muted||!SETTINGS.sfx)return;const S=this.stBuf||(this.stBuf={}),c=this.ctx;const go=b=>{const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.8;s.connect(g);g.connect(this.sfxBus);s.start();};
     if(S[k]){go(S[k]);return;}fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;go(b);}).catch(()=>{});},
   stPre(){if(!this.ctx)return;["ok","ng"].forEach(k=>{const S=this.stBuf||(this.stBuf={});if(S[k])return;fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;}).catch(()=>{});});},
-  trkStop(){if(!this.trk)return;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;this.trkMode=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.4);try{src.stop(t+.45);}catch(e){}},
+  trkStop(){if(!this.trk)return;if(this.trkHot){try{this.trkHot.s.stop(this.ctx.currentTime+.45);}catch(e){}this.trkHot=null;}this.trkBase=null;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;this.trkMode=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.4);try{src.stop(t+.45);}catch(e){}},
   startMusic(mode="fight"){if(!this.init())return;this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
     const prev=this.mode;this.mode=mode;this.fbLoad&&(TRACKS[mode]?0:this.fbLoad());if(TRACKS[mode]){this.trkFetch(mode);this.trkStart(mode);if(!this.trkPre){this.trkPre=1;setTimeout(()=>{["hub","date","victory","live"].forEach(k=>this.trkFetch(k));this.fbLoad();},15000);}}else this.trkStop();this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="parade"?132:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
     if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="parade"?.34:mode==="date"?.22:.32,this.ctx.currentTime,.4);
@@ -7772,7 +7777,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   watch(){if(!this.ctx||!this.playing)return;if(this.ctx.state!=="running")this.resume();if(this.next<this.ctx.currentTime-.2)this.next=this.ctx.currentTime+.05;},
   stopMusic(){this.playing=false;clearInterval(this.timer);this.trkStop();if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
   setTempo(b){this.tempo=b;},
-  setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));},
+  setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));if(this.trkHot)this.trkHeat();},
   sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){if(!this.trk)this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
   HUB:[76,0,79,0,81,79,76,0,74,0,76,0,0,0,72,74,76,0,79,81,84,0,81,79,76,0,74,72,74,0,0,0],
   playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"||(TRACKS[this.mode]&&!TRK_SEQ_OWN.includes(this.mode))){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="parade"){this.paradeStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){if(this.fbBuf)this.waiFbStep(s,t,spb);else this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
@@ -7900,7 +7905,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.375";
+const VERSION="1.91.379";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8227,12 +8232,9 @@ function titleHTML(){const sv=loadSave();
    <div class="tshade" aria-hidden="true"></div>
    <div class="sparks" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i*0.7)%6}s;--s:${6+(i*13)%7}s"></i>`).join("")}</div>
    <div class="tfront"><h1 class="tlogo"><img src="${ASSET}logo.webp" alt="Muay Thai Moe — The Women's Muay Thai Management Simulator"></h1>
-   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">Tap anywhere to play</p><p class="ttag">Run a women’s Muay Thai camp · train fighters · win bouts<br><b>Free in your browser, no sign-up</b></p>`:
-   `<nav class="px tmenu" aria-label="Main menu">
-     <button class="btn primary" data-act="newgame">New game</button>
-     <button class="btn" data-act="casualmenu">Quick Mode</button>
-     <button class="btn gold" data-act="openload" ${sv?"":"disabled"}>Load game<small>${sv?`${[1,2,3].filter(i=>loadSlot(i)).length}/3 slots used`:"No saves yet"}</small></button>
-     <button class="btn" data-act="settings">Settings</button>${TEST_HOST?`<button class="btn sm ghost tsbtn" data-act="testsave">${UI.tsAsk?"Tap again to load (replaces slot 3)":"🧪 Play the test save"}</button>`:""}</nav>`}</div></div>
+   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">Tap anywhere to play</p><p class="ttag">Run a women’s Muay Thai camp · train fighters · win bouts<br><b>Free in your browser, no sign-up</b></p>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`:
+   `<nav class="tmenu" aria-label="Main menu">${typeof twHTML==="function"?twHTML(sv):""}
+     <div class="tm-row tm-row2"><button class="tm-sub" data-act="settings">${typeof PXI_GEAR!=="undefined"?PXI_GEAR:""}<span>Settings</span></button>${typeof hofBtnHTML==="function"?hofBtnHTML(1):""}</div>${TEST_HOST?`<button class="tm-test" data-act="testsave">${UI.tsAsk?"Tap again to load (replaces slot 3)":"Play the test save"}</button>`:""}</nav>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
 /* v1.91.326 (Man, after looking at Blaze Eleven): opening cut-in before the title — one of the five on the pixel ring lands her signature move,
    a slanted cut-in band with her portrait and the move's name, speed lines, a white flash, then the poster and the logo slamming down.
@@ -8261,17 +8263,21 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   try{const pol=navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy("audiocontext");
     if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const v=ATTRACT.vid=el.querySelector("video");v.muted=true;
   const gone=()=>G||UI.title!=="tap"||!document.querySelector(".title");
-  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;}};
-  const toPoster=()=>{if(gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}
+    if(ATTRACT.el){const e0=ATTRACT.el;ATTRACT.el=ATTRACT.vid=null;ATTRACT.stop=null;if(e0.classList.contains("ta-bg")){e0.classList.add("ta-fade");document.body.classList.remove("ta-vbg");setTimeout(()=>e0.remove(),650);}else e0.remove();}document.body.classList.remove("ta-vbg");};
+  ATTRACT.stop=stop;
+  const toPoster=()=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
     clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);};
   const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
   const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
     if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
-  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}stop();if(!G&&UI.title==="tap")ACT.tapstart();};
-  const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
+  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
+  const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on")||el.classList.contains("ta-bg"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
   v.addEventListener("ended",toPoster);v.addEventListener("error",toPoster);
   el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
   play();}
+/* v1.91.377: the flyover kept behind the title menu goes away as soon as the title does */
+{const _rt=render;render=function(){const r=_rt.apply(this,arguments);try{if(ATTRACT.el&&ATTRACT.stop&&(G||!document.querySelector(".title")||(UI.title!=="menu"&&UI.title!=="tap")))ATTRACT.stop();}catch(e){}return r;};}
 const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
 function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");
@@ -8322,7 +8328,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const sec=(title,inner)=>`<div class="setsec"><h4>${title}</h4><div class="sets">${inner}</div></div>`;
   const fold=(title,inner)=>`<details class="setsec setfold"><summary>${title}</summary><div class="sets">${inner}</div></details>`;
   const general=`<div class="set"><span><b>Language · ภาษา</b><small>Switching reloads the game. Your saves are kept</small></span>${langSwitch()}</div>${fsHTML()}${G?`<div class="set"><span><b>Enter code</b><small>Get event codes in the game's Discord (button below)</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code"><button class="btn sm primary" data-act="redeem">Redeem</button></span></div>${commHTML()}${typeof codeContentHTML==="function"?codeContentHTML():""}`:commHTML()}
-   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · fight styles, who beats whom · glossary</small></span><span class="setguide-go">›</span></button>`;
+   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · fight styles, who beats whom · glossary</small></span><span class="setguide-go">›</span></button>${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="set"><span><b>Sound</b><small>Pi java, khaek drums, ching · punches, kicks, bell, cheers</small></span><span class="obtns">${tg("music","🎵 Music")}${tg("sfx","🔊 Effects")}</span></div>`;
   const play=t("coach","Coach Daeng's tips","Coach guides you on the camp screen, fight offers and between rounds")+t("askEnd","Ask before ending the week","Warn me when something is still left to do this week")+t("quick","Fast mode","Skip the training scenes at week's end and go straight to the summary")+(typeof xmasOn==="function"&&xmasOn()?t("snow","Snowfall","Light snowfall during the Christmas event")+t("xcamp","Christmas camp","During the event, camp buildings get Christmas lights and wreaths"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>Your character</b><small>${esc(G.player.name)} · change your name, look and outfit any time</small></span><button class="btn sm" data-act="avedit">Edit character</button></div>${t("mgrShow","Show yourself in scenes","Your anime portrait stands beside the girls when you speak · turn it off if you'd rather not see yourself")}`:""}${G?`<div class="set"><span><b>📸 Camp card</b><small>Save your camp card as a sticker for your story</small></span><button class="btn sm gold" data-act="showcase">Open</button></div>`:""}${t("classicCamp","Classic camp","Draw the camp in the original pixel style · leave off for the new camp art with sky, rain and night")}`;
@@ -8330,7 +8336,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>Pre-update save</b><small>Kept when the game updated · v${esc(String(bakInfo(UI.slot).ver))} week ${bakInfo(UI.slot).week}</small></span><button class="btn sm" data-act="bakrestore">Restore</button></div>`:""}
    <div class="set"><span><b>Back up save to a file</b><small>Keep the file yourself; import it on another device or browser</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">Export</button><label class="btn sm">Import<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>Import a save file</b><small>A previously exported file goes into slot 1</small></span><label class="btn sm">Import<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>Transfer save code</b><small>Move a save between Facebook and Safari</small></span><a class="btn sm" href="./rescue-save.html">Transfer save code</a></div>`;
-  return `<h2>Settings</h2>${sec("General",general)}${sec("Sound",sound)}${sec("Gameplay",play)}${sec("Character & camp",look)}${fold("💾 Saves",saves)}${fold("Others",t("analytics","Share play stats (anonymous)","Helps the team see how far people get and what is fun · no names, saves or personal data"))}
+  return `<h2>Settings</h2>${sec("Sound",sound)}${sec("General",general)}${sec("Gameplay",play)}${sec("Character & camp",look)}${fold("💾 Saves",saves)}${fold("Others",t("analytics","Share play stats (anonymous)","Helps the team see how far people get and what is fun · no names, saves or personal data"))}
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["Readiness","Condition on fight day. The higher, the better she fights. Drops with fatigue or injury"],["Fatigue","Builds up from training. Over 70 starts risking injury. Lower it with recovery, the recovery room, the kitchen"],
  ["Morale","Higher morale means sharper strikes. Rises with wins, dates, merit-making; drops with losses or overtraining"],["Bond","Her closeness to you. Unlocks special scenes, the signature move at 60, and raises the chance of blood-boil mode"],
@@ -9069,7 +9075,7 @@ function champCgRow(){const C=Object.entries(G.champCG||{}).filter(([id])=>G.F[i
 function hallHTML(){const T=(G.titles||[]).slice().reverse(),H=(G.honors||[]).slice().reverse(),belts=Object.entries(G.belt||{}).filter(([d,b])=>G.F[b.id]&&G.F[b.id].camp==="player"),venueBelts=Object.entries(G.venueBelts||{}).flatMap(([v,ds])=>Object.entries(ds).filter(([d,b])=>G.F[b.id]?.camp==="player").map(([d,b])=>({v,d,b})));
   const yr=t=>{const res=t.res||Object.entries(t.champ||{}).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>({name:G.F[id].name,d,t:"Provincial champion",c:"gold"}));
     return `<div class="hall-y"><b>Year ${t.season}</b>${res.length?res.map(r=>`<div class="kv-row"><span>${esc(r.name)} · Div ${r.d}</span><span class="pill ${r.c||""}">${r.t}</span></div>`).join(""):"<p class=\"meta\">That year nobody got past the subdistrict round, but the whole camp stayed together</p>"}</div>`;};
-  return `${trophyRoomHTML()}${champCgRow()}${H.length?`<details class="hall-y hall-list"><summary><b>Major wins (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · Div ${h.div} · ${h.season?`Year ${h.season} week ${h.week}`:"Earlier result"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
+  return `${typeof hofBtnHTML==="function"?`<div class="hofrow">${hofBtnHTML()}</div>`:""}${trophyRoomHTML()}${champCgRow()}${H.length?`<details class="hall-y hall-list"><summary><b>Major wins (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · Div ${h.div} · ${h.season?`Year ${h.season} week ${h.week}`:"Earlier result"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
    ${belts.length||venueBelts.length?`<div class="hall-y"><b>Belts held</b>${belts.map(([d,b])=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · Div ${d}</span><span class="pill gold">🏆 Tha Phae Stadium champion · defended ${b.def} times</span></div>`).join("")}${venueBelts.map(({v,d,b})=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · Div ${d}</span><span class="pill gold">🏆 ${STADIUMS[v].name} champion · defended ${b.def} times</span></div>`).join("")}</div>`:""}
    ${(()=>{const C=Object.values(G.contests||{}).sort((a,b)=>b.season-a.season);return C.length?`<div class="hall-y"><b>Camp Beauty Contest</b>${C.map(c=>`<div class="kv-row"><span>Year ${c.season} · ${(YEAR_COLORS.find(y=>y.k===c.color)||{}).n||""} · ${c.total}/70</span><span class="pill ${c.rank===1?"gold":""}">${c.rank===1?"🏆 Camp of the Year":`Rank ${c.rank}`}</span></div>`).join("")}</div>`:"";})()}
    ${T.length?T.map(yr).join(""):`<p class="meta">The first year isn't over yet · when it ends, everyone's results land here, one row per year</p>`}`;}
@@ -9430,7 +9436,7 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp&&!G.casual?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>Training MVP of the week</small><b>${esc(G.F[mvp.x.id].name)}</b><em>Stats total +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>Week ${r.week}</h2>${hi}${coachEarly}<p class="goal">${goalText()}</p>
+  return `<h2>Week ${r.week}</h2>${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>Bond with <b>${esc(G.F[x.id].name)}</b> rose to <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"moved up to":"dropped to"} <b>${tierIc(b)} ${b.n}</b><small class="meta">from ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
    ${ann.length&&cut?`<div class="announce"><div class="ann-h">Rankings · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">Div ${a.d}</span><span class="rk">Rank ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">${Math.max(1,20-r.week)} wks to the cut</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"In the qualifying zone":"Outside the zone"}</span>`):""}</div>`).join("")}</div>`:""}
@@ -9607,15 +9613,29 @@ const PATCH_V24={id:"2.4",ver:"Muay Thai Moe v2.4",postAt:"2026-12-07T14:00",img
  ["🏨","Learn from local teachers","Regional chapter · After you win a bout in a province, you can ask to learn its posture in the evening at the hotel"],
  ["❔","6 secret postures","The book gives you clues, so go hunting · The girls' signature postures unlock at closeness 60 (old saves keep the ones they already used)"]],
  foot:"I've written down every posture, Manager ✦ Whoever finds a secret one first, come show it off on Discord!"};
-/* v1.91.357: outfit tab redesign · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
-const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.5.jpg",title:"A New Dressing Room",lead:"The fighter's \"Outfit\" tab is redone: see her wearing each outfit before you pick · One tap to wear it",items:[
+/* v1.91.357: outfit tab redesign · Man approved Rin's post 8 Dec 18:13 */
+const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2026-12-08T18:15",img:"discord/news/rin_v2.5.jpg",title:"A New Dressing Room",lead:"The fighter's \"Outfit\" tab is redone: see her wearing each outfit before you pick · One tap to wear it",items:[
  ["👗","See the outfit before you wear it","Every outfit shows her sprite actually wearing it, grouped into Signature, Festival and Reward, with how many you've unlocked"],
  ["✨","A preview that stays on top","Her sprite shows guard, punch, knee and walk · It stays in view while you scroll · Her face follows the Thai dress and Christmas outfits"],
  ["🔒","Locked outfits","Shown as a dark silhouette with its name; tap to see how to unlock it · Newly unlocked outfits get a \"NEW\" badge"],
  ["🎄","Dress everyone for the festival","Wear a festival outfit and press \"Everyone wear this\" to dress the whole camp at once · Undo puts everyone back"],
  ["🎆","Others","New Christmas fireworks over the ring · Kru Daeng wears Santa all festival · Cleaner Christmas sprites, same size as the normal kit"]],
  foot:"I tried on every outfit, Manager ✦ If one's still locked, tap it to see how to unlock it!"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.363: 2.5D intro + music across the game · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
+const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.6.jpg",title:"New intro, new music, online Hall of Fame",lead:"A 2.5D intro flies over Sirichai camp · almost all the music is new · race camps everywhere in the Hall of Fame · turn the sound on!",items:[
+ ["🎬","2.5D intro","The camera flies down from the sky into the camp, past the girls training, then cuts to the poster · it loops until you tap · tap any time to start"],
+ ["🔊","Music button on the title screen","Tap the speaker in the top-left corner to hear the new theme without starting the game"],
+ ["🎻","Familiar tunes, new arrangements","Camp · date · victory · live-selling music: the same familiar melodies, played by real instruments · the hotter the stream, the bigger the music"],
+ ["🥁","A real-sounding Thai fight band","Fights and the wai khru now use real-sounding pi, klong khaek and ching · the band still speeds up with the rounds and the heat of the fight"],
+ ["🎙","Lots more new music","Radio quiz gets suspense music and right/wrong stings · Christmas theme · minigame music · walk-out music before big fights · season-ending theme"],
+ ["🏆","Online Hall of Fame","Six boards of the camps that won each title fastest · join with any name you like, leave any time · open it from the title, Settings or the trophy room"],
+ ["🕹","A new title menu","New pixel buttons that stay clear of the girls' faces · Continue opens your latest save right away · the title also shows how many fights everyone has fought"],
+ ["💬","Message the developer","It's in Settings. Found a bug, want something, or liked something? Type it and send. No name needed."],
+ ["🧓","Kru Daeng teaches in a new way","New camps get Kru Daeng teaching in a talk scene, now covering chats, hearts, days out and gifts too."],
+ ["🎯","Next week's goal","The weekly report now says what's waiting next week, like whose fight it is, or how close you are to a special scene."],
+ ["👗","Others","Ploy's angry portrait now wears the same top as her other portraits"]],
+ foot:"I've listened to every track ✦ Tell us your favourite on Discord!"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -9657,7 +9677,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
   if(m.type==="avedit"){body=avEditHTML();foot=false;}
-  if(m.type==="settings")body=settingsHTML();if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
+  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
   if(m.type==="studinfo"){body=studInfoHTML();}
@@ -9771,6 +9791,7 @@ function sceneNext(){const S=UI.scene;if(!S)return;
     if(st.fx&&!st.n&&!st.choice&&!st.choiceFn){try{st.fx(G);}catch(e){console.error("scene fx",e);}S.i++;continue;}
     if((st.choice||st.choiceFn)&&st.t!=null&&!st._ask){const {choice,choiceFn,...line}=st;S.steps.splice(S.i,1,line,{choice,choiceFn,_ask:1});continue;} /* v1.90: a line that carries a choice is shown first, then the options */
     if(st.choice||st.choiceFn){S.cur={choice:(st.choice||st.choiceFn(G))};render();return;}
+    if(st.vid){S.i++;if(sceneVid(st.vid,sceneNext))return;continue;}
     if(st.ask==="name"){if(!(S.cur&&S.cur.ask))UI.vnameVal=null;S.cur={choice:[],ask:"name",n:"kati",f:"flustered"};render();return;} /* v1.91.358: type the manager's name inside the prologue */
     const rawN=val(st.n),npcF=G&&G.F[rawN]&&G.F[rawN].prodigy?G.F[rawN]:null,n=npcF?"npc":rawN,speakerWho=val(st.who)||(npcF&&npcF.name)||st.who;S.lookOf=S.lookOf||{};
     // v1.8: each character keeps one outfit for the whole scene
@@ -9826,6 +9847,23 @@ function vnPatch(old,html){try{const t=document.createElement("template");t.inne
   out.forEach((e,i)=>{if(old.children[i]!==e)old.insertBefore(e,old.children[i]||null);});
   for(const a of ["class","style"])if(nv.getAttribute(a)!==old.getAttribute(a)){if(nv.hasAttribute(a))old.setAttribute(a,nv.getAttribute(a));else old.removeAttribute(a);}
   return true;}catch(e){console.error("vnPatch",e);return false;}}
+/* v1.91.374 (Man: "an anime clip of Kati hitting the bag the first time you meet her, as full-screen as a phone allows"):
+   a scene step {vid:"name"} plays a/<name>_m.mp4 (portrait, re-framed per shot) or _d.mp4 (landscape) over the whole screen,
+   music paused, a Skip button; it ends on its own and the scene carries on. Automated browsers, reduced motion, or a clip that
+   will not play skip straight past it, so the scene never hangs. */
+function vidWarm(name){try{if(typeof document==="undefined"||navigator.webdriver)return;const land=matchMedia("(orientation:landscape)").matches;
+  if(document.querySelector(`link[data-vw="${name}"]`))return;const l=document.createElement("link");l.rel="preload";l.as="video";l.href=`${ASSET}${name}_${land?"d":"m"}.mp4`;l.dataset.vw=name;document.head.appendChild(l);}catch(e){}}
+function sceneVid(name,next){if(typeof document==="undefined"||navigator.webdriver||(typeof RM!=="undefined"&&RM&&RM.matches))return false;
+  const land=matchMedia("(orientation:landscape)").matches,k=land?"d":"m";
+  const el=document.createElement("div");el.className="svid";
+  el.innerHTML=`<video playsinline preload="auto" disablepictureinpicture poster="${ASSET}${name}_${k}_0.webp" src="${ASSET}${name}_${k}.mp4"></video><button class="svid-skip" type="button">Skip ▸</button>`;
+  document.body.appendChild(el);const v=el.querySelector("video"),mode=AU.mode,wasOn=!!AU.playing;let done=false;
+  try{AU.stopMusic();}catch(e){}
+  const end=()=>{if(done)return;done=true;clearTimeout(guard);el.classList.add("out");setTimeout(()=>el.remove(),260);try{if(wasOn&&mode)AU.startMusic(mode);}catch(e){}next();};
+  const guard=setTimeout(()=>{if(!(v.currentTime>0))end();},6000);
+  v.addEventListener("ended",end);v.addEventListener("error",end);el.querySelector(".svid-skip").addEventListener("click",e=>{e.stopPropagation();end();});
+  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end);});
+  return true;}
 function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?{name:c.tel?"Coach Daeng (on the phone)":"Coach Daeng",color:"#d98a4a"}:c.n==="npc"?{name:c.who||"",color:"#8fbf6a"}:(SPK[c.n]||{name:""});
   const who=c.n==="me"?esc(G.player.name):c.n==="nar"?"":esc(sp.name||"");
   const spk=c.n||S.lastN;if(c.n)S.lastN=c.n;
@@ -9877,6 +9915,19 @@ function rgGoal(){const R=G&&G.region;if(!R||!R.champ||typeof RG_ORDER==="undefi
   const nx=RG_ORDER.find(r=>R.champ[r]&&(R.champ[r].state==="letter"||R.champ[r].state==="series"));
   if(ch===4)return "🎯 Champions of all four regions · hold the belts";
   return `🎯 Regional tour · belts ${REGION.beltTotal(G)}/${tot} · regional champs ${ch}/4${nx?` · next: challenge ${RG[nx].champ}`:""}`;}
+/* v1.91.361 (Man, after playing Way of Xian's "What next" box): the weekly report's goal line names the nearest thing coming next week; the season goal stays on the home "goal" button */
+function nextGoalText(){try{if(!G||G.ended)return goalText();const nw=G.week;
+  if(G.gt&&(G.season||1)===1){if(nw===2)return "🎯 Next week: Kru Daeng shows you chats, hearts and days out with the girls";if(nw===3)return "🎯 Next week: you can give the girls gifts";if(nw===4)return "🎯 Next week: the fight news and Kru Daeng's tips open up";}
+  const bk=(G.bookings||[]).filter(b=>b.week===nw&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]);
+  if(bk.length)return `🥊 Next week: ${G.F[bk[0].a].name} fights ${G.F[bk[0].b].name}${bk.length>1?` · plus ${bk.length-1} fights`:""}`;
+  if(typeof HEART_SCENES!=="undefined"&&typeof heartLv==="function"){let best=null;
+    for(const f of roster(G)){const S=HEART_SCENES[f.id];if(!S||!f.met||(typeof isAway==="function"&&isAway(G,f.id)))continue;const h=heartLv(f);if(h.max)continue;
+      const L=h.lv+1;if(!S[L]||(G.seen||{})[`hs_${f.id}_${L}`]||(typeof heartCapLv==="function"&&L>heartCapLv(G)))continue;const left=h.need-h.into;if(left<=0)continue;
+      const r=left/h.need;if(r<=.5&&(!best||r<best.r))best={f,L,r};}
+    if(best)return `💗 Almost there: ${best.f.name} reaches ♥ Lv.${best.L} and unlocks a special scene`;}
+  const st=stageOf(nw),cut=st==="local"?20:st==="district"?40:0;
+  if(cut&&cut-nw>=0&&cut-nw<=3)return `⏳ The ${st==="local"?"subdistrict":"district"} cut: ${cut-nw+1} weeks left · ${goalText().replace(/^🎯 /,"")}`;
+  return goalText();}catch(e){return goalText();}}
 function goalText(){const st=stageOf(G.week),me=roster(G);const best=d=>{const rows=standings(G,d);const i=rows.findIndex(r=>r.f.camp==="player");return i<0?null:{i:i+1,f:rows[i].f};};
   const a=best("A");
   if(st==="local")return `🎯 Subdistrict top 4 by wk 20${a?` · ${a.f.name} (#${a.i})`:""}`;
@@ -10285,11 +10336,16 @@ const WAI_W1=["The pi chawa rises in a long shrill note, the khaek drums beat sl
 const WAI_CTX={"kati": {"rev": ["Last time {O} beat me. But I remember every single punch.", "This time I won't charge in at the first bell… maybe just a little."], "final": ["A fight this big — my legs are shaking after the dance… but my hands aren't!", "The Saturday kids said if I win they'll run three extra laps. I have to win now!"], "debut": ["My first fight for Sirichai… my heart's so loud I can hear it.", "I practised the wai khru a hundred times. Why is it so much faster on a real stage?"], "lose2": ["Two losses in a row… I'm not crying. I'm mad at myself.", "Today I'll fight the way I love. No more thinking about losing."], "hot": ["{W} wins in a row! …don't let it go to my head.", "People are starting to know my name. The auntie from the market came to cheer!"], "rival": ["Golden Tiger again… I hate their gold truck. So loud.", "A big camp is just a big camp. A punch is a punch."], "vet": ["I used to shake through the dance. Now I can see every face in the crowd.", "The new kids at camp are watching… time I was a good senior."]}, "mali": {"rev": ["{O} again~? Last time Mali couldn't smile at all. This time it's my turn~", "Mali watched the losing fight ten times… cried twice, but I know how she comes in now~"], "final": ["Such a big fight~ Mali's smiled till her cheeks are stuck. Not nervous though… only a little.", "With this prize money, Mali's khanom krok shop gets a bit closer~"], "debut": ["First fight here~ Mali will smile so they remember me from day one!", "My legs feel so light~ good, my footwork will be quick."], "lose2": ["Two in a row… Mali'll keep smiling, or the camp will worry.", "It's okay~ I cried last night. No tears left today, only kicks!"], "hot": ["{W} in a row~ fans want autographs, but Mali's signature is so ugly.", "My legs are so good lately~ like my feet could float."], "rival": ["That camp's so rich~ but money can't buy footwork.", "They have five coaches~ Mali only needs Kru Daeng."], "vet": ["Remember~? My first year I messed up a move mid-ring. Now I could do it eyes closed.", "The camp kids call me 'big sis' now~ still not used to it."]}, "rin": {"rev": ["{O}… I've analysed that loss three times. Her weak point is round three.", "Last time I trusted the plan too much. This time I'll trust myself."], "final": ["The deciding fight… I prepared three plans, but part of me wants the fourth one I never wrote.", "If I win… I'll let everyone celebrate my birthday. Just once."], "debut": ["My first fight for this camp… my hands are colder than usual. The data says that's normal.", "I used to analyse from ringside. Today I'm the one standing in it."], "lose2": ["Two straight losses… too small a sample. I refuse to conclude anything.", "I didn't open my notebook last night. Today I'll try fighting without thinking."], "hot": ["{W} straight wins… I'm starting to worry the numbers look too good.", "Every plan's been landing lately… not because of me alone. Everyone at camp helped."], "rival": ["Golden Tiger… I used to analyse for them. Today I get to analyse them.", "That camp has more data than us. They just never listen to it."], "vet": ["My first year I wrote down everything. Now I know what doesn't need writing.", "The juniors keep borrowing my notebook… I only lend the pages that aren't embarrassing."]}, "ploy": {"rev": ["{O}… I remember the knee I missed that time. It won't miss again.", "A loss is a loss. I'm not here for revenge — I'm here to take it back the right way."], "final": ["I've stood on stages like this many times… this time in a camp shirt I chose.", "The whole camp came to cheer. I won't send them home empty-handed."], "debut": ["My first fight as Sirichai… strange. I always stood on the other side.", "These colours still feel new on me… but my heart's much lighter in them."], "lose2": ["Two in a row… I don't need comfort. Just a ring to make up for it.", "When I lose I carry it alone… this time, will you hold a bit of it for me?"], "hot": ["{W} straight wins… the kids are copying my knee strike all over camp.", "Form this good means more care. The day you're surest is the day you fall easiest."], "rival": ["Golden Tiger… I know every corner of that camp, even the ones they hide.", "Ex-captain versus her old camp… the crowd wants drama. I'll only give them Muay Thai."], "vet": ["Years at Sirichai now… I stopped counting myself the new girl long ago.", "The juniors have started waking at five like me… I didn't make them, I swear."]}, "fah": {"rev": ["{O}… I don't remember her face! …just every punch she threw.", "Last time I was hotheaded. This time I'm the tiger crouching in wait."], "final": ["Just a big fight. I'm not nervous! …why are my hands cold again?", "If I win… I'll draw you a special tiger. Today only."], "debut": ["My first fight for this camp… I never had a camp to come back to before.", "Hmph, the crowd doesn't know me yet. They will by the end."], "lose2": ["Two losses… I know what everyone's thinking. But I'm not going anywhere!", "You… you'll still be in this corner, right? Even if I lose again?"], "hot": ["{W} in a row! Told you this tiger's no ordinary cat.", "People keep asking for photos with the tattoo… not that I like it! I just stand there."], "rival": ["Rich show-off camp… I'll bite so hard their gold truck loses its shine.", "They have everything. But no camp waiting for them to come home, like I do."], "vet": ["I used to fight because I had nowhere to go… now I fight because I have somewhere to return.", "The juniors say I'm scary… I'm not! I just teach like a tiger."]}};
 /* v1.91.235 (Man): title fights get the full wai khru too — belt/Death Match finals, belt defences, province belts on regional trips */
 function waiBig(b){return !!((b.dm&&G.dm&&!G.dm.done&&G.dm.r===2)||(b.quest&&b.quest.q==="belt"&&b.quest.defend)||(b.region&&b.region.dest&&!b.region.local&&!b.region.series));}
+/* v1.91.374 (Man): "Kati should call her พี่พลอย" — how one girl names another, from the character bible ages.
+   Younger → "พี่"+name, except: Kati and Fah are rivals (plain names both ways), everyone calls ใบบัว plainly, Alicia calls Rin plainly (one year apart), Thapthim = Ploy's age. NPCs keep their own name. */
+const CALL_AGE={mali:20,prod_B:20,kati:21,fah:22,baibua:22,alicia:23,rin:24,ploy:26,tabtim:26,chaba:27,pailin:31};
+const CALL_PLAIN=new Set(["kati>fah","fah>kati","alicia>rin","tabtim>ploy","ploy>tabtim"]);
+function callName(me,op){const nm=op&&op.name||"",a=CALL_AGE[me],b=op&&CALL_AGE[op.id];if(a==null||b==null||b<=a||op.id==="baibua"||CALL_PLAIN.has(me+">"+op.id))return nm;return ""+nm;}
 function waiCtx(me,op,b){const C=WAI_CTX[me.id];if(!C||!op)return null;const r=me.rec||{},n=(r.w||0)+(r.l||0)+(r.d||0),fm=me.form||[],hard=[],soft=[];
   if((G.losses||[]).some(x=>x.a===me.id&&x.b===op.id))hard.push("rev");if(b.tier==="final"||b.tier==="semi"||waiBig(b)||(b.region&&b.region.series))hard.push("final");if(!n)hard.push("debut");if(fm[0]==="L"&&fm[1]==="L")hard.push("lose2");
   if((me.wst||0)>=3)soft.push("hot");if(op.camp==="rival")soft.push("rival");if((G.season||1)>=4)soft.push("vet");
   const k=hard[0]||(soft.length&&Math.random()<.6?soft[Math.floor(Math.random()*soft.length)]:null);b.ctx=hard[0]||null;if(!k||!C[k])return null;
-  return vary("ctx_"+k+"_"+me.id,C[k]).replace("{O}",op.name).replace("{W}",String(me.wst||0));}
+  return vary("ctx_"+k+"_"+me.id,C[k]).replace("{O}",callName(me.id,op)).replace("{W}",String(me.wst||0));}
 /* v1.91.231: the right words for the moment — a rematch, a slump, a final, a debut */
 const WAI_CHEER_CTX={"kati": {"rev": ["She doesn't surprise you anymore. Just trust yourself.", "…Yes! She's not landing that same punch twice!", 1], "lose2": ["Those two fights don't say who you are. This one does.", "…Yes. This fight will be the real me.", 1], "final": ["However big it is, fight the way you do every day at camp.", "Like every day… got it! That's what I do best.", 1], "debut": ["You don't have to be the best. Just have the most fun.", "The most fun… that I can definitely do!", 1]}, "mali": {"rev": ["No need to smile anything away this time. Fight till it's off your chest.", "…You're right~ Mali'll fight till it's gone!", 1], "lose2": ["Cry, smile, whatever — your legs are still the fastest in camp.", "…Hehe, Mali's legs never really lost~", 1], "final": ["A big ring just means more room for your footwork.", "True~ with this much space Mali could dance all night!", 1], "debut": ["They'll remember your first smile forever.", "Then Mali will make it the prettiest~", 1]}, "rin": {"rev": ["You're not the one who lost that day. Neither is your data.", "…Correct. The variables changed, so the result will too.", 1], "lose2": ["I'm not looking at the numbers. I'm looking at you, and you're ready.", "…That has no unit of measure. I believe it anyway.", 1], "final": ["Any plan's fine. I trust the one you choose in the ring.", "…Thank you. Then I don't need to write the fourth plan.", 1], "debut": ["Ringside and in the ring are one step apart. Take it.", "…One step. Okay. I'm taking it.", 1]}, "ploy": {"rev": ["Nothing to prove tonight. Let your knees talk.", "…Alright. Tonight my knees do the talking.", 1], "lose2": ["Hand me half of what you're carrying, then go fight.", "…Thank you. I really do feel lighter.", 1], "final": ["You chose this camp shirt. Make it mean something.", "…I'll wear it like I meant it. No regrets.", 1], "debut": ["Welcome to this side of the ring.", "…Heh. Thanks. It's warmer here than I thought.", 1]}, "fah": {"rev": ["A tiger lying in wait never misses twice.", "…Right. I won't miss this time!", 1], "lose2": ["I'm in this corner, however many fights you lose.", "W-who asked?! …but remember it. No taking it back.", 1], "final": ["Cold hands are fine. They'll warm up once you start punching.", "…Hmph. Fine, you're right for once in your life.", 1], "debut": ["Welcome home, tiger.", "…I'm not touched! …just dust in my eye.", 1]}};
 Object.assign(WAI_ASK,{"alicia": ["Manager… say something. Anything. I'm listening.", "Before I go up… give me one line. Just one."], "baibua": ["Manager… Baibua would like to hear your voice before the ring.", "Say a word to Baibua?… so my heart settles."], "tabtim": ["Manager! Say something to fire Tabtim up!", "Before the ring… one word of encouragement?"], "chaba": ["…Say something.", "I'm ready… just need your word."]});
@@ -10403,7 +10459,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
   else{const cap=U.caption;
     const xfx=typeof xmasWear==="function"&&[G.F[U.b.a],G.F[U.b.b]].some(x=>xmasWear(x)); /* v1.91.288: snow + fireworks over the ring when a Santa outfit is in the fight */
     mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}${xfx?" xmasfx":""}"${xfx?` style="--xt:-${(performance.now()/1000%12).toFixed(2)}s"`:""}><canvas id="fstage" width="960" height="540" aria-label="Boxing ring"></canvas>${roundBanner(U,F)}
-      <div class="rnd">${F.round?`Round ${F.round}/${F.rounds}`:""}</div><div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">R${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
+      ${F.round&&U.stage!=="playing"?`<div class="rnd">Round ${F.round}/${F.rounds}</div>`:""}<div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">R${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}" aria-live="polite">${cap?esc(cap.text):"…"}</div>`}</div>
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}: sharper and harder for a while`:U.cutin.kind==="def"?"Better evasion and counters for a while":"Energy recovered"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>Blood-boil mode!</b><span>${esc(U.cutin.name)} changes eyes · stronger counters, easier criticals</span></div>`):""}
@@ -10728,7 +10784,10 @@ const ACT={
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
-  tapstart:()=>{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
+  tapstart:()=>{ /* v1.91.377 (Man): a tap while the camp flyover plays opens the menu right over it — the clip keeps playing behind the buttons and fades to the poster when it ends; no jump to the poster first */
+    const keepVid=!!(ATTRACT.el&&ATTRACT.el.classList.contains("ta-on")&&loadSave());
+    if(keepVid){ATTRACT.el.classList.add("ta-bg");document.body.classList.add("ta-vbg");clearTimeout(ATTRACT.T);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}
+    else if(ATTRACT.stop)ATTRACT.stop();else{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
   newgame:()=>{UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"new"};render();},
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
   confirmow:()=>{const i=UI.owSlot;UI.owSlot=null;ACT.beginNew(i);},cancelow:()=>{UI.owSlot=null;render();},
@@ -10790,7 +10849,7 @@ const ACT={
   ctab:d=>{UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator.tab=d.v;render();},
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"Ton":"Dao");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
-    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
+    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
   continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;UI.slot=si;UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   exportsave:()=>exportSave(),
   bakrestore:()=>{const b=bakInfo(UI.slot);if(!b)return;UI.modal={type:"confirm",title:"Restore the pre-update save?",text:`This goes back to week ${b.week} (v${b.ver}). Progress after that in this slot will be lost`,yes:"bakyes"};render();},
@@ -10828,7 +10887,7 @@ const ACT={
   skselx:()=>{UI.skSel=null;render();},
   skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},
   newsok:()=>{const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||PATCH;G.newsSeen=P.id;UI.modal=null;save();const N=nextPatch();if(N)UI.modal={type:"whatsnew",id:N.id};render();},
-  closeModal:()=>{const m=UI.modal;if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
+  closeModal:()=>{const m=UI.modal;if(m&&/^xmas(gang|tum)$/.test(m.type)&&typeof xopenHub==="function"&&xmasOf(G)){xopenHub();return;} /* v1.91.379 (Man): ✕ on the Santa siege / fake-reindeer page goes back to the Christmas event page, not the camp */if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
   trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name} now uses the hidden power "${t.name}"`);},
   gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"The Christmas box opens at noon on 4 Dec":"The Christmas box is closed. See you next year");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?"The Loy Krathong gacha opens Nov 18 at 00:00":"The Loy Krathong machine is closed. See you next festival!");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
@@ -11795,7 +11854,7 @@ const BAG={st:null,
     if(S.phase==="result"){const R=S.res,sb=R.song?songBest(G,S.mode,R.song.id):null;
       el.innerHTML=`<div class="mbox px mres">${R.song?`<div class="mbsong big" style="--sc:${R.song.col};--bg:url(a/${R.song.bg})"><b>${esc(R.song.n)}</b><small>${BAG_DIFF[R.song.dk].name} · ${R.song.bpm} BPM</small></div>`:`<h2>Training result</h2>`}
        ${S.mode==="somtam"&&R.rival!=null?`<p class="center tamres">${R.score>=R.rival?`<b class="goldt">Beat Jae Pla's stall!</b>&nbsp; Sold ${Math.floor(R.score/220)} plates to ${Math.floor(R.rival/220)}`:`Jae Pla's stall sold more · ${Math.floor(R.score/220)} to ${Math.floor(R.rival/220)} plates`}</p>`:""}
-       ${R.songBest&&R.prev&&R.prev.s?`<p class="center"><b class="newrec">New best for this song!</b> Was ${R.prev.s.toLocaleString()}</p>`:R.song&&sb&&!R.songBest?`<p class="center meta">Song best ${sb.s.toLocaleString()} · Grade ${sb.g||"-"}</p>`:""}<div class="mgrade g${R.grade}">${R.grade}</div>
+       ${R.songBest&&R.prev&&R.prev.s?`<p class="center"><b class="newrec">New best for this song!</b> Was ${R.prev.s.toLocaleString()}</p>`:R.song&&sb&&!R.songBest?`<p class="center meta">Song best ${sb.s.toLocaleString()} · grade ${sb.g||"-"}</p>`:""}<div class="mgrade g${R.grade}">${R.grade}</div>
        ${R.c.miss===0&&R.maxc>0?`<div class="fullcombo">FULL COMBO!</div>`:""}<p class="center"><b>${R.score}</b> pts · Max combo ${R.maxc} · Accuracy ${Math.round(R.acc*100)}%</p>
        <p class="center meta">Perfect ${R.c.perfect} · Great ${R.c.great} · OK ${R.c.ok} · Miss ${R.c.miss}${R.best?" · <b class=\"goldt\">New record!</b>":""}</p>
        ${S.practice?`<p class="center meta">Practice mode · no rewards</p>`:`<p class="center">${R.rw}</p>`}
@@ -11873,7 +11932,7 @@ const BAG={st:null,
   /* v1.86: a card's Lv.3 minigame — rewards on the first clear only, then free practice */
   openCard(m,cid){const o=(G.cards||{})[cid];if(!o)return;this.openMode(m,null,null);if(this.st){this.st.card=cid;this.st.practice=!!o.mgDone;this.draw();}},
   rewardCard(grade){const S=this.st,o=(G.cards||{})[S.card],C=CARDS[S.card];if(!o)return "";o.mgDone=1;o.mgGrade=grade;const du={S:8,A:6,B:4,C:2}[grade]||2;G.dust=(G.dust||0)+du;return `<b class="goldt">✦ +${du}</b> · ${esc(C?C.t:"")}`;},
-  reward(grade,acc){const S=this.st;if(S.card)return this.rewardCard(grade);if(S.mail){const ml=(G.mail||[]).find(x=>x.id===S.mail);if(ml){ml.done=true;ml.grade=grade;}}else{G.campUsed=S.act||MG_ACT[S.mode];G.campNote=`${CAMP_ACTIONS[G.campUsed].name} · Grade ${grade}`;}return S.mode==="somtam"?this.rewardTam(grade,acc):this.rewardBag(grade,acc);},
+  reward(grade,acc){const S=this.st;if(S.card)return this.rewardCard(grade);if(S.mail){const ml=(G.mail||[]).find(x=>x.id===S.mail);if(ml){ml.done=true;ml.grade=grade;}}else{G.campUsed=S.act||MG_ACT[S.mode];G.campNote=`${CAMP_ACTIONS[G.campUsed].name} · grade ${grade}`;}return S.mode==="somtam"?this.rewardTam(grade,acc):this.rewardBag(grade,acc);},
   rewardTam(grade,acc){const S=this.st,f=G.F[S.id],D=BAG_DIFF[S.dk],out=[];
     const pay=Math.round({S:1200,A:850,B:550,C:250}[grade]*D.mul/50)*50;G.cash+=pay;out.push(`<b class="goldt">฿${pay.toLocaleString()}</b>`);
     if(grade==="S"||grade==="A"){G.rep=Math.round(((G.rep||0)+(grade==="S"?.3:.15))*100)/100;out.push(`Fame +${grade==="S"?.3:.15}`);}
@@ -12085,7 +12144,7 @@ const LIVE={st:null,
     const isBest=S.sold>(G.mini.best.live||0);if(isBest)G.mini.best.live=S.sold;
     if(AU.lsfx){if(grade==="S"||grade==="A")AU.lsfx("end");else AU.sfx("lose");}try{AU.setHeat(0);AU.startMusic("hub");}catch(e){}
     S.res={grade,best:isBest,rw:"",out:this.pickLine(grade==="S"||grade==="A"?"og":"ob")};if(!S.practice)S.res.rw=this.reward(grade);save();this.draw();AU.sfx&&AU.sfx(grade==="S"||grade==="A"?"level":"ui");},
-  reward(grade){const S=this.st,it=this.item(),f=G.F[S.host],out=[];G.campUsed=S.act||"live";G.campNote=`${CAMP_ACTIONS.live.name} · Grade ${grade}`;
+  reward(grade){const S=this.st,it=this.item(),f=G.F[S.host],out=[];G.campUsed=S.act||"live";G.campNote=`${CAMP_ACTIONS.live.name} · grade ${grade}`;
     /* v1.91.220: sold pieces leave the stockroom; anything past it is a pre-order due in two weeks */
     const M=merchOf(G),have=M.st[it.k]||0,fromSt=Math.min(S.sold,have),pre=S.sold-fromSt,rev=S.sold*it.price,cogs=fromSt*MERCH_COST[it.k]+pre*merchUnit(it.k,50);
     M.st[it.k]=have-fromSt;if(pre>0)M.pre.push({k:it.k,n:pre,due:gameWeek(G)+2});G.cash+=rev;M.wk.rev+=rev;
@@ -12449,7 +12508,7 @@ const RUN={st:null,
     else if(S.duel&&typeof DUEL!=="undefined"){DUEL.done({win:out.win,score:t},S);}
     else if(!S.practice)S.res.rw=this.reward(grade,place===1&&live.length>1);
     save();this.draw();AU.sfx&&AU.sfx(place===1?"level":"ui");},
-  reward(grade,win){const S=this.st,f=this.runner(),out=[];G.campUsed=S.act||"run";G.campNote=`${CAMP_ACTIONS.run.name} · Grade ${grade}`;
+  reward(grade,win){const S=this.st,f=this.runner(),out=[];G.campUsed=S.act||"run";G.campNote=`${CAMP_ACTIONS.run.name} · grade ${grade}`;
     const g={S:.16,A:.12,B:.08,C:.04}[grade],cap=Math.min(stCap(f),(f.potential||14)+1.5),key=S.md==="m400"?["stamina","speed"]:["speed","stamina"];
     const up=k=>{const b=f.a[k];f.a[k]=Math.min(cap,Math.round((f.a[k]+g)*100)/100);return f.a[k]>b;};
     if(up(key[0])|up(key[1]))out.push(`Speed/stamina +${g}`);else out.push("Speed/stamina already at potential");
@@ -19556,6 +19615,7 @@ if(typeof document!=="undefined"&&!window.__qpWired2){window.__qpWired2=1;let sx
   document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpGo(1);else if(e.key==="ArrowRight")qpGo(-1);});}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
+ quickmode:()=>ACT.casualmenu(),
  qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(1);},
  qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(-1);},
  casualpick:d=>{const k=CASUAL_IDS.indexOf(d.v);if(k===qpIdx())return;UI.casIdx=k;UI.casPop=true;try{AU.sfx("ui");}catch(e){}render();},casualno:()=>{UI.casAsk=null;render();},
@@ -19822,7 +19882,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth";
   const H=G.casual?qHallAdd(G,key,w,l):{rec:{g:"G",st:1},fresh:[]},g=H.rec.g;
-  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · Grade ${g}`;
+  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · grade ${g}`;
   const E=(QEND[p]||QEND.kati)[champ?"champion":miss?"missed":fin?"final":"lose"]||[];
   return {key,title,grade:g,steps:[
    {n:"nar",bg:qcKey(G),t:`${casName(G,p)} and ${G.casual.camp||"Sirichai Camp"}: fought ${w+l} fights, won ${w} lost ${l}`},
@@ -19914,16 +19974,46 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to fight tonight. Tap the <b>Fights</b> tab."};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"A show bout, not ranked, against a weaker opponent. Press <b>Accept</b>."};}
     return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"All set. Press <b>End week</b> and let's fight at the temple fair!"};}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){gtMark("w2");return null;}if(UI.modal||G.campUsed)return null;
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){gtMark("w2");return null;}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new this week. Tap the <b>Camp</b> tab."};
-    return {k:"w2_act",mode:"tap",sel:[".campact"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}
-  if(G.week===3&&!gtDone("w3")){if(UI.modal&&UI.modal.type==="hang"){gtMark("w3");return null;}if(UI.modal)return null;
-    if(UI.tab!=="people")return {k:"w3_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"Spend some free time with your fighters. Tap the <b>People</b> tab."};
-    return {k:"w3_hang",mode:"tap",sel:['[data-act="hang"]'],t:"Take <b>Kati</b> out somewhere. The closer you are, the harder she fights."};}
+    return {k:"w2_act",mode:"tap",sel:[".campact"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
+  /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
+     what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
+  if(G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
+    if(UI.chat||(UI.modal&&UI.modal.type==="chat")){gtMark("r_chat");return null;}
+    if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
+    if(UI.modal)return null;
+    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"You still have free time. Tap the <b>People</b> tab":"<b>Kati</b> sent you a message! Tap the <b>People</b> tab"};
+    const card='.pcard:has([data-id="kati"])';
+    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"Tap <b>Chat</b>. Reply the way she likes and closeness goes up ♥"};
+    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>Hearts</b> show closeness. The closer you are, the more special scenes and date spots open — and the harder she fights in the ring"};
+    if(G.freeUsed||isAway(G,"kati")){gtMark("w2r");return null;}
+    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"Take <b>Kati</b> <b>out</b> once a week. Go somewhere she likes and you'll grow close faster"};}
+  if(G.week>=3&&G.week<=5&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
+    if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal||UI.chat)return null;
+    if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
+    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"One more way to grow closer. Tap the <b>People</b> tab"};
+    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"Give each girl one <b>gift</b> a week. Something she likes raises closeness a lot — see what each girl likes in her <b>Profile</b>"};}
   return null;}
 let gtCur=null;
+function gtRelSeed(){try{if(gtOn()&&G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
 function gtFind(st){for(const s of st.sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e;}return null;}
-function gtPaint(){document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
+/* v1.91.367 (Man: "Kru Daeng's portrait while he teaches, like he's really talking to you"): his half-body art in the box, with a name plate;
+   it slides in only when a new step starts, not on every redraw */
+let gtPorKey=null;
+function gtPor(k){const src=stand("coach"),x=/xmas/.test(src),fresh=gtPorKey!==k;gtPorKey=k;
+  return `<span class="gt-por${fresh?" in":""}" aria-hidden="true"><img src="${src}" alt="" style="--cx:${x?.45:.483}"></span>`;}
+/* v1.91.367 (Man: "he should come up from the bottom, with a dialogue box"): a visual-novel dialogue box at the bottom with Kru Daeng's
+   half-body standing behind it. If the box would hide the glowing target it moves to the top (with a small portrait inside); if he would
+   hide it, he steps to the other side, or out of the way. */
+function gtPlace(ov,R){const vn=ov.querySelector(".gt-vn");if(!vn)return;const hit=(a)=>a&&R.L<a.right&&a.left<R.L+R.W&&R.T<a.bottom&&a.top<R.T+R.H;
+  const dlg=vn.querySelector(".gt-dlg"),img=vn.querySelector(".gt-stand");if(hit(dlg.getBoundingClientRect())){vn.classList.add("top");return;}
+  const db=dlg.getBoundingClientRect(),mob=innerWidth<760,V=Math.round(Math.min(innerHeight*(mob?.27:.36),310)),ih=Math.round(V/.42),
+    asp=img.naturalWidth?img.naturalWidth/img.naturalHeight:(/xmas/.test(img.src)?.75:.658),iw=ih*asp;
+  img.style.height=ih+"px";img.style.top=Math.round(db.top-V)+"px";img.style.bottom="auto";img.style.clipPath=`inset(0 0 ${Math.max(0,Math.round(ih-V))}px 0)`;
+  const place=right=>{const x=right?db.right-iw*.86:db.left-iw*.14;img.style.left=Math.round(x)+"px";img.style.right="auto";img.classList.toggle("flip",!!right);return {left:x+iw*.15,right:x+iw*.85,top:db.top-V,bottom:db.top};};
+  if(hit(place(false))&&hit(place(true)))vn.classList.add("nostand");}
+function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
   const sc=el.closest(".pxscroll,.mbody,.modal,main");const r0=el.getBoundingClientRect();
   if(sc&&(r0.bottom>innerHeight-170||r0.top<60)){try{el.scrollIntoView({block:"center"});}catch(e){}}
   const r=el.getBoundingClientRect(),pad=6,L=Math.max(0,r.left-pad),T=Math.max(0,r.top-pad),W=Math.min(innerWidth,r.right+pad)-L,H=Math.min(innerHeight,r.bottom+pad)-T;
@@ -19931,9 +20021,9 @@ function gtPaint(){document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gt
   const blk=(s)=>`<div class="gt-b" style="${s}"></div>`;
   ov.innerHTML=blk(`left:0;top:0;width:100%;height:${T}px`)+blk(`left:0;top:${T+H}px;width:100%;bottom:0`)+blk(`left:0;top:${T}px;width:${L}px;height:${H}px`)+blk(`left:${L+W}px;top:${T}px;right:0;height:${H}px`)
    +`<div class="gt-ring ${st.mode}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>${st.mode==="info"?`<div class="gt-b clear" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:""}
-   <div class="gt-box px" style="${below?`top:${Math.min(innerHeight-150,T+H+12)}px`:`bottom:${Math.min(innerHeight-150,innerHeight-T+12)}px`}"><img src="${faceSrc("coach")}" alt=""><p>${st.t}</p>
-    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}</div></div>`;
-  document.body.appendChild(ov);
+   <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>Kru Daeng</b></div><p>${st.t}</p>
+    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}</div></div></div>`;
+  document.body.appendChild(ov);gtPlace(ov,{L,T,W,H});
   /* screens that slide or scale in move the button after the first paint — measure again once they settle */
   if(!gtPaint.again){gtPaint.again=1;setTimeout(()=>{gtPaint.again=0;if(gtCur&&gtCur.k===st.k)gtPaint.again=2,gtPaint(),gtPaint.again=0;},550);}}
 /* the fight clock waits while an explanation is on screen */
@@ -20105,15 +20195,169 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   if(typeof beginFight==="function"){const ob=beginFight;window.beginFight=beginFight=function(){const r=ob.apply(this,arguments);try{if(typeof G!=="undefined"&&G){G.flags=G.flags||{};if(!G.flags.stF1){G.flags.stF1=1;track("first_fight",{weeks:gameWeek(G)});}}}catch(e){}return r;};}
   wrapAct("gopen",d=>track("feature",{name:"box_"+(d&&d.v||"n")}));
   if(typeof redeemCode==="function"){const orc=redeemCode;window.redeemCode=redeemCode=function(c){const r=orc.apply(this,arguments);try{const u=String(c||"").trim().toUpperCase();track("code",{kind:/^XBEST/.test(u)?"XBEST":/^XCAMP/.test(u)?"XCAMP":/^KRU/.test(u)?"KRU":/^[A-Z0-9]{4,16}$/.test(u)?u:"other"});}catch(e){}return r;};}
+  /* v1.91.365 (Man, 8 Dec: "what else can PostHog catch?"): Kru Daeng's tutorial — each step the first time it shows and when it's done (once per save) */
+  if(typeof gtMark==="function"){const om=gtMark;window.gtMark=gtMark=function(k){const had=typeof G!=="undefined"&&G&&G.gtF&&G.gtF[k];const r=om.apply(this,arguments);try{if(!had&&G&&G.gt)track("tutorial_done",{step:k,week:G.week});}catch(e){}return r;};}
+  if(typeof gtStep==="function"){const os=gtStep;window.gtStep=gtStep=function(){const r=os.apply(this,arguments);try{if(r&&r.k&&typeof G!=="undefined"&&G&&G.gt){G.flags=G.flags||{};const S=G.flags.stGt=G.flags.stGt||{};if(!S[r.k]){S[r.k]=1;track("tutorial_shown",{step:r.k,week:G.week});}}}catch(e){}return r;};}
+  wrapAct("setopt",d=>{if(d&&d.k&&typeof SETTINGS!=="undefined")track("setting",{key:d.k,on:!!SETTINGS[d.k]});});
   /* weekly progress + story scenes (diff of G.seen) */
   if(typeof endWeek==="function"){const ow=endWeek;window.endWeek=endWeek=function(){if(typeof G!=="undefined"&&G){if(wk0===null)wk0=gameWeek(G);if(lastSeen===null)lastSeen=Object.keys(G.seen||{}).length;}const r=ow.apply(this,arguments);
     try{setTimeout(()=>{if(typeof G==="undefined"||!G)return;const w=gameWeek(G);
-      track("week_end",{cash:Math.round(G.cash||0),fighters:typeof roster==="function"?roster(G).length:null,merit:typeof GHX!=="undefined"&&GHX.ghSt?GHX.ghSt(G).merit:null,pets:(G.pets||[]).length});
+      const hl={};try{if(typeof heartLv==="function")for(const id of ["kati","mali","rin","ploy","fah"]){const f=G.F[id];if(f&&f.camp==="player"&&f.met)hl["heart_"+id]=heartLv(f).lv;}}catch(e){}track("week_end",{...hl,loss_streak:(G.flags&&G.flags.stLs)||0,cash:Math.round(G.cash||0),fighters:typeof roster==="function"?roster(G).length:null,merit:typeof GHX!=="undefined"&&GHX.ghSt?GHX.ghSt(G).merit:null,pets:(G.pets||[]).length});
       const ks=Object.keys(G.seen||{});if(lastSeen!==null&&ks.length>lastSeen)ks.slice(lastSeen).slice(0,12).forEach(id=>track("story_scene",{id}));lastSeen=ks.length;
       if(G.ended&&!G.__endSent){G.__endSent=1;track("game_over",{reason:String(G.ended).slice(0,40),weeks:w});}
       if(w%26===0)track("milestone",{weeks:w});},0);}catch(e){}return r;};}
   if(typeof newSeason==="function"){const os2=newSeason;window.newSeason=newSeason=function(){const r=os2.apply(this,arguments);try{track("season_start",{season:(arguments[0]&&arguments[0].season)||(typeof G!=="undefined"&&G&&G.season)});}catch(e){}return r;};}
   if(typeof fightEnd==="function"){const of=fightEnd;window.fightEnd=fightEnd=function(){const U=UI.fight;const r=of.apply(this,arguments);
-    try{const b=U&&U.b||{},w=U&&U.F&&U.F.result&&U.F.result.win;track("fight",{tier:b.tier||"",result:w==="A"?"win":w==="B"?"lose":"draw",quest:b.ev?String(b.ev).slice(0,20):null,dm:!!b.dm,rounds:b.rounds||null});}catch(e){}return r;};}
+    try{const b=U&&U.b||{},w=U&&U.F&&U.F.result&&U.F.result.win;const res=w==="A"?"win":w==="B"?"lose":"draw";let ls=0;if(typeof G!=="undefined"&&G){G.flags=G.flags||{};G.flags.stLs=res==="lose"?(G.flags.stLs||0)+1:0;ls=G.flags.stLs;}track("fight",{loss_streak:ls,tier:b.tier||"",result:res,quest:b.ev?String(b.ev).slice(0,20):null,dm:!!b.dm,rounds:b.rounds||null});}catch(e){}return r;};}
 })();
+
+/* v1.91.362 (Man, 8 Dec: "we have a server now; do the safe, interesting ones"): the game's first online bits, on Cloudflare (branch cf-server).
+   1) all-time counters on the title screen, like Way of Xian's "lives lived" — fights fought, weeks trained;
+   2) a feedback box in Settings that lands in a private Discord room.
+   Nothing here touches the save, and the game runs the same when the server is down: every call is fire-and-forget. */
+var ONL=(()=>{const URL0="https://mtm-online.muaythaimoe.workers.dev";
+  const live=typeof location!=="undefined"&&typeof TEST_HOST!=="undefined"&&!TEST_HOST&&!(typeof navigator!=="undefined"&&navigator.webdriver);
+  let stats=null;try{stats=JSON.parse(localStorage.getItem("mtm_onl")||"null");}catch(e){}
+  const pend={fight:0,week:0,camp:0};let tm=null;
+  const flush=beacon=>{tm=null;if(!live)return;const b={};let any=0;for(const k in pend)if(pend[k]){b[k]=pend[k];pend[k]=0;any=1;}if(!any)return;
+    const body=JSON.stringify(b);try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(URL0+"/ev",new Blob([body],{type:"text/plain"}));return;}
+      fetch(URL0+"/ev",{method:"POST",body,headers:{"Content-Type":"text/plain"},keepalive:true}).catch(()=>{});}catch(e){}};
+  const add=k=>{if(!live||!(k in pend))return;pend[k]++;if(stats&&typeof stats[k]==="number")stats[k]++;if(!tm)tm=setTimeout(()=>flush(false),20000);};
+  const load=()=>{try{fetch(URL0+"/stats").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.ok)return;stats={fight:j.fight|0,week:j.week|0,camp:j.camp|0};
+    try{localStorage.setItem("mtm_onl",JSON.stringify(stats));}catch(e){}if(typeof G!=="undefined"&&!G&&typeof render==="function")render();}).catch(()=>{});}catch(e){}};
+  const fmt=n=>Number(n).toLocaleString("en-US");
+  const line=()=>(typeof lbTitleHTML==="function"?lbTitleHTML():"")+(stats&&stats.fight?`<p class="onl">🥊 <b>${fmt(stats.fight)}</b> fights fought · <b>${fmt(stats.week)}</b> weeks trained, all players</p>`:"");
+  let fbBusy=false;
+  const send=async(text)=>{if(fbBusy)return;fbBusy=true;let ok=false,slow=false;
+    try{const dev=typeof matchMedia!=="undefined"&&matchMedia("(pointer:coarse)").matches?"mobile":"desktop";
+      const r=await fetch(URL0+"/fb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({text,ver:typeof VERSION!=="undefined"?VERSION:"",week:typeof G!=="undefined"&&G?G.week:0,lang:window.LANG||"th",dev})});
+      ok=r.ok;slow=r.status===429;}catch(e){}
+    fbBusy=false;return ok?"ok":slow?"slow":"fail";};
+  if(typeof addEventListener!=="undefined"){addEventListener("pagehide",()=>flush(true));if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush(true);});}
+  return {add,load,line,send,live};})();
+function onlineLineHTML(){return ONL?ONL.line():"";}
+function onlineFbHTML(){return `${typeof G!=="undefined"&&G?`<div class="set"><span><b>Online Hall of Fame</b><small>${lbOn(G)?`Camps with the most fights · your camp shows as ${esc(lbName(G))}`:"Camps with the most fights · your camp is hidden"}</small></span><span class="hofset"><button class="btn sm ghost" data-act="${lbOn(G)?"lboff":"lbon"}">${lbOn(G)?"Hide my camp":"Show my camp"}</button><button class="btn sm gold" data-act="hofopen">Open</button></span></div>`:""}<div class="set setfb"><span><b>Message the developer</b><small>A bug, a wish, something you liked: write it here. No name needed.</small></span>
+  <span class="fbrow"><textarea id="fbtext" maxlength="500" rows="3" placeholder="Type here (up to 500 characters)" aria-label="Message to the developer"></textarea><button class="btn sm primary" data-act="fbsend">Send</button></span></div>`;}
+if(typeof ACT!=="undefined"){
+  ACT.fbsend=async()=>{const el=document.getElementById("fbtext");const v=el?el.value.trim():"";if(v.length<2){toast("Write something first.");return;}
+    toast("Sending…");const r=await ONL.send(v);
+    if(r==="ok"){const e2=document.getElementById("fbtext");if(e2)e2.value="";toast("Sent to the developer. Thank you! 🙏");}
+    else toast(r==="slow"?"That was a lot at once. Wait a moment, then send again.":"Couldn't send it. Try again later, or tell us on Discord.");};
+  const wrap=(k,fn)=>{if(typeof ACT[k]!=="function")return;const o=ACT[k];ACT[k]=function(){const r=o.apply(this,arguments);try{fn();}catch(e){}return r;};};
+  wrap("beginNew",()=>ONL.add("camp"));}
+if(typeof endWeek==="function"){const ow=endWeek;window.endWeek=endWeek=function(){const r=ow.apply(this,arguments);try{ONL.add("week");}catch(e){}return r;};}
+if(typeof fightEnd==="function"){const of=fightEnd;window.fightEnd=fightEnd=function(){const r=of.apply(this,arguments);try{ONL.add("fight");}catch(e){}return r;};}
+ONL.load();
+/* v1.91.363 (Man: "a leaderboard with players' camp names?" → a hall of fame first, since a weekly board with few players looks empty):
+   the fastest camps (in game weeks) to reach each milestone, top 5 each, 👑 on the first camp ever. Opt-in per save, removable; only the chosen name and the fighter's name go up. */
+const HOF_K=["local","district","province","belt","dm","rgbelt"];
+const HOF_N={local:"Subdistrict round champion",district:"District round champion",province:"Provincial champion",belt:"Stadium title belt",dm:"Death Match champion",rgbelt:"Out-of-town title belt"};
+const hofWk=wk=>`Year ${Math.floor((wk-1)/52)+1} week ${(wk-1)%52+1}`;
+function hofId(G){if(!G.hofId){const a="abcdefghijklmnopqrstuvwxyz0123456789";let s="";for(let i=0;i<20;i++)s+=a[Math.floor(Math.random()*36)];G.hofId=s;}return G.hofId;}
+function hofItems(G){const best={};for(const h of G.honors||[]){if(!HOF_K.includes(h.kind)||!h.season||!h.week)continue;const wk=(h.season-1)*52+h.week;
+    if(!best[h.kind]||wk<best[h.kind].wk)best[h.kind]={kind:h.kind,wk,f:(G.F[h.id]&&G.F[h.id].name)||""};}return Object.values(best);}
+async function hofPost(b){try{const r=await fetch("https://mtm-online.muaythaimoe.workers.dev/hof",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
+function hofSync(G){if(!G||!G.hof||!G.hof.on)return;const items=hofItems(G);G.hof.n=(G.honors||[]).length;hofPost({camp:hofId(G),name:G.hof.name,items});}
+function hofLoad(){UI.hofData=UI.hofData||null;UI.hofErr=false;try{fetch("https://mtm-online.muaythaimoe.workers.dev/hof").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok)UI.hofData=j.hof;else UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();}).catch(()=>{UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.hofErr=true;}}
+function hofFastHTML(){const D=UI.hofData,me=typeof G!=="undefined"&&G&&G.hofId?G.hofId.slice(0,8):null;
+  const board=!D?`<p class="meta">${UI.hofErr?"Can't reach the Hall of Fame right now. Try again later.":"Loading…"}</p>`:HOF_K.map(k=>{const B=D[k]||{n:0,top:[]};
+    return `<div class="hofcat"><div class="hofh"><b>${HOF_N[k]}</b><small>${B.n?`Done by ${B.n} camps`:""}</small></div>${B.top.length?`<ol class="hofl">${B.top.map((r,i)=>`<li class="${r.c===me?"me":""}"><span class="hofr">${i+1}</span><span class="hofn">${r.c===B.first?"👑 ":""}${esc(r.name)}<small>${esc(r.f)}</small></span><span class="hofw">${hofWk(r.wk)}</span></li>`).join("")}</ol>`:`<p class="meta hofe">No camp has done this yet. Be the first!</p>`}</div>`;}).join("");
+  let mine="";if(typeof G!=="undefined"&&G&&G.player){const on=G.hof&&G.hof.on,it=hofItems(G);
+    mine=on?`<div class="hofme"><span>Your camp shows as <b>${esc(G.hof.name)}</b> · achievements sent: ${it.length}</span><button class="btn sm ghost" data-act="hofoff">Leave the board</button></div>`
+      :`<div class="hofme"><span><b>Join the board?</b><small>Only the name you set here and your fighters' names are shown · achievements sent: ${it.length} so far, and it updates itself when you win a new title · you can leave any time</small></span>
+        <span class="hofjoin"><input id="hofname" maxlength="16" value="${esc((G.hof&&G.hof.name)||G.player.name||"")}" aria-label="Name to show"><button class="btn sm primary" data-act="hofon">Join the board</button></span></div>`;}
+  return `<p class="meta">The fastest camps to reach each milestone, in game weeks · 👑 = the first camp to do it</p>${mine}<div class="hofg">${board}</div>`;}
+const PXI_GEAR='<svg class="pxi pxi-gear" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/></svg>',PXI_CUP='<svg class="pxi pxi-cup" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/></svg>';
+function hofBtnHTML(t){return t?`<button class="tm-sub" data-act="hofopen">${PXI_CUP}<span>Hall of Fame</span></button>`:`<button class="btn sm gold hofbtn" data-act="hofopen">🏆 Online Hall of Fame</button>`;}
+if(typeof ACT!=="undefined"){
+  ACT.hofopen=()=>{UI.modal={type:"hof"};lbLoad(true);render();};
+  ACT.hoftab=d=>{UI.hofTab=d.v;render();};
+  ACT.hofon=async()=>{const el=document.getElementById("hofname");const n=(el?el.value:"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
+    if(!n){toast("Pick a name to show first.");return;}G.hof={on:1,name:n,n:0};hofId(G);save();toast("Sending…");
+    const ok=await hofPost({camp:G.hofId,name:n,items:hofItems(G)});G.hof.n=(G.honors||[]).length;save();toast(ok?"You're on the board!":"Couldn't send yet. It will try again at the end of the week.");hofLoad();render();};
+  ACT.hofoff=async()=>{if(!G||!G.hof)return;const id=G.hofId;G.hof.on=0;save();await hofPost({camp:id,remove:true});toast("Your camp is off the board.");hofLoad();render();};}
+if(typeof endWeek==="function"){const ow2=endWeek;window.endWeek=endWeek=function(){const r=ow2.apply(this,arguments);try{if(typeof G!=="undefined"&&G&&G.hof&&G.hof.on&&(G.honors||[]).length!==G.hof.n)hofSync(G);}catch(e){}return r;};}
+/* v1.91.375 (Man: "just pull it in and show it — simple rankings like how many fights; why is it so complicated?"):
+   four all-time boards every camp is on by default — most wins, longest training, highest-level fighter, most cups and belts.
+   The save sends its running totals when they change (checked every 30 s, at most every 2 min); it can be switched off on the board or in Settings.
+   Only the manager's name and the top fighter's name go up. The milestone board above stays as the second tab. */
+const LB_URL=(()=>{try{return localStorage.getItem("mtm_srv")||"https://mtm-online.muaythaimoe.workers.dev";}catch(e){return "https://mtm-online.muaythaimoe.workers.dev";}})();
+const LB_K=["wins","weeks","lv","honors"];
+const LB_N={wins:"Most wins",weeks:"Longest training",lv:"Highest-level fighter",honors:"Most cups and belts"};
+const LB_I={wins:"🥊",weeks:"📅",lv:"⭐",honors:"🏆"};
+const lbOn=G=>!!G&&!(G.lb&&G.lb.off);
+const lbName=G=>String((G.player&&G.player.name)||"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16)||"Sirichai Camp";
+function lbStats(G){const cal=G.cal||[];let top=null;for(const f of Object.values(G.F||{}))if(f&&f.camp==="player"&&(!top||(f.lvl||0)>(top.lvl||0)))top=f;
+  return {name:lbName(G),fights:cal.length,wins:cal.filter(c=>c.res==="W").length,weeks:typeof gameWeek==="function"?gameWeek(G):G.week||0,lv:top?top.lvl||0:0,star:top?top.name:"",honors:(G.honors||[]).length};}
+const lbLive=()=>!!(ONL&&ONL.live)||(()=>{try{return !!localStorage.getItem("mtm_srv");}catch(e){return false;}})();
+let lbLast=0;
+function lbSync(G,force){if(!G||!G.player||G.ended||!lbOn(G)||!lbLive())return;const now=Date.now();if(!force&&now-lbLast<120000)return;
+  const st=lbStats(G),key=JSON.stringify(st);if(!force&&G.lb&&G.lb.sent===key)return;lbLast=now;
+  if(!G.hofId){hofId(G);try{save();}catch(e){}} /* keep one id per save, or every visit would add the camp again */
+  try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),...st})}).then(r=>{if(r.ok){G.lb=G.lb||{};G.lb.sent=key;}}).catch(()=>{});}catch(e){}}
+function lbLoad(withMe){UI.lbErr=false;const id=withMe&&lbMeId(),me=id?`?me=${id}`:"";
+  try{fetch(LB_URL+"/lb"+me).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){UI.lbData=j;}else UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof"||!(typeof G!=="undefined"&&G))render();}).catch(()=>{UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.lbErr=true;}}
+/* v1.91.377 (Man, from his phone: "just the most fights, 1-2-3 scrolling to 10, and the player's rank — cut the rest, it's too much for now"):
+   one board, most fights. The milestone tab is gone from view (its code stays). The title screen also sends the latest save's totals,
+   so a camp joins the board as soon as its player opens the new version, without pressing Continue. */
+const lbMeId=()=>typeof G!=="undefined"&&G&&G.hofId?G.hofId:UI.lbMe||null;
+function lbHTML(){const D=UI.lbData,me=lbMeId(),meC=me?me.slice(0,8):null,L=D&&D.lb&&D.lb.fights||[];
+  const list=!D?`<p class="meta">${UI.lbErr?"Can't reach the board right now. Please try again later.":"Loading…"}</p>`:L.length?`<ol class="hofl lbl">${L.map((r,i)=>`<li class="${r.c===meC?"me":""}"><span class="hofr">${i+1}</span><span class="hofn">${esc(r.name)}<small>${esc(r.s||"")}</small></span><span class="hofw lbv"><b>${fmtN(r.f)}</b> fights</span></li>`).join("")}</ol>`:`<p class="meta hofe">No camps on the board yet</p>`;
+  const M=D&&D.me,rk=M&&M.rank&&M.rank.fights;
+  const mine=M?`<div class="hofme lbme"><span><b>Your rank</b><small>${esc(M.name)}</small></span><span class="lbrk">${rk?`#${rk}`:"–"}<small>${fmtN(M.f)} fights</small></span></div>`
+    :typeof G!=="undefined"&&G&&!lbOn(G)?`<div class="hofme lbme"><span><b>Your camp is hidden</b><small>You can show it again in Settings</small></span></div>`:"";
+  return `<p class="meta">The camps that have fought the most, counting every fight since the camp opened ${D&&D.n?` · ${D.n} camps`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
+
+function hofHTML(){return `<h3 class="hoft">🏆 Online Hall of Fame</h3>${lbHTML()}`;}
+/* the title screen shows who has fought the most */
+function lbTitleHTML(){const L=UI.lbData&&UI.lbData.lb&&UI.lbData.lb.fights;if(!L||!L.length)return "";const r=L[0];
+  return `<p class="onl lbtop">👑 Most fights right now: <b>${esc(r.name)}</b> · ${fmtN(r.f)} fights</p>`;}
+/* the latest save on this device joins the board from the title screen */
+function lbTitleSync(){if(typeof G!=="undefined"&&G||typeof loadSlot!=="function"||!lbLive())return lbLoad(false);
+  let bi=0,best=null;for(let i=1;i<=3;i++){const x=loadSlot(i);if(x&&x.player&&(!best||(x.savedAt||0)>(best.savedAt||0))){best=x;bi=i;}}
+  if(!best||!lbOn(best))return lbLoad(false);
+  if(!best.hofId){try{const raw=JSON.parse(localStorage.getItem(slotKey(bi)));raw.hofId=hofId(best);localStorage.setItem(slotKey(bi),JSON.stringify(raw));}catch(e){return lbLoad(false);}}
+  UI.lbMe=best.hofId;
+  try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:best.hofId,...lbStats(best)})}).catch(()=>{}).finally(()=>lbLoad(true));}catch(e){lbLoad(true);}}
+if(typeof ACT!=="undefined"){
+  ACT.lboff=async()=>{if(!G)return;G.lb={off:1};save();try{await fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})});}catch(e){}
+    toast("Your camp is off the board");lbLoad(true);render();};
+  ACT.lbon=()=>{if(!G)return;G.lb={off:0};save();lbLast=0;lbSync(G,true);toast("Your camp will be on the board in a few seconds");setTimeout(()=>lbLoad(true),2500);render();};}
+if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined")lbSync(G);}catch(e){}},30000);
+if(typeof document!=="undefined")setTimeout(()=>{try{lbTitleSync();}catch(e){}},1500);
+/* v1.91.366 (Man: announcements without pushing the game): items from the server's news.json, each shown once per player,
+   only in the camp screen (never over a scene, fight or another window) and not during a new camp's first quiet weeks. */
+const ANN={list:null,busy:false};
+function annSeen(){try{return JSON.parse(localStorage.getItem("mtm_ann")||"[]");}catch(e){return [];}}
+function annLoad(){if(ANN.list||ANN.busy)return;ANN.busy=true;try{fetch("https://mtm-online.muaythaimoe.workers.dev/news").then(r=>r.ok?r.json():null).then(j=>{ANN.list=j&&j.ok&&Array.isArray(j.items)?j.items:[];}).catch(()=>{ANN.list=[];});}catch(e){ANN.list=[];}}
+const annUrl=u=>{try{const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(discord\.gg|discord\.com|manmercy\.github\.io)$/.test(x.hostname)?x.href:null;}catch(e){return null;}};
+function annText(it){const L=(typeof window!=="undefined"&&window.LANG)||"th";return it[L]||it.th||it.en||{};}
+function annTick(){if(typeof G==="undefined"||!G||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat)return;
+  if(typeof obOpen==="function"&&!obOpen("news"))return;if(!ANN.list){annLoad();return;}
+  const seen=annSeen(),it=ANN.list.find(i=>!seen.includes(i.id));if(!it)return;
+  try{localStorage.setItem("mtm_ann",JSON.stringify(seen.concat(it.id).slice(-50)));}catch(e){}
+  UI.modal={type:"ann",id:it.id};render();}
+function annHTML(){const it=(ANN.list||[]).find(i=>i.id===(UI.modal&&UI.modal.id));if(!it)return "";const T=annText(it),u=T.url&&annUrl(T.url);
+  return `<div class="ann"><span class="pill gold">News</span><h2>${esc(T.title||"")}</h2>${String(T.body||"").split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+   <div class="mfoot">${u?`<a class="btn gold" href="${u}" target="_blank" rel="noopener">${esc(T.btn||"Open link")}</a>`:""}<button class="btn primary" data-act="closeModal">Got it</button></div>`;}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{annTick();}catch(e){}},4000);
+/* v1.91.368 (Man: one place for Continue / New game / Quick Mode — then "the wheel is strange and hard; make it simple and pretty, game-menu style"):
+   a classic game title list. Every line works with one tap; the first is lit until the pointer or keyboard moves to another;
+   arrow keys move between lines. Quick Mode is the quiet last line. */
+function twItems(sv){const it=[];
+  if(sv){let best=null,bi=0;for(let i=1;i<=3;i++){const x=loadSlot(i);if(x&&(!best||(x.savedAt||0)>(best.savedAt||0))){best=x;bi=i;}}
+    const n=[1,2,3].filter(i=>loadSlot(i)).length;
+    it.push({k:"cont",t:"Continue",s:best?`Year ${best.season||1} · Week ${best.week||1}${best.player&&best.player.name?` · ${best.player.name}`:""}`:"",slot:bi,multi:n>1});}
+  it.push({k:"new",t:"New game"});
+  it.push({k:"quick",t:"Quick Mode"});return it;}
+function twHTML(sv){const it=twItems(sv);
+  return `<div class="gm" role="menu" aria-label="Start playing">${it.map((x,i)=>`<button class="gm-it gm-${x.k}" role="menuitem" data-act="twgo" data-v="${x.k}"><span class="gm-fill">${i===0?(()=>{const t=Date.now();if(!UI.gmT)UI.gmT=t;const e=t-UI.gmT;return e<1600?`<span class="gm-sweep" style="animation-delay:${500-e}ms"></span>`:"";})():""}<span class="gm-t">${esc(x.t)}</span>${x.s?`<small>${esc(x.s)}</small>`:""}</span></button>`).join("")}</div>`;}
+function twGo(k){const x=twItems(loadSave()).find(y=>y.k===k);if(!x)return;
+  if(x.k==="cont"){if(x.multi)ACT.openload();else ACT.loadslot({v:x.slot});return;}
+  if(x.k==="new"){ACT.newgame();return;}
+  if(x.k==="quick"){if(typeof ACT.quickmode==="function")ACT.quickmode();else toast("Quick Mode is on its way. Coming soon!");}}
+if(typeof ACT!=="undefined")ACT.twgo=d=>twGo(d.v);
+if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;if(typeof G!=="undefined"&&G||UI.modal)return;
+  const L=[...document.querySelectorAll(".tmenu button")];if(!L.length)return;e.preventDefault();const i=L.indexOf(document.activeElement);
+  const n=i<0?0:Math.max(0,Math.min(L.length-1,i+(e.key==="ArrowDown"?1:-1)));L[n].focus();});
 

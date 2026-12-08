@@ -60,14 +60,18 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   if(typeof beginFight==="function"){const ob=beginFight;window.beginFight=beginFight=function(){const r=ob.apply(this,arguments);try{if(typeof G!=="undefined"&&G){G.flags=G.flags||{};if(!G.flags.stF1){G.flags.stF1=1;track("first_fight",{weeks:gameWeek(G)});}}}catch(e){}return r;};}
   wrapAct("gopen",d=>track("feature",{name:"box_"+(d&&d.v||"n")}));
   if(typeof redeemCode==="function"){const orc=redeemCode;window.redeemCode=redeemCode=function(c){const r=orc.apply(this,arguments);try{const u=String(c||"").trim().toUpperCase();track("code",{kind:/^XBEST/.test(u)?"XBEST":/^XCAMP/.test(u)?"XCAMP":/^KRU/.test(u)?"KRU":/^[A-Z0-9]{4,16}$/.test(u)?u:"other"});}catch(e){}return r;};}
+  /* v1.91.365 (Man, 8 Dec: "what else can PostHog catch?"): Kru Daeng's tutorial — each step the first time it shows and when it's done (once per save) */
+  if(typeof gtMark==="function"){const om=gtMark;window.gtMark=gtMark=function(k){const had=typeof G!=="undefined"&&G&&G.gtF&&G.gtF[k];const r=om.apply(this,arguments);try{if(!had&&G&&G.gt)track("tutorial_done",{step:k,week:G.week});}catch(e){}return r;};}
+  if(typeof gtStep==="function"){const os=gtStep;window.gtStep=gtStep=function(){const r=os.apply(this,arguments);try{if(r&&r.k&&typeof G!=="undefined"&&G&&G.gt){G.flags=G.flags||{};const S=G.flags.stGt=G.flags.stGt||{};if(!S[r.k]){S[r.k]=1;track("tutorial_shown",{step:r.k,week:G.week});}}}catch(e){}return r;};}
+  wrapAct("setopt",d=>{if(d&&d.k&&typeof SETTINGS!=="undefined")track("setting",{key:d.k,on:!!SETTINGS[d.k]});});
   /* weekly progress + story scenes (diff of G.seen) */
   if(typeof endWeek==="function"){const ow=endWeek;window.endWeek=endWeek=function(){if(typeof G!=="undefined"&&G){if(wk0===null)wk0=gameWeek(G);if(lastSeen===null)lastSeen=Object.keys(G.seen||{}).length;}const r=ow.apply(this,arguments);
     try{setTimeout(()=>{if(typeof G==="undefined"||!G)return;const w=gameWeek(G);
-      track("week_end",{cash:Math.round(G.cash||0),fighters:typeof roster==="function"?roster(G).length:null,merit:typeof GHX!=="undefined"&&GHX.ghSt?GHX.ghSt(G).merit:null,pets:(G.pets||[]).length});
+      const hl={};try{if(typeof heartLv==="function")for(const id of ["kati","mali","rin","ploy","fah"]){const f=G.F[id];if(f&&f.camp==="player"&&f.met)hl["heart_"+id]=heartLv(f).lv;}}catch(e){}track("week_end",{...hl,loss_streak:(G.flags&&G.flags.stLs)||0,cash:Math.round(G.cash||0),fighters:typeof roster==="function"?roster(G).length:null,merit:typeof GHX!=="undefined"&&GHX.ghSt?GHX.ghSt(G).merit:null,pets:(G.pets||[]).length});
       const ks=Object.keys(G.seen||{});if(lastSeen!==null&&ks.length>lastSeen)ks.slice(lastSeen).slice(0,12).forEach(id=>track("story_scene",{id}));lastSeen=ks.length;
       if(G.ended&&!G.__endSent){G.__endSent=1;track("game_over",{reason:String(G.ended).slice(0,40),weeks:w});}
       if(w%26===0)track("milestone",{weeks:w});},0);}catch(e){}return r;};}
   if(typeof newSeason==="function"){const os2=newSeason;window.newSeason=newSeason=function(){const r=os2.apply(this,arguments);try{track("season_start",{season:(arguments[0]&&arguments[0].season)||(typeof G!=="undefined"&&G&&G.season)});}catch(e){}return r;};}
   if(typeof fightEnd==="function"){const of=fightEnd;window.fightEnd=fightEnd=function(){const U=UI.fight;const r=of.apply(this,arguments);
-    try{const b=U&&U.b||{},w=U&&U.F&&U.F.result&&U.F.result.win;track("fight",{tier:b.tier||"",result:w==="A"?"win":w==="B"?"lose":"draw",quest:b.ev?String(b.ev).slice(0,20):null,dm:!!b.dm,rounds:b.rounds||null});}catch(e){}return r;};}
+    try{const b=U&&U.b||{},w=U&&U.F&&U.F.result&&U.F.result.win;const res=w==="A"?"win":w==="B"?"lose":"draw";let ls=0;if(typeof G!=="undefined"&&G){G.flags=G.flags||{};G.flags.stLs=res==="lose"?(G.flags.stLs||0)+1:0;ls=G.flags.stLs;}track("fight",{loss_streak:ls,tier:b.tier||"",result:res,quest:b.ev?String(b.ev).slice(0,20):null,dm:!!b.dm,rounds:b.rounds||null});}catch(e){}return r;};}
 })();
