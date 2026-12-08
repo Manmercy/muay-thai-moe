@@ -1701,8 +1701,8 @@ const PATCH_V24={id:"2.4",ver:"Muay Thai Moe v2.4",postAt:"2026-12-07T14:00",img
  ["🏨","Learn from local teachers","Regional chapter · After you win a bout in a province, you can ask to learn its posture in the evening at the hotel"],
  ["❔","6 secret postures","The book gives you clues, so go hunting · The girls' signature postures unlock at closeness 60 (old saves keep the ones they already used)"]],
  foot:"I've written down every posture, Manager ✦ Whoever finds a secret one first, come show it off on Discord!"};
-/* v1.91.357: outfit tab redesign · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
-const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.5.jpg",title:"A New Dressing Room",lead:"The fighter's \"Outfit\" tab is redone: see her wearing each outfit before you pick · One tap to wear it",items:[
+/* v1.91.357: outfit tab redesign · Man approved Rin's post 8 Dec 18:13 */
+const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2026-12-08T18:15",img:"discord/news/rin_v2.5.jpg",title:"A New Dressing Room",lead:"The fighter's \"Outfit\" tab is redone: see her wearing each outfit before you pick · One tap to wear it",items:[
  ["👗","See the outfit before you wear it","Every outfit shows her sprite actually wearing it, grouped into Signature, Festival and Reward, with how many you've unlocked"],
  ["✨","A preview that stays on top","Her sprite shows guard, punch, knee and walk · It stays in view while you scroll · Her face follows the Thai dress and Christmas outfits"],
  ["🔒","Locked outfits","Shown as a dark silhouette with its name; tap to see how to unlock it · Newly unlocked outfits get a \"NEW\" badge"],
