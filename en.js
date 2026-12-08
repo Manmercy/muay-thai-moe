@@ -1045,7 +1045,7 @@ function decorChoice(G,slot){const key=G.decor&&G.decor[slot];return decorUnlock
 const FACILITIES={
   gym:{name:"Training gear",cost:[20000,35000,60000],desc:"Training effect +10% per level"},
   recovery:{name:"Recovery room & ice baths",cost:[15000,30000,50000],desc:"Fatigue recovery +5/wk per level"},
-  classroom:{name:"Class yard",cost:[8000,14000,22000,32000,45000],desc:"Holds 3 more students per level"},
+  classroom:{name:"Class yard",cost:[8000,14000,22000,32000,45000,60000,80000,110000,150000,200000],desc:"Holds 3 more students per level"},
   brand:{name:"Signs & camp promotion",cost:[8000,20000,40000,50000],desc:"+3 people want to join per level, fame +0.5"},
   dorm:{name:"Fighter dorm",cost:[30000,80000,180000,600000,1500000],desc:"+1 main-fighter room per level (5 → 10 rooms) · morale +1.5 and trust +0.3 every week per level"} /* v1.91.122 (Man): a fifth level, up to ten rooms; levels 4–5 still open with the regional chapter and are priced as late-game money sinks (players hold millions by then) */,
   shop:{name:"Camp Merch Shop",cost:[8000,15000,35000],desc:"Sells camp merch from stock every week · Lv1 table stall 4–8 pcs · Lv2 wooden kiosk 10–18 · Lv3 glass shop 20–32 · stockroom holds 300/500/800 · no extra upkeep"},/* v1.91.220 (Man) */
@@ -1192,7 +1192,7 @@ function facTotal(G){return Object.keys(FACILITIES).filter(k=>!FACILITIES[k].pro
 function campLevel(G){const t=facTotal(G);return t>=13?3:t>=5?2:1;}
 const CAMP_LV_NAME=["","Run-down old camp","Camp on the mend","Modern Muay Thai camp"];
 // v1.23: the class starts with one student and grows a person or two a week; a fully built camp holds 30
-const STU_MAX=30,STU_MAX_KIDS=54;
+const STU_MAX=45,STU_MAX_KIDS=69; /* v1.91.381 (Man): the class yard goes to level 10, so the student ceiling rises 30 → 45 (69 with kids' teachers) */
 /* v1.91.379 (player feedback 8 Dec: "classroom is maxed, but it still tells me to upgrade it"): what can still raise the student cap, in order */
 function capWays(G){const ks=kidSeats(G),lv=G.fac.classroom||0,stN=Math.min(5,G.staff?G.staff.length:(G.fac.assistants||0)),
     raw=6+lv*3+(G.fac.daeng-1)*2+stN+ks,hard=Math.min(STU_MAX+ks,STU_MAX_KIDS),w=[];
@@ -6503,7 +6503,7 @@ function drawCamp(ctx,G,t){
   if(look>=12){P(rx+20,ry-44,10,16,"#c8283c");P(rx+110,ry-44,10,16,"#2c5fb3");P(rx+22,ry-40,6,6,"#ffd36b");P(rx+112,ry-40,6,6,"#ffd36b");}
   if(look>=15){P(300,40,2,70,"#d8d8d8");const w=Math.sin(t/300)*1;["#c8283c","#f2f2f2","#2c5fb3","#2c5fb3","#f2f2f2","#c8283c"].forEach((c,i)=>P(302,42+i*2+w,14,2,c));}
   // classroom mats
-  for(let i=0;i<G.fac.classroom;i++)P(6+i*24,152,22,18,["#c8283c","#2c5fb3","#2f8a4f","#d9a520","#7a3fc0"][i%5]);
+  for(let i=0;i<Math.min(5,G.fac.classroom);i++)P(6+i*24,152,22,18,["#c8283c","#2c5fb3","#2f8a4f","#d9a520","#7a3fc0"][i%5]);
   // v1.23 props for the late facilities
   {const cx=F.ctx,S=F.S;cx.save();cx.translate(248*S,180*S);cx.scale(1.22,1.22);cx.translate(-248*S,-180*S);decorVehicle(P,G,t,F);cx.restore();} /* v1.91.87 (Man): the camp vehicle a size bigger (grows up and out from the bottom edge) */
   if(G.fac.sauna){P(296,146,22,16,"#7a4a2a");for(let i=0;i<6;i++)P(294+i,140+i,26-i*2,1,"#5a3a2a");P(303,152,7,10,"#3b2518");for(let k=0;k<3;k++){const y=136-((t/40+k*9)%16);P(299+k*6+Math.sin(t/300+k)*2,y,2,2,"rgba(255,255,255,.55)");}}
@@ -7900,7 +7900,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.380";
+const VERSION="1.91.381";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);

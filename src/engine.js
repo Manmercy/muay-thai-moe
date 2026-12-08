@@ -1035,7 +1035,7 @@ function decorChoice(G,slot){const key=G.decor&&G.decor[slot];return decorUnlock
 const FACILITIES={
   gym:{name:"อุปกรณ์ซ้อม",cost:[20000,35000,60000],desc:"ผลการฝึก +10% ต่อระดับ"},
   recovery:{name:"ห้องฟื้นฟูและอ่างน้ำแข็ง",cost:[15000,30000,50000],desc:"ฟื้นความล้า +5/สัปดาห์ ต่อระดับ"},
-  classroom:{name:"ลานสอนคอร์ส",cost:[8000,14000,22000,32000,45000],desc:"รับนักเรียนได้เพิ่ม 3 คน ต่อระดับ"},
+  classroom:{name:"ลานสอนคอร์ส",cost:[8000,14000,22000,32000,45000,60000,80000,110000,150000,200000],desc:"รับนักเรียนได้เพิ่ม 3 คน ต่อระดับ"},
   brand:{name:"ป้ายและโปรโมทค่าย",cost:[8000,20000,40000,50000],desc:"คนอยากมาเรียนเพิ่ม 3 คน ต่อระดับ ชื่อเสียง +0.5"},
   dorm:{name:"ห้องพักนักมวย",cost:[30000,80000,180000,600000,1500000],desc:"ห้องนักมวยหลัก +1 ต่อระดับ (5 → 10 ห้อง) · กำลังใจ +1.5 และความเชื่อใจ +0.3 ทุกสัปดาห์ ต่อระดับ"} /* v1.91.122 (Man): a fifth level, up to ten rooms; levels 4–5 still open with the regional chapter and are priced as late-game money sinks (players hold millions by then) */,
   shop:{name:"ร้านของที่ระลึกค่าย",cost:[8000,15000,35000],desc:"ขายสินค้าค่ายเองทุกสัปดาห์จากของในคลัง · ระดับ 1 ชั้นวาง 4–8 ชิ้น · ระดับ 2 ร้านไม้ 10–18 ชิ้น · ระดับ 3 ร้านกระจก 20–32 ชิ้น · คลังจุ 300/500/800 ชิ้น · ไม่เพิ่มค่าดูแลค่าย"},/* v1.91.220 (Man) */
@@ -1182,7 +1182,7 @@ function facTotal(G){return Object.keys(FACILITIES).filter(k=>!FACILITIES[k].pro
 function campLevel(G){const t=facTotal(G);return t>=13?3:t>=5?2:1;}
 const CAMP_LV_NAME=["","ค่ายเก่าทรุดโทรม","ค่ายที่กำลังฟื้นตัว","ค่ายมวยทันสมัย"];
 // v1.23: the class starts with one student and grows a person or two a week; a fully built camp holds 30
-const STU_MAX=30,STU_MAX_KIDS=54;
+const STU_MAX=45,STU_MAX_KIDS=69; /* v1.91.381 (Man): the class yard goes to level 10, so the student ceiling rises 30 → 45 (69 with kids' teachers) */
 /* v1.91.379 (player feedback 8 Dec: "classroom is maxed, but it still tells me to upgrade it"): what can still raise the student cap, in order */
 function capWays(G){const ks=kidSeats(G),lv=G.fac.classroom||0,stN=Math.min(5,G.staff?G.staff.length:(G.fac.assistants||0)),
     raw=6+lv*3+(G.fac.daeng-1)*2+stN+ks,hard=Math.min(STU_MAX+ks,STU_MAX_KIDS),w=[];
