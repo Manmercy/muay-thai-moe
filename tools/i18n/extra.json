@@ -35355,5 +35355,17 @@
  "เล่นต่อ": "Continue",
  "<div class=\"gm\" role=\"menu\" aria-label=\"เริ่มเล่น\">": "<div class=\"gm\" role=\"menu\" aria-label=\"Start playing\">",
  "<span>ตั้งค่า</span></button>": "<span>Settings</span></button>",
- "<span>หอเกียรติยศ</span></button>": "<span>Hall of Fame</span></button>"
+ "<span>หอเกียรติยศ</span></button>": "<span>Hall of Fame</span></button>",
+ "สรุปสัปดาห์บอกเลยว่าสัปดาห์หน้ามีอะไรรอ เช่น ไฟต์ของใคร หรืออีกนิดเดียวจะได้ฉากพิเศษ": "The weekly report now says what's waiting next week, like whose fight it is, or how close you are to a special scene.",
+ "เป้าหมายสัปดาห์หน้า": "Next week's goal",
+ "ค่ายใหม่จะเห็นครูแดงโผล่มาสอนแบบฉากคุย และสอนครบทั้งแชต หัวใจ ไปเที่ยว และให้ของขวัญ": "New camps get Kru Daeng teaching in a talk scene, now covering chats, hearts, days out and gifts too.",
+ "ครูแดงสอนแบบใหม่": "Kru Daeng teaches in a new way",
+ "อยู่ในหน้าตั้งค่า เจอบั๊ก อยากได้อะไร หรือชอบตรงไหน พิมพ์ส่งได้เลย ไม่ต้องใส่ชื่อ": "It's in Settings. Found a bug, want something, or liked something? Type it and send. No name needed.",
+ "ส่งความเห็นถึงผู้พัฒนา": "Message the developer",
+ "ปุ่มพิกเซลแบบใหม่ ไม่บังหน้าสาว ๆ · กด เล่นต่อ แล้วเข้าเซฟล่าสุดทันที · หน้าแรกบอกด้วยว่าทั้งประเทศชกกันไปแล้วกี่ไฟต์": "New pixel buttons that stay clear of the girls' faces · Continue opens your latest save right away · the title also shows how many fights everyone has fought",
+ "เมนูหน้าแรกใหม่": "A new title menu",
+ "กระดาน 6 แบบ ดูว่าค่ายไหนได้แชมป์เร็วที่สุดทั่วประเทศ · กดขึ้นกระดานเองได้ ตั้งชื่อได้ตามใจ เลิกแสดงได้ทุกเมื่อ · เปิดจากหน้าแรก ตั้งค่า หรือห้องถ้วยรางวัล": "Six boards of the camps that won each title fastest · join with any name you like, leave any time · open it from the title, Settings or the trophy room",
+ "หอเกียรติยศออนไลน์": "Online Hall of Fame",
+ "เปิดเกมมาเจออินโทร 2.5D บินผ่านค่ายศิริชัย · เพลงในเกมทำใหม่เกือบทั้งหมด · แข่งกับค่ายทั่วประเทศได้แล้วในหอเกียรติยศ · แนะนำให้เปิดเสียงนะคะ": "A 2.5D intro flies over Sirichai camp · almost all the music is new · race camps everywhere in the Hall of Fame · turn the sound on!",
+ "อินโทรใหม่ เพลงใหม่ หอเกียรติยศออนไลน์": "New intro, new music, online Hall of Fame"
 }

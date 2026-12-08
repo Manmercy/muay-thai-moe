@@ -7891,7 +7891,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.372";
+const VERSION="1.91.373";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9600,12 +9600,17 @@ const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2026-12-08T18:15",img
  ["🎆","Others","New Christmas fireworks over the ring · Kru Daeng wears Santa all festival · Cleaner Christmas sprites, same size as the normal kit"]],
  foot:"I tried on every outfit, Manager ✦ If one's still locked, tap it to see how to unlock it!"};
 /* v1.91.363: 2.5D intro + music across the game · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
-const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.6.jpg",title:"New intro, new music everywhere",lead:"A new 2.5D flyover of Sirichai camp greets you · almost all the music is new · sound on, please!",items:[
+const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.6.jpg",title:"New intro, new music, online Hall of Fame",lead:"A 2.5D intro flies over Sirichai camp · almost all the music is new · race camps everywhere in the Hall of Fame · turn the sound on!",items:[
  ["🎬","2.5D intro","The camera flies down from the sky into the camp, past the girls training, then cuts to the poster · it loops until you tap · tap any time to start"],
  ["🔊","Music button on the title screen","Tap the speaker in the top-left corner to hear the new theme without starting the game"],
  ["🎻","Familiar tunes, new arrangements","Camp · date · victory · live-selling music: the same familiar melodies, played by real instruments · the hotter the stream, the bigger the music"],
  ["🥁","A real-sounding Thai fight band","Fights and the wai khru now use real-sounding pi, klong khaek and ching · the band still speeds up with the rounds and the heat of the fight"],
  ["🎙","Lots more new music","Radio quiz gets suspense music and right/wrong stings · Christmas theme · minigame music · walk-out music before big fights · season-ending theme"],
+ ["🏆","Online Hall of Fame","Six boards of the camps that won each title fastest · join with any name you like, leave any time · open it from the title, Settings or the trophy room"],
+ ["🕹","A new title menu","New pixel buttons that stay clear of the girls' faces · Continue opens your latest save right away · the title also shows how many fights everyone has fought"],
+ ["💬","Message the developer","It's in Settings. Found a bug, want something, or liked something? Type it and send. No name needed."],
+ ["🧓","Kru Daeng teaches in a new way","New camps get Kru Daeng teaching in a talk scene, now covering chats, hearts, days out and gifts too."],
+ ["🎯","Next week's goal","The weekly report now says what's waiting next week, like whose fight it is, or how close you are to a special scene."],
  ["👗","Others","Ploy's angry portrait now wears the same top as her other portraits"]],
  foot:"I've listened to every track ✦ Tell us your favourite on Discord!"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26],PATCH=PATCHES[PATCHES.length-1];
