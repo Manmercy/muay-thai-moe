@@ -205,8 +205,8 @@ const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===
 const QGOALS=[
  {wk:12,t:"ขึ้นชกให้ได้อย่างน้อย 1 ไฟต์",ok:G=>qYearFights(G).length>=1},
  /* v1.91.383 (Man): the goals follow the real cut-offs of the year (roadmap: ตำบล → อำเภอ → รองชิง → ชิงแชมป์), so a run that is out ends there instead of playing 25 dead weeks */
- {wk:20,t:"ติดท็อป 4 ของรุ่น (ผ่านรอบตำบล)",ok:G=>{const p=casPick(G),d=(G.F[p]||{}).div;return !!(d&&((G.qual||{})[d]||[]).includes(p));}},
- {wk:40,t:"ติดสี่คนสุดท้าย (เข้ารอบรองชิง)",ok:G=>[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(casPick(G))},
+ {wk:20,t:"ติดท็อป 4 ของรุ่น",ok:G=>{const p=casPick(G),d=(G.F[p]||{}).div;return !!(d&&((G.qual||{})[d]||[]).includes(p));}},
+ {wk:40,t:"เข้ารอบรองชิง",ok:G=>[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(casPick(G))},
  {wk:49,t:"คว้าแชมป์จังหวัด",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
 function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return QGOALS.map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
