@@ -35273,5 +35273,8 @@
  "! ใช่ ๆ ปู่เรียกแบบนี้เลยค่ะ": "! Yes, yes — that's exactly what Grandpa called you!",
  "…ขอโทษค่ะ หนูจำได้แต่หน้า ชื่ออะไรนะคะ?": "…Sorry, I only remember your face. What was your name again?",
  "\"><button class=\"btn gold\" data-act=\"vname\">ตกลง</button></div><small>เว้นว่างไว้ก็ได้ เปลี่ยนทีหลังได้ที่ตั้งค่า</small></div>": "\"><button class=\"btn gold\" data-act=\"vname\">OK</button></div><small>You can leave it as is and change it later in Settings</small></div>",
- "<div class=\"vask\"><label for=\"vname\">ชื่อของคุณ (ผู้จัดการ)</label><div class=\"vaskrow\"><input id=\"vname\" maxlength=\"14\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"": "<div class=\"vask\"><label for=\"vname\">Your name (the manager)</label><div class=\"vaskrow\"><input id=\"vname\" maxlength=\"14\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\""
+ "<div class=\"vask\"><label for=\"vname\">ชื่อของคุณ (ผู้จัดการ)</label><div class=\"vaskrow\"><input id=\"vname\" maxlength=\"14\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"": "<div class=\"vask\"><label for=\"vname\">Your name (the manager)</label><div class=\"vaskrow\"><input id=\"vname\" maxlength=\"14\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"",
+ "\"></video><div class=\"ta-front\"><span class=\"tapstart ta-tap\">TAP TO START</span><p class=\"tsub\">แตะเพื่อเริ่มเล่น</p></div>": "\"></video><div class=\"ta-front\"><span class=\"tapstart ta-tap\">TAP TO START</span><p class=\"tsub\">Tap to start</p></div>",
+ "เปิดเพลง": "Music on",
+ "ปิดเพลง": "Music off"
 }

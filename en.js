@@ -7663,7 +7663,12 @@ async function campCardSave(){let url=ccURL;if(!url){const cv=await campCardDraw
   catch(e){if(e&&e.name==="AbortError")return;toast("This device can't save it directly — long-press the card and choose Save Image");}}
 
 // ================= MUAY THAI MOE v1.2 — SYNTH AUDIO (no files) =================
+const TRK_LOOP=[10.457,43.942]; /* seconds, 96 beats at 172 BPM, phrase-aligned */
 const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,step:0,next:0,tempo:132,muted:false,playing:false,
+  /* v1.91.360 (Man): the title screen has a recorded theme (a/music/title_theme.mp3, "fun and heroic, like Uma Musume" — an original track).
+     It plays once from the top, then loops bars TRK_LOOP[0]..[1]; the step sequencer stays silent while it plays and takes over on every other screen.
+     Until the file has loaded (or if it fails) the old procedural title music plays. */
+  trk:null,trkBuf:null,trkLoad:null,trkG:null,
   init(){if(this.ctx)return true;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;this.ctx=new C();}catch(e){return false;}
     const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.muted?0:.8;this.master.connect(c.destination);
     this.music=c.createGain();this.music.gain.value=.32;this.music.connect(this.master);this.sfxBus=c.createGain();this.sfxBus.gain.value=.9;this.sfxBus.connect(this.master);
@@ -7712,17 +7717,24 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   // --- Sarama-style loop: pi java + klong khaek + ching ---
   MEL:[69,0,71,69,67,0,64,67,69,0,0,67,64,62,64,0,67,69,71,74,71,69,67,0,64,67,69,67,64,62,0,0],
   mode:"fight",
+  trkFetch(){if(this.trkLoad||!this.ctx)return this.trkLoad;const c=this.ctx;
+    this.trkLoad=fetch(ASSET+"music/title_theme.mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{this.trkBuf=buf;if(this.mode==="title"&&this.playing)this.trkStart();return buf;}).catch(()=>{this.trkLoad=null;});
+    return this.trkLoad;},
+  trkStart(){if(!this.trkBuf||this.trk)return;const c=this.ctx;if(!this.trkG){this.trkG=c.createGain();this.trkG.connect(this.master);}
+    const g=this.trkG.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(.62,t+.35);
+    const src=c.createBufferSource();src.buffer=this.trkBuf;src.loop=true;src.loopStart=TRK_LOOP[0];src.loopEnd=Math.min(TRK_LOOP[1],this.trkBuf.duration);src.connect(this.trkG);src.start(t);this.trk=src;},
+  trkStop(){if(!this.trk)return;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.4);try{src.stop(t+.45);}catch(e){}},
   startMusic(mode="fight"){if(!this.init())return;this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
-    const prev=this.mode;this.mode=mode;this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
+    const prev=this.mode;this.mode=mode;if(mode==="title"){this.trkFetch();this.trkStart();}else this.trkStop();this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
     if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="date"?.22:.32,this.ctx.currentTime,.4);
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
     if(this.playing)return;this.playing=true;this.step=0;this.next=this.ctx.currentTime+.1;
     this.timer=setInterval(()=>this.sched(),25);},
   watch(){if(!this.ctx||!this.playing)return;if(this.ctx.state!=="running")this.resume();if(this.next<this.ctx.currentTime-.2)this.next=this.ctx.currentTime+.05;},
-  stopMusic(){this.playing=false;clearInterval(this.timer);if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
+  stopMusic(){this.playing=false;clearInterval(this.timer);this.trkStop();if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
   setTempo(b){this.tempo=b;},
   setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));},
-  sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
+  sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){if(!this.trk)this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
   HUB:[76,0,79,0,81,79,76,0,74,0,76,0,0,0,72,74,76,0,79,81,84,0,81,79,76,0,74,72,74,0,0,0],
   playStep(s,t,spb){const m=this.music,st=s%16;if(this.mode==="hub"){this.hubStep(s,t,spb);return;}if(this.mode==="title"){this.titleStep(s,t,spb);return;}if(this.mode==="victory"){this.victoryStep(s,t,spb);return;}if(this.mode==="date"){this.dateStep(s,t,spb);return;}if(this.mode==="waikhru"){this.waiStep(s,t,spb);return;}if(this.mode==="live"){this.liveStep(s,t,spb);return;}
     // v1.89.8: the band follows the fight — heat 0 (feeling-out) to 3 (last round, someone hurt)
@@ -7839,7 +7851,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.359";
+const VERSION="1.91.360";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8175,6 +8187,41 @@ function titleHTML(){const sv=loadSave();
 /* v1.91.326 (Man, after looking at Blaze Eleven): opening cut-in before the title — one of the five on the pixel ring lands her signature move,
    a slanted cut-in band with her portrait and the move's name, speed lines, a white flash, then the poster and the logo slamming down.
    Plays once per browser session; tap/key skips; reduced motion and automated browsers skip it (#intro forces it for checks). */
+/* v1.91.360 (Man): attract loop on the title — the 2.5D camp flyover plays (a short video, a/intro_m.mp4 portrait / intro_d.mp4 landscape),
+   ends on a white flash, cuts to the poster with the logo slamming down, holds, then plays again while nobody taps.
+   TAP TO START stays on screen the whole time; a tap or Enter/Space starts the game from either phase.
+   Reduced motion, automated browsers and a video that will not autoplay all fall back to the plain poster (#intro forces it for checks). */
+const ATTRACT={el:null,vid:null,T:0,hold:10000,snd:null,on:false};
+const TA_SND=on=>`<svg viewBox="0 0 16 14" width="30" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6zM7 1h1v12H7z"/>${on?'<path fill="#ffd45a" d="M9 5h1v4H9zM11 3h1v2h-1zM12 5h1v4h-1zM11 9h1v2h-1zM13 1h1v2h-1zM14 3h1v8h-1zM13 11h1v2h-1z"/>':'<path fill="#ff6b6b" d="M9 4h2v2H9zM11 6h2v2h-2zM13 4h2v2h-2zM9 8h2v2H9zM13 8h2v2h-2z"/>'}</svg>`;
+
+function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")return;
+  const force=/intro/.test(location.hash||"");if(!force){if(RM&&RM.matches)return;if(navigator.webdriver)return;}
+  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,src=`${ASSET}intro_${land?"d":"m"}.mp4`;
+  const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
+  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${ASSET}intro_${land?"d":"m"}_0.webp" src="${src}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">Tap to start</p></div>`;
+  document.body.appendChild(el);ATTRACT.el=el;
+  /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
+  const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","Music on");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
+  sb.addEventListener("pointerdown",e=>e.stopPropagation());
+  sb.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();ATTRACT.on=!ATTRACT.on;
+    if(ATTRACT.on){if(!SETTINGS.music)SETTINGS.music=true;AU.resume();AU.startMusic("title");}else AU.stopMusic();
+    sb.innerHTML=TA_SND(ATTRACT.on);sb.setAttribute("aria-label",ATTRACT.on?"Music off":"Music on");sb.classList.toggle("on",ATTRACT.on);});
+  /* try the music at once — most browsers refuse sound before the first tap (then the button stays off); a browser that allows it (Chrome for a returning visitor) plays it straight away */
+  const setOn=()=>{ATTRACT.on=true;sb.innerHTML=TA_SND(true);sb.setAttribute("aria-label","Music off");sb.classList.add("on");};
+  try{const pol=navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy("audiocontext");
+    if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch();AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const v=ATTRACT.vid=el.querySelector("video");v.muted=true;
+  const gone=()=>G||UI.title!=="tap"||!document.querySelector(".title");
+  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;}};
+  const toPoster=()=>{if(gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);};
+  const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
+  const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
+    if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
+  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}stop();if(!G&&UI.title==="tap")ACT.tapstart();};
+  const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
+  v.addEventListener("ended",toPoster);v.addEventListener("error",toPoster);
+  el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
+  play();}
 const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
 function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");
@@ -10624,7 +10671,7 @@ const ACT={
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
-  tapstart:()=>{AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
+  tapstart:()=>{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
   newgame:()=>{UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"new"};render();},
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
   confirmow:()=>{const i=UI.owSlot;UI.owSlot=null;ACT.beginNew(i);},cancelow:()=>{UI.owSlot=null;render();},
@@ -10933,7 +10980,7 @@ document.addEventListener("keydown",e=>{
   if(UI.scene&&!(UI.scene.cur&&UI.scene.cur.choice)&&(e.key===" "||e.key==="Enter")){e.preventDefault();sceneNext();return;}
   if(e.key==="Enter"&&e.target&&e.target.id==="vname"){e.preventDefault();ACT.vname();return;}
   if(e.key==="Enter"&&e.target&&e.target.id){const b={petname:"petnamebtn",redeemcode:null,gatecode:null}[e.target.id];const el=b?document.getElementById(b):e.target.id==="redeemcode"?document.querySelector("[data-act=redeem]"):e.target.id==="gatecode"?document.querySelector("[data-act=gatego]"):null;if(el){e.preventDefault();el.click();}}});
-preloadCore();setTimeout(()=>{if(!G){["happy","surprised","sad"].forEach(m=>warm(stand("kati","fight",m)));warm(`${ASSET}coach.png`);}},4000);render();try{titleIntro();}catch(e){}
+preloadCore();setTimeout(()=>{if(!G){["happy","surprised","sad"].forEach(m=>warm(stand("kati","fight",m)));warm(`${ASSET}coach.png`);}},4000);render();try{titleAttract();}catch(e){} /* v1.91.360: the 2.5D attract loop replaces the one-off cut-in (titleIntro) */
 /* v1.91.80 (Man): on the test link (any host but the real game) the title menu offers a mid-game test save, so a fix can be seen without starting over */
 const TEST_HOST=typeof location!=="undefined"&&!/(^|\.)github\.io$/.test(location.hostname);
 function loadTestSave(name){fetch(`saves/${name}.json?v=${Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}).then(s=>{if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);fixSave(s);if(typeof xlTestSetup==="function")xlTestSetup(s);G=s;UI.slot=3;save();UI.modal=null;UI.title=null;UI.tab="home";UI.tsAsk=0;
