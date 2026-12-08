@@ -134,7 +134,7 @@ function campArt(ctx,G,t){
   // --- people (rain: everyone under the camp house roof)
   const YL={drill:[52,19,118],stu:[56,120,140,124],coach:[60,108,140,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-9,bbot+1],extra:EX,
     pet:k=>({cat:[60,120,140,128],dog:[150,140,200,150],rooster:[120,140,160,150],turtle:[60,150,130,154],otter:[150,150,250,156]})[k]};
-  YL.mood=mood;YL.phase=campPhase();if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
+  YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
   if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["Rain~","Soaked!","Wait it out"]});
   YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};

@@ -6564,10 +6564,17 @@ function campYard(ctx,G,t,S,P,L){
     D.push({y:cy+4,f:()=>{P(cx,cy,4,3,"#f2f2f2");P(cx+3,cy-2+(peck?2:0),2,2,"#f2f2f2");P(cx+5,cy-1+(peck?2:0),1,1,"#e8a23a");P(cx+3,cy-3+(peck?2:0),1,1,"#d23246");}});}
   // fighters: activity rotates every few seconds so the camp never freezes
   const PPL=campPeople(G);PPL.forEach((p,pi)=>{p.pi=pi;});
+  const GP=ghostPass(G,t,mood,L,PPL);
   for(const p of PPL){let row=p.row,x,y,flip=false,fr=Math.floor(t/150+p.k*2)%4;
     if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/2200+p.k)%4];
     if(L.lineup){const n=PPL.length,span=Math.min(220,n*34);x=160-span/2+(p.pi+.5)*span/n;y=158+(p.pi%2)*4;row="win";fr=Math.floor(t/180+p.pi)%4;} /* v1.92: camp card — everyone lines up and cheers */
     else if(L.shelter){const w=wander(60+p.k,t,L.shelter,5200);x=w.x;y=w.y;flip=w.flip;row=w.moving?"walk":"idle";}
+    else if(GP&&GP.down(p.f.id)){const st=fbStore(L)[p.f.id];x=st.pos[0];y=st.pos[1];const k=GP.fz.indexOf(p.f.id);POS["F"+k]=[x,y-40];
+      if(GP.lying(p.f.id)){const f=p.f,dir=k%2?-1:1;POS["F"+k]=[x,y-22];
+        D.push({y,f:()=>{ctx.save();ctx.translate(x*S,(y-7)*S);ctx.rotate(dir*Math.PI/2);ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(f),ROW.idle,0,0,0+15*S,46*S,dir<0);ctx.restore();
+          for(let j=0;j<3;j++){const a=t/300+j*2.1;P(x+dir*16+Math.cos(a)*6,y-16+Math.sin(a)*2,1.5,1.5,"#ffd84a");}}});
+        continue;}
+      row="guard";fr=Math.floor(t/60)%4;flip=GP.dir<0?false:true;x+=Math.sin(t/25)*1.2;}
     else{const m=campMove(G,p,t,L,POS,PPL,mood);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;}
     POS[p.f.id]=[x,y-40];
     const f=p.f,rr=row;D.push({y,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(f),ROW[rr],fr,x*S,y*S,46*S,flip);}});}
@@ -6576,6 +6583,7 @@ function campYard(ctx,G,t,S,P,L){
   /* v1.91.380 (Man: Nang Tani shows up at night and everyone jumps): once her shrine stands she drifts out beside it for part of the night */
   if(mood==="night"&&L.taniAt&&G.gh&&G.gh.shrine&&ph>.18&&ph<.86&&!L.lineup){const [tx,ty]=L.taniAt,fade=Math.min(1,(ph-.18)/.06,(.86-ph)/.06),bob=Math.sin(t/600)*1.2,fr=Math.floor(t/260)%4;
     POS.t=[tx,ty-40+bob];D.push({y:ty,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor({id:"tani",sprite:"tani"}),ROW.idle,fr,tx*S,(ty+bob)*S,44*S,true,.78*fade);}});}
+  if(GP&&GP.vis){const g=GP.vis;D.push({y:g.k==="krasue"?0:g.y,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor({id:g.k,sprite:g.k}),ROW.walk,Math.floor(t/110)%4,g.x*S,g.y*S,g.h*S,GP.dir<0,g.k==="krasue"?.92:1);}});}
   (L.extra||[]).forEach(e=>D.push(e));if(L.pre)L.pre();
   D.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
   if(L.post)L.post();
@@ -6587,59 +6595,81 @@ function campYard(ctx,G,t,S,P,L){
    playing with the pets, teaching the students, coming over to talk to the player"). Every 10-18 s each fighter picks something to do and walks there.
    Their training plan still counts: a bag-work plan goes to the bag more often. The ring takes two at a time, the bags two, one visitor for the manager.
    Hurt or resting fighters only rest, see the pets, chat or visit the manager. Rain and the camp-card line-up keep their old behaviour. */
-const CAMP_FB={};let fbRingNext=0;
-function fbChoose(G,p,t,L,POS,PPL,st,mood){const id=p.f.id,R=Math.random;
-  const busy=(a,ex)=>Object.entries(CAMP_FB).filter(([k,v])=>k!==ex&&v.act===a&&t<v.end&&PPL.some(q=>q.f.id===k));
+const CAMP_FB={},CAMP_FB_OLD={};let fbRingNext=0;
+/* each camp drawing keeps its own walkers — two canvases with different layouts sharing one state pulled people back and forth */
+const fbStore=L=>L&&L.fbKey==="art"?CAMP_FB:CAMP_FB_OLD;
+function fbChoose(G,p,t,L,POS,PPL,st,mood){const FB=fbStore(L);const id=p.f.id,R=Math.random;
+  const busy=(a,ex)=>Object.entries(FB).filter(([k,v])=>k!==ex&&v.act===a&&t<v.end&&PPL.some(q=>q.f.id===k));
   const pets=["d","cat","rooster","turtle","otter"].filter(k=>POS[k]);
   const hurt=p.f.injury||p.f.plan.preset==="rest";const pref=p.spot;
   const W=hurt?{rest:3,pet:pets.length?2:0,chat:1,mgr:POS.me?1:0}
     :{ring:2+(pref==="ring"?3:0),bag:1.5+(pref==="bag"?3:0),run:.8+(pref==="run"?3:0),chat:2,pet:pets.length?1.2:0,teach:(POS.s||[]).length&&mood!=="night"?1.5:0,mgr:POS.me?1:0,shadow:1};
   /* v1.91.380 (Man: "I like the sparring — keep it longer"): the ring always takes a pair, stays busy most of the time, 25-35 s a pair */
-  const freeMates=PPL.filter(q=>q.f.id!==id&&!q.f.injury&&q.f.plan.preset!=="rest"&&!(CAMP_FB[q.f.id]&&["ring","mgr"].includes(CAMP_FB[q.f.id].act)&&t<CAMP_FB[q.f.id].end));
+  const freeMates=PPL.filter(q=>q.f.id!==id&&!q.f.injury&&q.f.plan.preset!=="rest"&&!(FB[q.f.id]&&["ring","mgr"].includes(FB[q.f.id].act)&&t<FB[q.f.id].end));
   if(W.ring!=null){if(busy("ring",id).length||!freeMates.length||t<fbRingNext)W.ring=0;else W.ring+=5;}if(busy("bag",id).length>=2)W.bag=0;if(busy("mgr",id).length>=1)W.mgr=0;
-  const mates=PPL.filter(q=>q.f.id!==id&&!(CAMP_FB[q.f.id]&&["ring","mgr"].includes(CAMP_FB[q.f.id].act)&&t<CAMP_FB[q.f.id].end));if(!mates.length)W.chat=0;
+  const mates=PPL.filter(q=>q.f.id!==id&&!(FB[q.f.id]&&["ring","mgr"].includes(FB[q.f.id].act)&&t<FB[q.f.id].end));if(!mates.length)W.chat=0;
   if(st.act&&W[st.act])W[st.act]*=.35; /* don't do the same thing twice running */
   let tot=0;for(const k in W)tot+=W[k];let r=R()*tot,act="shadow";for(const k in W){r-=W[k];if(r<=0){act=k;break;}}
-  st.act=act;st.end=t+9000+R()*9000;st.onTrack=false;st.with=null;
+  st.act=act;st.end=t+9000+R()*9000;st.onTrack=false;st.with=null;st.here=false;
   if(act==="ring"){const b=freeMates[Math.floor(R()*freeMates.length)].f.id;st.slot=0;st.end=t+25000+R()*10000;st.with=b;fbRingNext=st.end+3500+R()*5000; /* a breather between pairs */
-    const bs=CAMP_FB[b]||(CAMP_FB[b]={pos:null});Object.assign(bs,{act:"ring",slot:1,end:st.end,with:id,onTrack:false});}
+    const bs=FB[b]||(FB[b]={pos:null});Object.assign(bs,{act:"ring",slot:1,end:st.end,with:id,onTrack:false,here:false});}
   else if(act==="bag"){const used=busy("bag",id).map(([,v])=>v.slot);st.slot=used.includes(0)?1:0;}
-  else if(act==="pet")st.pet=pets[Math.floor(R()*pets.length)];
+  else if(act==="pet"){st.pet=pets[Math.floor(R()*pets.length)];st.side=busy("pet",id).some(([,v])=>v.pet===st.pet&&v.side>0)?-15:13;}
   else if(act==="teach")st.tx=R();
   else if(act==="rest")st.at=[30+R()*90,158+R()*12];
   else if(act==="shadow")st.at=[50+R()*230,140+R()*30];
   else if(act==="chat"){const b=mates[Math.floor(R()*mates.length)],bid=b.f.id,m=[80+R()*190,142+R()*26];
-    st.at=[m[0]-13,m[1]];st.with=bid;const bs=CAMP_FB[bid]||(CAMP_FB[bid]={pos:null});Object.assign(bs,{act:"chat",end:st.end,at:[m[0]+13,m[1]],with:id,onTrack:false});}}
+    st.at=[m[0]-13,m[1]];st.with=bid;const bs=FB[bid]||(FB[bid]={pos:null});Object.assign(bs,{act:"chat",end:st.end,at:[m[0]+13,m[1]],with:id,onTrack:false,here:false});}}
 function fbTarget(st,L,POS){const a=st.act;
   if(a==="ring")return [L.ring[0]+40+st.slot*44,L.ring[1]+30];
   if(a==="bag")return [L.bag[0]-st.slot*14,L.bag[1]];
   if(a==="run")return [40,172];
-  if(a==="pet"){const q=POS[st.pet];return q?[q[0]+13,Math.min(176,q[1]+18)]:st.pos;}
+  if(a==="pet"){const q=POS[st.pet];return q?[q[0]+(st.side||13),Math.min(176,q[1]+18+(st.side<0?3:0))]:st.pos;} /* two at one pet stand either side */
   if(a==="mgr"){const q=POS.meFoot;return q?[q[0]+17,q[1]]:st.pos;}
   if(a==="teach")return [L.drill[0]+st.tx*L.drill[1]*4,Math.min(176,L.drill[2]+34)];
   return st.at||st.pos;}
-function campMove(G,p,t,L,POS,PPL,mood){const id=p.f.id,st=CAMP_FB[id]||(CAMP_FB[id]={});
+function campMove(G,p,t,L,POS,PPL,mood){const FB=fbStore(L),id=p.f.id,st=FB[id]||(FB[id]={});
   if(!st.pos){const h=hashStr(id);st.pos=[60+h%200,145+h%25];}
   const dt=Math.min(80,st.lt?t-st.lt:0);st.lt=t;
-  if(!st.act||t>st.end||((st.act==="chat"||st.act==="ring")&&(!CAMP_FB[st.with]||CAMP_FB[st.with].with!==id))||(st.act==="pet"&&!POS[st.pet])||(st.act==="mgr"&&!POS.me))fbChoose(G,p,t,L,POS,PPL,st,mood);
+  if(!st.act||t>st.end||((st.act==="chat"||st.act==="ring")&&(!FB[st.with]||FB[st.with].with!==id))||(st.act==="pet"&&!POS[st.pet])||(st.act==="mgr"&&!POS.me))fbChoose(G,p,t,L,POS,PPL,st,mood);
   if(st.act==="run"&&st.onTrack){const RL=260,ps=((t-st.t0)/30)%(RL*2);st.pos=[40+(ps<RL?ps:RL*2-ps),172];return {x:st.pos[0],y:172,flip:ps>=RL,row:"walk",fr:Math.floor(t/150)%4};}
+  /* v1.91.383 (Man: "some of them jitter badly"): once there, only start walking again if the spot drifts well away (pets and the manager keep moving),
+     and keep facing the same way unless really moving sideways */
   const tg=fbTarget(st,L,POS),dx=tg[0]-st.pos[0],dy=tg[1]-st.pos[1],d=Math.hypot(dx,dy);
-  if(d>2.5){const k=Math.min(1,.042*dt/d);st.pos[0]+=dx*k;st.pos[1]+=dy*k;st.here=false;return {x:st.pos[0],y:st.pos[1],flip:dx<0,row:"walk",fr:Math.floor(t/150)%4};}
+  if(d>(st.here?12:2.5)){const k=Math.min(1,.042*dt/d);st.pos[0]+=dx*k;st.pos[1]+=dy*k;st.here=false;if(Math.abs(dx)>1.5)st.wf=dx<0;return {x:st.pos[0],y:st.pos[1],flip:!!st.wf,row:"walk",fr:Math.floor(t/150)%4};}
   if(st.act==="run"){st.onTrack=true;st.t0=t;}
   st.here=true;const ph=hashStr(id)%997,cyc=(rows,ms)=>rows[Math.floor((t+ph)/ms)%rows.length];
   const face=q=>q?q[0]<st.pos[0]:false;let row="idle",flip=false;
   if(st.act==="ring"){/* the pair closes in and backs off together; one attacks while the other covers up, then they swap */
-    const o=CAMP_FB[st.with],both=o&&o.here,turn=Math.floor(t/1700)%2,att=both?turn===st.slot:true,gap=both?Math.sin(t/900)*7:0,lean=att&&both?(st.slot===0?4:-4):0;
+    const o=FB[st.with],both=o&&o.here,turn=Math.floor(t/1700)%2,att=both?turn===st.slot:true,gap=both?Math.sin(t/900)*7:0,lean=att&&both?(st.slot===0?4:-4):0;
     const k=Math.floor((t%1700)/425);row=att?["guard","punch","knee","punch"][k]:"guard";flip=st.slot===1;
     const sh=Math.sin(t/2300)*8,x=st.pos[0]+sh+(st.slot===0?-gap:gap)+lean;POS["R"+st.slot]=[x,st.pos[1]-40];
     return {x,y:st.pos[1],flip,row,fr:att?Math.floor(t/120)%4:Math.floor(t/260)%4};}
   if(st.act==="bag")row=cyc(["punch","knee","punch","guard"],1200);
   else if(st.act==="teach"){row=cyc(["guard","punch","guard","guard"],1100);flip=true;}
   else if(st.act==="shadow")row=cyc(["guard","punch","knee","guard"],1500);
-  else if(st.act==="chat"){const o=CAMP_FB[st.with];flip=o&&o.pos?o.pos[0]<st.pos[0]:false;}
+  else if(st.act==="chat"){const o=FB[st.with];flip=o&&o.pos?o.pos[0]<st.pos[0]:false;}
   else if(st.act==="pet")flip=face(POS[st.pet]);
   else if(st.act==="mgr")flip=face(POS.meFoot);
   return {x:st.pos[0],y:st.pos[1],flip,row,fr:Math.floor(t/(row==="idle"?260:150))%4};}
+/* v1.91.383 (Man: "other ghosts flying past now and then — anyone in camp who sees one faints"): at night, every minute or two,
+   a krasue drifts across the sky or a phi phong scurries across the yard. One or two fighters shriek, keel over with stars over their heads,
+   and Kru Daeng gets them back up. Rain, the camp card and the old hand-drawn camp skip it. */
+const GPASS={next:0,t0:-1,k:null,dir:1,fz:[]};
+function ghostPass(G,t,mood,L,PPL){if(L.lineup||L.shelter||L.fbKey!=="art")return null;
+  const force=typeof window!=="undefined"&&window.__ghostNow;if(force){window.__ghostNow=0;GPASS.next=t;}
+  if(!GPASS.next)GPASS.next=t+40000+Math.random()*50000;
+  if(GPASS.t0<0){if(t<GPASS.next||(mood!=="night"&&!force))return null;
+    const FB=fbStore(L),ok=PPL.filter(q=>FB[q.f.id]&&FB[q.f.id].pos&&!(FB[q.f.id].act==="run"&&FB[q.f.id].onTrack));if(!ok.length){GPASS.next=t+20000;return null;}
+    GPASS.t0=t;GPASS.k=Math.random()<.55?"krasue":"phiphong";GPASS.dir=Math.random()<.5?1:-1;
+    GPASS.fz=ok.sort(()=>Math.random()-.5).slice(0,Math.min(2,ok.length)).map(q=>q.f.id);
+    const yell=GPASS.k==="krasue"?["K-krasue!!!","A floating head!!"]:["Phi phong!!!","Mommy!!"],sk=GPASS.fz.map((id,i)=>["F"+i,yell[i]]);
+    sk.push(["c",GPASS.k==="krasue"?"Up, up! It was just a krasue passing by!":"Up, up! The phi phong's gone!"]);
+    if(G.gh&&G.gh.shrine&&mood==="night")sk.push(["t","Those are no friends of mine."]);
+    CTALK.cur={sk,si:0};CTALK.i=0;CTALK.t0=t+1400;}
+  const e=t-GPASS.t0;if(e>11000){GPASS.t0=-1;GPASS.next=t+60000+Math.random()*60000;return null;}
+  const dur=GPASS.k==="krasue"?6500:4800,u=e/dur,vis=u<1?(GPASS.k==="krasue"?{k:"krasue",x:GPASS.dir>0?-30+u*380:350-u*380,y:96+Math.sin(e/300)*6,h:40}:{k:"phiphong",x:GPASS.dir>0?-30+u*380:350-u*380,y:178,h:46}):null;
+  return {vis,dir:GPASS.dir,fz:GPASS.fz,down:id=>GPASS.fz.includes(id)&&e>1200&&e<9600,lying:id=>e>2600+GPASS.fz.indexOf(id)*500};}
 /* v1.91.380 (Man: "make the camp feel alive — Kru Daeng and the others saying funny things, Nang Tani at night with everyone jumping, festival lines too").
    Little two-to-three-line skits in speech bubbles over the yard. A skit only plays when everyone in it is on screen
    (c coach · k Kati · m Mali · r Rin · p Ploy · f Fah · b Baiyok · s a student · d the dog · t Nang Tani · x a hurt or worn-out fighter of ours).
@@ -6776,6 +6806,7 @@ function talkPick(G,POS,mood,L){
 function campTalk(ctx,G,t,S,P,POS,mood,L){
   if(typeof window!=="undefined"&&window.__campTalk===false)return false;
   if(!CTALK.cur){if(!CTALK.t0)CTALK.t0=t;if(t-CTALK.t0<CTALK.wait)return false;const pk=talkPick(G,POS,mood,L);if(!pk){CTALK.t0=t;CTALK.wait=4000;return false;}CTALK.cur=pk;CTALK.i=0;CTALK.t0=t;}
+  if(CTALK.cur&&t<CTALK.t0)return false;
   while(CTALK.cur.sk[CTALK.i]&&!CTALK.cur.sk[CTALK.i][1])CTALK.i++;if(CTALK.i>=CTALK.cur.sk.length){CTALK.cur=null;CTALK.wait=3000;return false;}
   const sk=CTALK.cur.sk,[sp,tx0]=sk[CTALK.i],dur=Math.min(4400,2300+tx0.length*55);
   if(t-CTALK.t0>dur){CTALK.i++;CTALK.t0=t;if(CTALK.i>=sk.length){CTALK.cur=null;CTALK.wait=3200+Math.random()*2600;return false;}return true;}
@@ -7693,7 +7724,7 @@ function campArt(ctx,G,t){
   // --- people (rain: everyone under the camp house roof)
   const YL={drill:[52,19,118],stu:[56,120,140,124],coach:[60,108,140,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-9,bbot+1],extra:EX,
     pet:k=>({cat:[60,120,140,128],dog:[150,140,200,150],rooster:[120,140,160,150],turtle:[60,150,130,154],otter:[150,150,250,156]})[k]};
-  YL.mood=mood;YL.phase=campPhase();if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
+  YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
   if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["Rain~","Soaked!","Wait it out"]});
   YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
@@ -8121,7 +8152,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.382";
+const VERSION="1.91.383";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
