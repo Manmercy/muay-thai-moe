@@ -1,4 +1,18 @@
 {
   "_how": "Announcements shown in the game without a game update. Each item shows once per player, only between 'from' and 'to' (Bangkok time). Leave 'items' empty for none. Links may only point to discord.gg, discord.com or manmercy.github.io.",
-  "items": []
+  "items": [
+    {
+      "id": "yard10-2026-12-08",
+      "from": "2026-12-08 00:00",
+      "to": "2026-12-22 23:59",
+      "th": {
+        "title": "ลานสอนคอร์สอัปได้ถึง 10 ระดับแล้ว!",
+        "body": "ขอบคุณผู้เล่นที่ส่งความเห็นมาค่ะ ตอนนี้ลานสอนอัปต่อได้อีก 5 ระดับ รับนักเรียนได้ถึง 45 คน (69 คนถ้าจ้างครูสอนเด็ก)\nส่งความเห็นมาได้อีกเรื่อย ๆ ที่หน้าตั้งค่านะคะ"
+      },
+      "en": {
+        "title": "The class yard now goes up to level 10!",
+        "body": "Thank you to the player who sent us feedback. The class yard can now be upgraded 5 more levels and hold up to 45 students (69 if you hire a kids' teacher).\nKeep the feedback coming from the Settings screen!"
+      }
+    }
+  ]
 }
