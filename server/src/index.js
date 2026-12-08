@@ -1,4 +1,5 @@
 // Muay Thai Moe online server (v1): all-time counters for the title screen, and in-game feedback posted to a private Discord room.
+import NEWS from "../news.json";
 // The game works without it: every call from the game is fire-and-forget.
 const ORIGINS = ["https://manmercy.github.io", "http://localhost:8766"];
 const KEYS = { fight: 20, week: 20, camp: 2 }; // most a single report may add
@@ -30,6 +31,11 @@ export default {
       if (p === "/ping") {
         await env.DB.prepare("INSERT INTO ping (t) VALUES (?)").bind(Date.now()).run();
         return json(req, { ok: true, game: "muay-thai-moe", db: true, t: Date.now() });
+      }
+      if (p === "/news" && req.method === "GET") {
+        const now = Date.now(), t = s => Date.parse(String(s || "").replace(" ", "T") + (/[zZ]|[+-]\d\d:?\d\d$/.test(s || "") ? "" : "+07:00"));
+        const items = (NEWS.items || []).filter(i => i && i.id && (!i.from || t(i.from) <= now) && (!i.to || now <= t(i.to)));
+        return json(req, { ok: true, items }, 200, { "Cache-Control": "public, max-age=120" });
       }
       if (p === "/stats" && req.method === "GET") {
         const { results } = await env.DB.prepare("SELECT k, n FROM counters").all();

@@ -1,0 +1,4 @@
+{
+  "_how": "Announcements shown in the game without a game update. Each item shows once per player, only between 'from' and 'to' (Bangkok time). Leave 'items' empty for none. Links may only point to discord.gg, discord.com or manmercy.github.io.",
+  "items": []
+}
