@@ -89,7 +89,7 @@ function lbLoad(withMe){UI.lbErr=false;const id=withMe&&lbMeId(),me=id?`?me=${id
    so a camp joins the board as soon as its player opens the new version, without pressing Continue. */
 const lbMeId=()=>typeof G!=="undefined"&&G&&G.hofId?G.hofId:UI.lbMe||null;
 function lbHTML(){const D=UI.lbData,me=lbMeId(),meC=me?me.slice(0,8):null,L=D&&D.lb&&D.lb.fights||[];
-  const list=!D?`<p class="meta">${UI.lbErr?"ตอนนี้ต่อกระดานไม่ได้ ลองใหม่ภายหลังนะครับ":"กำลังโหลด…"}</p>`:L.length?`<ol class="hofl lbl">${L.map((r,i)=>`<li class="${r.c===meC?"me":""}"><span class="hofr">${i+1}</span><span class="hofn">${esc(r.name)}<small>${esc(r.s||"")}</small></span><span class="hofw lbv"><b>${fmtN(r.f)}</b> ไฟต์</span></li>`).join("")}</ol>`:`<p class="meta hofe">ยังไม่มีค่ายไหนขึ้นกระดาน</p>`;
+  const list=!D?`<p class="meta">${UI.lbErr?"ตอนนี้ต่อกระดานไม่ได้ ลองใหม่ภายหลังนะครับ":"กำลังโหลด…"}</p>`:L.length?`<ol class="hofl lbl">${L.map((r,i)=>`<li class="${r.c===meC?"me":""}"><span class="hofr">${i+1}</span><span class="hofn">${esc(r.name)}</span><span class="hofw lbv"><b>${fmtN(r.f)}</b> ไฟต์</span></li>`).join("")}</ol>`:`<p class="meta hofe">ยังไม่มีค่ายไหนขึ้นกระดาน</p>`;
   const M=D&&D.me,rk=M&&M.rank&&M.rank.fights;
   const mine=M?`<div class="hofme lbme"><span><b>อันดับของคุณ</b><small>${esc(M.name)}</small></span><span class="lbrk">${rk?`#${rk}`:"–"}<small>${fmtN(M.f)} ไฟต์</small></span></div>`
     :typeof G!=="undefined"&&G&&!lbOn(G)?`<div class="hofme lbme"><span><b>ค่ายของคุณซ่อนอยู่</b><small>เปิดแสดงได้ในหน้าตั้งค่า</small></span></div>`:"";
