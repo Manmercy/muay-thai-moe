@@ -263,11 +263,36 @@ async function xjudge(){const g=await guild(),ch=await xRoom(g.id),me=await api(
   await api('POST','/channels/'+ch.id+'/messages',{content:`${XC_DONE}\nครูแดงสุ่มแล้ว! ค่ายสวยประจำคริสต์มาส 2026 ได้แก่\n${wl}\n\nขอบคุณทุกคนที่ส่งรูปมา ${people.size} คน ครูส่งโค้ดให้ทาง DM แล้ว`+(noDM.length?`\n\nครูส่ง DM ไม่ถึง: ${noDM.map(id=>'<@'+id+'>').join(' ')} เปิดรับข้อความจากสมาชิกเซิร์ฟเวอร์แล้วทักแอดมินได้เลยนะ`:''),allowed_mentions:{users:[...W.map(w=>w.id),...noDM].slice(0,100)}});
   console.log('xjudge: '+people.size+' posters, '+W.length+' winners, DMs '+sent+', failed '+noDM.length);
   await botAvatar('avatar_coach.png');}
+/* ---- v1.91.358 (Man 8 Dec): "🛠 เบื้องหลัง & เทคนิค" — a category for behind-the-scenes posts and game-dev talk.
+   node tools/discord-weekly.js devroom  → makes whatever is missing (category, 3 rooms) and pins an intro in each. Safe to run again.
+   Read-only rooms (devlog, skills): members can't post at top level but can open threads under a post. ---- */
+const DEV_CAT='🛠 เบื้องหลัง & เทคนิค',DEV_TAG='📌 ห้องนี้คืออะไร';
+const DEV_ROOMS=[
+ {name:'📔・เบื้องหลังการทำเกม',topic:'Devlog ของ Muay Thai Moe — ภาพร่าง ภาพก่อน/หลัง และเรื่องที่ไม่ได้อยู่ในแพตช์โน้ต (โพสต์โดยทีมทำเกม · คอมเมนต์ในเธรดได้)',lock:true,
+  intro:`${DEV_TAG}\n**เบื้องหลังการทำเกม Muay Thai Moe** 🥊\nตรงนี้ทีมทำเกมจะเล่าเบื้องหลัง เช่น ภาพร่างก่อนลงสี ทำไมฉากนี้ถึงออกมาแบบนี้ สไปรต์คริสต์มาสทำยังไง หรือฟีเจอร์ที่กำลังลองอยู่\n\n• ห้องนี้ทีมทำเกมเป็นคนโพสต์ อยากถามหรือคอมเมนต์ กด **สร้างเธรด** ใต้โพสต์ได้เลย\n• อยากเห็นเบื้องหลังเรื่องไหน บอกได้ในห้อง 🧪・แชร์เทคนิคทำเกม`},
+ {name:'🧪・แชร์เทคนิคทำเกม',topic:'คุยเรื่องทำเกม · AI Game Dev · ภาพ สไปรต์ บทพูด ระบบ เครื่องมือ — ใครทำเกมอยู่ มาแลกเทคนิคกัน',lock:false,
+  intro:`${DEV_TAG}\n**แชร์เทคนิคทำเกม** 🧪\nห้องสำหรับคนทำเกม หรืออยากเริ่มทำเกม มาแลกเปลี่ยนกัน\n\nคุยอะไรได้บ้าง\n• ใช้ AI ช่วยทำเกม (ภาพ สไปรต์ บทพูด โค้ด เพลง)\n• ปัญหาที่เจอแล้วแก้ได้ หรือยังแก้ไม่ได้\n• โชว์งานที่ทำอยู่ ขอฟีดแบ็ก\n\nกติกาเล็ก ๆ\n• แชร์ได้เต็มที่ ขอแค่ให้เครดิตเจ้าของงานและเจ้าของเทคนิค\n• โปรโมตเกมตัวเองได้ เล่าด้วยว่าทำยังไง จะได้มีประโยชน์กับทุกคน\n• ไม่แชร์ไฟล์ละเมิดลิขสิทธิ์ หรืองานของคนอื่นที่ไม่ได้รับอนุญาต`},
+ {name:'🎁・แจก-skill',topic:'Claude Skill และเครื่องมือที่ทีม Muay Thai Moe ใช้จริง แจกฟรี · ถามวิธีใช้ในเธรดใต้โพสต์',lock:true,
+  intro:`${DEV_TAG}\n**แจก Skill และเครื่องมือ** 🎁\nSkill ของ Claude ที่ทีมใช้ทำ Muay Thai Moe จริง เอามาแจกฟรีตรงนี้\n\nวิธีใช้คร่าว ๆ\n1. โหลดไฟล์ \`.skill\` หรือ \`SKILL.md\` จากโพสต์\n2. เพิ่มเป็น Skill ใน Claude หรือวางไว้ในโฟลเดอร์ skills ของ Claude Code\n3. สั่งงานตามที่โพสต์บอกได้เลย\n\nสงสัยตรงไหน กด **สร้างเธรด** ใต้โพสต์ของ Skill นั้น\n\n📌 ชิ้นแรกที่กำลังจะมา: **Portrait Face Scale** — วัดขนาดหน้าและจัดตำแหน่งภาพตัวละครในฉากบทพูดให้เท่ากันทุกตัว`},
+];
+async function devroom(){const g=await guild(),me=await api('GET','/users/@me');let all=await api('GET','/guilds/'+g.id+'/channels');
+  let cat=all.find(c=>c.type===4&&c.name===DEV_CAT);
+  if(!cat){cat=await api('POST','/guilds/'+g.id+'/channels',{name:DEV_CAT,type:4});console.log('made category '+DEV_CAT);}else console.log('category already there');
+  const BOT_ALLOW=String(1024|2048|16384|32768|65536|8192|64),SEND=2048n,THREADS=(1n<<35n)|(1n<<38n);
+  for(const R of DEV_ROOMS){all=await api('GET','/guilds/'+g.id+'/channels');let ch=all.find(c=>c.type===0&&c.name===R.name);
+    const ow=R.lock?[{id:g.id,type:0,deny:String(SEND),allow:String(THREADS)},{id:me.id,type:1,allow:BOT_ALLOW}]:[{id:me.id,type:1,allow:BOT_ALLOW}];
+    if(!ch){ch=await api('POST','/guilds/'+g.id+'/channels',{name:R.name,type:0,parent_id:cat.id,topic:R.topic,permission_overwrites:ow});console.log('made room '+R.name);await sleep(600);}
+    else{await api('PATCH','/channels/'+ch.id,{parent_id:cat.id,topic:R.topic,permission_overwrites:ow});console.log('room already there, settings refreshed: '+R.name);}
+    const pins=await api('GET','/channels/'+ch.id+'/pins');if((pins||[]).some(m=>m.author.id===me.id&&(m.content||'').startsWith(DEV_TAG))){console.log('  intro already pinned');continue;}
+    const m=await api('POST','/channels/'+ch.id+'/messages',{content:R.intro,allowed_mentions:{parse:[]}});
+    try{await api('PUT','/channels/'+ch.id+'/pins/'+m.id);console.log('  intro posted + pinned');}catch(e){console.log('  intro posted, pin failed: '+e.message.slice(0,80));}
+    await sleep(600);}}
 (async()=>{const mode=process.argv[2]||'codes';
   if(mode==='xcodes'){console.log('participant',xcampCode());return;}
   if(mode==='codes'){const w=kruWeek();console.log('week',w+1,'participant',kruCode(w,'P'),'winner',kruCode(w,'W'));return;}
   if(!TOKEN){console.log('DISCORD_COACH_APP is not set — skipped');return;}
   if(!CFG.eventChannel&&mode!=='survey'&&mode!=='ranks'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
+  if(mode==='devroom')return devroom();
   if(mode==='survey')return survey();if(mode==='ranks')return ranks();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
   if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();if(mode==='xfix')return xfix();if(mode==='xmid')return xmid();
   console.log('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
