@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.363";
+const VERSION="1.91.372";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -326,11 +326,9 @@ function titleHTML(){const sv=loadSave();
    <div class="tshade" aria-hidden="true"></div>
    <div class="sparks" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i*0.7)%6}s;--s:${6+(i*13)%7}s"></i>`).join("")}</div>
    <div class="tfront"><h1 class="tlogo"><img src="${ASSET}logo.webp" alt="Muay Thai Moe — The Women's Muay Thai Management Simulator"></h1>
-   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">Tap anywhere to play</p><p class="ttag">Run a women’s Muay Thai camp · train fighters · win bouts<br><b>Free in your browser, no sign-up</b></p>`:
-   `<nav class="px tmenu" aria-label="Main menu">
-     <button class="btn primary" data-act="newgame">New game</button>
-     <button class="btn gold" data-act="openload" ${sv?"":"disabled"}>Load game<small>${sv?`${[1,2,3].filter(i=>loadSlot(i)).length}/3 slots used`:"No saves yet"}</small></button>
-     <button class="btn" data-act="settings">Settings</button>${TEST_HOST?`<button class="btn sm ghost tsbtn" data-act="testsave">${UI.tsAsk?"Tap again to load (replaces slot 3)":"🧪 Play the test save"}</button>`:""}</nav>`}</div></div>
+   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">Tap anywhere to play</p><p class="ttag">Run a women’s Muay Thai camp · train fighters · win bouts<br><b>Free in your browser, no sign-up</b></p>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`:
+   `<nav class="tmenu" aria-label="Main menu">${typeof twHTML==="function"?twHTML(sv):""}
+     <div class="tm-row tm-row2"><button class="tm-sub" data-act="settings">${typeof PXI_GEAR!=="undefined"?PXI_GEAR:""}<span>Settings</span></button>${typeof hofBtnHTML==="function"?hofBtnHTML(1):""}</div>${TEST_HOST?`<button class="tm-test" data-act="testsave">${UI.tsAsk?"Tap again to load (replaces slot 3)":"Play the test save"}</button>`:""}</nav>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
 /* v1.91.326 (Man, after looking at Blaze Eleven): opening cut-in before the title — one of the five on the pixel ring lands her signature move,
    a slanted cut-in band with her portrait and the move's name, speed lines, a white flash, then the poster and the logo slamming down.
@@ -420,7 +418,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const sec=(title,inner)=>`<div class="setsec"><h4>${title}</h4><div class="sets">${inner}</div></div>`;
   const fold=(title,inner)=>`<details class="setsec setfold"><summary>${title}</summary><div class="sets">${inner}</div></details>`;
   const general=`<div class="set"><span><b>Language · ภาษา</b><small>Switching reloads the game. Your saves are kept</small></span>${langSwitch()}</div>${fsHTML()}${G?`<div class="set"><span><b>Enter code</b><small>Get event codes in the game's Discord (button below)</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code"><button class="btn sm primary" data-act="redeem">Redeem</button></span></div>${commHTML()}${typeof codeContentHTML==="function"?codeContentHTML():""}`:commHTML()}
-   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · fight styles, who beats whom · glossary</small></span><span class="setguide-go">›</span></button>`;
+   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · fight styles, who beats whom · glossary</small></span><span class="setguide-go">›</span></button>${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="set"><span><b>Sound</b><small>Pi java, khaek drums, ching · punches, kicks, bell, cheers</small></span><span class="obtns">${tg("music","🎵 Music")}${tg("sfx","🔊 Effects")}</span></div>`;
   const play=t("coach","Coach Daeng's tips","Coach guides you on the camp screen, fight offers and between rounds")+t("askEnd","Ask before ending the week","Warn me when something is still left to do this week")+t("quick","Fast mode","Skip the training scenes at week's end and go straight to the summary")+(typeof xmasOn==="function"&&xmasOn()?t("snow","Snowfall","Light snowfall during the Christmas event")+t("xcamp","Christmas camp","During the event, camp buildings get Christmas lights and wreaths"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>Your character</b><small>${esc(G.player.name)} · change your name, look and outfit any time</small></span><button class="btn sm" data-act="avedit">Edit character</button></div>${t("mgrShow","Show yourself in scenes","Your anime portrait stands beside the girls when you speak · turn it off if you'd rather not see yourself")}`:""}${G?`<div class="set"><span><b>📸 Camp card</b><small>Save your camp card as a sticker for your story</small></span><button class="btn sm gold" data-act="showcase">Open</button></div>`:""}${t("classicCamp","Classic camp","Draw the camp in the original pixel style · leave off for the new camp art with sky, rain and night")}`;
@@ -1163,7 +1161,7 @@ function showcaseHTML(){return campCardHTML();} /* v1.92 (Man): the camp card (s
 function hallHTML(){const T=(G.titles||[]).slice().reverse(),H=(G.honors||[]).slice().reverse(),belts=Object.entries(G.belt||{}).filter(([d,b])=>G.F[b.id]&&G.F[b.id].camp==="player"),venueBelts=Object.entries(G.venueBelts||{}).flatMap(([v,ds])=>Object.entries(ds).filter(([d,b])=>G.F[b.id]?.camp==="player").map(([d,b])=>({v,d,b})));
   const yr=t=>{const res=t.res||Object.entries(t.champ||{}).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>({name:G.F[id].name,d,t:"Provincial champion",c:"gold"}));
     return `<div class="hall-y"><b>Year ${t.season}</b>${res.length?res.map(r=>`<div class="kv-row"><span>${esc(r.name)} · Div ${r.d}</span><span class="pill ${r.c||""}">${r.t}</span></div>`).join(""):"<p class=\"meta\">That year nobody got past the subdistrict round, but the whole camp stayed together</p>"}</div>`;};
-  return `${trophyRoomHTML()}${H.length?`<details class="hall-y hall-list"><summary><b>Major wins (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · Div ${h.div} · ${h.season?`Year ${h.season} week ${h.week}`:"Earlier result"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
+  return `${typeof hofBtnHTML==="function"?`<div class="hofrow">${hofBtnHTML()}</div>`:""}${trophyRoomHTML()}${H.length?`<details class="hall-y hall-list"><summary><b>Major wins (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · Div ${h.div} · ${h.season?`Year ${h.season} week ${h.week}`:"Earlier result"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
    ${belts.length||venueBelts.length?`<div class="hall-y"><b>Belts held</b>${belts.map(([d,b])=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · Div ${d}</span><span class="pill gold">🏆 Tha Phae Stadium champion · defended ${b.def} times</span></div>`).join("")}${venueBelts.map(({v,d,b})=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · Div ${d}</span><span class="pill gold">🏆 ${STADIUMS[v].name} champion · defended ${b.def} times</span></div>`).join("")}</div>`:""}
    ${(()=>{const C=Object.values(G.contests||{}).sort((a,b)=>b.season-a.season);return C.length?`<div class="hall-y"><b>Camp Beauty Contest</b>${C.map(c=>`<div class="kv-row"><span>Year ${c.season} · ${(YEAR_COLORS.find(y=>y.k===c.color)||{}).n||""} · ${c.total}/70</span><span class="pill ${c.rank===1?"gold":""}">${c.rank===1?"🏆 Camp of the Year":`Rank ${c.rank}`}</span></div>`).join("")}</div>`:"";})()}
    ${T.length?T.map(yr).join(""):`<p class="meta">The first year isn't over yet · when it ends, everyone's results land here, one row per year</p>`}`;}
@@ -1524,7 +1522,7 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>Training MVP of the week</small><b>${esc(G.F[mvp.x.id].name)}</b><em>Stats total +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>Week ${r.week}</h2>${hi}${coachEarly}<p class="goal">${goalText()}</p>
+  return `<h2>Week ${r.week}</h2>${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>Bond with <b>${esc(G.F[x.id].name)}</b> rose to <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"moved up to":"dropped to"} <b>${tierIc(b)} ${b.n}</b><small class="meta">from ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
    ${ann.length&&cut?`<div class="announce"><div class="ann-h">Rankings · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">Div ${a.d}</span><span class="rk">Rank ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">${Math.max(1,20-r.week)} wks to the cut</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"In the qualifying zone":"Outside the zone"}</span>`):""}</div>`).join("")}</div>`:""}
@@ -1759,7 +1757,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
   if(m.type==="avedit"){body=avEditHTML();foot=false;}
-  if(m.type==="settings")body=settingsHTML();if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
+  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
   if(m.type==="studinfo"){body=studInfoHTML();}
@@ -1978,6 +1976,19 @@ function rgGoal(){const R=G&&G.region;if(!R||!R.champ||typeof RG_ORDER==="undefi
   const nx=RG_ORDER.find(r=>R.champ[r]&&(R.champ[r].state==="letter"||R.champ[r].state==="series"));
   if(ch===4)return "🎯 Champions of all four regions · hold the belts";
   return `🎯 Regional tour · belts ${REGION.beltTotal(G)}/${tot} · regional champs ${ch}/4${nx?` · next: challenge ${RG[nx].champ}`:""}`;}
+/* v1.91.361 (Man, after playing Way of Xian's "What next" box): the weekly report's goal line names the nearest thing coming next week; the season goal stays on the home "goal" button */
+function nextGoalText(){try{if(!G||G.ended)return goalText();const nw=G.week;
+  if(G.gt&&(G.season||1)===1){if(nw===2)return "🎯 Next week: Kru Daeng shows you chats, hearts and days out with the girls";if(nw===3)return "🎯 Next week: you can give the girls gifts";if(nw===4)return "🎯 Next week: the fight news and Kru Daeng's tips open up";}
+  const bk=(G.bookings||[]).filter(b=>b.week===nw&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]);
+  if(bk.length)return `🥊 Next week: ${G.F[bk[0].a].name} fights ${G.F[bk[0].b].name}${bk.length>1?` · plus ${bk.length-1} fights`:""}`;
+  if(typeof HEART_SCENES!=="undefined"&&typeof heartLv==="function"){let best=null;
+    for(const f of roster(G)){const S=HEART_SCENES[f.id];if(!S||!f.met||(typeof isAway==="function"&&isAway(G,f.id)))continue;const h=heartLv(f);if(h.max)continue;
+      const L=h.lv+1;if(!S[L]||(G.seen||{})[`hs_${f.id}_${L}`]||(typeof heartCapLv==="function"&&L>heartCapLv(G)))continue;const left=h.need-h.into;if(left<=0)continue;
+      const r=left/h.need;if(r<=.5&&(!best||r<best.r))best={f,L,r};}
+    if(best)return `💗 Almost there: ${best.f.name} reaches ♥ Lv.${best.L} and unlocks a special scene`;}
+  const st=stageOf(nw),cut=st==="local"?20:st==="district"?40:0;
+  if(cut&&cut-nw>=0&&cut-nw<=3)return `⏳ The ${st==="local"?"subdistrict":"district"} cut: ${cut-nw+1} weeks left · ${goalText().replace(/^🎯 /,"")}`;
+  return goalText();}catch(e){return goalText();}}
 function goalText(){const st=stageOf(G.week),me=roster(G);const best=d=>{const rows=standings(G,d);const i=rows.findIndex(r=>r.f.camp==="player");return i<0?null:{i:i+1,f:rows[i].f};};
   const a=best("A");
   if(st==="local")return `🎯 Subdistrict top 4 by wk 20${a?` · ${a.f.name} (#${a.i})`:""}`;

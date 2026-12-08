@@ -7891,7 +7891,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.363";
+const VERSION="1.91.372";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8218,11 +8218,9 @@ function titleHTML(){const sv=loadSave();
    <div class="tshade" aria-hidden="true"></div>
    <div class="sparks" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i*0.7)%6}s;--s:${6+(i*13)%7}s"></i>`).join("")}</div>
    <div class="tfront"><h1 class="tlogo"><img src="${ASSET}logo.webp" alt="Muay Thai Moe — The Women's Muay Thai Management Simulator"></h1>
-   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">Tap anywhere to play</p><p class="ttag">Run a women’s Muay Thai camp · train fighters · win bouts<br><b>Free in your browser, no sign-up</b></p>`:
-   `<nav class="px tmenu" aria-label="Main menu">
-     <button class="btn primary" data-act="newgame">New game</button>
-     <button class="btn gold" data-act="openload" ${sv?"":"disabled"}>Load game<small>${sv?`${[1,2,3].filter(i=>loadSlot(i)).length}/3 slots used`:"No saves yet"}</small></button>
-     <button class="btn" data-act="settings">Settings</button>${TEST_HOST?`<button class="btn sm ghost tsbtn" data-act="testsave">${UI.tsAsk?"Tap again to load (replaces slot 3)":"🧪 Play the test save"}</button>`:""}</nav>`}</div></div>
+   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">Tap anywhere to play</p><p class="ttag">Run a women’s Muay Thai camp · train fighters · win bouts<br><b>Free in your browser, no sign-up</b></p>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`:
+   `<nav class="tmenu" aria-label="Main menu">${typeof twHTML==="function"?twHTML(sv):""}
+     <div class="tm-row tm-row2"><button class="tm-sub" data-act="settings">${typeof PXI_GEAR!=="undefined"?PXI_GEAR:""}<span>Settings</span></button>${typeof hofBtnHTML==="function"?hofBtnHTML(1):""}</div>${TEST_HOST?`<button class="tm-test" data-act="testsave">${UI.tsAsk?"Tap again to load (replaces slot 3)":"Play the test save"}</button>`:""}</nav>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
 /* v1.91.326 (Man, after looking at Blaze Eleven): opening cut-in before the title — one of the five on the pixel ring lands her signature move,
    a slanted cut-in band with her portrait and the move's name, speed lines, a white flash, then the poster and the logo slamming down.
@@ -8312,7 +8310,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const sec=(title,inner)=>`<div class="setsec"><h4>${title}</h4><div class="sets">${inner}</div></div>`;
   const fold=(title,inner)=>`<details class="setsec setfold"><summary>${title}</summary><div class="sets">${inner}</div></details>`;
   const general=`<div class="set"><span><b>Language · ภาษา</b><small>Switching reloads the game. Your saves are kept</small></span>${langSwitch()}</div>${fsHTML()}${G?`<div class="set"><span><b>Enter code</b><small>Get event codes in the game's Discord (button below)</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code"><button class="btn sm primary" data-act="redeem">Redeem</button></span></div>${commHTML()}${typeof codeContentHTML==="function"?codeContentHTML():""}`:commHTML()}
-   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · fight styles, who beats whom · glossary</small></span><span class="setguide-go">›</span></button>`;
+   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · fight styles, who beats whom · glossary</small></span><span class="setguide-go">›</span></button>${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="set"><span><b>Sound</b><small>Pi java, khaek drums, ching · punches, kicks, bell, cheers</small></span><span class="obtns">${tg("music","🎵 Music")}${tg("sfx","🔊 Effects")}</span></div>`;
   const play=t("coach","Coach Daeng's tips","Coach guides you on the camp screen, fight offers and between rounds")+t("askEnd","Ask before ending the week","Warn me when something is still left to do this week")+t("quick","Fast mode","Skip the training scenes at week's end and go straight to the summary")+(typeof xmasOn==="function"&&xmasOn()?t("snow","Snowfall","Light snowfall during the Christmas event")+t("xcamp","Christmas camp","During the event, camp buildings get Christmas lights and wreaths"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>Your character</b><small>${esc(G.player.name)} · change your name, look and outfit any time</small></span><button class="btn sm" data-act="avedit">Edit character</button></div>${t("mgrShow","Show yourself in scenes","Your anime portrait stands beside the girls when you speak · turn it off if you'd rather not see yourself")}`:""}${G?`<div class="set"><span><b>📸 Camp card</b><small>Save your camp card as a sticker for your story</small></span><button class="btn sm gold" data-act="showcase">Open</button></div>`:""}${t("classicCamp","Classic camp","Draw the camp in the original pixel style · leave off for the new camp art with sky, rain and night")}`;
@@ -9055,7 +9053,7 @@ function showcaseHTML(){return campCardHTML();} /* v1.92 (Man): the camp card (s
 function hallHTML(){const T=(G.titles||[]).slice().reverse(),H=(G.honors||[]).slice().reverse(),belts=Object.entries(G.belt||{}).filter(([d,b])=>G.F[b.id]&&G.F[b.id].camp==="player"),venueBelts=Object.entries(G.venueBelts||{}).flatMap(([v,ds])=>Object.entries(ds).filter(([d,b])=>G.F[b.id]?.camp==="player").map(([d,b])=>({v,d,b})));
   const yr=t=>{const res=t.res||Object.entries(t.champ||{}).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>({name:G.F[id].name,d,t:"Provincial champion",c:"gold"}));
     return `<div class="hall-y"><b>Year ${t.season}</b>${res.length?res.map(r=>`<div class="kv-row"><span>${esc(r.name)} · Div ${r.d}</span><span class="pill ${r.c||""}">${r.t}</span></div>`).join(""):"<p class=\"meta\">That year nobody got past the subdistrict round, but the whole camp stayed together</p>"}</div>`;};
-  return `${trophyRoomHTML()}${H.length?`<details class="hall-y hall-list"><summary><b>Major wins (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · Div ${h.div} · ${h.season?`Year ${h.season} week ${h.week}`:"Earlier result"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
+  return `${typeof hofBtnHTML==="function"?`<div class="hofrow">${hofBtnHTML()}</div>`:""}${trophyRoomHTML()}${H.length?`<details class="hall-y hall-list"><summary><b>Major wins (${H.length})</b></summary>${H.map(h=>`<div class="kv-row"><span>${esc(G.F[h.id]?.name||h.id)} · Div ${h.div} · ${h.season?`Year ${h.season} week ${h.week}`:"Earlier result"}</span><span class="pill gold">🏆 ${honorLabel(h.kind,h.venue)}</span></div>`).join("")}</details>`:""}
    ${belts.length||venueBelts.length?`<div class="hall-y"><b>Belts held</b>${belts.map(([d,b])=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · Div ${d}</span><span class="pill gold">🏆 Tha Phae Stadium champion · defended ${b.def} times</span></div>`).join("")}${venueBelts.map(({v,d,b})=>`<div class="kv-row"><span>${esc(G.F[b.id].name)} · Div ${d}</span><span class="pill gold">🏆 ${STADIUMS[v].name} champion · defended ${b.def} times</span></div>`).join("")}</div>`:""}
    ${(()=>{const C=Object.values(G.contests||{}).sort((a,b)=>b.season-a.season);return C.length?`<div class="hall-y"><b>Camp Beauty Contest</b>${C.map(c=>`<div class="kv-row"><span>Year ${c.season} · ${(YEAR_COLORS.find(y=>y.k===c.color)||{}).n||""} · ${c.total}/70</span><span class="pill ${c.rank===1?"gold":""}">${c.rank===1?"🏆 Camp of the Year":`Rank ${c.rank}`}</span></div>`).join("")}</div>`:"";})()}
    ${T.length?T.map(yr).join(""):`<p class="meta">The first year isn't over yet · when it ends, everyone's results land here, one row per year</p>`}`;}
@@ -9416,7 +9414,7 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>Training MVP of the week</small><b>${esc(G.F[mvp.x.id].name)}</b><em>Stats total +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>Week ${r.week}</h2>${hi}${coachEarly}<p class="goal">${goalText()}</p>
+  return `<h2>Week ${r.week}</h2>${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>Bond with <b>${esc(G.F[x.id].name)}</b> rose to <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"moved up to":"dropped to"} <b>${tierIc(b)} ${b.n}</b><small class="meta">from ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
    ${ann.length&&cut?`<div class="announce"><div class="ann-h">Rankings · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">Div ${a.d}</span><span class="rk">Rank ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">${Math.max(1,20-r.week)} wks to the cut</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"In the qualifying zone":"Outside the zone"}</span>`):""}</div>`).join("")}</div>`:""}
@@ -9651,7 +9649,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
   if(m.type==="avedit"){body=avEditHTML();foot=false;}
-  if(m.type==="settings")body=settingsHTML();if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
+  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
   if(m.type==="studinfo"){body=studInfoHTML();}
@@ -9870,6 +9868,19 @@ function rgGoal(){const R=G&&G.region;if(!R||!R.champ||typeof RG_ORDER==="undefi
   const nx=RG_ORDER.find(r=>R.champ[r]&&(R.champ[r].state==="letter"||R.champ[r].state==="series"));
   if(ch===4)return "🎯 Champions of all four regions · hold the belts";
   return `🎯 Regional tour · belts ${REGION.beltTotal(G)}/${tot} · regional champs ${ch}/4${nx?` · next: challenge ${RG[nx].champ}`:""}`;}
+/* v1.91.361 (Man, after playing Way of Xian's "What next" box): the weekly report's goal line names the nearest thing coming next week; the season goal stays on the home "goal" button */
+function nextGoalText(){try{if(!G||G.ended)return goalText();const nw=G.week;
+  if(G.gt&&(G.season||1)===1){if(nw===2)return "🎯 Next week: Kru Daeng shows you chats, hearts and days out with the girls";if(nw===3)return "🎯 Next week: you can give the girls gifts";if(nw===4)return "🎯 Next week: the fight news and Kru Daeng's tips open up";}
+  const bk=(G.bookings||[]).filter(b=>b.week===nw&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]);
+  if(bk.length)return `🥊 Next week: ${G.F[bk[0].a].name} fights ${G.F[bk[0].b].name}${bk.length>1?` · plus ${bk.length-1} fights`:""}`;
+  if(typeof HEART_SCENES!=="undefined"&&typeof heartLv==="function"){let best=null;
+    for(const f of roster(G)){const S=HEART_SCENES[f.id];if(!S||!f.met||(typeof isAway==="function"&&isAway(G,f.id)))continue;const h=heartLv(f);if(h.max)continue;
+      const L=h.lv+1;if(!S[L]||(G.seen||{})[`hs_${f.id}_${L}`]||(typeof heartCapLv==="function"&&L>heartCapLv(G)))continue;const left=h.need-h.into;if(left<=0)continue;
+      const r=left/h.need;if(r<=.5&&(!best||r<best.r))best={f,L,r};}
+    if(best)return `💗 Almost there: ${best.f.name} reaches ♥ Lv.${best.L} and unlocks a special scene`;}
+  const st=stageOf(nw),cut=st==="local"?20:st==="district"?40:0;
+  if(cut&&cut-nw>=0&&cut-nw<=3)return `⏳ The ${st==="local"?"subdistrict":"district"} cut: ${cut-nw+1} weeks left · ${goalText().replace(/^🎯 /,"")}`;
+  return goalText();}catch(e){return goalText();}}
 function goalText(){const st=stageOf(G.week),me=roster(G);const best=d=>{const rows=standings(G,d);const i=rows.findIndex(r=>r.f.camp==="player");return i<0?null:{i:i+1,f:rows[i].f};};
   const a=best("A");
   if(st==="local")return `🎯 Subdistrict top 4 by wk 20${a?` · ${a.f.name} (#${a.i})`:""}`;
@@ -19352,16 +19363,46 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to fight tonight. Tap the <b>Fights</b> tab."};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"A show bout, not ranked, against a weaker opponent. Press <b>Accept</b>."};}
     return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"All set. Press <b>End week</b> and let's fight at the temple fair!"};}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){gtMark("w2");return null;}if(UI.modal||G.campUsed)return null;
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){gtMark("w2");return null;}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new this week. Tap the <b>Camp</b> tab."};
-    return {k:"w2_act",mode:"tap",sel:[".campact"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}
-  if(G.week===3&&!gtDone("w3")){if(UI.modal&&UI.modal.type==="hang"){gtMark("w3");return null;}if(UI.modal)return null;
-    if(UI.tab!=="people")return {k:"w3_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"Spend some free time with your fighters. Tap the <b>People</b> tab."};
-    return {k:"w3_hang",mode:"tap",sel:['[data-act="hang"]'],t:"Take <b>Kati</b> out somewhere. The closer you are, the harder she fights."};}
+    return {k:"w2_act",mode:"tap",sel:[".campact"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
+  /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
+     what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
+  if(G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
+    if(UI.chat||(UI.modal&&UI.modal.type==="chat")){gtMark("r_chat");return null;}
+    if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
+    if(UI.modal)return null;
+    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"You still have free time. Tap the <b>People</b> tab":"<b>Kati</b> sent you a message! Tap the <b>People</b> tab"};
+    const card='.pcard:has([data-id="kati"])';
+    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"Tap <b>Chat</b>. Reply the way she likes and closeness goes up ♥"};
+    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>Hearts</b> show closeness. The closer you are, the more special scenes and date spots open — and the harder she fights in the ring"};
+    if(G.freeUsed||isAway(G,"kati")){gtMark("w2r");return null;}
+    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"Take <b>Kati</b> <b>out</b> once a week. Go somewhere she likes and you'll grow close faster"};}
+  if(G.week>=3&&G.week<=5&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
+    if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal||UI.chat)return null;
+    if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
+    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"One more way to grow closer. Tap the <b>People</b> tab"};
+    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"Give each girl one <b>gift</b> a week. Something she likes raises closeness a lot — see what each girl likes in her <b>Profile</b>"};}
   return null;}
 let gtCur=null;
+function gtRelSeed(){try{if(gtOn()&&G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
 function gtFind(st){for(const s of st.sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e;}return null;}
-function gtPaint(){document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
+/* v1.91.367 (Man: "Kru Daeng's portrait while he teaches, like he's really talking to you"): his half-body art in the box, with a name plate;
+   it slides in only when a new step starts, not on every redraw */
+let gtPorKey=null;
+function gtPor(k){const src=stand("coach"),x=/xmas/.test(src),fresh=gtPorKey!==k;gtPorKey=k;
+  return `<span class="gt-por${fresh?" in":""}" aria-hidden="true"><img src="${src}" alt="" style="--cx:${x?.45:.483}"></span>`;}
+/* v1.91.367 (Man: "he should come up from the bottom, with a dialogue box"): a visual-novel dialogue box at the bottom with Kru Daeng's
+   half-body standing behind it. If the box would hide the glowing target it moves to the top (with a small portrait inside); if he would
+   hide it, he steps to the other side, or out of the way. */
+function gtPlace(ov,R){const vn=ov.querySelector(".gt-vn");if(!vn)return;const hit=(a)=>a&&R.L<a.right&&a.left<R.L+R.W&&R.T<a.bottom&&a.top<R.T+R.H;
+  const dlg=vn.querySelector(".gt-dlg"),img=vn.querySelector(".gt-stand");if(hit(dlg.getBoundingClientRect())){vn.classList.add("top");return;}
+  const db=dlg.getBoundingClientRect(),mob=innerWidth<760,V=Math.round(Math.min(innerHeight*(mob?.27:.36),310)),ih=Math.round(V/.42),
+    asp=img.naturalWidth?img.naturalWidth/img.naturalHeight:(/xmas/.test(img.src)?.75:.658),iw=ih*asp;
+  img.style.height=ih+"px";img.style.top=Math.round(db.top-V)+"px";img.style.bottom="auto";img.style.clipPath=`inset(0 0 ${Math.max(0,Math.round(ih-V))}px 0)`;
+  const place=right=>{const x=right?db.right-iw*.86:db.left-iw*.14;img.style.left=Math.round(x)+"px";img.style.right="auto";img.classList.toggle("flip",!!right);return {left:x+iw*.15,right:x+iw*.85,top:db.top-V,bottom:db.top};};
+  if(hit(place(false))&&hit(place(true)))vn.classList.add("nostand");}
+function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
   const sc=el.closest(".pxscroll,.mbody,.modal,main");const r0=el.getBoundingClientRect();
   if(sc&&(r0.bottom>innerHeight-170||r0.top<60)){try{el.scrollIntoView({block:"center"});}catch(e){}}
   const r=el.getBoundingClientRect(),pad=6,L=Math.max(0,r.left-pad),T=Math.max(0,r.top-pad),W=Math.min(innerWidth,r.right+pad)-L,H=Math.min(innerHeight,r.bottom+pad)-T;
@@ -19369,9 +19410,9 @@ function gtPaint(){document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gt
   const blk=(s)=>`<div class="gt-b" style="${s}"></div>`;
   ov.innerHTML=blk(`left:0;top:0;width:100%;height:${T}px`)+blk(`left:0;top:${T+H}px;width:100%;bottom:0`)+blk(`left:0;top:${T}px;width:${L}px;height:${H}px`)+blk(`left:${L+W}px;top:${T}px;right:0;height:${H}px`)
    +`<div class="gt-ring ${st.mode}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>${st.mode==="info"?`<div class="gt-b clear" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:""}
-   <div class="gt-box px" style="${below?`top:${Math.min(innerHeight-150,T+H+12)}px`:`bottom:${Math.min(innerHeight-150,innerHeight-T+12)}px`}"><img src="${faceSrc("coach")}" alt=""><p>${st.t}</p>
-    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}</div></div>`;
-  document.body.appendChild(ov);
+   <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>Kru Daeng</b></div><p>${st.t}</p>
+    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}</div></div></div>`;
+  document.body.appendChild(ov);gtPlace(ov,{L,T,W,H});
   /* screens that slide or scale in move the button after the first paint — measure again once they settle */
   if(!gtPaint.again){gtPaint.again=1;setTimeout(()=>{gtPaint.again=0;if(gtCur&&gtCur.k===st.k)gtPaint.again=2,gtPaint(),gtPaint.again=0;},550);}}
 /* the fight clock waits while an explanation is on screen */
@@ -19543,15 +19584,120 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   if(typeof beginFight==="function"){const ob=beginFight;window.beginFight=beginFight=function(){const r=ob.apply(this,arguments);try{if(typeof G!=="undefined"&&G){G.flags=G.flags||{};if(!G.flags.stF1){G.flags.stF1=1;track("first_fight",{weeks:gameWeek(G)});}}}catch(e){}return r;};}
   wrapAct("gopen",d=>track("feature",{name:"box_"+(d&&d.v||"n")}));
   if(typeof redeemCode==="function"){const orc=redeemCode;window.redeemCode=redeemCode=function(c){const r=orc.apply(this,arguments);try{const u=String(c||"").trim().toUpperCase();track("code",{kind:/^XBEST/.test(u)?"XBEST":/^XCAMP/.test(u)?"XCAMP":/^KRU/.test(u)?"KRU":/^[A-Z0-9]{4,16}$/.test(u)?u:"other"});}catch(e){}return r;};}
+  /* v1.91.365 (Man, 8 Dec: "what else can PostHog catch?"): Kru Daeng's tutorial — each step the first time it shows and when it's done (once per save) */
+  if(typeof gtMark==="function"){const om=gtMark;window.gtMark=gtMark=function(k){const had=typeof G!=="undefined"&&G&&G.gtF&&G.gtF[k];const r=om.apply(this,arguments);try{if(!had&&G&&G.gt)track("tutorial_done",{step:k,week:G.week});}catch(e){}return r;};}
+  if(typeof gtStep==="function"){const os=gtStep;window.gtStep=gtStep=function(){const r=os.apply(this,arguments);try{if(r&&r.k&&typeof G!=="undefined"&&G&&G.gt){G.flags=G.flags||{};const S=G.flags.stGt=G.flags.stGt||{};if(!S[r.k]){S[r.k]=1;track("tutorial_shown",{step:r.k,week:G.week});}}}catch(e){}return r;};}
+  wrapAct("setopt",d=>{if(d&&d.k&&typeof SETTINGS!=="undefined")track("setting",{key:d.k,on:!!SETTINGS[d.k]});});
   /* weekly progress + story scenes (diff of G.seen) */
   if(typeof endWeek==="function"){const ow=endWeek;window.endWeek=endWeek=function(){if(typeof G!=="undefined"&&G){if(wk0===null)wk0=gameWeek(G);if(lastSeen===null)lastSeen=Object.keys(G.seen||{}).length;}const r=ow.apply(this,arguments);
     try{setTimeout(()=>{if(typeof G==="undefined"||!G)return;const w=gameWeek(G);
-      track("week_end",{cash:Math.round(G.cash||0),fighters:typeof roster==="function"?roster(G).length:null,merit:typeof GHX!=="undefined"&&GHX.ghSt?GHX.ghSt(G).merit:null,pets:(G.pets||[]).length});
+      const hl={};try{if(typeof heartLv==="function")for(const id of ["kati","mali","rin","ploy","fah"]){const f=G.F[id];if(f&&f.camp==="player"&&f.met)hl["heart_"+id]=heartLv(f).lv;}}catch(e){}track("week_end",{...hl,loss_streak:(G.flags&&G.flags.stLs)||0,cash:Math.round(G.cash||0),fighters:typeof roster==="function"?roster(G).length:null,merit:typeof GHX!=="undefined"&&GHX.ghSt?GHX.ghSt(G).merit:null,pets:(G.pets||[]).length});
       const ks=Object.keys(G.seen||{});if(lastSeen!==null&&ks.length>lastSeen)ks.slice(lastSeen).slice(0,12).forEach(id=>track("story_scene",{id}));lastSeen=ks.length;
       if(G.ended&&!G.__endSent){G.__endSent=1;track("game_over",{reason:String(G.ended).slice(0,40),weeks:w});}
       if(w%26===0)track("milestone",{weeks:w});},0);}catch(e){}return r;};}
   if(typeof newSeason==="function"){const os2=newSeason;window.newSeason=newSeason=function(){const r=os2.apply(this,arguments);try{track("season_start",{season:(arguments[0]&&arguments[0].season)||(typeof G!=="undefined"&&G&&G.season)});}catch(e){}return r;};}
   if(typeof fightEnd==="function"){const of=fightEnd;window.fightEnd=fightEnd=function(){const U=UI.fight;const r=of.apply(this,arguments);
-    try{const b=U&&U.b||{},w=U&&U.F&&U.F.result&&U.F.result.win;track("fight",{tier:b.tier||"",result:w==="A"?"win":w==="B"?"lose":"draw",quest:b.ev?String(b.ev).slice(0,20):null,dm:!!b.dm,rounds:b.rounds||null});}catch(e){}return r;};}
+    try{const b=U&&U.b||{},w=U&&U.F&&U.F.result&&U.F.result.win;const res=w==="A"?"win":w==="B"?"lose":"draw";let ls=0;if(typeof G!=="undefined"&&G){G.flags=G.flags||{};G.flags.stLs=res==="lose"?(G.flags.stLs||0)+1:0;ls=G.flags.stLs;}track("fight",{loss_streak:ls,tier:b.tier||"",result:res,quest:b.ev?String(b.ev).slice(0,20):null,dm:!!b.dm,rounds:b.rounds||null});}catch(e){}return r;};}
 })();
+
+/* v1.91.362 (Man, 8 Dec: "we have a server now; do the safe, interesting ones"): the game's first online bits, on Cloudflare (branch cf-server).
+   1) all-time counters on the title screen, like Way of Xian's "lives lived" — fights fought, weeks trained;
+   2) a feedback box in Settings that lands in a private Discord room.
+   Nothing here touches the save, and the game runs the same when the server is down: every call is fire-and-forget. */
+var ONL=(()=>{const URL0="https://mtm-online.muaythaimoe.workers.dev";
+  const live=typeof location!=="undefined"&&typeof TEST_HOST!=="undefined"&&!TEST_HOST&&!(typeof navigator!=="undefined"&&navigator.webdriver);
+  let stats=null;try{stats=JSON.parse(localStorage.getItem("mtm_onl")||"null");}catch(e){}
+  const pend={fight:0,week:0,camp:0};let tm=null;
+  const flush=beacon=>{tm=null;if(!live)return;const b={};let any=0;for(const k in pend)if(pend[k]){b[k]=pend[k];pend[k]=0;any=1;}if(!any)return;
+    const body=JSON.stringify(b);try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(URL0+"/ev",new Blob([body],{type:"text/plain"}));return;}
+      fetch(URL0+"/ev",{method:"POST",body,headers:{"Content-Type":"text/plain"},keepalive:true}).catch(()=>{});}catch(e){}};
+  const add=k=>{if(!live||!(k in pend))return;pend[k]++;if(stats&&typeof stats[k]==="number")stats[k]++;if(!tm)tm=setTimeout(()=>flush(false),20000);};
+  const load=()=>{try{fetch(URL0+"/stats").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.ok)return;stats={fight:j.fight|0,week:j.week|0,camp:j.camp|0};
+    try{localStorage.setItem("mtm_onl",JSON.stringify(stats));}catch(e){}if(typeof G!=="undefined"&&!G&&typeof render==="function")render();}).catch(()=>{});}catch(e){}};
+  const fmt=n=>Number(n).toLocaleString("en-US");
+  const line=()=>stats&&stats.fight?`<p class="onl">🥊 <b>${fmt(stats.fight)}</b> fights fought · <b>${fmt(stats.week)}</b> weeks trained, all players</p>`:"";
+  let fbBusy=false;
+  const send=async(text)=>{if(fbBusy)return;fbBusy=true;let ok=false,slow=false;
+    try{const dev=typeof matchMedia!=="undefined"&&matchMedia("(pointer:coarse)").matches?"mobile":"desktop";
+      const r=await fetch(URL0+"/fb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({text,ver:typeof VERSION!=="undefined"?VERSION:"",week:typeof G!=="undefined"&&G?G.week:0,lang:window.LANG||"th",dev})});
+      ok=r.ok;slow=r.status===429;}catch(e){}
+    fbBusy=false;return ok?"ok":slow?"slow":"fail";};
+  if(typeof addEventListener!=="undefined"){addEventListener("pagehide",()=>flush(true));if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush(true);});}
+  return {add,load,line,send,live};})();
+function onlineLineHTML(){return ONL?ONL.line():"";}
+function onlineFbHTML(){return `${typeof G!=="undefined"&&G?`<div class="set"><span><b>Online Hall of Fame</b><small>The fastest camps to each milestone · join the board from here</small></span><button class="btn sm gold" data-act="hofopen">Open</button></div>`:""}<div class="set setfb"><span><b>Message the developer</b><small>A bug, a wish, something you liked: write it here. No name needed.</small></span>
+  <span class="fbrow"><textarea id="fbtext" maxlength="500" rows="3" placeholder="Type here (up to 500 characters)" aria-label="Message to the developer"></textarea><button class="btn sm primary" data-act="fbsend">Send</button></span></div>`;}
+if(typeof ACT!=="undefined"){
+  ACT.fbsend=async()=>{const el=document.getElementById("fbtext");const v=el?el.value.trim():"";if(v.length<2){toast("Write something first.");return;}
+    toast("Sending…");const r=await ONL.send(v);
+    if(r==="ok"){const e2=document.getElementById("fbtext");if(e2)e2.value="";toast("Sent to the developer. Thank you! 🙏");}
+    else toast(r==="slow"?"That was a lot at once. Wait a moment, then send again.":"Couldn't send it. Try again later, or tell us on Discord.");};
+  const wrap=(k,fn)=>{if(typeof ACT[k]!=="function")return;const o=ACT[k];ACT[k]=function(){const r=o.apply(this,arguments);try{fn();}catch(e){}return r;};};
+  wrap("beginNew",()=>ONL.add("camp"));}
+if(typeof endWeek==="function"){const ow=endWeek;window.endWeek=endWeek=function(){const r=ow.apply(this,arguments);try{ONL.add("week");}catch(e){}return r;};}
+if(typeof fightEnd==="function"){const of=fightEnd;window.fightEnd=fightEnd=function(){const r=of.apply(this,arguments);try{ONL.add("fight");}catch(e){}return r;};}
+ONL.load();
+/* v1.91.363 (Man: "a leaderboard with players' camp names?" → a hall of fame first, since a weekly board with few players looks empty):
+   the fastest camps (in game weeks) to reach each milestone, top 5 each, 👑 on the first camp ever. Opt-in per save, removable; only the chosen name and the fighter's name go up. */
+const HOF_K=["local","district","province","belt","dm","rgbelt"];
+const HOF_N={local:"Subdistrict round champion",district:"District round champion",province:"Provincial champion",belt:"Stadium title belt",dm:"Death Match champion",rgbelt:"Out-of-town title belt"};
+const hofWk=wk=>`Year ${Math.floor((wk-1)/52)+1} week ${(wk-1)%52+1}`;
+function hofId(G){if(!G.hofId){const a="abcdefghijklmnopqrstuvwxyz0123456789";let s="";for(let i=0;i<20;i++)s+=a[Math.floor(Math.random()*36)];G.hofId=s;}return G.hofId;}
+function hofItems(G){const best={};for(const h of G.honors||[]){if(!HOF_K.includes(h.kind)||!h.season||!h.week)continue;const wk=(h.season-1)*52+h.week;
+    if(!best[h.kind]||wk<best[h.kind].wk)best[h.kind]={kind:h.kind,wk,f:(G.F[h.id]&&G.F[h.id].name)||""};}return Object.values(best);}
+async function hofPost(b){try{const r=await fetch("https://mtm-online.muaythaimoe.workers.dev/hof",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
+function hofSync(G){if(!G||!G.hof||!G.hof.on)return;const items=hofItems(G);G.hof.n=(G.honors||[]).length;hofPost({camp:hofId(G),name:G.hof.name,items});}
+function hofLoad(){UI.hofData=UI.hofData||null;UI.hofErr=false;try{fetch("https://mtm-online.muaythaimoe.workers.dev/hof").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok)UI.hofData=j.hof;else UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();}).catch(()=>{UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.hofErr=true;}}
+function hofHTML(){const D=UI.hofData,me=typeof G!=="undefined"&&G&&G.hofId?G.hofId.slice(0,8):null;
+  const board=!D?`<p class="meta">${UI.hofErr?"Can't reach the Hall of Fame right now. Try again later.":"Loading…"}</p>`:HOF_K.map(k=>{const B=D[k]||{n:0,top:[]};
+    return `<div class="hofcat"><div class="hofh"><b>${HOF_N[k]}</b><small>${B.n?`Done by ${B.n} camps`:""}</small></div>${B.top.length?`<ol class="hofl">${B.top.map((r,i)=>`<li class="${r.c===me?"me":""}"><span class="hofr">${i+1}</span><span class="hofn">${r.c===B.first?"👑 ":""}${esc(r.name)}<small>${esc(r.f)}</small></span><span class="hofw">${hofWk(r.wk)}</span></li>`).join("")}</ol>`:`<p class="meta hofe">No camp has done this yet. Be the first!</p>`}</div>`;}).join("");
+  let mine="";if(typeof G!=="undefined"&&G&&G.player){const on=G.hof&&G.hof.on,it=hofItems(G);
+    mine=on?`<div class="hofme"><span>Your camp shows as <b>${esc(G.hof.name)}</b> · achievements sent: ${it.length}</span><button class="btn sm ghost" data-act="hofoff">Leave the board</button></div>`
+      :`<div class="hofme"><span><b>Join the board?</b><small>Only the name you set here and your fighters' names are shown · achievements sent: ${it.length} so far, and it updates itself when you win a new title · you can leave any time</small></span>
+        <span class="hofjoin"><input id="hofname" maxlength="16" value="${esc((G.hof&&G.hof.name)||G.player.name||"")}" aria-label="Name to show"><button class="btn sm primary" data-act="hofon">Join the board</button></span></div>`;}
+  return `<h3 class="hoft">🏆 Online Hall of Fame</h3><p class="meta">The camps that reached each milestone fastest, in game weeks · 👑 = the first camp ever to do it</p>${mine}<div class="hofg">${board}</div>`;}
+const PXI_GEAR='<svg class="pxi pxi-gear" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/></svg>',PXI_CUP='<svg class="pxi pxi-cup" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/></svg>';
+function hofBtnHTML(t){return t?`<button class="tm-sub" data-act="hofopen">${PXI_CUP}<span>Hall of Fame</span></button>`:`<button class="btn sm gold hofbtn" data-act="hofopen">🏆 Online Hall of Fame</button>`;}
+if(typeof ACT!=="undefined"){
+  ACT.hofopen=()=>{UI.modal={type:"hof"};hofLoad();render();};
+  ACT.hofon=async()=>{const el=document.getElementById("hofname");const n=(el?el.value:"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
+    if(!n){toast("Pick a name to show first.");return;}G.hof={on:1,name:n,n:0};hofId(G);save();toast("Sending…");
+    const ok=await hofPost({camp:G.hofId,name:n,items:hofItems(G)});G.hof.n=(G.honors||[]).length;save();toast(ok?"You're on the board!":"Couldn't send yet. It will try again at the end of the week.");hofLoad();render();};
+  ACT.hofoff=async()=>{if(!G||!G.hof)return;const id=G.hofId;G.hof.on=0;save();await hofPost({camp:id,remove:true});toast("Your camp is off the board.");hofLoad();render();};}
+if(typeof endWeek==="function"){const ow2=endWeek;window.endWeek=endWeek=function(){const r=ow2.apply(this,arguments);try{if(typeof G!=="undefined"&&G&&G.hof&&G.hof.on&&(G.honors||[]).length!==G.hof.n)hofSync(G);}catch(e){}return r;};}
+/* v1.91.366 (Man: announcements without pushing the game): items from the server's news.json, each shown once per player,
+   only in the camp screen (never over a scene, fight or another window) and not during a new camp's first quiet weeks. */
+const ANN={list:null,busy:false};
+function annSeen(){try{return JSON.parse(localStorage.getItem("mtm_ann")||"[]");}catch(e){return [];}}
+function annLoad(){if(ANN.list||ANN.busy)return;ANN.busy=true;try{fetch("https://mtm-online.muaythaimoe.workers.dev/news").then(r=>r.ok?r.json():null).then(j=>{ANN.list=j&&j.ok&&Array.isArray(j.items)?j.items:[];}).catch(()=>{ANN.list=[];});}catch(e){ANN.list=[];}}
+const annUrl=u=>{try{const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(discord\.gg|discord\.com|manmercy\.github\.io)$/.test(x.hostname)?x.href:null;}catch(e){return null;}};
+function annText(it){const L=(typeof window!=="undefined"&&window.LANG)||"th";return it[L]||it.th||it.en||{};}
+function annTick(){if(typeof G==="undefined"||!G||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat)return;
+  if(typeof obOpen==="function"&&!obOpen("news"))return;if(!ANN.list){annLoad();return;}
+  const seen=annSeen(),it=ANN.list.find(i=>!seen.includes(i.id));if(!it)return;
+  try{localStorage.setItem("mtm_ann",JSON.stringify(seen.concat(it.id).slice(-50)));}catch(e){}
+  UI.modal={type:"ann",id:it.id};render();}
+function annHTML(){const it=(ANN.list||[]).find(i=>i.id===(UI.modal&&UI.modal.id));if(!it)return "";const T=annText(it),u=T.url&&annUrl(T.url);
+  return `<div class="ann"><span class="pill gold">News</span><h2>${esc(T.title||"")}</h2>${String(T.body||"").split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+   <div class="mfoot">${u?`<a class="btn gold" href="${u}" target="_blank" rel="noopener">${esc(T.btn||"Open link")}</a>`:""}<button class="btn primary" data-act="closeModal">Got it</button></div>`;}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{annTick();}catch(e){}},4000);
+/* v1.91.368 (Man: one place for Continue / New game / Quick Mode — then "the wheel is strange and hard; make it simple and pretty, game-menu style"):
+   a classic game title list. Every line works with one tap; the first is lit until the pointer or keyboard moves to another;
+   arrow keys move between lines. Quick Mode is the quiet last line. */
+function twItems(sv){const it=[];
+  if(sv){let best=null,bi=0;for(let i=1;i<=3;i++){const x=loadSlot(i);if(x&&(!best||(x.savedAt||0)>(best.savedAt||0))){best=x;bi=i;}}
+    const n=[1,2,3].filter(i=>loadSlot(i)).length;
+    it.push({k:"cont",t:"Continue",s:best?`Year ${best.season||1} · Week ${best.week||1}${best.player&&best.player.name?` · ${best.player.name}`:""}`:"",slot:bi,multi:n>1});}
+  it.push({k:"new",t:"New game"});
+  it.push({k:"quick",t:"Quick Mode"});return it;}
+function twHTML(sv){const it=twItems(sv);
+  return `<div class="gm" role="menu" aria-label="Start playing">${it.map((x,i)=>`<button class="gm-it gm-${x.k}" role="menuitem" data-act="twgo" data-v="${x.k}"><span class="gm-fill">${i===0?(()=>{const t=Date.now();if(!UI.gmT)UI.gmT=t;const e=t-UI.gmT;return e<1600?`<span class="gm-sweep" style="animation-delay:${500-e}ms"></span>`:"";})():""}<span class="gm-t">${esc(x.t)}</span>${x.s?`<small>${esc(x.s)}</small>`:""}</span></button>`).join("")}</div>`;}
+function twGo(k){const x=twItems(loadSave()).find(y=>y.k===k);if(!x)return;
+  if(x.k==="cont"){if(x.multi)ACT.openload();else ACT.loadslot({v:x.slot});return;}
+  if(x.k==="new"){ACT.newgame();return;}
+  if(x.k==="quick"){if(typeof ACT.quickmode==="function")ACT.quickmode();else toast("Quick Mode is on its way. Coming soon!");}}
+if(typeof ACT!=="undefined")ACT.twgo=d=>twGo(d.v);
+if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;if(typeof G!=="undefined"&&G||UI.modal)return;
+  const L=[...document.querySelectorAll(".tmenu button")];if(!L.length)return;e.preventDefault();const i=L.indexOf(document.activeElement);
+  const n=i<0?0:Math.max(0,Math.min(L.length-1,i+(e.key==="ArrowDown"?1:-1)));L[n].focus();});
 
