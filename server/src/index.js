@@ -4,6 +4,10 @@ import NEWS from "../news.json";
 const ORIGINS = ["https://manmercy.github.io", "http://localhost:8766"];
 const KEYS = { fight: 20, week: 20, camp: 2 }; // most a single report may add
 const HOF_KINDS = ["local", "district", "province", "belt", "dm", "rgbelt"];
+// v1.91.375 leaderboard: four simple all-time boards, filled automatically (players can switch it off in the game)
+const LB_KEYS = ["wins", "weeks", "lv", "honors"];
+const BAD = /(ควย|เหี้ย|สัส|เย็ด|หี|แตด|fuck|shit|bitch|dick|porn|nazi)/i;
+const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v || 0)));
 const nameOk = s => String(s || "").replace(/[<>&"'`\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
 const head = (req, extra) => {
   const o = req.headers.get("Origin");
@@ -75,6 +79,38 @@ export default {
             .bind(camp, it.kind, name, nameOk(it.f) || "?", wk, now));
         }
         await env.DB.batch(st);
+        return json(req, { ok: true });
+      }
+      if (p === "/lb" && req.method === "GET") {
+        const me = String(url.searchParams.get("me") || "");
+        const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM lb").first()).n, out = {};
+        for (const k of LB_KEYS) {
+          const top = (await env.DB.prepare(`SELECT camp, name, fights, wins, weeks, lv, star, honors FROM lb WHERE ${k} > 0 ORDER BY ${k} DESC, t LIMIT 10`).all()).results;
+          out[k] = top.map(r => ({ c: r.camp.slice(0, 8), name: r.name, f: r.fights, w: r.wins, wk: r.weeks, lv: r.lv, s: r.star, h: r.honors }));
+        }
+        let mine = null;
+        if (/^[a-z0-9]{12,40}$/.test(me)) {
+          const r = await env.DB.prepare("SELECT * FROM lb WHERE camp = ?").bind(me).first();
+          if (r) {
+            mine = { c: r.camp.slice(0, 8), name: r.name, f: r.fights, w: r.wins, wk: r.weeks, lv: r.lv, s: r.star, h: r.honors, rank: {} };
+            for (const k of LB_KEYS) mine.rank[k] = r[k] > 0 ? 1 + (await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb WHERE ${k} > ? OR (${k} = ? AND t < ?)`).bind(r[k], r[k], r.t).first()).n : 0;
+          }
+        }
+        return json(req, { ok: true, n, lb: out, me: mine }, 200, { "Cache-Control": me ? "no-store" : "public, max-age=30" });
+      }
+      if (p === "/lb" && req.method === "POST") {
+        const b = await body(req, 1000), id = await who(req);
+        const camp = String(b.camp || "");
+        if (!/^[a-z0-9]{12,40}$/.test(camp)) return json(req, { ok: false, error: "bad camp" }, 400);
+        if (!(await allow(env, "lb:" + id, 3600, 60))) return json(req, { ok: false, error: "slow down" }, 429);
+        if (b.remove) { await env.DB.prepare("DELETE FROM lb WHERE camp = ?").bind(camp).run(); return json(req, { ok: true, removed: true }); }
+        const name = nameOk(b.name); if (!name || BAD.test(name)) return json(req, { ok: false, error: "name" }, 400);
+        // keep the numbers believable: a camp can't have more wins than fights, or more fights than its weeks allow
+        const weeks = int(b.weeks, 0, 5200), fights = int(b.fights, 0, weeks * 5 + 10), wins = int(b.wins, 0, fights);
+        const lv = int(b.lv, 0, 99), honors = int(b.honors, 0, Math.max(5, Math.ceil(weeks / 2)));
+        const star = BAD.test(String(b.star || "")) ? "?" : (nameOk(b.star) || "?");
+        await env.DB.prepare("INSERT INTO lb (camp, name, fights, wins, weeks, lv, star, honors, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (camp) DO UPDATE SET name = excluded.name, fights = excluded.fights, wins = excluded.wins, weeks = excluded.weeks, lv = excluded.lv, star = excluded.star, honors = excluded.honors")
+          .bind(camp, name, fights, wins, weeks, lv, star, honors, Date.now()).run();
         return json(req, { ok: true });
       }
       if (p === "/fb" && req.method === "POST") {

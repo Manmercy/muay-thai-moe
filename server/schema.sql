@@ -5,3 +5,9 @@ CREATE TABLE IF NOT EXISTS rate (k TEXT NOT NULL, b INTEGER NOT NULL, n INTEGER 
 INSERT OR IGNORE INTO counters (k, n) VALUES ('fight', 3283), ('week', 1693), ('camp', 95);
 CREATE TABLE IF NOT EXISTS hof (camp TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, fighter TEXT NOT NULL, wk INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (camp, kind));
 CREATE INDEX IF NOT EXISTS hof_kind_wk ON hof (kind, wk, t);
+-- v1.91.375 (Man: "just show it — simple rankings like how many fights"): every camp's running totals, sent by the game at week end (players can switch it off).
+CREATE TABLE IF NOT EXISTS lb (camp TEXT PRIMARY KEY, name TEXT NOT NULL, fights INTEGER NOT NULL, wins INTEGER NOT NULL, weeks INTEGER NOT NULL, lv INTEGER NOT NULL, star TEXT NOT NULL, honors INTEGER NOT NULL, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS lb_wins ON lb (wins DESC, t);
+CREATE INDEX IF NOT EXISTS lb_weeks ON lb (weeks DESC, t);
+CREATE INDEX IF NOT EXISTS lb_lv ON lb (lv DESC, t);
+CREATE INDEX IF NOT EXISTS lb_honors ON lb (honors DESC, t);
