@@ -83,7 +83,7 @@ export default {
       }
       if (p === "/lb" && req.method === "GET") {
         const me = String(url.searchParams.get("me") || "");
-        const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM lb").first()).n, out = {};
+        const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM lb WHERE fights > 0").first()).n, out = {};
         for (const k of LB_KEYS) {
           const top = (await env.DB.prepare(`SELECT camp, name, fights, wins, weeks, lv, star, honors FROM lb WHERE ${k} > 0 ORDER BY ${k} DESC, t LIMIT 10`).all()).results;
           out[k] = top.map(r => ({ c: r.camp.slice(0, 8), name: r.name, f: r.fights, w: r.wins, wk: r.weeks, lv: r.lv, s: r.star, h: r.honors }));
