@@ -19,6 +19,9 @@ jobs:
         with:
           node-version: 22
       - run: npm i -g wrangler@4
+      - name: Token shape (length only, never the value)
+        run: |
+          T="$CLOUDFLARE_API_TOKEN"; echo "length=${#T}"; case "$T" in *[[:space:]]*) echo "has whitespace";; esac; case "$T" in *[!A-Za-z0-9_-]*) echo "has other characters";; esac
       - name: Check the token
         run: wrangler whoami
       - name: D1 database
