@@ -4995,7 +4995,7 @@ function decorChoice(G,slot){const key=G.decor&&G.decor[slot];return decorUnlock
 const FACILITIES={
   gym:{name:"อุปกรณ์ซ้อม",cost:[20000,35000,60000],desc:"ผลการฝึก +10% ต่อระดับ"},
   recovery:{name:"ห้องฟื้นฟูและอ่างน้ำแข็ง",cost:[15000,30000,50000],desc:"ฟื้นความล้า +5/สัปดาห์ ต่อระดับ"},
-  classroom:{name:"ลานสอนคอร์ส",cost:[8000,14000,22000,32000,45000,60000,80000,110000,150000,200000],desc:"รับนักเรียนได้เพิ่ม 3 คน ต่อระดับ"},
+  classroom:{name:"ลานสอนคอร์ส",cost:[8000,14000,22000,32000,45000,100000,200000,350000,550000,800000],desc:"รับนักเรียนได้เพิ่ม 3 คน ต่อระดับ"},
   brand:{name:"ป้ายและโปรโมทค่าย",cost:[8000,20000,40000,50000],desc:"คนอยากมาเรียนเพิ่ม 3 คน ต่อระดับ ชื่อเสียง +0.5"},
   dorm:{name:"ห้องพักนักมวย",cost:[30000,80000,180000,600000,1500000],desc:"ห้องนักมวยหลัก +1 ต่อระดับ (5 → 10 ห้อง) · กำลังใจ +1.5 และความเชื่อใจ +0.3 ทุกสัปดาห์ ต่อระดับ"} /* v1.91.122 (Man): a fifth level, up to ten rooms; levels 4–5 still open with the regional chapter and are priced as late-game money sinks (players hold millions by then) */,
   shop:{name:"ร้านของที่ระลึกค่าย",cost:[8000,15000,35000],desc:"ขายสินค้าค่ายเองทุกสัปดาห์จากของในคลัง · ระดับ 1 ชั้นวาง 4–8 ชิ้น · ระดับ 2 ร้านไม้ 10–18 ชิ้น · ระดับ 3 ร้านกระจก 20–32 ชิ้น · คลังจุ 300/500/800 ชิ้น · ไม่เพิ่มค่าดูแลค่าย"},/* v1.91.220 (Man) */
@@ -23747,7 +23747,7 @@ if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.ke
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="51ad69e919";
+var B="fecf6916de";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
