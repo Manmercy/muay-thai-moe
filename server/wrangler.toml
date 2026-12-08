@@ -1,0 +1,9 @@
+name = "mtm-online"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mtm"
+database_id = "__D1_ID__"
