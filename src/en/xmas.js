@@ -182,7 +182,7 @@ const XG={st:null,
   start(done,o){const L=xmasOf(G);this.st={hard:!!(o&&o.hard),t0:0,left:60,score:0,combo:0,best:0,served:0,miss:0,kid:null,done,over:false,cheer:null,cheerT:0,tick:null};
     let el=document.getElementById("xmg");if(!el){el=document.createElement("div");el.id="xmg";el.className="xmg";document.body.appendChild(el);}
     el.onclick=e=>{const b=e.target.closest("[data-xg]");if(!b)return;const v=b.dataset.xg;if(v==="go")this.begin();else if(v==="end")this.finish();else this.pick(+v);};
-    this.draw();try{AU.startMusic&&AU.startMusic("hub");}catch(e){}},
+    this.draw();try{AU.startMusic&&AU.startMusic("xmas");}catch(e){}},
   begin(){const S=this.st;S.t0=performance.now();S.phase="live";this.next();S.tick=setInterval(()=>this.step(),100);this.draw();},
   boxesFor(t){return this.st&&this.st.hard?6:t<20?3:t<40?4:5;}, /* Man (3 Dec 2026): easier — five boxes at the end, kids wait longer, picture wishes until 45 s, tiers 250/600/900 */
   next(){const S=this.st,el=performance.now()-S.t0,t=el/1000,n=this.boxesFor(t),want=Math.floor(Math.random()*XG_ITEMS.length);
@@ -206,7 +206,7 @@ const XG={st:null,
     else{S.combo=0;S.score=Math.max(0,S.score-(S.hard?15:5));K.born-=1000;AU.sfx("miss");K.mood="wrong";setTimeout(()=>{if(S.kid===K)K.mood="";},300);}
     this.draw();},
   end(){const S=this.st;S.over=true;clearInterval(S.tick);S.kid=null;this.draw();},
-  finish(){const S=this.st;const el=document.getElementById("xmg");if(el)el.remove();this.st=null;if(S&&S.done)S.done(S);},
+  finish(){const S=this.st;const el=document.getElementById("xmg");if(el)el.remove();this.st=null;try{AU.startMusic("hub");}catch(e){}if(S&&S.done)S.done(S);},
   draw(){const S=this.st,el=document.getElementById("xmg");if(!S||!el)return;
     if(!S.phase&&S.hard){el.innerHTML=xhIntroHTML();return;}
     if(S.over&&S.hard){el.innerHTML=xhOverHTML(S);return;}
