@@ -687,7 +687,7 @@ EVENTS.push(
 // --- v1.89.11: every pair has its own quarrel — in the Valentine ring and in the spats while you see more than one ---
 const pairKey=(a,b)=>[a,b].sort((x,y)=>LOVE_IDS.indexOf(x)-LOVE_IDS.indexOf(y)).join("_");
 const PAIR={
- kati_mali:{ring:{kati:"Mali, I could give you mango sticky rice, but I'm not giving you this one!",mali:"Kati, don't give it to me! I'll win it myself!"},
+ kati_mali:{ring:{kati:"Mali, I could give you mango sticky rice, but I'm not giving you this one!",mali:"You don't have to give it, Kati! Mali will win it herself!"},
   spat:[["mali","pout","Kati's sat next to the manager at dinner three days in a row! Today it's Mali's turn!"],["kati","angry","Well I was here first! I joined this camp before you!"],["mali","angry","Being first doesn't mean you get dibs for life!"]]},
  kati_rin:{ring:{kati:"Rin, you can calculate anything, but not the manager's heart!",rin:"I can. The result says you're at a disadvantage"},
   spat:[["rin","pout","Kati, yesterday the manager talked to you for forty minutes and to me for twenty. I wrote it down"],["kati","angry","Why write that down! Who are you telling!"],["rin","pout","Not tell. The data's unbalanced, and I don't like unbalanced data"]]},
