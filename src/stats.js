@@ -6,7 +6,8 @@ const STATS_KEY="phc_C7kqHmFMTwvFsaAWp7Gk8a88YnibRorqGZMUdMEdejsY";             
 const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.posthog.com */
 (function(){
   if(typeof window==="undefined")return;
-  const on=()=>!!STATS_KEY&&SETTINGS.analytics!==false&&!/localhost|127\.0\.0\.1/.test(location.hostname);
+  /* v1.91.41x (Man: "screen out the odd data"): only real players count — no file:// pages, no local servers, no automated browsers (Playwright/Selenium set navigator.webdriver) */
+  const on=()=>!!STATS_KEY&&SETTINGS.analytics!==false&&/^https?:$/.test(location.protocol)&&!!location.hostname&&!/localhost|127\.0\.0\.1|\.local$|^\[?::1\]?$/.test(location.hostname)&&!(navigator&&navigator.webdriver);
   const rid=()=>(crypto&&crypto.randomUUID)?crypto.randomUUID():"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   let aid="",first=false;try{aid=localStorage.getItem("mtm_aid")||"";if(!aid){aid=rid();first=true;localStorage.setItem("mtm_aid",aid);}}catch(e){aid=rid();}
   const sid=rid(),t0=Date.now();let q=[],wk0=null,errs=0,lastSeen=null,timer=null;

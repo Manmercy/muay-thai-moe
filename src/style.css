@@ -4357,3 +4357,14 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qfr li img{width:32px;height:32px;border-radius:50%;object-fit:cover}.qfr li i{height:8px;border-radius:6px;background:var(--bg2);overflow:hidden}.qfr li em{display:block;height:100%;background:#5bd17a}.qfr li.fr em{background:#ff9a3c}
 .qfr h3,.qf-off h3{margin:6px 0 8px;font-family:var(--f-display);font-size:16px}
 @media (max-width:420px){.qf-off li{grid-template-columns:minmax(0,1fr) auto auto}.qf-off li .qf-pay{display:none}}
+
+/* v1.91.41x (Man): end-week warning — a button to each page that still has something to do */
+.mlist.ewgo{list-style:none;padding:0}
+.mlist.ewgo li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.mlist.ewgo li .btn{flex:none}
+/* corner: the start-round button explains itself until an order is picked */
+.corner .btn.needpick{filter:saturate(.55);opacity:.85}
+.corner .ohneed{margin-left:8px}
+.corner .opts.flash{animation:optflash .9s ease-out 2}
+@keyframes optflash{0%,100%{box-shadow:0 0 0 0 rgba(255,214,90,0)}40%{box-shadow:0 0 0 4px rgba(255,214,90,.9);border-radius:12px}}
+@media (prefers-reduced-motion:reduce){.corner .opts.flash{animation:none;outline:3px solid #ffd65a;border-radius:12px}}

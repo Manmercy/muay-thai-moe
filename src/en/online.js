@@ -98,7 +98,9 @@ function lbHTML(){const D=UI.lbData,me=lbMeId(),meC=me?me.slice(0,8):null,L=D&&D
   return `<p class="meta">The camps that have fought the most, counting every fight since the camp opened ${D&&D.n?` · ${D.n} camps`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
 
 /* v1.91.404 (Man: one online board with a tab for the story and a tab for Quick Mode; the scores are not mixed) */
-function hofHTML(){const t=UI.hofQ?"q":"s";if(t==="q"&&typeof qlbHTML==="function"&&!UI.qlbData&&!UI.qlbBusy)qlbLoad();
+/* v1.91.413 (Man, 9 Dec 16:55): Quick Mode switched off for now — no title line, no Quick tab on the Hall of Fame. Set QUICK_ON=true to bring it back */
+const QUICK_ON=true; /* v1.91.416 (Man, 9 Dec 17:20): Quick Mode on again */
+function hofHTML(){const t=UI.hofQ&&QUICK_ON?"q":"s";if(!QUICK_ON)return `<div class="hofhd"><h3 class="hoft">🏆 Online Hall of Fame</h3></div>${lbHTML()}`;if(t==="q"&&typeof qlbHTML==="function"&&!UI.qlbData&&!UI.qlbBusy)qlbLoad();
   return `<div class="hofhd"><h3 class="hoft">🏆 Online Hall of Fame</h3><div class="hofsw" role="tablist" aria-label="Mode"><button role="tab" data-act="hofq" data-v="0" aria-selected="${t==="s"}">Story</button><button role="tab" data-act="hofq" data-v="1" aria-selected="${t==="q"}">Quick</button></div></div>${t==="q"&&typeof qlbHTML==="function"?qlbHTML():lbHTML()}`;}
 /* the title screen shows who has fought the most */
 function lbTitleHTML(){const L=UI.lbData&&UI.lbData.lb&&UI.lbData.lb.fights;if(!L||!L.length)return "";const r=L[0];
@@ -141,13 +143,13 @@ function twItems(sv){const it=[];
     it.push({k:"cont",t:"Continue",s:best?`Year ${best.season||1} · Week ${best.week||1}${best.player&&best.player.name?` · ${best.player.name}`:""}`:"",slot:bi,multi:n>1});}
   it.push({k:"new",t:"New game"});
   let nw=true;try{nw=!localStorage.getItem("mtm-quick-seen");}catch(e){} /* v1.91.387 (Man): a NEW tag and a soft glow on Quick Mode until it is opened once */
-  it.push({k:"quick",t:"Quick Mode",nw});return it;}
+  if(QUICK_ON)it.push({k:"quick",t:"Quick Mode",nw});return it;}
 function twHTML(sv){const it=twItems(sv);
   return `<div class="gm" role="menu" aria-label="Start playing">${it.map((x,i)=>`<button class="gm-it gm-${x.k}${x.nw?" nw":""}" role="menuitem" data-act="twgo" data-v="${x.k}"><span class="gm-fill">${i===0?(()=>{const t=Date.now();if(!UI.gmT)UI.gmT=t;const e=t-UI.gmT;return e<1600?`<span class="gm-sweep" style="animation-delay:${500-e}ms"></span>`:"";})():""}<span class="gm-t">${esc(x.t)}</span>${x.nw?`<em class="gm-nwb" aria-label="New">NEW</em>`:""}${x.s?`<small>${esc(x.s)}</small>`:""}</span></button>`).join("")}</div>`;}
 function twGo(k){const x=twItems(loadSave()).find(y=>y.k===k);if(!x)return;
   if(x.k==="cont"){if(x.multi)ACT.openload();else ACT.loadslot({v:x.slot});return;}
   if(x.k==="new"){ACT.newgame();return;}
-  if(x.k==="quick"){if(typeof ACT.quickmode==="function")ACT.quickmode();else toast("Quick Mode is on its way. Coming soon!");}}
+  if(x.k==="quick"&&QUICK_ON){if(typeof ACT.quickmode==="function")ACT.quickmode();else toast("Quick Mode is on its way. Coming soon!");}}
 if(typeof ACT!=="undefined")ACT.twgo=d=>twGo(d.v);
 if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;if(typeof G!=="undefined"&&G||UI.modal)return;
   const L=[...document.querySelectorAll(".tmenu button")];if(!L.length)return;e.preventDefault();const i=L.indexOf(document.activeElement);
