@@ -207,6 +207,35 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 body.flying .tod{opacity:0;pointer-events:none}
 .petbob{animation:bob 3s ease-in-out infinite}
 .t-night .drill,.t-night .kid{display:none}
+.pc[src*='car_']{animation:idle .21s steps(1) infinite}
+@keyframes idle{0%{transform:translateY(0)}66%{transform:translateY(-.5px)}}
+/* wind */
+.sway{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
+.breeze{transform-origin:50% 100%;animation:breeze 4.5s ease-in-out infinite}
+@keyframes breeze{0%,100%{transform:skewX(0)}50%{transform:skewX(-2deg)}}
+.L-front .breeze{filter:blur(2.2px) brightness(.8);animation-duration:5.5s}
+.drift{animation:drift2 14s ease-in-out infinite}
+@keyframes drift2{0%,100%{transform:translate(0,0)}25%{transform:translate(6px,-2px)}50%{transform:translate(14px,0)}75%{transform:translate(6px,2px)}}
+.peck{animation:peck 2.2s steps(2) infinite}
+@keyframes peck{0%,60%{transform:translateY(0)}70%{transform:translateY(2px) rotate(8deg)}100%{transform:translateY(0)}}
+.wander{animation:wander 20s ease-in-out infinite}
+@keyframes wander{0%,100%{transform:translateX(0)}45%{transform:translateX(40px)}55%{transform:translateX(40px) scaleX(-1)}95%{transform:translateX(0) scaleX(-1)}}
+.bird{position:absolute;left:-20px;width:10px;height:4px;border-top:2px solid rgba(40,40,60,.7);border-radius:50% 50% 0 0;animation:birdfly 20s linear infinite}
+.bird::after{content:"";position:absolute;left:8px;top:-2px;width:10px;height:4px;border-top:2px solid rgba(40,40,60,.7);border-radius:50% 50% 0 0}
+@keyframes birdfly{from{transform:translate(0,0)}to{transform:translate(430px,-40px)}}
+/* lamps: hot core, bloom, a cone down to the ground, a pool where it lands; sway on the wire, flicker */
+.lamp{position:absolute;display:block;width:0;height:0;opacity:0;transition:opacity 1.2s;transform-origin:0 -10px;animation:lampsway 3s ease-in-out infinite}
+.lamp .core{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fff6dc;box-shadow:0 0 3px 1px #ffe2a0}
+.lamp .bloom{position:absolute;left:calc(-26px * var(--k));top:calc(-26px * var(--k));width:calc(52px * var(--k));height:calc(52px * var(--k));border-radius:50%;background:radial-gradient(rgba(255,226,160,.9),rgba(255,180,90,.35) 30%,rgba(255,150,60,.08) 60%,transparent 72%);mix-blend-mode:screen;animation:flicker 2.3s steps(6) infinite}
+.lamp .cone{position:absolute;left:calc(-30px * var(--k));top:0;width:calc(60px * var(--k));height:var(--drop);background:linear-gradient(rgba(255,214,150,.32),rgba(255,190,110,.08));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);mix-blend-mode:screen;filter:blur(2px)}
+.pool{position:absolute;display:block;opacity:0;transition:opacity 1.2s;border-radius:50%;background:radial-gradient(ellipse,rgba(255,200,120,.5),rgba(255,170,90,.18) 55%,transparent 72%);mix-blend-mode:screen;animation:flicker 2.3s steps(6) infinite}
+@keyframes lampsway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes flicker{0%,100%{opacity:1}30%{opacity:.88}55%{opacity:.97}70%{opacity:.82}85%{opacity:1}}
+.t-night .lamp,.t-night .pool{opacity:1}
+.t-gold .lamp{opacity:.55}.t-gold .pool{opacity:.35}
+.t-dawn .lamp{opacity:.4}.t-dawn .pool{opacity:.25}
+/* night air: a cool haze that thickens toward the water */
+.t-night .L-fx::before{content:"";position:absolute;left:0;right:0;top:calc(var(--water) - 420px);height:460px;background:linear-gradient(transparent,rgba(120,140,210,.16));pointer-events:none}
 /* living camp */
 .L-people{pointer-events:none}
 .spr{position:absolute;display:block;background-repeat:no-repeat;image-rendering:pixelated;animation:frames var(--d,.6s) steps(4) infinite}
@@ -218,8 +247,8 @@ body.flying .tod{opacity:0;pointer-events:none}
 @keyframes turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
 .bagswing{transform-origin:50% 0;animation:bag 1.2s ease-in-out infinite}
 @keyframes bag{0%,100%{transform:rotate(0)}12%{transform:rotate(-14deg)}40%{transform:rotate(6deg)}70%{transform:rotate(-3deg)}}
-.leaves{position:absolute;display:block;background-size:auto 100%;background-repeat:no-repeat;image-rendering:pixelated;animation:leaf 1.6s steps(8) infinite;opacity:.9}
-@keyframes leaf{from{background-position-x:0}to{background-position-x:-1840px}}
+.leaves{position:absolute;display:block;background-size:800% 100%;background-repeat:no-repeat;image-rendering:pixelated;animation:leaf 1.9s steps(8) infinite;opacity:.85;pointer-events:none}
+@keyframes leaf{from{background-position-x:0%}to{background-position-x:114.2857%}}
 .ph-banana_shrine,.pc-banana_shrine{transform-origin:50% 100%;animation:banana 4.5s ease-in-out infinite}
 @keyframes banana{0%,100%{transform:skewX(0)}50%{transform:skewX(-2.5deg)}}
 .t-night .day{display:none}
@@ -231,7 +260,7 @@ body.flying .tod{opacity:0;pointer-events:none}
 /* tap areas and place names */
 .hit{position:absolute;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;border-radius:12px}
 .hit:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.tag2{position:absolute;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;text-align:left;transform:translateY(-50%)}
+.tag2{position:absolute;border:0;background:none;padding:6px 0;pointer-events:auto;cursor:pointer;text-align:left;transform:translateY(-50%);min-height:44px}
 .tag2.r{text-align:right}
 .tag2>span{display:block;position:relative;white-space:nowrap}
 .tag2 .th{font-family:'Mitr',sans-serif;font-weight:400;font-size:24px;line-height:1.1;color:#FFFBF3;text-shadow:0 2px 10px rgba(20,16,60,.75),0 0 2px rgba(20,16,60,.8);padding:2px 10px 0}
