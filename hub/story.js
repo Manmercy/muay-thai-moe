@@ -69,8 +69,8 @@ const SIDE = [
 let root, mode = 'map';
 function build() {
   root = document.createElement('section'); root.id = 'book'; root.setAttribute('role', 'dialog');
-  root.innerHTML = `<div class="ph-bar"><span style="width:44px"></span><div class="ph-title"></div><button class="ph-home" aria-label="กลับหน้าค่าย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button></div><div class="bk-body"></div><div class="bk-card"></div>`;
-  document.body.appendChild(root); root.querySelector('.ph-home').onclick = close;
+  root.innerHTML = `<div class="ph-bar"><button class="ph-back" aria-label="ย้อนกลับ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ph-home" aria-label="กลับหน้าค่าย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>หน้าค่าย</span></button><div class="ph-title"></div></div><div class="bk-body"></div><div class="bk-card"></div>`;
+  document.body.appendChild(root); root.querySelector('.ph-home').onclick = close; root.querySelector('.ph-back').onclick = () => { const c = root.querySelector('.bk-card'); if (c.classList.contains('on')) c.classList.remove('on'); else close(); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on')) { const c = root.querySelector('.bk-card'); if (c.classList.contains('on')) c.classList.remove('on'); else close(); } });
 }
 function close() { root.classList.remove('on'); document.body.classList.remove('phoneon'); }

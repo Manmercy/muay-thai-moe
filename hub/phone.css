@@ -7,9 +7,11 @@ body.phoneon header,body.phoneon .side,body.phoneon .sys,body.phoneon #kru,body.
 #phone.on{transform:none;box-shadow:0 0 0 100vmax rgba(10,12,40,.55)}
 #phone button{font-family:inherit;color:inherit;cursor:pointer}
 .ph-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 10px 8px;background:var(--cream);border-bottom:1px solid rgba(31,35,64,.1)}
-.ph-bar>button{width:44px;height:44px;border-radius:999px;border:0;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--ink)}
-#phone:not(.deep) .ph-back{visibility:hidden}
-.ph-title{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:500}
+.ph-bar>button{flex:0 0 auto;width:44px;height:44px;border-radius:999px;border:0;background:var(--cream);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:'Mitr',sans-serif;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink),0 3px 0 1.5px var(--ink)}
+.ph-bar{padding-left:12px!important}
+.ph-bar>.ph-home{width:auto;padding:0 14px 0 12px;gap:6px;font-size:14px}
+.ph-title{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:17px;font-weight:500;padding-right:4px}
+.ph-title .ph-t2{align-items:flex-end}.ph-title .ph-who{font-size:14px}
 .ph-t2{display:flex;flex-direction:column;align-items:center;line-height:1.2}.ph-t2 small,.ph-who small{font-size:10px;color:var(--ink2);font-weight:400}
 .ph-who{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 6px;text-align:left;font-size:15px}
 .ph-who img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
