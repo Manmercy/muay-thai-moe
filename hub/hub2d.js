@@ -49,6 +49,9 @@ const TREES = { // the tree kit: trunk + canopy (sizes and offsets from Codex's 
 let P = [], SPOTS = [], LAMPS = [], OPEN_AT = [], LAMPS_X = [];
 const CARS = { songthaew: 'รถสองแถว', minibus: 'รถตู้', tourbus: 'รถบัสค่าย', limo: 'ลีมูซีน', goldvan: 'รถตู้สีทอง', rotdaeng: 'รถแดงเชียงใหม่', pinkvan: 'รถตู้ชมพูพาสเทล', bluevan: 'รถตู้น้ำเงินทะเล', tuktuk: 'รถตุ๊กตุ๊กส้ม', yellowthaew: 'รถสองแถวเหลือง', citycar: 'รถเก๋ง E20', pickup: 'กระบะแคปดีเซล', vipvan: 'รถตู้ดีเซลวีไอพี', evsuv: 'รถยนต์ไฟฟ้า SUV', evvan: 'รถตู้ไฟฟ้า' };
 function carOf() { const qc = new URLSearchParams(location.search).get('car'); if (qc) return qc === 'none' ? '' : qc; const d = (G.decor || {}).vehicle; if (d && d !== 'none' && CARS[d]) return d; const v = (G.fac || {}).van || 0; return v >= 2 ? 'minibus' : v >= 1 ? 'songthaew' : ''; }
+// where the camp grows: [facility, x, ground y, width]  — a staked-out plot until it is built
+const PLOTS = [['recovery', 150, 912, 92], ['kitchen', 250, 912, 92], ['clinic', 60, 1372, 92], ['video', 236, 1372, 96]];
+const FX = { recovery: ['ห้องฟื้นฟู · อ่างน้ำแข็ง', 'ฟื้นความล้า +5/สัปดาห์ ต่อระดับ'], kitchen: ['ครัวโภชนาการ', 'ฟื้นความล้าเพิ่ม · นักมวยอิ่มท้อง'], clinic: ['คลินิกกายภาพ', 'หายเจ็บเร็วขึ้น'], video: ['ห้องดูเทปวิเคราะห์', 'ความพร้อมก่อนไฟต์ดีขึ้น'] };
 function plan() {
   const lv = campLv(), F = G.fac || {};
   const gym = ['gym_1', 'gym_2', 'gym_3'][lv - 1], GS = { gym_1: [200, 185], gym_2: [205, 193], gym_3: [230, 235] }[gym];
@@ -90,25 +93,27 @@ function plan() {
   const car = carOf(); P.car = car;
   if (car) { const W0 = { songthaew: 193, minibus: 214, tourbus: 196, pickup: 228, tuktuk: 162 }[car] || 200, w = Math.min(86, W0 * .5), h = w * 105 / W0; P.push(['../../a/camp/car_' + car, 344 - w, 1050 - h, w, h, 'camp']); LAMPS_X.push([348, 1050 - h * .5, 1050, .7]); }
   else P.push(['?van|ที่จอดรถ', 280, 1012, 74, 36, 'camp']);
-  P.trees = [['big', 322, 566], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 150, 856], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
-  P.plants = [['bush_1', 236, 846, 48, 36], ['bush_3', 120, 920, 52, 38], ['bush_2', 300, 1300, 60, 30], ['bush_1', 60, 1270, 48, 36], ['bush_3', 330, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
+  P.plots = PLOTS.map(([k, x, gy, w]) => { const lv = (G.fac || {})[k] || 0; const h = Math.round(w * 90 / 130); return { k, x, gy, w, h, lv }; });
+  P.plots.forEach(o => { if (o.lv) P.push(['../../a/camp/fac_' + o.k, o.x, o.gy - o.h, o.w, o.h, 'camp']); });
+  P.trees = [['big', 322, 566], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 34, 930], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
+  P.plants = [['bush_3', 120, 920, 52, 38], ['bush_3', 330, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
   // in front of everything, blurred, moving faster than the scene
   P.front = [['fg_leaves_l', -70, 560, 170, 255], ['banana_clump', 330, 700, 120, 128], ['fg_leaves_r', 300, 1010, 160, 233], ['fg_leaves_l', -80, 1180, 180, 270], ['banana_clump', -50, 1450, 140, 150], ['fg_leaves_r', 310, 1470, 170, 248]];
   const L = VIS_L, R = VIS_R;
   SPOTS = [ // [spot, hit x,y,w,h, label edge y, side, Thai, English]
-    ['shrine', 196, 62, 150, 188, 150, 'r', 'วัดบนเขา', 'MERIT'],
-    ['gym', 12, base.gym - GS[1], GS[0], GS[1], base.gym - GS[1] + 30, 'l', 'ยิมศิริชัย', 'TRAINING'],
-    ['ring', 302 - RS[0] / 2, base.ring - RS[1], RS[0], RS[1], base.ring - RS[1] * .35, 'r', 'เวทีมวย', 'FIGHTS'],
-    ['trophy', 10, 612, 100, 101, 636, 'l', 'ห้องถ้วยรางวัล', 'TROPHY ROOM'],
-    ['yard', 128, 650, 140, 70, 664, 'r', 'ลานกิจกรรม', 'CAMP ACTIVITY'],
-    ['pets', 184, 716, 72, 52, 0, '', 'มุมสัตว์เลี้ยง', 'PETS'],
-    ['office', 10, base.low - 113, 110, 113, base.low - 62, 'l', 'สำนักงาน', 'MANAGE CAMP'],
-    ['dorm', 278 - BS[0] / 2, base.low - BS[1], BS[0], BS[1], base.low - 62, 'r', 'บ้านพักนักมวย', 'FIGHTERS'],
-    ['fans', 44, 1066, 170, 61, 1058, 'l', 'กำแพงแฟนค่าย', 'FAN WALL'],
+    ['shrine', 196, 62, 150, 188, 150, 'r', 'ทำบุญ', 'MERIT'],
+    ['gym', 12, base.gym - GS[1], GS[0], GS[1], base.gym - GS[1] + 30, 'l', 'ฝึกซ้อม', 'TRAINING'],
+    ['ring', 302 - RS[0] / 2, base.ring - RS[1], RS[0], RS[1], base.ring - RS[1] * .35, 'r', 'หาไฟต์', 'FIGHTS'],
+    ['trophy', 10, 612, 100, 101, 636, 'l', 'ถ้วยรางวัล', 'TROPHIES'],
+    ['yard', 128, 650, 140, 70, 664, 'r', 'กิจกรรมค่าย', 'ACTIVITY'],
+    ['pets', 184, 716, 72, 52, 0, '', 'สัตว์เลี้ยง', 'PETS'],
+    ['office', 10, base.low - 113, 110, 113, base.low - 62, 'l', 'จัดการค่าย', 'MANAGE CAMP'],
+    ['dorm', 278 - BS[0] / 2, base.low - BS[1], BS[0], BS[1], base.low - 62, 'r', 'นักมวยของค่าย', 'FIGHTERS'],
+    ['fans', 44, 1066, 170, 61, 1058, 'l', 'แฟนคลับ', 'FANS'],
     ['van', 262, 990, 110, 64, 1000, 'r', 'รถค่าย', 'CAMP VAN'],
-    ['board', 284, 1066, 90, 64, 1094, 'r', 'ป้ายประกาศ', 'VILLAGE NEWS'],
-    ['market', 46, 1164, 142, 82, 1166, 'l', 'ตลาดนัด', 'SHOP · GIFTS'],
-    ['cafe', 40, 1386, 170, 163, 1400, 'l', 'คาเฟ่มะลิ', 'DATES'],
+    ['board', 284, 1066, 90, 64, 1094, 'r', 'ข่าวตำบล', 'NEWS'],
+    ['market', 46, 1164, 142, 82, 1166, 'l', 'ซื้อของ', 'SHOP · GIFTS'],
+    ['cafe', 40, 1386, 170, 163, 1400, 'l', 'คาเฟ่มะลิ', 'CAFE'],
     ['ghost', 226, 1392, 130, 146, 1404, 'r', 'ศาลนางตานี', 'SPIRIT SHRINE'],
   ];
   // night lights, as a rural camp has them: bare bulbs hanging under the eaves, lamp posts, string lights.
@@ -131,7 +136,7 @@ const OPEN = {
 };
 const BULBS = [];
 const PUDDLES = [[150, 720, 60, 12], [90, 862, 46, 10], [196, 1060, 70, 14], [170, 1200, 56, 11], [214, 1320, 80, 15], [140, 1460, 50, 10]];
-const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine', 'yard', 'ghost']);
+const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine', 'yard', 'ghost', 'cafe']);
 
 /* ---------- build ---------- */
 const world = $('#world'), sizer = $('#sizer'), sc = $('#scroller');
@@ -220,6 +225,34 @@ function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, tu
   layers.people.appendChild(w); return w;
 }
 function pet(file, x, y, w, cls) { const i = new Image(); i.src = A2 + file + '.webp'; i.className = 'pc petbob ' + (cls || ''); Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px' }); layers.people.appendChild(i); return i; }
+function toast(msg) { let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => t.classList.remove('on'), 2600); }
+function buildPlots() {
+  const qa = new URLSearchParams(location.search).get('built'); // test: ?built=recovery,video
+  P.plots.forEach(o => {
+    const built = o.lv || (qa && qa.split(',').includes(o.k));
+    if (!built) { const d = document.createElement('i'); d.className = 'plot'; Object.assign(d.style, { left: o.x + 'px', top: (o.gy - 26) + 'px', width: o.w + 'px', height: '26px' }); d.innerHTML = '<b>ที่ว่าง</b>'; layers.camp.appendChild(d); }
+    else if (!o.lv) place('../../a/camp/fac_' + o.k, o.x, o.gy - o.h, o.w, o.h, 'camp');
+    const b = document.createElement('button'); b.className = 'hit'; b.setAttribute('aria-label', FX[o.k][0]); Object.assign(b.style, { left: o.x + 'px', top: (o.gy - (built ? o.h : 40)) + 'px', width: o.w + 'px', height: (built ? o.h : 40) + 'px' });
+    b.onclick = () => toast(built ? `<b>${FX[o.k][0]} Lv.${o.lv || 1}</b>${FX[o.k][1]}` : `<b>พื้นที่ว่าง</b>สร้าง${FX[o.k][0]}ได้ที่ จัดการค่าย`);
+    layers.tags.prepend(b);
+  });
+}
+/* the heroines live in the camp: by day they train, at night they hang out somewhere. Tap one → chat or ask her out. */
+const HER = new Set(['kati', 'mali', 'rin', 'ploy', 'fah', 'pailin', 'baiyok', 'petchara']);
+const HANG = [[78, 1478, 'คาเฟ่'], [204, 1200, 'ตลาด'], [252, 760, 'บ้านพัก'], [300, 1480, 'ริมน้ำ'], [326, 548, 'เวที']];
+let HSEL = null;
+function herTap(f, el) {
+  let pop = document.getElementById('hpop'); if (!pop) { pop = document.createElement('div'); pop.id = 'hpop'; document.body.appendChild(pop); document.addEventListener('pointerdown', e => { if (!pop.contains(e.target) && !e.target.closest('.herhit')) pop.classList.remove('on'); }); sc.addEventListener('scroll', () => pop.classList.remove('on'), { passive: true }); }
+  HSEL = f; const lover = (G.lovers || []).includes(f.id) || G.romance === f.id; const b = Math.max(0, Math.min(5, Math.round((f.bond || 0) / 20)));
+  pop.innerHTML = `<div class="hp-h"><span class="hp-n">${f.name}</span><span class="hp-b">${'♥'.repeat(b)}<i>${'♥'.repeat(5 - b)}</i></span>${lover ? '<span class="hp-l">คนรัก</span>' : ''}</div><div class="hp-a"><button data-k="chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>แชท</button><button data-k="date" class="pri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>ชวนไปเที่ยว</button></div>`;
+  const r = el.getBoundingClientRect(); const x = Math.max(110, Math.min(innerWidth - 110, r.left + r.width / 2)); const below = r.top < 200;
+  Object.assign(pop.style, { left: x + 'px', top: (below ? r.bottom + 8 : r.top - 8) + 'px' }); pop.classList.toggle('below', below); pop.classList.add('on');
+  pop.querySelectorAll('button').forEach(bt => bt.onclick = () => { pop.classList.remove('on'); const q = bt.getBoundingClientRect(); open(bt.dataset.k, q.left + q.width / 2, q.top + q.height / 2); });
+}
+function herMark(f, x, y, size, cls) { // a tap target with her name, in the tag layer so buildings never cover her
+  const b = document.createElement('button'); b.className = 'herhit ' + cls; b.setAttribute('aria-label', f.name); Object.assign(b.style, { left: (x - 4) + 'px', top: (y - 14) + 'px', width: (size + 8) + 'px', height: (size + 14) + 'px' });
+  b.innerHTML = `<span>${f.name}${(G.lovers || []).includes(f.id) || G.romance === f.id ? ' ♥' : ''}</span>`; b.onclick = e => { e.stopPropagation(); herTap(f, b); }; layers.tags.appendChild(b);
+}
 function buildLife() {
   layers.people = document.createElement('div'); layers.people.className = 'L L-people'; layers.canopy.before(layers.people);
   const A = 64, C = 44; // frame sizes: adult, child (see SCALE)
@@ -227,15 +260,17 @@ function buildLife() {
   const beam = new Image(); beam.src = A2 + 'camp/beam.webp'; beam.className = 'pc'; Object.assign(beam.style, { left: '142px', top: '612px', width: '100px', height: '85px' }); layers.people.appendChild(beam);
   for (let j = 0; j < nb; j++) { const bag = new Image(); bag.src = A2 + 'camp/bag_' + (((G.decor || {}).bags) || 'red') + '.webp'; bag.onerror = () => { bag.src = A2 + 'camp/bag_red.webp'; }; bag.className = 'pc bagswing'; Object.assign(bag.style, { left: (184 + (j - (nb - 1) / 2) * 22) + 'px', top: '624px', width: '15px', height: '45px', animationDelay: (j * .4) + 's', animationDuration: j ? '2.4s' : '1.2s' }); layers.people.appendChild(bag); }
   const PRE = { balanced: 'cycle', punch: 'bag', kick: 'bag', knee: 'bag', elbow: 'bag', defense: 'ring', cond: 'run', prep: 'ring', rest: 'bench' };
-  const R = roster(); const spots = { bag: [[200, 642], [140, 646]], ring: [[262, 488], [306, 494]], run: [[60, 880, 320]], bench: [[236, 790], [270, 792]] }; const used = {};
+  let nh = 0; const R = roster(); const spots = { bag: [[200, 642], [140, 646]], ring: [[262, 488], [306, 494]], run: [[60, 880, 320]], bench: [[236, 790], [270, 792]] }; const used = {};
   R.slice(0, 6).forEach((f, i) => {
-    const sh = ['kati', 'mali', 'rin', 'ploy', 'fah'].includes(f.id) ? f.id : 'npc' + (1 + i % 14);
-    let act = f.injury ? 'bench' : PRE[(f.plan || {}).preset] || 'ring'; if (act === 'cycle') act = ['bag', 'ring', 'run'][i % 3];
+    const her = HER.has(f.id), sh = her ? f.id : 'npc' + (1 + i % 14);
+    let act = f.injury ? 'bench' : PRE[(f.plan || {}).preset] || 'ring'; if (act === 'cycle') act = ['bag', 'ring', 'run'][i % 3]; if (her && act === 'run') act = 'bag';
     const k = used[act] = (used[act] || 0); used[act]++; const list = spots[act] || spots.ring, sp = list[k % list.length];
-    if (act === 'run') walker(sh, sp[0], sp[2], sp[1], A, 15 + i * 2, 'fighter');
-    else if (act === 'bag') sprite(sh, sp[0], sp[1], A, ['punch', 'knee', 'punch', 'guard'], { flip: !k, cls: 'fighter', fps: 7 });
-    else if (act === 'bench') sprite(sh, sp[0], sp[1], A - 6, ['idle'], { cls: 'fighter' });
-    else sprite(sh, sp[0], sp[1], A - 4, ['guard', 'knee', 'punch', 'guard'], { cls: 'fighter', every: 1500, flip: k % 2 === 1 });
+    if (act === 'run') walker(sh, sp[0], sp[2], sp[1], A, 15 + i * 2, 'fighter day');
+    else if (act === 'bag') sprite(sh, sp[0], sp[1], A, ['punch', 'knee', 'punch', 'guard'], { flip: !k, cls: 'fighter day', fps: 7 });
+    else if (act === 'bench') sprite(sh, sp[0], sp[1], A - 6, ['idle'], { cls: 'fighter day' });
+    else sprite(sh, sp[0], sp[1], A - 4, ['guard', 'knee', 'punch', 'guard'], { cls: 'fighter day', every: 1500, flip: k % 2 === 1 });
+    if (her) { if (act !== 'run') herMark(f, sp[0], sp[1], A, 'day');
+      const hg = HANG[nh++ % HANG.length]; sprite(sh, hg[0], hg[1], A - 4, ['idle', 'idle', 'win', 'idle'], { cls: 'nite', every: 2600, flip: nh % 2 === 0 }); herMark(f, hg[0], hg[1], A - 4, 'nite'); }
   });
   sprite('coach_daeng', 244, 640, A, ['guard', 'punch', 'guard', 'idle'], { every: 1100, flip: true, cls: 'day' });
   const stu = Math.min(8, Math.max(3, Math.round((G.stu || 4) * .6)));
@@ -245,7 +280,7 @@ function buildLife() {
   walker('npc9', 120, 300, 1300, A - 6, 22, 'day');
   sprite('npc6', 96, 1220, A - 8, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
   sprite('npc11', 262, 1214, A - 8, ['idle'], { cls: 'day', flip: true });
-  sprite('npc4', 120, 1500, A - 8, ['idle'], { cls: '' }); // someone on the pier, day and night
+  sprite('npc4', 190, 1490, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
   pet('pet_dog', 176, 1036, 28, 'dog wander'); pet('pet_rooster', 246, 742, 20, 'day peck'); pet('pet_rooster', 270, 756, 18, 'day peck');
   (G.pets || []).slice(0, 2).forEach((pp, i) => { const id = typeof pp === 'string' ? pp : (pp && pp.id); if (id) pet('pet_' + id, 200 + i * 24, 720, 24); });
   // birds over the hills by day
@@ -348,6 +383,8 @@ const PAGE = {
   cards: () => ({ t: 'การ์ดซัพพอร์ต', e: 'SUPPORT CARDS', sub: '', body: stub('ในเกมจริงคือหน้าการ์ดซัพพอร์ต') }),
   van: () => { const c = P.car, v = (G.fac || {}).van || 0;
     return { t: 'รถค่าย', e: 'CAMP VAN', sub: c ? CARS[c] + ' · ระดับรถ ' + v : 'ยังไม่มีรถประจำค่าย', body: c ? row('รถที่ใช้อยู่', CARS[c], '<b class="ok">พร้อมวิ่ง</b>') + row('นักเรียนสนใจค่ายเพิ่ม', 'รถรับส่งช่วยดึงนักเรียน', '<b>+' + v * 4 + '</b>') + row('ไปต่อยต่างจังหวัด', 'ไฟต์ไกลเหนื่อยน้อยลง', '') + stub('ในเกมจริง: เปลี่ยนรถ · อัปเกรด · ออกทริป') : empty('ซื้อรถในเมนูจัดการค่าย') }; },
+  chat: () => { const f = HSEL || roster()[0]; return { t: f.name, e: 'CHAT', sub: `ความไว้ใจ ${Math.round(f.trust || 0)} · สนิท ${Math.round(f.bond || 0)}`, body: stub(`เปิดห้องแชทกับ${f.name} (เหมือนแชทในเกมเดิม)`) }; },
+  date: () => { const f = HSEL || roster()[0]; return { t: 'ชวน' + f.name + 'ไปเที่ยว', e: 'DATE', sub: 'เลือกที่ไป', body: row('คาเฟ่มะลิ', 'นั่งชิลริมน้ำ', '') + row('ตลาดนัด', 'เดินเล่น ซื้อขนม', '') + row('วัดบนเขา', 'ไหว้พระ ดูวิว', '') + row('ริมน้ำ', 'ลอยกระทง · ดูดาว', '') + stub('ในเกมจริงคือระบบเดตเดิม') }; },
   boat: () => ({ t: 'ท่าเรือ', e: 'COMING SOON', sub: 'ล็อกไว้', body: empty('ฟีเจอร์ในอนาคต') }),
   checkin: () => ({ t: 'เช็กอินรายวัน', e: 'DAILY CHECK-IN', sub: 'มาทุกวันรับของ', body: stub('ในเกมจริงคือระบบรางวัลรายวันที่มีอยู่แล้ว') }),
   mail: () => ({ t: 'จดหมาย', e: 'MAIL', sub: `${(G.mail || []).filter(m => !m.done).length} ฉบับยังไม่ได้อ่าน`, body: (G.mail || []).slice(-8).reverse().map(m => row(m.title || m.t || m.from || 'จดหมาย', m.body ? String(m.body).slice(0, 60) : '', m.done ? '' : '<b class="warn">ใหม่</b>')).join('') || empty('ยังไม่มีจดหมาย') }),
@@ -403,7 +440,7 @@ applyTime(); setInterval(applyTime, 60000);
 /* ---------- go ---------- */
 fit(); drawStars();
 readSave().then(() => {
-  buildScene(); buildSpots(); buildLife(); hud(); applyTime();
+  buildScene(); buildSpots(); buildPlots(); buildLife(); hud(); applyTime();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
   const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 330;
   sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);
