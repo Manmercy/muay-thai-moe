@@ -281,6 +281,7 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   const lg=document.querySelector(".flog");if(lg)lg.scrollTop=lg.scrollHeight;
   mountCanvases();if(typeof campCardMount==="function")campCardMount();if(typeof mountQSprites==="function")mountQSprites();pxBars();spotPaint();cashJuice();vnType();winJuice();
   if(typeof newsSync==="function")newsSync();
+  if(typeof ui2Decorate==="function")ui2Decorate(); /* v1.92 new look (src/ui2.js), off unless #newui */
 }
 // v1.12.1 spotlight intro: dim the screen and teach one part of it at a time
 /* v1.91.322 (Man: new players met a 9-step tour all at once) — the first-day tour is three steps; older saves only; new camps get the guided weeks in gtour.js */
