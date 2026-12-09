@@ -6229,9 +6229,11 @@ function spriteTint(sp,hue){const key=sp+"|h"+hue;if(TINTS[key])return TINTS[key
   TINTS[key]=c;return c;}
 function drawFrame(ctx,sheet,row,col,cx,footY,h,flip,alpha){
   if(!sheet||(sheet.complete===false)||(!sheet.width&&!sheet.naturalWidth))return;
-  const sc=h/CELL,wide=sheet._cw?sheet._cw>CELL:(sheet.naturalWidth||sheet.width)===1536,cw=wide?384:CELL,ch=wide?192:CELL,fy=wide?184:CELL*.94; /* v1.91.62: wide 384×192 cells (foot at 184) for specials whose dashes/trails don't fit a 128 cell */
+  const sc=h/CELL,W=sheet.naturalWidth||sheet.width,wide=sheet._cw?sheet._cw>CELL:(W===1536||W===3072),cw=wide?384:CELL,ch=wide?192:CELL,fy=wide?184:CELL*.94,k=sheetK(sheet,wide); /* v1.91.62: wide 384×192 cells (foot at 184) for specials whose dashes/trails don't fit a 128 cell */
   ctx.save();ctx.globalAlpha=alpha??1;ctx.translate(cx,footY);if(flip)ctx.scale(-1,1);
-  ctx.drawImage(sheet,col*cw,row*ch,cw,ch,-cw*sc/2,-fy*sc,cw*sc,ch*sc);ctx.restore();}
+  ctx.drawImage(sheet,col*cw*k,row*ch*k,cw*k,ch*k,-cw*sc/2,-fy*sc,cw*sc,ch*sc);ctx.restore();}
+/* v1.91.41x: a sheet may come at 2x (1024x1536; wide 3072x768) so sprites stay sharp on phones; cells and feet scale with it, game code still thinks in 128 */
+function sheetK(sheet,wide){if(sheet._k)return sheet._k;const W=sheet.naturalWidth||sheet.width;return W>=(wide?3072:1024)?2:1;}
 
 // ---------- RADAR (Nen-style hexagon) ----------
 const RADAR_AX=[["Punch",a=>(a.punch*2+a.power)/3],["Kick",a=>(a.kick*2+a.foot)/3],["Knee-Elbow",a=>(a.knee+a.elbow+a.clinch)/3],
@@ -6984,9 +6986,9 @@ function bolt(x,x0,y0,x1,y1,seg,amp){x.beginPath();x.moveTo(x0,y0);for(let i=1;i
 /* the drawn sheet that fits a move: a guard move → the dodge sheet; otherwise the sheet for that weapon. None → the plain row + code effects */
 /* one sprite frame as a flat colour silhouette (glow outline, afterimages) — cached per sheet/frame/colour */
 const SIL=new WeakMap();
-function silFrame(sheet,row,col,color){if(!sheet||!(sheet.width||sheet.naturalWidth))return null;let m=SIL.get(sheet);if(!m){m={};SIL.set(sheet,m);}const k=row+"_"+col+color;if(m[k])return m[k];
-  const wide=(sheet._cw||sheet.naturalWidth||sheet.width)>=1536||sheet._cw>CELL,cw=wide?384:CELL,ch=wide?192:CELL;
-  const c=document.createElement("canvas");c.width=cw;c.height=ch;c._cw=cw;const x=c.getContext("2d");x.drawImage(sheet,col*cw,row*ch,cw,ch,0,0,cw,ch);x.globalCompositeOperation="source-in";x.fillStyle=color;x.fillRect(0,0,cw,ch);return m[k]=c;}
+function silFrame(sheet,row,col,color){if(!sheet||!(sheet.width||sheet.naturalWidth))return null;let m=SIL.get(sheet);if(!m){m={};SIL.set(sheet,m);}const key=row+"_"+col+color;if(m[key])return m[key];
+  const W=sheet.naturalWidth||sheet.width,wide=sheet._cw?sheet._cw>CELL:(W===1536||W===3072),cw=wide?384:CELL,ch=wide?192:CELL,k=sheetK(sheet,wide);
+  const c=document.createElement("canvas");c.width=cw*k;c.height=ch*k;c._cw=cw;c._k=k;const x=c.getContext("2d");x.drawImage(sheet,col*cw*k,row*ch*k,cw*k,ch*k,0,0,cw*k,ch*k);x.globalCompositeOperation="source-in";x.fillStyle=color;x.fillRect(0,0,cw*k,ch*k);return m[key]=c;}
 /* v1.90: a fighter may carry her own move list (f.spl — the province champions' moves, code effects only) */
 const SP_PER_RD=2,SP_BONUS=.14;
 const spList=f=>f?(SPECIALS[f.id]||spExtra(f)||f.spl||null):null;
@@ -8171,7 +8173,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.411";
+const VERSION="1.91.412";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10984,8 +10986,8 @@ function staPop(d){if(!d||typeof document==="undefined")return;const m=document.
 /* v1.91.83: sprite-only fighters (quest foes, Naka League, prodigies) have no cut-in portrait — show the shouting frame of their sheet instead */
 /* v1.91.94 (Man): the skill cut-in shows the painted portrait whenever one exists (the Naga team, Ladda, the regional champions showed a blown-up sprite) — face framed from the scene-portrait measurements */
 /* v1.91.318 (Man): quest/event foes that have a painted portrait (the helmet gang, the Christmas Santa gang, Ai Tum and Ai Tuy, Nang Tani, Petchara) show it in the skill cut-in instead of a blown-up pixel sprite — sprite name → portrait, face framed from the portrait's measurements */
-const CUT_PORT={rg_jinlong2:"npc_hialong_angry",rg_chaytrae2:"npc_suea_angry",rg_russian2:"npc_boris",baiyok:"npc_baiyok_black_angry",baiyok_white:"npc_baiyok_white_angry",gang4:"npc_gang_goldblack",gang5:"npc_gang_boss",gangsilver:"npc_gang_silver",petchara:"npc_petchara",tani:"npc_tani_angry"};
-const CUT_FIT={"npc_gang1_xmas":[1.692,-0.796,0.495],"npc_gang2_xmas":[1.692,-0.803,0.493],"npc_gang3_xmas":[1.692,-0.8,0.528],"npc_gang4_xmas":[1.692,-0.796,0.476],"npc_gang5_xmas":[1.692,-0.798,0.467],"npc_gangsilver_xmas":[1.692,-0.801,0.494],"npc_thief":[1.158,-0.212,0.3],"npc_thief2":[1.467,-0.578,0.4],"npc_thief_xmas":[1.375,-0.408,0.31],"npc_thief2_xmas":[1.467,-0.512,0.36],"npc_tani_angry":[2.468,-1.552,0.478],"npc_tani_xmas":[1.692,-0.798,0.466]};
+const CUT_PORT={rg_jinlong2:"npc_hialong_angry",rg_chaytrae2:"npc_suea_angry",rg_russian2:"npc_boris",baiyok:"npc_baiyok_black_angry",baiyok_white:"npc_baiyok_white_angry",gang4:"npc_gang_goldblack",gang5:"npc_gang_boss",gangsilver:"npc_gang_silver",petchara:"npc_petchara",tani:"npc_tani_angry",morphi:"npc_morphi_confident",gang1:"npc_gang2"}; /* v1.91.41x: the red helmets (gang1, gang2) use Man's red-helmet street fighter (a/npc_gang2.webp), the black-red helmet (gang3) is cut from his flame-riders crew art (a/npc_gang3.webp), Mor Phi his confident portrait */
+const CUT_FIT={"npc_gang1_xmas":[1.692,-0.796,0.495],"npc_gang2_xmas":[1.692,-0.803,0.493],"npc_gang3_xmas":[1.692,-0.8,0.528],"npc_gang4_xmas":[1.692,-0.796,0.476],"npc_gang5_xmas":[1.692,-0.798,0.467],"npc_gangsilver_xmas":[1.692,-0.801,0.494],"npc_thief":[1.158,-0.212,0.3],"npc_thief2":[1.467,-0.578,0.4],"npc_thief_xmas":[1.375,-0.408,0.31],"npc_thief2_xmas":[1.467,-0.512,0.36],"npc_tani_angry":[2.468,-1.552,0.478],"npc_tani_xmas":[1.692,-0.798,0.466],"npc_gang2":[1.375,-0.531,0.527],"npc_gang3":[0.759,0.094,0.62],"npc_morphi_confident":[1.76,-0.895,0.5]};
 function cutPortKey(f){if(!f||!f.sprite)return "";const s=String(f.sprite).replace(/_sheet$/,"");return CUT_PORT[s]||("npc_"+s);}
 function cutPicArt(id){const f=typeof G!=="undefined"&&G.F&&G.F[id];let k=f&&f.nl?(f.nl==="ladda"?"lada_fight_angry":`nl_${f.nl}_por`):`${id}_fight_angry`;
   if(typeof STANDFIT==="undefined")return "";if(!STANDFIT[k]&&!CUT_FIT[k]&&f&&f.sprite&&!f.nl){const pk=cutPortKey(f);if(STANDFIT[pk]||CUT_FIT[pk])k=pk;}
