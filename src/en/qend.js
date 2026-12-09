@@ -9,14 +9,14 @@
 /* ---- endings: [champion, final, lose, missed] ---- */
 const QEND={
  kati:{champion:[
-   {n:"nar",t:"That night Kati sets the belt in front of Grandpa Chai's photo in the storeroom, and sits there until the lights go out."},
-   {n:"kati",f:"happy",l:"casual",t:"Grandpa, the camp everyone said was about to close has a provincial champion this year."},
+   {n:"nar",t:"That night Kati hung the belt on the storeroom wall at Sirichai and sat looking at it until the lights went out."},
+   {n:"kati",f:"happy",l:"casual",t:"The camp everyone said was about to close has a provincial champion this year!"},
    {n:"nar",t:"On Saturday morning, three little girls cling to the camp fence and quietly ask if girls can train here."},
    {n:"kati",f:"happy",l:"casual",t:"We do! At this camp, you can always step over the ropes!"}],
   final:[
    {n:"nar",t:"Kati doesn't cry in the ring. She cries behind the camp while putting the gloves away."},
    {n:"kati",f:"sad",l:"casual",t:"Just one more fight… Next year I'll step into that ring again."},
-   {n:"coach",t:"Grandpa Chai lost three finals before his first belt. You've lost one."},
+   {n:"coach",t:"Plenty of champions lost three or four title fights before their first belt. You've lost one."},
    {n:"kati",f:"happy",l:"casual",t:"So I still have two losses left, right! …Just kidding. Next time I'll take it."}],
   lose:[
    {n:"nar",t:"This year Kati went out before the final. The camp was silent for two whole days."},
@@ -25,7 +25,7 @@ const QEND={
    {n:"kati",f:"happy",l:"casual",t:"Back to training! This camp has never closed because of a loss."}],
   missed:[
    {n:"nar",t:"This year our job ended before the big rounds even came."},
-   {n:"kati",f:"sad",l:"casual",t:"I rushed… too hot-headed. Grandpa used to tell me that too."},
+   {n:"kati",f:"sad",l:"casual",t:"I rushed it… too hot-headed. Everyone always warned me about that."},
    {n:"coach",t:"Good that you know it. Next year, run at the right pace."}]},
  mali:{champion:[
    {n:"nar",t:"Mali video-calls her mother in Chaiya while still in her fight gear."},
@@ -179,7 +179,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
    {n:"nar",t:"— End of Quick Mode · train another girl any time · want your own camp, several fighters, dates and a story that runs year after year? Carry on in Story Mode at Sirichai camp —"}]};}
 /* v1.91.415 (Man: "does she say goodbye to the manager? how does Umamusume end?"): the last day of the contract.
    She goes home to her camp; if your answers stayed close to her heart she asks to sign again next year instead of saying goodbye. */
-const QBYE={kati:{bye:[["nar","","The last day of the contract. Kati shoulders her old glove bag and stands at the gym gate."],["kati","happy","Grandpa's camp is waiting. I'll take everything you taught me back there."],["kati","flustered","…if you're ever near Sirichai, drop by. I'll buy you khao soi."]],
+const QBYE={kati:{bye:[["nar","","The last day of the contract. Kati shoulders her old glove bag and stands at the gym gate."],["kati","happy","Sirichai is waiting for me. I'll take everything you taught me back there."],["kati","flustered","…if you're ever near Sirichai, drop by. I'll buy you khao soi."]],
   stay:[["nar","","The last day of the contract. Kati stands at the gym gate, her bag still on the ground."],["kati","flustered","Manager, the contract ends today, right?"],["kati","happy","Then… can I sign again next year? This time I want you to take me even further!"]]},
  mali:{bye:[["nar","","At the bus station Mali hugs a big bag of snacks to take home."],["mali","happy","Back in Chaiya I'll tell Grandma about every fight~"],["mali","sad","…the sea back home is beautiful. Come down and visit when you're free."]],
   stay:[["nar","","At the bus station the last coach has left. Mali is still standing in the same spot."],["mali","flustered","The bus left. I forgot to get on… I really forgot~"],["mali","happy","Can I sign for another year? Grandma says I must never let this manager go~"]]},

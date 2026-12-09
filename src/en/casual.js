@@ -43,7 +43,7 @@ function casualSetup(G,pick){try{window.MTM_STATS&&MTM_STATS.track("quick_start"
   return G;}
 
 /* ---- scenes ---- */
-const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has written the goal in her notebook: one new manager, one year, one belt… Pleased to work with you.",kati:"Grandpa's Sirichai camp isn't dead. I'm training outside this year to prove it. Please look after me, manager!",
+const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has written the goal in her notebook: one new manager, one year, one belt… Pleased to work with you.",kati:"Sirichai, the camp I grew up in, isn't finished yet. I'm training away from it this year to prove that. Please look after me, Manager!",
  mali:"I'm from a beach camp in Chaiya. This is the farthest north I've ever been~ This year I want prize money for Grandma's treatment. Just one belt, please!",
  rin:"I put our chance of the title this year at 31%… not high. But with your help, Manager, that number should move.",
  ploy:"I grew up in the school gym where Dad teaches PE. He's timed me since I was little. This year he says he'll drive up for every fight. I want him to stop the clock on a win, just once.",
@@ -53,7 +53,7 @@ const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I'
  rin:"We're two weeks behind plan… but my 31% has gone up. Let's call it even.",
  ploy:"Halfway. Dad writes my training times in the same notebook he used when I was fifteen… don't tell him I peeked.",
  fah:"Half a year! Grandma calls about every fight. In the second half, Fah won't let her hear the word “lost” again!"};
-const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Logged: provincial title, one belt… Baiyok has no field for recording how this feels.",kati:"Just one year… Grandpa, the Manager and I did it!",
+const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Logged: provincial title, one belt… Baiyok has no field for recording how this feels.",kati:"Just one year… Manager, we really did it!",
  mali:"Mom~ Mali won the belt! Half the prize goes home, the other half buys khanom khrok for the whole camp~",
  rin:"I'm keeping this whole year's stats in one notebook. …The first page says 'Manager'.",
  ploy:"One year to make me champion. You're no ordinary manager.",
@@ -341,7 +341,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===casPick(G));
 /* v1.91.414 (Man: "goals that differ per girl", Umamusume-style): the first checkpoint is hers — about 9 in 10 runs make it */
 const qWins=(G,ko)=>qYearFights(G).filter(c=>c.res==="W"&&(ko==null||(ko?/KO/.test(c.type||""):!/KO/.test(c.type||"")))).length;
-const QG1={kati:{wk:12,t:"Win 1 fight to prove Grandpa's camp isn't finished",ok:G=>qWins(G)>=1},
+const QG1={kati:{wk:12,t:"Win 1 fight to prove a kid from a small camp can fight",ok:G=>qWins(G)>=1},
  mali:{wk:12,t:"Fight 2 bouts to pay for Grandma's treatment",ok:G=>qYearFights(G).length>=2},
  rin:{wk:14,t:"Win 1 fight on points, as calculated",ok:G=>qWins(G,false)>=1},
  ploy:{wk:14,t:"Win 1 fight so Dad gets to stop the clock",ok:G=>qWins(G)>=1},
