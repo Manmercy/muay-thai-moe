@@ -395,9 +395,11 @@ function drawRefl(t) {
 /* ---------- scale the 390 column to the screen, keep it centred ---------- */
 let K = 1;
 function fit() {
+  const keep = K ? sc.scrollTop / K : null; // stay on the same spot of the camp when the phone resizes
   const vw = innerWidth; K = vw > 700 ? Math.min(vw / W, 1.6) : vw / (VIS_R - VIS_L + 10);
   world.style.transform = `scale(${K})`; sizer.style.height = H * K + 'px'; sizer.style.width = W * K + 'px'; sizer.style.marginLeft = Math.min(0, (vw - W * K) / 2) + 'px'; if (vw - W * K > 0) sizer.style.marginLeft = 'auto';
   document.documentElement.style.setProperty('--k', K);
+  if (keep != null && keep > 0) sc.scrollTop = keep * K;
 }
 addEventListener('resize', fit);
 
@@ -560,8 +562,11 @@ fit(); drawStars();
 readSave().then(() => {
   window.HUB_G = G; window.HUB_AVATAR = 'art/player_face.webp'; { const av = $('.ava img'); if (av) av.src = 'art/player_face.webp'; const ava = $('.ava'); if (ava) { ava.style.cursor = 'pointer'; ava.onclick = () => window.Phone && Phone.open('me'); } } buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); if (RINGROPES && RINGBUSY) RINGROPES.classList.add('busy'); talkLoop(); hud(); applyTime();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
-  const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 330;
-  sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);
+  const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 290; // open on the camp: gym and ring in view, the temple is a scroll up
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  let touched = false; ['touchstart', 'wheel', 'keydown'].forEach(ev => sc.addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
+  const start = () => { if (!touched) sc.scrollTop = s0 * K; };
+  start(); requestAnimationFrame(start); setTimeout(start, 250); setTimeout(start, 900); addEventListener('load', start); frame(); setTimeout(() => document.body.classList.add('ready'), 200);
 });
 })();
 
