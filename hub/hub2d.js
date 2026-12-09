@@ -164,7 +164,7 @@ function petals(t, kind) { // a few soft pieces drifting down from the canopy on
 }
 function motes() { // by day: dust in the sun near the yard; by night: fireflies by the trees and the water
   const add = (cls, x, y, n, sp) => { for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = cls; Object.assign(e.style, { left: (x + Math.random() * sp) + 'px', top: (y + Math.random() * 90) + 'px', animationDuration: (5 + Math.random() * 5) + 's', animationDelay: -(Math.random() * 8) + 's' }); layers.lit.appendChild(e); } };
-  add('mote day', 110, 600, 10, 180); add('mote day', 40, 1140, 6, 280);
+  add('mote day', 110, 600, 6, 180); add('mote day', 40, 1140, 4, 280);
   add('ffly nite', 260, 420, 6, 120); add('ffly nite', 0, 860, 6, 140); add('ffly nite', 300, 1040, 5, 80); add('ffly nite', 20, 1420, 6, 350);
 }
 function buildScene() {
@@ -231,7 +231,7 @@ function buildSpots() {
     else if (minor) { tag.className = 'lbl minor'; tag.innerHTML = `<b>${th}</b>${n ? `<i class="n">${n}</i>` : ''}`; }
     else { tag.className = 'lbl tag2 c'; tag.innerHTML = `<span class="th">${th}${n ? `<i class="n">${n}</i>` : ''}</span><span class="en">${en}</span>`; }
     const cx = Math.max(VIS_L + 34, Math.min(VIS_R - 34, x + w / 2));
-    const cy = k === 'ring' ? y - 6 : k === 'van' ? y - 4 : k === 'pets' ? y + 6 : y + (minor ? 8 : 12); // the name always sits on the roof / top of its building
+    const cy = k === 'ring' ? y - 20 : k === 'van' ? y - 4 : k === 'pets' ? y + 30 : y + (minor ? 8 : 12); // the name always sits on the roof / top of its building
     Object.assign(tag.style, { left: cx + 'px', top: cy + 'px' });
     layers.tags.append(hit, tag); placed.push(tag);
   });
@@ -304,7 +304,7 @@ function herTapOld(f, el) {
 }
 function herMark(f, x, y, size, cls) { // a tap target with her name, in the tag layer so buildings never cover her
   const b = document.createElement('button'); b.className = 'herhit ' + cls; b.setAttribute('aria-label', f.name); Object.assign(b.style, { left: (x - 4) + 'px', top: (y - 14) + 'px', width: (size + 8) + 'px', height: (size + 14) + 'px' });
-  b.innerHTML = `<span>${f.name}${(G.lovers || []).includes(f.id) || G.romance === f.id ? ' ♥' : ''}</span>`; b.onclick = e => { e.stopPropagation(); herTap(f, b); }; layers.tags.appendChild(b);
+  b.innerHTML = `<span>${f.name}</span>`; if ((G.lovers || []).includes(f.id) || G.romance === f.id) b.classList.add('lover'); b.setAttribute('aria-label', f.name + ' — แตะเพื่อคุย'); b.onclick = e => { e.stopPropagation(); herTap(f, b); }; layers.tags.appendChild(b);
 }
 function depthSort() {
   const rb = P.ringBox; layers.camp.querySelectorAll('img').forEach(i => { if (/ring_\d\.webp$/.test(i.src)) i.dataset.z = Math.round(rb.y); if (/ring_\d_ropes\.webp$/.test(i.src)) { i.dataset.z = Math.round(rb.y + rb.h + 1); i.classList.add('ropes'); RINGROPES = i; } }); // nearer the bottom = in front: people walk behind buildings, not over their roofs
@@ -361,8 +361,8 @@ function buildLife() {
   SPK.t = { nite: sprite('tani', 236, 1420, 50, ['idle'], { cls: 'nite ghost', fps: 4, layer: layers.lit }) };
   // a sparring partner when only one fighter is on the stage
   if (layers.people.querySelectorAll('.inring').length === 1) { const rb = P.ringBox, sz = 54, e = sprite('npc7', rb.x + rb.w * .62 - sz / 2, rb.y + rb.h * rb.floor - sz, sz, ['guard', 'punch', 'guard', 'knee'], { cls: 'day inring norain', every: 1300, flip: true }); e.dataset.z = Math.round(rb.y + rb.h * rb.floor + 1); }
-  const stu = Math.min(8, Math.max(3, Math.round((G.stu || 4) * .6)));
-  for (let i = 0; i < stu; i++) { const col = i % 4, row = Math.floor(i / 4); kid(146 + col * 26 + row * 13, 696 + row * 16, { cls: 'day drill norain punchkid', fps: 3, w: 22 }); if (!SPK.s) SPK.s = { day: layers.people.lastElementChild }; }
+  const stu = Math.min(4, Math.max(2, Math.round((G.stu || 4) * .4)));
+  for (let i = 0; i < stu; i++) { const col = i % 4, row = Math.floor(i / 4); kid(150 + col * 24, 704, { cls: 'day drill norain punchkid', fps: 3, w: 22 }); if (!SPK.s) SPK.s = { day: layers.people.lastElementChild }; }
   (G.staff || []).slice(0, 2).forEach((st, i) => { const id = typeof st === 'string' ? st : (st && (st.id || st.k)); if (id) sprite('staff_' + id, 110 + i * 30, 780, A - 6, ['idle', 'guard', 'idle'], { every: 3000, cls: 'staff' }); });
   for (let i = 0; i < 4; i++) kidWalker(170, 236, 1110 + i * 80, 9 + i * 3, 'day kid');
   walker('staff_wit', 120, 300, 1300, A - 6, 22, 'day');
@@ -630,5 +630,32 @@ readSave().then(() => {
   start(); requestAnimationFrame(start); setTimeout(start, 250); setTimeout(start, 900); addEventListener('load', start); frame(); setTimeout(() => document.body.classList.add('ready'), 200);
 });
 window.hubOpen = k => open(k, innerWidth / 2, innerHeight / 2);
+{ const mb = $('#morebtn'), mp = $('#morepop'); const shut = () => { mp.classList.remove('on'); mb.setAttribute('aria-expanded', 'false'); };
+  mb.onclick = e => { e.stopPropagation(); const on = !mp.classList.contains('on'); mp.classList.toggle('on', on); mb.setAttribute('aria-expanded', on); syncTodRow(); };
+  document.addEventListener('pointerdown', e => { if (!mp.contains(e.target) && e.target !== mb && !mb.contains(e.target)) shut(); });
+  mp.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', shut));
+  const syncTodRow = () => { const t = $('#tod'); $('#todrow .todn').textContent = t.querySelector('.cap').textContent; $('#todrow .todi').innerHTML = t.querySelector('svg').outerHTML; };
+  $('#todrow').onclick = () => { $('#tod').click(); syncTodRow(); };
+  $('#tourbtn').onclick = () => { shut(); tour(true); }; }
+/* Kru's note: visible for a few seconds, then it steps aside */
+{ const k = $('#kru'); const w = setInterval(() => { if (document.body.classList.contains('nogirl')) { clearInterval(w); setTimeout(() => k.classList.add('away'), 6000); } }, 500); }
+/* first-visit tour: four steps, once per device (replay from the ••• menu) */
+function tour(force) { let seen = false; try { seen = !!localStorage.getItem('hub-tour'); } catch (_) {} if (seen && !force) return;
+  const steps = [
+    [() => document.querySelector('.lbl[data-k="gym"]'), 'แตะชื่อบนหลังคา', 'ทุกอาคารคือเมนู แตะชื่อหรือตัวอาคารเพื่อเข้าไป เช่น ฝึกซ้อม หาไฟต์ จัดการค่าย'],
+    [() => document.querySelector('.herhit.day') || document.querySelector('.herhit'), 'จุดชมพูคือตัวละคร', 'แตะเธอเพื่อคุย ใช้เวลาด้วยกัน ให้ของขวัญ หรือชวนไปเที่ยว'],
+    [() => $('#storybtn'), 'เนื้อเรื่องหลัก', 'ดูว่าบทต่อไปต้องทำอะไร แล้วกด "ไปที่…" เพื่อไปทำได้ทันที'],
+    [() => $('.ew'), 'พร้อมแล้วจบสัปดาห์', 'เลื่อนขึ้นจะเห็นวัดบนเขา เลื่อนลงจะเจอตลาด คาเฟ่ และแม่น้ำ']];
+  let i = 0; const T = document.createElement('div'); T.id = 'tour'; T.innerHTML = '<div class="hole"></div><div class="tip"><b></b><span></span><div class="row"><div class="dots">' + steps.map(() => '<i></i>').join('') + '</div><div><button class="skip">ข้าม</button><button class="nx">ถัดไป</button></div></div></div>'; document.body.appendChild(T);
+  const end = () => { T.remove(); try { localStorage.setItem('hub-tour', '1'); } catch (_) {} };
+  const show = () => { const [get, t, d] = steps[i]; const el = get(); if (!el) { i++; return i < steps.length ? show() : end(); }
+    if (i === 1) el.scrollIntoView ? null : null;
+    const r = el.getBoundingClientRect(), pad = 8, h = T.querySelector('.hole'), tip = T.querySelector('.tip');
+    Object.assign(h.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    tip.querySelector('b').textContent = t; tip.querySelector('span').textContent = d; T.querySelectorAll('.dots i').forEach((x, k) => x.classList.toggle('on', k === i));
+    T.querySelector('.nx').textContent = i === steps.length - 1 ? 'เริ่มเลย' : 'ถัดไป';
+    const below = r.bottom + 170 < innerHeight; tip.style.top = (below ? r.bottom + 16 : Math.max(90, r.top - 16 - tip.offsetHeight)) + 'px'; };
+  T.querySelector('.nx').onclick = () => { i++; i < steps.length ? show() : end(); }; T.querySelector('.skip').onclick = end; show(); }
+setTimeout(() => { if (!document.body.classList.contains('nogirl')) { const g = $('#girl'); const wait = setInterval(() => { if (document.body.classList.contains('nogirl')) { clearInterval(wait); setTimeout(() => tour(new URLSearchParams(location.search).get('tour') === '1'), 600); } }, 400); } else tour(new URLSearchParams(location.search).get('tour') === '1'); }, 1500);
 })();
 

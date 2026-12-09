@@ -213,7 +213,7 @@ body.flying .tod{opacity:0;pointer-events:none}
 @keyframes idle{0%{transform:translateY(0)}66%{transform:translateY(-.5px)}}
 /* the short-cut buttons share the second row with the gift pill, so nothing floats over the scene's labels */
 .side.right{top:calc(70px + env(safe-area-inset-top));flex-direction:row;gap:8px}
-.tod{right:172px;width:44px;height:44px;padding:0;justify-content:center;top:calc(70px + env(safe-area-inset-top))}
+.tod{display:none!important;right:172px;width:44px;height:44px;padding:0;justify-content:center;top:calc(70px + env(safe-area-inset-top))}
 .tod span{display:none}
 @media (min-width:900px){.tod{right:180px}}
 /* minor places: a small name pin on the building instead of a big edge label */
@@ -361,6 +361,33 @@ body:not(.t-night) .nite{display:none!important}
 .petspr{display:block;background-repeat:no-repeat;image-rendering:auto}
 .walker .petspr{position:absolute;left:0;top:0}
 @keyframes pfr{from{background-position-x:0}to{background-position-x:var(--pw)}}
+/* more menu */
+#morepop{position:absolute;top:calc(100% + 26px);right:0;min-width:210px;padding:6px;border-radius:16px;background:rgba(255,251,243,.97);box-shadow:0 0 0 1.5px var(--ink),0 10px 28px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px;opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;pointer-events:none;transition:opacity .18s,transform .18s var(--ease)}
+#morepop.on{opacity:1;transform:none;pointer-events:auto}
+#morepop button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:400 14px 'Mitr',sans-serif;text-align:left;cursor:pointer}
+#morepop button:active{background:rgba(31,35,64,.07)}#morepop b{font-weight:500}
+.side.right{align-items:flex-start}
+/* Kru's reminder shows for a moment, then steps aside (tap the coach to see it again) */
+body #kru.away{opacity:0!important;transform:translateX(-12px);pointer-events:none}
+/* 2) three kinds of things on the scene, three looks: menus (white type / dark chip), people (pink dot), talk (glassy bubble with a tail) */
+.herhit span{width:9px;height:9px;padding:0!important;font-size:0!important;border-radius:50%!important;background:#E8638C!important;box-shadow:0 0 0 2px #fff,0 0 6px rgba(232,99,140,.8)!important;transform:translate(-50%,-80%)!important;animation:hdot 2.4s ease-in-out infinite}
+.herhit.lover span{background:#ff3d6e!important}
+@keyframes hdot{0%,100%{transform:translate(-50%,-80%)}50%{transform:translate(-50%,-130%)}}
+.say{background:rgba(255,255,255,.5)!important;border-radius:10px!important;font-style:italic;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.say::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-3px;border:3px solid transparent;border-top:4px solid rgba(255,255,255,.5);border-bottom:0}
+.t-night .say::after{border-top-color:rgba(20,22,58,.55)}
+/* 5) calm the scene: pause everything behind an open page; honour reduced motion */
+body.flying #world *,body.phoneon #world *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){#world .sway,#world .breeze,#world .ptl,#world .mote,#world .ffly,#world .walker,#world .lamp,#world .pool,#world .bagswing,#world .herhit span{animation:none!important}#world .ptl,#world .mote{display:none}}
+/* 6) first-visit tour */
+#tour{position:fixed;inset:0;z-index:40;pointer-events:auto}
+#tour .hole{position:absolute;border-radius:16px;box-shadow:0 0 0 200vmax rgba(10,12,40,.66);transition:all .35s var(--ease);pointer-events:none}
+#tour .tip{position:absolute;left:16px;right:16px;max-width:360px;margin:0 auto;padding:14px 16px 12px;border-radius:18px;background:var(--cream);color:var(--ink);font:400 14.5px/1.55 'Mitr',sans-serif;box-shadow:0 0 0 1.5px var(--ink),0 10px 30px rgba(0,0,0,.35);transition:top .35s var(--ease)}
+#tour .tip b{display:block;font-weight:500;font-size:16px;margin-bottom:2px}
+#tour .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+#tour .dots{display:flex;gap:5px}#tour .dots i{width:7px;height:7px;border-radius:50%;background:rgba(31,35,64,.2)}#tour .dots i.on{background:var(--pink)}
+#tour .row button{height:42px;padding:0 18px;border:0;border-radius:12px;background:var(--pink);color:#fff;font:500 14px 'Mitr',sans-serif;cursor:pointer}
+#tour .skip{background:none!important;color:var(--ink2)!important;padding:0 8px!important}
 /* wind */
 .sway{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
 .breeze{transform-origin:50% 100%;animation:breeze 4.5s ease-in-out infinite}
@@ -450,9 +477,9 @@ body:not(.t-night) .nite{display:none!important}
 <div id="kru"><img src="../a/coach_face.webp" alt="ครูแดง"><span id="kru-t"></span></div>
 <button id="tod" class="tod" aria-label="เปลี่ยนเวลา"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="cap"></span></button>
 <nav class="side right" aria-label="เมนูลัด">
-  <button class="ico" onclick="Story.openMap()" aria-label="เนื้อเรื่องหลัก"><span class="cap">เนื้อเรื่อง</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
-  <button class="ico" data-page="cal" aria-label="ปฏิทิน"><span class="cap">ปฏิทิน</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
-  <button class="ico" data-page="cards" aria-label="การ์ดซัพพอร์ต"><span class="cap">การ์ด</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2" transform="rotate(-8 10 10)"/><rect x="9" y="6" width="11" height="15" rx="2"/></svg></button>
+  <button class="ico" id="storybtn" onclick="Story.openMap()" aria-label="เนื้อเรื่องหลัก"><span class="cap">เนื้อเรื่อง</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+  <button class="ico" id="morebtn" aria-label="เมนูเพิ่มเติม" aria-expanded="false"><span class="cap">เพิ่มเติม</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+  <div id="morepop" role="menu"><button data-page="cal" role="menuitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>ปฏิทิน</button><button data-page="cards" role="menuitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2" transform="rotate(-8 10 10)"/><rect x="9" y="6" width="11" height="15" rx="2"/></svg>การ์ดซัพพอร์ต</button><button id="todrow" role="menuitem"><span class="todi"></span><span>เวลา (ทดสอบ): <b class="todn"></b></span></button><button id="tourbtn" role="menuitem">❓ ดูวิธีใช้หน้านี้อีกครั้ง</button></div>
 </nav>
 <nav class="sys" aria-label="ทางลัด">
   <button class="s" data-page="gym"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0zM12 13v5M8 21h8"/></svg></span>ฝึก<small>TRAIN</small></button>
