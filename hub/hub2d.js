@@ -34,7 +34,7 @@ function todo() {
 }
 
 /* ---------- the picture: every piece placed on a 390-wide column (CSS px; art files are 2x) ---------- */
-const W = 390, WATER = 1440, H = 2180;           // WATER = the water line; the reflection hangs below it
+const W = 390, WATER = 1440, H = 1640;           // WATER = the water line; the reflection hangs below it
 const CAMP_TOP = 300;                            // the reflection mirrors CAMP_TOP..WATER
 // [file, x, y, w, h, layer]  — a file starting with "?" is a grey placeholder until Codex's piece arrives
 const P = [
@@ -77,7 +77,7 @@ const SPOTS = [
   ['ring', 216, 392, 170, 138, 376, 372, 'r', 'เวทีมวย', 'FIGHTS'],
   ['trophy', 14, 534, 96, 88, 20, 524, 'l', 'ห้องถ้วยรางวัล', 'TROPHY ROOM'],
   ['yard', 128, 582, 140, 50, 376, 572, 'r', 'ลานกิจกรรม', 'CAMP ACTIVITY'],
-  ['pets', 190, 644, 60, 40, 150, 676, 'l', 'มุมสัตว์เลี้ยง', 'PETS'],
+  ['pets', 184, 636, 72, 52, 150, 676, 'l', 'มุมสัตว์เลี้ยง', 'PETS'],
   ['office', 8, 632, 110, 113, 14, 616, 'l', 'สำนักงาน', 'MANAGE CAMP'],
   ['dorm', 204, 631, 150, 114, 376, 616, 'r', 'บ้านพักนักมวย', 'FIGHTERS'],
   ['fans', 0, 1000, 200, 90, 14, 990, 'l', 'กำแพงแฟนค่าย', 'FAN WALL'],
@@ -86,8 +86,6 @@ const SPOTS = [
   ['bus', 236, 1160, 150, 110, 376, 1146, 'r', 'ป้ายรถทัวร์', 'TRIPS · SOON'],
   ['cafe', 2, 1310, 170, 163, 14, 1296, 'l', 'คาเฟ่มะลิ', 'DATES'],
   ['ghost', 258, 1290, 130, 150, 376, 1278, 'r', 'ศาลนางตานี', 'SPIRIT SHRINE'],
-  ['radio', 170, 1600, 200, 110, 370, 1640, 'r', 'คลื่นวิทยุยามดึก', 'RADIO QUIZ', 1],
-  ['stars', 20, 1760, 200, 110, 26, 1800, 'l', 'ดูดาวริมคลอง', 'STARGAZING', 1],
 ];
 const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'bus', 'shrine']);
 // warm lights: windows and lamps, on at dusk and night (and drawn into the reflection)
@@ -107,10 +105,10 @@ world.style.setProperty('--water', WATER + 'px'); world.style.setProperty('--H',
 LIGHTS.forEach(([x, y, r], i) => { const g = document.createElement('i'); g.className = 'glow'; Object.assign(g.style, { left: x - r + 'px', top: y - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', animationDelay: -i * .7 + 's' }); layers.fx.appendChild(g); });
 // dust in the sun over the camp, fireflies and krathong in the night
 for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.className = 'mote'; Object.assign(d.style, { left: (20 + (i * 53) % 350) + 'px', top: (340 + (i * 97) % 420) + 'px', animationDelay: -(i * .9) + 's', animationDuration: 6 + i % 4 + 's' }); layers.fx.appendChild(d); }
-for (let i = 0; i < 18; i++) { const d = document.createElement('i'); d.className = 'fly'; Object.assign(d.style, { left: (10 + (i * 61) % 370) + 'px', top: (WATER + 120 + (i * 131) % 760) + 'px', animationDelay: -(i * .6) + 's' }); layers.fx.appendChild(d); }
-for (let i = 0; i < 12; i++) { const d = document.createElement('i'); d.className = 'krt'; Object.assign(d.style, { left: (16 + (i * 83) % 350) + 'px', top: (WATER + 90 + (i * 157) % 800) + 'px', animationDelay: -(i * 1.3) + 's', animationDuration: 9 + i % 5 + 's' }); layers.fx.appendChild(d); }
+for (let i = 0; i < 10; i++) { const d = document.createElement('i'); d.className = 'fly'; Object.assign(d.style, { left: (10 + (i * 61) % 370) + 'px', top: (WATER + 30 + (i * 131) % 150) + 'px', animationDelay: -(i * .6) + 's' }); layers.fx.appendChild(d); }
+for (let i = 0; i < 5; i++) { const d = document.createElement('i'); d.className = 'krt'; Object.assign(d.style, { left: (16 + (i * 83) % 350) + 'px', top: (WATER + 40 + (i * 157) % 140) + 'px', animationDelay: -(i * 1.3) + 's', animationDuration: 9 + i % 5 + 's' }); layers.fx.appendChild(d); }
 // the dive hint just under the water line
-{ const d = document.createElement('div'); d.className = 'dive'; d.style.top = (WATER + 70) + 'px'; d.innerHTML = 'NIGHT IS COMING<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg>'; layers.tags.appendChild(d); }
+if (0) { const d = document.createElement('div'); d.className = 'dive'; d.style.top = (WATER + 70) + 'px'; d.innerHTML = 'NIGHT IS COMING<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg>'; layers.tags.appendChild(d); }
 // labels and tap areas
 function buildSpots() {
   const T = todo();
@@ -185,7 +183,7 @@ function composeCamp() {
   LIGHTS.forEach(([x, y, r]) => { if (y < CAMP_TOP || y > WATER + 40) return; const rg = g.createRadialGradient(x, y - CAMP_TOP, 0, x, y - CAMP_TOP, r * .7); rg.addColorStop(0, 'rgba(255,200,120,.55)'); rg.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = rg; g.fillRect(x - r, y - CAMP_TOP - r, r * 2, r * 2); });
   campCanvas = c;
 }
-const RH = Math.min(CH, NH - 120);
+const RH = NH;
 refl.width = W * DPR; refl.height = RH * DPR; refl.style.width = W + 'px'; refl.style.height = RH + 'px';
 const rg = refl.getContext('2d');
 function drawRefl(t) {
