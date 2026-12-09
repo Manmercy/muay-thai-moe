@@ -276,7 +276,7 @@ Object.assign(ACT,{
   xdressgo:d=>{const id=d.v,f=G.F[id];UI.tab="people";ACT.fighter({id,v:f&&f.camp==="player"&&f.canon&&KIT_MASK[id]?"look":undefined});ACT.plook({v:"xmas"});},
   xdressall:d=>{let n=0;for(const id of (d&&d.v?[d.v]:xmasWalkers(G))){const f=G.F[id];if(!f||!xmasDressed(id))continue;let did=0;
       if(f.camp==="player"&&LOY_SP.includes(id)&&outfitOk(G,f,"xmas")){f.outfit="xmas";did=1;}
-      if(f.canon||(f.camp==="player"&&CHAMP_IDS.includes(id))||id==="prod_B"||id==="pailin"){G.pLook=G.pLook||{};G.pLook[id]="xmas";did=1;}if(did&&G.newLook)delete G.newLook[id];n+=did;}
+      if(f.canon||(f.camp==="player"&&CHAMP_IDS.includes(id))||id==="prod_B"||id==="pailin"){G.pLook=G.pLook||{};G.pLook[id]="xmas";did=1;}if(id==="prod_B"||id==="pailin"){xlOutOf(id);G.xlOut[id]="xmas";}if(did&&G.newLook)delete G.newLook[id];n+=did;}
     save();toast(`🎄 Christmas outfits on: ${n} dressed · change back in their profile`);ACT.xdressok();},
   xdressok:()=>{const M=UI.modal||{},nx=M.next;UI.modal=nx?{type:"xmaswalk"}:null;if(M.one){xopenHub();return;}render();},
   xmasintro:()=>{UI.modal=null;xmasOpening(()=>render());},

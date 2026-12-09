@@ -1875,7 +1875,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"ไ�
      {n:"alicia",f:"flustered",l:"casual",t:"…อย่าเข้าใจผิดนะ ที่ฉันกล้าพูดแบบนี้ไม่ได้เป็นเพราะคุณยืนอยู่ตรงนั้นหรอก …อาจจะนิดหน่อย"}],cb,{bg:"tvstudio",look:"casual"});}),{bg:"tvstudio",look:"casual"}),
   done:(G)=>addMail(G,{kind:"letter",from:"อลิเซีย",title:"Update จากเจ้าหญิง",body:
    "Dear ผู้จัดการค่ายศิริชัย\n\nฉันแจ้งนาคาเอเนอร์จี้ดริงค์แล้วนะคะ ว่าจะไม่ทำคอนเทนต์ที่ฉันไม่ได้เลือกเอง เขาขอคุยใหม่ …ฉันจะไม่รีบตอบ\n\nแฟนคลับซาแซงกลุ่มนั้นโดนแบนจากทุกอีเวนต์แล้ว มาเบลล์ทำป้ายไฟ \"ค่ายศิริชัย\" ไปติดหลังเวทีด้วย มินนี่ขอเบอร์ครูแดง (ห้ามถามว่าเพื่ออะไร)\n\nเมื่อวานฉันซ้อมหกชั่วโมงโดยไม่เปิดกล้องเลย It felt… mine.\n\nAlicia"})};
-function rgSideDue(G,T){const R=G.region,D=ROAD_DEST[T.dest];if(!R||!D||T.fa||T.series||T.local)return null;const X=RG_SIDE[D.r];if(!X)return null;
+function rgSideDue(G,T){const R=G.region,D=ROAD_DEST[T.dest];if(!R||!D||T.fa||T.series)return null; /* v1.91.388: a local (belt-held) trip can bring her act-1 trouble back too, so a lost side fight is never gone for good — the epic waits for it */const X=RG_SIDE[D.r];if(!X)return null;
   const S=(R.side=R.side||{})[D.r]=R.side[D.r]||{};if(S.won)return null;if(R.joined&&R.joined[X.cid])return null;if(!(R.arrived||{})[D.r])return null;
   if(S.triedAbs!=null&&S.triedAbs===T.abs)return null;return X;}
 /* ---------- v1.91.122 (Man): the camp's own journey through the Four Regions ----------

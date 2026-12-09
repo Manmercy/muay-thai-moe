@@ -9,29 +9,32 @@
 /* foes: the existing gang sprites under new names */
 if(typeof QK!=="undefined")Object.assign(QK,{
   ep_n1:{fst:"pressure",name:"ลูกน้องจินหลงคุมบ่อนริมโขง",sprite:"rg_jinlong1",lvl:-.8,tilt:{punch:1.5,power:1,iq:-1.5},color:"#3c6e5a",grp:"gang"},
-  ep_n2:{fst:"power",name:"นักเลงรับจ้างถือโฉนดปลอม",sprite:"rg_jinlong1",lvl:-.5,tilt:{power:2,punch:1,speed:-1},color:"#2f5546",grp:"gang"},
-  ep_n3:{fst:"inside",name:"คนคุมสวนของจินหลง",sprite:"rg_jinlong1",lvl:-.3,tilt:{knee:1.5,clinch:1.5,iq:-1},color:"#2f5546",grp:"gang"},
+  ep_n2:{fst:"power",name:"นักเลงเสื้อหนังของจินหลง",sprite:"rg_jinlong1",lvl:-.5,tilt:{power:2,punch:1,speed:-1},color:"#2f5546",grp:"gang"},
+  ep_n3:{fst:"inside",name:"ลูกน้องคนสนิทของจินหลง",sprite:"rg_jinlong1",lvl:-.3,tilt:{knee:1.5,clinch:1.5,iq:-1},color:"#2f5546",grp:"gang"},
   ep_n4:{fst:"counter",name:"ยามโรงงานเซรามิก",sprite:"rg_jinlong1",lvl:-.2,tilt:{guard:1.5,counter:1},color:"#3c6e5a",grp:"gang"},
-  ep_n5:{fst:"power",name:"นักมวยรับจ้างของนายใหญ่",sprite:"rg_jinlong2",lvl:.5,tilt:{power:2,punch:1.5,dur:1},color:"#1f3d33",grp:"gang"},
-  ep_n6:{fst:"power",name:"เฮียหลง (กลับมาเอาคืน)",sprite:"rg_jinlong2",lvl:.8,tilt:{power:2,punch:1.5,dur:1.5,foot:-1},color:"#c9a227",grp:"gang"},
+  ep_n5:{fst:"power",name:"นักมวยรับจ้างของนายใหญ่",sprite:"rg_jinlong2",lvl:.4,tilt:{power:2,punch:1.5,dur:1},color:"#1f3d33",grp:"gang"},
+  ep_n6:{fst:"power",name:"เฮียหลง (กลับมาเอาคืน)",sprite:"rg_jinlong2",lvl:.6,tilt:{power:2,punch:1.5,dur:1.5,foot:-1},color:"#c9a227",grp:"gang"},
   ep_i1:{fst:"pressure",name:"แมวมองนาคาประจำอำเภอ",sprite:"rg_chaytrae1",lvl:-.8,tilt:{punch:1.5,iq:-1},color:"#1f6b3a",grp:"gang"},
-  ep_i2:{fst:"power",name:"โค้ชลดน้ำหนักของนาคา",sprite:"rg_chaytrae1",lvl:-.4,tilt:{power:2,dur:1,speed:-1},color:"#14532d",grp:"gang"},
+  ep_i2:{fst:"power",name:"โค้ชคุมเด็กของนาคา",sprite:"rg_chaytrae1",lvl:-.4,tilt:{power:2,dur:1,speed:-1},color:"#14532d",grp:"gang"},
   ep_i3:{fst:"inside",name:"นักมวยรับจ้างนาคา",sprite:"rg_chaytrae2",lvl:.2,tilt:{knee:1.5,punch:1,power:1},color:"#0f3d24",grp:"gang"},
-  ep_i4:{fst:"power",name:"หัวหน้าแมวมองนาคาภาคอีสาน",sprite:"rg_chaytrae2",lvl:.7,tilt:{power:2,punch:1.5,dur:1},color:"#0b2e1b",grp:"gang"},
+  ep_i4:{fst:"power",name:"หัวหน้าแมวมองนาคาภาคอีสาน",sprite:"rg_chaytrae2",lvl:.55,tilt:{power:2,punch:1.5,dur:1},color:"#0b2e1b",grp:"gang"},
   ep_s1:{fst:"pressure",name:"คนเก็บค่าคุ้มครองไวต์แบร์",sprite:"rg_russian1",lvl:-.8,tilt:{punch:1.5,power:1,iq:-1.5},color:"#5a6b7a",grp:"gang"},
   ep_s2:{fst:"inside",name:"ลูกเรือเรือเร็วไวต์แบร์",sprite:"rg_russian1",lvl:-.4,tilt:{clinch:1.5,knee:1,power:1},color:"#44525e",grp:"gang"},
   ep_s3:{fst:"power",name:"ดิมา (กลับมาเอาคืน)",sprite:"rg_russian1",lvl:.1,tilt:{power:1.5,punch:1.5,dur:1},color:"#33404b",grp:"gang"},
-  ep_s4:{fst:"power",name:"บอริส หมีขาวแห่งอันดามัน",sprite:"rg_russian2",lvl:.8,tilt:{power:2,punch:1.5,dur:1.5,foot:-1},color:"#e8eef4",grp:"gang"},
+  ep_s3b:{fst:"power",name:"มือขวาคนใหม่ของบอริส",sprite:"rg_russian1",lvl:.1,tilt:{power:1.5,punch:1.5,dur:1},color:"#4b3333",grp:"gang"}, /* v1.91.387: Songkhla — Dima is in jail by then, so the one who stands in for him has his own name */
+  ep_s4:{fst:"power",name:"บอริส หมีขาวแห่งอันดามัน",sprite:"rg_russian2",lvl:.6,tilt:{power:2,punch:1.5,dur:1.5,foot:-1},color:"#e8eef4",grp:"gang"},
   ep_c1:{fst:"footwork",name:"ตากล้องคลิปปลอม",sprite:"rg_sasaeng1",lvl:-.9,tilt:{speed:1.5,iq:-1},color:"#b84d8c",grp:"gang"},
   ep_c2:{fst:"pressure",name:"ซาแซงถือแท่งไฟรุ่นใหม่",sprite:"rg_sasaeng1",lvl:-.5,tilt:{punch:1.5,iq:-1.5},color:"#9b3d76",grp:"gang"},
   ep_c3:{fst:"counter",name:"รองหัวหน้าแฟนคลับซาแซง",sprite:"rg_sasaeng1",lvl:-.1,tilt:{counter:1.5,guard:1},color:"#7d2f60",grp:"gang"},
-  ep_c4:{fst:"counter",name:"หัวหน้าแฟนคลับซาแซง (บัญชีใหม่)",sprite:"rg_sasaeng2",lvl:.8,tilt:{counter:2,guard:1.5,punch:1},color:"#5b1f46",grp:"gang"}});
+  ep_c4:{fst:"counter",name:"หัวหน้าแฟนคลับซาแซง (บัญชีใหม่)",sprite:"rg_sasaeng2",lvl:.6,tilt:{counter:2,guard:1.5,punch:1},color:"#5b1f46",grp:"gang"}});
 
 /* ---------- state + helpers ---------- */
 const epS=(G,r)=>{const R=G.region;R.ep=R.ep||{};return R.ep[r]=R.ep[r]||{done:{},ally:[]};};
 const epCid=r=>RG_CID0[r];
 /* act 1 behind us: her off-schedule trouble was won, or the cup is ours */
-const epStarted=(G,r)=>{const R=G.region;return !!(R&&(((R.side||{})[r]||{}).won||(R.cups||[]).includes(r)));};
+/* v1.91.388 (Man: match the champions' story): the epic opens once her act-1 trouble is settled (the side fight won) — or, if she moved in before it was, once she lives with us;
+   the central one also waits for Krit to be fired (that happens two weeks after the side fight) */
+const epStarted=(G,r)=>{const R=G.region;if(!R)return false;const won=!!((R.side||{})[r]||{}).won,joined=!!(R.joined||{})[RG_CID0[r]];if(!won&&!joined)return false;if(r==="central"&&won&&!R.kritOut)return false;return true;};
 const epClues=(G,r)=>{const S=epS(G,r),E=EPIC[r];return E?E.eps.filter(e=>e.clue&&S.done[e.id]).length:0;};
 const epAllDone=(G,r)=>{const E=EPIC[r],S=epS(G,r);return !!E&&E.eps.every(e=>S.done[e.id]);};
 /* the next one or two chapters whose province belt we hold — the trail opens a step at a time */
@@ -53,12 +56,15 @@ function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.
 const epHas=(G,T,id)=>epInT(G,T,id);
 
 /* ---------- running a chapter: the call, the choice, bout after bout ---------- */
-function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;
+const epRiders=(G,T)=>{const P=T&&T.party||null;return roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));};
+function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt=0;e.__lost=[];
   const intro=e.intro(G,T).filter(Boolean).map(x=>({...x}));if(intro[0])intro[0].bg="hotel_room";{const k=intro.findIndex((x,i)=>i>0&&x.n==="nar"&&!x.bg);if(k>0)intro[k].bg=e.bg||REGION.hotelBg[r];else if(intro[1]&&!intro[1].bg)intro[1].bg=e.bg||REGION.hotelBg[r];}
+  /* v1.91.386: nobody on this trip can fight tonight (the only fighter got hurt at the local ring) — say so and keep the chapter waiting, never a silent loss */
+  if(!epRiders(G,T).length){playScene([...intro,epN("แต่คืนนี้ไม่มีใครในทริปพร้อมขึ้นชก นักมวยที่มาด้วยเจ็บจากเวทีท้องถิ่น"),epN("เรื่องนี้ยังรออยู่ที่จังหวัดเดิม ทริปหน้าพานักมวยมาเพิ่มสักคน")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
   playScene([...intro,{n:"nar",t:"จะทำยังไงดี?",choice:[{t:e.go||"ไปจัดการคืนนี้เลย",fx:()=>{go=1;}},{t:"คืนนี้ยังไม่พร้อม ไว้ทริปหน้า",then:[epN("ทุกคนกลับเข้าห้อง เรื่องนี้ยังรออยู่ที่จังหวัดเดิม")]}]}],()=>{
     if(!go){save();done();return;}epBout(G,T,e,r,0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
-  const P=T&&T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));
+  const riders=epRiders(G,T).filter(f=>!(e.__lost||[]).includes(f.id));
   const fin=won=>{if(won){S.done[e.id]=gameWeek(G);G.rep=(G.rep||0)+.5;if(e.ally&&!S.ally.some(a=>a.nm===e.ally.nm))S.ally.push({...e.ally});G.log=G.log||[];G.log.push(`${EPIC[r].title} · ${e.name}${e.clue?` · ได้เบาะแส: ${e.clue} (${epClues(G,r)}/4)`:""}`);}
     playScene((won?e.win(G,T):e.lose(G,T)).filter(Boolean),()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});};
   if(!riders.length){fin(false);return;}
@@ -70,7 +76,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
     const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title};
     openFight(b,()=>{me.injury=inj;const L=G.region.lastRes,res=L&&L.bid===b.id?L.res:null;save();
-      if(res!=="W"){fin(false);return;}
+      if(res!=="W"){/* v1.91.388: one rematch a night with someone else */if(!e.__rt&&epRiders(G,T).some(f=>f.id!==pick&&!(e.__lost||[]).includes(f.id))){e.__rt=1;(e.__lost=e.__lost||[]).push(pick);playScene([epN(`${me.name}แพ้ไปหนึ่งยก…แต่คืนนี้ยังส่งคนอื่นขึ้นแก้มือได้อีกครั้ง`)],()=>epBout(G,T,e,r,i,done),{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}fin(false);return;}
       if(i+1>=N){fin(true);return;}
       playScene([epN(`${me.name}ชนะ! ${(e.between||[])[i]||""}`)],()=>epBout(G,T,e,r,i+1,done),{bg:e.bg||REGION.hotelBg[r],look:"casual"});});},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 
@@ -80,13 +86,13 @@ function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)retur
     if(!S.fin&&epAllDone(G,r)&&now>=Math.max(...Object.values(S.done))+1&&(S.finTry==null||now>=S.finTry+2)){S.finTry=now;epFinal(G,r,done);return true;}
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
-function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin"};let go=0;
+function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin",__rt:0,__lost:[]};let go=0;
   playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ทั้งค่ายพร้อมไหม?",choice:[{t:F.go||"ไปกันทั้งค่าย",fx:()=>{go=1;}},{t:"ขอเวลาเตรียมตัวอีกสองสัปดาห์",then:[epN("ทุกคนแยกย้ายไปซ้อมต่อ เรื่องนี้จะกลับมาอีกครั้ง")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · จบเรื่อง${RG[r].name} · ชื่อเสียง +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
     if(F.pre)F.pre(G,()=>epBoutCamp(G,e,r,0,end));else epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
-function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
+function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)&&!(e.__lost||[]).includes(f.id)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · ศึกใหญ่ คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
     ...riders.slice(0,5).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
@@ -95,11 +101,14 @@ function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],ri
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
     const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title};
     openFight(b,()=>{me.injury=inj;const L=G.region.lastRes,res=L&&L.bid===b.id?L.res:null;save();
-      if(res!=="W"){end(false);return;}if(i+1>=N){end(true);return;}
+      if(res!=="W"){if(!e.__rt&&roster(G).some(f=>f.id!==pick&&!(f.injury>=3)&&!(e.__lost||[]).includes(f.id))){e.__rt=1;(e.__lost=e.__lost||[]).push(pick);playScene([epN(`${me.name}แพ้…ทั้งค่ายยังยืนอยู่ ส่งคนอื่นขึ้นแก้มือได้อีกครั้ง`)],()=>epBoutCamp(G,e,r,i,end),{bg:e.bg,look:"casual"});return;}end(false);return;}if(i+1>=N){end(true);return;}
       playScene([epN(`${me.name}ชนะ! ${(e.between||[])[i]||""}`)],()=>epBoutCamp(G,e,r,i+1,end),{bg:e.bg,look:"casual"});});},{bg:e.bg,look:"casual"});}
 
 /* ---------- what the pages show ---------- */
-function epLine(G,r){const E=EPIC[r];if(!E||!G.region||!epStarted(G,r))return "";const S=epS(G,r),n=epClues(G,r),O=epOpen(G,r),R=G.region;
+function epLine(G,r){const E=EPIC[r];if(!E||!G.region)return "";
+  if(!epStarted(G,r)){const R=G.region,S=(R.side||{})[r]||{};/* v1.91.388: her act-1 trouble is still open — say where to pick it up */
+    if(!S.won&&((R.cups||[]).includes(r)||Object.keys(R.belts[r]||{}).length>=4))return `<div class="ep-line">📜 เรื่องของ${esc(RG[r].champ)}ยังค้างอยู่ · ไปทริป${esc(RG[r].name)}อีกครั้ง ปัญหาเดิมจะกลับมาให้แก้</div>`;
+    if(r==="central"&&S.won&&!R.kritOut)return `<div class="ep-line">📜 ${esc(E.title)} · อีกไม่นานจะมีคนมาหาที่ค่าย</div>`;return "";}const S=epS(G,r),n=epClues(G,r),O=epOpen(G,r),R=G.region;
   if(S.inv)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว${brOf(G,r)?" · มีสาขาแล้ว":" · เปิดสาขาได้ที่ ค่าย ▸ สาขา"}</div>`;
   if(S.fin)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว · รอข่าวจาก${esc(RG[r].champ)}</div>`;
   if(epAllDone(G,r))return `<div class="ep-line hot">📜 ${esc(E.title)} · เบาะแสครบ ${n}/4 · ศึกใหญ่จะมาถึงค่ายเร็ว ๆ นี้</div>`;
@@ -117,7 +126,7 @@ if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
     return t0.call(this,b,done);};
   const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
   const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
-  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>`,`data-v="${p}">📜 ${esc(ROAD_DEST[p].name)}<small>`);}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>เที่ยว · เวทีท้องถิ่น</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 มีเรื่องรออยู่</small>`);/* v1.91.386: the hint says what the scroll means */}}catch(e){}return h;};
   /* the quick-trip box is always offered for a story trip */
   const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
 
@@ -199,6 +208,13 @@ EPIC.north={title:"เงาจินหลง",cid:"baibua",land:2,inviteBg:"ho
     epN("เฮียหลงเดินออกไปจากลานจอดรถคนเดียว ไม่หันกลับมาอีก")],
    lose:()=>[epN("เฮียหลงหัวเราะแล้วเดินกลับเข้าความมืด ยังเหลืออีกยกให้แก้มือในทริปหน้า")]}],
  fin:{bg:"gala",ring:"bg_gala_ballroom.webp",
+  /* v1.91.389: the special round — the boss cuts the lights before the first bout; the camp chooses how to light the ring */
+  pre:(G,go)=>{let pick=0;playScene([epN("ก่อนคู่แรกจะขึ้นเวที ไฟทั้งห้องจัดเลี้ยงดับพรึบ เหลือแค่แสงจากห้องวีไอพีบนชั้นสอง แขกในงานเงียบกริบ"),
+    epC("north","angry","นายใหญ่อยากให้เราชกในความมืดเจ้า…ให้แขกของเขาดูเราล้ม"),
+    {n:"nar",t:"จะทำยังไง?",choice:[
+     {t:"ให้ทุกคนเปิดไฟฉายมือถือส่องเวที",fx:()=>{pick=1;},then:[epN("ทั้งค่ายยกมือถือขึ้นพร้อมกัน แขกบางโต๊ะเริ่มเปิดตาม เวทีกลางห้องสว่างขึ้นทีละดวงจนชกได้")]},
+     {t:"ให้พ่อใบบัวหาตู้ไฟ",fx:()=>{pick=2;},then:[epNpc("พ่อใบบัว","พ่อทำสปามาสามสิบปี ตู้ไฟของโรงแรมไหนก็อยู่หลังครัวเหมือนกันหมด","baibua_dad"),epN("สองนาทีต่อมา ไฟเวทีติดกลับมาดวงเดียว แต่ส่องตรงกลางเวทีพอดี")]}]},
+    epC("north","happy","ในความมืด หนูยังได้ยินเสียงค่ายเราเจ้า…พอแล้ว")],()=>{if(typeof rgMeet==="function")rgMeet(G,"baibua",pick?2:1);save();go();},{bg:"gala",look:"casual"});},
   foes:[{qk:"ep_n5",t:"แขกของนายจ่ายเงินมาดูผู้หญิงล้ม ข้าจะไม่ทำให้แขกผิดหวัง"},{qk:"ep_n4",t:"ห้องวีไอพีกำลังดูอยู่ ข้าจะไม่แพ้ต่อหน้านาย"},{qk:"ep_n6",t:"ข้าเลือกแล้ว ข้าจะชกให้ตัวเอง ไม่ใช่ให้นาย"}],
   between:["ม่านห้องวีไอพีบนชั้นสองขยับนิดหนึ่ง แต่ไม่มีใครเห็นคนข้างหลัง","เสียงแขกในห้องจัดเลี้ยงเงียบลงทีละโต๊ะ"],
   intro:G=>[epN("จดหมายเชิญสีดำขลิบทองมาถึงค่ายศิริชัย \"งานเปิดรีสอร์ทแม่ริม ศึกมวยโชว์แขกพิเศษ เชิญค่ายศิริชัยขึ้นชกสามคู่\" ไม่มีชื่อผู้ส่ง"),
@@ -231,7 +247,7 @@ EPIC.isan={title:"สายเลือดมวยโคราช",cid:"tabtim"
     epC("isan","angry","ครูใหญ่โรงเรียนบ้านเชียงโทรหาทับทิมเด้อ เด็กป.5 ป.6 ครึ่งห้องหายไปซ้อมมวยกับค่ายเด็กที่นาคาเปิด ไม่มาเรียนเป็นเดือนแล้ว"),
     epN("ค่ายเด็กข้างแหล่งโบราณคดีบ้านเชียง ป้ายไวนิลสีเขียวทองแขวนหน้าประตู \"นาคาลีก ปั้นแชมป์ตั้งแต่ประถม\" เด็กตัวเล็ก ๆ ซ้อมเตะเป้ากันตั้งแต่บ่ายยันมืด"),
     epNpc("ครูสมพร","ผู้ปกครองเซ็นเพราะเขาให้เงินเดือนละสองพัน แต่ไม่มีใครอ่านข้อสิบสี่ ครูอ่านแล้วนอนไม่หลับ"),
-    epC("isan","sad","ข้อ 14.3…น้องชายทับทิมที่เรียนนิติฯ เคยอธิบายข้อนี้ให้ฟังแล้วเด้อ ถ้าเด็กเลิกก่อนสิบแปด ครอบครัวต้องจ่ายคืนสิบเท่า")],
+    (G.seen||{})["rgd_tabtim_ms_4"]?epC("isan","sad","ข้อ 14.3…ข้อเดียวกับที่น้องชายทับทิมเอาขึ้นจอในห้องเรียนนิติฯ เด้อ ถ้าเด็กเลิกก่อนสิบแปด ครอบครัวต้องจ่ายคืนสิบเท่า"):epC("isan","sad","ข้อ 14.3…ทับทิมส่งให้น้องชายที่เรียนนิติฯ อ่านแล้วเด้อ น้องว่าถ้าเด็กเลิกก่อนสิบแปด ครอบครัวต้องจ่ายคืนสิบเท่า")],
    win:(G,T)=>[epN("แมวมองนาคาสองคนขึ้นรถกระบะออกไป ทิ้งแฟ้มสัญญาฉบับจริงไว้บนเก้าอี้พลาสติก"),
     epNpc("ครูสมพร","เด็ก ๆ จะได้กลับมาเรียนแล้ว…ค่ายพี่มีคลาสสอนเด็กที่ไหน ครูขอไปช่วยสอนด้วยนะ ครูสอนมาสามสิบปี เด็กชอบคลาสครู"),
     epC("isan","happy","ทับทิมจะส่งรูปสัญญาให้น้องชายดูเด้อ ข้อนี้…มันเหมือนที่พี่นิลเซ็นเป๊ะเลย"),
@@ -271,7 +287,7 @@ EPIC.isan={title:"สายเลือดมวยโคราช",cid:"tabtim"
    between:["ที่มุมฝั่งนาคา พี่นิลหยิบผ้าเช็ดตัวขึ้นมาถือไว้ แต่ไม่ได้โยน"],
    intro:(G,T)=>[epMeet(G,T,"isan"),
     epN("นาคาจัดเวทีท้าค่ายศิริชัยกลางลานงานวัดบุรีรัมย์ และส่งพี่นิลมานั่งเป็นพี่เลี้ยงมุมฝั่งนาคา"),
-    epNpc("พี่นิล","…นาคาสั่งให้ข้ามานั่งตรงนี้ เอ็งไม่ต้องถาม","nil"),
+    epNpc("พี่นิล",(G.seen||{})["rgd_tabtim_ms_1"]?"…ข้ายอมรับแล้วว่าเตะเอ็งดีกว่าหมัดข้า แต่วันนี้นาคาสั่งให้ข้ามานั่งตรงนี้ เอ็งไม่ต้องถาม":"…นาคาสั่งให้ข้ามานั่งตรงนี้ เอ็งไม่ต้องถาม","nil"),
     epC("isan","sad","พี่นิล…พี่บ่เคยบอกทับทิมเลยว่าเซ็นนาคาไปทำไม"),
     epNpc("พี่นิล","เอ็งไม่ต้องรู้","nil")],
    go:"ขึ้นเวที ชกให้พี่นิลเห็น",
@@ -300,6 +316,7 @@ EPIC.isan={title:"สายเลือดมวยโคราช",cid:"tabtim"
   intro:G=>[epN("นาคาลีกประกาศจัด \"ศึกพี่น้องแห่งโคราช\" ถ่ายทอดสดทั่วประเทศ คู่เอก: พี่นิล ปะทะ ทับทิม"),
    epNpc("พี่เพชร","มันจัดให้พี่น้องตีกันออกทีวี…พ่อดูข่าวแล้วไม่กินข้าวทั้งวัน","phet"),
    epNpc("น้องชายทับทิม","ผมอ่านสัญญาพี่นิลจบแล้วครับ ค่าปรับข้อ 14.3 ใช้กับคนที่ถูกบังคับไม่ได้ ถ้ามีหลักฐานว่านาคาบังคับเด็ก สัญญาทั้งชุดเป็นโมฆะ"),
+   (G.seen||{})["rgd_tabtim_ms_1"]?epC("isan","sad","ทับทิมกับพี่นิลชกกันมาแล้วที่หลังบ้าน ยกเดียวก็รู้กันแล้วเด้อ…บ่ต้องให้ใครถ่ายทอดสดอีก"):null,
    epC("isan","angry","หลักฐานสี่ชิ้นอยู่กับเราแล้วเด้อ…ก่อนคู่เอก นาคาให้ค่ายศิริชัยชกคู่รองสามคู่ ถ้าเราชนะครบ ทับทิมจะขอไมค์"),
    epN("สตูดิโอใหญ่ที่โคราช ไฟเวทีสีเขียวทอง ป้ายนาคาเอเนอร์จี้ดริงค์เต็มผนัง พี่นิลนั่งก้มหน้าอยู่มุมห้องแต่งตัว")],
   win:G=>[epN("ทับทิมเดินขึ้นเวทีถือไมค์ ยื่นแฟ้มหลักฐานสี่ชิ้นให้กล้องถ่าย: สัญญาเด็ก ใบรายงานแพทย์ สัญญาลูกเสือด่าง จดหมายของพี่นิล"),
@@ -307,7 +324,7 @@ EPIC.isan={title:"สายเลือดมวยโคราช",cid:"tabtim"
    epNpc("พี่นิล","…เอ็งเอาจดหมายนั่นมาจากไหน","nil"),
    epN("พี่นิลลุกขึ้นช้า ๆ หยิบสัญญานาคาลีกจากมือแมวมองที่ยืนข้างเวที แล้วฉีกเป็นสองท่อนต่อหน้ากล้อง"),
    epNpc("พี่เพชร","…บ้านเรา ไม่ขายลูกหลานให้ใคร","phet_smile"),
-   epNpc("พี่นิล","อย่าคิดว่าข้าจะกอดเอ็งนะ…เตะเอ็งน่ะ ยังพอดูได้","nil_smirk"),
+   epNpc("พี่นิล",(G.seen||{})["rgd_tabtim_ms_1"]?"อย่าคิดว่าข้าจะกอดเอ็งนะ…เรื่องเตะ ข้าพูดไปแล้วที่บ้าน ไม่พูดสองรอบ":"อย่าคิดว่าข้าจะกอดเอ็งนะ…เตะเอ็งน่ะ ยังพอดูได้","nil_smirk"),
    epN("สัปดาห์ต่อมา ข่าวนาคาลีกยกเลิกสัญญาเด็กอีสานทั้งหมดขึ้นหน้าหนึ่ง ลูกชายเสือด่างได้กลับไปเรียนหนังสือ")],
   lose:G=>[epN("ค่ายศิริชัยแพ้คู่รอง นาคาเลื่อนคู่เอกออกไปอีกสองสัปดาห์ ทับทิมยังกอดแฟ้มหลักฐานไว้แน่น")]},
  invite:G=>[epN("ทับทิม พี่เพชร และพี่นิล ขับกระบะมาถึงค่ายศิริชัย หลังกระบะมีบั้งไฟลูกใหม่หนึ่งลูก ลายแมวส้มเพนต์มือ"),
@@ -350,11 +367,11 @@ EPIC.south={title:"หมีขาวแห่งอันดามัน",cid:"
     epN("บ้านไม้หลังเล็กที่ไชยา เปลญวนแกว่งอยู่ใต้ถุน กล้วยไม้ในกระถางห้อยเต็มชาน มีรถกระบะสีดำจอดขวางหน้าบ้านอยู่สองคัน"),
     epNpc("แม่มะลิ","มีคนมาขอซื้อบ้านทุกวันเลยลูก บอกว่าจะทำถนนไปท่าเรือ…แม่ไม่ขาย บ้านนี้พ่อมะลิสร้าง","mali_mom"),
     epHas(G,T,"mali")?{n:"mali",l:"casual",f:"angry",t:"ใครมายุ่งกับบ้านแม่ มะลิไม่ยอมนะคะ!"}:epN("มะลิโทรมาจากค่าย เสียงสั่น \"ฝากดูแลแม่ด้วยนะคะ\""),
-    epHas(G,T,"mali")?{n:"chaba",l:"casual",f:"sad",t:"…มะลิ ไชยา ไม่ได้กลับมาด้วยกันนานแล้ว",with:"mali"}:epC("south","sad","…ไชยา ฉานไม่ได้กลับมานานแล้ว")],
+    (epHas(G,T,"mali")&&(G.flags||{}).chabaMali)?{n:"chaba",l:"casual",f:"sad",t:"…มะลิ ไชยา ไม่ได้กลับมาด้วยกันนานแล้ว",with:"mali"}:epHas(G,T,"mali")?epN("ชบายืนรออยู่ที่รั้วหน้าบ้าน ไม่ยอมเดินเข้าไป มะลิหันมามองแวบหนึ่งแล้วหันกลับไปหาแม่"):epC("south","sad","…ไชยา ฉานไม่ได้กลับมานานแล้ว")],
    win:(G,T)=>[epN("รถกระบะสีดำสองคันถอยออกไปทางท่าเรือ คนขับทำกระดาษหล่นไว้แผ่นหนึ่ง เป็นตารางเรือเข้าออกท่าดอนสักตอนตีสอง"),
     epNpc("แม่มะลิ","ขอบใจนะลูก…ขอบใจทั้งค่าย","mali_mom_tear"),
-    epHas(G,T,"mali")?{n:"mali",l:"casual",f:"happy",t:"ชบา…คืนนี้นอนบ้านมะลินะ เหมือนตอนเด็ก ๆ",with:"chaba"}:null,
-    epHas(G,T,"mali")?{n:"chaba",l:"casual",f:"flustered",t:"…อือ",with:"mali"}:null,
+    (epHas(G,T,"mali")&&(G.flags||{}).chabaMali)?{n:"mali",l:"casual",f:"happy",t:"ชบา…คืนนี้นอนบ้านมะลินะ เหมือนตอนเด็ก ๆ",with:"chaba"}:null,
+    (epHas(G,T,"mali")&&(G.flags||{}).chabaMali)?{n:"chaba",l:"casual",f:"flustered",t:"…อือ",with:"mali"}:null,
     epN("เบาะแสชิ้นที่สอง: ตารางเรือขนของเถื่อน ไวต์แบร์ขนของผ่านท่าเรือดอนสักทุกคืน")],
    lose:()=>[epN("ค่ายถอยกลับก่อน แม่มะลิยังนั่งเฝ้าบ้านอยู่ใต้ถุนทั้งคืน")]},
   {id:"s3",dest:"surat",after:"s2",name:"ดิมาเอาคืนที่ดอนสัก",bg:"pier_south",ring:"bg_pier_south.webp",
@@ -386,7 +403,7 @@ EPIC.south={title:"หมีขาวแห่งอันดามัน",cid:"
    lose:()=>[epN("ค่ายถอยกลับก่อน เรือหัวโทงยังถูกโซ่ล่ามไว้กับเสา")]},
   {id:"s5",dest:"songkhla",name:"ร้านในเครือที่ระโนด",bg:"sea",ring:"bg_ring_songkhla.webp",clue:"วันขนของคืนพายุ",
    ally:{role:"teacher",nm:"ครูเอมี่ ครูสอนภาษาอังกฤษที่สงขลา",sk:4,tr:"eng"},
-   foes:[{qk:"ep_s2",t:"ร้านพวกนี้รวมตัวกันเพราะค่ายแก พวกมันจะเสียใจ"},{qk:"ep_s3",t:"ดิมาโดนจับ ฉันมาแทน และฉันจะไม่แพ้เหมือนมัน"}],
+   foes:[{qk:"ep_s2",t:"ร้านพวกนี้รวมตัวกันเพราะค่ายแก พวกมันจะเสียใจ"},{qk:"ep_s3b",t:"ดิมาโดนจับ ฉันมาแทน และฉันจะไม่แพ้เหมือนมัน"}],
    between:["เจ้าของร้านอาหารในเครือสิบกว่าร้านยืนเรียงแถวหน้าร้าน ไม่มีใครยอมปิดร้าน"],
    intro:(G,T)=>[epMeet(G,T,"south"),
     epN("ร้านอาหารใต้ในเครือของครอบครัวชบาที่ระโนด สิบกว่าร้านติดป้ายเหมือนกันทุกร้าน \"ที่นี่ไม่จ่ายค่าคุ้มครอง\""),
@@ -467,9 +484,9 @@ EPIC.central={title:"เจ้าหญิงที่เลือกเอง",
    between:["อลิเซียคว้าไมค์จากพิธีกร แล้วขอให้ทุกคนในงานเก็บมือถือลงกระเป๋า"],
    intro:(G,T)=>[epMeet(G,T,"central"),
     epN("อีเวนต์แบรนด์ชุดว่ายน้ำริมหาดชะอำ อลิเซียเปลี่ยนห้องแต่งตัวสามครั้ง แต่กลุ่มซาแซงไปรอหน้าห้องใหม่ทุกครั้ง ก่อนทีมงานจะรู้เสียอีก"),
-    epNpc("คุณกฤต ผู้จัดการส่วนตัว","ก็ดีนะอลิเซีย คนตามเยอะแปลว่าดัง สปอนเซอร์ชอบ","krit"),
+    epNpc("มิ้นท์","ด-ดิฉันส่งตารางให้แค่ทีมงานในปฏิทินกลางของวงนะคะ ตั้งแต่คุณกฤตออกไป ดิฉันไม่ให้ใครอีกเลย…","mint_flustered"),
     epC("central","sad","ตารางห้องแต่งตัวนี่ฉันเพิ่งรู้เมื่อชั่วโมงก่อนเองค่ะ…แล้วเขารู้ได้ยังไง"),
-    epGirl(G,T,{rin:"ข้อมูลหลุดเร็วกว่าที่คนนอกจะรู้ได้ คนปล่อยต้องอยู่ในทีม",ploy:"ระวังคนที่บอกว่า \"ก็ดีนะ\" ให้ดี",any:"ข้อมูลหลุดจากข้างในแน่ ๆ"})],
+    epGirl(G,T,{rin:"ข้อมูลหลุดเร็วกว่าที่คนนอกจะรู้ได้ คนปล่อยต้องอยู่ในทีม",ploy:"ปฏิทินกลางนั่นแหละ ใครยังเข้าได้บ้าง",any:"ข้อมูลหลุดจากข้างในแน่ ๆ"})],
    win:(G,T)=>[epN("กลุ่มซาแซงแตกกระเจิงไปตามชายหาด มือถือเครื่องหนึ่งตกอยู่บนทราย หน้าจอเปิดค้างไว้ที่แชตกลุ่ม"),
     epN("ในแชตมีตารางชีวิตอลิเซียทั้งสัปดาห์ ส่งมาจากบัญชีชื่อ \"K.\" ทุกเช้าวันจันทร์"),
     epC("central","sad","…K."),
@@ -497,25 +514,30 @@ EPIC.central={title:"เจ้าหญิงที่เลือกเอง",
     epC("central","sad","มินนี่…อย่าเลิกเพราะเขาเลยนะ"),
     epN("ข้างสนามมีกลุ่มคนถือแท่งไฟสีชมพูยืนถ่ายเด็ก ๆ อยู่ หนึ่งในนั้นถือแท็บเล็ตที่เปิดแชตกลุ่มค้างไว้")],
    win:(G,T)=>[epN("แท็บเล็ตตกอยู่ข้างสนาม ในแชตมีข้อความเสียงจากบัญชี K. เสียงที่ทุกคนจำได้ทันที"),
-    epNpc("คุณกฤต ผู้จัดการส่วนตัว","\"ตารางสัปดาห์หน้าส่งให้แล้ว ยอดวิวเดือนนี้ต้องดีกว่าเดือนที่แล้วนะ แบ่งกันครึ่งครึ่งเหมือนเดิม\"","krit"),
-    epC("central","sad","…คุณกฤต ขายตารางของฉัน เพื่อยอดวิว"),
+    epNpc("คุณกฤต (ข้อความเสียง)","\"ถึงผมโดนไล่ออก ปฏิทินกลางของวงยังเปิดได้อยู่ ตารางสัปดาห์หน้าส่งให้แล้ว แบ่งกันครึ่งครึ่งเหมือนเดิม\"","krit"),
+    epNpc("มิ้นท์","…รหัสปฏิทินกลาง ดิฉันลืมเปลี่ยน ดิฉันขอโทษค่ะ ดิฉันขอโทษ","mint_flustered"),
+    epC("central","sad","…ไม่ใช่ความผิดเธอ มิ้นท์ คนที่ขายฉันคือคนที่ฉันไล่ออกไปแล้ว เขายังไม่หยุด"),
     epNpc("มินนี่","ฉันไม่เลิกโค้ชแล้ว…และถ้าค่ายคุณเปิดที่ไหน ฉันจะไปช่วยสอน เด็ก ๆ ต้องมีที่ที่ปลอดภัย","minnie_smirk"),
     epN("เบาะแสชิ้นที่สี่: หลักฐานว่าคุณกฤตขายตารางของอลิเซียให้ซาแซง")],
    lose:()=>[epN("ค่ายถอยกลับก่อน มินนี่ยังนั่งกอดเข่าอยู่ข้างสนาม")]}],
- fin:{bg:"ayutthaya",ring:"bg_sunflower_stage.webp",
+ fin:{bg:"ayutthaya",ring:"bg_ayutthaya.webp",
   foes:[{qk:"ep_c2",t:"ไลฟ์ใหญ่ของ Sportygal คืนนี้ ต้องเป็นไลฟ์ของเรา"},{qk:"ep_c3",t:"ยอดคนดูสองแสนแล้ว ทุกคนรอดูเจ้าหญิงแพ้"},{qk:"ep_c4",t:"ถ้าฉันชนะ เธอต้องเลิกชก แล้วมาเป็นของฉันคนเดียว"}],
   between:["คอมเมนต์ในไลฟ์ไหลเร็วจนอ่านไม่ทัน แฟนคลับตัวจริงเริ่มพิมพ์ชื่อค่ายศิริชัยตามกัน","มาเบลล์กับมินนี่จับมือกันยืนข้างเวที ไม่มีใครถอย"],
   intro:G=>[epN("Sportygal จัดไลฟ์ใหญ่ที่ลานกลางเกาะเมืองอยุธยา คนดูหน้าเวทีหลายพัน คนดูออนไลน์อีกหลายแสน"),
    epN("กลางไลฟ์ บัญชีใหม่ของหัวหน้าซาแซงคอมเมนต์ท้า \"ลงมาชกกลางไลฟ์ ถ้าไม่กล้า เพื่อนเธอคนต่อไปเจ็บ\" แล้วเขาก็เดินแหวกคนดูขึ้นมาที่หน้าเวทีจริง ๆ พร้อมพวก"),
-   epNpc("คุณกฤต ผู้จัดการส่วนตัว","อลิเซีย อย่าลงไป! เดี๋ยวสปอนเซอร์…","krit"),
-   epC("central","angry","คุณกฤตคะ…เรื่องตารางของฉัน ฉันรู้หมดแล้ว"),
-   epNpc("คุณกฤต ผู้จัดการส่วนตัว","…","krit_panic"),
+   epNpc("มิ้นท์","รหัสปฏิทินเปลี่ยนแล้วค่ะ หลักฐานเสียงคุณกฤตกับแชตซาแซงส่งตำรวจไซเบอร์แล้ว…ตำรวจมาถึงในครึ่งชั่วโมง","mint"),
+   epN("กลางฝูงคนท้ายลาน มีผู้ชายสวมหมวกแก๊ปดึงต่ำยืนถือมือถือถ่ายไลฟ์อยู่ หน้าคุ้นจนมาเบลล์ชี้ทันที \"คุณกฤต\""),
    epC("central","happy","ค่ายศิริชัยคะ ขึ้นกับฉันนะคะ คืนนี้ทุกไฟต์เป็นไฟต์จริง")],
+  /* v1.91.388: the special round — Alicia, Mabelle and Minnie sing before the main event (RG_SING), the real fans drown out the sasaeng comments */
+  pre:(G,go)=>{if(typeof RG_SING==="undefined"){go();return;}
+   playScene([epN("ก่อนคู่เอก อลิเซียขอเวลาห้านาที ยื่นไมค์ให้มาเบลล์กับมินนี่ \"เพลงเดียวค่ะ ให้แฟนคลับตัวจริงร้องกลบคอมเมนต์พวกนั้น\"")],()=>RG_SING.open(q=>{const ok=(q||0)>=.6;if(typeof rgMeet==="function")rgMeet(G,"alicia",ok?3:1);save();
+     playScene([epN(ok?"ทั้งลานร้องท่อนฮุกตามจนคอมเมนต์ซาแซงไหลหายไปจากจอ ยอดคนดูไลฟ์ทะลุสามแสน":"เสียงร้องตามยังไม่ดังพอ คอมเมนต์ซาแซงยังขึ้นเต็มจอ แต่สามคนยืนจับมือกันไม่ถอย")],go,{bg:"ayutthaya",look:"casual"});}),{bg:"ayutthaya",look:"casual"});},
   win:G=>[epN("หัวหน้าซาแซงนั่งลงกลางเวที ไฟทุกดวงส่องลงมาที่เขา ยอดคนดูไลฟ์ทะลุห้าแสน"),
    epC("central","happy","ทุกคนที่ดูอยู่คะ…ฉันชกเพราะฉันรักมัน ไม่ใช่เพราะมีใครดู"),
    epC("central","happy","ถ้าใครรักฉันจริง ไม่ต้องตามฉัน ไม่ต้องรู้ว่าฉันนอนห้องไหน…แค่มาดูฉันชกบนเวที แค่นั้นพอแล้วค่ะ"),
    epN("แฟนคลับตัวจริงช่วยกันรายงานบัญชีซาแซงทั้งหมดภายในคืนเดียว ตำรวจไซเบอร์รับเรื่องคดีแฉข้อมูลเด็กของทีมมินนี่"),
-   epN("อลิเซียประกาศยกเลิกสปอนเซอร์นาคาเอเนอร์จี้ดริงค์และเลิกจ้างคุณกฤตกลางไลฟ์ Sportygal จะดูแลตัวเองทั้งหมดต่อจากนี้"),
+   epN("ตำรวจพาตัวคุณกฤตออกจากลานพร้อมหัวหน้าซาแซง ข้อหาขายข้อมูลส่วนตัว คนดูไลฟ์พิมพ์ชื่อมิ้นท์ขึ้นจอเป็นแถว"),
+   epN("อลิเซียประกาศกลางไลฟ์ว่าจะไม่รับเงินจากนาคาเอเนอร์จี้ดริงค์อีก Sportygal จะดูแลตัวเองทั้งหมดต่อจากนี้ มีมิ้นท์เป็นผู้จัดการ"),
    epNpc("คุณเกริก","ค่ายเล็กของคุณทำให้สปอนเซอร์ผมหายไปอีกคนแล้วนะครับ…พบกันในระดับนานาชาติ","krerk"),
    epN("คุณเกริกยิ้มแล้วเดินออกจากลานไปเงียบ ๆ")],
   lose:G=>[epN("ค่ายศิริชัยแพ้กลางไลฟ์ หัวหน้าซาแซงหัวเราะแล้วหายเข้าไปในฝูงชน อลิเซียประกาศจะจัดไลฟ์ใหม่ในอีกสองสัปดาห์")]},
