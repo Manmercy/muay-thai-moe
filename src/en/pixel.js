@@ -626,6 +626,9 @@ const CTALK_DAY=[
  [["k","Mom's sent thirty stickers since this morning."],["c","Your mom's more excited than you are."]],
  [["f","Fah's on tiger design number fifty-one!"],["k","Let me see!"],["f","…Don't laugh at the tail."]],
  [["r","Praew sent knee tape for Ploy."],["p","…Tell her thanks."]],
+ [["r","Zumba in the park this evening. Who's coming?"],["m","Mali's in~!"],["f","…Fah's coming too, but standing at the back."]],
+ [["f","Another round of Snakes and Ladders, Rin?"],["r","…No."],["f","Scared to lose!"],["r","Set up the board."]],
+ [["r","Kati, is this the right smell?"],["k","It's burnt, Rin!"]],
  [["m","Who wants to try Mali's new khanom krok recipe~"],["k","Which recipe?"],["m","Kaeng tai pla~"],["k","…I'm going for a run first."]],
 ];
 const CTALK_NIGHT=[

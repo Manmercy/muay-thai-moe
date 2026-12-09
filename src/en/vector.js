@@ -361,7 +361,7 @@ EVENTS.push(
      ...vgIf(G,"kati",[{n:"kati",f:"sad",l:"casual",t:"You were the first person to watch every one of my fight tapes. Back when we were still rivals."}]),
      ...vgIf(G,"mali",[{n:"mali",f:"sad",l:"casual",t:"When I cried after losing, you didn't comfort me. You just sat next to me until I stopped on my own. …I liked that."}]),
      ...vgIf(G,"rin",[{n:"rin",f:"sad",l:"casual",t:"You never asked why I left Golden Tiger without saying goodbye. I still owe you that explanation."}]),
-     ...vgIf(G,"fah",[{n:"fah",f:"pout",l:"casual",t:"…If you go, who's going to stop me?"}]),
+     ...vgIf(G,"fah",[{n:"fah",f:"pout",l:"casual",t:"If you go, who's going to stop me?"}]),
      {n:"ploy",f:"flustered",l:"casual",t:"…You lot, honestly."}]}])},
    {t:"\"Yes. We really were planning. Because we're scared of losing you.\"",then:vecThen(6,[{n:"ploy",f:"surprised",l:"casual",t:"…Scared of losing me?"},
      {n:"nar",t:"Ploy sits down, takes the marker, crosses out rule four, and adds rule five underneath: 'Ask Ploy first.'"},

@@ -40,7 +40,7 @@ const QEND={
    {n:"nar",t:"Mali sits alone at the Don Sak pier until the sun goes down."},
    {n:"mali",f:"sad",l:"casual",t:"Mali wanted Mom to be proud… not this year."},
    {n:"nar",t:"Mom sends a short message: “Come home for gaeng tai pla. I've been proud of you since the day you dared to step into the ring.”"},
-   {n:"mali",f:"happy",l:"casual",t:"…Mom's a cheat. Sending that right when I'm sad~"}],
+   {n:"mali",f:"happy",l:"casual",t:"Mom's a cheat. Sending that right when I'm sad~"}],
   missed:[
    {n:"mali",f:"sad",l:"casual",t:"I didn't even get to fight the big rounds…"},
    {n:"coach",t:"You're the toughest kid I've ever seen. This just wasn't your year."},
@@ -82,7 +82,7 @@ const QEND={
    {n:"nar",t:"Fah rides Grandma's motorbike to the wooden house by the Ping with the belt. Grandma has been waiting at the door since the afternoon."},
    {n:"fah",f:"flustered",l:"casual",t:"Grandma! Don't get up! …I just brought it to show you. I'm not crying, okay!"},
    {n:"nar",t:"Grandma strokes the tiger on Fah's arm and says softly, “My tiger has come home.”"},
-   {n:"fah",f:"happy",l:"casual",t:"…Fine, I'll cry a little today. Just today!"}],
+   {n:"fah",f:"happy",l:"casual",t:"Fine, I'll cry a little today. Just today!"}],
   final:[
    {n:"fah",f:"angry",l:"casual",t:"Lost! I lost the final! …I'm not sad, okay, just angry!"},
    {n:"nar",t:"That night Grandma called to ask about the fight, like every fight. Fah was quiet for a long time."},

@@ -58,7 +58,7 @@ EVENTS.push(
    {t:"\"At first I only came to see what I could do. …But now I'm not thinking of going back.\"",fx:G=>add(G,"fah","trust",5),then:[
      {n:"fah",f:"flustered",l:"casual",t:"…Really? If you're lying, I'll draw a tiger on your arm every day."},{n:"fah",f:"happy",l:"casual",t:"I'm not happy about it! I just don't want to find someone new to pay for my Isan sausages."}]},
    {t:"\"I don't know. But right now I'm here.\"",fx:G=>add(G,"fah","bond",2),then:[
-     {n:"fah",f:"pout",l:"casual",t:"…Grown-ups always answer like that."},{n:"fah",f:"sad",l:"casual",t:"Still better than lying. I'll count the days you stay myself."}]}]}]},
+     {n:"fah",f:"pout",l:"casual",t:"Grown-ups always answer like that."},{n:"fah",f:"sad",l:"casual",t:"Still better than lying. I'll count the days you stay myself."}]}]}]},
 
  {id:"mg_ploy",pri:2,look:"casual",bg:"camp",when:G=>mgIn(G,"ploy")&&G.flags.ployJoinedAbs!=null&&mgAt(G,G.flags.ployJoinedAbs+10)&&!(G.F.ploy.injury>0),steps:[
   {n:"nar",t:"Ploy sees the manager hang up on Mom and then sit very still for a long time."},

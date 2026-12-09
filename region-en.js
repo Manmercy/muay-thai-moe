@@ -984,7 +984,7 @@ RG_TRIPX.lopburi={bg:"lopburi_monkeys",steps:G=>{const top=rgTopGirl(G),fah=rgIn
   {n:"nar",t:"The biggest monkey snatches the whole bag of souvenir snacks, then sits on a lamppost unwrapping them in front of everyone."},
   fah?{n:"fah",f:"angry",l:"casual",t:"Hey! That's Fah's snack! Get down here right now, Fah'll kick you off that pole!"}:{n:"coach",t:"Don't try to get it back. It'll call fifty more of its friends."},
   {n:"nar",t:"Another monkey grabs the hand wraps drying behind the van, wraps them round its head like a fighter, and squares up at everyone."},
-  ...(fah?[{n:"fah",f:"surprised",l:"casual",t:"…Its guard is better than the new kids at camp."}]:[]),
+  ...(fah?[{n:"fah",f:"surprised",l:"casual",t:"Its guard is better than the new kids at camp."}]:[]),
   ...(top?[{n:top.id,f:"happy",l:"casual",t:"Take a photo first! This clip is going straight on the camp page."}]:[]),
   {n:"coach",t:"Forget it… we'll come back for the wraps next year. It'll probably be Lopburi's champion by then."},
   {fx:G2=>{for(const f of roadRiders(G2))f.morale=Math.min(100,(f.morale||0)+2);}},
@@ -1382,7 +1382,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
   {n:"nar",show:[{id:"lada",l:"casual"}],t:"Then the pink eye lights up again. Ladda grins as wide as before and waves at Fah like they just finished playing."},
   {n:"nar",show:[{id:"npc:krerk"}],t:"Mr. Krerk looks at his daughter from the second-floor balcony with an expression no one in the warehouse has seen before, then turns and leaves first."},
   {n:"nar",show:[{id:"fah",l:"casual"}],t:"Ladda follows her father out without another word. The warehouse's steel door slides shut."},
-  {n:"fah",f:"pout",l:"casual",t:"...Hey. Did Fah say too much?",choice:[
+  {n:"fah",f:"pout",l:"casual",t:"Hey. Did Fah say too much?",choice:[
    {t:"\"Maybe that's the first time in her life anyone has asked her\"",fx:G2=>{add(G2,"fah","bond",2);G2.region.final.fahAsk=1;},then:[{n:"fah",f:"flustered",l:"casual",t:"First time in her life... who could live like that? Fah's not worried about her! Just... annoyed."}]},
    {t:"\"Next time you meet, ask her again\"",fx:G2=>{add(G2,"fah","bond",2);G2.region.final.fahAsk=2;},then:[{n:"fah",f:"happy",l:"casual",t:"I'll ask. I'll keep asking until she answers, even if I have to punch her between questions!"}]}]},
   ...rgIf(rin,[{n:"rin",f:"sad",l:"casual",t:"Ladda fights the modern style, like Fah. I used to think Fah had no sister in her style... after tonight I'm not so sure."},
@@ -2238,7 +2238,7 @@ const RG_WARM=[
  {id:"kati_gloves",g:["kati"],ok:G=>rgB(G)>=1,bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:"1 a.m. Kati's light is still on, her door half open. She sits by the window with her first gloves on her lap."},
   {n:"kati",f:"sad",l:"casual",t:`Grandpa, tonight I'm sleeping in ${D.name}. The farthest from home I've ever been.`},
-  {n:"kati",f:"surprised",l:"casual",t:"...Manager! You heard? I bring these gloves on every trip. Otherwise I can't sleep.",choice:[
+  {n:"kati",f:"surprised",l:"casual",t:"Manager! You heard? I bring these gloves on every trip, or I can't sleep.",choice:[
    {t:"Sit down beside her and ask which province her grandpa liked best",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"happy",l:"casual",t:"Grandpa loved Uttaradit most. He said the crowd there shouted louder than anywhere... I want to take everyone there someday."}]},
    {t:"\"Your grandpa must be glad you brought the camp this far\"",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"flustered",l:"casual",t:"…and I didn't come alone, either. The manager and everyone came too."}]}]}]},
  {id:"kati_kids",g:["kati"],r:"north",bg:"rg_north",s:(G,D)=>[
@@ -2262,13 +2262,13 @@ const RG_WARM=[
   {n:"nar",t:"At dusk Mali sits alone on the beach hugging her knees, not smiling like she usually does."},
   {n:"mali",f:"sad",l:"casual",t:"This sea looks just like the one in front of home in Chaiya... Dad used to bring Mali to watch the fishing boats come in."},
   {n:"mali",f:"sad",l:"casual",t:"Mali doesn't want to smile today. Just for one day... you don't have to say anything.",choice:[
-   {t:"Sit beside her quietly until it's dark",fx:G2=>add(G2,"mali","bond",3),then:[{n:"nar",t:"The waves keep coming in until the first boat light shows on the horizon."},{n:"mali",f:"happy",l:"casual",t:"...Thank you for not asking. Tomorrow Mali will smile for everyone like always~"}]},
+   {t:"Sit beside her quietly until it's dark",fx:G2=>add(G2,"mali","bond",3),then:[{n:"nar",t:"The waves keep coming in until the first boat light shows on the horizon."},{n:"mali",f:"happy",l:"casual",t:"Thank you for not asking. Tomorrow Mali'll smile for everyone like always~"}]},
    {t:"\"Your dad must have seen you fight from somewhere\"",fx:G2=>add(G2,"mali","bond",2),then:[{n:"mali",f:"sad",l:"casual",t:"...Mali wants to believe that. Could you say it again? Just once."}]}]}]},
  {id:"mali_cry",g:["mali"],ok:G=>rgB(G)>=2,bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:"Everyone gathers in Ploy's room, but Mali has been gone too long. The manager finds her on the fire stairs, eyes red."},
   {n:"mali",f:"flustered",l:"casual",t:"Oh! I'm not crying~ It's just... every time the camp wins, Mali wishes Dad could see."},
   {n:"mali",f:"sad",l:"casual",t:"Dad used to say women's boxing had no future... our camp has "+rgB(G)+" belts now. I wish Dad could see.",choice:[
-   {t:"\"Your future's already started, and everyone in the camp sees it\"",fx:G2=>add(G2,"mali","bond",3),then:[{n:"mali",f:"happy",l:"casual",t:"...Everyone in the camp sees it. That's true~ Let's go back in and celebrate."}]},
+   {t:"\"Your future's already started, and everyone in the camp sees it\"",fx:G2=>add(G2,"mali","bond",3),then:[{n:"mali",f:"happy",l:"casual",t:"Everyone in the camp sees it. That's true~ Let's go back in and celebrate."}]},
    {t:"Hand her a handkerchief and wait until she stops crying",fx:G2=>add(G2,"mali","bond",2),then:[{n:"mali",f:"flustered",l:"casual",t:"Your handkerchief, Mali's borrowing it. I'll wash it and give it back... maybe I won't~"}]}]}]},
  {id:"rin_stars",g:["rin"],bg:"night",s:(G,D)=>[
   {n:"nar",t:"On the hotel roof, Rin lies on a deckchair, her black notebook closed beside her."},
@@ -2348,7 +2348,7 @@ const RG_WARM=[
   {n:"kati",f:"happy",l:"casual",t:"You're on! Manager, you're the referee!"},
   {n:"nar",t:"They take off together. Fah passes her on the last corner, but Kati leaps and slaps the shop door half a step ahead."},
   {n:"fah",f:"pout",l:"casual",t:"Doesn't count! Kati jumped! You, judge it again!",choice:[
-   {t:"Give it to Kati",fx:G2=>{add(G2,"kati","bond",2);add(G2,"fah","bond",1);},then:[{n:"fah",f:"pout",l:"casual",t:"...Fine, Fah's buying. But Fah picks the flavour!"},{n:"kati",f:"happy",l:"casual",t:"Ice cream you win tastes better than any other!"}]},
+   {t:"Give it to Kati",fx:G2=>{add(G2,"kati","bond",2);add(G2,"fah","bond",1);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine, Fah's buying. But Fah picks the flavour!"},{n:"kati",f:"happy",l:"casual",t:"Ice cream you win tastes better than any other!"}]},
    {t:"Call it a draw and buy for both of them",fx:G2=>{add(G2,"kati","bond",2);add(G2,"fah","bond",2);},then:[{n:"fah",f:"flustered",l:"casual",t:"...A draw, then. Next time Fah wins clean! Your ice cream's not bad, by the way."}]}]}]}];
 function rgWarmPick(G,T){const R=G.region,D=ROAD_DEST[T.dest];if(!R||!D)return null;const seen=R.warm=R.warm||{},P=T.party||[];
   const here=id=>P.includes(id)&&G.F[id]&&G.F[id].camp==="player";

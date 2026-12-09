@@ -38,7 +38,7 @@ EVENTS.push(
   {n:"ploy",f:"happy",t:"How many fighters does Sirichai have now? A team needs three. Three not counting Kru Daeng."},
   {n:"fah",f:"happy",t:"I'll be waiting in the final! If you don't make it, I'll send you a photo of the cup!"},
   {inject:G=>{const n=roster(G).length;return n>=3?[{n:"kati",f:"angry",l:"casual",t:"Our team's full! See you in the final!"}]
-    :[{n:"kati",f:"angry",l:"casual",t:"…There are only "+n+" of us, Kru."},{n:"coach",t:"There's time before the first round in week eight. Go find teammates. There are plenty of fighters hesitating outside our gate."}];}},
+    :[{n:"kati",f:"angry",l:"casual",t:"There are only "+n+" of us, Kru."},{n:"coach",t:"There's time before the first round in week eight. Go find teammates. There are plenty of fighters hesitating outside our gate."}];}},
   {n:"nar",t:"(District Cup team bouts · first round week 8 · semi-final week 15 · final week 22 · three fighters per team, two wins go through)"},
   {fx:G=>{G.cup.round=.5;}}]},
  /* rounds 1 and 2: the line-up, two weeks before */
@@ -127,7 +127,7 @@ EVENTS.push(
   {n:"nar",t:"The second envelope is thinner than the rest: a carbon copy, the original already sent. It's addressed to 'Ploy, age fifteen, Korat'."},
   {n:"kati",l:"casual",t:"(Reading) 'My name is Chai. I have a small boxing camp in Chiang Mai. I saw you fight at the temple fair. Your punch has something nobody can teach.'"},
   {n:"kati",l:"casual",t:"(Reading) 'This camp's door has no lock. Come whenever you like. Leave whenever you like.'"},
-  {n:"kati",f:"surprised",l:"casual",t:"…Grandpa invited Ploy when she was fifteen! And she went to Golden Tiger instead."},
+  {n:"kati",f:"surprised",l:"casual",t:"Grandpa invited Ploy when she was fifteen! And she went to Golden Tiger instead."},
   {n:"coach",t:"Her family needed a scholarship. Golden Tiger gave one. Grandpa Chai could only offer food and a bed. …He was never angry with that girl."},
   {inject:G=>inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:"…The original's still in my bag. I've carried it for over ten years."}]:[{n:"kati",f:"sad",l:"casual",t:"I'll keep this copy. One day Ploy might want to read it again."}]},
   {fx:G=>{G.flags.glPloy=1;}}]},
