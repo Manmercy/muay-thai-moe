@@ -4344,6 +4344,8 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qra-chain{position:absolute;width:.5%;min-width:2px;transform:translateX(-50%);background:repeating-linear-gradient(180deg,#5a6070 0 3px,#8a90a0 3px 6px);z-index:1}
 .qra canvas.qra-me{left:24%;bottom:12%;height:36%}
 .qra-coach{left:8%;bottom:9%;width:18%;animation-name:qraWalk2}
+/* (Man: "the gym should look smaller than the camp view, one fighter alone looks lonely") */
+.qr-room{width:min(84%,460px);margin:0 auto}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -5836,7 +5838,8 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
 const DREAM={kati:{n:"อุปกรณ์คลาสเด็กวันเสาร์",goal:150000,perk:"เด็กอยากเรียน +3"},mali:{n:"ร้านขนมครก",goal:150000,perk:"รายได้ร้านขนมครก ฿1,500/สัปดาห์"},rin:{n:"ทุนปริญญาเอก",goal:150000,perk:"ดูเทปคู่ชกฟรี"},ploy:{n:"ทุนเด็กโคราช",goal:150000,perk:"ทั้งค่ายกำลังใจ +1/สัปดาห์"},fah:{n:"ซ่อมบ้านยาย",goal:150000,perk:"ฟ้ากำลังใจ +2/สัปดาห์"}};
 const dreamDone=(G,id)=>!!(G&&G.dreamDone&&G.dreamDone[id]);
 const BONUS_BASE=[0,10000,30000,60000],bonusMul=G=>Math.min(2,1+.25*((G.season||1)-1)),bonusAmt=(G,i)=>Math.round(BONUS_BASE[i]*bonusMul(G)/1000)*1000;
-const upkeep=G=>1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+[0,0,800,1800][campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
+/* v1.91.413 (bug hunt): in Quick Mode upgrades are paid once from prize money and add no running cost — a full gym cost 9,100 a week and could bankrupt the run */
+const upkeep=G=>G&&G.casual?1800+petFood(G):1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+[0,0,800,1800][campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
 function weeklyNet(G){return classIncome(G)-upkeep(G)-wages(G);}
 
 function eligible(G,f){const st=stageOf(G.week);
@@ -13707,7 +13710,7 @@ function trustText(f){const t=Math.round(f.trust||0),b=Math.round(trustBonus(f)*
   return `เชื่อใจ ${t}: ${b>0?`ทำตามคำสั่งจากมุมเวทีได้ดี ความแม่น +${b}%`:b<0?`ยังลังเลกับคำสั่งจากมุม ความแม่น ${b}%`:"ทำตามคำสั่งตามปกติ"}${t>=60?" · แพ้แล้วกำลังใจลดน้อยลง":" · ถึง 60 แพ้แล้วใจไม่ห่อเหี่ยว"}`;}
 function personaOf(op){return !op.canon&&typeof PERSONA!=="undefined"?PERSONA[op.name]:null;}
 function oppMemoHTML(op,bk){const L=bk.last,dv=+(ovr(op.a)-L.ovr).toFixed(1);
-  return `<div class="memo"><b>📒 สมุดครูแดง</b><span>เคยเจอ ${bk.n} ครั้ง · ล่าสุดปีที่ ${L.season} สัปดาห์ ${L.wk} (${L.res==="W"?"เราชนะ":L.res==="L"?"เราแพ้":"เสมอ"}${L.type?` ${esc(L.type)}`:""})</span><span>ตอนนั้นอาวุธหลัก: ${attrName(L.top)} · แผนแก้ทางเดิม: ซ้อม "${PRESETS[L.cp]?PRESETS[L.cp].name:"-"}"</span><span class="dim">${dv>=.8?`ดูฟิตขึ้นกว่าครั้งก่อนมาก`:dv>=.3?`ดูเก่งขึ้นจากครั้งก่อนนิดหน่อย`:"ฝีมือพอ ๆ กับครั้งก่อน"} · ข้อมูลเก่า อาจมีท่าใหม่</span></div>`;}
+  return `<div class="memo"><b>📒 สมุด${coachNm()}</b><span>เคยเจอ ${bk.n} ครั้ง · ล่าสุดปีที่ ${L.season} สัปดาห์ ${L.wk} (${L.res==="W"?"เราชนะ":L.res==="L"?"เราแพ้":"เสมอ"}${L.type?` ${esc(L.type)}`:""})</span><span>ตอนนั้นอาวุธหลัก: ${attrName(L.top)} · แผนแก้ทางเดิม: ซ้อม "${PRESETS[L.cp]?PRESETS[L.cp].name:"-"}"</span><span class="dim">${dv>=.8?`ดูฟิตขึ้นกว่าครั้งก่อนมาก`:dv>=.3?`ดูเก่งขึ้นจากครั้งก่อนนิดหน่อย`:"ฝีมือพอ ๆ กับครั้งก่อน"} · ข้อมูลเก่า อาจมีท่าใหม่</span></div>`;}
 /* v1.91.80 (Man): Rin analyses the tape — a year of the opponent's numbers (recorded every 4 weeks, plus our last bout and the tape itself),
    what rose fastest, how her pace compares, and where she'll likely be on fight night. Needs the tape AND Rin in camp. */
 const RH_ROWS=["ฝีมือรวม","หมัด","เตะ","เข่า/ศอก","การ์ด","อึด"];
@@ -14267,7 +14270,7 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   const cut=r.stage==="local"?4:r.stage==="district"?4:0;
   /* v1.91.322 (Man: new players quit after the first weekly report — red "out of zone" and money going down read as losing) — the first weeks of a new camp read as a start, not a verdict */
   const early=(G.season||1)===1&&r.stage==="local"&&r.week<=6;
-  const coachEarly=early&&r.week<=3?`<div class="ctip wkcoach"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแดง:</b> ${r.week===1?"สัปดาห์แรกค่าพลังขึ้นทีละนิด เป็นเรื่องปกติ ชนะไฟต์เมื่อไหร่ แต้มอันดับกับเงินจะเข้ามาเอง":r.week===2?"ค่ายเพิ่งตั้งตัว รายจ่ายมากกว่ารายรับไปก่อน เงินจริงมาจากค่าตัวไฟต์กับคลาสพิเศษ":`ยังเหลือ ${20-r.week} สัปดาห์ก่อนตัดรอบตำบล ชนะสักสามสี่ไฟต์ก็ติดท็อปสี่แล้ว`}</span></div>`:"";
+  const coachEarly=early&&r.week<=3?`<div class="ctip wkcoach"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${r.week===1?"สัปดาห์แรกค่าพลังขึ้นทีละนิด เป็นเรื่องปกติ ชนะไฟต์เมื่อไหร่ แต้มอันดับกับเงินจะเข้ามาเอง":r.week===2?"ค่ายเพิ่งตั้งตัว รายจ่ายมากกว่ารายรับไปก่อน เงินจริงมาจากค่าตัวไฟต์กับคลาสพิเศษ":`ยังเหลือ ${20-r.week} สัปดาห์ก่อนตัดรอบตำบล ชนะสักสามสี่ไฟต์ก็ติดท็อปสี่แล้ว`}</span></div>`:"";
   const tu=(r.tierUp||[]).filter(x=>G.F[x.id]),hu=(r.heartUp||[]).filter(x=>G.F[x.id]);
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
@@ -15313,7 +15316,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     if(U.stage==="talk")mid+=U.b.think?thinkHTML():brawlTalkHTML();
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>บันทึกการชกทั้งหมด</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
-  const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแดง:</b> ${esc(me.name)}เจ็บหนักแล้ว เลือดเหลือแค่ ${Math.max(1,Math.round(U.F.A.hp))} ถ้าชกต่อแล้วโดนน็อก ต้องพักหลายสัปดาห์ จะโยนผ้าไหม</span></div>`:""}<h3>🏳️ โยนผ้ายอมแพ้?</h3><p>ไฟต์นี้จะนับเป็นแพ้ทันที แต่นักมวยจะไม่เจ็บหนักกว่านี้ (กำลังใจลดลง)</p><div class="ctrl"><button class="btn" data-act="towelno">ชกต่อ</button><button class="btn primary" data-act="towelyes">ยอมแพ้</button></div></div></div>`:"";
+  const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)}เจ็บหนักแล้ว เลือดเหลือแค่ ${Math.max(1,Math.round(U.F.A.hp))} ถ้าชกต่อแล้วโดนน็อก ต้องพักหลายสัปดาห์ จะโยนผ้าไหม</span></div>`:""}<h3>🏳️ โยนผ้ายอมแพ้?</h3><p>ไฟต์นี้จะนับเป็นแพ้ทันที แต่นักมวยจะไม่เจ็บหนักกว่านี้ (กำลังใจลดลง)</p><div class="ctrl"><button class="btn" data-act="towelno">ชกต่อ</button><button class="btn primary" data-act="towelyes">ยอมแพ้</button></div></div></div>`:"";
   return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":""}" data-sk="fight" role="dialog" aria-label="การชก"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"เคลียร์กันบนเวที":b.region&&b.region.nlfinal?`ไฟต์ใต้ดิน · นัด ${NL_ORDER.indexOf(b.region.nlfinal)+1}`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">ยก ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds} ยก</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
 function liveStats(){const U=UI.fight,F=U.F;if(!F)return "";let la=0,lb=0;
   for(const e of U.shown){if(!e.ev)continue;const sd=sideOf(e,F);if(e.ev==="hit"||e.ev==="counter"){if(sd==="A")la++;else lb++;}}
@@ -15353,7 +15356,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   const note=B.sta<40?"คู่ชกเริ่มหมดแรง":A.sta<40?"เราแรงเหลือน้อย":A.rlanded<B.rlanded-2?"ยกนี้เราโดนเยอะ":B.legs>20?"ขาคู่ชกเริ่มหนัก":A.rage?"ยังเลือดเดือดอยู่!":"";
   const slots=(C.need||[]).map((k,i)=>{const g=C.got[i];return `<span class="cslot ${g==null?"":g===k?"ok":"bad"}">${PIX[k]}</span>`;}).join('<i class="arr">›</i>');
   return `<div class="corner px"><div class="chead"><b>พักยก ${F.round}</b><button class="chip cardbtn" data-act="cshow" aria-pressed="${!!U.cshow}">${U.cshow?F.cards.map((c,i)=>`ย${i+1} ${c[0]}–${c[1]}`).join(" · "):"ดูคะแนนยกที่ผ่านมา ▸"}</button><span class="chip">เข้าเป้า ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="การ์ดทำงานในไฟต์นี้">🃏×${A.scN}</span>`:""}</div>
-   ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>ครูแดงจัดการให้แล้ว · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"สดชื่นเต็มที่!":C.q>0?"ดีขึ้นนิดหน่อย":"ยังไม่ค่อยดีขึ้น"):"ทำตามลำดับนี้"}</span><div class="cslots">${slots}</div></div>
+   ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}จัดการให้แล้ว · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"สดชื่นเต็มที่!":C.q>0?"ดีขึ้นนิดหน่อย":"ยังไม่ค่อยดีขึ้น"):"ทำตามลำดับนี้"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
    <div class="ohead"><b>คำสั่งยกถัดไป</b>${coachOn()?`<button class="btn sm" data-act="chint">คำแนะนำครู</button>`:""}</div>
    <div class="opts">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
@@ -15409,7 +15412,7 @@ function cornerThinkHTML(F){const A=F.A,B=F.B;const diff=F.cards.reduce((x,c)=>x
   T.push(diff>1?`ฟังนะ ยกที่ผ่านมาเราเก็บคะแนนได้ดี ${left<=1?"เหลือยกเดียวแล้ว คิดดี ๆ ว่าคุ้มจะเสี่ยงไหม":"แต่อย่าเพิ่งวางใจ"}`:diff<-1?`หายใจลึก ๆ… ตอนนี้เราเป็นรอง ${left<=1?"ยกสุดท้ายแล้ว ถ้าไม่เปลี่ยนอะไรก็จบแบบนี้":`ยังเหลือ ${left} ยก ยังพลิกได้`}`:"ยังสูสีอยู่ กรรมการยังไม่เอียงไปทางไหน");
   if(bt)T.push(`เขาทำแต้มด้วย${W[bt[0]]}มากที่สุด ${bt[1]} ครั้งแล้ว${bt[0]==="kick"?" ถ้าปล่อยให้ยืนระยะเตะต่อไป เราลำบากแน่":bt[0]==="knee"||bt[0]==="elbow"?" เขาชอบเข้ามาวงใน":""}`);
   T.push(A.sta<40?`แรงเธอเหลือไม่ถึงครึ่ง ${Math.round(A.sta)}% ครูเห็นการ์ดเริ่มตกแล้ว`:B.sta<45?`ดูเขาสิ หอบแล้ว แรงเหลือราว ${Math.round(B.sta)}% แต่เรายังมี ${Math.round(A.sta)}%`:at?`${W[at[0]]}ของเธอเข้าเป้าดี ${at[1]} ครั้ง`:"ยังไม่มีอาวุธไหนเข้าเป้าชัด ๆ");
-  return `<div class="fpop" role="dialog" aria-label="คำแนะนำครู"><div class="fpop-in px"><div class="fp-h"><img src="${faceSrc("coach")}" alt=""><div><b>ครูแดง</b><div class="meta">${read} · เหลือ ${left} ยก · แรง ${Math.round(A.sta)}% / ${Math.round(B.sta)}%</div></div></div>
+  return `<div class="fpop" role="dialog" aria-label="คำแนะนำครู"><div class="fpop-in px"><div class="fp-h"><img src="${faceSrc("coach")}" alt=""><div><b>${coachNm()}</b><div class="meta">${read} · เหลือ ${left} ยก · แรง ${Math.round(A.sta)}% / ${Math.round(B.sta)}%</div></div></div>
    <div class="ctalk">${T.map(t=>`<p>“${t}”</p>`).join("")}</div>
    ${first?`<p class="pctintro">ครูลองคิดล่วงหน้าว่าถ้าสั่งแต่ละแบบ เราน่าจะชนะกี่เปอร์เซ็นต์ เป็นแค่การเดาจากประสบการณ์ ส่งครูไปอบรมแล้วจะเดาแม่นขึ้น</p>`:""}
    <div class="rate">${Object.entries(CORNER).map(([k,o])=>`<div class="rt ${R[k][0]}"><i></i><b>${o.name}</b>${P?`<span class="pct num">${pctRange(P[k])}</span>`:""}<small>${R[k][1]}</small></div>`).join("")}</div>
@@ -15452,7 +15455,7 @@ function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",dr
    <ul class="insight">${fightInsight(F,U)}</ul>
    <div class="statgrid"><b class="r num">${F.A.landed}/${F.A.thrown}</b><span class="c">เข้าเป้า</span><b class="num">${F.B.landed}/${F.B.thrown}</b>
      <b class="r num">${acc(F.A)}</b><span class="c">ความแม่น</span><b class="num">${acc(F.B)}</b><b class="r num">${F.A.kd}</b><span class="c">ถูกนับ</span><b class="num">${F.B.kd}</b></div>
-   ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแดง:</b> ${coachNote(F,me)}</span></div>`:""}
+   ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip"><img src="${faceSrc("rin","happy")}" alt=""><span><b>ริน:</b> ${rinNote(F)}</span></div>`:""}
    <div class="ctrl">${r.win==="B"&&G.losses&&G.losses.length?`<button class="btn" data-act="frev">ทบทวนความพ่ายแพ้</button>`:""}<button class="btn primary" data-act="fdone">ไปต่อ ▸</button></div>
 </div>`;}
@@ -15468,7 +15471,7 @@ function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W
     :`เขาชนะด้วย${W[bt[0]]} ${ring} แล้วก่อนเจอกันอีก ซ้อม "${fix}" แก้ทางสัก 1-2 สัปดาห์`;
   const rin=G.F.rin.camp==="player"?`ยกที่เสียคะแนนหนักสุดคือยก ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1} · เราเข้าเป้า ${L.A.landed}/${L.A.thrown} เขา ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]}ของเขาเข้า ${bt[1]} ครั้ง${at&&at[1]?` ส่วน${W[at[0]]}ของเราได้ผลสุด (${at[1]})`:""}`:null;
   return `<h3>ทบทวน: ${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">สด.${L.wk} · แพ้${esc(L.type)} ยก ${L.round} · คะแนนรายยก ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
-   <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแดง:</b> ${kru}</span></div>
+   <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>ริน:</b> ${rin}</span></div>`:`<p class="meta dim">จ้างรินเข้าค่าย จะได้บทวิเคราะห์ตัวเลขละเอียด</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
   return `<h2>ทบทวนความพ่ายแพ้</h2>${L.length>1?`<div class="seg sm wrap">${L.map((x,k)=>`<button data-act="revpick" data-v="${k}" aria-pressed="${k===i}">สด.${x.wk} ${esc((G.F[x.a]||{}).name||"")}</button>`).join("")}</div>`:""}${L.length?lossBody(L[i])+lossTapeBtn(L[i]):'<p class="lead">ยังไม่เคยแพ้เลย</p>'}`;}
@@ -24397,7 +24400,7 @@ const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i
 const QRA_BAGS=[[["bag_1",330]],[["bag_1",300],["bag_2",360]],[["bag_3",300],["bag_3",360]],[["bag_4",330]],[["bag_5",280],["bag_5",330],["bag_5",380]]],QRA_BAG_Y=136; /* (Man: "how do you punch a bag hanging up there?") bags hang to chest height on a chain from the beam, over open floor */
 const QRA_ORDER=["lights","video","gear","kitchen","ring","sauna","hill","recovery"]; /* back to front */
 /* v1.91.413c (Man: "Codex's pixel art is clean, why does it look messy in the game?"): the pieces are now cut from Codex's full-size originals and drawn smooth-scaled; this is where each one sits inside its manifest box [boxW, boxH, x0, y0, x1, y1] */
-const QRA_BOX={"gear_1":[140,110,10,0,128,110],"gear_2":[140,130,6,0,134,130],"gear_3":[150,130,28,0,122,130],"gear_4":[160,140,4,0,154,140],"gear_5":[170,150,22,0,146,150],"bag_1":[50,130,6,0,42,128],"bag_2":[50,130,6,0,42,128],"bag_3":[50,130,6,0,42,128],"bag_4":[50,130,2,0,46,88],"bag_5":[50,130,6,0,44,128],"hill_1":[120,80,2,24,118,80],"hill_2":[140,100,22,0,118,100],"hill_3":[150,110,2,26,148,110],"recovery_1":[110,70,2,30,108,70],"recovery_2":[120,80,14,0,104,80],"recovery_3":[130,100,2,42,128,100],"recovery_4":[140,110,2,54,138,110],"kitchen_1":[100,90,2,34,98,90],"kitchen_2":[110,100,2,26,108,100],"sauna_1":[70,110,2,0,68,110],"sauna_2":[80,120,2,2,78,120],"video_1":[70,50,18,0,50,50],"video_2":[90,60,2,2,88,60],"video_3":[110,70,2,22,108,70],"ring_1":[220,70,2,20,218,70],"ring_2":[240,110,2,0,238,110],"ring_3":[260,130,2,0,258,130]};
+const QRA_BOX={"gear_1":[140,110,10,0,128,110],"gear_2":[140,130,6,0,134,130],"gear_3":[150,130,28,0,122,130],"gear_4":[160,140,4,0,154,140],"gear_5":[170,150,22,0,146,150],"bag_1":[50,130,6,0,42,128],"bag_2":[50,130,6,0,42,128],"bag_3":[50,130,6,0,42,128],"bag_4":[50,130,2,0,46,88],"bag_5":[50,130,6,0,44,128],"hill_1":[120,80,2,24,118,80],"hill_2":[140,100,22,0,118,100],"hill_3":[150,110,2,26,148,110],"recovery_1":[110,70,2,30,108,70],"recovery_2":[120,80,14,0,104,80],"recovery_3":[130,100,2,42,128,100],"recovery_4":[140,110,2,54,138,110],"kitchen_1":[100,90,2,34,98,90],"kitchen_2":[110,100,2,26,108,100],"sauna_1":[70,110,2,0,68,110],"sauna_2":[80,120,2,2,78,120],"video_1":[70,50,18,0,50,50],"video_2":[90,60,2,2,88,60],"video_3":[110,70,2,22,108,70],"ring_1":[220,70,2,20,218,70],"ring_2":[240,110,2,2,238,110],"ring_3":[260,130,2,8,258,130]};
 function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
   const piece=([n,w,h,x,y,an],cls)=>{const B=QRA_BOX[n];let l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y,ww=w;if(B){l=x-B[0]/2+B[2];t=(an==="b"?y-B[1]:y)+B[3];ww=B[4]-B[2];}const front=an==="b"&&y>=340;return `<img class="qra-p ${cls||""}${front?" front":""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(ww,640)}">`;};
   let L="";for(const k of QRA_ORDER){const lv=F[k==="gear"?"gym":k]||0;if(!lv)continue;const r=QRA[k][Math.min(lv,QRA[k].length)-1];L+=piece(r);
@@ -24567,10 +24570,10 @@ function qfBody(pic){const t=qfTotal(G),gl=t>=12?3:t>=5?2:1,nx=gl===1?5:gl===2?1
 const QPET_OPT=[["cat","แมวส้ม","กำลังใจขึ้นทุกสัปดาห์"],["dog","หมาพันทาง","ความล้าลดทุกสัปดาห์"],["rooster","ไก่ชน","ผลการฝึกเพิ่มนิดหน่อย"]];
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"qpet",casual:true,pri:57,look:"casual",bg:"gym",when:G=>casualOn(G)&&G.week>=24&&G.week<=28&&G.casual&&G.casual.fail==null&&!(G.pets||[]).length,
  steps:[{inject:G=>{const p=casPick(G),nm=casName(G,p);return [
-  {n:"nar",t:`เช้าวันจันทร์ มีสัตว์จรสามตัวมานอนอยู่หน้าประตูค่าย แมวส้ม หมาพันทาง กับไก่ชนหนึ่งตัว`},
+  {n:"nar",bg:qcKey(G),t:`เช้าวันจันทร์ มีสัตว์จรสามตัวมานอนอยู่หน้าประตูยิม แมวส้ม หมาพันทาง กับไก่ชนหนึ่งตัว`},
   {n:p,f:"happy",l:"casual",t:`ผู้จัดการ! เลี้ยงไว้สักตัวได้ไหม ${nm}ดูแลเองก็ได้!`},
   {n:"coach",t:"ตัวเดียวพอ ยิมเรามีข้าวไม่เยอะ เลือกเอาเอง"},
-  {choice:QPET_OPT.map(([k,label,eff])=>({t:`${label} (${eff})`,then:[{inject:G2=>{adoptPet(G2,k,PET_NAMES[k][0]);try{window.MTM_STATS&&MTM_STATS.track("quick_pet",{pet:k,girl:casPick(G2)});}catch(e){}return [{n:p,f:"happy",l:"casual",t:`${PET_NAMES[k][0]}! ต่อไปนี้แกเป็นคนของค่ายเราแล้วนะ`},{n:"nar",t:`🐾 ${PET_NAMES[k][0]} มาอยู่ค่ายแล้ว เล่นด้วยได้ที่ปุ่มสัตว์เลี้ยง`}];}}]}))}];}}]});
+  {choice:QPET_OPT.map(([k,label,eff])=>({t:`${label} (${eff})`,then:[{inject:G2=>{adoptPet(G2,k,PET_NAMES[k][0]);try{window.MTM_STATS&&MTM_STATS.track("quick_pet",{pet:k,girl:casPick(G2)});}catch(e){}return [{n:p,f:"happy",l:"casual",t:`${PET_NAMES[k][0]}! ต่อไปนี้แกเป็นคนของยิมเราแล้วนะ`},{n:"nar",t:`🐾 ${PET_NAMES[k][0]} มาอยู่ยิมแล้ว เล่นด้วยได้ที่แท็บห้องซ้อม`}];}}]}))}];}}]});
 function qintroHTML(){const nm=esc(qpName(casPick(G)));
   return `<div class="qin"><h2>Quick Mode เล่นยังไง</h2><p class="meta">ปั้น${nm}หนึ่งปีเต็ม ให้ได้แชมป์จังหวัด รอบละประมาณ 1 ชั่วโมง</p>
    <ol class="qin-l"><li><b>ฝึก</b> เลือกเมนูแล้วกดยืนยันโปรแกรม กดตอนเข็มอยู่ช่องทองได้โบนัส จากนั้นกดจบสัปดาห์ ยิมจะหาไฟต์ให้เอง</li><li><b>ไฟต์</b> ดูไฟต์ถัดไป ตั้งแผนชก และเป้าหมายของปี: สัปดาห์ 12, 20, 40 และชิงแชมป์สัปดาห์ 49</li><li><b>ห้องซ้อม</b> อัปเกรดอุปกรณ์ด้วยเงินรางวัล ห้องจะค่อย ๆ เปลี่ยนไป</li><li><b>ตัวละคร</b> พาเที่ยวแทนการซ้อมได้สัปดาห์ละครั้ง และตอบให้ตรงใจเธอในฉากพิเศษ 4 ครั้ง เพื่อปลดฉากหัวใจตอนจบ</li></ol>
@@ -25585,7 +25588,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="036706564f";
+var B="5f3a5a9102";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

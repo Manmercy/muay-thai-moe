@@ -1311,7 +1311,8 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
 const DREAM={kati:{n:"Gear for the Saturday kids’ class",goal:150000,perk:"Kids’ demand +3"},mali:{n:"A khanom krok shop",goal:150000,perk:"Khanom krok stall income ฿1,500 a week"},rin:{n:"Doctorate fund",goal:150000,perk:"Free opponent tapes"},ploy:{n:"A scholarship for Korat kids",goal:150000,perk:"Whole camp morale +1 a week"},fah:{n:"Fixing Grandma's house",goal:150000,perk:"Fah morale +2 a week"}};
 const dreamDone=(G,id)=>!!(G&&G.dreamDone&&G.dreamDone[id]);
 const BONUS_BASE=[0,10000,30000,60000],bonusMul=G=>Math.min(2,1+.25*((G.season||1)-1)),bonusAmt=(G,i)=>Math.round(BONUS_BASE[i]*bonusMul(G)/1000)*1000;
-const upkeep=G=>1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+[0,0,800,1800][campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
+/* v1.91.413 (bug hunt): in Quick Mode upgrades are paid once from prize money and add no running cost — a full gym cost 9,100 a week and could bankrupt the run */
+const upkeep=G=>G&&G.casual?1800+petFood(G):1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+[0,0,800,1800][campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
 function weeklyNet(G){return classIncome(G)-upkeep(G)-wages(G);}
 
 function eligible(G,f){const st=stageOf(G.week);
@@ -9182,7 +9183,7 @@ function trustText(f){const t=Math.round(f.trust||0),b=Math.round(trustBonus(f)*
   return `Trust ${t}: ${b>0?`follows corner orders well, accuracy +${b}%`:b<0?`still hesitant with corner orders, accuracy ${b}%`:"follows orders as usual"}${t>=60?" · losses hurt morale less":" · at 60, losses won't crush her spirit"}`;}
 function personaOf(op){return !op.canon&&typeof PERSONA!=="undefined"?PERSONA[op.name]:null;}
 function oppMemoHTML(op,bk){const L=bk.last,dv=+(ovr(op.a)-L.ovr).toFixed(1);
-  return `<div class="memo"><b>📒 Kru Daeng's notebook</b><span>Met ${bk.n} times · last in year ${L.season} week ${L.wk} (${L.res==="W"?"we won":L.res==="L"?"we lost":"Draw"}${L.type?` ${esc(L.type)}`:""})</span><span>Main weapon then: ${attrName(L.top)} · counter plan then: train "${PRESETS[L.cp]?PRESETS[L.cp].name:"-"}"</span><span class="dim">${dv>=.8?`Looks much sharper than last time`:dv>=.3?`Looks a little better than last time`:"About as good as last time"} · old info, she may have something new</span></div>`;}
+  return `<div class="memo"><b>📒 ${coachNm()}'s notebook</b><span>Met ${bk.n} times · last in year ${L.season} week ${L.wk} (${L.res==="W"?"we won":L.res==="L"?"we lost":"Draw"}${L.type?` ${esc(L.type)}`:""})</span><span>Main weapon then: ${attrName(L.top)} · counter plan then: train "${PRESETS[L.cp]?PRESETS[L.cp].name:"-"}"</span><span class="dim">${dv>=.8?`Looks much sharper than last time`:dv>=.3?`Looks a little better than last time`:"About as good as last time"} · old info, she may have something new</span></div>`;}
 /* v1.91.80 (Man): Rin analyses the tape — a year of the opponent's numbers (recorded every 4 weeks, plus our last bout and the tape itself),
    what rose fastest, how her pace compares, and where she'll likely be on fight night. Needs the tape AND Rin in camp. */
 const RH_ROWS=["Overall","Punch","Kick","Knee/Elbow","Guard","Endurance"];
@@ -9742,7 +9743,7 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   const cut=r.stage==="local"?4:r.stage==="district"?4:0;
   /* v1.91.322 (Man: new players quit after the first weekly report — red "out of zone" and money going down read as losing) — the first weeks of a new camp read as a start, not a verdict */
   const early=(G.season||1)===1&&r.stage==="local"&&r.week<=6;
-  const coachEarly=early&&r.week<=3?`<div class="ctip wkcoach"><img src="${faceSrc("coach")}" alt=""><span><b>Coach Daeng:</b> ${r.week===1?"Stats creep up a little in the first week, that's normal. Once you start winning fights, ranking points and money follow.":r.week===2?"The camp is just finding its feet, so costs beat income for now. The real money comes from fight purses and special classes.":`Still ${20-r.week} weeks until the sub-district cut. Win three or four fights and you're in the top four.`}</span></div>`:"";
+  const coachEarly=early&&r.week<=3?`<div class="ctip wkcoach"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${r.week===1?"Stats creep up a little in the first week, that's normal. Once you start winning fights, ranking points and money follow.":r.week===2?"The camp is just finding its feet, so costs beat income for now. The real money comes from fight purses and special classes.":`Still ${20-r.week} weeks until the sub-district cut. Win three or four fights and you're in the top four.`}</span></div>`:"";
   const tu=(r.tierUp||[]).filter(x=>G.F[x.id]),hu=(r.heartUp||[]).filter(x=>G.F[x.id]);
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
@@ -10788,7 +10789,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     if(U.stage==="talk")mid+=U.b.think?thinkHTML():brawlTalkHTML();
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>Full fight log</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
-  const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>Coach Daeng:</b> ${esc(me.name)} is badly hurt, only HP ${Math.max(1,Math.round(U.F.A.hp))}. If she gets knocked out she'll be off for weeks. Throw the towel?</span></div>`:""}<h3>🏳️ Throw in the towel?</h3><p>The fight counts as a loss right away, but she won't get hurt any worse (morale drops).</p><div class="ctrl"><button class="btn" data-act="towelno">Keep fighting</button><button class="btn primary" data-act="towelyes">Throw it</button></div></div></div>`:"";
+  const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)} is badly hurt, only HP ${Math.max(1,Math.round(U.F.A.hp))}. If she gets knocked out she'll be off for weeks. Throw the towel?</span></div>`:""}<h3>🏳️ Throw in the towel?</h3><p>The fight counts as a loss right away, but she won't get hurt any worse (morale drops).</p><div class="ctrl"><button class="btn" data-act="towelno">Keep fighting</button><button class="btn primary" data-act="towelyes">Throw it</button></div></div></div>`:"";
   return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":""}" data-sk="fight" role="dialog" aria-label="Fight"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"Settling it in the ring":b.region&&b.region.nlfinal?`Underground · bout ${NL_ORDER.indexOf(b.region.nlfinal)+1}`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">Rd ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds} rds</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
 function liveStats(){const U=UI.fight,F=U.F;if(!F)return "";let la=0,lb=0;
   for(const e of U.shown){if(!e.ev)continue;const sd=sideOf(e,F);if(e.ev==="hit"||e.ev==="counter"){if(sd==="A")la++;else lb++;}}
@@ -10828,7 +10829,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   const note=B.sta<40?"Opponent is fading":A.sta<40?"We're low on energy":A.rlanded<B.rlanded-2?"We took a lot this round":B.legs>20?"Opponent's legs getting heavy":A.rage?"Still in blood-boil!":"";
   const slots=(C.need||[]).map((k,i)=>{const g=C.got[i];return `<span class="cslot ${g==null?"":g===k?"ok":"bad"}">${PIX[k]}</span>`;}).join('<i class="arr">›</i>');
   return `<div class="corner px"><div class="chead"><b>Break · round ${F.round}</b><button class="chip cardbtn" data-act="cshow" aria-pressed="${!!U.cshow}">${U.cshow?F.cards.map((c,i)=>`R${i+1} ${c[0]}–${c[1]}`).join(" · "):"See previous round scores ▸"}</button><span class="chip">Landed ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="Card effects this fight">🃏×${A.scN}</span>`:""}</div>
-   ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>Coach Daeng took care of it · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"Fully refreshed!":C.q>0?"A little better":"Not much better"):"Do it in this order"}</span><div class="cslots">${slots}</div></div>
+   ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()} took care of it · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"Fully refreshed!":C.q>0?"A little better":"Not much better"):"Do it in this order"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
    <div class="ohead"><b>Orders for next round</b>${coachOn()?`<button class="btn sm" data-act="chint">Coach's tip</button>`:""}</div>
    <div class="opts">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
@@ -10884,7 +10885,7 @@ function cornerThinkHTML(F){const A=F.A,B=F.B;const diff=F.cards.reduce((x,c)=>x
   T.push(diff>1?`Listen, we scored well last round. ${left<=1?"One round left, think carefully whether the risk is worth it":"But don't relax yet"}`:diff<-1?`Deep breath… we're behind right now. ${left<=1?"Final round. If nothing changes, it ends like this":`Still ${left} rounds left, still time to turn it around`}`:"Still even, the judges aren't leaning either way");
   if(bt)T.push(`She's scoring most with ${W[bt[0]]}, ${bt[1]} times already ${bt[0]==="kick"?". If we let her keep kicking from range, we're in trouble":bt[0]==="knee"||bt[0]==="elbow"?". She likes to get inside":""}`);
   T.push(A.sta<40?`You're under half energy, ${Math.round(A.sta)}%. Coach can see the guard dropping`:B.sta<45?`Look at her, she's gasping, about ${Math.round(B.sta)}% energy left, but we still have ${Math.round(A.sta)}%`:at?`${W[at[0]]} is landing well for you, ${at[1]} times`:"Nothing is landing cleanly yet");
-  return `<div class="fpop" role="dialog" aria-label="Coach's tip"><div class="fpop-in px"><div class="fp-h"><img src="${faceSrc("coach")}" alt=""><div><b>Coach Daeng</b><div class="meta">${read} · ${left} rounds left · energy ${Math.round(A.sta)}% / ${Math.round(B.sta)}%</div></div></div>
+  return `<div class="fpop" role="dialog" aria-label="Coach's tip"><div class="fpop-in px"><div class="fp-h"><img src="${faceSrc("coach")}" alt=""><div><b>${coachNm()}</b><div class="meta">${read} · ${left} rounds left · energy ${Math.round(A.sta)}% / ${Math.round(B.sta)}%</div></div></div>
    <div class="ctalk">${T.map(t=>`<p>“${t}”</p>`).join("")}</div>
    ${first?`<p class="pctintro">The coach estimates how likely we are to win with each order. It's only a guess from experience; send him to training and he'll guess better.</p>`:""}
    <div class="rate">${Object.entries(CORNER).map(([k,o])=>`<div class="rt ${R[k][0]}"><i></i><b>${o.name}</b>${P?`<span class="pct num">${pctRange(P[k])}</span>`:""}<small>${R[k][1]}</small></div>`).join("")}</div>
@@ -10927,7 +10928,7 @@ function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",dr
    <ul class="insight">${fightInsight(F,U)}</ul>
    <div class="statgrid"><b class="r num">${F.A.landed}/${F.A.thrown}</b><span class="c">Landed</span><b class="num">${F.B.landed}/${F.B.thrown}</b>
      <b class="r num">${acc(F.A)}</b><span class="c">Accuracy</span><b class="num">${acc(F.B)}</b><b class="r num">${F.A.kd}</b><span class="c">Counted</span><b class="num">${F.B.kd}</b></div>
-   ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>Coach Daeng:</b> ${coachNote(F,me)}</span></div>`:""}
+   ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip"><img src="${faceSrc("rin","happy")}" alt=""><span><b>Rin:</b> ${rinNote(F)}</span></div>`:""}
    <div class="ctrl">${r.win==="B"&&G.losses&&G.losses.length?`<button class="btn" data-act="frev">Review the loss</button>`:""}<button class="btn primary" data-act="fdone">Continue ▸</button></div>
 </div>`;}
@@ -10943,7 +10944,7 @@ function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W
     :`She won with ${W[bt[0]]} ${ring}. Before you meet again, train "${fix}" for 1–2 weeks to counter it`;
   const rin=G.F.rin.camp==="player"?`The round we lost worst was round ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1} · we landed ${L.A.landed}/${L.A.thrown} she landed ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]} landed for her ${bt[1]} times ${at&&at[1]?` times, while our ${W[at[0]]} worked best (${at[1]})`:""}`:null;
   return `<h3>Review: ${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">Wk ${L.wk} · lost ${esc(L.type)} round ${L.round} · round scores ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
-   <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>Coach Daeng:</b> ${kru}</span></div>
+   <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>Rin:</b> ${rin}</span></div>`:`<p class="meta dim">Hire Rin for detailed numerical analysis</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
   return `<h2>Review the loss</h2>${L.length>1?`<div class="seg sm wrap">${L.map((x,k)=>`<button data-act="revpick" data-v="${k}" aria-pressed="${k===i}">Wk ${x.wk} ${esc((G.F[x.a]||{}).name||"")}</button>`).join("")}</div>`:""}${L.length?lossBody(L[i])+lossTapeBtn(L[i]):"<p class=\"lead\">No losses yet</p>"}`;}
@@ -19860,20 +19861,24 @@ const qcKey=G=>"qgym"+qGymLv(G);
 if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"qgym/bg_qgym_room.webp",qgym2:"qgym/bg_qgym_room_2.webp",qgym3:"qgym/bg_qgym_room_3.webp"}); /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
 /* v1.91.413 (Man: "a gym picture like the camp, pixel people walking around, equipment upgrades with it"): the room is 640×360 art pixels;
    each upgrade level adds its own piece at the spot from Codex's manifest [file, w, h, x, y, anchor]. Bags come with the training gear. */
-const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i)=>[`gear_${i+1}`,w,h,91,268,"b"]),
+/* v1.91.413b (Man: "the things in the room look messy"): laid out in three depth rows so nothing piles up —
+   back wall (shelf, kitchen, TV), middle (ring under the bags), front corners (conditioning left, recovery and sauna right); front pieces sit over the people */
+const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i)=>[`gear_${i+1}`,w,h,88,262,"b"]),
  lights:[[640,40],[640,44],[640,48]].map(([w,h],i)=>[`lights_${i+1}`,w,h,0,4,"tl"]),
- hill:[[120,80],[140,100],[150,110]].map(([w,h],i)=>[`hill_${i+1}`,w,h,92,330,"b"]),
- sauna:[[70,110],[80,120]].map(([w,h],i)=>[`sauna_${i+1}`,w,h,604,322,"b"]),
- recovery:[[110,70],[120,80],[130,100],[140,110]].map(([w,h],i)=>[`recovery_${i+1}`,w,h,520,345,"b"]),
- kitchen:[[100,90],[110,100]].map(([w,h],i)=>[`kitchen_${i+1}`,w,h,211,268,"b"]),
- video:[[70,50,482,267],[90,60,482,153],[110,70,482,153]].map(([w,h,x,y],i)=>[`video_${i+1}`,w,h,x,y,"b"]),
- ring:[[220,70],[240,110],[260,130]].map(([w,h],i)=>[`ring_${i+1}`,w,h,350,300,"b"])};
-const QRA_BAGS=[[["bag_1",463]],[["bag_1",414],["bag_2",504]],[["bag_3",414],["bag_3",504]],[["bag_4",463]],[["bag_5",390],["bag_5",464],["bag_5",538]]];
-const QRA_ORDER=["lights","ring","video","kitchen","gear","sauna","recovery","hill"]; /* back to front */
+ hill:[[120,80],[140,100],[150,110]].map(([w,h],i)=>[`hill_${i+1}`,w,h,78,354,"b"]),
+ sauna:[[70,110],[80,120]].map(([w,h],i)=>[`sauna_${i+1}`,w,h,600,356,"b"]),
+ recovery:[[110,70],[120,80],[130,100],[140,110]].map(([w,h],i)=>[`recovery_${i+1}`,w,h,476,356,"b"]),
+ kitchen:[[100,90],[110,100]].map(([w,h],i)=>[`kitchen_${i+1}`,w,h,222,260,"b"]),
+ video:[[70,50,548,258],[90,60,88,108],[110,70,88,108]].map(([w,h,x,y],i)=>[`video_${i+1}`,w,h,x,y,"b"]),
+ ring:[[220,70],[240,110],[260,130]].map(([w,h],i)=>[`ring_${i+1}`,w,h,512,300,"b"])};
+const QRA_BAGS=[[["bag_1",330]],[["bag_1",300],["bag_2",360]],[["bag_3",300],["bag_3",360]],[["bag_4",330]],[["bag_5",280],["bag_5",330],["bag_5",380]]],QRA_BAG_Y=136; /* (Man: "how do you punch a bag hanging up there?") bags hang to chest height on a chain from the beam, over open floor */
+const QRA_ORDER=["lights","video","gear","kitchen","ring","sauna","hill","recovery"]; /* back to front */
+/* v1.91.413c (Man: "Codex's pixel art is clean, why does it look messy in the game?"): the pieces are now cut from Codex's full-size originals and drawn smooth-scaled; this is where each one sits inside its manifest box [boxW, boxH, x0, y0, x1, y1] */
+const QRA_BOX={"gear_1":[140,110,10,0,128,110],"gear_2":[140,130,6,0,134,130],"gear_3":[150,130,28,0,122,130],"gear_4":[160,140,4,0,154,140],"gear_5":[170,150,22,0,146,150],"bag_1":[50,130,6,0,42,128],"bag_2":[50,130,6,0,42,128],"bag_3":[50,130,6,0,42,128],"bag_4":[50,130,2,0,46,88],"bag_5":[50,130,6,0,44,128],"hill_1":[120,80,2,24,118,80],"hill_2":[140,100,22,0,118,100],"hill_3":[150,110,2,26,148,110],"recovery_1":[110,70,2,30,108,70],"recovery_2":[120,80,14,0,104,80],"recovery_3":[130,100,2,42,128,100],"recovery_4":[140,110,2,54,138,110],"kitchen_1":[100,90,2,34,98,90],"kitchen_2":[110,100,2,26,108,100],"sauna_1":[70,110,2,0,68,110],"sauna_2":[80,120,2,2,78,120],"video_1":[70,50,18,0,50,50],"video_2":[90,60,2,2,88,60],"video_3":[110,70,2,22,108,70],"ring_1":[220,70,2,20,218,70],"ring_2":[240,110,2,0,238,110],"ring_3":[260,130,2,0,258,130]};
 function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
-  const piece=([n,w,h,x,y,an],cls)=>{const l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y;return `<img class="qra-p ${cls||""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(w,640)}">`;};
+  const piece=([n,w,h,x,y,an],cls)=>{const B=QRA_BOX[n];let l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y,ww=w;if(B){l=x-B[0]/2+B[2];t=(an==="b"?y-B[1]:y)+B[3];ww=B[4]-B[2];}const front=an==="b"&&y>=340;return `<img class="qra-p ${cls||""}${front?" front":""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(ww,640)}">`;};
   let L="";for(const k of QRA_ORDER){const lv=F[k==="gear"?"gym":k]||0;if(!lv)continue;const r=QRA[k][Math.min(lv,QRA[k].length)-1];L+=piece(r);
-    if(k==="gear")for(const [n,x] of QRA_BAGS[Math.min(lv,5)-1])L+=piece([n,50,130,x,35,"t"],"bag");
+    if(k==="gear")for(const [n,x] of QRA_BAGS[Math.min(lv,5)-1])L+=`<i class="qra-chain" style="left:${pc(x,640)};top:${pc(44,360)};height:${pc(QRA_BAG_Y-44+4,360)}"></i>`+piece([n,50,130,x,QRA_BAG_Y,"t"],"bag");
     if(k==="lights"&&lv>=2)L+=piece(["lights_glow",640,40,0,269,"tl"],"glow");}
   return `<div class="qra" style="background-image:url(${ASSET}${BGIMG[qcKey(G)]})">${L}
    <div class="qra-coach" aria-hidden="true"><i></i></div>
@@ -20039,10 +20044,10 @@ function qfBody(pic){const t=qfTotal(G),gl=t>=12?3:t>=5?2:1,nx=gl===1?5:gl===2?1
 const QPET_OPT=[["cat","Orange cat","morale up every week"],["dog","Mixed-breed dog","less fatigue every week"],["rooster","Fighting rooster","a small training boost"]];
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"qpet",casual:true,pri:57,look:"casual",bg:"gym",when:G=>casualOn(G)&&G.week>=24&&G.week<=28&&G.casual&&G.casual.fail==null&&!(G.pets||[]).length,
  steps:[{inject:G=>{const p=casPick(G),nm=casName(G,p);return [
-  {n:"nar",t:`Monday morning, three strays are sleeping at the camp gate: an orange cat, a mixed-breed dog and a fighting rooster.`},
+  {n:"nar",bg:qcKey(G),t:`Monday morning, three strays are sleeping at the gym door: an orange cat, a mixed-breed dog and a fighting rooster.`},
   {n:p,f:"happy",l:"casual",t:`Manager! Can we keep one? ${nm} will look after it!`},
   {n:"coach",t:"One is enough. The gym doesn't have much rice. You choose."},
-  {choice:QPET_OPT.map(([k,label,eff])=>({t:`${label} (${eff})`,then:[{inject:G2=>{adoptPet(G2,k,PET_NAMES[k][0]);try{window.MTM_STATS&&MTM_STATS.track("quick_pet",{pet:k,girl:casPick(G2)});}catch(e){}return [{n:p,f:"happy",l:"casual",t:`${PET_NAMES[k][0]}! From now on you're one of us.`},{n:"nar",t:`🐾 ${PET_NAMES[k][0]} lives at the camp now. Play with them from the pet button.`}];}}]}))}];}}]});
+  {choice:QPET_OPT.map(([k,label,eff])=>({t:`${label} (${eff})`,then:[{inject:G2=>{adoptPet(G2,k,PET_NAMES[k][0]);try{window.MTM_STATS&&MTM_STATS.track("quick_pet",{pet:k,girl:casPick(G2)});}catch(e){}return [{n:p,f:"happy",l:"casual",t:`${PET_NAMES[k][0]}! From now on you're one of the gym.`},{n:"nar",t:`🐾 ${PET_NAMES[k][0]} lives at the gym now. Play with them from the Gym tab.`}];}}]}))}];}}]});
 function qintroHTML(){const nm=esc(qpName(casPick(G)));
   return `<div class="qin"><h2>How Quick Mode works</h2><p class="meta">Train ${nm} A full year. Win the provincial title. About 1 hour per run.</p>
    <ol class="qin-l"><li><b>Train</b> Pick a menu and confirm the programme. Tap when the needle is in the gold for a bonus, then end the week. The gym books fights for you.</li><li><b>Fights</b> See the next fight, set the fight plan, and the year's goals: weeks 12, 20, 40 and the title fight in week 49.</li><li><b>Gym</b> Upgrade the equipment with prize money. The room changes as you go.</li><li><b>Character</b> Take her out instead of training once a week, and answer from her heart in 4 special moments to unlock the heart ending.</li></ol>

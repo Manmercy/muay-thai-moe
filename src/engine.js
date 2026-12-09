@@ -1301,7 +1301,8 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
 const DREAM={kati:{n:"อุปกรณ์คลาสเด็กวันเสาร์",goal:150000,perk:"เด็กอยากเรียน +3"},mali:{n:"ร้านขนมครก",goal:150000,perk:"รายได้ร้านขนมครก ฿1,500/สัปดาห์"},rin:{n:"ทุนปริญญาเอก",goal:150000,perk:"ดูเทปคู่ชกฟรี"},ploy:{n:"ทุนเด็กโคราช",goal:150000,perk:"ทั้งค่ายกำลังใจ +1/สัปดาห์"},fah:{n:"ซ่อมบ้านยาย",goal:150000,perk:"ฟ้ากำลังใจ +2/สัปดาห์"}};
 const dreamDone=(G,id)=>!!(G&&G.dreamDone&&G.dreamDone[id]);
 const BONUS_BASE=[0,10000,30000,60000],bonusMul=G=>Math.min(2,1+.25*((G.season||1)-1)),bonusAmt=(G,i)=>Math.round(BONUS_BASE[i]*bonusMul(G)/1000)*1000;
-const upkeep=G=>1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+[0,0,800,1800][campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
+/* v1.91.413 (bug hunt): in Quick Mode upgrades are paid once from prize money and add no running cost — a full gym cost 9,100 a week and could bankrupt the run */
+const upkeep=G=>G&&G.casual?1800+petFood(G):1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+[0,0,800,1800][campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
 function weeklyNet(G){return classIncome(G)-upkeep(G)-wages(G);}
 
 function eligible(G,f){const st=stageOf(G.week);

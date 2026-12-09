@@ -4338,3 +4338,5 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qra-chain{position:absolute;width:.5%;min-width:2px;transform:translateX(-50%);background:repeating-linear-gradient(180deg,#5a6070 0 3px,#8a90a0 3px 6px);z-index:1}
 .qra canvas.qra-me{left:24%;bottom:12%;height:36%}
 .qra-coach{left:8%;bottom:9%;width:18%;animation-name:qraWalk2}
+/* (Man: "the gym should look smaller than the camp view, one fighter alone looks lonely") */
+.qr-room{width:min(84%,460px);margin:0 auto}
