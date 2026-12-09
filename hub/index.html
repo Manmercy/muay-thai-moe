@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e2c;font-family:'Noto Sans Thai',system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
-#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+
 .mi{font-family:'Mitr',sans-serif}.px{font-family:'Pixelify Sans',monospace}
 /* lens */
 .lens{position:fixed;inset:0;z-index:2;pointer-events:none}
@@ -122,12 +122,66 @@ body.deep #girl{opacity:0}
 body.ready #veil{opacity:0;pointer-events:none}
 @media (min-width:900px){.tag .th{font-size:30px}.side.left{left:20px}.side.right{right:20px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+
+/* ===== 2D picture ===== */
+html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
+#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;transition:transform .66s var(--ease),filter .66s var(--ease);will-change:transform}
+#scroller::-webkit-scrollbar{display:none}
+#scroller.zoom{transform:scale(1.85);filter:blur(2.5px) saturate(1.1)}
+#sizer{position:relative;margin:0 auto}
+#world{position:absolute;left:0;top:0;width:390px;height:1960px;transform-origin:0 0;overflow:hidden;background:#0b0e2c}
+.L{position:absolute;left:0;top:0;width:390px;height:1960px;pointer-events:none}
+.L-tags{pointer-events:none}
+.pc{position:absolute;max-width:none;-webkit-user-drag:none}
+.L-sky{background:linear-gradient(#4f97e6 0,#8cc2f5 220px,#cfe3f2 380px,#f6d8a6 470px,#f0b37a 560px,#c98a58 640px,#2a2f6e 1060px)}
+.L-sky::after{content:"";position:absolute;left:-40px;top:-60px;width:470px;height:420px;background:radial-gradient(circle at 78% 30%,rgba(255,240,200,.8),rgba(255,220,160,.25) 30%,transparent 60%)}
+.pc-ground_camp{-webkit-mask-image:linear-gradient(transparent,#000 46px);mask-image:linear-gradient(transparent,#000 46px)}
+.pc-tree_canopy{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(2px) rotate(.6deg)}}
+.pc-fg_leaves_l,.pc-fg_leaves_r{filter:blur(1.6px) brightness(.85)}
+.pc-boat{animation:bob 4s ease-in-out infinite}
+/* colour grade: golden afternoon over the camp, dusk at the bank */
+.L-grade::before{content:"";position:absolute;left:0;right:0;top:380px;height:700px;background:linear-gradient(rgba(255,200,120,0),rgba(255,180,100,.22) 45%,rgba(255,130,90,.28) 85%,rgba(120,70,150,.3));mix-blend-mode:soft-light}
+.L-grade::after{content:"";position:absolute;left:0;right:0;top:880px;height:180px;background:linear-gradient(rgba(40,30,90,0),rgba(40,30,90,.38));mix-blend-mode:multiply}
+/* the night world */
+.L-night canvas{position:absolute;left:0}
+.L-night .refl{opacity:.9;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.L-night::before{content:"";position:absolute;left:0;right:0;top:1052px;height:4px;background:linear-gradient(90deg,transparent,rgba(255,230,180,.9),transparent);z-index:2;filter:blur(1px)}
+.L-night::after{content:"";position:absolute;left:0;right:0;top:1052px;height:700px;background:url(art/water.webp) 0 0/390px auto;opacity:.16;mix-blend-mode:overlay;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(rgba(255,214,140,.85),rgba(255,170,80,.28) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 3s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.85}45%{opacity:1}60%{opacity:.7}}
+.mote{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff4d6;box-shadow:0 0 6px 2px rgba(255,236,180,.8);animation:mote 7s linear infinite;opacity:0}
+@keyframes mote{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-110px);opacity:0}}
+.fly{position:absolute;width:4px;height:4px;border-radius:50%;background:#e8ff9a;box-shadow:0 0 8px 3px rgba(210,255,120,.7);animation:fly 5s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translate(0,0);opacity:.2}30%{opacity:1}50%{transform:translate(14px,-10px);opacity:.4}75%{transform:translate(-8px,6px);opacity:1}}
+.krt{position:absolute;width:14px;height:8px;border-radius:2px 2px 6px 6px;background:linear-gradient(#e8638c 0 35%,#3f8a3a 35%);animation:drift 11s ease-in-out infinite}
+.krt::before{content:"";position:absolute;left:5px;top:-6px;width:3px;height:5px;background:#fff3c8;border-radius:2px}
+.krt::after{content:"";position:absolute;left:-18px;top:-26px;width:50px;height:50px;border-radius:50%;background:radial-gradient(rgba(255,214,140,.75),rgba(255,170,80,.2) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 2.4s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-4px)}}
+/* tap areas and place names */
+.hit{position:absolute;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;border-radius:12px}
+.hit:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tag2{position:absolute;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;text-align:left;transform:translateY(-50%)}
+.tag2.r{text-align:right}
+.tag2>span{display:block;position:relative;white-space:nowrap}
+.tag2 .th{font-family:'Mitr',sans-serif;font-weight:400;font-size:24px;line-height:1.1;color:#FFFBF3;text-shadow:0 2px 10px rgba(20,16,60,.75),0 0 2px rgba(20,16,60,.8);padding:2px 10px 0}
+.tag2 .en{font-family:'Pixelify Sans',monospace;font-size:9px;letter-spacing:3.5px;color:#FFE3A6;padding:3px 10px 4px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.tag2 .en::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:linear-gradient(90deg,var(--gold),rgba(227,168,59,0))}
+.tag2.r .en::before{background:linear-gradient(270deg,var(--gold),rgba(227,168,59,0))}
+.tag2 .th::after{content:"";position:absolute;z-index:-1;left:0;right:-26px;top:14%;bottom:-40%;background:linear-gradient(90deg,rgba(27,30,69,.5),rgba(27,30,69,0));transform:skewX(-14deg)}
+.tag2.r .th::after{left:-26px;right:0;background:linear-gradient(270deg,rgba(27,30,69,.5),rgba(27,30,69,0))}
+.tag2.night .th{color:#fff;font-size:26px;text-shadow:0 0 14px rgba(160,180,255,.9),0 2px 10px rgba(10,10,40,.8)}
+.tag2.night .en{color:#BFD0FF}
+.tag2 .n{position:absolute;top:-4px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--red);color:#fff;font:500 11px 'Pixelify Sans',monospace;font-style:normal;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
+.dive{position:absolute;left:0;right:0;top:1118px;text-align:center;color:#fff;font-family:'Pixelify Sans',monospace;font-size:10px;letter-spacing:5px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.dive svg{display:block;margin:4px auto 0;animation:nudge 1.8s var(--ease) infinite}
+@media (prefers-reduced-motion:reduce){#scroller{transition:none}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="ค่ายศิริชัย เลื่อนลงเพื่อดูทั้งค่ายและโลกกลางคืนใต้น้ำ กดสถานที่เพื่อเข้าไป"></canvas>
+<div id="scroller" aria-label="ค่ายศิริชัย เลื่อนลงเพื่อดูทั้งค่ายและโลกกลางคืนใต้น้ำ"><div id="sizer"><div id="world"></div></div></div>
+
 <div aria-hidden="true" class="lens"><i class="t"></i><i class="b"></i><i class="v"></i></div>
-<div id="tags"></div>
 <header>
   <div class="ava"><img src="../a/coach_face.webp" alt=""></div>
   <div class="who"><b>ค่ายศิริชัย</b><span>สัปดาห์ <span class="px" id="wk">-</span> · <span id="src"></span></span></div>
@@ -136,7 +190,6 @@ body.ready #veil{opacity:0;pointer-events:none}
     <button class="hb" data-page="settings" aria-label="ตั้งค่า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
 </header>
 <button class="gift" data-page="checkin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.2" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>เช็กอินวันนี้ รับของ</button>
-<div class="hint" aria-hidden="true">NIGHT IS COMING<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg></div>
 <section id="girl" aria-label="มะลิอยากคุยด้วย">
   <img class="por" src="../a/mali_casual.webp" alt="">
   <div class="bub"><span class="nm mi">มะลิ</span><p>พี่คะ เย็นนี้ว่างไหม… มะลิทำขนมกล้วยมาฝากค่ะ</p><span class="sw">ปัดการ์ดไปขวาเพื่อซ่อน →</span>
@@ -152,6 +205,6 @@ body.ready #veil{opacity:0;pointer-events:none}
 <div id="page" role="dialog" aria-modal="true"><button class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>ค่าย</button>
   <div class="in"><div class="en"></div><h1></h1><p class="sub"></p><div class="body"></div></div></div>
 <div id="veil">กำลังจัดค่าย…</div>
-<script type="module" src="hub.js"></script>
+<script src="hub2d.js"></script>
 </body>
 </html>
