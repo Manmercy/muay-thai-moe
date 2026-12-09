@@ -787,8 +787,8 @@ const RG_TRIPX={
    {n:"nar",t:"Kati stands in front of the shrine longer than anyone, then slowly steps back and sits on the stairs."},
    {n:"kati",f:"sad",l:"casual",t:"…I'm not sure I have the right to bow here."},
    {n:"kati",f:"sad",l:"casual",t:"My Tha Sao was learned by watching. Grandpa Chai used to watch Tha Sao masters at temple fights, remembered it all and taught me. Nobody ever formally accepted him as a student."},
-   {n:"kati",f:"sad",l:"casual",t:"Baibua's Tha Sao comes straight down the line, from her dad, from her grandpa… and me, I just copied the moves.",choice:[
-     {t:"\"Grandpa Chai watched until he knew every move. That's loving Tha Sao boxing.\"",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"sad",l:"casual",t:"…Grandpa really did remember every move. When I was little, I'd see him practising Tha Sao alone behind the camp every evening."}]},
+   {n:"kati",f:"sad",l:"casual",t:"Baibua is Tha Sao by direct line, from her father… me, I just copied the moves.",choice:[
+     {t:"\"Grandpa Chai watched until he knew every move. That's loving Tha Sao boxing.\"",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"sad",l:"casual",t:"…When I was little I secretly copied the moves behind the camp every evening. Sometimes wrong, sometimes right, but I never stopped."}]},
      {t:"\"Why not ask Baibua?\"",fx:G2=>rgMeet(G2,"baibua",1),then:[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"Ask me, jao."}]}]},
    {n:"baibua",with:"kati",f:"sad",l:"casual",t:"Kati… you know, I'm jealous of you."},
    {n:"kati",f:"surprised",l:"casual",t:"You're jealous of me?!"},
@@ -1245,7 +1245,7 @@ function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=r
  ...rgIf(ploy,[{n:"ploy",f:"angry",l:"casual",t:"The sponsor hand wraps the camp always made me use… that pattern at the wrist is a naga's tail."}]),
  ...rgIf(rin,[{n:"rin",f:"sad",l:"casual",t:"The year the boss sent an injured junior into the ring… the results targets he pushed on everyone were handed to him by someone else."}]),
  {n:"coach",t:"Once Grandpa Chai was gone, every one of our kids moved to Phayak Thong within a year… I always thought it was just money."},
- ...rgIf(kati,[{n:"kati",f:"sad",l:"casual",t:"I thought everyone just didn't want to stay at an empty camp… but someone wanted Grandpa's camp empty from the start."}]),
+ ...rgIf(kati,[{n:"kati",f:"sad",l:"casual",t:"I thought everyone just didn't want to stay at a dying camp… but someone wanted our camp empty from the start."}]),
  {n:"nar",t:"The manager remembers what was said at the top-floor dinner in the Naka tower: \"I haven't seen a small camp like this in a long time.\" …He'd been watching all along."},
  R.c2==="deal"?{n:"coach",t:"And the green-and-gold folder we signed… our camp's name is on that page now too."}:{n:"coach",t:"That green-and-gold folder he slid across to you… it was the same move, second time round."},
  {n:"pailin",t:"I didn't come to warn you. I just forgot my tablet here. You can send it back tomorrow"},
@@ -1319,7 +1319,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"pailin",f:"sad",t:"Ladda was four. From that day on, everything the Nakas had, doctors, coaches, labs, data, was poured into one child."},
  {n:"pailin",f:"sad",t:"Naka's doctors can heal any wound, so she has never been afraid of getting hurt. People fear her for that… but I don't think anyone has ever told her that when it hurts, you can stop."},
  {n:"pailin",f:"sad",t:"He didn't raise a daughter. He built an answer to the luck that took everything from him… and Ladda never got to choose, not once."},
- kati?{n:"kati",f:"sad",l:"fight",t:"…Grandpa Chai taught me because I wanted to fight, not because he wanted to beat anyone."}:{n:"coach",t:"…A good teacher doesn't build a fighter to take revenge on anyone."},
+ kati?{n:"kati",f:"sad",l:"fight",t:"…I fight because I want to. Nobody ever made me."}:{n:"coach",t:"…A good teacher doesn't build a fighter to take revenge on anyone."},
  {n:"nar",bg:"camp",show:[],t:"Three days later a black envelope edged in red reaches the camp. No stamp, only one signature everyone knows: Krerk Naka."},
  ...rgIf(R.c2==="deal",[rin?{n:"rin",f:"flustered",l:"fight",t:"Manager, the partner contract we took money for. Clause 30 says: \"Should Naka League lose to the partner camp, this contract shall terminate immediately\""}:{n:"coach",t:"The partner contract we took money for. Clause 30 says if Naka League loses to our camp, the contract ends immediately…"},
    {n:"coach",t:"He was that confident, to write this clause in"}]),
@@ -2234,12 +2234,12 @@ const RG_WARM=[
   {n:"kati",f:"sad",l:"casual",t:`Grandpa, tonight I'm sleeping in ${D.name}. The farthest from home I've ever been.`},
   {n:"kati",f:"surprised",l:"casual",t:"...Manager! You heard? I bring these gloves on every trip. Otherwise I can't sleep.",choice:[
    {t:"Sit down beside her and ask which province her grandpa liked best",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"happy",l:"casual",t:"Grandpa loved Uttaradit most. He said the crowd there shouted louder than anywhere... I want to take everyone there someday."}]},
-   {t:"\"Your grandpa must be glad you brought the camp this far\"",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"flustered",l:"casual",t:"...I didn't bring the camp here alone. You brought us too. Grandpa must know."}]}]}]},
+   {t:"\"Your grandpa must be glad you brought the camp this far\"",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"flustered",l:"casual",t:"…and I didn't come alone, either. The manager and everyone came too."}]}]}]},
  {id:"kati_kids",g:["kati"],r:"north",bg:"rg_north",s:(G,D)=>[
   {n:"nar",t:"At dusk, five or six local kids in the hotel car park are shadowboxing, copying Kati."},
   {n:"kati",f:"happy",l:"casual",t:"Guard higher than that! Like this, like this. Yes! Great job!"},
   {n:"nar",t:"Kati teaches for half an hour like her Saturday kids' class. The smallest one won't let go of her hand."},
-  {n:"kati",f:"flustered",l:"casual",t:"Grandpa taught me in a yard just like this... one day these kids might fight in the Four Regions too."}]},
+  {n:"kati",f:"flustered",l:"casual",t:"I started in a yard just like this… Someday these kids might fight at the Four Regions Championship."}]},
  {id:"kati_letter",g:["kati"],ok:G=>rgC(G)>=1,bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:"Kati is writing a letter at the desk, writing and erasing. The first page is already full."},
   {n:"kati",f:"happy",l:"casual",t:`Usually I write to Grandpa and burn it on the anniversary. But this one I'm keeping... I'll burn it when the camp has all four regions.`},
@@ -5667,7 +5667,7 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
     epHas(G,T,"kati")?epC("north","happy","Kati… let's go together. Two Tha Sao fighters side by side"):epC("north","angry","I remember the Tha Sao teachers' shrine is less than ten kilometres from here… I won't allow this")],
    win:(G,T)=>[epN("The two orchard guards give up and hand the document bag back to Nampueng themselves"),
     epNpc("Nampueng","The real contract… it really is backdated. Dad signed while they had him surrounded in the orchard"),
-    epHas(G,T,"kati")?{n:"kati",l:"casual",f:"happy",t:"Grandpa Chai would be so happy. Tha Sao got to protect Laplae"}:null,
+    epHas(G,T,"kati")?{n:"kati",l:"casual",f:"happy",t:"Tha Sao protected Laplae… Every Tha Sao master must be glad."}:null,
     epNpc("Nampueng","I teach the village kids to read every evening… if your camp opens kids' classes anywhere, call me"),
     epN("Third clue: the backdated contract, with the same witness signature as on the fake deeds")],
    lose:()=>[epN("The camp heads back down the hill. The durians still lie under the trees with no one to pick them up")]},

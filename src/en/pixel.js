@@ -616,6 +616,17 @@ const CTALK_DAY=[
  [["s","Kru, why don't you have hair?"],["c","…Three laps. Go."]],
  [["b","I've got Kati's last move down now."],["k","Huh!? I only came up with that move yesterday!"]],
  [["p","Water. Drink water, everyone."],["m","Ploy's like a mom~"],["p","…Drink water."]],
+ [["k","Nun sent a photo of her new cheering sign! …Spelled wrong again."],["r","Three signs, three different misspellings. Interesting."]],
+ [["m","Rin, thirty-six times twenty-five?"],["r","…Hold on."],["m","Nine hundred~ Mali wins again."]],
+ [["m","The hero died at the end last night~"],["f","…Fah wasn't watching! …But why did he have to die!"]],
+ [["r","My omelette isn't burnt today."],["k","Then why is it black, Rin?"],["r","…Sauce."]],
+ [["p","Who stepped on the morning glory bed?"],["d","Woof."],["p","…Dang."]],
+ [["f","Whose motorbike is going clack-clack? Bring it to Fah!"],["s","Can you do my bicycle, Fah?"],["f","Sure! Free!"]],
+ [["p","(hums an old song while wrapping her hands)"],["m","Ploy's singing!? Sing more~"],["p","…I wasn't singing."]],
+ [["k","Mom's sent thirty stickers since this morning."],["c","Your mom's more excited than you are."]],
+ [["f","Fah's on tiger design number fifty-one!"],["k","Let me see!"],["f","…Don't laugh at the tail."]],
+ [["r","Praew sent knee tape for Ploy."],["p","…Tell her thanks."]],
+ [["m","Who wants to try Mali's new khanom krok recipe~"],["k","Which recipe?"],["m","Kaeng tai pla~"],["k","…I'm going for a run first."]],
 ];
 const CTALK_NIGHT=[
  [["c","Ten o'clock! Bed, everyone!"],["k","One more round, Kru!"]],
