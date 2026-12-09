@@ -253,6 +253,10 @@ function herMark(f, x, y, size, cls) { // a tap target with her name, in the tag
   const b = document.createElement('button'); b.className = 'herhit ' + cls; b.setAttribute('aria-label', f.name); Object.assign(b.style, { left: (x - 4) + 'px', top: (y - 14) + 'px', width: (size + 8) + 'px', height: (size + 14) + 'px' });
   b.innerHTML = `<span>${f.name}${(G.lovers || []).includes(f.id) || G.romance === f.id ? ' ♥' : ''}</span>`; b.onclick = e => { e.stopPropagation(); herTap(f, b); }; layers.tags.appendChild(b);
 }
+function depthSort() { // nearer the bottom = in front: people walk behind buildings, not over their roofs
+  [...layers.people.children].forEach(e => layers.camp.appendChild(e));
+  [...layers.camp.children].forEach(e => { const t = parseFloat(e.style.top) || 0; let h = parseFloat(e.style.height); if (!h) { const c = e.firstElementChild; h = c ? parseFloat(c.style.height) || 40 : (e.offsetHeight || 20); } e.style.zIndex = Math.round(t + h); });
+}
 function buildLife() {
   layers.people = document.createElement('div'); layers.people.className = 'L L-people'; layers.canopy.before(layers.people);
   const A = 64, C = 44; // frame sizes: adult, child (see SCALE)
@@ -450,7 +454,7 @@ applyTime(); setInterval(applyTime, 60000);
 /* ---------- go ---------- */
 fit(); drawStars();
 readSave().then(() => {
-  buildScene(); buildSpots(); buildPlots(); buildLife(); hud(); applyTime();
+  buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); hud(); applyTime();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
   const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 330;
   sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);
