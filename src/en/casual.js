@@ -152,7 +152,7 @@ if(typeof document!=="undefined"&&!window.__qpWired2){window.__qpWired2=1;let sx
   document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpGo(1);else if(e.key==="ArrowRight")qpGo(-1);});}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
- quickmode:()=>ACT.casualmenu(),
+ quickmode:()=>{try{localStorage.setItem("mtm-quick-seen","1");}catch(e){}ACT.casualmenu();},
  qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(1);},
  qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(-1);},
  casualpick:d=>{const k=CASUAL_IDS.indexOf(d.v);if(k===qpIdx())return;UI.casIdx=k;UI.casPop=true;try{AU.sfx("ui");}catch(e){}render();},casualno:()=>{UI.casAsk=null;render();},

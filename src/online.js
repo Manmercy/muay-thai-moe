@@ -136,9 +136,10 @@ function twItems(sv){const it=[];
     const n=[1,2,3].filter(i=>loadSlot(i)).length;
     it.push({k:"cont",t:"เล่นต่อ",s:best?`ปีที่ ${best.season||1} · สัปดาห์ ${best.week||1}${best.player&&best.player.name?` · ${best.player.name}`:""}`:"",slot:bi,multi:n>1});}
   it.push({k:"new",t:"เริ่มเกมใหม่"});
-  it.push({k:"quick",t:"Quick Mode"});return it;}
+  let nw=true;try{nw=!localStorage.getItem("mtm-quick-seen");}catch(e){} /* v1.91.387 (Man): a NEW tag and a soft glow on Quick Mode until it is opened once */
+  it.push({k:"quick",t:"Quick Mode",nw});return it;}
 function twHTML(sv){const it=twItems(sv);
-  return `<div class="gm" role="menu" aria-label="เริ่มเล่น">${it.map((x,i)=>`<button class="gm-it gm-${x.k}" role="menuitem" data-act="twgo" data-v="${x.k}"><span class="gm-fill">${i===0?(()=>{const t=Date.now();if(!UI.gmT)UI.gmT=t;const e=t-UI.gmT;return e<1600?`<span class="gm-sweep" style="animation-delay:${500-e}ms"></span>`:"";})():""}<span class="gm-t">${esc(x.t)}</span>${x.s?`<small>${esc(x.s)}</small>`:""}</span></button>`).join("")}</div>`;}
+  return `<div class="gm" role="menu" aria-label="เริ่มเล่น">${it.map((x,i)=>`<button class="gm-it gm-${x.k}${x.nw?" nw":""}" role="menuitem" data-act="twgo" data-v="${x.k}"><span class="gm-fill">${i===0?(()=>{const t=Date.now();if(!UI.gmT)UI.gmT=t;const e=t-UI.gmT;return e<1600?`<span class="gm-sweep" style="animation-delay:${500-e}ms"></span>`:"";})():""}<span class="gm-t">${esc(x.t)}</span>${x.nw?`<em class="gm-nwb" aria-label="ใหม่">NEW</em>`:""}${x.s?`<small>${esc(x.s)}</small>`:""}</span></button>`).join("")}</div>`;}
 function twGo(k){const x=twItems(loadSave()).find(y=>y.k===k);if(!x)return;
   if(x.k==="cont"){if(x.multi)ACT.openload();else ACT.loadslot({v:x.slot});return;}
   if(x.k==="new"){ACT.newgame();return;}

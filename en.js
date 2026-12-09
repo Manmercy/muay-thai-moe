@@ -19882,7 +19882,7 @@ if(typeof document!=="undefined"&&!window.__qpWired2){window.__qpWired2=1;let sx
   document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpGo(1);else if(e.key==="ArrowRight")qpGo(-1);});}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
- quickmode:()=>ACT.casualmenu(),
+ quickmode:()=>{try{localStorage.setItem("mtm-quick-seen","1");}catch(e){}ACT.casualmenu();},
  qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(1);},
  qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(-1);},
  casualpick:d=>{const k=CASUAL_IDS.indexOf(d.v);if(k===qpIdx())return;UI.casIdx=k;UI.casPop=true;try{AU.sfx("ui");}catch(e){}render();},casualno:()=>{UI.casAsk=null;render();},
@@ -20678,9 +20678,10 @@ function twItems(sv){const it=[];
     const n=[1,2,3].filter(i=>loadSlot(i)).length;
     it.push({k:"cont",t:"Continue",s:best?`Year ${best.season||1} · Week ${best.week||1}${best.player&&best.player.name?` · ${best.player.name}`:""}`:"",slot:bi,multi:n>1});}
   it.push({k:"new",t:"New game"});
-  it.push({k:"quick",t:"Quick Mode"});return it;}
+  let nw=true;try{nw=!localStorage.getItem("mtm-quick-seen");}catch(e){} /* v1.91.387 (Man): a NEW tag and a soft glow on Quick Mode until it is opened once */
+  it.push({k:"quick",t:"Quick Mode",nw});return it;}
 function twHTML(sv){const it=twItems(sv);
-  return `<div class="gm" role="menu" aria-label="Start playing">${it.map((x,i)=>`<button class="gm-it gm-${x.k}" role="menuitem" data-act="twgo" data-v="${x.k}"><span class="gm-fill">${i===0?(()=>{const t=Date.now();if(!UI.gmT)UI.gmT=t;const e=t-UI.gmT;return e<1600?`<span class="gm-sweep" style="animation-delay:${500-e}ms"></span>`:"";})():""}<span class="gm-t">${esc(x.t)}</span>${x.s?`<small>${esc(x.s)}</small>`:""}</span></button>`).join("")}</div>`;}
+  return `<div class="gm" role="menu" aria-label="Start playing">${it.map((x,i)=>`<button class="gm-it gm-${x.k}${x.nw?" nw":""}" role="menuitem" data-act="twgo" data-v="${x.k}"><span class="gm-fill">${i===0?(()=>{const t=Date.now();if(!UI.gmT)UI.gmT=t;const e=t-UI.gmT;return e<1600?`<span class="gm-sweep" style="animation-delay:${500-e}ms"></span>`:"";})():""}<span class="gm-t">${esc(x.t)}</span>${x.nw?`<em class="gm-nwb" aria-label="New">NEW</em>`:""}${x.s?`<small>${esc(x.s)}</small>`:""}</span></button>`).join("")}</div>`;}
 function twGo(k){const x=twItems(loadSave()).find(y=>y.k===k);if(!x)return;
   if(x.k==="cont"){if(x.multi)ACT.openload();else ACT.loadslot({v:x.slot});return;}
   if(x.k==="new"){ACT.newgame();return;}
