@@ -276,7 +276,8 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";if(!QT_ORDER.include
   return `<div class="qh qt-${UI.tab}" style="--qc:${QP_COL[f.id]||"#d9373b"}">${body}</div>`;}
 const qCoachTip=f=>`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>${coachNm()}</b> ${esc(qhTip(G,f))}</p></div>`;
 const qOuting=f=>G.casual.outWk===gameWeek(G);
-function qTabDots(f){return {home:qfCanBuy(G),train:!f.injury&&!qOuting(f)&&!trLocked(f),fights:qqDue(G)||(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week),people:(f.sp||0)>0};}
+/* v1.91.418 (Man: "a dot that stays and I don't know what to do"): the gym dot shows once when new money can buy an upgrade, and clears when you open the gym tab */
+function qTabDots(f){const C=G.casual;if(UI.tab==="home")C.homeSeen=G.cash;return {home:qfCanBuy(G)&&G.cash>(C.homeSeen||0),train:!f.injury&&!qOuting(f)&&!trLocked(f),fights:qqDue(G)||(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week),people:(f.sp||0)>0};}
 function qRoomHTML(f){const t=qfTotal(G),gl=qGymLv(G);
   return `<div class="qr-room">${qRoomArt(f)}
     <div class="qr-cap"><b>${QGYM} · Gym Lv.${gl}</b><small>Upgraded ${t}/${qfMaxTotal}${gl<3?` · ${(gl===1?5:12)-t} more and the gym gets a makeover`:""}</small></div></div>
@@ -297,7 +298,7 @@ function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f),SA=q
      <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`Recovering · ${f.injury} weeks`:out?"Outing ♥ (no training)":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L&&!out?" ✓":""}</b>${f.injury||out?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>
-   <div class="qh-row">${cur==="rest"||f.injury||out?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":out?"No training this week":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   <div class="qh-row">${cur==="rest"||f.injury||out?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":out?"No training this week":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    ${supL.length&&!out&&!f.injury?`<p class="qsup-l">${supCur.length?`Training with ${supCur.map(id=>qSupName(G,id)).join(" and ")} · training +${Math.round(qSupBonus(G,supCur)*100)}% · friendship +8`:`Friends training here today: ${supL.map(([k,ids])=>`${ids.map(id=>qSupName(G,id)).join(", ")} (${(PRESETS[k]||{}).name||k})`).join(" · ")} · pick that menu to train together`}</p>`:""}
    ${qCoachTip(f)}
    <div class="qh-stats">${stats}</div>
@@ -376,10 +377,16 @@ function qLegacyHTML(){const L=qlLoad(),M=Object.entries(L.mem||{}).filter(([k,v
 /* ---- v1.91.370 (Man): Pailin and Baiyok are locked in Quick Mode until you've reached them in Story Mode.
    Checked across the three Story saves; once unlocked it stays unlocked on this device (even if that save is deleted). ---- */
 const QU_KEY="mtm-quick-unlock";
-const QU_RULE={pailin:{ok:s=>!!(s&&s.F&&s.F.pailin),hint:"Hint: play the story until you meet someone's long-lost older sister"},
+/* v1.91.418 (Man): Quick Mode opens with Kati, Mali and Rin; Ploy and Fah unlock once a Story save has met them (end of week 1).
+   A girl you already ran in Quick Mode stays open. */
+const QU_MET=id=>s=>!!(s&&s.F&&s.F[id]&&(s.F[id].met||s.F[id].camp==="player"));
+const QU_RULE={ploy:{ok:QU_MET("ploy"),hint:"Hint: play Story Mode past the first week"},
+ fah:{ok:QU_MET("fah"),hint:"Hint: play Story Mode past the first week"},
+ pailin:{ok:s=>!!(s&&s.F&&s.F.pailin),hint:"Hint: play the story until you meet someone's long-lost older sister"},
  prod_B:{ok:s=>!!(s&&s.flags&&s.flags.byFree!=null),hint:"Hint: play the story until you help someone break free of Golden Tiger"}};
 function quUnlocked(){let U={};try{U=JSON.parse(localStorage.getItem(QU_KEY)||"{}")||{};}catch(e){}
   const need=Object.keys(QU_RULE).filter(id=>!U[id]);if(need.length){let ch=false;
+    try{const qs=casualSave(),ran=[qs&&qs.casual&&qs.casual.pick].concat(typeof qHall==="function"?qHall().map(r=>r.p):[]);for(const id of need)if(!U[id]&&ran.includes(id)){U[id]=Date.now();ch=true;}}catch(e){}
     for(const i of [1,2,3]){const s=typeof loadSlot==="function"?loadSlot(i):null;if(!s)continue;for(const id of need)if(!U[id]&&QU_RULE[id].ok(s)){U[id]=Date.now();ch=true;}}
     if(ch)try{localStorage.setItem(QU_KEY,JSON.stringify(U));}catch(e){}}
   return U;}
@@ -397,7 +404,10 @@ function qGap(G,f,o){const b=G.F[o.b];return b?Math.max(0,Math.round((ovr(b.a)-o
 /* v1.91.385: before the cuts the matchmaker avoids a big mismatch (a gap under 1 point counts as even) and a rematch with someone she already fought this year —
    bot runs showed the camp booking the same star rival three times before week 20 */
 function qPick(G,f,o,p){const gap=qGap(G,f,o),seen=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p&&c.b===o.b).length;return (gap<1?0:gap)+seen*2;}
+/* v1.91.418 (Man: "she met Ploy in week 3 — rivals should meet at the end"): her two rivals are kept for the qualifiers and the title rounds (week 40 on) */
+const qRivalEarly=(G,o)=>o.week<40&&((G.casual&&G.casual.rivals)||[]).includes(o.b);
 function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f=G.F[p];if(!f)return null;
+  {const early=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>G.week&&qRivalEarly(G,b));if(early.length)G.bookings=G.bookings.filter(b=>!early.includes(b));}
   if(f.injury){const out=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>=G.week);if(out.length){G.bookings=G.bookings.filter(b=>!out.includes(b));G.casual.pulled=(G.casual.pulled||0)+out.length;G.casual.lastAuto={wd:true,week:G.week};}return null;}
   const pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
   if(pend.length>=(G.week<20?2:1))return null;
@@ -406,7 +416,7 @@ function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f
   const last=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0),...pend.map(b=>b.week));
   const gap=G.week<20?2:QAB_GAP; /* v1.91.383: every 2 weeks before the week-20 cut, so a winning fighter has enough points to make the top 4 */
   const want=Math.max(G.week+1,last?last+gap:G.week+1);
-  const O=(G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(typeof QQ!=="undefined"&&(QQ[o.week]||QQ[o.week+1]))) /* v1.91.386: keeps the qualifier week and the week before it clear */.sort((x,y)=>(G.week<41?qRanked(y)-qRanked(x):0)||(G.week<41?qPick(G,f,x,p)-qPick(G,f,y,p):0)||Math.abs(x.week-want)-Math.abs(y.week-want)||(y.win||0)-(x.win||0)); /* v1.91.383: before the cuts, ranked bouts first — exhibitions earn no table points */
+  const O=(G.offers||[]).filter(o=>o.a===p&&!qRivalEarly(G,o)&&o.status!=="conflict"&&o.week>=G.week+1&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(typeof QQ!=="undefined"&&(QQ[o.week]||QQ[o.week+1]))) /* v1.91.386: keeps the qualifier week and the week before it clear */.sort((x,y)=>(G.week<41?qRanked(y)-qRanked(x):0)||(G.week<41?qPick(G,f,x,p)-qPick(G,f,y,p):0)||Math.abs(x.week-want)-Math.abs(y.week-want)||(y.win||0)-(x.win||0)); /* v1.91.383: before the cuts, ranked bouts first — exhibitions earn no table points */
   for(const o of O){const r=acceptOffer(G,o.id);if(r&&r.ok){G.casual.lastAuto={week:o.week,b:o.b,at:G.week};return o;}}
   return null;}
 
@@ -532,7 +542,7 @@ if(typeof EVENTS!=="undefined")EVENTS.push({id:"qev",casual:true,pri:41,look:"tr
 
 /* ---- pick your fights: the fights tab lists her offers; the gym books one itself only if you leave her idle too long ---- */
 function qOfferList(G){const p=casPick(G),pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
-  return (G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1&&G.F[o.b]&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(QQ[o.week]||QQ[o.week+1]))
+  return (G.offers||[]).filter(o=>o.a===p&&!qRivalEarly(G,o)&&o.status!=="conflict"&&o.week>=G.week+1&&G.F[o.b]&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(QQ[o.week]||QQ[o.week+1]))
    .sort((x,y)=>x.week-y.week||qGap(G,G.F[p],x)-qGap(G,G.F[p],y)).slice(0,4);}
 function qOffersHTML(G,f){const L=qOfferList(G),pend=(G.bookings||[]).filter(b=>b.a===f.id&&b.week>=G.week).length;
   if(f.injury)return "";

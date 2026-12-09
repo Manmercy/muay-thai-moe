@@ -4303,9 +4303,7 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qf-goals ol,.qf-rec ul,.qf-tab ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .qf-goals li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface)}.qf-goals li i{font-style:normal;flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:13px}.qf-goals li.done i{border-color:var(--good,#5bd17a);color:var(--good,#5bd17a)}.qf-goals li.fail i{border-color:var(--bad,#e5484d);color:var(--bad,#e5484d)}.qf-goals li span{display:flex;flex-direction:column}.qf-goals small{color:var(--muted);font-size:12px}
 .qf-rec li,.qf-tab li{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--surface);font-size:14px}.qf-rec li span,.qf-tab li span{color:var(--muted);min-width:44px}.qf-rec li b,.qf-tab li b{flex:1;font-weight:500}.qf-rec em{font-style:normal}.qf-rec em.w{color:var(--good,#5bd17a)}.qf-rec em.l{color:var(--bad,#e5484d)}.qf-tab em{font-style:normal}.qf-tab li.me{outline:1px solid var(--qc)}
-.qp-card{display:flex;gap:12px;align-items:flex-end;padding:12px 12px 0;border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
-.qp-por{width:42%;max-width:220px;height:auto;align-self:flex-end;margin-bottom:0}
-.qp-info{flex:1;min-width:0;padding-bottom:12px}.qp-info h2{margin:0 0 2px;font-family:var(--f-display)}
+/* v1.91.418: leftover .qp-card/.qp-por/.qp-info rules from the old character card removed — they hit the fighter-select card */
 .qp-bond{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}.qp-bond b{color:#ff7aa8;justify-self:end}.qp-bond i{grid-column:1/-1;height:8px;border-radius:6px;background:var(--bg2);overflow:hidden}.qp-bond em{display:block;height:100%;background:#ff7aa8}
 .qp-mom{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .qt-people .qh-life{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -4374,6 +4372,9 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .corner .opts.flash{animation:optflash .9s ease-out 2}
 @keyframes optflash{0%,100%{box-shadow:0 0 0 0 rgba(255,214,90,0)}40%{box-shadow:0 0 0 4px rgba(255,214,90,.9);border-radius:12px}}
 @media (prefers-reduced-motion:reduce){.corner .opts.flash{animation:none;outline:3px solid #ffd65a;border-radius:12px}}
+
+/* v1.91.418: no mailbox in Quick Mode */
+.iconbtn.qhide{display:none}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -10180,7 +10181,7 @@ Object.assign(CARDS,{
   {n:"nar",t:"ผู้จัดการนั่งลงข้าง ๆ ชบาเลื่อนขวดน้ำมาให้โดยไม่หันมามอง"},
   {n:"chaba",f:"happy",l:"casual",t:"…วิ่งเร็ว ค่ายนี้"},
   {n:"chaba",f:"flustered",l:"casual",t:"รั้วนี้อยู่ได้อีกสิบปี …มาดูได้ ว่าจริงไหม"}]}});
-function cardCheck(G){G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
+function cardCheck(G){if(G&&G.casual)return []; /* v1.91.418 (Man): no story cards in Quick Mode */G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
 
 
 // v1.60: cards round 3 — festival nights and the first pet
@@ -12729,7 +12730,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.417";
+const VERSION="1.91.418";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12921,7 +12922,7 @@ function slotsHTML(mode){const rows=[];for(let i=1;i<=SLOTS;i++){const s=loadSlo
   return `<h2>${mode==="load"?"โหลดเกม":"เลือกช่องเซฟสำหรับเกมใหม่"}</h2><div class="slots">${rows.join("")}</div>${del}${ow}${mode==="load"?`<div style="margin-top:14px;text-align:left"><a class="btn sm ghost" href="./rescue-save.html">ย้ายรหัสเซฟ</a></div>`:""}`;}
 
 // ---------- small components ----------
-function faceImg(f,cls=""){if(typeof G!=="undefined"&&G&&f&&f.id&&typeof isMonoT==="function"&&isMonoT(G,G.F[f.id]||f))cls+=" monoav";return f.canon||f.id==="pailin"||REGIONAL_IDS.includes(f.id)?`<img class="face ${cls}" style="--c:${f.color}" src="${faceSrc(f.id,"happy")}" alt="${esc(f.name)}">`:
+function faceImg(f,cls=""){if(typeof G!=="undefined"&&G&&f&&f.id&&typeof isMonoT==="function"&&isMonoT(G,G.F[f.id]||f))cls+=" monoav";return f.canon||f.id==="pailin"||(f.id==="prod_B"&&typeof casualOn==="function"&&casualOn(G))||REGIONAL_IDS.includes(f.id)?`<img class="face ${cls}" style="--c:${f.color}" src="${faceSrc(f.id,"happy")}" alt="${esc(f.name)}">`:
   `<canvas class="face npcface ${cls}" width="96" height="96" data-sprite="${f.id}" data-mode="guard" style="--c:${f.color}" aria-label="${esc(f.name)}"></canvas>`;}
 // v1.86: heart level — one heart, the level number, a gauge to the next level
 function hearts(b,f){f=f||{bond:b};const H=heartLv(f),cap=!H.max&&!!(G&&f.id&&heartCapped(G,f)),pct=H.max||cap?100:Math.round(H.into/H.need*100),left=Math.max(0,Math.ceil((H.need-H.into)*2)/2);
@@ -12936,7 +12937,8 @@ function formHTML(f){return `<span class="form">${f.form.map(r=>`<i class="${r}"
 const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
 const condColor=c=>c>=70?"var(--green)":c>=45?"var(--warn)":"var(--red)";
 const stageLabel=()=>STAGE_NAME[stageOf(G.week)];
-function toast(msg){UI.toast={msg,t:Date.now()};try{const L=document.getElementById("live");if(L){L.textContent="";setTimeout(()=>{L.textContent=String(msg).replace(/<[^>]+>/g,"");},30);}}catch(e){}render();setTimeout(()=>{if(UI.toast&&Date.now()-UI.toast.t>2300){UI.toast=null;render();}},2500);}
+const qNameSwap=t=>String(t).replace(/ครูแดง/g,QCOACH_NAME).replace(/Coach Daeng/g,"Chomphu");
+function toast(msg){if(typeof G!=="undefined"&&G&&G.casual)msg=qNameSwap(msg);UI.toast={msg,t:Date.now()};try{const L=document.getElementById("live");if(L){L.textContent="";setTimeout(()=>{L.textContent=String(msg).replace(/<[^>]+>/g,"");},30);}}catch(e){}render();setTimeout(()=>{if(UI.toast&&Date.now()-UI.toast.t>2300){UI.toast=null;render();}},2500);}
 const ICON={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',train:'<path d="M2 10h3v4H2zM19 10h3v4h-3zM5 8h3v8H5zM16 8h3v8h-3zM8 11h8v2H8z"/>',
   fights:'<path d="M4 4h6l2 3v6l-2 2H6l-2-2zM14 9h6v6l-2 3h-4l-1-3z"/>',people:'<path d="M8 4a4 4 0 110 8 4 4 0 010-8zM2 21c0-4 3-7 6-7s6 3 6 7zM17 6a3 3 0 110 6 3 3 0 010-6zM15 14c4 0 7 2 7 7h-6"/>',
   camp:'<path d="M2 11 12 3l10 8v2h-2v8H4v-8H2zM9 21v-6h6v6"/>',gear:'<path d="M10 2h4l1 3 3 1 3-1 2 4-2 2v2l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-2L1 9l2-4 3 1 3-1zM12 8a4 4 0 100 8 4 4 0 000-8z"/>',
@@ -12996,8 +12998,10 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   let vnKeep=null,vnNew="";
   const toastH=UI.toast&&!(UI.fight&&UI.fight.stage==="pre")?`<div class="toast" aria-hidden="true">${esc(UI.toast.msg)}</div>`:"";
   /* v1.91.215 (Man): tapping through a scene flickered — every line rebuilt the whole page and re-loaded the portraits. When only the scene changed, patch the scene in place */
-  if(UI.scene&&!UI.fight){const vh=sceneHTML(),old=document.querySelector("#app > .vn");if(old&&UI._vnBase===h+toastH&&vnPatch(old,vh)){vnType();return;}UI._vnBase=h+toastH;if(old){vnKeep=old;vnNew=vh;h+='<i id="vnslot"></i>';}else h+=vh;}
-  else{UI._vnBase=null;if(UI.scene)h+=sceneHTML();}
+  /* v1.91.418 (Man: "the dialogue still says Coach Daeng a lot"): in Quick Mode the coach is Chomphu — swap the name in every screen and line shown */
+  if(G&&G.casual)h=qNameSwap(h);
+  if(UI.scene&&!UI.fight){const vh=G&&G.casual?qNameSwap(sceneHTML()):sceneHTML(),old=document.querySelector("#app > .vn");if(old&&UI._vnBase===h+toastH&&vnPatch(old,vh)){vnType();return;}UI._vnBase=h+toastH;if(old){vnKeep=old;vnNew=vh;h+='<i id="vnslot"></i>';}else h+=vh;}
+  else{UI._vnBase=null;if(UI.scene)h+=G&&G.casual?qNameSwap(sceneHTML()):sceneHTML();}
   h+=toastH;
   const keep={};document.querySelectorAll("[data-sk]").forEach(e=>keep[e.dataset.sk]=e.scrollTop);const fsEl=document.querySelector(".fight"),fsTop=fsEl?fsEl.scrollTop:0;
   const albumTop=document.querySelector(".m-album")?.parentElement.scrollTop||0;
@@ -13323,7 +13327,7 @@ function hubHTML(){
     <div class="brand">MUAY THAI <b>MOE</b></div>
     <div class="wk"><strong class="num">สัปดาห์ ${Math.min(G.week,52)}<small> / ปีที่ ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
     <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>เงินสด ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="เงินจะหมดในราว ${weeksLeft()} สัปดาห์">⚠</i>`:""}</b></button><button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>ชื่อเสียง ▸</span><b class="num">${G.rep.toFixed(1)}</b></button></div>
-    <div class="hbtns">${typeof giftBadge==="function"?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="ของขวัญประจำวัน">${GIFT_PX}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}" data-act="mail" aria-label="ตู้จดหมาย${mailBadge()?` มี ${mailBadge()} ฉบับใหม่`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="ตั้งค่า">${icon("gear")}</button></div>
+    <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="ของขวัญประจำวัน">${GIFT_PX}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="ตู้จดหมาย${mailBadge()?` มี ${mailBadge()} ฉบับใหม่`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="ตั้งค่า">${icon("gear")}</button></div>
     <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek"${weekTodo().length?` title="เหลือ: ${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`ไปศึกคัดเลือก ▸`:weekTodo().length?`จบสัปดาห์ ▸ <small>(เหลือ ${weekTodo().length} อย่าง)</small>`:"พร้อมแล้ว · จบสัปดาห์ ▸"}</button>
   </div>
   <nav class="tabs${G.casual?" qtabs":""}" aria-label="เมนู">${(G.casual?QTABS:TABS).map(([k,t])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav></header>
@@ -13695,7 +13699,7 @@ function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb
    <div class="mfoot">${q?(scouted(op.id)?`<button class="btn ghost" data-act="fpbest" data-id="${b.id}">ใช้แผนครูแนะนำ</button>`:""):`<button class="btn ghost" data-act="closeModal">ยกเลิก</button>`}<button class="btn primary" data-act="fpok" data-id="${b.id}">${q?"ยืนยันแผน · ขึ้นชก":"ยืนยันแผน"}</button></div>`;}
 function fightsHTML(){
   const sub=UI.fsub;
-  const rg=regionOn()&&(!!G.region||REGION_LIVE===false); /* v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
+  const rg=!(typeof casualOn==="function"&&casualOn(G))&&regionOn()&&(!!G.region||REGION_LIVE===false); /* v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
   return `<div class="seg subtabs"><button data-act="fsub" data-v="offers" aria-pressed="${sub==="offers"}">ข้อเสนอ & ตาราง</button><button data-act="fsub" data-v="rank" aria-pressed="${sub==="rank"}">อันดับ</button>${rg?`<button data-act="fsub" data-v="region" aria-pressed="${sub==="region"}">ศึกชิงเจ้าสี่ภาค</button>`:""}</div>`+(sub==="rank"?rankHTML():sub==="region"&&rg?regionTabHTML():offersHTML());}
 function regionTabHTML(){if(typeof REGION!=="undefined")return REGION.html();
   regionLoad().then(()=>render()).catch(()=>{UI.rgErr=1;render();});
@@ -14576,6 +14580,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
      ${[...CANON_IDS,...(G.region?CHAMP_IDS:[]),...(typeof XL_IDS!=="undefined"?XL_IDS.filter(c=>xlShow(G,c)):[])].concat(["coach","tani"]).filter(c=>(G.F[c]||c==="coach"||c==="tani")&&byC[c]&&(UI.albAll||byC[c].some(id=>own[id]))).map(c=>`<h4 class="albh">${esc(cardWho(c))} <small>${byC[c].filter(id=>own[id]).length}/${byC[c].length}</small></h4><div class="albg">${byC[c].filter(id=>UI.albAll||own[id]).map(id=>{const C=CARDS[id],o=own[id],R=CARD_R[C.r];
        return o?`<button class="ccard pxc" data-rarity="${C.r}" style="--rc:${R.c}" data-act="cardinfo" data-v="${id}" title="${esc(C.t)}">${!o.seen?'<i class="ndot"></i>':cardFresh(id,o)?'<i class="cnew">✦ใหม่</i>':""}${o.spare?`<i class="cdup">${cardCanUp(id,o)?"⬆ ":""}×${o.spare}</i>`:""}${cardArtHTML(C,true)}<i class="rr">${C.r}${(o.lv||1)>1?`<u>${o.lv}</u>`:""}</i>${typeof scHolder==="function"&&scOn()&&scHolder(G,id)?`<i class="ceq">${esc(scHolder(G,id).name)}</i>`:""}<span class="tstar">${"★".repeat(R.s)}</span><b>${esc(C.t)}</b></button>`
          :`<button class="ccard pxc lock" data-rarity="${C.r}" style="--rc:#77747d" data-act="cardinfo" data-v="${id}" aria-label="การ์ดที่ยังไม่ได้">${cardArtHTML(C,true)}<i class="rr">${C.r}</i><span class="tstar">${"★".repeat(R.s)}</span><b>???</b></button>`;}).join("")}</div>`).join("")}<div class="center"><button class="btn sm" data-act="albtog">${UI.albAll?"ซ่อนการ์ดที่ยังไม่ได้":"แสดงการ์ดที่ยังไม่ได้ (ดูคำใบ้)"}</button></div>`;}
+  if(m.type==="cardnew"&&G.casual){G.cardPend=[];UI.modal=null;return "";}
   if(m.type==="cardnew"){const P=G.cardPend||[];const id=P[0];const C=CARDS[id];if(!C){G.cardPend=[];UI.modal=null;return "";}const RR=CARD_R[C.r];body=`<h2>ได้การ์ดใหม่!</h2><div class="gres" style="--rc:${RR.c}"><div class="ccard big" data-rarity="${C.r}" style="--rc:${RR.c}">${cardArtHTML(C)}<span class="tstar">${"★".repeat(RR.s)}</span><b>${esc(C.t)}</b><small>${C.r}</small></div>
     <p class="center meta">${C.hint?esc(C.hint)+" · ":""}ได้เศษดาว <b class="goldt">✦ 5</b>${P.length>1?` · ยังมีการ์ดใหม่อีก ${P.length-1} ใบ`:""}</p>${typeof scOn==="function"&&scOn()&&!(G.flags||{}).scHow?'<p class="center meta">💡 ติดการ์ดให้นักมวยได้ที่ ข้อมูลนักมวย → แท็บ "การ์ด"</p>':""}</div>
     <div class="mfoot roadbtns"><button class="btn primary" data-act="cardplay" data-v="${id}" data-from="new">ดูเรื่องราวเลย</button><button class="btn" data-act="cardlater">เก็บไว้ดูทีหลัง</button></div>`;foot=false;}
@@ -14917,7 +14922,7 @@ function ybGo(){const L=ybGirls(),S=G.season||1,steps=[],dreamsNow=[];G.ybonus=G
   for(const id of dreamsNow){steps.push({n:"nar",t:`— ความฝันของ${G.F[id].name}: ${DREAM[id].n} —`});for(const [n,t] of DREAM_SCENE[id])steps.push(n==="nar"?{n,t}:{n,f:"happy",l:"casual",t});}
   const done=UI.ybDone;UI.modal=null;UI.ybDone=null;save();playScene(steps,()=>{render();done&&done();});}
 // v1.90: week 37 — the camp's annual wai kru; pick the offering, then watch the rite
-function waiKhruYear(done){const S=G.season||1;if(G.ended||G.week<WAIKHRU_WEEK||G.week>48||(G.waikhru||{})[S]||!roster(G).length){done();return;}
+function waiKhruYear(done){if(G&&G.casual){done();return;} /* v1.91.418 (Man): Story scenes stay out of Quick Mode */const S=G.season||1;if(G.ended||G.week<WAIKHRU_WEEK||G.week>48||(G.waikhru||{})[S]||!roster(G).length){done();return;}
   UI.wkDone=done;UI.wkSkip=false;UI.modal={type:"waikhru",ph:"pick"};AU.startMusic&&AU.startMusic("waikhru");render();}
 function waiKhruHTML(){const S=G.season||1,R=(G.waikhru||{})[S],first=!Object.keys(G.waikhru||{}).length;
   if(UI.modal.ph==="pick")return `<h2>ไหว้ครูประจำปี ${S}</h2>
@@ -14950,7 +14955,7 @@ function tiredScene(done){G.tiredAt=G.tiredAt||{};const f=roster(G).find(x=>!x.i
   playScene([{n:f.id,f:"sad",l:"fight",t:ask},...(coachOn()?[{n:"coach",t:`ล้า ${Math.round(f.fatigue)} แล้ว ฝืนต่อเสี่ยงเจ็บ ครูว่าพักฟื้นสัปดาห์นี้`}]:[]),
     {choice:[{t:"ให้พักฟื้นสัปดาห์นี้",fx:()=>{if(!trLocked(f))f.plan.preset="rest";f.morale=Math.min(100,f.morale+4);},then:[{n:f.id,f:"happy",l:"fight",t:{kati:"ขอบคุณค่ะ! สัปดาห์หน้าหนูจะกลับมาเต็มร้อย",mali:"เย้~ นอนกอดเจ้าโค้ชทั้งวันเลย!",rin:"ขอบคุณค่ะ ฉันจะใช้วันพักทบทวนเทปไปด้วย"}[f.id]||"ขอบคุณค่ะ!"}]},
      {t:"อดทนอีกนิด ไฟต์ใกล้แล้ว",fx:()=>{f.morale=Math.max(0,f.morale-5);},then:[{n:f.id,f:"sad",l:"fight",t:{kati:"…ค่ะ หนูจะพยายาม",mali:"งื้อ… ได้ค่ะ แต่ห้ามดุนะถ้ามะลิช้า",rin:"…รับทราบค่ะ ฉันจะบันทึกไว้ว่าฝืนเพราะอะไร"}[f.id]||"…ค่ะ"}]}]}],()=>{AU.startMusic("hub");save();done();},{bg:"gym",look:"fight"});}
-function aftermathScene(done){const L=G.lastBig;if(!L||L.shown||L.absWeek==null||gameWeek(G)-L.absWeek>1){done();return;}L.shown=true;G.aftLast=gameWeek(G);const me=G.F[L.a];if(!me||me.camp!=="player"){done();return;}
+function aftermathScene(done){if(G&&G.casual){done();return;} /* v1.91.418 (Man): Story scenes stay out of Quick Mode */const L=G.lastBig;if(!L||L.shown||L.absWeek==null||gameWeek(G)-L.absWeek>1){done();return;}L.shown=true;G.aftLast=gameWeek(G);const me=G.F[L.a];if(!me||me.camp!=="player"){done();return;}
   playScene(aftermathSteps(G,L),()=>{AU.startMusic("hub");save();done();},{bg:L.cup?"camp":"gym",look:L.cup?"casual":"train"});}
 // v1.15: Kru Daeng comes back from his leave and checks on everyone
 /* v1.91.269: short scenes — a coach back from a course, and a season goal reached */
@@ -16158,7 +16163,7 @@ function qCleanup(G){const keep=new Set([...G.bookings.map(b=>b.b),...G.offers.m
 
 // ---------- mail ----------
 let MAILN=0;
-function addMail(G,m){G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
+function addMail(G,m){if(typeof casualOn==="function"&&casualOn(G))return m;/* v1.91.418 (Man): no letters in Quick Mode */G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
 /* v1.91.165 (Man): a daily/weekly event letter whose fight can no longer be taken (played today, or the event window has closed) settles as done — no blinking frame, no red dot, no badge */
 function evSettle(m){if(m&&!m.done&&m.kind==="event"&&((m.ev==="tuy"&&typeof tuyReady==="function"&&!tuyReady(G))||(m.ev==="thief"&&typeof thiefReady==="function"&&!thiefReady(G))))m.done=true;return m;}
 const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
@@ -16168,7 +16173,7 @@ function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="l
   if(m.kind==="loan")return typeof loanOk==="function"&&loanOk(G)?"act":"";if(m.kind==="job"||m.kind==="event")return "act";return "";}
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
 function mailDel(ids){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||mailKeep(m));return n0-G.mail.length;}
-function mailBadge(){if(!G||!G.mail)return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
+function mailBadge(){if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
 const BILLS=[["เทศบาลตำบล",G=>`ค่าปรับ: ${petIntro(G,"rooster")}ขันเสียงดังเกินเกณฑ์ตอนตีสี่ (ร้องเรียน 14 ราย)`,300,G=>hasPet(G,"rooster")],
  ["ลุงหวังวินมอไซค์","ค่าซ่อมกระจกหน้ารถ ลูกเตะหลุดจากกระสอบลอยข้ามรั้วมา",800],
@@ -22892,7 +22897,7 @@ const SC_THEME={
 const SC_FKNAME={crit:"คริ",evade:"หลบ",ctr:"สวนกลับ",clutch:"เลือดต่ำแม่นขึ้น",regen:"ฟื้นแรง",corner:"คำสั่งพักยก"};
 const scTeam=id=>/team/.test(id);
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
-function scOn(){return true;} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone */
+function scOn(){return !(typeof G!=="undefined"&&G&&G.casual);} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */
 function scTheme(id){const C=CARDS[id];if(!C||scTeam(id))return SC_THEME.team;return SC_THEME[C.c]||(typeof REQ_ALIAS!=="undefined"&&SC_THEME[REQ_ALIAS[C.c]])||SC_THEME.team;}
 const scSlots=f=>Math.min(SC_MAX,Math.max(1,f.cslot||1));
 const scOwn=(f,id)=>{const C=CARDS[id];if(!C)return false;return scTeam(id)?!!(f.canon):C.c===f.id;};
@@ -24635,7 +24640,8 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";if(!QT_ORDER.include
   return `<div class="qh qt-${UI.tab}" style="--qc:${QP_COL[f.id]||"#d9373b"}">${body}</div>`;}
 const qCoachTip=f=>`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>${coachNm()}</b> ${esc(qhTip(G,f))}</p></div>`;
 const qOuting=f=>G.casual.outWk===gameWeek(G);
-function qTabDots(f){return {home:qfCanBuy(G),train:!f.injury&&!qOuting(f)&&!trLocked(f),fights:qqDue(G)||(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week),people:(f.sp||0)>0};}
+/* v1.91.418 (Man: "a dot that stays and I don't know what to do"): the gym dot shows once when new money can buy an upgrade, and clears when you open the gym tab */
+function qTabDots(f){const C=G.casual;if(UI.tab==="home")C.homeSeen=G.cash;return {home:qfCanBuy(G)&&G.cash>(C.homeSeen||0),train:!f.injury&&!qOuting(f)&&!trLocked(f),fights:qqDue(G)||(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week),people:(f.sp||0)>0};}
 function qRoomHTML(f){const t=qfTotal(G),gl=qGymLv(G);
   return `<div class="qr-room">${qRoomArt(f)}
     <div class="qr-cap"><b>${QGYM} · ห้องซ้อม Lv.${gl}</b><small>อัปแล้ว ${t}/${qfMaxTotal}${gl<3?` · อีก ${(gl===1?5:12)-t} ขั้นห้องจะเปลี่ยนโฉม`:""}</small></div></div>
@@ -24656,7 +24662,7 @@ function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f),SA=q
      <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:out?"พาเที่ยว ♥ (พักซ้อม)":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L&&!out?" ✓":""}</b>${f.injury||out?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>
-   <div class="qh-row">${cur==="rest"||f.injury||out?`<div class="qh-int off" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span><span class="qh-inote">${f.injury?"บาดเจ็บ งดซ้อม":out?"สัปดาห์นี้ไม่ได้ซ้อม":"พักฟื้นไม่มีหนัก-เบา"}</span></div>`:`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   <div class="qh-row">${cur==="rest"||f.injury||out?`<div class="qh-int off" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span><span class="qh-inote">${f.injury?"บาดเจ็บ งดซ้อม":out?"สัปดาห์นี้ไม่ได้ซ้อม":"พักฟื้นไม่มีหนัก-เบา"}</span></div>`:`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    ${supL.length&&!out&&!f.injury?`<p class="qsup-l">${supCur.length?`ฝึกกับ${supCur.map(id=>qSupName(G,id)).join(" และ ")} · ผลการฝึก +${Math.round(qSupBonus(G,supCur)*100)}% · ความสนิทกับเพื่อน +8`:`วันนี้มีเพื่อนมาซ้อมด้วย: ${supL.map(([k,ids])=>`${ids.map(id=>qSupName(G,id)).join(", ")} (${(PRESETS[k]||{}).name||k})`).join(" · ")} · เลือกเมนูนั้นเพื่อฝึกด้วยกัน`}</p>`:""}
    ${qCoachTip(f)}
    <div class="qh-stats">${stats}</div>
@@ -24735,10 +24741,16 @@ function qLegacyHTML(){const L=qlLoad(),M=Object.entries(L.mem||{}).filter(([k,v
 /* ---- v1.91.370 (Man): Pailin and Baiyok are locked in Quick Mode until you've reached them in Story Mode.
    Checked across the three Story saves; once unlocked it stays unlocked on this device (even if that save is deleted). ---- */
 const QU_KEY="mtm-quick-unlock";
-const QU_RULE={pailin:{ok:s=>!!(s&&s.F&&s.F.pailin),hint:"คำใบ้: เล่นเนื้อเรื่องจนได้พบพี่สาวที่หายไปของใครบางคน"},
+/* v1.91.418 (Man): Quick Mode opens with Kati, Mali and Rin; Ploy and Fah unlock once a Story save has met them (end of week 1).
+   A girl you already ran in Quick Mode stays open. */
+const QU_MET=id=>s=>!!(s&&s.F&&s.F[id]&&(s.F[id].met||s.F[id].camp==="player"));
+const QU_RULE={ploy:{ok:QU_MET("ploy"),hint:"คำใบ้: เล่นโหมดเนื้อเรื่องจนจบสัปดาห์แรก"},
+ fah:{ok:QU_MET("fah"),hint:"คำใบ้: เล่นโหมดเนื้อเรื่องจนจบสัปดาห์แรก"},
+ pailin:{ok:s=>!!(s&&s.F&&s.F.pailin),hint:"คำใบ้: เล่นเนื้อเรื่องจนได้พบพี่สาวที่หายไปของใครบางคน"},
  prod_B:{ok:s=>!!(s&&s.flags&&s.flags.byFree!=null),hint:"คำใบ้: เล่นเนื้อเรื่องจนช่วยใครบางคนให้เป็นอิสระจากค่ายพยัคฆ์ทอง"}};
 function quUnlocked(){let U={};try{U=JSON.parse(localStorage.getItem(QU_KEY)||"{}")||{};}catch(e){}
   const need=Object.keys(QU_RULE).filter(id=>!U[id]);if(need.length){let ch=false;
+    try{const qs=casualSave(),ran=[qs&&qs.casual&&qs.casual.pick].concat(typeof qHall==="function"?qHall().map(r=>r.p):[]);for(const id of need)if(!U[id]&&ran.includes(id)){U[id]=Date.now();ch=true;}}catch(e){}
     for(const i of [1,2,3]){const s=typeof loadSlot==="function"?loadSlot(i):null;if(!s)continue;for(const id of need)if(!U[id]&&QU_RULE[id].ok(s)){U[id]=Date.now();ch=true;}}
     if(ch)try{localStorage.setItem(QU_KEY,JSON.stringify(U));}catch(e){}}
   return U;}
@@ -24756,7 +24768,10 @@ function qGap(G,f,o){const b=G.F[o.b];return b?Math.max(0,Math.round((ovr(b.a)-o
 /* v1.91.385: before the cuts the matchmaker avoids a big mismatch (a gap under 1 point counts as even) and a rematch with someone she already fought this year —
    bot runs showed the camp booking the same star rival three times before week 20 */
 function qPick(G,f,o,p){const gap=qGap(G,f,o),seen=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p&&c.b===o.b).length;return (gap<1?0:gap)+seen*2;}
+/* v1.91.418 (Man: "she met Ploy in week 3 — rivals should meet at the end"): her two rivals are kept for the qualifiers and the title rounds (week 40 on) */
+const qRivalEarly=(G,o)=>o.week<40&&((G.casual&&G.casual.rivals)||[]).includes(o.b);
 function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f=G.F[p];if(!f)return null;
+  {const early=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>G.week&&qRivalEarly(G,b));if(early.length)G.bookings=G.bookings.filter(b=>!early.includes(b));}
   if(f.injury){const out=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>=G.week);if(out.length){G.bookings=G.bookings.filter(b=>!out.includes(b));G.casual.pulled=(G.casual.pulled||0)+out.length;G.casual.lastAuto={wd:true,week:G.week};}return null;}
   const pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
   if(pend.length>=(G.week<20?2:1))return null;
@@ -24765,7 +24780,7 @@ function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f
   const last=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0),...pend.map(b=>b.week));
   const gap=G.week<20?2:QAB_GAP; /* v1.91.383: every 2 weeks before the week-20 cut, so a winning fighter has enough points to make the top 4 */
   const want=Math.max(G.week+1,last?last+gap:G.week+1);
-  const O=(G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(typeof QQ!=="undefined"&&(QQ[o.week]||QQ[o.week+1]))) /* v1.91.386: keeps the qualifier week and the week before it clear */.sort((x,y)=>(G.week<41?qRanked(y)-qRanked(x):0)||(G.week<41?qPick(G,f,x,p)-qPick(G,f,y,p):0)||Math.abs(x.week-want)-Math.abs(y.week-want)||(y.win||0)-(x.win||0)); /* v1.91.383: before the cuts, ranked bouts first — exhibitions earn no table points */
+  const O=(G.offers||[]).filter(o=>o.a===p&&!qRivalEarly(G,o)&&o.status!=="conflict"&&o.week>=G.week+1&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(typeof QQ!=="undefined"&&(QQ[o.week]||QQ[o.week+1]))) /* v1.91.386: keeps the qualifier week and the week before it clear */.sort((x,y)=>(G.week<41?qRanked(y)-qRanked(x):0)||(G.week<41?qPick(G,f,x,p)-qPick(G,f,y,p):0)||Math.abs(x.week-want)-Math.abs(y.week-want)||(y.win||0)-(x.win||0)); /* v1.91.383: before the cuts, ranked bouts first — exhibitions earn no table points */
   for(const o of O){const r=acceptOffer(G,o.id);if(r&&r.ok){G.casual.lastAuto={week:o.week,b:o.b,at:G.week};return o;}}
   return null;}
 
@@ -24891,7 +24906,7 @@ if(typeof EVENTS!=="undefined")EVENTS.push({id:"qev",casual:true,pri:41,look:"tr
 
 /* ---- pick your fights: the fights tab lists her offers; the gym books one itself only if you leave her idle too long ---- */
 function qOfferList(G){const p=casPick(G),pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
-  return (G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1&&G.F[o.b]&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(QQ[o.week]||QQ[o.week+1]))
+  return (G.offers||[]).filter(o=>o.a===p&&!qRivalEarly(G,o)&&o.status!=="conflict"&&o.week>=G.week+1&&G.F[o.b]&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(QQ[o.week]||QQ[o.week+1]))
    .sort((x,y)=>x.week-y.week||qGap(G,G.F[p],x)-qGap(G,G.F[p],y)).slice(0,4);}
 function qOffersHTML(G,f){const L=qOfferList(G),pend=(G.bookings||[]).filter(b=>b.a===f.id&&b.week>=G.week).length;
   if(f.injury)return "";
@@ -25747,7 +25762,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="f9fa4b0aef";
+var B="f70b543b46";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

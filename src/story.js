@@ -2679,7 +2679,7 @@ Object.assign(CARDS,{
   {n:"nar",t:"ผู้จัดการนั่งลงข้าง ๆ ชบาเลื่อนขวดน้ำมาให้โดยไม่หันมามอง"},
   {n:"chaba",f:"happy",l:"casual",t:"…วิ่งเร็ว ค่ายนี้"},
   {n:"chaba",f:"flustered",l:"casual",t:"รั้วนี้อยู่ได้อีกสิบปี …มาดูได้ ว่าจริงไหม"}]}});
-function cardCheck(G){G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
+function cardCheck(G){if(G&&G.casual)return []; /* v1.91.418 (Man): no story cards in Quick Mode */G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
 
 
 // v1.60: cards round 3 — festival nights and the first pet

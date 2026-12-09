@@ -2679,7 +2679,7 @@ Object.assign(CARDS,{
   {n:"nar",t:"The Manager sits down beside her. Chaba slides a bottle of water over without looking."},
   {n:"chaba",f:"happy",l:"casual",t:"…Fast runners, this camp."},
   {n:"chaba",f:"flustered",l:"casual",t:"This fence will last another ten years. …Come and see if I'm right."}]}});
-function cardCheck(G){G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
+function cardCheck(G){if(G&&G.casual)return []; /* v1.91.418 (Man): no story cards in Quick Mode */G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
 
 
 // v1.60: cards round 3 — festival nights and the first pet
