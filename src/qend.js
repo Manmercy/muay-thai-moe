@@ -167,6 +167,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   return {key,title,grade:g,steps:[
    {n:"nar",bg:qcKey(G),t:`หนึ่งปีของ${casName(G,p)}กับ${G.casual.camp||"ค่ายศิริชัย"}: ขึ้นชก ${w+l} ไฟต์ ชนะ ${w} แพ้ ${l}`},
    ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcKey(G)}:s),
+   ...(typeof qHeartSteps==="function"?qHeartSteps(G,champ||fin):[]), /* v1.91.400: her heart epilogue when the bond is high enough */
    {n:"nar",t:`ผลการปั้น: เกรด ${g} · ${"★".repeat(H.rec.st)}${"☆".repeat(3-H.rec.st)} · บันทึกไว้ในหอเกียรติยศ Quick Mode แล้ว${H.fresh.length?` · ได้ตำแหน่งใหม่: ${H.fresh.map(id=>QTITLES.find(x=>x.id===id).t).join(", ")}`:""}`},
    {n:"nar",t:`${casName(G,p)}เป็นพี่เลี้ยงให้นักมวยรอบหน้าได้แล้ว (เลือกได้ก่อนเริ่มรอบใหม่)`},
    {n:"nar",t:"— จบ Quick Mode · ลองปั้นนักมวยคนอื่น หรือเล่น Story Mode เพื่อเนื้อเรื่องเต็ม —"}]};}

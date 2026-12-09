@@ -191,7 +191,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    <div class="qh-main">
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
-     <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
+     <div class="qh-tag"><b>${esc(f.name)} <em class="qh-bond" title="ความสนิท">♥ ${typeof qBond==="function"?qBond(G):20}</em></b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
      <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div>${qDrillBtn(f)}</div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>

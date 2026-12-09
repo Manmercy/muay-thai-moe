@@ -4218,3 +4218,4 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qg2-now{display:grid;grid-template-columns:minmax(0,1fr)}.qg2-now em{font-size:11px}
 .qh-stage>.qh-scene{justify-self:stretch;align-self:stretch;width:100%}
 .qh-stage{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+.qh-bond{font-style:normal;font-size:12px;color:#ff8fb8;margin-left:4px}

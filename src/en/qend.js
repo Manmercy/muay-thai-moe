@@ -167,6 +167,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   return {key,title,grade:g,steps:[
    {n:"nar",bg:qcKey(G),t:`${casName(G,p)} and ${G.casual.camp||"Sirichai Camp"}: fought ${w+l} fights, won ${w} lost ${l}`},
    ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcKey(G)}:s),
+   ...(typeof qHeartSteps==="function"?qHeartSteps(G,champ||fin):[]), /* v1.91.400: her heart epilogue when the bond is high enough */
    {n:"nar",t:`Result: grade ${g} · ${"★".repeat(H.rec.st)}${"☆".repeat(3-H.rec.st)} · Saved in the Quick Mode Hall of Fame ${H.fresh.length?` · New title: ${H.fresh.map(id=>QTITLES.find(x=>x.id===id).t).join(", ")}`:""}`},
    {n:"nar",t:`${casName(G,p)} can now mentor your next fighter (choose before a new run)`},
    {n:"nar",t:"— End of Quick Mode · Try another fighter, or play Story Mode for the full story —"}]};}
