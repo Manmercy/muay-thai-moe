@@ -71,18 +71,20 @@ const qcKey=G=>"qgym"+qGymLv(G);
 if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"qgym/bg_qgym_room.webp",qgym2:"qgym/bg_qgym_room_2.webp",qgym3:"qgym/bg_qgym_room_3.webp"}); /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
 /* v1.91.413 (Man: "a gym picture like the camp, pixel people walking around, equipment upgrades with it"): the room is 640×360 art pixels;
    each upgrade level adds its own piece at the spot from Codex's manifest [file, w, h, x, y, anchor]. Bags come with the training gear. */
-const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i)=>[`gear_${i+1}`,w,h,91,268,"b"]),
+/* v1.91.413b (Man: "the things in the room look messy"): laid out in three depth rows so nothing piles up —
+   back wall (shelf, kitchen, TV), middle (ring under the bags), front corners (conditioning left, recovery and sauna right); front pieces sit over the people */
+const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i)=>[`gear_${i+1}`,w,h,88,262,"b"]),
  lights:[[640,40],[640,44],[640,48]].map(([w,h],i)=>[`lights_${i+1}`,w,h,0,4,"tl"]),
- hill:[[120,80],[140,100],[150,110]].map(([w,h],i)=>[`hill_${i+1}`,w,h,92,330,"b"]),
- sauna:[[70,110],[80,120]].map(([w,h],i)=>[`sauna_${i+1}`,w,h,604,322,"b"]),
- recovery:[[110,70],[120,80],[130,100],[140,110]].map(([w,h],i)=>[`recovery_${i+1}`,w,h,520,345,"b"]),
- kitchen:[[100,90],[110,100]].map(([w,h],i)=>[`kitchen_${i+1}`,w,h,211,268,"b"]),
- video:[[70,50,482,267],[90,60,482,153],[110,70,482,153]].map(([w,h,x,y],i)=>[`video_${i+1}`,w,h,x,y,"b"]),
- ring:[[220,70],[240,110],[260,130]].map(([w,h],i)=>[`ring_${i+1}`,w,h,350,300,"b"])};
+ hill:[[120,80],[140,100],[150,110]].map(([w,h],i)=>[`hill_${i+1}`,w,h,78,354,"b"]),
+ sauna:[[70,110],[80,120]].map(([w,h],i)=>[`sauna_${i+1}`,w,h,604,300,"b"]),
+ recovery:[[110,70],[120,80],[130,100],[140,110]].map(([w,h],i)=>[`recovery_${i+1}`,w,h,500,356,"b"]),
+ kitchen:[[100,90],[110,100]].map(([w,h],i)=>[`kitchen_${i+1}`,w,h,232,258,"b"]),
+ video:[[70,50,548,258],[90,60,88,108],[110,70,88,108]].map(([w,h,x,y],i)=>[`video_${i+1}`,w,h,x,y,"b"]),
+ ring:[[220,70],[240,110],[260,130]].map(([w,h],i)=>[`ring_${i+1}`,w,h,404,300,"b"])};
 const QRA_BAGS=[[["bag_1",463]],[["bag_1",414],["bag_2",504]],[["bag_3",414],["bag_3",504]],[["bag_4",463]],[["bag_5",390],["bag_5",464],["bag_5",538]]];
-const QRA_ORDER=["lights","ring","video","kitchen","gear","sauna","recovery","hill"]; /* back to front */
+const QRA_ORDER=["lights","video","gear","kitchen","ring","sauna","hill","recovery"]; /* back to front */
 function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
-  const piece=([n,w,h,x,y,an],cls)=>{const l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y;return `<img class="qra-p ${cls||""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(w,640)}">`;};
+  const piece=([n,w,h,x,y,an],cls)=>{const l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y,front=an==="b"&&y>=340;return `<img class="qra-p ${cls||""}${front?" front":""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(w,640)}">`;};
   let L="";for(const k of QRA_ORDER){const lv=F[k==="gear"?"gym":k]||0;if(!lv)continue;const r=QRA[k][Math.min(lv,QRA[k].length)-1];L+=piece(r);
     if(k==="gear")for(const [n,x] of QRA_BAGS[Math.min(lv,5)-1])L+=piece([n,50,130,x,35,"t"],"bag");
     if(k==="lights"&&lv>=2)L+=piece(["lights_glow",640,40,0,269,"tl"],"glow");}

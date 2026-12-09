@@ -4330,3 +4330,7 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qpc .pbody{min-width:0}
 .qr-up .qf-r{padding:8px 10px}.qr-up .qf-g h3{font-size:14px;margin:10px 0 6px;color:var(--muted)}
 .qf-goals li.now{outline:2px solid var(--gold,#f2c14e)}.qf-goals li.now i{border-color:var(--gold,#f2c14e);color:var(--gold,#f2c14e)}
+.qra-p{z-index:1}.qra-p.front{z-index:3}
+.qra canvas.qra-me{right:auto;left:38%;bottom:10%;height:36%}
+.qra-coach{left:22%;bottom:10%;width:18%;animation-name:qraWalk2}
+@keyframes qraWalk2{0%{transform:translateX(0) scaleX(1)}38%,49.9%{transform:translateX(60%) scaleX(1)}50%{transform:translateX(60%) scaleX(-1)}88%,99.9%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}

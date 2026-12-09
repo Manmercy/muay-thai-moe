@@ -4336,6 +4336,10 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qpc .pbody{min-width:0}
 .qr-up .qf-r{padding:8px 10px}.qr-up .qf-g h3{font-size:14px;margin:10px 0 6px;color:var(--muted)}
 .qf-goals li.now{outline:2px solid var(--gold,#f2c14e)}.qf-goals li.now i{border-color:var(--gold,#f2c14e);color:var(--gold,#f2c14e)}
+.qra-p{z-index:1}.qra-p.front{z-index:3}
+.qra canvas.qra-me{right:auto;left:38%;bottom:10%;height:36%}
+.qra-coach{left:22%;bottom:10%;width:18%;animation-name:qraWalk2}
+@keyframes qraWalk2{0%{transform:translateX(0) scaleX(1)}38%,49.9%{transform:translateX(60%) scaleX(1)}50%{transform:translateX(60%) scaleX(-1)}88%,99.9%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -24376,18 +24380,20 @@ const qcKey=G=>"qgym"+qGymLv(G);
 if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"qgym/bg_qgym_room.webp",qgym2:"qgym/bg_qgym_room_2.webp",qgym3:"qgym/bg_qgym_room_3.webp"}); /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
 /* v1.91.413 (Man: "a gym picture like the camp, pixel people walking around, equipment upgrades with it"): the room is 640×360 art pixels;
    each upgrade level adds its own piece at the spot from Codex's manifest [file, w, h, x, y, anchor]. Bags come with the training gear. */
-const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i)=>[`gear_${i+1}`,w,h,91,268,"b"]),
+/* v1.91.413b (Man: "the things in the room look messy"): laid out in three depth rows so nothing piles up —
+   back wall (shelf, kitchen, TV), middle (ring under the bags), front corners (conditioning left, recovery and sauna right); front pieces sit over the people */
+const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i)=>[`gear_${i+1}`,w,h,88,262,"b"]),
  lights:[[640,40],[640,44],[640,48]].map(([w,h],i)=>[`lights_${i+1}`,w,h,0,4,"tl"]),
- hill:[[120,80],[140,100],[150,110]].map(([w,h],i)=>[`hill_${i+1}`,w,h,92,330,"b"]),
- sauna:[[70,110],[80,120]].map(([w,h],i)=>[`sauna_${i+1}`,w,h,604,322,"b"]),
- recovery:[[110,70],[120,80],[130,100],[140,110]].map(([w,h],i)=>[`recovery_${i+1}`,w,h,520,345,"b"]),
- kitchen:[[100,90],[110,100]].map(([w,h],i)=>[`kitchen_${i+1}`,w,h,211,268,"b"]),
- video:[[70,50,482,267],[90,60,482,153],[110,70,482,153]].map(([w,h,x,y],i)=>[`video_${i+1}`,w,h,x,y,"b"]),
- ring:[[220,70],[240,110],[260,130]].map(([w,h],i)=>[`ring_${i+1}`,w,h,350,300,"b"])};
+ hill:[[120,80],[140,100],[150,110]].map(([w,h],i)=>[`hill_${i+1}`,w,h,78,354,"b"]),
+ sauna:[[70,110],[80,120]].map(([w,h],i)=>[`sauna_${i+1}`,w,h,604,300,"b"]),
+ recovery:[[110,70],[120,80],[130,100],[140,110]].map(([w,h],i)=>[`recovery_${i+1}`,w,h,500,356,"b"]),
+ kitchen:[[100,90],[110,100]].map(([w,h],i)=>[`kitchen_${i+1}`,w,h,232,258,"b"]),
+ video:[[70,50,548,258],[90,60,88,108],[110,70,88,108]].map(([w,h,x,y],i)=>[`video_${i+1}`,w,h,x,y,"b"]),
+ ring:[[220,70],[240,110],[260,130]].map(([w,h],i)=>[`ring_${i+1}`,w,h,404,300,"b"])};
 const QRA_BAGS=[[["bag_1",463]],[["bag_1",414],["bag_2",504]],[["bag_3",414],["bag_3",504]],[["bag_4",463]],[["bag_5",390],["bag_5",464],["bag_5",538]]];
-const QRA_ORDER=["lights","ring","video","kitchen","gear","sauna","recovery","hill"]; /* back to front */
+const QRA_ORDER=["lights","video","gear","kitchen","ring","sauna","hill","recovery"]; /* back to front */
 function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
-  const piece=([n,w,h,x,y,an],cls)=>{const l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y;return `<img class="qra-p ${cls||""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(w,640)}">`;};
+  const piece=([n,w,h,x,y,an],cls)=>{const l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y,front=an==="b"&&y>=340;return `<img class="qra-p ${cls||""}${front?" front":""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(w,640)}">`;};
   let L="";for(const k of QRA_ORDER){const lv=F[k==="gear"?"gym":k]||0;if(!lv)continue;const r=QRA[k][Math.min(lv,QRA[k].length)-1];L+=piece(r);
     if(k==="gear")for(const [n,x] of QRA_BAGS[Math.min(lv,5)-1])L+=piece([n,50,130,x,35,"t"],"bag");
     if(k==="lights"&&lv>=2)L+=piece(["lights_glow",640,40,0,269,"tl"],"glow");}
@@ -25573,7 +25579,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="bbccc0f53a";
+var B="a5330ee283";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
