@@ -44,13 +44,24 @@ header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(saf
 .ico .n,.sys .n{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;font-family:'Pixelify Sans',monospace}
 /* bottom system row */
 .sys{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:0 10px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:4px;background:linear-gradient(transparent,rgba(10,10,36,.55))}
-.sys .s{position:relative;flex:0 0 58px;height:62px;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-family:'Mitr',sans-serif;font-size:11px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.sys .s{position:relative;flex:0 0 62px;height:62px;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-family:'Mitr',sans-serif;font-size:11px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .sys .s .o{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:radial-gradient(rgba(255,255,255,.28),rgba(255,255,255,.06) 70%);border:1px solid rgba(255,255,255,.35)}
 .sys .s small{font-family:'Pixelify Sans',monospace;font-size:8px;letter-spacing:1.5px;opacity:.7;margin-top:-3px}
 .ew{margin-left:auto;height:58px;padding:0 14px 0 16px;border-radius:16px;border:0;display:flex;align-items:center;gap:10px;color:#fff;font-family:'Mitr',sans-serif;font-size:16px;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 5px,transparent 5px 10px),linear-gradient(135deg,#E8334E,#C8102E 60%,#A60C26);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink),0 3px 0 1.5px var(--ink)}
 .ew small{display:block;font-family:'Pixelify Sans',monospace;font-size:9px;letter-spacing:1.5px;opacity:.85}
 #kru{position:fixed;z-index:5;left:10px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:min(72vw,360px);display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(14,16,46,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(227,168,59,.45);color:#fff;font-size:12px}
 #kru img{width:30px;height:30px;border-radius:999px;object-fit:cover;border:2px solid #fff}
+.hb{position:relative;width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(14,16,46,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:0}
+.hb .n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:var(--red);color:#fff;font:500 10px 'Pixelify Sans',monospace;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #fff}
+.hb .n:empty{display:none}
+.gift{position:fixed;z-index:5;left:12px;top:calc(72px + env(safe-area-inset-top));height:30px;padding:0 12px 0 8px;border-radius:999px;border:0;display:flex;align-items:center;gap:6px;background:var(--cream);color:var(--ink);font-family:'Mitr',sans-serif;font-size:12px;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(31,35,64,.5),0 4px 12px rgba(0,0,0,.3);animation:giftin .7s var(--ease) 1.2s both}
+@keyframes giftin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+body.flying .gift,body.deep .gift{opacity:0;pointer-events:none}
+.gift{transition:opacity .45s var(--ease)}
+#kru{opacity:0;pointer-events:none}
+body.nogirl #kru{opacity:1}
+body.flying #kru{opacity:0}
+.cur{align-items:center}
 /* scene labels: big Thai over spaced English, a soft band behind, alternating sides */
 #tags{position:fixed;inset:0;z-index:3;pointer-events:none}
 .tag{position:absolute;left:0;top:0;border:0;background:none;padding:0;opacity:0;pointer-events:none;transition:opacity .5s var(--ease),filter .5s var(--ease);filter:blur(6px)}
@@ -120,19 +131,11 @@ body.ready #veil{opacity:0;pointer-events:none}
 <header>
   <div class="ava"><img src="../a/coach_face.webp" alt=""></div>
   <div class="who"><b>ค่ายศิริชัย</b><span>สัปดาห์ <span class="px" id="wk">-</span> · <span id="src"></span></span></div>
-  <div class="cur"><span class="chip"><i style="background:#E3A83B;color:#3A2604">฿</i><span id="cash">-</span></span><span class="chip"><i style="background:#E8638C;color:#fff">★</i><span id="rep">-</span></span></div>
+  <div class="cur"><span class="chip"><i style="background:#E3A83B;color:#3A2604">฿</i><span id="cash">-</span></span><span class="chip"><i style="background:#E8638C;color:#fff">★</i><span id="rep">-</span></span>
+    <button class="hb" data-page="mail" aria-label="จดหมาย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="n" id="mailn"></span></button>
+    <button class="hb" data-page="settings" aria-label="ตั้งค่า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
 </header>
-<div class="note">ต้นแบบ · ดูอย่างเดียว ไม่แก้เซฟ</div>
-<nav class="side left" aria-label="กิจกรรม">
-  <button class="card tall" data-page="checkin"><span class="pic"><svg viewBox="0 0 78 118" width="78" height="118" aria-hidden="true"><g fill="none" stroke="#C8102E" stroke-width="3"><rect x="17" y="24" width="44" height="40" rx="6" fill="#fff"/><path d="M17 36h44M29 18v12M49 18v12"/></g><path d="M30 50l6 6 12-12" stroke="#2E8B57" stroke-width="4" fill="none" stroke-linecap="round"/><text x="39" y="96" text-anchor="middle" font-family="Pixelify Sans" font-size="13" fill="#A8740F">DAY 9</text></svg></span><b>เช็กอิน<br>รายวัน</b></button>
-  <button class="card" data-page="event"><span class="pic"><img src="../a/xmas_pop.webp" alt=""></span><b>กิจกรรม</b></button>
-</nav>
-<nav class="side right" aria-label="เมนูลัด">
-  <button class="ico" data-page="mail" aria-label="จดหมาย"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="n" id="mailn"></span></button>
-  <button class="ico" data-page="people" aria-label="คนรู้จัก"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4a3 3 0 0 1 0 6M21 20c0-3-1.6-5.2-4-5.8"/></svg></button>
-  <button class="ico" data-page="cal" aria-label="ตาราง"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
-  <button class="ico" data-page="settings" aria-label="ตั้งค่า"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
-</nav>
+<button class="gift" data-page="checkin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.2" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>เช็กอินวันนี้ รับของ</button>
 <div class="hint" aria-hidden="true">NIGHT IS COMING<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg></div>
 <section id="girl" aria-label="มะลิอยากคุยด้วย">
   <img class="por" src="../a/mali_casual.webp" alt="">
@@ -144,7 +147,6 @@ body.ready #veil{opacity:0;pointer-events:none}
   <button class="s" data-page="people"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></span>คนรู้จัก<small>SYSTEM</small></button>
   <button class="s" data-page="dorm"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg></span>พัฒนา<small>SYSTEM</small></button>
   <button class="s" data-page="cal"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M8 13l3 3 5-5"/></svg></span>แผนงาน<small>SYSTEM</small></button>
-  <button class="s" data-page="bag"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2" stroke="#fff" stroke-width="2" fill="none"/></svg></span>ไอเทม<small>SYSTEM</small></button>
   <button class="ew" title="ต้นแบบ: จบสัปดาห์ในเกมจริง"><span>จบสัปดาห์<small>NEXT WEEK</small></span></button>
 </nav>
 <div id="page" role="dialog" aria-modal="true"><button class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>ค่าย</button>

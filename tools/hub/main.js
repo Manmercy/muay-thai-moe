@@ -128,8 +128,8 @@ function buildCamp() {
   // fireflies over the camp, dust in the sun
   const mk = (n, col, size, box) => { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = box[0] + Math.random() * box[1]; p[i * 3 + 1] = box[5] + Math.random() * box[2]; p[i * 3 + 2] = box[3] + Math.random() * box[4]; } g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     const m = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, color: col, size, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); scene.add(m); return m; };
-  dust = mk(LOW ? 40 : 120, 0xfff1c8, .09, [-4, 8, 3, -24, 22, 0]);
-  flies = mk(LOW ? 30 : 80, 0xd8ff8a, .15, [-5, 10, 12, -1, 6, -13]); // they live in the reflection world
+  dust = mk(LOW ? 30 : 60, 0xfff1c8, .09, [-4, 8, 3, -24, 22, 0]);
+  flies = mk(LOW ? 24 : 50, 0xd8ff8a, .15, [-5, 10, 12, -1, 6, -13]); // they live in the reflection world
   const rayT = canvasTex(64, 256, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(255,236,190,.9)'); l.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); const s = g.createLinearGradient(0, 0, w, 0); s.addColorStop(0, 'rgba(0,0,0,1)'); s.addColorStop(.5, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = s; g.fillRect(0, 0, w, h); });
   for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5 + i * .15, 6), new THREE.MeshBasicMaterial({ map: rayT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false })); m.position.set(.7 + i * .6, 2.6, gz(.18) + i * .3); m.rotation.z = .42; scene.add(m); rays.push(m); }
   buildReflection();
@@ -211,7 +211,7 @@ const ss = THREE.MathUtils.smoothstep;
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 let bloom = null, hts = null, vts = null;
-if (!LOW) {
+if (Q.get('fx') === '1' && !LOW) {
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .7, .55, .72); composer.addPass(bloom);
   hts = new ShaderPass(HorizontalTiltShiftShader); vts = new ShaderPass(VerticalTiltShiftShader); hts.uniforms.r.value = vts.uniforms.r.value = .5; composer.addPass(hts); composer.addPass(vts);
 }
@@ -268,7 +268,7 @@ function placeTags() {
   const shown = [];
   tagEls.forEach((el, m) => { const u = m.userData; v3.copy(u.side < 0 ? u.aL : u.aR).project(camera);
     const dist = camera.position.distanceTo(u.base); const near = u.refl ? S > .72 : (dist < (u.spot === 'shrine' || u.spot === 'board' ? 23 : 17) && S < .7);
-    let on = v3.z < 1 && near && v3.y > -.6 && v3.y < .76 && !busy();
+    let on = v3.z < 1 && near && v3.y > -.5 && v3.y < .68 && Math.abs(v3.x) < .9 && !busy() && !(u.spot === 'pets' && !(v3.y > -.2 && v3.y < .4));
     let x = (v3.x + 1) / 2 * W; const y = (1 - v3.y) / 2 * H;
     if (!tagW.has(el) && el.offsetWidth) tagW.set(el, el.offsetWidth); const w = tagW.get(el) || 160;
     let side = u.side < 0 ? 'l' : 'r';
@@ -346,9 +346,9 @@ function hud() {
 (() => { const g = $('#girl'), gb = $('#girl .bub'); let sx = null, dx = 0;
   gb.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sx = e.clientX; dx = 0; gb.setPointerCapture(e.pointerId); g.style.transition = 'none'; });
   gb.addEventListener('pointermove', e => { if (sx == null) return; dx = Math.max(0, e.clientX - sx); g.style.transform = `translateX(${dx}px)`; g.style.opacity = 1 - dx / 300; });
-  const end = () => { if (sx == null) return; sx = null; g.style.transition = ''; if (dx > 80) g.classList.add('gone'); else { g.style.transform = ''; g.style.opacity = ''; } };
+  const end = () => { if (sx == null) return; sx = null; g.style.transition = ''; if (dx > 80) { g.classList.add('gone'); document.body.classList.add('nogirl'); } else { g.style.transform = ''; g.style.opacity = ''; } };
   gb.addEventListener('pointerup', end); gb.addEventListener('pointercancel', end);
-  $('#later').onclick = () => g.classList.add('gone'); $('#talk').onclick = () => g.classList.add('gone');
+  const bye = () => { g.classList.add('gone'); document.body.classList.add('nogirl'); }; $('#later').onclick = bye; $('#talk').onclick = bye;
 })();
 
 /* ================= loop ================= */
@@ -391,7 +391,7 @@ function tick() {
       const q = flies.geometry.attributes.position; for (let i = 0; i < q.count; i++) { q.setX(i, q.getX(i) + Math.sin(t * .8 + i * 3) * dt * .25); q.setY(i, q.getY(i) + Math.cos(t * 1.1 + i) * dt * .2); } q.needsUpdate = true; flies.material.size = .15 * (.7 + .3 * Math.sin(t * 5)); }
     rays.forEach((r, i) => r.material.opacity = (.1 + .06 * Math.sin(t * .7 + i)) * day);
     if (canopy && !REDUCED) canopy.position.x = canopy.userData.base.x + Math.sin(t * .8) * .03;
-    if (reflU.show.value > 0 && (rtFrame++ % 2 === 0)) renderReflection(nt, tint);
+    if (reflU.show.value > 0 && rtFrame < 12 && (t > 1.5)) { rtFrame++; renderReflection(nt, tint); }
   }
   placeTags();
   document.body.classList.toggle('deep', s > .7);
