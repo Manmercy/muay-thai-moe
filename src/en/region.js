@@ -1952,6 +1952,8 @@ function rgMsSteps(G,q){const M=RG_MSL[q.k];if(!M)return null;const gs=rgCampGir
 
 const rgB=(G)=>REGION.beltTotal(G),rgC=(G)=>((G.region&&G.region.cups)||[]).length;
 const RG_WARM=[
+ /* v1.91.422 (Man 9 ธ.ค.): Kati's mother comes over from Rayong — her growth scene (text in story.js KATI_MOM). Tied to the trip (d), it always plays on that trip's night */
+ {id:"kati_mom",g:["kati"],d:["chanthaburi","ayutthaya"],ok:G=>!(G.seen&&G.seen.kati_grown)&&typeof KATI_MOM==="function",bg:"hotel_room",s:(G,D,T)=>KATI_MOM(G,{place:D.name,won:T&&T.won,fought:!!(T&&T.fid==="kati")})},
  {id:"kati_gloves",g:["kati"],ok:G=>rgB(G)>=1,bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:"1 a.m. Kati's light is still on, her door half open. She sits by the window with her first gloves on her lap."},
   {n:"kati",f:"sad",l:"casual",t:`Grandpa, tonight I'm sleeping in ${D.name}. The farthest from home I've ever been.`},
@@ -2069,8 +2071,11 @@ const RG_WARM=[
    {t:"Call it a draw and buy for both of them",fx:G2=>{add(G2,"kati","bond",2);add(G2,"fah","bond",2);},then:[{n:"fah",f:"flustered",l:"casual",t:"...A draw, then. Next time Fah wins clean! Your ice cream's not bad, by the way."}]}]}]}];
 function rgWarmPick(G,T){const R=G.region,D=ROAD_DEST[T.dest];if(!R||!D)return null;const seen=R.warm=R.warm||{},P=T.party||[];
   const here=id=>P.includes(id)&&G.F[id]&&G.F[id].camp==="player";
-  const L=RG_WARM.filter(w=>!seen[w.id]&&w.g.every(here)&&(!w.r||w.r===D.r)&&(!w.ok||w.ok(G)));if(!L.length)return null;
+  const L=RG_WARM.filter(w=>!seen[w.id]&&w.g.every(here)&&(!w.r||w.r===D.r)&&(!w.d||w.d.includes(T.dest))&&(!w.ok||w.ok(G)));if(!L.length)return null;
+  const tied=L.filter(w=>w.d);if(tied.length)return tied[0]; /* a trip-tied moment comes first */
   const w=L[Math.floor(Math.random()*L.length)];return w;}
+/* v1.91.422: a moment tied to this trip's province plays whatever the dice say */
+function rgWarmTied(G,T){const w=rgWarmPick(G,T);return w&&w.d?w:null;}
 function rgMsQ(G,q){const R=G.region;R.ms=R.ms||{};if(R.ms[q.k])return;R.ms[q.k]=1;(R.msQ=R.msQ||[]).push(q);}
 const REGION={
   /* end of week (after the weekly events): the gala the week after the invitation, the contract beat the week after the first cup */
@@ -2265,8 +2270,8 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
           ()=>{if(T.extra)this.night(T,{...P,nights:1},1,done);else{if(T.extraNo)toast("Not enough money for the rooms, so back to camp for now");this.home(T,done);}},{bg:this.hotelBg[r],look:"casual"});return;}
       return this.home(T,done);}
     /* v1.91.122 (Man): a quiet moment with the camp's own girls — at most one a trip, each moment once */
-    if(!T.backShop&&!T.warmed&&Math.random()<(G.region.warmP!=null?G.region.warmP:.55)){T.warmed=1;const w=rgWarmPick(G,T);if(w){G.region.warm[w.id]=1;save();
-      playScene(w.s(G,D),()=>this.night(T,P,n,done),{bg:w.bg==="night"?this.hotelBg[r]:w.bg,look:"casual"});return;}}
+    if(!T.backShop&&!T.warmed&&(rgWarmTied(G,T)||Math.random()<(G.region.warmP!=null?G.region.warmP:.55))){T.warmed=1;const w=rgWarmPick(G,T);if(w){G.region.warm[w.id]=1;save();
+      playScene(w.s(G,D,T),()=>this.night(T,P,n,done),{bg:w.bg==="night"?this.hotelBg[r]:w.bg,look:"casual"});return;}}
     const girls=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));
     const choice=this.hotelMenu(T,D,girls,n,false);
     const oddL=RG_ODD[r]||[],oddOn=!T.backShop&&oddL.length&&girls.length&&Math.random()<.4,odd=oddOn?oddL[Math.floor(Math.random()*oddL.length)]:null,og=girls.length?girls[Math.floor(Math.random()*girls.length)]:null,
