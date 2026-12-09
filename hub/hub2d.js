@@ -34,77 +34,128 @@ function todo() {
 }
 
 /* ---------- the picture: every piece placed on a 390-wide column (CSS px; art files are 2x) ---------- */
-const W = 390, WATER = 1052, H = 1960;          // WATER = the water line; the reflection hangs below it
-const CAMP_TOP = 440;                            // the camp ground starts here; the reflection mirrors CAMP_TOP..WATER
-const P = [ // [file, x, y, w, h, layer]   layer: hill | camp | bank | front
-  ['bg_hills', 0, 52, 390, 413, 'hill'],
-  ['temple', 214, 132, 150, 188, 'hill'],
-  ['board', 70, 398, 46, 51, 'hill'],
+const W = 390, WATER = 1440, H = 2180;           // WATER = the water line; the reflection hangs below it
+const CAMP_TOP = 300;                            // the reflection mirrors CAMP_TOP..WATER
+// [file, x, y, w, h, layer]  — a file starting with "?" is a grey placeholder until Codex's piece arrives
+const P = [
+  ['bg_hills', 0, -40, 390, 413, 'hill'],
+  ['temple', 262, 96, 92, 116, 'hill'],
   ['ground_camp', 0, CAMP_TOP, 390, 585, 'ground'],
-  ['tree_trunk', 266, 478, 90, 111, 'camp'],
-  ['tree_canopy', 196, 424, 230, 77, 'canopy'],
-  ['gym_1', 16, 489, 200, 185, 'camp'],
-  ['prop_kick_post', 214, 604, 36, 57, 'camp'],
-  ['ring_1', 216, 532, 170, 138, 'camp'],
-  ['prop_tyres', 176, 640, 40, 44, 'camp'],
-  ['prop_ice_bucket', 356, 654, 26, 28, 'camp'],
-  ['prop_pet_bowl_and_bed', 150, 756, 46, 25, 'camp'],
-  ['office_1', 8, 772, 110, 113, 'camp'],
-  ['prop_earthen_water_jar', 116, 846, 38, 41, 'camp'],
-  ['bunk_1', 204, 771, 150, 114, 'camp'],
-  ['ground_bank', 0, 992, 390, 63, 'bank'],
-  ['stall_1', 168, 944, 90, 83, 'bank'],
-  ['stall_2', 228, 938, 90, 90, 'bank'],
-  ['stall_3', 292, 934, 90, 94, 'bank'],
-  ['cafe', 2, 922, 170, 163, 'bank'],
-  ['boat', 222, 1066, 140, 39, 'water'],
-  ['fg_leaves_l', -56, 840, 140, 210, 'front'],
-  ['fg_leaves_r', 318, 1010, 140, 204, 'front'],
+  ['?ground_road|ถนนหมู่บ้าน', 0, 872, 390, 520, 'ground'],
+  ['tree_trunk', 266, 338, 90, 111, 'camp'],
+  ['tree_canopy', 196, 284, 230, 77, 'canopy'],
+  ['gym_1', 16, 349, 200, 185, 'camp'],
+  ['prop_kick_post', 214, 464, 36, 57, 'camp'],
+  ['ring_1', 216, 392, 170, 138, 'camp'],
+  ['prop_tyres', 176, 500, 40, 44, 'camp'],
+  ['prop_ice_bucket', 356, 514, 26, 28, 'camp'],
+  ['?trophy_hut|ห้องถ้วย', 14, 534, 96, 88, 'camp'],
+  ['platform', 128, 592, 140, 34, 'camp'],
+  ['prop_pet_bowl_and_bed', 196, 652, 46, 25, 'camp'],
+  ['office_1', 8, 632, 110, 113, 'camp'],
+  ['prop_earthen_water_jar', 116, 706, 38, 41, 'camp'],
+  ['bunk_1', 204, 631, 150, 114, 'camp'],
+  ['?gate|ประตูค่าย', 110, 836, 170, 150, 'camp'],
+  ['?fan_wall|กำแพงแฟน', 0, 1000, 200, 90, 'camp'],
+  ['board', 296, 990, 46, 51, 'camp'],
+  ['?mailbox|ไปรษณีย์', 348, 984, 34, 60, 'camp'],
+  ['stall_1', 0, 1148, 90, 83, 'camp'],
+  ['stall_2', 72, 1141, 90, 90, 'camp'],
+  ['stall_3', 144, 1137, 90, 94, 'camp'],
+  ['?bus_stop|ป้ายรถทัวร์', 236, 1160, 150, 110, 'camp'],
+  ['ground_bank', 0, 1378, 390, 63, 'bank'],
+  ['?banana_shrine|กอกล้วย+ศาล', 258, 1290, 130, 150, 'bank'],
+  ['cafe', 2, 1310, 170, 163, 'bank'],
+  ['boat', 226, 1452, 140, 39, 'water'],
+  ['fg_leaves_l', -56, 760, 140, 210, 'front'],
+  ['fg_leaves_r', 318, 1236, 140, 204, 'front'],
 ];
-// places you can tap: [spot, hit box x,y,w,h, label at lx,ly, align, Thai, English, night?]
+// [spot, hit x,y,w,h, label x,y, align, Thai, English, night?]
 const SPOTS = [
-  ['shrine', 214, 132, 150, 188, 210, 168, 'r', 'วัดบนเขา', 'TEMPLE ON THE HILL'],
-  ['board', 64, 392, 60, 60, 128, 410, 'l', 'ป้ายประกาศ', 'VILLAGE NEWS'],
-  ['gym', 16, 489, 200, 185, 22, 466, 'l', 'ยิมศิริชัย', 'TRAINING'],
-  ['ring', 216, 532, 170, 138, 376, 512, 'r', 'เวทีมวย', 'FIGHTS'],
-  ['pets', 146, 748, 54, 36, 156, 722, 'l', 'มุมสัตว์เลี้ยง', 'CAMP PETS'],
-  ['office', 8, 772, 110, 113, 14, 754, 'l', 'สำนักงาน', 'MANAGEMENT'],
-  ['dorm', 204, 771, 150, 114, 376, 752, 'r', 'บ้านพักนักมวย', 'CAMP OVERVIEW'],
-  ['cafe', 2, 922, 170, 163, 14, 902, 'l', 'คาเฟ่มะลิ', 'DATE SPOT'],
-  ['market', 168, 934, 216, 94, 376, 914, 'r', 'ตลาดนัด', 'NIGHT MARKET'],
-  ['ghost', 20, 1230, 200, 110, 26, 1262, 'l', 'ศาลนางตานี', 'SPIRIT SHRINE', 1],
-  ['radio', 170, 1390, 200, 110, 370, 1420, 'r', 'คลื่นวิทยุยามดึก', 'RADIO QUIZ', 1],
-  ['stars', 20, 1560, 200, 110, 26, 1590, 'l', 'ดูดาวริมคลอง', 'STARGAZING', 1],
-  ['boat', 170, 1720, 200, 110, 370, 1750, 'r', 'ท่าเรือ', 'COMING SOON', 1],
+  ['shrine', 262, 96, 92, 116, 252, 128, 'r', 'วัดบนเขา', 'MERIT'],
+  ['gym', 16, 349, 200, 185, 22, 330, 'l', 'ยิมศิริชัย', 'TRAINING'],
+  ['ring', 216, 392, 170, 138, 376, 372, 'r', 'เวทีมวย', 'FIGHTS'],
+  ['trophy', 14, 534, 96, 88, 20, 524, 'l', 'ห้องถ้วยรางวัล', 'TROPHY ROOM'],
+  ['yard', 128, 582, 140, 50, 376, 572, 'r', 'ลานกิจกรรม', 'CAMP ACTIVITY'],
+  ['pets', 190, 644, 60, 40, 150, 676, 'l', 'มุมสัตว์เลี้ยง', 'PETS'],
+  ['office', 8, 632, 110, 113, 14, 616, 'l', 'สำนักงาน', 'MANAGE CAMP'],
+  ['dorm', 204, 631, 150, 114, 376, 616, 'r', 'บ้านพักนักมวย', 'FIGHTERS'],
+  ['fans', 0, 1000, 200, 90, 14, 990, 'l', 'กำแพงแฟนค่าย', 'FAN WALL'],
+  ['board', 290, 984, 96, 64, 376, 966, 'r', 'ป้ายประกาศ', 'VILLAGE NEWS'],
+  ['market', 0, 1137, 234, 94, 14, 1122, 'l', 'ตลาดนัด', 'SHOP · GIFTS'],
+  ['bus', 236, 1160, 150, 110, 376, 1146, 'r', 'ป้ายรถทัวร์', 'TRIPS · SOON'],
+  ['cafe', 2, 1310, 170, 163, 14, 1296, 'l', 'คาเฟ่มะลิ', 'DATES'],
+  ['ghost', 258, 1290, 130, 150, 376, 1278, 'r', 'ศาลนางตานี', 'SPIRIT SHRINE'],
+  ['radio', 170, 1600, 200, 110, 370, 1640, 'r', 'คลื่นวิทยุยามดึก', 'RADIO QUIZ', 1],
+  ['stars', 20, 1760, 200, 110, 26, 1800, 'l', 'ดูดาวริมคลอง', 'STARGAZING', 1],
 ];
-// warm lights that glow at dusk (bank) and in the reflection (windows)
-const LIGHTS = [[86, 1010, 70], [210, 990, 46], [270, 986, 46], [334, 984, 46], [120, 560, 60], [300, 830, 50], [62, 840, 40], [289, 224, 44]];
+const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'bus', 'shrine']);
+// warm lights: windows and lamps, on at dusk and night (and drawn into the reflection)
+const LIGHTS = [[86, 1400, 70], [45, 1176, 40], [117, 1170, 40], [189, 1166, 40], [311, 1224, 40], [116, 430, 60], [279, 690, 50], [62, 700, 40], [308, 150, 28], [195, 896, 40]];
 
 /* ---------- build ---------- */
 const world = $('#world'), sizer = $('#sizer'), sc = $('#scroller');
 const layers = {};
 ['sky', 'hill', 'ground', 'camp', 'canopy', 'bank', 'night', 'water', 'grade', 'fx', 'front', 'tags'].forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
 const imgs = {};
-P.forEach(([f, x, y, w, h, L]) => { const i = new Image(); i.src = ART + f + '.webp'; i.alt = ''; i.decoding = 'async'; i.className = 'pc pc-' + f; Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); layers[L === 'water' ? 'bank' : L].appendChild(i); imgs[f] = i; });
+P.forEach(([f, x, y, w, h, L]) => {
+  const box = { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' };
+  if (f[0] === '?') { const [k, t] = f.slice(1).split('|'); const d = document.createElement('div'); d.className = 'ph ph-' + k; d.textContent = t; Object.assign(d.style, box); layers[L].appendChild(d); return; }
+  const i = new Image(); i.src = ART + f + '.webp'; i.alt = ''; i.decoding = 'async'; i.className = 'pc pc-' + f; Object.assign(i.style, box); layers[L === 'water' ? 'bank' : L].appendChild(i); imgs[f] = i; });
+world.style.setProperty('--water', WATER + 'px'); world.style.setProperty('--H', H + 'px');
 // dusk lights on the bank
-LIGHTS.slice(0, 4).forEach(([x, y, r], i) => { const g = document.createElement('i'); g.className = 'glow'; Object.assign(g.style, { left: x - r + 'px', top: y - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', animationDelay: -i * .7 + 's' }); layers.fx.appendChild(g); });
+LIGHTS.forEach(([x, y, r], i) => { const g = document.createElement('i'); g.className = 'glow'; Object.assign(g.style, { left: x - r + 'px', top: y - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', animationDelay: -i * .7 + 's' }); layers.fx.appendChild(g); });
 // dust in the sun over the camp, fireflies and krathong in the night
-for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.className = 'mote'; Object.assign(d.style, { left: (20 + (i * 53) % 350) + 'px', top: (480 + (i * 97) % 420) + 'px', animationDelay: -(i * .9) + 's', animationDuration: 6 + i % 4 + 's' }); layers.fx.appendChild(d); }
+for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.className = 'mote'; Object.assign(d.style, { left: (20 + (i * 53) % 350) + 'px', top: (340 + (i * 97) % 420) + 'px', animationDelay: -(i * .9) + 's', animationDuration: 6 + i % 4 + 's' }); layers.fx.appendChild(d); }
 for (let i = 0; i < 18; i++) { const d = document.createElement('i'); d.className = 'fly'; Object.assign(d.style, { left: (10 + (i * 61) % 370) + 'px', top: (WATER + 120 + (i * 131) % 760) + 'px', animationDelay: -(i * .6) + 's' }); layers.fx.appendChild(d); }
 for (let i = 0; i < 12; i++) { const d = document.createElement('i'); d.className = 'krt'; Object.assign(d.style, { left: (16 + (i * 83) % 350) + 'px', top: (WATER + 90 + (i * 157) % 800) + 'px', animationDelay: -(i * 1.3) + 's', animationDuration: 9 + i % 5 + 's' }); layers.fx.appendChild(d); }
 // the dive hint just under the water line
-{ const d = document.createElement('div'); d.className = 'dive'; d.innerHTML = 'NIGHT IS COMING<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg>'; layers.tags.appendChild(d); }
+{ const d = document.createElement('div'); d.className = 'dive'; d.style.top = (WATER + 70) + 'px'; d.innerHTML = 'NIGHT IS COMING<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg>'; layers.tags.appendChild(d); }
 // labels and tap areas
 function buildSpots() {
   const T = todo();
   SPOTS.forEach(([k, x, y, w, h, lx, ly, al, th, en, night]) => {
     const hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', th); Object.assign(hit.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-    const tag = document.createElement('button'); tag.className = 'tag2 ' + al + (night ? ' night' : ''); tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true');
+    const tag = document.createElement('button'); tag.className = 'tag2 ' + al + (night ? ' night' : '') + (MINOR.has(k) ? ' minor' : ''); tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true');
     Object.assign(tag.style, { top: ly + 'px', [al === 'l' ? 'left' : 'right']: (al === 'l' ? lx : W - lx) + 'px' });
     const n = T[k]; tag.innerHTML = `<span class="th">${th}${n ? `<i class="n">${n}</i>` : ''}</span><span class="en">${en}</span>`;
     const go = e => { const r = (e.currentTarget === tag ? tag : hit).getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); };
     hit.onclick = go; tag.onclick = go; layers.tags.append(hit, tag);
   });
+}
+
+/* ---------- the living camp: falling leaves, a swinging bag, fighters at work, coach, kids (game sprite sheets: 4 frames x 6 rows) ---------- */
+const ROW = { idle: 0, guard: 1, walk: 2, punch: 3, knee: 4, win: 5 };
+const A2 = '../a/';
+function leaves() { const d = document.createElement('i'); d.className = 'leaves'; Object.assign(d.style, { left: '196px', top: '270px', width: '230px', height: '295px', backgroundImage: `url(${A2}camp/leaf_plain.webp)` }); layers.fx.appendChild(d); }
+function sprite(sheet, x, y, size, rows, opt = {}) {
+  const d = document.createElement('i'); d.className = 'spr' + (opt.cls ? ' ' + opt.cls : '');
+  Object.assign(d.style, { left: x + 'px', top: y + 'px', width: size + 'px', height: size + 'px', backgroundImage: `url(${A2}${sheet}_sheet.webp)`, backgroundSize: `${size * 4}px ${size * 6}px`, '--fs': size + 'px', animationDuration: (opt.fps ? 4 / opt.fps : .6) + 's' });
+  if (opt.flip) d.style.transform = 'scaleX(-1)';
+  let i = 0; const set = () => { d.style.backgroundPositionY = -ROW[rows[i % rows.length]] * size + 'px'; i++; };
+  set(); if (rows.length > 1 && !REDUCED) setInterval(set, opt.every || 1200);
+  (opt.layer || layers.people).appendChild(d); return d;
+}
+function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, turning round at each end
+  const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); Object.assign(w.style, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
+  const s = sprite(sheet, 0, 0, size, ['walk'], { layer: w, fps: 8 }); s.classList.add('turn'); s.style.animationDelay = w.style.animationDelay; s.style.setProperty('--turn', dur + 's');
+  layers.people.appendChild(w); return w;
+}
+function buildLife() {
+  layers.people = document.createElement('div'); layers.people.className = 'L L-people'; layers.canopy.before(layers.people);
+  leaves();
+  // punching bag on the yard: a beam, a bag that swings each time it is hit, a fighter hitting it
+  const beam = new Image(); beam.src = A2 + 'camp/beam.webp'; beam.className = 'pc'; Object.assign(beam.style, { left: '150px', top: '544px', width: '71px', height: '60px' }); layers.people.appendChild(beam);
+  const bag = new Image(); bag.src = A2 + 'camp/bag_red.webp'; bag.className = 'pc bagswing'; Object.assign(bag.style, { left: '179px', top: '552px', width: '13px', height: '39px' }); layers.people.appendChild(bag);
+  const R = roster().map(f => f.id).filter(id => ['kati', 'mali', 'rin', 'ploy', 'fah'].includes(id));
+  const who = i => R[i % Math.max(1, R.length)] || ['kati', 'mali', 'rin'][i];
+  sprite(who(0), 192, 556, 46, ['punch', 'knee', 'punch', 'guard'], { flip: true, cls: 'atbag', fps: 7 });
+  sprite(who(1), 270, 418, 44, ['guard', 'knee', 'punch', 'guard'], { cls: 'onring', every: 1500 });
+  sprite('coach_daeng', 118, 560, 46, ['idle', 'guard', 'idle'], { every: 2600, cls: 'coach' });
+  if (R.length > 2) walker(who(2), 40, 320, 612, 42, 16, 'day');
+  // kids from the village class: a few small students running the road and watching the yard
+  const kids = Math.min(6, Math.max(2, Math.round((G.stu || 3) / 3)));
+  for (let i = 0; i < kids; i++) { const sh = 'npc' + (1 + (i * 5) % 14); if (i % 2) walker(sh, 120 + i * 8, 260, 900 + i * 46, 30, 11 + i * 2, 'day kid'); else sprite(sh, 236 + i * 14, 590 + (i % 3) * 8, 28, ['idle', 'guard', 'punch', 'guard'], { every: 1400 + i * 200, cls: 'day kid', flip: i % 4 === 0 }); }
 }
 
 /* ---------- the night: stars + milky way (drawn once) and the rippling reflection ---------- */
@@ -127,7 +178,7 @@ function drawStars() {
 const CH = WATER - CAMP_TOP; let campCanvas = null;
 function composeCamp() {
   const c = document.createElement('canvas'); c.width = W * DPR; c.height = CH * DPR; const g = c.getContext('2d'); g.scale(DPR, DPR); g.imageSmoothingEnabled = false;
-  P.filter(p => ['ground', 'camp', 'canopy', 'bank', 'water'].includes(p[5]) && p[0] !== 'boat').forEach(([f, x, y, w, h]) => { const i = imgs[f]; if (i.complete && i.naturalWidth) g.drawImage(i, x, y - CAMP_TOP, w, h); });
+  P.filter(p => ['ground', 'camp', 'canopy', 'bank', 'water'].includes(p[5]) && p[0] !== 'boat').forEach(([f, x, y, w, h]) => { if (f[0] === '?') { g.fillStyle = f.includes('ground_road') ? '#b07a45' : 'rgba(150,150,170,.8)'; g.fillRect(x, y - CAMP_TOP, w, h); return; } const i = imgs[f]; if (i.complete && i.naturalWidth) g.drawImage(i, x, y - CAMP_TOP, w, h); });
   // moonlight: darken and cool, then the windows come on
   g.globalCompositeOperation = 'multiply'; g.fillStyle = '#4a4f9a'; g.fillRect(0, 0, W, CH);
   g.globalCompositeOperation = 'lighter';
@@ -188,13 +239,18 @@ const PAGE = {
     return { t: 'ภาพรวมค่าย', e: 'CAMP OVERVIEW', sub: `${CAMP_LV[lv]} · ระดับ ${lv} · นักเรียน ${G.stu || 0} คน`, body: '<h3>นักมวยในค่าย</h3>' + roster().map(f => row(f.full || f.name, `เลเวล ${f.lvl || 1} · ชนะ ${f.rec ? f.rec.w : 0} แพ้ ${f.rec ? f.rec.l : 0}`, '')).join('') + '<h3>สิ่งก่อสร้าง</h3>' + (b.map(k => row(FAC[k][0], `ระดับ ${F[k]} / ${FAC[k][1]}`, F[k] >= FAC[k][1] ? '<b class="ok">เต็ม</b>' : '<b>อัปเกรดได้</b>')).join('') || empty('ยังไม่ได้สร้างอะไร')) }; },
   office: () => ({ t: 'สำนักงาน', e: 'MANAGEMENT', sub: 'เงิน · ชื่อเสียง · หนี้', body: row('เงินสด', '', `<b>${baht(G.cash)}</b>`) + row('ชื่อเสียงค่าย', '', `<b>${G.rep || 0}</b>`) + row('หนี้', '', `<b>${baht(G.debt)}</b>`) + row('ค่าจ้างนักมวยต่อสัปดาห์', '', `<b>${baht(roster().reduce((s, f) => s + (+f.wage || 0), 0))}</b>`) }),
   board: () => ({ t: 'ป้ายประกาศ', e: 'VILLAGE NEWS', sub: 'ผลไฟต์ล่าสุดในตำบล', body: (G.log || []).slice(-8).reverse().map(l => row(typeof l === 'string' ? l.replace(/^\[[AB]\]\s*/, '') : (l.t || l.text || ''), '', '')).join('') || empty('ยังไม่มีข่าว') }),
-  shrine: () => ({ t: 'วัดบนเขา', e: 'TEMPLE ON THE HILL', sub: 'ทำบุญ · ขอพร', body: stub('ในเกมจริงพาไปทำบุญและอีเวนต์') }),
+  shrine: () => ({ t: 'วัดบนเขา', e: 'MERIT', sub: 'ทำบุญ · ขอพร', body: stub('ในเกมจริงพาไปทำบุญและอีเวนต์') }),
   pets: () => ({ t: 'มุมสัตว์เลี้ยง', e: 'CAMP PETS', sub: 'ให้อาหาร · เล่นด้วย', body: stub('ในเกมจริงพาไปหน้าสัตว์เลี้ยง') }),
   cafe: () => ({ t: 'คาเฟ่มะลิ', e: 'DATE SPOT', sub: 'คนรู้จัก · นัดเดต', body: stub('ในเกมจริงพาไปหน้าคนรู้จักและนัดเดต') }),
   market: () => ({ t: 'ตลาดนัด', e: 'NIGHT MARKET', sub: 'ร้านค้า · ของขวัญ', body: stub('ในเกมจริงพาไปร้านค้าและซื้อของขวัญ') }),
-  ghost: () => ({ t: 'ศาลนางตานี', e: 'SPIRIT SHRINE', sub: 'เรื่องผียามค่ำ', body: stub('จุดของเนื้อเรื่องผีนางตานี') }),
+  ghost: () => ({ t: 'ศาลนางตานี', e: 'SPIRIT SHRINE', sub: 'กอกล้วยริมคลอง · เรื่องผียามค่ำ', body: stub('จุดของเนื้อเรื่องผีนางตานี') }),
   radio: () => ({ t: 'คลื่นวิทยุยามดึก', e: 'RADIO QUIZ', sub: 'รายการตอบคำถาม', body: stub('จุดของรายการวิทยุตอบคำถาม') }),
   stars: () => ({ t: 'ดูดาวริมคลอง', e: 'STARGAZING', sub: 'นัดคุยยามค่ำ', body: stub('จุดนัดคุยกับสาว ๆ ตอนกลางคืน') }),
+  trophy: () => ({ t: 'ห้องถ้วยรางวัล', e: 'TROPHY ROOM', sub: 'ถ้วย เข็มขัด และมุมเกียรติยศปู่ชัย', body: stub('ในเกมจริงคือห้องถ้วยรางวัลที่มีอยู่แล้ว') }),
+  yard: () => ({ t: 'ลานกิจกรรม', e: 'CAMP ACTIVITY', sub: G.campUsed ? 'สัปดาห์นี้เลือกกิจกรรมแล้ว' : 'ยังไม่ได้เลือกกิจกรรมค่ายสัปดาห์นี้', body: stub('ในเกมจริงพาไปเลือกกิจกรรมค่ายประจำสัปดาห์') }),
+  fans: () => ({ t: 'กำแพงแฟนค่าย', e: 'FAN WALL', sub: 'ข้อความจากแฟน ๆ', body: stub('ในเกมจริงคือกำแพงแฟนค่าย') }),
+  bus: () => ({ t: 'ป้ายรถทัวร์', e: 'TRIPS', sub: 'ทริประดับภาค', body: empty('ยังไม่เปิด') }),
+  cards: () => ({ t: 'การ์ดซัพพอร์ต', e: 'SUPPORT CARDS', sub: '', body: stub('ในเกมจริงคือหน้าการ์ดซัพพอร์ต') }),
   boat: () => ({ t: 'ท่าเรือ', e: 'COMING SOON', sub: 'ล็อกไว้', body: empty('ฟีเจอร์ในอนาคต') }),
   checkin: () => ({ t: 'เช็กอินรายวัน', e: 'DAILY CHECK-IN', sub: 'มาทุกวันรับของ', body: stub('ในเกมจริงคือระบบรางวัลรายวันที่มีอยู่แล้ว') }),
   mail: () => ({ t: 'จดหมาย', e: 'MAIL', sub: `${(G.mail || []).filter(m => !m.done).length} ฉบับยังไม่ได้อ่าน`, body: (G.mail || []).slice(-8).reverse().map(m => row(m.title || m.t || m.from || 'จดหมาย', m.body ? String(m.body).slice(0, 60) : '', m.done ? '' : '<b class="warn">ใหม่</b>')).join('') || empty('ยังไม่มีจดหมาย') }),
@@ -236,12 +292,18 @@ function hud() {
   $('#later').onclick = bye; $('#talk').onclick = bye;
 })();
 
+/* ---------- time of day: the player's real clock (?h=20 to try another hour) ---------- */
+function phase() { const q = new URLSearchParams(location.search); const d = new Date(); const h = q.has('h') ? +q.get('h') : d.getHours() + d.getMinutes() / 60;
+  return h >= 5.5 && h < 7 ? 'dawn' : h >= 7 && h < 16.5 ? 'day' : h >= 16.5 && h < 18.5 ? 'gold' : 'night'; }
+function applyTime() { document.body.classList.remove('t-dawn', 't-day', 't-gold', 't-night'); document.body.classList.add('t-' + phase()); }
+applyTime(); setInterval(applyTime, 60000);
+
 /* ---------- go ---------- */
 fit(); drawStars();
 readSave().then(() => {
-  buildSpots(); hud();
+  buildSpots(); buildLife(); hud();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { composeCamp(); drawRefl(0); });
-  const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 430;
+  const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 206;
   sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);
 });
 })();

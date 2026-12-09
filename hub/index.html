@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lens .v{inset:0;background:radial-gradient(ellipse 95% 80% at 50% 46%,transparent 55%,rgba(10,10,36,.55))}
 /* chrome fades while the camera flies */
 header,.side,.sys,#kru,#girl,.hint,.note{transition:opacity .45s var(--ease),transform .45s var(--ease)}
-body.flying header,body.flying .side,body.flying .sys,body.flying #kru,body.flying #girl,body.flying .hint,body.flying .note{opacity:0;pointer-events:none}
+body.deep .side,body.flying header,body.flying .side,body.flying .sys,body.flying #kru,body.flying #girl,body.flying .hint,body.flying .note{opacity:0;pointer-events:none}
 body.flying .side.left{transform:translateX(-16px)}body.flying .side.right{transform:translateX(16px)}body.flying .sys{transform:translateY(16px)}
 /* top bar */
 header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;align-items:center;gap:10px;color:#fff}
@@ -33,7 +33,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(saf
 .chip{height:28px;padding:0 10px 0 4px;border-radius:999px;display:flex;align-items:center;gap:6px;background:rgba(14,16,46,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);font-family:'Pixelify Sans',monospace;font-size:13px}
 .chip i{width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
 /* side panels like the reference: event cards on the left, round icons on the right */
-.side{position:fixed;z-index:5;top:calc(76px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+.side{position:fixed;z-index:5;top:calc(118px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
 .side.left{left:10px}.side.right{right:10px;align-items:center}
 .card{width:78px;border-radius:14px;overflow:hidden;border:0;padding:0;background:var(--cream);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.35);text-align:center}
 .card .pic{display:block;height:64px;background:linear-gradient(160deg,#ffe3b0,#f6a96b);position:relative}
@@ -129,11 +129,23 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 #scroller::-webkit-scrollbar{display:none}
 #scroller.zoom{transform:scale(1.85);filter:blur(2.5px) saturate(1.1)}
 #sizer{position:relative;margin:0 auto}
-#world{position:absolute;left:0;top:0;width:390px;height:1960px;transform-origin:0 0;overflow:hidden;background:#0b0e2c}
-.L{position:absolute;left:0;top:0;width:390px;height:1960px;pointer-events:none}
+#world{position:absolute;left:0;top:0;width:390px;height:var(--H,2180px);transform-origin:0 0;overflow:hidden;background:#0b0e2c}
+.L{position:absolute;left:0;top:0;width:390px;height:var(--H,2180px);pointer-events:none}
 .L-tags{pointer-events:none}
 .pc{position:absolute;max-width:none;-webkit-user-drag:none}
-.L-sky{background:linear-gradient(#4f97e6 0,#8cc2f5 220px,#cfe3f2 380px,#f6d8a6 470px,#f0b37a 560px,#c98a58 640px,#2a2f6e 1060px)}
+.L-sky{background:linear-gradient(#4f97e6 0,#8cc2f5 160px,#d6ecfa 300px,#9fc38a 420px,#2a2f6e calc(var(--water) + 10px))}
+.t-gold .L-sky{background:linear-gradient(#5b6fc9 0,#f29a6b 160px,#ffc98e 300px,#b5925a 420px,#2a2f6e calc(var(--water) + 10px))}
+.t-dawn .L-sky{background:linear-gradient(#7d8fd6 0,#f4b3c2 160px,#ffe0c2 300px,#a9b98a 420px,#2a2f6e calc(var(--water) + 10px))}
+.t-night .L-sky{background:linear-gradient(#0b0e2c 0,#1d2160 200px,#2b2f6e 380px,#1a1e52 calc(var(--water) + 10px))}
+.t-night .L-grade{background:linear-gradient(rgba(10,12,48,.72),rgba(10,12,48,.72) calc(var(--water) - 2px),transparent var(--water))}
+.t-night .L-front{filter:brightness(.45)}
+.t-gold .L-hill,.t-gold .L-ground,.t-gold .L-camp,.t-gold .L-canopy,.t-gold .L-bank{filter:sepia(.18) saturate(1.15) brightness(.97)}
+.t-dawn .L-hill,.t-dawn .L-ground,.t-dawn .L-camp,.t-dawn .L-bank{filter:brightness(.88) saturate(.9) hue-rotate(-6deg)}
+.glow{opacity:0;transition:opacity 1s}
+.t-gold .glow{opacity:.55}.t-night .glow{opacity:1}.t-dawn .glow{opacity:.35}
+.t-day .fly,.t-dawn .fly{opacity:0;animation:none}
+.t-night .mote{display:none}
+.t-night .L-sky::after{background:radial-gradient(circle at 78% 18%,rgba(230,236,255,.55),rgba(160,180,255,.15) 18%,transparent 40%)}
 .L-sky::after{content:"";position:absolute;left:-40px;top:-60px;width:470px;height:420px;background:radial-gradient(circle at 78% 30%,rgba(255,240,200,.8),rgba(255,220,160,.25) 30%,transparent 60%)}
 .pc-ground_camp{-webkit-mask-image:linear-gradient(transparent,#000 46px);mask-image:linear-gradient(transparent,#000 46px)}
 .pc-tree_canopy{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
@@ -141,13 +153,13 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 .pc-fg_leaves_l,.pc-fg_leaves_r{filter:blur(1.6px) brightness(.85)}
 .pc-boat{animation:bob 4s ease-in-out infinite}
 /* colour grade: golden afternoon over the camp, dusk at the bank */
-.L-grade::before{content:"";position:absolute;left:0;right:0;top:380px;height:700px;background:linear-gradient(rgba(255,200,120,0),rgba(255,180,100,.22) 45%,rgba(255,130,90,.28) 85%,rgba(120,70,150,.3));mix-blend-mode:soft-light}
-.L-grade::after{content:"";position:absolute;left:0;right:0;top:880px;height:180px;background:linear-gradient(rgba(40,30,90,0),rgba(40,30,90,.38));mix-blend-mode:multiply}
+.L-grade::before{content:"";position:absolute;left:0;right:0;top:300px;height:1100px;background:linear-gradient(rgba(255,200,120,0),rgba(255,180,100,.22) 45%,rgba(255,130,90,.28) 85%,rgba(120,70,150,.3));mix-blend-mode:soft-light}
+.L-grade::after{content:"";position:absolute;left:0;right:0;top:1260px;height:180px;background:linear-gradient(rgba(40,30,90,0),rgba(40,30,90,.38));mix-blend-mode:multiply}
 /* the night world */
 .L-night canvas{position:absolute;left:0}
 .L-night .refl{opacity:.9;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-.L-night::before{content:"";position:absolute;left:0;right:0;top:1052px;height:4px;background:linear-gradient(90deg,transparent,rgba(255,230,180,.9),transparent);z-index:2;filter:blur(1px)}
-.L-night::after{content:"";position:absolute;left:0;right:0;top:1052px;height:700px;background:url(art/water.webp) 0 0/390px auto;opacity:.16;mix-blend-mode:overlay;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.L-night::before{content:"";position:absolute;left:0;right:0;top:var(--water);height:4px;background:linear-gradient(90deg,transparent,rgba(255,230,180,.9),transparent);z-index:2;filter:blur(1px)}
+.L-night::after{content:"";position:absolute;left:0;right:0;top:var(--water);height:700px;background:url(art/water.webp) 0 0/390px auto;opacity:.16;mix-blend-mode:overlay;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
 .glow{position:absolute;border-radius:50%;background:radial-gradient(rgba(255,214,140,.85),rgba(255,170,80,.28) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 3s ease-in-out infinite}
 @keyframes flick{0%,100%{opacity:.85}45%{opacity:1}60%{opacity:.7}}
 .mote{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff4d6;box-shadow:0 0 6px 2px rgba(255,236,180,.8);animation:mote 7s linear infinite;opacity:0}
@@ -158,6 +170,27 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 .krt::before{content:"";position:absolute;left:5px;top:-6px;width:3px;height:5px;background:#fff3c8;border-radius:2px}
 .krt::after{content:"";position:absolute;left:-18px;top:-26px;width:50px;height:50px;border-radius:50%;background:radial-gradient(rgba(255,214,140,.75),rgba(255,170,80,.2) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 2.4s ease-in-out infinite}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-4px)}}
+/* living camp */
+.L-people{pointer-events:none}
+.spr{position:absolute;display:block;background-repeat:no-repeat;image-rendering:pixelated;animation:frames var(--d,.6s) steps(4) infinite}
+@keyframes frames{from{background-position-x:0}to{background-position-x:calc(var(--fs) * -4)}}
+.walker{position:absolute;display:block;width:0;height:0;animation:walkx 16s linear infinite}
+.walker .spr{left:calc(var(--fs) * -.5)!important;top:calc(var(--fs) * -1)!important}
+@keyframes walkx{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--dx))}}
+.walker .spr.turn{animation:frames .5s steps(4) infinite,turn var(--turn,16s) steps(1) infinite}
+@keyframes turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.bagswing{transform-origin:50% 0;animation:bag 1.2s ease-in-out infinite}
+@keyframes bag{0%,100%{transform:rotate(0)}12%{transform:rotate(-14deg)}40%{transform:rotate(6deg)}70%{transform:rotate(-3deg)}}
+.leaves{position:absolute;display:block;background-size:auto 100%;background-repeat:no-repeat;image-rendering:pixelated;animation:leaf 1.6s steps(8) infinite;opacity:.9}
+@keyframes leaf{from{background-position-x:0}to{background-position-x:-1840px}}
+.ph-banana_shrine,.pc-banana_shrine{transform-origin:50% 100%;animation:banana 4.5s ease-in-out infinite}
+@keyframes banana{0%,100%{transform:skewX(0)}50%{transform:skewX(-2.5deg)}}
+.t-night .day{display:none}
+.t-night .spr{animation-duration:1.2s}
+.tag2.minor .th{font-size:17px}.tag2.minor .en{font-size:8px;letter-spacing:2.5px}
+/* grey placeholders until Codex's pieces arrive */
+.ph{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;border:2px dashed rgba(255,255,255,.85);border-radius:10px;background:rgba(120,120,140,.55);color:#fff;font:500 12px 'Mitr',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ph-ground_road{background:repeating-linear-gradient(90deg,#9a6a3c 0 120px,#b07a45 120px 270px,#9a6a3c 270px 390px);border:0;border-radius:0;align-items:flex-start;padding-top:8px;opacity:.9}
 /* tap areas and place names */
 .hit{position:absolute;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;border-radius:12px}
 .hit:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -173,7 +206,7 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 .tag2.night .th{color:#fff;font-size:26px;text-shadow:0 0 14px rgba(160,180,255,.9),0 2px 10px rgba(10,10,40,.8)}
 .tag2.night .en{color:#BFD0FF}
 .tag2 .n{position:absolute;top:-4px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--red);color:#fff;font:500 11px 'Pixelify Sans',monospace;font-style:normal;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
-.dive{position:absolute;left:0;right:0;top:1118px;text-align:center;color:#fff;font-family:'Pixelify Sans',monospace;font-size:10px;letter-spacing:5px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.dive{position:absolute;left:0;right:0;text-align:center;color:#fff;font-family:'Pixelify Sans',monospace;font-size:10px;letter-spacing:5px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .dive svg{display:block;margin:4px auto 0;animation:nudge 1.8s var(--ease) infinite}
 @media (prefers-reduced-motion:reduce){#scroller{transition:none}}
 </style>
@@ -196,10 +229,14 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
     <button class="b bp" id="talk">คุยด้วย</button><button class="b bw" id="later">ทีหลัง</button></div>
 </section>
 <div id="kru"><img src="../a/coach_face.webp" alt="ครูแดง"><span id="kru-t"></span></div>
-<nav class="sys" aria-label="ระบบ">
-  <button class="s" data-page="people"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></span>คนรู้จัก<small>SYSTEM</small></button>
-  <button class="s" data-page="dorm"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg></span>พัฒนา<small>SYSTEM</small></button>
-  <button class="s" data-page="cal"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M8 13l3 3 5-5"/></svg></span>แผนงาน<small>SYSTEM</small></button>
+<nav class="side right" aria-label="เมนูลัด">
+  <button class="ico" data-page="cal" aria-label="ปฏิทิน"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
+  <button class="ico" data-page="cards" aria-label="การ์ดซัพพอร์ต"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2" transform="rotate(-8 10 10)"/><rect x="9" y="6" width="11" height="15" rx="2"/></svg></button>
+</nav>
+<nav class="sys" aria-label="ทางลัด">
+  <button class="s" data-page="gym"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0zM12 13v5M8 21h8"/></svg></span>ฝึก<small>TRAIN</small></button>
+  <button class="s" data-page="ring"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M4 18h16M6 18V8M18 18V8M6 10h12M6 14h12"/></svg></span>ไฟต์<small>FIGHT</small></button>
+  <button class="s" data-page="dorm"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4a3 3 0 0 1 0 6M21 20c0-3-1.6-5.2-4-5.8"/></svg></span>ตัวละคร<small>PEOPLE</small></button>
   <button class="ew" title="ต้นแบบ: จบสัปดาห์ในเกมจริง"><span>จบสัปดาห์<small>NEXT WEEK</small></span></button>
 </nav>
 <div id="page" role="dialog" aria-modal="true"><button class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>ค่าย</button>
