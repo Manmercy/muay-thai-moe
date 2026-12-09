@@ -24,6 +24,9 @@ function campMood(G){if(typeof window!=="undefined"&&window.__campMood)return wi
      day 150 s → sunset 30 s → night 75 s → dawn 25 s (~4.7 min a lap) instead of following the device clock */
   const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [m,d] of CA_DAY){acc+=d;if(c<acc)return m;}return "day";}
 const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",150],["sunset",30],["night",75],["dawn",25]];
+/* v1.91.380: how far into the current part of the day the camp is (0..1) — students leave through the sunset and come back through the dawn */
+function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)return window.__campPhase;
+  const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [,d] of CA_DAY){if(c<acc+d)return (c-acc)/d;acc+=d;}return 0;}
 /* everything the current camp needs */
 function campArtPlan(G){const lv=Math.max(1,Math.min(3,campLevel(G))),dl=Math.max(0,Math.min(5,(G.fac&&G.fac.dorm)||0)),F=G.fac||{};
   const tree=decorChoice(G,"tree"),gate=decorChoice(G,"gate"),ring=decorChoice(G,"ring"),track=decorChoice(G,"track"),car=decorChoice(G,"vehicle"),bags=decorChoice(G,"bags");
@@ -114,7 +117,7 @@ function campArt(ctx,G,t){
   put("yard_"+p.yard,34,162,1,121);
   put("ring_"+p.ring,196,138,1,104);
   // bags on the beam: one per training-gear level; the first swings away from whoever is punching it
-  const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitter=campPeople(G).some(q=>q.spot==="bag");
+  const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitter=Object.values(typeof CAMP_FB!=="undefined"?CAMP_FB:{}).some(q=>q.act==="bag"&&q.here&&q.slot===0);
   EX.push({y:133,f:()=>{caShadow(ctx,S,bx0,bbot,bw);spr(ctx,"beam",bx0,bbot);}});
   for(let j=0;j<nb;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:133.5,f:()=>{let a=Math.sin(t/350+j)*(RAIN?.05:.024);if(j===0&&hitter&&!RAIN){const dt=(((t/150-2)%4)+4)%4*150;a+=-.26*Math.exp(-dt/260)*Math.sin(dt/70);}
     ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,24/24);ctx.restore();}});}
@@ -131,6 +134,7 @@ function campArt(ctx,G,t){
   // --- people (rain: everyone under the camp house roof)
   const YL={drill:[52,19,118],stu:[56,120,140,124],coach:[60,108,140,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-9,bbot+1],extra:EX,
     pet:k=>({cat:[60,120,140,128],dog:[150,140,200,150],rooster:[120,140,160,150],turtle:[60,150,130,154],otter:[150,150,250,156]})[k]};
+  YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
   if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["Rain~","Soaked!","Wait it out"]});
   YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
