@@ -276,7 +276,7 @@ document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click'
 
 /* ---------- HUD + girl of the day ---------- */
 function hud() {
-  $('#wk').textContent = G.week; $('#cash').textContent = baht(G.cash); $('#rep').textContent = G.rep || 0; $('#src').textContent = SRC;
+  $('#wk').textContent = G.week; $('#cash').textContent = baht(G.cash); $('#rep').textContent = G.rep || 0; $('#src').textContent = SRC; $('.who b').title = SRC;
   const T = todo(); const n = Object.keys(T).length;
   $('#kru-t').textContent = n ? (T.gym ? `ยังไม่ยืนยันโปรแกรมฝึก ${T.gym} คน` : T.dorm ? 'ยังไม่ได้เลือกกิจกรรมค่ายนะ' : 'ยังไม่มีไฟต์ในตาราง') : 'ทำครบแล้ว จบสัปดาห์ได้เลย';
   const mail = (G.mail || []).filter(m => !m.done).length; const mn = $('#mailn'); if (mn) mn.textContent = mail || '';
@@ -301,7 +301,7 @@ fit(); drawStars();
 readSave().then(() => {
   buildSpots(); buildLife(); hud();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { composeCamp(); drawRefl(0); });
-  const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 206;
+  const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 186;
   sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);
 });
 })();

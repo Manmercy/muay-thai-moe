@@ -28,7 +28,7 @@ body.flying .side.left{transform:translateX(-16px)}body.flying .side.right{trans
 header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;align-items:center;gap:10px;color:#fff}
 .ava{width:52px;height:52px;border-radius:16px;overflow:hidden;flex-shrink:0;border:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.35);background:#2a2d63}
 .ava img{width:100%;height:100%;object-fit:cover}
-.who{display:flex;flex-direction:column;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.5)}.who b{font-family:'Mitr',sans-serif;font-weight:500;font-size:15px}.who span{font-size:11px;opacity:.85}
+.who{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap;min-width:0;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.5)}.who b{font-family:'Mitr',sans-serif;font-weight:500;font-size:15px}.who span{font-size:11px;opacity:.85}
 .cur{margin-left:auto;display:flex;gap:6px}
 .chip{height:28px;padding:0 10px 0 4px;border-radius:999px;display:flex;align-items:center;gap:6px;background:rgba(14,16,46,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);font-family:'Pixelify Sans',monospace;font-size:13px}
 .chip i{width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
@@ -62,7 +62,9 @@ body.flying .gift,body.deep .gift{opacity:0;pointer-events:none}
 #kru{opacity:0;pointer-events:none}
 body.nogirl #kru{opacity:1}
 body.flying #kru{opacity:0}
-.cur{align-items:center}
+.cur{align-items:center;gap:5px}
+.chip{padding:0 8px 0 4px}
+@media (max-width:400px){#src{display:none}}
 /* scene labels: big Thai over spaced English, a soft band behind, alternating sides */
 #tags{position:fixed;inset:0;z-index:3;pointer-events:none}
 .tag{position:absolute;left:0;top:0;border:0;background:none;padding:0;opacity:0;pointer-events:none;transition:opacity .5s var(--ease),filter .5s var(--ease);filter:blur(6px)}
