@@ -190,22 +190,47 @@ function qDrillBtn(f){if(f.injury||!DRILL_ROW[f.plan.preset])return `<span class
 /* v1.91.409 (Man: "Quick Mode has nothing to do besides picking a menu — no dates, no gifts, no camp"):
    the story's own outing, gift and camp-upgrade screens, one row under the training. Outings and gifts also raise the run's ♥.
    Like Umamusume's Recreation, an outing is the week's free time; training still happens. */
-function qLifeHTML(f){const wk=gameWeek(G),out=G.casual.outWk===wk,up=["gym","recovery"].some(k=>(G.fac[k]||0)<facMax(G,k)&&!facLocked(G,k)&&G.cash>=FACILITIES[k].cost[G.fac[k]||0]);
+function qLifeHTML(f){const wk=gameWeek(G),out=G.casual.outWk===wk,up=qfCanBuy(G),sp=f.sp||0;
   return `<div class="qh-life"><button class="qh-l ${out?"on":""}" data-act="qout" ${out||f.injury?"disabled":""}><span class="qh-ic" aria-hidden="true">💖</span><b>${out?"Outing done":"Outing"}</b><small>${out?"No training this week":"Instead of training · big morale ♥"}</small></button>
-   <button class="qh-l ${up?"nw":""}" data-act="qfac"><span class="qh-ic" aria-hidden="true">🏠</span><b>Camp upgrades</b><small>${up?"You can afford one":"Better training, less fatigue"}</small></button></div>`;}
-function qfacHTML(){const rows=["gym","recovery"].map(k=>{const F=FACILITIES[k],lv=G.fac[k]||0,mx=facMax(G,k),c=F.cost[lv],full=lv>=mx;
-    return `<div class="qf-r"><div><b>${F.name} <small>Lv.${lv}/${mx}</small></b><small>${esc(F.desc)}</small></div>${full?`<span class="pill green">Maxed</span>`:`<button class="btn sm ${G.cash>=c?"primary":""}" data-act="buyfac" data-v="${k}" ${G.cash<c?"disabled":""}>${fmt(c)}</button>`}</div>`;}).join("");
-  return `<h2>Camp upgrades</h2><p class="meta">Cash ${fmt(G.cash)} · earned from fight and qualifier prize money</p><div class="qf">${rows}</div><div class="mfoot"><button class="btn primary" data-act="closeModal">Done</button></div>`;}
+   <button class="qh-l ${sp?"nw":""}" data-act="fighter" data-id="${f.id}" data-v="skill"><span class="qh-ic" aria-hidden="true">✨</span><b>Skills</b><small>${sp?`You have ${sp} pts`:"Skill tree"}</small></button>
+   ${(G.pets||[]).length?`<button class="qh-l" data-act="petsopen"><span class="qh-ic" aria-hidden="true">🐾</span><b>${esc(G.pets[0].name)}</b><small>Play together</small></button>`:""}
+   <button class="qh-l ${up?"nw":""}" data-act="qfac"><span class="qh-ic" aria-hidden="true">🏠</span><b>Camp upgrades</b><small>${up?"You can afford one":`Upgraded ${qfTotal(G)}/${qfMaxTotal}`}</small></button></div>`;}
+/* v1.91.410 (Man: "more levels for the training gear, a picture of the gym, things to build differently next run"):
+   Quick Mode's own upgrade list — three paths, more levels, Quick prices. The engine already reads these facility levels.
+   Prize money buys about half of it in a good run, so each run has to pick a path. The gym picture grows with the total. */
+const QF=[["train","Hard training path",[["gym",[6000,12000,20000,32000,48000],"All training +10% per level"],["lights",[10000,22000,40000],"Night training, +6% training per level"],["hill",[8000,18000,30000],"Conditioning +20% and less fatigue, per level"]]],
+ ["body","Recovery path",[["recovery",[6000,14000,26000,40000],"Fatigue −5 a week per level"],["kitchen",[8000,20000],"Fatigue −2, 20% fewer injuries, per level"],["sauna",[9000,20000],"Fatigue −3, morale +1 every week, per level"]]],
+ ["mind","Fight IQ path",[["video",[10000,24000,40000],"Fight readiness +0.8% per level"],["ring",[12000,26000,44000],"EXP +15% per level, skill points come faster"]]]];
+const qfDef=k=>{for(const [,,L] of QF)for(const r of L)if(r[0]===k)return r;return null;};
+const qfTotal=G=>QF.reduce((a,[,,L])=>a+L.reduce((b,[k])=>b+(G.fac[k]||0),0),0);
+const qfMaxTotal=QF.reduce((a,[,,L])=>a+L.reduce((b,r)=>b+r[1].length,0),0);
+const qfCanBuy=G=>QF.some(([,,L])=>L.some(([k,c])=>(G.fac[k]||0)<c.length&&G.cash>=c[G.fac[k]||0]));
+function qfacHTML(){const t=qfTotal(G),gl=t>=12?3:t>=5?2:1,nx=gl===1?5:gl===2?12:null;
+  const row=([k,c,d])=>{const lv=G.fac[k]||0,full=lv>=c.length,cost=c[lv];return `<div class="qf-r"><div><b>${FACILITIES[k].name}</b><span class="qf-pips">${c.map((_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><small>${esc(d)}</small></div>${full?`<span class="pill green">Maxed</span>`:`<button class="btn sm ${G.cash>=cost?"primary":""}" data-act="qbuy" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`}</div>`;};
+  return `<h2>Camp upgrades</h2><div class="qf-gym" style="background-image:linear-gradient(180deg,rgba(20,16,32,0) 40%,rgba(20,16,32,.92)),url(${ASSET}gym${gl}.webp)"><b>Gym Lv.${gl}</b><small>${nx?`${nx-t} more upgrades and the gym gets a makeover`:"The gym is fully built"} · upgraded ${t}/${qfMaxTotal}</small></div>
+   <p class="meta">Cash <b class="goldt">${fmt(G.cash)}</b> · from fight and qualifier prize money. One run can't buy everything, so pick the path that suits your fighter.</p>
+   ${QF.map(([id,nm,L])=>`<div class="qf-g"><h3>${nm}</h3><div class="qf">${L.map(row).join("")}</div></div>`).join("")}
+   <div class="mfoot"><button class="btn primary" data-act="closeModal">Done</button></div>`;}
+
+/* v1.91.410 (Man: "maybe one pet, picked mid-year"): week 24–28, three strays turn up at the camp; she keeps the one you pick.
+   It is the story's own pet (window, play, weekly passive); Quick Mode just gets one. */
+const QPET_OPT=[["cat","Orange cat","morale up every week"],["dog","Mixed-breed dog","less fatigue every week"],["rooster","Fighting rooster","a small training boost"]];
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"qpet",casual:true,pri:57,look:"casual",bg:"gym",when:G=>casualOn(G)&&G.week>=24&&G.week<=28&&G.casual&&G.casual.fail==null&&!(G.pets||[]).length,
+ steps:[{inject:G=>{const p=casPick(G),nm=casName(G,p);return [
+  {n:"nar",t:`Monday morning, three strays are sleeping at the camp gate: an orange cat, a mixed-breed dog and a fighting rooster.`},
+  {n:p,f:"happy",l:"casual",t:`Manager! Can we keep one? ${nm} will look after it!`},
+  {n:"coach",t:"One is enough. We don't have much rice. You choose."},
+  {choice:QPET_OPT.map(([k,label,eff])=>({t:`${label} (${eff})`,then:[{inject:G2=>{adoptPet(G2,k,PET_NAMES[k][0]);try{window.MTM_STATS&&MTM_STATS.track("quick_pet",{pet:k,girl:casPick(G2)});}catch(e){}return [{n:p,f:"happy",l:"casual",t:`${PET_NAMES[k][0]}! From now on you're one of us.`},{n:"nar",t:`🐾 ${PET_NAMES[k][0]} lives at the camp now. Play with them from the pet button.`}];}}]}))}];}}]});
 function qintroHTML(){const nm=esc(qpName(casPick(G)));
   return `<div class="qin"><h2>How Quick Mode works</h2><p class="meta">Train ${nm} for one full year and win the provincial title. A run takes about an hour.</p>
    <ol class="qin-l"><li><b>Pick a training menu</b> every week, then end the week. The camp books her fights.</li><li><b>Timing drill</b>: tap when the needle is in the gold for a training bonus.</li><li><b>Outing</b> instead of training, once a week, for a big morale and bond boost, and <b>upgrade the camp</b> with prize money.</li><li><b>Clear every checkpoint</b>: weeks 12, 20, 40 and the title fight in week 49.</li><li><b>Answer from her heart</b> in four special scenes to unlock her heart ending.</li></ol>
    <p class="qin-s">Want the full camp life, a whole roster, dates and the long story? Play <b>Story Mode</b>.</p>
    <div class="mfoot"><button class="btn primary" data-act="qintrook">Let's go</button></div></div>`;}
 const qIntroSeen=()=>{try{return !!localStorage.getItem("mtm_qintro_seen");}catch(e){return true;}};
-if(typeof ACT!=="undefined"){Object.assign(ACT,{qfac:()=>{UI.modal={type:"qfac"};render();},qintrook:()=>{try{localStorage.setItem("mtm_qintro_seen","1");}catch(e){}UI.modal=null;render();}});
+if(typeof ACT!=="undefined"){Object.assign(ACT,{qfac:()=>{UI.modal={type:"qfac"};render();},qbuy:d=>{const r=qfDef(d.v);if(!r||!G||!G.casual)return;const lv=G.fac[d.v]||0,c=r[1][lv];if(c==null||G.cash<c)return;const t0=qfTotal(G);G.cash-=c;G.fac[d.v]=lv+1;const t1=qfTotal(G);try{AU.sfx("level");}catch(e){}toast((t0<5&&t1>=5)||(t0<12&&t1>=12)?"The gym got a makeover!":`Upgraded ${FACILITIES[d.v].name}`);try{window.MTM_STATS&&MTM_STATS.track("quick_upgrade",{fac:d.v,lv:lv+1,week:G.week});}catch(e){}save();render();},qintrook:()=>{try{localStorage.setItem("mtm_qintro_seen","1");}catch(e){}UI.modal=null;render();}});
  {const _d=ACT.date;ACT.date=function(d){const q=G&&G.casual;if(q){const f=G.F[casPick(G)];if(f){f.plan.preset="rest";f.plan.intensity="normal";f.lockWeek=gameWeek(G);f.morale=Math.min(100,(f.morale||0)+10);}G.casual.outWk=gameWeek(G);qBondAdd(G,8);try{window.MTM_STATS&&MTM_STATS.track("quick_outing",{girl:casPick(G),place:d.v,week:G.week});}catch(e){}}return _d.apply(this,arguments);};}
   ACT.qout=()=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||f.injury||G.casual.outWk===gameWeek(G))return;UI.modal={type:"hang",id:f.id};render();};}
-{const _r=render;render=function(){try{if(typeof G!=="undefined"&&G&&G.casual&&!G.ended&&!UI.scene&&!UI.modal&&!UI.fight&&!UI.montage&&!qIntroSeen())UI.modal={type:"qintro"};}catch(e){}return _r.apply(this,arguments);};}
+{const _r=render;render=function(){try{if(typeof G!=="undefined"&&G&&G.casual&&!G.ended&&!UI.scene&&!UI.modal&&!UI.fight&&!UI.montage&&!qIntroSeen()){UI.modal={type:"qintro"};try{localStorage.setItem("mtm_qintro_seen","1");}catch(e){}} /* marked seen when shown, so closing it any way never brings it back */}catch(e){}return _r.apply(this,arguments);};}
 function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
   const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`; /* v1.91.388 (Man: "too dense"): icon + name only; what the picked menu trains is shown once, under her */
   const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");

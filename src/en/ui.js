@@ -1837,7 +1837,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="tpick"){body=tpickHTML(m.id);foot=false;}
   if(m.type==="fplan"){body=fplanHTML(m.id);foot=false;}
   if(m.type==="hang"){body=hangHTML(m.id);}
-  if(m.type==="qfac"&&typeof qfacHTML==="function")body=qfacHTML();if(m.type==="qintro"&&typeof qintroHTML==="function"){body=qintroHTML();foot=false;}
+  if(m.type==="qfac"&&typeof qfacHTML==="function"){body=qfacHTML();foot=false;}if(m.type==="qintro"&&typeof qintroHTML==="function"){body=qintroHTML();foot=false;}
   if(m.type==="xhang"){body=xlHangHTML(m.id);}
   if(m.type==="dm"){foot=false;body=dmBracketHTML();}
   if(m.type==="dmpick"){foot=false;body=dmPickHTML();}
