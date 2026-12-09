@@ -1,0 +1,172 @@
+/* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
+   Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
+   Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
+   Buttons: flat colour + faint stripes + white sticker ring + ink outline + hard 3px shadow (no blur). Radius 12 / cards 20 */
+html.ui2{
+  --u-red:#C8102E;--u-redd:#8C0B20;--u-gold:#E3A83B;--u-goldd:#A8740F;--u-night:#1B1E45;--u-cream:#FFFBF3;--u-ink:#1F2340;--u-ink2:#4A4E6A;--u-ink3:#8A8DA6;--u-ondark:#ECE6F7;--u-pink:#E8638C;--u-green:#2E8B57;
+  --u-nav:76px;--u-dock:72px;--u-safe:env(safe-area-inset-bottom,0px);
+  --u-stripe:repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 5px,transparent 5px 10px);
+  --u-stk:0 0 0 2px #FFFFFF,0 0 0 3.5px var(--u-ink),0 3px 0 1.5px var(--u-ink);
+  --u-card:0 10px 24px rgba(12,10,40,.28);
+  --f-display:"Mitr","IBM Plex Sans Thai",system-ui,sans-serif;--f-body:"Noto Sans Thai","IBM Plex Sans Thai",system-ui,sans-serif;
+  --bg:#1B1E45;--fg:#F7F3FF;--muted:#D6D0EA;--dim:#B9B2D2;
+}
+html.ui2 body{margin:0;background:var(--u-night);background-image:none;font-family:var(--f-body)}
+html.ui2 h1,html.ui2 h2,html.ui2 h3,html.ui2 h4{font-weight:500}
+html.ui2 b,html.ui2 strong{font-weight:600}
+
+/* ---------- scene behind everything (HD-2D: blurred pixel camp with warm light) ---------- */
+html.ui2 .shell{position:relative;isolation:isolate}
+html.ui2 .shell::before{content:"";position:fixed;inset:-24px;z-index:-2;background:url(a/bg_camp_day.webp) 30% 50%/cover;filter:blur(7px) saturate(1.1) brightness(.62);image-rendering:pixelated}
+html.ui2 .shell::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 80% 40% at 80% 0%,rgba(227,168,59,.35),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,rgba(12,10,40,.45))}
+
+/* ---------- cards ---------- */
+html.ui2 .px{background:var(--u-cream);clip-path:none;border-radius:20px;box-shadow:var(--u-card);color:var(--u-ink);
+  --fg:var(--u-ink);--muted:var(--u-ink2);--dim:var(--u-ink3);--line:rgba(31,35,64,.14);--surface:#FFFFFF;--raise:#FFFFFF;--bg2:#F4ECDD;--gold:var(--u-goldd)}
+html.ui2 .px .meta,html.ui2 .px .muted{color:var(--u-ink2)}
+
+/* ---------- buttons: hybrid sticker / comic ---------- */
+html.ui2 .btn{clip-path:none;border-radius:12px;font-family:var(--f-display);font-weight:500;letter-spacing:0;background:#FFFFFF;color:var(--u-ink);
+  box-shadow:0 0 0 1.5px var(--u-ink),0 3px 0 0 var(--u-ink);transition:transform .1s ease-out,box-shadow .1s ease-out;margin-bottom:3px}
+html.ui2 .btn:hover{filter:brightness(1.04)}
+html.ui2 .btn:active{transform:translateY(2px);box-shadow:0 0 0 1.5px var(--u-ink),0 1px 0 0 var(--u-ink)}
+html.ui2 .btn.primary{color:#FFFFFF;background-color:var(--u-red);background-image:var(--u-stripe),linear-gradient(135deg,#E8334E,#C8102E 60%,#A60C26);box-shadow:var(--u-stk)}
+html.ui2 .btn.gold{color:#3A2604;background-color:var(--u-gold);background-image:var(--u-stripe),linear-gradient(135deg,#F2C35E,#E3A83B 60%,#C98E1F);box-shadow:var(--u-stk)}
+html.ui2 .btn.primary:active,html.ui2 .btn.gold:active{box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px var(--u-ink),0 1px 0 1.5px var(--u-ink)}
+html.ui2 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+html.ui2 .btn[disabled],html.ui2 .btn.off{filter:grayscale(.6);opacity:.6}
+html.ui2 .ui2-shine,html.ui2 .btn.primary.big{overflow:hidden}
+html.ui2 .btn.primary.big{position:relative}
+html.ui2 .ui2-shine::after,html.ui2 .btn.primary.big::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:u2sh 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes u2sh{0%,55%{left:-60%}100%{left:130%}}
+
+/* ---------- header ---------- */
+html.ui2 .hud{background:rgba(27,30,69,.6);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-bottom:1px solid rgba(227,168,59,.35)}
+html.ui2 .hud::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html.ui2 .hud-in{padding-top:8px;padding-bottom:8px;flex-wrap:nowrap}
+html.ui2 .brand{display:none}
+html.ui2 .wk strong{font-family:var(--f-display);font-weight:500;font-size:15px}
+html.ui2 .wk span{color:var(--u-ondark);font-size:12px}
+html.ui2 .hud .stat span{color:var(--u-ondark);font-size:12px}
+html.ui2 .hud .stat b{font-family:"Pixelify Sans",var(--f-display);font-weight:500;font-size:16px}
+html.ui2 .hud .cashbtn b{color:var(--u-gold)}
+html.ui2 .hud .stat{min-height:44px}
+html.ui2 .iconbtn{clip-path:none;border-radius:12px;background:rgba(255,255,255,.12);box-shadow:none;width:44px;height:44px}
+
+/* ---------- End Week: one red button, stripes, shine; pulses once everything is done ---------- */
+html.ui2 .hud .endweek.ui2-ew{position:fixed;z-index:26;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(var(--u-nav) + var(--u-safe) + 8px);width:auto;min-width:0;height:56px;margin:0;padding:0 14px 0 18px;
+  display:flex;align-items:center;gap:12px;border-radius:16px;clip-path:none;color:#FFFFFF;animation:none;
+  background:var(--u-red);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px),linear-gradient(135deg,#E8334E 0%,#C8102E 60%,#A60C26 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+html.ui2 .endweek.ui2-ew .ew-t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+html.ui2 .endweek.ui2-ew .ew-t b{font-family:var(--f-display);font-weight:500;font-size:17px}
+html.ui2 .endweek.ui2-ew .ew-t small{font-size:11px;opacity:.92;margin:2px 0 0}
+html.ui2 .endweek.ui2-ew .ew-t small.en{font-family:"Pixelify Sans",monospace;font-size:10px;letter-spacing:1.5px}
+html.ui2 .endweek.ui2-ew .ew-go{width:28px;height:28px;border-radius:999px;background:#FFFFFF;display:grid;place-items:center}
+html.ui2 .endweek.ui2-ew .ew-go svg{width:12px;height:12px;fill:var(--u-red)}
+html.ui2 .endweek.ui2-ew.ready{animation:u2pu 1.6s ease-in-out infinite}
+@keyframes u2pu{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 0 4px rgba(255,255,255,.4)}}
+
+/* ---------- Kru Daeng: a small one-line guide beside End Week ---------- */
+html.ui2 .ui2-kru{position:fixed;z-index:25;left:max(14px,env(safe-area-inset-left,0px));right:190px;bottom:calc(var(--u-nav) + var(--u-safe) + 12px);height:48px;display:flex;align-items:center;gap:8px;padding:0 12px 0 4px;border:0;border-radius:999px;
+  background:rgba(31,35,64,.07);color:var(--u-ink);font:12px/1.35 var(--f-body);text-align:left;cursor:pointer}
+html.ui2 .ui2-kru img{width:40px;height:40px;border-radius:999px;object-fit:cover;object-position:50% 20%;border:2px solid #FFFFFF;flex:none;background:#F4ECDD}
+html.ui2 .ui2-kru span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.ui2 .homegrid .guide{display:none}
+html.ui2.ui2-guide .homegrid .guide{display:flex;order:-2}
+
+/* ---------- tabs: bottom bar on phones, left rail on desktop ---------- */
+html.ui2 .hud .tabs{position:fixed;z-index:24;left:0;right:0;bottom:0;max-width:none;height:calc(var(--u-nav) + var(--u-dock) + var(--u-safe));margin:0;padding:calc(var(--u-dock) + 6px) 8px calc(10px + var(--u-safe));overflow:visible;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:rgba(255,251,243,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.8);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px rgba(12,10,40,.25)}
+html.ui2 .hud .tabs button{flex-direction:column;justify-content:center;gap:3px;padding:0;border:0;border-radius:16px;color:var(--u-ink2);font-family:var(--f-display);font-weight:400;font-size:12px;white-space:nowrap;min-width:0}
+html.ui2 .hud .tabs button[aria-current="page"]{color:var(--u-red);background:rgba(200,16,46,.09);font-weight:500;border-bottom:0}
+html.ui2 .hud .tabs::before{content:"";position:absolute;left:16px;right:16px;top:var(--u-dock);height:1px;background:rgba(31,35,64,.1)}
+html.ui2 .hud .tabs button[aria-current="page"]::before{content:"";position:absolute;top:-6px;left:50%;margin-left:-12px;width:24px;height:3px;border-radius:0 0 3px 3px;background:var(--u-red)}
+html.ui2 .hud .tabs .ic,html.ui2 .hud .tabs button[aria-current="page"] svg{color:inherit;filter:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.ui2 .hud .tabs button[aria-current="page"] .ic{fill:rgba(200,16,46,.14)}
+html.ui2 .hud .tabs kbd{display:none}
+@media (hover:hover){html.ui2 .hud .tabs button:not([aria-current]):hover{background:rgba(31,35,64,.06);color:var(--u-ink)}}
+html.ui2 .hud .tabs .dot{top:6px;right:auto;left:50%;margin-left:8px;width:9px;height:9px;border-radius:999px;background:var(--u-red);border:2px solid var(--u-cream)}
+html.ui2 .shell>main{margin-bottom:calc(var(--u-nav) + var(--u-dock) + var(--u-safe) - 20px);padding:12px max(12px,env(safe-area-inset-right,0px)) 32px max(12px,env(safe-area-inset-left,0px))}
+@media (min-width:980px){
+  html.ui2{--u-nav:0px;--u-dock:0px}
+  html.ui2 .hud .tabs::before{display:none}
+  html.ui2 .shell{padding-left:96px}
+  html.ui2 .hud .tabs{top:0;bottom:0;right:auto;width:96px;height:auto;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;padding:76px 10px 16px;border-radius:0 24px 24px 0;box-shadow:6px 0 20px rgba(12,10,40,.25)}
+  html.ui2 .hud .tabs button[aria-current="page"]::before{top:50%;left:-10px;margin:-12px 0 0;width:3px;height:24px;border-radius:0 3px 3px 0}
+  html.ui2 .hud .endweek.ui2-ew{position:static;order:9;height:48px;margin-left:8px}
+  html.ui2 .hud .stats{margin-left:auto}
+  html.ui2 .ui2-kru{display:none}
+  html.ui2 .homegrid .guide{display:grid}
+  html.ui2 .shell>main{margin-bottom:0;padding-bottom:40px}
+}
+
+/* ---------- home: the camp is a framed glass card — picture on top, name bar under it, nothing covering the camp ---------- */
+html.ui2 .homegrid{gap:12px}
+html.ui2 .camp-wrap{background:transparent;box-shadow:none;padding:0;gap:12px;border-radius:0}
+html.ui2 .camp-wrap .cvbox{order:0;margin:0;padding:6px 6px 4px;border-radius:20px 20px 0 0;background:rgba(27,30,69,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);border-bottom:0}
+html.ui2 .camp-wrap .campcv{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 2px rgba(255,251,243,.9),0 0 0 3px rgba(227,168,59,.55)}
+html.ui2 .camp-wrap .campcam{border-radius:12px;background:rgba(27,30,69,.5);box-shadow:none;width:44px;height:44px;top:12px;right:12px}
+html.ui2 .camp-wrap .goal.ov{position:static;display:block;width:100%;margin:6px 0 0;background:transparent;box-shadow:none;color:var(--u-ondark);padding:0 6px;font-size:12px}
+html.ui2 .camp-wrap .camp-info{order:1;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:-10px;padding:6px 14px 10px;border-radius:0 0 20px 20px;background:rgba(27,30,69,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);border-top:1px solid rgba(255,255,255,.12)}
+html.ui2 .camp-wrap .cinfo{background:transparent;box-shadow:none;color:#FFFFFF;padding:0;min-height:32px;display:flex;gap:6px;align-items:center}
+html.ui2 .camp-wrap .cinfo small{color:var(--u-ondark);font-size:12px}
+html.ui2 .camp-wrap .cinfo b{font-family:var(--f-display);font-weight:500;font-size:14px}
+html.ui2 .camp-wrap .campact{order:2;width:auto;margin:0;border-radius:20px;padding:12px 14px;color:var(--u-ink);background:var(--u-cream);box-shadow:var(--u-card),inset 0 0 0 2px #E2C48A;font-family:var(--f-body)}
+html.ui2 .camp-wrap .campact b{font-family:var(--f-display);font-weight:500;font-size:15px}
+html.ui2 .camp-wrap .campact small{color:var(--u-ink2);font-size:12px;opacity:1}
+html.ui2 .camp-wrap .campact .ci{width:36px;height:36px;border-radius:999px;background:var(--u-gold);animation:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+html.ui2 .camp-wrap .campact:not(.done) .ci::before{content:"+";color:#FFFFFF;font:500 22px/1 var(--f-display)}
+html.ui2 .camp-wrap .campact .chev{color:var(--u-red)}
+html.ui2 .camp-wrap .campact.done{box-shadow:var(--u-card),inset 0 0 0 2px var(--u-green)}
+html.ui2 .camp-wrap .campact.done .ci{background:var(--u-green);color:#FFFFFF}
+html.ui2 .camp-wrap .petrow{order:3;margin:0}
+html.ui2 .petchip{background:var(--u-cream);border:0;border-radius:14px;color:var(--u-ink);box-shadow:var(--u-card)}
+html.ui2 .newfighter{border-radius:20px}
+html.ui2 .camp-wrap .ytchip{order:3;margin:0;border:0;border-radius:14px;padding:10px 12px;background:var(--u-cream);color:var(--u-ink);box-shadow:var(--u-card)}
+html.ui2 .camp-wrap .ytchip small,html.ui2 .camp-wrap .ytchip i{color:var(--u-ink2)}
+
+/* ---------- dialogue: half-body cast, cream box with a skewed name tag ---------- */
+html.ui2 .vbox{background:var(--u-cream);clip-path:none;border-radius:20px;box-shadow:var(--u-stk),0 12px 28px rgba(12,10,40,.35);color:var(--u-ink);padding-top:24px;
+  --fg:var(--u-ink);--muted:var(--u-ink2);--dim:var(--u-ink3)}
+html.ui2 .vbox .who{position:absolute;top:-15px;left:18px}
+html.ui2 .vbox .who b{display:inline-block;transform:skewX(-12deg);padding:2px 14px;border-radius:4px;font:500 15px/1.6 var(--f-display);color:#FFFFFF;background-color:var(--c,var(--u-pink));background-image:var(--u-stripe);box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px var(--u-ink)}
+html.ui2 .vbox:not(:has(.choices)){min-height:150px}
+html.ui2 .vbox .txt{color:var(--u-ink);font-family:var(--f-body)}
+html.ui2 .vbox .txt.nar{color:var(--u-ink2)}
+html.ui2 .vbox .nextc{color:var(--u-red)}
+html.ui2 .vskip{border-radius:12px}
+/* choices replace the box (v6 look, no hints) */
+html.ui2 .vbox:has(.choices){background:rgba(28,26,58,.55);box-shadow:0 0 0 1px rgba(255,255,255,.45);padding:14px 12px 16px}
+html.ui2 .choices{gap:14px}
+html.ui2 .choices button{border-radius:999px;min-height:54px;padding:8px 18px 8px 52px;position:relative;background:#FFFFFF;color:var(--u-ink);font:400 15px/1.35 var(--f-display);box-shadow:0 0 0 3px #FF8DB0,0 4px 0 3px #C83C6C}
+html.ui2 .choices button::before{content:"";position:absolute;left:10px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:999px;background:linear-gradient(#FF9DBC,#F2588A);box-shadow:inset 0 -3px 0 #C83C6C}
+html.ui2 .choices button:nth-child(3n+2){box-shadow:0 0 0 3px #8FB4F5,0 4px 0 3px #2C5BC2}
+html.ui2 .choices button:nth-child(3n+2)::before{background:linear-gradient(#7FA8FF,#3F78EA);box-shadow:inset 0 -3px 0 #2C5BC2}
+html.ui2 .choices button:nth-child(3n){box-shadow:0 0 0 3px #F2CE7A,0 4px 0 3px #A8740F}
+html.ui2 .choices button:nth-child(3n)::before{background:linear-gradient(#F6D27E,#E3A83B);box-shadow:inset 0 -3px 0 #A8740F}
+html.ui2 .choices button:hover{background:#FFF7FA}
+html.ui2 .choices button:active{transform:translateY(2px)}
+html.ui2 .choices .cfx{display:none}
+
+@media (prefers-reduced-motion:reduce){html.ui2 .ui2-shine::after,html.ui2 .btn.primary.big::after,html.ui2 .endweek.ui2-ew.ready{animation:none}}
+
+/* ---------- news ticker: a short strip under the header (once a week), out of the thumb zone ---------- */
+html.ui2 body.hasnews .rinnote,html.ui2 body.hasnews .rinnote+.homegrid,html.ui2 body.hasnews .homegrid:first-child,html.ui2 body.hasnews main>h1.sr+.homegrid,html.ui2 body.hasnews main>h1.sr+.rinnote{margin-top:0}
+html.ui2 .newsbar{top:calc(env(safe-area-inset-top,0px) + 68px)!important;bottom:auto;width:calc(100vw - 24px);border-radius:14px;background:rgba(27,30,69,.92);box-shadow:inset 0 0 0 1px rgba(227,168,59,.6);color:#FFFFFF}
+/* desktop: on top of the page, as wide as the camp card; the page moves down to make room (no overlap) */
+@media (min-width:980px){
+  html.ui2 .newsbar{top:var(--nb-top,76px)!important;bottom:auto;left:var(--nb-left,120px);width:var(--nb-w,640px);transform:none}
+  html.ui2 .newsbar.out{transform:translateY(-8px)}
+  html.ui2 body.hasnews main>h1.sr+.homegrid,html.ui2 body.hasnews main>h1.sr+.rinnote,html.ui2 body.hasnews .homegrid:first-child{margin-top:52px}
+}
+
+/* ---------- no backdrop-filter (old phones): solid panels instead of glass ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html.ui2 .hud{background:rgba(27,30,69,.95)}html.ui2 .hud .tabs{background:#FFFBF3}html.ui2 .ui2-kru,html.ui2 .camp-wrap .cvbox,html.ui2 .camp-wrap .camp-info{background:rgba(27,30,69,.92)}
+}
+
+/* ---------- dialogue depth: sharp middle, soft top and bottom, warm light, vignette ---------- */
+html.ui2 .vn::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(#000 0%,transparent 24%,transparent 58%,#000 82%);mask-image:linear-gradient(#000 0%,transparent 24%,transparent 58%,#000 82%)}
+html.ui2 .vn::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 80% 45% at 25% 8%,rgba(255,214,160,.35),transparent 70%);box-shadow:inset 0 0 100px rgba(20,16,50,.4)}
+html.ui2 .vn .cast{z-index:2}
+html.ui2 .vn .stand.on{filter:drop-shadow(0 12px 22px rgba(20,16,50,.45))}

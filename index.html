@@ -4266,6 +4266,178 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .hofhd{padding-right:48px}
 .lbme .qlb-off{flex-basis:auto;min-height:0;padding:2px 0;background:none;border:0;box-shadow:none;clip-path:none;color:var(--muted,#b9b2d0);text-decoration:underline;font-weight:500}.lbme .qlb-off::before,.lbme .qlb-off::after{display:none}
 .ep-due{color:#f2b233;font-weight:700}
+/* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
+   Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
+   Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
+   Buttons: flat colour + faint stripes + white sticker ring + ink outline + hard 3px shadow (no blur). Radius 12 / cards 20 */
+html.ui2{
+  --u-red:#C8102E;--u-redd:#8C0B20;--u-gold:#E3A83B;--u-goldd:#A8740F;--u-night:#1B1E45;--u-cream:#FFFBF3;--u-ink:#1F2340;--u-ink2:#4A4E6A;--u-ink3:#8A8DA6;--u-ondark:#ECE6F7;--u-pink:#E8638C;--u-green:#2E8B57;
+  --u-nav:76px;--u-dock:72px;--u-safe:env(safe-area-inset-bottom,0px);
+  --u-stripe:repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 5px,transparent 5px 10px);
+  --u-stk:0 0 0 2px #FFFFFF,0 0 0 3.5px var(--u-ink),0 3px 0 1.5px var(--u-ink);
+  --u-card:0 10px 24px rgba(12,10,40,.28);
+  --f-display:"Mitr","IBM Plex Sans Thai",system-ui,sans-serif;--f-body:"Noto Sans Thai","IBM Plex Sans Thai",system-ui,sans-serif;
+  --bg:#1B1E45;--fg:#F7F3FF;--muted:#D6D0EA;--dim:#B9B2D2;
+}
+html.ui2 body{margin:0;background:var(--u-night);background-image:none;font-family:var(--f-body)}
+html.ui2 h1,html.ui2 h2,html.ui2 h3,html.ui2 h4{font-weight:500}
+html.ui2 b,html.ui2 strong{font-weight:600}
+
+/* ---------- scene behind everything (HD-2D: blurred pixel camp with warm light) ---------- */
+html.ui2 .shell{position:relative;isolation:isolate}
+html.ui2 .shell::before{content:"";position:fixed;inset:-24px;z-index:-2;background:url(a/bg_camp_day.webp) 30% 50%/cover;filter:blur(7px) saturate(1.1) brightness(.62);image-rendering:pixelated}
+html.ui2 .shell::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 80% 40% at 80% 0%,rgba(227,168,59,.35),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,rgba(12,10,40,.45))}
+
+/* ---------- cards ---------- */
+html.ui2 .px{background:var(--u-cream);clip-path:none;border-radius:20px;box-shadow:var(--u-card);color:var(--u-ink);
+  --fg:var(--u-ink);--muted:var(--u-ink2);--dim:var(--u-ink3);--line:rgba(31,35,64,.14);--surface:#FFFFFF;--raise:#FFFFFF;--bg2:#F4ECDD;--gold:var(--u-goldd)}
+html.ui2 .px .meta,html.ui2 .px .muted{color:var(--u-ink2)}
+
+/* ---------- buttons: hybrid sticker / comic ---------- */
+html.ui2 .btn{clip-path:none;border-radius:12px;font-family:var(--f-display);font-weight:500;letter-spacing:0;background:#FFFFFF;color:var(--u-ink);
+  box-shadow:0 0 0 1.5px var(--u-ink),0 3px 0 0 var(--u-ink);transition:transform .1s ease-out,box-shadow .1s ease-out;margin-bottom:3px}
+html.ui2 .btn:hover{filter:brightness(1.04)}
+html.ui2 .btn:active{transform:translateY(2px);box-shadow:0 0 0 1.5px var(--u-ink),0 1px 0 0 var(--u-ink)}
+html.ui2 .btn.primary{color:#FFFFFF;background-color:var(--u-red);background-image:var(--u-stripe),linear-gradient(135deg,#E8334E,#C8102E 60%,#A60C26);box-shadow:var(--u-stk)}
+html.ui2 .btn.gold{color:#3A2604;background-color:var(--u-gold);background-image:var(--u-stripe),linear-gradient(135deg,#F2C35E,#E3A83B 60%,#C98E1F);box-shadow:var(--u-stk)}
+html.ui2 .btn.primary:active,html.ui2 .btn.gold:active{box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px var(--u-ink),0 1px 0 1.5px var(--u-ink)}
+html.ui2 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+html.ui2 .btn[disabled],html.ui2 .btn.off{filter:grayscale(.6);opacity:.6}
+html.ui2 .ui2-shine,html.ui2 .btn.primary.big{overflow:hidden}
+html.ui2 .btn.primary.big{position:relative}
+html.ui2 .ui2-shine::after,html.ui2 .btn.primary.big::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:u2sh 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes u2sh{0%,55%{left:-60%}100%{left:130%}}
+
+/* ---------- header ---------- */
+html.ui2 .hud{background:rgba(27,30,69,.6);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-bottom:1px solid rgba(227,168,59,.35)}
+html.ui2 .hud::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html.ui2 .hud-in{padding-top:8px;padding-bottom:8px;flex-wrap:nowrap}
+html.ui2 .brand{display:none}
+html.ui2 .wk strong{font-family:var(--f-display);font-weight:500;font-size:15px}
+html.ui2 .wk span{color:var(--u-ondark);font-size:12px}
+html.ui2 .hud .stat span{color:var(--u-ondark);font-size:12px}
+html.ui2 .hud .stat b{font-family:"Pixelify Sans",var(--f-display);font-weight:500;font-size:16px}
+html.ui2 .hud .cashbtn b{color:var(--u-gold)}
+html.ui2 .hud .stat{min-height:44px}
+html.ui2 .iconbtn{clip-path:none;border-radius:12px;background:rgba(255,255,255,.12);box-shadow:none;width:44px;height:44px}
+
+/* ---------- End Week: one red button, stripes, shine; pulses once everything is done ---------- */
+html.ui2 .hud .endweek.ui2-ew{position:fixed;z-index:26;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(var(--u-nav) + var(--u-safe) + 8px);width:auto;min-width:0;height:56px;margin:0;padding:0 14px 0 18px;
+  display:flex;align-items:center;gap:12px;border-radius:16px;clip-path:none;color:#FFFFFF;animation:none;
+  background:var(--u-red);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px),linear-gradient(135deg,#E8334E 0%,#C8102E 60%,#A60C26 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+html.ui2 .endweek.ui2-ew .ew-t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+html.ui2 .endweek.ui2-ew .ew-t b{font-family:var(--f-display);font-weight:500;font-size:17px}
+html.ui2 .endweek.ui2-ew .ew-t small{font-size:11px;opacity:.92;margin:2px 0 0}
+html.ui2 .endweek.ui2-ew .ew-t small.en{font-family:"Pixelify Sans",monospace;font-size:10px;letter-spacing:1.5px}
+html.ui2 .endweek.ui2-ew .ew-go{width:28px;height:28px;border-radius:999px;background:#FFFFFF;display:grid;place-items:center}
+html.ui2 .endweek.ui2-ew .ew-go svg{width:12px;height:12px;fill:var(--u-red)}
+html.ui2 .endweek.ui2-ew.ready{animation:u2pu 1.6s ease-in-out infinite}
+@keyframes u2pu{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 0 4px rgba(255,255,255,.4)}}
+
+/* ---------- Kru Daeng: a small one-line guide beside End Week ---------- */
+html.ui2 .ui2-kru{position:fixed;z-index:25;left:max(14px,env(safe-area-inset-left,0px));right:190px;bottom:calc(var(--u-nav) + var(--u-safe) + 12px);height:48px;display:flex;align-items:center;gap:8px;padding:0 12px 0 4px;border:0;border-radius:999px;
+  background:rgba(31,35,64,.07);color:var(--u-ink);font:12px/1.35 var(--f-body);text-align:left;cursor:pointer}
+html.ui2 .ui2-kru img{width:40px;height:40px;border-radius:999px;object-fit:cover;object-position:50% 20%;border:2px solid #FFFFFF;flex:none;background:#F4ECDD}
+html.ui2 .ui2-kru span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.ui2 .homegrid .guide{display:none}
+html.ui2.ui2-guide .homegrid .guide{display:flex;order:-2}
+
+/* ---------- tabs: bottom bar on phones, left rail on desktop ---------- */
+html.ui2 .hud .tabs{position:fixed;z-index:24;left:0;right:0;bottom:0;max-width:none;height:calc(var(--u-nav) + var(--u-dock) + var(--u-safe));margin:0;padding:calc(var(--u-dock) + 6px) 8px calc(10px + var(--u-safe));overflow:visible;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:rgba(255,251,243,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.8);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px rgba(12,10,40,.25)}
+html.ui2 .hud .tabs button{flex-direction:column;justify-content:center;gap:3px;padding:0;border:0;border-radius:16px;color:var(--u-ink2);font-family:var(--f-display);font-weight:400;font-size:12px;white-space:nowrap;min-width:0}
+html.ui2 .hud .tabs button[aria-current="page"]{color:var(--u-red);background:rgba(200,16,46,.09);font-weight:500;border-bottom:0}
+html.ui2 .hud .tabs::before{content:"";position:absolute;left:16px;right:16px;top:var(--u-dock);height:1px;background:rgba(31,35,64,.1)}
+html.ui2 .hud .tabs button[aria-current="page"]::before{content:"";position:absolute;top:-6px;left:50%;margin-left:-12px;width:24px;height:3px;border-radius:0 0 3px 3px;background:var(--u-red)}
+html.ui2 .hud .tabs .ic,html.ui2 .hud .tabs button[aria-current="page"] svg{color:inherit;filter:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.ui2 .hud .tabs button[aria-current="page"] .ic{fill:rgba(200,16,46,.14)}
+html.ui2 .hud .tabs kbd{display:none}
+@media (hover:hover){html.ui2 .hud .tabs button:not([aria-current]):hover{background:rgba(31,35,64,.06);color:var(--u-ink)}}
+html.ui2 .hud .tabs .dot{top:6px;right:auto;left:50%;margin-left:8px;width:9px;height:9px;border-radius:999px;background:var(--u-red);border:2px solid var(--u-cream)}
+html.ui2 .shell>main{margin-bottom:calc(var(--u-nav) + var(--u-dock) + var(--u-safe) - 20px);padding:12px max(12px,env(safe-area-inset-right,0px)) 32px max(12px,env(safe-area-inset-left,0px))}
+@media (min-width:980px){
+  html.ui2{--u-nav:0px;--u-dock:0px}
+  html.ui2 .hud .tabs::before{display:none}
+  html.ui2 .shell{padding-left:96px}
+  html.ui2 .hud .tabs{top:0;bottom:0;right:auto;width:96px;height:auto;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;padding:76px 10px 16px;border-radius:0 24px 24px 0;box-shadow:6px 0 20px rgba(12,10,40,.25)}
+  html.ui2 .hud .tabs button[aria-current="page"]::before{top:50%;left:-10px;margin:-12px 0 0;width:3px;height:24px;border-radius:0 3px 3px 0}
+  html.ui2 .hud .endweek.ui2-ew{position:static;order:9;height:48px;margin-left:8px}
+  html.ui2 .hud .stats{margin-left:auto}
+  html.ui2 .ui2-kru{display:none}
+  html.ui2 .homegrid .guide{display:grid}
+  html.ui2 .shell>main{margin-bottom:0;padding-bottom:40px}
+}
+
+/* ---------- home: the camp is a framed glass card — picture on top, name bar under it, nothing covering the camp ---------- */
+html.ui2 .homegrid{gap:12px}
+html.ui2 .camp-wrap{background:transparent;box-shadow:none;padding:0;gap:12px;border-radius:0}
+html.ui2 .camp-wrap .cvbox{order:0;margin:0;padding:6px 6px 4px;border-radius:20px 20px 0 0;background:rgba(27,30,69,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);border-bottom:0}
+html.ui2 .camp-wrap .campcv{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 2px rgba(255,251,243,.9),0 0 0 3px rgba(227,168,59,.55)}
+html.ui2 .camp-wrap .campcam{border-radius:12px;background:rgba(27,30,69,.5);box-shadow:none;width:44px;height:44px;top:12px;right:12px}
+html.ui2 .camp-wrap .goal.ov{position:static;display:block;width:100%;margin:6px 0 0;background:transparent;box-shadow:none;color:var(--u-ondark);padding:0 6px;font-size:12px}
+html.ui2 .camp-wrap .camp-info{order:1;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:-10px;padding:6px 14px 10px;border-radius:0 0 20px 20px;background:rgba(27,30,69,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);border-top:1px solid rgba(255,255,255,.12)}
+html.ui2 .camp-wrap .cinfo{background:transparent;box-shadow:none;color:#FFFFFF;padding:0;min-height:32px;display:flex;gap:6px;align-items:center}
+html.ui2 .camp-wrap .cinfo small{color:var(--u-ondark);font-size:12px}
+html.ui2 .camp-wrap .cinfo b{font-family:var(--f-display);font-weight:500;font-size:14px}
+html.ui2 .camp-wrap .campact{order:2;width:auto;margin:0;border-radius:20px;padding:12px 14px;color:var(--u-ink);background:var(--u-cream);box-shadow:var(--u-card),inset 0 0 0 2px #E2C48A;font-family:var(--f-body)}
+html.ui2 .camp-wrap .campact b{font-family:var(--f-display);font-weight:500;font-size:15px}
+html.ui2 .camp-wrap .campact small{color:var(--u-ink2);font-size:12px;opacity:1}
+html.ui2 .camp-wrap .campact .ci{width:36px;height:36px;border-radius:999px;background:var(--u-gold);animation:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+html.ui2 .camp-wrap .campact:not(.done) .ci::before{content:"+";color:#FFFFFF;font:500 22px/1 var(--f-display)}
+html.ui2 .camp-wrap .campact .chev{color:var(--u-red)}
+html.ui2 .camp-wrap .campact.done{box-shadow:var(--u-card),inset 0 0 0 2px var(--u-green)}
+html.ui2 .camp-wrap .campact.done .ci{background:var(--u-green);color:#FFFFFF}
+html.ui2 .camp-wrap .petrow{order:3;margin:0}
+html.ui2 .petchip{background:var(--u-cream);border:0;border-radius:14px;color:var(--u-ink);box-shadow:var(--u-card)}
+html.ui2 .newfighter{border-radius:20px}
+html.ui2 .camp-wrap .ytchip{order:3;margin:0;border:0;border-radius:14px;padding:10px 12px;background:var(--u-cream);color:var(--u-ink);box-shadow:var(--u-card)}
+html.ui2 .camp-wrap .ytchip small,html.ui2 .camp-wrap .ytchip i{color:var(--u-ink2)}
+
+/* ---------- dialogue: half-body cast, cream box with a skewed name tag ---------- */
+html.ui2 .vbox{background:var(--u-cream);clip-path:none;border-radius:20px;box-shadow:var(--u-stk),0 12px 28px rgba(12,10,40,.35);color:var(--u-ink);padding-top:24px;
+  --fg:var(--u-ink);--muted:var(--u-ink2);--dim:var(--u-ink3)}
+html.ui2 .vbox .who{position:absolute;top:-15px;left:18px}
+html.ui2 .vbox .who b{display:inline-block;transform:skewX(-12deg);padding:2px 14px;border-radius:4px;font:500 15px/1.6 var(--f-display);color:#FFFFFF;background-color:var(--c,var(--u-pink));background-image:var(--u-stripe);box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px var(--u-ink)}
+html.ui2 .vbox:not(:has(.choices)){min-height:150px}
+html.ui2 .vbox .txt{color:var(--u-ink);font-family:var(--f-body)}
+html.ui2 .vbox .txt.nar{color:var(--u-ink2)}
+html.ui2 .vbox .nextc{color:var(--u-red)}
+html.ui2 .vskip{border-radius:12px}
+/* choices replace the box (v6 look, no hints) */
+html.ui2 .vbox:has(.choices){background:rgba(28,26,58,.55);box-shadow:0 0 0 1px rgba(255,255,255,.45);padding:14px 12px 16px}
+html.ui2 .choices{gap:14px}
+html.ui2 .choices button{border-radius:999px;min-height:54px;padding:8px 18px 8px 52px;position:relative;background:#FFFFFF;color:var(--u-ink);font:400 15px/1.35 var(--f-display);box-shadow:0 0 0 3px #FF8DB0,0 4px 0 3px #C83C6C}
+html.ui2 .choices button::before{content:"";position:absolute;left:10px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:999px;background:linear-gradient(#FF9DBC,#F2588A);box-shadow:inset 0 -3px 0 #C83C6C}
+html.ui2 .choices button:nth-child(3n+2){box-shadow:0 0 0 3px #8FB4F5,0 4px 0 3px #2C5BC2}
+html.ui2 .choices button:nth-child(3n+2)::before{background:linear-gradient(#7FA8FF,#3F78EA);box-shadow:inset 0 -3px 0 #2C5BC2}
+html.ui2 .choices button:nth-child(3n){box-shadow:0 0 0 3px #F2CE7A,0 4px 0 3px #A8740F}
+html.ui2 .choices button:nth-child(3n)::before{background:linear-gradient(#F6D27E,#E3A83B);box-shadow:inset 0 -3px 0 #A8740F}
+html.ui2 .choices button:hover{background:#FFF7FA}
+html.ui2 .choices button:active{transform:translateY(2px)}
+html.ui2 .choices .cfx{display:none}
+
+@media (prefers-reduced-motion:reduce){html.ui2 .ui2-shine::after,html.ui2 .btn.primary.big::after,html.ui2 .endweek.ui2-ew.ready{animation:none}}
+
+/* ---------- news ticker: a short strip under the header (once a week), out of the thumb zone ---------- */
+html.ui2 body.hasnews .rinnote,html.ui2 body.hasnews .rinnote+.homegrid,html.ui2 body.hasnews .homegrid:first-child,html.ui2 body.hasnews main>h1.sr+.homegrid,html.ui2 body.hasnews main>h1.sr+.rinnote{margin-top:0}
+html.ui2 .newsbar{top:calc(env(safe-area-inset-top,0px) + 68px)!important;bottom:auto;width:calc(100vw - 24px);border-radius:14px;background:rgba(27,30,69,.92);box-shadow:inset 0 0 0 1px rgba(227,168,59,.6);color:#FFFFFF}
+/* desktop: on top of the page, as wide as the camp card; the page moves down to make room (no overlap) */
+@media (min-width:980px){
+  html.ui2 .newsbar{top:var(--nb-top,76px)!important;bottom:auto;left:var(--nb-left,120px);width:var(--nb-w,640px);transform:none}
+  html.ui2 .newsbar.out{transform:translateY(-8px)}
+  html.ui2 body.hasnews main>h1.sr+.homegrid,html.ui2 body.hasnews main>h1.sr+.rinnote,html.ui2 body.hasnews .homegrid:first-child{margin-top:52px}
+}
+
+/* ---------- no backdrop-filter (old phones): solid panels instead of glass ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html.ui2 .hud{background:rgba(27,30,69,.95)}html.ui2 .hud .tabs{background:#FFFBF3}html.ui2 .ui2-kru,html.ui2 .camp-wrap .cvbox,html.ui2 .camp-wrap .camp-info{background:rgba(27,30,69,.92)}
+}
+
+/* ---------- dialogue depth: sharp middle, soft top and bottom, warm light, vignette ---------- */
+html.ui2 .vn::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(#000 0%,transparent 24%,transparent 58%,#000 82%);mask-image:linear-gradient(#000 0%,transparent 24%,transparent 58%,#000 82%)}
+html.ui2 .vn::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 80% 45% at 25% 8%,rgba(255,214,160,.35),transparent 70%);box-shadow:inset 0 0 100px rgba(20,16,50,.4)}
+html.ui2 .vn .cast{z-index:2}
+html.ui2 .vn .stand.on{filter:drop-shadow(0 12px 22px rgba(20,16,50,.45))}
 </style></head><body>
 <div id="bootsp"><img src="a/logo.webp" alt="Muay Thai Moe"><i></i><span>กำลังเปิดค่ายมวย…</span><small>เกมบริหารค่ายมวยไทยหญิง · เล่นฟรีบนเว็บ</small></div>
 <script>window.__MTM_ART=["alicia_sheet.png","alicia_special.png","baibua_sheet.png","baibua_special.png","baiyok_sheet.webp","baiyok_white_sheet.webp","baiyok_xmas_sheet.webp","baiyok_xmas_special.webp","bull1_sheet.webp","bull2_sheet.webp","bull3_sheet.webp","chaba_sheet.png","chaba_special.png","coach_daeng_sheet.webp","coach_daeng_xmas_sheet.webp","fah_loykrathong_sheet.webp","fah_loykrathong_special.webp","fah_sheet.webp","fah_special.webp","fah_xmas_sheet.webp","fah_xmas_special.webp","gang1_sheet.webp","gang1_xmas_sheet.webp","gang2_sheet.webp","gang2_xmas_sheet.webp","gang3_sheet.webp","gang3_xmas_sheet.webp","gang4_sheet.webp","gang4_xmas_sheet.webp","gang5_sheet.webp","gang5_xmas_sheet.webp","gangsilver_sheet.webp","gangsilver_xmas_sheet.webp","kati_loykrathong_sheet.webp","kati_loykrathong_special.webp","kati_sheet.webp","kati_special.webp","kati_xmas_sheet.webp","kati_xmas_special.webp","krahang_sheet.webp","krasue_sheet.webp","mabong_sheet.webp","mali_loykrathong_sheet.webp","mali_loykrathong_special.webp","mali_sheet.webp","mali_special.webp","mali_xmas_sheet.webp","mali_xmas_special.webp","morphi_sheet.webp","nl_ladda_blood_sheet.webp","nl_ladda_hood_sheet.webp","nl_ladda_sheet.webp","nl_meili_sheet.webp","nl_meili_special.webp","nl_nia_sheet.webp","nl_nia_special.webp","nl_rosa_sheet.webp","nl_rosa_special.webp","nl_varya_sheet.webp","nl_varya_special.webp","npc10_sheet.webp","npc11_sheet.webp","npc12_sheet.webp","npc13_sheet.webp","npc14_sheet.webp","npc1_sheet.webp","npc2_sheet.webp","npc3_sheet.webp","npc4_sheet.webp","npc5_sheet.webp","npc6_sheet.webp","npc7_sheet.webp","npc8_sheet.webp","npc9_sheet.webp","npc_alicia_mom.webp","npc_alicia_mom_soft.webp","npc_baibua_dad.webp","npc_baibua_dad_smile.webp","npc_baibua_mom.webp","npc_baibua_mom_soft.webp","npc_baiyok_black_angry.webp","npc_baiyok_black_angry_face.webp","npc_baiyok_black_flustered.webp","npc_baiyok_black_flustered_face.webp","npc_baiyok_black_happy.webp","npc_baiyok_black_happy_face.webp","npc_baiyok_black_sad.webp","npc_baiyok_black_sad_face.webp","npc_baiyok_casual.webp","npc_baiyok_casual_face.webp","npc_baiyok_casual_flustered.webp","npc_baiyok_casual_flustered_face.webp","npc_baiyok_casual_pout.webp","npc_baiyok_casual_pout_face.webp","npc_baiyok_casual_sad.webp","npc_baiyok_casual_sad_face.webp","npc_baiyok_train.webp","npc_baiyok_train_face.webp","npc_baiyok_white_angry.webp","npc_baiyok_white_angry_face.webp","npc_baiyok_white_cry.webp","npc_baiyok_white_cry_face.webp","npc_baiyok_white_flustered.webp","npc_baiyok_white_flustered_face.webp","npc_baiyok_white_happy.webp","npc_baiyok_white_happy_face.webp","npc_baiyok_white_sad.webp","npc_baiyok_white_sad_face.webp","npc_baiyok_white_surprised.webp","npc_baiyok_white_surprised_face.webp","npc_baiyok_xmas.webp","npc_baiyok_xmas_face.webp","npc_baiyok_xmas_fl.webp","npc_baiyok_xmas_fl_face.webp","npc_baiyok_xmas_pout.webp","npc_baiyok_xmas_pout_face.webp","npc_boris.webp","npc_caster.webp","npc_caster_shout.webp","npc_chaba_bro.webp","npc_chaba_bro_sad.webp","npc_chaba_bro_stand.webp","npc_chaba_dad.webp","npc_chaba_dad_soft.webp","npc_gala_mc.webp","npc_gala_mc_awk.webp","npc_gala_mc_hype.webp","npc_gang1_xmas.webp","npc_gang2_xmas.webp","npc_gang3_xmas.webp","npc_gang4_xmas.webp","npc_gang5_xmas.webp","npc_gang_boss.webp","npc_gang_boss_face.webp","npc_gang_goldblack.webp","npc_gang_group.webp","npc_gang_silver.webp","npc_gangsilver_xmas.webp","npc_grandma.webp","npc_hialong.webp","npc_hialong_angry.webp","npc_krerk.webp","npc_krerk_face.webp","npc_krit.webp","npc_krit_panic.webp","npc_luangpho.webp","npc_mabelle.webp","npc_mabelle_excited.webp","npc_mali_mom.webp","npc_mali_mom_laugh.webp","npc_mali_mom_tear.webp","npc_mark_guide.webp","npc_mark_guide_pain.webp","npc_mc_central.webp","npc_mc_central_hype.webp","npc_mc_isan.webp","npc_mc_isan_hype.webp","npc_mc_north.webp","npc_mc_north_f.webp","npc_mc_north_f_hype.webp","npc_mc_north_hype.webp","npc_mc_south.webp","npc_mc_south_hype.webp","npc_minnie.webp","npc_minnie_smirk.webp","npc_mint.webp","npc_mint_flustered.webp","npc_morphi.webp","npc_morphi_confident.webp","npc_morphi_scared.webp","npc_nai.webp","npc_nil.webp","npc_nil_smirk.webp","npc_pailin_dad.webp","npc_pailin_dad_soft.webp","npc_petchara_face.webp","npc_phet.webp","npc_phet_smile.webp","npc_ploy_mom.webp","npc_ploy_mom_cry.webp","npc_qhost_correct.webp","npc_qhost_excited.webp","npc_qhost_smile.webp","npc_qhost_suspense.webp","npc_qhost_wrong.webp","npc_suea.webp","npc_suea_angry.webp","npc_tabtim_dad.webp","npc_tabtim_dad_laugh.webp","npc_tabtim_mom.webp","npc_tabtim_mom_laugh.webp","npc_tani_angry.webp","npc_tani_angry_smile.webp","npc_tani_face.webp","npc_tani_neutral.webp","npc_tani_scary.webp","npc_tani_shy.webp","npc_tani_smile.webp","npc_tani_xmas.webp","npc_tani_xmas_face.webp","npc_thief.webp","npc_thief2.webp","npc_thief2_xmas.webp","npc_thief_xmas.webp","npc_tiger_boss.webp","npc_tiger_boss_cry.webp","npc_uncle_mat.webp","npc_uncle_mat_smile.webp","npc_vector_knight.webp","npc_vector_knight_face.webp","npc_vector_mesa.webp","npc_vector_mesa_face.webp","npc_vector_vega.webp","npc_vector_vega_face.webp","npc_vendor_green.webp","npc_vendor_red.webp","pailin_sheet.webp","pailin_special.webp","pailin_xmas_sheet.webp","pailin_xmas_special.webp","petchara_sheet.webp","phiphong_sheet.webp","ploy_loykrathong_sheet.webp","ploy_loykrathong_special.webp","ploy_sheet.webp","ploy_special.webp","ploy_xmas_sheet.webp","ploy_xmas_special.webp","rg_chaytrae1_sheet.webp","rg_chaytrae2_sheet.webp","rg_jinlong1_sheet.webp","rg_jinlong2_sheet.webp","rg_russian1_sheet.webp","rg_russian2_sheet.webp","rg_sasaeng1_sheet.webp","rg_sasaeng2_sheet.webp","rgp_buriram_sheet.webp","rgp_chanthaburi_sheet.webp","rgp_chiangrai_sheet.webp","rgp_chumphon_sheet.webp","rgp_khonkaen_sheet.webp","rgp_lampang_sheet.webp","rgp_lopburi_sheet.webp","rgp_nakhonsi_sheet.webp","rgp_nan_sheet.webp","rgp_phetchaburi_sheet.webp","rgp_songkhla_sheet.webp","rgp_suphan_sheet.webp","rgp_surat_sheet.webp","rgp_ubon_sheet.webp","rgp_udon_sheet.webp","rgp_uttaradit_sheet.webp","rin_loykrathong_sheet.webp","rin_loykrathong_special.webp","rin_sheet.webp","rin_special.webp","rin_xmas_sheet.webp","rin_xmas_special.webp","rooster1_sheet.webp","rooster2_sheet.webp","rooster3_sheet.webp","rooster4_sheet.webp","rooster5_sheet.webp","staff_amnat_sheet.webp","staff_bunruean_sheet.webp","staff_chaloem_sheet.webp","staff_danny_sheet.webp","staff_james_sheet.webp","staff_jan_sheet.webp","staff_kenji_sheet.webp","staff_marco_sheet.webp","staff_noina_sheet.webp","staff_nok_sheet.webp","staff_oi_sheet.webp","staff_paeng_sheet.webp","staff_pin_sheet.webp","staff_sming_sheet.webp","staff_som_sheet.webp","staff_tewan_sheet.webp","staff_tong_sheet.webp","staff_tui_sheet.webp","staff_wilai_sheet.webp","staff_wit_sheet.webp","staff_yai_sheet.webp","staff_ying_sheet.webp","tabtim_sheet.png","tabtim_special.png","tani_sheet.webp","tani_xmas_sheet.webp","thief2_sheet.webp","thief2_xmas_sheet.webp","thief_sheet.webp","thief_xmas_sheet.webp"];</script>
@@ -12437,7 +12609,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.406";
+const VERSION="1.91.407";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12719,6 +12891,7 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   const lg=document.querySelector(".flog");if(lg)lg.scrollTop=lg.scrollHeight;
   mountCanvases();if(typeof campCardMount==="function")campCardMount();if(typeof mountQSprites==="function")mountQSprites();pxBars();spotPaint();cashJuice();vnType();winJuice();
   if(typeof newsSync==="function")newsSync();
+  if(typeof ui2Decorate==="function")ui2Decorate(); /* v1.92 new look (src/ui2.js), off unless #newui */
 }
 // v1.12.1 spotlight intro: dim the screen and teach one part of it at a time
 /* v1.91.322 (Man: new players met a 9-step tour all at once) — the first-day tour is three steps; older saves only; new camps get the guided weeks in gtour.js */
@@ -25143,11 +25316,50 @@ if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.ke
   const L=[...document.querySelectorAll(".tmenu button")];if(!L.length)return;e.preventDefault();const i=L.indexOf(document.activeElement);
   const n=i<0?0:Math.max(0,Math.min(L.length-1,i+(e.key==="ArrowDown"?1:-1)));L[n].focus();});
 
+/* v1.92 UI2 (Man): the new look — rounded, cream cards over a soft HD-2D scene, hybrid buttons (stripes + white sticker ring + ink outline).
+   Hidden behind a switch: UI2_LIVE=false, so players see the old game. Open the site with #newui to try it (remembered on this device), #oldui to go back.
+   Look only: no save data, no rules. Styles live in src/ui2.css, every rule under html.ui2 */
+var UI2_LIVE=false; /* var, not const: render() runs before this file during start-up */
+var UI2=(()=>{try{if(typeof location!=="undefined"&&typeof localStorage!=="undefined"){if(/(^|#|&)newui\b/.test(location.hash))localStorage.setItem("mtm-ui2","1");if(/(^|#|&)oldui\b/.test(location.hash))localStorage.removeItem("mtm-ui2");return UI2_LIVE||localStorage.getItem("mtm-ui2")==="1";}}catch(e){}return UI2_LIVE;})();
+var UI2_ICON={
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+ train:'<path d="M12 1.5v3"/><path d="M9 7l3-2.5L15 7"/><rect x="6.5" y="7" width="11" height="14" rx="3.5"/><path d="M6.5 11.5h11M6.5 16.5h11"/>',
+ fights:'<path d="M7 11a5.5 5.5 0 0111 0v2.5a4.5 4.5 0 01-4.5 4.5h-2A4.5 4.5 0 017 13.5z"/><path d="M7 12.5c-1.7 0-2.8 1-2.8 2.3S5.3 17 7.2 17H9"/><path d="M9.5 18v3h6v-3"/><path d="M10.5 8.5c1.3-1 2.7-1 4 0"/>',
+ people:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.8 3-6 6-6 1.4 0 2.6.4 3.5 1.1"/><path d="M17.5 21s-4-2.3-4-5a2 2 0 014-.7 2 2 0 014 .7c0 2.7-4 5-4 5z"/>',
+ camp:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M3 13h18"/>'};
+if(UI2&&typeof document!=="undefined"){
+  document.documentElement.classList.add("ui2");
+  /* fonts for the new look only — players on the old look don't download them */
+  try{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600&family=Mali:wght@500;600&display=swap";document.head.appendChild(l);}catch(e){}
+  /* shorter tab names (Thai): หน้าค่าย → ค่าย, จัดการค่าย → บริหาร */
+  try{if(CUR_LANG==="th"&&typeof TABS!=="undefined"){for(const t of TABS){if(t[0]==="home")t[1]="ค่าย";if(t[0]==="camp")t[1]="บริหาร";}}}catch(e){}
+}
+function ui2KruLine(){try{if(!G)return "";if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)return "";const T=weekTodo();if(T.length)return T[0];if(coachOn()){const C=coachTips();if(C.length)return C[(UI.tipIdx||0)%C.length].t;}return pickDone();}catch(e){return "";}}
+/* after every render: swap in the new tab icons, rebuild the End Week button, add Kru Daeng's one-line guide beside it */
+function ui2Decorate(){if(!UI2||typeof document==="undefined")return;
+  const ew=document.querySelector(".hud .endweek");
+  document.documentElement.classList.toggle("ui2-hub",!!ew);
+  document.querySelectorAll(".hud .tabs button[data-v]").forEach(b=>{const k=b.dataset.v,s=b.querySelector("svg.ic");if(s&&UI2_ICON[k]&&!s.classList.contains("ui2ic"))s.outerHTML=`<svg class="ic ui2ic" viewBox="0 0 24 24" aria-hidden="true">${UI2_ICON[k]}</svg>`;});
+  if(ew&&!ew.dataset.ui2){ew.dataset.ui2="1";const sm=ew.querySelector("small"),left=sm?sm.textContent.replace(/[()]/g,"").trim():"",ready=ew.classList.contains("ready");
+    const main=CUR_LANG==="th"?"จบสัปดาห์":"End week";
+    ew.classList.add("ui2-ew","ui2-shine");ew.setAttribute("aria-label",ew.textContent.replace(/\s+/g," ").trim());
+    ew.innerHTML=`<span class="ew-t"><b>${main}</b>${ready||!left?'<small class="en">NEXT WEEK</small>':`<small>${esc(left)}</small>`}</span><span class="ew-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></span>`;}
+  let k=document.querySelector(".ui2-kru");const line=ew?ui2KruLine():"";
+  if(ew&&line){if(!k){k=document.createElement("button");k.className="ui2-kru";k.type="button";k.addEventListener("click",()=>{document.documentElement.classList.toggle("ui2-guide");if(UI.tab!=="home"){UI.tab="home";render();}});document.querySelector(".shell")?.appendChild(k);}
+    k.innerHTML=`<img src="${faceSrc("coach")}" alt=""><span>${esc(line)}</span>`;k.setAttribute("aria-label",(CUR_LANG==="th"?"ครูแดง: ":"Kru Daeng: ")+line);}
+  else if(k)k.remove();
+  ui2News();setTimeout(ui2News,300);
+}
+/* desktop news strip: line it up with the camp card (left edge and width), just under the header */
+function ui2News(){try{const nb=document.querySelector(".newsbar"),cw=document.querySelector(".camp-wrap"),hd=document.querySelector(".hud"),R=document.documentElement;if(!UI2||!nb||!cw||!hd||innerWidth<980)return;
+  const r=cw.getBoundingClientRect();R.style.setProperty("--nb-left",Math.round(r.left)+"px");R.style.setProperty("--nb-w",Math.round(r.width)+"px");R.style.setProperty("--nb-top",Math.round(hd.getBoundingClientRect().bottom+12)+"px");}catch(e){}}
+if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News());
+
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="5b1e0740d4";
+var B="6879d8638b";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
