@@ -12,7 +12,7 @@ const qrLook=id=>"casual";
 function qrLine(id,[n,f,t],bg){const s=n==="nar"?{n:"nar",t}:n==="coach"?{n:"coach",t}:{n,f:f||"happy",l:qrLook(id),t};if(bg)s.bg=bg;return s;}
 function qrSteps(id,i){const E=QR[id]&&QR[id].ev[i];if(!E)return [];const nm=casName(G,id);
   return [...E.l.map((x,k)=>qrLine(id,x,k===0?E.bg:null)),
-   {choice:E.c.map(([t,gain,rep])=>({t,then:[{inject:G2=>{qBondAdd(G2,gain);G2.casual.bondLog=(G2.casual.bondLog||[]).concat([[i,gain]]);return [];}},...rep.map(x=>qrLine(id,x)),{n:"nar",t:`♥ Bond with ${nm} +${gain}`}]}))}];}
+   {choice:E.c.map(([t,gain,rep])=>({t,then:[{inject:G2=>{qBondAdd(G2,gain);G2.casual.bondLog=(G2.casual.bondLog||[]).concat([[i,gain]]);try{window.MTM_STATS&&MTM_STATS.track("quick_route",{girl:id,moment:i+1,gain,week:G2.week});}catch(e){}return [];}},...rep.map(x=>qrLine(id,x)),{n:"nar",t:`♥ Bond with ${nm} +${gain}`}]}))}];}
 function qHeartSteps(G,title){const p=casPick(G),H=QR[p];if(!H||!qHeartOK(G))return [];
   return [{n:"nar",t:`♥ Special scene · bond with ${casName(G,p)}`},...H[title?"win":"lose"].map((x,k)=>qrLine(p,x,k===0?"camp_night":null))];}
 const qrAlive=G=>G.casual&&G.casual.fail==null&&!G.ended;

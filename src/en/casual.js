@@ -25,7 +25,10 @@ function casScale(f,target){const o=ovr(f.a);if(!o)return;const k=target/o;for(c
 /* v1.91.384: the fight engine favours fast punch/kick styles at this level (bot sims: Kati 69%, Rin 79% vs their local field, Ploy 20%, Fah 24%, Golden Tiger 43%).
    In Quick Mode every pick should start with a fair chance (~60–67%), so the clinch/elbow fighters get a head start. Story Mode is untouched. */
 const QP_START={ploy:2.7,fah:1.5,prod_B:2,pailin:2.25};
-function casualSetup(G,pick){casEnsure(G);const rng=mulberry32((G.seed^0x5bd1e995)>>>0),me=G.F[pick],div=me.div,others=CASUAL_IDS.filter(id=>id!==pick);
+/* v1.91.401: active play time of a Quick run — counts only while the page is visible and the player touched it in the last 90 s */
+let qLastIn=Date.now();if(typeof document!=="undefined"){["pointerdown","keydown"].forEach(t=>document.addEventListener(t,()=>{qLastIn=Date.now();},{passive:true,capture:true}));
+  setInterval(()=>{try{if(typeof G!=="undefined"&&G&&G.casual&&!G.ended&&document.visibilityState==="visible"&&Date.now()-qLastIn<90000)G.casual.ms=(G.casual.ms||0)+15000;}catch(e){}},15000);}
+function casualSetup(G,pick){try{window.MTM_STATS&&MTM_STATS.track("quick_start",{girl:pick});}catch(e){}casEnsure(G);const rng=mulberry32((G.seed^0x5bd1e995)>>>0),me=G.F[pick],div=me.div,others=CASUAL_IDS.filter(id=>id!==pick);
   for(let i=others.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[others[i],others[j]]=[others[j],others[i]];}
   const same=others.slice(0,2),away=others.slice(2),C=QP_CAMP[pick]||QP_CAMP.kati;
   /* the one you train starts where Kati starts: level 1, the same strength, her own style */

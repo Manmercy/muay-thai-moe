@@ -152,7 +152,9 @@ const qTitlesOf=H=>QTITLES.filter(x=>x.ok(H)).map(x=>x.id);
 function qHallAdd(G,res,w,l){if(G.casual.hall)return G.casual.hall;const p=casPick(G),f=G.F[p],H=qHall(),before=qTitlesOf(H);
   const sc=qRunScore(G,res,w,l),g=qGradeOf(sc),top=["punch","kick","knee","elbow","clinch"].sort((x,y)=>(f.a[y]||0)-(f.a[x]||0))[0];
   const rng=mulberry32((G.seed^0x2c1b3c6d)>>>0),st=Math.max(1,Math.min(3,QSTARS[g]-(rng()<.35?1:0)+(g==="B"&&rng()<.25?1:0)));
-  const rec={id:Date.now().toString(36)+Math.floor(rng()*1e4).toString(36),p,camp:G.casual.camp,res,g,sc,w,l,o:Math.round(ovr(f.a)*10)/10,top,st,at:Date.now(),m:(G.casual.mentors||[]).map(m=>m.p)};
+  const hv=typeof qHeartOK==="function"&&qHeartOK(G)?(res==="champion"||res==="final"?"win":"lose"):"";
+  const rec={id:Date.now().toString(36)+Math.floor(rng()*1e4).toString(36),p,camp:G.casual.camp,res,g,sc,w,l,o:Math.round(ovr(f.a)*10)/10,top,st,at:Date.now(),m:(G.casual.mentors||[]).map(m=>m.p),hv,bd:typeof qBond==="function"?qBond(G):0,ms:Math.round(G.casual.ms||0),wk:G.week}; /* v1.91.401: heart scene seen, bond, active play time, last week */
+  try{window.MTM_STATS&&MTM_STATS.track("quick_end",{girl:p,result:res,grade:g,wins:w,losses:l,heart:hv||"none",bond:rec.bd,minutes:Math.round(rec.ms/60000),end_week:G.week,mentors:rec.m.length,choices:(G.casual.bondLog||[]).map(x=>x[1]).join(",")});}catch(e){}
   H.push(rec);qHallSave(H);const now=qTitlesOf(H),fresh=now.filter(x=>!before.includes(x));
   G.casual.hall={rec,fresh};try{save();}catch(e){}return G.casual.hall;}
 
@@ -185,17 +187,87 @@ function qmentorHTML(){const m=UI.modal,H=qHall().slice().reverse(),sel=UI.qMent
    <div class="qm-foot"><button class="btn" data-act="qmgo" data-v="0">No mentor</button><button class="btn primary" data-act="qmgo" data-v="1">Train ${esc(qpName(pick))}${sel.length?` (${sel.length})`:""} ▸</button></div></div>`;}
 const QRES_T={champion:"Champion",final:"Runner-up",semi:"Semi-final",growth:"Out before the district round",missed:"Missed a goal"};
 
+
+/* ---- v1.91.401 (Man): the player's own Quick Mode numbers — heart scenes, results per girl, time per run; backup to a file ---- */
+const qMin=ms=>{const m=Math.max(1,Math.round(ms/60000));return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;};
+const qHeartsOf=(H,id)=>[...new Set(H.filter(r=>r.p===id&&r.hv).map(r=>r.hv))];
+function qStatsHTML(H){if(!H.length)return "";const timed=H.filter(r=>r.ms>60000),avg=timed.length?timed.reduce((a,r)=>a+r.ms,0)/timed.length:0,best=timed.length?Math.min(...timed.map(r=>r.ms)):0;
+  const hearts=CASUAL_IDS.reduce((a,id)=>a+qHeartsOf(H,id).length,0),cnt=k=>H.filter(r=>r.res===k).length;
+  const rows=CASUAL_IDS.map(id=>{const R=H.filter(r=>r.p===id);if(!R.length)return "";const c=k=>R.filter(r=>r.res===k).length,hv=qHeartsOf(H,id),bd=Math.max(0,...R.map(r=>r.bd||0));
+    return `<tr><th>${esc(qpName(id))}</th><td>${R.length}</td><td>${c("champion")}</td><td>${c("final")}</td><td>${c("semi")+c("growth")}</td><td>${c("missed")}</td><td class="qst-h"><i class="qhv ${hv.includes("win")?"on":""}" title="Heart scene: victory">♥</i><i class="qhv ${hv.includes("lose")?"on":""}" title="Heart scene: promise for next year">♥</i><small title="Best bond">${bd||""}</small></td></tr>`;}).join("");
+  return `<h3>Your stats</h3>
+   <div class="qst-wrap"><table class="qst"><thead><tr><th></th><th>Runs</th><th>Champ</th><th>2nd</th><th>Out</th><th>Missed</th><th>Hearts</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p class="meta">Two hearts per girl: one from a champion or runner-up run, one from a run that fell short. Answer close to her heart almost every time.</p>`;}
+function qHallExport(){const data=JSON.stringify({kind:"mtm-quick-stats",v:1,at:Date.now(),hall:qHall()});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=`muaythaimoe-quick-stats-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function qHallImport(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||d.kind!=="mtm-quick-stats"||!Array.isArray(d.hall))throw 0;
+  const H=qHall(),ids=new Set(H.map(x=>x.id));let n=0;for(const x of d.hall)if(x&&x.id&&x.p&&!ids.has(x.id)){H.push(x);n++;}H.sort((a,b)=>(a.at||0)-(b.at||0));qHallSave(H);toast(n?`Imported ${n} runs`:"No new runs in this file");render();}catch(e){toast("This isn't a Quick Mode stats file");}};r.readAsText(file);}
+if(typeof document!=="undefined")document.addEventListener("change",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.act==="qhimp"&&el.files&&el.files[0]){qHallImport(el.files[0]);el.value="";}});
+
+
+/* ---- v1.91.402 (Man: "make the stats colorful, something people want to share"): the manager card.
+   A Thai fight-poster look — red sunburst, yellow band, stamped numbers, the girl you trained most — drawn on one 1080×1350 canvas,
+   so the card on screen and the shared image are the same picture. ---- */
+const QC_GC={S:"#e6a817",A:"#c8402c",B:"#b83f76",C:"#2a7d4a",D:"#2f6fb8",E:"#6758c4",G:"#7a7488"};
+const qcImgs={};const qcImg=src=>qcImgs[src]||(qcImgs[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;}));
+const qcPort=id=>`${ASSET}${id==="prod_B"?"npc_baiyok":id}_casual.webp`;
+function qcFav(H){const n={};for(const r of H)n[r.p]=(n[r.p]||0)+1;return Object.keys(n).sort((a,b)=>n[b]-n[a]||0)[0]||"kati";}
+function qcHeart(x,cx,cy,s,fill,line){x.save();x.translate(cx,cy);x.scale(s/32,s/32);x.beginPath();x.moveTo(0,10);x.bezierCurveTo(-16,-2,-14,-16,-6,-16);x.bezierCurveTo(-2,-16,0,-12,0,-9);x.bezierCurveTo(0,-12,2,-16,6,-16);x.bezierCurveTo(14,-16,16,-2,0,10);x.closePath();
+  if(fill){x.fillStyle=fill;x.fill();}x.lineWidth=3;x.strokeStyle=line;x.stroke();x.restore();}
+function qcFit(x,t,max,size,w){let s=size;do{x.font=`${w||800} ${s}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;s-=2;}while(x.measureText(t).width>max&&s>14);}
+async function qcDraw(cv){const H=qHall();if(!H.length)return;const x=cv.getContext("2d"),W=1080,Hh=1350,fav=qcFav(H),R=H.filter(r=>r.p===fav);
+  try{await Promise.all([document.fonts.load('800 80px "Chakra Petch"'),document.fonts.load('600 30px "IBM Plex Sans Thai"')]);}catch(e){}
+  const [port,logo,...faces]=await Promise.all([qcImg(qcPort(fav)),qcImg(ASSET+"logo.webp"),...CASUAL_IDS.map(id=>qcImg(faceSrc(id,"happy")))]);
+  const INK="#1b1530",RED="#d7263d",YEL="#ffd23f",PAPER="#fff4d6",PINK="#ff5fa2";
+  x.clearRect(0,0,W,Hh);x.fillStyle=RED;x.fillRect(0,0,W,Hh);
+  x.save();x.translate(330,700);for(let i=0;i<28;i++){x.rotate(Math.PI*2/28);if(i%2)continue;x.beginPath();x.moveTo(0,0);x.lineTo(1400,-90);x.lineTo(1400,90);x.closePath();x.fillStyle="#bf1d32";x.fill();}x.restore();
+  x.fillStyle=YEL;x.beginPath();x.moveTo(600,150);x.lineTo(W,120);x.lineTo(W,960);x.lineTo(640,1000);x.closePath();x.fill();
+  x.fillStyle="rgba(27,21,48,.16)";for(let yy=160;yy<990;yy+=22)for(let xx=620+((yy/22)%2)*11;xx<W;xx+=22){const r=Math.max(0,(xx-620)/460*5);if(r>.4){x.beginPath();x.arc(xx,yy,r,0,7);x.fill();}}
+  if(port){const sc=Math.max(700/port.width,1040/port.height),w=port.width*sc,h=port.height*sc;x.drawImage(port,320-w/2,140,w,h);}
+  x.fillStyle=INK;x.fillRect(0,0,W,124);if(logo){const lh=88,lw=logo.width*lh/logo.height;x.drawImage(logo,32,18,lw,lh);}
+  x.fillStyle=YEL;x.textAlign="right";qcFit(x,"Manager card",560,44);x.fillText("Manager card",1044,62);x.fillStyle="#fff";x.font='600 28px "IBM Plex Sans Thai",sans-serif';x.fillText("Quick Mode",1044,100);
+  const champ=H.filter(r=>r.res==="champion").length,hearts=CASUAL_IDS.reduce((a,id)=>a+qHeartsOf(H,id).length,0),timed=H.filter(r=>r.ms>60000),fast=timed.length?Math.min(...timed.map(r=>r.ms)):0;
+  const ST=[[String(H.length),"Runs"],[String(champ),"Championship Belts"],[`${hearts}/${CASUAL_IDS.length*2}`,"Heart scenes"],[fast?qMin(fast):"–","Fastest run"]];
+  ST.forEach(([v,l],i)=>{const bx=672,by=176+i*190,rot=(i%2?1.6:-1.6)*Math.PI/180;x.save();x.translate(bx+180,by+80);x.rotate(rot);
+    x.fillStyle=INK;x.fillRect(-180+8,-80+8,360,160);x.fillStyle=PAPER;x.fillRect(-180,-80,360,160);x.lineWidth=6;x.strokeStyle=INK;x.strokeRect(-180,-80,360,160);
+    x.fillStyle=i===1?RED:INK;x.textAlign="center";qcFit(x,v,320,v.length>5?64:88);x.fillText(v,0,18);x.fillStyle=INK;x.font='600 28px "IBM Plex Sans Thai",sans-serif';x.fillText(l,0,62);x.restore();});
+  x.save();x.translate(40,930);x.rotate(-3*Math.PI/180);x.fillStyle=INK;x.fillRect(0,0,600,118);x.fillStyle=YEL;x.fillRect(0,0,14,118);
+  x.textAlign="left";x.fillStyle="#fff";qcFit(x,qpName(fav),540,64);x.fillText(qpName(fav),38,64);
+  const best=R.slice().sort((a,b)=>QG_CUT.findIndex(q=>q[0]===a.g)-QG_CUT.findIndex(q=>q[0]===b.g))[0];
+  x.fillStyle=YEL;x.font='600 28px "IBM Plex Sans Thai",sans-serif';x.fillText(`Most-trained partner: ${R.length} runs, best grade ${best?best.g:"-"}`,38,100);x.restore();
+  x.fillStyle=INK;x.fillRect(0,1066,W,284);
+  CASUAL_IDS.forEach((id,i)=>{const cx=96+i*148,cy=1146,r=56,mine=H.filter(q=>q.p===id),hv=qHeartsOf(H,id),ch=mine.some(q=>q.res==="champion"),img=faces[i];
+    x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle="#2a2340";x.fill();x.clip();if(img){if(!mine.length)x.filter="grayscale(1) brightness(.35)";x.drawImage(img,cx-r,cy-r,r*2,r*2);x.filter="none";}x.restore();
+    x.lineWidth=6;x.strokeStyle=ch?YEL:mine.length?(QP_COL[id]||"#fff"):"#3a3354";x.beginPath();x.arc(cx,cy,r+2,0,7);x.stroke();
+    if(ch){x.fillStyle=YEL;x.beginPath();x.arc(cx+r-6,cy-r+8,16,0,7);x.fill();x.fillStyle=INK;x.font='800 20px "Chakra Petch",sans-serif';x.textAlign="center";x.fillText("1",cx+r-6,cy-r+15);}
+    qcHeart(x,cx-18,cy+r+30,30,hv.includes("win")?PINK:null,hv.includes("win")?PINK:"#4a4366");qcHeart(x,cx+18,cy+r+30,30,hv.includes("lose")?PINK:null,hv.includes("lose")?PINK:"#4a4366");});
+  const n={};H.forEach(r=>n[r.g]=(n[r.g]||0)+1);let gx=40;const gw=1000,gy=1272;
+  QG_CUT.forEach(([g])=>{if(!n[g])return;const w=gw*n[g]/H.length;x.fillStyle=QC_GC[g];x.fillRect(gx,gy,w-4,34);if(w>40){x.fillStyle="#fff";x.font='800 24px "Chakra Petch",sans-serif';x.textAlign="center";x.fillText(`${g}×${n[g]}`,gx+w/2,gy+26);}gx+=w;});
+  x.textAlign="left";x.fillStyle="#b9b2d0";x.font='500 24px "IBM Plex Sans Thai",sans-serif';x.fillText("Grades of every run",40,1336);x.textAlign="right";x.fillText("manmercy.github.io/muay-thai-moe",1040,1336);
+  cv.dataset.painted="1";}
+function qCardHTML(H){if(!H.length)return `<div class="qcard-empty"><b>Manager card</b><span>Finish one run and your card shows up here</span></div>`;
+  const champ=H.filter(r=>r.res==="champion").length,hearts=CASUAL_IDS.reduce((a,id)=>a+qHeartsOf(H,id).length,0);
+  return `<figure class="qcard"><canvas width="1080" height="1350" data-qcard="1" role="img" aria-label="Manager card: trained ${H.length} runs, champion ${champ} times, heart scenes ${hearts} of ${CASUAL_IDS.length*2}"></canvas>
+   <button class="btn primary qcard-share" data-act="qshare">Share this card</button></figure>`;}
+async function qShare(){const cv=document.querySelector("canvas[data-qcard]");if(!cv)return;if(!cv.dataset.painted)await qcDraw(cv);
+  const blob=await new Promise(r=>{try{cv.toBlob(r,"image/png");}catch(e){r(null);}});if(!blob){toast("This browser can't save the image");return;}
+  const file=new File([blob],"muaythaimoe-manager-card.png",{type:"image/png"});try{window.MTM_STATS&&MTM_STATS.track("quick_share",{runs:qHall().length});}catch(e){}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe",text:"My Quick Mode manager card"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);toast("Card image saved");}
+{const _rq=render;render=function(){const out=_rq.apply(this,arguments);try{const cv=document.querySelector("canvas[data-qcard]:not([data-painted])");if(cv){cv.dataset.painted="0";qcDraw(cv);}}catch(e){}return out;};}
+
 /* ---- the Quick Mode hall ---- */
 function qhallHTML(){const H=qHall(),T=qTitlesOf(H),byP={};for(const r of H){const b=byP[r.p]=byP[r.p]||{n:0,best:null,champ:0};b.n++;if(r.res==="champion")b.champ++;if(!b.best||QG_CUT.findIndex(x=>x[0]===r.g)<QG_CUT.findIndex(x=>x[0]===b.best))b.best=r.g;}
   const all7=new Set(H.filter(r=>r.res==="champion").map(r=>r.p)).size>=7;
-  return `<div class="qhl"><h2>Quick Mode Hall of Fame</h2>
-   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<${b&&b.champ?`button data-act="qcg" data-v="${id}" aria-label="See her parade picture"`:"div"} class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} runs · best ${b.best}`:"Not trained yet"}</small>${b&&b.champ?`<i class="qhl-belt" title="Champion ${b.champ} times">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</${b&&b.champ?"button":"div"}>`;}).join("")}</div>
-   <p class="meta">Tap a face with a trophy to see her parade picture</p>
+  return `<div class="qhl"><h2>Quick Mode Hall of Fame</h2>${qCardHTML(H)}
+   <div class="qhl-girls">${CASUAL_IDS.map(id=>{const b=byP[id],lk=quLocked(id);return `<${b&&b.champ?`button data-act="qcg" data-v="${id}" aria-label="See her parade picture"`:"div"} class="qhl-g ${b&&b.champ?"champ":""}"><img src="${faceSrc(id,"happy")}" alt="" class="${lk?"lk":""}"><b>${lk?"???":esc(qpName(id))}</b><small>${b?`${b.n} runs · best ${b.best}${qHeartsOf(H,id).length?` · ♥${qHeartsOf(H,id).length}/2`:""}`:"Not trained yet"}</small>${b&&b.champ?`<i class="qhl-belt" title="Champion ${b.champ} times">🏆${b.champ>1?"×"+b.champ:""}</i>`:""}</${b&&b.champ?"button":"div"}>`;}).join("")}</div>
+   <p class="meta">Tap a portrait with a trophy to see the championship art</p>
+   ${qStatsHTML(H)}
    <h3>Titles ${T.length}/${QTITLES.length}</h3>
    <div class="qhl-titles">${QTITLES.map(x=>`<div class="qhl-t ${T.includes(x.id)?"on":""}"><b>${T.includes(x.id)?"🏅 ":"🔒 "}${x.t}</b><small>${x.d}</small></div>`).join("")}</div>
    ${all7?`<button class="btn gold qhl-sp" data-act="qall7">✨ Special scene: Seven Belts ▸</button>`:`<p class="meta">Win the title with all 7 fighters to open a special scene</p>`}
    <h3>Past runs (${H.length})</h3>
-   ${H.length?`<div class="qhl-runs">${H.slice().reverse().slice(0,30).map(r=>`<div class="qhl-r"><img src="${faceSrc(r.p,"happy")}" alt=""><span><b>${esc(qpName(r.p))}</b><small>${esc(r.camp||"")} · won ${r.w} lost ${r.l}</small></span><span class="pill ${r.res==="champion"?"gold":""}">${QRES_T[r.res]||""}</span><b class="qp-g g-${r.g}">${r.g}</b></div>`).join("")}</div>`:`<p class="meta">No finished runs yet</p>`}
+   ${H.length?`<div class="qhl-runs">${H.slice().reverse().slice(0,30).map(r=>`<div class="qhl-r"><img src="${faceSrc(r.p,"happy")}" alt=""><span><b>${esc(qpName(r.p))}</b><small>${esc(r.camp||"")} · won ${r.w} lost ${r.l}${r.ms?` · ${qMin(r.ms)}`:""}${r.hv?" · ♥":""}</small></span><span class="pill ${r.res==="champion"?"gold":""}">${QRES_T[r.res]||""}</span><b class="qp-g g-${r.g}">${r.g}</b></div>`).join("")}</div>`:`<p class="meta">No finished runs yet</p>`}
+   <div class="qhl-io"><button class="btn sm" data-act="qhexp">Back up stats to a file</button><label class="btn sm">Import stats<input type="file" accept=".json,application/json" data-act="qhimp" hidden></label></div>
    <div class="mfoot"><button class="btn" data-act="qhallback">Back</button></div></div>`;}
 function qAll7Steps(){return [
  {n:"nar",bg:"fair_fest",t:"The year-end temple fair. A banner over the ring in the temple grounds reads “Seven Belts, Seven Camps”. Kru Daeng stands in front of the ring, arms folded."},
@@ -215,6 +287,8 @@ if(typeof ACT!=="undefined"){const _go=ACT.casualgo;Object.assign(ACT,{
  qmtog:d=>{const s=UI.qMentorSel=UI.qMentorSel||[];const i=s.indexOf(d.v);if(i>=0)s.splice(i,1);else{if(s.length>=2)s.shift();s.push(d.v);}try{AU.sfx("choose");}catch(e){}render();},
  qmgo:d=>{const pick=UI.modal&&UI.modal.pick;if(!pick)return;if(d.v!=="1")UI.qMentorSel=[];const sel=UI.qMentorSel;ACT.casualgo({v:pick,mOk:1});},
  qhall:()=>{UI.modal={type:"qhall"};render();},
+ qhexp:()=>qHallExport(),
+ qshare:()=>{qShare();},
  qhallback:()=>{UI.modal={type:"casual"};render();},
  qcg:d=>{UI.modal={type:"qcg",id:d.v};render();},
  qall7:()=>{const tmp=!G;if(tmp){G=newGame({seed:7});G.__tmp=1;}UI.modal=null;UI.title=null;try{AU.startMusic("parade");}catch(e){}playScene(qAll7Steps(),()=>{try{AU.startMusic("title");}catch(e){}if(G&&G.__tmp)G=null;UI.title="menu";UI.modal={type:"qhall"};render();},{bg:"fair_fest",look:"casual",parade:true});}});}
