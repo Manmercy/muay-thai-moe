@@ -190,7 +190,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    ${typeof qGoalsHTML==="function"?qGoalsHTML(G):""}
    <div class="qh-main">
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
-    <div class="qh-stage" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
+    <div class="qh-stage"><div class="qh-scene" style="background-image:url(${pxBg(qcBg(G))})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
      <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`Recovering · ${f.injury} weeks`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div>${qDrillBtn(f)}</div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
@@ -219,9 +219,9 @@ const QGOALS=[
 function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return QGOALS.map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
 function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
-function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed);
-  return `<div class="qg" role="list" aria-label="This year's goals">${S.map(g=>{const st=g.failed?"fail":g.done?"done":g===cur?"now":"";const left=g.wk-G.week;
-    return `<div class="qg-i ${st}" role="listitem"><small>Week ${g.wk}</small><b>${g.done?"✓ ":g.failed?"✕ ":""}${g.t}</b>${g===cur?`<em>${left>0?`${left} weeks`:"This week!"}</em>`:""}</div>`;}).join("")}</div>`;}
+function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed); /* v1.91.398 (usability: hub too dense): one line for the goal that matters now, the year as four dots */
+  const left=cur?cur.wk-G.week:0,lab=g=>g.failed?"✕":g.done?"✓":g.wk;
+  return `<div class="qg2">${cur?`<div class="qg2-now"><small>Goal · week ${cur.wk} · <em>${left>0?`${left} weeks`:"This week!"}</em></small><b>${cur.t}</b></div>`:""}<ol class="qg2-road" aria-label="This year's goals">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="Week ${g.wk}: ${g.t}"><i>${lab(g)}</i><span class="sr">Week ${g.wk}: ${g.t}${g.done?" (passed)":g.failed?" (missed)":""}</span></li>`).join("")}</ol></div>`;}
 
 /* ---- v1.91.368 (Man): legacy, Umamusume-style. Every finished run leaves a "memory" of the fighter's best weapon;
    the next run starts with all memories so far (each stat capped at +2). Kept on this device, apart from the saves. ---- */

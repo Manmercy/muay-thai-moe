@@ -4193,3 +4193,29 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qh-drill.ph{visibility:hidden}
 .qh-stage .qh-pre{min-height:58px;align-content:center}
 .qh-stage .qh-pre{height:62px;min-height:0;overflow:hidden}.qh-drill{height:36px;min-height:0;box-sizing:border-box;display:inline-flex;align-items:center}@media (pointer:coarse){.qh-drill{height:40px}}
+/* v1.91.398 (Man: "she floats in mid-air"): the picture is its own box and she stands on its floor; status and drill sit on a dark strip under the picture, never over it */
+.qh-stage{display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-items:stretch;justify-items:stretch;row-gap:6px;padding:0 0 8px;background:#1b1530}
+.qh-scene{position:relative;min-height:0;background:center bottom/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding-top:40px}
+.qh-scene::after{content:"";position:absolute;left:50%;bottom:6px;width:46%;height:10px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.35);z-index:0}
+.qh-scene canvas{position:relative;z-index:1;display:block;width:auto;height:100%;max-height:100%;max-width:100%;min-height:0;object-fit:contain;object-position:center bottom;margin:0 0 4px}
+.qh-stage .qh-pre{justify-self:center;margin:0 8px;background:transparent;border:0;padding:2px 6px}
+.qh-stage .qh-drill{justify-self:center}
+.qh-stage .qh-tag{z-index:2}
+.qh-scene{image-rendering:pixelated;image-rendering:crisp-edges}
+/* v1.91.398 goals: current goal + four dots on one line */
+.qg2{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.035);min-width:0}
+.qg2-now{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:baseline}
+.qg2-now small{grid-column:1/-1;font-size:11px;color:var(--muted,#b9b2d0)}
+.qg2-now b{font-size:14px;line-height:1.3;min-width:0}
+.qg2-now em{font-style:normal;font-size:12px;color:#ffd34a;white-space:nowrap}
+.qg2-road{display:flex;align-items:center;list-style:none;margin:0;padding:0;flex:0 0 auto}
+.qg2-road li{display:flex;align-items:center}
+.qg2-road li+li::before{content:"";width:8px;height:2px;background:var(--line)}
+.qg2-road i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-size:10px;font-weight:700;background:#141020;box-shadow:inset 0 0 0 2px var(--line);color:var(--muted,#b9b2d0)}
+.qg2-road li.now i{box-shadow:inset 0 0 0 2px #ffd34a;color:#ffd34a}
+.qg2-road li.done i{background:#2a7d4a;box-shadow:none;color:#fff}
+.qg2-road li.fail i{background:#8a1e2e;box-shadow:none;color:#fff}
+.qg2-road .sr,.qg2 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.qg2-now{display:grid;grid-template-columns:minmax(0,1fr)}.qg2-now em{font-size:11px}
+.qh-stage>.qh-scene{justify-self:stretch;align-self:stretch;width:100%}
+.qh-stage{grid-template-columns:minmax(0,1fr);justify-content:stretch}

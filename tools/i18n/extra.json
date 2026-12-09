@@ -36967,5 +36967,11 @@
  " ครั้ง ยิ่งตรงจังหวะ โบนัสการฝึกยิ่งสูง</p>": " times. The closer to the beat, the bigger the training bonus.</p>",
  "</h2><p class=\"meta\">กดตอนเข็มอยู่ในช่องทอง ": "</h2><p class=\"meta\">Tap when the needle is in the gold zone, ",
  "<button class=\"qh-drill\" data-act=\"qdrill\">🥊 ซ้อมจังหวะ ลุ้นโบนัส</button>": "<button class=\"qh-drill\" data-act=\"qdrill\">🥊 Timing drill for a bonus</button>",
- "<span class=\"qh-drill done\">โบนัสซ้อม +": "<span class=\"qh-drill done\">Drill bonus +"
+ "<span class=\"qh-drill done\">โบนัสซ้อม +": "<span class=\"qh-drill done\">Drill bonus +",
+ " (ไม่ผ่าน)": " (missed)",
+ " (ผ่าน)": " (passed)",
+ "</i><span class=\"sr\">สัปดาห์ ": "</i><span class=\"sr\">Week ",
+ "\" title=\"สัปดาห์ ": "\" title=\"Week ",
+ "<ol class=\"qg2-road\" aria-label=\"เป้าหมายปีนี้\">": "<ol class=\"qg2-road\" aria-label=\"This year's goals\">",
+ "<div class=\"qg2-now\"><small>เป้าหมาย · สัปดาห์ ": "<div class=\"qg2-now\"><small>Goal · week "
 }
