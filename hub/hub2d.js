@@ -37,7 +37,7 @@ function todo() {
 /* SCALE: one rule for everything — an adult stands ~36 art px (frame 64), a child ~25 (frame 44); a door ~42, a one-storey
    hut ~110 tall, the gym (raised, two roofs) ~185, the ring 170 wide. Small props are sized to that. On phones the camera
    sits closer (≈300 of the 390 columns show), so the edges of some buildings run off screen on purpose. */
-const W = 390, CAMP_TOP = 380, WATER = 1549, H = 1874;
+const W = 390, CAMP_TOP = 380, WATER = 1549, H = 2300;
 const VIS_L = 48, VIS_R = 342;                   // the part of the column a phone always sees — labels live at these edges
 const TREES = { // the tree kit: trunk + canopy (sizes and offsets from Codex's manifest, art px)
   big:  { t: 'tree_trunk', c: 'tree_canopy', tw: 90, th: 111, cw: 230, ch: 77, cx: -70, cy: -54 },
@@ -46,7 +46,7 @@ const TREES = { // the tree kit: trunk + canopy (sizes and offsets from Codex's 
   frangi: { t: 'tree4_trunk', c: 'tree4_canopy', tw: 50, th: 70, cw: 110, ch: 80, cx: -33, cy: -39 },
   palm: { t: 'palm_trunk', c: 'palm_crown', tw: 30, th: 150, cw: 110, ch: 70, cx: -28, cy: -43 },
 };
-let HERO_HI = null, RINGROPES = null, RINGBUSY = false, SPK = {};
+let TREE_EL = [], HERO_HI = null, RINGROPES = null, RINGBUSY = false, SPK = {};
 let P = [], SPOTS = [], LAMPS = [], OPEN_AT = [], LAMPS_X = [];
 const CARS = { songthaew: 'รถสองแถว', minibus: 'รถตู้', tourbus: 'รถบัสค่าย', limo: 'ลีมูซีน', goldvan: 'รถตู้สีทอง', rotdaeng: 'รถแดงเชียงใหม่', pinkvan: 'รถตู้ชมพูพาสเทล', bluevan: 'รถตู้น้ำเงินทะเล', tuktuk: 'รถตุ๊กตุ๊กส้ม', yellowthaew: 'รถสองแถวเหลือง', citycar: 'รถเก๋ง E20', pickup: 'กระบะแคปดีเซล', vipvan: 'รถตู้ดีเซลวีไอพี', evsuv: 'รถยนต์ไฟฟ้า SUV', evvan: 'รถตู้ไฟฟ้า' };
 const FULL = new URLSearchParams(location.search).get('full') !== '0';
@@ -95,7 +95,7 @@ function plan() {
     ['ground_bank', 0, 1512, 390, 56, 'pier'],
     ['banana_shrine', 226, 1382, 130, 146, 'camp'],
     ['cafe', 40, 1372, 170, 163, 'camp'],
-    ['boat', 70, 1630, 140, 39, 'water'], ['boat', 214, 1716, 120, 33, 'water'],
+    ['boat', 70, 1630, 140, 39, 'water'], ['boat', 214, 1716, 120, 33, 'water'], ['boat', 120, 1960, 150, 42, 'water'], ['boat', 250, 2140, 110, 30, 'water'],
   ];
   // trees and plants: [kind, x of the trunk's foot, y of the ground]  (the canopy sways, leaves fall)
   P.ringBox = RB;
@@ -153,6 +153,20 @@ const layers = {};
 ['sky', 'hill', 'ground', 'wet', 'camp', 'canopy', 'bank', 'night', 'water', 'pier', 'grade', 'lit', 'fx', 'front', 'tags'].forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
 const imgs = {};
 function place(f, x, y, w, h, L, cls) { const i = new Image(); i.src = ART + f + '.webp'; i.alt = ''; i.decoding = 'async'; i.className = 'pc pc-' + f + (cls ? ' ' + cls : ''); Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); layers[L].appendChild(i); return i; }
+const PETAL = { big: ['#6f9a3a', 2, 'leaf'], mango: ['#5e8f33', 2, 'leaf'], gold: ['#f6cf3a', 6, 'petal'], frangi: ['#fff6e6', 5, 'petal'], palm: [null, 0] };
+function petals(t, kind) { // a few soft pieces drifting down from the canopy only, smooth, no sprite steps
+  layers.fx.querySelectorAll(`.ptl[data-t="${t.n}"]`).forEach(e => e.remove());
+  const K0 = kind || t.k, T = TREES[K0] || TREES.big, [col, num, shape] = PETAL[K0] || PETAL.big; if (!col) return;
+  const cx = t.x - T.tw / 2 + T.cx, cy = t.gy - T.th + T.cy;
+  for (let i = 0; i < num; i++) { const e = document.createElement('i'); e.className = 'ptl day ' + shape; e.dataset.t = t.n;
+    Object.assign(e.style, { left: (cx + 12 + Math.random() * (T.cw - 24)) + 'px', top: (cy + T.ch * .45) + 'px', background: col, '--fall': (T.ch * .9 + 40) + 'px', '--sway': (8 + Math.random() * 12) * (Math.random() < .5 ? -1 : 1) + 'px', animationDuration: (6 + Math.random() * 4) + 's', animationDelay: -(Math.random() * 9) + 's' });
+    layers.fx.appendChild(e); }
+}
+function motes() { // by day: dust in the sun near the yard; by night: fireflies by the trees and the water
+  const add = (cls, x, y, n, sp) => { for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = cls; Object.assign(e.style, { left: (x + Math.random() * sp) + 'px', top: (y + Math.random() * 90) + 'px', animationDuration: (5 + Math.random() * 5) + 's', animationDelay: -(Math.random() * 8) + 's' }); layers.lit.appendChild(e); } };
+  add('mote day', 110, 600, 10, 180); add('mote day', 40, 1140, 6, 280);
+  add('ffly nite', 260, 420, 6, 120); add('ffly nite', 0, 860, 6, 140); add('ffly nite', 300, 1040, 5, 80); add('ffly nite', 20, 1420, 6, 350);
+}
 function buildScene() {
   plan();
   P.forEach(([f, x, y, w, h, L], n) => {
@@ -163,8 +177,10 @@ function buildScene() {
   P.trees.forEach(([k, x, gy], n) => { const T = TREES[k]; const tx = x - T.tw / 2, ty = gy - T.th;
     const layer = gy < 700 ? 'camp' : 'camp';
     place(T.t, tx, ty, T.tw, T.th, layer); const c = place(T.c, tx + T.cx, ty + T.cy, T.cw, T.ch, 'canopy', 'sway'); c.style.animationDelay = -(n * 1.7) + 's'; c.style.animationDuration = (5 + (n % 3)) + 's';
-    const lf = document.createElement('i'); lf.className = 'leaves'; Object.assign(lf.style, { left: tx + T.cx + 'px', top: ty + T.cy + 'px', width: T.cw + 'px', height: T.ch * 2.4 + 'px', backgroundImage: `url(${A2}camp/leaf_plain.webp)`, animationDelay: -(n * .5) + 's' }); layers.fx.appendChild(lf);
-    if (!imgs[T.t]) imgs[T.t] = layers.camp.lastChild; });
+    TREE_EL.push({ k, x, gy, n }); if (0) { const lf = document.createElement('i'); lf.className = 'leaves'; Object.assign(lf.style, { left: tx + T.cx + 'px', top: ty + T.cy + 'px', width: T.cw + 'px', height: T.ch * 2.4 + 'px', backgroundImage: `url(${A2}camp/leaf_plain.webp)`, animationDelay: -(n * .5) + 's' }); layers.fx.appendChild(lf);
+    } if (!imgs[T.t]) imgs[T.t] = layers.camp.lastChild; });
+  TREE_EL.forEach(t => petals(t));
+  motes();
   P.plants.forEach(([f, x, y, w, h], n) => { const i = place(f, x, y, w, h, 'camp', 'breeze'); i.style.animationDelay = -(n * .8) + 's'; });
   P.front.forEach(([f, x, y, w, h], n) => { const i = place(f, x, y, w, h, 'front', 'breeze'); i.style.animationDelay = -(n * 1.1) + 's'; });
   [...layers.camp.children].sort((a, b) => (parseFloat(a.style.top) + parseFloat(a.style.height)) - (parseFloat(b.style.top) + parseFloat(b.style.height))).forEach(e => layers.camp.appendChild(e));
@@ -215,7 +231,7 @@ function buildSpots() {
     else if (minor) { tag.className = 'lbl minor'; tag.innerHTML = `<b>${th}</b>${n ? `<i class="n">${n}</i>` : ''}`; }
     else { tag.className = 'lbl tag2 c'; tag.innerHTML = `<span class="th">${th}${n ? `<i class="n">${n}</i>` : ''}</span><span class="en">${en}</span>`; }
     const cx = Math.max(VIS_L + 34, Math.min(VIS_R - 34, x + w / 2));
-    const cy = k === 'ring' ? y + h - 16 : k === 'shrine' ? y + h * .78 : k === 'van' ? y - 2 : k === 'pets' ? y + 8 : y + h * (minor ? .3 : .36);
+    const cy = k === 'ring' ? y - 6 : k === 'van' ? y - 4 : k === 'pets' ? y + 6 : y + (minor ? 8 : 12); // the name always sits on the roof / top of its building
     Object.assign(tag.style, { left: cx + 'px', top: cy + 'px' });
     layers.tags.append(hit, tag); placed.push(tag);
   });
@@ -239,6 +255,12 @@ function sprite(sheet, x, y, size, rows, opt = {}) {
   set(); if (rows.length > 1 && !REDUCED) setInterval(set, opt.every || 1200);
   (opt.layer || layers.people).appendChild(d); return d;
 }
+let KIDN = 0; const kidRng = (() => { let a = 4242; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
+function kidStrip() { if (typeof CHIBI === 'undefined') return null; const look = CHIBI.random(kidRng); const c = document.createElement('canvas'); c.width = 48; c.height = 32; const g = c.getContext('2d'); g.drawImage(CHIBI.canvasFor(look, { dy: 0 }), 0, 0); g.drawImage(CHIBI.canvasFor(look, { dy: 1 }), 24, 0); return c.toDataURL(); }
+function kid(x, y, opt = {}) { const src = kidStrip(); const w = opt.w || 22, h = w * 32 / 24; const d = document.createElement('i'); d.className = 'kidc ' + (opt.cls || ''); Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', backgroundImage: src ? `url(${src})` : 'none', backgroundSize: `${w * 2}px ${h}px`, animationDuration: (opt.fps ? 2 / opt.fps : .5) + 's', animationDelay: -(KIDN++ * .13) + 's' }); if (opt.flip) d.style.transform = 'scaleX(-1)'; (opt.layer || layers.people).appendChild(d); return d; }
+function kidWalker(x0, x1, y, dur, cls) { const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); Object.assign(w.style, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
+  const k = kid(0, 0, { layer: w, fps: 6 }); k.classList.add('turn'); k.style.setProperty('--turn', dur + 's'); k.style.animationDelay = w.style.animationDelay + ', ' + w.style.animationDelay; layers.people.appendChild(w); return w; }
+const ADULTS = ['staff_som', 'staff_wit', 'staff_noina', 'staff_tong', 'staff_yai', 'staff_paeng', 'staff_oi', 'staff_tui', 'staff_wilai', 'staff_nok'];
 function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, turning round at each end
   const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); Object.assign(w.style, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
   const s = sprite(sheet, 0, 0, size, ['walk'], { layer: w, fps: 8 }); s.classList.add('turn'); s.style.animationDelay = w.style.animationDelay; s.style.setProperty('--turn', dur + 's');
@@ -331,21 +353,21 @@ function buildLife() {
   // a sparring partner when only one fighter is on the stage
   if (layers.people.querySelectorAll('.inring').length === 1) { const rb = P.ringBox, sz = 54, e = sprite('npc7', rb.x + rb.w * .62 - sz / 2, rb.y + rb.h * rb.floor - sz, sz, ['guard', 'punch', 'guard', 'knee'], { cls: 'day inring norain', every: 1300, flip: true }); e.dataset.z = Math.round(rb.y + rb.h * rb.floor + 1); }
   const stu = Math.min(8, Math.max(3, Math.round((G.stu || 4) * .6)));
-  for (let i = 0; i < stu; i++) { const col = i % 4, row = Math.floor(i / 4); sprite('npc' + (1 + (i * 3) % 14), 136 + col * 28 + row * 14, 680 + row * 18, C, ['guard', 'punch', 'guard', 'knee'], { every: 1100, cls: 'day kid drill norain' }); if (!SPK.s) SPK.s = { day: layers.people.lastElementChild }; }
+  for (let i = 0; i < stu; i++) { const col = i % 4, row = Math.floor(i / 4); kid(146 + col * 26 + row * 13, 696 + row * 16, { cls: 'day drill norain punchkid', fps: 3, w: 22 }); if (!SPK.s) SPK.s = { day: layers.people.lastElementChild }; }
   (G.staff || []).slice(0, 2).forEach((st, i) => { const id = typeof st === 'string' ? st : (st && (st.id || st.k)); if (id) sprite('staff_' + id, 110 + i * 30, 780, A - 6, ['idle', 'guard', 'idle'], { every: 3000, cls: 'staff' }); });
-  for (let i = 0; i < 4; i++) walker('npc' + (2 + i * 3), 170, 236, 1090 + i * 80, C, 9 + i * 3, 'day kid');
-  walker('npc9', 120, 300, 1300, A - 6, 22, 'day');
-  walker('npc5', 60, 330, 1250, A - 8, 26, 'day');
+  for (let i = 0; i < 4; i++) kidWalker(170, 236, 1110 + i * 80, 9 + i * 3, 'day kid');
+  walker('staff_wit', 120, 300, 1300, A - 6, 22, 'day');
+  walker('staff_noina', 60, 330, 1250, A - 8, 26, 'day');
   // the riverside boardwalk: people stroll along the bank in front of the cafe and the shrine
-  walker('npc1', 0, 360, 1490, A - 8, 28, 'day'); walker('npc10', 340, 20, 1494, C, 16, 'day kid'); walker('npc7', 20, 350, 1492, A - 8, 36, 'nite'); walker('npc13', 300, 140, 1352, A - 8, 19, 'day');
-  walker('npc12', 40, 150, 760, C, 11, 'day kid'); walker('npc8', 230, 330, 900, C, 14, 'day kid');
-  sprite('npc3', 20, 1236, A - 8, ['idle', 'guard', 'idle'], { every: 2600, cls: 'day' }); sprite('npc10', 300, 1290, A - 10, ['idle'], { cls: 'day' });
+  walker('staff_tong', 0, 360, 1490, A - 8, 28, 'day'); kidWalker(340, 20, 1508, 16, 'day kid'); walker('staff_yai', 20, 350, 1492, A - 8, 36, 'nite'); walker('staff_paeng', 300, 140, 1352, A - 8, 19, 'day');
+  kidWalker(40, 150, 780, 11, 'day kid'); kidWalker(230, 330, 918, 14, 'day kid'); kidWalker(60, 200, 1180, 12, 'day kid');
+  sprite('staff_oi', 20, 1236, A - 8, ['idle', 'guard', 'idle'], { every: 2600, cls: 'day' }); sprite('staff_tui', 300, 1290, A - 10, ['idle'], { cls: 'day' });
   // night: someone walks home with a torch, a couple sit on the pier, the noodle cart stays open
-  walker('npc2', 110, 300, 1180, A - 8, 30, 'nite'); walker('npc14', 300, 100, 1330, A - 8, 34, 'nite');
-  sprite('npc6', 150, 1488, A - 10, ['idle'], { cls: 'nite' }); sprite('npc11', 120, 1218, A - 8, ['idle'], { cls: 'nite', flip: true });
-  sprite('npc6', 96, 1220, A - 8, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
-  sprite('npc11', 262, 1214, A - 8, ['idle'], { cls: 'day', flip: true });
-  sprite('npc4', 190, 1490, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
+  walker('staff_wilai', 110, 300, 1180, A - 8, 30, 'nite'); walker('staff_nok', 300, 100, 1330, A - 8, 34, 'nite');
+  sprite('staff_chaloem', 150, 1488, A - 10, ['idle'], { cls: 'nite' }); sprite('staff_ying', 120, 1218, A - 8, ['idle'], { cls: 'nite', flip: true });
+  sprite('staff_som', 96, 1220, A - 8, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
+  sprite('staff_wit', 262, 1214, A - 8, ['idle'], { cls: 'day', flip: true });
+  sprite('staff_noina', 190, 1490, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
   SPK.d = { day: pet('pet_dog', 176, 1036, 28, 'dog wander'), nite: null }; pet('pet_rooster', 246, 742, 20, 'day peck'); pet('pet_rooster', 270, 756, 18, 'day peck');
   (G.pets || []).slice(0, 2).forEach((pp, i) => { const id = typeof pp === 'string' ? pp : (pp && pp.id); if (id) pet('pet_' + id, 200 + i * 24, 720, 24); });
   // birds over the hills by day
@@ -362,9 +384,9 @@ function drawStars() {
   const g = stars.getContext('2d'); g.scale(DPR, DPR);
   const bg = g.createLinearGradient(0, 0, 0, NH); bg.addColorStop(0, '#2a2f6e'); bg.addColorStop(.35, '#1a1e52'); bg.addColorStop(1, '#0b0d2c'); g.fillStyle = bg; g.fillRect(0, 0, W, NH);
   // milky way: soft diagonal band of tinted fog + dense small stars
-  g.save(); g.translate(W * .5, NH * .55); g.rotate(-.5);
-  for (let i = 0; i < 90; i++) { const x = (Math.random() - .5) * 900, y = (Math.random() - .5) * 120 * (1 - Math.abs(x) / 600), r = 30 + Math.random() * 70; const rg = g.createRadialGradient(x, y, 0, x, y, r); const c = Math.random() < .5 ? '120,150,255' : '200,140,255'; rg.addColorStop(0, `rgba(${c},.10)`); rg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); }
-  for (let i = 0; i < 700; i++) { const x = (Math.random() - .5) * 900, y = (Math.random() - .5) * 160 * Math.random(); g.fillStyle = `rgba(255,255,255,${.3 + Math.random() * .6})`; g.fillRect(x, y, Math.random() < .9 ? 1 : 2, 1); }
+  g.save(); g.translate(W * .5, NH * .5); g.rotate(-1.18); // the milky way runs down the length of the river
+  for (let i = 0; i < 220; i++) { const x = (Math.random() - .5) * 1300, y = (Math.random() - .5) * 120 * (1 - Math.abs(x) / 600), r = 30 + Math.random() * 70; const rg = g.createRadialGradient(x, y, 0, x, y, r); const c = Math.random() < .5 ? '120,150,255' : '200,140,255'; rg.addColorStop(0, `rgba(${c},.10)`); rg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  for (let i = 0; i < 2000; i++) { const x = (Math.random() - .5) * 1300, y = (Math.random() - .5) * 170 * Math.random(); g.fillStyle = `rgba(255,255,255,${.3 + Math.random() * .6})`; g.fillRect(x, y, Math.random() < .9 ? 1 : 2, 1); }
   g.restore();
   for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${.25 + Math.random() * .7})`; const s = Math.random() < .92 ? 1 : 2; g.fillRect(Math.random() * W | 0, Math.random() * NH | 0, s, s); }
 }
@@ -463,7 +485,7 @@ const PAGE = {
       <div class="hero-panel"></div></div>` }; },
   decor: () => { const D = decorNow(); const chip = (grp, k, n, img) => `<button class="dchip ${D[grp] === k ? 'on' : ''}" data-dg="${grp}" data-dk="${k}">${img ? (img.startsWith('sw:') ? `<i class="sw" style="background:${img.slice(3)}"></i>` : `<i style="background-image:url(${img})"></i>`) : ''}<span>${n}</span></button>`;
     return { t: 'ตกแต่งค่าย', e: 'DECORATE', sub: 'ลองเปลี่ยนแล้วดูที่หน้าค่ายได้ทันที', body:
-      `<h3>ต้นไม้ในค่าย</h3><div class="dgrid">${Object.entries(TREEKIT).map(([k, t]) => chip('tree', k, t[0], 'sw:' + TSW[k])).join('')}</div>` +
+      `<h3>ต้นไม้ใหญ่หลังเวที</h3><div class="dgrid">${Object.entries(TREEKIT_REAL).map(([k, t]) => chip('tree', k, t[0], 'art/' + TREES[t[1]].c + '.webp')).join('')}${TREE_SOON.map(n => `<button class="dchip soon" disabled><span>${n}</span><small>รอ Codex วาด</small></button>`).join('')}</div>` +
       `<h3>รถค่าย</h3><div class="dgrid">${Object.entries(CARS).filter(([k]) => ['songthaew', 'minibus', 'tourbus', 'pickup', 'tuktuk', 'pinkvan', 'bluevan', 'rotdaeng', 'yellowthaew', 'evvan'].includes(k)).map(([k, n]) => chip('car', k, n, `../a/camp/car_${k}.webp`)).join('')}</div>` +
       `<h3>กระสอบทราย</h3><div class="dgrid">${['red', 'blue', 'black', 'gold', 'pink', 'green', 'white', 'orange'].map(k => chip('bags', k, { red: 'แดง', blue: 'น้ำเงิน', black: 'ดำ', gold: 'ทอง', pink: 'ชมพู', green: 'เขียว', white: 'ขาว', orange: 'ส้ม' }[k], `../a/camp/bag_${k}.webp`)).join('')}</div>` +
       `<button class="go" data-go-home="1">กลับไปดูที่หน้าค่าย</button>` }; },
@@ -508,15 +530,19 @@ function heroAct(k, root) { const id = root.dataset.id, H = HERO[id], pan = root
     pan.querySelectorAll('.gft').forEach(b => b.onclick = () => { const g = b.dataset.g, kind = H.fav.includes(g) ? 'love' : ['wrap', 'khanom', 'malai', 'doll'].includes(g) ? 'ok' : 'meh'; const [t, m, n] = GIFT_SAY[kind]; heroSay(root, id, t, m, n); pan.innerHTML = `<div class="hp-done">ให้ ${b.querySelector('b').textContent} แล้ว</div>`; }); }
 }
 // tree kit: name, canopy tint (the HD canopies are green; this shifts them toward the tree's flowers), what falls
+const TREEKIT_REAL = { plain: ['ต้นไม้ใหญ่', 'big'], mango: ['มะม่วง', 'mango'], rachaphruek: ['ราชพฤกษ์', 'gold'], lilawadee: ['ลีลาวดี', 'frangi'], palm: ['มะพร้าว', 'palm'] };
+const TREE_SOON = ['หางนกยูง', 'ซากุระ', 'ศรีตรัง', 'ทองกวาว', 'ต้นทอง'];
 const TREEKIT = { plain: ['ต้นไม้พื้นบ้าน', ''], flame: ['หางนกยูง', 'sepia(1) saturate(5) hue-rotate(-40deg) brightness(.92)'], rachaphruek: ['ราชพฤกษ์', 'sepia(1) saturate(4) hue-rotate(8deg) brightness(1.15)'],
   golden: ['ต้นทองแห่งตำนาน', 'sepia(1) saturate(3.2) hue-rotate(-4deg) brightness(1.22)'], sakura: ['ซากุระ', 'sepia(.7) saturate(1.6) hue-rotate(-62deg) brightness(1.35)'], blossom: ['พญาเสือโคร่ง', 'sepia(.8) saturate(2.4) hue-rotate(-58deg) brightness(1.15)'],
   lilawadee: ['ลีลาวดี', 'saturate(.35) brightness(1.3)'], sritrang: ['ศรีตรัง', 'sepia(.8) saturate(2.2) hue-rotate(-128deg) brightness(1.1)'], thongkwao: ['ทองกวาว', 'sepia(1) saturate(4.5) hue-rotate(-22deg) brightness(1.02)'] };
 const TSW = { plain: '#4f8a2b', flame: '#e2462c', rachaphruek: '#f2c230', golden: '#e7b820', sakura: '#f5a9c8', blossom: '#f08bb0', lilawadee: '#f4efe2', sritrang: '#8b6fd6', thongkwao: '#f28a2e' };
 function decorNow() { let D = {}; try { D = JSON.parse(localStorage.getItem('hub-decor') || '{}'); } catch (_) {} return Object.assign({ tree: ((G.decor || {}).tree) || 'plain', car: P.car || 'songthaew', bags: ((G.decor || {}).bags) || 'red' }, D); }
+function swapMainTree(kit) { const t = TREE_EL[0]; if (!t) return; const T = TREES[kit], tx = t.x - T.tw / 2, ty = t.gy - T.th;
+  if (!t.trunk) { t.trunk = layers.camp.querySelector(`img[src*="${TREES[t.k].t}"]`); t.crown = layers.canopy.querySelector(`img[src*="${TREES[t.k].c}"]`); }
+  Object.assign(t.trunk.style, { left: tx + 'px', top: ty + 'px', width: T.tw + 'px', height: T.th + 'px' }); t.trunk.src = ART + T.t + '.webp';
+  Object.assign(t.crown.style, { left: tx + T.cx + 'px', top: ty + T.cy + 'px', width: T.cw + 'px', height: T.ch + 'px' }); t.crown.src = ART + T.c + '.webp'; petals(t, kit); }
 function applyDecor(D) {
-  const T = TREEKIT[D.tree] ? D.tree : 'plain';
-  layers.canopy.querySelectorAll('img.sway').forEach(c => { if (!/palm/.test(c.src)) c.style.filter = TREEKIT[T][1]; });
-  document.querySelectorAll('.leaves').forEach(l => { l.style.backgroundImage = `url(${A2}camp/leaf_${T}.webp)`; });
+  const kit = (TREEKIT_REAL[D.tree] || TREEKIT_REAL.plain)[1]; swapMainTree(kit);
   const car = layers.camp.querySelector('img[src*="car_"]'); if (car && D.car) { const W0 = { songthaew: 193, minibus: 214, tourbus: 196, pickup: 228, tuktuk: 162 }[D.car] || 200, w = Math.min(86, W0 * .5), h = w * 105 / W0; car.src = A2 + 'camp/car_' + D.car + '.webp'; Object.assign(car.style, { width: w + 'px', height: h + 'px', left: (344 - w) + 'px', top: (1050 - h) + 'px' }); }
   document.querySelectorAll('.bagswing').forEach(b => { b.src = A2 + 'camp/bag_' + D.bags + '.webp'; });
   P.car = D.car; if (window.composeCamp) try { composeCamp(); } catch (_) {}
@@ -585,7 +611,7 @@ fit(); drawStars();
 readSave().then(() => {
   window.HUB_G = G; window.HUB_AVATAR = 'art/player_face.webp'; { const av = $('.ava img'); if (av) av.src = 'art/player_face.webp'; const ava = $('.ava'); if (ava) { ava.style.cursor = 'pointer'; ava.onclick = () => window.Phone && Phone.open('me'); } } buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); applyDecor(decorNow()); if (RINGROPES && RINGBUSY) RINGROPES.classList.add('busy'); talkLoop(); hud(); applyTime();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
-  const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 290; // open on the camp: gym and ring in view, the temple is a scroll up
+  const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 240; // open on the camp: gym and ring in view, the temple is a scroll up
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let touched = false; ['touchstart', 'wheel', 'keydown'].forEach(ev => sc.addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
   const start = () => { if (!touched) sc.scrollTop = s0 * K; };
