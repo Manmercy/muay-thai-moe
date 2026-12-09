@@ -6098,11 +6098,10 @@ function hospScene(G,id){const f=G.F[id],H=HOSP_VISIT[id];G.freeUsed=true;f.hang
 /* v1.91.422 (Man 9 ธ.ค.: "เพิ่มมิติ ก ข ค"): each main girl gets
    (ข) one scene where her everyday side causes real trouble — the worse choice leaves something unsettled (a flag), and
    (ค) one later scene that shows how she has changed, shown rather than said (only Kati says it out loud), which also settles that flag.
-   The growth scenes come after the regional chapter's cup of her partner region (Mali south · Rin central · Ploy Isan · Fah any two cups),
-   or in year 2 for a camp that never went on the road. Kati's is her mother's visit: on a trip to Chanthaburi/Ayutthaya (RG_WARM kati_mom in region.js),
-   or at the camp for a camp that never went. Characters' third layer: claude/character-bible.md. */
+   v1.91.424 (Man: "the regional chapter is where each of them grows"): the growth scenes happen ON the road, the first trip she rides along to her
+   partner region (RG_WARM *_grow in region.js · Kati central = her mother from Rayong · Mali south · Rin central · Ploy Isan = her mother from Korat);
+   Fah's comes after the Naka underground final. A camp that never takes her on the road sees it at the camp (kcLate: year 2 without the chapter, else year 3). Characters' third layer: claude/character-bible.md. */
 const kcCup=(G,r)=>!!(G.region&&G.region.cups&&G.region.cups.includes(r));
-const kcCups=G=>((G.region&&G.region.cups)||[]).length;
 /* Kati's mother comes up from Rayong (hotel maid at Ban Phe). o.place = the province on a regional trip, else she visits the camp */
 function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const M=t=>({n:"npc",who:"Kati's mom",t});
  return [
@@ -6126,6 +6125,60 @@ function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const M=t=>
   {choice:[
    {t:"Tell her mom Kati has the most fighting heart in the camp.",fx:G=>{add(G,"kati","bond",4);add(G,"kati","trust",3);},then:[M("I know, dear. I've been watching for years."),{n:"kati",f:"flustered",l:"casual",t:"Mom… The manager's exaggerating."}]},
    {t:"Help carry the foam box.",fx:G=>{add(G,"kati","bond",3);add(G,"kati","morale",4);},then:[{n:"nar",t:"The box is nearly twice as heavy as you expected. Kati's mom laughs and says she packed it for the whole camp."},{n:"kati",f:"happy",l:"casual",t:"Mom says to send her photos of everyone eating it."}]}]}];}
+/* fallback timing for a camp that never takes the girl on the road: year 2 without a regional chapter, or year 3 anyway */
+const kcLate=(G,wk)=>(!G.region&&(G.season||1)>=2&&G.week>=wk)||((G.season||1)>=3&&G.week>=10);
+const kcMet=(G,r)=>!!(G.region&&G.region.arrived&&G.region.arrived[r]);
+/* Mali — on a southern trip (RG_WARM mali_grow), else at the camp. o.has(id) = that girl is here */
+function MALI_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.mali_grown=1;const has=o.has||(id=>inCamp(G,id));
+ return [
+  o.place?{n:"nar",t:`That night in ${o.place}, Mali knocks on the manager's door without her usual smile. Outside, you can hear the waves.`}
+         :{n:"nar",t:"Monday morning. Mali knocks on the manager's door without her usual smile."},
+  ...(kcMet(G,"south")?[{n:"mali",f:"sad",l:"casual",t:"Chaba told Mali that people who smile all the time get tired too… Mali thought about it the whole ride here."}]:[]),
+  {n:"mali",f:"sad",l:"casual",t:"Manager, Mali's tired. Grandma's doctor, her brother's school fees, and both legs are tight."},
+  {n:"nar",t:"It's the first time Mali has said she's tired without a laugh tacked on the end."},
+  {n:"mali",f:"flustered",l:"casual",t:"Can Mali skip heavy training for a week?"},
+  {inject:G=>{if(!(G.flags&&G.flags.maliRinCold)||!has("rin"))return [];G.flags.maliRinCold=0;return [
+   {n:"nar",t:"The door creaks open. Rin is standing outside holding a folder. She heard every word."},
+   {n:"rin",f:"flustered",l:"casual",t:"…I made a spreadsheet of the Chaiya household expenses for you. I started it the day of the pork barbecue, but I didn't dare bring it."},
+   {n:"mali",f:"surprised",l:"casual",t:"Rin…"}];}},
+  {choice:[
+   {t:"Of course. Thank you for telling me straight.",fx:G=>{const f=G.F.mali;f.fatigue=Math.max(0,f.fatigue-15);add(G,"mali","trust",5);add(G,"mali","bond",4);},then:[
+    {n:"mali",f:"happy",l:"casual",t:"…Saying it feels so much lighter than I thought~ Mali'll make you salted-egg khanom krok as payment. That recipe doesn't flop anymore."}]},
+   {t:"Let's work out the money together. You don't have to carry it alone.",fx:G=>{add(G,"mali","trust",6);add(G,"mali","bond",3);add(G,"mali","morale",5);},then:[
+    {n:"nar",t:"The Chaiya household expenses go down on a single sheet of paper. Mali still does the sums faster than a calculator, but this time not alone."},
+    {n:"mali",f:"happy",l:"casual",t:"See~? Split between us, it really does feel lighter."}]}]}];}
+/* Rin — on a central trip (RG_WARM rin_grow), else in the camp kitchen */
+function RIN_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.rin_grown=1;
+ return [
+  o.place?{n:"nar",t:`That morning in ${o.place}, the rice-porridge shop next to the hotel isn't open yet. The owner lets Rin borrow a pan. No scale, no beakers, just three eggs.`}
+         :{n:"nar",t:"The camp kitchen in the morning. No scale, no beakers. Just Rin, a pan and three eggs."},
+  {n:"rin",f:"happy",l:"casual",t:"I'm not weighing anything today. Auntie Daeng told me to taste."},
+  ...(kcMet(G,"central")?[{n:"rin",f:"happy",l:"casual",t:"Alicia says a live stream has no script — if you slip, you keep going. …I'm trying it on eggs first."}]:[]),
+  {n:"nar",t:"Rin tastes, frowns, adds half a spoon of fish sauce, tastes again, and gives herself a small nod. The first golden omelette of Rin's life lands on the plate in front of you."},
+  {inject:G=>{if(!(G.flags&&G.flags.rinKidGone))return [];G.flags.rinKidGone=0;return o.place?[
+   {n:"nar",t:"Rin texts Kati for the number of the Saturday-class girl's mother, then types and deletes for a long time."},
+   {n:"rin",f:"flustered",l:"casual",t:"'When I'm back, let's play checkers again. This time I'll whisper the moves and you make them.' …Sent."}]:[
+   {n:"nar",t:"The little girl from Saturday class peeks round the kitchen door holding a checkers board. Kati stands smiling behind her."},
+   {n:"rin",f:"flustered",l:"casual",t:"…Perfect timing. Have some omelette first, then this game I'll whisper the moves and you make them."}];}},
+  {choice:[
+   {t:"It's delicious. Make it for me again.",fx:G=>{add(G,"rin","bond",5);add(G,"rin","morale",5);},then:[{n:"rin",f:"happy",l:"casual",t:"…I'm sending Praew a photo. She won't believe it."}]},
+   {t:"Didn't you write the recipe down?",fx:G=>{add(G,"rin","bond",3);add(G,"rin","trust",3);},then:[{n:"rin",f:"happy",l:"casual",t:"I did. One line: 'Taste until the person in front of you smiles.'"}]}]}];}
+/* Ploy — on an Isan trip her mother comes over from Korat (RG_WARM ploy_grow) — she stopped coming to fights, she comes to hear her sing; else at the camp */
+function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=t=>({n:"npc",who:"Ploy's mom",t});
+ return [
+  ...(o.place?[{n:"nar",t:`That night in ${o.place}, the karaoke bar next to the hotel is playing 90s songs. Ploy's mother has come over from Korat, carrying a thermos of oolong tea as always.`},
+     PM("I didn't come to watch you fight, my heart can't take it… I came to hear you sing.")]
+   :[{n:"nar",t:"The karaoke bar next to the camp is playing 90s songs, and everyone turns to look at Ploy."}]),
+  {n:"ploy",f:"flustered",l:"casual",t:o.place?"…No need to force me. I'll sing.":"…No need to force me. I'll sing."},
+  {n:"nar",t:o.place?"For the first time, Ploy picks up the mic herself and sings the song her mother played when she was little. Her mother sings along on the chorus, voice shaking, until the whole bar joins in."
+                    :"For the first time, Ploy picks up the mic herself and sings the song her mother played when she was little. The room goes quiet, then sings along on the chorus."},
+  {n:"nar",t:"The song ends. Ploy doesn't drop the mic on the table the way she always does when she wants something over with. She hands it to the next person — 'Your turn' — and lets someone else carry the ice tray round instead."},
+  {inject:G=>{if(!(G.flags&&G.flags.ployProud))return [];G.flags.ployProud=0;return [
+   {n:"ploy",f:"flustered",l:"casual",t:"…The morning glory you watered when my back was bad. The two that survived have flowered."},
+   {n:"ploy",f:"sad",l:"casual",t:"That day I was angry at you… Really, I was angry at myself because my back gave out."}];}},
+  {choice:[
+   {t:"Sing another one.",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…One song. If you sing it with me."}]},
+   {t:"Thank you for letting us help carry it.",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"Thank you for not going to train when I sent you all away that day."}]}]}];}
 EVENTS.push(
  {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"Sunday evening. Kati is kicking the heavy bag alone. The phone on the bench won't stop buzzing."},
@@ -6141,7 +6194,7 @@ EVENTS.push(
     {n:"kati",f:"sad",l:"train",t:"…Okay. You're right."},
     {n:"nar",t:"The next morning Kati goes to the market with a box of khanom krok. There's a long queue at Nun's cart. Nun takes the box and smiles — the same smile she gives customers."},
     {n:"kati",f:"sad",l:"casual",t:"Nun said it's fine… but this morning she didn't call me 'Thi'."}]}]}]},
- {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&G.week>=30&&((G.season||1)>=3||((G.season||1)>=2&&!G.region)),steps:[{inject:G=>KATI_MOM(G,{})}]},
+ {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
  {id:"mali_split",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=28&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"Pork barbecue after training. The table is full of empty plates and the bill is almost as long as an arm."},
@@ -6158,22 +6211,7 @@ EVENTS.push(
     {n:"nar",t:"Ten minutes later, Mali working in her head and Rin typing a spreadsheet arrive at the same figure to the baht."},
     {n:"rin",f:"happy",l:"casual",t:"…The results match. Mali was four seconds faster than me."},
     {n:"mali",f:"happy",l:"casual",t:"And Rin already paid for Mali's shrimp~ No need to pay her back… Mali's treating Rin to four plain glasses of ice!"}]}]}]},
- {id:"mali_grown",look:"casual",bg:"camp",when:G=>inCamp(G,"mali")&&!!G.seen.mali_split&&(kcCup(G,"south")||((G.season||1)>=2&&G.week>=20)),steps:[
-  {n:"nar",t:"Monday morning. Mali knocks on the manager's door without her usual smile."},
-  {inject:G=>kcCup(G,"south")?[{n:"mali",f:"sad",l:"casual",t:"In Phuket, Chaba told Mali that people who smile all the time get tired too… Mali thought about it the whole ride home."}]:[]},
-  {n:"mali",f:"sad",l:"casual",t:"Manager, Mali's tired. Grandma's doctor, her brother's school fees, and both legs are tight."},
-  {n:"nar",t:"It's the first time Mali has said she's tired without a laugh tacked on the end."},
-  {n:"mali",f:"flustered",l:"casual",t:"Can Mali skip heavy training for a week?"},
-  {inject:G=>{if(!(G.flags&&G.flags.maliRinCold))return [];G.flags.maliRinCold=0;return [
-   {n:"nar",t:"The door creaks open. Rin is standing outside holding a folder. She heard every word."},
-   {n:"rin",f:"flustered",l:"casual",t:"…I made a spreadsheet of the Chaiya household expenses for you. I started it the day of the pork barbecue, but I didn't dare bring it."},
-   {n:"mali",f:"surprised",l:"casual",t:"Rin…"}];}},
-  {choice:[
-   {t:"Of course. Thank you for telling me straight.",fx:G=>{const f=G.F.mali;f.fatigue=Math.max(0,f.fatigue-15);add(G,"mali","trust",5);add(G,"mali","bond",4);},then:[
-    {n:"mali",f:"happy",l:"casual",t:"…Saying it feels so much lighter than I thought~ Mali'll make you salted-egg khanom krok as payment. That recipe doesn't flop anymore."}]},
-   {t:"Let's work out the money together. You don't have to carry it alone.",fx:G=>{add(G,"mali","trust",6);add(G,"mali","bond",3);add(G,"mali","morale",5);},then:[
-    {n:"nar",t:"The Chaiya household expenses go down on a single sheet of paper. Mali still does the sums faster than a calculator, but this time not alone."},
-    {n:"mali",f:"happy",l:"casual",t:"See~? Split between us, it really does feel lighter."}]}]}]},
+ {id:"mali_grown",look:"casual",bg:"camp",when:G=>inCamp(G,"mali")&&!!G.seen.mali_split&&kcLate(G,20),steps:[{inject:G=>MALI_GROWN(G,{})}]},
 
  {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>(G.season||1)===1&&G.week>=34&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"After Saturday class, Rin sits playing checkers with the smallest girl in the class."},
@@ -6190,17 +6228,7 @@ EVENTS.push(
     {n:"kati",f:"angry",l:"casual",t:"Rin! She's only seven!"},
     {n:"nar",t:"The next Saturday the girl doesn't come to class. Her mother tells Kati she doesn't want to come anymore."},
     {n:"rin",f:"sad",l:"casual",t:"…I won six games and lost a student."}]}]}]},
- {id:"rin_grown",look:"casual",bg:"kitchen",when:G=>inCamp(G,"rin")&&!!G.seen.rin_kidgame&&(kcCup(G,"central")||((G.season||1)>=2&&G.week>=30)),steps:[
-  {n:"nar",t:"The camp kitchen in the morning. No scale, no beakers. Just Rin, a pan and three eggs."},
-  {n:"rin",f:"happy",l:"casual",t:"I'm not weighing anything today. Auntie Daeng told me to taste."},
-  {inject:G=>kcCup(G,"central")?[{n:"rin",f:"happy",l:"casual",t:"Alicia says a live stream has no script — if you slip, you keep going. …I'm trying it on eggs first."}]:[]},
-  {n:"nar",t:"Rin tastes, frowns, adds half a spoon of fish sauce, tastes again, and gives herself a small nod. The first golden omelette of Rin's life lands on the plate in front of you."},
-  {inject:G=>{if(!(G.flags&&G.flags.rinKidGone))return [];G.flags.rinKidGone=0;return [
-   {n:"nar",t:"The little girl from Saturday class peeks round the kitchen door holding a checkers board. Kati stands smiling behind her."},
-   {n:"rin",f:"flustered",l:"casual",t:"…Perfect timing. Have some omelette first, then this game I'll whisper the moves and you make them."}];}},
-  {choice:[
-   {t:"It's delicious. Make it for me again.",fx:G=>{add(G,"rin","bond",5);add(G,"rin","morale",5);},then:[{n:"rin",f:"happy",l:"casual",t:"…I'm sending Praew a photo. She won't believe it."}]},
-   {t:"Didn't you write the recipe down?",fx:G=>{add(G,"rin","bond",3);add(G,"rin","trust",3);},then:[{n:"rin",f:"happy",l:"casual",t:"I did. One line: 'Taste until the person in front of you smiles.'"}]}]}]},
+ {id:"rin_grown",look:"casual",bg:"kitchen",when:G=>inCamp(G,"rin")&&!!G.seen.rin_kidgame&&kcLate(G,30),steps:[{inject:G=>RIN_GROWN(G,{})}]},
 
  {id:"ploy_alone",look:"train",bg:"camp",when:G=>inCamp(G,"ploy")&&(G.flags||{}).ployJoinedAbs!=null&&absWeek(G)>=(G.flags||{}).ployJoinedAbs+14,steps:[
   {n:"nar",t:"The rain has just stopped and half the vegetable bed behind the camp is flooded. Ploy has been digging a drainage trench alone since five in the morning."},
@@ -6216,18 +6244,7 @@ EVENTS.push(
     {n:"ploy",f:"angry",l:"casual",t:"…You know how to grow vegetables?"},
     {n:"nar",t:"Two days later, three of your morning glory plants have wilted. Ploy comes back to water them herself, though her back still won't straighten."},
     {n:"nar",t:"All that week Ploy answers you with nothing but 'Mm', but she talks to the morning glory every morning."}]}]}]},
- {id:"ploy_grown",look:"casual",bg:"night",when:G=>inCamp(G,"ploy")&&!!G.seen.ploy_alone&&(kcCup(G,"isan")||((G.flags||{}).ployJoinedAbs!=null&&absWeek(G)>=(G.flags||{}).ployJoinedAbs+40)),steps:[
-  {n:"nar",t:"The karaoke bar next to the camp is playing 90s songs, and everyone turns to look at Ploy."},
-  {inject:G=>kcCup(G,"isan")?[{n:"nar",t:"Since coming back from Korat, Ploy hums her mother's favourite songs every morning while wrapping her hands. She doesn't hide it anymore."}]:[]},
-  {n:"ploy",f:"flustered",l:"casual",t:"…No need to force me. I'll sing."},
-  {n:"nar",t:"For the first time, Ploy picks up the mic herself and sings the song her mother played when she was little. The room goes quiet, then sings along on the chorus."},
-  {n:"nar",t:"The song ends. Ploy doesn't drop the mic on the table the way she always does when she wants something over with. She hands it to Fah — 'Your turn' — and lets Mali carry the ice tray round instead."},
-  {inject:G=>{if(!(G.flags&&G.flags.ployProud))return [];G.flags.ployProud=0;return [
-   {n:"ploy",f:"flustered",l:"casual",t:"…The morning glory you watered when my back was bad. The two that survived have flowered."},
-   {n:"ploy",f:"sad",l:"casual",t:"That day I was angry at you… Really, I was angry at myself because my back gave out."}];}},
-  {choice:[
-   {t:"Sing another one.",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…One song. If you sing it with me."}]},
-   {t:"Thank you for letting us help carry it.",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"Thank you for not going to train when I sent you all away that day."}]}]}]},
+ {id:"ploy_grown",look:"casual",bg:"night",when:G=>{const j=(G.flags||{}).ployJoinedAbs;return inCamp(G,"ploy")&&!!G.seen.ploy_alone&&j!=null&&absWeek(G)>=j+(G.region?80:40);},steps:[{inject:G=>PLOY_GROWN(G,{})}]},
 
  {id:"fah_jo",look:"casual",bg:"camp",when:G=>inCamp(G,"fah")&&(G.flags||{}).fahJoinedAbs!=null&&absWeek(G)>=(G.flags||{}).fahJoinedAbs+10,steps:[
   {n:"nar",t:"Jo from the tattoo shop drops by the camp with a sketchbook Fah left at his shop."},
@@ -6244,9 +6261,10 @@ EVENTS.push(
     {n:"nar",t:"Three days later Fah drops by the tattoo shop and fixes Jo's motorbike for free without saying a word."},
     {n:"nar",t:"Jo takes his bike back and says one word of thanks. The wall he'd kept empty for the tiger stays empty."},
     {n:"fah",f:"pout",l:"casual",t:"…Didn't want it up there anyway."}]}]}]},
- {id:"fah_grown",look:"casual",bg:"night",when:G=>inCamp(G,"fah")&&!!G.seen.fah_jo&&(kcCups(G)>=2||((G.flags||{}).fahJoinedAbs!=null&&absWeek(G)>=(G.flags||{}).fahJoinedAbs+40)),steps:[
+ {id:"fah_grown",look:"casual",bg:"night",when:G=>{const j=(G.flags||{}).fahJoinedAbs,F=G.region&&G.region.final;return inCamp(G,"fah")&&!!G.seen.fah_jo&&((F&&F.won&&absWeek(G)>(F.wonAbs||0))||(j!=null&&absWeek(G)>=j+(G.region?80:40)));},steps:[
   {n:"nar",t:"A storm night. The camp lights go out and everyone huddles in the training room. Fah sits in the middle of the circle, drawing a tiger by torchlight."},
   {n:"nar",t:"Lightning strikes somewhere close. Everyone jumps and Kati grabs Mali's arm. The pen in Fah's hand doesn't stop."},
+  {inject:G=>G.region&&G.region.warm&&G.region.warm.fah_storm?[{n:"nar",t:"Nobody needs to bring a pillow and squeeze in beside her like on the storm night out on the road anymore."}]:[]},
   {n:"kati",f:"surprised",l:"casual",t:"…Fah, you're not scared anymore?"},
   {n:"fah",f:"pout",l:"casual",t:"I am! …Can't you see I'm drawing? Don't shake me."},
   {n:"fah",f:"flustered",l:"casual",t:"A big tiger with six little tigers around it… The sixth has no stripes because you're not a tiger. It doesn't mean anything!"},
@@ -8351,7 +8369,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.422";
+const VERSION="1.91.423";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
