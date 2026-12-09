@@ -36959,5 +36959,9 @@
  "พักรักษา · อีก ": "Recovering · ",
  "\">ยืนยันโปรแกรม</button></div>": "\">Confirm program</button></div>",
  "ไม่ต้องยืนยันทุกสัปดาห์ แผนไฟต์ใช้ตามที่ครูแนะนำ เอาติ๊กออกได้ทุกเมื่อ</small></span></label>\n   <div class=\"mfoot\"><button class=\"btn primary\" data-act=\"tpickok\" data-id=\"": "No weekly confirm needed; fight plans follow the coach's pick. Untick any time.</small></span></label>\n   <div class=\"mfoot\"><button class=\"btn primary\" data-act=\"tpickok\" data-id=\"",
- " ยังไม่ได้ยืนยัน</span><button class=\"btn sm gold\" data-act=\"coachsheet\">ดู</button></div>": " not confirmed yet</span><button class=\"btn sm gold\" data-act=\"coachsheet\">View</button></div>"
+ " ยังไม่ได้ยืนยัน</span><button class=\"btn sm gold\" data-act=\"coachsheet\">ดู</button></div>": " not confirmed yet</span><button class=\"btn sm gold\" data-act=\"coachsheet\">View</button></div>",
+ "จบสัปดาห์ ▸ <small>(เหลือ: ": "End week ▸ <small>(left: ",
+ "รับไฟต์": "book a fight",
+ "ยืนยันฝึก": "confirm training",
+ "เลือกกิจกรรมค่าย": "pick camp activity"
 }
