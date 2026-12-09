@@ -50,8 +50,11 @@ let P = [], SPOTS = [], LAMPS = [], OPEN_AT = [], LAMPS_X = [];
 const CARS = { songthaew: 'รถสองแถว', minibus: 'รถตู้', tourbus: 'รถบัสค่าย', limo: 'ลีมูซีน', goldvan: 'รถตู้สีทอง', rotdaeng: 'รถแดงเชียงใหม่', pinkvan: 'รถตู้ชมพูพาสเทล', bluevan: 'รถตู้น้ำเงินทะเล', tuktuk: 'รถตุ๊กตุ๊กส้ม', yellowthaew: 'รถสองแถวเหลือง', citycar: 'รถเก๋ง E20', pickup: 'กระบะแคปดีเซล', vipvan: 'รถตู้ดีเซลวีไอพี', evsuv: 'รถยนต์ไฟฟ้า SUV', evvan: 'รถตู้ไฟฟ้า' };
 function carOf() { const qc = new URLSearchParams(location.search).get('car'); if (qc) return qc === 'none' ? '' : qc; const d = (G.decor || {}).vehicle; if (d && d !== 'none' && CARS[d]) return d; const v = (G.fac || {}).van || 0; return v >= 2 ? 'minibus' : v >= 1 ? 'songthaew' : ''; }
 // where the camp grows: [facility, x, ground y, width]  — a staked-out plot until it is built
-const PLOTS = [['recovery', 150, 912, 92], ['kitchen', 250, 912, 92], ['clinic', 60, 1372, 92], ['video', 236, 1372, 96]];
-const FX = { recovery: ['ห้องฟื้นฟู · อ่างน้ำแข็ง', 'ฟื้นความล้า +5/สัปดาห์ ต่อระดับ'], kitchen: ['ครัวโภชนาการ', 'ฟื้นความล้าเพิ่ม · นักมวยอิ่มท้อง'], clinic: ['คลินิกกายภาพ', 'หายเจ็บเร็วขึ้น'], video: ['ห้องดูเทปวิเคราะห์', 'ความพร้อมก่อนไฟต์ดีขึ้น'] };
+// [facility, x, ground y, w, h] — Codex round-4 buildings (fac_<k>_1), level 1
+const PLOTS = [['recovery', 150, 912, 95, 58], ['kitchen', 250, 912, 95, 53], ['sauna', 88, 912, 60, 65], ['clinic', 56, 1372, 95, 64], ['video', 236, 1376, 96, 80],
+  ['classroom', 228, 404, 110, 80], ['shop', 118, 404, 70, 61], ['shrine', 156, 826, 40, 85], ['brand', 48, 1046, 80, 72]];
+const plotArt = k => 'fac_' + (k === 'shrine' ? 'shrine_porkae' : k) + '_1';
+const FX = { sauna: ['เรือนอบสมุนไพร', 'ฟื้นความล้าเพิ่ม'], classroom: ['ลานสอนคอร์ส', 'รับนักเรียนคอร์สได้มากขึ้น'], shop: ['ร้านของที่ระลึก', 'รายได้จากของที่ระลึกทุกสัปดาห์'], shrine: ['ศาลพ่อแก่ประจำค่าย', 'ไหว้ครูทุกเช้า ใจนักมวยนิ่งขึ้น'], brand: ['ป้ายค่าย', 'คนรู้จักค่ายมากขึ้น'], recovery: ['ห้องฟื้นฟู · อ่างน้ำแข็ง', 'ฟื้นความล้า +5/สัปดาห์ ต่อระดับ'], kitchen: ['ครัวโภชนาการ', 'ฟื้นความล้าเพิ่ม · นักมวยอิ่มท้อง'], clinic: ['คลินิกกายภาพ', 'หายเจ็บเร็วขึ้น'], video: ['ห้องดูเทปวิเคราะห์', 'ความพร้อมก่อนไฟต์ดีขึ้น'] };
 function plan() {
   const lv = campLv(), F = G.fac || {};
   const gym = ['gym_1', 'gym_2', 'gym_3'][lv - 1], GS = { gym_1: [200, 185], gym_2: [205, 193], gym_3: [230, 235] }[gym];
@@ -93,10 +96,10 @@ function plan() {
   const car = carOf(); P.car = car;
   if (car) { const W0 = { songthaew: 193, minibus: 214, tourbus: 196, pickup: 228, tuktuk: 162 }[car] || 200, w = Math.min(86, W0 * .5), h = w * 105 / W0; P.push(['../../a/camp/car_' + car, 344 - w, 1050 - h, w, h, 'camp']); LAMPS_X.push([348, 1050 - h * .5, 1050, .7]); }
   else P.push(['?van|ที่จอดรถ', 280, 1012, 74, 36, 'camp']);
-  P.plots = PLOTS.map(([k, x, gy, w]) => { const lv = (G.fac || {})[k] || 0; const h = Math.round(w * 90 / 130); return { k, x, gy, w, h, lv }; });
-  P.plots.forEach(o => { if (o.lv) P.push(['../../a/camp/fac_' + o.k, o.x, o.gy - o.h, o.w, o.h, 'camp']); });
+  P.plots = PLOTS.map(([k, x, gy, w, h]) => ({ k, x, gy, w, h, lv: (G.fac || {})[k] || 0 }));
+  P.plots.forEach(o => { if (o.lv) P.push([plotArt(o.k), o.x, o.gy - o.h, o.w, o.h, 'camp']); });
   P.trees = [['big', 322, 566], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 34, 930], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
-  P.plants = [['bush_3', 120, 920, 52, 38], ['bush_3', 330, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
+  P.plants = [['bush_3', 330, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
   // in front of everything, blurred, moving faster than the scene
   P.front = [['fg_leaves_l', -70, 560, 170, 255], ['banana_clump', 330, 700, 120, 128], ['fg_leaves_r', 300, 1010, 160, 233], ['fg_leaves_l', -80, 1180, 180, 270], ['banana_clump', -50, 1450, 140, 150], ['fg_leaves_r', 310, 1470, 170, 248]];
   const L = VIS_L, R = VIS_R;
@@ -227,11 +230,12 @@ function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, tu
 function pet(file, x, y, w, cls) { const i = new Image(); i.src = A2 + file + '.webp'; i.className = 'pc petbob ' + (cls || ''); Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px' }); layers.people.appendChild(i); return i; }
 function toast(msg) { let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => t.classList.remove('on'), 2600); }
 function buildPlots() {
-  const qa = new URLSearchParams(location.search).get('built'); // test: ?built=recovery,video
+  const qa0 = new URLSearchParams(location.search).get('built'), qa = qa0 === 'all' ? PLOTS.map(p => p[0]).join(',') : qa0; // test: ?built=recovery,video or ?built=all
   P.plots.forEach(o => {
     const built = o.lv || (qa && qa.split(',').includes(o.k));
     if (!built) return; // not built yet: just open ground, nothing to tap
-    if (!o.lv) place('../../a/camp/fac_' + o.k, o.x, o.gy - o.h, o.w, o.h, 'camp');
+    if (!o.lv) place(plotArt(o.k), o.x, o.gy - o.h, o.w, o.h, 'camp');
+    if (o.k === 'brand') { const t = document.createElement('i'); t.className = 'brandname'; t.textContent = G.campName || 'ค่ายศิริชัย'; Object.assign(t.style, { left: (o.x + 14) + 'px', top: (o.gy - o.h + 30) + 'px', width: (o.w - 28) + 'px' }); layers.camp.appendChild(t); }
     const b = document.createElement('button'); b.className = 'hit'; b.setAttribute('aria-label', FX[o.k][0]); Object.assign(b.style, { left: o.x + 'px', top: (o.gy - o.h) + 'px', width: o.w + 'px', height: o.h + 'px' });
     b.onclick = () => toast(`<b>${FX[o.k][0]} Lv.${o.lv || 1}</b>${FX[o.k][1]}`);
     layers.tags.prepend(b);
