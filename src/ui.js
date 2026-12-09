@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.407";
+const VERSION="1.91.409";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -564,7 +564,7 @@ function weekTodo(){const R=roster(G),todo=[];if(!G.casual&&R.some(f=>!f.injury&
   if(!G.casual&&G.offers.length&&!G.bookings.some(b=>G.F[b.a].camp==="player"))todo.push("ยังไม่มีไฟต์ในตาราง");return todo;}
 /* v1.91.395 (journey test): the end-week button names what is left, not just how many */
 const TODO_SHORT={"ยังไม่ได้ยืนยันโปรแกรมฝึกบางคน":"ยืนยันฝึก","ยังไม่ได้เลือกกิจกรรมค่าย":"เลือกกิจกรรมค่าย","ยังไม่มีไฟต์ในตาราง":"รับไฟต์"};
-const todoShort=()=>weekTodo().map(t=>TODO_SHORT[t]||t).join(" · ");
+const todoShort=()=>{const L=weekTodo().map(t=>TODO_SHORT[t]||t);return L[0]+(L.length>1?` +${L.length-1}`:"");}; /* v1.91.408 (flow test): three items wrapped the header to two lines on a phone; show the first, count the rest (the warning lists them all) */
 // v1.15: what reputation actually does, and what it unlocks next
 function repSteps(){const L=Object.values(CAMP_ACTIONS).filter(a=>a.rep&&!a.fac).map(a=>[a.rep,"กิจกรรม: "+a.name]);L.push([14,"ทีวีท้องถิ่นขอมาถ่ายทำค่าย (เหตุการณ์)"],[20,"หนังสือพิมพ์อำเภอลงข่าวค่าย · นักเรียนเพิ่ม"],[30,"ข้อเสนอไฟต์เพิ่มเป็น 3 คู่ต่อคน"],[36,"ทีวีจังหวัดสัมภาษณ์ผู้จัดการ"],[50,"สปอนเซอร์ประจำ ฿1,500/สัปดาห์"],[60,"ป้ายค่ายมวยดีเด่นประจำจังหวัด · สปอนเซอร์ ฿2,500/สัปดาห์"],[80,"ดังไปทั่วภาคเหนือ · สปอนเซอร์ ฿4,000/สัปดาห์"]);return L.sort((a,b)=>a[0]-b[0]);}
 function repInfoHTML(){const r=G.rep;
@@ -1837,6 +1837,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="tpick"){body=tpickHTML(m.id);foot=false;}
   if(m.type==="fplan"){body=fplanHTML(m.id);foot=false;}
   if(m.type==="hang"){body=hangHTML(m.id);}
+  if(m.type==="qfac"&&typeof qfacHTML==="function"){body=qfacHTML();foot=false;}if(m.type==="qintro"&&typeof qintroHTML==="function"){body=qintroHTML();foot=false;}
   if(m.type==="xhang"){body=xlHangHTML(m.id);}
   if(m.type==="dm"){foot=false;body=dmBracketHTML();}
   if(m.type==="dmpick"){foot=false;body=dmPickHTML();}
@@ -2026,7 +2027,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?{name:c
     ${c.ask==="name"?`<div class="vask"><label for="vname">ชื่อของคุณ (ผู้จัดการ)</label><div class="vaskrow"><input id="vname" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="${esc(G.player.name)}" value="${esc(UI.vnameVal||"")}"><button class="btn gold" data-act="vname">ตกลง</button></div><small>เว้นว่างไว้ก็ได้ เปลี่ยนทีหลังได้ที่ตั้งค่า</small></div>${(setTimeout(()=>{const e=document.getElementById("vname");if(e&&UI.vnameFocus&&document.activeElement!==e){e.focus();const n=e.value.length;try{e.setSelectionRange(n,n);}catch(x){}}},0),"")}`:c.choice?`<div class="choices">${(UI._ck!==c?(UI._ck=c,UI._ct=Date.now()):0,"")}${c.choice.map((o,i)=>{const t=val(o.t),m0=t.match(/^(.*?)\s*\(([^()]*)\)\s*$/),m=m0&&m0[1].trim()?m0:null,act=m0&&!m0[1].trim();return `<button data-act="vchoose" data-v="${i}" ${act?'class="cact"':""}>${esc(act?m0[2]:m?m[1]:t)}${m?`<small class="cfx">${esc(m[2])}</small>`:""}</button>`;}).join("")}</div>`:
      `${who?`<div class="who">${tag}<b>${who}</b></div>`:""}<div class="txt ${c.n==="nar"?"nar":""}">${esc(thLat(c.t||""))}</div><div class="nextc">แตะเพื่อไปต่อ ▸</div>`}
    </div><button class="btn sm vskip" data-act="vskip">ข้ามฉาก</button></div>`;}
-function sceneSkip(){let g=0;while(UI.scene&&g++<300){const s=UI.scene;if(s.cur&&s.cur.choice){render();return;}sceneNext();}} /* v1.90.15: skip fast-forwards to the next choice and stops there — it used to pick the first option for you (a skipped confession meant yes) */
+function sceneSkip(){let g=0;while(UI.scene&&g++<300){const s=UI.scene;if(s.cur&&s.cur.ask==="name"&&typeof ACT.vname==="function"){ACT.vname();continue;}if(s.cur&&s.cur.choice){render();return;}sceneNext();}} /* v1.91.408 (flow test): skip on the name box used to do nothing; it now keeps whatever is typed (or the default name, changeable in Settings) and carries on */ /* v1.90.15: skip fast-forwards to the next choice and stops there — it used to pick the first option for you (a skipped confession meant yes) */
 
 // ---------- week-1 guide ----------
 const TUTORIAL=()=>[

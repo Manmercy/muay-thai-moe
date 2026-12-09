@@ -186,6 +186,26 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
 /* v1.91.396: Quick Mode gets the same timing drill, once a week, for the menus that hit the bag */
 function qDrillBtn(f){if(f.injury||!DRILL_ROW[f.plan.preset])return `<span class="qh-drill ph" aria-hidden="true">·</span>`; /* keeps the stage the same height, so nothing below jumps */if(f.drillWeek===gameWeek(G))return `<span class="qh-drill done">โบนัสซ้อม +${Math.round((f.drillBonus||0)*100)}%</span>`;
   return `<button class="qh-drill" data-act="qdrill">🥊 ซ้อมจังหวะ ลุ้นโบนัส</button>`;}
+
+/* v1.91.409 (Man: "Quick Mode has nothing to do besides picking a menu — no dates, no gifts, no camp"):
+   the story's own outing, gift and camp-upgrade screens, one row under the training. Outings and gifts also raise the run's ♥.
+   Like Umamusume's Recreation, an outing is the week's free time; training still happens. */
+function qLifeHTML(f){const wk=gameWeek(G),out=G.casual.outWk===wk,up=["gym","recovery"].some(k=>(G.fac[k]||0)<facMax(G,k)&&!facLocked(G,k)&&G.cash>=FACILITIES[k].cost[G.fac[k]||0]);
+  return `<div class="qh-life"><button class="qh-l ${out?"on":""}" data-act="qout" ${out||f.injury?"disabled":""}><span class="qh-ic" aria-hidden="true">💖</span><b>${out?"พาเที่ยวแล้ว":"พาเที่ยว"}</b><small>${out?"สัปดาห์นี้พักซ้อม":"แทนการซ้อมสัปดาห์นี้ · กำลังใจ ♥ ขึ้นเยอะ"}</small></button>
+   <button class="qh-l ${up?"nw":""}" data-act="qfac"><span class="qh-ic" aria-hidden="true">🏠</span><b>อัปเกรดค่าย</b><small>${up?"มีเงินพออัปแล้ว":"ซ้อมได้ผลขึ้น ล้าน้อยลง"}</small></button></div>`;}
+function qfacHTML(){const rows=["gym","recovery"].map(k=>{const F=FACILITIES[k],lv=G.fac[k]||0,mx=facMax(G,k),c=F.cost[lv],full=lv>=mx;
+    return `<div class="qf-r"><div><b>${F.name} <small>Lv.${lv}/${mx}</small></b><small>${esc(F.desc)}</small></div>${full?`<span class="pill green">เต็มแล้ว</span>`:`<button class="btn sm ${G.cash>=c?"primary":""}" data-act="buyfac" data-v="${k}" ${G.cash<c?"disabled":""}>${fmt(c)}</button>`}</div>`;}).join("");
+  return `<h2>อัปเกรดค่าย</h2><p class="meta">เงินตอนนี้ ${fmt(G.cash)} · ได้เงินจากเงินรางวัลไฟต์และศึกคัดเลือก</p><div class="qf">${rows}</div><div class="mfoot"><button class="btn primary" data-act="closeModal">เสร็จแล้ว</button></div>`;}
+function qintroHTML(){const nm=esc(qpName(casPick(G)));
+  return `<div class="qin"><h2>Quick Mode เล่นยังไง</h2><p class="meta">ปั้น${nm}หนึ่งปีเต็ม ให้ได้แชมป์จังหวัด รอบละประมาณ 1 ชั่วโมง</p>
+   <ol class="qin-l"><li><b>เลือกเมนูฝึก</b> ทุกสัปดาห์ แล้วกดจบสัปดาห์ ค่ายจะหาไฟต์ให้เอง</li><li><b>ซ้อมจังหวะ</b> กดตอนเข็มอยู่ช่องทอง ได้โบนัสการฝึก</li><li><b>พาเที่ยว</b> แทนการซ้อมได้สัปดาห์ละครั้ง กำลังใจกับความสนิทขึ้นเยอะ และ<b>อัปเกรดค่าย</b>ด้วยเงินรางวัล</li><li><b>ผ่านด่านให้ครบ</b> สัปดาห์ 12, 20, 40 และชิงแชมป์สัปดาห์ 49</li><li><b>ตอบให้ตรงใจเธอ</b> ในฉากพิเศษ 4 ครั้ง เพื่อปลดฉากหัวใจตอนจบ</li></ol>
+   <p class="qin-s">อยากใช้ชีวิตในค่ายเต็ม ๆ ดูแลนักมวยหลายคน เดตและเนื้อเรื่องยาว? ไปที่ <b>โหมดเนื้อเรื่อง</b> ได้เลย</p>
+   <div class="mfoot"><button class="btn primary" data-act="qintrook">เริ่มเลย</button></div></div>`;}
+const qIntroSeen=()=>{try{return !!localStorage.getItem("mtm_qintro_seen");}catch(e){return true;}};
+if(typeof ACT!=="undefined"){Object.assign(ACT,{qfac:()=>{UI.modal={type:"qfac"};render();},qintrook:()=>{try{localStorage.setItem("mtm_qintro_seen","1");}catch(e){}UI.modal=null;render();}});
+ {const _d=ACT.date;ACT.date=function(d){const q=G&&G.casual;if(q){const f=G.F[casPick(G)];if(f){f.plan.preset="rest";f.plan.intensity="normal";f.lockWeek=gameWeek(G);f.morale=Math.min(100,(f.morale||0)+10);}G.casual.outWk=gameWeek(G);qBondAdd(G,8);try{window.MTM_STATS&&MTM_STATS.track("quick_outing",{girl:casPick(G),place:d.v,week:G.week});}catch(e){}}return _d.apply(this,arguments);};}
+  ACT.qout=()=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||f.injury||G.casual.outWk===gameWeek(G))return;UI.modal={type:"hang",id:f.id};render();};}
+{const _r=render;render=function(){try{if(typeof G!=="undefined"&&G&&G.casual&&!G.ended&&!UI.scene&&!UI.modal&&!UI.fight&&!UI.montage&&!qIntroSeen()){UI.modal={type:"qintro"};try{localStorage.setItem("mtm_qintro_seen","1");}catch(e){}} /* marked seen when shown, so closing it any way never brings it back */}catch(e){}return _r.apply(this,arguments);};}
 function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
   const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`; /* v1.91.388 (Man: "too dense"): icon + name only; what the picked menu trains is shown once, under her */
   const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");
@@ -195,10 +215,11 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
      <div class="qh-tag"><b>${esc(f.name)} <em class="qh-bond" title="ความสนิท">♥ ${typeof qBond==="function"?qBond(G):20}</em></b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
-     <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div>${qDrillBtn(f)}</div>
+     <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:G.casual.outWk===gameWeek(G)?"พาเที่ยว ♥ (พักซ้อม)":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div>${qDrillBtn(f)}</div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>
    <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span><span class="qh-inote">${f.injury?"บาดเจ็บ งดซ้อม":"พักฟื้นไม่มีหนัก-เบา"}</span></div>`:`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   ${qLifeHTML(f)}
    <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>ครูแดง</b> ${esc(qhTip(G,f))}</p></div>
    ${typeof qqCardHTML==="function"?qqCardHTML(G):""}
    <div class="qh-fight">${nb?`<span>ไฟต์ถัดไป · สัปดาห์ ${nb.week}${nb.week===G.week?" (สัปดาห์นี้!)":` (อีก ${nb.week-G.week} สัปดาห์)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b>`+`<button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">แผนชก: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>บาดเจ็บ</span><b>ค่ายถอนตัวจากไฟต์ให้แล้ว</b>`:`<span>ไฟต์ถัดไป</span><b>ค่ายกำลังหาคู่ชกให้</b>`}</div>
@@ -206,7 +227,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    <button class="qh-prof" data-act="fighter" data-id="${f.id}" data-v="over">ข้อมูลนักมวยทั้งหมด ▸</button>
   </div>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
- qtrain:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!PRESETS[d.v])return;if(f.injury&&d.v!=="rest")return;f.plan.preset=d.v;if(d.v==="rest")f.plan.intensity="normal";f.lockWeek=gameWeek(G);try{AU.sfx("choose");}catch(e){}save();render();},
+ qtrain:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!PRESETS[d.v])return;if(G.casual.outWk===gameWeek(G)){toast("สัปดาห์นี้พาเที่ยวแล้ว พักซ้อมหนึ่งสัปดาห์");return;}if(f.injury&&d.v!=="rest")return;f.plan.preset=d.v;if(d.v==="rest")f.plan.intensity="normal";f.lockWeek=gameWeek(G);try{AU.sfx("choose");}catch(e){}save();render();},
  qdrill:()=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||f.injury||!DRILL_ROW[f.plan.preset]||f.drillWeek===gameWeek(G))return;f.drillBonus=0;UI.drill={id:f.id,taps:0,need:f.plan.intensity==="light"?2:3,res:[],hitT:0};UI.modal={type:"drill",id:f.id};render();},
  qint:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!INTENSITY[d.v])return;f.plan.intensity=d.v;f.lockWeek=gameWeek(G);try{AU.sfx("ui");}catch(e){}save();render();}});
 
