@@ -8955,7 +8955,7 @@
  "<p class=\"meta skpath\">ดูได้ แต่อัปไม่ได้ · ตอนนี้ปั้น \"": "<p class=\"meta skpath\">View only · she is on \"",
  "ได้ผลใกล้เคียงทางที่ดีที่สุด เลือกทางนี้ก็ไม่เสียหาย": "About as good as the best option, picking this won't hurt",
  "สัปดาห์นี้ทั้งค่ายเดินทางไปศึกชิงเจ้าสี่ภาค": "The whole camp is away at the Four Regions Championship this week",
- "เรียน ผู้จัดการค่ายศิริชัย\n\nด้วยผลงานแชมป์จังหวัดถึงสามสมัย นาคาเอเนอร์จี้ดริงค์ขอเชิญค่ายของท่านร่วม \"ศึกชิงเจ้าสี่ภาค\" ทัวร์นาเมนต์ระดับภาคครั้งแรกของประเทศ\n\nเก็บเข็มขัดจังหวัดให้ครบสี่จังหวัดในแต่ละภาค แล้วท้าชิงถ้วยกับแชมป์ประจำภาค เหนือ อีสาน กลาง ใต้\n\nเปิดดูรายละเอียดและวางแผนการเดินทางได้ที่หน้าไฟต์ › ศึกชิงเจ้าสี่ภาค\n\nด้วยความนับถือ\nเกริก ประธานนาคาเอเนอร์จี้ดริงค์": "Dear Manager of Sirichai Camp,\n\nWith three provincial titles to your name, NAGA Energy Drink invites your camp to the \"Four Regions Championship\", the country's first regional tournament.\n\nWin the belts of all four provinces in each region, then challenge the regional champion of the North, Isan, the Central Plains and the South for the cup.\n\nSee the details and plan your trips under Fights › Four Regions.\n\nRespectfully,\nKerk, Chairman of NAGA Energy Drink",
+ "เรียน ผู้จัดการค่ายศิริชัย\n\nด้วยผลงานแชมป์จังหวัดหลายสมัย นาคาเอเนอร์จี้ดริงค์ขอเชิญค่ายของท่านร่วม \"ศึกชิงเจ้าสี่ภาค\" ทัวร์นาเมนต์ระดับภาคครั้งแรกของประเทศ\n\nเก็บเข็มขัดจังหวัดให้ครบสี่จังหวัดในแต่ละภาค แล้วท้าชิงถ้วยกับแชมป์ประจำภาค เหนือ อีสาน กลาง ใต้\n\nเปิดดูรายละเอียดและวางแผนการเดินทางได้ที่หน้าไฟต์ › ศึกชิงเจ้าสี่ภาค\n\nด้วยความนับถือ\nเกริก ประธานนาคาเอเนอร์จี้ดริงค์": "Dear Manager of Sirichai Camp,\n\nWith provincial titles to your name, NAGA Energy Drink invites your camp to the \"Four Regions Championship\", the country's first regional tournament.\n\nWin the belts of all four provinces in each region, then challenge the regional champion of the North, Isan, the Central Plains and the South for the cup.\n\nSee the details and plan your trips under Fights › Four Regions.\n\nRespectfully,\nKerk, Chairman of NAGA Energy Drink",
  "จดหมายเชิญ: ศึกชิงเจ้าสี่ภาค": "Invitation: Four Regions Championship",
  "นาคาเอเนอร์จี้ดริงค์": "NAGA Energy Drink",
  "ศึกชิงเจ้าสี่ภาค": "Four Regions Championship",
@@ -36505,5 +36505,10 @@
  "พี่ผู้จัดการ ช่วยเล็งอีกรอบเด้อ! คราวนี้สามพี่น้องจุดพร้อมกัน ขอสูงกว่าทุกลูกที่บ้านเคยจุดมา!": "Manager, help us aim one more time! This time the three of us light it together. Higher than any rocket our family's ever lit!",
  "ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ลานมวยเก่าที่พิมายได้ราคาพิเศษ": "Sirichai camp can now open an Isan branch · see the land in Camp ▸ Branches · the old boxing yard in Phimai comes at a special price",
  "ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ": "Sirichai camp can now open a Northern branch · see the land in Camp ▸ Branches · the hillside plot in Mae Rim comes at a special price",
- " · เปิดสาขาได้ที่ ค่าย ▸ สาขา": " · open a branch in Camp ▸ Branches"
+ " · เปิดสาขาได้ที่ ค่าย ▸ สาขา": " · open a branch in Camp ▸ Branches",
+ "💖 พาสาว ๆ ไปเยี่ยม ": "💖 Visit with the girls ",
+ "เรื่องนี้ยังรออยู่ที่จังหวัดเดิม ทริปหน้าพานักมวยมาเพิ่มสักคน": "The story will still be waiting in this province. Bring one more fighter next trip.",
+ "แต่คืนนี้ไม่มีใครในทริปพร้อมขึ้นชก นักมวยที่มาด้วยเจ็บจากเวทีท้องถิ่น": "But nobody on this trip can fight tonight. The fighter who came got hurt at the local ring.",
+ "<small class=\"ep-due\">📜 มีเรื่องรออยู่</small>": "<small class=\"ep-due\">📜 Story waiting</small>",
+ "<small>เที่ยว · เวทีท้องถิ่น</small>": "<small>holiday · local ring</small>"
 }

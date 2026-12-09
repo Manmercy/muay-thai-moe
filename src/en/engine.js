@@ -925,7 +925,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
   addMail(G,{kind:"letter",tone:"naka",from:"NAGA Energy Drink",title:"Invitation: Four Regions Championship",
     body:`Dear Manager of Sirichai Camp,
 
-With three provincial titles to your name, NAGA Energy Drink invites your camp to the "Four Regions Championship", the country's first regional tournament.
+With provincial titles to your name, NAGA Energy Drink invites your camp to the "Four Regions Championship", the country's first regional tournament.
 
 Win the belts of all four provinces in each region, then challenge the regional champion of the North, Isan, the Central Plains and the South for the cup.
 
