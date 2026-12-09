@@ -2335,9 +2335,21 @@ div.mdelask{margin:2px 0 8px;padding:8px;box-shadow:inset 0 0 0 2px var(--line);
 @media (prefers-reduced-motion:reduce){.mrow2.tnaka,.mrow2.tregion,.mrow2.tblack{animation:none}}
 .letter h3+p{white-space:pre-line}.letter.tl-black{animation:bkfr 1.4s steps(2) infinite}@keyframes bkfr{50%{box-shadow:inset 0 0 0 3px #5a0d17,4px 4px 0 rgba(0,0,0,.35)}}@media (prefers-reduced-motion:reduce){.letter.tl-black{animation:none}}
 /* Dialogue portraits use the original shared framing: one speaker is larger, pairs fit side by side. */
-.cast .stand{--portrait-h:min(var(--sh),var(--native-h,960px));height:var(--portrait-h);bottom:calc(var(--portrait-h) * -.53)}
-.cast.duo .stand{--portrait-h:min(calc(var(--sh) * .86),var(--native-h,960px));height:var(--portrait-h);bottom:calc(var(--portrait-h) * -.529)}
-.cast.grp .stand{--portrait-h:min(calc(var(--sh) * .72),var(--native-h,960px));height:var(--portrait-h);bottom:calc(var(--portrait-h) * -.528)}
+.cast .stand{--bf:.53;--portrait-h:min(var(--sh),var(--native-h,960px))}
+.cast.duo .stand{--bf:.529;--portrait-h:min(calc(var(--sh) * .86),var(--native-h,960px))}
+.cast.grp .stand{--bf:.528;--portrait-h:min(calc(var(--sh) * .72),var(--native-h,960px))}
+/* v1.91.385 (Man): face-scale benchmark — --k sizes a portrait so its face matches the main five, --dy puts its eyes on their eye line.
+   --src (the file's own height) is a hard ceiling so the art is never stretched more than 2× on any screen: 1×/2× screens ≤ its own pixels, 3× phones ≤ ⅔ of them */
+.cast .stand:not(.mgrst):not(.st-low){--ph:min(calc(var(--portrait-h) * var(--k,1)),calc(var(--src,4000) * var(--dprc,1) * 1px));height:var(--ph);bottom:calc(var(--ph) * -1 * (var(--bf) + var(--dy,0)) + var(--lift,0px))}
+/* v1.91.385 (Man): big screens had empty space above the heads — measured portraits may grow to 1100px (120dvh on short screens; never past their own pixels, see --src),
+   and on screens wider than a phone everyone is lifted so the top of the head sits about 22% down the screen (more of the body shows; nothing is enlarged for it) */
+@media (min-width:761px){.cast .stand{--lift:max(0px,calc(100dvh - var(--vb) - var(--portrait-h) * (1 - var(--bf)) - 22dvh))}}
+/* phones: a gentler lift, top of the head about 25% down (Man: the two-on-stage heads sank past mid-screen) */
+@media (max-width:760px){.cast .stand{--lift:max(0px,calc(100dvh - var(--vb) - var(--portrait-h) * (1 - var(--bf)) - 25dvh))}}
+/* Man: never soften a portrait past what the main five already get on phones (~1.6×). On any screen a file is shown at most 1.75 device pixels
+   per source pixel: 1× screens ≤ its own pixels, 2× screens ≤ .875 of them, 3× phones ≤ .583. A face that would need more stays a little smaller. */
+@media (min-resolution:1.5dppx){.cast .stand{--dprc:.875}}
+@media (min-resolution:2.5dppx){.cast .stand{--dprc:.583}}
 .cast .stand.mgrst{height:calc(var(--sh) * .75);bottom:calc(var(--sh) * -.25)}
 .cast.duo .stand.mgrst{height:calc(var(--sh) * .645);bottom:calc(var(--sh) * -.215)}
 .cast .stand.st-low{height:calc(var(--sh) * .5);bottom:calc(var(--sh) * -.1)}
@@ -3985,3 +3997,8 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button[data-v=branch]:after{cont
 html[lang=en] .csubs:has(> button:nth-child(8)) button[data-v=souv]:after{content:"Gifts";font-size:10.5px}
 html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 @media (min-width:600px){.csubs:has(> button:nth-child(8)) button,html[lang=en] .csubs:has(> button:nth-child(8)) button{font-size:13px;letter-spacing:0}html[lang=en] .csubs:has(> button:nth-child(8)) button:is([data-v=decor],[data-v=branch],[data-v=souv]){font-size:13px}html[lang=en] .csubs:has(> button:nth-child(8)) button:is([data-v=decor],[data-v=branch],[data-v=souv]):after{content:none}}
+
+/* v1.91.385 (Man): two on stage stood too far apart on wide screens (27%/73% of the screen, outside the dialogue box) —
+   on screens wider than a phone their faces sit a quarter of the dialogue box's width either side of centre */
+@media (min-width:761px){.cast.duo .stand.l{left:calc(50% - min(880px,100vw - 24px) * .25)}.cast.duo .stand.r{left:calc(50% + min(880px,100vw - 24px) * .25)}}
+@media (min-width:1280px){.cast.duo .stand.l{left:calc(50% - min(1000px,100vw - 48px) * .25)}.cast.duo .stand.r{left:calc(50% + min(1000px,100vw - 48px) * .25)}}
