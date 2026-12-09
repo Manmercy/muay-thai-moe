@@ -20908,8 +20908,9 @@ function ui2Decorate(){if(!UI2||typeof document==="undefined")return;
   const ew=document.querySelector(".hud .endweek");
   document.documentElement.classList.toggle("ui2-hub",!!ew);
   document.querySelectorAll(".hud .tabs button[data-v]").forEach(b=>{const k=b.dataset.v,s=b.querySelector("svg.ic");if(s&&UI2_ICON[k]&&!s.classList.contains("ui2ic"))s.outerHTML=`<svg class="ic ui2ic" viewBox="0 0 24 24" aria-hidden="true">${UI2_ICON[k]}</svg>`;});
-  if(ew&&!ew.dataset.ui2){ew.dataset.ui2="1";const sm=ew.querySelector("small"),left=sm?sm.textContent.replace(/[()]/g,"").trim():"",ready=ew.classList.contains("ready");
-    const main=CUR_LANG==="th"?"จบสัปดาห์":"End week";
+  if(ew&&!ew.dataset.ui2){ew.dataset.ui2="1";const ready=ew.classList.contains("ready"),n=(()=>{try{return weekTodo().length}catch(e){return 0}})(),qq=typeof qqDue==="function"&&qqDue(G);
+    /* short label only: the full to-do list is in Kru's line and the warning sheet */
+    const main=qq?ew.textContent.replace(/[▸()]/g,"").trim():CUR_LANG==="th"?"จบสัปดาห์":"End week",left=n?(CUR_LANG==="th"?`เหลือ ${n} อย่าง`:`${n} left`):"";
     ew.classList.add("ui2-ew","ui2-shine");ew.setAttribute("aria-label",ew.textContent.replace(/\s+/g," ").trim());
     ew.innerHTML=`<span class="ew-t"><b>${main}</b>${ready||!left?'<small class="en">NEXT WEEK</small>':`<small>${esc(left)}</small>`}</span><span class="ew-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></span>`;}
   let k=document.querySelector(".ui2-kru");const line=ew?ui2KruLine():"";
