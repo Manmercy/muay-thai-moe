@@ -48,7 +48,7 @@ EVENTS.push(
     if(!L.length)return [...head,{n:"coach",t:"Nobody's fit to fight. …We withdraw this round."}];
     return [...head,{n:"nar",t:`(Sending in: ${cupNames(G,n)}${L.length<3?` · ${3-L.length} short, counted as losses`:""})`},
      ...(L.length<3?[{n:"coach",t:"A missing fighter is a point handed to them. We'll have to win every bout we've got."}]:[]),
-     n===1?{n:"kati",f:"happy",l:"casual",t:"Our camp's first team fight since Grandpa died. …Can I go first?"}
+     n===1?{n:"kati",f:"happy",l:"casual",t:"Our camp's first team fight… let me go first."}
       :{n:"coach",t:"This round won't be easy. The Mae Rim All-Stars all kick hard. Get to the final first, then think about Golden Tiger."}];}}]})),
  ...[1,2].map(n=>({id:"cup_r"+n+"_res",pri:5,look:"casual",bg:"camp",when:G=>cupDue(G,n)&&G.cup.round===n,steps:[{inject:G=>cupRoundResult(G,n)}]})),
  /* the final: Golden Tiger (week 20 line-up, bouts week 22) */
@@ -120,7 +120,7 @@ EVENTS.push(
   {n:"coach",t:"That was him. Wrote it, then put it away. He used to say, 'If I read it again and still want to send it, I'll send it.'"},
   {n:"nar",t:"The top envelope reads 'To my granddaughter Kati, when you're old enough to read this'."},
   {n:"kati",f:"sad",l:"casual",t:"(Reading) 'If one day this camp is down to a few people, don't think it's over. A boxing camp isn't counted in people. It's counted in who stays in each other's corner until the last bell.'"},
-  {n:"kati",f:"sad",l:"casual",t:"…Grandpa wrote this when I was ten, when the camp was still full. How did he know?"},
+  {n:"kati",f:"sad",l:"casual",t:"…Written when I was ten, when the camp was still full. How did he know?"},
   {n:"coach",t:"He didn't know. He was just scared. …Open the rest one at a time. He wrote them slowly. You can read them slowly."},
   {fx:G=>{G.flags.glBox=absWeek(G);}},{n:"nar",t:"(Grandpa Chai's letter box · one letter at a time through the year)"}]},
  {id:"gl_ploy",pri:2,look:"casual",bg:"night",when:G=>glAt(G,7)&&inCamp(G,"kati"),steps:[

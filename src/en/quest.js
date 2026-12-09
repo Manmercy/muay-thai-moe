@@ -315,7 +315,7 @@ function gangEventSteps(){const R=questFighters();const steps=[{n:"nar",t:"Satur
   {n:"npc",who:"Auntie Sri, the vegetable seller",t:"I really don't have it, young man. Half my vegetables rotted this month, let me pay next week…"},
   {n:"npc",who:"Red-Helmet Grunt",t:"Twenty percent a month, auntie! Don't pay today and tomorrow this stall is gone!"},
   {n:"coach",t:"The helmet gang… loan sharks charging twenty percent a month, bleeding the market dry for years"},
-  {n:"kati",f:"angry",l:"train",t:"Manager! Grandpa Chai taught that Muay Thai is for protecting people who can't fight back. We can't just stand here!"},
+  {n:"kati",f:"angry",l:"train",t:"Manager! Muay Thai is for protecting people who can't fight back. We can't just stand here!"},
   {choice:[...R.slice(0,3).map(f=>({t:`Send ${f.name} to handle it (fight now · fatigue ${Math.round(f.fatigue)})`,fx:()=>{UI.qpend={q:"gang",qk:"gang1",fid:f.id};},then:[{n:"npc",who:"Red-Helmet Grunt",t:`Huh? A girl fighter? ${f.name}? Bring it, you'll learn these helmets aren't just for show!`}]})),
     {t:"Call the police instead (no fight)",fx:()=>{UI.qpend=null;G.gang={st:0,nextAbs:gameWeek(G)+6,skip:1};},then:[{n:"nar",t:"The police arrive fifteen minutes too late. The helmet gang is gone. Auntie Sri lets out a long sigh"},{n:"kati",f:"sad",l:"train",t:"…Next time I see them, I won't let it go"}]}]}];return steps;}
 function questExtra(done,rng){if(!G||G.ended)return false;G.gang=G.gang||{st:0,next:0};
@@ -1696,7 +1696,7 @@ function loyBanter(R,f){const S=[],kind=LOY_LADDER[R.k];R.seenK=R.seenK||{};
   return S;}
 /* v1.89.24: the event's closing night — float krathongs with the five girls and make a wish (flavour only; nothing changes in the main game) */
 const LOY_WISH=[
- {k:"safe",t:"May everyone stay safe and unhurt all year",lines:[["kati","happy","I wished for the same thing… Grandpa must be smiling up there."],["ploy","happy","…Good. The best wish a fighter can make."]]},
+ {k:"safe",t:"May everyone stay safe and unhurt all year",lines:[["kati","happy","I wished for the same thing… and that Dad drives safe on every trip."],["ploy","happy","…Good. The best wish a fighter can make."]]},
  {k:"champ",t:"May Sirichai camp win a championship",lines:[["fah","happy","Wish for that and we'll have to train even harder! Fah's in!"],["rin","flustered","The probability isn't high enough yet … but I'll help raise the numbers myself."]]},
  {k:"together",t:"May we all float krathongs together again next year",lines:[["mali","happy","Promise~? Next year we come back, all five of us, just like this."],["ploy","flustered","…I'll be here."]]},
  {k:"heart",t:"A wish of the heart (made in secret)",heart:1}];

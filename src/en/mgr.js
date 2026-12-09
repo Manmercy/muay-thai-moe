@@ -16,13 +16,13 @@ EVENTS.push(
  {id:"mg_kati",pri:2,look:"casual",bg:"river_dawn",when:G=>mgAt(G,7)&&mgIn(G,"kati"),steps:[
   {n:"nar",t:"Sunday evening. Kati wheels Grandpa's old bicycle out of the shed. Both tyres are flat."},
   {n:"kati",f:"happy",l:"casual",t:"Do you remember this bike? The year I was eight, you taught me to ride on this one. Then we both fell into the ditch behind the camp."},
-  {n:"kati",l:"casual",t:"Grandpa laughed so hard he had to sit on the ground. …And the next summer, you didn't come."},
+  {n:"kati",l:"casual",t:"Grandma laughed so hard she had to sit on the ground… and the next summer, you didn't come again."},
   {n:"kati",f:"sad",l:"casual",t:"I asked Grandpa every year if that big boy was coming. He said, 'He's gone to school in Bangkok with his mom and dad. He'll be back when he's grown.'"},
   {n:"nar",t:"What will you reply?",choice:[
    {t:"Tell her that in lower secondary you moved to live with your parents, and life got so busy you never came back",fx:G=>add(G,"kati","trust",3),then:[
-     {n:"kati",l:"casual",t:"…And you didn't come back until Grandpa was gone."},{n:"kati",f:"happy",l:"casual",t:"But Grandpa was right. You really did come back. Just a bit late."}]},
+     {n:"kati",l:"casual",t:"…and never came back, not even one summer."},{n:"kati",f:"happy",l:"casual",t:"But Grandpa was right. You really did come back. Just a bit late."}]},
    {t:"\"Sorry I was gone so long\"",fx:G=>add(G,"kati","bond",3),then:[
-     {n:"kati",f:"flustered",l:"casual",t:"Don't apologise to me. …If you want to apologise, go apologise to Grandpa at the shrine over there."},{n:"kati",f:"happy",l:"casual",t:"And help me pump up the tyres. No riding into the ditch this time."}]}]}]},
+     {n:"kati",f:"flustered",l:"casual",t:"You don't have to apologise to me… just don't disappear again."},{n:"kati",f:"happy",l:"casual",t:"And help me pump up the tyres. No riding into the ditch this time."}]}]}]},
 
  {id:"mg_mali",pri:2,look:"casual",bg:"camp",when:G=>mgAt(G,16)&&mgIn(G,"mali")&&!!(G.seen&&G.seen.mg_kati),steps:[
   {n:"nar",t:"One a.m. Mali comes down for water and sees the manager's light still on. Receipts are piled like a mountain on the desk, next to a spreadsheet neater than the training schedule."},

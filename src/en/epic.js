@@ -177,7 +177,7 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
     epHas(G,T,"kati")?epC("north","happy","Kati… let's go together. Two Tha Sao fighters side by side"):epC("north","angry","I remember the Tha Sao teachers' shrine is less than ten kilometres from here… I won't allow this")],
    win:(G,T)=>[epN("The two orchard guards give up and hand the document bag back to Nampueng themselves"),
     epNpc("Nampueng","The real contract… it really is backdated. Dad signed while they had him surrounded in the orchard"),
-    epHas(G,T,"kati")?{n:"kati",l:"casual",f:"happy",t:"Grandpa Chai would be so happy. Tha Sao got to protect Laplae"}:null,
+    epHas(G,T,"kati")?{n:"kati",l:"casual",f:"happy",t:"Tha Sao protected Laplae… Every Tha Sao master must be glad."}:null,
     epNpc("Nampueng","I teach the village kids to read every evening… if your camp opens kids' classes anywhere, call me"),
     epN("Third clue: the backdated contract, with the same witness signature as on the fake deeds")],
    lose:()=>[epN("The camp heads back down the hill. The durians still lie under the trees with no one to pick them up")]},
