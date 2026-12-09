@@ -152,7 +152,7 @@ add2(c,{
   N("Every seat is full: Phet, Mom, the little ones, everyone from Sirichai, and at the head of the table, Tabtim's father scooping sticky rice onto each plate."),
   T("sad","…Dad put rice on my plate himself. First time since that year, phi."),
   T("happy","We don't have to say anything. Sitting at the same table is enough."),
-  N("The only empty seat is Nil's. Tabtim sets a plate there anyway, with the biggest piece of grilled chicken.")]}});}
+  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("Nil's seat is empty while the rice goes round, but before dessert he walks in and sits down without a word."),T("happy","I saved the biggest piece of grilled chicken for him since the start of dinner.")]:[N("The only empty seat is Nil's. Tabtim sets a plate there anyway, with the biggest piece of grilled chicken.")]}]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
 
 /* ---------- ชบา ---------- */
 {const c="chaba",S=(f,t)=>G5(c,f,t);
