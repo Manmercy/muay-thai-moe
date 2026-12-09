@@ -266,6 +266,15 @@ function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, tu
   const s = sprite(sheet, 0, 0, size, ['walk'], { layer: w, fps: 8 }); s.classList.add('turn'); s.style.animationDelay = w.style.animationDelay; s.style.setProperty('--turn', dur + 's');
   layers.people.appendChild(w); return w;
 }
+// pets use the game's own sheets (4 cols × 5 rows: walk · idle · happy · sulk · run)
+const PSZ = { cat: [86, 74, [4, 2, 2, 2, 4]], dog: [97, 74, [4, 2, 2, 2, 4]], turtle: [99, 74, [4, 2, 2, 2, 4]], rooster: [84, 74, [4, 2, 3, 2, 4]], otter: [87, 74, [4, 2, 2, 2, 4]], mudlek: [84, 74, [4, 2, 2, 2, 4]] };
+const PROW = { walk: 0, idle: 1, happy: 2, sulk: 3, run: 4 };
+function petSpr(k, h, anim, layer) { const [fw, fh, cnt] = PSZ[k], w = Math.round(h * fw / fh), row = PROW[anim], n = cnt[row];
+  const d = document.createElement('i'); d.className = 'petspr'; Object.assign(d.style, { width: w + 'px', height: h + 'px', backgroundImage: `url(${A2}pet_${k}.webp)`, backgroundSize: `${w * 4}px ${h * 5}px`, backgroundPositionY: -row * h + 'px', '--pw': -(w * n) + 'px', animation: `pfr ${anim === 'run' ? .45 : anim === 'walk' ? .7 : 1.4}s steps(${n}) infinite` });
+  (layer || layers.people).appendChild(d); return d; }
+function petWalk(k, x0, x1, y, h, dur, anim, cls) { const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); Object.assign(w.style, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
+  const s = petSpr(k, h, anim, w); s.classList.add('turn'); s.style.animation += `, turn ${dur}s steps(1) infinite`; s.style.animationDelay = `0s, ${w.style.animationDelay}`; layers.people.appendChild(w); return w; }
+function petStay(k, x, y, h, anim, cls, flip) { const s = petSpr(k, h, anim); s.classList.add(...(cls || '').split(' ').filter(Boolean)); Object.assign(s.style, { position: 'absolute', left: x + 'px', top: y + 'px' }); if (flip) s.style.transform = 'scaleX(-1)'; return s; }
 function pet(file, x, y, w, cls) { const i = new Image(); i.src = A2 + file + '.webp'; i.className = 'pc petbob ' + (cls || ''); Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px' }); layers.people.appendChild(i); return i; }
 function toast(msg) { let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => t.classList.remove('on'), 2600); }
 function buildPlots() {
@@ -368,8 +377,11 @@ function buildLife() {
   sprite('staff_som', 96, 1220, A - 8, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
   sprite('staff_wit', 262, 1214, A - 8, ['idle'], { cls: 'day', flip: true });
   sprite('staff_noina', 190, 1490, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
-  SPK.d = { day: pet('pet_dog', 176, 1036, 28, 'dog wander'), nite: null }; pet('pet_rooster', 246, 742, 20, 'day peck'); pet('pet_rooster', 270, 756, 18, 'day peck');
-  (G.pets || []).slice(0, 2).forEach((pp, i) => { const id = typeof pp === 'string' ? pp : (pp && pp.id); if (id) pet('pet_' + id, 200 + i * 24, 720, 24); });
+  SPK.d = { day: petWalk('dog', 60, 320, 1024, 28, 12, 'run', 'day'), nite: petStay('dog', 214, 1030, 24, 'sulk', 'nite') };
+  petWalk('dog', 150, 260, 834, 26, 16, 'walk', 'day'); petWalk('cat', 40, 190, 898, 22, 20, 'walk', 'day'); petStay('cat', 96, 806, 20, 'sulk', 'nite');
+  petWalk('rooster', 196, 270, 736, 24, 14, 'walk', 'day'); petStay('rooster', 250, 748, 22, 'idle', 'day', true); petWalk('rooster', 20, 120, 1256, 22, 18, 'walk', 'day');
+  petWalk('turtle', 200, 260, 1520, 18, 40, 'walk', ''); petWalk('otter', 40, 330, 1590, 22, 30, 'walk', 'day'); 
+  (G.pets || []).slice(0, 2).forEach((pp, i) => { const id = typeof pp === 'string' ? pp : (pp && (pp.id || pp.k)); if (id && PSZ[id]) petWalk(id, 170 + i * 30, 250, 724 + i * 8, 16, 15 + i * 4, 'walk', 'day'); });
   // birds over the hills by day
   for (let i = 0; i < 3; i++) { const b = document.createElement('i'); b.className = 'bird day'; Object.assign(b.style, { top: (60 + i * 34) + 'px', animationDelay: -(i * 6) + 's', animationDuration: (18 + i * 5) + 's' }); layers.fx.appendChild(b); }
 }
