@@ -4161,3 +4161,11 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qh-pre{left:6px;right:6px;transform:none;width:fit-content;max-width:calc(100% - 12px);margin:0 auto}
 .fp-qh .qh-col{align-content:stretch}
 .modal:has(.fp-qh){background:var(--bg)}
+
+/* v1.91.392 usability pass: grades readable on white (≥4.5:1), tiles the same height in every language, rest keeps the intensity row in place */
+.qp-g.g-A,.g-A{background:#c8402c}.qp-g.g-B,.g-B{background:#b83f76}.qp-g.g-C,.g-C{background:#2a7d4a}.qp-g.g-D,.g-D{background:#2f6fb8}.qp-g.g-E,.g-E{background:#6758c4}
+.qh-col{grid-auto-rows:1fr}
+.qh-int.off{opacity:.55}.qh-int.off button{cursor:default}
+.qh-int .qh-inote{flex:1;align-self:center;min-height:34px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted,#b9b2d0)}
+.qh-int .qh-inote{min-height:40px}@media (pointer:coarse){.qh-int .qh-inote{min-height:44px}}
+.qh-m b{overflow-wrap:normal;word-break:normal;-webkit-hyphens:auto;hyphens:auto}:lang(en) .qh-m b{font-size:12px;letter-spacing:-.01em}

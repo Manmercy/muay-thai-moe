@@ -36952,5 +36952,9 @@
  "ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ลานมวยเก่าที่พิมายได้ราคาพิเศษ": "Sirichai camp can now open an Isan branch · see the land in Camp ▸ Branches · the old boxing yard in Phimai comes at a special price",
  "ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ": "Sirichai camp can now open a Northern branch · see the land in Camp ▸ Branches · the hillside plot in Mae Rim comes at a special price",
  " · เปิดสาขาได้ที่ ค่าย ▸ สาขา": " · open a branch in Camp ▸ Branches",
- "<div class=\"qh-int\" role=\"group\" aria-label=\"ความหนัก\"><span class=\"qh-il\">ความหนัก</span>": "<div class=\"qh-int\" role=\"group\" aria-label=\"Intensity\"><span class=\"qh-il\">Intensity</span>"
+ "<div class=\"qh-int\" role=\"group\" aria-label=\"ความหนัก\"><span class=\"qh-il\">ความหนัก</span>": "<div class=\"qh-int\" role=\"group\" aria-label=\"Intensity\"><span class=\"qh-il\">Intensity</span>",
+ "พักฟื้นไม่มีหนัก-เบา": "No intensity while resting",
+ "บาดเจ็บ งดซ้อม": "Injured, no training",
+ "<div class=\"qh-int off\" role=\"group\" aria-label=\"ความหนัก\"><span class=\"qh-il\">ความหนัก</span><span class=\"qh-inote\">": "<div class=\"qh-int off\" role=\"group\" aria-label=\"Intensity\"><span class=\"qh-il\">Intensity</span><span class=\"qh-inote\">",
+ "พักรักษา · อีก ": "Recovering · "
 }
