@@ -61,7 +61,8 @@ const xmasWear=f=>!!f&&LOY_SP.includes(f.id)&&f.canon&&(xmasLookNow()||(f.outfit
 /* v1.91.326 (Man drew Pailin's and Baiyok's Christmas sprites + specials): they wear them in the event bouts, or whenever their profile look is set to
    Christmas once the outfit is unlocked (they have no Outfit tab — the profile's “คริสต์มาส” button is the switch) */
 const xmasKey2=f=>!f?null:f.id==="pailin"?"pailin":(f.sprite==="baiyok"||f.sprite==="baiyok_white")?"baiyok":null;
-const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;return typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")&&typeof G!=="undefined"&&G&&G.pLook&&G.pLook[f.id]==="xmas"?k:null;}catch(e){return null;}};
+const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;const o=f.outfit==="xmas"||f.outfit==="base"?f.outfit:typeof xlOutOf==="function"?xlOutOf(f.id):"base";return o==="xmas"&&typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")?k:null;}catch(e){return null;}};
+/* v1.91.388 (Man, player report): their pixel outfit is its own pick in the "ชุด" tab (G.xlOut), no longer tied to the profile picture */
 const loyImg=(id,name,f)=>xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
 /* v1.91.206 (Man: draw the men side-on, legs apart when they run) — a code-drawn man in profile, 24x32 pixels per frame, built from
    simple shapes and outlined automatically, laid out as a 512x768 sheet like the girls (row 2 = a 4-frame run, row 5 = arms up). */

@@ -36541,5 +36541,9 @@
  "ยังค้างอยู่ · ไปทริป": "'s story is still open · take a trip to ",
  "<div class=\"ep-line\">📜 เรื่องของ": "<div class=\"ep-line\">📜 ",
  "แพ้…ทั้งค่ายยังยืนอยู่ ส่งคนอื่นขึ้นแก้มือได้อีกครั้ง": "lost... the whole camp is still standing. Someone else can step up for a rematch.",
- "แพ้ไปหนึ่งยก…แต่คืนนี้ยังส่งคนอื่นขึ้นแก้มือได้อีกครั้ง": "lost a round... but tonight someone else can still step up for a rematch."
+ "แพ้ไปหนึ่งยก…แต่คืนนี้ยังส่งคนอื่นขึ้นแก้มือได้อีกครั้ง": "lost a round... but tonight someone else can still step up for a rematch.",
+ "\n    <p class=\"meta center\">แตะรูปเพื่อใส่ · ชุดเปลี่ยนแค่ตัวพิกเซล · รูปในฉากเลือกแยกได้ที่ปุ่มใต้รูปในโปรไฟล์</p></div>": "\n    <p class=\"meta center\">Tap a picture to wear it · this only changes the pixel sprite · pick the story picture separately with the buttons under the profile portrait</p></div>",
+ " ชุดซานต้า: ": " Santa outfit: ",
+ "</b><small>ใส่อยู่</small></div></div>\n    <div class=\"ogrid\">": "</b><small>Wearing</small></div></div>\n    <div class=\"ogrid\">",
+ "ปลดในอีเวนต์คริสต์มาส": "Unlocked in the Christmas event"
 }
