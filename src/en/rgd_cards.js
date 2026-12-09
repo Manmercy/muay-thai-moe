@@ -135,7 +135,7 @@ add2(c,{
   T("happy","But today I want to punch because I want to, not because anyone told me to."),
   N("The bag swings until the chain clanks. Tabtim laughs out loud with tears running down."),
   T("happy","Kicks are mine, punches are mine. …I'm taking both, P'.")]},
- rgd2_tt_sr4:{r:"SR",t:"A Rocket Named Orange Cat",hint:"Very close with Tabtim",bg:"fair_fest",need:inB(c,70),steps:[
+ rgd2_tt_sr4:{r:"SR",t:"A Rocket Named Orange Cat",hint:"Very close with Tabtim, once Nil accepts her",bg:"fair_fest",need:G=>inB(c,70)(G)&&(sn("rgd_tabtim_ms_1")(G)||!!(G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin)),steps:[
   N("Rocket festival. Phet and Nil drive their pickup all the way to the camp to fetch Tabtim — this year the family rocket has their little sister's name on it."),
   {n:"npc",who:"Brother Petch",t:"This one's called 'Orange Cat'. If it doesn't go high, blame Nil."},
   {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"I just mixed the powder. The one who names it owns it."},
@@ -212,7 +212,7 @@ add2(c,{
   {n:"npc",who:"Chaba's brother",t:"You did this all night?"},
   S("happy","…Manager held the torch. Chaba hammered the nails."),
   S("flustered","Can't fix you, brother. …But can make a way for you.")]},
- rgd2_cb_sr4:{r:"SR",t:"In the Same Boat Again",hint:"Very close with Chaba",bg:"pier_south",need:inB(c,70),steps:[
+ rgd2_cb_sr4:{r:"SR",t:"In the Same Boat Again",hint:"Very close with Chaba, once she sails at sea again",bg:"pier_south",need:G=>inB(c,70)(G)&&(sn("rgd_chaba_ms_6")(G)||!!(G.region&&G.region.ep&&G.region.ep.south&&G.region.ep.south.fin)),steps:[
   N("The sailing club in Phuket has a two-seater rigged so someone in a wheelchair can steer. Chaba booked one."),
   {n:"npc",who:"Chaba's brother",t:"…You really want me on the helm? I haven't touched a boat in years."},
   S("happy","You take the helm, I'll trim the sail. Like when I was eight."),
