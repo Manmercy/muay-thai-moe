@@ -8171,7 +8171,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.407";
+const VERSION="1.91.408";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8934,10 +8934,10 @@ function fpTrainHub(f,free){const cur=f.plan.preset,lk=!free&&trLocked(f),dsc=k=
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(f.camp==="player"?"Sirichai Camp":"")}</span></div>
      <div class="qh-pre ${lk?"ok":""}"><b>${isAway(G,f.id)?"Away":f.injury?`Recovering · ${f.injury} weeks`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${lk?" ✓":""}</b>${f.injury?"":`<small>${dsc(cur)}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div></div>
-   <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
-   ${(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
+   <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   ${free?"":(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
 function presetPicker(f){return `<div class="tgrid">${Object.entries(PRESETS).map(([k,p])=>`<button data-act="preset" data-f="${f.id}" data-v="${k}" ${trLocked(f)?"disabled":""} aria-pressed="${f.plan.preset===k}" title="${p.desc}">${p.name}</button>`).join("")}</div>
-  <div class="tgrid three" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`;}
+  <div class="tgrid three" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`;}
 const AX_PRESET={"Punch":"punch","Kick":"kick","Knee-Elbow":"knee","Defense":"defense","Body":"cond","Mind":"defense"};
 // v1.14: advice follows the engine's real bonuses (prep in fight week, counter preset before it) and picks a safe intensity
 function projF(f,p,i){return fatigueAfter(G,f,p,i);}
@@ -9096,14 +9096,14 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${typeof scStrip==="function"&&scOn()?scStrip(f):""}<div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ Skills ready</button>`:""}<span class="pill ${L?"":"gold"}">${isAway(G,f.id)?`Away from camp · back in ${awayLeft(G,f.id)} weeks`:f.injury?"Recovering":PRESETS[f.plan.preset].name+(rest?"":" · "+INTENSITY[f.plan.intensity].name)}</span></div>
-    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm" data-act="tpick" data-id="${f.id}">Program</button>`}${coachOn()&&!L?`<button class="btn sm" data-act="advice" data-id="${f.id}">Coach's advice</button>`:""}
-     ${isAway(G,f.id)?`<span class="tc-ok auto">Away from camp · no training</span>`:autoOn(f)?`<span class="tc-ok auto">↻ Same programme for ${autoLeft(f)} more weeks</span>`:L?`<span class="tc-ok">✓ Program confirmed</span>`:`<button class="btn sm gold tc-go" data-act="tlock" data-id="${f.id}">Confirm program</button>`}</div>`}
+    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">Program</button>`}${coachOn()&&!L?`<button class="btn sm" data-act="advice" data-id="${f.id}">Coach's advice</button>`:""}
+     ${isAway(G,f.id)?`<span class="tc-ok auto">Away from camp · no training</span>`:autoOn(f)?`<span class="tc-ok auto">↻ Same programme for ${autoLeft(f)} more weeks</span>`:L?`<span class="tc-ok">✓ Program confirmed</span>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
 function tpickHTML(id){const f=G.F[id],rest=f.plan.preset==="rest"; /* v1.91.389 (Man): same layout as the Quick Mode hub */
   return `<h2>Training program · ${esc(f.name)}</h2>${fpTrainHub(f,true)}
-   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${f.id}" ${autoOn(f)?"checked":""}><span>Keep this programme for 4 weeks<small>${autoOn(f)?`${autoLeft(f)} weeks left · `:""} No weekly confirm needed; fight plans follow the coach's pick. Untick any time.</small></span></label>
-   <div class="mfoot"><button class="btn primary" data-act="tpickok" data-id="${f.id}">Confirm program</button></div>`;} /* v1.91.394 (journey test): picking and confirming were two separate steps; the pop-up button now confirms */
+   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${f.id}" ${autoOn(f)?"checked":""}><span>Keep this plan for 4 weeks <small>${autoOn(f)?`(weeks left: ${autoLeft(f)})`:"(no need to confirm each week)"}</small></span></label>
+   <div class="mfoot tpfoot"><button class="btn gold tpgo" data-act="tpickok" data-id="${f.id}">Confirm program</button></div>`;} /* v1.91.408 (Man): the 4-week line is one line, the confirm button is big, gold and pulses */ /* v1.91.394 (journey test): picking and confirming were two separate steps; the pop-up button now confirms */
 const TGT={head:"Head",body:"Body",legs:"Legs"};
 function nextBooking(f){return G.bookings.filter(b=>b.a===f.id).sort((x,y)=>x.week-y.week)[0];}
 // fight plan folds to one line; the sheet holds the choices and a confirm
@@ -20479,10 +20479,11 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"<b>Skill points</b>! Press <b>+</b> to learn a first move. Learned moves can be used in fights; save the rest for later."};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
     if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Training minigame: press <b>Punch!</b> three times.":"Training done. Press <b>OK</b>."};
+    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"The <b>Balanced</b> program is fine. Press <b>Confirm program</b>."};
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"Camp activities come next week. Press <b>End week now</b>."};
     if(UI.modal)return null;
     if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"Let's watch Kati train first. Tap the <b>Train</b> tab."};
-      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tlock"]','main [data-act="tlock"]'],t:"The <b>Balanced</b> program is fine. Press <b>Confirm program</b>."};}
+      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Pick Kati's training: tap <b>Programme</b>"};}
     const o=(G.offers||[]).find(x=>x.first);
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to fight tonight. Tap the <b>Fights</b> tab."};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"A show bout, not ranked, against a weaker opponent. Press <b>Accept</b>."};}

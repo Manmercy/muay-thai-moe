@@ -1887,9 +1887,9 @@ body.hasnews main .qh{margin-top:46px} /* v1.91.382: Quick Mode hub makes room f
 .carebtns .oilrub .pxi{width:36px;height:36px}.carebtns .oilrub.go{box-shadow:inset 0 0 0 2px var(--gold)}.carebtns .oilrub.go:active{transform:scale(.96)}
 
 /* v1.88 keep-programme tick: quiet, below the choices */
-.autotr{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;padding:10px 4px 0;border-top:1px dashed rgba(255,255,255,.12);cursor:pointer;color:var(--mut,#b9b0cc);font-size:13px}
+.autotr{display:flex;gap:10px;align-items:center;margin:10px 0 2px;padding:8px 4px 0;border-top:1px dashed rgba(255,255,255,.12);cursor:pointer;color:var(--mut,#b9b0cc);font-size:13px}
 .autotr input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--gold,#f2c94c)}
-.autotr span{display:flex;flex-direction:column;gap:2px}.autotr small{font-size:13px;opacity:.8;line-height:1.35}
+.autotr span{display:block;line-height:1.35}.autotr small{font-size:13px;opacity:.75}
 .tc-ok.auto{color:#cfc6e6;background:rgba(160,140,220,.10);box-shadow:inset 0 0 0 2px rgba(160,140,220,.45);font-weight:600}
 
 /* v1.88 yearly theme chip */
@@ -4260,3 +4260,13 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .hofhd{padding-right:48px}
 .lbme .qlb-off{flex-basis:auto;min-height:0;padding:2px 0;background:none;border:0;box-shadow:none;clip-path:none;color:var(--muted,#b9b2d0);text-decoration:underline;font-weight:500}.lbme .qlb-off::before,.lbme .qlb-off::after{display:none}
 .ep-due{color:#f2b233;font-weight:700}
+
+/* v1.91.408 (Man): programme confirm button reads as the one thing to press */
+.tpfoot{margin-top:10px}.tpfoot .tpgo{flex:1;min-height:52px;font-size:18px;box-shadow:0 0 0 2px #000,0 0 14px rgba(242,201,76,.55);animation:tpgo 1.4s ease-in-out infinite}
+@keyframes tpgo{50%{box-shadow:0 0 0 2px #000,0 0 24px 4px rgba(242,201,76,.9);filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.tpfoot .tpgo{animation:none}}
+/* v1.91.408 (Man): intensity colours — light green, normal yellow, heavy red (faint when not picked, full when picked) */
+.qh-int button.int-light{color:#7fe0a0}.qh-int button.int-normal{color:#f2c94c}.qh-int button.int-heavy{color:#ff7b86}
+.qh-int button.int-light[aria-pressed="true"]{background:#2f9e5c;color:#fff}
+.qh-int button.int-normal[aria-pressed="true"]{background:#e2b53a;color:#2a1a00}
+.qh-int button.int-heavy[aria-pressed="true"]{background:var(--red);color:#fff}

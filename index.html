@@ -1893,9 +1893,9 @@ body.hasnews main .qh{margin-top:46px} /* v1.91.382: Quick Mode hub makes room f
 .carebtns .oilrub .pxi{width:36px;height:36px}.carebtns .oilrub.go{box-shadow:inset 0 0 0 2px var(--gold)}.carebtns .oilrub.go:active{transform:scale(.96)}
 
 /* v1.88 keep-programme tick: quiet, below the choices */
-.autotr{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;padding:10px 4px 0;border-top:1px dashed rgba(255,255,255,.12);cursor:pointer;color:var(--mut,#b9b0cc);font-size:13px}
+.autotr{display:flex;gap:10px;align-items:center;margin:10px 0 2px;padding:8px 4px 0;border-top:1px dashed rgba(255,255,255,.12);cursor:pointer;color:var(--mut,#b9b0cc);font-size:13px}
 .autotr input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--gold,#f2c94c)}
-.autotr span{display:flex;flex-direction:column;gap:2px}.autotr small{font-size:13px;opacity:.8;line-height:1.35}
+.autotr span{display:block;line-height:1.35}.autotr small{font-size:13px;opacity:.75}
 .tc-ok.auto{color:#cfc6e6;background:rgba(160,140,220,.10);box-shadow:inset 0 0 0 2px rgba(160,140,220,.45);font-weight:600}
 
 /* v1.88 yearly theme chip */
@@ -4266,6 +4266,16 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .hofhd{padding-right:48px}
 .lbme .qlb-off{flex-basis:auto;min-height:0;padding:2px 0;background:none;border:0;box-shadow:none;clip-path:none;color:var(--muted,#b9b2d0);text-decoration:underline;font-weight:500}.lbme .qlb-off::before,.lbme .qlb-off::after{display:none}
 .ep-due{color:#f2b233;font-weight:700}
+
+/* v1.91.408 (Man): programme confirm button reads as the one thing to press */
+.tpfoot{margin-top:10px}.tpfoot .tpgo{flex:1;min-height:52px;font-size:18px;box-shadow:0 0 0 2px #000,0 0 14px rgba(242,201,76,.55);animation:tpgo 1.4s ease-in-out infinite}
+@keyframes tpgo{50%{box-shadow:0 0 0 2px #000,0 0 24px 4px rgba(242,201,76,.9);filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.tpfoot .tpgo{animation:none}}
+/* v1.91.408 (Man): intensity colours — light green, normal yellow, heavy red (faint when not picked, full when picked) */
+.qh-int button.int-light{color:#7fe0a0}.qh-int button.int-normal{color:#f2c94c}.qh-int button.int-heavy{color:#ff7b86}
+.qh-int button.int-light[aria-pressed="true"]{background:#2f9e5c;color:#fff}
+.qh-int button.int-normal[aria-pressed="true"]{background:#e2b53a;color:#2a1a00}
+.qh-int button.int-heavy[aria-pressed="true"]{background:var(--red);color:#fff}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -12609,7 +12619,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.407";
+const VERSION="1.91.408";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -13372,10 +13382,10 @@ function fpTrainHub(f,free){const cur=f.plan.preset,lk=!free&&trLocked(f),dsc=k=
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(f.camp==="player"?"ค่ายศิริชัย":"")}</span></div>
      <div class="qh-pre ${lk?"ok":""}"><b>${isAway(G,f.id)?"ไม่อยู่ค่าย":f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${lk?" ✓":""}</b>${f.injury?"":`<small>${dsc(cur)}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div></div>
-   <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span><span class="qh-inote">${f.injury?"บาดเจ็บ งดซ้อม":"พักฟื้นไม่มีหนัก-เบา"}</span></div>`:`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
-   ${(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>ครูแดง</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
+   <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span><span class="qh-inote">${f.injury?"บาดเจ็บ งดซ้อม":"พักฟื้นไม่มีหนัก-เบา"}</span></div>`:`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   ${free?"":(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>ครูแดง</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
 function presetPicker(f){return `<div class="tgrid">${Object.entries(PRESETS).map(([k,p])=>`<button data-act="preset" data-f="${f.id}" data-v="${k}" ${trLocked(f)?"disabled":""} aria-pressed="${f.plan.preset===k}" title="${p.desc}">${p.name}</button>`).join("")}</div>
-  <div class="tgrid three" role="group" aria-label="ความหนัก">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`;}
+  <div class="tgrid three" role="group" aria-label="ความหนัก">${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`;}
 const AX_PRESET={"หมัด":"punch","เตะ":"kick","เข่า-ศอก":"knee","ป้องกัน":"defense","ร่างกาย":"cond","จิตใจ":"defense"};
 // v1.14: advice follows the engine's real bonuses (prep in fight week, counter preset before it) and picks a safe intensity
 function projF(f,p,i){return fatigueAfter(G,f,p,i);}
@@ -13534,14 +13544,14 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${typeof scStrip==="function"&&scOn()?scStrip(f):""}<div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ อัปสกิลได้</button>`:""}<span class="pill ${L?"":"gold"}">${isAway(G,f.id)?`ไม่อยู่ค่าย · กลับในอีก ${awayLeft(G,f.id)} สัปดาห์`:f.injury?"พักรักษาตัว":PRESETS[f.plan.preset].name+(rest?"":" · "+INTENSITY[f.plan.intensity].name)}</span></div>
-    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm" data-act="tpick" data-id="${f.id}">โปรแกรมฝึก</button>`}${coachOn()&&!L?`<button class="btn sm" data-act="advice" data-id="${f.id}">คำแนะนำครู</button>`:""}
-     ${isAway(G,f.id)?`<span class="tc-ok auto">ไม่อยู่ค่าย · พักซ้อม</span>`:autoOn(f)?`<span class="tc-ok auto">↻ ซ้อมแผนเดิมอีก ${autoLeft(f)} สัปดาห์</span>`:L?`<span class="tc-ok">✓ ยืนยันโปรแกรมแล้ว</span>`:`<button class="btn sm gold tc-go" data-act="tlock" data-id="${f.id}">ยืนยันโปรแกรม</button>`}</div>`}
+    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">โปรแกรมฝึก</button>`}${coachOn()&&!L?`<button class="btn sm" data-act="advice" data-id="${f.id}">คำแนะนำครู</button>`:""}
+     ${isAway(G,f.id)?`<span class="tc-ok auto">ไม่อยู่ค่าย · พักซ้อม</span>`:autoOn(f)?`<span class="tc-ok auto">↻ ซ้อมแผนเดิมอีก ${autoLeft(f)} สัปดาห์</span>`:L?`<span class="tc-ok">✓ ยืนยันโปรแกรมแล้ว</span>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
 function tpickHTML(id){const f=G.F[id],rest=f.plan.preset==="rest"; /* v1.91.389 (Man): same layout as the Quick Mode hub */
   return `<h2>โปรแกรมฝึก · ${esc(f.name)}</h2>${fpTrainHub(f,true)}
-   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${f.id}" ${autoOn(f)?"checked":""}><span>ซ้อมแผนนี้ต่อ 4 สัปดาห์<small>${autoOn(f)?`เหลืออีก ${autoLeft(f)} สัปดาห์ · `:""}ไม่ต้องยืนยันทุกสัปดาห์ แผนไฟต์ใช้ตามที่ครูแนะนำ เอาติ๊กออกได้ทุกเมื่อ</small></span></label>
-   <div class="mfoot"><button class="btn primary" data-act="tpickok" data-id="${f.id}">ยืนยันโปรแกรม</button></div>`;} /* v1.91.394 (journey test): picking and confirming were two separate steps; the pop-up button now confirms */
+   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${f.id}" ${autoOn(f)?"checked":""}><span>ซ้อมแผนนี้ต่อ 4 สัปดาห์ <small>${autoOn(f)?`(เหลือ ${autoLeft(f)})`:"(ไม่ต้องกดยืนยันทุกสัปดาห์)"}</small></span></label>
+   <div class="mfoot tpfoot"><button class="btn gold tpgo" data-act="tpickok" data-id="${f.id}">ยืนยันโปรแกรม</button></div>`;} /* v1.91.408 (Man): the 4-week line is one line, the confirm button is big, gold and pulses */ /* v1.91.394 (journey test): picking and confirming were two separate steps; the pop-up button now confirms */
 const TGT={head:"เล่นหัว",body:"เล่นลำตัว",legs:"เตะขา"};
 function nextBooking(f){return G.bookings.filter(b=>b.a===f.id).sort((x,y)=>x.week-y.week)[0];}
 // fight plan folds to one line; the sheet holds the choices and a confirm
@@ -24916,10 +24926,11 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"ได้<b>แต้มสกิล</b>แล้ว! กด<b>+</b>อัปท่าแรก ท่าที่อัปแล้วใช้ตอนชกได้ ที่เหลือเก็บไว้อัปทีหลังได้"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
     if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"มินิเกมซ้อม: กด<b>ต่อย!</b>ให้ครบ 3 ที":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
+    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"โปรแกรม<b>สมดุล</b>ใช้ได้เลย กด<b>ยืนยันโปรแกรม</b>"};
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"กิจกรรมค่ายไว้เรียนสัปดาห์หน้า กด<b>จบสัปดาห์เลย</b>"};
     if(UI.modal)return null;
     if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"มาดูกะทิซ้อมก่อน แตะแท็บ<b>ฝึก</b>"};
-      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tlock"]','main [data-act="tlock"]'],t:"โปรแกรม<b>สมดุล</b>ใช้ได้เลย กด<b>ยืนยันโปรแกรม</b>"};}
+      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"เลือกการซ้อมของกะทิ กด<b>โปรแกรมฝึก</b>"};}
     const o=(G.offers||[]).find(x=>x.first);
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"งานวัดมาชวนกะทิชกคืนนี้ แตะแท็บ<b>ไฟต์</b>"};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"ไฟต์โชว์ไม่นับอันดับ คู่ชกอ่อนกว่า กด<b>รับไฟต์</b>"};}
@@ -25359,7 +25370,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="6879d8638b";
+var B="3621bbf924";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

@@ -58,7 +58,7 @@ for(let w=0;w<60;w++){
   const ids=await ev(()=>roster(G).map(f=>f.id));
   for(const id of ids){if(await tap(`[data-act=advice][data-id=${id}]`)){if(!seenModal.has('advice')){seenModal.add('advice');await shot('advice');await audit('advice');}
       const rb=await p.$$(`[data-act=useroad]`);if(rb.length){await rb[w%rb.length].click().catch(()=>{});}else await tap('.mfoot [data-act=closeModal]');}
-    if(await tap(`[data-act=tlock][data-id=${id}]`)){if(await has('[data-act=dtap]')){for(let i=0;i<3;i++){await tap('[data-act=dtap]');await p.waitForTimeout(250);}await p.waitForTimeout(900);if(!seenModal.has('drill')){seenModal.add('drill');await shot('drill');}await tap('.dres [data-act=dskip]');}}}
+    if(await tap(`[data-act=tpick][data-id=${id}]`)&&await tap('[data-act=tpickok]')){if(await has('[data-act=dtap]')){for(let i=0;i<3;i++){await tap('[data-act=dtap]');await p.waitForTimeout(250);}await p.waitForTimeout(900);if(!seenModal.has('drill')){seenModal.add('drill');await shot('drill');}await tap('.dres [data-act=dskip]');}}}
   // people: alternate gift and date
   await ev(()=>{ACT.tab({v:'people'})});await p.waitForTimeout(150);if(w===1)await shot('people');
   const who=ids[w%ids.length];
