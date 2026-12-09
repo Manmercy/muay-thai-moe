@@ -383,8 +383,9 @@ const PAGE = {
   cards: () => ({ t: 'การ์ดซัพพอร์ต', e: 'SUPPORT CARDS', sub: '', body: stub('ในเกมจริงคือหน้าการ์ดซัพพอร์ต') }),
   van: () => { const c = P.car, v = (G.fac || {}).van || 0;
     return { t: 'รถค่าย', e: 'CAMP VAN', sub: c ? CARS[c] + ' · ระดับรถ ' + v : 'ยังไม่มีรถประจำค่าย', body: c ? row('รถที่ใช้อยู่', CARS[c], '<b class="ok">พร้อมวิ่ง</b>') + row('นักเรียนสนใจค่ายเพิ่ม', 'รถรับส่งช่วยดึงนักเรียน', '<b>+' + v * 4 + '</b>') + row('ไปต่อยต่างจังหวัด', 'ไฟต์ไกลเหนื่อยน้อยลง', '') + stub('ในเกมจริง: เปลี่ยนรถ · อัปเกรด · ออกทริป') : empty('ซื้อรถในเมนูจัดการค่าย') }; },
-  chat: () => { const f = HSEL || roster()[0]; return { t: f.name, e: 'CHAT', sub: `ความไว้ใจ ${Math.round(f.trust || 0)} · สนิท ${Math.round(f.bond || 0)}`, body: stub(`เปิดห้องแชทกับ${f.name} (เหมือนแชทในเกมเดิม)`) }; },
-  date: () => { const f = HSEL || roster()[0]; return { t: 'ชวน' + f.name + 'ไปเที่ยว', e: 'DATE', sub: 'เลือกที่ไป', body: row('คาเฟ่มะลิ', 'นั่งชิลริมน้ำ', '') + row('ตลาดนัด', 'เดินเล่น ซื้อขนม', '') + row('วัดบนเขา', 'ไหว้พระ ดูวิว', '') + row('ริมน้ำ', 'ลอยกระทง · ดูดาว', '') + stub('ในเกมจริงคือระบบเดตเดิม') }; },
+  chat: () => { const f = HSEL || roster()[0]; return { t: f.name, e: 'CHAT', sub: `ความไว้ใจ ${Math.round(f.trust || 0)} · สนิท ${Math.round(f.bond || 0)}`, body: stub(`เปิดห้องแชทกับ${f.name} (เหมือนแชทในเกมเดิม)`) + `<button class="go" data-go="date">ชวน${f.name}ไปเที่ยว</button>` }; },
+  date: () => { const f = HSEL || roster()[0]; return { t: 'ชวน' + f.name + 'ไปเที่ยว', e: 'DATE', sub: 'เลือกที่ไป', body: [['คาเฟ่มะลิ', 'นั่งชิลริมน้ำ'], ['ตลาดนัด', 'เดินเล่น ซื้อขนม'], ['วัดบนเขา', 'ไหว้พระ ดูวิว'], ['ริมน้ำ', 'ลอยกระทง · ดูดาว']].map(([a, b]) => `<div data-go="dateplace" data-p="${a}" class="tap">${row(a, b, '›')}</div>`).join('') + stub('ในเกมจริงคือระบบเดตเดิม') }; },
+  dateplace: () => { const f = HSEL || roster()[0]; return { t: 'เดตกับ' + f.name, e: 'DATE', sub: 'ชั้นที่ 3 — ลองกด ย้อนกลับ กับ หน้าค่าย', body: stub('ฉากเดต') }; },
   boat: () => ({ t: 'ท่าเรือ', e: 'COMING SOON', sub: 'ล็อกไว้', body: empty('ฟีเจอร์ในอนาคต') }),
   checkin: () => ({ t: 'เช็กอินรายวัน', e: 'DAILY CHECK-IN', sub: 'มาทุกวันรับของ', body: stub('ในเกมจริงคือระบบรางวัลรายวันที่มีอยู่แล้ว') }),
   mail: () => ({ t: 'จดหมาย', e: 'MAIL', sub: `${(G.mail || []).filter(m => !m.done).length} ฉบับยังไม่ได้อ่าน`, body: (G.mail || []).slice(-8).reverse().map(m => row(m.title || m.t || m.from || 'จดหมาย', m.body ? String(m.body).slice(0, 60) : '', m.done ? '' : '<b class="warn">ใหม่</b>')).join('') || empty('ยังไม่มีจดหมาย') }),
@@ -393,21 +394,30 @@ const PAGE = {
   settings: () => ({ t: 'ตั้งค่า', e: 'SETTINGS', sub: '', body: stub('ในเกมจริงคือหน้าตั้งค่าเดิม') }),
 };
 let busy = false;
-function open(k, x, y, zoom = true) {
-  if (busy) return; busy = true;
-  const p = PAGE[k](), el = $('#page');
+/* pages stack up: Back goes one level up, Home goes straight back to the camp */
+const STACK = []; let CUR = null;
+function render(k) { const p = PAGE[k](), el = $('#page'); CUR = k;
   el.querySelector('h1').textContent = p.t; el.querySelector('.en').textContent = p.e; el.querySelector('.sub').textContent = p.sub; el.querySelector('.body').innerHTML = p.body;
+  el.querySelector('.back').setAttribute('aria-label', STACK.length ? 'ย้อนกลับ' : 'กลับหน้าค่าย'); el.classList.toggle('deep2', STACK.length > 0); el.querySelector('.in').scrollTop = 0; }
+function open(k, x, y, zoom = true) {
+  const el = $('#page');
+  if (el.classList.contains('open')) { STACK.push(CUR); swap(() => render(k), 1); return; }
+  if (busy) return; busy = true; STACK.length = 0; render(k);
   el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px');
   document.body.classList.add('flying');
   if (zoom && !REDUCED) { sc.style.transformOrigin = `${x}px ${y}px`; sc.classList.add('zoom'); }
   setTimeout(() => { el.classList.add('open'); el.querySelector('.back').focus({ preventScroll: true }); }, zoom && !REDUCED ? 300 : 0);
 }
+function swap(fn, dir) { const inn = $('#page .in'); if (REDUCED) { fn(); return; } inn.style.transition = 'opacity .14s, transform .14s'; inn.style.opacity = 0; inn.style.transform = `translateX(${dir * -24}px)`;
+  setTimeout(() => { fn(); inn.style.transition = 'none'; inn.style.transform = `translateX(${dir * 24}px)`; requestAnimationFrame(() => { inn.style.transition = 'opacity .22s, transform .26s var(--ease)'; inn.style.opacity = 1; inn.style.transform = 'none'; }); }, 140); }
 function close() {
-  const el = $('#page'); el.classList.remove('open');
+  const el = $('#page'); el.classList.remove('open'); STACK.length = 0;
   setTimeout(() => { sc.classList.remove('zoom'); document.body.classList.remove('flying'); busy = false; }, REDUCED ? 0 : 260);
 }
-$('#page .back').onclick = close;
-addEventListener('keydown', e => { if (e.key === 'Escape' && $('#page').classList.contains('open')) close(); });
+function back() { if (STACK.length) { const k = STACK.pop(); swap(() => render(k), -1); } else close(); }
+$('#page .back').onclick = back; $('#page .home').onclick = close;
+$('#page .body').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) open(g.dataset.go, 0, 0); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#page').classList.contains('open')) back(); });
 document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { const r = b.getBoundingClientRect(); open(b.dataset.page, r.left + r.width / 2, r.top + r.height / 2, false); }));
 
 /* ---------- HUD + girl of the day ---------- */

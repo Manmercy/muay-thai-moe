@@ -242,6 +242,22 @@ body.flying .tod{opacity:0;pointer-events:none}
 #toast{position:fixed;z-index:9;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--ease);background:rgba(20,22,58,.92);color:#fff;border-radius:14px;padding:10px 14px;font:400 13px/1.45 'Mitr',sans-serif;text-align:center;max-width:300px;border:1px solid rgba(255,227,166,.35)}
 #toast b{display:block;font-weight:500;color:#FFE3A6}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* page navigation: Back (one level up) and Home (straight to the camp) are two buttons */
+#page .pnav{position:fixed;z-index:3;top:calc(12px + env(safe-area-inset-top));left:12px;display:flex;gap:8px;opacity:0;transform:translateX(-8px);transition:opacity .4s var(--ease) .2s,transform .5s var(--ease) .2s}
+#page.open .pnav{opacity:1;transform:none}
+#page .pnav .back{position:static;width:44px;height:44px;padding:0;justify-content:center;opacity:1;transform:none;transition:none}
+#page .pnav .home{height:44px;padding:0 14px 0 12px;border-radius:999px;border:0;display:flex;align-items:center;gap:6px;background:var(--cream);color:var(--ink);font:400 14px 'Mitr',sans-serif;cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink),0 3px 0 1.5px var(--ink)}
+#page .tap{cursor:pointer}
+#page .go{margin-top:14px;width:100%;height:48px;border-radius:14px;border:0;background:#e0456a;color:#fff;font:400 15px 'Mitr',sans-serif;cursor:pointer}
+/* the girl who wants to talk: half body as before, a small bubble that sits beside her, not on her */
+#girl .bub{left:10px;top:auto;bottom:12px;width:min(200px,52vw);padding:10px 10px 8px;border-radius:14px}
+#girl .nm{top:-11px;left:10px;font-size:12px;padding:1px 10px}
+#girl p{font-size:12px;line-height:1.45;margin:4px 0 8px}
+#girl .sw{display:none}
+#girl .bub{display:grid;grid-template-columns:1fr 1fr;column-gap:6px}#girl .bub>p{grid-column:1/-1}
+#girl .bub .b{height:36px;font-size:13px;padding:0 6px}
+#girl{overflow:hidden;height:300px}#girl .por{height:600px;bottom:-300px;right:-30px}
+#girl .bub::after{content:"";position:absolute;right:-9px;top:22px;border:8px solid transparent;border-left-color:#FFFBEE;border-right:0}
 /* wind */
 .sway{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
 .breeze{transform-origin:50% 100%;animation:breeze 4.5s ease-in-out infinite}
@@ -339,7 +355,7 @@ body.flying .tod{opacity:0;pointer-events:none}
   <button class="s" data-page="dorm"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4a3 3 0 0 1 0 6M21 20c0-3-1.6-5.2-4-5.8"/></svg></span>ตัวละคร<small>PEOPLE</small></button>
   <button class="ew" title="ต้นแบบ: จบสัปดาห์ในเกมจริง"><span>จบสัปดาห์<small>NEXT WEEK</small></span></button>
 </nav>
-<div id="page" role="dialog" aria-modal="true"><button class="back" aria-label="กลับหน้าค่าย"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>หน้าค่าย</button>
+<div id="page" role="dialog" aria-modal="true"><nav class="pnav"><button class="back" aria-label="กลับหน้าค่าย"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="home" aria-label="หน้าค่าย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>หน้าค่าย</span></button></nav>
   <div class="in"><div class="en"></div><h1></h1><p class="sub"></p><div class="body"></div></div></div>
 <div class="rainfx" aria-hidden="true"></div>
 <div id="veil">กำลังจัดค่าย…</div>
