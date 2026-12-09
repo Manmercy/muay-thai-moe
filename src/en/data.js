@@ -33,7 +33,7 @@ const PROFILES={
   likes:["Isan sausage","Grandma's old motorbike","Turning everything into a contest"],
   dislikes:["Being pitied","Lots of rules","Places where you must be prim, like temples"],
   hobby:"Draws tiger tattoo designs in her sketchbook",
-  story:"Raised by her grandma alone. Grandma took her to get a leaping-tiger sak yant at fifteen, saying tigers mean protection, not ferocity",
+  story:"Raised by her grandma alone. Grandma took her to get a tiger tattoo at fifteen, saying tigers mean protection, not ferocity",
   secret:"Terrified of thunder, even though her name means 'sky'"},
 };
 const COACH={name:"Coach Daeng",color:"#c98a5a"};
@@ -136,7 +136,7 @@ const TALK={
   {q:"My juniors say I'm too strict. What do you think?",o:[["You're strict because you care, and they know it",3,"…I hope they really do"],["You are strict",1,"Honest. I like people who say it straight"],["Try smiling sometimes",0,"…(smiles a little) Like this? Enough"]]}],
  fah:[
   {q:"Isan sausage challenge, five skewers, loser pays!",know:"like0",o:[["Challenge accepted!",3,"Ha! I love this! …Wait, you're eating way too fast!"],["My treat, no contest needed",1,"Huh? Being this nice catches Fah off guard"],["Eating too much is bad for fighters",-1,"Just like the camp trainer. Boring"]]},
-  {q:"Everyone stares at Fah's tattoo weird. You think Fah's some kind of thug, right?",o:[["I'd like to know what it means",3,"…A leaping tiger yant. Grandma gave it to me. Thanks for asking"],["It looks cool, really sharp",2,"Ha! You've got taste"],["It looks a bit scary",-1,"See? Everyone thinks that"]]},
+  {q:"Everyone stares at Fah's tattoo weird. You think Fah's some kind of thug, right?",o:[["I'd like to know what it means",3,"…A tiger tattoo. Grandma took me to get it at fifteen. Thanks for asking."],["It looks cool, really sharp",2,"Ha! You've got taste"],["It looks a bit scary",-1,"See? Everyone thinks that"]]},
   {q:"If Fah beats Kati in the final, will you be mad at Fah?",o:[["No. I want both of you to fight your best",3,"…With an answer like that, Fah can't hate you"],["Of course I'll be mad",0,"Ha! Honest"],["Kati won't lose",1,"So confident! We'll see!"]]},
   {q:"Fah hates being pitied. Do you get that?",know:"dislike0",o:[["I do. I won't pity you, but I'll be beside you",3,"…That's exactly what Fah needs"],["Everyone needs encouragement",1,"Encouragement and pity aren't the same… but thanks"],["I don't get it at all",0,"It's fine. Fah doesn't really get herself either"]]},
   {q:"Wanna ride on the back of Grandma's motorbike up the mountain? It's kinda old",know:"like1",o:[["Sure, but ride slowly",3,"Can't promise! Haha, kidding, Fah'll go easy"],["Is an old bike like that safe?",-1,"Don't you insult Grandma's bike!"],["I'll drive",2,"Huh! You can ride? Gotta see this"]]}],

@@ -2928,7 +2928,7 @@ RG_ARC.alicia=[
   AL("sad","That year all three of us dropped off the national team. Mabelle hurt her knee, Minnie got cut. I'm the one who called them both to start a group."),
   AL("sad","I told them, 'People will remember us like when we wore the national team shirt.' ...Three years later, they remember only one of us."),
   MB("You idiot. If you hadn't asked me, I'd be selling secondhand bikes at home right now. Never would've stood on a stage."),
-  MN("I didn't come because I wanted to be famous. I came because you called me at 2 a.m., just like this.",{}),
+  MN("I didn't come because I wanted to be famous. I came because you called me at 2 a.m., just like this."),
   NR("Alicia looks down into her bowl of porridge.",{choice:[
    {t:"\"You can answer the label now\"",fx:bo(5),then:[AL("happy","...I do now. Tomorrow, Mint and I will go together.")]},
    {t:"Raise a bowl of porridge for a toast",fx:bo(4),then:[NR("Four bowls clink in the middle of the ring. Mint spills rice porridge on her lap."),AL("happy","Cheers. ...Tomorrow we go give the label our answer.")]}]})]},

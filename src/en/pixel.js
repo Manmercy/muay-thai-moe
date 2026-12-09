@@ -630,6 +630,13 @@ const CTALK_DAY=[
  [["f","Another round of Snakes and Ladders, Rin?"],["r","…No."],["f","Scared to lose!"],["r","Set up the board."]],
  [["r","Kati, is this the right smell?"],["k","It's burnt, Rin!"]],
  [["m","Who wants to try Mali's new khanom krok recipe~"],["k","Which recipe?"],["m","Kaeng tai pla~"],["k","…I'm going for a run first."]],
+ [["m","Ploy, eight o'clock this Friday, okay~?"],["p","…Shh."],["f","What's at eight!?"]],
+ [["m","Mali's chili plant is flowering~"],["p","Don't pick them yet. Wait till they turn red."]],
+ [["r","Fah, your bike's hit three thousand kilometers since the last oil change."],["f","I know already! …Thanks."]],
+ [["f","Rin! This omelette isn't burnt!"],["r","I listened to the oil. I didn't even look at the clock."]],
+ [["k","You're watching my tapes again, Ploy?"],["p","…You raised your elbow late last fight."],["k","That's not true! …Is it?"]],
+ [["f","Ploy, sing us a song!"],["p","Delete the clip first."],["f","Not deleting it!"]],
+ [["b","(photographing a cat on the sandbag)"],["k","What are you taking pictures of, Baiyok?"],["b","Photo twenty-three."]],
 ];
 const CTALK_NIGHT=[
  [["c","Ten o'clock! Bed, everyone!"],["k","One more round, Kru!"]],
