@@ -513,14 +513,15 @@ function hud() {
   $('#kru-t').textContent = n ? (T.gym ? `ยังไม่ยืนยันโปรแกรมฝึก ${T.gym} คน` : T.dorm ? 'ยังไม่ได้เลือกกิจกรรมค่ายนะ' : 'ยังไม่มีไฟต์ในตาราง') : 'ทำครบแล้ว จบสัปดาห์ได้เลย';
   const mail = (G.mail || []).filter(m => !m.done).length; const mn = $('#mailn'); if (mn) mn.textContent = mail || '';
 }
-(() => { const g = $('#girl'), gb = $('#girl .bub'); let sx = null, dx = 0;
-  const bye = () => { g.classList.add('gone'); document.body.classList.add('nogirl'); };
-  gb.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sx = e.clientX; dx = 0; gb.setPointerCapture(e.pointerId); g.style.transition = 'none'; });
-  gb.addEventListener('pointermove', e => { if (sx == null) return; dx = Math.max(0, e.clientX - sx); g.style.transform = `translateX(${dx}px)`; g.style.opacity = 1 - dx / 300; });
-  const end = () => { if (sx == null) return; sx = null; g.style.transition = ''; if (dx > 80) bye(); else { g.style.transform = ''; g.style.opacity = ''; } };
-  gb.addEventListener('pointerup', end); gb.addEventListener('pointercancel', end);
-  const sk = $('#later'); let sx2 = null; sk.addEventListener('pointerdown', e => { sx2 = e.clientX; }); sk.addEventListener('pointerup', e => { if (sx2 != null && e.clientX - sx2 > 40) bye(); sx2 = null; });
-  $('#later').onclick = bye; $('#talk').onclick = bye;
+(() => { const g = $('#girl'); let sx = null, sy = 0, dx = 0, moved = false, host = null;
+  const bye = () => { g.style.transition = ''; g.classList.add('gone'); document.body.classList.add('nogirl'); };
+  // swipe right anywhere on her: the bubble, the hint, or her body
+  const zone = document.createElement('div'); zone.className = 'gzone'; zone.setAttribute('aria-hidden', 'true'); g.appendChild(zone);
+  const down = e => { if (e.target.closest('#talk')) return; host = e.currentTarget; sx = e.clientX; sy = e.clientY; dx = 0; moved = false; try { host.setPointerCapture(e.pointerId); } catch (_) {} g.style.transition = 'none'; };
+  const move = e => { if (sx == null) return; dx = Math.max(0, e.clientX - sx); if (Math.abs(e.clientX - sx) > 6) moved = true; g.style.transform = `translateX(${dx}px)`; g.style.opacity = 1 - dx / 320; };
+  const up = e => { if (sx == null) return; const wasTap = !moved; sx = null; g.style.transition = ''; if (dx > 70) bye(); else { g.style.transform = ''; g.style.opacity = ''; if (wasTap && host && host.id === 'later') bye(); } };
+  [$('#girl .bub'), $('#later'), zone].forEach(el => { el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
+  $('#talk').onclick = bye;
 })();
 
 /* ---------- time of day: the player's real clock (?h=20 to try another hour) ---------- */
