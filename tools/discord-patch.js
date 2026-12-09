@@ -23,7 +23,9 @@ function patchesOf(src){
 }
 const args=process.argv.slice(2),send=args.includes('--send'),pi=args.indexOf('--prev');
 const cur=patchesOf(fs.readFileSync(path.join(__dirname,'..','src','ui.js'),'utf8'));
-const P=cur[cur.length-1];
+/* v1.91.417 (Man): --id 2.6 sends an older popup (used to post a held version before the newest one) */
+const ii=args.indexOf('--id'),wantId=ii>=0?args[ii+1]:null;
+const P=wantId?cur.find(x=>x.id===wantId):cur[cur.length-1];
 if(!P){console.log('no popup found');process.exit(0);}
 /* a popup can carry postAt (Thai time, e.g. "2026-12-04T12:00"): the push may come early, the post waits — the Coach Daeng workflow sends it on time */
 if(send&&P.postAt&&Date.now()<Date.parse(P.postAt+':00+07:00')&&!args.includes('--now')){console.log('popup '+P.id+' is set for '+P.postAt+' (Thai time) — not sent yet');process.exit(0);}

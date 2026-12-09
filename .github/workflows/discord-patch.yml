@@ -12,6 +12,10 @@ on:
         default: send
         type: choice
         options: [send, edit]
+      id:
+        description: 'popup id to send (empty = newest), e.g. 2.6'
+        default: ''
+        type: string
 jobs:
   announce:
     runs-on: ubuntu-latest
@@ -27,13 +31,14 @@ jobs:
         run: git show ${{ github.event.before }}:src/ui.js > /tmp/prev_ui.js 2>/dev/null || git show HEAD~1:src/ui.js > /tmp/prev_ui.js || true
       - name: Send
         env:
+          ID: ${{ inputs.id }}
           DISCORD_RIN: ${{ secrets.DISCORD_RIN }}
           DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then
             node tools/discord-patch.js --send --prev /tmp/prev_ui.js
           elif [ "${{ inputs.mode }}" = "edit" ]; then
-            node tools/discord-patch.js --send --edit
+            node tools/discord-patch.js --send --edit ${ID:+--id $ID}
           else
-            node tools/discord-patch.js --send
+            node tools/discord-patch.js --send --once ${ID:+--id $ID}
           fi

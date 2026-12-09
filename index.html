@@ -12729,7 +12729,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.416";
+const VERSION="1.91.417";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -14493,7 +14493,7 @@ const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2026-12-08T18:15",img
  ["🎆","อื่น ๆ","พลุคริสต์มาสบนเวทีแบบใหม่ · ครูแดงใส่ชุดซานต้าช่วงเทศกาล · สไปรต์ชุดคริสต์มาสสะอาดขึ้น ขนาดเท่าชุดปกติ"]],
  foot:"รินลองใส่ให้ครบทุกชุดแล้วค่ะ ✦ ชุดไหนยังล็อกอยู่ ลองแตะดูวิธีปลดนะคะ"};
 /* v1.91.363: 2.5D intro + music across the game · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
-const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.6.jpg",title:"อินโทรใหม่ เพลงใหม่ทั้งค่าย",lead:"เปิดเกมมาเจออินโทร 2.5D บินผ่านค่ายศิริชัย · เพลงในเกมทำใหม่เกือบทั้งหมด · แนะนำให้เปิดเสียงนะคะ",items:[
+const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2026-12-09T17:30",img:"discord/news/rin_v2.6.jpg",title:"อินโทรใหม่ เพลงใหม่ทั้งค่าย",lead:"เปิดเกมมาเจออินโทร 2.5D บินผ่านค่ายศิริชัย · เพลงในเกมทำใหม่เกือบทั้งหมด · แนะนำให้เปิดเสียงนะคะ",items:[
  ["🎬","อินโทร 2.5D","กล้องบินจากฟ้าลงมาที่ค่าย เห็นสาว ๆ ซ้อมกันแล้วตัดเข้าโปสเตอร์ · ถ้ายังไม่แตะจะวนเล่นเอง · แตะตอนไหนก็เข้าเกมได้"],
  ["🔊","ปุ่มเพลงหน้าแรก","แตะลำโพงมุมซ้ายบนเพื่อฟังเพลงธีมใหม่ได้เลย โดยยังไม่ต้องเข้าเกม"],
  ["🎻","เพลงเดิม เรียบเรียงใหม่","เพลงค่าย · เดต · ชนะ · ไลฟ์ขายของ ทำนองเดิมที่คุ้นหู เล่นด้วยเครื่องดนตรีจริง · ไลฟ์ยิ่งปัง เพลงยิ่งขึ้น"],
@@ -14505,16 +14505,17 @@ const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img
  ["🎯","เป้าหมายสัปดาห์หน้า","สรุปสัปดาห์บอกเลยว่าสัปดาห์หน้ามีอะไรรอ เช่น ไฟต์ของใคร หรืออีกนิดเดียวจะได้ฉากพิเศษ"],
  ["👗","อื่น ๆ","ภาพพลอยหน้าโกรธใส่ชุดตรงกับภาพอื่นแล้ว"]],
  foot:"รินฟังครบทุกเพลงแล้วค่ะ ✦ ชอบเพลงไหน มาบอกกันในดิสคอร์ดได้นะคะ"};
-/* v1.91.413 (Man): v2.7 (Quick Mode left out while it is switched off) — Hall of Fame board, the living camp yard, timing drill, new training sheet, prologue clip, class yard Lv.10, feedback. Discord post held (postAt 2099) until Man approves */
-const PATCH_V27={id:"2.7",ver:"Muay Thai Moe v2.7",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.7.jpg",title:"ค่ายมีชีวิต + หอเกียรติยศออนไลน์",lead:"หน้าค่ายมีคนเดินไปมาจริง · ซ้อมแบบกดจังหวะ · หอเกียรติยศจัดอันดับค่ายทั่วประเทศ · และมีที่ให้บอกความเห็นกับรินแล้วค่ะ",items:[
+/* v1.91.417 (Man): v2.7 with Quick Mode back in — Hall of Fame board, the living camp yard, timing drill, new training sheet, prologue clip, class yard Lv.10, feedback. Discord post held (postAt 2099) until Man approves */
+const PATCH_V27={id:"2.7",ver:"Muay Thai Moe v2.7",postAt:"2026-12-09T17:30",img:"discord/news/rin_v2.7.jpg",title:"Quick Mode มาแล้ว + ค่ายมีชีวิต",lead:"เล่นจบได้ในปีเดียวกับ Quick Mode · หน้าค่ายมีคนเดินไปมาจริง · ซ้อมแบบกดจังหวะ · หอเกียรติยศจัดอันดับค่ายทั่วประเทศค่ะ",items:[
+ ["⚡","Quick Mode","เลือกนักมวย 1 คนจาก 7 คน มาซ้อมที่เรดไลน์ยิมของชมพู่ในเชียงใหม่ สัญญาหนึ่งปี ปั้นให้ได้แชมป์จังหวัด · เซฟแยกจากเกมหลัก · ฝึกกับเพื่อน เลือกไฟต์เอง · ช่วงเวลาความผูกพันกับเธอระหว่างปี · ตอนจบของแต่ละคนพร้อมเกรด G–S · ไพลินกับใบหยกปลดได้เมื่อเจอตัวใน Story Mode"],
  ["🏡","หน้าค่ายมีชีวิต","สาว ๆ เดินไปซ้อมกระสอบ วิ่ง เล่นกับสัตว์เลี้ยง ขึ้นเวทีซ้อมคู่ · มีกล่องคำพูดตลก ๆ ตามสถานการณ์และเทศกาล · เย็นแล้วนักเรียนเดินกลับบ้าน · กลางคืนอาจมีอะไรบินผ่าน… 👻"],
- ["🏆","หอเกียรติยศออนไลน์","ค่ายไหนชกมากที่สุดทั่วประเทศ ท็อป 10 พร้อมอันดับของคุณ · เซฟเก่าขึ้นกระดานเองตอนเปิดเกม · ไม่อยากขึ้นกระดาน ปิดได้ในตั้งค่า"],
+ ["🏆","หอเกียรติยศออนไลน์","ค่ายไหนชกมากที่สุดทั่วประเทศ ท็อป 10 พร้อมอันดับของคุณ · เซฟเก่าขึ้นกระดานเองตอนเปิดเกม · Quick Mode มีกระดานของตัวเอง · ไม่อยากขึ้นกระดาน ปิดได้ในตั้งค่า"],
  ["🎯","มินิเกมซ้อมแบบกดจังหวะ","เข็มวิ่งไปมา กดตอนอยู่ช่องทองได้ \"เป๊ะ!\" · ยิ่งล้าเข็มยิ่งเร็ว · ยิ่งถนัดท่าไหน ช่องยิ่งกว้าง"],
  ["📋","หน้าโปรแกรมฝึกใหม่","เลือกโปรแกรม ความหนัก (เบา เขียว · ปกติ เหลือง · หนัก แดง) แล้วยืนยันในหน้าเดียว · ปุ่มจบสัปดาห์บอกว่ายังเหลืออะไรต้องทำ"],
  ["🎬","คลิปอนิเมะในบทนำ","กะทิซ้อมกระสอบที่ค่ายศิริชัย ก่อนหันมาเจอคุณ · ค่ายใหม่จะได้ดูตอนเริ่มเกม"],
  ["🏫","ลานคลาสเด็กอัปได้ถึง Lv.10","รับนักเรียนได้ 45 คน (69 คนเมื่อมีครูสอนเด็ก) · เป้าหมายใหม่ของค่ายปีหลัง ๆ"],
  ["💬","บอกรินได้นะ","ชอบอะไร ไม่ชอบอะไร หรืออยากให้มีอะไรเพิ่ม ส่งความเห็นได้ในเกม (ตั้งค่า › ส่งความเห็นถึงผู้พัฒนา) หรือบอกกันในดิสคอร์ด · ดูแผนอัปเดตถัดไปได้ในห้อง Roadmap"]],
- foot:"ลองเปิดหน้าค่ายทิ้งไว้ตอนกลางคืนดูนะคะ ถ้าเห็นอะไรบินผ่าน รินไม่รู้ด้วยนะ"};
+ foot:"ลอง Quick Mode แล้วได้เกรดอะไร มาอวดในดิสคอร์ดได้นะคะ · แล้วลองเปิดหน้าค่ายทิ้งไว้ตอนกลางคืนด้วย ถ้าเห็นอะไรบินผ่าน รินไม่รู้ด้วยนะ"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
@@ -25746,7 +25747,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="bc6f7348f2";
+var B="f9fa4b0aef";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

@@ -8174,7 +8174,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.416";
+const VERSION="1.91.417";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9938,7 +9938,7 @@ const PATCH_V25={id:"2.5",ver:"Muay Thai Moe v2.5",postAt:"2026-12-08T18:15",img
  ["🎆","Others","New Christmas fireworks over the ring · Kru Daeng wears Santa all festival · Cleaner Christmas sprites, same size as the normal kit"]],
  foot:"I tried on every outfit, Manager ✦ If one's still locked, tap it to see how to unlock it!"};
 /* v1.91.363: 2.5D intro + music across the game · postAt 2099 = held, Rin's Discord post waits until Man approves the draft */
-const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.6.jpg",title:"New intro, new music everywhere",lead:"A new 2.5D flyover of Sirichai camp greets you · almost all the music is new · sound on, please!",items:[
+const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2026-12-09T17:30",img:"discord/news/rin_v2.6.jpg",title:"New intro, new music everywhere",lead:"A new 2.5D flyover of Sirichai camp greets you · almost all the music is new · sound on, please!",items:[
  ["🎬","2.5D intro","The camera flies down from the sky into the camp, past the girls training, then cuts to the poster · it loops until you tap · tap any time to start"],
  ["🔊","Music button on the title screen","Tap the speaker in the top-left corner to hear the new theme without starting the game"],
  ["🎻","Familiar tunes, new arrangements","Camp · date · victory · live-selling music: the same familiar melodies, played by real instruments · the hotter the stream, the bigger the music"],
@@ -9950,16 +9950,17 @@ const PATCH_V26={id:"2.6",ver:"Muay Thai Moe v2.6",postAt:"2099-12-31T00:00",img
  ["🎯","Next week's goal","The weekly report now says what's waiting next week, like whose fight it is, or how close you are to a special scene."],
  ["👗","Others","Ploy's angry portrait now wears the same top as her other portraits"]],
  foot:"I've listened to every track ✦ Tell us your favourite on Discord!"};
-/* v1.91.413 (Man): v2.7 (Quick Mode left out while it is switched off) — Hall of Fame board, the living camp yard, timing drill, new training sheet, prologue clip, class yard Lv.10, feedback. Discord post held (postAt 2099) until Man approves */
-const PATCH_V27={id:"2.7",ver:"Muay Thai Moe v2.7",postAt:"2099-12-31T00:00",img:"discord/news/rin_v2.7.jpg",title:"A living camp + online Hall of Fame",lead:"People really walk around the camp now · timing-based training · the Hall of Fame ranks camps across the country · and there's a place to tell Rin what you think!",items:[
+/* v1.91.417 (Man): v2.7 with Quick Mode back in — Hall of Fame board, the living camp yard, timing drill, new training sheet, prologue clip, class yard Lv.10, feedback. Discord post held (postAt 2099) until Man approves */
+const PATCH_V27={id:"2.7",ver:"Muay Thai Moe v2.7",postAt:"2026-12-09T17:30",img:"discord/news/rin_v2.7.jpg",title:"Quick Mode is here + a living camp",lead:"Finish a run in one year with Quick Mode · people really walk around the camp now · timing-based training · and the Hall of Fame ranks camps across the country!",items:[
+ ["⚡","Quick Mode","Pick 1 of 7 fighters to train at Chomphu's Redline Gym in Chiang Mai on a one-year contract, and make her provincial champion · a save separate from the main game · train with friends, pick your own fights · bond moments with her during the year · her own endings with a G–S grade · Pailin and Baiyok unlock once you meet them in Story Mode"],
  ["🏡","A living camp","The girls walk off to the bag, go for runs, play with the pets and spar in the ring · funny speech bubbles for the situation and the season · students head home in the evening · and at night something may fly past… 👻"],
- ["🏆","Online Hall of Fame","Which camp has fought the most in the country — top 10 plus your rank · old saves join the board when you open the game · don't want to be listed? Turn it off in Settings"],
+ ["🏆","Online Hall of Fame","Which camp has fought the most in the country — top 10 plus your rank · old saves join the board when you open the game · Quick Mode has its own board · don't want to be listed? Turn it off in Settings"],
  ["🎯","Timing training minigame","The needle sweeps back and forth — tap in the gold for \"Perfect!\" · the more tired, the faster the needle · the better she is at it, the wider the zones"],
  ["📋","New training sheet","Pick the programme and intensity (light green · normal yellow · heavy red) and confirm on one screen · the End Week button tells you what is left to do"],
  ["🎬","Anime clip in the prologue","Kati at the heavy bag in Sirichai camp, before she turns and sees you · new camps see it at the start"],
  ["🏫","Class yard goes to Lv.10","Up to 45 students (69 with kids' teachers) · a new goal for later years"],
  ["💬","Tell Rin!","What you like, what you don't, what you'd like added — send it in the game (Settings › Feedback to the developer) or tell us on Discord · see what's coming next in the Roadmap room"]],
- foot:"Try leaving the camp open at night… if something flies past, Rin knows nothing about it!"};
+ foot:"Got a grade in Quick Mode? Come show off on Discord · and try leaving the camp open at night… if something flies past, Rin knows nothing about it!"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}

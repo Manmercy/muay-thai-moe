@@ -37422,10 +37422,6 @@
  "รับนักเรียนได้ 45 คน (69 คนเมื่อมีครูสอนเด็ก) · เป้าหมายใหม่ของค่ายปีหลัง ๆ": "Up to 45 students (69 with kids' teachers) · a new goal for later years",
  "บอกรินได้นะ": "Tell Rin!",
  "ชอบอะไร ไม่ชอบอะไร หรืออยากให้มีอะไรเพิ่ม ส่งความเห็นได้ในเกม (ตั้งค่า › ส่งความเห็นถึงผู้พัฒนา) หรือบอกกันในดิสคอร์ด · ดูแผนอัปเดตถัดไปได้ในห้อง Roadmap": "What you like, what you don't, what you'd like added — send it in the game (Settings › Feedback to the developer) or tell us on Discord · see what's coming next in the Roadmap room",
- "ค่ายมีชีวิต + หอเกียรติยศออนไลน์": "A living camp + online Hall of Fame",
- "หน้าค่ายมีคนเดินไปมาจริง · ซ้อมแบบกดจังหวะ · หอเกียรติยศจัดอันดับค่ายทั่วประเทศ · และมีที่ให้บอกความเห็นกับรินแล้วค่ะ": "People really walk around the camp now · timing-based training · the Hall of Fame ranks camps across the country · and there's a place to tell Rin what you think!",
- "ค่ายไหนชกมากที่สุดทั่วประเทศ ท็อป 10 พร้อมอันดับของคุณ · เซฟเก่าขึ้นกระดานเองตอนเปิดเกม · ไม่อยากขึ้นกระดาน ปิดได้ในตั้งค่า": "Which camp has fought the most in the country — top 10 plus your rank · old saves join the board when you open the game · don't want to be listed? Turn it off in Settings",
- "ลองเปิดหน้าค่ายทิ้งไว้ตอนกลางคืนดูนะคะ ถ้าเห็นอะไรบินผ่าน รินไม่รู้ด้วยนะ": "Try leaving the camp open at night… if something flies past, Rin knows nothing about it!",
  "<div class=\"hofhd\"><h3 class=\"hoft\">🏆 หอเกียรติยศออนไลน์</h3></div>": "<div class=\"hofhd\"><h3 class=\"hoft\">🏆 Online Hall of Fame</h3></div>",
  "เลือกคำสั่งยกถัดไปก่อน 1 อย่าง แล้วค่อยเริ่มยก": "Pick an order for the next round first, then start the round",
  "เริ่มยก ": "Start round ",
@@ -37699,5 +37695,10 @@
  "— จบ Quick Mode · ปั้นสาวคนอื่นได้ทุกเมื่อ · อยากมีค่ายของตัวเอง ดูแลนักมวยหลายคน เดต และเนื้อเรื่องยาวทั้งปีต่อปี ไปต่อที่โหมดเนื้อเรื่องที่ค่ายศิริชัยได้เลย —": "— End of Quick Mode · train another girl any time · want your own camp, several fighters, dates and a story that runs year after year? Carry on in Story Mode at Sirichai camp —",
  "…ไม่ได้รู้จักเป็นการส่วนตัวนะ! แค่ได้ยินมา ถ้าอยากดูแลค่ายทั้งค่ายจริง ๆ ลองไปดูสิ": "…I don't know them personally! I just heard. If you want to run a whole camp, go take a look.",
  "อ้อ อีกเรื่อง ค่ายมวยเก่า ๆ ในเชียงใหม่ชื่อศิริชัย กำลังหาผู้จัดการอยู่ ครูที่นั่นขี้บ่นหน่อย แต่ใจดี": "Oh, one more thing. An old Muay Thai camp in Chiang Mai called Sirichai is looking for a manager. The trainer there grumbles a bit, but he's kind.",
- "สัญญาหนึ่งปีหมดแล้วนะ …แต่ปีหน้ามีอีกคนรอเซ็นอยู่ ผู้จัดการยังว่างใช่ไหม": "The one-year contract is up… but someone else is waiting to sign next year. Still free, manager?"
+ "สัญญาหนึ่งปีหมดแล้วนะ …แต่ปีหน้ามีอีกคนรอเซ็นอยู่ ผู้จัดการยังว่างใช่ไหม": "The one-year contract is up… but someone else is waiting to sign next year. Still free, manager?",
+ "Quick Mode มาแล้ว + ค่ายมีชีวิต": "Quick Mode is here + a living camp",
+ "เล่นจบได้ในปีเดียวกับ Quick Mode · หน้าค่ายมีคนเดินไปมาจริง · ซ้อมแบบกดจังหวะ · หอเกียรติยศจัดอันดับค่ายทั่วประเทศค่ะ": "Finish a run in one year with Quick Mode · people really walk around the camp now · timing-based training · and the Hall of Fame ranks camps across the country!",
+ "เลือกนักมวย 1 คนจาก 7 คน มาซ้อมที่เรดไลน์ยิมของชมพู่ในเชียงใหม่ สัญญาหนึ่งปี ปั้นให้ได้แชมป์จังหวัด · เซฟแยกจากเกมหลัก · ฝึกกับเพื่อน เลือกไฟต์เอง · ช่วงเวลาความผูกพันกับเธอระหว่างปี · ตอนจบของแต่ละคนพร้อมเกรด G–S · ไพลินกับใบหยกปลดได้เมื่อเจอตัวใน Story Mode": "Pick 1 of 7 fighters to train at Chomphu's Redline Gym in Chiang Mai on a one-year contract, and make her provincial champion · a save separate from the main game · train with friends, pick your own fights · bond moments with her during the year · her own endings with a G–S grade · Pailin and Baiyok unlock once you meet them in Story Mode",
+ "ค่ายไหนชกมากที่สุดทั่วประเทศ ท็อป 10 พร้อมอันดับของคุณ · เซฟเก่าขึ้นกระดานเองตอนเปิดเกม · Quick Mode มีกระดานของตัวเอง · ไม่อยากขึ้นกระดาน ปิดได้ในตั้งค่า": "Which camp has fought the most in the country — top 10 plus your rank · old saves join the board when you open the game · Quick Mode has its own board · don't want to be listed? Turn it off in Settings",
+ "ลอง Quick Mode แล้วได้เกรดอะไร มาอวดในดิสคอร์ดได้นะคะ · แล้วลองเปิดหน้าค่ายทิ้งไว้ตอนกลางคืนด้วย ถ้าเห็นอะไรบินผ่าน รินไม่รู้ด้วยนะ": "Got a grade in Quick Mode? Come show off on Discord · and try leaving the camp open at night… if something flies past, Rin knows nothing about it!"
 }
