@@ -261,6 +261,17 @@ body.flying .tod{opacity:0;pointer-events:none}
 #girl .bub .b::after{content:"";position:absolute;inset:-7px -3px}
 #girl .bub::after{content:"";position:absolute;right:-10px;top:30px;width:0;height:0;border:7px solid transparent;border-left:11px solid #FFFBEE;border-right:0;filter:drop-shadow(1.5px 0 0 var(--ink))}
 .L-camp{isolation:isolate}
+/* talk prompt: one clear action; skipping is a swipe (or a tap on the hint) */
+#girl .bub{display:block;width:min(172px,46vw);padding:10px 10px 10px}
+#girl .bub .talk{width:100%;height:38px;border:0;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--pink);color:#fff;font:500 14px 'Mitr',sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#girl .bub .talk:active{transform:translateY(1px);box-shadow:none}
+#girl .skip{pointer-events:auto;touch-action:pan-y;position:absolute;right:162px;top:200px;height:32px;padding:0 12px;border:0;border-radius:999px;display:flex;align-items:center;gap:6px;background:rgba(14,16,46,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:400 12px 'Mitr',sans-serif;cursor:pointer;animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(6px)}90%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){#girl .skip{animation:none}}
+/* bottom bar: End Week fills the rest of the row, same height as the shortcuts */
+.sys{gap:2px}
+.sys .ew{flex:1;margin-left:8px;height:62px;justify-content:center;gap:8px;padding:0 14px}
+.sys .ew span{text-align:left}
 /* wind */
 .sway{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
 .breeze{transform-origin:50% 100%;animation:breeze 4.5s ease-in-out infinite}
@@ -343,8 +354,9 @@ body.flying .tod{opacity:0;pointer-events:none}
 <button class="gift" data-page="checkin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.2" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>เช็กอินวันนี้ รับของ</button>
 <section id="girl" aria-label="มะลิอยากคุยด้วย">
   <img class="por" src="../a/mali_casual.webp" alt="">
-  <div class="bub"><span class="nm mi">มะลิ</span><p>พี่คะ เย็นนี้ว่างไหม… มะลิทำขนมกล้วยมาฝากค่ะ</p><span class="sw">ปัดไปทางขวาเพื่อซ่อน →</span>
-    <button class="b bp" id="talk">คุยด้วย</button><button class="b bw" id="later">ทีหลัง</button></div>
+  <div class="bub"><span class="nm mi">มะลิ</span><p>พี่คะ เย็นนี้ว่างไหม… มะลิทำขนมกล้วยมาฝากค่ะ</p>
+    <button class="talk" id="talk">คุยด้วย<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <button class="skip" id="later" aria-label="ผ่านไปก่อน">ปัดไปทางขวาเพื่อผ่าน<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </section>
 <div id="kru"><img src="../a/coach_face.webp" alt="ครูแดง"><span id="kru-t"></span></div>
 <button id="tod" class="tod" aria-label="สลับเวลาเพื่อทดสอบ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><span></span></button>
@@ -356,7 +368,7 @@ body.flying .tod{opacity:0;pointer-events:none}
   <button class="s" data-page="gym"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0zM12 13v5M8 21h8"/></svg></span>ฝึก<small>TRAIN</small></button>
   <button class="s" data-page="ring"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M4 18h16M6 18V8M18 18V8M6 10h12M6 14h12"/></svg></span>ไฟต์<small>FIGHT</small></button>
   <button class="s" data-page="dorm"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4a3 3 0 0 1 0 6M21 20c0-3-1.6-5.2-4-5.8"/></svg></span>ตัวละคร<small>PEOPLE</small></button>
-  <button class="ew" title="ต้นแบบ: จบสัปดาห์ในเกมจริง"><span>จบสัปดาห์<small>NEXT WEEK</small></span></button>
+  <button class="ew" title="ต้นแบบ: จบสัปดาห์ในเกมจริง"><span>จบสัปดาห์<small>NEXT WEEK</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5l7 7-7 7M13 5l7 7-7 7"/></svg></button>
 </nav>
 <div id="page" role="dialog" aria-modal="true"><nav class="pnav"><button class="back" aria-label="กลับหน้าค่าย"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="home" aria-label="หน้าค่าย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>หน้าค่าย</span></button></nav>
   <div class="in"><div class="en"></div><h1></h1><p class="sub"></p><div class="body"></div></div></div>

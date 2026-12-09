@@ -437,6 +437,7 @@ function hud() {
   gb.addEventListener('pointermove', e => { if (sx == null) return; dx = Math.max(0, e.clientX - sx); g.style.transform = `translateX(${dx}px)`; g.style.opacity = 1 - dx / 300; });
   const end = () => { if (sx == null) return; sx = null; g.style.transition = ''; if (dx > 80) bye(); else { g.style.transform = ''; g.style.opacity = ''; } };
   gb.addEventListener('pointerup', end); gb.addEventListener('pointercancel', end);
+  const sk = $('#later'); let sx2 = null; sk.addEventListener('pointerdown', e => { sx2 = e.clientX; }); sk.addEventListener('pointerup', e => { if (sx2 != null && e.clientX - sx2 > 40) bye(); sx2 = null; });
   $('#later').onclick = bye; $('#talk').onclick = bye;
 })();
 
