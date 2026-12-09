@@ -37426,5 +37426,12 @@
  "หน้าค่ายมีคนเดินไปมาจริง · ซ้อมแบบกดจังหวะ · หอเกียรติยศจัดอันดับค่ายทั่วประเทศ · และมีที่ให้บอกความเห็นกับรินแล้วค่ะ": "People really walk around the camp now · timing-based training · the Hall of Fame ranks camps across the country · and there's a place to tell Rin what you think!",
  "ค่ายไหนชกมากที่สุดทั่วประเทศ ท็อป 10 พร้อมอันดับของคุณ · เซฟเก่าขึ้นกระดานเองตอนเปิดเกม · ไม่อยากขึ้นกระดาน ปิดได้ในตั้งค่า": "Which camp has fought the most in the country — top 10 plus your rank · old saves join the board when you open the game · don't want to be listed? Turn it off in Settings",
  "ลองเปิดหน้าค่ายทิ้งไว้ตอนกลางคืนดูนะคะ ถ้าเห็นอะไรบินผ่าน รินไม่รู้ด้วยนะ": "Try leaving the camp open at night… if something flies past, Rin knows nothing about it!",
- "<div class=\"hofhd\"><h3 class=\"hoft\">🏆 หอเกียรติยศออนไลน์</h3></div>": "<div class=\"hofhd\"><h3 class=\"hoft\">🏆 Online Hall of Fame</h3></div>"
+ "<div class=\"hofhd\"><h3 class=\"hoft\">🏆 หอเกียรติยศออนไลน์</h3></div>": "<div class=\"hofhd\"><h3 class=\"hoft\">🏆 Online Hall of Fame</h3></div>",
+ "เลือกคำสั่งยกถัดไปก่อน 1 อย่าง แล้วค่อยเริ่มยก": "Pick an order for the next round first, then start the round",
+ "เริ่มยก ": "Start round ",
+ "<span>ผ้าขาว</span></button><button class=\"btn primary ": "<span>Towel</span></button><button class=\"btn primary ",
+ "<span class=\"chip warn ohneed\">เลือก 1 อย่าง</span>": "<span class=\"chip warn ohneed\">Pick one</span>",
+ "<h2>จบสัปดาห์เลยไหม?</h2><ul class=\"mlist ewgo\">": "<h2>End the week now?</h2><ul class=\"mlist ewgo\">",
+ "ไปหน้าไฟต์": "Go to Fights",
+ "เลือกคำสั่ง ↑": "Pick an order ↑"
 }
