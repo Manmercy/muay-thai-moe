@@ -8170,7 +8170,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.404";
+const VERSION="1.91.405";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -20773,6 +20773,7 @@ if(typeof ACT!=="undefined"){
   ACT.hofopen=()=>{UI.modal={type:"hof"};lbLoad(true);render();};
   ACT.hoftab=d=>{UI.hofTab=d.v;render();};
   ACT.hofq=d=>{UI.hofQ=d.v==="1";render();};
+  {const _cm=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="hof"&&UI.modal.back==="qhall"){UI.modal={type:"qhall"};render();return;}return _cm.apply(this,arguments);};} /* opened from the Quick hall: closing goes back there */
   ACT.hofon=async()=>{const el=document.getElementById("hofname");const n=(el?el.value:"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
     if(!n){toast("Pick a name to show first.");return;}G.hof={on:1,name:n,n:0};hofId(G);save();toast("Sending…");
     const ok=await hofPost({camp:G.hofId,name:n,items:hofItems(G)});G.hof.n=(G.honors||[]).length;save();toast(ok?"You're on the board!":"Couldn't send yet. It will try again at the end of the week.");hofLoad();render();};
@@ -20810,8 +20811,8 @@ function lbHTML(){const D=UI.lbData,me=lbMeId(),meC=me?me.slice(0,8):null,L=D&&D
   return `<p class="meta">The camps that have fought the most, counting every fight since the camp opened ${D&&D.n?` · ${D.n} camps`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
 
 /* v1.91.404 (Man: one online board with a tab for the story and a tab for Quick Mode; the scores are not mixed) */
-function hofHTML(){const t=UI.hofQ?"q":"s";if(t==="q"&&typeof qlbLoad==="function"&&!UI.qlbData&&!UI.qlbBusy)qlbLoad();
-  return `${UI.modal&&UI.modal.back==="qhall"?`<button class="btn sm ghost mback" data-act="qhall">◂ Back to the Quick Mode hall</button>`:""}<h3 class="hoft">🏆 Online Hall of Fame</h3><div class="seg hoftabs" role="tablist"><button role="tab" data-act="hofq" data-v="0" aria-selected="${t==="s"}">Story</button><button role="tab" data-act="hofq" data-v="1" aria-selected="${t==="q"}">Quick Mode</button></div>${t==="q"&&typeof qlbHTML==="function"?qlbHTML():lbHTML()}`;}
+function hofHTML(){const t=UI.hofQ?"q":"s";if(t==="q"&&typeof qlbHTML==="function"&&!UI.qlbData&&!UI.qlbBusy)qlbLoad();
+  return `<div class="hofhd"><h3 class="hoft">🏆 Online Hall of Fame</h3><div class="hofsw" role="tablist" aria-label="Mode"><button role="tab" data-act="hofq" data-v="0" aria-selected="${t==="s"}">Story</button><button role="tab" data-act="hofq" data-v="1" aria-selected="${t==="q"}">Quick</button></div></div>${t==="q"&&typeof qlbHTML==="function"?qlbHTML():lbHTML()}`;}
 /* the title screen shows who has fought the most */
 function lbTitleHTML(){const L=UI.lbData&&UI.lbData.lb&&UI.lbData.lb.fights;if(!L||!L.length)return "";const r=L[0];
   return `<p class="onl lbtop">👑 Most fights right now: <b>${esc(r.name)}</b> · ${fmtN(r.f)} fights</p>`;}

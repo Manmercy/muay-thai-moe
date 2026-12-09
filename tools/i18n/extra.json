@@ -37292,5 +37292,6 @@
  "\">เนื้อเรื่อง</button><button role=\"tab\" data-act=\"hofq\" data-v=\"1\" aria-selected=\"": "\">Story</button><button role=\"tab\" data-act=\"hofq\" data-v=\"1\" aria-selected=\"",
  "<h3 class=\"hoft\">🏆 หอเกียรติยศออนไลน์</h3><div class=\"seg hoftabs\" role=\"tablist\"><button role=\"tab\" data-act=\"hofq\" data-v=\"0\" aria-selected=\"": "<h3 class=\"hoft\">🏆 Online Hall of Fame</h3><div class=\"seg hoftabs\" role=\"tablist\"><button role=\"tab\" data-act=\"hofq\" data-v=\"0\" aria-selected=\"",
  "<button class=\"btn sm ghost mback\" data-act=\"qhall\">◂ กลับหอเกียรติยศ Quick Mode</button>": "<button class=\"btn sm ghost mback\" data-act=\"qhall\">◂ Back to the Quick Mode hall</button>",
- " แต้ม</small></span><button class=\"btn sm ghost qlb-off\" data-act=\"qlboff\">ออกจากกระดาน</button></div>": " pts</small></span><button class=\"btn sm ghost qlb-off\" data-act=\"qlboff\">Leave the board</button></div>"
+ " แต้ม</small></span><button class=\"btn sm ghost qlb-off\" data-act=\"qlboff\">ออกจากกระดาน</button></div>": " pts</small></span><button class=\"btn sm ghost qlb-off\" data-act=\"qlboff\">Leave the board</button></div>",
+ "<div class=\"hofhd\"><h3 class=\"hoft\">🏆 หอเกียรติยศออนไลน์</h3><div class=\"hofsw\" role=\"tablist\" aria-label=\"โหมด\"><button role=\"tab\" data-act=\"hofq\" data-v=\"0\" aria-selected=\"": "<div class=\"hofhd\"><h3 class=\"hoft\">🏆 Online Hall of Fame</h3><div class=\"hofsw\" role=\"tablist\" aria-label=\"Mode\"><button role=\"tab\" data-act=\"hofq\" data-v=\"0\" aria-selected=\""
 }
