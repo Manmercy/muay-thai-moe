@@ -8170,7 +8170,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.398";
+const VERSION="1.91.399";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8287,9 +8287,6 @@ function fightBg(b){return b.bg||(b.tier==="beast"&&b.beast&&typeof QK!=="undefi
 
 /* v1.91.138 (Man): every scene shows where it happens — per-scene backgrounds read from where and when each scene takes place */
 const EV_BG={"kati_why": "gymdusk", "first_loss": "backstage", "kati_ourcamp": "camp_day", "night_final": "gymdusk", "district_mid": "gymdusk", "storm": "camp_rain", "kati_knee": "camp", "daeng_past": "gymdusk", "me_photo": "letter", "ploy_ko40": "camp", "kati_overwork": "gymdusk", "rin_notebook": "camp", "bb_kati_55": "camp_rain", "bb_mali_55": "gymdusk", "bb_rin_55": "camp", "bb_ploy_55": "hall", "hs_rin_15": "camp", "hs_fah_12": "camp_rain", "hf_coach_letter": "letter", "bday_ploy": "newyear", "pet_cat": "camp_rain", "ploy_injury": "hospital", "by_leave": "market_morning", "y5_vector_contract": "camp", "vector_annual_letter": "letter", "ploy_surge": "gymdusk", "fah_surge": "hill", "xlh_pailin_1": "dorm_room", "y2_ploy_team": "camp", "rival_meet": "night_north", "coach_money": "gymdusk", "fame36": "camp_day", "fame60": "camp_day", "tiger_news": "camp", "tempt_mali": "kitchen", "tempt_rin": "cafe", "tempt_ploy": "night", "feud_mali_rin": "dorm_room", "hs_kati_12": "dorm_room", "hs_kati_15": "market_morning", "hs_mali_12": "camp_day", "hs_fah_30": "grandma_home", "mem_kati_bike": "camp_day", "mali_day1": "camp_day", "bday_kati": "songkran", "fest_newyear": "market", "fest_krathong": "camp_day", "pet_turtle": "market_morning", "petx_cat_rin": "kitchen", "bday_baibua": "loy_night", "bday_tabtim": "songkran", "bday_alicia": "newyear", "c_kati_fah": "night_north", "c_dinner": "night", "c3_trio_dinner": "night", "first_student": "camp_day", "rin_meet": "camp_day", "fah_night": "conv_night", "mali_family": "camp_day", "pre_qual": "camp", "new_sign": "camp_day", "up_full": "camp_day", "fame20": "camp_day", "fame50": "camp_day", "first_class": "camp_day", "debt_visit": "camp_day", "lv_val": "camp_day", "lv_hm2": "camp_day", "lv_hmr": "camp_day", "lv_hm3": "rooftop", "lv_hy_newyear": "rooftop", "open_day": "camp_day", "buyout": "camp_day", "tempt_kati": "dorm_room", "tempt_fah": "camp_day", "ploy_prefinal": "backstage", "fah_prefinal": "backstage", "sp_mali_share": "backstage", "fah_mali": "night_north", "bb_rin_20": "dorm_room", "bb_fah_20": "camp_day", "bb_fah_55": "grandma_home", "hs_kati_30": "camp_day", "hs_mali_25": "camp_day", "hs_rin_12": "dorm_room", "hs_rin_25": "lecture_hall", "hs_ploy_15": "river_night", "fah_trainer": "river_night", "hs_ploy_30": "hall", "sp_fah_respect": "camp_day", "rin_note": "camp_day", "poach": "camp_day", "year_open": "camp_day", "pet_dog": "camp_day", "pet_rooster": "camp_day", "petx_dog_mali": "camp_day", "petx_rooster_kati": "night", "petx_turtle_fah": "camp_day", "fah_join": "camp_day", "ploy_visit3": "camp_day", "y2_cross_fah_ploy": "gymdusk", "y2_fah_rooftop": "rooftop", "y5_vector_arrive": "camp_day", "vector_annual_return": "vector_lab", "drain_rooster": "market", "drain_banquet": "night", "drain_durian": "camp_day", "drain_flamingo": "camp_day", "camp_clean_day": "camp_day", "camp_open_house": "camp_day", "nai_color": "camp_day", "yt_intro_flood": "camp_day", "yt_flood_hit": "camp_rain", "yt_flood_end": "camp_day", "yt_intro_sponsor": "camp_day", "yt_intro_tourist": "camp_day", "xlh_pailin_2": "camp_day", "xl_join_prod_B": "camp_day", "xll_prod_B_0": "temple", "xll_prod_B_2": "dorm_room", "c_fah_ploy": "backstage", "c_fah_sulk": "fair_ring", "h_rooster": "camp_day", "h_kid": "camp_day", "d_tourists": "camp_day", "d_tiktok": "camp_day", "d_noodle": "kitchen", "d_poor_kid": "camp_day"};
-/* v1.91.398 (Man: "the background doesn't look pixel"): the training stage uses 192px copies drawn pixelated, so the room has the same chunky pixels as the girls */
-const PX_BG=new Set(["bg_camp","bg_vector_lab","gym1","gym2","gym3","bg_qc_mali","bg_qc_fah","bg_qc_ploy","bg_qc_rin","bg_qc_baiyok"]);
-const pxBg=f=>{const k=String(f).replace(/\.(webp|png)$/,"");return PX_BG.has(k)?`${ASSET}px/${k}.png`:ASSET+f;};
 const gymBg=()=>`gym${G?campLevel(G):1}.webp`;
 // v1.13 pixel icons — no emoji in the fight UI
 function pxIcon(rows,pal){const h=rows.length,w=rows[0].length;let r="";rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=="."&&pal[c])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`;}));
@@ -8931,7 +8928,7 @@ function fpTrainHub(f,free){const cur=f.plan.preset,lk=!free&&trLocked(f),dsc=k=
   const L=[["balanced","Balanced","⚖"],...QH_L],btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="preset" data-f="${f.id}" data-v="${k}" title="${dsc(k)}" aria-pressed="${cur===k}" ${lk||f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`;
   return `<div class="fp-qh" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[f.id])||"#d9373b"}"><div class="qh-main">
     <div class="qh-col">${L.map(btn).join("")}</div>
-    <div class="qh-stage"><div class="qh-scene" style="background-image:url(${pxBg(gymBg())})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
+    <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(f.camp==="player"?"Sirichai Camp":"")}</span></div>
      <div class="qh-pre ${lk?"ok":""}"><b>${isAway(G,f.id)?"Away":f.injury?`Recovering · ${f.injury} weeks`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${lk?" ✓":""}</b>${f.injury?"":`<small>${dsc(cur)}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div></div>
@@ -19959,7 +19956,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    ${typeof qGoalsHTML==="function"?qGoalsHTML(G):""}
    <div class="qh-main">
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
-    <div class="qh-stage"><div class="qh-scene" style="background-image:url(${pxBg(qcBg(G))})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
+    <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
      <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`Recovering · ${f.injury} weeks`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div>${qDrillBtn(f)}</div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
