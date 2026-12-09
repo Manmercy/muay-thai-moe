@@ -4169,3 +4169,9 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qh-int .qh-inote{flex:1;align-self:center;min-height:34px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted,#b9b2d0)}
 .qh-int .qh-inote{min-height:40px}@media (pointer:coarse){.qh-int .qh-inote{min-height:44px}}
 .qh-m b{overflow-wrap:normal;word-break:normal;-webkit-hyphens:auto;hyphens:auto}:lang(en) .qh-m b{font-size:12px;letter-spacing:-.01em}
+/* v1.91.393 (Man): she stands in the middle of the stage and the status sits under her feet, not over her */
+.qh-stage{flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:46px 8px 10px}
+.qh-stage canvas{margin:0;flex:0 1 auto;max-height:72%;width:auto;max-width:100%;aspect-ratio:220/190}
+.qh-stage .qh-pre{position:static;transform:none;margin:0;width:auto;max-width:100%}
+.qh-stage{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;row-gap:6px;padding:44px 8px 10px}
+.qh-stage canvas{height:100%;width:100%;max-height:none;max-width:100%;min-height:0;object-fit:contain;object-position:center bottom;aspect-ratio:auto}
