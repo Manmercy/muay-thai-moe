@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.412";
+const VERSION="1.91.413";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -531,7 +531,7 @@ function creatorHTML(){const c=UI.creator;const {tab,T}=crPanels(c);const u=mgrU
 
 // ---------- hub ----------
 const TABS=[["home","Camp"],["train","Train"],["fights","Fights"],["people","People"],["camp","Manage"]];
-const QTABS=[["home","Train"]]; /* v1.91.368 Quick Mode: one fighter, no camp to run */
+const QTABS=[["home","Gym"],["train","Train"],["fights","Fights"],["people","People"]]; /* v1.91.413 (Man): four tabs like Story Mode */ /* v1.91.368 Quick Mode: one fighter, no camp to run */
 // v1.12: warn before the money runs out, not after
 function weeksLeft(){const net=weeklyNet(G)-(G.debt>0?Math.min(5000,G.debt)/4:0);if(net>=0)return 99;return Math.max(0,Math.floor(G.cash/-net));}
 // v1.13 news ticker — boxing world, rival camps, our camp
@@ -563,10 +563,10 @@ function ytInfoHTML(){const k=ytKey(G);if(!k)return "";const T=YEAR_THEMES[k];le
   if(k==="elnino")st=coolRoom(G)?"The gym has AC: train at full strength (฿2,500/week electricity in the hot season)":`Air-condition the gym for ${fmt(FACILITIES.aircon.cost[0])} · see Manage camp`;
   if(k==="flood")st=ytIn(G,"flood")?"The camp is still flooded":G.week<T.from?`The flood should arrive around week ${T.from}`:"The water has gone down";
   return `<h2>${T.ic} ${esc(T.name)}</h2><p class="lead">${esc(T.desc)}</p>${st?`<p class="meta goldt">${esc(st)}</p>`:""}<p class="meta">A new yearly theme is drawn at the start of every year.</p>`;}
-function weekTodo(){const R=roster(G),todo=[];if(!G.casual&&R.some(f=>!f.injury&&!trLocked(f)))todo.push("Some training programs aren't confirmed yet");if(!G.campUsed&&!G.casual)todo.push("No camp activity chosen yet");
+function weekTodo(){const R=roster(G),todo=[];if(G.casual){const f=G.F[casPick(G)];if(f&&!f.injury&&G.casual.outWk!==gameWeek(G)&&!trLocked(f))todo.push("Training not confirmed");}if(!G.casual&&R.some(f=>!f.injury&&!trLocked(f)))todo.push("Some training programs aren't confirmed yet");if(!G.campUsed&&!G.casual)todo.push("No camp activity chosen yet");
   if(!G.casual&&G.offers.length&&!G.bookings.some(b=>G.F[b.a].camp==="player"))todo.push("No fights scheduled yet");return todo;}
 /* v1.91.395 (journey test): the end-week button names what is left, not just how many */
-const TODO_SHORT={"Some training programs aren't confirmed yet":"confirm training","No camp activity chosen yet":"pick camp activity","No fights scheduled yet":"book a fight"};
+const TODO_SHORT={"Some training programs aren't confirmed yet":"confirm training","Training not confirmed":"confirm training","No camp activity chosen yet":"pick camp activity","No fights scheduled yet":"book a fight"};
 /* v1.91.41x (Man): the button is back to one line "(เหลือ N อย่าง)"; the names of what is left are its tooltip */
 const todoShort=()=>weekTodo().map(t=>TODO_SHORT[t]||t).join(" · ");
 // v1.15: what reputation actually does, and what it unlocks next
@@ -585,6 +585,7 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
 function hubHTML(){
   const dots={fights:G.offers.some(o=>!G.bookings.some(b=>b.a===o.a))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f))};
   /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
+  if(G.casual&&typeof qTabDots==="function"&&G.F[casPick(G)])Object.assign(dots,qTabDots(G.F[casPick(G)]));
   if((G.season||1)===1&&G.week<=2){const nx=["train","fights","home","people"].find(k=>dots[k]);for(const k in dots)dots[k]=k===nx;}
   return `<header class="hud"><div class="hud-in">
     <div class="brand">MUAY THAI <b>MOE</b></div>

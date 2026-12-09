@@ -9,7 +9,7 @@ R = {}
 R["kati"] = {
  "events": [
   dict(bg="gymdusk", lines=[
-   (N,"","หลังไฟต์แรก กะทินั่งแกะผ้าพันมืออยู่หน้าค่ายคนเดียว ผ้ายังเปียกเหงื่ออยู่เลย","After her first fight, Kati sits alone outside the camp unwinding her hand wraps. They are still damp with sweat."),
+   (N,"","หลังไฟต์แรก กะทินั่งแกะผ้าพันมืออยู่หน้ายิมคนเดียว ผ้ายังเปียกเหงื่ออยู่เลย","After her first fight, Kati sits alone outside the gym unwinding her hand wraps. They are still damp with sweat."),
    ("kati","happy","ผู้จัดการคะ! ไฟต์เมื่อกี้… คุณปู่ดูอยู่ข้างบนคงเห็นใช่ไหมคะ","Manager! That fight just now… Grandpa must have been watching from up there, right?"),
    ("kati","flustered","หนูอยากให้มีใครสักคนบอกว่าทำได้ดีน่ะค่ะ แค่นั้นเอง","I just wanted someone to tell me I did well. That's all.")],
    choices=[
@@ -19,8 +19,8 @@ R["kati"] = {
     ("ปู่ชัยต้องภูมิใจแน่","Pu Chai would surely be proud.",6,[
      ("kati","happy","ใช่ไหมคะ! หนูจะเก็บผ้าพันมือคู่นี้ไว้เล่าให้ปู่ฟังตอนไหว้คืนนี้","Right? I'll keep these wraps and tell him all about it tonight.")])]),
   dict(bg="camp_night", lines=[
-   (N,"","คืนก่อนศึกคัดเลือกระดับตำบล ตีสี่ มีเสียงเท้ากระทบพื้นเวทีดังมาจากค่าย","The night before the sub-district qualifier. Four a.m. Footsteps thud on the ring floor."),
-   ("kati","sad","นอนไม่หลับค่ะ… ถ้าพรุ่งนี้หนูตกรอบ ทุกคนที่บอกว่าค่ายนี้ใกล้ปิดก็พูดถูกน่ะสิ","I can't sleep… If I go out tomorrow, everyone who said this camp is finished will be right."),
+   (N,"","คืนก่อนศึกคัดเลือกระดับตำบล ตีสี่ มีเสียงเท้ากระทบพื้นเวทีดังมาจากห้องซ้อม","The night before the sub-district qualifier. Four a.m. Footsteps thud on the ring floor."),
+   ("kati","sad","นอนไม่หลับค่ะ… ถ้าพรุ่งนี้หนูตกรอบ ทุกคนที่บอกว่าค่ายของปู่ใกล้ปิดก็พูดถูกน่ะสิ","I can't sleep… If I go out tomorrow, everyone who said Grandpa's camp is finished will be right."),
    ("kati","angry","หนูเลยมาต่อยลม ต่อยให้ความกลัวมันเหนื่อยไปก่อน","So I'm shadowboxing. Punching the fear until it gets tired first.")],
    choices=[
     ("งั้นต่อยด้วยกันสักยก แล้วค่อยไปนอน","Then let's do one round together, and then bed.",15,[
@@ -38,7 +38,7 @@ R["kati"] = {
     ("คนที่ไม่ปล่อยให้เธอกินข้าวซอยคนเดียว","Someone who won't let you eat khao soi alone.",15,[
      ("kati","flustered","…ตอบแบบนั้นป้าก็ได้ใจสิคะ!","…Answer like that and Auntie will never let it go!"),
      (N,"","แต่ชามของคุณได้ไข่ต้มเพิ่มมาหนึ่งฟองโดยไม่มีใครสั่ง","But your bowl comes with an extra boiled egg nobody ordered.")])]),
-  dict(bg="camp", lines=[
+  dict(bg="qgym1", lines=[
    (N,"","สัปดาห์ก่อนรอบชิง กะทิเอานวมเก่าสีซีดคู่หนึ่งออกมาจากใต้หมอน","The week before the final, Kati brings out a faded old pair of gloves from under her pillow."),
    ("kati","happy","นวมคู่แรกที่คุณปู่ซื้อให้ค่ะ หนูคุยกับมันทุกคืน","The first gloves Grandpa ever bought me. I talk to them every night."),
    ("kati","flustered","วันชิง… ผู้จัดการช่วยถือไว้ที่มุมเวทีได้ไหมคะ จะได้รู้สึกว่ามีคนสองคนอยู่ข้างหนู","On the day of the final… could you hold them at my corner? So it feels like two people are with me.")],
@@ -50,28 +50,28 @@ R["kati"] = {
      ("kati","happy","…ก็จริงค่ะ งั้นหนูเอาไว้ในกระเป๋าข้างเวทีนะคะ","…You're right. I'll keep them in my bag by the ring.")])])],
  "heart": {
   "win": [
-   (N,"","ดึกแล้ว กะทิเรียกคุณขึ้นไปบนหลังคาค่าย ข้างตัวมีกล่องนวมที่แปะสติกเกอร์จากทุกเวที","Late that night, Kati calls you up to the camp roof. Beside her is the glove box covered in stickers from every ring."),
+   (N,"","ดึกแล้ว กะทิเรียกคุณขึ้นไปบนดาดฟ้ายิม ข้างตัวมีกล่องนวมที่แปะสติกเกอร์จากทุกเวที","Late that night, Kati calls you up to the gym roof. Beside her is the glove box covered in stickers from every ring."),
    ("kati","flustered","หนูเหลือที่ว่างแปะสติกเกอร์อีกช่องเดียว … เลยขอแปะที่คลิปบอร์ดของผู้จัดการแทนนะคะ","There's only one spot left for a sticker… so I'm putting it on your clipboard instead."),
    ("kati","happy","จะได้มีหลักฐานว่าเวทีนี้ เราไปด้วยกัน","So there's proof we went to this ring together.")],
   "lose": [
-   (N,"","เช้ามืดวันต่อมา คุณมาถึงค่ายก่อนตีห้า กะทิยืนรออยู่หน้าประตูแล้ว","Before five the next morning you arrive at the camp. Kati is already waiting at the gate."),
+   (N,"","เช้ามืดวันต่อมา คุณมาถึงยิมก่อนตีห้า กะทิยืนรออยู่หน้าประตูแล้ว","Before five the next morning you arrive at the gym. Kati is already waiting at the gate."),
    ("kati","sad","หนูคิดว่าวันนี้จะเปิดประตูคนเดียวค่ะ","I thought I'd be opening the gate alone today."),
    ("kati","happy","…ปีหน้าก็มาเปิดด้วยกันแบบนี้นะคะ ทุกวันเลย","…Let's open it together like this next year too. Every day.")]}}
 
 R["mali"] = {
  "events": [
-  dict(bg="camp_day", lines=[
+  dict(bg="qgym1", lines=[
    (N,"","มะลินั่งร้อยมาลัยดอกมะลิอยู่ใต้ร่มไม้หลังไฟต์แรก ดอกสุดท้ายเพิ่งร้อยเสร็จ","After her first fight, Mali sits in the shade threading a jasmine garland. The last flower just went on."),
-   ("mali","happy","มะลิร้อยแจกทุกคนในค่ายเลย~ อันนี้ของผู้จัดการค่ะ อันใหญ่สุดเลยนะ","I made one for everyone in the camp~ This one's yours. The biggest one!"),
+   ("mali","happy","มะลิร้อยแจกทุกคนในยิมเลย~ อันนี้ของผู้จัดการค่ะ อันใหญ่สุดเลยนะ","I made one for everyone at the gym~ This one's yours. The biggest one!"),
    ("mali","flustered","ไม่ได้ร้อยใหญ่เพราะอะไรหรอกนะ… ดอกมันเหลือเฉย ๆ~","It's not big for any reason… there were just leftover flowers~")],
    choices=[
     ("ใส่ให้ดูตอนนี้เลย","I'll wear it right now.",15,[
      ("mali","happy","ห้ามถอดจนกว่าจะเหี่ยวนะคะ~ กลิ่นจะได้ติดค่ายไปทั้งวัน","No taking it off until it wilts~ Then the whole camp smells like it all day.")]),
     ("เดี๋ยวแขวนไว้ที่ห้องทำงาน","I'll hang it in the office.",6,[
      ("mali","happy","ได้ค่ะ~ เวลาเหนื่อยจะได้มีกลิ่นดี ๆ","Okay~ Something nice to smell when you're tired.")])]),
-  dict(bg="sea_day", lines=[
-   (N,"","ก่อนศึกคัดเลือก มะลิวิดีโอคอลหาบ้าน เสียงหัวเราะดังทั่วท่าเรือ","Before the qualifier, Mali video-calls home. Her laughter carries across the pier."),
-   (N,"","วางสายปุ๊บ เธอก็นิ่งไป มองทะเลนานกว่าปกติ","The moment she hangs up she goes quiet, staring at the sea longer than usual."),
+  dict(bg="dorm_room", lines=[
+   (N,"","ก่อนศึกคัดเลือก มะลิวิดีโอคอลกลับบ้านที่ไชยา เสียงหัวเราะดังลั่นห้องพักนักมวย","Before the qualifier, Mali video-calls home in Chaiya. Her laughter fills the fighters' room."),
+   (N,"","วางสายปุ๊บ เธอก็นิ่งไป มองจอที่ดับไปแล้วนานกว่าปกติ","The moment she hangs up she goes quiet, staring at the dark screen longer than usual."),
    ("mali","sad","ค่ายาของยายแพงขึ้นอีกแล้วค่ะ… ถ้าตกรอบ เงินรางวัลก็ไม่มี","Grandma's medicine went up again… If I go out, there's no prize money.")],
    choices=[
     ("ตั้งใจชกเพื่อครอบครัวนะ","Fight hard for your family.",6,[
@@ -90,8 +90,8 @@ R["mali"] = {
     ("ขอจิ้มไม้เองดีกว่า ร้อนมือเธอ","I'll take it myself. You'll burn your fingers.",6,[
      ("mali","happy","ห่วงมือมะลิด้วยเหรอ~ งั้นแบ่งครึ่งกันนะ","Worried about my hands too~? Then we'll split them.")])]),
   dict(bg="river_dawn", lines=[
-   (N,"","รุ่งเช้าก่อนรอบชิง มะลิชวนคุณมาวิ่งเลียบชายหาดเหมือนตอนเธอเด็ก ๆ","The morning before the final, Mali takes you for a run along the shore like she did as a kid."),
-   ("mali","happy","พ่อเคยวิ่งตรงนี้ทุกเช้าก่อนชกงานวัด มะลิวิ่งตามไม่เคยทันเลย","Dad ran here every morning before his temple-fair bouts. I could never keep up."),
+   (N,"","รุ่งเช้าก่อนรอบชิง มะลิชวนคุณวิ่งเลียบแม่น้ำปิง แทนชายหาดที่บ้าน","The morning before the final, Mali takes you for a run along the Ping river, standing in for the beach back home."),
+   ("mali","happy","ที่ไชยา พ่อเคยวิ่งเลียบหาดทุกเช้าก่อนชกงานวัด มะลิวิ่งตามไม่เคยทันเลย","Back in Chaiya, Dad ran the beach every morning before his temple-fair bouts. I could never keep up."),
    ("mali","sad","พรุ่งนี้… ผู้จัดการช่วยดูมะลิจากมุมเวทีทั้งสามยกนะคะ อย่าหันไปไหน","Tomorrow… watch me from the corner for all three rounds, okay? Don't look away.")],
    choices=[
     ("ไม่หันไปไหนแน่นอน ทุกยก","I won't look away. Not for a single round.",15,[
@@ -104,7 +104,7 @@ R["mali"] = {
    (N,"","“มาไชยาเมื่อไหร่ แวะกินแกงไตปลาที่บ้านนะ มะลิพูดถึงแต่ผู้จัดการ”","'Whenever you come to Chaiya, stop by for kaeng tai pla. Mali talks about nothing but her manager.'"),
    ("mali","flustered","แม่! ส่งไปทำไม! …แต่มานะคะ มะลิทำแกงเองด้วย~","Mom! Why would you send that?! …But do come. I'll cook it myself~")],
   "lose": [
-   (N,"","ที่ท่าเรือดอนสัก มะลินั่งอยู่ที่เดิม แต่คราวนี้หันมาตอนได้ยินเสียงเท้าคุณ","At the Don Sak pier Mali sits in the same spot, but this time she turns at the sound of your footsteps."),
+   (N,"","คุณขับรถไปส่งมะลิถึงไชยา ที่ท่าเรือดอนสัก เธอนั่งอยู่ที่เดิมที่เคยเล่าให้ฟัง แต่คราวนี้หันมาตอนได้ยินเสียงเท้าคุณ","You drive Mali home to Chaiya. At the Don Sak pier she sits in the spot she told you about, but this time she turns at the sound of your footsteps."),
    ("mali","sad","มะลินึกว่าจะนั่งคนเดียวจนพระอาทิตย์ตกอีกแล้วค่ะ","I thought I'd be sitting alone till sunset again."),
    ("mali","happy","มาลัยอันใหม่ค่ะ~ ปีหน้าใส่ไปดูมะลิชนะนะ","A new garland~ Wear it next year when you watch me win.")]}}
 
@@ -131,7 +131,7 @@ R["rin"] = {
      ("rin","sad","…คุณไม่รู้หรอกว่าประโยคนั้นลดความกลัวฉันได้กี่เปอร์เซ็นต์","…You have no idea how many percent that just took off my fear."),
      ("rin","flustered","ฉันจะไม่บอกตัวเลขนะคะ มันเยอะจนน่าอาย","I won't tell you the number. It's embarrassingly high.")])]),
   dict(bg="rooftop", lines=[
-   (N,"","บนดาดฟ้าค่าย รินตั้งกล้องถ่ายคลิปลงช่องที่มีคนติดตาม 312 คน","On the camp rooftop, Rin sets up her camera to film for her channel of 312 followers."),
+   (N,"","บนดาดฟ้ายิม รินตั้งกล้องถ่ายคลิปลงช่องที่มีคนติดตาม 312 คน","On the gym rooftop, Rin sets up her camera to film for her channel of 312 followers."),
    ("rin","happy","คลิปนี้ชื่อ “ผู้จัดการวิเคราะห์ฉัน” ค่ะ ช่วยพูดอะไรสักอย่างเกี่ยวกับนักมวยคนนี้หน่อย","This one's called 'My Manager Analyzes Me.' Say something about this fighter."),
    ("rin","flustered","ไม่ต้องชมนะคะ! เอาตามข้อมูลจริง","Don't flatter me! Stick to the data.")],
    choices=[
@@ -162,7 +162,7 @@ R["rin"] = {
 R["ploy"] = {
  "events": [
   dict(bg="gym_night", lines=[
-   (N,"","หลังไฟต์แรก พลอยนั่งเย็บผ้าพันมือให้รุ่นน้องในโรงยิมโรงเรียนที่พ่อของเธอเปิดเป็นค่าย","After her first fight, Ploy sits in the school gym her father turned into a camp, sewing hand wraps for the younger kids."),
+   (N,"","หลังไฟต์แรก พลอยนั่งเย็บผ้าพันมืออยู่ในห้องพักนักมวย ฝีมือที่ฝึกมาตั้งแต่เย็บให้รุ่นน้องที่โรงยิมโรงเรียนของพ่อ","After her first fight, Ploy sits in the school gym her father turned into a camp, sewing hand wraps for the younger kids."),
    ("ploy","happy","คู่นี้ของผู้จัดการ พี่เย็บตะเข็บให้แน่นกว่าของเด็ก ๆ","This pair is yours. I stitched it tighter than the kids' ones."),
    ("ploy","flustered","ผู้จัดการไม่ได้ชกก็จริง แต่ถือเป้าให้พี่ทุกวัน มือก็ต้องมีอะไรพันไว้บ้าง","You don't fight, but you hold pads for me every day. Your hands need something too.")],
    choices=[
@@ -172,8 +172,8 @@ R["ploy"] = {
     ("ขอบคุณ จะใช้ทุกวันเลย","Thank you. I'll use them every day.",6,[
      ("ploy","happy","ใช้จนขาดเลยนะ แล้วพี่เย็บให้ใหม่","Use them till they tear. Then I'll sew you new ones.")])]),
   dict(bg="reservoir", lines=[
-   (N,"","ก่อนศึกคัดเลือก พลอยชวนคุณมาเดินรอบอ่างเก็บน้ำหลังโรงเรียนตอนเช้ามืด","Before the qualifier, Ploy takes you on a dawn walk around the reservoir behind the school."),
-   ("ploy","sad","ทั้งโรงเรียนติดป้ายเชียร์พี่ไว้หน้าประตู พี่ไม่เคยแพ้ในรุ่นมาสามปี","The whole school hung a cheer banner at the gate. I haven't lost in my division in three years."),
+   (N,"","ก่อนศึกคัดเลือก พลอยชวนคุณเดินรอบอ่างแก้วตอนเช้ามืด เหมือนที่เคยเดินรอบอ่างหลังโรงเรียนที่บ้าน","Before the qualifier, Ploy takes you on a dawn walk around Ang Kaew, the way she used to walk the reservoir behind her school back home."),
+   ("ploy","sad","พ่อส่งรูปมา ทั้งโรงเรียนติดป้ายเชียร์พี่ไว้หน้าประตู พี่ไม่เคยแพ้ในรุ่นมาสามปี","Dad sent a photo. The whole school hung a cheer banner at the gate. I haven't lost in my division in three years."),
    ("ploy","sad","ทุกคนคิดว่าพี่ไม่กลัว …พี่แค่ไม่เคยบอกใคร","Everyone thinks I'm not afraid. …I've just never told anyone.")],
    choices=[
     ("งั้นบอกฉันคนเดียวก็ได้ ฉันช่วยแบกด้วย","Then tell just me. I'll help carry it.",15,[
@@ -182,15 +182,15 @@ R["ploy"] = {
     ("เธอเก่งที่สุดในรุ่น ไม่ต้องกลัว","You're the best in your division. Nothing to fear.",6,[
      ("ploy","happy","ขอบคุณค่ะ พี่จะทำให้สมกับป้ายนั้น","Thank you. I'll live up to that banner.")])]),
   dict(bg="mountain", lines=[
-   (N,"","วันหยุดค่าย พลอยขับรถพาคุณขึ้นเขาไปดูทะเลหมอก","On the camp's day off, Ploy drives you up the mountain to see the sea of mist."),
-   ("ploy","happy","ที่นี่พี่มาตอนแพ้ครั้งแรกตอนสิบสอง ร้องไห้จนหมอกหายเลย","I came here after my first loss at twelve. Cried until the mist burned off."),
-   ("ploy","flustered","ไม่เคยพาใครมาเลยนะ ผู้จัดการคนแรก","I've never brought anyone here. You're the first.")],
+   (N,"","วันหยุด พลอยขับรถพาคุณขึ้นดอยไปดูทะเลหมอก","On a day off, Ploy drives you up the mountain to see the sea of mist."),
+   ("ploy","happy","หมอกแบบนี้เหมือนเขาใหญ่ ที่พี่ไปนั่งตอนแพ้ครั้งแรกตอนสิบสอง ร้องไห้จนหมอกหายเลย","Mist like this is like Khao Yai, where I sat after my first loss at twelve. Cried until it burned off."),
+   ("ploy","flustered","ไม่เคยเล่าเรื่องนี้ให้ใครฟังเลยนะ ผู้จัดการคนแรก","I've never told anyone that. You're the first.")],
    choices=[
     ("ขอบคุณที่ให้ฉันมาด้วย จะจำที่นี่ไว้","Thank you for bringing me. I'll remember this place.",15,[
      ("ploy","happy","…ปีหน้ามาอีกนะ ไม่ต้องรอแพ้ก็มาได้","…Come again next year. We don't have to wait for a loss.")]),
     ("หมอกสวยมาก ถ่ายรูปไว้ดีไหม","The mist is beautiful. Shall we take a photo?",6,[
      ("ploy","happy","ถ่ายสิ เดี๋ยวพี่ส่งให้พ่อดูด้วย พ่อชอบเขา","Sure. I'll send it to Dad too. He loves the mountains.")])]),
-  dict(bg="camp", lines=[
+  dict(bg="qgym1", lines=[
    (N,"","สัปดาห์ก่อนรอบชิง เข่าซ้ายของพลอยเริ่มบวมนิด ๆ เธอพันมันแน่นจนนิ้วขาว","The week before the final, Ploy's left knee swells a little. She wraps it so tight her fingers go white."),
    ("ploy","sad","อย่าบอกพ่อนะ พ่อจะไม่ให้พี่ชก","Don't tell Dad. He won't let me fight."),
    ("ploy","angry","พี่ไหว พี่ต้องไหว","I can handle it. I have to.")],
@@ -223,7 +223,7 @@ R["fah"] = {
     ("เดินกลับดีกว่า เธอไปก่อนเถอะ","I'll walk. You go ahead.",6,[
      ("fah","pout","ก็ได้! …ถึงบ้านแล้วไลน์มาบอกด้วยละกัน","Fine! …Message me when you get home, then.")])]),
   dict(bg="camp_rain", lines=[
-   (N,"","คืนก่อนศึกคัดเลือก พายุเข้า ฟ้าร้องดังจนกระจกค่ายสั่น","The night before the qualifier, a storm hits. Thunder rattles the camp windows."),
+   (N,"","คืนก่อนศึกคัดเลือก พายุเข้า ฟ้าร้องดังจนกระจกยิมสั่น","The night before the qualifier, a storm hits. Thunder rattles the gym windows."),
    (N,"","คุณเจอฟ้านั่งกอดเข่าอยู่ใต้เวที ปิดหูทั้งสองข้าง","You find Fah curled under the ring, hands over both ears."),
    ("fah","angry","อย่ามองนะ! ไม่ได้กลัว! แค่… เสียงมันดังเฉย ๆ!","Don't look! I'm not scared! It's just… loud!")],
    choices=[
@@ -264,7 +264,7 @@ R["fah"] = {
 
 R["pailin"] = {
  "events": [
-  dict(bg="vector_lab", lines=[
+  dict(bg="qgym1", lines=[
    (N,"","หลังไฟต์แรก ไพลินยื่นกระดาษพิมพ์แผ่นหนึ่งให้คุณ เป็นกราฟพยากรณ์ของแล็บเวกเตอร์","After her first fight, Pailin hands you a printout: one of the Vector lab's forecast charts."),
    ("pailin","happy","แล็บคำนวณว่าผู้จัดการจะทนพี่ได้ไม่เกินสามเดือน","The lab calculated you'd last no more than three months with me."),
    ("pailin","flustered","พี่อยากรู้ว่าโมเดลผิดได้ไหม ลองดูสักครั้ง","I want to know if the model can be wrong. Just once.")],
@@ -285,7 +285,7 @@ R["pailin"] = {
     ("พ่อคงรู้ว่าเธอตั้งใจทำงาน","He must have known how hard you worked.",6,[
      ("pailin","happy","คงอย่างนั้น ขอบคุณนะ","Maybe so. Thank you.")])]),
   dict(bg="mountain", lines=[
-   (N,"","วันหยุด ไพลินขับรถพาคุณขึ้นเขาใหญ่แต่เช้า ทะเลหมอกยังไม่จาง","On a day off, Pailin drives you up Khao Yai at dawn while the sea of mist is still thick."),
+   (N,"","วันหยุด ไพลินขับรถพาคุณขึ้นดอยแต่เช้า ทะเลหมอกยังไม่จาง","On a day off, Pailin drives you up the mountain at dawn while the sea of mist is still thick."),
    ("pailin","happy","แล็บโทรมาเมื่อวาน ชวนกลับไปทำงาน เงินเดือนสองเท่า","The lab called yesterday. They want me back. Double the salary."),
    ("pailin","flustered","พี่ยังไม่ได้ตอบ อยากฟังความเห็นผู้จัดการก่อน","I haven't answered. I wanted to hear what you think first.")],
    choices=[
@@ -316,7 +316,7 @@ R["pailin"] = {
 
 R["prod_B"] = {
  "events": [
-  dict(bg="camp_day", lines=[
+  dict(bg="qgym1", lines=[
    (N,"","หลังไฟต์แรก ใบหยกยื่นสมุดบันทึกเล่มเล็กมาให้ดู หน้าใหม่มีหัวข้อเขียนว่า “ผู้จัดการ”","After her first fight, Baiyok shows you her little notebook. A new page is headed 'Manager.'"),
    ("prod_B","happy","ใบหยกจดทุกอย่างค่ะ เตะ หมัด น้ำหนัก ชั่วโมงนอน","I write everything down. Kicks, punches, weight, hours of sleep."),
    ("prod_B","flustered","หน้านี้ยังว่างค่ะ ใบหยกไม่รู้จะจดอะไรเกี่ยวกับผู้จัดการ","This page is still empty. I don't know what to write about you.")],
@@ -359,7 +359,7 @@ R["prod_B"] = {
  "heart": {
   "win": [
    (N,"","ใบหยกเปิดสมุดหน้าสุดท้าย ขีดฆ่าคำว่า “เป้าหมาย: 1 เข็มขัด” ได้ในที่สุด","Baiyok opens her notebook to the last page and finally crosses out 'Goal: 1 belt.'"),
-   (N,"","ข้างล่างมีบรรทัดใหม่ “เป้าหมายใหม่: ปีหน้า ยังอยู่ค่ายนี้ กับผู้จัดการ”","Below it, a new line: 'New goal: next year, still at this camp, with the manager.'"),
+   (N,"","ข้างล่างมีบรรทัดใหม่ “เป้าหมายใหม่: ปีหน้า ยังอยู่ที่นี่ กับผู้จัดการ”","Below it, a new line: 'New goal: next year, still here, with the manager.'"),
    ("prod_B","flustered","บรรทัดนี้ใบหยกจะไม่ขีดฆ่าค่ะ ตลอดไป","This one I'm never crossing out. Ever.")],
   "lose": [
    (N,"","ใบหยกวางตั๋วใบสุดท้ายของปีลงในกล่อง ด้านหลังเขียนว่า “แพ้ แต่ไม่เสียใจ”","Baiyok puts the year's last ticket in the box. On the back: 'Lost, but no regrets.'"),

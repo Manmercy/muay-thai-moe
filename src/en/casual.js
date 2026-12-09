@@ -68,7 +68,27 @@ const qcHome=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";
 /* v1.91.412 (Man): she trains at Chomphu's Red Line Gym; the room gets nicer at 5 and 12 upgrades (painted art for now, pixel room later) */
 const qGymLv=G=>{const t=typeof qfTotal==="function"?qfTotal(G):0;return t>=12?3:t>=5?2:1;};
 const qcKey=G=>"qgym"+qGymLv(G);
-if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"bg_qgym_1.webp",qgym2:"bg_qgym_2.webp",qgym3:"bg_qgym_3.webp"});
+if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"qgym/bg_qgym_room.webp",qgym2:"qgym/bg_qgym_room_2.webp",qgym3:"qgym/bg_qgym_room_3.webp"}); /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
+/* v1.91.413 (Man: "a gym picture like the camp, pixel people walking around, equipment upgrades with it"): the room is 640×360 art pixels;
+   each upgrade level adds its own piece at the spot from Codex's manifest [file, w, h, x, y, anchor]. Bags come with the training gear. */
+const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i)=>[`gear_${i+1}`,w,h,91,268,"b"]),
+ lights:[[640,40],[640,44],[640,48]].map(([w,h],i)=>[`lights_${i+1}`,w,h,0,4,"tl"]),
+ hill:[[120,80],[140,100],[150,110]].map(([w,h],i)=>[`hill_${i+1}`,w,h,92,330,"b"]),
+ sauna:[[70,110],[80,120]].map(([w,h],i)=>[`sauna_${i+1}`,w,h,604,322,"b"]),
+ recovery:[[110,70],[120,80],[130,100],[140,110]].map(([w,h],i)=>[`recovery_${i+1}`,w,h,520,345,"b"]),
+ kitchen:[[100,90],[110,100]].map(([w,h],i)=>[`kitchen_${i+1}`,w,h,211,268,"b"]),
+ video:[[70,50,482,267],[90,60,482,153],[110,70,482,153]].map(([w,h,x,y],i)=>[`video_${i+1}`,w,h,x,y,"b"]),
+ ring:[[220,70],[240,110],[260,130]].map(([w,h],i)=>[`ring_${i+1}`,w,h,350,300,"b"])};
+const QRA_BAGS=[[["bag_1",463]],[["bag_1",414],["bag_2",504]],[["bag_3",414],["bag_3",504]],[["bag_4",463]],[["bag_5",390],["bag_5",464],["bag_5",538]]];
+const QRA_ORDER=["lights","ring","video","kitchen","gear","sauna","recovery","hill"]; /* back to front */
+function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
+  const piece=([n,w,h,x,y,an],cls)=>{const l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y;return `<img class="qra-p ${cls||""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(w,640)}">`;};
+  let L="";for(const k of QRA_ORDER){const lv=F[k==="gear"?"gym":k]||0;if(!lv)continue;const r=QRA[k][Math.min(lv,QRA[k].length)-1];L+=piece(r);
+    if(k==="gear")for(const [n,x] of QRA_BAGS[Math.min(lv,5)-1])L+=piece([n,50,130,x,35,"t"],"bag");
+    if(k==="lights"&&lv>=2)L+=piece(["lights_glow",640,40,0,269,"tl"],"glow");}
+  return `<div class="qra" style="background-image:url(${ASSET}${BGIMG[qcKey(G)]})">${L}
+   <div class="qra-coach" aria-hidden="true"><i></i></div>
+   <canvas class="qra-me" width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>`;}
 function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`);return [
  {n:"nar",bg:qcKey(G),t:`Quick Mode · A phone call at 1 a.m. Chomphu, an old school friend, just opened a small Muay Thai gym called ${QGYM} in Chiang Mai.`},
  {n:"coach",f:"happy",t:`The gym's first fighter just signed. One full year. There's no manager yet… you're free, aren't you?`},
@@ -218,10 +238,12 @@ const qfMaxTotal=QF.reduce((a,[,,L])=>a+L.reduce((b,r)=>b+r[1].length,0),0);
 const qfCanBuy=G=>QF.some(([,,L])=>L.some(([k,c])=>(G.fac[k]||0)<c.length&&G.cash>=c[G.fac[k]||0]));
 function qfacHTML(){const t=qfTotal(G),gl=t>=12?3:t>=5?2:1,nx=gl===1?5:gl===2?12:null;
   const row=([k,c,d])=>{const lv=G.fac[k]||0,full=lv>=c.length,cost=c[lv];return `<div class="qf-r"><div><b>${FACILITIES[k].name}</b><span class="qf-pips">${c.map((_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><small>${esc(d)}</small></div>${full?`<span class="pill green">Maxed</span>`:`<button class="btn sm ${G.cash>=cost?"primary":""}" data-act="qbuy" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`}</div>`;};
-  return `<h2>Camp upgrades</h2><div class="qf-gym" style="background-image:linear-gradient(180deg,rgba(20,16,32,0) 40%,rgba(20,16,32,.92)),url(${ASSET}bg_qgym_${gl}.webp)"><b>Gym Lv.${gl}</b><small>${nx?`${nx-t} more upgrades and the gym gets a makeover`:"The gym is fully built"} · upgraded ${t}/${qfMaxTotal}</small></div>
-   <p class="meta">Cash <b class="goldt">${fmt(G.cash)}</b> · from fight and qualifier prize money. One run can't buy everything, so pick the path that suits your fighter.</p>
-   ${QF.map(([id,nm,L])=>`<div class="qf-g"><h3>${nm}</h3><div class="qf">${L.map(row).join("")}</div></div>`).join("")}
-   <div class="mfoot"><button class="btn primary" data-act="closeModal">Done</button></div>`;}
+  return `<h2>Camp upgrades</h2>${qfBody(true)}<div class="mfoot"><button class="btn primary" data-act="closeModal">Done</button></div>`;}
+function qfBody(pic){const t=qfTotal(G),gl=t>=12?3:t>=5?2:1,nx=gl===1?5:gl===2?12:null;
+  const row=([k,c,d])=>{const lv=G.fac[k]||0,full=lv>=c.length,cost=c[lv];return `<div class="qf-r"><div><b>${FACILITIES[k].name}</b><span class="qf-pips">${c.map((_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><small>${esc(d)}</small></div>${full?`<span class="pill green">Maxed</span>`:`<button class="btn sm ${G.cash>=cost?"primary":""}" data-act="qbuy" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`}</div>`;};
+  return `${pic?`<div class="qf-gym" style="background-image:linear-gradient(180deg,rgba(20,16,32,0) 40%,rgba(20,16,32,.92)),url(${ASSET}bg_qgym_${gl}.webp)"><b>Gym Lv.${gl}</b><small>${nx?`${nx-t} more upgrades and the gym gets a makeover`:"The gym is fully built"} · upgraded ${t}/${qfMaxTotal}</small></div>`:""}
+   ${pic?`<p class="meta">Cash <b class="goldt">${fmt(G.cash)}</b> · from fight and qualifier prize money. One run can't buy everything, so pick the path that suits your fighter.</p>`:`<p class="meta">You have <b class="goldt">${fmt(G.cash)}</b> from prize money · one run can't buy it all, pick the path that suits her</p>`}
+   ${QF.map(([id,nm,L])=>`<div class="qf-g"><h3>${nm}</h3><div class="qf">${L.map(row).join("")}</div></div>`).join("")}`;}
 
 /* v1.91.410 (Man: "maybe one pet, picked mid-year"): week 24–28, three strays turn up at the camp; she keeps the one you pick.
    It is the story's own pet (window, play, weekly passive); Quick Mode just gets one. */
@@ -233,39 +255,81 @@ if(typeof EVENTS!=="undefined")EVENTS.push({id:"qpet",casual:true,pri:57,look:"c
   {n:"coach",t:"One is enough. The gym doesn't have much rice. You choose."},
   {choice:QPET_OPT.map(([k,label,eff])=>({t:`${label} (${eff})`,then:[{inject:G2=>{adoptPet(G2,k,PET_NAMES[k][0]);try{window.MTM_STATS&&MTM_STATS.track("quick_pet",{pet:k,girl:casPick(G2)});}catch(e){}return [{n:p,f:"happy",l:"casual",t:`${PET_NAMES[k][0]}! From now on you're one of us.`},{n:"nar",t:`🐾 ${PET_NAMES[k][0]} lives at the camp now. Play with them from the pet button.`}];}}]}))}];}}]});
 function qintroHTML(){const nm=esc(qpName(casPick(G)));
-  return `<div class="qin"><h2>How Quick Mode works</h2><p class="meta">Train ${nm} for one full year and win the provincial title. A run takes about an hour.</p>
-   <ol class="qin-l"><li><b>Pick a training menu</b> every week, then end the week. The camp books her fights.</li><li><b>Timing drill</b>: tap when the needle is in the gold for a training bonus.</li><li><b>Outing</b> instead of training, once a week, for a big morale and bond boost, and <b>upgrade the camp</b> with prize money.</li><li><b>Clear every checkpoint</b>: weeks 12, 20, 40 and the title fight in week 49.</li><li><b>Answer from her heart</b> in four special scenes to unlock her heart ending.</li></ol>
-   <p class="qin-s">Want the full camp life, a whole roster, dates and the long story? Play <b>Story Mode</b>.</p>
+  return `<div class="qin"><h2>How Quick Mode works</h2><p class="meta">Train ${nm} A full year. Win the provincial title. About 1 hour per run.</p>
+   <ol class="qin-l"><li><b>Train</b> Pick a menu and confirm the programme. Tap when the needle is in the gold for a bonus, then end the week. The gym books fights for you.</li><li><b>Fights</b> See the next fight, set the fight plan, and the year's goals: weeks 12, 20, 40 and the title fight in week 49.</li><li><b>Gym</b> Upgrade the equipment with prize money. The room changes as you go.</li><li><b>Character</b> Take her out instead of training once a week, and answer from her heart in 4 special moments to unlock the heart ending.</li></ol>
+   <p class="qin-s">Want the full camp life, several fighters, dates and the long story? Go to <b>Story Mode</b>.</p>
    <div class="mfoot"><button class="btn primary" data-act="qintrook">Let's go</button></div></div>`;}
 const qIntroSeen=()=>{try{return !!localStorage.getItem("mtm_qintro_seen");}catch(e){return true;}};
 if(typeof ACT!=="undefined"){Object.assign(ACT,{qfac:()=>{UI.modal={type:"qfac"};render();},qbuy:d=>{const r=qfDef(d.v);if(!r||!G||!G.casual)return;const lv=G.fac[d.v]||0,c=r[1][lv];if(c==null||G.cash<c)return;const t0=qfTotal(G);G.cash-=c;G.fac[d.v]=lv+1;const t1=qfTotal(G);try{AU.sfx("level");}catch(e){}toast((t0<5&&t1>=5)||(t0<12&&t1>=12)?"The gym got a makeover!":`Upgraded ${FACILITIES[d.v].name}`);try{window.MTM_STATS&&MTM_STATS.track("quick_upgrade",{fac:d.v,lv:lv+1,week:G.week});}catch(e){}save();render();},qintrook:()=>{try{localStorage.setItem("mtm_qintro_seen","1");}catch(e){}UI.modal=null;render();}});
  {const _d=ACT.date;ACT.date=function(d){const q=G&&G.casual;if(q){const f=G.F[casPick(G)];if(f){f.plan.preset="rest";f.plan.intensity="normal";f.lockWeek=gameWeek(G);f.morale=Math.min(100,(f.morale||0)+10);}G.casual.outWk=gameWeek(G);qBondAdd(G,8);try{window.MTM_STATS&&MTM_STATS.track("quick_outing",{girl:casPick(G),place:d.v,week:G.week});}catch(e){}}return _d.apply(this,arguments);};}
   ACT.qout=()=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||f.injury||G.casual.outWk===gameWeek(G))return;UI.modal={type:"hang",id:f.id};render();};}
 {const _r=render;render=function(){try{if(typeof G!=="undefined"&&G&&G.casual&&!G.ended&&!UI.scene&&!UI.modal&&!UI.fight&&!UI.montage&&!qIntroSeen()){UI.modal={type:"qintro"};try{localStorage.setItem("mtm_qintro_seen","1");}catch(e){}} /* marked seen when shown, so closing it any way never brings it back */}catch(e){}return _r.apply(this,arguments);};}
-function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
-  const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`; /* v1.91.388 (Man: "too dense"): icon + name only; what the picked menu trains is shown once, under her */
+/* v1.91.413 (Man: "tabs like Story Mode — ห้องซ้อม | ฝึก | ไฟต์ | ตัวละคร, and a confirm-training button at the bottom; after it, go on to the tabs").
+   The old single page is split by job: the gym (room, coach, upgrades, pet), training (menu + confirm), fights (goals, next bout, record, table), the girl (bond, outing, skills, outfits). */
+const QT_ORDER=["home","train","fights","people"];
+function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";if(!QT_ORDER.includes(UI.tab))UI.tab="train";
+  const body=({home:qRoomHTML,train:qTrainHTML,fights:qFightsHTML,people:qPeopleHTML})[UI.tab](f);
+  return `<div class="qh qt-${UI.tab}" style="--qc:${QP_COL[f.id]||"#d9373b"}">${body}</div>`;}
+const qCoachTip=f=>`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>${coachNm()}</b> ${esc(qhTip(G,f))}</p></div>`;
+const qOuting=f=>G.casual.outWk===gameWeek(G);
+function qTabDots(f){return {home:qfCanBuy(G),train:!f.injury&&!qOuting(f)&&!trLocked(f),fights:qqDue(G)||(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week),people:(f.sp||0)>0};}
+function qRoomHTML(f){const t=qfTotal(G),gl=qGymLv(G);
+  return `<div class="qr-room">${qRoomArt(f)}
+    <div class="qr-cap"><b>${QGYM} · Gym Lv.${gl}</b><small>Upgraded ${t}/${qfMaxTotal}${gl<3?` · ${(gl===1?5:12)-t} more and the gym gets a makeover`:""}</small></div></div>
+   ${(G.pets||[]).length?`<button class="qr-pet" data-act="petsopen"><span aria-hidden="true">🐾</span><b>${esc(G.pets[0].name)}</b><small>Play together</small></button>`:""}
+   <section class="qr-up"><h3>Gym upgrades</h3>${qfBody(false)}</section>`;}
+function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f);
+  const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${(f.injury&&k!=="rest")||out?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`;
   const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");
-  return `<div class="qh" style="--qc:${QP_COL[f.id]||"#d9373b"}">
-   ${typeof qGoalsHTML==="function"?qGoalsHTML(G):""}
-   <div class="qh-main">
+  const ok=out?`<div class="qt-ok done"><b>Outing this week ♥ no training</b><button class="btn" data-act="tab" data-v="fights">See fights ▸</button></div>`
+   :L?`<div class="qt-ok done"><b>✓ Programme confirmed</b><button class="btn" data-act="tab" data-v="fights">See fights ▸</button></div>`
+   :`<div class="qt-ok"><button class="btn gold big" data-act="qtok">Confirm programme</button></div>`;
+  return `<div class="qh-main">
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
-     <div class="qh-tag"><b>${esc(f.name)} <em class="qh-bond" title="Bond">♥ ${typeof qBond==="function"?qBond(G):20}</em></b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
-     <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`Recovering · ${f.injury} weeks`:G.casual.outWk===gameWeek(G)?"Outing ♥ (no training)":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div>${qDrillBtn(f)}</div>
+     <div class="qh-tag"><b>${esc(f.name)} <em class="qh-bond" title="Bond">♥ ${qBond(G)}</em></b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
+     <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`Recovering · ${f.injury} weeks`:out?"Outing ♥ (no training)":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L&&!out?" ✓":""}</b>${f.injury||out?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>
-   <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
-   ${qLifeHTML(f)}
-   <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>${coachNm()}</b> ${esc(qhTip(G,f))}</p></div>
-   ${typeof qqCardHTML==="function"?qqCardHTML(G):""}
-   <div class="qh-fight">${nb?`<span>Next fight · Week ${nb.week}${nb.week===G.week?" (this week!)":` (back in ${nb.week-G.week} wk)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b>`+`<button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">Fight plan: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>Injured</span><b>The camp has pulled her out of her fights</b>`:`<span>Next fight</span><b>The camp is finding her an opponent</b>`}</div>
+   <div class="qh-row">${cur==="rest"||f.injury||out?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":out?"No training this week":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   ${qCoachTip(f)}
    <div class="qh-stats">${stats}</div>
-   <button class="qh-prof" data-act="fighter" data-id="${f.id}" data-v="over">Full fighter profile ▸</button>
-  </div>`;}
+   ${ok}`;}
+function qFightsHTML(f){const nb=nextBooking(f),S=qGoalState(G),cal=qYearFights(G).slice().sort((a,b)=>(b.wk||0)-(a.wk||0)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
+  const tab=f.div&&G.rank&&G.rank[f.div]?standings(G,f.div).slice(0,8):[],me=tab.findIndex(x=>x.id===f.id);
+  return `${typeof qqCardHTML==="function"?qqCardHTML(G):""}
+   <div class="qh-fight">${nb?`<span>Next fight · Week ${nb.week}${nb.week===G.week?" (this week!)":` (back in ${nb.week-G.week} wk)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b><button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">Fight plan: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>Injured</span><b>The gym pulled her out of the fight</b>`:`<span>Next fight</span><b>The gym is finding an opponent</b>`}</div>
+   <section class="qf-goals"><h3>This year's goals</h3><ol>${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===S.find(x=>!x.done&&!x.failed)?"now":""}"><i>${g.failed?"✕":g.done?"✓":g.wk}</i><span><b>${g.t}</b><small>by week ${g.wk}</small></span></li>`).join("")}</ol></section>
+   <section class="qf-rec"><h3>This year <small>${w+l} fights · won ${w} lost ${l}</small></h3>${cal.length?`<ul>${cal.slice(0,6).map(c=>`<li><span class="num">Wk ${c.wk||"?"}</span><b>vs ${esc((G.F[c.b]||{}).name||c.bn||"?")}</b><em class="${c.res==="W"?"w":"l"}">${c.res==="W"?"Win":"Loss"}</em></li>`).join("")}</ul>`:`<p class="meta">No fights yet</p>`}</section>
+   ${tab.length?`<section class="qf-tab"><h3>Division table ${me>=0?` <small>Rank ${me+1}</small>`:""}</h3><ol>${tab.map((x,i)=>`<li class="${x.id===f.id?"me":""}"><span class="num">${i+1}</span><b>${esc(x.f.name)}</b><em class="num">${x.pts||0}</em></li>`).join("")}</ol></section>`:""}`;}
+function qPeopleHTML(f){const b=qBond(G),out=qOuting(f),sp=f.sp||0,log=(G.casual.bondLog||[]).length,look=typeof XL_LOOK!=="undefined"&&(f.canon&&typeof KIT_MASK!=="undefined"&&KIT_MASK[f.id]||XL_LOOK.includes(f.id)),talked=G.casual.talkWk===gameWeek(G);
+  /* v1.91.413 (Man: "portrait cards like Story Mode, buttons that look pressable; Chomphu only if she can talk"): Story's character card, Quick's own buttons */
+  return `<p class="meta qpc-lead">Take her out instead of training once a week · answer from her heart in the special moments to unlock the heart ending</p>
+   <section class="px pcard qpc"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="rel" aria-label="View profile of ${esc(f.name)}"><img src="${pCardSrc(f)}" alt=""></button>
+    <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">Lv.${f.lvl} · from ${esc(G.casual.camp||"")}</span></div>
+     <div class="qp-bond"><span>Closeness</span><b>♥ ${b}</b><i><em style="width:${b}%"></em></i></div><p class="qp-mom">Special moments ${log}/4${qHeartOK(G)&&log?" · close to her heart ♥":""}</p>
+     <div class="pbtns qpbtns"><button class="btn sm primary" data-act="qout" ${out||f.injury?"disabled":""}>${out?"Outing done":f.injury?"Injured":"💖 Outing"}</button><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">History</button><button class="btn sm ${sp?"gold":""}" data-act="fighter" data-id="${f.id}" data-v="skill">✨ Skills ${sp?` (${sp})`:""}</button><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="over">Stats</button>${look?`<button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="look">Outfits</button>`:""}</div></div></section>
+   <section class="px pcard qpc"><div class="pthumb qpc-coach"><img src="${ASSET}qcoach_happy.webp" alt=""></div>
+    <div class="pbody"><div class="pnm"><b class="nm">${coachNm()}</b><span class="meta">Old friend · owner of ${QGYM}</span></div>
+     <p class="qp-mom">The one who pulled you in as manager. A one-year contract.</p>
+     <div class="pbtns qpbtns"><button class="btn sm primary" data-act="qctalk" ${talked?"disabled":""}>${talked?"Talked this week":"💬 Talk"}</button></div></div></section>`;}
+/* Chomphu's small talk: once a week, one line about her (in order, a few hint at whose daughter she is), then her tip for the week */
+const QC_TALK=[["happy","This gym has been open three months. The first electricity bill nearly closed it… don't tell anyone."],
+ ["","I grew up in an old Muay Thai camp not far from here. Up at five, running with the camp kids every day. Nobody asked if I wanted to."],
+ ["angry","Drop your guard, you get hurt… Who taught me that? A grumpy man."],
+ ["happy","Why did I call you to be manager? You're the only person I know who never quits halfway."],
+ ["","I got this whistle the day I passed my trainer's exam. Someone left it outside my door and never said who… but I knew the handwriting on the card."],
+ ["surprised","Pu Chai of Sirichai camp? Everyone in the sport knows him. As a kid I used to watch him wrap his students' hands. So fast."],
+ ["happy","It's only a one-year contract, but if this year goes well, plenty more will want to sign with us next year."],
+ ["","Some nights I still call home to ask about a fight plan… not because I don't know. I just want to hear the grumbling."]];
 if(typeof ACT!=="undefined")Object.assign(ACT,{
- qtrain:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!PRESETS[d.v])return;if(G.casual.outWk===gameWeek(G)){toast("You went on an outing this week. Training is off for one week.");return;}if(f.injury&&d.v!=="rest")return;f.plan.preset=d.v;if(d.v==="rest")f.plan.intensity="normal";f.lockWeek=gameWeek(G);try{AU.sfx("choose");}catch(e){}save();render();},
+ qtrain:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!PRESETS[d.v])return;if(G.casual.outWk===gameWeek(G)){toast("You went on an outing this week. Training is off for one week.");return;}if(f.injury&&d.v!=="rest")return;f.plan.preset=d.v;if(d.v==="rest")f.plan.intensity="normal";f.lockWeek=null;try{AU.sfx("choose");}catch(e){}save();render();},
+ qtok:()=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f)return; /* v1.91.413 (Man: "what's the difference between the timing drill and confirm? just confirm"): one button, same as Story Mode — confirm opens the timing drill for a bonus, then you land on the fights tab */
+  UI.tab="fights";try{const m=document.querySelector("main");if(m)m.scrollTop=0;}catch(e){}ACT.tlock({id:f.id});if(!UI.modal)toast("Programme confirmed");},
+ qctalk:()=>{if(!G||!G.casual||G.casual.talkWk===gameWeek(G))return;const n=G.casual.talkN||0,[mood,t]=QC_TALK[n%QC_TALK.length],f=G.F[casPick(G)];G.casual.talkWk=gameWeek(G);G.casual.talkN=n+1;save();
+  playScene([{n:"coach",f:mood||"neutral",bg:qcKey(G),t},{n:"coach",t:qhTip(G,f)}],()=>{render();},{bg:qcKey(G),look:"train"});},
  qdrill:()=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||f.injury||!DRILL_ROW[f.plan.preset]||f.drillWeek===gameWeek(G))return;f.drillBonus=0;UI.drill={id:f.id,taps:0,need:f.plan.intensity==="light"?2:3,res:[],hitT:0};UI.modal={type:"drill",id:f.id};render();},
- qint:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!INTENSITY[d.v])return;f.plan.intensity=d.v;f.lockWeek=gameWeek(G);try{AU.sfx("ui");}catch(e){}save();render();}});
+ qint:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!INTENSITY[d.v])return;f.plan.intensity=d.v;f.lockWeek=null;try{AU.sfx("ui");}catch(e){}save();render();}});
 
 /* ---- v1.91.368 (Man): checkpoints through the year, Umamusume-style. Miss one and the run ends there.
    v1.91.383: 1 fight by week 12, top 4 of the division by week 20, the last four by week 40, then the title. ---- */
