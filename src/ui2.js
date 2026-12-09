@@ -30,4 +30,9 @@ function ui2Decorate(){if(!UI2||typeof document==="undefined")return;
   if(ew&&line){if(!k){k=document.createElement("button");k.className="ui2-kru";k.type="button";k.addEventListener("click",()=>{document.documentElement.classList.toggle("ui2-guide");if(UI.tab!=="home"){UI.tab="home";render();}});document.querySelector(".shell")?.appendChild(k);}
     k.innerHTML=`<img src="${faceSrc("coach")}" alt=""><span>${esc(line)}</span>`;k.setAttribute("aria-label",(CUR_LANG==="th"?"ครูแดง: ":"Kru Daeng: ")+line);}
   else if(k)k.remove();
+  ui2News();setTimeout(ui2News,300);
 }
+/* desktop news strip: line it up with the camp card (left edge and width), just under the header */
+function ui2News(){try{const nb=document.querySelector(".newsbar"),cw=document.querySelector(".camp-wrap"),hd=document.querySelector(".hud"),R=document.documentElement;if(!UI2||!nb||!cw||!hd||innerWidth<980)return;
+  const r=cw.getBoundingClientRect();R.style.setProperty("--nb-left",Math.round(r.left)+"px");R.style.setProperty("--nb-w",Math.round(r.width)+"px");R.style.setProperty("--nb-top",Math.round(hd.getBoundingClientRect().bottom+12)+"px");}catch(e){}}
+if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News());
