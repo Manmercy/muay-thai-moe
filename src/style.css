@@ -4369,3 +4369,7 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 
 /* v1.91.418: no mailbox in Quick Mode */
 .iconbtn.qhide{display:none}
+
+/* v1.91.431: Quick gym at night — lamps glow brighter */
+.qra.night .qra-p.glow{opacity:1}
+.qra.night .qra-p:not(.glow){filter:brightness(.93) saturate(.94)}
