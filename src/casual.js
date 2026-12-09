@@ -68,7 +68,7 @@ const qcHome=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";
 /* v1.91.412 (Man): she trains at Chomphu's Red Line Gym; the room gets nicer at 5 and 12 upgrades (painted art for now, pixel room later) */
 const qGymLv=G=>{const t=typeof qfTotal==="function"?qfTotal(G):0;return t>=12?3:t>=5?2:1;};
 const qcKey=G=>"qgym"+qGymLv(G);
-if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"qgym/bg_qgym_room.webp",qgym2:"qgym/bg_qgym_room_2.webp",qgym3:"qgym/bg_qgym_room_3.webp"}); /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
+if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"bg_qgym_1.webp",qgym2:"bg_qgym_2.webp",qgym3:"bg_qgym_3.webp",qroom1:"qgym/bg_qgym_room.webp",qroom2:"qgym/bg_qgym_room_2.webp",qroom3:"qgym/bg_qgym_room_3.webp"}); /* (Man: "the pixel room is too contrasty behind the portraits"): scenes use the soft painted gym, the gym tab keeps the pixel room */ /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
 /* v1.91.413 (Man: "a gym picture like the camp, pixel people walking around, equipment upgrades with it"): the room is 640×360 art pixels;
    each upgrade level adds its own piece at the spot from Codex's manifest [file, w, h, x, y, anchor]. Bags come with the training gear. */
 /* v1.91.413b (Man: "the things in the room look messy"): laid out in three depth rows so nothing piles up —
@@ -90,7 +90,7 @@ function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
   let L="";for(const k of QRA_ORDER){const lv=F[k==="gear"?"gym":k]||0;if(!lv)continue;const r=QRA[k][Math.min(lv,QRA[k].length)-1];L+=piece(r);
     if(k==="gear")for(const [n,x] of QRA_BAGS[Math.min(lv,5)-1])L+=`<i class="qra-chain" style="left:${pc(x,640)};top:${pc(44,360)};height:${pc(QRA_BAG_Y-44+4,360)}"></i>`+piece([n,50,130,x,QRA_BAG_Y,"t"],"bag");
     if(k==="lights"&&lv>=2)L+=piece(["lights_glow",640,40,0,269,"tl"],"glow");}
-  return `<div class="qra" style="background-image:url(${ASSET}${BGIMG[qcKey(G)]})">${L}
+  return `<div class="qra" style="background-image:url(${ASSET}${BGIMG["qroom"+qGymLv(G)]})">${L}
    <div class="qra-coach" aria-hidden="true"><i></i></div>
    <canvas class="qra-me" width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>`;}
 function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>`${casName(G,id)}จาก${(G.F[id]||{}).gymName||"ค่ายอื่น"}`);return [
@@ -113,7 +113,7 @@ function casualQualSteps(G){const p=casPick(G),inS=[...(G.semis.A||[]),...(G.sem
  {n:p,f:inS?"happy":"sad",l:"train",t:inS?"อีกสองไฟต์… อีกแค่สองไฟต์เท่านั้น!":"ยังไม่จบหรอก! ไฟต์ที่เหลือจะชกให้เต็มที่!"}];}
 function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...(G.finalists.A||[]),...(G.finalists.B||[])].includes(p),semi=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);
   const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
-  const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
+  const miss=G.casual&&G.casual.fail!=null?qGoals(G)[G.casual.fail]:null;
   if(G.casual&&!G.casual.legacyDone)qLegacyAdd(G,champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth");
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth",title=champ?"แชมป์จังหวัดในปีเดียว!":miss?`พลาดเป้าหมาย: ${miss.t}`:fin?"รองแชมป์จังหวัด":semi?"ไปถึงรอบรองชิง":"ปีแรกของการปั้น";
   return {key,title,steps:[
@@ -207,7 +207,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
    intensity under her, Kru Daeng's one-line tip, the next fight, and the year's checkpoints. Camp systems are hidden. ---- */
 if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qc_mali:"bg_qc_mali.webp",qc_fah:"bg_qc_fah.webp",qc_ploy:"bg_qc_ploy.webp",qc_rin:"bg_qc_rin.webp",qc_baiyok:"bg_qc_baiyok.webp"});
 const QC_BG={kati:"camp",mali:"qc_mali",fah:"qc_fah",ploy:"qc_ploy",rin:"qc_rin",prod_B:"qc_baiyok",pailin:"vector_lab"};
-const qcBg=G=>BGIMG[qcKey(G)]||BGIMG.camp;
+const qcBg=G=>BGIMG["qroom"+qGymLv(G)]||BGIMG.camp;
 const QH_L=[["punch","หมัด","👊"],["kick","เตะ","🦶"],["knee","เข่า-คลินช์","🦵"],["elbow","ศอก-วงใน","🦾"]];
 const QH_R=[["defense","ป้องกัน-สวน","🛡"],["cond","ฟิตร่างกาย","🏃"],["prep","เตรียมไฟต์","📋"],["rest","พักฟื้น","💤"]];
 const QH_SHOW=[["punch","หมัด"],["kick","เตะ"],["knee","เข่า"],["elbow","ศอก"],["guard","การ์ด"],["stamina","ความอึด"]];
@@ -282,8 +282,9 @@ function qRoomHTML(f){const t=qfTotal(G),gl=qGymLv(G);
     <div class="qr-cap"><b>${QGYM} · ห้องซ้อม Lv.${gl}</b><small>อัปแล้ว ${t}/${qfMaxTotal}${gl<3?` · อีก ${(gl===1?5:12)-t} ขั้นห้องจะเปลี่ยนโฉม`:""}</small></div></div>
    ${(G.pets||[]).length?`<button class="qr-pet" data-act="petsopen"><span aria-hidden="true">🐾</span><b>${esc(G.pets[0].name)}</b><small>เล่นด้วยกัน</small></button>`:""}
    <section class="qr-up"><h3>อัปเกรดห้องซ้อม</h3>${qfBody(false)}</section>`;}
-function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f);
-  const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${(f.injury&&k!=="rest")||out?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`;
+function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f),SA=qSupAt(G);
+  const btn=([k,t,ic])=>{const ids=SA[k]||[],fr=ids.some(id=>qFr(G,id)>=80);return `<button class="qh-m ${cur===k?"on":""}${ids.length?" sup":""}${fr?" frt":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${(f.injury&&k!=="rest")||out?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b>${ids.length?`<span class="qsup-f">${ids.map(id=>`<img src="${faceSrc(id,"happy")}" alt="${esc(qSupName(G,id))}">`).join("")}</span>`:""}</button>`;};
+  const supL=Object.entries(SA).filter(([k])=>PRESETS[k]),supCur=SA[cur]||[];
   const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");
   const ok=out?`<div class="qt-ok done"><b>สัปดาห์นี้พาเที่ยว ♥ พักซ้อม</b><button class="btn" data-act="tab" data-v="fights">ไปดูไฟต์ ▸</button></div>`
    :L?`<div class="qt-ok done"><b>✓ ยืนยันโปรแกรมแล้ว</b><button class="btn" data-act="tab" data-v="fights">ไปดูไฟต์ ▸</button></div>`
@@ -292,20 +293,18 @@ function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f);
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
      <div class="qh-tag"><b>${esc(f.name)} <em class="qh-bond" title="ความสนิท">♥ ${qBond(G)}</em></b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
+     ${qMoodHTML(f)}
      <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:out?"พาเที่ยว ♥ (พักซ้อม)":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L&&!out?" ✓":""}</b>${f.injury||out?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>
    <div class="qh-row">${cur==="rest"||f.injury||out?`<div class="qh-int off" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span><span class="qh-inote">${f.injury?"บาดเจ็บ งดซ้อม":out?"สัปดาห์นี้ไม่ได้ซ้อม":"พักฟื้นไม่มีหนัก-เบา"}</span></div>`:`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   ${supL.length&&!out&&!f.injury?`<p class="qsup-l">${supCur.length?`ฝึกกับ${supCur.map(id=>qSupName(G,id)).join(" และ ")} · ผลการฝึก +${Math.round(qSupBonus(G,supCur)*100)}% · ความสนิทกับเพื่อน +8`:`วันนี้มีเพื่อนมาซ้อมด้วย: ${supL.map(([k,ids])=>`${ids.map(id=>qSupName(G,id)).join(", ")} (${(PRESETS[k]||{}).name||k})`).join(" · ")} · เลือกเมนูนั้นเพื่อฝึกด้วยกัน`}</p>`:""}
    ${qCoachTip(f)}
    <div class="qh-stats">${stats}</div>
    ${ok}`;}
-function qFightsHTML(f){const nb=nextBooking(f),S=qGoalState(G),cal=qYearFights(G).slice().sort((a,b)=>(b.wk||0)-(a.wk||0)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
-  const tab=f.div&&G.rank&&G.rank[f.div]?standings(G,f.div).slice(0,8):[],me=tab.findIndex(x=>x.id===f.id);
-  return `${typeof qqCardHTML==="function"?qqCardHTML(G):""}
-   <div class="qh-fight">${nb?`<span>ไฟต์ถัดไป · สัปดาห์ ${nb.week}${nb.week===G.week?" (สัปดาห์นี้!)":` (อีก ${nb.week-G.week} สัปดาห์)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b><button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">แผนชก: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>บาดเจ็บ</span><b>ยิมถอนตัวจากไฟต์ให้แล้ว</b>`:`<span>ไฟต์ถัดไป</span><b>ยิมกำลังหาคู่ชกให้</b>`}</div>
-   <section class="qf-goals"><h3>เป้าหมายปีนี้</h3><ol>${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===S.find(x=>!x.done&&!x.failed)?"now":""}"><i>${g.failed?"✕":g.done?"✓":g.wk}</i><span><b>${g.t}</b><small>ภายในสัปดาห์ ${g.wk}</small></span></li>`).join("")}</ol></section>
-   <section class="qf-rec"><h3>ผลงานปีนี้ <small>${w+l} ไฟต์ · ชนะ ${w} แพ้ ${l}</small></h3>${cal.length?`<ul>${cal.slice(0,6).map(c=>`<li><span class="num">สด.${c.wk||"?"}</span><b>vs ${esc((G.F[c.b]||{}).name||c.bn||"?")}</b><em class="${c.res==="W"?"w":"l"}">${c.res==="W"?"ชนะ":"แพ้"}</em></li>`).join("")}</ul>`:`<p class="meta">ยังไม่ได้ขึ้นชก</p>`}</section>
-   ${tab.length?`<section class="qf-tab"><h3>ตารางคะแนนรุ่น${me>=0?` <small>อันดับ ${me+1}</small>`:""}</h3><ol>${tab.map((x,i)=>`<li class="${x.id===f.id?"me":""}"><span class="num">${i+1}</span><b>${esc(x.f.name)}</b><em class="num">${x.pts||0}</em></li>`).join("")}</ol></section>`:""}`;}
+/* v1.91.414 (Man: "why doesn't the fights page look like Story Mode?"): it is Story Mode's own fights page (offers & schedule, ranking, tape, fight plan), with Quick's qualifier card and goals on top */
+function qFightsHTML(f){if(!UI.fsub)UI.fsub="offers";
+  return `${typeof qqCardHTML==="function"?qqCardHTML(G):""}${qGoalsHTML(G)}${fightsHTML()}`;}
 function qPeopleHTML(f){const b=qBond(G),out=qOuting(f),sp=f.sp||0,log=(G.casual.bondLog||[]).length,look=typeof XL_LOOK!=="undefined"&&(f.canon&&typeof KIT_MASK!=="undefined"&&KIT_MASK[f.id]||XL_LOOK.includes(f.id)),talked=G.casual.talkWk===gameWeek(G);
   /* v1.91.413 (Man: "portrait cards like Story Mode, buttons that look pressable; Chomphu only if she can talk"): Story's character card, Quick's own buttons */
   return `<p class="meta qpc-lead">พาเที่ยวแทนการซ้อมได้สัปดาห์ละครั้ง · ตอบให้ตรงใจเธอในช่วงเวลาพิเศษเพื่อปลดฉากหัวใจตอนจบ</p>
@@ -316,7 +315,8 @@ function qPeopleHTML(f){const b=qBond(G),out=qOuting(f),sp=f.sp||0,log=(G.casual
    <section class="px pcard qpc"><div class="pthumb qpc-coach"><img src="${ASSET}qcoach_happy.webp" alt=""></div>
     <div class="pbody"><div class="pnm"><b class="nm">${coachNm()}</b><span class="meta">เพื่อนเก่า · เจ้าของ${QGYM}</span></div>
      <p class="qp-mom">คนที่ดึงคุณมาเป็นผู้จัดการ สัญญาหนึ่งปี</p>
-     <div class="pbtns qpbtns"><button class="btn sm primary" data-act="qctalk" ${talked?"disabled":""}>${talked?"คุยแล้วสัปดาห์นี้":"💬 คุย"}</button></div></div></section>`;}
+     <div class="pbtns qpbtns"><button class="btn sm primary" data-act="qctalk" ${talked?"disabled":""}>${talked?"คุยแล้วสัปดาห์นี้":"💬 คุย"}</button></div></div></section>
+   <section class="qfr"><h3>เพื่อนร่วมซ้อม <small>มายืนที่เมนูฝึกบางสัปดาห์ · ฝึกด้วยกันแล้วสนิทขึ้น · ถึง 80 ได้ฝึกมิตรภาพ +15%</small></h3><ul>${qSupDeck(G).map(id=>{const v=qFr(G,id);return `<li class="${v>=80?"fr":""}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(qSupName(G,id))}</b><i><em style="width:${v}%"></em></i><span class="num">${v}</span></li>`;}).join("")}</ul></section>`;}
 /* Chomphu's small talk: once a week, one line about her (in order, a few hint at whose daughter she is), then her tip for the week */
 const QC_TALK=[["happy","ยิมนี้เปิดได้สามเดือน ค่าไฟเดือนแรกเกือบทำให้ปิดไปแล้ว …อย่าบอกใครนะ"],
  ["","ฉันโตมาในค่ายมวยเก่า ๆ ไม่ไกลจากนี่ ตื่นตีห้ามาวิ่งกับเด็กค่ายทุกวัน ไม่มีใครถามว่าอยากวิ่งไหม"],
@@ -338,13 +338,23 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 /* ---- v1.91.368 (Man): checkpoints through the year, Umamusume-style. Miss one and the run ends there.
    v1.91.383: 1 fight by week 12, top 4 of the division by week 20, the last four by week 40, then the title. ---- */
 const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===casPick(G));
+/* v1.91.414 (Man: "goals that differ per girl", Umamusume-style): the first checkpoint is hers — about 9 in 10 runs make it */
+const qWins=(G,ko)=>qYearFights(G).filter(c=>c.res==="W"&&(ko==null||(ko?/KO/.test(c.type||""):!/KO/.test(c.type||"")))).length;
+const QG1={kati:{wk:12,t:"ชนะให้ได้ 1 ไฟต์ พิสูจน์ว่าค่ายปู่ยังไม่ตาย",ok:G=>qWins(G)>=1},
+ mali:{wk:12,t:"ขึ้นชกให้ได้ 2 ไฟต์ หาเงินค่ารักษายาย",ok:G=>qYearFights(G).length>=2},
+ rin:{wk:14,t:"ชนะคะแนนให้ได้ 1 ไฟต์ ตามแผนที่คำนวณไว้",ok:G=>qWins(G,false)>=1},
+ ploy:{wk:14,t:"ชนะให้ได้ 1 ไฟต์ ให้พ่อได้กดหยุดนาฬิกา",ok:G=>qWins(G)>=1},
+ fah:{wk:16,t:"ชนะให้ได้ 2 ไฟต์ ให้คนเชียงใหม่รู้จักค่ายบ้านเรา",ok:G=>qWins(G)>=2},
+ pailin:{wk:14,t:"ชนะให้ได้ 1 ไฟต์ ให้กราฟของแล็บผิด",ok:G=>qWins(G)>=1},
+ prod_B:{wk:14,t:"ขึ้นชกให้ได้ 3 ไฟต์ ตามที่จดไว้ในสมุด",ok:G=>qYearFights(G).length>=3}};
+const qGoals=G=>[QG1[casPick(G)]||QGOALS[0],...QGOALS.slice(1)];
 const QGOALS=[
  {wk:12,t:"ขึ้นชกให้ได้อย่างน้อย 1 ไฟต์",ok:G=>qYearFights(G).length>=1},
  /* v1.91.383 (Man): the goals follow the real cut-offs of the year (roadmap: ตำบล → อำเภอ → รองชิง → ชิงแชมป์), so a run that is out ends there instead of playing 25 dead weeks */
  {wk:20,t:"ติดท็อป 4 ของรุ่น",ok:G=>{const p=casPick(G),d=(G.F[p]||{}).div;return !!(d&&((G.qual||{})[d]||[]).includes(p));}},
  {wk:40,t:"เข้ารอบรองชิง",ok:G=>[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(casPick(G))},
  {wk:49,t:"คว้าแชมป์จังหวัด",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
-function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return QGOALS.map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
+function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return qGoals(G).map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
 function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
 function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed); /* v1.91.398 (usability: hub too dense): one line for the goal that matters now, the year as four dots */
@@ -390,7 +400,9 @@ function qPick(G,f,o,p){const gap=qGap(G,f,o),seen=(G.cal||[]).filter(c=>(c.seas
 function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f=G.F[p];if(!f)return null;
   if(f.injury){const out=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>=G.week);if(out.length){G.bookings=G.bookings.filter(b=>!out.includes(b));G.casual.pulled=(G.casual.pulled||0)+out.length;G.casual.lastAuto={wd:true,week:G.week};}return null;}
   const pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
-  if(pend.length>=(G.week<20?2:1))return null; /* v1.91.384: before the week-20 cut the camp keeps two bouts lined up, so she fights about every 2 weeks like the field does */
+  if(pend.length>=(G.week<20?2:1))return null;
+  /* v1.91.414 (Man: "let me pick the fights"): you choose from the fights tab; the gym only steps in when she has nothing booked and her last bout (or the start) is 3+ weeks back */
+  {const lastF=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0));if(pend.length||G.week-lastF<(G.week<20?1:2))return null;} /* v1.91.384: before the week-20 cut the camp keeps two bouts lined up, so she fights about every 2 weeks like the field does */
   const last=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0),...pend.map(b=>b.week));
   const gap=G.week<20?2:QAB_GAP; /* v1.91.383: every 2 weeks before the week-20 cut, so a winning fighter has enough points to make the top 4 */
   const want=Math.max(G.week+1,last?last+gap:G.week+1);
@@ -448,3 +460,82 @@ Object.assign(ACT,{
     while(!D.done){const nx=dmNextMatch();if(!nx)break;if(nx.includes(p)){const o=nx[0]===p?nx[1]:nx[0];D.w[D.r].push(o);D.out[p]=D.r+1;}dmAdvance();}render();},
   qqclose:()=>{UI.modal=null;save();render();},
 });
+
+
+/* ===================== v1.91.414 (Man: "make it play like Umamusume: training partners, pick your fights, random events, visible mood, goals per girl") ===================== */
+/* ---- mood: the engine already scales training by morale (×0.8 at 0 … ×1.2 at 100); now it is shown as five levels with the real % ---- */
+const QMOOD=[[85,"ดีเยี่ยม","m5"],[65,"ดี","m4"],[45,"ปกติ","m3"],[25,"แย่","m2"],[0,"แย่มาก","m1"]];
+function qMood(f){const m=f.morale||0,r=QMOOD.find(x=>m>=x[0]);return {name:r[1],cls:r[2],pct:Math.round((m/250-.2)*100)};}
+const qMoodHTML=f=>{const M=qMood(f);return `<span class="qmood ${M.cls}" title="อารมณ์ดีฝึกได้ผลมากขึ้น พาเที่ยวหรือพักช่วยให้อารมณ์ดีขึ้น"><i aria-hidden="true"></i>อารมณ์${M.name} · ฝึก ${M.pct>0?"+":""}${M.pct}%</span>`;};
+
+/* ---- training partners (support cards): friends drop by and stand at a menu; train there together for a bonus and their friendship.
+   At friendship 80 it becomes friendship training (orange), like Umamusume. Rivals in her division don't come. ---- */
+const QSUP_PREF={kati:"punch",mali:"kick",rin:"defense",ploy:"knee",fah:"elbow",pailin:"defense",prod_B:"cond",coach:"prep"};
+const QSUP_MENUS=["punch","kick","knee","elbow","defense","cond"];
+function qSupDeck(G){const C=G.casual;if(!C.sup){const rv=C.rivals||[];C.sup=CASUAL_IDS.filter(id=>id!==casPick(G)&&!rv.includes(id)&&!(typeof quLocked==="function"&&quLocked(id))).slice(0,4).concat(["coach"]);C.fr={};for(const id of C.sup)C.fr[id]=id==="coach"?20:10;}return C.sup;}
+const qFr=(G,id)=>((G.casual.fr||{})[id]||0);
+const qSupName=(G,id)=>id==="coach"?coachNm():casName(G,id)||((typeof qpName==="function")?qpName(id):id);
+function qSupAt(G){const C=G.casual,wk=gameWeek(G);if(C.supWk===wk&&C.supAt)return C.supAt;const rng=mulberry32((G.seed^0x51ed)+wk*131),A={};
+  for(const id of qSupDeck(G)){if(rng()>.55)continue;const m=id==="coach"?(rng()<.5?"prep":QSUP_MENUS[Math.floor(rng()*6)]):rng()<.6?QSUP_PREF[id]:QSUP_MENUS[Math.floor(rng()*6)];(A[m]=A[m]||[]).push(id);}
+  C.supWk=wk;C.supAt=A;return A;}
+const qSupBonus=(G,ids)=>ids.reduce((n,id)=>n+(qFr(G,id)>=80?.15:.05+qFr(G,id)/2000),0);
+if(typeof trainWeek==="function"){const _tw=trainWeek;trainWeek=function(G,f,rng){
+  if(G&&G.casual&&f&&f.id===casPick(G)&&!f.injury&&G.casual.outWk!==gameWeek(G)){const ids=(qSupAt(G)[f.plan.preset])||[];
+    if(ids.length){f.drillBonus=(f.drillBonus||0)+qSupBonus(G,ids);const C=G.casual;C.fr=C.fr||{};
+      for(const id of ids){const b=C.fr[id]||0,a=Math.min(100,b+8);C.fr[id]=a;if((b<40&&a>=40)||(b<80&&a>=80))(C.supEv=C.supEv||[]).push([id,a>=80?2:1]);}}}
+  return _tw.apply(this,arguments);};}
+/* friendship scenes at 40 and 80 */
+const QSUP_TALK={kati:["ซ้อมกับพี่เขาแล้วหมัดหนูไวขึ้นจริงด้วย! สัปดาห์หน้ามาอีกนะคะ","ต่อไปนี้ไฟต์ไหนก็ได้ หนูจะไปเชียร์ที่มุมเวทีเลย! เราเป็นคู่ซ้อมกันแล้วนะ"],
+ mali:["เตะคู่กันแบบนี้สนุกกว่าเตะกระสอบเยอะเลย~","มะลิเอาขนมจากไชยามาฝาก ซ้อมเสร็จกินด้วยกันนะ~"],
+ rin:["ฉันจดสถิติการซ้อมคู่ของเราไว้แล้วค่ะ ตัวเลขดีกว่าที่คาด","คู่ซ้อมที่ดีที่สุดของปีนี้ ฉันใส่ชื่อเธอไว้ในสเปรดชีตแล้วค่ะ"],
+ ploy:["ล็อกคอแน่นขึ้นนะ พี่ยอมรับ","ซ้อมกับคนที่ไม่ยอมแพ้แบบนี้ พี่ก็ต้องตั้งใจตามไปด้วย"],
+ fah:["ไม่ได้มาเพราะอยากซ้อมด้วยหรอกนะ! …แค่ผ่านมาเฉย ๆ","…ถ้าว่าง สัปดาห์หน้าก็มาอีกได้ ไม่ได้ชวนนะ!"],
+ pailin:["จังหวะของเธอไม่ตรงกับกราฟเลย น่าสนใจดี","ข้อมูลการซ้อมคู่เราสองคน พี่ไม่ส่งให้แล็บดูหรอก"],
+ prod_B:["บันทึกค่ะ: ซ้อมคู่ครั้งที่สิบ ไม่มีนกหวีด","คู่ซ้อมประจำ หนึ่งคน ใบหยกจดไว้หน้าแรกเลยค่ะ"],
+ coach:["ซ้อมคู่กับฉันแล้วยังยืนอยู่ได้ ใช้ได้นี่","รู้ไหม ฉันไม่ได้ลงนวมซ้อมกับใครแบบนี้มานานแล้ว"]};
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"qsup",casual:true,pri:58,look:"train",bg:"gym",rep:true,when:G=>casualOn(G)&&((G.casual.supEv||[]).length>0),
+ steps:[{inject:G=>{const [id,lv]=G.casual.supEv.shift(),p=casPick(G),t=(QSUP_TALK[id]||QSUP_TALK.coach)[lv-1];
+  return [{n:"nar",bg:qcKey(G),t:lv>=2?`${qSupName(G,id)}กับ${casName(G,p)}ซ้อมคู่กันจนรู้ใจ · ฝึกด้วยกันต่อจากนี้เป็นการฝึกมิตรภาพ (ผลการฝึก +15%)`:`${qSupName(G,id)}มาซ้อมคู่กับ${casName(G,p)}บ่อยจนเริ่มสนิทกัน`},
+   id==="coach"?{n:"coach",f:"happy",t}:{n:id,f:"happy",l:"train",t}];}}]});
+
+/* ---- random events through the year: one in about four weeks, never two in a row, each seen once per run ---- */
+const QEV=[
+ {t:"ฝนตกหนักจนไฟดับทั้งยิม",l:"มืดแบบนี้ ซ้อมต่อได้ไหมคะ",c:[["จุดเทียนซ้อมการ์ดต่อ",{guard:.35,fatigue:5}],["วันนี้พักกันก่อน",{morale:8,fatigue:-10}]]},
+ {t:"เด็ก ๆ แถวยิมมายืนเกาะรั้ว ขอลายเซ็น",l:"ขอสอนเด็ก ๆ ยกการ์ดสักสิบนาทีได้ไหมคะ",c:[["ได้ สอนเลย",{morale:10,bond:4}],["ซ้อมให้จบก่อนแล้วค่อยไป",{main:.3}]]},
+ {t:"คู่แข่งในรุ่นแอบมายืนดูอยู่หน้ายิม",l:"เขามาดูเรา… โชว์ให้ดูหน่อยดีไหม",c:[["ซ้อมเต็มที่ให้เห็นไปเลย",{morale:8,fatigue:8}],["ซ่อนท่าไม้ตาย ซ้อมความอึดแทน",{stamina:.35}]]},
+ {t:"เช้านี้เข่าของเธอตึงผิดปกติ",l:"นิดเดียวเองค่ะ ซ้อมต่อได้",c:[["ไม่ได้ พักหนึ่งวัน",{fatigue:-15,morale:-3}],["ลองซ้อมเบา ๆ ดูก่อน",{gamble:1}]]},
+ {t:"ร้านข้าวมันไก่ข้างยิมเลี้ยงฟรีทั้งยิม เพราะเห็นข่าวไฟต์ล่าสุด",l:"กินได้กี่จานคะ!",c:[["กินให้เต็มที่ วันนี้ฉลอง",{morale:10,fatigue:3}],["จานเดียวพอ ใกล้ไฟต์แล้ว",{stamina:.2}]]},
+ {t:"นักข่าวหนังสือพิมพ์ท้องถิ่นขอสัมภาษณ์",l:"พูดอะไรดีคะ ไม่เคยให้สัมภาษณ์เลย",c:[["ให้สัมภาษณ์ เล่าเรื่องของเธอ",{rep:.5,morale:5}],["ขอเลื่อนไปหลังไฟต์",{fatigue:-6}]]},
+ {t:"ชมพู่ใส่นวมเอง ขอลองซ้อมคู่หนึ่งยก",l:"พี่ชมพู่จริงจังขนาดนี้เลยเหรอคะ",c:[["สู้เต็มที่ ไม่ต้องเกรงใจ",{knee:.2,elbow:.2,fatigue:6}],["ซ้อมเบา ๆ เน้นเทคนิค",{morale:6,guard:.15}]]},
+ {t:"นวมคู่ประจำของเธอขาดที่ตะเข็บ",l:"คู่นี้ใช้มาตั้งแต่แรกเลย…",c:[["ซื้อคู่ใหม่ให้ (฿3,000)",{cash:-3000,morale:8}],["นั่งเย็บซ่อมด้วยกัน",{bond:6}]]},
+ {t:"คนในยิมแต่งเพลงเชียร์ให้เธอ ร้องกันลั่นห้องซ้อม",l:"เขินจังค่ะ… แต่ชอบนะ",c:[["ร้องด้วยกันเลย",{morale:12,bond:3}],["ฟังจบแล้วกลับไปซ้อม",{cond:.25}]]},
+ {t:"วิ่งตอนเช้าเจอหมาวัดวิ่งไล่",l:"ช่วยด้วยค่ะ!",c:[["วิ่งหนีให้สุดแรง",{stamina:.3,fatigue:4}],["หยุดยืนนิ่ง ๆ แล้วลูบหัวมัน",{morale:8}]]},
+ {t:"ยิมข้าง ๆ ชวนมาสปาร์ริงข้ามยิม",l:"ไปดีไหมคะ ได้เจอสไตล์ใหม่ ๆ",c:[["ไปเลย หาประสบการณ์",{main:.25,guard:.15,fatigue:7}],["ไม่ไป เก็บแรงไว้",{fatigue:-8}]]},
+ {t:"คืนนี้เธอนอนไม่หลับ ส่งข้อความมาตอนตีสอง",l:"ผู้จัดการยังไม่นอนเหรอคะ",c:[["คุยเป็นเพื่อนจนเธอหลับ",{bond:6,fatigue:3}],["บอกให้รีบนอน พรุ่งนี้ซ้อมเช้า",{fatigue:-5}]]}];
+const QEV_STAT={guard:"guard",stamina:"stamina",knee:"knee",elbow:"elbow",cond:"stamina"};
+function qEvDue(G){const C=G.casual;if(!C||C.fail!=null||G.week<3||G.week>48)return false;if(QQ[G.week]||(C.evLast&&G.week-C.evLast<3))return false;if((C.evSeen||[]).length>=QEV.length)return false;
+  return mulberry32((G.seed^0x7a11)+gameWeek(G)*97)()<.3;}
+function qEvApply(G,E){const f=G.F[casPick(G)],R=[];for(const [k,v] of Object.entries(E)){
+  if(k==="morale"){f.morale=clamp(f.morale+v,0,100);R.push(`กำลังใจ ${v>0?"+":""}${v}`);}
+  else if(k==="fatigue"){f.fatigue=clamp(f.fatigue+v,0,100);R.push(`ความล้า ${v>0?"+":""}${v}`);}
+  else if(k==="bond"){qBondAdd(G,v);R.push(`♥ +${v}`);}
+  else if(k==="cash"){G.cash+=v;R.push(`เงิน ${fmt(v)}`);}
+  else if(k==="rep"){G.rep+=v;R.push(`ชื่อเสียง +${v}`);}
+  else if(k==="main"){const ms=["punch","kick","knee","elbow"].sort((x,y)=>(f.a[y]||0)-(f.a[x]||0))[0];f.a[ms]=Math.min(20,f.a[ms]+v);R.push(`${ATTR_LABEL[ms]||ms} +${v}`);}
+  else if(k==="gamble"){if(mulberry32(G.seed+gameWeek(G)*13)()<.5){const ms=["punch","kick","knee","elbow"][G.week%4];f.a[ms]=Math.min(20,f.a[ms]+.4);R.push(`ผ่านไปได้ · ${ATTR_LABEL[ms]||ms} +0.4`);}else{f.injury=Math.max(f.injury||0,1);R.push("เข่าเจ็บ พักรักษา 1 สัปดาห์");}}
+  else if(QEV_STAT[k]){const a=QEV_STAT[k];f.a[a]=Math.min(20,(f.a[a]||0)+v);R.push(`${ATTR_LABEL[a]||a} +${v}`);}}
+  return R.join(" · ");}
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"qev",casual:true,pri:41,look:"train",bg:"gym",rep:true,when:G=>casualOn(G)&&qEvDue(G),
+ steps:[{inject:G=>{const C=G.casual;C.evSeen=C.evSeen||[];C.evLast=G.week;const left=QEV.map((e,i)=>i).filter(i=>!C.evSeen.includes(i)),i=left[Math.floor(mulberry32((G.seed^0x3c)+G.week)()*left.length)];C.evSeen.push(i);
+  const E=QEV[i],p=casPick(G);return [{n:"nar",bg:qcKey(G),t:E.t},{n:p,f:"surprised",l:"train",t:E.l},
+   {choice:E.c.map(([t,fx])=>({t,then:[{inject:G2=>[{n:"nar",t:"ผล: "+qEvApply(G2,fx)}]}]}))}];}}]});
+
+/* ---- pick your fights: the fights tab lists her offers; the gym books one itself only if you leave her idle too long ---- */
+function qOfferList(G){const p=casPick(G),pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
+  return (G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1&&G.F[o.b]&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(QQ[o.week]||QQ[o.week+1]))
+   .sort((x,y)=>x.week-y.week||qGap(G,G.F[p],x)-qGap(G,G.F[p],y)).slice(0,4);}
+function qOffersHTML(G,f){const L=qOfferList(G),pend=(G.bookings||[]).filter(b=>b.a===f.id&&b.week>=G.week).length;
+  if(f.injury)return "";
+  return `<section class="qf-off"><h3>เลือกไฟต์ <small>${pend?`จองแล้ว ${pend} ไฟต์`:"ยังไม่มีไฟต์ที่จองไว้"} · ไม่เลือก ยิมจะจัดให้เอง</small></h3>${L.length?`<ul>${L.map(o=>{const b=G.F[o.b],gap=qGap(G,f,o),dif=gap>=1.5?["ยาก","hard"]:gap>=.5?["สูสี","even"]:["เบากว่า","easy"],rk=qRanked(o);
+    return `<li><div><b>vs ${esc(b.name)}</b><small>สัปดาห์ ${o.week} · ${esc((TIER[o.tier]||{}).name||TIER_NAME_Q(o.tier)||"")}${rk?" · นับคะแนนรุ่น":""}</small></div><span class="qf-dif ${dif[1]}">${dif[0]}</span><span class="qf-pay">${fmt(o.win||0)}</span><button class="btn sm primary" data-act="qtake" data-v="${o.id}">รับไฟต์</button></li>`;}).join("")}</ul>`:`<p class="meta">สัปดาห์นี้ยังไม่มีข้อเสนอใหม่</p>`}</section>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{qtake:d=>{if(!G||!G.casual)return;const r=acceptOffer(G,d.v);if(r&&r.ok){G.casual.picked=(G.casual.picked||0)+1;try{AU.sfx("level");}catch(e){}toast("รับไฟต์แล้ว");save();}else toast((r&&r.reason)||"รับไฟต์นี้ไม่ได้");render();}});

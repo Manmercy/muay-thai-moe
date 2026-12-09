@@ -4340,3 +4340,20 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qra-coach{left:8%;bottom:9%;width:18%;animation-name:qraWalk2}
 /* (Man: "the gym should look smaller than the camp view, one fighter alone looks lonely") */
 .qr-room{width:min(84%,460px);margin:0 auto}
+/* v1.91.414 Quick Mode: mood, training partners, fight offers, friends */
+.qmood{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;padding:3px 8px;font-weight:600}
+.qmood i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.qmood.m5{color:#ff8fb8}.qmood.m4{color:#f2c14e}.qmood.m3{color:#c9c3d8}.qmood.m2{color:#8fb0ff}.qmood.m1{color:#8f8fa8}
+.qh-m{position:relative}.qsup-f{position:absolute;top:-6px;right:-6px;display:flex}.qsup-f img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #5bd17a;background:#1c1730;margin-left:-6px}
+.qh-m.sup{box-shadow:inset 0 0 0 2px #5bd17a}.qh-m.frt{box-shadow:inset 0 0 0 2px #ff9a3c,0 0 12px rgba(255,154,60,.45)}.qh-m.frt .qsup-f img{border-color:#ff9a3c}
+.qsup-l{margin:0;padding:8px 10px;border-radius:10px;background:rgba(91,209,122,.1);color:#bfeccb;font-size:13px}
+.qf-off ul,.qfr ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qf-off li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface)}
+.qf-off li div{display:flex;flex-direction:column;min-width:0}.qf-off li small{color:var(--muted);font-size:12px}
+.qf-dif{font-size:12px;padding:2px 8px;border-radius:999px}.qf-dif.easy{background:rgba(91,209,122,.18);color:#5bd17a}.qf-dif.even{background:rgba(242,193,78,.18);color:#f2c14e}.qf-dif.hard{background:rgba(229,72,77,.18);color:#ff7b7f}
+.qf-pay{font-size:13px;color:var(--gold,#f2c14e)}.qf-off .btn{min-height:44px}
+.qf-off h3 small,.qfr h3 small{display:block;margin:2px 0 0;color:var(--muted);font-weight:400;font-size:12px}
+.qfr li{display:grid;grid-template-columns:32px 72px 1fr 28px;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--surface);font-size:14px}
+.qfr li img{width:32px;height:32px;border-radius:50%;object-fit:cover}.qfr li i{height:8px;border-radius:6px;background:var(--bg2);overflow:hidden}.qfr li em{display:block;height:100%;background:#5bd17a}.qfr li.fr em{background:#ff9a3c}
+.qfr h3,.qf-off h3{margin:6px 0 8px;font-family:var(--f-display);font-size:16px}
+@media (max-width:420px){.qf-off li{grid-template-columns:minmax(0,1fr) auto auto}.qf-off li .qf-pay{display:none}}

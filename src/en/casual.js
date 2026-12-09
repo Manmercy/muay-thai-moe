@@ -68,7 +68,7 @@ const qcHome=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";
 /* v1.91.412 (Man): she trains at Chomphu's Red Line Gym; the room gets nicer at 5 and 12 upgrades (painted art for now, pixel room later) */
 const qGymLv=G=>{const t=typeof qfTotal==="function"?qfTotal(G):0;return t>=12?3:t>=5?2:1;};
 const qcKey=G=>"qgym"+qGymLv(G);
-if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"qgym/bg_qgym_room.webp",qgym2:"qgym/bg_qgym_room_2.webp",qgym3:"qgym/bg_qgym_room_3.webp"}); /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
+if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"bg_qgym_1.webp",qgym2:"bg_qgym_2.webp",qgym3:"bg_qgym_3.webp",qroom1:"qgym/bg_qgym_room.webp",qroom2:"qgym/bg_qgym_room_2.webp",qroom3:"qgym/bg_qgym_room_3.webp"}); /* (Man: "the pixel room is too contrasty behind the portraits"): scenes use the soft painted gym, the gym tab keeps the pixel room */ /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
 /* v1.91.413 (Man: "a gym picture like the camp, pixel people walking around, equipment upgrades with it"): the room is 640×360 art pixels;
    each upgrade level adds its own piece at the spot from Codex's manifest [file, w, h, x, y, anchor]. Bags come with the training gear. */
 /* v1.91.413b (Man: "the things in the room look messy"): laid out in three depth rows so nothing piles up —
@@ -84,13 +84,13 @@ const QRA={gear:[[140,110],[140,130],[150,130],[160,140],[170,150]].map(([w,h],i
 const QRA_BAGS=[[["bag_1",330]],[["bag_1",300],["bag_2",360]],[["bag_3",300],["bag_3",360]],[["bag_4",330]],[["bag_5",280],["bag_5",330],["bag_5",380]]],QRA_BAG_Y=136; /* (Man: "how do you punch a bag hanging up there?") bags hang to chest height on a chain from the beam, over open floor */
 const QRA_ORDER=["lights","video","gear","kitchen","ring","sauna","hill","recovery"]; /* back to front */
 /* v1.91.413c (Man: "Codex's pixel art is clean, why does it look messy in the game?"): the pieces are now cut from Codex's full-size originals and drawn smooth-scaled; this is where each one sits inside its manifest box [boxW, boxH, x0, y0, x1, y1] */
-const QRA_BOX={"gear_1":[140,110,10,0,128,110],"gear_2":[140,130,6,0,134,130],"gear_3":[150,130,28,0,122,130],"gear_4":[160,140,4,0,154,140],"gear_5":[170,150,22,0,146,150],"bag_1":[50,130,6,0,42,128],"bag_2":[50,130,6,0,42,128],"bag_3":[50,130,6,0,42,128],"bag_4":[50,130,2,0,46,88],"bag_5":[50,130,6,0,44,128],"hill_1":[120,80,2,24,118,80],"hill_2":[140,100,22,0,118,100],"hill_3":[150,110,2,26,148,110],"recovery_1":[110,70,2,30,108,70],"recovery_2":[120,80,14,0,104,80],"recovery_3":[130,100,2,42,128,100],"recovery_4":[140,110,2,54,138,110],"kitchen_1":[100,90,2,34,98,90],"kitchen_2":[110,100,2,26,108,100],"sauna_1":[70,110,2,0,68,110],"sauna_2":[80,120,2,2,78,120],"video_1":[70,50,18,0,50,50],"video_2":[90,60,2,2,88,60],"video_3":[110,70,2,22,108,70],"ring_1":[220,70,2,20,218,70],"ring_2":[240,110,2,0,238,110],"ring_3":[260,130,2,0,258,130]};
+const QRA_BOX={"gear_1":[140,110,10,0,128,110],"gear_2":[140,130,6,0,134,130],"gear_3":[150,130,28,0,122,130],"gear_4":[160,140,4,0,154,140],"gear_5":[170,150,22,0,146,150],"bag_1":[50,130,6,0,42,128],"bag_2":[50,130,6,0,42,128],"bag_3":[50,130,6,0,42,128],"bag_4":[50,130,2,0,46,88],"bag_5":[50,130,6,0,44,128],"hill_1":[120,80,2,24,118,80],"hill_2":[140,100,22,0,118,100],"hill_3":[150,110,2,26,148,110],"recovery_1":[110,70,2,30,108,70],"recovery_2":[120,80,14,0,104,80],"recovery_3":[130,100,2,42,128,100],"recovery_4":[140,110,2,54,138,110],"kitchen_1":[100,90,2,34,98,90],"kitchen_2":[110,100,2,26,108,100],"sauna_1":[70,110,2,0,68,110],"sauna_2":[80,120,2,2,78,120],"video_1":[70,50,18,0,50,50],"video_2":[90,60,2,2,88,60],"video_3":[110,70,2,22,108,70],"ring_1":[220,70,2,20,218,70],"ring_2":[240,110,2,2,238,110],"ring_3":[260,130,2,8,258,130]};
 function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
   const piece=([n,w,h,x,y,an],cls)=>{const B=QRA_BOX[n];let l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y,ww=w;if(B){l=x-B[0]/2+B[2];t=(an==="b"?y-B[1]:y)+B[3];ww=B[4]-B[2];}const front=an==="b"&&y>=340;return `<img class="qra-p ${cls||""}${front?" front":""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(ww,640)}">`;};
   let L="";for(const k of QRA_ORDER){const lv=F[k==="gear"?"gym":k]||0;if(!lv)continue;const r=QRA[k][Math.min(lv,QRA[k].length)-1];L+=piece(r);
     if(k==="gear")for(const [n,x] of QRA_BAGS[Math.min(lv,5)-1])L+=`<i class="qra-chain" style="left:${pc(x,640)};top:${pc(44,360)};height:${pc(QRA_BAG_Y-44+4,360)}"></i>`+piece([n,50,130,x,QRA_BAG_Y,"t"],"bag");
     if(k==="lights"&&lv>=2)L+=piece(["lights_glow",640,40,0,269,"tl"],"glow");}
-  return `<div class="qra" style="background-image:url(${ASSET}${BGIMG[qcKey(G)]})">${L}
+  return `<div class="qra" style="background-image:url(${ASSET}${BGIMG["qroom"+qGymLv(G)]})">${L}
    <div class="qra-coach" aria-hidden="true"><i></i></div>
    <canvas class="qra-me" width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>`;}
 function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`);return [
@@ -113,7 +113,7 @@ function casualQualSteps(G){const p=casPick(G),inS=[...(G.semis.A||[]),...(G.sem
  {n:p,f:inS?"happy":"sad",l:"train",t:inS?"Two more fights… just two more!":"It's not over! Every fight left, I'll give it everything!"}];}
 function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...(G.finalists.A||[]),...(G.finalists.B||[])].includes(p),semi=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);
   const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
-  const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
+  const miss=G.casual&&G.casual.fail!=null?qGoals(G)[G.casual.fail]:null;
   if(G.casual&&!G.casual.legacyDone)qLegacyAdd(G,champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth");
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth",title=champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training";
   return {key,title,steps:[
@@ -207,7 +207,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
    intensity under her, Kru Daeng's one-line tip, the next fight, and the year's checkpoints. Camp systems are hidden. ---- */
 if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qc_mali:"bg_qc_mali.webp",qc_fah:"bg_qc_fah.webp",qc_ploy:"bg_qc_ploy.webp",qc_rin:"bg_qc_rin.webp",qc_baiyok:"bg_qc_baiyok.webp"});
 const QC_BG={kati:"camp",mali:"qc_mali",fah:"qc_fah",ploy:"qc_ploy",rin:"qc_rin",prod_B:"qc_baiyok",pailin:"vector_lab"};
-const qcBg=G=>BGIMG[qcKey(G)]||BGIMG.camp;
+const qcBg=G=>BGIMG["qroom"+qGymLv(G)]||BGIMG.camp;
 const QH_L=[["punch","Punch","👊"],["kick","Kick","🦶"],["knee","Knee-Clinch","🦵"],["elbow","Elbow-Inside","🦾"]];
 const QH_R=[["defense","Defense-Counter","🛡"],["cond","Conditioning","🏃"],["prep","Fight prep","📋"],["rest","Recovery","💤"]];
 const QH_SHOW=[["punch","Punch"],["kick","Kick"],["knee","Knee"],["elbow","Elbow"],["guard","Guard"],["stamina","Stamina"]];
@@ -282,8 +282,9 @@ function qRoomHTML(f){const t=qfTotal(G),gl=qGymLv(G);
     <div class="qr-cap"><b>${QGYM} · Gym Lv.${gl}</b><small>Upgraded ${t}/${qfMaxTotal}${gl<3?` · ${(gl===1?5:12)-t} more and the gym gets a makeover`:""}</small></div></div>
    ${(G.pets||[]).length?`<button class="qr-pet" data-act="petsopen"><span aria-hidden="true">🐾</span><b>${esc(G.pets[0].name)}</b><small>Play together</small></button>`:""}
    <section class="qr-up"><h3>Gym upgrades</h3>${qfBody(false)}</section>`;}
-function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f);
-  const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${(f.injury&&k!=="rest")||out?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`;
+function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f),SA=qSupAt(G);
+  const btn=([k,t,ic])=>{const ids=SA[k]||[],fr=ids.some(id=>qFr(G,id)>=80);return `<button class="qh-m ${cur===k?"on":""}${ids.length?" sup":""}${fr?" frt":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${(f.injury&&k!=="rest")||out?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b>${ids.length?`<span class="qsup-f">${ids.map(id=>`<img src="${faceSrc(id,"happy")}" alt="${esc(qSupName(G,id))}">`).join("")}</span>`:""}</button>`;};
+  const supL=Object.entries(SA).filter(([k])=>PRESETS[k]),supCur=SA[cur]||[];
   const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");
   const ok=out?`<div class="qt-ok done"><b>Outing this week ♥ no training</b><button class="btn" data-act="tab" data-v="fights">See fights ▸</button></div>`
    :L?`<div class="qt-ok done"><b>✓ Programme confirmed</b><button class="btn" data-act="tab" data-v="fights">See fights ▸</button></div>`
@@ -292,20 +293,18 @@ function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f);
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
      <div class="qh-tag"><b>${esc(f.name)} <em class="qh-bond" title="Bond">♥ ${qBond(G)}</em></b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
+     ${qMoodHTML(f)}
      <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`Recovering · ${f.injury} weeks`:out?"Outing ♥ (no training)":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L&&!out?" ✓":""}</b>${f.injury||out?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>
    <div class="qh-row">${cur==="rest"||f.injury||out?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":out?"No training this week":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   ${supL.length&&!out&&!f.injury?`<p class="qsup-l">${supCur.length?`Training with ${supCur.map(id=>qSupName(G,id)).join(" and ")} · training +${Math.round(qSupBonus(G,supCur)*100)}% · friendship +8`:`Friends training here today: ${supL.map(([k,ids])=>`${ids.map(id=>qSupName(G,id)).join(", ")} (${(PRESETS[k]||{}).name||k})`).join(" · ")} · pick that menu to train together`}</p>`:""}
    ${qCoachTip(f)}
    <div class="qh-stats">${stats}</div>
    ${ok}`;}
-function qFightsHTML(f){const nb=nextBooking(f),S=qGoalState(G),cal=qYearFights(G).slice().sort((a,b)=>(b.wk||0)-(a.wk||0)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
-  const tab=f.div&&G.rank&&G.rank[f.div]?standings(G,f.div).slice(0,8):[],me=tab.findIndex(x=>x.id===f.id);
-  return `${typeof qqCardHTML==="function"?qqCardHTML(G):""}
-   <div class="qh-fight">${nb?`<span>Next fight · Week ${nb.week}${nb.week===G.week?" (this week!)":` (back in ${nb.week-G.week} wk)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b><button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">Fight plan: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>Injured</span><b>The gym pulled her out of the fight</b>`:`<span>Next fight</span><b>The gym is finding an opponent</b>`}</div>
-   <section class="qf-goals"><h3>This year's goals</h3><ol>${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===S.find(x=>!x.done&&!x.failed)?"now":""}"><i>${g.failed?"✕":g.done?"✓":g.wk}</i><span><b>${g.t}</b><small>by week ${g.wk}</small></span></li>`).join("")}</ol></section>
-   <section class="qf-rec"><h3>This year <small>${w+l} fights · won ${w} lost ${l}</small></h3>${cal.length?`<ul>${cal.slice(0,6).map(c=>`<li><span class="num">Wk ${c.wk||"?"}</span><b>vs ${esc((G.F[c.b]||{}).name||c.bn||"?")}</b><em class="${c.res==="W"?"w":"l"}">${c.res==="W"?"Win":"Loss"}</em></li>`).join("")}</ul>`:`<p class="meta">No fights yet</p>`}</section>
-   ${tab.length?`<section class="qf-tab"><h3>Division table ${me>=0?` <small>Rank ${me+1}</small>`:""}</h3><ol>${tab.map((x,i)=>`<li class="${x.id===f.id?"me":""}"><span class="num">${i+1}</span><b>${esc(x.f.name)}</b><em class="num">${x.pts||0}</em></li>`).join("")}</ol></section>`:""}`;}
+/* v1.91.414 (Man: "why doesn't the fights page look like Story Mode?"): it is Story Mode's own fights page (offers & schedule, ranking, tape, fight plan), with Quick's qualifier card and goals on top */
+function qFightsHTML(f){if(!UI.fsub)UI.fsub="offers";
+  return `${typeof qqCardHTML==="function"?qqCardHTML(G):""}${qGoalsHTML(G)}${fightsHTML()}`;}
 function qPeopleHTML(f){const b=qBond(G),out=qOuting(f),sp=f.sp||0,log=(G.casual.bondLog||[]).length,look=typeof XL_LOOK!=="undefined"&&(f.canon&&typeof KIT_MASK!=="undefined"&&KIT_MASK[f.id]||XL_LOOK.includes(f.id)),talked=G.casual.talkWk===gameWeek(G);
   /* v1.91.413 (Man: "portrait cards like Story Mode, buttons that look pressable; Chomphu only if she can talk"): Story's character card, Quick's own buttons */
   return `<p class="meta qpc-lead">Take her out instead of training once a week · answer from her heart in the special moments to unlock the heart ending</p>
@@ -316,7 +315,8 @@ function qPeopleHTML(f){const b=qBond(G),out=qOuting(f),sp=f.sp||0,log=(G.casual
    <section class="px pcard qpc"><div class="pthumb qpc-coach"><img src="${ASSET}qcoach_happy.webp" alt=""></div>
     <div class="pbody"><div class="pnm"><b class="nm">${coachNm()}</b><span class="meta">Old friend · owner of ${QGYM}</span></div>
      <p class="qp-mom">The one who pulled you in as manager. A one-year contract.</p>
-     <div class="pbtns qpbtns"><button class="btn sm primary" data-act="qctalk" ${talked?"disabled":""}>${talked?"Talked this week":"💬 Talk"}</button></div></div></section>`;}
+     <div class="pbtns qpbtns"><button class="btn sm primary" data-act="qctalk" ${talked?"disabled":""}>${talked?"Talked this week":"💬 Talk"}</button></div></div></section>
+   <section class="qfr"><h3>Training partners <small>They stand at a training menu some weeks · train together to get closer · at 80, friendship training +15%</small></h3><ul>${qSupDeck(G).map(id=>{const v=qFr(G,id);return `<li class="${v>=80?"fr":""}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(qSupName(G,id))}</b><i><em style="width:${v}%"></em></i><span class="num">${v}</span></li>`;}).join("")}</ul></section>`;}
 /* Chomphu's small talk: once a week, one line about her (in order, a few hint at whose daughter she is), then her tip for the week */
 const QC_TALK=[["happy","This gym has been open three months. The first electricity bill nearly closed it… don't tell anyone."],
  ["","I grew up in an old Muay Thai camp not far from here. Up at five, running with the camp kids every day. Nobody asked if I wanted to."],
@@ -338,13 +338,23 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 /* ---- v1.91.368 (Man): checkpoints through the year, Umamusume-style. Miss one and the run ends there.
    v1.91.383: 1 fight by week 12, top 4 of the division by week 20, the last four by week 40, then the title. ---- */
 const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===casPick(G));
+/* v1.91.414 (Man: "goals that differ per girl", Umamusume-style): the first checkpoint is hers — about 9 in 10 runs make it */
+const qWins=(G,ko)=>qYearFights(G).filter(c=>c.res==="W"&&(ko==null||(ko?/KO/.test(c.type||""):!/KO/.test(c.type||"")))).length;
+const QG1={kati:{wk:12,t:"Win 1 fight to prove Grandpa's camp isn't finished",ok:G=>qWins(G)>=1},
+ mali:{wk:12,t:"Fight 2 bouts to pay for Grandma's treatment",ok:G=>qYearFights(G).length>=2},
+ rin:{wk:14,t:"Win 1 fight on points, as calculated",ok:G=>qWins(G,false)>=1},
+ ploy:{wk:14,t:"Win 1 fight so Dad gets to stop the clock",ok:G=>qWins(G)>=1},
+ fah:{wk:16,t:"Win 2 fights so Chiang Mai knows our camp",ok:G=>qWins(G)>=2},
+ pailin:{wk:14,t:"Win 1 fight and prove the lab's graph wrong",ok:G=>qWins(G)>=1},
+ prod_B:{wk:14,t:"Fight 3 bouts, as written in her notebook",ok:G=>qYearFights(G).length>=3}};
+const qGoals=G=>[QG1[casPick(G)]||QGOALS[0],...QGOALS.slice(1)];
 const QGOALS=[
  {wk:12,t:"Fight at least once",ok:G=>qYearFights(G).length>=1},
  /* v1.91.383 (Man): the goals follow the real cut-offs of the year (roadmap: ตำบล → อำเภอ → รองชิง → ชิงแชมป์), so a run that is out ends there instead of playing 25 dead weeks */
  {wk:20,t:"Top 4 in the division",ok:G=>{const p=casPick(G),d=(G.F[p]||{}).div;return !!(d&&((G.qual||{})[d]||[]).includes(p));}},
  {wk:40,t:"Reach the semi-final",ok:G=>[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(casPick(G))},
  {wk:49,t:"Win the provincial championship",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
-function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return QGOALS.map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
+function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return qGoals(G).map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
 function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
 function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed); /* v1.91.398 (usability: hub too dense): one line for the goal that matters now, the year as four dots */
@@ -390,7 +400,9 @@ function qPick(G,f,o,p){const gap=qGap(G,f,o),seen=(G.cal||[]).filter(c=>(c.seas
 function qAutoBook(G){if(!G||!G.casual||G.ended)return null;const p=casPick(G),f=G.F[p];if(!f)return null;
   if(f.injury){const out=(G.bookings||[]).filter(b=>b.a===p&&/^b/.test(b.id)&&b.week>=G.week);if(out.length){G.bookings=G.bookings.filter(b=>!out.includes(b));G.casual.pulled=(G.casual.pulled||0)+out.length;G.casual.lastAuto={wd:true,week:G.week};}return null;}
   const pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
-  if(pend.length>=(G.week<20?2:1))return null; /* v1.91.384: before the week-20 cut the camp keeps two bouts lined up, so she fights about every 2 weeks like the field does */
+  if(pend.length>=(G.week<20?2:1))return null;
+  /* v1.91.414 (Man: "let me pick the fights"): you choose from the fights tab; the gym only steps in when she has nothing booked and her last bout (or the start) is 3+ weeks back */
+  {const lastF=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0));if(pend.length||G.week-lastF<(G.week<20?1:2))return null;} /* v1.91.384: before the week-20 cut the camp keeps two bouts lined up, so she fights about every 2 weeks like the field does */
   const last=Math.max(0,...(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===p).map(c=>c.wk||0),...pend.map(b=>b.week));
   const gap=G.week<20?2:QAB_GAP; /* v1.91.383: every 2 weeks before the week-20 cut, so a winning fighter has enough points to make the top 4 */
   const want=Math.max(G.week+1,last?last+gap:G.week+1);
@@ -448,3 +460,82 @@ Object.assign(ACT,{
     while(!D.done){const nx=dmNextMatch();if(!nx)break;if(nx.includes(p)){const o=nx[0]===p?nx[1]:nx[0];D.w[D.r].push(o);D.out[p]=D.r+1;}dmAdvance();}render();},
   qqclose:()=>{UI.modal=null;save();render();},
 });
+
+
+/* ===================== v1.91.414 (Man: "make it play like Umamusume: training partners, pick your fights, random events, visible mood, goals per girl") ===================== */
+/* ---- mood: the engine already scales training by morale (×0.8 at 0 … ×1.2 at 100); now it is shown as five levels with the real % ---- */
+const QMOOD=[[85,"great","m5"],[65,"Good","m4"],[45,"Normal","m3"],[25,"bad","m2"],[0,"awful","m1"]];
+function qMood(f){const m=f.morale||0,r=QMOOD.find(x=>m>=x[0]);return {name:r[1],cls:r[2],pct:Math.round((m/250-.2)*100)};}
+const qMoodHTML=f=>{const M=qMood(f);return `<span class="qmood ${M.cls}" title="A good mood makes training work better. Outings or rest lift it."><i aria-hidden="true"></i>Mood: ${M.name} · training ${M.pct>0?"+":""}${M.pct}%</span>`;};
+
+/* ---- training partners (support cards): friends drop by and stand at a menu; train there together for a bonus and their friendship.
+   At friendship 80 it becomes friendship training (orange), like Umamusume. Rivals in her division don't come. ---- */
+const QSUP_PREF={kati:"punch",mali:"kick",rin:"defense",ploy:"knee",fah:"elbow",pailin:"defense",prod_B:"cond",coach:"prep"};
+const QSUP_MENUS=["punch","kick","knee","elbow","defense","cond"];
+function qSupDeck(G){const C=G.casual;if(!C.sup){const rv=C.rivals||[];C.sup=CASUAL_IDS.filter(id=>id!==casPick(G)&&!rv.includes(id)&&!(typeof quLocked==="function"&&quLocked(id))).slice(0,4).concat(["coach"]);C.fr={};for(const id of C.sup)C.fr[id]=id==="coach"?20:10;}return C.sup;}
+const qFr=(G,id)=>((G.casual.fr||{})[id]||0);
+const qSupName=(G,id)=>id==="coach"?coachNm():casName(G,id)||((typeof qpName==="function")?qpName(id):id);
+function qSupAt(G){const C=G.casual,wk=gameWeek(G);if(C.supWk===wk&&C.supAt)return C.supAt;const rng=mulberry32((G.seed^0x51ed)+wk*131),A={};
+  for(const id of qSupDeck(G)){if(rng()>.55)continue;const m=id==="coach"?(rng()<.5?"prep":QSUP_MENUS[Math.floor(rng()*6)]):rng()<.6?QSUP_PREF[id]:QSUP_MENUS[Math.floor(rng()*6)];(A[m]=A[m]||[]).push(id);}
+  C.supWk=wk;C.supAt=A;return A;}
+const qSupBonus=(G,ids)=>ids.reduce((n,id)=>n+(qFr(G,id)>=80?.15:.05+qFr(G,id)/2000),0);
+if(typeof trainWeek==="function"){const _tw=trainWeek;trainWeek=function(G,f,rng){
+  if(G&&G.casual&&f&&f.id===casPick(G)&&!f.injury&&G.casual.outWk!==gameWeek(G)){const ids=(qSupAt(G)[f.plan.preset])||[];
+    if(ids.length){f.drillBonus=(f.drillBonus||0)+qSupBonus(G,ids);const C=G.casual;C.fr=C.fr||{};
+      for(const id of ids){const b=C.fr[id]||0,a=Math.min(100,b+8);C.fr[id]=a;if((b<40&&a>=40)||(b<80&&a>=80))(C.supEv=C.supEv||[]).push([id,a>=80?2:1]);}}}
+  return _tw.apply(this,arguments);};}
+/* friendship scenes at 40 and 80 */
+const QSUP_TALK={kati:["Sparring with her made my punches faster! Come again next week!","From now on, any fight, I'll be cheering in your corner! We're sparring partners now!"],
+ mali:["Kicking with a partner is way more fun than kicking a bag~","I brought snacks from Chaiya. Let's eat together after training~"],
+ rin:["I've logged our sparring stats. The numbers are better than expected.","Best sparring partner of the year. I've put your name in my spreadsheet."],
+ ploy:["Your clinch got tighter. I'll admit it.","Sparring with someone who won't give up like this, I have to keep up too."],
+ fah:["I didn't come because I wanted to spar with you! …I was just passing by.","…if you're free, you can come again next week. I'm not inviting you!"],
+ pailin:["Your rhythm doesn't match any graph. Interesting.","The data from our sparring? I'm not sending it to the lab."],
+ prod_B:["Note: sparring session ten. No whistle.","One regular sparring partner. I wrote it on the first page."],
+ coach:["You sparred with me and you're still standing. Not bad.","You know, I haven't put on gloves with anyone like this in a long time"]};
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"qsup",casual:true,pri:58,look:"train",bg:"gym",rep:true,when:G=>casualOn(G)&&((G.casual.supEv||[]).length>0),
+ steps:[{inject:G=>{const [id,lv]=G.casual.supEv.shift(),p=casPick(G),t=(QSUP_TALK[id]||QSUP_TALK.coach)[lv-1];
+  return [{n:"nar",bg:qcKey(G),t:lv>=2?`${qSupName(G,id)} and ${casName(G,p)} now spar like old partners · from now on, training together is friendship training (training +15%)`:`${qSupName(G,id)} keeps coming to spar with ${casName(G,p)} so often they're becoming close`},
+   id==="coach"?{n:"coach",f:"happy",t}:{n:id,f:"happy",l:"train",t}];}}]});
+
+/* ---- random events through the year: one in about four weeks, never two in a row, each seen once per run ---- */
+const QEV=[
+ {t:"Heavy rain knocks out the power in the whole gym",l:"It's this dark… can we still train?",c:[["Light a candle and keep training the guard",{guard:.35,fatigue:5}],["Rest for today",{morale:8,fatigue:-10}]]},
+ {t:"Kids from the street hang on the fence asking for autographs",l:"Can I teach the kids to keep their guard up for ten minutes?",c:[["Sure, go teach",{morale:10,bond:4}],["Finish training first, then go",{main:.3}]]},
+ {t:"A rival from her division is watching from outside the gym",l:"They're watching us… should I show off a little?",c:[["Train all out and let them see",{morale:8,fatigue:8}],["Hide the special move, train stamina instead",{stamina:.35}]]},
+ {t:"This morning her knee feels unusually tight",l:"It's nothing, I can keep training",c:[["No. Rest for a day",{fatigue:-15,morale:-3}],["Try training lightly first",{gamble:1}]]},
+ {t:"The chicken-rice shop next door feeds the whole gym for free after seeing the last fight in the news",l:"How many plates can I have?!",c:[["Eat all you want, today we celebrate",{morale:10,fatigue:3}],["One plate is enough, the fight is close",{stamina:.2}]]},
+ {t:"A local newspaper reporter asks for an interview",l:"What do I say? I've never been interviewed",c:[["Do the interview, tell her story",{rep:.5,morale:5}],["Ask to do it after the fight",{fatigue:-6}]]},
+ {t:"Chomphu puts on gloves herself and asks for one round",l:"Chomphu is this serious?!",c:[["Go all out, no holding back",{knee:.2,elbow:.2,fatigue:6}],["Spar light, focus on technique",{morale:6,guard:.15}]]},
+ {t:"Her favourite gloves split at the seam",l:"I've had these since the very start…",c:[["Buy a new pair (฿3,000)",{cash:-3000,morale:8}],["Sew them back together",{bond:6}]]},
+ {t:"People at the gym wrote her a cheer song and sing it in the training room",l:"So embarrassing… but I love it",c:[["Sing along",{morale:12,bond:3}],["Listen, then back to training",{cond:.25}]]},
+ {t:"On the morning run a temple dog chases her",l:"Help!",c:[["Run as fast as you can",{stamina:.3,fatigue:4}],["Stop still and pat its head",{morale:8}]]},
+ {t:"The gym next door invites her to cross-gym sparring",l:"Should I go? I'd see new styles",c:[["Go, get the experience",{main:.25,guard:.15,fatigue:7}],["Don't go, save energy",{fatigue:-8}]]},
+ {t:"She can't sleep tonight and texts you at 2 a.m.",l:"You're still up, manager?",c:[["Keep her company until she falls asleep",{bond:6,fatigue:3}],["Tell her to sleep, early training tomorrow",{fatigue:-5}]]}];
+const QEV_STAT={guard:"guard",stamina:"stamina",knee:"knee",elbow:"elbow",cond:"stamina"};
+function qEvDue(G){const C=G.casual;if(!C||C.fail!=null||G.week<3||G.week>48)return false;if(QQ[G.week]||(C.evLast&&G.week-C.evLast<3))return false;if((C.evSeen||[]).length>=QEV.length)return false;
+  return mulberry32((G.seed^0x7a11)+gameWeek(G)*97)()<.3;}
+function qEvApply(G,E){const f=G.F[casPick(G)],R=[];for(const [k,v] of Object.entries(E)){
+  if(k==="morale"){f.morale=clamp(f.morale+v,0,100);R.push(`Morale ${v>0?"+":""}${v}`);}
+  else if(k==="fatigue"){f.fatigue=clamp(f.fatigue+v,0,100);R.push(`Fatigue ${v>0?"+":""}${v}`);}
+  else if(k==="bond"){qBondAdd(G,v);R.push(`♥ +${v}`);}
+  else if(k==="cash"){G.cash+=v;R.push(`Cash ${fmt(v)}`);}
+  else if(k==="rep"){G.rep+=v;R.push(`Fame +${v}`);}
+  else if(k==="main"){const ms=["punch","kick","knee","elbow"].sort((x,y)=>(f.a[y]||0)-(f.a[x]||0))[0];f.a[ms]=Math.min(20,f.a[ms]+v);R.push(`${ATTR_LABEL[ms]||ms} +${v}`);}
+  else if(k==="gamble"){if(mulberry32(G.seed+gameWeek(G)*13)()<.5){const ms=["punch","kick","knee","elbow"][G.week%4];f.a[ms]=Math.min(20,f.a[ms]+.4);R.push(`Got through it · ${ATTR_LABEL[ms]||ms} +0.4`);}else{f.injury=Math.max(f.injury||0,1);R.push("Knee injured, 1 week to heal");}}
+  else if(QEV_STAT[k]){const a=QEV_STAT[k];f.a[a]=Math.min(20,(f.a[a]||0)+v);R.push(`${ATTR_LABEL[a]||a} +${v}`);}}
+  return R.join(" · ");}
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"qev",casual:true,pri:41,look:"train",bg:"gym",rep:true,when:G=>casualOn(G)&&qEvDue(G),
+ steps:[{inject:G=>{const C=G.casual;C.evSeen=C.evSeen||[];C.evLast=G.week;const left=QEV.map((e,i)=>i).filter(i=>!C.evSeen.includes(i)),i=left[Math.floor(mulberry32((G.seed^0x3c)+G.week)()*left.length)];C.evSeen.push(i);
+  const E=QEV[i],p=casPick(G);return [{n:"nar",bg:qcKey(G),t:E.t},{n:p,f:"surprised",l:"train",t:E.l},
+   {choice:E.c.map(([t,fx])=>({t,then:[{inject:G2=>[{n:"nar",t:"Result: "+qEvApply(G2,fx)}]}]}))}];}}]});
+
+/* ---- pick your fights: the fights tab lists her offers; the gym books one itself only if you leave her idle too long ---- */
+function qOfferList(G){const p=casPick(G),pend=(G.bookings||[]).filter(b=>b.a===p&&b.week>=G.week);
+  return (G.offers||[]).filter(o=>o.a===p&&o.status!=="conflict"&&o.week>=G.week+1&&G.F[o.b]&&!pend.some(b=>Math.abs(b.week-o.week)<2)&&!(QQ[o.week]||QQ[o.week+1]))
+   .sort((x,y)=>x.week-y.week||qGap(G,G.F[p],x)-qGap(G,G.F[p],y)).slice(0,4);}
+function qOffersHTML(G,f){const L=qOfferList(G),pend=(G.bookings||[]).filter(b=>b.a===f.id&&b.week>=G.week).length;
+  if(f.injury)return "";
+  return `<section class="qf-off"><h3>Pick a fight <small>${pend?`Booked ${pend} fights`:"Nothing booked yet"} · if you don't pick, the gym books one</small></h3>${L.length?`<ul>${L.map(o=>{const b=G.F[o.b],gap=qGap(G,f,o),dif=gap>=1.5?["It is","hard"]:gap>=.5?["Even","even"]:["Easier","easy"],rk=qRanked(o);
+    return `<li><div><b>vs ${esc(b.name)}</b><small>Week ${o.week} · ${esc((TIER[o.tier]||{}).name||TIER_NAME_Q(o.tier)||"")}${rk?" · counts for the table":""}</small></div><span class="qf-dif ${dif[1]}">${dif[0]}</span><span class="qf-pay">${fmt(o.win||0)}</span><button class="btn sm primary" data-act="qtake" data-v="${o.id}">Take fight</button></li>`;}).join("")}</ul>`:`<p class="meta">No new offers this week</p>`}</section>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{qtake:d=>{if(!G||!G.casual)return;const r=acceptOffer(G,d.v);if(r&&r.ok){G.casual.picked=(G.casual.picked||0)+1;try{AU.sfx("level");}catch(e){}toast("Fight booked");save();}else toast((r&&r.reason)||"Can't take this fight");render();}});

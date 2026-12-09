@@ -409,7 +409,7 @@ const XMODAL={
   cashflow:()=>({body:cashflowHTML(),foot:true}),
   repgraph:()=>({body:repgraphHTML(),foot:true}),
   calday:m=>({body:caldayHTML(m.w),foot:true}),
-  rankhelp:()=>({body:`<h2>How do rankings work?</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>Coach Daeng:</b> This season's goal is to get Kati ${G.F.mali.camp==="player"?" and Mali":""} into the division's <b>top 4</b>, clear both stages, then face Golden Tiger in the final</span></div>${RANK_HELP}`,foot:true}),
+  rankhelp:()=>({body:`<h2>How do rankings work?</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${G.casual?`<b>${coachNm()}:</b> this year, take ${esc(casName(G,casPick(G)))} into the division's <b>top 4</b>, through both qualifiers, then go for the provincial title`:`<b>Kru Daeng:</b> this season's goal is to take Kati ${G.F.mali.camp==="player"?" and Mali":""} into the division's <b>top 4</b>, through both cuts, then face Golden Tiger in the final`}</span></div>${RANK_HELP}`,foot:true}),
   declo:m=>{const o=G.offers.find(x=>x.id===m.id);if(!o)return {body:"",foot:true};return {body:`<h2>Decline this offer?</h2><p>${esc(G.F[o.a].name)} vs ${esc(G.F[o.b].name)} · wk ${o.week} · ${(o.tierName||TIER[o.tier].name)}</p><p class="meta">The offer will disappear from the list (decline the same person often and they may write you a challenge)</p><div class="mfoot"><button class="btn ghost" data-act="closeModal">No</button><button class="btn primary" data-act="declyes" data-v="${o.id}">Decline</button></div>`,foot:false};}};
 Object.assign(ACT,{
   mail:()=>{UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"mail"};render();},
