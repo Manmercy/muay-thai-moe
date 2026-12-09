@@ -101,3 +101,6 @@ body.phoneon header,body.phoneon .side,body.phoneon .sys,body.phoneon #kru,body.
 .ph-end{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:62px;height:62px;border:0;border-radius:50%;background:#e2354b;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #phone.v-call .ph-body{position:relative}
 @media (prefers-reduced-motion:reduce){#phone{transition:none}.ph-cpor{animation:none}}
+.ph-meic{width:24px;height:24px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+.ph-frs{display:flex;gap:10px;overflow-x:auto;padding:4px 14px 8px}.ph-frs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;min-width:56px}
+.ph-frs img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 15%;box-shadow:0 0 0 1.5px var(--ink);background:#fff}

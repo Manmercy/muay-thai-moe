@@ -273,6 +273,39 @@ body.flying .tod{opacity:0;pointer-events:none}
 .sys .ew{flex:1;margin-left:8px;height:62px;justify-content:center;gap:8px;padding:0 14px}
 .sys .ew span{text-align:left}
 .brandname{position:absolute;z-index:5000!important;display:flex;align-items:center;justify-content:center;height:16px;font:500 8px/1 'Mitr',sans-serif;color:#4a2a12;text-align:center;white-space:nowrap;overflow:hidden;pointer-events:none}
+/* ring: the front ropes thin out while someone spars on the stage */
+.ropes{transition:opacity .6s}.ropes.busy{opacity:.38}.t-night .ropes.busy{opacity:1}
+/* routines: rain sends everyone under the gym roof; dusk sends the kids home */
+.rainonly{display:none!important}.rain:not(.t-night) .rainonly{display:block!important}
+.rain:not(.t-night) .norain,.rain:not(.t-night) .walker,.rain:not(.t-night) .fighter,.rain:not(.t-night) .herhit.day{display:none!important}
+.herhit.rainonly{display:none}.rain:not(.t-night) .herhit.rainonly{display:block!important}
+.t-gold .drill{display:none}
+.ghost{opacity:.75;filter:drop-shadow(0 0 6px rgba(180,220,255,.8)) saturate(.7);animation-name:frames,ghostbob!important;animation-duration:1s,4s!important;animation-timing-function:steps(4),ease-in-out!important;animation-iteration-count:infinite!important}
+@keyframes ghostbob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+/* speech: small, see-through, never louder than the scene */
+.say{position:absolute;z-index:9;transform:translate(-50%,-100%);padding:1.5px 6px;border-radius:8px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font:400 8px/1.35 'Mitr',sans-serif;color:#2a1f3d;white-space:nowrap;pointer-events:none;animation:sayin .25s var(--ease);transition:opacity .35s}
+.say.out{opacity:0}.walker .say{transform:translate(-50%,-100%)}
+.t-night .say{background:rgba(20,22,58,.55);color:#f3efff}
+@keyframes sayin{from{opacity:0;transform:translate(-50%,-80%)}}
+/* heroine page */
+.hero-pic{position:relative;height:300px;margin:0 -20px 12px;background-size:cover;background-position:center;overflow:hidden;border-radius:0 0 22px 22px}
+.hero-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(20,18,40,.35))}
+.hero-por{position:absolute;right:-6%;bottom:-48%;height:150%;z-index:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));transition:opacity .2s}
+.hero-say{position:absolute;z-index:2;left:14px;top:18px;max-width:56%;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.9);box-shadow:0 0 0 1.5px var(--ink);font-size:13.5px;line-height:1.5}
+.hero-say p{margin:0}.hero-say::after{content:"";position:absolute;right:-9px;top:20px;border:7px solid transparent;border-left:10px solid rgba(255,255,255,.9);border-right:0}
+.hgain{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:999px;font-size:11px;background:rgba(31,35,64,.08)}.hgain.warm{background:#ffe1ea;color:#c0305d}.hgain.plain{background:#fff2d6;color:#8a5a00}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:4px 0 10px}
+.hst{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}.hst span{width:48px;white-space:nowrap}.hst b{width:22px;text-align:right;color:var(--ink);font-weight:500}
+.hbar{flex:1;height:7px;border-radius:7px;background:#eee6d6;overflow:hidden}.hbar i{display:block;height:100%;border-radius:7px}
+.hero-likes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;margin-bottom:12px}.hero-likes span{color:var(--ink2)}.hero-likes em{font-style:normal;padding:2px 9px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(31,35,64,.15)}
+.hero-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hero-acts button{min-height:64px;border:0;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:400 12.5px 'Mitr',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 0 0 1.5px var(--ink),0 2px 0 1px var(--ink)}
+.hero-acts button b{font-size:20px;font-weight:400}.hero-acts button.pri{background:#E8638C;color:#fff}
+.hero-acts button:active{transform:translateY(2px);box-shadow:0 0 0 1.5px var(--ink)}
+.hero-panel{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.hp-ttl{font-size:12px;color:var(--ink2)}.hp-done{text-align:center;font-size:12px;color:var(--ink2);padding:8px}
+.hopt{min-height:44px;padding:8px 14px;border-radius:14px;border:0;background:#fff;text-align:left;font:400 14px 'Mitr',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 0 0 1.5px var(--ink),0 2px 0 1px var(--ink)}
+.gift-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gft{min-height:52px;border:0;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 10px;font:400 12.5px 'Mitr',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 0 0 1.5px var(--ink)}.gft span{font-size:11px;color:var(--ink2)}
 /* wind */
 .sway{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
 .breeze{transform-origin:50% 100%;animation:breeze 4.5s ease-in-out infinite}
@@ -378,6 +411,7 @@ body.flying .tod{opacity:0;pointer-events:none}
 <script src="hub2d.js"></script>
 <script src="phone.js"></script>
 <script src="story.js"></script>
+<script src="talk.js"></script>
 <link rel="stylesheet" href="story.css">
 <link rel="stylesheet" href="phone.css">
 </body>

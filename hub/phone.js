@@ -90,7 +90,7 @@ function build() {
   root = document.createElement('section'); root.id = 'phone'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'มือถือ');
   root.innerHTML = `<div class="ph-bar"><button class="ph-back" aria-label="ย้อนกลับ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ph-title"></div><button class="ph-home" aria-label="กลับหน้าค่าย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button></div>
   <div class="ph-body"></div><div class="ph-foot"></div>
-  <nav class="ph-tabs"><button data-t="chat">${ico('chat')}<span>แชท</span><i class="ph-dot"></i></button><button data-t="feed">${ico('feed')}<span>ฟีด</span><i class="ph-dot"></i></button><button data-t="calls">${ico('call')}<span>โทร</span></button></nav>`;
+  <nav class="ph-tabs"><button data-t="chat">${ico('chat')}<span>แชท</span><i class="ph-dot"></i></button><button data-t="feed">${ico('feed')}<span>ฟีด</span><i class="ph-dot"></i></button><button data-t="calls">${ico('call')}<span>โทร</span></button><button data-t="me"><img class="ph-meic" src="art/player_face.webp" alt=""><span>ฉัน</span></button></nav>`;
   document.body.appendChild(root);
   root.querySelector('.ph-back').onclick = back; root.querySelector('.ph-home').onclick = close;
   root.querySelectorAll('.ph-tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.stack = []; show(); });
@@ -100,7 +100,7 @@ function build() {
 function ico(k) { return { chat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 5h16v11H9l-5 4z"/></svg>', feed: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 15l5-4 4 3 3-2 4 3"/></svg>', call: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>' }[k]; }
 function unread() { return Object.keys(CH).filter(id => !S.read[id]).length + (S.read.group ? 0 : 1); }
 function badge() { const n = unread(); document.querySelectorAll('.phone-n').forEach(e => e.textContent = n || ''); }
-function open(view, id) { if (!root) build(); S.stack = []; S.tab = view === 'feed' ? 'feed' : view === 'calls' ? 'calls' : 'chat'; if (view && view !== S.tab) S.stack.push([view, id]); show(); root.classList.add('on'); document.body.classList.add('phoneon'); }
+function open(view, id) { if (!root) build(); S.stack = []; S.tab = ['feed', 'calls', 'me'].includes(view) ? view : 'chat'; if (view && view !== S.tab) S.stack.push([view, id]); show(); root.classList.add('on'); document.body.classList.add('phoneon'); }
 function close() { root.classList.remove('on'); document.body.classList.remove('phoneon'); badge(); }
 function go(v, id) { S.stack.push([v, id]); show(1); }
 function back() { if (S.stack.length) { S.stack.pop(); show(-1); } else close(); }
@@ -148,13 +148,20 @@ const VIEWS = {
       <div class="ph-sec">ไฮไลต์ — ฉากหัวใจที่ปลดแล้วดูซ้ำได้</div><div class="ph-hl">${HIGHLIGHT[id].map((t, i) => { const open = lv >= HL_LV[i]; return `<div class="ph-hli ${open ? '' : 'lk'}"><span>${open ? '▶' : '🔒'}</span><b>${t}</b><small>♥${HL_LV[i]}</small></div>`; }).join('')}</div>
       <div class="ph-sec">โพสต์ (${posts.length})</div><div class="ph-feed">${posts.map(post).join('') || '<p class="ph-empty">ยังไม่มีโพสต์</p>'}</div></div>`, after: b => wirePosts(b) }; },
 
+  me: () => { const g = G(), pl = g.player || {}, ros = Object.values(g.F || {}).filter(f => f && f.camp === 'player'), fr = Object.keys(CH);
+    const mine = { id: 'me1', who: 'me', t: '1 วัน', img: 'bg_camp_day', cap: 'สัปดาห์นี้ทุกคนซ้อมหนักมาก ภูมิใจในทีมศิริชัย 🥊', likes: 64, npc: [['kati', 'ผู้จัดการชมหนูด้วย!!'], ['mali', 'มะลิเห็นด้วยค่ะ~'], ['rin', 'ซ้อมหนักขึ้น 14% ค่ะ']], opt: null };
+    return { title: 'ฉัน', html: `<div class="ph-prof"><div class="ph-cover" style="background-image:url(${A}bg_camp_day.webp)"></div><img class="ph-pp" src="art/player_face.webp" alt="">
+      <div class="ph-pi"><h2>${esc(pl.name || 'ผู้จัดการ')}</h2><div class="ph-tier">ผู้จัดการค่ายศิริชัย</div><p>เริ่มจากค่ายเล็กๆ ริมปิง ฝันอยากพานักมวยหญิงไปถึงเวทีโลก</p>
+      <div class="ph-stats"><span><b>${g.season || 1}</b>ปีที่</span><span><b>${ros.length}</b>นักมวย</span><span><b>${g.rep || 0}</b>ชื่อเสียง</span><span><b>${fr.length}</b>เพื่อน</span></div></div>
+      <div class="ph-sec">เพื่อน</div><div class="ph-frs">${fr.map(id => `<button data-go="profile" data-id="${id}"><img src="${FACE(id)}" alt=""><span>${P[id].n}</span></button>`).join('')}</div>
+      <div class="ph-sec">โพสต์ของฉัน</div><div class="ph-feed">${post(mine)}</div><p class="ph-note">ต้นแบบ: หน้าตาผู้เล่นใช้ภาพจำลองจากตัวสร้างผู้จัดการในเกม</p></div>` }; },
   calls: () => ({ title: 'วิดีโอคอล', html: `<p class="ph-note">ต้นแบบ: ในเกมจริงโทรได้ตอนกลางคืน คนละครั้งต่อสัปดาห์ เฉพาะคนรักหรือคนที่สนิทถึง ♥Lv.10</p>` +
     Object.keys(CH).map(id => `<div class="ph-row"><span class="ph-av"><img src="${FACE(id)}" alt=""></span><span class="ph-mid"><b>${P[id].n}${lover(id) ? ' <em>♥</em>' : ''}</b><span>${TIER(id)}</span></span><button class="ph-callbtn" data-go="call" data-id="${id}" aria-label="โทรหา${P[id].n}">${ico('call')}</button></div>`).join('') }),
 
   call: id => { const L = CALL[id]; let i = 0, t0 = Date.now(), gain = 0;
-    return { title: '', html: `<div class="ph-call"><div class="ph-cbg" style="background-image:url(${A}bg_dorm_room.webp)"></div><div class="ph-cporw"><img class="ph-cpor" src="${POR(id)}" alt=""></div><div class="ph-ctop"><b>${P[id].n}</b><span class="ph-tm">00:00</span></div><div class="ph-self"><img src="${A}coach_face.webp" alt=""></div><div class="ph-cbox"><p></p><div class="ph-copts"></div></div><button class="ph-end" aria-label="วางสาย"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 15c5-5 13-5 18 0l-2 3-4-1v-3c-2-1-4-1-6 0v3l-4 1z"/></svg></button></div>`,
+    return { title: '', html: `<div class="ph-call"><div class="ph-cbg" style="background-image:url(${A}bg_dorm_room.webp)"></div><div class="ph-cporw"><img class="ph-cpor" src="${POR(id)}" alt=""></div><div class="ph-ctop"><b>${P[id].n}</b><span class="ph-tm">00:00</span></div><div class="ph-self"><img src="art/player_face.webp" alt=""></div><div class="ph-cbox"><p></p><div class="ph-copts"></div></div><button class="ph-end" aria-label="วางสาย"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 15c5-5 13-5 18 0l-2 3-4-1v-3c-2-1-4-1-6 0v3l-4 1z"/></svg></button></div>`,
       after: b => { const p = b.querySelector('.ph-cbox p'), o = b.querySelector('.ph-copts'), por = b.querySelector('.ph-cpor'), tm = b.querySelector('.ph-tm');
-        b.querySelector('.ph-self img').src = (window.HUB_AVATAR || `${A}coach_face.webp`);
+        b.querySelector('.ph-self img').src = 'art/player_face.webp';
         const tick = setInterval(() => { if (!document.body.contains(tm)) return clearInterval(tick); const s = Math.floor((Date.now() - t0) / 1000); tm.textContent = `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 1000);
         const step = () => { o.innerHTML = ''; if (i >= L.length) { p.innerHTML = `วางสายแล้ว ${pill(gain, gain >= 3 ? 'warm' : '')}`; o.innerHTML = '<button class="one">ปิด</button>'; o.querySelector('button').onclick = back; return; }
           const [t, m] = L[i];
@@ -170,8 +177,8 @@ function reply(id, o, b, f) {
   setTimeout(() => { box.querySelector('.typing').remove(); const html = `<div class="ph-msg me"><p>${esc(o[0])}</p></div>` + bub(id, ['her', o[2], o[3]]) + `<div class="ph-sys">${pill(GAIN[o[1]], o[1])}</div>`;
     box.insertAdjacentHTML('beforeend', bub(id, ['her', o[2], o[3]]) + `<div class="ph-sys">${pill(GAIN[o[1]], o[1])}</div>`); S.done[id] = o[2]; S.done[id + '_log'] = html; b.scrollTop = 1e5; f.innerHTML = '<div class="ph-wait">เธอจะทักมาอีกสัปดาห์หน้า</div>'; }, 900);
 }
-function post(p) { const w = P[p.who]; const liked = S.liked[p.id], c = S.cmt[p.id];
-  return `<article class="ph-post" data-p="${p.id}"><header><button class="ph-who sm" data-go="${p.who === 'coach' ? '' : 'profile'}" data-id="${p.who}"><img src="${fc(p.who)}" alt=""><span>${w.n}<small>${p.t}</small></span></button></header>
+function post(p) { const w = p.who === 'me' ? { n: (G().player || {}).name || 'ฉัน', c: '#1F2340' } : P[p.who]; const liked = S.liked[p.id], c = S.cmt[p.id];
+  return `<article class="ph-post" data-p="${p.id}"><header><button class="ph-who sm" data-go="${p.who === 'coach' || p.who === 'me' ? '' : 'profile'}" data-id="${p.who}"><img src="${p.who === 'me' ? 'art/player_face.webp' : fc(p.who)}" alt=""><span>${w.n}<small>${p.t}</small></span></button></header>
   <div class="ph-img" style="background-image:url(${A}${p.img}.webp)"></div><p class="ph-cap">${esc(p.cap)}</p>
   <div class="ph-acts2"><button class="ph-like ${liked ? 'on' : ''}" aria-pressed="${!!liked}"><span>♥</span>${p.likes + (liked ? 1 : 0)}</button>${liked && p.who !== 'coach' ? pill(1, 'plain') : ''}</div>
   <div class="ph-cmts">${p.npc.map(([n, t]) => `<div><b style="color:${P[n].c}">${P[n].n}</b> ${esc(t)}</div>`).join('')}${c ? `<div class="me"><b>คุณ</b> ${esc(c[0])}</div><div><b style="color:${w.c}">${w.n}</b> ${esc(c[2])} ${pill(GAIN[c[1]], c[1])}</div>` : ''}</div>

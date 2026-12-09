@@ -46,6 +46,7 @@ const TREES = { // the tree kit: trunk + canopy (sizes and offsets from Codex's 
   frangi: { t: 'tree4_trunk', c: 'tree4_canopy', tw: 50, th: 70, cw: 110, ch: 80, cx: -33, cy: -39 },
   palm: { t: 'palm_trunk', c: 'palm_crown', tw: 30, th: 150, cw: 110, ch: 70, cx: -28, cy: -43 },
 };
+let RINGROPES = null, RINGBUSY = false, SPK = {};
 let P = [], SPOTS = [], LAMPS = [], OPEN_AT = [], LAMPS_X = [];
 const CARS = { songthaew: 'รถสองแถว', minibus: 'รถตู้', tourbus: 'รถบัสค่าย', limo: 'ลีมูซีน', goldvan: 'รถตู้สีทอง', rotdaeng: 'รถแดงเชียงใหม่', pinkvan: 'รถตู้ชมพูพาสเทล', bluevan: 'รถตู้น้ำเงินทะเล', tuktuk: 'รถตุ๊กตุ๊กส้ม', yellowthaew: 'รถสองแถวเหลือง', citycar: 'รถเก๋ง E20', pickup: 'กระบะแคปดีเซล', vipvan: 'รถตู้ดีเซลวีไอพี', evsuv: 'รถยนต์ไฟฟ้า SUV', evvan: 'รถตู้ไฟฟ้า' };
 function carOf() { const qc = new URLSearchParams(location.search).get('car'); if (qc) return qc === 'none' ? '' : qc; const d = (G.decor || {}).vehicle; if (d && d !== 'none' && CARS[d]) return d; const v = (G.fac || {}).van || 0; return v >= 2 ? 'minibus' : v >= 1 ? 'songthaew' : ''; }
@@ -58,9 +59,10 @@ const FX = { sauna: ['เรือนอบสมุนไพร', 'ฟื้น
 function plan() {
   const lv = campLv(), F = G.fac || {};
   const gym = ['gym_1', 'gym_2', 'gym_3'][lv - 1], GS = { gym_1: [200, 185], gym_2: [205, 193], gym_3: [230, 235] }[gym];
-  const ring = (F.ring || 0) >= 1 ? 'ring_2' : 'ring_1', RS = ring === 'ring_2' ? [175, 202] : [170, 138];
+  const ring = (F.ring || 0) >= 1 ? 'ring_2' : 'ring_1', RS = ring === 'ring_2' ? [122, 142] : [119, 97];
   const bunk = (F.dorm || 0) >= 2 ? 'bunk_2' : 'bunk_1', BS = bunk === 'bunk_2' ? [160, 117] : [150, 114];
   const base = { gym: 614, ring: 608, low: 826 };     // ground lines of the camp patches
+  const RB = { x: 302 - RS[0] / 2, y: base.ring - RS[1], w: RS[0], h: RS[1], floor: ring === 'ring_2' ? .8 : .64 };
   P = [
     ['bg_hills', 0, 0, 390, 413, 'hill'],
     ['temple', 196, 62, 150, 188, 'hill'],
@@ -70,6 +72,7 @@ function plan() {
     [gym, 112 - GS[0] / 2 + 8, base.gym - GS[1], GS[0], GS[1], 'camp'],
     ['prop_kick_post', 214, 548, 36, 57, 'camp'],
     [ring, 302 - RS[0] / 2, base.ring - RS[1], RS[0], RS[1], 'camp'],
+    [ring + '_ropes', 302 - RS[0] / 2, base.ring - RS[1], RS[0], RS[1], 'camp'],
     ['prop_tyres', 172, 580, 40, 44, 'camp'],
     ['prop_ice_bucket', 360, 592, 26, 28, 'camp'],
     ['trophy_hut', 10, 612, 100, 101, 'camp'],
@@ -93,6 +96,7 @@ function plan() {
     ['boat', 70, 1630, 140, 39, 'water'], ['boat', 214, 1716, 120, 33, 'water'],
   ];
   // trees and plants: [kind, x of the trunk's foot, y of the ground]  (the canopy sways, leaves fall)
+  P.ringBox = RB;
   const car = carOf(); P.car = car;
   if (car) { const W0 = { songthaew: 193, minibus: 214, tourbus: 196, pickup: 228, tuktuk: 162 }[car] || 200, w = Math.min(86, W0 * .5), h = w * 105 / W0; P.push(['../../a/camp/car_' + car, 344 - w, 1050 - h, w, h, 'camp']); LAMPS_X.push([348, 1050 - h * .5, 1050, .7]); }
   else P.push(['?van|ที่จอดรถ', 280, 1012, 74, 36, 'camp']);
@@ -245,7 +249,8 @@ function buildPlots() {
 const HER = new Set(['kati', 'mali', 'rin', 'ploy', 'fah', 'pailin', 'baiyok', 'petchara']);
 const HANG = [[78, 1478, 'คาเฟ่'], [204, 1200, 'ตลาด'], [252, 760, 'บ้านพัก'], [300, 1480, 'ริมน้ำ'], [326, 548, 'เวที']];
 let HSEL = null;
-function herTap(f, el) {
+function herTap(f, el) { HSEL = f; const r = el.getBoundingClientRect(); open('her', r.left + r.width / 2, r.top + r.height / 2); }
+function herTapOld(f, el) {
   let pop = document.getElementById('hpop'); if (!pop) { pop = document.createElement('div'); pop.id = 'hpop'; document.body.appendChild(pop); document.addEventListener('pointerdown', e => { if (!pop.contains(e.target) && !e.target.closest('.herhit')) pop.classList.remove('on'); }); sc.addEventListener('scroll', () => pop.classList.remove('on'), { passive: true }); }
   HSEL = f; const lover = (G.lovers || []).includes(f.id) || G.romance === f.id; const b = Math.max(0, Math.min(5, Math.round((f.bond || 0) / 20)));
   pop.innerHTML = `<div class="hp-h"><span class="hp-n">${f.name}</span><span class="hp-b">${'♥'.repeat(b)}<i>${'♥'.repeat(5 - b)}</i></span>${lover ? '<span class="hp-l">คนรัก</span>' : ''}</div><div class="hp-a"><button data-k="chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>แชท</button><button data-k="date" class="pri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>ชวนไปเที่ยว</button></div>`;
@@ -257,9 +262,34 @@ function herMark(f, x, y, size, cls) { // a tap target with her name, in the tag
   const b = document.createElement('button'); b.className = 'herhit ' + cls; b.setAttribute('aria-label', f.name); Object.assign(b.style, { left: (x - 4) + 'px', top: (y - 14) + 'px', width: (size + 8) + 'px', height: (size + 14) + 'px' });
   b.innerHTML = `<span>${f.name}${(G.lovers || []).includes(f.id) || G.romance === f.id ? ' ♥' : ''}</span>`; b.onclick = e => { e.stopPropagation(); herTap(f, b); }; layers.tags.appendChild(b);
 }
-function depthSort() { // nearer the bottom = in front: people walk behind buildings, not over their roofs
+function depthSort() {
+  const rb = P.ringBox; layers.camp.querySelectorAll('img').forEach(i => { if (/ring_\d\.webp$/.test(i.src)) i.dataset.z = Math.round(rb.y); if (/ring_\d_ropes\.webp$/.test(i.src)) { i.dataset.z = Math.round(rb.y + rb.h + 1); i.classList.add('ropes'); RINGROPES = i; } }); // nearer the bottom = in front: people walk behind buildings, not over their roofs
   [...layers.people.children].forEach(e => layers.camp.appendChild(e));
-  [...layers.camp.children].forEach(e => { const t = parseFloat(e.style.top) || 0; let h = parseFloat(e.style.height); if (!h) { const c = e.firstElementChild; h = c ? parseFloat(c.style.height) || 40 : (e.offsetHeight || 20); } e.style.zIndex = Math.round(t + h); });
+  [...layers.camp.children].forEach(e => { if (e.dataset.z) { e.style.zIndex = e.dataset.z; return; } const t = parseFloat(e.style.top) || 0; let h = parseFloat(e.style.height); if (!h) { const c = e.firstElementChild; h = c ? parseFloat(c.style.height) || 40 : (e.offsetHeight || 20); } e.style.zIndex = Math.round(t + h); });
+}
+/* little speech bubbles, from the same pools the living camp uses (src/pixel.js CTALK_*) */
+const WHO = { k: 'kati', m: 'mali', r: 'rin', f: 'fah', p: 'ploy' };
+function spEl(k) { const o = SPK[WHO[k] || k]; if (!o) return null; for (const v of ['rain', 'nite', 'day']) { const e = o[v]; if (e && e.offsetParent) return e; } return null; }
+function onScreen(e) { const r = e.getBoundingClientRect(); return r.bottom > 90 && r.top < innerHeight - 120 && r.right > 0 && r.left < innerWidth; }
+function say(e, text) { const b = document.createElement('i'); b.className = 'say'; b.textContent = text;
+  const host = e.parentElement && e.parentElement.classList.contains('walker') ? e.parentElement : null;
+  if (host) Object.assign(b.style, { left: (parseFloat(e.style.width) / 2) + 'px', top: '-10px' }); else Object.assign(b.style, { left: (parseFloat(e.style.left) + parseFloat(e.style.width || 30) / 2) + 'px', top: (parseFloat(e.style.top) - 2) + 'px' });
+  (host || layers.fx).appendChild(b); setTimeout(() => b.classList.add('out'), 2500); setTimeout(() => b.remove(), 2900); }
+const SOLO_N = [[['k', 'ง่วงแล้ววว แต่อยากซ้อมอีกยก']], [['m', 'มะลิหิวอีกแล้ว~']], [['r', 'ดาวคืนนี้ 61 ดวงค่ะ']], [['p', 'ปิดไฟห้องซ้อมหรือยังนะ']], [['f', 'ฟ้าไม่ได้กลัวผีนะ!']],
+  [['t', '…']], [['t', 'ใครอยู่ตรงนั้น…']], [['t', 'ขนมครกหอมจัง…']], [['k', 'นางตานีมาอีกแล้ว!!'], ['t', '…ชู่ว']], [['m', 'ว้ายยย!'], ['t', 'ข้าแค่มานั่งเล่น']]];
+function talkLoop() {
+  const T = window.CTALK; if (!T) return setTimeout(talkLoop, 1000);
+  const tick = () => {
+    if (!document.hidden && !document.body.classList.contains('flying') && !document.body.classList.contains('phoneon')) {
+      const night = document.body.classList.contains('t-night'), rain = document.body.classList.contains('rain');
+      let pool = rain ? T.CTALK_RAIN : night ? T.CTALK_NIGHT.concat(SOLO_N, SOLO_N) : T.CTALK_DAY.concat(RINGBUSY ? T.CTALK_RING : []);
+      const ok = pool.filter(c => c.every(([k]) => spEl(k)) && onScreen(spEl(c[0][0])));
+      const c = ok[Math.floor(Math.random() * ok.length)];
+      if (c) c.forEach(([k, t], i) => setTimeout(() => { const e = spEl(k); if (e) say(e, t); }, i * 2300));
+    }
+    setTimeout(tick, 6500 + Math.random() * 3500);
+  };
+  setTimeout(tick, 2500);
 }
 function buildLife() {
   layers.people = document.createElement('div'); layers.people.className = 'L L-people'; layers.canopy.before(layers.people);
@@ -268,28 +298,34 @@ function buildLife() {
   const beam = new Image(); beam.src = A2 + 'camp/beam.webp'; beam.className = 'pc'; Object.assign(beam.style, { left: '142px', top: '612px', width: '100px', height: '85px' }); layers.people.appendChild(beam);
   for (let j = 0; j < nb; j++) { const bag = new Image(); bag.src = A2 + 'camp/bag_' + (((G.decor || {}).bags) || 'red') + '.webp'; bag.onerror = () => { bag.src = A2 + 'camp/bag_red.webp'; }; bag.className = 'pc bagswing'; Object.assign(bag.style, { left: (184 + (j - (nb - 1) / 2) * 22) + 'px', top: '624px', width: '15px', height: '45px', animationDelay: (j * .4) + 's', animationDuration: j ? '2.4s' : '1.2s' }); layers.people.appendChild(bag); }
   const PRE = { balanced: 'cycle', punch: 'bag', kick: 'bag', knee: 'bag', elbow: 'bag', defense: 'ring', cond: 'run', prep: 'ring', rest: 'bench' };
-  let nh = 0; const R = roster(); const spots = { bag: [[200, 642], [140, 646]], ring: [[262, 488], [306, 494]], run: [[60, 880, 320]], bench: [[236, 790], [270, 792]] }; const used = {};
+  let nh = 0, nr = 0; const RAINSPOT = [[44, 548], [84, 552], [124, 548], [164, 552]]; const R = roster(); const spots = { bag: [[200, 642], [140, 646]], ring: 'stage', run: [[60, 880, 320]], bench: [[236, 790], [270, 792]] }; const used = {};
   R.slice(0, 6).forEach((f, i) => {
     const her = HER.has(f.id), sh = her ? f.id : 'npc' + (1 + i % 14);
     let act = f.injury ? 'bench' : PRE[(f.plan || {}).preset] || 'ring'; if (act === 'cycle') act = ['bag', 'ring', 'run'][i % 3]; if (her && act === 'run') act = 'bag';
-    const k = used[act] = (used[act] || 0); used[act]++; const list = spots[act] || spots.ring, sp = list[k % list.length];
+    const k = used[act] = (used[act] || 0); used[act]++; const list = act === 'ring' ? [[0, 0]] : (spots[act] || spots.bag), sp = [...list[k % list.length]];
     if (act === 'run') walker(sh, sp[0], sp[2], sp[1], A, 15 + i * 2, 'fighter day');
     else if (act === 'bag') sprite(sh, sp[0], sp[1], A, ['punch', 'knee', 'punch', 'guard'], { flip: !k, cls: 'fighter day', fps: 7 });
     else if (act === 'bench') sprite(sh, sp[0], sp[1], A - 6, ['idle'], { cls: 'fighter day' });
-    else sprite(sh, sp[0], sp[1], A - 4, ['guard', 'knee', 'punch', 'guard'], { cls: 'fighter day', every: 1500, flip: k % 2 === 1 });
+    else { const rb = P.ringBox, sz = 54, fy = rb.y + rb.h * rb.floor - sz, fx = rb.x + rb.w * (k % 2 ? .62 : .38) - sz / 2 + (k > 1 ? 8 : 0); const e = sprite(sh, fx, fy + (k > 1 ? 6 : 0), sz, ['guard', 'knee', 'punch', 'guard'], { cls: 'fighter day inring', every: 1500, flip: k % 2 === 1 }); e.dataset.z = Math.round(rb.y + rb.h * rb.floor + 1); sp[0] = fx; sp[1] = fy; if (RINGROPES !== false) RINGBUSY = true; }
+    SPK[f.id] = SPK[f.id] || {}; { const last = layers.people.lastElementChild; SPK[f.id].day = last; }
     if (her) { if (act !== 'run') herMark(f, sp[0], sp[1], A, 'day');
-      const hg = HANG[nh++ % HANG.length]; sprite(sh, hg[0], hg[1], A - 4, ['idle', 'idle', 'win', 'idle'], { cls: 'nite', every: 2600, flip: nh % 2 === 0 }); herMark(f, hg[0], hg[1], A - 4, 'nite'); }
+      const hg = HANG[nh++ % HANG.length]; SPK[f.id].nite = sprite(sh, hg[0], hg[1], A - 4, ['idle', 'idle', 'win', 'idle'], { cls: 'nite', every: 2600, flip: nh % 2 === 0 }); herMark(f, hg[0], hg[1], A - 4, 'nite');
+      const rs = RAINSPOT[nr++ % RAINSPOT.length]; SPK[f.id].rain = sprite(sh, rs[0], rs[1], A - 6, ['idle', 'idle', 'guard', 'idle'], { cls: 'rainonly', every: 2200, flip: nr % 2 === 0 }); herMark(f, rs[0], rs[1], A - 6, 'rainonly'); }
   });
-  sprite('coach_daeng', 244, 640, A, ['guard', 'punch', 'guard', 'idle'], { every: 1100, flip: true, cls: 'day' });
+  SPK.c = { day: sprite('coach_daeng', 236, 644, A, ['guard', 'punch', 'guard', 'idle'], { every: 1100, flip: true, cls: 'day norain' }), rain: sprite('coach_daeng', 186, 548, A - 6, ['idle'], { cls: 'rainonly', flip: true }) };
+  // Nang Tani drifts out beside her shrine at night
+  SPK.t = { nite: sprite('tani', 236, 1432, 50, ['idle'], { cls: 'nite ghost', fps: 4, layer: layers.lit }) };
+  // a sparring partner when only one fighter is on the stage
+  if (layers.people.querySelectorAll('.inring').length === 1) { const rb = P.ringBox, sz = 54, e = sprite('npc7', rb.x + rb.w * .62 - sz / 2, rb.y + rb.h * rb.floor - sz, sz, ['guard', 'punch', 'guard', 'knee'], { cls: 'day inring norain', every: 1300, flip: true }); e.dataset.z = Math.round(rb.y + rb.h * rb.floor + 1); }
   const stu = Math.min(8, Math.max(3, Math.round((G.stu || 4) * .6)));
-  for (let i = 0; i < stu; i++) { const col = i % 4, row = Math.floor(i / 4); sprite('npc' + (1 + (i * 3) % 14), 136 + col * 28 + row * 14, 680 + row * 18, C, ['guard', 'punch', 'guard', 'knee'], { every: 1100, cls: 'day kid drill' }); }
+  for (let i = 0; i < stu; i++) { const col = i % 4, row = Math.floor(i / 4); sprite('npc' + (1 + (i * 3) % 14), 136 + col * 28 + row * 14, 680 + row * 18, C, ['guard', 'punch', 'guard', 'knee'], { every: 1100, cls: 'day kid drill norain' }); if (!SPK.s) SPK.s = { day: layers.people.lastElementChild }; }
   (G.staff || []).slice(0, 2).forEach((st, i) => { const id = typeof st === 'string' ? st : (st && (st.id || st.k)); if (id) sprite('staff_' + id, 110 + i * 30, 780, A - 6, ['idle', 'guard', 'idle'], { every: 3000, cls: 'staff' }); });
   for (let i = 0; i < 4; i++) walker('npc' + (2 + i * 3), 170, 236, 1090 + i * 80, C, 9 + i * 3, 'day kid');
   walker('npc9', 120, 300, 1300, A - 6, 22, 'day');
   sprite('npc6', 96, 1220, A - 8, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
   sprite('npc11', 262, 1214, A - 8, ['idle'], { cls: 'day', flip: true });
   sprite('npc4', 190, 1490, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
-  pet('pet_dog', 176, 1036, 28, 'dog wander'); pet('pet_rooster', 246, 742, 20, 'day peck'); pet('pet_rooster', 270, 756, 18, 'day peck');
+  SPK.d = { day: pet('pet_dog', 176, 1036, 28, 'dog wander'), nite: null }; pet('pet_rooster', 246, 742, 20, 'day peck'); pet('pet_rooster', 270, 756, 18, 'day peck');
   (G.pets || []).slice(0, 2).forEach((pp, i) => { const id = typeof pp === 'string' ? pp : (pp && pp.id); if (id) pet('pet_' + id, 200 + i * 24, 720, 24); });
   // birds over the hills by day
   for (let i = 0; i < 3; i++) { const b = document.createElement('i'); b.className = 'bird day'; Object.assign(b.style, { top: (60 + i * 34) + 'px', animationDelay: -(i * 6) + 's', animationDuration: (18 + i * 5) + 's' }); layers.fx.appendChild(b); }
@@ -394,6 +430,14 @@ const PAGE = {
   chat: () => { const f = HSEL || roster()[0]; return { t: f.name, e: 'CHAT', sub: `ความไว้ใจ ${Math.round(f.trust || 0)} · สนิท ${Math.round(f.bond || 0)}`, body: stub(`เปิดห้องแชทกับ${f.name} (เหมือนแชทในเกมเดิม)`) + `<button class="go" data-go="date">ชวน${f.name}ไปเที่ยว</button>` }; },
   date: () => { const f = HSEL || roster()[0]; return { t: 'ชวน' + f.name + 'ไปเที่ยว', e: 'DATE', sub: 'เลือกที่ไป', body: [['คาเฟ่มะลิ', 'นั่งชิลริมน้ำ'], ['ตลาดนัด', 'เดินเล่น ซื้อขนม'], ['วัดบนเขา', 'ไหว้พระ ดูวิว'], ['ริมน้ำ', 'ลอยกระทง · ดูดาว']].map(([a, b]) => `<div data-go="dateplace" data-p="${a}" class="tap">${row(a, b, '›')}</div>`).join('') + stub('ในเกมจริงคือระบบเดตเดิม') }; },
   dateplace: () => { const f = HSEL || roster()[0]; return { t: 'เดตกับ' + f.name, e: 'DATE', sub: 'ชั้นที่ 3 — ลองกด ย้อนกลับ กับ หน้าค่าย', body: stub('ฉากเดต') }; },
+  her: () => { const f = HSEL || roster()[0], id = f.id, H = HERO[id] || {}; const b = Math.round(f.bond || 0), tr = Math.round(f.trust || 0), lover = (G.lovers || []).includes(id) || G.romance === id;
+    const bar = (n, v, max, c) => `<div class="hst"><span>${n}</span><div class="hbar"><i style="width:${Math.min(100, v / max * 100)}%;background:${c}"></i></div><b>${v}</b></div>`;
+    return { t: f.name, e: lover ? 'คนรัก ♥' : (b >= 75 ? 'คนพิเศษ' : b >= 40 ? 'คนสนิท' : b >= 20 ? 'เพื่อนร่วมค่าย' : 'คนรู้จัก'), sub: H.tag || '', body: `<div class="hero" data-id="${id}">
+      <div class="hero-pic" style="background-image:url(../a/${H.bg || 'bg_camp_day'}.webp)"><img class="hero-por" src="../a/${id}_casual.webp" alt=""><div class="hero-say"><p>${H.hi || 'หวัดดีค่ะ'}</p></div></div>
+      <div class="hero-stats">${bar('สนิท', b, 100, '#E8638C')}${bar('เชื่อใจ', tr, 100, '#E3A83B')}${bar('ล้า', Math.round(f.fatigue || 0), 100, '#8A8DA6')}${bar('กำลังใจ', Math.round(f.morale || 0), 100, '#2f8a57')}</div>
+      <div class="hero-likes"><span>ชอบ</span>${(H.likes || []).map(x => `<em>${x}</em>`).join('')}</div>
+      <div class="hero-acts"><button data-h="chat"><b>💬</b>แชท</button><button data-h="hang"><b>🕐</b>ใช้เวลาด้วยกัน</button><button data-h="date" class="pri"><b>💗</b>ชวนไปเที่ยว</button><button data-h="gift"><b>🎁</b>ให้ของขวัญ</button><button data-h="prof"><b>📋</b>โปรไฟล์</button></div>
+      <div class="hero-panel"></div></div>` }; },
   boat: () => ({ t: 'ท่าเรือ', e: 'COMING SOON', sub: 'ล็อกไว้', body: empty('ฟีเจอร์ในอนาคต') }),
   checkin: () => ({ t: 'เช็กอินรายวัน', e: 'DAILY CHECK-IN', sub: 'มาทุกวันรับของ', body: stub('ในเกมจริงคือระบบรางวัลรายวันที่มีอยู่แล้ว') }),
   mail: () => ({ t: 'จดหมาย', e: 'MAIL', sub: `${(G.mail || []).filter(m => !m.done).length} ฉบับยังไม่ได้อ่าน`, body: (G.mail || []).slice(-8).reverse().map(m => row(m.title || m.t || m.from || 'จดหมาย', m.body ? String(m.body).slice(0, 60) : '', m.done ? '' : '<b class="warn">ใหม่</b>')).join('') || empty('ยังไม่มีจดหมาย') }),
@@ -403,6 +447,37 @@ const PAGE = {
 };
 let busy = false;
 /* pages stack up: Back goes one level up, Home goes straight back to the camp */
+const HERO = {
+  kati: { tag: 'ลูกสาวค่ายศิริชัย · มวยเข่า', bg: 'bg_camp_day', hi: 'ผู้จัดการ! วันนี้หนูเตะกระสอบไปสามร้อยลูกแล้วนะคะ ชมหนูหน่อยสิ~', likes: ['ข้าวซอยไก่ร้านป้าแดง', 'ซ้อมเช้ามืด', 'เสียงปี่ชวา'],
+    hang: ['ไปวิ่งรอบทุ่งด้วยกันไหมคะ แข่งกันใครถึงต้นมะม่วงก่อน!', [['แข่งเลย ใครแพ้เลี้ยงชาเย็น', 'warm', 'หนูชนะแน่นอน! …เอ๊ะ ผู้จัดการแกล้งวิ่งช้าใช่ไหม 😆', 'flustered'], ['เดินชมวิวดีกว่า', 'plain', 'ก็ได้ค่ะ ลมเย็นดีเนอะ', ''], ['ไม่ไหว เหนื่อย', 'bad', 'ผู้จัดการแก่แล้วเหรอคะ~', 'pout']]],
+    fav: ['wrap', 'stickers', 'k_album'] },
+  mali: { tag: 'เด็กทะเลจากไชยา · มวยเท้า', bg: 'bg_cafe', hi: 'ผู้จัดการ~ มะลิเพิ่งทำขนมครกเสร็จพอดีเลย กินด้วยกันไหมคะ', likes: ['ตลาดนัดกลางคืน', 'ขนมครก', 'ดอกลั่นทม'],
+    hang: ['ช่วยมะลิชิมขนมสูตรใหม่หน่อยค่ะ ใส่ใบเตยกับ… ความลับ~', [['อร่อยที่สุดที่เคยกินเลย', 'warm', 'จริงเหรอคะ! มะลิจะทำให้ทุกวันเลย~', 'flustered'], ['ใส่อะไรเหรอ', 'plain', 'ความลับค่ะ~ บอกไม่ได้', ''], ['หวานไปนะ', 'bad', 'ง่าาา มะลิตั้งใจทำแท้ๆ', 'sad']]],
+    fav: ['khanom', 'malai', 'm_pan'] },
+  rin: { tag: 'นักศึกษาวิทย์กีฬา · มวยฝีมือ', bg: 'bg_hall', hi: 'มาพอดีค่ะ ฉันเพิ่งทำกราฟความล้าของทุกคนเสร็จ …ดูด้วยกันไหมคะ', likes: ['กาแฟดำ', 'สเปรดชีตสีสวย', 'ห้องสมุด'],
+    hang: ['ช่วยฉันจับเวลาซ้อมเตะหน่อยค่ะ แล้วบอกตัวเลขตามจริงนะคะ', [['ทำได้ดีขึ้นทุกรอบเลย', 'warm', 'ข้อมูลตรงกันค่ะ …แต่ได้ยินจากคุณดีกว่าอ่านตัวเลข', 'flustered'], ['1.8 วินาที', 'plain', 'ขอบคุณค่ะ บันทึกแล้ว', ''], ['ช้ากว่าเมื่อวาน', 'bad', '…ฉันจะซ้อมเพิ่มค่ะ', 'sad']]],
+    fav: ['coffee', 'book', 'r_drip'] },
+  ploy: { tag: 'กัปตันพยัคฆ์ทอง · มวยฝีมือ', bg: 'bg_doisuthep', hi: 'สวัสดีค่ะ ฉันเพิ่งพาน้องๆ วิ่งเสร็จ …มีอะไรให้ช่วยไหมคะ', likes: ['วัดเงียบๆ ตอนเช้า', 'ชาร้อน', 'ความตรงต่อเวลา'],
+    hang: ['ไปไหว้พระที่วัดบนเขากันไหมคะ ตอนเช้าเงียบดี', [['ไปสิ แล้วนั่งดูวิวด้วยกัน', 'warm', 'ค่ะ …แบบนี้ฉันไม่ต้องเป็นกัปตันสักพัก', 'flustered'], ['ไปไหว้พระก็ดี', 'plain', 'ขอบคุณที่มาด้วยกันค่ะ', ''], ['ขอนอนต่อ', 'bad', 'ไม่เป็นไรค่ะ ฉันไปเองได้', 'sad']]],
+    fav: ['tea', 'p_teaset', 'doll'] },
+  fah: { tag: 'ผมเงินแห่งพยัคฆ์ทอง · มวยบุก', bg: 'bg_fair', hi: 'มองอะไร! …ไม่ได้มาหานายหรอก แค่ผ่านมา', likes: ['ไส้กรอกอีสาน', 'มอเตอร์ไซค์ของยาย', 'ท้าแข่งทุกเรื่อง'],
+    hang: ['แข่งกินหมูปิ้งกันไหม ใครแพ้ต้องเรียกอีกคนว่า "ลูกพี่"', [['ได้ ลูกพี่ฟ้าเตรียมตัวไว้', 'warm', 'ฮะ! นายเรียกฟ้าว่าลูกพี่แล้วนะ จดไว้แล้ว 😏', 'flustered'], ['แข่งกินแต่อย่าท้องแตกนะ', 'plain', 'ฟ้าไม่แพ้หรอก!', ''], ['ไม่เอา เด็กๆ', 'bad', 'ฮึ! นายมันขี้แพ้!', 'pout']]],
+    fav: ['sausage', 'f_buds', 'sketch'] },
+};
+const GIFT = [['wrap', 'ผ้าพันมือลายกนก', 350], ['stickers', 'สติกเกอร์มวยลิมิเต็ด', 180], ['khanom', 'ขนมครกถุงใหญ่', 80], ['malai', 'พวงมาลัยดอกมะลิ', 120], ['coffee', 'เมล็ดกาแฟดอย', 280], ['sausage', 'ไส้กรอกอีสาน', 150], ['tea', 'ชาอู่หลงดอยแม่สลอง', 260], ['sketch', 'สมุดสเก็ตช์', 320], ['doll', 'ตุ๊กตาเสือนุ่มนิ่ม', 290], ['book', 'หนังสือวิทย์กีฬา', 300]];
+const GIFT_SAY = { love: ['ของที่ชอบที่สุดเลย! ขอบคุณมากนะ 💕', 'flustered', 5], ok: ['ขอบคุณนะ เก็บไว้อย่างดีเลย', '', 2], meh: ['…ขอบคุณค่ะ', 'sad', 1] };
+function heroFace(id, m) { const mm = String(m || '').replace('casual_', ''); return `../a/${id}_casual${['flustered', 'pout', 'sad'].includes(mm) ? '_' + mm : ''}.webp`; }
+function heroSay(root, id, text, mood, gain) { const s = root.querySelector('.hero-say'); s.innerHTML = `<p>${text}</p>${gain != null ? `<span class="hgain ${gain >= 3 ? 'warm' : gain ? 'plain' : ''}">${gain ? '+' + gain + ' สนิท' : 'สนิท +0'}</span>` : ''}`; s.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); root.querySelector('.hero-por').src = heroFace(id, mood); }
+function heroAct(k, root) { const id = root.dataset.id, H = HERO[id], pan = root.querySelector('.hero-panel'), f = HSEL;
+  if (k === 'chat') { if (window.Phone) Phone.open('room', id); return; }
+  if (k === 'prof') { if (window.Phone) Phone.open('profile', id); return; }
+  if (k === 'date') { open('date', 0, 0); return; }
+  setTimeout(() => pan.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+  if (k === 'hang') { const [q, opts] = H.hang; heroSay(root, id, q, ''); pan.innerHTML = `<div class="hp-ttl">ใช้เวลาด้วยกัน · สัปดาห์ละ 1 ครั้ง</div>${opts.map((o, i) => `<button class="hopt" data-i="${i}">${o[0]}</button>`).join('')}`;
+    pan.querySelectorAll('.hopt').forEach(b => b.onclick = () => { const o = opts[+b.dataset.i]; heroSay(root, id, o[2], o[3], { warm: 3, plain: 1, bad: 0 }[o[1]]); pan.innerHTML = '<div class="hp-done">ใช้เวลาด้วยกันแล้วสัปดาห์นี้</div>'; }); return; }
+  if (k === 'gift') { pan.innerHTML = `<div class="hp-ttl">ให้ของขวัญ · สัปดาห์ละ 1 ชิ้น</div><div class="gift-grid">${GIFT.map(([g, n, pr]) => `<button class="gft" data-g="${g}"><b>${n}</b><span>฿${pr}</span></button>`).join('')}</div>`;
+    pan.querySelectorAll('.gft').forEach(b => b.onclick = () => { const g = b.dataset.g, kind = H.fav.includes(g) ? 'love' : ['wrap', 'khanom', 'malai', 'doll'].includes(g) ? 'ok' : 'meh'; const [t, m, n] = GIFT_SAY[kind]; heroSay(root, id, t, m, n); pan.innerHTML = `<div class="hp-done">ให้ ${b.querySelector('b').textContent} แล้ว</div>`; }); }
+}
 const STACK = []; let CUR = null;
 function render(k) { const p = PAGE[k](), el = $('#page'); CUR = k;
   el.querySelector('h1').textContent = p.t; el.querySelector('.en').textContent = p.e; el.querySelector('.sub').textContent = p.sub; el.querySelector('.body').innerHTML = p.body;
@@ -427,7 +502,7 @@ function close() {
 }
 function back() { if (STACK.length) { const k = STACK.pop(); swap(() => render(k), -1); } else close(); }
 $('#page .back').onclick = back; $('#page .home').onclick = close;
-$('#page .body').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) open(g.dataset.go, 0, 0); });
+$('#page .body').addEventListener('click', e => { const h = e.target.closest('[data-h]'); if (h) { heroAct(h.dataset.h, h.closest('.hero')); return; } const g = e.target.closest('[data-go]'); if (g) open(g.dataset.go, 0, 0); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#page').classList.contains('open')) back(); });
 document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { const r = b.getBoundingClientRect(); open(b.dataset.page, r.left + r.width / 2, r.top + r.height / 2, false); }));
 
@@ -462,7 +537,7 @@ applyTime(); setInterval(applyTime, 60000);
 /* ---------- go ---------- */
 fit(); drawStars();
 readSave().then(() => {
-  window.HUB_G = G; window.HUB_AVATAR = ($('.ava img') || {}).src; buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); hud(); applyTime();
+  window.HUB_G = G; window.HUB_AVATAR = 'art/player_face.webp'; { const av = $('.ava img'); if (av) av.src = 'art/player_face.webp'; const ava = $('.ava'); if (ava) { ava.style.cursor = 'pointer'; ava.onclick = () => window.Phone && Phone.open('me'); } } buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); if (RINGROPES && RINGBUSY) RINGROPES.classList.add('busy'); talkLoop(); hud(); applyTime();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
   const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 330;
   sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);
