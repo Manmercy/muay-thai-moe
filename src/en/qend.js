@@ -236,9 +236,9 @@ async function qcDraw(cv){const H=qHall();if(!H.length)return;const x=cv.getCont
   x.fillStyle=YEL;x.font='600 28px "IBM Plex Sans Thai",sans-serif';x.fillText(`Most-trained partner: ${R.length} runs, best grade ${best?best.g:"-"}`,38,100);x.restore();
   x.fillStyle=INK;x.fillRect(0,1066,W,284);
   CASUAL_IDS.forEach((id,i)=>{const cx=96+i*148,cy=1146,r=56,mine=H.filter(q=>q.p===id),hv=qHeartsOf(H,id),ch=mine.some(q=>q.res==="champion"),img=faces[i];
-    x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle="#2a2340";x.fill();x.clip();if(img){if(!mine.length)x.filter="grayscale(1) brightness(.35)";x.drawImage(img,cx-r,cy-r,r*2,r*2);x.filter="none";}x.restore();
+    x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle="#2a2340";x.fill();x.clip();if(img){if(!mine.length)x.filter=typeof quLocked==="function"&&quLocked(id)?"brightness(0)":"grayscale(1) brightness(.35)";x.drawImage(img,cx-r,cy-r,r*2,r*2);x.filter="none";}x.restore();
     x.lineWidth=6;x.strokeStyle=ch?YEL:mine.length?(QP_COL[id]||"#fff"):"#3a3354";x.beginPath();x.arc(cx,cy,r+2,0,7);x.stroke();
-    if(ch){x.fillStyle=YEL;x.beginPath();x.arc(cx+r-6,cy-r+8,16,0,7);x.fill();x.fillStyle=INK;x.font='800 20px "Chakra Petch",sans-serif';x.textAlign="center";x.fillText("1",cx+r-6,cy-r+15);}
+    if(ch){x.fillStyle=YEL;x.beginPath();x.arc(cx+r-6,cy-r+8,16,0,7);x.fill();x.fillStyle=INK;x.font='800 20px "Chakra Petch",sans-serif';x.textAlign="center";x.fillText(String(mine.filter(q=>q.res==="champion").length),cx+r-6,cy-r+15);}
     qcHeart(x,cx-18,cy+r+30,30,hv.includes("win")?PINK:null,hv.includes("win")?PINK:"#4a4366");qcHeart(x,cx+18,cy+r+30,30,hv.includes("lose")?PINK:null,hv.includes("lose")?PINK:"#4a4366");});
   const n={};H.forEach(r=>n[r.g]=(n[r.g]||0)+1);let gx=40;const gw=1000,gy=1272;
   QG_CUT.forEach(([g])=>{if(!n[g])return;const w=gw*n[g]/H.length;x.fillStyle=QC_GC[g];x.fillRect(gx,gy,w-4,34);if(w>40){x.fillStyle="#fff";x.font='800 24px "Chakra Petch",sans-serif';x.textAlign="center";x.fillText(`${g}×${n[g]}`,gx+w/2,gy+26);}gx+=w;});
@@ -247,11 +247,11 @@ async function qcDraw(cv){const H=qHall();if(!H.length)return;const x=cv.getCont
 function qCardHTML(H){if(!H.length)return `<div class="qcard-empty"><b>Manager card</b><span>Finish one run and your card shows up here</span></div>`;
   const champ=H.filter(r=>r.res==="champion").length,hearts=CASUAL_IDS.reduce((a,id)=>a+qHeartsOf(H,id).length,0);
   return `<figure class="qcard"><canvas width="1080" height="1350" data-qcard="1" role="img" aria-label="Manager card: trained ${H.length} runs, champion ${champ} times, heart scenes ${hearts} of ${CASUAL_IDS.length*2}"></canvas>
-   <button class="btn primary qcard-share" data-act="qshare">Share this card</button></figure>`;}
-async function qShare(){const cv=document.querySelector("canvas[data-qcard]");if(!cv)return;if(!cv.dataset.painted)await qcDraw(cv);
+   <div class="qcard-btns"><button class="btn primary qcard-share" data-act="qshare">Share card</button><button class="btn qcard-save" data-act="qsave">Save image</button></div></figure>`;}
+async function qShare(saveOnly){const cv=document.querySelector("canvas[data-qcard]");if(!cv)return;if(!cv.dataset.painted)await qcDraw(cv);
   const blob=await new Promise(r=>{try{cv.toBlob(r,"image/png");}catch(e){r(null);}});if(!blob){toast("This browser can't save the image");return;}
-  const file=new File([blob],"muaythaimoe-manager-card.png",{type:"image/png"});try{window.MTM_STATS&&MTM_STATS.track("quick_share",{runs:qHall().length});}catch(e){}
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe",text:"My Quick Mode manager card"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  const file=new File([blob],"muaythaimoe-manager-card.png",{type:"image/png"});try{window.MTM_STATS&&MTM_STATS.track("quick_share",{runs:qHall().length,how:saveOnly?"save":"share"});}catch(e){}
+  try{if(!saveOnly&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe",text:"My Quick Mode manager card"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);toast("Card image saved");}
 {const _rq=render;render=function(){const out=_rq.apply(this,arguments);try{const cv=document.querySelector("canvas[data-qcard]:not([data-painted])");if(cv){cv.dataset.painted="0";qcDraw(cv);}}catch(e){}return out;};}
 
@@ -288,7 +288,8 @@ if(typeof ACT!=="undefined"){const _go=ACT.casualgo;Object.assign(ACT,{
  qmgo:d=>{const pick=UI.modal&&UI.modal.pick;if(!pick)return;if(d.v!=="1")UI.qMentorSel=[];const sel=UI.qMentorSel;ACT.casualgo({v:pick,mOk:1});},
  qhall:()=>{UI.modal={type:"qhall"};render();},
  qhexp:()=>qHallExport(),
- qshare:()=>{qShare();},
+ qshare:()=>{qShare(false);},
+ qsave:()=>{qShare(true);},
  qhallback:()=>{UI.modal={type:"casual"};render();},
  qcg:d=>{UI.modal={type:"qcg",id:d.v};render();},
  qall7:()=>{const tmp=!G;if(tmp){G=newGame({seed:7});G.__tmp=1;}UI.modal=null;UI.title=null;try{AU.startMusic("parade");}catch(e){}playScene(qAll7Steps(),()=>{try{AU.startMusic("title");}catch(e){}if(G&&G.__tmp)G=null;UI.title="menu";UI.modal={type:"qhall"};render();},{bg:"fair_fest",look:"casual",parade:true});}});}

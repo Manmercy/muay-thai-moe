@@ -37275,5 +37275,6 @@
  "ฉากหัวใจ": "Heart scenes",
  "รอบที่ปั้น": "Runs",
  "การ์ดผู้จัดการ": "Manager card",
- "<h3>สถิติของคุณ</h3>\n   <div class=\"qst-wrap\"><table class=\"qst\"><thead><tr><th></th><th>รอบ</th><th>แชมป์</th><th>รองฯ</th><th>ตกรอบ</th><th>พลาด</th><th>หัวใจ</th></tr></thead><tbody>": "<h3>Your stats</h3>\n   <div class=\"qst-wrap\"><table class=\"qst\"><thead><tr><th></th><th>Runs</th><th>Champ</th><th>2nd</th><th>Out</th><th>Missed</th><th>Hearts</th></tr></thead><tbody>"
+ "<h3>สถิติของคุณ</h3>\n   <div class=\"qst-wrap\"><table class=\"qst\"><thead><tr><th></th><th>รอบ</th><th>แชมป์</th><th>รองฯ</th><th>ตกรอบ</th><th>พลาด</th><th>หัวใจ</th></tr></thead><tbody>": "<h3>Your stats</h3>\n   <div class=\"qst-wrap\"><table class=\"qst\"><thead><tr><th></th><th>Runs</th><th>Champ</th><th>2nd</th><th>Out</th><th>Missed</th><th>Hearts</th></tr></thead><tbody>",
+ "\"></canvas>\n   <div class=\"qcard-btns\"><button class=\"btn primary qcard-share\" data-act=\"qshare\">แชร์การ์ด</button><button class=\"btn qcard-save\" data-act=\"qsave\">บันทึกรูป</button></div></figure>": "\"></canvas>\n   <div class=\"qcard-btns\"><button class=\"btn primary qcard-share\" data-act=\"qshare\">Share card</button><button class=\"btn qcard-save\" data-act=\"qsave\">Save image</button></div></figure>"
 }
