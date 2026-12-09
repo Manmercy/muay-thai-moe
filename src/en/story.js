@@ -273,6 +273,7 @@ const EVENTS=[
 
  {id:"ploy_river",look:"train",when:G=>G.week>=24&&G.F.ploy.met,bg:"river",steps:[
   {n:"nar",t:"One evening by the river, you see Ploy sitting alone, re-wrapping her hands"},
+  {n:"nar",t:"Beside her lies a boxing magazine, face down. Half a pink teen romance novel pokes out from between its pages. Ploy quickly pushes it back in."},
   {n:"ploy",f:"sad",t:"…Sirichai's manager. What brings you here?"},
   {n:"ploy",f:"sad",t:"Our owner wants the provincial title this year no matter what. If we don't get it, he'll disband the whole women's junior squad. I'm captain. I can't lose"},
   {choice:[
@@ -329,7 +330,7 @@ const EVENTS=[
    {t:"And you're the reason this camp is still open",fx:G=>{add(G,"kati","bond",9);},then:[{n:"kati",f:"flustered",t:"Eh… s-saying that, I don't know how to act"}]}]}]},
 
  {id:"fah_visit",look:"train",when:G=>G.week>=12&&G.F.fah.met,bg:"camp",steps:[
-  {n:"nar",t:"Monday morning, an old motorbike pulls up at the gate. Fah walks in carrying a glove bag"},
+  {n:"nar",t:"Monday morning, an old motorbike pulls up outside the camp. Fah kicks the stand down, tightens a bolt on the exhaust with a wrench she keeps in her glove bag, then walks in."},
   {n:"fah",f:"happy",t:"Heard Sirichai has new heavy bags. Lend me your ring for training… and Kati too"},
   {n:"kati",f:"flustered",t:"Huh! Training at a rival camp?!",with:"fah"},
   {choice:[
@@ -1148,6 +1149,9 @@ EVENTS.push(
  {id:"songkran",look:"casual",when:G=>G.week>=47&&(G.season||1)===1,bg:"songkran",steps:[
   {n:"nar",t:"Songkran arrives. The camp stops training for half a day; everyone pours fragrant Thai scented water over Coach Daeng's hands"},
   {n:"coach",t:"May everyone be strong, free of injury and illness, and fight with the honor of Sirichai…"},
+  {n:"nar",t:"Kati's phone rings in the middle of the yard. Her mother video-calls from Rayong and holds a silver bowl up to the camera, pouring water through the screen. It's Kati's birthday too."},
+  {n:"kati",f:"flustered",t:"Every year Mom wishes I won't get hurt… This year I'll try to make her wish come true."},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"happy",t:"Dry off fast after the splashing~ The after-news drama finale is at seven! Will the hero propose or not!"}]:[]},
   {n:"kati",f:"happy",t:"The ceremony's over! Now— water fight!!!"},
   {choice:[{t:"Splash back with a full bowl (everyone's morale +8 · fatigue −10)",fx:G=>R_ALL(G,f=>{f.morale=Math.min(100,f.morale+8);f.fatigue=Math.max(0,f.fatigue-10);}),
       then:[{n:"kati",f:"flustered",t:"So cold I'm freezing! But… the most fun all year"}]},
@@ -1217,6 +1221,7 @@ EVENTS.push(
   {n:"kati",f:"surprised",l:"train",t:"Rin… what is this? Why does my picture have eleven arrows pointing at my left elbow?"},
   {n:"rin",f:"happy",l:"train",t:"Kati's left elbow drops when she's tired, three times a round on average. I drew one arrow for every time she got countered"},
   {n:"coach",t:"Twenty years teaching Muay Thai and I only just learned a dropped elbow can have a graph"},
+  {n:"nar",t:"In the bottom corner of the wall is sheet forty-one: the scores from the Monopoly game Rin lost to Praew on Saturday night, circled in red pen: 'Rematch.'"},
   {n:"rin",f:"flustered",l:"train",t:G=>`${CALL(G,"rin")}, am I overdoing it? At my old camp they used these sheets to wrap fried bananas`},
   {choice:[{t:"Keep going, our camp needs this",fx:G=>{add(G,"rin","trust",4);add(G,"rin","bond",3);G.F.kati.a.guard=Math.min(stCap(G.F.kati),G.F.kati.a.guard+.3);},then:[{n:"rin",f:"happy",l:"train",t:"…Thank you. I'll make a color version too"},{n:"nar",t:"(Kati's guard improved a little)"}]},
    {t:"Can we cut it to ten sheets? The wall's about to collapse",fx:G=>{add(G,"rin","bond",2);},then:[{n:"rin",f:"pout",l:"train",t:"Ten sheets… the font will be a little smaller"},{n:"nar",t:"The next day there are ten sheets, the text the size of ants"}]}]}]},
@@ -1225,7 +1230,7 @@ EVENTS.push(
   {n:"rin",f:"sad",l:"train",t:"It's fine… I can see… that's Mali, right?"},
   {n:"mali",f:"flustered",l:"train",t:"That's the sandbag, Rin! Mali's over here!"},
   {n:"rin",f:"flustered",l:"train",t:G=>`${CALL(G,"rin")}… Fine, I'll confess. I'm quite nearsighted. I take my glasses off to fight, so I have to memorize everything before I step in the ring. That's where all the data comes from`},
-  {choice:[{t:"(Take her to an optician in town and pay, ฿1,500)",fx:G=>{G.cash-=1500;add(G,"rin","bond",5);add(G,"rin","trust",4);MEM(G,"rin_glasses");},then:[{n:"rin",f:"flustered",l:"casual",t:"…This frame is half the weight of the old one. I'll pay you back. Can I pay in installments?"},{n:"nar",t:"On the way back Rin walks closer than usual, because her eyes haven't adjusted yet… probably"}]},
+  {choice:[{t:"(Take her to an optician in town and pay, ฿1,500)",fx:G=>{G.cash-=1500;add(G,"rin","bond",5);add(G,"rin","trust",4);MEM(G,"rin_glasses");},then:[{n:"rin",f:"flustered",l:"casual",t:"…This frame is half the weight of the old one. I'll pay you back. Can I pay in installments?"},{n:"nar",t:"On the way back Rin walks closer than usual, because her eyes haven't adjusted yet… probably"},{n:"rin",f:"flustered",l:"casual",t:"Praew texted: 'New glasses and you're smiling in every photo.' …I'm not smiling."}]},
    {t:"That makes you even better. You fight from memory",fx:G=>{add(G,"rin","morale",6);G.F.rin.a.iq=Math.min(stCap(G.F.rin),G.F.rin.a.iq+.3);MEM(G,"rin_memory");},then:[{n:"rin",f:"happy",l:"train",t:"…Nobody's ever seen it that way. Thank you. I'll remember that too"},{n:"nar",t:"(Rin's ring IQ improved a little)"}]}]}]},
  {id:"rin_dad",look:"casual",when:G=>G.week>=26&&inCamp(G,"rin"),bg:"night",steps:[
   {n:"nar",t:"9 p.m. Rin sits outside the camp, her phone buzzing nonstop. The screen reads 'Dad (Prof. Dr.)'"},
@@ -1496,6 +1501,7 @@ EVENTS.push(
    {t:"Then an extra hour of training tomorrow",fx:G=>{gainXP(G,G.F.kati,15);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+6);},then:[{n:"kati",f:"angry",l:"casual",t:"Two hours!"}]}]}]},
  {id:"kati_overwork",look:"train",when:G=>G.week>=28&&G.F.kati.camp==="player",bg:"night",steps:[
   {n:"nar",t:"Midnight, the gym light is still on. Kati sits leaning against the heavy bag, hands still wrapped, fallen asleep at some point"},
+  {n:"nar",t:"The phone beside the bag lights up. A text from Nun: 'Thi, the gym light's on, I can see it from my house. Go to sleep.'"},
   {n:"kati",f:"sad",l:"train",t:"…Oh, Manager, I just… wanted to kick a bit more. Ploy doesn't need to train this much and she's still better than me"},
   {choice:[{t:"Rest is part of training. Go to bed",fx:G=>{G.F.kati.fatigue=Math.max(0,G.F.kati.fatigue-10);add(G,"kati","trust",5);add(G,"kati","bond",4);},then:[{n:"kati",f:"flustered",l:"train",t:"…Okay, but five a.m. tomorrow!"}]},
    {t:"Then I'll hold pads for you. Twenty more minutes, then bed",fx:G=>{gainXP(G,G.F.kati,18);add(G,"kati","bond",6);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+5);},then:[{n:"nar",t:"Twenty minutes turns into an hour; the pad sounds echo down the whole street"},{n:"kati",f:"happy",l:"train",t:"Today was my best kicking ever, because someone held the pads"}]}]}]},
@@ -1960,6 +1966,8 @@ EVENTS.push(
   {n:"nar",t:"Mali arrives with a backpack bigger than she is, a potted jasmine, and a bag of sticky rice from home."},
   {n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}! I'm here! Mom sent sticky rice for the whole camp, and says if I'm naughty you're allowed to smack me!`},
   {n:"kati",f:"happy",l:"casual",t:"Your room's next to mine. The window gets morning sun. Your jasmine will love it."},
+  {n:"nar",t:"Helping carry things into the kitchen, Mali glances at the vegetable bill stuck to the fridge."},
+  {n:"mali",f:"surprised",l:"casual",t:"The veg shop overcharged you thirty-seven baht! …Sorry. It's a habit from selling garlands."},
   {n:"mali",f:"flustered",l:"casual",t:"…This is the first time I've ever had a room of my own."},
   {choice:[{t:"Welcome home.",fx:G=>{add(G,"mali","bond",5);add(G,"mali","trust",3);},then:[{n:"mali",f:"flustered",l:"casual",t:"…Home… I'll remember you said that."}]},
    {t:"Five a.m. tomorrow, first day of training.",fx:G=>{add(G,"mali","bond",3);add(G,"mali","morale",6);},then:[{n:"mali",f:"happy",l:"casual",t:"Five a.m.! I'll get up at four!"}]}]}]});
@@ -2213,7 +2221,7 @@ EVENTS.push(
   {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[]},
   {choice:[
    {t:G=>G.cup&&G.cup.fahFree?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!(G.cup&&G.cup.fahFree);if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
-    then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"Really!? …No take-backs! I get to be the old Fah here. Smile in the ring, dance when I win!"},{n:"nar",t:"(Fah has joined Sirichai Camp)"}]
+    then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"Really!? …No take-backs! I get to be the old Fah here. Smile in the ring, dance when I win!"},{n:"fah",f:"flustered",l:"casual",t:"And Fah wants one wall of the room. Fah's putting up her tiger designs, more than fifty now… One day Fah's opening her own Thai tattoo shop."},{n:"nar",t:"(Fah has joined Sirichai Camp)"}]
       :[{n:"nar",t:"Fah's buyout is a steep ฿60,000. Golden Tiger won't let its star go cheap. The camp can't afford it yet. Fah says she'll wait and ask again."},{n:"fah",f:"pout",l:"casual",t:"It's okay. I can wait. Just not too long!"}]}]},
    {t:"Give me time to get the camp ready first.",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine! I'm not in a hurry anyway! …I'll ask again in a month."}]}]}]},
  {id:"prodigy_intro",look:"fight",bg:"ring",when:G=>!!(G.prodigy&&G.prodigy.B)&&G.flags.fahJoinedAbs!=null&&absWeek(G)>G.flags.fahJoinedAbs,steps:[
@@ -2271,7 +2279,7 @@ EVENTS.push(
   {n:"ploy",f:"flustered",l:"casual",t:"Can I recover here? …Not because I'm weak. Because this is the only place where nobody sees me as just a stat line."},
   {n:"ploy",f:"angry",l:"casual",t:"And if I can fight again, I'll fight under the Sirichai name. …Don't make me regret choosing this."},
   {choice:[
-   {t:"Welcome aboard (no buyout · wage ฿2,200/week)",fx:G=>{joinCamp(G,"ploy",2200);add(G,"ploy","trust",10);G.flags.ployJoinedAbs=absWeek(G);},then:[{n:"ploy",f:"happy",l:"casual",t:"…Thanks, Manager."},{n:"nar",t:"(Ploy has joined Sirichai Camp · still rehabbing her knee)"}]},
+   {t:"Welcome aboard (no buyout · wage ฿2,200/week)",fx:G=>{joinCamp(G,"ploy",2200);add(G,"ploy","trust",10);G.flags.ployJoinedAbs=absWeek(G);},then:[{n:"ploy",f:"happy",l:"casual",t:"…Thanks, Manager."},{n:"ploy",f:"flustered",l:"casual",t:"Can I have a corner behind the camp? While my knee rests I'd like to grow morning glory and chillies… Plants are easier than people."},{n:"nar",t:"(Ploy has joined Sirichai Camp · still rehabbing her knee)"}]},
    {t:"Let me talk with everyone in the camp first.",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"…I understand. I used to be everyone's enemy here. It's not strange."}]}]}]},
  {id:"ploy_back",look:"fight",bg:"gym",when:G=>inCamp(G,"ploy")&&G.flags.ployJoinedAbs!=null&&!(G.F.ploy.injury>0),steps:[
   {n:"nar",t:"One morning, the boom of a knee slamming the heavy bag shakes the camp. Everyone runs out to look."},
@@ -2286,6 +2294,7 @@ const year2Pair=(G,a,b)=>arcYear(G,"y2")===1&&metR(G,a)&&metR(G,b)&&(G.F[a].bond
 EVENTS.push(
  {id:"y2_fah_rooftop",pri:2,look:"casual",bg:"night",when:G=>arcYear(G,"y2")===1&&G.week>=6&&G.week<=16&&fahRival(G)&&metR(G,"fah"),steps:[
   {n:"nar",t:"After the fight, Fah sits on the old gym roof, swinging her legs to music from the fair. She shuts off her phone when she spots you."},
+  {n:"nar",t:"A sketchbook lies open on her knee, a new tiger only half inked."},
   {n:"fah",f:"pout",t:"The new coach says he'll replace Fah with Baiyok if she keeps having fun in the ring. I trained his way all night... But it wasn't me."},
   {choice:[{t:"Enter the ring as yourself.",fx:G=>add(G,"fah","bond",4),then:[{n:"fah",f:"happy",t:"If I get another chance in the ring, I'll smile for the whole crowd. Watch me!"}]},{t:"If you want to train differently, our gym's door is open.",fx:G=>add(G,"fah","trust",5),then:[{n:"fah",f:"flustered",t:"That sounds like an invitation to join your gym... Fah hasn't said yes!"}]}]}]},
  {id:"y2_ploy_stands",pri:2,look:"casual",bg:"ring",when:G=>arcYear(G,"y2")===1&&G.week>=14&&G.week<=30&&ployRival(G)&&metR(G,"ploy"),steps:[
