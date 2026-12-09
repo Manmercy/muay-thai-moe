@@ -114,7 +114,7 @@ function plan() {
     ['dorm', 278 - BS[0] / 2, base.low - BS[1], BS[0], BS[1], base.low - 62, 'r', 'นักมวยของค่าย', 'FIGHTERS'],
     ['fans', 44, 1066, 170, 61, 1058, 'l', 'แฟนคลับ', 'FANS'],
     ['van', 262, 990, 110, 64, 1000, 'r', 'รถค่าย', 'CAMP VAN'],
-    ['board', 284, 1066, 90, 64, 1094, 'r', 'ข่าวตำบล', 'NEWS'],
+    ['board', 284, 1066, 90, 64, 1094, 'r', 'สมุดเควส', 'QUESTS'],
     ['market', 46, 1164, 142, 82, 1166, 'l', 'ซื้อของ', 'SHOP · GIFTS'],
     ['cafe', 40, 1386, 170, 163, 1400, 'l', 'คาเฟ่มะลิ', 'CAFE'],
     ['ghost', 226, 1392, 130, 146, 1404, 'r', 'ศาลนางตานี', 'SPIRIT SHRINE'],
@@ -200,7 +200,7 @@ function buildSpots() {
   SPOTS.forEach(([k, x, y, w, h, ly, al, th, en]) => {
     const hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', th); Object.assign(hit.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     if (!al) { hit.onclick = e => { const r = hit.getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); }; layers.tags.append(hit); return; }
-    const tag = document.createElement('button'); tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true');
+    const tag = document.createElement('button'); tag.dataset.k = k; tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true');
     if (MINOR.has(k)) { tag.className = 'pin'; Object.assign(tag.style, { left: Math.max(VIS_L + 44, Math.min(VIS_R - 44, x + w / 2)) + 'px', top: (k === 'shrine' ? y + h - 6 : y + 6) + 'px' }); const n = T[k]; tag.innerHTML = th + (n ? `<i class="n">${n}</i>` : ''); const go = () => { const r = hit.getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); }; hit.onclick = go; tag.onclick = go; layers.tags.append(hit, tag); return; }
     tag.className = 'tag2 ' + al;
     Object.assign(tag.style, { top: ly + 'px', [al === 'l' ? 'left' : 'right']: (al === 'l' ? VIS_L - 6 : W - VIS_R - 6) + 'px' });
@@ -408,6 +408,9 @@ function render(k) { const p = PAGE[k](), el = $('#page'); CUR = k;
   el.querySelector('h1').textContent = p.t; el.querySelector('.en').textContent = p.e; el.querySelector('.sub').textContent = p.sub; el.querySelector('.body').innerHTML = p.body;
   el.querySelector('.back').setAttribute('aria-label', STACK.length ? 'ย้อนกลับ' : 'กลับหน้าค่าย'); el.classList.toggle('deep2', STACK.length > 0); el.querySelector('.in').scrollTop = 0; }
 function open(k, x, y, zoom = true) {
+  if (k === 'van' && window.Story) return Story.openMap();
+  if (k === 'board' && window.Story) return Story.openBook();
+  if (k === 'fans' && window.Phone) return Phone.open('feed');
   const el = $('#page');
   if (el.classList.contains('open')) { STACK.push(CUR); swap(() => render(k), 1); return; }
   if (busy) return; busy = true; STACK.length = 0; render(k);
@@ -465,3 +468,5 @@ readSave().then(() => {
   sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);
 });
 })();
+
+window.hubOpen = k => open(k, innerWidth / 2, innerHeight / 2);

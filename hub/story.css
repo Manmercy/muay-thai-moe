@@ -1,0 +1,47 @@
+/* story map + quest book — prototype (shares the phone's bar styles) */
+#book{position:fixed;z-index:30;inset:0;display:flex;flex-direction:column;background:#F6F1E7;color:var(--ink);font-family:'Mitr',sans-serif;transform:translateY(104%);transition:transform .42s var(--ease);max-width:520px;margin:0 auto}
+#book.on{transform:none;box-shadow:0 0 0 100vmax rgba(10,12,40,.55)}
+#book button{font-family:inherit;color:inherit;cursor:pointer}
+.bk-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* map */
+.bk-map{padding:10px 12px 40px;background:linear-gradient(#e9e1cf,#f6f1e7 30%)}
+.bk-arc{margin-bottom:14px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 0 0 1.5px var(--ink),0 3px 0 1px var(--ink)}
+.bk-ah{position:relative;min-height:104px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;color:#fff;background-size:cover;background-position:center;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.bk-ah::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 10%,rgba(15,16,45,.78))}
+.bk-ah>*{position:relative}.bk-ah b{font-size:20px;font-weight:500}.bk-ah small{font-size:12px;opacity:.9}.bk-ah em{font-style:normal;font-size:11px;color:#FFE3A6;margin-top:2px}
+.bk-an{align-self:flex-start;font:11px 'Pixelify Sans',monospace;letter-spacing:2px;padding:2px 8px;border-radius:999px;background:var(--red)}
+.bk-arc.lock .bk-ah{filter:grayscale(.85) brightness(.7)}.bk-arc.lock .bk-an{background:#555}
+.bk-arc.done .bk-an{background:#2f8a57}
+.bk-lock{padding:14px 16px;font-size:14px;color:var(--ink2);text-align:center;line-height:1.6}.bk-lock small{font-size:11px}
+.bk-road{list-style:none;margin:0;padding:8px 14px 14px 14px;position:relative}
+.bk-road::before{content:"";position:absolute;left:37px;top:14px;bottom:20px;width:4px;border-radius:4px;background:repeating-linear-gradient(#cbbfa6 0 8px,transparent 8px 14px)}
+.bk-n{position:relative;margin:6px 0}
+.bk-n button{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;border:0;background:none;padding:4px 0;text-align:left}
+.bk-ic{position:relative;z-index:1;flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#fff;box-shadow:0 0 0 2px #cbbfa6}
+.bk-nt{display:flex;flex-direction:column;flex:1;min-width:0}.bk-nt b{font-weight:500;font-size:15px}.bk-nt small{font-size:11.5px;color:var(--ink2)}
+.bk-n.ok .bk-ic{background:#2f8a57;color:#fff;box-shadow:0 0 0 2px #2f8a57;font-size:18px}.bk-n.ok .bk-nt b{color:var(--ink2)}
+.bk-n.todo{opacity:.6}
+.bk-n.now .bk-ic{background:var(--gold);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold);animation:pulse 1.8s ease-in-out infinite}
+.bk-n.now .bk-nt b{color:var(--red)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold)}50%{box-shadow:0 0 0 3px #fff,0 0 0 11px rgba(227,168,59,.25)}}
+.bk-van{flex:0 0 64px;height:36px;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;animation:idle .21s steps(1) infinite}
+.bk-card{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .32s var(--ease);z-index:2}
+.bk-card.on{transform:none}
+.bk-ci{background:#fff;border-radius:20px;padding:16px;box-shadow:0 0 0 1.5px var(--ink),0 -6px 24px rgba(0,0,0,.2)}
+.bk-ck{font-size:11px;color:var(--ink2)}.bk-ci h3{margin:4px 0;font-size:20px;font-weight:500}.bk-ci p{margin:0 0 10px;font-size:14px;color:var(--ink2);line-height:1.5}
+.bk-pg{height:8px;border-radius:8px;background:#eee6d6;overflow:hidden;margin:6px 0 4px}.bk-pg i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:8px}
+.bk-cb{display:flex;gap:8px;align-items:center;margin-top:12px}
+.bk-x{height:46px;padding:0 16px;border-radius:14px;border:0;background:#F6F1E7;box-shadow:0 0 0 1.5px var(--ink)}
+.bk-go{flex:1;height:46px;border-radius:14px;border:0;background:var(--red);color:#fff!important;font-size:15px;box-shadow:0 0 0 1.5px var(--ink),0 3px 0 1px var(--ink)}
+.bk-go.sm{flex:0 0 auto;height:40px;padding:0 14px;font-size:13px;align-self:center}
+.bk-ok{flex:1;text-align:center;color:#2f8a57}.bk-wait{flex:1;text-align:center;font-size:12px;color:var(--ink2)}
+/* quest book */
+.bk-tabs{position:sticky;top:0;z-index:1;display:flex;gap:6px;padding:10px 12px;background:#F6F1E7}
+.bk-tabs button{flex:1;height:40px;border-radius:999px;border:0;background:#fff;font-size:13px;box-shadow:0 0 0 1.5px var(--ink)}
+.bk-tabs button.on{background:var(--ink);color:#fff!important}
+.bk-list{display:flex;flex-direction:column;gap:10px;padding:4px 12px 30px}
+.bk-q{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px var(--ink),0 2px 0 1px var(--ink)}
+.bk-q img,.bk-qi{flex:0 0 48px;width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 15%;box-shadow:0 0 0 1.5px var(--ink);display:flex;align-items:center;justify-content:center;font-size:24px;background:#F6F1E7}
+.bk-q>div{flex:1;min-width:0}.bk-q b{font-weight:500;font-size:15px}.bk-q p{margin:2px 0;font-size:12.5px;color:var(--ink2);line-height:1.45}.bk-q small{font-size:11px;color:var(--ink2)}
+.bk-q.dn{opacity:.55}
+.tag2[data-k=van] .en{font-family:'Mitr',sans-serif;letter-spacing:0;font-size:11px;color:#FFE3A6}
