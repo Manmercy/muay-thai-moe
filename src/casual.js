@@ -170,7 +170,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qc_mali:"bg_qc_mali.webp",qc_fah:"bg_qc_fah.webp",qc_ploy:"bg_qc_ploy.webp",qc_rin:"bg_qc_rin.webp",qc_baiyok:"bg_qc_baiyok.webp"});
 const QC_BG={kati:"camp",mali:"qc_mali",fah:"qc_fah",ploy:"qc_ploy",rin:"qc_rin",prod_B:"qc_baiyok",pailin:"vector_lab"};
 const qcBg=G=>{const k=QC_BG[casPick(G)];return k==="camp"&&typeof gymBg==="function"?gymBg():BGIMG[k]||BGIMG.camp;};
-const QH_L=[["punch","หมัด","👊"],["kick","เตะ","🦶"],["knee","เข่า-คลินช์","🦵"],["elbow","ศอก-วงใน","💪"]];
+const QH_L=[["punch","หมัด","👊"],["kick","เตะ","🦶"],["knee","เข่า-คลินช์","🦵"],["elbow","ศอก-วงใน","🦾"]];
 const QH_R=[["defense","ป้องกัน-สวน","🛡"],["cond","ฟิตร่างกาย","🏃"],["prep","เตรียมไฟต์","📋"],["rest","พักฟื้น","💤"]];
 const QH_SHOW=[["punch","หมัด"],["kick","เตะ"],["knee","เข่า"],["elbow","ศอก"],["guard","การ์ด"],["stamina","ความอึด"]];
 function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
@@ -181,7 +181,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"ล้าพอสมควร ลดเป็นซ้อมเบาก็ได้":`จุดแข็งคือ${({punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"})[top]} เน้นตรงนั้นให้คม แล้วค่อยเสริมที่ขาด`;}
 function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
-  const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${esc((PRESETS[k].desc||"").split(":").pop().trim())}</small></button>`;
+  const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`; /* v1.91.388 (Man: "too dense"): icon + name only; what the picked menu trains is shown once, under her */
   const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");
   return `<div class="qh" style="--qc:${QP_COL[f.id]||"#d9373b"}">
    ${typeof qGoalsHTML==="function"?qGoalsHTML(G):""}
@@ -189,10 +189,10 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
     <div class="qh-stage" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
-     <div class="qh-pre ${L?"ok":""}">${f.injury?"พักรักษา":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</div></div>
+     <div class="qh-pre ${L?"ok":""}"><b>${f.injury?"พักรักษา":PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>
-   <div class="qh-row">${cur==="rest"||f.injury?"":`<div class="qh-int seg" role="group" aria-label="ความหนัก">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   <div class="qh-row">${cur==="rest"||f.injury?"":`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>ครูแดง</b> ${esc(qhTip(G,f))}</p></div>
    ${typeof qqCardHTML==="function"?qqCardHTML(G):""}
    <div class="qh-fight">${nb?`<span>ไฟต์ถัดไป · สัปดาห์ ${nb.week}${nb.week===G.week?" (สัปดาห์นี้!)":` (อีก ${nb.week-G.week} สัปดาห์)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b>`+`<button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">แผนชก: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>บาดเจ็บ</span><b>ค่ายถอนตัวจากไฟต์ให้แล้ว</b>`:`<span>ไฟต์ถัดไป</span><b>ค่ายกำลังหาคู่ชกให้</b>`}</div>
