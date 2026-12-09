@@ -4157,5 +4157,6 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qh-pre small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.qh-pre{white-space:normal}
 
 /* v1.91.389 story training pop-up uses the hub layout */
-.fp-qh{display:grid;gap:10px;min-width:0}.fp-qh .qh-stage{min-height:260px}.fp-qh .qh-col{align-content:stretch}.fp-qh .qh-m{min-height:52px}
+.fp-qh{display:grid;gap:10px;min-width:0}
 .qh-pre{left:6px;right:6px;transform:none;width:fit-content;max-width:calc(100% - 12px);margin:0 auto}
+.fp-qh .qh-col{align-content:stretch}
