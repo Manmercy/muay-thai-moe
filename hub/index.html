@@ -173,6 +173,32 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 .krt::before{content:"";position:absolute;left:5px;top:-6px;width:3px;height:5px;background:#fff3c8;border-radius:2px}
 .krt::after{content:"";position:absolute;left:-18px;top:-26px;width:50px;height:50px;border-radius:50%;background:radial-gradient(rgba(255,214,140,.75),rgba(255,170,80,.2) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 2.4s ease-in-out infinite}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-4px)}}
+/* real light from windows and doors */
+.L-lit{pointer-events:none}
+.win{position:absolute;display:block;opacity:0;transition:opacity 1.2s;filter:brightness(1.35) saturate(1.1);border-radius:1px;image-rendering:auto;animation:winflick 5s ease-in-out infinite;-webkit-mask-image:radial-gradient(ellipse 75% 80% at 50% 50%,#000 60%,rgba(0,0,0,.75));mask-image:radial-gradient(ellipse 75% 80% at 50% 50%,#000 60%,rgba(0,0,0,.75))}
+@keyframes winflick{0%,100%{filter:brightness(1.35) saturate(1.1)}48%{filter:brightness(1.45) saturate(1.1)}52%{filter:brightness(1.2) saturate(1.1)}}
+.halo{position:absolute;display:block;opacity:0;transition:opacity 1.2s;border-radius:50%;background:radial-gradient(rgba(255,190,110,.42),rgba(255,160,70,.12) 45%,transparent 70%);mix-blend-mode:screen}
+.spill{position:absolute;display:block;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(255,190,110,.42),transparent 75%);mix-blend-mode:screen}
+.bulb{position:absolute;display:block;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ffe6a8;opacity:0;transition:opacity 1.2s;box-shadow:0 0 6px 3px rgba(255,200,110,.8);animation:flick 2.6s ease-in-out infinite}
+.t-night .win,.t-night .halo,.t-night .spill,.t-night .bulb{opacity:1}
+.win.room,.win.stall{-webkit-mask-image:linear-gradient(#000 25%,rgba(0,0,0,.35) 100%),radial-gradient(ellipse 70% 90% at 50% 30%,#000 50%,transparent 100%);mask-image:linear-gradient(#000 25%,rgba(0,0,0,.35) 100%);mask-composite:intersect}
+.t-night .win.room{opacity:.72}
+.t-gold .win{opacity:.55}.t-gold .halo,.t-gold .spill{opacity:.35}.t-gold .bulb{opacity:.7}
+.t-dawn .win{opacity:.3}.t-dawn .halo,.t-dawn .spill{opacity:.2}.t-dawn .bulb{opacity:.4}
+/* dusk: a low warm sun from the left, cool shade on the right */
+.t-gold .L-grade{background:linear-gradient(100deg,rgba(255,170,80,.26),rgba(255,140,90,.12) 45%,rgba(80,50,140,.26)),linear-gradient(transparent calc(var(--water) - 2px),transparent var(--water))}
+/* rain: streaks, darker sky, puddles that mirror the light */
+.L-wet{pointer-events:none}
+.puddle{position:absolute;display:none;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,rgba(200,220,255,.55),rgba(120,140,190,.35) 55%,rgba(90,100,140,.15) 75%,transparent 78%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);animation:ripplep 2.2s ease-in-out infinite}
+.rain .puddle{display:block}
+.rain.t-night .puddle{background:radial-gradient(ellipse at 50% 40%,rgba(255,200,120,.55),rgba(90,90,160,.5) 50%,rgba(40,40,90,.3) 72%,transparent 78%)}
+@keyframes ripplep{0%,100%{transform:scale(1)}50%{transform:scale(1.04,.96)}}
+.rainfx{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;background:repeating-linear-gradient(104deg,transparent 0 22px,rgba(220,230,255,.32) 22px 23px,transparent 23px 47px),repeating-linear-gradient(98deg,transparent 0 37px,rgba(220,230,255,.22) 37px 38px,transparent 38px 61px);background-size:200px 200px,260px 260px;animation:rainfall .5s linear infinite}
+.rain .rainfx{display:block}
+@keyframes rainfall{from{background-position:0 0,0 0}to{background-position:-40px 200px,-50px 260px}}
+.rain .L-grade{background-color:rgba(60,70,100,.22)}
+.rain.t-night .L-grade{background:linear-gradient(rgba(8,10,40,.74),rgba(8,10,40,.74) calc(var(--water) - 2px),transparent var(--water))}
+.rain .mote,.rain .fly{display:none}
 /* clearer way home from every page */
 #page .back{z-index:3;height:44px;padding:0 16px 0 10px;gap:6px;background:var(--cream);color:var(--ink);font-family:'Mitr',sans-serif;font-size:15px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink),0 3px 0 1.5px var(--ink)}
 #page::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(68px + env(safe-area-inset-top));background:linear-gradient(#FFFBF3 60%,rgba(255,251,243,0));z-index:2;pointer-events:none}
@@ -253,6 +279,7 @@ body.flying .tod{opacity:0;pointer-events:none}
 </nav>
 <div id="page" role="dialog" aria-modal="true"><button class="back" aria-label="กลับหน้าค่าย"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>หน้าค่าย</button>
   <div class="in"><div class="en"></div><h1></h1><p class="sub"></p><div class="body"></div></div></div>
+<div class="rainfx" aria-hidden="true"></div>
 <div id="veil">กำลังจัดค่าย…</div>
 <script src="hub2d.js"></script>
 </body>

@@ -34,7 +34,7 @@ function todo() {
 }
 
 /* ---------- the picture: every piece placed on a 390-wide column (CSS px; art files are 2x) ---------- */
-const W = 390, WATER = 1500, H = 1690;           // WATER = the water line; the reflection hangs below it
+const W = 390, WATER = 1486, H = 1680;           // WATER = the water line; the reflection hangs below it
 const CAMP_TOP = 300;                            // the reflection mirrors CAMP_TOP..WATER
 // [file, x, y, w, h, layer]  — a file starting with "?" is a grey placeholder
 const P = [
@@ -88,20 +88,46 @@ const SPOTS = [
 ];
 // warm lights: windows and lamps (dusk and night) and drawn into the reflection
 const LIGHTS = [[86, 1398, 70], [45, 1150, 40], [117, 1146, 40], [195, 1300, 40], [301, 1170, 34], [116, 430, 60], [279, 690, 50], [62, 700, 40], [58, 590, 36], [308, 150, 28], [195, 860, 44], [326, 1380, 30]];
+// lit openings, in each piece's own 2x pixels [x, y, w, h] — the light comes out of these at dusk and night
+const OPEN = {
+  gym_1: [[104, 150, 244, 96, 'room']], office_1: [[38, 108, 64, 52], [142, 112, 36, 80, 'door']],
+  bunk_1: [[60, 76, 40, 34], [210, 76, 40, 34], [128, 82, 44, 76, 'door']], cafe: [[80, 150, 180, 86, 'room']],
+  trophy_hut: [[40, 100, 160, 76, 'room']], stall_1: [[10, 56, 160, 44, 'stall']], stall_2: [[10, 56, 160, 54, 'stall']], stall_3: [[14, 52, 152, 74, 'stall']],
+};
+const BULBS = [[124, 862], [146, 866], [168, 868], [190, 869], [212, 868], [234, 866], [256, 862]]; // string lights on the gate beam
+// puddles that appear in the rain (on dirt)
+const PUDDLES = [[150, 640, 60, 12], [90, 780, 46, 10], [196, 980, 70, 14], [170, 1120, 56, 11], [214, 1240, 80, 15], [120, 1380, 50, 10]];
 const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine']);
 
 /* ---------- build ---------- */
 const world = $('#world'), sizer = $('#sizer'), sc = $('#scroller');
 const layers = {};
-['sky', 'hill', 'ground', 'camp', 'canopy', 'bank', 'night', 'water', 'grade', 'fx', 'front', 'tags'].forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
+['sky', 'hill', 'ground', 'wet', 'camp', 'canopy', 'bank', 'night', 'water', 'grade', 'lit', 'fx', 'front', 'tags'].forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
 const imgs = {};
 P.forEach(([f, x, y, w, h, L]) => {
   const box = { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' };
   if (f[0] === '?') { const [k, t] = f.slice(1).split('|'); const d = document.createElement('div'); d.className = 'ph ph-' + k; d.textContent = t; Object.assign(d.style, box); layers[L].appendChild(d); return; }
   const i = new Image(); i.src = ART + f + '.webp'; i.alt = ''; i.decoding = 'async'; i.className = 'pc pc-' + f; Object.assign(i.style, box); layers[L === 'water' ? 'bank' : L].appendChild(i); imgs[f] = i; });
 world.style.setProperty('--water', WATER + 'px'); world.style.setProperty('--H', H + 'px');
-// dusk lights on the bank
-LIGHTS.forEach(([x, y, r], i) => { const g = document.createElement('i'); g.className = 'glow'; Object.assign(g.style, { left: x - r + 'px', top: y - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', animationDelay: -i * .7 + 's' }); layers.fx.appendChild(g); });
+// lit windows and doors: a warm fill that keeps the texture (colour-dodge), a halo, and light spilling onto the ground
+function buildWindows() {
+  P.forEach(([f, x, y, w, h]) => { (OPEN[f] || []).forEach(([ox, oy, ow, oh, kind], i) => {
+    const k = w / (imgs[f] && imgs[f].naturalWidth ? imgs[f].naturalWidth : w * 2); // css px per 2x px
+    const X = x + ox * k, Y = y + oy * k, Wd = ow * k, Hd = oh * k;
+    // the lit opening is the piece's own pixels there, warmed and brightened, so frames, bars and things inside still show
+    const img = imgs[f], cv = document.createElement('canvas'); cv.width = ow; cv.height = oh; cv.className = 'win ' + (kind || 'w');
+    const g = cv.getContext('2d'); g.drawImage(img, ox, oy, ow, oh, 0, 0, ow, oh);
+    g.globalCompositeOperation = 'source-atop'; const lg = g.createLinearGradient(0, 0, 0, oh); lg.addColorStop(0, 'rgba(255,214,150,.72)'); lg.addColorStop(1, 'rgba(255,150,70,.62)'); g.fillStyle = lg; g.fillRect(0, 0, ow, oh);
+    g.globalCompositeOperation = 'destination-over'; g.fillStyle = 'rgba(255,176,90,.9)'; g.fillRect(0, 0, ow, oh); // dark gaps glow too
+    Object.assign(cv.style, { left: X + 'px', top: Y + 'px', width: Wd + 'px', height: Hd + 'px', animationDelay: -(i * .9 + x % 7) + 's' }); layers.lit.appendChild(cv);
+    const halo = document.createElement('i'); halo.className = 'halo'; Object.assign(halo.style, { left: X - Wd * .4 + 'px', top: Y - Hd * .5 + 'px', width: Wd * 1.8 + 'px', height: Hd * 2 + 'px' }); layers.lit.appendChild(halo);
+    const spill = document.createElement('i'); spill.className = 'spill'; const by = y + h; Object.assign(spill.style, { left: X - Wd * .25 + 'px', top: by - 4 + 'px', width: Wd * 1.5 + 'px', height: Math.min(60, Wd * .45) + 'px' }); layers.lit.appendChild(spill);
+  }); });
+  BULBS.forEach(([bx, by], i) => { const b = document.createElement('i'); b.className = 'bulb'; Object.assign(b.style, { left: bx + 'px', top: by + 'px', animationDelay: -i * .3 + 's' }); layers.lit.appendChild(b); });
+  PUDDLES.forEach(([px, py, pw, ph]) => { const d = document.createElement('i'); d.className = 'puddle'; Object.assign(d.style, { left: px + 'px', top: py + 'px', width: pw + 'px', height: ph + 'px' }); layers.wet.appendChild(d); });
+}
+// the old round glows stay only for lamps that have no window art
+if (0) LIGHTS.forEach(([x, y, r], i) => { const g = document.createElement('i'); g.className = 'glow'; Object.assign(g.style, { left: x - r + 'px', top: y - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', animationDelay: -i * .7 + 's' }); layers.fx.appendChild(g); });
 // dust in the sun over the camp, fireflies and krathong in the night
 for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.className = 'mote'; Object.assign(d.style, { left: (20 + (i * 53) % 350) + 'px', top: (340 + (i * 97) % 420) + 'px', animationDelay: -(i * .9) + 's', animationDuration: 6 + i % 4 + 's' }); layers.fx.appendChild(d); }
 for (let i = 0; i < 10; i++) { const d = document.createElement('i'); d.className = 'fly'; Object.assign(d.style, { left: (10 + (i * 61) % 370) + 'px', top: (WATER + 30 + (i * 131) % 150) + 'px', animationDelay: -(i * .6) + 's' }); layers.fx.appendChild(d); }
@@ -197,7 +223,7 @@ function composeCamp() {
   // moonlight: darken and cool, then the windows come on
   g.globalCompositeOperation = 'multiply'; g.fillStyle = '#4a4f9a'; g.fillRect(0, 0, W, CH);
   g.globalCompositeOperation = 'lighter';
-  LIGHTS.forEach(([x, y, r]) => { if (y < CAMP_TOP || y > WATER + 40) return; const rg = g.createRadialGradient(x, y - CAMP_TOP, 0, x, y - CAMP_TOP, r * .7); rg.addColorStop(0, 'rgba(255,200,120,.55)'); rg.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = rg; g.fillRect(x - r, y - CAMP_TOP - r, r * 2, r * 2); });
+  P.forEach(([f, x, y, w]) => (OPEN[f] || []).forEach(([ox, oy, ow, oh]) => { const i = imgs[f]; const k = w / (i && i.naturalWidth || w * 2); g.fillStyle = 'rgba(255,190,100,.55)'; g.fillRect(x + ox * k, y - CAMP_TOP + oy * k, ow * k, oh * k); }));
   campCanvas = c;
 }
 const RH = NH;
@@ -308,20 +334,21 @@ function hud() {
 })();
 
 /* ---------- time of day: the player's real clock (?h=20 to try another hour) ---------- */
-let FORCE = null;
+let FORCE = null, RAIN = null, FORCE_NAME = null;
+function rainy() { if (RAIN != null) return RAIN; const q = new URLSearchParams(location.search); if (q.has('rain')) return q.get('rain') === '1'; if (!G) return false; const wk = ((gw() - 1) % 52) + 1; if (wk < 20 || wk > 42) return false; let h = (G.seed || 1) * 7 + gw(); h = Math.imul(h ^ h >>> 15, 2246822507) >>> 0; return (h % 100) < 40; }
 function phase() { if (FORCE) return FORCE; const q = new URLSearchParams(location.search); const d = new Date(); const h = q.has('h') ? +q.get('h') : d.getHours() + d.getMinutes() / 60;
   return h >= 5.5 && h < 7 ? 'dawn' : h >= 7 && h < 16.5 ? 'day' : h >= 16.5 && h < 18.5 ? 'gold' : 'night'; }
-function applyTime() { document.body.classList.remove('t-dawn', 't-day', 't-gold', 't-night'); document.body.classList.add('t-' + phase()); }
+function applyTime() { document.body.classList.remove('t-dawn', 't-day', 't-gold', 't-night'); document.body.classList.add('t-' + phase()); document.body.classList.toggle('rain', !!rainy()); }
 applyTime(); setInterval(applyTime, 60000);
-{ const order = [null, 'dawn', 'day', 'gold', 'night'], NAME = { null: 'เวลาจริง', dawn: 'เช้ามืด', day: 'กลางวัน', gold: 'เย็น', night: 'กลางคืน' };
-  const b = document.getElementById('tod'); if (b) { const show = () => { b.querySelector('span').textContent = NAME[FORCE] + (FORCE ? '' : ' · ' + NAME[phase()]); };
-    b.onclick = () => { FORCE = order[(order.indexOf(FORCE) + 1) % order.length]; applyTime(); show(); composeCamp && imgs.gym_1 && composeCamp(); }; show(); } }
+{ const order = [null, 'dawn', 'day', 'gold', 'night', 'night+rain', 'day+rain'], NAME = { null: 'เวลาจริง', dawn: 'เช้ามืด', day: 'กลางวัน', gold: 'เย็น', night: 'กลางคืน', 'night+rain': 'คืนฝนตก', 'day+rain': 'ฝนตก' };
+  const b = document.getElementById('tod'); if (b) { const show = () => { b.querySelector('span').textContent = FORCE_NAME ? NAME[FORCE_NAME] : 'เวลาจริง · ' + NAME[phase()] + (rainy() ? ' · ฝน' : ''); };
+    let ix = 0; b.onclick = () => { ix = (ix + 1) % order.length; const o = order[ix]; FORCE = o ? o.split('+')[0] : null; RAIN = o && o.includes('rain') ? true : (o ? false : null); FORCE_NAME = o; applyTime(); show(); composeCamp && imgs.gym_1 && composeCamp(); }; show(); } }
 
 /* ---------- go ---------- */
 fit(); drawStars();
 readSave().then(() => {
-  buildSpots(); buildLife(); hud();
-  Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { composeCamp(); drawRefl(0); });
+  buildSpots(); buildLife(); hud(); applyTime();
+  Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
   const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 186;
   sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);
 });
