@@ -4160,3 +4160,4 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .fp-qh{display:grid;gap:10px;min-width:0}
 .qh-pre{left:6px;right:6px;transform:none;width:fit-content;max-width:calc(100% - 12px);margin:0 auto}
 .fp-qh .qh-col{align-content:stretch}
+.modal:has(.fp-qh){background:var(--bg)}
