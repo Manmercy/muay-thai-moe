@@ -3,7 +3,8 @@
    Story Mode events are switched off here (pendingEvents in ui.js lets only e.casual through); this file adds the few scenes Casual needs. */
 const CASUAL_IDS=["kati","mali","rin","ploy","fah","pailin","prod_B"];
 /* v1.91.366 (Man): every fighter trains at her own camp — some poor, some rich. In a one-year run the camp only sets the start:
-   cash, debt and one small edge. You (and Kru Daeng, who travels with you) sign with that camp for the year. */
+   cash, debt and one small edge. v1.91.412 (Man): she signs a one-year contract with Red Line Gym, run by your friend Chomphu, who pulls you in as manager; her home camp is where she comes from and what she fights for. */
+const QGYM="Red Line Gym";
 const QP_CAMP={kati:{n:"Sirichai Camp",at:"Chiang Mai",w:0,cash:40000,debt:30000,edge:"Composure +1.5",fx:f=>{f.a.comp+=1.5;}},
  mali:{n:"Don Sak Seaside Camp",at:"Surat Thani",w:0,cash:35000,debt:0,edge:"Stamina +1.5",fx:f=>{f.a.stamina+=1.5;}},
  fah:{n:"Ping Riverside Shophouse Camp",at:"Chiang Mai",w:1,cash:70000,debt:0,edge:"Power +1",fx:f=>{f.a.power+=1;}},
@@ -42,11 +43,11 @@ function casualSetup(G,pick){try{window.MTM_STATS&&MTM_STATS.track("quick_start"
   return G;}
 
 /* ---- scenes ---- */
-const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has written the goal in her notebook: one new manager, one year, one belt… Pleased to work with you.",kati:"This year I'll show Grandpa this camp isn't dead. I'm in your hands, Manager!",
- mali:"Mali's from Chaiya — this seaside camp isn't far from home~ This year I want prize money for Grandma's treatment. One belt, please!",
+const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has written the goal in her notebook: one new manager, one year, one belt… Pleased to work with you.",kati:"Grandpa's Sirichai camp isn't dead. I'm training outside this year to prove it. Please look after me, manager!",
+ mali:"I'm from a beach camp in Chaiya. This is the farthest north I've ever been~ This year I want prize money for Grandma's treatment. Just one belt, please!",
  rin:"I put our chance of the title this year at 31%… not high. But with your help, Manager, that number should move.",
- ploy:"This camp is the school gym where my father teaches PE. He's timed me since I was small. This year I want him to stop the stopwatch on a win, just once.",
- fah:"The camp's a shophouse next to Grandma's place. A bit small… but that's fine! This year Fah will make all of Chiang Mai know this camp!"};
+ ploy:"I grew up in the school gym where Dad teaches PE. He's timed me since I was little. This year he says he'll drive up for every fight. I want him to stop the clock on a win, just once.",
+ fah:"My camp is a shophouse next to Grandma's. A bit small… but that's fine! This year all of Chiang Mai will know our camp's name!"};
 const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I've started closing them unread.",prod_B:"Halfway. Baiyok has counted the punches trained: twelve thousand three hundred and ten.",kati:"Halfway there! My legs can still take it, and my heart can take even more!",
  mali:"Half a year already~ Mali has sent every baht from her fights to Grandma.",
  rin:"We're two weeks behind plan… but my 31% has gone up. Let's call it even.",
@@ -60,20 +61,29 @@ const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank yo
 const CAS_LOSE={pailin:"Not this year. But now I know how different it is to train with someone standing beside me.",prod_B:"The result missed the target. Baiyok will use this year's data to start again… and next year she still wants you here, Manager.",kati:"This wasn't our year, but I'm not quitting. Next year we go again!",
  mali:"Such a shame~ But Mali had so much fun this year. Thank you, Manager.",
  rin:"I have a full year of data now. If there's a next year, I know exactly what to fix.",
- ploy:"A loss is a loss. …But I don't regret coming to this camp.",
+ ploy:"A loss is a loss… but I don't regret training here.",
  fah:"Fah's not crying! …Just dust in her eye. Next year Fah gets it back!"};
 const casPick=G=>G.casual.pick,casName=(G,id)=>(G.F[id]||{}).name||"";
-const qcKey=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";};
+const qcHome=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";};
+/* v1.91.412 (Man): she trains at Chomphu's Red Line Gym; the room gets nicer at 5 and 12 upgrades (painted art for now, pixel room later) */
+const qGymLv=G=>{const t=typeof qfTotal==="function"?qfTotal(G):0;return t>=12?3:t>=5?2:1;};
+const qcKey=G=>"qgym"+qGymLv(G);
+if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"bg_qgym_1.webp",qgym2:"bg_qgym_2.webp",qgym3:"bg_qgym_3.webp"});
 function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`);return [
- {n:"nar",bg:qcKey(G),t:p==="kati"?`Quick Mode · Sirichai Camp, left in Grandpa Chai's care. This year it has just one fighter: ${casName(G,p)}`:`Quick Mode · You and Kru Daeng take a one-year job training a fighter at ${G.casual.camp} ${G.casual.campAt} The fighter you will train is ${casName(G,p)}`},
+ {n:"nar",bg:qcKey(G),t:`Quick Mode · A phone call at 1 a.m. Chomphu, an old school friend, just opened a small Muay Thai gym called ${QGYM} in Chiang Mai.`},
+ {n:"coach",f:"happy",t:`The gym's first fighter just signed. One full year. There's no manager yet… you're free, aren't you?`},
+ {n:"coach",t:`${casName(G,p)} is from ${G.casual.camp} ${G.casual.campAt}. Her home camp sent her to us for a year. This year she trains at ${QGYM}, fighting under her own camp's name.`},
  {n:p,f:"happy",l:"train",t:CAS_INTRO[p]},
  {n:"coach",t:"Our job is to train her. Each week, pick one training menu: weapons on the left; body, fight prep and rest on the right. If you don't change it, she keeps the same plan."},
- {n:"coach",t:"The camp books her fights, about one every three weeks — see the next-fight card. And watch the fatigue bar: past seventy, she risks injury."},
+ {n:"coach",t:"The gym books a fight about every three weeks. See the next fight card, and watch the fatigue bar: over seventy risks injury."},
  {n:"coach",t:`Four checkpoints sit at the top of the Train page. Miss one and the job ends there. The last is the provincial title in week 49.${R.length?` Your rivals in the same division: ${R.join(" and ")}`:""}`},
  {n:p,f:"flustered",l:"train",t:"…Then let's start training!"}];}
 function casualMidSteps(G){const p=casPick(G),cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;return [
  {n:"coach",bg:qcKey(G),t:`Half the year gone. ${casName(G,p)} has won ${w} fights and lost ${l} fights. Twenty-odd weeks to the final`},
- {n:p,f:"happy",l:"train",t:CAS_MID[p]}];}
+ {n:p,f:"happy",l:"train",t:CAS_MID[p]},
+ {n:"nar",t:"Chomphu's phone rings mid-session. She takes it in the corner."},
+ {n:"coach",f:"angry",t:"Yes… I know. Keep the guard up. You don't have to tell me every time… I ate. Don't worry."},
+ {n:"coach",f:"happy",t:"Nothing. Just a grumpy old man. Back to training."}];}
 function casualQualSteps(G){const p=casPick(G),inS=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);return [
  {n:"coach",bg:"hall",t:inS?`District results! ${casName(G,p)} is in the last four! Semifinal in week 44. Win one more and she fights for the provincial title!`:"We didn't make the last four in the district round this year… but there are still fights to fight until the year ends."},
  {n:p,f:inS?"happy":"sad",l:"train",t:inS?"Two more fights… just two more!":"It's not over! Every fight left, I'll give it everything!"}];}
@@ -83,9 +93,10 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   if(G.casual&&!G.casual.legacyDone)qLegacyAdd(G,champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth");
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth",title=champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training";
   return {key,title,steps:[
-   {n:"nar",bg:qcKey(G),t:`${casName(G,p)} and ${G.casual.camp||"Sirichai Camp"}: fought ${w+l} fights, won ${w} lost ${l}`},
+   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} fights, won ${w} lost ${l}`},
    {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
-   {n:"coach",t:champ?"One year, one belt. Grandpa Chai must be smiling wider than he ever did since he opened this camp.":"One year wasn't enough, and that's nothing to be ashamed of. A camp is measured by never quitting."},
+   {n:"coach",t:champ?"A one-year contract and a belt. No new gym gets that lucky.":"One year wasn't enough. No shame in that. Muay Thai is measured by who keeps training."},
+   {n:"coach",f:"happy",t:"The contract's up… but someone else is waiting to sign next year. Still free, manager?"},
    ...(G.casual&&G.casual.legacyDone?[{n:"nar",t:`This year's memory: ${ATTR_LABEL[G.casual.legacyDone.top]||""} +${G.casual.legacyDone.g} carries into your next run`}]:[]),
    {n:"nar",t:"— End of Quick Mode · Try another fighter, or play Story Mode for the full story —"}]};}
 if(typeof EVENTS!=="undefined"){EVENTS.push(
@@ -172,7 +183,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
    intensity under her, Kru Daeng's one-line tip, the next fight, and the year's checkpoints. Camp systems are hidden. ---- */
 if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qc_mali:"bg_qc_mali.webp",qc_fah:"bg_qc_fah.webp",qc_ploy:"bg_qc_ploy.webp",qc_rin:"bg_qc_rin.webp",qc_baiyok:"bg_qc_baiyok.webp"});
 const QC_BG={kati:"camp",mali:"qc_mali",fah:"qc_fah",ploy:"qc_ploy",rin:"qc_rin",prod_B:"qc_baiyok",pailin:"vector_lab"};
-const qcBg=G=>{const k=QC_BG[casPick(G)];return k==="camp"&&typeof gymBg==="function"?gymBg():BGIMG[k]||BGIMG.camp;};
+const qcBg=G=>BGIMG[qcKey(G)]||BGIMG.camp;
 const QH_L=[["punch","Punch","👊"],["kick","Kick","🦶"],["knee","Knee-Clinch","🦵"],["elbow","Elbow-Inside","🦾"]];
 const QH_R=[["defense","Defense-Counter","🛡"],["cond","Conditioning","🏃"],["prep","Fight prep","📋"],["rest","Recovery","💤"]];
 const QH_SHOW=[["punch","Punch"],["kick","Kick"],["knee","Knee"],["elbow","Elbow"],["guard","Guard"],["stamina","Stamina"]];
@@ -207,7 +218,7 @@ const qfMaxTotal=QF.reduce((a,[,,L])=>a+L.reduce((b,r)=>b+r[1].length,0),0);
 const qfCanBuy=G=>QF.some(([,,L])=>L.some(([k,c])=>(G.fac[k]||0)<c.length&&G.cash>=c[G.fac[k]||0]));
 function qfacHTML(){const t=qfTotal(G),gl=t>=12?3:t>=5?2:1,nx=gl===1?5:gl===2?12:null;
   const row=([k,c,d])=>{const lv=G.fac[k]||0,full=lv>=c.length,cost=c[lv];return `<div class="qf-r"><div><b>${FACILITIES[k].name}</b><span class="qf-pips">${c.map((_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><small>${esc(d)}</small></div>${full?`<span class="pill green">Maxed</span>`:`<button class="btn sm ${G.cash>=cost?"primary":""}" data-act="qbuy" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`}</div>`;};
-  return `<h2>Camp upgrades</h2><div class="qf-gym" style="background-image:linear-gradient(180deg,rgba(20,16,32,0) 40%,rgba(20,16,32,.92)),url(${ASSET}gym${gl}.webp)"><b>Gym Lv.${gl}</b><small>${nx?`${nx-t} more upgrades and the gym gets a makeover`:"The gym is fully built"} · upgraded ${t}/${qfMaxTotal}</small></div>
+  return `<h2>Camp upgrades</h2><div class="qf-gym" style="background-image:linear-gradient(180deg,rgba(20,16,32,0) 40%,rgba(20,16,32,.92)),url(${ASSET}bg_qgym_${gl}.webp)"><b>Gym Lv.${gl}</b><small>${nx?`${nx-t} more upgrades and the gym gets a makeover`:"The gym is fully built"} · upgraded ${t}/${qfMaxTotal}</small></div>
    <p class="meta">Cash <b class="goldt">${fmt(G.cash)}</b> · from fight and qualifier prize money. One run can't buy everything, so pick the path that suits your fighter.</p>
    ${QF.map(([id,nm,L])=>`<div class="qf-g"><h3>${nm}</h3><div class="qf">${L.map(row).join("")}</div></div>`).join("")}
    <div class="mfoot"><button class="btn primary" data-act="closeModal">Done</button></div>`;}
@@ -219,7 +230,7 @@ if(typeof EVENTS!=="undefined")EVENTS.push({id:"qpet",casual:true,pri:57,look:"c
  steps:[{inject:G=>{const p=casPick(G),nm=casName(G,p);return [
   {n:"nar",t:`Monday morning, three strays are sleeping at the camp gate: an orange cat, a mixed-breed dog and a fighting rooster.`},
   {n:p,f:"happy",l:"casual",t:`Manager! Can we keep one? ${nm} will look after it!`},
-  {n:"coach",t:"One is enough. We don't have much rice. You choose."},
+  {n:"coach",t:"One is enough. The gym doesn't have much rice. You choose."},
   {choice:QPET_OPT.map(([k,label,eff])=>({t:`${label} (${eff})`,then:[{inject:G2=>{adoptPet(G2,k,PET_NAMES[k][0]);try{window.MTM_STATS&&MTM_STATS.track("quick_pet",{pet:k,girl:casPick(G2)});}catch(e){}return [{n:p,f:"happy",l:"casual",t:`${PET_NAMES[k][0]}! From now on you're one of us.`},{n:"nar",t:`🐾 ${PET_NAMES[k][0]} lives at the camp now. Play with them from the pet button.`}];}}]}))}];}}]});
 function qintroHTML(){const nm=esc(qpName(casPick(G)));
   return `<div class="qin"><h2>How Quick Mode works</h2><p class="meta">Train ${nm} for one full year and win the provincial title. A run takes about an hour.</p>
@@ -245,7 +256,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    </div>
    <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    ${qLifeHTML(f)}
-   <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(qhTip(G,f))}</p></div>
+   <div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>${coachNm()}</b> ${esc(qhTip(G,f))}</p></div>
    ${typeof qqCardHTML==="function"?qqCardHTML(G):""}
    <div class="qh-fight">${nb?`<span>Next fight · Week ${nb.week}${nb.week===G.week?" (this week!)":` (back in ${nb.week-G.week} wk)`}</span><b>vs ${esc((G.F[nb.b]||{}).name||"?")}${nb.tierName||TIER_NAME_Q(nb.tier)?` · ${esc(nb.tierName||TIER_NAME_Q(nb.tier))}`:""}</b>`+`<button class="btn sm qh-plan" data-act="fplan" data-id="${nb.id}">Fight plan: ${esc((PLANS[nb.plan||"balanced"]||PLANS.balanced).name)} ▸</button>`:f.injury?`<span>Injured</span><b>The camp has pulled her out of her fights</b>`:`<span>Next fight</span><b>The camp is finding her an opponent</b>`}</div>
    <div class="qh-stats">${stats}</div>

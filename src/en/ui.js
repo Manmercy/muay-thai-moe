@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.411";
+const VERSION="1.91.412";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -31,7 +31,10 @@ const SURPRISE=/^(…)?\s*(Who|Huh|What[!?]|Eh|Wait|Whoa|Eek|Really\?|ใคร�
 const moodFor=(mood,look,text)=>{if(look==="thai"||look==="xmas")return mood;if(mood==="surprised")return look==="casual"?"flustered":"surprised";
   if(look!=="casual"&&mood==="flustered")return SURPRISE.test(text||"")?"surprised":"shy";return mood;};
 const FMOOD=m=>m==="surprised"?"flustered":m==="pout"?"sad":["happy","sad","angry"].includes(m)?m:"happy";
-const stand=(id,look,mood)=>{if(id==="coach"&&typeof xmasOn==="function"&&xmasOn())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
+/* v1.91.412 (Man): in Quick Mode the coach is Chomphu, a friend who pulls you in as manager (Kru Daeng's daughter, never said outright). Story Mode keeps Kru Daeng. */
+const QCOACH_NAME="Chomphu",qCoachOn=()=>typeof casualOn==="function"&&typeof G!=="undefined"&&casualOn(G),coachNm=()=>qCoachOn()?QCOACH_NAME:"Coach Daeng";
+const qCoachArt=mood=>"qcoach"+(["happy","flustered","playful"].includes(mood)?"_happy":["angry","sad","pout","serious"].includes(mood)?"_angry":mood==="surprised"?"_surprised":"");
+const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof xmasOn==="function"&&xmasOn())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
   if(id==="coach")return `${ASSET}coach.png`;
   // v1.81: Loy Krathong Thai dress — happy + flustered art only; gold-tier players can dress the girls in it off-stage
   /* v1.91.97 (Man): the Thai dress is for the Loy Krathong event only — no more swapping casual for it in other scenes */
@@ -54,7 +57,7 @@ const stand=(id,look,mood)=>{if(id==="coach"&&typeof xmasOn==="function"&&xmasOn
 const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
-const faceSrc=(id,mood,look)=>(id==="coach"&&typeof xmasOn==="function"&&xmasOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
+const faceSrc=(id,mood,look)=>id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof xmasOn==="function"&&xmasOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
 const BGIMG={boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
@@ -689,7 +692,7 @@ function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
     :r>=.6?"Take it, an easy win"
     :r>=.4?(sc?"Take it, if you counter-train first":"Take it, but watch the tape first and train the counter")
     :G.cash<8000?"Likely a loss, but the purse helps with money. If you take it, don't count on winning":"Too early, unless you want to gamble for a big purse";
-  return `<h2>What Coach Daeng says</h2><div class="meta">${esc(me.name)} vs ${esc(op.name)} · <b class="${v.c}t vchip">${v.t}</b> · <span class="pill sm isrc lv${CI.tier}">${CI.src}</span></div>
+  return `<h2>${coachNm()}'s read</h2><div class="meta">${esc(me.name)} vs ${esc(op.name)} · <b class="${v.c}t vchip">${v.t}</b> · <span class="pill sm isrc lv${CI.tier}">${CI.src}</span></div>
    <ul class="fp-list">${L.map(t=>`<li>${t}</li>`).join("")}</ul><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${go}</b></span></div>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">Got it</button></div>`;}
 function verdictOf(rate){return rate>=.6?{c:"green",t:"Weaker",say:"Easy win, but a small purse"}:rate>=.4?{c:"gold",t:"Even",say:"Interesting. Preparation decides it"}:{c:"red",t:"Stronger",say:"Risky, but a big purse and lots of EXP"};}
@@ -764,7 +767,7 @@ function fpTrainHub(f,free){const cur=f.plan.preset,lk=!free&&trLocked(f),dsc=k=
      <div class="qh-pre ${lk?"ok":""}"><b>${isAway(G,f.id)?"Away":f.injury?`Recovering · ${f.injury} weeks`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${lk?" ✓":""}</b>${f.injury?"":`<small>${dsc(cur)}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div></div>
    <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
-   ${free?"":(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
+   ${free?"":(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>${coachNm()}</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
 function presetPicker(f){return `<div class="tgrid">${Object.entries(PRESETS).map(([k,p])=>`<button data-act="preset" data-f="${f.id}" data-v="${k}" ${trLocked(f)?"disabled":""} aria-pressed="${f.plan.preset===k}" title="${p.desc}">${p.name}</button>`).join("")}</div>
   <div class="tgrid three" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`;}
 const AX_PRESET={"Punch":"punch","Kick":"kick","Knee-Elbow":"knee","Defense":"defense","Body":"cond","Mind":"defense"};
@@ -833,11 +836,11 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
   return `<h2>Training ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">Tap when the needle is in the gold zone, ${D.need} times. The closer to the beat, the bigger the training bonus.</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
-  if(A.two)return `<h2>Coach Daeng's advice · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
+  if(A.two)return `<h2>${coachNm()}'s advice · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
    <div class="kv-row"><span>Now</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>${twoRoads(f,A.two)}
    ${planTip(f)}<p class="meta">${masteryLine(f)} · Coach only advises, you decide</p>
    <div class="mfoot roadbtns"><span class="meta">Set the program yourself with the "Training program" button</span><button class="btn primary" data-act="closeModal">Close</button></div>`;
-  return `<h2>Coach Daeng's advice · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
+  return `<h2>${coachNm()}'s advice · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
    <div class="kv-row"><span>Now</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>
    <div class="kv-row"><span>Coach suggests</span><b class="goldt">${planName(A.p,A.i)}</b></div>
    ${planTip(f)}<p class="meta">${same?"It's already set the way Coach would":"Coach only advises, you decide"}</p>
@@ -900,7 +903,7 @@ function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R)
     const fl=bs.map(b=>{const op=G.F[b.b],c=coachPick(b);return `<span class="cqf">🥊 ${esc(op?op.name.split(" ")[0]:"")} wk ${b.week} · ${esc(PLANS[c.pl].name)}${scouted(b.b)?"":`<em> · no tape yet</em>`}</span>`;}).join("");
     const det=[t?esc(t.two?"No fight soon, so Kru starts by patching her weak spot.":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`Kru has watched the tape · this plan has the edge`:`Haven't scouted ${esc(op?op.name:"")} yet, so Balanced for now <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>Watch tape ${cost?` ฿${cost.toLocaleString()}`:""}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
     return `<details class="cqrow"><summary><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(f.name)}</b><span class="cqr">${prog}${fl}</span><i>›</i></summary>${det}</details>`;}).join("");
-  return `<div class="wnew cq"><div class="cqh"><img src="${faceSrc("coach")}" alt=""><div><h2>Kru Daeng's plan this week</h2><p class="lead">${lead}</p></div></div>
+  return `<div class="wnew cq"><div class="cqh"><img src="${faceSrc("coach")}" alt=""><div><h2>This week's plan from ${coachNm()}</h2><p class="lead">${lead}</p></div></div>
    <div class="cqlist">${rows}</div>
    <p class="meta wnhint">Tap a name for the reason · to change one fighter, tap her card</p></div>
    ${coachAllOn(G)?"":`<p class="meta wnhint">🔒 The confirm-all button opens once the camp has 5 fighters and Kru Daeng is Lv.3 (now ${roster(G).length} fighters · Lv.${G.fac.daeng||1})</p>`}
@@ -1082,7 +1085,7 @@ function cardArtPanel(id){const A=cardArtOf(id);if(!A)return "";const o=(G.cards
     ${A.f2?(open2?`<button class="cdartimg s2" data-act="cardart2" data-v="${id}" aria-label="View secret art"><img src="${ASSET}${cardArtFile(A.f2)}" alt="" loading="lazy"><span>✦ Secret art</span></button>`:`<div class="cdartimg lock"><b>🔒</b><span>Secret art · ${art2Hint(id,o)}</span></div>`):""}</div>
     <button class="btn sm ${w?"gold":""}" data-act="cardface" data-v="${id}">Card face: ${lab} ⟳</button></div>`;}
 /* v1.91.249: Kru Daeng has cards too but is not a fighter */
-const cardWho=c=>c==="coach"?"Coach Daeng":c==="tani"?"Nang Tani":G.F[c]?G.F[c].name:"";
+const cardWho=c=>c==="coach"?coachNm():c==="tani"?"Nang Tani":G.F[c]?G.F[c].name:"";
 function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{})[id],R=CARD_R[C.r],who=cardWho(C.c),src=C.lg?"the Loy Krathong gacha (festival only)":C.xg?"Christmas box (festival only)":C.g?"the card gacha":`${C.hint||"keep following the story"}`;
   if(!o)return `<h2>Not collected yet</h2><div class="cdet" style="--rc:#77747d"><div class="ccard big lock" data-rarity="${C.r}">${cardArtHTML(C,true)}<span class="tstar">${"★".repeat(R.s)}</span><b>???</b><small>${C.r}</small></div>
     <div class="cdinfo"><div class="cdtop"><span class="pill">${C.r} ${"★".repeat(R.s)}</span><span class="meta">${esc(who)}</span></div><p class="meta"><b>How to get:</b> ${esc(src)}</p></div></div>
@@ -1508,7 +1511,7 @@ function souvHTML(id){const S=G.souv||{},L=SOUV_IDS.filter(k=>S[k]>0);if(!L.leng
 function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const pct=x=>Math.round(x*100);const v=verdictOf(A.bestRate);const sc=scouted(op.id);const P=personaOf(op);
   return `<h2>Fight info</h2><div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styleOf(me.a)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styleOf(op.a)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}
    ${P?`<p class="quote">“${esc(P.line)}” <span class="meta">— ${esc(P.tag)}</span></p>`:""}${h2hText(op)?`<p class="meta goldt">${h2hText(op)}</p>`:""}
-   ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>Coach Daeng <small class="pill sm isrc lv ${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
+   ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()} <small class="pill sm isrc lv${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
    ${sc?`<div class="planbars">${Object.entries(A.rates).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="bar"><span>${PLANS[k].name}</span><i style="--v:${pct(x)}%;--bc:${k===A.best?"var(--gold)":"var(--blue)"}"></i><b class="num">${pct(x)}%</b></div>`).join("")}</div>`:`<p class="meta">Scout the tape to see the favorable plan</p>`}
    <p class="meta">Week ${o.week} · ${(o.tierName||TIER[o.tier].name)} · purse ${fmt(o.lose)} · win bonus ${fmt(o.win-o.lose)}</p>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
@@ -2006,7 +2009,7 @@ function sceneVid(name,next){if(typeof document==="undefined"||navigator.webdriv
   v.addEventListener("ended",end);v.addEventListener("error",end);el.querySelector(".svid-skip").addEventListener("click",e=>{e.stopPropagation();end();});
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end);});
   return true;}
-function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?{name:c.tel?"Coach Daeng (on the phone)":"Coach Daeng",color:"#d98a4a"}:c.n==="npc"?{name:c.who||"",color:"#8fbf6a"}:(SPK[c.n]||{name:""});
+function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoachOn()?{name:QCOACH_NAME,color:"#2fb7a8"}:{name:c.tel?"Coach Daeng (on the phone)":"Coach Daeng",color:"#d98a4a"}):c.n==="npc"?{name:c.who||"",color:"#8fbf6a"}:(SPK[c.n]||{name:""});
   const who=c.n==="me"?esc(G.player.name):c.n==="nar"?"":esc(sp.name||"");
   const spk=c.n||S.lastN;if(c.n)S.lastN=c.n;
   const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():BGIMG[S.bg];

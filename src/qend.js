@@ -167,8 +167,8 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   const title=(champ?"แชมป์จังหวัดในปีเดียว!":miss?`พลาดเป้าหมาย: ${miss.t}`:fin?"รองแชมป์จังหวัด":semi?"ไปถึงรอบรองชิง":"ปีแรกของการปั้น")+` · เกรด ${g}`;
   const E=(QEND[p]||QEND.kati)[champ?"champion":miss?"missed":fin?"final":"lose"]||[];
   return {key,title,grade:g,steps:[
-   {n:"nar",bg:qcKey(G),t:`หนึ่งปีของ${casName(G,p)}กับ${G.casual.camp||"ค่ายศิริชัย"}: ขึ้นชก ${w+l} ไฟต์ ชนะ ${w} แพ้ ${l}`},
-   ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcKey(G)}:s),
+   {n:"nar",bg:qcKey(G),t:`หนึ่งปีของ${casName(G,p)}ที่${QGYM}: ขึ้นชก ${w+l} ไฟต์ ชนะ ${w} แพ้ ${l}`},
+   ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcHome(G)}:s),
    ...(typeof qHeartSteps==="function"?qHeartSteps(G,champ||fin):[]), /* v1.91.400: her heart epilogue when the bond is high enough */
    {n:"nar",t:`ผลการปั้น: เกรด ${g} · ${"★".repeat(H.rec.st)}${"☆".repeat(3-H.rec.st)} · บันทึกไว้ในหอเกียรติยศ Quick Mode แล้ว${H.fresh.length?` · ได้ตำแหน่งใหม่: ${H.fresh.map(id=>QTITLES.find(x=>x.id===id).t).join(", ")}`:""}`},
    {n:"nar",t:`${casName(G,p)}เป็นพี่เลี้ยงให้นักมวยรอบหน้าได้แล้ว (เลือกได้ก่อนเริ่มรอบใหม่)`},
@@ -303,7 +303,9 @@ function qAll7Steps(){return [
  {n:"fah",f:"flustered",l:"casual",t:"ไม่ได้มาเพราะคิดถึงใครหรอกนะ! ยายบอกให้มาเฉย ๆ!"},
  {n:"pailin",f:"happy",l:"fight",t:"ปีที่แล้วเราอยู่คนละค่าย คนละฝั่งเวที ปีนี้ขอยืนฝั่งเดียวกันสักคืน"},
  {n:"prod_B",f:"happy",l:"fight",t:"บันทึกค่ะ: แชมป์เจ็ดคน ผู้จัดการหนึ่งคน …ผู้จัดการคนเดียวกันทุกปีค่ะ"},
- {n:"coach",t:"ไม่ต้องมองฉัน ฉันแค่ตามผู้จัดการไปทุกค่าย …แต่ก็คุ้มทุกค่ายนั่นแหละ"},
+ {n:"coach",f:"surprised",t:"…ทำไมคนนั้นมายืนอยู่ตรงนี้ได้"},
+ {n:"nar",t:"ครูแดงพยักหน้าให้ชมพู่ครั้งเดียว ชมพู่กอดอกตอบ ท่าเดียวกันไม่ผิดเพี้ยน"},
+ {n:"coach",f:"happy",t:"อย่าถาม ไม่ต้องรู้ …ยิมเล็ก ๆ ของฉันส่งแชมป์ได้ครบเจ็ดคนแล้ว คุ้มทุกปีนั่นแหละ"},
  {n:"nar",t:"คืนนั้นเจ็ดคนขึ้นเวทีพร้อมกัน ไม่ได้มาชก แต่มาไหว้ครูด้วยกัน ใต้แสงไฟงานวัดที่ไม่มีใครอยากให้ดับ"}];}
 if(typeof ACT!=="undefined"){const _go=ACT.casualgo;Object.assign(ACT,{
  casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(quLocked(pick)){toast(QU_RULE[pick].hint);return;}

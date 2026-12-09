@@ -167,8 +167,8 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · grade ${g}`;
   const E=(QEND[p]||QEND.kati)[champ?"champion":miss?"missed":fin?"final":"lose"]||[];
   return {key,title,grade:g,steps:[
-   {n:"nar",bg:qcKey(G),t:`${casName(G,p)} and ${G.casual.camp||"Sirichai Camp"}: fought ${w+l} fights, won ${w} lost ${l}`},
-   ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcKey(G)}:s),
+   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} fights, won ${w} lost ${l}`},
+   ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcHome(G)}:s),
    ...(typeof qHeartSteps==="function"?qHeartSteps(G,champ||fin):[]), /* v1.91.400: her heart epilogue when the bond is high enough */
    {n:"nar",t:`Result: grade ${g} · ${"★".repeat(H.rec.st)}${"☆".repeat(3-H.rec.st)} · Saved in the Quick Mode Hall of Fame ${H.fresh.length?` · New title: ${H.fresh.map(id=>QTITLES.find(x=>x.id===id).t).join(", ")}`:""}`},
    {n:"nar",t:`${casName(G,p)} can now mentor your next fighter (choose before a new run)`},
@@ -303,7 +303,9 @@ function qAll7Steps(){return [
  {n:"fah",f:"flustered",l:"casual",t:"I didn't come because I missed anyone! Grandma told me to come, that's all!"},
  {n:"pailin",f:"happy",l:"fight",t:"Last year we were in different camps, on opposite sides of the ring. Tonight, let's stand on the same side."},
  {n:"prod_B",f:"happy",l:"fight",t:"Logged: seven champions, one manager… the same manager every year."},
- {n:"coach",t:"Don't look at me. I just follow the manager to every camp… though every camp was worth it."},
+ {n:"coach",f:"surprised",t:"…What is he doing here?"},
+ {n:"nar",t:"Kru Daeng gives Chomphu a single nod. She crosses her arms back at him, the exact same pose."},
+ {n:"coach",f:"happy",t:"Don't ask. You don't need to know… My little gym has sent out all seven champions. Worth every year."},
  {n:"nar",t:"That night all seven climbed into the ring together. Not to fight — to pay respect to their teachers together, under temple-fair lights nobody wanted switched off."}];}
 if(typeof ACT!=="undefined"){const _go=ACT.casualgo;Object.assign(ACT,{
  casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(quLocked(pick)){toast(QU_RULE[pick].hint);return;}
