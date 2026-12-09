@@ -46,10 +46,12 @@ const TREES = { // the tree kit: trunk + canopy (sizes and offsets from Codex's 
   frangi: { t: 'tree4_trunk', c: 'tree4_canopy', tw: 50, th: 70, cw: 110, ch: 80, cx: -33, cy: -39 },
   palm: { t: 'palm_trunk', c: 'palm_crown', tw: 30, th: 150, cw: 110, ch: 70, cx: -28, cy: -43 },
 };
-let RINGROPES = null, RINGBUSY = false, SPK = {};
+let HERO_HI = null, RINGROPES = null, RINGBUSY = false, SPK = {};
 let P = [], SPOTS = [], LAMPS = [], OPEN_AT = [], LAMPS_X = [];
 const CARS = { songthaew: 'รถสองแถว', minibus: 'รถตู้', tourbus: 'รถบัสค่าย', limo: 'ลีมูซีน', goldvan: 'รถตู้สีทอง', rotdaeng: 'รถแดงเชียงใหม่', pinkvan: 'รถตู้ชมพูพาสเทล', bluevan: 'รถตู้น้ำเงินทะเล', tuktuk: 'รถตุ๊กตุ๊กส้ม', yellowthaew: 'รถสองแถวเหลือง', citycar: 'รถเก๋ง E20', pickup: 'กระบะแคปดีเซล', vipvan: 'รถตู้ดีเซลวีไอพี', evsuv: 'รถยนต์ไฟฟ้า SUV', evvan: 'รถตู้ไฟฟ้า' };
-function carOf() { const qc = new URLSearchParams(location.search).get('car'); if (qc) return qc === 'none' ? '' : qc; const d = (G.decor || {}).vehicle; if (d && d !== 'none' && CARS[d]) return d; const v = (G.fac || {}).van || 0; return v >= 2 ? 'minibus' : v >= 1 ? 'songthaew' : ''; }
+const FULL = new URLSearchParams(location.search).get('full') !== '0';
+const FULL_FAC = { gym: 3, ring: 1, dorm: 2, van: 1, recovery: 1, kitchen: 1, sauna: 1, clinic: 1, video: 1, classroom: 1, shop: 1, shrine: 1, brand: 1, hill: 1, lights: 1 };
+function carOf() { const qc = new URLSearchParams(location.search).get('car'); if (qc) return qc === 'none' ? '' : qc; const d = (G.decor || {}).vehicle; if (d && d !== 'none' && CARS[d]) return d; if (FULL) return 'songthaew'; const v = (G.fac || {}).van || 0; return v >= 2 ? 'minibus' : v >= 1 ? 'songthaew' : ''; }
 // where the camp grows: [facility, x, ground y, width]  — a staked-out plot until it is built
 // [facility, x, ground y, w, h] — Codex round-4 buildings (fac_<k>_1), level 1
 const PLOTS = [['recovery', 150, 912, 95, 58], ['kitchen', 250, 912, 95, 53], ['sauna', 88, 912, 60, 65], ['clinic', 56, 1372, 95, 64], ['video', 236, 1376, 96, 80],
@@ -57,7 +59,7 @@ const PLOTS = [['recovery', 150, 912, 95, 58], ['kitchen', 250, 912, 95, 53], ['
 const plotArt = k => 'fac_' + (k === 'shrine' ? 'shrine_porkae' : k) + '_1';
 const FX = { sauna: ['เรือนอบสมุนไพร', 'ฟื้นความล้าเพิ่ม'], classroom: ['ลานสอนคอร์ส', 'รับนักเรียนคอร์สได้มากขึ้น'], shop: ['ร้านของที่ระลึก', 'รายได้จากของที่ระลึกทุกสัปดาห์'], shrine: ['ศาลพ่อแก่ประจำค่าย', 'ไหว้ครูทุกเช้า ใจนักมวยนิ่งขึ้น'], brand: ['ป้ายค่าย', 'คนรู้จักค่ายมากขึ้น'], recovery: ['ห้องฟื้นฟู · อ่างน้ำแข็ง', 'ฟื้นความล้า +5/สัปดาห์ ต่อระดับ'], kitchen: ['ครัวโภชนาการ', 'ฟื้นความล้าเพิ่ม · นักมวยอิ่มท้อง'], clinic: ['คลินิกกายภาพ', 'หายเจ็บเร็วขึ้น'], video: ['ห้องดูเทปวิเคราะห์', 'ความพร้อมก่อนไฟต์ดีขึ้น'] };
 function plan() {
-  const lv = campLv(), F = G.fac || {};
+  const F = FULL ? Object.assign({}, G.fac, FULL_FAC) : (G.fac || {}), lv = FULL ? 3 : campLv();
   const gym = ['gym_1', 'gym_2', 'gym_3'][lv - 1], GS = { gym_1: [200, 185], gym_2: [205, 193], gym_3: [230, 235] }[gym];
   const ring = (F.ring || 0) >= 1 ? 'ring_2' : 'ring_1', RS = ring === 'ring_2' ? [122, 142] : [119, 97];
   const bunk = (F.dorm || 0) >= 2 ? 'bunk_2' : 'bunk_1', BS = bunk === 'bunk_2' ? [160, 117] : [150, 114];
@@ -91,8 +93,8 @@ function plan() {
     ['bus_stop', 226, 1150, 120, 107, 'camp'],
     ['lamp_post', 126, 1000, 16, 56, 'camp'], ['lamp_post', 250, 1000, 16, 56, 'camp'], ['lamp_post', 196, 1330, 16, 56, 'camp'],
     ['ground_bank', 0, 1512, 390, 56, 'bank'],
-    ['banana_shrine', 226, 1392, 130, 146, 'bank'],
-    ['cafe', 40, 1386, 170, 163, 'bank'],
+    ['banana_shrine', 226, 1382, 130, 146, 'bank'],
+    ['cafe', 40, 1372, 170, 163, 'bank'],
     ['boat', 70, 1630, 140, 39, 'water'], ['boat', 214, 1716, 120, 33, 'water'],
   ];
   // trees and plants: [kind, x of the trunk's foot, y of the ground]  (the canopy sways, leaves fall)
@@ -100,7 +102,7 @@ function plan() {
   const car = carOf(); P.car = car;
   if (car) { const W0 = { songthaew: 193, minibus: 214, tourbus: 196, pickup: 228, tuktuk: 162 }[car] || 200, w = Math.min(86, W0 * .5), h = w * 105 / W0; P.push(['../../a/camp/car_' + car, 344 - w, 1050 - h, w, h, 'camp']); LAMPS_X.push([348, 1050 - h * .5, 1050, .7]); }
   else P.push(['?van|ที่จอดรถ', 280, 1012, 74, 36, 'camp']);
-  P.plots = PLOTS.map(([k, x, gy, w, h]) => ({ k, x, gy, w, h, lv: (G.fac || {})[k] || 0 }));
+  P.plots = PLOTS.map(([k, x, gy, w, h]) => ({ k, x, gy, w, h, lv: F[k] || 0 }));
   P.plots.forEach(o => { if (o.lv) P.push([plotArt(o.k), o.x, o.gy - o.h, o.w, o.h, 'camp']); });
   P.trees = [['big', 322, 566], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 34, 930], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
   P.plants = [['bush_3', 330, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
@@ -120,8 +122,8 @@ function plan() {
     ['van', 262, 990, 110, 64, 1000, 'r', 'รถค่าย', 'CAMP VAN'],
     ['board', 284, 1066, 90, 64, 1094, 'r', 'สมุดเควส', 'QUESTS'],
     ['market', 46, 1164, 142, 82, 1166, 'l', 'ซื้อของ', 'SHOP · GIFTS'],
-    ['cafe', 40, 1386, 170, 163, 1400, 'l', 'คาเฟ่มะลิ', 'CAFE'],
-    ['ghost', 226, 1392, 130, 146, 1404, 'r', 'ศาลนางตานี', 'SPIRIT SHRINE'],
+    ['cafe', 40, 1372, 170, 163, 1400, 'l', 'คาเฟ่มะลิ', 'CAFE'],
+    ['ghost', 226, 1382, 130, 146, 1404, 'r', 'ศาลนางตานี', 'SPIRIT SHRINE'],
   ];
   // night lights, as a rural camp has them: bare bulbs hanging under the eaves, lamp posts, string lights.
   // [x, y of the bulb, y of the ground below it, strength (near = stronger)]
@@ -132,7 +134,7 @@ function plan() {
     [64, 630 + 34, 713, .8], [70, base.low - 74, base.low, .9], [246, base.low - 80, base.low, .9], [314, base.low - 80, base.low, .9],
     [134, 1004, 1052, 1.2], [258, 1004, 1052, 1.2], [204, 1334, 1386, 1.1],
     [86, 1186, 1246, .9], [148, 1180, 1246, .9], [286, 1170, 1257, .8],
-    [86, 1436, 1549, 1.2], [168, 1436, 1549, 1.2], [292, 1440, 1538, .7],
+    [86, 1422, 1535, 1.2], [168, 1422, 1535, 1.2], [292, 1430, 1528, .7],
     [270, 124, 250, .5], ...LAMPS_X,
   ];
 }
@@ -201,17 +203,26 @@ if (0) { const d = document.createElement('div'); d.className = 'dive'; d.style.
 // labels and tap areas
 function buildSpots() {
   const T = todo();
+  // every label sits on its own building: main menus are cream pills, small places are quiet chips, pets just a paw bubble
+  const placed = [];
   SPOTS.forEach(([k, x, y, w, h, ly, al, th, en]) => {
     const hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', th); Object.assign(hit.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-    if (!al) { hit.onclick = e => { const r = hit.getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); }; layers.tags.append(hit); return; }
-    const tag = document.createElement('button'); tag.dataset.k = k; tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true');
-    if (MINOR.has(k)) { tag.className = 'pin'; Object.assign(tag.style, { left: Math.max(VIS_L + 44, Math.min(VIS_R - 44, x + w / 2)) + 'px', top: (k === 'shrine' ? y + h - 6 : y + 6) + 'px' }); const n = T[k]; tag.innerHTML = th + (n ? `<i class="n">${n}</i>` : ''); const go = () => { const r = hit.getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); }; hit.onclick = go; tag.onclick = go; layers.tags.append(hit, tag); return; }
-    tag.className = 'tag2 ' + al;
-    Object.assign(tag.style, { top: ly + 'px', [al === 'l' ? 'left' : 'right']: (al === 'l' ? VIS_L - 6 : W - VIS_R - 6) + 'px' });
-    const n = T[k]; tag.innerHTML = `<span class="th">${th}${n ? `<i class="n">${n}</i>` : ''}</span><span class="en">${en}</span>`;
-    const go = e => { const r = (e.currentTarget === tag ? tag : hit).getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); };
-    hit.onclick = go; tag.onclick = go; layers.tags.append(hit, tag);
+    const go = e => { const r = (e && e.currentTarget || hit).getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); };
+    hit.onclick = go;
+    const tag = document.createElement('button'); tag.dataset.k = k; tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true'); tag.onclick = go;
+    const n = T[k], minor = MINOR.has(k) || !al;
+    if (k === 'pets') { tag.className = 'lbl paw'; tag.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="9" r="2.4"/><circle cx="10" cy="5" r="2.4"/><circle cx="14" cy="5" r="2.4"/><circle cx="18" cy="9" r="2.4"/><path d="M12 11c-3 0-6 4-6 6.5 0 1.6 1.4 2.5 3 2.5 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-.9 3-2.5 0-2.5-3-6.5-6-6.5z"/></svg>'; }
+    else if (minor) { tag.className = 'lbl minor'; tag.innerHTML = `<b>${th}</b>${n ? `<i class="n">${n}</i>` : ''}`; }
+    else { tag.className = 'lbl major'; tag.innerHTML = `<b>${th}</b><small>${en}</small>${n ? `<i class="n">${n}</i>` : ''}`; }
+    const cx = Math.max(VIS_L + 34, Math.min(VIS_R - 34, x + w / 2));
+    const cy = k === 'ring' ? y + 8 : k === 'shrine' ? y + h * .78 : k === 'van' ? y - 2 : k === 'pets' ? y + 8 : y + h * (minor ? .3 : .36);
+    Object.assign(tag.style, { left: cx + 'px', top: cy + 'px' });
+    layers.tags.append(hit, tag); placed.push(tag);
   });
+  // keep labels from touching: walk down the page and nudge any label that overlaps one above it
+  requestAnimationFrame(() => { const box = t => ({ l: parseFloat(t.style.left) - t.offsetWidth / 2, r: parseFloat(t.style.left) + t.offsetWidth / 2, t: parseFloat(t.style.top) - t.offsetHeight / 2, b: parseFloat(t.style.top) + t.offsetHeight / 2 });
+    placed.sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
+    for (let i = 0; i < placed.length; i++) for (let j = 0; j < i; j++) { const A = box(placed[j]), B = box(placed[i]); if (B.l < A.r + 4 && B.r > A.l - 4 && B.t < A.b + 3 && B.b > A.t - 3) placed[i].style.top = (parseFloat(placed[i].style.top) + (A.b + 3 - B.t)) + 'px'; } });
 }
 
 /* ---------- the living camp: falling leaves, a swinging bag, fighters at work, coach, kids (game sprite sheets: 4 frames x 6 rows) ---------- */
@@ -314,7 +325,7 @@ function buildLife() {
   });
   SPK.c = { day: sprite('coach_daeng', 236, 644, A, ['guard', 'punch', 'guard', 'idle'], { every: 1100, flip: true, cls: 'day norain' }), rain: sprite('coach_daeng', 186, 548, A - 6, ['idle'], { cls: 'rainonly', flip: true }) };
   // Nang Tani drifts out beside her shrine at night
-  SPK.t = { nite: sprite('tani', 236, 1432, 50, ['idle'], { cls: 'nite ghost', fps: 4, layer: layers.lit }) };
+  SPK.t = { nite: sprite('tani', 236, 1420, 50, ['idle'], { cls: 'nite ghost', fps: 4, layer: layers.lit }) };
   // a sparring partner when only one fighter is on the stage
   if (layers.people.querySelectorAll('.inring').length === 1) { const rb = P.ringBox, sz = 54, e = sprite('npc7', rb.x + rb.w * .62 - sz / 2, rb.y + rb.h * rb.floor - sz, sz, ['guard', 'punch', 'guard', 'knee'], { cls: 'day inring norain', every: 1300, flip: true }); e.dataset.z = Math.round(rb.y + rb.h * rb.floor + 1); }
   const stu = Math.min(8, Math.max(3, Math.round((G.stu || 4) * .6)));
@@ -322,6 +333,12 @@ function buildLife() {
   (G.staff || []).slice(0, 2).forEach((st, i) => { const id = typeof st === 'string' ? st : (st && (st.id || st.k)); if (id) sprite('staff_' + id, 110 + i * 30, 780, A - 6, ['idle', 'guard', 'idle'], { every: 3000, cls: 'staff' }); });
   for (let i = 0; i < 4; i++) walker('npc' + (2 + i * 3), 170, 236, 1090 + i * 80, C, 9 + i * 3, 'day kid');
   walker('npc9', 120, 300, 1300, A - 6, 22, 'day');
+  walker('npc5', 60, 330, 1250, A - 8, 26, 'day'); walker('npc13', 300, 140, 1352, A - 8, 19, 'day');
+  walker('npc12', 40, 150, 760, C, 11, 'day kid'); walker('npc8', 230, 330, 900, C, 14, 'day kid');
+  sprite('npc3', 20, 1236, A - 8, ['idle', 'guard', 'idle'], { every: 2600, cls: 'day' }); sprite('npc10', 300, 1290, A - 10, ['idle'], { cls: 'day' });
+  // night: someone walks home with a torch, a couple sit on the pier, the noodle cart stays open
+  walker('npc2', 110, 300, 1180, A - 8, 30, 'nite'); walker('npc14', 300, 100, 1330, A - 8, 34, 'nite');
+  sprite('npc6', 150, 1488, A - 10, ['idle'], { cls: 'nite' }); sprite('npc11', 120, 1218, A - 8, ['idle'], { cls: 'nite', flip: true });
   sprite('npc6', 96, 1220, A - 8, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
   sprite('npc11', 262, 1214, A - 8, ['idle'], { cls: 'day', flip: true });
   sprite('npc4', 190, 1490, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
@@ -415,7 +432,7 @@ const PAGE = {
   board: () => ({ t: 'ป้ายประกาศ', e: 'VILLAGE NEWS', sub: 'ผลไฟต์ล่าสุดในตำบล', body: (G.log || []).slice(-8).reverse().map(l => row(typeof l === 'string' ? l.replace(/^\[[AB]\]\s*/, '') : (l.t || l.text || ''), '', '')).join('') || empty('ยังไม่มีข่าว') }),
   shrine: () => ({ t: 'วัดบนเขา', e: 'MERIT', sub: 'ทำบุญ · ขอพร', body: stub('ในเกมจริงพาไปทำบุญและอีเวนต์') }),
   pets: () => ({ t: 'มุมสัตว์เลี้ยง', e: 'CAMP PETS', sub: 'ให้อาหาร · เล่นด้วย', body: stub('ในเกมจริงพาไปหน้าสัตว์เลี้ยง') }),
-  cafe: () => ({ t: 'คาเฟ่มะลิ', e: 'DATE SPOT', sub: 'คนรู้จัก · นัดเดต', body: stub('ในเกมจริงพาไปหน้าคนรู้จักและนัดเดต') }),
+  cafe: () => ({ t: 'คาเฟ่มะลิ', e: 'DATE SPOT', sub: 'ชวนใครมานั่งด้วยกัน', body: roster().filter(f => HERO[f.id]).map(f => `<div class="tap" data-her="${f.id}">${row(`<span class="rowface"><img src="../a/${f.id}_casual_face.webp" alt="">${f.name}</span>`, HERO[f.id].tag, 'ชวน ›')}</div>`).join('') + stub('เลือกคนแล้วไปหน้าของเธอ กด "ชวนไปเที่ยว" ได้เลย') }),
   market: () => ({ t: 'ตลาดนัด', e: 'NIGHT MARKET', sub: 'ร้านค้า · ของขวัญ', body: stub('ในเกมจริงพาไปร้านค้าและซื้อของขวัญ') }),
   ghost: () => ({ t: 'ศาลนางตานี', e: 'SPIRIT SHRINE', sub: 'กอกล้วยริมคลอง · เรื่องผียามค่ำ', body: stub('จุดของเนื้อเรื่องผีนางตานี') }),
   radio: () => ({ t: 'คลื่นวิทยุยามดึก', e: 'RADIO QUIZ', sub: 'รายการตอบคำถาม', body: stub('จุดของรายการวิทยุตอบคำถาม') }),
@@ -433,7 +450,7 @@ const PAGE = {
   her: () => { const f = HSEL || roster()[0], id = f.id, H = HERO[id] || {}; const b = Math.round(f.bond || 0), tr = Math.round(f.trust || 0), lover = (G.lovers || []).includes(id) || G.romance === id;
     const bar = (n, v, max, c) => `<div class="hst"><span>${n}</span><div class="hbar"><i style="width:${Math.min(100, v / max * 100)}%;background:${c}"></i></div><b>${v}</b></div>`;
     return { t: f.name, e: lover ? 'คนรัก ♥' : (b >= 75 ? 'คนพิเศษ' : b >= 40 ? 'คนสนิท' : b >= 20 ? 'เพื่อนร่วมค่าย' : 'คนรู้จัก'), sub: H.tag || '', body: `<div class="hero" data-id="${id}">
-      <div class="hero-pic" style="background-image:url(../a/${H.bg || 'bg_camp_day'}.webp)"><img class="hero-por" src="../a/${id}_casual.webp" alt=""><div class="hero-say"><p>${H.hi || 'หวัดดีค่ะ'}</p></div></div>
+      <div class="hero-pic" style="background-image:url(../a/${H.bg || 'bg_camp_day'}.webp)"><img class="hero-por" src="../a/${id}_casual.webp" alt=""><div class="hero-say"><p>${(HERO_HI && (HERO_HI = HERO_HI, true) ? (() => { const t = HERO_HI; HERO_HI = null; return t; })() : H.hi) || 'หวัดดีค่ะ'}</p></div></div>
       <div class="hero-stats">${bar('สนิท', b, 100, '#E8638C')}${bar('เชื่อใจ', tr, 100, '#E3A83B')}${bar('ล้า', Math.round(f.fatigue || 0), 100, '#8A8DA6')}${bar('กำลังใจ', Math.round(f.morale || 0), 100, '#2f8a57')}</div>
       <div class="hero-likes"><span>ชอบ</span>${(H.likes || []).map(x => `<em>${x}</em>`).join('')}</div>
       <div class="hero-acts"><button data-h="chat"><b>💬</b>แชท</button><button data-h="hang"><b>🕐</b>ใช้เวลาด้วยกัน</button><button data-h="date" class="pri"><b>💗</b>ชวนไปเที่ยว</button><button data-h="gift"><b>🎁</b>ให้ของขวัญ</button><button data-h="prof"><b>📋</b>โปรไฟล์</button></div>
@@ -502,7 +519,7 @@ function close() {
 }
 function back() { if (STACK.length) { const k = STACK.pop(); swap(() => render(k), -1); } else close(); }
 $('#page .back').onclick = back; $('#page .home').onclick = close;
-$('#page .body').addEventListener('click', e => { const h = e.target.closest('[data-h]'); if (h) { heroAct(h.dataset.h, h.closest('.hero')); return; } const g = e.target.closest('[data-go]'); if (g) open(g.dataset.go, 0, 0); });
+$('#page .body').addEventListener('click', e => { const hr = e.target.closest('[data-her]'); if (hr) { HSEL = G.F[hr.dataset.her]; open('her', 0, 0); return; } const h = e.target.closest('[data-h]'); if (h) { heroAct(h.dataset.h, h.closest('.hero')); return; } const g = e.target.closest('[data-go]'); if (g) open(g.dataset.go, 0, 0); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#page').classList.contains('open')) back(); });
 document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { const r = b.getBoundingClientRect(); open(b.dataset.page, r.left + r.width / 2, r.top + r.height / 2, false); }));
 
@@ -521,7 +538,8 @@ function hud() {
   const move = e => { if (sx == null) return; dx = Math.max(0, e.clientX - sx); if (Math.abs(e.clientX - sx) > 6) moved = true; g.style.transform = `translateX(${dx}px)`; g.style.opacity = 1 - dx / 320; };
   const up = e => { if (sx == null) return; const wasTap = !moved; sx = null; g.style.transition = ''; if (dx > 70) bye(); else { g.style.transform = ''; g.style.opacity = ''; if (wasTap && host && host.id === 'later') bye(); } };
   [$('#girl .bub'), $('#later'), zone].forEach(el => { el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
-  $('#talk').onclick = bye;
+  $('#talk').onclick = () => { bye(); const f = (G.F || {}).mali; if (f) { HSEL = f; HERO_HI = 'พี่คะ เย็นนี้ว่างไหม… มะลิทำขนมกล้วยมาฝากค่ะ ชิมหน่อยนะคะ~'; const r = $('#talk').getBoundingClientRect(); open('her', r.left + r.width / 2, r.top + r.height / 2); } };
+  $('#later').onclick = bye;
 })();
 
 /* ---------- time of day: the player's real clock (?h=20 to try another hour) ---------- */
@@ -531,9 +549,11 @@ function phase() { if (FORCE) return FORCE; const q = new URLSearchParams(locati
   return h >= 5.5 && h < 7 ? 'dawn' : h >= 7 && h < 16.5 ? 'day' : h >= 16.5 && h < 18.5 ? 'gold' : 'night'; }
 function applyTime() { document.body.classList.remove('t-dawn', 't-day', 't-gold', 't-night'); document.body.classList.add('t-' + phase()); document.body.classList.toggle('rain', !!rainy()); }
 applyTime(); setInterval(applyTime, 60000);
-{ const order = [null, 'dawn', 'day', 'gold', 'night', 'night+rain', 'day+rain'], NAME = { null: 'เวลาจริง', dawn: 'เช้ามืด', day: 'กลางวัน', gold: 'เย็น', night: 'กลางคืน', 'night+rain': 'คืนฝนตก', 'day+rain': 'ฝนตก' };
-  const b = document.getElementById('tod'); if (b) { const show = () => { b.title = b.querySelector('span').textContent = FORCE_NAME ? NAME[FORCE_NAME] : 'เวลาจริง · ' + NAME[phase()] + (rainy() ? ' · ฝน' : ''); };
-    let ix = 0; b.onclick = () => { ix = (ix + 1) % order.length; const o = order[ix]; FORCE = o ? o.split('+')[0] : null; RAIN = o && o.includes('rain') ? true : (o ? false : null); FORCE_NAME = o; applyTime(); show(); composeCamp && imgs.gym_1 && composeCamp(); }; show(); } }
+{ const order = ['day', 'gold', 'night', 'day+rain', null], CAP = { day: 'กลางวัน', gold: 'ตอนเย็น', night: 'กลางคืน', 'day+rain': 'ฝนตก', null: 'เวลาจริง' };
+  const ICO = { day: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', gold: '<path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 5v3M5 9l2 2M19 9l-2 2"/>', night: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', rain: '<path d="M7 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 15z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/>' };
+  const b = document.getElementById('tod'); if (b) { let ix = order.length - 1;
+    const show = () => { const o = order[ix], ph = o ? o.split('+')[0] : phase(), rn = o ? o.includes('rain') : rainy(); b.querySelector('svg').innerHTML = rn ? ICO.rain : ICO[ph === 'dawn' ? 'gold' : ph] || ICO.day; b.querySelector('.cap').textContent = o ? CAP[o] : 'เวลาจริง'; b.setAttribute('aria-label', 'เปลี่ยนเวลา: ตอนนี้ ' + (o ? CAP[o] : 'เวลาจริง')); };
+    b.onclick = () => { ix = (ix + 1) % order.length; const o = order[ix]; FORCE = o ? o.split('+')[0] : null; RAIN = o && o.includes('rain') ? true : (o ? false : null); FORCE_NAME = o; applyTime(); show(); composeCamp && composeCamp(); }; show(); } }
 
 /* ---------- go ---------- */
 fit(); drawStars();
