@@ -180,6 +180,9 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   if(nb&&wk>=2&&wk<=3)return `อีก ${wk} สัปดาห์ชกกับ${(G.F[nb.b]||{}).name||"คู่ชก"} วางแผนให้ดี ซ้อมหนักได้อีกสัปดาห์ แล้วค่อยเตรียมไฟต์`;
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"ล้าพอสมควร ลดเป็นซ้อมเบาก็ได้":`จุดแข็งคือ${({punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"})[top]} เน้นตรงนั้นให้คม แล้วค่อยเสริมที่ขาด`;}
+/* v1.91.396: Quick Mode gets the same timing drill, once a week, for the menus that hit the bag */
+function qDrillBtn(f){if(f.injury||!DRILL_ROW[f.plan.preset])return "";if(f.drillWeek===gameWeek(G))return `<span class="qh-drill done">โบนัสซ้อม +${Math.round((f.drillBonus||0)*100)}%</span>`;
+  return `<button class="qh-drill" data-act="qdrill">🥊 ซ้อมจังหวะ ลุ้นโบนัส</button>`;}
 function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
   const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`; /* v1.91.388 (Man: "too dense"): icon + name only; what the picked menu trains is shown once, under her */
   const stats=QH_SHOW.map(([k,t])=>{const v=f.a[k]||0,g=qpGrade(v);return `<div class="qh-st"><span>${t}</span><b class="qp-g g-${g}">${g}</b><em class="num">${v.toFixed(1)}</em></div>`;}).join("");
@@ -189,7 +192,7 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
     <div class="qh-col">${QH_L.map(btn).join("")}</div>
     <div class="qh-stage" style="background-image:url(${ASSET}${qcBg(G)})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(G.casual.camp||"")}</span></div>
-     <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div></div>
+     <div class="qh-pre ${L?"ok":""}"><b>${f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${L?" ✓":""}</b>${f.injury?"":`<small>${esc((PRESETS[cur].desc||"").split(":").pop().trim())}</small>`}</div>${qDrillBtn(f)}</div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div>
    </div>
    <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span><span class="qh-inote">${f.injury?"บาดเจ็บ งดซ้อม":"พักฟื้นไม่มีหนัก-เบา"}</span></div>`:`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="qint" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
@@ -200,7 +203,8 @@ function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLoc
    <button class="qh-prof" data-act="fighter" data-id="${f.id}" data-v="over">ข้อมูลนักมวยทั้งหมด ▸</button>
   </div>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
- qtrain:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!PRESETS[d.v])return;if(f.injury&&d.v!=="rest")return;f.plan.preset=d.v;if(d.v==="rest")f.plan.intensity="normal";f.lockWeek=gameWeek(G);f.drillBonus=0;try{AU.sfx("choose");}catch(e){}save();render();},
+ qtrain:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!PRESETS[d.v])return;if(f.injury&&d.v!=="rest")return;f.plan.preset=d.v;if(d.v==="rest")f.plan.intensity="normal";f.lockWeek=gameWeek(G);try{AU.sfx("choose");}catch(e){}save();render();},
+ qdrill:()=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||f.injury||!DRILL_ROW[f.plan.preset]||f.drillWeek===gameWeek(G))return;f.drillBonus=0;UI.drill={id:f.id,taps:0,need:f.plan.intensity==="light"?2:3,res:[],hitT:0};UI.modal={type:"drill",id:f.id};render();},
  qint:d=>{const f=G&&G.casual&&G.F[casPick(G)];if(!f||!INTENSITY[d.v])return;f.plan.intensity=d.v;f.lockWeek=gameWeek(G);try{AU.sfx("ui");}catch(e){}save();render();}});
 
 /* ---- v1.91.368 (Man): checkpoints through the year, Umamusume-style. Miss one and the run ends there.

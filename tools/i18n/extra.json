@@ -36963,5 +36963,9 @@
  "จบสัปดาห์ ▸ <small>(เหลือ: ": "End week ▸ <small>(left: ",
  "รับไฟต์": "book a fight",
  "ยืนยันฝึก": "confirm training",
- "เลือกกิจกรรมค่าย": "pick camp activity"
+ "เลือกกิจกรรมค่าย": "pick camp activity",
+ " ครั้ง ยิ่งตรงจังหวะ โบนัสการฝึกยิ่งสูง</p>": " times. The closer to the beat, the bigger the training bonus.</p>",
+ "</h2><p class=\"meta\">กดตอนเข็มอยู่ในช่องทอง ": "</h2><p class=\"meta\">Tap when the needle is in the gold zone, ",
+ "<button class=\"qh-drill\" data-act=\"qdrill\">🥊 ซ้อมจังหวะ ลุ้นโบนัส</button>": "<button class=\"qh-drill\" data-act=\"qdrill\">🥊 Timing drill for a bonus</button>",
+ "<span class=\"qh-drill done\">โบนัสซ้อม +": "<span class=\"qh-drill done\">Drill bonus +"
 }

@@ -4175,3 +4175,18 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qh-stage .qh-pre{position:static;transform:none;margin:0;width:auto;max-width:100%}
 .qh-stage{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;row-gap:6px;padding:44px 8px 10px}
 .qh-stage canvas{height:100%;width:100%;max-height:none;max-width:100%;min-height:0;object-fit:contain;object-position:center bottom;aspect-ratio:auto}
+/* v1.91.396 timing gauge for the training drill */
+.dgauge{position:relative;width:min(320px,100%);height:28px;margin:18px 0 2px;border-radius:8px;background:#141020;box-shadow:inset 0 0 0 2px var(--line)}
+.dgauge .dz{position:absolute;top:4px;bottom:4px;border-radius:4px}
+.dgauge .dz.good{background:#2a7d4a}
+.dgauge .dz.perf{background:#ffd34a;box-shadow:0 0 10px rgba(255,211,74,.6)}
+.dgauge .dneedle{position:absolute;top:-5px;bottom:-5px;width:5px;margin-left:-2.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #1b1530;will-change:left}
+.dgauge .dpop{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-style:normal;font-weight:800;font-size:16px;white-space:nowrap;animation:dpopA .7s ease-out both;pointer-events:none}
+.dgauge .dpop.perfect{color:#ffd34a}.dgauge .dpop.good{color:#7ff0a8}.dgauge .dpop.ok{color:var(--muted,#b9b2d0)}
+@keyframes dpopA{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-8px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.dgauge .dpop{animation:none}}
+.qh-drill{justify-self:center;margin-top:2px;padding:6px 12px;min-height:36px;border:0;border-radius:8px;background:#ffd34a;color:#1b1530;font-weight:800;font-size:13px;cursor:pointer}
+.qh-drill.done{background:rgba(255,211,74,.16);color:#ffd34a;cursor:default}
+@media (pointer:coarse){.qh-drill{min-height:40px}}
+.qh-stage{grid-template-rows:minmax(0,1fr) auto auto}
+.qh-drill.done{background:rgba(20,16,32,.85);box-shadow:inset 0 0 0 1px rgba(255,211,74,.5)}
