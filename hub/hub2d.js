@@ -55,7 +55,7 @@ function carOf() { const qc = new URLSearchParams(location.search).get('car'); i
 // where the camp grows: [facility, x, ground y, width]  — a staked-out plot until it is built
 // [facility, x, ground y, w, h] — Codex round-4 buildings (fac_<k>_1), level 1
 const PLOTS = [['recovery', 150, 912, 95, 58], ['kitchen', 250, 912, 95, 53], ['sauna', 88, 912, 60, 65], ['clinic', 56, 1372, 95, 64], ['video', 236, 1376, 96, 80],
-  ['classroom', 228, 404, 110, 80], ['shop', 118, 404, 70, 61], ['shrine', 156, 826, 40, 85], ['brand', 48, 1046, 80, 72]];
+  ['classroom', 100, 404, 110, 80], ['shop', 22, 404, 70, 61], ['shrine', 156, 826, 40, 85], ['brand', 48, 1046, 80, 72]];
 const plotArt = k => 'fac_' + (k === 'shrine' ? 'shrine_porkae' : k) + '_1';
 const FX = { sauna: ['เรือนอบสมุนไพร', 'ฟื้นความล้าเพิ่ม'], classroom: ['ลานสอนคอร์ส', 'รับนักเรียนคอร์สได้มากขึ้น'], shop: ['ร้านของที่ระลึก', 'รายได้จากของที่ระลึกทุกสัปดาห์'], shrine: ['ศาลพ่อแก่ประจำค่าย', 'ไหว้ครูทุกเช้า ใจนักมวยนิ่งขึ้น'], brand: ['ป้ายค่าย', 'คนรู้จักค่ายมากขึ้น'], recovery: ['ห้องฟื้นฟู · อ่างน้ำแข็ง', 'ฟื้นความล้า +5/สัปดาห์ ต่อระดับ'], kitchen: ['ครัวโภชนาการ', 'ฟื้นความล้าเพิ่ม · นักมวยอิ่มท้อง'], clinic: ['คลินิกกายภาพ', 'หายเจ็บเร็วขึ้น'], video: ['ห้องดูเทปวิเคราะห์', 'ความพร้อมก่อนไฟต์ดีขึ้น'] };
 function plan() {
@@ -92,7 +92,7 @@ function plan() {
     ['stall_2', 112, 1170, 76, 76, 'camp'],
     ['bus_stop', 226, 1150, 120, 107, 'camp'],
     ['lamp_post', 126, 1000, 16, 56, 'camp'], ['lamp_post', 250, 1000, 16, 56, 'camp'], ['lamp_post', 196, 1330, 16, 56, 'camp'],
-    ['ground_bank', 0, 1512, 390, 56, 'ground'],
+    ['ground_bank', 0, 1512, 390, 56, 'pier'],
     ['banana_shrine', 226, 1382, 130, 146, 'camp'],
     ['cafe', 40, 1372, 170, 163, 'camp'],
     ['boat', 70, 1630, 140, 39, 'water'], ['boat', 214, 1716, 120, 33, 'water'],
@@ -104,7 +104,7 @@ function plan() {
   else P.push(['?van|ที่จอดรถ', 280, 1012, 74, 36, 'camp']);
   P.plots = PLOTS.map(([k, x, gy, w, h]) => ({ k, x, gy, w, h, lv: F[k] || 0 }));
   P.plots.forEach(o => { if (o.lv) P.push([plotArt(o.k), o.x, o.gy - o.h, o.w, o.h, 'camp']); });
-  P.trees = [['big', 384, 430], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 34, 930], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
+  P.trees = [['big', 302, 506], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 34, 930], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
   P.plants = [['bush_3', 330, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
   // in front of everything, blurred, moving faster than the scene
   P.front = [['fg_leaves_l', -70, 560, 170, 255], ['banana_clump', 330, 700, 120, 128], ['fg_leaves_r', 300, 1010, 160, 233], ['fg_leaves_l', -80, 1180, 180, 270], ['banana_clump', -50, 1450, 140, 150], ['fg_leaves_r', 310, 1470, 170, 248]];
@@ -150,7 +150,7 @@ const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine', 'yard', 'gho
 /* ---------- build ---------- */
 const world = $('#world'), sizer = $('#sizer'), sc = $('#scroller');
 const layers = {};
-['sky', 'hill', 'ground', 'wet', 'camp', 'canopy', 'bank', 'night', 'water', 'grade', 'lit', 'fx', 'front', 'tags'].forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
+['sky', 'hill', 'ground', 'wet', 'camp', 'canopy', 'bank', 'night', 'water', 'pier', 'grade', 'lit', 'fx', 'front', 'tags'].forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
 const imgs = {};
 function place(f, x, y, w, h, L, cls) { const i = new Image(); i.src = ART + f + '.webp'; i.alt = ''; i.decoding = 'async'; i.className = 'pc pc-' + f + (cls ? ' ' + cls : ''); Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); layers[L].appendChild(i); return i; }
 function buildScene() {
@@ -213,16 +213,18 @@ function buildSpots() {
     const n = T[k], minor = MINOR.has(k) || !al;
     if (k === 'pets') { tag.className = 'lbl paw'; tag.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="9" r="2.4"/><circle cx="10" cy="5" r="2.4"/><circle cx="14" cy="5" r="2.4"/><circle cx="18" cy="9" r="2.4"/><path d="M12 11c-3 0-6 4-6 6.5 0 1.6 1.4 2.5 3 2.5 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-.9 3-2.5 0-2.5-3-6.5-6-6.5z"/></svg>'; }
     else if (minor) { tag.className = 'lbl minor'; tag.innerHTML = `<b>${th}</b>${n ? `<i class="n">${n}</i>` : ''}`; }
-    else { tag.className = 'lbl major'; tag.innerHTML = `<b>${th}</b><small>${en}</small>${n ? `<i class="n">${n}</i>` : ''}`; }
+    else { tag.className = 'lbl tag2 c'; tag.innerHTML = `<span class="th">${th}${n ? `<i class="n">${n}</i>` : ''}</span><span class="en">${en}</span>`; }
     const cx = Math.max(VIS_L + 34, Math.min(VIS_R - 34, x + w / 2));
     const cy = k === 'ring' ? y + h - 16 : k === 'shrine' ? y + h * .78 : k === 'van' ? y - 2 : k === 'pets' ? y + 8 : y + h * (minor ? .3 : .36);
     Object.assign(tag.style, { left: cx + 'px', top: cy + 'px' });
     layers.tags.append(hit, tag); placed.push(tag);
   });
   // keep labels from touching: walk down the page and nudge any label that overlaps one above it
-  requestAnimationFrame(() => { const box = t => ({ l: parseFloat(t.style.left) - t.offsetWidth / 2, r: parseFloat(t.style.left) + t.offsetWidth / 2, t: parseFloat(t.style.top) - t.offsetHeight / 2, b: parseFloat(t.style.top) + t.offsetHeight / 2 });
+  const settle = () => { const box = t => ({ l: parseFloat(t.style.left) - t.offsetWidth / 2, r: parseFloat(t.style.left) + t.offsetWidth / 2, t: parseFloat(t.style.top) - t.offsetHeight / 2, b: parseFloat(t.style.top) + t.offsetHeight / 2 });
+    placed.forEach(t => { const half = t.offsetWidth / 2, x = parseFloat(t.style.left); t.style.left = Math.max(VIS_L + half + 4, Math.min(VIS_R - half - 4, x)) + 'px'; }); // keep every label fully on a phone screen
     placed.sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
-    for (let i = 0; i < placed.length; i++) for (let j = 0; j < i; j++) { const A = box(placed[j]), B = box(placed[i]); if (B.l < A.r + 4 && B.r > A.l - 4 && B.t < A.b + 3 && B.b > A.t - 3) placed[i].style.top = (parseFloat(placed[i].style.top) + (A.b + 3 - B.t)) + 'px'; } });
+    for (let i = 0; i < placed.length; i++) for (let j = 0; j < i; j++) { const A = box(placed[j]), B = box(placed[i]); if (B.l < A.r + 4 && B.r > A.l - 4 && B.t < A.b + 3 && B.b > A.t - 3) placed[i].style.top = (parseFloat(placed[i].style.top) + (A.b + 3 - B.t)) + 'px'; } };
+  requestAnimationFrame(settle); setTimeout(settle, 700); if (document.fonts) document.fonts.ready.then(settle);
 }
 
 /* ---------- the living camp: falling leaves, a swinging bag, fighters at work, coach, kids (game sprite sheets: 4 frames x 6 rows) ---------- */
@@ -432,7 +434,7 @@ const PAGE = {
     return { t: 'เวทีมวย', e: 'FIGHTS', sub: `ข้อเสนอ ${(G.offers || []).length} · ในตาราง ${(G.bookings || []).length}`, body: (B.length ? '<h3>ในตาราง</h3>' + B.join('') : '') + (O.length ? '<h3>ข้อเสนอ</h3>' + O.join('') : '') || empty('ยังไม่มีข้อเสนอไฟต์') }; },
   dorm: () => { const lv = campLv(), F = G.fac || {}; const b = Object.keys(FAC).filter(k => F[k] > 0);
     return { t: 'ภาพรวมค่าย', e: 'CAMP OVERVIEW', sub: `${CAMP_LV[lv]} · ระดับ ${lv} · นักเรียน ${G.stu || 0} คน`, body: '<h3>นักมวยในค่าย</h3>' + roster().map(f => row(f.full || f.name, `เลเวล ${f.lvl || 1} · ชนะ ${f.rec ? f.rec.w : 0} แพ้ ${f.rec ? f.rec.l : 0}`, '')).join('') + '<h3>สิ่งก่อสร้าง</h3>' + (b.map(k => row(FAC[k][0], `ระดับ ${F[k]} / ${FAC[k][1]}`, F[k] >= FAC[k][1] ? '<b class="ok">เต็ม</b>' : '<b>อัปเกรดได้</b>')).join('') || empty('ยังไม่ได้สร้างอะไร')) }; },
-  office: () => ({ t: 'สำนักงาน', e: 'MANAGEMENT', sub: 'เงิน · ชื่อเสียง · หนี้', body: row('เงินสด', '', `<b>${baht(G.cash)}</b>`) + row('ชื่อเสียงค่าย', '', `<b>${G.rep || 0}</b>`) + row('หนี้', '', `<b>${baht(G.debt)}</b>`) + row('ค่าจ้างนักมวยต่อสัปดาห์', '', `<b>${baht(roster().reduce((s, f) => s + (+f.wage || 0), 0))}</b>`) }),
+  office: () => ({ t: 'สำนักงาน', e: 'MANAGEMENT', sub: 'เงิน · ชื่อเสียง · หนี้', body: `<button class="go deco" data-go="decor">🌸 ตกแต่งค่าย — ลองเปลี่ยนต้นไม้ รถ กระสอบ</button>` + row('เงินสด', '', `<b>${baht(G.cash)}</b>`) + row('ชื่อเสียงค่าย', '', `<b>${G.rep || 0}</b>`) + row('หนี้', '', `<b>${baht(G.debt)}</b>`) + row('ค่าจ้างนักมวยต่อสัปดาห์', '', `<b>${baht(roster().reduce((s, f) => s + (+f.wage || 0), 0))}</b>`) }),
   board: () => ({ t: 'ป้ายประกาศ', e: 'VILLAGE NEWS', sub: 'ผลไฟต์ล่าสุดในตำบล', body: (G.log || []).slice(-8).reverse().map(l => row(typeof l === 'string' ? l.replace(/^\[[AB]\]\s*/, '') : (l.t || l.text || ''), '', '')).join('') || empty('ยังไม่มีข่าว') }),
   shrine: () => ({ t: 'วัดบนเขา', e: 'MERIT', sub: 'ทำบุญ · ขอพร', body: stub('ในเกมจริงพาไปทำบุญและอีเวนต์') }),
   pets: () => ({ t: 'มุมสัตว์เลี้ยง', e: 'CAMP PETS', sub: 'ให้อาหาร · เล่นด้วย', body: stub('ในเกมจริงพาไปหน้าสัตว์เลี้ยง') }),
@@ -459,6 +461,12 @@ const PAGE = {
       <div class="hero-likes"><span>ชอบ</span>${(H.likes || []).map(x => `<em>${x}</em>`).join('')}</div>
       <div class="hero-acts"><button data-h="chat"><b>💬</b>แชท</button><button data-h="hang"><b>🕐</b>ใช้เวลาด้วยกัน</button><button data-h="date" class="pri"><b>💗</b>ชวนไปเที่ยว</button><button data-h="gift"><b>🎁</b>ให้ของขวัญ</button><button data-h="prof"><b>📋</b>โปรไฟล์</button></div>
       <div class="hero-panel"></div></div>` }; },
+  decor: () => { const D = decorNow(); const chip = (grp, k, n, img) => `<button class="dchip ${D[grp] === k ? 'on' : ''}" data-dg="${grp}" data-dk="${k}">${img ? (img.startsWith('sw:') ? `<i class="sw" style="background:${img.slice(3)}"></i>` : `<i style="background-image:url(${img})"></i>`) : ''}<span>${n}</span></button>`;
+    return { t: 'ตกแต่งค่าย', e: 'DECORATE', sub: 'ลองเปลี่ยนแล้วดูที่หน้าค่ายได้ทันที', body:
+      `<h3>ต้นไม้ในค่าย</h3><div class="dgrid">${Object.entries(TREEKIT).map(([k, t]) => chip('tree', k, t[0], 'sw:' + TSW[k])).join('')}</div>` +
+      `<h3>รถค่าย</h3><div class="dgrid">${Object.entries(CARS).filter(([k]) => ['songthaew', 'minibus', 'tourbus', 'pickup', 'tuktuk', 'pinkvan', 'bluevan', 'rotdaeng', 'yellowthaew', 'evvan'].includes(k)).map(([k, n]) => chip('car', k, n, `../a/camp/car_${k}.webp`)).join('')}</div>` +
+      `<h3>กระสอบทราย</h3><div class="dgrid">${['red', 'blue', 'black', 'gold', 'pink', 'green', 'white', 'orange'].map(k => chip('bags', k, { red: 'แดง', blue: 'น้ำเงิน', black: 'ดำ', gold: 'ทอง', pink: 'ชมพู', green: 'เขียว', white: 'ขาว', orange: 'ส้ม' }[k], `../a/camp/bag_${k}.webp`)).join('')}</div>` +
+      `<button class="go" data-go-home="1">กลับไปดูที่หน้าค่าย</button>` }; },
   boat: () => ({ t: 'ท่าเรือ', e: 'COMING SOON', sub: 'ล็อกไว้', body: empty('ฟีเจอร์ในอนาคต') }),
   checkin: () => ({ t: 'เช็กอินรายวัน', e: 'DAILY CHECK-IN', sub: 'มาทุกวันรับของ', body: stub('ในเกมจริงคือระบบรางวัลรายวันที่มีอยู่แล้ว') }),
   mail: () => ({ t: 'จดหมาย', e: 'MAIL', sub: `${(G.mail || []).filter(m => !m.done).length} ฉบับยังไม่ได้อ่าน`, body: (G.mail || []).slice(-8).reverse().map(m => row(m.title || m.t || m.from || 'จดหมาย', m.body ? String(m.body).slice(0, 60) : '', m.done ? '' : '<b class="warn">ใหม่</b>')).join('') || empty('ยังไม่มีจดหมาย') }),
@@ -499,12 +507,25 @@ function heroAct(k, root) { const id = root.dataset.id, H = HERO[id], pan = root
   if (k === 'gift') { pan.innerHTML = `<div class="hp-ttl">ให้ของขวัญ · สัปดาห์ละ 1 ชิ้น</div><div class="gift-grid">${GIFT.map(([g, n, pr]) => `<button class="gft" data-g="${g}"><b>${n}</b><span>฿${pr}</span></button>`).join('')}</div>`;
     pan.querySelectorAll('.gft').forEach(b => b.onclick = () => { const g = b.dataset.g, kind = H.fav.includes(g) ? 'love' : ['wrap', 'khanom', 'malai', 'doll'].includes(g) ? 'ok' : 'meh'; const [t, m, n] = GIFT_SAY[kind]; heroSay(root, id, t, m, n); pan.innerHTML = `<div class="hp-done">ให้ ${b.querySelector('b').textContent} แล้ว</div>`; }); }
 }
+// tree kit: name, canopy tint (the HD canopies are green; this shifts them toward the tree's flowers), what falls
+const TREEKIT = { plain: ['ต้นไม้พื้นบ้าน', ''], flame: ['หางนกยูง', 'sepia(1) saturate(5) hue-rotate(-40deg) brightness(.92)'], rachaphruek: ['ราชพฤกษ์', 'sepia(1) saturate(4) hue-rotate(8deg) brightness(1.15)'],
+  golden: ['ต้นทองแห่งตำนาน', 'sepia(1) saturate(3.2) hue-rotate(-4deg) brightness(1.22)'], sakura: ['ซากุระ', 'sepia(.7) saturate(1.6) hue-rotate(-62deg) brightness(1.35)'], blossom: ['พญาเสือโคร่ง', 'sepia(.8) saturate(2.4) hue-rotate(-58deg) brightness(1.15)'],
+  lilawadee: ['ลีลาวดี', 'saturate(.35) brightness(1.3)'], sritrang: ['ศรีตรัง', 'sepia(.8) saturate(2.2) hue-rotate(-128deg) brightness(1.1)'], thongkwao: ['ทองกวาว', 'sepia(1) saturate(4.5) hue-rotate(-22deg) brightness(1.02)'] };
+const TSW = { plain: '#4f8a2b', flame: '#e2462c', rachaphruek: '#f2c230', golden: '#e7b820', sakura: '#f5a9c8', blossom: '#f08bb0', lilawadee: '#f4efe2', sritrang: '#8b6fd6', thongkwao: '#f28a2e' };
+function decorNow() { let D = {}; try { D = JSON.parse(localStorage.getItem('hub-decor') || '{}'); } catch (_) {} return Object.assign({ tree: ((G.decor || {}).tree) || 'plain', car: P.car || 'songthaew', bags: ((G.decor || {}).bags) || 'red' }, D); }
+function applyDecor(D) {
+  const T = TREEKIT[D.tree] ? D.tree : 'plain';
+  layers.canopy.querySelectorAll('img.sway').forEach(c => { if (!/palm/.test(c.src)) c.style.filter = TREEKIT[T][1]; });
+  document.querySelectorAll('.leaves').forEach(l => { l.style.backgroundImage = `url(${A2}camp/leaf_${T}.webp)`; });
+  const car = layers.camp.querySelector('img[src*="car_"]'); if (car && D.car) { const W0 = { songthaew: 193, minibus: 214, tourbus: 196, pickup: 228, tuktuk: 162 }[D.car] || 200, w = Math.min(86, W0 * .5), h = w * 105 / W0; car.src = A2 + 'camp/car_' + D.car + '.webp'; Object.assign(car.style, { width: w + 'px', height: h + 'px', left: (344 - w) + 'px', top: (1050 - h) + 'px' }); }
+  document.querySelectorAll('.bagswing').forEach(b => { b.src = A2 + 'camp/bag_' + D.bags + '.webp'; });
+  P.car = D.car; if (window.composeCamp) try { composeCamp(); } catch (_) {}
+}
 const STACK = []; let CUR = null;
 function render(k) { const p = PAGE[k](), el = $('#page'); CUR = k;
   el.querySelector('h1').textContent = p.t; el.querySelector('.en').textContent = p.e; el.querySelector('.sub').textContent = p.sub; el.querySelector('.body').innerHTML = p.body;
   el.querySelector('.back').setAttribute('aria-label', STACK.length ? 'ย้อนกลับ' : 'กลับหน้าค่าย'); el.classList.toggle('deep2', STACK.length > 0); el.querySelector('.in').scrollTop = 0; }
 function open(k, x, y, zoom = true) {
-  if (k === 'van' && window.Story) return Story.openMap();
   if (k === 'board' && window.Story) return Story.openBook();
   if (k === 'fans' && window.Phone) return Phone.open('feed');
   const el = $('#page');
@@ -523,7 +544,7 @@ function close() {
 }
 function back() { if (STACK.length) { const k = STACK.pop(); swap(() => render(k), -1); } else close(); }
 $('#page .back').onclick = back; $('#page .home').onclick = close;
-$('#page .body').addEventListener('click', e => { const hr = e.target.closest('[data-her]'); if (hr) { HSEL = G.F[hr.dataset.her]; open('her', 0, 0); return; } const h = e.target.closest('[data-h]'); if (h) { heroAct(h.dataset.h, h.closest('.hero')); return; } const g = e.target.closest('[data-go]'); if (g) open(g.dataset.go, 0, 0); });
+$('#page .body').addEventListener('click', e => { const dc = e.target.closest('[data-dg]'); if (dc) { const D = decorNow(); D[dc.dataset.dg] = dc.dataset.dk; try { localStorage.setItem('hub-decor', JSON.stringify(D)); } catch (_) {} applyDecor(D); dc.parentNode.querySelectorAll('.dchip').forEach(x => x.classList.toggle('on', x === dc)); return; } if (e.target.closest('[data-go-home]')) { close(); return; } const hr = e.target.closest('[data-her]'); if (hr) { HSEL = G.F[hr.dataset.her]; open('her', 0, 0); return; } const h = e.target.closest('[data-h]'); if (h) { heroAct(h.dataset.h, h.closest('.hero')); return; } const g = e.target.closest('[data-go]'); if (g) open(g.dataset.go, 0, 0); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#page').classList.contains('open')) back(); });
 document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { const r = b.getBoundingClientRect(); open(b.dataset.page, r.left + r.width / 2, r.top + r.height / 2, false); }));
 
@@ -562,7 +583,7 @@ applyTime(); setInterval(applyTime, 60000);
 /* ---------- go ---------- */
 fit(); drawStars();
 readSave().then(() => {
-  window.HUB_G = G; window.HUB_AVATAR = 'art/player_face.webp'; { const av = $('.ava img'); if (av) av.src = 'art/player_face.webp'; const ava = $('.ava'); if (ava) { ava.style.cursor = 'pointer'; ava.onclick = () => window.Phone && Phone.open('me'); } } buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); if (RINGROPES && RINGBUSY) RINGROPES.classList.add('busy'); talkLoop(); hud(); applyTime();
+  window.HUB_G = G; window.HUB_AVATAR = 'art/player_face.webp'; { const av = $('.ava img'); if (av) av.src = 'art/player_face.webp'; const ava = $('.ava'); if (ava) { ava.style.cursor = 'pointer'; ava.onclick = () => window.Phone && Phone.open('me'); } } buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); applyDecor(decorNow()); if (RINGROPES && RINGBUSY) RINGROPES.classList.add('busy'); talkLoop(); hud(); applyTime();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
   const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 290; // open on the camp: gym and ring in view, the temple is a scroll up
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -570,6 +591,6 @@ readSave().then(() => {
   const start = () => { if (!touched) sc.scrollTop = s0 * K; };
   start(); requestAnimationFrame(start); setTimeout(start, 250); setTimeout(start, 900); addEventListener('load', start); frame(); setTimeout(() => document.body.classList.add('ready'), 200);
 });
+window.hubOpen = k => open(k, innerWidth / 2, innerHeight / 2);
 })();
 
-window.hubOpen = k => open(k, innerWidth / 2, innerHeight / 2);

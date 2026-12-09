@@ -213,9 +213,9 @@ body.flying .tod{opacity:0;pointer-events:none}
 @keyframes idle{0%{transform:translateY(0)}66%{transform:translateY(-.5px)}}
 /* the short-cut buttons share the second row with the gift pill, so nothing floats over the scene's labels */
 .side.right{top:calc(70px + env(safe-area-inset-top));flex-direction:row;gap:8px}
-.tod{right:118px;width:44px;height:44px;padding:0;justify-content:center;top:calc(70px + env(safe-area-inset-top))}
+.tod{right:172px;width:44px;height:44px;padding:0;justify-content:center;top:calc(70px + env(safe-area-inset-top))}
 .tod span{display:none}
-@media (min-width:900px){.tod{right:126px}}
+@media (min-width:900px){.tod{right:180px}}
 /* minor places: a small name pin on the building instead of a big edge label */
 .pin{position:absolute;transform:translate(-50%,-100%);border:0;padding:3px 9px 3px 7px;border-radius:999px;background:rgba(20,22,58,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:#FFFBF3;font:400 11px/1.3 'Mitr',sans-serif;white-space:nowrap;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 0 0 1px rgba(255,227,166,.35)}
 .pin::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
@@ -312,7 +312,8 @@ body:not(.t-night) .nite{display:none!important}
 .side.right .ico,.tod{overflow:visible}
 .side.right .ico .cap,.tod .cap{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font:400 10px/1.2 'Mitr',sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.8);pointer-events:none}
 .tod{color:#fff}
-.t-night .L-grade{background:linear-gradient(rgba(10,12,48,.6),rgba(10,12,48,.6) calc(var(--water) + 2px),transparent calc(var(--water) + 3px))!important}
+.t-night .L-grade{background:linear-gradient(rgba(10,12,48,.6),rgba(10,12,48,.6) calc(var(--water) + 20px),transparent calc(var(--water) + 21px))!important}
+.t-gold .L-pier{filter:sepia(.18) saturate(1.15) brightness(.97)}.t-dawn .L-pier{filter:brightness(.88) saturate(.9)}
 /* labels: one size system — main menus (cream pill), small places (quiet chip), pets (paw) — centred on their building */
 .lbl{position:absolute;transform:translate(-50%,-50%);border:0;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;font-family:'Mitr',sans-serif;line-height:1.15}
 .lbl::after{content:"";position:absolute;inset:-8px -4px}
@@ -327,6 +328,20 @@ body:not(.t-night) .nite{display:none!important}
 .lbl:active{transform:translate(-50%,-50%) scale(.95)}
 .rowface{display:flex;align-items:center;gap:8px}.rowface img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 15%;box-shadow:0 0 0 1.5px var(--ink)}
 .tod span.cap{display:block!important}
+/* main menus: the original look (white type, soft shadow, gold rule, smoky band) — centred on the building, a little smaller */
+.lbl.tag2.c{transform:translate(-50%,-50%);flex-direction:column;align-items:center;gap:0;padding:4px 0;background:none;box-shadow:none;text-align:center;min-height:0}
+.lbl.tag2.c .th{position:relative;font-size:18px;padding:1px 12px 0;line-height:1.1}
+.lbl.tag2.c .th::after{left:-14px;right:-14px;top:12%;bottom:-38%;background:radial-gradient(closest-side,rgba(27,30,69,.55),rgba(27,30,69,0));transform:none}
+.lbl.tag2.c .en{position:relative;font-size:7px;letter-spacing:2.6px;padding:3px 10px 3px 12px}
+.lbl.tag2.c .en::before{left:4px;right:4px;background:linear-gradient(90deg,rgba(227,168,59,0),var(--gold),rgba(227,168,59,0))}
+.lbl.tag2.c .n{top:-4px;right:-2px}
+/* decorate */
+#page .go.deco{margin:0 0 14px;background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px var(--ink),0 2px 0 1px var(--ink)}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.dchip{min-height:78px;border:0;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;font:400 11.5px 'Mitr',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 0 0 1.5px rgba(31,35,64,.25)}
+.dchip i{width:100%;height:38px;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
+.dchip i.sw{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 1px rgba(31,35,64,.3)}
+.dchip.on{box-shadow:0 0 0 2.5px var(--pink),0 2px 0 1px var(--pink);background:#fff2f6}
 /* wind */
 .sway{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
 .breeze{transform-origin:50% 100%;animation:breeze 4.5s ease-in-out infinite}
@@ -416,6 +431,7 @@ body:not(.t-night) .nite{display:none!important}
 <div id="kru"><img src="../a/coach_face.webp" alt="ครูแดง"><span id="kru-t"></span></div>
 <button id="tod" class="tod" aria-label="เปลี่ยนเวลา"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="cap"></span></button>
 <nav class="side right" aria-label="เมนูลัด">
+  <button class="ico" onclick="Story.openMap()" aria-label="เนื้อเรื่องหลัก"><span class="cap">เนื้อเรื่อง</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
   <button class="ico" data-page="cal" aria-label="ปฏิทิน"><span class="cap">ปฏิทิน</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
   <button class="ico" data-page="cards" aria-label="การ์ดซัพพอร์ต"><span class="cap">การ์ด</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2" transform="rotate(-8 10 10)"/><rect x="9" y="6" width="11" height="15" rx="2"/></svg></button>
 </nav>

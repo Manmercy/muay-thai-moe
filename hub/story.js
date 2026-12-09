@@ -101,5 +101,5 @@ function openBook(tab = 'her') { if (!root) build(); mode = 'book'; root.classNa
 }
 window.Story = { openMap, openBook };
 // the van's label says where the story is waiting
-const vanTag = () => { const e = document.querySelector('.lbl[data-k="van"] small'); if (e && window.HUB_G) e.textContent = storyGoal(); else setTimeout(vanTag, 400); }; vanTag();
+
 })();
