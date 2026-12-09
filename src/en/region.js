@@ -1875,7 +1875,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"Off-s
      {n:"alicia",f:"flustered",l:"casual",t:"...Don't get the wrong idea. I didn't dare say that because you were standing there... maybe a little."}],cb,{bg:"tvstudio",look:"casual"});}),{bg:"tvstudio",look:"casual"}),
   done:(G)=>addMail(G,{kind:"letter",from:"Alicia",title:"Update from the Princess",body:
    "Dear Manager of Sirichai Camp,\n\nI've told Naka Energy Drink I won't make any content I haven't chosen myself. They want to renegotiate... I'm in no hurry to answer.\n\nThat sasaeng group is banned from every event now. Mabelle made a light-up \"Sirichai Camp\" sign for backstage. Minnie asked for Kru Daeng's number (don't ask why).\n\nYesterday I trained for six hours without turning on a camera once. It felt... mine.\n\nAlicia"})};
-function rgSideDue(G,T){const R=G.region,D=ROAD_DEST[T.dest];if(!R||!D||T.fa||T.series||T.local)return null;const X=RG_SIDE[D.r];if(!X)return null;
+function rgSideDue(G,T){const R=G.region,D=ROAD_DEST[T.dest];if(!R||!D||T.fa||T.series)return null; /* v1.91.388: a local (belt-held) trip can bring her act-1 trouble back too, so a lost side fight is never gone for good — the epic waits for it */const X=RG_SIDE[D.r];if(!X)return null;
   const S=(R.side=R.side||{})[D.r]=R.side[D.r]||{};if(S.won)return null;if(R.joined&&R.joined[X.cid])return null;if(!(R.arrived||{})[D.r])return null;
   if(S.triedAbs!=null&&S.triedAbs===T.abs)return null;return X;}
 /* ---------- v1.91.122 (Man): the camp's own journey through the Four Regions ----------
