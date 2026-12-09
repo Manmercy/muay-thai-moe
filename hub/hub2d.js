@@ -126,13 +126,12 @@ function plan() {
 }
 // lit openings, in each piece's own 2x pixels [x, y, w, h, kind]
 const OPEN = {
-  gym_1: [[104, 150, 244, 96, 'room']], office_1: [[38, 108, 64, 52], [142, 112, 36, 80, 'door']],
-  bunk_1: [[60, 76, 40, 34], [210, 76, 40, 34], [128, 82, 44, 76, 'door']], cafe: [[80, 150, 180, 86, 'room']],
-  trophy_hut: [[40, 100, 160, 76, 'room']],
+  office_1: [[38, 108, 64, 52], [142, 112, 36, 80, 'door']],
+  bunk_1: [[60, 76, 40, 34], [210, 76, 40, 34], [128, 82, 44, 76, 'door']],
 };
 const BULBS = [];
 const PUDDLES = [[150, 720, 60, 12], [90, 862, 46, 10], [196, 1060, 70, 14], [170, 1200, 56, 11], [214, 1320, 80, 15], [140, 1460, 50, 10]];
-const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine']);
+const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine', 'yard', 'ghost']);
 
 /* ---------- build ---------- */
 const world = $('#world'), sizer = $('#sizer'), sc = $('#scroller');
@@ -193,7 +192,9 @@ function buildSpots() {
   SPOTS.forEach(([k, x, y, w, h, ly, al, th, en]) => {
     const hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', th); Object.assign(hit.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     if (!al) { hit.onclick = e => { const r = hit.getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); }; layers.tags.append(hit); return; }
-    const tag = document.createElement('button'); tag.className = 'tag2 ' + al + (MINOR.has(k) ? ' minor' : ''); tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true');
+    const tag = document.createElement('button'); tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true');
+    if (MINOR.has(k)) { tag.className = 'pin'; Object.assign(tag.style, { left: Math.max(VIS_L + 44, Math.min(VIS_R - 44, x + w / 2)) + 'px', top: (k === 'shrine' ? y + h - 6 : y + 6) + 'px' }); const n = T[k]; tag.innerHTML = th + (n ? `<i class="n">${n}</i>` : ''); const go = () => { const r = hit.getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); }; hit.onclick = go; tag.onclick = go; layers.tags.append(hit, tag); return; }
+    tag.className = 'tag2 ' + al;
     Object.assign(tag.style, { top: ly + 'px', [al === 'l' ? 'left' : 'right']: (al === 'l' ? VIS_L - 6 : W - VIS_R - 6) + 'px' });
     const n = T[k]; tag.innerHTML = `<span class="th">${th}${n ? `<i class="n">${n}</i>` : ''}</span><span class="en">${en}</span>`;
     const go = e => { const r = (e.currentTarget === tag ? tag : hit).getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); };
@@ -396,7 +397,7 @@ function phase() { if (FORCE) return FORCE; const q = new URLSearchParams(locati
 function applyTime() { document.body.classList.remove('t-dawn', 't-day', 't-gold', 't-night'); document.body.classList.add('t-' + phase()); document.body.classList.toggle('rain', !!rainy()); }
 applyTime(); setInterval(applyTime, 60000);
 { const order = [null, 'dawn', 'day', 'gold', 'night', 'night+rain', 'day+rain'], NAME = { null: 'เวลาจริง', dawn: 'เช้ามืด', day: 'กลางวัน', gold: 'เย็น', night: 'กลางคืน', 'night+rain': 'คืนฝนตก', 'day+rain': 'ฝนตก' };
-  const b = document.getElementById('tod'); if (b) { const show = () => { b.querySelector('span').textContent = FORCE_NAME ? NAME[FORCE_NAME] : 'เวลาจริง · ' + NAME[phase()] + (rainy() ? ' · ฝน' : ''); };
+  const b = document.getElementById('tod'); if (b) { const show = () => { b.title = b.querySelector('span').textContent = FORCE_NAME ? NAME[FORCE_NAME] : 'เวลาจริง · ' + NAME[phase()] + (rainy() ? ' · ฝน' : ''); };
     let ix = 0; b.onclick = () => { ix = (ix + 1) % order.length; const o = order[ix]; FORCE = o ? o.split('+')[0] : null; RAIN = o && o.includes('rain') ? true : (o ? false : null); FORCE_NAME = o; applyTime(); show(); composeCamp && imgs.gym_1 && composeCamp(); }; show(); } }
 
 /* ---------- go ---------- */
