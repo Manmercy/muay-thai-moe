@@ -181,7 +181,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"ล้าพอสมควร ลดเป็นซ้อมเบาก็ได้":`จุดแข็งคือ${({punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"})[top]} เน้นตรงนั้นให้คม แล้วค่อยเสริมที่ขาด`;}
 /* v1.91.396: Quick Mode gets the same timing drill, once a week, for the menus that hit the bag */
-function qDrillBtn(f){if(f.injury||!DRILL_ROW[f.plan.preset])return "";if(f.drillWeek===gameWeek(G))return `<span class="qh-drill done">โบนัสซ้อม +${Math.round((f.drillBonus||0)*100)}%</span>`;
+function qDrillBtn(f){if(f.injury||!DRILL_ROW[f.plan.preset])return `<span class="qh-drill ph" aria-hidden="true">·</span>`; /* keeps the stage the same height, so nothing below jumps */if(f.drillWeek===gameWeek(G))return `<span class="qh-drill done">โบนัสซ้อม +${Math.round((f.drillBonus||0)*100)}%</span>`;
   return `<button class="qh-drill" data-act="qdrill">🥊 ซ้อมจังหวะ ลุ้นโบนัส</button>`;}
 function qhubHTML(){const f=G.F[casPick(G)];if(!f)return "";const L=typeof trLocked==="function"&&trLocked(f),cur=f.plan.preset,nb=nextBooking(f),offers=G.offers.filter(o=>o.a===f.id).length;
   const btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="qtrain" data-v="${k}" title="${esc((PRESETS[k].desc||"").split(":").pop().trim())}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`; /* v1.91.388 (Man: "too dense"): icon + name only; what the picked menu trains is shown once, under her */
