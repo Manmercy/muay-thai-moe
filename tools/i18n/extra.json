@@ -37276,5 +37276,21 @@
  "รอบที่ปั้น": "Runs",
  "การ์ดผู้จัดการ": "Manager card",
  "<h3>สถิติของคุณ</h3>\n   <div class=\"qst-wrap\"><table class=\"qst\"><thead><tr><th></th><th>รอบ</th><th>แชมป์</th><th>รองฯ</th><th>ตกรอบ</th><th>พลาด</th><th>หัวใจ</th></tr></thead><tbody>": "<h3>Your stats</h3>\n   <div class=\"qst-wrap\"><table class=\"qst\"><thead><tr><th></th><th>Runs</th><th>Champ</th><th>2nd</th><th>Out</th><th>Missed</th><th>Hearts</th></tr></thead><tbody>",
- "\"></canvas>\n   <div class=\"qcard-btns\"><button class=\"btn primary qcard-share\" data-act=\"qshare\">แชร์การ์ด</button><button class=\"btn qcard-save\" data-act=\"qsave\">บันทึกรูป</button></div></figure>": "\"></canvas>\n   <div class=\"qcard-btns\"><button class=\"btn primary qcard-share\" data-act=\"qshare\">Share card</button><button class=\"btn qcard-save\" data-act=\"qsave\">Save image</button></div></figure>"
+ "\"></canvas>\n   <div class=\"qcard-btns\"><button class=\"btn primary qcard-share\" data-act=\"qshare\">แชร์การ์ด</button><button class=\"btn qcard-save\" data-act=\"qsave\">บันทึกรูป</button></div></figure>": "\"></canvas>\n   <div class=\"qcard-btns\"><button class=\"btn primary qcard-share\" data-act=\"qshare\">Share card</button><button class=\"btn qcard-save\" data-act=\"qsave\">Save image</button></div></figure>",
+ "ใส่ชื่อที่จะแสดงก่อนนะ": "Enter a display name first",
+ "<p class=\"meta\">คะแนนรอบที่ดีที่สุดของแต่ละคน (คะแนนเดียวกับที่ใช้ตัดเกรด)": "<p class=\"meta\">Each player's best run score (the same score that sets the grade)",
+ "<div class=\"hofme\"><span><b>ขึ้นกระดานด้วยไหม?</b><small>แสดงแค่ชื่อที่ตั้งตรงนี้ กับสาว เกรด และคะแนนของรอบที่ดีที่สุด</small></span><span class=\"hofjoin\"><input id=\"qlbname\" maxlength=\"16\" value=\"\" placeholder=\"ชื่อที่จะแสดง\" aria-label=\"ชื่อที่แสดงบนกระดาน\"><button class=\"btn sm primary\" data-act=\"qlbjoin\">ขึ้นกระดาน</button></span></div>": "<div class=\"hofme\"><span><b>Join the board?</b><small>Shows only the name you set here, plus the girl, grade and score of your best run</small></span><span class=\"hofjoin\"><input id=\"qlbname\" maxlength=\"16\" value=\"\" placeholder=\"Display name\" aria-label=\"Name shown on the board\"><button class=\"btn sm primary\" data-act=\"qlbjoin\">Join</button></span></div>",
+ "</small></span><button class=\"btn sm ghost\" data-act=\"qlboff\">ออกจากกระดาน</button></div>": "</small></span><button class=\"btn sm ghost\" data-act=\"qlboff\">Leave the board</button></div>",
+ "ปั้นจบหนึ่งรอบแล้วชื่อจะขึ้นกระดาน": "Finish a run and your name goes up",
+ "กำลังส่งรอบที่ดีที่สุดของคุณ…": "Sending your best run…",
+ " แต้ม</small></span></div>": " pts</small></span></div>",
+ " เกรด ": " grade ",
+ " · รอบที่ดีที่สุด ": " · best run ",
+ "<p class=\"meta hofe\">ยังไม่มีใครขึ้นกระดาน Quick Mode เป็นคนแรกเลยไหม</p>": "<p class=\"meta hofe\">Nobody is on the Quick Mode board yet. Want to be first?</p>",
+ "</b> แต้ม</span></li>": "</b> pts</span></li>",
+ "\"></canvas>\n   <div class=\"qcard-btns\"><button class=\"btn primary qcard-share\" data-act=\"qshare\">แชร์การ์ด</button><button class=\"btn qcard-save\" data-act=\"qsave\">บันทึกรูป</button><button class=\"btn gold qcard-lb\" data-act=\"qlbopen\">🏆 อันดับออนไลน์</button></div></figure>": "\"></canvas>\n   <div class=\"qcard-btns\"><button class=\"btn primary qcard-share\" data-act=\"qshare\">Share card</button><button class=\"btn qcard-save\" data-act=\"qsave\">Save image</button><button class=\"btn gold qcard-lb\" data-act=\"qlbopen\">🏆 Online ranking</button></div></figure>",
+ "\">เนื้อเรื่อง</button><button role=\"tab\" data-act=\"hofq\" data-v=\"1\" aria-selected=\"": "\">Story</button><button role=\"tab\" data-act=\"hofq\" data-v=\"1\" aria-selected=\"",
+ "<h3 class=\"hoft\">🏆 หอเกียรติยศออนไลน์</h3><div class=\"seg hoftabs\" role=\"tablist\"><button role=\"tab\" data-act=\"hofq\" data-v=\"0\" aria-selected=\"": "<h3 class=\"hoft\">🏆 Online Hall of Fame</h3><div class=\"seg hoftabs\" role=\"tablist\"><button role=\"tab\" data-act=\"hofq\" data-v=\"0\" aria-selected=\"",
+ "<button class=\"btn sm ghost mback\" data-act=\"qhall\">◂ กลับหอเกียรติยศ Quick Mode</button>": "<button class=\"btn sm ghost mback\" data-act=\"qhall\">◂ Back to the Quick Mode hall</button>",
+ " แต้ม</small></span><button class=\"btn sm ghost qlb-off\" data-act=\"qlboff\">ออกจากกระดาน</button></div>": " pts</small></span><button class=\"btn sm ghost qlb-off\" data-act=\"qlboff\">Leave the board</button></div>"
 }

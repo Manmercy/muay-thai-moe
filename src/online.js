@@ -59,6 +59,7 @@ function hofBtnHTML(t){return t?`<button class="tm-sub" data-act="hofopen">${PXI
 if(typeof ACT!=="undefined"){
   ACT.hofopen=()=>{UI.modal={type:"hof"};lbLoad(true);render();};
   ACT.hoftab=d=>{UI.hofTab=d.v;render();};
+  ACT.hofq=d=>{UI.hofQ=d.v==="1";render();};
   ACT.hofon=async()=>{const el=document.getElementById("hofname");const n=(el?el.value:"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
     if(!n){toast("ตั้งชื่อที่จะแสดงก่อนนะครับ");return;}G.hof={on:1,name:n,n:0};hofId(G);save();toast("กำลังส่ง…");
     const ok=await hofPost({camp:G.hofId,name:n,items:hofItems(G)});G.hof.n=(G.honors||[]).length;save();toast(ok?"ขึ้นกระดานแล้ว!":"ยังส่งไม่ได้ จะลองใหม่ตอนจบสัปดาห์");hofLoad();render();};
@@ -95,7 +96,9 @@ function lbHTML(){const D=UI.lbData,me=lbMeId(),meC=me?me.slice(0,8):null,L=D&&D
     :typeof G!=="undefined"&&G&&!lbOn(G)?`<div class="hofme lbme"><span><b>ค่ายของคุณซ่อนอยู่</b><small>เปิดแสดงได้ในหน้าตั้งค่า</small></span></div>`:"";
   return `<p class="meta">ค่ายที่ชกมากที่สุด นับทุกไฟต์ตั้งแต่เปิดค่าย${D&&D.n?` · ทั้งหมด ${D.n} ค่าย`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
 
-function hofHTML(){return `<h3 class="hoft">🏆 หอเกียรติยศออนไลน์</h3>${lbHTML()}`;}
+/* v1.91.404 (Man: one online board with a tab for the story and a tab for Quick Mode; the scores are not mixed) */
+function hofHTML(){const t=UI.hofQ?"q":"s";if(t==="q"&&typeof qlbLoad==="function"&&!UI.qlbData&&!UI.qlbBusy)qlbLoad();
+  return `${UI.modal&&UI.modal.back==="qhall"?`<button class="btn sm ghost mback" data-act="qhall">◂ กลับหอเกียรติยศ Quick Mode</button>`:""}<h3 class="hoft">🏆 หอเกียรติยศออนไลน์</h3><div class="seg hoftabs" role="tablist"><button role="tab" data-act="hofq" data-v="0" aria-selected="${t==="s"}">เนื้อเรื่อง</button><button role="tab" data-act="hofq" data-v="1" aria-selected="${t==="q"}">Quick Mode</button></div>${t==="q"&&typeof qlbHTML==="function"?qlbHTML():lbHTML()}`;}
 /* the title screen shows who has fought the most */
 function lbTitleHTML(){const L=UI.lbData&&UI.lbData.lb&&UI.lbData.lb.fights;if(!L||!L.length)return "";const r=L[0];
   return `<p class="onl lbtop">👑 ค่ายชกมากสุดตอนนี้ <b>${esc(r.name)}</b> · ${fmtN(r.f)} ไฟต์</p>`;}

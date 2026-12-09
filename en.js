@@ -8170,7 +8170,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.403";
+const VERSION="1.91.404";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -20247,7 +20247,7 @@ function qHallAdd(G,res,w,l){if(G.casual.hall)return G.casual.hall;const p=casPi
   const hv=typeof qHeartOK==="function"&&qHeartOK(G)?(res==="champion"||res==="final"?"win":"lose"):"";
   const rec={id:Date.now().toString(36)+Math.floor(rng()*1e4).toString(36),p,camp:G.casual.camp,res,g,sc,w,l,o:Math.round(ovr(f.a)*10)/10,top,st,at:Date.now(),m:(G.casual.mentors||[]).map(m=>m.p),hv,bd:typeof qBond==="function"?qBond(G):0,ms:Math.round(G.casual.ms||0),wk:G.week}; /* v1.91.401: heart scene seen, bond, active play time, last week */
   try{window.MTM_STATS&&MTM_STATS.track("quick_end",{girl:p,result:res,grade:g,wins:w,losses:l,heart:hv||"none",bond:rec.bd,minutes:Math.round(rec.ms/60000),end_week:G.week,mentors:rec.m.length,choices:(G.casual.bondLog||[]).map(x=>x[1]).join(",")});}catch(e){}
-  H.push(rec);qHallSave(H);const now=qTitlesOf(H),fresh=now.filter(x=>!before.includes(x));
+  H.push(rec);qHallSave(H);try{if(typeof qlbSend==="function")setTimeout(qlbSend,0);}catch(e){} /* v1.91.404: keeps the online board current when the player joined it */const now=qTitlesOf(H),fresh=now.filter(x=>!before.includes(x));
   G.casual.hall={rec,fresh};try{save();}catch(e){}return G.casual.hall;}
 
 /* ---- the ending ---- */
@@ -20339,13 +20339,38 @@ async function qcDraw(cv){const H=qHall();if(!H.length)return;const x=cv.getCont
 function qCardHTML(H){if(!H.length)return `<div class="qcard-empty"><b>Manager card</b><span>Finish one run and your card shows up here</span></div>`;
   const champ=H.filter(r=>r.res==="champion").length,hearts=CASUAL_IDS.reduce((a,id)=>a+qHeartsOf(H,id).length,0);
   return `<figure class="qcard"><canvas width="1080" height="1350" data-qcard="1" role="img" aria-label="Manager card: trained ${H.length} runs, champion ${champ} times, heart scenes ${hearts} of ${CASUAL_IDS.length*2}"></canvas>
-   <div class="qcard-btns"><button class="btn primary qcard-share" data-act="qshare">Share card</button><button class="btn qcard-save" data-act="qsave">Save image</button></div></figure>`;}
+   <div class="qcard-btns"><button class="btn primary qcard-share" data-act="qshare">Share card</button><button class="btn qcard-save" data-act="qsave">Save image</button><button class="btn gold qcard-lb" data-act="qlbopen">🏆 Online ranking</button></div></figure>`;}
 async function qShare(saveOnly){const cv=document.querySelector("canvas[data-qcard]");if(!cv)return;if(!cv.dataset.painted)await qcDraw(cv);
   const blob=await new Promise(r=>{try{cv.toBlob(r,"image/png");}catch(e){r(null);}});if(!blob){toast("This browser can't save the image");return;}
   const file=new File([blob],"muaythaimoe-manager-card.png",{type:"image/png"});try{window.MTM_STATS&&MTM_STATS.track("quick_share",{runs:qHall().length,how:saveOnly?"save":"share"});}catch(e){}
   try{if(!saveOnly&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe",text:"My Quick Mode manager card"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);toast("Card image saved");}
 {const _rq=render;render=function(){const out=_rq.apply(this,arguments);try{const cv=document.querySelector("canvas[data-qcard]:not([data-painted])");if(cv){cv.dataset.painted="0";qcDraw(cv);}}catch(e){}return out;};}
+
+
+/* ---- v1.91.404 Quick Mode online board: the best run of each player, top 10 + your rank. Opt-in with a name; removable.
+   Server: tools/worker-qlb.js (an endpoint for the existing mtm-online worker). Only the name, girl, grade, score, record and minutes go up. ---- */
+const QLB_URL=()=>(typeof LB_URL!=="undefined"?LB_URL:"https://mtm-online.muaythaimoe.workers.dev")+"/qlb";
+const qlbId=()=>{try{let id=localStorage.getItem("mtm_qid");if(!id){const a="abcdefghijklmnopqrstuvwxyz0123456789";id="";for(let i=0;i<20;i++)id+=a[Math.floor(Math.random()*36)];localStorage.setItem("mtm_qid",id);}return id;}catch(e){return "";}};
+const qlbName=()=>{try{return localStorage.getItem("mtm_qname")||"";}catch(e){return "";}};
+const qlbBest=()=>{const H=qHall();return H.slice().sort((a,b)=>b.sc-a.sc||(a.ms||9e9)-(b.ms||9e9))[0]||null;};
+function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b)return Promise.resolve();
+  const body={id:qlbId(),name:nm,p:b.p,g:b.g,sc:b.sc,w:b.w,l:b.l,res:b.res,ms:b.ms||0,run:b.id,v:typeof VERSION!=="undefined"?VERSION:""};
+  return fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).catch(()=>{});}
+function qlbLoad(){UI.qlbBusy=true;UI.qlbErr=false;try{fetch(QLB_URL()+"?me="+qlbId()).then(r=>r.ok?r.json():null).then(j=>{UI.qlbBusy=false;if(j&&j.ok)UI.qlbData=j;else UI.qlbErr=true;render();}).catch(()=>{UI.qlbBusy=false;UI.qlbErr=true;render();});}catch(e){UI.qlbBusy=false;UI.qlbErr=true;}}
+function qlbHTML(){const D=UI.qlbData,me=qlbId().slice(0,8),L=D&&D.top||[],nm=qlbName();
+  const row=(r,i)=>`<li class="${r.c===me?"me":""}"><span class="hofr">${i+1}</span><img class="qlb-f" src="${faceSrc(r.p,"happy")}" alt=""><span class="hofn">${esc(r.name)}<small>${esc(qpName(r.p))} · won ${r.w} lost ${r.l}</small></span><b class="qp-g g-${r.g}">${r.g}</b><span class="hofw lbv"><b>${r.sc}</b> pts</span></li>`;
+  const list=!D?`<p class="meta">${UI.qlbErr?"Can't reach the board right now. Please try again later.":"Loading…"}</p>`:L.length?`<ol class="hofl lbl">${L.map(row).join("")}</ol>`:`<p class="meta hofe">Nobody is on the Quick Mode board yet. Want to be first?</p>`;
+  const M=D&&D.me,b=qlbBest();
+  const mine=nm&&M?`<div class="hofme lbme"><span><b>Your rank</b><small>${esc(M.name)} · best run ${esc(qpName(M.p))} grade ${M.g}</small></span><span class="lbrk">#${M.rank}<small>${M.sc} pts</small></span><button class="btn sm ghost qlb-off" data-act="qlboff">Leave the board</button></div>`
+    :nm?`<div class="hofme lbme"><span><b>${esc(nm)}</b><small>${b?"Sending your best run…":"Finish a run and your name goes up"}</small></span><button class="btn sm ghost" data-act="qlboff">Leave the board</button></div>`
+    :`<div class="hofme"><span><b>Join the board?</b><small>Shows only the name you set here, plus the girl, grade and score of your best run</small></span><span class="hofjoin"><input id="qlbname" maxlength="16" value="" placeholder="Display name" aria-label="Name shown on the board"><button class="btn sm primary" data-act="qlbjoin">Join</button></span></div>`;
+  return `<p class="meta">Each player's best run score (the same score that sets the grade)${D&&D.n?` · ${D.n} fighters in camp`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+ qlbjoin:()=>{const el=document.getElementById("qlbname"),v=(el&&el.value||"").replace(/[<>]/g,"").trim().slice(0,16);if(!v){toast("Enter a display name first");return;}try{localStorage.setItem("mtm_qname",v);}catch(e){}
+   try{window.MTM_STATS&&MTM_STATS.track("quick_board_join",{});}catch(e){}qlbSend().then(()=>{UI.qlbData=null;qlbLoad();});render();},
+ qlboff:()=>{try{localStorage.removeItem("mtm_qname");}catch(e){}fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
+ qlbopen:()=>{UI.hofQ=true;UI.qlbData=null;UI.modal={type:"hof",back:"qhall"};render();}});
 
 /* ---- the Quick Mode hall ---- */
 function qhallHTML(){const H=qHall(),T=qTitlesOf(H),byP={};for(const r of H){const b=byP[r.p]=byP[r.p]||{n:0,best:null,champ:0};b.n++;if(r.res==="champion")b.champ++;if(!b.best||QG_CUT.findIndex(x=>x[0]===r.g)<QG_CUT.findIndex(x=>x[0]===b.best))b.best=r.g;}
@@ -20747,6 +20772,7 @@ function hofBtnHTML(t){return t?`<button class="tm-sub" data-act="hofopen">${PXI
 if(typeof ACT!=="undefined"){
   ACT.hofopen=()=>{UI.modal={type:"hof"};lbLoad(true);render();};
   ACT.hoftab=d=>{UI.hofTab=d.v;render();};
+  ACT.hofq=d=>{UI.hofQ=d.v==="1";render();};
   ACT.hofon=async()=>{const el=document.getElementById("hofname");const n=(el?el.value:"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
     if(!n){toast("Pick a name to show first.");return;}G.hof={on:1,name:n,n:0};hofId(G);save();toast("Sending…");
     const ok=await hofPost({camp:G.hofId,name:n,items:hofItems(G)});G.hof.n=(G.honors||[]).length;save();toast(ok?"You're on the board!":"Couldn't send yet. It will try again at the end of the week.");hofLoad();render();};
@@ -20783,7 +20809,9 @@ function lbHTML(){const D=UI.lbData,me=lbMeId(),meC=me?me.slice(0,8):null,L=D&&D
     :typeof G!=="undefined"&&G&&!lbOn(G)?`<div class="hofme lbme"><span><b>Your camp is hidden</b><small>You can show it again in Settings</small></span></div>`:"";
   return `<p class="meta">The camps that have fought the most, counting every fight since the camp opened ${D&&D.n?` · ${D.n} camps`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
 
-function hofHTML(){return `<h3 class="hoft">🏆 Online Hall of Fame</h3>${lbHTML()}`;}
+/* v1.91.404 (Man: one online board with a tab for the story and a tab for Quick Mode; the scores are not mixed) */
+function hofHTML(){const t=UI.hofQ?"q":"s";if(t==="q"&&typeof qlbLoad==="function"&&!UI.qlbData&&!UI.qlbBusy)qlbLoad();
+  return `${UI.modal&&UI.modal.back==="qhall"?`<button class="btn sm ghost mback" data-act="qhall">◂ Back to the Quick Mode hall</button>`:""}<h3 class="hoft">🏆 Online Hall of Fame</h3><div class="seg hoftabs" role="tablist"><button role="tab" data-act="hofq" data-v="0" aria-selected="${t==="s"}">Story</button><button role="tab" data-act="hofq" data-v="1" aria-selected="${t==="q"}">Quick Mode</button></div>${t==="q"&&typeof qlbHTML==="function"?qlbHTML():lbHTML()}`;}
 /* the title screen shows who has fought the most */
 function lbTitleHTML(){const L=UI.lbData&&UI.lbData.lb&&UI.lbData.lb.fights;if(!L||!L.length)return "";const r=L[0];
   return `<p class="onl lbtop">👑 Most fights right now: <b>${esc(r.name)}</b> · ${fmtN(r.f)} fights</p>`;}

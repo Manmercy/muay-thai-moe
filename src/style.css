@@ -4241,3 +4241,11 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qcard-empty{display:grid;gap:4px;margin:4px 0 14px;padding:18px;border-radius:10px;text-align:center;background:repeating-linear-gradient(-45deg,rgba(255,210,63,.06) 0 12px,transparent 12px 24px);box-shadow:inset 0 0 0 2px rgba(255,210,63,.35)}
 .qcard-empty b{color:#ffd23f;font-size:16px}.qcard-empty span{font-size:13px;color:var(--muted,#b9b2d0)}
 .qcard-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.qcard-btns .btn{min-width:150px}
+/* v1.91.404 online board tabs + Quick board rows */
+.hoftabs{display:flex;margin:0 0 10px}.hoftabs button{flex:1}
+.hoftabs button[aria-selected="true"]{background:#ffd23f;color:#1b1530}
+.qlb-f{width:30px;height:30px;border-radius:50%;flex:0 0 auto;background:#2a2340}
+.lbl .hofn small{display:block;font-size:11px;color:var(--muted,#b9b2d0)}
+.lbl .qp-g{min-width:22px;text-align:center;border-radius:4px;color:#fff;font-size:12px;padding:1px 4px}
+.qcard-lb{flex-basis:100%;max-width:308px}
+.lbme .qlb-off{flex-basis:100%;justify-self:end;margin-left:auto;font-size:12px;min-height:32px}
