@@ -279,12 +279,12 @@ const xlPloyNear=G=>G.F.ploy&&G.F.ploy.met&&(G.F.ploy.bond||0)>=40;
 EVENTS.push({id:"xl_sis1",look:"casual",bg:"camp",pri:35,when:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=45&&xlPloyNear(G)&&!isAway(G,"ploy"),steps:[
  xN("พลอยวางโทรศัพท์ลงตรงหน้าคุณ หน้าจอเปิดแชทของพี่สาว ข้อความล่าสุด: \"ผู้จัดการค่ายเธอวิ่งช้ามาก ฝากบอกด้วย\""),
  {n:"ploy",f:"pout",l:"casual",t:"พี่ฉันไม่ทักฉันก่อนมาสามปี แต่ทักเรื่องคุณสามวันติด"},{n:"ploy",f:"pout",l:"casual",t:"…ไปวิ่งกับพี่ฉันตอนไหน"},
- {n:"nar",t:"จะตอบว่าอะไร?",choice:[{t:"\"ไพลินคิดถึงเธอนะ แค่ไม่รู้จะเริ่มยังไง\"",fx:G=>{add(G,"ploy","bond",3);add(G,"pailin","bond",2);},then:[{n:"ploy",f:"sad",l:"casual",t:"…ฉันก็ไม่รู้เหมือนกัน"},{n:"ploy",f:"pout",l:"casual",t:"บอกพี่ว่าวันเสาร์นี้ ถ้าว่าง ให้มาวิ่งเขาที่นี่ วิ่งสามคน"}]},
+ {n:"nar",t:"จะตอบว่าอะไร?",choice:[{t:"\"ไพลินคิดถึงเธอนะ แค่ไม่รู้จะเริ่มยังไง\"",fx:G=>{add(G,"ploy","bond",3);add(G,"pailin","bond",2);},then:[{n:"ploy",f:"sad",l:"casual",t:"…ฉันก็ไม่รู้เหมือนกัน"},{n:"ploy",f:"happy",l:"casual",t:"บอกพี่ว่าวันเสาร์นี้ ถ้าว่าง ให้มาวิ่งเขาที่นี่ วิ่งสามคน"}]},
   {t:"\"หึงเหรอ\"",fx:G=>add(G,"ploy","bond",1),then:[{n:"ploy",f:"flustered",l:"casual",t:"หึงพี่หรือหึงคุณ ฉันยังไม่ตัดสินใจ อย่าเพิ่งถาม"}]}]}]});
 EVENTS.push({id:"xl_sis2",look:"casual",bg:"night",pri:36,when:G=>xlOn(G,"pailin")&&G.F.ploy&&G.F.ploy.met&&!isAway(G,"ploy")&&
   ((xlLov(G,"pailin")&&(G.F.ploy.bond||0)>=45)||(isPartner(G,"ploy")&&(G.F.pailin.bond||0)>=45)),steps:[
  {inject:G=>{const withP=xlLov(G,"pailin");return [xN("คืนนั้นสองพี่น้องนั่งคนละฝั่งของโต๊ะกินข้าวในค่าย ไม่มีใครแตะจานตัวเอง"),
-  withP?{n:"ploy",f:"pout",l:"casual",t:"พี่เอาทุกอย่างไปก่อนฉันตลอด ชกก่อน ไปกรุงเทพฯ ก่อน …คราวนี้ก็อีกแล้ว"}:{n:"pailin",f:"sad",l:"casual",t:"พลอยได้ทุกอย่างที่พี่อยากได้มาตลอด พรสวรรค์ หมัด …คราวนี้ก็คนนี้อีก"},
+  withP?{n:"ploy",f:"sad",l:"casual",t:"พี่เอาทุกอย่างไปก่อนฉันตลอด ชกก่อน ไปกรุงเทพฯ ก่อน …คราวนี้ก็อีกแล้ว"}:{n:"pailin",f:"sad",l:"casual",t:"พลอยได้ทุกอย่างที่พี่อยากได้มาตลอด พรสวรรค์ หมัด …คราวนี้ก็คนนี้อีก"},
   withP?{n:"pailin",f:"sad",l:"casual",t:"…พี่ไม่ได้แย่งนะ พลอย พี่แค่ไม่เคยกล้าขออะไรที่อยากได้จริง ๆ จนครั้งนี้"}:{n:"ploy",f:"sad",l:"casual",t:"…ฉันไม่เคยรู้เลยว่าพี่อยากได้อะไรจากฉัน เพราะพี่ไม่เคยพูด"},
   {n:"nar",t:"ทั้งคู่หันมามองคุณพร้อมกัน",choice:[
    {t:"\"พวกเธอสองคนสำคัญกับฉันคนละแบบ\"",fx:G2=>{add(G2,"ploy","bond",2);add(G2,"pailin","bond",2);},then:[{n:"pailin",f:"pout",l:"casual",t:"คำตอบการทูตมาก ฉันให้คะแนนหกเต็มสิบ"},{n:"ploy",f:"pout",l:"casual",t:"…ห้าเต็มสิบ แต่วันนี้ยกให้"}]},

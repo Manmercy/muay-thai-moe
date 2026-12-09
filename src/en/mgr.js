@@ -33,7 +33,7 @@ EVENTS.push(
      {n:"mali",f:"surprised",l:"casual",t:"An accountant came to run a boxing camp?! Mali thought you used to be a boxer~"},
      {n:"mali",f:"happy",l:"casual",t:"Then from now on Mali's khanom khrok goes in the 'morale' column, okay? It's an essential expense."}]},
    {t:"\"A job that wasn't as fun as here\"",fx:G=>add(G,"mali","bond",3),then:[
-     {n:"mali",f:"sad",l:"casual",t:"…Not fun?"},{n:"mali",f:"happy",l:"casual",t:"Then Mali will make it more fun here than that, so you won't want to go back."}]}]},
+     {n:"mali",f:"pout",l:"casual",t:"…Not fun?"},{n:"mali",f:"happy",l:"casual",t:"Then Mali will make it more fun here than that, so you won't want to go back."}]}]},
   {n:"nar",t:"Mali picks up the receipts that blew onto the floor and leaves a banana-leaf packet of khanom khrok by the keyboard."}]},
 
  {id:"mg_rin",pri:2,look:"casual",bg:"dorm_room",when:G=>mgAt(G,60)&&mgIn(G,"rin"),steps:[

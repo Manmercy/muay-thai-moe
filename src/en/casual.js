@@ -68,7 +68,7 @@ const qcHome=G=>{const p=casPick(G);return p==="kati"?"gymdusk":QC_BG[p]||"gym";
 /* v1.91.412 (Man): she trains at Chomphu's Red Line Gym; the room gets nicer at 5 and 12 upgrades (painted art for now, pixel room later) */
 const qGymLv=G=>{const t=typeof qfTotal==="function"?qfTotal(G):0;return t>=12?3:t>=5?2:1;};
 const qcKey=G=>"qgym"+qGymLv(G);
-if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"bg_qgym_1.webp",qgym2:"bg_qgym_2.webp",qgym3:"bg_qgym_3.webp",qroom1:"qgym/bg_qgym_room.webp",qroom2:"qgym/bg_qgym_room_2.webp",qroom3:"qgym/bg_qgym_room_3.webp"}); /* (Man: "the pixel room is too contrasty behind the portraits"): scenes use the soft painted gym, the gym tab keeps the pixel room */ /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
+if(typeof BGIMG!=="undefined")Object.assign(BGIMG,{qgym1:"bg_qgym_1.webp",qgym2:"bg_qgym_2.webp",qgym3:"bg_qgym_3.webp",qroom1:"qgym/bg_qgym_room.webp",qroom2:"qgym/bg_qgym_room_2.webp",qroom3:"qgym/bg_qgym_room_3.webp",qroom1n:"qgym/bg_qgym_room_night.webp",qroom2n:"qgym/bg_qgym_room_2_night.webp",qroom3n:"qgym/bg_qgym_room_3_night.webp"}); /* (Man: "the pixel room is too contrasty behind the portraits"): scenes use the soft painted gym, the gym tab keeps the pixel room */ /* v1.91.413: pixel room (Codex), same scale as the Sirichai gym */
 /* v1.91.413 (Man: "a gym picture like the camp, pixel people walking around, equipment upgrades with it"): the room is 640×360 art pixels;
    each upgrade level adds its own piece at the spot from Codex's manifest [file, w, h, x, y, anchor]. Bags come with the training gear. */
 /* v1.91.413b (Man: "the things in the room look messy"): laid out in three depth rows so nothing piles up —
@@ -85,12 +85,14 @@ const QRA_BAGS=[[["bag_1",330]],[["bag_1",300],["bag_2",360]],[["bag_3",300],["b
 const QRA_ORDER=["lights","video","gear","kitchen","ring","sauna","hill","recovery"]; /* back to front */
 /* v1.91.413c (Man: "Codex's pixel art is clean, why does it look messy in the game?"): the pieces are now cut from Codex's full-size originals and drawn smooth-scaled; this is where each one sits inside its manifest box [boxW, boxH, x0, y0, x1, y1] */
 const QRA_BOX={"gear_1":[140,110,10,0,128,110],"gear_2":[140,130,6,0,134,130],"gear_3":[150,130,28,0,122,130],"gear_4":[160,140,4,0,154,140],"gear_5":[170,150,22,0,146,150],"bag_1":[50,130,6,0,42,128],"bag_2":[50,130,6,0,42,128],"bag_3":[50,130,6,0,42,128],"bag_4":[50,130,2,0,46,88],"bag_5":[50,130,6,0,44,128],"hill_1":[120,80,2,24,118,80],"hill_2":[140,100,22,0,118,100],"hill_3":[150,110,2,26,148,110],"recovery_1":[110,70,2,30,108,70],"recovery_2":[120,80,14,0,104,80],"recovery_3":[130,100,2,42,128,100],"recovery_4":[140,110,2,54,138,110],"kitchen_1":[100,90,2,34,98,90],"kitchen_2":[110,100,2,26,108,100],"sauna_1":[70,110,2,0,68,110],"sauna_2":[80,120,2,2,78,120],"video_1":[70,50,18,0,50,50],"video_2":[90,60,2,2,88,60],"video_3":[110,70,2,22,108,70],"ring_1":[220,70,2,20,218,70],"ring_2":[240,110,2,2,238,110],"ring_3":[260,130,2,8,258,130]};
+function qNight(){const h=new Date().getHours();return h>=18||h<6;}
 function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
   const piece=([n,w,h,x,y,an],cls)=>{const B=QRA_BOX[n];let l=an==="tl"?x:x-w/2,t=an==="b"?y-h:y,ww=w;if(B){l=x-B[0]/2+B[2];t=(an==="b"?y-B[1]:y)+B[3];ww=B[4]-B[2];}const front=an==="b"&&y>=340;return `<img class="qra-p ${cls||""}${front?" front":""}" src="${ASSET}qgym/${n}.webp" alt="" style="left:${pc(l,640)};top:${pc(t,360)};width:${pc(ww,640)}">`;};
   let L="";for(const k of QRA_ORDER){const lv=F[k==="gear"?"gym":k]||0;if(!lv)continue;const r=QRA[k][Math.min(lv,QRA[k].length)-1];L+=piece(r);
     if(k==="gear")for(const [n,x] of QRA_BAGS[Math.min(lv,5)-1])L+=`<i class="qra-chain" style="left:${pc(x,640)};top:${pc(44,360)};height:${pc(QRA_BAG_Y-44+4,360)}"></i>`+piece([n,50,130,x,QRA_BAG_Y,"t"],"bag");
     if(k==="lights"&&lv>=2)L+=piece(["lights_glow",640,40,0,269,"tl"],"glow");}
-  return `<div class="qra" style="background-image:url(${ASSET}${BGIMG["qroom"+qGymLv(G)]})">${L}
+  const nt=qNight();/* v1.91.431 (Man: night = same room, dark outside): 18:00–05:59 on the player's clock the windows go dark and the lamps glow */
+  return `<div class="qra${nt?" night":""}" style="background-image:url(${ASSET}${BGIMG["qroom"+qGymLv(G)+(nt?"n":"")]})">${L}
    <div class="qra-coach" aria-hidden="true"><i></i></div>
    <canvas class="qra-me" width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>`;}
 function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`);return [

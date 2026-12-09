@@ -4373,3 +4373,5 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 /* v1.91.431: Quick gym at night — lamps glow brighter */
 .qra.night .qra-p.glow{opacity:1}
 .qra.night .qra-p:not(.glow){filter:brightness(.93) saturate(.94)}
+/* v1.91.432 (Man): the Christmas scene backdrops are toned down behind the girls (too bright and busy) — scenes only, the files stay as they are */
+.vn .vbg[style*="bg_xmas_"]{filter:saturate(.72) brightness(.8) contrast(.9)}

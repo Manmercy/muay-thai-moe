@@ -33,7 +33,7 @@ const QEND={
    {n:"nar",t:"Her little brother shouts in the background that the school boxing team is putting her photo up outside the classroom."},
    {n:"mali",f:"flustered",l:"casual",t:"Not the photo with my swollen face! Pick a nice one~!"}],
   final:[
-   {n:"mali",f:"sad",l:"casual",t:"Runner-up still pays prize money… enough for Grandma's medicine for months."},
+   {n:"mali",f:"happy",l:"casual",t:"Runner-up still pays prize money… enough for Grandma's medicine for months."},
    {n:"nar",t:"Mali smiles the whole way, until the car stops outside the house in Chaiya — then she cries on her mother's shoulder."},
    {n:"mali",f:"happy",l:"casual",t:"Next year Mali will bring home the gold one~ Promise."}],
   lose:[

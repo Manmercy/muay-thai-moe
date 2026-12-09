@@ -41,7 +41,7 @@ EVENTS.push(
   {n:"npc",who:TG_KR,t:"Kriangkrai, head coach of Golden Tiger. I came to see what's so special here that you took two of my fighters."},
   {n:"fah",f:"angry",l:"casual",t:"Fah doesn't belong to anyone!"},
   {n:"npc",who:TG_KR,t:"See? Still interrupting… nobody here teaches manners, I suppose."},
-  {n:"ploy",f:"angry",l:"casual",t:"Here they teach you to speak up when it hurts, Coach. Not to keep training until your ligament tears."},
+  {n:"ploy",f:"sad",l:"casual",t:"Here they teach you to speak up when it hurts, Coach. Not to keep training until your ligament tears."},
   {n:"nar",t:"Coach Kriangkrai looks at Ploy's knee for a moment, then notes something on his tablet."},
   {n:"npc",who:TG_KR,t:"I've seen plenty of camps that let fighters whine like this. They close within a year… See you in the ring, manager."},
   {choice:[{t:"Ask him to leave the camp",fx:G=>{add(G,"fah","morale",4);add(G,"ploy","morale",4);},then:[{n:"coach",t:"You heard. The gate's that way."},{n:"nar",t:"Kati stands beside Kru Daeng holding a broom, looking ready to use it."}]},
@@ -66,7 +66,7 @@ EVENTS.push(
  {id:"tg_smear",pri:4,look:"casual",bg:"market",when:G=>tgT(G)>=17&&tgF(G).tgCh2&&!tgDone(G),steps:[
   {n:"nar",t:"Wednesday morning, the whole market is passing phones around. Coach Kriangkrai's interview on a big boxing page has over a hundred thousand views."},
   {n:"npc",who:TG_KR,t:"(in the clip) Ploy's knee broke down because she trains at a small camp — no system, no doctor, no data. I'm genuinely worried about that girl."},
-  {n:"ploy",f:"angry",l:"casual",t:"…My knee tore while I was with him. He told me to keep training, with his own mouth."},
+  {n:"ploy",f:"sad",l:"casual",t:"…My knee tore while I was with him. He told me to keep training, with his own mouth."},
   {n:"kati",f:"angry",l:"casual",t:"How can he turn it upside down like that! Everyone watching believes him!"},
   {choice:[{t:"Hold a press conference with Ploy's doctor's certificate",fx:G=>{const F=tgF(G);F.tgSmear="press";F.tgSmearAt=absWeek(G)+2;G.rep=Math.max(0,G.rep-2);},then:[{n:"nar",t:"At the press conference the reporters ask only about the knee. Ploy answers every question herself, her voice steady throughout."},{n:"ploy",f:"sad",l:"casual",t:"…Talking about this in front of cameras is harder than fighting."}]},
    {t:"Have Rin dig to the source",fx:G=>{const F=tgF(G);F.tgSmear="rin";F.tgSmearAt=absWeek(G)+3;},then:[{n:"rin",f:"angry",t:"A man like that keeps training logs, I'm sure of it. He writes everything down. Give me three weeks."}]},
@@ -108,7 +108,7 @@ function tigerResultScene(G,b,win){if(!b||!b.tg)return null;const me=b.a,W=win==
     return [{n:"nar",t:W?`${G.F[me].name} wins! The whole Sirichai row is on its feet.`:`${G.F[me].name} loses… the Golden Tiger stands roar.`}];}
   const by=G.prodigy&&b.b===G.prodigy.B,pet=G.prodigy&&b.b===G.prodigy.A;
   if(me==="fah"&&by)return W?[{n:"nar",t:"The final bell. Baiyok stands panting in her corner, then crosses the ring to touch gloves with Fah. Nobody told her to."},{n:"npc",who:"Baiyok",t:"That spinning kick… Coach called it a pointless show move. But it really landed on me."},{n:"fah",f:"happy",l:"fight",t:"Because Fah trains for fun! You should try it, Baiyok."},{n:"nar",t:"In the Golden Tiger corner, Coach Kriangkrai snaps his tablet shut and leaves the stadium early."}]
-    :[{n:"nar",t:"Baiyok wins on points but doesn't raise her hands. She looks to Coach Kriangkrai's corner; he nods once and turns back to his phone."},{n:"fah",f:"sad",l:"fight",t:"You won and nobody even hugged you… Baiyok, if you ever want a hug, Fah's right here."},{n:"npc",who:"Baiyok",t:"…Next fight, I won't fight just to get a nod from him."}];
+    :[{n:"nar",t:"Baiyok wins on points but doesn't raise her hands. She looks to Coach Kriangkrai's corner; he nods once and turns back to his phone."},{n:"fah",f:"flustered",l:"fight",t:"You won and nobody even hugged you… Baiyok, if you ever want a hug, Fah's right here."},{n:"npc",who:"Baiyok",t:"…Next fight, I won't fight just to get a nod from him."}];
   if(me==="ploy"&&pet)return W?[{n:"nar",t:"Ploy wins, but she's the first to bend down and help Petchara up. The two of them stand leaning on each other in the middle of the ring for a long time."},{n:"npc",who:"Petcha",t:"You're as good as ever… no, better. At Golden Tiger you never fought like you were enjoying it."},{n:"ploy",f:"happy",l:"fight",t:"Because I'm not fighting to prove I'm not damaged goods anymore."}]
     :[{n:"nar",t:"Petchara edges it on points. Boss Suea claps louder than anyone, but Petchara walks over to Ploy first."},{n:"npc",who:"Petcha",t:"Your knee isn't a hundred percent, is it? I felt it from round two… next time I want you at full strength."},{n:"ploy",f:"sad",l:"fight",t:"…Then get ready for next time."}];
   return W?[{n:"nar",t:`${G.F[me].name} wins! Boss Suea leaves his seat before the referee even announces it.`},{n:"coach",t:"See? A small camp can bring down a tiger."}]
@@ -132,7 +132,7 @@ function tgFinalSteps(G){const F=tgF(G),L=tgLineup(G),again=(F.tgFinalTry||0)>0;
   return [{n:"nar",t:again?"Two months after losing the reckoning, Boss Suea sends the same letter again. This time the word 'rematch' is written in red pen.":"Boss Suea holds a press conference in the provincial ring, Coach Kriangkrai at his side with his tablet."},
    {n:"npc",who:TG_BOSS,t:"The reckoning! Three from Golden Tiger, three from Sirichai. Win two of three and take the title of the province's number-one camp!"},
    {n:"npc",who:TG_KR,t:"And if Sirichai wins… I'll stop coaching Golden Tiger. That's how sure I am of my system."},
-   {n:"ploy",f:"angry",l:"casual",t:"Accepted. I want Petchara."},{n:"fah",f:"angry",l:"casual",t:"Fah wants Baiyok! This time Fah will show her how hard you can hit when you're happy."},
+   {n:"ploy",f:"happy",l:"casual",t:"Accepted. I want Petchara."},{n:"fah",f:"angry",l:"casual",t:"Fah wants Baiyok! This time Fah will show her how hard you can hit when you're happy."},
    {choice:[{t:`Accept: ${L.map(p=>`${G.F[p.a].name}–${nm(p)}`).join(" · ")}`,fx:G2=>{const F2=tgF(G2),n0=G2.bookings.length;let ok=true;
        for(const p of L)if(!tgBook(G2,p.a,p.b,"fin","tigerfin")){ok=false;break;}
        if(!ok){G2.bookings.length=n0;F2.tgFinalNext=absWeek(G2)+2;delete G2.seen.tg_final;return;}

@@ -279,12 +279,12 @@ const xlPloyNear=G=>G.F.ploy&&G.F.ploy.met&&(G.F.ploy.bond||0)>=40;
 EVENTS.push({id:"xl_sis1",look:"casual",bg:"camp",pri:35,when:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=45&&xlPloyNear(G)&&!isAway(G,"ploy"),steps:[
  xN("Ploy sets her phone down in front of you, open to her sister's chat. The latest message: \"Your camp manager runs very slowly. Pass that on.\""),
  {n:"ploy",f:"pout",l:"casual",t:"My sister hasn't messaged me first in three years. She's messaged about you three days running."},{n:"ploy",f:"pout",l:"casual",t:"…When did you go running with my sister?"},
- {n:"nar",t:"What will you reply?",choice:[{t:"\"Pailin misses you. She just doesn't know how to start.\"",fx:G=>{add(G,"ploy","bond",3);add(G,"pailin","bond",2);},then:[{n:"ploy",f:"sad",l:"casual",t:"…I don't know either."},{n:"ploy",f:"pout",l:"casual",t:"Tell her this Saturday, if she's free, to come run the hill here. The three of us."}]},
+ {n:"nar",t:"What will you reply?",choice:[{t:"\"Pailin misses you. She just doesn't know how to start.\"",fx:G=>{add(G,"ploy","bond",3);add(G,"pailin","bond",2);},then:[{n:"ploy",f:"sad",l:"casual",t:"…I don't know either."},{n:"ploy",f:"happy",l:"casual",t:"Tell her this Saturday, if she's free, to come run the hill here. The three of us."}]},
   {t:"\"Jealous?\"",fx:G=>add(G,"ploy","bond",1),then:[{n:"ploy",f:"flustered",l:"casual",t:"Jealous of my sister or jealous of you, I haven't decided. Don't ask yet."}]}]}]});
 EVENTS.push({id:"xl_sis2",look:"casual",bg:"night",pri:36,when:G=>xlOn(G,"pailin")&&G.F.ploy&&G.F.ploy.met&&!isAway(G,"ploy")&&
   ((xlLov(G,"pailin")&&(G.F.ploy.bond||0)>=45)||(isPartner(G,"ploy")&&(G.F.pailin.bond||0)>=45)),steps:[
  {inject:G=>{const withP=xlLov(G,"pailin");return [xN("That night the two sisters sit on opposite sides of the camp dinner table. Neither touches her plate."),
-  withP?{n:"ploy",f:"pout",l:"casual",t:"You always got everything before me. Fought first, went to Bangkok first… and now again."}:{n:"pailin",f:"sad",l:"casual",t:"Ploy always got everything I wanted. The talent, the punch… and now this person too."},
+  withP?{n:"ploy",f:"sad",l:"casual",t:"You always got everything before me. Fought first, went to Bangkok first… and now again."}:{n:"pailin",f:"sad",l:"casual",t:"Ploy always got everything I wanted. The talent, the punch… and now this person too."},
   withP?{n:"pailin",f:"sad",l:"casual",t:"…I'm not taking anything from you, Ploy. I've just never dared ask for something I really wanted. Until now."}:{n:"ploy",f:"sad",l:"casual",t:"…I never knew what you wanted from me, because you never said."},
   {n:"nar",t:"They both turn to look at you.",choice:[
    {t:"\"You two matter to me in different ways.\"",fx:G2=>{add(G2,"ploy","bond",2);add(G2,"pailin","bond",2);},then:[{n:"pailin",f:"pout",l:"casual",t:"A very diplomatic answer. I'd give it six out of ten."},{n:"ploy",f:"pout",l:"casual",t:"…Five out of ten. But I'll give you today."}]},

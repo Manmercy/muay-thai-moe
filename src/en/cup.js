@@ -84,7 +84,7 @@ function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.m
    {n:"nar",t:"Ploy gets up from her chair more slowly than usual, one hand on the table edge as she stands. Fah glances at Ploy's knee, then quickly looks away."},
    {n:"fah",f:"angry",t:"I'm going to win. My way. And I'll dance when I win. Try and stop me!"},
    {n:"nar",t:"In the corner, Golden Tiger's head coach stands with his arms folded, noting something on his tablet every time Ploy moves her leg."},
-   {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"angry",l:"casual",t:"…Ploy's left knee isn't taking full weight. If I can see it, that coach can too."}]:[{n:"kati",f:"sad",l:"casual",t:"Kru, is Ploy walking strangely, or am I imagining it?"}]},
+   {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…Ploy's left knee isn't taking full weight. If I can see it, that coach can too."}]:[{n:"kati",f:"sad",l:"casual",t:"Kru, is Ploy walking strangely, or am I imagining it?"}]},
    {n:"coach",t:"Just watch what happens in the ring for now. Their camp's business will come out on its own."},
    {n:"nar",t:L.length?`(Final, week ${C.wk[3]}: ${bouts}${L.length<3?` · ${3-L.length} short, counted as losses`:""})`:"(Nobody is fit to fight. Sirichai withdraws from the final)"}];}
 
@@ -136,7 +136,7 @@ EVENTS.push(
   {n:"kati",l:"casual",t:"(Reading) 'This morning I saw your silver-haired granddaughter kick a motorbike tyre at the market until it went flat. If you don't mind, send her to train at my camp. No fees.'"},
   {n:"kati",f:"surprised",l:"casual",t:"Silver-haired granddaughter… Fah?!"},
   {n:"coach",t:"That year Golden Tiger offered her grandma a scholarship three days before Grandpa could post this. So he kept it."},
-  {inject:G=>inCamp(G,"fah")?[{n:"nar",t:"Kati hands the envelope to Fah. Fah reads it to the end, then folds it back in very carefully."},{n:"fah",f:"flustered",l:"casual",t:"…Grandpa saw me before Golden Tiger did. Not fair! If I'd come then, I'd have kicked every tyre in the market flat by now!"},{n:"fah",f:"sad",l:"casual",t:"Can I keep it? I'll read it to Grandma."}]
+  {inject:G=>inCamp(G,"fah")?[{n:"nar",t:"Kati hands the envelope to Fah. Fah reads it to the end, then folds it back in very carefully."},{n:"fah",f:"flustered",l:"casual",t:"…Grandpa saw me before Golden Tiger did. Not fair! If I'd come then, I'd have kicked every tyre in the market flat by now!"},{n:"fah",f:"flustered",l:"casual",t:"Can I keep it? I'll read it to Grandma."}]
     :[{n:"kati",f:"sad",l:"casual",t:"I'll keep it for Fah. Whenever she comes here, she'll know someone asked her first."}]},
   {fx:G=>{G.flags.glFah=1;}}]},
  /* the one Fah never saw: she reads it once she is here */

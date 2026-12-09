@@ -842,7 +842,7 @@ RG_ARRIVE.isan=(G,D)=>{const top=rgTopGirl(G),ploy=rgInT(G,"ploy"),me=G.F[(G.reg
     {t:"\"Put your seatbelt on.\"",fx:G2=>rgMeet(G2,"tabtim",1),then:[{n:"tabtim",f:"pout",l:"casual",t:"Okay, okay… geez, Manager, you're so serious."}]}]},
   ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"Tabtim")}]:[]),
   ...rgIf(ploy,[{n:"tabtim",f:"happy",l:"casual",t:"Ploy! We meet again! Tabtim's been wondering since the gala, eh… a Korat girl who's been in Chiang Mai so long — can you still call it a Korat punch?"},
-    {n:"ploy",f:"pout",l:"casual",t:"…Face the front. You'll hurt your neck."},
+    {n:"ploy",f:"flustered",l:"casual",t:"…Face the front. You'll hurt your neck."},
     {n:"tabtim",f:"happy",l:"casual",t:"Tabtim's just asking straight, eh, not insulting… really want to know."},{fx:G2=>{G2.flags.ttJab=1;}}]),
   {n:"nar",bg:"somtam_stall",t:"Tabtim talks the whole way, then makes them stop at a roadside som tam stall. \"Best in the region, and Tabtim's paying!\""},
   {n:"tabtim",f:"happy",l:"casual",t:`The champion of ${D.name} is from near Tabtim's home. She kicks hard but drops her left guard, so counter with a left kick.`},
@@ -1116,7 +1116,7 @@ const LB_GO={
  mali:[{n:"coach",t:"Mali, your stats are all maxed. There's an old master in Chaiya who still teaches Yang Sam Khum the traditional way."},{n:"mali",f:"happy",t:"Back to Chaiya~? Grandma will be so happy! But Mali's going to miss everyone!"}],
  rin:[{n:"coach",t:"Rin, your numbers have topped out. The same training won't raise them."},{n:"rin",f:"happy",t:"I know. And I've planned it already: two weeks in Bangkok, at the camp where I was knocked out at nineteen."},
   {n:"rin",f:"sad",t:"I'll step into that ring again… the one variable I've never solved."}],
- ploy:[{n:"coach",t:"Ploy, your stats are all maxed. How about two weeks back in Korat? I've already talked to your dad."},{n:"ploy",f:"pout",t:"I don't want to go back… but Dad calls every week to ask if I can still run up the hill."}],
+ ploy:[{n:"coach",t:"Ploy, your stats are all maxed. How about two weeks back in Korat? I've already talked to your dad."},{n:"ploy",f:"sad",t:"I don't want to go back… but Dad calls every week to ask if I can still run up the hill."}],
  fah:[{n:"coach",t:"Fah, your stats are all maxed. Want to go train somewhere for two weeks?"},{n:"fah",f:"happy",t:"Doi Inthanon! Fah's going to run to the summit every morning. Nobody will keep up!"}]};
 const LB_BACK={
  kati:[{n:"nar",t:"Two weeks later Kati walks back into camp before dawn, darker from the sun, hands wrapped in old white cloth."},{n:"kati",f:"happy",t:"The abbot had me carry water up the mountain a hundred times a day. I didn't hit a bag once."},
@@ -1128,7 +1128,7 @@ const LB_BACK={
  ploy:[{n:"nar",t:"Ploy comes back in new running shoes. The old pair died on the mountain."},{n:"ploy",f:"happy",t:"Dad timed my hill runs every day. On the last day I beat the record he set when he was young."},
   {n:"ploy",f:"flustered",t:"Dad didn't praise me… he just wiped his own name off the board and wrote mine instead."}],
  fah:[{n:"nar",t:"Fah comes back with ten bags of mountain coffee."},{n:"fah",f:"happy",t:"Fah ran to the summit fourteen times! The last time I watched the sunrise all alone."},
-  {n:"fah",f:"sad",t:"…and I missed the camp a lot. Don't tell anyone."},{n:"fah",f:"happy",t:"Coffee for everyone! You're paying me back, okay!"}]};
+  {n:"fah",f:"flustered",t:"…and I missed the camp a lot. Don't tell anyone."},{n:"fah",f:"happy",t:"Coffee for everyone! You're paying me back, okay!"}]};
 const lbGo=(f)=>LB_GO[f.id]||[{n:"coach",t:`${f.name} has maxed every stat. I'll send her to train with an old master I know, for two weeks.`}];
 const lbBack=(f)=>LB_BACK[f.id]||[{n:"nar",t:`${f.name} is back from two weeks of training, eyes calmer than before`},{n:"coach",t:"Don't tell me. I can see it in how you walk."}];
 function lbStart(G,id){const f=G.F[id];if(!f||lbBlock(G,f))return;const who=LB_GO[id]?id:"coach";
@@ -1243,7 +1243,7 @@ function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=r
  {n:"nar",t:"At the end of the draft there's one more page, an appendix headed \"Naka Energy Affiliated Camps\". The first name is Vector. The second is Phayak Thong Camp, Chiang Mai."},
  {n:"nar",t:"The date Naka took its stake in Phayak Thong falls in the same month Grandpa Chai passed away."},
  {n:"pailin",f:"sad",t:"I never opened this page… I only signed the ones with Vector's name on them."},
- ...rgIf(ploy,[{n:"ploy",f:"angry",l:"casual",t:"The sponsor hand wraps the camp always made me use… that pattern at the wrist is a naga's tail."}]),
+ ...rgIf(ploy,[{n:"ploy",f:"sad",l:"casual",t:"The sponsor hand wraps the camp always made me use… that pattern at the wrist is a naga's tail."}]),
  ...rgIf(rin,[{n:"rin",f:"sad",l:"casual",t:"The year the boss sent an injured junior into the ring… the results targets he pushed on everyone were handed to him by someone else."}]),
  {n:"coach",t:"Once Grandpa Chai was gone, every one of our kids moved to Phayak Thong within a year… I always thought it was just money."},
  ...rgIf(kati,[{n:"kati",f:"sad",l:"casual",t:"I thought everyone just didn't want to stay at a dying camp… but someone wanted our camp empty from the start."}]),
@@ -1383,7 +1383,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
   {n:"nar",show:[{id:"lada",l:"casual"}],t:"Then the pink eye lights up again. Ladda grins as wide as before and waves at Fah like they just finished playing."},
   {n:"nar",show:[{id:"npc:krerk"}],t:"Mr. Krerk looks at his daughter from the second-floor balcony with an expression no one in the warehouse has seen before, then turns and leaves first."},
   {n:"nar",show:[{id:"fah",l:"casual"}],t:"Ladda follows her father out without another word. The warehouse's steel door slides shut."},
-  {n:"fah",f:"pout",l:"casual",t:"Hey. Did Fah say too much?",choice:[
+  {n:"fah",f:"sad",l:"casual",t:"Hey. Did Fah say too much?",choice:[
    {t:"\"Maybe that's the first time in her life anyone has asked her\"",fx:G2=>{add(G2,"fah","bond",2);G2.region.final.fahAsk=1;},then:[{n:"fah",f:"flustered",l:"casual",t:"First time in her life... who could live like that? Fah's not worried about her! Just... annoyed."}]},
    {t:"\"Next time you meet, ask her again\"",fx:G2=>{add(G2,"fah","bond",2);G2.region.final.fahAsk=2;},then:[{n:"fah",f:"happy",l:"casual",t:"I'll ask. I'll keep asking until she answers, even if I have to punch her between questions!"}]}]},
   ...rgIf(rin,[{n:"rin",f:"sad",l:"casual",t:"Ladda fights the modern style, like Fah. I used to think Fah had no sister in her style... after tonight I'm not so sure."},
@@ -2312,7 +2312,7 @@ const RG_WARM=[
  {id:"fah_storm",g:["fah"],bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:`2 a.m. A storm hits ${D.name}. Thunder cracks so hard the windows shake, then the whole hotel loses power.`},
   {n:"nar",t:"Knocks on Fah's door, one after another: Kati, Mali, Rin, Ploy, each holding a pillow."},
-  {n:"fah",f:"pout",l:"casual",t:"What are you all doing here! ...Scared of thunder? Fine, you can sleep in Fah's room. Fah will keep watch."},
+  {n:"fah",f:"flustered",l:"casual",t:"What are you all doing here! ...Scared of thunder? Fine, you can sleep in Fah's room. Fah will keep watch."},
   {n:"nar",t:"Nobody says they know Fah has been afraid of thunder since she was little. They just squeeze onto the two beds until the storm passes."},
   {n:"fah",f:"flustered",l:"casual",t:"...Why are you standing at the door? Come in. Not inviting you, okay. The power's out and the hall is dark.",choice:[
    {t:"Sit against the door inside the room until morning",fx:G2=>add(G2,"fah","bond",3),then:[{n:"fah",f:"flustered",l:"casual",t:"...Thanks. Once. Don't tell anyone."}]},
@@ -3364,7 +3364,7 @@ RG_HEART.alicia={
    {t:"\"Get the tour shortened and book fights around it\"",fx:G2=>add(G2,"alicia","bond",5),then:[{n:"alicia",f:"happy",l:"casual",t:"...Two months, six cities, and fights at venues along the way. I'm calling the label right now. You're a genius. Don't let it go to your head."}]},
    {t:"\"Ask Mabelle and Minnie before deciding alone\"",fx:G2=>add(G2,"alicia","bond",4),then:[{n:"nar",t:"Ten minutes later two messages pop up in the Sportygal group at once: \"Go fight. We'll wait.\""},{n:"alicia",f:"sad",l:"casual",t:"...They can wait for me, and I won't make them wait too long."}]}]}],
  55:G=>[{n:"nar",t:"The tape room late at night. Alicia and Rin sit in opposite corners, half an hour into an argument."},
-  {n:"rin",f:"pout",l:"casual",t:"The numbers say this opponent throws a left after stepping back twice. Seventy-three percent."},
+  {n:"rin",f:"happy",l:"casual",t:"The numbers say this opponent throws a left after stepping back twice. Seventy-three percent."},
   {n:"alicia",f:"pout",l:"casual",t:"And her eyes say she'll change plans the moment she knows we've read it. People aren't numbers, Rin."},
   {n:"nar",t:"They both turn to the manager at once.",choice:[
    {t:"\"Use both. Rin reads the plan, Alicia reads the person\"",fx:G2=>{add(G2,"alicia","bond",4);add(G2,"rin","bond",3);},then:[{n:"rin",f:"happy",l:"casual",t:"...This answer has very high statistical significance."},{n:"alicia",f:"happy",l:"casual",t:"Two Lopburi fighters in one camp. Our next opponent is in trouble. Rin, high five?"}]},
@@ -3989,7 +3989,7 @@ function rgRinOfferSteps(G){const R=G.region;return [
    {t:"\"Rin stays here.\"",fx:G2=>{add(G2,"rin","bond",1);},then:[{n:"rin",f:"flustered",l:"casual",t:"…Manager, let me answer myself."}]}]},
  {n:"rin",f:"happy",l:"casual",t:"Thank you. Data on three thousand fighters is genuinely fascinating."},
  {n:"rin",f:"happy",l:"casual",t:"But my data doesn't start with numbers. I know who kicks left when she's tired and who smiles when she's scared, because I see them every morning — not because a camera caught it."},
- {n:"rin",f:"angry",l:"casual",t:"And one more thing. I've read clause 14.3. I don't want to be the one who writes clauses like that for anyone."},
+ {n:"rin",f:"sad",l:"casual",t:"And one more thing. I've read clause 14.3. I don't want to be the one who writes clauses like that for anyone."},
  {n:"npc",who:"Khun Krerk",t:"I knew you'd answer like this. My data told me so… but I wanted to hear it myself."},
  {n:"nar",t:"He leaves a green-and-gold business card on the table. \"This offer never expires.\" Then he walks back to the car."},
  {n:"nar",t:"Rin picks up the card, looks at it a long while, then slips it into the last page of her notebook."},

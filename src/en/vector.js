@@ -42,7 +42,7 @@ function vecResultScene(G,b,win){if(!b||!b.vc||b.vc==="fin")return null;
      {n:"npc",who:n===1?"Night":"Vega",t:n===1?"…You changed rhythm in round three. That's nowhere in the file.":"My legs were fine. You just didn't move the way the graph said."},
      ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",l:"casual",t:"See? Your numbers never count the heart of whoever's in the corner."}]:[])]
    :[{n:"nar",t:"The referee raises the Vector fighter's hand. Mesa files the prediction without a word. Nobody on Vector's side celebrates, as if they'd known since yesterday."},
-     ...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:`…${me.name} fought well. Much better than that sheet said.`}]:[])];}
+     ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",l:"casual",t:`…${me.name} fought well. Much better than that sheet said.`}]:[])];}
 
 /* ---------- the scenes ---------- */
 const vecGap=(G,k,w)=>vecSeen(G,k)&&vecW(G)>=w;
@@ -63,7 +63,7 @@ EVENTS.push(
   {n:"pailin",f:"sad",t:"A knee like that has a few serious years left. I don't want my sister spending them all on a provincial ring."},
   {n:"coach",t:"…Five minutes, and she's already found three things wrong with my camp."},
   {n:"nar",t:"Ploy says nothing. Her eyes are on the purple folder, not on her sister.",choice:[
-   {t:"\"This is Ploy's to answer.\"",fx:G=>add(G,"ploy","trust",3),then:vecThen(5,[{n:"ploy",f:"sad",l:"casual",t:"…Thanks."},
+   {t:"\"This is Ploy's to answer.\"",fx:G=>add(G,"ploy","trust",3),then:vecThen(5,[{n:"ploy",f:"flustered",l:"casual",t:"…Thanks."},
      {n:"ploy",l:"casual",t:"Leave the folder. I'll read it. Not today."}])},
    {t:"\"This camp has looked after Ploy's knee just fine.\"",then:vecThen(2,[{n:"pailin",f:"happy",t:"Looked after it with what? Cold towels and tiger balm?"},
      {n:"nar",t:"Ploy's fist tightens, but she doesn't argue."}])},
@@ -86,9 +86,9 @@ EVENTS.push(
   {n:"npc",who:"Ploy's mom",t:"I told Pailin not to come yet, but your father got on the bus at ten last night. He wouldn't listen."},
   {n:"nar",bg:"kitchen",t:"Lunch in the camp kitchen. Nobody mentions the purple folder, until Dad puts down his spoon."},
   {n:"npc",who:"Ploy's dad",t:"Go stay with your sister. They've got doctors there."},
-  {n:"ploy",f:"angry",l:"casual",t:"Dad, you rode nine hours to say that?"},
+  {n:"ploy",f:"sad",l:"casual",t:"Dad, you rode nine hours to say that?"},
   {n:"npc",who:"Ploy's dad",t:"I don't know how to say long things."},
-  {n:"ploy",f:"angry",l:"casual",t:"When I was ten you didn't say much either. 'Too slow.' 'Again.' 'Not enough.' When Pailin went to Bangkok, you didn't say anything at all."},
+  {n:"ploy",f:"sad",l:"casual",t:"When I was ten you didn't say much either. 'Too slow.' 'Again.' 'Not enough.' When Pailin went to Bangkok, you didn't say anything at all."},
   {n:"ploy",f:"sad",l:"casual",t:"When my knee tore, Dad called to ask how many months the doctor said. …That's all he asked."},
   {n:"npc",who:"Ploy's mom",t:"Ploy…"},
   {n:"nar",t:"Dad gets up from the table and goes to stand out front. Pailin follows him. Mom keeps her head down clearing plates, her hands shaking so hard the tiffin lids clatter."},
@@ -97,11 +97,11 @@ EVENTS.push(
   {n:"ploy",f:"sad",l:"casual",t:"…The worst part is, she might be right. About the knee."},
   {n:"nar",t:"What do you say?",choice:[
    {t:"\"I'll talk to your dad myself and get him to stop pressuring you.\"",then:vecThen(-4,[
-     {n:"ploy",f:"angry",l:"casual",t:"Don't. Don't go fight with Dad for me."},{n:"ploy",f:"sad",l:"casual",t:"…Everyone in my life likes to speak for me. Don't you be one more."}])},
+     {n:"ploy",f:"sad",l:"casual",t:"Don't. Don't go fight with Dad for me."},{n:"ploy",f:"sad",l:"casual",t:"…Everyone in my life likes to speak for me. Don't you be one more."}])},
    {t:"\"Go or stay, nobody here will be angry. I just want you to be the one who chooses, for once.\"",fx:G=>add(G,"ploy","trust",5),then:vecThen(8,[
      {n:"ploy",f:"sad",l:"casual",t:"…Nobody's ever said that to me."},{n:"ploy",l:"casual",t:"Everyone wants me to be something. You're the first one who asked what I want to be."}])},
    {t:"\"Stay. This camp needs you.\"",fx:G=>add(G,"ploy","bond",3),then:vecThen(1,[
-     {n:"ploy",f:"pout",l:"casual",t:"…It's nice, being wanted."},{n:"ploy",f:"sad",l:"casual",t:"But Dad wants me, Pailin wants me. I'm tired of being the thing everyone fights over."}])},
+     {n:"ploy",f:"flustered",l:"casual",t:"…It's nice, being wanted."},{n:"ploy",f:"sad",l:"casual",t:"But Dad wants me, Pailin wants me. I'm tired of being the thing everyone fights over."}])},
    {t:"\"Go and see Vector first. Decide from the real thing.\"",fx:G=>add(G,"ploy","trust",3),then:vecThen(-4,[
      {n:"ploy",f:"surprised",l:"casual",t:"…You're not scared I'll go and not come back?"},{n:"ploy",f:"sad",l:"casual",t:"You make it sound so easy."}])}]},
   {n:"nar",t:"The van leaves the next morning before dawn. On the bench outside the camp sits one flask of oolong tea. No note."}]},
@@ -114,7 +114,7 @@ EVENTS.push(
   {n:"nar",t:"Ploy stares at the screen. In her whole life nobody has ever explained her knee in this much detail."},
   {n:"nar",t:"In the next room, Vega sits with her ankle in an ice bucket. A staff member stands over her holding a tablet."},
   {n:"npc",who:"Vector staff",show:[{id:"npc:vector_vega"}],t:"Inflammation's not in the red. She can spar two more rounds."},
-  {n:"ploy",f:"angry",l:"casual",t:"…I've heard that line before. At Golden Tiger, the night before my knee went."},
+  {n:"ploy",f:"sad",l:"casual",t:"…I've heard that line before. At Golden Tiger, the night before my knee went."},
   {n:"pailin",f:"angry",t:"Vega, out of the bucket. No sparring today."},
   {n:"pailin",f:"sad",t:"A number that isn't red doesn't mean it doesn't hurt. I've told the team a hundred times."},
   {n:"nar",t:"While Pailin talks to the staff, Mesa walks past, stops beside you for half a second, and leaves a folded sheet of paper on the table."},
@@ -142,7 +142,7 @@ EVENTS.push(
   {n:"nar",t:"The office door is ajar. The manager has no idea how long Ploy has been standing outside.",choice:[
    {t:"Tear the cheque up on the spot. \"This camp doesn't sell people.\"",fx:G=>add(G,"ploy","bond",4),then:vecThen(8,[
      {n:"nar",t:"The cheque comes apart in two pieces. The door swings open. Ploy is standing right there."},
-     {n:"ploy",f:"angry",l:"casual",t:"You tore it too fast. You didn't even ask me if I wanted to go."},
+     {n:"ploy",f:"sad",l:"casual",t:"You tore it too fast. You didn't even ask me if I wanted to go."},
      {n:"ploy",f:"flustered",l:"casual",t:"…But thanks. For not hesitating."}])},
    {t:"\"Money has nothing to do with it. Ploy decides.\"",fx:G=>add(G,"ploy","trust",4),then:vecThen(6,[
      {n:"nar",t:"The door opens. Ploy walks in, picks up the cheque, looks at it, and slides it back into the envelope."},
@@ -158,8 +158,8 @@ EVENTS.push(
   {n:"pailin",f:"angry",t:"Last fight you threw your left knee while it was swollen. I watched the clip. How does this camp let you do that?"},
   {n:"ploy",f:"angry",l:"casual",t:"I chose it. Here I get to choose."},
   {n:"pailin",f:"angry",t:"So you choose to wreck yourself slowly instead of letting me help?"},
-  {n:"ploy",f:"angry",l:"casual",t:"Help? You went to Bangkok when I was thirteen and left me with Dad and his stopwatch. Five a.m. every morning, for over ten years. You never came back to watch one fight."},
-  {n:"ploy",f:"angry",l:"casual",t:"When my knee tore, Golden Tiger ripped up my contract in a single day. Where were you?"},
+  {n:"ploy",f:"sad",l:"casual",t:"Help? You went to Bangkok when I was thirteen and left me with Dad and his stopwatch. Five a.m. every morning, for over ten years. You never came back to watch one fight."},
+  {n:"ploy",f:"sad",l:"casual",t:"When my knee tore, Golden Tiger ripped up my contract in a single day. Where were you?"},
   {n:"nar",t:"Pailin is silent a long time. Rain runs from the ends of her hair and drips onto the face of Dad's watch."},
   {n:"pailin",f:"sad",t:"Your knee surgery. Ninety-four thousand baht. Mom told you it was her savings, didn't she?"},
   {n:"ploy",f:"surprised",l:"casual",t:"…"},
@@ -175,7 +175,7 @@ EVENTS.push(
    {t:"\"Nobody's taking you anywhere. I won't let them.\"",then:vecThen(-5,[
      {n:"ploy",f:"sad",l:"casual",t:"…There. You sound exactly like Pailin."},{n:"ploy",f:"sad",l:"casual",t:"Everyone wants to keep me somewhere. Just different places."}])},
    {t:"\"The camp will help find the money to pay Pailin back.\"",then:vecThen(2,[
-     {n:"ploy",f:"pout",l:"casual",t:"Money's the easy part."},{n:"ploy",f:"sad",l:"casual",t:"…The hard part is the ten-odd years I was angry at the wrong person."}])},
+     {n:"ploy",f:"sad",l:"casual",t:"Money's the easy part."},{n:"ploy",f:"sad",l:"casual",t:"…The hard part is the ten-odd years I was angry at the wrong person."}])},
    {t:"\"If going makes your heart lighter, then go.\"",fx:G=>add(G,"ploy","trust",2),then:vecThen(-6,[
      {n:"ploy",f:"sad",l:"casual",t:"…Lighter?"},{n:"nar",t:"Ploy gives a short laugh. She isn't amused at all."}])}]}]},
 
@@ -215,7 +215,7 @@ function vecChallenge(G,n){const p=vecPair(G,n),me=G.F[p.a],op=G.F[p.b],odds=vec
     {n:"npc",who:"Mesa",t:`The boss sent a challenge. Night wants to fight ${me.name} …and she sent this too.`},
     {n:"nar",t:`At the top it says 'Prediction'. Underneath are two graphs and one line in big type: ${me.name} loses ${odds}%`},
     {n:"npc",who:"Night",t:"I'm from a little camp in Ubon. My old coach never had time to tell me where I went wrong. Vector's machines tell me everything. …I'm not looking down on anyone. Just telling you."},
-    ...(inCamp(G,"ploy")?[{n:"ploy",f:"angry",l:"casual",t:"Pailin sent those numbers more for me than for you lot. She wants me to see this camp lose."}]:[])]
+    ...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:"Pailin sent those numbers more for me than for you lot. She wants me to see this camp lose."}]:[])]
    :[{n:"nar",t:"Friday night, another clear envelope is tucked into the camp gate. The writing on it is Vega's, round and childlike."},
     {n:"npc",who:"Vega",t:`(Note) I'd like to fight ${me.name}. My ankle's healed. The boss wouldn't let me spar until it really was. …Please tell Ploy thank you.`},
     {n:"nar",t:`The prediction is attached as before: ${me.name} loses ${odds}%`},
@@ -225,7 +225,7 @@ function vecChallenge(G,n){const p=vecPair(G,n),me=G.F[p.a],op=G.F[p.b],odds=vec
     {t:"Decline. Let the numbers do all the talking",fx:G2=>{G2.rep=Math.max(0,G2.rep-1.5);},then:vecThen(-3,[{n:"nar",t:"A Bangkok fight page posts the prediction with the line 'Provincial camp won't touch the data.' The whole market shares it."}])}]}];}
 
 function vecFinalSteps(G){const V=G.vec;V.finOn=1;
-  if(V.reTry)return [{n:"nar",t:"A black-and-purple envelope arrives at the camp. One sheet inside: a date, a ring and two names."},{n:"ploy",f:"angry",l:"casual",t:"…You went and asked her, didn't you?"},
+  if(V.reTry)return [{n:"nar",t:"A black-and-purple envelope arrives at the camp. One sheet inside: a date, a ring and two names."},{n:"ploy",f:"sad",l:"casual",t:"…You went and asked her, didn't you?"},
    ...(["kati","mali","rin","fah"].some(id=>vg(G,id))?[{n:["fah","kati","mali","rin"].find(id=>vg(G,id)),l:"casual",f:"flustered",t:"…We didn't ask for you. We asked for ourselves."}]:[]),
    {n:"ploy",f:"happy",l:"casual",t:"This whole camp really is bad at lying."},
    {fx:G2=>{const V2=G2.vec,wk=vecBook(G2,"ploy","pailin","fin");if(!wk){V2.finOn=0;V2.finNext=absWeek(G2)+1;}else V2.finWk=wk;}},
@@ -236,11 +236,11 @@ function vecFinalSteps(G){const V=G.vec;V.finOn=1;
    {n:"pailin",f:"happy",t:"If I win, you come to Vector for one season. Surgery, rehab, then you decide again. If you win, I stop asking, and I'll never send you another folder as long as I live."},
    {n:"coach",t:"You quit fighting for ten years. You've only been back in the ring a few."},
    {n:"pailin",f:"happy",t:"Ten years of running every morning, Kru. Dad taught us both the same way. And I came back to fighting to learn what the machines I built can't measure."},
-   {n:"ploy",f:"angry",l:"casual",t:"Accepted."},
+   {n:"ploy",f:"happy",l:"casual",t:"Accepted."},
    {n:"nar",t:"What do you say?",choice:[
     {t:"\"Ploy isn't something to bet.\"",then:vecThen(3,[{n:"ploy",l:"casual",t:"It's not a bet. It's an answer. I'll answer Pailin in the ring, because our family never talks things out anywhere else."}])},
     {t:"\"The camp will be in your corner for all five rounds.\"",fx:G2=>add(G2,"ploy","bond",3),then:vecThen(4,[{n:"ploy",f:"happy",l:"casual",t:"…Five rounds. No sneaking out to buy ice halfway through."}])},
-    {t:"\"The camp accepts on Ploy's behalf.\"",then:vecThen(-6,[{n:"ploy",f:"angry",l:"casual",t:"Ploy just answered for herself. Did you hear her?"},{n:"pailin",f:"happy",t:"…See, Ploy? Here, too, someone answers for you."}])}]},
+    {t:"\"The camp accepts on Ploy's behalf.\"",then:vecThen(-6,[{n:"ploy",f:"happy",l:"casual",t:"Ploy just answered for herself. Did you hear her?"},{n:"pailin",f:"happy",t:"…See, Ploy? Here, too, someone answers for you."}])}]},
    {fx:G2=>{const V2=G2.vec,wk=vecBook(G2,"ploy","pailin","fin");V2.finTry=(V2.finTry||0)+1;if(!wk){V2.finOn=0;V2.finNext=absWeek(G2)+1;}else V2.finWk=wk;}},
    {inject:G2=>G2.vec.finOn?[{n:"nar",t:`(${TIER.vecfin.name} · Ploy vs Pailin · five rounds)`}]:[{n:"nar",t:"(The calendar is full. Pailin will pick a new date next week)"}]}];}
 
@@ -295,7 +295,7 @@ function vecAgain(G,head){const V=G.vec;V.reTry=1;V.fin=null;V.finOn=0;V.finNext
    ...(lead?[]:[{n:"coach",t:"I'll ask myself. I'm old. Nothing to lose."}]),
    ...vgIf(G,"fah",[{n:"fah",f:"angry",l:"casual",t:"One more bout! Ploy's knee wasn't a hundred percent tonight, and you saw it in the data!"}]),
    ...vgIf(G,"rin",[{n:"rin",l:"casual",t:"Round four: Ploy's heart rate dropped every time she looked at our corner. If you're reading the same numbers I am, you know she hasn't answered yet."}]),
-   ...vgIf(G,"mali",[{n:"mali",f:"sad",l:"casual",t:"Mali doesn't have data. Mali only has plate number twenty of pad mi. …Just one more bout."}]),
+   ...vgIf(G,"mali",[{n:"mali",f:"pout",l:"casual",t:"Mali doesn't have data. Mali only has plate number twenty of pad mi. …Just one more bout."}]),
    ...vgIf(G,"kati",[{n:"kati",f:"sad",l:"casual",t:"Grandpa wrote that our camp's door has no lock. Ploy can go if she wants. But let her go after she's answered every round herself, not because she lost by half a beat."}]),
    {n:"nar",t:"Pailin leans in the doorway and looks at each of them in turn. Her father's watch ticks on for almost a minute."},
    {n:"pailin",f:"sad",t:"…You've come to ask on Ploy's behalf?"},
@@ -358,10 +358,10 @@ EVENTS.push(
    {t:"\"It really is just a meeting about the camp menu.\"",then:vecThen(-4,[{n:"ploy",f:"pout",l:"casual",t:"This whole camp is bad at lying."},{n:"nar",t:"Ploy puts down her glass and walks out."},
      {inject:G=>vg(G,"fah")?[{n:"fah",f:"sad",l:"casual",t:"…The plan fell apart at step one."}]:[]}])},
    {t:"\"Let them tell you themselves.\"",then:vecThen(4,[{inject:G=>[
-     ...vgIf(G,"kati",[{n:"kati",f:"sad",l:"casual",t:"You were the first person to watch every one of my fight tapes. Back when we were still rivals."}]),
-     ...vgIf(G,"mali",[{n:"mali",f:"sad",l:"casual",t:"When I cried after losing, you didn't comfort me. You just sat next to me until I stopped on my own. …I liked that."}]),
+     ...vgIf(G,"kati",[{n:"kati",f:"happy",l:"casual",t:"You were the first person to watch every one of my fight tapes. Back when we were still rivals."}]),
+     ...vgIf(G,"mali",[{n:"mali",f:"happy",l:"casual",t:"When I cried after losing, you didn't comfort me. You just sat next to me until I stopped on my own. …I liked that."}]),
      ...vgIf(G,"rin",[{n:"rin",f:"sad",l:"casual",t:"You never asked why I left Golden Tiger without saying goodbye. I still owe you that explanation."}]),
-     ...vgIf(G,"fah",[{n:"fah",f:"pout",l:"casual",t:"If you go, who's going to stop me?"}]),
+     ...vgIf(G,"fah",[{n:"fah",f:"sad",l:"casual",t:"If you go, who's going to stop me?"}]),
      {n:"ploy",f:"flustered",l:"casual",t:"…You lot, honestly."}]}])},
    {t:"\"Yes. We really were planning. Because we're scared of losing you.\"",then:vecThen(6,[{n:"ploy",f:"surprised",l:"casual",t:"…Scared of losing me?"},
      {n:"nar",t:"Ploy sits down, takes the marker, crosses out rule four, and adds rule five underneath: 'Ask Ploy first.'"},
@@ -378,7 +378,7 @@ EVENTS.push(
   {n:"rin",f:"flustered",l:"casual",t:"At Golden Tiger I only wrote down what the boss wanted to know. I left without saying goodbye because I didn't know how to explain."},
   {n:"rin",l:"casual",t:"This time I wanted to record what you need to know. Vector's data is better. I admit it. But mine has a column theirs doesn't."},
   {n:"nar",t:"What do you do with the file?",choice:[
-   {t:"Use the file to argue back at Pailin, show her our camp has data too",then:vecThen(-4,[{n:"ploy",f:"angry",l:"casual",t:"Don't make my knee a contest for one more person."},
+   {t:"Use the file to argue back at Pailin, show her our camp has data too",then:vecThen(-4,[{n:"ploy",f:"sad",l:"casual",t:"Don't make my knee a contest for one more person."},
      {n:"rin",f:"sad",l:"casual",t:"…Sorry. I didn't make it so anyone could win."}])},
    {t:"Have Rin send the file to Pailin too",fx:G=>{add(G,"rin","trust",3);G.vec.rinFile=1;},then:vecThen(5,[{n:"ploy",l:"casual",t:"…Send it. She loves reading data she doesn't have."},
      {n:"rin",f:"happy",l:"casual",t:"I'll add citations. Vector's boss will like that."}])},
@@ -397,10 +397,10 @@ EVENTS.push(
   {n:"ploy",f:"sad",l:"casual",t:"I haven't gone anywhere, Fah."},
   {n:"fah",f:"sad",l:"casual",t:"But you didn't say you won't!"},
   {n:"ploy",f:"sad",l:"casual",t:"…I can't promise. Promising and not doing it is worse than not promising."},
-  {n:"fah",f:"pout",l:"casual",t:"Then promise one thing. If you're going, tell me first. Don't leave while I'm asleep."},
+  {n:"fah",f:"sad",l:"casual",t:"Then promise one thing. If you're going, tell me first. Don't leave while I'm asleep."},
   {n:"ploy",l:"casual",t:"…Promise."},
   {n:"nar",t:"The manager reaches the roof just then. Both of them turn to look.",choice:[
-   {t:"\"Nobody's going anywhere, Fah.\"",then:vecThen(-5,[{n:"ploy",f:"angry",l:"casual",t:"Don't promise for me."},{n:"fah",f:"sad",l:"casual",t:"…Grown-ups always say that, and then they go."}])},
+   {t:"\"Nobody's going anywhere, Fah.\"",then:vecThen(-5,[{n:"ploy",f:"sad",l:"casual",t:"Don't promise for me."},{n:"fah",f:"sad",l:"casual",t:"…Grown-ups always say that, and then they go."}])},
    {t:"\"Fah, tell Ploy straight how you feel.\"",fx:G=>add(G,"fah","trust",4),then:vecThen(5,[{n:"fah",f:"flustered",l:"casual",t:"…I don't want you to go! Happy now?!"},
      {n:"nar",t:"Ploy laughs, eyes red, and pulls Fah's head onto her shoulder."},{n:"ploy",f:"happy",l:"casual",t:"The whole subdistrict heard that."}])},
    {t:"Sit down beside them both and say nothing",fx:G=>add(G,"fah","bond",2),then:vecThen(3,[{n:"nar",t:"The three of them watch the lights of Chiang Mai until the wind turns cool. Fah falls asleep on Ploy's shoulder first."},
