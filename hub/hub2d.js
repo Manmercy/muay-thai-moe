@@ -37,7 +37,7 @@ function todo() {
 /* SCALE: one rule for everything — an adult stands ~36 art px (frame 64), a child ~25 (frame 44); a door ~42, a one-storey
    hut ~110 tall, the gym (raised, two roofs) ~185, the ring 170 wide. Small props are sized to that. On phones the camera
    sits closer (≈300 of the 390 columns show), so the edges of some buildings run off screen on purpose. */
-const W = 390, CAMP_TOP = 380, WATER = 1566, H = 1890;
+const W = 390, CAMP_TOP = 380, WATER = 1549, H = 1874;
 const VIS_L = 48, VIS_R = 342;                   // the part of the column a phone always sees — labels live at these edges
 const TREES = { // the tree kit: trunk + canopy (sizes and offsets from Codex's manifest, art px)
   big:  { t: 'tree_trunk', c: 'tree_canopy', tw: 90, th: 111, cw: 230, ch: 77, cx: -70, cy: -54 },
@@ -81,7 +81,7 @@ function plan() {
     ['stall_2', 112, 1170, 76, 76, 'camp'],
     ['bus_stop', 226, 1150, 120, 107, 'camp'],
     ['lamp_post', 126, 1000, 16, 56, 'camp'], ['lamp_post', 250, 1000, 16, 56, 'camp'], ['lamp_post', 196, 1330, 16, 56, 'camp'],
-    ['ground_bank', 0, 1514, 390, 63, 'bank'],
+    ['ground_bank', 0, 1512, 390, 56, 'bank'],
     ['banana_shrine', 226, 1392, 130, 146, 'bank'],
     ['cafe', 40, 1386, 170, 163, 'bank'],
     ['boat', 70, 1630, 140, 39, 'water'], ['boat', 214, 1716, 120, 33, 'water'],
@@ -102,8 +102,8 @@ function plan() {
     ['trophy', 10, 612, 100, 101, 636, 'l', 'ห้องถ้วยรางวัล', 'TROPHY ROOM'],
     ['yard', 128, 650, 140, 70, 664, 'r', 'ลานกิจกรรม', 'CAMP ACTIVITY'],
     ['pets', 184, 716, 72, 52, 0, '', 'มุมสัตว์เลี้ยง', 'PETS'],
-    ['office', 10, base.low - 113, 110, 113, base.low - 100, 'l', 'สำนักงาน', 'MANAGE CAMP'],
-    ['dorm', 278 - BS[0] / 2, base.low - BS[1], BS[0], BS[1], base.low - 100, 'r', 'บ้านพักนักมวย', 'FIGHTERS'],
+    ['office', 10, base.low - 113, 110, 113, base.low - 62, 'l', 'สำนักงาน', 'MANAGE CAMP'],
+    ['dorm', 278 - BS[0] / 2, base.low - BS[1], BS[0], BS[1], base.low - 62, 'r', 'บ้านพักนักมวย', 'FIGHTERS'],
     ['fans', 44, 1066, 170, 61, 1058, 'l', 'กำแพงแฟนค่าย', 'FAN WALL'],
     ['van', 262, 990, 110, 64, 1000, 'r', 'รถค่าย', 'CAMP VAN'],
     ['board', 284, 1066, 90, 64, 1094, 'r', 'ป้ายประกาศ', 'VILLAGE NEWS'],
@@ -238,8 +238,8 @@ function buildLife() {
     else sprite(sh, sp[0], sp[1], A - 4, ['guard', 'knee', 'punch', 'guard'], { cls: 'fighter', every: 1500, flip: k % 2 === 1 });
   });
   sprite('coach_daeng', 244, 640, A, ['guard', 'punch', 'guard', 'idle'], { every: 1100, flip: true, cls: 'day' });
-  const stu = Math.min(10, Math.max(3, Math.round((G.stu || 4) * .8)));
-  for (let i = 0; i < stu; i++) { const col = i % 5, row = Math.floor(i / 5); sprite('npc' + (1 + (i * 3) % 14), 118 + col * 26 + row * 12, 690 + row * 22, C, ['guard', 'punch', 'guard', 'knee'], { every: 1100, cls: 'day kid drill' }); }
+  const stu = Math.min(8, Math.max(3, Math.round((G.stu || 4) * .6)));
+  for (let i = 0; i < stu; i++) { const col = i % 4, row = Math.floor(i / 4); sprite('npc' + (1 + (i * 3) % 14), 136 + col * 28 + row * 14, 680 + row * 18, C, ['guard', 'punch', 'guard', 'knee'], { every: 1100, cls: 'day kid drill' }); }
   (G.staff || []).slice(0, 2).forEach((st, i) => { const id = typeof st === 'string' ? st : (st && (st.id || st.k)); if (id) sprite('staff_' + id, 110 + i * 30, 780, A - 6, ['idle', 'guard', 'idle'], { every: 3000, cls: 'staff' }); });
   for (let i = 0; i < 4; i++) walker('npc' + (2 + i * 3), 170, 236, 1090 + i * 80, C, 9 + i * 3, 'day kid');
   walker('npc9', 120, 300, 1300, A - 6, 22, 'day');

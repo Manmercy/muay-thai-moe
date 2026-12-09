@@ -140,7 +140,7 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 .t-gold .L-sky{background:linear-gradient(#5b6fc9 0,#f29a6b 160px,#ffc98e 300px,#b5925a 420px,#2a2f6e calc(var(--water) + 10px))}
 .t-dawn .L-sky{background:linear-gradient(#7d8fd6 0,#f4b3c2 160px,#ffe0c2 300px,#a9b98a 420px,#2a2f6e calc(var(--water) + 10px))}
 .t-night .L-sky{background:linear-gradient(#0b0e2c 0,#1d2160 200px,#2b2f6e 380px,#1a1e52 calc(var(--water) + 10px))}
-.t-night .L-grade{background:linear-gradient(rgba(10,12,48,.72),rgba(10,12,48,.72) calc(var(--water) - 2px),transparent var(--water))}
+.t-night .L-grade{background:linear-gradient(rgba(10,12,48,.72),rgba(10,12,48,.72) calc(var(--water) + 2px),transparent calc(var(--water) + 3px))}
 .t-night .L-front{filter:brightness(.45)}
 .t-gold .L-hill,.t-gold .L-ground,.t-gold .L-camp,.t-gold .L-canopy,.t-gold .L-bank{filter:sepia(.18) saturate(1.15) brightness(.97)}
 .t-dawn .L-hill,.t-dawn .L-ground,.t-dawn .L-camp,.t-dawn .L-bank{filter:brightness(.88) saturate(.9) hue-rotate(-6deg)}
@@ -161,7 +161,9 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 /* the night world */
 .L-night canvas{position:absolute;left:0}
 .L-night .refl{opacity:.85;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-.L-night::before{content:"";position:absolute;left:0;right:0;top:var(--water);height:4px;background:linear-gradient(90deg,transparent,rgba(255,230,180,.9),transparent);z-index:2;filter:blur(1px)}
+.L-night::before{content:"";position:absolute;left:0;right:0;top:var(--water);height:14px;background:linear-gradient(rgba(10,12,40,.55),transparent),linear-gradient(90deg,transparent,rgba(255,230,180,.35),transparent) 0 0/100% 2px no-repeat;z-index:2}
+.t-night .refl{filter:brightness(.62) saturate(.85)}
+.t-gold .refl{filter:brightness(.85)}
 .L-night::after{content:"";position:absolute;left:0;right:0;top:var(--water);height:700px;background:url(art/water.webp) 0 0/390px auto;opacity:.16;mix-blend-mode:overlay;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
 .glow{position:absolute;border-radius:50%;background:radial-gradient(rgba(255,214,140,.85),rgba(255,170,80,.28) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 3s ease-in-out infinite}
 @keyframes flick{0%,100%{opacity:.85}45%{opacity:1}60%{opacity:.7}}
