@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500;600;700&family=Pixelify+Sans:wght@600;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1a1033;--dusk:#3b2468;--gold:#ffc94a;--red:#ff4757;--rose:#ff8ccf;--paper:#fff4e0;--mute:#c8b6ec}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;font-family:'IBM Plex Sans Thai',sans-serif;color:var(--paper);background:var(--ink)}
+.bg{position:absolute;inset:0;background:url(ASSET/bg_mountain.webp) center 30%/cover;image-rendering:pixelated}
+.bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,16,51,.55) 0,rgba(26,16,51,.78) 45%,rgba(26,16,51,.95) 100%)}
+svg.road{position:absolute;inset:0}
+.kati{position:absolute;left:-70px;bottom:-30px;height:820px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.head{position:absolute;left:330px;top:46px;display:flex;align-items:flex-end;gap:28px}
+.logo{width:250px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+.ttl{font-family:'Pixelify Sans';font-weight:700;font-size:96px;line-height:.9;color:var(--gold);text-shadow:5px 5px 0 #b3202b,9px 9px 0 rgba(0,0,0,.5)}
+.upd{position:absolute;right:56px;top:60px;font-size:24px;font-weight:600;color:var(--mute);text-align:right}
+.foot{position:absolute;right:56px;bottom:40px;font-size:22px;font-weight:600;color:var(--mute);text-align:right;line-height:1.5}
+.foot b{font-size:26px;color:var(--gold)}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;background:var(--c);border:5px solid var(--ink);box-shadow:0 0 0 4px var(--c),6px 6px 0 4px rgba(0,0,0,.5);transform:rotate(45deg)}
+.card{position:absolute;width:var(--w,360px);background:rgba(26,16,51,.92);border:4px solid var(--c);box-shadow:8px 8px 0 rgba(0,0,0,.5);padding:14px 20px 14px}
+.when{font-weight:700;font-size:27px;color:var(--c);line-height:1.1}
+.ct{font-size:30px;font-weight:700;line-height:1.3;margin-top:2px}
+.card ul{list-style:none;margin-top:6px}
+.card li{font-size:23px;font-weight:500;line-height:1.45;color:#e9defc;padding-left:22px;position:relative}
+.card li:before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:9px;background:var(--c)}
+.done{--c:var(--gold)}.next{--c:var(--red)}.later{--c:var(--rose)}
+.done .ct{font-size:26px;color:var(--gold)}
+.stem{position:absolute;width:4px;background:var(--c);opacity:.9}
+</style></head><body>
+<div class="bg"></div>
+<svg class="road" viewBox="0 0 1920 1080"><defs>
+<path id="rp" d="M 200 1010 C 520 990 600 780 840 770 S 1080 900 1290 760 S 1560 520 1960 560"/></defs>
+<use href="#rp" stroke="#0e0820" stroke-width="96" fill="none"/>
+<use href="#rp" stroke="#6b4a3a" stroke-width="80" fill="none"/>
+<use href="#rp" stroke="#8a6248" stroke-width="64" fill="none"/>
+<use href="#rp" stroke="#fff4e0" stroke-width="6" fill="none" stroke-dasharray="26 22" opacity=".85"/>
+</svg>
+<img class="kati" src="ASSET/kati_casual.webp">
+<div class="head"><img class="logo" src="ASSET/logo.webp"><div class="ttl">Roadmap</div></div>
+<div class="upd" id="upd"></div>
+<div id="stops"></div>
+<div class="foot"><span id="note"></span><br><b>manmercy.github.io/muay-thai-moe</b></div>
+<script>
+const R=__DATA__;const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('upd').textContent=R.updated;document.getElementById('note').textContent=R.note;
+const path=document.getElementById('rp'),L=path.getTotalLength();
+// [fraction along road, card side (up/down), card x offset, card gap, width]
+const LAY=[[.17,'up',-40,200,360],[.36,'down',-150,70,320],[.53,'up',-160,140,320],[.71,'down',-170,80,360],[.89,'up',-230,150,340]];
+let h='';R.stops.forEach((s,i)=>{const [f,side,dx,gap,w]=LAY[i]||[.9,'up',-160,120,340];const p=path.getPointAtLength(L*f);
+ h+=`<div class="pin ${s.key}" style="left:${p.x}px;top:${p.y}px"></div>`;
+ const card=`<div class="card ${s.key}" data-side="${side}" data-x="${p.x+dx}" data-y="${p.y}" data-gap="${gap}" style="--w:${w}px;left:${p.x+dx}px"><div class="when">${esc(s.when)}</div><div class="ct">${esc(s.title)}</div>${s.items.length?`<ul>${s.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div>`;
+ h+=card+`<div class="stem ${s.key}" data-i="${i}"></div>`;});
+document.getElementById('stops').innerHTML=h;
+document.querySelectorAll('.card').forEach((c,i)=>{const y=+c.dataset.y,g=+c.dataset.gap,H=c.offsetHeight,up=c.dataset.side==='up';
+ const top=up?y-g-H:y+g;c.style.top=top+'px';const st=document.querySelectorAll('.stem')[i];const px=path.getPointAtLength(L*LAY[i][0]).x;
+ st.style.left=(px-2)+'px';st.style.top=(up?top+H:y+26)+'px';st.style.height=(up?y-26-(top+H):top-(y+26))+'px';});
+</script></body></html>

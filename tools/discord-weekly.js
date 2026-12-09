@@ -287,12 +287,28 @@ async function devroom(){const g=await guild(),me=await api('GET','/users/@me');
     const m=await api('POST','/channels/'+ch.id+'/messages',{content:R.intro,allowed_mentions:{parse:[]}});
     try{await api('PUT','/channels/'+ch.id+'/pins/'+m.id);console.log('  intro posted + pinned');}catch(e){console.log('  intro posted, pin failed: '+e.message.slice(0,80));}
     await sleep(600);}}
+/* Man (9 Dec): a read-only Roadmap room. First run makes the room and posts + pins the picture; later runs edit that same post
+   with the new picture (render it with tools/roadmap/render.js, push, then run this) */
+const RM_TAG='🗺️ **Roadmap · Muay Thai Moe**';
+async function roadmap(){const g=await guild(),me=await api('GET','/users/@me');let all=await api('GET','/guilds/'+g.id+'/channels');
+  const want=CFG.roadmapName||'🗺️・roadmap';let ch=all.find(c=>c.type===0&&(c.name===want||c.name.includes('roadmap')));
+  if(!ch){const an=all.find(c=>(c.type===0||c.type===5)&&c.name.includes(CFG.announce||'ประกาศ'));
+    ch=await api('POST','/guilds/'+g.id+'/channels',{name:want,type:0,parent_id:an?an.parent_id:undefined,position:an?an.position+1:undefined,
+      topic:'แผนอัปเดตของเกม · ภาพจะเปลี่ยนทุกครั้งที่แผนขยับ',
+      permission_overwrites:[{id:g.id,type:0,deny:String(2048)},{id:me.id,type:1,allow:String(1024|2048|8192|16384|32768|65536)}]});
+    console.log('made the roadmap room '+ch.name);}
+  const body={content:RM_TAG+'\nแผนอัปเดตที่กำลังจะมา ภาพนี้จะอัปเดตทุกครั้งที่แผนเปลี่ยน\nอยากได้อะไรในเกม บอกได้ในห้องแชตเลย',
+    embeds:[{color:0xffc94a,url:SITE,image:{url:SITE+'discord/news/roadmap.png?v='+Date.now()}}],allowed_mentions:{parse:[]}};
+  const pins=await api('GET','/channels/'+ch.id+'/pins'),old=(pins||[]).find(m=>m.author.id===me.id&&(m.content||'').startsWith(RM_TAG));
+  if(old){await api('PATCH','/channels/'+ch.id+'/messages/'+old.id,body);console.log('roadmap post updated');return;}
+  const m=await api('POST','/channels/'+ch.id+'/messages',body);
+  try{await api('PUT','/channels/'+ch.id+'/pins/'+m.id);console.log('roadmap posted + pinned');}catch(e){console.log('roadmap posted, pin failed: '+e.message.slice(0,80));}}
 (async()=>{const mode=process.argv[2]||'codes';
   if(mode==='xcodes'){console.log('participant',xcampCode());return;}
   if(mode==='codes'){const w=kruWeek();console.log('week',w+1,'participant',kruCode(w,'P'),'winner',kruCode(w,'W'));return;}
   if(!TOKEN){console.log('DISCORD_COACH_APP is not set — skipped');return;}
   if(!CFG.eventChannel&&mode!=='survey'&&mode!=='ranks'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
-  if(mode==='devroom')return devroom();
+  if(mode==='devroom')return devroom();if(mode==='roadmap')return roadmap();
   if(mode==='survey')return survey();if(mode==='ranks')return ranks();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
   if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();if(mode==='xfix')return xfix();if(mode==='xmid')return xmid();
   console.log('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
