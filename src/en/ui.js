@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.409";
+const VERSION="1.91.411";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -564,7 +564,8 @@ function weekTodo(){const R=roster(G),todo=[];if(!G.casual&&R.some(f=>!f.injury&
   if(!G.casual&&G.offers.length&&!G.bookings.some(b=>G.F[b.a].camp==="player"))todo.push("No fights scheduled yet");return todo;}
 /* v1.91.395 (journey test): the end-week button names what is left, not just how many */
 const TODO_SHORT={"Some training programs aren't confirmed yet":"confirm training","No camp activity chosen yet":"pick camp activity","No fights scheduled yet":"book a fight"};
-const todoShort=()=>{const L=weekTodo().map(t=>TODO_SHORT[t]||t);return L[0]+(L.length>1?` +${L.length-1}`:"");}; /* v1.91.408 (flow test): three items wrapped the header to two lines on a phone; show the first, count the rest (the warning lists them all) */
+/* v1.91.41x (Man): the button is back to one line "(เหลือ N อย่าง)"; the names of what is left are its tooltip */
+const todoShort=()=>weekTodo().map(t=>TODO_SHORT[t]||t).join(" · ");
 // v1.15: what reputation actually does, and what it unlocks next
 function repSteps(){const L=Object.values(CAMP_ACTIONS).filter(a=>a.rep&&!a.fac).map(a=>[a.rep,"Activity: "+a.name]);L.push([14,"Local TV asks to film the camp (event)"],[20,"District paper covers the camp · more students"],[30,"Fight offers rise to 3 per fighter"],[36,"Provincial TV interviews the manager"],[50,"Regular sponsor ฿1,500/week"],[60,"Province's Outstanding Camp sign · sponsor ฿2,500/week"],[80,"Famous across the North · sponsor ฿4,000/week"]);return L.sort((a,b)=>a[0]-b[0]);}
 function repInfoHTML(){const r=G.rep;
@@ -587,7 +588,7 @@ function hubHTML(){
     <div class="wk"><strong class="num">Week ${Math.min(G.week,52)}<small> / Year ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
     <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>Cash ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="Money runs out in about ${weeksLeft()} weeks">⚠</i>`:""}</b></button><button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>Fame ▸</span><b class="num">${G.rep.toFixed(1)}</b></button></div>
     <div class="hbtns">${typeof giftBadge==="function"?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="Daily gifts">${GIFT_PX}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}" data-act="mail" aria-label="Mailbox ${mailBadge()?`, ${mailBadge()} new`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div>
-    <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek">${typeof qqDue==="function"&&qqDue(G)?`To the qualifier ▸`:weekTodo().length?`End week ▸ <small>(left: ${todoShort()})</small>`:"Ready · End week ▸"}</button>
+    <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek"${weekTodo().length?` title="Left: ${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`To the qualifier ▸`:weekTodo().length?`End week ▸ <small>(${weekTodo().length} left)</small>`:"Ready · End week ▸"}</button>
   </div>
   <nav class="tabs${G.casual?" qtabs":""}" aria-label="Menu">${(G.casual?QTABS:TABS).map(([k,t])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav></header>
   <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · Week ${Math.min(G.week,52)}</h1>${G.casual?qhubHTML():({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
@@ -762,10 +763,10 @@ function fpTrainHub(f,free){const cur=f.plan.preset,lk=!free&&trLocked(f),dsc=k=
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(f.camp==="player"?"Sirichai Camp":"")}</span></div>
      <div class="qh-pre ${lk?"ok":""}"><b>${isAway(G,f.id)?"Away":f.injury?`Recovering · ${f.injury} weeks`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${lk?" ✓":""}</b>${f.injury?"":`<small>${dsc(cur)}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div></div>
-   <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
-   ${(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
+   <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
+   ${free?"":(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>Kru Daeng</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
 function presetPicker(f){return `<div class="tgrid">${Object.entries(PRESETS).map(([k,p])=>`<button data-act="preset" data-f="${f.id}" data-v="${k}" ${trLocked(f)?"disabled":""} aria-pressed="${f.plan.preset===k}" title="${p.desc}">${p.name}</button>`).join("")}</div>
-  <div class="tgrid three" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`;}
+  <div class="tgrid three" role="group" aria-label="Intensity">${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}">${i.name}</button>`).join("")}</div>`;}
 const AX_PRESET={"Punch":"punch","Kick":"kick","Knee-Elbow":"knee","Defense":"defense","Body":"cond","Mind":"defense"};
 // v1.14: advice follows the engine's real bonuses (prep in fight week, counter preset before it) and picks a safe intensity
 function projF(f,p,i){return fatigueAfter(G,f,p,i);}
@@ -812,6 +813,10 @@ function drillCfg(f){const P=PRESETS[f.plan.preset]||{w:{}},ks=Object.keys(P.w||
   const rm=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const per=Math.max(.72,1.3-(f.fatigue||0)*.007)*(rm?1.6:1); /* seconds for one sweep */
   const good=Math.min(.34,.2+Math.max(0,st-6)*.008),perf=Math.min(.12,.06+Math.max(0,st-6)*.003);return {per,good,perf};}
+/* v1.91.409 (Man: "tapped dead on the gold, got only ดี; tapped the green, got เป๊ะ"): phones fire click 50-150 ms after the finger lands,
+   by then the needle has moved on. Judge at the moment the finger touches (pointerdown time) and allow for the frame the needle was drawn in. */
+const DRILL_LAG=20;
+if(typeof document!=="undefined")document.addEventListener("pointerdown",e=>{if(e.target&&e.target.closest&&e.target.closest('[data-act="dtap"]'))UI.dtapT=e.timeStamp;},true);
 function drillZone(D,i){return .25+srand(G,(D.seed||7)+i*53)*.5;}
 function drillPos(D,t){const u=((t-D.t0)/1000)/D.cfg.per;const ph=u-Math.floor(u/2)*2;return ph<1?ph:2-ph;}
 function drillLoop(){const D=UI.drill;if(!D||D.done||D.taps>=D.need){UI.drillRAF=0;return;}const n=document.querySelector(".dneedle");if(n){const p=drillPos(D,performance.now());n.style.left=(p*100).toFixed(2)+"%";}UI.drillRAF=requestAnimationFrame(drillLoop);}
@@ -923,15 +928,15 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
      <span class="tr-pre">${isAway(G,f.id)?"Away":f.injury?"Recovering":PRESETS[f.plan.preset].name}</span></div>
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
-    ${typeof scStrip==="function"&&scOn()?scStrip(f):""}<div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ Skills ready</button>`:""}<span class="pill ${L?"":"gold"}">${isAway(G,f.id)?`Away from camp · back in ${awayLeft(G,f.id)} weeks`:f.injury?"Recovering":PRESETS[f.plan.preset].name+(rest?"":" · "+INTENSITY[f.plan.intensity].name)}</span></div>
-    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm" data-act="tpick" data-id="${f.id}">Program</button>`}${coachOn()&&!L?`<button class="btn sm" data-act="advice" data-id="${f.id}">Coach's advice</button>`:""}
-     ${isAway(G,f.id)?`<span class="tc-ok auto">Away from camp · no training</span>`:autoOn(f)?`<span class="tc-ok auto">↻ Same programme for ${autoLeft(f)} more weeks</span>`:L?`<span class="tc-ok">✓ Program confirmed</span>`:`<button class="btn sm gold tc-go" data-act="tlock" data-id="${f.id}">Confirm program</button>`}</div>`}
+    ${typeof scStrip==="function"&&scOn()?scStrip(f):""}<div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ Skills ready</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`Away from camp · back in ${awayLeft(G,f.id)} weeks`:"Recovering"}</span>`:""}</div>
+    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">Program</button>`}${coachOn()&&!L?`<button class="btn sm" data-act="advice" data-id="${f.id}">Coach's advice</button>`:""}
+     ${isAway(G,f.id)?`<span class="tc-ok auto">Away from camp · no training</span>`:autoOn(f)?`<span class="tc-ok auto">↻ Same programme for ${autoLeft(f)} more weeks</span>`:L?`<span class="tc-ok">✓ Program confirmed</span>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
 function tpickHTML(id){const f=G.F[id],rest=f.plan.preset==="rest"; /* v1.91.389 (Man): same layout as the Quick Mode hub */
   return `<h2>Training program · ${esc(f.name)}</h2>${fpTrainHub(f,true)}
-   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${f.id}" ${autoOn(f)?"checked":""}><span>Keep this programme for 4 weeks<small>${autoOn(f)?`${autoLeft(f)} weeks left · `:""} No weekly confirm needed; fight plans follow the coach's pick. Untick any time.</small></span></label>
-   <div class="mfoot"><button class="btn primary" data-act="tpickok" data-id="${f.id}">Confirm program</button></div>`;} /* v1.91.394 (journey test): picking and confirming were two separate steps; the pop-up button now confirms */
+   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${f.id}" ${autoOn(f)?"checked":""}><span>Keep this plan for 4 weeks <small>${autoOn(f)?`(weeks left: ${autoLeft(f)})`:"(no need to confirm each week)"}</small></span></label>
+   <div class="mfoot tpfoot"><button class="btn gold tpgo" data-act="tpickok" data-id="${f.id}">Confirm program</button></div>`;} /* v1.91.408 (Man): the 4-week line is one line, the confirm button is big, gold and pulses */ /* v1.91.394 (journey test): picking and confirming were two separate steps; the pop-up button now confirms */
 const TGT={head:"Head",body:"Body",legs:"Legs"};
 function nextBooking(f){return G.bookings.filter(b=>b.a===f.id).sort((x,y)=>x.week-y.week)[0];}
 // fight plan folds to one line; the sheet holds the choices and a confirm
@@ -3155,7 +3160,7 @@ const ACT={
     /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
     const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
     if(drill){UI.drill={id:f.id,taps:0,need:f.plan.intensity==="light"?2:3,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
-  dtap:()=>{const D=UI.drill;if(!D||D.taps>=D.need)return;if(!D.cfg)drillStart(D);const now=performance.now(),d=Math.abs(drillPos(D,now)-D.zc);const q=d<=D.cfg.perf/2+.01?"perfect":d<=D.cfg.good/2+.01?"good":"ok";D.res.push(q);D.taps++;D.hitT=now;D.q=q;D.zc=drillZone(D,D.taps);
+  dtap:()=>{const D=UI.drill;if(!D||D.taps>=D.need)return;if(!D.cfg)drillStart(D);const tn=performance.now(),now=UI.dtapT&&tn-UI.dtapT<500?UI.dtapT-DRILL_LAG:tn-DRILL_LAG;UI.dtapT=0;const d=Math.abs(drillPos(D,now)-D.zc);const q=d<=D.cfg.perf/2+.01?"perfect":d<=D.cfg.good/2+.01?"good":"ok";D.res.push(q);D.taps++;D.hitT=now;D.q=q;D.zc=drillZone(D,D.taps);
     AU.sfx(DRILL_ROW[G.F[D.id].plan.preset]==="knee"?"kick":"punch");
     if(D.taps>=D.need){const b=D.res.reduce((x,q)=>x+(q==="perfect"?4:q==="good"?2:0),0);G.F[D.id].drillBonus=b/100;G.F[D.id].drillWeek=gameWeek(G);D.bonus=b;save();setTimeout(()=>{if(UI.drill===D){D.done=true;AU.sfx(b>=8?"level":"ui");render();}},700);}
     render();if(D.taps<D.need){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);setTimeout(()=>{if(UI.drill===D&&!D.done)render();},720);}},

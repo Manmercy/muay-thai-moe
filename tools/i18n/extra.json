@@ -37403,5 +37403,10 @@
  "อัปแล้ว ": "Upgraded ",
  "</b><small>เล่นด้วยกัน</small></button>": "</b><small>Play together</small></button>",
  "ดูต้นไม้สกิล": "Skill tree",
- "\" data-v=\"skill\"><span class=\"qh-ic\" aria-hidden=\"true\">✨</span><b>สกิล</b><small>": "\" data-v=\"skill\"><span class=\"qh-ic\" aria-hidden=\"true\">✨</span><b>Skills</b><small>"
+ "\" data-v=\"skill\"><span class=\"qh-ic\" aria-hidden=\"true\">✨</span><b>สกิล</b><small>": "\" data-v=\"skill\"><span class=\"qh-ic\" aria-hidden=\"true\">✨</span><b>Skills</b><small>",
+ "(ไม่ต้องกดยืนยันทุกสัปดาห์)": "(no need to confirm each week)",
+ "(เหลือ ": "(weeks left: ",
+ "><span>ซ้อมแผนนี้ต่อ 4 สัปดาห์ <small>": "><span>Keep this plan for 4 weeks <small>",
+ "เลือกการซ้อมของกะทิ กด<b>โปรแกรมฝึก</b>": "Pick Kati's training: tap <b>Programme</b>",
+ " title=\"เหลือ: ": " title=\"Left: "
 }

@@ -25,10 +25,11 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"ได้<b>แต้มสกิล</b>แล้ว! กด<b>+</b>อัปท่าแรก ท่าที่อัปแล้วใช้ตอนชกได้ ที่เหลือเก็บไว้อัปทีหลังได้"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
     if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"มินิเกมซ้อม: กด<b>ต่อย!</b>ให้ครบ 3 ที":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
+    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"โปรแกรม<b>สมดุล</b>ใช้ได้เลย กด<b>ยืนยันโปรแกรม</b>"};
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"กิจกรรมค่ายไว้เรียนสัปดาห์หน้า กด<b>จบสัปดาห์เลย</b>"};
     if(UI.modal)return null;
     if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"มาดูกะทิซ้อมก่อน แตะแท็บ<b>ฝึก</b>"};
-      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tlock"]','main [data-act="tlock"]'],t:"โปรแกรม<b>สมดุล</b>ใช้ได้เลย กด<b>ยืนยันโปรแกรม</b>"};}
+      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"เลือกการซ้อมของกะทิ กด<b>โปรแกรมฝึก</b>"};}
     const o=(G.offers||[]).find(x=>x.first);
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"งานวัดมาชวนกะทิชกคืนนี้ แตะแท็บ<b>ไฟต์</b>"};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"ไฟต์โชว์ไม่นับอันดับ คู่ชกอ่อนกว่า กด<b>รับไฟต์</b>"};}

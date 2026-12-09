@@ -198,9 +198,9 @@ function qLifeHTML(f){const wk=gameWeek(G),out=G.casual.outWk===wk,up=qfCanBuy(G
 /* v1.91.410 (Man: "more levels for the training gear, a picture of the gym, things to build differently next run"):
    Quick Mode's own upgrade list — three paths, more levels, Quick prices. The engine already reads these facility levels.
    Prize money buys about half of it in a good run, so each run has to pick a path. The gym picture grows with the total. */
-const QF=[["train","Hard training path",[["gym",[6000,12000,20000,32000,48000],"All training +10% per level"],["lights",[10000,22000,40000],"Night training, +6% training per level"],["hill",[8000,18000,30000],"Conditioning +20% and less fatigue, per level"]]],
- ["body","Recovery path",[["recovery",[6000,14000,26000,40000],"Fatigue −5 a week per level"],["kitchen",[8000,20000],"Fatigue −2, 20% fewer injuries, per level"],["sauna",[9000,20000],"Fatigue −3, morale +1 every week, per level"]]],
- ["mind","Fight IQ path",[["video",[10000,24000,40000],"Fight readiness +0.8% per level"],["ring",[12000,26000,44000],"EXP +15% per level, skill points come faster"]]]];
+const QF=[["train","Hard training path",[["gym",[11000,22000,36000,58000,86000],"All training +10% per level"],["lights",[18000,40000,72000],"Night training, +6% training per level"],["hill",[14000,32000,54000],"Conditioning +20% and less fatigue, per level"]]],
+ ["body","Recovery path",[["recovery",[11000,25000,47000,72000],"Fatigue −5 a week per level"],["kitchen",[14000,36000],"Fatigue −2, 20% fewer injuries, per level"],["sauna",[16000,36000],"Fatigue −3, morale +1 every week, per level"]]],
+ ["mind","Fight IQ path",[["video",[18000,43000,72000],"Fight readiness +0.8% per level"],["ring",[22000,47000,79000],"EXP +15% per level, skill points come faster"]]]];
 const qfDef=k=>{for(const [,,L] of QF)for(const r of L)if(r[0]===k)return r;return null;};
 const qfTotal=G=>QF.reduce((a,[,,L])=>a+L.reduce((b,[k])=>b+(G.fac[k]||0),0),0);
 const qfMaxTotal=QF.reduce((a,[,,L])=>a+L.reduce((b,r)=>b+r[1].length,0),0);
