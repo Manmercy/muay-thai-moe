@@ -218,7 +218,7 @@ const EVENTS=[
   {n:"nar",t:"That night the whole camp celebrates at Auntie Daeng's khao soi shop. She gives everyone two free boiled eggs"},
   {n:G=>G.flags.firstWin,f:"happy",t:"We won! We really won! Thank you for the game plan, Manager"},
   {n:"coach",t:"The camp's first win in two years. Grandpa Chai must be smiling up there"},
-  {inject:G=>G.flags.firstWin==="kati"?[{n:"nar",t:"The door bangs open. A young woman in a coffee-cart apron runs in holding a cardboard sign in big letters: 'Kati Sirichay'."},{n:"kati",f:"surprised",t:"Nun!! You came straight from the market? …And you spelled my name wrong again!"},{n:"kati",f:"happy",t:"Manager, this is Nun, my friend since first grade. She comes to cheer at every fight, but she's never once spelled it right."}]:[]},
+  {inject:G=>G.flags.firstWin==="kati"?[{n:"nar",t:"The door bangs open. A young woman in a coffee-cart apron runs in holding a cardboard sign in big letters: 'Kati Sirichay'."},{n:"kati",f:"surprised",t:"Nun!! You came straight from the market? …And you spelled my name wrong again!"},{n:"kati",f:"happy",t:"Manager, this is Nun, my friend since first grade. She comes to cheer at every fight, but she's never once spelled it right."},{fx:G=>{(G.flags=G.flags||{}).nunMet=1;}}]:[]},
   {fx:G=>{add(G,G.flags.firstWin,"bond",5);add(G,G.flags.firstWin,"trust",3);}}]},
 
  {id:"first_loss",look:"fight",when:G=>!!G.flags.firstLoss,bg:"night",steps:[
@@ -1502,6 +1502,7 @@ EVENTS.push(
  {id:"kati_overwork",look:"train",when:G=>G.week>=28&&G.F.kati.camp==="player",bg:"night",steps:[
   {n:"nar",t:"Midnight, the gym light is still on. Kati sits leaning against the heavy bag, hands still wrapped, fallen asleep at some point"},
   {n:"nar",t:"The phone beside the bag lights up. A text from Nun: 'Thi, the gym light's on, I can see it from my house. Go to sleep.'"},
+  {inject:G=>nunIntro(G)},
   {n:"kati",f:"sad",l:"train",t:"…Oh, Manager, I just… wanted to kick a bit more. Ploy doesn't need to train this much and she's still better than me"},
   {choice:[{t:"Rest is part of training. Go to bed",fx:G=>{G.F.kati.fatigue=Math.max(0,G.F.kati.fatigue-10);add(G,"kati","trust",5);add(G,"kati","bond",4);},then:[{n:"kati",f:"flustered",l:"train",t:"…Okay, but five a.m. tomorrow!"}]},
    {t:"Then I'll hold pads for you. Twenty more minutes, then bed",fx:G=>{gainXP(G,G.F.kati,18);add(G,"kati","bond",6);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+5);},then:[{n:"nar",t:"Twenty minutes turns into an hour; the pad sounds echo down the whole street"},{n:"kati",f:"happy",l:"train",t:"Today was my best kicking ever, because someone held the pads"}]}]}]},
@@ -1524,7 +1525,7 @@ const WIN_TEASE={kati:[a=>`See! ${a} was amazing last night, our camp is no joke
   mali:[a=>`${a} You were so cool last night~ Mali shouted until her voice cracked!`,a=>`Let's celebrate with a huge tray of khanom khrok! ${a} is paying, hehe`,a=>`${a}~ Auntie Taew says she's naming a menu item after you!`],
   rin:[a=>`Noted: ${a}'s accuracy last night was the highest of the year`,a=>`${a}, in round two you controlled range far better than average. I have a chart`,a=>`This win raises ${a}'s top-four chances a little more`]};
 const pickR=(L,G,k=0)=>{if(!Array.isArray(L))return L;G.rot=G.rot||{};const n=G.rot[k]=(G.rot[k]||0)+1;return L[n%L.length];};
-const WIN_SELF={kati:["But it's not enough yet! My goal is still far ahead","Thank you… but I still see so many of my own mistakes","We won! I'll sleep early tonight, five a.m. tomorrow as usual","Last night Nun held up a sign with my name spelled wrong again… but I love that sign the most."],
+const WIN_SELF={kati:["But it's not enough yet! My goal is still far ahead","Thank you… but I still see so many of my own mistakes","We won! I'll sleep early tonight, five a.m. tomorrow as usual","Last night my friend Nun held up a sign with my name spelled wrong again… but I love that sign the most."],
   mali:["Yay~ but Mali's not full yet! Give me the next fight","Legs a bit swollen, but worth it~ Somebody make Mali khanom khrok!","Last night Mali saw Mom smiling in the chat~","Mali's already planned this fight's prize money~ Half goes home, half buys salted eggs to test khanom krok recipes."],
   rin:["Won as calculated… but the margin is still too narrow. Must be better","The result matched the model. I'll make the model even more accurate","…I'm happy. I just don't know how to show it","I sent Praew the result. She replied with a dancing cat sticker. I'm still interpreting it."]};
 const COACH_WIN=["Don't get cocky after a win. Five a.m. tomorrow as usual","Good, but your guard dropped in round two. I saw","Grandpa Chai is watching. A win like this would satisfy him","Eat well, sleep enough, then back to training","You can win, you can lose. Don't forget why you won today"];
@@ -3176,6 +3177,8 @@ function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const M=t=>
                  :"I stood in the back row the whole fight… Losing's fine, dear. I didn't ride all this way to watch you win. I came to watch you.")
          :M("I took three days off. My boss said if my daughter's a fighter, I have to go see her at least once."),
   {n:"nar",t:"In the foam box: dried squid from Ban Phe, two bottles of Rayong fish sauce, and a durian wrapped in three layers that still makes itself known everywhere."},
+  M("I left you here for one year… and it became thirteen. Grandpa Chai and his wife raised you longer than I did."),
+  {n:"kati",f:"sad",l:"casual",t:"You never abandoned me, Mom. I've always known."},
   M("So this is the manager you tell me about every Sunday."),
   {n:"kati",f:"flustered",l:"casual",t:"Mom!! …I don't talk about him every Sunday. Just some Sundays."},
   {inject:G=>{if(!(G.flags&&G.flags.nunCold))return [];G.flags.nunCold=0;return [
@@ -3189,6 +3192,8 @@ function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const M=t=>
    {t:"Tell her mom Kati has the most fighting heart in the camp.",fx:G=>{add(G,"kati","bond",4);add(G,"kati","trust",3);},then:[M("I know, dear. I've been watching for years."),{n:"kati",f:"flustered",l:"casual",t:"Mom… The manager's exaggerating."}]},
    {t:"Help carry the foam box.",fx:G=>{add(G,"kati","bond",3);add(G,"kati","morale",4);},then:[{n:"nar",t:"The box is nearly twice as heavy as you expected. Kati's mom laughs and says she packed it for the whole camp."},{n:"kati",f:"happy",l:"casual",t:"Mom says to send her photos of everyone eating it."}]}]}];}
 /* fallback timing for a camp that never takes the girl on the road: year 2 without a regional chapter, or year 3 anyway */
+/* v1.91.427: the first time Nun turns up, a line says who she is (the introduction in first_win only plays when Kati wins the camp's first fight) */
+function nunIntro(G){G.flags=G.flags||{};if(G.flags.nunMet)return [];G.flags.nunMet=1;return [{n:"nar",t:"Nun has been Kati's best friend since first grade. She runs a coffee cart at the morning market, lives at the mouth of the camp's lane, and is the only one who calls Kati 'Thi'."}];}
 const kcLate=(G,wk)=>(!G.region&&(G.season||1)>=2&&G.week>=wk)||((G.season||1)>=3&&G.week>=10);
 const kcMet=(G,r)=>!!(G.region&&G.region.arrived&&G.region.arrived[r]);
 /* Mali — on a southern trip (RG_WARM mali_grow), else at the camp. o.has(id) = that girl is here */
@@ -3245,6 +3250,7 @@ function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=
 EVENTS.push(
  {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"Sunday evening. Kati is kicking the heavy bag alone. The phone on the bench won't stop buzzing."},
+  {inject:G=>nunIntro(G)},
   {n:"kati",f:"surprised",l:"train",t:"Oh no! Nun opened her new coffee cart today. I promised I'd be her first customer at seven this morning."},
   {n:"kati",f:"sad",l:"train",t:"Nun texted 'It's fine, Thi, go train'… but she didn't use an emoji. Nun uses emoji in every message."},
   {choice:[

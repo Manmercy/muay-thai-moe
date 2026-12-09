@@ -5,7 +5,7 @@ const PROFILES={
   likes:["Chicken khao soi from Auntie Daeng's","Training before dawn, before the roosters crow","The sound of the pi chawa during wai khru"],
   dislikes:["Giving up halfway","Cilantro","Quiet cafes where you have to sit still"],
   hobby:"Collects a sticker from every venue she fights at and sticks them on her glove box",
-  story:"Her mother works at a hotel in Rayong and her father drives a truck on the southern routes, so at 8 she was left with Grandpa Chai at the camp next door. He took her in after seeing her punch a boy who was bullying her friend, and told her 'Good punch, but use it in the right place.' · Best friend: Nun, who sells coffee at the morning market",
+  story:"Her father borrowed from loan sharks to fix his truck, so her mother took a hotel job in Rayong (no kids allowed in the staff dorm) while her father drove the southern routes. At 8 she was left with Grandpa Chai and his wife at the camp next door. He took her in after seeing her fight a boy who was bullying her friend, and told her: \"Good fists, but use them in the right place.\" · Best friend: Nun, who sells coffee at the morning market",
   secret:"Still keeps the first gloves Grandpa bought her under her pillow, and talks to them every night before bed"},
  mali:{age:20,height:"152 cm",blood:"B",bday:"May 2",home:"A seaside province in the south",heritage:"Chaiya style (suggested)",
   personality:"Warm, easy to get along with, chatty, but keeps her family worries to herself",
