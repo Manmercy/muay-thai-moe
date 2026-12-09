@@ -161,7 +161,7 @@ function qHallAdd(G,res,w,l){if(G.casual.hall)return G.casual.hall;const p=casPi
 /* ---- the ending ---- */
 function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...((G.finalists||{}).A||[]),...((G.finalists||{}).B||[])].includes(p),semi=[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(p);
   const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&(!c.a||c.a===p)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
-  const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
+  const miss=G.casual&&G.casual.fail!=null?(typeof qGoals==="function"?qGoals(G):QGOALS)[G.casual.fail]:null;
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth";
   const H=G.casual?qHallAdd(G,key,w,l):{rec:{g:"G",st:1},fresh:[]},g=H.rec.g;
   const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"Provincial runner-up":semi?"Made the semifinal":"A first year of training")+` · grade ${g}`;
@@ -169,10 +169,32 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   return {key,title,grade:g,steps:[
    {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} fights, won ${w} lost ${l}`},
    ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcHome(G)}:s),
+   {n:"coach",f:"happy",bg:qcKey(G),t:"The one-year contract is up… but someone else is waiting to sign next year. Still free, manager?"},
    ...(typeof qHeartSteps==="function"?qHeartSteps(G,champ||fin):[]), /* v1.91.400: her heart epilogue when the bond is high enough */
+   ...qByeSteps(G,champ||fin),
+   {n:"coach",bg:qcKey(G),t:"Oh, one more thing. An old Muay Thai camp in Chiang Mai called Sirichai is looking for a manager. The trainer there grumbles a bit, but he's kind."},
+   {n:"coach",f:"surprised",t:"…I don't know them personally! I just heard. If you want to run a whole camp, go take a look."},
    {n:"nar",t:`Result: grade ${g} · ${"★".repeat(H.rec.st)}${"☆".repeat(3-H.rec.st)} · Saved in the Quick Mode Hall of Fame ${H.fresh.length?` · New title: ${H.fresh.map(id=>QTITLES.find(x=>x.id===id).t).join(", ")}`:""}`},
    {n:"nar",t:`${casName(G,p)} can now mentor your next fighter (choose before a new run)`},
-   {n:"nar",t:"— End of Quick Mode · Try another fighter, or play Story Mode for the full story —"}]};}
+   {n:"nar",t:"— End of Quick Mode · train another girl any time · want your own camp, several fighters, dates and a story that runs year after year? Carry on in Story Mode at Sirichai camp —"}]};}
+/* v1.91.415 (Man: "does she say goodbye to the manager? how does Umamusume end?"): the last day of the contract.
+   She goes home to her camp; if your answers stayed close to her heart she asks to sign again next year instead of saying goodbye. */
+const QBYE={kati:{bye:[["nar","","The last day of the contract. Kati shoulders her old glove bag and stands at the gym gate."],["kati","happy","Grandpa's camp is waiting. I'll take everything you taught me back there."],["kati","flustered","…if you're ever near Sirichai, drop by. I'll buy you khao soi."]],
+  stay:[["nar","","The last day of the contract. Kati stands at the gym gate, her bag still on the ground."],["kati","flustered","Manager, the contract ends today, right?"],["kati","happy","Then… can I sign again next year? This time I want you to take me even further!"]]},
+ mali:{bye:[["nar","","At the bus station Mali hugs a big bag of snacks to take home."],["mali","happy","Back in Chaiya I'll tell Grandma about every fight~"],["mali","sad","…the sea back home is beautiful. Come down and visit when you're free."]],
+  stay:[["nar","","At the bus station the last coach has left. Mali is still standing in the same spot."],["mali","flustered","The bus left. I forgot to get on… I really forgot~"],["mali","happy","Can I sign for another year? Grandma says I must never let this manager go~"]]},
+ rin:{bye:[["nar","","Rin sends you the year's summary. The file is called final_v3."],["rin","happy","The data's complete. I can take all of it back to my city camp."],["rin","sad","…there's one variable I can't take back with me, manager."]],
+  stay:[["nar","","Rin sends you the year's summary. The file is called next_year_v1."],["rin","flustered","I've calculated it. If we sign for another year, the title odds go way up."],["rin","happy","…honestly I didn't calculate it. I just want to stay."]]},
+ ploy:{bye:[["nar","","Ploy's father drives his pickup to the gym door, his stopwatch hanging from the mirror."],["ploy","happy","This year I learned I don't have to carry everything alone. Thank you."],["ploy","happy","Dad says the school gym always welcomes you."]],
+  stay:[["nar","","Ploy's father drives his pickup to the gym door, but Ploy won't get in yet."],["ploy","flustered","Dad asked if you're free next year."],["ploy","happy","…I wanted to ask too. Let's sign again next year."]]},
+ fah:{bye:[["nar","","Fah parks Grandma's motorbike in front of the gym for the last time."],["fah","pout","I'm not here to say goodbye! I'm just returning the locker key!"],["fah","sad","…Grandma's shophouse camp isn't far. Remember the way."]],
+  stay:[["nar","","Fah parks Grandma's motorbike in front of the gym, a pen in her hand."],["fah","flustered","The contract's over? Fine… I'll sign a new one myself!"],["fah","happy","Next year, the year after, any year. I'm not going anywhere."]]},
+ pailin:{bye:[["nar","","Pailin hands back her gym pass, then shows you her father's watch one more time."],["pailin","happy","A year shaped by hand turned out far better than the lab predicted."],["pailin","sad","I have to go back to Vector… but I won't forget that here we trained like people."]],
+  stay:[["nar","","Pailin lays two contracts on the table. One has the Vector lab logo."],["pailin","flustered","The lab sent a new contract. I haven't signed it."],["pailin","happy","I'd rather sign the other one. The one with your name next to mine."]]},
+ prod_B:{bye:[["nar","","Baiyok opens the last page of the year's notebook. It says \"contract ends\"."],["prod_B","happy","Thank you for never once blowing a whistle."],["prod_B","sad","I'll write your name on the first page of my new notebook."]],
+  stay:[["nar","","Baiyok opens the last page of the year's notebook. The words \"contract ends\" are crossed out."],["prod_B","flustered","I crossed it out myself."],["prod_B","happy","Next year's goal: the same manager, one… approved?"]]}};
+function qByeSteps(G,title){const p=casPick(G),B=QBYE[p];if(!B)return [];const stay=typeof qHeartOK==="function"&&qHeartOK(G);
+  return (stay?B.stay:B.bye).map(([n,f,t],i)=>{const s=n==="nar"?{n:"nar",t}:{n,f:f||"happy",l:"casual",t};if(i===0)s.bg=qcKey(G);return s;});}
 
 /* ---- mentors (replace the old automatic memories) ---- */
 const qMentorGain=r=>({top:r.top,v:Math.round(r.st*.25*100)/100,comp:r.res==="champion"?.3:0});

@@ -161,7 +161,7 @@ function qHallAdd(G,res,w,l){if(G.casual.hall)return G.casual.hall;const p=casPi
 /* ---- the ending ---- */
 function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...((G.finalists||{}).A||[]),...((G.finalists||{}).B||[])].includes(p),semi=[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].includes(p);
   const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&(!c.a||c.a===p)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
-  const miss=G.casual&&G.casual.fail!=null?QGOALS[G.casual.fail]:null;
+  const miss=G.casual&&G.casual.fail!=null?(typeof qGoals==="function"?qGoals(G):QGOALS)[G.casual.fail]:null;
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth";
   const H=G.casual?qHallAdd(G,key,w,l):{rec:{g:"G",st:1},fresh:[]},g=H.rec.g;
   const title=(champ?"แชมป์จังหวัดในปีเดียว!":miss?`พลาดเป้าหมาย: ${miss.t}`:fin?"รองแชมป์จังหวัด":semi?"ไปถึงรอบรองชิง":"ปีแรกของการปั้น")+` · เกรด ${g}`;
@@ -169,10 +169,32 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   return {key,title,grade:g,steps:[
    {n:"nar",bg:qcKey(G),t:`หนึ่งปีของ${casName(G,p)}ที่${QGYM}: ขึ้นชก ${w+l} ไฟต์ ชนะ ${w} แพ้ ${l}`},
    ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcHome(G)}:s),
+   {n:"coach",f:"happy",bg:qcKey(G),t:"สัญญาหนึ่งปีหมดแล้วนะ …แต่ปีหน้ามีอีกคนรอเซ็นอยู่ ผู้จัดการยังว่างใช่ไหม"},
    ...(typeof qHeartSteps==="function"?qHeartSteps(G,champ||fin):[]), /* v1.91.400: her heart epilogue when the bond is high enough */
+   ...qByeSteps(G,champ||fin),
+   {n:"coach",bg:qcKey(G),t:"อ้อ อีกเรื่อง ค่ายมวยเก่า ๆ ในเชียงใหม่ชื่อศิริชัย กำลังหาผู้จัดการอยู่ ครูที่นั่นขี้บ่นหน่อย แต่ใจดี"},
+   {n:"coach",f:"surprised",t:"…ไม่ได้รู้จักเป็นการส่วนตัวนะ! แค่ได้ยินมา ถ้าอยากดูแลค่ายทั้งค่ายจริง ๆ ลองไปดูสิ"},
    {n:"nar",t:`ผลการปั้น: เกรด ${g} · ${"★".repeat(H.rec.st)}${"☆".repeat(3-H.rec.st)} · บันทึกไว้ในหอเกียรติยศ Quick Mode แล้ว${H.fresh.length?` · ได้ตำแหน่งใหม่: ${H.fresh.map(id=>QTITLES.find(x=>x.id===id).t).join(", ")}`:""}`},
    {n:"nar",t:`${casName(G,p)}เป็นพี่เลี้ยงให้นักมวยรอบหน้าได้แล้ว (เลือกได้ก่อนเริ่มรอบใหม่)`},
-   {n:"nar",t:"— จบ Quick Mode · ลองปั้นนักมวยคนอื่น หรือเล่น Story Mode เพื่อเนื้อเรื่องเต็ม —"}]};}
+   {n:"nar",t:"— จบ Quick Mode · ปั้นสาวคนอื่นได้ทุกเมื่อ · อยากมีค่ายของตัวเอง ดูแลนักมวยหลายคน เดต และเนื้อเรื่องยาวทั้งปีต่อปี ไปต่อที่โหมดเนื้อเรื่องที่ค่ายศิริชัยได้เลย —"}]};}
+/* v1.91.415 (Man: "does she say goodbye to the manager? how does Umamusume end?"): the last day of the contract.
+   She goes home to her camp; if your answers stayed close to her heart she asks to sign again next year instead of saying goodbye. */
+const QBYE={kati:{bye:[["nar","","วันสุดท้ายของสัญญา กะทิแบกกระเป๋านวมใบเก่าขึ้นบ่า ยืนอยู่หน้าประตูยิม"],["kati","happy","ค่ายของปู่รออยู่ค่ะ หนูจะเอาทุกอย่างที่ผู้จัดการสอนกลับไปใช้ให้หมด"],["kati","flustered","…ถ้าผ่านแถวศิริชัย แวะมานะคะ หนูจะเลี้ยงข้าวซอย"]],
+  stay:[["nar","","วันสุดท้ายของสัญญา กะทิยืนอยู่หน้าประตูยิม กระเป๋ายังวางอยู่ที่พื้น"],["kati","flustered","ผู้จัดการคะ สัญญาหมดวันนี้ใช่ไหม"],["kati","happy","งั้น… ปีหน้าหนูขอเซ็นใหม่ได้ไหมคะ ครั้งนี้อยากให้ผู้จัดการพาไปไกลกว่าเดิมอีก!"]]},
+ mali:{bye:[["nar","","ที่สถานีขนส่ง มะลิกอดถุงขนมฝากใบใหญ่ไว้แน่น"],["mali","happy","กลับไชยาแล้วมะลิจะเล่าให้ยายฟังทุกไฟต์เลย~"],["mali","sad","…ทะเลที่บ้านสวยนะคะ ว่างเมื่อไหร่ลงมาเที่ยวบ้างนะ"]],
+  stay:[["nar","","ที่สถานีขนส่ง รถทัวร์เที่ยวสุดท้ายออกไปแล้ว มะลิยังยืนอยู่ที่เดิม"],["mali","flustered","รถออกไปแล้ว มะลิลืมขึ้นค่ะ… ลืมจริง ๆ นะ~"],["mali","happy","ขอเซ็นต่ออีกปีได้ไหมคะ ยายบอกว่าผู้จัดการคนนี้ห้ามปล่อยไปเด็ดขาด~"]]},
+ rin:{bye:[["nar","","รินส่งไฟล์สรุปทั้งปีมาให้ ชื่อไฟล์ว่า final_v3"],["rin","happy","ข้อมูลครบแล้วค่ะ ฉันเอากลับไปใช้กับค่ายในเมืองได้ทั้งหมด"],["rin","sad","…มีตัวแปรเดียวที่ฉันเอากลับไปด้วยไม่ได้ค่ะ ผู้จัดการ"]],
+  stay:[["nar","","รินส่งไฟล์สรุปทั้งปีมาให้ ชื่อไฟล์ว่า next_year_v1"],["rin","flustered","ฉันคำนวณแล้วค่ะ ถ้าเซ็นต่ออีกปี โอกาสเป็นแชมป์จะสูงขึ้นมาก"],["rin","happy","…จริง ๆ ไม่ได้คำนวณค่ะ แค่อยากอยู่ต่อ"]]},
+ ploy:{bye:[["nar","","พ่อของพลอยขับรถกระบะมารับถึงหน้ายิม นาฬิกาจับเวลาห้อยอยู่ที่กระจกรถ"],["ploy","happy","ปีนี้พี่ได้รู้ว่าไม่ต้องแบกทุกอย่างคนเดียว ขอบคุณนะ"],["ploy","happy","พ่อฝากบอกว่าโรงยิมโรงเรียนต้อนรับผู้จัดการเสมอ"]],
+  stay:[["nar","","พ่อของพลอยขับรถกระบะมารับถึงหน้ายิม แต่พลอยยังไม่ยอมขึ้นรถ"],["ploy","flustered","พ่อถามว่าปีหน้าผู้จัดการว่างไหม"],["ploy","happy","…พี่ก็อยากถามเหมือนกัน ปีหน้าเซ็นต่อกันนะ"]]},
+ fah:{bye:[["nar","","ฟ้าบิดมอเตอร์ไซค์ของยายมาจอดหน้ายิมเป็นครั้งสุดท้าย"],["fah","pout","ไม่ได้มาลานะ! แค่มาคืนกุญแจล็อกเกอร์!"],["fah","sad","…ค่ายห้องแถวข้างบ้านยายอยู่ไม่ไกลหรอก จำทางไว้ด้วยล่ะ"]],
+  stay:[["nar","","ฟ้าบิดมอเตอร์ไซค์ของยายมาจอดหน้ายิม ในมือถือปากกามาด้วย"],["fah","flustered","สัญญาหมดแล้วก็ไม่เป็นไรหรอก… ฟ้าเซ็นใหม่เองได้!"],["fah","happy","ปีหน้า ปีโน้น ปีไหนก็ได้ ฟ้าไม่ไปไหนแล้ว"]]},
+ pailin:{bye:[["nar","","ไพลินคืนบัตรผ่านยิม แล้วยกนาฬิกาของพ่อให้คุณดูอีกครั้ง"],["pailin","happy","หนึ่งปีที่ปั้นด้วยมือ ได้ผลดีกว่าที่แล็บคาดไว้เยอะ"],["pailin","sad","พี่ต้องกลับไปเวกเตอร์แล้ว …แต่จะไม่ลืมว่าที่นี่ซ้อมกันแบบคน"]],
+  stay:[["nar","","ไพลินวางสัญญาสองฉบับลงบนโต๊ะ ฉบับหนึ่งมีโลโก้แล็บเวกเตอร์"],["pailin","flustered","แล็บส่งสัญญาฉบับใหม่มา พี่ยังไม่ได้เซ็น"],["pailin","happy","พี่อยากเซ็นอีกฉบับมากกว่า ฉบับที่มีชื่อผู้จัดการอยู่ข้าง ๆ"]]},
+ prod_B:{bye:[["nar","","ใบหยกเปิดสมุดหน้าสุดท้ายของปี เขียนไว้ว่า “สิ้นสุดสัญญา”"],["prod_B","happy","ขอบคุณที่ไม่เคยเป่านกหวีดเลยสักครั้งค่ะ"],["prod_B","sad","ใบหยกจะจดชื่อผู้จัดการไว้หน้าแรกของสมุดเล่มใหม่ค่ะ"]],
+  stay:[["nar","","ใบหยกเปิดสมุดหน้าสุดท้ายของปี คำว่า “สิ้นสุดสัญญา” ถูกขีดฆ่าไว้"],["prod_B","flustered","ใบหยกขีดทิ้งเองค่ะ"],["prod_B","happy","เป้าหมายปีหน้า: ผู้จัดการคนเดิม หนึ่งคน …อนุมัติไหมคะ"]]}};
+function qByeSteps(G,title){const p=casPick(G),B=QBYE[p];if(!B)return [];const stay=typeof qHeartOK==="function"&&qHeartOK(G);
+  return (stay?B.stay:B.bye).map(([n,f,t],i)=>{const s=n==="nar"?{n:"nar",t}:{n,f:f||"happy",l:"casual",t};if(i===0)s.bg=qcKey(G);return s;});}
 
 /* ---- mentors (replace the old automatic memories) ---- */
 const qMentorGain=r=>({top:r.top,v:Math.round(r.st*.25*100)/100,comp:r.res==="champion"?.3:0});
