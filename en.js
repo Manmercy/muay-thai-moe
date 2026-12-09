@@ -8170,7 +8170,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.392";
+const VERSION="1.91.394";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9038,7 +9038,7 @@ function coachAllHTML(R){if(!coachOn())return "";const T=coachAllTodo(R),P=coach
   /* v1.91.237 (Man): a one-line strip like the news bar; the details and the confirm live in a sheet */
   if(!T.length&&!P.length)return `<div class="castrip done"><b class="calab">Kru says</b><span>✓ All set this week</span></div>`;
   const msg=[T.length?`Train ${T.length} fighters`:"",P.length?`Fight plans: ${P.length}`:""].filter(Boolean).join(" · ");
-  return `<div class="castrip"><img src="${faceSrc("coach")}" alt=""><b class="calab">Kru says</b><span>${msg} not set yet</span><button class="btn sm gold" data-act="coachsheet">View</button></div>`;}
+  return `<div class="castrip"><img src="${faceSrc("coach")}" alt=""><b class="calab">Kru says</b><span>${msg} not confirmed yet</span><button class="btn sm gold" data-act="coachsheet">View</button></div>`;}
 /* v1.91.238 (Man): a small popup like the update notes — one glanceable row per fighter (who trains what, who fights whom); tap a row for Kru's reason */
 function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);const ids=[...new Set([...T.map(f=>f.id),...P.map(b=>b.a)])];
   const adv={};T.forEach(f=>adv[f.id]=trainAdvice(f));
@@ -9086,7 +9086,7 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
 function tpickHTML(id){const f=G.F[id],rest=f.plan.preset==="rest"; /* v1.91.389 (Man): same layout as the Quick Mode hub */
   return `<h2>Training program · ${esc(f.name)}</h2>${fpTrainHub(f,true)}
    <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${f.id}" ${autoOn(f)?"checked":""}><span>Keep this programme for 4 weeks<small>${autoOn(f)?`${autoLeft(f)} weeks left · `:""} No weekly confirm needed; fight plans follow the coach's pick. Untick any time.</small></span></label>
-   <div class="mfoot"><button class="btn primary" data-act="closeModal">Done</button></div>`;}
+   <div class="mfoot"><button class="btn primary" data-act="tpickok" data-id="${f.id}">Confirm program</button></div>`;} /* v1.91.394 (journey test): picking and confirming were two separate steps; the pop-up button now confirms */
 const TGT={head:"Head",body:"Body",legs:"Legs"};
 function nextBooking(f){return G.bookings.filter(b=>b.a===f.id).sort((x,y)=>x.week-y.week)[0];}
 // fight plan folds to one line; the sheet holds the choices and a confirm
@@ -11291,6 +11291,7 @@ const ACT={
   fspeed:d=>{UI.speed=+d.v===2?2:1;render();},
   tac:d=>{UI.fight.tac[d.k]=d.v;render();},
   tpick:d=>{if(handLocked(G.F[d.id]))return;UI.modal={type:"tpick",id:d.id};render();},
+  tpickok:d=>{UI.modal=null;ACT.tlock(d);},
   tlock:d=>{const f=G.F[d.id];if(!f)return;f.lockWeek=gameWeek(G);f.drillBonus=0;AU.sfx("level");save();
     // v1.19.1: a short drill scene — tap to make her strike, then see how the session went
     const pr=f.plan.preset,drill=!f.injury&&pr!=="rest"&&pr!=="prep";

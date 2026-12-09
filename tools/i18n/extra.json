@@ -36956,5 +36956,8 @@
  "พักฟื้นไม่มีหนัก-เบา": "No intensity while resting",
  "บาดเจ็บ งดซ้อม": "Injured, no training",
  "<div class=\"qh-int off\" role=\"group\" aria-label=\"ความหนัก\"><span class=\"qh-il\">ความหนัก</span><span class=\"qh-inote\">": "<div class=\"qh-int off\" role=\"group\" aria-label=\"Intensity\"><span class=\"qh-il\">Intensity</span><span class=\"qh-inote\">",
- "พักรักษา · อีก ": "Recovering · "
+ "พักรักษา · อีก ": "Recovering · ",
+ "\">ยืนยันโปรแกรม</button></div>": "\">Confirm program</button></div>",
+ "ไม่ต้องยืนยันทุกสัปดาห์ แผนไฟต์ใช้ตามที่ครูแนะนำ เอาติ๊กออกได้ทุกเมื่อ</small></span></label>\n   <div class=\"mfoot\"><button class=\"btn primary\" data-act=\"tpickok\" data-id=\"": "No weekly confirm needed; fight plans follow the coach's pick. Untick any time.</small></span></label>\n   <div class=\"mfoot\"><button class=\"btn primary\" data-act=\"tpickok\" data-id=\"",
+ " ยังไม่ได้ยืนยัน</span><button class=\"btn sm gold\" data-act=\"coachsheet\">ดู</button></div>": " not confirmed yet</span><button class=\"btn sm gold\" data-act=\"coachsheet\">View</button></div>"
 }
