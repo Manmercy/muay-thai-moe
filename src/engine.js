@@ -1791,6 +1791,7 @@ function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next
   if(b)vnPush(G,clT(CL_FEUD[clPers(a.gym)],a.gym,b.gym));}
 /* the manager's answer to a camp letter; "def" = the letter expired unanswered */
 function clAnswer(G,m,k){if(m.done)return true;
+  if(m.ev==="br"){if(typeof brAnswer==="function")return brAnswer(G,m,k);m.done=true;m.res="";return true;} /* v1.92: branch camps (branch.js, lazy) */
   if(m.ev==="frn"){if(k==="yes"){G.frn={lv:0,stars:null,guests:[]};m.res="ตอบรับแล้ว · สร้างบ้านพักได้ที่ ค่าย ▸ อัปเกรด";vnPush(G,"สมาคมมวยไทยจังหวัดชวนค่ายศิริชัยเปิดคอร์สมวยไทยสำหรับชาวต่างชาติ");}
     else{G.frnAskAbs=gameWeek(G)+10;m.res="ยังไม่รับตอนนี้ · สมาคมจะถามใหม่ภายหลัง";}m.done=true;return true;}
   if(m.ev==="host"){if(!hostGo(G,m,k))return false;m.done=true;return true;}

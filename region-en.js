@@ -1898,7 +1898,7 @@ const RG_MAS={st:null,N:6,
   close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);S.done&&S.done(S.res?S.res.q:null);}}};
 /* v1.91.128 (Man): Tabtim's minigame — light her father's bang fai. Lock the angle while the rocket sways, then the fuse power while it pulses;
    three rockets, the best one counts against Petch's mark from last year. */
-const RG_RKT={st:null,MARK:240,
+const RG_RKT={st:null,MARK:240,mk(){return this.st&&this.st.mark||this.MARK;},
   css(){if(document.getElementById("rgrkt-css"))return;const s=document.createElement("style");s.id="rgrkt-css";s.textContent=`
 #rgrkt{background:linear-gradient(rgba(10,6,22,.6),rgba(10,6,22,.85)),url(a/bg_night_isan.webp) center/cover}#rgrkt .mbox{gap:8px}
 #rgrkt .rsky{position:relative;width:100%;height:46vh;max-height:380px;overflow:hidden;border:3px solid #6b4a32;background:linear-gradient(#141030,#3b2c63 70%,#6b4a32 70%,#4a3322)}
@@ -1913,11 +1913,11 @@ const RG_RKT={st:null,MARK:240,
 #rgrkt .rmark{position:absolute;left:0;right:0;border-top:2px dashed #9bd36a;font-size:12px;color:#9bd36a;text-align:right;padding-right:4px}
 #rgrkt .rhud{display:flex;justify-content:space-between}#rgrkt .rbig{width:100%;padding:14px;font-size:18px}`;document.head.appendChild(s);},
   el(){return document.getElementById("rgrkt");},
-  open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgrkt";el.className="mgame";document.body.appendChild(el);}
-    this.st={n:0,best:0,shots:[],done,phase:"intro"};this.draw();
+  open(done,opt){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgrkt";el.className="mgame";document.body.appendChild(el);}
+    this.st={n:0,best:0,shots:[],done,phase:"intro",title:opt&&opt.title,who:opt&&opt.who,mark:opt&&opt.mark};this.draw();
     el.onclick=e=>{const b=e.target.closest("[data-rk]");if(!b)return;const a=b.dataset.rk;if(a==="go")this.aim();else if(a==="lock")this.lock();else if(a==="next")this.next();else if(a==="end")this.close();};},
-  frame(inner){return `<div class="mbox px"><h2>Light Dad's bang fai</h2><div class="rhud"><span>Rocket <b>${Math.min(3,this.st.n+1)}</b>/3</span><span>Best <b>${this.st.best}</b> m</span><span>Petch ${this.MARK} m</span></div>${inner}</div>`;},
-  sky(extra){const h=this.MARK/340*100;return `<div class="rsky" id="rksky"><div class="rmark" style="bottom:${(8+h*.86).toFixed(1)}%">Petch ${this.MARK} m</div>${extra||""}</div>`;},
+  frame(inner){return `<div class="mbox px"><h2>${this.st.title||"Light Dad's bang fai"}</h2><div class="rhud"><span>Rocket <b>${Math.min(3,this.st.n+1)}</b>/3</span><span>Best <b>${this.st.best}</b> m</span><span>${this.st.who||"Brother Petch"} ${this.mk()} m</span></div>${inner}</div>`;},
+  sky(extra){const h=this.mk()/340*100;return `<div class="rsky" id="rksky"><div class="rmark" style="bottom:${(8+h*.86).toFixed(1)}%">${this.st.who||"Brother Petch"} ${this.mk()} m</div>${extra||""}</div>`;},
   draw(){const S=this.st,el=this.el();if(!S||!el)return;
     if(S.phase==="intro"){el.innerHTML=this.frame(`<div class="mhead" style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("tabtim","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>While the rocket sways, tap when it's most upright, then tap again when the powder power is inside the gold box!</span></div>${this.sky(`<div class="rgauge"></div><div class="rpad"><i></i></div>`)}<button class="btn primary rbig" data-rk="go">Start ▸</button>`);return;}
     if(S.phase==="aim"||S.phase==="pow"){el.innerHTML=this.frame(`${this.sky(`<div class="rgauge"></div><div class="rpad" id="rkpad"><i></i></div>`)}
@@ -1925,15 +1925,15 @@ const RG_RKT={st:null,MARK:240,
     if(S.phase==="fly"){const sh=S.shots[S.shots.length-1];el.innerHTML=this.frame(`${this.sky(`<div class="rfly" id="rkfly" style="transform:rotate(${sh.ang.toFixed(1)}deg)"></div>`)}
       <p class="center"><b>${sh.boom?"Packed too tight. The rocket burst halfway!":`${sh.h} m`}</b> · ${esc(sh.line)}</p><button class="btn primary rbig" data-rk="next">${S.n>=3?"See result ▸":"Next rocket ▸"}</button>`);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=document.getElementById("rkfly");if(f){const up=sh.boom?35:Math.min(96,sh.h/340*86);const dx=Math.tan(sh.ang*Math.PI/180)*up*3;f.style.transform=`translate(${dx.toFixed(0)}px,-${(up*3.4).toFixed(0)}px) rotate(${sh.ang.toFixed(1)}deg)`;}}));return;}
-    if(S.phase==="end"){const ok=S.best>=this.MARK;el.innerHTML=this.frame(`<h3 class="center">${ok?"Higher than Petch's!":"Not as high as Petch's yet"}</h3><p class="center">${S.shots.map((s,i)=>`Rocket ${i+1}: ${s.boom?"burst":s.h+" m"}`).join(" · ")}</p><button class="btn primary rbig" data-rk="end">Back to the fair ▸</button>`);}},
+    if(S.phase==="end"){const ok=S.best>=this.mk();el.innerHTML=this.frame(`<h3 class="center">${ok?(this.st.who?"Target reached!":"Higher than Petch's!"):(this.st.who?"Not at the target yet":"Not as high as Petch's yet")}</h3><p class="center">${S.shots.map((s,i)=>`Rocket ${i+1}: ${s.boom?"burst":s.h+" m"}`).join(" · ")}</p><button class="btn primary rbig" data-rk="end">Back to the fair ▸</button>`);}},
   aim(){const S=this.st;S.phase="aim";this.draw();const t0=performance.now(),sp=1.6+S.n*.35;
     const tk=()=>{if(this.st!==S||S.phase!=="aim")return;S.ang=Math.sin((performance.now()-t0)/1000*sp*Math.PI)*38;const p=document.getElementById("rkpad");if(p)p.style.transform=`rotate(${S.ang.toFixed(1)}deg)`;requestAnimationFrame(tk);};tk();},
   lock(){const S=this.st;if(S.phase==="aim"){S.lockAng=S.ang;S.phase="pow";const pad=document.getElementById("rkpad");const btn=document.querySelector("#rgrkt [data-rk=lock]");if(btn)btn.textContent="Light the fuse!";
       const t0=performance.now(),sp=1.1+S.n*.25;const tk=()=>{if(this.st!==S||S.phase!=="pow")return;S.pow=(1-Math.cos((performance.now()-t0)/1000*sp*Math.PI))/2*100;const b=document.getElementById("rkpow");if(b)b.style.width=S.pow.toFixed(1)+"%";requestAnimationFrame(tk);};tk();return;}
     if(S.phase==="pow"){const a=Math.abs(S.lockAng),p=S.pow,boom=p>95;const pf=p<78?p/78*.8:p<=92?1:1-(p-92)/20;
       const h=boom?0:Math.round(330*Math.cos(a*Math.PI/180)**6*pf);
-      const line=boom?"Black smoke blows across the whole ground. The crowd roars with laughter.":h>=this.MARK?"The whole fair cranes its neck to follow it.":h>=180?"A nice climb, but not all the way to the sky.":a>20?"It veers off over the rice fields. Villagers scatter.":"It barely gets off the ground before it gives out.";
-      S.shots.push({ang:S.lockAng,pow:p,h,boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="fly";AU.sfx&&AU.sfx(boom?"miss":h>=this.MARK?"level":"ui");this.draw();}},
+      const line=boom?"Black smoke blows across the whole ground. The crowd roars with laughter.":h>=this.mk()?"The whole fair cranes its neck to follow it.":h>=180?"A nice climb, but not all the way to the sky.":a>20?"It veers off over the rice fields. Villagers scatter.":"It barely gets off the ground before it gives out.";
+      S.shots.push({ang:S.lockAng,pow:p,h,boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="fly";AU.sfx&&AU.sfx(boom?"miss":h>=this.mk()?"level":"ui");this.draw();}},
   next(){const S=this.st;if(S.n>=3){S.phase="end";this.draw();return;}this.aim();},
   close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S&&S.done)S.done(S.best);}};
 if(typeof QK!=="undefined")Object.assign(QK,{
@@ -1987,37 +1987,37 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"Off-schedul
    "Manager,\n\nBrother Petch posted the bang fai clip in the family LINE group, and the little ones flooded it with hearts.\n\nThen Dad called me for the first time in two years. He asked just one thing: \"Who was the one aiming the rocket with you?\"\n\nI said the manager of Sirichai Camp. Dad went quiet for a long time, then said, \"Tell him thank you.\"\n\nBrother Nil still hasn't answered my messages. I'll try again.\n\nTabtim"})};
 /* v1.91.129 (Man): Chaba's minigame — lead the gang's speedboat into the reef. Steer left/right through the rocks;
    tap "กางใบ" while a gust passes to pull away. Keep the gap above zero for 30 seconds. */
-const RG_SAIL={st:null,T:30,
+const RG_SAIL={st:null,T:30,tt(){return this.st&&this.st.storm?36:this.T;},
   css(){if(document.getElementById("rgsail-css"))return;const s=document.createElement("style");s.id="rgsail-css";s.textContent=`
 #rgsail{background:linear-gradient(rgba(10,6,22,.6),rgba(10,6,22,.85)),url(a/bg_night_south.webp) center/cover}#rgsail .mbox{gap:8px}
 #rgsail canvas{width:100%;max-height:52vh;aspect-ratio:3/4;display:block;margin:0 auto;border:3px solid #2f5f7a;image-rendering:pixelated;background:#0d3550}
 #rgsail .shud{display:flex;justify-content:space-between;align-items:center;gap:8px}#rgsail .sgap{flex:1;height:14px;background:#2a1d18;border:2px solid #6b4a32;position:relative}#rgsail .sgap b{position:absolute;left:0;top:0;bottom:0;background:#4ec3e0}
 #rgsail .sbtn{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px}#rgsail .sbtn button{padding:14px 4px;font-size:16px}#rgsail .sbtn .gust{background:#e8b23a;color:#1a1208}`;document.head.appendChild(s);},
   el(){return document.getElementById("rgsail");},
-  open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsail";el.className="mgame";document.body.appendChild(el);}
-    this.st={phase:"intro",done};this.draw();
+  open(done,opt){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsail";el.className="mgame";document.body.appendChild(el);}
+    this.st={phase:"intro",done,storm:!!(opt&&opt.storm)};el.classList.toggle("storm",!!(opt&&opt.storm));this.draw();
     el.onclick=e=>{const b=e.target.closest("[data-sl]");if(!b)return;const a=b.dataset.sl;if(a==="go")this.start();else if(a==="end")this.close();else if(a==="sail")this.sail();};
     if(!this.keyH){this.keyH=e=>{const S=this.st;if(!S||S.phase!=="play")return;const k=e.key.toLowerCase();if(k==="arrowleft"||k==="a")S.dir=-1;else if(k==="arrowright"||k==="d")S.dir=1;else if(k===" "){e.preventDefault();this.sail();}};
       this.keyU=e=>{const S=this.st;if(S&&(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="a"||e.key==="d"))S.dir=0;};document.addEventListener("keydown",this.keyH);document.addEventListener("keyup",this.keyU);}},
   draw(){const S=this.st,el=this.el();if(!S||!el)return;
-    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>Lure the gang into the reef</h2><div style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("chaba","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>...Left and right to dodge the rocks. When the wind comes, hit Sail. Our boat's light, it gets through the reef. Theirs is heavy, it can't.</span></div>
-      <p class="center meta">Keep your lead for ${this.T} seconds</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="go">Set sail ▸</button></div></div>`;return;}
-    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="shud"><span>Gap</span><div class="sgap"><b id="slgap"></b></div><span><b id="slt">${this.T}</b> s</span></div>
+    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>${S.storm?"Through the Rawai storm":"Lure the gang into the reef"}</h2><div style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("chaba","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>${S.storm?"...Heavy rain, and more rocks than last time. Talk me through it on the radio. We have to lure the speedboat out to the deep channel.":"...Left and right to dodge the rocks. When the wind comes, hit Sail. Our boat's light, it gets through the reef. Theirs is heavy, it can't."}</span></div>
+      <p class="center meta">Keep your lead for ${this.tt()} seconds</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="go">Set sail ▸</button></div></div>`;return;}
+    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="shud"><span>Gap</span><div class="sgap"><b id="slgap"></b></div><span><b id="slt">${this.tt()}</b> s</span></div>
       <canvas id="slcv" width="240" height="320"></canvas><div class="sbtn"><button class="btn" id="slL">◀ Left</button><button class="btn gust" data-sl="sail">Sail</button><button class="btn" id="slR">Right ▶</button></div></div>`;
       const hold=(id,d)=>{const b=document.getElementById(id);const on=e=>{e.preventDefault();S.dir=d;},off=()=>{if(S.dir===d)S.dir=0;};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);};
       hold("slL",-1);hold("slR",1);return;}
-    if(S.phase==="end"){el.innerHTML=`<div class="mbox px"><h2>${S.win?"The gang hit the reef!":"The gang caught up..."}</h2><p class="center">${S.win?"The gang's speedboat smashed into the reef and wrecked its propeller, while Chaba's sailboat slipped through easily.":"The gang's boat caught up before the reef, but the marine police lights showed up at the edge of the bay just in time."}</p>
+    if(S.phase==="end"){el.innerHTML=`<div class="mbox px"><h2>${S.win?(S.storm?"You lured the speedboat out!":"The gang hit the reef!"):(S.storm?"The storm was too strong...":"The gang caught up...")}</h2><p class="center">${S.win?"The gang's speedboat smashed into the reef and wrecked its propeller, while Chaba's sailboat slipped through easily.":"The gang's boat caught up before the reef, but the marine police lights showed up at the edge of the bay just in time."}</p>
       <p class="center meta">Rocks hit ${S.hits} times · gusts caught ${S.gusts} times</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="end">Next ▸</button></div></div>`;}},
   start(){const S=this.st;Object.assign(S,{phase:"play",x:120,dir:0,gap:60,t0:performance.now(),last:performance.now(),rocks:[],gust:null,nextRock:0,nextGust:2.5,hits:0,gusts:0,boost:0,scroll:0});this.draw();
     const loop=now=>{if(this.st!==S||S.phase!=="play")return;const dt=Math.min(.05,(now-S.last)/1000);S.last=now;this.step(dt,(now-S.t0)/1000);this.paint();requestAnimationFrame(loop);};requestAnimationFrame(loop);},
   step(dt,t){const S=this.st,sp=110+t*3+(S.boost>0?60:0);S.scroll+=sp*dt;S.x=Math.max(22,Math.min(218,S.x+S.dir*150*dt));S.boost=Math.max(0,S.boost-dt);
-    if(t>=S.nextRock){S.rocks.push({x:20+Math.random()*200,y:-20,r:10+Math.random()*10});S.nextRock=t+Math.max(.32,.8-t*.015);}
+    if(t>=S.nextRock){S.rocks.push({x:20+Math.random()*200,y:-20,r:10+Math.random()*10});S.nextRock=t+Math.max(.32,.8-t*.015)*(S.storm?.78:1);}
     if(t>=S.nextGust&&!S.gust){S.gust={y:-30,used:false};S.nextGust=t+3+Math.random()*2;}
     for(const r of S.rocks){r.y+=sp*dt;if(!r.hit&&Math.abs(r.y-262)<r.r+10&&Math.abs(r.x-S.x)<r.r+9){r.hit=1;S.hits++;S.gap-=14;AU.sfx&&AU.sfx("miss");}}
     S.rocks=S.rocks.filter(r=>r.y<360);if(S.gust){S.gust.y+=sp*dt;if(S.gust.y>360)S.gust=null;}
     S.gap+=(S.boost>0?4:-1.2)*dt*3;S.gap=Math.min(100,S.gap);
-    const g=document.getElementById("slgap");if(g)g.style.width=Math.max(0,S.gap)+"%";const tt=document.getElementById("slt");if(tt)tt.textContent=Math.max(0,Math.ceil(this.T-t));
-    if(S.gap<=0||t>=this.T)this.finish(S.gap>0);},
+    const g=document.getElementById("slgap");if(g)g.style.width=Math.max(0,S.gap)+"%";const tt=document.getElementById("slt");if(tt)tt.textContent=Math.max(0,Math.ceil(this.tt()-t));
+    if(S.gap<=0||t>=this.tt())this.finish(S.gap>0);},
   sail(){const S=this.st;if(!S||S.phase!=="play"||!S.gust||S.gust.used)return;if(Math.abs(S.gust.y-262)<70){S.gust.used=true;S.boost=2.2;S.gusts++;S.gap=Math.min(100,S.gap+10);AU.sfx&&AU.sfx("level");}},
   paint(){const S=this.st,c=document.getElementById("slcv");if(!c)return;const x=c.getContext("2d");x.fillStyle="#0d3550";x.fillRect(0,0,240,320);
     x.fillStyle="#1d5778";for(let i=0;i<14;i++){const yy=((i*40+S.scroll*.9)%360)-20;x.fillRect((i*53)%220,yy,20,3);}
@@ -5199,4 +5199,821 @@ add2(c,{
   MB("…This girl's crying on stage. First time ever."),
   A("flustered","I'm not crying. It's sweat. …Fine, a little. Because someone by the stage cried first.")]}});}
 }
+
+// ================= v1.92 (hidden with the regional chapter) สาขาย่อย — branch camps =================
+/* Man (9 Dec 2026): late-game money goes into small branch camps, one per region whose champion we beat.
+   The champion shows us around for the land; the branch then runs itself with hired NPCs and standing orders.
+   Rules: never blocks the week · few events · about a minute a month · everything leads back to the main girls.
+   Spec: claude/branch-camp-spec.md. Ships in region.js (lazy) with the rest of the chapter. */
+
+const BR_BG={north:"doisuthep",isan:"farm",central:"lopburi_monkeys",south:"phuket_beach"};
+const BR_IMG={north:"bg_doisuthep.webp",isan:"bg_farm.webp",central:"bg_lopburi_monkeys.webp",south:"bg_phuket_beach.webp"};
+/* three plots per region: c = land price · dem = how many want to learn · up = running costs · onl/fly/tour = how well online ads, flyers and courses for foreigners work there · cap = highest level per building */
+const BR_LOC={
+ north:[{n:"Chiang Mai town, near Kad Luang market",c:1200000,dem:1.5,up:1.4,onl:1.3,fly:.5,tour:1.2,cap:{class:5,ring:3,yard:1,dorm:2},tip:"People walk past all day here. But rent is expensive and the training yard is small"},
+  {n:"On the Chiang Mai–Lampang Superhighway",c:600000,dem:1,up:1,onl:1,fly:1,tour:.8,cap:{class:4,ring:3,yard:2,dorm:3},tip:"Right on the main road, drivers see the camp sign every day. Not too pricey, not too cheap"},
+  {n:"Village at the foot of the hills, Mae Rim",c:250000,dem:.6,up:.7,onl:.6,fly:1.3,tour:.9,cap:{class:3,ring:2,yard:3,dorm:4},tip:"Fresh air, plenty of space, run up the mountain every morning. But fewer people will sign up"}],
+ isan:[{n:"Korat town, near the Ya Mo Monument",c:1100000,dem:1.5,up:1.4,onl:1.3,fly:.5,tour:.7,cap:{class:5,ring:3,yard:1,dorm:2},tip:"Right in the city centre. Lots of people, but the land costs a lot too"},
+  {n:"On Mittraphap Road",c:550000,dem:1,up:1,onl:1,fly:1,tour:.6,cap:{class:4,ring:3,yard:2,dorm:3},tip:"A thousand cars pass every hour. Everyone will see our camp sign"},
+  {n:"Village among the rice fields, Phimai",c:220000,dem:.6,up:.7,onl:.6,fly:1.3,tour:.8,cap:{class:3,ring:2,yard:3,dorm:4},tip:"Farm kids are tough and never complain about training. But fewer people will sign up"}],
+ central:[{n:"Lopburi town, near Phra Prang Sam Yot",c:1000000,dem:1.4,up:1.4,onl:1.2,fly:.6,tour:1.3,cap:{class:5,ring:3,yard:1,dorm:2},tip:"So many tourists. So many monkeys too. Don't leave your gloves lying around"},
+  {n:"On Phahonyothin Road, Ayutthaya",c:650000,dem:1.1,up:1,onl:1,fly:1,tour:1,cap:{class:4,ring:3,yard:2,dorm:3},tip:"Easy to reach from Bangkok. Office workers can drop by after work"},
+  {n:"Riverside village, Bang Pa-in",c:260000,dem:.6,up:.7,onl:.6,fly:1.3,tour:.8,cap:{class:3,ring:2,yard:3,dorm:4},tip:"Quiet and peaceful, perfect for training. But the yard may flood in the rainy season"}],
+ south:[{n:"Phuket Old Town",c:1400000,dem:1.5,up:1.5,onl:1.3,fly:.5,tour:1.7,cap:{class:5,ring:3,yard:1,dorm:2},tip:"Foreigners walk past all day, easy to sell courses to them. But the land is eye-wateringly expensive"},
+  {n:"On Thepkrasattri Road",c:700000,dem:1,up:1,onl:1,fly:1,tour:1.2,cap:{class:4,ring:3,yard:2,dorm:3},tip:"Halfway between the airport and town. Easy to get anywhere"},
+  {n:"Fishing village, Rawai",c:300000,dem:.6,up:.7,onl:.6,fly:1.3,tour:1.3,cap:{class:3,ring:2,yard:3,dorm:4},tip:"Morning runs on the beach every day, legs like steel. Fewer people, but foreigners love a quiet place"}]};
+const BR_FAC={class:{n:"Class yard",c:[0,150000,280000,450000,650000],d:"Room for 10 students per level"},
+ ring:{n:"Boxing ring",c:[150000,300000,500000],d:"Branch fighters win more · branch reputation rises faster"},
+ yard:{n:"training yard",c:[90000,200000,380000],d:"Branch fighters improve faster"},
+ dorm:{n:"Fighters' dorm",c:[120000,250000,400000,600000],d:"Room for 2 branch fighters per level"}};
+const BR_ROLE={mgr:{n:"Branch manager",base:4000,d:"Runs the money and day-to-day · a good one makes orders work better and causes less trouble"},
+ coach:{n:"Coach",base:3500,d:"Trains the branch fighters and finds new ones"},
+ teacher:{n:"Course teacher",base:3000,d:"Teaches regular students · without one, very few students come"}};
+const BR_TRAIT={mgr:[{k:"stingy",n:"Stingy",d:"Branch costs −10%, but staff complain often"},{k:"social",n:"Smooth talker",d:"Marketing +20%"},{k:"sloppy",n:"Forgetful",d:"Cheap, but trouble happens often"},{k:"steady",n:"Calm",d:"Morale drops slowly"}],
+ coach:[{k:"hot",n:"Hot-headed",d:"Fighters improve +20% faster but get hurt more"},{k:"kind",n:"Kind",d:"Fighters rarely get hurt · good morale"},{k:"scout",n:"Sharp eye",d:"Often finds talented fighters"},{k:"old",n:"Old-school coach",d:"Teaches old-school techniques · fighters win a little more"}],
+ teacher:[{k:"eng",n:"Speaks English",d:"Can sell courses to foreigners"},{k:"fun",n:"Fun teacher",d:"Students stay longer and tell friends"},{k:"kids",n:"Good with kids",d:"Kids' classes +30%"},{k:"strict",n:"Strict",d:"Can charge higher fees, but slightly fewer students"}]};
+/* standing orders: they stay until changed, and grow into full effect over about six weeks */
+const BR_ORD={online:{n:"Focus on online marketing",d:"Branch reputation and would-be students rise · ads ฿2,500/week · works best in town",cost:2500},
+ flyer:{n:"Hand out flyers around the village",d:"Would-be students rise slowly · ฿500/week · works best in villages",cost:500},
+ drill:{n:"Focus on training fighters",d:"Branch fighters improve fast · slightly fewer students",cost:0},
+ foreign:{n:"Sell courses to foreigners",d:"Much higher fees · needs a teacher who speaks English · works best near tourist spots",cost:0},
+ kids:{n:"Cheap kids' classes",d:"Lots of students at low fees · a talented kid sometimes becomes a fighter",cost:0},
+ fight:{n:"Send fighters to fight often",d:"Earn purses and reputation · fighters get hurt more",cost:0},
+ save:{n:"Cut costs",d:"Costs −20% · morale and students slowly drop",cost:0}};
+const BR_MAX=4,BR_VISIT_GAP=4,BR_VISIT_COST=6000,BR_HIRE=8000;
+
+const brAll=G=>G.branch||(G.branch={});
+const brOf=(G,r)=>G.branch&&G.branch[r]||null;
+const brList=G=>RG_ORDER.filter(r=>brOf(G,r));
+/* v1.92 (Man): a branch opens once that region's story is over and the champion (or her family) has asked — see epic.js */
+const brCanOpen=(G,r)=>!!(G.region&&G.region.ep&&G.region.ep[r]&&G.region.ep[r].inv)&&!brOf(G,r);
+const brLandC=(r,i)=>{const L=BR_LOC[r][i];return typeof EPIC!=="undefined"&&EPIC[r]&&EPIC[r].land===i?Math.round(L.c*.6/1000)*1000:L.c;};
+const brShow=G=>!!(G&&G.region&&((G.region.cups||[]).length||brList(G).length||Object.keys(G.region.ep||{}).length));
+const brLoc=B=>BR_LOC[B.r][B.loc];
+const brStaff=(B,k)=>B.staff&&B.staff[k]||null;
+const brTrait=(B,k,t)=>{const s=brStaff(B,k);return !!(s&&s.tr===t);};
+const brSlots=B=>{const m=brStaff(B,"mgr");return !m?1:m.sk>=4?3:2;};
+const brCap=B=>(B.fac.class||0)*10;
+const brDorm=B=>(B.fac.dorm||0)*2;
+const brEff=(B,k)=>{const o=(B.ord||[]).find(x=>x&&x.k===k);return o?Math.min(1,(o.t||0)/6):0;};
+const brName=(o,r)=>o&&o.nm?o.nm:typeof rgNm==="function"?rgNm(o,o.home||RG[r].prov[0]):"";
+const brRnd=n=>Math.floor(Math.random()*n);
+function brLog(B,t,tone){B.log=B.log||[];B.log.unshift({w:gameWeek(G),t,tone:tone||""});if(B.log.length>40)B.log.length=40;}
+const brMainRep=G=>Math.min(100,G.rep||0);
+
+/* a new hire to choose from: better people turn up as the main camp gets famous */
+function brPerson(G,r,role){const top=Math.min(5,2+Math.floor(brMainRep(G)/30)),sk=Math.max(1,Math.min(5,top-brRnd(3))),T=BR_TRAIT[role],tr=T[brRnd(T.length)].k;
+  const P=RG[r].prov,o={f:brRnd(400),k:brRnd(3),p:brRnd(3),home:P[brRnd(P.length)],sk,tr};
+  o.wage=Math.round(BR_ROLE[role].base*(.5+sk*.25)*(tr==="sloppy"?.8:1)/100)*100;return o;}
+/* people we helped in the region's story apply first: good, cheap and loyal (epic.js) */
+function brAllies(G,B,role){const S=G.region&&G.region.ep&&G.region.ep[B.r];if(!S)return [];const hired=Object.values(B.staff||{}).map(s=>s.nm).filter(Boolean);
+  return (S.ally||[]).filter(a=>a.role===role&&!hired.includes(a.nm)&&!(B.gone||[]).includes(a.nm)).map(a=>({nm:a.nm,sk:a.sk,tr:a.tr,ally:1,wage:Math.round(BR_ROLE[role].base*(.5+a.sk*.25)*.7/100)*100}));}
+function brCand(G,B,role){B.cand=B.cand||{};const c=B.cand[role],now=gameWeek(G);if(!(c&&now-c.w<4))B.cand[role]={w:now,l:[0,1,2].map(()=>brPerson(G,B.r,role))};
+  const A=brAllies(G,B,role);return A.concat(B.cand[role].l.filter(x=>!A.some(a=>a.nm===x.nm)));}
+function brFighter(G,B,sk){const P=RG[B.r].prov;return {f:brRnd(400),k:brRnd(3),p:brRnd(3),home:P[brRnd(P.length)],sk:Math.round(Math.min(9,sk)*10)/10,w:0,l:0,inj:0,joined:gameWeek(G)};}
+
+/* ---------- opening ---------- */
+function brBuy(G,r,i){const L=BR_LOC[r]&&BR_LOC[r][i];if(!L||!brCanOpen(G,r))return false;const lc=brLandC(r,i);if(G.cash<lc)return false;G.cash-=lc;
+  brAll(G)[r]={r,loc:i,open:gameWeek(G),fac:{class:1,ring:0,yard:0,dorm:0},staff:{},ord:[],rep:Math.round(brMainRep(G)*.15),mood:60,stu:0,fighters:[],log:[],mon:{inc:0,out:0,w:0,l:0},hist:[],spent:lc,lastEv:gameWeek(G),lastVisit:-99};
+  const B=G.branch[r];brLog(B,`Bought land: ${L.n}. Opened the Sirichai camp branch in ${RG[r].name}`,"good");G.rep+=1;return true;}
+function brFacBuy(G,r,k){const B=brOf(G,r),F=BR_FAC[k];if(!B||!F)return false;const lv=B.fac[k]||0,cap=brLoc(B).cap[k];if(lv>=cap)return false;const c=F.c[lv];if(G.cash<c)return false;
+  G.cash-=c;B.fac[k]=lv+1;B.spent=(B.spent||0)+c;brLog(B,`${F.n} upgraded to level ${lv+1}`,"good");return true;}
+function brHire(G,r,role,i){const B=brOf(G,r);if(!B)return false;const c=brCand(G,B,role)[i];if(!c||G.cash<BR_HIRE)return false;G.cash-=BR_HIRE;B.staff[role]={...c,since:gameWeek(G)};const j=B.cand[role].l.indexOf(c);if(j>=0)B.cand[role].l.splice(j,1);
+  brLog(B,`Hire ${brName(c,r)} to ${BR_ROLE[role].n}`,"good");return true;}
+function brFire(G,r,role){const B=brOf(G,r),s=B&&brStaff(B,role);if(!s)return false;if(s.nm)(B.gone=B.gone||[]).push(s.nm);brLog(B,`${brName(s,r)} left the post of ${BR_ROLE[role].n}`);delete B.staff[role];B.mood=Math.max(0,B.mood-5);return true;}
+function brOrdSet(G,r,slot,k){const B=brOf(G,r);if(!B||slot>=brSlots(B))return false;if(k&&!BR_ORD[k])return false;B.ord=B.ord||[];
+  if(k&&B.ord.some((o,j)=>o&&o.k===k&&j!==slot))return false;const cur=B.ord[slot];if(cur&&cur.k===k)return true;B.ord[slot]=k?{k,t:0}:null;
+  if(k)brLog(B,`New order: ${BR_ORD[k].n}`);return true;}
+
+/* ---------- the week ---------- */
+function brWeekly(G){if(!G.branch)return;let net=0;for(const r of brList(G))net+=brTick(G,G.branch[r]);G.wkBr=net;
+  try{brKidOffer(G);if(G.week===45)for(const r of brList(G))brTitle(G,G.branch[r]);}catch(e){console.error(e);}
+  const now=gameWeek(G);if(brList(G).length&&now%4===0&&G.brMonAbs!==now){G.brMonAbs=now;brMonthly(G);}}
+function brTick(G,B){const L=brLoc(B),now=gameWeek(G),mgr=brStaff(B,"mgr"),coach=brStaff(B,"coach"),tch=brStaff(B,"teacher");
+  for(const o of B.ord||[])if(o)o.t=(o.t||0)+1;
+  B.ord=(B.ord||[]).slice(0,brSlots(B));
+  const eOn=brEff(B,"online")*(L.onl)*(brTrait(B,"mgr","social")?1.2:1)*(mgr?1+mgr.sk*.05:.8),eFly=brEff(B,"flyer")*L.fly,eKid=brEff(B,"kids")*(brTrait(B,"teacher","kids")?1.3:1),
+    eFor=tch&&tch.tr==="eng"?brEff(B,"foreign"):0,eDr=brEff(B,"drill"),eFi=brEff(B,"fight"),eSv=brEff(B,"save");
+  /* reputation: a share of the main camp's, plus what the branch earns itself */
+  B.rep=Math.max(0,Math.min(60,B.rep*.985+eOn*.45+eFly*.25+eKid*.15+(B.fac.ring||0)*.05+brMainRep(G)*.004));
+  /* mood */
+  B.mood=Math.max(0,Math.min(100,B.mood+(B.mood<60?.6:-.2)-eSv*2+(brTrait(B,"mgr","steady")&&B.mood<60?.5:0)-(brTrait(B,"mgr","stingy")?.4:0)));
+  /* students */
+  const dem=Math.round(L.dem*(5+brMainRep(G)*.12+B.rep*.35)*(tch?1+tch.sk*.06:.35)*(1+eOn*.3+eFly*.25+eKid*.5-eDr*.1)*(eFor?.55+.45*L.tour:1)*(tch&&tch.tr==="strict"?.92:1)*(.8+B.mood/250));
+  const tgt=Math.min(brCap(B),dem);B.dem=dem;B.stu=B.stu<tgt?Math.min(tgt,B.stu+(tch&&tch.tr==="fun"?3:2)):B.stu>tgt?B.stu-1:B.stu;
+  const fee=Math.round(700*(tch?1+tch.sk*.08:1)*(1+eFor*.2*L.tour)*(1-eKid*.35)*(tch&&tch.tr==="strict"?1.12:1));
+  let inc=B.stu*fee;
+  /* fighters */
+  const F=B.fighters=B.fighters||[];let fw=0,fl=0,purse=0;
+  for(const f of F){if(f.inj>0){f.inj--;continue;}
+    const g=coach?.03*(1+coach.sk*.25+(B.fac.yard||0)*.2)*(1+eDr*.8)*(coach.tr==="hot"?1.2:1)*(.7+B.mood/200):.005;f.sk=Math.min(9.5,Math.round((f.sk+g)*100)/100);
+    if(Math.random()<.2+eFi*.25){const opp=2.5+Math.random()*5,p=1/(1+Math.exp(-(f.sk+(B.fac.ring||0)*.4+(brTrait(B,"coach","old")?.3:0)-opp)/1.2));
+      if(Math.random()<p){f.w++;fw++;purse+=4000+Math.round(f.sk*700);B.rep=Math.min(60,B.rep+.4);if(Math.random()<.25)brLog(B,brLine("win",G,B,f),"good");}
+      else{f.l++;fl++;purse+=1500;B.rep=Math.max(0,B.rep-.1);}
+      if(Math.random()<(.06+eFi*.06)*(coach&&coach.tr==="hot"?1.4:coach&&coach.tr==="kind"?.6:1)){f.inj=2+brRnd(4);brLog(B,`${brName(f,B.r)} is injured and must rest ${f.inj} weeks`,"bad");}}}
+  inc+=purse;
+  if(coach&&F.length<brDorm(B)&&Math.random()<.12+(coach.tr==="scout"?.12:0)+eKid*.1){const f=brFighter(G,B,1.5+Math.random()*2+coach.sk*.3+(coach.tr==="scout"?1:0));F.push(f);brLog(B,`${brName(f,B.r)} joined the branch as a fighter`,"good");}
+  while(F.length>brDorm(B)){const f=F.pop();brLog(B,`Not enough dorm rooms. ${brName(f,B.r)} moved to another camp`,"bad");}
+  /* costs */
+  const lv=Object.values(B.fac).reduce((a,b)=>a+b,0),wages=Object.values(B.staff||{}).reduce((a,s)=>a+(s.wage||0),0)+F.reduce((a,f)=>a+Math.round((800+f.sk*100)*(f.kid?.5:1)),0);
+  const ords=(B.ord||[]).reduce((a,o)=>a+(o?BR_ORD[o.k].cost:0),0);
+  const up=Math.round(L.up*(1500+400*lv)*(1-eSv*.2)*(brTrait(B,"mgr","stingy")?.9:1)*(mgr?1-mgr.sk*.02:1.1));
+  const out=up+wages+ords;G.cash+=inc-out;
+  B.mon.inc+=inc;B.mon.out+=out;B.mon.w+=fw;B.mon.l+=fl;B.last={inc,out,fee,up,wages,ords,purse};
+  /* the week's story */
+  if(Math.random()<.6)brLog(B,brLine(null,G,B),"");
+  if(now-(B.lastEv||0)>=5&&Math.random()<.25)brEvent(G,B);
+  return inc-out;}
+
+/* one line for the log: what the orders did, or life at the branch (funny, serious, local) */
+const BR_LINES={
+ online:["A slow-motion clip of a branch fighter kicking the bag got tens of thousands of views","People messaged the branch page about course prices all night","A live stream teaching basic guard drew almost a hundred viewers at once"],
+ flyer:["This round of flyers ended up at Auntie Taew's papaya salad stall. Three people called to ask","Camp kids cycled around handing out flyers on every lane","A flyer blew onto the temple roof and the abbot brought it back himself"],
+ drill:["The coach added five extra kilometres of running every morning","The whole camp drilled kicks until dark","Branch fighters sparred until the gloves echoed down the lane"],
+ foreign:["A foreign student asked what to recite during the wai khru","The teacher has tourists say \"sawasdee krub\" before every class","A Japanese student has stayed for three weeks straight"],
+ kids:["The kids' class is so loud the shop next door asked them to keep it down","A primary-school kid kicked the pad so hard the coach turned to look","Mums waiting for their kids' class have started their own little market"],
+ fight:["Branch fighters fought at temple fairs three nights in a row","The coach drove the fighters to a ring in another district"],
+ save:["The manager switched off half the fans to save on electricity","Torn bags get stitched up instead of replaced"],
+ any:["The coach lost to a cat sleeping on the ring and had to train in the car park","A new kid wore the gloves on the wrong hands all week. Nobody dared to say","The big gym fan broke mid-class. Everyone is drenched in sweat",
+  "Someone left a rooster behind the camp. It crows at four every morning","A student lost eight kilos and brought snacks for the whole camp","Heavy rain. The gym roof leaks over a corner of the ring",
+  "A parent came to say thanks: their kid quit gaming to come to Muay Thai","The rice shop in front of the camp added a \"boxer's lunch box\" to the menu","A letter fell off the camp sign and people misread the name all week","Power cut on the whole lane. Training by phone torchlight"],
+ north:["Cold mornings now. The coach boils ginger tea for everyone","The neighbours invited everyone to help at the temple's Poi Luang festival","A student brought sai ua sausage for the whole camp"],
+ isan:["The mor lam from the temple fair next door is so loud you can punch to the beat","Heavy rain turned the rice field behind the camp into a pond","Villagers bring sticky rice and grilled chicken for the whole camp"],
+ central:["A monkey from the old temple towers stole a roll of hand wraps","Tourists take photos at the gate and ask to try kicking a pad","A long-tail boat roars past in the middle of class"],
+ south:["The sea wind blew so hard the camp sign is crooked","A foreign student got so sunburnt they had to skip class","Fishermen bring grilled squid for the whole camp"],
+ win:["{f} won by KO in round two. The whole market talked about it all week","{f} won a lopsided decision at the temple-fair ring","{f} won her first bout at an out-of-province ring"]};
+function brLine(k,G,B,f){for(let i=0;i<6;i++){const t=brLine1(k,G,B,f);if(!(B.log||[]).slice(0,6).some(l=>l.t===t))return t;}return brLine1(k,G,B,f);}
+function brLine1(k,G,B,f){const O=(B.ord||[]).filter(o=>o&&brEff(B,o.k)>.3).map(o=>o.k);const pool=k?BR_LINES[k]:Math.random()<.35&&O.length?BR_LINES[O[brRnd(O.length)]]:Math.random()<.35?BR_LINES[B.r]:BR_LINES.any;
+  return pool[brRnd(pool.length)].replace("{f}",f?brName(f,B.r):"");}
+
+/* ---------- events (one decision; unanswered → a neutral outcome) ---------- */
+function brEvent(G,B){if((G.mail||[]).some(m=>m.ev==="br"&&!m.done&&!m.expired))return;const mgr=brStaff(B,"mgr"),best=(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk)[0],nm=RG[B.r].name,mn=mgr?brName(mgr,B.r):"The staff";
+  const L=[];
+  L.push(()=>{const amt=(2+brRnd(4))*10000*(brTrait(B,"mgr","sloppy")?1.4:1);return {k:"req",t:"Request: new training gear",b:`${mn} writes that several bags and kick pads are torn, and asks to buy new ones for ${fmt(amt)} If we don't, the fighters and students will complain for sure.`,o:[["ok",`Approve ${fmt(amt)}`,amt],["no","Decline. Use the old gear for now",0]],d:{amt}};});
+  if(B.rep<15)L.push(()=>({k:"low",t:"Few people know the branch yet",b:`${mn} says people around there barely know there's a Sirichai branch in ${nm} A visit or live stream from one of the main camp's fighters would help a lot`,o:[["live","We'll bring the girls to visit soon (the next visit boosts reputation more than usual)",0],["no","Not now",0]]}));
+  if(mgr&&now0(G)-(mgr.since||0)>20)L.push(()=>({k:"raise",t:`${mn} asks for a raise`,b:`${mn} has worked at the branch for half a year and asks for a 20% raise, mentioning that other camps have approached them`,o:[["ok",`Raise it (+${fmt(Math.round(mgr.wage*.2/100)*100)}/wk)`,0],["no","Sorry, I can't raise it right now",0]]}));
+  if(best&&best.sk>=5)L.push(()=>({k:"poach",t:`A local camp wants ${brName(best,B.r)}`,b:`A big camp in ${nm} is courting ${brName(best,B.r)}, the branch's best fighter, offering us ฿30,000. Or we can pay her a bonus to stay`,o:[["keep","Pay a ฿20,000 bonus to keep her",20000],["let","Let her go and take ฿30,000",0]],d:{fi:B.fighters.indexOf(best)}}));
+  if((B.fac.class||0)>=2)L.push(()=>({k:"storm",t:"Storm damage to the gym roof",b:`Last night's storm tore the gym roof at the branch in ${nm} half off. Urgent repairs cost ${fmt(40000)} or leave it for now, but some students will probably leave`,o:[["ok",`Repair it now ${fmt(40000)}`,40000],["no","Leave it for now",0]]}));
+  const e=L[brRnd(L.length)]();B.lastEv=gameWeek(G);
+  addMail(G,{kind:"camp",ev:"br",r:B.r,ek:e.k,d:e.d||{},opts:e.o,from:`Sirichai camp, branch: ${nm}`,title:e.t,body:e.b,exp:G.week+2});}
+const now0=G=>gameWeek(G);
+function brAnswer(G,m,k){const B=m.ek==="kid"?(brOf(G,brList(G)[0])||{}):brOf(G,m.r);if(!B||(m.ek!=="kid"&&!B.r)){m.done=true;m.res="This branch is closed";return true;}const o=(m.opts||[]).find(x=>x[0]===k);if(k!=="def"&&!o)return false;if(o&&o[2]&&G.cash<o[2])return false;if(o&&o[2])G.cash-=o[2];
+  const t=m.ek||"",mgr=brStaff(B,"mgr");let res="";
+  if(t==="req"){if(k==="ok"){B.mood=Math.min(100,B.mood+12);res="Approved. Everyone at the branch is happy";brLog(B,"New training gear arrived. The whole camp is excited","good");}else{B.mood=Math.max(0,B.mood-(k==="def"?6:10));res="No new gear. The branch staff grumble a little";}}
+  else if(t==="low"){if(k==="live"){B.wantLive=1;res="The branch is waiting for the girls from the main camp";}else{B.rep=Math.max(0,B.rep-1);res="The branch will find students on its own";}}
+  else if(t==="raise"){if(!mgr)res="";else if(k==="ok"){mgr.wage=Math.round(mgr.wage*1.2/100)*100;mgr.since=gameWeek(G);res=`Raised the pay. ${brName(mgr,B.r)} is staying on happily`;}
+    else if(Math.random()<(k==="def"?.5:.4)*(mgr.ally?.3:1)){res=`${brName(mgr,B.r)} quit to join another camp`;brLog(B,res,"bad");delete B.staff.mgr;}else{mgr.since=gameWeek(G);res=`${brName(mgr,B.r)} grumbled a little but is staying`;B.mood=Math.max(0,B.mood-4);}}
+  else if(t==="poach"){const f=B.fighters[m.d&&m.d.fi];if(k==="keep"){if(f)f.loyal=1;res="Paid the bonus. She stays with the branch";}
+    else{if(f){B.fighters.splice(B.fighters.indexOf(f),1);G.cash+=30000;}res=`Let her go and received a fee of ${fmt(30000)}`;brLog(B,res,"bad");}}
+  else if(t==="kid"){const r=k.startsWith("send_")?k.slice(5):null,B2=r&&brOf(G,r),D=m.d||{};
+    if(B2&&(B2.fighters||[]).length<brDorm(B2)){const f={...D.o,sk:Math.round((2.6+Math.random())*10)/10,w:0,l:0,inj:0,joined:gameWeek(G),kid:1,loyal:1};B2.fighters.push(f);brLog(B2,`${D.nm}, a kid raised at the Sirichai camp, joined the branch as a fighter`,"good");res=`Send ${D.nm} to the branch: ${RG[r].name}`;m.done=true;m.res=res;return true;}
+    if(B2){res="That branch's fighters' dorm is full. She keeps studying at the main camp for now";}else res=`${D.nm||""} keeps studying at the main camp`;}
+  else if(t==="storm"){if(k==="ok"){res="The roof is fixed";}else{B.stu=Math.max(0,Math.round(B.stu*.8));B.mood=Math.max(0,B.mood-8);res="Not repaired yet. Some students left";brLog(B,"The roof leaked after the storm and many students left","bad");}}
+  m.done=true;m.res=res||"Noted";return true;}
+
+
+/* ---------- v1.92 phase 2 (Man): our own students who grew up in the camp ask to become fighters — send them to a branch ---------- */
+function brKidOffer(G){const L=brList(G);if(!L.length||typeof students!=="function"||students(G)<15)return;const S=G.season||1;G.brKid=G.brKid||{};
+  if((G.brKid[S]||0)>=2||(G.mail||[]).some(m=>m.ev==="br"&&m.ek==="kid"&&!m.done&&!m.expired))return;if(Math.random()>.05)return;
+  G.brKid[S]=(G.brKid[S]||0)+1;const o={f:brRnd(400),k:brRnd(3),p:brRnd(3),home:"lampang"},yrs=3+brRnd(4),nm=typeof rgNm==="function"?rgNm(o,"lampang"):"";
+  const opts=L.map(r=>{const B=G.branch[r],room=(B.fighters||[]).length<brDorm(B);return ["send_"+r,`Send to the branch: ${RG[r].name}${room?"":" (dorm full)"}`,0];}).concat([["no","Keep studying at the main camp for now",0]]);
+  addMail(G,{kind:"camp",ev:"br",ek:"kid",d:{o,nm},opts,from:"Coach Daeng",title:`${nm} wants to be a fighter`,
+    body:`${nm} has taken courses at our camp for ${yrs} years. Now she's old enough to fight for real, and told the coach she wants to be a Sirichai fighter.
+
+She's not as skilled as the fighters we hire, but she costs half the wage and loves our camp. Which branch should she go to?`,exp:G.week+3});}
+/* ---------- once a year (week 45) the branch's best fighter goes for a provincial title in its region ---------- */
+function brTitle(G,B){const F=(B.fighters||[]).filter(f=>!f.inj).sort((a,b)=>b.sk-a.sk)[0];if(!F||F.sk<4)return;const P=RG[B.r].prov,prov=P[brRnd(P.length)],D=ROAD_DEST[prov];
+  const opp=5.2+Math.min(3,(G.season||1)*.15)+Math.random()*1.2,p=1/(1+Math.exp(-(F.sk+(B.fac.ring||0)*.3-opp)/.9)),won=Math.random()<p;
+  if(won){(B.titles=B.titles||[]).push({season:G.season||1,prov,f:brName(F,B.r)});F.title=(F.title||0)+1;B.rep=Math.min(60,B.rep+8);G.rep=(G.rep||0)+1;
+    brLog(B,`🏆 ${brName(F,B.r)} Win the provincial championship ${D?D.name:""}! The main camp's reputation rose too`,"good");
+    addMail(G,{kind:"letter",from:`Sirichai camp, branch: ${RG[B.r].name}`,title:`${brName(F,B.r)} won the provincial title of ${D?D.name:""}`,body:`Good news from the branch: ${RG[B.r].name}! ${brName(F,B.r)}, a fighter of the branch, won the provincial championship of ${D?D.name:""} this year
+
+The whole province knows the Sirichai name now · branch reputation +8 · main camp reputation +1`});}
+  else brLog(B,`${brName(F,B.r)} went for the provincial title of ${D?D.name:""} lost in the final. Next year, then`,"");}
+/* ---------- the monthly report (one letter for every branch) ---------- */
+function brMonthly(G){const L=brList(G);if(!L.length)return;const lines=[];let tot=0;
+  for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out;tot+=net;B.hist=(B.hist||[]).concat([{w:gameWeek(G),inc:M.inc,out:M.out,stu:B.stu,rep:Math.round(B.rep)}]).slice(-12);
+    const best=(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk)[0];
+    lines.push(`Branch: ${RG[r].name}: students ${B.stu} · fighters won ${M.w} lost ${M.l} · ${net>=0?"profit":"loss"} ${fmt(Math.abs(net))}${best?` · top fighter ${brName(best,r)}`:""}`);
+    B.mon={inc:0,out:0,w:0,l:0};}
+  addMail(G,{kind:"letter",from:"Sirichai camp · Branches",title:"Monthly branch report",body:lines.join("\n")+`
+
+All branches this month: ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))} · details in Camp ▸ Branches`,brRep:1});}
+
+/* ---------- scenes: the land tour and the visits ---------- */
+const brGuide=r=>RG_CID0[r];
+function brTourScene(G,r){const cid=brGuide(r),me=cid?{n:cid,l:"casual"}:{n:"npc",who:RG[r].champ},/* v1.92: the champion's own portrait even before she has a G.F record */L=BR_LOC[r],bg=BR_BG[r];
+  return [{n:"nar",bg,t:`${RG[r].champ} promised to show you land for a Sirichai branch in ${RG[r].name}. The car tours the area all day.`},
+   {...me,t:r==="north"?"I've looked at three places. Each one's good in its own way. You choose, Manager.":r==="isan"?"I've found three places for you. Each one's good in its own way.":r==="south"?"Three places to see. Each one's good in its own way.":"I've picked out three places. Each one is good in its own way."},
+   ...L.map(l=>({...me,t:`${l.n}… ${l.tip}`})),
+   {n:"nar",bg,t:"In the evening everyone eats together, the three spots marked on a map in the middle of the table. Pick a site in Camp ▸ Branches."}];}
+const BR_VISIT=[
+ {k:"live",bg:null,s:(g,B,mn)=>[["nar",`${g} goes live from the branch gate, and the neighbourhood kids pack the lane.`],["g","Hi everyone! Today we're visiting the Sirichai branch in ${RG[B.r].name}!"],["nar","The viewer count keeps climbing until the manager has to hand out sign-up forms at the gate."]],rep:4},
+ {k:"kid",s:(g,B)=>[["nar",`A primary-school kid challenges ${g} to a pad-kicking contest`],["g","Come on! If you kick harder than me, ice cream's on me for the whole class."],["nar",`${g} kicks softly on purpose and lets the kid win. The whole class runs off to the ice-cream shop.`]],mood:6},
+ {k:"food",s:(g,B)=>[["nar",B.r==="north"?"The manager takes everyone for khao soi at the famous shop in front of the camp.":B.r==="isan"?"The villagers bring papaya salad with fermented fish and grilled chicken to welcome everyone.":B.r==="south"?"The manager takes everyone for southern curry noodles, so hot their ears ring.":"The manager takes everyone for boat noodles by the river."],["g","So good… but so spicy! Another glass of water, please!"],["nar","The whole table bursts out laughing."]],bond:1},
+ {k:"teach",s:(g,B)=>[["nar",`The branch coach asks ${g} to demonstrate a move for the branch fighters`],["g","Put your weight on the back leg for this one. Follow me slowly first."],["nar","The branch fighters watch without blinking, then practise it until dark."]],fi:.3},
+ {k:"rain",s:(g,B)=>[["nar","Heavy rain knocks out the power to the whole camp."],["g","It's fine, we can train by torchlight. Just like when our camp was starting out."],["nar","The whole camp turns on their phone torches and trains until the rain stops."]],mood:8},
+ {k:"walk",s:(g,B)=>[["nar",`In the evening, ${g} suggests a walk around the branch`],["g","I never thought Grandpa's little camp would have a branch this far away."],["g","…Thanks for bringing me along."]],bond:2}];
+function brVisitScene(G,B,gid){const f=G.F[gid],g=f?f.name:"",mgr=brStaff(B,"mgr"),mn=mgr?brName(mgr,B.r):"",V=B.wantLive?BR_VISIT[0]:BR_VISIT[brRnd(BR_VISIT.length)],bg=BR_BG[B.r];
+  const st=[{n:"nar",bg,t:`${g} and the manager travel to visit the Sirichai branch: ${RG[B.r].name}`},...V.s(g,B,mn).map(([w,t])=>w==="g"?{n:gid,l:"casual",t}:{n:"nar",t})];return {st,V};}
+function brVisit(G,r,gid,done){const B=brOf(G,r),f=G.F[gid];if(!B||!f||G.cash<BR_VISIT_COST||gameWeek(G)-(B.lastVisit||-99)<BR_VISIT_GAP)return false;G.cash-=BR_VISIT_COST;B.lastVisit=gameWeek(G);
+  const {st,V}=brVisitScene(G,B,gid),live=B.wantLive;B.wantLive=0;
+  B.rep=Math.min(60,B.rep+3+(live?6:0)+(V.rep||0));B.mood=Math.min(100,B.mood+10+(V.mood||0));if(V.fi)for(const x of B.fighters||[])x.sk=Math.min(9.5,x.sk+V.fi);
+  if(typeof add==="function"){add(G,gid,"bond",2+(V.bond||0));add(G,gid,"morale",4);}
+  brLog(B,`${f.name} and the manager visited the branch. Everyone there was thrilled`,"good");
+  playScene(st,()=>{save();done&&done();},{bg:BR_BG[r],look:"casual"});return true;}
+
+/* ---------- the page: ค่าย ▸ สาขา ---------- */
+function brTabBtn(cs){return brShow(G)?`<button data-act="csub" data-v="branch" aria-pressed="${cs==="branch"}"><i class="cico">🏘</i>Branches</button>`:"";}
+function brHTML(){const L=brList(G),sel=L.includes(UI.brSel)?UI.brSel:L[0],open=RG_ORDER.filter(r=>brCanOpen(G,r)),pick=UI.brPick&&brCanOpen(G,UI.brPick)?UI.brPick:null;
+  const tabs=L.length>1?`<div class="seg sm brsel">${L.map(r=>`<button data-act="brsel" data-v="${r}" aria-pressed="${r===sel}">${RG[r].name}</button>`).join("")}</div>`:"";
+  return `<section class="px card cpane on brpage"><h3>Branches</h3>
+   <p class="meta">Sirichai camps in other regions. They run themselves with the staff you hire and the orders you set · no weekly chores · a report arrives in the mailbox every month</p>${pick?brPickHTML(pick):""}
+   ${open.length&&!pick?`<div class="bropen">${open.map(r=>`<div class="item nw"><div><div class="t">Open a branch: ${RG[r].name}</div><div class="meta">${RG[r].champ} will show you three plots · land ${fmt(Math.min(...BR_LOC[r].map((l,i)=>brLandC(r,i))))}–${fmt(Math.max(...BR_LOC[r].map(l=>l.c)))}</div></div><button class="btn sm gold" data-act="brtour" data-v="${r}">See the land</button></div>`).join("")}</div>`:""}
+   ${!L.length&&!open.length?`<p class="meta center">Finish a region's story (📜 on the Four Regions tab) and its champion will invite you to open a branch</p>`:""}
+   ${RG_ORDER.filter(r=>!brOf(G,r)&&!brCanOpen(G,r)).length&&L.length+open.length?`<p class="meta">🔒 ${RG_ORDER.filter(r=>!brOf(G,r)&&!brCanOpen(G,r)).map(r=>RG[r].name).join(" · ")} · finish that region's story first (📜 on the Four Regions tab)</p>`:""}
+   </section>${sel?tabs+brOneHTML(brOf(G,sel)):""}`;}
+function brPickHTML(r){const cid=brGuide(r);return `<div class="brpick"><p class="meta"><b>Choose a plot: ${RG[r].name}</b> · you can't move once chosen</p>${BR_LOC[r].map((l,i)=>`<div class="item nw brloc"><div><div class="t">${l.n}</div>
+   <div class="meta">“${l.tip}” <i>— ${RG[r].champ}</i></div>${brLandC(r,i)<l.c?`<div class="meta goldt">Special price · this land comes from the story the camp helped with</div>`:""}<div class="meta">Would-be students: ${l.dem>=1.3?"many":l.dem>=.9?"some":"few"} · upkeep ${l.up>=1.3?"pricey":l.up>=.9?"average":"cheap"} · class yard up to level ${l.cap.class} · fighters' dorm up to level ${l.cap.dorm}${l.tour>=1.2?" · lots of tourists":""}</div></div>
+   <button class="btn sm gold" data-act="brbuy" data-v="${r}" data-k="${i}" ${G.cash<brLandC(r,i)?"disabled":""}>Buy ${fmt(brLandC(r,i))}${brLandC(r,i)<l.c?` <s>${fmt(l.c)}</s>`:""}</button></div>`).join("")}<button class="btn sm ghost" data-act="brpickno">Later</button></div>`;}
+function brOneHTML(B){const r=B.r,L=brLoc(B),sub=UI.brSub||"over",now=gameWeek(G),cv=now-(B.lastVisit||-99)>=BR_VISIT_GAP,x=B.last||{};
+  const head=`<section class="px card camphead brhead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.55)),url(${ASSET}${BR_IMG[r]})"><div>
+    <span class="pill gold">Branch: ${RG[r].name}</span><h3>${L.n}</h3>
+    <p class="meta">Branch reputation <b>${Math.round(B.rep)}</b> · morale <b>${Math.round(B.mood)}</b> · students <b>${B.stu}/${brCap(B)}</b>${B.dem>brCap(B)?" (more want to join)":""} · fighters <b>${(B.fighters||[]).length}/${brDorm(B)}</b></p>
+    <p class="meta">Last week: in ${fmt(x.inc||0)} · paid ${fmt(x.out||0)} · <b class="${(x.inc||0)-(x.out||0)<0?"neg":"pos"}">${fmt((x.inc||0)-(x.out||0))}</b></p>
+    <button class="btn sm gold" data-act="brvisitpick" data-v="${r}" ${!cv||G.cash<BR_VISIT_COST?"disabled":""}>${cv?`💗 Visit with the girls ${fmt(BR_VISIT_COST)}`:`Visit again in ${BR_VISIT_GAP-(now-B.lastVisit)} weeks`}</button>${B.wantLive?` <span class="pill">The branch is waiting for a live stream</span>`:""}</div></section>`;
+  const vp=UI.brVisit===r?`<section class="px card"><p class="meta"><b>Who comes along?</b></p><div class="brgirls">${roster(G).filter(f=>!f.injury&&G.F[f.id]).slice(0,10).map(f=>`<button class="btn sm" data-act="brvisit" data-v="${r}" data-k="${f.id}">${esc(f.name)}</button>`).join("")}</div><button class="btn sm ghost" data-act="brvisitno">Cancel</button></section>`:"";
+  const seg=`<div class="seg subtabs brsubs">${[["over","Overview"],["people","Staff"],["ord","Orders"],["log","Log"]].map(([k,n])=>`<button data-act="brsub" data-v="${k}" aria-pressed="${sub===k}">${n}</button>`).join("")}</div>`;
+  let body="";
+  if(sub==="over"){const H=(B.hist||[]).slice(-6);
+    body=`<section class="px card"><h3>Buildings</h3><div class="facs">${Object.entries(BR_FAC).map(([k,F])=>{const l=B.fac[k]||0,m=L.cap[k];
+      return `<div class="item fac"><div><div class="t">${F.n} <span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<l?"on":""}"></i>`).join("")}</span></div><div class="meta">${F.d}</div></div>${l<m?`<button class="btn sm gold" data-act="brfac" data-v="${r}" data-k="${k}" ${G.cash<F.c[l]?"disabled":""}>${fmt(F.c[l])}</button>`:"<span class=\"pill green\">Max</span>"}</div>`;}).join("")}</div>
+      <p class="meta">This plot allows the levels shown · invested so far ${fmt(B.spent||0)}</p></section>
+     <section class="px card"><h3>Last week's money</h3>
+      <div class="kv-row"><span>Fees: ${B.stu} × ${fmt(x.fee||0)}</span><b class="num pos">+${fmt((x.inc||0)-(x.purse||0))}</b></div>
+      <div class="kv-row"><span>Branch fighters' purses</span><b class="num pos">+${fmt(x.purse||0)}</b></div>
+      <div class="kv-row"><span>Staff and fighter wages</span><b class="num neg">−${fmt(x.wages||0)}</b></div>
+      <div class="kv-row"><span>Branch upkeep ${x.ords?" + orders":""}</span><b class="num neg">−${fmt((x.up||0)+(x.ords||0))}</b></div>
+      ${(B.titles||[]).length?`<p class="meta">🏆 Provincial champions: ${B.titles.map(t=>`${esc(t.f)} (${esc(ROAD_DEST[t.prov]?ROAD_DEST[t.prov].name:"")} year ${t.season})`).join(" · ")}</p>`:""}
+      ${H.length?`<p class="meta">Monthly: ${H.map(h=>`<b class="${h.inc-h.out<0?"neg":"pos"}">${fmt(h.inc-h.out)}</b>`).join(" · ")}</p>`:""}</section>`;}
+  if(sub==="people"){const hr=UI.brHire;
+    body=`<section class="px card"><h3>Branch staff</h3>${Object.entries(BR_ROLE).map(([k,R])=>{const s=brStaff(B,k),T=s&&BR_TRAIT[k].find(t=>t.k===s.tr);
+      return `<div class="item nw"><div><div class="t">${R.n}${s?` · ${esc(brName(s,r))} ${"★".repeat(s.sk)}${"☆".repeat(5-s.sk)}`:` · <span class="goldt">vacant</span>`}</div><div class="meta">${s?`${T?`<b>${T.n}</b> ${T.d} · `:""} wage ${fmt(s.wage)}/wk`:R.d}</div></div>
+       <div class="brbtns">${s?`<button class="btn sm ghost" data-act="brfire" data-v="${r}" data-k="${k}">Let go</button>`:""}<button class="btn sm ${s?"":"gold"}" data-act="brhireopen" data-v="${k}">${s?"Find someone new":"Hire"}</button></div></div>
+       ${hr===k?`<div class="brcand">${brCand(G,B,k).map((c,i)=>{const T2=BR_TRAIT[k].find(t=>t.k===c.tr);return `<div class="item nw"><div><div class="t">${esc(brName(c,r))} ${"★".repeat(c.sk)}${"☆".repeat(5-c.sk)}</div><div class="meta"><b>${T2.n}</b> ${T2.d} · wage ${fmt(c.wage)}/week</div></div><button class="btn sm gold" data-act="brhire" data-v="${r}" data-k="${k}" data-i="${i}" ${G.cash<BR_HIRE?"disabled":""}>Hire (${fmt(BR_HIRE)})</button></div>`;}).join("")||`<p class="meta">No new applicants yet. Check back in a few weeks</p>`}<p class="meta">New applicants every 4 weeks · the more famous the main camp, the better the applicants</p></div>`:""}`;}).join("")}</section>
+     <section class="px card"><h3>Branch fighters ${(B.fighters||[]).length}/${brDorm(B)}</h3>${(B.fighters||[]).length?(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk).map(f=>`<div class="kv-row"><span>${esc(brName(f,r))}${f.kid?` <span class="pill">Camp kid</span>`:""}${f.title?` <span class="pill gold">🏆×${f.title}</span>`:""}${f.inj?` <span class="pill">injured ${f.inj} more weeks</span>`:""}</span><span class="meta">skill ${f.sk.toFixed(1)} · won ${f.w} lost ${f.l}</span></div>`).join(""):`<p class="meta">${brStaff(B,"coach")?(brDorm(B)?"The coach is looking for fighters":"Build the fighters' dorm first so fighters can live here"):"Hire a coach first. The coach will find fighters for the branch"}</p>`}</section>`;}
+  if(sub==="ord"){const n=brSlots(B);
+    body=`<section class="px card"><h3>Standing orders</h3><p class="meta">The branch follows these every week until you change them · they reach full effect in about 6 weeks · order slots: ${n} slots ${n<3?` (${brStaff(B,"mgr")?"a ★4+ manager gives 3 slots":"hire a manager for 2 slots"})`:""}</p>
+      ${Array.from({length:n},(_,i)=>{const o=(B.ord||[])[i];return `<div class="brslot"><div class="t">Slot ${i+1}: ${o?`<b>${BR_ORD[o.k].n}</b> <small class="meta">effect ${Math.round(brEff(B,o.k)*100)}%</small>`:"<span class=\"meta\">Not set</span>"}</div>
+       <div class="seg sm brords">${Object.entries(BR_ORD).map(([k,O])=>{const used=(B.ord||[]).some((x,j)=>x&&x.k===k&&j!==i),lock=k==="foreign"&&!brTrait(B,"teacher","eng");return `<button data-act="brord" data-v="${r}" data-k="${k}" data-i="${i}" aria-pressed="${!!(o&&o.k===k)}" ${used||lock?"disabled":""} title="${O.d}">${O.n}</button>`;}).join("")}${o?`<button data-act="brord" data-v="${r}" data-k="" data-i="${i}">Clear</button>`:""}</div></div>`;}).join("")}
+      <div class="brordhelp">${Object.values(BR_ORD).map(O=>`<p class="meta"><b>${O.n}</b> ${O.d}</p>`).join("")}</div></section>`;}
+  if(sub==="log")body=`<section class="px card"><h3>Branch log</h3>${(B.log||[]).map(l=>`<p class="brlog ${l.tone}"><small>Year ${Math.ceil(l.w/52)} week ${((l.w-1)%52)+1}</small> ${esc(l.t)}</p>`).join("")||`<p class="meta">Nothing has happened yet</p>`}</section>`;
+  return head+vp+seg+body;}
+
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  brsel:d=>{UI.brSel=d.v;UI.brHire=null;UI.brVisit=null;render();},
+  brsub:d=>{UI.brSub=d.v;UI.brHire=null;render();},
+  brtour:d=>{const r=d.v;if(!brCanOpen(G,r))return;playScene(brTourScene(G,r),()=>{UI.tab="camp";UI.csub="branch";UI.brPick=r;render();},{bg:BR_BG[r],look:"casual"});},
+  brpickno:()=>{UI.brPick=null;render();},
+  brbuy:d=>{if(brBuy(G,d.v,+d.k)){UI.brPick=null;UI.brSel=d.v;UI.brSub="people";AU.sfx("level");save();toast(`Opened the Sirichai camp branch: ${RG[d.v].name} · hire staff and set orders now`);}else toast("Not enough money");render();},
+  brfac:d=>{if(brFacBuy(G,d.v,d.k)){AU.sfx("level");save();}else toast("Not enough money");render();},
+  brhireopen:d=>{UI.brHire=UI.brHire===d.v?null:d.v;render();},
+  brhire:d=>{if(brHire(G,d.v,d.k,+d.i)){UI.brHire=null;save();toast("Hired");}else toast("Not enough money");render();},
+  brfire:d=>{if(brFire(G,d.v,d.k))save();render();},
+  brord:d=>{if(brOrdSet(G,d.v,+d.i,d.k||null))save();render();},
+  brvisitpick:d=>{UI.brVisit=UI.brVisit===d.v?null:d.v;render();},
+  brvisitno:()=>{UI.brVisit=null;render();},
+  brvisit:d=>{UI.brVisit=null;if(!brVisit(G,d.v,d.k,()=>render()))toast("You can't visit yet");render();}});
+
+/* the week runs inside the chapter's own weekly step */
+if(typeof REGION!=="undefined"&&!REGION.__br){REGION.__br=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{brWeekly(G);}catch(e){console.error(e);}};}
+
+// ================= v1.92 (hidden with the regional chapter) มหากาพย์สี่ภาค — the regions' stories beside the cups =================
+/* Man (9 Dec 2026): each region's trouble keeps going after the off-schedule fight — the camp goes back to provinces it already
+   holds the belt of (local trips) to chase the enemy's network, one province at a time, collects four clues, then a big clash,
+   then the champion (or her family) asks us to open a branch there. Not needed for the cups; needed for that region's branch.
+   Rules: old story stays · the epic fixes outside trouble (gangs, sasaeng, contracts), hearts stay in the champions' own chapters ·
+   never rewrite a past · works whether or not the champion has joined · no new portraits (narration, phones, existing faces).
+   Spec: claude/regional-epic-plan.md (v2). */
+
+/* foes: the existing gang sprites under new names */
+if(typeof QK!=="undefined")Object.assign(QK,{
+  ep_n1:{fst:"pressure",name:"Jin Long's man running the Mekong gambling den",sprite:"rg_jinlong1",lvl:-.8,tilt:{punch:1.5,power:1,iq:-1.5},color:"#3c6e5a",grp:"gang"},
+  ep_n2:{fst:"power",name:"Hired thug with fake deeds",sprite:"rg_jinlong1",lvl:-.5,tilt:{power:2,punch:1,speed:-1},color:"#2f5546",grp:"gang"},
+  ep_n3:{fst:"inside",name:"Jin Long's orchard enforcer",sprite:"rg_jinlong1",lvl:-.3,tilt:{knee:1.5,clinch:1.5,iq:-1},color:"#2f5546",grp:"gang"},
+  ep_n4:{fst:"counter",name:"Ceramics factory guard",sprite:"rg_jinlong1",lvl:-.2,tilt:{guard:1.5,counter:1},color:"#3c6e5a",grp:"gang"},
+  ep_n5:{fst:"power",name:"The big boss's hired fighter",sprite:"rg_jinlong2",lvl:.5,tilt:{power:2,punch:1.5,dur:1},color:"#1f3d33",grp:"gang"},
+  ep_n6:{fst:"power",name:"Hia Long (back for payback)",sprite:"rg_jinlong2",lvl:.8,tilt:{power:2,punch:1.5,dur:1.5,foot:-1},color:"#c9a227",grp:"gang"},
+  ep_i1:{fst:"pressure",name:"Naka district scout",sprite:"rg_chaytrae1",lvl:-.8,tilt:{punch:1.5,iq:-1},color:"#1f6b3a",grp:"gang"},
+  ep_i2:{fst:"power",name:"Naka weight-cut coach",sprite:"rg_chaytrae1",lvl:-.4,tilt:{power:2,dur:1,speed:-1},color:"#14532d",grp:"gang"},
+  ep_i3:{fst:"inside",name:"Naka hired fighter",sprite:"rg_chaytrae2",lvl:.2,tilt:{knee:1.5,punch:1,power:1},color:"#0f3d24",grp:"gang"},
+  ep_i4:{fst:"power",name:"Naka's head scout for Isan",sprite:"rg_chaytrae2",lvl:.7,tilt:{power:2,punch:1.5,dur:1},color:"#0b2e1b",grp:"gang"},
+  ep_s1:{fst:"pressure",name:"White Bear protection collector",sprite:"rg_russian1",lvl:-.8,tilt:{punch:1.5,power:1,iq:-1.5},color:"#5a6b7a",grp:"gang"},
+  ep_s2:{fst:"inside",name:"White Bear speedboat crewman",sprite:"rg_russian1",lvl:-.4,tilt:{clinch:1.5,knee:1,power:1},color:"#44525e",grp:"gang"},
+  ep_s3:{fst:"power",name:"Dima (back for payback)",sprite:"rg_russian1",lvl:.1,tilt:{power:1.5,punch:1.5,dur:1},color:"#33404b",grp:"gang"},
+  ep_s4:{fst:"power",name:"Boris, the White Bear of the Andaman",sprite:"rg_russian2",lvl:.8,tilt:{power:2,punch:1.5,dur:1.5,foot:-1},color:"#e8eef4",grp:"gang"},
+  ep_c1:{fst:"footwork",name:"Fake-clip cameraman",sprite:"rg_sasaeng1",lvl:-.9,tilt:{speed:1.5,iq:-1},color:"#b84d8c",grp:"gang"},
+  ep_c2:{fst:"pressure",name:"Sasaeng with a new light stick",sprite:"rg_sasaeng1",lvl:-.5,tilt:{punch:1.5,iq:-1.5},color:"#9b3d76",grp:"gang"},
+  ep_c3:{fst:"counter",name:"Sasaeng fan-club deputy",sprite:"rg_sasaeng1",lvl:-.1,tilt:{counter:1.5,guard:1},color:"#7d2f60",grp:"gang"},
+  ep_c4:{fst:"counter",name:"Sasaeng fan-club leader (new account)",sprite:"rg_sasaeng2",lvl:.8,tilt:{counter:2,guard:1.5,punch:1},color:"#5b1f46",grp:"gang"}});
+
+/* ---------- state + helpers ---------- */
+const epS=(G,r)=>{const R=G.region;R.ep=R.ep||{};return R.ep[r]=R.ep[r]||{done:{},ally:[]};};
+const epCid=r=>RG_CID0[r];
+/* act 1 behind us: her off-schedule trouble was won, or the cup is ours */
+const epStarted=(G,r)=>{const R=G.region;return !!(R&&(((R.side||{})[r]||{}).won||(R.cups||[]).includes(r)));};
+const epClues=(G,r)=>{const S=epS(G,r),E=EPIC[r];return E?E.eps.filter(e=>e.clue&&S.done[e.id]).length:0;};
+const epAllDone=(G,r)=>{const E=EPIC[r],S=epS(G,r);return !!E&&E.eps.every(e=>S.done[e.id]);};
+/* the next one or two chapters whose province belt we hold — the trail opens a step at a time */
+function epOpen(G,r){const E=EPIC[r],R=G.region;if(!E||!R||!epStarted(G,r))return [];const S=epS(G,r),out=[];
+  for(const e of E.eps){if(S.done[e.id])continue;if(e.after&&!S.done[e.after])break;out.push(e);if(out.length>=2)break;}
+  return out.filter(e=>(R.belts[r]||{})[e.dest]);}
+function epDueAt(G,dest){const D=ROAD_DEST[dest];if(!D||!G.region)return null;return epOpen(G,D.r).find(e=>e.dest===dest)||null;}
+const epInT=(G,T,id)=>rgIn(G,id)&&(!T||!T.party||T.party.includes(id));
+/* how the champion shows up: on the trip with us, at home in her region, or on a video call from our camp */
+function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
+  if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}, on this trip with us, leads the way herself. No one needs to show her`}:{n:"nar",t:`${nm} video-calls from the Sirichai camp, the screen shaking with the moving car`};
+  return {n:"nar",t:`${nm} has been waiting in the hotel lobby since early evening`};}
+const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
+const epN=t=>({n:"nar",t});
+const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
+/* the travelling girl with the most heart says something (falls back to narration) */
+function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
+  return f&&lines[f.id]?{n:f.id,l:"casual",t:lines[f.id]}:f&&lines.any?{n:f.id,l:"casual",t:lines.any}:null;}
+const epHas=(G,T,id)=>epInT(G,T,id);
+
+/* ---------- running a chapter: the call, the choice, bout after bout ---------- */
+function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;
+  const intro=e.intro(G,T).filter(Boolean).map(x=>({...x}));if(intro[0])intro[0].bg="hotel_room";{const k=intro.findIndex((x,i)=>i>0&&x.n==="nar"&&!x.bg);if(k>0)intro[k].bg=e.bg||REGION.hotelBg[r];else if(intro[1]&&!intro[1].bg)intro[1].bg=e.bg||REGION.hotelBg[r];}
+  playScene([...intro,{n:"nar",t:"What do you do?",choice:[{t:e.go||"Go and deal with it tonight",fx:()=>{go=1;}},{t:"Not ready tonight. Next trip",then:[epN("Everyone goes back to their rooms. This is still waiting in the same province")]}]}],()=>{
+    if(!go){save();done();return;}epBout(G,T,e,r,0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
+function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
+  const P=T&&T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));
+  const fin=won=>{if(won){S.done[e.id]=gameWeek(G);G.rep=(G.rep||0)+.5;if(e.ally&&!S.ally.some(a=>a.nm===e.ally.nm))S.ally.push({...e.ally});G.log=G.log||[];G.log.push(`${EPIC[r].title} · ${e.name}${e.clue?` · clue found: ${e.clue} (${epClues(G,r)}/4)`:""}`);}
+    playScene((won?e.win(G,T):e.lose(G,T)).filter(Boolean),()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});};
+  if(!riders.length){fin(false);return;}
+  let pick=null;
+  playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} bout ${i+1}/${N} · who steps in?`,choice:[
+    ...riders.slice(0,4).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
+    {t:"Back off for now, come back another time",then:[epN("The camp pulls back for now. This isn't over")]}]}],()=>{
+    if(!pick){fin(false);return;}
+    const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
+    const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title};
+    openFight(b,()=>{me.injury=inj;const L=G.region.lastRes,res=L&&L.bid===b.id?L.res:null;save();
+      if(res!=="W"){fin(false);return;}
+      if(i+1>=N){fin(true);return;}
+      playScene([epN(`${me.name} wins! ${(e.between||[])[i]||""}`)],()=>epBout(G,T,e,r,i+1,done),{bg:e.bg||REGION.hotelBg[r],look:"casual"});});},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
+
+/* ---------- the big clash (back home at the camp, a week after the last clue) and the invitation ---------- */
+function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)return false;
+  for(const r of RG_ORDER){const E=EPIC[r],S=R.ep[r];if(!E||!S)continue;
+    if(!S.fin&&epAllDone(G,r)&&now>=Math.max(...Object.values(S.done))+1&&(S.finTry==null||now>=S.finTry+2)){S.finTry=now;epFinal(G,r,done);return true;}
+    if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
+  return false;}
+function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin"};let go=0;
+  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"Is the whole camp ready?",choice:[{t:F.go||"The whole camp goes",fx:()=>{go=1;}},{t:"Ask for two more weeks to prepare",then:[epN("Everyone goes back to training. This will come back")]}]}],()=>{
+    if(!go){save();done();return;}
+    const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · finished the story of ${RG[r].name} · reputation +3`);}
+      playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
+    if(F.pre)F.pre(G,()=>epBoutCamp(G,e,r,0,end));else epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
+function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
+  let pick=null;
+  playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · big clash, bout ${i+1}/${N} · who steps in?`,choice:[
+    ...riders.slice(0,5).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
+    {t:"Pull back, we need time to prepare",then:[epN("The camp pulls back to regroup. This clash is still waiting")]}]}],()=>{
+    if(!pick){end(false);return;}
+    const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
+    const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title};
+    openFight(b,()=>{me.injury=inj;const L=G.region.lastRes,res=L&&L.bid===b.id?L.res:null;save();
+      if(res!=="W"){end(false);return;}if(i+1>=N){end(true);return;}
+      playScene([epN(`${me.name} wins! ${(e.between||[])[i]||""}`)],()=>epBoutCamp(G,e,r,i+1,end),{bg:e.bg,look:"casual"});});},{bg:e.bg,look:"casual"});}
+
+/* ---------- what the pages show ---------- */
+function epLine(G,r){const E=EPIC[r];if(!E||!G.region||!epStarted(G,r))return "";const S=epS(G,r),n=epClues(G,r),O=epOpen(G,r),R=G.region;
+  if(S.inv)return `<div class="ep-line done">📜 ${esc(E.title)} · finished ${brOf(G,r)?" · branch opened":" · open a branch in Camp ▸ Branches"}</div>`;
+  if(S.fin)return `<div class="ep-line done">📜 ${esc(E.title)} · finished · waiting for news from ${esc(RG[r].champ)}</div>`;
+  if(epAllDone(G,r))return `<div class="ep-line hot">📜 ${esc(E.title)} · all clues ${n}/4 · the big clash will come to the camp soon</div>`;
+  const next=E.eps.find(e=>!S.done[e.id]),wait=next&&!(R.belts[r]||{})[next.dest];
+  return `<div class="ep-line">📜 ${esc(E.title)} · clues ${n}/4${O.length?` · <b>Story waiting in ${O.map(e=>esc(ROAD_DEST[e.dest].name)).join(" · ")}</b> (take a holiday trip to that province's local ring)`:wait?` · win the provincial belt of ${esc(ROAD_DEST[next.dest].name)} first, then the story goes on`:""}</div>`;}
+const epBadge=(G,dest)=>epDueAt(G,dest)?`<span class="ep-badge">📜 Story waiting</span>`:"";
+
+
+/* ---------- hooks into the chapter ---------- */
+if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
+  /* local trips: the chapter takes the first night (or comes straight after the bout on a quick trip) */
+  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen&&T.local){const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>n0.call(this,T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
+  const t0=REGION.trip;REGION.trip=function(b,done){const R=G.region,T=R&&R.trip&&R.trip.bid===b.id?{...R.trip}:null;
+    if(T&&T.local&&T.quick&&this.canQuick(G,T.dest)){const e=epDueAt(G,T.dest);if(e){return t0.call(this,b,()=>epRun(G,T,e,ROAD_DEST[T.dest].r,done));}}
+    return t0.call(this,b,done);};
+  const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
+  const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>`,`data-v="${p}">📜 ${esc(ROAD_DEST[p].name)}<small>`);}}catch(e){}return h;};
+  /* the quick-trip box is always offered for a story trip */
+  const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
+
+const EPIC={};
+
+/* ================= ภาคเหนือ · ใบบัว · เงาจินหลง ================= */
+EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua",
+ eps:[
+  {id:"n1",dest:"chiangrai",name:"The floating gambling den on the Mekong",bg:"mekong",ring:"bg_ring_chiangrai.webp",clue:"The gambling boat's ledger",
+   ally:{role:"mgr",nm:"Uncle Kham, Mekong ferryman",sk:4,tr:"steady"},
+   foes:[{qk:"ep_n1",t:"This ring belongs to the boss. Outsiders don't get in, unless they want to be the punching bag"},{qk:"ep_n2",t:"You stepped onto the wrong boat, Chiang Mai camp"}],
+   between:["The crowd on the boat goes silent. The other man running the den throws off his leather jacket"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epC("north","sad","Since Jin Long backed off, the spa's been quiet… but Dad heard a floating gambling den has opened at Chiang Saen. The men running it wear black leather jackets, just like Hia Long's people"),
+    epN("The Mekong at nine at night. A big motorboat sits still midstream, orange light leaking past its curtains, boxing cheers carrying across to the bank"),
+    epN("The ferryman, Uncle Kham, stands smoking a hand-rolled cigarette at the landing. He says quietly that the boat runs gambling fights every night, and whoever loses their debts has to sell their land to the boat's people"),
+    epGirl(G,T,{kati:"Selling land to pay debts… just like they tried to take Baibua's spa",mali:"Mali thinks that boat is so scary… but if we leave it, lots more people around here will get hurt",any:"If we don't go, no one will"}),
+    epC("north","angry","I want to know where the money from that boat goes. Uncle Kham says the ledger is in the steel cabinet at the stern")],
+   go:"Have Uncle Kham bring his boat alongside, then fight on the boat",
+   win:(G,T)=>[epN("The two men running the gambling boat end up in a heap on the deck. The crowd scatters. Uncle Kham pries open the steel cabinet at the stern in five minutes"),
+    epC("north","sad","The ledger… every page transfers money to the same account. A company name I've never heard of"),
+    epNpc("Uncle Kham","Thirty years I've ferried across the Mekong and never seen anyone dare board that boat… if your camp needs someone to look after a place anywhere, just say the word"),
+    epN("First clue: the gambling boat's ledger. Every baht flows to one \"big boss\"")],
+   lose:()=>[epN("The camp heads back to shore. That boat still glows orange in the middle of the Mekong")]},
+  {id:"n2",dest:"nan",name:"The Bo Kluea land",bg:"mountain",ring:"bg_ring_nan.webp",clue:"The fake deeds",
+   ally:{role:"coach",nm:"Teacher Paeng, old boxing teacher of Bo Kluea",sk:4,tr:"old"},
+   foes:[{qk:"ep_n2",t:"The villagers already signed. Why are you meddling?"},{qk:"ep_n3",t:"This land belongs to the big boss. Salt or gold, it's the big boss's"}],
+   between:["The villagers watching from a distance start edging closer to the dirt ring"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epNpc("Baibua's father","The Bo Kluea villagers called Dad. Someone came with deeds claiming the whole village's salt land has been sold. Salt wells they've boiled for hundreds of years will be torn down for a resort","baibua_dad"),
+    epN("At Bo Kluea, villagers stand around the salt-boiling stoves, smoke still rising from the big iron pans. Beside them stand two men in black leather jackets holding folders"),
+    epN("The village's old boxing teacher, Teacher Paeng, takes off his sandals and sets them beside the dirt ring in front of the temple. He says if you want to talk to these people, you speak the only language they understand"),
+    epC("north","angry","These deeds have to be fake. This is temple land. I need to take the real ones to Dad")],
+   win:(G,T)=>[epN("The men with the folders drop the documents and run for their car. Teacher Paeng picks a deed off the ground and holds it up to the sunlight"),
+    epNpc("Teacher Paeng","The Garuda seal is crooked, the parcel numbers don't match the district… the whole stack is fake"),
+    epC("north","happy","I'll take them to Dad. Dad knows people at the district land office"),
+    epNpc("Teacher Paeng","Sirichai camp… I'm old, but I can still teach boxing. If you've got kids for me to teach anywhere, I'll go"),
+    epN("Second clue: the fake deeds, stamped with the same company as in the gambling boat's ledger")],
+   lose:()=>[epN("The camp pulls back for now. The Bo Kluea villagers stand guard over the salt pans all night")]},
+  {id:"n3",dest:"uttaradit",name:"The Laplae durian orchard",bg:"farm",ring:"bg_ring_uttaradit.webp",clue:"The backdated contract",
+   ally:{role:"teacher",nm:"Nampueng, the Laplae orchard owner's daughter",sk:4,tr:"kids"},
+   foes:[{qk:"ep_n3",t:"The owner signed. The whole orchard's durians sell at our price"},{qk:"ep_n2",t:"Women who box should go back to the ring. Stay out of orchard business"}],
+   between:["Another of the men puts down a basket of durians and steps up instead"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epN("A hillside durian orchard in Laplae. Durians lie fallen under the trees but no one dares pick them up, because Jin Long's men are guarding the path down the hill"),
+    epN("The orchard owner's daughter, Nampueng, says her father was forced to sign a contract selling the whole orchard's durians at half price, and the contract was backdated six months"),
+    epHas(G,T,"kati")?{n:"kati",l:"casual",f:"angry",t:"This place is so close to the Tha Sao teachers' shrine… nobody gets to do this to the people of Laplae"}:null,
+    epHas(G,T,"kati")?epC("north","happy","Kati… let's go together. Two Tha Sao fighters side by side"):epC("north","angry","I remember the Tha Sao teachers' shrine is less than ten kilometres from here… I won't allow this")],
+   win:(G,T)=>[epN("The two orchard guards give up and hand the document bag back to Nampueng themselves"),
+    epNpc("Nampueng","The real contract… it really is backdated. Dad signed while they had him surrounded in the orchard"),
+    epHas(G,T,"kati")?{n:"kati",l:"casual",f:"happy",t:"Grandpa Chai would be so happy. Tha Sao got to protect Laplae"}:null,
+    epNpc("Nampueng","I teach the village kids to read every evening… if your camp opens kids' classes anywhere, call me"),
+    epN("Third clue: the backdated contract, with the same witness signature as on the fake deeds")],
+   lose:()=>[epN("The camp heads back down the hill. The durians still lie under the trees with no one to pick them up")]},
+  {id:"n4",dest:"lampang",name:"The Lampang ceramics factory",bg:"night_north",ring:"bg_ring_lampang.webp",clue:"The shareholder list",
+   foes:[{qk:"ep_n4",t:"The factory's closed. No visitors"},{qk:"ep_n3",t:"Rooster bowls cost five baht each, but what's in this warehouse is worth millions. You shouldn't have seen it"},{qk:"ep_n5",t:"The big boss hired me to guard this, not to lose"}],
+   between:["The second guard turns on the warehouse lights. Rooster bowls are stacked like mountains around the ring","The hired fighter who was watching from the corner of the room gets up slowly"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epC("north","sad","The company in the ledger, the deeds and the contract… they're all registered at the same address. An old rooster-bowl factory in Lampang"),
+    epN("The old ceramics factory has lights on one floor only. Three black-plated vans are parked outside the warehouse. Not a single kiln is running"),
+    epGirl(G,T,{rin:"A factory that makes nothing but has money coming and going every day… that's money laundering",ploy:"There has to be something inside they're afraid of people seeing",any:"Lights on just one floor, but three vans parked…"}),
+    epN("A phone rings inside the middle van. The man who answers only says, \"Yes, boss… yes,\" then turns and looks straight at the camp")],
+   win:(G,T)=>[epN("In the filing cabinet behind the warehouse is the company's shareholder list. Every name is fake, except the signature at the end, the same on every page"),
+    epC("north","angry","This signature… I've seen it on the letter offering to buy the spa that was sent to Dad"),
+    epN("The middle van starts up and leaves before anyone sees who's inside. Blacked-out windows all round"),
+    epN("Fourth clue: the shareholder list. Every trail points to one big boss")],
+   lose:()=>[epN("The camp pulls back for now. The three vans are still parked guarding the warehouse")]},
+  {id:"n5",dest:"lampang",after:"n4",name:"Hia Long's payback",bg:"night_north",ring:"bg_ring_lampang.webp",
+   foes:[{qk:"ep_n5",t:"You took the boss's folder. The boss isn't happy"},{qk:"ep_n6",t:"Last time I was careless. This time I keep my suit on"}],
+   between:["Hia Long steps into the ring himself. This time not one of his men stands behind him"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epN("The first night back in Lampang, a note is slipped under every room door, all in the same hand: \"Old factory car park. Midnight\""),
+    epNpc("Hia Long","You made me lose face in front of the boss… tonight I get it back. No evidence, no reporters, just boxing","hialong_angry"),
+    epC("north","angry","Hia Long, if you lose tonight, tell your boss the North isn't for sale")],
+   go:"Accept the challenge. Car park, midnight",
+   win:(G,T)=>[epNpc("Hia Long","…You have no idea who the big boss is. No idea","hialong"),
+    epN("The phone in Hia Long's jacket pocket vibrates. He doesn't answer. He lets it buzz until it stops"),
+    epNpc("Hia Long","In two weeks the boss opens a new resort in Mae Rim, with an exhibition fight for VIP guests… if you want to meet the boss, go there","hialong"),
+    epN("Hia Long walks out of the car park alone and doesn't look back")],
+   lose:()=>[epN("Hia Long laughs and walks back into the dark. There's still a rematch left for next trip")]}],
+ fin:{bg:"gala",ring:"bg_gala_ballroom.webp",
+  foes:[{qk:"ep_n5",t:"The boss's guests paid to watch women fall. I won't disappoint them"},{qk:"ep_n4",t:"The VIP room is watching. I won't lose in front of the boss"},{qk:"ep_n6",t:"I've chosen. I'll fight for myself, not for the boss"}],
+  between:["The VIP room curtain upstairs moves slightly, but no one sees who's behind it","The guests in the banquet hall go quiet, one table at a time"],
+  intro:G=>[epN("A black-and-gold invitation arrives at the Sirichai camp: \"Opening of the Mae Rim resort, a special exhibition for guests. The Sirichai camp is invited to fight three bouts.\" No sender's name"),
+   epC("north","angry","The big boss invited us himself… I'm coming too. So are Mum and Dad. All four pieces of evidence are in Dad's bag"),
+   epNpc("Baibua's father","I've lined up reporters from three outlets outside the resort. When you win the last bout, I'll walk in with the folder","baibua_dad"),
+   epN("Opening night. The banquet hall is full of guests in evening dress, a boxing ring in the middle. Upstairs, a single VIP room behind black glass")],
+  win:G=>[epN("Hia Long goes and sits in the corner of the ring, takes off his gloves, sets them beside him and nods once at the Sirichai camp manager"),
+   epN("Baibua's father walks in with reporters from three outlets. Camera flashes light up the hall. The VIP guests get up and leave one by one"),
+   epN("The camp manager's phone rings. No caller ID. A man's voice says slowly, \"Your little camp has cost me several hundred million… congratulations,\" and hangs up"),
+   epN("The VIP curtain opens. The room is empty, just a glass of wine nobody drank"),
+   epC("north","happy","It's over… the villagers' land, the salt wells, the Laplae orchard, Dad's spa, all safe now"),
+   epN("The following week, the Mae Rim resort being ordered shut makes the front page of every northern newspaper")],
+  lose:G=>[epN("The Sirichai camp withdraws from the banquet hall. Baibua's father still holds the evidence folder tight. \"It's all right. We have time.\" The big boss will hold another event in two weeks")]},
+ invite:G=>[epN("Baibua's parents drive up to the Sirichai camp early in the morning. In the car: a fruit basket, two Laplae durians and a jar of Bo Kluea salt"),
+  epNpc("Baibua's mother","The villagers asked us to thank every one of you","baibua_mom_soft"),
+  epNpc("Baibua's father","The hillside plot in Mae Rim that Jin Long had its eye on… the owner won't sell to anyone now. He'd like the camp that saved everyone to use it","baibua_dad_smile"),
+  epC("north","flustered","Mum and Dad would like the Sirichai camp to open a branch on the hill side of Chiang Mai… I'll help you find the place myself"),
+  epN("Sirichai camp can now open a Northern branch · see the land in Camp ▸ Branches · the hillside plot in Mae Rim comes at a special price")]};
+
+/* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
+/* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
+   He tears up the contract in the big clash but stays gruff — the warmth stays in her chats and cards (sticker, the empty seat). */
+EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
+ eps:[
+  {id:"i1",dest:"udon",name:"The kids' camp at Ban Chiang",bg:"night_isan",ring:"bg_ring_udon.webp",clue:"The Naka League kids' contract (clause 14.3)",
+   ally:{role:"teacher",nm:"Teacher Somporn, head teacher at Ban Chiang school",sk:4,tr:"fun"},
+   foes:[{qk:"ep_i1",t:"These kids signed. Their parents signed. What are you trying to stop?"},{qk:"ep_i2",t:"Naka gives kids scholarships, feeds them. What can you give?"}],
+   between:["The other scout hides the folder of contracts behind the ring and steps up instead"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epC("isan","angry","The head teacher at Ban Chiang school called Tabtim. Half the P5 and P6 kids have vanished to train at the kids' camp Naka opened. They haven't been to class in a month"),
+    epN("A kids' camp beside the Ban Chiang archaeological site. A green-and-gold vinyl banner hangs over the gate: \"Naka League: Making Champions from Primary School\". Little kids kick pads from afternoon till dark"),
+    epNpc("Teacher Somporn","The parents signed because they give two thousand baht a month, but nobody read clause fourteen. I read it and couldn't sleep"),
+    epC("isan","sad","Clause 14.3… Tabtim's little brother who studies law explained this one already. If a kid quits before eighteen, the family pays back ten times")],
+   win:(G,T)=>[epN("The two Naka scouts drive off in a pickup, leaving the folder of original contracts on a plastic chair"),
+    epNpc("Teacher Somporn","The kids can come back to school now… if your camp has kids' classes anywhere, let me help teach. I've taught thirty years, kids love my classes"),
+    epC("isan","happy","Tabtim will send a photo of the contract to her little brother. This clause… it's exactly what Nil signed"),
+    epN("First clue: the Naka League kids' contract. Clause 14.3 is the same as the contract Nil signed")],
+   lose:()=>[epN("The camp pulls back for now. The kids keep kicking pads until dark")]},
+  {id:"i2",dest:"khonkaen",name:"The university ring in Khon Kaen",bg:"night_isan",ring:"bg_ring_khonkaen.webp",clue:"The medical report",
+   ally:{role:"mgr",nm:"Dr. Praew, a Khon Kaen medical student",sk:4,tr:"steady"},
+   foes:[{qk:"ep_i2",t:"Five kilos in three days. Every Naka fighter can do it. If you can't, you're no fighter"},{qk:"ep_i3",t:"That kid fell because she had no heart, not because of me"}],
+   between:["The Naka coach throws a towel on the floor and shouts for his hired fighter to get in the ring"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epN("A charity boxing night at Khon Kaen University. Second round, a Naka kid collapses in the ring without being hit"),
+    epN("A medical student named Praew runs into the ring to give first aid. The kid is pale, lips cracked. The Naka coach stands arms folded in the corner"),
+    epNpc("Dr. Praew","Severe dehydration… a thirteen-year-old forced to cut five kilos in three days. Who let this happen!"),
+    epC("isan","angry","Tabtim can go up herself! Don't stop me!"),
+    epGirl(G,T,{rin:"This kid's medical report is the best evidence there is. Don't let them throw it away",ploy:"A coach like that should never be in charge of kids again",any:"Let our camp handle it. Tabtim, look after that kid first"})],
+   win:(G,T)=>[epN("The Naka coach grabs his bag and slips out the back. The kid lies on a drip in the university's infirmary"),
+    epNpc("Dr. Praew","I've written the full medical report, signed by the attending doctor too… if your camp needs someone to look after its fighters anywhere, I can come every weekend"),
+    epC("isan","sad","Nil used to cut weight like this too, when Tabtim was little… Dad scolded him till he cried. Tabtim still remembers"),
+    epN("Second clue: the medical report. Naka uses kids like machines")],
+   lose:()=>[epN("The camp pulls back for now. Dr. Praew sits up all night with that kid")]},
+  {id:"i3",dest:"buriram",name:"The Naka scout in Buriram",bg:"fair",ring:"bg_ring_buriram.webp",clue:"Suea Dang's son's contract",
+   ally:{role:"coach",nm:"Suea Dang, three-time temple-ring champion",sk:4,tr:"hot"},
+   foes:[{qk:"ep_i1",t:"Naka can buy anyone in this region, you too. Name your price"},{qk:"ep_i3",t:"Suea Dang is a traitor. I'll fight in his place"}],
+   between:["Suea Dang walks over to the Sirichai corner, throws his tank top over his shoulder and cheers louder than anyone"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epN("The car park beside the big stadium in Buriram. A Naka scout in a black jacket with neon-red trim leans on a van, holding a fat envelope of cash"),
+    epNpc("Seua Dang","…It was me who challenged your camp at the temple fair. Remember?","suea"),
+    epNpc("Seua Dang","My son is fourteen. He signed with Naka last year. Now he's not in school, he's trained his knees to ruin. I want my boy back… but I can't pay the penalty","suea_angry"),
+    epNpc("Seua Dang","These people came today to buy more kids. I told them a girls' camp from Chiang Mai was coming to stop them"),
+    epC("isan","happy","Suea Dang is on our side now! Ha ha, who'd have thought")],
+   win:(G,T)=>[epN("The Naka scout tosses the cash envelope into the van and drives off. Suea Dang pulls a paper folded in four from his trouser pocket"),
+    epNpc("Seua Dang","My son's contract. I kept it. Exactly the same clause. Use it… and if your camp opens a camp anywhere, call me to teach. I've fought on the wrong side long enough","suea"),
+    epN("Third clue: Suea Dang's son's contract. Kids all over Isan signed the same contract")],
+   lose:()=>[epN("The camp pulls back for now. Suea Dang stands alone in the car park watching the Naka van")]},
+  {id:"i4",dest:"buriram",after:"i3",name:"Nil in the other corner",bg:"fair",ring:"bg_ring_buriram.webp",
+   foes:[{qk:"ep_i3",t:"Naka told me to embarrass your camp, in front of Tabtim's brother too"},{qk:"ep_i4",t:"The head scout of Isan has never lost to any camp, and won't lose to a girls' camp"}],
+   between:["In the Naka corner, Nil picks up the towel and holds it, but doesn't throw it"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epN("Naka sets up a ring at the Buriram temple fair to challenge the Sirichai camp, and sends Nil to sit as cornerman on the Naka side"),
+    epNpc("Brother Nil","…Naka told me to sit here. Don't ask","nil"),
+    epC("isan","sad","Nil… you never told Tabtim why you signed with Naka"),
+    epNpc("Brother Nil","You don't need to know","nil")],
+   go:"Get in the ring and let Nil see",
+   win:(G,T)=>[epN("Final round. The Naka fighter is about to get up and keep going, but Nil whispers something to him and throws the towel into the ring himself"),
+    epNpc("Brother Nil","…That's enough. I don't want anyone else getting hurt","nil"),
+    epN("The Naka scout turns and yells at Nil. Nil just walks out of the square and doesn't look back"),
+    epC("isan","sad","Nil threw in the towel himself… Tabtim has never seen him give up for someone else")],
+   lose:()=>[epN("The camp pulls back for now. Nil is still sitting in the Naka corner, not looking this way once")]},
+  {id:"i5",dest:"ubon",after:"i4",name:"The letter never sent",bg:"mekong",ring:"bg_ring_ubon.webp",clue:"Nil's letter",
+   foes:[{qk:"ep_i2",t:"This old camp is closing. Every kid has moved to Naka"},{qk:"ep_i3",t:"This old man has been in Naka's way for ten years. Tonight it ends"}],
+   between:["The old teacher stands blocking the storeroom door and won't move a single step"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epN("An old all-wood boxing camp on the Mekong at Khong Chiam. The sign has peeled past reading. Two kids are left training"),
+    epC("isan","happy","This is the camp where Dad trained when he was young. The teacher here taught Dad the Korat kick"),
+    epN("A white-haired old teacher comes out to greet them. Behind him, two Naka men are loading the heavy bags onto a truck"),
+    epN("The teacher says quietly he has something to give Tabtim, but these people have to go first")],
+   win:(G,T)=>[epN("Naka's men carry the bags back where they were and drive off. The old teacher opens a drawer of his wooden desk and takes out a crumpled envelope"),
+    epN("Nil's handwriting, addressed to Tabtim, never sent: \"Dad's back is wrecked, the surgery costs two hundred thousand. I signed with Naka and used the first payment for the doctor. Don't tell Dad. Don't sign after me. The contract eats people. Your kicks are beautiful already. You don't need anyone to buy them\""),
+    epC("isan","sad","…Nil… all the times you put Tabtim down…"),
+    epN("The old teacher says Nil wrote this letter at this camp the night before he signed, and left it here because he didn't dare send it"),
+    epN("Fourth clue: Nil's letter. The Naka League holds a penalty Nil can't pay")],
+   lose:()=>[epN("The camp pulls back for now. The old teacher still stands guarding the storeroom door alone")]}],
+ fin:{bg:"tvstudio",ring:"bg_tvstudio.webp",
+  foes:[{qk:"ep_i3",t:"The opening bout of the Siblings' Clash, live nationwide. Get ready to be the news"},{qk:"ep_i2",t:"The scout says if I win, I get a new contract at double the money"},{qk:"ep_i4",t:"Beat me first, then we'll talk contracts"}],
+  between:["The studio lights swing toward the Sirichai corner. Phet stands arms folded behind the camera","The control room orders a cut to commercials, but the cameraman won't cut"],
+  intro:G=>[epN("The Naka League announces \"The Siblings' Clash of Korat\", broadcast nationwide. Main event: Nil vs Tabtim"),
+   epNpc("Brother Petch","They've set up siblings to fight each other on TV… Dad saw the news and didn't eat all day","phet"),
+   epNpc("Tabtim's little brother","I've read Nil's whole contract. The clause 14.3 penalty can't apply to someone who was coerced. If there's proof Naka coerced kids, the whole contract set is void"),
+   epC("isan","angry","We've got all four pieces of evidence… before the main event, Naka has the Sirichai camp fight three undercard bouts. If we win them all, Tabtim asks for the mic"),
+   epN("A big studio in Korat. Green-and-gold ring lights, Naka Energy Drink banners all over the walls. Nil sits head down in the corner of the dressing room")],
+  win:G=>[epN("Tabtim walks into the ring with a mic and holds the four pieces of evidence up to the camera: the kids' contract, the medical report, Suea Dang's son's contract, Nil's letter"),
+   epC("isan","sad","Tabtim won't fight her own brother for anyone to watch… Nil signed because of Dad, not for money"),
+   epNpc("Brother Nil","…Where did you get that letter?","nil"),
+   epN("Nil stands up slowly, takes the Naka League contract from the scout beside the ring and tears it in two in front of the cameras"),
+   epNpc("Brother Petch","…Our family doesn't sell its kids to anyone","phet_smile"),
+   epNpc("Brother Nil","Don't think I'm going to hug you… your kicks are still okay to watch","nil_smirk"),
+   epN("The following week, the Naka League cancelling every Isan kids' contract makes the front page. Suea Dang's son goes back to school")],
+  lose:G=>[epN("The Sirichai camp loses the undercard. Naka pushes the main event back two weeks. Tabtim holds the folder of evidence tight")]},
+ invite:G=>[epN("Tabtim, Phet and Nil pull up at the Sirichai camp in a pickup. In the back is a new rocket, hand-painted with an orange cat"),
+  epNpc("Brother Petch","Dad says the old ring behind the house in Phimai hasn't been used in ten years… he'd like your camp to use it to teach the local kids, instead of Naka","phet_smile"),
+  epNpc("Brother Nil","I only drove her here. I didn't come to say thanks","nil"),
+  epC("isan","happy","Nil drove four hundred kilometres just to drop me off, ha ha"),
+  epN("That night the three siblings light the orange-cat rocket in the middle of the Sirichai yard. It shoots straight up into the sky without the slightest tilt"),
+  epN("Sirichai camp can now open an Isan branch · see the land in Camp ▸ Branches · the old boxing yard in Phimai comes at a special price")],
+ /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
+ inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
+   playScene([epC("isan","happy","Manager, help us aim one more time! This time the three of us light it together. Higher than any rocket our family's ever lit!")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
+     playScene([epN(ok?`The orange-cat bang fai shoots up ${best} metres, higher than any rocket Tabtim's family has ever lit. Nil covers his face with his hand, but everyone sees him smile.`:`The orange-cat bang fai climbs ${best} metres. Not all the way up, but the three siblings laugh until they sit down on the ground.`),
+       {n:"npc",who:"Brother Petch",img:"phet_smile",t:ok?"...This one belongs to the three of you. Not just me anymore.":"Light another one next year. All three of you."}],done,{bg:"camp_night",look:"casual"});},{title:"The orange-cat bang fai · three siblings",who:"Siblings' target",mark:280}),{bg:"camp_night",look:"casual"});}};
+
+/* ================= ภาคใต้ · ชบา · หมีขาวแห่งอันดามัน ================= */
+/* never rewrite her past: the boat capsized in a storm, the old rope, her brother's "เธอม่ายผิด" letter live in her own chapters.
+   The epic is White Bear chasing the family's boatyard; the clash makes her sail into a storm again, her brother walking at the end. */
+EPIC.south={title:"The White Bear of the Andaman",cid:"chaba",land:2,inviteBg:"pier_south",
+ eps:[
+  {id:"s1",dest:"chumphon",name:"The river-mouth coffee shop in Chumphon",bg:"night_south",ring:"bg_ring_chumphon.webp",clue:"Protection receipts",
+   ally:{role:"mgr",nm:"Je Huay, owner of the river-mouth coffee shop",sk:4,tr:"stingy"},
+   foes:[{qk:"ep_s1",t:"This shop paid two months late. This month it pays double"},{qk:"ep_s2",t:"The Phuket bar is closed, but the White Bear is still hungry"}],
+   between:["Je Huay sets the coffee pot on the stove and calls out to the whole shop: \"Coffee's free today. Sit down if you want to watch the fight\""],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epNpc("Chaba's brother","Je Huay's coffee shop at Pak Nam Chumphon called. Someone's collecting protection again, on receipts with exactly the same header as the White Bear bar","chaba_bro"),
+    epC("south","angry","…The bar is closed, but the bear isn't dead"),
+    epNpc("Chaba's brother","Word is Boris is out and strutting around the Phuket pier again. His men have spread out to collect at piers in other provinces instead","chaba_bro_sad"),
+    epN("An old-style coffee shop at the river mouth. Marble tables, coffee boiling on a charcoal stove. Two foreigners eat roti without paying"),
+    epNpc("Je Huay","I've run this shop forty years and never paid protection to anyone… but this month his men already smashed one of my windows")],
+   win:(G,T)=>[epN("The two foreigners run out of the shop, leaving the receipt book on the marble table"),
+    epNpc("Je Huay","These receipts… the signature at the bottom isn't Boris. It's someone called Dima"),
+    epC("south","sad","Dima… Boris's right hand. Still in the South"),
+    epNpc("Je Huay","Wherever your camp opens, I'll run the money. I'm good at collecting, nobody cheats me"),
+    epN("First clue: protection receipts. White Bear is still collecting all over the South")],
+   lose:()=>[epN("The camp pulls back for now. Je Huay closes the shop earlier than usual")]},
+  {id:"s2",dest:"surat",name:"Mali's mum's house in Chaiya",bg:"mali_home",ring:"bg_ring_surat.webp",clue:"The smuggling boat schedule",
+   foes:[{qk:"ep_s2",t:"This house is in the way of the road to Don Sak pier. It has to go"},{qk:"ep_s1",t:"The old woman won't sign. Then we'll talk to the boxing camp instead"}],
+   between:["Mali's mum stands in front of the house holding a broom. She won't move an inch"],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epN("A small wooden house in Chaiya. A hammock sways under it, potted orchids hang along the porch. Two black pickups are parked across the front"),
+    epNpc("Mali's mom","People come every day to buy the house, dear. They say it's for a road to the pier… I won't sell. Mali's father built this house","mali_mom"),
+    epHas(G,T,"mali")?{n:"mali",l:"casual",f:"angry",t:"Anyone who messes with Mum's house, Mali won't allow it!"}:epN("Mali calls from the camp, her voice shaking: \"Please look after Mum for me\""),
+    epHas(G,T,"mali")?{n:"chaba",l:"casual",f:"sad",t:"…Mali. Chaiya. We haven't come back together in a long time",with:"mali"}:epC("south","sad","…Chaiya. I haven't been back in a long time")],
+   win:(G,T)=>[epN("The two black pickups back away toward the pier. A driver drops a sheet of paper: a schedule of boats in and out of Don Sak at 2 a.m."),
+    epNpc("Mali's mom","Thank you, dear… thank you, all of you","mali_mom_tear"),
+    epHas(G,T,"mali")?{n:"mali",l:"casual",f:"happy",t:"Chaba… sleep at Mali's house tonight, like when we were kids",with:"chaba"}:null,
+    epHas(G,T,"mali")?{n:"chaba",l:"casual",f:"flustered",t:"…Mm.",with:"mali"}:null,
+    epN("Second clue: the smuggling boat schedule. White Bear moves cargo through Don Sak pier every night")],
+   lose:()=>[epN("The camp pulls back for now. Mali's mum sits up all night guarding the house")]},
+  {id:"s3",dest:"surat",after:"s2",name:"Dima's payback at Don Sak",bg:"pier_south",ring:"bg_pier_south.webp",
+   foes:[{qk:"ep_s2",t:"The boss says the girls' camp likes to meddle. Time to teach it a lesson"},{qk:"ep_s3",t:"In Phuket I lost because I wasn't ready. Tonight I came ready"}],
+   between:["The last ferry turns its lights on the ring on the pier. Passengers crowd the whole deck to watch"],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epN("Don Sak pier at 2 a.m., exactly as the schedule said. A black speedboat is unloading wooden crates onto a truck"),
+    epN("A tall, short-haired man steps out from behind the crates. Chaba knows him at once: Dima, Boris's right hand"),
+    epC("south","angry","…That speedboat. I know the sound of its engine")],
+   go:"Block the truck and fight on the pier",
+   win:(G,T)=>[epN("Dima sits against a crate and raises his hands. A marine police siren comes in to the pier right then"),
+    epN("Dima says in a mix of Thai and English that Boris has moved everything to Phuket, waiting for a storm night when no police boat dares go out"),
+    epC("south","sad","…A stormy night")],
+   lose:()=>[epN("The black speedboat disappears into the dark. The camp will have to come back next trip")]},
+  {id:"s4",dest:"nakhonsi",name:"Shadow puppets in Pak Phanang",bg:"nangtalung",ring:"bg_ring_nakhonsi.webp",clue:"A witness",
+   ally:{role:"coach",nm:"Tai Mad, a boat skipper in Pak Phanang",sk:4,tr:"hot"},
+   foes:[{qk:"ep_s1",t:"These boats owe White Bear. We can take every one"},{qk:"ep_s2",t:"Shadow puppets can say anything they like. At sea, they can't"}],
+   between:["The puppeteer voices the clowns mocking the gang men on the screen. The whole square laughs"],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epN("A fishing village in Pak Phanang. A dozen longtail boats are chained to posts. The fishermen sit silently under a tree; no one dares speak"),
+    epNpc("Chaba's father","The villagers are scared. No one will say anything… but there's a shadow puppet show at the temple tonight. The whole village will come","chaba_dad"),
+    epGirl(G,T,{rin:"If people don't dare say it straight, let the shadow puppets say it for them",mali:"Mali used to watch shadow puppets with Mum at every temple fair. Whatever the clowns say, no one gets angry",any:"Let the shadow puppets tell the gang's story to the whole village. Then people will dare to speak"}),
+    epN("That night the shadow puppeteer agrees to perform a new story, \"The White Bear Steals the Boats\". The clowns Ai Teng and Nu Nui mock the bear on the screen, and the gang men watching up front turn red")],
+   win:(G,T)=>[epN("The gang's men run out of the temple grounds. The fishermen get up and unchain their boats one by one"),
+    epNpc("Tai Mad","I'll talk now… the night the gang seized the boats, I heard them. They said the next place is \"the boatyard at Rawai\", Chaba's family's"),
+    epC("south","angry","…Dad's yard"),
+    epNpc("Tai Mad","If your camp has fighters who want to train like sea people, tell me. I'll have them running on a rocking boat all day"),
+    epN("Third clue: a witness. White Bear plans to seize Chaba's family boatyard")],
+   lose:()=>[epN("The camp pulls back for now. The longtail boats are still chained to the posts")]},
+  {id:"s5",dest:"songkhla",name:"The family restaurants in Ranot",bg:"sea",ring:"bg_ring_songkhla.webp",clue:"The storm-night shipment",
+   ally:{role:"teacher",nm:"Teacher Amy, an English teacher in Songkhla",sk:4,tr:"eng"},
+   foes:[{qk:"ep_s2",t:"These restaurants banded together because of your camp. They'll regret it"},{qk:"ep_s3",t:"Dima got caught. I'm here instead, and I won't lose like him"}],
+   between:["The owners of a dozen-plus restaurants stand in a row in front of their shops. Not one will close"],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epN("Chaba's family's southern restaurant chain in Ranot. A dozen-plus restaurants all put up the same sign: \"We don't pay protection here\""),
+    epN("An English teacher named Amy translates one line from the gang's voice recording the restaurant kept: \"The night the storm hits Rawai, the boss lands the cargo at the yard\""),
+    epC("south","sad","…A storm"),
+    epN("Chaba watches the western sky longer than usual. Clouds are building over the sea")],
+   win:(G,T)=>[epN("The gang's men drive off. All dozen-plus restaurants switch their lights on together and hand out southern curry noodles to everyone watching"),
+    epNpc("Teacher Amy","If the camp opens classes for foreigners in Phuket, I can help translate. Foreigners love Muay Thai"),
+    epNpc("Chaba's brother","The weather office has announced it. A storm hits Rawai within two weeks… Chaba, you don't have to go to sea","chaba_bro_sad"),
+    epC("south","sad","…If I don't go out, Dad's yard won't be left"),
+    epN("Fourth clue: the storm-night shipment. Boris will seize Chaba's family boatyard the night the storm hits Rawai")],
+   lose:()=>[epN("The camp pulls back for now. Every restaurant in the chain still has its sign up")]}],
+ fin:{bg:"pier_south",ring:"bg_pier_south.webp",
+  foes:[{qk:"ep_s2",t:"The boss says however bad the storm gets, the cargo lands tonight"},{qk:"ep_s3",t:"I broke out of jail for tonight. I won't lose again"},{qk:"ep_s4",t:"A girl who can sail through a storm… I respect that. But this pier is mine now"}],
+  between:["The rain is so heavy you can't see the end of the pier. Every fisherman's torch is pointed at the ring","Boris throws his long coat into the sea and steps into the ring himself"],
+  intro:G=>[epN("The storm hits Rawai as forecast. The wind bends the coconut palms down to the sand. Every fishing boat is chained to the pier; none dares go out"),
+   epNpc("Chaba's brother","Boris's speedboat will come in through the reef at midnight. If someone lures it around to the deep channel, it can't reach the yard","chaba_bro"),
+   epC("south","sad","…I'll take the sailboat out"),
+   epNpc("Chaba's brother","Chaba…","chaba_bro_sad"),
+   epC("south","angry","You hold the radio and guide me from shore. Like when you first taught me to sail"),
+   epN("Chaba raises the sail of a small boat into the storm. Her brother's voice comes over the radio every ten seconds: \"Left… hold it… a little more.\" Boris's speedboat chases the sailboat's stern light out toward the deep channel"),
+   epN("On the pier, Boris's men waiting on shore turn to find the Sirichai camp blocking the way into the boatyard")],
+  /* the special round: Chaba sails into the storm (RG_SAIL storm mode) while the camp holds the pier */
+  pre:(G,go)=>{if(typeof RG_SAIL==="undefined"){go();return;}
+   playScene([epN("Before the pier ring opens, every eye is on the stern light of a small sailboat out in the storm...")],()=>RG_SAIL.open(won=>{const S=epS(G,"south");S.storm=won?1:0;if(typeof rgMeet==="function")rgMeet(G,"chaba",won?3:1);save();
+     playScene([epN(won?"Boris's speedboat chases the light out to the deep channel and runs aground on the rocks. Only three of his men are left on shore.":"Boris's speedboat swerves back to shore. Boris jumps onto the pier himself. Chaba is still out in the storm.")],go,{bg:"pier_south",look:"casual"});},{storm:1}),{bg:"sea",look:"casual"});},
+  win:G=>[epN("Boris sits down on the pier in the rain, laughs low, and holds out his wrists to the marine police who have just arrived"),
+   epN("Far out at sea, the stern light of the little sailboat is still afloat, slowly heading back to shore"),
+   epNpc("Chaba's brother","You're back… you came back from the storm","chaba_bro"),
+   epC("south","flustered","…Mm. I'm back"),
+   epN("The following week, the arrest of the whole White Bear gang makes the front page across the South. Every restaurant in the family chain gives customers a full day's discount")],
+  lose:G=>[epN("The storm is too strong. The whole camp has to retreat to shore. Boris hasn't landed his cargo. The next storm comes in two weeks")]},
+ invite:G=>[epN("The morning after the storm, the Rawai sky is so clear you can see the far islands. The fishermen clear broken branches off the pier together"),
+  epN("Chaba's brother rises from his wheelchair, takes hold of the pier rail and walks step by step to the very end, with no one holding him up"),
+  epNpc("Chaba's brother","Made it… the end of the pier. I told you next year I'd run","chaba_bro_stand"),
+  epNpc("Chaba's father","The Rawai fishermen met. The old pier next to the yard isn't used by anyone. They want the boxing camp there: \"This place is safe now because of the camp\"","chaba_dad_soft"),
+  epC("south","happy","…A Sirichai camp by the sea. I want to see it"),
+  epN("The next stormy night, Chaba slept"),
+  epN("Sirichai camp can now open a Southern branch · see the land in Camp ▸ Branches · the Rawai fishermen's pier comes at a special price")]};
+
+/* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
+/* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
+   Naka only sponsors Alicia, through her personal manager Krit, who turns out to be selling her schedule. */
+EPIC.central={title:"The princess who chooses",cid:"alicia",land:0,inviteBg:"sunflower_stage",
+ eps:[
+  {id:"c1",dest:"lopburi",name:"The fake clip in Lopburi",bg:"lopburi_monkeys",ring:"bg_ring_lopburi.webp",clue:"The original clip files",
+   ally:{role:"mgr",nm:"Oat, freelance photographer",sk:4,tr:"social"},
+   foes:[{qk:"ep_c1",t:"This clip has a million views. How are you going to delete that?"},{qk:"ep_c2",t:"The princess has to lose. People love watching the princess lose"}],
+   between:["A troop of monkeys leaps down, grabs a tripod and runs off along the Prang's wall. The other cameraman can't catch them"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epC("central","sad","Have you seen that clip yet?… \"Alicia knocked out in round one.\" It's been shared a million times. I never fought that fight"),
+    epNpc("Mabelle","The account that posted the clip is new, but it uses exactly the same hashtags as the banned sasaeng group","mabelle"),
+    epN("A small film crew is set up by Phra Prang Sam Yot. A blonde actress dressed like Alicia is faking falls over and over for the camera"),
+    epN("A freelance photographer shooting monkeys nearby, Oat, says this crew shoots clips like this every week and sends the files to someone by phone")],
+   win:(G,T)=>[epN("A monkey runs up with the crew's hard drive, drops it in front of Alicia and leaps away. Everyone laughs till they cry"),
+    epNpc("Oat","The original files, all of them, with timestamps and locations… you can take them to the police or post them. I'll cut the clip for you"),
+    epC("central","happy","The Lopburi monkeys can help me too?… I love this town"),
+    epNpc("Oat","If the camp opens a branch around here, I'll run the page for you. I'll make your fighters look ten times better than these fake clips"),
+    epN("First clue: the original clip files. The sasaeng are back on new accounts")],
+   lose:()=>[epN("The camp pulls back for now. The film crew keeps shooting fake clips by the Prang")]},
+  {id:"c2",dest:"suphan",name:"Mabelle's bike brakes",bg:"river_bike",ring:"bg_ring_suphan.webp",clue:"The sasaeng go after her friends",
+   ally:{role:"teacher",nm:"Mabelle (Sportygal)",sk:5,tr:"fun"},
+   foes:[{qk:"ep_c2",t:"The princess's friends get it too. Anyone close to the princess gets it"},{qk:"ep_c3",t:"The boss says next time it won't just be brake cables"}],
+   between:["Mabelle stands up with her knee still bandaged and cheers for the Sirichai camp louder than anyone"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epN("The cycling race at U Thong. Ten minutes before the start, Mabelle crashes on a practice descent. Neither brake works"),
+    epNpc("Mabelle","…The brake cables were cut, not snapped. Clear cutter marks","mabelle"),
+    epC("central","angry","They hurt my friend… because my friend is close to me"),
+    epN("Behind the bike tent, a group with pink light sticks is taking photos of Mabelle bandaging her knee, laughing")],
+   win:(G,T)=>[epN("The sasaeng run off toward the car park, leaving a small cutter on the ground behind the tent"),
+    epNpc("Mabelle","I can't race this year… but next year I'll be back, and I won't be scared","mabelle_excited"),
+    epNpc("Mabelle","If your camp opens a fitness class anywhere, I want to teach. I'm a fun teacher, ask Alicia","mabelle"),
+    epC("central","sad","Every one of Sportygal has to be safe… not just me"),
+    epN("Second clue: the sasaeng have started going after Alicia's friends")],
+   lose:()=>[epN("The camp pulls back for now. Mabelle sits alone looking at her bike with the broken brakes")]},
+  {id:"c3",dest:"phetchaburi",name:"The event at Cha-am",bg:"sea_day",ring:"bg_ring_phetchaburi.webp",clue:"A leak from someone close",
+   foes:[{qk:"ep_c2",t:"We know everywhere the princess goes. Every minute. Every room"},{qk:"ep_c3",t:"The boss gets her schedule before your camp manager does"}],
+   between:["Alicia takes the mic from the host and asks everyone at the event to put their phones away"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epN("A swimwear brand event on the beach at Cha-am. Alicia changes dressing rooms three times, but the sasaeng are waiting outside each new room before even the crew knows"),
+    epNpc("Mr. Krit, personal manager","That's good, Alicia. A lot of followers means you're famous. The sponsor loves it","krit"),
+    epC("central","sad","I only found out about this dressing room an hour ago… how did they know?"),
+    epGirl(G,T,{rin:"The information leaks faster than any outsider could know it. Whoever leaks it is on the team",ploy:"Watch out for anyone who says \"that's good, isn't it\"",any:"The leak is definitely from the inside"})],
+   win:(G,T)=>[epN("The sasaeng scatter along the beach. A phone lies on the sand, screen still open on the group chat"),
+    epN("The chat holds Alicia's whole week, sent by an account named \"K.\" every Monday morning"),
+    epC("central","sad","…K."),
+    epN("Third clue: the leak comes from someone close. An account named K. sends her schedule to the sasaeng every week")],
+   lose:()=>[epN("The camp pulls back for now. The sasaeng are still waiting outside the new dressing room")]},
+  {id:"c4",dest:"phetchaburi",after:"c3",name:"The sasaeng leader in person",bg:"night_central",ring:"bg_ring_phetchaburi.webp",
+   foes:[{qk:"ep_c3",t:"The boss is coming down himself. Get ready"},{qk:"ep_c4",t:"I love you more than anyone in the world. So you're mine"}],
+   between:["The sasaeng leader pulls off his cloth mask and smiles at his own phone camera before stepping into the ring"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epN("Second night in Phetchaburi. Alicia's phone gets a message from a new account: \"Come down to the hotel car park. If you don't, your next friend gets hurt worse\""),
+    epC("central","angry","I'll go down myself… but not alone"),
+    epN("Light sticks form a circle in the car park. In the middle stands a former amateur boxer, the fan-club leader who was banned")],
+   go:"Go down together, the whole camp",
+   win:(G,T)=>[epN("The sasaeng leader sits on the ground, still smiling. \"Doesn't matter. I have ten more accounts, and I have someone on your team\""),
+    epN("He disappears in a van before the hotel guards arrive"),
+    epC("central","sad","Someone on my team… I don't want to believe it")],
+   lose:()=>[epN("The sasaeng leader laughs and walks back to his van. There's still something to settle on the next trip")]},
+  {id:"c5",dest:"chanthaburi",after:"c4",name:"Minnie's basketball team",bg:"sportsday",ring:"bg_region_east.webp",clue:"Proof Mr. Krit sold the schedule",
+   ally:{role:"coach",nm:"Minnie (Sportygal)",sk:5,tr:"kind"},
+   foes:[{qk:"ep_c2",t:"These kids are Minnie's team. Minnie is the princess's friend. So they get it too"},{qk:"ep_c3",t:"We've already posted these kids' addresses. Want them taken down? Come up here"}],
+   between:["The kids from Minnie's basketball team cling to the fence and chant for the Sirichai camp in one rhythm"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epN("A school basketball court in Tha Mai, Chanthaburi. Minnie sits hugging her knees by the court. Every kid on the team she coaches has had their home address posted in the fan group"),
+    epNpc("Minnie","I'm going to quit coaching… if I'm not around, the kids won't be targeted","minnie"),
+    epC("central","sad","Minnie… don't quit because of him"),
+    epN("By the court, a group with pink light sticks is filming the kids. One of them holds a tablet open on the group chat")],
+   win:(G,T)=>[epN("The tablet lies by the court. In the chat is a voice message from the account K. Everyone knows the voice at once"),
+    epNpc("Mr. Krit, personal manager","\"Next week's schedule is sent. This month's views had better beat last month's. Fifty-fifty, same as always\"","krit"),
+    epC("central","sad","…Mr. Krit sold my schedule. For views"),
+    epNpc("Minnie","I'm not quitting coaching… and if your camp opens somewhere, I'll come and help teach. Kids need somewhere safe","minnie_smirk"),
+    epN("Fourth clue: proof that Mr. Krit sold Alicia's schedule to the sasaeng")],
+   lose:()=>[epN("The camp pulls back for now. Minnie is still sitting hugging her knees by the court")]}],
+ fin:{bg:"ayutthaya",ring:"bg_sunflower_stage.webp",
+  foes:[{qk:"ep_c2",t:"Sportygal's big live tonight is going to be our live"},{qk:"ep_c3",t:"Two hundred thousand watching. Everyone's waiting to see the princess lose"},{qk:"ep_c4",t:"If I win, you quit fighting and belong to me alone"}],
+  between:["The live comments scroll too fast to read. Real fans start typing the Sirichai name together","Mabelle and Minnie stand hand in hand beside the stage. Nobody backs off"],
+  intro:G=>[epN("Sportygal holds a big live in the square at the heart of Ayutthaya island. Thousands in front of the stage, hundreds of thousands online"),
+   epN("Mid-stream, the sasaeng leader's new account comments a challenge: \"Come down and fight on the live. If you don't dare, your next friend gets hurt.\" Then he really does push through the crowd to the front of the stage with his people"),
+   epNpc("Mr. Krit, personal manager","Alicia, don't go down there! The sponsor…","krit"),
+   epC("central","angry","Mr. Krit… about my schedule. I know everything"),
+   epNpc("Mr. Krit, personal manager","…","krit_panic"),
+   epC("central","happy","Sirichai camp, come up with me. Tonight every fight is a real fight")],
+  win:G=>[epN("The sasaeng leader sits down in the middle of the ring, every light on him. The live passes five hundred thousand viewers"),
+   epC("central","happy","Everyone watching… I fight because I love it, not because someone is watching"),
+   epC("central","happy","If you really love me, don't follow me. You don't need to know which room I sleep in… just come and watch me fight in the ring. That's enough"),
+   epN("Real fans report every sasaeng account within one night. The cyber police take the case of the leaked addresses of Minnie's team"),
+   epN("Live on air, Alicia drops the Naka Energy Drink sponsorship and fires Mr. Krit. From now on Sportygal manages itself"),
+   epNpc("Khun Krerk","Your little camp has cost me another sponsor… See you on the international stage","krerk"),
+   epN("Mr. Krerk smiles and walks out of the square without a word")],
+  lose:G=>[epN("The Sirichai camp lost on the live stream. The sasaeng leader laughed and vanished into the crowd. Alicia announces a new live in two weeks")]},
+ invite:G=>[epN("Alicia, Mabelle and Minnie arrive at the Sirichai camp with three boxes of doughnuts and one pink folder"),
+  epNpc("Mabelle","Sportygal talked it over. We want a place where no camera gets to boss us around","mabelle_excited"),
+  epNpc("Minnie","A place where kids can learn without being afraid someone will post their address","minnie_smirk"),
+  epC("central","flustered","A Sirichai branch in the Central Plains… I'd like it in Lopburi town. Near the Prang, near the monkeys who saved me"),
+  epNpc("Alicia's mother","Our family has an empty plot in Lopburi town. Take it at whatever price you can manage, darling","alicia_mom_soft"),
+  epN("Sirichai camp can now open a Central branch · see the land in Camp ▸ Branches · the plot in Lopburi town comes at a special price")]};
+
 

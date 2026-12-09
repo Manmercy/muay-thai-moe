@@ -1898,7 +1898,7 @@ const RG_MAS={st:null,N:6,
   close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);S.done&&S.done(S.res?S.res.q:null);}}};
 /* v1.91.128 (Man): Tabtim's minigame — light her father's bang fai. Lock the angle while the rocket sways, then the fuse power while it pulses;
    three rockets, the best one counts against Petch's mark from last year. */
-const RG_RKT={st:null,MARK:240,
+const RG_RKT={st:null,MARK:240,mk(){return this.st&&this.st.mark||this.MARK;},
   css(){if(document.getElementById("rgrkt-css"))return;const s=document.createElement("style");s.id="rgrkt-css";s.textContent=`
 #rgrkt{background:linear-gradient(rgba(10,6,22,.6),rgba(10,6,22,.85)),url(a/bg_night_isan.webp) center/cover}#rgrkt .mbox{gap:8px}
 #rgrkt .rsky{position:relative;width:100%;height:46vh;max-height:380px;overflow:hidden;border:3px solid #6b4a32;background:linear-gradient(#141030,#3b2c63 70%,#6b4a32 70%,#4a3322)}
@@ -1913,11 +1913,11 @@ const RG_RKT={st:null,MARK:240,
 #rgrkt .rmark{position:absolute;left:0;right:0;border-top:2px dashed #9bd36a;font-size:12px;color:#9bd36a;text-align:right;padding-right:4px}
 #rgrkt .rhud{display:flex;justify-content:space-between}#rgrkt .rbig{width:100%;padding:14px;font-size:18px}`;document.head.appendChild(s);},
   el(){return document.getElementById("rgrkt");},
-  open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgrkt";el.className="mgame";document.body.appendChild(el);}
-    this.st={n:0,best:0,shots:[],done,phase:"intro"};this.draw();
+  open(done,opt){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgrkt";el.className="mgame";document.body.appendChild(el);}
+    this.st={n:0,best:0,shots:[],done,phase:"intro",title:opt&&opt.title,who:opt&&opt.who,mark:opt&&opt.mark};this.draw();
     el.onclick=e=>{const b=e.target.closest("[data-rk]");if(!b)return;const a=b.dataset.rk;if(a==="go")this.aim();else if(a==="lock")this.lock();else if(a==="next")this.next();else if(a==="end")this.close();};},
-  frame(inner){return `<div class="mbox px"><h2>จุดบั้งไฟของพ่อ</h2><div class="rhud"><span>ลูกที่ <b>${Math.min(3,this.st.n+1)}</b>/3</span><span>สูงสุด <b>${this.st.best}</b> ม.</span><span>พี่เพชร ${this.MARK} ม.</span></div>${inner}</div>`;},
-  sky(extra){const h=this.MARK/340*100;return `<div class="rsky" id="rksky"><div class="rmark" style="bottom:${(8+h*.86).toFixed(1)}%">พี่เพชร ${this.MARK} ม.</div>${extra||""}</div>`;},
+  frame(inner){return `<div class="mbox px"><h2>${this.st.title||"จุดบั้งไฟของพ่อ"}</h2><div class="rhud"><span>ลูกที่ <b>${Math.min(3,this.st.n+1)}</b>/3</span><span>สูงสุด <b>${this.st.best}</b> ม.</span><span>${this.st.who||"พี่เพชร"} ${this.mk()} ม.</span></div>${inner}</div>`;},
+  sky(extra){const h=this.mk()/340*100;return `<div class="rsky" id="rksky"><div class="rmark" style="bottom:${(8+h*.86).toFixed(1)}%">${this.st.who||"พี่เพชร"} ${this.mk()} ม.</div>${extra||""}</div>`;},
   draw(){const S=this.st,el=this.el();if(!S||!el)return;
     if(S.phase==="intro"){el.innerHTML=this.frame(`<div class="mhead" style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("tabtim","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>ตอนบั้งไฟส่าย แตะตอนมันตั้งตรงที่สุดเด้อ แล้วแตะอีกทีตอนแรงดินปืนอยู่ในกรอบสีทอง!</span></div>${this.sky(`<div class="rgauge"></div><div class="rpad"><i></i></div>`)}<button class="btn primary rbig" data-rk="go">เริ่ม ▸</button>`);return;}
     if(S.phase==="aim"||S.phase==="pow"){el.innerHTML=this.frame(`${this.sky(`<div class="rgauge"></div><div class="rpad" id="rkpad"><i></i></div>`)}
@@ -1925,15 +1925,15 @@ const RG_RKT={st:null,MARK:240,
     if(S.phase==="fly"){const sh=S.shots[S.shots.length-1];el.innerHTML=this.frame(`${this.sky(`<div class="rfly" id="rkfly" style="transform:rotate(${sh.ang.toFixed(1)}deg)"></div>`)}
       <p class="center"><b>${sh.boom?"ดินปืนแน่นเกินไป บั้งไฟแตกกลางทาง!":`${sh.h} เมตร`}</b> · ${esc(sh.line)}</p><button class="btn primary rbig" data-rk="next">${S.n>=3?"ดูผล ▸":"ลูกต่อไป ▸"}</button>`);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=document.getElementById("rkfly");if(f){const up=sh.boom?35:Math.min(96,sh.h/340*86);const dx=Math.tan(sh.ang*Math.PI/180)*up*3;f.style.transform=`translate(${dx.toFixed(0)}px,-${(up*3.4).toFixed(0)}px) rotate(${sh.ang.toFixed(1)}deg)`;}}));return;}
-    if(S.phase==="end"){const ok=S.best>=this.MARK;el.innerHTML=this.frame(`<h3 class="center">${ok?"สูงกว่าของพี่เพชร!":"ยังไม่ถึงของพี่เพชร"}</h3><p class="center">${S.shots.map((s,i)=>`ลูก ${i+1}: ${s.boom?"แตก":s.h+" ม."}`).join(" · ")}</p><button class="btn primary rbig" data-rk="end">กลับไปที่งานวัด ▸</button>`);}},
+    if(S.phase==="end"){const ok=S.best>=this.mk();el.innerHTML=this.frame(`<h3 class="center">${ok?(this.st.who?"ถึงเป้าแล้ว!":"สูงกว่าของพี่เพชร!"):(this.st.who?"ยังไม่ถึงเป้า":"ยังไม่ถึงของพี่เพชร")}</h3><p class="center">${S.shots.map((s,i)=>`ลูก ${i+1}: ${s.boom?"แตก":s.h+" ม."}`).join(" · ")}</p><button class="btn primary rbig" data-rk="end">กลับไปที่งานวัด ▸</button>`);}},
   aim(){const S=this.st;S.phase="aim";this.draw();const t0=performance.now(),sp=1.6+S.n*.35;
     const tk=()=>{if(this.st!==S||S.phase!=="aim")return;S.ang=Math.sin((performance.now()-t0)/1000*sp*Math.PI)*38;const p=document.getElementById("rkpad");if(p)p.style.transform=`rotate(${S.ang.toFixed(1)}deg)`;requestAnimationFrame(tk);};tk();},
   lock(){const S=this.st;if(S.phase==="aim"){S.lockAng=S.ang;S.phase="pow";const pad=document.getElementById("rkpad");const btn=document.querySelector("#rgrkt [data-rk=lock]");if(btn)btn.textContent="จุดชนวน!";
       const t0=performance.now(),sp=1.1+S.n*.25;const tk=()=>{if(this.st!==S||S.phase!=="pow")return;S.pow=(1-Math.cos((performance.now()-t0)/1000*sp*Math.PI))/2*100;const b=document.getElementById("rkpow");if(b)b.style.width=S.pow.toFixed(1)+"%";requestAnimationFrame(tk);};tk();return;}
     if(S.phase==="pow"){const a=Math.abs(S.lockAng),p=S.pow,boom=p>95;const pf=p<78?p/78*.8:p<=92?1:1-(p-92)/20;
       const h=boom?0:Math.round(330*Math.cos(a*Math.PI/180)**6*pf);
-      const line=boom?"ลมพัดควันดำไปทั้งลาน คนดูหัวเราะลั่น":h>=this.MARK?"คนทั้งงานวัดเงยหน้าตามจนคอตั้งบ่า":h>=180?"ขึ้นสวย แต่ยังไม่สุดฟ้า":a>20?"เอียงไปทางทุ่งนา ชาวบ้านวิ่งหลบกันวุ่น":"ขึ้นได้นิดเดียวก็หมดแรง";
-      S.shots.push({ang:S.lockAng,pow:p,h,boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="fly";AU.sfx&&AU.sfx(boom?"miss":h>=this.MARK?"level":"ui");this.draw();}},
+      const line=boom?"ลมพัดควันดำไปทั้งลาน คนดูหัวเราะลั่น":h>=this.mk()?"คนทั้งงานวัดเงยหน้าตามจนคอตั้งบ่า":h>=180?"ขึ้นสวย แต่ยังไม่สุดฟ้า":a>20?"เอียงไปทางทุ่งนา ชาวบ้านวิ่งหลบกันวุ่น":"ขึ้นได้นิดเดียวก็หมดแรง";
+      S.shots.push({ang:S.lockAng,pow:p,h,boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="fly";AU.sfx&&AU.sfx(boom?"miss":h>=this.mk()?"level":"ui");this.draw();}},
   next(){const S=this.st;if(S.n>=3){S.phase="end";this.draw();return;}this.aim();},
   close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S&&S.done)S.done(S.best);}};
 if(typeof QK!=="undefined")Object.assign(QK,{
@@ -1987,37 +1987,37 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"ไฟต�
    "พี่ผู้จัดการ\n\nพี่เพชรส่งคลิปบั้งไฟลงกลุ่มไลน์ครอบครัว น้อง ๆ กดหัวใจกันรัว ๆ เลยเด้อ\n\nแล้วพ่อโทรมาหาทับทิมเป็นครั้งแรกในรอบสองปี ถามคำเดียวว่า \"คนที่ยืนเล็งบั้งไฟกับเจ้าเป็นไผ\"\n\nทับทิมบอกว่าผู้จัดการค่ายศิริชัย พ่อเงียบไปนานมาก แล้วบอกว่า \"ฝากขอบใจเขาด้วย\"\n\nส่วนพี่นิลยังไม่ตอบข้อความทับทิมเลย ไว้ทับทิมจะลองใหม่เด้อ\n\nทับทิม"})};
 /* v1.91.129 (Man): Chaba's minigame — lead the gang's speedboat into the reef. Steer left/right through the rocks;
    tap "กางใบ" while a gust passes to pull away. Keep the gap above zero for 30 seconds. */
-const RG_SAIL={st:null,T:30,
+const RG_SAIL={st:null,T:30,tt(){return this.st&&this.st.storm?36:this.T;},
   css(){if(document.getElementById("rgsail-css"))return;const s=document.createElement("style");s.id="rgsail-css";s.textContent=`
 #rgsail{background:linear-gradient(rgba(10,6,22,.6),rgba(10,6,22,.85)),url(a/bg_night_south.webp) center/cover}#rgsail .mbox{gap:8px}
 #rgsail canvas{width:100%;max-height:52vh;aspect-ratio:3/4;display:block;margin:0 auto;border:3px solid #2f5f7a;image-rendering:pixelated;background:#0d3550}
 #rgsail .shud{display:flex;justify-content:space-between;align-items:center;gap:8px}#rgsail .sgap{flex:1;height:14px;background:#2a1d18;border:2px solid #6b4a32;position:relative}#rgsail .sgap b{position:absolute;left:0;top:0;bottom:0;background:#4ec3e0}
 #rgsail .sbtn{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px}#rgsail .sbtn button{padding:14px 4px;font-size:16px}#rgsail .sbtn .gust{background:#e8b23a;color:#1a1208}`;document.head.appendChild(s);},
   el(){return document.getElementById("rgsail");},
-  open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsail";el.className="mgame";document.body.appendChild(el);}
-    this.st={phase:"intro",done};this.draw();
+  open(done,opt){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsail";el.className="mgame";document.body.appendChild(el);}
+    this.st={phase:"intro",done,storm:!!(opt&&opt.storm)};el.classList.toggle("storm",!!(opt&&opt.storm));this.draw();
     el.onclick=e=>{const b=e.target.closest("[data-sl]");if(!b)return;const a=b.dataset.sl;if(a==="go")this.start();else if(a==="end")this.close();else if(a==="sail")this.sail();};
     if(!this.keyH){this.keyH=e=>{const S=this.st;if(!S||S.phase!=="play")return;const k=e.key.toLowerCase();if(k==="arrowleft"||k==="a")S.dir=-1;else if(k==="arrowright"||k==="d")S.dir=1;else if(k===" "){e.preventDefault();this.sail();}};
       this.keyU=e=>{const S=this.st;if(S&&(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="a"||e.key==="d"))S.dir=0;};document.addEventListener("keydown",this.keyH);document.addEventListener("keyup",this.keyU);}},
   draw(){const S=this.st,el=this.el();if(!S||!el)return;
-    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>เรือใบล่อเรือแก๊ง</h2><div style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("chaba","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>…กดซ้ายขวาหลบหิน ลมมาเมื่อไหร่ กด กางใบ ตะ เรือเราเบา เข้าแนวหินได้ เรือมันหนัก เข้าม่ายได้</span></div>
-      <p class="center meta">ประคองระยะห่างให้รอดครบ ${this.T} วินาที</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="go">ออกเรือ ▸</button></div></div>`;return;}
-    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="shud"><span>ระยะห่าง</span><div class="sgap"><b id="slgap"></b></div><span><b id="slt">${this.T}</b> วิ</span></div>
+    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>${S.storm?"ฝ่าพายุราไวย์":"เรือใบล่อเรือแก๊ง"}</h2><div style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("chaba","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>${S.storm?"…ฝนตกหนัก หินโผล่ถี่กว่าเดิม พี่จะบอกทางทางวิทยุ ล่อเรือเร็วออกไปทางร่องน้ำลึกให้ได้":"…กดซ้ายขวาหลบหิน ลมมาเมื่อไหร่ กด กางใบ ตะ เรือเราเบา เข้าแนวหินได้ เรือมันหนัก เข้าม่ายได้"}</span></div>
+      <p class="center meta">ประคองระยะห่างให้รอดครบ ${this.tt()} วินาที</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="go">ออกเรือ ▸</button></div></div>`;return;}
+    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="shud"><span>ระยะห่าง</span><div class="sgap"><b id="slgap"></b></div><span><b id="slt">${this.tt()}</b> วิ</span></div>
       <canvas id="slcv" width="240" height="320"></canvas><div class="sbtn"><button class="btn" id="slL">◀ ซ้าย</button><button class="btn gust" data-sl="sail">กางใบ</button><button class="btn" id="slR">ขวา ▶</button></div></div>`;
       const hold=(id,d)=>{const b=document.getElementById(id);const on=e=>{e.preventDefault();S.dir=d;},off=()=>{if(S.dir===d)S.dir=0;};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);};
       hold("slL",-1);hold("slR",1);return;}
-    if(S.phase==="end"){el.innerHTML=`<div class="mbox px"><h2>${S.win?"เรือแก๊งชนแนวหิน!":"เรือแก๊งตามทัน…"}</h2><p class="center">${S.win?"เรือเร็วของแก๊งพุ่งเข้าแนวหินจนใบพัดพัง ส่วนเรือใบของชบาลอยผ่านไปได้สบาย ๆ":"เรือแก๊งเข้ามาประชิดก่อนถึงแนวหิน แต่ไฟเรือตำรวจน้ำก็โผล่มาที่ขอบอ่าวพอดี"}</p>
+    if(S.phase==="end"){el.innerHTML=`<div class="mbox px"><h2>${S.win?(S.storm?"ล่อเรือเร็วออกไปได้แล้ว!":"เรือแก๊งชนแนวหิน!"):(S.storm?"พายุแรงเกินไป…":"เรือแก๊งตามทัน…")}</h2><p class="center">${S.win?"เรือเร็วของแก๊งพุ่งเข้าแนวหินจนใบพัดพัง ส่วนเรือใบของชบาลอยผ่านไปได้สบาย ๆ":"เรือแก๊งเข้ามาประชิดก่อนถึงแนวหิน แต่ไฟเรือตำรวจน้ำก็โผล่มาที่ขอบอ่าวพอดี"}</p>
       <p class="center meta">ชนหิน ${S.hits} ครั้ง · กางใบรับลม ${S.gusts} ครั้ง</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="end">ต่อไป ▸</button></div></div>`;}},
   start(){const S=this.st;Object.assign(S,{phase:"play",x:120,dir:0,gap:60,t0:performance.now(),last:performance.now(),rocks:[],gust:null,nextRock:0,nextGust:2.5,hits:0,gusts:0,boost:0,scroll:0});this.draw();
     const loop=now=>{if(this.st!==S||S.phase!=="play")return;const dt=Math.min(.05,(now-S.last)/1000);S.last=now;this.step(dt,(now-S.t0)/1000);this.paint();requestAnimationFrame(loop);};requestAnimationFrame(loop);},
   step(dt,t){const S=this.st,sp=110+t*3+(S.boost>0?60:0);S.scroll+=sp*dt;S.x=Math.max(22,Math.min(218,S.x+S.dir*150*dt));S.boost=Math.max(0,S.boost-dt);
-    if(t>=S.nextRock){S.rocks.push({x:20+Math.random()*200,y:-20,r:10+Math.random()*10});S.nextRock=t+Math.max(.32,.8-t*.015);}
+    if(t>=S.nextRock){S.rocks.push({x:20+Math.random()*200,y:-20,r:10+Math.random()*10});S.nextRock=t+Math.max(.32,.8-t*.015)*(S.storm?.78:1);}
     if(t>=S.nextGust&&!S.gust){S.gust={y:-30,used:false};S.nextGust=t+3+Math.random()*2;}
     for(const r of S.rocks){r.y+=sp*dt;if(!r.hit&&Math.abs(r.y-262)<r.r+10&&Math.abs(r.x-S.x)<r.r+9){r.hit=1;S.hits++;S.gap-=14;AU.sfx&&AU.sfx("miss");}}
     S.rocks=S.rocks.filter(r=>r.y<360);if(S.gust){S.gust.y+=sp*dt;if(S.gust.y>360)S.gust=null;}
     S.gap+=(S.boost>0?4:-1.2)*dt*3;S.gap=Math.min(100,S.gap);
-    const g=document.getElementById("slgap");if(g)g.style.width=Math.max(0,S.gap)+"%";const tt=document.getElementById("slt");if(tt)tt.textContent=Math.max(0,Math.ceil(this.T-t));
-    if(S.gap<=0||t>=this.T)this.finish(S.gap>0);},
+    const g=document.getElementById("slgap");if(g)g.style.width=Math.max(0,S.gap)+"%";const tt=document.getElementById("slt");if(tt)tt.textContent=Math.max(0,Math.ceil(this.tt()-t));
+    if(S.gap<=0||t>=this.tt())this.finish(S.gap>0);},
   sail(){const S=this.st;if(!S||S.phase!=="play"||!S.gust||S.gust.used)return;if(Math.abs(S.gust.y-262)<70){S.gust.used=true;S.boost=2.2;S.gusts++;S.gap=Math.min(100,S.gap+10);AU.sfx&&AU.sfx("level");}},
   paint(){const S=this.st,c=document.getElementById("slcv");if(!c)return;const x=c.getContext("2d");x.fillStyle="#0d3550";x.fillRect(0,0,240,320);
     x.fillStyle="#1d5778";for(let i=0;i<14;i++){const yy=((i*40+S.scroll*.9)%360)-20;x.fillRect((i*53)%220,yy,20,3);}
@@ -5160,4 +5160,816 @@ add2(c,{
   MB("…ยัยนี่ร้องไห้บนเวที ครั้งแรกเลยนะ"),
   A("flustered","I'm not crying. เหงื่อค่ะ …ก็ได้ ร้องนิดเดียว เพราะคนข้างเวทีร้องก่อน")]}});}
 }
+
+// ================= v1.92 (hidden with the regional chapter) สาขาย่อย — branch camps =================
+/* Man (9 Dec 2026): late-game money goes into small branch camps, one per region whose champion we beat.
+   The champion shows us around for the land; the branch then runs itself with hired NPCs and standing orders.
+   Rules: never blocks the week · few events · about a minute a month · everything leads back to the main girls.
+   Spec: claude/branch-camp-spec.md. Ships in region.js (lazy) with the rest of the chapter. */
+
+const BR_BG={north:"doisuthep",isan:"farm",central:"lopburi_monkeys",south:"phuket_beach"};
+const BR_IMG={north:"bg_doisuthep.webp",isan:"bg_farm.webp",central:"bg_lopburi_monkeys.webp",south:"bg_phuket_beach.webp"};
+/* three plots per region: c = land price · dem = how many want to learn · up = running costs · onl/fly/tour = how well online ads, flyers and courses for foreigners work there · cap = highest level per building */
+const BR_LOC={
+ north:[{n:"ในเมืองเชียงใหม่ ใกล้กาดหลวง",c:1200000,dem:1.5,up:1.4,onl:1.3,fly:.5,tour:1.2,cap:{class:5,ring:3,yard:1,dorm:2},tip:"ตรงนี้คนเดินผ่านทั้งวันเจ้า แต่ค่าเช่าแพงเน้อ ลานซ้อมก็แคบ"},
+  {n:"ริมถนนซูเปอร์ไฮเวย์ เชียงใหม่-ลำปาง",c:600000,dem:1,up:1,onl:1,fly:1,tour:.8,cap:{class:4,ring:3,yard:2,dorm:3},tip:"ติดถนนใหญ่ รถผ่านเห็นป้ายค่ายทุกวันเจ้า กลาง ๆ บ่แพงบ่ถูก"},
+  {n:"หมู่บ้านเชิงดอย แม่ริม",c:250000,dem:.6,up:.7,onl:.6,fly:1.3,tour:.9,cap:{class:3,ring:2,yard:3,dorm:4},tip:"อากาศดี ที่กว้าง วิ่งขึ้นดอยได้ทุกเช้าเจ้า แต่คนมาเรียนจะน้อยหน่อยเน้อ"}],
+ isan:[{n:"ในเมืองโคราช ใกล้อนุสาวรีย์ย่าโม",c:1100000,dem:1.5,up:1.4,onl:1.3,fly:.5,tour:.7,cap:{class:5,ring:3,yard:1,dorm:2},tip:"ใจกลางเมืองเลยเด้อ คนเยอะหลาย แต่ค่าที่แพงหลายเหมือนกัน"},
+  {n:"ริมถนนมิตรภาพ",c:550000,dem:1,up:1,onl:1,fly:1,tour:.6,cap:{class:4,ring:3,yard:2,dorm:3},tip:"รถวิ่งผ่านมื้อละพันคัน ป้ายค่ายเฮาเห็นชัดเด้อ"},
+  {n:"หมู่บ้านกลางทุ่งนา พิมาย",c:220000,dem:.6,up:.7,onl:.6,fly:1.3,tour:.8,cap:{class:3,ring:2,yard:3,dorm:4},tip:"เด็กบ้านนาแข็งแรงหลาย ซ้อมบ่เคยบ่น แต่คนมาเรียนสิน้อยหน่อยเด้อ"}],
+ central:[{n:"ในเมืองลพบุรี ใกล้พระปรางค์สามยอด",c:1000000,dem:1.4,up:1.4,onl:1.2,fly:.6,tour:1.3,cap:{class:5,ring:3,yard:1,dorm:2},tip:"นักท่องเที่ยวเยอะมากค่ะ ลิงก็เยอะมากเหมือนกัน อย่าวางนวมทิ้งไว้นะคะ"},
+  {n:"ริมถนนพหลโยธิน อยุธยา",c:650000,dem:1.1,up:1,onl:1,fly:1,tour:1,cap:{class:4,ring:3,yard:2,dorm:3},tip:"เดินทางสะดวกจากกรุงเทพฯ ค่ะ คนวัยทำงานแวะมาเรียนหลังเลิกงานได้"},
+  {n:"หมู่บ้านริมแม่น้ำ บางปะอิน",c:260000,dem:.6,up:.7,onl:.6,fly:1.3,tour:.8,cap:{class:3,ring:2,yard:3,dorm:4},tip:"เงียบสงบ ซ้อมได้เต็มที่ค่ะ แต่หน้าฝนน้ำอาจขึ้นถึงลานนะคะ"}],
+ south:[{n:"ในเมืองภูเก็ต ย่านเมืองเก่า",c:1400000,dem:1.5,up:1.5,onl:1.3,fly:.5,tour:1.7,cap:{class:5,ring:3,yard:1,dorm:2},tip:"ฝรั่งเดินผ่านทั้งวันแหละ ขายคอร์สต่างชาติได้สบาย แต่ค่าที่แพงจนหน้ามืด"},
+  {n:"ริมถนนเทพกระษัตรี",c:700000,dem:1,up:1,onl:1,fly:1,tour:1.2,cap:{class:4,ring:3,yard:2,dorm:3},tip:"อยู่ระหว่างสนามบินกับตัวเมือง ไปไหนก็ง่ายแหละ"},
+  {n:"หมู่บ้านชาวประมง ราไวย์",c:300000,dem:.6,up:.7,onl:.6,fly:1.3,tour:1.3,cap:{class:3,ring:2,yard:3,dorm:4},tip:"ซ้อมวิ่งบนหาดทุกเช้า ขาแข็งเหมือนเหล็กแหละ คนน้อยหน่อยแต่ฝรั่งชอบมาหาที่เงียบ ๆ"}]};
+const BR_FAC={class:{n:"ลานสอนคอร์ส",c:[0,150000,280000,450000,650000],d:"รับนักเรียนได้ระดับละ 10 คน"},
+ ring:{n:"เวทีมวย",c:[150000,300000,500000],d:"นักมวยสาขาชนะง่ายขึ้น · ชื่อเสียงสาขาขึ้นเร็วขึ้น"},
+ yard:{n:"ลานซ้อม",c:[90000,200000,380000],d:"นักมวยสาขาเก่งขึ้นเร็วขึ้น"},
+ dorm:{n:"หอพักนักมวย",c:[120000,250000,400000,600000],d:"นักมวยสาขาอยู่ได้ระดับละ 2 คน"}};
+const BR_ROLE={mgr:{n:"ผู้จัดการสาขา",base:4000,d:"ดูการเงินและเรื่องทั่วไป · เก่งแล้วคำสั่งได้ผลดีขึ้นและเรื่องวุ่นน้อยลง"},
+ coach:{n:"ครูฝึก",base:3500,d:"ปั้นนักมวยสาขา และหานักมวยใหม่มาเข้าค่าย"},
+ teacher:{n:"ครูสอนคอร์ส",base:3000,d:"สอนนักเรียนทั่วไป · ไม่มีครูแล้วคนมาเรียนจะน้อยมาก"}};
+const BR_TRAIT={mgr:[{k:"stingy",n:"ขี้งก",d:"ค่าใช้จ่ายสาขา −10% แต่คนในค่ายบ่นบ่อย"},{k:"social",n:"ปากหวาน",d:"การตลาดได้ผล +20%"},{k:"sloppy",n:"ขี้ลืม",d:"ค่าจ้างถูก แต่มีเรื่องวุ่นบ่อย"},{k:"steady",n:"ใจเย็น",d:"ขวัญกำลังใจค่ายลดช้า"}],
+ coach:[{k:"hot",n:"ใจร้อน",d:"นักมวยเก่งเร็ว +20% แต่เจ็บง่าย"},{k:"kind",n:"ใจดี",d:"นักมวยไม่ค่อยเจ็บ ขวัญดี"},{k:"scout",n:"ตาดี",d:"หานักมวยฝีมือดีมาเข้าค่ายบ่อย"},{k:"old",n:"ครูรุ่นเก่า",d:"สอนท่าดั้งเดิม นักมวยชนะง่ายขึ้นนิดหน่อย"}],
+ teacher:[{k:"eng",n:"พูดอังกฤษได้",d:"ขายคอร์สให้ต่างชาติได้"},{k:"fun",n:"สอนสนุก",d:"นักเรียนอยู่นาน คนบอกต่อ"},{k:"kids",n:"เก่งกับเด็ก",d:"คลาสเด็กได้ผล +30%"},{k:"strict",n:"ดุ",d:"ค่าเรียนแพงขึ้นได้ แต่คนมาเรียนน้อยลงนิด"}]};
+/* standing orders: they stay until changed, and grow into full effect over about six weeks */
+const BR_ORD={online:{n:"เน้นการตลาดออนไลน์",d:"ชื่อเสียงสาขาและคนอยากเรียนขึ้น · ค่าโฆษณา ฿2,500/สัปดาห์ · ได้ผลดีในเมือง",cost:2500},
+ flyer:{n:"แจกใบปลิวรอบหมู่บ้าน",d:"คนอยากเรียนขึ้นช้า ๆ · ฿500/สัปดาห์ · ได้ผลดีในหมู่บ้าน",cost:500},
+ drill:{n:"เน้นฝึกนักมวย",d:"นักมวยสาขาเก่งขึ้นเร็ว · คนมาเรียนลดลงนิดหน่อย",cost:0},
+ foreign:{n:"เน้นขายคอร์สให้ต่างชาติ",d:"ค่าเรียนสูงขึ้นมาก · ต้องมีครูพูดอังกฤษได้ · ได้ผลดีใกล้ที่เที่ยว",cost:0},
+ kids:{n:"เปิดคลาสเด็กราคาถูก",d:"คนมาเรียนเยอะ ค่าเรียนถูก · มีเด็กเก่งโผล่มาเป็นนักมวยบ้าง",cost:0},
+ fight:{n:"ส่งนักมวยขึ้นชกบ่อย",d:"ได้เงินรางวัลและชื่อเสียง · นักมวยเจ็บง่ายขึ้น",cost:0},
+ save:{n:"ประหยัดงบ",d:"ค่าใช้จ่าย −20% · ขวัญกำลังใจและคนมาเรียนค่อย ๆ ลด",cost:0}};
+const BR_MAX=4,BR_VISIT_GAP=4,BR_VISIT_COST=6000,BR_HIRE=8000;
+
+const brAll=G=>G.branch||(G.branch={});
+const brOf=(G,r)=>G.branch&&G.branch[r]||null;
+const brList=G=>RG_ORDER.filter(r=>brOf(G,r));
+/* v1.92 (Man): a branch opens once that region's story is over and the champion (or her family) has asked — see epic.js */
+const brCanOpen=(G,r)=>!!(G.region&&G.region.ep&&G.region.ep[r]&&G.region.ep[r].inv)&&!brOf(G,r);
+const brLandC=(r,i)=>{const L=BR_LOC[r][i];return typeof EPIC!=="undefined"&&EPIC[r]&&EPIC[r].land===i?Math.round(L.c*.6/1000)*1000:L.c;};
+const brShow=G=>!!(G&&G.region&&((G.region.cups||[]).length||brList(G).length||Object.keys(G.region.ep||{}).length));
+const brLoc=B=>BR_LOC[B.r][B.loc];
+const brStaff=(B,k)=>B.staff&&B.staff[k]||null;
+const brTrait=(B,k,t)=>{const s=brStaff(B,k);return !!(s&&s.tr===t);};
+const brSlots=B=>{const m=brStaff(B,"mgr");return !m?1:m.sk>=4?3:2;};
+const brCap=B=>(B.fac.class||0)*10;
+const brDorm=B=>(B.fac.dorm||0)*2;
+const brEff=(B,k)=>{const o=(B.ord||[]).find(x=>x&&x.k===k);return o?Math.min(1,(o.t||0)/6):0;};
+const brName=(o,r)=>o&&o.nm?o.nm:typeof rgNm==="function"?rgNm(o,o.home||RG[r].prov[0]):"";
+const brRnd=n=>Math.floor(Math.random()*n);
+function brLog(B,t,tone){B.log=B.log||[];B.log.unshift({w:gameWeek(G),t,tone:tone||""});if(B.log.length>40)B.log.length=40;}
+const brMainRep=G=>Math.min(100,G.rep||0);
+
+/* a new hire to choose from: better people turn up as the main camp gets famous */
+function brPerson(G,r,role){const top=Math.min(5,2+Math.floor(brMainRep(G)/30)),sk=Math.max(1,Math.min(5,top-brRnd(3))),T=BR_TRAIT[role],tr=T[brRnd(T.length)].k;
+  const P=RG[r].prov,o={f:brRnd(400),k:brRnd(3),p:brRnd(3),home:P[brRnd(P.length)],sk,tr};
+  o.wage=Math.round(BR_ROLE[role].base*(.5+sk*.25)*(tr==="sloppy"?.8:1)/100)*100;return o;}
+/* people we helped in the region's story apply first: good, cheap and loyal (epic.js) */
+function brAllies(G,B,role){const S=G.region&&G.region.ep&&G.region.ep[B.r];if(!S)return [];const hired=Object.values(B.staff||{}).map(s=>s.nm).filter(Boolean);
+  return (S.ally||[]).filter(a=>a.role===role&&!hired.includes(a.nm)&&!(B.gone||[]).includes(a.nm)).map(a=>({nm:a.nm,sk:a.sk,tr:a.tr,ally:1,wage:Math.round(BR_ROLE[role].base*(.5+a.sk*.25)*.7/100)*100}));}
+function brCand(G,B,role){B.cand=B.cand||{};const c=B.cand[role],now=gameWeek(G);if(!(c&&now-c.w<4))B.cand[role]={w:now,l:[0,1,2].map(()=>brPerson(G,B.r,role))};
+  const A=brAllies(G,B,role);return A.concat(B.cand[role].l.filter(x=>!A.some(a=>a.nm===x.nm)));}
+function brFighter(G,B,sk){const P=RG[B.r].prov;return {f:brRnd(400),k:brRnd(3),p:brRnd(3),home:P[brRnd(P.length)],sk:Math.round(Math.min(9,sk)*10)/10,w:0,l:0,inj:0,joined:gameWeek(G)};}
+
+/* ---------- opening ---------- */
+function brBuy(G,r,i){const L=BR_LOC[r]&&BR_LOC[r][i];if(!L||!brCanOpen(G,r))return false;const lc=brLandC(r,i);if(G.cash<lc)return false;G.cash-=lc;
+  brAll(G)[r]={r,loc:i,open:gameWeek(G),fac:{class:1,ring:0,yard:0,dorm:0},staff:{},ord:[],rep:Math.round(brMainRep(G)*.15),mood:60,stu:0,fighters:[],log:[],mon:{inc:0,out:0,w:0,l:0},hist:[],spent:lc,lastEv:gameWeek(G),lastVisit:-99};
+  const B=G.branch[r];brLog(B,`ซื้อที่ดิน${L.n} เปิดค่ายศิริชัยสาขา${RG[r].name}`,"good");G.rep+=1;return true;}
+function brFacBuy(G,r,k){const B=brOf(G,r),F=BR_FAC[k];if(!B||!F)return false;const lv=B.fac[k]||0,cap=brLoc(B).cap[k];if(lv>=cap)return false;const c=F.c[lv];if(G.cash<c)return false;
+  G.cash-=c;B.fac[k]=lv+1;B.spent=(B.spent||0)+c;brLog(B,`${F.n}ขึ้นเป็นระดับ ${lv+1}`,"good");return true;}
+function brHire(G,r,role,i){const B=brOf(G,r);if(!B)return false;const c=brCand(G,B,role)[i];if(!c||G.cash<BR_HIRE)return false;G.cash-=BR_HIRE;B.staff[role]={...c,since:gameWeek(G)};const j=B.cand[role].l.indexOf(c);if(j>=0)B.cand[role].l.splice(j,1);
+  brLog(B,`จ้าง${brName(c,r)}เป็น${BR_ROLE[role].n}`,"good");return true;}
+function brFire(G,r,role){const B=brOf(G,r),s=B&&brStaff(B,role);if(!s)return false;if(s.nm)(B.gone=B.gone||[]).push(s.nm);brLog(B,`${brName(s,r)}ออกจากตำแหน่ง${BR_ROLE[role].n}`);delete B.staff[role];B.mood=Math.max(0,B.mood-5);return true;}
+function brOrdSet(G,r,slot,k){const B=brOf(G,r);if(!B||slot>=brSlots(B))return false;if(k&&!BR_ORD[k])return false;B.ord=B.ord||[];
+  if(k&&B.ord.some((o,j)=>o&&o.k===k&&j!==slot))return false;const cur=B.ord[slot];if(cur&&cur.k===k)return true;B.ord[slot]=k?{k,t:0}:null;
+  if(k)brLog(B,`ตั้งคำสั่งใหม่: ${BR_ORD[k].n}`);return true;}
+
+/* ---------- the week ---------- */
+function brWeekly(G){if(!G.branch)return;let net=0;for(const r of brList(G))net+=brTick(G,G.branch[r]);G.wkBr=net;
+  try{brKidOffer(G);if(G.week===45)for(const r of brList(G))brTitle(G,G.branch[r]);}catch(e){console.error(e);}
+  const now=gameWeek(G);if(brList(G).length&&now%4===0&&G.brMonAbs!==now){G.brMonAbs=now;brMonthly(G);}}
+function brTick(G,B){const L=brLoc(B),now=gameWeek(G),mgr=brStaff(B,"mgr"),coach=brStaff(B,"coach"),tch=brStaff(B,"teacher");
+  for(const o of B.ord||[])if(o)o.t=(o.t||0)+1;
+  B.ord=(B.ord||[]).slice(0,brSlots(B));
+  const eOn=brEff(B,"online")*(L.onl)*(brTrait(B,"mgr","social")?1.2:1)*(mgr?1+mgr.sk*.05:.8),eFly=brEff(B,"flyer")*L.fly,eKid=brEff(B,"kids")*(brTrait(B,"teacher","kids")?1.3:1),
+    eFor=tch&&tch.tr==="eng"?brEff(B,"foreign"):0,eDr=brEff(B,"drill"),eFi=brEff(B,"fight"),eSv=brEff(B,"save");
+  /* reputation: a share of the main camp's, plus what the branch earns itself */
+  B.rep=Math.max(0,Math.min(60,B.rep*.985+eOn*.45+eFly*.25+eKid*.15+(B.fac.ring||0)*.05+brMainRep(G)*.004));
+  /* mood */
+  B.mood=Math.max(0,Math.min(100,B.mood+(B.mood<60?.6:-.2)-eSv*2+(brTrait(B,"mgr","steady")&&B.mood<60?.5:0)-(brTrait(B,"mgr","stingy")?.4:0)));
+  /* students */
+  const dem=Math.round(L.dem*(5+brMainRep(G)*.12+B.rep*.35)*(tch?1+tch.sk*.06:.35)*(1+eOn*.3+eFly*.25+eKid*.5-eDr*.1)*(eFor?.55+.45*L.tour:1)*(tch&&tch.tr==="strict"?.92:1)*(.8+B.mood/250));
+  const tgt=Math.min(brCap(B),dem);B.dem=dem;B.stu=B.stu<tgt?Math.min(tgt,B.stu+(tch&&tch.tr==="fun"?3:2)):B.stu>tgt?B.stu-1:B.stu;
+  const fee=Math.round(700*(tch?1+tch.sk*.08:1)*(1+eFor*.2*L.tour)*(1-eKid*.35)*(tch&&tch.tr==="strict"?1.12:1));
+  let inc=B.stu*fee;
+  /* fighters */
+  const F=B.fighters=B.fighters||[];let fw=0,fl=0,purse=0;
+  for(const f of F){if(f.inj>0){f.inj--;continue;}
+    const g=coach?.03*(1+coach.sk*.25+(B.fac.yard||0)*.2)*(1+eDr*.8)*(coach.tr==="hot"?1.2:1)*(.7+B.mood/200):.005;f.sk=Math.min(9.5,Math.round((f.sk+g)*100)/100);
+    if(Math.random()<.2+eFi*.25){const opp=2.5+Math.random()*5,p=1/(1+Math.exp(-(f.sk+(B.fac.ring||0)*.4+(brTrait(B,"coach","old")?.3:0)-opp)/1.2));
+      if(Math.random()<p){f.w++;fw++;purse+=4000+Math.round(f.sk*700);B.rep=Math.min(60,B.rep+.4);if(Math.random()<.25)brLog(B,brLine("win",G,B,f),"good");}
+      else{f.l++;fl++;purse+=1500;B.rep=Math.max(0,B.rep-.1);}
+      if(Math.random()<(.06+eFi*.06)*(coach&&coach.tr==="hot"?1.4:coach&&coach.tr==="kind"?.6:1)){f.inj=2+brRnd(4);brLog(B,`${brName(f,B.r)}เจ็บ ต้องพัก ${f.inj} สัปดาห์`,"bad");}}}
+  inc+=purse;
+  if(coach&&F.length<brDorm(B)&&Math.random()<.12+(coach.tr==="scout"?.12:0)+eKid*.1){const f=brFighter(G,B,1.5+Math.random()*2+coach.sk*.3+(coach.tr==="scout"?1:0));F.push(f);brLog(B,`${brName(f,B.r)}มาสมัครเป็นนักมวยของสาขา`,"good");}
+  while(F.length>brDorm(B)){const f=F.pop();brLog(B,`หอพักไม่พอ ${brName(f,B.r)}ย้ายไปอยู่ค่ายอื่น`,"bad");}
+  /* costs */
+  const lv=Object.values(B.fac).reduce((a,b)=>a+b,0),wages=Object.values(B.staff||{}).reduce((a,s)=>a+(s.wage||0),0)+F.reduce((a,f)=>a+Math.round((800+f.sk*100)*(f.kid?.5:1)),0);
+  const ords=(B.ord||[]).reduce((a,o)=>a+(o?BR_ORD[o.k].cost:0),0);
+  const up=Math.round(L.up*(1500+400*lv)*(1-eSv*.2)*(brTrait(B,"mgr","stingy")?.9:1)*(mgr?1-mgr.sk*.02:1.1));
+  const out=up+wages+ords;G.cash+=inc-out;
+  B.mon.inc+=inc;B.mon.out+=out;B.mon.w+=fw;B.mon.l+=fl;B.last={inc,out,fee,up,wages,ords,purse};
+  /* the week's story */
+  if(Math.random()<.6)brLog(B,brLine(null,G,B),"");
+  if(now-(B.lastEv||0)>=5&&Math.random()<.25)brEvent(G,B);
+  return inc-out;}
+
+/* one line for the log: what the orders did, or life at the branch (funny, serious, local) */
+const BR_LINES={
+ online:["คลิปนักมวยสาขาเตะกระสอบแบบสโลว์โมชันมีคนดูหลักหมื่น","เพจสาขามีคนทักมาถามราคาคอร์สทั้งคืน","ไลฟ์สอนพันมือมีคนดูพร้อมกันเกือบร้อยคน"],
+ flyer:["ใบปลิวรอบนี้ไปติดอยู่ที่ร้านส้มตำป้าแต๋ว มีคนโทรมาถามสามคน","เด็กในค่ายปั่นจักรยานแจกใบปลิวจนครบทุกซอย","ใบปลิวปลิวไปติดหลังคาวัด หลวงพ่อเก็บมาให้เอง"],
+ drill:["ครูฝึกให้นักมวยวิ่งเพิ่มอีกห้ากิโลทุกเช้า","ทั้งค่ายซ้อมเตะเป้ากันจนมืด","นักมวยสาขาซ้อมคู่กันจนเสียงนวมดังทั้งซอย"],
+ foreign:["นักเรียนฝรั่งถามว่ารำไหว้ครูต้องท่องอะไรบ้าง","ครูสอนนักท่องเที่ยวพูด \"สวัสดีครับ\" ก่อนเริ่มคลาสทุกครั้ง","นักเรียนญี่ปุ่นมาเรียนสามสัปดาห์ติดแล้ว"],
+ kids:["คลาสเด็กเสียงดังจนร้านข้าง ๆ มาขอให้เบาหน่อย","เด็กประถมคนหนึ่งเตะเป้าแรงจนครูหันมามอง","แม่ ๆ นั่งรอลูกเรียนมวยแล้วเปิดวงขายของกันเอง"],
+ fight:["นักมวยสาขาขึ้นชกงานวัดติดกันสามคืน","ครูฝึกพานักมวยไปเวทีต่างอำเภอกันทั้งรถ"],
+ save:["ผู้จัดการปิดพัดลมครึ่งหนึ่งเพื่อประหยัดค่าไฟ","เปลี่ยนกระสอบที่ขาดมาเย็บซ่อมเองแทนซื้อใหม่"],
+ any:["ครูฝึกแพ้แมวที่แอบมานอนบนเวที ต้องย้ายไปซ้อมที่ลานจอดรถ","เด็กใหม่ใส่นวมกลับข้างทั้งสัปดาห์ ไม่มีใครกล้าบอก","พัดลมตัวใหญ่ในยิมพังกลางคลาส ทุกคนเหงื่อท่วม",
+  "มีคนเอาไก่มาฝากเลี้ยงไว้หลังค่าย ไก่ขันตอนตีสี่ทุกวัน","นักเรียนคนหนึ่งลดน้ำหนักได้แปดกิโลแล้วเอาขนมมาเลี้ยงทั้งค่าย","ฝนตกหนัก หลังคาโรงยิมรั่วตรงมุมเวที",
+  "ผู้ปกครองมาขอบคุณ ลูกเลิกติดเกมเพราะมาเรียนมวย","ร้านข้าวหน้าค่ายเพิ่มเมนู \"ข้าวกล่องนักมวย\"","ป้ายชื่อค่ายตัวอักษรหลุดไปหนึ่งตัว คนอ่านผิดกันทั้งอาทิตย์","ไฟดับทั้งซอย ซ้อมกันใต้ไฟฉายมือถือ"],
+ north:["อากาศหนาวลงทุกเช้า ครูฝึกต้มน้ำขิงแจกทั้งค่าย","คนแถวนั้นชวนไปช่วยงานปอยหลวงที่วัด","นักเรียนเอาไส้อั่วมาฝากทั้งค่าย"],
+ isan:["เสียงหมอลำจากงานบุญข้างค่ายดังจนนับจังหวะชกตามได้","ฝนตกหนัก ทุ่งนาหลังค่ายกลายเป็นบ่อ","ชาวบ้านเอาข้าวเหนียวกับไก่ย่างมาเลี้ยงทั้งค่าย"],
+ central:["ลิงจากพระปรางค์ขโมยผ้าพันมือไปหนึ่งม้วน","นักท่องเที่ยวมาถ่ายรูปหน้าค่ายแล้วขอลองเตะเป้า","เรือหางยาววิ่งผ่านเสียงดังกลางคลาส"],
+ south:["ลมทะเลแรงจนป้ายค่ายเอียง","นักเรียนฝรั่งไปตากแดดจนผิวแดงทั้งตัว มาเรียนต่อไม่ไหว","ชาวประมงเอาปลาหมึกย่างมาฝากทั้งค่าย"],
+ win:["{f}ชนะน็อกยกสอง คนในตลาดพูดถึงกันทั้งอาทิตย์","{f}ชนะคะแนนขาดลอยที่เวทีงานวัด","{f}ชนะไฟต์แรกในเวทีต่างจังหวัด"]};
+function brLine(k,G,B,f){for(let i=0;i<6;i++){const t=brLine1(k,G,B,f);if(!(B.log||[]).slice(0,6).some(l=>l.t===t))return t;}return brLine1(k,G,B,f);}
+function brLine1(k,G,B,f){const O=(B.ord||[]).filter(o=>o&&brEff(B,o.k)>.3).map(o=>o.k);const pool=k?BR_LINES[k]:Math.random()<.35&&O.length?BR_LINES[O[brRnd(O.length)]]:Math.random()<.35?BR_LINES[B.r]:BR_LINES.any;
+  return pool[brRnd(pool.length)].replace("{f}",f?brName(f,B.r):"");}
+
+/* ---------- events (one decision; unanswered → a neutral outcome) ---------- */
+function brEvent(G,B){if((G.mail||[]).some(m=>m.ev==="br"&&!m.done&&!m.expired))return;const mgr=brStaff(B,"mgr"),best=(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk)[0],nm=RG[B.r].name,mn=mgr?brName(mgr,B.r):"คนในค่าย";
+  const L=[];
+  L.push(()=>{const amt=(2+brRnd(4))*10000*(brTrait(B,"mgr","sloppy")?1.4:1);return {k:"req",t:"ขอเบิกซ่อมของในค่าย",b:`${mn}เขียนมาว่ากระสอบกับเป้าเตะขาดหลายใบ ขออนุมัติซื้อใหม่ ${fmt(amt)} ถ้าไม่ซื้อ นักมวยกับนักเรียนจะบ่นกันแน่ครับ`,o:[["ok",`อนุมัติ ${fmt(amt)}`,amt],["no","ไม่อนุมัติ ใช้ของเดิมไปก่อน",0]],d:{amt}};});
+  if(B.rep<15)L.push(()=>({k:"low",t:"ช่วงนี้คนรู้จักสาขาน้อย",b:`${mn}บอกว่าคนแถวนั้นยังไม่ค่อยรู้ว่ามีค่ายศิริชัยสาขา${nm} ถ้านักมวยหญิงจากค่ายหลักมาไลฟ์หรือมาออกงานสักครั้ง น่าจะช่วยได้มาก`,o:[["live","จะพาสาว ๆ ไปเยี่ยมเร็ว ๆ นี้ (ไปเยี่ยมครั้งหน้าชื่อเสียงขึ้นมากกว่าปกติ)",0],["no","ยังไม่ว่าง",0]]}));
+  if(mgr&&now0(G)-(mgr.since||0)>20)L.push(()=>({k:"raise",t:`${mn}ขอขึ้นเงินเดือน`,b:`${mn}ทำงานที่สาขามาครึ่งปีแล้ว ขอขึ้นเงินเดือน 20% บอกว่ามีค่ายอื่นมาชวนอยู่เหมือนกัน`,o:[["ok",`ขึ้นให้ (+${fmt(Math.round(mgr.wage*.2/100)*100)}/สัปดาห์)`,0],["no","ขอโทษ ตอนนี้ยังขึ้นให้ไม่ได้",0]]}));
+  if(best&&best.sk>=5)L.push(()=>({k:"poach",t:`ค่ายแถวนั้นอยากได้${brName(best,B.r)}`,b:`ค่ายใหญ่ใน${nm}มาทาบทาม${brName(best,B.r)} นักมวยเก่งที่สุดของสาขา เสนอค่าตัวให้เราสามหมื่น หรือเราจะให้โบนัสรั้งเธอไว้ก็ได้`,o:[["keep","ให้โบนัสรั้งไว้ ฿20,000",20000],["let","ปล่อยไป รับค่าตัว ฿30,000",0]],d:{fi:B.fighters.indexOf(best)}}));
+  if((B.fac.class||0)>=2)L.push(()=>({k:"storm",t:"พายุเข้า หลังคาโรงยิมเสียหาย",b:`พายุเมื่อคืนพัดหลังคาโรงยิมสาขา${nm}เปิดไปครึ่งหนึ่ง ซ่อมด่วน ${fmt(40000)} หรือจะปล่อยไว้ก่อนก็ได้ แต่นักเรียนคงหายไปบ้าง`,o:[["ok",`ซ่อมเลย ${fmt(40000)}`,40000],["no","ปล่อยไว้ก่อน",0]]}));
+  const e=L[brRnd(L.length)]();B.lastEv=gameWeek(G);
+  addMail(G,{kind:"camp",ev:"br",r:B.r,ek:e.k,d:e.d||{},opts:e.o,from:`ค่ายศิริชัยสาขา${nm}`,title:e.t,body:e.b,exp:G.week+2});}
+const now0=G=>gameWeek(G);
+function brAnswer(G,m,k){const B=m.ek==="kid"?(brOf(G,brList(G)[0])||{}):brOf(G,m.r);if(!B||(m.ek!=="kid"&&!B.r)){m.done=true;m.res="สาขานี้ปิดไปแล้ว";return true;}const o=(m.opts||[]).find(x=>x[0]===k);if(k!=="def"&&!o)return false;if(o&&o[2]&&G.cash<o[2])return false;if(o&&o[2])G.cash-=o[2];
+  const t=m.ek||"",mgr=brStaff(B,"mgr");let res="";
+  if(t==="req"){if(k==="ok"){B.mood=Math.min(100,B.mood+12);res="อนุมัติแล้ว ทุกคนในสาขาดีใจ";brLog(B,"ได้ของซ้อมชุดใหม่ ทุกคนตื่นเต้นกันทั้งค่าย","good");}else{B.mood=Math.max(0,B.mood-(k==="def"?6:10));res="ไม่ได้ซื้อของใหม่ คนในสาขาบ่นกันนิดหน่อย";}}
+  else if(t==="low"){if(k==="live"){B.wantLive=1;res="สาขารอสาว ๆ จากค่ายหลักไปเยี่ยม";}else{B.rep=Math.max(0,B.rep-1);res="สาขาค่อย ๆ หาคนมาเรียนเอง";}}
+  else if(t==="raise"){if(!mgr)res="";else if(k==="ok"){mgr.wage=Math.round(mgr.wage*1.2/100)*100;mgr.since=gameWeek(G);res=`ขึ้นเงินเดือนแล้ว ${brName(mgr,B.r)}ตั้งใจทำงานต่อ`;}
+    else if(Math.random()<(k==="def"?.5:.4)*(mgr.ally?.3:1)){res=`${brName(mgr,B.r)}ลาออกไปอยู่ค่ายอื่น`;brLog(B,res,"bad");delete B.staff.mgr;}else{mgr.since=gameWeek(G);res=`${brName(mgr,B.r)}บ่นนิดหน่อยแต่ยังอยู่ต่อ`;B.mood=Math.max(0,B.mood-4);}}
+  else if(t==="poach"){const f=B.fighters[m.d&&m.d.fi];if(k==="keep"){if(f)f.loyal=1;res="ให้โบนัสแล้ว เธออยู่กับสาขาต่อ";}
+    else{if(f){B.fighters.splice(B.fighters.indexOf(f),1);G.cash+=30000;}res=`ปล่อยไปแล้ว ได้ค่าตัว ${fmt(30000)}`;brLog(B,res,"bad");}}
+  else if(t==="kid"){const r=k.startsWith("send_")?k.slice(5):null,B2=r&&brOf(G,r),D=m.d||{};
+    if(B2&&(B2.fighters||[]).length<brDorm(B2)){const f={...D.o,sk:Math.round((2.6+Math.random())*10)/10,w:0,l:0,inj:0,joined:gameWeek(G),kid:1,loyal:1};B2.fighters.push(f);brLog(B2,`${D.nm} เด็กปั้นจากค่ายศิริชัย มาเป็นนักมวยของสาขา`,"good");res=`ส่ง${D.nm}ไปสาขา${RG[r].name}แล้ว`;m.done=true;m.res=res;return true;}
+    if(B2){res="หอพักนักมวยสาขานั้นเต็ม ให้เรียนต่อที่ค่ายหลักไปก่อน";}else res=`${D.nm||""}เรียนต่อที่ค่ายหลัก`;}
+  else if(t==="storm"){if(k==="ok"){res="ซ่อมหลังคาเรียบร้อย";}else{B.stu=Math.max(0,Math.round(B.stu*.8));B.mood=Math.max(0,B.mood-8);res="ยังไม่ได้ซ่อม นักเรียนหายไปบางส่วน";brLog(B,"หลังคารั่วหลังพายุ นักเรียนหายไปหลายคน","bad");}}
+  m.done=true;m.res=res||"รับทราบ";return true;}
+
+
+/* ---------- v1.92 phase 2 (Man): our own students who grew up in the camp ask to become fighters — send them to a branch ---------- */
+function brKidOffer(G){const L=brList(G);if(!L.length||typeof students!=="function"||students(G)<15)return;const S=G.season||1;G.brKid=G.brKid||{};
+  if((G.brKid[S]||0)>=2||(G.mail||[]).some(m=>m.ev==="br"&&m.ek==="kid"&&!m.done&&!m.expired))return;if(Math.random()>.05)return;
+  G.brKid[S]=(G.brKid[S]||0)+1;const o={f:brRnd(400),k:brRnd(3),p:brRnd(3),home:"lampang"},yrs=3+brRnd(4),nm=typeof rgNm==="function"?rgNm(o,"lampang"):"";
+  const opts=L.map(r=>{const B=G.branch[r],room=(B.fighters||[]).length<brDorm(B);return ["send_"+r,`ส่งไปสาขา${RG[r].name}${room?"":" (หอพักเต็ม)"}`,0];}).concat([["no","ให้เรียนต่อที่ค่ายหลักไปก่อน",0]]);
+  addMail(G,{kind:"camp",ev:"br",ek:"kid",d:{o,nm},opts,from:"ครูแดง",title:`${nm}อยากเป็นนักมวย`,
+    body:`${nm} มาเรียนคอร์สที่ค่ายเรามา ${yrs} ปีแล้ว ตอนนี้โตพอจะชกจริงได้ เขาบอกครูว่าอยากเป็นนักมวยของค่ายศิริชัย\n\nฝีมือยังไม่เท่าคนที่จ้างมา แต่ค่าจ้างครึ่งเดียว และเขารักค่ายเรามาก ส่งไปอยู่สาขาไหนดี?`,exp:G.week+3});}
+/* ---------- once a year (week 45) the branch's best fighter goes for a provincial title in its region ---------- */
+function brTitle(G,B){const F=(B.fighters||[]).filter(f=>!f.inj).sort((a,b)=>b.sk-a.sk)[0];if(!F||F.sk<4)return;const P=RG[B.r].prov,prov=P[brRnd(P.length)],D=ROAD_DEST[prov];
+  const opp=5.2+Math.min(3,(G.season||1)*.15)+Math.random()*1.2,p=1/(1+Math.exp(-(F.sk+(B.fac.ring||0)*.3-opp)/.9)),won=Math.random()<p;
+  if(won){(B.titles=B.titles||[]).push({season:G.season||1,prov,f:brName(F,B.r)});F.title=(F.title||0)+1;B.rep=Math.min(60,B.rep+8);G.rep=(G.rep||0)+1;
+    brLog(B,`🏆 ${brName(F,B.r)}คว้าแชมป์จังหวัด${D?D.name:""}! ชื่อเสียงค่ายหลักขึ้นด้วย`,"good");
+    addMail(G,{kind:"letter",from:`ค่ายศิริชัยสาขา${RG[B.r].name}`,title:`${brName(F,B.r)}ได้แชมป์จังหวัด${D?D.name:""}`,body:`ข่าวดีจากสาขา${RG[B.r].name}! ${brName(F,B.r)} นักมวยของสาขา ชนะศึกชิงแชมป์จังหวัด${D?D.name:""}ปีนี้\n\nคนทั้งจังหวัดรู้จักชื่อค่ายศิริชัยแล้ว · ชื่อเสียงสาขา +8 · ชื่อเสียงค่ายหลัก +1`});}
+  else brLog(B,`${brName(F,B.r)}ไปชิงแชมป์จังหวัด${D?D.name:""} แพ้ในรอบชิง ปีหน้าว่ากันใหม่`,"");}
+/* ---------- the monthly report (one letter for every branch) ---------- */
+function brMonthly(G){const L=brList(G);if(!L.length)return;const lines=[];let tot=0;
+  for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out;tot+=net;B.hist=(B.hist||[]).concat([{w:gameWeek(G),inc:M.inc,out:M.out,stu:B.stu,rep:Math.round(B.rep)}]).slice(-12);
+    const best=(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk)[0];
+    lines.push(`สาขา${RG[r].name}: นักเรียน ${B.stu} คน · นักมวยชนะ ${M.w} แพ้ ${M.l} · ${net>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(net))}${best?` · นักมวยเด่น ${brName(best,r)}`:""}`);
+    B.mon={inc:0,out:0,w:0,l:0};}
+  addMail(G,{kind:"letter",from:"ค่ายศิริชัย สาขาย่อย",title:"รายงานสาขาประจำเดือน",body:lines.join("\n")+`\n\nรวมทุกสาขาเดือนนี้ ${tot>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(tot))} · ดูรายละเอียดได้ที่ ค่าย ▸ สาขา`,brRep:1});}
+
+/* ---------- scenes: the land tour and the visits ---------- */
+const brGuide=r=>RG_CID0[r];
+function brTourScene(G,r){const cid=brGuide(r),me=cid?{n:cid,l:"casual"}:{n:"npc",who:RG[r].champ},/* v1.92: the champion's own portrait even before she has a G.F record */L=BR_LOC[r],bg=BR_BG[r];
+  return [{n:"nar",bg,t:`${RG[r].champ}รับปากว่าจะพาไปดูที่ดินสำหรับเปิดค่ายศิริชัยสาขา${RG[r].name} รถตระเวนดูกันทั้งวัน`},
+   {...me,t:r==="north"?"ดูไว้สามที่เจ้า แต่ละที่ดีคนละแบบ ผู้จัดการเลือกเอาเน้อ":r==="isan"?"ข้อยไปเล็งไว้ให้สามที่เด้อ แต่ละที่ดีคนละแบบ":r==="south"?"พาไปดูสามที่แหละ แต่ละที่ดีคนละอย่าง":"ฉันคัดไว้ให้สามที่ค่ะ แต่ละที่ดีคนละแบบ"},
+   ...L.map(l=>({...me,t:`${l.n}… ${l.tip}`})),
+   {n:"nar",bg,t:"ตกเย็นทุกคนนั่งกินข้าวด้วยกัน แผนที่สามจุดวางอยู่กลางโต๊ะ เลือกทำเลได้ที่ ค่าย ▸ สาขา"}];}
+const BR_VISIT=[
+ {k:"live",bg:null,s:(g,B,mn)=>[["nar",`${g}ไลฟ์จากหน้าค่ายสาขา เด็กแถวนั้นมามุงจนแน่นซอย`],["g","สวัสดีค่ะทุกคน วันนี้มาเยี่ยมค่ายศิริชัยสาขา${RG[B.r].name}กัน!"],["nar","ยอดคนดูขึ้นเรื่อย ๆ จนผู้จัดการต้องออกมาแจกใบสมัครหน้าค่าย"]],rep:4},
+ {k:"kid",s:(g,B)=>[["nar",`เด็กประถมคนหนึ่งท้า${g}เตะเป้าแข่งกัน`],["g","มาเลย! ถ้าเตะแรงกว่าพี่ พี่เลี้ยงไอติมทั้งคลาส"],["nar",`${g}แกล้งเตะเบาให้เด็กชนะ เด็กทั้งคลาสวิ่งไปร้านไอติมพร้อมกัน`]],mood:6},
+ {k:"food",s:(g,B)=>[["nar",B.r==="north"?"ผู้จัดการพาไปกินข้าวซอยร้านดังหน้าค่าย":B.r==="isan"?"ชาวบ้านยกส้มตำปูปลาร้ากับไก่ย่างมาเลี้ยงต้อนรับ":B.r==="south"?"ผู้จัดการพาไปกินขนมจีนแกงใต้เผ็ดจนหูอื้อ":"ผู้จัดการพาไปกินก๋วยเตี๋ยวเรือริมน้ำ"],["g","อร่อยมาก… แต่เผ็ดมาก! ขอน้ำอีกแก้วค่ะ"],["nar","ทุกคนหัวเราะกันทั้งโต๊ะ"]],bond:1},
+ {k:"teach",s:(g,B)=>[["nar",`ครูฝึกของสาขาขอให้${g}ช่วยสาธิตท่าให้นักมวยสาขาดู`],["g","ท่านี้ต้องลงน้ำหนักที่ขาหลังนะ ลองตามพี่ช้า ๆ ก่อน"],["nar","นักมวยสาขาตั้งใจดูไม่กะพริบตา แล้วซ้อมตามจนค่ำ"]],fi:.3},
+ {k:"rain",s:(g,B)=>[["nar","ฝนตกหนักจนไฟดับทั้งค่าย"],["g","ไม่เป็นไร ซ้อมใต้ไฟฉายก็ได้ เหมือนตอนค่ายเราเพิ่งเริ่มเลย"],["nar","ทั้งค่ายเปิดไฟฉายมือถือ ซ้อมกันต่อจนฝนหยุด"]],mood:8},
+ {k:"walk",s:(g,B)=>[["nar",`ตกเย็น${g}ชวนเดินเล่นรอบสาขา`],["g","ไม่คิดเลยนะว่าค่ายเล็ก ๆ ของปู่ จะมีสาขาไกลขนาดนี้"],["g","…ขอบคุณที่พามาด้วยนะ"]],bond:2}];
+function brVisitScene(G,B,gid){const f=G.F[gid],g=f?f.name:"",mgr=brStaff(B,"mgr"),mn=mgr?brName(mgr,B.r):"",V=B.wantLive?BR_VISIT[0]:BR_VISIT[brRnd(BR_VISIT.length)],bg=BR_BG[B.r];
+  const st=[{n:"nar",bg,t:`${g}กับผู้จัดการค่ายเดินทางไปเยี่ยมค่ายศิริชัยสาขา${RG[B.r].name}`},...V.s(g,B,mn).map(([w,t])=>w==="g"?{n:gid,l:"casual",t}:{n:"nar",t})];return {st,V};}
+function brVisit(G,r,gid,done){const B=brOf(G,r),f=G.F[gid];if(!B||!f||G.cash<BR_VISIT_COST||gameWeek(G)-(B.lastVisit||-99)<BR_VISIT_GAP)return false;G.cash-=BR_VISIT_COST;B.lastVisit=gameWeek(G);
+  const {st,V}=brVisitScene(G,B,gid),live=B.wantLive;B.wantLive=0;
+  B.rep=Math.min(60,B.rep+3+(live?6:0)+(V.rep||0));B.mood=Math.min(100,B.mood+10+(V.mood||0));if(V.fi)for(const x of B.fighters||[])x.sk=Math.min(9.5,x.sk+V.fi);
+  if(typeof add==="function"){add(G,gid,"bond",2+(V.bond||0));add(G,gid,"morale",4);}
+  brLog(B,`${f.name}กับผู้จัดการมาเยี่ยมสาขา ทุกคนในค่ายดีใจกันมาก`,"good");
+  playScene(st,()=>{save();done&&done();},{bg:BR_BG[r],look:"casual"});return true;}
+
+/* ---------- the page: ค่าย ▸ สาขา ---------- */
+function brTabBtn(cs){return brShow(G)?`<button data-act="csub" data-v="branch" aria-pressed="${cs==="branch"}"><i class="cico">🏘</i>สาขา</button>`:"";}
+function brHTML(){const L=brList(G),sel=L.includes(UI.brSel)?UI.brSel:L[0],open=RG_ORDER.filter(r=>brCanOpen(G,r)),pick=UI.brPick&&brCanOpen(G,UI.brPick)?UI.brPick:null;
+  const tabs=L.length>1?`<div class="seg sm brsel">${L.map(r=>`<button data-act="brsel" data-v="${r}" aria-pressed="${r===sel}">${RG[r].name}</button>`).join("")}</div>`:"";
+  return `<section class="px card cpane on brpage"><h3>สาขาย่อย</h3>
+   <p class="meta">ค่ายศิริชัยสาขาต่างภาค เดินเองด้วยคนที่จ้างไว้และคำสั่งที่ตั้งไว้ · ไม่ต้องดูแลทุกสัปดาห์ · มีรายงานทุกเดือนในตู้จดหมาย</p>
+   ${pick?brPickHTML(pick):""}
+   ${open.length&&!pick?`<div class="bropen">${open.map(r=>`<div class="item nw"><div><div class="t">เปิดสาขา${RG[r].name}</div><div class="meta">${RG[r].champ}จะพาไปดูที่ดินสามทำเล · ราคาที่ดิน ${fmt(Math.min(...BR_LOC[r].map((l,i)=>brLandC(r,i))))}–${fmt(Math.max(...BR_LOC[r].map(l=>l.c)))}</div></div><button class="btn sm gold" data-act="brtour" data-v="${r}">ไปดูที่ดิน</button></div>`).join("")}</div>`:""}
+   ${!L.length&&!open.length?`<p class="meta center">จบเรื่องราวของภาคไหน (📜 ในหน้าศึกสี่ภาค) แชมป์ภาคนั้นจะชวนเปิดสาขา</p>`:""}
+   ${RG_ORDER.filter(r=>!brOf(G,r)&&!brCanOpen(G,r)).length&&L.length+open.length?`<p class="meta">🔒 ${RG_ORDER.filter(r=>!brOf(G,r)&&!brCanOpen(G,r)).map(r=>RG[r].name).join(" · ")} · จบเรื่องราวของภาคนั้นก่อน (📜 ในหน้าศึกสี่ภาค)</p>`:""}
+   </section>${sel?tabs+brOneHTML(brOf(G,sel)):""}`;}
+function brPickHTML(r){const cid=brGuide(r);return `<div class="brpick"><p class="meta"><b>เลือกทำเลสาขา${RG[r].name}</b> · เลือกแล้วย้ายไม่ได้</p>${BR_LOC[r].map((l,i)=>`<div class="item nw brloc"><div><div class="t">${l.n}</div>
+   <div class="meta">“${l.tip}” <i>— ${RG[r].champ}</i></div>${brLandC(r,i)<l.c?`<div class="meta goldt">ราคาพิเศษ · ที่ดินผืนนี้มาจากเรื่องที่ค่ายช่วยไว้</div>`:""}<div class="meta">คนอยากเรียน ${l.dem>=1.3?"มาก":l.dem>=.9?"ปานกลาง":"น้อย"} · ค่าบำรุง ${l.up>=1.3?"แพง":l.up>=.9?"กลาง ๆ":"ถูก"} · ลานสอนสูงสุดระดับ ${l.cap.class} · หอพักนักมวยสูงสุดระดับ ${l.cap.dorm}${l.tour>=1.2?" · นักท่องเที่ยวเยอะ":""}</div></div>
+   <button class="btn sm gold" data-act="brbuy" data-v="${r}" data-k="${i}" ${G.cash<brLandC(r,i)?"disabled":""}>ซื้อ ${fmt(brLandC(r,i))}${brLandC(r,i)<l.c?` <s>${fmt(l.c)}</s>`:""}</button></div>`).join("")}<button class="btn sm ghost" data-act="brpickno">ไว้ก่อน</button></div>`;}
+function brOneHTML(B){const r=B.r,L=brLoc(B),sub=UI.brSub||"over",now=gameWeek(G),cv=now-(B.lastVisit||-99)>=BR_VISIT_GAP,x=B.last||{};
+  const head=`<section class="px card camphead brhead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.55)),url(${ASSET}${BR_IMG[r]})"><div>
+    <span class="pill gold">สาขา${RG[r].name}</span><h3>${L.n}</h3>
+    <p class="meta">ชื่อเสียงสาขา <b>${Math.round(B.rep)}</b> · ขวัญกำลังใจ <b>${Math.round(B.mood)}</b> · นักเรียน <b>${B.stu}/${brCap(B)}</b>${B.dem>brCap(B)?" (คนอยากเรียนล้น)":""} · นักมวย <b>${(B.fighters||[]).length}/${brDorm(B)}</b></p>
+    <p class="meta">สัปดาห์ที่แล้ว รับ ${fmt(x.inc||0)} · จ่าย ${fmt(x.out||0)} · <b class="${(x.inc||0)-(x.out||0)<0?"neg":"pos"}">${fmt((x.inc||0)-(x.out||0))}</b></p>
+    <button class="btn sm gold" data-act="brvisitpick" data-v="${r}" ${!cv||G.cash<BR_VISIT_COST?"disabled":""}>${cv?`💗 พาสาว ๆ ไปเยี่ยม ${fmt(BR_VISIT_COST)}`:`ไปเยี่ยมได้อีก ${BR_VISIT_GAP-(now-B.lastVisit)} สัปดาห์`}</button>${B.wantLive?` <span class="pill">สาขารอไลฟ์อยู่</span>`:""}</div></section>`;
+  const vp=UI.brVisit===r?`<section class="px card"><p class="meta"><b>พาใครไปด้วย</b></p><div class="brgirls">${roster(G).filter(f=>!f.injury&&G.F[f.id]).slice(0,10).map(f=>`<button class="btn sm" data-act="brvisit" data-v="${r}" data-k="${f.id}">${esc(f.name)}</button>`).join("")}</div><button class="btn sm ghost" data-act="brvisitno">ยกเลิก</button></section>`:"";
+  const seg=`<div class="seg subtabs brsubs">${[["over","ภาพรวม"],["people","คน"],["ord","คำสั่ง"],["log","บันทึก"]].map(([k,n])=>`<button data-act="brsub" data-v="${k}" aria-pressed="${sub===k}">${n}</button>`).join("")}</div>`;
+  let body="";
+  if(sub==="over"){const H=(B.hist||[]).slice(-6);
+    body=`<section class="px card"><h3>สิ่งปลูกสร้าง</h3><div class="facs">${Object.entries(BR_FAC).map(([k,F])=>{const l=B.fac[k]||0,m=L.cap[k];
+      return `<div class="item fac"><div><div class="t">${F.n} <span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<l?"on":""}"></i>`).join("")}</span></div><div class="meta">${F.d}</div></div>${l<m?`<button class="btn sm gold" data-act="brfac" data-v="${r}" data-k="${k}" ${G.cash<F.c[l]?"disabled":""}>${fmt(F.c[l])}</button>`:'<span class="pill green">สูงสุด</span>'}</div>`;}).join("")}</div>
+      <p class="meta">ทำเลนี้อัปได้สูงสุดตามจุดที่เห็น · ลงทุนไปแล้วรวม ${fmt(B.spent||0)}</p></section>
+     <section class="px card"><h3>การเงินสัปดาห์ที่แล้ว</h3>
+      <div class="kv-row"><span>ค่าเรียน ${B.stu} คน × ${fmt(x.fee||0)}</span><b class="num pos">+${fmt((x.inc||0)-(x.purse||0))}</b></div>
+      <div class="kv-row"><span>เงินรางวัลนักมวยสาขา</span><b class="num pos">+${fmt(x.purse||0)}</b></div>
+      <div class="kv-row"><span>ค่าจ้างครูและนักมวย</span><b class="num neg">−${fmt(x.wages||0)}</b></div>
+      <div class="kv-row"><span>ค่าบำรุงสาขา${x.ords?" + ค่าคำสั่ง":""}</span><b class="num neg">−${fmt((x.up||0)+(x.ords||0))}</b></div>
+      ${(B.titles||[]).length?`<p class="meta">🏆 แชมป์จังหวัด: ${B.titles.map(t=>`${esc(t.f)} (${esc(ROAD_DEST[t.prov]?ROAD_DEST[t.prov].name:"")} ปี ${t.season})`).join(" · ")}</p>`:""}
+      ${H.length?`<p class="meta">รายเดือน: ${H.map(h=>`<b class="${h.inc-h.out<0?"neg":"pos"}">${fmt(h.inc-h.out)}</b>`).join(" · ")}</p>`:""}</section>`;}
+  if(sub==="people"){const hr=UI.brHire;
+    body=`<section class="px card"><h3>คนในสาขา</h3>${Object.entries(BR_ROLE).map(([k,R])=>{const s=brStaff(B,k),T=s&&BR_TRAIT[k].find(t=>t.k===s.tr);
+      return `<div class="item nw"><div><div class="t">${R.n}${s?` · ${esc(brName(s,r))} ${"★".repeat(s.sk)}${"☆".repeat(5-s.sk)}`:` · <span class="goldt">ว่าง</span>`}</div><div class="meta">${s?`${T?`<b>${T.n}</b> ${T.d} · `:""}ค่าจ้าง ${fmt(s.wage)}/สัปดาห์`:R.d}</div></div>
+       <div class="brbtns">${s?`<button class="btn sm ghost" data-act="brfire" data-v="${r}" data-k="${k}">ให้ออก</button>`:""}<button class="btn sm ${s?"":"gold"}" data-act="brhireopen" data-v="${k}">${s?"หาคนใหม่":"จ้างคน"}</button></div></div>
+       ${hr===k?`<div class="brcand">${brCand(G,B,k).map((c,i)=>{const T2=BR_TRAIT[k].find(t=>t.k===c.tr);return `<div class="item nw"><div><div class="t">${esc(brName(c,r))} ${"★".repeat(c.sk)}${"☆".repeat(5-c.sk)}</div><div class="meta"><b>${T2.n}</b> ${T2.d} · ค่าจ้าง ${fmt(c.wage)}/สัปดาห์</div></div><button class="btn sm gold" data-act="brhire" data-v="${r}" data-k="${k}" data-i="${i}" ${G.cash<BR_HIRE?"disabled":""}>จ้าง (${fmt(BR_HIRE)})</button></div>`;}).join("")||`<p class="meta">ยังไม่มีคนมาสมัครเพิ่ม รออีกสักสองสามสัปดาห์</p>`}<p class="meta">คนที่มาสมัครเปลี่ยนทุก 4 สัปดาห์ · ชื่อเสียงค่ายหลักยิ่งสูง ยิ่งมีคนเก่งมาสมัคร</p></div>`:""}`;}).join("")}</section>
+     <section class="px card"><h3>นักมวยสาขา ${(B.fighters||[]).length}/${brDorm(B)}</h3>${(B.fighters||[]).length?(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk).map(f=>`<div class="kv-row"><span>${esc(brName(f,r))}${f.kid?` <span class="pill">เด็กปั้น</span>`:""}${f.title?` <span class="pill gold">🏆×${f.title}</span>`:""}${f.inj?` <span class="pill">เจ็บ ${f.inj} สัปดาห์</span>`:""}</span><span class="meta">ฝีมือ ${f.sk.toFixed(1)} · ชนะ ${f.w} แพ้ ${f.l}</span></div>`).join(""):`<p class="meta">${brStaff(B,"coach")?(brDorm(B)?"ครูฝึกกำลังหานักมวยมาเข้าค่าย":"สร้างหอพักนักมวยก่อน ถึงจะมีนักมวยมาอยู่"):"จ้างครูฝึกก่อน ครูจะหานักมวยมาเข้าค่ายให้"}</p>`}</section>`;}
+  if(sub==="ord"){const n=brSlots(B);
+    body=`<section class="px card"><h3>คำสั่งแนวทางค่าย</h3><p class="meta">ตั้งไว้แล้วสาขาจะทำตามทุกสัปดาห์จนกว่าจะเปลี่ยน · ผลค่อย ๆ ขึ้นเต็มที่ในราว 6 สัปดาห์ · ช่องคำสั่ง ${n} ช่อง${n<3?` (${brStaff(B,"mgr")?"ผู้จัดการ ★4 ขึ้นไปได้ 3 ช่อง":"จ้างผู้จัดการแล้วได้ 2 ช่อง"})`:""}</p>
+      ${Array.from({length:n},(_,i)=>{const o=(B.ord||[])[i];return `<div class="brslot"><div class="t">ช่อง ${i+1}: ${o?`<b>${BR_ORD[o.k].n}</b> <small class="meta">ผล ${Math.round(brEff(B,o.k)*100)}%</small>`:"<span class=\"meta\">ยังไม่ได้ตั้ง</span>"}</div>
+       <div class="seg sm brords">${Object.entries(BR_ORD).map(([k,O])=>{const used=(B.ord||[]).some((x,j)=>x&&x.k===k&&j!==i),lock=k==="foreign"&&!brTrait(B,"teacher","eng");return `<button data-act="brord" data-v="${r}" data-k="${k}" data-i="${i}" aria-pressed="${!!(o&&o.k===k)}" ${used||lock?"disabled":""} title="${O.d}">${O.n}</button>`;}).join("")}${o?`<button data-act="brord" data-v="${r}" data-k="" data-i="${i}">ล้าง</button>`:""}</div></div>`;}).join("")}
+      <div class="brordhelp">${Object.values(BR_ORD).map(O=>`<p class="meta"><b>${O.n}</b> ${O.d}</p>`).join("")}</div></section>`;}
+  if(sub==="log")body=`<section class="px card"><h3>บันทึกสาขา</h3>${(B.log||[]).map(l=>`<p class="brlog ${l.tone}"><small>ปี ${Math.ceil(l.w/52)} สัปดาห์ ${((l.w-1)%52)+1}</small> ${esc(l.t)}</p>`).join("")||`<p class="meta">ยังไม่มีเรื่องอะไร</p>`}</section>`;
+  return head+vp+seg+body;}
+
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  brsel:d=>{UI.brSel=d.v;UI.brHire=null;UI.brVisit=null;render();},
+  brsub:d=>{UI.brSub=d.v;UI.brHire=null;render();},
+  brtour:d=>{const r=d.v;if(!brCanOpen(G,r))return;playScene(brTourScene(G,r),()=>{UI.tab="camp";UI.csub="branch";UI.brPick=r;render();},{bg:BR_BG[r],look:"casual"});},
+  brpickno:()=>{UI.brPick=null;render();},
+  brbuy:d=>{if(brBuy(G,d.v,+d.k)){UI.brPick=null;UI.brSel=d.v;UI.brSub="people";AU.sfx("level");save();toast(`เปิดค่ายศิริชัยสาขา${RG[d.v].name}แล้ว · จ้างคนและตั้งคำสั่งได้เลย`);}else toast("เงินไม่พอ");render();},
+  brfac:d=>{if(brFacBuy(G,d.v,d.k)){AU.sfx("level");save();}else toast("เงินไม่พอ");render();},
+  brhireopen:d=>{UI.brHire=UI.brHire===d.v?null:d.v;render();},
+  brhire:d=>{if(brHire(G,d.v,d.k,+d.i)){UI.brHire=null;save();toast("จ้างแล้ว");}else toast("เงินไม่พอ");render();},
+  brfire:d=>{if(brFire(G,d.v,d.k))save();render();},
+  brord:d=>{if(brOrdSet(G,d.v,+d.i,d.k||null))save();render();},
+  brvisitpick:d=>{UI.brVisit=UI.brVisit===d.v?null:d.v;render();},
+  brvisitno:()=>{UI.brVisit=null;render();},
+  brvisit:d=>{UI.brVisit=null;if(!brVisit(G,d.v,d.k,()=>render()))toast("ยังไปเยี่ยมไม่ได้");render();}});
+
+/* the week runs inside the chapter's own weekly step */
+if(typeof REGION!=="undefined"&&!REGION.__br){REGION.__br=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{brWeekly(G);}catch(e){console.error(e);}};}
+
+// ================= v1.92 (hidden with the regional chapter) มหากาพย์สี่ภาค — the regions' stories beside the cups =================
+/* Man (9 Dec 2026): each region's trouble keeps going after the off-schedule fight — the camp goes back to provinces it already
+   holds the belt of (local trips) to chase the enemy's network, one province at a time, collects four clues, then a big clash,
+   then the champion (or her family) asks us to open a branch there. Not needed for the cups; needed for that region's branch.
+   Rules: old story stays · the epic fixes outside trouble (gangs, sasaeng, contracts), hearts stay in the champions' own chapters ·
+   never rewrite a past · works whether or not the champion has joined · no new portraits (narration, phones, existing faces).
+   Spec: claude/regional-epic-plan.md (v2). */
+
+/* foes: the existing gang sprites under new names */
+if(typeof QK!=="undefined")Object.assign(QK,{
+  ep_n1:{fst:"pressure",name:"ลูกน้องจินหลงคุมบ่อนริมโขง",sprite:"rg_jinlong1",lvl:-.8,tilt:{punch:1.5,power:1,iq:-1.5},color:"#3c6e5a",grp:"gang"},
+  ep_n2:{fst:"power",name:"นักเลงรับจ้างถือโฉนดปลอม",sprite:"rg_jinlong1",lvl:-.5,tilt:{power:2,punch:1,speed:-1},color:"#2f5546",grp:"gang"},
+  ep_n3:{fst:"inside",name:"คนคุมสวนของจินหลง",sprite:"rg_jinlong1",lvl:-.3,tilt:{knee:1.5,clinch:1.5,iq:-1},color:"#2f5546",grp:"gang"},
+  ep_n4:{fst:"counter",name:"ยามโรงงานเซรามิก",sprite:"rg_jinlong1",lvl:-.2,tilt:{guard:1.5,counter:1},color:"#3c6e5a",grp:"gang"},
+  ep_n5:{fst:"power",name:"นักมวยรับจ้างของนายใหญ่",sprite:"rg_jinlong2",lvl:.5,tilt:{power:2,punch:1.5,dur:1},color:"#1f3d33",grp:"gang"},
+  ep_n6:{fst:"power",name:"เฮียหลง (กลับมาเอาคืน)",sprite:"rg_jinlong2",lvl:.8,tilt:{power:2,punch:1.5,dur:1.5,foot:-1},color:"#c9a227",grp:"gang"},
+  ep_i1:{fst:"pressure",name:"แมวมองนาคาประจำอำเภอ",sprite:"rg_chaytrae1",lvl:-.8,tilt:{punch:1.5,iq:-1},color:"#1f6b3a",grp:"gang"},
+  ep_i2:{fst:"power",name:"โค้ชลดน้ำหนักของนาคา",sprite:"rg_chaytrae1",lvl:-.4,tilt:{power:2,dur:1,speed:-1},color:"#14532d",grp:"gang"},
+  ep_i3:{fst:"inside",name:"นักมวยรับจ้างนาคา",sprite:"rg_chaytrae2",lvl:.2,tilt:{knee:1.5,punch:1,power:1},color:"#0f3d24",grp:"gang"},
+  ep_i4:{fst:"power",name:"หัวหน้าแมวมองนาคาภาคอีสาน",sprite:"rg_chaytrae2",lvl:.7,tilt:{power:2,punch:1.5,dur:1},color:"#0b2e1b",grp:"gang"},
+  ep_s1:{fst:"pressure",name:"คนเก็บค่าคุ้มครองไวต์แบร์",sprite:"rg_russian1",lvl:-.8,tilt:{punch:1.5,power:1,iq:-1.5},color:"#5a6b7a",grp:"gang"},
+  ep_s2:{fst:"inside",name:"ลูกเรือเรือเร็วไวต์แบร์",sprite:"rg_russian1",lvl:-.4,tilt:{clinch:1.5,knee:1,power:1},color:"#44525e",grp:"gang"},
+  ep_s3:{fst:"power",name:"ดิมา (กลับมาเอาคืน)",sprite:"rg_russian1",lvl:.1,tilt:{power:1.5,punch:1.5,dur:1},color:"#33404b",grp:"gang"},
+  ep_s4:{fst:"power",name:"บอริส หมีขาวแห่งอันดามัน",sprite:"rg_russian2",lvl:.8,tilt:{power:2,punch:1.5,dur:1.5,foot:-1},color:"#e8eef4",grp:"gang"},
+  ep_c1:{fst:"footwork",name:"ตากล้องคลิปปลอม",sprite:"rg_sasaeng1",lvl:-.9,tilt:{speed:1.5,iq:-1},color:"#b84d8c",grp:"gang"},
+  ep_c2:{fst:"pressure",name:"ซาแซงถือแท่งไฟรุ่นใหม่",sprite:"rg_sasaeng1",lvl:-.5,tilt:{punch:1.5,iq:-1.5},color:"#9b3d76",grp:"gang"},
+  ep_c3:{fst:"counter",name:"รองหัวหน้าแฟนคลับซาแซง",sprite:"rg_sasaeng1",lvl:-.1,tilt:{counter:1.5,guard:1},color:"#7d2f60",grp:"gang"},
+  ep_c4:{fst:"counter",name:"หัวหน้าแฟนคลับซาแซง (บัญชีใหม่)",sprite:"rg_sasaeng2",lvl:.8,tilt:{counter:2,guard:1.5,punch:1},color:"#5b1f46",grp:"gang"}});
+
+/* ---------- state + helpers ---------- */
+const epS=(G,r)=>{const R=G.region;R.ep=R.ep||{};return R.ep[r]=R.ep[r]||{done:{},ally:[]};};
+const epCid=r=>RG_CID0[r];
+/* act 1 behind us: her off-schedule trouble was won, or the cup is ours */
+const epStarted=(G,r)=>{const R=G.region;return !!(R&&(((R.side||{})[r]||{}).won||(R.cups||[]).includes(r)));};
+const epClues=(G,r)=>{const S=epS(G,r),E=EPIC[r];return E?E.eps.filter(e=>e.clue&&S.done[e.id]).length:0;};
+const epAllDone=(G,r)=>{const E=EPIC[r],S=epS(G,r);return !!E&&E.eps.every(e=>S.done[e.id]);};
+/* the next one or two chapters whose province belt we hold — the trail opens a step at a time */
+function epOpen(G,r){const E=EPIC[r],R=G.region;if(!E||!R||!epStarted(G,r))return [];const S=epS(G,r),out=[];
+  for(const e of E.eps){if(S.done[e.id])continue;if(e.after&&!S.done[e.after])break;out.push(e);if(out.length>=2)break;}
+  return out.filter(e=>(R.belts[r]||{})[e.dest]);}
+function epDueAt(G,dest){const D=ROAD_DEST[dest];if(!D||!G.region)return null;return epOpen(G,D.r).find(e=>e.dest===dest)||null;}
+const epInT=(G,T,id)=>rgIn(G,id)&&(!T||!T.party||T.party.includes(id));
+/* how the champion shows up: on the trip with us, at home in her region, or on a video call from our camp */
+function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
+  if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}ที่มากับทริปนี้เดินนำไปเอง ไม่ต้องให้ใครบอกทาง`}:{n:"nar",t:`${nm}วิดีโอคอลมาจากค่ายศิริชัย หน้าจอสั่นตามรถที่วิ่ง`};
+  return {n:"nar",t:`${nm}มารอที่ล็อบบี้โรงแรมตั้งแต่หัวค่ำ`};}
+const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
+const epN=t=>({n:"nar",t});
+const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
+/* the travelling girl with the most heart says something (falls back to narration) */
+function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
+  return f&&lines[f.id]?{n:f.id,l:"casual",t:lines[f.id]}:f&&lines.any?{n:f.id,l:"casual",t:lines.any}:null;}
+const epHas=(G,T,id)=>epInT(G,T,id);
+
+/* ---------- running a chapter: the call, the choice, bout after bout ---------- */
+function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;
+  const intro=e.intro(G,T).filter(Boolean).map(x=>({...x}));if(intro[0])intro[0].bg="hotel_room";{const k=intro.findIndex((x,i)=>i>0&&x.n==="nar"&&!x.bg);if(k>0)intro[k].bg=e.bg||REGION.hotelBg[r];else if(intro[1]&&!intro[1].bg)intro[1].bg=e.bg||REGION.hotelBg[r];}
+  playScene([...intro,{n:"nar",t:"จะทำยังไงดี?",choice:[{t:e.go||"ไปจัดการคืนนี้เลย",fx:()=>{go=1;}},{t:"คืนนี้ยังไม่พร้อม ไว้ทริปหน้า",then:[epN("ทุกคนกลับเข้าห้อง เรื่องนี้ยังรออยู่ที่จังหวัดเดิม")]}]}],()=>{
+    if(!go){save();done();return;}epBout(G,T,e,r,0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
+function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
+  const P=T&&T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));
+  const fin=won=>{if(won){S.done[e.id]=gameWeek(G);G.rep=(G.rep||0)+.5;if(e.ally&&!S.ally.some(a=>a.nm===e.ally.nm))S.ally.push({...e.ally});G.log=G.log||[];G.log.push(`${EPIC[r].title} · ${e.name}${e.clue?` · ได้เบาะแส: ${e.clue} (${epClues(G,r)}/4)`:""}`);}
+    playScene((won?e.win(G,T):e.lose(G,T)).filter(Boolean),()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});};
+  if(!riders.length){fin(false);return;}
+  let pick=null;
+  playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
+    ...riders.slice(0,4).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
+    {t:"ถอยก่อน ค่อยมาใหม่",then:[epN("ค่ายถอยกลับก่อน เรื่องนี้ยังไม่จบ")]}]}],()=>{
+    if(!pick){fin(false);return;}
+    const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
+    const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title};
+    openFight(b,()=>{me.injury=inj;const L=G.region.lastRes,res=L&&L.bid===b.id?L.res:null;save();
+      if(res!=="W"){fin(false);return;}
+      if(i+1>=N){fin(true);return;}
+      playScene([epN(`${me.name}ชนะ! ${(e.between||[])[i]||""}`)],()=>epBout(G,T,e,r,i+1,done),{bg:e.bg||REGION.hotelBg[r],look:"casual"});});},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
+
+/* ---------- the big clash (back home at the camp, a week after the last clue) and the invitation ---------- */
+function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)return false;
+  for(const r of RG_ORDER){const E=EPIC[r],S=R.ep[r];if(!E||!S)continue;
+    if(!S.fin&&epAllDone(G,r)&&now>=Math.max(...Object.values(S.done))+1&&(S.finTry==null||now>=S.finTry+2)){S.finTry=now;epFinal(G,r,done);return true;}
+    if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
+  return false;}
+function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin"};let go=0;
+  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ทั้งค่ายพร้อมไหม?",choice:[{t:F.go||"ไปกันทั้งค่าย",fx:()=>{go=1;}},{t:"ขอเวลาเตรียมตัวอีกสองสัปดาห์",then:[epN("ทุกคนแยกย้ายไปซ้อมต่อ เรื่องนี้จะกลับมาอีกครั้ง")]}]}],()=>{
+    if(!go){save();done();return;}
+    const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · จบเรื่อง${RG[r].name} · ชื่อเสียง +3`);}
+      playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
+    if(F.pre)F.pre(G,()=>epBoutCamp(G,e,r,0,end));else epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
+function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
+  let pick=null;
+  playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · ศึกใหญ่ คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
+    ...riders.slice(0,5).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
+    {t:"ถอยก่อน ขอเวลาเตรียมตัว",then:[epN("ค่ายถอยกลับไปตั้งหลัก ศึกนี้ยังรออยู่")]}]}],()=>{
+    if(!pick){end(false);return;}
+    const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
+    const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title};
+    openFight(b,()=>{me.injury=inj;const L=G.region.lastRes,res=L&&L.bid===b.id?L.res:null;save();
+      if(res!=="W"){end(false);return;}if(i+1>=N){end(true);return;}
+      playScene([epN(`${me.name}ชนะ! ${(e.between||[])[i]||""}`)],()=>epBoutCamp(G,e,r,i+1,end),{bg:e.bg,look:"casual"});});},{bg:e.bg,look:"casual"});}
+
+/* ---------- what the pages show ---------- */
+function epLine(G,r){const E=EPIC[r];if(!E||!G.region||!epStarted(G,r))return "";const S=epS(G,r),n=epClues(G,r),O=epOpen(G,r),R=G.region;
+  if(S.inv)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว${brOf(G,r)?" · มีสาขาแล้ว":" · เปิดสาขาได้ที่ ค่าย ▸ สาขา"}</div>`;
+  if(S.fin)return `<div class="ep-line done">📜 ${esc(E.title)} · จบแล้ว · รอข่าวจาก${esc(RG[r].champ)}</div>`;
+  if(epAllDone(G,r))return `<div class="ep-line hot">📜 ${esc(E.title)} · เบาะแสครบ ${n}/4 · ศึกใหญ่จะมาถึงค่ายเร็ว ๆ นี้</div>`;
+  const next=E.eps.find(e=>!S.done[e.id]),wait=next&&!(R.belts[r]||{})[next.dest];
+  return `<div class="ep-line">📜 ${esc(E.title)} · เบาะแส ${n}/4${O.length?` · <b>มีเรื่องรออยู่ที่ ${O.map(e=>esc(ROAD_DEST[e.dest].name)).join(" · ")}</b> (ไปเที่ยวเวทีท้องถิ่นจังหวัดนั้น)`:wait?` · ได้เข็มขัดจังหวัด${esc(ROAD_DEST[next.dest].name)}ก่อน เรื่องถึงจะไปต่อ`:""}</div>`;}
+const epBadge=(G,dest)=>epDueAt(G,dest)?`<span class="ep-badge">📜 มีเรื่องรออยู่</span>`:"";
+
+
+/* ---------- hooks into the chapter ---------- */
+if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
+  /* local trips: the chapter takes the first night (or comes straight after the bout on a quick trip) */
+  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen&&T.local){const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>n0.call(this,T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
+  const t0=REGION.trip;REGION.trip=function(b,done){const R=G.region,T=R&&R.trip&&R.trip.bid===b.id?{...R.trip}:null;
+    if(T&&T.local&&T.quick&&this.canQuick(G,T.dest)){const e=epDueAt(G,T.dest);if(e){return t0.call(this,b,()=>epRun(G,T,e,ROAD_DEST[T.dest].r,done));}}
+    return t0.call(this,b,done);};
+  const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
+  const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>`,`data-v="${p}">📜 ${esc(ROAD_DEST[p].name)}<small>`);}}catch(e){}return h;};
+  /* the quick-trip box is always offered for a story trip */
+  const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
+
+const EPIC={};
+
+/* ================= ภาคเหนือ · ใบบัว · เงาจินหลง ================= */
+EPIC.north={title:"เงาจินหลง",cid:"baibua",land:2,inviteBg:"home_baibua",
+ eps:[
+  {id:"n1",dest:"chiangrai",name:"บ่อนลอยน้ำริมโขง",bg:"mekong",ring:"bg_ring_chiangrai.webp",clue:"สมุดบัญชีบ่อน",
+   ally:{role:"mgr",nm:"ลุงคำ คนขับเรือข้ามโขง",sk:4,tr:"steady"},
+   foes:[{qk:"ep_n1",t:"เวทีนี้ของนาย คนนอกห้ามขึ้น เว้นแต่จะมาเป็นกระสอบ"},{qk:"ep_n2",t:"แกเหยียบเรือผิดลำแล้ว ค่ายเชียงใหม่"}],
+   between:["เสียงคนดูบนเรือเงียบลงทั้งลำ คนคุมบ่อนอีกคนถอดเสื้อแจ็กเก็ตหนังโยนทิ้ง"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epC("north","sad","ตั้งแต่จินหลงถอยไป ที่สปาก็สงบดีเจ้า… แต่พ่อได้ข่าวมาว่าที่เชียงแสนมีบ่อนลอยน้ำเปิดใหม่ คนคุมใส่เสื้อหนังดำเหมือนคนของเฮียหลงบ่ผิด"),
+    epN("ริมโขงตอนสามทุ่ม เรือยนต์ลำใหญ่จอดนิ่งกลางน้ำ ไฟสีส้มลอดม่านออกมา มีเสียงเชียร์มวยดังข้ามมาถึงฝั่ง"),
+    epN("ลุงคนขับเรือข้ามฟากชื่อคำ ยืนสูบยาเส้นอยู่ที่ท่า พูดเบา ๆ ว่าเรือลำนั้นจัดมวยพนันทุกคืน ใครแพ้หนี้ก็ต้องขายที่ให้คนของเขา"),
+    epGirl(G,T,{kati:"ขายที่ใช้หนี้…เหมือนที่เขาเคยจะเอาสปาของใบบัวเลยค่ะ",mali:"มะลิว่าเรือลำนั้นน่ากลัวจังค่ะ… แต่ถ้าปล่อยไว้ คนแถวนี้คงโดนอีกเยอะ",any:"ถ้าเราไม่ไป ก็คงไม่มีใครไปแล้ว"}),
+    epC("north","angry","หนูอยากรู้ว่าเงินจากเรือลำนั้นไหลไปที่ไหนเจ้า ลุงคำว่าบัญชีอยู่ในตู้เหล็กท้ายเรือ")],
+   go:"ให้ลุงคำพาเรือไปเทียบ แล้วขึ้นเวทีบนเรือ",
+   win:(G,T)=>[epN("คนคุมบ่อนสองคนลงไปนอนกองที่พื้นเรือ คนดูแตกฮือ ลุงคำงัดตู้เหล็กท้ายเรือออกได้ในห้านาที"),
+    epC("north","sad","สมุดบัญชี…ทุกหน้าโอนเงินไปบัญชีเดียวกันหมดเจ้า ชื่อบริษัทที่หนูบ่เคยได้ยิน"),
+    epNpc("ลุงคำ","สามสิบปีที่ข้าขับเรือข้ามโขง ไม่เคยเห็นใครกล้าขึ้นเรือลำนั้น…ถ้าค่ายเอ็งต้องการคนเฝ้าบ้านที่ไหน บอกข้าคำเดียว"),
+    epN("เบาะแสชิ้นแรก: สมุดบัญชีบ่อน เงินทุกบาทไหลไปที่ \"นายใหญ่\" คนเดียว")],
+   lose:()=>[epN("ค่ายถอยกลับขึ้นฝั่ง เรือลำนั้นยังเปิดไฟสีส้มอยู่กลางโขง")]},
+  {id:"n2",dest:"nan",name:"ที่ดินบ่อเกลือ",bg:"mountain",ring:"bg_ring_nan.webp",clue:"โฉนดปลอม",
+   ally:{role:"coach",nm:"ครูแปง ครูมวยเฒ่าบ่อเกลือ",sk:4,tr:"old"},
+   foes:[{qk:"ep_n2",t:"ชาวบ้านเซ็นขายแล้ว แกจะมายุ่งทำไม"},{qk:"ep_n3",t:"ที่ดินนี้ของนายใหญ่ จะเกลือหรือจะทอง ก็ของนายใหญ่"}],
+   between:["ชาวบ้านที่ยืนดูอยู่ห่าง ๆ เริ่มขยับเข้ามาใกล้เวทีดิน"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epNpc("พ่อใบบัว","ชาวบ้านบ่อเกลือโทรมาหาพ่อ บอกว่ามีคนเอาโฉนดมาอ้างว่าที่ทำเกลือทั้งหมู่บ้านถูกขายไปแล้ว บ่อเกลือที่ต้มกันมาหลายร้อยปีจะโดนรื้อทำรีสอร์ท","baibua_dad"),
+    epN("ที่บ่อเกลือ ชาวบ้านยืนล้อมเตาต้มเกลือ หม้อเหล็กใบใหญ่ยังมีควันลอย ข้าง ๆ มีชายเสื้อหนังดำสองคนถือแฟ้มเอกสาร"),
+    epN("ครูมวยเฒ่าของหมู่บ้านชื่อครูแปง ถอดรองเท้าแตะวางข้างเวทีดินหน้าวัด บอกว่าถ้าจะคุยกับคนพวกนี้ ต้องคุยภาษาเดียวที่พวกมันฟัง"),
+    epC("north","angry","โฉนดพวกนี้ปลอมแน่เจ้า ที่ตรงนี้เป็นที่วัด หนูต้องเอาตัวจริงไปให้พ่อดู")],
+   win:(G,T)=>[epN("คนถือแฟ้มทิ้งเอกสารแล้ววิ่งขึ้นรถหนีไป ครูแปงเก็บโฉนดที่ตกอยู่บนพื้นขึ้นมาส่องกับแดด"),
+    epNpc("ครูแปง","ตราครุฑเบี้ยว เลขที่ดินไม่ตรงกับอำเภอ…ของปลอมทั้งปึก"),
+    epC("north","happy","หนูจะเอาไปให้พ่อ พ่อรู้จักคนที่ดินอำเภอเจ้า"),
+    epNpc("ครูแปง","ค่ายศิริชัย…ข้าแก่แล้ว แต่ยังสอนมวยได้ ถ้าเอ็งมีเด็กให้ข้าสอนที่ไหน ข้าจะไป"),
+    epN("เบาะแสชิ้นที่สอง: โฉนดปลอม ประทับตราบริษัทเดียวกับในสมุดบัญชีบ่อน")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน ชาวบ้านบ่อเกลือยังยืนเฝ้าเตาต้มเกลือทั้งคืน")]},
+  {id:"n3",dest:"uttaradit",name:"สวนทุเรียนลับแล",bg:"farm",ring:"bg_ring_uttaradit.webp",clue:"สัญญาซื้อขายย้อนหลัง",
+   ally:{role:"teacher",nm:"น้ำผึ้ง ลูกสาวเจ้าของสวนลับแล",sk:4,tr:"kids"},
+   foes:[{qk:"ep_n3",t:"เจ้าของสวนเซ็นสัญญาแล้ว ทุเรียนทั้งสวนต้องขายราคาเรา"},{qk:"ep_n2",t:"ผู้หญิงชกมวยก็กลับไปชกบนเวทีเถอะ อย่ามายุ่งเรื่องสวน"}],
+   between:["ลูกน้องอีกคนวางตะกร้าทุเรียนลงแล้วเดินขึ้นมาแทน"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epN("สวนทุเรียนบนเขาที่ลับแล ลูกทุเรียนหล่นเต็มโคนต้นแต่ไม่มีใครกล้าเก็บ เพราะมีคนของจินหลงยืนคุมทางลงเขา"),
+    epN("ลูกสาวเจ้าของสวนชื่อน้ำผึ้ง เล่าว่าพ่อของเธอถูกบังคับเซ็นสัญญาขายทุเรียนทั้งสวนในราคาครึ่งเดียว และสัญญาลงวันที่ย้อนหลังไปหกเดือน"),
+    epHas(G,T,"kati")?{n:"kati",l:"casual",f:"angry",t:"ที่นี่ใกล้ศาลครูท่าเสาแค่นี้เองค่ะ…ใครจะมาทำแบบนี้กับคนลับแลไม่ได้"}:null,
+    epHas(G,T,"kati")?epC("north","happy","กะทิ…ไปด้วยกันนะเจ้า ท่าเสาสองคนอยู่ข้างกัน"):epC("north","angry","หนูจำได้ว่าศาลครูท่าเสาอยู่ห่างจากนี่บ่ถึงสิบกิโล…ไม่ยอมเจ้า")],
+   win:(G,T)=>[epN("คนคุมสวนสองคนขอยอมแพ้ ส่งกระเป๋าเอกสารคืนให้น้ำผึ้งเอง"),
+    epNpc("น้ำผึ้ง","สัญญาตัวจริง…วันที่ลงย้อนหลังจริง ๆ ด้วย พ่อเซ็นตอนโดนล้อมอยู่กลางสวน"),
+    epHas(G,T,"kati")?{n:"kati",l:"casual",f:"happy",t:"ปู่ชัยต้องดีใจแน่ค่ะ ที่ท่าเสาได้ปกป้องลับแล"}:null,
+    epNpc("น้ำผึ้ง","หนูสอนเด็กในหมู่บ้านอ่านหนังสือทุกเย็น…ถ้าค่ายพี่เปิดคลาสสอนเด็กที่ไหน เรียกหนูนะคะ"),
+    epN("เบาะแสชิ้นที่สาม: สัญญาลงวันที่ย้อนหลัง มีลายเซ็นพยานคนเดียวกับในโฉนดปลอม")],
+   lose:()=>[epN("ค่ายถอยลงจากเขา ทุเรียนยังหล่นเต็มโคนต้นโดยไม่มีใครเก็บ")]},
+  {id:"n4",dest:"lampang",name:"โรงงานเซรามิกลำปาง",bg:"night_north",ring:"bg_ring_lampang.webp",clue:"รายชื่อผู้ถือหุ้น",
+   foes:[{qk:"ep_n4",t:"โรงงานปิดแล้ว ไม่รับแขก"},{qk:"ep_n3",t:"ชามไก่ใบละห้าบาท แต่ของในโกดังนี่ราคาเป็นล้าน แกไม่ควรเห็น"},{qk:"ep_n5",t:"นายใหญ่จ้างข้ามาเฝ้าสิ่งนี้ ไม่ได้จ้างมาแพ้"}],
+   between:["ยามคนที่สองเปิดไฟโกดังจนสว่าง ชามลายไก่เรียงเป็นภูเขาอยู่รอบเวที","นักมวยรับจ้างที่นั่งดูอยู่มุมห้องลุกขึ้นช้า ๆ"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epC("north","sad","บริษัทในสมุดบัญชี โฉนด กับสัญญา…ที่อยู่จดทะเบียนตรงกันหมดเจ้า โรงงานชามไก่เก่าในลำปาง"),
+    epN("โรงงานเซรามิกเก่าเปิดไฟอยู่ชั้นเดียว รถตู้ป้ายดำจอดหน้าโกดังสามคัน ไม่มีเสียงเครื่องปั้นสักเครื่อง"),
+    epGirl(G,T,{rin:"โรงงานที่ไม่ผลิตอะไร แต่มีเงินเข้าออกทุกวัน…ฟอกเงินชัด ๆ",ploy:"ข้างในต้องมีของที่เขากลัวคนเห็น",any:"ไฟเปิดแค่ชั้นเดียว แต่มีรถจอดสามคัน…"}),
+    epN("เสียงโทรศัพท์ดังจากในรถตู้คันกลาง ผู้ชายที่รับสายพูดแค่ว่า \"ครับนาย…ครับ\" แล้วหันมามองทางค่ายพอดี")],
+   win:(G,T)=>[epN("ในตู้เอกสารหลังโกดังมีแฟ้มรายชื่อผู้ถือหุ้นของบริษัท ทุกชื่อเป็นชื่อปลอม ยกเว้นลายเซ็นท้ายแฟ้มที่เหมือนกันทุกหน้า"),
+    epC("north","angry","ลายเซ็นนี้…หนูเคยเห็นในจดหมายเสนอซื้อสปาที่ส่งมาหาพ่อเจ้า"),
+    epN("รถตู้คันกลางติดเครื่องแล้วออกไปก่อนใครจะทันเห็นคนข้างใน กระจกดำทั้งคัน"),
+    epN("เบาะแสชิ้นที่สี่: รายชื่อผู้ถือหุ้น ทุกเส้นทางชี้ไปที่นายใหญ่คนเดียว")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน รถตู้สามคันยังจอดเฝ้าโกดังอยู่")]},
+  {id:"n5",dest:"lampang",after:"n4",name:"เฮียหลงเอาคืน",bg:"night_north",ring:"bg_ring_lampang.webp",
+   foes:[{qk:"ep_n5",t:"แกเอาแฟ้มของนายไป นายไม่พอใจ"},{qk:"ep_n6",t:"ครั้งที่แล้วข้าประมาท ครั้งนี้ข้าจะไม่ถอดสูท"}],
+   between:["เฮียหลงก้าวขึ้นเวทีเอง คราวนี้ไม่มีลูกน้องยืนข้างหลังสักคน"],
+   intro:(G,T)=>[epMeet(G,T,"north"),
+    epN("คืนแรกที่กลับมาลำปาง มีกระดาษสอดใต้ประตูห้องพักทุกห้อง ลายมือเดียวกันทุกแผ่น \"ลานจอดรถโรงงานเก่า เที่ยงคืน\""),
+    epNpc("เฮียหลง","แกทำให้ข้าเสียหน้าต่อหน้านาย…คืนนี้ข้าจะเอาคืน ไม่มีหลักฐาน ไม่มีนักข่าว มีแต่มวย","hialong_angry"),
+    epC("north","angry","เฮียหลง ถ้าเฮียแพ้คืนนี้ บอกนายของเฮียด้วยเน้อ ว่าภาคเหนือบ่ขายเจ้า")],
+   go:"รับคำท้า ไปลานจอดรถเที่ยงคืน",
+   win:(G,T)=>[epNpc("เฮียหลง","…แกไม่รู้หรอกว่านายใหญ่เป็นใคร แกไม่รู้หรอก","hialong"),
+    epN("โทรศัพท์ในกระเป๋าเสื้อเฮียหลงสั่น เขาไม่รับ ปล่อยให้มันสั่นจนเงียบไปเอง"),
+    epNpc("เฮียหลง","อีกสองสัปดาห์ นายจะเปิดรีสอร์ทแห่งใหม่ที่แม่ริม จัดศึกมวยโชว์แขกวีไอพี…ถ้าแกอยากเจอนาย ไปที่นั่น","hialong"),
+    epN("เฮียหลงเดินออกไปจากลานจอดรถคนเดียว ไม่หันกลับมาอีก")],
+   lose:()=>[epN("เฮียหลงหัวเราะแล้วเดินกลับเข้าความมืด ยังเหลืออีกยกให้แก้มือในทริปหน้า")]}],
+ fin:{bg:"gala",ring:"bg_gala_ballroom.webp",
+  foes:[{qk:"ep_n5",t:"แขกของนายจ่ายเงินมาดูผู้หญิงล้ม ข้าจะไม่ทำให้แขกผิดหวัง"},{qk:"ep_n4",t:"ห้องวีไอพีกำลังดูอยู่ ข้าจะไม่แพ้ต่อหน้านาย"},{qk:"ep_n6",t:"ข้าเลือกแล้ว ข้าจะชกให้ตัวเอง ไม่ใช่ให้นาย"}],
+  between:["ม่านห้องวีไอพีบนชั้นสองขยับนิดหนึ่ง แต่ไม่มีใครเห็นคนข้างหลัง","เสียงแขกในห้องจัดเลี้ยงเงียบลงทีละโต๊ะ"],
+  intro:G=>[epN("จดหมายเชิญสีดำขลิบทองมาถึงค่ายศิริชัย \"งานเปิดรีสอร์ทแม่ริม ศึกมวยโชว์แขกพิเศษ เชิญค่ายศิริชัยขึ้นชกสามคู่\" ไม่มีชื่อผู้ส่ง"),
+   epC("north","angry","นายใหญ่เชิญเราเองเจ้า…หนูจะไปด้วย พ่อกับแม่ก็จะไป หลักฐานทั้งสี่ชิ้นอยู่ในกระเป๋าพ่อแล้ว"),
+   epNpc("พ่อใบบัว","พ่อนัดนักข่าวไว้สามสำนัก รอหน้ารีสอร์ท พอหนูชนะคู่สุดท้าย พ่อจะเดินเข้าไปพร้อมแฟ้ม","baibua_dad"),
+   epN("คืนงานเปิด ห้องจัดเลี้ยงเต็มไปด้วยแขกชุดราตรี เวทีมวยตั้งอยู่กลางห้อง บนชั้นสองมีห้องวีไอพีกระจกดำบานเดียว")],
+  win:G=>[epN("เฮียหลงลงไปนั่งที่มุมเวที ถอดนวมวางข้างตัว แล้วพยักหน้าให้ผู้จัดการค่ายศิริชัยครั้งเดียว"),
+   epN("พ่อใบบัวเดินเข้ามาพร้อมนักข่าวสามสำนัก แฟลชกล้องสว่างทั้งห้อง แขกวีไอพีลุกหนีทีละคน"),
+   epN("โทรศัพท์ของผู้จัดการค่ายดังขึ้น เบอร์ไม่แสดง เสียงผู้ชายพูดช้า ๆ ว่า \"ค่ายเล็ก ๆ ของคุณทำเงินผมหายไปหลายร้อยล้าน…ยินดีด้วย\" แล้ววางสาย"),
+   epN("ม่านห้องวีไอพีเปิดออก ข้างในว่างเปล่า มีแค่แก้วไวน์ที่ยังไม่ได้ดื่ม"),
+   epC("north","happy","จบแล้วเจ้า…ที่ดินของชาวบ้าน บ่อเกลือ สวนลับแล สปาของพ่อ ปลอดภัยหมดแล้ว"),
+   epN("สัปดาห์ต่อมา ข่าวรีสอร์ทแม่ริมโดนสั่งปิดขึ้นหน้าหนึ่งหนังสือพิมพ์ภาคเหนือทุกฉบับ")],
+  lose:G=>[epN("ค่ายศิริชัยถอยออกจากห้องจัดเลี้ยง พ่อใบบัวยังถือแฟ้มหลักฐานไว้แน่น \"ไม่เป็นไร เรามีเวลา\" นายใหญ่จะจัดงานอีกครั้งในอีกสองสัปดาห์")]},
+ invite:G=>[epN("พ่อแม่ใบบัวขับรถมาถึงค่ายศิริชัยแต่เช้า ในรถมีกระเช้าผลไม้ ทุเรียนลับแลสองลูก กับเกลือบ่อเกลือหนึ่งโถ"),
+  epNpc("แม่ใบบัว","ชาวบ้านฝากมาขอบคุณทุกคนเลยจ้ะ","baibua_mom_soft"),
+  epNpc("พ่อใบบัว","ที่ดินเชิงดอยแม่ริมที่จินหลงเคยหมายตา เจ้าของเดิมเขาไม่อยากขายให้ใครแล้ว…เขาอยากให้ค่ายที่ช่วยไว้เป็นคนใช้","baibua_dad_smile"),
+  epC("north","flustered","พ่อกับแม่อยากให้ค่ายศิริชัยเปิดสาขาที่เชียงใหม่ฝั่งดอยเจ้า…หนูจะช่วยดูที่ให้เอง"),
+  epN("ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ")]};
+
+/* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
+/* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
+   He tears up the contract in the big clash but stays gruff — the warmth stays in her chats and cards (sticker, the empty seat). */
+EPIC.isan={title:"สายเลือดมวยโคราช",cid:"tabtim",land:2,inviteBg:"camp_phimai",
+ eps:[
+  {id:"i1",dest:"udon",name:"ค่ายเด็กบ้านเชียง",bg:"night_isan",ring:"bg_ring_udon.webp",clue:"สัญญานาคาลีกฉบับเด็ก (ข้อ 14.3)",
+   ally:{role:"teacher",nm:"ครูสมพร ครูใหญ่โรงเรียนบ้านเชียง",sk:4,tr:"fun"},
+   foes:[{qk:"ep_i1",t:"เด็กพวกนี้เซ็นแล้ว ผู้ปกครองก็เซ็นแล้ว แกจะมาขวางอะไร"},{qk:"ep_i2",t:"นาคาให้ทุนเด็ก ให้ข้าวเด็กกิน แกให้อะไรได้"}],
+   between:["แมวมองอีกคนดึงแฟ้มสัญญาไปซ่อนหลังเวที แล้วเดินขึ้นมาแทน"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epC("isan","angry","ครูใหญ่โรงเรียนบ้านเชียงโทรหาทับทิมเด้อ เด็กป.5 ป.6 ครึ่งห้องหายไปซ้อมมวยกับค่ายเด็กที่นาคาเปิด ไม่มาเรียนเป็นเดือนแล้ว"),
+    epN("ค่ายเด็กข้างแหล่งโบราณคดีบ้านเชียง ป้ายไวนิลสีเขียวทองแขวนหน้าประตู \"นาคาลีก ปั้นแชมป์ตั้งแต่ประถม\" เด็กตัวเล็ก ๆ ซ้อมเตะเป้ากันตั้งแต่บ่ายยันมืด"),
+    epNpc("ครูสมพร","ผู้ปกครองเซ็นเพราะเขาให้เงินเดือนละสองพัน แต่ไม่มีใครอ่านข้อสิบสี่ ครูอ่านแล้วนอนไม่หลับ"),
+    epC("isan","sad","ข้อ 14.3…น้องชายทับทิมที่เรียนนิติฯ เคยอธิบายข้อนี้ให้ฟังแล้วเด้อ ถ้าเด็กเลิกก่อนสิบแปด ครอบครัวต้องจ่ายคืนสิบเท่า")],
+   win:(G,T)=>[epN("แมวมองนาคาสองคนขึ้นรถกระบะออกไป ทิ้งแฟ้มสัญญาฉบับจริงไว้บนเก้าอี้พลาสติก"),
+    epNpc("ครูสมพร","เด็ก ๆ จะได้กลับมาเรียนแล้ว…ค่ายพี่มีคลาสสอนเด็กที่ไหน ครูขอไปช่วยสอนด้วยนะ ครูสอนมาสามสิบปี เด็กชอบคลาสครู"),
+    epC("isan","happy","ทับทิมจะส่งรูปสัญญาให้น้องชายดูเด้อ ข้อนี้…มันเหมือนที่พี่นิลเซ็นเป๊ะเลย"),
+    epN("เบาะแสชิ้นแรก: สัญญานาคาลีกฉบับเด็ก ข้อ 14.3 เหมือนกับสัญญาที่พี่นิลเซ็น")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน เด็ก ๆ ยังซ้อมเตะเป้าอยู่จนมืดค่ำ")]},
+  {id:"i2",dest:"khonkaen",name:"เวทีมหาวิทยาลัยขอนแก่น",bg:"night_isan",ring:"bg_ring_khonkaen.webp",clue:"ใบรายงานแพทย์",
+   ally:{role:"mgr",nm:"หมอแพรว นักศึกษาแพทย์ขอนแก่น",sk:4,tr:"steady"},
+   foes:[{qk:"ep_i2",t:"ลดน้ำหนักห้ากิโลในสามวัน นักมวยนาคาทำได้ทุกคน ถ้าทำไม่ได้ก็ไม่ใช่นักมวย"},{qk:"ep_i3",t:"เด็กนั่นล้มเพราะใจไม่สู้ ไม่ใช่เพราะข้า"}],
+   between:["โค้ชนาคาโยนผ้าเช็ดตัวลงพื้นแล้วตะโกนเรียกนักมวยรับจ้างขึ้นเวที"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epN("งานมวยการกุศลในมหาวิทยาลัยขอนแก่น ยกที่สอง นักมวยเด็กของนาคาล้มลงกลางเวทีเอง ทั้งที่ยังไม่โดนหมัด"),
+    epN("นักศึกษาแพทย์ชื่อแพรววิ่งขึ้นเวทีไปปฐมพยาบาล เด็กตัวซีด ปากแห้ง โค้ชนาคายืนกอดอกอยู่มุมเวที"),
+    epNpc("หมอแพรว","ขาดน้ำรุนแรง…เด็กสิบสามขวบโดนบังคับลดน้ำหนักห้ากิโลในสามวัน ใครปล่อยให้ทำแบบนี้!"),
+    epC("isan","angry","ทับทิมขึ้นไปเองก็ได้นะ! บ่ต้องมาห้าม!"),
+    epGirl(G,T,{rin:"ใบรายงานแพทย์ของเด็กคนนี้คือหลักฐานที่ดีที่สุด อย่าให้เขาเอาไปทิ้ง",ploy:"โค้ชแบบนี้ไม่ควรได้คุมเด็กอีก",any:"ให้ค่ายเราจัดการเองค่ะ ทับทิมดูแลน้องคนนั้นไว้ก่อน"})],
+   win:(G,T)=>[epN("โค้ชนาคาเก็บกระเป๋าหนีออกทางหลังเวที เด็กคนนั้นนอนให้น้ำเกลืออยู่ในห้องพยาบาลของมหาวิทยาลัย"),
+    epNpc("หมอแพรว","หมอเขียนใบรายงานแพทย์ไว้ครบแล้ว ลายเซ็นอาจารย์หมอด้วย…ถ้าค่ายพี่ต้องการคนดูแลนักมวยที่ไหน หนูไปได้ทุกเสาร์อาทิตย์"),
+    epC("isan","sad","พี่นิลก็เคยลดน้ำหนักแบบนี้ ตอนทับทิมยังเด็ก…พ่อดุพี่นิลจนพี่นิลร้องไห้ ทับทิมยังจำได้"),
+    epN("เบาะแสชิ้นที่สอง: ใบรายงานแพทย์ นาคาใช้เด็กเหมือนเครื่องจักร")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน หมอแพรวยังนั่งเฝ้าเด็กคนนั้นอยู่ทั้งคืน")]},
+  {id:"i3",dest:"buriram",name:"แมวมองนาคาที่บุรีรัมย์",bg:"fair",ring:"bg_ring_buriram.webp",clue:"สัญญาลูกชายเสือด่าง",
+   ally:{role:"coach",nm:"เสือด่าง อดีตแชมป์เวทีวัดสามสมัย",sk:4,tr:"hot"},
+   foes:[{qk:"ep_i1",t:"นาคาซื้อได้ทุกคนในภาคนี้ แกก็ด้วย บอกราคามา"},{qk:"ep_i3",t:"เสือด่างมันทรยศ ข้าจะขึ้นแทนมันเอง"}],
+   between:["เสือด่างเดินไปยืนข้างมุมค่ายศิริชัย ถอดเสื้อกล้ามพาดบ่าแล้วเชียร์เสียงดังกว่าใคร"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epN("ลานจอดรถข้างสนามใหญ่ที่บุรีรัมย์ แมวมองนาคาในเสื้อแจ็กเก็ตดำตัดแดงนีออนยืนพิงรถตู้ ถือซองเงินหนาเตอะ"),
+    epNpc("เสือด่าง","…ข้าเองแหละที่เคยท้าค่ายเอ็งที่งานวัด จำได้ไหม","suea"),
+    epNpc("เสือด่าง","ลูกชายข้าอายุสิบสี่ เซ็นนาคาไปเมื่อปีก่อน ตอนนี้มันไม่ได้เรียนหนังสือ ซ้อมจนเข่าพัง ข้าอยากเอาลูกคืน…แต่ข้าไม่มีเงินจ่ายค่าปรับ","suea_angry"),
+    epNpc("เสือด่าง","คนพวกนี้มันมาวันนี้เพื่อซื้อตัวเด็กเพิ่ม ข้าบอกมันว่า ค่ายผู้หญิงจากเชียงใหม่จะมาขวาง"),
+    epC("isan","happy","เสือด่างอยู่ฝั่งเราแล้วเด้อ! ฮ่า ๆ ใครจะไปคิด")],
+   win:(G,T)=>[epN("แมวมองนาคาโยนซองเงินขึ้นรถแล้วขับออกไป เสือด่างล้วงกระดาษพับสี่ทบออกมาจากกระเป๋ากางเกง"),
+    epNpc("เสือด่าง","สัญญาของลูกข้า ข้าเก็บไว้ ข้อเดียวกันเป๊ะ ๆ เอาไปใช้เถอะ…แล้วถ้าค่ายเอ็งเปิดค่ายที่ไหน เรียกข้าไปสอน ข้าชกผิดฝั่งมานานพอแล้ว","suea"),
+    epN("เบาะแสชิ้นที่สาม: สัญญาลูกชายเสือด่าง เด็กทั่วภาคอีสานโดนสัญญาฉบับเดียวกัน")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน เสือด่างยืนมองรถตู้นาคาอยู่ที่ลานจอดรถคนเดียว")]},
+  {id:"i4",dest:"buriram",after:"i3",name:"พี่นิลที่มุมฝั่งโน้น",bg:"fair",ring:"bg_ring_buriram.webp",
+   foes:[{qk:"ep_i3",t:"นาคาสั่งให้ข้าทำค่ายเอ็งให้อาย ต่อหน้าพี่ชายทับทิมด้วย"},{qk:"ep_i4",t:"หัวหน้าแมวมองอีสานไม่เคยแพ้ค่ายไหน และจะไม่แพ้ค่ายผู้หญิง"}],
+   between:["ที่มุมฝั่งนาคา พี่นิลหยิบผ้าเช็ดตัวขึ้นมาถือไว้ แต่ไม่ได้โยน"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epN("นาคาจัดเวทีท้าค่ายศิริชัยกลางลานงานวัดบุรีรัมย์ และส่งพี่นิลมานั่งเป็นพี่เลี้ยงมุมฝั่งนาคา"),
+    epNpc("พี่นิล","…นาคาสั่งให้ข้ามานั่งตรงนี้ เอ็งไม่ต้องถาม","nil"),
+    epC("isan","sad","พี่นิล…พี่บ่เคยบอกทับทิมเลยว่าเซ็นนาคาไปทำไม"),
+    epNpc("พี่นิล","เอ็งไม่ต้องรู้","nil")],
+   go:"ขึ้นเวที ชกให้พี่นิลเห็น",
+   win:(G,T)=>[epN("ยกสุดท้าย นักมวยนาคากำลังจะลุกขึ้นสู้ต่อ พี่นิลกลับกระซิบอะไรบางอย่างกับเขา แล้วโยนผ้าเช็ดตัวลงเวทีเอง"),
+    epNpc("พี่นิล","…พอแล้ว ข้าไม่อยากให้ใครเจ็บเพิ่มอีก","nil"),
+    epN("แมวมองนาคาหันมาต่อว่าพี่นิลเสียงดัง พี่นิลเดินออกจากลานไปเฉย ๆ ไม่หันกลับมาอีก"),
+    epC("isan","sad","พี่นิลโยนผ้าเองเลยเด้อ…ทับทิมบ่เคยเห็นพี่ยอมแพ้แทนคนอื่นมาก่อน")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน พี่นิลยังนั่งอยู่ที่มุมฝั่งนาคา ไม่ได้มองมาทางนี้สักครั้ง")]},
+  {id:"i5",dest:"ubon",after:"i4",name:"จดหมายที่ไม่ได้ส่ง",bg:"mekong",ring:"bg_ring_ubon.webp",clue:"จดหมายของพี่นิล",
+   foes:[{qk:"ep_i2",t:"ค่ายเก่านี่จะปิดแล้ว เด็กทุกคนย้ายไปนาคาหมดแล้ว"},{qk:"ep_i3",t:"ตาแก่คนนี้ขวางทางนาคามาสิบปี คืนนี้ต้องจบ"}],
+   between:["ครูมวยเฒ่ายืนบังประตูห้องเก็บของไว้ ไม่ยอมขยับแม้แต่ก้าวเดียว"],
+   intro:(G,T)=>[epMeet(G,T,"isan"),
+    epN("ค่ายมวยเก่าไม้ทั้งหลังริมโขงที่โขงเจียม ป้ายค่ายสีลอกจนอ่านไม่ออก เหลือเด็กซ้อมอยู่สองคน"),
+    epC("isan","happy","ค่ายนี้แหละที่พ่อมาเรียนตอนหนุ่ม ๆ เด้อ ครูมวยที่นี่เป็นคนสอนเตะโคราชให้พ่อ"),
+    epN("ครูมวยเฒ่าผมขาวทั้งหัวเดินออกมาต้อนรับ ข้างหลังมีคนของนาคาสองคนกำลังยกกระสอบทรายขึ้นรถ"),
+    epN("ครูพูดเบา ๆ ว่ามีของชิ้นหนึ่งต้องให้ทับทิม แต่ต้องไล่คนพวกนี้ไปก่อน")],
+   win:(G,T)=>[epN("คนของนาคาขนกระสอบทรายกลับลงมาวางที่เดิม แล้วขับรถออกไป ครูมวยเฒ่าเปิดลิ้นชักโต๊ะไม้ หยิบซองจดหมายยับ ๆ ออกมา"),
+    epN("ลายมือพี่นิล จ่าหน้าถึงทับทิม ไม่เคยถูกส่ง \"พ่อหลังพัง ต้องผ่าตัดสองแสน ข้าเซ็นนาคาเอาเงินก้อนแรกมาจ่ายหมอ อย่าบอกพ่อ อย่ามาเซ็นตามข้า สัญญามันกินคน เอ็งเตะสวยอยู่แล้ว ไม่ต้องให้ใครซื้อ\""),
+    epC("isan","sad","…พี่นิล…ที่พี่ด่าทับทิมมาตลอด…"),
+    epN("ครูมวยเฒ่าบอกว่าพี่นิลเขียนจดหมายนี้ที่ค่ายนี้ คืนก่อนไปเซ็นสัญญา แล้วฝากไว้เพราะไม่กล้าส่ง"),
+    epN("เบาะแสชิ้นที่สี่: จดหมายของพี่นิล นาคาลีกมีค่าปรับที่พี่นิลจ่ายไม่ไหว")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน ครูมวยเฒ่ายังยืนเฝ้าประตูห้องเก็บของอยู่คนเดียว")]}],
+ fin:{bg:"tvstudio",ring:"bg_tvstudio.webp",
+  foes:[{qk:"ep_i3",t:"คู่เปิดของศึกพี่น้อง ถ่ายทอดสดทั่วประเทศ เตรียมเป็นข่าวได้เลย"},{qk:"ep_i2",t:"แมวมองบอกว่าถ้าข้าชนะ ข้าได้เซ็นสัญญาใหม่ เงินสองเท่า"},{qk:"ep_i4",t:"ชนะข้าได้ ค่อยมาพูดเรื่องสัญญา"}],
+  between:["ไฟสตูดิโอหันมาทางมุมค่ายศิริชัย พี่เพชรยืนกอดอกอยู่หลังกล้อง","ห้องควบคุมสั่งตัดเข้าโฆษณา แต่ช่างกล้องไม่ยอมตัด"],
+  intro:G=>[epN("นาคาลีกประกาศจัด \"ศึกพี่น้องแห่งโคราช\" ถ่ายทอดสดทั่วประเทศ คู่เอก: พี่นิล ปะทะ ทับทิม"),
+   epNpc("พี่เพชร","มันจัดให้พี่น้องตีกันออกทีวี…พ่อดูข่าวแล้วไม่กินข้าวทั้งวัน","phet"),
+   epNpc("น้องชายทับทิม","ผมอ่านสัญญาพี่นิลจบแล้วครับ ค่าปรับข้อ 14.3 ใช้กับคนที่ถูกบังคับไม่ได้ ถ้ามีหลักฐานว่านาคาบังคับเด็ก สัญญาทั้งชุดเป็นโมฆะ"),
+   epC("isan","angry","หลักฐานสี่ชิ้นอยู่กับเราแล้วเด้อ…ก่อนคู่เอก นาคาให้ค่ายศิริชัยชกคู่รองสามคู่ ถ้าเราชนะครบ ทับทิมจะขอไมค์"),
+   epN("สตูดิโอใหญ่ที่โคราช ไฟเวทีสีเขียวทอง ป้ายนาคาเอเนอร์จี้ดริงค์เต็มผนัง พี่นิลนั่งก้มหน้าอยู่มุมห้องแต่งตัว")],
+  win:G=>[epN("ทับทิมเดินขึ้นเวทีถือไมค์ ยื่นแฟ้มหลักฐานสี่ชิ้นให้กล้องถ่าย: สัญญาเด็ก ใบรายงานแพทย์ สัญญาลูกเสือด่าง จดหมายของพี่นิล"),
+   epC("isan","sad","ทับทิมจะไม่ชกกับพี่ชายตัวเองให้ใครดูเด้อ…พี่นิลเซ็นเพราะพ่อ บ่ใช่เพราะเงิน"),
+   epNpc("พี่นิล","…เอ็งเอาจดหมายนั่นมาจากไหน","nil"),
+   epN("พี่นิลลุกขึ้นช้า ๆ หยิบสัญญานาคาลีกจากมือแมวมองที่ยืนข้างเวที แล้วฉีกเป็นสองท่อนต่อหน้ากล้อง"),
+   epNpc("พี่เพชร","…บ้านเรา ไม่ขายลูกหลานให้ใคร","phet_smile"),
+   epNpc("พี่นิล","อย่าคิดว่าข้าจะกอดเอ็งนะ…เตะเอ็งน่ะ ยังพอดูได้","nil_smirk"),
+   epN("สัปดาห์ต่อมา ข่าวนาคาลีกยกเลิกสัญญาเด็กอีสานทั้งหมดขึ้นหน้าหนึ่ง ลูกชายเสือด่างได้กลับไปเรียนหนังสือ")],
+  lose:G=>[epN("ค่ายศิริชัยแพ้คู่รอง นาคาเลื่อนคู่เอกออกไปอีกสองสัปดาห์ ทับทิมยังกอดแฟ้มหลักฐานไว้แน่น")]},
+ invite:G=>[epN("ทับทิม พี่เพชร และพี่นิล ขับกระบะมาถึงค่ายศิริชัย หลังกระบะมีบั้งไฟลูกใหม่หนึ่งลูก ลายแมวส้มเพนต์มือ"),
+  epNpc("พี่เพชร","พ่อฝากมาบอก ลานมวยเก่าหลังบ้านที่พิมาย ไม่มีใครใช้มาสิบปีแล้ว…พ่ออยากให้ค่ายเอ็งเอาไปเปิดสอนเด็กแถวนั้น แทนนาคา","phet_smile"),
+  epNpc("พี่นิล","ข้าแค่ขับรถมาส่ง ไม่ได้มาขอบคุณ","nil"),
+  epC("isan","happy","พี่นิลขับรถมาสี่ร้อยกิโลเพื่อมาส่งเด้อ ฮ่า ๆ"),
+  epN("คืนนั้นสามพี่น้องจุดบั้งไฟลายแมวส้มกลางลานค่ายศิริชัย บั้งไฟพุ่งขึ้นตรงไปบนฟ้าไม่เอียงเลยสักนิด"),
+  epN("ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ลานมวยเก่าที่พิมายได้ราคาพิเศษ")],
+ /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
+ inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
+   playScene([epC("isan","happy","พี่ผู้จัดการ ช่วยเล็งอีกรอบเด้อ! คราวนี้สามพี่น้องจุดพร้อมกัน ขอสูงกว่าทุกลูกที่บ้านเคยจุดมา!")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
+     playScene([epN(ok?`บั้งไฟลายแมวส้มพุ่งขึ้นไป ${best} เมตร สูงกว่าทุกลูกที่บ้านทับทิมเคยจุดมา พี่นิลยกมือขึ้นปิดหน้า แต่ทุกคนเห็นว่าเขายิ้ม`:`บั้งไฟลายแมวส้มขึ้นไป ${best} เมตร ยังไม่สุดฟ้า แต่สามพี่น้องหัวเราะกันจนนั่งลงกับพื้น`),
+       {n:"npc",who:"พี่เพชร",img:"phet_smile",t:ok?"…ลูกนี้ของพวกเอ็งสามคน ไม่ใช่ของข้าคนเดียวแล้ว":"ปีหน้าค่อยจุดใหม่ ทั้งสามคน"}],done,{bg:"camp_night",look:"casual"});},{title:"บั้งไฟแมวส้ม · สามพี่น้อง",who:"เป้าสามพี่น้อง",mark:280}),{bg:"camp_night",look:"casual"});}};
+
+/* ================= ภาคใต้ · ชบา · หมีขาวแห่งอันดามัน ================= */
+/* never rewrite her past: the boat capsized in a storm, the old rope, her brother's "เธอม่ายผิด" letter live in her own chapters.
+   The epic is White Bear chasing the family's boatyard; the clash makes her sail into a storm again, her brother walking at the end. */
+EPIC.south={title:"หมีขาวแห่งอันดามัน",cid:"chaba",land:2,inviteBg:"pier_south",
+ eps:[
+  {id:"s1",dest:"chumphon",name:"ร้านกาแฟปากน้ำชุมพร",bg:"night_south",ring:"bg_ring_chumphon.webp",clue:"ใบเสร็จค่าคุ้มครอง",
+   ally:{role:"mgr",nm:"เจ๊ฮวย เจ้าของร้านกาแฟปากน้ำ",sk:4,tr:"stingy"},
+   foes:[{qk:"ep_s1",t:"ร้านนี้จ่ายช้าสองเดือน เดือนนี้ต้องจ่ายสองเท่า"},{qk:"ep_s2",t:"บาร์ภูเก็ตปิดไป แต่หมีขาวยังหิวอยู่"}],
+   between:["เจ๊ฮวยวางกาเฟลงบนเตา แล้วตะโกนบอกทั้งร้านว่า \"วันนี้กาแฟฟรี ใครอยากดูมวยก็นั่งลง\""],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epNpc("พี่ชายชบา","ร้านกาแฟเจ๊ฮวยที่ปากน้ำชุมพรโทรมา บอกว่ามีคนมาเก็บค่าคุ้มครองอีกแล้ว ใบเสร็จหัวเดียวกับบาร์ไวต์แบร์เป๊ะ","chaba_bro"),
+    epC("south","angry","…บาร์ปิดแล้ว แต่หมียังไม่ตาย"),
+    epNpc("พี่ชายชบา","ได้ข่าวว่าบอริสออกมาเดินลอยหน้าอยู่ที่ท่าเรือภูเก็ตแล้ว คนของมันกระจายไปเก็บเงินตามท่าเรือจังหวัดอื่นแทน","chaba_bro_sad"),
+    epN("ร้านกาแฟโบราณริมปากแม่น้ำ โต๊ะหินอ่อน กาเฟเดือดอยู่บนเตาถ่าน ชายต่างชาติสองคนนั่งกินโรตีโดยไม่จ่ายเงิน"),
+    epNpc("เจ๊ฮวย","อั๊วเปิดร้านมาสี่สิบปี ไม่เคยจ่ายค่าคุ้มครองให้ใคร…แต่เดือนนี้ลูกน้องมันพังกระจกร้านอั๊วไปบานหนึ่งแล้ว")],
+   win:(G,T)=>[epN("ชายต่างชาติสองคนวิ่งออกจากร้าน ทิ้งสมุดใบเสร็จไว้บนโต๊ะหินอ่อน"),
+    epNpc("เจ๊ฮวย","ใบเสร็จนี่…ลายเซ็นข้างล่างไม่ใช่บอริส เป็นคนชื่อดิมา"),
+    epC("south","sad","ดิมา…มือขวาบอริส ยังอยู่ในภาคใต้"),
+    epNpc("เจ๊ฮวย","ค่ายลื้อเปิดค่ายที่ไหน อั๊วไปคุมเงินให้ อั๊วเก็บเงินเก่ง ใครก็โกงอั๊วไม่ได้"),
+    epN("เบาะแสชิ้นแรก: ใบเสร็จค่าคุ้มครอง ไวต์แบร์ยังเก็บเงินอยู่ทั่วภาคใต้")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน เจ๊ฮวยปิดร้านเร็วกว่าทุกวัน")]},
+  {id:"s2",dest:"surat",name:"บ้านแม่มะลิที่ไชยา",bg:"mali_home",ring:"bg_ring_surat.webp",clue:"ตารางเรือขนของเถื่อน",
+   foes:[{qk:"ep_s2",t:"บ้านนี้ขวางทางรถไปท่าเรือดอนสัก ต้องย้าย"},{qk:"ep_s1",t:"ยายแก่ไม่ยอมเซ็น งั้นเรามาคุยกับค่ายมวยแทน"}],
+   between:["แม่มะลิยืนถือไม้กวาดอยู่หน้าบ้าน ไม่ยอมถอยไปไหน"],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epN("บ้านไม้หลังเล็กที่ไชยา เปลญวนแกว่งอยู่ใต้ถุน กล้วยไม้ในกระถางห้อยเต็มชาน มีรถกระบะสีดำจอดขวางหน้าบ้านอยู่สองคัน"),
+    epNpc("แม่มะลิ","มีคนมาขอซื้อบ้านทุกวันเลยลูก บอกว่าจะทำถนนไปท่าเรือ…แม่ไม่ขาย บ้านนี้พ่อมะลิสร้าง","mali_mom"),
+    epHas(G,T,"mali")?{n:"mali",l:"casual",f:"angry",t:"ใครมายุ่งกับบ้านแม่ มะลิไม่ยอมนะคะ!"}:epN("มะลิโทรมาจากค่าย เสียงสั่น \"ฝากดูแลแม่ด้วยนะคะ\""),
+    epHas(G,T,"mali")?{n:"chaba",l:"casual",f:"sad",t:"…มะลิ ไชยา ไม่ได้กลับมาด้วยกันนานแล้ว",with:"mali"}:epC("south","sad","…ไชยา ฉานไม่ได้กลับมานานแล้ว")],
+   win:(G,T)=>[epN("รถกระบะสีดำสองคันถอยออกไปทางท่าเรือ คนขับทำกระดาษหล่นไว้แผ่นหนึ่ง เป็นตารางเรือเข้าออกท่าดอนสักตอนตีสอง"),
+    epNpc("แม่มะลิ","ขอบใจนะลูก…ขอบใจทั้งค่าย","mali_mom_tear"),
+    epHas(G,T,"mali")?{n:"mali",l:"casual",f:"happy",t:"ชบา…คืนนี้นอนบ้านมะลินะ เหมือนตอนเด็ก ๆ",with:"chaba"}:null,
+    epHas(G,T,"mali")?{n:"chaba",l:"casual",f:"flustered",t:"…อือ",with:"mali"}:null,
+    epN("เบาะแสชิ้นที่สอง: ตารางเรือขนของเถื่อน ไวต์แบร์ขนของผ่านท่าเรือดอนสักทุกคืน")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน แม่มะลิยังนั่งเฝ้าบ้านอยู่ใต้ถุนทั้งคืน")]},
+  {id:"s3",dest:"surat",after:"s2",name:"ดิมาเอาคืนที่ดอนสัก",bg:"pier_south",ring:"bg_pier_south.webp",
+   foes:[{qk:"ep_s2",t:"บอสบอกว่า ค่ายผู้หญิงชอบยุ่ง ต้องสอนให้รู้"},{qk:"ep_s3",t:"ที่ภูเก็ตฉันแพ้ เพราะฉันไม่ได้เตรียมตัว คืนนี้ฉันเตรียมมาแล้ว"}],
+   between:["เรือข้ามฟากลำสุดท้ายเปิดไฟส่องเวทีบนท่าเรือ ผู้โดยสารมุงดูกันเต็มดาดฟ้า"],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epN("ท่าเรือดอนสักตอนตีสอง ตรงตามตารางที่ได้มา เรือเร็วสีดำลำหนึ่งกำลังขนลังไม้ขึ้นรถบรรทุก"),
+    epN("ชายตัวสูงผมสั้นเดินออกมาจากหลังลังไม้ ชบาจำได้ทันที ดิมา มือขวาของบอริส"),
+    epC("south","angry","…เรือเร็วลำนั้น ฉานจำเสียงเครื่องมันได้")],
+   go:"ขวางรถบรรทุก ขึ้นชกบนท่าเรือ",
+   win:(G,T)=>[epN("ดิมานั่งพิงลังไม้ ยกมือยอมแพ้ ตำรวจน้ำเปิดไซเรนเข้ามาที่ท่าพอดี"),
+    epN("ดิมาพูดภาษาไทยปนอังกฤษว่า บอริสย้ายของทั้งหมดไปเก็บที่ภูเก็ตแล้ว รอคืนที่พายุเข้า ตอนที่ไม่มีเรือตำรวจกล้าออก"),
+    epC("south","sad","…คืนพายุ")],
+   lose:()=>[epN("เรือเร็วสีดำหายเข้าไปในความมืด ค่ายต้องกลับมาใหม่ทริปหน้า")]},
+  {id:"s4",dest:"nakhonsi",name:"หนังตะลุงปากพนัง",bg:"nangtalung",ring:"bg_ring_nakhonsi.webp",clue:"คนเห็นเหตุการณ์",
+   ally:{role:"coach",nm:"ไต๋หมาด ไต๋เรือปากพนัง",sk:4,tr:"hot"},
+   foes:[{qk:"ep_s1",t:"เรือพวกนี้ติดหนี้ไวต์แบร์ ยึดได้ทุกลำ"},{qk:"ep_s2",t:"หนังตะลุงพูดอะไรก็ได้ แต่ในทะเลพูดไม่ได้"}],
+   between:["นายหนังตะลุงพากย์เสียงตัวตลกเยาะเย้ยคนของแก๊งกลางจอผ้า คนดูหัวเราะทั้งลาน"],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epN("หมู่บ้านชาวประมงที่ปากพนัง เรือหัวโทงสิบกว่าลำถูกโซ่ล่ามไว้กับเสา ชาวประมงนั่งเงียบอยู่ใต้ร่มไม้ ไม่มีใครกล้าพูด"),
+    epNpc("พ่อชบา","ชาวบ้านกลัว ไม่มีใครยอมเล่าอะไรเลย…แต่คืนนี้วัดมีหนังตะลุง คนทั้งหมู่บ้านจะมาดู","chaba_dad"),
+    epGirl(G,T,{rin:"ถ้าคนไม่กล้าพูดตรง ๆ ให้หนังตะลุงพูดแทนสิคะ",mali:"มะลิเคยดูหนังตะลุงกับแม่ทุกงานวัดเลยค่ะ ตัวตลกพูดอะไรก็ไม่มีใครโกรธ",any:"ให้หนังตะลุงเล่าเรื่องของแก๊งให้ทั้งหมู่บ้านดู คนจะได้กล้าพูด"}),
+    epN("คืนนั้นนายหนังตะลุงยอมเล่นเรื่องใหม่ \"หมีขาวยึดเรือ\" ไอ้เท่งกับหนูนุ้ยด่าหมีขาวกลางจอผ้า คนของแก๊งที่ยืนดูอยู่หน้าลานเริ่มหน้าแดง")],
+   win:(G,T)=>[epN("คนของแก๊งวิ่งหนีออกจากลานวัด ชาวประมงลุกขึ้นปลดโซ่เรือกันเองทีละลำ"),
+    epNpc("ไต๋หมาด","ข้าจะพูดแล้ว…คืนที่แก๊งมันยึดเรือ ข้าได้ยินมันคุยกัน มันบอกว่าที่ต่อไปคือ \"อู่ซ่อมเรือที่ราไวย์\" ของบ้านชบา"),
+    epC("south","angry","…อู่ของพ่อ"),
+    epNpc("ไต๋หมาด","ถ้าค่ายเอ็งมีนักมวยต้องการซ้อมแบบคนทะเล บอกข้า ข้าจะพาวิ่งบนเรือที่โยกทั้งวัน"),
+    epN("เบาะแสชิ้นที่สาม: คนเห็นเหตุการณ์ ไวต์แบร์จะยึดอู่ซ่อมเรือของครอบครัวชบา")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน เรือหัวโทงยังถูกโซ่ล่ามไว้กับเสา")]},
+  {id:"s5",dest:"songkhla",name:"ร้านในเครือที่ระโนด",bg:"sea",ring:"bg_ring_songkhla.webp",clue:"วันขนของคืนพายุ",
+   ally:{role:"teacher",nm:"ครูเอมี่ ครูสอนภาษาอังกฤษที่สงขลา",sk:4,tr:"eng"},
+   foes:[{qk:"ep_s2",t:"ร้านพวกนี้รวมตัวกันเพราะค่ายแก พวกมันจะเสียใจ"},{qk:"ep_s3",t:"ดิมาโดนจับ ฉันมาแทน และฉันจะไม่แพ้เหมือนมัน"}],
+   between:["เจ้าของร้านอาหารในเครือสิบกว่าร้านยืนเรียงแถวหน้าร้าน ไม่มีใครยอมปิดร้าน"],
+   intro:(G,T)=>[epMeet(G,T,"south"),
+    epN("ร้านอาหารใต้ในเครือของครอบครัวชบาที่ระโนด สิบกว่าร้านติดป้ายเหมือนกันทุกร้าน \"ที่นี่ไม่จ่ายค่าคุ้มครอง\""),
+    epN("ครูสอนภาษาอังกฤษชื่อเอมี่ แปลข้อความเสียงของคนแก๊งที่ร้านอัดไว้ได้ประโยคหนึ่ง: \"คืนที่พายุเข้าราไวย์ บอสจะขนของขึ้นที่อู่\""),
+    epC("south","sad","…พายุ"),
+    epN("ชบามองท้องฟ้าทางทิศตะวันตกนานกว่าปกติ เมฆเริ่มก่อตัวเหนือทะเล")],
+   win:(G,T)=>[epN("คนของแก๊งขึ้นรถหนีไป ร้านทั้งสิบกว่าร้านเปิดไฟพร้อมกัน แจกขนมจีนแกงใต้ให้ทุกคนที่มาดู"),
+    epNpc("ครูเอมี่","ถ้าค่ายเปิดคลาสสอนฝรั่งที่ภูเก็ต ครูช่วยแปลให้ได้นะคะ ฝรั่งชอบมวยไทยกันมาก"),
+    epNpc("พี่ชายชบา","กรมอุตุฯ ประกาศแล้ว พายุเข้าราไวย์ภายในสองสัปดาห์…ชบา เอ็งไม่ต้องออกทะเลก็ได้นะ","chaba_bro_sad"),
+    epC("south","sad","…ถ้าฉานไม่ออก อู่ของพ่อก็ไม่เหลือ"),
+    epN("เบาะแสชิ้นที่สี่: วันขนของคืนพายุ บอริสจะยึดอู่ซ่อมเรือของครอบครัวชบาคืนที่พายุเข้าราไวย์")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน ร้านในเครือยังติดป้ายเดิมไว้ทุกร้าน")]}],
+ fin:{bg:"pier_south",ring:"bg_pier_south.webp",
+  foes:[{qk:"ep_s2",t:"บอสบอกว่าไม่ว่าพายุจะแรงแค่ไหน ของต้องขึ้นฝั่งคืนนี้"},{qk:"ep_s3",t:"ฉันหนีออกมาจากคุกเพื่อคืนนี้ ฉันจะไม่แพ้อีก"},{qk:"ep_s4",t:"เด็กผู้หญิงที่ขับเรือฝ่าพายุมาได้…ฉันเคารพนะ แต่ท่าเรือนี้เป็นของฉันแล้ว"}],
+  between:["ฝนตกหนักจนมองไม่เห็นปลายท่าเรือ ไฟฉายทุกดวงของชาวประมงส่องมาที่เวที","บอริสถอดโค้ทยาวโยนลงทะเล แล้วก้าวขึ้นเวทีเอง"],
+  intro:G=>[epN("พายุเข้าราไวย์ตามที่ประกาศ ลมแรงจนต้นมะพร้าวโน้มลงแตะทราย เรือประมงทุกลำผูกโซ่ไว้กับท่า ไม่มีลำไหนกล้าออก"),
+   epNpc("พี่ชายชบา","เรือเร็วของบอริสจะเข้ามาทางแนวหินตอนเที่ยงคืน ถ้ามีคนล่อมันให้อ้อมไปทางร่องน้ำลึก มันจะเข้าอู่ไม่ได้","chaba_bro"),
+   epC("south","sad","…ฉานจะออกเรือใบ"),
+   epNpc("พี่ชายชบา","ชบา…","chaba_bro_sad"),
+   epC("south","angry","พี่ถือวิทยุ นำทางให้ฉานจากฝั่ง เหมือนตอนพี่สอนฉานแล่นเรือครั้งแรก"),
+   epN("ชบากางใบเรือลำเล็กออกไปกลางพายุ เสียงพี่ชายดังมาจากวิทยุทุกสิบวินาที \"ซ้าย…ประคองไว้…อีกนิด\" เรือเร็วของบอริสไล่ตามแสงไฟท้ายเรือใบออกไปทางร่องน้ำลึก"),
+   epN("ที่ท่าเรือ คนของบอริสที่รออยู่บนฝั่งหันมาเจอค่ายศิริชัยยืนขวางทางเข้าอู่")],
+  /* the special round: Chaba sails into the storm (RG_SAIL storm mode) while the camp holds the pier */
+  pre:(G,go)=>{if(typeof RG_SAIL==="undefined"){go();return;}
+   playScene([epN("ก่อนเปิดเวทีบนท่าเรือ ทุกสายตาจ้องไปที่แสงไฟท้ายเรือใบลำเล็กกลางพายุ…")],()=>RG_SAIL.open(won=>{const S=epS(G,"south");S.storm=won?1:0;if(typeof rgMeet==="function")rgMeet(G,"chaba",won?3:1);save();
+     playScene([epN(won?"เรือเร็วของบอริสไล่ตามแสงไฟออกไปทางร่องน้ำลึก แล้วเกยหินอยู่กลางทะเล ลูกน้องบนฝั่งเหลือแค่สามคน":"เรือเร็วของบอริสหักหลบกลับเข้าฝั่งได้ บอริสกระโดดขึ้นท่าเรือมาเอง ชบายังลอยลำอยู่กลางพายุ")],go,{bg:"pier_south",look:"casual"});},{storm:1}),{bg:"sea",look:"casual"});},
+  win:G=>[epN("บอริสนั่งลงบนพื้นท่าเรือกลางสายฝน หัวเราะเสียงต่ำ แล้วยื่นข้อมือให้ตำรวจน้ำที่เพิ่งมาถึงเอง"),
+   epN("ไกลออกไปกลางทะเล แสงไฟท้ายเรือใบลำเล็กยังลอยอยู่ กำลังแล่นกลับเข้าฝั่งช้า ๆ"),
+   epNpc("พี่ชายชบา","เอ็งกลับมาแล้ว…เอ็งกลับมาจากพายุได้แล้ว","chaba_bro"),
+   epC("south","flustered","…อือ กลับมาแล้ว"),
+   epN("สัปดาห์ต่อมา ข่าวแก๊งไวต์แบร์ถูกจับยกแก๊งขึ้นหน้าหนึ่งทั่วภาคใต้ ร้านในเครือทุกร้านลดราคาให้ลูกค้าหนึ่งวันเต็ม")],
+  lose:G=>[epN("พายุแรงเกินไป ทั้งค่ายต้องถอยกลับขึ้นฝั่ง บอริสยังไม่ได้ขนของ พายุลูกต่อไปจะมาในอีกสองสัปดาห์")]},
+ invite:G=>[epN("รุ่งเช้าหลังพายุ ท้องฟ้าราไวย์ใสจนเห็นเกาะไกล ๆ ชาวประมงช่วยกันเก็บกิ่งไม้ที่หักบนท่าเรือ"),
+  epN("พี่ชายชบาลุกขึ้นจากรถเข็น จับราวท่าเรือ แล้วเดินทีละก้าวไปจนถึงปลายท่า โดยไม่มีใครพยุง"),
+  epNpc("พี่ชายชบา","ถึงแล้ว…ปลายท่า ข้าบอกแล้วว่าปีหน้าข้าจะวิ่ง","chaba_bro_stand"),
+  epNpc("พ่อชบา","ชาวประมงราไวย์ประชุมกันแล้ว ท่าเรือเก่าข้างอู่ไม่มีใครใช้ เขาอยากให้ค่ายมวยมาอยู่ \"ที่ตรงนี้ปลอดภัยแล้วเพราะค่ายมวย\"","chaba_dad_soft"),
+  epC("south","happy","…ค่ายศิริชัยริมทะเล ฉานอยากเห็น"),
+  epN("คืนพายุครั้งต่อมา ชบานอนหลับ"),
+  epN("ค่ายศิริชัยเปิดสาขาภาคใต้ได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ท่าเรือชาวประมงราไวย์ได้ราคาพิเศษ")]};
+
+/* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
+/* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
+   Naka only sponsors Alicia, through her personal manager Krit, who turns out to be selling her schedule. */
+EPIC.central={title:"เจ้าหญิงที่เลือกเอง",cid:"alicia",land:0,inviteBg:"sunflower_stage",
+ eps:[
+  {id:"c1",dest:"lopburi",name:"คลิปปลอมที่ลพบุรี",bg:"lopburi_monkeys",ring:"bg_ring_lopburi.webp",clue:"ไฟล์คลิปต้นฉบับ",
+   ally:{role:"mgr",nm:"พี่โอ๊ต ช่างภาพอิสระ",sk:4,tr:"social"},
+   foes:[{qk:"ep_c1",t:"คลิปนี้ยอดวิวล้านแล้ว แกจะมาลบได้ยังไง"},{qk:"ep_c2",t:"เจ้าหญิงต้องแพ้ คนดูชอบดูเจ้าหญิงแพ้"}],
+   between:["ลิงฝูงหนึ่งกระโดดลงมาแย่งขาตั้งกล้องไปวิ่งเล่นบนกำแพงพระปรางค์ ตากล้องอีกคนวิ่งตามไม่ทัน"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epC("central","sad","คุณเห็นคลิปนั้นหรือยังคะ…\"อลิเซียโดนน็อกยกแรก\" มีคนแชร์ไปเป็นล้านแล้ว ฉันไม่เคยชกไฟต์นั้นเลย"),
+    epNpc("มาเบลล์","บัญชีที่ปล่อยคลิปเป็นบัญชีใหม่ แต่ทำแฮชแท็กแบบเดียวกับซาแซงกลุ่มที่โดนแบนเป๊ะ","mabelle"),
+    epN("กองถ่ายเล็ก ๆ ตั้งอยู่ข้างพระปรางค์สามยอด นักแสดงหญิงผมบลอนด์ใส่ชุดเหมือนอลิเซียกำลังแกล้งล้มซ้ำไปซ้ำมาให้กล้องถ่าย"),
+    epN("ช่างภาพอิสระที่ยืนถ่ายลิงอยู่ใกล้ ๆ ชื่อพี่โอ๊ต บอกว่ากองนี้ถ่ายคลิปแบบนี้ทุกอาทิตย์ แล้วส่งไฟล์ให้ใครบางคนทางมือถือ")],
+   win:(G,T)=>[epN("ลิงตัวหนึ่งถือฮาร์ดดิสก์ของกองถ่ายวิ่งมาวางไว้ตรงหน้าอลิเซีย แล้วกระโดดหนีไป ทุกคนหัวเราะจนน้ำตาไหล"),
+    epNpc("พี่โอ๊ต","ไฟล์ต้นฉบับครบ มีเวลาถ่ายกับพิกัดติดมาด้วย…น้องจะเอาไปแจ้งความหรือลงเพจก็ได้ พี่ช่วยตัดคลิปให้"),
+    epC("central","happy","ลิงลพบุรีช่วยฉันได้ด้วยเหรอคะ…I love this town"),
+    epNpc("พี่โอ๊ต","ถ้าค่ายเปิดสาขาแถวนี้ พี่ดูแลเพจให้เองนะ ถ่ายรูปนักมวยให้สวยกว่าคลิปปลอมพวกนี้สิบเท่า"),
+    epN("เบาะแสชิ้นแรก: ไฟล์คลิปต้นฉบับ ซาแซงกลับมาแล้วด้วยบัญชีใหม่")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน กองถ่ายยังถ่ายคลิปปลอมต่อไปข้างพระปรางค์")]},
+  {id:"c2",dest:"suphan",name:"สายเบรกจักรยานมาเบลล์",bg:"river_bike",ring:"bg_ring_suphan.webp",clue:"ซาแซงเล่นงานเพื่อนของเธอ",
+   ally:{role:"teacher",nm:"มาเบลล์ (Sportygal)",sk:5,tr:"fun"},
+   foes:[{qk:"ep_c2",t:"เพื่อนเจ้าหญิงก็ต้องโดนด้วย ใครอยู่ใกล้เจ้าหญิงก็ต้องโดน"},{qk:"ep_c3",t:"หัวหน้าบอกว่าคราวหน้าจะไม่ใช่แค่สายเบรก"}],
+   between:["มาเบลล์ลุกขึ้นยืนทั้งที่เข่ายังพันผ้า แล้วตะโกนเชียร์ค่ายศิริชัยเสียงดังกว่าใคร"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epN("สนามแข่งจักรยานที่อู่ทอง ก่อนปล่อยตัวสิบนาที มาเบลล์ล้มตอนลองลงเนิน เบรกไม่ทำงานทั้งสองข้าง"),
+    epNpc("มาเบลล์","…สายเบรกโดนตัด ไม่ใช่ขาด มีรอยคัตเตอร์ชัด ๆ","mabelle"),
+    epC("central","angry","เขาทำร้ายเพื่อนฉัน…เพราะเพื่อนฉันอยู่ใกล้ฉัน"),
+    epN("หลังเต็นท์ตัวรถ มีกลุ่มคนถือแท่งไฟสีชมพูยืนถ่ายรูปมาเบลล์ที่นั่งพันเข่าอยู่ แล้วหัวเราะกัน")],
+   win:(G,T)=>[epN("กลุ่มซาแซงวิ่งหนีไปทางลานจอดรถ ทิ้งคัตเตอร์ตัวเล็กไว้บนพื้นหลังเต็นท์"),
+    epNpc("มาเบลล์","ฉันแข่งไม่ได้ปีนี้…แต่ปีหน้าฉันจะกลับมา และฉันจะไม่กลัว","mabelle_excited"),
+    epNpc("มาเบลล์","ถ้าค่ายคุณเปิดคลาสฟิตเนสที่ไหน ฉันอยากสอนนะ ฉันสอนสนุกนะ ถามอลิเซียได้","mabelle"),
+    epC("central","sad","Sportygal ต้องปลอดภัยทุกคน…ไม่ใช่แค่ฉัน"),
+    epN("เบาะแสชิ้นที่สอง: ซาแซงเริ่มเล่นงานเพื่อนของอลิเซีย")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน มาเบลล์นั่งมองจักรยานที่เบรกพังอยู่คนเดียว")]},
+  {id:"c3",dest:"phetchaburi",name:"อีเวนต์ที่ชะอำ",bg:"sea_day",ring:"bg_ring_phetchaburi.webp",clue:"ข้อมูลหลุดจากคนใกล้ตัว",
+   foes:[{qk:"ep_c2",t:"เรารู้ทุกที่ที่เจ้าหญิงจะไป ทุกนาที ทุกห้อง"},{qk:"ep_c3",t:"หัวหน้ามีตารางของเธอก่อนผู้จัดการค่ายแกอีก"}],
+   between:["อลิเซียคว้าไมค์จากพิธีกร แล้วขอให้ทุกคนในงานเก็บมือถือลงกระเป๋า"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epN("อีเวนต์แบรนด์ชุดว่ายน้ำริมหาดชะอำ อลิเซียเปลี่ยนห้องแต่งตัวสามครั้ง แต่กลุ่มซาแซงไปรอหน้าห้องใหม่ทุกครั้ง ก่อนทีมงานจะรู้เสียอีก"),
+    epNpc("คุณกฤต ผู้จัดการส่วนตัว","ก็ดีนะอลิเซีย คนตามเยอะแปลว่าดัง สปอนเซอร์ชอบ","krit"),
+    epC("central","sad","ตารางห้องแต่งตัวนี่ฉันเพิ่งรู้เมื่อชั่วโมงก่อนเองค่ะ…แล้วเขารู้ได้ยังไง"),
+    epGirl(G,T,{rin:"ข้อมูลหลุดเร็วกว่าที่คนนอกจะรู้ได้ คนปล่อยต้องอยู่ในทีม",ploy:"ระวังคนที่บอกว่า \"ก็ดีนะ\" ให้ดี",any:"ข้อมูลหลุดจากข้างในแน่ ๆ"})],
+   win:(G,T)=>[epN("กลุ่มซาแซงแตกกระเจิงไปตามชายหาด มือถือเครื่องหนึ่งตกอยู่บนทราย หน้าจอเปิดค้างไว้ที่แชตกลุ่ม"),
+    epN("ในแชตมีตารางชีวิตอลิเซียทั้งสัปดาห์ ส่งมาจากบัญชีชื่อ \"K.\" ทุกเช้าวันจันทร์"),
+    epC("central","sad","…K."),
+    epN("เบาะแสชิ้นที่สาม: ข้อมูลหลุดจากคนใกล้ตัว บัญชีชื่อ K. ส่งตารางของเธอให้ซาแซงทุกสัปดาห์")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน กลุ่มซาแซงยังยืนรอหน้าห้องแต่งตัวห้องใหม่อยู่")]},
+  {id:"c4",dest:"phetchaburi",after:"c3",name:"หัวหน้าซาแซงมาเอง",bg:"night_central",ring:"bg_ring_phetchaburi.webp",
+   foes:[{qk:"ep_c3",t:"หัวหน้าจะลงมาเอง พวกแกเตรียมตัวได้เลย"},{qk:"ep_c4",t:"ฉันรักเธอมากกว่าทุกคนในโลก เพราะฉะนั้นเธอเป็นของฉัน"}],
+   between:["หัวหน้าซาแซงถอดหน้ากากผ้าออก ยิ้มให้กล้องมือถือของตัวเองก่อนก้าวขึ้นเวที"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epN("คืนที่สองที่เพชรบุรี โทรศัพท์ของอลิเซียได้ข้อความจากบัญชีใหม่ \"ลงมาที่ลานจอดรถโรงแรม ถ้าไม่ลงมา เพื่อนเธอคนต่อไปจะเจ็บกว่าเดิม\""),
+    epC("central","angry","ฉันจะลงไปเองค่ะ…แต่ไม่ได้ลงไปคนเดียว"),
+    epN("ลานจอดรถมีคนถือแท่งไฟยืนเป็นวงกลม ตรงกลางเป็นชายที่เคยเป็นนักมวยสมัครเล่น หัวหน้าแฟนคลับที่โดนแบนไปแล้ว")],
+   go:"ลงไปพร้อมกันทั้งค่าย",
+   win:(G,T)=>[epN("หัวหน้าซาแซงนั่งลงกับพื้น ยังยิ้มอยู่ \"ไม่เป็นไร ฉันมีบัญชีอีกสิบบัญชี และฉันมีคนในทีมเธอ\""),
+    epN("เขาหายไปกับรถตู้คันหนึ่งก่อนรปภ.โรงแรมจะมาถึง"),
+    epC("central","sad","คนในทีมฉัน…ฉันไม่อยากเชื่อเลยค่ะ")],
+   lose:()=>[epN("หัวหน้าซาแซงหัวเราะแล้วเดินกลับขึ้นรถตู้ไป ยังเหลือเรื่องให้แก้ในทริปหน้า")]},
+  {id:"c5",dest:"chanthaburi",after:"c4",name:"ทีมบาสของมินนี่",bg:"sportsday",ring:"bg_region_east.webp",clue:"หลักฐานว่าคุณกฤตขายตาราง",
+   ally:{role:"coach",nm:"มินนี่ (Sportygal)",sk:5,tr:"kind"},
+   foes:[{qk:"ep_c2",t:"เด็กพวกนี้เป็นทีมของมินนี่ มินนี่เป็นเพื่อนเจ้าหญิง เพราะฉะนั้นต้องโดน"},{qk:"ep_c3",t:"เราแฉที่อยู่บ้านเด็กพวกนี้ไปแล้ว อยากให้ลบก็ขึ้นมา"}],
+   between:["เด็ก ๆ ทีมบาสของมินนี่ยืนเกาะรั้วสนาม ตะโกนเชียร์ค่ายศิริชัยเป็นจังหวะเดียวกัน"],
+   intro:(G,T)=>[epMeet(G,T,"central"),
+    epN("สนามบาสโรงเรียนที่ท่าใหม่ จันทบุรี มินนี่นั่งกอดเข่าอยู่ข้างสนาม ทีมบาสเด็กที่เธอโค้ชโดนแฉที่อยู่บ้านทุกคนลงในกลุ่มแฟนคลับ"),
+    epNpc("มินนี่","ฉันจะเลิกโค้ชแล้ว…ถ้าฉันไม่อยู่ เด็ก ๆ ก็ไม่โดน","minnie"),
+    epC("central","sad","มินนี่…อย่าเลิกเพราะเขาเลยนะ"),
+    epN("ข้างสนามมีกลุ่มคนถือแท่งไฟสีชมพูยืนถ่ายเด็ก ๆ อยู่ หนึ่งในนั้นถือแท็บเล็ตที่เปิดแชตกลุ่มค้างไว้")],
+   win:(G,T)=>[epN("แท็บเล็ตตกอยู่ข้างสนาม ในแชตมีข้อความเสียงจากบัญชี K. เสียงที่ทุกคนจำได้ทันที"),
+    epNpc("คุณกฤต ผู้จัดการส่วนตัว","\"ตารางสัปดาห์หน้าส่งให้แล้ว ยอดวิวเดือนนี้ต้องดีกว่าเดือนที่แล้วนะ แบ่งกันครึ่งครึ่งเหมือนเดิม\"","krit"),
+    epC("central","sad","…คุณกฤต ขายตารางของฉัน เพื่อยอดวิว"),
+    epNpc("มินนี่","ฉันไม่เลิกโค้ชแล้ว…และถ้าค่ายคุณเปิดที่ไหน ฉันจะไปช่วยสอน เด็ก ๆ ต้องมีที่ที่ปลอดภัย","minnie_smirk"),
+    epN("เบาะแสชิ้นที่สี่: หลักฐานว่าคุณกฤตขายตารางของอลิเซียให้ซาแซง")],
+   lose:()=>[epN("ค่ายถอยกลับก่อน มินนี่ยังนั่งกอดเข่าอยู่ข้างสนาม")]}],
+ fin:{bg:"ayutthaya",ring:"bg_sunflower_stage.webp",
+  foes:[{qk:"ep_c2",t:"ไลฟ์ใหญ่ของ Sportygal คืนนี้ ต้องเป็นไลฟ์ของเรา"},{qk:"ep_c3",t:"ยอดคนดูสองแสนแล้ว ทุกคนรอดูเจ้าหญิงแพ้"},{qk:"ep_c4",t:"ถ้าฉันชนะ เธอต้องเลิกชก แล้วมาเป็นของฉันคนเดียว"}],
+  between:["คอมเมนต์ในไลฟ์ไหลเร็วจนอ่านไม่ทัน แฟนคลับตัวจริงเริ่มพิมพ์ชื่อค่ายศิริชัยตามกัน","มาเบลล์กับมินนี่จับมือกันยืนข้างเวที ไม่มีใครถอย"],
+  intro:G=>[epN("Sportygal จัดไลฟ์ใหญ่ที่ลานกลางเกาะเมืองอยุธยา คนดูหน้าเวทีหลายพัน คนดูออนไลน์อีกหลายแสน"),
+   epN("กลางไลฟ์ บัญชีใหม่ของหัวหน้าซาแซงคอมเมนต์ท้า \"ลงมาชกกลางไลฟ์ ถ้าไม่กล้า เพื่อนเธอคนต่อไปเจ็บ\" แล้วเขาก็เดินแหวกคนดูขึ้นมาที่หน้าเวทีจริง ๆ พร้อมพวก"),
+   epNpc("คุณกฤต ผู้จัดการส่วนตัว","อลิเซีย อย่าลงไป! เดี๋ยวสปอนเซอร์…","krit"),
+   epC("central","angry","คุณกฤตคะ…เรื่องตารางของฉัน ฉันรู้หมดแล้ว"),
+   epNpc("คุณกฤต ผู้จัดการส่วนตัว","…","krit_panic"),
+   epC("central","happy","ค่ายศิริชัยคะ ขึ้นกับฉันนะคะ คืนนี้ทุกไฟต์เป็นไฟต์จริง")],
+  win:G=>[epN("หัวหน้าซาแซงนั่งลงกลางเวที ไฟทุกดวงส่องลงมาที่เขา ยอดคนดูไลฟ์ทะลุห้าแสน"),
+   epC("central","happy","ทุกคนที่ดูอยู่คะ…ฉันชกเพราะฉันรักมัน ไม่ใช่เพราะมีใครดู"),
+   epC("central","happy","ถ้าใครรักฉันจริง ไม่ต้องตามฉัน ไม่ต้องรู้ว่าฉันนอนห้องไหน…แค่มาดูฉันชกบนเวที แค่นั้นพอแล้วค่ะ"),
+   epN("แฟนคลับตัวจริงช่วยกันรายงานบัญชีซาแซงทั้งหมดภายในคืนเดียว ตำรวจไซเบอร์รับเรื่องคดีแฉข้อมูลเด็กของทีมมินนี่"),
+   epN("อลิเซียประกาศยกเลิกสปอนเซอร์นาคาเอเนอร์จี้ดริงค์และเลิกจ้างคุณกฤตกลางไลฟ์ Sportygal จะดูแลตัวเองทั้งหมดต่อจากนี้"),
+   epNpc("คุณเกริก","ค่ายเล็กของคุณทำให้สปอนเซอร์ผมหายไปอีกคนแล้วนะครับ…พบกันในระดับนานาชาติ","krerk"),
+   epN("คุณเกริกยิ้มแล้วเดินออกจากลานไปเงียบ ๆ")],
+  lose:G=>[epN("ค่ายศิริชัยแพ้กลางไลฟ์ หัวหน้าซาแซงหัวเราะแล้วหายเข้าไปในฝูงชน อลิเซียประกาศจะจัดไลฟ์ใหม่ในอีกสองสัปดาห์")]},
+ invite:G=>[epN("อลิเซีย มาเบลล์ และมินนี่ มาถึงค่ายศิริชัยพร้อมกล่องโดนัทสามกล่อง กับแฟ้มสีชมพูหนึ่งแฟ้ม"),
+  epNpc("มาเบลล์","Sportygal คุยกันแล้ว เราอยากมีที่ที่ไม่มีกล้องตัวไหนบังคับเรา","mabelle_excited"),
+  epNpc("มินนี่","ที่ที่เด็ก ๆ มาเรียนได้โดยไม่ต้องกลัวใครแฉที่อยู่","minnie_smirk"),
+  epC("central","flustered","ค่ายศิริชัยสาขาภาคกลาง…ฉันอยากให้อยู่ในเมืองลพบุรีค่ะ ใกล้พระปรางค์ ใกล้ลิงที่ช่วยฉันไว้"),
+  epNpc("แม่อลิเซีย","ที่ดินในเมืองลพบุรีของครอบครัวเราว่างอยู่แปลงหนึ่ง แม่ให้ลูกใช้ในราคาที่ลูกรับได้","alicia_mom_soft"),
+  epN("ค่ายศิริชัยเปิดสาขาภาคกลางได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินในเมืองลพบุรีได้ราคาพิเศษ")]};
+
 
