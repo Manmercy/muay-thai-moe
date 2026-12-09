@@ -61,7 +61,7 @@ const FX = { sauna: ['เรือนอบสมุนไพร', 'ฟื้น
 function plan() {
   const F = FULL ? Object.assign({}, G.fac, FULL_FAC) : (G.fac || {}), lv = FULL ? 3 : campLv();
   const gym = ['gym_1', 'gym_2', 'gym_3'][lv - 1], GS = { gym_1: [200, 185], gym_2: [205, 193], gym_3: [230, 235] }[gym];
-  const ring = (F.ring || 0) >= 1 ? 'ring_2' : 'ring_1', RS = ring === 'ring_2' ? [122, 142] : [119, 97];
+  const ring = 'ring_1', RS = [119, 97]; // open ring, no roof (Man) — upgrades show in the ring's colours later
   const bunk = (F.dorm || 0) >= 2 ? 'bunk_2' : 'bunk_1', BS = bunk === 'bunk_2' ? [160, 117] : [150, 114];
   const base = { gym: 614, ring: 608, low: 826 };     // ground lines of the camp patches
   const RB = { x: 302 - RS[0] / 2, y: base.ring - RS[1], w: RS[0], h: RS[1], floor: ring === 'ring_2' ? .8 : .64 };
@@ -92,9 +92,9 @@ function plan() {
     ['stall_2', 112, 1170, 76, 76, 'camp'],
     ['bus_stop', 226, 1150, 120, 107, 'camp'],
     ['lamp_post', 126, 1000, 16, 56, 'camp'], ['lamp_post', 250, 1000, 16, 56, 'camp'], ['lamp_post', 196, 1330, 16, 56, 'camp'],
-    ['ground_bank', 0, 1512, 390, 56, 'bank'],
-    ['banana_shrine', 226, 1382, 130, 146, 'bank'],
-    ['cafe', 40, 1372, 170, 163, 'bank'],
+    ['ground_bank', 0, 1512, 390, 56, 'ground'],
+    ['banana_shrine', 226, 1382, 130, 146, 'camp'],
+    ['cafe', 40, 1372, 170, 163, 'camp'],
     ['boat', 70, 1630, 140, 39, 'water'], ['boat', 214, 1716, 120, 33, 'water'],
   ];
   // trees and plants: [kind, x of the trunk's foot, y of the ground]  (the canopy sways, leaves fall)
@@ -104,7 +104,7 @@ function plan() {
   else P.push(['?van|ที่จอดรถ', 280, 1012, 74, 36, 'camp']);
   P.plots = PLOTS.map(([k, x, gy, w, h]) => ({ k, x, gy, w, h, lv: F[k] || 0 }));
   P.plots.forEach(o => { if (o.lv) P.push([plotArt(o.k), o.x, o.gy - o.h, o.w, o.h, 'camp']); });
-  P.trees = [['big', 322, 566], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 34, 930], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
+  P.trees = [['big', 384, 430], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 34, 930], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
   P.plants = [['bush_3', 330, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
   // in front of everything, blurred, moving faster than the scene
   P.front = [['fg_leaves_l', -70, 560, 170, 255], ['banana_clump', 330, 700, 120, 128], ['fg_leaves_r', 300, 1010, 160, 233], ['fg_leaves_l', -80, 1180, 180, 270], ['banana_clump', -50, 1450, 140, 150], ['fg_leaves_r', 310, 1470, 170, 248]];
@@ -215,7 +215,7 @@ function buildSpots() {
     else if (minor) { tag.className = 'lbl minor'; tag.innerHTML = `<b>${th}</b>${n ? `<i class="n">${n}</i>` : ''}`; }
     else { tag.className = 'lbl major'; tag.innerHTML = `<b>${th}</b><small>${en}</small>${n ? `<i class="n">${n}</i>` : ''}`; }
     const cx = Math.max(VIS_L + 34, Math.min(VIS_R - 34, x + w / 2));
-    const cy = k === 'ring' ? y + 8 : k === 'shrine' ? y + h * .78 : k === 'van' ? y - 2 : k === 'pets' ? y + 8 : y + h * (minor ? .3 : .36);
+    const cy = k === 'ring' ? y + h - 16 : k === 'shrine' ? y + h * .78 : k === 'van' ? y - 2 : k === 'pets' ? y + 8 : y + h * (minor ? .3 : .36);
     Object.assign(tag.style, { left: cx + 'px', top: cy + 'px' });
     layers.tags.append(hit, tag); placed.push(tag);
   });
@@ -333,7 +333,9 @@ function buildLife() {
   (G.staff || []).slice(0, 2).forEach((st, i) => { const id = typeof st === 'string' ? st : (st && (st.id || st.k)); if (id) sprite('staff_' + id, 110 + i * 30, 780, A - 6, ['idle', 'guard', 'idle'], { every: 3000, cls: 'staff' }); });
   for (let i = 0; i < 4; i++) walker('npc' + (2 + i * 3), 170, 236, 1090 + i * 80, C, 9 + i * 3, 'day kid');
   walker('npc9', 120, 300, 1300, A - 6, 22, 'day');
-  walker('npc5', 60, 330, 1250, A - 8, 26, 'day'); walker('npc13', 300, 140, 1352, A - 8, 19, 'day');
+  walker('npc5', 60, 330, 1250, A - 8, 26, 'day');
+  // the riverside boardwalk: people stroll along the bank in front of the cafe and the shrine
+  walker('npc1', 0, 360, 1490, A - 8, 28, 'day'); walker('npc10', 340, 20, 1494, C, 16, 'day kid'); walker('npc7', 20, 350, 1492, A - 8, 36, 'nite'); walker('npc13', 300, 140, 1352, A - 8, 19, 'day');
   walker('npc12', 40, 150, 760, C, 11, 'day kid'); walker('npc8', 230, 330, 900, C, 14, 'day kid');
   sprite('npc3', 20, 1236, A - 8, ['idle', 'guard', 'idle'], { every: 2600, cls: 'day' }); sprite('npc10', 300, 1290, A - 10, ['idle'], { cls: 'day' });
   // night: someone walks home with a torch, a couple sit on the pier, the noodle cart stays open
