@@ -34,14 +34,14 @@ function todo() {
 }
 
 /* ---------- the picture: every piece placed on a 390-wide column (CSS px; art files are 2x) ---------- */
-const W = 390, WATER = 1440, H = 1640;           // WATER = the water line; the reflection hangs below it
+const W = 390, WATER = 1500, H = 1690;           // WATER = the water line; the reflection hangs below it
 const CAMP_TOP = 300;                            // the reflection mirrors CAMP_TOP..WATER
-// [file, x, y, w, h, layer]  — a file starting with "?" is a grey placeholder until Codex's piece arrives
+// [file, x, y, w, h, layer]  — a file starting with "?" is a grey placeholder
 const P = [
   ['bg_hills', 0, -40, 390, 413, 'hill'],
   ['temple', 262, 96, 92, 116, 'hill'],
   ['ground_camp', 0, CAMP_TOP, 390, 585, 'ground'],
-  ['?ground_road|ถนนหมู่บ้าน', 0, 872, 390, 520, 'ground'],
+  ['ground_road', 0, 872, 390, 585, 'ground'],
   ['tree_trunk', 266, 338, 90, 111, 'camp'],
   ['tree_canopy', 196, 284, 230, 77, 'canopy'],
   ['gym_1', 16, 349, 200, 185, 'camp'],
@@ -49,47 +49,46 @@ const P = [
   ['ring_1', 216, 392, 170, 138, 'camp'],
   ['prop_tyres', 176, 500, 40, 44, 'camp'],
   ['prop_ice_bucket', 356, 514, 26, 28, 'camp'],
-  ['?trophy_hut|ห้องถ้วย', 14, 534, 96, 88, 'camp'],
+  ['trophy_hut', 8, 530, 100, 101, 'camp'],
   ['platform', 128, 592, 140, 34, 'camp'],
   ['prop_pet_bowl_and_bed', 196, 652, 46, 25, 'camp'],
   ['office_1', 8, 632, 110, 113, 'camp'],
   ['prop_earthen_water_jar', 116, 706, 38, 41, 'camp'],
   ['bunk_1', 204, 631, 150, 114, 'camp'],
-  ['?gate|ประตูค่าย', 110, 836, 170, 150, 'camp'],
-  ['?fan_wall|กำแพงแฟน', 0, 1000, 200, 90, 'camp'],
-  ['board', 296, 990, 46, 51, 'camp'],
-  ['?mailbox|ไปรษณีย์', 348, 984, 34, 60, 'camp'],
-  ['stall_1', 0, 1148, 90, 83, 'camp'],
-  ['stall_2', 72, 1141, 90, 90, 'camp'],
-  ['stall_3', 144, 1137, 90, 94, 'camp'],
-  ['?bus_stop|ป้ายรถทัวร์', 236, 1160, 150, 110, 'camp'],
-  ['ground_bank', 0, 1378, 390, 63, 'bank'],
-  ['?banana_shrine|กอกล้วย+ศาล', 258, 1290, 130, 150, 'bank'],
-  ['cafe', 2, 1310, 170, 163, 'bank'],
-  ['boat', 226, 1452, 140, 39, 'water'],
+  ['gate', 110, 830, 170, 167, 'camp'],
+  ['fan_wall', 0, 990, 200, 72, 'camp'],
+  ['board', 296, 996, 46, 51, 'camp'],
+  ['mailbox', 350, 978, 34, 67, 'camp'],
+  ['stall_1', 2, 1118, 90, 83, 'camp'],
+  ['stall_2', 72, 1112, 90, 90, 'camp'],
+  ['bus_stop', 226, 1092, 150, 134, 'camp'],
+  ['stall_3', 150, 1262, 90, 94, 'camp'],
+  ['ground_bank', 0, 1440, 390, 63, 'bank'],
+  ['banana_shrine', 262, 1300, 130, 146, 'bank'],
+  ['cafe', 2, 1308, 170, 163, 'bank'],
+  ['boat', 226, 1514, 140, 39, 'water'],
   ['fg_leaves_l', -56, 760, 140, 210, 'front'],
-  ['fg_leaves_r', 318, 1236, 140, 204, 'front'],
+  ['fg_leaves_r', 318, 1330, 140, 204, 'front'],
 ];
-// [spot, hit x,y,w,h, label x,y, align, Thai, English, night?]
+// [spot, hit x,y,w,h, label x,y, align, Thai, English]
 const SPOTS = [
   ['shrine', 262, 96, 92, 116, 252, 128, 'r', 'วัดบนเขา', 'MERIT'],
   ['gym', 16, 349, 200, 185, 22, 330, 'l', 'ยิมศิริชัย', 'TRAINING'],
-  ['ring', 216, 392, 170, 138, 376, 372, 'r', 'เวทีมวย', 'FIGHTS'],
-  ['trophy', 14, 534, 96, 88, 20, 524, 'l', 'ห้องถ้วยรางวัล', 'TROPHY ROOM'],
+  ['ring', 216, 392, 170, 138, 330, 372, 'r', 'เวทีมวย', 'FIGHTS'],
+  ['trophy', 8, 530, 100, 101, 14, 522, 'l', 'ห้องถ้วยรางวัล', 'TROPHY ROOM'],
   ['yard', 128, 582, 140, 50, 376, 572, 'r', 'ลานกิจกรรม', 'CAMP ACTIVITY'],
   ['pets', 184, 636, 72, 52, 150, 676, 'l', 'มุมสัตว์เลี้ยง', 'PETS'],
   ['office', 8, 632, 110, 113, 14, 616, 'l', 'สำนักงาน', 'MANAGE CAMP'],
   ['dorm', 204, 631, 150, 114, 376, 616, 'r', 'บ้านพักนักมวย', 'FIGHTERS'],
-  ['fans', 0, 1000, 200, 90, 14, 990, 'l', 'กำแพงแฟนค่าย', 'FAN WALL'],
-  ['board', 290, 984, 96, 64, 376, 966, 'r', 'ป้ายประกาศ', 'VILLAGE NEWS'],
-  ['market', 0, 1137, 234, 94, 14, 1122, 'l', 'ตลาดนัด', 'SHOP · GIFTS'],
-  ['bus', 236, 1160, 150, 110, 376, 1146, 'r', 'ป้ายรถทัวร์', 'TRIPS · SOON'],
-  ['cafe', 2, 1310, 170, 163, 14, 1296, 'l', 'คาเฟ่มะลิ', 'DATES'],
-  ['ghost', 258, 1290, 130, 150, 376, 1278, 'r', 'ศาลนางตานี', 'SPIRIT SHRINE'],
+  ['fans', 0, 990, 200, 72, 14, 980, 'l', 'กำแพงแฟนค่าย', 'FAN WALL'],
+  ['board', 290, 976, 96, 70, 376, 962, 'r', 'ป้ายประกาศ', 'VILLAGE NEWS'],
+  ['market', 0, 1106, 170, 100, 14, 1094, 'l', 'ตลาดนัด', 'SHOP · GIFTS'],
+  ['cafe', 2, 1308, 170, 163, 14, 1294, 'l', 'คาเฟ่มะลิ', 'DATES'],
+  ['ghost', 262, 1300, 130, 146, 376, 1286, 'r', 'ศาลนางตานี', 'SPIRIT SHRINE'],
 ];
-const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'bus', 'shrine']);
-// warm lights: windows and lamps, on at dusk and night (and drawn into the reflection)
-const LIGHTS = [[86, 1400, 70], [45, 1176, 40], [117, 1170, 40], [189, 1166, 40], [311, 1224, 40], [116, 430, 60], [279, 690, 50], [62, 700, 40], [308, 150, 28], [195, 896, 40]];
+// warm lights: windows and lamps (dusk and night) and drawn into the reflection
+const LIGHTS = [[86, 1398, 70], [45, 1150, 40], [117, 1146, 40], [195, 1300, 40], [301, 1170, 34], [116, 430, 60], [279, 690, 50], [62, 700, 40], [58, 590, 36], [308, 150, 28], [195, 860, 44], [326, 1380, 30]];
+const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine']);
 
 /* ---------- build ---------- */
 const world = $('#world'), sizer = $('#sizer'), sc = $('#scroller');
@@ -139,21 +138,39 @@ function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, tu
   const s = sprite(sheet, 0, 0, size, ['walk'], { layer: w, fps: 8 }); s.classList.add('turn'); s.style.animationDelay = w.style.animationDelay; s.style.setProperty('--turn', dur + 's');
   layers.people.appendChild(w); return w;
 }
+function pet(file, x, y, w, cls) { const i = new Image(); i.src = A2 + file + '.webp'; i.className = 'pc petbob ' + (cls || ''); Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px' }); layers.people.appendChild(i); return i; }
 function buildLife() {
   layers.people = document.createElement('div'); layers.people.className = 'L L-people'; layers.canopy.before(layers.people);
   leaves();
-  // punching bag on the yard: a beam, a bag that swings each time it is hit, a fighter hitting it
-  const beam = new Image(); beam.src = A2 + 'camp/beam.webp'; beam.className = 'pc'; Object.assign(beam.style, { left: '150px', top: '544px', width: '71px', height: '60px' }); layers.people.appendChild(beam);
-  const bag = new Image(); bag.src = A2 + 'camp/bag_red.webp'; bag.className = 'pc bagswing'; Object.assign(bag.style, { left: '179px', top: '552px', width: '13px', height: '39px' }); layers.people.appendChild(bag);
-  const R = roster().map(f => f.id).filter(id => ['kati', 'mali', 'rin', 'ploy', 'fah'].includes(id));
-  const who = i => R[i % Math.max(1, R.length)] || ['kati', 'mali', 'rin'][i];
-  sprite(who(0), 192, 556, 46, ['punch', 'knee', 'punch', 'guard'], { flip: true, cls: 'atbag', fps: 7 });
-  sprite(who(1), 270, 418, 44, ['guard', 'knee', 'punch', 'guard'], { cls: 'onring', every: 1500 });
-  sprite('coach_daeng', 118, 560, 46, ['idle', 'guard', 'idle'], { every: 2600, cls: 'coach' });
-  if (R.length > 2) walker(who(2), 40, 320, 612, 42, 16, 'day');
-  // kids from the village class: a few small students running the road and watching the yard
-  const kids = Math.min(6, Math.max(2, Math.round((G.stu || 3) / 3)));
-  for (let i = 0; i < kids; i++) { const sh = 'npc' + (1 + (i * 5) % 14); if (i % 2) walker(sh, 120 + i * 8, 260, 900 + i * 46, 30, 11 + i * 2, 'day kid'); else sprite(sh, 236 + i * 14, 590 + (i % 3) * 8, 28, ['idle', 'guard', 'punch', 'guard'], { every: 1400 + i * 200, cls: 'day kid', flip: i % 4 === 0 }); }
+  // bags on a beam at the yard (more bags as the gym grows, like the camp now)
+  const nb = Math.min(3, 1 + ((G.fac || {}).gym || 0));
+  const beam = new Image(); beam.src = A2 + 'camp/beam.webp'; beam.className = 'pc'; Object.assign(beam.style, { left: '146px', top: '540px', width: '86px', height: '73px' }); layers.people.appendChild(beam);
+  for (let j = 0; j < nb; j++) { const bag = new Image(); bag.src = A2 + 'camp/bag_' + (((G.decor || {}).bags) || 'red') + '.webp'; bag.onerror = () => { bag.src = A2 + 'camp/bag_red.webp'; }; bag.className = 'pc bagswing'; Object.assign(bag.style, { left: (180 + (j - (nb - 1) / 2) * 20) + 'px', top: '552px', width: '13px', height: '39px', animationDelay: (j * .4) + 's', animationDuration: j ? '2.4s' : '1.2s' }); layers.people.appendChild(bag); }
+  // the fighters do what their training plan says (same rule as the camp now)
+  const PRE = { balanced: 'cycle', punch: 'bag', kick: 'bag', knee: 'bag', elbow: 'bag', defense: 'ring', cond: 'run', prep: 'ring', rest: 'bench' };
+  const R = roster(); const spots = { bag: [[196, 556], [150, 560]], ring: [[262, 420], [312, 424]], run: [[30, 760, 330]], bench: [[214, 700], [244, 702]] }; const used = {};
+  R.slice(0, 6).forEach((f, i) => {
+    const sh = ['kati', 'mali', 'rin', 'ploy', 'fah'].includes(f.id) ? f.id : 'npc' + (1 + i % 14);
+    let act = f.injury ? 'bench' : PRE[(f.plan || {}).preset] || 'ring'; if (act === 'cycle') act = ['bag', 'ring', 'run'][i % 3];
+    const k = used[act] = (used[act] || 0); used[act]++; const sp = (spots[act] || spots.ring)[k % (spots[act] || spots.ring).length];
+    if (act === 'run') walker(sh, sp[0], sp[2], sp[1], 42, 15 + i * 2, 'fighter');
+    else if (act === 'bag') sprite(sh, sp[0] + (k ? -40 : 0), sp[1], 46, ['punch', 'knee', 'punch', 'guard'], { flip: !k, cls: 'fighter', fps: 7 });
+    else if (act === 'bench') sprite(sh, sp[0], sp[1], 40, ['idle'], { cls: 'fighter' });
+    else sprite(sh, sp[0], sp[1], 44, ['guard', 'knee', 'punch', 'guard'], { cls: 'fighter', every: 1500, flip: k % 2 === 1 });
+  });
+  // Coach Daeng leads the students' drill in rows (the class grows with the save)
+  sprite('coach_daeng', 236, 556, 48, ['guard', 'punch', 'guard', 'idle'], { every: 1100, flip: true, cls: 'day' });
+  const stu = Math.min(10, Math.max(3, Math.round((G.stu || 4) * .8)));
+  for (let i = 0; i < stu; i++) { const col = i % 5, row = Math.floor(i / 5); sprite('npc' + (1 + (i * 3) % 14), 120 + col * 24 + row * 10, 606 + row * 18, 30, ['guard', 'punch', 'guard', 'knee'], { every: 1100, cls: 'day kid drill' }); }
+  // staff the camp has hired stand at the office
+  (G.staff || []).slice(0, 2).forEach((st, i) => { const id = typeof st === 'string' ? st : (st && (st.id || st.k)); if (id) sprite('staff_' + id, 96 + i * 28, 704, 42, ['idle', 'guard', 'idle'], { every: 3000, cls: 'staff' }); });
+  // village life: kids running the road, people at the market and the bus stop
+  for (let i = 0; i < 4; i++) walker('npc' + (2 + i * 3), 150, 250, 1000 + i * 70, 30, 10 + i * 3, 'day kid');
+  sprite('npc6', 96, 1190, 34, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
+  sprite('npc11', 268, 1196, 34, ['idle'], { cls: 'day', flip: true });
+  // camp animals: the dog by the gate, hens on the yard, and the player's pets
+  pet('pet_dog', 92, 950, 26, 'dog'); pet('pet_rooster', 252, 676, 20, 'day'); pet('pet_rooster', 274, 690, 18, 'day');
+  (G.pets || []).slice(0, 2).forEach((pp, i) => { const id = typeof pp === 'string' ? pp : (pp && pp.id); if (id) pet('pet_' + id, 200 + i * 22, 640, 22); });
 }
 
 /* ---------- the night: stars + milky way (drawn once) and the rippling reflection ---------- */
@@ -291,10 +308,14 @@ function hud() {
 })();
 
 /* ---------- time of day: the player's real clock (?h=20 to try another hour) ---------- */
-function phase() { const q = new URLSearchParams(location.search); const d = new Date(); const h = q.has('h') ? +q.get('h') : d.getHours() + d.getMinutes() / 60;
+let FORCE = null;
+function phase() { if (FORCE) return FORCE; const q = new URLSearchParams(location.search); const d = new Date(); const h = q.has('h') ? +q.get('h') : d.getHours() + d.getMinutes() / 60;
   return h >= 5.5 && h < 7 ? 'dawn' : h >= 7 && h < 16.5 ? 'day' : h >= 16.5 && h < 18.5 ? 'gold' : 'night'; }
 function applyTime() { document.body.classList.remove('t-dawn', 't-day', 't-gold', 't-night'); document.body.classList.add('t-' + phase()); }
 applyTime(); setInterval(applyTime, 60000);
+{ const order = [null, 'dawn', 'day', 'gold', 'night'], NAME = { null: 'เวลาจริง', dawn: 'เช้ามืด', day: 'กลางวัน', gold: 'เย็น', night: 'กลางคืน' };
+  const b = document.getElementById('tod'); if (b) { const show = () => { b.querySelector('span').textContent = NAME[FORCE] + (FORCE ? '' : ' · ' + NAME[phase()]); };
+    b.onclick = () => { FORCE = order[(order.indexOf(FORCE) + 1) % order.length]; applyTime(); show(); composeCamp && imgs.gym_1 && composeCamp(); }; show(); } }
 
 /* ---------- go ---------- */
 fit(); drawStars();

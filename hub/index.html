@@ -33,7 +33,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(saf
 .chip{height:28px;padding:0 10px 0 4px;border-radius:999px;display:flex;align-items:center;gap:6px;background:rgba(14,16,46,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);font-family:'Pixelify Sans',monospace;font-size:13px}
 .chip i{width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
 /* side panels like the reference: event cards on the left, round icons on the right */
-.side{position:fixed;z-index:5;top:calc(118px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+.side{position:fixed;z-index:5;top:calc(120px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
 .side.left{left:10px}.side.right{right:10px;align-items:center}
 .card{width:78px;border-radius:14px;overflow:hidden;border:0;padding:0;background:var(--cream);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.35);text-align:center}
 .card .pic{display:block;height:64px;background:linear-gradient(160deg,#ffe3b0,#f6a96b);position:relative}
@@ -173,6 +173,14 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
 .krt::before{content:"";position:absolute;left:5px;top:-6px;width:3px;height:5px;background:#fff3c8;border-radius:2px}
 .krt::after{content:"";position:absolute;left:-18px;top:-26px;width:50px;height:50px;border-radius:50%;background:radial-gradient(rgba(255,214,140,.75),rgba(255,170,80,.2) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 2.4s ease-in-out infinite}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-4px)}}
+/* clearer way home from every page */
+#page .back{z-index:3;height:44px;padding:0 16px 0 10px;gap:6px;background:var(--cream);color:var(--ink);font-family:'Mitr',sans-serif;font-size:15px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink),0 3px 0 1.5px var(--ink)}
+#page::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(68px + env(safe-area-inset-top));background:linear-gradient(#FFFBF3 60%,rgba(255,251,243,0));z-index:2;pointer-events:none}
+/* time-of-day test switch */
+.tod{position:fixed;z-index:5;right:10px;top:calc(72px + env(safe-area-inset-top));height:36px;padding:0 12px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;gap:6px;background:rgba(14,16,46,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-family:'Mitr',sans-serif;font-size:12px}
+body.flying .tod{opacity:0;pointer-events:none}
+.petbob{animation:bob 3s ease-in-out infinite}
+.t-night .drill,.t-night .kid{display:none}
 /* living camp */
 .L-people{pointer-events:none}
 .spr{position:absolute;display:block;background-repeat:no-repeat;image-rendering:pixelated;animation:frames var(--d,.6s) steps(4) infinite}
@@ -232,6 +240,7 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
     <button class="b bp" id="talk">คุยด้วย</button><button class="b bw" id="later">ทีหลัง</button></div>
 </section>
 <div id="kru"><img src="../a/coach_face.webp" alt="ครูแดง"><span id="kru-t"></span></div>
+<button id="tod" class="tod" aria-label="สลับเวลาเพื่อทดสอบ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><span></span></button>
 <nav class="side right" aria-label="เมนูลัด">
   <button class="ico" data-page="cal" aria-label="ปฏิทิน"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
   <button class="ico" data-page="cards" aria-label="การ์ดซัพพอร์ต"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2" transform="rotate(-8 10 10)"/><rect x="9" y="6" width="11" height="15" rx="2"/></svg></button>
@@ -242,7 +251,7 @@ html{background:radial-gradient(ellipse at 50% 30%,#2a2f6e,#0b0e2c 70%)}
   <button class="s" data-page="dorm"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4a3 3 0 0 1 0 6M21 20c0-3-1.6-5.2-4-5.8"/></svg></span>ตัวละคร<small>PEOPLE</small></button>
   <button class="ew" title="ต้นแบบ: จบสัปดาห์ในเกมจริง"><span>จบสัปดาห์<small>NEXT WEEK</small></span></button>
 </nav>
-<div id="page" role="dialog" aria-modal="true"><button class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>ค่าย</button>
+<div id="page" role="dialog" aria-modal="true"><button class="back" aria-label="กลับหน้าค่าย"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>หน้าค่าย</button>
   <div class="in"><div class="en"></div><h1></h1><p class="sub"></p><div class="body"></div></div></div>
 <div id="veil">กำลังจัดค่าย…</div>
 <script src="hub2d.js"></script>
