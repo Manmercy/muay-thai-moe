@@ -251,7 +251,7 @@ function herTap(f, el) {
   pop.innerHTML = `<div class="hp-h"><span class="hp-n">${f.name}</span><span class="hp-b">${'♥'.repeat(b)}<i>${'♥'.repeat(5 - b)}</i></span>${lover ? '<span class="hp-l">คนรัก</span>' : ''}</div><div class="hp-a"><button data-k="chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>แชท</button><button data-k="date" class="pri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>ชวนไปเที่ยว</button></div>`;
   const r = el.getBoundingClientRect(); const x = Math.max(110, Math.min(innerWidth - 110, r.left + r.width / 2)); const below = r.top < 200;
   Object.assign(pop.style, { left: x + 'px', top: (below ? r.bottom + 8 : r.top - 8) + 'px' }); pop.classList.toggle('below', below); pop.classList.add('on');
-  pop.querySelectorAll('button').forEach(bt => bt.onclick = () => { pop.classList.remove('on'); const q = bt.getBoundingClientRect(); open(bt.dataset.k, q.left + q.width / 2, q.top + q.height / 2); });
+  pop.querySelectorAll('button').forEach(bt => bt.onclick = () => { pop.classList.remove('on'); if (bt.dataset.k === 'chat' && window.Phone && ['kati', 'mali', 'rin', 'ploy', 'fah'].includes(f.id)) { Phone.open('room', f.id); return; } const q = bt.getBoundingClientRect(); open(bt.dataset.k, q.left + q.width / 2, q.top + q.height / 2); });
 }
 function herMark(f, x, y, size, cls) { // a tap target with her name, in the tag layer so buildings never cover her
   const b = document.createElement('button'); b.className = 'herhit ' + cls; b.setAttribute('aria-label', f.name); Object.assign(b.style, { left: (x - 4) + 'px', top: (y - 14) + 'px', width: (size + 8) + 'px', height: (size + 14) + 'px' });
@@ -459,7 +459,7 @@ applyTime(); setInterval(applyTime, 60000);
 /* ---------- go ---------- */
 fit(); drawStars();
 readSave().then(() => {
-  buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); hud(); applyTime();
+  window.HUB_G = G; window.HUB_AVATAR = ($('.ava img') || {}).src; buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); hud(); applyTime();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
   const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 330;
   sc.scrollTop = s0 * K; frame(); setTimeout(() => document.body.classList.add('ready'), 200);

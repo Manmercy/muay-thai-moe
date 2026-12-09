@@ -368,7 +368,7 @@ body.flying .tod{opacity:0;pointer-events:none}
 <nav class="sys" aria-label="ทางลัด">
   <button class="s" data-page="gym"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0zM12 13v5M8 21h8"/></svg></span>ฝึก<small>TRAIN</small></button>
   <button class="s" data-page="ring"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M4 18h16M6 18V8M18 18V8M6 10h12M6 14h12"/></svg></span>ไฟต์<small>FIGHT</small></button>
-  <button class="s" data-page="dorm"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4a3 3 0 0 1 0 6M21 20c0-3-1.6-5.2-4-5.8"/></svg></span>ตัวละคร<small>PEOPLE</small></button>
+  <button class="s" id="phonebtn" onclick="Phone.open()"><span class="o"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><i class="phone-n"></i></span>มือถือ<small>PHONE</small></button>
   <button class="ew" title="ต้นแบบ: จบสัปดาห์ในเกมจริง"><span>จบสัปดาห์<small>NEXT WEEK</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5l7 7-7 7M13 5l7 7-7 7"/></svg></button>
 </nav>
 <div id="page" role="dialog" aria-modal="true"><nav class="pnav"><button class="back" aria-label="กลับหน้าค่าย"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="home" aria-label="หน้าค่าย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>หน้าค่าย</span></button></nav>
@@ -376,5 +376,7 @@ body.flying .tod{opacity:0;pointer-events:none}
 <div class="rainfx" aria-hidden="true"></div>
 <div id="veil">กำลังจัดค่าย…</div>
 <script src="hub2d.js"></script>
+<script src="phone.js"></script>
+<link rel="stylesheet" href="phone.css">
 </body>
 </html>
