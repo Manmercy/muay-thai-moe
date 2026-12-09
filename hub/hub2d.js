@@ -230,10 +230,10 @@ function buildPlots() {
   const qa = new URLSearchParams(location.search).get('built'); // test: ?built=recovery,video
   P.plots.forEach(o => {
     const built = o.lv || (qa && qa.split(',').includes(o.k));
-    if (!built) { const d = document.createElement('i'); d.className = 'plot'; Object.assign(d.style, { left: o.x + 'px', top: (o.gy - 26) + 'px', width: o.w + 'px', height: '26px' }); d.innerHTML = '<b>ที่ว่าง</b>'; layers.camp.appendChild(d); }
-    else if (!o.lv) place('../../a/camp/fac_' + o.k, o.x, o.gy - o.h, o.w, o.h, 'camp');
-    const b = document.createElement('button'); b.className = 'hit'; b.setAttribute('aria-label', FX[o.k][0]); Object.assign(b.style, { left: o.x + 'px', top: (o.gy - (built ? o.h : 40)) + 'px', width: o.w + 'px', height: (built ? o.h : 40) + 'px' });
-    b.onclick = () => toast(built ? `<b>${FX[o.k][0]} Lv.${o.lv || 1}</b>${FX[o.k][1]}` : `<b>พื้นที่ว่าง</b>สร้าง${FX[o.k][0]}ได้ที่ จัดการค่าย`);
+    if (!built) return; // not built yet: just open ground, nothing to tap
+    if (!o.lv) place('../../a/camp/fac_' + o.k, o.x, o.gy - o.h, o.w, o.h, 'camp');
+    const b = document.createElement('button'); b.className = 'hit'; b.setAttribute('aria-label', FX[o.k][0]); Object.assign(b.style, { left: o.x + 'px', top: (o.gy - o.h) + 'px', width: o.w + 'px', height: o.h + 'px' });
+    b.onclick = () => toast(`<b>${FX[o.k][0]} Lv.${o.lv || 1}</b>${FX[o.k][1]}`);
     layers.tags.prepend(b);
   });
 }
