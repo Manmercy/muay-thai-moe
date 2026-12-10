@@ -6,7 +6,11 @@ const TRACKS={title:{f:"title_theme.mp3",loop:[10.457,43.942],vol:.62},hub:{f:"b
   /* v1.91.362 (Man): more places get their own music — radio quiz bed (+ answer stings), Christmas event, minigames (the energetic camp arrangement),
      big fights' pre-fight screen (theme B) and the season/game ending (theme C). Until a file loads these fall back to the camp melody, never the fight band. */
   quiz:{f:"bgm_quiz.mp3",loop:[8.988,32.988],vol:.42},xmas:{f:"bgm_xmas.mp3",loop:[8.175,37.263],vol:.5},mini:{f:"alt_hub_energetic.mp3",loop:[8.5714,42.8571],vol:.48},
-  bigfight:{f:"theme_b.mp3",loop:[22.49,56.762],vol:.55},epic:{f:"theme_c_loop.mp3",loop:[12.492,108.54],vol:.55}};
+  bigfight:{f:"theme_b.mp3",loop:[22.49,56.762],vol:.55},epic:{f:"theme_c_loop.mp3",loop:[12.492,108.54],vol:.55},
+  /* v1.91.433 (Man): Quick Mode gets its own music — original Uma-Musume-style training tracks with a little Thai colour (made with Magnific / Lyria 3 Pro).
+     camp = brass + pi + ching · minigames = synth pop + phin + khim · ending and big fights = orchestral pop + ranat + klong khaek */
+  qhub:{f:"bgm_quick.mp3",loop:[3.2508,89.9601],vol:.22},qmini:{f:"bgm_quick_mini.mp3",loop:[29.3732,118.2542],vol:.28},qend:{f:"bgm_quick_end.mp3",loop:[3.1579,141.1336],vol:.5}};
+const QUICK_MUSIC={hub:"qhub",mini:"qmini",epic:"qend",bigfight:"qend"};
 const TRK_SEQ_OWN=["hub","title","victory","date","live","waikhru","fight"]; /* modes the step sequencer knows; any other track mode borrows the camp melody while loading */
 const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,step:0,next:0,tempo:132,muted:false,playing:false,
   /* v1.91.360 (Man): the title screen has a recorded theme (a/music/title_theme.mp3, "fun and heroic, like Uma Musume" — an original track).
@@ -99,7 +103,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     if(S[k]){go(S[k]);return;}fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;go(b);}).catch(()=>{});},
   stPre(){if(!this.ctx)return;["ok","ng"].forEach(k=>{const S=this.stBuf||(this.stBuf={});if(S[k])return;fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;}).catch(()=>{});});},
   trkStop(){if(!this.trk)return;if(this.trkHot){try{this.trkHot.s.stop(this.ctx.currentTime+.45);}catch(e){}this.trkHot=null;}this.trkBase=null;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;this.trkMode=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.4);try{src.stop(t+.45);}catch(e){}},
-  startMusic(mode="fight"){if(!this.init())return;this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
+  startMusic(mode="fight"){if(!this.init())return;if(QUICK_MUSIC[mode]&&typeof casualOn==="function"&&typeof G!=="undefined"&&casualOn(G))mode=QUICK_MUSIC[mode];this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
     const prev=this.mode;this.mode=mode;this.fbLoad&&(TRACKS[mode]?0:this.fbLoad());if(TRACKS[mode]){this.trkFetch(mode);this.trkStart(mode);if(!this.trkPre){this.trkPre=1;setTimeout(()=>{["hub","date","victory","live"].forEach(k=>this.trkFetch(k));this.fbLoad();},15000);}}else this.trkStop();this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="parade"?132:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
     if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="parade"?.34:mode==="date"?.22:.32,this.ctx.currentTime,.4);
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
