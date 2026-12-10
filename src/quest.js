@@ -1696,7 +1696,7 @@ function loyBanter(R,f){const S=[],kind=LOY_LADDER[R.k];R.seenK=R.seenK||{};
   return S;}
 /* v1.89.24: the event's closing night — float krathongs with the five girls and make a wish (flavour only; nothing changes in the main game) */
 const LOY_WISH=[
- {k:"safe",t:"ขอให้ทุกคนปลอดภัย ไม่เจ็บตัวตลอดปี",lines:[["kati","happy","หนูก็ขอเรื่องเดียวกันเลยค่ะ… แล้วก็ขอให้พ่อขับรถปลอดภัยทุกเที่ยวด้วย"],["ploy","happy","…ดี คำขอที่ดีที่สุดสำหรับนักมวย"]]},
+ {k:"safe",t:"ขอให้ทุกคนปลอดภัย ไม่เจ็บตัวตลอดปี",lines:[["kati","happy","หนูก็ขอเรื่องเดียวกันเลยค่ะ… ขอให้ทุกคนที่ออกเดินทาง ได้กลับมาถึงบ้านทุกเที่ยว"],["ploy","happy","…ดี คำขอที่ดีที่สุดสำหรับนักมวย"]]},
  {k:"champ",t:"ขอให้ค่ายศิริชัยได้แชมป์",lines:[["fah","happy","ขอแบบนั้นต้องซ้อมให้หนักกว่าเดิมนะ! ฟ้าเอาด้วย!"],["rin","flustered","ความน่าจะเป็นยังไม่สูงพอ …แต่ฉันจะช่วยเพิ่มตัวเลขให้เอง"]]},
  {k:"together",t:"ขอให้ปีหน้าได้มาลอยกระทงด้วยกันครบทุกคน",lines:[["mali","happy","สัญญานะคะ~ ปีหน้ามาอีก ครบห้าคนเหมือนเดิม"],["ploy","flustered","…พี่จะมา"]]},
  {k:"heart",t:"ขอเรื่องหัวใจ (แอบขอในใจ)",heart:1}];

@@ -1696,7 +1696,7 @@ function loyBanter(R,f){const S=[],kind=LOY_LADDER[R.k];R.seenK=R.seenK||{};
   return S;}
 /* v1.89.24: the event's closing night — float krathongs with the five girls and make a wish (flavour only; nothing changes in the main game) */
 const LOY_WISH=[
- {k:"safe",t:"May everyone stay safe and unhurt all year",lines:[["kati","happy","I wished for the same thing… and that Dad drives safe on every trip."],["ploy","happy","…Good. The best wish a fighter can make."]]},
+ {k:"safe",t:"May everyone stay safe and unhurt all year",lines:[["kati","happy","I wish for the same thing… that everyone who goes on a trip makes it home every time."],["ploy","happy","…Good. The best wish a fighter can make."]]},
  {k:"champ",t:"May Sirichai camp win a championship",lines:[["fah","happy","Wish for that and we'll have to train even harder! Fah's in!"],["rin","flustered","The probability isn't high enough yet … but I'll help raise the numbers myself."]]},
  {k:"together",t:"May we all float krathongs together again next year",lines:[["mali","happy","Promise~? Next year we come back, all five of us, just like this."],["ploy","flustered","…I'll be here."]]},
  {k:"heart",t:"A wish of the heart (made in secret)",heart:1}];
