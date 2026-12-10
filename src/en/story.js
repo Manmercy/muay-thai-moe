@@ -3409,6 +3409,30 @@ EVENTS.push(
     {n:"rin",f:"sad",l:"casual",t:"…I won six games and lost a student."}]}]}]},
  {id:"rin_grown",look:"casual",bg:"kitchen",when:G=>inCamp(G,"rin")&&!!G.seen.rin_kidgame&&kcLate(G,30),steps:[{inject:G=>RIN_GROWN(G,{})}]},
 
+ /* v1.91.442 (Man, 11 Dec): Ploy — the all-sports "genius" who actually worked for it; good at everything until it felt empty, chose Muay Thai because the ring makes her heart race; chill underneath, cares from a distance, and the one who makes the first move */
+ {id:"ploy_genius",look:"train",bg:"camp",when:G=>inCamp(G,"ploy")&&!!(G.seen&&G.seen.ploy_alone)&&pairAfter(G,"ploy_alone",6),steps:[
+  {n:"nar",bg:"camp",t:"Friday evening. After Ploy runs the juniors through ten rounds, two trainees sit panting behind the heavy bags, not knowing you and Ploy are standing behind the post."},
+  {n:"npc",who:"A camp trainee",t:"Who could train like Ploy? She's a genius. Born good at everything."},
+  {n:"npc",who:"A camp trainee",t:"Right? We'll never be like that however hard we train."},
+  {n:"nar",t:"Ploy says nothing, throws a towel over her shoulder, and walks off toward the vegetable patch."},
+  {n:"nar",t:"You find her watering the chilli plants, even though she watered them this morning."},
+  {n:"ploy",f:"happy",l:"casual",t:"I'm not angry. They're half right. I do learn fast, and my body grew fast."},
+  {n:"ploy",f:"sad",l:"casual",t:"The other half is that I've been up at five since I was five, and ran that hill till I threw up at ten. Nobody sees that half."},
+  {n:"ploy",f:"sad",l:"casual",t:"And when you're good at everything… I used to feel empty. I didn't know if I actually liked any of it, or could just do it."},
+  {n:"ploy",f:"flustered",l:"casual",t:"Boxing is the only thing where stepping into the ring makes my heart race. From the first fight till today… So I chose it."},
+  {choice:[
+   {t:"I see the half they don't. Five a.m., every morning.",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",3);},then:[{n:"ploy",f:"surprised",l:"casual",t:"…You counted?"},{n:"ploy",f:"happy",l:"casual",t:"Then tomorrow I'll wake those two at five, and let them see that half themselves."},{n:"nar",t:"Next morning the two of them chase Ploy up the hill until they can't breathe, and nobody says the word genius again."}]},
+   {t:"Should I tell them to stop saying that?",fx:G=>add(G,"ploy","bond",2),then:[{n:"ploy",f:"happy",l:"casual",t:"No need. Let them think it. I know myself, that's enough."},{n:"nar",t:"Ploy goes back to watering the chillies, the corner of her mouth lifting a little."}]}]}]},
+ {id:"ploy_move",look:"casual",bg:"night",when:G=>inCamp(G,"ploy")&&!!(G.seen&&G.seen.ploy_genius)&&hAt(G,"ploy")>=12&&(!lovList(G).length||isLov(G,"ploy")),steps:[
+  {n:"nar",bg:"night",t:"10 p.m. You're still doing the books in the office. Ploy knocks twice, walks in without waiting for an answer, and sets a glass of warm milk beside your laptop."},
+  {n:"ploy",f:"happy",l:"casual",t:"This light's been on late every night. I counted. Twelve nights in a row."},
+  {n:"ploy",f:"happy",l:"casual",t:"You look after everyone in this camp… So who looks after you?"},
+  {n:"nar",t:"She pulls a chair up beside you, closer than usual, and tilts her head to look at you steadily."},
+  {n:"ploy",f:"happy",l:"casual",t:"Why are you looking away? You're blushing, too. I'm only asking."},
+  {choice:[
+   {t:"Well, you're sitting this close",fx:G=>add(G,"ploy","bond",3),then:[{n:"ploy",f:"happy",l:"casual",t:"Oh? Too close?"},{n:"nar",t:"She doesn't move back a single centimetre."},{n:"ploy",f:"happy",l:"casual",t:"Finish your milk first. Then tell me whether I should keep sitting here."}]},
+   {t:"I'm not blushing",fx:G=>add(G,"ploy","bond",2),then:[{n:"ploy",f:"happy",l:"casual",t:"Then look at me when you say it."},{n:"nar",t:"You last three seconds. Ploy laughs softly, the first time you've ever heard her laugh like that."},{n:"ploy",f:"happy",l:"casual",t:"Three seconds… we'll work up to five."}]}]},
+  {n:"nar",t:"On her way out, Ploy shuts your laptop for you: the books can wait, you go to bed."}]},
  {id:"ploy_alone",look:"train",bg:"camp",when:G=>inCamp(G,"ploy")&&(G.flags||{}).ployJoinedAbs!=null&&absWeek(G)>=(G.flags||{}).ployJoinedAbs+14,steps:[
   {n:"nar",t:"The rain has just stopped and half the vegetable bed behind the camp is flooded. Ploy has been digging a drainage trench alone since five in the morning."},
   {n:"nar",t:"Kati, Mali and Fah stand by the bed holding hoes. Ploy tells all of them to go train."},
