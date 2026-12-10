@@ -3928,7 +3928,7 @@ RG_DATEP.chaba.push(
   {n:"nar",t:"Chaba is waiting outside the hotel with two packets of khao yam."},{n:"chaba",f:"flustered",l:"casual",t:"…Eating alone doesn't taste good."}]);
 RG_CHAT.chaba.push({id:"cb_cling",x:[
  ["…You free?",[["Sure, what's up?",2,"…Nothing. Just wanted to know if you were."],["A bit busy",1,"…Mm. That's all, then."],["Why?",1,"Not telling."]]],
- ["Finished fixing my brother's watch today. No one to show it to.",[["Show it off, then",2,"(Sends ten photos, all from the same angle)"],["That's impressive",2,"…I know. I just wanted to hear someone say it."],["Good",0,"…Mm"]]],
+ ["Finished fixing my brother's watch today. No one to show it to.",[["Show it off, then",2,"(Sends ten photos, all from the same angle)"],["That's impressive",2,"…I know. I just wanted to hear someone say it."],["Good",0,"…Hm."]]],
  ["Going to sleep… not that I want to keep talking.",[["Then five more minutes",2,"…Ten minutes, then."],["What a lovely dream",1,"…Sweet dreams."],["OK",0,"…"]]]]});
 /* v1.91.275 (story pass): chats that assume something has happened wait for it — Chaba writes about Mali only after the pier,
    Alicia about Rin only after the Suphan night, and Alicia's chats at all only once she knows the clip was cut */

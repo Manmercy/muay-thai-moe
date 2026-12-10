@@ -636,7 +636,27 @@ const CTALK_DAY=[
  [["f","Rin! This omelette isn't burnt!"],["r","I listened to the oil. I didn't even look at the clock."]],
  [["k","You're watching my tapes again, Ploy?"],["p","…You raised your elbow late last fight."],["k","That's not true! …Is it?"]],
  [["f","Ploy, sing us a song!"],["p","Delete the clip first."],["f","Not deleting it!"]],
- [["b","(photographing a cat on the sandbag)"],["k","What are you taking pictures of, Baiyok?"],["b","Photo twenty-three."]],
+ [["b","(photographing a cat on the sandbag)"],["k","What are you taking pictures of, Baiyok?"],["b","Photo twenty-three."]],,
+ [["k", "(stops in front of the sky-blue house at the end of the village for a moment, then runs on)"]],
+ [["k", "I'm not the best fighter in this camp."], ["c", "But you train the most."], ["k", "…You've been counting, Kru?"]],
+ [["s", "Kati, I'm not good at talking."], ["k", "That's okay. Hit the pad. I'm listening."]],
+ [["k", "Chicken rice, same place?"], ["m", "You've ordered the same thing from the same place for three years~"], ["k", "Because it's already good!"]],
+ [["m", "(snaps at a kid cutting the line, then quickly smiles)"], ["m", "…Back of the line, please~"]],
+ [["m", "Someone left flowers at the camp gate again~"], ["f", "Who are they for?!"], ["m", "No idea. I offered them at the shrine~"]],
+ [["m", "You're two baht short on the change, auntie."], ["s", "How did you know?"], ["m", "Habit since I was five~"]],
+ [["r", "(pushes up her glasses and steps back half a pace when someone runs at her)"]],
+ [["s", "Rin, you're so smart."], ["r", "…I'm a good fighter too, you know."]],
+ [["r", "It's seventeen steps from the bags to the door."], ["k", "Why count that, Rin?"], ["r", "…Just in case."]],
+ [["f", "Auntie! Save Fah five sausages, Fah'll be back!"], ["s", "Do you know every shop?"], ["f", "The whole neighbourhood!"]],
+ [["f", "(watches a girl in a frilly skirt walk past, a bit too long)"], ["f", "…What? Fah wasn't looking!"]],
+ [["f", "Fah fixed the kid's bike. For free."], ["c", "You fixed Auntie Daeng's fan this morning too."], ["f", "Shush!"]],
+ [["p", "(leaves a carton of milk by the bag of a kid who skipped breakfast, and walks on like nothing happened)"]],
+ [["s", "Ploy, were you born good at everything?"], ["p", "…Get up at five tomorrow, then ask me again."]],
+ [["p", "Fah, your hair's a mess."], ["f", "Don't fix it!"], ["p", "(fixes it anyway)"]],
+ [["r", "Kati, no training past nine."], ["k", "One more round, Rin."], ["r", "…That's round twelve."]],
+ [["k", "Fah, that kick was beautiful."], ["f", "…Huh? Are you complimenting Fah?"], ["k", "For real!"], ["f", "(ears go red)"]],
+ [["p", "Who was staring at the ring without blinking just now?"], ["m", "The manager~"], ["p", "…Hm."]],
+ [["m", "Rin, smile a little~"], ["r", "I am smiling."], ["m", "…Your mouth moved two millimetres."]]
 ];
 const CTALK_NIGHT=[
  [["c","Ten o'clock! Bed, everyone!"],["k","One more round, Kru!"]],
@@ -646,7 +666,10 @@ const CTALK_NIGHT=[
  [["f","Fah's not scared of the dark! Just… walk closer."]],
  [["p","Lights off in the gym. I'll lock up."]],
  [["c","The crickets sound nice tonight."],["k","Grandpa loved this sound too."]],
- [["d","Woof! Woof!"],["c","Who are you barking at… it's pitch dark."]],
+ [["d","Woof! Woof!"],["c","Who are you barking at… it's pitch dark."]],,
+ [["r", "(sits in the dark analysis room, black notebook closed on her lap)"]],
+ [["k", "(whispers to the first pair of gloves under her pillow)"]],
+ [["f", "(watches far-off lightning, hugging her tiger-print blanket)"], ["p", "…Want to sit over here?"]]
 ];
 const CTALK_TANI=[
  [["t","…"],["k","K-Kru Daeng! Someone's by the shrine!"],["c","Good evening, Mae Tani. Please look after the camp."]],
@@ -708,6 +731,18 @@ const CTALK_RING=[[["c","Time! Water break!"]],[["c","Last round! Push!"]],[["c"
  [["k","Fah! I'm not losing today!"],["f","You say that every day, Kati."]],[["m","Rin reads every one of Mali's punches!"],["r","You lead left every time you breathe in, Mali."]],
  [["p","Guard's dropping."],["k","…Thanks, Ploy."]],[["f","Ploy, go easy!"],["p","This IS gentle."]],[["b","Got that last move down."],["f","Don't copy Fah's moves!"]],
  [["m","Kati! Mali landed a kick!"],["k","That hit my arm. Doesn't count!"]]];
+
+/* v1.91.443 (Man: "let people see their charm, lots of it"): camp lines that only appear after each girl's knot is untied */
+const CTALK_AFTER=[
+ {need:G=>!!(G.seen&&G.seen.kati_lang),sk:[["s", "Kati, I can say it with punches now!"], ["k", "I heard you loud and clear!"]]},
+ {need:G=>!!(G.flags&&G.flags.maliWhole),sk:[["m", "Fah, hands off my khanom khrok."], ["f", "Huh! Mali's being fierce again!"], ["m", "Fierce~"]]},
+ {need:G=>!!(G.flags&&G.flags.maliWhole),sk:[["m", "Kru Daeng, put that rice whisky down."], ["c", "…Mali can scold me now?"], ["m", "I can~"]]},
+ {need:G=>!!(G.flags&&G.flags.rinStrong),sk:[["r", "Hello."], ["s", "Rin said hi first!"], ["r", "…I didn't calculate it. I just said hi."]]},
+ {need:G=>!!(G.flags&&G.flags.rinStrong),sk:[["r", "(writes a little squared sign in the corner of the training board)"]]},
+ {need:G=>!!(G.flags&&G.flags.fahCute),sk:[["k", "Fah, you look cute today."], ["f", "…Thanks."], ["k", "Whoa! You didn't argue!"]]},
+ {need:G=>!!(G.flags&&G.flags.fahCute),sk:[["f", "(clips in a tiny star hairpin, then hurries to hide it under her hair)"]]},
+ {need:G=>!!(G.flags&&G.flags.ployEffort),sk:[["s", "Ploy, I made it up at five!"], ["p", "…Good. Tomorrow, four fifty-five."]]},
+ {need:G=>!!(G.seen&&G.seen.ploy_move),sk:[["p", "Manager, did you drink your milk?"], ["k", "What milk?!"], ["p", "…Nothing."]]}];
 const CTALK_WHO={k:"kati",m:"mali",r:"rin",p:"ploy",f:"fah",b:"prod_B"};
 const CTALK={cur:null,i:0,t0:0,wait:2500,hist:[]};
 function talkAt(POS,sp,x){return sp==="s"?null:sp==="c"?POS.c:sp==="x"?(x&&POS[x.id]):CTALK_WHO[sp]?POS[CTALK_WHO[sp]]:POS[sp];}
@@ -728,7 +763,7 @@ function talkPick(G,POS,mood,L){
   if(wk>=44&&wk<=50&&mood==="day")pools.push(CTALK_HOT);
   if((G.cash||0)<3000)pools.push(CTALK_BROKE);
   if(hurt)pools.push(CTALK_HURT);
-  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(mood!=="night")pools.push(CTALK_TEACH);
+  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);
   const base=mood==="night"?CTALK_NIGHT:CTALK_DAY;
   /* v1.91.380 (Man: "watch the positions — when they're far apart the scene gets confusing"): everyone in a skit must stand close together;
      a student line goes to the student nearest the others */
