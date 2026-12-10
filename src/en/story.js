@@ -453,6 +453,27 @@ const BOND_EVENTS={
  ploy:{lv1:[{n:"ploy",f:"sad",t:"Sometimes I wonder what my life would be like if I'd chosen Sirichai instead of Golden Tiger back then"},{n:"ploy",f:"happy",t:"…Forget I said that. But thank you for listening"}]},
  fah:{lv1:[{n:"fah",f:"flustered",t:"Hey, everyone else backs off when they see the tattoo. You walked right up for a closer look. Grandma took me to get this tiger when I was fifteen, you know."},{n:"fah",f:"happy",t:"Grandma said a tiger doesn't mean fierce, it means protecting… Fah's still not very good at that"}]},
 };
+/* v1.91.436 (Man, 11 Dec: Fah gets the most gifts but the fewest dates per chat — give players a reason to take her out)
+   FAH_TREAT: the 7th gift → Fah pays it back at her childhood sausage stall · FAH_YAI: her 2nd date → Grandma calls, Fah goes quiet, promises the old house by the Ping (the ♥15 scene) */
+const FAH_TREAT=[{n:"fah",f:"flustered",t:"Hey! You've given Fah seven things now. Fah counted! Fah doesn't like owing anybody."},
+ {n:"fah",f:"happy",t:"Let's go right now. Fah's treating you. Isan sausage at the stall by the market. No saying no!"},
+ {n:"nar",bg:"market",t:"A tiny Isan sausage stall by the market. Fah orders you two sticks and herself five, then pays one baht coin at a time, very carefully."},
+ {n:"fah",f:"happy",t:"Grandma's been bringing Fah here since Fah was this small. The auntie still remembers Fah… Fah's never brought anyone here, okay?"},
+ {n:"fah",f:"flustered",t:"…It doesn't mean anything! Fah's just paying you back!"},
+ {choice:[{t:"Then next time it's my treat.",then:[{n:"fah",f:"flustered",l:"casual",t:"…Fine! But Fah picks the place! And don't keep Fah waiting!"}]},
+  {t:"This is really good. Thanks, Fah.",then:[{n:"fah",f:"happy",l:"casual",t:"Right?! Best sausage in Chiang Mai. Fah told you!"},
+   {n:"nar",t:"On the walk back, Fah says quietly, without looking at you, \"Next time you ask Fah out… Fah's not asking first twice.\""}]}]}];
+const FAH_YAI=[{n:"nar",t:"On the way back, the phone in Fah's bag rings. The ringtone is a very old luk thung song."},
+ {n:"fah",f:"angry",t:"Grandma! Fah told you, press the green button once, no need to press it again… Huh? No, Fah's not shouting!"},
+ {n:"nar",t:"Then Fah's voice gets softer bit by bit, until you can hardly believe it's the same person."},
+ {n:"fah",f:"happy",t:"Yes, Fah ate… not hurt… didn't fight with anyone… Did you take your knee medicine, Grandma?"},
+ {n:"fah",f:"flustered",t:"Don't worry, Grandma. Fah's got… Fah's got someone looking out for her."},
+ {n:"nar",t:"Fah glances at you for a second, then hangs up fast."},
+ {n:"fah",f:"angry",t:"Fah meant the people at the camp! Don't smile like that!"},
+ {n:"fah",f:"sad",t:"…Grandma can't really use a phone. But she calls after every fight, and every time Fah's out late. She's scared Fah won't come home. Because someone left home once and never came back."},
+ {n:"fah",f:"flustered",t:"The old house by the Ping where Fah lived as a kid… If you haven't vanished by then, Fah'll take you to see it someday."},
+ {choice:[{t:"I'm not going anywhere.",then:[{n:"fah",f:"flustered",l:"casual",t:"…You said it! Fah's remembering that. No taking it back!"}]},
+  {t:"Say hi to your grandma for me.",then:[{n:"fah",f:"happy",l:"casual",t:"Grandma's definitely gonna ask 'who's that?' …What's Fah supposed to say?!"}]}]}];
 const LOVE_EVENTS={
  kati:[{n:"nar",t:"After evening training, Kati calls you to sit on the ring apron. The gym lights have just gone half off"},
   {n:"kati",f:"flustered",t:"Manager… I know we should keep work and personal things apart, but I want to say it straight, just once"},
@@ -904,6 +925,8 @@ function dateScene(G,id,act){
         {n:"nar",t:`Bond with ${f.name} ${(real>=0?"+":"")+real}${HL.max?" · hearts maxed":heartCapped(G2,f)?" · hearts are full for this chapter":` · ${hleft} to ♥${HL.lv+1}`}${pref==="like"?" · it's an activity she likes!":pref==="dislike"?" · she doesn't seem to like it here":""}${D.facts.length?" · new profile info: "+D.facts.join(" / "):D.missed?" · she seems to have more she wants to share, if you say the right thing":""}`}];
       if(typeof hasSignature!=="undefined"&&hasSignature(f)&&!G2.seen["sig_"+id]){G2.seen["sig_"+id]=true;out.push({n:"nar",t:`✦ The bond unlocked the signature move of ${f.name}: "${SIGNATURE[id].name}" — ${SIGNATURE[id].desc}`});}
       if(f.bond>=40&&!G2.seen["b1_"+id]){G2.seen["b1_"+id]=true;out.push(...BOND_EVENTS[id].lv1.map(x=>({l:look,...x})));}
+      if(id==="fah"){f.fahDates=(f.fahDates||0)+1;const b1now=out.some(x=>x.n==="fah"&&BOND_EVENTS.fah.lv1.some(y=>y.t===x.t));
+        if(f.fahDates>=2&&!b1now&&!G2.seen.fah_yai&&heartLv(f).lv<12){G2.seen.fah_yai=true;out.push(...FAH_YAI.map(x=>x.choice?x:({l:look,...x})));}}
       if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"I feel the same way"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
