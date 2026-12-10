@@ -152,6 +152,23 @@ const EVENTS=[
      {n:"kati",f:"flustered",t:"…Nobody's ever asked me that"},
      {n:"kati",f:"happy",t:"I want people to see that a girl from an old camp can be champion. No money, no fame, just heart"}]}]}]},
 
+ /* v1.91.438 (Man, 11 Dec): Kati's charm is being ordinary — a shy child who found a friend in Muay Thai when her world broke. Grandpa Chai's first words to her, passed on to a silent kid in her Saturday class */
+ {id:"kati_lang",look:"train",when:G=>G.week>=6&&inCamp(G,"kati")&&!!(G.seen&&G.seen.kati_why),bg:"gym",steps:[
+  {n:"nar",t:"Saturday morning, Kati's kids' class has a new girl. She stands behind the post at the corner of the ring hugging her bag, and doesn't say a word to anyone for the whole hour."},
+  {n:"kati",f:"happy",t:"It's okay. Let her just watch for now… I used to stand right there."},
+  {n:"me",t:G=>`Right there? Behind the post?`},
+  {n:"kati",f:"sad",t:"The first time Mom and Dad brought me here, I didn't talk to anyone. I clung to that post all day."},
+  {n:"nar",t:"An old picture drifts back: a small girl with her hair tie coming loose, standing still behind the post. A white-haired old man walks over, squats in front of her, and holds out a focus mitt."},
+  {n:"npc",who:"Grandpa Chai",t:"You don't have to talk, kid. Boxing takes two people. That's what makes it boxing."},
+  {n:"npc",who:"Grandpa Chai",t:"It's like a language. If you're not good with words, say it with your boxing."},
+  {n:"nar",t:"The girl taps the mitt once, softly. Grandpa laughs so loud that her mom and dad, waiting at the camp gate, turn to look."},
+  {n:"kati",f:"happy",t:"My first punch was so soft. But Grandpa said he heard it the clearest."},
+  {n:"nar",t:"Kati gets up, picks up a focus mitt, and goes to squat in front of the girl."},
+  {n:"kati",f:"happy",t:"You don't have to talk. Boxing takes two people… Want to try telling me with a punch?"},
+  {n:"nar",t:"A soft thump, just once. Kati turns and smiles at you, the widest smile all morning."},
+  {choice:[
+   {t:"Grandpa would be glad you passed those words on",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",t:"…I just borrowed Grandpa's words. But if she passes them on one day, they won't belong only to Grandpa anymore."}]},
+   {t:"Then talk to me with your boxing today",fx:G=>add(G,"kati","trust",3),then:[{n:"kati",f:"happy",t:"You got it! Hold mitts for me for three rounds tonight. I have a lot to say."}]}]}]},
  {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=2,bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
   {n:"nar",t:"Saturday night market. You and Kati came out to buy hand-wrap tape, but run into people you'd rather not see"},
   {n:"fah",f:"happy",t:"Oh, Kati, your camp's not closed yet? Heard you got a rookie manager"},
