@@ -656,7 +656,9 @@ const CTALK_DAY=[
  [["r", "Kati, no training past nine."], ["k", "One more round, Rin."], ["r", "…That's round twelve."]],
  [["k", "Fah, that kick was beautiful."], ["f", "…Huh? Are you complimenting Fah?"], ["k", "For real!"], ["f", "(ears go red)"]],
  [["p", "Who was staring at the ring without blinking just now?"], ["m", "The manager~"], ["p", "…Hm."]],
- [["m", "Rin, smile a little~"], ["r", "I am smiling."], ["m", "…Your mouth moved two millimetres."]]
+ [["m", "Rin, smile a little~"], ["r", "I am smiling."], ["m", "…Your mouth moved two millimetres."]],
+ [["f", "Robo-Baiyok! Do the robot voice!"], ["b", "…Fah detected. Volume exceeds standard levels."], ["f", "Hahaha! Again! Again!"], ["b", "(corner of her mouth twitches) …Robot mode: off."]],
+ [["s", "Baiyok, are you really a robot?"], ["b", "Confirmed. I am a robot. I charge on Grandma's rice soup."]]
 ];
 const CTALK_NIGHT=[
  [["c","Ten o'clock! Bed, everyone!"],["k","One more round, Kru!"]],

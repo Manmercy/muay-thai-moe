@@ -138,14 +138,14 @@ const GH_ENTER={kati:"Kati bursts through the door of the dream in bear-print py
  rin:"Rin walks into the dream with a notebook. “Ghosts aren't real, scientifically… so why are my legs shaking?”",
  ploy:"Ploy stands in the middle of the dream, arms crossed. “You're disturbing my camp's sleep? Get in the ring and we'll talk.”",
  fah:"Fah yawns. “Hmph, a ghost? Waking Fah at two a.m.?… Fine, Fah's awake now.”",
- prod_B:"Baiyok appears in the dream, standing at attention: “Something strange in your dream. I'll chase it out. On three.”",
+ prod_B:"Baiyok appears in the dream, standing at attention: “Anomaly detected in the manager's dream. Commencing elimination.” Then she whispers: “…Kidding. I'm not a robot. Fah just likes it.”",
  _:"{f} wanders into the dream, rubbing their eyes: “Manager… why are we on a banana-tree ring?”"};
 const GH_MORN={kati:{w:"Last night Kati dreamt she fought a ghost lady in green — and won! …Why are you making that face, manager? You had the same dream!?",l:"Kati's burning up… dreamt a ghost kicked her with a banana leaf and woke up with a fever. Achoo!"},
  mali:{w:"Mali dreamt she beat the ghost! But Mali cried the whole fight… woke up with a soaked pillow",l:"Mali… shook all night. Dreamt she lost to the ghost in green, and she giggled in Mali's ear all night…"},
  rin:{w:"I dreamt I beat something… green. Scientifically, dreams are the brain sorting memories …right? Right?",l:"I have a fever. 38.4 degrees. Definitely nothing to do with ghosts… Manager, could you leave the light on for me?"},
  ploy:{w:"Last night Ploy dreamt she beat a ghost …stop smiling. Ploy wasn't scared",l:"…Ploy is a little unwell. Definitely not because of a dream. Don't tell anyone"},
  fah:{w:"Fah dreamt she kicked a ghost into a mango tree. Easy. So why is Fah so tired",l:"Achoo! …Fah didn't lose to a ghost. Fah let the ghost win out of pity"},
- prod_B:{w:"Dreamt I won. It backed off into the banana clump. …From now on I'm watching banana trees.",l:"…Fever. I'm resting a week. Training waits."},
+ prod_B:{w:"Dream log: victory. Target retreated toward the banana clump. …I'm watching banana trees from now on. Not a joke.",l:"…Fever. I'm resting a week. Training waits."},
  _:{w:"Last night I dreamt I fought a ghost — and won. Weird",l:"I've got a fever. Last night I dreamt a ghost slapped me with a banana leaf…"}};
 const GH_CHEER={push:"Shout “Punch it! Ghosts have faces too!”",counter:"Rapid-chant “Itipiso…” for moral support",range:"Shout “Don't let it get close! It's freeezing!”",
  clinch:"Shout “Hold it!” …then change your mind: “Wait! Don't hug it!”",defend:"Shout “Guard up! You can wai while you're at it!”"};
@@ -265,7 +265,7 @@ const GH_MORN2={kati:{w:"Kati dreamt she punched {g} until it ran away! Cool-sea
  rin:{w:"I dreamt I beat {g}. I noted its features in case there's research on this",l:"38.2 degrees. Definitely nothing to do with {g} …Manager, close the window please"},
  ploy:{w:"Last night Ploy beat {g}. No need to tell anyone",l:"Ploy's a little unwell …{g} was only a dream"},
  fah:{w:"Fah kicked {g} two rice fields away. Easy",l:"Achoo! Fah didn't lose to {g}. Fah was just sleepy"},
- prod_B:{w:"In the dream I chased off {g}. …I've written {g} in my notebook.",l:"…Fever. I'd never met {g} before, so I couldn't block it in time."},
+ prod_B:{w:"In the dream I chased off {g}. …I've memorised its moves.",l:"…Fever. I'd never met {g} before, so I couldn't block it in time."},
  _:{w:"Last night I dreamt I beat {g}",l:"I've got a fever. Last night I dreamt I lost to {g}"}};
 function ghOtherDue(G,rng){const S=ghSt(G);if(!S.on||!ghIn(G,GH_SEASON()))return null;S.og=S.og||{};const yr=G.season||1;
   if(gameWeek(G)-(S.lastO??-99)<3)return null;S.ogSeen=S.ogSeen||{};const fresh=GH_OTHER.filter(k=>S.ogSeen[k]!==yr),left=fresh.length&&rng()<.5?fresh:GH_OTHER;
@@ -318,7 +318,7 @@ EVENTS.push(
  {id:"gh_baiyok",look:"casual",bg:"camp_night",when:G=>ghGirl("prod_B",10)(G)&&ghSt(G).shrine,steps:[
   {n:"npc",who:"Baiyok",t:"I've watched Nang Tani's shrine three nights. It's colder round there than anywhere else. …Even Grandma can't explain it."},
   TN("This robot girl has been staring at me for three nights…","angry_smile"),{n:"npc",who:"Baiyok",t:"…Someone's talking. There's no one there."},
-  N("Baiyok's ponytail slowly braids itself into two plaits before your eyes. Baiyok stands perfectly still"),{n:"npc",who:"Baiyok",t:"……Lost count. I've lost count."},
+  N("Baiyok's ponytail slowly braids itself into two plaits before your eyes. Baiyok stands perfectly still"),{n:"npc",who:"Baiyok",t:"……Error. Error. …I'm not joking this time. I'm actually scared."},
   TN("Hee hee, cute. Such long pretty hair, I just helped braid it","smile"),
   {n:"npc",who:"Baiyok",t:"(Morning comes and Baiyok's hair is still braided.) …I'm not undoing it. …It looks good."}]});
 
@@ -454,13 +454,13 @@ const MORE_W={kati:["Kati dreamt again! This time the lady in green wanted to sw
  rin:["I won again. My record against ghosts is now winning. Publishable… kidding, no journal would take it.","In the dream I kept my range. The ghost couldn't adjust. Great data, all noted."],
  ploy:["Ploy won. The ghost even bowed… Ploy bowed back. Manners.","Again? …A win's a win. Ploy wants one more hour of sleep."],
  fah:["Fah beat a ghost again. Boring. Aren't there any tougher ghosts in Chiang Mai?","Fah took a selfie with the ghost in the dream, but woke up with a dead battery. Ugh."],
- prod_B:["Won again… I'm starting to enjoy it. Ghosts shouldn't be this fun.","I shifted my guard a little and beat the ghost in one round. Thirty-four punches, I counted."],
+ prod_B:["Won again… I'm starting to enjoy it. Ghosts shouldn't be this fun.","New algorithm applied. Ghost defeated in one round. Efficiency up 34 percent. …I counted the punches myself, okay. No processing."],
  _:["I beat a ghost again. Not scared anymore, just sleepy."]};
 const MORE_L={kati:"Achoo… Kati lost because the ghost tickled! Cheater!",mali:"Mali's sick… dreamt a ghost braided Mali's hair all night. It's all tangled.",rin:"I've got a fever… in the dream the ghost read my game. I need to rewatch my tapes.",
- ploy:"Ploy is unwell. Don't ask why.",fah:"Achoo… don't feel sorry for Fah. Fah just slipped up in a dream.",prod_B:"…Fever. I'm taking a week off.",_:"I've got a fever… dreamt a ghost kicked soft but accurate."};
+ ploy:"Ploy is unwell. Don't ask why.",fah:"Achoo… don't feel sorry for Fah. Fah just slipped up in a dream.",prod_B:"…System entering maintenance mode. …No, I really have a fever. A week off.",_:"I've got a fever… dreamt a ghost kicked soft but accurate."};
 const MORE2={kati:["Last night Kati punched {g} till it begged for its life! …Do ghosts have lives?","{g} cheats! It kept floating away, Kati couldn't catch it. Achoo."],mali:["Mali beat {g}! But I punched with my eyes shut the whole time, no idea what I hit.","Mali's got a fever… {g} was scarier than I thought."],
  rin:["{g} drops its left guard. I've noted it.","I misread {g}… and caught a fever. Double loss."],ploy:["{g} is no match for Ploy.","…{g} got lucky. Ploy hadn't had dinner yet."],
- fah:["{g}? Fah can't even remember its name. Too easy.","Fah didn't lose to {g}. Fah just wanted a rest."],prod_B:["Wrote {g} in my notebook. Next time I'll chase it off faster.","…{g}. Never met one like that. I couldn't count the rhythm in time."],
+ fah:["{g}? Fah can't even remember its name. Too easy.","Fah didn't lose to {g}. Fah just wanted a rest."],prod_B:["{g} eliminated. Added to the database. …The database is my sketchbook.","Error… {g} out of range. …Its moves really are hard to memorise."],
  _:["I beat {g}. I never want to meet it again.","I lost to {g}. I'm burning up."]};
 for(const k of Object.keys(GH_MORN)){const M=GH_MORN[k];M.w=[M.w,...(MORE_W[k]||[])];M.l=[M.l,MORE_L[k]].filter(Boolean);}
 for(const k of Object.keys(GH_MORN2)){const M=GH_MORN2[k],X=MORE2[k];if(X){M.w=[M.w,X[0]];M.l=[M.l,X[1]];}}

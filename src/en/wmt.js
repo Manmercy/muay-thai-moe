@@ -30,7 +30,7 @@ if(typeof QS_Q!=="undefined"&&Array.isArray(QS_Q)&&QS_Q.length>=3){QS_Q[1].push(
  ["By an old custom at some stadiums, how did women fighters enter the ring?",["Crawl under the bottom rope","Step over the top rope","Climb up a corner post","Leap over the whole ring"],0,"From an old belief that women shouldn't pass over the ring ropes"]);}
 
 /* ---- the championship parade (each year the camp wins the province) ---- */
-const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"I can't… write it down. My hands are shaking too much. Remember it for me.",kati:"Grandpa… I made it up here! Manager! We did it!",
+const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"Remember this picture for me. …My hands are shaking too much to draw it.",kati:"Grandpa… I made it up here! Manager! We did it!",
  mali:"Mom must be watching the stream! Mom~ Mali's a champion~!",
  rin:"Everything went according to plan… except the tears. Those weren't in the plan.",
  ploy:"This belt is heavier than I thought… I'm giving it to everyone who stood beside me this year.",

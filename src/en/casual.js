@@ -53,7 +53,7 @@ const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I'
  rin:"We're two weeks behind plan… but my 31% has gone up. Let's call it even.",
  ploy:"Halfway. Dad writes my training times in the same notebook he used when I was fifteen… don't tell him I peeked.",
  fah:"Half a year! Grandma calls about every fight. In the second half, Fah won't let her hear the word “lost” again!"};
-const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Noted: provincial champion, one belt. …My notebook has no column for how I feel right now.",kati:"Just one year… Manager, we really did it!",
+const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Provincial champion. One belt. …I want to paint this right now, but my hands are shaking too much.",kati:"Just one year… Manager, we really did it!",
  mali:"Mom~ Mali won the belt! Half the prize goes home, the other half buys khanom khrok for the whole camp~",
  rin:"I'm keeping this whole year's stats in one notebook. …The first page says 'Manager'.",
  ploy:"One year to make me champion. You're no ordinary manager.",
@@ -503,7 +503,7 @@ const QSUP_TALK={kati:["Sparring with her made my punches faster! Come again nex
  ploy:["Your clinch got tighter. I'll admit it.","Sparring with someone who won't give up like this, I have to keep up too."],
  fah:["I didn't come because I wanted to spar with you! …I was just passing by.","…if you're free, you can come again next week. I'm not inviting you!"],
  pailin:["Your rhythm doesn't match any graph. Interesting.","The data from our sparring? I'm not sending it to the lab."],
- prod_B:["Noted: tenth sparring session. No whistle.","Regular sparring partner: one. I put it on the first page."],
+ prod_B:["Tenth sparring session. No whistle. …I've memorised all your moves.","Regular sparring partner: one. I drew you on the first page."],
  coach:["You sparred with me and you're still standing. Not bad.","You know, I haven't put on gloves with anyone like this in a long time"]};
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"qsup",casual:true,pri:58,look:"train",bg:"gym",rep:true,when:G=>casualOn(G)&&((G.casual.supEv||[]).length>0),
  steps:[{inject:G=>{const [id,lv]=G.casual.supEv.shift(),p=casPick(G),t=(QSUP_TALK[id]||QSUP_TALK.coach)[lv-1];
