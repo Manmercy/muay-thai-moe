@@ -3265,6 +3265,11 @@ function MALI_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.mali_grown=1;const has
   {n:"mali",f:"sad",l:"casual",t:"Manager, Mali's tired. Grandma's doctor, her brother's school fees, and both legs are tight."},
   {n:"nar",t:"It's the first time Mali has said she's tired without a laugh tacked on the end."},
   {n:"mali",f:"flustered",l:"casual",t:"Can Mali skip heavy training for a week?"},
+  {inject:G=>{if(!(G.flags&&G.flags.maliFierceCold))return [];G.flags.maliFierceCold=0;G.flags.maliWhole=1;return [
+   {n:"mali",f:"sad",l:"casual",t:"That day at the market, I covered it up with a smile again, didn't I? Even though I was still angry inside."},
+   {n:"mali",f:"angry",l:"casual",t:"I'm not smiling tonight… I can get angry. I can be fierce. And I'm not apologising for that anymore."},
+   {n:"nar",t:"Her voice is hard, no sweet ending to it, but it doesn't shake at all."},
+   {n:"mali",f:"flustered",l:"casual",t:"…Smiling is me. Fierce is me. All of it is me."}];}},
   {inject:G=>{if(!(G.flags&&G.flags.maliRinCold)||!has("rin"))return [];G.flags.maliRinCold=0;return [
    {n:"nar",t:"The door creaks open. Rin is standing outside holding a folder. She heard every word."},
    {n:"rin",f:"flustered",l:"casual",t:"…I made a spreadsheet of the Chaiya household expenses for you. I started it the day of the pork barbecue, but I didn't dare bring it."},
@@ -3340,6 +3345,32 @@ EVENTS.push(
     {n:"nar",t:"Ten minutes later, Mali working in her head and Rin typing a spreadsheet arrive at the same figure to the baht."},
     {n:"rin",f:"happy",l:"casual",t:"…The results match. Mali was four seconds faster than me."},
     {n:"mali",f:"happy",l:"casual",t:"And Rin already paid for Mali's shrimp~ No need to pay her back… Mali's treating Rin to four plain glasses of ice!"}]}]}]},
+ /* v1.91.439 (Man, 11 Dec): Mali — the school beauty who never believed she was that cute; strong, fierce, and scared people will hate that side. Knot: she snaps at bullies at the market and runs. Untied: "the angry one and the smiling one are both you" */
+ {id:"mali_fierce",look:"casual",bg:"market_morning",when:G=>inCamp(G,"mali")&&G.week>=16&&!!(G.seen&&G.seen.mali_split),steps:[
+  {n:"nar",bg:"market_morning",t:"Saturday morning, Mali takes the Saturday-class kids to buy fruit at the market. An old woman's garland stall sits by the walkway."},
+  {n:"nar",t:"Three teenage boys shove past. One knocks the tray of garlands to the ground and laughs that the old woman's stall is in everyone's way."},
+  {n:"nar",t:"The old woman bends to pick up the muddy garlands one by one, her hands shaking."},
+  {n:"mali",f:"angry",l:"casual",t:"Stop right there."},
+  {n:"nar",t:"No sweet ending, no smile. Her southern accent slips out through the whole sentence."},
+  {n:"mali",f:"angry",l:"casual",t:"Pick up every last one. Then pay for the ones you crushed. Twenty a garland, seven garlands, a hundred and forty baht. Not one baht short."},
+  {n:"nar",t:"The boy starts to argue, but one look at Mali and he goes quiet, puts the money on the tray, and hurries off."},
+  {n:"nar",t:"The whole row of stalls goes silent. The kids stand open-mouthed. Mali turns and sees everyone looking at her."},
+  {n:"mali",f:"sad",l:"casual",t:"…S-sorry. I didn't mean to."},
+  {n:"nar",t:"Then she walks off fast, leaving the bag of fruit behind."},
+  {n:"nar",bg:"river",t:"You find her sitting by the river behind the market, gripping the hem of her shirt."},
+  {n:"mali",f:"sad",l:"casual",t:"You saw it, didn't you? That Mali. When I was little I yelled at someone who was picking on my little sibling. The whole class went quiet just like that, and nobody dared talk to me for a month."},
+  {n:"mali",f:"sad",l:"casual",t:"So I smile all the time. Smile, and people love you… Lots of people asked me out, you know. But they liked the smiling Mali. Nobody knew what the Mali who doesn't smile is like."},
+  {choice:[
+   {t:"The one who got angry just now is you. The one who smiles is you. I like both of them.",fx:G=>{add(G,"mali","bond",4);add(G,"mali","trust",4);(G.flags=G.flags||{}).maliWhole=1;},then:[{n:"mali",f:"surprised",l:"casual",t:"…Both of them?"},{n:"mali",f:"flustered",l:"casual",t:"I don't have to choose? Between cute and fierce?"},{n:"nar",bg:"market_morning",t:"Back at the market, the old woman hands Mali her prettiest garland and won't take money. The kids crowd around; one says Mali is the coolest person in the world."},{n:"mali",f:"happy",l:"casual",t:"…Cool? Not scary?"}]},
+   {t:"You're not usually like that, though.",fx:G=>{add(G,"mali","bond",1);add(G,"mali","morale",-2);(G.flags=G.flags||{}).maliFierceCold=1;},then:[{n:"mali",f:"happy",l:"casual",t:"Right~ That's not me at all. Just forget it~"},{n:"nar",t:"The smile comes back too fast, and a little too wide."}]}]}]},
+ {id:"mali_fierce2",look:"casual",bg:"food",when:G=>!!(G.flags&&G.flags.maliWhole)&&!!(G.seen&&G.seen.mali_fierce)&&inCamp(G,"mali")&&inCamp(G,"fah")&&pairAfter(G,"mali_fierce",3),steps:[
+  {n:"nar",t:"One sausage left on the plate. Fah and Mali reach for it at the same time."},
+  {n:"fah",f:"happy",l:"casual",t:"Fah's!"},
+  {n:"mali",f:"angry",l:"casual",t:"You've had five already, Fah. I counted. Put it down. Now."},
+  {n:"nar",t:"Fah actually puts it down. The whole table goes quiet for half a second."},
+  {n:"fah",f:"surprised",l:"casual",t:"…Mali's being fierce!?"},
+  {n:"mali",f:"happy",l:"casual",t:"Fierce~ And not sorry about it either."},
+  {n:"nar",t:"Mali takes a big bite of the sausage and raises an eyebrow at you."}]},
  {id:"mali_grown",look:"casual",bg:"camp",when:G=>inCamp(G,"mali")&&!!G.seen.mali_split&&kcLate(G,20),steps:[{inject:G=>MALI_GROWN(G,{})}]},
 
  {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>(G.season||1)===1&&G.week>=34&&inCamp(G,"rin"),steps:[

@@ -623,7 +623,7 @@ const CTALK_DAY=[
  [["p","Who stepped on the morning glory bed?"],["d","Woof."],["p","…Dang."]],
  [["f","Whose motorbike is going clack-clack? Bring it to Fah!"],["s","Can you do my bicycle, Fah?"],["f","Sure! Free!"]],
  [["p","(hums an old song while wrapping her hands)"],["m","Ploy's singing!? Sing more~"],["p","…I wasn't singing."]],
- [["k","Mom's sent thirty stickers since this morning."],["c","Your mom's more excited than you are."]],
+ [["k","Nun's sent thirty stickers since this morning."],["c","Nun's more excited than you are."]],
  [["f","Fah's on tiger design number fifty-one!"],["k","Let me see!"],["f","…Don't laugh at the tail."]],
  [["r","Praew sent knee tape for Ploy."],["p","…Tell her thanks."]],
  [["r","Zumba in the park this evening. Who's coming?"],["m","Mali's in~!"],["f","…Fah's coming too, but standing at the back."]],
