@@ -180,7 +180,7 @@ QSL.clutch=["Answered with {s} seconds left! My heart can't take this","Close ca
 QSL.fRight="Credit to {f}! The station will send a bottle of balm as thanks";
 QSL.fIgnoreRight="Ignored {f} and got it right! {f}, if you're listening… I apologise on their behalf";
 QSL.fIgnoreWrong="{f} said {x}… why didn't you trust {f}… I won't say more, but the whole camp will";
-QSL.fWrong={coach:"Kru Daeng! Sticky rice and grilled pork for the whole camp, as promised — the station has it in writing!",kati:"Kati… that thousand percent is now zero",mali:"Mali… please stop reading while you wait for the microwave",rin:"Rin, this round's error really was that glass of milk",ploy:"Ploy… I won't tell anyone you weren't sure (the whole province is listening)",fah:"Fah said if it's wrong, blame the host… sorry. I don't know what I'm apologising for",prod_B:"Baiyok, your processing system needs an urgent update"};
+QSL.fWrong={coach:"Kru Daeng! Sticky rice and grilled pork for the whole camp, as promised — the station has it in writing!",kati:"Kati… that thousand percent is now zero",mali:"Mali… please stop reading while you wait for the microwave",rin:"Rin, this round's error really was that glass of milk",ploy:"Ploy… I won't tell anyone you weren't sure (the whole province is listening)",fah:"Fah said if it's wrong, blame the host… sorry. I don't know what I'm apologising for",prod_B:"Baiyok… maybe count a little slower next time."};
 QSL.audWrong="The studio audience apologises… the uncle in the back row just slipped out the back door";
 QSL.audAgainst="Against the crowd and right! The auntie in row two is writing {n}'s name in her notebook. Good or bad, nobody knows";
 /* the people you can phone — each answers in their own voice; acc = chance of being right by tier */
@@ -197,8 +197,8 @@ const QS_FRIENDS={
   sure:"{x}. My old camp taught basics like this in year one.",unsure:"I think {x}… don't you dare say Ploy wasn't sure.",bye:"I'm hanging up… get it right. I'm listening."},
  fah:{acc:[.8,.55,.4,.3],hi:["Hmph, it's Fah. On the radio and so nervous you had to call me?"],
   sure:"{x}, obviously. Easy",unsure:"No idea. But {x} sounds cool. Go with that — if it's wrong, blame the host",bye:"…Don't forget Fah once you get the money."},
- prod_B:{acc:[.9,.9,.85,.8],pct:1,hi:["…Call received. Baiyok is ready to answer."],
-  sure:"Processing… Answer: {x}. Confidence {p} percent",unsure:"Processing… conflicting data. Answer: {x}. Confidence {p} percent",bye:"…Next time you can just call. You don't need a question."}
+ prod_B:{acc:[.9,.9,.85,.8],pct:1,hi:["…Picked up. I'm ready."],
+  sure:"…I counted it through. {x}. {p} out of a hundred sure.",unsure:"…Not sure. {x}. Only {p} out of a hundred.",bye:"…Next time you can just call. No question needed."}
 };
 
 /* ---------------- invitation + counting ---------------- */

@@ -213,7 +213,7 @@ const XL_DATE={
     {t:"\"The one in the clip is very good. But I like the one beside me better.\"",fx:G2=>add(G2,"prod_B","bond",3),then:[xB("flustered","…The clip's closed. We don't need to watch it.")]}]}]},
   {name:"A Chiang Mai temple fair",bg:"fair",steps:G=>[xN("A Saturday night temple fair. Baiyok stands stock-still in front of the dart stall with the dolls."),xB("happy","I hit every balloon, but they won't give me the big doll."),
    xN("You buy another set of darts and miss every one. She laughs so loudly people turn to look."),xB("flustered","…Sorry. I haven't laughed that loud in a long time."),xN("On the way back she holds the smallest doll she won tight the whole way.")]},
-  {name:"Doi Suthep at dusk",bg:"mountain",steps:G=>[xN("The viewpoint on Doi Suthep. The lights of Chiang Mai come on one by one."),xB("happy","Ten years at Golden Tiger and I never once came up here, because Sundays were for training too."),
+  {name:"Doi Suthep at dusk",bg:"mountain",steps:G=>[xN("The viewpoint on Doi Suthep. The lights of Chiang Mai come on one by one."),xB("happy","Seven years at Golden Tiger and I never once came up here, because Sundays were for training too."),
    xB("pout","Now I have Sundays of my own. …I want to spend them like this."),xN("The wind is so strong the gold ribbon in her hair flies loose. You catch it in time."),xB("flustered","…Thanks. Can you tie it for me? I can't see behind me.")]}],
  pailin:[
   {name:"A late-night café in Nimman",bg:"cafe",steps:G=>[xN("Pailin orders two black coffees, one for you and one for her, then a spare."),xP("happy","I've prepared twenty questions. About your camp."),
@@ -342,7 +342,7 @@ CHAT.prod_B.push(
   ["I'm not messaging because I'm lonely.",[["I know. But I'm glad you did.",2,"Fine. A little lonely."],["Then why did you message?",1,"I don't know. My finger pressed it."],["OK",0,"Mm"]]]]},
  {id:"yb_l1",when:G=>xlLov(G,"prod_B"),x:[
   ["If someone asks what I am to you now, what do I say?",[["Say girlfriend.",2,"…Girlfriend. I tried saying it in my head. My ears went hot."],["Answer however you want.",1,"I want to say 'the one who counts my kicks'."],["You don't have to answer.",0,"…Hm."]]],
-  ["Grandma knows. She made a big pot of hang lay curry to celebrate, but won't say what for.",[["Your grandma is the cutest.",2,"Grandma says you have to come and eat it all. No leftovers."],["How did Grandma know?",1,"I smiled while eating. Grandma said she hadn't seen that in ten years."],["Is hang lay curry spicy?",0,"Not spicy."]]],
+  ["Grandma knows. She made a big pot of hang lay curry to celebrate, but won't say what for.",[["Your grandma is the cutest.",2,"Grandma says you have to come and eat it all. No leftovers."],["How did Grandma know?",1,"I smiled while eating. Grandma said she hadn't seen that in seven years."],["Is hang lay curry spicy?",0,"Not spicy."]]],
   ["…Can I just call you by your name? Not 'manager'.",[["Of course.",2,"I'll type it now. But I won't send it. I can't. Too embarrassing."],["Call me whatever you like.",1,"Then I'll say 'you' for now."],["'Manager' is fine.",0,"…Fine"]]]]},
  {id:"yb_l2",when:G=>xlLov(G,"prod_B"),x:[
   ["Training finished early today. I'm free. …Not inviting you. Just saying.",[["Then let's go out and eat.",2,"…Fine. I got dressed before I even typed."],["Get some rest",1,"I don't know how to rest, but I'll try."],["Good",0,"…Hm."]]],

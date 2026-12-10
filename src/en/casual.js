@@ -43,22 +43,22 @@ function casualSetup(G,pick){try{window.MTM_STATS&&MTM_STATS.track("quick_start"
   return G;}
 
 /* ---- scenes ---- */
-const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has written the goal in her notebook: one new manager, one year, one belt… Pleased to work with you.",kati:"Sirichai, the camp I grew up in, isn't finished yet. I'm training away from it this year to prove that. Please look after me, Manager!",
+const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"I've written the goal in my notebook: one new manager, one year, one belt. …Look after me.",kati:"Sirichai, the camp I grew up in, isn't finished yet. I'm training away from it this year to prove that. Please look after me, Manager!",
  mali:"I'm from a beach camp in Chaiya. This is the farthest north I've ever been~ This year I want prize money for Grandma's treatment. Just one belt, please!",
  rin:"I put our chance of the title this year at 31%… not high. But with your help, Manager, that number should move.",
  ploy:"I grew up in the school gym where Dad teaches PE. He's timed me since I was little. This year he says he'll drive up for every fight. I want him to stop the clock on a win, just once.",
  fah:"My camp is a shophouse next to Grandma's. A bit small… but that's fine! This year all of Chiang Mai will know our camp's name!"};
-const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I've started closing them unread.",prod_B:"Halfway. Baiyok has counted the punches trained: twelve thousand three hundred and ten.",kati:"Halfway there! My legs can still take it, and my heart can take even more!",
+const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I've started closing them unread.",prod_B:"Halfway. I've counted my training punches: twelve thousand three hundred and ten.",kati:"Halfway there! My legs can still take it, and my heart can take even more!",
  mali:"Half a year already~ Mali has sent every baht from her fights to Grandma.",
  rin:"We're two weeks behind plan… but my 31% has gone up. Let's call it even.",
  ploy:"Halfway. Dad writes my training times in the same notebook he used when I was fifteen… don't tell him I peeked.",
  fah:"Half a year! Grandma calls about every fight. In the second half, Fah won't let her hear the word “lost” again!"};
-const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Logged: provincial title, one belt… Baiyok has no field for recording how this feels.",kati:"Just one year… Manager, we really did it!",
+const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Noted: provincial champion, one belt. …My notebook has no column for how I feel right now.",kati:"Just one year… Manager, we really did it!",
  mali:"Mom~ Mali won the belt! Half the prize goes home, the other half buys khanom khrok for the whole camp~",
  rin:"I'm keeping this whole year's stats in one notebook. …The first page says 'Manager'.",
  ploy:"One year to make me champion. You're no ordinary manager.",
  fah:"Told you, Fah's the strongest! …The Manager helped too. A little."};
-const CAS_LOSE={pailin:"Not this year. But now I know how different it is to train with someone standing beside me.",prod_B:"The result missed the target. Baiyok will use this year's data to start again… and next year she still wants you here, Manager.",kati:"This wasn't our year, but I'm not quitting. Next year we go again!",
+const CAS_LOSE={pailin:"Not this year. But now I know how different it is to train with someone standing beside me.",prod_B:"Missed the goal. I'll start again from this year's notebook. …Next year I still want you there.",kati:"This wasn't our year, but I'm not quitting. Next year we go again!",
  mali:"Such a shame~ But Mali had so much fun this year. Thank you, Manager.",
  rin:"I have a full year of data now. If there's a next year, I know exactly what to fix.",
  ploy:"A loss is a loss… but I don't regret training here.",
@@ -503,7 +503,7 @@ const QSUP_TALK={kati:["Sparring with her made my punches faster! Come again nex
  ploy:["Your clinch got tighter. I'll admit it.","Sparring with someone who won't give up like this, I have to keep up too."],
  fah:["I didn't come because I wanted to spar with you! …I was just passing by.","…if you're free, you can come again next week. I'm not inviting you!"],
  pailin:["Your rhythm doesn't match any graph. Interesting.","The data from our sparring? I'm not sending it to the lab."],
- prod_B:["Note: sparring session ten. No whistle.","One regular sparring partner. I wrote it on the first page."],
+ prod_B:["Noted: tenth sparring session. No whistle.","Regular sparring partner: one. I put it on the first page."],
  coach:["You sparred with me and you're still standing. Not bad.","You know, I haven't put on gloves with anyone like this in a long time"]};
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"qsup",casual:true,pri:58,look:"train",bg:"gym",rep:true,when:G=>casualOn(G)&&((G.casual.supEv||[]).length>0),
  steps:[{inject:G=>{const [id,lv]=G.casual.supEv.shift(),p=casPick(G),t=(QSUP_TALK[id]||QSUP_TALK.coach)[lv-1];

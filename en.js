@@ -8747,7 +8747,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.447";
+const VERSION="1.91.448";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -15543,7 +15543,7 @@ const XL_DATE={
     {t:"\"The one in the clip is very good. But I like the one beside me better.\"",fx:G2=>add(G2,"prod_B","bond",3),then:[xB("flustered","…The clip's closed. We don't need to watch it.")]}]}]},
   {name:"A Chiang Mai temple fair",bg:"fair",steps:G=>[xN("A Saturday night temple fair. Baiyok stands stock-still in front of the dart stall with the dolls."),xB("happy","I hit every balloon, but they won't give me the big doll."),
    xN("You buy another set of darts and miss every one. She laughs so loudly people turn to look."),xB("flustered","…Sorry. I haven't laughed that loud in a long time."),xN("On the way back she holds the smallest doll she won tight the whole way.")]},
-  {name:"Doi Suthep at dusk",bg:"mountain",steps:G=>[xN("The viewpoint on Doi Suthep. The lights of Chiang Mai come on one by one."),xB("happy","Ten years at Golden Tiger and I never once came up here, because Sundays were for training too."),
+  {name:"Doi Suthep at dusk",bg:"mountain",steps:G=>[xN("The viewpoint on Doi Suthep. The lights of Chiang Mai come on one by one."),xB("happy","Seven years at Golden Tiger and I never once came up here, because Sundays were for training too."),
    xB("pout","Now I have Sundays of my own. …I want to spend them like this."),xN("The wind is so strong the gold ribbon in her hair flies loose. You catch it in time."),xB("flustered","…Thanks. Can you tie it for me? I can't see behind me.")]}],
  pailin:[
   {name:"A late-night café in Nimman",bg:"cafe",steps:G=>[xN("Pailin orders two black coffees, one for you and one for her, then a spare."),xP("happy","I've prepared twenty questions. About your camp."),
@@ -15672,7 +15672,7 @@ CHAT.prod_B.push(
   ["I'm not messaging because I'm lonely.",[["I know. But I'm glad you did.",2,"Fine. A little lonely."],["Then why did you message?",1,"I don't know. My finger pressed it."],["OK",0,"Mm"]]]]},
  {id:"yb_l1",when:G=>xlLov(G,"prod_B"),x:[
   ["If someone asks what I am to you now, what do I say?",[["Say girlfriend.",2,"…Girlfriend. I tried saying it in my head. My ears went hot."],["Answer however you want.",1,"I want to say 'the one who counts my kicks'."],["You don't have to answer.",0,"…Hm."]]],
-  ["Grandma knows. She made a big pot of hang lay curry to celebrate, but won't say what for.",[["Your grandma is the cutest.",2,"Grandma says you have to come and eat it all. No leftovers."],["How did Grandma know?",1,"I smiled while eating. Grandma said she hadn't seen that in ten years."],["Is hang lay curry spicy?",0,"Not spicy."]]],
+  ["Grandma knows. She made a big pot of hang lay curry to celebrate, but won't say what for.",[["Your grandma is the cutest.",2,"Grandma says you have to come and eat it all. No leftovers."],["How did Grandma know?",1,"I smiled while eating. Grandma said she hadn't seen that in seven years."],["Is hang lay curry spicy?",0,"Not spicy."]]],
   ["…Can I just call you by your name? Not 'manager'.",[["Of course.",2,"I'll type it now. But I won't send it. I can't. Too embarrassing."],["Call me whatever you like.",1,"Then I'll say 'you' for now."],["'Manager' is fine.",0,"…Fine"]]]]},
  {id:"yb_l2",when:G=>xlLov(G,"prod_B"),x:[
   ["Training finished early today. I'm free. …Not inviting you. Just saying.",[["Then let's go out and eat.",2,"…Fine. I got dressed before I even typed."],["Get some rest",1,"I don't know how to rest, but I'll try."],["Good",0,"…Hm."]]],
@@ -16175,7 +16175,7 @@ QSL.clutch=["Answered with {s} seconds left! My heart can't take this","Close ca
 QSL.fRight="Credit to {f}! The station will send a bottle of balm as thanks";
 QSL.fIgnoreRight="Ignored {f} and got it right! {f}, if you're listening… I apologise on their behalf";
 QSL.fIgnoreWrong="{f} said {x}… why didn't you trust {f}… I won't say more, but the whole camp will";
-QSL.fWrong={coach:"Kru Daeng! Sticky rice and grilled pork for the whole camp, as promised — the station has it in writing!",kati:"Kati… that thousand percent is now zero",mali:"Mali… please stop reading while you wait for the microwave",rin:"Rin, this round's error really was that glass of milk",ploy:"Ploy… I won't tell anyone you weren't sure (the whole province is listening)",fah:"Fah said if it's wrong, blame the host… sorry. I don't know what I'm apologising for",prod_B:"Baiyok, your processing system needs an urgent update"};
+QSL.fWrong={coach:"Kru Daeng! Sticky rice and grilled pork for the whole camp, as promised — the station has it in writing!",kati:"Kati… that thousand percent is now zero",mali:"Mali… please stop reading while you wait for the microwave",rin:"Rin, this round's error really was that glass of milk",ploy:"Ploy… I won't tell anyone you weren't sure (the whole province is listening)",fah:"Fah said if it's wrong, blame the host… sorry. I don't know what I'm apologising for",prod_B:"Baiyok… maybe count a little slower next time."};
 QSL.audWrong="The studio audience apologises… the uncle in the back row just slipped out the back door";
 QSL.audAgainst="Against the crowd and right! The auntie in row two is writing {n}'s name in her notebook. Good or bad, nobody knows";
 /* the people you can phone — each answers in their own voice; acc = chance of being right by tier */
@@ -16192,8 +16192,8 @@ const QS_FRIENDS={
   sure:"{x}. My old camp taught basics like this in year one.",unsure:"I think {x}… don't you dare say Ploy wasn't sure.",bye:"I'm hanging up… get it right. I'm listening."},
  fah:{acc:[.8,.55,.4,.3],hi:["Hmph, it's Fah. On the radio and so nervous you had to call me?"],
   sure:"{x}, obviously. Easy",unsure:"No idea. But {x} sounds cool. Go with that — if it's wrong, blame the host",bye:"…Don't forget Fah once you get the money."},
- prod_B:{acc:[.9,.9,.85,.8],pct:1,hi:["…Call received. Baiyok is ready to answer."],
-  sure:"Processing… Answer: {x}. Confidence {p} percent",unsure:"Processing… conflicting data. Answer: {x}. Confidence {p} percent",bye:"…Next time you can just call. You don't need a question."}
+ prod_B:{acc:[.9,.9,.85,.8],pct:1,hi:["…Picked up. I'm ready."],
+  sure:"…I counted it through. {x}. {p} out of a hundred sure.",unsure:"…Not sure. {x}. Only {p} out of a hundred.",bye:"…Next time you can just call. No question needed."}
 };
 
 /* ---------------- invitation + counting ---------------- */
@@ -16513,14 +16513,14 @@ const GH_ENTER={kati:"Kati bursts through the door of the dream in bear-print py
  rin:"Rin walks into the dream with a notebook. “Ghosts aren't real, scientifically… so why are my legs shaking?”",
  ploy:"Ploy stands in the middle of the dream, arms crossed. “You're disturbing my camp's sleep? Get in the ring and we'll talk.”",
  fah:"Fah yawns. “Hmph, a ghost? Waking Fah at two a.m.?… Fine, Fah's awake now.”",
- prod_B:"Baiyok appears in the dream standing at attention: “Anomaly detected in the manager's dream. Commencing elimination.”",
+ prod_B:"Baiyok appears in the dream, standing at attention: “Something strange in your dream. I'll chase it out. On three.”",
  _:"{f} wanders into the dream, rubbing their eyes: “Manager… why are we on a banana-tree ring?”"};
 const GH_MORN={kati:{w:"Last night Kati dreamt she fought a ghost lady in green — and won! …Why are you making that face, manager? You had the same dream!?",l:"Kati's burning up… dreamt a ghost kicked her with a banana leaf and woke up with a fever. Achoo!"},
  mali:{w:"Mali dreamt she beat the ghost! But Mali cried the whole fight… woke up with a soaked pillow",l:"Mali… shook all night. Dreamt she lost to the ghost in green, and she giggled in Mali's ear all night…"},
  rin:{w:"I dreamt I beat something… green. Scientifically, dreams are the brain sorting memories …right? Right?",l:"I have a fever. 38.4 degrees. Definitely nothing to do with ghosts… Manager, could you leave the light on for me?"},
  ploy:{w:"Last night Ploy dreamt she beat a ghost …stop smiling. Ploy wasn't scared",l:"…Ploy is a little unwell. Definitely not because of a dream. Don't tell anyone"},
  fah:{w:"Fah dreamt she kicked a ghost into a mango tree. Easy. So why is Fah so tired",l:"Achoo! …Fah didn't lose to a ghost. Fah let the ghost win out of pity"},
- prod_B:{w:"Dream log: win. Target retreated toward the banana grove. Baiyok requests adding banana trees to the watch list",l:"System… has a fever. Baiyok will rest one week. Please postpone all training sessions"},
+ prod_B:{w:"Dreamt I won. It backed off into the banana clump. …From now on I'm watching banana trees.",l:"…Fever. I'm resting a week. Training waits."},
  _:{w:"Last night I dreamt I fought a ghost — and won. Weird",l:"I've got a fever. Last night I dreamt a ghost slapped me with a banana leaf…"}};
 const GH_CHEER={push:"Shout “Punch it! Ghosts have faces too!”",counter:"Rapid-chant “Itipiso…” for moral support",range:"Shout “Don't let it get close! It's freeezing!”",
  clinch:"Shout “Hold it!” …then change your mind: “Wait! Don't hug it!”",defend:"Shout “Guard up! You can wai while you're at it!”"};
@@ -16640,7 +16640,7 @@ const GH_MORN2={kati:{w:"Kati dreamt she punched {g} until it ran away! Cool-sea
  rin:{w:"I dreamt I beat {g}. I noted its features in case there's research on this",l:"38.2 degrees. Definitely nothing to do with {g} …Manager, close the window please"},
  ploy:{w:"Last night Ploy beat {g}. No need to tell anyone",l:"Ploy's a little unwell …{g} was only a dream"},
  fah:{w:"Fah kicked {g} two rice fields away. Easy",l:"Achoo! Fah didn't lose to {g}. Fah was just sleepy"},
- prod_B:{w:"Log: target {g} eliminated in a dream. Baiyok requests adding {g} to the database",l:"System has a fever… {g} is not in the database, so it could not be blocked"},
+ prod_B:{w:"In the dream I chased off {g}. …I've written {g} in my notebook.",l:"…Fever. I'd never met {g} before, so I couldn't block it in time."},
  _:{w:"Last night I dreamt I beat {g}",l:"I've got a fever. Last night I dreamt I lost to {g}"}};
 function ghOtherDue(G,rng){const S=ghSt(G);if(!S.on||!ghIn(G,GH_SEASON()))return null;S.og=S.og||{};const yr=G.season||1;
   if(gameWeek(G)-(S.lastO??-99)<3)return null;S.ogSeen=S.ogSeen||{};const fresh=GH_OTHER.filter(k=>S.ogSeen[k]!==yr),left=fresh.length&&rng()<.5?fresh:GH_OTHER;
@@ -16691,11 +16691,11 @@ EVENTS.push(
   N("The two of them talk until three. Fah teaches Nang Tani a match-three game; Nang Tani teaches Fah how to pick lottery numbers"),
   GL("fah","happy","(Morning) Fah lost the bet — the ghost is real …but Fah made a new friend. She's better at the game than Fah. Annoying"),BOND("fah",2)]},
  {id:"gh_baiyok",look:"casual",bg:"camp_night",when:G=>ghGirl("prod_B",10)(G)&&ghSt(G).shrine,steps:[
-  {n:"npc",who:"Baiyok",t:"Baiyok has inspected Nang Tani's shrine for three nights. The temperature around it is 2.4 degrees below normal. No explanation in the database"},
-  TN("This robot girl has been staring at me for three nights…","angry_smile"),{n:"npc",who:"Baiyok",t:"…Voice detected. No source"},
-  N("Baiyok's ponytail slowly braids itself into two plaits before your eyes. Baiyok stands perfectly still"),{n:"npc",who:"Baiyok",t:"……Error. Error"},
+  {n:"npc",who:"Baiyok",t:"I've watched Nang Tani's shrine three nights. It's colder round there than anywhere else. …Even Grandma can't explain it."},
+  TN("This robot girl has been staring at me for three nights…","angry_smile"),{n:"npc",who:"Baiyok",t:"…Someone's talking. There's no one there."},
+  N("Baiyok's ponytail slowly braids itself into two plaits before your eyes. Baiyok stands perfectly still"),{n:"npc",who:"Baiyok",t:"……Lost count. I've lost count."},
   TN("Hee hee, cute. Such long pretty hair, I just helped braid it","smile"),
-  {n:"npc",who:"Baiyok",t:"(In the morning Baiyok is still in braids) …Baiyok has decided not to change her hair. The data says… it looks good"}]});
+  {n:"npc",who:"Baiyok",t:"(Morning comes and Baiyok's hair is still braided.) …I'm not undoing it. …It looks good."}]});
 
 /* ---------- odd happenings (light, every so often; more of them when merit is low) ---------- */
 const GH_ODD=[
@@ -16829,13 +16829,13 @@ const MORE_W={kati:["Kati dreamt again! This time the lady in green wanted to sw
  rin:["I won again. My record against ghosts is now winning. Publishable… kidding, no journal would take it.","In the dream I kept my range. The ghost couldn't adjust. Great data, all noted."],
  ploy:["Ploy won. The ghost even bowed… Ploy bowed back. Manners.","Again? …A win's a win. Ploy wants one more hour of sleep."],
  fah:["Fah beat a ghost again. Boring. Aren't there any tougher ghosts in Chiang Mai?","Fah took a selfie with the ghost in the dream, but woke up with a dead battery. Ugh."],
- prod_B:["Log: another win… Baiyok is starting to enjoy this. This data should not be in the system.","Baiyok updated the algorithm. Ghost defeated within one round. Efficiency up 34 percent."],
+ prod_B:["Won again… I'm starting to enjoy it. Ghosts shouldn't be this fun.","I shifted my guard a little and beat the ghost in one round. Thirty-four punches, I counted."],
  _:["I beat a ghost again. Not scared anymore, just sleepy."]};
 const MORE_L={kati:"Achoo… Kati lost because the ghost tickled! Cheater!",mali:"Mali's sick… dreamt a ghost braided Mali's hair all night. It's all tangled.",rin:"I've got a fever… in the dream the ghost read my game. I need to rewatch my tapes.",
- ploy:"Ploy is unwell. Don't ask why.",fah:"Achoo… don't feel sorry for Fah. Fah just slipped up in a dream.",prod_B:"…System entering maintenance mode. Baiyok will rest for one week.",_:"I've got a fever… dreamt a ghost kicked soft but accurate."};
+ ploy:"Ploy is unwell. Don't ask why.",fah:"Achoo… don't feel sorry for Fah. Fah just slipped up in a dream.",prod_B:"…Fever. I'm taking a week off.",_:"I've got a fever… dreamt a ghost kicked soft but accurate."};
 const MORE2={kati:["Last night Kati punched {g} till it begged for its life! …Do ghosts have lives?","{g} cheats! It kept floating away, Kati couldn't catch it. Achoo."],mali:["Mali beat {g}! But I punched with my eyes shut the whole time, no idea what I hit.","Mali's got a fever… {g} was scarier than I thought."],
  rin:["{g} drops its left guard. I've noted it.","I misread {g}… and caught a fever. Double loss."],ploy:["{g} is no match for Ploy.","…{g} got lucky. Ploy hadn't had dinner yet."],
- fah:["{g}? Fah can't even remember its name. Too easy.","Fah didn't lose to {g}. Fah just wanted a rest."],prod_B:["{g} added to the database. Elimination accuracy improved.","Error… {g} is outside processing parameters."],
+ fah:["{g}? Fah can't even remember its name. Too easy.","Fah didn't lose to {g}. Fah just wanted a rest."],prod_B:["Wrote {g} in my notebook. Next time I'll chase it off faster.","…{g}. Never met one like that. I couldn't count the rhythm in time."],
  _:["I beat {g}. I never want to meet it again.","I lost to {g}. I'm burning up."]};
 for(const k of Object.keys(GH_MORN)){const M=GH_MORN[k];M.w=[M.w,...(MORE_W[k]||[])];M.l=[M.l,MORE_L[k]].filter(Boolean);}
 for(const k of Object.keys(GH_MORN2)){const M=GH_MORN2[k],X=MORE2[k];if(X){M.w=[M.w,X[0]];M.l=[M.l,X[1]];}}
@@ -17930,10 +17930,10 @@ CHAT.prod_B.push(
   ["I smiled the whole way home, even though today was my worst since I started boxing.",[["Because it was a day you chose.",2,"…Yes. Nobody sent me. I walked there myself."],["That's unusual",1,"Strange, but I like it."],["Going again tomorrow?",1,"Yes. Wednesdays and Fridays."]]]]},
  {id:"yb_rest",x:[
   ["You told me I should rest sometimes. Today I tried not training at all.",[["How did it go?",1,"By five in the evening I couldn't sit still. Grandma made me wash the dishes."],["Well done. I'm proud of you.",2,"…Really? I just lay around."],["One day off won't hurt.",1,"My legs told me the same thing."]]],
-  ["This afternoon I took a nap for the first time in ten years. I woke up panicking that I'd missed training.",[["You didn't miss anything.",2,"Right. I sat there breathing for ages before I believed it."],["Did you dream?",1,"I dreamed I was eating porridge with Grandma. No whistle."],["Your body must have been tired for a long time.",0,"…Probably."]]],
+  ["This afternoon I took a nap for the first time in seven years. I woke up panicking that I'd missed training.",[["You didn't miss anything.",2,"Right. I sat there breathing for ages before I believed it."],["Did you dream?",1,"I dreamed I was eating porridge with Grandma. No whistle."],["Your body must have been tired for a long time.",0,"…Probably."]]],
   ["Next rest day, I want to try going somewhere that isn't the temple yard or a gym.",[["Want to go to the market?",2,"Okay. I won't wear training clothes."],["A bookshop would be nice.",1,"I haven't read anything but training manuals in a long time."],["Anywhere's fine.",0,"…Pick for me."]]]]},
  {id:"yb_black",x:[
-  ["The black-and-gold kit is still in my wardrobe. I didn't throw it away.",[["You don't have to throw it out. It's part of you.",2,"…Yes. I wore it for ten years. Throwing it out would be like throwing out thirteen-year-old me."],["Why do you still keep it?",1,"I don't know. Every time I try to throw it out, my hands won't let go."],["Want to donate it?",0,"Not yet."]]],
+  ["The black-and-gold kit is still in my wardrobe. I didn't throw it away.",[["You don't have to throw it out. It's part of you.",2,"…Yes. I wore it for seven years. Throwing it out would be like throwing out thirteen-year-old me."],["Why do you still keep it?",1,"I don't know. Every time I try to throw it out, my hands won't let go."],["Want to donate it?",0,"Not yet."]]],
   ["As a kid I was so proud to wear it. The coach only let two of us wear it.",[["The other one was Petchara, right?",2,"…Yes. We stood side by side in every photo but never really talked."],["You should be proud. You really are good.",1,"I was good… but back then I didn't know what I was good for."],["Aren't you proud anymore?",0,"A different kind of proud."]]],
   ["If I wear the black kit again someday, will you think I've gone back to who I was?",[["No. The old you isn't in the clothes.",2,"Then maybe one day I'll wear it in the ring again, under my own name."],["Another colour would be better.",0,"…Hm."],["It's up to you.",1,"I'm learning to choose for myself."]]]]},
  {id:"yb_petch",x:[
@@ -18051,7 +18051,7 @@ const YB_MS=[
  {bg:"river_dawn",steps:G=>[xN("Five a.m. at the riverside temple yard. Baiyok hands you her little brown notebook — the first time she hasn't forbidden you to read it."),
    xN("The first page is in a child's wobbly hand: 'Left kick 20, right 20'. Below it, in someone else's writing: 'Grandma's girl kicks beautifully'."),
    xB("happy","Grandma wrote that when I was seven. Every page after it, nine notebooks, is only my handwriting. Nobody wrote anything for me again."),
-   xB("pout","Ten years at Golden Tiger, I counted every kick but never once counted what I wanted."),
+   xB("pout","Seven years at Golden Tiger, I counted every kick but never once counted what I wanted."),
    xB("sad","Over there, counting was how I proved I wasn't lazy. Nobody listened. Nobody saw."),
    xB("flustered","The first time you counted for me, I finally understood… having someone count for you means someone is seeing you."),
    {n:"nar",t:"What do you say?",choice:[
@@ -18143,7 +18143,7 @@ const YB_FEST=[
     {t:"A scrap of paper that says 'May she have a Sunday every week'",fx:G2=>add(G2,"prod_B","bond",4),then:[xB("flustered","…You made a wish for me, not for yourself."),xB("happy","Then I'll wish for you instead. Don't ask what.")]},
     {t:"Float one krathong together, both holding its edge",fx:G2=>add(G2,"prod_B","bond",4),then:[xN("The krathong drifts slowly away, the black hair tie vanishing under the candlelight."),xB("happy","…Lighter now. I didn't know it was that heavy.")]}]}]],
  ["newyear",33,"newyear",G=>[xN("New Year's Eve. The yard outside the camp counts down loudly. Baiyok stands beside you, lips silently counting along."),
-   xB("pout","For ten years, I went to bed at nine on this night, because there was training at five on New Year's morning."),
+   xB("pout","For seven years, I went to bed at nine on this night, because there was training at five on New Year's morning."),
    xB("flustered","I usually only count down before the bell… counting down to a day off isn't bad."),
    {n:"nar",t:"Three… two… one…",choice:[
     {t:"Hold her hand as the fireworks burst",fx:G2=>add(G2,"prod_B","bond",4),then:[xN("Her hand is ice-cold, but it squeezes back harder than it grips a glove."),xB("happy","…Happy New Year. This year I'll fill a whole page of things I want to do.")]},
@@ -20457,12 +20457,12 @@ if(typeof QS_Q!=="undefined"&&Array.isArray(QS_Q)&&QS_Q.length>=3){QS_Q[1].push(
  ["By an old custom at some stadiums, how did women fighters enter the ring?",["Crawl under the bottom rope","Step over the top rope","Climb up a corner post","Leap over the whole ring"],0,"From an old belief that women shouldn't pass over the ring ropes"]);}
 
 /* ---- the championship parade (each year the camp wins the province) ---- */
-const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"Logging… no. Baiyok's hands are shaking too much to write. Manager, please remember this for her.",kati:"Grandpa… I made it up here! Manager! We did it!",
+const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"I can't… write it down. My hands are shaking too much. Remember it for me.",kati:"Grandpa… I made it up here! Manager! We did it!",
  mali:"Mom must be watching the stream! Mom~ Mali's a champion~!",
  rin:"Everything went according to plan… except the tears. Those weren't in the plan.",
  ploy:"This belt is heavier than I thought… I'm giving it to everyone who stood beside me this year.",
  fah:"See?! Fah told you Fah's the strongest! …Manager, don't look at Fah's face right now!"};
-const WMT_PARADE={pailin:"I haven't ridden in the back of a pickup since I was fifteen. I'd forgotten how good this wind feels.",prod_B:"People are waving on both sides of the road. Baiyok can't count them fast enough… She'll skip counting today.",kati:"When I was little I rode in the back of this pickup to temple-fair fights. Today I'm riding home with a belt…",
+const WMT_PARADE={pailin:"I haven't ridden in the back of a pickup since I was fifteen. I'd forgotten how good this wind feels.",prod_B:"People waving on both sides of the road. I can't keep count. …Today I'll stop counting.",kati:"When I was little I rode in the back of this pickup to temple-fair fights. Today I'm riding home with a belt…",
  mali:"Mali's arm is tired from waving~ Who handed me more khanom khrok?!",
  rin:"About three hundred people lining the road… no, I can't count fast enough.",
  ploy:"I'm not used to people waving at me like this. …It's not bad, though.",
@@ -20548,22 +20548,22 @@ function casualSetup(G,pick){try{window.MTM_STATS&&MTM_STATS.track("quick_start"
   return G;}
 
 /* ---- scenes ---- */
-const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"Baiyok has written the goal in her notebook: one new manager, one year, one belt… Pleased to work with you.",kati:"Sirichai, the camp I grew up in, isn't finished yet. I'm training away from it this year to prove that. Please look after me, Manager!",
+const CAS_INTRO={pailin:"At Vector everything is a number. This year I'm training with Dad's watch instead of the lab's smartwatch. I want to see how far someone trained by hand can go. I'm counting on you.",prod_B:"I've written the goal in my notebook: one new manager, one year, one belt. …Look after me.",kati:"Sirichai, the camp I grew up in, isn't finished yet. I'm training away from it this year to prove that. Please look after me, Manager!",
  mali:"I'm from a beach camp in Chaiya. This is the farthest north I've ever been~ This year I want prize money for Grandma's treatment. Just one belt, please!",
  rin:"I put our chance of the title this year at 31%… not high. But with your help, Manager, that number should move.",
  ploy:"I grew up in the school gym where Dad teaches PE. He's timed me since I was little. This year he says he'll drive up for every fight. I want him to stop the clock on a win, just once.",
  fah:"My camp is a shophouse next to Grandma's. A bit small… but that's fine! This year all of Chiang Mai will know our camp's name!"};
-const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I've started closing them unread.",prod_B:"Halfway. Baiyok has counted the punches trained: twelve thousand three hundred and ten.",kati:"Halfway there! My legs can still take it, and my heart can take even more!",
+const CAS_MID={pailin:"Half a year in. The lab sends me graphs every morning. I've started closing them unread.",prod_B:"Halfway. I've counted my training punches: twelve thousand three hundred and ten.",kati:"Halfway there! My legs can still take it, and my heart can take even more!",
  mali:"Half a year already~ Mali has sent every baht from her fights to Grandma.",
  rin:"We're two weeks behind plan… but my 31% has gone up. Let's call it even.",
  ploy:"Halfway. Dad writes my training times in the same notebook he used when I was fifteen… don't tell him I peeked.",
  fah:"Half a year! Grandma calls about every fight. In the second half, Fah won't let her hear the word “lost” again!"};
-const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Logged: provincial title, one belt… Baiyok has no field for recording how this feels.",kati:"Just one year… Manager, we really did it!",
+const CAS_WIN={pailin:"No number in the lab ever predicted this belt… Thank you for believing in me.",prod_B:"Noted: provincial champion, one belt. …My notebook has no column for how I feel right now.",kati:"Just one year… Manager, we really did it!",
  mali:"Mom~ Mali won the belt! Half the prize goes home, the other half buys khanom khrok for the whole camp~",
  rin:"I'm keeping this whole year's stats in one notebook. …The first page says 'Manager'.",
  ploy:"One year to make me champion. You're no ordinary manager.",
  fah:"Told you, Fah's the strongest! …The Manager helped too. A little."};
-const CAS_LOSE={pailin:"Not this year. But now I know how different it is to train with someone standing beside me.",prod_B:"The result missed the target. Baiyok will use this year's data to start again… and next year she still wants you here, Manager.",kati:"This wasn't our year, but I'm not quitting. Next year we go again!",
+const CAS_LOSE={pailin:"Not this year. But now I know how different it is to train with someone standing beside me.",prod_B:"Missed the goal. I'll start again from this year's notebook. …Next year I still want you there.",kati:"This wasn't our year, but I'm not quitting. Next year we go again!",
  mali:"Such a shame~ But Mali had so much fun this year. Thank you, Manager.",
  rin:"I have a full year of data now. If there's a next year, I know exactly what to fix.",
  ploy:"A loss is a loss… but I don't regret training here.",
@@ -21008,7 +21008,7 @@ const QSUP_TALK={kati:["Sparring with her made my punches faster! Come again nex
  ploy:["Your clinch got tighter. I'll admit it.","Sparring with someone who won't give up like this, I have to keep up too."],
  fah:["I didn't come because I wanted to spar with you! …I was just passing by.","…if you're free, you can come again next week. I'm not inviting you!"],
  pailin:["Your rhythm doesn't match any graph. Interesting.","The data from our sparring? I'm not sending it to the lab."],
- prod_B:["Note: sparring session ten. No whistle.","One regular sparring partner. I wrote it on the first page."],
+ prod_B:["Noted: tenth sparring session. No whistle.","Regular sparring partner: one. I put it on the first page."],
  coach:["You sparred with me and you're still standing. Not bad.","You know, I haven't put on gloves with anyone like this in a long time"]};
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"qsup",casual:true,pri:58,look:"train",bg:"gym",rep:true,when:G=>casualOn(G)&&((G.casual.supEv||[]).length>0),
  steps:[{inject:G=>{const [id,lv]=G.casual.supEv.shift(),p=casPick(G),t=(QSUP_TALK[id]||QSUP_TALK.coach)[lv-1];
@@ -21170,20 +21170,20 @@ const QEND={
    {n:"coach",t:"Nobody gives you time. You have to take it."}]},
  prod_B:{champion:[
    {n:"nar",t:"Baiyok opens her little notebook. The last page has a single line: “Goal: 1 belt.”"},
-   {n:"prod_B",f:"flustered",l:"fight",t:"Baiyok will cross this line out… her hand won't do it."},
+   {n:"prod_B",f:"flustered",l:"fight",t:"I'm going to cross this line out. …My hand won't do it."},
    {n:"nar",t:"In the end she didn't cross it out. Underneath, she wrote: “Grandma's style — won.”"}],
   final:[
-   {n:"prod_B",f:"sad",l:"fight",t:"Final result: lost on points, 48 to 47. One point apart."},
-   {n:"prod_B",f:"angry",l:"fight",t:"Baiyok has logged that one point. She'll take it back next year."},
+   {n:"prod_B",f:"sad",l:"fight",t:"The final. Lost on points, 48 to 47. One point."},
+   {n:"prod_B",f:"angry",l:"fight",t:"I've written that one point down. Next year I'm taking it back."},
    {n:"coach",t:"This kid really counts everything."}],
   lose:[
-   {n:"prod_B",f:"sad",l:"fight",t:"At Golden Tiger, one loss and your name disappears from the list."},
+   {n:"prod_B",f:"sad",l:"fight",t:"At Golden Tiger, lose once and your name comes off the list."},
    {n:"nar",t:"But this year your roster had only her name on it, and you didn't cross it out."},
-   {n:"prod_B",f:"happy",l:"fight",t:"…Thank you. Baiyok has logged this on a special page."}],
+   {n:"prod_B",f:"happy",l:"fight",t:"…Thanks. I'll write this on a special page."}],
   missed:[
-   {n:"prod_B",f:"sad",l:"fight",t:"Not enough data. Baiyok started too late this year."},
-   {n:"coach",t:"Data is never enough. Fight more."},
-   {n:"prod_B",f:"happy",l:"fight",t:"Understood: fight more."}]}};
+   {n:"prod_B",f:"sad",l:"fight",t:"Not enough fights. I started too late this year."},
+   {n:"coach",t:"Nobody ever has enough fights. Get in the ring more."},
+   {n:"prod_B",f:"happy",l:"fight",t:"Noted. Get in the ring more."}]}};
 
 /* ---- grade ---- */
 const QG_RES={champion:60,final:45,semi:34,growth:22,missed:10};
@@ -21250,8 +21250,8 @@ const QBYE={kati:{bye:[["nar","","The last day of the contract. Kati shoulders h
   stay:[["nar","","Fah parks Grandma's motorbike in front of the gym, a pen in her hand."],["fah","flustered","The contract's over? Fine… I'll sign a new one myself!"],["fah","happy","Next year, the year after, any year. I'm not going anywhere."]]},
  pailin:{bye:[["nar","","Pailin hands back her gym pass, then shows you her father's watch one more time."],["pailin","happy","A year shaped by hand turned out far better than the lab predicted."],["pailin","sad","I have to go back to Vector… but I won't forget that here we trained like people."]],
   stay:[["nar","","Pailin lays two contracts on the table. One has the Vector lab logo."],["pailin","flustered","The lab sent a new contract. I haven't signed it."],["pailin","happy","I'd rather sign the other one. The one with your name next to mine."]]},
- prod_B:{bye:[["nar","","Baiyok opens the last page of the year's notebook. It says \"contract ends\"."],["prod_B","happy","Thank you for never once blowing a whistle."],["prod_B","sad","I'll write your name on the first page of my new notebook."]],
-  stay:[["nar","","Baiyok opens the last page of the year's notebook. The words \"contract ends\" are crossed out."],["prod_B","flustered","I crossed it out myself."],["prod_B","happy","Next year's goal: the same manager, one… approved?"]]}};
+ prod_B:{bye:[["nar","","Baiyok opens the last page of the year's notebook. It says \"contract ends\"."],["prod_B","happy","Thanks for never once blowing a whistle."],["prod_B","sad","I'll write your name on the first page of my new notebook."]],
+  stay:[["nar","","Baiyok opens the last page of the year's notebook. The words \"contract ends\" are crossed out."],["prod_B","flustered","I crossed it out myself."],["prod_B","happy","Next year's goal: the same manager, one. …Okay?"]]}};
 function qByeSteps(G,title){const p=casPick(G),B=QBYE[p];if(!B)return [];const stay=typeof qHeartOK==="function"&&qHeartOK(G);
   return (stay?B.stay:B.bye).map(([n,f,t],i)=>{const s=n==="nar"?{n:"nar",t}:{n,f:f||"happy",l:"casual",t};if(i===0)s.bg=qcKey(G);return s;});}
 
@@ -21383,7 +21383,7 @@ function qAll7Steps(){return [
  {n:"ploy",f:"happy",l:"casual",t:"Dad asks if we'd all like a joint training camp at the Korat school gym next year."},
  {n:"fah",f:"flustered",l:"casual",t:"I didn't come because I missed anyone! Grandma told me to come, that's all!"},
  {n:"pailin",f:"happy",l:"fight",t:"Last year we were in different camps, on opposite sides of the ring. Tonight, let's stand on the same side."},
- {n:"prod_B",f:"happy",l:"fight",t:"Logged: seven champions, one manager… the same manager every year."},
+ {n:"prod_B",f:"happy",l:"fight",t:"Noted: seven champions, one manager. …The same manager every year."},
  {n:"coach",f:"surprised",t:"…What is he doing here?"},
  {n:"nar",t:"Kru Daeng gives Chomphu a single nod. She crosses her arms back at him, the exact same pose."},
  {n:"coach",f:"happy",t:"Don't ask. You don't need to know… My little gym has sent out all seven champions. Worth every year."},

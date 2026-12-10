@@ -111,20 +111,20 @@ const QEND={
    {n:"coach",t:"Nobody gives you time. You have to take it."}]},
  prod_B:{champion:[
    {n:"nar",t:"Baiyok opens her little notebook. The last page has a single line: “Goal: 1 belt.”"},
-   {n:"prod_B",f:"flustered",l:"fight",t:"Baiyok will cross this line out… her hand won't do it."},
+   {n:"prod_B",f:"flustered",l:"fight",t:"I'm going to cross this line out. …My hand won't do it."},
    {n:"nar",t:"In the end she didn't cross it out. Underneath, she wrote: “Grandma's style — won.”"}],
   final:[
-   {n:"prod_B",f:"sad",l:"fight",t:"Final result: lost on points, 48 to 47. One point apart."},
-   {n:"prod_B",f:"angry",l:"fight",t:"Baiyok has logged that one point. She'll take it back next year."},
+   {n:"prod_B",f:"sad",l:"fight",t:"The final. Lost on points, 48 to 47. One point."},
+   {n:"prod_B",f:"angry",l:"fight",t:"I've written that one point down. Next year I'm taking it back."},
    {n:"coach",t:"This kid really counts everything."}],
   lose:[
-   {n:"prod_B",f:"sad",l:"fight",t:"At Golden Tiger, one loss and your name disappears from the list."},
+   {n:"prod_B",f:"sad",l:"fight",t:"At Golden Tiger, lose once and your name comes off the list."},
    {n:"nar",t:"But this year your roster had only her name on it, and you didn't cross it out."},
-   {n:"prod_B",f:"happy",l:"fight",t:"…Thank you. Baiyok has logged this on a special page."}],
+   {n:"prod_B",f:"happy",l:"fight",t:"…Thanks. I'll write this on a special page."}],
   missed:[
-   {n:"prod_B",f:"sad",l:"fight",t:"Not enough data. Baiyok started too late this year."},
-   {n:"coach",t:"Data is never enough. Fight more."},
-   {n:"prod_B",f:"happy",l:"fight",t:"Understood: fight more."}]}};
+   {n:"prod_B",f:"sad",l:"fight",t:"Not enough fights. I started too late this year."},
+   {n:"coach",t:"Nobody ever has enough fights. Get in the ring more."},
+   {n:"prod_B",f:"happy",l:"fight",t:"Noted. Get in the ring more."}]}};
 
 /* ---- grade ---- */
 const QG_RES={champion:60,final:45,semi:34,growth:22,missed:10};
@@ -191,8 +191,8 @@ const QBYE={kati:{bye:[["nar","","The last day of the contract. Kati shoulders h
   stay:[["nar","","Fah parks Grandma's motorbike in front of the gym, a pen in her hand."],["fah","flustered","The contract's over? Fine… I'll sign a new one myself!"],["fah","happy","Next year, the year after, any year. I'm not going anywhere."]]},
  pailin:{bye:[["nar","","Pailin hands back her gym pass, then shows you her father's watch one more time."],["pailin","happy","A year shaped by hand turned out far better than the lab predicted."],["pailin","sad","I have to go back to Vector… but I won't forget that here we trained like people."]],
   stay:[["nar","","Pailin lays two contracts on the table. One has the Vector lab logo."],["pailin","flustered","The lab sent a new contract. I haven't signed it."],["pailin","happy","I'd rather sign the other one. The one with your name next to mine."]]},
- prod_B:{bye:[["nar","","Baiyok opens the last page of the year's notebook. It says \"contract ends\"."],["prod_B","happy","Thank you for never once blowing a whistle."],["prod_B","sad","I'll write your name on the first page of my new notebook."]],
-  stay:[["nar","","Baiyok opens the last page of the year's notebook. The words \"contract ends\" are crossed out."],["prod_B","flustered","I crossed it out myself."],["prod_B","happy","Next year's goal: the same manager, one… approved?"]]}};
+ prod_B:{bye:[["nar","","Baiyok opens the last page of the year's notebook. It says \"contract ends\"."],["prod_B","happy","Thanks for never once blowing a whistle."],["prod_B","sad","I'll write your name on the first page of my new notebook."]],
+  stay:[["nar","","Baiyok opens the last page of the year's notebook. The words \"contract ends\" are crossed out."],["prod_B","flustered","I crossed it out myself."],["prod_B","happy","Next year's goal: the same manager, one. …Okay?"]]}};
 function qByeSteps(G,title){const p=casPick(G),B=QBYE[p];if(!B)return [];const stay=typeof qHeartOK==="function"&&qHeartOK(G);
   return (stay?B.stay:B.bye).map(([n,f,t],i)=>{const s=n==="nar"?{n:"nar",t}:{n,f:f||"happy",l:"casual",t};if(i===0)s.bg=qcKey(G);return s;});}
 
@@ -324,7 +324,7 @@ function qAll7Steps(){return [
  {n:"ploy",f:"happy",l:"casual",t:"Dad asks if we'd all like a joint training camp at the Korat school gym next year."},
  {n:"fah",f:"flustered",l:"casual",t:"I didn't come because I missed anyone! Grandma told me to come, that's all!"},
  {n:"pailin",f:"happy",l:"fight",t:"Last year we were in different camps, on opposite sides of the ring. Tonight, let's stand on the same side."},
- {n:"prod_B",f:"happy",l:"fight",t:"Logged: seven champions, one manager… the same manager every year."},
+ {n:"prod_B",f:"happy",l:"fight",t:"Noted: seven champions, one manager. …The same manager every year."},
  {n:"coach",f:"surprised",t:"…What is he doing here?"},
  {n:"nar",t:"Kru Daeng gives Chomphu a single nod. She crosses her arms back at him, the exact same pose."},
  {n:"coach",f:"happy",t:"Don't ask. You don't need to know… My little gym has sent out all seven champions. Worth every year."},

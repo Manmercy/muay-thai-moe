@@ -25,10 +25,10 @@ CHAT.prod_B.push(
   ["I smiled the whole way home, even though today was my worst since I started boxing.",[["Because it was a day you chose.",2,"…Yes. Nobody sent me. I walked there myself."],["That's unusual",1,"Strange, but I like it."],["Going again tomorrow?",1,"Yes. Wednesdays and Fridays."]]]]},
  {id:"yb_rest",x:[
   ["You told me I should rest sometimes. Today I tried not training at all.",[["How did it go?",1,"By five in the evening I couldn't sit still. Grandma made me wash the dishes."],["Well done. I'm proud of you.",2,"…Really? I just lay around."],["One day off won't hurt.",1,"My legs told me the same thing."]]],
-  ["This afternoon I took a nap for the first time in ten years. I woke up panicking that I'd missed training.",[["You didn't miss anything.",2,"Right. I sat there breathing for ages before I believed it."],["Did you dream?",1,"I dreamed I was eating porridge with Grandma. No whistle."],["Your body must have been tired for a long time.",0,"…Probably."]]],
+  ["This afternoon I took a nap for the first time in seven years. I woke up panicking that I'd missed training.",[["You didn't miss anything.",2,"Right. I sat there breathing for ages before I believed it."],["Did you dream?",1,"I dreamed I was eating porridge with Grandma. No whistle."],["Your body must have been tired for a long time.",0,"…Probably."]]],
   ["Next rest day, I want to try going somewhere that isn't the temple yard or a gym.",[["Want to go to the market?",2,"Okay. I won't wear training clothes."],["A bookshop would be nice.",1,"I haven't read anything but training manuals in a long time."],["Anywhere's fine.",0,"…Pick for me."]]]]},
  {id:"yb_black",x:[
-  ["The black-and-gold kit is still in my wardrobe. I didn't throw it away.",[["You don't have to throw it out. It's part of you.",2,"…Yes. I wore it for ten years. Throwing it out would be like throwing out thirteen-year-old me."],["Why do you still keep it?",1,"I don't know. Every time I try to throw it out, my hands won't let go."],["Want to donate it?",0,"Not yet."]]],
+  ["The black-and-gold kit is still in my wardrobe. I didn't throw it away.",[["You don't have to throw it out. It's part of you.",2,"…Yes. I wore it for seven years. Throwing it out would be like throwing out thirteen-year-old me."],["Why do you still keep it?",1,"I don't know. Every time I try to throw it out, my hands won't let go."],["Want to donate it?",0,"Not yet."]]],
   ["As a kid I was so proud to wear it. The coach only let two of us wear it.",[["The other one was Petchara, right?",2,"…Yes. We stood side by side in every photo but never really talked."],["You should be proud. You really are good.",1,"I was good… but back then I didn't know what I was good for."],["Aren't you proud anymore?",0,"A different kind of proud."]]],
   ["If I wear the black kit again someday, will you think I've gone back to who I was?",[["No. The old you isn't in the clothes.",2,"Then maybe one day I'll wear it in the ring again, under my own name."],["Another colour would be better.",0,"…Hm."],["It's up to you.",1,"I'm learning to choose for myself."]]]]},
  {id:"yb_petch",x:[
@@ -146,7 +146,7 @@ const YB_MS=[
  {bg:"river_dawn",steps:G=>[xN("Five a.m. at the riverside temple yard. Baiyok hands you her little brown notebook — the first time she hasn't forbidden you to read it."),
    xN("The first page is in a child's wobbly hand: 'Left kick 20, right 20'. Below it, in someone else's writing: 'Grandma's girl kicks beautifully'."),
    xB("happy","Grandma wrote that when I was seven. Every page after it, nine notebooks, is only my handwriting. Nobody wrote anything for me again."),
-   xB("pout","Ten years at Golden Tiger, I counted every kick but never once counted what I wanted."),
+   xB("pout","Seven years at Golden Tiger, I counted every kick but never once counted what I wanted."),
    xB("sad","Over there, counting was how I proved I wasn't lazy. Nobody listened. Nobody saw."),
    xB("flustered","The first time you counted for me, I finally understood… having someone count for you means someone is seeing you."),
    {n:"nar",t:"What do you say?",choice:[
@@ -238,7 +238,7 @@ const YB_FEST=[
     {t:"A scrap of paper that says 'May she have a Sunday every week'",fx:G2=>add(G2,"prod_B","bond",4),then:[xB("flustered","…You made a wish for me, not for yourself."),xB("happy","Then I'll wish for you instead. Don't ask what.")]},
     {t:"Float one krathong together, both holding its edge",fx:G2=>add(G2,"prod_B","bond",4),then:[xN("The krathong drifts slowly away, the black hair tie vanishing under the candlelight."),xB("happy","…Lighter now. I didn't know it was that heavy.")]}]}]],
  ["newyear",33,"newyear",G=>[xN("New Year's Eve. The yard outside the camp counts down loudly. Baiyok stands beside you, lips silently counting along."),
-   xB("pout","For ten years, I went to bed at nine on this night, because there was training at five on New Year's morning."),
+   xB("pout","For seven years, I went to bed at nine on this night, because there was training at five on New Year's morning."),
    xB("flustered","I usually only count down before the bell… counting down to a day off isn't bad."),
    {n:"nar",t:"Three… two… one…",choice:[
     {t:"Hold her hand as the fireworks burst",fx:G2=>add(G2,"prod_B","bond",4),then:[xN("Her hand is ice-cold, but it squeezes back harder than it grips a glove."),xB("happy","…Happy New Year. This year I'll fill a whole page of things I want to do.")]},

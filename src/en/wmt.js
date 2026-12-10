@@ -30,12 +30,12 @@ if(typeof QS_Q!=="undefined"&&Array.isArray(QS_Q)&&QS_Q.length>=3){QS_Q[1].push(
  ["By an old custom at some stadiums, how did women fighters enter the ring?",["Crawl under the bottom rope","Step over the top rope","Climb up a corner post","Leap over the whole ring"],0,"From an old belief that women shouldn't pass over the ring ropes"]);}
 
 /* ---- the championship parade (each year the camp wins the province) ---- */
-const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"Logging… no. Baiyok's hands are shaking too much to write. Manager, please remember this for her.",kati:"Grandpa… I made it up here! Manager! We did it!",
+const WMT_RING={pailin:"The lab has a graph for everything except this crowd… Ploy, your big sister did it.",prod_B:"I can't… write it down. My hands are shaking too much. Remember it for me.",kati:"Grandpa… I made it up here! Manager! We did it!",
  mali:"Mom must be watching the stream! Mom~ Mali's a champion~!",
  rin:"Everything went according to plan… except the tears. Those weren't in the plan.",
  ploy:"This belt is heavier than I thought… I'm giving it to everyone who stood beside me this year.",
  fah:"See?! Fah told you Fah's the strongest! …Manager, don't look at Fah's face right now!"};
-const WMT_PARADE={pailin:"I haven't ridden in the back of a pickup since I was fifteen. I'd forgotten how good this wind feels.",prod_B:"People are waving on both sides of the road. Baiyok can't count them fast enough… She'll skip counting today.",kati:"When I was little I rode in the back of this pickup to temple-fair fights. Today I'm riding home with a belt…",
+const WMT_PARADE={pailin:"I haven't ridden in the back of a pickup since I was fifteen. I'd forgotten how good this wind feels.",prod_B:"People waving on both sides of the road. I can't keep count. …Today I'll stop counting.",kati:"When I was little I rode in the back of this pickup to temple-fair fights. Today I'm riding home with a belt…",
  mali:"Mali's arm is tired from waving~ Who handed me more khanom khrok?!",
  rin:"About three hundred people lining the road… no, I can't count fast enough.",
  ploy:"I'm not used to people waving at me like this. …It's not bad, though.",
