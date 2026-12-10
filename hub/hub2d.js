@@ -7,6 +7,8 @@
 const $ = s => document.querySelector(s);
 const ART = 'art/';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* v2 fix: Object.assign(el.style, {'--dx': …}) silently drops custom properties — walkers never moved, pet frames and sprite sizes were lost. */
+const sty = (el, o) => { for (const k in o) { if (k.startsWith('--')) el.style.setProperty(k, o[k]); else el.style[k] = o[k]; } return el.style; };
 
 /* ---------- save (read only) ---------- */
 const FAC = {"gym":["อุปกรณ์ซ้อม",3],"recovery":["ห้องฟื้นฟูและอ่างน้ำแข็ง",3],"classroom":["ลานสอนคอร์ส",10],"brand":["ป้ายและโปรโมทค่าย",4],"dorm":["ห้องพักนักมวย",5],"shop":["ร้านของที่ระลึกค่าย",3],"kitchen":["ครัวโภชนาการ",2],"hill":["ลู่วิ่งขึ้นเขาหลังค่าย",2],"video":["ห้องดูเทปวิเคราะห์",2],"ring":["เวทีมวยมาตรฐานในค่าย",2],"clinic":["คลินิกกายภาพบำบัด",2],"shrine":["ศาลพ่อแก่ประจำค่าย",1],"van":["รถสองแถวรับส่งนักเรียน",2],"sauna":["ห้องอบสมุนไพร",2],"lights":["สปอตไลท์ซ้อมกลางคืน",2],"retreat":["แคมป์เก็บตัวที่เชียงดาว",1],"airgym":["ห้องซ้อมในร่มระบบกรองฝุ่น",1],"hall":["มุมเกียรติยศปู่ชัย",2]};
@@ -37,7 +39,8 @@ function todo() {
 /* SCALE: one rule for everything — an adult stands ~36 art px (frame 64), a child ~25 (frame 44); a door ~42, a one-storey
    hut ~110 tall, the gym (raised, two roofs) ~185, the ring 170 wide. Small props are sized to that. On phones the camera
    sits closer (≈300 of the 390 columns show), so the edges of some buildings run off screen on purpose. */
-const W = 390, CAMP_TOP = 380, WATER = 1549, H = 2300;
+const W = 390, CAMP_TOP = 380, WATER = 1549, H = 1770;
+const TOP = 150; // v2 (Man): the hills above the camp are cropped — the map is ~2.5 phone screens tall, not 3.5
 const VIS_L = 48, VIS_R = 342;                   // the part of the column a phone always sees — labels live at these edges
 const TREES = { // the tree kit: trunk + canopy (sizes and offsets from Codex's manifest, art px)
   big:  { t: 'tree_trunk', c: 'tree_canopy', tw: 90, th: 111, cw: 230, ch: 77, cx: -70, cy: -54 },
@@ -67,7 +70,7 @@ function plan() {
   const RB = { x: 302 - RS[0] / 2, y: base.ring - RS[1], w: RS[0], h: RS[1], floor: ring === 'ring_2' ? .8 : .64 };
   P = [
     ['bg_hills', 0, 0, 390, 413, 'hill'],
-    ['temple', 196, 62, 150, 188, 'hill'],
+    ['temple', 150, 262, 92, 116, 'hill'], // smaller, sits on the last ridge just above the camp
     ['ground_camp', 0, CAMP_TOP, 390, 585, 'ground'],
     ['grass_edge_top', 0, CAMP_TOP - 26, 390, 39, 'ground'],
     ['ground_road', 0, 952, 390, 585, 'ground'],
@@ -95,7 +98,7 @@ function plan() {
     ['ground_bank', 0, 1512, 390, 56, 'pier'],
     ['banana_shrine', 226, 1382, 130, 146, 'camp'],
     ['cafe', 40, 1372, 170, 163, 'camp'],
-    ['boat', 70, 1630, 140, 39, 'water'], ['boat', 214, 1716, 120, 33, 'water'], ['boat', 120, 1960, 150, 42, 'water'], ['boat', 250, 2140, 110, 30, 'water'],
+    ['boat', 70, 1630, 140, 39, 'water'], ['boat', 230, 1700, 120, 33, 'water'],
   ];
   // trees and plants: [kind, x of the trunk's foot, y of the ground]  (the canopy sways, leaves fall)
   P.ringBox = RB;
@@ -105,12 +108,13 @@ function plan() {
   P.plots = PLOTS.map(([k, x, gy, w, h]) => ({ k, x, gy, w, h, lv: F[k] || 0 }));
   P.plots.forEach(o => { if (o.lv) P.push([plotArt(o.k), o.x, o.gy - o.h, o.w, o.h, 'camp']); });
   P.trees = [['big', 302, 506], ['mango', 18, 520], ['gold', 372, 830], ['frangi', 34, 930], ['mango', 20, 1010], ['gold', 372, 1060], ['frangi', 22, 1300], ['palm', 368, 1520], ['palm', 18, 1530]];
-  P.plants = [['bush_3', 330, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
+  P.plants = [['bush_3', 366, 990, 52, 38], ['banana_clump', 344, 860, 80, 85], ['banana_clump', -26, 1380, 80, 85], ['bush_2', 160, 470, 60, 30]];
   // in front of everything, blurred, moving faster than the scene
-  P.front = [['fg_leaves_l', -70, 560, 170, 255], ['banana_clump', 330, 700, 120, 128], ['fg_leaves_r', 300, 1010, 160, 233], ['fg_leaves_l', -80, 1180, 180, 270], ['banana_clump', -50, 1450, 140, 150], ['fg_leaves_r', 310, 1470, 170, 248]];
+  // v2 (Man): foreground leaves only at the very edges, never over a building, a label or a tap area
+  P.front = [['fg_leaves_l', -128, 700, 170, 255], ['fg_leaves_r', 352, 1180, 160, 233]];
   const L = VIS_L, R = VIS_R;
   SPOTS = [ // [spot, hit x,y,w,h, label edge y, side, Thai, English]
-    ['shrine', 196, 62, 150, 188, 150, 'r', 'ทำบุญ', 'MERIT'],
+    ['shrine', 150, 262, 92, 116, 290, 'r', 'ทำบุญ', 'MERIT'],
     ['gym', 12, base.gym - GS[1], GS[0], GS[1], base.gym - GS[1] + 30, 'l', 'ฝึกซ้อม', 'TRAINING'],
     ['ring', 302 - RS[0] / 2, base.ring - RS[1], RS[0], RS[1], base.ring - RS[1] * .35, 'r', 'หาไฟต์', 'FIGHTS'],
     ['trophy', 10, 612, 100, 101, 636, 'l', 'ถ้วยรางวัล', 'TROPHIES'],
@@ -135,7 +139,7 @@ function plan() {
     [134, 1004, 1052, 1.2], [258, 1004, 1052, 1.2], [204, 1334, 1386, 1.1],
     [86, 1186, 1246, .9], [148, 1180, 1246, .9], [286, 1170, 1257, .8],
     [86, 1422, 1535, 1.2], [168, 1422, 1535, 1.2], [292, 1430, 1528, .7],
-    [270, 124, 250, .5], ...LAMPS_X,
+    [196, 326, 378, .4], ...LAMPS_X,
   ];
 }
 // lit openings, in each piece's own 2x pixels [x, y, w, h, kind]
@@ -150,20 +154,20 @@ const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine', 'yard', 'gho
 /* ---------- build ---------- */
 const world = $('#world'), sizer = $('#sizer'), sc = $('#scroller');
 const layers = {};
-['sky', 'hill', 'ground', 'wet', 'camp', 'canopy', 'bank', 'night', 'water', 'pier', 'grade', 'lit', 'fx', 'front', 'tags'].forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
+['sky', 'hill', 'ground', 'wet', 'pier', 'camp', 'canopy', 'bank', 'night', 'water', 'grade', 'lit', 'fx', 'front', 'tags'] /* v2: the boardwalk sits under the people so they can walk on it */.forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
 const imgs = {};
-function place(f, x, y, w, h, L, cls) { const i = new Image(); i.src = ART + f + '.webp'; i.alt = ''; i.decoding = 'async'; i.className = 'pc pc-' + f + (cls ? ' ' + cls : ''); Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); layers[L].appendChild(i); return i; }
+function place(f, x, y, w, h, L, cls) { const i = new Image(); i.src = ART + f + '.webp'; i.alt = ''; i.decoding = 'async'; i.className = 'pc pc-' + f + (cls ? ' ' + cls : ''); sty(i, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); layers[L].appendChild(i); return i; }
 const PETAL = { big: ['#6f9a3a', 2, 'leaf'], mango: ['#5e8f33', 2, 'leaf'], gold: ['#f6cf3a', 6, 'petal'], frangi: ['#fff6e6', 5, 'petal'], palm: [null, 0] };
 function petals(t, kind) { // a few soft pieces drifting down from the canopy only, smooth, no sprite steps
   layers.fx.querySelectorAll(`.ptl[data-t="${t.n}"]`).forEach(e => e.remove());
   const K0 = kind || t.k, T = TREES[K0] || TREES.big, [col, num, shape] = PETAL[K0] || PETAL.big; if (!col) return;
   const cx = t.x - T.tw / 2 + T.cx, cy = t.gy - T.th + T.cy;
   for (let i = 0; i < num; i++) { const e = document.createElement('i'); e.className = 'ptl day ' + shape; e.dataset.t = t.n;
-    Object.assign(e.style, { left: (cx + 12 + Math.random() * (T.cw - 24)) + 'px', top: (cy + T.ch * .45) + 'px', background: col, '--fall': (T.ch * .9 + 40) + 'px', '--sway': (8 + Math.random() * 12) * (Math.random() < .5 ? -1 : 1) + 'px', animationDuration: (6 + Math.random() * 4) + 's', animationDelay: -(Math.random() * 9) + 's' });
+    sty(e, { left: (cx + 12 + Math.random() * (T.cw - 24)) + 'px', top: (cy + T.ch * .45) + 'px', background: col, '--fall': (T.ch * .9 + 40) + 'px', '--sway': (8 + Math.random() * 12) * (Math.random() < .5 ? -1 : 1) + 'px', animationDuration: (6 + Math.random() * 4) + 's', animationDelay: -(Math.random() * 9) + 's' });
     layers.fx.appendChild(e); }
 }
 function motes() { // by day: dust in the sun near the yard; by night: fireflies by the trees and the water
-  const add = (cls, x, y, n, sp) => { for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = cls; Object.assign(e.style, { left: (x + Math.random() * sp) + 'px', top: (y + Math.random() * 90) + 'px', animationDuration: (5 + Math.random() * 5) + 's', animationDelay: -(Math.random() * 8) + 's' }); layers.lit.appendChild(e); } };
+  const add = (cls, x, y, n, sp) => { for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = cls; sty(e, { left: (x + Math.random() * sp) + 'px', top: (y + Math.random() * 90) + 'px', animationDuration: (5 + Math.random() * 5) + 's', animationDelay: -(Math.random() * 8) + 's' }); layers.lit.appendChild(e); } };
   add('mote day', 110, 600, 6, 180); add('mote day', 40, 1140, 4, 280);
   add('ffly nite', 260, 420, 6, 120); add('ffly nite', 0, 860, 6, 140); add('ffly nite', 300, 1040, 5, 80); add('ffly nite', 20, 1420, 6, 350);
 }
@@ -171,13 +175,13 @@ function buildScene() {
   plan();
   P.forEach(([f, x, y, w, h, L], n) => {
   const box = { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' };
-  if (f[0] === '?') { const [k, t] = f.slice(1).split('|'); const d = document.createElement('div'); d.className = 'ph ph-' + k; d.textContent = t; Object.assign(d.style, box); layers[L].appendChild(d); return; }
+  if (f[0] === '?') { const [k, t] = f.slice(1).split('|'); const d = document.createElement('div'); d.className = 'ph ph-' + k; d.textContent = t; sty(d, box); layers[L].appendChild(d); return; }
   const i = place(f, x, y, w, h, L === 'water' ? 'bank' : L, L === 'water' ? 'drift' : ''); if (L === 'water') i.style.animationDelay = -n + 's'; if (!imgs[f]) imgs[f] = i; });
   // trees: trunk on the ground, canopy on top; each sways on its own beat and drops leaves
   P.trees.forEach(([k, x, gy], n) => { const T = TREES[k]; const tx = x - T.tw / 2, ty = gy - T.th;
     const layer = gy < 700 ? 'camp' : 'camp';
     place(T.t, tx, ty, T.tw, T.th, layer); const c = place(T.c, tx + T.cx, ty + T.cy, T.cw, T.ch, 'canopy', 'sway'); c.style.animationDelay = -(n * 1.7) + 's'; c.style.animationDuration = (5 + (n % 3)) + 's';
-    TREE_EL.push({ k, x, gy, n }); if (0) { const lf = document.createElement('i'); lf.className = 'leaves'; Object.assign(lf.style, { left: tx + T.cx + 'px', top: ty + T.cy + 'px', width: T.cw + 'px', height: T.ch * 2.4 + 'px', backgroundImage: `url(${A2}camp/leaf_plain.webp)`, animationDelay: -(n * .5) + 's' }); layers.fx.appendChild(lf);
+    TREE_EL.push({ k, x, gy, n }); if (0) { const lf = document.createElement('i'); lf.className = 'leaves'; sty(lf, { left: tx + T.cx + 'px', top: ty + T.cy + 'px', width: T.cw + 'px', height: T.ch * 2.4 + 'px', backgroundImage: `url(${A2}camp/leaf_plain.webp)`, animationDelay: -(n * .5) + 's' }); layers.fx.appendChild(lf);
     } if (!imgs[T.t]) imgs[T.t] = layers.camp.lastChild; });
   TREE_EL.forEach(t => petals(t));
   motes();
@@ -196,24 +200,24 @@ function buildWindows() {
     const g = cv.getContext('2d'); g.drawImage(img, ox, oy, ow, oh, 0, 0, ow, oh);
     g.globalCompositeOperation = 'source-atop'; const lg = g.createLinearGradient(0, 0, 0, oh); lg.addColorStop(0, 'rgba(255,214,150,.72)'); lg.addColorStop(1, 'rgba(255,150,70,.62)'); g.fillStyle = lg; g.fillRect(0, 0, ow, oh);
     g.globalCompositeOperation = 'destination-over'; g.fillStyle = 'rgba(255,176,90,.9)'; g.fillRect(0, 0, ow, oh); // dark gaps glow too
-    Object.assign(cv.style, { left: X + 'px', top: Y + 'px', width: Wd + 'px', height: Hd + 'px', animationDelay: -(i * .9 + x % 7) + 's' }); layers.lit.appendChild(cv);
-    const halo = document.createElement('i'); halo.className = 'halo'; Object.assign(halo.style, { left: X - Wd * .4 + 'px', top: Y - Hd * .5 + 'px', width: Wd * 1.8 + 'px', height: Hd * 2 + 'px' }); layers.lit.appendChild(halo);
-    const spill = document.createElement('i'); spill.className = 'spill'; const by = y + h; Object.assign(spill.style, { left: X - Wd * .25 + 'px', top: by - 4 + 'px', width: Wd * 1.5 + 'px', height: Math.min(60, Wd * .45) + 'px' }); layers.lit.appendChild(spill);
+    sty(cv, { left: X + 'px', top: Y + 'px', width: Wd + 'px', height: Hd + 'px', animationDelay: -(i * .9 + x % 7) + 's' }); layers.lit.appendChild(cv);
+    const halo = document.createElement('i'); halo.className = 'halo'; sty(halo, { left: X - Wd * .4 + 'px', top: Y - Hd * .5 + 'px', width: Wd * 1.8 + 'px', height: Hd * 2 + 'px' }); layers.lit.appendChild(halo);
+    const spill = document.createElement('i'); spill.className = 'spill'; const by = y + h; sty(spill, { left: X - Wd * .25 + 'px', top: by - 4 + 'px', width: Wd * 1.5 + 'px', height: Math.min(60, Wd * .45) + 'px' }); layers.lit.appendChild(spill);
   }); });
   // each bulb: a hot core, a bloom around it, a soft cone of light down to the ground and a pool where it lands; it sways a little on its wire and flickers
   LAMPS.forEach(([lx, ly, gy, k], i) => {
-    const L = document.createElement('i'); L.className = 'lamp'; Object.assign(L.style, { left: lx + 'px', top: ly + 'px', '--k': k, '--drop': (gy - ly) + 'px', animationDelay: -(i * .37) + 's', animationDuration: (2.6 + (i % 5) * .45) + 's' });
+    const L = document.createElement('i'); L.className = 'lamp'; sty(L, { left: lx + 'px', top: ly + 'px', '--k': k, '--drop': (gy - ly) + 'px', animationDelay: -(i * .37) + 's', animationDuration: (2.6 + (i % 5) * .45) + 's' });
     L.innerHTML = '<b class="cone"></b><b class="bloom"></b><b class="core"></b>'; layers.lit.appendChild(L);
-    const pool = document.createElement('i'); pool.className = 'pool'; Object.assign(pool.style, { left: lx - 34 * k + 'px', top: gy - 9 * k + 'px', width: 68 * k + 'px', height: 18 * k + 'px', animationDelay: L.style.animationDelay, animationDuration: L.style.animationDuration }); layers.lit.appendChild(pool);
+    const pool = document.createElement('i'); pool.className = 'pool'; sty(pool, { left: lx - 34 * k + 'px', top: gy - 9 * k + 'px', width: 68 * k + 'px', height: 18 * k + 'px', animationDelay: L.style.animationDelay, animationDuration: L.style.animationDuration }); layers.lit.appendChild(pool);
   });
-  PUDDLES.forEach(([px, py, pw, ph]) => { const d = document.createElement('i'); d.className = 'puddle'; Object.assign(d.style, { left: px + 'px', top: py + 'px', width: pw + 'px', height: ph + 'px' }); layers.wet.appendChild(d); });
+  PUDDLES.forEach(([px, py, pw, ph]) => { const d = document.createElement('i'); d.className = 'puddle'; sty(d, { left: px + 'px', top: py + 'px', width: pw + 'px', height: ph + 'px' }); layers.wet.appendChild(d); });
 }
 // the old round glows stay only for lamps that have no window art
-if (0) LIGHTS.forEach(([x, y, r], i) => { const g = document.createElement('i'); g.className = 'glow'; Object.assign(g.style, { left: x - r + 'px', top: y - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', animationDelay: -i * .7 + 's' }); layers.fx.appendChild(g); });
+if (0) LIGHTS.forEach(([x, y, r], i) => { const g = document.createElement('i'); g.className = 'glow'; sty(g, { left: x - r + 'px', top: y - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', animationDelay: -i * .7 + 's' }); layers.fx.appendChild(g); });
 // dust in the sun over the camp, fireflies and krathong in the night
-for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.className = 'mote'; Object.assign(d.style, { left: (20 + (i * 53) % 350) + 'px', top: (340 + (i * 97) % 420) + 'px', animationDelay: -(i * .9) + 's', animationDuration: 6 + i % 4 + 's' }); layers.fx.appendChild(d); }
-for (let i = 0; i < 10; i++) { const d = document.createElement('i'); d.className = 'fly'; Object.assign(d.style, { left: (10 + (i * 61) % 370) + 'px', top: (WATER + 30 + (i * 131) % 150) + 'px', animationDelay: -(i * .6) + 's' }); layers.fx.appendChild(d); }
-for (let i = 0; i < 5; i++) { const d = document.createElement('i'); d.className = 'krt'; Object.assign(d.style, { left: (16 + (i * 83) % 350) + 'px', top: (WATER + 40 + (i * 157) % 140) + 'px', animationDelay: -(i * 1.3) + 's', animationDuration: 9 + i % 5 + 's' }); layers.fx.appendChild(d); }
+for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.className = 'mote'; sty(d, { left: (20 + (i * 53) % 350) + 'px', top: (340 + (i * 97) % 420) + 'px', animationDelay: -(i * .9) + 's', animationDuration: 6 + i % 4 + 's' }); layers.fx.appendChild(d); }
+for (let i = 0; i < 10; i++) { const d = document.createElement('i'); d.className = 'fly'; sty(d, { left: (10 + (i * 61) % 370) + 'px', top: (WATER + 30 + (i * 131) % 150) + 'px', animationDelay: -(i * .6) + 's' }); layers.fx.appendChild(d); }
+for (let i = 0; i < 5; i++) { const d = document.createElement('i'); d.className = 'krt'; sty(d, { left: (16 + (i * 83) % 350) + 'px', top: (WATER + 40 + (i * 157) % 140) + 'px', animationDelay: -(i * 1.3) + 's', animationDuration: 9 + i % 5 + 's' }); layers.fx.appendChild(d); }
 // the dive hint just under the water line
 if (0) { const d = document.createElement('div'); d.className = 'dive'; d.style.top = (WATER + 70) + 'px'; d.innerHTML = 'NIGHT IS COMING<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg>'; layers.tags.appendChild(d); }
 // labels and tap areas
@@ -222,7 +226,7 @@ function buildSpots() {
   // every label sits on its own building: main menus are cream pills, small places are quiet chips, pets just a paw bubble
   const placed = [];
   SPOTS.forEach(([k, x, y, w, h, ly, al, th, en]) => {
-    const hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', th); Object.assign(hit.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    const hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', th); sty(hit, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     const go = e => { const r = (e && e.currentTarget || hit).getBoundingClientRect(); open(k, r.left + r.width / 2, r.top + r.height / 2); };
     hit.onclick = go;
     const tag = document.createElement('button'); tag.dataset.k = k; tag.tabIndex = -1; tag.setAttribute('aria-hidden', 'true'); tag.onclick = go;
@@ -232,7 +236,7 @@ function buildSpots() {
     else { tag.className = 'lbl tag2 c'; tag.innerHTML = `<span class="th">${th}${n ? `<i class="n">${n}</i>` : ''}</span><span class="en">${en}</span>`; }
     const cx = Math.max(VIS_L + 34, Math.min(VIS_R - 34, x + w / 2));
     const cy = k === 'ring' ? y - 20 : k === 'van' ? y - 4 : k === 'pets' ? y + 30 : y + (minor ? 8 : 12); // the name always sits on the roof / top of its building
-    Object.assign(tag.style, { left: cx + 'px', top: cy + 'px' });
+    sty(tag, { left: cx + 'px', top: cy + 'px' });
     layers.tags.append(hit, tag); placed.push(tag);
   });
   // keep labels from touching: walk down the page and nudge any label that overlaps one above it
@@ -246,10 +250,10 @@ function buildSpots() {
 /* ---------- the living camp: falling leaves, a swinging bag, fighters at work, coach, kids (game sprite sheets: 4 frames x 6 rows) ---------- */
 const ROW = { idle: 0, guard: 1, walk: 2, punch: 3, knee: 4, win: 5 };
 const A2 = '../a/';
-function leaves() { const d = document.createElement('i'); d.className = 'leaves'; Object.assign(d.style, { left: '196px', top: '270px', width: '230px', height: '295px', backgroundImage: `url(${A2}camp/leaf_plain.webp)` }); layers.fx.appendChild(d); }
+function leaves() { const d = document.createElement('i'); d.className = 'leaves'; sty(d, { left: '196px', top: '270px', width: '230px', height: '295px', backgroundImage: `url(${A2}camp/leaf_plain.webp)` }); layers.fx.appendChild(d); }
 function sprite(sheet, x, y, size, rows, opt = {}) {
   const d = document.createElement('i'); d.className = 'spr' + (opt.cls ? ' ' + opt.cls : '');
-  Object.assign(d.style, { left: x + 'px', top: y + 'px', width: size + 'px', height: size + 'px', backgroundImage: `url(${A2}${sheet}_sheet.webp)`, backgroundSize: `${size * 4}px ${size * 6}px`, '--fs': size + 'px', animationDuration: (opt.fps ? 4 / opt.fps : .6) + 's' });
+  sty(d, { left: x + 'px', top: y + 'px', width: size + 'px', height: size + 'px', backgroundImage: `url(${A2}${sheet}_sheet.webp)`, backgroundSize: `${size * 4}px ${size * 6}px`, '--fs': size + 'px', animationDuration: (opt.fps ? 4 / opt.fps : .6) + 's' });
   if (opt.flip) d.style.transform = 'scaleX(-1)';
   let i = 0; const set = () => { d.style.backgroundPositionY = -ROW[rows[i % rows.length]] * size + 'px'; i++; };
   set(); if (rows.length > 1 && !REDUCED) setInterval(set, opt.every || 1200);
@@ -257,25 +261,25 @@ function sprite(sheet, x, y, size, rows, opt = {}) {
 }
 let KIDN = 0; const kidRng = (() => { let a = 4242; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
 function kidStrip() { if (typeof CHIBI === 'undefined') return null; const look = CHIBI.random(kidRng); const c = document.createElement('canvas'); c.width = 48; c.height = 32; const g = c.getContext('2d'); g.drawImage(CHIBI.canvasFor(look, { dy: 0 }), 0, 0); g.drawImage(CHIBI.canvasFor(look, { dy: 1 }), 24, 0); return c.toDataURL(); }
-function kid(x, y, opt = {}) { const src = kidStrip(); const w = opt.w || 22, h = w * 32 / 24; const d = document.createElement('i'); d.className = 'kidc ' + (opt.cls || ''); Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', backgroundImage: src ? `url(${src})` : 'none', backgroundSize: `${w * 2}px ${h}px`, animationDuration: (opt.fps ? 2 / opt.fps : .5) + 's', animationDelay: -(KIDN++ * .13) + 's' }); if (opt.flip) d.style.transform = 'scaleX(-1)'; (opt.layer || layers.people).appendChild(d); return d; }
-function kidWalker(x0, x1, y, dur, cls) { const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); Object.assign(w.style, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
-  const k = kid(0, 0, { layer: w, fps: 6 }); k.classList.add('turn'); k.style.setProperty('--turn', dur + 's'); k.style.animationDelay = w.style.animationDelay + ', ' + w.style.animationDelay; layers.people.appendChild(w); return w; }
+function kid(x, y, opt = {}) { const src = kidStrip(); const w = opt.w || 22, h = w * 32 / 24; const d = document.createElement('i'); d.className = 'kidc ' + (opt.cls || ''); sty(d, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', backgroundImage: src ? `url(${src})` : 'none', backgroundSize: `${w * 2}px ${h}px`, animationDuration: (opt.fps ? 2 / opt.fps : .5) + 's', animationDelay: -(KIDN++ * .13) + 's' }); if (opt.flip) d.style.transform = 'scaleX(-1)'; (opt.layer || layers.people).appendChild(d); return d; }
+function kidWalker(x0, x1, y, dur, cls) { const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
+  const k = kid(0, 0, { layer: w, fps: 6 }); k.classList.add('turn'); k.style.setProperty('--turn', dur + 's'); k.style.animationDuration = `${2 / 6}s, ${dur}s`; k.style.animationDelay = '0s, ' + w.style.animationDelay; layers.people.appendChild(w); return w; }
 const ADULTS = ['staff_som', 'staff_wit', 'staff_noina', 'staff_tong', 'staff_yai', 'staff_paeng', 'staff_oi', 'staff_tui', 'staff_wilai', 'staff_nok'];
 function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, turning round at each end
-  const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); Object.assign(w.style, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
-  const s = sprite(sheet, 0, 0, size, ['walk'], { layer: w, fps: 8 }); s.classList.add('turn'); s.style.animationDelay = w.style.animationDelay; s.style.setProperty('--turn', dur + 's');
+  const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
+  const s = sprite(sheet, 0, 0, size, ['walk'], { layer: w, fps: 8 }); s.classList.add('turn'); s.style.animationDuration = `.5s, ${dur}s`; s.style.animationDelay = `0s, ${w.style.animationDelay}`; s.style.setProperty('--turn', dur + 's'); // v2 fix: one inline duration made the turn flip every .25s (flicker)
   layers.people.appendChild(w); return w;
 }
 // pets use the game's own sheets (4 cols × 5 rows: walk · idle · happy · sulk · run)
 const PSZ = { cat: [86, 74, [4, 2, 2, 2, 4]], dog: [97, 74, [4, 2, 2, 2, 4]], turtle: [99, 74, [4, 2, 2, 2, 4]], rooster: [84, 74, [4, 2, 3, 2, 4]], otter: [87, 74, [4, 2, 2, 2, 4]], mudlek: [84, 74, [4, 2, 2, 2, 4]] };
 const PROW = { walk: 0, idle: 1, happy: 2, sulk: 3, run: 4 };
 function petSpr(k, h, anim, layer) { const [fw, fh, cnt] = PSZ[k], w = Math.round(h * fw / fh), row = PROW[anim], n = cnt[row];
-  const d = document.createElement('i'); d.className = 'petspr'; Object.assign(d.style, { width: w + 'px', height: h + 'px', backgroundImage: `url(${A2}pet_${k}.webp)`, backgroundSize: `${w * 4}px ${h * 5}px`, backgroundPositionY: -row * h + 'px', '--pw': -(w * n) + 'px', animation: `pfr ${anim === 'run' ? .45 : anim === 'walk' ? .7 : 1.4}s steps(${n}) infinite` });
+  const d = document.createElement('i'); d.className = 'petspr'; sty(d, { width: w + 'px', height: h + 'px', backgroundImage: `url(${A2}pet_${k}.webp)`, backgroundSize: `${w * 4}px ${h * 5}px`, backgroundPositionY: -row * h + 'px', '--pw': -(w * n) + 'px', animation: `pfr ${anim === 'run' ? .45 : anim === 'walk' ? .7 : 1.4}s steps(${n}) infinite` });
   (layer || layers.people).appendChild(d); return d; }
-function petWalk(k, x0, x1, y, h, dur, anim, cls) { const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); Object.assign(w.style, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
+function petWalk(k, x0, x1, y, h, dur, anim, cls) { const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
   const s = petSpr(k, h, anim, w); s.classList.add('turn'); s.style.animation += `, turn ${dur}s steps(1) infinite`; s.style.animationDelay = `0s, ${w.style.animationDelay}`; layers.people.appendChild(w); return w; }
-function petStay(k, x, y, h, anim, cls, flip) { const s = petSpr(k, h, anim); s.classList.add(...(cls || '').split(' ').filter(Boolean)); Object.assign(s.style, { position: 'absolute', left: x + 'px', top: y + 'px' }); if (flip) s.style.transform = 'scaleX(-1)'; return s; }
-function pet(file, x, y, w, cls) { const i = new Image(); i.src = A2 + file + '.webp'; i.className = 'pc petbob ' + (cls || ''); Object.assign(i.style, { left: x + 'px', top: y + 'px', width: w + 'px' }); layers.people.appendChild(i); return i; }
+function petStay(k, x, y, h, anim, cls, flip) { const s = petSpr(k, h, anim); s.classList.add(...(cls || '').split(' ').filter(Boolean)); sty(s, { position: 'absolute', left: x + 'px', top: y + 'px' }); if (flip) s.style.transform = 'scaleX(-1)'; return s; }
+function pet(file, x, y, w, cls) { const i = new Image(); i.src = A2 + file + '.webp'; i.className = 'pc petbob ' + (cls || ''); sty(i, { left: x + 'px', top: y + 'px', width: w + 'px' }); layers.people.appendChild(i); return i; }
 function toast(msg) { let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => t.classList.remove('on'), 2600); }
 function buildPlots() {
   const qa0 = new URLSearchParams(location.search).get('built'), qa = qa0 === 'all' ? PLOTS.map(p => p[0]).join(',') : qa0; // test: ?built=recovery,video or ?built=all
@@ -283,8 +287,8 @@ function buildPlots() {
     const built = o.lv || (qa && qa.split(',').includes(o.k));
     if (!built) return; // not built yet: just open ground, nothing to tap
     if (!o.lv) place(plotArt(o.k), o.x, o.gy - o.h, o.w, o.h, 'camp');
-    if (o.k === 'brand') { const t = document.createElement('i'); t.className = 'brandname'; t.textContent = G.campName || 'ค่ายศิริชัย'; Object.assign(t.style, { left: (o.x + 14) + 'px', top: (o.gy - o.h + 30) + 'px', width: (o.w - 28) + 'px' }); layers.camp.appendChild(t); }
-    const b = document.createElement('button'); b.className = 'hit'; b.setAttribute('aria-label', FX[o.k][0]); Object.assign(b.style, { left: o.x + 'px', top: (o.gy - o.h) + 'px', width: o.w + 'px', height: o.h + 'px' });
+    if (o.k === 'brand') { const t = document.createElement('i'); t.className = 'brandname'; t.textContent = G.campName || 'ค่ายศิริชัย'; sty(t, { left: (o.x + 14) + 'px', top: (o.gy - o.h + 30) + 'px', width: (o.w - 28) + 'px' }); layers.camp.appendChild(t); }
+    const b = document.createElement('button'); b.className = 'hit'; b.setAttribute('aria-label', FX[o.k][0]); sty(b, { left: o.x + 'px', top: (o.gy - o.h) + 'px', width: o.w + 'px', height: o.h + 'px' });
     b.onclick = () => toast(`<b>${FX[o.k][0]} Lv.${o.lv || 1}</b>${FX[o.k][1]}`);
     layers.tags.prepend(b);
   });
@@ -299,11 +303,11 @@ function herTapOld(f, el) {
   HSEL = f; const lover = (G.lovers || []).includes(f.id) || G.romance === f.id; const b = Math.max(0, Math.min(5, Math.round((f.bond || 0) / 20)));
   pop.innerHTML = `<div class="hp-h"><span class="hp-n">${f.name}</span><span class="hp-b">${'♥'.repeat(b)}<i>${'♥'.repeat(5 - b)}</i></span>${lover ? '<span class="hp-l">คนรัก</span>' : ''}</div><div class="hp-a"><button data-k="chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>แชท</button><button data-k="date" class="pri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>ชวนไปเที่ยว</button></div>`;
   const r = el.getBoundingClientRect(); const x = Math.max(110, Math.min(innerWidth - 110, r.left + r.width / 2)); const below = r.top < 200;
-  Object.assign(pop.style, { left: x + 'px', top: (below ? r.bottom + 8 : r.top - 8) + 'px' }); pop.classList.toggle('below', below); pop.classList.add('on');
+  sty(pop, { left: x + 'px', top: (below ? r.bottom + 8 : r.top - 8) + 'px' }); pop.classList.toggle('below', below); pop.classList.add('on');
   pop.querySelectorAll('button').forEach(bt => bt.onclick = () => { pop.classList.remove('on'); if (bt.dataset.k === 'chat' && window.Phone && ['kati', 'mali', 'rin', 'ploy', 'fah'].includes(f.id)) { Phone.open('room', f.id); return; } const q = bt.getBoundingClientRect(); open(bt.dataset.k, q.left + q.width / 2, q.top + q.height / 2); });
 }
 function herMark(f, x, y, size, cls) { // a tap target with her name, in the tag layer so buildings never cover her
-  const b = document.createElement('button'); b.className = 'herhit ' + cls; b.setAttribute('aria-label', f.name); Object.assign(b.style, { left: (x - 4) + 'px', top: (y - 14) + 'px', width: (size + 8) + 'px', height: (size + 14) + 'px' });
+  const b = document.createElement('button'); b.className = 'herhit ' + cls; b.setAttribute('aria-label', f.name); sty(b, { left: (x - 4) + 'px', top: (y - 14) + 'px', width: (size + 8) + 'px', height: (size + 14) + 'px' });
   b.innerHTML = `<span>${f.name}</span>`; if ((G.lovers || []).includes(f.id) || G.romance === f.id) b.classList.add('lover'); b.setAttribute('aria-label', f.name + ' — แตะเพื่อคุย'); b.onclick = e => { e.stopPropagation(); herTap(f, b); }; layers.tags.appendChild(b);
 }
 function depthSort() {
@@ -317,7 +321,7 @@ function spEl(k) { const o = SPK[WHO[k] || k]; if (!o) return null; for (const v
 function onScreen(e) { const r = e.getBoundingClientRect(); return r.bottom > 90 && r.top < innerHeight - 120 && r.right > 0 && r.left < innerWidth; }
 function say(e, text) { const b = document.createElement('i'); b.className = 'say'; b.textContent = text;
   const host = e.parentElement && e.parentElement.classList.contains('walker') ? e.parentElement : null;
-  if (host) Object.assign(b.style, { left: (parseFloat(e.style.width) / 2) + 'px', top: '-10px' }); else Object.assign(b.style, { left: (parseFloat(e.style.left) + parseFloat(e.style.width || 30) / 2) + 'px', top: (parseFloat(e.style.top) - 2) + 'px' });
+  if (host) sty(b, { left: (parseFloat(e.style.width) / 2) + 'px', top: '-10px' }); else sty(b, { left: (parseFloat(e.style.left) + parseFloat(e.style.width || 30) / 2) + 'px', top: (parseFloat(e.style.top) - 2) + 'px' });
   (host || layers.fx).appendChild(b); setTimeout(() => b.classList.add('out'), 2500); setTimeout(() => b.remove(), 2900); }
 const SOLO_N = [[['k', 'ง่วงแล้ววว แต่อยากซ้อมอีกยก']], [['m', 'มะลิหิวอีกแล้ว~']], [['r', 'ดาวคืนนี้ 61 ดวงค่ะ']], [['p', 'ปิดไฟห้องซ้อมหรือยังนะ']], [['f', 'ฟ้าไม่ได้กลัวผีนะ!']],
   [['t', '…']], [['t', 'ใครอยู่ตรงนั้น…']], [['t', 'ขนมครกหอมจัง…']], [['k', 'นางตานีมาอีกแล้ว!!'], ['t', '…ชู่ว']], [['m', 'ว้ายยย!'], ['t', 'ข้าแค่มานั่งเล่น']]];
@@ -339,8 +343,8 @@ function buildLife() {
   layers.people = document.createElement('div'); layers.people.className = 'L L-people'; layers.canopy.before(layers.people);
   const A = 64, C = 44; // frame sizes: adult, child (see SCALE)
   const nb = Math.min(3, 1 + ((G.fac || {}).gym || 0));
-  const beam = new Image(); beam.src = A2 + 'camp/beam.webp'; beam.className = 'pc'; Object.assign(beam.style, { left: '142px', top: '612px', width: '100px', height: '85px' }); layers.people.appendChild(beam);
-  for (let j = 0; j < nb; j++) { const bag = new Image(); bag.src = A2 + 'camp/bag_' + (((G.decor || {}).bags) || 'red') + '.webp'; bag.onerror = () => { bag.src = A2 + 'camp/bag_red.webp'; }; bag.className = 'pc bagswing'; Object.assign(bag.style, { left: (184 + (j - (nb - 1) / 2) * 22) + 'px', top: '624px', width: '15px', height: '45px', animationDelay: (j * .4) + 's', animationDuration: j ? '2.4s' : '1.2s' }); layers.people.appendChild(bag); }
+  const beam = new Image(); beam.src = A2 + 'camp/beam.webp'; beam.className = 'pc'; sty(beam, { left: '142px', top: '612px', width: '100px', height: '85px' }); layers.people.appendChild(beam);
+  for (let j = 0; j < nb; j++) { const bag = new Image(); bag.src = A2 + 'camp/bag_' + (((G.decor || {}).bags) || 'red') + '.webp'; bag.onerror = () => { bag.src = A2 + 'camp/bag_red.webp'; }; bag.className = 'pc bagswing'; sty(bag, { left: (184 + (j - (nb - 1) / 2) * 22) + 'px', top: '624px', width: '15px', height: '45px', animationDelay: (j * .4) + 's', animationDuration: j ? '2.4s' : '1.2s' }); layers.people.appendChild(bag); }
   const PRE = { balanced: 'cycle', punch: 'bag', kick: 'bag', knee: 'bag', elbow: 'bag', defense: 'ring', cond: 'run', prep: 'ring', rest: 'bench' };
   let nh = 0, nr = 0; const RAINSPOT = [[44, 548], [84, 552], [124, 548], [164, 552]]; const R = roster(); const spots = { bag: [[200, 642], [140, 646]], ring: 'stage', run: [[60, 880, 320]], bench: [[236, 790], [270, 792]] }; const used = {};
   R.slice(0, 6).forEach((f, i) => {
@@ -368,22 +372,22 @@ function buildLife() {
   walker('staff_wit', 120, 300, 1300, A - 6, 22, 'day');
   walker('staff_noina', 60, 330, 1250, A - 8, 26, 'day');
   // the riverside boardwalk: people stroll along the bank in front of the cafe and the shrine
-  walker('staff_tong', 0, 360, 1490, A - 8, 28, 'day'); kidWalker(340, 20, 1508, 16, 'day kid'); walker('staff_yai', 20, 350, 1492, A - 8, 36, 'nite'); walker('staff_paeng', 300, 140, 1352, A - 8, 19, 'day');
+  walker('staff_tong', 0, 360, 1548, A - 8, 28, 'day'); kidWalker(340, 20, 1520, 16, 'day kid'); walker('staff_yai', 20, 350, 1548, A - 8, 36, 'nite'); walker('staff_paeng', 300, 140, 1352, A - 8, 19, 'day');
   kidWalker(40, 150, 780, 11, 'day kid'); kidWalker(230, 330, 918, 14, 'day kid'); kidWalker(60, 200, 1180, 12, 'day kid');
   sprite('staff_oi', 20, 1236, A - 8, ['idle', 'guard', 'idle'], { every: 2600, cls: 'day' }); sprite('staff_tui', 300, 1290, A - 10, ['idle'], { cls: 'day' });
   // night: someone walks home with a torch, a couple sit on the pier, the noodle cart stays open
   walker('staff_wilai', 110, 300, 1180, A - 8, 30, 'nite'); walker('staff_nok', 300, 100, 1330, A - 8, 34, 'nite');
-  sprite('staff_chaloem', 150, 1488, A - 10, ['idle'], { cls: 'nite' }); sprite('staff_ying', 120, 1218, A - 8, ['idle'], { cls: 'nite', flip: true });
+  sprite('staff_chaloem', 150, 1494, A - 10, ['idle'], { cls: 'nite' }); sprite('staff_ying', 120, 1218, A - 8, ['idle'], { cls: 'nite', flip: true });
   sprite('staff_som', 96, 1220, A - 8, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
   sprite('staff_wit', 262, 1214, A - 8, ['idle'], { cls: 'day', flip: true });
-  sprite('staff_noina', 190, 1490, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
+  sprite('staff_noina', 190, 1494, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
   SPK.d = { day: petWalk('dog', 60, 320, 1024, 28, 12, 'run', 'day'), nite: petStay('dog', 214, 1030, 24, 'sulk', 'nite') };
   petWalk('dog', 150, 260, 834, 26, 16, 'walk', 'day'); petWalk('cat', 40, 190, 898, 22, 20, 'walk', 'day'); petStay('cat', 96, 806, 20, 'sulk', 'nite');
   petWalk('rooster', 196, 270, 736, 24, 14, 'walk', 'day'); petStay('rooster', 250, 748, 22, 'idle', 'day', true); petWalk('rooster', 20, 120, 1256, 22, 18, 'walk', 'day');
   petWalk('turtle', 200, 260, 1520, 18, 40, 'walk', ''); petWalk('otter', 40, 330, 1590, 22, 30, 'walk', 'day'); 
   (G.pets || []).slice(0, 2).forEach((pp, i) => { const id = typeof pp === 'string' ? pp : (pp && (pp.id || pp.k)); if (id && PSZ[id]) petWalk(id, 170 + i * 30, 250, 724 + i * 8, 16, 15 + i * 4, 'walk', 'day'); });
   // birds over the hills by day
-  for (let i = 0; i < 3; i++) { const b = document.createElement('i'); b.className = 'bird day'; Object.assign(b.style, { top: (60 + i * 34) + 'px', animationDelay: -(i * 6) + 's', animationDuration: (18 + i * 5) + 's' }); layers.fx.appendChild(b); }
+  for (let i = 0; i < 3; i++) { const b = document.createElement('i'); b.className = 'bird day'; sty(b, { top: (60 + i * 34) + 'px', animationDelay: -(i * 6) + 's', animationDuration: (18 + i * 5) + 's' }); layers.fx.appendChild(b); }
 }
 
 /* ---------- the night: stars + milky way (drawn once) and the rippling reflection ---------- */
@@ -435,7 +439,7 @@ let K = 1;
 function fit() {
   const keep = K ? sc.scrollTop / K : null; // stay on the same spot of the camp when the phone resizes
   const vw = innerWidth; K = vw > 700 ? Math.min(vw / W, 1.6) : vw / (VIS_R - VIS_L + 10);
-  world.style.transform = `scale(${K})`; sizer.style.height = H * K + 'px'; sizer.style.width = W * K + 'px'; sizer.style.marginLeft = Math.min(0, (vw - W * K) / 2) + 'px'; if (vw - W * K > 0) sizer.style.marginLeft = 'auto';
+  world.style.transform = `translateY(${-TOP * K}px) scale(${K})`; sizer.style.height = (H - TOP) * K + 'px'; sizer.style.width = W * K + 'px'; sizer.style.marginLeft = Math.min(0, (vw - W * K) / 2) + 'px'; if (vw - W * K > 0) sizer.style.marginLeft = 'auto';
   document.documentElement.style.setProperty('--k', K);
   if (keep != null && keep > 0) sc.scrollTop = keep * K;
 }
@@ -445,7 +449,7 @@ addEventListener('resize', fit);
 let raf = 0, lastY = -1;
 function onScroll() { if (!raf) raf = requestAnimationFrame(frame); }
 sc.addEventListener('scroll', onScroll, { passive: true });
-const night = () => (sc.scrollTop / K + innerHeight / K * .5 - (WATER - 120)) / 240;
+const night = () => (sc.scrollTop / K + TOP + innerHeight / K * .5 - (WATER - 120)) / 240;
 function frame(ts) {
   raf = 0; const y = sc.scrollTop / K;
   if (y !== lastY) { lastY = y;
@@ -551,11 +555,11 @@ const TSW = { plain: '#4f8a2b', flame: '#e2462c', rachaphruek: '#f2c230', golden
 function decorNow() { let D = {}; try { D = JSON.parse(localStorage.getItem('hub-decor') || '{}'); } catch (_) {} return Object.assign({ tree: ((G.decor || {}).tree) || 'plain', car: P.car || 'songthaew', bags: ((G.decor || {}).bags) || 'red' }, D); }
 function swapMainTree(kit) { const t = TREE_EL[0]; if (!t) return; const T = TREES[kit], tx = t.x - T.tw / 2, ty = t.gy - T.th;
   if (!t.trunk) { t.trunk = layers.camp.querySelector(`img[src*="${TREES[t.k].t}"]`); t.crown = layers.canopy.querySelector(`img[src*="${TREES[t.k].c}"]`); }
-  Object.assign(t.trunk.style, { left: tx + 'px', top: ty + 'px', width: T.tw + 'px', height: T.th + 'px' }); t.trunk.src = ART + T.t + '.webp';
-  Object.assign(t.crown.style, { left: tx + T.cx + 'px', top: ty + T.cy + 'px', width: T.cw + 'px', height: T.ch + 'px' }); t.crown.src = ART + T.c + '.webp'; petals(t, kit); }
+  sty(t.trunk, { left: tx + 'px', top: ty + 'px', width: T.tw + 'px', height: T.th + 'px' }); t.trunk.src = ART + T.t + '.webp';
+  sty(t.crown, { left: tx + T.cx + 'px', top: ty + T.cy + 'px', width: T.cw + 'px', height: T.ch + 'px' }); t.crown.src = ART + T.c + '.webp'; petals(t, kit); }
 function applyDecor(D) {
   const kit = (TREEKIT_REAL[D.tree] || TREEKIT_REAL.plain)[1]; swapMainTree(kit);
-  const car = layers.camp.querySelector('img[src*="car_"]'); if (car && D.car) { const W0 = { songthaew: 193, minibus: 214, tourbus: 196, pickup: 228, tuktuk: 162 }[D.car] || 200, w = Math.min(86, W0 * .5), h = w * 105 / W0; car.src = A2 + 'camp/car_' + D.car + '.webp'; Object.assign(car.style, { width: w + 'px', height: h + 'px', left: (344 - w) + 'px', top: (1050 - h) + 'px' }); }
+  const car = layers.camp.querySelector('img[src*="car_"]'); if (car && D.car) { const W0 = { songthaew: 193, minibus: 214, tourbus: 196, pickup: 228, tuktuk: 162 }[D.car] || 200, w = Math.min(86, W0 * .5), h = w * 105 / W0; car.src = A2 + 'camp/car_' + D.car + '.webp'; sty(car, { width: w + 'px', height: h + 'px', left: (344 - w) + 'px', top: (1050 - h) + 'px' }); }
   document.querySelectorAll('.bagswing').forEach(b => { b.src = A2 + 'camp/bag_' + D.bags + '.webp'; });
   P.car = D.car; if (window.composeCamp) try { composeCamp(); } catch (_) {}
 }
@@ -626,7 +630,7 @@ readSave().then(() => {
   const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 240; // open on the camp: gym and ring in view, the temple is a scroll up
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let touched = false; ['touchstart', 'wheel', 'keydown'].forEach(ev => sc.addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
-  const start = () => { if (!touched) sc.scrollTop = s0 * K; };
+  const start = () => { if (!touched) sc.scrollTop = Math.max(0, s0 - TOP) * K; };
   start(); requestAnimationFrame(start); setTimeout(start, 250); setTimeout(start, 900); addEventListener('load', start); frame(); setTimeout(() => document.body.classList.add('ready'), 200);
 });
 window.hubOpen = k => open(k, innerWidth / 2, innerHeight / 2);
@@ -637,6 +641,25 @@ window.hubOpen = k => open(k, innerWidth / 2, innerHeight / 2);
   const syncTodRow = () => { const t = $('#tod'); $('#todrow .todn').textContent = t.querySelector('.cap').textContent; $('#todrow .todi').innerHTML = t.querySelector('svg').outerHTML; };
   $('#todrow').onclick = () => { $('#tod').click(); syncTodRow(); };
   $('#tourbtn').onclick = () => { shut(); tour(true); }; }
+
+/* ---------- v2 (Man): the ☰ menu — every place in one sheet, grouped, with the same counters as the map ---------- */
+{ const M = $('#allmenu'), B = $('#menubtn');
+  const GROUPS = [['งานหลัก', ['gym', 'ring', 'office', 'dorm', 'market', 'board']], ['ชีวิตในค่าย', ['yard', 'trophy', 'pets', 'fans', 'van', 'cafe', 'ghost', 'shrine']]];
+  const shut = () => { M.classList.remove('on'); B.setAttribute('aria-expanded', 'false'); B.focus({ preventScroll: true }); };
+  const fill = () => { const T = todo(), S = {}; SPOTS.forEach(r => S[r[0]] = r);
+    let h = GROUPS.map(([g, ks]) => `<h4>${g}</h4><div class="grid">${ks.filter(k => S[k]).map(k => `<button data-k="${k}">${S[k][7]}<small>${S[k][8]}</small>${T[k] ? `<i class="n">${T[k]}</i>` : ''}</button>`).join('')}</div>`).join('');
+    const girls = roster().filter(f => HER.has(f.id));
+    if (girls.length) h += `<h4>คุยกับสาว ๆ</h4><div class="grid">${girls.map(f => `<button data-her="${f.id}"><img src="../a/${f.id}_casual_face.webp" alt="" onerror="this.style.visibility='hidden'">${f.name}</button>`).join('')}</div>`;
+    h += `<h4>อื่น ๆ</h4><div class="grid"><button data-x="story">เนื้อเรื่อง<small>STORY</small></button><button data-x="phone">มือถือ<small>PHONE</small></button><button data-x="cal">ปฏิทิน<small>CALENDAR</small></button><button data-x="cards">การ์ด<small>CARDS</small></button><button data-x="mail">จดหมาย<small>MAIL</small></button><button data-x="settings">ตั้งค่า<small>SETTINGS</small></button></div>`;
+    M.querySelector('.body').innerHTML = h; };
+  B.onclick = e => { e.stopPropagation(); fill(); M.classList.add('on'); B.setAttribute('aria-expanded', 'true'); setTimeout(() => { const f = M.querySelector('.grid button'); if (f) f.focus({ preventScroll: true }); }, 50); };
+  M.querySelector('.x').onclick = shut; M.addEventListener('click', e => { if (e.target === M) shut(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && M.classList.contains('on')) shut(); });
+  M.querySelector('.body').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; M.classList.remove('on'); B.setAttribute('aria-expanded', 'false');
+    const cx = innerWidth / 2, cy = innerHeight / 2;
+    if (b.dataset.k) return open(b.dataset.k, cx, cy, false);
+    if (b.dataset.her) { HSEL = G.F[b.dataset.her]; return open('her', cx, cy, false); }
+    const x = b.dataset.x; if (x === 'story' && window.Story) return Story.openMap(); if (x === 'phone' && window.Phone) return Phone.open('chat'); open(x, cx, cy, false); }); }
 /* Kru's note: visible for a few seconds, then it steps aside */
 { const k = $('#kru'); const w = setInterval(() => { if (document.body.classList.contains('nogirl')) { clearInterval(w); setTimeout(() => k.classList.add('away'), 6000); } }, 500); }
 /* first-visit tour: four steps, once per device (replay from the ••• menu) */
@@ -651,7 +674,7 @@ function tour(force) { let seen = false; try { seen = !!localStorage.getItem('hu
   const show = () => { const [get, t, d] = steps[i]; const el = get(); if (!el) { i++; return i < steps.length ? show() : end(); }
     if (i === 1) el.scrollIntoView ? null : null;
     const r = el.getBoundingClientRect(), pad = 8, h = T.querySelector('.hole'), tip = T.querySelector('.tip');
-    Object.assign(h.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    sty(h, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
     tip.querySelector('b').textContent = t; tip.querySelector('span').textContent = d; T.querySelectorAll('.dots i').forEach((x, k) => x.classList.toggle('on', k === i));
     T.querySelector('.nx').textContent = i === steps.length - 1 ? 'เริ่มเลย' : 'ถัดไป';
     const below = r.bottom + 170 < innerHeight; tip.style.top = (below ? r.bottom + 16 : Math.max(90, r.top - 16 - tip.offsetHeight)) + 'px'; };
