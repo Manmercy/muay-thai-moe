@@ -262,10 +262,11 @@ function sprite(sheet, x, y, size, rows, opt = {}) {
 let KIDN = 0; const kidRng = (() => { let a = 4242; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
 function kidStrip() { if (typeof CHIBI === 'undefined') return null; const look = CHIBI.random(kidRng); const c = document.createElement('canvas'); c.width = 48; c.height = 32; const g = c.getContext('2d'); g.drawImage(CHIBI.canvasFor(look, { dy: 0 }), 0, 0); g.drawImage(CHIBI.canvasFor(look, { dy: 1 }), 24, 0); return c.toDataURL(); }
 function kid(x, y, opt = {}) { const src = kidStrip(); const w = opt.w || 22, h = w * 32 / 24; const d = document.createElement('i'); d.className = 'kidc ' + (opt.cls || ''); sty(d, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', backgroundImage: src ? `url(${src})` : 'none', backgroundSize: `${w * 2}px ${h}px`, animationDuration: (opt.fps ? 2 / opt.fps : .5) + 's', animationDelay: -(KIDN++ * .13) + 's' }); if (opt.flip) d.style.transform = 'scaleX(-1)'; (opt.layer || layers.people).appendChild(d); return d; }
-function kidWalker(x0, x1, y, dur, cls) { const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
+function kidWalker(x0, x1, y, dur, cls) { if (x1 < x0) [x0, x1] = [x1, x0]; const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
   const k = kid(0, 0, { layer: w, fps: 6 }); k.classList.add('turn'); k.style.setProperty('--turn', dur + 's'); k.style.animationDuration = `${2 / 6}s, ${dur}s`; k.style.animationDelay = '0s, ' + w.style.animationDelay; layers.people.appendChild(w); return w; }
 const ADULTS = ['staff_som', 'staff_wit', 'staff_noina', 'staff_tong', 'staff_yai', 'staff_paeng', 'staff_oi', 'staff_tui', 'staff_wilai', 'staff_nok'];
 function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, turning round at each end
+  if (x1 < x0) [x0, x1] = [x1, x0]; // v2.2: every sheet faces right, so the first leg always goes right (a leftward start walked backwards)
   const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
   const s = sprite(sheet, 0, 0, size, ['walk'], { layer: w, fps: 8 }); s.classList.add('turn'); s.style.animationDuration = `.5s, ${dur}s`; s.style.animationDelay = `0s, ${w.style.animationDelay}`; s.style.setProperty('--turn', dur + 's'); // v2 fix: one inline duration made the turn flip every .25s (flicker)
   layers.people.appendChild(w); return w;
@@ -276,7 +277,7 @@ const PROW = { walk: 0, idle: 1, happy: 2, sulk: 3, run: 4 };
 function petSpr(k, h, anim, layer) { const [fw, fh, cnt] = PSZ[k], w = Math.round(h * fw / fh), row = PROW[anim], n = cnt[row];
   const d = document.createElement('i'); d.className = 'petspr'; sty(d, { width: w + 'px', height: h + 'px', backgroundImage: `url(${A2}pet_${k}.webp)`, backgroundSize: `${w * 4}px ${h * 5}px`, backgroundPositionY: -row * h + 'px', '--pw': -(w * n) + 'px', animation: `pfr ${anim === 'run' ? .45 : anim === 'walk' ? .7 : 1.4}s steps(${n}) infinite` });
   (layer || layers.people).appendChild(d); return d; }
-function petWalk(k, x0, x1, y, h, dur, anim, cls) { const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
+function petWalk(k, x0, x1, y, h, dur, anim, cls) { if (x1 < x0) [x0, x1] = [x1, x0]; const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
   const s = petSpr(k, h, anim, w); s.classList.add('turn'); s.style.animation += `, turn ${dur}s steps(1) infinite`; s.style.animationDelay = `0s, ${w.style.animationDelay}`; layers.people.appendChild(w); return w; }
 function petStay(k, x, y, h, anim, cls, flip) { const s = petSpr(k, h, anim); s.classList.add(...(cls || '').split(' ').filter(Boolean)); sty(s, { position: 'absolute', left: x + 'px', top: y + 'px' }); if (flip) s.style.transform = 'scaleX(-1)'; return s; }
 function pet(file, x, y, w, cls) { const i = new Image(); i.src = A2 + file + '.webp'; i.className = 'pc petbob ' + (cls || ''); sty(i, { left: x + 'px', top: y + 'px', width: w + 'px' }); layers.people.appendChild(i); return i; }
@@ -362,6 +363,9 @@ function buildLife() {
       const hg = HANG[nh++ % HANG.length]; SPK[f.id].nite = sprite(sh, hg[0], hg[1], A - 4, ['idle', 'idle', 'win', 'idle'], { cls: 'nite', every: 2600, flip: nh % 2 === 0 }); herMark(f, hg[0], hg[1], A - 4, 'nite');
       const rs = RAINSPOT[nr++ % RAINSPOT.length]; SPK[f.id].rain = sprite(sh, rs[0], rs[1], A - 6, ['idle', 'idle', 'guard', 'idle'], { cls: 'rainonly', every: 2200, flip: nr % 2 === 0 }); herMark(f, rs[0], rs[1], A - 6, 'rainonly'); }
   });
+  // v2.2 (Man): somebody is always on the bags — kicking (knee row) and punching, not standing around
+  if (!used.bag) { sprite('npc3', 200, 642, A, ['knee', 'punch', 'knee', 'guard'], { every: 650, cls: 'fighter day', fps: 8 }); sprite('npc5', 140, 646, A, ['punch', 'knee', 'punch', 'knee'], { every: 700, flip: true, cls: 'fighter day', fps: 8 }); }
+  else if (used.bag === 1) sprite('npc5', 140, 646, A, ['knee', 'punch', 'knee', 'guard'], { every: 650, flip: true, cls: 'fighter day', fps: 8 });
   SPK.c = { day: sprite('coach_daeng', 236, 644, A, ['guard', 'punch', 'guard', 'idle'], { every: 1100, flip: true, cls: 'day norain' }), rain: sprite('coach_daeng', 186, 548, A - 6, ['idle'], { cls: 'rainonly', flip: true }) };
   // Nang Tani drifts out beside her shrine at night
   SPK.t = { nite: sprite('tani', 236, 1420, 50, ['idle'], { cls: 'nite ghost', fps: 4, layer: layers.lit }) };
@@ -374,15 +378,17 @@ function buildLife() {
   walker('staff_wit', 120, 300, 1300, A - 6, 22, 'day');
   walker('staff_noina', 60, 330, 1250, A - 8, 26, 'day');
   // the riverside boardwalk: people stroll along the bank in front of the cafe and the shrine
-  walker('staff_tong', 0, 360, 1548, A - 8, 28, 'day'); kidWalker(340, 20, 1520, 16, 'day kid'); walker('staff_yai', 20, 350, 1548, A - 8, 36, 'nite'); walker('staff_paeng', 300, 140, 1352, A - 8, 19, 'day');
+  walker('staff_tong', 0, 360, 1530, A - 8, 28, 'day'); kidWalker(20, 340, 1503, 16, 'day kid'); walker('staff_yai', 20, 350, 1530, A - 8, 36, 'nite'); walker('staff_paeng', 300, 140, 1352, A - 8, 19, 'day');
   kidWalker(40, 150, 780, 11, 'day kid'); kidWalker(230, 330, 918, 14, 'day kid'); kidWalker(60, 200, 1180, 12, 'day kid');
-  sprite('staff_oi', 20, 1236, A - 8, ['idle', 'guard', 'idle'], { every: 2600, cls: 'day' }); sprite('staff_tui', 300, 1290, A - 10, ['idle'], { cls: 'day' });
+  // v2.2 (Man): more schoolkids — they run the lanes and the yard
+  kidWalker(150, 240, 700, 10, 'day kid'); kidWalker(250, 340, 1000, 13, 'day kid'); kidWalker(90, 170, 1290, 9, 'day kid'); kidWalker(200, 300, 1400, 12, 'day kid'); kidWalker(120, 260, 860, 15, 'day kid'); kidWalker(30, 110, 1050, 10, 'day kid');
+  sprite('staff_oi', 20, 1236, A - 8, ['idle', 'guard', 'idle'], { every: 2600, cls: 'day' }); walker('staff_tui', 290, 350, 1344, A - 10, 14, 'day');
   // night: someone walks home with a torch, a couple sit on the pier, the noodle cart stays open
   walker('staff_wilai', 110, 300, 1180, A - 8, 30, 'nite'); walker('staff_nok', 300, 100, 1330, A - 8, 34, 'nite');
-  sprite('staff_chaloem', 150, 1494, A - 10, ['idle'], { cls: 'nite' }); sprite('staff_ying', 120, 1218, A - 8, ['idle'], { cls: 'nite', flip: true });
+  walker('staff_chaloem', 150, 240, 1530, A - 10, 18, 'nite'); walker('staff_ying', 110, 200, 1274, A - 8, 16, 'nite');
   sprite('staff_som', 96, 1220, A - 8, ['idle', 'walk', 'idle'], { every: 2400, cls: 'day' });
-  sprite('staff_wit', 262, 1214, A - 8, ['idle'], { cls: 'day', flip: true });
-  sprite('staff_noina', 190, 1494, A - 8, ['idle'], { cls: 'day' }); // someone on the pier by day
+  walker('staff_wit', 250, 320, 1270, A - 8, 15, 'day');
+  walker('staff_noina', 128, 176, 1552, A - 8, 12, 'day'); // someone pacing the pier by day
   SPK.d = { day: petWalk('dog', 60, 320, 1024, 28, 12, 'run', 'day'), nite: petStay('dog', 214, 1030, 24, 'sulk', 'nite') };
   petWalk('dog', 150, 260, 834, 26, 16, 'walk', 'day'); petWalk('cat', 40, 190, 898, 22, 20, 'walk', 'day'); petStay('cat', 96, 806, 20, 'sulk', 'nite');
   petWalk('rooster', 196, 270, 736, 24, 14, 'walk', 'day'); petStay('rooster', 250, 748, 22, 'idle', 'day', true); petWalk('rooster', 20, 120, 1256, 22, 18, 'walk', 'day');
@@ -594,7 +600,7 @@ document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click'
 
 /* ---------- HUD + girl of the day ---------- */
 function hud() {
-  $('#wk').textContent = G.week; $('#cash').textContent = baht(G.cash); $('#rep').textContent = G.rep || 0; $('#src').textContent = SRC; $('.who b').title = SRC;
+  $('#wk').textContent = G.week; $('#cash').textContent = baht(G.cash); $('#rep').textContent = Math.round((G.rep || 0) * 10) / 10; /* v2.2: the real save carries a long float */ $('#src').textContent = SRC; $('.who b').title = SRC;
   const T = todo(); const n = Object.keys(T).length;
   $('#kru-t').textContent = n ? (T.gym ? `ยังไม่ยืนยันโปรแกรมฝึก ${T.gym} คน` : T.dorm ? 'ยังไม่ได้เลือกกิจกรรมค่ายนะ' : 'ยังไม่มีไฟต์ในตาราง') : 'ทำครบแล้ว จบสัปดาห์ได้เลย';
   const mail = (G.mail || []).filter(m => !m.done).length; const mn = $('#mailn'); if (mn) mn.textContent = mail || '';
