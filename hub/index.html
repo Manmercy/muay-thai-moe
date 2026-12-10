@@ -473,6 +473,11 @@ body.flying #world *,body.phoneon #world *{animation-play-state:paused!important
 #allmenu .list button .n+small{margin-left:8px}
 #allmenu .list button img{width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#f3e8ef}
 @media (prefers-reduced-motion:reduce){#allmenu,#allmenu .sheet{transition:none}}
+
+/* v3 routines: actors are positioned by script (feet at left/top), the sheet sits above them */
+.actor{position:absolute;display:block;width:0;height:0}
+.actor .spr{left:calc(var(--fs) * -.5)!important;top:calc(var(--fs) * -1)!important}
+.krasue{position:absolute;filter:drop-shadow(0 0 10px rgba(255,90,140,.8)) drop-shadow(0 0 22px rgba(255,200,120,.5));pointer-events:none}
 </style>
 </head>
 <body>

@@ -265,12 +265,81 @@ function kid(x, y, opt = {}) { const src = kidStrip(); const w = opt.w || 22, h 
 function kidWalker(x0, x1, y, dur, cls) { if (x1 < x0) [x0, x1] = [x1, x0]; const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
   const k = kid(0, 0, { layer: w, fps: 6 }); k.classList.add('turn'); k.style.setProperty('--turn', dur + 's'); k.style.animationDuration = `${2 / 6}s, ${dur}s`; k.style.animationDelay = '0s, ' + w.style.animationDelay; layers.people.appendChild(w); return w; }
 const ADULTS = ['staff_som', 'staff_wit', 'staff_noina', 'staff_tong', 'staff_yai', 'staff_paeng', 'staff_oi', 'staff_tui', 'staff_wilai', 'staff_nok'];
-function walker(sheet, x0, x1, y, size, dur, cls) { // walks across and back, turning round at each end
-  if (x1 < x0) [x0, x1] = [x1, x0]; // v2.2: every sheet faces right, so the first leg always goes right (a leftward start walked backwards)
-  const w = document.createElement('i'); w.className = 'walker ' + (cls || ''); sty(w, { left: x0 + 'px', top: y + 'px', '--dx': (x1 - x0) + 'px', animationDuration: dur + 's', animationDelay: -Math.random() * dur + 's' });
-  const s = sprite(sheet, 0, 0, size, ['walk'], { layer: w, fps: 8 }); s.classList.add('turn'); s.style.animationDuration = `.5s, ${dur}s`; s.style.animationDelay = `0s, ${w.style.animationDelay}`; s.style.setProperty('--turn', dur + 's'); // v2 fix: one inline duration made the turn flip every .25s (flicker)
-  layers.people.appendChild(w); return w;
+/* ---------- v3 (Man): routines like the living camp in the main game ----------
+   Everyone wanders their own patch the way src/pixel.js wander() does — walk to a spot, stop, look around, walk on —
+   people who meet stop, turn to each other and chat; fighters rotate bag → ring → road → bench; at night a krasue
+   sometimes floats across the field and whoever sees it yelps. One requestAnimationFrame drives it all. */
+const ACTORS = []; window.HUB_ACTORS = ACTORS;
+function actor(sheet, size, zone, cls, extra = {}) {
+  const w = document.createElement('i'); w.className = 'actor ' + (cls || '');
+  const s = sprite(sheet, 0, 0, size, ['idle'], { layer: w, fps: 8 });
+  const a = Object.assign({ el: w, spr: s, size, zone, x: zone.x0 + Math.random() * (zone.x1 - zone.x0), y: zone.y0 + Math.random() * (zone.y1 - zone.y0), tx: 0, ty: 0, mode: 'pause', until: performance.now() + Math.random() * 3000, face: Math.random() < .5 ? 1 : -1, row: 'idle', speed: 20 + Math.random() * 10, talkT: 0 }, extra);
+  layers.people.appendChild(w); ACTORS.push(a); placeA(a); return w;
 }
+function rowA(a, r) { if (a.row === r) return; a.row = r; a.spr.style.backgroundPositionY = -ROW[r] * a.size + 'px'; }
+function placeA(a) { a.el.style.left = a.x.toFixed(1) + 'px'; a.el.style.top = a.y.toFixed(1) + 'px'; a.el.style.zIndex = Math.round(a.y); a.spr.style.transform = a.face < 0 ? 'scaleX(-1)' : '';
+  if (a.mark) { a.mark.style.left = (a.x - a.size / 2 - 4) + 'px'; a.mark.style.top = (a.y - a.size - 14) + 'px'; } }
+function walker(sheet, x0, x1, y, size, dur, cls) { if (x1 < x0) [x0, x1] = [x1, x0]; return actor(sheet, size, { x0, x1, y0: y - 5, y1: y + 5 }, cls); }
+function goA(a, x, y) { a.tx = x; a.ty = y; a.mode = 'walk'; rowA(a, 'walk'); a.face = x >= a.x ? 1 : -1; }
+function pauseA(a, ms, row) { a.mode = 'pause'; a.until = performance.now() + ms; rowA(a, row || (Math.random() < .25 ? 'guard' : 'idle')); }
+// fighters: a little training day — stations in world feet coordinates
+let STN = null;
+function stations() { if (STN) return STN; const rb = P.ringBox, fy = rb.y + rb.h * rb.floor;
+  STN = { bag: [{ x: 232, y: 706, face: -1, rows: ['knee', 'punch'] }, { x: 172, y: 710, face: 1, rows: ['punch', 'knee'] }],
+    ring: [{ x: rb.x + rb.w * .38, y: fy, face: 1, rows: ['guard', 'punch', 'guard', 'knee'], ring: 1 }, { x: rb.x + rb.w * .62, y: fy, face: -1, rows: ['guard', 'knee', 'guard', 'punch'], ring: 1 }],
+    road: [{ x: 60, y: 880, run: [60, 320] }], bench: [{ x: 268, y: 854, face: -1, rows: ['idle'] }, { x: 302, y: 856, face: -1, rows: ['idle', 'win', 'idle'] }] };
+  STN.all = Object.entries(STN).flatMap(([k, L]) => L.map(v => (v.kind = k, v))); return STN; }
+const PLAN = ['bag', 'ring', 'road', 'bench', 'bag', 'ring'];
+function fighterActor(sheet, size, first, cls, her) { const S = stations(); const a = { fighter: 1, plan: (PLAN.indexOf(first) + 6) % 6, at: null };
+  actor(sheet, size, { x0: 40, x1: 340, y0: 700, y1: 900 }, cls, a); const A0 = ACTORS[ACTORS.length - 1]; nextJob(A0); A0.x = A0.tx; A0.y = A0.ty; placeA(A0); return A0; }
+function freeStn(kind) { const L = stations()[kind]; return L.find(st => !ACTORS.some(o => o.at === st || o.going === st)); }
+function nextJob(a) { for (let i = 0; i < 6; i++) { const kind = PLAN[(a.plan + i) % 6]; const st = kind === 'road' ? stations().road[0] : freeStn(kind); if (st) { a.plan = (a.plan + i + 1) % 6; a.going = st; a.at = null; goA(a, st.run ? st.run[0] : st.x, st.y); return; } } pauseA(a, 3000); }
+function stepA(a, now, dt) {
+  if (a.mode === 'talk') { if (now > a.until) { a.mode = 'pause'; a.until = now + 800; } return; }
+  if (a.mode === 'walk') { const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), v = (a.run ? 46 : a.speed) * dt;
+    if (d <= v) { a.x = a.tx; a.y = a.ty;
+      if (a.fighter) { const st = a.going; if (st && st.run && !a.run) { a.run = 2 + Math.floor(Math.random() * 2); a.at = st; a.going = null; goA(a, st.run[1], st.y); return; }
+        if (a.run) { a.run--; if (a.run > 0) { goA(a, a.x < 190 ? st_run()[1] : st_run()[0], a.y); return; } a.at = null; a.mode = 'next'; a.until = now + 600; rowA(a, 'idle'); return; }
+        if (st) { a.at = st; a.going = null; a.mode = 'work'; a.face = st.face || a.face; a.until = now + 9000 + Math.random() * 7000; a.ri = 0; a.rowAt = 0; return; } }
+      pauseA(a, 1500 + Math.random() * 4500); }
+    else { a.x += dx / d * v; a.y += dy / d * v; a.face = dx >= 0 ? 1 : -1; }
+    return; }
+  if (a.mode === 'work') { const st = a.at; if (now > a.rowAt) { rowA(a, st.rows[a.ri++ % st.rows.length]); a.rowAt = now + (st.ring ? 1300 : 650); }
+    if (now > a.until) { a.mode = 'next'; a.until = now + 400; rowA(a, 'idle'); } return; }
+  if (a.mode === 'next') { if (now > a.until) nextJob(a); return; }
+  if (a.mode === 'pause' && now > a.until) { if (a.fighter) { a.mode = 'next'; return; }
+    if (Math.random() < .2) { a.face = -a.face; pauseA(a, 900 + Math.random() * 1400, 'idle'); return; }
+    const z = a.zone; goA(a, z.x0 + Math.random() * (z.x1 - z.x0), z.y0 + Math.random() * (z.y1 - z.y0)); }
+}
+const st_run = () => stations().road[0].run;
+// meeting and chatting: two people close together stop, turn to each other and trade a couple of lines
+const MEET = {
+  day: [['วันนี้ร้อนจัง', 'ไปกินน้ำแข็งใสกันไหม'], ['เห็นมะลิเตะกระสอบเมื่อเช้าไหม', 'กระสอบแทบขาด!'], ['ไฟต์ศุกร์นี้ใครขึ้นนะ', 'ได้ข่าวว่ากะทิ'], ['ขนมครกร้านป้าเปิดยัง', 'ยัง ป้าไปตลาด'],
+    ['ครูแดงดุอีกแล้ว', 'ก็ใครให้มาสายล่ะ'], ['ช่วยยกกระสอบหน่อย', 'อีกแล้วเหรอ'], ['เด็ก ๆ ซ้อมกันเสียงดังจัง', 'ค่ายคึกคักดีออก'], ['ลอตเตอรี่งวดนี้ซื้อเลขอะไร', 'เลขทะเบียนรถค่าย!'], ['ฝนจะตกไหมเนี่ย', 'เมฆดำมาแล้ว']],
+  nite: [['ได้ยินเสียงคิก ๆ ไหม…', 'อย่าพูดเลย ขนลุก'], ['เมื่อคืนเห็นแสงลอยข้ามทุ่ง', 'กระสือแน่ ๆ!'], ['ไปไหว้ศาลก่อนนอนนะ', 'ไหว้แล้ว ฝากนางตานีด้วย'], ['ลอยกระทงปีนี้ไปด้วยกันไหม', 'ไปสิ'],
+    ['ก๋วยเตี๋ยวเรือยังเปิดไหม', 'ถึงห้าทุ่มจ้ะ'], ['ดาวเยอะจัง', 'พรุ่งนี้แดดแรงแน่'], ['ใครเปิดไฟห้องซ้อมทิ้งไว้', 'ผีมั้ง…']],
+  rain: [['ฝนตกอีกแล้ว', 'ซ้อมใต้หลังคาแทน'], ['ผ้าที่ตากไว้!', 'เก็บให้แล้ว']] };
+function meetTick() { const now = performance.now(); const night = document.body.classList.contains('t-night'), rain = document.body.classList.contains('rain');
+  const vis = ACTORS.filter(a => !a.fighter && a.mode !== 'talk' && now - a.talkT > 20000 && a.el.offsetParent && onScreen(a.spr));
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) { const A = vis[i], B = vis[j]; if (Math.abs(A.x - B.x) < 120 && Math.abs(A.y - B.y) < 40) {
+    const pool = MEET[rain && !night ? 'rain' : night ? 'nite' : 'day'], L = pool[Math.floor(Math.random() * pool.length)];
+    const [l, r] = A.x < B.x ? [A, B] : [B, A]; [l, r].forEach(o => { o.mode = 'talk'; o.until = now + 5200; o.talkT = now; rowA(o, 'idle'); }); l.face = 1; r.face = -1;
+    if (Math.abs(r.x - l.x) < 34) { l.x -= 12; r.x += 12; } placeA(l); placeA(r);
+    say(l.spr, L[0]); setTimeout(() => say(r.spr, L[1]), 2300); return; } } }
+// night: a krasue drifts across the field now and then; whoever is close yelps
+function krasue() { const k = document.createElement('i'); k.className = 'spr nite ghost krasue'; const sz = 46;
+  sty(k, { width: sz + 'px', height: sz + 'px', backgroundImage: `url(${A2}krasue_sheet.webp)`, backgroundSize: `${sz * 4}px ${sz * 6}px`, '--fs': sz + 'px', backgroundPositionY: -ROW.walk * sz + 'px', animationDuration: '.7s' });
+  layers.lit.appendChild(k); const y0 = 760 + Math.random() * 420, t0 = performance.now(), dir = Math.random() < .5 ? 1 : -1, D = 14000; let yelled = false;
+  const f = now => { const p = (now - t0) / D; if (p >= 1) { k.remove(); return; } const x = dir > 0 ? -50 + p * 480 : 430 - p * 480; const y = y0 + Math.sin(p * 18) * 10;
+    k.style.left = x + 'px'; k.style.top = y + 'px'; k.style.transform = dir < 0 ? 'scaleX(-1)' : ''; k.style.opacity = Math.min(1, p * 6, (1 - p) * 6) * .95;
+    if (!yelled && p > .35) { const near = ACTORS.find(a => a.el.offsetParent && Math.abs(a.x - x) < 140 && Math.abs(a.y - y) < 160); if (near) { yelled = true; say(near.spr, ['กระสือ!!', 'ว้ายยย! ไฟลอยได้!', 'อย่ามองตามันนะ!'][Math.floor(Math.random() * 3)]); } }
+    requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function runLife() { if (REDUCED) return; let last = performance.now();
+  const loop = now => { const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (!document.hidden && !document.body.classList.contains('flying')) ACTORS.forEach(a => { if (a.el.offsetParent || a.fighter) { stepA(a, now, dt); placeA(a); } });
+    requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  setInterval(() => { if (!document.hidden) meetTick(); }, 2500);
+  setInterval(() => { if (!document.hidden && document.body.classList.contains('t-night') && Math.random() < .5) krasue(); }, 22000); }
 // pets use the game's own sheets (4 cols × 5 rows: walk · idle · happy · sulk · run)
 const PSZ = { cat: [86, 74, [4, 2, 2, 2, 4]], dog: [97, 74, [4, 2, 2, 2, 4]], turtle: [99, 74, [4, 2, 2, 2, 4]], rooster: [84, 74, [4, 2, 3, 2, 4]], otter: [87, 74, [4, 2, 2, 2, 4]], mudlek: [84, 74, [4, 2, 2, 2, 4]] };
 const PROW = { walk: 0, idle: 1, happy: 2, sulk: 3, run: 4 };
@@ -323,7 +392,7 @@ const WHO = { k: 'kati', m: 'mali', r: 'rin', f: 'fah', p: 'ploy' };
 function spEl(k) { const o = SPK[WHO[k] || k]; if (!o) return null; for (const v of ['rain', 'nite', 'day']) { const e = o[v]; if (e && e.offsetParent) return e; } return null; }
 function onScreen(e) { const r = e.getBoundingClientRect(); return r.bottom > 90 && r.top < innerHeight - 120 && r.right > 0 && r.left < innerWidth; }
 function say(e, text) { const b = document.createElement('i'); b.className = 'say'; b.textContent = text;
-  const host = e.parentElement && e.parentElement.classList.contains('walker') ? e.parentElement : null;
+  const host = e.parentElement && (e.parentElement.classList.contains('walker') || e.parentElement.classList.contains('actor')) ? e.parentElement : null;
   if (host) sty(b, { left: (parseFloat(e.style.width) / 2) + 'px', top: '-10px' }); else sty(b, { left: (parseFloat(e.style.left) + parseFloat(e.style.width || 30) / 2) + 'px', top: (parseFloat(e.style.top) - 2) + 'px' });
   (host || layers.fx).appendChild(b); setTimeout(() => b.classList.add('out'), 2500); setTimeout(() => b.remove(), 2900); }
 const SOLO_N = [[['k', 'ง่วงแล้ววว แต่อยากซ้อมอีกยก']], [['m', 'มะลิหิวอีกแล้ว~']], [['r', 'ดาวคืนนี้ 61 ดวงค่ะ']], [['p', 'ปิดไฟห้องซ้อมหรือยังนะ']], [['f', 'ฟ้าไม่ได้กลัวผีนะ!']],
@@ -354,23 +423,19 @@ function buildLife() {
     const her = HER.has(f.id), sh = her ? f.id : 'npc' + (1 + i % 14);
     let act = f.injury ? 'bench' : PRE[(f.plan || {}).preset] || 'ring'; if (act === 'cycle') act = ['bag', 'ring', 'run'][i % 3]; if (her && act === 'run') act = 'bag';
     const k = used[act] = (used[act] || 0); used[act]++; const list = act === 'ring' ? [[0, 0]] : (spots[act] || spots.bag), sp = [...list[k % list.length]];
-    if (act === 'run') walker(sh, sp[0], sp[2], sp[1], A, 15 + i * 2, 'fighter day');
-    else if (act === 'bag') sprite(sh, sp[0], sp[1], A, ['punch', 'knee', 'punch', 'guard'], { flip: !k, cls: 'fighter day', fps: 7 });
-    else if (act === 'bench') sprite(sh, sp[0], sp[1], A - 6, ['idle'], { cls: 'fighter day' });
-    else { const rb = P.ringBox, sz = 54, fy = rb.y + rb.h * rb.floor - sz, fx = rb.x + rb.w * (k % 2 ? .62 : .38) - sz / 2 + (k > 1 ? 8 : 0); const e = sprite(sh, fx, fy + (k > 1 ? 6 : 0), sz, ['guard', 'knee', 'punch', 'guard'], { cls: 'fighter day inring', every: 1500, flip: k % 2 === 1 }); e.dataset.z = Math.round(rb.y + rb.h * rb.floor + 1); sp[0] = fx; sp[1] = fy; if (RINGROPES !== false) RINGBUSY = true; }
-    SPK[f.id] = SPK[f.id] || {}; { const last = layers.people.lastElementChild; SPK[f.id].day = last; }
-    if (her) { if (act !== 'run') herMark(f, sp[0], sp[1], A, 'day');
+    // v3: a training day, not a frozen pose — they start at their programme's station and rotate bag → ring → road → bench
+    const fa = fighterActor(sh, A, act === 'run' ? 'road' : act, 'fighter day', her); if (act === 'ring' && RINGROPES !== false) RINGBUSY = true;
+    SPK[f.id] = SPK[f.id] || {}; SPK[f.id].day = fa.spr;
+    if (her) { herMark(f, fa.x - A / 2, fa.y - A, A, 'day'); fa.mark = layers.tags.lastElementChild; }
+    if (her) {
       const hg = HANG[nh++ % HANG.length]; SPK[f.id].nite = sprite(sh, hg[0], hg[1], A - 4, ['idle', 'idle', 'win', 'idle'], { cls: 'nite', every: 2600, flip: nh % 2 === 0 }); herMark(f, hg[0], hg[1], A - 4, 'nite');
       const rs = RAINSPOT[nr++ % RAINSPOT.length]; SPK[f.id].rain = sprite(sh, rs[0], rs[1], A - 6, ['idle', 'idle', 'guard', 'idle'], { cls: 'rainonly', every: 2200, flip: nr % 2 === 0 }); herMark(f, rs[0], rs[1], A - 6, 'rainonly'); }
   });
-  // v2.2 (Man): somebody is always on the bags — kicking (knee row) and punching, not standing around
-  if (!used.bag) { sprite('npc3', 200, 642, A, ['knee', 'punch', 'knee', 'guard'], { every: 650, cls: 'fighter day', fps: 8 }); sprite('npc5', 140, 646, A, ['punch', 'knee', 'punch', 'knee'], { every: 700, flip: true, cls: 'fighter day', fps: 8 }); }
-  else if (used.bag === 1) sprite('npc5', 140, 646, A, ['knee', 'punch', 'knee', 'guard'], { every: 650, flip: true, cls: 'fighter day', fps: 8 });
+  // v3: two camp boys train all day too, so the bags and the ring are never empty
+  fighterActor('npc3', A, used.bag ? 'ring' : 'bag', 'fighter day'); fighterActor('npc5', A, 'bag', 'fighter day');
   SPK.c = { day: sprite('coach_daeng', 236, 644, A, ['guard', 'punch', 'guard', 'idle'], { every: 1100, flip: true, cls: 'day norain' }), rain: sprite('coach_daeng', 186, 548, A - 6, ['idle'], { cls: 'rainonly', flip: true }) };
   // Nang Tani drifts out beside her shrine at night
   SPK.t = { nite: sprite('tani', 236, 1420, 50, ['idle'], { cls: 'nite ghost', fps: 4, layer: layers.lit }) };
-  // a sparring partner when only one fighter is on the stage
-  if (layers.people.querySelectorAll('.inring').length === 1) { const rb = P.ringBox, sz = 54, e = sprite('npc7', rb.x + rb.w * .62 - sz / 2, rb.y + rb.h * rb.floor - sz, sz, ['guard', 'punch', 'guard', 'knee'], { cls: 'day inring norain', every: 1300, flip: true }); e.dataset.z = Math.round(rb.y + rb.h * rb.floor + 1); }
   const stu = Math.min(4, Math.max(2, Math.round((G.stu || 4) * .4)));
   for (let i = 0; i < stu; i++) { const col = i % 4, row = Math.floor(i / 4); kid(150 + col * 24, 704, { cls: 'day drill norain punchkid', fps: 3, w: 22 }); if (!SPK.s) SPK.s = { day: layers.people.lastElementChild }; }
   (G.staff || []).slice(0, 2).forEach((st, i) => { const id = typeof st === 'string' ? st : (st && (st.id || st.k)); if (id) sprite('staff_' + id, 110 + i * 30, 780, A - 6, ['idle', 'guard', 'idle'], { every: 3000, cls: 'staff' }); });
@@ -633,7 +698,7 @@ applyTime(); setInterval(applyTime, 60000);
 /* ---------- go ---------- */
 fit(); drawStars();
 readSave().then(() => {
-  window.HUB_G = G; window.HUB_AVATAR = 'art/player_face.webp'; { const av = $('.ava img'); if (av) av.src = 'art/player_face.webp'; const ava = $('.ava'); if (ava) { ava.style.cursor = 'pointer'; ava.onclick = () => window.Phone && Phone.open('me'); } } buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); applyDecor(decorNow()); if (RINGROPES && RINGBUSY) RINGROPES.classList.add('busy'); talkLoop(); hud(); applyTime();
+  window.HUB_G = G; window.HUB_AVATAR = 'art/player_face.webp'; { const av = $('.ava img'); if (av) av.src = 'art/player_face.webp'; const ava = $('.ava'); if (ava) { ava.style.cursor = 'pointer'; ava.onclick = () => window.Phone && Phone.open('me'); } } buildScene(); buildSpots(); buildPlots(); buildLife(); depthSort(); applyDecor(decorNow()); if (RINGROPES && RINGBUSY) RINGROPES.classList.add('busy'); talkLoop(); runLife(); hud(); applyTime();
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => { buildWindows(); composeCamp(); drawRefl(0); });
   const q = new URLSearchParams(location.search); const s0 = q.has('y') ? +q.get('y') : 240; // open on the camp: gym and ring in view, the temple is a scroll up
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
