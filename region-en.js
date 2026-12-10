@@ -2286,7 +2286,7 @@ const RG_WARM=[
  {id:"rin_dad",g:["rin"],ok:G=>rgC(G)>=1,bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:"Rin stares at her phone for a long time. It's a message from her father."},
   {n:"rin",f:"surprised",l:"casual",t:"Dad sent me the news about the regional cup... Dad follows boxing? I never knew."},
-  {n:"rin",f:"sad",l:"casual",t:"At the end it says, \"I understand now why you didn't do the PhD.\" ...Manager, what should I reply?",choice:[
+  {n:"rin",f:"sad",l:"casual",t:"At the end of the message it says, \"I understand now why you didn't come back to the company.\" …Manager, what should I reply?",choice:[
    {t:"\"Just say thank you, and invite him to a fight\"",fx:G2=>add(G2,"rin","bond",3),then:[{n:"nar",t:"Rin types, deletes and types again three times before pressing send."},{n:"rin",f:"happy",l:"casual",t:"Sent... Dad's read it. He's typing."}]},
    {t:"\"No need to answer yet. Keep the feeling for a while.\"",fx:G2=>add(G2,"rin","bond",2),then:[{n:"rin",f:"happy",l:"casual",t:"Yes. I'll keep it for now... read it another ten times or so."}]}]}]},
  {id:"ploy_knee",g:["ploy"],bg:"hotel_room",s:(G,D)=>[
