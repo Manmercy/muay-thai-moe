@@ -333,3 +333,10 @@ EVENTS.push(
   {inject:G=>G.flags&&G.flags.ybSecondCold?[xN("Baiyok speaks quietly while rinsing her brush."),xB("pout","At the fair you said second's not bad. I was angry for three days."),xB("happy","Today I know what you really meant. …But next time, you can just say I'm good.")]:[]},
   xN("(For the first time, Baiyok paints the water into the middle of the picture.)"),
   {inject:G=>ybBond(G,3)}]});
+/* v1.91.446: a second way back if the knot went wrong */
+EVENTS.push(
+ {id:"ybk_second2",look:"casual",bg:"gymdusk",pri:2,when:G=>ybOK(G)&&!!(G.flags&&G.flags.ybSecondCold)&&!!G.seen.ybk_second&&ybGap(G)&&gameWeek(G)-((G.seenAbs||{}).ybk_second||0)>=4,steps:[
+  {fx:ybMark},
+  {n:"nar",t:"Baiyok wins again with an elbow of her own invention. The crowd still shouts Ploy's name."},
+  xB("pout","At the fair you said second's not bad. …What about today?"),
+  {n:"nar",t:"Baiyok waits for your answer.",choice:[{t:"\"I was wrong. You've been really, really good all along, Baiyok.\"",fx:G=>{(G.flags=G.flags||{}).ybSecondCold=0;G.flags.ybSeen=1;add(G,"prod_B","bond",4);},then:[xB("flustered","…I've waited my whole life for that. And another month from you.")]},{t:"\"That elbow wasn't like anyone's. It was all yours.\"",fx:G=>{(G.flags=G.flags||{}).ybSecondCold=0;G.flags.ybSeen=1;add(G,"prod_B","bond",4);},then:[xB("happy","…Someone saw. I'm writing it in the notebook: 'Baiyok's elbow.'")]}]}]});

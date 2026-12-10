@@ -333,3 +333,10 @@ EVENTS.push(
   {inject:G=>G.flags&&G.flags.ybSecondCold?[xN("ใบหยกพูดขึ้นเบา ๆ ระหว่างล้างพู่กัน"),xB("pout","คืนงานวัดคุณบอกว่าที่สองก็ไม่เลว ฉันโกรธอยู่สามวัน"),xB("happy","วันนี้ฉันรู้แล้วว่าคุณหมายถึงอะไรจริง ๆ …แต่ครั้งหน้า พูดว่าฉันเก่งเลยก็ได้")]:[]},
   xN("(ใบหยกวาดน้ำเปล่าไว้ตรงกลางภาพเป็นครั้งแรก)"),
   {inject:G=>ybBond(G,3)}]});
+/* v1.91.446: a second way back if the knot went wrong */
+EVENTS.push(
+ {id:"ybk_second2",look:"casual",bg:"gymdusk",pri:2,when:G=>ybOK(G)&&!!(G.flags&&G.flags.ybSecondCold)&&!!G.seen.ybk_second&&ybGap(G)&&gameWeek(G)-((G.seenAbs||{}).ybk_second||0)>=4,steps:[
+  {fx:ybMark},
+  {n:"nar",t:"ใบหยกชนะอีกไฟต์ด้วยศอกที่เธอคิดเอง คนดูยังตะโกนชื่อพลอยเหมือนเดิม"},
+  xB("pout","คืนงานวัดคุณบอกว่าที่สองก็ไม่เลว …วันนี้ล่ะ"),
+  {n:"nar",t:"ใบหยกรอคำตอบ",choice:[{t:"\"ฉันพูดผิด ที่ผ่านมาเธอเก่งมาก ๆ เลยนะ ใบหยก\"",fx:G=>{(G.flags=G.flags||{}).ybSecondCold=0;G.flags.ybSeen=1;add(G,"prod_B","bond",4);},then:[xB("flustered","…ฉันรอประโยคนี้มาทั้งชีวิต แล้วก็รอจากคุณอีกหนึ่งเดือน")]},{t:"\"ศอกเมื่อกี้ไม่เหมือนใครเลย เป็นของเธอคนเดียว\"",fx:G=>{(G.flags=G.flags||{}).ybSecondCold=0;G.flags.ybSeen=1;add(G,"prod_B","bond",4);},then:[xB("happy","…มีคนเห็นด้วย ฉันจะเขียนลงสมุด 'ศอกของใบหยก'")]}]}]});

@@ -6357,7 +6357,7 @@ EVENTS.push(
   {n:"mali",f:"angry",l:"casual",t:"You've had five already, Fah. I counted. Put it down. Now."},
   {n:"nar",t:"Fah actually puts it down. The whole table goes quiet for half a second."},
   {n:"fah",f:"surprised",l:"casual",t:"…Mali's being fierce!?"},
-  {n:"mali",f:"happy",l:"casual",t:"Fierce~ And not sorry about it either."},
+  {n:"mali",f:"happy",l:"casual",t:"Fierce~ And not sorry, either."},
   {n:"nar",t:"Mali takes a big bite of the sausage and raises an eyebrow at you."}]},
  {id:"mali_grown",look:"casual",bg:"camp",when:G=>inCamp(G,"mali")&&!!G.seen.mali_split&&kcLate(G,20),steps:[{inject:G=>MALI_GROWN(G,{})}]},
 
@@ -6564,6 +6564,42 @@ EVENTS.push(
     {n:"mali",f:"happy",l:"casual",t:"I'll make khanom jeen with kaeng tai pla for her~ Can Grandma handle spicy food?"},
     {n:"fah",f:"happy",l:"casual",t:"Grandma eats spicier than I do!"}]}]}]}
 );
+
+/* v1.91.446 (Man: "more ways back, please, sometimes I pick wrong and it's sad"): every bad choice in a knot scene now gets a second
+   chance at camp a few weeks later, on top of the fix in her growth scene. Both choices here mend it. */
+EVENTS.push(
+ {id:"kati_nun2",look:"casual",bg:"market",pri:2,when:G=>inCamp(G,"kati")&&!!(G.flags&&G.flags.nunCold)&&pairAfter(G,"kati_nun_cart",5),steps:[
+  {n:"nar",t:"Sunday morning. Kati walks through the market three times, and each time stops exactly ten steps from Nun's coffee cart."},
+  {n:"kati",f:"sad",l:"casual",t:"Nun still won't call me Ti. Just 'Kati', in full, like I'm a stranger."},
+  {n:"nar",t:"Kati turns to you.",choice:[{t:"\"Let's go together. Buy her first cup of the day.\"",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",t:"Kati orders in a shaky voice: 'One iced latte… and one sorry.' Nun is quiet a moment, then writes a name on the cup in marker."},{n:"kati",f:"happy",l:"casual",t:"…She wrote 'Ti', Manager. She wrote Ti!"}]},{t:"\"Make her a cheer sign, like the ones she makes for you.\"",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",t:"Kati paints the sign herself and misspells one word, on purpose or not. Nun laughs so hard she has to put the cup down."},{n:"kati",f:"happy",l:"casual",t:"Nun said, 'Spelling that bad, it's definitely Ti.'"}]}]}]},
+ {id:"mali_rin2",look:"casual",bg:"kitchen",pri:2,when:G=>inCamp(G,"mali")&&inCamp(G,"rin")&&!!(G.flags&&G.flags.maliRinCold)&&pairAfter(G,"mali_split",5),steps:[
+  {n:"nar",t:"Late at night Mali is frying khanom khrok alone in the kitchen. Two trays, one without spring onion, the way Rin likes it."},
+  {n:"mali",f:"sad",l:"casual",t:"Rin and I haven't really talked since the moo kata thing. …I don't know how to start."},
+  {n:"nar",t:"Mali looks at the tray without spring onion.",choice:[{t:"\"Want to take it over together?\"",fx:G=>{(G.flags=G.flags||{}).maliRinCold=0;add(G,"mali","bond",2);add(G,"rin","bond",2);},then:[{n:"rin",f:"surprised",l:"casual",t:"…No spring onion. You remembered?"},{n:"mali",f:"happy",l:"casual",t:"I did~ And sorry I was stingy. I should've just said it was for my sister's school fees."}]},{t:"\"You could leave a note on the tray.\"",fx:G=>{(G.flags=G.flags||{}).maliRinCold=0;add(G,"mali","bond",2);add(G,"rin","bond",1);},then:[{n:"nar",t:"In the morning Mali's note is gone. A new sheet is stuck there instead: a cost-split table, with Mali's column marked 'free'."},{n:"mali",f:"happy",l:"casual",t:"Rin apologised in a spreadsheet~"}]}]}]},
+ {id:"mali_fierce3",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"mali")&&!!(G.flags&&G.flags.maliFierceCold)&&pairAfter(G,"mali_fierce",4),steps:[
+  {n:"nar",t:"Fah grabs the last sausage stick right in front of her, and Mali snaps before she can think: 'Fah. Put it down.'"},
+  {n:"mali",f:"flustered",l:"casual",t:"…S-sorry. I didn't mean it. I'm not normally like this."},
+  {n:"nar",t:"Mali looks down, waiting for you to say what you said that day.",choice:[{t:"\"Don't apologise. I got it wrong that day. Fierce is you too.\"",fx:G=>{(G.flags=G.flags||{}).maliFierceCold=0;G.flags.maliWhole=1;add(G,"mali","bond",3);},then:[{n:"mali",f:"surprised",l:"casual",t:"…You remembered?"},{n:"fah",f:"pout",l:"casual",t:"Fah put it down! She really is fierce!"},{n:"mali",f:"happy",l:"casual",t:"Fierce~ And not sorry, either."}]},{t:"Take the sausage from Fah and hand it to Mali",fx:G=>{(G.flags=G.flags||{}).maliFierceCold=0;G.flags.maliWhole=1;add(G,"mali","bond",3);},then:[{n:"mali",f:"flustered",l:"casual",t:"…You took my side when I was being fierce."},{n:"mali",f:"happy",l:"casual",t:"Then I'll be fierce for you more often~"}]}]}]},
+ {id:"rin_scar2",look:"casual",bg:"night",pri:2,when:G=>inCamp(G,"rin")&&!!(G.flags&&G.flags.rinScarCold)&&pairAfter(G,"rin_scar",4),steps:[
+  {n:"nar",t:"2 a.m. The analysis room light is still on. Rin is rewatching the clip of her knockout at nineteen. The black notebook lies open at a blank page."},
+  {n:"rin",f:"sad",l:"casual",t:"That day you told me to forget. I tried. …I can't."},
+  {n:"nar",t:"Rin doesn't turn round.",choice:[{t:"\"I was wrong. You were never weak. They were the bad ones. And getting back up made you strong squared.\"",fx:G=>{(G.flags=G.flags||{}).rinScarCold=0;G.flags.rinStrong=1;add(G,"rin","bond",3);},then:[{n:"nar",t:"Rin picks up a pen and writes on the first page of the black notebook: 'Strong². No need to prove it again.' Then she closes the clip."},{n:"rin",f:"flustered",l:"casual",t:"…I didn't calculate that. But I believe it."}]},{t:"Turn the screen off and sit beside her in silence until morning",fx:G=>{(G.flags=G.flags||{}).rinScarCold=0;G.flags.rinStrong=1;add(G,"rin","bond",3);},then:[{n:"nar",t:"At dawn Rin says one word, 'Thanks,' and writes in the notebook: 'Strong². Someone sat with me all night.'"}]}]}]},
+ {id:"rin_kid2",look:"casual",bg:"market",pri:2,when:G=>inCamp(G,"rin")&&!!(G.flags&&G.flags.rinKidGone)&&pairAfter(G,"rin_kidgame",4),steps:[
+  {n:"nar",t:"Rin spots the girl at the market, playing checkers with her grandmother on a crate."},
+  {n:"rin",f:"sad",l:"casual",t:"She hasn't come to Saturday class since. Because of me."},
+  {n:"nar",t:"Rin hesitates.",choice:[{t:"\"Ask for a game, and let her teach you this time.\"",fx:G=>{(G.flags=G.flags||{}).rinKidGone=0;add(G,"rin","bond",2);},then:[{n:"nar",t:"The girl shows Rin a capture her grandma taught her. Rin loses the whole game without even trying to."},{n:"rin",f:"happy",l:"casual",t:"She's coming Saturday. To keep teaching me."}]},{t:"\"Just apologise to her, plainly.\"",fx:G=>{(G.flags=G.flags||{}).rinKidGone=0;add(G,"rin","bond",2);},then:[{n:"rin",f:"flustered",l:"casual",t:"I played too seriously. I'm sorry. Want to play again on Saturday?"},{n:"nar",t:"The girl nods and hands Rin one checker piece to keep as a deposit."}]}]}]},
+ {id:"fah_jo2",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah")&&!!(G.flags&&G.flags.fahJoCold)&&pairAfter(G,"fah_jo",5),steps:[
+  {n:"nar",t:"Fah sits outside camp drawing tigers. Finishes one, tears it up, draws another, tears that too. The pile is nearly knee-high."},
+  {n:"fah",f:"pout",l:"casual",t:"Fah wants to take one to Pi Jo, but Fah yelled at him. …Not scared, okay!"},
+  {n:"nar",t:"Fah grips the best drawing tight.",choice:[{t:"\"Let's go together. I'll stand next to you.\"",fx:G=>{(G.flags=G.flags||{}).fahJoCold=0;add(G,"fah","bond",2);},then:[{n:"nar",t:"Pi Jo studies the drawing a long while, then tapes it to the empty spot on the shop wall. 'This space has been waiting for you.'"},{n:"fah",f:"flustered",l:"casual",t:"…Sorry. You were just being nice and Fah yelled."}]},{t:"\"Sign it with a sorry in the corner and slip it under his door.\"",fx:G=>{(G.flags=G.flags||{}).fahJoCold=0;add(G,"fah","bond",2);},then:[{n:"nar",t:"Two days later Pi Jo sends a photo: Fah's tiger in the middle of the wall, labelled 'Resident artist.'"},{n:"fah",f:"happy",l:"casual",t:"Resident! See that? Resident!"}]}]}]},
+ {id:"fah_cute2",look:"casual",bg:"market",pri:2,when:G=>inCamp(G,"fah")&&!!(G.flags&&G.flags.fahCuteCold)&&pairAfter(G,"fah_cute",4),steps:[
+  {n:"nar",t:"At a market stall Fah holds a star hairpin up to the mirror, then drops it back when she sees you."},
+  {n:"fah",f:"pout",l:"casual",t:"Wasn't gonna buy it! Tigers don't wear star clips. You said so yourself."},
+  {n:"nar",t:"Fah turns to walk off.",choice:[{t:"\"I said it wrong that day. You're already cute. I've always known.\"",fx:G=>{(G.flags=G.flags||{}).fahCuteCold=0;G.flags.fahCute=1;add(G,"fah","bond",3);},then:[{n:"fah",f:"surprised",l:"casual",t:"…Say that again? Fah didn't catch it."},{n:"nar",t:"You say it again. Fah picks the clip back up, pays for it herself, and pins it under her hair where only you can see."}]},{t:"Buy the clip and put it in for her",fx:G=>{(G.flags=G.flags||{}).fahCuteCold=0;G.flags.fahCute=1;add(G,"fah","bond",3);},then:[{n:"fah",f:"flustered",l:"casual",t:"…You! Can tigers even wear star clips?"},{n:"nar",t:"You say this tiger can, and she looks cute in it. Fah doesn't argue once the whole way home."}]}]}]},
+ {id:"ploy_proud2",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"ploy")&&!!(G.flags&&G.flags.ployProud)&&pairAfter(G,"ploy_alone",4),steps:[
+  {n:"nar",t:"Ploy is hauling two sacks of fertiliser to the vegetable patch alone again, answering everyone who asks with one word: 'Mm.'"},
+  {n:"ploy",f:"pout",l:"casual",t:"…That day I was angry at myself, not you. I just didn't know how to say it."},
+  {n:"nar",t:"Ploy sets the sacks down for a moment.",choice:[{t:"Pick up the other sack without a word",fx:G=>{(G.flags=G.flags||{}).ployProud=0;add(G,"ploy","bond",3);},then:[{n:"nar",t:"You walk to the patch in silence. Ploy hands you a spade: the first time she has ever shared one."},{n:"ploy",f:"happy",l:"casual",t:"…That side's channel is yours. This side's mine."}]},{t:"\"You don't have to carry it alone.\"",fx:G=>{(G.flags=G.flags||{}).ployProud=0;add(G,"ploy","bond",3);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…Dad taught me to carry things myself. Nobody taught me to ask."},{n:"ploy",f:"happy",l:"casual",t:"Then I'm asking. Help me carry this."}]}]}]});
 
 // ================= MUAY THAI MOE v1.2 — PIXEL SYSTEMS =================
 const ASSET="a/";
@@ -8711,7 +8747,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.445";
+const VERSION="1.91.446";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -18194,6 +18230,13 @@ EVENTS.push(
   {inject:G=>G.flags&&G.flags.ybSecondCold?[xN("Baiyok speaks quietly while rinsing her brush."),xB("pout","At the fair you said second's not bad. I was angry for three days."),xB("happy","Today I know what you really meant. …But next time, you can just say I'm good.")]:[]},
   xN("(For the first time, Baiyok paints the water into the middle of the picture.)"),
   {inject:G=>ybBond(G,3)}]});
+/* v1.91.446: a second way back if the knot went wrong */
+EVENTS.push(
+ {id:"ybk_second2",look:"casual",bg:"gymdusk",pri:2,when:G=>ybOK(G)&&!!(G.flags&&G.flags.ybSecondCold)&&!!G.seen.ybk_second&&ybGap(G)&&gameWeek(G)-((G.seenAbs||{}).ybk_second||0)>=4,steps:[
+  {fx:ybMark},
+  {n:"nar",t:"Baiyok wins again with an elbow of her own invention. The crowd still shouts Ploy's name."},
+  xB("pout","At the fair you said second's not bad. …What about today?"),
+  {n:"nar",t:"Baiyok waits for your answer.",choice:[{t:"\"I was wrong. You've been really, really good all along, Baiyok.\"",fx:G=>{(G.flags=G.flags||{}).ybSecondCold=0;G.flags.ybSeen=1;add(G,"prod_B","bond",4);},then:[xB("flustered","…I've waited my whole life for that. And another month from you.")]},{t:"\"That elbow wasn't like anyone's. It was all yours.\"",fx:G=>{(G.flags=G.flags||{}).ybSecondCold=0;G.flags.ybSeen=1;add(G,"prod_B","bond",4);},then:[xB("happy","…Someone saw. I'm writing it in the notebook: 'Baiyok's elbow.'")]}]}]});
 
 /* v1.91.238 (Man): Pailin gets as much to say as Baiyok — twenty more chats, two more heart scenes, seven chapters of her own
    (for a lover, or a close friend at closeness 60), four festivals and three anniversaries once she is yours, five more cards.

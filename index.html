@@ -11127,6 +11127,42 @@ EVENTS.push(
     {n:"fah",f:"happy",l:"casual",t:"ยายกินเผ็ดกว่าฟ้าอีก!"}]}]}]}
 );
 
+/* v1.91.446 (Man: "more ways back, please, sometimes I pick wrong and it's sad"): every bad choice in a knot scene now gets a second
+   chance at camp a few weeks later, on top of the fix in her growth scene. Both choices here mend it. */
+EVENTS.push(
+ {id:"kati_nun2",look:"casual",bg:"market",pri:2,when:G=>inCamp(G,"kati")&&!!(G.flags&&G.flags.nunCold)&&pairAfter(G,"kati_nun_cart",5),steps:[
+  {n:"nar",t:"เช้าวันอาทิตย์ กะทิเดินผ่านตลาดเช้าสามรอบ ทุกรอบหยุดห่างจากรถกาแฟของนุ่นสิบก้าวพอดี"},
+  {n:"kati",f:"sad",l:"casual",t:"นุ่นยังไม่เรียกหนูว่าทิเลยค่ะ เรียก 'กะทิ' เต็ม ๆ เหมือนคนแปลกหน้า"},
+  {n:"nar",t:"กะทิหันมามองคุณ",choice:[{t:"\"ไปด้วยกัน ซื้อแก้วแรกของวันนี้\"",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",t:"กะทิสั่งเสียงสั่น 'ลาเต้เย็นหนึ่ง… แล้วก็ขอโทษหนึ่งที่' นุ่นเงียบไปครู่หนึ่ง แล้วเขียนชื่อบนแก้วด้วยปากกาเมจิก"},{n:"kati",f:"happy",l:"casual",t:"…เขียนว่า 'ทิ' ค่ะ ผู้จัดการ เขียนว่าทิ!"}]},{t:"\"ทำป้ายเชียร์ร้านนุ่นแบบที่เขาเคยทำให้เธอ\"",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",t:"กะทิเขียนป้ายด้วยมือตัวเอง สะกดผิดหนึ่งคำ ตั้งใจหรือไม่ก็ไม่รู้ นุ่นหัวเราะจนต้องวางแก้ว"},{n:"kati",f:"happy",l:"casual",t:"นุ่นบอกว่า 'สะกดผิดแบบนี้ ต้องเป็นทิแน่ ๆ' ค่ะ"}]}]}]},
+ {id:"mali_rin2",look:"casual",bg:"kitchen",pri:2,when:G=>inCamp(G,"mali")&&inCamp(G,"rin")&&!!(G.flags&&G.flags.maliRinCold)&&pairAfter(G,"mali_split",5),steps:[
+  {n:"nar",t:"ดึก ๆ มะลิทอดขนมครกอยู่คนเดียวในครัว ทำไว้สองถาด ถาดหนึ่งไม่ใส่ต้นหอม แบบที่รินชอบ"},
+  {n:"mali",f:"sad",l:"casual",t:"มะลิกับพี่รินยังไม่ได้คุยกันดี ๆ เลยค่ะตั้งแต่เรื่องหมูกระทะ … มะลิไม่รู้จะเริ่มยังไง"},
+  {n:"nar",t:"มะลิมองถาดที่ไม่ใส่ต้นหอม",choice:[{t:"\"เดินเอาไปให้พร้อมกันไหม\"",fx:G=>{(G.flags=G.flags||{}).maliRinCold=0;add(G,"mali","bond",2);add(G,"rin","bond",2);},then:[{n:"rin",f:"surprised",l:"casual",t:"…ไม่ใส่ต้นหอม มะลิจำได้ด้วยเหรอคะ"},{n:"mali",f:"happy",l:"casual",t:"จำค่ะ~ แล้วมะลิก็ขอโทษที่งก เรื่องค่าเทอมน้องมะลิควรบอกตรง ๆ"}]},{t:"\"เขียนโน้ตแปะถาดไว้ก็ได้นะ\"",fx:G=>{(G.flags=G.flags||{}).maliRinCold=0;add(G,"mali","bond",2);add(G,"rin","bond",1);},then:[{n:"nar",t:"เช้ามาโน้ตของมะลิหายไป มีกระดาษแผ่นใหม่แปะแทน เป็นตารางแบ่งค่าใช้จ่ายที่ช่องของมะลิเขียนว่า 'ฟรี'"},{n:"mali",f:"happy",l:"casual",t:"พี่รินขอโทษเป็นตารางค่ะ~"}]}]}]},
+ {id:"mali_fierce3",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"mali")&&!!(G.flags&&G.flags.maliFierceCold)&&pairAfter(G,"mali_fierce",4),steps:[
+  {n:"nar",t:"ฟ้าหยิบไส้กรอกไม้สุดท้ายไปต่อหน้า มะลิพูดเสียงแข็งออกมาก่อนจะทันคิด 'พี่ฟ้า วางลง'"},
+  {n:"mali",f:"flustered",l:"casual",t:"…ขะ ขอโทษค่ะ มะลิไม่ได้ตั้งใจ ปกติมะลิไม่ใช่แบบนี้"},
+  {n:"nar",t:"มะลิก้มหน้า รอให้คุณพูดเหมือนวันนั้น",choice:[{t:"\"ไม่ต้องขอโทษ วันนั้นฉันพูดผิดเอง ดุก็เป็นเธอ\"",fx:G=>{(G.flags=G.flags||{}).maliFierceCold=0;G.flags.maliWhole=1;add(G,"mali","bond",3);},then:[{n:"mali",f:"surprised",l:"casual",t:"…ผู้จัดการจำได้ด้วยเหรอคะ"},{n:"fah",f:"pout",l:"casual",t:"ฟ้าวางแล้ว! ดุจริงด้วย!"},{n:"mali",f:"happy",l:"casual",t:"ดุค่ะ~ แล้วก็ไม่ขอโทษด้วย"}]},{t:"หยิบไส้กรอกจากมือฟ้า ส่งให้มะลิ",fx:G=>{(G.flags=G.flags||{}).maliFierceCold=0;G.flags.maliWhole=1;add(G,"mali","bond",3);},then:[{n:"mali",f:"flustered",l:"casual",t:"…ผู้จัดการเข้าข้างมะลิตอนดุด้วย"},{n:"mali",f:"happy",l:"casual",t:"งั้นต่อไปมะลิจะดุให้ดูบ่อย ๆ นะคะ~"}]}]}]},
+ {id:"rin_scar2",look:"casual",bg:"night",pri:2,when:G=>inCamp(G,"rin")&&!!(G.flags&&G.flags.rinScarCold)&&pairAfter(G,"rin_scar",4),steps:[
+  {n:"nar",t:"ตีสอง ไฟห้องวิเคราะห์ยังเปิด รินนั่งดูคลิปตัวเองโดนน็อกตอนสิบเก้าซ้ำ ๆ สมุดดำเปิดค้างหน้าที่ว่างเปล่า"},
+  {n:"rin",f:"sad",l:"casual",t:"วันนั้นคุณบอกให้ลืม ฉันลองแล้วค่ะ …ลืมไม่ได้"},
+  {n:"nar",t:"รินไม่หันมา",choice:[{t:"\"ฉันพูดผิด เธอไม่เคยอ่อนแอ พวกนั้นต่างหากที่แย่ แล้วที่เธอลุกขึ้นสู้ ก็คือแกร่งยกกำลังสอง\"",fx:G=>{(G.flags=G.flags||{}).rinScarCold=0;G.flags.rinStrong=1;add(G,"rin","bond",3);},then:[{n:"nar",t:"รินหยิบปากกา เขียนหน้าแรกของสมุดดำ 'แกร่ง² ไม่ต้องพิสูจน์ซ้ำ' แล้วปิดคลิป"},{n:"rin",f:"flustered",l:"casual",t:"…ไม่ได้คำนวณ แต่ฉันเชื่อค่ะ"}]},{t:"ปิดจอ แล้วนั่งลงข้าง ๆ เงียบ ๆ จนเช้า",fx:G=>{(G.flags=G.flags||{}).rinScarCold=0;G.flags.rinStrong=1;add(G,"rin","bond",3);},then:[{n:"nar",t:"ฟ้าสางรินพูดขึ้นคำเดียว 'ขอบคุณ' แล้วเขียนในสมุดว่า 'แกร่ง² — มีคนนั่งด้วยทั้งคืน'"}]}]}]},
+ {id:"rin_kid2",look:"casual",bg:"market",pri:2,when:G=>inCamp(G,"rin")&&!!(G.flags&&G.flags.rinKidGone)&&pairAfter(G,"rin_kidgame",4),steps:[
+  {n:"nar",t:"รินเจอเด็กหญิงคนนั้นที่ตลาด กำลังเล่นหมากฮอสกับยายตัวเองบนกล่องลัง"},
+  {n:"rin",f:"sad",l:"casual",t:"เธอไม่มาคลาสวันเสาร์อีกเลยค่ะ เพราะฉัน"},
+  {n:"nar",t:"รินยืนลังเล",choice:[{t:"\"ขอเล่นด้วยสักตา แล้วให้เธอสอนเธอแทน\"",fx:G=>{(G.flags=G.flags||{}).rinKidGone=0;add(G,"rin","bond",2);},then:[{n:"nar",t:"เด็กสอนรินกินหมากแบบที่ยายสอน รินแพ้ทั้งตาโดยไม่ได้ตั้งใจแพ้เลย"},{n:"rin",f:"happy",l:"casual",t:"เสาร์นี้เธอจะมาค่ะ มาสอนฉันต่อ"}]},{t:"\"ขอโทษเขาตรง ๆ เลย\"",fx:G=>{(G.flags=G.flags||{}).rinKidGone=0;add(G,"rin","bond",2);},then:[{n:"rin",f:"flustered",l:"casual",t:"ฉันเล่นจริงจังเกินไป ขอโทษนะคะ เสาร์นี้มาเล่นกันใหม่ไหม"},{n:"nar",t:"เด็กพยักหน้า แล้วยื่นหมากตัวหนึ่งให้รินเก็บไว้เป็นมัดจำ"}]}]}]},
+ {id:"fah_jo2",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah")&&!!(G.flags&&G.flags.fahJoCold)&&pairAfter(G,"fah_jo",5),steps:[
+  {n:"nar",t:"ฟ้านั่งวาดลายเสืออยู่หน้าค่าย วาดเสร็จแล้วฉีก วาดใหม่แล้วฉีกอีก กองกระดาษสูงเกือบถึงเข่า"},
+  {n:"fah",f:"pout",l:"casual",t:"ฟ้าอยากเอาไปให้พี่โจ้ แต่ฟ้าตะคอกเขาไปแล้ว …ไม่ได้กลัวนะ!"},
+  {n:"nar",t:"ฟ้าถือลายที่ดีที่สุดไว้แน่น",choice:[{t:"\"ไปด้วยกัน ฉันยืนข้าง ๆ\"",fx:G=>{(G.flags=G.flags||{}).fahJoCold=0;add(G,"fah","bond",2);},then:[{n:"nar",t:"พี่โจ้รับลายไปดูนาน แล้วเอาเทปแปะไว้บนผนังหน้าร้านตรงที่ว่างอยู่ 'ที่ตรงนี้รอเอ็งมานานแล้ว'"},{n:"fah",f:"flustered",l:"casual",t:"…ฟ้าขอโทษ พี่โจ้ชมเฉย ๆ ฟ้าดันตะคอก"}]},{t:"\"เขียนชื่อเธอกับคำขอโทษไว้มุมกระดาษ แล้วเอาไปเสียบประตูร้าน\"",fx:G=>{(G.flags=G.flags||{}).fahJoCold=0;add(G,"fah","bond",2);},then:[{n:"nar",t:"สองวันต่อมา พี่โจ้ส่งรูปมาให้ ลายเสือของฟ้าแปะอยู่กลางผนัง ข้างใต้เขียนว่า 'ศิลปินประจำร้าน'"},{n:"fah",f:"happy",l:"casual",t:"ประจำร้าน! นายเห็นไหม ประจำร้าน!"}]}]}]},
+ {id:"fah_cute2",look:"casual",bg:"market",pri:2,when:G=>inCamp(G,"fah")&&!!(G.flags&&G.flags.fahCuteCold)&&pairAfter(G,"fah_cute",4),steps:[
+  {n:"nar",t:"แผงตลาดนัด ฟ้าหยิบกิ๊บรูปดาวขึ้นมาส่องกระจก แล้วรีบวางคืนเมื่อเห็นคุณ"},
+  {n:"fah",f:"pout",l:"casual",t:"ไม่ได้จะซื้อนะ! เสือไม่ติดกิ๊บดาวหรอก นายพูดเองนี่"},
+  {n:"nar",t:"ฟ้าหันหลังจะเดินไป",choice:[{t:"\"วันนั้นฉันพูดผิด เธอน่ารักอยู่แล้วนะ ฉันรู้มาตลอด\"",fx:G=>{(G.flags=G.flags||{}).fahCuteCold=0;G.flags.fahCute=1;add(G,"fah","bond",3);},then:[{n:"fah",f:"surprised",l:"casual",t:"…พูดอีกทีได้ไหม ฟ้าฟังไม่ทัน"},{n:"nar",t:"คุณพูดซ้ำ ฟ้าหยิบกิ๊บดาวกลับมาจ่ายเงินเอง แล้วติดไว้ใต้ผม ตรงที่มีแต่คุณมองเห็น"}]},{t:"ซื้อกิ๊บแล้วติดให้เธอ",fx:G=>{(G.flags=G.flags||{}).fahCuteCold=0;G.flags.fahCute=1;add(G,"fah","bond",3);},then:[{n:"fah",f:"flustered",l:"casual",t:"…นาย! เสือติดกิ๊บดาวได้ด้วยเหรอ"},{n:"nar",t:"คุณตอบว่าเสือตัวนี้ติดได้ และน่ารักด้วย ฟ้าไม่เถียงเลยสักคำตลอดทางกลับ"}]}]}]},
+ {id:"ploy_proud2",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"ploy")&&!!(G.flags&&G.flags.ployProud)&&pairAfter(G,"ploy_alone",4),steps:[
+  {n:"nar",t:"พลอยแบกกระสอบปุ๋ยสองกระสอบไปแปลงผักคนเดียวอีกแล้ว ตอบทุกคนที่ถามด้วยคำเดียว 'อืม'"},
+  {n:"ploy",f:"pout",l:"casual",t:"…วันนั้นพี่โกรธตัวเอง ไม่ได้โกรธคุณ แต่พี่ไม่รู้จะพูดยังไง"},
+  {n:"nar",t:"พลอยวางกระสอบลงครู่หนึ่ง",choice:[{t:"แบกกระสอบอีกใบโดยไม่พูดอะไร",fx:G=>{(G.flags=G.flags||{}).ployProud=0;add(G,"ploy","bond",3);},then:[{n:"nar",t:"สองคนเดินเงียบ ๆ ไปถึงแปลงผัก พลอยยื่นพลั่วให้คุณอันหนึ่ง เป็นครั้งแรกที่เธอแบ่งพลั่ว"},{n:"ploy",f:"happy",l:"casual",t:"…ร่องน้ำฝั่งนั้นของคุณ ฝั่งนี้ของพี่"}]},{t:"\"พี่ไม่ต้องแบกคนเดียวนะ\"",fx:G=>{(G.flags=G.flags||{}).ployProud=0;add(G,"ploy","bond",3);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…พ่อสอนให้แบกเอง ไม่มีใครสอนให้ขอ"},{n:"ploy",f:"happy",l:"casual",t:"งั้นพี่ขอ ช่วยถือหน่อย"}]}]}]});
+
 // ================= MUAY THAI MOE v1.2 — PIXEL SYSTEMS =================
 const ASSET="a/";
 const IMGS={};
@@ -13273,7 +13309,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.445";
+const VERSION="1.91.446";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -22755,6 +22791,13 @@ EVENTS.push(
   {inject:G=>G.flags&&G.flags.ybSecondCold?[xN("ใบหยกพูดขึ้นเบา ๆ ระหว่างล้างพู่กัน"),xB("pout","คืนงานวัดคุณบอกว่าที่สองก็ไม่เลว ฉันโกรธอยู่สามวัน"),xB("happy","วันนี้ฉันรู้แล้วว่าคุณหมายถึงอะไรจริง ๆ …แต่ครั้งหน้า พูดว่าฉันเก่งเลยก็ได้")]:[]},
   xN("(ใบหยกวาดน้ำเปล่าไว้ตรงกลางภาพเป็นครั้งแรก)"),
   {inject:G=>ybBond(G,3)}]});
+/* v1.91.446: a second way back if the knot went wrong */
+EVENTS.push(
+ {id:"ybk_second2",look:"casual",bg:"gymdusk",pri:2,when:G=>ybOK(G)&&!!(G.flags&&G.flags.ybSecondCold)&&!!G.seen.ybk_second&&ybGap(G)&&gameWeek(G)-((G.seenAbs||{}).ybk_second||0)>=4,steps:[
+  {fx:ybMark},
+  {n:"nar",t:"ใบหยกชนะอีกไฟต์ด้วยศอกที่เธอคิดเอง คนดูยังตะโกนชื่อพลอยเหมือนเดิม"},
+  xB("pout","คืนงานวัดคุณบอกว่าที่สองก็ไม่เลว …วันนี้ล่ะ"),
+  {n:"nar",t:"ใบหยกรอคำตอบ",choice:[{t:"\"ฉันพูดผิด ที่ผ่านมาเธอเก่งมาก ๆ เลยนะ ใบหยก\"",fx:G=>{(G.flags=G.flags||{}).ybSecondCold=0;G.flags.ybSeen=1;add(G,"prod_B","bond",4);},then:[xB("flustered","…ฉันรอประโยคนี้มาทั้งชีวิต แล้วก็รอจากคุณอีกหนึ่งเดือน")]},{t:"\"ศอกเมื่อกี้ไม่เหมือนใครเลย เป็นของเธอคนเดียว\"",fx:G=>{(G.flags=G.flags||{}).ybSecondCold=0;G.flags.ybSeen=1;add(G,"prod_B","bond",4);},then:[xB("happy","…มีคนเห็นด้วย ฉันจะเขียนลงสมุด 'ศอกของใบหยก'")]}]}]});
 
 /* v1.91.238 (Man): Pailin gets as much to say as Baiyok — twenty more chats, two more heart scenes, seven chapters of her own
    (for a lover, or a close friend at closeness 60), four festivals and three anniversaries once she is yours, five more cards.
@@ -26476,7 +26519,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="0b45acd340";
+var B="2f3fd840db";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
