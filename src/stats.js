@@ -10,7 +10,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const on=()=>!!STATS_KEY&&SETTINGS.analytics!==false&&/^https?:$/.test(location.protocol)&&!!location.hostname&&!/localhost|127\.0\.0\.1|\.local$|^\[?::1\]?$/.test(location.hostname)&&!(navigator&&navigator.webdriver);
   const rid=()=>(crypto&&crypto.randomUUID)?crypto.randomUUID():"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   let aid="",first=false;try{aid=localStorage.getItem("mtm_aid")||"";if(!aid){aid=rid();first=true;localStorage.setItem("mtm_aid",aid);}}catch(e){aid=rid();}
-  const sid=rid(),t0=Date.now();let q=[],wk0=null,errs=0,lastSeen=null,timer=null;
+  const sid=rid(),t0=Date.now();let lastTab=null,lastTabT=0;let q=[],wk0=null,errs=0,lastSeen=null,timer=null;
   const ua=navigator.userAgent||"";
   const os=/iPhone|iPad|iPod/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"Mac":/Linux/.test(ua)?"Linux":"Other";
   const inapp=/FBAN|FBAV|Instagram|Line\//.test(ua)?"in-app":"browser";
@@ -27,17 +27,22 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   window.MTM_STATS={track,flush:()=>send(true),id:()=>aid};
   /* session start + pageview */
   /* v1.91.356 (Man: which channel brings players) — ?ref=tiktok|fb|discord|card|itch… on the link; the first one a player arrives with is kept */
-  const ref=(()=>{try{const u=new URL(location.href),r=(u.searchParams.get("ref")||u.searchParams.get("utm_source")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
-    if(r&&!localStorage.getItem("mtm_ref"))localStorage.setItem("mtm_ref",r);if(r){u.searchParams.delete("ref");u.searchParams.delete("utm_source");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}return r;}catch(e){return "";}})();
+  const ref=(()=>{try{const u=new URL(location.href),r=(u.searchParams.get("ref")||u.searchParams.get("src")||u.searchParams.get("utm_source")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
+    if(r&&!localStorage.getItem("mtm_ref"))localStorage.setItem("mtm_ref",r);if(r){u.searchParams.delete("ref");u.searchParams.delete("src");u.searchParams.delete("utm_source");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}return r;}catch(e){return "";}})();
   let ref0="";try{ref0=localStorage.getItem("mtm_ref")||"";}catch(e){}
+  /* v1.91.434 (Man, 10 Dec): links posted without ?ref= still get a channel from where the tap came from (fb-auto, line-auto, discord-auto…) */
+  const refHost=(()=>{try{return document.referrer?new URL(document.referrer).hostname:"";}catch(e){return "";}})();
+  const autoRef=/facebook\.com|fb\.com|fb\.me/.test(refHost)||/FBAN|FBAV/.test(ua)?"fb-auto":/instagram/.test(refHost)||/Instagram/.test(ua)?"ig-auto":/line\.me/.test(refHost)||/Line\//.test(ua)?"line-auto":/discord/.test(refHost)?"discord-auto":/tiktok/.test(refHost)?"tiktok-auto":/google\./.test(refHost)?"google-auto":/itch\.io/.test(refHost)?"itch-auto":/^(x|t)\.co$|twitter/.test(refHost)?"x-auto":refHost&&!/github\.io$/.test(refHost)?"other-auto":"";
+  if(!ref0&&autoRef){ref0=autoRef;try{localStorage.setItem("mtm_ref",autoRef);}catch(e){}}
   setTimeout(()=>{let saves=0;try{for(let i=1;i<=3;i++)if(typeof slotKey==="function"&&localStorage.getItem(slotKey(i)))saves++;}catch(e){}
     track("$pageview",{ref,$set_once:{first_seen_v:typeof VERSION!=="undefined"?VERSION:"",first_lang:window.LANG||"th",first_ref:ref0||"(none)"},$set:{lang:window.LANG||"th",device:mobile?"mobile":"desktop",os}});
-    track("session_start",{new_player:first,saves,ref,first_ref:ref0,referrer:document.referrer?(()=>{try{return new URL(document.referrer).hostname;}catch(e){return "";}})():""});},1500);
+    track("session_start",{new_player:first,saves,ref:ref||autoRef,first_ref:ref0,referrer:refHost});},1500);
   /* session end */
   /* v1.91.320 (Man, 4 Dec: "where do people stop playing?"): where the player was when the session ended */
-  const where=()=>{try{if(typeof UI==="undefined")return {};const g=typeof G!=="undefined"&&G&&G.player;return {stage:!g?(UI.creator?"creator":"title"):UI.scene?"scene":UI.fight?"fight":UI.modal?"modal":"camp",tab:g?UI.tab:null,modal:UI.modal&&UI.modal.type||null,scene_id:UI.scene&&UI.scene.id||null,prologue_done:!!(g&&G.flags&&G.flags.stPro),clicks:clicks};}catch(e){return {};}};
+  const where=()=>{try{if(typeof UI==="undefined")return {};const g=typeof G!=="undefined"&&G&&G.player;return {stage:!g?(UI.creator?"creator":"title"):UI.scene?"scene":UI.fight?"fight":UI.modal?"modal":"camp",tab:g?UI.tab:null,modal:UI.modal&&UI.modal.type||null,scene_id:UI.scene&&(UI.scene.sid||UI.scene.id)||null,scene_step:UI.scene&&UI.scene.steps?UI.scene.i+"/"+UI.scene.steps.length:null,creator_tab:UI.creator?(UI.creator.tab||UI.creator.qtab||"quick"):null,mins_in:Math.round((Date.now()-t0)/600)/100,prologue_done:!!(g&&G.flags&&G.flags.stPro),clicks:clicks};}catch(e){return {};}};
   const end=()=>{if(!on())return;track("session_end",Object.assign({minutes:Math.round((Date.now()-t0)/600)/100,weeks_this_session:wk0===null||typeof G==="undefined"||!G?0:Math.max(0,gameWeek(G)-wk0)},where()));send(true);};
-  addEventListener("pagehide",end);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")send(true);});
+  addEventListener("pagehide",end);let hid=0;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(on()&&hid++<4)track("app_hidden",where());send(true);}});
+  /* v1.91.434: phones and in-app browsers often close without pagehide, so session_end goes missing — app_hidden (max 4 per session) carries the same "where were they" fields */
   /* v1.91.320: how fast the title screen shows, and what the first taps are (before a game is running) */
   let clicks=0,ready=false;const pre=[];
   const tick=setInterval(()=>{if(ready)return clearInterval(tick);if(document.querySelector('[data-act]')){ready=true;clearInterval(tick);track("title_ready",{load_ms:Math.round(performance.now())});}},250);
@@ -56,7 +61,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const FEAT={minibag:"minigame",qsgo:"quiz_show",petsopen:"pets",petgo:"pet_play",giftpick:"gift_menu",give:"gift_given",sign:"sign_fighter",
     dmpick:"deathmatch_menu",dmstart:"deathmatch_start",campacts:"camp_activities",date:"date",chat:"chat",tab:"tab",
     evxmas:"xmas_gifts",xgopen:"xmas_gang",xmaswalk:"xmas_walk",xdecget:"xmas_free_decor",xtumgo:"xmas_reindeer",xbget:"xmas_best_card",xdressgo:"xmas_dress"};
-  for(const k in FEAT)wrapAct(k,d=>{if(k==="tab"){track("tab_open",{tab:d&&d.v});return;}track("feature",{name:FEAT[k],id:d&&(d.id||d.v)||null});});
+  for(const k in FEAT)wrapAct(k,d=>{if(k==="tab"){const now=Date.now();track("tab_open",{tab:d&&d.v,prev:lastTab,prev_s:lastTabT?Math.round((now-lastTabT)/1000):null});lastTab=d&&d.v;lastTabT=now;return;}track("feature",{name:FEAT[k],id:d&&(d.id||d.v)||null});});
   /* v1.91.320: the first fight of a save, which box is opened, codes typed (kind only) */
   if(typeof beginFight==="function"){const ob=beginFight;window.beginFight=beginFight=function(){const r=ob.apply(this,arguments);try{if(typeof G!=="undefined"&&G){G.flags=G.flags||{};if(!G.flags.stF1){G.flags.stF1=1;track("first_fight",{weeks:gameWeek(G)});}}}catch(e){}return r;};}
   wrapAct("gopen",d=>track("feature",{name:"box_"+(d&&d.v||"n")}));
@@ -75,4 +80,26 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   if(typeof newSeason==="function"){const os2=newSeason;window.newSeason=newSeason=function(){const r=os2.apply(this,arguments);try{track("season_start",{season:(arguments[0]&&arguments[0].season)||(typeof G!=="undefined"&&G&&G.season)});}catch(e){}return r;};}
   if(typeof fightEnd==="function"){const of=fightEnd;window.fightEnd=fightEnd=function(){const U=UI.fight;const r=of.apply(this,arguments);
     try{const b=U&&U.b||{},w=U&&U.F&&U.F.result&&U.F.result.win;const res=w==="A"?"win":w==="B"?"lose":"draw";let ls=0;if(typeof G!=="undefined"&&G){G.flags=G.flags||{};G.flags.stLs=res==="lose"?(G.flags.stLs||0)+1:0;ls=G.flags.stLs;}track("fight",{loss_streak:ls,tier:b.tier||"",result:res,quest:b.ev?String(b.ev).slice(0,20):null,dm:!!b.dm,rounds:b.rounds||null});}catch(e){}return r;};}
+  /* v1.91.434 (Man, 10 Dec: "track the parts of the game so we can improve it") */
+  /* which scene is playing (EVENTS id), and the prologue line by line so we see where people stop reading */
+  if(typeof playScene==="function"){const ops=playScene;window.playScene=playScene=function(steps,done,opts){let id=null;try{for(const e of (typeof EVENTS!=="undefined"?EVENTS:[]))if(e&&e.steps===steps){id=e.id;break;}}catch(e){}
+    const r=ops.apply(this,arguments);try{if(UI.scene&&UI.scene.steps){UI.scene.sid=id||(opts&&opts.award?"award":opts&&opts.bg?"bg:"+opts.bg:"misc");UI.scene.t0=Date.now();}}catch(e){}return r;};}
+  if(typeof sceneNext==="function"){const osn=sceneNext;window.sceneNext=sceneNext=function(){const r=osn.apply(this,arguments);try{const S=UI.scene;
+      if(S&&S.sid==="prologue"&&typeof G!=="undefined"&&G&&!(G.flags&&G.flags.stPro)&&S.i!==S.__li){S.__li=S.i;track("prologue_step",{i:S.i,n:S.steps.length,s:Math.round((Date.now()-(S.t0||t0))/1000)});}}catch(e){}return r;};}
+  wrapAct("vskip",()=>{try{const S=UI.scene;track("scene_skip",{id:S&&S.sid||null,at:S&&S.steps?S.i+"/"+S.steps.length:null});}catch(e){}});
+  /* the character creator: how long it takes and how much is changed (the step many new players leave at) */
+  let cr0=0,crN=0,crRoll=0,crTabs={};
+  wrapAct("beginNew",()=>{cr0=Date.now();crN=0;crRoll=0;crTabs={};});
+  for(const k of ["cset","ctab","cqtab","crfull","mgrshow","crreset"])wrapAct(k,d=>{crN++;if(k==="ctab"||k==="cqtab")crTabs[d&&d.v]=1;});
+  wrapAct("crand",()=>{crRoll++;});
+  let gs0=0;
+  wrapAct("startGame",()=>{gs0=Date.now();track("creator_done",{s:cr0?Math.round((gs0-cr0)/1000):null,edits:crN,rolls:crRoll,tabs:Object.keys(crTabs).join(",")||null});});
+  /* the first "end week" of a new camp, and how long it took to get there */
+  if(typeof endWeek==="function"){const ow2=endWeek;window.endWeek=endWeek=function(){try{if(typeof G!=="undefined"&&G){G.flags=G.flags||{};if(!G.flags.stW1&&gameWeek(G)<=2){G.flags.stW1=1;track("first_week_end",{s_since_start:gs0?Math.round((Date.now()-gs0)/1000):null,s_session:Math.round((Date.now()-t0)/1000)});}}}catch(e){}return ow2.apply(this,arguments);};}
+  /* every popup in a running game: which one and how long it stayed open */
+  let curM=null,curMT=0,mN=0;setInterval(()=>{try{if(typeof UI==="undefined"||typeof G==="undefined"||!G||!G.player)return;const m=UI.modal&&UI.modal.type||null;if(m===curM)return;
+    if(curM&&mN++<40)track("modal",{type:curM,s:Math.round((Date.now()-curMT)/1000)});curM=m;curMT=Date.now();}catch(e){}},1000);
+  /* acts defined by files loaded after this one (online.js, ui2.js) */
+  setTimeout(()=>{const LATE={hofopen:"hof_open",hofon:"hof_join",hofoff:"hof_leave",lbon:"lb_show",lboff:"lb_hide",fbsend:"feedback_sent",quickmode:"quick_mode_open",qout:"quick_mode_leave"};
+    for(const k in LATE)wrapAct(k,()=>track("feature",{name:LATE[k]}));},0);
 })();
