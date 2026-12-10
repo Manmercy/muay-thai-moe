@@ -25941,6 +25941,62 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapFn("xgFinish",{after:(r,pre,a)=>{const R=a[1]||{},T=typeof xgTier==="function"?xgTier(R.score||0,R.boss):null;
     track("xmas_gang_result",{score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
   wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return !!(L&&L.fin);},after:(r,seen)=>{const L=xL();track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null});}});
+  /* v1.91.435 (Man, 10 Dec: "track all of it") — story choices, hearts, money, fight detail, training, cards, side features, progress, performance */
+  const GIRLS=["kati","mali","rin","ploy","fah","prod_B","pailin"];let ctx=null;
+  /* 1. story choices: which option, in which scene (and whose date / gift / visit it was) */
+  wrapFn("sceneChoose",{before:k=>{const S=UI.scene,c=S&&S.cur&&S.cur.choice;return c?{sid:S.sid||null,i:S.i,n:c.length,t:c[k]&&String(c[k].t||"").slice(0,48)}:null;},
+    after:(r,pre,a)=>{if(pre)track("story_choice",{scene:pre.sid,ctx,step:pre.i,pick:+a[0],of:pre.n,text:pre.t});}});
+  for(const n of ["dateScene","hospScene"])wrapFn(n,{before:(g,id,v)=>{ctx=n.replace("Scene","")+":"+id;},after:()=>{}});
+  if(typeof giftScene==="function")wrapFn("giftScene",{before:id=>{ctx="gift:"+id;},after:()=>{}});
+  wrapAct("tab",()=>{ctx=null;});
+  /* 2. relationships: dates, gifts and every heart level gained */
+  wrapAct("date",d=>{const f=G.F[d.id];track("date",{girl:d.id,activity:d.v,heart:f&&typeof heartLv==="function"?heartLv(f).lv:null});});
+  wrapFn("giveGift",{before:(g,id,it)=>({tier:typeof giftTier==="function"?giftTier(id,it):null,bond:g.F[id]?g.F[id].bond||0:0}),
+    after:(r,pre,a)=>{if(!r)return;const f=a[0].F[a[1]];track("gift",{girl:a[1],gift:a[2],reaction:pre&&pre.tier,bond_gain:f&&pre?Math.round((f.bond||0)-pre.bond):null,times_given:f&&f.giftC?f.giftC[a[2]]:null});}});
+  setInterval(()=>{try{if(typeof G==="undefined"||!G||!G.player||typeof heartLv!=="function")return;G.flags=G.flags||{};const H=G.flags.stH=G.flags.stH||{};
+    for(const id of GIRLS){const f=G.F&&G.F[id];if(!f||!f.met)continue;const lv=heartLv(f).lv;if(H[id]==null){H[id]=lv;continue;}if(lv>H[id])track("heart_up",{girl:id,lv,from:H[id],weeks:gameWeek(G)});H[id]=lv;}}catch(e){}},3000);
+  /* 3. money: what each tap cost or paid (cash and star dust), and each week's net */
+  let wkCash=null;
+  if(typeof endWeek==="function"){const ow3=endWeek;window.endWeek=endWeek=function(){const c0=typeof G!=="undefined"&&G?G.cash||0:0,w0=typeof G!=="undefined"&&G?gameWeek(G):null;const r=ow3.apply(this,arguments);
+    try{setTimeout(()=>{if(!G||gameWeek(G)===w0)return;const c1=G.cash||0;track("week_money",{start:Math.round(c0),end:Math.round(c1),net:Math.round(c1-c0),loan:G.loan||0,broke:c1<0});},0);}catch(e){}return r;};}
+  const SKIP=new Set(["vnext","vchoose","tap","tapstart","fspeed","tab","gskip","skip","cfxskip","settings","setopt","ptab","ctab","sttab","cqtab","trsel","msel","sksel","sksel x","mgre","rsort"]);
+  setTimeout(()=>{if(typeof ACT==="undefined")return;for(const k of Object.keys(ACT)){if(SKIP.has(k)||typeof ACT[k]!=="function")continue;const o=ACT[k];
+    ACT[k]=function(d){const g=typeof G!=="undefined"&&G&&G.player?G:null,c0=g?g.cash||0:0,u0=g?g.dust||0:0;const r=o.apply(this,arguments);
+      try{if(UI.fight&&UI.fight.stage==="playing"&&UI.fight.__acts!=null)UI.fight.__acts[k]=(UI.fight.__acts[k]||0)+1;
+        if(g&&g===G){const dc=Math.round((G.cash||0)-c0),dd=(G.dust||0)-u0;if(dc||dd)track("money",{act:k,id:d&&(d.id||d.v)||null,cash_delta:dc,dust_delta:dd,cash:Math.round(G.cash||0)});}}catch(e){}return r;};}},50);
+  /* 4. fights in detail: how it ended, round, plan and tactics, special moves, cheering, corner care, speed, frame rate */
+  let fps=null,raf=0;const fpsLoop=t=>{if(!fps)return;fps.n++;if(fps.last&&t-fps.last>200)fps.long++;fps.last=t;raf=requestAnimationFrame(fpsLoop);};
+  if(typeof fightStart==="function"){const ob2=fightStart;window.fightStart=fightStart=function(){const r=ob2.apply(this,arguments);try{const U=UI.fight;if(U){U.__acts={};U.__sp={A:0,B:0};}fps={n:0,long:0,t0:performance.now(),last:0};cancelAnimationFrame(raf);raf=requestAnimationFrame(fpsLoop);}catch(e){}return r;};}
+  if(typeof FS!=="undefined"&&FS.special){const osp=FS.special;FS.special=function(sp){try{const U=UI.fight;if(U&&U.__sp&&sp&&U.__sp[sp.side]!=null)U.__sp[sp.side]++;}catch(e){}return osp.apply(this,arguments);};}
+  if(typeof fightEnd==="function"){const of2=fightEnd;window.fightEnd=fightEnd=function(){const U=UI.fight;const r=of2.apply(this,arguments);
+    try{if(U&&U.F&&U.F.result&&!U.__sent){U.__sent=1;const R=U.F.result,s=fps?(performance.now()-fps.t0)/1000:0,b=U.b||{};
+      track("fight_detail",{result:R.win==="A"?"win":R.win==="B"?"lose":"draw",how:String(R.type||"points").slice(0,30),round:R.round||U.F.round||null,rounds:b.rounds||null,tier:b.tier||"",
+        plan:U.plan||null,tactics:U.tac?Object.entries(U.tac).map(([k,v])=>k+":"+v).join(",").slice(0,80):null,specials_us:U.__sp?U.__sp.A:null,specials_them:U.__sp?U.__sp.B:null,
+        cheered:!!U.cheer,acts:U.__acts?Object.entries(U.__acts).map(([k,v])=>k+":"+v).join(",").slice(0,120):null,speed:UI.speed||1,seconds:Math.round(s),fps:s>2?Math.round(fps.n/s):null,long_frames:fps?fps.long:null,
+        fighter:b.a||null,opp_lv:U.F.B&&U.F.B.f?U.F.B.f.lvl||null:null,our_lv:U.F.A&&U.F.A.f?U.F.A.f.lvl||null:null});}fps=null;}catch(e){}return r;};}
+  /* 5. training: one line per week — the plans picked, intensity, auto-training, new injuries, tiredness */
+  if(typeof weekTrain==="function"){const owt=weekTrain;window.weekTrain=weekTrain=function(g){let pre=null;try{pre=roster(g).map(f=>({id:f.id,inj:f.injury||0}));}catch(e){}const r=owt.apply(this,arguments);
+    try{const R=roster(g),P={},I={};let auto=0,inj=0,fat=0;for(const f of R){const p=f.plan||{};P[p.preset||"none"]=(P[p.preset||"none"]||0)+1;I[p.intensity||"normal"]=(I[p.intensity||"normal"]||0)+1;if(f.autoTr)auto++;fat+=f.fatigue||0;
+        const o=pre&&pre.find(x=>x.id===f.id);if(o&&!o.inj&&f.injury>0)inj++;}
+      track("week_training",{fighters:R.length,plans:Object.entries(P).map(([k,v])=>k+":"+v).join(","),intensity:Object.entries(I).map(([k,v])=>k+":"+v).join(","),auto,new_injuries:inj,avg_fatigue:R.length?Math.round(fat/R.length):0});}catch(e){}return r;};}
+  /* 6–8. every 4 game weeks: cards in use, camp decor, pets, the regional chapter and Quick Mode progress */
+  if(typeof endWeek==="function"){const ow4=endWeek;let snapW=null;window.endWeek=endWeek=function(){const r=ow4.apply(this,arguments);try{setTimeout(()=>{if(!G||!G.player)return;const w=gameWeek(G);if(w%4||w===snapW)return;snapW=w;
+      const R=typeof roster==="function"?roster(G):[],sc={};for(const f of R)for(const c of (f.scards||[]))sc[c]=(sc[c]||0)+1;const rg=G.region||{};
+      track("snapshot",{weeks:w,cards_owned:nCards(),train_cards:Object.keys(sc).join(",").slice(0,200),train_cards_used:Object.values(sc).reduce((a,b)=>a+b,0),
+        decor_unlocked:G.decorUnlocks?Object.keys(G.decorUnlocks).length:0,decor_spent:G.decorSpent||0,pets:(G.pets||[]).length,camp_lv:typeof campLevel==="function"?campLevel(G):null,
+        staff:G.staff?Object.keys(G.staff).length:null,region_joined:rg.joined?Object.keys(rg.joined).length:0,region_champ:!!rg.champ,region_final:!!rg.final,region_ep:rg.ep||null,
+        quick_girl:G.casual?G.casual.pick:null,quick_fail:G.casual?G.casual.fail||0:null,ghost_on:!!(G.gh&&G.gh.on),shrine:!!(G.gh&&G.gh.shrine)});},0);}catch(e){}return r;};}
+  /* 7. side features opened or used */
+  const FEAT2={ecor:"decor_open",ecorbuyok:"decor_buy",campact:"camp_action",hosp:"hospital_visit",scout:"scout_tape",buyfac:"facility_buy",hirestaff:"staff_hire",firestaff:"staff_fire",
+    loanyes:"loan_take",repayloan:"loan_repay",merchbuy:"merch_buy",outfit:"outfit",trait:"trait",trup:"trait_up",learn:"skill_learn",coachall:"coach_all",autotr:"auto_train",preset:"train_preset",
+    intensity:"train_intensity",staffcourse:"staff_course",newseason:"new_season",ghtalk:"ghost_talk",ghgift:"ghost_gift",ghhelp:"ghost_help",ghcheer:"ghost_cheer",petren:"pet_rename",
+    showcase:"showcase",contestone:"camp_contest",album:"album",trophy:"trophy",souvpick:"souvenir",equip:"equip_card",rambook:"rambook",gacha:"gacha_open"};
+  setTimeout(()=>{for(const k in FEAT2)wrapAct(k,d=>track("feature",{name:FEAT2[k],id:d&&(d.id||d.v)||null}));},60);
+  /* 9. performance: device capacity once a session, and the page's frame rate on the camp screen once a minute (first 5 minutes) */
+  setTimeout(()=>{try{const nc=navigator.connection||{};track("device_info",{mem_gb:navigator.deviceMemory||null,cpus:navigator.hardwareConcurrency||null,net:nc.effectiveType||null,save_data:!!nc.saveData,dpr:window.devicePixelRatio||1,
+      w:innerWidth,h:innerHeight,ui2:document.documentElement.classList.contains("ui2"),heap_mb:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null});}catch(e){}},4000);
+  let pN=0;const pT=setInterval(()=>{if(++pN>5)return clearInterval(pT);if(document.hidden||(typeof UI!=="undefined"&&UI.fight))return;let n=0,lg=0,last=0;const t0=performance.now();
+    const f=t=>{n++;if(last&&t-last>200)lg++;last=t;if(t-t0<3000)requestAnimationFrame(f);else track("perf",{fps:Math.round(n/3),long_frames:lg,stage:typeof G!=="undefined"&&G&&G.player?(UI.scene?"scene":UI.modal?"modal":"camp"):"title",tab:typeof UI!=="undefined"?UI.tab:null});};requestAnimationFrame(f);},60000);
   /* acts defined by files loaded after this one (online.js, ui2.js) */
   setTimeout(()=>{const LATE={hofopen:"hof_open",hofon:"hof_join",hofoff:"hof_leave",lbon:"lb_show",lboff:"lb_hide",fbsend:"feedback_sent",quickmode:"quick_mode_open",qout:"quick_mode_leave"};
     for(const k in LATE)wrapAct(k,()=>track("feature",{name:LATE[k]}));},0);
@@ -26147,7 +26203,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="90b61981ee";
+var B="98e7dab694";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
