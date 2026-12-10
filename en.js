@@ -8747,7 +8747,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.446";
+const VERSION="1.91.447";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -15142,7 +15142,7 @@ CHAT.fah.push(
    ["Sunday, let's ride along the Ping. I'll take you somewhere I've never taken anyone",[["Yes. Can't wait",2,"Don't be late! I'll pick you up at the camp at six"],["Where?",1,"Secret!"],["Is it far?",0,"Far enough you'll have to hold on to my waist… NOT like that!!"]]]]},
   {id:"f_h18",need:G=>hAt(G,"fah")>=18,x:[
    ["Why have you never pitied me? Everyone who hears about Grandma makes the pity face",[["Because you're not pitiable. You're impressive",2,"…When you say it like that Fah can't even argue. Not fair!"],["You hate being pitied",1,"Yes! You knew"],["Never thought about it",0,"That's exactly what I like"]]],
-   ["When I was little, Mom went to work abroad and never came back. Then Dad was gone too. Everyone who matters leaves, so Fah gets mouthy first, so nobody gets close.",[["I'm not leaving. No matter how sharp you are",2,"…Remember that. If you break it, I'll kick you to Mars. …I'm not crying. Dust"],["Thank you for telling me",1,"…Hm."],["Maybe your mom had her reasons",0,"I don't want their reasons"]]],
+   ["When I was little, Mom went to work abroad and never came back. Then Dad was gone too. Everyone who matters leaves, so Fah gets mouthy first, so nobody gets close.",[["I'm not leaving. No matter how sharp you are",2,"…Remember that. If you break it, I'll kick you to Mars. …I'm not crying. Dust"],["Thanks for telling me.",1,"…Hm."],["Maybe your mom had her reasons",0,"I don't want their reasons"]]],
    ["Enough. Enough sad stuff. Sausage-eating contest tomorrow! Loser buys bubble tea!",[["Challenge accepted. I'll lose for you",2,"No letting me win!! Fight for real! …But if you lose, great, I want bubble tea"],["Deal. See you",1,"Prepare your stomach"],["I'll pass",0,"Chicken!"]]]]},
   {id:"f_h20",need:G=>hAt(G,"fah")>=20,x:[
    ["Hey. I'm saying this once. No repeats. Read carefully",[["Reading carefully",2,"…Thanks for not leaving. When I was sharp with you, when I ran home, when I said I hated you. I was lying"],["Ready",1,"Good"],["Can't you send a voice note?",0,"No!! My voice would shake!"]]],
@@ -15439,8 +15439,8 @@ const XL_PROF={
   story:"Grandma taught her to fight at seven. Second on every school sports day, she was taken by Golden Tiger at thirteen as Ploy's backup. She copied so fast they called her a genius, but never thought she was any good, until the day she fought under her own name.",
   secret:"Keeps the ticket of every fight against Sirichai in a shoebox, with the result written on the back."},
  pailin:{age:31,height:"175 cm",blood:"A",bday:"23 August",home:"Korat · now a condo near Vector's lab in Bangkok",heritage:"Korat boxing (same line as Ploy) + sports science",
-  personality:"Confident, thinks in numbers, a sharp teaser. Slow to admit she's wrong, but always honest with the data. Worries about her sister more than she lets on.",likes:["Black coffee, no sugar","Spreadsheets","The sea of mist at Khao Yai"],
-  dislikes:["People who say 'luck'","Data without units","Being called 'Ploy's sister'"],hobby:"Running at 5 a.m. with three watches",
+  personality:"Confident, thinks in numbers, a sharp teaser who hates admitting she's wrong. Always honest with data. Fiercely loyal to family and to what's fair, and has no patience at all for men who push women around. Worries about her sister more than she lets on.",likes:["Black coffee, no sugar","Spreadsheets","The sea of mist at Khao Yai"],
+  dislikes:["People who say 'luck'","Data without units","Being called 'Ploy's sister'","Men who look down on women"],hobby:"Running at 5 a.m. with three watches",
   story:"Eldest daughter of a PE teacher's family in Korat. Boxed before Ploy, studied sports science in Bangkok, then founded Vector with funding she later learned the source of.",
   secret:"Still keeps Ploy's first pair of gloves in her office cabinet. Ploy thinks they were thrown out long ago."}};
 Object.assign(GIFTS,{
@@ -15683,6 +15683,14 @@ CHAT.prod_B.push(
   ["At Golden Tiger, my worth was my last fight result.",[["It isn't like that here.",2,"…I know now. I lost two fights and you still sent me rice soup."],["You're worth much more than that.",2,"You're too direct. I wasn't ready."],["Results matter too.",0,"…Yes. It matters."]]],
   ["On the back of my next fight ticket I'll write 'someone is waiting'.",[["Write it, and keep it in the box.",2,"That's the third box now. …I bought a bigger one."],["Why not write the result?",1,"Because the result isn't as important."],["OK",0,"Mm"]]]]});
 CHAT.pailin.push(
+ /* v1.91.447 (Man: justice and family first; the arm-wrestle heartbreak; she has loved men and women) */
+ {id:"pl_mute",need:G=>(G.F.pailin.bond||0)>=15,x:[
+  ["Vector has one rule that didn't come from data: anyone who catcalls a female athlete at our gate never comes in again.",[["Who made that rule?",1,"Me. I wrote it in marker and stuck it on the door myself."],["Good rule.",2,"…You're the second person to praise it. The first was my mother."],["Isn't that a bit strict?",0,"No. If you heard what they say, you'd think I'm being kind."]]],
+  ["Someone tried yesterday. I didn't say a word. I just went and stood next to him until he walked off.",[["Just stood there?",1,"A hundred and seventy-five centimetres. Words aren't needed."],["Wish I'd seen his face.",2,"I noted it. His expression changed three times in eight seconds."],["Be careful, though.",2,"…Worried about me? I'll keep that as a favourite data point."]]]]},
+ {id:"pl_arm",need:G=>(G.F.pailin.bond||0)>=40&&!!G.seen.plk_hint,x:[
+  ["Have you ever arm-wrestled anyone? I gave it up five years ago.",[["Why'd you give it up?",2,"My ex lost to me in front of his friends. A week later he broke up with me."],["Want to arm-wrestle me?",1,"No. …Not yet."],["You'd beat everyone, I bet.",1,"Almost everyone. That was the problem."]]],
+  ["He said, 'Being with you makes me feel like less of a man.' I remember every word because I wrote it down.",[["That's his problem, not your strength.",2,"…Back then I thought the opposite. I made myself lighter in everything, until my next partner said I looked tired."],["Were you hurt?",2,"Three months. I counted."],["He was probably just embarrassed.",0,"Maybe. But I didn't do anything wrong."]]],
+  ["The one before him was a woman. She liked that I was strong. Said I could open every jar. …We ended well. She still sends me a cake every birthday.",[["She sounds lovely.",2,"She is. We met on one of the worst nights of my life. I'll tell you about it someday."],["Thanks for telling me.",2,"…Easier than I expected. You didn't make a strange face."],["What flavour cake?",1,"Coconut, every year. She remembers."]]]]},
  {id:"pl_lost",need:G=>xlFresh(G,"pailin","W"),rep:4,x:[
   ["I lost to your camp again. My lab team was silent the whole van ride back to Bangkok.",[["You fought really well. It just wasn't your day.",2,"…'Not your day' isn't a measurable variable. But I'll accept it tonight."],["Are you all right, though?",2,"Better than the data says, because someone asked."],["Next time, try again.",1,"Of course. It's noted."]]],
   ["The part that can't be predicted is why I still fight myself. I said that once, didn't I?",[["Yes, and it's still true.",2,"…Yes. It's still true."],["Not sure.",0,"I said it. I remember."],["I remember.",1,"Good. You really listen to me."]]],
@@ -18504,6 +18512,45 @@ Object.assign(CARDS,{
  xl_pl_ssr2:{c:"pailin",xl:1,r:"SSR",t:"The Second-Floor Room",hint:"Pailin's last chapter — the small-camp clinic",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
   xN("A new window in the second-floor room. Afternoon sun falls on the treadmill, plastic just off. The first result sheet is folded into a fourteen-year-old's bag."),
   xP("happy","This room has no participant codes. Only names."),xP("flustered","I made a copy of the first result sheet… with its owner's permission.")]}});
+
+/* v1.91.447 (Man): Pailin is grown-up about it — she loves her family and what's fair, and hates scumbag men. Charm first (she silences
+   a rude man with a stopwatch), then the arm-wrestle heartbreak and her exes (a woman, then a man — told plainly, not a twist),
+   then the bus stop at twenty-two: five conscripts, a police station, the savings she never sent home, and Mew who became her girlfriend.
+   Ploy finds out last, from a birthday cake. Every bad choice has a second chance. */
+EVENTS.push(
+ {id:"plk_hint",look:"casual",bg:"cafe",pri:30,when:G=>plOK(G)&&(G.F.pailin.bond||0)>=15&&plGap(G),steps:[{fx:plMark},
+  xN("The late-night café in Nimman. Pailin is explaining a punch-speed graph on her tablet. At the next table a man snaps his fingers at the young waitress: 'Oi, girl, you're slow.'"),
+  xN("Pailin puts the tablet down, goes and stands beside his table without a word, and starts the stopwatch on her wrist where he can see it."),
+  xP("pout","Thirty seconds. Apologise to her."),
+  xN("He apologises at second eleven, pays fast and leaves. Pailin sits back down and scrolls the graph as if nothing happened."),
+  {n:"nar",t:"What do you say?",choice:[{t:"\"Do you do that a lot?\"",fx:G=>{add(G,"pailin","bond",2);},then:[xP("happy","More often than the data says I should. …Back to the graph.")]},{t:"\"That was really cool.\"",fx:G=>{add(G,"pailin","bond",2);},then:[xP("flustered","…I didn't do it to look cool. I did it because I couldn't stand it.")]}]},
+  xN("When you pay, the waitress has written 'Thank you, sis' on the receipt. Pailin folds it into her breast pocket instead of throwing it away."),
+  {inject:G=>plBond(G,3)}]},
+ {id:"plk_bus",look:"casual",bg:"night",pri:30,when:G=>plOK(G)&&!!G.seen.plk_hint&&!!((G.chatSeen||{}).pailin||[]).includes("pl_arm")&&(G.F.pailin.bond||0)>=55&&plGap(G),steps:[{fx:plMark},
+  xN("11 p.m., the bus stop outside the café. A drunk man grabs the arm of a woman waiting for the bus. Pailin is there before you can move; she turns his wrist half a circle and he staggers off."),
+  xN("The woman has boarded her bus. Pailin is still standing there, hands shaking so badly she pushes them into her coat pockets."),
+  xP("sad","…Nine years ago, a bus stop like this in Bangkok. Five conscripts on leave were pulling a woman around by the arms. Nobody else at that stop moved."),
+  xP("pout","I was twenty-two and hadn't fought in four years. I went in alone. One nose broken. Two of my ribs cracked."),
+  xP("sad","I sat in the police station till morning. My lab boss nearly fired me. The settlement ate the savings I'd been sending home. I never told my parents. Never told Ploy."),
+  xP("flustered","Her name was Mew. …She's the ex who sends a coconut cake every year."),
+  xP("sad","Some nights I still think, if I'd just walked past that day, life would've been easier."),
+  {n:"nar",t:"Pailin doesn't look at you. She waits for your answer the way she waits for a test result.",choice:[{t:"\"You did the right thing, and none of it was your fault.\"",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plJust=1;},then:[xN("Pailin lets out a long breath, as if she'd been holding it for nine years."),xP("flustered","…Nobody ever said that to me. The police said I used excessive force. My boss said I didn't think."),xP("happy","I did think. For half a second. And I'd do it the same every time.")]},{t:"\"Maybe you should have called the police instead.\"",fx:G=>{add(G,"pailin","bond",1);(G.flags=G.flags||{}).plCold=1;},then:[xP("pout","…I did call. They arrived forty minutes later. By then Mew wouldn't have been at the stop any more."),xN("Pailin hails a taxi and leaves alone, without saying goodbye.")]}]},
+  {inject:G=>plBond(G,3)}]},
+ {id:"plk_bus2",look:"casual",bg:"cafe",pri:30,when:G=>plOK(G)&&!!(G.flags&&G.flags.plCold)&&!!G.seen.plk_bus&&plGap(G)&&gameWeek(G)-((G.seenAbs||{}).plk_bus||0)>=4,steps:[{fx:plMark},
+  xN("Pailin puts her phone on the table: a news clip of a woman harassed on a bus. Everyone filmed. Nobody helped."),
+  xP("pout","At the bus stop you said I should've called the police. …Everyone in this clip thought the same."),
+  {n:"nar",t:"Pailin waits.",choice:[{t:"\"I was wrong. You did the right thing, and none of it was your fault.\"",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plCold=0;G.flags.plJust=1;},then:[xP("flustered","…Thank you. I've waited four weeks for you to correct that dataset.")]},{t:"\"If it happens again, I'll be standing right next to you.\"",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plCold=0;G.flags.plJust=1;},then:[xP("happy","…Two is better than one. That one doesn't need data.")]}]},
+  {inject:G=>plBond(G,3)}]},
+ {id:"plk_sisters",look:"casual",bg:"camp",pri:30,when:G=>plOK(G)&&!!(G.flags&&G.flags.plJust)&&xlPloyNear(G)&&!isAway(G,"ploy")&&(G.F.pailin.bond||0)>=70&&plGap(G),steps:[{fx:plMark},
+  xN("A parcel reaches camp on Pailin's birthday: a coconut cake addressed to Pailin, care of Ploy. The card says: 'Thank you for the bus stop, nine years ago. Mew.'"),
+  {n:"ploy",f:"angry",l:"casual",t:"Pailin. What bus stop?"},
+  xP("sad","…I didn't want home to worry. You were seventeen, about to fight for a title."),
+  xN("Pailin tells it all again. This time without a single number. Ploy listens without interrupting to the end."),
+  {n:"ploy",f:"sad",l:"casual",t:"Dad taught us both never to bully anyone weaker, and to protect whoever's being bullied. …You're the only one of us who actually did it."},
+  {n:"ploy",f:"flustered",l:"casual",t:"The money home went missing that year. I was angry at you for ages. I thought you'd spent it on yourself."},
+  {n:"nar",t:"Both sisters turn to look at you at once.",choice:[{t:"\"You two are more alike than you think. Both of you carry it all alone.\"",fx:G=>{add(G,"pailin","bond",3);add(G,"ploy","bond",3);(G.flags=G.flags||{}).plSisters=1;},then:[{n:"ploy",f:"happy",l:"casual",t:"…From now on, for things like this, I stand next to you. You don't go in alone again."},xP("flustered","…Agreed. No — agreed, Ploy.")]},{t:"Cut the cake for them both and step away to let them talk",fx:G=>{add(G,"pailin","bond",3);add(G,"ploy","bond",3);(G.flags=G.flags||{}).plSisters=1;},then:[xN("Half an hour later you see the sisters arm-wrestling on the dining table. Ploy loses, and laughs louder than she has since she joined camp."),xP("happy","Five years since I arm-wrestled anyone. …It's fine to lose, Ploy. I won't break up with you.")]}]},
+  xN("Pailin saves the last slice of coconut cake in the fridge with a note: 'The manager's.'"),
+  {inject:G=>plBond(G,3)}]});
 
 /* v1.91.249 (Man): Arc 3 in one year, right after the Golden Tiger — Pailin comes to take Ploy to Vector.
    Vector has what our camp doesn't (a knee surgeon, a lab, a national stage) and Pailin means it kindly; the family leans her way.
