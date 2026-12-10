@@ -154,7 +154,7 @@ const MINOR = new Set(['trophy', 'pets', 'fans', 'board', 'shrine', 'yard', 'gho
 /* ---------- build ---------- */
 const world = $('#world'), sizer = $('#sizer'), sc = $('#scroller');
 const layers = {};
-['sky', 'hill', 'ground', 'wet', 'pier', 'camp', 'canopy', 'bank', 'night', 'water', 'grade', 'lit', 'fx', 'front', 'tags'] /* v2: the boardwalk sits under the people so they can walk on it */.forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
+['sky', 'hill', 'ground', 'wet', 'camp', 'canopy', 'bank', 'night', 'water', 'pier', 'grade', 'lit', 'fx', 'front', 'tags'] /* the boardwalk stays above the water; the people on it are moved onto it after depth sorting */.forEach(k => { const d = document.createElement('div'); d.className = 'L L-' + k; world.appendChild(d); layers[k] = d; });
 const imgs = {};
 function place(f, x, y, w, h, L, cls) { const i = new Image(); i.src = ART + f + '.webp'; i.alt = ''; i.decoding = 'async'; i.className = 'pc pc-' + f + (cls ? ' ' + cls : ''); sty(i, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); layers[L].appendChild(i); return i; }
 const PETAL = { big: ['#6f9a3a', 2, 'leaf'], mango: ['#5e8f33', 2, 'leaf'], gold: ['#f6cf3a', 6, 'petal'], frangi: ['#fff6e6', 5, 'petal'], palm: [null, 0] };
@@ -313,6 +313,8 @@ function herMark(f, x, y, size, cls) { // a tap target with her name, in the tag
 function depthSort() {
   const rb = P.ringBox; layers.camp.querySelectorAll('img').forEach(i => { if (/ring_\d\.webp$/.test(i.src)) i.dataset.z = Math.round(rb.y); if (/ring_\d_ropes\.webp$/.test(i.src)) { i.dataset.z = Math.round(rb.y + rb.h + 1); i.classList.add('ropes'); RINGROPES = i; } }); // nearer the bottom = in front: people walk behind buildings, not over their roofs
   [...layers.people.children].forEach(e => layers.camp.appendChild(e));
+  // v2: whoever walks or stands on the riverside boardwalk lives in the boardwalk layer — above the planks and the water, never under them
+  [...layers.camp.children].filter(e => (e.classList.contains('walker') || e.classList.contains('spr') || e.classList.contains('petspr')) && (parseFloat(e.style.top) || 0) >= 1490).forEach(e => layers.pier.appendChild(e));
   [...layers.camp.children].forEach(e => { if (e.dataset.z) { e.style.zIndex = e.dataset.z; return; } const t = parseFloat(e.style.top) || 0; let h = parseFloat(e.style.height); if (!h) { const c = e.firstElementChild; h = c ? parseFloat(c.style.height) || 40 : (e.offsetHeight || 20); } e.style.zIndex = Math.round(t + h); });
 }
 /* little speech bubbles, from the same pools the living camp uses (src/pixel.js CTALK_*) */
@@ -647,12 +649,12 @@ window.hubOpen = k => open(k, innerWidth / 2, innerHeight / 2);
   const GROUPS = [['งานหลัก', ['gym', 'ring', 'office', 'dorm', 'market', 'board']], ['ชีวิตในค่าย', ['yard', 'trophy', 'pets', 'fans', 'van', 'cafe', 'ghost', 'shrine']]];
   const shut = () => { M.classList.remove('on'); B.setAttribute('aria-expanded', 'false'); B.focus({ preventScroll: true }); };
   const fill = () => { const T = todo(), S = {}; SPOTS.forEach(r => S[r[0]] = r);
-    let h = GROUPS.map(([g, ks]) => `<h4>${g}</h4><div class="grid">${ks.filter(k => S[k]).map(k => `<button data-k="${k}">${S[k][7]}<small>${S[k][8]}</small>${T[k] ? `<i class="n">${T[k]}</i>` : ''}</button>`).join('')}</div>`).join('');
+    let h = GROUPS.map(([g, ks]) => `<h4>${g}</h4><div class="list">${ks.filter(k => S[k]).map(k => `<button data-k="${k}">${S[k][7]}${T[k] ? `<i class="n">${T[k]}</i>` : ''}<small>${S[k][8]}</small></button>`).join('')}</div>`).join('');
     const girls = roster().filter(f => HER.has(f.id));
-    if (girls.length) h += `<h4>คุยกับสาว ๆ</h4><div class="grid">${girls.map(f => `<button data-her="${f.id}"><img src="../a/${f.id}_casual_face.webp" alt="" onerror="this.style.visibility='hidden'">${f.name}</button>`).join('')}</div>`;
-    h += `<h4>อื่น ๆ</h4><div class="grid"><button data-x="story">เนื้อเรื่อง<small>STORY</small></button><button data-x="phone">มือถือ<small>PHONE</small></button><button data-x="cal">ปฏิทิน<small>CALENDAR</small></button><button data-x="cards">การ์ด<small>CARDS</small></button><button data-x="mail">จดหมาย<small>MAIL</small></button><button data-x="settings">ตั้งค่า<small>SETTINGS</small></button></div>`;
+    if (girls.length) h += `<h4>คุยกับสาว ๆ</h4><div class="list">${girls.map(f => `<button data-her="${f.id}"><img src="../a/${f.id}_casual_face.webp" alt="" onerror="this.style.visibility='hidden'">${f.name}</button>`).join('')}</div>`;
+    h += `<h4>อื่น ๆ</h4><div class="list"><button data-x="story">เนื้อเรื่อง<small>STORY</small></button><button data-x="phone">มือถือ<small>PHONE</small></button><button data-x="cal">ปฏิทิน<small>CALENDAR</small></button><button data-x="cards">การ์ด<small>CARDS</small></button><button data-x="mail">จดหมาย<small>MAIL</small></button><button data-x="settings">ตั้งค่า<small>SETTINGS</small></button></div>`;
     M.querySelector('.body').innerHTML = h; };
-  B.onclick = e => { e.stopPropagation(); fill(); M.classList.add('on'); B.setAttribute('aria-expanded', 'true'); setTimeout(() => { const f = M.querySelector('.grid button'); if (f) f.focus({ preventScroll: true }); }, 50); };
+  B.onclick = e => { e.stopPropagation(); fill(); M.classList.add('on'); B.setAttribute('aria-expanded', 'true'); setTimeout(() => { const f = M.querySelector('.list button'); if (f) f.focus({ preventScroll: true }); }, 50); };
   M.querySelector('.x').onclick = shut; M.addEventListener('click', e => { if (e.target === M) shut(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && M.classList.contains('on')) shut(); });
   M.querySelector('.body').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; M.classList.remove('on'); B.setAttribute('aria-expanded', 'false');

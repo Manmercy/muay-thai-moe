@@ -456,21 +456,22 @@ body.flying #world *,body.phoneon #world *{animation-play-state:paused!important
 .dive svg{display:block;margin:4px auto 0;animation:nudge 1.8s var(--ease) infinite}
 @media (prefers-reduced-motion:reduce){#scroller{transition:none}}
 
-/* v2 (Man): one menu with every place, so nobody has to hunt on the map */
-#allmenu{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(14,10,30,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+/* v2 (Man): ☰ top-right opens a list that slides in from the right, like a website menu */
+#allmenu{position:fixed;inset:0;z-index:40;display:flex;justify-content:flex-end;background:rgba(14,10,30,.45);opacity:0;pointer-events:none;transition:opacity .2s}
 #allmenu.on{opacity:1;pointer-events:auto}
-#allmenu .sheet{width:min(100%,460px);max-height:84vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:rgba(255,251,243,.98);box-shadow:0 -10px 30px rgba(0,0,0,.3);transform:translateY(24px);transition:transform .22s ease-out}
+#allmenu .sheet{width:min(300px,84vw);height:100%;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 10px calc(18px + env(safe-area-inset-bottom));border-radius:22px 0 0 22px;background:rgba(255,251,243,.98);box-shadow:-10px 0 30px rgba(0,0,0,.3);transform:translateX(100%);transition:transform .24s ease-out}
 #allmenu.on .sheet{transform:none}
-#allmenu .hd{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+#allmenu .hd{display:flex;align-items:center;justify-content:space-between;margin:0 4px 4px 8px}
 #allmenu .hd b{font:500 18px 'Mitr',sans-serif;color:var(--ink)}
 #allmenu .x{width:44px;height:44px;border:0;border-radius:50%;background:rgba(31,35,64,.07);color:var(--ink);font-size:20px;cursor:pointer}
-#allmenu h4{margin:12px 6px 6px;font:500 12px 'Mitr',sans-serif;color:#7a6f86;letter-spacing:.04em}
-#allmenu .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#allmenu .grid button{position:relative;min-height:64px;padding:8px 6px;border:0;border-radius:14px;background:#fff;box-shadow:0 0 0 1.5px rgba(31,35,64,.12);color:var(--ink);font:400 14px/1.2 'Mitr',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-#allmenu .grid button small{font:500 9px 'Pixelify Sans',monospace;letter-spacing:.06em;color:#8a7f96}
-#allmenu .grid button:active{background:#fff1f6}
-#allmenu .grid button .n{position:absolute;top:4px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e0244f;color:#fff;font:500 11px/18px 'Mitr',sans-serif}
-#allmenu .grid button img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#f3e8ef}
+#allmenu h4{margin:14px 10px 4px;font:500 12px 'Mitr',sans-serif;color:#7a6f86;letter-spacing:.04em}
+#allmenu .list{display:flex;flex-direction:column}
+#allmenu .list button{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:400 16px 'Mitr',sans-serif;text-align:left;cursor:pointer}
+#allmenu .list button small{margin-left:auto;font:500 9px 'Pixelify Sans',monospace;letter-spacing:.06em;color:#9a8fa6}
+#allmenu .list button:active,#allmenu .list button:focus-visible{background:#fff1f6;outline:none}
+#allmenu .list button .n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e0244f;color:#fff;font:500 12px/20px 'Mitr',sans-serif;text-align:center}
+#allmenu .list button .n+small{margin-left:8px}
+#allmenu .list button img{width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#f3e8ef}
 @media (prefers-reduced-motion:reduce){#allmenu,#allmenu .sheet{transition:none}}
 </style>
 </head>
@@ -483,7 +484,7 @@ body.flying #world *,body.phoneon #world *{animation-play-state:paused!important
   <div class="who"><b>ค่ายศิริชัย</b><span>สัปดาห์ <span class="px" id="wk">-</span> · <span id="src"></span></span></div>
   <div class="cur"><span class="chip"><i style="background:#E3A83B;color:#3A2604">฿</i><span id="cash">-</span></span><span class="chip"><i style="background:#E8638C;color:#fff">★</i><span id="rep">-</span></span>
     <button class="hb" data-page="mail" aria-label="จดหมาย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="n" id="mailn"></span></button>
-    <button class="hb" data-page="settings" aria-label="ตั้งค่า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+    <button class="hb" id="menubtn" aria-label="เมนูทั้งหมด" aria-expanded="false" aria-controls="allmenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 </header>
 <button class="gift" data-page="checkin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.2" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>เช็กอินวันนี้ รับของ</button>
 <section id="girl" aria-label="มะลิอยากคุยด้วย">
@@ -495,7 +496,6 @@ body.flying #world *,body.phoneon #world *{animation-play-state:paused!important
 <div id="kru"><img src="../a/coach_face.webp" alt="ครูแดง"><span id="kru-t"></span></div>
 <button id="tod" class="tod" aria-label="เปลี่ยนเวลา"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="cap"></span></button>
 <nav class="side right" aria-label="เมนูลัด">
-  <button class="ico" id="menubtn" aria-label="เมนูทั้งหมด" aria-expanded="false" aria-controls="allmenu"><span class="cap">เมนู</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <button class="ico" id="storybtn" onclick="Story.openMap()" aria-label="เนื้อเรื่องหลัก"><span class="cap">เนื้อเรื่อง</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
   <button class="ico" id="morebtn" aria-label="เมนูเพิ่มเติม" aria-expanded="false"><span class="cap">เพิ่มเติม</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
   <div id="morepop" role="menu"><button data-page="cal" role="menuitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>ปฏิทิน</button><button data-page="cards" role="menuitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2" transform="rotate(-8 10 10)"/><rect x="9" y="6" width="11" height="15" rx="2"/></svg>การ์ดซัพพอร์ต</button><button id="todrow" role="menuitem"><span class="todi"></span><span>เวลา (ทดสอบ): <b class="todn"></b></span></button><button id="tourbtn" role="menuitem">❓ ดูวิธีใช้หน้านี้อีกครั้ง</button></div>
