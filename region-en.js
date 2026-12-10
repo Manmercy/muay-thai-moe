@@ -908,7 +908,7 @@ RG_ARRIVE.south=(G,D)=>{const top=rgTopGirl(G),mali=rgInT(G,"mali"),me=G.F[(G.re
   ...(top&&top.id!=="mali"?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"Chaba")}]:[]),
   ...rgIf(mali,[{n:"mali",f:"happy",l:"casual",with:"chaba",t:"Big sis Chaba! Mali gets the second ride! You used to give Mali sidecar rides when we were little!"},
     {n:"chaba",f:"happy",l:"casual",t:"…Still got the wrong person."},{n:"nar",t:"But on the second run it's Mali in the sidecar, and Chaba takes a loop along the beach that nobody asked for."},
-    {n:"chaba",f:"sad",l:"casual",with:"mali",t:"…Mali, quit Muay Thai."},{n:"mali",f:"surprised",l:"casual",t:"Huh? What did you say, Chaba?"},{n:"chaba",f:"happy",l:"casual",t:"…Nothing."},{fx:G2=>{G2.flags.cbQuit=1;}}]),
+    {n:"chaba",f:"sad",l:"casual",with:"mali",t:"…Mali, quit Muay Thai."},{n:"mali",f:"surprised",l:"casual",t:"Huh? What did you say, Chaba?"},{n:"chaba",f:"happy",l:"casual",t:"…It's nothing."},{fx:G2=>{G2.flags.cbQuit=1;}}]),
   {n:"chaba",f:"happy",l:"casual",t:`${D.name}… The champion hits hard but moves slowly. …Go in from round three.`},
   {fx:G2=>{if(me)me.morale=Math.min(100,(me.morale||0)+3);}},
   {n:"nar",t:me?`${me.name} remembers Chaba's tips · morale +3`:"Everyone remembers Chaba's tips."},

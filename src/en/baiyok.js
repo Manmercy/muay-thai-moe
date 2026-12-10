@@ -67,6 +67,14 @@ CHAT.prod_B.push(
   ["Grandma's knees are bad, but she still gets up at four every day to make porridge to sell.",[["Can you help her?",2,"I already slice the ginger every morning… but she won't let me lift the pot. She says a boxer's hands must be protected."],["Your grandma's tough.",1,"Grandma says someone who used to box doesn't lose to her own knees."],["Get her to rest sometimes.",1,"I did. She laughed at me."]]],
   ["Wait. Grandma used to box. I just heard her say it herself.",[["Ask her!",2,"…I'll ask on Sunday, when she's in a good mood."],["So that's how she could teach you elbows.",2,"Right… why did I never wonder about that?"],["She might've been joking.",0,"Grandma never jokes about boxing."]]],
   ["If Grandma's gone one day, I don't know what I'll wake up at five for.",[["For the boxing Grandma gave you.",2,"Yes. Grandma gave it to me before anyone else did."],["You have other people too.",2,"I know. I'm counting how many. More than I thought."],["Don't think about that yet.",1,"Okay… it was only a passing thought."]]]]},
+ /* v1.91.444 (Man: always second, always the backup — and the painter who sees colours) */
+ {id:"yb_second",need:G=>(ybF(G).bond||0)>=25,x:[
+  ["When I joined Golden Tiger I was thirteen and Ploy was captain. I got the black kit, but my real job was 'Ploy's backup.'",[["Backup how?",1,"Every night Ploy fought, I wrapped my hands, warmed up till I sweated, and sat ringside in case she got hurt."],["That must've been tiring.",2,"…Nobody ever asked if it was tiring."],["At least you learned up close from the captain.",1,"Yes. I watched every step, until my kick looked exactly like hers."]]],
+  ["Three years, and Ploy never got hurt once. Every night I'd finish warming up, unwrap my hands, and go back to the dorm.",[["So when did you get to fight?",1,"When Ploy had another bout, they sent me instead and announced me as 'Golden Tiger's substitute.'"],["You must have wished she'd get hurt sometimes.",0,"Never. …I never wanted anything that badly."],["That sounds lonely.",2,"…It was. I thought everyone felt like that."]]],
+  ["School was the same. Hundred metres on sports day, I came second six years running. Same winner every year. Nobody remembers second.",[["Well, now I'll remember.",2,"…What for? I think this is fine as it is."],["Second is still good.",1,"Everyone says that. Then they turn round and photograph the winner."],["Did you want to be first?",1,"I don't know. …Nobody asked, so I never asked myself."]]]]},
+ {id:"yb_paint",need:G=>(ybF(G).bond||0)>=55&&!!(G.seen&&G.seen.ybk_second),x:[
+  ["The notebook I carry isn't just numbers. The back half is drawings. …I've never shown anyone.",[["Can I see?",2,"…Okay. This page is Grandma's hands. I painted it last night."],["You don't have to show me. I'm glad just knowing you draw.",2,"…Then one day I'll show you myself."],["Why not show anyone?",1,"At Golden Tiger, drawing cost you your break."]]],
+  ["I copy other people's moves fast because I've drawn since I was little. To draw something you have to look a long time, until you see how it moves.",[["Copying is a gift, you know.",1,"They called it a gift at Golden Tiger. It never sounded like praise."],["You notice so much.",2,"…I'm good at noticing others. Never myself."],["Try drawing your own moves sometime.",2,"…My own moves. I'm not sure what they look like."]]]]},
  /* event chats */
  {id:"yb_tg",need:G=>!!(G.flags&&G.flags.tgAbs!=null&&!G.flags.tgEnd&&G.flags.tgCh2)&&!ybFree(G),x:[
   ["Coach Kriangkrai is making me watch Fah's tapes every night again, like when I was fifteen.",[["Do you want to watch them?",2,"…I do. But not to find weaknesses. I want to see when she smiles."],["Watching to win is fine too.",1,"I'll win, but not because of those tapes."],["Just say no.",0,"There's no such word as 'no' there."]]],
@@ -288,3 +296,40 @@ if(typeof LIVE_VOICE!=="undefined")LIVE_VOICE.prod_B={greet:["h|…Baiyok, Siric
  r:{price:{g:["h|I already knocked the price down. It can't go lower."]},order:{g:["h|Written down. My handwriting is neat. It won't go to the wrong place."]},hype:{g:["h|(kicks the bag behind the camera three times) Like that."]},fan:{g:["s|…Thanks. I read every comment."]},
   troll:{g:["h|Thanks for watching. Want to train at the temple yard at five a.m.?"],b:["a|…Not answering. I'd rather go train."]},pet:{g:["s|…Cute. (stares for a very long time)"]},food:{g:["h|Grandma's rice porridge, by the Mae Kha canal. The best."]},dare:{g:["s|…Meow. No recording."]}}};
 if(typeof LIVE_HOST!=="undefined")LIVE_HOST.prod_B="Few words, straight answers · no special bonus";
+
+/* v1.91.444 (Man): Baiyok was always second and always the backup — Ploy's spare at Golden Tiger, second on every school sports day —
+   so copying came easily and she stopped thinking she was any good. The manager tells her she has been really good all along.
+   Deeper in, she paints: she sees every fighter as a colour and herself as plain water. */
+EVENTS.push(
+ {id:"ybk_hint",look:"casual",bg:"camp",pri:22,when:G=>ybOK(G)&&(ybF(G).bond||0)>=12&&ybGap(G),steps:[{fx:ybMark},
+  xN("Baiyok drops by in the afternoon and watches Kati kick pads for five minutes without a word."),
+  xN("Then she kicks the next pad once, exactly like Kati, from the hip angle to the breath. Nobody in camp looks over except you."),
+  xB("pout","I've got Kati's kick now."),
+  {n:"nar",t:"What do you say?",choice:[{t:"\"That was spot on. What does a Baiyok kick look like?\"",fx:G=>{add(G,"prod_B","bond",2);},then:[xB("surprised","…I don't know. Nobody's ever asked.")]},{t:"\"You've got sharp eyes.\"",fx:G=>{add(G,"prod_B","bond",1);},then:[xB("happy","Sharp eyes. …That one I'll accept.")]}]},
+  xN("Before she leaves you see her sketching in the little notebook. Not numbers: a line drawing of a kicking foot. Then she snaps it shut."),
+  xB("flustered","…It's nothing."),
+  {inject:G=>ybBond(G,2)}]},
+ {id:"ybk_second",look:"casual",bg:"fair_ring",pri:28,when:G=>ybOK(G)&&!!G.seen.ybk_hint&&!!G.seen["xlh_prod_B_0"]&&(ybF(G).bond||0)>=40&&ybGap(G),steps:[{fx:ybMark},
+  xN("Saturday night at the temple fair. Baiyok wins by knockout in round two with a teep the whole crowd recognises: Ploy's teep."),
+  {n:"npc",who:"Ringside fan",t:"That's Ploy to a T! Where's the real Ploy got to?"},
+  {n:"npc",who:"Local reporter",t:"Baiyok, how does it feel when people say you fight just like Ploy of Sirichai?"},
+  xB("happy","…Glad. Ploy's good."),
+  xN("Backstage she unwraps her hands slowly. Nobody asks for a photo. Nobody mentions the third kick, the one she came up with herself, that almost ended it in round one."),
+  xB("pout","I'm used to it. Three years as Ploy's backup at Golden Tiger. Six years second at school. People only look at first."),
+  xB("sad","They called me a genius. They meant a genius at copying. So I copied until it was a habit. Everyone else's always looked worth more than mine."),
+  xB("pout","…It's fine. I think this is good enough."),
+  {n:"nar",t:"Baiyok rolls her wraps up neatly, like every night.",choice:[{t:"\"Baiyok, you've been really, really good all along.\"",fx:G=>{add(G,"prod_B","bond",4);(G.flags=G.flags||{}).ybSeen=1;},then:[xN("The hands rolling the wrap stop halfway."),xB("surprised","…Can you say that again?"),xN("You say it again, slowly. Baiyok bows her head until her hair hides her eyes. Her shoulders shake once."),xB("sad","Not good like Ploy. Not good for a runner-up. …Just good."),xB("flustered","I didn't even know I was waiting for someone to say that. Just once."),xN("She opens the notebook and writes one line on a blank page: 'I'm good (someone said so).' Then she crosses out the part in brackets.")]},{t:"\"Second's not bad. Don't overthink it.\"",fx:G=>{add(G,"prod_B","bond",1);(G.flags=G.flags||{}).ybSecondCold=1;},then:[xB("pout","…Right. Everyone says that."),xN("She smiles at you, the smile she gives reporters, and walks out alone.")]}]},
+  xN("On the way out a boy runs up for an autograph, holding a poster with a tiny photo of Baiyok in the bottom corner."),
+  xB("happy","…Sign by my picture. Right there."),
+  {inject:G=>ybBond(G,3)}]},
+ {id:"ybk_water",look:"casual",bg:"food",pri:28,when:G=>ybOK(G)&&!!G.seen.ybk_second&&!!(G.seen&&G.seen.yb_paint)&&(ybF(G).bond||0)>=70&&ybGap(G),steps:[{fx:ybMark},
+  xN("A holy day; Grandma's rice-soup shop is shut. Baiyok spreads paper on the wooden table out back: a watercolour palette, a glass of plain water, and the little notebook open at the back."),
+  xB("pout","You have to be really close for me to tell this. …I see fighters as colours."),
+  xN("She turns the pages one by one. Kati is the red-orange of an ember that won't go out. Mali is pink with a razor-sharp gold edge. Rin is a cool blue that burns hot in the middle like a gas flame. Ploy is deep green, a forest at dawn. Fah is orange and black with lightning across it."),
+  xB("sad","Mine's like plain water. No colour. Because I don't have one, I see everyone else's more clearly than anyone, and I can put on anyone easily."),
+  xB("pout","Sometimes I wonder where someone with no colour belongs in the picture."),
+  {n:"nar",t:"Baiyok sets her brush down beside the glass of water.",choice:[{t:"\"No colour, but you can't do without it if the picture's going to be whole.\"",fx:G=>{add(G,"prod_B","bond",4);(G.flags=G.flags||{}).ybWater=1;},then:[xN("You point at the glass. Every colour on the paper had to touch water first. Without water it's just a hard cake in the palette."),xB("surprised","…I've used a glass like this for ten years. I never thought of it being in every picture.")]},{t:"\"Only clear water catches the light. You've got a light of your own.\"",fx:G=>{add(G,"prod_B","bond",4);(G.flags=G.flags||{}).ybWater=1;},then:[xN("Afternoon sun passes through the glass and throws a trembling ring of light onto the blank paper."),xB("flustered","…I didn't paint that bit. It's the prettiest thing on the page.")]}]},
+  xB("happy","Next page I'll paint the whole camp together. …And I won't forget to put myself in the middle."),
+  {inject:G=>G.flags&&G.flags.ybSecondCold?[xN("Baiyok speaks quietly while rinsing her brush."),xB("pout","At the fair you said second's not bad. I was angry for three days."),xB("happy","Today I know what you really meant. …But next time, you can just say I'm good.")]:[]},
+  xN("(For the first time, Baiyok paints the water into the middle of the picture.)"),
+  {inject:G=>ybBond(G,3)}]});

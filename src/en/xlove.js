@@ -105,8 +105,8 @@ function byCampKit(G){const f=G&&G.F&&G.F.prod_B;if(!f||f.camp!=="player")return
 const XL_PROF={
  prod_B:{age:20,height:"171 cm",blood:"B",bday:"14 February",home:"Chiang Mai · her grandmother's house by the Mae Kha canal",heritage:"Her grandmother's boxing (before Golden Tiger)",
   personality:"Calm, terse, so straightforward she seems cold. Kind, without knowing how to show it. Learning to enjoy boxing for the first time.",likes:["Wooden-Handled Jump Rope","Rice soup at 5 a.m.","Training in the rain"],
-  dislikes:["Whistles","Black kit","The words 'as planned'"],hobby:"Counts her kicks a hundred at a time and writes them in a little notebook",
-  story:"Her grandmother taught her boxing from age seven. Golden Tiger took her at thirteen; ten hours a day made her a prodigy who never smiled, until the day she fought under her own name.",
+  dislikes:["Whistles","Black kit","The words 'as planned'"],hobby:"Counts her kicks a hundred at a time in a little notebook. The back half is watercolours she has never shown anyone.",
+  story:"Grandma taught her to fight at seven. Second on every school sports day, she was taken by Golden Tiger at thirteen as Ploy's backup. She copied so fast they called her a genius, but never thought she was any good, until the day she fought under her own name.",
   secret:"Keeps the ticket of every fight against Sirichai in a shoebox, with the result written on the back."},
  pailin:{age:31,height:"175 cm",blood:"A",bday:"23 August",home:"Korat · now a condo near Vector's lab in Bangkok",heritage:"Korat boxing (same line as Ploy) + sports science",
   personality:"Confident, thinks in numbers, a sharp teaser. Slow to admit she's wrong, but always honest with the data. Worries about her sister more than she lets on.",likes:["Black coffee, no sugar","Spreadsheets","The sea of mist at Khao Yai"],
