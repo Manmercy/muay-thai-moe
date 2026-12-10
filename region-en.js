@@ -1377,7 +1377,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
   {n:"fah",f:"angry",l:"casual",with:"lada",t:"You fight that well, but all night you never once looked at your father... are you just a machine? Why do you obey him like that?"},
   {n:"npc",who:"Khun Krerk",t:"Ladda. Let's go."},
   {n:"lada",f:"happy",l:"casual",with:"fah",t:"A machine? Haha, sure, that's a cute name… machines don't have to answer questions."},
-  {n:"fah",f:"angry",l:"casual",with:"lada",t:"Fah doesn't even have parents to obey. They left when Fah was little... but at least every fight Fah fights, Fah chose!"},
+  {n:"fah",f:"angry",l:"casual",with:"lada",t:"Fah doesn't even have parents to give in to. Dad's dead, and Mom left when Fah was little… but at least every fight Fah fights, Fah chose!"},
   {n:"nar",show:[{id:"fah",l:"casual"},{id:"lada",l:"casual"}],t:"Ladda stops half a step. The laughter goes quiet, and the hand gripping the edge of her hood slowly loosens. For a moment her blue eye wavers, as if someone else were looking out."},
   {n:"lada",f:"sad",l:"casual",with:"fah",t:"...No one has ever asked me what I chose."},
   {n:"nar",show:[{id:"lada",l:"casual"}],t:"Then the pink eye lights up again. Ladda grins as wide as before and waves at Fah like they just finished playing."},

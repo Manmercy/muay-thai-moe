@@ -19,7 +19,7 @@ const PROFILES={
   likes:["Black coffee, no sugar","Nicely color-coded spreadsheets","Quiet places like temples or libraries"],
   dislikes:["Crowded places","People who exaggerate","Unnecessary risks"],
   hobby:"Edits fight-analysis clips for her channel with 312 subscribers",
-  story:"A scholarship honours student from Bangkok, from a family of engineers; her father expects her to take over his company. In high school, jealous classmates beat her up and mocked her as all brains and a weak body, so she secretly started Muay Thai until she could stand up to them. She chose sports science in Chiang Mai over engineering, then worked as an analyst for Golden Tiger, and quit when the owner made an injured fighter fight.",
+  story:"A scholarship honours student from Bangkok, from a family of engineers; her father, an engineering professor who also owns a company, expects her to take it over. In high school, jealous classmates beat her up and mocked her as all brains and a weak body, so she secretly started Muay Thai until she could stand up to them. She chose sports science in Chiang Mai over engineering, then worked as an analyst for Golden Tiger, and quit when the owner made an injured fighter fight.",
   secret:"Her parents never knew she started boxing because she was bullied · She was knocked out in front of her family in her first fight; ever since, she's been afraid of big stages and tries to calculate everything so it never happens again."},
  ploy:{age:26,height:"175 cm",blood:"AB",bday:"January 1",home:"Nakhon Ratchasima",heritage:"Korat style (suggested)",
   personality:"Gifted from birth, calm, disciplined, protective of juniors, but has never known what losing feels like",
@@ -33,8 +33,8 @@ const PROFILES={
   likes:["Isan sausage","Grandma's old motorbike","Turning everything into a contest"],
   dislikes:["Being pitied","Lots of rules","Places where you must be prim, like temples"],
   hobby:"Draws tiger tattoo designs in her sketchbook",
-  story:"Raised by her grandma alone. Grandma took her to get a tiger tattoo at fifteen, saying tigers mean protection, not ferocity",
-  secret:"Terrified of thunder, even though her name means 'sky'"},
+  story:"Her mother walked out on a stormy night when Fah was small. Her father drank and was in debt, but he was a good dad. Debt collectors came to her school, so she worked from a young age at a moo kata place and a bar. She once stepped in to save a friend from a teen biker gang and was badly hurt, which is why she took up Muay Thai · Her father died of cancer when she was fourteen; Grandma took her in and took her to get the tiger tattoo at fifteen, saying a tiger means protection, not ferocity.",
+  secret:"Terrified of thunder, even though her name means sky · Deep down she wants to be a sweet, gentle girl, but boys tend to be scared of her and look away"},
 };
 const COACH={name:"Coach Daeng",color:"#c98a5a"};
 // unlock thresholds (bond)

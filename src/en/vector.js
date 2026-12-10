@@ -393,7 +393,7 @@ EVENTS.push(
     {n:"nar",t:"Fah turns and runs up the stairs toward the roof."}]
    :[{n:"nar",bg:"camp",t:"Mali whispers about the three-hundred-thousand cheque to Fah over dinner. Fah puts down her spoon and goes up to the roof with her plate half full."}]},
   {n:"nar",bg:"rooftop",t:"On the gym roof, Ploy sits in her usual spot. Fah drops down beside her without asking."},
-  {n:"fah",f:"angry",l:"casual",t:"Everyone who matters leaves. Mom and Dad left the night of the storm. Grandpa Chai left. …And now you're going too."},
+  {n:"fah",f:"angry",l:"casual",t:"Everyone who matters leaves. Mom left on a stormy night, Dad's gone, Grandpa Chai's gone… and now you're leaving too."},
   {n:"ploy",f:"sad",l:"casual",t:"I haven't gone anywhere, Fah."},
   {n:"fah",f:"sad",l:"casual",t:"But you didn't say you won't!"},
   {n:"ploy",f:"sad",l:"casual",t:"…I can't promise. Promising and not doing it is worse than not promising."},
