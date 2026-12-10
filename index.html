@@ -13053,7 +13053,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.434";
+const VERSION="1.91.435";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -25842,7 +25842,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const mobile=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||/Mobi|Android|iPhone/.test(ua);
   const base=()=>{const p={distinct_id:aid,$session_id:sid,v:typeof VERSION!=="undefined"?VERSION:"",lang:window.LANG||"th",
       device:mobile?"mobile":"desktop",os,app:inapp,$screen_width:screen.width,$screen_height:screen.height,$current_url:location.origin+location.pathname,$lib:"mtm"};
-    if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":"story";if(G.casual)p.girl=G.casual.pick;}
+    if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":"story";if(G.casual)p.girl=G.casual.pick;p.dust=G.dust||0; /* v1.91.435: star dust balance on every event */}
     return p;};
   const send=(beacon)=>{if(!q.length)return;const body=JSON.stringify({api_key:STATS_KEY,batch:q});q=[];
     try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(STATS_HOST+"/batch/",new Blob([body],{type:"text/plain"}));return;}
@@ -25924,6 +25924,23 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   /* every popup in a running game: which one and how long it stayed open */
   let curM=null,curMT=0,mN=0;setInterval(()=>{try{if(typeof UI==="undefined"||typeof G==="undefined"||!G||!G.player)return;const m=UI.modal&&UI.modal.type||null;if(m===curM)return;
     if(curM&&mN++<40)track("modal",{type:curM,s:Math.round((Date.now()-curMT)/1000)});curM=m;curMT=Date.now();}catch(e){}},1000);
+  /* v1.91.435 (Man, 10 Dec: "track many points so we know how players behave") */
+  const wrapFn=(name,fn)=>{const o=window[name];if(typeof o!=="function")return;window[name]=function(){let pre;try{pre=fn.before?fn.before.apply(this,arguments):null;}catch(e){}const r=o.apply(this,arguments);try{fn.after(r,pre,arguments);}catch(e){}return r;};};
+  const nCards=()=>{try{return Object.keys(G.cards||{}).length;}catch(e){return null;}};
+  /* every gacha pull: which box, what came out, new or duplicate, star dust left (dust is only ever spent here) */
+  for(const [fnName,box] of [["gachaPull","n"],["xmasPull","xmas"],["loyPull","loy"]])
+    wrapFn(fnName,{before:()=>({dust:G.dust||0,cards:Object.assign({},G.cards||{})}),
+      after:(r,pre)=>{if(!r||!r.id)return;const C=typeof CARDS!=="undefined"&&CARDS[r.id];track("gacha_pull",{box,rarity:C?C.r:null,card:r.id,is_new:!(pre&&pre.cards[r.id]),spent:pre?pre.dust-(G.dust||0):null,dust_left:G.dust||0,cards_owned:nCards()});}});
+  /* Christmas: the joy gauge (every gain, the moment it fills), each mini-game's score, the finale */
+  const XWHY={"แจกของขวัญ":"gifts","ล้อมจับซานต้าปลอม":"gang","ไล่จับกวางปลอม":"reindeer"};
+  const xL=()=>{try{return typeof xmasOf==="function"&&G?xmasOf(G):null;}catch(e){return null;}};
+  wrapFn("xpAdd",{before:()=>{const L=xL();return L?L.pts||0:0;},after:(r,was,a)=>{const L=xL();if(!L||!a[1])return;const now=L.pts||0,max=typeof XP_MAX!=="undefined"?XP_MAX:1300;
+    track("xmas_points",{gain:a[1],why:XWHY[a[2]]||String(a[2]||"").slice(0,20),total:now,full:now>=max,days_played:(L.xw||[]).length});
+    if(was<max&&now>=max)track("xmas_gauge_full",{total:now,gift_runs:L.runs||0,gang_runs:L.gruns||0,reindeer:L.tumC||0,date:new Date().toISOString().slice(0,10)});}});
+  wrapFn("xmasResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_gift_result",{score:S.score||0,tier:L?L.tier:null,best:L?L.best:null,runs:L?L.runs:null,hard:!!S.hard});}});
+  wrapFn("xgFinish",{after:(r,pre,a)=>{const R=a[1]||{},T=typeof xgTier==="function"?xgTier(R.score||0,R.boss):null;
+    track("xmas_gang_result",{score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
+  wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return !!(L&&L.fin);},after:(r,seen)=>{const L=xL();track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null});}});
   /* acts defined by files loaded after this one (online.js, ui2.js) */
   setTimeout(()=>{const LATE={hofopen:"hof_open",hofon:"hof_join",hofoff:"hof_leave",lbon:"lb_show",lboff:"lb_hide",fbsend:"feedback_sent",quickmode:"quick_mode_open",qout:"quick_mode_leave"};
     for(const k in LATE)wrapAct(k,()=>track("feature",{name:LATE[k]}));},0);
@@ -26130,7 +26147,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="b937cce1f8";
+var B="90b61981ee";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
