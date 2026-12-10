@@ -112,6 +112,10 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapFn("xpAdd",{before:()=>{const L=xL();return L?L.pts||0:0;},after:(r,was,a)=>{const L=xL();if(!L||!a[1])return;const now=L.pts||0,max=typeof XP_MAX!=="undefined"?XP_MAX:1300;
     track("xmas_points",{gain:a[1],why:XWHY[a[2]]||String(a[2]||"").slice(0,20),total:now,full:now>=max,days_played:(L.xw||[]).length});
     if(was<max&&now>=max)track("xmas_gauge_full",{total:now,gift_runs:L.runs||0,gang_runs:L.gruns||0,reindeer:L.tumC||0,date:new Date().toISOString().slice(0,10)});}});
+  /* v1.91.450: does wearing training cards make fighters grow much faster? Average stat gain per fighter-week, with and without cards, every 4 weeks */
+  wrapFn("weekTrain",{after:(r,pre,a)=>{const G0=a[0];if(!G0||G0.casual)return;G0.flags=G0.flags||{};const C=G0.flags.cgr=G0.flags.cgr||{c:0,cn:0,n:0,nn:0,w:gameWeek(G0)};
+    for(const f of roster(G0)){if(!f.gains||f.plan.preset==="rest")continue;const g=Object.values(f.gains).reduce((x,v)=>x+(v||0),0);if((f.scards||[]).length){C.c+=g;C.cn++;}else{C.n+=g;C.nn++;}}
+    if(gameWeek(G0)-C.w>=4){track("train_growth",{card_avg:C.cn?+(C.c/C.cn).toFixed(3):null,nocard_avg:C.nn?+(C.n/C.nn).toFixed(3):null,card_n:C.cn,nocard_n:C.nn,season:G0.season||1});G0.flags.cgr={c:0,cn:0,n:0,nn:0,w:gameWeek(G0)};}}});
   wrapFn("xmasResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_gift_result",{score:S.score||0,tier:L?L.tier:null,best:L?L.best:null,runs:L?L.runs:null,hard:!!S.hard});}});
   wrapFn("xgFinish",{after:(r,pre,a)=>{const R=a[1]||{},T=typeof xgTier==="function"?xgTier(R.score||0,R.boss):null;
     track("xmas_gang_result",{score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
