@@ -68,11 +68,11 @@ CHAT.prod_B.push(
   ["Wait. Grandma used to box. I just heard her say it herself.",[["Ask her!",2,"…I'll ask on Sunday, when she's in a good mood."],["So that's how she could teach you elbows.",2,"Right… why did I never wonder about that?"],["She might've been joking.",0,"Grandma never jokes about boxing."]]],
   ["If Grandma's gone one day, I don't know what I'll wake up at five for.",[["For the boxing Grandma gave you.",2,"Yes. Grandma gave it to me before anyone else did."],["You have other people too.",2,"I know. I'm counting how many. More than I thought."],["Don't think about that yet.",1,"Okay… it was only a passing thought."]]]]},
  /* v1.91.444 (Man: always second, always the backup — and the painter who sees colours) */
- {id:"yb_second",need:G=>(ybF(G).bond||0)>=25,x:[
+ {id:"yb_second",need:G=>(ybF(G).bond||0)>=35,x:[
   ["When I joined Golden Tiger I was thirteen and Ploy was captain. I got the black kit, but my real job was 'Ploy's backup.'",[["Backup how?",1,"Every night Ploy fought, I wrapped my hands, warmed up till I sweated, and sat ringside in case she got hurt."],["That must've been tiring.",2,"…Nobody ever asked if it was tiring."],["At least you learned up close from the captain.",1,"Yes. I watched every step, until my kick looked exactly like hers."]]],
   ["Three years, and Ploy never got hurt once. Every night I'd finish warming up, unwrap my hands, and go back to the dorm.",[["So when did you get to fight?",1,"When Ploy had another bout, they sent me instead and announced me as 'Golden Tiger's substitute.'"],["You must have wished she'd get hurt sometimes.",0,"Never. …I never wanted anything that badly."],["That sounds lonely.",2,"…It was. I thought everyone felt like that."]]],
   ["School was the same. Hundred metres on sports day, I came second six years running. Same winner every year. Nobody remembers second.",[["Well, now I'll remember.",2,"…What for? I think this is fine as it is."],["Second is still good.",1,"Everyone says that. Then they turn round and photograph the winner."],["Did you want to be first?",1,"I don't know. …Nobody asked, so I never asked myself."]]]]},
- {id:"yb_paint",need:G=>(ybF(G).bond||0)>=55&&!!(G.seen&&G.seen.ybk_second),x:[
+ {id:"yb_paint",need:G=>(ybF(G).bond||0)>=60&&!!(G.seen&&G.seen.ybk_second),x:[
   ["The notebook I carry isn't just numbers. The back half is drawings. …I've never shown anyone.",[["Can I see?",2,"…Okay. This page is Grandma's hands. I painted it last night."],["You don't have to show me. I'm glad just knowing you draw.",2,"…Then one day I'll show you myself."],["Why not show anyone?",1,"At Golden Tiger, drawing cost you your break."]]],
   ["I copy other people's moves fast because I've drawn since I was little. To draw something you have to look a long time, until you see how it moves.",[["Copying is a gift, you know.",1,"They called it a gift at Golden Tiger. It never sounded like praise."],["You notice so much.",2,"…I'm good at noticing others. Never myself."],["Try drawing your own moves sometime.",2,"…My own moves. I'm not sure what they look like."]]]]},
  /* event chats */
@@ -309,7 +309,7 @@ EVENTS.push(
   xN("Before she leaves you see her sketching in the little notebook. Not numbers: a line drawing of a kicking foot. Then she snaps it shut."),
   xB("flustered","…It's nothing."),
   {inject:G=>ybBond(G,2)}]},
- {id:"ybk_second",look:"casual",bg:"fair_ring",pri:28,when:G=>ybOK(G)&&!!G.seen.ybk_hint&&!!G.seen["xlh_prod_B_0"]&&(ybF(G).bond||0)>=40&&ybGap(G),steps:[{fx:ybMark},
+ {id:"ybk_second",look:"casual",bg:"fair_ring",pri:28,when:G=>ybOK(G)&&!!G.seen.ybk_hint&&!!G.seen["xlh_prod_B_0"]&&(ybF(G).bond||0)>=50&&!!((G.chatSeen||{}).prod_B||[]).includes("yb_second")&&ybGap(G),steps:[{fx:ybMark},
   xN("Saturday night at the temple fair. Baiyok wins by knockout in round two with a teep the whole crowd recognises: Ploy's teep."),
   {n:"npc",who:"Ringside fan",t:"That's Ploy to a T! Where's the real Ploy got to?"},
   {n:"npc",who:"Local reporter",t:"Baiyok, how does it feel when people say you fight just like Ploy of Sirichai?"},

@@ -153,7 +153,7 @@ const EVENTS=[
      {n:"kati",f:"happy",t:"หนูอยากให้คนเห็นว่าผู้หญิงจากค่ายเก่า ๆ ก็เป็นแชมป์ได้ ไม่ต้องมีเงิน ไม่ต้องมีชื่อเสียง มีแค่หัวใจก็พอ"}]}]}]},
 
  /* v1.91.438 (Man, 11 Dec): Kati's charm is being ordinary — a shy child who found a friend in Muay Thai when her world broke. Grandpa Chai's first words to her, passed on to a silent kid in her Saturday class */
- {id:"kati_lang",look:"train",when:G=>G.week>=5&&inCamp(G,"kati")&&!!(G.seen&&G.seen.kati_why)&&hAt(G,"kati")>=3,bg:"gym",steps:[
+ {id:"kati_lang",look:"train",when:G=>G.week>=5&&inCamp(G,"kati")&&!!(G.seen&&G.seen.kati_why)&&hAt(G,"kati")>=10,bg:"gym",steps:[
   {n:"nar",t:"เช้าวันเสาร์ คลาสเด็กของกะทิมีเด็กใหม่ เด็กผู้หญิงตัวเล็กยืนกอดกระเป๋าอยู่หลังเสามุมเวที ไม่ยอมพูดกับใครเลยทั้งชั่วโมง"},
   {n:"kati",f:"happy",t:"ไม่เป็นไรค่ะ ปล่อยน้องยืนดูไปก่อน …หนูเคยยืนตรงนั้นมาก่อน"},
   {n:"me",t:G=>`ตรงนั้น? หลังเสาน่ะเหรอ`},
@@ -1311,7 +1311,7 @@ EVENTS.push(
   {n:"rin",f:"flustered",l:"train",t:G=>`${CALL(G,"rin")}คะ… สารภาพก็ได้ ฉันสายตาสั้นสามร้อย ตอนชกจริงถอดแว่น ฉันเลยต้องจำทุกอย่างก่อนขึ้นเวที นั่นแหละที่มาของข้อมูลทั้งหมด`},
   {choice:[{t:"(พาไปร้านแว่นในเมือง จ่ายให้เอง ฿1,500)",fx:G=>{G.cash-=1500;add(G,"rin","bond",5);add(G,"rin","trust",4);MEM(G,"rin_glasses");},then:[{n:"rin",f:"flustered",l:"casual",t:"…กรอบนี้เบากว่าเดิมครึ่งหนึ่ง ฉันจะคืนเงินให้นะคะ ผ่อนได้ไหม"},{n:"nar",t:"ระหว่างทางกลับ รินเดินชิดกว่าทุกครั้ง เพราะยังปรับสายตาไม่ได้ …มั้ง"},{n:"rin",f:"flustered",l:"casual",t:"แพรวส่งข้อความมาค่ะ 'ใส่แว่นใหม่แล้วยิ้มทั้งรูป' …ฉันไม่ได้ยิ้มสักหน่อย"}]},
    {t:"แบบนี้ยิ่งเก่งนะ ชกด้วยความจำ",fx:G=>{add(G,"rin","morale",6);G.F.rin.a.iq=Math.min(stCap(G.F.rin),G.F.rin.a.iq+.3);MEM(G,"rin_memory");},then:[{n:"rin",f:"happy",l:"train",t:"…ไม่มีใครเคยมองแบบนี้ ขอบคุณค่ะ ฉันจะจำคำนี้ด้วย"},{n:"nar",t:"(การอ่านเกมของรินดีขึ้นเล็กน้อย)"}]}]}]},
- {id:"rin_dad",look:"casual",when:G=>G.week>=26&&inCamp(G,"rin"),bg:"night",steps:[
+ {id:"rin_dad",look:"casual",when:G=>G.week>=26&&inCamp(G,"rin")&&hAt(G,"rin")>=8,bg:"night",steps:[
   {n:"nar",t:"สามทุ่ม รินนั่งอยู่หน้าค่าย มือถือสั่นไม่หยุด หน้าจอขึ้นว่า 'พ่อ (ศ.ดร.)'"},
   {n:"rin",f:"sad",l:"casual",t:"พ่อเป็นอาจารย์คณะวิศวะค่ะ แล้วก็มีบริษัทของตัวเองด้วย อยากให้ฉันกลับไปรับช่วงต่อ ไม่ใช่มาชกมวยต่างจังหวัด"},
   {n:"rin",f:"sad",l:"casual",t:G=>`พ่อบอกว่าอย่าเอาเวลาไปทำเรื่องไร้สาระ ${CALL(G,"rin")}คิดว่า… พ่อพูดถูกไหมคะ`},
@@ -3388,7 +3388,7 @@ EVENTS.push(
     {n:"rin",f:"happy",l:"casual",t:"…ผลลัพธ์ตรงกันค่ะ มะลิคิดเร็วกว่าฉันสี่วินาที"},
     {n:"mali",f:"happy",l:"casual",t:"แล้วพี่รินก็จ่ายค่ากุ้งให้มะลิไปแล้วนะ~ ไม่ต้องคืน …มะลิเลี้ยงน้ำแข็งเปล่าคืนสี่แก้ว!"}]}]}]},
  /* v1.91.439 (Man, 11 Dec): Mali — the school beauty who never believed she was that cute; strong, fierce, and scared people will hate that side. Knot: she snaps at bullies at the market and runs. Untied: "the angry one and the smiling one are both you" */
- {id:"mali_fierce",look:"casual",bg:"market_morning",when:G=>inCamp(G,"mali")&&G.week>=9&&hAt(G,"mali")>=5&&!!(G.seen&&G.seen.mali_flowers),steps:[
+ {id:"mali_fierce",look:"casual",bg:"market_morning",when:G=>inCamp(G,"mali")&&G.week>=9&&hAt(G,"mali")>=6&&!!(G.seen&&G.seen.mali_flowers),steps:[
   {n:"nar",bg:"market_morning",t:"เช้าวันเสาร์ มะลิพาเด็ก ๆ คลาสวันเสาร์มาซื้อผลไม้ที่ตลาด แผงมาลัยของยายคนหนึ่งตั้งอยู่ริมทางเดิน"},
   {n:"nar",t:"วัยรุ่นผู้ชายสามคนเดินเบียดผ่าน คนหนึ่งปัดถาดมาลัยตกพื้นแล้วหัวเราะ ว่ายายขายของเกะกะทางคนเดิน"},
   {n:"nar",t:"ยายก้มเก็บมาลัยที่เปื้อนดินทีละพวง มือสั่น"},
@@ -3416,7 +3416,7 @@ EVENTS.push(
  {id:"mali_grown",look:"casual",bg:"camp",when:G=>inCamp(G,"mali")&&!!G.seen.mali_split&&kcLate(G,20),steps:[{inject:G=>MALI_GROWN(G,{})}]},
 
  /* v1.91.440 (Man, 11 Dec): Rin — scholarship honours kid, beaten and mocked as all brains and a weak body; she learned Muay Thai and stood up to them, and never told her parents. Knot: an old schoolmate at a weigh-in; untie: "you were never weak — they were rotten — strong, squared" */
- {id:"rin_scar",look:"train",bg:"backstage",when:G=>inCamp(G,"rin")&&G.week>=11&&hAt(G,"rin")>=5&&!!(G.seen&&G.seen.rin_flinch),steps:[
+ {id:"rin_scar",look:"train",bg:"backstage",when:G=>inCamp(G,"rin")&&G.week>=11&&hAt(G,"rin")>=10&&!!(G.seen&&G.seen.rin_flinch),steps:[
   {n:"nar",bg:"backstage",t:"หลังเวทีก่อนชั่งน้ำหนัก ผู้หญิงแต่งตัวดีคนหนึ่งในทีมสปอนเซอร์หยุดเดินตรงหน้าริน"},
   {n:"npc",who:"ผู้หญิงจากโรงเรียนเก่า",t:"อ้าว ยัยแว่นเด็กทุนนี่! ยังเก่งแต่เรียนอยู่ไหม ตัวแค่นี้ ผลักทีเดียวก็ล้มแล้วไม่ใช่เหรอ"},
   {n:"nar",t:"รินยืนนิ่ง มือกำสายกระเป๋าแน่น แล้วเริ่มพูดเสียงเรียบ"},
@@ -3449,7 +3449,7 @@ EVENTS.push(
  {id:"rin_grown",look:"casual",bg:"kitchen",when:G=>inCamp(G,"rin")&&!!G.seen.rin_kidgame&&kcLate(G,30),steps:[{inject:G=>RIN_GROWN(G,{})}]},
 
  /* v1.91.442 (Man, 11 Dec): Ploy — the all-sports "genius" who actually worked for it; good at everything until it felt empty, chose Muay Thai because the ring makes her heart race; chill underneath, cares from a distance, and the one who makes the first move */
- {id:"ploy_genius",look:"train",bg:"camp",when:G=>inCamp(G,"ploy")&&!!(G.seen&&G.seen.ploy_quiet)&&absWeek(G)>=(((G.flags||{}).ployJoinedAbs)??-99)+6&&hAt(G,"ploy")>=4,steps:[
+ {id:"ploy_genius",look:"train",bg:"camp",when:G=>inCamp(G,"ploy")&&!!(G.seen&&G.seen.ploy_quiet)&&absWeek(G)>=(((G.flags||{}).ployJoinedAbs)??-99)+6&&hAt(G,"ploy")>=6,steps:[
   {n:"nar",bg:"camp",t:"เย็นวันศุกร์ หลังพลอยคุมซ้อมรุ่นน้องครบสิบยก เด็กฝึกสองคนนั่งหอบอยู่หลังกระสอบ ไม่รู้ว่าคุณกับพลอยยืนอยู่หลังเสา"},
   {n:"npc",who:"เด็กฝึกในค่าย",t:"ใครจะไปซ้อมแบบพี่พลอยได้ล่ะ เขาเป็นอัจฉริยะนี่ เกิดมาก็เก่งแล้ว"},
   {n:"npc",who:"เด็กฝึกในค่าย",t:"นั่นดิ เราซ้อมไปก็ไม่มีวันเป็นแบบนั้นหรอก"},
@@ -3489,7 +3489,7 @@ EVENTS.push(
  {id:"ploy_grown",look:"casual",bg:"night",when:G=>{const j=(G.flags||{}).ployJoinedAbs;return inCamp(G,"ploy")&&!!G.seen.ploy_alone&&j!=null&&absWeek(G)>=j+(G.region?80:40);},steps:[{inject:G=>PLOY_GROWN(G,{})}]},
 
  /* v1.91.441 (Man, 11 Dec): Fah — confidence covering sadness; boys look away; her eighth-grade crush called her scary. Untie: "you're already cute, I've always known" */
- {id:"fah_cute",look:"casual",bg:"food",when:G=>inCamp(G,"fah")&&!!(G.seen&&G.seen.fah_hood)&&absWeek(G)>=(((G.flags||{}).fahJoinedAbs)??-99)+8&&hAt(G,"fah")>=6,steps:[
+ {id:"fah_cute",look:"casual",bg:"food",when:G=>inCamp(G,"fah")&&!!(G.seen&&G.seen.fah_hood)&&absWeek(G)>=(((G.flags||{}).fahJoinedAbs)??-99)+8&&hAt(G,"fah")>=12&&!!((G.chatSeen||{}).fah||[]).includes("f_dad"),steps:[
   {n:"nar",bg:"food",t:"ฟ้าลากคุณไปร้านหมูกระทะริมถนน ป้าเจ้าของร้านเห็นหน้าก็วางทัพพีวิ่งมากอด"},
   {n:"npc",who:"ป้าร้านหมูกระทะ",t:"อีหนูฟ้า! โตเป็นสาวแล้ว! ตอนเด็กมาล้างจานที่นี่ ตัวแค่เอวป้า วันนี้ป้าเลี้ยงเอง!"},
   {n:"nar",t:"โต๊ะข้าง ๆ หันมาทัก ทั้งคนขายน้ำแข็ง ทั้งพี่ร้านเหล้าตรงข้าม ทุกคนรู้จักฟ้า"},

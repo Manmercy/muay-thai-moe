@@ -153,7 +153,7 @@ const EVENTS=[
      {n:"kati",f:"happy",t:"I want people to see that a girl from an old camp can be champion. No money, no fame, just heart"}]}]}]},
 
  /* v1.91.438 (Man, 11 Dec): Kati's charm is being ordinary — a shy child who found a friend in Muay Thai when her world broke. Grandpa Chai's first words to her, passed on to a silent kid in her Saturday class */
- {id:"kati_lang",look:"train",when:G=>G.week>=5&&inCamp(G,"kati")&&!!(G.seen&&G.seen.kati_why)&&hAt(G,"kati")>=3,bg:"gym",steps:[
+ {id:"kati_lang",look:"train",when:G=>G.week>=5&&inCamp(G,"kati")&&!!(G.seen&&G.seen.kati_why)&&hAt(G,"kati")>=10,bg:"gym",steps:[
   {n:"nar",t:"Saturday morning, Kati's kids' class has a new girl. She stands behind the post at the corner of the ring hugging her bag, and doesn't say a word to anyone for the whole hour."},
   {n:"kati",f:"happy",t:"It's okay. Let her just watch for now… I used to stand right there."},
   {n:"me",t:G=>`Right there? Behind the post?`},
@@ -1311,7 +1311,7 @@ EVENTS.push(
   {n:"rin",f:"flustered",l:"train",t:G=>`${CALL(G,"rin")}… Fine, I'll confess. I'm quite nearsighted. I take my glasses off to fight, so I have to memorize everything before I step in the ring. That's where all the data comes from`},
   {choice:[{t:"(Take her to an optician in town and pay, ฿1,500)",fx:G=>{G.cash-=1500;add(G,"rin","bond",5);add(G,"rin","trust",4);MEM(G,"rin_glasses");},then:[{n:"rin",f:"flustered",l:"casual",t:"…This frame is half the weight of the old one. I'll pay you back. Can I pay in installments?"},{n:"nar",t:"On the way back Rin walks closer than usual, because her eyes haven't adjusted yet… probably"},{n:"rin",f:"flustered",l:"casual",t:"Praew texted: 'New glasses and you're smiling in every photo.' …I'm not smiling."}]},
    {t:"That makes you even better. You fight from memory",fx:G=>{add(G,"rin","morale",6);G.F.rin.a.iq=Math.min(stCap(G.F.rin),G.F.rin.a.iq+.3);MEM(G,"rin_memory");},then:[{n:"rin",f:"happy",l:"train",t:"…Nobody's ever seen it that way. Thank you. I'll remember that too"},{n:"nar",t:"(Rin's ring IQ improved a little)"}]}]}]},
- {id:"rin_dad",look:"casual",when:G=>G.week>=26&&inCamp(G,"rin"),bg:"night",steps:[
+ {id:"rin_dad",look:"casual",when:G=>G.week>=26&&inCamp(G,"rin")&&hAt(G,"rin")>=8,bg:"night",steps:[
   {n:"nar",t:"9 p.m. Rin sits outside the camp, her phone buzzing nonstop. The screen reads 'Dad (Prof. Dr.)'"},
   {n:"rin",f:"sad",l:"casual",t:"My father's an engineering professor, and he has his own company too. He wants me to come back and take it over, not box out in the provinces."},
   {n:"rin",f:"sad",l:"casual",t:G=>`Dad says not to waste my time on nonsense. ${CALL(G,"rin")}, do you think… he's right?`},
@@ -3388,7 +3388,7 @@ EVENTS.push(
     {n:"rin",f:"happy",l:"casual",t:"…The results match. Mali was four seconds faster than me."},
     {n:"mali",f:"happy",l:"casual",t:"And Rin already paid for Mali's shrimp~ No need to pay her back… Mali's treating Rin to four plain glasses of ice!"}]}]}]},
  /* v1.91.439 (Man, 11 Dec): Mali — the school beauty who never believed she was that cute; strong, fierce, and scared people will hate that side. Knot: she snaps at bullies at the market and runs. Untied: "the angry one and the smiling one are both you" */
- {id:"mali_fierce",look:"casual",bg:"market_morning",when:G=>inCamp(G,"mali")&&G.week>=9&&hAt(G,"mali")>=5&&!!(G.seen&&G.seen.mali_flowers),steps:[
+ {id:"mali_fierce",look:"casual",bg:"market_morning",when:G=>inCamp(G,"mali")&&G.week>=9&&hAt(G,"mali")>=6&&!!(G.seen&&G.seen.mali_flowers),steps:[
   {n:"nar",bg:"market_morning",t:"Saturday morning, Mali takes the Saturday-class kids to buy fruit at the market. An old woman's garland stall sits by the walkway."},
   {n:"nar",t:"Three teenage boys shove past. One knocks the tray of garlands to the ground and laughs that the old woman's stall is in everyone's way."},
   {n:"nar",t:"The old woman bends to pick up the muddy garlands one by one, her hands shaking."},
@@ -3416,7 +3416,7 @@ EVENTS.push(
  {id:"mali_grown",look:"casual",bg:"camp",when:G=>inCamp(G,"mali")&&!!G.seen.mali_split&&kcLate(G,20),steps:[{inject:G=>MALI_GROWN(G,{})}]},
 
  /* v1.91.440 (Man, 11 Dec): Rin — scholarship honours kid, beaten and mocked as all brains and a weak body; she learned Muay Thai and stood up to them, and never told her parents. Knot: an old schoolmate at a weigh-in; untie: "you were never weak — they were rotten — strong, squared" */
- {id:"rin_scar",look:"train",bg:"backstage",when:G=>inCamp(G,"rin")&&G.week>=11&&hAt(G,"rin")>=5&&!!(G.seen&&G.seen.rin_flinch),steps:[
+ {id:"rin_scar",look:"train",bg:"backstage",when:G=>inCamp(G,"rin")&&G.week>=11&&hAt(G,"rin")>=10&&!!(G.seen&&G.seen.rin_flinch),steps:[
   {n:"nar",bg:"backstage",t:"Backstage before the weigh-in, a well-dressed woman from a sponsor team stops right in front of Rin."},
   {n:"npc",who:"A woman from her old school",t:"Well, if it isn't the scholarship nerd! Still all brains? Tiny thing like you, one shove and you fall over, right?"},
   {n:"nar",t:"Rin stands frozen, gripping her bag strap, then starts talking in a flat voice."},
@@ -3449,7 +3449,7 @@ EVENTS.push(
  {id:"rin_grown",look:"casual",bg:"kitchen",when:G=>inCamp(G,"rin")&&!!G.seen.rin_kidgame&&kcLate(G,30),steps:[{inject:G=>RIN_GROWN(G,{})}]},
 
  /* v1.91.442 (Man, 11 Dec): Ploy — the all-sports "genius" who actually worked for it; good at everything until it felt empty, chose Muay Thai because the ring makes her heart race; chill underneath, cares from a distance, and the one who makes the first move */
- {id:"ploy_genius",look:"train",bg:"camp",when:G=>inCamp(G,"ploy")&&!!(G.seen&&G.seen.ploy_quiet)&&absWeek(G)>=(((G.flags||{}).ployJoinedAbs)??-99)+6&&hAt(G,"ploy")>=4,steps:[
+ {id:"ploy_genius",look:"train",bg:"camp",when:G=>inCamp(G,"ploy")&&!!(G.seen&&G.seen.ploy_quiet)&&absWeek(G)>=(((G.flags||{}).ployJoinedAbs)??-99)+6&&hAt(G,"ploy")>=6,steps:[
   {n:"nar",bg:"camp",t:"Friday evening. After Ploy runs the juniors through ten rounds, two trainees sit panting behind the heavy bags, not knowing you and Ploy are standing behind the post."},
   {n:"npc",who:"A camp trainee",t:"Who could train like Ploy? She's a genius. Born good at everything."},
   {n:"npc",who:"A camp trainee",t:"Right? We'll never be like that however hard we train."},
@@ -3489,7 +3489,7 @@ EVENTS.push(
  {id:"ploy_grown",look:"casual",bg:"night",when:G=>{const j=(G.flags||{}).ployJoinedAbs;return inCamp(G,"ploy")&&!!G.seen.ploy_alone&&j!=null&&absWeek(G)>=j+(G.region?80:40);},steps:[{inject:G=>PLOY_GROWN(G,{})}]},
 
  /* v1.91.441 (Man, 11 Dec): Fah — confidence covering sadness; boys look away; her eighth-grade crush called her scary. Untie: "you're already cute, I've always known" */
- {id:"fah_cute",look:"casual",bg:"food",when:G=>inCamp(G,"fah")&&!!(G.seen&&G.seen.fah_hood)&&absWeek(G)>=(((G.flags||{}).fahJoinedAbs)??-99)+8&&hAt(G,"fah")>=6,steps:[
+ {id:"fah_cute",look:"casual",bg:"food",when:G=>inCamp(G,"fah")&&!!(G.seen&&G.seen.fah_hood)&&absWeek(G)>=(((G.flags||{}).fahJoinedAbs)??-99)+8&&hAt(G,"fah")>=12&&!!((G.chatSeen||{}).fah||[]).includes("f_dad"),steps:[
   {n:"nar",bg:"food",t:"Fah drags you to a roadside moo kata place. The owner sees her, drops her ladle, and runs over for a hug."},
   {n:"npc",who:"The moo kata auntie",t:"Little Fah! All grown up! She used to wash dishes here when she only came up to my waist. Today's on me!"},
   {n:"nar",t:"The next tables turn to say hi: the ice seller, the guy from the bar across the road. Everyone knows Fah."},
