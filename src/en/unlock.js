@@ -22,7 +22,7 @@ const FEAT_TEACH={
  hall:[["coach","Every trophy and certificate is up in the trophy room now."],["coach","The \"Trophies\" tab under Camp shows what we've won and the certificates still missing."]]};
 for(const [k,L] of Object.entries(FEAT_TEACH))EVENTS.push({id:"feat_"+k,pri:72,look:"casual",bg:"camp",
   when:G=>!!(G&&G.lean&&!G.casual&&featOn(k)&&!(G.lean.taught||{})[k]),
-  steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;}},{n:"nar",t:`Kru Daeng walks over with his old notebook · New: ${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
+  steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;if(k==="staff")G.lean.nb.fac=1;}},{n:"nar",t:`Kru Daeng walks over with his old notebook · New: ${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
 /* sparring is taught to everyone (old saves too) the first time the camp has two fighters */
 EVENTS.push({id:"feat_spar",pri:71,look:"train",bg:"gym",when:G=>!!(G&&!G.casual&&roster(G).length>=2),
   steps:[{n:"coach",t:"We've got two fighters now. Let them spar. A heavy bag never hits back."},

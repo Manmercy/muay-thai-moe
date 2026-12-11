@@ -4413,3 +4413,12 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .iconbtn .ftnew{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);margin:0}
 @keyframes ftpulse{50%{box-shadow:0 0 0 4px rgba(255,79,122,.25)}}
 @media (prefers-reduced-motion:reduce){.ftnew{animation:none}}
+/* v1.91.457 camp happening cards (Stardew-style) */
+.m-pop .popc{text-align:center;padding:6px 4px 2px}
+.popic{font-size:44px;line-height:1;margin:6px auto 8px;width:72px;height:72px;display:grid;place-items:center;border-radius:16px;background:radial-gradient(circle,rgba(255,211,74,.22),rgba(255,211,74,0) 70%)}
+.popic img{width:48px;height:48px;image-rendering:pixelated}
+.popc h2{margin:0 0 6px}.popc p{margin:0 0 10px;color:var(--muted)}
+.popc .popres{color:#bfeccb;background:rgba(91,209,122,.12);border-radius:10px;padding:8px 10px}
+.popbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.popbtns .btn{min-width:120px}
+.m-pop{animation:popin .22s ease-out}@keyframes popin{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.m-pop{animation:none}}
