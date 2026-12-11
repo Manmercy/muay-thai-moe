@@ -100,7 +100,9 @@ const HEART_SPOT={
  ayutthaya:[[{n:"fah",f:"happy",l:"casual",t:"Ayutthaya! Race around the island! Loser buys roti sai mai!"},{n:"nar",t:"Fah shoots way ahead, then stops dead at a ruined temple, staring for a long time at a chedi broken in half"},{n:"fah",f:"sad",l:"casual",t:"…It's still standing, even half-destroyed. Like Grandma. Like my old house"},{n:"fah",f:"happy",l:"casual",t:"I'm not getting sentimental!! Keep going! I haven't won yet!"}]],
  amphawa:[[{n:"fah",f:"happy",l:"casual",t:"I'm catching a firefly to show Grandma!"},{n:"nar",t:"Fah reaches out of the boat. A firefly lands on her finger and she freezes, afraid to move"},{n:"fah",f:"flustered",l:"casual",t:"…I won't catch it. Better to let it stay. This is its home"},{n:"fah",f:"happy",l:"casual",t:"Take a photo for Grandma instead! You take it. Get me in it too, my hand's busy!"}]]}};
 const ACT_PREF={kati:{like:["eat","spar","jog"],dislike:["cafe"]},mali:{like:["market","eat","cook"],dislike:["temple"]},rin:{like:["cafe","temple","stars"],dislike:["market"]},
-  ploy:{like:["temple","river","jog"],dislike:["market"]},fah:{like:["market","river","cat"],dislike:["temple"]}};
+  ploy:{like:["temple","river","jog"],dislike:["market"]},fah:{like:["market","river","cat"],dislike:["temple"]},
+  /* v1.91.451 (Man, 11 Dec): Quick Mode can pick Baiyok / Pailin — their outings crashed without these (PostHog js_error 'P.like') */
+  prod_B:{like:["temple","jog","stars"],dislike:["market"]},pailin:{like:["cafe","spar","river"],dislike:["temple"]}};
 const OPENERS={
  kati:{like:["Yay! You brought me here, you really get me!","This place! I've wanted to come since practice ended"],ok:["Anywhere's fine, as long as I don't have to sit still too long"],dislike:["Hmm… it's so quiet here. I'm not great at sitting still, hehe"]},
  mali:{like:["Wow~ I love this place the most! Come on, hurry!","How did you know I love it! Snacks are on me today!"],ok:["That was fun! Anywhere with you is fun"],dislike:["Ah… this place… it's kind of dark. Can I hold your arm?"]},

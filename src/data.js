@@ -100,7 +100,9 @@ const HEART_SPOT={
  ayutthaya:[[{n:"fah",f:"happy",l:"casual",t:"อยุธยา! แข่งปั่นรอบเกาะเมือง! คนแพ้เลี้ยงโรตีสายไหม!"},{n:"nar",t:"ฟ้าปั่นนำไปไกลลิบ แล้วหยุดกะทันหันหน้าวัดร้าง ยืนมองซากเจดีย์ที่หักครึ่งองค์อยู่นาน"},{n:"fah",f:"sad",l:"casual",t:"…ยังยืนอยู่ได้นะ ทั้งที่พังไปครึ่งนึงแล้ว เหมือนยาย เหมือนบ้านเก่าฟ้า"},{n:"fah",f:"happy",l:"casual",t:"ไม่ได้ซึ้งนะ!! ไปต่อ! ฟ้ายังไม่ได้ชนะเลย!"}]],
  amphawa:[[{n:"fah",f:"happy",l:"casual",t:"ฟ้าจะจับหิ่งห้อยไปให้ยายดู!"},{n:"nar",t:"ฟ้ายื่นมือออกไปนอกเรือ หิ่งห้อยตัวหนึ่งบินมาเกาะนิ้ว เธอนิ่งค้างไม่กล้าขยับ"},{n:"fah",f:"flustered",l:"casual",t:"…ไม่จับแล้ว ปล่อยมันอยู่ตรงนี้ดีกว่า ที่นี่คือบ้านมัน"},{n:"fah",f:"happy",l:"casual",t:"ถ่ายรูปไปให้ยายดูแทน! นายถ่ายนะ ถ่ายฟ้าด้วย มือฟ้าไม่ว่าง!"}]]}};
 const ACT_PREF={kati:{like:["eat","spar","jog"],dislike:["cafe"]},mali:{like:["market","eat","cook"],dislike:["temple"]},rin:{like:["cafe","temple","stars"],dislike:["market"]},
-  ploy:{like:["temple","river","jog"],dislike:["market"]},fah:{like:["market","river","cat"],dislike:["temple"]}};
+  ploy:{like:["temple","river","jog"],dislike:["market"]},fah:{like:["market","river","cat"],dislike:["temple"]},
+  /* v1.91.451 (Man, 11 Dec): Quick Mode can pick Baiyok / Pailin — their outings crashed without these (PostHog js_error 'P.like') */
+  prod_B:{like:["temple","jog","stars"],dislike:["market"]},pailin:{like:["cafe","spar","river"],dislike:["temple"]}};
 const OPENERS={
  kati:{like:["เย้! ชวนหนูมาที่นี่ รู้ใจกันจริง ๆ เลยค่ะ!","ที่นี่แหละ! หนูอยากมาตั้งแต่ซ้อมเสร็จแล้ว"],ok:["ไปไหนก็ได้ค่ะ ขอแค่ไม่ต้องนั่งเฉย ๆ นานเกินไป"],dislike:["อืม… ที่นี่เงียบจังเลยนะคะ หนูนั่งนิ่ง ๆ ไม่ค่อยเป็น แฮะ ๆ"]},
  mali:{like:["ว้าว~ หนูชอบที่นี่ที่สุดเลย! มาเร็ว ๆ ค่ะ","รู้ได้ไงคะว่าหนูชอบ! วันนี้หนูเลี้ยงขนมเอง!"],ok:["สนุกดีค่ะ! ไปไหนกับคุณก็สนุกหมดแหละ"],dislike:["อ๊ะ… ที่นี่… คือ… มันมืด ๆ นะคะ หนูขอเกาะแขนได้ไหม"]},

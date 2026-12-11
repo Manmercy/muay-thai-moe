@@ -2418,7 +2418,9 @@ const HEART_SPOT={
  ayutthaya:[[{n:"fah",f:"happy",l:"casual",t:"Ayutthaya! Race around the island! Loser buys roti sai mai!"},{n:"nar",t:"Fah shoots way ahead, then stops dead at a ruined temple, staring for a long time at a chedi broken in half"},{n:"fah",f:"sad",l:"casual",t:"…It's still standing, even half-destroyed. Like Grandma. Like my old house"},{n:"fah",f:"happy",l:"casual",t:"I'm not getting sentimental!! Keep going! I haven't won yet!"}]],
  amphawa:[[{n:"fah",f:"happy",l:"casual",t:"I'm catching a firefly to show Grandma!"},{n:"nar",t:"Fah reaches out of the boat. A firefly lands on her finger and she freezes, afraid to move"},{n:"fah",f:"flustered",l:"casual",t:"…I won't catch it. Better to let it stay. This is its home"},{n:"fah",f:"happy",l:"casual",t:"Take a photo for Grandma instead! You take it. Get me in it too, my hand's busy!"}]]}};
 const ACT_PREF={kati:{like:["eat","spar","jog"],dislike:["cafe"]},mali:{like:["market","eat","cook"],dislike:["temple"]},rin:{like:["cafe","temple","stars"],dislike:["market"]},
-  ploy:{like:["temple","river","jog"],dislike:["market"]},fah:{like:["market","river","cat"],dislike:["temple"]}};
+  ploy:{like:["temple","river","jog"],dislike:["market"]},fah:{like:["market","river","cat"],dislike:["temple"]},
+  /* v1.91.451 (Man, 11 Dec): Quick Mode can pick Baiyok / Pailin — their outings crashed without these (PostHog js_error 'P.like') */
+  prod_B:{like:["temple","jog","stars"],dislike:["market"]},pailin:{like:["cafe","spar","river"],dislike:["temple"]}};
 const OPENERS={
  kati:{like:["Yay! You brought me here, you really get me!","This place! I've wanted to come since practice ended"],ok:["Anywhere's fine, as long as I don't have to sit still too long"],dislike:["Hmm… it's so quiet here. I'm not great at sitting still, hehe"]},
  mali:{like:["Wow~ I love this place the most! Come on, hurry!","How did you know I love it! Snacks are on me today!"],ok:["That was fun! Anywhere with you is fun"],dislike:["Ah… this place… it's kind of dark. Can I hold your arm?"]},
@@ -3930,11 +3932,17 @@ function revealFact(G,f,key){if(!key||f.know[key])return null;f.know[key]=true;c
 function spotSteps(f,act){const L=typeof HEART_SPOT!=="undefined"&&HEART_SPOT[f.id]&&HEART_SPOT[f.id][act];if(!L||!L.length)return [];
   f.spotN=f.spotN||{};const k=f.spotN[act]||0;f.spotN[act]=k+1;return L[k%L.length];}
 function dateScene(G,id,act){
-  const f=G.F[id],A=ACTIVITIES[act],P=ACT_PREF[id];const rng=Math.random;
+  const f=G.F[id],A=ACTIVITIES[act],P=ACT_PREF[id]||{like:[],dislike:[]};const rng=Math.random; /* v1.91.451: anyone without a preference list counts every outing as "ok" instead of crashing */
   const pref=P.like.includes(act)?"like":P.dislike.includes(act)?"dislike":"ok";
   G.cash-=A.cost;G.freeUsed=true;f.hangWk=G.week;const D={score:pref==="like"?3:pref==="dislike"?-2:0,facts:[]};G._date=D;
   if(pref!=="ok"){const key="act_"+act;if(!f.know[key]){f.know[key]=pref;}}
   const look=act==="spar"?"train":"casual";
+  /* v1.91.451 (Man, 11 Dec): Quick Mode lets you take Baiyok / Pailin out, but the date talk, moments and bond scenes are only written for the five girls — they get a short outing instead of a crash */
+  if(typeof TALK==="undefined"||!TALK[id]){D.score+=2; /* stands in for the talk the five girls get, so the bond gain lands in the same range */const intro0=A.intro&&A.intro.length?freshLine(f,"inr_"+act,A.intro,rng):A.name;
+    const mood={like:`${f.name} seems to like it here — walking slower, looking longer, smiling more than at the camp`,ok:`You and ${f.name} spend some quiet time together without needing to say much. That's enough`,dislike:`${f.name} isn't really into this place, but stays to the end without a single complaint`}[pref];
+    return [{n:"nar",bg:A.bg,t:intro0},{n:"nar",t:mood},{inject:G2=>{const gain=Math.max(0,1+Math.round(D.score*.7)),b0=hTot(f);add(G2,id,"bond",gain);const real=Math.round((hTot(f)-b0)*2)/2;
+      if(act==="spar"){f.a.iq=Math.min(stCap(f),f.a.iq+.3);f.a.guard=Math.min(stCap(f),f.a.guard+.3);f.fatigue=Math.min(100,f.fatigue+4);}
+      return [{n:"nar",t:`Bond with ${f.name} ${(real>=0?"+":"")+real}`}];}}];}
   const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
   const talkStep=(T)=>[{n:id,f:"happy",l:look,t:T.q},{choice:shuffle(T.o).map(([t,sc,rep])=>({t,fx:G2=>{D.score+=sc;
        if(sc>=2){const fact=revealFact(G2,f,T.know);if(fact)D.facts.push(fact);}else if(T.know&&!f.know[T.know])D.missed=true;},
@@ -4506,7 +4514,7 @@ const DATE_BEATS={
        {n:"You both park your bikes and rest on the pier, feet dangling above the water",q:"…It's quiet here, right? I often come here alone",o:[["Then from now on we can come together",2,"…Mm. That's a promise"],["Thank you for bringing me to your secret spot",1,"My secret spot… now it's yours too, Manager"]]}],
  spar:[{n:"The two of you stand in the training ring: a pair of focus mitts and a pair of gloves",q:"Manager, hold the pads for me! Mind your hands!",o:[["Hold them steady so she can go full power",2,"Great sound! Another set!"],["Please go easy on me…",1,"Haha, don't worry, I can control my power"]]}]};
 const _dateScene=dateScene;
-dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L)return steps;const f=G.F[id];f.beats=f.beats||{};const k=(f.beats[act]||0)%L.length;f.beats[act]=k+1;const B=L[k];
+dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L||typeof TALK==="undefined"||!TALK[id])return steps; /* v1.91.451: the shared date questions are written in the five girls' voice (คะ) — Baiyok / Pailin skip them */const f=G.F[id];f.beats=f.beats||{};const k=(f.beats[act]||0)%L.length;f.beats[act]=k+1;const B=L[k];
   const look=act==="spar"?"train":"casual";const D=G._date;
   const beat=[{n:"nar",t:B.n},{n:id,f:"happy",l:look,t:B.q},{choice:B.o.map(([t,sc,rep])=>({t,fx:()=>{if(D)D.score+=sc;},then:[{n:id,f:sc>=2?"flustered":"happy",l:look,t:rep}]}))}];
   const at=steps.findIndex(s=>s&&s.inject);steps.splice(at<0?steps.length:at,0,...beat);return steps;};
@@ -6665,15 +6673,15 @@ const OUTFITS={
  tiger:{name:"Tiger-Hunter Black Kit",h:.08,s:.06,lm:.42,sw:"#2a2630",hint:"Beat Ploy in an official fight",need:G=>(G.flags.beat_ploy||0)>0},
  heart:{name:"Pink Heart Kit",h:.95,s:.55,lm:1.35,sw:"#f59cc4",hint:"Bond with this fighter reaches ♥ Lv.11",need:(G,f)=>!!f&&(f.bond||0)>=100},
  champ:{name:"Gold Champion Kit",h:.14,s:.95,lm:1.3,sw:"#ffd34a",hint:"Win the provincial championship",need:G=>Object.values(G.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player")||(G.titles||[]).some(t=>Object.values(t.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player"))},
- xmas:{name:"Santa Christmas outfit",sheet:1,sw:"#d8273a",hint:"Reached 'Songs from the Kids' at Ban Doi Hom School's Christmas party",need:(G,f)=>!!(G&&G.ev&&G.ev.xmas&&(G.ev.xmas.dress||(f&&(G.ev.xmas.dp||{})[f.id])))}, /* v1.91.326: or three Christmas walks with her */
- loy:{name:"Loy Krathong Thai Dress",sheet:1,sw:"#2f8f4a",hint:"Win a bout in the Loy Krathong riverside brawl, then claim it from Auntie Taew's letter",need:(G,f)=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.dress&&(f?G.ev.loy.dress[f.id]:Object.keys(G.ev.loy.dress).length)) /* v1.91.223: the week-end unlock check asks with no fighter — f.id on null threw every week after Loy Krathong (js_error "f.id", 7+ players) */}}; /* v1.89.27: the real Thai-dress pixel sheet, one girl at a time */
+ xmas:{name:"Santa Christmas outfit",sheet:1,dye:{h:.995,s:.82,lm:.95,dots:1},sw:"#d8273a",hint:"Reached 'Songs from the Kids' at Ban Doi Hom School's Christmas party",need:(G,f)=>!!(G&&G.ev&&G.ev.xmas&&(G.ev.xmas.dress||(f&&(G.ev.xmas.dp||{})[f.id])))}, /* v1.91.326: or three Christmas walks with her */
+ loy:{name:"Loy Krathong Thai Dress",sheet:1,dye:{h:.37,s:.62,lm:1.0},sw:"#2f8f4a",hint:"Win a bout in the Loy Krathong riverside brawl, then claim it from Auntie Taew's letter",need:(G,f)=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.dress&&(f?(G.ev.loy.dress[f.id]||(!LOY_SP.includes(f.id)&&Object.keys(G.ev.loy.dress).length>0)):Object.keys(G.ev.loy.dress).length)) /* v1.91.223: the week-end unlock check asks with no fighter — f.id on null threw every week after Loy Krathong (js_error "f.id", 7+ players) */}}; /* v1.89.27: the real Thai-dress pixel sheet, one girl at a time */
 const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>h>.53&&h<.74&&s>.25&&l>.1,rin:(h,l,s)=>h>.2&&h<.45&&s>.25&&l>.08,
  ploy:(h,l,s,fy,fx)=>h>.68&&h<.9&&s>.2&&l>.1&&fy>.4&&fx>.3,fah:(h,l,s,fy)=>h>.088&&h<.17&&l>.1&&((s>.5&&fy>.33)||(s>.22&&l<.55&&fy>.55)),
  /* v1.91.45: the joined regional champions re-dye their kit like the main cast (hair of the same hue is kept out by height/side) */
  baibua:(h,l,s,fy,fx)=>h>.9&&s>.3&&l>.1&&l<.76&&fy>.47&&!(fx<.38&&fy<.66),tabtim:(h,l,s,fy,fx)=>h>.89&&s>.3&&l>.1&&l<.7&&fy>.47&&!(fx<.36&&fy<.52),
  alicia:(h,l,s,fy)=>h>.55&&h<.74&&s>.2&&l>.08&&fy>.46,chaba:(h,l,s,fy,fx)=>h>.42&&h<.6&&s>.15&&l>.05&&fy>.47&&!(fx<.38&&fy<.62)};
 function outfitOk(G,f,k){const O=OUTFITS[k];return !!O&&(!O.need||O.need(G,f));}
-function outfitSheet(f,k){const key=f.id+"|"+k;if(TINTS[key])return TINTS[key];const O=OUTFITS[k],M=KIT_MASK[f.id],src=img(spriteFile(f.id+"_sheet"));if(!O||!M||!src.complete||!src.naturalWidth)return src;
+function outfitSheet(f,k){const key=f.id+"|"+k;if(TINTS[key])return TINTS[key];const O=OUTFITS[k]&&OUTFITS[k].sheet?OUTFITS[k].dye:OUTFITS[k], /* v1.91.451 (Man): the regional champions wear the Thai and Santa outfits as a re-dye of their own kit for now */M=KIT_MASK[f.id],src=img(spriteFile(f.id+"_sheet"));if(!O||!M||!src.complete||!src.naturalWidth)return src;
   const c=document.createElement("canvas");c.width=src.naturalWidth;c.height=src.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0);const FW=c.width/4,FH=c.height/6;
   try{const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width;
     for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const r=p[i]/255,g=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.001)continue;
@@ -8778,7 +8786,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.450";
+const VERSION="1.91.452";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10093,7 +10101,7 @@ const LOOK_GROUPS=[["Signature Kit",["base"]],["Festival outfits",["sk","kt","ny
 const LOOK_FEST=["sk","kt","ny","loy","xmas"];
 const LOCK_PX=pxIcon(["..kkkk..",".kwwwwk.",".kw..wk.",".kw..wk.","kkkkkkkk","kggggggk","kgg..ggk","kggg.ggk","kggggggk","kkkkkkkk"],{k:"#1b1530",w:"#cfc6e6",g:"#e8b53a"});
 const CHECK_PX=pxIcon(["......kk",".....kgk","k...kgk.","kk.kgk..","kgkgk...",".kgk....","..k....."],{k:"#1b1530",g:"#ffd34a"});
-function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));}
+function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))||REGIONAL_IDS.includes(f.id));} /* v1.91.451 (Man): champions get them too, re-dyed */
 function lookFace(f){const o=f.outfit||"base",lk=o==="xmas"&&typeof xmasArt==="function"&&xmasArt(f.id,"happy")?"xmas":o==="loy"&&THAI_IDS.includes(f.id)?"thai":"fight";
   return faceImg(f).replace(faceSrc(f.id,"happy"),faceSrc(f.id,"happy",lk));}
 /* v1.91.388 (Man): Baiyok and Pailin get their own "ชุด" tab — the pixel outfit (camp, training, ring) is picked here, the profile picture under the portrait; the two do not follow each other */
@@ -11786,13 +11794,13 @@ const ACT={
     const {name,diff,seed,tab,edit,orig,...look}=c;G.avatar=look;G.player.gender=c.gender||G.player.gender;if(nm)G.player.name=nm.slice(0,14);
     UI.creator=null;UI.modal={type:"settings"};save();render();toast("Character saved");},
   cancelCreate:()=>{AU.startMusic("title");UI.creator=null;render();},
-  cset:d=>{UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator[d.k]=d.v;render();},
+  cset:d=>{if(!UI.creator)return;UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator[d.k]=d.v;render();},
   crand:()=>{const o=UI.creator||{};crName();crSeed();const c={...o};c.gender=Math.random()<.5?"m":"f";["face","wear","acc"].forEach(k=>crRoll(c,k));c.name=crRandName(c.gender,(o.name||"").trim());UI.creator=c;render();}, /* v1.91.68 (Man): one dice for everything — name, gender, face, outfit, extras */
   mgrshow:()=>{crName();crSeed();SETTINGS.mgrShow=SETTINGS.mgrShow===false;saveSettings();render();}, /* v1.91.68 (Man): the same switch as Settings, right under the dice */
   crreset:()=>{const c=UI.creator;if(!c||!c.orig)return;UI.creator={...c.orig,orig:c.orig,edit:1,tab:c.tab};render();},
-  crfull:()=>{crSeed();const e=document.getElementById("pname");if(e&&UI.creator)UI.creator.name=e.value;UI.creator.full=1;UI.creator.tab="base";render();},
-  cqtab:d=>{UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;UI.creator.qtab=d.v;render();},
-  ctab:d=>{UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator.tab=d.v;render();},
+  crfull:()=>{if(!UI.creator)return;crSeed();const e=document.getElementById("pname");if(e&&UI.creator)UI.creator.name=e.value;UI.creator.full=1;UI.creator.tab="base";render();},
+  cqtab:d=>{if(!UI.creator)return;UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;UI.creator.qtab=d.v;render();},
+  ctab:d=>{if(!UI.creator)return;UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator.tab=d.v;render();},
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"Ton":"Dao");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
     G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
@@ -21748,7 +21756,8 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
     const r=ops.apply(this,arguments);try{if(UI.scene&&UI.scene.steps){UI.scene.sid=id||(opts&&opts.award?"award":opts&&opts.bg?"bg:"+opts.bg:"misc");UI.scene.t0=Date.now();}}catch(e){}return r;};}
   if(typeof sceneNext==="function"){const osn=sceneNext;window.sceneNext=sceneNext=function(){const r=osn.apply(this,arguments);try{const S=UI.scene;
       if(S&&S.sid==="prologue"&&typeof G!=="undefined"&&G&&!(G.flags&&G.flags.stPro)&&S.i!==S.__li){S.__li=S.i;track("prologue_step",{i:S.i,n:S.steps.length,s:Math.round((Date.now()-(S.t0||t0))/1000)});}}catch(e){}return r;};}
-  wrapAct("vskip",()=>{try{const S=UI.scene;track("scene_skip",{id:S&&S.sid||null,at:S&&S.steps?S.i+"/"+S.steps.length:null});}catch(e){}});
+  /* v1.91.451: read the scene BEFORE the skip ends it (after it, UI.scene is already gone and the id came out empty) */
+  if(typeof ACT!=="undefined"&&typeof ACT.vskip==="function"){const ovs=ACT.vskip;ACT.vskip=function(){try{const S=UI.scene;track("scene_skip",{id:S&&S.sid||null,at:S&&S.steps?S.i+"/"+S.steps.length:null});}catch(e){}return ovs.apply(this,arguments);};}
   /* the character creator: how long it takes and how much is changed (the step many new players leave at) */
   let cr0=0,crN=0,crRoll=0,crTabs={};
   wrapAct("beginNew",()=>{cr0=Date.now();crN=0;crRoll=0;crTabs={};});

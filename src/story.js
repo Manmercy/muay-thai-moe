@@ -955,11 +955,17 @@ function revealFact(G,f,key){if(!key||f.know[key])return null;f.know[key]=true;c
 function spotSteps(f,act){const L=typeof HEART_SPOT!=="undefined"&&HEART_SPOT[f.id]&&HEART_SPOT[f.id][act];if(!L||!L.length)return [];
   f.spotN=f.spotN||{};const k=f.spotN[act]||0;f.spotN[act]=k+1;return L[k%L.length];}
 function dateScene(G,id,act){
-  const f=G.F[id],A=ACTIVITIES[act],P=ACT_PREF[id];const rng=Math.random;
+  const f=G.F[id],A=ACTIVITIES[act],P=ACT_PREF[id]||{like:[],dislike:[]};const rng=Math.random; /* v1.91.451: anyone without a preference list counts every outing as "ok" instead of crashing */
   const pref=P.like.includes(act)?"like":P.dislike.includes(act)?"dislike":"ok";
   G.cash-=A.cost;G.freeUsed=true;f.hangWk=G.week;const D={score:pref==="like"?3:pref==="dislike"?-2:0,facts:[]};G._date=D;
   if(pref!=="ok"){const key="act_"+act;if(!f.know[key]){f.know[key]=pref;}}
   const look=act==="spar"?"train":"casual";
+  /* v1.91.451 (Man, 11 Dec): Quick Mode lets you take Baiyok / Pailin out, but the date talk, moments and bond scenes are only written for the five girls — they get a short outing instead of a crash */
+  if(typeof TALK==="undefined"||!TALK[id]){D.score+=2; /* stands in for the talk the five girls get, so the bond gain lands in the same range */const intro0=A.intro&&A.intro.length?freshLine(f,"inr_"+act,A.intro,rng):A.name;
+    const mood={like:`${f.name}ดูชอบที่นี่ — เดินช้าลง มองนานขึ้น และยิ้มบ่อยกว่าตอนอยู่ค่าย`,ok:`คุณกับ${f.name}ใช้เวลาด้วยกันเงียบ ๆ ไม่ต้องพูดอะไรมาก แค่นั้นก็พอแล้ว`,dislike:`${f.name}ไม่ค่อยอินกับที่นี่เท่าไหร่ แต่ก็อยู่จนจบโดยไม่บ่นสักคำ`}[pref];
+    return [{n:"nar",bg:A.bg,t:intro0},{n:"nar",t:mood},{inject:G2=>{const gain=Math.max(0,1+Math.round(D.score*.7)),b0=hTot(f);add(G2,id,"bond",gain);const real=Math.round((hTot(f)-b0)*2)/2;
+      if(act==="spar"){f.a.iq=Math.min(stCap(f),f.a.iq+.3);f.a.guard=Math.min(stCap(f),f.a.guard+.3);f.fatigue=Math.min(100,f.fatigue+4);}
+      return [{n:"nar",t:`ความสนิทกับ${f.name} ${(real>=0?"+":"")+real}`}];}}];}
   const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
   const talkStep=(T)=>[{n:id,f:"happy",l:look,t:T.q},{choice:shuffle(T.o).map(([t,sc,rep])=>({t,fx:G2=>{D.score+=sc;
        if(sc>=2){const fact=revealFact(G2,f,T.know);if(fact)D.facts.push(fact);}else if(T.know&&!f.know[T.know])D.missed=true;},
@@ -1531,7 +1537,7 @@ const DATE_BEATS={
        {n:"คุณสองคนจอดจักรยานนั่งพักบนท่าน้ำ เท้าแกว่งเหนือผิวน้ำ",q:"…เงียบดีนะคะ ตรงนี้ หนูชอบมาคนเดียวบ่อย ๆ",o:[["งั้นต่อไปมาสองคนก็ได้",2,"…อื้อ สัญญาแล้วนะคะ"],["ขอบคุณที่พามาที่ลับนะ",1,"ที่ลับของหนู… ตอนนี้ก็เป็นของผู้จัดการด้วยแล้ว"]]}],
  spar:[{n:"สองคนยืนกลางเวทีซ้อม ถุงมือเป้าคู่หนึ่งกับนวมคู่หนึ่ง",q:"ผู้จัดการถือเป้าให้หนูหน่อยนะ ระวังมือด้วยล่ะ!",o:[["ถือนิ่ง ๆ ให้เธอปล่อยเต็มแรง",2,"เสียงดังดีมาก! อีกชุด!"],["ขอให้เบามือหน่อยนะ…",1,"ฮ่า ๆ ไม่ต้องกลัว หนูคุมแรงได้"]]}]};
 const _dateScene=dateScene;
-dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L)return steps;const f=G.F[id];f.beats=f.beats||{};const k=(f.beats[act]||0)%L.length;f.beats[act]=k+1;const B=L[k];
+dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L||typeof TALK==="undefined"||!TALK[id])return steps; /* v1.91.451: the shared date questions are written in the five girls' voice (คะ) — Baiyok / Pailin skip them */const f=G.F[id];f.beats=f.beats||{};const k=(f.beats[act]||0)%L.length;f.beats[act]=k+1;const B=L[k];
   const look=act==="spar"?"train":"casual";const D=G._date;
   const beat=[{n:"nar",t:B.n},{n:id,f:"happy",l:look,t:B.q},{choice:B.o.map(([t,sc,rep])=>({t,fx:()=>{if(D)D.score+=sc;},then:[{n:id,f:sc>=2?"flustered":"happy",l:look,t:rep}]}))}];
   const at=steps.findIndex(s=>s&&s.inject);steps.splice(at<0?steps.length:at,0,...beat);return steps;};
