@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.457";
+const VERSION="1.91.458";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1355,7 +1355,7 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   if(t==="look")body=XL_LOOK.includes(f.id)?xlLookTabHTML(f):lookTabHTML(f); /* v1.91.357 (Man): outfit tab redesign */
   if(t==="over"){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id||b.b===f.id);
     body=`${mine&&typeof lbCardHTML==="function"?lbCardHTML(f):""}${styleCardHTML(f)}${hotStreakLine(f)}<div class="fp-over">${radarSVG(f,240)}<div><div class="bars">${bar("ความพร้อม",c,condColor(c))}${bar("ความล้า",f.fatigue,"var(--warn)")}${bar("กำลังใจ",f.morale,"var(--blue)")}</div>
-      ${mine?`<p class="meta goldt">${masteryLine(f)}</p>`:""}${TRAITS[f.id]?`<p class="meta trov">${TRAIT_PX[traitOf(f)]||""} พลังแฝง: <b>${TRAITS[f.id].find(t=>t.id===traitOf(f)).name}</b></p>`:""}<p class="meta">ฟอร์ม ${formHTML(f)}${nb?` · ไฟต์ถัดไปสัปดาห์ ${nb.week}`:""}</p><details><summary>ค่าสถานะละเอียด</summary>${attrsHTML(f,mine)}</details>${mine&&typeof careHTML==="function"?careHTML(f):""}</div></div>`;}
+      ${mine?`<p class="meta goldt">${masteryLine(f)}</p>`:""}${TRAITS[f.id]&&traitOf(f)?`<p class="meta trov">${TRAIT_PX[traitOf(f)]||""} พลังแฝง: <b>${TRAITS[f.id].find(t=>t.id===traitOf(f)).name}</b></p>`:""}<p class="meta">ฟอร์ม ${formHTML(f)}${nb?` · ไฟต์ถัดไปสัปดาห์ ${nb.week}`:""}</p><details><summary>ค่าสถานะละเอียด</summary>${attrsHTML(f,mine)}</details>${mine&&typeof careHTML==="function"?careHTML(f):""}</div></div>`;}
   if(t==="train"){body=`<div class="fp-train"><div class="tr-anim big" style="background-image:url(${ASSET}${gymBg()})"><canvas width="260" height="200" data-sprite="${f.id}" data-floor="1"></canvas><span class="tr-tag">${PRESETS[f.plan.preset].name}</span></div>
      <div><p class="meta">${PRESETS[f.plan.preset].desc} · ความล้าสัปดาห์หน้า ${Math.round(projFatigue(f))}</p>${presetPicker(f)}${radarSVG(f,200)}</div></div>`;}
   if(t==="skill"&&hasTree(f.id))body=(typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"")+skillGrid(f,mine);else if(t==="skill")body=skillGrid(f,mine)+(SIGNATURE[f.id]?`<details class="sigcard ${hasSignature(f)?"on":""}"><summary><b>${hasSignature(f)?"✦":"🔒"} ท่าไม้ตาย: ${SIGNATURE[f.id].name}</b></summary><span class="meta">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · ตอนนี้ ♥ Lv.${heartLv(f).lv}/7`}</span></details>`:"")+`<details class="skhelp"><summary>สกิลทำงานยังไง?</summary><p class="meta">ได้แต้มสกิล 1 แต้มทุกเลเวลอัป · ท่าใหม่ปลดล็อกตามเลเวล · แต่ละท่าอัปได้ 3 ขั้น · ตอนชกกดใช้ได้เฉพาะ 3 ท่าที่ "ใช้" · แตะชื่อท่าเพื่อดูรายละเอียด</p></details>`;
@@ -1451,7 +1451,7 @@ function skTreeHTML(f,li,mine,lines,path){const L=skillList(f.id).filter(s=>s.li
   const sig=SIGNATURE[f.id]?`<div class="skc sig ${hasSignature(f)?"has":"lock"}"><div class="skc-m"><div class="skc-h"><b>✦ ท่าไม้ตาย: ${SIGNATURE[f.id].name}</b></div><p class="skc-d">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · ปลดเมื่อความสนิทถึง 60 (ตอนนี้ ${Math.round(f.bond||0)})`}</p></div></div>`:"";
   return `<div class="sktree">${L.map(node).join("")}${split}</div>${sig}`;}
 /* v1.87: innate traits — two per girl, pick one */
-function traitHTML(f,mine){const L=TRAITS[f.id];if(!L)return "";const cur=traitOf(f),T=L.find(t=>t.id===cur);
+function traitHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";const cur=traitOf(f),T=L.find(t=>t.id===cur);
   const extra=cur==="grit"&&f.grit?` <span class="goldt">· สะสมแล้ว +${Math.round(f.grit*100)}%</span>`:"";
   return `<div class="trbox"><div class="trh"><b>พลังแฝง</b>${mine?`<div class="seg trseg" role="group" aria-label="เลือกพลังแฝง">${L.map(t=>`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${cur===t.id}">${TRAIT_PX[t.id]||""}<span>${t.name}</span></button>`).join("")}</div>`:`<span class="trone">${TRAIT_PX[T.id]||""}${T.name}</span>`}</div>
    <div class="trdesc">${L.map(t=>`<p class="${t.id===cur?"on":""}" ${t.id===cur?"":`aria-hidden="true"`}>${t.desc}${t.id===cur?extra:""}</p>`).join("")}</div>${f.camp==="player"?traitLvRow(f,mine):""}</div>`;}
@@ -2127,7 +2127,7 @@ const CT_TRTIP={grit:"ยิ่งซ้อมสม่ำเสมอ ไม่
 function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0)(),R=roster(G).filter(f=>!(typeof isAway==="function"&&isAway(G,f.id)));
   const intro=G=>`${ME(G)} มานี่หน่อย `,end=(f,lab,v)=>[{n:"me",mf:"normal",t:"เข้าใจแล้วครู"},
     {choice:[{t:`${lab}ของ${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"ดูให้ดี แล้วใช้ให้เป็น"}]},{t:"ไว้ดูอีกทีครู",then:[{n:"coach",t:"ได้ แต่อย่าลืมล่ะ ไฟต์ไม่รอใคร"}]}]}];
-  if(r>=.5&&r<.75){const C=R.filter(f=>TRAITS[f.id]);if(C.length){const f=C[Math.floor(r*997)%C.length],T=TRAITS[f.id].find(t=>t.id===traitOf(f))||TRAITS[f.id][0],lv=traitLv(f),k=Math.round(traitK(f)*100);
+  if(r>=.5&&r<.75){const C=R.filter(f=>TRAITS[f.id]&&traitOf(f));if(C.length){const f=C[Math.floor(r*997)%C.length],T=TRAITS[f.id].find(t=>t.id===traitOf(f))||TRAITS[f.id][0],lv=traitLv(f),k=Math.round(traitK(f)*100);
     G.coachTalkLast="tr:"+f.id;
     return [{n:"coach",t:G=>`${intro(G)}อยากเล่าเรื่องพลังแฝงของ${f.name}ให้ฟัง`},{n:"coach",t:`"${T.name}" ${T.desc}`},
       {n:"coach",t:lv<3?`ตอนนี้ทำงานแค่ ${k}% ของที่ว่ามา ใช้แต้มสกิลอัปให้ถึง Lv.3 ก่อน จะได้ครบ`:`ตอนนี้ Lv.${lv} ทำงาน ${k}% แล้ว อัปต่อได้อีก แต่เพิ่มแค่พลังแฝงนะ ไม่ได้เพิ่มท่ามวย`},

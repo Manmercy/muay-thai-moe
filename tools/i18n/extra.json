@@ -39425,5 +39425,17 @@
  "หลังคาแน่นหนาแล้ว ค่ายเสีย ฿3,000": "The roof is sound again. The camp paid ฿3,000",
  "ซ่อมเลย ฿3,000": "Fix it now ฿3,000",
  "ฝนเมื่อคืนรั่วลงกลางห้องซ้อม พื้นลื่นทั้งเช้า": "Last night's rain leaked into the middle of the gym. The floor is slick all morning.",
- "หลังคาห้องซ้อมรั่ว": "Gym roof leak"
+ "หลังคาห้องซ้อมรั่ว": "Gym roof leak",
+ "ซ้อมได้ผล +8% · แต่ล้าเร็วขึ้น 10%": "Training +8% · but she tires 10% faster",
+ "ไฟต์ใหญ่ (ชิงแชมป์ รอบชิง ศึกภาค ไลฟ์) แม่น +10% หลบ +8% ชื่อเสียงจากไฟต์ +20% · เวทีเล็กแม่นลด 6%": "Big fights (title, final, regional, live): accuracy +10%, evasion +8%, fame from her fights +20% · small venues: accuracy −6%",
+ "สปอตไลต์": "Spotlight",
+ "หนึ่งยกต่อไฟต์เป็นยกพายุ: แรงขึ้น 20% แม่นขึ้น 10% · ยกอื่นแรงลด 4%": "One round per fight is a storm round: damage +20%, accuracy +10% · other rounds damage −4%",
+ "คู่ชกดูเทปหรือซ้อมแก้ทางเธอไม่ได้ผล · คู่ชกสวนกลับลด 15% · ชบาสวนกลับลด 10%": "Tape study and counter-training don't work on her · opponents counter 15% less · Chaba counters 10% less",
+ "อ่านไม่ออก": "Unreadable",
+ "แพ้แล้วกำลังใจไม่ตก และเพื่อนในค่ายกำลังใจ +3 · ฟื้นแรงระหว่างยก +10% · การ์ดลด 5%": "A loss never drops her morale and lifts the camp +3 · recovers 10% more between rounds · guard −5%",
+ "เตะโดนแต่ละครั้ง แม่นขึ้น 2% และสวนกลับ 2% ไปจนจบไฟต์ (สูงสุด 16%) · ยกแรกแม่นลด 5%": "Each landed kick: accuracy +2% and counters +2% for the rest of the fight (max 16%) · round 1 accuracy −5%",
+ "คำนวณทุกก้าว": "Every Step Counted",
+ "ยกละครั้ง พอคู่ชกพลาด จะสวนด้วยศอกแน่นอน · ศอกคริติคอลบ่อยขึ้น 8% · แต้มจากหมัดและเตะลด 10%": "Once a round, when the opponent misses she surely counters with an elbow · elbow crits +8% · points from punches and kicks −10%",
+ "ศอกขอโทษ": "Apologetic Elbow",
+ "ทุกครั้งที่โดนหนัก ได้ 1 ชั้น (สูงสุด 5): สวนกลับแรงขึ้นชั้นละ 4% ล้มยากขึ้นชั้นละ 3% · ยกแรกแม่นลด 6%": "Each heavy hit she takes adds a stack (max 5): counters +4% damage and knockdowns 3% less likely per stack · round 1 accuracy −6%"
 }
