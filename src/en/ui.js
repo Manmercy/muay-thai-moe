@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.454";
+const VERSION="1.91.455";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -772,7 +772,7 @@ function fpTrainHub(f,free){const cur=f.plan.preset,lk=!free&&trLocked(f),dsc=k=
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(f.camp==="player"?"Sirichai Camp":"")}</span></div>
      <div class="qh-pre ${lk?"ok":""}"><b>${isAway(G,f.id)?"Away":f.injury?`Recovering · ${f.injury} weeks`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${lk?" ✓":""}</b>${f.injury?"":`<small>${dsc(cur)}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div></div>
-   ${!free&&typeof sparLineHTML==="function"?sparLineHTML(G,f):""}
+   ${typeof sparLineHTML==="function"&&!f.injury?sparLineHTML(G,f):""}
    <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    ${free?"":(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>${coachNm()}</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
 function presetPicker(f){return `<div class="tgrid">${Object.entries(PRESETS).map(([k,p])=>`<button data-act="preset" data-f="${f.id}" data-v="${k}" ${trLocked(f)?"disabled":""} aria-pressed="${f.plan.preset===k}" title="${p.desc}">${p.name}</button>`).join("")}</div>
@@ -1317,7 +1317,7 @@ const LOOK_GROUPS=[["Signature Kit",["base"]],["Festival outfits",["sk","kt","ny
 const LOOK_FEST=["sk","kt","ny","loy","xmas"];
 const LOCK_PX=pxIcon(["..kkkk..",".kwwwwk.",".kw..wk.",".kw..wk.","kkkkkkkk","kggggggk","kgg..ggk","kggg.ggk","kggggggk","kkkkkkkk"],{k:"#1b1530",w:"#cfc6e6",g:"#e8b53a"});
 const CHECK_PX=pxIcon(["......kk",".....kgk","k...kgk.","kk.kgk..","kgkgk...",".kgk....","..k....."],{k:"#1b1530",g:"#ffd34a"});
-function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id))||REGIONAL_IDS.includes(f.id));} /* v1.91.451 (Man): champions get them too, re-dyed */
+function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));} /* v1.91.455 (Man): champions join after Loy Krathong and Christmas are over — no festival-only outfits for them until a new event */
 function lookFace(f){const o=f.outfit||"base",lk=o==="xmas"&&typeof xmasArt==="function"&&xmasArt(f.id,"happy")?"xmas":o==="loy"&&THAI_IDS.includes(f.id)?"thai":"fight";
   return faceImg(f).replace(faceSrc(f.id,"happy"),faceSrc(f.id,"happy",lk));}
 /* v1.91.388 (Man): Baiyok and Pailin get their own "ชุด" tab — the pixel outfit (camp, training, ring) is picked here, the profile picture under the portrait; the two do not follow each other */

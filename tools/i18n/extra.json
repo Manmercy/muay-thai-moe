@@ -39353,5 +39353,11 @@
  ") · สัปดาห์นี้ซ้อมตามปกติ</p>": ") · normal training this week</p>",
  " · พักคู่ (": " · paused (",
  "<p class=\"qsup-l off\">คู่ซ้อม": "<p class=\"qsup-l off\">Sparring partner ",
- "<p class=\"qsup-l off\">ยังไม่มีคู่ซ้อม · <button class=\"lnk\" data-act=\"sparopen\">จับคู่ซ้อม ▸</button></p>": "<p class=\"qsup-l off\">No sparring partner · <button class=\"lnk\" data-act=\"sparopen\">Pair up ▸</button></p>"
+ "<p class=\"qsup-l off\">ยังไม่มีคู่ซ้อม · <button class=\"lnk\" data-act=\"sparopen\">จับคู่ซ้อม ▸</button></p>": "<p class=\"qsup-l off\">No sparring partner · <button class=\"lnk\" data-act=\"sparopen\">Pair up ▸</button></p>",
+ "อึ้ก!": "Oof!",
+ "แฉ่ง!": "Crack!",
+ "เปรี้ยง!": "Smash!",
+ "ฉับ!": "Slash!",
+ "ปึ้ก!": "Thud!",
+ "ฟาด!": "Whack!"
 }
