@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.458";
+const VERSION="1.91.459";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1905,7 +1905,7 @@ function montageHTML(){const M=UI.montage;
      return `<div class="mt-col px" style="--d:${i*.2}s"><canvas width="160" height="150" data-sprite="${f.id}" data-floor="1"></canvas>
       <div class="mt-info"><b>${esc(f.name)} <span class="lv">Lv.${f.lvl}</span></b><span class="pill">${g.injury?"Recovering":PRESETS[g.preset].name}</span>
       <div class="pops">${top.map(([k,v],j)=>`<span style="--d:${i*.2+.3+j*.2}s">${ATTR_LABEL[k]} +${v.toFixed(1)}</span>`).join("")||"<span class=\"dim\">Recovering</span>"}</div>
-      <div class="mt-xp"><i style="--v:${pct}%;--g:${gp}%;--d:${i*.2+.8}s"></i><small>EXP +${g.xp}${f.lvl<MAX_LV?` · ${Math.round(f.xp)}/${need}`:" · MAX"}</small></div></div></div>`;}).join("")}</div>
+      ${g.mate&&G.F[g.mate]&&g.sp>=.01?`<div class="mt-spar" style="--d:${i*.2+.7}s">${faceImg(G.F[g.mate])}<span>Sparred with ${esc(G.F[g.mate].name)} <b>+${g.sp.toFixed(2)}</b></span></div>`:""}<div class="mt-xp"><i style="--v:${pct}%;--g:${gp}%;--d:${i*.2+.8}s"></i><small>EXP +${g.xp}${f.lvl<MAX_LV?` · ${Math.round(f.xp)}/${need}`:" · MAX"}</small></div></div></div>`;}).join("")}</div>
    <button class="btn primary mt-go" data-act="montageDone">${M.fights?"To the fight ▸":"Continue ▸"}</button></div>`;}
 
 // ---------- VN scene ----------
@@ -2273,7 +2273,7 @@ function endWeek(){if(UI.scene||UI.fight||UI.montage)return;AU.resume();UI.tipId
   for(const b of G.bookings.filter(b=>b.week===G.week&&b.npc)){const F=quickFight(G.F[b.a],G.F[b.b],G.seed+G.week*97+b.id.length,b.rounds);finishBracket(G,b,F);applyResult(G,F,b);
     G.log.push(`${(b.title||(b.tierName||TIER[b.tier].name))} Div ${G.F[b.a].div}: ${G.F[b.a].name} ${F.result.win==="A"?"Win":"Loss"} ${G.F[b.b].name} (${F.result.type})`);}
   const queue=G.bookings.filter(b=>b.week===G.week&&!b.npc);
-  UI.montage={week:G.week,items:roster(G).map(f=>({id:f.id,gains:{...f.gains},xp:f.xpGain||0,preset:f.plan.preset,injury:f.injury})),fights:queue.length,queue};if(SETTINGS.quick){montageDone();return;}render();}
+  UI.montage={week:G.week,items:roster(G).map(f=>({id:f.id,gains:{...f.gains},xp:f.xpGain||0,preset:f.plan.preset,injury:f.injury,sp:f.sparG||0,mate:typeof sparMate==="function"&&sparOn(G,f.id)?sparMate(G,f.id):null})),fights:queue.length,queue};if(SETTINGS.quick){montageDone();return;}render();}
 function montageDoneQuick(){return SETTINGS.quick;}
 function montageDone(){if(!UI.montage)return;/* v1.91.283: a second click on Continue before the screen changed threw an error */const q=[...UI.montage.queue];UI.montage=null;const next=()=>{const b=q.shift();if(!b){finishWeek();return;}
   if(b.region&&typeof REGION!=="undefined"&&REGION.trip){REGION.trip(b,next);return;} /* v1.90 (hidden): regional trip = drive → bout → hotel */

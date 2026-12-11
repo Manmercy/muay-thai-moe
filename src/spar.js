@@ -55,7 +55,7 @@ function sparWeekPost(G){const S=sparS(G),done=[];
     S.rap[k]=(S.rap[k]||0)+(sparLine(x.a,x.b)?2:1);
     for(const id of [x.a,x.b]){const f=G.F[id];f.fatigue=clamp((f.fatigue||0)+1,0,100);}
     const lv=sparLv(G,x.a,x.b);done.push(`${G.F[x.a].name}–${G.F[x.b].name}`);
-    if(lv>lv0)G.log.push(`🤝 ${G.F[x.a].name}กับ${G.F[x.b].name}ซ้อมคู่จนเข้าขา Lv.${lv}${lv===3?" · ผลการซ้อมคู่เต็มที่แล้ว":""}`);}
+    if(lv>lv0){G.log.push(`🤝 ${G.F[x.a].name}กับ${G.F[x.b].name}ซ้อมคู่จนเข้าขา Lv.${lv}${lv===3?" · ผลการซ้อมคู่เต็มที่แล้ว":""}`);(G.pops=G.pops||[]).push({id:"spar_lv",sp:1,a:x.a,b:x.b,lv});}}
   if(done.length)G.log.push(`ซ้อมคู่สัปดาห์นี้: ${done.join(" · ")}`);}
 
 /* ---------- UI: the "คู่ซ้อม" view of the training page ---------- */
@@ -68,10 +68,10 @@ function sparHTML(){const R=roster(G);sparTidy(G);const S=sparS(G),sel=UI.sparSe
   const inP=new Set();S.p.forEach(x=>{inP.add(x.a);inP.add(x.b);});
   const rows=S.p.map(x=>{const a=G.F[x.a],b=G.F[x.b],on=sparCan(G,a)&&sparCan(G,b),lv=sparLv(G,x.a,x.b),line=sparLine(x.a,x.b);
     return `<div class="sprow${on?"":" paused"}">${sparFace(G,a,sel===a.id)}
-      <button class="splink" data-act="sparbreak" data-id="${a.id}" aria-label="แยกคู่ ${esc(a.name)} กับ ${esc(b.name)}"><i class="sph">${SPAR_HEART(lv)}</i><small>${on?`เข้าขา Lv.${lv}`:"พักคู่"}${line?" · คู่ร่วมสาย":""}</small><em>แยกคู่</em></button>
+      <button class="splink" data-act="sparbreak" data-id="${a.id}" aria-label="แยกคู่ ${esc(a.name)} กับ ${esc(b.name)}">${on?`<canvas class="spcv" width="132" height="70" data-spar="${a.id}|${b.id}" aria-hidden="true"></canvas>`:""}<i class="sph">${SPAR_HEART(lv)}</i><small>${on?`เข้าขา Lv.${lv}`:"พักคู่"}${line?" · คู่ร่วมสาย":""}</small><em>แยกคู่</em></button>
       ${sparFace(G,b,sel===b.id)}
       <button class="sppin${x.pin?" on":""}" data-act="sparpin" data-id="${a.id}" aria-pressed="${!!x.pin}" aria-label="${x.pin?"ปลดล็อกคู่":"ล็อกคู่นี้ไว้"}" title="${x.pin?"ล็อกไว้ จับคู่อัตโนมัติจะไม่เปลี่ยน":"ล็อกคู่นี้ไว้"}">📌</button>
-      <div class="spgain">${on?sparGain(G,a)+sparGain(G,b):`<span>${esc(sparWhy(G,a)?a.name+" "+sparWhy(G,a):b.name+" "+sparWhy(G,b))} · คู่นี้พักไว้ก่อน อีกคนซ้อมตามปกติ</span>`}</div></div>`;}).join("");
+      <div class="spgain">${sparMoveRow(G,x.a,x.b)}${on?sparGain(G,a)+sparGain(G,b):`<span>${esc(sparWhy(G,a)?a.name+" "+sparWhy(G,a):b.name+" "+sparWhy(G,b))} · คู่นี้พักไว้ก่อน อีกคนซ้อมตามปกติ</span>`}</div></div>`;}).join("");
   const loose=R.filter(f=>!inP.has(f.id));
   return `<section class="px spwrap"><div class="sphead"><h3>คู่ซ้อม</h3>
      <div class="spbtns"><button class="btn sm gold" data-act="sparauto" data-v="redo">จับคู่อัตโนมัติ</button><button class="btn sm" data-act="sparclear">ล้างคู่</button></div>
@@ -84,7 +84,7 @@ function sparHTML(){const R=roster(G);sparTidy(G);const S=sparS(G),sel=UI.sparSe
      <li>ซ้อมกับคนเลเวลสูงกว่าได้เพิ่มอีกนิด · คนที่เก่งกว่าเป็นคนสอน ไหวพริบกับใจนิ่งโตขึ้น</li>
      <li>ซ้อมคู่เดิมต่อเนื่อง ${SPAR_LV[1]} / ${SPAR_LV[2]} สัปดาห์ เข้าขา Lv.2 / Lv.3 โบนัส ×1.5 / ×2 (รวมสูงสุด +${Math.round(SPAR_CAP*100)}%) · คู่ร่วมสายเข้าขาเร็วเป็นสองเท่า</li>
      <li>บาดเจ็บ พักฟื้น หรือไม่อยู่ค่าย ซ้อมคู่ไม่ได้ · คู่พักไว้ อีกคนซ้อมตามปกติ · ซ้อมคู่ล้าเพิ่ม 1</li>
-     <li>เพิ่มแค่ความเร็วในการโต เพดานค่าพลังเท่าเดิม</li></ul></details></section>`;}
+     <li>เพิ่มแค่ความเร็วในการโต เพดานค่าพลังเท่าเดิม</li><li>คู่ร่วมสายที่เข้าขาถึง Lv.3 ได้ท่าคู่ ติดตัวทั้งสองคนทุกไฟต์ แม้ภายหลังจะแยกคู่</li></ul></details></section>`;}
 /* small partner face for each training card */
 function sparBadge(G,f){const m=sparMate(G,f.id);if(!m)return "";const on=sparOn(G,f.id);
   return `<button class="spbadge${on?"":" off"}" data-act="tview" data-v="spar" aria-label="คู่ซ้อม ${esc(G.F[m].name)}${on?"":" (พักคู่)"}" title="คู่ซ้อม: ${esc(G.F[m].name)}">${faceImg(G.F[m])}</button>`;}
@@ -110,3 +110,26 @@ function sparLineHTML(G,f){if(!f||f.camp!=="player"||roster(G).length<2)return "
   const s=sparSum(G,f),nm=k=>esc(ATTR_LABEL[k]||k),pg=Math.round(sparPresetGain(G,f,pk)*100);
   return `<p class="qsup-l">ซ้อมกับ${esc(g.name)} ${SPAR_HEART(sparLv(G,f.id,m))} · ${s.ks.length?`${s.ks.slice(0,3).map(nm).join(" ")} +${Math.round(s.learn*100)}% · อื่น ๆ +${Math.round(s.all*100)}%`:`ทุกอย่าง +${Math.round(s.all*100)}%`}${pk&&pk!=="rest"?` · โปรแกรมนี้ได้ +${pg}%`:""}</p>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{sparopen:()=>{UI.modal=null;UI.tab="train";UI.tview="spar";render();}});
+
+/* v1.91.459 (Man): make sparring felt — two sprites trading strikes on the pair card, the extra growth in the weekly montage,
+   a small card when a pair levels up, and a pair move for lineage pairs at Lv.3 (kept for good, both fighters, every fight) */
+const SPAR_MOVE={
+  "baibua|kati":{name:"หมัดนำศอกตามท่าเสา",desc:"ศอกแม่นขึ้น 3% แรงขึ้น 5%",fx:{hit:{elbow:.03},dmg:{elbow:.05}}},
+  "ploy|tabtim":{name:"เข่าเขาใหญ่ แข้งพิมาย",desc:"เตะและเข่าแม่นขึ้น 3%",fx:{hit:{kick:.03,knee:.03}}},
+  "chaba|mali":{name:"ย่างไชยาพี่ข้างบ้าน",desc:"หลบได้ดีขึ้น 2% · สวนกลับบ่อยขึ้น 2%",fx:{evade:.02,ctr:.02}},
+  "alicia|rin":{name:"สวนตามสมุดดำ",desc:"สวนกลับแรงขึ้น 8% · ความแม่นพื้นฐาน +1%",fx:{ctrDmg:.08,prep:.01}},
+  "fah|prod_B":{name:"เสือกับริบบิ้นทอง",desc:"หมัดได้คะแนนเพิ่ม 5% · กำลังใจมีผลในไฟต์มากขึ้น 2%",fx:{pts:{punch:.05},mor:.02}}};
+function sparMoveOf(G,id){const m=SPAR_LINE[id];if(!m||!G||!G.F||!G.F[m])return null;const P=SPAR_MOVE[sparKey(id,m)];return P&&sparRap(G,id,m)>=SPAR_LV[2]?P:null;}
+function sparMoveRow(G,a,b){const P=sparLine(a,b)&&SPAR_MOVE[sparKey(a,b)];if(!P)return "";const on=sparRap(G,a,b)>=SPAR_LV[2];
+  return `<span class="spmove${on?" on":""}"><b>ท่าคู่: ${esc(P.name)}</b> ${on?esc(P.desc):`เปิดตอนเข้าขา Lv.3 (อีก ${Math.max(1,Math.ceil((SPAR_LV[2]-sparRap(G,a,b))/2))} สัปดาห์)`}</span>`;}
+/* the level-up card, shown by the camp popup queue (popev.js) */
+function sparPopEv(G,q){const A=G.F[q.a],B=G.F[q.b];if(!A||!B)return null;const P=q.lv>=3&&sparLine(q.a,q.b)?SPAR_MOVE[sparKey(q.a,q.b)]:null;
+  const d=q.lv>=3?`ซ้อมด้วยกันมานานจนอีกคนขยับนิดเดียวก็รู้ว่าจะออกอะไร ครูแดงยืนดูเงียบ ๆ แล้วพยักหน้า`:`ช่วงนี้สองคนเริ่มจับจังหวะกันได้ ซ้อมเสร็จยังนั่งคุยเรื่องท่ากันต่อ`;
+  const res=`โบนัสซ้อมคู่ ×${q.lv>=3?2:1.5}`+(P?` · ได้ท่าคู่ "${P.name}" (${P.desc})`:"");
+  return {ic:"🤝",t:`${A.name}กับ${B.name} เข้าขา Lv.${q.lv}`,d,res,faces:[A,B]};}
+function mountSpar(){document.querySelectorAll("canvas[data-spar]").forEach(cv=>{const x=cv.getContext("2d");const [ia,ib]=cv.dataset.spar.split("|");
+  LOOPS.add(t=>{if(!cv.isConnected||!G)return;const a=G.F[ia],b=G.F[ib];if(!a||!b)return;x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=true;
+    const ph=Math.floor(t/1400)%2,fr=Math.floor(t/150)%4,h=cv.height*.98,fy=cv.height*.96,calm=typeof HIT_CALM==="function"&&HIT_CALM();
+    const ra=calm?"guard":ph?"guard":(Math.floor(t/2800)%2?"knee":"punch"),rb=calm?"guard":ph?(Math.floor(t/2800)%2?"knee":"punch"):"guard";
+    x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.ellipse(cv.width/2,cv.height*.95,cv.width*.4,cv.height*.04,0,0,7);x.fill();
+    drawFrame(x,sheetFor(a),ROW[ra],fr,cv.width*.33,fy,h,false);drawFrame(x,sheetFor(b),ROW[rb],fr,cv.width*.67,fy,h,true);});});}

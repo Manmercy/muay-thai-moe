@@ -414,6 +414,7 @@ const hasSignature=f=>!!SIGNATURE[f.id]&&f.camp==="player"&&(f.bond||0)>=60;
 function skillMods(f){const m={hit:{},pts:{},dmg:{},ctr:0,ctrDmg:0,clutch:0,regen:0,mor:0,evade:0,corner:0,prep:0,clDef:0,staSave:0,sprawl:0,tdTry:0,gnp:0,sub:0};
   if(hasSignature(f)){const e=SIGNATURE[f.id].fx;for(const k in e){if(typeof e[k]==="object")for(const w in e[k])m[k][w]=(m[k][w]||0)+e[k][w];else m[k]+=e[k];}}
   {const T=f.camp==="player"&&TRAITS[f.id]&&TRAITS[f.id][0].fx?TRAITS[f.id].find(t=>t.id===traitOf(f)):null;const e=T?T.fx:f.pfx,pk=T?traitK(f):1;if(e){for(const k in e){if(typeof e[k]==="object")for(const w in e[k])m[k][w]=(m[k][w]||0)+e[k][w]*pk;else m[k]+=e[k]*pk;}}} /* v1.90: a regional champion's own perk */
+  if(f.camp==="player"&&typeof sparMoveOf==="function"&&typeof G!=="undefined"&&G){const P=sparMoveOf(G,f.id);if(P){const e=P.fx;for(const k in e){if(typeof e[k]==="object")for(const w in e[k])m[k][w]=(m[k][w]||0)+e[k][w];else m[k]+=e[k];}}} /* v1.91.459: sparring pair move (rapport Lv.3, lineage pairs) */
   const list=skInert(f)?[]:skillList(f.id);if(!list.length||!f.skills)return m;const eq=equipped(f);
   for(const sk of list){if(!sk.passive&&!eq.includes(sk.id))continue;const r=f.skills[sk.id]||0;if(!r)continue;const e=sk.fx(r);
     for(const k in e){if(typeof e[k]==="object")for(const w in e[k])m[k][w]=(m[k][w]||0)+e[k][w];else m[k]+=e[k];}}
@@ -522,7 +523,7 @@ let LB_FIGHT=.35;const lbV=v=>v>20?20+(v-20)*LB_FIGHT:v;
 function lbA(a){let o=null;for(const k in a)if(a[k]>20){o=o||{...a};o[k]=lbV(a[k]);}return o||a;}
 function lbView(f){if(!f||!f.a)return f;const a=lbA(f.a);if(a===f.a)return f;const v=Object.create(f);v.a=a;v.__base=f;return v;}
 function trainWeek(G,f,rng){
-  const p=PRESETS[f.plan.preset],it=INTENSITY[f.plan.intensity];f.gains={};
+  const p=PRESETS[f.plan.preset],it=INTENSITY[f.plan.intensity];f.gains={};f.sparG=0;
   f.xpGain=0;
   const fx=G.fac,clin=fx.clinic||0,hill=fx.hill||0,st=f.camp==="player"?staffActive(G):(G.staff||[]);
   if(f.camp==="player")f.facPrep=(fx.video||0)*.008+(st.includes("wit")?.012:0)+st.reduce((n,k)=>n+(STAFF[k].prep||0),0);
@@ -549,7 +550,7 @@ function trainWeek(G,f,rng){
     // v1.18: training your own style's core weapons fights diminishing returns less (style mastery path)
     const dim=1-Math.pow(f.a[k]/(f.potential+(core.includes(k)?CK:1.5)),2.2);
     const g=(typeof scTrainMul==="function"?scTrainMul(G,f,k):1)*.5*w*it.g*coach*fac*ready*mot*clamp(dim,.04,1)*(.75+rng()*.5)*(traitOf(f)==="surge"?1+.15*traitK(f):traitOf(f)==="talent"?1+.1*traitK(f):traitOf(f)==="al_grind"?1+.08*traitK(f):1)*(1+(f.drillBonus||0))*ytTrainMul(G,f)*(G.trouble&&absWeek(G)<G.trouble.untilAbs?G.trouble.train:1)*(stale?HEAVY_STALE:1)*(typeof careTrainMul==="function"?careTrainMul(f):1)*(typeof sparMul==="function"?sparMul(G,f,k):1)*(f.camp==="player"?sgTrainMul(G):1)*(G.casual&&f.id===G.casual.pick?QUICK_GROW:1);
-    if(g>0){const g2=f.a[k]>=20?g*LB_RATE:g,b4=f.a[k];f.a[k]=Math.max(b4,Math.min(stCap(f),b4+g2));f.gains[k]=f.a[k]-b4;}
+    if(g>0){const g2=f.a[k]>=20?g*LB_RATE:g,b4=f.a[k];f.a[k]=Math.max(b4,Math.min(stCap(f),b4+g2));f.gains[k]=f.a[k]-b4;{const sm=typeof sparMul==="function"?sparMul(G,f,k):1;if(sm>1)f.sparG=(f.sparG||0)+f.gains[k]*(1-1/sm);}}
   }
   f.drillBonus=0;
   let load=p.load*it.l*7*(pr==="cond"?1-hill*.08-(st.includes("tong")?.1:0):1)*(1-staffCut(st,pr));{const pm=passiveMods(f);load*=clamp(1-pm.fatAll-(pr==="kick"?pm.fatKick:0),.4,1);}{const tr=traitOf(f);if(tr==="surge")load*=1+.05*traitK(f);if(tr==="talent")load*=1-.05*traitK(f);if(tr==="al_grind")load*=1.1;}
@@ -7527,7 +7528,7 @@ function mountCanvases(){
     LOOPS.add(t=>{if(!cv.isConnected)return;const look=key==="coach"?COACH_LOOK:key==="player"?(G?G.avatar:UI.creator):UI.creator;if(!look)return;
       x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=false;const fr={dy:Math.floor(t/400)%2,blink:Math.floor(t/150)%24===0};
       const c=CHIBI.canvasFor(look,fr);const s=Math.floor(Math.min(cv.width/24,cv.height/32));x.drawImage(c,(cv.width-24*s)/2,cv.height-32*s,24*s,32*s);});});
-  if(typeof mountCampFx==="function")mountCampFx();if(typeof mountContest==="function")mountContest();if(typeof mountWinPop==="function")mountWinPop();if(typeof mountWaiKhru==="function")mountWaiKhru();if(typeof mountLoyWish==="function")mountLoyWish();if(typeof mountGbox==="function")mountGbox();
+  if(typeof mountSpar==="function")mountSpar();if(typeof mountCampFx==="function")mountCampFx();if(typeof mountContest==="function")mountContest();if(typeof mountWinPop==="function")mountWinPop();if(typeof mountWaiKhru==="function")mountWaiKhru();if(typeof mountLoyWish==="function")mountLoyWish();if(typeof mountGbox==="function")mountGbox();
   document.querySelectorAll("canvas[data-drill]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.drill;
     LOOPS.add(t=>{if(!cv.isConnected||!G)return;const f=G.F[id],D=UI.drill;if(!f)return;const W=cv.width,H=cv.height;x.clearRect(0,0,W,H);x.imageSmoothingEnabled=false;
       const dt=D&&D.hitT?t-D.hitT:9999,hit=dt<600;const row=hit?(DRILL_ROW[f.plan.preset]||"punch"):"guard";const fr=hit?Math.min(3,Math.floor(dt/110)):Math.floor(t/260)%4;
@@ -8840,7 +8841,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.458";
+const VERSION="1.91.459";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10746,7 +10747,7 @@ function montageHTML(){const M=UI.montage;
      return `<div class="mt-col px" style="--d:${i*.2}s"><canvas width="160" height="150" data-sprite="${f.id}" data-floor="1"></canvas>
       <div class="mt-info"><b>${esc(f.name)} <span class="lv">Lv.${f.lvl}</span></b><span class="pill">${g.injury?"Recovering":PRESETS[g.preset].name}</span>
       <div class="pops">${top.map(([k,v],j)=>`<span style="--d:${i*.2+.3+j*.2}s">${ATTR_LABEL[k]} +${v.toFixed(1)}</span>`).join("")||"<span class=\"dim\">Recovering</span>"}</div>
-      <div class="mt-xp"><i style="--v:${pct}%;--g:${gp}%;--d:${i*.2+.8}s"></i><small>EXP +${g.xp}${f.lvl<MAX_LV?` · ${Math.round(f.xp)}/${need}`:" · MAX"}</small></div></div></div>`;}).join("")}</div>
+      ${g.mate&&G.F[g.mate]&&g.sp>=.01?`<div class="mt-spar" style="--d:${i*.2+.7}s">${faceImg(G.F[g.mate])}<span>Sparred with ${esc(G.F[g.mate].name)} <b>+${g.sp.toFixed(2)}</b></span></div>`:""}<div class="mt-xp"><i style="--v:${pct}%;--g:${gp}%;--d:${i*.2+.8}s"></i><small>EXP +${g.xp}${f.lvl<MAX_LV?` · ${Math.round(f.xp)}/${need}`:" · MAX"}</small></div></div></div>`;}).join("")}</div>
    <button class="btn primary mt-go" data-act="montageDone">${M.fights?"To the fight ▸":"Continue ▸"}</button></div>`;}
 
 // ---------- VN scene ----------
@@ -11114,7 +11115,7 @@ function endWeek(){if(UI.scene||UI.fight||UI.montage)return;AU.resume();UI.tipId
   for(const b of G.bookings.filter(b=>b.week===G.week&&b.npc)){const F=quickFight(G.F[b.a],G.F[b.b],G.seed+G.week*97+b.id.length,b.rounds);finishBracket(G,b,F);applyResult(G,F,b);
     G.log.push(`${(b.title||(b.tierName||TIER[b.tier].name))} Div ${G.F[b.a].div}: ${G.F[b.a].name} ${F.result.win==="A"?"Win":"Loss"} ${G.F[b.b].name} (${F.result.type})`);}
   const queue=G.bookings.filter(b=>b.week===G.week&&!b.npc);
-  UI.montage={week:G.week,items:roster(G).map(f=>({id:f.id,gains:{...f.gains},xp:f.xpGain||0,preset:f.plan.preset,injury:f.injury})),fights:queue.length,queue};if(SETTINGS.quick){montageDone();return;}render();}
+  UI.montage={week:G.week,items:roster(G).map(f=>({id:f.id,gains:{...f.gains},xp:f.xpGain||0,preset:f.plan.preset,injury:f.injury,sp:f.sparG||0,mate:typeof sparMate==="function"&&sparOn(G,f.id)?sparMate(G,f.id):null})),fights:queue.length,queue};if(SETTINGS.quick){montageDone();return;}render();}
 function montageDoneQuick(){return SETTINGS.quick;}
 function montageDone(){if(!UI.montage)return;/* v1.91.283: a second click on Continue before the screen changed threw an error */const q=[...UI.montage.queue];UI.montage=null;const next=()=>{const b=q.shift();if(!b){finishWeek();return;}
   if(b.region&&typeof REGION!=="undefined"&&REGION.trip){REGION.trip(b,next);return;} /* v1.90 (hidden): regional trip = drive → bout → hotel */
@@ -12244,7 +12245,7 @@ function sparWeekPost(G){const S=sparS(G),done=[];
     S.rap[k]=(S.rap[k]||0)+(sparLine(x.a,x.b)?2:1);
     for(const id of [x.a,x.b]){const f=G.F[id];f.fatigue=clamp((f.fatigue||0)+1,0,100);}
     const lv=sparLv(G,x.a,x.b);done.push(`${G.F[x.a].name}–${G.F[x.b].name}`);
-    if(lv>lv0)G.log.push(`🤝 ${G.F[x.a].name} and ${G.F[x.b].name} sparred until their rapport hit Lv.${lv}${lv===3?" · full sparring bonus":""}`);}
+    if(lv>lv0){G.log.push(`🤝 ${G.F[x.a].name} and ${G.F[x.b].name} sparred until their rapport hit Lv.${lv}${lv===3?" · full sparring bonus":""}`);(G.pops=G.pops||[]).push({id:"spar_lv",sp:1,a:x.a,b:x.b,lv});}}
   if(done.length)G.log.push(`Sparring this week: ${done.join(" · ")}`);}
 
 /* ---------- UI: the "คู่ซ้อม" view of the training page ---------- */
@@ -12257,10 +12258,10 @@ function sparHTML(){const R=roster(G);sparTidy(G);const S=sparS(G),sel=UI.sparSe
   const inP=new Set();S.p.forEach(x=>{inP.add(x.a);inP.add(x.b);});
   const rows=S.p.map(x=>{const a=G.F[x.a],b=G.F[x.b],on=sparCan(G,a)&&sparCan(G,b),lv=sparLv(G,x.a,x.b),line=sparLine(x.a,x.b);
     return `<div class="sprow${on?"":" paused"}">${sparFace(G,a,sel===a.id)}
-      <button class="splink" data-act="sparbreak" data-id="${a.id}" aria-label="Split ${esc(a.name)} and ${esc(b.name)}"><i class="sph">${SPAR_HEART(lv)}</i><small>${on?`Rapport Lv.${lv}`:"Paused"}${line?" · lineage partners":""}</small><em>Split</em></button>
+      <button class="splink" data-act="sparbreak" data-id="${a.id}" aria-label="Split ${esc(a.name)} and ${esc(b.name)}">${on?`<canvas class="spcv" width="132" height="70" data-spar="${a.id}|${b.id}" aria-hidden="true"></canvas>`:""}<i class="sph">${SPAR_HEART(lv)}</i><small>${on?`Rapport Lv.${lv}`:"Paused"}${line?" · lineage partners":""}</small><em>Split</em></button>
       ${sparFace(G,b,sel===b.id)}
       <button class="sppin${x.pin?" on":""}" data-act="sparpin" data-id="${a.id}" aria-pressed="${!!x.pin}" aria-label="${x.pin?"Unlock pair":"Lock this pair"}" title="${x.pin?"Locked: auto-pair won't change it":"Lock this pair"}">📌</button>
-      <div class="spgain">${on?sparGain(G,a)+sparGain(G,b):`<span>${esc(sparWhy(G,a)?a.name+" "+sparWhy(G,a):b.name+" "+sparWhy(G,b))} · this pair is paused, the other trains as usual</span>`}</div></div>`;}).join("");
+      <div class="spgain">${sparMoveRow(G,x.a,x.b)}${on?sparGain(G,a)+sparGain(G,b):`<span>${esc(sparWhy(G,a)?a.name+" "+sparWhy(G,a):b.name+" "+sparWhy(G,b))} · this pair is paused, the other trains as usual</span>`}</div></div>`;}).join("");
   const loose=R.filter(f=>!inP.has(f.id));
   return `<section class="px spwrap"><div class="sphead"><h3>Sparring pairs</h3>
      <div class="spbtns"><button class="btn sm gold" data-act="sparauto" data-v="redo">Auto-pair</button><button class="btn sm" data-act="sparclear">Clear</button></div>
@@ -12273,7 +12274,7 @@ function sparHTML(){const R=roster(G);sparTidy(G);const S=sparS(G),sel=UI.sparSe
      <li>A higher-level partner adds a little more · the stronger one teaches and grows Ring IQ and Composure</li>
      <li>Sparring the same partner for ${SPAR_LV[1]} / ${SPAR_LV[2]} weeks reach rapport Lv.2 / Lv.3, bonus ×1.5 / ×2 (max +${Math.round(SPAR_CAP*100)}%) · lineage partners bond twice as fast</li>
      <li>Injured, resting or away fighters can't spar · the pair pauses and the other trains as usual · sparring adds 1 fatigue</li>
-     <li>It only speeds up growth; stat caps stay the same</li></ul></details></section>`;}
+     <li>It only speeds up growth; stat caps stay the same</li><li>Lineage pairs that reach Lv.3 learn a pair move — both keep it in every fight, even if they split up later</li></ul></details></section>`;}
 /* small partner face for each training card */
 function sparBadge(G,f){const m=sparMate(G,f.id);if(!m)return "";const on=sparOn(G,f.id);
   return `<button class="spbadge${on?"":" off"}" data-act="tview" data-v="spar" aria-label="Sparring partner ${esc(G.F[m].name)}${on?"":" (paused)"}" title="Sparring partner: ${esc(G.F[m].name)}">${faceImg(G.F[m])}</button>`;}
@@ -12299,6 +12300,29 @@ function sparLineHTML(G,f){if(!f||f.camp!=="player"||roster(G).length<2)return "
   const s=sparSum(G,f),nm=k=>esc(ATTR_LABEL[k]||k),pg=Math.round(sparPresetGain(G,f,pk)*100);
   return `<p class="qsup-l">Sparring with ${esc(g.name)} ${SPAR_HEART(sparLv(G,f.id,m))} · ${s.ks.length?`${s.ks.slice(0,3).map(nm).join(" ")} +${Math.round(s.learn*100)}% · rest +${Math.round(s.all*100)}%`:`all +${Math.round(s.all*100)}%`}${pk&&pk!=="rest"?` · this programme +${pg}%`:""}</p>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{sparopen:()=>{UI.modal=null;UI.tab="train";UI.tview="spar";render();}});
+
+/* v1.91.459 (Man): make sparring felt — two sprites trading strikes on the pair card, the extra growth in the weekly montage,
+   a small card when a pair levels up, and a pair move for lineage pairs at Lv.3 (kept for good, both fighters, every fight) */
+const SPAR_MOVE={
+  "baibua|kati":{name:"Tha Sao Jab-and-Elbow",desc:"Elbows +3% accuracy, +5% damage",fx:{hit:{elbow:.03},dmg:{elbow:.05}}},
+  "ploy|tabtim":{name:"Khao Yai Knee, Phimai Shin",desc:"Kicks and knees +3% accuracy",fx:{hit:{kick:.03,knee:.03}}},
+  "chaba|mali":{name:"Big Sister's Chaiya Step",desc:"Evasion +2% · counters 2% more often",fx:{evade:.02,ctr:.02}},
+  "alicia|rin":{name:"By the Black Notebook",desc:"Counters hit 8% harder · base accuracy +1%",fx:{ctrDmg:.08,prep:.01}},
+  "fah|prod_B":{name:"Tiger and Gold Ribbon",desc:"Punches score 5% more · morale counts 2% more in fights",fx:{pts:{punch:.05},mor:.02}}};
+function sparMoveOf(G,id){const m=SPAR_LINE[id];if(!m||!G||!G.F||!G.F[m])return null;const P=SPAR_MOVE[sparKey(id,m)];return P&&sparRap(G,id,m)>=SPAR_LV[2]?P:null;}
+function sparMoveRow(G,a,b){const P=sparLine(a,b)&&SPAR_MOVE[sparKey(a,b)];if(!P)return "";const on=sparRap(G,a,b)>=SPAR_LV[2];
+  return `<span class="spmove${on?" on":""}"><b>Pair move: ${esc(P.name)}</b> ${on?esc(P.desc):`unlocks at sync Lv.3 (${Math.max(1,Math.ceil((SPAR_LV[2]-sparRap(G,a,b))/2))} wk)`}</span>`;}
+/* the level-up card, shown by the camp popup queue (popev.js) */
+function sparPopEv(G,q){const A=G.F[q.a],B=G.F[q.b];if(!A||!B)return null;const P=q.lv>=3&&sparLine(q.a,q.b)?SPAR_MOVE[sparKey(q.a,q.b)]:null;
+  const d=q.lv>=3?`They've sparred so long that the smallest twitch gives the next strike away. Kru Daeng watches in silence, then nods.`:`The two have started to catch each other's rhythm. After training they still sit and talk technique.`;
+  const res=`Sparring bonus ×${q.lv>=3?2:1.5}`+(P?` · pair move "${P.name}" (${P.desc})`:"");
+  return {ic:"🤝",t:`${A.name} and ${B.name} in sync Lv.${q.lv}`,d,res,faces:[A,B]};}
+function mountSpar(){document.querySelectorAll("canvas[data-spar]").forEach(cv=>{const x=cv.getContext("2d");const [ia,ib]=cv.dataset.spar.split("|");
+  LOOPS.add(t=>{if(!cv.isConnected||!G)return;const a=G.F[ia],b=G.F[ib];if(!a||!b)return;x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=true;
+    const ph=Math.floor(t/1400)%2,fr=Math.floor(t/150)%4,h=cv.height*.98,fy=cv.height*.96,calm=typeof HIT_CALM==="function"&&HIT_CALM();
+    const ra=calm?"guard":ph?"guard":(Math.floor(t/2800)%2?"knee":"punch"),rb=calm?"guard":ph?(Math.floor(t/2800)%2?"knee":"punch"):"guard";
+    x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.ellipse(cv.width/2,cv.height*.95,cv.width*.4,cv.height*.04,0,0,7);x.fill();
+    drawFrame(x,sheetFor(a),ROW[ra],fr,cv.width*.33,fy,h,false);drawFrame(x,sheetFor(b),ROW[rb],fr,cv.width*.67,fy,h,true);});});}
 
 // ================= MUAY THAI MOE v1.23 — MAILBOX, SIDE QUESTS, ODD FIGHTS, CALENDAR, GRAPHS, NEWS BAR =================
 // ---------- odd opponents (sprite sheets in a/<sprite>_sheet.webp, same 6-row layout as the girls) ----------
@@ -22237,9 +22261,9 @@ function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=4));}
 function popWeek(G,rng){if(!popOn(G))return;G.popWk=G.popWk||0;const now=gameWeek(G);if(now-G.popWk<3)return;if((rng?rng():Math.random())>.15)return;
   const pool=POP_EV.filter(e=>e.id!==G.popLast);const e=pool[Math.floor((rng?rng():Math.random())*pool.length)];if(!e)return;
   G.popWk=now;G.popLast=e.id;const q={id:e.id};if(!e.ch&&e.fx){try{q.res=e.fx(G)||"";}catch(x){q.res="";}}(G.pops=G.pops||[]).push(q);}
-function popCur(G){const q=G&&G.pops;if(!q||!q.length)return null;return POP_EV.find(e=>e.id===q[0].id)||null;}
-function popHTML(){const e=popCur(G),q=G.pops[0];if(!e){G.pops.shift();return "";}
-  return `<div class="popc"><div class="popic">${e.ic}</div><h2>${esc(e.t)}</h2><p>${esc(e.d)}</p>
+function popCur(G){const q=G&&G.pops;if(!q||!q.length)return null;if(q[0].sp)return typeof sparPopEv==="function"?sparPopEv(G,q[0]):null; /* v1.91.459 sparring level-up */return POP_EV.find(e=>e.id===q[0].id)||null;}
+function popHTML(){const e=popCur(G),q=G.pops[0];if(!e){G.pops.shift();return "";}if(e.res&&!q.res)q.res=e.res;
+  return `<div class="popc">${e.faces?`<div class="popfaces">${e.faces.map(f=>faceImg(f)).join("")}</div>`:`<div class="popic">${e.ic}</div>`}<h2>${esc(e.t)}</h2><p>${esc(e.d)}</p>
    ${q.res?`<p class="popres">${esc(q.res)}</p><div class="popbtns"><button class="btn primary" data-act="popok">OK</button></div>`
    :e.ch?`<div class="popbtns">${e.ch.map((c,i)=>`<button class="btn ${i?"":"primary"}" data-act="popch" data-v="${i}">${esc(c[0])}</button>`).join("")}</div>`
    :`<div class="popbtns"><button class="btn primary" data-act="popok">OK</button></div>`}</div>`;}

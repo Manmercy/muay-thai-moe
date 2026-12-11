@@ -55,7 +55,7 @@ function sparWeekPost(G){const S=sparS(G),done=[];
     S.rap[k]=(S.rap[k]||0)+(sparLine(x.a,x.b)?2:1);
     for(const id of [x.a,x.b]){const f=G.F[id];f.fatigue=clamp((f.fatigue||0)+1,0,100);}
     const lv=sparLv(G,x.a,x.b);done.push(`${G.F[x.a].name}–${G.F[x.b].name}`);
-    if(lv>lv0)G.log.push(`🤝 ${G.F[x.a].name} and ${G.F[x.b].name} sparred until their rapport hit Lv.${lv}${lv===3?" · full sparring bonus":""}`);}
+    if(lv>lv0){G.log.push(`🤝 ${G.F[x.a].name} and ${G.F[x.b].name} sparred until their rapport hit Lv.${lv}${lv===3?" · full sparring bonus":""}`);(G.pops=G.pops||[]).push({id:"spar_lv",sp:1,a:x.a,b:x.b,lv});}}
   if(done.length)G.log.push(`Sparring this week: ${done.join(" · ")}`);}
 
 /* ---------- UI: the "คู่ซ้อม" view of the training page ---------- */
@@ -68,10 +68,10 @@ function sparHTML(){const R=roster(G);sparTidy(G);const S=sparS(G),sel=UI.sparSe
   const inP=new Set();S.p.forEach(x=>{inP.add(x.a);inP.add(x.b);});
   const rows=S.p.map(x=>{const a=G.F[x.a],b=G.F[x.b],on=sparCan(G,a)&&sparCan(G,b),lv=sparLv(G,x.a,x.b),line=sparLine(x.a,x.b);
     return `<div class="sprow${on?"":" paused"}">${sparFace(G,a,sel===a.id)}
-      <button class="splink" data-act="sparbreak" data-id="${a.id}" aria-label="Split ${esc(a.name)} and ${esc(b.name)}"><i class="sph">${SPAR_HEART(lv)}</i><small>${on?`Rapport Lv.${lv}`:"Paused"}${line?" · lineage partners":""}</small><em>Split</em></button>
+      <button class="splink" data-act="sparbreak" data-id="${a.id}" aria-label="Split ${esc(a.name)} and ${esc(b.name)}">${on?`<canvas class="spcv" width="132" height="70" data-spar="${a.id}|${b.id}" aria-hidden="true"></canvas>`:""}<i class="sph">${SPAR_HEART(lv)}</i><small>${on?`Rapport Lv.${lv}`:"Paused"}${line?" · lineage partners":""}</small><em>Split</em></button>
       ${sparFace(G,b,sel===b.id)}
       <button class="sppin${x.pin?" on":""}" data-act="sparpin" data-id="${a.id}" aria-pressed="${!!x.pin}" aria-label="${x.pin?"Unlock pair":"Lock this pair"}" title="${x.pin?"Locked: auto-pair won't change it":"Lock this pair"}">📌</button>
-      <div class="spgain">${on?sparGain(G,a)+sparGain(G,b):`<span>${esc(sparWhy(G,a)?a.name+" "+sparWhy(G,a):b.name+" "+sparWhy(G,b))} · this pair is paused, the other trains as usual</span>`}</div></div>`;}).join("");
+      <div class="spgain">${sparMoveRow(G,x.a,x.b)}${on?sparGain(G,a)+sparGain(G,b):`<span>${esc(sparWhy(G,a)?a.name+" "+sparWhy(G,a):b.name+" "+sparWhy(G,b))} · this pair is paused, the other trains as usual</span>`}</div></div>`;}).join("");
   const loose=R.filter(f=>!inP.has(f.id));
   return `<section class="px spwrap"><div class="sphead"><h3>Sparring pairs</h3>
      <div class="spbtns"><button class="btn sm gold" data-act="sparauto" data-v="redo">Auto-pair</button><button class="btn sm" data-act="sparclear">Clear</button></div>
@@ -84,7 +84,7 @@ function sparHTML(){const R=roster(G);sparTidy(G);const S=sparS(G),sel=UI.sparSe
      <li>A higher-level partner adds a little more · the stronger one teaches and grows Ring IQ and Composure</li>
      <li>Sparring the same partner for ${SPAR_LV[1]} / ${SPAR_LV[2]} weeks reach rapport Lv.2 / Lv.3, bonus ×1.5 / ×2 (max +${Math.round(SPAR_CAP*100)}%) · lineage partners bond twice as fast</li>
      <li>Injured, resting or away fighters can't spar · the pair pauses and the other trains as usual · sparring adds 1 fatigue</li>
-     <li>It only speeds up growth; stat caps stay the same</li></ul></details></section>`;}
+     <li>It only speeds up growth; stat caps stay the same</li><li>Lineage pairs that reach Lv.3 learn a pair move — both keep it in every fight, even if they split up later</li></ul></details></section>`;}
 /* small partner face for each training card */
 function sparBadge(G,f){const m=sparMate(G,f.id);if(!m)return "";const on=sparOn(G,f.id);
   return `<button class="spbadge${on?"":" off"}" data-act="tview" data-v="spar" aria-label="Sparring partner ${esc(G.F[m].name)}${on?"":" (paused)"}" title="Sparring partner: ${esc(G.F[m].name)}">${faceImg(G.F[m])}</button>`;}
@@ -110,3 +110,26 @@ function sparLineHTML(G,f){if(!f||f.camp!=="player"||roster(G).length<2)return "
   const s=sparSum(G,f),nm=k=>esc(ATTR_LABEL[k]||k),pg=Math.round(sparPresetGain(G,f,pk)*100);
   return `<p class="qsup-l">Sparring with ${esc(g.name)} ${SPAR_HEART(sparLv(G,f.id,m))} · ${s.ks.length?`${s.ks.slice(0,3).map(nm).join(" ")} +${Math.round(s.learn*100)}% · rest +${Math.round(s.all*100)}%`:`all +${Math.round(s.all*100)}%`}${pk&&pk!=="rest"?` · this programme +${pg}%`:""}</p>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{sparopen:()=>{UI.modal=null;UI.tab="train";UI.tview="spar";render();}});
+
+/* v1.91.459 (Man): make sparring felt — two sprites trading strikes on the pair card, the extra growth in the weekly montage,
+   a small card when a pair levels up, and a pair move for lineage pairs at Lv.3 (kept for good, both fighters, every fight) */
+const SPAR_MOVE={
+  "baibua|kati":{name:"Tha Sao Jab-and-Elbow",desc:"Elbows +3% accuracy, +5% damage",fx:{hit:{elbow:.03},dmg:{elbow:.05}}},
+  "ploy|tabtim":{name:"Khao Yai Knee, Phimai Shin",desc:"Kicks and knees +3% accuracy",fx:{hit:{kick:.03,knee:.03}}},
+  "chaba|mali":{name:"Big Sister's Chaiya Step",desc:"Evasion +2% · counters 2% more often",fx:{evade:.02,ctr:.02}},
+  "alicia|rin":{name:"By the Black Notebook",desc:"Counters hit 8% harder · base accuracy +1%",fx:{ctrDmg:.08,prep:.01}},
+  "fah|prod_B":{name:"Tiger and Gold Ribbon",desc:"Punches score 5% more · morale counts 2% more in fights",fx:{pts:{punch:.05},mor:.02}}};
+function sparMoveOf(G,id){const m=SPAR_LINE[id];if(!m||!G||!G.F||!G.F[m])return null;const P=SPAR_MOVE[sparKey(id,m)];return P&&sparRap(G,id,m)>=SPAR_LV[2]?P:null;}
+function sparMoveRow(G,a,b){const P=sparLine(a,b)&&SPAR_MOVE[sparKey(a,b)];if(!P)return "";const on=sparRap(G,a,b)>=SPAR_LV[2];
+  return `<span class="spmove${on?" on":""}"><b>Pair move: ${esc(P.name)}</b> ${on?esc(P.desc):`unlocks at sync Lv.3 (${Math.max(1,Math.ceil((SPAR_LV[2]-sparRap(G,a,b))/2))} wk)`}</span>`;}
+/* the level-up card, shown by the camp popup queue (popev.js) */
+function sparPopEv(G,q){const A=G.F[q.a],B=G.F[q.b];if(!A||!B)return null;const P=q.lv>=3&&sparLine(q.a,q.b)?SPAR_MOVE[sparKey(q.a,q.b)]:null;
+  const d=q.lv>=3?`They've sparred so long that the smallest twitch gives the next strike away. Kru Daeng watches in silence, then nods.`:`The two have started to catch each other's rhythm. After training they still sit and talk technique.`;
+  const res=`Sparring bonus ×${q.lv>=3?2:1.5}`+(P?` · pair move "${P.name}" (${P.desc})`:"");
+  return {ic:"🤝",t:`${A.name} and ${B.name} in sync Lv.${q.lv}`,d,res,faces:[A,B]};}
+function mountSpar(){document.querySelectorAll("canvas[data-spar]").forEach(cv=>{const x=cv.getContext("2d");const [ia,ib]=cv.dataset.spar.split("|");
+  LOOPS.add(t=>{if(!cv.isConnected||!G)return;const a=G.F[ia],b=G.F[ib];if(!a||!b)return;x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=true;
+    const ph=Math.floor(t/1400)%2,fr=Math.floor(t/150)%4,h=cv.height*.98,fy=cv.height*.96,calm=typeof HIT_CALM==="function"&&HIT_CALM();
+    const ra=calm?"guard":ph?"guard":(Math.floor(t/2800)%2?"knee":"punch"),rb=calm?"guard":ph?(Math.floor(t/2800)%2?"knee":"punch"):"guard";
+    x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.ellipse(cv.width/2,cv.height*.95,cv.width*.4,cv.height*.04,0,0,7);x.fill();
+    drawFrame(x,sheetFor(a),ROW[ra],fr,cv.width*.33,fy,h,false);drawFrame(x,sheetFor(b),ROW[rb],fr,cv.width*.67,fy,h,true);});});}

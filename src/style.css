@@ -4422,3 +4422,11 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .popbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.popbtns .btn{min-width:120px}
 .m-pop{animation:popin .22s ease-out}@keyframes popin{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.m-pop{animation:none}}
+
+/* v1.91.459 sparring felt */
+.spcv{display:block;width:132px;height:70px;margin:0 auto -4px;image-rendering:auto}
+.spmove{display:block;font-size:.85em;color:var(--dim,#bbb)}.spmove b{color:#c38bff}.spmove.on b{color:var(--gold)}
+.mt-spar{display:flex;align-items:center;gap:6px;font-size:.82em;opacity:0;animation:mtin .3s steps(3) forwards;animation-delay:var(--d)}
+.mt-spar img{width:22px;height:22px;image-rendering:pixelated;box-shadow:0 0 0 2px #000}.mt-spar b{color:var(--gold)}
+@keyframes mtin{to{opacity:1}}
+.popfaces{display:flex;justify-content:center;gap:10px;margin-bottom:6px}.popfaces img{width:56px;height:56px;image-rendering:pixelated;box-shadow:0 0 0 3px #000}
