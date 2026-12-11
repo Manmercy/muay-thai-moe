@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.459";
+const VERSION="1.91.460";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1797,7 +1797,18 @@ const PATCH_V27={id:"2.7",ver:"Muay Thai Moe v2.7",postAt:"2026-12-09T17:30",img
  ["🏫","ลานคลาสเด็กอัปได้ถึง Lv.10","รับนักเรียนได้ 45 คน (69 คนเมื่อมีครูสอนเด็ก) · เป้าหมายใหม่ของค่ายปีหลัง ๆ"],
  ["💬","บอกรินได้นะ","ชอบอะไร ไม่ชอบอะไร หรืออยากให้มีอะไรเพิ่ม ส่งความเห็นได้ในเกม (ตั้งค่า › ส่งความเห็นถึงผู้พัฒนา) หรือบอกกันในดิสคอร์ด · ดูแผนอัปเดตถัดไปได้ในห้อง Roadmap"]],
  foot:"ลอง Quick Mode แล้วได้เกรดอะไร มาอวดในดิสคอร์ดได้นะคะ · แล้วลองเปิดหน้าค่ายทิ้งไว้ตอนกลางคืนด้วย ถ้าเห็นอะไรบินผ่าน รินไม่รู้ด้วยนะ"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.460 (Man, 11 Dec): v2.8 — everything since v2.7 that players can see (sparring pairs, hit effects, camp happening cards, deeper girls, rivals that keep training, Quick Mode music, gentler start for new camps, faces that match the lines). Regional chapter and the hub prototype are left out on purpose. */
+const PATCH_V28={id:"2.8",ver:"Muay Thai Moe v2.8",postAt:"2026-12-11T18:00",img:"discord/news/rin_v2.8.jpg",title:"คู่ซ้อม + ชกมันมือ",lead:"จับคู่ซ้อมให้สาว ๆ โตไวขึ้น · ทุกหมัดที่เข้าเป้ามีเอฟเฟกต์ · ค่ายมีเรื่องเล็ก ๆ ให้ตัดสินใจ · สาว ๆ มีเรื่องราวลึกขึ้นอีกเยอะเลยค่ะ",items:[
+ ["🤝","คู่ซ้อม","หน้าฝึกมีมุมใหม่ \"คู่ซ้อม\" แตะหน้าสองคนเพื่อจับคู่ หรือให้จับคู่อัตโนมัติทุกสัปดาห์ · ซ้อมด้วยกันโตไวขึ้น ค่าไหนคู่เก่งกว่าก็เรียนรู้ค่านั้นเร็วขึ้น · ซ้อมด้วยกันนาน ๆ ความเข้าขาขึ้นเลเวล โบนัสก็มากขึ้น · คู่สายสำนักเดียวกันที่เข้าขาถึงขั้นสุดจะได้ท่าคู่ติดตัวไปทุกไฟต์"],
+ ["💥","ชกมันมือ","ทุกหมัดที่เข้าเป้ามีเอฟเฟกต์ตั้งแต่ Lv.1 · สีตามอาวุธ (หมัดทอง แข้งส้ม เข่าฟ้า ศอกแดง ปล้ำม่วง) · คลื่นกระแทก เหงื่อกระเด็น ตัวหนังสือเด้ง จอซูมและสั่นตามจังหวะ · ตั้งค่าลดภาพเคลื่อนไหวไว้จะไม่ซูมไม่สั่น"],
+ ["🎴","เรื่องเล็ก ๆ ในค่าย","หลังคารั่ว พัดลมพัง เพื่อนบ้านเอามะม่วงมาให้ ไก่หลุดจากเล้า หมาวัดแวะมา… การ์ดเหตุการณ์เล็ก ๆ โผล่ราว 6 สัปดาห์ครั้ง บางใบให้เลือกว่าจะทำยังไง"],
+ ["💗","สาว ๆ มีเรื่องราวลึกขึ้น","อดีตและชีวิตประจำวันของทั้งห้าคนชัดขึ้น ค่อย ๆ เปิดเมื่อสนิทกัน · ฉากใหม่ของคู่ที่ไม่ค่อยได้อยู่ด้วยกัน · ตอบผิดในฉากสำคัญ มีโอกาสแก้ตัวทีหลัง · ใบหยกกับไพลินมีฉากใหม่ด้วย"],
+ ["🥊","คู่แข่งไม่หยุดพัฒนา","ค่ายอื่นก็ซ้อมตามเราทัน จะมีคนเก่งกว่าเราอยู่เสมอ 2–3 คน · คนที่เคยแพ้เราจะกลับไปซ้อมแล้วมาขอแก้มือ · มินิเกมซ้อมยากง่ายตามความหนัก: หนักได้มากแต่เข็มเร็วช่องแคบ"],
+ ["⚡","Quick Mode","เพลงประจำโหมดใหม่ 3 เพลง (หน้าค่าย · มินิเกม · ไฟต์ใหญ่และตอนจบ) · เริ่มเลือกได้ กะทิ มะลิ ริน · พลอยกับฟ้าปลดเมื่อเจอใน Story Mode · ยิมตอนกลางคืนเปิดไฟ · พาใบหยกกับไพลินไปเที่ยวได้แล้ว"],
+ ["🌱","ค่ายใหม่เริ่มง่ายขึ้น","เริ่มเกมใหม่จะเปิดระบบทีละอย่าง สัปดาห์แรกมีแค่ ซ้อม ไฟต์ ค่าย ตัวละคร เงิน แล้วครูแดงสอนของใหม่ทีละเรื่อง (ปุ่มที่ยังไม่เคยกดมีป้าย \"ใหม่\") · เซฟเก่าเหมือนเดิมทุกอย่าง"],
+ ["😊","สีหน้าตรงกับบทพูด","ไล่เช็กบทพูดของสาว ๆ ทุกบรรทัด เปลี่ยนสีหน้าให้เข้ากับคำพูด 157 จุด · ไม่มีแก้มป่องตอนพูดจริงจังแล้ว"]],
+ foot:"ใครจับคู่ซ้อมจนได้ท่าคู่แล้ว มาอวดในดิสคอร์ดได้นะคะ · ส่วนเรื่องอดีตของแต่ละคน รินไม่เล่าให้ฟังก่อนหรอก ต้องสนิทกันเองค่ะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>

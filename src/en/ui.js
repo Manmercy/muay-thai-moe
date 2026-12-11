@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.459";
+const VERSION="1.91.460";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1797,7 +1797,18 @@ const PATCH_V27={id:"2.7",ver:"Muay Thai Moe v2.7",postAt:"2026-12-09T17:30",img
  ["🏫","Class yard goes to Lv.10","Up to 45 students (69 with kids' teachers) · a new goal for later years"],
  ["💬","Tell Rin!","What you like, what you don't, what you'd like added — send it in the game (Settings › Feedback to the developer) or tell us on Discord · see what's coming next in the Roadmap room"]],
  foot:"Got a grade in Quick Mode? Come show off on Discord · and try leaving the camp open at night… if something flies past, Rin knows nothing about it!"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.460 (Man, 11 Dec): v2.8 — everything since v2.7 that players can see (sparring pairs, hit effects, camp happening cards, deeper girls, rivals that keep training, Quick Mode music, gentler start for new camps, faces that match the lines). Regional chapter and the hub prototype are left out on purpose. */
+const PATCH_V28={id:"2.8",ver:"Muay Thai Moe v2.8",postAt:"2026-12-11T18:00",img:"discord/news/rin_v2.8.jpg",title:"Sparring partners + fights that hit",lead:"Pair the girls up to grow faster · Every landed blow has effects · Little camp moments to decide on · And the girls have a lot more story now",items:[
+ ["🤝","Sparring partners","The training page has a new \"Sparring\" view: tap two faces to pair them, or let it auto-pair every week · Partners grow faster, and pick up quicker whatever stat their partner is better at · The longer they spar, the higher their rapport and the bigger the bonus · Lineage partners at max rapport learn a pair move they keep in every fight"],
+ ["💥","Fights that hit","Every landed blow has effects from Lv.1 · coloured by weapon (punches gold, kicks orange, knees cyan, elbows red, clinch violet) · shockwave, flying sweat, popping hit words, zoom and shake on the beat · Reduced motion turns off the zoom and shake"],
+ ["🎴","Little things around camp","A leaking roof, a broken fan, mangoes from the neighbours, a runaway rooster, the temple dog dropping by… small camp moments pop up as cards about every 6 weeks, some asking what you'll do"],
+ ["💗","The girls run deeper","The pasts and everyday lives of all five come into focus, opening up as you grow closer · New scenes for pairs who rarely shared one · A wrong answer in a key scene gets a second chance later · New scenes for Baiyok and Pailin too"],
+ ["🥊","Rivals keep getting better","Other camps train to keep up — there are always 2–3 fighters better than your best · Fighters you beat go back, train, and ask for a rematch · Training minigames follow the intensity: heavy gains more, but the needle is faster and the zone narrower"],
+ ["⚡","Quick Mode","Three new tracks just for this mode (camp · minigames · big fights and the ending) · Start with Kati, Mali or Rin · Ploy and Fah unlock once you meet them in Story Mode · The gym lights up at night · Outings with Baiyok and Pailin work now"],
+ ["🌱","A gentler start for new camps","A new game opens features one at a time: week 1 has only training, fights, the camp, characters and money, then Coach Daeng teaches each new thing (buttons you haven't tried yet are tagged \"New\") · Old saves stay exactly as they were"],
+ ["😊","Faces that match the lines","Every heroine line checked — 157 faces changed to match what she says · no more puffed cheeks on serious lines"]],
+ foot:"Got a pair move from sparring yet? Come show it off in the Discord · As for each girl's past, Rin won't tell you — you'll have to get close to them yourself"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
