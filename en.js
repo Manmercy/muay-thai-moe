@@ -8788,7 +8788,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.453";
+const VERSION="1.91.454";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9554,13 +9554,14 @@ function attrsHTML(f,showGain){const cap=stCap(f);return `<div class="attrs">${c
   return `<div class="attr${cap>20?" lb":""}" data-tip="${ATTR_TIP[k]||""}"><span>${ATTR_LABEL[k]}</span><i style="--v:${v/cap*100}%;--m:${20/cap*100}%;--c:${v>20?20/v*100:100}%"></i><b class="num">${v.toFixed(1)}${showGain&&gn>=.05?`<span class="up">+${gn.toFixed(1)}</span>`:""}</b></div>${k==="stamina"?`<p class="meta statank">⚡ Fight stamina tank ${STA_TANK(f)} · +2 for each point of stamina above 15</p>`:""}`;}).join("")).join("")}</div>`;}
 /* v1.91.389: story training pop-up in the Quick Mode hub layout — pixel menu tiles either side of her, one description under her, one intensity bar */
 function fpTrainHub(f,free){const cur=f.plan.preset,lk=!free&&trLocked(f),dsc=k=>esc((PRESETS[k].desc||"").split(":").pop().trim());
-  const L=[["balanced","Balanced","⚖"],...QH_L],btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}" data-act="preset" data-f="${f.id}" data-v="${k}" title="${dsc(k)}" aria-pressed="${cur===k}" ${lk||f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`;
+  const L=[["balanced","Balanced","⚖"],...QH_L],sp=k=>typeof sparPresetHit==="function"&&sparPresetHit(G,f,k),btn=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}${sp(k)?" sup":""}" data-act="preset" data-f="${f.id}" data-v="${k}" title="${dsc(k)}${sp(k)?` · sparring with ${esc(G.F[sparMate(G,f.id)].name)} +${Math.round(sparPresetGain(G,f,k)*100)}%`:""}" aria-pressed="${cur===k}" ${lk||f.injury&&k!=="rest"?"disabled":""}>${sp(k)?sparTag(G,f,k):""}<span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`;
   return `<div class="fp-qh" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[f.id])||"#d9373b"}"><div class="qh-main">
     <div class="qh-col">${L.map(btn).join("")}</div>
     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>
      <div class="qh-tag"><b>${esc(f.name)}</b><span>Lv.${f.lvl} · ${esc(f.camp==="player"?"Sirichai Camp":"")}</span></div>
      <div class="qh-pre ${lk?"ok":""}"><b>${isAway(G,f.id)?"Away":f.injury?`Recovering · ${f.injury} weeks`:PRESETS[cur].name+(cur==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}${lk?" ✓":""}</b>${f.injury?"":`<small>${dsc(cur)}</small>`}</div></div>
     <div class="qh-col">${QH_R.map(btn).join("")}</div></div>
+   ${!free&&typeof sparLineHTML==="function"?sparLineHTML(G,f):""}
    <div class="qh-row">${cur==="rest"||f.injury?`<div class="qh-int off" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span><span class="qh-inote">${f.injury?"Injured, no training":"No intensity while resting"}</span></div>`:`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,i])=>`<button class="int-${k}" data-act="intensity" data-f="${f.id}" data-v="${k}" aria-pressed="${f.plan.intensity===k}" ${lk?"disabled":""}>${i.name}</button>`).join("")}</div>`}${fatGauge(f.fatigue,projFatigue(f))}</div>
    ${free?"":(()=>{try{const A=trainAdvice(f);return A&&A.why?`<div class="qh-coach"><img src="${faceSrc("coach")}" alt=""><p><b>${coachNm()}</b> ${esc(A.why)}</p></div>`:"";}catch(e){return "";}})()}</div>`;}
 function presetPicker(f){return `<div class="tgrid">${Object.entries(PRESETS).map(([k,p])=>`<button data-act="preset" data-f="${f.id}" data-v="${k}" ${trLocked(f)?"disabled":""} aria-pressed="${f.plan.preset===k}" title="${p.desc}">${p.name}</button>`).join("")}</div>
@@ -9731,6 +9732,7 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
      <span class="tr-pre">${isAway(G,f.id)?"Away":f.injury?"Recovering":PRESETS[f.plan.preset].name}</span></div>
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${typeof sparBadge==="function"?sparBadge(G,f):""}${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
+    ${typeof sparLineHTML==="function"&&!f.injury&&!isAway(G,f.id)?sparLineHTML(G,f).replace('class="qsup-l','class="qsup-l tcsp'):""}
     ${typeof scStrip==="function"&&scOn()?scStrip(f):""}<div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ Skills ready</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`Away from camp · back in ${awayLeft(G,f.id)} weeks`:"Recovering"}</span>`:""}</div>
     ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">Program</button>`}${coachOn()&&!L?`<button class="btn sm" data-act="advice" data-id="${f.id}">Coach's advice</button>`:""}
      ${isAway(G,f.id)?`<span class="tc-ok auto">Away from camp · no training</span>`:autoOn(f)?`<span class="tc-ok auto">↻ Same programme for ${autoLeft(f)} more weeks</span>`:L?`<span class="tc-ok">✓ Program confirmed</span>`:""}</div>`}
@@ -12233,6 +12235,16 @@ function sparActs(){return {
   sparclear:()=>{const S=sparS(G);S.p=S.p.filter(x=>x.pin);UI.sparSel=null;save();render();},
   spartoggle:()=>{const S=sparS(G);S.auto=!S.auto;if(S.auto)sparAuto(G,false);save();render();}};}
 if(typeof ACT!=="undefined")Object.assign(ACT,sparActs());
+/* v1.91.454 (Man): show the partner's buffs where the week's programme is picked, like Quick Mode */
+function sparPresetGain(G,f,pk){const P=PRESETS[pk];if(!P||!f||!sparOn(G,f.id))return 0;const W=Object.entries(P.w||{});if(!W.length)return 0;let s=0,n=0;for(const [k,w] of W){s+=(sparMul(G,f,k)-1)*w;n+=w;}return n?s/n:0;}
+function sparPresetHit(G,f,pk){const P=PRESETS[pk];if(!P||!sparOn(G,f.id))return false;const L=sparLearn(f,G.F[sparMate(G,f.id)]);return Object.entries(P.w||{}).some(([k,w])=>w>=.5&&L.includes(k));}
+function sparTag(G,f,pk){if(!sparOn(G,f.id)||!PRESETS[pk]||pk==="rest")return "";const m=G.F[sparMate(G,f.id)];return `<span class="qsup-f" aria-hidden="true">${faceImg(m)}</span>`;}
+function sparLineHTML(G,f){if(!f||f.camp!=="player"||roster(G).length<2)return "";const m=sparMate(G,f.id),pk=f.plan&&f.plan.preset;
+  if(!m)return `<p class="qsup-l off">No sparring partner · <button class="lnk" data-act="sparopen">Pair up ▸</button></p>`;
+  const g=G.F[m];if(!sparOn(G,f.id)){const w=sparWhy(G,f)?f.name+" "+sparWhy(G,f):g.name+" "+sparWhy(G,g);return `<p class="qsup-l off">Sparring partner ${esc(g.name)} · paused (${esc(w)}) · normal training this week</p>`;}
+  const s=sparSum(G,f),nm=k=>esc(ATTR_LABEL[k]||k),pg=Math.round(sparPresetGain(G,f,pk)*100);
+  return `<p class="qsup-l">Sparring with ${esc(g.name)} ${SPAR_HEART(sparLv(G,f.id,m))} · ${s.ks.length?`${s.ks.slice(0,3).map(nm).join(" ")} +${Math.round(s.learn*100)}% · rest +${Math.round(s.all*100)}%`:`all +${Math.round(s.all*100)}%`}${pk&&pk!=="rest"?` · this programme +${pg}%`:""}</p>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{sparopen:()=>{UI.modal=null;UI.tab="train";UI.tview="spar";render();}});
 
 // ================= MUAY THAI MOE v1.23 — MAILBOX, SIDE QUESTS, ODD FIGHTS, CALENDAR, GRAPHS, NEWS BAR =================
 // ---------- odd opponents (sprite sheets in a/<sprite>_sheet.webp, same 6-row layout as the girls) ----------

@@ -4404,3 +4404,7 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .spbadge{width:28px;height:28px;padding:0;margin-left:6px;border-radius:50%;border:0;background:none;cursor:pointer;flex:none}
 .spbadge .face{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #5bd17a}.spbadge.off .face{box-shadow:0 0 0 2px #666;filter:grayscale(.8)}
 @media (min-width:980px){.sprows{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.sprows .sprow{border-top:1px solid rgba(255,255,255,.07)}}
+/* v1.91.454 sparring buffs in the training picker and cards */
+.qsup-l.off{background:rgba(255,255,255,.05);color:var(--muted)}.qsup-l .lnk{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.fp-qh .qsup-l{margin:8px 0 0}
+.qsup-l.tcsp{font-size:12px;padding:5px 8px;margin:6px 0 0;line-height:1.4}

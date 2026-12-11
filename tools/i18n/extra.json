@@ -39346,5 +39346,12 @@
  "ไม่ได้อยู่ค่าย": "not in camp",
  "%) · คู่ร่วมสายเข้าขาเร็วเป็นสองเท่า</li>\n     <li>บาดเจ็บ พักฟื้น หรือไม่อยู่ค่าย ซ้อมคู่ไม่ได้ · คู่พักไว้ อีกคนซ้อมตามปกติ · ซ้อมคู่ล้าเพิ่ม 1</li>\n     <li>เพิ่มแค่ความเร็วในการโต เพดานค่าพลังเท่าเดิม</li></ul></details></section>": "%) · lineage partners bond twice as fast</li>\n     <li>Injured, resting or away fighters can't spar · the pair pauses and the other trains as usual · sparring adds 1 fatigue</li>\n     <li>It only speeds up growth; stat caps stay the same</li></ul></details></section>",
  "<div class=\"sploose\"><h4>ยังไม่มีคู่ <small>ซ้อมตามปกติ</small></h4><div class=\"spfaces\">": "<div class=\"sploose\"><h4>No partner <small>trains as usual</small></h4><div class=\"spfaces\">",
- " · คู่นี้พักไว้ก่อน อีกคนซ้อมตามปกติ</span>": " · this pair is paused, the other trains as usual</span>"
+ " · คู่นี้พักไว้ก่อน อีกคนซ้อมตามปกติ</span>": " · this pair is paused, the other trains as usual</span>",
+ " · ซ้อมกับ": " · sparring with ",
+ " · โปรแกรมนี้ได้ +": " · this programme +",
+ "<p class=\"qsup-l\">ซ้อมกับ": "<p class=\"qsup-l\">Sparring with ",
+ ") · สัปดาห์นี้ซ้อมตามปกติ</p>": ") · normal training this week</p>",
+ " · พักคู่ (": " · paused (",
+ "<p class=\"qsup-l off\">คู่ซ้อม": "<p class=\"qsup-l off\">Sparring partner ",
+ "<p class=\"qsup-l off\">ยังไม่มีคู่ซ้อม · <button class=\"lnk\" data-act=\"sparopen\">จับคู่ซ้อม ▸</button></p>": "<p class=\"qsup-l off\">No sparring partner · <button class=\"lnk\" data-act=\"sparopen\">Pair up ▸</button></p>"
 }

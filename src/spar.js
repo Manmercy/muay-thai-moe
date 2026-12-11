@@ -100,3 +100,13 @@ function sparActs(){return {
   sparclear:()=>{const S=sparS(G);S.p=S.p.filter(x=>x.pin);UI.sparSel=null;save();render();},
   spartoggle:()=>{const S=sparS(G);S.auto=!S.auto;if(S.auto)sparAuto(G,false);save();render();}};}
 if(typeof ACT!=="undefined")Object.assign(ACT,sparActs());
+/* v1.91.454 (Man): show the partner's buffs where the week's programme is picked, like Quick Mode */
+function sparPresetGain(G,f,pk){const P=PRESETS[pk];if(!P||!f||!sparOn(G,f.id))return 0;const W=Object.entries(P.w||{});if(!W.length)return 0;let s=0,n=0;for(const [k,w] of W){s+=(sparMul(G,f,k)-1)*w;n+=w;}return n?s/n:0;}
+function sparPresetHit(G,f,pk){const P=PRESETS[pk];if(!P||!sparOn(G,f.id))return false;const L=sparLearn(f,G.F[sparMate(G,f.id)]);return Object.entries(P.w||{}).some(([k,w])=>w>=.5&&L.includes(k));}
+function sparTag(G,f,pk){if(!sparOn(G,f.id)||!PRESETS[pk]||pk==="rest")return "";const m=G.F[sparMate(G,f.id)];return `<span class="qsup-f" aria-hidden="true">${faceImg(m)}</span>`;}
+function sparLineHTML(G,f){if(!f||f.camp!=="player"||roster(G).length<2)return "";const m=sparMate(G,f.id),pk=f.plan&&f.plan.preset;
+  if(!m)return `<p class="qsup-l off">ยังไม่มีคู่ซ้อม · <button class="lnk" data-act="sparopen">จับคู่ซ้อม ▸</button></p>`;
+  const g=G.F[m];if(!sparOn(G,f.id)){const w=sparWhy(G,f)?f.name+" "+sparWhy(G,f):g.name+" "+sparWhy(G,g);return `<p class="qsup-l off">คู่ซ้อม${esc(g.name)} · พักคู่ (${esc(w)}) · สัปดาห์นี้ซ้อมตามปกติ</p>`;}
+  const s=sparSum(G,f),nm=k=>esc(ATTR_LABEL[k]||k),pg=Math.round(sparPresetGain(G,f,pk)*100);
+  return `<p class="qsup-l">ซ้อมกับ${esc(g.name)} ${SPAR_HEART(sparLv(G,f.id,m))} · ${s.ks.length?`${s.ks.slice(0,3).map(nm).join(" ")} +${Math.round(s.learn*100)}% · อื่น ๆ +${Math.round(s.all*100)}%`:`ทุกอย่าง +${Math.round(s.all*100)}%`}${pk&&pk!=="rest"?` · โปรแกรมนี้ได้ +${pg}%`:""}</p>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{sparopen:()=>{UI.modal=null;UI.tab="train";UI.tview="spar";render();}});
