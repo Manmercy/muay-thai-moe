@@ -4375,3 +4375,32 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .qra.night .qra-p:not(.glow){filter:brightness(.93) saturate(.94)}
 /* v1.91.432 (Man): the Christmas scene backdrops are toned down behind the girls (too bright and busy) — scenes only, the files stay as they are */
 .vn .vbg[style*="bg_xmas_"]{filter:saturate(.72) brightness(.8) contrast(.9)}
+/* v1.91.453 sparring pairs */
+.trwrap.tv-spar .tcards,.trwrap.tv-spar .rtable{display:none!important}
+.spbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+@media (min-width:980px){.spbar{display:none}}
+.spwrap{padding:12px 14px;margin-bottom:12px}
+.sphead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:4px}.sphead h3{margin:0;flex:1}
+.spbtns{display:flex;gap:6px}.spauto{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);width:100%;justify-content:flex-end}
+.sprow{display:grid;grid-template-columns:76px 1fr 76px 30px;align-items:center;gap:6px;padding:10px 6px;border-top:1px solid rgba(255,255,255,.07)}
+.sprow.paused{opacity:.72}
+.spf{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px}
+.spf .face{width:56px;height:56px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #3a3160;background:#1c1730}
+.spf b{font-size:13px}.spf small{font-size:11px;color:var(--muted)}
+.spf.sel .face{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(255,211,74,.6)}
+.spf.off .face{filter:grayscale(.85) brightness(.75)}.spf.off small{color:#ff9a9a}
+.splink{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.splink::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:linear-gradient(90deg,#5bd17a,#ff9ac2,#5bd17a);opacity:.55;z-index:0}
+.sprow.paused .splink::before{background:#555;opacity:.4}
+.splink .sph,.splink small{position:relative;z-index:1;background:var(--bg2,#221b3a);padding:0 6px}
+.splink .sph{color:#ff7aa8;font-style:normal;font-size:16px;letter-spacing:1px}.splink small{font-size:11px;color:var(--muted)}
+.splink em{display:none;position:relative;z-index:1;font-style:normal;font-size:11px;color:#ff9a9a}
+.splink:hover em,.splink:focus-visible em{display:block}
+.sppin{background:none;border:0;cursor:pointer;font-size:16px;opacity:.3;filter:grayscale(1)}.sppin.on{opacity:1;filter:none}
+.spgain{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;font-size:12px;color:#bfeccb;padding:0 4px}.sprow.paused .spgain{color:var(--muted)}
+.sploose{border-top:1px solid rgba(255,255,255,.07);padding-top:8px;margin-top:4px}.sploose h4{margin:0 0 6px;font-size:14px}.sploose small{color:var(--muted);font-weight:400}
+.spfaces{display:flex;flex-wrap:wrap;gap:6px}
+.sphelp{margin-top:10px;font-size:13px;color:var(--muted)}.sphelp ul{margin:6px 0 0;padding-left:18px}
+.spbadge{width:28px;height:28px;padding:0;margin-left:6px;border-radius:50%;border:0;background:none;cursor:pointer;flex:none}
+.spbadge .face{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #5bd17a}.spbadge.off .face{box-shadow:0 0 0 2px #666;filter:grayscale(.8)}
+@media (min-width:980px){.sprows{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.sprows .sprow{border-top:1px solid rgba(255,255,255,.07)}}

@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.452";
+const VERSION="1.91.453";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -866,9 +866,10 @@ function autoPlans(){if(!G||!G.bookings)return;for(const b of G.bookings){const 
 const planName=(p,i)=>PRESETS[p].name+(p==="rest"||!INTENSITY[i]?"":" · "+INTENSITY[i].name);
 function trainHTML(){const R=roster(G);if(!R.length)return "";
   // v1.13: each fighter gets her own card with the big training animation; programmes are picked in a sheet, then the week is locked in
-  const tv=UI.tview==="table"?"table":"cards";
-  return `${coachAllHTML(R)}<div class="tvbar seg" role="group" aria-label="มุมมอง"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">การ์ด</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">ตารางนักมวย</button></div>
-   <div class="trwrap tv-${tv}">${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div></div>`;}
+  const tv=UI.tview==="table"?"table":UI.tview==="spar"&&typeof sparHTML==="function"?"spar":"cards";
+  return `${coachAllHTML(R)}<div class="tvbar seg" role="group" aria-label="มุมมอง"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">การ์ด</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">ตารางนักมวย</button><button data-act="tview" data-v="spar" aria-pressed="${tv==="spar"}">คู่ซ้อม</button></div>
+   ${R.length>1&&typeof sparHTML==="function"?`<div class="spbar"><button class="btn sm${tv==="spar"?" gold":""}" data-act="tview" data-v="${tv==="spar"?"cards":"spar"}">${tv==="spar"?"◂ กลับไปหน้าซ้อม":`🤝 คู่ซ้อม · ${sparS(G).p.length} คู่${sparS(G).auto?" · อัตโนมัติ":""}`}</button></div>`:""}
+   <div class="trwrap tv-${tv}">${tv==="spar"?sparHTML():""}${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div></div>`;}
 /* v1.91.284 (Man): on desktop the fighter profile opens as a side panel; a row of faces on top switches fighter without closing it */
 function fswitchHTML(id){const f=G.F[id];if(!f||f.camp!=="player")return "";const R=roster(G);if(R.length<2)return "";
   return `<div class="fswitch" role="group" aria-label="เปลี่ยนนักมวย">${R.map(x=>`<button data-act="fighter" data-id="${x.id}" data-v="${UI.ptab||"over"}" ${x.id===id?'aria-current="true"':""} aria-label="${esc(x.name)}">${faceImg(x)}</button>`).join("")}</div>`;}
@@ -939,7 +940,7 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
   const say=UI.trSay&&UI.trSay.id===f.id&&UI.trSay.card?trSayHTML(f):"";
   return `<section class="px tcard ${L?"locked":""}">${say}${!L&&!f.injury?'<i class="tdot" aria-label="ยังไม่ได้ยืนยันโปรแกรม"></i>':""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="ข้อมูล ${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
      <span class="tr-pre">${isAway(G,f.id)?"ไม่อยู่ค่าย":f.injury?"พักรักษา":PRESETS[f.plan.preset].name}</span></div>
-   <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
+   <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${typeof sparBadge==="function"?sparBadge(G,f):""}${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${typeof scStrip==="function"&&scOn()?scStrip(f):""}<div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ อัปสกิลได้</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`ไม่อยู่ค่าย · กลับในอีก ${awayLeft(G,f.id)} สัปดาห์`:"พักรักษาตัว"}</span>`:""}</div>
     ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">โปรแกรมฝึก</button>`}${coachOn()&&!L?`<button class="btn sm" data-act="advice" data-id="${f.id}">คำแนะนำครู</button>`:""}
