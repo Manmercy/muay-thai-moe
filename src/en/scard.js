@@ -23,7 +23,7 @@ const SC_THEME={
 const SC_FKNAME={crit:"Crit ",evade:"Evade",ctr:"Counter",clutch:"Accuracy when hurt",regen:"Recovery",corner:"Corner orders"};
 const scTeam=id=>/team/.test(id);
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
-function scOn(){return !(typeof G!=="undefined"&&G&&G.casual);} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */
+function scOn(){return !(typeof G!=="undefined"&&G&&G.casual)&&(typeof featOn!=="function"||featOn("cards"));} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */
 function scTheme(id){const C=CARDS[id];if(!C||scTeam(id))return SC_THEME.team;return SC_THEME[C.c]||(typeof REQ_ALIAS!=="undefined"&&SC_THEME[REQ_ALIAS[C.c]])||SC_THEME.team;}
 const scSlots=f=>Math.min(SC_MAX,Math.max(1,f.cslot||1));
 const scOwn=(f,id)=>{const C=CARDS[id];if(!C)return false;return scTeam(id)?!!(f.canon):C.c===f.id;};
