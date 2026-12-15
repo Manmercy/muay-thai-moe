@@ -41490,5 +41490,12 @@
  "\"><span class=\"gn gh\" style=\"grid-row:1/3\"><small>ปีที่ ": "\"><span class=\"gn gh\" style=\"grid-row:1/3\"><small>Year ",
  "รอบจังหวัด": "Province",
  " aria-label=\"เดือนถัดไป\">▸</button></div>\n   ": " aria-label=\"Next month\">▸</button></div>\n   ",
- ")\"></i></div>\n   <p class=\"glegend\"><span><i class=\"gd w\"></i>ชนะ</span><span><i class=\"gd l\"></i>แพ้</span><span><i class=\"gd nx\"></i>นัดชก</span><span><i class=\"gb inj\"></i>บาดเจ็บ</span><span><i class=\"gb tr\"></i>ไปฝึก</span><span><i class=\"gb aw\"></i>ไม่อยู่ค่าย</span><span><i class=\"gnow\"></i>สัปดาห์นี้</span></p>": ")\"></i></div>\n   <p class=\"glegend\"><span><i class=\"gd w\"></i>Won</span><span><i class=\"gd l\"></i>Lost</span><span><i class=\"gd nx\"></i>Booked</span><span><i class=\"gb inj\"></i>Injured</span><span><i class=\"gb tr\"></i>Training away</span><span><i class=\"gb aw\"></i>Away</span><span><i class=\"gnow\"></i>This week</span></p>"
+ ")\"></i></div>\n   <p class=\"glegend\"><span><i class=\"gd w\"></i>ชนะ</span><span><i class=\"gd l\"></i>แพ้</span><span><i class=\"gd nx\"></i>นัดชก</span><span><i class=\"gb inj\"></i>บาดเจ็บ</span><span><i class=\"gb tr\"></i>ไปฝึก</span><span><i class=\"gb aw\"></i>ไม่อยู่ค่าย</span><span><i class=\"gnow\"></i>สัปดาห์นี้</span></p>": ")\"></i></div>\n   <p class=\"glegend\"><span><i class=\"gd w\"></i>Won</span><span><i class=\"gd l\"></i>Lost</span><span><i class=\"gd nx\"></i>Booked</span><span><i class=\"gb inj\"></i>Injured</span><span><i class=\"gb tr\"></i>Training away</span><span><i class=\"gb aw\"></i>Away</span><span><i class=\"gnow\"></i>This week</span></p>",
+ " aria-label=\"เดือนถัดไป\">▸</button></div><div class=\"tl-weeks\">": " aria-label=\"Next month\">▸</button></div><div class=\"tl-weeks\">",
+ "🎯 ชิงแชมป์จังหวัด สัปดาห์ 49 (ห้ายก)": "🎯 Provincial final, week 49 (five rounds)",
+ "🎯 ชนะรอบรองชิงจังหวัด สัปดาห์ 44": "🎯 Win the provincial semi-final, week 44",
+ "🎯 ติด 4 อันดับแรกของอำเภอ ภายในสัปดาห์ 40 เพื่อไปชิงจังหวัด": "🎯 Reach the district top 4 by week 40 to go to the province",
+ "🎯 ติด 4 อันดับแรกของตำบล ภายในสัปดาห์ 20": "🎯 Reach the subdistrict top 4 by week 20",
+ " คน)</button><small>ใช้โปรแกรมที่ตั้งไว้ของแต่ละคน · ข้ามมินิเกมซ้อม</small></div>": ")</button><small>Uses each fighter's set programme · skips the drill</small></div>",
+ "<div class=\"trall\"><button class=\"btn primary\" data-act=\"tlockall\">ยืนยันโปรแกรมทั้งหมด (": "<div class=\"trall\"><button class=\"btn primary\" data-act=\"tlockall\">Confirm all programmes ("
 }

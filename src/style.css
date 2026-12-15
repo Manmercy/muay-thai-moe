@@ -4547,3 +4547,13 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .gd{width:9px;height:9px;justify-self:center;z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.6)}.gd.w{background:var(--green)}.gd.l{background:#e2475a}.gd.d{background:#a097c0}.gd.nx{background:transparent;box-shadow:inset 0 0 0 2px var(--gold)}
 .glegend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 10px;font-size:11px;color:var(--muted)}.glegend span{display:inline-flex;align-items:center;gap:4px}
 .glegend .gb{display:inline-block;width:14px;height:6px}.glegend .gd{display:inline-block}.glegend .gnow{display:inline-block;width:2px;height:12px}
+/* v1.91.477: fights page overview — goal line + year chart in one card */
+.fover{padding:8px 8px 2px;margin-bottom:8px}
+.fover .qg2.sroad{clip-path:none;box-shadow:none;background:transparent;padding:2px 4px;margin:0}
+.fover .gantt{margin:6px 0 2px}.fover .glegend{margin:4px 2px 6px}
+.modal .tl-weeks{margin-top:8px}
+.gm{min-height:24px}
+.modal .tl-nav{padding-right:40px}
+/* v1.91.477: confirm-everyone bar at the bottom of the training cards */
+.trall{position:sticky;bottom:0;z-index:5;display:grid;gap:2px;justify-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));margin-top:8px;background:linear-gradient(180deg,rgba(20,16,32,0),rgba(20,16,32,.95) 30%)}
+.trall .btn{width:min(100%,420px);min-height:48px;font-size:16px}.trall small{font-size:12px;color:var(--muted)}

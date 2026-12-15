@@ -8934,7 +8934,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.475";
+const VERSION="1.91.477";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9820,7 +9820,10 @@ function trainHTML(){const R=roster(G);if(!R.length)return "";
   const tv=UI.tview==="table"?"table":UI.tview==="spar"&&typeof sparHTML==="function"?"spar":"cards";
   return `${coachAllHTML(R)}<div class="tvbar seg" role="group" aria-label="View"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">Cards</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">Squad table</button><button data-act="tview" data-v="spar" aria-pressed="${tv==="spar"}">Sparring</button></div>
    ${R.length>1&&typeof sparHTML==="function"?`<div class="spbar"><button class="btn sm${tv==="spar"?" gold":""}" data-act="tview" data-v="${tv==="spar"?"cards":"spar"}">${tv==="spar"?"◂ Back to training":`🤝 Sparring · ${sparS(G).p.length} pairs ${sparS(G).auto?" · auto":""}${typeof featTag==="function"?featTag("spar"):""}`}</button></div>`:""}
-   <div class="trwrap tv-${tv}">${tv==="spar"?sparHTML():""}${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div></div>`;}
+   <div class="trwrap tv-${tv}">${tv==="spar"?sparHTML():""}${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div>${tv==="cards"?trAllHTML(R):""}</div>`;}
+/* v1.91.477 (journey review: confirming each fighter every week is the most repeated chore): one sticky button at the bottom of the training cards confirms everyone still unconfirmed with the programme already set */
+function trAllHTML(R){if(typeof gtOn==="function"&&gtOn())return "";const todo=R.filter(f=>!f.injury&&!isAway(G,f.id)&&!trLocked(f)&&!autoOn(f));if(todo.length<2)return "";
+  return `<div class="trall"><button class="btn primary" data-act="tlockall">Confirm all programmes (${todo.length})</button><small>Uses each fighter's set programme · skips the drill</small></div>`;}
 /* v1.91.284 (Man): on desktop the fighter profile opens as a side panel; a row of faces on top switches fighter without closing it */
 function fswitchHTML(id){const f=G.F[id];if(!f||f.camp!=="player")return "";const R=roster(G);if(R.length<2)return "";
   return `<div class="fswitch" role="group" aria-label="Switch fighter">${R.map(x=>`<button data-act="fighter" data-id="${x.id}" data-v="${UI.ptab||"over"}" ${x.id===id?'aria-current="true"':""} aria-label="${esc(x.name)}">${faceImg(x)}</button>`).join("")}</div>`;}
@@ -9935,7 +9938,8 @@ function storyRoadHTML(){if(typeof casualOn==="function"&&casualOn(G))return "";
 function fightsHTML(){
   const sub=UI.fsub;
   const rg=!(typeof casualOn==="function"&&casualOn(G))&&regionOn()&&(!!G.region||REGION_LIVE===false); /* v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
-  return `${storyRoadHTML()}<div class="seg subtabs"><button data-act="fsub" data-v="offers" aria-pressed="${sub==="offers"}">Offers</button><button data-act="fsub" data-v="tl" aria-pressed="${sub==="tl"}">Timeline</button><button data-act="fsub" data-v="rank" aria-pressed="${sub==="rank"}">Rankings</button>${rg?`<button data-act="fsub" data-v="region" aria-pressed="${sub==="region"}">Four Regions</button>`:""}</div>`+(sub==="tl"?timelineHTML():sub==="rank"?rankHTML():sub==="region"&&rg?regionTabHTML():offersHTML());}
+  if(sub==="tl")UI.fsub="offers";
+  return `${sub!=="rank"&&sub!=="region"?fightOverviewHTML():""}<div class="seg subtabs"><button data-act="fsub" data-v="offers" aria-pressed="${sub==="offers"}">Offers & schedule</button><button data-act="fsub" data-v="rank" aria-pressed="${sub==="rank"}">Rankings</button>${rg?`<button data-act="fsub" data-v="region" aria-pressed="${sub==="region"}">Four Regions</button>`:""}</div>`+(sub==="rank"?rankHTML():sub==="region"&&rg?regionTabHTML():offersHTML());}
 function regionTabHTML(){if(typeof REGION!=="undefined")return REGION.html();
   regionLoad().then(()=>render()).catch(()=>{UI.rgErr=1;render();});
   return `<section class="px card"><p class="meta center">${UI.rgErr?"Couldn't load the Four Regions Championship. Try opening this page again.":"Loading the Four Regions Championship…"}</p></section>`;}
@@ -10845,6 +10849,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="dm"){foot=false;body=dmBracketHTML();}
   if(m.type==="dmpick"){foot=false;body=dmPickHTML();}
   if(m.type==="camplv"){foot=false;body=campLvHTML();}
+  if(m.type==="tlmonth"){foot=true;body=tlMonthBody(m);}
   if(m.type==="loan"){foot=false;body=`<h2>Quick loan</h2><div class="loanbox px"><p>A Gold Helmet goon hands over a gold business card: "Quick cash. No guarantor. No waiting."</p></div>
     <div class="kv-row"><span>Borrow</span><b class="num pos">${fmt(LOAN_AMT)}</b></div><div class="kv-row"><span>Interest</span><b class="num neg">10% every 4 weeks (compounding)</b></div><div class="kv-row"><span>Side effect</span><b class="warnt">The helmet gang will challenge you at the market more often</b></div>
     <p class="meta">Repay it all at once on the finance page when you have the cash · Coach Daeng: "Grandpa Chai got burned by these people"</p>
@@ -11070,10 +11075,10 @@ function nextGoalText(){try{if(!G||G.ended)return goalText();const nw=G.week;
   return goalText();}catch(e){return goalText();}}
 function goalText(){const st=stageOf(G.week),me=roster(G);const best=d=>{const rows=standings(G,d);const i=rows.findIndex(r=>r.f.camp==="player");return i<0?null:{i:i+1,f:rows[i].f};};
   const a=best("A");
-  if(st==="local")return `🎯 Subdistrict top 4 by wk 20${a?` · ${a.f.name} (#${a.i})`:""}`;
-  if(st==="district"){const inQ=[...G.qual.A,...G.qual.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inQ?`🎯 District top 4 by wk 40 for the provincial semis ${a?` · ${a.f.name} (#${a.i})`:""}`:"🎯 Missed the district round · build up for next year";}
-  if(st==="final"&&G.week<=44&&[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].some(id=>G.F[id]&&G.F[id].camp==="player")&&!G.finalists.A.concat(G.finalists.B).some(id=>G.F[id]&&G.F[id].camp==="player"))return "🎯 Win the provincial semi, wk 44";
-  if(st==="final"){const inF=[...G.finalists.A,...G.finalists.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inF?"🎯 Provincial final, wk 49, five rounds":"🎯 Look after the camp until season's end";}
+  if(st==="local")return `🎯 Reach the subdistrict top 4 by week 20${a?` · now ${a.f.name} rank ${a.i}`:""}`; /* v1.91.477 (Man: "ท็อป 4 ตำบล…" was confusing) plain words */
+  if(st==="district"){const inQ=[...G.qual.A,...G.qual.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inQ?`🎯 Reach the district top 4 by week 40 to go to the province ${a?` · now ${a.f.name} rank ${a.i}`:""}`:"🎯 Missed the district round · build up for next year";}
+  if(st==="final"&&G.week<=44&&[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].some(id=>G.F[id]&&G.F[id].camp==="player")&&!G.finalists.A.concat(G.finalists.B).some(id=>G.F[id]&&G.F[id].camp==="player"))return "🎯 Win the provincial semi-final, week 44";
+  if(st==="final"){const inF=[...G.finalists.A,...G.finalists.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inF?"🎯 Provincial final, week 49 (five rounds)":"🎯 Look after the camp until season's end";}
   return "Year end · preparing for next year";}
 
 // ---------- events / extras ----------
@@ -12279,7 +12284,7 @@ if(typeof document!=="undefined"){document.addEventListener("input",e=>{if(e.tar
     const keys=Object.keys(G.tl).map(Number).sort((a,b)=>a-b);while(keys.length>110)delete G.tl[keys.shift()];}catch(e){}
   return r;};}
 function tlMonthStart(w){return Math.floor((w-1)/4)*4+1;}
-function timelineHTML(){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now;let st=UI.tlStart||tlMonthStart(now);if(st<1)st=1;if(st>49)st=49;UI.tlStart=st;
+function tlWeeksHTML(st){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now;
   const mark={20:"Subdistrict cut",40:"District cut",44:"Provincial semi",49:"Provincial final"};const R=roster(G);
   const spr=(id,mode)=>G.F[id]?`<canvas class="tlspr" width="56" height="56" data-sprite="${id}" data-mode="${mode}" aria-label="${esc(G.F[id].name)}"></canvas>`:"";
   const weeks=[st,st+1,st+2,st+3].filter(w=>w<=52).map(w=>{const past=w<now,cur=w===now,abs=abs0+w;
@@ -12295,11 +12300,13 @@ function timelineHTML(){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now;let 
     const log=past&&T?`<details class="tllog"><summary>${T.act?`Activity: ${esc(T.act)} · `:""} Cash ${T.inc-T.out>=0?"+":"−"}฿${Math.abs(T.inc-T.out).toLocaleString()}</summary>${T.log&&T.log.length?`<ul>${T.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:"<p class=\"meta\">Nothing special</p>"}</details>`:past?"<p class=\"meta tlnolog\">No record (before this update)</p>":"";
     return `<section class="tlw ${past?"past":cur?"now":"fut"}"><div class="tlw-h"><b>Week ${w}</b>${cur?"<span class=\"tltag\">Now</span>":""}${mark[w]?`<span class="tlmark">${mark[w]}</span>`:""}${ev.map(e=>`<span class="tlev" title="${esc(e.t)}">${e.ic} ${esc(e.t)}</span>`).join("")}</div>
       ${fightRow||(!status.length&&!log?"<p class=\"meta tlempty\">No fights</p>":"")}${status.length?`<div class="tlst">${status.join("")}</div>`:""}${log}</section>`;}).join("");
-  const mo=Math.floor((st-1)/4)+1;
-  return `<section class="px card tline"><div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="-4" ${st<=1?"disabled":""} aria-label="Previous month">◂</button><div class="tl-t"><b>Month ${mo} · Year ${S}</b><small>Week ${st}–${Math.min(52,st+3)}${st!==tlMonthStart(now)?` · <button class="linkbtn" data-act="tlmove" data-v="now">Back to this month</button>`:""}</small></div><button class="btn sm" data-act="tlmove" data-v="4" ${st>=49?"disabled":""} aria-label="Next month">▸</button></div>
-   ${ganttHTML(st)}
-   <div class="tl-weeks">${weeks}</div></section>`;}
-ACT.tlmove=d=>{const v=String(d.v);if(v==="now")UI.tlStart=tlMonthStart(G.week);else if(v.startsWith("at"))UI.tlStart=+v.slice(2);else UI.tlStart=(UI.tlStart||tlMonthStart(G.week))+(+v);AU.sfx&&AU.sfx("ui");render();};
+  return weeks;}
+/* v1.91.477 (Man, journey review): no separate timeline tab — the year chart sits on top of the fights page with this year's goal; tapping a month opens its four weeks in a window */
+function fightOverviewHTML(){if(typeof casualOn==="function"&&casualOn(G))return "";const st=tlMonthStart(G.week);
+  return `<section class="px card fover">${storyRoadHTML()}${ganttHTML(-99)}</section>`;}
+function tlMonthBody(m){let st=m.st||tlMonthStart(G.week);st=Math.max(1,Math.min(49,st));const S=G.season||1,mo=Math.floor((st-1)/4)+1;
+  return `<div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="${st-4}" ${st<=1?"disabled":""} aria-label="Previous month">◂</button><div class="tl-t"><b>Month ${mo} · Year ${S}</b><small>Week ${st}–${Math.min(52,st+3)}</small></div><button class="btn sm" data-act="tlmove" data-v="${st+4}" ${st>=49?"disabled":""} aria-label="Next month">▸</button></div><div class="tl-weeks">${tlWeeksHTML(st)}</div>`;}
+ACT.tlmove=d=>{const v=String(d.v);const st=v.startsWith("at")?+v.slice(2):+v;UI.modal={type:"tlmonth",st};AU.sfx&&AU.sfx("ui");render();};
 
 /* v1.91.475 (Man: "the calendar still doesn't read as a calendar" + a Gantt/project-schedule picture): the whole year at a glance —
    one row per fighter, 52 weeks across in 13 months, bars for injuries and time away, dots for bouts (won / lost / booked), today's line, the three stages on top.
@@ -12317,7 +12324,7 @@ function ganttHTML(st){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now,R=ros
   const stages=[[1,20,"Subdistrict round"],[21,40,"District round"],[41,52,"Province"]].map(([a,b,t],i)=>`<span class="gst s${i}" style="${span(a,b)};grid-row:1">${t}</span>`).join("");
   const months=Array.from({length:13},(_,i)=>{const a=i*4+1;return `<button class="gm ${a===st?"on":""} ${now>=a&&now<a+4?"cur":""}" style="${span(a,a+3)};grid-row:2" data-act="tlmove" data-v="at${a}" aria-label="Month ${i+1} (week ${a}–${a+3})">${i+1}</button>`;}).join("");
   const cuts=[20,40,44,49].map(w=>`<i class="gcut" style="${col(w)};grid-row:3/${last}"></i>`).join("");
-  const sel=`<i class="gsel" style="${span(st,Math.min(52,st+3))};grid-row:2/${last}"></i>`;
+  const sel=st>0?`<i class="gsel" style="${span(st,Math.min(52,st+3))};grid-row:2/${last}"></i>`:"";
   return `<div class="gantt" style="--rows:${n}"><span class="gn gh" style="grid-row:1/3"><small>Year ${S}</small></span>${stages}${months}${sel}${cuts}${rows}<i class="gnow" style="${col(now)};grid-row:2/${last}" title="This week (${now})"></i></div>
    <p class="glegend"><span><i class="gd w"></i>Won</span><span><i class="gd l"></i>Lost</span><span><i class="gd nx"></i>Booked</span><span><i class="gb inj"></i>Injured</span><span><i class="gb tr"></i>Training away</span><span><i class="gb aw"></i>Away</span><span><i class="gnow"></i>This week</span></p>`;}
 
