@@ -826,19 +826,20 @@ const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name
  pailin:[["happy","A pen. By my calculation you lose two pens a month on average."],["flustered","This one has a lanyard… not because I worry. It's about efficiency."]]};
 function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().reverse().filter(T=>(L.gtiers||{})[T[0]]).map(T=>T[1]),walk=W.filter(id=>L.walk[id]).length,own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length;
   const recap=[`🎁 Gift rounds at the school: ${L.runs||0} rounds · best score ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 Best hard-mode score ${L.hb.toLocaleString()}`]:[]),
-    `🎅 Fake Santa round-up nights: ${L.gruns||0} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`,`🦌 Fake reindeer caught: ${L.tumC||0} times`,`🌃 Walked the lights with ${walk} fighters in camp`,`🃏 Christmas cards: ${own} more`];
+    ...(L.gruns?[`🎅 Fake Santa round-up nights: ${L.gruns} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`]:[]),...(L.tumC?[`🦌 Fake reindeer caught: ${L.tumC} times`]:[]),...(walk?[`🌃 Walked the lights with ${walk} fighters in camp`]:[]),...(own?[`🃏 Christmas cards: ${own} more`]:[])]; /* v1.91.483 (Man: "make it fun"): only what you did — no "0 times" lines */
   const S=[XN("Christmas night at camp. The lights around the camp blink slowly, and Coach Daeng calls everyone to sit around the table in the yard.","camp_night"),
    XC("This year our camp played Santa for a whole month. I wrote it all down. Listen."),{n:"nar",t:recap.join("\n")},
    XC("…I've never seen a camp work this hard for something that pays nothing. But it was worth it."),
    XN("Then the girls, one by one, bring out the boxes they'd hidden under the table.")];
-  for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});}
+  for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});S.push(...(XFIN_TEASE[id]||[]).filter(x=>W.includes(x.n)).map(x=>({...x,l:"xmas"})));}
   if(G.gh&&G.gh.on){S.push(XN("A cool wind passes the banana grove. A whole bunch of bananas sits at the end of the table, and nobody saw who put it there."));
     if(G.gh.shrine)S.push(XNPC("Nang Tani","Mine needs no wrapping… happy whatever-day-it-is to you all.","tani_xmas"));}
   S.push(...xfunReveal(G,W));
   S.push(XC("And mine… (pulls an old Santa hat from his shirt) I sewed the camp's name on the back. Next year, you wear it instead of me."),
    {choice:[{t:"Thank you, everyone. Let's be Santas together again next year.",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","That's a promise! Whoever breaks it wears Kru Daeng's beard!")]},
     {t:"(Hug the presents tight) …I don't know what to say.",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","You don't have to say anything~ your face says it all.")]},
-    {t:"Wait, I haven't got presents for anyone!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","You don't need to… you've given us plenty this year.")]}]},
+    {t:"Wait, I haven't got a present for anyone yet!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","You don't need to… you've given us plenty this year.")]}]},
+   ...xfinPhoto(G,W),...xfinMoment(G,W),
    XN("The holly frangipani everyone decorated together stands in the middle of the camp from that night on."),
    XN(`🎄 New camp decor: “${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · closeness +3 with everyone who brought a present`));
   return S;}
@@ -858,13 +859,60 @@ const XFUN_LINE={kati:"A Christmas tree! …The star on top is a bit small, but 
  fah:"A gingerbread cookie! You can bite me… kidding! Whoever bites Fah gets punched for real!",
  prod_B:"A penguin. They said I have to walk like this. I practiced for three days.",
  pailin:"A bell. Three rings for every step, I counted. …Ploy, don't laugh."};
-function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);if(!ids.length)return [];
-  return [XC("Wait, it's not over. I sent them off to change. I had these made myself this year."),
-   XN("The back door of the camp opens, and one by one they step out, in outfits nobody in Chiang Mai has ever seen."),
-   ...ids.map(id=>({n:id,f:"happy",l:"xfun",t:XFUN_LINE[id]})),
-   XN("The whole camp laughs until they cry. The kids next door run over to cling to the fence. Coach Daeng laughs so hard his mustache shakes."),
+function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);if(!ids.length)return [];const has=id=>ids.includes(id),lk=xfunHave(G)||true;
+  const Y=(n,f,t)=>({n,f,l:"xfun",relook:true,t});const out=[{fx:()=>{try{if(UI.scene)UI.scene.cast=[];}catch(e){}}},XC("Wait, it's not over. I sent them off to change. I had these made myself this year."),
+   XN("The back door of the camp opens, and one by one they step out, in outfits nobody in Chiang Mai has ever seen.")];
+  if(has("kati"))out.push(Y("kati","happy",XFUN_LINE.kati));
+  if(has("mali"))out.push(Y("mali","happy",XFUN_LINE.mali));
+  if(has("kati")&&has("mali"))out.push(Y("mali","happy","Kati, lead me please~"),Y("kati","flustered","I'm standing on one leg too! Wait… whoa!"),XN("The Christmas tree and the snowman tumble over together in the middle of the yard. The star on Kati's head flies off and lands on the plate of khanom khrok."));
+  if(has("rin"))out.push(Y("rin","pout",XFUN_LINE.rin));
+  if(has("fah"))out.push(Y("fah","happy",XFUN_LINE.fah));
+  if(has("rin")&&has("fah"))out.push(Y("fah","happy","Rin, nice antlers. Can I hang my jacket on them?"),Y("rin","pout","Don't touch. There's a bell. If it rings, I'll lose focus for the whole night."),XN("Fah flicks the bell. Jingle. Rin slowly turns her head without a word. Fah backs off three steps."));
+  if(has("ploy"))out.push(Y("ploy","pout",XFUN_LINE.ploy));
+  if(has("pailin"))out.push(Y("pailin","happy",XFUN_LINE.pailin));
+  if(has("ploy")&&has("pailin"))out.push(XN("Ploy, in her gift box, spins around and her corner clangs into Pailin's bell."),Y("pailin","happy","Exactly three. As calculated."),Y("ploy","flustered","…Sis, don't count."));
+  if(has("prod_B"))out.push(Y("prod_B","happy",XFUN_LINE.prod_B),XN("Baiyok waddles once around the table, deadpan with every step."+(has("fah")?" Fah laughs so hard she falls off her chair.":"")));
+  out.push(XN("The whole camp laughs until they cry. The kids next door run over to cling to the fence. Coach Daeng laughs so hard his mustache shakes."),
+   XC("Right. Who's the funniest? The manager decides. The winner gets the last plate of khanom khrok."));
+  const pick=["mali","fah","prod_B","rin","kati","ploy","pailin"].filter(has).slice(0,3);
+  out.push({choice:[...pick.map(id=>({t:XFUN_VOTE[id][0],fx:G2=>add(G2,id,"bond",2),then:[Y(id,"happy",XFUN_VOTE[id][1])]})),
+   {t:"Everyone's equally funny. One khanom khrok each.",then:[XN("Everyone boos you at once, then fights over the last plate of khanom khrok until it's gone in five seconds."),XC("You really are the manager. Never picking just one.")]}]},
    XC("They can wear these all year. To train, to fight, I don't care."),
-   XN("🎁 Got everyone's “Comedy Christmas Outfit” · change outfits with the “Outfit” button on a character's page")];}
+   XN("🎁 Got everyone's “Comedy Christmas Outfit” · change outfits with the “Outfit” button on a character's page"));
+  return out;}
+const XFUN_VOTE={kati:["The Christmas tree that fell over","I win! …Wait, I won for being funny? Not for being cute?"],
+ mali:["The snowman walking half-steps","Yay~ Mali wins! Is the prize getting out of the costume first? It's so hot in here."],
+ rin:["The most deadpan reindeer in the world","…I object to this result. But I accept that the vote was transparent."],
+ ploy:["The gift box you can't open","…Remember this. Next year I'm wearing a normal outfit."],
+ fah:["The gingerbread cookie threatening to punch biters","Fah wins! Of course the funniest one is Fah! …Wait, was that a compliment?"],
+ prod_B:["The penguin waddling round the table","First place… the first time in my life. I'll write it on the back of a photo."],
+ pailin:["The bell that counts its own rings","I miscalculated. I thought I was three percent less funny than Ploy."]};
+/* small teases during the gifts (only when both are there) */
+const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"What's on the last page, Rin~?"},{n:"rin",f:"flustered",t:"…It's blank. Nothing at all."}],
+ fah:[{n:"ploy",f:"pout",t:"Fah, that bear is bigger than the manager's bed."},{n:"fah",f:"angry",t:"Then the bear sleeps on the bed and the manager sleeps on the floor. Easy!"}]};
+/* after the hat: the whole camp in one photo, still in costume */
+function xfinPhoto(G,W){const has=id=>W.includes(id)&&G.F[id];const lead=has("mali")?"mali":has("kati")?"kati":W[0];if(!lead)return [];
+  return [XN("Before everyone heads off, "+G.F[lead].name+" props her phone on a hay bale and sets a ten-second timer. Everyone is still in costume."),
+   {n:lead,f:"happy",l:"xfun",relook:true,t:lead==="mali"?"Everyone smile~ Three, two…":"Everyone smile! Three, two…"},
+   XN("The flash goes off "+(has("pailin")?" along with three rings of Pailin's bell":"")+(has("prod_B")?" Baiyok is the only one who didn't blink.":"")),
+   ...(has("fah")?[{n:"fah",f:"angry",l:"xfun",relook:true,t:"Who closed their eyes?! Again!"},XC("Enough, I'm tired. That's the best one.")]:[XC("That's the best one. Frame it and hang it in the gym.")])];}
+/* the last moment of the night goes to the one closest to you: your love, your team, or your truest friend */
+const XFIN_LOVE={kati:"I already got the best present this year… you're still here. You didn't leave.",mali:"Next year's Christmas tree, I'll put just one big star on top. One for the two of us~",
+ rin:"I didn't write anything down tonight. …I wanted to remember it myself for once.",ploy:"Your hands are freezing. Wear the gloves I gave you… or I could just hold them instead.",fah:"Fah doesn't like Christmas… but this year I do. You know why already, don't make me say it!"};
+const XFIN_PACT={kati:"This year someone turns off the gym lights with me. …The promise still stands. We get there together.",mali:"Has the wrist garland wilted yet? For New Year I'll string you a new one, a gift from family~",
+ rin:"Our deal still stands: we always tell the truth. …The truth is, tonight was the most fun night of the year.",ploy:"Tomorrow at five, we still run together. Not even Christmas is a day off.",
+ fah:"Friends for life! Next year too, okay? Don't you disappear.",prod_B:"Photo number 1 is still in my bag. Tonight, let's take another one. Number 2.",
+ pailin:"I timed tonight with Dad's watch. Four hours and twelve minutes. Not a single minute wasted."};
+function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun":"xmas";
+  const lov=typeof romFirst==="function"?romFirst(G):null;
+  if(lov&&W.includes(lov)&&G.F[lov]){const f=G.F[lov];return [XN(`The party ends at midnight. ${f.name} tugs your sleeve and leads you out behind the camp, just the two of you.`,"xmas_lights"),
+    XFIN_LOVE[lov]?{n:lov,f:"flustered",l:lk(lov),relook:true,t:XFIN_LOVE[lov]}:XN(`${f.name} leans her head on your shoulder. Nobody says a word.`),XN("The lights around the camp blink far away, as if trying not to disturb you.")];}
+  if(G.harem&&typeof hmList==="function"&&hmList(G).some(k=>W.includes(k))){const T=hmList(G).filter(k=>W.includes(k)&&G.F[k]);
+    return [XN("The party ends at midnight. The manager's team drags you up to sit on the camp roof, all squeezed under one blanket.","xmas_lights"),
+     ...T.slice(0,2).map((k,i)=>({n:k,f:i?"flustered":"happy",l:lk(k),relook:true,t:i?"Who stole the whole blanket?! …Never mind. Let's sit like this again next year.":"This is the first Christmas that's cold but not lonely."}))];}
+  const sw=W.filter(k=>isPact(G,k)&&!isLovAny(G,k)&&G.F[k]&&XFIN_PACT[k]).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0))[0];
+  if(sw){const f=G.F[sw];return [XN(`Everyone heads off to bed, leaving ${f.name} sitting with you, clearing the plates at the table in the yard.`),{n:sw,f:"happy",l:lk(sw),relook:true,t:XFIN_PACT[sw]},XN(`🤝 ${f.name} clinks mugs of Ovaltine with you, then helps you carry the table back.`)];}
+  return [];}
 /* the letter: every save, from the day the finale opens */
 function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
   addMail(G,{kind:"event",ev:"xfun",from:"Coach Daeng",title:"Your Christmas gift is waiting in the finale",
