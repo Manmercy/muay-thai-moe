@@ -5964,7 +5964,7 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   const intro=e.intro(G,T).filter(Boolean).map(x=>({...x}));if(intro[0])intro[0].bg="hotel_room";{const k=intro.findIndex((x,i)=>i>0&&x.n==="nar"&&!x.bg);if(k>0)intro[k].bg=e.bg||REGION.hotelBg[r];else if(intro[1]&&!intro[1].bg)intro[1].bg=e.bg||REGION.hotelBg[r];}
   /* v1.91.386: nobody on this trip can fight tonight (the only fighter got hurt at the local ring) — say so and keep the chapter waiting, never a silent loss */
   if(!epRiders(G,T).length){playScene([...intro,epN("แต่คืนนี้ไม่มีใครในทริปพร้อมขึ้นชก นักมวยที่มาด้วยเจ็บจากเวทีท้องถิ่น"),epN("เรื่องนี้ยังรออยู่ที่จังหวัดเดิม ทริปหน้าพานักมวยมาเพิ่มสักคน")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
-  e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||epHas(G,T,w.need)).slice(0,3);
+  e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||w.need===epCid(r)||epHas(G,T,w.need)).slice(0,3); /* v1.91.480: the region's champion leads her own chapters, in our camp or not */
   const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"ไปจัดการคืนนี้เลย",fx:()=>{go=1;}}];
   playScene([...intro,{n:"nar",t:"จะเข้าไปแบบไหน?",choice:[...opts,{t:"คืนนี้ยังไม่พร้อม ไว้ทริปหน้า",then:[epN("ทุกคนกลับเข้าห้อง เรื่องนี้ยังรออยู่ที่จังหวัดเดิม")]}]}],()=>{
     if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
@@ -5989,6 +5989,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
 /* ---------- the big clash (back home at the camp, a week after the last clue) and the invitation ---------- */
 function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)return false;
   for(const r of RG_ORDER){const E=EPIC[r],S=R.ep[r];if(!E||!S)continue;
+    if(!S.fin&&epAllDone(G,r)&&!(R.champ&&R.champ[r]&&R.champ[r].state==="won")){if(!S.cupWait&&now>=Math.max(...Object.values(S.done))+1){S.cupWait=now;playScene([{n:epCid(r),l:"casual",f:"happy",t:EP_CUPWAIT[r]},epN(`หลักฐานครบสี่ชิ้นแล้ว · ชนะถ้วย${RG[r].name}ก่อน ศึกใหญ่จะตามมา`)],()=>{save();done();},{bg:E.inviteBg||REGION.hotelBg[r],look:"casual"});return true;}continue;} /* v1.91.480 (Man): the cup comes before the big clash */
     if(!S.fin&&epAllDone(G,r)&&now>=Math.max(...Object.values(S.done))+1&&(S.finTry==null||now>=S.finTry+2)){S.finTry=now;epFinal(G,r,done);return true;}
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
@@ -6664,6 +6665,17 @@ const EP_CUP={north:"แต่ถ้วยภาคเหนือยังอ�
 for(const r of Object.keys(EP_ASK)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
   E.invite=G=>{const L=inv(G),R=G.region||{},cid=epCid(r);if(R.joined&&R.joined[cid])return L;
     const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("ชนะถ้วยของเธอให้ได้ก่อน แล้วเธอจะขอมาอยู่ค่ายเอง")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("สัปดาห์หน้าจะมีจดหมายสัญญาจากเธอมาที่ค่าย"):epN("ความสนิทกับเธอยังไม่พอ · ไปเที่ยว คุยแชท หรือพาไปทริปด้วยกันบ่อย ๆ แล้วเธอจะขอเอง")];};}
+
+/* v1.91.480 (Man, option A): the chapters can run while she is still our cup rival — she says so on the first one,
+   and once the evidence is in she wants the cup settled before the big clash */
+const EP_CUPWAIT={north:"หลักฐานครบแล้วเจ้า…แต่ถ้วยภาคเหนือยังไม่ได้ตัดสิน ชนะหนูบนเวทีให้ได้ก่อน แล้วเราค่อยไปจัดการนายใหญ่ด้วยกัน",
+ isan:"ครบแล้วเด้อ! แต่ถ้วยอีสานยังอยู่กับทับทิม มาชิงให้ได้ก่อน แล้วเราค่อยไปพังเวทีนาคาด้วยกัน",
+ south:"…หลักฐานครบ แต่ถ้วยใต้ยังไม่ได้ตัดสิน ชกกับฉานก่อน แล้วค่อยไปหาหมีด้วยกัน",
+ central:"หลักฐานครบแล้วค่ะ…แต่ถ้วยภาคกลางยังเป็นของฉันนะคะ ชนะฉันให้ได้ก่อน แล้วเราค่อยขึ้นไลฟ์ด้วยกัน"};
+const EP_RIVAL={n1:["north","เรื่องถ้วยไว้ค่อยตัดสินกันบนเวทีเจ้า…แต่เรื่องนี้ หนูขอให้ช่วยก่อน"],i1:["isan","ถ้วยอีสานเรายังแย่งกันอยู่เด้อ ฮ่า ๆ แต่เรื่องเด็ก ๆ มันใหญ่กว่าถ้วย"],
+ s1:["south","…ถ้วยใต้ เราค่อยชกกันทีหลัง เรื่องนี้ก่อน"],c1:["central","บนเวทีเรายังเป็นคู่แข่งกันนะคะ…แต่นอกเวที ฉันไว้ใจค่ายคุณ"]};
+for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps||[]).find(x=>x.id===id);if(!e)continue;const i0=e.intro;
+  e.intro=(G,T)=>{const L=i0(G,T);const R=G.region||{};if(R.champ&&R.champ[r]&&R.champ[r].state==="won")return L;const k=L.findIndex(x=>x&&x.n===epCid(r));const line=epC(r,"sad",t);if(k<0)return [...L,line];L.splice(k+1,0,line);return L;};}
 
 /* v1.91.472 (Man): "รุ่นน้อง + หัวหน้าทีม" — light, look-in-now-and-then
    - rookies live at the main camp, train and fight on their own, get offers from other camps, and may leave

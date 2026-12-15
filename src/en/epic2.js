@@ -206,3 +206,14 @@ const EP_CUP={north:"But the northern cup is still with me… win it first, then
 for(const r of Object.keys(EP_ASK)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
   E.invite=G=>{const L=inv(G),R=G.region||{},cid=epCid(r);if(R.joined&&R.joined[cid])return L;
     const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("Win her cup first, and she'll ask to join the camp herself.")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("Her contract letter will reach the camp next week."):epN("You're not close enough yet · go on outings, chat, and take her on trips often, and she'll ask herself.")];};}
+
+/* v1.91.480 (Man, option A): the chapters can run while she is still our cup rival — she says so on the first one,
+   and once the evidence is in she wants the cup settled before the big clash */
+const EP_CUPWAIT={north:"The evidence is complete… but the northern cup isn't decided yet. Beat me in the ring first, then we deal with the big boss together.",
+ isan:"All done! But the Isan cup is still Tabtim's. Win it first, then we wreck Naka's stage together.",
+ south:"…Evidence complete. But the southern cup isn't settled. Fight me first, then we go after the bear together.",
+ central:"The evidence is all here… but the Central cup is still mine. Beat me first, then we go live together."};
+const EP_RIVAL={n1:["north","The cup we'll settle in the ring… but this, I need your help with first."],i1:["isan","We're still fighting over the Isan cup, haha. But the kids matter more than a cup."],
+ s1:["south","…The southern cup, we fight for it later. This first."],c1:["central","On the ring we're still rivals… but off it, I trust your camp."]};
+for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps||[]).find(x=>x.id===id);if(!e)continue;const i0=e.intro;
+  e.intro=(G,T)=>{const L=i0(G,T);const R=G.region||{};if(R.champ&&R.champ[r]&&R.champ[r].state==="won")return L;const k=L.findIndex(x=>x&&x.n===epCid(r));const line=epC(r,"sad",t);if(k<0)return [...L,line];L.splice(k+1,0,line);return L;};}
