@@ -170,7 +170,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const FEAT2={ecor:"decor_open",ecorbuyok:"decor_buy",campact:"camp_action",hosp:"hospital_visit",scout:"scout_tape",buyfac:"facility_buy",hirestaff:"staff_hire",firestaff:"staff_fire",
     loanyes:"loan_take",repayloan:"loan_repay",merchbuy:"merch_buy",outfit:"outfit",trait:"trait",trup:"trait_up",learn:"skill_learn",coachall:"coach_all",autotr:"auto_train",preset:"train_preset",
     intensity:"train_intensity",staffcourse:"staff_course",newseason:"new_season",ghtalk:"ghost_talk",ghgift:"ghost_gift",ghhelp:"ghost_help",ghcheer:"ghost_cheer",petren:"pet_rename",
-    showcase:"showcase",contestone:"camp_contest",album:"album",trophy:"trophy",souvpick:"souvenir",equip:"equip_card",rambook:"rambook",gacha:"gacha_open"};
+    showcase:"showcase",xshowAsk:"xshow_ask",xshowGo:"xshow_send",contestone:"camp_contest",album:"album",trophy:"trophy",souvpick:"souvenir",equip:"equip_card",rambook:"rambook",gacha:"gacha_open"};
   setTimeout(()=>{for(const k in FEAT2)wrapAct(k,d=>track("feature",{name:FEAT2[k],id:d&&(d.id||d.v)||null}));},60);
   /* 9. performance: device capacity once a session, and the page's frame rate on the camp screen once a minute (first 5 minutes) */
   setTimeout(()=>{try{const nc=navigator.connection||{};track("device_info",{mem_gb:navigator.deviceMemory||null,cpus:navigator.hardwareConcurrency||null,net:nc.effectiveType||null,save_data:!!nc.saveData,dpr:window.devicePixelRatio||1,

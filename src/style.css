@@ -2804,7 +2804,7 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .ccchip.on{background:#ffd34a;transform:translateY(1px);box-shadow:0 1px 0 #1b1230}
 .ccsw{width:2rem;height:2rem;padding:0;border:2px solid #1b1230;border-radius:0;cursor:pointer;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 2px 0 #1b1230}
 .ccsw.on{outline:3px solid #ffd34a;outline-offset:1px}
-.m-showcase .ccsave{width:100%}.m-showcase .ccnote{margin:.3rem 0 0;font-size:.72rem}
+.m-showcase .ccsave{width:100%}.m-showcase .ccsend{width:100%;margin-top:.55rem}.ccsend-ask{margin-top:.55rem;padding:.7rem .8rem;border:2px solid #c9a23c;border-radius:8px;background:rgba(232,192,64,.08)}.ccsend-ask b{display:block;margin-bottom:.25rem}.ccsend-ask p{margin:.2rem 0;font-size:.78rem;line-height:1.45}.ccsend-row{display:flex;gap:.5rem;margin-top:.5rem}.ccsend-row .btn{flex:1}.m-showcase .ccnote{margin:.3rem 0 0;font-size:.72rem}
 /* v1.91.204 400 m pace button */
 .mbtn.L.run.pz-ok{background:#2f8a4a}.mbtn.L.run.pz-hot{background:#d9782b}.mbtn.L.run.pz-slow{background:#6a4a8a}
 .mbtn.L.run.pz-ok,.mbtn.L.run.pz-hot,.mbtn.L.run.pz-slow{box-shadow:0 0 0 calc(var(--bp,0)*7px) rgba(255,255,255,calc(var(--bp,0)*.55)),inset 0 0 0 3px rgba(255,255,255,calc(var(--bp,0)*.8))}

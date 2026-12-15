@@ -2810,7 +2810,7 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .ccchip.on{background:#ffd34a;transform:translateY(1px);box-shadow:0 1px 0 #1b1230}
 .ccsw{width:2rem;height:2rem;padding:0;border:2px solid #1b1230;border-radius:0;cursor:pointer;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 2px 0 #1b1230}
 .ccsw.on{outline:3px solid #ffd34a;outline-offset:1px}
-.m-showcase .ccsave{width:100%}.m-showcase .ccnote{margin:.3rem 0 0;font-size:.72rem}
+.m-showcase .ccsave{width:100%}.m-showcase .ccsend{width:100%;margin-top:.55rem}.ccsend-ask{margin-top:.55rem;padding:.7rem .8rem;border:2px solid #c9a23c;border-radius:8px;background:rgba(232,192,64,.08)}.ccsend-ask b{display:block;margin-bottom:.25rem}.ccsend-ask p{margin:.2rem 0;font-size:.78rem;line-height:1.45}.ccsend-row{display:flex;gap:.5rem;margin-top:.5rem}.ccsend-row .btn{flex:1}.m-showcase .ccnote{margin:.3rem 0 0;font-size:.72rem}
 /* v1.91.204 400 m pace button */
 .mbtn.L.run.pz-ok{background:#2f8a4a}.mbtn.L.run.pz-hot{background:#d9782b}.mbtn.L.run.pz-slow{background:#6a4a8a}
 .mbtn.L.run.pz-ok,.mbtn.L.run.pz-hot,.mbtn.L.run.pz-slow{box-shadow:0 0 0 calc(var(--bp,0)*7px) rgba(255,255,255,calc(var(--bp,0)*.55)),inset 0 0 0 3px rgba(255,255,255,calc(var(--bp,0)*.8))}
@@ -13101,7 +13101,35 @@ function campCardHTML(){const o=ccOpt();
     <div class="ccrow">${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!!o.lineup,o.lineup?"เรียงแถวชูมือ":"ซ้อมตามปกติ")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 บันทึกสติกเกอร์ PNG</button>
-   <p class="meta center ccnote">พื้นหลังใส แปะสตอรี่ได้เลย · กดค้างที่รูปก็บันทึกได้</p>`;}
+   <p class="meta center ccnote">พื้นหลังใส แปะสตอรี่ได้เลย · กดค้างที่รูปก็บันทึกได้</p>${xshowHTML()}`;}
+/* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
+   the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
+   First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
+const XSHOW_FROM=Date.UTC(2026,11,4,5),XSHOW_END=Date.UTC(2027,0,4,17);
+const xshowOn=()=>{const t=Date.now();return t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
+let xshowBusy=0;
+function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F=G.flags||{},o=ccOpt();
+  if(o.ask){const t1="ส่งการ์ดนี้ให้ครูแดง?",t2="การ์ดจะไปถึงทีมงานคนเดียว ไม่โพสต์ในห้องสาธารณะ ไม่มีใครเห็นชื่อค่ายของคุณ",
+      t3=F.xcamp?"เซฟนี้รับ ✦130 ไปแล้ว":"ส่งครั้งแรกได้เศษดาว ✦130 ทันที",t4="ทุกคนที่ส่งได้ลุ้น 3 รางวัลค่ายสวยประจำคริสต์มาส ผลออก 5 ม.ค. รับรางวัลในเกมเลย",
+      no="ยังก่อน",go=xshowBusy?"กำลังส่ง…":"📮 ส่งเลย";
+    return `<div class="ccsend-ask"><b>${t1}</b><p>${t2}</p><p>${t3} · ${t4}</p><div class="ccsend-row"><button class="btn ghost" data-act="xshowNo">${no}</button><button class="btn gold" data-act="xshowGo"${xshowBusy?" disabled":""}>${go}</button></div></div>`;}
+  return `<button class="btn gold ccsend" data-act="xshowAsk">📮 ${F.xshow?"ส่งการ์ดใหม่ให้ครูแดง":"ส่งเข้ากิจกรรมอวดค่าย"}</button>
+   <p class="meta center ccnote">${F.xshow?"ส่งแล้ว ✓ ลุ้นผล 5 ม.ค. · ส่งใหม่ได้ การ์ดล่าสุดเป็นตัวที่ใช้":"ส่งถึงครูแดงแบบส่วนตัว ไม่ต้องมี Discord · ลุ้นค่ายสวยประจำคริสต์มาส"}</p>`;}
+async function xshowJPEG(){if(!ccURL)return "";const im=new Image();im.src=ccURL;await im.decode();
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");x.fillStyle="#1b1631";x.fillRect(0,0,1080,1350);x.drawImage(im,0,0,1080,1350);
+  for(const q of [.86,.76,.64]){const u=c.toDataURL("image/jpeg",q);if(u.length<1300000)return u;}return "";}
+async function xshowSend(){if(xshowBusy||!G)return;xshowBusy=1;render();
+  let res=null;try{const img=await xshowJPEG();if(!img){xshowBusy=0;render();toast("รอให้การ์ดวาดเสร็จก่อนนะ แล้วกดส่งอีกครั้ง");return;}
+    const name=(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
+    const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION,lang:(window.LANG||"th")})});
+    res={st:r.status,j:await r.json().catch(()=>({}))};}catch(e){res={st:0,j:{}};}
+  xshowBusy=0;const o=ccOpt();
+  if(res.st===200&&res.j.ok){G.flags=G.flags||{};const first=!G.flags.xcamp;G.flags.xshow=(G.flags.xshow||0)+1;o.ask=0;
+    if(first){G.flags.xcamp=1;G.dust=(G.dust||0)+130;}save();AU.sfx("level");render();
+    toast(first?"ครูแดงได้รับการ์ดค่ายแล้ว! ได้เศษดาว ✦ 130 · ลุ้นผล 5 ม.ค. นะ":"ครูแดงได้รับการ์ดใหม่แล้ว ใช้การ์ดนี้ลุ้นรางวัลนะ");
+    return;}
+  render();AU.sfx("miss");
+  toast(res.st===429?"เพิ่งส่งไปไม่นาน ส่งการ์ดใหม่ได้อีกครั้งในอีกไม่กี่ชั่วโมงนะ":res.st===0?"ส่งไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง":"ครูแดงยังรับการ์ดไม่ได้ตอนนี้ ลองใหม่ทีหลังนะ");}
 let ccBusy=0,ccLastKey="",ccURL="";
 function campCardMount(){const im=document.getElementById("ccardimg");if(!im||typeof G==="undefined"||!G)return;const o=ccOpt(),key=JSON.stringify(o)+"|"+(G.week||0);
   if(key===ccLastKey&&ccURL){if(im.getAttribute("src")!==ccURL){im.src=ccURL;im.parentNode.classList.add("ok");}return;}
@@ -13483,7 +13511,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.468";
+const VERSION="1.91.469";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -16644,6 +16672,7 @@ const ACT={
   merchbuyq:d=>{if(merchBuyQ(G,d.v))toast("สั่งผลิตแล้ว ของมาถึงสัปดาห์หน้า");render();},
   merchbuy:d=>{if(merchBuy(G,d.v))toast("สั่งผลิตแล้ว ของมาถึงสัปดาห์หน้า");render();},
   showcaseSave:()=>{campCardSave();},
+  xshowAsk:()=>{ccOpt().ask=1;render();},xshowNo:()=>{ccOpt().ask=0;render();},xshowGo:()=>{xshowSend();},
   obseen:()=>{G.flags=G.flags||{};G.flags.obSeen=1;save();render();},
   ccmood:d=>{ccOpt().mood=d.v;render();},cctheme:d=>{ccOpt().theme=d.v;render();},cclineup:d=>{ccOpt().lineup=d.v==="1"?1:0;render();},
   decorslot:d=>{UI.decorSlot=d.v;AU.sfx&&AU.sfx("ui");render();},
@@ -25432,6 +25461,15 @@ function xbPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&(CARDS[k
   return `<h2>🏆 ค่ายสวยประจำคริสต์มาส 2026</h2><p class="meta">การ์ดค่ายของคุณได้กรอบทองกับฉายาแล้ว · เลือกการ์ดคริสต์มาส 1 ใบที่ยังไม่มี</p>
    ${P.length?`<div class="gbmulti xsrp">${P.map(k=>{const C=CARDS[k],a=CARD_ART[k];return `<button class="gbm" data-act="xbget" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c};opacity:1;animation:none"><span class="gbmi" style="background-image:url(${a&&a.f?ASSET+a.f+(/\./.test(a.f)?"":".webp"):ASSET+xmasArt(C.c)+".webp"})"></span><b>${C.r}</b><small>${esc(C.t)}</small></button>`;}).join("")}</div>`
    :`<p>มีการ์ด SR และ SSR คริสต์มาสครบทุกใบแล้ว รับเศษดาว ✦ 300 แทน</p><div class="center endbtns"><button class="btn gold" data-act="xbget" data-v="dust">รับเศษดาว</button></div>`}`;}
+/* v1.91.469 (Man, 15 Dec): players who sent their camp card from the game (privately) are in the same 5 Jan draw.
+   Their prize arrives in the game: discord/xwin.json holds only SHA-256 hashes of the winning camps' ids (the repo is public). */
+let xwinDone="";
+async function xwinCheck(){if(typeof G==="undefined"||!G||!G.flags||!G.flags.xshow||G.flags.xbest||!G.hofId||xwinDone===G.hofId)return;if(Date.now()<Date.UTC(2027,0,4,17))return;xwinDone=G.hofId;
+  try{const r=await fetch("discord/xwin.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+    const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mtm-xwin|"+G.hofId));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    if(!Array.isArray(j.h)||!j.h.includes(h)||G.flags.xbest)return;
+    G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 ยินดีด้วย! ครูแดงสุ่มได้ค่ายของคุณเป็นค่ายสวยประจำคริสต์มาส 2026");}catch(e){}}
+setInterval(()=>{if(typeof UI!=="undefined"&&!UI.scene&&!UI.fight&&!UI.modal)xwinCheck();},20000);
 Object.assign(ACT,{
  xbpick:()=>{if(G&&G.flags&&G.flags.xbpick){UI.modal={type:"xbpick"};render();}},
  xbget:d=>{if(!G.flags||!G.flags.xbpick)return;if(d.v==="dust"){G.flags.xbpick--;G.dust=(G.dust||0)+300;save();UI.modal=null;render();toast("เศษดาว ✦ +300");return;}
@@ -26872,7 +26910,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const FEAT2={ecor:"decor_open",ecorbuyok:"decor_buy",campact:"camp_action",hosp:"hospital_visit",scout:"scout_tape",buyfac:"facility_buy",hirestaff:"staff_hire",firestaff:"staff_fire",
     loanyes:"loan_take",repayloan:"loan_repay",merchbuy:"merch_buy",outfit:"outfit",trait:"trait",trup:"trait_up",learn:"skill_learn",coachall:"coach_all",autotr:"auto_train",preset:"train_preset",
     intensity:"train_intensity",staffcourse:"staff_course",newseason:"new_season",ghtalk:"ghost_talk",ghgift:"ghost_gift",ghhelp:"ghost_help",ghcheer:"ghost_cheer",petren:"pet_rename",
-    showcase:"showcase",contestone:"camp_contest",album:"album",trophy:"trophy",souvpick:"souvenir",equip:"equip_card",rambook:"rambook",gacha:"gacha_open"};
+    showcase:"showcase",xshowAsk:"xshow_ask",xshowGo:"xshow_send",contestone:"camp_contest",album:"album",trophy:"trophy",souvpick:"souvenir",equip:"equip_card",rambook:"rambook",gacha:"gacha_open"};
   setTimeout(()=>{for(const k in FEAT2)wrapAct(k,d=>track("feature",{name:FEAT2[k],id:d&&(d.id||d.v)||null}));},60);
   /* 9. performance: device capacity once a session, and the page's frame rate on the camp screen once a minute (first 5 minutes) */
   setTimeout(()=>{try{const nc=navigator.connection||{};track("device_info",{mem_gb:navigator.deviceMemory||null,cpus:navigator.hardwareConcurrency||null,net:nc.effectiveType||null,save_data:!!nc.saveData,dpr:window.devicePixelRatio||1,
@@ -27152,7 +27190,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="f8e020777d";
+var B="ba19d2a4e2";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

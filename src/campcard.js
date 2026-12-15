@@ -26,7 +26,35 @@ function campCardHTML(){const o=ccOpt();
     <div class="ccrow">${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!!o.lineup,o.lineup?"เรียงแถวชูมือ":"ซ้อมตามปกติ")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 บันทึกสติกเกอร์ PNG</button>
-   <p class="meta center ccnote">พื้นหลังใส แปะสตอรี่ได้เลย · กดค้างที่รูปก็บันทึกได้</p>`;}
+   <p class="meta center ccnote">พื้นหลังใส แปะสตอรี่ได้เลย · กดค้างที่รูปก็บันทึกได้</p>${xshowHTML()}`;}
+/* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
+   the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
+   First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
+const XSHOW_FROM=Date.UTC(2026,11,4,5),XSHOW_END=Date.UTC(2027,0,4,17);
+const xshowOn=()=>{const t=Date.now();return t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
+let xshowBusy=0;
+function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F=G.flags||{},o=ccOpt();
+  if(o.ask){const t1="ส่งการ์ดนี้ให้ครูแดง?",t2="การ์ดจะไปถึงทีมงานคนเดียว ไม่โพสต์ในห้องสาธารณะ ไม่มีใครเห็นชื่อค่ายของคุณ",
+      t3=F.xcamp?"เซฟนี้รับ ✦130 ไปแล้ว":"ส่งครั้งแรกได้เศษดาว ✦130 ทันที",t4="ทุกคนที่ส่งได้ลุ้น 3 รางวัลค่ายสวยประจำคริสต์มาส ผลออก 5 ม.ค. รับรางวัลในเกมเลย",
+      no="ยังก่อน",go=xshowBusy?"กำลังส่ง…":"📮 ส่งเลย";
+    return `<div class="ccsend-ask"><b>${t1}</b><p>${t2}</p><p>${t3} · ${t4}</p><div class="ccsend-row"><button class="btn ghost" data-act="xshowNo">${no}</button><button class="btn gold" data-act="xshowGo"${xshowBusy?" disabled":""}>${go}</button></div></div>`;}
+  return `<button class="btn gold ccsend" data-act="xshowAsk">📮 ${F.xshow?"ส่งการ์ดใหม่ให้ครูแดง":"ส่งเข้ากิจกรรมอวดค่าย"}</button>
+   <p class="meta center ccnote">${F.xshow?"ส่งแล้ว ✓ ลุ้นผล 5 ม.ค. · ส่งใหม่ได้ การ์ดล่าสุดเป็นตัวที่ใช้":"ส่งถึงครูแดงแบบส่วนตัว ไม่ต้องมี Discord · ลุ้นค่ายสวยประจำคริสต์มาส"}</p>`;}
+async function xshowJPEG(){if(!ccURL)return "";const im=new Image();im.src=ccURL;await im.decode();
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");x.fillStyle="#1b1631";x.fillRect(0,0,1080,1350);x.drawImage(im,0,0,1080,1350);
+  for(const q of [.86,.76,.64]){const u=c.toDataURL("image/jpeg",q);if(u.length<1300000)return u;}return "";}
+async function xshowSend(){if(xshowBusy||!G)return;xshowBusy=1;render();
+  let res=null;try{const img=await xshowJPEG();if(!img){xshowBusy=0;render();toast("รอให้การ์ดวาดเสร็จก่อนนะ แล้วกดส่งอีกครั้ง");return;}
+    const name=(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
+    const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION,lang:(window.LANG||"th")})});
+    res={st:r.status,j:await r.json().catch(()=>({}))};}catch(e){res={st:0,j:{}};}
+  xshowBusy=0;const o=ccOpt();
+  if(res.st===200&&res.j.ok){G.flags=G.flags||{};const first=!G.flags.xcamp;G.flags.xshow=(G.flags.xshow||0)+1;o.ask=0;
+    if(first){G.flags.xcamp=1;G.dust=(G.dust||0)+130;}save();AU.sfx("level");render();
+    toast(first?"ครูแดงได้รับการ์ดค่ายแล้ว! ได้เศษดาว ✦ 130 · ลุ้นผล 5 ม.ค. นะ":"ครูแดงได้รับการ์ดใหม่แล้ว ใช้การ์ดนี้ลุ้นรางวัลนะ");
+    return;}
+  render();AU.sfx("miss");
+  toast(res.st===429?"เพิ่งส่งไปไม่นาน ส่งการ์ดใหม่ได้อีกครั้งในอีกไม่กี่ชั่วโมงนะ":res.st===0?"ส่งไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง":"ครูแดงยังรับการ์ดไม่ได้ตอนนี้ ลองใหม่ทีหลังนะ");}
 let ccBusy=0,ccLastKey="",ccURL="";
 function campCardMount(){const im=document.getElementById("ccardimg");if(!im||typeof G==="undefined"||!G)return;const o=ccOpt(),key=JSON.stringify(o)+"|"+(G.week||0);
   if(key===ccLastKey&&ccURL){if(im.getAttribute("src")!==ccURL){im.src=ccURL;im.parentNode.classList.add("ok");}return;}

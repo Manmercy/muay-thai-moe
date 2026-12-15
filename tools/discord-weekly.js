@@ -242,26 +242,41 @@ async function xopen(){const g=await guild(),ch=await xRoom(g.id),me=await api('
     description:'ครูแดงอยากเห็นค่ายของทุกคนในชุดคริสต์มาส 🎄\n\n**วิธีร่วมสนุก**\n• แต่งค่ายด้วยของคริสต์มาส (หน้าค่าย › แต่งค่าย)\n• กดแชร์ "การ์ดอวดค่าย" หรือแคปหน้าค่าย แล้วโพสต์รูปในห้องนี้\n• แชร์ลงโซเชียลด้วยก็ได้ ติด #MuayThaiMoeXmas แล้วแปะลิงก์ไว้ในห้องนี้\n\n**รางวัล**\n• ทุกคนที่ส่งรูป: ได้โรล 🎄 อวดค่ายคริสต์มาส + โค้ดเศษดาว ✦ 130 ทาง DM (ครูเช็กห้องทุก 2 ชั่วโมง ส่งแล้วจะมี ✅ ที่รูป)\n• 5 ม.ค. ครูสุ่ม 3 คน: กรอบทอง + ฉายา "ค่ายสวยประจำคริสต์มาส 2026" บนการ์ดค่าย และเลือกการ์ดคริสต์มาสได้ 1 ใบ\n\nคนละ 1 สิทธิ์ ส่งใหม่ได้ ครูนับคนไม่ใช่นับรูป · เปิดรับ DM จากสมาชิกเซิร์ฟเวอร์ไว้ด้วยนะ ครูจะได้ส่งโค้ดให้ได้'}]});
     await api('PUT','/channels/'+ch.id+'/pins/'+m.id);console.log('rules posted');}
   await botAvatar('avatar_coach_xmas.png');try{await xannounce();}catch(e){console.log('announce failed: '+e.message.slice(0,120));}}
+/* v1.91.469 (Man, 15 Dec): camp cards sent from the game land in the staff-only room 🔒・อวดค่ายจากในเกม (posted by the game server as this bot).
+   Those camps join the same draw. Their prize is delivered in the game: only SHA-256 hashes of winning camp ids go to discord/xwin.json (public repo),
+   and they are never named in the public announcement (they chose to send privately). */
+const XW_F=path.join(ROOT,'discord','xwin.json');
+async function xGameEntries(gid,meId){const chs=await api('GET','/guilds/'+gid+'/channels');const ch=(chs||[]).find(c=>c.type===0&&c.name.includes('อวดค่ายจากในเกม'));
+  if(!ch){console.log('no in-game camp-card room yet');return new Map();}
+  const msgs=await history(ch.id,XC_FROM,6000),E=new Map();
+  for(const m of msgs){if(m.author.id!==meId)continue;for(const e of (m.embeds||[])){const f=(e.footer&&e.footer.text)||'';const k=/ค่าย ([a-z0-9]{20})/.exec(f);if(k&&!E.has(k[1]))E.set(k[1],1);}}
+  console.log('in-game entries: '+E.size);return E;}
 async function xjudge(){const g=await guild(),ch=await xRoom(g.id),me=await api('GET','/users/@me');
   const msgs=await history(ch.id,XC_FROM,6000);if(msgs.some(m=>m.author.id===me.id&&(m.content||'').startsWith(XC_DONE))){console.log('already judged');return;}
   const pic=m=>(m.attachments||[]).some(a=>/^image\//.test(a.content_type||'')||/\.(png|jpe?g|gif|webp)$/i.test(a.filename||''))||/https?:\/\/\S+/.test(m.content||'');
   const gd=await api('GET','/guilds/'+g.id),staff=new Set([gd&&gd.owner_id,me.id,...(CFG.xmasExclude||[])]);const people=new Map();
   for(const m of msgs)if(!m.author.bot&&!staff.has(m.author.id)&&pic(m)&&!people.has(m.author.id))people.set(m.author.id,m.author);
-  if(!people.size){await api('POST','/channels/'+ch.id+'/messages',{content:XC_DONE+'\nปีนี้ยังไม่มีใครส่งรูปเลย ครูขอบคุณทุกคนที่มาเล่นอีเวนต์นะ 🎄'});await botAvatar('avatar_coach.png');return;}
-  const ids=[...people.keys()];for(let i=ids.length-1;i>0;i--){const j=crypto.randomInt(i+1);[ids[i],ids[j]]=[ids[j],ids[i]];}
+  const games=await xGameEntries(g.id,me.id);
+  if(!people.size&&!games.size){await api('POST','/channels/'+ch.id+'/messages',{content:XC_DONE+'\nปีนี้ยังไม่มีใครส่งรูปเลย ครูขอบคุณทุกคนที่มาเล่นอีเวนต์นะ 🎄'});await botAvatar('avatar_coach.png');return;}
+  const pool=[...[...people.keys()].map(id=>({d:id})),...[...games.keys()].map(c=>({c}))];for(let i=pool.length-1;i>0;i--){const j=crypto.randomInt(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const ids=[...people.keys()];
   const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=()=>'XBEST'+Array.from({length:6},()=>AB[crypto.randomInt(AB.length)]).join(''),cP=xcampCode();
   const thanks=`🎄 ขอบคุณที่มาอวดค่ายคริสต์มาสนะ! โค้ดร่วมกิจกรรม: **${cP}** (เศษดาว ✦ 130)\nใส่โค้ดในเกม: ตั้งค่า › ใส่โค้ด`;
-  /* winners are drawn among people the bot can reach: a code that can't be delivered is never made (the run log is public, so codes are never printed) */
-  const W=[],noDM=[],done=new Set();let sent=0;
-  for(const id of ids){if(W.length>=3)break;const c=code();
+  /* Discord winners are drawn among people the bot can reach: a code that can't be delivered is never made (the run log is public, so codes are never printed) */
+  const W=[],GW=[],noDM=[],done=new Set();let sent=0;
+  for(const e of pool){if(W.length+GW.length>=3)break;
+    if(e.c){GW.push(e.c);continue;}
+    const id=e.d,c=code();
     const ok=await dm(id,`🏆 ยินดีด้วย! ครูแดงสุ่มได้ค่ายของคุณเป็น **ค่ายสวยประจำคริสต์มาส 2026**\nโค้ดรางวัลของคุณ: **${c}** (ใช้ได้กับเซฟเดียว อย่าส่งต่อนะ) · ได้กรอบทอง + ฉายาบนการ์ดค่าย และเลือกการ์ดคริสต์มาสได้ 1 ใบ\n(ถ้าโค้ดยังใช้ไม่ได้ รอสัก 5 นาทีแล้วลองใหม่)\n\n`+thanks);
     done.add(id);if(ok){W.push({id,code:c});sent++;}else noDM.push(id);await sleep(400);}
   const X=(()=>{try{return JSON.parse(fs.readFileSync(XB_F,'utf8'));}catch(e){return {h:[]};}})();X.h=[...(X.h||[]),...W.map(w=>crypto.createHash('sha256').update('mtm-xbest|'+w.code).digest('hex'))];
   X.updated=new Date().toISOString().slice(0,10);fs.writeFileSync(XB_F,JSON.stringify(X,null,1)+'\n');console.log('xbest.json: '+X.h.length+' hashes');
+  const XW=(()=>{try{return JSON.parse(fs.readFileSync(XW_F,'utf8'));}catch(e){return {h:[]};}})();XW.h=[...new Set([...(XW.h||[]),...GW.map(c=>crypto.createHash('sha256').update('mtm-xwin|'+c).digest('hex'))])];
+  XW.updated=new Date().toISOString().slice(0,10);fs.writeFileSync(XW_F,JSON.stringify(XW,null,1)+'\n');console.log('xwin.json: '+XW.h.length+' hashes');
   const XD=new Set(xsLoad().done);for(const id of ids){if(done.has(id)||XD.has(xh(id)))continue;if(await dm(id,thanks))sent++;else noDM.push(id);await sleep(400);}
-  const wl=W.map((w,i)=>`${i+1}. <@${w.id}>`).join('\n');
-  await api('POST','/channels/'+ch.id+'/messages',{content:`${XC_DONE}\nครูแดงสุ่มแล้ว! ค่ายสวยประจำคริสต์มาส 2026 ได้แก่\n${wl}\n\nขอบคุณทุกคนที่ส่งรูปมา ${people.size} คน ครูส่งโค้ดให้ทาง DM แล้ว`+(noDM.length?`\n\nครูส่ง DM ไม่ถึง: ${noDM.map(id=>'<@'+id+'>').join(' ')} เปิดรับข้อความจากสมาชิกเซิร์ฟเวอร์แล้วทักแอดมินได้เลยนะ`:''),allowed_mentions:{users:[...W.map(w=>w.id),...noDM].slice(0,100)}});
-  console.log('xjudge: '+people.size+' posters, '+W.length+' winners, DMs '+sent+', failed '+noDM.length);
+  const wl=W.map((w,i)=>`${i+1}. <@${w.id}>`).join('\n'),gl=GW.length?`\n${W.length?'และอีก ':''}${GW.length} ค่ายที่ส่งการ์ดจากในเกมแบบส่วนตัว (เปิดเกมแล้วรับรางวัลได้เลย ครูไม่บอกชื่อนะ 🤫)`:'';
+  await api('POST','/channels/'+ch.id+'/messages',{content:`${XC_DONE}\nครูแดงสุ่มแล้ว! ค่ายสวยประจำคริสต์มาส 2026 ได้แก่\n${wl}${gl}\n\nขอบคุณทุกคนที่ส่งรูปมา ${people.size+games.size} ค่าย`+(W.length?' ครูส่งโค้ดให้ทาง DM แล้ว':'')+(noDM.length?`\n\nครูส่ง DM ไม่ถึง: ${noDM.map(id=>'<@'+id+'>').join(' ')} เปิดรับข้อความจากสมาชิกเซิร์ฟเวอร์แล้วทักแอดมินได้เลยนะ`:''),allowed_mentions:{users:[...W.map(w=>w.id),...noDM].slice(0,100)}});
+  console.log('xjudge: '+people.size+' posters, '+games.size+' in-game, '+W.length+' Discord winners, '+GW.length+' in-game winners, DMs '+sent+', failed '+noDM.length);
   await botAvatar('avatar_coach.png');}
 /* ---- v1.91.358 (Man 8 Dec): "🛠 เบื้องหลัง & เทคนิค" — a category for behind-the-scenes posts and game-dev talk.
    node tools/discord-weekly.js devroom  → makes whatever is missing (category, 3 rooms) and pins an intro in each. Safe to run again.

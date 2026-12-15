@@ -8484,7 +8484,35 @@ function campCardHTML(){const o=ccOpt();
     <div class="ccrow">${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!!o.lineup,o.lineup?"Line up & cheer":"Training as usual")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 Save sticker PNG</button>
-   <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>`;}
+   <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>${xshowHTML()}`;}
+/* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
+   the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
+   First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
+const XSHOW_FROM=Date.UTC(2026,11,4,5),XSHOW_END=Date.UTC(2027,0,4,17);
+const xshowOn=()=>{const t=Date.now();return t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
+let xshowBusy=0;
+function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F=G.flags||{},o=ccOpt();
+  if(o.ask){const t1="Send this card to Coach Daeng?",t2="Only the team sees it. It isn't posted in any public room and nobody sees your camp's name",
+      t3=F.xcamp?"This save already got its ✦130":"First send gives star dust ✦130 right away",t4="Everyone who sends one is in the draw for 3 Best-Decorated Camp of Christmas prizes · results on 5 Jan, prize delivered in the game",
+      no="Not yet",go=xshowBusy?"Sending…":"📮 Send it";
+    return `<div class="ccsend-ask"><b>${t1}</b><p>${t2}</p><p>${t3} · ${t4}</p><div class="ccsend-row"><button class="btn ghost" data-act="xshowNo">${no}</button><button class="btn gold" data-act="xshowGo"${xshowBusy?" disabled":""}>${go}</button></div></div>`;}
+  return `<button class="btn gold ccsend" data-act="xshowAsk">📮 ${F.xshow?"Send Coach Daeng a new card":"Enter the camp showcase"}</button>
+   <p class="meta center ccnote">${F.xshow?"Sent ✓ Results on 5 Jan · You can send a new one; your latest card counts":"Goes privately to Coach Daeng · no Discord needed · a chance at Best-Decorated Camp"}</p>`;}
+async function xshowJPEG(){if(!ccURL)return "";const im=new Image();im.src=ccURL;await im.decode();
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");x.fillStyle="#1b1631";x.fillRect(0,0,1080,1350);x.drawImage(im,0,0,1080,1350);
+  for(const q of [.86,.76,.64]){const u=c.toDataURL("image/jpeg",q);if(u.length<1300000)return u;}return "";}
+async function xshowSend(){if(xshowBusy||!G)return;xshowBusy=1;render();
+  let res=null;try{const img=await xshowJPEG();if(!img){xshowBusy=0;render();toast("Wait for the card to finish drawing, then tap send again");return;}
+    const name=(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
+    const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION,lang:(window.LANG||"th")})});
+    res={st:r.status,j:await r.json().catch(()=>({}))};}catch(e){res={st:0,j:{}};}
+  xshowBusy=0;const o=ccOpt();
+  if(res.st===200&&res.j.ok){G.flags=G.flags||{};const first=!G.flags.xcamp;G.flags.xshow=(G.flags.xshow||0)+1;o.ask=0;
+    if(first){G.flags.xcamp=1;G.dust=(G.dust||0)+130;}save();AU.sfx("level");render();
+    toast(first?"Coach Daeng got your camp card! Star dust ✦ 130 · Results on 5 Jan":"Coach Daeng got your new card. This one is your entry now");
+    return;}
+  render();AU.sfx("miss");
+  toast(res.st===429?"You sent one not long ago. You can send a new card again in a few hours":res.st===0?"Couldn't send. Check your internet and try again":"Coach Daeng can't take cards right now. Try again later");}
 let ccBusy=0,ccLastKey="",ccURL="";
 function campCardMount(){const im=document.getElementById("ccardimg");if(!im||typeof G==="undefined"||!G)return;const o=ccOpt(),key=JSON.stringify(o)+"|"+(G.week||0);
   if(key===ccLastKey&&ccURL){if(im.getAttribute("src")!==ccURL){im.src=ccURL;im.parentNode.classList.add("ok");}return;}
@@ -8866,7 +8894,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.467";
+const VERSION="1.91.469";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12027,6 +12055,7 @@ const ACT={
   merchbuyq:d=>{if(merchBuyQ(G,d.v))toast("Ordered — it arrives next week");render();},
   merchbuy:d=>{if(merchBuy(G,d.v))toast("Ordered — it arrives next week");render();},
   showcaseSave:()=>{campCardSave();},
+  xshowAsk:()=>{ccOpt().ask=1;render();},xshowNo:()=>{ccOpt().ask=0;render();},xshowGo:()=>{xshowSend();},
   obseen:()=>{G.flags=G.flags||{};G.flags.obSeen=1;save();render();},
   ccmood:d=>{ccOpt().mood=d.v;render();},cctheme:d=>{ccOpt().theme=d.v;render();},cclineup:d=>{ccOpt().lineup=d.v==="1"?1:0;render();},
   decorslot:d=>{UI.decorSlot=d.v;AU.sfx&&AU.sfx("ui");render();},
@@ -20816,6 +20845,15 @@ function xbPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&(CARDS[k
   return `<h2>🏆 Best Christmas Camp 2026</h2><p class="meta">Your camp card now has a gold frame and the title · pick 1 Christmas card you don't have yet</p>
    ${P.length?`<div class="gbmulti xsrp">${P.map(k=>{const C=CARDS[k],a=CARD_ART[k];return `<button class="gbm" data-act="xbget" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c};opacity:1;animation:none"><span class="gbmi" style="background-image:url(${a&&a.f?ASSET+a.f+(/\./.test(a.f)?"":".webp"):ASSET+xmasArt(C.c)+".webp"})"></span><b>${C.r}</b><small>${esc(C.t)}</small></button>`;}).join("")}</div>`
    :`<p>You already own every Christmas SR and SSR card — take Stardust ✦ 300 instead</p><div class="center endbtns"><button class="btn gold" data-act="xbget" data-v="dust">Take Stardust</button></div>`}`;}
+/* v1.91.469 (Man, 15 Dec): players who sent their camp card from the game (privately) are in the same 5 Jan draw.
+   Their prize arrives in the game: discord/xwin.json holds only SHA-256 hashes of the winning camps' ids (the repo is public). */
+let xwinDone="";
+async function xwinCheck(){if(typeof G==="undefined"||!G||!G.flags||!G.flags.xshow||G.flags.xbest||!G.hofId||xwinDone===G.hofId)return;if(Date.now()<Date.UTC(2027,0,4,17))return;xwinDone=G.hofId;
+  try{const r=await fetch("discord/xwin.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+    const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mtm-xwin|"+G.hofId));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    if(!Array.isArray(j.h)||!j.h.includes(h)||G.flags.xbest)return;
+    G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 Congratulations! Coach Daeng drew your camp as Best-Decorated Camp of Christmas 2026");}catch(e){}}
+setInterval(()=>{if(typeof UI!=="undefined"&&!UI.scene&&!UI.fight&&!UI.modal)xwinCheck();},20000);
 Object.assign(ACT,{
  xbpick:()=>{if(G&&G.flags&&G.flags.xbpick){UI.modal={type:"xbpick"};render();}},
  xbget:d=>{if(!G.flags||!G.flags.xbpick)return;if(d.v==="dust"){G.flags.xbpick--;G.dust=(G.dust||0)+300;save();UI.modal=null;render();toast("Stardust ✦ +300");return;}
@@ -22256,7 +22294,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const FEAT2={ecor:"decor_open",ecorbuyok:"decor_buy",campact:"camp_action",hosp:"hospital_visit",scout:"scout_tape",buyfac:"facility_buy",hirestaff:"staff_hire",firestaff:"staff_fire",
     loanyes:"loan_take",repayloan:"loan_repay",merchbuy:"merch_buy",outfit:"outfit",trait:"trait",trup:"trait_up",learn:"skill_learn",coachall:"coach_all",autotr:"auto_train",preset:"train_preset",
     intensity:"train_intensity",staffcourse:"staff_course",newseason:"new_season",ghtalk:"ghost_talk",ghgift:"ghost_gift",ghhelp:"ghost_help",ghcheer:"ghost_cheer",petren:"pet_rename",
-    showcase:"showcase",contestone:"camp_contest",album:"album",trophy:"trophy",souvpick:"souvenir",equip:"equip_card",rambook:"rambook",gacha:"gacha_open"};
+    showcase:"showcase",xshowAsk:"xshow_ask",xshowGo:"xshow_send",contestone:"camp_contest",album:"album",trophy:"trophy",souvpick:"souvenir",equip:"equip_card",rambook:"rambook",gacha:"gacha_open"};
   setTimeout(()=>{for(const k in FEAT2)wrapAct(k,d=>track("feature",{name:FEAT2[k],id:d&&(d.id||d.v)||null}));},60);
   /* 9. performance: device capacity once a session, and the page's frame rate on the camp screen once a minute (first 5 minutes) */
   setTimeout(()=>{try{const nc=navigator.connection||{};track("device_info",{mem_gb:navigator.deviceMemory||null,cpus:navigator.hardwareConcurrency||null,net:nc.effectiveType||null,save_data:!!nc.saveData,dpr:window.devicePixelRatio||1,

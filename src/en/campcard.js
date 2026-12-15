@@ -26,7 +26,35 @@ function campCardHTML(){const o=ccOpt();
     <div class="ccrow">${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!!o.lineup,o.lineup?"Line up & cheer":"Training as usual")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 Save sticker PNG</button>
-   <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>`;}
+   <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>${xshowHTML()}`;}
+/* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
+   the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
+   First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
+const XSHOW_FROM=Date.UTC(2026,11,4,5),XSHOW_END=Date.UTC(2027,0,4,17);
+const xshowOn=()=>{const t=Date.now();return t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
+let xshowBusy=0;
+function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F=G.flags||{},o=ccOpt();
+  if(o.ask){const t1="Send this card to Coach Daeng?",t2="Only the team sees it. It isn't posted in any public room and nobody sees your camp's name",
+      t3=F.xcamp?"This save already got its ✦130":"First send gives star dust ✦130 right away",t4="Everyone who sends one is in the draw for 3 Best-Decorated Camp of Christmas prizes · results on 5 Jan, prize delivered in the game",
+      no="Not yet",go=xshowBusy?"Sending…":"📮 Send it";
+    return `<div class="ccsend-ask"><b>${t1}</b><p>${t2}</p><p>${t3} · ${t4}</p><div class="ccsend-row"><button class="btn ghost" data-act="xshowNo">${no}</button><button class="btn gold" data-act="xshowGo"${xshowBusy?" disabled":""}>${go}</button></div></div>`;}
+  return `<button class="btn gold ccsend" data-act="xshowAsk">📮 ${F.xshow?"Send Coach Daeng a new card":"Enter the camp showcase"}</button>
+   <p class="meta center ccnote">${F.xshow?"Sent ✓ Results on 5 Jan · You can send a new one; your latest card counts":"Goes privately to Coach Daeng · no Discord needed · a chance at Best-Decorated Camp"}</p>`;}
+async function xshowJPEG(){if(!ccURL)return "";const im=new Image();im.src=ccURL;await im.decode();
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");x.fillStyle="#1b1631";x.fillRect(0,0,1080,1350);x.drawImage(im,0,0,1080,1350);
+  for(const q of [.86,.76,.64]){const u=c.toDataURL("image/jpeg",q);if(u.length<1300000)return u;}return "";}
+async function xshowSend(){if(xshowBusy||!G)return;xshowBusy=1;render();
+  let res=null;try{const img=await xshowJPEG();if(!img){xshowBusy=0;render();toast("Wait for the card to finish drawing, then tap send again");return;}
+    const name=(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
+    const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION,lang:(window.LANG||"th")})});
+    res={st:r.status,j:await r.json().catch(()=>({}))};}catch(e){res={st:0,j:{}};}
+  xshowBusy=0;const o=ccOpt();
+  if(res.st===200&&res.j.ok){G.flags=G.flags||{};const first=!G.flags.xcamp;G.flags.xshow=(G.flags.xshow||0)+1;o.ask=0;
+    if(first){G.flags.xcamp=1;G.dust=(G.dust||0)+130;}save();AU.sfx("level");render();
+    toast(first?"Coach Daeng got your camp card! Star dust ✦ 130 · Results on 5 Jan":"Coach Daeng got your new card. This one is your entry now");
+    return;}
+  render();AU.sfx("miss");
+  toast(res.st===429?"You sent one not long ago. You can send a new card again in a few hours":res.st===0?"Couldn't send. Check your internet and try again":"Coach Daeng can't take cards right now. Try again later");}
 let ccBusy=0,ccLastKey="",ccURL="";
 function campCardMount(){const im=document.getElementById("ccardimg");if(!im||typeof G==="undefined"||!G)return;const o=ccOpt(),key=JSON.stringify(o)+"|"+(G.week||0);
   if(key===ccLastKey&&ccURL){if(im.getAttribute("src")!==ccURL){im.src=ccURL;im.parentNode.classList.add("ok");}return;}
