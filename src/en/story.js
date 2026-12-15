@@ -980,7 +980,7 @@ const LOVE_NO={kati:"…Mm, I understand. Thank you for answering honestly. Tomo
 /* v1.91.475 (Man): the friendship route's big moment — at closeness 75 + trust 40 she asks for a promise to walk the road together, instead of confessing.
    Both answers keep the promise; it lights 🤝 on her ladder, trust +5, morale +10. */
 const PACT_EVENTS={
- kati:[{n:"nar",t:"10 p.m. One light left in the gym, as every night. Kati sits down beside you on the edge of the ring, her hand wraps half done."},
+ kati:[{n:"nar",t:"On the camp roof at 10 p.m., with the lights of Chiang Mai and Doi Suthep in view, Kati hugs her knees and sits down beside you."},
   {n:"kati",f:"sad",t:"Manager, I train every night because I'm scared that if I stop, everything will disappear again. The camp, the people… like that night."},
   {n:"kati",f:"happy",t:"But you came back. That summer you dumped me in the ditch and went back to Bangkok… This time you came back and didn't leave."},
   {n:"kati",f:"flustered",t:"Can I ask for one promise? I'll give everything in every fight. And you stay here with us. We get there together."}],
