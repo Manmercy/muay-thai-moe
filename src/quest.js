@@ -1223,10 +1223,10 @@ const RUN={st:null,
     for(const L of S.lanes){if(L.done)continue;
       if(L.ghost){const p=L.ghost.p,i=el*10;L.x=i>=p.length-1?D:p[Math.floor(i)]+(p[Math.min(p.length-1,Math.floor(i)+1)]-p[Math.floor(i)])*(i%1);if(L.x>=D){L.done=true;L.t=L.ghost.t;}continue;}
       if(L.wait>0){L.wait-=dt;continue;}
-      let e;if(L.me){e=S.react&&now>=S.stumble?S.rate/7.5:0;
+      const RF=(S.race&&S.race.rateFull)||7.5;let e;if(L.me){e=S.react&&now>=S.stumble?S.rate/RF:0;
         /* v1.91.206 (Man: what if the 400 had no stamina at all?) — kept the tank but made pacing a rhythm: before the 120 m sign, tapping
            once per drum beat (152 bpm → ~2.5 taps a second, a shrinking ring shows the beat for muted phones) runs exactly your cruise pace; faster burns the tank, slower loses ground */
-        if(e&&D>=400&&!S.relay&&L.x<D-120)e=Math.pow(runCruise(L,D),1/.85)*Math.min(1,S.rate/7.5);}
+        if(e&&D>=400&&!S.relay&&L.x<D-120)e=Math.pow(runCruise(L,D),1/.85)*Math.min(1,S.rate/RF);}
       else{if(el<L.react)continue;const lx=L.legs?L.legX:L.x,ld=L.legs?100:D;e=ld>=400&&lx<ld-120?(L.cq??=Math.min(1,runCruise(L,ld)+(L.cruise-.87))):L.eff*(1+.03*Math.sin(el*2.3+L.react*9));
         if(ld<400&&L.style){const fr=lx/ld;if(L.style==="fast")e=fr<.6?1:.9;else if(L.style==="kick"){if(fr<.65)e=.92;else{e=1;if(!L.kicked){L.kicked=1;L.vmax*=1.045;}}}}}
       const x0=L.x;runStep(L,e,dt);if(L.legs){L.legX+=L.x-x0;
@@ -1358,8 +1358,8 @@ function sportsDayYear(done){if(G&&G.casual){done();return;} /* v1.91.373 not in
    the teachers and the office get a little quicker every year, Golden Tiger is as quick as its fighters are */
 function spSquad(k){const y=G.season||1,T=RACE_TEAMS[k];
   if(k==="me"){const R=roster(G).filter(f=>!f.injury).sort((a,b)=>runVmax(b)-runVmax(a));let i=0;while(R.length<4)R.push(runNpc("sp_stu"+i,["น้องต้นกล้า นักเรียนค่าย","น้องข้าวปั้น นักเรียนค่าย","น้องมิ้น นักเรียนค่าย","น้องบอล นักเรียนค่าย"][i++],10,10,0));return R;}
-  if(k==="tiger"){const R=SPORTS.rivals().slice(0,4);if(G.dare&&G.dare.done)R.unshift(runDareRival(false));R.splice(4);let i=0;while(R.length<4)R.push(runNpc("sp_y"+i,["เสือเล็ก พยัคฆ์ทอง","เสือน้อย พยัคฆ์ทอง","เสือโคร่ง พยัคฆ์ทอง","เสือเหลือง พยัคฆ์ทอง"][i++],Math.min(19,13+y*.8),Math.min(19,13+y*.7),T.hue));return R;}
-  const base=k==="teach"?[10.5,12]:[9,11],gr=k==="teach"?[.7,.5]:[.6,.5],cap=k==="teach"?17:15,P=SP_SQUADS[k],r=mulberry32((G.seed||1)+y*31+(k==="teach"?7:13));
+  if(k==="tiger"){const R=SPORTS.rivals().slice(0,4);if(G.dare&&G.dare.done)R.unshift(runDareRival(false));R.splice(4);let i=0;while(R.length<4)R.push(runNpc("sp_y"+i,["เสือเล็ก พยัคฆ์ทอง","เสือน้อย พยัคฆ์ทอง","เสือโคร่ง พยัคฆ์ทอง","เสือเหลือง พยัคฆ์ทอง"][i++],Math.min(17,12.5+y*.7),Math.min(17,12.5+y*.6),T.hue));return R;} /* v1.91.491: town runners top out below a trained boxer (17 vs 20) */
+  const base=k==="teach"?[10.5,12]:[9,11],gr=k==="teach"?[.7,.5]:[.6,.5],cap=k==="teach"?16:14.5,P=SP_SQUADS[k],r=mulberry32((G.seed||1)+y*31+(k==="teach"?7:13));
   const rest=P.slice(1).map(x=>[x,r()]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]);
   const sq=[P[0],...rest].map(([id,n],i)=>runNpc(id,n,Math.min(cap+(i?0:1.5),base[0]+gr[0]*y+(i?-.4*i:.8)),Math.min(cap,base[1]+gr[1]*y),T.hue));
   const g=spGuest();if(g&&g.team===k){sq.splice(1,0,g.f);sq.length=4;sq.guest=g.f;}return sq;}
@@ -1387,13 +1387,15 @@ const SPORTS={st:null,
     else if(a==="end")this.close();},
   race(E){const S=this.st,keys=["tiger","teach","obt"],sq={};for(const k of [...keys,"me"])sq[k]=spSquad(k);const y=G.season||1;
     const back=()=>{RUN.stop();RUN.st=null;BAG.st.phase="sports";S.ph="res";this.draw();},cb=res=>{this.rankOrder(res.order.map(o=>o.team));S.res=res;};
-    const lane=(k,f,me)=>runLane(f,{team:k,me,eff:k==="tiger"?.97+Math.random()*.03:k==="teach"?.93+Math.random()*.05:.9+Math.random()*.06,cruise:k==="tiger"?.87:.84+Math.random()*.04});
+    /* v1.91.491 (Man: even as a champion I couldn't win the run — stats should decide more, and it should be easier) — on sports day full speed
+       needs 4.6 taps a second instead of 7.5 (rateFull), and the other colours run a little below flat out, so a faster boxer really wins */
+    const lane=(k,f,me)=>runLane(f,{team:k,me,eff:k==="tiger"?.91+Math.random()*.04:k==="teach"?.88+Math.random()*.04:.86+Math.random()*.04,cruise:k==="tiger"?.85:.82+Math.random()*.04});
     const intro=`ลู่สีเหลือง ${sq.tiger[0].name} · สีฟ้า ${sq.teach[0].name} · สีเขียว ${sq.obt[0].name} · ตัวเต็งของแต่ละสีพร้อมแล้วครับ!`;
     if(E.k==="relay"){const mk=k=>{const L=lane(k,sq[k][0],k==="me");L.legs=sq[k].slice(0,4).map(f=>({f}));L.teamName=RACE_TEAMS[k].n;return L;};
       return {label:"กีฬาสี · วิ่งผลัด 4×100",note:`ไม้ 1–4: ${sq.me.slice(0,4).map(f=>f.name).join(" → ")} · กดรัวให้วิ่ง พอเข้าเขตสีเหลืองแตะลู่วิ่งส่งไม้ (Enter ก็ได้) · แตะช่วงท้ายเขต = ส่งไม้เนียน`,
-        dist:400,fixedMe:true,intro,me:sq.me[0],lanes:()=>[...keys.map(mk),mk("me")],cb,next:back};}
+        dist:400,fixedMe:true,rateFull:4.6,intro,me:sq.me[0],lanes:()=>[...keys.map(mk),mk("me")],cb,next:back};}
     const d=E.k==="run400"?400:100,pickF=k=>k==="tiger"?sq.tiger[d===400?1:0]||sq.tiger[0]:sq[k].guest?(d===400?sq[k][0]:sq[k].guest):sq[k][d===400?1:0];
-    return {label:`กีฬาสี · วิ่ง ${d} เมตร`,note:`4 สี 4 ลู่ · ที่ 1 ได้ 3 คะแนน ที่ 2 ได้ 2 ที่ 3 ได้ 1 · คู่แข่ง: ${keys.map(k=>`${RACE_TEAMS[k].n} ${pickF(k).name}`).join(" · ")}`,dist:d,intro:(()=>{const gk=["teach","obt"].find(k=>sq[k].guest&&pickF(k)===sq[k].guest);return gk?`แขกรับเชิญครับ! ${sq[gk].guest.name} ลงวิ่งให้${RACE_TEAMS[gk].n}${gk==="obt"?"ทีม อบต.":"ทีมครู"}! ใครให้มาเนี่ย!`:`ลู่สีเหลือง ${pickF("tiger").name} · สีฟ้า ${pickF("teach").name} · สีเขียว ${pickF("obt").name} · พร้อมแล้วครับ!`;})(),
+    return {label:`กีฬาสี · วิ่ง ${d} เมตร`,note:`4 สี 4 ลู่ · ที่ 1 ได้ 3 คะแนน ที่ 2 ได้ 2 ที่ 3 ได้ 1 · คู่แข่ง: ${keys.map(k=>`${RACE_TEAMS[k].n} ${pickF(k).name}`).join(" · ")}`,dist:d,rateFull:4.6,intro:(()=>{const gk=["teach","obt"].find(k=>sq[k].guest&&pickF(k)===sq[k].guest);return gk?`แขกรับเชิญครับ! ${sq[gk].guest.name} ลงวิ่งให้${RACE_TEAMS[gk].n}${gk==="obt"?"ทีม อบต.":"ทีมครู"}! ใครให้มาเนี่ย!`:`ลู่สีเหลือง ${pickF("tiger").name} · สีฟ้า ${pickF("teach").name} · สีเขียว ${pickF("obt").name} · พร้อมแล้วครับ!`;})(),
       lanes:me=>[...keys.map(k=>lane(k,pickF(k),false)),lane("me",me,true)],cb,next:back};},
   startEv(){const S=this.st,E=SP_EV[S.ev];
     if(E.k==="tug"){S.ph="tug";TUG.start(res=>{if(!this.st)return;this.rank(res.win);S.res=res;S.ph="res";this.draw();});return;}
@@ -1439,27 +1441,39 @@ const SPORTS={st:null,
         <div class="ctrow tot${now}" style="--d:6200ms"><span>${P===1?"🏆 สีแดงค่ายศิริชัยคว้าแชมป์กีฬาสี!":`สีแดงค่ายศิริชัยได้อันดับ ${P}`}<small>${S.out.map(x=>x.replace(/<[^>]+>/g,"")).join(" · ")}</small></span><i></i><b></b></div></div>
        <div class="ctip ctrow${now}" style="--d:6800ms"><img src="${faceSrc("coach")}" alt=""><span>${P===1?"ถ้วยกีฬาสีใบนี้ ปู่ชัยเคยได้ครั้งเดียวตอนค่ายยังมีคนสิบห้าคน… วันนี้เราทำได้อีกแล้ว":"แพ้กีฬาสีไม่เป็นไร แพ้บนเวทีน่ะห้าม! กลับไปซ้อม"}</span></div>
        <p class="meta center">แตะเพื่อข้าม</p><div class="mfoot roadbtns"><button class="btn primary" data-sp="end">กลับค่าย</button></div></div>`;}}};
-/* tug of war: tap to pull, heave when the needle sits in the green */
+/* tug of war — v1.91.491 (Man: couldn't work out how to play at all) — one big button only. Tap it fast to pull;
+   a tap while the swinging marker is in the green band is a team heave (×3). A how-to card and a 3-2-1 come first,
+   and the camp's strength (power + stamina) makes each pull stronger, so a strong camp wins more easily. */
 const TUG={st:null,
   start(cb){const R=roster(G),pw=R.length?R.reduce((s,f)=>s+(f.a.power||10)+(f.a.stamina||10),0)/R.length/20:1;
-    this.st={p:0,t0:performance.now(),prev:0,cb,pw:Math.max(.8,Math.min(1.5,pw)),mk:0,dir:1,done:false,opp:Math.min(.11,.08+.005*(G.season||1)),msgT:0};this.draw();this.loop();},
-  stop(){cancelAnimationFrame(this.raf);clearTimeout(this.to);this.st=null;},
-  tap(){const S=this.st;if(!S||S.done)return;S.p+=.012*S.pw;this.bump("tgL");},
-  heave(){const S=this.st;if(!S||S.done)return;const ok=S.mk>.4&&S.mk<.6;S.p+=ok?.09*S.pw:-.03;this.say(ok?"ฮึบ!! ดึงพร้อมกัน":"จังหวะหลุด!");this.bump("tgR");AU.sfx&&AU.sfx(ok?"hit":"ui");},
-  bump(id){const b=document.getElementById(id);if(b){b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");}},
+    this.st={p:0,t0:0,prev:0,cb,pw:Math.max(.85,Math.min(1.6,pw)),mk:0,dir:1,done:false,ready:false,opp:Math.min(.05,.034+.003*(G.season||1)),heaves:0};this.draw();},
+  stop(){cancelAnimationFrame(this.raf);clearTimeout(this.to);clearInterval(this.cd);this.st=null;},
+  go(){const S=this.st;if(!S||S.ready)return;S.ready=true;this.draw();let n=3;const c=document.getElementById("tgcd");
+    this.cd=setInterval(()=>{n--;const c2=document.getElementById("tgcd");if(n>0){if(c2)c2.textContent=n;AU.sfx&&AU.sfx("ui");return;}
+      clearInterval(this.cd);if(c2)c2.remove();if(!this.st)return;S.t0=performance.now();this.say("ดึง!!");AU.sfx&&AU.sfx("hit");this.loop();},700);if(c)c.textContent=n;},
+  tap(){const S=this.st;if(!S||S.done||!S.t0)return;const ok=S.mk>.38&&S.mk<.62;S.p+=(ok?.036:.012)*S.pw;
+    if(ok){S.heaves++;this.say("ฮึบ!! ดึงพร้อมกัน ×3");AU.sfx&&AU.sfx("hit");}this.bump("tgL",ok);},
+  heave(){this.tap();},
+  bump(id,ok){const b=document.getElementById(id);if(b){b.classList.remove("hit","big");void b.offsetWidth;b.classList.add("hit");if(ok)b.classList.add("big");}},
   say(t){const m=document.getElementById("tgmsg");if(m)m.textContent=t;},
   loop(){const step=()=>{const S=this.st;if(!S||S.done)return;const now=performance.now(),dt=Math.min(.05,S.prev?(now-S.prev)/1000:.016),el=(now-S.t0)/1000;S.prev=now;
-      S.mk+=S.dir*dt*1.15;if(S.mk>1){S.mk=1;S.dir=-1;}if(S.mk<0){S.mk=0;S.dir=1;}
-      if(el>1)S.p-=S.opp*dt*(1+.3*Math.sin(el*1.7));
-      const f=document.getElementById("tgflag"),k=document.getElementById("tgmk"),t=document.getElementById("tgt");if(f)f.style.left=(50-Math.max(-1,Math.min(1,S.p))*42)+"%";if(k)k.style.left=(S.mk*100)+"%";if(t)t.textContent=Math.max(0,20-el).toFixed(1);
+      S.mk+=S.dir*dt*.9;if(S.mk>1){S.mk=1;S.dir=-1;}if(S.mk<0){S.mk=0;S.dir=1;}
+      if(el>.6)S.p-=S.opp*dt*(1+.3*Math.sin(el*1.7));
+      const f=document.getElementById("tgflag"),k=document.getElementById("tgmk"),t=document.getElementById("tgt"),z=document.querySelector(".tug-meter");if(f)f.style.left=(50-Math.max(-1,Math.min(1,S.p))*42)+"%";if(k)k.style.left=(S.mk*100)+"%";if(t)t.textContent=Math.max(0,20-el).toFixed(1);
+      if(z)z.classList.toggle("on",S.mk>.38&&S.mk<.62);
       if(S.p>=1||S.p<=-1||el>=20){this.end(S.p>0);return;}this.raf=requestAnimationFrame(step);};this.raf=requestAnimationFrame(step);},
   end(win){const S=this.st;S.done=true;this.say(win?"สีแดงชนะ!":"สีเหลืองชนะ…");AU.sfx&&AU.sfx(win?"level":"ui");const cb=S.cb,p=S.p;this.to=setTimeout(()=>{this.st=null;cb({win,p});},900);},
-  draw(){const el=document.getElementById("minibag");if(!el||!this.st)return;
-    el.innerHTML=`<div class="mplay tug"><div class="mhud"><b>🪢 ชักเย่อ</b><span id="tgmsg">กดดึงรัว ๆ แล้วกด ฮึบ! ตอนเข็มอยู่ช่องเขียว</span><span><b id="tgt">20.0</b> วิ</span></div>
-     <div class="tug-field"><span class="tug-team r">สีแดง</span><div class="tug-rope"><i class="tug-mid"></i><b id="tgflag" class="tug-flag"></b></div><span class="tug-team y">สีเหลือง</span></div>
+  draw(){const el=document.getElementById("minibag");const S=this.st;if(!el||!S)return;
+    if(!S.ready){el.innerHTML=`<div class="mbox px tughow"><h2>🪢 ชักเย่อ · วิธีเล่น</h2>
+      <ol><li><b>กดปุ่ม "ดึง!" รัว ๆ</b> ยิ่งเร็วยิ่งดึงแรง</li><li>ขีดเหลืองจะแกว่งไปมา <b>กดตอนอยู่ในช่องเขียว = ฮึบ! ดึงแรง ×3</b></li><li>ลากธงมาฝั่ง<b class="redt">สีแดง</b>ให้สุดเส้นก่อนสีเหลือง · หมดเวลา 20 วิ ธงอยู่ฝั่งใครคนนั้นชนะ</li></ol>
+      <p class="meta center">แรงของทั้งค่าย (พลัง + ความอึด) ช่วยให้ดึงได้แรงขึ้น</p>
+      <div class="mfoot roadbtns"><button class="btn primary" id="tggo">พร้อมแล้ว เริ่มเลย ▸</button></div></div>`;
+      document.getElementById("tggo").addEventListener("click",()=>this.go());return;}
+    el.innerHTML=`<div class="mplay tug"><div class="mhud"><b>🪢 ชักเย่อ</b><span id="tgmsg">กดรัว ๆ · ช่องเขียว = ฮึบ ×3</span><span><b id="tgt">20.0</b> วิ</span></div>
+     <div class="tug-field"><span class="tug-team r">◀ สีแดง</span><div class="tug-rope"><i class="tug-mid"></i><b id="tgflag" class="tug-flag"></b></div><span class="tug-team y">สีเหลือง</span></div>
      <div class="tug-meter"><i class="tug-zone"></i><b id="tgmk"></b></div>
-     <div class="mbtns"><button class="mbtn L" id="tgL"><b>ดึง!</b><small>F</small></button><button class="mbtn R" id="tgR"><b>ฮึบ!</b><small>J</small></button></div></div>`;
-    const pd=f=>e=>{e.preventDefault();f();};document.getElementById("tgL").addEventListener("pointerdown",pd(()=>this.tap()));document.getElementById("tgR").addEventListener("pointerdown",pd(()=>this.heave()));}};
+     <div class="mbtns one"><button class="mbtn L tugbig" id="tgL"><b>ดึง!</b><small>กดรัว ๆ · Space / F / J</small></button></div><b id="tgcd" class="tugcd">3</b></div>`;
+    const pd=f=>e=>{e.preventDefault();f();};document.getElementById("tgL").addEventListener("pointerdown",pd(()=>this.tap()));}};
 Object.assign(CARDS,{
  sp_team_r:{c:"kati",r:"R",t:"ถ้วยกีฬาสีใบที่สอง",hint:"ชนะงานกีฬาสีอำเภอ",bg:"sportsday",need:G=>(G.flags.sportsWin||0)>0,steps:[
   {n:"nar",t:"สนามโรงเรียนอำเภอตอนบ่ายแก่ กองเชียร์สีแดงตีกลองไม่หยุด ผอ.โรงเรียนยื่นถ้วยพลาสติกสีทองให้ค่ายศิริชัย"},

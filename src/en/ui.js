@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.490";
+const VERSION="1.91.491";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1274,8 +1274,8 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
 /* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
    A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
 const CAMP_GROUPS=[["money","💸","Money",[["money","Income & expenses"]]],["camp","🏠","Camp",[["fac","Buildings"],["decor","Decor"],["hall","Trophies & badges"]]],
- ["people","🥊","People",[["staff","Coaches & students"],["rookie","Rookie"]]],["biz","🛍","Business",[["merch","Merch"],["souv","Souvenir · "],["branch","Branch: "]]]];
-function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();return typeof featOn!=="function"||featOn(k);}
+ ["people","🥊","People",[["staff","Coaches & students"],["rookie","Rookie"],["keeper","Pet keeper"]]],["biz","🛍","Business",[["merch","Merch"],["souv","Souvenir · "],["branch","Branch: "]]]];
+function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();if(k==="keeper")return typeof keeperHTML==="function"&&(G.pets||[]).length>0;/* v1.91.491 (Man): the pet keeper is staff too */return typeof featOn!=="function"||featOn(k);}
 function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
   if(k==="souv")return !!souvCount();return false;}
 function campNavHTML(cs){const gs=CAMP_GROUPS.map(([g,ic,n,subs])=>[g,ic,n,subs.filter(([k])=>campSubOn(k))]).filter(x=>x[3].length);
@@ -1317,6 +1317,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="kv-row"><b>Net</b><b class="num ${weeklyNet(G)<0?"neg":"pos"}">${fmt(weeklyNet(G))}</b></div>
     <div class="kv-row"><span>Debt ${fmt(G.debt)} · paid every 4 weeks ${fmt(Math.min(5000,G.debt))}</span><button class="btn sm" data-act="paydebt" ${G.cash<10000||G.debt<=0?"disabled":""}>Pay ฿10,000</button></div>
     ${G.loan>0?`<div class="kv-row loanrow"><span>Gold Helmet loan ${fmt(G.loan)} · 10% interest every 4 weeks</span><button class="btn sm gold" data-act="repayloan" ${G.cash<G.loan?"disabled":""}>Repay all</button></div>`:loanOk(G)?`<div class="kv-row loanrow"><span>Cash is running out · a quick loan is available</span><button class="btn sm red" data-act="loan">See loan</button></div>`:""}</section>
+   ${cs==="keeper"&&typeof keeperHTML==="function"?`<section class="px card cpane on"><h3>Pet keeper</h3><p class="meta">Looks after and plays with the camp's pets every week · wages come out of camp cash weekly</p>${keeperHTML()}<button class="btn sm" data-act="petsopen">Go to pets ▸</button></section>`:""}
    <section class="px card cpane ${cs==="staff"?"on":""}"><h3>Coaches & students</h3>
     <div class="kv-row"><span>Want to join ${studentDemand(G)} · seats ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"Over!":"Just right"}</b></div>
     <div class="item nw"><div class="l"><img class="face sm" src="${faceSrc("coach")}" alt=""><div><div class="t">Coach Daeng Lv.${G.fac.daeng}</div><div class="meta">Students +${(G.fac.daeng-1)*2} · fees +12%/lv · training +5%/lv</div></div></div>

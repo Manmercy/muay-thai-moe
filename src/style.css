@@ -4750,6 +4750,25 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
    but every portrait box is one fixed size, so a taller card (the "wants to join" box) no longer shows a taller, different crop */
 .pcard .pthumb{height:168px;min-height:0;align-self:center}
 @media (min-width:980px){.pcard .pthumb{height:176px;min-height:0}}
+/* v1.91.491 (Man: the portrait frame doesn't fill the card's height) — the frame runs the full height of the card again
+   (same width, top-anchored crop, so a taller card shows the girl a little bigger rather than leaving an empty band) */
+.pcard .pthumb{height:auto;min-height:168px;align-self:stretch}
+@media (min-width:980px){.pcard .pthumb{min-height:176px}}
 /* v1.91.483: comedy Christmas outfits letter */
 .xfunprev{margin:10px 0;border:2px solid rgba(255,255,255,.12);background:#1d2733;padding:6px}
 .xfunprev img{display:block;width:100%;height:auto;image-rendering:auto}
+/* v1.91.491 tug of war: one button, how-to card, countdown */
+.mplay.tug{position:relative}.tug-meter.on .tug-zone{background:#5be37f;box-shadow:0 0 12px #5be37f}
+.mbtn.tugbig{min-height:120px}.mbtn.tugbig.big{background:#e8a92b}.mbtn.tugbig small{opacity:.8}
+.tugcd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;color:#ffd65a;background:#0009;text-shadow:0 4px 0 #000}
+.tughow ol{margin:10px 0 6px;padding-left:22px;display:grid;gap:8px;line-height:1.5}
+
+/* v1.91.491 (Man: the floating confirm button looks odd and the cards got long) — a slimmer confirm strip, its note only on wide screens,
+   and the sparring-bonus line smaller, so the cards are shorter and the strip covers less */
+.trall{padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(20,16,32,0),rgba(20,16,32,.96) 45%)}
+.trall .btn{width:min(100%,340px);min-height:40px;font-size:15px}.trall small{display:none}
+@media (min-width:760px){.trall small{display:block}}
+.qsup-l{padding:5px 9px;font-size:12px;line-height:1.4;border-radius:8px}
+/* v1.91.491 (Man: the rankings page jumps when tapped) — the three ranking views were different heights, so switching between them
+   made the page shrink and jump; the ranking card now keeps one minimum height */
+.px.card:has(> .card-h.rkbar){min-height:calc(100dvh - 300px)}

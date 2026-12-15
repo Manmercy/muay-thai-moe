@@ -164,6 +164,7 @@ Object.assign(ACT,{
     const got=keeperPlay(G);AU.sfx&&AU.sfx("level");
     toast(`${K?`${KEEPER_NAME}อัปเป็น Lv.${lv} แล้ว`:`จ้าง${KEEPER_NAME}แล้ว`}${got.length?` · พา${got.join(", ")}ไปเล่นเลย`:""}`);got.length&&AU.petVoice&&AU.petVoice((pv(G).find(p=>p.name===got[0])||{}).k);save();render();},
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME}ลากลับบ้านแล้ว`);save();render();}});
+window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
 {const om=XMODAL.pets;XMODAL.pets=m=>{const r=om(m);if(!r||!r.body||m.i!=null)return r;return {...r,body:r.body.replace('<div class="petgrid">',keeperHTML()+'<div class="petgrid">')};};}
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
 try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
