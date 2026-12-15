@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.470";
+const VERSION="1.91.471";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -433,7 +433,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
      then play options, character/camp, code & community, and saves/other folded at the bottom */
   const guide=`<button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>คู่มือเกม</b><small>สารานุกรมเกม · อาวุธและสไตล์มวย ใครแพ้ทางใคร · คำศัพท์</small></span><span class="setguide-go">›</span></button>`;
   const screen=`${fsHTML()}<div class="set"><span><b>ภาษา · Language</b><small>สลับแล้วเกมจะโหลดใหม่ เซฟยังอยู่</small></span>${langSwitch()}</div>`;
-  const comm=`${G?`<div class="set"><span><b>ใส่โค้ด</b><small>รับโค้ดอีเวนต์ได้ใน Discord ของเกม</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="โค้ด" aria-label="โค้ด"><button class="btn sm primary" data-act="redeem">ใช้โค้ด</button></span></div>${typeof codeContentHTML==="function"?codeContentHTML():""}`:""}${commHTML()}${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
+  const comm=`${G?`<div class="set"><span><b>ใส่โค้ด</b><small>รับโค้ดอีเวนต์ได้ใน Discord ของเกม</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="โค้ด" aria-label="โค้ด"><button class="btn sm primary" data-act="redeem">ใช้โค้ด</button></span></div>${typeof codeContentHTML==="function"?codeContentHTML():""}`:""}${commHTML()}${typeof inviteRowHTML==="function"?inviteRowHTML():""}${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="set"><span><b>เสียง</b><small>ปี่ชวา กลองแขก ฉิ่ง · เสียงต่อย เตะ ระฆัง เสียงเชียร์</small></span><span class="obtns">${tg("music","🎵 เพลง")}${tg("sfx","🔊 เอฟเฟกต์")}</span></div>`;
   const play=t("coach","ครูแดงแนะนำ","ครูคอยไกด์ในหน้าค่าย ข้อเสนอไฟต์ และช่วงพักยก")+t("askEnd","ถามก่อนจบสัปดาห์","เตือนเมื่อยังมีสิ่งที่ยังไม่ได้ทำในสัปดาห์นี้")+t("quick","เล่นเร็ว","ข้ามฉากฝึกซ้อมตอนจบสัปดาห์ ไปสรุปผลทันที")+(typeof xmasOn==="function"&&xmasOn()?t("snow","หิมะตก","หิมะโปรยเบา ๆ ช่วงอีเวนต์คริสต์มาส")+t("xcamp","ค่ายชุดคริสต์มาส","ช่วงอีเวนต์ ตึกในค่ายแต่งไฟและพวงหรีดคริสต์มาส"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>ตัวละครของคุณ</b><small>${esc(G.player.name)} · เปลี่ยนชื่อ หน้าตา และชุดได้ตลอด</small></span><button class="btn sm" data-act="avedit">แก้ไขตัวละคร</button></div>${t("mgrShow","แสดงตัวคุณในฉากสนทนา","ภาพอนิเมะของคุณยืนคู่กับสาว ๆ ตอนคุณพูด · ปิดได้ถ้าไม่อยากเห็นตัวเอง")}`:""}${G?`<div class="set"><span><b>📸 การ์ดอวดค่าย</b><small>เซฟการ์ดค่ายเป็นสติกเกอร์ไว้แปะสตอรี่</small></span><button class="btn sm gold" data-act="showcase">เปิด</button></div>`:""}${t("classicCamp","ค่ายแบบคลาสสิก","วาดค่ายด้วยพิกเซลแบบเดิม · ปิดไว้จะเห็นค่ายภาพใหม่ มีฟ้า ฝน และกลางคืน")}`;
@@ -1865,7 +1865,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
   if(m.type==="avedit"){body=avEditHTML();foot=false;}
-  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
+  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="invite"){body=typeof inviteHTML==="function"?inviteHTML():"";if(m.hello)foot=false;}if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
   if(m.type==="studinfo"){body=studInfoHTML();}
