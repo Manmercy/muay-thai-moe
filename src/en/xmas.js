@@ -745,7 +745,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   const acts=on?xpGaugeHTML(L):"";
   const links0=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${(G.xmasFree||0)>0?` · <b>free pulls ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button>${L.tier>=1&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 Walk under the lights</button>`:""}</div>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
-  const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">The night of the 25th</button>`:""}</div></details>`:"";
+  const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
   const letter=`<details class="xhmore" ${L.runs?"":"open"}><summary>Letter from ${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
   return `<button class="btn sm ghost mback" data-act="mail">◂ Mailbox</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button></div>${letter}${reps}<small class="mlock">🔒 Event letters can't be deleted</small></div>`;}
 
@@ -789,7 +789,7 @@ function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
    row({ic:"🎁",t:"Hand out presents at the school",s:!L.runs?"Start the event here":ready?"Today's first round fills the joy gauge "+(T?` · ${Math.max(0,T.min-(L.best||0))} to “${T.n}”`:""):T?`${Math.max(0,T.min-(L.best||0))} points to “${T.n}” · replay any time`:"Joy gauge filled today · "+xmasTomorrow(),
      todo:!L.runs||ready||!!T,btn:`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to the school":"Hand out gifts"}</button>`,cool:!ready&&!T&&L.runs});}
   if(!L.runs)return xmasRowsHTML(rows);
-  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"The night of the 25th",s:"The joy gauge is full · everyone's preparing something for you… come back on the night of the 25th",todo:false,cool:true,btn:""});
+  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"Christmas Night",s:xfinDue(G)?"The joy gauge is full · everyone has a gift ready for you (including Comedy Christmas Outfits)":"The joy gauge is full · everyone has something ready for you… come back on 16 Dec",todo:xfinDue(G),cool:!xfinDue(G),btn:xfinDue(G)?`<button class="btn gold" data-act="xfinale">${xfinLb()}</button>`:""});
   /* hard mode */
   if(xhOn(G)){const g=xhGot(G),nx=XH_DEC.find(([n,s,k])=>!decorOwned(G,s,k));
    row({ic:"🔥",t:"Gift hand-out: hard mode",s:`Best ${(L.hb||0).toLocaleString()} · starlight decor ${g}/${XH_DEC.length}${nx?` · next ${nx[0].toLocaleString()}+`:" · full set!"}`,todo:!!nx&&!L.hruns,btn:`<button class="btn" data-act="xhard">Try hard mode</button>`,isNew:!L.hruns});}
@@ -815,7 +815,7 @@ function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.t
 /* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
-const XFIN_DAY="2026-12-25";
+const XFIN_DAY="2026-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
 const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=XFIN_DAY||evTest());};
 const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name stitched at the wrist."],["flustered","…the letters are a bit crooked. The needle was stubborn."]],
  mali:[["happy","Gingerbread cookies~ Mali baked them at 5 am. The one shaped like you is the biggest."],["happy","Don't eat them all yourself~ share some with Kru Daeng."]],
@@ -827,13 +827,14 @@ const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name
 function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().reverse().filter(T=>(L.gtiers||{})[T[0]]).map(T=>T[1]),walk=W.filter(id=>L.walk[id]).length,own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length;
   const recap=[`🎁 Gift rounds at the school: ${L.runs||0} rounds · best score ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 Best hard-mode score ${L.hb.toLocaleString()}`]:[]),
     `🎅 Fake Santa round-up nights: ${L.gruns||0} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`,`🦌 Fake reindeer caught: ${L.tumC||0} times`,`🌃 Walked the lights with ${walk} fighters in camp`,`🃏 Christmas cards: ${own} more`];
-  const S=[XN("The night of 25 December. The lights around camp blink slowly, and Kru Daeng calls everyone to sit around the table in the yard.","camp_night"),
+  const S=[XN("Christmas night at camp. The lights around the camp blink slowly, and Coach Daeng calls everyone to sit around the table in the yard.","camp_night"),
    XC("This year our camp played Santa for a whole month. I wrote it all down. Listen."),{n:"nar",t:recap.join("\n")},
    XC("…I've never seen a camp work this hard for something that pays nothing. But it was worth it."),
    XN("Then the girls, one by one, bring out the boxes they'd hidden under the table.")];
   for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});}
   if(G.gh&&G.gh.on){S.push(XN("A cool wind passes the banana grove. A whole bunch of bananas sits at the end of the table, and nobody saw who put it there."));
     if(G.gh.shrine)S.push(XNPC("Nang Tani","Mine needs no wrapping… happy whatever-day-it-is to you all.","tani_xmas"));}
+  S.push(...xfunReveal(G,W));
   S.push(XC("And mine… (pulls an old Santa hat from his shirt) I sewed the camp's name on the back. Next year, you wear it instead of me."),
    {choice:[{t:"Thank you, everyone. Let's be Santas together again next year.",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","That's a promise! Whoever breaks it wears Kru Daeng's beard!")]},
     {t:"(Hug the presents tight) …I don't know what to say.",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","You don't have to say anything~ your face says it all.")]},
@@ -841,7 +842,44 @@ function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().r
    XN("The holly frangipani everyone decorated together stands in the middle of the camp from that night on."),
    XN(`🎄 New camp decor: “${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · closeness +3 with everyone who brought a present`));
   return S;}
+
+/* ---------- v1.91.483 (Man, 15 Dec): "ชุดตลกคริสต์มาส" — Codex's comedy costumes (tree, snowman, reindeer, gift box, gingerbread, giant bell, penguin),
+   to celebrate the friendship route and as a gentler alternative to the Santa dresses. A gift in the Christmas finale (gauge full) — the finale opens on 16 Dec;
+   a letter from Kru Daeng tells every save about it, with a preview of the costumes. Worn from the "ชุด" button like the Santa outfit; portraits as the "ชุดตลก" look. */
+const xfinLb=()=>"Watch the finale",xfinLb2=()=>"Christmas Night";
+const XFUN_IDS=["kati","mali","rin","ploy","fah","prod_B","pailin"];
+const xfunHave=G=>{try{const L=xmasOf(G);return !!(L&&L.fun);}catch(e){return false;}};
+const xfunArt=id=>id==="prod_B"?"npc_baiyok_xfun":XFUN_IDS.includes(id)?id+"_xfun":null;
+const xfunOk=(G,id)=>!!G&&xfunHave(G)&&XFUN_IDS.includes(id)&&!!G.F[id]&&(id!=="prod_B"||xmasBy(G))&&(id!=="pailin"||xmasPl(G));
+const XFUN_LINE={kati:"A Christmas tree! …The star on top is a bit small, but I can balance. Look, I can even stand on one leg.",
+ mali:"Mali the snowman~ I can only walk half a step at a time. Someone please lead me.",
+ rin:"…A reindeer. Mali picked it. I did not consent, but the data says everyone here is smiling, so I'm wearing it.",
+ ploy:"A gift box. No opening, no shaking. …And no photos either. Fah, put the phone down.",
+ fah:"A gingerbread cookie! You can bite me… kidding! Whoever bites Fah gets punched for real!",
+ prod_B:"A penguin. They said I have to walk like this. I practiced for three days.",
+ pailin:"A bell. Three rings for every step, I counted. …Ploy, don't laugh."};
+function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);if(!ids.length)return [];
+  return [XC("Wait, it's not over. I sent them off to change. I had these made myself this year."),
+   XN("The back door of the camp opens, and one by one they step out, in outfits nobody in Chiang Mai has ever seen."),
+   ...ids.map(id=>({n:id,f:"happy",l:"xfun",t:XFUN_LINE[id]})),
+   XN("The whole camp laughs until they cry. The kids next door run over to cling to the fence. Coach Daeng laughs so hard his mustache shakes."),
+   XC("They can wear these all year. To train, to fight, I don't care."),
+   XN("🎁 Got everyone's “Comedy Christmas Outfit” · change outfits with the “Outfit” button on a character's page")];}
+/* the letter: every save, from the day the finale opens */
+function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
+  addMail(G,{kind:"event",ev:"xfun",from:"Coach Daeng",title:"Your Christmas gift is waiting in the finale",
+    body:"This year I had silly costumes made for everyone at camp. A Christmas tree, a snowman, a reindeer, a gift box, a gingerbread cookie, a bell, a penguin. They can wear them to train and to fight. Fill the Christmas joy gauge, then come watch Christmas night at camp. Your gift is waiting there."});}
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+{const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
+function xfunLetterHTML(m){m.read=true;const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
+  const st=got?"✅ Comedy Christmas Outfits received · change outfits with the “Outfit” button on a character's page":!L?"You haven't started the Christmas event yet · tap below to begin":full?"The joy gauge is full · go watch the Christmas night scene and get your gift":`Christmas joy ${L.pts||0} / ${XP_MAX} · fill it up, then come watch the finale`;
+  const mb="Mailbox",kx="Christmas",alt="Preview of the Comedy Christmas Outfits: portraits and pixel sprites";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"Watch the finale, get your gift":"Go to the Christmas event"}</button>`;
+  const fr=" from ";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+   <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
+   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
+Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
+  if(!L.fun){L.fun=1;xmasNewLook(XFUN_IDS.filter(id=>xfunOk(G,id)));save();}
   if(first){L.fin=1;xUnlockDec(XFIN_DEC[0],XFIN_DEC[1]);for(const id of xmasWalkers(G))if(XFIN_GIFT[id]&&G.F[id])add(G,id,"bond",3);save();}
   UI.modal=null;playScene(xmasFinale(G),()=>{xopenHub();},{bg:"camp_night",look:"xmas"});}
 Object.assign(ACT,{xfinale:()=>xmasFinaleGo()});
@@ -858,7 +896,7 @@ function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.
 function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
   return `<div class="xhgauge"><div class="xhgh"><b>🎄 Christmas Joy</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
    <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} pts: ${T.t}${p>=T.at?" (collected)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
-   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · ${L.fin?"":"Full gauge: the night of the 25th + presents from everyone · "} Earn points from gifts, the Santa round-up and catching the fake reindeer (Aunt Taew's letters)</p>
+   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · ${L.fin?"":"Gauge full: the Christmas night scene + gifts from everyone (Comedy Christmas Outfits) · "} Earn points from gifts, the Santa round-up and catching the fake reindeer (Aunt Taew's letters)</p>
    ${pick?`<button class="btn gold" data-act="xsrpick">🎁 Pick a Christmas SR card (${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 Pick your Best Camp card</button>`:""}</div>`;}
 /* the last step: the player picks one Christmas SR they do not own yet */
 function xsrPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&CARDS[k].r==="SR"&&cardOpen(G,k)&&!(G.cards||{})[k]);

@@ -111,7 +111,7 @@ const GUIDE=[
   gh("Crossroads (closeness 75 + trust 40)")+
   gl(["If the relationship leans towards friendship, she asks for <b>the promise to walk this road together</b> instead of confessing","If it leans towards love, she confesses, and you can answer <b>You matter to me, as my truest friend</b>","In the promise scene, you can still tell her you feel more than friendship"])+
   gh("As true friends")+
-  gl(["Has her own closeness ladder, from <b>Kindred friend</b> to <b>Partners in the ring</b>","Trust +5 and morale +10 when you make the promise. Hearts and signature moves still unlock as usual.","She won't confess again. If you change your mind, you can tell her yourself from the Characters tab."])+
+  gl(["Has her own closeness ladder, from <b>Kindred friend</b> to <b>Partners in the ring</b>","Trust +5 and morale +10 when you make the promise. Hearts and signature moves still unlock as usual.","<b>Corner Partner</b> · When a sworn friend fights: between-round recovery +3 and +25% EXP from a loss (the romance route gets accuracy instead)","<b>Sirichai Family</b> · With 3 sworn friends at camp, every camp fighter loses 15% less morale after a defeat","She won't confess again. If you change your mind, you can tell her yourself from the Characters tab."])+
   gtip("There's no wrong path. Answer the way you feel.")+glink("love","Read about love")},
  {id:"love",ic:"💌",t:"Love · one love, two-timing, harem",h:()=>
   gp("This chapter only covers the rules and what follows. The stories down each path are yours to discover")+

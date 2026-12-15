@@ -745,7 +745,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   const acts=on?xpGaugeHTML(L):"";
   const links0=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 ตู้คริสต์มาส${(G.xmasFree||0)>0?` · <b>สุ่มฟรี ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 การ์ดคริสต์มาส ${own}/${all}</button>${L.tier>=1&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 เดินดูไฟในเมือง</button>`:""}</div>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">ฉากจบ · ${t.n}</button>`).join("");
-  const reps=L.intro?`<details class="xhmore"><summary>ดูฉากย้อนหลัง</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">ฉากเปิด</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">ปาร์ตี้คืนวันที่ 24</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">คืนวันที่ 25</button>`:""}</div></details>`:"";
+  const reps=L.intro?`<details class="xhmore"><summary>ดูฉากย้อนหลัง</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">ฉากเปิด</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">ปาร์ตี้คืนวันที่ 24</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
   const letter=`<details class="xhmore" ${L.runs?"":"open"}><summary>จดหมายจาก${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
   return `<button class="btn sm ghost mback" data-act="mail">◂ ตู้จดหมาย</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 การ์ดคริสต์มาส ${own}/${all}</button></div>${letter}${reps}<small class="mlock">🔒 จดหมายอีเวนต์ ลบไม่ได้</small></div>`;}
 
@@ -789,7 +789,7 @@ function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
    row({ic:"🎁",t:"แจกของขวัญที่โรงเรียน",s:!L.runs?"เริ่มอีเวนต์ที่นี่":ready?"รอบแรกของวันเติมหลอดความสุข"+(T?` · อีก ${Math.max(0,T.min-(L.best||0))} ถึง “${T.n}”`:""):T?`อีก ${Math.max(0,T.min-(L.best||0))} คะแนนถึง “${T.n}” · เล่นซ้ำได้`:"วันนี้เติมหลอดแล้ว · "+xmasTomorrow(),
      todo:!L.runs||ready||!!T,btn:`<button class="btn primary" data-act="evxmas">${!L.runs?"ไปโรงเรียน":"ไปแจกของ"}</button>`,cool:!ready&&!T&&L.runs});}
   if(!L.runs)return xmasRowsHTML(rows);
-  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"คืนวันที่ 25",s:"หลอดความสุขเต็มแล้ว · ทุกคนเตรียมอะไรไว้ให้ผู้จัดการ… คืนวันที่ 25 กลับมาดูนะ",todo:false,cool:true,btn:""});
+  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"คืนคริสต์มาส",s:xfinDue(G)?"หลอดความสุขเต็มแล้ว · ทุกคนเตรียมของขวัญไว้ให้ผู้จัดการ (มีชุดตลกคริสต์มาสด้วย)":"หลอดความสุขเต็มแล้ว · ทุกคนเตรียมอะไรไว้ให้ผู้จัดการ… 16 ธ.ค. กลับมาดูนะ",todo:xfinDue(G),cool:!xfinDue(G),btn:xfinDue(G)?`<button class="btn gold" data-act="xfinale">${xfinLb()}</button>`:""});
   /* hard mode */
   if(xhOn(G)){const g=xhGot(G),nx=XH_DEC.find(([n,s,k])=>!decorOwned(G,s,k));
    row({ic:"🔥",t:"แจกของโหมดยาก",s:`ดีที่สุด ${(L.hb||0).toLocaleString()} · ของแต่งแสงดาว ${g}/${XH_DEC.length}${nx?` · ต่อไป ${nx[0].toLocaleString()}+`:" · ครบชุด!"}`,todo:!!nx&&!L.hruns,btn:`<button class="btn" data-act="xhard">ท้าโหมดยาก</button>`,isNew:!L.hruns});}
@@ -815,7 +815,7 @@ function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.t
 /* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
-const XFIN_DAY="2026-12-25";
+const XFIN_DAY="2026-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
 const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=XFIN_DAY||evTest());};
 const XFIN_GIFT={kati:[["happy","ผ้าพันมือค่ะ หนูเย็บเอง ปักชื่อผู้จัดการไว้ตรงข้อมือด้วย"],["flustered","…ตัวหนังสือเบี้ยวนิดหน่อยนะคะ เข็มมันดื้อ"]],
  mali:[["happy","คุกกี้ขิงค่ะ~ มะลิอบตั้งแต่ตีห้า ชิ้นรูปผู้จัดการใหญ่ที่สุดเลย"],["happy","อย่ากินคนเดียวหมดนะคะ แบ่งครูแดงด้วย~"]],
@@ -827,13 +827,14 @@ const XFIN_GIFT={kati:[["happy","ผ้าพันมือค่ะ หนู�
 function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().reverse().filter(T=>(L.gtiers||{})[T[0]]).map(T=>T[1]),walk=W.filter(id=>L.walk[id]).length,own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length;
   const recap=[`🎁 ไปแจกของที่โรงเรียน ${L.runs||0} รอบ · คะแนนดีที่สุด ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 โหมดยากดีที่สุด ${L.hb.toLocaleString()}`]:[]),
     `🎅 ล้อมจับซานต้าปลอม ${L.gruns||0} คืน${med.length?` · เหรียญ${med.join(" ")}`:""}`,`🦌 จับกวางปลอมได้ ${L.tumC||0} ครั้ง`,`🌃 เดินดูไฟด้วยกัน ${walk} คน`,`🃏 การ์ดคริสต์มาส ${own} ใบ`];
-  const S=[XN("คืนวันที่ 25 ธันวาคม ไฟประดับรอบค่ายกะพริบช้า ๆ ครูแดงเรียกทุกคนมานั่งล้อมโต๊ะกลางลาน","camp_night"),
+  const S=[XN("คืนงานคริสต์มาสของค่าย ไฟประดับรอบค่ายกะพริบช้า ๆ ครูแดงเรียกทุกคนมานั่งล้อมโต๊ะกลางลาน","camp_night"),
    XC("ปีนี้ค่ายเราเป็นซานต้ากันทั้งเดือน ข้าจดไว้หมดแล้ว ฟังนะ"),{n:"nar",t:recap.join("\n")},
    XC("…ข้าไม่เคยเห็นค่ายไหนเหนื่อยกับเรื่องที่ไม่ได้เงินขนาดนี้มาก่อน แต่ข้าว่าคุ้มว่ะ"),
    XN("แล้วสาว ๆ ก็ค่อย ๆ หยิบกล่องที่ซ่อนไว้ใต้โต๊ะออกมา คนละกล่อง")];
   for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});}
   if(G.gh&&G.gh.on){S.push(XN("ลมเย็นพัดผ่านกอกล้วย มีกล้วยน้ำว้าทั้งเครือวางอยู่ปลายโต๊ะ ไม่มีใครเห็นว่าใครเอามาวาง"));
     if(G.gh.shrine)S.push(XNPC("นางตานี","ของข้าไม่ต้องห่อ …สุขสันต์วันอะไรนั่นของพวกเจ้าด้วย","tani_xmas"));}
+  S.push(...xfunReveal(G,W));
   S.push(XC("แล้วก็ของข้า… (ควักหมวกซานต้าใบเก่าออกมาจากเสื้อ) ข้าเย็บชื่อค่ายติดไว้ข้างหลัง ปีหน้าเอ็งใส่แทนข้า"),
    {choice:[{t:"ขอบคุณทุกคน ปีหน้ามาเป็นซานต้าด้วยกันอีกนะ",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","สัญญาแล้วนะ! ใครผิดสัญญาต้องใส่หนวดครูแดง!")]},
     {t:"(กอดของขวัญไว้แน่น) …ไม่รู้จะพูดอะไรเลย",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","ไม่ต้องพูดก็ได้ค่ะ~ หน้าผู้จัดการบอกหมดแล้ว")]},
@@ -841,7 +842,44 @@ function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().r
    XN("ต้นลีลาวดีฮอลลี่ที่ทุกคนช่วยกันประดับ ถูกยกมาตั้งกลางลานค่ายตั้งแต่คืนนั้น"),
    XN(`🎄 ได้ของแต่งค่าย “${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · ความสนิทกับทุกคนที่มาให้ของขวัญ +3`));
   return S;}
+
+/* ---------- v1.91.483 (Man, 15 Dec): "ชุดตลกคริสต์มาส" — Codex's comedy costumes (tree, snowman, reindeer, gift box, gingerbread, giant bell, penguin),
+   to celebrate the friendship route and as a gentler alternative to the Santa dresses. A gift in the Christmas finale (gauge full) — the finale opens on 16 Dec;
+   a letter from Kru Daeng tells every save about it, with a preview of the costumes. Worn from the "ชุด" button like the Santa outfit; portraits as the "ชุดตลก" look. */
+const xfinLb=()=>"ดูฉากจบ",xfinLb2=()=>"คืนคริสต์มาส";
+const XFUN_IDS=["kati","mali","rin","ploy","fah","prod_B","pailin"];
+const xfunHave=G=>{try{const L=xmasOf(G);return !!(L&&L.fun);}catch(e){return false;}};
+const xfunArt=id=>id==="prod_B"?"npc_baiyok_xfun":XFUN_IDS.includes(id)?id+"_xfun":null;
+const xfunOk=(G,id)=>!!G&&xfunHave(G)&&XFUN_IDS.includes(id)&&!!G.F[id]&&(id!=="prod_B"||xmasBy(G))&&(id!=="pailin"||xmasPl(G));
+const XFUN_LINE={kati:"ต้นคริสต์มาสค่ะ! …ดาวบนหัวเล็กไปหน่อย แต่หนูทรงตัวได้นะคะ ดูสิ ยืนขาเดียวได้ด้วย",
+ mali:"ตุ๊กตาหิมะมะลิเองค่ะ~ เดินได้ทีละครึ่งก้าวเท่านั้น ใครก็ได้ช่วยจูงหน่อยค่ะ",
+ rin:"…ชุดกวาง มะลิเลือกให้ค่ะ ฉันไม่ได้ยินยอม แต่ข้อมูลบอกว่าทุกคนในลานกำลังยิ้ม เลยยอมใส่",
+ ploy:"กล่องของขวัญ ห้ามแกะ ห้ามเขย่า …แล้วก็ห้ามถ่ายรูปด้วย ฟ้า วางโทรศัพท์ลง",
+ fah:"คุกกี้ขิง! กัดได้นะ …ล้อเล่น! ใครกัดฟ้าโดนต่อยจริง!",
+ prod_B:"เพนกวิน เขาบอกว่าต้องเดินแบบนี้ ฉันฝึกมาสามวัน",
+ pailin:"ระฆังค่ะ เดินหนึ่งก้าวดังสามครั้ง ฉันนับแล้ว …พลอย ห้ามหัวเราะ"};
+function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);if(!ids.length)return [];
+  return [XC("เดี๋ยวก่อน ยังไม่จบ ข้าให้พวกมันไปเปลี่ยนชุดมาแล้ว ปีนี้ข้าสั่งตัดเอง"),
+   XN("ประตูหลังค่ายเปิดออก ทุกคนทยอยเดินออกมาทีละคน ในชุดที่ไม่มีใครในเชียงใหม่เคยเห็นมาก่อน"),
+   ...ids.map(id=>({n:id,f:"happy",l:"xfun",t:XFUN_LINE[id]})),
+   XN("ทั้งลานค่ายหัวเราะจนน้ำตาไหล เด็กข้างค่ายวิ่งมาเกาะรั้วดู ครูแดงหัวเราะจนหนวดสั่น"),
+   XC("ชุดพวกนี้ให้พวกมันใส่เล่นได้ทั้งปี จะใส่ซ้อม ใส่ชก ข้าไม่ว่า"),
+   XN("🎁 ได้ “ชุดตลกคริสต์มาส” ของทุกคน · เปลี่ยนได้ที่ปุ่ม “ชุด” ในหน้าตัวละคร")];}
+/* the letter: every save, from the day the finale opens */
+function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
+  addMail(G,{kind:"event",ev:"xfun",from:"ครูแดง",title:"ของขวัญคริสต์มาสรออยู่ในฉากจบ",
+    body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น"});}
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+{const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
+function xfunLetterHTML(m){m.read=true;const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
+  const st=got?"✅ ได้รับชุดตลกคริสต์มาสแล้ว · เปลี่ยนได้ที่ปุ่ม “ชุด” ในหน้าตัวละคร":!L?"ยังไม่ได้เริ่มงานคริสต์มาส · กดปุ่มข้างล่างเพื่อเริ่ม":full?"หลอดความสุขเต็มแล้ว · ไปดูฉากคืนคริสต์มาสรับของขวัญได้เลย":`ความสุขคริสต์มาส ${L.pts||0} / ${XP_MAX} · เติมให้เต็มแล้วมาดูฉากจบ`;
+  const mb="ตู้จดหมาย",kx="คริสต์มาส",alt="ตัวอย่างชุดตลกคริสต์มาส: ภาพตัวละครและภาพพิกเซล";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"ดูฉากจบ รับของขวัญ":"ไปงานคริสต์มาส"}</button>`;
+  const fr="จาก";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+   <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
+   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
+Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
+  if(!L.fun){L.fun=1;xmasNewLook(XFUN_IDS.filter(id=>xfunOk(G,id)));save();}
   if(first){L.fin=1;xUnlockDec(XFIN_DEC[0],XFIN_DEC[1]);for(const id of xmasWalkers(G))if(XFIN_GIFT[id]&&G.F[id])add(G,id,"bond",3);save();}
   UI.modal=null;playScene(xmasFinale(G),()=>{xopenHub();},{bg:"camp_night",look:"xmas"});}
 Object.assign(ACT,{xfinale:()=>xmasFinaleGo()});
@@ -858,7 +896,7 @@ function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.
 function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
   return `<div class="xhgauge"><div class="xhgh"><b>🎄 ความสุขคริสต์มาส</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
    <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} แต้ม: ${T.t}${p>=T.at?" (ได้แล้ว)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
-   <p class="meta">${nx?`อีก <b class="num">${nx.at-p}</b> ได้ ${nx.t}`:"ได้ของรางวัลครบทุกขั้นแล้ว!"} · ${L.fin?"":"หลอดเต็ม: ฉากคืนวันที่ 25 + ของขวัญจากทุกคน · "}ได้แต้มจากแจกของ ล้อมจับซานต้า และจับกวางปลอม (จดหมายจากป้าแต๋ว)</p>
+   <p class="meta">${nx?`อีก <b class="num">${nx.at-p}</b> ได้ ${nx.t}`:"ได้ของรางวัลครบทุกขั้นแล้ว!"} · ${L.fin?"":"หลอดเต็ม: ฉากคืนคริสต์มาส + ของขวัญจากทุกคน (ชุดตลกคริสต์มาส) · "}ได้แต้มจากแจกของ ล้อมจับซานต้า และจับกวางปลอม (จดหมายจากป้าแต๋ว)</p>
    ${pick?`<button class="btn gold" data-act="xsrpick">🎁 เลือกการ์ด SR คริสต์มาส (${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 เลือกการ์ดรางวัลค่ายสวย</button>`:""}</div>`;}
 /* the last step: the player picks one Christmas SR they do not own yet */
 function xsrPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&CARDS[k].r==="SR"&&cardOpen(G,k)&&!(G.cards||{})[k]);

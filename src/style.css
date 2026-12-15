@@ -4750,3 +4750,6 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
    but every portrait box is one fixed size, so a taller card (the "wants to join" box) no longer shows a taller, different crop */
 .pcard .pthumb{height:168px;min-height:0;align-self:center}
 @media (min-width:980px){.pcard .pthumb{height:176px;min-height:0}}
+/* v1.91.483: comedy Christmas outfits letter */
+.xfunprev{margin:10px 0;border:2px solid rgba(255,255,255,.12);background:#1d2733;padding:6px}
+.xfunprev img{display:block;width:100%;height:auto;image-rendering:auto}

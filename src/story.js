@@ -3367,6 +3367,14 @@ function annSteps(G){const m=annDue(G),id=monoOf(G);if(m==null)return [];const A
 function loveTitle(G,f){if(!G||!f||!f.id)return null;const fl=G.flags||{};
   if(!G.harem&&fl.mono1y&&fl.mono1y[f.id]!=null&&G.mono&&G.mono.id===f.id&&partners(G).length===1)return {k:"mono",t:LOVE_TITLE.mono_t,d:LOVE_TITLE.mono_d};
   if(G.harem&&fl.harem1y&&inHm(G,f.id))return {k:"harem",t:LOVE_TITLE.harem_t,d:LOVE_TITLE.harem_d};return null;}
+/* v1.91.483 (Man: "a bonus that is not the same as the romance one"): romance sharpens her aim (accuracy); friendship keeps her going.
+   A sworn friend in the ring: between-round recovery +3 and +25% EXP from a loss ("we learn from it together").
+   Three or more sworn friends at camp ("ครอบครัวศิริชัย"): every camp fighter loses 15% less morale after a defeat. */
+const pactCamp=G=>Object.keys(G.pact||{}).filter(k=>G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k)&&!isLovAny(G,k)).length;
+function friendPerk(f){const z={brk:0,lossXp:0,moraleLoss:0};if(typeof G==="undefined"||!G||!G.F||!f||f.camp!=="player")return z;
+  if(isPact(G,f.id)&&!isLovAny(G,f.id)){z.brk=3;z.lossXp=.25;}if(pactCamp(G)>=3)z.moraleLoss=.15;return z;}
+function friendTitle(G,f){if(!G||!f||!isPact(G,f.id)||isLovAny(G,f.id))return null;const fam=pactCamp(G)>=3;
+  return {k:"pact",t:fam?"คู่หูมุมเวที · ครอบครัวศิริชัย":"คู่หูมุมเวที",d:"เมื่อเธอขึ้นชก ฟื้นแรงระหว่างยก +3 · แพ้แล้วได้ EXP เพิ่ม 25%"+(fam?" · เพื่อนแท้ในค่ายครบ 3 คน ทุกคนในค่ายกำลังใจตกจากการแพ้น้อยลง 15%":" · เพื่อนแท้ในค่ายครบ 3 คน ได้ฉายาครอบครัวศิริชัย")};}
 function lovePerk(f){const z={prep:0,brk:0};if(typeof G==="undefined"||!G||!G.F||!f||f.camp!=="player")return z;const T=loveTitle(G,f);if(!T)return z;
   if(T.k==="mono"){z.prep=.03;z.brk=5;return z;}
   const o=hmList(G).filter(k=>k!==f.id&&G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k)).length;z.prep=.0075+.0025*o;z.brk=1+.5*o;return z;} /* v1.91.32 (Man): the team perk stays below one love even with all five (1.75% / +3 vs 3% / +5) */

@@ -34,6 +34,7 @@ const OUTFITS={
  heart:{name:"ชุดหัวใจสีชมพู",h:.95,s:.55,lm:1.35,sw:"#f59cc4",hint:"ความสนิทกับคนนี้ถึง ♥ Lv.11",need:(G,f)=>!!f&&(f.bond||0)>=100},
  champ:{name:"ชุดแชมป์ทองคำ",h:.14,s:.95,lm:1.3,sw:"#ffd34a",hint:"คว้าแชมป์จังหวัด",need:G=>Object.values(G.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player")||(G.titles||[]).some(t=>Object.values(t.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player"))},
  xmas:{name:"ชุดซานต้าคริสต์มาส",sheet:1,dye:{h:.995,s:.82,lm:.95,dots:1},sw:"#d8273a",hint:"ได้ระดับ 'เพลงจากเด็ก ๆ' ในงานคริสต์มาสโรงเรียนบ้านดอยหอม",need:(G,f)=>!!(G&&G.ev&&G.ev.xmas&&(G.ev.xmas.dress||(f&&(G.ev.xmas.dp||{})[f.id])))}, /* v1.91.326: or three Christmas walks with her */
+ xfun:{name:"ชุดตลกคริสต์มาส",sheet:1,dye:{h:.33,s:.6,lm:1.0},sw:"#3f9a4c",hint:"ของขวัญในฉากจบคืนคริสต์มาส (เติมหลอดความสุขคริสต์มาสให้เต็ม)",need:G=>typeof xfunHave==="function"&&xfunHave(G)}, /* v1.91.483 (Man): Codex's comedy costumes — tree, snowman, reindeer, gift box, gingerbread */
  loy:{name:"ชุดไทยคืนลอยกระทง",sheet:1,dye:{h:.37,s:.62,lm:1.0},sw:"#2f8f4a",hint:"ชนะในศึกริมน้ำคืนลอยกระทง แล้วรับชุดจากจดหมายป้าแต๋ว",need:(G,f)=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.dress&&(f?G.ev.loy.dress[f.id]:Object.keys(G.ev.loy.dress).length)) /* v1.91.223: the week-end unlock check asks with no fighter — f.id on null threw every week after Loy Krathong (js_error "f.id", 7+ players) */}}; /* v1.89.27: the real Thai-dress pixel sheet, one girl at a time */
 const RB_H=[.93,.06,.14,.33,.55,.75]; /* rainbow bands, top to shoes: pink, orange, yellow, green, sky, violet */
 const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>h>.53&&h<.74&&s>.25&&l>.1,rin:(h,l,s)=>h>.2&&h<.45&&s>.25&&l>.08,
@@ -64,9 +65,10 @@ const xmasWear=f=>!!f&&LOY_SP.includes(f.id)&&f.canon&&(xmasLookNow()||(f.outfit
 /* v1.91.326 (Man drew Pailin's and Baiyok's Christmas sprites + specials): they wear them in the event bouts, or whenever their profile look is set to
    Christmas once the outfit is unlocked (they have no Outfit tab — the profile's “คริสต์มาส” button is the switch) */
 const xmasKey2=f=>!f?null:f.id==="pailin"?"pailin":(f.sprite==="baiyok"||f.sprite==="baiyok_white")?"baiyok":null;
-const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;const o=f.outfit==="xmas"||f.outfit==="base"?f.outfit:typeof xlOutOf==="function"?xlOutOf(f.id):"base";return o==="xmas"&&typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")?k:null;}catch(e){return null;}};
+const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;const o=["xmas","base","xfun"].includes(f.outfit)?f.outfit:typeof xlOutOf==="function"?xlOutOf(f.id):"base";return o==="xmas"&&typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")?k:null;}catch(e){return null;}};
+const xfunWear2=f=>{const k=xmasKey2(f);if(!k||xmasLookNow())return null;try{const o=["xmas","base","xfun"].includes(f.outfit)?f.outfit:typeof xlOutOf==="function"?xlOutOf(k==="pailin"?"pailin":"prod_B"):"base";return o==="xfun"&&typeof xfunHave==="function"&&xfunHave(G)?k:null;}catch(e){return null;}};
 /* v1.91.388 (Man, player report): their pixel outfit is its own pick in the "ชุด" tab (G.xlOut), no longer tied to the profile picture */
-const loyImg=(id,name,f)=>xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
+const loyImg=(id,name,f)=>f&&f.outfit==="xfun"&&f.camp==="player"&&LOY_SP.includes(id)&&!xmasLookNow()&&!loyLookNow()?name.replace(id+"_",id+"_xfun_"):xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
 /* v1.91.206 (Man: draw the men side-on, legs apart when they run) — a code-drawn man in profile, 24x32 pixels per frame, built from
    simple shapes and outlined automatically, laid out as a 512x768 sheet like the girls (row 2 = a 4-frame run, row 5 = arms up). */
 const MAN_SHEETS={};
@@ -108,8 +110,9 @@ function manSheet(id,o){if(MAN_SHEETS[id])return MAN_SHEETS[id];
   for(let r=0;r<6;r++)for(let c=0;c<4;c++){const fr=manFrame(o,r===2?"run":r===5?"win":"idle",c);x.drawImage(fr,c*CELL+left,r*CELL+top+(r!==2&&c%2?1:0),w,h);}
   return MAN_SHEETS[id]=cv;}
 function sheetFor(f){
-  {const k2=xmasWear2(f);if(k2)return img(k2+"_xmas_sheet.webp");}
+  {const k2=xmasWear2(f);if(k2)return img(k2+"_xmas_sheet.webp");const k3=xfunWear2(f);if(k3)return img(k3+"_xfun_sheet.webp");}
   if(xmasWear(f))return img(f.id+"_xmas_sheet.webp");
+  if(f.canon&&f.outfit==="xfun"&&f.camp==="player"&&LOY_SP.includes(f.id)&&!loyLookNow())return img(f.id+"_xfun_sheet.webp");
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
@@ -907,7 +910,7 @@ const npcSpCache={};
 function npcSp(f){if(!f||f.canon||f.spl||f.nl||f.rg||f.sprite||f.camp==="player"||f.camp==="quest"||!f.a)return null;
   if(npcSpCache[f.id])return npcSpCache[f.id];const W=["punch","kick","knee","elbow"],w=W.reduce((b,k)=>(f.a[k]||0)>(f.a[b]||0)?k:b,"punch"),L=NPC_SPN[w],h=hashStr(f.id);
   return npcSpCache[f.id]=[{w,def:L[h%L.length],npc:1,lite:1,p:.25,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w===w&&e.crit}];}
-const spExtra=f=>{const L=spExtra0(f),k=xmasWear2(f);return L&&k?L.map(m=>({...m,img:k+"_xmas_special"})):L;};
+const spExtra=f=>{const L=spExtra0(f),k=xmasWear2(f),k3=!k&&xfunWear2(f);return L&&k?L.map(m=>({...m,img:k+"_xmas_special"})):L&&k3?L.map(m=>({...m,img:k3+"_xfun_special"})):L;};
 const spExtra0=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||SP_NAMED[f.id]||(f.sprite&&SP_NAMED[f.sprite])||npcSp(f)||null):null;
 /* v1.89.24: arena art with the ring in the middle distance — zoom in so the fighters' feet (80% down the stage) land on the canvas (fy = that spot in the art) */
 const BG_FIT={"bg_loy_ring.webp":{z:1.6,fy:.655}};
