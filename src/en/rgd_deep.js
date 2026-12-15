@@ -58,7 +58,7 @@ const RD_EV=[
   {n:"baibua",f:"pout",l:"casual",t:"In the ring I can shout and I'm not afraid of anyone. Out of it I say sorry to everyone and smile at everyone. People like the Bua who smiles. But the Bua who smiles is tired."},
   {n:"baibua",f:"pout",l:"casual",t:"And if the one who shouts is really me, then I'm not the good girl my mother wants, am I?"},
   {n:"nar",t:"Baibua looks in the mirror, not smiling.",choice:[
-   {t:"You don't have to know the answer today. But there are no customers at this camp. If you don't feel like smiling, don't.",fx:G=>{add(G,"baibua","bond",4);add(G,"baibua","trust",4);rdSet(G,"bbFree",1);},then:[
+   {t:"No need to rush to decide which one is the real you. Here at the camp you don't have to smile to please anyone. If you don't feel like smiling, don't.",fx:G=>{add(G,"baibua","bond",4);add(G,"baibua","trust",4);rdSet(G,"bbFree",1);},then:[
     {n:"baibua",f:"surprised",l:"casual",t:"…I don't have to smile?"},
     {n:"nar",t:"Baibua tries a blank face in the mirror. Not a receptionist, not a fighter, just a sleepy young woman."},
     {n:"baibua",f:"happy",l:"casual",t:"…My face isn't scary when I don't smile."},
@@ -91,7 +91,7 @@ const RD_EV=[
   {n:"nar",t:"Four in the morning. You wake to the steady thud of pads. Tabtim is kicking a pad hung on a post, alone. There's blood on the knuckles of her wraps."},
   {n:"tabtim",f:"surprised",l:"casual",t:"…Manager, why are you up? Go back to bed. I'm just doing a little extra."},
   {n:"nar",t:"She smiles, but it doesn't reach her eyes."},
-  {n:"tabtim",f:"sad",l:"casual",t:"…Ninth means eight people are better than me. Nil sent one word: 'Nine.'"},
+  {n:"tabtim",f:"sad",l:"casual",t:"…Ninth means eight people are better than me. Nil texted: 'Only ninth?'"},
   {n:"tabtim",f:"sad",l:"casual",t:"I laugh every time I lose, manager. If I don't laugh, I'll cry. Everyone thinks Tabtim never gets stressed."},
   {n:"tabtim",f:"sad",l:"casual",t:"I'm not enough. I want to reach the national top, but the more I train, the further away it looks."},
   {n:"nar",t:"Blood seeps through the wrap in one more spot.",choice:[

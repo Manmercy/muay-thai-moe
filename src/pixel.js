@@ -1000,7 +1000,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       const wc=HIT_COL[e.w]||"#fff3a6",H0=this.cv?this.cv.height:540,iy=H0*(e.w==="kick"?.6:e.w==="knee"?.62:.5),ix=def.x+(def.side==="A"?26:-26);
       this.fx.push({whoosh:1,x0:atk.x,x1:ix,y:iy,t0:now,col:wc,w:e.w,dir:def.side==="A"?-1:1});
       this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
-      this.fx.push({x:ix,y:iy-H0*.08,t0:HT,txt:e.crit?"ผัวะ!!":HIT_WORD[e.w]?HIT_WORD[e.w][Math.floor(Math.random()*HIT_WORD[e.w].length)]:["ปั้ก!","ตุ้บ!","เพี้ยะ!","ผัวะ!"][Math.floor(Math.random()*4)],big:!!e.crit,col:wc,pop:1});
+      this.fx.push({x:ix,y:iy-H0*.08,t0:HT,txt:e.ev==="counter"&&e.crit?"สวนคริ!!":e.combo>=2?`หมัดชุด x${e.combo}!`:e.crit&&e.w==="elbow"?"ศอกคม!!":e.crit?"ผัวะ!!":HIT_WORD[e.w]?HIT_WORD[e.w][Math.floor(Math.random()*HIT_WORD[e.w].length)]:["ปั้ก!","ตุ้บ!","เพี้ยะ!","ผัวะ!"][Math.floor(Math.random()*4)],big:!!e.crit||e.combo>=3,col:wc,pop:1});
       if(!HIT_CALM()){this.zoomAt=HT;this.zoomAmt=e.crit?.07:.025;}
       if(e.crit){this.flashAt=HT;this.flashCol=wc;}
       def.x+=def.side==="A"?-14:14;}
