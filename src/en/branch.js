@@ -215,14 +215,38 @@ function brTitle(G,B){const F=(B.fighters||[]).filter(f=>!f.inj).sort((a,b)=>b.s
 The whole province knows the Sirichai name now · branch reputation +8 · main camp reputation +1`});}
   else brLog(B,`${brName(F,B.r)} went for the provincial title of ${D?D.name:""} lost in the final. Next year, then`,"");}
 /* ---------- the monthly report (one letter for every branch) ---------- */
-function brMonthly(G){const L=brList(G);if(!L.length)return;const lines=[];let tot=0;
-  for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out;tot+=net;B.hist=(B.hist||[]).concat([{w:gameWeek(G),inc:M.inc,out:M.out,stu:B.stu,rep:Math.round(B.rep)}]).slice(-12);
-    const best=(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk)[0];
-    lines.push(`Branch: ${RG[r].name}: students ${B.stu} · fighters won ${M.w} lost ${M.l} · ${net>=0?"profit":"loss"} ${fmt(Math.abs(net))}${best?` · top fighter ${brName(best,r)}`:""}`);
+/* v1.91.479 (Man: "รายงานของสาขามาทุกเดือน ทางจดหมาย ถึงภาพรวมค่ายสาขา"): one letter a month with the whole picture of every branch —
+   money (and against last month), students, fame, fighters and the standout, staff, buildings, orders, the month's notable news,
+   and one plain tip — so the player only needs to open a branch when the letter says something is worth doing */
+function brTip(G,B){const L=brLoc(B),need=k=>(B.fac[k]||0)<L.cap[k];
+  if(!brStaff(B,"mgr"))return "No branch manager yet · hire one to set 2 orders";
+  if(!brStaff(B,"teacher"))return "No class teacher yet · hire one and more students will come";
+  if(!brStaff(B,"coach"))return "No coach yet · hire one and fighters will apply";
+  if(B.dem>brCap(B)&&need("class"))return "More students want in than fit · expand the class yard for more fees";
+  if((B.fighters||[]).length>=brDorm(B)&&need("dorm"))return "Dorm full · build more rooms for more fighters";
+  const H=B.hist||[];if(H.length>=2&&H.slice(-2).every(h=>h.inc-h.out<0))return "Losing money two months running · try the \"Cut costs\" or \"Cheap kids' classes\" order";
+  if(!(B.ord||[]).some(Boolean))return "No orders set · set them and the branch runs them every week";
+  return "Nothing to do this month · let the branch run.";}
+function brMonthly(G){const L=brList(G);if(!L.length)return;const parts=[];let tot=0;const now=gameWeek(G);
+  for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out,prev=(B.hist||[]).slice(-1)[0];tot+=net;
+    const repNow=Math.round(B.rep),dRep=prev?repNow-prev.rep:0;
+    B.hist=(B.hist||[]).concat([{w:now,inc:M.inc,out:M.out,stu:B.stu,rep:repNow}]).slice(-12);
+    const F=(B.fighters||[]).map(f=>({f,x:G.F[f.id]})).filter(o=>o.x),best=F.slice().sort((a,b)=>ovr(b.x.a)-ovr(a.x.a))[0],hurt=F.filter(o=>o.f.inj>0);
+    const st=k=>{const s2=brStaff(B,k);return s2?`${brName(s2,r)} ${"★".repeat(s2.sk)}`:"Empty";},Lc=brLoc(B);
+    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,2).map(l=>`  • ${l.t}`);
+    parts.push([`━━ Branch: ${RG[r].name} · ${Lc.n} ━━`,
+      `Money: in ${fmt(M.inc)} · paid ${fmt(M.out)} · ${net>=0?"profit":"loss"} ${fmt(Math.abs(net))}${prev?` (last month ${fmt(prev.inc-prev.out)})`:""}`,
+      `Tuition: ${B.stu}/${brCap(B)} · fame ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · morale ${Math.round(B.mood)}`,
+      `Fighters: ${F.length}/${brDorm(B)} · this month won ${M.w} lost ${M.l}${best?` · best: ${best.x.name} Lv.${best.x.lvl} (${best.x.rec.w}-${best.x.rec.l})`:""}${hurt.length?` · hurt: ${hurt.map(o=>o.x.name).join(", ")}`:""}`,
+      `Staff: manager ${st("mgr")} · coach ${st("coach")} · class teacher ${st("teacher")}`,
+      `Buildings: ${Object.entries(BR_FAC).map(([k,Fx])=>`${Fx.n} ${B.fac[k]||0}/${Lc.cap[k]}`).join(" · ")}`,
+      `Orders: ${(B.ord||[]).filter(Boolean).map(o=>BR_ORD[o.k].n).join(", ")||"Not set"}`,
+      ...(news.length?["This month's news:",...news]:[]),
+      `Tip: ${brTip(G,B)}`].join("\n"));
     B.mon={inc:0,out:0,w:0,l:0};}
-  addMail(G,{kind:"letter",from:"Sirichai camp · Branches",title:"Monthly branch report",body:lines.join("\n")+`
+  addMail(G,{kind:"letter",from:"Sirichai · Branch office",title:`Monthly branch report · ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))}`,body:parts.join("\n\n")+`
 
-All branches this month: ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))} · details in Camp ▸ Branches`,brRep:1});}
+All branches this month: ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))} · open a branch in Camp ▸ Business ▸ Branches`,brRep:1});}
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];
