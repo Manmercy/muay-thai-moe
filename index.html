@@ -4651,26 +4651,76 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .brtabs{display:flex}.brtabs button{flex:1 1 0;min-width:0}.brgirls{display:flex;flex-wrap:wrap;gap:4px}
 .brbody .px.card{margin:6px 0}
 
-/* v1.91.485 report juice */
-.whero .wh-bar i{animation:none}
+/* v1.91.486 report animations: climb · bricks · rocket · soft (+ milestone cards). Every decoration stays once it has popped in. */
+.whn{font-variant-numeric:tabular-nums}.whero .nw{white-space:nowrap}
+.whero .wh-chart{position:relative}
+.whero .wh-bar i{position:relative;animation:none}
 .whero.pend .wh-bar i{transform:scaleY(0)}
-.whero.pend.go .wh-bar i{animation:whrise .55s cubic-bezier(.2,1.5,.4,1) calc(.12s + var(--d)) both}
+.whero.pend .wh-bar.up i{animation:whrise .5s cubic-bezier(.2,1.6,.4,1) both}
+.whero.pend.m-climb .wh-bar.up i{animation:whjelly .5s cubic-bezier(.2,1.6,.4,1) both}
+.whero.pend .wh-bar.up.ease i{animation:whrise .7s ease-out both}
+.whero.pend.m-bricks .wh-bar i{transform:none;background:none;box-shadow:none}
+.whero.pend .wh-bar.hold i{transform:scaleY(var(--hold,.8));transition:transform .2s ease-out}
+.whero.pend .wh-bar.charge{animation:whcharge .5s linear}
+.whero.pend .wh-bar.blast i{animation:whblast .34s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes whrise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.whero .wh-bar.now{position:relative}
-.whero .wh-bar.now::before{content:"";position:absolute;left:50%;bottom:calc(var(--h) - 6px);width:8px;height:8px;margin-left:-4px;opacity:0;pointer-events:none;
-  box-shadow:-18px -14px 0 var(--gold),18px -14px 0 var(--gold),0 -24px 0 #fff,-26px 2px 0 #ffd979,26px 2px 0 #ffd979,-10px -26px 0 #ffd979,10px -26px 0 #fff}
-.whero.burst .wh-bar.now::before{animation:whspark .7s steps(6) both}
-.whero.burst .wh-bar.now i{animation:whglow 1.2s ease-out both}
+@keyframes whjelly{0%{transform:scale(1.25,0)}55%{transform:scale(.9,1.12)}80%{transform:scale(1.04,.97)}100%{transform:none}}
+@keyframes whblast{from{transform:scaleY(var(--hold,.8))}to{transform:none}}
+@keyframes whcharge{0%,100%{transform:none}20%{transform:translateX(-1.5px)}40%{transform:translateX(2px)}60%{transform:translateX(-2px)}80%{transform:translateX(2.5px)}}
+/* bricks */
+.wh-blks{position:absolute;inset:0;display:flex;flex-direction:column-reverse;gap:2px;overflow:visible}
+.wh-blks b{display:block;height:8px;flex:0 0 8px;background:#5b4a8a;box-shadow:inset 0 -2px 0 #3f3368;opacity:0;transform:translateY(-110px)}
+.wh-bar.now .wh-blks b{background:var(--gold);box-shadow:inset 0 -2px 0 #b8892a}
+.wh-blks b.in{animation:whdrop .3s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes whdrop{0%{opacity:1;transform:translateY(-110px)}80%{transform:translateY(0)}90%{transform:translateY(-3px)}100%{opacity:1;transform:none}}
+.wh-crown{position:absolute;left:50%;bottom:100%;width:24px;height:16px;margin:0 0 2px -12px;background:var(--gold);clip-path:polygon(0 100%,0 25%,25% 60%,50% 0,75% 60%,100% 25%,100% 100%);filter:drop-shadow(0 0 5px #ffd979)}
+.whero.pend .wh-crown{opacity:0}.whero.pend.crowned .wh-crown{animation:whcrown .5s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes whcrown{0%{opacity:1;transform:translateY(-90px) rotate(-30deg)}70%{transform:translateY(4px) rotate(4deg)}100%{opacity:1;transform:none}}
+.wh-tw{position:absolute;left:calc(50% + var(--x));bottom:calc(100% - var(--y) * -1);width:4px;height:4px;background:#fff;animation:whtw 1.6s ease-in-out var(--dl) infinite}
+.whero.pend:not(.burst) .wh-tw{display:none}
+@keyframes whtw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+/* climb line + badge */
+.wh-line{position:absolute;left:0;right:0;top:0;bottom:16px;width:100%;height:calc(100% - 16px);overflow:visible;pointer-events:none;z-index:2}
+.wh-line polyline{fill:none;stroke:var(--gold);stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px rgba(242,193,78,.8))}
+.whero.pend .wh-line{clip-path:inset(-10px 100% -10px 0)}.whero.pend.trace .wh-line{transition:clip-path .7s cubic-bezier(.5,0,.2,1);clip-path:inset(-10px -10px -10px 0)}
+.wh-badge,.wh-rib{position:absolute;left:50%;bottom:100%;margin-bottom:6px;white-space:nowrap;font-style:normal;font-weight:800;font-size:12px;z-index:3}
+.wh-badge{transform:translateX(-50%);padding:1px 6px;color:#1a1206;background:var(--gold);box-shadow:0 2px 0 #8a6414}
+.wh-rib{left:auto;right:-6px;padding:2px 8px;color:#fff;background:#d23b48;box-shadow:0 3px 0 #7a1c25;transform:rotate(8deg)}
+.whero.pend .wh-badge,.whero.pend .wh-rib{opacity:0}
+.whero.pend.burst .wh-badge{animation:whpop .45s cubic-bezier(.2,1.8,.4,1) forwards}
+.whero.pend.burst .wh-rib{animation:whstamp .4s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes whpop{0%{opacity:1;transform:translate(-50%,6px) scale(0)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes whstamp{0%{opacity:0;transform:rotate(-20deg) scale(2.4)}60%{opacity:1}100%{opacity:1;transform:rotate(8deg) scale(1)}}
+.wh-shine{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wh-shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:whsweep 2.6s ease-in-out infinite}
+.whero.pend:not(.burst) .wh-shine{display:none}
+@keyframes whsweep{0%{left:-60%}55%,100%{left:130%}}
+/* rocket: the old best */
+.wh-ghost{position:absolute;left:0;right:0;bottom:calc(16px + (100% - 16px) * var(--g) / 100);border-top:2px dashed rgba(255,255,255,.35);pointer-events:none;z-index:1}
+.wh-ghost small{position:absolute;left:0;top:-15px;font-size:10px;color:rgba(255,255,255,.65);font-style:normal}
+/* the finish */
+.whero.burst .wh-bar.now{animation:whglow 1.2s ease-out}
 .whero.burst .wh-t b{animation:whpunch .45s cubic-bezier(.2,1.6,.4,1)}
-.whero.burst{animation:whflash .6s ease-out}
-.wh-streak.pop{animation:whflame .6s cubic-bezier(.2,1.8,.4,1)}
-@keyframes whspark{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.8) translateY(-10px)}}
+.whero.shake{animation:whshake .35s linear}
+.whero.burst:not(.m-soft){animation:whflash .6s ease-out}
 @keyframes whglow{0%{filter:brightness(1.9) drop-shadow(0 0 10px #ffd979)}100%{filter:none}}
-@keyframes whpunch{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
-@keyframes whflash{0%{box-shadow:inset 0 0 0 2px var(--gold-d),0 0 0 rgba(242,193,78,0)}30%{box-shadow:inset 0 0 0 3px var(--gold),0 0 24px rgba(242,193,78,.45)}100%{box-shadow:inset 0 0 0 2px var(--gold-d),0 0 0 rgba(242,193,78,0)}}
-@keyframes whflame{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(-6deg)}70%{transform:scale(.95) rotate(3deg)}100%{transform:scale(1)}}
-.whn{display:inline-block;min-width:2.2ch;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.whero .wh-bar i,.whero.pend .wh-bar i,.whero.pend.go .wh-bar i{animation:none;transform:none}.whero.burst,.whero.burst .wh-t b,.wh-streak.pop,.whero.burst .wh-bar.now::before,.whero.burst .wh-bar.now i{animation:none}}
+@keyframes whpunch{40%{transform:scale(1.08)}100%{transform:none}}
+@keyframes whshake{20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,2px)}80%{transform:translate(2px,0)}}
+@keyframes whflash{0%{box-shadow:inset 0 0 0 2px var(--gold-d)}30%{box-shadow:inset 0 0 0 3px var(--gold),0 0 24px rgba(242,193,78,.45)}100%{box-shadow:inset 0 0 0 2px var(--gold-d)}}
+.wh-streak.pop{animation:whflame .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes whflame{35%{transform:scale(1.35) rotate(-6deg)}70%{transform:scale(.95) rotate(3deg)}100%{transform:none}}
+/* milestone cards + the "next one" line */
+.whmsl{display:grid;gap:6px;margin-top:4px}
+.whms{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(90deg,#3b2a12,#2a1f3e);box-shadow:inset 0 0 0 2px var(--gold)}
+.whms b{display:block;font-size:15px;line-height:1.3;color:#ffe4a3}.whms small{font-size:12px;color:var(--muted)}
+.whms .whms-ic{font-size:24px;width:36px;text-align:center}
+.whero.pend .whms{opacity:0;transform:scale(.6)}.whero.pend .whms.in{animation:whmsin .5s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes whmsin{0%{opacity:0;transform:scale(.4) rotate(-4deg)}100%{opacity:1;transform:none}}
+.whnear{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:2px}
+.whnear>div{flex:1;display:grid;gap:4px}.whnear i{display:block;height:6px;background:#2a2244;box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.whnear i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);background:var(--gold)}
+.whero.pend .whnear i::after{width:0;transition:width .8s ease-out}.whero.pend .whnear.in i::after{width:var(--p)}
+@media (prefers-reduced-motion:reduce){.whero.pend .wh-bar i,.whero.pend .wh-bar.up i,.whero.pend .wh-blks b,.whero.pend .wh-crown,.whero.pend .wh-badge,.whero.pend .wh-rib,.whero.pend .whms{animation:none!important;transform:none!important;opacity:1!important}.whero.pend .wh-line{clip-path:none}.whero.shake,.whero.burst,.wh-streak.pop,.wh-tw,.wh-shine::after{animation:none!important}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -6406,6 +6456,7 @@ function applyResult(G,F,booking){
       if(!had&&hotForm(me))G.log.push(`🔥 ${me.name}ชนะติดกัน ${HOT_AT} ไฟต์ ได้ฉายา "${T.name}" · ${T.desc}`);else if(had&&!hotForm(me))G.log.push(`${me.name}เสียฉายา "${T.name}" · ชนะติดกันใหม่อีก ${HOT_AT} ไฟต์เพื่อเอาคืน`);} /* v1.91.5 hot-form titles */me.lastFight=G.week;me.lastFightAbs=gameWeek(G);
     me.fatigue=clamp(me.fatigue+(booking.ev?4:off?14:22),0,100);
     const s=side==="A"?A:B;
+    if(me.camp==="player"&&!booking.ev){try{const M=G.ms=G.ms||{},P=(M.f=M.f||{}),p=P[me.id]=P[me.id]||{};const ko=res==="W"&&/KO|น็อก/.test(r.type||"");M.fights=(M.fights||0)+1;p.fights=(p.fights||0)+1;if(res==="W"){M.wins=(M.wins||0)+1;p.wins=(p.wins||0)+1;}if(ko){M.kos=(M.kos||0)+1;p.kos=(p.kos||0)+1;}M.landed=(M.landed||0)+(s.landed||0);p.landed=(p.landed||0)+(s.landed||0);M.pay=(M.pay||0)+Math.max(0,+(booking.pay||0)||0);}catch(e){}} /* v1.91.486 milestone counters (Duolingo-style "500 strikes landed") */
     if(r.towel&&side==="A"){if(s.hp<20&&!off)me.injury=Math.max(me.injury,1);me.morale=clamp(me.morale-8,0,100);} /* v1.88: the towel spares her — at most a week off, but it stings */
     else if(s.hp<40&&!off&&mulberry32(F.seed+(side==="A"?1:2))()<(G.diff==="easy"&&me.camp==="player"?.25:.45)*(typeof careInjMul==="function"?careInjMul(me):1))me.injury=Math.max(me.injury,(G.diff==="easy"&&me.camp==="player"?1:2)+(s.hp<15?2:0)); /* v1.91.224 (Man): easy mode is the cosy one — fewer and shorter injuries for our fighters */
     if(res==="L"&&/KO|TKO/.test(r.type)&&!booking.pro&&!booking.ev)me.injury=Math.max(me.injury,booking.dm?1:G.diff==="easy"&&me.camp==="player"?2:3); // v1.37.1: a Death Match KO costs one week, not three
@@ -13568,6 +13619,13 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     /* v1.91.485 (Man: the Duolingo-style report needs juice) — a rising bar tick (pitch climbs a pentatonic step per bar) and the "camp levelled up" chime */
     if(kind.startsWith("whrise")){const i=+kind.slice(6)||0,P=[523,587,659,784,880,1047,1175,1319,1568];const f=P[Math.min(i,P.length-1)];this.tone(t,{f,type:"square",dur:.06,peak:.1});this.tone(t,{f:f*2,type:"triangle",dur:.09,peak:.05});}
     if(kind==="whup"){[784,988,1175,1568].forEach((f,i)=>this.tone(t+i*.07,{f,type:"triangle",dur:i===3?.55:.12,peak:.2}));this.tone(t+.21,{f:2093,type:"sine",dur:.7,peak:.06});this.noiseHit(t+.2,{f:5000,type:"highpass",dur:.35,peak:.07});}
+    if(kind==="whsweep"){this.tone(t,{f:330,to:1320,type:"sawtooth",dur:.7,peak:.045});}
+    if(kind==="whcharge"){this.tone(t,{f:180,to:720,type:"square",dur:.5,peak:.07});this.noiseHit(t,{f:800,type:"bandpass",q:1,dur:.5,peak:.08,sweep:3});}
+    if(kind==="whlaunch"){this.noiseHit(t,{f:2500,type:"bandpass",q:.7,dur:.45,peak:.35,sweep:.15});this.tone(t,{f:220,to:1760,type:"triangle",dur:.35,peak:.12});}
+    if(kind==="whstamp"){this.tone(t,{f:110,to:55,type:"square",dur:.18,peak:.3});this.noiseHit(t,{f:900,dur:.12,peak:.5});}
+    if(kind==="whthud"){this.tone(t,{f:90,to:45,type:"triangle",dur:.2,peak:.35});this.noiseHit(t,{f:600,dur:.1,peak:.35});}
+    if(kind==="whms"){[659,880,1319].forEach((f,i)=>this.tone(t+i*.06,{f,type:"square",dur:i===2?.3:.07,peak:.1}));this.tone(t+.12,{f:2637,type:"sine",dur:.4,peak:.04});}
+    if(kind==="whsoft"){this.tone(t,{f:523,type:"triangle",dur:.25,peak:.12});this.tone(t+.18,{f:659,type:"triangle",dur:.35,peak:.1});this.tone(t+.36,{f:784,type:"sine",dur:.6,peak:.08});}
     if(kind==="whflame"){this.noiseHit(t,{f:1800,type:"bandpass",q:.6,dur:.28,peak:.18,sweep:.5});this.tone(t+.05,{f:660,to:1320,type:"triangle",dur:.18,peak:.1});}
     if(kind==="tick"){this.tone(t,{f:1500,type:"triangle",dur:.03,peak:.14});}
     if(kind==="choose"){this.tone(t,{f:660,type:"square",dur:.05,peak:.14});this.tone(t+.05,{f:990,type:"square",dur:.06,peak:.12});}
@@ -13783,7 +13841,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.485";
+const VERSION="1.91.486";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -17217,29 +17275,107 @@ ACT.ganttall=()=>{UI.ganttAll=!UI.ganttAll;render();};
 function campPower(G){return roster(G).reduce((n,f)=>n+ovr(f.a),0);}
 function playStreak(){try{const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),y=new Date(d-864e5),yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
   const S=JSON.parse(localStorage.getItem("mtm-streak")||"{}");if(S.last!==k){S.n=S.last===yk?(S.n||0)+1:1;S.last=k;localStorage.setItem("mtm-streak",JSON.stringify(S));}return S.n||1;}catch(e){return 1;}}
-/* v1.91.485 (Man: "animation and cool sound effects for the Duolingo-style report") — plays once per week when the report opens:
-   bars rise one by one with climbing ticks, numbers count up, this week's bar bursts gold with a chime, the streak flame pops */
-function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
-  const rm=JUICE_RM(),bars=[...H.querySelectorAll(".wh-bar")],n=bars.length,step=60,t0=120,end=t0+Math.max(0,n-1)*step+420;
-  H.classList.add("go");
-  if(!rm)bars.forEach((b,i)=>setTimeout(()=>{if(!H.isConnected)return;AU.sfx("whrise"+i);},t0+i*step));
-  H.querySelectorAll(".whn").forEach(el=>{const to=parseFloat(el.dataset.to),fr=parseFloat(el.dataset.from||"0");if(isNaN(to))return;if(rm){el.textContent=to.toFixed(1);return;}
-    const T0=performance.now(),D=Math.max(500,end-80);el.textContent=fr.toFixed(1);const tick=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-T0)/D),e=1-Math.pow(1-k,3);el.textContent=(fr+(to-fr)*e).toFixed(1);if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});
-  setTimeout(()=>{if(!H.isConnected)return;H.classList.add("burst");AU.sfx("whup");if(navigator.vibrate&&!rm)try{navigator.vibrate(18);}catch(e){}},end);
-  const fl=H.querySelector(".wh-streak.hot");if(fl)setTimeout(()=>{if(!H.isConnected)return;fl.classList.add("pop");AU.sfx("whflame");},end+520);}
+/* v1.91.486 (Man: "mix all three, keep it varied and encouraging like Duolingo — 'you've trained Kati 500 times'") —
+   the weekly report opens with one of four animations picked by what happened: a new camp-power record → ROCKET (charge, blast past the
+   old best, "สถิติใหม่!"), a normal week → CLIMB (jelly bars, a gold line traced over the tops, "+N%" badge) or BRICKS (pixel blocks drop
+   and stack, a crown lands), alternating week by week, and a week that dipped → SOFT (bars ease up, a kind line, no fanfare).
+   Below it: milestone cards ("ฝึกซ้อมกะทิไปแล้ว 500 ครั้ง!") that stamp in, or — on a quiet week — how close the next one is.
+   Everything that pops in stays on screen. */
+const msN=n=>Math.round(n).toLocaleString("en-US");
+const MS_DEF=[ /* [key, thresholds, icon, text(n, name), small line] — per-fighter keys start with "f:" */
+ ["f:train",[30,60,100,200,300,500,750,1000,1500,2000,3000],"🥊",(n,nm)=>`ฝึกซ้อม${nm}ไปแล้ว ${msN(n)} ครั้ง!`,"ซ้อมสัปดาห์ละ 6 วัน ทุกครั้งนับหมด"],
+ ["f:landed",[50,100,250,500,1000,2000,3500,5000,10000],"💥",(n,nm)=>`${nm}ออกอาวุธเข้าเป้าไปแล้ว ${msN(n)} ครั้ง!`,"นับทุกหมัด เตะ เข่า ศอก ที่โดนบนเวที"],
+ ["f:wins",[1,3,5,10,15,25,50,75,100],"🏆",(n,nm)=>n===1?`${nm}ชนะไฟต์แรกแล้ว!`:`${nm}ชนะมาแล้ว ${n} ไฟต์!`,"ชัยชนะแต่ละไฟต์มาจากการซ้อมทุกวัน"],
+ ["kos",[1,3,5,10,25,50,100],"⚡",n=>n===1?"น็อกเอาต์ครั้งแรกของค่าย!":`ค่ายของคุณน็อกคู่ชกไปแล้ว ${n} ครั้ง!`,"ทั้งเวทีลุกขึ้นยืนทุกครั้ง"],
+ ["fights",[1,5,10,25,50,100,200,300],"🔔",n=>n===1?"ไฟต์แรกของค่ายศิริชัยยุคใหม่!":`ส่งนักมวยขึ้นเวทีไปแล้ว ${n} ไฟต์`,"แพ้หรือชนะ ทุกไฟต์คือประสบการณ์"],
+ ["earned",[10000,25000,50000,100000,250000,500000,1000000,2000000],"💰",n=>`หาเงินเข้าค่ายได้รวม ${fmt(n)}!`,"ค่าเรียน ค่าตัว และรายได้ทุกทาง"],
+ ["chats",[5,10,25,50,100,200,365],"💬",n=>`แชทกับคนในค่ายไปแล้ว ${n} ครั้ง ♥`,"ความสนิทสร้างได้ทีละข้อความ"],
+ ["hangs",[3,5,10,25,50,100],"🎡",n=>`ใช้เวลาด้วยกันไปแล้ว ${n} ครั้ง`,"ความทรงจำดี ๆ ทำให้ทีมแน่นขึ้น"],
+ ["gifts",[3,10,25,50,100],"🎁",n=>`ให้ของขวัญไปแล้ว ${n} ชิ้น`,"ของเล็ก ๆ ที่มีความหมาย"],
+ ["weeks",[4,10,26,52,78,104,156,208],"📅",n=>`บริหารค่ายมาแล้ว ${n} สัปดาห์!`,"ขอบคุณที่ไม่ทิ้งค่ายศิริชัย"]];
+function msVal(key,id){const M=G.ms||{};if(key.startsWith("f:")){const k=key.slice(2);return ((M.f||{})[id]||{})[k]||0;}return M[key]||0;}
+function msTier(T,v){let t=0;for(const x of T)if(v>=x)t=x;return t;}
+function msNext(T,v){return T.find(x=>x>v)||null;}
+/* called once per finished week (after the engine's own weekFinish): counts this week's training, chats, days out, gifts, money,
+   then lists the milestones crossed since last week */
+function msWeek(G,pre){const M=G.ms=G.ms||{};const P=M.f=M.f||{};M.seen=M.seen||{};
+  for(const id of pre.trained){const p=P[id]=P[id]||{};p.train=(p.train||0)+6;M.train=(M.train||0)+6;}
+  M.chats=(M.chats||0)+pre.chats;M.hangs=(M.hangs||0)+pre.hang;M.gifts=(M.gifts||0)+pre.gifts;M.weeks=(M.weeks||0)+1;
+  const R=G.lastReport||{};M.earned=(M.earned||0)+Math.max(0,Math.round(R.inc||0))+Math.max(0,Math.round((M.pay||0)-(M.payCounted||0)));M.payCounted=M.pay||0;
+  const out=[];const ids=roster(G).map(f=>f.id);
+  for(const [key,T,ic,txt,sub] of MS_DEF){const list=key.startsWith("f:")?ids:[null];
+    for(const id of list){const v=msVal(key,id),tier=msTier(T,v),sk=key+(id?":"+id:"");if(tier>(M.seen[sk]||0)){M.seen[sk]=tier;out.push({key,id,n:tier,ic,i:T.indexOf(tier)});}}}
+  /* the rarest first; at most three a week so the report stays short */
+  out.sort((a,b)=>b.i-a.i);R.ms=out.slice(0,3);}
+{const ow=weekFinish;weekFinish=function(G){let pre=null;
+  try{const wk=gameWeek(G);pre={trained:roster(G).filter(f=>!f.injury&&!(typeof isAway==="function"&&isAway(G,f.id))&&f.plan&&f.plan.preset!=="rest").map(f=>f.id),
+    chats:Object.values(G.chatLast||{}).filter(w=>w===G.week).length,hang:G.freeUsed?1:0,gifts:roster(G).filter(f=>f.giftWeek===wk).length};}catch(e){}
+  const r=ow.apply(this,arguments);try{if(pre&&!G.casual)msWeek(G,pre);}catch(e){}return r;};}
+function msCardHTML(m,k){const D=MS_DEF.find(d=>d[0]===m.key);if(!D)return "";const f=m.id?G.F[m.id]:null;
+  return `<div class="whms" style="--k:${k}">${f?faceImg(f,"sm"):`<span class="whms-ic">${D[2]}</span>`}<div><b>${D[3](m.n,f?esc(f.name):"")}</b><small>${D[4]}</small></div></div>`;}
+/* a quiet week: the nearest next milestone, as a progress line */
+function msNearHTML(){const ids=roster(G).map(f=>f.id);let best=null;
+  for(const [key,T] of MS_DEF){if(["earned","weeks"].includes(key))continue;for(const id of key.startsWith("f:")?ids:[null]){const v=msVal(key,id),nx=msNext(T,v);if(!nx||!v)continue;const p=v/nx;if(!best||p>best.p)best={key,id,v,nx,p};}}
+  if(!best)return "";const D=MS_DEF.find(d=>d[0]===best.key),f=best.id?G.F[best.id]:null,left=best.nx-best.v;
+  const what={"f:train":"ครั้งที่ซ้อม","f:landed":"ครั้งที่เข้าเป้า","f:wins":"ไฟต์ที่ชนะ",kos:"ครั้งที่น็อก",fights:"ไฟต์",chats:"แชท",hangs:"ครั้งที่ไปเที่ยว",gifts:"ของขวัญ"}[best.key]||"";
+  return `<div class="whnear"><span>${D[2]}</span><div><small>อีก ${msN(left)} ${what} ${f?esc(f.name):"ค่าย"}จะครบ ${msN(best.nx)}</small><i style="--p:${Math.round(best.p*100)}%"></i></div></div>`;}
+const WH_HEAD={ko:["น็อกเอาต์! {n}ทำให้ทั้งเวทีลุกขึ้นยืน","{n}ปิดไฟต์ก่อนครบยก! ค่ายเราดุจริง"],
+  win:["ชนะ {w} ไฟต์! ค่ายของคุณกำลังมาแรง","{n}คว้าชัยมาได้! ทั้งค่ายฮือฮา","ชัยชนะ! ชื่อค่ายศิริชัยเริ่มดังอีกครั้ง"],
+  record:["สถิติใหม่! ค่ายแข็งแกร่งที่สุดเท่าที่เคยมี","ทะลุสถิติ! พลังค่ายสูงสุดตลอดกาล","ไม่เคยแข็งแกร่งเท่านี้มาก่อน!"],
+  big:["ค่ายของคุณแข็งแกร่งขึ้น!","สัปดาห์นี้ซ้อมได้เนื้อ ๆ","เหงื่อทุกหยดไม่สูญเปล่า"],
+  small:["นักมวยของคุณพัฒนาขึ้นอีกก้าว","ก้าวเล็ก ๆ ก็คือก้าว","ค่อย ๆ ไต่ขึ้นไปทีละขั้น"],
+  loss:["แพ้ได้ แต่ห้ามหยุด ครูแดงว่าแชมป์ทุกคนเคยแพ้","บาดแผลวันนี้คือบทเรียนวันหน้า","ล้มแล้วลุก นั่นแหละนักมวย"],
+  rest:["พักก็คือการฝึก กล้ามเนื้อโตตอนพัก","สัปดาห์นี้ชาร์จแบต เตรียมพุ่ง","ร่างกายขอพัก ใจยังสู้เต็มร้อย"]};
+const whPick=(k,wk,map)=>{const L=WH_HEAD[k];return L[wk%L.length].replace("{n}",map.n||"").replace("{w}",map.w||"");};
 function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const pts=Object.keys(G.tl||{}).map(Number).sort((a,b)=>a-b).map(k=>G.tl[k]).filter(t=>t.s===S&&t.pw!=null).slice(-8);
   const gain=(r.gains||[]).reduce((n,x)=>n+Object.values(x.gains||{}).reduce((a,b)=>a+b,0),0);
   if(pts.length<2){const now=pts.length?pts[pts.length-1].pw:campPower(G);pts.splice(0,pts.length,{w:r.week-1,pw:+(now-gain).toFixed(1)},{w:r.week,pw:now});}
-  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(.5,hi-lo);
-  const wins=(G.cal||[]).filter(c=>(c.season||1)===S&&c.wk===r.week&&c.res==="W").length;
-  const first=pts[0].pw,last=pts[pts.length-1].pw,pct=first>0?Math.round((last-first)/first*100):0;
-  const head=wins?`ชนะ ${wins} ไฟต์! ค่ายของคุณกำลังมาแรง`:gain>=1?"ค่ายของคุณแข็งแกร่งขึ้น!":gain>0?"นักมวยของคุณพัฒนาขึ้นอีกก้าว":"สัปดาห์นี้พักฟื้น เตรียมพุ่งต่อ";
-  const st=playStreak();
-  const wk=(G.season||1)+":"+G.week,pend=UI.whKey!==wk;if(pend)setTimeout(whPlay,60);
-  return `<div class="whero${pend?" pend":""}"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"ไม่มีใครฝึกเพิ่มสัปดาห์นี้"}${pct>0&&pts.length>2?` · โตขึ้น ${pct}% ใน ${pts.length-1} สัปดาห์`:""}</em></div>
+  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(.5,hi-lo),H=p=>Math.round(18+82*(p.pw-lo)/rng);
+  const C=(G.cal||[]).filter(c=>(c.season||1)===S&&c.wk===r.week&&G.F[c.a]&&G.F[c.a].camp==="player"),wins=C.filter(c=>c.res==="W"),kos=wins.filter(c=>/KO|น็อก/.test(c.type||"")),losses=C.filter(c=>c.res==="L");
+  const now=pts[pts.length-1],prev=pts[pts.length-2],prevMax=Math.max(...pts.slice(0,-1).map(p=>p.pw)),chart=pts.length>=3;
+  const record=chart&&now.pw>prevMax+.05,drop=now.pw<prev.pw-.05;
+  const mode=!chart?"delta":record?"rocket":drop||(gain<=0&&!wins.length)?"soft":(r.week%2?"climb":"bricks");
+  const nm=id=>G.F[id]?G.F[id].name:"";
+  const head=kos.length?whPick("ko",r.week,{n:nm(kos[0].a)}):wins.length?whPick("win",r.week,{n:nm(wins[0].a),w:wins.length}):record?whPick("record",r.week,{}):losses.length?whPick("loss",r.week,{}):gain>=1?whPick("big",r.week,{}):gain>0?whPick("small",r.week,{}):whPick("rest",r.week,{});
+  const first=pts[0].pw,pct=first>0?Math.round((now.pw-first)/first*100):0;
+  const st=playStreak();const wk=S+":"+G.week,pend=UI.whKey!==wk;if(pend)setTimeout(whPlay,60);
+  const ms=(r.ms||[]).filter(m=>!m.id||G.F[m.id]);
+  /* the gold line over the bar tops (CLIMB), in the chart's own 0–100 box */
+  const n=pts.length,line=mode==="climb"?`<svg class="wh-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline pathLength="1" points="${pts.map((p,i)=>`${((i+.5)/n*100).toFixed(1)},${100-H(p)}`).join(" ")}"/></svg>`:"";
+  const ghost=mode==="rocket"?`<i class="wh-ghost" style="--g:${H({pw:prevMax})}"><small>สถิติเดิม</small></i>`:"";
+  const deco=mode==="climb"&&pct>0?`<em class="wh-badge">+${pct}%</em><span class="wh-shine"></span>`:mode==="rocket"?`<em class="wh-rib">สถิติใหม่!</em><span class="wh-shine"></span>`:mode==="bricks"?`<span class="wh-crown"></span><span class="wh-tw" style="--x:-14px;--y:-22px;--dl:0s"></span><span class="wh-tw" style="--x:14px;--y:-28px;--dl:.5s"></span><span class="wh-tw" style="--x:2px;--y:-36px;--dl:.9s"></span>`:"";
+  return `<div class="whero m-${mode}${pend?" pend":""}" data-mode="${mode}" data-prev="${H(prev)}"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"สัปดาห์นี้ไม่มีใครซ้อมหนัก"}${pct>0&&chart?` · <span class="nw">โตขึ้น <b class="whn" data-to="${pct}" data-dec="0">${pct}</b>%</span> ใน ${n-1} สัปดาห์`:""}</em></div>
     <span class="wh-streak${st>1?" hot":""}" title="เข้ามาเล่นติดกัน ${st} วัน">🔥<b>${st}</b><small>วันติด</small></span></div>
-   ${pts.length<3?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${pts[pts.length-1].pw.toFixed(1)}">${pts[pts.length-1].pw.toFixed(1)}</b><small>กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3</small></div>`:`<div class="wh-chart" style="--n:${pts.length}">${pts.map((p,i)=>`<div class="wh-bar${i===pts.length-1?" now":""}" style="--h:${Math.round(18+82*(p.pw-lo)/rng)}%;--d:${i*.06}s"><i></i><small>${i===pts.length-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}</div>`;}
+   ${!chart?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3</small></div>`
+    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}</i><small>${i===n-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}
+   ${ms.length?`<div class="whmsl">${ms.map(msCardHTML).join("")}</div>`:msNearHTML()}</div>`;}
+/* the show — once per week per report */
+function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
+  const rm=JUICE_RM(),mode=H.dataset.mode,bars=[...H.querySelectorAll(".wh-bar")],n=bars.length,live=()=>H.isConnected,later=(ms,fn)=>setTimeout(()=>{if(live())fn();},ms);
+  const sfx=k=>{if(!rm||/whup|whms|whsoft/.test(k))AU.sfx(k);};
+  const count=(el,ms)=>{const to=parseFloat(el.dataset.to),fr=parseFloat(el.dataset.from||"0"),dec=el.dataset.dec!=null?+el.dataset.dec:1;if(isNaN(to))return;if(rm){el.textContent=to.toFixed(dec);return;}
+    const T0=performance.now();el.textContent=fr.toFixed(dec);const t=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-T0)/ms),e=1-Math.pow(1-k,3);el.textContent=(fr+(to-fr)*e).toFixed(dec);if(k<1)requestAnimationFrame(t);};requestAnimationFrame(t);};
+  H.classList.add("go");let end=700;
+  if(mode==="climb"){bars.forEach((b,i)=>later(120+i*90,()=>{b.classList.add("up");sfx("whrise"+i);}));end=120+(n-1)*90+420;
+    later(end,()=>{H.classList.add("trace");sfx("whsweep");});end+=720;}
+  else if(mode==="bricks"){bars.forEach(b=>{const i=b.querySelector("i");const h=i.getBoundingClientRect().height||parseFloat(getComputedStyle(b).getPropertyValue("--h"));const k=Math.max(1,Math.round(h/10));
+      const bl=document.createElement("span");bl.className="wh-blks";bl.innerHTML=Array.from({length:k},()=>"<b></b>").join("");i.prepend(bl);});
+    let at=120,c=0;bars.forEach((b,i)=>{const L=[...b.querySelectorAll(".wh-blks b")],per=i===n-1?55:24;L.forEach((x,j)=>{const idx=c++;later(at+j*per,()=>{x.classList.add("in");if(i===n-1||j===L.length-1)sfx("whrise"+Math.min(10,Math.floor(idx/3)));});});at+=L.length*per+(i===n-2?200:40);});
+    later(at+80,()=>{H.classList.add("crowned");});later(at+480,()=>sfx("whthud"));end=at+480;}
+  else if(mode==="rocket"){bars.slice(0,-1).forEach((b,i)=>later(60+i*40,()=>b.classList.add("up")));const nb=bars[n-1];{const hp=parseFloat(H.dataset.prev)||0,hn=parseFloat(nb.style.getPropertyValue("--h"))||100;nb.style.setProperty("--hold",Math.min(.95,hp/hn).toFixed(3));}
+    later(380,()=>{nb.classList.add("hold");});later(620,()=>{nb.classList.add("charge");sfx("whcharge");});
+    later(1120,()=>{nb.classList.remove("charge","hold");nb.classList.add("up","blast");sfx("whlaunch");});end=1450;
+    later(end,()=>{H.classList.add("shake");sfx("whstamp");});end+=90;}
+  else if(mode==="soft"){bars.forEach((b,i)=>later(100+i*70,()=>b.classList.add("up","ease")));end=100+(n-1)*70+500;}
+  else end=650;
+  H.querySelectorAll(".whn").forEach(el=>count(el,Math.max(500,end-120)));
+  later(end,()=>{H.classList.add("burst");sfx(mode==="soft"?"whsoft":"whup");if(navigator.vibrate&&!rm&&mode!=="soft")try{navigator.vibrate(mode==="rocket"?[12,30,18]:18);}catch(e){}});
+  const cards=[...H.querySelectorAll(".whms")];cards.forEach((c,k)=>later(end+650+k*520,()=>{c.classList.add("in");sfx("whms");}));
+  const nr=H.querySelector(".whnear");if(nr)later(end+500,()=>nr.classList.add("in"));
+  const fl=H.querySelector(".wh-streak.hot");if(fl)later(end+650+cards.length*520+200,()=>{fl.classList.add("pop");sfx("whflame");});
+  later(end+650+cards.length*520+900,()=>{H.classList.add("done");});}
+
 
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:
@@ -27836,7 +27972,7 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="e4be625a2d";
+var B="8037d6d2ad";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

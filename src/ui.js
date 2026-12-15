@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.485";
+const VERSION="1.91.486";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -3433,26 +3433,104 @@ ACT.ganttall=()=>{UI.ganttAll=!UI.ganttAll;render();};
 function campPower(G){return roster(G).reduce((n,f)=>n+ovr(f.a),0);}
 function playStreak(){try{const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),y=new Date(d-864e5),yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
   const S=JSON.parse(localStorage.getItem("mtm-streak")||"{}");if(S.last!==k){S.n=S.last===yk?(S.n||0)+1:1;S.last=k;localStorage.setItem("mtm-streak",JSON.stringify(S));}return S.n||1;}catch(e){return 1;}}
-/* v1.91.485 (Man: "animation and cool sound effects for the Duolingo-style report") — plays once per week when the report opens:
-   bars rise one by one with climbing ticks, numbers count up, this week's bar bursts gold with a chime, the streak flame pops */
-function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
-  const rm=JUICE_RM(),bars=[...H.querySelectorAll(".wh-bar")],n=bars.length,step=60,t0=120,end=t0+Math.max(0,n-1)*step+420;
-  H.classList.add("go");
-  if(!rm)bars.forEach((b,i)=>setTimeout(()=>{if(!H.isConnected)return;AU.sfx("whrise"+i);},t0+i*step));
-  H.querySelectorAll(".whn").forEach(el=>{const to=parseFloat(el.dataset.to),fr=parseFloat(el.dataset.from||"0");if(isNaN(to))return;if(rm){el.textContent=to.toFixed(1);return;}
-    const T0=performance.now(),D=Math.max(500,end-80);el.textContent=fr.toFixed(1);const tick=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-T0)/D),e=1-Math.pow(1-k,3);el.textContent=(fr+(to-fr)*e).toFixed(1);if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});
-  setTimeout(()=>{if(!H.isConnected)return;H.classList.add("burst");AU.sfx("whup");if(navigator.vibrate&&!rm)try{navigator.vibrate(18);}catch(e){}},end);
-  const fl=H.querySelector(".wh-streak.hot");if(fl)setTimeout(()=>{if(!H.isConnected)return;fl.classList.add("pop");AU.sfx("whflame");},end+520);}
+/* v1.91.486 (Man: "mix all three, keep it varied and encouraging like Duolingo — 'you've trained Kati 500 times'") —
+   the weekly report opens with one of four animations picked by what happened: a new camp-power record → ROCKET (charge, blast past the
+   old best, "สถิติใหม่!"), a normal week → CLIMB (jelly bars, a gold line traced over the tops, "+N%" badge) or BRICKS (pixel blocks drop
+   and stack, a crown lands), alternating week by week, and a week that dipped → SOFT (bars ease up, a kind line, no fanfare).
+   Below it: milestone cards ("ฝึกซ้อมกะทิไปแล้ว 500 ครั้ง!") that stamp in, or — on a quiet week — how close the next one is.
+   Everything that pops in stays on screen. */
+const msN=n=>Math.round(n).toLocaleString("en-US");
+const MS_DEF=[ /* [key, thresholds, icon, text(n, name), small line] — per-fighter keys start with "f:" */
+ ["f:train",[30,60,100,200,300,500,750,1000,1500,2000,3000],"🥊",(n,nm)=>`ฝึกซ้อม${nm}ไปแล้ว ${msN(n)} ครั้ง!`,"ซ้อมสัปดาห์ละ 6 วัน ทุกครั้งนับหมด"],
+ ["f:landed",[50,100,250,500,1000,2000,3500,5000,10000],"💥",(n,nm)=>`${nm}ออกอาวุธเข้าเป้าไปแล้ว ${msN(n)} ครั้ง!`,"นับทุกหมัด เตะ เข่า ศอก ที่โดนบนเวที"],
+ ["f:wins",[1,3,5,10,15,25,50,75,100],"🏆",(n,nm)=>n===1?`${nm}ชนะไฟต์แรกแล้ว!`:`${nm}ชนะมาแล้ว ${n} ไฟต์!`,"ชัยชนะแต่ละไฟต์มาจากการซ้อมทุกวัน"],
+ ["kos",[1,3,5,10,25,50,100],"⚡",n=>n===1?"น็อกเอาต์ครั้งแรกของค่าย!":`ค่ายของคุณน็อกคู่ชกไปแล้ว ${n} ครั้ง!`,"ทั้งเวทีลุกขึ้นยืนทุกครั้ง"],
+ ["fights",[1,5,10,25,50,100,200,300],"🔔",n=>n===1?"ไฟต์แรกของค่ายศิริชัยยุคใหม่!":`ส่งนักมวยขึ้นเวทีไปแล้ว ${n} ไฟต์`,"แพ้หรือชนะ ทุกไฟต์คือประสบการณ์"],
+ ["earned",[10000,25000,50000,100000,250000,500000,1000000,2000000],"💰",n=>`หาเงินเข้าค่ายได้รวม ${fmt(n)}!`,"ค่าเรียน ค่าตัว และรายได้ทุกทาง"],
+ ["chats",[5,10,25,50,100,200,365],"💬",n=>`แชทกับคนในค่ายไปแล้ว ${n} ครั้ง ♥`,"ความสนิทสร้างได้ทีละข้อความ"],
+ ["hangs",[3,5,10,25,50,100],"🎡",n=>`ใช้เวลาด้วยกันไปแล้ว ${n} ครั้ง`,"ความทรงจำดี ๆ ทำให้ทีมแน่นขึ้น"],
+ ["gifts",[3,10,25,50,100],"🎁",n=>`ให้ของขวัญไปแล้ว ${n} ชิ้น`,"ของเล็ก ๆ ที่มีความหมาย"],
+ ["weeks",[4,10,26,52,78,104,156,208],"📅",n=>`บริหารค่ายมาแล้ว ${n} สัปดาห์!`,"ขอบคุณที่ไม่ทิ้งค่ายศิริชัย"]];
+function msVal(key,id){const M=G.ms||{};if(key.startsWith("f:")){const k=key.slice(2);return ((M.f||{})[id]||{})[k]||0;}return M[key]||0;}
+function msTier(T,v){let t=0;for(const x of T)if(v>=x)t=x;return t;}
+function msNext(T,v){return T.find(x=>x>v)||null;}
+/* called once per finished week (after the engine's own weekFinish): counts this week's training, chats, days out, gifts, money,
+   then lists the milestones crossed since last week */
+function msWeek(G,pre){const M=G.ms=G.ms||{};const P=M.f=M.f||{};M.seen=M.seen||{};
+  for(const id of pre.trained){const p=P[id]=P[id]||{};p.train=(p.train||0)+6;M.train=(M.train||0)+6;}
+  M.chats=(M.chats||0)+pre.chats;M.hangs=(M.hangs||0)+pre.hang;M.gifts=(M.gifts||0)+pre.gifts;M.weeks=(M.weeks||0)+1;
+  const R=G.lastReport||{};M.earned=(M.earned||0)+Math.max(0,Math.round(R.inc||0))+Math.max(0,Math.round((M.pay||0)-(M.payCounted||0)));M.payCounted=M.pay||0;
+  const out=[];const ids=roster(G).map(f=>f.id);
+  for(const [key,T,ic,txt,sub] of MS_DEF){const list=key.startsWith("f:")?ids:[null];
+    for(const id of list){const v=msVal(key,id),tier=msTier(T,v),sk=key+(id?":"+id:"");if(tier>(M.seen[sk]||0)){M.seen[sk]=tier;out.push({key,id,n:tier,ic,i:T.indexOf(tier)});}}}
+  /* the rarest first; at most three a week so the report stays short */
+  out.sort((a,b)=>b.i-a.i);R.ms=out.slice(0,3);}
+{const ow=weekFinish;weekFinish=function(G){let pre=null;
+  try{const wk=gameWeek(G);pre={trained:roster(G).filter(f=>!f.injury&&!(typeof isAway==="function"&&isAway(G,f.id))&&f.plan&&f.plan.preset!=="rest").map(f=>f.id),
+    chats:Object.values(G.chatLast||{}).filter(w=>w===G.week).length,hang:G.freeUsed?1:0,gifts:roster(G).filter(f=>f.giftWeek===wk).length};}catch(e){}
+  const r=ow.apply(this,arguments);try{if(pre&&!G.casual)msWeek(G,pre);}catch(e){}return r;};}
+function msCardHTML(m,k){const D=MS_DEF.find(d=>d[0]===m.key);if(!D)return "";const f=m.id?G.F[m.id]:null;
+  return `<div class="whms" style="--k:${k}">${f?faceImg(f,"sm"):`<span class="whms-ic">${D[2]}</span>`}<div><b>${D[3](m.n,f?esc(f.name):"")}</b><small>${D[4]}</small></div></div>`;}
+/* a quiet week: the nearest next milestone, as a progress line */
+function msNearHTML(){const ids=roster(G).map(f=>f.id);let best=null;
+  for(const [key,T] of MS_DEF){if(["earned","weeks"].includes(key))continue;for(const id of key.startsWith("f:")?ids:[null]){const v=msVal(key,id),nx=msNext(T,v);if(!nx||!v)continue;const p=v/nx;if(!best||p>best.p)best={key,id,v,nx,p};}}
+  if(!best)return "";const D=MS_DEF.find(d=>d[0]===best.key),f=best.id?G.F[best.id]:null,left=best.nx-best.v;
+  const what={"f:train":"ครั้งที่ซ้อม","f:landed":"ครั้งที่เข้าเป้า","f:wins":"ไฟต์ที่ชนะ",kos:"ครั้งที่น็อก",fights:"ไฟต์",chats:"แชท",hangs:"ครั้งที่ไปเที่ยว",gifts:"ของขวัญ"}[best.key]||"";
+  return `<div class="whnear"><span>${D[2]}</span><div><small>อีก ${msN(left)} ${what} ${f?esc(f.name):"ค่าย"}จะครบ ${msN(best.nx)}</small><i style="--p:${Math.round(best.p*100)}%"></i></div></div>`;}
+const WH_HEAD={ko:["น็อกเอาต์! {n}ทำให้ทั้งเวทีลุกขึ้นยืน","{n}ปิดไฟต์ก่อนครบยก! ค่ายเราดุจริง"],
+  win:["ชนะ {w} ไฟต์! ค่ายของคุณกำลังมาแรง","{n}คว้าชัยมาได้! ทั้งค่ายฮือฮา","ชัยชนะ! ชื่อค่ายศิริชัยเริ่มดังอีกครั้ง"],
+  record:["สถิติใหม่! ค่ายแข็งแกร่งที่สุดเท่าที่เคยมี","ทะลุสถิติ! พลังค่ายสูงสุดตลอดกาล","ไม่เคยแข็งแกร่งเท่านี้มาก่อน!"],
+  big:["ค่ายของคุณแข็งแกร่งขึ้น!","สัปดาห์นี้ซ้อมได้เนื้อ ๆ","เหงื่อทุกหยดไม่สูญเปล่า"],
+  small:["นักมวยของคุณพัฒนาขึ้นอีกก้าว","ก้าวเล็ก ๆ ก็คือก้าว","ค่อย ๆ ไต่ขึ้นไปทีละขั้น"],
+  loss:["แพ้ได้ แต่ห้ามหยุด ครูแดงว่าแชมป์ทุกคนเคยแพ้","บาดแผลวันนี้คือบทเรียนวันหน้า","ล้มแล้วลุก นั่นแหละนักมวย"],
+  rest:["พักก็คือการฝึก กล้ามเนื้อโตตอนพัก","สัปดาห์นี้ชาร์จแบต เตรียมพุ่ง","ร่างกายขอพัก ใจยังสู้เต็มร้อย"]};
+const whPick=(k,wk,map)=>{const L=WH_HEAD[k];return L[wk%L.length].replace("{n}",map.n||"").replace("{w}",map.w||"");};
 function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const pts=Object.keys(G.tl||{}).map(Number).sort((a,b)=>a-b).map(k=>G.tl[k]).filter(t=>t.s===S&&t.pw!=null).slice(-8);
   const gain=(r.gains||[]).reduce((n,x)=>n+Object.values(x.gains||{}).reduce((a,b)=>a+b,0),0);
   if(pts.length<2){const now=pts.length?pts[pts.length-1].pw:campPower(G);pts.splice(0,pts.length,{w:r.week-1,pw:+(now-gain).toFixed(1)},{w:r.week,pw:now});}
-  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(.5,hi-lo);
-  const wins=(G.cal||[]).filter(c=>(c.season||1)===S&&c.wk===r.week&&c.res==="W").length;
-  const first=pts[0].pw,last=pts[pts.length-1].pw,pct=first>0?Math.round((last-first)/first*100):0;
-  const head=wins?`ชนะ ${wins} ไฟต์! ค่ายของคุณกำลังมาแรง`:gain>=1?"ค่ายของคุณแข็งแกร่งขึ้น!":gain>0?"นักมวยของคุณพัฒนาขึ้นอีกก้าว":"สัปดาห์นี้พักฟื้น เตรียมพุ่งต่อ";
-  const st=playStreak();
-  const wk=(G.season||1)+":"+G.week,pend=UI.whKey!==wk;if(pend)setTimeout(whPlay,60);
-  return `<div class="whero${pend?" pend":""}"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"ไม่มีใครฝึกเพิ่มสัปดาห์นี้"}${pct>0&&pts.length>2?` · โตขึ้น ${pct}% ใน ${pts.length-1} สัปดาห์`:""}</em></div>
+  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(.5,hi-lo),H=p=>Math.round(18+82*(p.pw-lo)/rng);
+  const C=(G.cal||[]).filter(c=>(c.season||1)===S&&c.wk===r.week&&G.F[c.a]&&G.F[c.a].camp==="player"),wins=C.filter(c=>c.res==="W"),kos=wins.filter(c=>/KO|น็อก/.test(c.type||"")),losses=C.filter(c=>c.res==="L");
+  const now=pts[pts.length-1],prev=pts[pts.length-2],prevMax=Math.max(...pts.slice(0,-1).map(p=>p.pw)),chart=pts.length>=3;
+  const record=chart&&now.pw>prevMax+.05,drop=now.pw<prev.pw-.05;
+  const mode=!chart?"delta":record?"rocket":drop||(gain<=0&&!wins.length)?"soft":(r.week%2?"climb":"bricks");
+  const nm=id=>G.F[id]?G.F[id].name:"";
+  const head=kos.length?whPick("ko",r.week,{n:nm(kos[0].a)}):wins.length?whPick("win",r.week,{n:nm(wins[0].a),w:wins.length}):record?whPick("record",r.week,{}):losses.length?whPick("loss",r.week,{}):gain>=1?whPick("big",r.week,{}):gain>0?whPick("small",r.week,{}):whPick("rest",r.week,{});
+  const first=pts[0].pw,pct=first>0?Math.round((now.pw-first)/first*100):0;
+  const st=playStreak();const wk=S+":"+G.week,pend=UI.whKey!==wk;if(pend)setTimeout(whPlay,60);
+  const ms=(r.ms||[]).filter(m=>!m.id||G.F[m.id]);
+  /* the gold line over the bar tops (CLIMB), in the chart's own 0–100 box */
+  const n=pts.length,line=mode==="climb"?`<svg class="wh-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline pathLength="1" points="${pts.map((p,i)=>`${((i+.5)/n*100).toFixed(1)},${100-H(p)}`).join(" ")}"/></svg>`:"";
+  const ghost=mode==="rocket"?`<i class="wh-ghost" style="--g:${H({pw:prevMax})}"><small>สถิติเดิม</small></i>`:"";
+  const deco=mode==="climb"&&pct>0?`<em class="wh-badge">+${pct}%</em><span class="wh-shine"></span>`:mode==="rocket"?`<em class="wh-rib">สถิติใหม่!</em><span class="wh-shine"></span>`:mode==="bricks"?`<span class="wh-crown"></span><span class="wh-tw" style="--x:-14px;--y:-22px;--dl:0s"></span><span class="wh-tw" style="--x:14px;--y:-28px;--dl:.5s"></span><span class="wh-tw" style="--x:2px;--y:-36px;--dl:.9s"></span>`:"";
+  return `<div class="whero m-${mode}${pend?" pend":""}" data-mode="${mode}" data-prev="${H(prev)}"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"สัปดาห์นี้ไม่มีใครซ้อมหนัก"}${pct>0&&chart?` · <span class="nw">โตขึ้น <b class="whn" data-to="${pct}" data-dec="0">${pct}</b>%</span> ใน ${n-1} สัปดาห์`:""}</em></div>
     <span class="wh-streak${st>1?" hot":""}" title="เข้ามาเล่นติดกัน ${st} วัน">🔥<b>${st}</b><small>วันติด</small></span></div>
-   ${pts.length<3?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${pts[pts.length-1].pw.toFixed(1)}">${pts[pts.length-1].pw.toFixed(1)}</b><small>กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3</small></div>`:`<div class="wh-chart" style="--n:${pts.length}">${pts.map((p,i)=>`<div class="wh-bar${i===pts.length-1?" now":""}" style="--h:${Math.round(18+82*(p.pw-lo)/rng)}%;--d:${i*.06}s"><i></i><small>${i===pts.length-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}</div>`;}
+   ${!chart?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3</small></div>`
+    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}</i><small>${i===n-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}
+   ${ms.length?`<div class="whmsl">${ms.map(msCardHTML).join("")}</div>`:msNearHTML()}</div>`;}
+/* the show — once per week per report */
+function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
+  const rm=JUICE_RM(),mode=H.dataset.mode,bars=[...H.querySelectorAll(".wh-bar")],n=bars.length,live=()=>H.isConnected,later=(ms,fn)=>setTimeout(()=>{if(live())fn();},ms);
+  const sfx=k=>{if(!rm||/whup|whms|whsoft/.test(k))AU.sfx(k);};
+  const count=(el,ms)=>{const to=parseFloat(el.dataset.to),fr=parseFloat(el.dataset.from||"0"),dec=el.dataset.dec!=null?+el.dataset.dec:1;if(isNaN(to))return;if(rm){el.textContent=to.toFixed(dec);return;}
+    const T0=performance.now();el.textContent=fr.toFixed(dec);const t=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-T0)/ms),e=1-Math.pow(1-k,3);el.textContent=(fr+(to-fr)*e).toFixed(dec);if(k<1)requestAnimationFrame(t);};requestAnimationFrame(t);};
+  H.classList.add("go");let end=700;
+  if(mode==="climb"){bars.forEach((b,i)=>later(120+i*90,()=>{b.classList.add("up");sfx("whrise"+i);}));end=120+(n-1)*90+420;
+    later(end,()=>{H.classList.add("trace");sfx("whsweep");});end+=720;}
+  else if(mode==="bricks"){bars.forEach(b=>{const i=b.querySelector("i");const h=i.getBoundingClientRect().height||parseFloat(getComputedStyle(b).getPropertyValue("--h"));const k=Math.max(1,Math.round(h/10));
+      const bl=document.createElement("span");bl.className="wh-blks";bl.innerHTML=Array.from({length:k},()=>"<b></b>").join("");i.prepend(bl);});
+    let at=120,c=0;bars.forEach((b,i)=>{const L=[...b.querySelectorAll(".wh-blks b")],per=i===n-1?55:24;L.forEach((x,j)=>{const idx=c++;later(at+j*per,()=>{x.classList.add("in");if(i===n-1||j===L.length-1)sfx("whrise"+Math.min(10,Math.floor(idx/3)));});});at+=L.length*per+(i===n-2?200:40);});
+    later(at+80,()=>{H.classList.add("crowned");});later(at+480,()=>sfx("whthud"));end=at+480;}
+  else if(mode==="rocket"){bars.slice(0,-1).forEach((b,i)=>later(60+i*40,()=>b.classList.add("up")));const nb=bars[n-1];{const hp=parseFloat(H.dataset.prev)||0,hn=parseFloat(nb.style.getPropertyValue("--h"))||100;nb.style.setProperty("--hold",Math.min(.95,hp/hn).toFixed(3));}
+    later(380,()=>{nb.classList.add("hold");});later(620,()=>{nb.classList.add("charge");sfx("whcharge");});
+    later(1120,()=>{nb.classList.remove("charge","hold");nb.classList.add("up","blast");sfx("whlaunch");});end=1450;
+    later(end,()=>{H.classList.add("shake");sfx("whstamp");});end+=90;}
+  else if(mode==="soft"){bars.forEach((b,i)=>later(100+i*70,()=>b.classList.add("up","ease")));end=100+(n-1)*70+500;}
+  else end=650;
+  H.querySelectorAll(".whn").forEach(el=>count(el,Math.max(500,end-120)));
+  later(end,()=>{H.classList.add("burst");sfx(mode==="soft"?"whsoft":"whup");if(navigator.vibrate&&!rm&&mode!=="soft")try{navigator.vibrate(mode==="rocket"?[12,30,18]:18);}catch(e){}});
+  const cards=[...H.querySelectorAll(".whms")];cards.forEach((c,k)=>later(end+650+k*520,()=>{c.classList.add("in");sfx("whms");}));
+  const nr=H.querySelector(".whnear");if(nr)later(end+500,()=>nr.classList.add("in"));
+  const fl=H.querySelector(".wh-streak.hot");if(fl)later(end+650+cards.length*520+200,()=>{fl.classList.add("pop");sfx("whflame");});
+  later(end+650+cards.length*520+900,()=>{H.classList.add("done");});}
+

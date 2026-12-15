@@ -4645,23 +4645,73 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .brtabs{display:flex}.brtabs button{flex:1 1 0;min-width:0}.brgirls{display:flex;flex-wrap:wrap;gap:4px}
 .brbody .px.card{margin:6px 0}
 
-/* v1.91.485 report juice */
-.whero .wh-bar i{animation:none}
+/* v1.91.486 report animations: climb · bricks · rocket · soft (+ milestone cards). Every decoration stays once it has popped in. */
+.whn{font-variant-numeric:tabular-nums}.whero .nw{white-space:nowrap}
+.whero .wh-chart{position:relative}
+.whero .wh-bar i{position:relative;animation:none}
 .whero.pend .wh-bar i{transform:scaleY(0)}
-.whero.pend.go .wh-bar i{animation:whrise .55s cubic-bezier(.2,1.5,.4,1) calc(.12s + var(--d)) both}
+.whero.pend .wh-bar.up i{animation:whrise .5s cubic-bezier(.2,1.6,.4,1) both}
+.whero.pend.m-climb .wh-bar.up i{animation:whjelly .5s cubic-bezier(.2,1.6,.4,1) both}
+.whero.pend .wh-bar.up.ease i{animation:whrise .7s ease-out both}
+.whero.pend.m-bricks .wh-bar i{transform:none;background:none;box-shadow:none}
+.whero.pend .wh-bar.hold i{transform:scaleY(var(--hold,.8));transition:transform .2s ease-out}
+.whero.pend .wh-bar.charge{animation:whcharge .5s linear}
+.whero.pend .wh-bar.blast i{animation:whblast .34s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes whrise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.whero .wh-bar.now{position:relative}
-.whero .wh-bar.now::before{content:"";position:absolute;left:50%;bottom:calc(var(--h) - 6px);width:8px;height:8px;margin-left:-4px;opacity:0;pointer-events:none;
-  box-shadow:-18px -14px 0 var(--gold),18px -14px 0 var(--gold),0 -24px 0 #fff,-26px 2px 0 #ffd979,26px 2px 0 #ffd979,-10px -26px 0 #ffd979,10px -26px 0 #fff}
-.whero.burst .wh-bar.now::before{animation:whspark .7s steps(6) both}
-.whero.burst .wh-bar.now i{animation:whglow 1.2s ease-out both}
+@keyframes whjelly{0%{transform:scale(1.25,0)}55%{transform:scale(.9,1.12)}80%{transform:scale(1.04,.97)}100%{transform:none}}
+@keyframes whblast{from{transform:scaleY(var(--hold,.8))}to{transform:none}}
+@keyframes whcharge{0%,100%{transform:none}20%{transform:translateX(-1.5px)}40%{transform:translateX(2px)}60%{transform:translateX(-2px)}80%{transform:translateX(2.5px)}}
+/* bricks */
+.wh-blks{position:absolute;inset:0;display:flex;flex-direction:column-reverse;gap:2px;overflow:visible}
+.wh-blks b{display:block;height:8px;flex:0 0 8px;background:#5b4a8a;box-shadow:inset 0 -2px 0 #3f3368;opacity:0;transform:translateY(-110px)}
+.wh-bar.now .wh-blks b{background:var(--gold);box-shadow:inset 0 -2px 0 #b8892a}
+.wh-blks b.in{animation:whdrop .3s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes whdrop{0%{opacity:1;transform:translateY(-110px)}80%{transform:translateY(0)}90%{transform:translateY(-3px)}100%{opacity:1;transform:none}}
+.wh-crown{position:absolute;left:50%;bottom:100%;width:24px;height:16px;margin:0 0 2px -12px;background:var(--gold);clip-path:polygon(0 100%,0 25%,25% 60%,50% 0,75% 60%,100% 25%,100% 100%);filter:drop-shadow(0 0 5px #ffd979)}
+.whero.pend .wh-crown{opacity:0}.whero.pend.crowned .wh-crown{animation:whcrown .5s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes whcrown{0%{opacity:1;transform:translateY(-90px) rotate(-30deg)}70%{transform:translateY(4px) rotate(4deg)}100%{opacity:1;transform:none}}
+.wh-tw{position:absolute;left:calc(50% + var(--x));bottom:calc(100% - var(--y) * -1);width:4px;height:4px;background:#fff;animation:whtw 1.6s ease-in-out var(--dl) infinite}
+.whero.pend:not(.burst) .wh-tw{display:none}
+@keyframes whtw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+/* climb line + badge */
+.wh-line{position:absolute;left:0;right:0;top:0;bottom:16px;width:100%;height:calc(100% - 16px);overflow:visible;pointer-events:none;z-index:2}
+.wh-line polyline{fill:none;stroke:var(--gold);stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px rgba(242,193,78,.8))}
+.whero.pend .wh-line{clip-path:inset(-10px 100% -10px 0)}.whero.pend.trace .wh-line{transition:clip-path .7s cubic-bezier(.5,0,.2,1);clip-path:inset(-10px -10px -10px 0)}
+.wh-badge,.wh-rib{position:absolute;left:50%;bottom:100%;margin-bottom:6px;white-space:nowrap;font-style:normal;font-weight:800;font-size:12px;z-index:3}
+.wh-badge{transform:translateX(-50%);padding:1px 6px;color:#1a1206;background:var(--gold);box-shadow:0 2px 0 #8a6414}
+.wh-rib{left:auto;right:-6px;padding:2px 8px;color:#fff;background:#d23b48;box-shadow:0 3px 0 #7a1c25;transform:rotate(8deg)}
+.whero.pend .wh-badge,.whero.pend .wh-rib{opacity:0}
+.whero.pend.burst .wh-badge{animation:whpop .45s cubic-bezier(.2,1.8,.4,1) forwards}
+.whero.pend.burst .wh-rib{animation:whstamp .4s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes whpop{0%{opacity:1;transform:translate(-50%,6px) scale(0)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes whstamp{0%{opacity:0;transform:rotate(-20deg) scale(2.4)}60%{opacity:1}100%{opacity:1;transform:rotate(8deg) scale(1)}}
+.wh-shine{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wh-shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:whsweep 2.6s ease-in-out infinite}
+.whero.pend:not(.burst) .wh-shine{display:none}
+@keyframes whsweep{0%{left:-60%}55%,100%{left:130%}}
+/* rocket: the old best */
+.wh-ghost{position:absolute;left:0;right:0;bottom:calc(16px + (100% - 16px) * var(--g) / 100);border-top:2px dashed rgba(255,255,255,.35);pointer-events:none;z-index:1}
+.wh-ghost small{position:absolute;left:0;top:-15px;font-size:10px;color:rgba(255,255,255,.65);font-style:normal}
+/* the finish */
+.whero.burst .wh-bar.now{animation:whglow 1.2s ease-out}
 .whero.burst .wh-t b{animation:whpunch .45s cubic-bezier(.2,1.6,.4,1)}
-.whero.burst{animation:whflash .6s ease-out}
-.wh-streak.pop{animation:whflame .6s cubic-bezier(.2,1.8,.4,1)}
-@keyframes whspark{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.8) translateY(-10px)}}
+.whero.shake{animation:whshake .35s linear}
+.whero.burst:not(.m-soft){animation:whflash .6s ease-out}
 @keyframes whglow{0%{filter:brightness(1.9) drop-shadow(0 0 10px #ffd979)}100%{filter:none}}
-@keyframes whpunch{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
-@keyframes whflash{0%{box-shadow:inset 0 0 0 2px var(--gold-d),0 0 0 rgba(242,193,78,0)}30%{box-shadow:inset 0 0 0 3px var(--gold),0 0 24px rgba(242,193,78,.45)}100%{box-shadow:inset 0 0 0 2px var(--gold-d),0 0 0 rgba(242,193,78,0)}}
-@keyframes whflame{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(-6deg)}70%{transform:scale(.95) rotate(3deg)}100%{transform:scale(1)}}
-.whn{display:inline-block;min-width:2.2ch;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.whero .wh-bar i,.whero.pend .wh-bar i,.whero.pend.go .wh-bar i{animation:none;transform:none}.whero.burst,.whero.burst .wh-t b,.wh-streak.pop,.whero.burst .wh-bar.now::before,.whero.burst .wh-bar.now i{animation:none}}
+@keyframes whpunch{40%{transform:scale(1.08)}100%{transform:none}}
+@keyframes whshake{20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,2px)}80%{transform:translate(2px,0)}}
+@keyframes whflash{0%{box-shadow:inset 0 0 0 2px var(--gold-d)}30%{box-shadow:inset 0 0 0 3px var(--gold),0 0 24px rgba(242,193,78,.45)}100%{box-shadow:inset 0 0 0 2px var(--gold-d)}}
+.wh-streak.pop{animation:whflame .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes whflame{35%{transform:scale(1.35) rotate(-6deg)}70%{transform:scale(.95) rotate(3deg)}100%{transform:none}}
+/* milestone cards + the "next one" line */
+.whmsl{display:grid;gap:6px;margin-top:4px}
+.whms{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(90deg,#3b2a12,#2a1f3e);box-shadow:inset 0 0 0 2px var(--gold)}
+.whms b{display:block;font-size:15px;line-height:1.3;color:#ffe4a3}.whms small{font-size:12px;color:var(--muted)}
+.whms .whms-ic{font-size:24px;width:36px;text-align:center}
+.whero.pend .whms{opacity:0;transform:scale(.6)}.whero.pend .whms.in{animation:whmsin .5s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes whmsin{0%{opacity:0;transform:scale(.4) rotate(-4deg)}100%{opacity:1;transform:none}}
+.whnear{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:2px}
+.whnear>div{flex:1;display:grid;gap:4px}.whnear i{display:block;height:6px;background:#2a2244;box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.whnear i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);background:var(--gold)}
+.whero.pend .whnear i::after{width:0;transition:width .8s ease-out}.whero.pend .whnear.in i::after{width:var(--p)}
+@media (prefers-reduced-motion:reduce){.whero.pend .wh-bar i,.whero.pend .wh-bar.up i,.whero.pend .wh-blks b,.whero.pend .wh-crown,.whero.pend .wh-badge,.whero.pend .wh-rib,.whero.pend .whms{animation:none!important;transform:none!important;opacity:1!important}.whero.pend .wh-line{clip-path:none}.whero.shake,.whero.burst,.wh-streak.pop,.wh-tw,.wh-shine::after{animation:none!important}}

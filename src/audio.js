@@ -59,6 +59,13 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     /* v1.91.485 (Man: the Duolingo-style report needs juice) — a rising bar tick (pitch climbs a pentatonic step per bar) and the "camp levelled up" chime */
     if(kind.startsWith("whrise")){const i=+kind.slice(6)||0,P=[523,587,659,784,880,1047,1175,1319,1568];const f=P[Math.min(i,P.length-1)];this.tone(t,{f,type:"square",dur:.06,peak:.1});this.tone(t,{f:f*2,type:"triangle",dur:.09,peak:.05});}
     if(kind==="whup"){[784,988,1175,1568].forEach((f,i)=>this.tone(t+i*.07,{f,type:"triangle",dur:i===3?.55:.12,peak:.2}));this.tone(t+.21,{f:2093,type:"sine",dur:.7,peak:.06});this.noiseHit(t+.2,{f:5000,type:"highpass",dur:.35,peak:.07});}
+    if(kind==="whsweep"){this.tone(t,{f:330,to:1320,type:"sawtooth",dur:.7,peak:.045});}
+    if(kind==="whcharge"){this.tone(t,{f:180,to:720,type:"square",dur:.5,peak:.07});this.noiseHit(t,{f:800,type:"bandpass",q:1,dur:.5,peak:.08,sweep:3});}
+    if(kind==="whlaunch"){this.noiseHit(t,{f:2500,type:"bandpass",q:.7,dur:.45,peak:.35,sweep:.15});this.tone(t,{f:220,to:1760,type:"triangle",dur:.35,peak:.12});}
+    if(kind==="whstamp"){this.tone(t,{f:110,to:55,type:"square",dur:.18,peak:.3});this.noiseHit(t,{f:900,dur:.12,peak:.5});}
+    if(kind==="whthud"){this.tone(t,{f:90,to:45,type:"triangle",dur:.2,peak:.35});this.noiseHit(t,{f:600,dur:.1,peak:.35});}
+    if(kind==="whms"){[659,880,1319].forEach((f,i)=>this.tone(t+i*.06,{f,type:"square",dur:i===2?.3:.07,peak:.1}));this.tone(t+.12,{f:2637,type:"sine",dur:.4,peak:.04});}
+    if(kind==="whsoft"){this.tone(t,{f:523,type:"triangle",dur:.25,peak:.12});this.tone(t+.18,{f:659,type:"triangle",dur:.35,peak:.1});this.tone(t+.36,{f:784,type:"sine",dur:.6,peak:.08});}
     if(kind==="whflame"){this.noiseHit(t,{f:1800,type:"bandpass",q:.6,dur:.28,peak:.18,sweep:.5});this.tone(t+.05,{f:660,to:1320,type:"triangle",dur:.18,peak:.1});}
     if(kind==="tick"){this.tone(t,{f:1500,type:"triangle",dur:.03,peak:.14});}
     if(kind==="choose"){this.tone(t,{f:660,type:"square",dur:.05,peak:.14});this.tone(t+.05,{f:990,type:"square",dur:.06,peak:.12});}
