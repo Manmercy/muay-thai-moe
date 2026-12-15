@@ -1020,9 +1020,9 @@ const pactDue=(G,id)=>{const f=G.F[id];return !!f&&!!f.met&&(platonic(G,id)||lea
 function pactSteps(G,id){G.seen["pact_"+id]=true;const f=G.F[id];
   return [...pk(G,id,PACT_EVENTS).map(x=>({l:"casual",...x})),{choice:[...pk(G,id,PACT_CH).map(([t,r])=>({t,fx:G2=>{swear(G2,id);},
     then:[{n:id,f:"happy",l:"casual",t:r},{n:"nar",t:`🤝 ${f.name}: the promise to walk this road together · trust +5 · morale +10`}]})),
-    {t:"\"Honestly, I feel more than friendship\"",fx:G2=>{if(G2.lean)delete G2.lean[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_MORE[id]},...cheatWarn(G,id),{choice:[
-      {t:yesTxt(G,id,"I like you, and not as a friend."),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-      {t:"Forget what I said. Being friends like this is good.",fx:G3=>swear(G3,id),then:[{n:id,f:"happy",l:"casual",t:pk(G,id,PACT_CH)[0][1]},{n:"nar",t:`🤝 ${f.name}: the promise to walk this road together`}]}]}]}]}];}
+    ...(typeof xlIs==="function"&&xlIs(id)||!PACT_MORE[id]?[]:[{t:"\"Honestly, I feel more than friendship\"",fx:G2=>{if(G2.lean)delete G2.lean[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_MORE[id]},...cheatWarn(G,id),{choice:[
+      {t:yesTxt(G,id,"I like you, and not as a friend."),fx:G3=>takeAny(G3,id),then:[{n:id,f:"flustered",l:"casual",t:yesLine(G,id)}]},
+      {t:"Forget what I said. Being friends like this is good.",fx:G3=>swear(G3,id),then:[{n:id,f:"happy",l:"casual",t:pk(G,id,PACT_CH)[0][1]},{n:"nar",t:`🤝 ${f.name}: the promise to walk this road together`}]}]}]}])]}];}
 function swear(G,id){(G.pact=G.pact||{})[id]=absWeek(G);setFriend(G,id,true);if(G.friendz)delete G.friendz[id];add(G,id,"trust",5);add(G,id,"morale",10);}
 const PACT_MORE={kati:"Eh… Manager, if you say it like that, I'll start thinking too far ahead.",mali:"More than friends… what do you mean? My heart's racing too fast to keep up.",
   rin:"…That variable isn't in my model at all. Could you explain a bit more?",ploy:"…Say that again. I want to be sure I heard it right.",fah:"Huh!? Wait wait wait, what are you saying!"};
@@ -1165,6 +1165,89 @@ const PACT_DATES={
    {n:"nar",t:"Grandma smiles and hands you another lunchbox to take back to camp. \"My granddaughter's friend for life is my grandchild too.\""},
    {choice:[PC("Wai to Grandma and promise to come again",3,[{n:"fah",f:"happy",l:"casual",t:"…Grandma never heaps curry that high for anyone but me. You know that?"}]),
      PC("Ask Grandma for her hang lay curry recipe",2,[{n:"fah",f:"happy",l:"casual",t:"Grandma only gave you half the recipe. She says for the other half you have to come watch her cook."}])]}]]};
+
+/* v1.91.475 (Man: "the four champions, Baiyok and Pailin — the same standard"): crossroads at 60, the promise at 75, two scenes after it.
+   Champions once they train at Sirichai; Baiyok and Pailin once their arc is open. Their scenes play as camp events, not on dates. */
+Object.assign(FORK60,{
+ baibua:[{n:"nar",t:"Baibua teaches you Thai massage by the lotus pond. Her hands are gentle, but hit the right spot every time."},{n:"baibua",f:"happy",t:"You're so tense… Whenever something aches, tell me, okay?"},
+  ["Book all of Baibua's massage time just for me","Just me…? I'll write it on the first page of my booking book."],["Teach this to everyone at camp too","Great! Then every fighter at our camp will know how to massage each other."]],
+ tabtim:[{n:"tabtim",f:"happy",t:"Boss! I made a new rocket and can't think of a name. Help me out."},
+  ["Name it after the two of us: Tabtim and the manager","Oh no! Name it that and all of Phimai will know!"],["Call it: All of Sirichai","Totally! A rocket for the whole camp, flying higher than Phet's for sure."]],
+ chaba:[{n:"nar",t:"10 p.m. A message from Chaba: 'You free?' then 'Nothing.' Ten minutes later: '…Come down.'"},{n:"chaba",f:"sad",t:"The wind's strong tonight. I can't sleep."},
+  ["Then let's sit here together until the wind dies down","…Don't move."],["Turn on the dining hall TV and watch old fights with everyone","…Fine. This guy loses. I can tell from the first round."]],
+ alicia:[{n:"alicia",f:"happy",t:"The vlog team wants to post behind-the-scenes from today. What should the caption be?"},
+  ["Write 'The best day.' That's enough.","…That's too cute. I can't post it, but I'll keep it in drafts."],["Write 'Team Sirichai' and tag everyone at camp","Perfect! Mabelle and Minnie already commented."]],
+ prod_B:[{n:"nar",t:"Baiyok shows you her little sketchbook. The newest page is a watercolor: two people sitting by the ring."},{n:"prod_B",f:"happy",t:"It's not finished. I don't know what color to put in the middle."},
+  ["Paint our two colors there","…Two colors mixed. I don't know what color it'll become. I'll try."],["Add everyone from camp, fill the page","A full page… okay. I'll need a lot of water."]],
+ pailin:[{n:"pailin",f:"happy",t:"I have two tickets to a nineties music concert. Ploy can't make it. Who should I invite?"},
+  ["I'll go. Two is enough.","…You answered so fast I couldn't even time it."],["Buy one more ticket and bring Ploy too","An offer with Ploy in it, I always accept."]]});
+Object.assign(PACT_EVENTS,{
+ baibua:[{n:"nar",t:"Baibua hands you a small Tai Lue woven cloth, a few loose threads still at its end."},
+  {n:"baibua",f:"happy",t:"Grandma taught me a cloth needs both warp and weft. Without either one, it can't become a cloth."},
+  {n:"baibua",f:"flustered",t:"I speak softly and always apologize first… but with you, I don't have to apologize at all."},
+  {n:"baibua",f:"happy",t:"I want to make a promise. Whatever trouble comes to either of our homes, we'll be each other's warp thread."}],
+ tabtim:[{n:"nar",t:"Tabtim pounds a huge mortar of som tam in the middle of the dinner circle behind camp, then slides the first plate to you."},
+  {n:"tabtim",f:"happy",t:"At home, the first plate goes to family."},
+  {n:"tabtim",f:"sad",t:"Phet and Nil love me without saying it, so I've never had an older sibling who'd sit and listen to me complain until I'm done."},
+  {n:"tabtim",f:"flustered",t:"Promise, okay? When I fall, you pull me up. When you fall, I pull you up."}],
+ chaba:[{n:"nar",t:"Chaba takes you to the pier behind the camp and sits tying a rope knot for a long time."},
+  {n:"chaba",f:"happy",t:"My brother taught me this knot. Once it's tied, it won't come loose. Not even in a storm."},
+  {n:"chaba",f:"sad",t:"I don't talk much. People say I'm hard to read. …You can read me."},
+  {n:"chaba",f:"flustered",t:"Promise. No need to say much. Just stay here, like this knot."}],
+ alicia:[{n:"nar",t:"The Lopburi sunflower field after a shoot. Alicia takes off her sunglasses. There isn't a camera in sight."},
+  {n:"alicia",f:"sad",t:"Since I became an idol, everyone always wants something from me. Clips, photos, views."},
+  {n:"alicia",f:"happy",t:"But you never asked me for anything… you just stay."},
+  {n:"alicia",f:"flustered",t:"Promise me. Famous or forgotten, we stay friends with no script."}],
+ prod_B:[{n:"nar",t:"Baiyok hands you a film photo of you standing by the ring. On the back is the number 1."},
+  {n:"prod_B",f:"happy",t:"I number every photo. This is the first one that isn't a pad or a bag."},
+  {n:"prod_B",f:"sad",t:"I've always been second. Always the backup."},
+  {n:"prod_B",f:"flustered",t:"You never saw me that way. Will you promise? From now on, we're each other's number-one friend."}],
+ pailin:[{n:"nar",t:"Pailin sets her father's wristwatch on the table, starts the stopwatch, and doesn't stop it."},
+  {n:"pailin",f:"sad",t:"Dad taught us sisters never to bully anyone weaker. I've lived by that my whole life, and paid for it every time."},
+  {n:"pailin",f:"happy",t:"You never once told me to tone it down."},
+  {n:"pailin",f:"flustered",t:"Just one promise. Whenever I have to stand up for what's right alone again, let you be standing beside me."}]});
+Object.assign(PACT_CH,{
+ baibua:[["Promise. I'll always be your warp thread.","…Thank you. I'll finish the end of the cloth and keep half at each of our homes."],["Then teach me to weave a row","Your hands are stiff, just like mine were at first… I'll teach you until it becomes a whole cloth."]],
+ tabtim:[["Promise. Whenever one of us falls, the other pulls them up.","That's right! Eat the first plate. However spicy, you finish it all."],["Then from now on I'll listen to you complain every night","Oh, I complain all night! You'll fall asleep first for sure, haha."]],
+ chaba:[["Tie the same knot around your wrists","…Nice and tight. It won't come loose."],["Teach me to tie that knot","Wrong three times… it's fine. I'll teach you until you get it."]],
+ alicia:[["Promise. No script.","Deal! …I'll remember today. No need to film it."],["Then let me be your number-one fan, as a friend","A fan who doesn't need a ticket. …The front row will always have a seat for you."]],
+ prod_B:[["Promise. Number-one friends.","…Number one. I've never been first before. I'll keep it safe."],["Let me take your photo as number 2","…Fine. But don't tell me to smile."]],
+ pailin:[["Promise. I'll stand beside you.","…Exactly three minutes on the clock. The best three minutes of this year."],["Arm-wrestle once, as the promise ceremony","…I'm not going easy. Get your arm ready."]]});
+Object.assign(PACT_MORE,{baibua:"Huh…? What did you just say? I didn't hear it clearly…",tabtim:"Huh! What are you saying, boss… My ears must be ringing from the chili. Say it again.",
+  chaba:"…Say that again? I didn't catch it.",alicia:"Wait… what? What did you say? Again, in slow motion please."});
+Object.assign(PACT_TURN,{baibua:"True friend… I understand. I'm happy too, even if my face is red.",tabtim:"True friend… sure! I'm the joker type, but I'll never forget that word.",
+  chaba:"…True friend. Sounds good. I'll take it.",alicia:"Best friend… okay. I accept. That word means more than you think."});
+Object.assign(PACT_DATES,{
+ baibua:[[{n:"nar",bg:"camp",t:"Baibua takes you to her mother's spa at Tha Sao. The scent of herbal compresses fills the whole pavilion."},{n:"baibua",f:"happy",l:"casual",t:"Our fighters recover fast because of Mom's herbal compresses. Today I'll teach you to wrap them yourself."},
+   {choice:[PC("Wrap one for Baibua first",3,[{n:"baibua",f:"flustered",l:"casual",t:"It's very lopsided… but I'll keep it to use before my next fight."}]),PC("Make some for Coach Daeng too, for his knees",2,[{n:"baibua",f:"happy",l:"casual",t:"How kind. Mom says she'll wrap ten more for him."}])]}],
+  [{n:"nar",bg:"market",t:"A temple fair in town has pony rides for kids. Baibua stops short and hides behind you."},{n:"baibua",f:"flustered",l:"casual",t:"Don't tell Tabtim… I'm scared of horses. Ever since I was little."},
+   {choice:[PC("Stand in front of her until you've passed",3,[{n:"baibua",f:"happy",l:"casual",t:"…You blocked it all. I didn't see a single horse."}]),PC("I'll keep this secret. Tabtim will never know.",2,[{n:"baibua",f:"happy",l:"casual",t:"Promise. If Tabtim finds out, I'll know who told."}])]}]],
+ tabtim:[[{n:"nar",bg:"market",t:"Morning market. Tabtim sets up her som tam mortar and you help peel papaya."},{n:"tabtim",f:"happy",l:"casual",t:"Peel it like that and the papaya cries!"},
+   {choice:[PC("Teach me to pound it properly",3,[{n:"tabtim",f:"happy",l:"casual",t:"Sure! First mortar, ten chilies. If you don't cry, the mortar's yours."}]),PC("I'll handle the money instead",2,[{n:"tabtim",f:"happy",l:"casual",t:"Good. Get the money wrong and I dock your pay in papayas."}])]}],
+  [{n:"nar",bg:"camp",t:"Tabtim's mom video-calls from Phimai, a silk loom behind her."},{n:"tabtim",f:"happy",l:"casual",t:"Mom! This is the manager, the one I told you is like another sibling."},{n:"nar",t:"Tabtim's mom speaks fast Isan and holds up a length of silk."},
+   {choice:[PC("Wai to her mom and praise the silk",3,[{n:"tabtim",f:"happy",l:"casual",t:"Mom says she'll weave you a piece! No refusing. She only weaves for family."}]),PC("Tell her mom Tabtim does great at camp",2,[{n:"tabtim",f:"flustered",l:"casual",t:"Oh no, Mom's crying… Don't say things like that in front of Mom again, or I'll cry too."}])]}]],
+ chaba:[[{n:"nar",bg:"camp",t:"Chaba's brother video-calls from Rawai, sitting in his wheelchair at the end of the pier."},{n:"chaba",f:"happy",l:"casual",t:"Brother, this is the manager. My friend."},{n:"nar",t:"Her brother nods slowly. \"You've got a friend now?\""},
+   {choice:[PC("Tell her brother Chaba is the best at camp",3,[{n:"chaba",f:"flustered",l:"casual",t:"…He laughed. I've never seen him laugh that long."}]),PC("Invite her brother to watch her fight at camp",2,[{n:"chaba",f:"happy",l:"casual",t:"…If you come, I'll win for you. Don't worry."}])]}],
+  [{n:"nar",bg:"market",t:"A toy shop at the market. Chaba stops in front of the window for unusually long, her face as still as ever."},{n:"chaba",f:"pout",l:"casual",t:"I don't want it."},
+   {choice:[PC("Buy the one she's staring at",3,[{n:"chaba",f:"flustered",l:"casual",t:"…I don't want it. But I'll keep it."}]),PC("Then I'll buy it and put it in the camp for everyone to see",2,[{n:"chaba",f:"happy",l:"casual",t:"…Good. Put it where I can see it."}])]}]],
+ alicia:[[{n:"nar",bg:"gym",t:"1 a.m. Alicia calls you to the practice room. Mabelle and Minnie join by video call."},{n:"alicia",f:"happy",l:"casual",t:"New choreography. I need someone watching who isn't a camera."},
+   {choice:[PC("Get up and dance along",3,[{n:"alicia",f:"happy",l:"casual",t:"Oh my god, you dance like a boxing robot! Minnie fell off her chair laughing."}]),PC("Watch to the end, then clap loudly",2,[{n:"alicia",f:"flustered",l:"casual",t:"…Thank you. No one ever applauds like that at practice."}])]}],
+  [{n:"nar",bg:"market",t:"In front of the flower shop, Alicia hesitates for a long time."},{n:"alicia",f:"happy",l:"casual",t:"Every birthday, Mom buys me one sunflower. This year I want to buy one for her. Help me choose?"},
+   {choice:[PC("Pick the one that faces the sun the most",3,[{n:"alicia",f:"happy",l:"casual",t:"Just like Mom said… You remembered."}]),PC("Buy the whole bunch, one for every year that's passed",2,[{n:"alicia",f:"flustered",l:"casual",t:"…I'm gonna cry. With a bouquet this big, Mom is definitely going to call."}])]}]],
+ prod_B:[[{n:"nar",bg:"market",t:"An old film lab in town. Baiyok waits for her first roll of the whole camp."},{n:"prod_B",f:"happy",l:"casual",t:"This roll has thirty-six shots. …Ten have you in them. Not on purpose."},
+   {choice:[PC("Who's in the other twenty-six?",3,[{n:"prod_B",f:"happy",l:"casual",t:"Everyone. Kati, Mali, Fah… Coach Daeng asleep in two of them."}]),PC("Print them big for the camp wall",2,[{n:"prod_B",f:"flustered",l:"casual",t:"…A whole wall. I've never had a photo of myself on any wall."}])]}],
+  [{n:"nar",bg:"camp",t:"Buddhist holy day, morning. Baiyok spreads watercolor paper on a wooden table and hands you a second brush."},{n:"prod_B",f:"happy",l:"casual",t:"Paint with me. Put something anywhere, and I'll make it into a picture."},
+   {choice:[PC("Sweep blue across the middle of the paper",3,[{n:"prod_B",f:"happy",l:"casual",t:"I'll mix this color into every color in the picture."}]),PC("Paint everyone at camp like a kid would",2,[{n:"prod_B",f:"flustered",l:"casual",t:"…It's ugly. I love it. I'm keeping it."}])]}]],
+ pailin:[[{n:"nar",bg:"cafe",t:"Pailin takes you to a café in Nimman and opens Vector's account sheets on her tablet."},{n:"pailin",f:"happy",l:"casual",t:"The Chiang Mai branch needs someone trustworthy to check the books. You used to do accounting, didn't you?"},
+   {choice:[PC("I'll audit for free, in exchange for dinner on you every month",3,[{n:"pailin",f:"happy",l:"casual",t:"Deal. Dinner every month, an audit every month. I come out ahead."}]),PC("Teach Ploy bookkeeping too, so the sisters don't need anyone",2,[{n:"pailin",f:"flustered",l:"casual",t:"…Ploy will complain for sure, but I'll pay for the lessons myself."}])]}],
+  [{n:"nar",bg:"camp",t:"Pailin calls her dad in Korat and puts him on speaker so you can hear."},{n:"pailin",f:"happy",l:"casual",t:"Dad, this is my friend… a friend who didn't come from the data."},{n:"nar",t:"Her dad is quiet for a moment, then asks whether this friend can run up a hill."},
+   {choice:[PC("Tell her dad you can, and thank him for raising Pailin so well",3,[{n:"pailin",f:"flustered",l:"casual",t:"…Dad says he'll time you too. That means he counts you as family now."}]),PC("Tell her dad Pailin is as strong as ever",2,[{n:"pailin",f:"happy",l:"casual",t:"Dad said, 'Strong is good, my girl.' …I haven't heard that in ten years."}])]}]]});
+const XFR=["baibua","tabtim","chaba","alicia","prod_B","pailin"];
+const xfOn=(G,id)=>{const f=G.F[id];if(!f||isAway(G,id))return false;if(id==="prod_B"||id==="pailin")return typeof xlOn==="function"&&xlOn(G,id);return !!(G.region&&G.region.joined&&G.region.joined[id]!=null&&f.camp==="player");};
+for(const id of XFR){
+  EVENTS.push({id:"xf60_"+id,look:"casual",bg:"camp",pri:30,when:G=>xfOn(G,id)&&(G.F[id].bond||0)>=60&&(G.F[id].bond||0)<75&&!isLovAny(G,id)&&!platonic(G,id)&&!G.seen["f60_"+id],steps:[{inject:G=>fork60Steps(G,id,"casual")}]});
+  EVENTS.push({id:"xpact_"+id,look:"casual",bg:"camp_night",pri:40,when:G=>xfOn(G,id)&&pactDue(G,id),steps:[{inject:G=>pactSteps(G,id)}]});
+  [4,10].forEach((wk,k)=>EVENTS.push({id:"xpd_"+id+"_"+k,look:"casual",bg:"camp",pri:25,when:G=>xfOn(G,id)&&isPact(G,id)&&!isLovAny(G,id)&&absWeek(G)-G.pact[id]>=wk&&(k===0||!!G.seen["xpd_"+id+"_0"]),steps:[{inject:G=>lvSteps(PACT_DATES[id][k],null,G,id,false)}]}));}
 /* the year-end line for a sworn friend, after her own year-end scene */
 const PACT_END={kati:[{n:"kati",f:"happy",l:"casual",t:"Let's switch off the gym lights together again next year. I don't train because I'm scared anymore. I train because someone's waiting by the ring."}],
  mali:[{n:"mali",f:"happy",l:"casual",t:"At my khanom khrok shop, the window table is reserved for you. As family, you never pay a single baht~"}],
