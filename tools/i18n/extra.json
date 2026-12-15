@@ -41485,5 +41485,10 @@
  "ทุกตัว": "all of them",
  "พี่ปุ๊ก": "Puk",
  "พาน้องไปเล่นแล้ว ✓</span>": " took them out to play ✓</span>",
- "พาน้องไปเล่นแล้ว ✓</p>": " took them out to play ✓</p>"
+ "พาน้องไปเล่นแล้ว ✓</p>": " took them out to play ✓</p>",
+ "\" title=\"สัปดาห์นี้ (": "\" title=\"This week (",
+ "\"><span class=\"gn gh\" style=\"grid-row:1/3\"><small>ปีที่ ": "\"><span class=\"gn gh\" style=\"grid-row:1/3\"><small>Year ",
+ "รอบจังหวัด": "Province",
+ " aria-label=\"เดือนถัดไป\">▸</button></div>\n   ": " aria-label=\"Next month\">▸</button></div>\n   ",
+ ")\"></i></div>\n   <p class=\"glegend\"><span><i class=\"gd w\"></i>ชนะ</span><span><i class=\"gd l\"></i>แพ้</span><span><i class=\"gd nx\"></i>นัดชก</span><span><i class=\"gb inj\"></i>บาดเจ็บ</span><span><i class=\"gb tr\"></i>ไปฝึก</span><span><i class=\"gb aw\"></i>ไม่อยู่ค่าย</span><span><i class=\"gnow\"></i>สัปดาห์นี้</span></p>": ")\"></i></div>\n   <p class=\"glegend\"><span><i class=\"gd w\"></i>Won</span><span><i class=\"gd l\"></i>Lost</span><span><i class=\"gd nx\"></i>Booked</span><span><i class=\"gb inj\"></i>Injured</span><span><i class=\"gb tr\"></i>Training away</span><span><i class=\"gb aw\"></i>Away</span><span><i class=\"gnow\"></i>This week</span></p>"
 }

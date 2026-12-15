@@ -8934,7 +8934,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.474";
+const VERSION="1.91.475";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12274,7 +12274,7 @@ if(typeof document!=="undefined"){document.addEventListener("input",e=>{if(e.tar
 {const ow=weekFinish;weekFinish=function(G){const wk=G.week,S=G.season||1,abs=gameWeek(G),act=G.campUsed&&CAMP_ACTIONS[G.campUsed]?CAMP_ACTIONS[G.campUsed].name:null,cash0=G.cash;
   const r=ow.apply(this,arguments);
   try{const R=G.lastReport||{},net=Math.round(G.cash-cash0+(R.inc||0)-(R.up||0)-(R.wg||0)-(R.debtPay||0));G.tl=G.tl||{};
-    G.tl[abs]={w:wk,s:S,act,inc:Math.round(R.inc||0),out:Math.round((R.up||0)+(R.wg||0)+(R.debtPay||0)),inj:roster(G).filter(f=>f.injury>0).map(f=>f.id),
+    G.tl[abs]={w:wk,s:S,act,inc:Math.round(R.inc||0),out:Math.round((R.up||0)+(R.wg||0)+(R.debtPay||0)),inj:roster(G).filter(f=>f.injury>0).map(f=>f.id),away:roster(G).filter(f=>typeof isAway==="function"&&isAway(G,f.id)).map(f=>[f.id,f.awayWhy==="train"?"t":"o"]),
       log:(R.log||[]).filter(l=>typeof l==="string"&&!/^\s*$/.test(l)).slice(0,5)};
     const keys=Object.keys(G.tl).map(Number).sort((a,b)=>a-b);while(keys.length>110)delete G.tl[keys.shift()];}catch(e){}
   return r;};}
@@ -12297,9 +12297,29 @@ function timelineHTML(){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now;let 
       ${fightRow||(!status.length&&!log?"<p class=\"meta tlempty\">No fights</p>":"")}${status.length?`<div class="tlst">${status.join("")}</div>`:""}${log}</section>`;}).join("");
   const mo=Math.floor((st-1)/4)+1;
   return `<section class="px card tline"><div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="-4" ${st<=1?"disabled":""} aria-label="Previous month">◂</button><div class="tl-t"><b>Month ${mo} · Year ${S}</b><small>Week ${st}–${Math.min(52,st+3)}${st!==tlMonthStart(now)?` · <button class="linkbtn" data-act="tlmove" data-v="now">Back to this month</button>`:""}</small></div><button class="btn sm" data-act="tlmove" data-v="4" ${st>=49?"disabled":""} aria-label="Next month">▸</button></div>
-   <div class="tl-strip">${Array.from({length:13},(_,i)=>{const s=i*4+1;const has=(G.bookings||[]).some(b=>b.week>=s&&b.week<s+4&&G.F[b.a]&&G.F[b.a].camp==="player")||(G.cal||[]).some(c=>(c.season||1)===S&&c.wk>=s&&c.wk<s+4);return `<button class="tlm ${s===st?"on":""} ${now>=s&&now<s+4?"cur":""} ${has?"has":""}" data-act="tlmove" data-v="at${s}" aria-label="Month ${i+1}"></button>`;}).join("")}</div>
+   ${ganttHTML(st)}
    <div class="tl-weeks">${weeks}</div></section>`;}
 ACT.tlmove=d=>{const v=String(d.v);if(v==="now")UI.tlStart=tlMonthStart(G.week);else if(v.startsWith("at"))UI.tlStart=+v.slice(2);else UI.tlStart=(UI.tlStart||tlMonthStart(G.week))+(+v);AU.sfx&&AU.sfx("ui");render();};
+
+/* v1.91.475 (Man: "the calendar still doesn't read as a calendar" + a Gantt/project-schedule picture): the whole year at a glance —
+   one row per fighter, 52 weeks across in 13 months, bars for injuries and time away, dots for bouts (won / lost / booked), today's line, the three stages on top.
+   Tap a month to open its four weeks below. */
+function ganttHTML(st){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now,R=roster(G);const col=w=>`grid-column:${w+1}`,span=(a,b)=>`grid-column:${a+1}/${b+2}`;
+  const runs=(flags)=>{const out=[];let a=null,k=null;for(let w=1;w<=53;w++){const v=w<=52?flags[w]:null;if(v!==k){if(k)out.push([a,w-1,k]);a=w;k=v;}}return out;};
+  const rows=R.map((f,ri)=>{const fl={};
+    for(let w=1;w<=52;w++){const abs=abs0+w;if(w<now){const T=G.tl&&G.tl[abs];if(T){if((T.inj||[]).includes(f.id))fl[w]="inj";else{const a=(T.away||[]).find(x=>x[0]===f.id);if(a)fl[w]=a[1]==="t"?"tr":"aw";}}}
+      else{if(f.injury>0&&w<now+f.injury)fl[w]="inj";else if(typeof isAway==="function"&&f.awayAbs!=null&&abs<f.awayAbs&&isAway(G,f.id))fl[w]=f.awayWhy==="train"?"tr":"aw";}}
+    const bars=runs(fl).map(([a,b,k])=>`<i class="gb ${k}" style="${span(a,b)};grid-row:${ri+3}" title="${k==="inj"?"Injured":k==="tr"?"Training away":"Away"} week ${a}${b>a?"–"+b:""}"></i>`).join("");
+    const dots=(G.cal||[]).filter(c=>(c.season||1)===S&&c.a===f.id).map(c=>`<i class="gd ${c.res==="W"?"w":c.res==="L"?"l":"d"}" style="${col(c.wk)};grid-row:${ri+3}" title="Week ${c.wk}: vs ${esc(c.bn||"")} · ${c.res==="W"?"Win":c.res==="L"?"Loss":"Draw"}"></i>`).join("")
+      +(G.bookings||[]).filter(b=>b.a===f.id&&b.week>=now).map(b=>`<i class="gd nx" style="${col(b.week)};grid-row:${ri+3}" title="Week ${b.week}: vs ${esc((G.F[b.b]||{}).name||"")}"></i>`).join("");
+    return `<span class="gn" style="grid-row:${ri+3}">${faceImg(f,"xs")}<b>${esc(f.name)}</b></span><i class="grow" style="grid-row:${ri+3}"></i>${bars}${dots}`;}).join("");
+  const n=R.length,last=n+3;
+  const stages=[[1,20,"Subdistrict round"],[21,40,"District round"],[41,52,"Province"]].map(([a,b,t],i)=>`<span class="gst s${i}" style="${span(a,b)};grid-row:1">${t}</span>`).join("");
+  const months=Array.from({length:13},(_,i)=>{const a=i*4+1;return `<button class="gm ${a===st?"on":""} ${now>=a&&now<a+4?"cur":""}" style="${span(a,a+3)};grid-row:2" data-act="tlmove" data-v="at${a}" aria-label="Month ${i+1} (week ${a}–${a+3})">${i+1}</button>`;}).join("");
+  const cuts=[20,40,44,49].map(w=>`<i class="gcut" style="${col(w)};grid-row:3/${last}"></i>`).join("");
+  const sel=`<i class="gsel" style="${span(st,Math.min(52,st+3))};grid-row:2/${last}"></i>`;
+  return `<div class="gantt" style="--rows:${n}"><span class="gn gh" style="grid-row:1/3"><small>Year ${S}</small></span>${stages}${months}${sel}${cuts}${rows}<i class="gnow" style="${col(now)};grid-row:2/${last}" title="This week (${now})"></i></div>
+   <p class="glegend"><span><i class="gd w"></i>Won</span><span><i class="gd l"></i>Lost</span><span><i class="gd nx"></i>Booked</span><span><i class="gb inj"></i>Injured</span><span><i class="gb tr"></i>Training away</span><span><i class="gb aw"></i>Away</span><span><i class="gnow"></i>This week</span></p>`;}
 
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:

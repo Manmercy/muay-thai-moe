@@ -4539,6 +4539,20 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .tls.inj small{color:#ff9aa5}.tls.away small{color:#c7b8ff}
 .tllog summary{cursor:pointer;font-size:12px;color:var(--muted)}.tllog ul{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--muted);display:grid;gap:2px}
 .tlempty,.tlnolog{margin:0;font-size:12px}
+/* v1.91.475: the year as a schedule chart (fighters × 52 weeks) */
+.gantt{display:grid;grid-template-columns:74px repeat(52,minmax(0,1fr));grid-auto-rows:minmax(30px,auto);grid-template-rows:20px 22px;align-items:center;position:relative;margin:10px 0 4px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);padding:4px 4px 6px 0}
+.gantt .gn{grid-column:1;display:flex;align-items:center;gap:4px;padding:0 4px 0 6px;min-width:0;z-index:2}.gantt .gn b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gantt .gn img.face,.gantt .gn canvas.face{width:22px;height:22px;flex:none}
+.gantt .gh{align-self:end;color:var(--muted);font-size:11px}
+.gst{font-size:10px;font-weight:700;text-align:center;line-height:18px;white-space:nowrap;overflow:hidden;color:#fff;margin:0 1px}.gst.s0{background:#3a6fd1}.gst.s1{background:#8a4fd8}.gst.s2{background:#c2394b}
+.gm{border:0;padding:0;height:20px;font:inherit;font-family:var(--f-pixel);font-size:10px;color:var(--muted);background:transparent;cursor:pointer;box-shadow:inset 1px 0 0 var(--line)}.gm.cur{color:var(--gold)}.gm.on{color:#2a1b02;background:var(--gold)}
+.grow{grid-column:2/-1;height:100%;border-top:1px solid rgba(255,255,255,.06);background:repeating-linear-gradient(90deg,transparent 0 calc(400%/52 - 1px),rgba(255,255,255,.07) calc(400%/52 - 1px) calc(400%/52))}
+.gsel{background:rgba(242,193,78,.1);height:100%;pointer-events:none}
+.gcut{width:1px;justify-self:end;height:100%;background:rgba(242,193,78,.35);pointer-events:none}
+.gnow{width:2px;justify-self:center;height:100%;background:var(--gold);box-shadow:0 0 6px var(--gold);pointer-events:none;z-index:3}
+.gb{height:8px;z-index:1}.gb.inj{background:#e2475a}.gb.tr{background:#9b62e0}.gb.aw{background:#6b7280}
+.gd{width:9px;height:9px;justify-self:center;z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.6)}.gd.w{background:var(--green)}.gd.l{background:#e2475a}.gd.d{background:#a097c0}.gd.nx{background:transparent;box-shadow:inset 0 0 0 2px var(--gold)}
+.glegend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 10px;font-size:11px;color:var(--muted)}.glegend span{display:inline-flex;align-items:center;gap:4px}
+.glegend .gb{display:inline-block;width:14px;height:6px}.glegend .gd{display:inline-block}.glegend .gnow{display:inline-block;width:2px;height:12px}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -13654,7 +13668,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.474";
+const VERSION="1.91.475";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -16993,7 +17007,7 @@ if(typeof document!=="undefined"){document.addEventListener("input",e=>{if(e.tar
 {const ow=weekFinish;weekFinish=function(G){const wk=G.week,S=G.season||1,abs=gameWeek(G),act=G.campUsed&&CAMP_ACTIONS[G.campUsed]?CAMP_ACTIONS[G.campUsed].name:null,cash0=G.cash;
   const r=ow.apply(this,arguments);
   try{const R=G.lastReport||{},net=Math.round(G.cash-cash0+(R.inc||0)-(R.up||0)-(R.wg||0)-(R.debtPay||0));G.tl=G.tl||{};
-    G.tl[abs]={w:wk,s:S,act,inc:Math.round(R.inc||0),out:Math.round((R.up||0)+(R.wg||0)+(R.debtPay||0)),inj:roster(G).filter(f=>f.injury>0).map(f=>f.id),
+    G.tl[abs]={w:wk,s:S,act,inc:Math.round(R.inc||0),out:Math.round((R.up||0)+(R.wg||0)+(R.debtPay||0)),inj:roster(G).filter(f=>f.injury>0).map(f=>f.id),away:roster(G).filter(f=>typeof isAway==="function"&&isAway(G,f.id)).map(f=>[f.id,f.awayWhy==="train"?"t":"o"]),
       log:(R.log||[]).filter(l=>typeof l==="string"&&!/^\s*$/.test(l)).slice(0,5)};
     const keys=Object.keys(G.tl).map(Number).sort((a,b)=>a-b);while(keys.length>110)delete G.tl[keys.shift()];}catch(e){}
   return r;};}
@@ -17016,9 +17030,29 @@ function timelineHTML(){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now;let 
       ${fightRow||(!status.length&&!log?'<p class="meta tlempty">ไม่มีไฟต์</p>':"")}${status.length?`<div class="tlst">${status.join("")}</div>`:""}${log}</section>`;}).join("");
   const mo=Math.floor((st-1)/4)+1;
   return `<section class="px card tline"><div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="-4" ${st<=1?"disabled":""} aria-label="เดือนก่อน">◂</button><div class="tl-t"><b>เดือนที่ ${mo} · ปีที่ ${S}</b><small>สัปดาห์ ${st}–${Math.min(52,st+3)}${st!==tlMonthStart(now)?` · <button class="linkbtn" data-act="tlmove" data-v="now">กลับเดือนนี้</button>`:""}</small></div><button class="btn sm" data-act="tlmove" data-v="4" ${st>=49?"disabled":""} aria-label="เดือนถัดไป">▸</button></div>
-   <div class="tl-strip">${Array.from({length:13},(_,i)=>{const s=i*4+1;const has=(G.bookings||[]).some(b=>b.week>=s&&b.week<s+4&&G.F[b.a]&&G.F[b.a].camp==="player")||(G.cal||[]).some(c=>(c.season||1)===S&&c.wk>=s&&c.wk<s+4);return `<button class="tlm ${s===st?"on":""} ${now>=s&&now<s+4?"cur":""} ${has?"has":""}" data-act="tlmove" data-v="at${s}" aria-label="เดือนที่ ${i+1}"></button>`;}).join("")}</div>
+   ${ganttHTML(st)}
    <div class="tl-weeks">${weeks}</div></section>`;}
 ACT.tlmove=d=>{const v=String(d.v);if(v==="now")UI.tlStart=tlMonthStart(G.week);else if(v.startsWith("at"))UI.tlStart=+v.slice(2);else UI.tlStart=(UI.tlStart||tlMonthStart(G.week))+(+v);AU.sfx&&AU.sfx("ui");render();};
+
+/* v1.91.475 (Man: "the calendar still doesn't read as a calendar" + a Gantt/project-schedule picture): the whole year at a glance —
+   one row per fighter, 52 weeks across in 13 months, bars for injuries and time away, dots for bouts (won / lost / booked), today's line, the three stages on top.
+   Tap a month to open its four weeks below. */
+function ganttHTML(st){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now,R=roster(G);const col=w=>`grid-column:${w+1}`,span=(a,b)=>`grid-column:${a+1}/${b+2}`;
+  const runs=(flags)=>{const out=[];let a=null,k=null;for(let w=1;w<=53;w++){const v=w<=52?flags[w]:null;if(v!==k){if(k)out.push([a,w-1,k]);a=w;k=v;}}return out;};
+  const rows=R.map((f,ri)=>{const fl={};
+    for(let w=1;w<=52;w++){const abs=abs0+w;if(w<now){const T=G.tl&&G.tl[abs];if(T){if((T.inj||[]).includes(f.id))fl[w]="inj";else{const a=(T.away||[]).find(x=>x[0]===f.id);if(a)fl[w]=a[1]==="t"?"tr":"aw";}}}
+      else{if(f.injury>0&&w<now+f.injury)fl[w]="inj";else if(typeof isAway==="function"&&f.awayAbs!=null&&abs<f.awayAbs&&isAway(G,f.id))fl[w]=f.awayWhy==="train"?"tr":"aw";}}
+    const bars=runs(fl).map(([a,b,k])=>`<i class="gb ${k}" style="${span(a,b)};grid-row:${ri+3}" title="${k==="inj"?"บาดเจ็บ":k==="tr"?"ไปฝึกวิชา":"ไม่อยู่ค่าย"} สัปดาห์ ${a}${b>a?"–"+b:""}"></i>`).join("");
+    const dots=(G.cal||[]).filter(c=>(c.season||1)===S&&c.a===f.id).map(c=>`<i class="gd ${c.res==="W"?"w":c.res==="L"?"l":"d"}" style="${col(c.wk)};grid-row:${ri+3}" title="สัปดาห์ ${c.wk}: vs ${esc(c.bn||"")} · ${c.res==="W"?"ชนะ":c.res==="L"?"แพ้":"เสมอ"}"></i>`).join("")
+      +(G.bookings||[]).filter(b=>b.a===f.id&&b.week>=now).map(b=>`<i class="gd nx" style="${col(b.week)};grid-row:${ri+3}" title="สัปดาห์ ${b.week}: vs ${esc((G.F[b.b]||{}).name||"")}"></i>`).join("");
+    return `<span class="gn" style="grid-row:${ri+3}">${faceImg(f,"xs")}<b>${esc(f.name)}</b></span><i class="grow" style="grid-row:${ri+3}"></i>${bars}${dots}`;}).join("");
+  const n=R.length,last=n+3;
+  const stages=[[1,20,"รอบตำบล"],[21,40,"รอบอำเภอ"],[41,52,"รอบจังหวัด"]].map(([a,b,t],i)=>`<span class="gst s${i}" style="${span(a,b)};grid-row:1">${t}</span>`).join("");
+  const months=Array.from({length:13},(_,i)=>{const a=i*4+1;return `<button class="gm ${a===st?"on":""} ${now>=a&&now<a+4?"cur":""}" style="${span(a,a+3)};grid-row:2" data-act="tlmove" data-v="at${a}" aria-label="เดือนที่ ${i+1} (สัปดาห์ ${a}–${a+3})">${i+1}</button>`;}).join("");
+  const cuts=[20,40,44,49].map(w=>`<i class="gcut" style="${col(w)};grid-row:3/${last}"></i>`).join("");
+  const sel=`<i class="gsel" style="${span(st,Math.min(52,st+3))};grid-row:2/${last}"></i>`;
+  return `<div class="gantt" style="--rows:${n}"><span class="gn gh" style="grid-row:1/3"><small>ปีที่ ${S}</small></span>${stages}${months}${sel}${cuts}${rows}<i class="gnow" style="${col(now)};grid-row:2/${last}" title="สัปดาห์นี้ (${now})"></i></div>
+   <p class="glegend"><span><i class="gd w"></i>ชนะ</span><span><i class="gd l"></i>แพ้</span><span><i class="gd nx"></i>นัดชก</span><span><i class="gb inj"></i>บาดเจ็บ</span><span><i class="gb tr"></i>ไปฝึก</span><span><i class="gb aw"></i>ไม่อยู่ค่าย</span><span><i class="gnow"></i>สัปดาห์นี้</span></p>`;}
 
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:
@@ -27544,7 +27578,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="933ab8ee86";
+var B="969a75c59d";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
