@@ -4752,6 +4752,13 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 @keyframes achspin{0%{transform:rotateY(540deg) scale(.3)}100%{transform:none}}
 .achmore{font-size:12px;color:var(--muted);text-align:center}
 @media (prefers-reduced-motion:reduce){.achb.t-diamond,.whero.pend .whms.achnew.in .achb{animation:none}}
+/* v1.91.473 (Man, 15 Dec): Characters list — keep the half-body-to-the-waist framing he likes (cover, top-anchored),
+   but every portrait box is one fixed size, so a taller card (the "wants to join" box) no longer shows a taller, different crop */
+.pcard .pthumb{height:168px;min-height:0;align-self:center}
+@media (min-width:980px){.pcard .pthumb{height:176px;min-height:0}}
+/* v1.91.483: comedy Christmas outfits letter */
+.xfunprev{margin:10px 0;border:2px solid rgba(255,255,255,.12);background:#1d2733;padding:6px}
+.xfunprev img{display:block;width:100%;height:auto;image-rendering:auto}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -4935,7 +4942,7 @@ html.ui2 .vn .cast{z-index:2}
 html.ui2 .vn .stand.on{filter:drop-shadow(0 12px 22px rgba(20,16,50,.45))}
 </style></head><body>
 <div id="bootsp"><img src="a/logo.webp" alt="Muay Thai Moe"><i></i><span>กำลังเปิดค่ายมวย…</span><small>เกมบริหารค่ายมวยไทยหญิง · เล่นฟรีบนเว็บ</small></div>
-<script>window.__MTM_ART=["alicia_sheet.png","alicia_special.png","baibua_sheet.png","baibua_special.png","baiyok_sheet.webp","baiyok_white_sheet.webp","baiyok_xmas_sheet.webp","baiyok_xmas_special.webp","bull1_sheet.webp","bull2_sheet.webp","bull3_sheet.webp","chaba_sheet.png","chaba_special.png","coach_daeng_sheet.webp","coach_daeng_xmas_sheet.webp","fah_loykrathong_sheet.webp","fah_loykrathong_special.webp","fah_sheet.webp","fah_special.webp","fah_xmas_sheet.webp","fah_xmas_special.webp","gang1_sheet.webp","gang1_xmas_sheet.webp","gang2_sheet.webp","gang2_xmas_sheet.webp","gang3_sheet.webp","gang3_xmas_sheet.webp","gang4_sheet.webp","gang4_xmas_sheet.webp","gang5_sheet.webp","gang5_xmas_sheet.webp","gangsilver_sheet.webp","gangsilver_xmas_sheet.webp","kati_loykrathong_sheet.webp","kati_loykrathong_special.webp","kati_sheet.webp","kati_special.webp","kati_xmas_sheet.webp","kati_xmas_special.webp","krahang_sheet.webp","krasue_sheet.webp","mabong_sheet.webp","mali_loykrathong_sheet.webp","mali_loykrathong_special.webp","mali_sheet.webp","mali_special.webp","mali_xmas_sheet.webp","mali_xmas_special.webp","morphi_sheet.webp","nl_ladda_blood_sheet.webp","nl_ladda_hood_sheet.webp","nl_ladda_sheet.webp","nl_meili_sheet.webp","nl_meili_special.webp","nl_nia_sheet.webp","nl_nia_special.webp","nl_rosa_sheet.webp","nl_rosa_special.webp","nl_varya_sheet.webp","nl_varya_special.webp","npc10_sheet.webp","npc11_sheet.webp","npc12_sheet.webp","npc13_sheet.webp","npc14_sheet.webp","npc1_sheet.webp","npc2_sheet.webp","npc3_sheet.webp","npc4_sheet.webp","npc5_sheet.webp","npc6_sheet.webp","npc7_sheet.webp","npc8_sheet.webp","npc9_sheet.webp","npc_alicia_mom.webp","npc_alicia_mom_soft.webp","npc_baibua_dad.webp","npc_baibua_dad_smile.webp","npc_baibua_mom.webp","npc_baibua_mom_soft.webp","npc_baiyok_black_angry.webp","npc_baiyok_black_angry_face.webp","npc_baiyok_black_flustered.webp","npc_baiyok_black_flustered_face.webp","npc_baiyok_black_happy.webp","npc_baiyok_black_happy_face.webp","npc_baiyok_black_sad.webp","npc_baiyok_black_sad_face.webp","npc_baiyok_casual.webp","npc_baiyok_casual_face.webp","npc_baiyok_casual_flustered.webp","npc_baiyok_casual_flustered_face.webp","npc_baiyok_casual_pout.webp","npc_baiyok_casual_pout_face.webp","npc_baiyok_casual_sad.webp","npc_baiyok_casual_sad_face.webp","npc_baiyok_train.webp","npc_baiyok_train_face.webp","npc_baiyok_white_angry.webp","npc_baiyok_white_angry_face.webp","npc_baiyok_white_cry.webp","npc_baiyok_white_cry_face.webp","npc_baiyok_white_flustered.webp","npc_baiyok_white_flustered_face.webp","npc_baiyok_white_happy.webp","npc_baiyok_white_happy_face.webp","npc_baiyok_white_sad.webp","npc_baiyok_white_sad_face.webp","npc_baiyok_white_surprised.webp","npc_baiyok_white_surprised_face.webp","npc_baiyok_xmas.webp","npc_baiyok_xmas_face.webp","npc_baiyok_xmas_fl.webp","npc_baiyok_xmas_fl_face.webp","npc_baiyok_xmas_pout.webp","npc_baiyok_xmas_pout_face.webp","npc_boris.webp","npc_caster.webp","npc_caster_shout.webp","npc_chaba_bro.webp","npc_chaba_bro_sad.webp","npc_chaba_bro_stand.webp","npc_chaba_dad.webp","npc_chaba_dad_soft.webp","npc_gala_mc.webp","npc_gala_mc_awk.webp","npc_gala_mc_hype.webp","npc_gang1_xmas.webp","npc_gang2.webp","npc_gang2_xmas.webp","npc_gang3.webp","npc_gang3_xmas.webp","npc_gang4_xmas.webp","npc_gang5_xmas.webp","npc_gang_boss.webp","npc_gang_boss_face.webp","npc_gang_goldblack.webp","npc_gang_group.webp","npc_gang_silver.webp","npc_gangsilver_xmas.webp","npc_grandma.webp","npc_hialong.webp","npc_hialong_angry.webp","npc_krerk.webp","npc_krerk_face.webp","npc_krit.webp","npc_krit_panic.webp","npc_luangpho.webp","npc_mabelle.webp","npc_mabelle_excited.webp","npc_mali_mom.webp","npc_mali_mom_laugh.webp","npc_mali_mom_tear.webp","npc_mark_guide.webp","npc_mark_guide_pain.webp","npc_mc_central.webp","npc_mc_central_hype.webp","npc_mc_isan.webp","npc_mc_isan_hype.webp","npc_mc_north.webp","npc_mc_north_f.webp","npc_mc_north_f_hype.webp","npc_mc_north_hype.webp","npc_mc_south.webp","npc_mc_south_hype.webp","npc_minnie.webp","npc_minnie_smirk.webp","npc_mint.webp","npc_mint_flustered.webp","npc_morphi.webp","npc_morphi_confident.webp","npc_morphi_scared.webp","npc_nai.webp","npc_nil.webp","npc_nil_smirk.webp","npc_pailin_dad.webp","npc_pailin_dad_soft.webp","npc_petchara_face.webp","npc_phet.webp","npc_phet_smile.webp","npc_ploy_mom.webp","npc_ploy_mom_cry.webp","npc_qhost_correct.webp","npc_qhost_excited.webp","npc_qhost_smile.webp","npc_qhost_suspense.webp","npc_qhost_wrong.webp","npc_suea.webp","npc_suea_angry.webp","npc_tabtim_dad.webp","npc_tabtim_dad_laugh.webp","npc_tabtim_mom.webp","npc_tabtim_mom_laugh.webp","npc_tani_angry.webp","npc_tani_angry_smile.webp","npc_tani_face.webp","npc_tani_neutral.webp","npc_tani_scary.webp","npc_tani_shy.webp","npc_tani_smile.webp","npc_tani_xmas.webp","npc_tani_xmas_face.webp","npc_thief.webp","npc_thief2.webp","npc_thief2_xmas.webp","npc_thief_xmas.webp","npc_tiger_boss.webp","npc_tiger_boss_cry.webp","npc_uncle_mat.webp","npc_uncle_mat_smile.webp","npc_vector_knight.webp","npc_vector_knight_face.webp","npc_vector_mesa.webp","npc_vector_mesa_face.webp","npc_vector_vega.webp","npc_vector_vega_face.webp","npc_vendor_green.webp","npc_vendor_red.webp","pailin_sheet.webp","pailin_special.webp","pailin_xmas_sheet.webp","pailin_xmas_special.webp","petchara_sheet.webp","phiphong_sheet.webp","ploy_loykrathong_sheet.webp","ploy_loykrathong_special.webp","ploy_sheet.webp","ploy_special.webp","ploy_xmas_sheet.webp","ploy_xmas_special.webp","qcoach_sheet.webp","rg_chaytrae1_sheet.webp","rg_chaytrae2_sheet.webp","rg_jinlong1_sheet.webp","rg_jinlong2_sheet.webp","rg_russian1_sheet.webp","rg_russian2_sheet.webp","rg_sasaeng1_sheet.webp","rg_sasaeng2_sheet.webp","rgp_buriram_sheet.webp","rgp_chanthaburi_sheet.webp","rgp_chiangrai_sheet.webp","rgp_chumphon_sheet.webp","rgp_khonkaen_sheet.webp","rgp_lampang_sheet.webp","rgp_lopburi_sheet.webp","rgp_nakhonsi_sheet.webp","rgp_nan_sheet.webp","rgp_phetchaburi_sheet.webp","rgp_songkhla_sheet.webp","rgp_suphan_sheet.webp","rgp_surat_sheet.webp","rgp_ubon_sheet.webp","rgp_udon_sheet.webp","rgp_uttaradit_sheet.webp","rin_loykrathong_sheet.webp","rin_loykrathong_special.webp","rin_sheet.webp","rin_special.webp","rin_xmas_sheet.webp","rin_xmas_special.webp","rooster1_sheet.webp","rooster2_sheet.webp","rooster3_sheet.webp","rooster4_sheet.webp","rooster5_sheet.webp","staff_amnat_sheet.webp","staff_bunruean_sheet.webp","staff_chaloem_sheet.webp","staff_danny_sheet.webp","staff_james_sheet.webp","staff_jan_sheet.webp","staff_kenji_sheet.webp","staff_marco_sheet.webp","staff_noina_sheet.webp","staff_nok_sheet.webp","staff_oi_sheet.webp","staff_paeng_sheet.webp","staff_pin_sheet.webp","staff_sming_sheet.webp","staff_som_sheet.webp","staff_tewan_sheet.webp","staff_tong_sheet.webp","staff_tui_sheet.webp","staff_wilai_sheet.webp","staff_wit_sheet.webp","staff_yai_sheet.webp","staff_ying_sheet.webp","tabtim_sheet.png","tabtim_special.png","tani_sheet.webp","tani_xmas_sheet.webp","thief2_sheet.webp","thief2_xmas_sheet.webp","thief_sheet.webp","thief_xmas_sheet.webp"];</script>
+<script>window.__MTM_ART=["alicia_sheet.png","alicia_special.png","baibua_sheet.png","baibua_special.png","baiyok_sheet.webp","baiyok_white_sheet.webp","baiyok_xfun_sheet.webp","baiyok_xfun_special.webp","baiyok_xmas_sheet.webp","baiyok_xmas_special.webp","bull1_sheet.webp","bull2_sheet.webp","bull3_sheet.webp","chaba_sheet.png","chaba_special.png","coach_daeng_sheet.webp","coach_daeng_xmas_sheet.webp","fah_loykrathong_sheet.webp","fah_loykrathong_special.webp","fah_sheet.webp","fah_special.webp","fah_xfun_sheet.webp","fah_xfun_special.webp","fah_xmas_sheet.webp","fah_xmas_special.webp","gang1_sheet.webp","gang1_xmas_sheet.webp","gang2_sheet.webp","gang2_xmas_sheet.webp","gang3_sheet.webp","gang3_xmas_sheet.webp","gang4_sheet.webp","gang4_xmas_sheet.webp","gang5_sheet.webp","gang5_xmas_sheet.webp","gangsilver_sheet.webp","gangsilver_xmas_sheet.webp","kati_loykrathong_sheet.webp","kati_loykrathong_special.webp","kati_sheet.webp","kati_special.webp","kati_xfun_sheet.webp","kati_xfun_special.webp","kati_xmas_sheet.webp","kati_xmas_special.webp","krahang_sheet.webp","krasue_sheet.webp","mabong_sheet.webp","mali_loykrathong_sheet.webp","mali_loykrathong_special.webp","mali_sheet.webp","mali_special.webp","mali_xfun_sheet.webp","mali_xfun_special.webp","mali_xmas_sheet.webp","mali_xmas_special.webp","morphi_sheet.webp","nl_ladda_blood_sheet.webp","nl_ladda_hood_sheet.webp","nl_ladda_sheet.webp","nl_meili_sheet.webp","nl_meili_special.webp","nl_nia_sheet.webp","nl_nia_special.webp","nl_rosa_sheet.webp","nl_rosa_special.webp","nl_varya_sheet.webp","nl_varya_special.webp","npc10_sheet.webp","npc11_sheet.webp","npc12_sheet.webp","npc13_sheet.webp","npc14_sheet.webp","npc1_sheet.webp","npc2_sheet.webp","npc3_sheet.webp","npc4_sheet.webp","npc5_sheet.webp","npc6_sheet.webp","npc7_sheet.webp","npc8_sheet.webp","npc9_sheet.webp","npc_alicia_mom.webp","npc_alicia_mom_soft.webp","npc_baibua_dad.webp","npc_baibua_dad_smile.webp","npc_baibua_mom.webp","npc_baibua_mom_soft.webp","npc_baiyok_black_angry.webp","npc_baiyok_black_angry_face.webp","npc_baiyok_black_flustered.webp","npc_baiyok_black_flustered_face.webp","npc_baiyok_black_happy.webp","npc_baiyok_black_happy_face.webp","npc_baiyok_black_sad.webp","npc_baiyok_black_sad_face.webp","npc_baiyok_casual.webp","npc_baiyok_casual_face.webp","npc_baiyok_casual_flustered.webp","npc_baiyok_casual_flustered_face.webp","npc_baiyok_casual_pout.webp","npc_baiyok_casual_pout_face.webp","npc_baiyok_casual_sad.webp","npc_baiyok_casual_sad_face.webp","npc_baiyok_train.webp","npc_baiyok_train_face.webp","npc_baiyok_white_angry.webp","npc_baiyok_white_angry_face.webp","npc_baiyok_white_cry.webp","npc_baiyok_white_cry_face.webp","npc_baiyok_white_flustered.webp","npc_baiyok_white_flustered_face.webp","npc_baiyok_white_happy.webp","npc_baiyok_white_happy_face.webp","npc_baiyok_white_sad.webp","npc_baiyok_white_sad_face.webp","npc_baiyok_white_surprised.webp","npc_baiyok_white_surprised_face.webp","npc_baiyok_xfun.webp","npc_baiyok_xfun_face.webp","npc_baiyok_xmas.webp","npc_baiyok_xmas_face.webp","npc_baiyok_xmas_fl.webp","npc_baiyok_xmas_fl_face.webp","npc_baiyok_xmas_pout.webp","npc_baiyok_xmas_pout_face.webp","npc_boris.webp","npc_caster.webp","npc_caster_shout.webp","npc_chaba_bro.webp","npc_chaba_bro_sad.webp","npc_chaba_bro_stand.webp","npc_chaba_dad.webp","npc_chaba_dad_soft.webp","npc_gala_mc.webp","npc_gala_mc_awk.webp","npc_gala_mc_hype.webp","npc_gang1_xmas.webp","npc_gang2.webp","npc_gang2_xmas.webp","npc_gang3.webp","npc_gang3_xmas.webp","npc_gang4_xmas.webp","npc_gang5_xmas.webp","npc_gang_boss.webp","npc_gang_boss_face.webp","npc_gang_goldblack.webp","npc_gang_group.webp","npc_gang_silver.webp","npc_gangsilver_xmas.webp","npc_grandma.webp","npc_hialong.webp","npc_hialong_angry.webp","npc_krerk.webp","npc_krerk_face.webp","npc_krit.webp","npc_krit_panic.webp","npc_luangpho.webp","npc_mabelle.webp","npc_mabelle_excited.webp","npc_mali_mom.webp","npc_mali_mom_laugh.webp","npc_mali_mom_tear.webp","npc_mark_guide.webp","npc_mark_guide_pain.webp","npc_mc_central.webp","npc_mc_central_hype.webp","npc_mc_isan.webp","npc_mc_isan_hype.webp","npc_mc_north.webp","npc_mc_north_f.webp","npc_mc_north_f_hype.webp","npc_mc_north_hype.webp","npc_mc_south.webp","npc_mc_south_hype.webp","npc_minnie.webp","npc_minnie_smirk.webp","npc_mint.webp","npc_mint_flustered.webp","npc_morphi.webp","npc_morphi_confident.webp","npc_morphi_scared.webp","npc_nai.webp","npc_nil.webp","npc_nil_smirk.webp","npc_pailin_dad.webp","npc_pailin_dad_soft.webp","npc_petchara_face.webp","npc_phet.webp","npc_phet_smile.webp","npc_ploy_mom.webp","npc_ploy_mom_cry.webp","npc_qhost_correct.webp","npc_qhost_excited.webp","npc_qhost_smile.webp","npc_qhost_suspense.webp","npc_qhost_wrong.webp","npc_suea.webp","npc_suea_angry.webp","npc_tabtim_dad.webp","npc_tabtim_dad_laugh.webp","npc_tabtim_mom.webp","npc_tabtim_mom_laugh.webp","npc_tani_angry.webp","npc_tani_angry_smile.webp","npc_tani_face.webp","npc_tani_neutral.webp","npc_tani_scary.webp","npc_tani_shy.webp","npc_tani_smile.webp","npc_tani_xmas.webp","npc_tani_xmas_face.webp","npc_thief.webp","npc_thief2.webp","npc_thief2_xmas.webp","npc_thief_xmas.webp","npc_tiger_boss.webp","npc_tiger_boss_cry.webp","npc_uncle_mat.webp","npc_uncle_mat_smile.webp","npc_vector_knight.webp","npc_vector_knight_face.webp","npc_vector_mesa.webp","npc_vector_mesa_face.webp","npc_vector_vega.webp","npc_vector_vega_face.webp","npc_vendor_green.webp","npc_vendor_red.webp","pailin_sheet.webp","pailin_special.webp","pailin_xfun_sheet.webp","pailin_xfun_special.webp","pailin_xmas_sheet.webp","pailin_xmas_special.webp","petchara_sheet.webp","phiphong_sheet.webp","ploy_loykrathong_sheet.webp","ploy_loykrathong_special.webp","ploy_sheet.webp","ploy_special.webp","ploy_xfun_sheet.webp","ploy_xfun_special.webp","ploy_xmas_sheet.webp","ploy_xmas_special.webp","qcoach_sheet.webp","rg_chaytrae1_sheet.webp","rg_chaytrae2_sheet.webp","rg_jinlong1_sheet.webp","rg_jinlong2_sheet.webp","rg_russian1_sheet.webp","rg_russian2_sheet.webp","rg_sasaeng1_sheet.webp","rg_sasaeng2_sheet.webp","rgp_buriram_sheet.webp","rgp_chanthaburi_sheet.webp","rgp_chiangrai_sheet.webp","rgp_chumphon_sheet.webp","rgp_khonkaen_sheet.webp","rgp_lampang_sheet.webp","rgp_lopburi_sheet.webp","rgp_nakhonsi_sheet.webp","rgp_nan_sheet.webp","rgp_phetchaburi_sheet.webp","rgp_songkhla_sheet.webp","rgp_suphan_sheet.webp","rgp_surat_sheet.webp","rgp_ubon_sheet.webp","rgp_udon_sheet.webp","rgp_uttaradit_sheet.webp","rin_loykrathong_sheet.webp","rin_loykrathong_special.webp","rin_sheet.webp","rin_special.webp","rin_xfun_sheet.webp","rin_xfun_special.webp","rin_xmas_sheet.webp","rin_xmas_special.webp","rooster1_sheet.webp","rooster2_sheet.webp","rooster3_sheet.webp","rooster4_sheet.webp","rooster5_sheet.webp","staff_amnat_sheet.webp","staff_bunruean_sheet.webp","staff_chaloem_sheet.webp","staff_danny_sheet.webp","staff_james_sheet.webp","staff_jan_sheet.webp","staff_kenji_sheet.webp","staff_marco_sheet.webp","staff_noina_sheet.webp","staff_nok_sheet.webp","staff_oi_sheet.webp","staff_paeng_sheet.webp","staff_pin_sheet.webp","staff_sming_sheet.webp","staff_som_sheet.webp","staff_tewan_sheet.webp","staff_tong_sheet.webp","staff_tui_sheet.webp","staff_wilai_sheet.webp","staff_wit_sheet.webp","staff_yai_sheet.webp","staff_ying_sheet.webp","tabtim_sheet.png","tabtim_special.png","tani_sheet.webp","tani_xmas_sheet.webp","thief2_sheet.webp","thief2_xmas_sheet.webp","thief_sheet.webp","thief_xmas_sheet.webp"];</script>
 <script>window.__MTM_PETART=["cat","dog","mudlek","otter","rooster","turtle"];</script>
 <script>window.__MTM_CAMPART=["bag_black.webp","bag_blue.webp","bag_gold.webp","bag_green.webp","bag_orange.webp","bag_pink.webp","bag_plain.webp","bag_red.webp","bag_team.webp","bag_white.webp","bag_xcandy.webp","bag_xever.webp","bag_xsanta.webp","bag_xstar.webp","bag_yellow.webp","beam.webp","car_bluevan.webp","car_citycar.webp","car_evsuv.webp","car_evvan.webp","car_goldvan.webp","car_limo.webp","car_minibus.webp","car_pickup.webp","car_pinkvan.webp","car_rotdaeng.webp","car_songthaew.webp","car_tourbus.webp","car_tuktuk.webp","car_vipvan.webp","car_xcandy.webp","car_xever.webp","car_xsanta.webp","car_xstar.webp","car_yellowthaew.webp","clouds_storm.webp","clouds_white.webp","dorm_0.webp","dorm_0_x.webp","dorm_1.webp","dorm_1_x.webp","dorm_2.webp","dorm_2_x.webp","dorm_3.webp","dorm_3_x.webp","dorm_4.webp","dorm_4_x.webp","dorm_5.webp","dorm_5_x.webp","fac_airgym.webp","fac_airgym_x.webp","fac_brand.webp","fac_brand_x.webp","fac_classroom.webp","fac_classroom_x.webp","fac_clinic.webp","fac_clinic_x.webp","fac_hall.webp","fac_hall_x.webp","fac_hill.webp","fac_hill_x.webp","fac_kitchen.webp","fac_kitchen_x.webp","fac_recovery.webp","fac_recovery_x.webp","fac_sauna.webp","fac_sauna_x.webp","fac_video.webp","fac_video_x.webp","gate_bougain.webp","gate_gold.webp","gate_indigo.webp","gate_jade.webp","gate_lanna.webp","gate_lantern.webp","gate_marigold.webp","gate_painted.webp","gate_plain.webp","gate_stucco.webp","gate_trophy.webp","gate_xcandy.webp","gate_xever.webp","gate_xsanta.webp","gate_xstar.webp","ground_dirt.webp","ground_grass.webp","gym_0.webp","gym_0_x.webp","gym_1.webp","gym_1_x.webp","gym_2.webp","gym_2_x.webp","leaf_blossom.webp","leaf_champion.webp","leaf_flame.webp","leaf_golden.webp","leaf_lilawadee.webp","leaf_plain.webp","leaf_rachaphruek.webp","leaf_sakura.webp","leaf_sritrang.webp","leaf_thongkwao.webp","leaf_xbells.webp","leaf_xblossom.webp","leaf_xfir.webp","leaf_xholly.webp","mountains_far.webp","mountains_near.webp","pole.webp","pole_x.webp","ring_black.webp","ring_blue.webp","ring_gold.webp","ring_green.webp","ring_orange.webp","ring_pink.webp","ring_plain.webp","ring_purple.webp","ring_red.webp","ring_sponsor.webp","ring_xcandy.webp","ring_xever.webp","ring_xsanta.webp","ring_xstar.webp","ring_yellow.webp","shrine_por_kae.webp","shrine_por_kae_x.webp","shrine_tanee.webp","shrine_tanee_x.webp","sky_clear_day.webp","sky_dawn.webp","sky_overcast.webp","sky_rain.webp","sky_storm.webp","sky_sunset.webp","track_blue.webp","track_chalk.webp","track_dirt.webp","track_goldcarpet.webp","track_gravel.webp","track_green.webp","track_lantern.webp","track_pink.webp","track_rubber.webp","track_xcandy.webp","track_xever.webp","track_xsanta.webp","track_xstar.webp","track_yellow.webp","trail.webp","tree_blossom.webp","tree_champion.webp","tree_flame.webp","tree_golden.webp","tree_lilawadee.webp","tree_plain.webp","tree_rachaphruek.webp","tree_sakura.webp","tree_sritrang.webp","tree_thongkwao.webp","tree_xbells.webp","tree_xblossom.webp","tree_xfir.webp","tree_xholly.webp","yard_black.webp","yard_blue.webp","yard_gold.webp","yard_green.webp","yard_orange.webp","yard_pink.webp","yard_plain.webp","yard_purple.webp","yard_red.webp","yard_sponsor.webp","yard_xcandy.webp","yard_xever.webp","yard_xsanta.webp","yard_xstar.webp","yard_yellow.webp"];</script>
 <div id="app"></div><div id="live" aria-live="polite" role="status"></div>
@@ -5625,7 +5632,7 @@ const VET_FX={hit:.08,dmg:.25,ev:.06}; // calibrated: vet 1 ≈ +1 stat point
 const VENOM0={max:4,hp:.22,sta:.5};
 const hurtW=s=>s&&s.f.hurt?clamp(1-s.hp/(s.hp0||100),0,1):0;
 function fightSide(f,plan,rng){const sk=skillMods(f);if(typeof scFightMods==="function")scFightMods(f,sk); /* v1.91.177 support cards */{const m=mastery(f)*MK,s=mainStyle(f);if(m){if(s==="defense"){sk.evade+=MDEF.ev*m;sk.ctr+=MDEF.ctr*m;sk.ctrDmg+=MDEF.cd*m;}else{const w=s;sk.hit[w]=(sk.hit[w]||0)+MWPN.hit*m;sk.dmg[w]=(sk.dmg[w]||0)+MWPN.dmg*m;sk.pts[w]=(sk.pts[w]||0)+.1*m;}}}if(f.aura)sk.evade+=f.aura*.5;if(f.vet>0){const v=f.vet;for(const w of ["punch","kick","knee","elbow"]){sk.hit[w]=(sk.hit[w]||0)+VET_FX.hit*v;sk.dmg[w]=(sk.dmg[w]||0)+VET_FX.dmg*v;}sk.evade+=VET_FX.ev*v;}const gr=f.id==="kati"&&traitOf(f)!=="grit"?0:(f.grit||0)*(f.id==="kati"?traitK(f):1);if(gr)sk.evade+=gr*.4;
-  const hp0=100-(f.injury?15:0)+Math.round(gr*30)+(f.hpX||0),tl=f.trainLog||[];const brk=STA.brk+f.a.stamina*STA.brkK+(tl[tl.length-1]==="prep"?STA.prep:0)+(tl.slice(-2).includes("cond")?STA.cond:0)+(f.id==="fah"?STA.fah:0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).brk:0); /* Fah: hot-blooded and tireless, gets her breath back faster */
+  const hp0=100-(f.injury?15:0)+Math.round(gr*30)+(f.hpX||0),tl=f.trainLog||[];const brk=STA.brk+f.a.stamina*STA.brkK+(tl[tl.length-1]==="prep"?STA.prep:0)+(tl.slice(-2).includes("cond")?STA.cond:0)+(f.id==="fah"?STA.fah:0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).brk:0)+(f.camp==="player"&&typeof friendPerk==="function"?friendPerk(f).brk:0); /* Fah: hot-blooded and tireless, gets her breath back faster */
   return {f,id:f.id,name:f.name,plan,instr:"none",hp:hp0,hp0,brk,staMax:STA_TANK(f),sta:clamp(100-f.fatigue*.4+(peakForm(f)?PEAK.sta:0),40,100),peak:peakForm(f),pts:0,rpts:0,kd:0,cuts:0,
     thrown:0,landed:0,dmgDealt:0,legs:0,tac:{focus:"auto",pace:"steady",target:"head"},sk,prep:(f.camp==="player"?(HERO_K[f.id]||0)+(LINE_K[f.id]?(LINE_K[f.id][heroLine(f)]||0)+(LINE_KR[f.id]?(LINE_KR[f.id][heroLine(f)]||0)*clamp(((f.lvl||1)-25)/7,0,1):0):0):0)+(f.prepBonus?.04:0)+(peakForm(f)?PEAK.prep:0)+(f.counterPrep?.05:0)+sk.prep+(f.aura||0)+gr+(f.labPrep||0)+(f.camp==="player"?(f.facPrep||0):0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).prep:0),counterPrep:!!f.counterPrep,trait:traitOf(f),trk:traitK(f),mor:(f.morale-60)/400+sk.mor,wl:{punch:0,kick:0,knee:0,elbow:0}};
 }
@@ -6491,7 +6498,7 @@ function applyResult(G,F,booking){
     if(r.towel&&side==="A"){if(s.hp<20&&!off)me.injury=Math.max(me.injury,1);me.morale=clamp(me.morale-8,0,100);} /* v1.88: the towel spares her — at most a week off, but it stings */
     else if(s.hp<40&&!off&&mulberry32(F.seed+(side==="A"?1:2))()<(G.diff==="easy"&&me.camp==="player"?.25:.45)*(typeof careInjMul==="function"?careInjMul(me):1))me.injury=Math.max(me.injury,(G.diff==="easy"&&me.camp==="player"?1:2)+(s.hp<15?2:0)); /* v1.91.224 (Man): easy mode is the cosy one — fewer and shorter injuries for our fighters */
     if(res==="L"&&/KO|TKO/.test(r.type)&&!booking.pro&&!booking.ev)me.injury=Math.max(me.injury,booking.dm?1:G.diff==="easy"&&me.camp==="player"?2:3); // v1.37.1: a Death Match KO costs one week, not three
-    const pmods=passiveMods(me);if(traitOf(me)==="tt_laugh"&&res==="L"){pmods.moraleLoss+=1;for(const o of roster(G))if(o.id!==me.id)o.morale=clamp(o.morale+3,0,100);}if(isLov(G,me.id)&&lovSolo(G))pmods.moraleLoss+=.3;if(me.camp==="player"&&me.trust>=60)pmods.moraleLoss+=.25;if(typeof careOn==="function"&&careOn(me,"team"))pmods.moraleLoss+=.9;me.morale=clamp(me.morale+(res==="W"?10:res==="L"?-10*(1-Math.min(.9,pmods.moraleLoss)):2),0,100);
+    const pmods=passiveMods(me);if(traitOf(me)==="tt_laugh"&&res==="L"){pmods.moraleLoss+=1;for(const o of roster(G))if(o.id!==me.id)o.morale=clamp(o.morale+3,0,100);}if(isLov(G,me.id)&&lovSolo(G))pmods.moraleLoss+=.3;if(typeof friendPerk==="function"){const fp=friendPerk(me);pmods.lossXp+=fp.lossXp;pmods.moraleLoss+=fp.moraleLoss;}if(me.camp==="player"&&me.trust>=60)pmods.moraleLoss+=.25;if(typeof careOn==="function"&&careOn(me,"team"))pmods.moraleLoss+=.9;me.morale=clamp(me.morale+(res==="W"?10:res==="L"?-10*(1-Math.min(.9,pmods.moraleLoss)):2),0,100);
     // v1.21: beating someone stronger is worth more (ranking point, fame, EXP) — a reason to take the hard offers
     const gapR=effGap(G,me,op),upset=res==="W"&&gapR>.4;
     if(!off&&booking.tier!=="exhibition"&&booking.tier!=="special"&&!booking.tg&&!booking.vc&&!booking.cup&&booking.tier!=="lab"&&booking.tier!=="final"){const rk=G.rank[me.div][me.id];if(rk){rk.pts+=res==="W"?(gapR<-.6?2:3)+(upset?1:0):res==="D"?1:0;/* v1.47: farming weaker fighters earns fewer ranking points */rk[res==="W"?"w":res==="L"?"l":"d"]++;}}
@@ -8063,6 +8070,17 @@ const add=(G,id,k,v)=>{const f=G.F[id];if(!f)return;if(k==="bond"&&v>0&&typeof p
 const HEART_TIERS=[[1,"คนรู้จัก"],[3,"เพื่อนร่วมค่าย"],[5,"คนสนิท"],[8,"คนพิเศษ"],[10,"ผูกพันลึก"],[15,"รู้ใจ"],[20,"ขาดกันไม่ได้"],[25,"คนสำคัญที่สุด"],[30,"คู่ใจในสังเวียน"]];
 const LOVER_TIERS=[[1,"คนรัก"],[15,"แฟนที่รู้ใจ"],[20,"คู่ที่ขาดกันไม่ได้"],[25,"ว่าที่คู่ชีวิต"],[30,"คู่ชีวิต"]];
 const hTot=f=>((f&&f.bond)||0)+((f&&f.bondX)||0);
+/* v1.91.475 (Man, 15 Dec: "no switch — the player's own choices decide what each relationship becomes, and with whom"):
+   every answer in a bond scene leans her a little towards love (+1) or friendship (-1) — G.lean[id], never shown.
+   At closeness 75 + trust 40 a friendship lean gets the promise scene (PACT_EVENTS) instead of a confession; either scene can turn the other way.
+   Once she is a sworn friend (G.rel.per[id]="friend") she climbs her own ladder (FRIEND_TIERS) and never confesses; telling her yourself still works. */
+const FRIEND_TIERS=[[1,"คนรู้จัก"],[3,"เพื่อนร่วมค่าย"],[5,"คนสนิท"],[8,"เพื่อนรู้ใจ"],[10,"พี่น้องร่วมค่าย"],[15,"พี่น้องที่รู้ใจ"],[20,"ครอบครัวศิริชัย"],[25,"เพื่อนแท้"],[30,"คู่หูในสังเวียน"]];
+function relMode(G,id){const R=G&&G.rel;return (R&&id&&R.per&&R.per[id])||"love";}
+const leanOf=(G,id)=>(G&&G.lean&&G.lean[id])||0;
+function leanAdd(G,id,v){G.lean=G.lean||{};G.lean[id]=Math.max(-6,Math.min(6,(G.lean[id]||0)+v));}
+function setFriend(G,id,on){G.rel=G.rel||{};G.rel.per=G.rel.per||{};if(on)G.rel.per[id]="friend";else delete G.rel.per[id];}
+const platonic=(G,id)=>relMode(G,id)==="friend";
+const isPact=(G,id)=>!!(G&&G.pact&&G.pact[id]!=null);
 // relationship state, written to work with a single romance (G.romance) and with several lovers / promises / exes (G.lovers, G.promise, G.exAbs)
 function relState(G,id){if(!G||!id)return null;const L=Array.isArray(G.lovers)?G.lovers:(G.romance?[G.romance]:[]);if(L.includes(id))return "lover";
   if(G.promise&&G.promise[id]!=null)return "promise";if(G.exAbs&&G.exAbs[id]!=null)return "ex";const R=G.region;if(R&&R.lov&&R.lov[id]!=null)return "lover";if(R&&R.ex&&R.ex[id]!=null)return "ex";if(G.xlov&&G.xlov[id]!=null)return "lover";if(G.xlex&&G.xlex[id]!=null)return "ex";return null;} /* v1.91.28: regional champions keep their own romance track (G.region.lov / .ex) */
@@ -8079,7 +8097,7 @@ function heartLv(f){const b=Math.max(0,Math.min(100,(f&&f.bond)||0)),x=Math.max(
 const heartCapLv=G=>G&&G.flags&&G.flags.intl?30:G&&G.flags&&G.flags.national?28:G&&G.region?25:20;
 const heartCapped=(G,f)=>!!(G&&f)&&(f.bond||0)+(f.bondX||0)>=heartAt(heartCapLv(G));
 const HEART_NEXT={20:"ปลดถึง Lv.25 ในบทภาค",25:"ปลดถึง Lv.28 ในบทประเทศ",28:"ปลดถึง Lv.30 ในบทอินเตอร์",30:""};
-const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null;if(st==="ex")return "เคยคบ";const T=st==="lover"?LOVER_TIERS:HEART_TIERS;
+const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null;if(st==="ex")return "เคยคบ";const T=st==="lover"?LOVER_TIERS:id&&typeof G!=="undefined"&&G&&platonic(G,id)?FRIEND_TIERS:HEART_TIERS;
   let n=T[0][1];for(const [m,t] of T)if(lv>=m)n=t;return st==="promise"&&lv>=8&&lv<15?"คนที่สัญญากันไว้":n;};
 
 const EVENTS=[
@@ -8461,12 +8479,16 @@ const LK_LINES={
 
 const BOND_EVENTS={
  kati:{lv1:[{n:"kati",f:"sad",t:"ผู้จัดการคะ… บางทีหนูกลัวว่าถ้าแพ้ คุณจะผิดหวังแล้วไปจากค่ายเหมือนคนอื่น ๆ"},
-   {choice:[{t:"ฉันไม่ได้อยู่เพราะเธอชนะ",fx:G=>add(G,"kati","trust",6),then:[{n:"kati",f:"flustered",t:"…จำไว้เลยนะคะ หนูจะทวงคำนี้ทุกครั้งที่แพ้"}]},
-            {t:"ถ้าแพ้ เราก็แพ้ด้วยกัน",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"ด้วยกัน… คำนี้ดีจังเลยค่ะ"}]}]}]},
- mali:{lv1:[{n:"mali",f:"sad",t:"รู้ไหมคะ หนูยิ้มตลอดเพราะกลัวว่าถ้าหยุดยิ้ม คนจะเห็นว่าหนูกลัวแค่ไหน"},{n:"mali",f:"flustered",t:"แต่อยู่กับคุณ หนูไม่ต้องพยายามยิ้มก็ได้ แปลกดีนะคะ"}]},
- rin:{lv1:[{n:"rin",f:"flustered",t:"ฉันทำสเปรดชีตค่าสถานะของทุกคนในค่ายไว้… รวมถึงคุณด้วย"},{n:"rin",f:"happy",t:"ช่อง 'ความเชื่อใจ' ของคุณ ฉันใส่ค่าสูงสุดไปแล้วค่ะ อย่าทำให้ต้องแก้นะ"}]},
- ploy:{lv1:[{n:"ploy",f:"sad",t:"บางทีฉันก็สงสัยว่า ถ้าตอนนั้นฉันเลือกอยู่ค่ายศิริชัยแทนพยัคฆ์ทอง ชีวิตจะเป็นยังไง"},{n:"ploy",f:"happy",t:"…ลืมที่ฉันพูดไปเถอะ แต่ขอบคุณที่ฟัง"}]},
- fah:{lv1:[{n:"fah",f:"flustered",t:"นี่ คนอื่นเห็นรอยสักแล้วถอยกันหมด นายกลับเดินเข้ามาดูใกล้ ๆ ลายสักเสือนี่ ยายพาฟ้าไปสักตอนสิบห้านะ"},{n:"fah",f:"happy",t:"ยายบอกว่าเสือไม่ได้แปลว่าดุ แต่แปลว่าปกป้อง… ฟ้ายังทำไม่ค่อยได้เลยแฮะ"}]},
+   {choice:[{t:"ฉันไม่ได้อยู่เพราะเธอชนะ",fx:G=>{add(G,"kati","trust",6);leanAdd(G,"kati",2);},then:[{n:"kati",f:"flustered",t:"…จำไว้เลยนะคะ หนูจะทวงคำนี้ทุกครั้งที่แพ้"}]},
+            {t:"ถ้าแพ้ เราก็แพ้ด้วยกัน",fx:G=>{add(G,"kati","bond",4);leanAdd(G,"kati",-2);},then:[{n:"kati",f:"happy",t:"ด้วยกัน… คำนี้ดีจังเลยค่ะ"}]}]}]},
+ mali:{lv1:[{n:"mali",f:"sad",t:"รู้ไหมคะ หนูยิ้มตลอดเพราะกลัวว่าถ้าหยุดยิ้ม คนจะเห็นว่าหนูกลัวแค่ไหน"},{n:"mali",f:"flustered",t:"แต่อยู่กับคุณ หนูไม่ต้องพยายามยิ้มก็ได้ แปลกดีนะคะ"},
+   {choice:[{t:"งั้นอยู่กับฉัน ไม่ต้องยิ้มก็ได้นะ",fx:G=>leanAdd(G,"mali",2),then:[{n:"mali",f:"flustered",t:"…คุณพูดแบบนี้ หนูยิ่งยิ้มไม่หุบเลยค่ะ"}]},{t:"ทุกคนในค่ายเป็นที่พักใจให้มะลิได้นะ",fx:G=>leanAdd(G,"mali",-2),then:[{n:"mali",f:"happy",t:"อื้อ… ค่ายนี้เหมือนบ้านจริง ๆ ค่ะ"}]}]}]},
+ rin:{lv1:[{n:"rin",f:"flustered",t:"ฉันทำสเปรดชีตค่าสถานะของทุกคนในค่ายไว้… รวมถึงคุณด้วย"},{n:"rin",f:"happy",t:"ช่อง 'ความเชื่อใจ' ของคุณ ฉันใส่ค่าสูงสุดไปแล้วค่ะ อย่าทำให้ต้องแก้นะ"},
+   {choice:[{t:"ฉันจะไม่ทำให้เธอต้องแก้แน่นอน",fx:G=>leanAdd(G,"rin",2),then:[{n:"rin",f:"flustered",t:"…ฉันจะบันทึกคำสัญญานี้ไว้ด้วยค่ะ"}]},{t:"ช่องของเธอในใจฉันก็ค่าสูงสุดเหมือนกัน",fx:G=>leanAdd(G,"rin",-2),then:[{n:"rin",f:"happy",t:"ข้อมูลสองทางตรงกัน …ดีค่ะ เป็นทีมที่เสถียรมาก"}]}]}]},
+ ploy:{lv1:[{n:"ploy",f:"sad",t:"บางทีฉันก็สงสัยว่า ถ้าตอนนั้นฉันเลือกอยู่ค่ายศิริชัยแทนพยัคฆ์ทอง ชีวิตจะเป็นยังไง"},{n:"ploy",f:"happy",t:"…ลืมที่ฉันพูดไปเถอะ แต่ขอบคุณที่ฟัง"},
+   {choice:[{t:"ฉันดีใจที่ได้เจอเธอตอนนี้ ไม่ว่าเธออยู่ค่ายไหน",fx:G=>leanAdd(G,"ploy",2),then:[{n:"ploy",f:"flustered",t:"…พูดอะไรแบบนั้น ฉันไม่รู้จะทำหน้ายังไงแล้ว"}]},{t:"ค่ายไหนก็ไม่สำคัญ เธอคุยกับฉันได้เสมอ",fx:G=>leanAdd(G,"ploy",-2),then:[{n:"ploy",f:"happy",t:"งั้นฉันจะโทรมาบ่นบ่อย ๆ ละกัน เตรียมหูไว้"}]}]}]},
+ fah:{lv1:[{n:"fah",f:"flustered",t:"นี่ คนอื่นเห็นรอยสักแล้วถอยกันหมด นายกลับเดินเข้ามาดูใกล้ ๆ ลายสักเสือนี่ ยายพาฟ้าไปสักตอนสิบห้านะ"},{n:"fah",f:"happy",t:"ยายบอกว่าเสือไม่ได้แปลว่าดุ แต่แปลว่าปกป้อง… ฟ้ายังทำไม่ค่อยได้เลยแฮะ"},
+   {choice:[{t:"ลายนี้เหมาะกับเธอมากเลยนะ",fx:G=>leanAdd(G,"fah",2),then:[{n:"fah",f:"flustered",t:"ห้ะ! …ชมลายหรือชมฟ้าเนี่ย ตอบมา!"}]},{t:"เธอก็ปกป้องรุ่นน้องในค่ายอยู่ทุกวันนี่",fx:G=>leanAdd(G,"fah",-2),then:[{n:"fah",f:"happy",t:"…เออ ก็จริง งั้นนายก็อยู่ในรายชื่อที่ฟ้าปกป้องด้วยละกัน"}]}]}]},
 };
 /* v1.91.436 (Man, 11 Dec: Fah gets the most gifts but the fewest dates per chat — give players a reason to take her out)
    FAH_TREAT: the 7th gift → Fah pays it back at her childhood sausage stall · FAH_YAI: her 2nd date → Grandma calls, Fah goes quiet, promises the old house by the Ping (the ♥15 scene) */
@@ -8475,8 +8497,8 @@ const FAH_TREAT=[{n:"fah",f:"flustered",t:"นี่! นายให้ขอ�
  {n:"nar",bg:"market",t:"ซุ้มไส้กรอกอีสานเล็ก ๆ หน้าตลาด ฟ้าสั่งให้คุณสองไม้ ของตัวเองห้าไม้ แล้วนับเหรียญจ่ายทีละบาทอย่างตั้งใจ"},
  {n:"fah",f:"happy",t:"ซุ้มนี้ยายพาฟ้ามากินตั้งแต่ตัวเท่านี้ ป้าแม่ค้ายังจำฟ้าได้เลย… ฟ้าไม่เคยพาใครมาหรอกนะ"},
  {n:"fah",f:"flustered",t:"…ไม่ได้แปลว่าอะไรนะ! แค่ใช้หนี้!"},
- {choice:[{t:"งั้นครั้งหน้าฉันเลี้ยงบ้าง",then:[{n:"fah",f:"flustered",l:"casual",t:"…ได้! แต่ฟ้าเป็นคนเลือกที่นะ! แล้วห้ามให้ฟ้ารอนานด้วย!"}]},
-  {t:"อร่อยจริง ขอบใจนะฟ้า",then:[{n:"fah",f:"happy",l:"casual",t:"ใช่ไหมล่ะ! ไส้กรอกที่นี่ดีที่สุดในเชียงใหม่ ฟ้าบอกแล้ว!"},
+ {choice:[{t:"งั้นครั้งหน้าฉันเลี้ยงบ้าง",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…ได้! แต่ฟ้าเป็นคนเลือกที่นะ! แล้วห้ามให้ฟ้ารอนานด้วย!"}]},
+  {t:"อร่อยจริง ขอบใจนะฟ้า",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"ใช่ไหมล่ะ! ไส้กรอกที่นี่ดีที่สุดในเชียงใหม่ ฟ้าบอกแล้ว!"},
    {n:"nar",t:"ตอนเดินกลับ ฟ้าพูดเบา ๆ โดยไม่หันมามอง \"ครั้งหน้านายชวนฟ้าบ้างสิ… ฟ้าไม่ชวนก่อนสองรอบหรอกนะ\""}]}]}];
 const FAH_YAI=[{n:"nar",t:"ระหว่างทางกลับ มือถือในกระเป๋าฟ้าดังขึ้น เสียงเรียกเข้าเป็นเพลงลูกทุ่งเก่ามาก"},
  {n:"fah",f:"angry",t:"ยาย! ฟ้าบอกแล้วไงว่ากดปุ่มเขียวทีเดียวพอ ไม่ต้องกดซ้ำ… ห๊ะ? เปล่า ฟ้าไม่ได้ตะโกน!"},
@@ -8487,8 +8509,38 @@ const FAH_YAI=[{n:"nar",t:"ระหว่างทางกลับ มือ�
  {n:"fah",f:"angry",t:"หมายถึงพี่ ๆ ในค่ายต่างหาก! อย่ายิ้มแบบนั้นนะ!"},
  {n:"fah",f:"sad",t:"…ยายใช้มือถือไม่เป็นหรอก แต่โทรมาทุกไฟต์ แล้วก็ทุกครั้งที่ฟ้ากลับดึก กลัวฟ้าไม่กลับบ้าน เพราะเมื่อก่อนเคยมีคนออกจากบ้านไปแล้วไม่กลับมาอีก"},
  {n:"fah",f:"flustered",t:"บ้านเก่าริมปิงที่ฟ้าอยู่ตอนเด็กน่ะ… ถ้านายยังไม่หายไปไหน วันหลังฟ้าจะพาไปดู"},
- {choice:[{t:"ฉันไม่หายไปไหนหรอก",then:[{n:"fah",f:"flustered",l:"casual",t:"…พูดแล้วนะ! ฟ้าจำไว้แล้ว ห้ามคืนคำ!"}]},
-  {t:"ฝากสวัสดียายด้วยนะ",then:[{n:"fah",f:"happy",l:"casual",t:"ยายต้องถามแน่ว่า 'คนนี้ใคร' …แล้วฟ้าจะตอบว่าอะไรล่ะ!"}]}]}];
+ {choice:[{t:"ฉันไม่หายไปไหนหรอก",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…พูดแล้วนะ! ฟ้าจำไว้แล้ว ห้ามคืนคำ!"}]},
+  {t:"ฝากสวัสดียายด้วยนะ",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"ยายต้องถามแน่ว่า 'คนนี้ใคร' …แล้วฟ้าจะตอบว่าอะไรล่ะ!"}]}]}];
+/* v1.91.475 (Man): a second crossroads at closeness 60 — one answer leans towards love, the other towards friendship (G.lean, hidden) */
+const FORK60={
+ kati:[{n:"nar",t:"กะทิวิ่งเข้ามาพร้อมโทรศัพท์ นุ่นเพื่อนสนิทของเธอส่งรูปงานแต่งรุ่นพี่ที่ตลาดเช้ามาให้ดู"},{n:"kati",f:"happy",t:"นุ่นถามหนูทุกวันเลยค่ะ ว่าเมื่อไหร่ทิจะพาใครมากินข้าวมันไก่ร้านประจำบ้าง"},{n:"kati",f:"flustered",t:"หนูก็ตอบว่า… ยังไม่รู้เลยค่ะ"},
+  ["ถ้าวันนั้นมาถึง ฉันอยากเป็นคนที่เธอพาไป","ผู้จัดการ! …พูดแบบนี้ หนูจะเก็บไปคิดทั้งคืนเลยนะคะ"],["พาฉันไปรู้จักนุ่นสิ เพื่อนของกะทิก็เพื่อนของฉัน","จริงนะคะ! นุ่นต้องทำป้ายต้อนรับแน่ …แล้วก็ต้องสะกดผิดอีกแหละ"]],
+ mali:[{n:"nar",t:"มะลิยกถาดขนมครกไข่เค็มไชยามาวางตรงหน้าคุณ ควันยังกรุ่น"},{n:"mali",f:"happy",t:"สูตรเมนูเปิดร้านค่ะ! ยังไม่มีใครได้ชิมเลย คุณชิมก่อนนะคะ~"},
+  ["ถ้าเปิดร้านเมื่อไหร่ ฉันขอเป็นลูกค้าประจำตลอดชีวิต","…ตลอดชีวิตเลยเหรอคะ งั้นมะลิจะจองโต๊ะริมหน้าต่างไว้ให้ตัวเดียวเลย"],["เรียกทุกคนในค่ายมาชิมด้วยกันสิ อร่อยขนาดนี้","ดีค่ะ! พี่ฟ้าต้องแย่งไม้สุดท้ายแน่ คราวนี้มะลิจะดุจริงนะ~"]],
+ rin:[{n:"rin",f:"flustered",t:"ช่วงนี้ฉันนอนไม่ค่อยหลับค่ะ หัวมันคิดวนเรื่องเดิม"},{n:"rin",f:"sad",t:"ไม่ใช่เรื่องไฟต์ด้วย ซึ่งแปลกมากสำหรับฉัน"},
+  ["เรื่องอะไร… หรือว่าเรื่องฉัน?","…ไม่ตอบค่ะ ข้อมูลยังไม่พอ"],["งั้นคืนนี้ไปเดินเล่นรอบค่าย คุยไปเรื่อย ๆ กัน","การเดินช่วยลดความเครียดได้จริงค่ะ …ไปค่ะ"]],
+ ploy:[{n:"ploy",f:"pout",t:"ถ้าวันหนึ่งฉันล้มนักมวยของคุณได้ คุณจะยังคุยกับฉันเหมือนเดิมไหม"},
+  ["ฉันจะยืนรอเธอหลังเวทีเหมือนเดิม","…จำไว้นะ ฉันจะมองหาคุณ"],["คุยสิ แล้วเราจะนั่งวิเคราะห์ไฟต์นั้นด้วยกัน","ฮึ คู่แข่งที่ดีที่สุดก็คือเพื่อนที่ดีที่สุดนี่แหละ"]],
+ _ploy:[{n:"nar",t:"พลอยเรียกคุณไปหลังค่าย ชี้พริกต้นเล็กที่เพิ่งออกดอกแรก"},{n:"ploy",f:"happy",t:"ต้นนี้พี่ยังไม่ได้ตั้งชื่อ พ่อขอรูปแปลงผักทุกอาทิตย์ อยากให้มีคนอยู่ในรูปบ้าง"},
+  ["ถ่ายคู่กันสองคนสิ ส่งให้พ่อดูเลย","…ส่งไปพ่อต้องโทรมาถามแน่ว่าคนนี้ใคร พี่จะตอบยังไงล่ะ"],["เรียกทุกคนมาถ่ายรูปหมู่หน้าแปลงผักเลย","ดี ฟ้าต้องทำหน้าเสือ มะลิต้องชูสองนิ้ว พ่อชอบแน่"]],
+ fah:[{n:"fah",f:"flustered",t:"ยายถามว่านายเป็นใคร ฟ้าต้องตอบว่าอะไรล่ะ"},
+  ["บอกยายว่าเป็นคนพิเศษของฟ้าสิ","พูดเองนะ! ฟ้าจะบอกยายจริง ๆ ด้วย!"],["บอกว่าเป็นเพื่อนตายของฟ้า","เพื่อนตาย… ได้! ยายชอบคำนี้แน่"]]};
+const fork60Due=(G,id)=>{const f=G.F[id];return !!FORK60[id]&&!!f&&(f.bond||0)>=60&&!!G.seen["b1_"+id]&&!G.seen["f60_"+id]&&!isLovAny(G,id)&&!platonic(G,id);};
+function fork60Steps(G,id,look){G.seen["f60_"+id]=true;const L=pk(G,id,FORK60),lines=L.filter(x=>!Array.isArray(x)),[a,b]=L.filter(Array.isArray);
+  return [...lines.map(x=>({l:look,...x})),{choice:[{t:a[0],fx:G2=>leanAdd(G2,id,2),then:[{n:id,f:"flustered",l:look,t:a[1]}]},{t:b[0],fx:G2=>leanAdd(G2,id,-2),then:[{n:id,f:"happy",l:look,t:b[1]}]}]}];}
+
+/* v1.91.475 (Man: "real choices, not answers picked at random"): small moments at the end of some dates — every other date while she is
+   closeness 20–74, not yet a lover or sworn friend. One answer leans towards love (+1), the other towards friendship (-1). Six, in turn, per girl. */
+const DATE_MOM=[
+ {t:n=>`ขากลับ ฝนตกปรอย ๆ มีร่มอยู่คันเดียว`,a:["กางร่มให้เธอ ตัวเองเปียกครึ่งหนึ่งก็ไม่เป็นไร",n=>`${n}เหลือบมองไหล่คุณที่เปียก แล้วขยับเข้ามาใกล้อีกนิดโดยไม่พูดอะไร`],b:["วิ่งฝ่าฝนกลับค่ายด้วยกัน แข่งกันใครถึงก่อน",n=>`ถึงค่ายทั้งคู่เปียกโชก ${n}หัวเราะจนต้องนั่งลงที่ระเบียง`]},
+ {t:n=>`แม่ค้าดอกไม้ริมทางยื่นกุหลาบมาให้ดู`,a:["ซื้อดอกหนึ่งให้เธอ",n=>`${n}รับไว้ แล้วเงียบไปตลอดทาง ถือดอกไม้ไว้ระวังกว่าถือนวม`],b:["ซื้อพวงใหญ่ไปปักโรงอาหารค่าย",n=>`${n}ช่วยถือพวงที่ใหญ่กว่า บอกว่าค่ายจะได้ดูสดชื่นขึ้น`]},
+ {t:n=>`ร้านมีโต๊ะว่างสองโต๊ะ โต๊ะเล็กริมหน้าต่าง กับโต๊ะยาวกลางร้าน`,a:["นั่งโต๊ะเล็กริมหน้าต่าง",n=>`แสงเย็นส่องโต๊ะพอดี ${n}ไม่ค่อยพูด แต่ยิ้มอยู่ทั้งมื้อ`],b:["นั่งโต๊ะยาว เผื่อคนในค่ายแวะมาสมทบ",n=>`ครูแดงแวะมาจริง ๆ โต๊ะยาวเต็มไปด้วยเสียงหัวเราะ ${n}เล่าเรื่องในค่ายไม่หยุด`]},
+ {t:n=>`ก่อนแยกกัน ${n}ถามว่าวันนี้สนุกไหม`,a:["สนุกที่สุด เพราะได้มากับเธอ",n=>`${n}หันหน้าหนีเร็วมาก แต่หูแดงทั้งสองข้าง`],b:["สนุก ครั้งหน้าชวนคนอื่นมาด้วยนะ",n=>`${n}พยักหน้า แล้วนับนิ้วว่าจะชวนใครบ้าง`]},
+ {t:n=>`ก่อนกลับ อยากได้รูปที่ระลึกสักใบ`,a:["เซลฟีกันสองคน",n=>`${n}ขยับเข้ามาให้ติดกล้อง แล้วขอรูปนั้นไปตั้งเป็นพื้นหลังโทรศัพท์`],b:["ขอให้คนแถวนั้นถ่าย แล้วส่งเข้ากลุ่มค่าย",n=>`กลุ่มแชตค่ายเด้งสติกเกอร์รัว ๆ ${n}หัวเราะอ่านทุกข้อความ`]},
+ {t:n=>`ลมหนาวพัดมา ${n}กอดแขนตัวเองแน่น`,a:["ถอดเสื้อคลุมให้เธอ",n=>`${n}ดึงเสื้อคลุมแน่นขึ้น ทั้งที่มันใหญ่เกินตัวไปมาก`],b:["แวะซื้อโอวัลตินร้อน แล้วซื้อไปฝากทุกคนด้วย",n=>`${n}ถือถุงโอวัลตินร้อนสิบแก้ว เดินกลับค่ายอย่างภูมิใจ`]}];
+function dateMoment(G,id){const f=G.F[id];if(!LOVE_IDS.includes(id)||isLovAny(G,id)||isPact(G,id)||platonic(G,id))return [];const b=f.bond||0;if(b<20||b>=75)return [];
+  f.momN=(f.momN||0)+1;if(f.momN%2)return [];const k=(f.momI||0)%DATE_MOM.length;f.momI=(f.momI||0)+1;const M=DATE_MOM[k],n=f.name;
+  return [{n:"nar",t:M.t(n)},{choice:[{t:M.a[0],fx:G2=>leanAdd(G2,id,1),then:[{n:"nar",t:M.a[1](n)}]},{t:M.b[0],fx:G2=>leanAdd(G2,id,-1),then:[{n:"nar",t:M.b[1](n)}]}]}];}
 const LOVE_EVENTS={
  kati:[{n:"nar",t:"หลังซ้อมเย็นวันนั้น กะทิเรียกคุณไปนั่งบนขอบเวที แสงไฟสนามเพิ่งดับไปครึ่งหนึ่ง"},
   {n:"kati",f:"flustered",t:"ผู้จัดการคะ… หนูรู้ว่าเราต้องแยกเรื่องงานกับเรื่องส่วนตัว แต่หนูอยากพูดตรง ๆ สักครั้ง"},
@@ -8513,7 +8565,7 @@ const isPartner=(G,id)=>partners(G).includes(id);
 const romOf=(G,id)=>isLov(G,id)&&!inHm(G,id); // lover-only scenes; on the harem route the top scenes give way to group ones
 const romFirst=G=>G.harem&&!hmOut(G).length?null:(lovList(G).find(k=>!inHm(G,k))||null);
 function setLovers(G,L){G.lovers=[...new Set(L)];G.romance=G.lovers[0]||null;G.romWk=G.romance?((G.lovWk||{})[G.romance]??null):null;}
-function takeLover(G,id){const solo=!partners(G).some(k=>k!==id)&&!rgLovN(G);if(!solo&&G.mono)delete G.mono;if(G.friendz)delete G.friendz[id];G.lovWk=G.lovWk||{};G.lovWk[id]=absWeek(G);if(G.promise)delete G.promise[id];if(G.exAbs)delete G.exAbs[id];setLovers(G,[...lovList(G),id]);if(solo)add(G,id,"morale",15);if(typeof monoSync==="function")monoSync(G);}
+function takeLover(G,id){setFriend(G,id,false);const solo=!partners(G).some(k=>k!==id)&&!rgLovN(G);if(!solo&&G.mono)delete G.mono;if(G.friendz)delete G.friendz[id];G.lovWk=G.lovWk||{};G.lovWk[id]=absWeek(G);if(G.promise)delete G.promise[id];if(G.exAbs)delete G.exAbs[id];setLovers(G,[...lovList(G),id]);if(solo)add(G,id,"morale",15);if(typeof monoSync==="function")monoSync(G);}
 const isAway=(G,id)=>{const f=G&&G.F&&G.F[id];return !!(f&&f.awayAbs!=null&&absWeek(G)<f.awayAbs);};
 const awayLeft=(G,id)=>isAway(G,id)?G.F[id].awayAbs-absWeek(G):0;
 const awaySpeaks=(G,steps)=>(steps||[]).some(x=>x&&typeof x.n==="string"&&isAway(G,x.n));
@@ -8532,23 +8584,23 @@ const awayWord=(G,id)=>G.F[id].camp==="player"?"หนีไปจากค่�
 /* v1.91.72 (Man): a regional champion who has not joined the camp is not a "camp-mate" yet — that rung reads "friend from another camp" for her */
 const RG_CHAMP_IDS=["baibua","tabtim","alicia","chaba"];
 const outChamp=f=>!!(f&&(RG_CHAMP_IDS.includes(f.id)||f.id==="prod_B"||f.id==="pailin")&&f.camp!=="player"); /* v1.91.122: Baiyok / Pailin too */
-const tierFor=(n,f)=>n==="เพื่อนร่วมค่าย"&&outChamp(f)?"เพื่อนต่างค่าย":n;
+const tierFor=(n,f)=>{const out=outChamp(f)||(f&&f.camp&&f.camp!=="player");if(n==="เพื่อนร่วมค่าย"&&outChamp(f))return "เพื่อนต่างค่าย";if(out&&n==="พี่น้องร่วมค่าย")return "พี่น้องต่างค่าย";if(out&&n==="ครอบครัวศิริชัย")return "เหมือนครอบครัว";return n;};
 function relLabel(G,f,lv,short){return tierFor(relLabel0(G,f,lv,short),f);}
 function relLabel0(G,f,lv,short){const id=f&&f.id;if(G&&id&&G.F&&G.F[id]&&isAway(G,id)&&G.F[id].awayWhy==="train"){const n=awayLeft(G,id);return short?"ไปฝึกวิชา":`ไปฝึกวิชา (อีก ${n} สัปดาห์)`;}
   if(G&&id&&G.F&&G.F[id]&&isAway(G,id)){const w=G.F[id].awayWhy==="break"?"อกหัก":"งอน";return short?w:`${w} · ${awayWord(G,id)} (อีก ${awayLeft(G,id)} สัปดาห์)`;}
   return relBase(G,f,lv);}
 /* the ladder shown in her profile: the same labels, the current step lit — lovers climb their own ladder (LOVER_TIERS) */
-const REL_DESC={"เพื่อนต่างค่าย":"อยู่คนละค่าย แต่ทักแชตมาคุยกันบ้าง","คนรู้จัก":"ยังเรียกคุณว่าผู้จัดการแบบเกร็ง ๆ","เพื่อนร่วมค่าย":"เริ่มคุยเล่น ทักแชตเรื่องทั่วไป","คนสนิท":"บางทีก็หลุดเรียกชื่อคุณ · มีเรื่องส่วนตัวมาเล่า","คนพิเศษ":"เรียกชื่อคุณตลอด",
+const REL_DESC={"เพื่อนรู้ใจ":"เล่าเรื่องที่ไม่เคยเล่าให้ใครฟัง · ทักมาคุยแทบทุกวัน","พี่น้องร่วมค่าย":"กินข้าวโต๊ะเดียวกัน แซวกันได้ทุกเรื่อง","พี่น้องต่างค่าย":"อยู่คนละค่าย แต่สนิทกันเหมือนพี่น้อง","พี่น้องที่รู้ใจ":"แค่มองหน้าก็รู้ว่าวันนี้อีกฝ่ายไหวไหม","ครอบครัวศิริชัย":"ค่ายนี้คือบ้าน และคุณคือครอบครัวของเธอ","เหมือนครอบครัว":"อยู่ที่ไหนก็นับคุณเป็นครอบครัว","เพื่อนแท้":"ไม่ว่าจะแพ้หรือชนะ คนแรกที่เธอมองหาคือคุณ","คู่หูในสังเวียน":"มุมเวทีของเธอมีคุณยืนอยู่เสมอ · เพื่อนกันไปจนแก่","เพื่อนต่างค่าย":"อยู่คนละค่าย แต่ทักแชตมาคุยกันบ้าง","คนรู้จัก":"ยังเรียกคุณว่าผู้จัดการแบบเกร็ง ๆ","เพื่อนร่วมค่าย":"เริ่มคุยเล่น ทักแชตเรื่องทั่วไป","คนสนิท":"บางทีก็หลุดเรียกชื่อคุณ · มีเรื่องส่วนตัวมาเล่า","คนพิเศษ":"เรียกชื่อคุณตลอด",
   "ผูกพันลึก":"ใจตรงกันแทบทุกเรื่อง","รู้ใจ":"แค่มองหน้าก็รู้ว่าคิดอะไร","ขาดกันไม่ได้":"ไม่เจอกันสัปดาห์เดียวก็คิดถึง","คนสำคัญที่สุด":"คุณคือคนที่เธอนึกถึงเป็นคนแรก","คู่ใจในสังเวียน":"ยืนมุมเดียวกันทั้งบนเวทีและนอกเวที",
   "คนรัก":"คบกันอยู่","แฟนที่รู้ใจ":"คบกันมาจนรู้ใจกันทุกเรื่อง","คู่ที่ขาดกันไม่ได้":"อยู่ห่างกันไม่ได้แล้ว","ว่าที่คู่ชีวิต":"เริ่มคุยกันเรื่องอนาคต","คู่ชีวิต":"เดินไปด้วยกันตลอดทาง",
   "คนที่สัญญากันไว้":"สัญญากันไว้แล้ว รอวันที่ได้อยู่ค่ายเดียวกัน","เพื่อนสนิท":"เคยปฏิเสธไปแล้ว แต่ยังเป็นคนสำคัญของกันและกัน","เคยคบ":"เคยคบกัน ตอนนี้ยังอึดอัดกันอยู่บ้าง"};
-const REL_BRANCH=[["lover","คนรัก"],["promise","คนที่สัญญากันไว้"],["friend","เพื่อนสนิท"],["ex","เคยคบ"]];
+const REL_BRANCH=[["lover","คนรัก"],["promise","คนที่สัญญากันไว้"],["pact","เพื่อนแท้"],["friend","เพื่อนสนิท"],["ex","เคยคบ"]];
 /* what she is to you: lover / promise / ex (relState) or a close friend after you said no */
-const relKind=(G,f)=>{const id=f&&f.id;if(!G||!id||!G.F||!G.F[id])return null;const st=relState(G,id);if(st)return st;return isFriendz(G,id)&&(G.F[id].bond||0)>=40?"friend":null;};
+const relKind=(G,f)=>{const id=f&&f.id;if(!G||!id||!G.F||!G.F[id])return null;const st=relState(G,id);if(st)return st;return !platonic(G,id)&&isFriendz(G,id)&&(G.F[id].bond||0)>=40?"friend":null;};
 const isMonoT=(G,f)=>{try{const T=G&&f&&typeof loveTitle==="function"?loveTitle(G,f):null;return !!T&&T.k==="mono";}catch(e){return false;}}; /* v1.91.32: one love after a year — her own label, frame and ring call */
 function relBase(G,f,lv){lv=lv!=null?lv:heartLv(f||{}).lv;const k=relKind(G,f);
   if(k==="lover"&&isMonoT(G,f))return "💍 คู่ใจ";
-  if(k==="lover")return heartTier(lv,f.id)+" ♥"+(inHm(G,f.id)?" (ฮาเร็ม)":"");if(k==="friend")return "เพื่อนสนิท";if(k)return heartTier(lv,f.id);return heartTier(lv);}
+  if(k==="lover")return heartTier(lv,f.id)+" ♥"+(inHm(G,f.id)?" (ฮาเร็ม)":"");if(k==="friend")return "เพื่อนสนิท";if(k)return heartTier(lv,f.id);if(G&&platonic(G,f.id))return heartTier(lv,f.id)+(isPact(G,f.id)?" 🤝":"");return heartTier(lv);}
 const relIsStatus=(G,f)=>!!relKind(G,f)||!!(G&&f&&f.id&&isAway(G,f.id));
 /* beside the name: only where she is right now */
 function relTag(G,f){return "";} /* v1.89.11: everything about the relationship now sits in the one label under the hearts */
@@ -8562,7 +8614,7 @@ const loveNoGap=(G,id)=>{const a=(G.loveNoAbs||{})[id];if(a!=null)return absWeek
    and after anyone confesses the others wait 4 weeks, so they do not come one a week like clockwork. Only rolled when everything else already says yes. */
 const CONF_GAP=4,CONF_P=.4,CONF_MAX=3;
 /* the first time she is ready she almost says it and backs off (G._almost) — the real confession comes on a later date: 40% each, certain on the 3rd after */
-function confGo(G,id,first){if(absWeek(G)-(G.lastConfAbs??-99)<CONF_GAP)return false;G.confTry=G.confTry||{};const n=(G.confTry[id]||0)+1;G.confTry[id]=n;
+function confGo(G,id,first){if(platonic(G,id))return false;if(absWeek(G)-(G.lastConfAbs??-99)<CONF_GAP)return false;G.confTry=G.confTry||{};const n=(G.confTry[id]||0)+1;G.confTry[id]=n;
   if(first&&n===1){G._almost=id;return false;}const k=first?n-1:n;
   if(k>=CONF_MAX||Math.random()<CONF_P){G.lastConfAbs=absWeek(G);delete G.confTry[id];return true;}return false;}
 const LOVE_ALMOST={kati:[["flustered","ผู้จัดการคะ… หนูมีเรื่องอยากบอกมานานแล้ว คือว่า…"],["happy","…ไม่มีอะไรค่ะ! ลืมไปเถอะนะคะ กลับค่ายกันเถอะ"]],
@@ -8898,6 +8950,55 @@ const LOVE_AGAIN={kati:"ผู้จัดการคะ… เรื่อง�
   fah:"เรื่องวันนั้นน่ะ ลืมไปซะ! …ถ้าลืมไม่ได้ก็ไม่เป็นไร ฟ้าเองก็ยังไม่ลืมเหมือนกัน"};
 const LOVE_NO={kati:"…อื้อ หนูเข้าใจค่ะ ขอบคุณที่ตอบตรง ๆ นะคะ พรุ่งนี้หนูก็ยังเป็นนักมวยของคุณเหมือนเดิม",mali:"ไม่เป็นไรค่ะ! หนูยังอยู่ค่ายนี้ ยังเป็นทีมเดียวกันเหมือนเดิมนะคะ",
   rin:"เข้าใจค่ะ ข้อมูลใหม่ก็ต้องปรับโมเดลใหม่ ไม่เป็นไรเลย",ploy:"เข้าใจแล้ว เจอกันบนเวทีนะ",fah:"ห้ะ! …ก็ได้ ๆ แต่บนเวทีฟ้าจะไม่ออมมือนะ!"};
+/* v1.91.475 (Man): the friendship route's big moment — at closeness 75 + trust 40 she asks for a promise to walk the road together, instead of confessing.
+   Both answers keep the promise; it lights 🤝 on her ladder, trust +5, morale +10. */
+const PACT_EVENTS={
+ kati:[{n:"nar",t:"บนหลังคาค่ายตอนสี่ทุ่ม มองเห็นไฟเมืองเชียงใหม่กับดอยสุเทพ กะทิกอดเข่านั่งลงข้างคุณ"},
+  {n:"kati",f:"sad",t:"ผู้จัดการคะ หนูซ้อมทุกคืนเพราะกลัวว่าถ้าหยุด ทุกอย่างจะหายไปอีก ค่าย คน… เหมือนคืนนั้น"},
+  {n:"kati",f:"happy",t:"แต่คุณกลับมา หน้าร้อนนั้นคุณพาหนูตกคูน้ำแล้วก็กลับกรุงเทพฯ ไป …ครั้งนี้คุณกลับมาแล้วไม่ไปไหนเลย"},
+  {n:"kati",f:"flustered",t:"หนูขอสัญญาข้อหนึ่งได้ไหมคะ หนูจะชกให้สุดทุกไฟต์ แล้วคุณอยู่ที่นี่ด้วยกันนะคะ ไปถึงฝั่งด้วยกัน"}],
+ mali:[{n:"nar",t:"มะลิซ่อนอะไรบางอย่างไว้ข้างหลัง เป็นมาลัยข้อมือดอกมะลิ ร้อยแน่นจนกลิ่นหอมไปทั้งระเบียง"},
+  {n:"mali",f:"happy",t:"มะลิร้อยเองค่ะ ร้อยมาตั้งแต่ห้าขวบ แต่อันนี้ร้อยช้าที่สุดในชีวิตเลย~"},
+  {n:"mali",f:"flustered",t:"แม่สอนว่ามาลัยข้อมือ ให้คนที่อยากให้อยู่ข้างกันไปนาน ๆ หนูไม่ได้มีพี่ชายพี่สาว มีแต่น้อง… หนูอยากให้คุณเป็นครอบครัวอีกคนของหนูค่ะ"}],
+ rin:[{n:"nar",t:"รินยื่นแท็บเล็ตให้คุณดู เป็นตารางวิเคราะห์ทุกคนในค่าย มีช่องว่างอยู่ช่องเดียว"},
+  {n:"rin",f:"happy",t:"ช่องนั้นของคุณค่ะ ฉันไม่ได้ลืมกรอก คุณไม่ใช่ตัวแปร คุณเป็นค่าคงที่"},
+  {n:"rin",f:"flustered",t:"ผลไฟต์ออกมายังไง คุณก็ยังอยู่ตรงนั้น คนที่ฉันไว้ใจได้เต็มร้อยในชีวิตนับนิ้วได้ไม่ครบมือ ฉันอยากให้คุณรู้ว่าคุณเป็นหนึ่งในนั้น"},
+  {n:"rin",f:"happy",t:"ขอสัญญาไว้หนึ่งข้อค่ะ ไม่ว่าจะเกิดอะไรขึ้น เราจะบอกความจริงกันเสมอ"}],
+ ploy:[{n:"nar",t:"พลอยมายืนรอคุณหน้าสนามมวยตอนดึก ถือน้ำมาสองขวด"},
+  {n:"ploy",f:"pout",t:"คนในวงการเรียกฉันว่าอัจฉริยะ ฟังแล้วเหมือนที่ผ่านมาไม่ต้องพยายามอะไรเลย"},
+  {n:"ploy",f:"happy",t:"คุณเป็นคนที่มองเห็นตีห้าของฉัน ทั้งที่เราอยู่คนละค่าย"},
+  {n:"ploy",f:"flustered",t:"สัญญากันสองข้อ ไม่ว่าวันไหนเราจะยืนคนละมุมเวที เราจะไม่เกลียดกัน และจะไม่ออมมือให้กัน"}],
+ _ploy:[{n:"nar",t:"ตีห้า พลอยวางกระติกชาอู่หลงของแม่ไว้ข้างคุณที่ขอบแปลงผัก แล้วนั่งลงโดยไม่ถาม"},
+  {n:"ploy",f:"happy",t:"เด็ก ๆ ชอบพูดว่าพี่ซ้อมหนักได้เพราะเป็นอัจฉริยะ พี่ไม่เคยเถียง"},
+  {n:"ploy",f:"flustered",t:"แต่คุณเห็นทุกเช้าที่พี่ลุกตอนตีสี่ห้าสิบห้า …แค่มีคนเห็น พี่ก็ไม่ต้องแบกอยู่คนเดียวแล้ว"},
+  {n:"ploy",f:"happy",t:"สัญญากันนะ วันไหนใครแบกหนักเกิน อีกคนต้องบอก ไม่ต้องรอให้ล้มก่อน"}],
+ fah:[{n:"nar",t:"ฟ้าดึงคุณออกมาหลังค่าย ท่าทางเหมือนจะมีเรื่องใหญ่"},
+  {n:"fah",f:"angry",t:"ฟังนะ ฟ้าพูดครั้งเดียว อย่าทำหน้าแบบนั้น"},
+  {n:"fah",f:"flustered",t:"ยายบอกว่า เพื่อนแท้คือคนที่โทรไปตอนตีสองแล้วยังรับสาย"},
+  {n:"fah",f:"happy",t:"…นายรับสายฟ้าทุกครั้ง ฟ้าเลยตัดสินใจแล้ว นายเป็นเพื่อนตายของฟ้า ห้ามค้าน!"}]};
+const PACT_CH={
+ kati:[["สัญญา เราจะไปถึงเข็มขัดด้วยกัน","งั้นเกี่ยวก้อยกันค่ะ! …หนูไม่ได้เด็กนะคะ อันนี้คือพิธีการ"],["ค่ายนี้คือบ้าน ฉันไม่ไปไหนหรอก","บ้านเหรอคะ …อื้อ หนูชอบคำนี้จัง"]],
+ mali:[["ยื่นข้อมือให้เธอผูก","ดอกเหี่ยวเมื่อไหร่ มาเอาพวงใหม่ที่มะลินะคะ ร้อยให้ทุกอาทิตย์เลย~"],["งั้นสอนฉันร้อยพวงหนึ่งให้มะลิบ้าง","มือแข็งแบบนี้… ได้ค่ะ! เดี๋ยวมะลิสอนเอง เบี้ยวแค่ไหนก็จะใส่ค่ะ"]],
+ rin:[["สัญญา ฉันจะเป็นค่าคงที่ต่อไป","ดีค่ะ ฉันจะได้ไม่ต้องคำนวณใหม่"],["รินก็เป็นค่าคงที่ของฉันเหมือนกัน","…ข้อมูลนี้ฉันบันทึกไว้แล้วค่ะ ไม่ลบแน่นอน"]],
+ ploy:[["ตกลง ทั้งสองข้อ","ดี งั้นเรายืนข้างกันได้ แม้จะคนละมุม"],["แล้วหลังไฟต์ไปกินข้าวด้วยกันนะ","…ฉันเลือกร้านเอง คุณจ่าย"]],
+ _ploy:[["สัญญา แล้วพรุ่งนี้ตีห้าฉันวิ่งด้วย","ตีสี่ห้าสิบห้า อย่าสายล่ะ พี่ไม่ปลุกนะ"],["เริ่มจากวันนี้เลย ให้ฉันขุดร่องแปลงผักแทน","…ได้ จอบอยู่หลังโรงเก็บของ เดี๋ยวพี่ชงชาไว้รอ"]],
+ fah:[["ไม่ค้าน เพื่อนตายก็เพื่อนตาย","เออ! งั้นชนกำปั้นกันหน่อย"],["ตีสองก็โทรมาได้นะ","ใครจะโทรล่ะ! …แต่จำไว้แล้วนะ"]]};
+/* in her confession: "you matter to me — as my truest friend" turns it into the promise, and she does not ask again */
+const PACT_TURN={kati:"…เพื่อนแท้เหรอคะ อื้อ ถ้าเป็นคุณ หนูรับได้ค่ะ ถึงจะเขินที่พูดไปแล้วก็เถอะ",mali:"หนูหน้าแดงไปหมดแล้ว… แต่คำนั้นก็ทำให้หนูดีใจนะคะ เพื่อนแท้ก็ได้ค่ะ",
+  rin:"เข้าใจค่ะ ปรับโมเดลใหม่แล้ว ผลลัพธ์ก็ยังดีอยู่ดี เพื่อนแท้ค่ะ",ploy:"…ก็ได้ เพื่อนแท้ก็หายากพอกัน อย่าทำให้ฉันเสียใจที่ยอมนะ",fah:"…ก็ได้! แต่เพื่อนแท้ของฟ้าต้องรับสายตีสองนะ ห้ามบ่น!"};
+const pactOpt=(G,id)=>({t:"เธอสำคัญกับฉันนะ ในฐานะเพื่อนแท้",fx:G3=>{swear(G3,id);if(G3.noCnt)delete G3.noCnt[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_TURN[id]},{n:"nar",t:`🤝 ${G.F[id].name}: คำสัญญาร่วมทาง · ความเชื่อใจ +5 · กำลังใจ +10`}]});
+/* old saves too: a girl you already turned down ("stay by my side") gets the promise scene once she is close enough */
+const pk=(G,id,M)=>(G.F[id]&&G.F[id].camp==="player"&&M["_"+id])||M[id]; /* "_ploy": once she trains at Sirichai she says "พี่" */
+const pactDue=(G,id)=>{const f=G.F[id];return !!f&&!!f.met&&(platonic(G,id)||leanOf(G,id)<0||isFriendz(G,id))&&!!PACT_EVENTS[id]&&!isPact(G,id)&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=75&&(f.trust||0)>=40&&!G.seen["pact_"+id];};
+function pactSteps(G,id){G.seen["pact_"+id]=true;const f=G.F[id];
+  return [...pk(G,id,PACT_EVENTS).map(x=>({l:"casual",...x})),{choice:[...pk(G,id,PACT_CH).map(([t,r])=>({t,fx:G2=>{swear(G2,id);},
+    then:[{n:id,f:"happy",l:"casual",t:r},{n:"nar",t:`🤝 ${f.name}: คำสัญญาร่วมทาง · ความเชื่อใจ +5 · กำลังใจ +10`}]})),
+    ...(typeof xlIs==="function"&&xlIs(id)||!PACT_MORE[id]?[]:[{t:"\"จริง ๆ ฉันรู้สึกมากกว่าเพื่อน\"",fx:G2=>{if(G2.lean)delete G2.lean[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_MORE[id]},...cheatWarn(G,id),{choice:[
+      {t:yesTxt(G,id,"ฉันชอบเธอ ไม่ใช่ในฐานะเพื่อน"),fx:G3=>takeAny(G3,id),then:[{n:id,f:"flustered",l:"casual",t:yesLine(G,id)}]},
+      {t:"ลืมที่ฉันพูดไปเถอะ เป็นเพื่อนกันแบบนี้แหละดีแล้ว",fx:G3=>swear(G3,id),then:[{n:id,f:"happy",l:"casual",t:pk(G,id,PACT_CH)[0][1]},{n:"nar",t:`🤝 ${f.name}: คำสัญญาร่วมทาง`}]}]}]}])]}];}
+function swear(G,id){(G.pact=G.pact||{})[id]=absWeek(G);setFriend(G,id,true);if(G.friendz)delete G.friendz[id];add(G,id,"trust",5);add(G,id,"morale",10);}
+const PACT_MORE={kati:"เอ๊ะ… ผู้จัดการคะ พูดแบบนั้นหนูจะคิดไปไกลแล้วนะคะ",mali:"มากกว่าเพื่อน… หมายความว่ายังไงคะ หนูใจเต้นจนฟังไม่ทันแล้ว",
+  rin:"…ตัวแปรนี้ไม่อยู่ในโมเดลของฉันเลยค่ะ อธิบายเพิ่มหน่อยได้ไหม",ploy:"…พูดอีกทีซิ ฉันอยากแน่ใจว่าได้ยินถูก",fah:"ห้ะ!? เดี๋ยว ๆ ๆ พูดอะไรของนาย!"};
 
 function pickTalk(f,rng){const pool=TALK[f.id];f.talked=f.talked||[];
   const c=pool.map((_,i)=>i).filter(i=>!f.talked.includes(i));if(!c.length)return null;
@@ -8946,31 +9047,192 @@ function dateScene(G,id,act){
         {n:"nar",t:`ความสนิทกับ${f.name} ${(real>=0?"+":"")+real}${HL.max?" · หัวใจเต็มแล้ว":heartCapped(G2,f)?" · หัวใจเต็มขั้นของบทนี้แล้ว":` · อีก ${hleft} ถึง ♥${HL.lv+1}`}${pref==="like"?" · เป็นกิจกรรมที่เธอชอบ!":pref==="dislike"?" · ดูเหมือนเธอจะไม่ค่อยชอบที่นี่":""}${D.facts.length?" · ข้อมูลใหม่ในโปรไฟล์: "+D.facts.join(" / "):D.missed?" · ดูเหมือนเธอยังมีเรื่องอยากเล่ามากกว่านี้ ถ้าตอบให้ตรงใจ":""}`}];
       if(typeof hasSignature!=="undefined"&&hasSignature(f)&&!G2.seen["sig_"+id]){G2.seen["sig_"+id]=true;out.push({n:"nar",t:`✦ ความผูกพันปลดล็อกท่าไม้ตายของ${f.name}: "${SIGNATURE[id].name}" — ${SIGNATURE[id].desc}`});}
       if(f.bond>=40&&!G2.seen["b1_"+id]){G2.seen["b1_"+id]=true;out.push(...BOND_EVENTS[id].lv1.map(x=>({l:look,...x})));}
+      else if(fork60Due(G2,id))out.push(...fork60Steps(G2,id,look));
       if(id==="fah"){f.fahDates=(f.fahDates||0)+1;const b1now=out.some(x=>x.n==="fah"&&BOND_EVENTS.fah.lv1.some(y=>y.t===x.t));
         if(f.fahDates>=2&&!b1now&&!G2.seen.fah_yai&&heartLv(f).lv<12){G2.seen.fah_yai=true;out.push(...FAH_YAI.map(x=>x.choice?x:({l:look,...x})));}}
-      if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
+      if(pactDue(G2,id))out.push(...pactSteps(G2,id));
+      else if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"ฉันก็รู้สึกแบบเดียวกัน"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-          {t:"ขอบคุณ แต่ฉันอยากเป็นคนที่คอยอยู่ข้าง ๆ แบบนี้ต่อไป",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]||"…เข้าใจแล้ว"}]},...takenOpt(G2,id)]});}
+          {t:"ขอบคุณ แต่ฉันอยากเป็นคนที่คอยอยู่ข้าง ๆ แบบนี้ต่อไป",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]||"…เข้าใจแล้ว"}]},pactOpt(G2,id),...takenOpt(G2,id)]});}
       else if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="rival"&&!G2.seen["love_"+id]&&confGo(G2,id,1)){G2.seen["love_"+id]=true;out.push(...lvSteps(PROMISE_EVENTS[id],null,G2,id,true).flatMap(x=>x.choice?[...cheatWarn(G2,id),{choice:[...x.choice,...takenOpt(G2,id)]}]:[{l:"casual",...x}]),{inject:G3=>isProm(G3,id)?[{n:"nar",t:`ความสัมพันธ์กับ${f.name}: สัญญาไว้ ♡ · เรื่องนี้จะไปต่อในฤดูกาลที่สอง`}]:[]});}
       else if(f.bond>=75&&f.trust>=40&&!isLov(G2,id)&&!RIVAL_LOVE.includes(id)&&!G2.seen["love_"+id]&&confGo(G2,id,1)){G2.seen["love_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"ฉันก็รู้สึกแบบเดียวกัน"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-          {t:"ขอบคุณ แต่ฉันอยากเป็นคนที่คอยอยู่ข้าง ๆ แบบนี้ต่อไป",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);noteNo(G3,id);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]}]},...takenOpt(G2,id)]});}
+          {t:"ขอบคุณ แต่ฉันอยากเป็นคนที่คอยอยู่ข้าง ๆ แบบนี้ต่อไป",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);noteNo(G3,id);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]}]},pactOpt(G2,id),...takenOpt(G2,id)]});}
       // v1.29.3: a second chance — she won't ask twice, but after a while she lets you know the door is still open
       else if(f.bond>=75&&f.trust>=40&&!isLov(G2,id)&&!exWait(G2,id)&&(RIVAL_LOVE.includes(id)?f.camp==="player"&&G2.seen["love2_"+id]:G2.seen["love_"+id])&&(isEx(G2,id)||noCnt(G2,id)<LOVE_ASK_MAX)&&loveNoGap(G2,id)>=2&&confGo(G2,id)){noteNo(G2,id); /* v1.91.68: Ploy and Fah get their second chances too once they train here (they had none — "close friend" for good) */
         out.push({n:id,f:"flustered",l:"casual",t:isEx(G2,id)?LOVE_EX[id]:LOVE_AGAIN[id]},...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,isEx(G2,id)?"ฉันก็ยังคิดถึงเธอ กลับมาคบกันนะ":"วันนั้นฉันตอบเร็วไป ฉันก็รู้สึกเหมือนเธอ"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
           {t:"ขออยู่ข้าง ๆ แบบนี้ต่อไปนะ",fx:G3=>{befriend(G3,id);add(G3,id,"trust",2);},then:[{n:"nar",t:`${f.name}ยิ้มแล้วพยักหน้า ไม่ได้พูดอะไรต่อ`}]}]});}
       /* v1.90.3: hearts are there but trust is not — say so, players could not tell why nobody confessed */
-      else if(f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
+      else if(platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&LOVE_IDS.includes(id)&&!isPact(G2,id))out.push({n:"nar",t:`${f.name}ยังมีเรื่องในใจที่ไม่เคยเล่าให้ใครฟัง · ความเชื่อใจ ${Math.floor(f.trust||0)}/40`});
+      else if(!platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
         out.push({n:"nar",t:`${f.name}ดูเหมือนยังไม่กล้าพูดอะไรบางอย่าง · ความเชื่อใจ ${Math.floor(f.trust||0)}/40`});
       if(G2._almost===id){delete G2._almost;out.push(...almostSteps(G2,f));}
+      if(!out.some(x=>x.choice||x.inject))out.push(...dateMoment(G2,id));
       return out;}}];
   if(romOf(G,id)&&LOVER_DATES[id]){f.lovIdx=f.lovIdx||0;const lw=(G.lovWk||{})[id],since=absWeek(G)-(lw!=null?lw:absWeek(G)-1);
     if(f.lovIdx<LOVER_DATES[id].length&&since>=LOVER_WK[f.lovIdx]){const sc=lvSteps(LOVER_DATES[id][f.lovIdx++],D,G,id,false);D.score+=2;return [...sc,steps[steps.length-1]];}}
+  if(isPact(G,id)&&!romOf(G,id)&&PACT_DATES[id]&&f.camp==="player"){f.pactIdx=f.pactIdx||0;const since=absWeek(G)-G.pact[id];
+    if(f.pactIdx<PACT_DATES[id].length&&since>=PACT_WK[f.pactIdx]){const sc=lvSteps(PACT_DATES[id][f.pactIdx++],D,G,id,false);D.score+=2;return [...sc,steps[steps.length-1]];}}
   return steps;
 }
+
+
+/* v1.91.475 (Man: "the friendship route needs a story just as beautiful"): two dates of their own after the promise (3 and 10 weeks on),
+   built like LOVER_DATES (choices score the date) — everyday life, the third layer of each girl, no romance */
+const PACT_WK=[3,10];
+const PC=(t,sc,then)=>({t,sc,then});
+const PACT_DATES={
+ kati:[[{n:"nar",bg:"market",t:"เจ็ดโมงเช้า กะทิลากคุณมาที่ตลาดเช้า หน้ารถเข็นกาแฟสดคันเล็ก ป้ายเขียนมือว่า \"กาแฟนุ่น\""},
+   {n:"nar",t:"นุ่นเพื่อนสนิทของกะทิตั้งแต่ ป.1 มองคุณตั้งแต่หัวจรดเท้า แล้วหันไปถามกะทิเสียงดัง"},
+   {n:"kati",f:"happy",l:"casual",t:"ไม่ใช่แบบนั้นสักหน่อย! นี่พี่น้องค่ายหนู คนที่ให้ค่ายปู่ไปต่อได้ไง"},
+   {n:"nar",t:"นุ่นพยักหน้าช้า ๆ แล้วชงกาแฟให้คุณแก้วใหญ่กว่าของกะทิ \"งั้นต้องดูแลทิให้ดีนะ ทิมันชอบซ้อมจนลืมกินข้าว\""},
+   {choice:[PC("ฉันจะลากเธอไปกินข้าวมันไก่หลังซ้อมทุกวันเลย",3,[{n:"kati",f:"flustered",l:"casual",t:"นี่สองคนรวมหัวกันแล้วเหรอคะ! …ก็ได้ แต่นุ่นต้องมาด้วยนะ"}]),
+     PC("ยกแก้วชนกับนุ่น",2,[{n:"kati",f:"happy",l:"casual",t:"ฮ่า ๆ นุ่นไม่เคยชนแก้วกับใครเลยนะคะ ยอมรับคุณแล้วแหละ"}])]}],
+  [{n:"nar",bg:"gym",t:"ห้าทุ่ม ไฟยิมเหลือดวงเดียว กะทิยังเตะกระสอบอยู่เหมือนทุกคืน"},
+   {n:"kati",f:"sad",l:"casual",t:"ผู้จัดการคะ… หนูรู้ว่าควรพัก แต่ถ้าหนูดับไฟ มันเหมือนหนูยอมให้วันหนึ่งจบไปเฉย ๆ"},
+   {n:"nar",t:"คุณไม่ได้ตอบ เดินไปจับกระสอบไว้ให้ แล้วนับเตะให้เธอทีละลูกจนครบร้อย"},
+   {n:"kati",f:"happy",l:"casual",t:"…ร้อยแล้ว งั้นคืนนี้เราดับไฟพร้อมกันนะคะ"},
+   {choice:[PC("กดสวิตช์ด้วยกัน",3,[{n:"nar",t:"ไฟดวงสุดท้ายดับลง ข้างนอกพระจันทร์สว่างพอจะเห็นทาง"},{n:"kati",f:"happy",l:"casual",t:"ตั้งแต่แปดขวบ นี่คืนแรกที่หนูไม่ได้ดับไฟคนเดียวค่ะ"}]),
+     PC("พรุ่งนี้ฉันจะมานับให้อีก",2,[{n:"kati",f:"happy",l:"casual",t:"งั้นพรุ่งนี้เจ็ดสิบลูกก็พอค่ะ หนูจะลองพักให้เป็น"}])]}]],
+ mali:[[{n:"nar",bg:"market",t:"มะลิพาคุณไปจ่ายตลาดให้ครัวค่าย ถือรายการยาวเหยียดที่ป้าแดงเขียนให้"},
+   {n:"nar",t:"แม่ค้าผักคิดเงินเกินมาสามสิบเจ็ดบาท มะลิคิดเลขในหัวเร็วกว่าเครื่องคิดเลข แล้วยิ้มหวานขอคืน ไม่ลดให้สักบาท"},
+   {n:"mali",f:"happy",l:"casual",t:"ขายมาลัยมาตั้งแต่ห้าขวบค่ะ ทอนเงินผิดบาทเดียวแม่ก็รู้~"},
+   {choice:[PC("สอนฉันคิดเลขเร็วแบบนั้นหน่อย",3,[{n:"mali",f:"happy",l:"casual",t:"ได้ค่ะ! บัญชีค่ายต่อไปมะลิตรวจให้ฟรี แลกกับขนมครกหนึ่งถาด~"}]),
+     PC("ดุเก่งนะเนี่ย",2,[{n:"mali",f:"pout",l:"casual",t:"ดุค่ะ~ แล้วก็ไม่ขอโทษด้วย เงินค่ายเราทั้งนั้นนะคะ"}])]}],
+  [{n:"nar",bg:"camp",t:"คืนวันพฤหัส ละครหลังข่าวตอนจบ มะลิกับฟ้านั่งเบียดกันบนเสื่อ มีที่ว่างตรงกลางพอดีหนึ่งคน"},
+   {n:"mali",f:"happy",l:"casual",t:"มานั่งตรงนี้ค่ะ! ห้ามบอกใครนะคะว่าพี่ฟ้าแอบดูด้วย"},
+   {n:"nar",t:"ตอนพระเอกกลับมาหานางเอกที่ท่าเรือ มะลิร้องไห้ ฟ้าบอกว่าฝุ่นเข้าตา คุณยื่นทิชชูให้ทั้งสองฝั่ง"},
+   {n:"mali",f:"flustered",l:"casual",t:"บ้านมะลิที่ไชยา ทุกคืนแม่กับน้อง ๆ ก็นั่งเบียดกันดูละครแบบนี้ …คืนนี้เหมือนได้กลับบ้านเลยค่ะ"},
+   {choice:[PC("งั้นคืนพฤหัสเป็นคืนของเราสามคน",3,[{n:"mali",f:"happy",l:"casual",t:"ตกลงค่ะ! มะลิจะเตรียมขนมครกทุกอาทิตย์เลย~"}]),
+     PC("ส่งทิชชูให้ฟ้าเพิ่มอีกแผ่น",2,[{n:"nar",t:"ฟ้ารับไปโดยไม่พูดอะไร มะลิหัวเราะทั้งน้ำตา"}])]}]],
+ rin:[[{n:"nar",bg:"camp",t:"คืนบอร์ดเกมประจำเดือน รินแพ้เกมเศรษฐีให้มะลิที่ทอยตามดวงเป็นตาที่สาม"},
+   {n:"rin",f:"pout",l:"casual",t:"ความน่าจะเป็นแบบนี้ไม่ควรเกิดขึ้นติดกันสามรอบค่ะ ขอแก้มือ"},
+   {n:"nar",t:"รินลากคุณมานั่งฝั่งเดียวกัน แล้วกระซิบแผนการเล่นยาวสองหน้ากระดาษ"},
+   {choice:[PC("ทำตามแผนรินทุกข้อ",3,[{n:"nar",t:"ตาที่สี่ ทีมคุณกับรินชนะ รินจดผลลงสมุดดำด้วยลายมือที่ตั้งใจกว่าปกติ"},{n:"rin",f:"happy",l:"casual",t:"ทีมนี้อัตราชนะร้อยเปอร์เซ็นต์ค่ะ เก็บไว้เป็นทีมถาวร"}]),
+     PC("ลองทอยตามดวงแบบมะลิดูไหม",2,[{n:"nar",t:"รินลังเลอยู่สามวินาที แล้วทอยโดยไม่คิด ได้หกสองครั้ง"},{n:"rin",f:"flustered",l:"casual",t:"…ข้อมูลนี้ไม่มีนัยสำคัญค่ะ แต่สนุกดี"}])]}],
+  [{n:"nar",bg:"night",t:"รินยื่นสมุดดำให้คุณดู เปิดไว้หน้าใหม่ที่เพิ่งเขียน"},
+   {n:"rin",f:"flustered",l:"casual",t:"หัวข้อนี้ชื่อ 'คนที่ไม่ต้องคำนวณด้วย' ค่ะ มีแพรว แล้วก็คุณ"},
+   {n:"rin",f:"happy",l:"casual",t:"กับคนอื่นฉันคิดก่อนพูดเสมอ กับสองคนนี้ฉันพูดก่อนแล้วค่อยคิด ซึ่งแปลกมาก แต่ไม่อันตราย"},
+   {choice:[PC("ขอเขียนชื่อรินในสมุดของฉันบ้าง",3,[{n:"rin",f:"flustered",l:"casual",t:"…คุณไม่มีสมุดแบบนี้นี่คะ เดี๋ยวฉันซื้อให้ เล่มสีดำเหมือนกัน"}]),
+     PC("แพรวรู้หรือยังว่าอยู่ในหน้านี้",2,[{n:"rin",f:"happy",l:"casual",t:"ส่งรูปไปแล้วค่ะ แพรวตอบมาเป็นมีมสามอัน ฉันตอบกลับเป็นกราฟ"}])]}]],
+ ploy:[[{n:"nar",bg:"camp",t:"ตีห้า พลอยวิ่งรอบหมู่บ้านเหมือนทุกเช้า แต่วันนี้ช้าลงครึ่งหนึ่ง"},
+   {n:"ploy",f:"happy",l:"casual",t:"ตามมาสิ ไม่ต้องรีบ วิ่งข้าง ๆ ไม่ใช่วิ่งตาม"},
+   {n:"nar",t:"ครบรอบแรก พ่อพลอยโทรมาเหมือนทุกเช้า ได้ยินเสียงกดนาฬิกาจับเวลาดังแกร๊กเบา ๆ ในสาย"},
+   {choice:[PC("ฝากบอกพ่อว่าลูกสาววิ่งช้าลงเพราะรอเพื่อน",3,[{n:"ploy",f:"flustered",l:"casual",t:"…พ่อหัวเราะ ไม่ได้ยินพ่อหัวเราะตอนตีห้ามานานแล้ว"}]),
+     PC("วิ่งต่ออีกรอบ",2,[{n:"ploy",f:"happy",l:"casual",t:"ไหวเหรอ …ก็ได้ รอบนี้ใครถึงก่อนเลี้ยงข้าวเหนียวหมูปิ้ง"}])]}],
+  [{n:"nar",bg:"night",t:"คืนคาราโอเกะของค่าย พลอยนั่งมุมห้องเหมือนทุกครั้ง ฟ้ายื่นไมค์ให้ แต่เธอส่ายหน้า"},
+   {n:"ploy",f:"flustered",l:"casual",t:"เพลงของแม่… ร้องต่อหน้าคนเยอะ ๆ ไม่ไหวหรอก"},
+   {choice:[PC("งั้นร้องคู่กัน ฉันร้องเพี้ยนกลบให้",3,[{n:"nar",t:"คุณร้องเพี้ยนตั้งแต่ท่อนแรก ทั้งห้องหัวเราะ เสียงพลอยค่อย ๆ ดังขึ้นจนกลบคุณหมด"},{n:"ploy",f:"happy",l:"casual",t:"…จะส่งคลิปนี้ให้แม่ คราวนี้ไม่ต้องให้ฟ้าขู่แล้ว"}]),
+     PC("ไม่ต้องร้องก็ได้ นั่งฟังด้วยกันตรงนี้",2,[{n:"ploy",f:"happy",l:"casual",t:"ขอบใจ …แต่ท่อนสุดท้ายพี่ฮัมตามนะ ห้ามหัน"}])]}]],
+ fah:[[{n:"nar",bg:"camp",t:"มอเตอร์ไซค์ของยายสตาร์ตไม่ติด ฟ้านั่งยอง ๆ ข้างรถ ยื่นประแจให้คุณถือ"},
+   {n:"fah",f:"pout",l:"casual",t:"ไม่ต้องวัดอะไรทั้งนั้น! ฟังเสียงอย่างเดียว ตรงนี้ลมรั่ว ได้ยินไหม"},
+   {n:"nar",t:"คุณไม่ได้ยินอะไรเลย แต่พยักหน้า ฟ้ารู้ทันทีและหัวเราะจนนั่งลงกับพื้น"},
+   {choice:[PC("สอนจนกว่าฉันจะได้ยินเลยสิ",3,[{n:"fah",f:"happy",l:"casual",t:"ได้! พี่โจ้สอนฟ้าสามเดือน นายเอาสามปีละกัน ฮ่า ๆ"}]),
+     PC("งั้นฉันถือไฟฉายให้ดีกว่า",2,[{n:"fah",f:"happy",l:"casual",t:"เออ ถือนิ่ง ๆ นะ …นายเป็นผู้ช่วยช่างที่ดีที่สุดที่ฟ้าเคยมีเลย มีอยู่คนเดียวนี่แหละ"}])]}],
+  [{n:"nar",bg:"river",t:"ยายของฟ้าชวนคุณกินข้าวเย็นที่บ้านไม้ริมปิง ฟ้ายืนกอดอกหน้าประตูเหมือนเฝ้าด่าน"},
+   {n:"nar",t:"ยายตักแกงฮังเลให้คุณจนพูน แล้วถามฟ้าเบา ๆ ว่าคนนี้ใคร"},
+   {n:"fah",f:"flustered",l:"casual",t:"ก็บอกแล้วไงยาย! เพื่อนตายของฟ้า …ไม่ใช่อย่างอื่น! เพื่อนตาย!"},
+   {n:"nar",t:"ยายยิ้ม แล้วยื่นกล่องข้าวอีกใบให้คุณถือกลับค่าย \"เพื่อนตายของหลาน ก็หลานยายอีกคน\""},
+   {choice:[PC("ไหว้ยาย แล้วสัญญาว่าจะมาอีก",3,[{n:"fah",f:"happy",l:"casual",t:"…ยายไม่เคยตักแกงให้ใครพูนขนาดนั้นนอกจากฟ้า นายรู้ตัวไหม"}]),
+     PC("ขอสูตรแกงฮังเลจากยาย",2,[{n:"fah",f:"happy",l:"casual",t:"ยายบอกสูตรให้นายครึ่งเดียวนะ อีกครึ่งยายบอกว่าต้องมาดูทำเอง"}])]}]]};
+
+/* v1.91.475 (Man: "the four champions, Baiyok and Pailin — the same standard"): crossroads at 60, the promise at 75, two scenes after it.
+   Champions once they train at Sirichai; Baiyok and Pailin once their arc is open. Their scenes play as camp events, not on dates. */
+Object.assign(FORK60,{
+ baibua:[{n:"nar",t:"ใบบัวสอนคุณนวดจับเส้นข้างสระบัว มือเธอเบา แต่กดตรงจุดทุกครั้ง"},{n:"baibua",f:"happy",t:"ผู้จัดการเกร็งหลายเจ้า… วันหน้าเมื่อยตรงไหน บอกหนูเน้อ"},
+  ["ขอจองคิวนวดกับใบบัวไว้คนเดียวเลย","คนเดียวเลยก่อเจ้า… หนูจะจดไว้หน้าแรกของสมุดคิวเน้อ"],["สอนวิธีนี้ให้ทุกคนในค่ายด้วยสิ","ดีเจ้า! ต่อไปนักมวยค่ายเฮาจะนวดกันเองเป็นหมดทุกคน"]],
+ tabtim:[{n:"tabtim",f:"happy",t:"พี่ผู้จัดการ! ข้อยทำบั้งไฟลูกใหม่ ตั้งชื่อบ่ได้สักที ช่วยคิดแหน่"},
+  ["ตั้งชื่อตามเราสองคน ทับทิมกับผู้จัดการ","โอ๊ย! ตั้งแบบนี้คนทั้งพิมายสิฮู้หมดเด้อ!"],["ตั้งว่า ศิริชัยทั้งค่าย","แม่นหลาย! บั้งไฟทั้งค่าย ขึ้นสูงกว่าบั้งไฟพี่เพชรแน่นอน"]],
+ chaba:[{n:"nar",t:"สี่ทุ่ม ข้อความจากชบาเด้งขึ้นมา 'ว่างไหม' แล้วตามด้วย 'ไม่มีอะไร' สิบนาทีต่อมา '…ลงมาหน่อย'"},{n:"chaba",f:"sad",t:"คืนนี้ลมแรง ชบานอนม่ายหลับ"},
+  ["งั้นนั่งตรงนี้ด้วยกันจนลมสงบ","…ห้ามขยับ"],["ไปเปิดทีวีในโรงอาหาร ดูมวยย้อนหลังกันหลายคน","…ก็ได้ คู่นี้แพ้ ชบาดูออกตั้งแต่ยกแรก"]],
+ alicia:[{n:"alicia",f:"happy",t:"คุณคะ ทีมวล็อกอยากลงคลิปเบื้องหลังวันนี้ จะให้ใส่แคปชันว่าอะไรดีคะ"},
+  ["ใส่ว่า 'วันที่ดีที่สุด' แค่นั้นพอ","…That's too cute. โพสต์ไม่ได้หรอกค่ะ แต่ฉันจะเก็บไว้ในร่าง"],["ใส่ว่า 'Team Sirichai' แล้วแท็กทุกคนในค่าย","Perfect! มาเบลล์กับมินนี่คอมเมนต์มาแล้วด้วยค่ะ"]],
+ prod_B:[{n:"nar",t:"ใบหยกยื่นสมุดเล่มเล็กให้ดู หน้าล่าสุดเป็นภาพสีน้ำ คนสองคนนั่งข้างเวที"},{n:"prod_B",f:"happy",t:"ยังไม่เสร็จ ไม่รู้จะลงสีอะไรตรงกลาง"},
+  ["ลงสีของเราสองคนตรงนั้น","…สองสีผสมกันแล้วไม่รู้จะออกมาเป็นสีอะไร ฉันจะลองดู"],["เติมคนในค่ายเข้าไปอีก ให้เต็มหน้า","เต็มหน้า… ได้ ต้องใช้น้ำเยอะหน่อย"]],
+ pailin:[{n:"pailin",f:"happy",t:"คุณคะ ฉันมีบัตรคอนเสิร์ตเพลงยุคเก้าศูนย์สองใบ พลอยไม่ว่าง จะชวนใครไปดีคะ"},
+  ["ฉันไปเอง สองคนก็พอ","…ตอบเร็วจนฉันจับเวลาไม่ทันเลยค่ะ"],["ซื้อเพิ่มอีกใบ ชวนพลอยไปด้วยกันสามคน","ข้อเสนอที่มีพลอยอยู่ด้วย ฉันรับทุกครั้งค่ะ"]]});
+Object.assign(PACT_EVENTS,{
+ baibua:[{n:"nar",t:"ใบบัวยื่นผ้าทอผืนเล็กลายไทลื้อให้คุณ ปลายผ้ายังมีเส้นด้ายเหลืออยู่"},
+  {n:"baibua",f:"happy",t:"ยายสอนว่า ผ้าผืนหนึ่งต้องมีเส้นยืนกับเส้นพุ่ง ขาดเส้นไหนก็เป็นผืนบ่ได้เจ้า"},
+  {n:"baibua",f:"flustered",t:"หนูพูดเบา ขอโทษก่อนทุกที… แต่ตอนอยู่กับผู้จัดการ หนูบ่ต้องขอโทษเลย"},
+  {n:"baibua",f:"happy",t:"หนูขอสัญญาเน้อเจ้า ไม่ว่าบ้านใครมีเรื่อง เฮาจะเป็นเส้นยืนให้กัน"}],
+ tabtim:[{n:"nar",t:"ทับทิมตำส้มตำครกใหญ่กลางวงข้าวหลังค่าย แล้วเลื่อนจานแรกมาให้คุณ"},
+  {n:"tabtim",f:"happy",t:"ที่บ้าน จานแรกให้คนในครอบครัวเด้อ"},
+  {n:"tabtim",f:"sad",t:"พี่เพชรกับพี่นิลรักข้อยแบบบ่เว้า ข้อยเลยบ่เคยมีพี่ที่นั่งฟังข้อยบ่นจนหมดเรื่องเลย"},
+  {n:"tabtim",f:"flustered",t:"พี่ผู้จัดการ สัญญาเด้อ ยามข้อยล้ม พี่ดึงข้อยขึ้น ยามพี่ล้ม ข้อยดึงพี่ขึ้น"}],
+ chaba:[{n:"nar",t:"ชบาพาคุณไปท่าน้ำหลังค่าย นั่งผูกเชือกเป็นเงื่อนอยู่นาน"},
+  {n:"chaba",f:"happy",t:"เงื่อนนี้พี่ชายสอน ผูกแล้วม่ายหลุด พายุก็ม่ายหลุด"},
+  {n:"chaba",f:"sad",t:"ชบาพูดน้อย คนชอบว่าอ่านไม่ออก …ผู้จัดการอ่านออก"},
+  {n:"chaba",f:"flustered",t:"สัญญาตะ ไม่ต้องพูดเยอะ แค่อยู่ตรงนี้เหมือนเงื่อนนี้"}],
+ alicia:[{n:"nar",t:"ทุ่งทานตะวันลพบุรีหลังถ่ายงานเสร็จ อลิเซียถอดแว่นกันแดด รอบตัวไม่มีกล้องสักตัว"},
+  {n:"alicia",f:"sad",t:"ตั้งแต่เป็นไอดอล ทุกคนอยากได้อะไรจากฉันเสมอค่ะ คลิป รูป ยอดวิว"},
+  {n:"alicia",f:"happy",t:"แต่คุณไม่เคยขออะไรเลย …you just stay."},
+  {n:"alicia",f:"flustered",t:"Promise me ค่ะ ไม่ว่าฉันจะดังหรือดับ เราเป็นเพื่อนกันแบบไม่มีสคริปต์นะคะ"}],
+ prod_B:[{n:"nar",t:"ใบหยกยื่นรูปถ่ายฟิล์มใบหนึ่งให้ เป็นรูปคุณยืนข้างเวที หลังรูปเขียนเลข 1"},
+  {n:"prod_B",f:"happy",t:"ทุกรูปฉันเขียนเลข ใบนี้ใบแรกที่ไม่ใช่รูปเป้าหรือกระสอบ"},
+  {n:"prod_B",f:"sad",t:"ที่ผ่านมาฉันเป็นที่สองตลอด เป็นตัวสำรองตลอด"},
+  {n:"prod_B",f:"flustered",t:"คุณไม่เคยมองฉันแบบนั้น สัญญากันไหม ต่อไปเราเป็นเพื่อนอันดับหนึ่งของกันและกัน"}],
+ pailin:[{n:"nar",t:"ไพลินวางนาฬิกาข้อมือของพ่อลงบนโต๊ะ กดจับเวลา แล้วไม่กดหยุด"},
+  {n:"pailin",f:"sad",t:"พ่อสอนสองพี่น้องว่าห้ามรังแกคนที่อ่อนกว่า ฉันทำตามมาทั้งชีวิต แล้วก็จ่ายราคาทุกครั้งค่ะ"},
+  {n:"pailin",f:"happy",t:"คุณไม่เคยบอกให้ฉันเบาลงเลยสักครั้ง"},
+  {n:"pailin",f:"flustered",t:"สัญญากันข้อเดียวค่ะ วันไหนฉันต้องยืนข้างความถูกต้องคนเดียวอีก ขอให้มีคุณยืนอยู่ข้าง ๆ"}]});
+Object.assign(PACT_CH,{
+ baibua:[["สัญญา ฉันจะเป็นเส้นยืนให้ใบบัวเสมอ","…ขอบคุณเจ้า หนูจะทอปลายผ้าให้จบ แล้วแบ่งเก็บไว้บ้านเฮาทั้งสองหลังเน้อ"],["งั้นสอนฉันทอผ้าสักแถวสิ","มือผู้จัดการแข็งเหมือนหนูตอนแรกเลยเจ้า… หนูจะสอนจนเป็นผืน"]],
+ tabtim:[["สัญญา ล้มเมื่อไหร่ดึงกันขึ้น","แม่นแล้ว! กินจานแรกเลย เผ็ดแค่ไหนก็ต้องกินหมดเด้อ"],["งั้นต่อไปฉันนั่งฟังทับทิมบ่นทุกคืนเลย","โอ๊ย ข้อยบ่นทั้งคืนเด้อ พี่ต้องหลับก่อนแน่นอน ฮ่า ๆ"]],
+ chaba:[["ผูกเงื่อนเดียวกันไว้ที่ข้อมือ","…แน่นดี ไม่หลุดแน่"],["สอนฉันผูกเงื่อนนี้หน่อย","ผิดสามรอบแล้ว …ไม่เป็นไร ชบาสอนจนได้"]],
+ alicia:[["Promise ไม่มีสคริปต์","Deal! …ฉันจะจำวันนี้ไว้ ไม่ต้องอัดคลิปเลยค่ะ"],["งั้นฉันขอเป็นแฟนคลับอันดับหนึ่ง ในฐานะเพื่อน","แฟนคลับที่ไม่ต้องซื้อบัตร …ที่นั่งแถวหน้าว่างไว้ให้คุณตลอดค่ะ"]],
+ prod_B:[["สัญญา เพื่อนอันดับหนึ่ง","…อันดับหนึ่ง ฉันไม่เคยได้ที่หนึ่งมาก่อน จะเก็บไว้ดี ๆ"],["ขอถ่ายรูปเธอเป็นรูปเลข 2 บ้าง","…ได้ แต่ห้ามสั่งให้ยิ้ม"]],
+ pailin:[["สัญญา ฉันจะยืนข้างเธอ","…จับเวลาได้สามนาทีพอดี สามนาทีที่ดีที่สุดของปีนี้ค่ะ"],["งัดข้อกันสักตา ถือเป็นพิธีสัญญา","…ฉันไม่ออมมือนะคะ เตรียมแขนไว้เลย"]]});
+Object.assign(PACT_MORE,{baibua:"เจ้า…? มะกี้ผู้จัดการพูดว่าอะหยังเจ้า หนูได้ยินบ่ชัด…",tabtim:"ห้ะ! พี่ผู้จัดการเว้าหยังเนี่ย… ข้อยหูอื้อเพราะพริกแน่ ๆ เว้าใหม่แหน่",
+  chaba:"…แหลงอีกทีได้ม่าย ชบาฟังไม่ทัน",alicia:"Wait… what? คุณพูดว่าอะไรนะคะ ขอแบบสโลว์โมชันอีกทีค่ะ"});
+Object.assign(PACT_TURN,{baibua:"เพื่อนแท้… เจ้า หนูเข้าใจเจ้า หนูดีใจเหมือนกัน ถึงหน้าจะแดงก็เถอะ",tabtim:"เพื่อนแท้… ได้เด้อ! ข้อยเป็นคนเฮฮา แต่คำนี้ข้อยจำบ่ลืมดอก",
+  chaba:"…เพื่อนแท้ หรอยดี ชบาเอา",alicia:"Best friend… okay ค่ะ ฉันรับ คำนี้มีค่ากว่าที่คุณคิดนะคะ"});
+Object.assign(PACT_DATES,{
+ baibua:[[{n:"nar",bg:"camp",t:"ใบบัวพาคุณไปสปาของแม่ที่ท่าเสา กลิ่นลูกประคบหอมไปทั้งศาลา"},{n:"baibua",f:"happy",l:"casual",t:"นักมวยค่ายเฮาฟื้นไวเพราะลูกประคบสูตรแม่เจ้า วันนี้หนูสอนผู้จัดการห่อเอง"},
+   {choice:[PC("ห่อให้ใบบัวก่อนลูกหนึ่ง",3,[{n:"baibua",f:"flustered",l:"casual",t:"เบี้ยวหลายเจ้า… แต่หนูจะเก็บไว้ใช้ก่อนไฟต์หน้าเน้อ"}]),PC("ห่อไปฝากครูแดงด้วย เข่าครูจะได้ดีขึ้น",2,[{n:"baibua",f:"happy",l:"casual",t:"ใจดีแท้เจ้า แม่บอกว่าจะห่อเพิ่มให้ครูอีกสิบลูกเลย"}])]}],
+  [{n:"nar",bg:"market",t:"งานวัดกลางเมือง มีม้าแคระให้เด็กขี่ ใบบัวหยุดเดินกะทันหัน แล้วหลบไปอยู่ข้างหลังคุณ"},{n:"baibua",f:"flustered",l:"casual",t:"ห้ามบอกทับทิมเน้อเจ้า… หนูกลัวม้า ตั้งแต่น้อยแล้ว"},
+   {choice:[PC("ยืนบังให้จนเดินผ่านไป",3,[{n:"baibua",f:"happy",l:"casual",t:"…ผู้จัดการบังมิดเลยเจ้า หนูบ่ได้เห็นม้าสักตัว"}]),PC("ความลับนี้ฉันเก็บไว้ ทับทิมจะไม่มีวันรู้",2,[{n:"baibua",f:"happy",l:"casual",t:"สัญญาแล้วเน้อ ถ้าทับทิมรู้ หนูจะรู้เลยว่าใครบอก"}])]}]],
+ tabtim:[[{n:"nar",bg:"market",t:"ตลาดเช้า ทับทิมตั้งครกขายส้มตำ คุณช่วยปอกมะละกอ"},{n:"tabtim",f:"happy",l:"casual",t:"ปอกแบบนี้มะละกอร้องไห้แล้วเด้อพี่!"},
+   {choice:[PC("สอนฉันตำให้เป็นสิ",3,[{n:"tabtim",f:"happy",l:"casual",t:"ได้! ครกแรกพริกสิบเม็ด ถ้าพี่บ่ร้องไห้ ข้อยยกครกให้เลย"}]),PC("ฉันเป็นคนเก็บเงินดีกว่า",2,[{n:"tabtim",f:"happy",l:"casual",t:"ดีเด้อ คิดเงินผิดข้อยหักค่าแรงเป็นมะละกอ"}])]}],
+  [{n:"nar",bg:"camp",t:"แม่ทับทิมวิดีโอคอลมาจากพิมาย ข้างหลังเป็นกี่ทอผ้าไหม"},{n:"tabtim",f:"happy",l:"casual",t:"แม่! นี่พี่ผู้จัดการ ที่ข้อยเล่าว่าเป็นพี่น้องอีกคนนั่นแหละ"},{n:"nar",t:"แม่ทับทิมพูดอีสานรัวเร็ว แล้วยกผ้าไหมขึ้นให้ดู"},
+   {choice:[PC("ไหว้แม่ แล้วชมผ้าว่าสวยมาก",3,[{n:"tabtim",f:"happy",l:"casual",t:"แม่ว่าสิทอผืนหนึ่งให้พี่! ห้ามปฏิเสธเด้อ แม่ทอให้แต่คนในบ้าน"}]),PC("บอกแม่ว่าทับทิมเก่งมากที่ค่าย",2,[{n:"tabtim",f:"flustered",l:"casual",t:"โอ๊ย แม่ไห้แล้ว… พี่อย่าเว้าแบบนี้ต่อหน้าแม่อีกเด้อ ข้อยสิไห้นำ"}])]}]],
+ chaba:[[{n:"nar",bg:"camp",t:"พี่ชายชบาวิดีโอคอลมาจากราไวย์ นั่งรถเข็นอยู่ปลายท่าเรือ"},{n:"chaba",f:"happy",l:"casual",t:"พี่ นี่ผู้จัดการ เพื่อนชบา"},{n:"nar",t:"พี่ชายพยักหน้าช้า ๆ \"เอ็งมีเพื่อนแล้วเหรอ\""},
+   {choice:[PC("บอกพี่ชายว่าชบาเก่งที่สุดในค่าย",3,[{n:"chaba",f:"flustered",l:"casual",t:"…พี่หัวเราะ ไม่เคยเห็นพี่หัวเราะนานขนาดนี้"}]),PC("ชวนพี่ชายมาดูไฟต์ชบาที่ค่าย",2,[{n:"chaba",f:"happy",l:"casual",t:"…ถ้าพี่มา ชบาจะชนะให้ดู ไม่ต้องห่วง"}])]}],
+  [{n:"nar",bg:"market",t:"ร้านตุ๊กตาในตลาด ชบาหยุดยืนหน้าตู้นานผิดปกติ หน้ายังนิ่งเหมือนเดิม"},{n:"chaba",f:"pout",l:"casual",t:"ไม่ได้อยากได้"},
+   {choice:[PC("ซื้อตัวที่เธอจ้องให้",3,[{n:"chaba",f:"flustered",l:"casual",t:"…ไม่ได้อยาก แต่จะเก็บไว้"}]),PC("งั้นฉันซื้อไปวางในค่ายให้ทุกคนดู",2,[{n:"chaba",f:"happy",l:"casual",t:"…ดี วางตรงที่ชบามองเห็นนะ"}])]}]],
+ alicia:[[{n:"nar",bg:"gym",t:"ตีหนึ่ง อลิเซียเรียกคุณไปห้องซ้อม มาเบลล์กับมินนี่วิดีโอคอลเข้ามาด้วย"},{n:"alicia",f:"happy",l:"casual",t:"ท่าเต้นใหม่ค่ะ ต้องมีคนดูที่ไม่ใช่กล้อง"},
+   {choice:[PC("ลุกขึ้นเต้นตามด้วย",3,[{n:"alicia",f:"happy",l:"casual",t:"Oh my god คุณเต้นเหมือนหุ่นยนต์มวย! มินนี่ขำจนตกเก้าอี้แล้วค่ะ"}]),PC("นั่งดูจนจบ แล้วปรบมือดัง ๆ",2,[{n:"alicia",f:"flustered",l:"casual",t:"…Thank you. ไม่มีใครปรบมือแบบนี้ตอนซ้อมเลยค่ะ"}])]}],
+  [{n:"nar",bg:"market",t:"หน้าร้านดอกไม้ อลิเซียยืนลังเลอยู่นาน"},{n:"alicia",f:"happy",l:"casual",t:"ทุกวันเกิดแม่ซื้อทานตะวันให้ฉันดอกหนึ่ง ปีนี้ฉันอยากซื้อให้แม่บ้าง ช่วยเลือกหน่อยค่ะ"},
+   {choice:[PC("เลือกดอกที่หันหาแดดที่สุด",3,[{n:"alicia",f:"happy",l:"casual",t:"เหมือนที่แม่พูดเลยค่ะ… You remembered."}]),PC("ซื้อทั้งช่อ ให้แม่ครบทุกปีที่ผ่านมา",2,[{n:"alicia",f:"flustered",l:"casual",t:"…I'm gonna cry. ช่อใหญ่ขนาดนี้ แม่ต้องโทรมาแน่ค่ะ"}])]}]],
+ prod_B:[[{n:"nar",bg:"market",t:"ร้านล้างฟิล์มเก่าในเมือง ใบหยกรอรูปม้วนแรกที่ถ่ายทั้งค่าย"},{n:"prod_B",f:"happy",l:"casual",t:"ม้วนนี้มีสามสิบหกรูป …สิบรูปมีคุณ ไม่ได้ตั้งใจ"},
+   {choice:[PC("อีกยี่สิบหกรูปเป็นใครบ้าง",3,[{n:"prod_B",f:"happy",l:"casual",t:"ทุกคน กะทิ มะลิ ฟ้า… ครูแดงหลับอยู่สองรูป"}]),PC("อัดใหญ่ไปติดผนังค่ายเลย",2,[{n:"prod_B",f:"flustered",l:"casual",t:"…ทั้งผนัง ฉันไม่เคยมีรูปตัวเองบนผนังไหนเลย"}])]}],
+  [{n:"nar",bg:"camp",t:"เช้าวันพระ ใบหยกกางกระดาษสีน้ำบนโต๊ะไม้ แล้วยื่นพู่กันอีกด้ามให้คุณ"},{n:"prod_B",f:"happy",l:"casual",t:"วาดด้วยกัน คุณวาดตรงไหนก็ได้ ฉันจะต่อให้เป็นภาพ"},
+   {choice:[PC("ปาดสีฟ้ากลางกระดาษ",3,[{n:"prod_B",f:"happy",l:"casual",t:"สีนี้ฉันจะเอาไปผสมกับทุกสีในภาพ"}]),PC("วาดหน้าทุกคนในค่ายแบบเด็ก ๆ",2,[{n:"prod_B",f:"flustered",l:"casual",t:"…ไม่สวยเลย ฉันชอบ จะเก็บไว้"}])]}]],
+ pailin:[[{n:"nar",bg:"cafe",t:"ไพลินพาคุณไปร้านกาแฟย่านนิมมาน เปิดแท็บเล็ตตารางบัญชีค่ายเวกเตอร์"},{n:"pailin",f:"happy",l:"casual",t:"สาขาเชียงใหม่ต้องการคนตรวจบัญชีที่ไว้ใจได้ คุณเคยทำบัญชีนี่คะ"},
+   {choice:[PC("ตรวจให้ฟรี แลกกับให้เธอเลี้ยงข้าวทุกเดือน",3,[{n:"pailin",f:"happy",l:"casual",t:"ดีลค่ะ ข้าวทุกเดือน ตรวจบัญชีทุกเดือน ฉันได้กำไรนะคะ"}]),PC("สอนพลอยทำบัญชีด้วยเลย สองพี่น้องจะได้ไม่ต้องพึ่งใคร",2,[{n:"pailin",f:"flustered",l:"casual",t:"…พลอยต้องบ่นแน่ แต่ฉันจะจ่ายค่าเรียนให้เองค่ะ"}])]}],
+  [{n:"nar",bg:"camp",t:"ไพลินโทรหาพ่อที่โคราช เปิดลำโพงให้คุณฟังด้วย"},{n:"pailin",f:"happy",l:"casual",t:"พ่อคะ นี่เพื่อนหนู… เพื่อนที่ไม่ได้มาจากข้อมูลค่ะ"},{n:"nar",t:"พ่อเงียบไปครู่หนึ่ง แล้วถามว่าเพื่อนคนนี้วิ่งขึ้นเขาไหวไหม"},
+   {choice:[PC("บอกพ่อว่าไหว ขอบคุณที่สอนไพลินมาดี",3,[{n:"pailin",f:"flustered",l:"casual",t:"…พ่อบอกว่าจะจับเวลาให้คุณด้วยคนหนึ่ง แปลว่าพ่อนับคุณเป็นคนในบ้านแล้วค่ะ"}]),PC("บอกพ่อว่าไพลินยังแรงเยอะเหมือนเดิม",2,[{n:"pailin",f:"happy",l:"casual",t:"พ่อบอกว่า 'แรงเยอะก็ดีแล้ว ลูกพ่อ' …ฉันไม่ได้ยินประโยคนี้มาสิบปีค่ะ"}])]}]]});
+const XFR=["baibua","tabtim","chaba","alicia","prod_B","pailin"];
+const xfOn=(G,id)=>{const f=G.F[id];if(!f||isAway(G,id))return false;if(id==="prod_B"||id==="pailin")return typeof xlOn==="function"&&xlOn(G,id);return !!(G.region&&G.region.joined&&G.region.joined[id]!=null&&f.camp==="player");};
+for(const id of XFR){
+  EVENTS.push({id:"xf60_"+id,look:"casual",bg:"camp",pri:30,when:G=>xfOn(G,id)&&(G.F[id].bond||0)>=60&&(G.F[id].bond||0)<75&&!isLovAny(G,id)&&!platonic(G,id)&&!G.seen["f60_"+id],steps:[{inject:G=>fork60Steps(G,id,"casual")}]});
+  EVENTS.push({id:"xpact_"+id,look:"casual",bg:"camp_night",pri:40,when:G=>xfOn(G,id)&&pactDue(G,id),steps:[{inject:G=>pactSteps(G,id)}]});
+  [4,10].forEach((wk,k)=>EVENTS.push({id:"xpd_"+id+"_"+k,look:"casual",bg:"camp",pri:25,when:G=>xfOn(G,id)&&isPact(G,id)&&!isLovAny(G,id)&&absWeek(G)-G.pact[id]>=wk&&(k===0||!!G.seen["xpd_"+id+"_0"]),steps:[{inject:G=>lvSteps(PACT_DATES[id][k],null,G,id,false)}]}));}
+/* the year-end line for a sworn friend, after her own year-end scene */
+const PACT_END={kati:[{n:"kati",f:"happy",l:"casual",t:"ปีหน้าก็ดับไฟยิมพร้อมกันอีกนะคะ หนูไม่ได้ซ้อมเพราะกลัวแล้ว หนูซ้อมเพราะมีคนรออยู่ข้างเวที"}],
+ mali:[{n:"mali",f:"happy",l:"casual",t:"ร้านขนมครกของมะลิ โต๊ะริมหน้าต่างจองไว้ให้คุณแล้วนะคะ ในฐานะครอบครัว ไม่ต้องจ่ายสักบาท~"}],
+ rin:[{n:"rin",f:"happy",l:"casual",t:"ทุกหน้าในแผนสามปีมีชื่อคุณค่ะ ในช่องเดียวที่ฉันไม่ต้องคำนวณ"}],
+ ploy:[{n:"ploy",f:"happy",l:"casual",t:"ปีหน้าวิ่งตีห้าด้วยกันอีกนะ ช้าแค่ไหนก็ได้ ขอแค่วิ่งข้าง ๆ กัน"}],
+ fah:[{n:"fah",f:"happy",l:"casual",t:"ยายบอกว่าปีหน้าคืนสิ้นปีต้องมาอีก …ไม่ได้ชวนเองนะ! ยายชวน! แต่ฟ้าจะรอหน้าบ้าน"}]};
+Object.assign(PACT_END,{baibua:[{n:"baibua",f:"happy",l:"casual",t:"ปีหน้าก็ทอผ้าต่อกันเน้อเจ้า ผืนของเฮายังบ่ทันเสร็จเลย"}],
+ tabtim:[{n:"tabtim",f:"happy",l:"casual",t:"ปีหน้าส้มตำจานแรกก็ยังเป็นของพี่เด้อ พี่ผู้จัดการ ข้อยจองไว้แล้ว"}],
+ chaba:[{n:"chaba",f:"happy",l:"casual",t:"…ปีหน้า เงื่อนยังแน่นเหมือนเดิม ชบาเช็กแล้ว"}],
+ alicia:[{n:"alicia",f:"happy",l:"casual",t:"Happy New Year ค่ะ ปีหน้าเราก็ไม่มีสคริปต์เหมือนเดิมนะคะ"}],
+ prod_B:[{n:"prod_B",f:"happy",l:"casual",t:"ปีนี้มีรูปคุณสิบสองใบ ปีหน้าฉันจะเริ่มนับใหม่จากหนึ่ง"}],
+ pailin:[{n:"pailin",f:"happy",l:"casual",t:"ปีนี้ฉันจับเวลาไว้หลายอย่างค่ะ ช่วงที่ดีที่สุดมีคุณอยู่ด้วยทุกช่วง"}]});
 
 // ---------- ENDINGS ----------
 // v1.50: from year 2 on, the year closes with a recap instead of the story ending
@@ -9961,7 +10223,9 @@ const PERSONAL_END={
  ploy:[{n:"nar",t:"หลังนัดชิง พลอยรออยู่ที่ลานจอดรถ ผ้าพันมือยังไม่ได้แกะ"},{n:"ploy",f:"happy",l:"casual",t:"ปีนี้พี่ได้เรียนรู้ว่าการชกให้สนุกเป็นยังไง เพราะค่ายคุณ"},{n:"ploy",f:"flustered",l:"casual",t:"ปีหน้าเราจะเจอกันอีก จะในฐานะคู่แข่ง… หรืออะไรอย่างอื่น ก็แล้วแต่คุณ"}],
  fah:[{n:"nar",t:"ฟ้าโผล่มาพร้อมมอเตอร์ไซค์คันเก่า 'ขึ้นมา ยายรอกินข้าวอยู่'"},{n:"fah",f:"flustered",l:"casual",t:"ยายบอกว่าคืนสิ้นปีต้องกินข้าวกับคนสำคัญ ฟ้าเลย… เอ่อ… ยายบังคับ!"},{n:"fah",f:"flustered",l:"casual",t:"…ปีหน้าก็มากินอีกนะ ไม่ได้ขอร้องนะ แค่บอก"}]};
 function personalEnding(G){if(G.harem&&!hmOut(G).length)return [];let id=romFirst(G);if(!id){const c=["kati","mali","rin","ploy","fah"].filter(k=>G.F[k]&&G.F[k].met&&(G.F[k].bond||0)>=40).sort((a,b)=>G.F[b].bond-G.F[a].bond);id=c[0];}
+  if(!romFirst(G)){const sw=["kati","mali","rin","ploy","fah",...XFR].filter(k=>isPact(G,k)&&!isLovAny(G,k)&&G.F[k]&&G.F[k].met&&PACT_END[k]).sort((a,b)=>G.F[b].bond-G.F[a].bond);if(sw.length)id=sw[0];} /* v1.91.475: no lover → the truest friend closes the year (champions, Baiyok and Pailin too — Man, 15 Dec) */
   const base=id&&PERSONAL_END[id]?PERSONAL_END[id]:[];if(romOf(G,id)&&LOVER_END[id])return [...base,...LOVER_END[id]];
+  if(isPact(G,id)&&PACT_END[id])return [...base,...PACT_END[id]];
   const pr=G.promise?Object.keys(G.promise).find(k=>PROMISE_END[k]):null;return [...base,...(pr&&pr!==id?[]:pr?PROMISE_END[pr]:[])];}
 
 // v1.41: they remember what you said — callbacks to earlier choices
@@ -11082,6 +11346,14 @@ function annSteps(G){const m=annDue(G),id=monoOf(G);if(m==null)return [];const A
 function loveTitle(G,f){if(!G||!f||!f.id)return null;const fl=G.flags||{};
   if(!G.harem&&fl.mono1y&&fl.mono1y[f.id]!=null&&G.mono&&G.mono.id===f.id&&partners(G).length===1)return {k:"mono",t:LOVE_TITLE.mono_t,d:LOVE_TITLE.mono_d};
   if(G.harem&&fl.harem1y&&inHm(G,f.id))return {k:"harem",t:LOVE_TITLE.harem_t,d:LOVE_TITLE.harem_d};return null;}
+/* v1.91.483 (Man: "a bonus that is not the same as the romance one"): romance sharpens her aim (accuracy); friendship keeps her going.
+   A sworn friend in the ring: between-round recovery +3 and +25% EXP from a loss ("we learn from it together").
+   Three or more sworn friends at camp ("ครอบครัวศิริชัย"): every camp fighter loses 15% less morale after a defeat. */
+const pactCamp=G=>Object.keys(G.pact||{}).filter(k=>G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k)&&!isLovAny(G,k)).length;
+function friendPerk(f){const z={brk:0,lossXp:0,moraleLoss:0};if(typeof G==="undefined"||!G||!G.F||!f||f.camp!=="player")return z;
+  if(isPact(G,f.id)&&!isLovAny(G,f.id)){z.brk=3;z.lossXp=.25;}if(pactCamp(G)>=3)z.moraleLoss=.15;return z;}
+function friendTitle(G,f){if(!G||!f||!isPact(G,f.id)||isLovAny(G,f.id))return null;const fam=pactCamp(G)>=3;
+  return {k:"pact",t:fam?"คู่หูมุมเวที · ครอบครัวศิริชัย":"คู่หูมุมเวที",d:"เมื่อเธอขึ้นชก ฟื้นแรงระหว่างยก +3 · แพ้แล้วได้ EXP เพิ่ม 25%"+(fam?" · เพื่อนแท้ในค่ายครบ 3 คน ทุกคนในค่ายกำลังใจตกจากการแพ้น้อยลง 15%":" · เพื่อนแท้ในค่ายครบ 3 คน ได้ฉายาครอบครัวศิริชัย")};}
 function lovePerk(f){const z={prep:0,brk:0};if(typeof G==="undefined"||!G||!G.F||!f||f.camp!=="player")return z;const T=loveTitle(G,f);if(!T)return z;
   if(T.k==="mono"){z.prep=.03;z.brk=5;return z;}
   const o=hmList(G).filter(k=>k!==f.id&&G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k)).length;z.prep=.0075+.0025*o;z.brk=1+.5*o;return z;} /* v1.91.32 (Man): the team perk stays below one love even with all five (1.75% / +3 vs 3% / +5) */
@@ -11134,11 +11406,11 @@ const loveLine=(L,G,id)=>{const v=L[id];return typeof v==="function"?v(G):v||"�
 const isChampLove=(G,id)=>!LOVE_IDS.includes(id)&&!!(G.region&&G.region.joined&&G.region.joined[id]!=null);
 const isLovAny=(G,id)=>isLov(G,id)||(typeof REGION!=="undefined"&&REGION.isLovC&&REGION.isLovC(G,id))||!!(G.xlov&&G.xlov[id]!=null);
 const twoFor=(G,id)=>partners(G).some(k=>k!==id)||(G.region&&G.region.lov?Object.keys(G.region.lov).some(k=>k!==id):false)||(G.xlov?Object.keys(G.xlov).some(k=>k!==id&&G.F[k]):false);
-function takeAny(G,id){if(G.friendz)delete G.friendz[id];if(typeof xlIs==="function"&&xlIs(id)){xlTake(G,id);}else if(isChampLove(G,id)){REGION.takeC(G,id);}else takeLover(G,id);}
+function takeAny(G,id){if(G.friendz)delete G.friendz[id];setFriend(G,id,false);if(typeof xlIs==="function"&&xlIs(id)){xlTake(G,id);}else if(isChampLove(G,id)){REGION.takeC(G,id);}else takeLover(G,id);}
 const yesLine=(G,id)=>typeof xlIs==="function"&&xlIs(id)?XL_YES[id]:isChampLove(G,id)?(RG_JOIN[id]&&RG_JOIN[id].yes(G))||"…":LOVE_YES[id];
 /* who is due to reach out (third "no" + 6 weeks, still close, still here) */
 function doorWho(G){const ids=[...LOVE_IDS,...Object.keys((G.region&&G.region.joined)||{})];
-  return ids.find(id=>{const f=G.F[id];return f&&f.camp==="player"&&G.loveOff&&G.loveOff[id]!=null&&!loveOffLeft(G,id)&&!(G.doorDone&&G.doorDone[id])&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=60;})||null;}
+  return ids.find(id=>{const f=G.F[id];return f&&!platonic(G,id)&&f.camp==="player"&&G.loveOff&&G.loveOff[id]!=null&&!loveOffLeft(G,id)&&!(G.doorDone&&G.doorDone[id])&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=60;})||null;}
 function doorSteps(G){const id=doorWho(G);if(!id)return [];const f=G.F[id],two=twoFor(G,id);
   return [{n:"nar",t:`📱 ข้อความจาก${f.name}`},{n:id,f:"flustered",l:"casual",t:loveLine(LOVE_DOOR,G,id)},...(two?[{n:"nar",t:"⚠ คุณมีคนรักอยู่แล้ว ถ้าตอบรับจะกลายเป็นคบซ้อน"}]:[]),
     {n:"nar",t:"จะตอบว่าอะไร?",choice:[{t:two?"\"ฉันก็รู้สึกแบบเดียวกัน\" (คบซ้อน)":"\"ฉันก็รู้สึกแบบเดียวกัน\"",fx:G2=>takeAny(G2,id),then:[{n:id,f:"happy",l:"casual",t:yesLine(G,id)}]},
@@ -11656,6 +11928,7 @@ const OUTFITS={
  heart:{name:"ชุดหัวใจสีชมพู",h:.95,s:.55,lm:1.35,sw:"#f59cc4",hint:"ความสนิทกับคนนี้ถึง ♥ Lv.11",need:(G,f)=>!!f&&(f.bond||0)>=100},
  champ:{name:"ชุดแชมป์ทองคำ",h:.14,s:.95,lm:1.3,sw:"#ffd34a",hint:"คว้าแชมป์จังหวัด",need:G=>Object.values(G.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player")||(G.titles||[]).some(t=>Object.values(t.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player"))},
  xmas:{name:"ชุดซานต้าคริสต์มาส",sheet:1,dye:{h:.995,s:.82,lm:.95,dots:1},sw:"#d8273a",hint:"ได้ระดับ 'เพลงจากเด็ก ๆ' ในงานคริสต์มาสโรงเรียนบ้านดอยหอม",need:(G,f)=>!!(G&&G.ev&&G.ev.xmas&&(G.ev.xmas.dress||(f&&(G.ev.xmas.dp||{})[f.id])))}, /* v1.91.326: or three Christmas walks with her */
+ xfun:{name:"ชุดตลกคริสต์มาส",sheet:1,dye:{h:.33,s:.6,lm:1.0},sw:"#3f9a4c",hint:"ของขวัญในฉากจบคืนคริสต์มาส (เติมหลอดความสุขคริสต์มาสให้เต็ม)",need:G=>typeof xfunHave==="function"&&xfunHave(G)}, /* v1.91.483 (Man): Codex's comedy costumes — tree, snowman, reindeer, gift box, gingerbread */
  loy:{name:"ชุดไทยคืนลอยกระทง",sheet:1,dye:{h:.37,s:.62,lm:1.0},sw:"#2f8f4a",hint:"ชนะในศึกริมน้ำคืนลอยกระทง แล้วรับชุดจากจดหมายป้าแต๋ว",need:(G,f)=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.dress&&(f?G.ev.loy.dress[f.id]:Object.keys(G.ev.loy.dress).length)) /* v1.91.223: the week-end unlock check asks with no fighter — f.id on null threw every week after Loy Krathong (js_error "f.id", 7+ players) */}}; /* v1.89.27: the real Thai-dress pixel sheet, one girl at a time */
 const RB_H=[.93,.06,.14,.33,.55,.75]; /* rainbow bands, top to shoes: pink, orange, yellow, green, sky, violet */
 const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>h>.53&&h<.74&&s>.25&&l>.1,rin:(h,l,s)=>h>.2&&h<.45&&s>.25&&l>.08,
@@ -11686,9 +11959,10 @@ const xmasWear=f=>!!f&&LOY_SP.includes(f.id)&&f.canon&&(xmasLookNow()||(f.outfit
 /* v1.91.326 (Man drew Pailin's and Baiyok's Christmas sprites + specials): they wear them in the event bouts, or whenever their profile look is set to
    Christmas once the outfit is unlocked (they have no Outfit tab — the profile's “คริสต์มาส” button is the switch) */
 const xmasKey2=f=>!f?null:f.id==="pailin"?"pailin":(f.sprite==="baiyok"||f.sprite==="baiyok_white")?"baiyok":null;
-const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;const o=f.outfit==="xmas"||f.outfit==="base"?f.outfit:typeof xlOutOf==="function"?xlOutOf(f.id):"base";return o==="xmas"&&typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")?k:null;}catch(e){return null;}};
+const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;const o=["xmas","base","xfun"].includes(f.outfit)?f.outfit:typeof xlOutOf==="function"?xlOutOf(f.id):"base";return o==="xmas"&&typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")?k:null;}catch(e){return null;}};
+const xfunWear2=f=>{const k=xmasKey2(f);if(!k||xmasLookNow())return null;try{const o=["xmas","base","xfun"].includes(f.outfit)?f.outfit:typeof xlOutOf==="function"?xlOutOf(k==="pailin"?"pailin":"prod_B"):"base";return o==="xfun"&&typeof xfunHave==="function"&&xfunHave(G)?k:null;}catch(e){return null;}};
 /* v1.91.388 (Man, player report): their pixel outfit is its own pick in the "ชุด" tab (G.xlOut), no longer tied to the profile picture */
-const loyImg=(id,name,f)=>xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
+const loyImg=(id,name,f)=>f&&f.outfit==="xfun"&&f.camp==="player"&&LOY_SP.includes(id)&&!xmasLookNow()&&!loyLookNow()?name.replace(id+"_",id+"_xfun_"):xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
 /* v1.91.206 (Man: draw the men side-on, legs apart when they run) — a code-drawn man in profile, 24x32 pixels per frame, built from
    simple shapes and outlined automatically, laid out as a 512x768 sheet like the girls (row 2 = a 4-frame run, row 5 = arms up). */
 const MAN_SHEETS={};
@@ -11730,8 +12004,9 @@ function manSheet(id,o){if(MAN_SHEETS[id])return MAN_SHEETS[id];
   for(let r=0;r<6;r++)for(let c=0;c<4;c++){const fr=manFrame(o,r===2?"run":r===5?"win":"idle",c);x.drawImage(fr,c*CELL+left,r*CELL+top+(r!==2&&c%2?1:0),w,h);}
   return MAN_SHEETS[id]=cv;}
 function sheetFor(f){
-  {const k2=xmasWear2(f);if(k2)return img(k2+"_xmas_sheet.webp");}
+  {const k2=xmasWear2(f);if(k2)return img(k2+"_xmas_sheet.webp");const k3=xfunWear2(f);if(k3)return img(k3+"_xfun_sheet.webp");}
   if(xmasWear(f))return img(f.id+"_xmas_sheet.webp");
+  if(f.canon&&f.outfit==="xfun"&&f.camp==="player"&&LOY_SP.includes(f.id)&&!loyLookNow())return img(f.id+"_xfun_sheet.webp");
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
@@ -12529,7 +12804,7 @@ const npcSpCache={};
 function npcSp(f){if(!f||f.canon||f.spl||f.nl||f.rg||f.sprite||f.camp==="player"||f.camp==="quest"||!f.a)return null;
   if(npcSpCache[f.id])return npcSpCache[f.id];const W=["punch","kick","knee","elbow"],w=W.reduce((b,k)=>(f.a[k]||0)>(f.a[b]||0)?k:b,"punch"),L=NPC_SPN[w],h=hashStr(f.id);
   return npcSpCache[f.id]=[{w,def:L[h%L.length],npc:1,lite:1,p:.25,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w===w&&e.crit}];}
-const spExtra=f=>{const L=spExtra0(f),k=xmasWear2(f);return L&&k?L.map(m=>({...m,img:k+"_xmas_special"})):L;};
+const spExtra=f=>{const L=spExtra0(f),k=xmasWear2(f),k3=!k&&xfunWear2(f);return L&&k?L.map(m=>({...m,img:k+"_xmas_special"})):L&&k3?L.map(m=>({...m,img:k3+"_xfun_special"})):L;};
 const spExtra0=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||SP_NAMED[f.id]||(f.sprite&&SP_NAMED[f.sprite])||npcSp(f)||null):null;
 /* v1.89.24: arena art with the ring in the middle distance — zoom in so the fighters' feet (80% down the stage) land on the canvas (fy = that spot in the art) */
 const BG_FIT={"bg_loy_ring.webp":{z:1.6,fy:.655}};
@@ -13872,7 +14147,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.488";
+const VERSION="1.91.489";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -13907,7 +14182,7 @@ const FMOOD=m=>m==="surprised"?"flustered":m==="pout"?"sad":["happy","sad","angr
 /* v1.91.412 (Man): in Quick Mode the coach is Chomphu, a friend who pulls you in as manager (Kru Daeng's daughter, never said outright). Story Mode keeps Kru Daeng. */
 const QCOACH_NAME="ชมพู่",qCoachOn=()=>typeof casualOn==="function"&&typeof G!=="undefined"&&casualOn(G),coachNm=()=>qCoachOn()?QCOACH_NAME:"ครูแดง";
 const qCoachArt=mood=>"qcoach"+(["happy","flustered","playful"].includes(mood)?"_happy":["angry","sad","pout","serious"].includes(mood)?"_angry":mood==="surprised"?"_surprised":"");
-const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof xmasOn==="function"&&xmasOn())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
+const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof xmasOn==="function"&&xmasOn())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;}if(look==="xfun"&&typeof xfunArt==="function"){const k=xfunArt(id);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
   if(id==="coach")return `${ASSET}coach.png`;
   // v1.81: Loy Krathong Thai dress — happy + flustered art only; gold-tier players can dress the girls in it off-stage
   /* v1.91.97 (Man): the Thai dress is for the Loy Krathong event only — no more swapping casual for it in other scenes */
@@ -13930,7 +14205,7 @@ const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoac
 const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
-const faceSrc=(id,mood,look)=>id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof xmasOn==="function"&&xmasOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
+const faceSrc=(id,mood,look)=>look==="xfun"&&typeof xfunArt==="function"&&xfunArt(id)?`${ASSET}${xfunArt(id)}_face.webp`:id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof xmasOn==="function"&&xmasOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
 const BGIMG={boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
@@ -15236,7 +15511,7 @@ function recruitHTML(recs){if(!recs.length)return "";
    <p class="meta">ค่าจ้างเป็นรายจ่ายทุกสัปดาห์ ดูเงินสดให้ไหวก่อนเซ็น</p></section>`;}
 // ---------- fighter popup (tabs) ----------
 /* v1.91.55: the profile remembers the outfit picked for each girl, and the small face in the header follows it (profile only) */
-function pLooks(f){return [["fight","ชุดชก"],...(CHAMP_IDS.includes(f.id)||f.id==="pailin"||f.id==="prod_B"&&!(typeof byFree==="function"&&byFree(G))?[]:[["train","ชุดซ้อม"]]),["casual","ลำลอง"],...(typeof loyThaiLook==="function"&&loyThaiLook(G)&&THAI_IDS.includes(f.id)?[["thai","ชุดไทย"]]:[]),...(typeof xmasDressed==="function"&&xmasDressed(f.id)?[["xmas","คริสต์มาส"]]:[])];}
+function pLooks(f){return [["fight","ชุดชก"],...(CHAMP_IDS.includes(f.id)||f.id==="pailin"||f.id==="prod_B"&&!(typeof byFree==="function"&&byFree(G))?[]:[["train","ชุดซ้อม"]]),["casual","ลำลอง"],...(typeof loyThaiLook==="function"&&loyThaiLook(G)&&THAI_IDS.includes(f.id)?[["thai","ชุดไทย"]]:[]),...(typeof xmasDressed==="function"&&xmasDressed(f.id)?[["xmas","คริสต์มาส"]]:[]),...(typeof xfunOk==="function"&&xfunOk(G,f.id)?[["xfun","ชุดตลก"]]:[])];}
 function pLookOf(f){const def=f.camp==="player"?"train":"fight";if((f.camp!=="player"&&!f.canon)||!(f.canon||CHAMP_IDS.includes(f.id)||f.id==="prod_B"||f.id==="pailin"))return def; /* v1.91.302 (Man): Baiyok and Pailin keep the outfit picked in their profile (the Christmas one too) */const v=(G.pLook||{})[f.id];return v&&pLooks(f).some(x=>x[0]===v)?v:def;}
 /* v1.91.96 (Man): the character-tab card follows the outfit picked in her profile (the Loy Krathong dress no longer locks it) */
 function pCardSrc(f){const v=(G.pLook||{})[f.id];if(!v||!pLooks(f).some(x=>x[0]===v))return stand(f.id,"casual");if(v==="train")return f.id==="prod_B"?standArt("npc_baiyok_train"):`${ASSET}${f.id}_train.webp`;const h=THAI_HOLD;THAI_HOLD=true;try{return stand(f.id,v,"happy");}finally{THAI_HOLD=h;}}
@@ -15245,22 +15520,22 @@ function pFace(f){if(UI.look==="fight"||!(f.canon||CHAMP_IDS.includes(f.id))||!p
 /* v1.91.357 (Man: "make the outfit UI better"): a big preview that stays on top and cycles her moves, then a grid of real
    pixel thumbnails in three groups; tap a thumbnail to wear it at once (outfits change looks only); locked ones are dark
    silhouettes that tell how to unlock; festival outfits get "everyone wear this". The header face follows the worn outfit. */
-const LOOK_GROUPS=[["ชุดประจำตัว",["base"]],["ชุดเทศกาล",["sk","kt","ny","loy","xmas"]],["ชุดรางวัล",["drum","live","tiger","heart","champ"]]];
-const LOOK_FEST=["sk","kt","ny","loy","xmas"];
+const LOOK_GROUPS=[["ชุดประจำตัว",["base"]],["ชุดเทศกาล",["sk","kt","ny","loy","xmas","xfun"]],["ชุดรางวัล",["drum","live","tiger","heart","champ"]]];
+const LOOK_FEST=["sk","kt","ny","loy","xmas","xfun"];
 const LOCK_PX=pxIcon(["..kkkk..",".kwwwwk.",".kw..wk.",".kw..wk.","kkkkkkkk","kggggggk","kgg..ggk","kggg.ggk","kggggggk","kkkkkkkk"],{k:"#1b1530",w:"#cfc6e6",g:"#e8b53a"});
 const CHECK_PX=pxIcon(["......kk",".....kgk","k...kgk.","kk.kgk..","kgkgk...",".kgk....","..k....."],{k:"#1b1530",g:"#ffd34a"});
-function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));} /* v1.91.455 (Man): champions join after Loy Krathong and Christmas are over — no festival-only outfits for them until a new event */
-function lookFace(f){const o=f.outfit||"base",lk=o==="xmas"&&typeof xmasArt==="function"&&xmasArt(f.id,"happy")?"xmas":o==="loy"&&THAI_IDS.includes(f.id)?"thai":"fight";
+function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas"&&k!=="xfun")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));} /* v1.91.455 (Man): champions join after Loy Krathong and Christmas are over — no festival-only outfits for them until a new event */
+function lookFace(f){const o=f.outfit||"base",lk=o==="xmas"&&typeof xmasArt==="function"&&xmasArt(f.id,"happy")?"xmas":o==="xfun"&&typeof xfunArt==="function"&&xfunArt(f.id)?"xfun":o==="loy"&&THAI_IDS.includes(f.id)?"thai":"fight";
   return faceImg(f).replace(faceSrc(f.id,"happy"),faceSrc(f.id,"happy",lk));}
 /* v1.91.388 (Man): Baiyok and Pailin get their own "ชุด" tab — the pixel outfit (camp, training, ring) is picked here, the profile picture under the portrait; the two do not follow each other */
 const XL_LOOK=["prod_B","pailin"];
 function xlOutOf(id){if(!G)return "base";if(!G.xlOut){G.xlOut={};for(const k of XL_LOOK)if(G.pLook&&G.pLook[k]==="xmas")G.xlOut[k]="xmas";} /* old saves: keep what they wear now */return G.xlOut[id]||"base";}
-function xlLookTabHTML(f){const cur=xlOutOf(f.id),L=[["base","ชุดประจำตัว",true,""],["xmas","ชุดซานต้าคริสต์มาส",typeof xmasDressed==="function"&&xmasDressed(f.id),"ปลดในอีเวนต์คริสต์มาส"]],O=L.find(x=>x[0]===cur)||L[0];
+function xlLookTabHTML(f){const cur=xlOutOf(f.id),L=[["base","ชุดประจำตัว",true,""],["xmas","ชุดซานต้าคริสต์มาส",typeof xmasDressed==="function"&&xmasDressed(f.id),"ปลดในอีเวนต์คริสต์มาส"],["xfun","ชุดตลกคริสต์มาส",typeof xfunOk==="function"&&xfunOk(G,f.id),"ของขวัญในฉากจบคืนคริสต์มาส"]],O=L.find(x=>x[0]===cur)||L[0];
   const tile=([k,n,o,h])=>{const on=cur===k;return `<button class="otile${on?" on":""}${o?"":" lock"}" data-act="${o?"xloutfit":"olock2"}" data-id="${f.id}" data-v="${k}" aria-pressed="${on}" aria-label="${o?esc(n):"ยังไม่ปลดล็อก"}" ${o?"":`title="${esc(h)}"`}>
       <canvas width="96" height="96" data-sprite="${f.id}" data-outfit="${k}" data-mode="guard"${o?"":` data-sil="1"`}></canvas>${on?`<i class="ochk">${CHECK_PX}</i>`:""}${o?"":`<i class="olk">${LOCK_PX}</i>`}<span>${esc(n.replace(/^ชุด/,""))}</span></button>`;};
   return `<div class="olook2"><div class="olprev"><canvas width="200" height="190" data-sprite="${f.id}" data-floor="1" data-mode="cycle" aria-label="${esc(f.name)}"></canvas>
       <div class="olname"><b>${esc(O[1])}</b><small>ใส่อยู่</small></div></div>
-    <div class="ogrid">${L.map(tile).join("")}</div>${L.some(x=>!x[2])?`<p class="meta center">${LOCK_PX} ชุดซานต้า: ${esc(L[1][3])}</p>`:""}
+    <div class="ogrid">${L.map(tile).join("")}</div>${L.some(x=>!x[2])?`<p class="meta center">${LOCK_PX} ${L.filter(x=>!x[2]).map(x=>esc(x[1].replace(/^ชุด/,"")+": "+x[3])).join(" · ")}</p>`:""}
     <p class="meta center">แตะรูปเพื่อใส่ · ชุดเปลี่ยนแค่ตัวพิกเซล · รูปในฉากเลือกแยกได้ที่ปุ่มใต้รูปในโปรไฟล์</p></div>`;}
 function lookTabHTML(f){const cur=f.outfit||"base",have=lookOutfits(f),ok=k=>k==="base"||outfitOk(G,f,k),O=OUTFITS[cur]||OUTFITS.base;
   /* outfits unlocked since she last opened this tab get a NEW badge (first visit on an old save: nothing is "new") */
@@ -15426,13 +15701,13 @@ function relHTML(f){const P=PROFILES[f.id],b=f.bond;
    <div class="pf-two"><div class="pf-sec"><h4>บ้านเกิด</h4><p>${esc(P.home)}</p></div><div class="pf-sec"><h4>งานอดิเรก</h4><p>${L(b>=UNLOCK.hobby||f.know.hobby,UNLOCK.hobby,P.hobby)}</p></div></div>
    <details class="pf-sec"><summary>เรื่องราว & ความลับ</summary><h4>เรื่องราว</h4><p>${L(b>=UNLOCK.story,UNLOCK.story,P.story)}</p><h4>ความลับ</h4><p>${L(b>=UNLOCK.secret,UNLOCK.secret,P.secret)}</p></details>`;}
 /* v1.89.11: the relationship ladder — the same label as under the hearts, the current step lit */
-function relLadderHTML(f){const H=heartLv(f).lv,cur=relLabel(G,f,H),k=relKind(G,f),away=isAway(G,f.id),T=k==="lover"?LOVER_TIERS:HEART_TIERS,tierNow=heartTier(H,k==="lover"||k==="promise"||k==="ex"?f.id:undefined);
+function relLadderHTML(f){const H=heartLv(f).lv,cur=relLabel(G,f,H),k=relKind(G,f),away=isAway(G,f.id),pl=!k&&platonic(G,f.id),T=k==="lover"?LOVER_TIERS:pl?FRIEND_TIERS:HEART_TIERS,tierNow=heartTier(H,k==="lover"||k==="promise"||k==="ex"||pl?f.id:undefined);
   const lit=T.reduce((a,[lv],i)=>H>=lv?i:a,0),key=k==="friend"?"เพื่อนสนิท":tierFor(tierNow,f);
   return `<div class="reltier rlad${typeof isMonoT==="function"&&isMonoT(G,f)?" rmono":""}"><b class="${relIsStatus(G,f)?"hstat":""}">${esc(cur)}</b><small>${esc(away?"กลับมาแล้วป้ายจะเปลี่ยนกลับเอง":REL_DESC[key]||"")}</small>
    <ol class="rsteps">${T.map(([lv,n],i)=>`<li class="${i===lit&&k!=="friend"&&k!=="ex"?"on":H>=lv?"done":""}"><i>Lv.${lv}</i>${esc(tierFor(n,f))}</li>`).join("")}</ol>
-   ${(()=>{const T=typeof loveTitle==="function"?loveTitle(G,f):null;return T?`<div class="ltitle${T.k==="mono"?" lmono":""}"><b>${T.k==="mono"?"💍":"✦"} ${esc(T.t)}</b><small>${esc(T.d)}</small></div>`:"";})()}
+   ${(()=>{const T=(typeof loveTitle==="function"?loveTitle(G,f):null)||(typeof friendTitle==="function"?friendTitle(G,f):null);return T?`<div class="ltitle${T.k==="mono"?" lmono":""}"><b>${T.k==="mono"?"💍":T.k==="pact"?"🤝":"✦"} ${esc(T.t)}</b><small>${esc(T.d)}</small></div>`:"";})()}
    <p class="meta rcap">บทนี้หัวใจสูงสุด Lv.${heartCapLv(G)}${HEART_NEXT[heartCapLv(G)]?` · ${HEART_NEXT[heartCapLv(G)]}`:""}</p>
-   <div class="rbranch"><small>${typeof xlIs==="function"&&xlIs(f.id)?"ตอนสารภาพรัก (สนิท 75)":"ตอนสารภาพรัก (สนิท 75 + เชื่อใจ 40)"}</small><div>${REL_BRANCH.map(([kk,n])=>`<span class="${kk===k?"on":""}">${esc(n)}</span>`).join("")}</div></div></div>`;}
+   <div class="rbranch"><small>${typeof xlIs==="function"&&xlIs(f.id)?"ตอนสารภาพรัก (สนิท 75)":"ทางแยก (สนิท 75 + เชื่อใจ 40)"}</small><div>${REL_BRANCH.filter(([kk])=>kk!=="pact"||LOVE_IDS.includes(f.id)).map(([kk,n])=>`<span class="${kk===(k||(isPact(G,f.id)?"pact":null))?"on":""}">${esc(n)}</span>`).join("")}</div></div></div>`;}
 function giftHTML(id){const f=G.F[id];
   const E=giftsFor(id).map(k=>[k,{...GIFTS[k],bond:giftBond(id,k)}]).sort((x,y)=>(x[1].bond||0)-(y[1].bond||0)||(x[1].only?1:0)-(y[1].only?1:0));
   {const lk=E.filter(([k,g])=>(g.bond||0)>(f.bond||0));const nx=lk[0];const hid=lk.length-(nx?1:0);E.splice(0,E.length,...E.filter(([k,g])=>(g.bond||0)<=(f.bond||0)),...(nx?[nx]:[]));E.hidden=hid;}
@@ -15904,7 +16179,7 @@ function sceneNext(){const S=UI.scene;if(!S)return;
     if(st.ask==="name"){if(!(S.cur&&S.cur.ask))UI.vnameVal=null;S.cur={choice:[],ask:"name",n:"kati",f:"flustered"};render();return;} /* v1.91.358: type the manager's name inside the prologue */
     const rawN=val(st.n),npcF=G&&G.F[rawN]&&G.F[rawN].prodigy?G.F[rawN]:null,n=npcF?"npc":rawN,speakerWho=val(st.who)||(npcF&&npcF.name)||st.who;S.lookOf=S.lookOf||{};
     // v1.8: each character keeps one outfit for the whole scene
-    const look=castId(n)?(S.lookOf[n]=S.lookOf[n]||(st.l==="train"?"fight":st.l)||S.look):(st.l||S.look);
+    const look=castId(n)?(S.lookOf[n]=(st.relook&&st.l)||S.lookOf[n]||(st.l==="train"?"fight":st.l)||S.look):(st.l||S.look); /* v1.91.483: relook — she changes clothes mid-scene (the Christmas costume reveal) */
     if(n==="me"&&st.mf){S.mgr=true;S.mf=st.mf;}
     S.cur={n,f:ybGrin(n,val(st.f)||"happy",val(st.t),st.l||S.look),t:nameCall(n,val(st.t)),look,who:speakerWho,mf:st.mf||null,cg:st.cg||null,tel:n==="coach"&&!S.coachOK&&!!(G&&((G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)||(G.region&&G.region.trip&&G.region.trip.noCoach&&G.region.trip.abs===gameWeek(G))))}; /* v1.91.87: left at camp on a trip → he phones in */
     if(st.show)S.cast=st.show.map(x=>({id:x.id,f:x.f||"happy",look:S.lookOf[x.id]||x.l||look,back:!!x.back}));
@@ -15927,7 +16202,7 @@ const STAND_LOW=["npc:thief"],STAND_SOLO=["lada"];
    k = height × so the face (eye→chin) matches the main five's median; dy = shift (× height) so the eyes sit on their eye line.
    Every outfit and expression of a character shares the character's k (all files are full-body head-to-feet on the same canvas height),
    except expressions the art draws bigger or smaller: those (>8% off the character's main file, measured with the anime face-landmark model on brows, eye centres, nose and cheeks — not the chin, which moves with the mouth) get their own k and dy. File height is the ceiling: never stretched more than 2× on any screen (see style.css). */
-const STAND_SCALE={"kati_casual":[1.0,-0.0055,1536],"kati_casual_flustered":[1.0,-0.0055,1536],"kati_casual_pout":[1.0,-0.0055,1536],"kati_casual_sad":[1.0,-0.0055,1536],"kati_fight_angry":[1.0,-0.0055,1536],"kati_fight_flustered":[1.0,-0.0055,1536],"kati_fight_happy":[1.0,-0.0055,1448],"kati_fight_pout":[1.0,-0.0055,2048],"kati_fight_sad":[1.0,-0.0055,1448],"kati_fight_shy":[1.0,-0.0055,1536],"kati_thai":[1.0,-0.0055,1535],"kati_thai_fl":[1.0,-0.0055,1536],"kati_thai_pout":[1.0,-0.0055,1536],"kati_thai_sad":[1.0,-0.0055,1536],"kati_train":[1.0,-0.0055,1448],"kati_xmas":[1.0,-0.0055,1536],"kati_xmas_fl":[1.0,-0.0055,1536],"kati_xmas_pout":[1.0,-0.0055,1536],"mali_casual":[0.94,-0.024,1448],"mali_casual_flustered":[0.94,-0.024,1448],"mali_casual_pout":[0.94,-0.024,1448],"mali_casual_sad":[0.94,-0.024,1448],"mali_fight_angry":[0.94,-0.024,1536],"mali_fight_flustered":[0.94,-0.024,1536],"mali_fight_happy":[0.94,-0.024,1448],"mali_fight_pout":[0.94,-0.024,2048],"mali_fight_sad":[0.94,-0.024,1448],"mali_fight_shy":[0.94,-0.024,1448],"mali_thai":[0.94,-0.024,1536],"mali_thai_fl":[0.94,-0.024,1536],"mali_thai_pout":[0.94,-0.024,1536],"mali_thai_sad":[0.94,-0.024,1536],"mali_train":[0.94,-0.024,1448],"mali_xmas":[0.94,-0.024,1448],"mali_xmas_fl":[0.94,-0.024,1448],"mali_xmas_pout":[0.94,-0.024,1448],"rin_casual":[1.119,0.0345,1448],"rin_casual_flustered":[1.119,0.0345,1402],"rin_casual_pout":[1.119,0.0345,1536],"rin_casual_sad":[1.119,0.0345,1448],"rin_fight_angry":[1.119,0.0345,1536],"rin_fight_flustered":[1.119,0.0345,1536],"rin_fight_happy":[1.119,0.0345,1448],"rin_fight_pout":[1.119,0.0345,2048],"rin_fight_sad":[1.119,0.0345,1448],"rin_fight_shy":[1.119,0.0345,1448],"rin_thai":[1.119,0.0345,1535],"rin_thai_fl":[1.119,0.0345,1536],"rin_thai_pout":[1.119,0.0345,1536],"rin_thai_sad":[1.119,0.0345,1536],"rin_train":[1.119,0.0345,1920],"rin_xmas":[1.119,0.0345,1448],"rin_xmas_fl":[1.119,0.0345,1448],"rin_xmas_pout":[1.119,0.0345,1920],"ploy_casual":[1.056,0.0435,1448],"ploy_casual_flustered":[0.949,-0.0027,1402],"ploy_casual_pout":[1.056,0.0435,1536],"ploy_casual_sad":[1.056,0.0435,1448],"ploy_fight_angry":[1.056,0.0435,1536],"ploy_fight_flustered":[1.056,0.0435,1536],"ploy_fight_happy":[1.056,0.0435,1448],"ploy_fight_pout":[1.056,0.0435,2048],"ploy_fight_sad":[1.056,0.0435,1448],"ploy_fight_shy":[0.964,0.009,1448],"ploy_thai":[1.056,0.0435,1536],"ploy_thai_fl":[1.056,0.0435,1536],"ploy_thai_pout":[1.056,0.0435,1536],"ploy_thai_sad":[1.056,0.0435,1536],"ploy_train":[1.056,0.0435,1442],"ploy_xmas":[1.056,0.0435,1446],"ploy_xmas_fl":[1.056,0.0435,1448],"ploy_xmas_pout":[1.056,0.0435,1920],"fah_casual":[0.979,0.0085,1448],"fah_casual_flustered":[0.979,0.0085,1448],"fah_casual_pout":[0.753,-0.1922,1536],"fah_fight_angry":[0.979,0.0085,1536],"fah_fight_flustered":[0.979,0.0085,1536],"fah_fight_happy":[0.979,0.0085,1448],"fah_fight_pout":[0.979,0.0085,2048],"fah_fight_sad":[0.979,0.0085,1448],"fah_fight_shy":[0.979,0.0085,1448],"fah_thai":[0.979,0.0085,1536],"fah_thai_fl":[0.979,0.0085,1536],"fah_thai_pout":[0.979,0.0085,1536],"fah_thai_sad":[0.979,0.0085,1536],"fah_train":[0.979,0.0089,1920],"fah_xmas":[0.979,0.0026,1491],"fah_xmas_fl":[0.979,-0.0042,1491],"fah_xmas_pout":[0.979,-0.0225,1920],"pailin_casual":[1.044,-0.0076,1448],"pailin_casual_flustered":[1.044,-0.0076,1448],"pailin_casual_pout":[1.044,-0.0076,1448],"pailin_casual_sad":[1.044,-0.0076,1448],"pailin_fight_angry":[1.044,-0.0076,1448],"pailin_fight_flustered":[1.044,-0.0076,1448],"pailin_fight_happy":[1.044,-0.0076,1448],"pailin_fight_sad":[1.044,-0.0076,1448],"pailin_fight_surprised":[1.044,-0.0076,1448],"pailin_xmas":[1.238,0.0557,1920],"pailin_xmas_fl":[1.197,0.0366,1536],"pailin_xmas_pout":[1.044,-0.0076,1536],"npc_baiyok_black":[0.917,-0.0624,960],"npc_baiyok_black_angry":[0.917,-0.0598,1536],"npc_baiyok_black_flustered":[0.917,-0.0603,1536],"npc_baiyok_black_happy":[0.917,-0.0629,1536],"npc_baiyok_black_sad":[0.917,-0.0633,1536],"npc_baiyok_casual":[0.917,-0.0631,1448],"npc_baiyok_casual_flustered":[0.917,-0.0629,1448],"npc_baiyok_casual_pout":[0.917,-0.0627,1448],"npc_baiyok_casual_sad":[0.917,-0.0624,1448],"npc_baiyok_train":[0.917,-0.0659,1483],"npc_baiyok_white_angry":[0.917,-0.0589,1536],"npc_baiyok_white_cry":[0.917,-0.0634,1536],"npc_baiyok_white_flustered":[0.917,-0.0602,1536],"npc_baiyok_white_happy":[0.917,-0.0626,1536],"npc_baiyok_white_sad":[0.917,-0.0583,1536],"npc_baiyok_white_surprised":[0.917,-0.0644,1536],"npc_baiyok_xmas":[1.016,-0.0074,1920],"npc_baiyok_xmas_fl":[1.065,-0.0103,1920],"npc_baiyok_xmas_pout":[1.001,-0.0167,1536],"npc_tani_angry":[1.28,0.0892,1536],"npc_tani_angry_smile":[1.28,0.0892,1536],"npc_tani_neutral":[1.28,0.0892,1536],"npc_tani_scary":[1.28,0.0892,1536],"npc_tani_shy":[1.28,0.0892,1536],"npc_tani_smile":[1.28,0.0892,1536],"npc_tani_xmas":[1.28,0.0892,1536],"coach":[1.146,0.068,1448],"coach_xmas":[1.07,0.0399,1448],"npc_tiger_boss":[0.89,-0.0236,1522],"npc_tiger_boss_cry":[0.89,-0.0236,1920],"npc_pailin_dad":[1.028,0.0234,1536],"npc_pailin_dad_soft":[1.028,0.0234,1536],"npc_ploy_mom":[1.146,0.0481,1536],"npc_ploy_mom_cry":[1.146,0.0481,1536],"npc_mali_mom":[1.017,0.0032,1536],"npc_mali_mom_laugh":[1.017,0.0032,1536],"npc_mali_mom_tear":[1.017,0.0032,1536],"npc_mark_guide":[1.05,0.0096,1536],"npc_mark_guide_pain":[1.05,0.0096,1536],"npc_caster":[1.084,0.0593,1536],"npc_caster_shout":[1.084,0.0593,1536],"npc_morphi":[1.136,0.0319,1400],"npc_morphi_confident":[1.136,0.0319,1400],"npc_morphi_scared":[1.136,0.0319,1400],"npc_qhost_correct":[1.133,0.051,1536],"npc_qhost_excited":[1.133,0.051,1536],"npc_qhost_smile":[1.133,0.051,1536],"npc_qhost_suspense":[1.133,0.051,1536],"npc_qhost_wrong":[1.133,0.051,1536],"npc_thief2":[0.908,-0.0214,2000],"npc_thief2_xmas":[0.908,-0.0214,1920],"npc_petchara":[1.31,0.0455,1534],"npc_vector_knight":[1.216,0.0599,1536],"npc_vector_vega":[1.312,0.0826,1536],"npc_vector_mesa":[1.216,0.0638,1536],"npc_nai":[1.143,0.0638,1920],"npc_vendor_green":[1.143,0.0336,1920],"npc_vendor_red":[1.084,0.0391,1920],"npc_grandma":[1.146,0.0481,1536],"npc_luangpho":[1.165,0.0787,1400]};
+const STAND_SCALE={"kati_casual":[1.0,-0.0055,1536],"kati_casual_flustered":[1.0,-0.0055,1536],"kati_casual_pout":[1.0,-0.0055,1536],"kati_casual_sad":[1.0,-0.0055,1536],"kati_fight_angry":[1.0,-0.0055,1536],"kati_fight_flustered":[1.0,-0.0055,1536],"kati_fight_happy":[1.0,-0.0055,1448],"kati_fight_pout":[1.0,-0.0055,2048],"kati_fight_sad":[1.0,-0.0055,1448],"kati_fight_shy":[1.0,-0.0055,1536],"kati_thai":[1.0,-0.0055,1535],"kati_thai_fl":[1.0,-0.0055,1536],"kati_thai_pout":[1.0,-0.0055,1536],"kati_thai_sad":[1.0,-0.0055,1536],"kati_train":[1.0,-0.0055,1448],"kati_xmas":[1.0,-0.0055,1536],"kati_xmas_fl":[1.0,-0.0055,1536],"kati_xmas_pout":[1.0,-0.0055,1536],"mali_casual":[0.94,-0.024,1448],"mali_casual_flustered":[0.94,-0.024,1448],"mali_casual_pout":[0.94,-0.024,1448],"mali_casual_sad":[0.94,-0.024,1448],"mali_fight_angry":[0.94,-0.024,1536],"mali_fight_flustered":[0.94,-0.024,1536],"mali_fight_happy":[0.94,-0.024,1448],"mali_fight_pout":[0.94,-0.024,2048],"mali_fight_sad":[0.94,-0.024,1448],"mali_fight_shy":[0.94,-0.024,1448],"mali_thai":[0.94,-0.024,1536],"mali_thai_fl":[0.94,-0.024,1536],"mali_thai_pout":[0.94,-0.024,1536],"mali_thai_sad":[0.94,-0.024,1536],"mali_train":[0.94,-0.024,1448],"mali_xmas":[0.94,-0.024,1448],"mali_xmas_fl":[0.94,-0.024,1448],"mali_xmas_pout":[0.94,-0.024,1448],"rin_casual":[1.119,0.0345,1448],"rin_casual_flustered":[1.119,0.0345,1402],"rin_casual_pout":[1.119,0.0345,1536],"rin_casual_sad":[1.119,0.0345,1448],"rin_fight_angry":[1.119,0.0345,1536],"rin_fight_flustered":[1.119,0.0345,1536],"rin_fight_happy":[1.119,0.0345,1448],"rin_fight_pout":[1.119,0.0345,2048],"rin_fight_sad":[1.119,0.0345,1448],"rin_fight_shy":[1.119,0.0345,1448],"rin_thai":[1.119,0.0345,1535],"rin_thai_fl":[1.119,0.0345,1536],"rin_thai_pout":[1.119,0.0345,1536],"rin_thai_sad":[1.119,0.0345,1536],"rin_train":[1.119,0.0345,1920],"rin_xmas":[1.119,0.0345,1448],"rin_xmas_fl":[1.119,0.0345,1448],"rin_xmas_pout":[1.119,0.0345,1920],"ploy_casual":[1.056,0.0435,1448],"ploy_casual_flustered":[0.949,-0.0027,1402],"ploy_casual_pout":[1.056,0.0435,1536],"ploy_casual_sad":[1.056,0.0435,1448],"ploy_fight_angry":[1.056,0.0435,1536],"ploy_fight_flustered":[1.056,0.0435,1536],"ploy_fight_happy":[1.056,0.0435,1448],"ploy_fight_pout":[1.056,0.0435,2048],"ploy_fight_sad":[1.056,0.0435,1448],"ploy_fight_shy":[0.964,0.009,1448],"ploy_thai":[1.056,0.0435,1536],"ploy_thai_fl":[1.056,0.0435,1536],"ploy_thai_pout":[1.056,0.0435,1536],"ploy_thai_sad":[1.056,0.0435,1536],"ploy_train":[1.056,0.0435,1442],"ploy_xmas":[1.056,0.0435,1446],"ploy_xmas_fl":[1.056,0.0435,1448],"ploy_xmas_pout":[1.056,0.0435,1920],"fah_casual":[0.979,0.0085,1448],"fah_casual_flustered":[0.979,0.0085,1448],"fah_casual_pout":[0.753,-0.1922,1536],"fah_fight_angry":[0.979,0.0085,1536],"fah_fight_flustered":[0.979,0.0085,1536],"fah_fight_happy":[0.979,0.0085,1448],"fah_fight_pout":[0.979,0.0085,2048],"fah_fight_sad":[0.979,0.0085,1448],"fah_fight_shy":[0.979,0.0085,1448],"fah_thai":[0.979,0.0085,1536],"fah_thai_fl":[0.979,0.0085,1536],"fah_thai_pout":[0.979,0.0085,1536],"fah_thai_sad":[0.979,0.0085,1536],"fah_train":[0.979,0.0089,1920],"fah_xmas":[0.979,0.0026,1491],"fah_xmas_fl":[0.979,-0.0042,1491],"fah_xmas_pout":[0.979,-0.0225,1920],"pailin_casual":[1.044,-0.0076,1448],"pailin_casual_flustered":[1.044,-0.0076,1448],"pailin_casual_pout":[1.044,-0.0076,1448],"pailin_casual_sad":[1.044,-0.0076,1448],"pailin_fight_angry":[1.044,-0.0076,1448],"pailin_fight_flustered":[1.044,-0.0076,1448],"pailin_fight_happy":[1.044,-0.0076,1448],"pailin_fight_sad":[1.044,-0.0076,1448],"pailin_fight_surprised":[1.044,-0.0076,1448],"pailin_xmas":[1.238,0.0557,1920],"pailin_xmas_fl":[1.197,0.0366,1536],"pailin_xmas_pout":[1.044,-0.0076,1536],"npc_baiyok_black":[0.917,-0.0624,960],"npc_baiyok_black_angry":[0.917,-0.0598,1536],"npc_baiyok_black_flustered":[0.917,-0.0603,1536],"npc_baiyok_black_happy":[0.917,-0.0629,1536],"npc_baiyok_black_sad":[0.917,-0.0633,1536],"npc_baiyok_casual":[0.917,-0.0631,1448],"npc_baiyok_casual_flustered":[0.917,-0.0629,1448],"npc_baiyok_casual_pout":[0.917,-0.0627,1448],"npc_baiyok_casual_sad":[0.917,-0.0624,1448],"npc_baiyok_train":[0.917,-0.0659,1483],"npc_baiyok_white_angry":[0.917,-0.0589,1536],"npc_baiyok_white_cry":[0.917,-0.0634,1536],"npc_baiyok_white_flustered":[0.917,-0.0602,1536],"npc_baiyok_white_happy":[0.917,-0.0626,1536],"npc_baiyok_white_sad":[0.917,-0.0583,1536],"npc_baiyok_white_surprised":[0.917,-0.0644,1536],"npc_baiyok_xmas":[1.016,-0.0074,1920],"npc_baiyok_xmas_fl":[1.065,-0.0103,1920],"npc_baiyok_xmas_pout":[1.001,-0.0167,1536],"npc_tani_angry":[1.28,0.0892,1536],"npc_tani_angry_smile":[1.28,0.0892,1536],"npc_tani_neutral":[1.28,0.0892,1536],"npc_tani_scary":[1.28,0.0892,1536],"npc_tani_shy":[1.28,0.0892,1536],"npc_tani_smile":[1.28,0.0892,1536],"npc_tani_xmas":[1.28,0.0892,1536],"coach":[1.146,0.068,1448],"coach_xmas":[1.07,0.0399,1448],"npc_tiger_boss":[0.89,-0.0236,1522],"npc_tiger_boss_cry":[0.89,-0.0236,1920],"npc_pailin_dad":[1.028,0.0234,1536],"npc_pailin_dad_soft":[1.028,0.0234,1536],"npc_ploy_mom":[1.146,0.0481,1536],"npc_ploy_mom_cry":[1.146,0.0481,1536],"npc_mali_mom":[1.017,0.0032,1536],"npc_mali_mom_laugh":[1.017,0.0032,1536],"npc_mali_mom_tear":[1.017,0.0032,1536],"npc_mark_guide":[1.05,0.0096,1536],"npc_mark_guide_pain":[1.05,0.0096,1536],"npc_caster":[1.084,0.0593,1536],"npc_caster_shout":[1.084,0.0593,1536],"npc_morphi":[1.136,0.0319,1400],"npc_morphi_confident":[1.136,0.0319,1400],"npc_morphi_scared":[1.136,0.0319,1400],"npc_qhost_correct":[1.133,0.051,1536],"npc_qhost_excited":[1.133,0.051,1536],"npc_qhost_smile":[1.133,0.051,1536],"npc_qhost_suspense":[1.133,0.051,1536],"npc_qhost_wrong":[1.133,0.051,1536],"npc_thief2":[0.908,-0.0214,2000],"npc_thief2_xmas":[0.908,-0.0214,1920],"npc_petchara":[1.31,0.0455,1534],"npc_vector_knight":[1.216,0.0599,1536],"npc_vector_vega":[1.312,0.0826,1536],"npc_vector_mesa":[1.216,0.0638,1536],"npc_nai":[1.143,0.0638,1920],"npc_vendor_green":[1.143,0.0336,1920],"npc_vendor_red":[1.084,0.0391,1920],"npc_grandma":[1.146,0.0481,1536],"npc_luangpho":[1.165,0.0787,1400],"kati_xfun":[0.901,-0.0605,1536],"mali_xfun":[0.841,-0.1196,1536],"rin_xfun":[1.2,-0.0054,1536],"ploy_xfun":[0.95,-0.0048,1536],"fah_xfun":[0.95,-0.061,1536],"npc_baiyok_xfun":[1.033,-0.0508,1536],"pailin_xfun":[1.19,0.0444,1536]};
 function standScale(key){return STAND_SCALE[key]||null;}
 const STAND_HIRES=/^(?:pailin_fight_|nl_(?:meili|nia|rosa|rosa_win|varya)_por$|npc_(?:krerk|petchara|tiger_boss|hialong|hialong_angry|mabelle|mabelle_excited|minnie|minnie_smirk|krit|krit_panic|mali_mom|mali_mom_laugh|mali_mom_tear|ploy_mom|ploy_mom_cry|caster|caster_shout|gala_mc|gala_mc_awk|gala_mc_hype|mc_north|mc_north_hype|mc_north_f|mc_north_f_hype|mc_isan|mc_isan_hype|mc_south|mc_south_hype|mc_central|mc_central_hype|baibua_dad|baibua_dad_smile|chaba_bro|chaba_bro_sad|chaba_bro_stand|tabtim_dad|tabtim_dad_laugh|alicia_mom|alicia_mom_soft|pailin_dad|pailin_dad_soft|baibua_mom|baibua_mom_soft|tabtim_mom|tabtim_mom_laugh|chaba_dad|chaba_dad_soft|uncle_mat|uncle_mat_smile|mark_guide|mark_guide_pain|mint|mint_flustered|phet|phet_smile|boris|nil|nil_smirk|suea|suea_angry)$)/;
 /* Portrait measurements still frame skill cut-ins; dialogue portraits use the shared scene size again. [height, bottom, face centre x] */
@@ -17056,7 +17331,7 @@ const ACT={
   studinfo:()=>{UI.modal={type:"studinfo"};render();},
   campick:d=>{UI.modal.pick=d.v;render();},campback:()=>{UI.modal.pick=null;render();},
   campok:()=>{ACT.campact({v:UI.modal.pick});},
-  xloutfit:d=>{if(!XL_LOOK.includes(d.id))return;if(d.v==="xmas"&&!(typeof xmasDressed==="function"&&xmasDressed(d.id)))return;xlOutOf(d.id);G.xlOut[d.id]=d.v;AU.sfx&&AU.sfx("ui");save();render();},olock2:()=>{},
+  xloutfit:d=>{if(!XL_LOOK.includes(d.id))return;if(d.v==="xmas"&&!(typeof xmasDressed==="function"&&xmasDressed(d.id)))return;if(d.v==="xfun"&&!(typeof xfunOk==="function"&&xfunOk(G,d.id)))return;xlOutOf(d.id);G.xlOut[d.id]=d.v;AU.sfx&&AU.sfx("ui");save();render();},olock2:()=>{},
   outfit:d=>{const f=G.F[d.id];if(!f||f.camp!=="player")return;if(d.v!=="base"&&!outfitOk(G,f,d.v))return;f.outfit=d.v;UI.olockHint=null;UI.oUndo=null;AU.sfx&&AU.sfx("ui");save();render();},
   olock:d=>{UI.olockHint={id:d.id,k:d.v};render();},
   outfitundo:()=>{const U=UI.oUndo;if(!U)return;for(const [id,o] of Object.entries(U.was))if(G.F[id])G.F[id].outfit=o;UI.oUndo=null;toast("คืนชุดเดิมให้ทุกคนแล้ว");save();render();},
@@ -17359,7 +17634,7 @@ const MS_DEF=[ /* [key, thresholds, icon, text(n, name), small line] — per-fig
  ["f:wins",[1,3,5,10,15,25,50,75,100],"🏆",(n,nm)=>n===1?`${nm}ชนะไฟต์แรกแล้ว!`:`${nm}ชนะมาแล้ว ${n} ไฟต์!`,"ชัยชนะแต่ละไฟต์มาจากการซ้อมทุกวัน"],];
 function msVal(key,id){const M=G.ms||{};if(key.startsWith("f:")){const k=key.slice(2);return ((M.f||{})[id]||{})[k]||0;}return M[key]||0;}
 function msTier(T,v){let t=0;for(const x of T)if(v>=x)t=x;return t;}
-function msNext(T,v){return T.find(x=>x>v)||null;}
+function msNextTier(T,v){return T.find(x=>x>v)||null;} /* v1.91.489: renamed — it shadowed story.js msNext(G,id) and broke the one-love stories (since v1.91.486) */
 /* called once per finished week (after the engine's own weekFinish): counts this week's training, chats, days out, gifts, money,
    then lists the milestones crossed since last week */
 function msWeek(G,pre){const M=G.ms=G.ms||{};const P=M.f=M.f||{};M.seen=M.seen||{};
@@ -24991,11 +25266,21 @@ const GUIDE=[
   gtip("สร้างของที่เพิ่มนักเรียนก่อน เงินจะเข้าทุกสัปดาห์ แล้วค่อยสร้างของที่ช่วยการซ้อม")},
  {id:"heart",ic:"💖",t:"ความสัมพันธ์",h:()=>
   gl(["<b>ความสนิท ♥</b> · เพิ่มจากการชวนเที่ยว คุย ให้ของขวัญ และอัปการ์ดของคนนั้น","สนิทมากขึ้นจะปลดฉากพิเศษ ถึง ♥ Lv.7 ปลด<b>ท่าไม้ตายประจำตัว</b> และเข้าโหมดเลือดเดือดง่ายขึ้น","<b>ความเชื่อใจ</b> · ยิ่งสูง คำสั่งมุมเวทียิ่งได้ผล ถ้าถึง 60 แพ้แล้วกำลังใจจะลดน้อยลง","ความเชื่อใจเพิ่มจากทำบุญ ไหว้ครู ไม่ซ้อมหนักเกินไป และค่ายไม่ติดหนี้","<b>กำลังใจ</b> · ยิ่งสูงยิ่งชกแม่น ชนะแล้วเพิ่ม แพ้แล้วลด"])+
-  gtip("บางเรื่องจะเปิดเองเมื่อสนิทพอ ลองใช้เวลากับทุกคนดู")+glink("love","อ่านเรื่องความรัก")},
+  gtip("บางเรื่องจะเปิดเองเมื่อสนิทพอ ลองใช้เวลากับทุกคนดู")+glink("friend","อ่านเรื่องมิตรภาพ")+glink("love","อ่านเรื่องความรัก")},
+ /* v1.91.475 (Man): the friendship route is a route of its own, decided by the player's answers — not a switch */
+ {id:"friend",ic:"🤝",t:"มิตรภาพ · เพื่อนแท้",h:()=>
+  gp("ความสัมพันธ์กับแต่ละคนไม่จำเป็นต้องจบที่ความรักเสมอไป จะออกมาเป็นแบบไหน ขึ้นกับคำตอบของคุณเอง")+
+  gh("คำตอบของคุณมีผล")+
+  gl(["ในฉากสำคัญจะมีคำตอบให้เลือก บางคำตอบหยอดเธอ บางคำตอบเป็นแบบเพื่อนที่อบอุ่น","เธอจำทุกคำตอบไว้ ตอบแบบไหนบ่อย ความสัมพันธ์ก็จะค่อย ๆ ไปทางนั้น","เลือกได้รายคน จะเป็นคนรักกับคนหนึ่ง และเพื่อนแท้กับอีกคนก็ได้"])+
+  gh("ทางแยก (สนิท 75 + เชื่อใจ 40)")+
+  gl(["ถ้าความสัมพันธ์ไปทางเพื่อน เธอจะมาขอ<b>คำสัญญาร่วมทาง</b> แทนการสารภาพรัก","ถ้าไปทางความรัก เธอจะสารภาพ และคุณตอบว่า <b>เธอสำคัญกับฉัน ในฐานะเพื่อนแท้</b> ได้","ในฉากคำสัญญา คุณยังบอกเธอได้ว่ารู้สึกมากกว่าเพื่อน"])+
+  gh("เมื่อเป็นเพื่อนแท้")+
+  gl(["มีขั้นความสนิทของตัวเอง ตั้งแต่<b>เพื่อนรู้ใจ</b> จนถึง<b>คู่หูในสังเวียน</b>","ได้ความเชื่อใจ +5 และกำลังใจ +10 ตอนให้คำสัญญา หัวใจและท่าไม้ตายยังปลดได้เหมือนเดิม","<b>คู่หูมุมเวที</b> · เมื่อเพื่อนแท้ขึ้นชก ฟื้นแรงระหว่างยก +3 และแพ้แล้วได้ EXP เพิ่ม 25% (สายรักได้เข้าเป้าแทน)","<b>ครอบครัวศิริชัย</b> · มีเพื่อนแท้ในค่ายครบ 3 คน ทุกคนในค่ายกำลังใจตกจากการแพ้น้อยลง 15%","เธอจะไม่มาสารภาพรักอีก ถ้าเปลี่ยนใจ ไปบอกความรู้สึกเองได้ที่แท็บตัวละคร"])+
+  gtip("ไม่มีทางไหนผิด ตอบตามที่ตัวเองรู้สึกได้เลย")+glink("love","อ่านเรื่องความรัก")},
  {id:"love",ic:"💌",t:"ความรัก · รักเดียว คบซ้อน ฮาเร็ม",h:()=>
   gp("บทนี้บอกแค่กติกากับผลที่ตามมา ส่วนเรื่องราวในแต่ละทางต้องค้นพบเองนะ")+
   gh("เริ่มคบ")+
-  gl(["สนิทและเชื่อใจกันมากพอ เธอจะมาสารภาพเอง","ตอบรับเพื่อคบกัน หรือปฏิเสธแล้วยังเป็นเพื่อนสนิทได้"])+
+  gl(["สนิทและเชื่อใจกันมากพอ เธอจะมาสารภาพเอง","ตอบรับเพื่อคบกัน ปฏิเสธแล้วยังเป็นเพื่อนสนิท หรือให้คำสัญญาเป็นเพื่อนแท้ก็ได้"])+
   gh("3 ทางที่เลือกได้")+
   gl(["<b>รักเดียว</b> · คบคนเดียว ได้เรื่องราวกับเธอลึกที่สุด และเธอมีกำลังใจเพิ่มเวลาขึ้นชก","<b>คบซ้อน</b> · คบหลายคนพร้อมกัน จีบคนใหม่ยากขึ้น มีเรื่องวุ่น ๆ ระหว่างพวกเธอ และไม่ได้โบนัสกำลังใจแบบคนรักคนเดียว","<b>ฮาเร็ม</b> · ทุกคนต้องยอมรับกันก่อน ถึงจะอยู่ด้วยกันเป็นทีมได้ ใช้เวลานานมาก ได้เรื่องราวแบบทั้งทีม แต่บางเรื่องสองต่อสองจะไม่มี"])+
   gh("ขอเลิก")+
@@ -25571,9 +25856,10 @@ const XMAS_GANG_FROM="2026-12-25";
 /* v1.91.319 (Man): the round-up opens after three days of handing out gifts (the 25th was too late — everyone is busy that day); the 25th still opens it for everyone */
 const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
 /* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก") on at least the second day of handing out gifts — keeps a reason to come back tomorrow; the 25th opens it for everyone */
-const XG_DAYS=2,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
+/* v1.91.474 (Man, 15 Dec): PostHog showed 13 of 17 players hand out gifts on one day only, so the round-up never opened for them — reaching the top step is enough now */
+const XG_DAYS=1,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
 const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM);
-const xgNeed=()=>((xgL()||{}).tier||0)>=3?"พรุ่งนี้มาแจกของอีกวัน":"แจกของถึงขั้น “{t}” · เล่นครบ {n} วัน".replace("{t}",XMAS_TIERS[2].n).replace("{n}",XG_DAYS);
+const xgNeed=()=>((xgL()||{}).tier||0)>=3?"พรุ่งนี้มาแจกของอีกวัน":"แจกของถึงขั้น “{t}”".replace("{t}",XMAS_TIERS[2].n);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
 const xtumReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&L.tday!==todayStr();};
@@ -25912,7 +26198,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   const acts=on?xpGaugeHTML(L):"";
   const links0=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 ตู้คริสต์มาส${(G.xmasFree||0)>0?` · <b>สุ่มฟรี ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 การ์ดคริสต์มาส ${own}/${all}</button>${L.tier>=1&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 เดินดูไฟในเมือง</button>`:""}</div>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">ฉากจบ · ${t.n}</button>`).join("");
-  const reps=L.intro?`<details class="xhmore"><summary>ดูฉากย้อนหลัง</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">ฉากเปิด</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">ปาร์ตี้คืนวันที่ 24</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">คืนวันที่ 25</button>`:""}</div></details>`:"";
+  const reps=L.intro?`<details class="xhmore"><summary>ดูฉากย้อนหลัง</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">ฉากเปิด</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">ปาร์ตี้คืนวันที่ 24</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
   const letter=`<details class="xhmore" ${L.runs?"":"open"}><summary>จดหมายจาก${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
   return `<button class="btn sm ghost mback" data-act="mail">◂ ตู้จดหมาย</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 การ์ดคริสต์มาส ${own}/${all}</button></div>${letter}${reps}<small class="mlock">🔒 จดหมายอีเวนต์ ลบไม่ได้</small></div>`;}
 
@@ -25956,7 +26242,7 @@ function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
    row({ic:"🎁",t:"แจกของขวัญที่โรงเรียน",s:!L.runs?"เริ่มอีเวนต์ที่นี่":ready?"รอบแรกของวันเติมหลอดความสุข"+(T?` · อีก ${Math.max(0,T.min-(L.best||0))} ถึง “${T.n}”`:""):T?`อีก ${Math.max(0,T.min-(L.best||0))} คะแนนถึง “${T.n}” · เล่นซ้ำได้`:"วันนี้เติมหลอดแล้ว · "+xmasTomorrow(),
      todo:!L.runs||ready||!!T,btn:`<button class="btn primary" data-act="evxmas">${!L.runs?"ไปโรงเรียน":"ไปแจกของ"}</button>`,cool:!ready&&!T&&L.runs});}
   if(!L.runs)return xmasRowsHTML(rows);
-  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"คืนวันที่ 25",s:"หลอดความสุขเต็มแล้ว · ทุกคนเตรียมอะไรไว้ให้ผู้จัดการ… คืนวันที่ 25 กลับมาดูนะ",todo:false,cool:true,btn:""});
+  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"คืนคริสต์มาส",s:xfinDue(G)?"หลอดความสุขเต็มแล้ว · ทุกคนเตรียมของขวัญไว้ให้ผู้จัดการ (มีชุดตลกคริสต์มาสด้วย)":"หลอดความสุขเต็มแล้ว · ทุกคนเตรียมอะไรไว้ให้ผู้จัดการ… 16 ธ.ค. กลับมาดูนะ",todo:xfinDue(G),cool:!xfinDue(G),btn:xfinDue(G)?`<button class="btn gold" data-act="xfinale">${xfinLb()}</button>`:""});
   /* hard mode */
   if(xhOn(G)){const g=xhGot(G),nx=XH_DEC.find(([n,s,k])=>!decorOwned(G,s,k));
    row({ic:"🔥",t:"แจกของโหมดยาก",s:`ดีที่สุด ${(L.hb||0).toLocaleString()} · ของแต่งแสงดาว ${g}/${XH_DEC.length}${nx?` · ต่อไป ${nx[0].toLocaleString()}+`:" · ครบชุด!"}`,todo:!!nx&&!L.hruns,btn:`<button class="btn" data-act="xhard">ท้าโหมดยาก</button>`,isNew:!L.hruns});}
@@ -25982,7 +26268,7 @@ function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.t
 /* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
-const XFIN_DAY="2026-12-25";
+const XFIN_DAY="2026-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
 const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=XFIN_DAY||evTest());};
 const XFIN_GIFT={kati:[["happy","ผ้าพันมือค่ะ หนูเย็บเอง ปักชื่อผู้จัดการไว้ตรงข้อมือด้วย"],["flustered","…ตัวหนังสือเบี้ยวนิดหน่อยนะคะ เข็มมันดื้อ"]],
  mali:[["happy","คุกกี้ขิงค่ะ~ มะลิอบตั้งแต่ตีห้า ชิ้นรูปผู้จัดการใหญ่ที่สุดเลย"],["happy","อย่ากินคนเดียวหมดนะคะ แบ่งครูแดงด้วย~"]],
@@ -25993,22 +26279,108 @@ const XFIN_GIFT={kati:[["happy","ผ้าพันมือค่ะ หนู�
  pailin:[["happy","ปากกาค่ะ ฉันคำนวณแล้วว่าคุณทำปากกาหายเฉลี่ยเดือนละสองแท่ง"],["flustered","อันนี้มีสายคล้องคอ …ไม่ใช่เพราะห่วงนะคะ เป็นเรื่องประสิทธิภาพ"]]};
 function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().reverse().filter(T=>(L.gtiers||{})[T[0]]).map(T=>T[1]),walk=W.filter(id=>L.walk[id]).length,own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length;
   const recap=[`🎁 ไปแจกของที่โรงเรียน ${L.runs||0} รอบ · คะแนนดีที่สุด ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 โหมดยากดีที่สุด ${L.hb.toLocaleString()}`]:[]),
-    `🎅 ล้อมจับซานต้าปลอม ${L.gruns||0} คืน${med.length?` · เหรียญ${med.join(" ")}`:""}`,`🦌 จับกวางปลอมได้ ${L.tumC||0} ครั้ง`,`🌃 เดินดูไฟด้วยกัน ${walk} คน`,`🃏 การ์ดคริสต์มาส ${own} ใบ`];
-  const S=[XN("คืนวันที่ 25 ธันวาคม ไฟประดับรอบค่ายกะพริบช้า ๆ ครูแดงเรียกทุกคนมานั่งล้อมโต๊ะกลางลาน","camp_night"),
+    ...(L.gruns?[`🎅 ล้อมจับซานต้าปลอม ${L.gruns} คืน${med.length?` · เหรียญ${med.join(" ")}`:""}`]:[]),...(L.tumC?[`🦌 จับกวางปลอมได้ ${L.tumC} ครั้ง`]:[]),...(walk?[`🌃 เดินดูไฟด้วยกัน ${walk} คน`]:[]),...(own?[`🃏 การ์ดคริสต์มาส ${own} ใบ`]:[])]; /* v1.91.483 (Man: "make it fun"): only what you did — no "0 times" lines */
+  const S=[XN("คืนงานคริสต์มาสของค่าย ไฟประดับรอบค่ายกะพริบช้า ๆ ครูแดงเรียกทุกคนมานั่งล้อมโต๊ะกลางลาน","camp_night"),
    XC("ปีนี้ค่ายเราเป็นซานต้ากันทั้งเดือน ข้าจดไว้หมดแล้ว ฟังนะ"),{n:"nar",t:recap.join("\n")},
    XC("…ข้าไม่เคยเห็นค่ายไหนเหนื่อยกับเรื่องที่ไม่ได้เงินขนาดนี้มาก่อน แต่ข้าว่าคุ้มว่ะ"),
    XN("แล้วสาว ๆ ก็ค่อย ๆ หยิบกล่องที่ซ่อนไว้ใต้โต๊ะออกมา คนละกล่อง")];
-  for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});}
+  for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});S.push(...(XFIN_TEASE[id]||[]).filter(x=>W.includes(x.n)).map(x=>({...x,l:"xmas"})));}
   if(G.gh&&G.gh.on){S.push(XN("ลมเย็นพัดผ่านกอกล้วย มีกล้วยน้ำว้าทั้งเครือวางอยู่ปลายโต๊ะ ไม่มีใครเห็นว่าใครเอามาวาง"));
     if(G.gh.shrine)S.push(XNPC("นางตานี","ของข้าไม่ต้องห่อ …สุขสันต์วันอะไรนั่นของพวกเจ้าด้วย","tani_xmas"));}
+  S.push(...xfunReveal(G,W));
   S.push(XC("แล้วก็ของข้า… (ควักหมวกซานต้าใบเก่าออกมาจากเสื้อ) ข้าเย็บชื่อค่ายติดไว้ข้างหลัง ปีหน้าเอ็งใส่แทนข้า"),
    {choice:[{t:"ขอบคุณทุกคน ปีหน้ามาเป็นซานต้าด้วยกันอีกนะ",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","สัญญาแล้วนะ! ใครผิดสัญญาต้องใส่หนวดครูแดง!")]},
     {t:"(กอดของขวัญไว้แน่น) …ไม่รู้จะพูดอะไรเลย",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","ไม่ต้องพูดก็ได้ค่ะ~ หน้าผู้จัดการบอกหมดแล้ว")]},
-    {t:"เดี๋ยวนะ ผมยังไม่ได้เตรียมของขวัญให้ใครเลย!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","ไม่ต้องหรอกค่ะ… ปีนี้ผู้จัดการให้พวกเรามาเยอะแล้ว")]}]},
+    {t:"เดี๋ยวนะ ฉันยังไม่ได้เตรียมของขวัญให้ใครเลย!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","ไม่ต้องหรอกค่ะ… ปีนี้ผู้จัดการให้พวกเรามาเยอะแล้ว")]}]},
+   ...xfinPhoto(G,W),...xfinMoment(G,W),
    XN("ต้นลีลาวดีฮอลลี่ที่ทุกคนช่วยกันประดับ ถูกยกมาตั้งกลางลานค่ายตั้งแต่คืนนั้น"),
    XN(`🎄 ได้ของแต่งค่าย “${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · ความสนิทกับทุกคนที่มาให้ของขวัญ +3`));
   return S;}
+
+/* ---------- v1.91.483 (Man, 15 Dec): "ชุดตลกคริสต์มาส" — Codex's comedy costumes (tree, snowman, reindeer, gift box, gingerbread, giant bell, penguin),
+   to celebrate the friendship route and as a gentler alternative to the Santa dresses. A gift in the Christmas finale (gauge full) — the finale opens on 16 Dec;
+   a letter from Kru Daeng tells every save about it, with a preview of the costumes. Worn from the "ชุด" button like the Santa outfit; portraits as the "ชุดตลก" look. */
+const xfinLb=()=>"ดูฉากจบ",xfinLb2=()=>"คืนคริสต์มาส";
+const XFUN_IDS=["kati","mali","rin","ploy","fah","prod_B","pailin"];
+const xfunHave=G=>{try{const L=xmasOf(G);return !!(L&&L.fun);}catch(e){return false;}};
+const xfunArt=id=>id==="prod_B"?"npc_baiyok_xfun":XFUN_IDS.includes(id)?id+"_xfun":null;
+const xfunOk=(G,id)=>!!G&&xfunHave(G)&&XFUN_IDS.includes(id)&&!!G.F[id]&&(id!=="prod_B"||xmasBy(G))&&(id!=="pailin"||xmasPl(G));
+const XFUN_LINE={kati:"ต้นคริสต์มาสค่ะ! …ดาวบนหัวเล็กไปหน่อย แต่หนูทรงตัวได้นะคะ ดูสิ ยืนขาเดียวได้ด้วย",
+ mali:"ตุ๊กตาหิมะมะลิเองค่ะ~ เดินได้ทีละครึ่งก้าวเท่านั้น ใครก็ได้ช่วยจูงหน่อยค่ะ",
+ rin:"…ชุดกวาง มะลิเลือกให้ค่ะ ฉันไม่ได้ยินยอม แต่ข้อมูลบอกว่าทุกคนในลานกำลังยิ้ม เลยยอมใส่",
+ ploy:"กล่องของขวัญ ห้ามแกะ ห้ามเขย่า …แล้วก็ห้ามถ่ายรูปด้วย ฟ้า วางโทรศัพท์ลง",
+ fah:"คุกกี้ขิง! กัดได้นะ …ล้อเล่น! ใครกัดฟ้าโดนต่อยจริง!",
+ prod_B:"เพนกวิน เขาบอกว่าต้องเดินแบบนี้ ฉันฝึกมาสามวัน",
+ pailin:"ระฆังค่ะ เดินหนึ่งก้าวดังสามครั้ง ฉันนับแล้ว …พลอย ห้ามหัวเราะ"};
+function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);if(!ids.length)return [];const has=id=>ids.includes(id),lk=xfunHave(G)||true;
+  const Y=(n,f,t)=>({n,f,l:"xfun",relook:true,t});const out=[{fx:()=>{try{if(UI.scene)UI.scene.cast=[];}catch(e){}}},XC("เดี๋ยวก่อน ยังไม่จบ ข้าให้พวกมันไปเปลี่ยนชุดมาแล้ว ปีนี้ข้าสั่งตัดเอง"),
+   XN("ประตูหลังค่ายเปิดออก ทุกคนทยอยเดินออกมาทีละคน ในชุดที่ไม่มีใครในเชียงใหม่เคยเห็นมาก่อน")];
+  if(has("kati"))out.push(Y("kati","happy",XFUN_LINE.kati));
+  if(has("mali"))out.push(Y("mali","happy",XFUN_LINE.mali));
+  if(has("kati")&&has("mali"))out.push(Y("mali","happy","พี่กะทิ จูงมะลิหน่อยค่ะ~"),Y("kati","flustered","หนูก็ยืนขาเดียวอยู่นะ! เดี๋ยว… โอ๊ะ!"),XN("ต้นคริสต์มาสกับตุ๊กตาหิมะล้มกลิ้งไปด้วยกันกลางลาน ดาวบนหัวกะทิกระเด็นไปตกบนจานขนมครก"));
+  if(has("rin"))out.push(Y("rin","pout",XFUN_LINE.rin));
+  if(has("fah"))out.push(Y("fah","happy",XFUN_LINE.fah));
+  if(has("rin")&&has("fah"))out.push(Y("fah","happy","ริน เขากวางสวยนะ ขอยืมแขวนเสื้อหน่อย"),Y("rin","pout","ห้ามแตะค่ะ มีกระดิ่ง ถ้าดังขึ้นมาฉันจะเสียสมาธิไปทั้งคืน"),XN("ฟ้าเขี่ยกระดิ่ง เสียงดังกรุ๊งกริ๊ง รินหันมามองช้า ๆ โดยไม่พูดอะไรสักคำ ฟ้าถอยไปสามก้าว"));
+  if(has("ploy"))out.push(Y("ploy","pout",XFUN_LINE.ploy));
+  if(has("pailin"))out.push(Y("pailin","happy",XFUN_LINE.pailin));
+  if(has("ploy")&&has("pailin"))out.push(XN("พลอยในกล่องของขวัญหมุนตัวกลับมา มุมกล่องชนระฆังของไพลินดังเก๊ง"),Y("pailin","happy","สามครั้งพอดีค่ะ ตามที่คำนวณไว้"),Y("ploy","flustered","…พี่ อย่านับ"));
+  if(has("prod_B"))out.push(Y("prod_B","happy",XFUN_LINE.prod_B),XN("ใบหยกเดินเตาะแตะรอบโต๊ะหนึ่งรอบ หน้าตาเฉยทุกก้าว"+(has("fah")?" ฟ้าหัวเราะจนตกเก้าอี้":"")));
+  out.push(XN("ทั้งลานค่ายหัวเราะจนน้ำตาไหล เด็กข้างค่ายวิ่งมาเกาะรั้วดู ครูแดงหัวเราะจนหนวดสั่น"),
+   XC("เอาละ ใครตลกที่สุด ผู้จัดการตัดสิน คนชนะได้ขนมครกจานสุดท้าย"));
+  const pick=["mali","fah","prod_B","rin","kati","ploy","pailin"].filter(has).slice(0,3);
+  out.push({choice:[...pick.map(id=>({t:XFUN_VOTE[id][0],fx:G2=>add(G2,id,"bond",2),then:[Y(id,"happy",XFUN_VOTE[id][1])]})),
+   {t:"ตลกเท่ากันหมด ขนมครกแบ่งกันคนละลูก",then:[XN("ทุกคนโห่ใส่คุณพร้อมกัน แล้วแย่งขนมครกจานสุดท้ายจนหมดในห้าวินาที"),XC("เอ็งนี่มันผู้จัดการจริง ๆ ว่ะ ไม่เคยเลือกใครสักคน")]}]},
+   XC("ชุดพวกนี้ให้พวกมันใส่เล่นได้ทั้งปี จะใส่ซ้อม ใส่ชก ข้าไม่ว่า"),
+   XN("🎁 ได้ “ชุดตลกคริสต์มาส” ของทุกคน · เปลี่ยนได้ที่ปุ่ม “ชุด” ในหน้าตัวละคร"));
+  return out;}
+const XFUN_VOTE={kati:["ต้นคริสต์มาสที่ล้มกลิ้ง","หนูชนะ! …เดี๋ยว ชนะเพราะตลกเหรอคะ ไม่ใช่เพราะสวยเหรอ"],
+ mali:["ตุ๊กตาหิมะเดินครึ่งก้าว","เย้~ มะลิชนะ! รางวัลคือได้ถอดชุดก่อนใช่ไหมคะ ข้างในร้อนมากเลย"],
+ rin:["กวางที่หน้านิ่งที่สุดในโลก","…ฉันขอคัดค้านผลนี้ค่ะ แต่ยอมรับว่าโหวตนั้นโปร่งใส"],
+ ploy:["กล่องของขวัญที่ห้ามแกะ","…จำไว้นะ ปีหน้าจะใส่ชุดปกติ"],
+ fah:["คุกกี้ขิงที่ขู่จะต่อยคนกัด","ฟ้าชนะ! คนตลกต้องเป็นฟ้าอยู่แล้ว! …เดี๋ยว นั่นชมรึเปล่า"],
+ prod_B:["เพนกวินเดินรอบโต๊ะ","ที่หนึ่ง …ครั้งแรกในชีวิต ฉันจะเขียนไว้หลังรูปเลย"],
+ pailin:["ระฆังที่นับเสียงตัวเอง","ฉันคำนวณผิดค่ะ นึกว่าตลกน้อยกว่าพลอยสามเปอร์เซ็นต์"]};
+/* small teases during the gifts (only when both are there) */
+const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"หน้าสุดท้ายเขียนว่าอะไรคะ พี่ริน~"},{n:"rin",f:"flustered",t:"…หน้าว่างค่ะ ไม่มีอะไรเลย"}],
+ fah:[{n:"ploy",f:"pout",t:"ฟ้า หมีตัวนั้นใหญ่กว่าเตียงผู้จัดการอีกนะ"},{n:"fah",f:"angry",t:"ก็ให้หมีนอนบนเตียง ผู้จัดการนอนพื้นไง ง่ายนิดเดียว!"}]};
+/* after the hat: the whole camp in one photo, still in costume */
+function xfinPhoto(G,W){const has=id=>W.includes(id)&&G.F[id];const lead=has("mali")?"mali":has("kati")?"kati":W[0];if(!lead)return [];
+  return [XN("ก่อนแยกย้าย "+G.F[lead].name+"ตั้งโทรศัพท์ไว้บนกองฟาง ตั้งเวลาสิบวินาที ทุกคนยังอยู่ในชุดตลก"),
+   {n:lead,f:"happy",l:"xfun",relook:true,t:lead==="mali"?"ทุกคนยิ้มนะคะ~ สาม สอง…":"ยิ้มค่ะทุกคน! สาม สอง…"},
+   XN("แฟลชสว่างวาบ"+(has("pailin")?" พร้อมเสียงระฆังของไพลินดังสามครั้ง":"")+(has("prod_B")?" ใบหยกเป็นคนเดียวที่ไม่หลับตา":"")),
+   ...(has("fah")?[{n:"fah",f:"angry",l:"xfun",relook:true,t:"ใครหลับตา! ถ่ายใหม่!"},XC("พอ ข้าเหนื่อยแล้ว รูปนี้แหละดีที่สุด")]:[XC("รูปนี้แหละดีที่สุด เอาไปใส่กรอบไว้ในยิม")])];}
+/* the last moment of the night goes to the one closest to you: your love, your team, or your truest friend */
+const XFIN_LOVE={kati:"ปีนี้หนูได้ของขวัญที่ดีที่สุดไปแล้วค่ะ …คือคุณยังอยู่ตรงนี้ ไม่ไปไหน",mali:"ต้นคริสต์มาสปีหน้า มะลิจะติดดาวดวงใหญ่ไว้ดวงเดียว เป็นของเราสองคน~",
+ rin:"คืนนี้ฉันไม่ได้จดอะไรเลยค่ะ …อยากจำด้วยตัวเองบ้าง",ploy:"มือเย็นขนาดนี้ ใส่ถุงมือที่ให้ไปสิ …หรือจะให้จับไว้แทนก็ได้",fah:"ฟ้าไม่ชอบคริสต์มาสหรอก …แต่ปีนี้ชอบ เพราะอะไรก็รู้อยู่แล้ว ไม่ต้องให้พูด!"};
+const XFIN_PACT={kati:"ปีนี้มีคนดับไฟยิมพร้อมหนูแล้ว …สัญญายังอยู่นะคะ ไปถึงฝั่งด้วยกัน",mali:"มาลัยข้อมือเหี่ยวหรือยังคะ ปีใหม่มะลิร้อยพวงใหม่ให้ ของขวัญจากครอบครัว~",
+ rin:"ข้อตกลงของเรายังอยู่ค่ะ บอกความจริงกันเสมอ …ความจริงคือคืนนี้สนุกที่สุดของปี",ploy:"พรุ่งนี้ตีห้ายังวิ่งด้วยกันนะ วันคริสต์มาสก็ไม่หยุด",
+ fah:"เพื่อนตาย! ปีหน้าก็ยังเป็นเพื่อนตายนะ ห้ามหายไปไหน",prod_B:"รูปเลข 1 ยังอยู่ในกระเป๋าฉัน คืนนี้ถ่ายเพิ่มอีกใบ เลข 2",
+ pailin:"ฉันจับเวลาคืนนี้ด้วยนาฬิกาพ่อไว้ค่ะ สี่ชั่วโมงสิบสองนาที ไม่มีนาทีไหนเสียเปล่า"};
+function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun":"xmas";
+  const lov=typeof romFirst==="function"?romFirst(G):null;
+  if(lov&&W.includes(lov)&&G.F[lov]){const f=G.F[lov];return [XN(`งานเลิกตอนเที่ยงคืน ${f.name}ดึงแขนเสื้อคุณ พาเดินออกมาหลังค่ายกันสองคน`,"xmas_lights"),
+    XFIN_LOVE[lov]?{n:lov,f:"flustered",l:lk(lov),relook:true,t:XFIN_LOVE[lov]}:XN(`${f.name}เอนหัวพิงไหล่คุณ ไม่มีใครพูดอะไร`),XN("ไฟประดับทั้งค่ายกะพริบอยู่ไกล ๆ เหมือนตั้งใจไม่รบกวน")];}
+  if(G.harem&&typeof hmList==="function"&&hmList(G).some(k=>W.includes(k))){const T=hmList(G).filter(k=>W.includes(k)&&G.F[k]);
+    return [XN("งานเลิกตอนเที่ยงคืน ทีมผู้จัดการลากคุณขึ้นไปนั่งบนหลังคาค่าย เบียดกันห่มผ้าผืนเดียว","xmas_lights"),
+     ...T.slice(0,2).map((k,i)=>({n:k,f:i?"flustered":"happy",l:lk(k),relook:true,t:i?"ใครดึงผ้าห่มไปหมด! …ช่างเถอะ ปีหน้าก็นั่งแบบนี้อีกนะ":"ปีนี้เป็นปีแรกที่คริสต์มาสหนาวแต่ไม่เหงาเลย"}))];}
+  const sw=W.filter(k=>isPact(G,k)&&!isLovAny(G,k)&&G.F[k]&&XFIN_PACT[k]).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0))[0];
+  if(sw){const f=G.F[sw];return [XN(`ทุกคนแยกย้ายไปนอน เหลือ${f.name}นั่งเก็บจานอยู่กับคุณที่โต๊ะกลางลาน`),{n:sw,f:"happy",l:lk(sw),relook:true,t:XFIN_PACT[sw]},XN(`🤝 ${f.name}ชนแก้วโอวัลตินกับคุณ แล้วช่วยกันยกโต๊ะเข้าที่`)];}
+  return [];}
+/* the letter: every save, from the day the finale opens */
+function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
+  addMail(G,{kind:"event",ev:"xfun",from:"ครูแดง",title:"ของขวัญคริสต์มาสรออยู่ในฉากจบ",
+    body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น"});}
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+{const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
+function xfunLetterHTML(m){m.read=true;const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
+  const st=got?"✅ ได้รับชุดตลกคริสต์มาสแล้ว · เปลี่ยนได้ที่ปุ่ม “ชุด” ในหน้าตัวละคร":!L?"ยังไม่ได้เริ่มงานคริสต์มาส · กดปุ่มข้างล่างเพื่อเริ่ม":full?"หลอดความสุขเต็มแล้ว · ไปดูฉากคืนคริสต์มาสรับของขวัญได้เลย":`ความสุขคริสต์มาส ${L.pts||0} / ${XP_MAX} · เติมให้เต็มแล้วมาดูฉากจบ`;
+  const mb="ตู้จดหมาย",kx="คริสต์มาส",alt="ตัวอย่างชุดตลกคริสต์มาส: ภาพตัวละครและภาพพิกเซล";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"ดูฉากจบ รับของขวัญ":"ไปงานคริสต์มาส"}</button>`;
+  const fr="จาก";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+   <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
+   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
+Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
+  if(!L.fun){L.fun=1;xmasNewLook(XFUN_IDS.filter(id=>xfunOk(G,id)));save();}
   if(first){L.fin=1;xUnlockDec(XFIN_DEC[0],XFIN_DEC[1]);for(const id of xmasWalkers(G))if(XFIN_GIFT[id]&&G.F[id])add(G,id,"bond",3);save();}
   UI.modal=null;playScene(xmasFinale(G),()=>{xopenHub();},{bg:"camp_night",look:"xmas"});}
 Object.assign(ACT,{xfinale:()=>xmasFinaleGo()});
@@ -26025,7 +26397,7 @@ function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.
 function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
   return `<div class="xhgauge"><div class="xhgh"><b>🎄 ความสุขคริสต์มาส</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
    <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} แต้ม: ${T.t}${p>=T.at?" (ได้แล้ว)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
-   <p class="meta">${nx?`อีก <b class="num">${nx.at-p}</b> ได้ ${nx.t}`:"ได้ของรางวัลครบทุกขั้นแล้ว!"} · ${L.fin?"":"หลอดเต็ม: ฉากคืนวันที่ 25 + ของขวัญจากทุกคน · "}ได้แต้มจากแจกของ ล้อมจับซานต้า และจับกวางปลอม (จดหมายจากป้าแต๋ว)</p>
+   <p class="meta">${nx?`อีก <b class="num">${nx.at-p}</b> ได้ ${nx.t}`:"ได้ของรางวัลครบทุกขั้นแล้ว!"} · ${L.fin?"":"หลอดเต็ม: ฉากคืนคริสต์มาส + ของขวัญจากทุกคน (ชุดตลกคริสต์มาส) · "}ได้แต้มจากแจกของ ล้อมจับซานต้า และจับกวางปลอม (จดหมายจากป้าแต๋ว)</p>
    ${pick?`<button class="btn gold" data-act="xsrpick">🎁 เลือกการ์ด SR คริสต์มาส (${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 เลือกการ์ดรางวัลค่ายสวย</button>`:""}</div>`;}
 /* the last step: the player picks one Christmas SR they do not own yet */
 function xsrPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&CARDS[k].r==="SR"&&cardOpen(G,k)&&!(G.cards||{})[k]);
@@ -27506,6 +27878,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
       after:(r,pre)=>{if(!r||!r.id)return;const C=typeof CARDS!=="undefined"&&CARDS[r.id];track("gacha_pull",{box,rarity:C?C.r:null,card:r.id,is_new:!(pre&&pre.cards[r.id]),spent:pre?pre.dust-(G.dust||0):null,dust_left:G.dust||0,cards_owned:nCards()});}});
   /* Christmas: the joy gauge (every gain, the moment it fills), each mini-game's score, the finale */
   const XWHY={"แจกของขวัญ":"gifts","ล้อมจับซานต้าปลอม":"gang","ไล่จับกวางปลอม":"reindeer"};
+  const xCamp=()=>{try{return typeof G!=="undefined"&&G&&typeof hofId==="function"?hofId(G):null;}catch(e){return null;}};
   const xL=()=>{try{return typeof xmasOf==="function"&&G?xmasOf(G):null;}catch(e){return null;}};
   wrapFn("xpAdd",{before:()=>{const L=xL();return L?L.pts||0:0;},after:(r,was,a)=>{const L=xL();if(!L||!a[1])return;const now=L.pts||0,max=typeof XP_MAX!=="undefined"?XP_MAX:1300;
     track("xmas_points",{gain:a[1],why:XWHY[a[2]]||String(a[2]||"").slice(0,20),total:now,full:now>=max,days_played:(L.xw||[]).length});
@@ -27514,9 +27887,11 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapFn("weekTrain",{after:(r,pre,a)=>{const G0=a[0];if(!G0||G0.casual)return;G0.flags=G0.flags||{};const C=G0.flags.cgr=G0.flags.cgr||{c:0,cn:0,n:0,nn:0,w:gameWeek(G0)};
     for(const f of roster(G0)){if(!f.gains||f.plan.preset==="rest")continue;const g=Object.values(f.gains).reduce((x,v)=>x+(v||0),0);if((f.scards||[]).length){C.c+=g;C.cn++;}else{C.n+=g;C.nn++;}}
     if(gameWeek(G0)-C.w>=4){track("train_growth",{card_avg:C.cn?+(C.c/C.cn).toFixed(3):null,nocard_avg:C.nn?+(C.n/C.nn).toFixed(3):null,card_n:C.cn,nocard_n:C.nn,season:G0.season||1});G0.flags.cgr={c:0,cn:0,n:0,nn:0,w:gameWeek(G0)};}}});
-  wrapFn("xmasResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_gift_result",{score:S.score||0,tier:L?L.tier:null,best:L?L.best:null,runs:L?L.runs:null,hard:!!S.hard});}});
+  wrapFn("xmasResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_gift_result",{camp:xCamp(),score:S.score||0,tier:L?L.tier:null,best:L?L.best:null,runs:L?L.runs:null,hard:!!S.hard});}});
+  /* v1.91.474 (Man): the hard gift game was never tracked; every Christmas result carries the camp id (the same id the leaderboard uses) so scores can be matched to a camp name */
+  wrapFn("xmasHardResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_hard_result",{camp:xCamp(),score:S.score||0,best:L?L.hb||0:null,runs:L?L.hruns||0:null,decor:typeof xhGot==="function"&&G?xhGot(G):null});}});
   wrapFn("xgFinish",{after:(r,pre,a)=>{const R=a[1]||{},T=typeof xgTier==="function"?xgTier(R.score||0,R.boss):null;
-    track("xmas_gang_result",{score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
+    track("xmas_gang_result",{camp:xCamp(),score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
   wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return !!(L&&L.fin);},after:(r,seen)=>{const L=xL();track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null});}});
   /* v1.91.435 (Man, 10 Dec: "track all of it") — story choices, hearts, money, fight detail, training, cards, side features, progress, performance */
   const GIRLS=["kati","mali","rin","ploy","fah","prod_B","pailin"];let ctx=null;
@@ -28035,7 +28410,7 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="2573324fcd";
+var B="e9a43d634a";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

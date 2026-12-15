@@ -1448,7 +1448,7 @@ const RG_JEALP={
 const RG_FRTEASE={kati:"ผู้จัดการไปกับ{c}มาเหรอคะ! คราวหน้าชวนหนูด้วยนะ หนูอยากรู้จัก{c}บ้าง",mali:"ไปกับ{c}มาใช่ไหมคะ~ เล่าให้มะลิฟังหน่อย ร้านไหนอร่อย มะลิจะจดไว้~",
  rin:"ไปกับ{c}มาค่ะ? ดี ข้อมูลคู่แข่งจากคนที่ใกล้ที่สุด เล่าให้ฉันฟังทีหลังนะคะ",ploy:"ไปกับ{c}มาเหรอ ดีแล้ว เธอต้องการเพื่อนในวงการเหมือนกัน",
  fah:"ไปเดินกับ{c}มาเหรอ! ครั้งหน้าชวนฟ้าด้วยดิ! ฟ้าจะได้ท้าวิ่งแข่ง"};
-function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if(typeof isFriendz==="function"&&isFriendz(G,g.id))return [{n:g.id,f:"happy",l:"casual",t:(RG_FRTEASE[g.id]||"ไปกับ{c}มาเหรอ สนุกไหม").replace(/\{c\}/g,champ)}];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
+function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if((typeof isFriendz==="function"&&isFriendz(G,g.id))||(typeof platonic==="function"&&platonic(G,g.id))||(typeof isPact==="function"&&isPact(G,g.id)))return [{n:g.id,f:"happy",l:"casual",t:(RG_FRTEASE[g.id]||"ไปกับ{c}มาเหรอ สนุกไหม").replace(/\{c\}/g,champ)}];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
   return [{n:g.id,f:"pout",l:"casual",t:P[k].replace(/\{c\}/g,champ)},{fx:G2=>{const R2=G2.region;R2.jealN=(R2.jealN||0)+1;if(mood){const f=G2.F[g.id];if(f)f.morale=Math.max(0,(f.morale||0)-mood);}}}];}
 const RG_PROV={};
 const RG_DATE={};

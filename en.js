@@ -683,7 +683,7 @@ const VET_FX={hit:.08,dmg:.25,ev:.06}; // calibrated: vet 1 ≈ +1 stat point
 const VENOM0={max:4,hp:.22,sta:.5};
 const hurtW=s=>s&&s.f.hurt?clamp(1-s.hp/(s.hp0||100),0,1):0;
 function fightSide(f,plan,rng){const sk=skillMods(f);if(typeof scFightMods==="function")scFightMods(f,sk); /* v1.91.177 support cards */{const m=mastery(f)*MK,s=mainStyle(f);if(m){if(s==="defense"){sk.evade+=MDEF.ev*m;sk.ctr+=MDEF.ctr*m;sk.ctrDmg+=MDEF.cd*m;}else{const w=s;sk.hit[w]=(sk.hit[w]||0)+MWPN.hit*m;sk.dmg[w]=(sk.dmg[w]||0)+MWPN.dmg*m;sk.pts[w]=(sk.pts[w]||0)+.1*m;}}}if(f.aura)sk.evade+=f.aura*.5;if(f.vet>0){const v=f.vet;for(const w of ["punch","kick","knee","elbow"]){sk.hit[w]=(sk.hit[w]||0)+VET_FX.hit*v;sk.dmg[w]=(sk.dmg[w]||0)+VET_FX.dmg*v;}sk.evade+=VET_FX.ev*v;}const gr=f.id==="kati"&&traitOf(f)!=="grit"?0:(f.grit||0)*(f.id==="kati"?traitK(f):1);if(gr)sk.evade+=gr*.4;
-  const hp0=100-(f.injury?15:0)+Math.round(gr*30)+(f.hpX||0),tl=f.trainLog||[];const brk=STA.brk+f.a.stamina*STA.brkK+(tl[tl.length-1]==="prep"?STA.prep:0)+(tl.slice(-2).includes("cond")?STA.cond:0)+(f.id==="fah"?STA.fah:0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).brk:0); /* Fah: hot-blooded and tireless, gets her breath back faster */
+  const hp0=100-(f.injury?15:0)+Math.round(gr*30)+(f.hpX||0),tl=f.trainLog||[];const brk=STA.brk+f.a.stamina*STA.brkK+(tl[tl.length-1]==="prep"?STA.prep:0)+(tl.slice(-2).includes("cond")?STA.cond:0)+(f.id==="fah"?STA.fah:0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).brk:0)+(f.camp==="player"&&typeof friendPerk==="function"?friendPerk(f).brk:0); /* Fah: hot-blooded and tireless, gets her breath back faster */
   return {f,id:f.id,name:f.name,plan,instr:"none",hp:hp0,hp0,brk,staMax:STA_TANK(f),sta:clamp(100-f.fatigue*.4+(peakForm(f)?PEAK.sta:0),40,100),peak:peakForm(f),pts:0,rpts:0,kd:0,cuts:0,
     thrown:0,landed:0,dmgDealt:0,legs:0,tac:{focus:"auto",pace:"steady",target:"head"},sk,prep:(f.camp==="player"?(HERO_K[f.id]||0)+(LINE_K[f.id]?(LINE_K[f.id][heroLine(f)]||0)+(LINE_KR[f.id]?(LINE_KR[f.id][heroLine(f)]||0)*clamp(((f.lvl||1)-25)/7,0,1):0):0):0)+(f.prepBonus?.04:0)+(peakForm(f)?PEAK.prep:0)+(f.counterPrep?.05:0)+sk.prep+(f.aura||0)+gr+(f.labPrep||0)+(f.camp==="player"?(f.facPrep||0):0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).prep:0),counterPrep:!!f.counterPrep,trait:traitOf(f),trk:traitK(f),mor:(f.morale-60)/400+sk.mor,wl:{punch:0,kick:0,knee:0,elbow:0}};
 }
@@ -1558,7 +1558,7 @@ function applyResult(G,F,booking){
     if(r.towel&&side==="A"){if(s.hp<20&&!off)me.injury=Math.max(me.injury,1);me.morale=clamp(me.morale-8,0,100);} /* v1.88: the towel spares her — at most a week off, but it stings */
     else if(s.hp<40&&!off&&mulberry32(F.seed+(side==="A"?1:2))()<(G.diff==="easy"&&me.camp==="player"?.25:.45)*(typeof careInjMul==="function"?careInjMul(me):1))me.injury=Math.max(me.injury,(G.diff==="easy"&&me.camp==="player"?1:2)+(s.hp<15?2:0)); /* v1.91.224 (Man): easy mode is the cosy one — fewer and shorter injuries for our fighters */
     if(res==="L"&&/KO|TKO/.test(r.type)&&!booking.pro&&!booking.ev)me.injury=Math.max(me.injury,booking.dm?1:G.diff==="easy"&&me.camp==="player"?2:3); // v1.37.1: a Death Match KO costs one week, not three
-    const pmods=passiveMods(me);if(traitOf(me)==="tt_laugh"&&res==="L"){pmods.moraleLoss+=1;for(const o of roster(G))if(o.id!==me.id)o.morale=clamp(o.morale+3,0,100);}if(isLov(G,me.id)&&lovSolo(G))pmods.moraleLoss+=.3;if(me.camp==="player"&&me.trust>=60)pmods.moraleLoss+=.25;if(typeof careOn==="function"&&careOn(me,"team"))pmods.moraleLoss+=.9;me.morale=clamp(me.morale+(res==="W"?10:res==="L"?-10*(1-Math.min(.9,pmods.moraleLoss)):2),0,100);
+    const pmods=passiveMods(me);if(traitOf(me)==="tt_laugh"&&res==="L"){pmods.moraleLoss+=1;for(const o of roster(G))if(o.id!==me.id)o.morale=clamp(o.morale+3,0,100);}if(isLov(G,me.id)&&lovSolo(G))pmods.moraleLoss+=.3;if(typeof friendPerk==="function"){const fp=friendPerk(me);pmods.lossXp+=fp.lossXp;pmods.moraleLoss+=fp.moraleLoss;}if(me.camp==="player"&&me.trust>=60)pmods.moraleLoss+=.25;if(typeof careOn==="function"&&careOn(me,"team"))pmods.moraleLoss+=.9;me.morale=clamp(me.morale+(res==="W"?10:res==="L"?-10*(1-Math.min(.9,pmods.moraleLoss)):2),0,100);
     // v1.21: beating someone stronger is worth more (ranking point, fame, EXP) — a reason to take the hard offers
     const gapR=effGap(G,me,op),upset=res==="W"&&gapR>.4;
     if(!off&&booking.tier!=="exhibition"&&booking.tier!=="special"&&!booking.tg&&!booking.vc&&!booking.cup&&booking.tier!=="lab"&&booking.tier!=="final"){const rk=G.rank[me.div][me.id];if(rk){rk.pts+=res==="W"?(gapR<-.6?2:3)+(upset?1:0):res==="D"?1:0;/* v1.47: farming weaker fighters earns fewer ranking points */rk[res==="W"?"w":res==="L"?"l":"d"]++;}}
@@ -3130,6 +3130,17 @@ const add=(G,id,k,v)=>{const f=G.F[id];if(!f)return;if(k==="bond"&&v>0&&typeof p
 const HEART_TIERS=[[1,"Acquaintance"],[3,"Teammate"],[5,"Close"],[8,"Special"],[10,"Deeply bonded"],[15,"Kindred"],[20,"Inseparable"],[25,"Most important person"],[30,"Partner in the ring"]];
 const LOVER_TIERS=[[1,"Lover"],[15,"Kindred sweetheart"],[20,"Inseparable pair"],[25,"Soon-to-be partner"],[30,"Life partner"]];
 const hTot=f=>((f&&f.bond)||0)+((f&&f.bondX)||0);
+/* v1.91.475 (Man, 15 Dec: "no switch — the player's own choices decide what each relationship becomes, and with whom"):
+   every answer in a bond scene leans her a little towards love (+1) or friendship (-1) — G.lean[id], never shown.
+   At closeness 75 + trust 40 a friendship lean gets the promise scene (PACT_EVENTS) instead of a confession; either scene can turn the other way.
+   Once she is a sworn friend (G.rel.per[id]="friend") she climbs her own ladder (FRIEND_TIERS) and never confesses; telling her yourself still works. */
+const FRIEND_TIERS=[[1,"Acquaintance"],[3,"Teammate"],[5,"Close"],[8,"Kindred friend"],[10,"Camp siblings"],[15,"Siblings who just know"],[20,"The Sirichai Family"],[25,"True friend"],[30,"Partners in the ring"]];
+function relMode(G,id){const R=G&&G.rel;return (R&&id&&R.per&&R.per[id])||"love";}
+const leanOf=(G,id)=>(G&&G.lean&&G.lean[id])||0;
+function leanAdd(G,id,v){G.lean=G.lean||{};G.lean[id]=Math.max(-6,Math.min(6,(G.lean[id]||0)+v));}
+function setFriend(G,id,on){G.rel=G.rel||{};G.rel.per=G.rel.per||{};if(on)G.rel.per[id]="friend";else delete G.rel.per[id];}
+const platonic=(G,id)=>relMode(G,id)==="friend";
+const isPact=(G,id)=>!!(G&&G.pact&&G.pact[id]!=null);
 // relationship state, written to work with a single romance (G.romance) and with several lovers / promises / exes (G.lovers, G.promise, G.exAbs)
 function relState(G,id){if(!G||!id)return null;const L=Array.isArray(G.lovers)?G.lovers:(G.romance?[G.romance]:[]);if(L.includes(id))return "lover";
   if(G.promise&&G.promise[id]!=null)return "promise";if(G.exAbs&&G.exAbs[id]!=null)return "ex";const R=G.region;if(R&&R.lov&&R.lov[id]!=null)return "lover";if(R&&R.ex&&R.ex[id]!=null)return "ex";if(G.xlov&&G.xlov[id]!=null)return "lover";if(G.xlex&&G.xlex[id]!=null)return "ex";return null;} /* v1.91.28: regional champions keep their own romance track (G.region.lov / .ex) */
@@ -3146,7 +3157,7 @@ function heartLv(f){const b=Math.max(0,Math.min(100,(f&&f.bond)||0)),x=Math.max(
 const heartCapLv=G=>G&&G.flags&&G.flags.intl?30:G&&G.flags&&G.flags.national?28:G&&G.region?25:20;
 const heartCapped=(G,f)=>!!(G&&f)&&(f.bond||0)+(f.bondX||0)>=heartAt(heartCapLv(G));
 const HEART_NEXT={20:"up to Lv.25 in the regional chapter",25:"up to Lv.28 in the national chapter",28:"up to Lv.30 in the international chapter",30:""};
-const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null;if(st==="ex")return "Ex";const T=st==="lover"?LOVER_TIERS:HEART_TIERS;
+const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null;if(st==="ex")return "Ex";const T=st==="lover"?LOVER_TIERS:id&&typeof G!=="undefined"&&G&&platonic(G,id)?FRIEND_TIERS:HEART_TIERS;
   let n=T[0][1];for(const [m,t] of T)if(lv>=m)n=t;return st==="promise"&&lv>=8&&lv<15?"Promised":n;};
 
 const EVENTS=[
@@ -3528,12 +3539,16 @@ const LK_LINES={
 
 const BOND_EVENTS={
  kati:{lv1:[{n:"kati",f:"sad",t:"Manager… sometimes I'm scared that if I lose, you'll be disappointed and leave like everyone else"},
-   {choice:[{t:"I'm not here because you win",fx:G=>add(G,"kati","trust",6),then:[{n:"kati",f:"flustered",t:"…Remember that. I'll hold you to it every time I lose"}]},
-            {t:"If we lose, we lose together",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"Together… what a nice word"}]}]}]},
- mali:{lv1:[{n:"mali",f:"sad",t:"You know, I smile all the time because I'm scared that if I stop, people will see how afraid I am"},{n:"mali",f:"flustered",t:"But with you I don't have to try to smile. Funny, isn't it"}]},
- rin:{lv1:[{n:"rin",f:"flustered",t:"I made a spreadsheet of everyone's stats in camp… including you"},{n:"rin",f:"happy",t:"Your 'trust' cell, I've already set to the maximum. Don't make me change it"}]},
- ploy:{lv1:[{n:"ploy",f:"sad",t:"Sometimes I wonder what my life would be like if I'd chosen Sirichai instead of Golden Tiger back then"},{n:"ploy",f:"happy",t:"…Forget I said that. But thank you for listening"}]},
- fah:{lv1:[{n:"fah",f:"flustered",t:"Hey, everyone else backs off when they see the tattoo. You walked right up for a closer look. Grandma took me to get this tiger when I was fifteen, you know."},{n:"fah",f:"happy",t:"Grandma said a tiger doesn't mean fierce, it means protecting… Fah's still not very good at that"}]},
+   {choice:[{t:"I'm not here because you win",fx:G=>{add(G,"kati","trust",6);leanAdd(G,"kati",2);},then:[{n:"kati",f:"flustered",t:"…Remember that. I'll hold you to it every time I lose"}]},
+            {t:"If we lose, we lose together",fx:G=>{add(G,"kati","bond",4);leanAdd(G,"kati",-2);},then:[{n:"kati",f:"happy",t:"Together… what a nice word"}]}]}]},
+ mali:{lv1:[{n:"mali",f:"sad",t:"You know, I smile all the time because I'm scared that if I stop, people will see how afraid I am"},{n:"mali",f:"flustered",t:"But with you I don't have to try to smile. Funny, isn't it"},
+   {choice:[{t:"Then with me, you don't have to smile.",fx:G=>leanAdd(G,"mali",2),then:[{n:"mali",f:"flustered",t:"…When you say that, I can't stop smiling."}]},{t:"Everyone at camp can be a place for you to rest, Mali.",fx:G=>leanAdd(G,"mali",-2),then:[{n:"mali",f:"happy",t:"Mm… this camp really feels like home."}]}]}]},
+ rin:{lv1:[{n:"rin",f:"flustered",t:"I made a spreadsheet of everyone's stats in camp… including you"},{n:"rin",f:"happy",t:"Your 'trust' cell, I've already set to the maximum. Don't make me change it"},
+   {choice:[{t:"I'll never make you change it.",fx:G=>leanAdd(G,"rin",2),then:[{n:"rin",f:"flustered",t:"…I'll log that promise as well."}]},{t:"Your box in my heart is maxed out too.",fx:G=>leanAdd(G,"rin",-2),then:[{n:"rin",f:"happy",t:"The data matches both ways. …Good. A very stable team."}]}]}]},
+ ploy:{lv1:[{n:"ploy",f:"sad",t:"Sometimes I wonder what my life would be like if I'd chosen Sirichai instead of Golden Tiger back then"},{n:"ploy",f:"happy",t:"…Forget I said that. But thank you for listening"},
+   {choice:[{t:"I'm glad I met you now, whatever camp you're in.",fx:G=>leanAdd(G,"ploy",2),then:[{n:"ploy",f:"flustered",t:"…Saying something like that, I don't know what face to make."}]},{t:"Which camp doesn't matter. You can always talk to me.",fx:G=>leanAdd(G,"ploy",-2),then:[{n:"ploy",f:"happy",t:"Then I'll call to complain a lot. Get your ears ready."}]}]}]},
+ fah:{lv1:[{n:"fah",f:"flustered",t:"Hey, everyone else backs off when they see the tattoo. You walked right up for a closer look. Grandma took me to get this tiger when I was fifteen, you know."},{n:"fah",f:"happy",t:"Grandma said a tiger doesn't mean fierce, it means protecting… Fah's still not very good at that"},
+   {choice:[{t:"That design really suits you.",fx:G=>leanAdd(G,"fah",2),then:[{n:"fah",f:"flustered",t:"Huh! …Are you praising the tattoo or praising me? Answer!"}]},{t:"You already protect the younger kids at camp every day.",fx:G=>leanAdd(G,"fah",-2),then:[{n:"fah",f:"happy",t:"…Yeah, that's true. Then you're on the list of people Fah protects too."}]}]}]},
 };
 /* v1.91.436 (Man, 11 Dec: Fah gets the most gifts but the fewest dates per chat — give players a reason to take her out)
    FAH_TREAT: the 7th gift → Fah pays it back at her childhood sausage stall · FAH_YAI: her 2nd date → Grandma calls, Fah goes quiet, promises the old house by the Ping (the ♥15 scene) */
@@ -3542,8 +3557,8 @@ const FAH_TREAT=[{n:"fah",f:"flustered",t:"Hey! You've given Fah seven things no
  {n:"nar",bg:"market",t:"A tiny Isan sausage stall by the market. Fah orders you two sticks and herself five, then pays one baht coin at a time, very carefully."},
  {n:"fah",f:"happy",t:"Grandma's been bringing Fah here since Fah was this small. The auntie still remembers Fah… Fah's never brought anyone here, okay?"},
  {n:"fah",f:"flustered",t:"…It doesn't mean anything! Fah's just paying you back!"},
- {choice:[{t:"Then next time it's my treat.",then:[{n:"fah",f:"flustered",l:"casual",t:"…Fine! But Fah picks the place! And don't keep Fah waiting!"}]},
-  {t:"This is really good. Thanks, Fah.",then:[{n:"fah",f:"happy",l:"casual",t:"Right?! Best sausage in Chiang Mai. Fah told you!"},
+ {choice:[{t:"Then next time it's my treat.",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…Fine! But Fah picks the place! And don't keep Fah waiting!"}]},
+  {t:"This is really good. Thanks, Fah.",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"Right?! Best sausage in Chiang Mai. Fah told you!"},
    {n:"nar",t:"On the walk back, Fah says quietly, without looking at you, \"Next time you ask Fah out… Fah's not asking first twice.\""}]}]}];
 const FAH_YAI=[{n:"nar",t:"On the way back, the phone in Fah's bag rings. The ringtone is a very old luk thung song."},
  {n:"fah",f:"angry",t:"Grandma! Fah told you, press the green button once, no need to press it again… Huh? No, Fah's not shouting!"},
@@ -3554,8 +3569,38 @@ const FAH_YAI=[{n:"nar",t:"On the way back, the phone in Fah's bag rings. The ri
  {n:"fah",f:"angry",t:"Fah meant the people at the camp! Don't smile like that!"},
  {n:"fah",f:"sad",t:"…Grandma can't really use a phone. But she calls after every fight, and every time Fah's out late. She's scared Fah won't come home. Because someone left home once and never came back."},
  {n:"fah",f:"flustered",t:"The old house by the Ping where Fah lived as a kid… If you haven't vanished by then, Fah'll take you to see it someday."},
- {choice:[{t:"I'm not going anywhere.",then:[{n:"fah",f:"flustered",l:"casual",t:"…You said it! Fah's remembering that. No taking it back!"}]},
-  {t:"Say hi to your grandma for me.",then:[{n:"fah",f:"happy",l:"casual",t:"Grandma's definitely gonna ask 'who's that?' …What's Fah supposed to say?!"}]}]}];
+ {choice:[{t:"I'm not going anywhere.",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…You said it! Fah's remembering that. No taking it back!"}]},
+  {t:"Say hi to your grandma for me.",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"Grandma's definitely gonna ask 'who's that?' …What's Fah supposed to say?!"}]}]}];
+/* v1.91.475 (Man): a second crossroads at closeness 60 — one answer leans towards love, the other towards friendship (G.lean, hidden) */
+const FORK60={
+ kati:[{n:"nar",t:"Kati runs over with her phone. Her best friend Nun has sent photos of an older friend's wedding at the morning market."},{n:"kati",f:"happy",t:"Nun asks me every day when Ti is going to bring someone to our usual chicken rice place."},{n:"kati",f:"flustered",t:"And I tell her… I don't know yet."},
+  ["When that day comes, I'd like to be the one you take.","Manager! …If you say things like that, I'll be thinking about it all night."],["Introduce me to Nun. Your friend is my friend.","Really?! Nun will definitely make a welcome sign. …And spell it wrong again."]],
+ mali:[{n:"nar",t:"Mali sets a tray of Chaiya salted-egg khanom khrok in front of you, still steaming."},{n:"mali",f:"happy",t:"The opening menu! Nobody's tasted it yet. You try it first~"},
+  ["When you open the shop, I want to be a regular for life.","…For life? Then I'll reserve the window table just for you."],["Call the whole camp to taste it. It's this good.","Good! Fah will fight for the last one for sure. This time I'll really be fierce~"]],
+ rin:[{n:"rin",f:"flustered",t:"I haven't been sleeping well lately. My head keeps looping on the same thing."},{n:"rin",f:"sad",t:"It's not even about a fight, which is very strange for me."},
+  ["About what… or is it about me?","…No comment. Not enough data."],["Then let's take a walk around the camp tonight and just talk.","Walking really does lower stress. …Let's go."]],
+ ploy:[{n:"ploy",f:"pout",t:"If one day I knock down one of your fighters, will you still talk to me the same?"},
+  ["I'll be waiting for you behind the ring, same as always.","…Remember that. I'll be looking for you."],["Of course. Then we'll sit down and break that fight down together.","Hmph. The best rival is the best friend."]],
+ _ploy:[{n:"nar",t:"Ploy calls you behind the camp and points to a small chili plant with its first flower."},{n:"ploy",f:"happy",t:"I haven't named this one yet. Dad asks for a photo of the garden every week. I'd like someone in the picture for once."},
+  ["Take one of just the two of us. Send it to your dad.","…If I send that, Dad will definitely call to ask who this is. What do I tell him?"],["Call everyone for a group photo in front of the garden.","Good. Fah has to make a tiger face, Mali does a peace sign. Dad will love it."]],
+ fah:[{n:"fah",f:"flustered",t:"Grandma asked who you are. What am I supposed to say?"},
+  ["Tell Grandma I'm someone special to you.","You said it! I'm really telling Grandma!"],["Tell her I'm your friend for life.","Friend for life… okay! Grandma will love that."]]};
+const fork60Due=(G,id)=>{const f=G.F[id];return !!FORK60[id]&&!!f&&(f.bond||0)>=60&&!!G.seen["b1_"+id]&&!G.seen["f60_"+id]&&!isLovAny(G,id)&&!platonic(G,id);};
+function fork60Steps(G,id,look){G.seen["f60_"+id]=true;const L=pk(G,id,FORK60),lines=L.filter(x=>!Array.isArray(x)),[a,b]=L.filter(Array.isArray);
+  return [...lines.map(x=>({l:look,...x})),{choice:[{t:a[0],fx:G2=>leanAdd(G2,id,2),then:[{n:id,f:"flustered",l:look,t:a[1]}]},{t:b[0],fx:G2=>leanAdd(G2,id,-2),then:[{n:id,f:"happy",l:look,t:b[1]}]}]}];}
+
+/* v1.91.475 (Man: "real choices, not answers picked at random"): small moments at the end of some dates — every other date while she is
+   closeness 20–74, not yet a lover or sworn friend. One answer leans towards love (+1), the other towards friendship (-1). Six, in turn, per girl. */
+const DATE_MOM=[
+ {t:n=>`On the way back it drizzles, and there's only one umbrella.`,a:["Hold the umbrella over her, even if half of you gets wet",n=>`${n} glances at your wet shoulder, then quietly moves a little closer.`],b:["Race back to camp through the rain together",n=>`You both reach camp soaked. ${n} laughs so hard she has to sit down on the porch.`]},
+ {t:n=>`A roadside flower seller holds out roses.`,a:["Buy one for her",n=>`${n} takes it and is quiet all the way back, holding the flower more carefully than a glove.`],b:["Buy a big bunch for the camp dining hall",n=>`${n} carries the bigger bunch and says the camp will look brighter.`]},
+ {t:n=>`The place has two free tables: a small one by the window and a long one in the middle.`,a:["Take the small table by the window",n=>`The evening light falls right on the table. ${n} doesn't talk much, but smiles through the whole meal.`],b:["Take the long table, in case anyone from camp joins",n=>`Coach Daeng actually drops by, and the long table fills with laughter. ${n} doesn't stop telling camp stories.`]},
+ {t:n=>`Before you part ways, ${n} asks if you had fun today.`,a:["The best, because I came with you.",n=>`${n} turns away very fast, but both her ears are red.`],b:["It was. Let's bring the others next time.",n=>`${n} nods, then counts on her fingers who to invite.`]},
+ {t:n=>`Before heading back, you'd like a photo to remember the day.`,a:["A selfie of the two of you",n=>`${n} leans in to fit in the frame, then asks for the photo to use as her phone wallpaper.`],b:["Ask someone nearby to take it, then send it to the camp group",n=>`The camp group chat explodes with stickers. ${n} laughs while reading every message.`]},
+ {t:n=>`A cold wind blows. ${n} hugs her arms tight.`,a:["Give her your jacket",n=>`${n} pulls the jacket tighter, even though it's far too big for her.`],b:["Stop for hot Ovaltine, and bring some back for everyone",n=>`${n} carries a bag of ten hot Ovaltines back to camp, very proud of herself.`]}];
+function dateMoment(G,id){const f=G.F[id];if(!LOVE_IDS.includes(id)||isLovAny(G,id)||isPact(G,id)||platonic(G,id))return [];const b=f.bond||0;if(b<20||b>=75)return [];
+  f.momN=(f.momN||0)+1;if(f.momN%2)return [];const k=(f.momI||0)%DATE_MOM.length;f.momI=(f.momI||0)+1;const M=DATE_MOM[k],n=f.name;
+  return [{n:"nar",t:M.t(n)},{choice:[{t:M.a[0],fx:G2=>leanAdd(G2,id,1),then:[{n:"nar",t:M.a[1](n)}]},{t:M.b[0],fx:G2=>leanAdd(G2,id,-1),then:[{n:"nar",t:M.b[1](n)}]}]}];}
 const LOVE_EVENTS={
  kati:[{n:"nar",t:"After evening training, Kati calls you to sit on the ring apron. The gym lights have just gone half off"},
   {n:"kati",f:"flustered",t:"Manager… I know we should keep work and personal things apart, but I want to say it straight, just once"},
@@ -3580,7 +3625,7 @@ const isPartner=(G,id)=>partners(G).includes(id);
 const romOf=(G,id)=>isLov(G,id)&&!inHm(G,id); // lover-only scenes; on the harem route the top scenes give way to group ones
 const romFirst=G=>G.harem&&!hmOut(G).length?null:(lovList(G).find(k=>!inHm(G,k))||null);
 function setLovers(G,L){G.lovers=[...new Set(L)];G.romance=G.lovers[0]||null;G.romWk=G.romance?((G.lovWk||{})[G.romance]??null):null;}
-function takeLover(G,id){const solo=!partners(G).some(k=>k!==id)&&!rgLovN(G);if(!solo&&G.mono)delete G.mono;if(G.friendz)delete G.friendz[id];G.lovWk=G.lovWk||{};G.lovWk[id]=absWeek(G);if(G.promise)delete G.promise[id];if(G.exAbs)delete G.exAbs[id];setLovers(G,[...lovList(G),id]);if(solo)add(G,id,"morale",15);if(typeof monoSync==="function")monoSync(G);}
+function takeLover(G,id){setFriend(G,id,false);const solo=!partners(G).some(k=>k!==id)&&!rgLovN(G);if(!solo&&G.mono)delete G.mono;if(G.friendz)delete G.friendz[id];G.lovWk=G.lovWk||{};G.lovWk[id]=absWeek(G);if(G.promise)delete G.promise[id];if(G.exAbs)delete G.exAbs[id];setLovers(G,[...lovList(G),id]);if(solo)add(G,id,"morale",15);if(typeof monoSync==="function")monoSync(G);}
 const isAway=(G,id)=>{const f=G&&G.F&&G.F[id];return !!(f&&f.awayAbs!=null&&absWeek(G)<f.awayAbs);};
 const awayLeft=(G,id)=>isAway(G,id)?G.F[id].awayAbs-absWeek(G):0;
 const awaySpeaks=(G,steps)=>(steps||[]).some(x=>x&&typeof x.n==="string"&&isAway(G,x.n));
@@ -3599,23 +3644,23 @@ const awayWord=(G,id)=>G.F[id].camp==="player"?"Left camp":"Not in touch";
 /* v1.91.72 (Man): a regional champion who has not joined the camp is not a "camp-mate" yet — that rung reads "friend from another camp" for her */
 const RG_CHAMP_IDS=["baibua","tabtim","alicia","chaba"];
 const outChamp=f=>!!(f&&(RG_CHAMP_IDS.includes(f.id)||f.id==="prod_B"||f.id==="pailin")&&f.camp!=="player"); /* v1.91.122: Baiyok / Pailin too */
-const tierFor=(n,f)=>n==="Teammate"&&outChamp(f)?"Friend from another camp":n;
+const tierFor=(n,f)=>{const out=outChamp(f)||(f&&f.camp&&f.camp!=="player");if(n==="Teammate"&&outChamp(f))return "Friend from another camp";if(out&&n==="Camp siblings")return "Siblings from another camp";if(out&&n==="The Sirichai Family")return "Like family";return n;};
 function relLabel(G,f,lv,short){return tierFor(relLabel0(G,f,lv,short),f);}
 function relLabel0(G,f,lv,short){const id=f&&f.id;if(G&&id&&G.F&&G.F[id]&&isAway(G,id)&&G.F[id].awayWhy==="train"){const n=awayLeft(G,id);return short?"Training away":`Away training (${n} wk)`;}
   if(G&&id&&G.F&&G.F[id]&&isAway(G,id)){const w=G.F[id].awayWhy==="break"?"Heartbroken":"Sulking";return short?w:`${w} · ${awayWord(G,id)} (back in ${awayLeft(G,id)} wk)`;}
   return relBase(G,f,lv);}
 /* the ladder shown in her profile: the same labels, the current step lit — lovers climb their own ladder (LOVER_TIERS) */
-const REL_DESC={"Friend from another camp":"In another camp, but you chat now and then","Acquaintance":"Still calls you \"Manager\", a bit stiffly","Teammate":"Jokes around, texts about everyday things","Close":"Sometimes lets your name slip · shares personal stories","Special":"Always calls you by name",
+const REL_DESC={"Kindred friend":"Tells you things she has never told anyone · messages you nearly every day","Camp siblings":"Same table at dinner, can tease each other about anything","Siblings from another camp":"Different camps, but close as siblings","Siblings who just know":"One look and you know if the other one is okay today","The Sirichai Family":"This camp is home, and you're her family","Like family":"Wherever she is, she counts you as family","True friend":"Win or lose, you're the first one she looks for","Partners in the ring":"There's always a place for you in her corner · friends until you're old","Friend from another camp":"In another camp, but you chat now and then","Acquaintance":"Still calls you \"Manager\", a bit stiffly","Teammate":"Jokes around, texts about everyday things","Close":"Sometimes lets your name slip · shares personal stories","Special":"Always calls you by name",
   "Deeply bonded":"On the same page about almost everything","Kindred":"One look and she knows what you're thinking","Inseparable":"Misses you after a single week apart","Most important person":"You're the first person she thinks of","Partner in the ring":"In the same corner, in the ring and out of it",
   "Lover":"Together","Kindred sweetheart":"Together long enough to know each other's every thought","Inseparable pair":"Can't be apart anymore","Soon-to-be partner":"Starting to talk about the future","Life partner":"Walking the whole road together",
   "Promised":"A promise made, waiting for the day you're in the same camp","Close friend":"You said no once, but you still matter to each other","Ex":"You used to date. Still a little awkward"};
-const REL_BRANCH=[["lover","Lover"],["promise","Promised"],["friend","Close friend"],["ex","Ex"]];
+const REL_BRANCH=[["lover","Lover"],["promise","Promised"],["pact","True friend"],["friend","Close friend"],["ex","Ex"]];
 /* what she is to you: lover / promise / ex (relState) or a close friend after you said no */
-const relKind=(G,f)=>{const id=f&&f.id;if(!G||!id||!G.F||!G.F[id])return null;const st=relState(G,id);if(st)return st;return isFriendz(G,id)&&(G.F[id].bond||0)>=40?"friend":null;};
+const relKind=(G,f)=>{const id=f&&f.id;if(!G||!id||!G.F||!G.F[id])return null;const st=relState(G,id);if(st)return st;return !platonic(G,id)&&isFriendz(G,id)&&(G.F[id].bond||0)>=40?"friend":null;};
 const isMonoT=(G,f)=>{try{const T=G&&f&&typeof loveTitle==="function"?loveTitle(G,f):null;return !!T&&T.k==="mono";}catch(e){return false;}}; /* v1.91.32: one love after a year — her own label, frame and ring call */
 function relBase(G,f,lv){lv=lv!=null?lv:heartLv(f||{}).lv;const k=relKind(G,f);
   if(k==="lover"&&isMonoT(G,f))return "💍 Soulmate";
-  if(k==="lover")return heartTier(lv,f.id)+" ♥"+(inHm(G,f.id)?" (harem)":"");if(k==="friend")return "Close friend";if(k)return heartTier(lv,f.id);return heartTier(lv);}
+  if(k==="lover")return heartTier(lv,f.id)+" ♥"+(inHm(G,f.id)?" (harem)":"");if(k==="friend")return "Close friend";if(k)return heartTier(lv,f.id);if(G&&platonic(G,f.id))return heartTier(lv,f.id)+(isPact(G,f.id)?" 🤝":"");return heartTier(lv);}
 const relIsStatus=(G,f)=>!!relKind(G,f)||!!(G&&f&&f.id&&isAway(G,f.id));
 /* beside the name: only where she is right now */
 function relTag(G,f){return "";} /* v1.89.11: everything about the relationship now sits in the one label under the hearts */
@@ -3629,7 +3674,7 @@ const loveNoGap=(G,id)=>{const a=(G.loveNoAbs||{})[id];if(a!=null)return absWeek
    and after anyone confesses the others wait 4 weeks, so they do not come one a week like clockwork. Only rolled when everything else already says yes. */
 const CONF_GAP=4,CONF_P=.4,CONF_MAX=3;
 /* the first time she is ready she almost says it and backs off (G._almost) — the real confession comes on a later date: 40% each, certain on the 3rd after */
-function confGo(G,id,first){if(absWeek(G)-(G.lastConfAbs??-99)<CONF_GAP)return false;G.confTry=G.confTry||{};const n=(G.confTry[id]||0)+1;G.confTry[id]=n;
+function confGo(G,id,first){if(platonic(G,id))return false;if(absWeek(G)-(G.lastConfAbs??-99)<CONF_GAP)return false;G.confTry=G.confTry||{};const n=(G.confTry[id]||0)+1;G.confTry[id]=n;
   if(first&&n===1){G._almost=id;return false;}const k=first?n-1:n;
   if(k>=CONF_MAX||Math.random()<CONF_P){G.lastConfAbs=absWeek(G);delete G.confTry[id];return true;}return false;}
 const LOVE_ALMOST={kati:[["flustered","Manager… there's something I've wanted to tell you for a long time. It's…"],["happy","…It's nothing! Please forget it. Let's head back to camp."]],
@@ -3965,6 +4010,55 @@ const LOVE_AGAIN={kati:"Manager… I haven't forgotten that day. I'm not waiting
   fah:"About that day, forget it! …If you can't, fine. Fah hasn't forgotten either"};
 const LOVE_NO={kati:"…Mm, I understand. Thank you for answering honestly. Tomorrow I'm still your fighter, same as always",mali:"It's okay! I'm still at this camp, still the same team as always",
   rin:"Understood. New data, new model. It's completely fine",ploy:"Understood. See you in the ring",fah:"Huh! …Fine, fine, but Fah won't hold back in the ring!"};
+/* v1.91.475 (Man): the friendship route's big moment — at closeness 75 + trust 40 she asks for a promise to walk the road together, instead of confessing.
+   Both answers keep the promise; it lights 🤝 on her ladder, trust +5, morale +10. */
+const PACT_EVENTS={
+ kati:[{n:"nar",t:"On the camp roof at 10 p.m., with the lights of Chiang Mai and Doi Suthep in view, Kati hugs her knees and sits down beside you."},
+  {n:"kati",f:"sad",t:"Manager, I train every night because I'm scared that if I stop, everything will disappear again. The camp, the people… like that night."},
+  {n:"kati",f:"happy",t:"But you came back. That summer you dumped me in the ditch and went back to Bangkok… This time you came back and didn't leave."},
+  {n:"kati",f:"flustered",t:"Can I ask for one promise? I'll give everything in every fight. And you stay here with us. We get there together."}],
+ mali:[{n:"nar",t:"Mali is hiding something behind her back: a jasmine wrist garland, strung so tightly the whole porch smells of it."},
+  {n:"mali",f:"happy",t:"I strung it myself. I've strung garlands since I was five, but this was the slowest one of my life~"},
+  {n:"mali",f:"flustered",t:"Mom taught me a wrist garland is for someone you want beside you for a long time. I don't have an older brother or sister, just little siblings… I want you to be one more person in my family."}],
+ rin:[{n:"nar",t:"Rin hands you her tablet: an analysis table of everyone in the camp, with a single empty box."},
+  {n:"rin",f:"happy",t:"That box is yours. I didn't forget it. You're not a variable. You're a constant."},
+  {n:"rin",f:"flustered",t:"However the fight turns out, you're still there. The people I trust a hundred percent don't fill one hand. I want you to know you're one of them."},
+  {n:"rin",f:"happy",t:"One promise, please. Whatever happens, we always tell each other the truth."}],
+ ploy:[{n:"nar",t:"Ploy is waiting for you outside the stadium late at night, holding two bottles of water."},
+  {n:"ploy",f:"pout",t:"People in this sport call me a genius. It makes it sound like I never had to try."},
+  {n:"ploy",f:"happy",t:"You're the one who saw my five a.m.s, even from another camp."},
+  {n:"ploy",f:"flustered",t:"Two promises. Whatever day we end up in opposite corners, we never hate each other, and we never go easy on each other."}],
+ _ploy:[{n:"nar",t:"5 a.m. Ploy sets her mom's thermos of oolong tea next to you at the edge of the vegetable bed, and sits down without asking."},
+  {n:"ploy",f:"happy",t:"The kids like to say I can train that hard because I'm a genius. I never argue."},
+  {n:"ploy",f:"flustered",t:"But you see me get up at 4:55 every morning. …Just having someone see it, I don't have to carry it all alone anymore."},
+  {n:"ploy",f:"happy",t:"Let's promise. Whenever one of us carries too much, the other has to say so. No waiting until someone falls."}],
+ fah:[{n:"nar",t:"Fah drags you out behind the camp like she has something big to say."},
+  {n:"fah",f:"angry",t:"Listen. I'm only saying this once. Don't make that face."},
+  {n:"fah",f:"flustered",t:"Grandma says a true friend is someone who still picks up when you call at 2 a.m."},
+  {n:"fah",f:"happy",t:"…You always pick up when I call. So I've decided: you're my friend for life. No arguments!"}]};
+const PACT_CH={
+ kati:[["Promise. We'll reach the belt together.","Then pinky promise! …I'm not being childish. It's a ceremony."],["This camp is home. I'm not going anywhere.","Home? …Mm. I really like that word."]],
+ mali:[["Hold out your wrist for her to tie","Whenever the flowers wilt, come get a new one from me. I'll string you one every week~"],["Then teach me to string one for you.","Hands that stiff… sure! I'll teach you myself. However crooked it is, I'll wear it."]],
+ rin:[["Promise. I'll stay your constant.","Good. Then I don't have to recalculate."],["You're my constant too, Rin.","…I've logged that data. I'm never deleting it."]],
+ ploy:[["Deal. Both of them.","Good. Then we can stand side by side, even from opposite corners."],["And after the fight, we go eat together.","…I pick the place. You pay."]],
+ _ploy:[["Promise. And I'll run with you at five tomorrow.","4:55. Don't be late. I won't wake you."],["Let's start today. Let me dig the garden trench instead.","…Fine. The hoe's behind the shed. I'll have tea ready."]],
+ fah:[["No objection. Friends for life it is.","Yeah! Then bump fists with me."],["You can call at 2 a.m., you know.","Who'd call at that hour?! …but I'll remember it."]]};
+/* in her confession: "you matter to me — as my truest friend" turns it into the promise, and she does not ask again */
+const PACT_TURN={kati:"…True friend? Mm. If it's you, I'll take it, even if I'm embarrassed I said it.",mali:"My face is all red… but that word made me happy too. True friends it is.",
+  rin:"Understood. Model updated. The result is still good. True friends.",ploy:"…Fine. True friends are just as rare. Don't make me regret it.",fah:"…Fine! But Fah's true friend has to pick up at 2 a.m. No complaining!"};
+const pactOpt=(G,id)=>({t:"You matter to me, as my truest friend.",fx:G3=>{swear(G3,id);if(G3.noCnt)delete G3.noCnt[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_TURN[id]},{n:"nar",t:`🤝 ${G.F[id].name}: the promise to walk this road together · trust +5 · morale +10`}]});
+/* old saves too: a girl you already turned down ("stay by my side") gets the promise scene once she is close enough */
+const pk=(G,id,M)=>(G.F[id]&&G.F[id].camp==="player"&&M["_"+id])||M[id]; /* "_ploy": once she trains at Sirichai she says "พี่" */
+const pactDue=(G,id)=>{const f=G.F[id];return !!f&&!!f.met&&(platonic(G,id)||leanOf(G,id)<0||isFriendz(G,id))&&!!PACT_EVENTS[id]&&!isPact(G,id)&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=75&&(f.trust||0)>=40&&!G.seen["pact_"+id];};
+function pactSteps(G,id){G.seen["pact_"+id]=true;const f=G.F[id];
+  return [...pk(G,id,PACT_EVENTS).map(x=>({l:"casual",...x})),{choice:[...pk(G,id,PACT_CH).map(([t,r])=>({t,fx:G2=>{swear(G2,id);},
+    then:[{n:id,f:"happy",l:"casual",t:r},{n:"nar",t:`🤝 ${f.name}: the promise to walk this road together · trust +5 · morale +10`}]})),
+    ...(typeof xlIs==="function"&&xlIs(id)||!PACT_MORE[id]?[]:[{t:"\"Honestly, I feel more than friendship\"",fx:G2=>{if(G2.lean)delete G2.lean[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_MORE[id]},...cheatWarn(G,id),{choice:[
+      {t:yesTxt(G,id,"I like you, and not as a friend."),fx:G3=>takeAny(G3,id),then:[{n:id,f:"flustered",l:"casual",t:yesLine(G,id)}]},
+      {t:"Forget what I said. Being friends like this is good.",fx:G3=>swear(G3,id),then:[{n:id,f:"happy",l:"casual",t:pk(G,id,PACT_CH)[0][1]},{n:"nar",t:`🤝 ${f.name}: the promise to walk this road together`}]}]}]}])]}];}
+function swear(G,id){(G.pact=G.pact||{})[id]=absWeek(G);setFriend(G,id,true);if(G.friendz)delete G.friendz[id];add(G,id,"trust",5);add(G,id,"morale",10);}
+const PACT_MORE={kati:"Eh… Manager, if you say it like that, I'll start thinking too far ahead.",mali:"More than friends… what do you mean? My heart's racing too fast to keep up.",
+  rin:"…That variable isn't in my model at all. Could you explain a bit more?",ploy:"…Say that again. I want to be sure I heard it right.",fah:"Huh!? Wait wait wait, what are you saying!"};
 
 function pickTalk(f,rng){const pool=TALK[f.id];f.talked=f.talked||[];
   const c=pool.map((_,i)=>i).filter(i=>!f.talked.includes(i));if(!c.length)return null;
@@ -4013,31 +4107,192 @@ function dateScene(G,id,act){
         {n:"nar",t:`Bond with ${f.name} ${(real>=0?"+":"")+real}${HL.max?" · hearts maxed":heartCapped(G2,f)?" · hearts are full for this chapter":` · ${hleft} to ♥${HL.lv+1}`}${pref==="like"?" · it's an activity she likes!":pref==="dislike"?" · she doesn't seem to like it here":""}${D.facts.length?" · new profile info: "+D.facts.join(" / "):D.missed?" · she seems to have more she wants to share, if you say the right thing":""}`}];
       if(typeof hasSignature!=="undefined"&&hasSignature(f)&&!G2.seen["sig_"+id]){G2.seen["sig_"+id]=true;out.push({n:"nar",t:`✦ The bond unlocked the signature move of ${f.name}: "${SIGNATURE[id].name}" — ${SIGNATURE[id].desc}`});}
       if(f.bond>=40&&!G2.seen["b1_"+id]){G2.seen["b1_"+id]=true;out.push(...BOND_EVENTS[id].lv1.map(x=>({l:look,...x})));}
+      else if(fork60Due(G2,id))out.push(...fork60Steps(G2,id,look));
       if(id==="fah"){f.fahDates=(f.fahDates||0)+1;const b1now=out.some(x=>x.n==="fah"&&BOND_EVENTS.fah.lv1.some(y=>y.t===x.t));
         if(f.fahDates>=2&&!b1now&&!G2.seen.fah_yai&&heartLv(f).lv<12){G2.seen.fah_yai=true;out.push(...FAH_YAI.map(x=>x.choice?x:({l:look,...x})));}}
-      if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
+      if(pactDue(G2,id))out.push(...pactSteps(G2,id));
+      else if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"I feel the same way"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-          {t:"Thank you, but I want to keep being the one beside you like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]||"…Got it."}]},...takenOpt(G2,id)]});}
+          {t:"Thank you, but I want to keep being the one beside you like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]||"…Got it."}]},pactOpt(G2,id),...takenOpt(G2,id)]});}
       else if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="rival"&&!G2.seen["love_"+id]&&confGo(G2,id,1)){G2.seen["love_"+id]=true;out.push(...lvSteps(PROMISE_EVENTS[id],null,G2,id,true).flatMap(x=>x.choice?[...cheatWarn(G2,id),{choice:[...x.choice,...takenOpt(G2,id)]}]:[{l:"casual",...x}]),{inject:G3=>isProm(G3,id)?[{n:"nar",t:`Relationship with ${f.name}: Promised ♡ · this story continues in season two`}]:[]});}
       else if(f.bond>=75&&f.trust>=40&&!isLov(G2,id)&&!RIVAL_LOVE.includes(id)&&!G2.seen["love_"+id]&&confGo(G2,id,1)){G2.seen["love_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"I feel the same way"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-          {t:"Thank you, but I want to keep being the one beside you like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);noteNo(G3,id);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]}]},...takenOpt(G2,id)]});}
+          {t:"Thank you, but I want to keep being the one beside you like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);noteNo(G3,id);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]}]},pactOpt(G2,id),...takenOpt(G2,id)]});}
       // v1.29.3: a second chance — she won't ask twice, but after a while she lets you know the door is still open
       else if(f.bond>=75&&f.trust>=40&&!isLov(G2,id)&&!exWait(G2,id)&&(RIVAL_LOVE.includes(id)?f.camp==="player"&&G2.seen["love2_"+id]:G2.seen["love_"+id])&&(isEx(G2,id)||noCnt(G2,id)<LOVE_ASK_MAX)&&loveNoGap(G2,id)>=2&&confGo(G2,id)){noteNo(G2,id); /* v1.91.68: Ploy and Fah get their second chances too once they train here (they had none — "close friend" for good) */
         out.push({n:id,f:"flustered",l:"casual",t:isEx(G2,id)?LOVE_EX[id]:LOVE_AGAIN[id]},...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,isEx(G2,id)?"I still miss you too. Let's get back together":"I answered too fast that day. I feel the same way"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
           {t:"I'd like to stay by your side, just like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",2);},then:[{n:"nar",t:`${f.name} smiles and nods, and says nothing more`}]}]});}
       /* v1.90.3: hearts are there but trust is not — say so, players could not tell why nobody confessed */
-      else if(f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
+      else if(platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&LOVE_IDS.includes(id)&&!isPact(G2,id))out.push({n:"nar",t:`${f.name} still keeps something to herself she has never told anyone · trust ${Math.floor(f.trust||0)}/40`});
+      else if(!platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
         out.push({n:"nar",t:`${f.name} seems to be holding something back · Trust ${Math.floor(f.trust||0)}/40`});
       if(G2._almost===id){delete G2._almost;out.push(...almostSteps(G2,f));}
+      if(!out.some(x=>x.choice||x.inject))out.push(...dateMoment(G2,id));
       return out;}}];
   if(romOf(G,id)&&LOVER_DATES[id]){f.lovIdx=f.lovIdx||0;const lw=(G.lovWk||{})[id],since=absWeek(G)-(lw!=null?lw:absWeek(G)-1);
     if(f.lovIdx<LOVER_DATES[id].length&&since>=LOVER_WK[f.lovIdx]){const sc=lvSteps(LOVER_DATES[id][f.lovIdx++],D,G,id,false);D.score+=2;return [...sc,steps[steps.length-1]];}}
+  if(isPact(G,id)&&!romOf(G,id)&&PACT_DATES[id]&&f.camp==="player"){f.pactIdx=f.pactIdx||0;const since=absWeek(G)-G.pact[id];
+    if(f.pactIdx<PACT_DATES[id].length&&since>=PACT_WK[f.pactIdx]){const sc=lvSteps(PACT_DATES[id][f.pactIdx++],D,G,id,false);D.score+=2;return [...sc,steps[steps.length-1]];}}
   return steps;
 }
+
+
+/* v1.91.475 (Man: "the friendship route needs a story just as beautiful"): two dates of their own after the promise (3 and 10 weeks on),
+   built like LOVER_DATES (choices score the date) — everyday life, the third layer of each girl, no romance */
+const PACT_WK=[3,10];
+const PC=(t,sc,then)=>({t,sc,then});
+const PACT_DATES={
+ kati:[[{n:"nar",bg:"market",t:"7 a.m. Kati drags you to the morning market, to a small coffee cart with a hand-written sign: \"Nun's Coffee.\""},
+   {n:"nar",t:"Nun, Kati's best friend since first grade, looks you up and down, then loudly asks Kati something."},
+   {n:"kati",f:"happy",l:"casual",t:"It's not like that! This is my camp sibling, the one who kept Grandpa's camp going!"},
+   {n:"nar",t:"Nun nods slowly, then makes you a bigger coffee than Kati's. \"Then take good care of Ti. She trains so hard she forgets to eat.\""},
+   {choice:[PC("I'll drag her to chicken rice after training every day.",3,[{n:"kati",f:"flustered",l:"casual",t:"You two are teaming up on me already?! …Fine, but Nun has to come too."}]),
+     PC("Clink cups with Nun",2,[{n:"kati",f:"happy",l:"casual",t:"Haha, Nun never clinks glasses with anyone. She's accepted you."}])]}],
+  [{n:"nar",bg:"gym",t:"11 p.m. One light left on in the gym. Kati is still kicking the bag, like every night."},
+   {n:"kati",f:"sad",l:"casual",t:"Manager… I know I should rest, but if I switch off the light, it's like I'm letting the day just end."},
+   {n:"nar",t:"You don't answer. You walk over, hold the bag for her, and count her kicks one by one up to a hundred."},
+   {n:"kati",f:"happy",l:"casual",t:"…That's a hundred. Then let's turn off the lights together tonight."},
+   {choice:[PC("Flip the switch together",3,[{n:"nar",t:"The last light goes out. Outside, the moon is bright enough to see the way."},{n:"kati",f:"happy",l:"casual",t:"Since I was eight, this is the first night I haven't switched off the light alone."}]),
+     PC("I'll come count for you again tomorrow.",2,[{n:"kati",f:"happy",l:"casual",t:"Then seventy kicks will do tomorrow. I'll try to learn how to rest."}])]}]],
+ mali:[[{n:"nar",bg:"market",t:"Mali takes you to the market for the camp kitchen, holding a long list that Auntie Daeng wrote."},
+   {n:"nar",t:"The vegetable seller overcharges by thirty-seven baht. Mali does the math faster than a calculator, smiles sweetly, and gets every baht back."},
+   {n:"mali",f:"happy",l:"casual",t:"I've sold garlands since I was five. If I gave one baht of wrong change, Mom would know~"},
+   {choice:[PC("Teach me to do math that fast.",3,[{n:"mali",f:"happy",l:"casual",t:"Sure! I'll check the camp books for free from now on, in exchange for one tray of khanom khrok~"}]),
+     PC("You're scary good at that.",2,[{n:"mali",f:"pout",l:"casual",t:"Fierce~ And I'm not apologizing. That's all camp money."}])]}],
+  [{n:"nar",bg:"camp",t:"Thursday night, the drama's finale. Mali and Fah are squeezed together on the mat, with exactly one person's worth of space between them."},
+   {n:"mali",f:"happy",l:"casual",t:"Sit here! Don't tell anyone Fah watches too."},
+   {n:"nar",t:"When the hero comes back for the heroine at the pier, Mali cries and Fah says there's dust in her eye. You pass tissues to both sides."},
+   {n:"mali",f:"flustered",l:"casual",t:"Back home in Chaiya, Mom and my little siblings squeeze together to watch dramas like this every night. …Tonight feels like going home."},
+   {choice:[PC("Then Thursday nights belong to the three of us.",3,[{n:"mali",f:"happy",l:"casual",t:"Deal! I'll bring khanom khrok every week~"}]),
+     PC("Pass Fah another tissue",2,[{n:"nar",t:"Fah takes it without a word. Mali laughs through her tears."}])]}]],
+ rin:[[{n:"nar",bg:"camp",t:"Monthly board game night. Rin loses Monopoly to Mali, who rolls on pure luck, for the third time."},
+   {n:"rin",f:"pout",l:"casual",t:"Odds like that shouldn't happen three times in a row. Rematch."},
+   {n:"nar",t:"Rin pulls you over to her side and whispers a two-page game plan."},
+   {choice:[PC("Follow every step of Rin's plan",3,[{n:"nar",t:"Fourth game: you and Rin win. Rin records the result in her black notebook, more carefully than usual."},{n:"rin",f:"happy",l:"casual",t:"This team has a hundred percent win rate. Keeping it as a permanent team."}]),
+     PC("Why not roll on luck like Mali?",2,[{n:"nar",t:"Rin hesitates for three seconds, then rolls without thinking. Double six, twice."},{n:"rin",f:"flustered",l:"casual",t:"…This data isn't statistically significant. But it was fun."}])]}],
+  [{n:"nar",bg:"night",t:"Rin hands you her black notebook, open to a freshly written page."},
+   {n:"rin",f:"flustered",l:"casual",t:"This section is called 'People I don't have to calculate around.' Praew, and you."},
+   {n:"rin",f:"happy",l:"casual",t:"With everyone else I always think before I speak. With these two I speak first and think later. Very strange, but not dangerous."},
+   {choice:[PC("Let me write your name in my notebook too.",3,[{n:"rin",f:"flustered",l:"casual",t:"…You don't have a notebook like this. I'll buy you one. Black, the same as mine."}]),
+     PC("Does Praew know she's on this page?",2,[{n:"rin",f:"happy",l:"casual",t:"I already sent a photo. Praew replied with three memes. I replied with a graph."}])]}]],
+ ploy:[[{n:"nar",bg:"camp",t:"5 a.m. Ploy runs around the village as she does every morning, but today at half her usual pace."},
+   {n:"ploy",f:"happy",l:"casual",t:"Come on. No need to hurry. Run beside me, not behind me."},
+   {n:"nar",t:"After the first lap, Ploy's dad calls as he does every morning. You hear the soft click of a stopwatch on the line."},
+   {choice:[PC("Tell your dad his daughter's running slower because she's waiting for a friend.",3,[{n:"ploy",f:"flustered",l:"casual",t:"…Dad laughed. I haven't heard him laugh at five in the morning in a long time."}]),
+     PC("Run another lap",2,[{n:"ploy",f:"happy",l:"casual",t:"You sure? …Fine. Whoever gets back first buys the sticky rice and grilled pork."}])]}],
+  [{n:"nar",bg:"night",t:"Camp karaoke night. Ploy sits in the corner as always. Fah holds out the mic, but she shakes her head."},
+   {n:"ploy",f:"flustered",l:"casual",t:"Mom's song… I can't sing it in front of so many people."},
+   {choice:[PC("Then sing it with me. I'll be off-key to cover you.",3,[{n:"nar",t:"You're off-key from the first line. The whole room laughs, and Ploy's voice slowly rises until it drowns you out."},{n:"ploy",f:"happy",l:"casual",t:"…I'll send this clip to Mom. This time Fah doesn't have to blackmail me."}]),
+     PC("You don't have to sing. Let's just listen together here.",2,[{n:"ploy",f:"happy",l:"casual",t:"Thanks. …But I'll hum along on the last verse. Don't look."}])]}]],
+ fah:[[{n:"nar",bg:"camp",t:"Grandma's motorbike won't start. Fah crouches beside it and hands you a wrench to hold."},
+   {n:"fah",f:"pout",l:"casual",t:"Don't measure anything! Just listen. There's a leak right here. Hear it?"},
+   {n:"nar",t:"You hear nothing at all, but you nod. Fah sees right through it and laughs until she sits down on the ground."},
+   {choice:[PC("Teach me until I can hear it.",3,[{n:"fah",f:"happy",l:"casual",t:"Sure! Jo taught me in three months. You can take three years, haha."}]),
+     PC("Then I'll just hold the flashlight.",2,[{n:"fah",f:"happy",l:"casual",t:"Yeah, hold it steady. …You're the best mechanic's assistant I've ever had. The only one, actually."}])]}],
+  [{n:"nar",bg:"river",t:"Fah's grandma invites you to dinner at the wooden house by the Ping. Fah stands at the door with her arms crossed like a checkpoint guard."},
+   {n:"nar",t:"Grandma heaps hang lay curry on your plate, then quietly asks Fah who you are."},
+   {n:"fah",f:"flustered",l:"casual",t:"I told you, Grandma! Fah's friend for life …nothing else! Friend for life!"},
+   {n:"nar",t:"Grandma smiles and hands you another lunchbox to take back to camp. \"My granddaughter's friend for life is my grandchild too.\""},
+   {choice:[PC("Wai to Grandma and promise to come again",3,[{n:"fah",f:"happy",l:"casual",t:"…Grandma never heaps curry that high for anyone but me. You know that?"}]),
+     PC("Ask Grandma for her hang lay curry recipe",2,[{n:"fah",f:"happy",l:"casual",t:"Grandma only gave you half the recipe. She says for the other half you have to come watch her cook."}])]}]]};
+
+/* v1.91.475 (Man: "the four champions, Baiyok and Pailin — the same standard"): crossroads at 60, the promise at 75, two scenes after it.
+   Champions once they train at Sirichai; Baiyok and Pailin once their arc is open. Their scenes play as camp events, not on dates. */
+Object.assign(FORK60,{
+ baibua:[{n:"nar",t:"Baibua teaches you Thai massage by the lotus pond. Her hands are gentle, but hit the right spot every time."},{n:"baibua",f:"happy",t:"You're so tense… Whenever something aches, tell me, okay?"},
+  ["Book all of Baibua's massage time just for me","Just me…? I'll write it on the first page of my booking book."],["Teach this to everyone at camp too","Great! Then every fighter at our camp will know how to massage each other."]],
+ tabtim:[{n:"tabtim",f:"happy",t:"Boss! I made a new rocket and can't think of a name. Help me out."},
+  ["Name it after the two of us: Tabtim and the manager","Oh no! Name it that and all of Phimai will know!"],["Call it: All of Sirichai","Totally! A rocket for the whole camp, flying higher than Phet's for sure."]],
+ chaba:[{n:"nar",t:"10 p.m. A message from Chaba: 'You free?' then 'Nothing.' Ten minutes later: '…Come down.'"},{n:"chaba",f:"sad",t:"The wind's strong tonight. I can't sleep."},
+  ["Then let's sit here together until the wind dies down","…Don't move."],["Turn on the dining hall TV and watch old fights with everyone","…Fine. This guy loses. I can tell from the first round."]],
+ alicia:[{n:"alicia",f:"happy",t:"The vlog team wants to post behind-the-scenes from today. What should the caption be?"},
+  ["Write 'The best day.' That's enough.","…That's too cute. I can't post it, but I'll keep it in drafts."],["Write 'Team Sirichai' and tag everyone at camp","Perfect! Mabelle and Minnie already commented."]],
+ prod_B:[{n:"nar",t:"Baiyok shows you her little sketchbook. The newest page is a watercolor: two people sitting by the ring."},{n:"prod_B",f:"happy",t:"It's not finished. I don't know what color to put in the middle."},
+  ["Paint our two colors there","…Two colors mixed. I don't know what color it'll become. I'll try."],["Add everyone from camp, fill the page","A full page… okay. I'll need a lot of water."]],
+ pailin:[{n:"pailin",f:"happy",t:"I have two tickets to a nineties music concert. Ploy can't make it. Who should I invite?"},
+  ["I'll go. Two is enough.","…You answered so fast I couldn't even time it."],["Buy one more ticket and bring Ploy too","An offer with Ploy in it, I always accept."]]});
+Object.assign(PACT_EVENTS,{
+ baibua:[{n:"nar",t:"Baibua hands you a small Tai Lue woven cloth, a few loose threads still at its end."},
+  {n:"baibua",f:"happy",t:"Grandma taught me a cloth needs both warp and weft. Without either one, it can't become a cloth."},
+  {n:"baibua",f:"flustered",t:"I speak softly and always apologize first… but with you, I don't have to apologize at all."},
+  {n:"baibua",f:"happy",t:"I want to make a promise. Whatever trouble comes to either of our homes, we'll be each other's warp thread."}],
+ tabtim:[{n:"nar",t:"Tabtim pounds a huge mortar of som tam in the middle of the dinner circle behind camp, then slides the first plate to you."},
+  {n:"tabtim",f:"happy",t:"At home, the first plate goes to family."},
+  {n:"tabtim",f:"sad",t:"Phet and Nil love me without saying it, so I've never had an older sibling who'd sit and listen to me complain until I'm done."},
+  {n:"tabtim",f:"flustered",t:"Promise, okay? When I fall, you pull me up. When you fall, I pull you up."}],
+ chaba:[{n:"nar",t:"Chaba takes you to the pier behind the camp and sits tying a rope knot for a long time."},
+  {n:"chaba",f:"happy",t:"My brother taught me this knot. Once it's tied, it won't come loose. Not even in a storm."},
+  {n:"chaba",f:"sad",t:"I don't talk much. People say I'm hard to read. …You can read me."},
+  {n:"chaba",f:"flustered",t:"Promise. No need to say much. Just stay here, like this knot."}],
+ alicia:[{n:"nar",t:"The Lopburi sunflower field after a shoot. Alicia takes off her sunglasses. There isn't a camera in sight."},
+  {n:"alicia",f:"sad",t:"Since I became an idol, everyone always wants something from me. Clips, photos, views."},
+  {n:"alicia",f:"happy",t:"But you never asked me for anything… you just stay."},
+  {n:"alicia",f:"flustered",t:"Promise me. Famous or forgotten, we stay friends with no script."}],
+ prod_B:[{n:"nar",t:"Baiyok hands you a film photo of you standing by the ring. On the back is the number 1."},
+  {n:"prod_B",f:"happy",t:"I number every photo. This is the first one that isn't a pad or a bag."},
+  {n:"prod_B",f:"sad",t:"I've always been second. Always the backup."},
+  {n:"prod_B",f:"flustered",t:"You never saw me that way. Will you promise? From now on, we're each other's number-one friend."}],
+ pailin:[{n:"nar",t:"Pailin sets her father's wristwatch on the table, starts the stopwatch, and doesn't stop it."},
+  {n:"pailin",f:"sad",t:"Dad taught us sisters never to bully anyone weaker. I've lived by that my whole life, and paid for it every time."},
+  {n:"pailin",f:"happy",t:"You never once told me to tone it down."},
+  {n:"pailin",f:"flustered",t:"Just one promise. Whenever I have to stand up for what's right alone again, let you be standing beside me."}]});
+Object.assign(PACT_CH,{
+ baibua:[["Promise. I'll always be your warp thread.","…Thank you. I'll finish the end of the cloth and keep half at each of our homes."],["Then teach me to weave a row","Your hands are stiff, just like mine were at first… I'll teach you until it becomes a whole cloth."]],
+ tabtim:[["Promise. Whenever one of us falls, the other pulls them up.","That's right! Eat the first plate. However spicy, you finish it all."],["Then from now on I'll listen to you complain every night","Oh, I complain all night! You'll fall asleep first for sure, haha."]],
+ chaba:[["Tie the same knot around your wrists","…Nice and tight. It won't come loose."],["Teach me to tie that knot","Wrong three times… it's fine. I'll teach you until you get it."]],
+ alicia:[["Promise. No script.","Deal! …I'll remember today. No need to film it."],["Then let me be your number-one fan, as a friend","A fan who doesn't need a ticket. …The front row will always have a seat for you."]],
+ prod_B:[["Promise. Number-one friends.","…Number one. I've never been first before. I'll keep it safe."],["Let me take your photo as number 2","…Fine. But don't tell me to smile."]],
+ pailin:[["Promise. I'll stand beside you.","…Exactly three minutes on the clock. The best three minutes of this year."],["Arm-wrestle once, as the promise ceremony","…I'm not going easy. Get your arm ready."]]});
+Object.assign(PACT_MORE,{baibua:"Huh…? What did you just say? I didn't hear it clearly…",tabtim:"Huh! What are you saying, boss… My ears must be ringing from the chili. Say it again.",
+  chaba:"…Say that again? I didn't catch it.",alicia:"Wait… what? What did you say? Again, in slow motion please."});
+Object.assign(PACT_TURN,{baibua:"True friend… I understand. I'm happy too, even if my face is red.",tabtim:"True friend… sure! I'm the joker type, but I'll never forget that word.",
+  chaba:"…True friend. Sounds good. I'll take it.",alicia:"Best friend… okay. I accept. That word means more than you think."});
+Object.assign(PACT_DATES,{
+ baibua:[[{n:"nar",bg:"camp",t:"Baibua takes you to her mother's spa at Tha Sao. The scent of herbal compresses fills the whole pavilion."},{n:"baibua",f:"happy",l:"casual",t:"Our fighters recover fast because of Mom's herbal compresses. Today I'll teach you to wrap them yourself."},
+   {choice:[PC("Wrap one for Baibua first",3,[{n:"baibua",f:"flustered",l:"casual",t:"It's very lopsided… but I'll keep it to use before my next fight."}]),PC("Make some for Coach Daeng too, for his knees",2,[{n:"baibua",f:"happy",l:"casual",t:"How kind. Mom says she'll wrap ten more for him."}])]}],
+  [{n:"nar",bg:"market",t:"A temple fair in town has pony rides for kids. Baibua stops short and hides behind you."},{n:"baibua",f:"flustered",l:"casual",t:"Don't tell Tabtim… I'm scared of horses. Ever since I was little."},
+   {choice:[PC("Stand in front of her until you've passed",3,[{n:"baibua",f:"happy",l:"casual",t:"…You blocked it all. I didn't see a single horse."}]),PC("I'll keep this secret. Tabtim will never know.",2,[{n:"baibua",f:"happy",l:"casual",t:"Promise. If Tabtim finds out, I'll know who told."}])]}]],
+ tabtim:[[{n:"nar",bg:"market",t:"Morning market. Tabtim sets up her som tam mortar and you help peel papaya."},{n:"tabtim",f:"happy",l:"casual",t:"Peel it like that and the papaya cries!"},
+   {choice:[PC("Teach me to pound it properly",3,[{n:"tabtim",f:"happy",l:"casual",t:"Sure! First mortar, ten chilies. If you don't cry, the mortar's yours."}]),PC("I'll handle the money instead",2,[{n:"tabtim",f:"happy",l:"casual",t:"Good. Get the money wrong and I dock your pay in papayas."}])]}],
+  [{n:"nar",bg:"camp",t:"Tabtim's mom video-calls from Phimai, a silk loom behind her."},{n:"tabtim",f:"happy",l:"casual",t:"Mom! This is the manager, the one I told you is like another sibling."},{n:"nar",t:"Tabtim's mom speaks fast Isan and holds up a length of silk."},
+   {choice:[PC("Wai to her mom and praise the silk",3,[{n:"tabtim",f:"happy",l:"casual",t:"Mom says she'll weave you a piece! No refusing. She only weaves for family."}]),PC("Tell her mom Tabtim does great at camp",2,[{n:"tabtim",f:"flustered",l:"casual",t:"Oh no, Mom's crying… Don't say things like that in front of Mom again, or I'll cry too."}])]}]],
+ chaba:[[{n:"nar",bg:"camp",t:"Chaba's brother video-calls from Rawai, sitting in his wheelchair at the end of the pier."},{n:"chaba",f:"happy",l:"casual",t:"Brother, this is the manager. My friend."},{n:"nar",t:"Her brother nods slowly. \"You've got a friend now?\""},
+   {choice:[PC("Tell her brother Chaba is the best at camp",3,[{n:"chaba",f:"flustered",l:"casual",t:"…He laughed. I've never seen him laugh that long."}]),PC("Invite her brother to watch her fight at camp",2,[{n:"chaba",f:"happy",l:"casual",t:"…If you come, I'll win for you. Don't worry."}])]}],
+  [{n:"nar",bg:"market",t:"A toy shop at the market. Chaba stops in front of the window for unusually long, her face as still as ever."},{n:"chaba",f:"pout",l:"casual",t:"I don't want it."},
+   {choice:[PC("Buy the one she's staring at",3,[{n:"chaba",f:"flustered",l:"casual",t:"…I don't want it. But I'll keep it."}]),PC("Then I'll buy it and put it in the camp for everyone to see",2,[{n:"chaba",f:"happy",l:"casual",t:"…Good. Put it where I can see it."}])]}]],
+ alicia:[[{n:"nar",bg:"gym",t:"1 a.m. Alicia calls you to the practice room. Mabelle and Minnie join by video call."},{n:"alicia",f:"happy",l:"casual",t:"New choreography. I need someone watching who isn't a camera."},
+   {choice:[PC("Get up and dance along",3,[{n:"alicia",f:"happy",l:"casual",t:"Oh my god, you dance like a boxing robot! Minnie fell off her chair laughing."}]),PC("Watch to the end, then clap loudly",2,[{n:"alicia",f:"flustered",l:"casual",t:"…Thank you. No one ever applauds like that at practice."}])]}],
+  [{n:"nar",bg:"market",t:"In front of the flower shop, Alicia hesitates for a long time."},{n:"alicia",f:"happy",l:"casual",t:"Every birthday, Mom buys me one sunflower. This year I want to buy one for her. Help me choose?"},
+   {choice:[PC("Pick the one that faces the sun the most",3,[{n:"alicia",f:"happy",l:"casual",t:"Just like Mom said… You remembered."}]),PC("Buy the whole bunch, one for every year that's passed",2,[{n:"alicia",f:"flustered",l:"casual",t:"…I'm gonna cry. With a bouquet this big, Mom is definitely going to call."}])]}]],
+ prod_B:[[{n:"nar",bg:"market",t:"An old film lab in town. Baiyok waits for her first roll of the whole camp."},{n:"prod_B",f:"happy",l:"casual",t:"This roll has thirty-six shots. …Ten have you in them. Not on purpose."},
+   {choice:[PC("Who's in the other twenty-six?",3,[{n:"prod_B",f:"happy",l:"casual",t:"Everyone. Kati, Mali, Fah… Coach Daeng asleep in two of them."}]),PC("Print them big for the camp wall",2,[{n:"prod_B",f:"flustered",l:"casual",t:"…A whole wall. I've never had a photo of myself on any wall."}])]}],
+  [{n:"nar",bg:"camp",t:"Buddhist holy day, morning. Baiyok spreads watercolor paper on a wooden table and hands you a second brush."},{n:"prod_B",f:"happy",l:"casual",t:"Paint with me. Put something anywhere, and I'll make it into a picture."},
+   {choice:[PC("Sweep blue across the middle of the paper",3,[{n:"prod_B",f:"happy",l:"casual",t:"I'll mix this color into every color in the picture."}]),PC("Paint everyone at camp like a kid would",2,[{n:"prod_B",f:"flustered",l:"casual",t:"…It's ugly. I love it. I'm keeping it."}])]}]],
+ pailin:[[{n:"nar",bg:"cafe",t:"Pailin takes you to a café in Nimman and opens Vector's account sheets on her tablet."},{n:"pailin",f:"happy",l:"casual",t:"The Chiang Mai branch needs someone trustworthy to check the books. You used to do accounting, didn't you?"},
+   {choice:[PC("I'll audit for free, in exchange for dinner on you every month",3,[{n:"pailin",f:"happy",l:"casual",t:"Deal. Dinner every month, an audit every month. I come out ahead."}]),PC("Teach Ploy bookkeeping too, so the sisters don't need anyone",2,[{n:"pailin",f:"flustered",l:"casual",t:"…Ploy will complain for sure, but I'll pay for the lessons myself."}])]}],
+  [{n:"nar",bg:"camp",t:"Pailin calls her dad in Korat and puts him on speaker so you can hear."},{n:"pailin",f:"happy",l:"casual",t:"Dad, this is my friend… a friend who didn't come from the data."},{n:"nar",t:"Her dad is quiet for a moment, then asks whether this friend can run up a hill."},
+   {choice:[PC("Tell her dad you can, and thank him for raising Pailin so well",3,[{n:"pailin",f:"flustered",l:"casual",t:"…Dad says he'll time you too. That means he counts you as family now."}]),PC("Tell her dad Pailin is as strong as ever",2,[{n:"pailin",f:"happy",l:"casual",t:"Dad said, 'Strong is good, my girl.' …I haven't heard that in ten years."}])]}]]});
+const XFR=["baibua","tabtim","chaba","alicia","prod_B","pailin"];
+const xfOn=(G,id)=>{const f=G.F[id];if(!f||isAway(G,id))return false;if(id==="prod_B"||id==="pailin")return typeof xlOn==="function"&&xlOn(G,id);return !!(G.region&&G.region.joined&&G.region.joined[id]!=null&&f.camp==="player");};
+for(const id of XFR){
+  EVENTS.push({id:"xf60_"+id,look:"casual",bg:"camp",pri:30,when:G=>xfOn(G,id)&&(G.F[id].bond||0)>=60&&(G.F[id].bond||0)<75&&!isLovAny(G,id)&&!platonic(G,id)&&!G.seen["f60_"+id],steps:[{inject:G=>fork60Steps(G,id,"casual")}]});
+  EVENTS.push({id:"xpact_"+id,look:"casual",bg:"camp_night",pri:40,when:G=>xfOn(G,id)&&pactDue(G,id),steps:[{inject:G=>pactSteps(G,id)}]});
+  [4,10].forEach((wk,k)=>EVENTS.push({id:"xpd_"+id+"_"+k,look:"casual",bg:"camp",pri:25,when:G=>xfOn(G,id)&&isPact(G,id)&&!isLovAny(G,id)&&absWeek(G)-G.pact[id]>=wk&&(k===0||!!G.seen["xpd_"+id+"_0"]),steps:[{inject:G=>lvSteps(PACT_DATES[id][k],null,G,id,false)}]}));}
+/* the year-end line for a sworn friend, after her own year-end scene */
+const PACT_END={kati:[{n:"kati",f:"happy",l:"casual",t:"Let's switch off the gym lights together again next year. I don't train because I'm scared anymore. I train because someone's waiting by the ring."}],
+ mali:[{n:"mali",f:"happy",l:"casual",t:"At my khanom khrok shop, the window table is reserved for you. As family, you never pay a single baht~"}],
+ rin:[{n:"rin",f:"happy",l:"casual",t:"Every page of the three-year plan has your name on it. In the one box I never have to calculate."}],
+ ploy:[{n:"ploy",f:"happy",l:"casual",t:"Let's run at five again next year. As slow as you like, as long as we run side by side."}],
+ fah:[{n:"fah",f:"happy",l:"casual",t:"Grandma says you have to come again next New Year's Eve. …I'm not the one inviting you! Grandma is! But I'll be waiting at the door."}]};
+Object.assign(PACT_END,{baibua:[{n:"baibua",f:"happy",l:"casual",t:"Let's keep weaving next year. Our cloth isn't finished yet."}],
+ tabtim:[{n:"tabtim",f:"happy",l:"casual",t:"Next year the first plate of som tam is still yours, boss. I've reserved it."}],
+ chaba:[{n:"chaba",f:"happy",l:"casual",t:"…Next year, the knot's as tight as ever. I checked."}],
+ alicia:[{n:"alicia",f:"happy",l:"casual",t:"Happy New Year! Next year, still no script, okay?"}],
+ prod_B:[{n:"prod_B",f:"happy",l:"casual",t:"This year I have twelve photos of you. Next year I'll start counting again from one."}],
+ pailin:[{n:"pailin",f:"happy",l:"casual",t:"I timed a lot of things this year. The best stretches all had you in them."}]});
 
 // ---------- ENDINGS ----------
 // v1.50: from year 2 on, the year closes with a recap instead of the story ending
@@ -5028,7 +5283,9 @@ const PERSONAL_END={
  ploy:[{n:"nar",t:"After the final, Ploy waits in the parking lot, hand wraps still on"},{n:"ploy",f:"happy",l:"casual",t:"This year I learned what fighting for fun feels like, because of your camp"},{n:"ploy",f:"flustered",l:"casual",t:"Next year we'll meet again. As rivals… or something else, that's up to you"}],
  fah:[{n:"nar",t:"Fah pulls up on her old motorbike: 'Get on, Grandma's waiting for dinner'"},{n:"fah",f:"flustered",l:"casual",t:"Grandma says on New Year's Eve you eat with someone important, so Fah… uh… Grandma made me!"},{n:"fah",f:"flustered",l:"casual",t:"…Come eat next year too. Not begging, just saying"}]};
 function personalEnding(G){if(G.harem&&!hmOut(G).length)return [];let id=romFirst(G);if(!id){const c=["kati","mali","rin","ploy","fah"].filter(k=>G.F[k]&&G.F[k].met&&(G.F[k].bond||0)>=40).sort((a,b)=>G.F[b].bond-G.F[a].bond);id=c[0];}
+  if(!romFirst(G)){const sw=["kati","mali","rin","ploy","fah",...XFR].filter(k=>isPact(G,k)&&!isLovAny(G,k)&&G.F[k]&&G.F[k].met&&PACT_END[k]).sort((a,b)=>G.F[b].bond-G.F[a].bond);if(sw.length)id=sw[0];} /* v1.91.475: no lover → the truest friend closes the year (champions, Baiyok and Pailin too — Man, 15 Dec) */
   const base=id&&PERSONAL_END[id]?PERSONAL_END[id]:[];if(romOf(G,id)&&LOVER_END[id])return [...base,...LOVER_END[id]];
+  if(isPact(G,id)&&PACT_END[id])return [...base,...PACT_END[id]];
   const pr=G.promise?Object.keys(G.promise).find(k=>PROMISE_END[k]):null;return [...base,...(pr&&pr!==id?[]:pr?PROMISE_END[pr]:[])];}
 
 // v1.41: they remember what you said — callbacks to earlier choices
@@ -6149,6 +6406,14 @@ function annSteps(G){const m=annDue(G),id=monoOf(G);if(m==null)return [];const A
 function loveTitle(G,f){if(!G||!f||!f.id)return null;const fl=G.flags||{};
   if(!G.harem&&fl.mono1y&&fl.mono1y[f.id]!=null&&G.mono&&G.mono.id===f.id&&partners(G).length===1)return {k:"mono",t:LOVE_TITLE.mono_t,d:LOVE_TITLE.mono_d};
   if(G.harem&&fl.harem1y&&inHm(G,f.id))return {k:"harem",t:LOVE_TITLE.harem_t,d:LOVE_TITLE.harem_d};return null;}
+/* v1.91.483 (Man: "a bonus that is not the same as the romance one"): romance sharpens her aim (accuracy); friendship keeps her going.
+   A sworn friend in the ring: between-round recovery +3 and +25% EXP from a loss ("we learn from it together").
+   Three or more sworn friends at camp ("ครอบครัวศิริชัย"): every camp fighter loses 15% less morale after a defeat. */
+const pactCamp=G=>Object.keys(G.pact||{}).filter(k=>G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k)&&!isLovAny(G,k)).length;
+function friendPerk(f){const z={brk:0,lossXp:0,moraleLoss:0};if(typeof G==="undefined"||!G||!G.F||!f||f.camp!=="player")return z;
+  if(isPact(G,f.id)&&!isLovAny(G,f.id)){z.brk=3;z.lossXp=.25;}if(pactCamp(G)>=3)z.moraleLoss=.15;return z;}
+function friendTitle(G,f){if(!G||!f||!isPact(G,f.id)||isLovAny(G,f.id))return null;const fam=pactCamp(G)>=3;
+  return {k:"pact",t:fam?"Corner Partner · Sirichai Family":"Corner Partner",d:"When she fights: between-round recovery +3 · +25% EXP from a loss "+(fam?" · 3 sworn friends at camp: every camp fighter loses 15% less morale after a defeat":" · 3 sworn friends at camp earns the title Sirichai Family")};}
 function lovePerk(f){const z={prep:0,brk:0};if(typeof G==="undefined"||!G||!G.F||!f||f.camp!=="player")return z;const T=loveTitle(G,f);if(!T)return z;
   if(T.k==="mono"){z.prep=.03;z.brk=5;return z;}
   const o=hmList(G).filter(k=>k!==f.id&&G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k)).length;z.prep=.0075+.0025*o;z.brk=1+.5*o;return z;} /* v1.91.32 (Man): the team perk stays below one love even with all five (1.75% / +3 vs 3% / +5) */
@@ -6201,11 +6466,11 @@ const loveLine=(L,G,id)=>{const v=L[id];return typeof v==="function"?v(G):v||"�
 const isChampLove=(G,id)=>!LOVE_IDS.includes(id)&&!!(G.region&&G.region.joined&&G.region.joined[id]!=null);
 const isLovAny=(G,id)=>isLov(G,id)||(typeof REGION!=="undefined"&&REGION.isLovC&&REGION.isLovC(G,id))||!!(G.xlov&&G.xlov[id]!=null);
 const twoFor=(G,id)=>partners(G).some(k=>k!==id)||(G.region&&G.region.lov?Object.keys(G.region.lov).some(k=>k!==id):false)||(G.xlov?Object.keys(G.xlov).some(k=>k!==id&&G.F[k]):false);
-function takeAny(G,id){if(G.friendz)delete G.friendz[id];if(typeof xlIs==="function"&&xlIs(id)){xlTake(G,id);}else if(isChampLove(G,id)){REGION.takeC(G,id);}else takeLover(G,id);}
+function takeAny(G,id){if(G.friendz)delete G.friendz[id];setFriend(G,id,false);if(typeof xlIs==="function"&&xlIs(id)){xlTake(G,id);}else if(isChampLove(G,id)){REGION.takeC(G,id);}else takeLover(G,id);}
 const yesLine=(G,id)=>typeof xlIs==="function"&&xlIs(id)?XL_YES[id]:isChampLove(G,id)?(RG_JOIN[id]&&RG_JOIN[id].yes(G))||"…":LOVE_YES[id];
 /* who is due to reach out (third "no" + 6 weeks, still close, still here) */
 function doorWho(G){const ids=[...LOVE_IDS,...Object.keys((G.region&&G.region.joined)||{})];
-  return ids.find(id=>{const f=G.F[id];return f&&f.camp==="player"&&G.loveOff&&G.loveOff[id]!=null&&!loveOffLeft(G,id)&&!(G.doorDone&&G.doorDone[id])&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=60;})||null;}
+  return ids.find(id=>{const f=G.F[id];return f&&!platonic(G,id)&&f.camp==="player"&&G.loveOff&&G.loveOff[id]!=null&&!loveOffLeft(G,id)&&!(G.doorDone&&G.doorDone[id])&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=60;})||null;}
 function doorSteps(G){const id=doorWho(G);if(!id)return [];const f=G.F[id],two=twoFor(G,id);
   return [{n:"nar",t:`📱 A message from ${f.name}`},{n:id,f:"flustered",l:"casual",t:loveLine(LOVE_DOOR,G,id)},...(two?[{n:"nar",t:"⚠ You're already with someone. Saying yes would make this two-timing."}]:[]),
     {n:"nar",t:"What will you reply?",choice:[{t:two?"\"I feel the same way.\" (two-timing)":"\"I feel the same way.\"",fx:G2=>takeAny(G2,id),then:[{n:id,f:"happy",l:"casual",t:yesLine(G,id)}]},
@@ -6723,6 +6988,7 @@ const OUTFITS={
  heart:{name:"Pink Heart Kit",h:.95,s:.55,lm:1.35,sw:"#f59cc4",hint:"Bond with this fighter reaches ♥ Lv.11",need:(G,f)=>!!f&&(f.bond||0)>=100},
  champ:{name:"Gold Champion Kit",h:.14,s:.95,lm:1.3,sw:"#ffd34a",hint:"Win the provincial championship",need:G=>Object.values(G.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player")||(G.titles||[]).some(t=>Object.values(t.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player"))},
  xmas:{name:"Santa Christmas outfit",sheet:1,dye:{h:.995,s:.82,lm:.95,dots:1},sw:"#d8273a",hint:"Reached 'Songs from the Kids' at Ban Doi Hom School's Christmas party",need:(G,f)=>!!(G&&G.ev&&G.ev.xmas&&(G.ev.xmas.dress||(f&&(G.ev.xmas.dp||{})[f.id])))}, /* v1.91.326: or three Christmas walks with her */
+ xfun:{name:"Comedy Christmas Outfit",sheet:1,dye:{h:.33,s:.6,lm:1.0},sw:"#3f9a4c",hint:"A gift in the Christmas night finale (fill the Christmas joy gauge)",need:G=>typeof xfunHave==="function"&&xfunHave(G)}, /* v1.91.483 (Man): Codex's comedy costumes — tree, snowman, reindeer, gift box, gingerbread */
  loy:{name:"Loy Krathong Thai Dress",sheet:1,dye:{h:.37,s:.62,lm:1.0},sw:"#2f8f4a",hint:"Win a bout in the Loy Krathong riverside brawl, then claim it from Auntie Taew's letter",need:(G,f)=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.dress&&(f?G.ev.loy.dress[f.id]:Object.keys(G.ev.loy.dress).length)) /* v1.91.223: the week-end unlock check asks with no fighter — f.id on null threw every week after Loy Krathong (js_error "f.id", 7+ players) */}}; /* v1.89.27: the real Thai-dress pixel sheet, one girl at a time */
 const RB_H=[.93,.06,.14,.33,.55,.75]; /* rainbow bands, top to shoes: pink, orange, yellow, green, sky, violet */
 const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>h>.53&&h<.74&&s>.25&&l>.1,rin:(h,l,s)=>h>.2&&h<.45&&s>.25&&l>.08,
@@ -6753,9 +7019,10 @@ const xmasWear=f=>!!f&&LOY_SP.includes(f.id)&&f.canon&&(xmasLookNow()||(f.outfit
 /* v1.91.326 (Man drew Pailin's and Baiyok's Christmas sprites + specials): they wear them in the event bouts, or whenever their profile look is set to
    Christmas once the outfit is unlocked (they have no Outfit tab — the profile's “คริสต์มาส” button is the switch) */
 const xmasKey2=f=>!f?null:f.id==="pailin"?"pailin":(f.sprite==="baiyok"||f.sprite==="baiyok_white")?"baiyok":null;
-const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;const o=f.outfit==="xmas"||f.outfit==="base"?f.outfit:typeof xlOutOf==="function"?xlOutOf(f.id):"base";return o==="xmas"&&typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")?k:null;}catch(e){return null;}};
+const xmasWear2=f=>{const k=xmasKey2(f);if(!k)return null;try{if(xmasLookNow())return k;const o=["xmas","base","xfun"].includes(f.outfit)?f.outfit:typeof xlOutOf==="function"?xlOutOf(f.id):"base";return o==="xmas"&&typeof xmasDressed==="function"&&xmasDressed(k==="pailin"?"pailin":"prod_B")?k:null;}catch(e){return null;}};
+const xfunWear2=f=>{const k=xmasKey2(f);if(!k||xmasLookNow())return null;try{const o=["xmas","base","xfun"].includes(f.outfit)?f.outfit:typeof xlOutOf==="function"?xlOutOf(k==="pailin"?"pailin":"prod_B"):"base";return o==="xfun"&&typeof xfunHave==="function"&&xfunHave(G)?k:null;}catch(e){return null;}};
 /* v1.91.388 (Man, player report): their pixel outfit is its own pick in the "ชุด" tab (G.xlOut), no longer tied to the profile picture */
-const loyImg=(id,name,f)=>xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
+const loyImg=(id,name,f)=>f&&f.outfit==="xfun"&&f.camp==="player"&&LOY_SP.includes(id)&&!xmasLookNow()&&!loyLookNow()?name.replace(id+"_",id+"_xfun_"):xmasWear(f)?name.replace(id+"_",id+"_xmas_"):LOY_SP.includes(id)&&(loyLookNow()||(f&&f.outfit==="loy"&&f.camp==="player"))?name.replace(id+"_",id+"_loykrathong_"):name;
 /* v1.91.206 (Man: draw the men side-on, legs apart when they run) — a code-drawn man in profile, 24x32 pixels per frame, built from
    simple shapes and outlined automatically, laid out as a 512x768 sheet like the girls (row 2 = a 4-frame run, row 5 = arms up). */
 const MAN_SHEETS={};
@@ -6797,8 +7064,9 @@ function manSheet(id,o){if(MAN_SHEETS[id])return MAN_SHEETS[id];
   for(let r=0;r<6;r++)for(let c=0;c<4;c++){const fr=manFrame(o,r===2?"run":r===5?"win":"idle",c);x.drawImage(fr,c*CELL+left,r*CELL+top+(r!==2&&c%2?1:0),w,h);}
   return MAN_SHEETS[id]=cv;}
 function sheetFor(f){
-  {const k2=xmasWear2(f);if(k2)return img(k2+"_xmas_sheet.webp");}
+  {const k2=xmasWear2(f);if(k2)return img(k2+"_xmas_sheet.webp");const k3=xfunWear2(f);if(k3)return img(k3+"_xfun_sheet.webp");}
   if(xmasWear(f))return img(f.id+"_xmas_sheet.webp");
+  if(f.canon&&f.outfit==="xfun"&&f.camp==="player"&&LOY_SP.includes(f.id)&&!loyLookNow())return img(f.id+"_xfun_sheet.webp");
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
@@ -7596,7 +7864,7 @@ const npcSpCache={};
 function npcSp(f){if(!f||f.canon||f.spl||f.nl||f.rg||f.sprite||f.camp==="player"||f.camp==="quest"||!f.a)return null;
   if(npcSpCache[f.id])return npcSpCache[f.id];const W=["punch","kick","knee","elbow"],w=W.reduce((b,k)=>(f.a[k]||0)>(f.a[b]||0)?k:b,"punch"),L=NPC_SPN[w],h=hashStr(f.id);
   return npcSpCache[f.id]=[{w,def:L[h%L.length],npc:1,lite:1,p:.25,when:e=>(e.ev==="hit"||e.ev==="counter")&&e.w===w&&e.crit}];}
-const spExtra=f=>{const L=spExtra0(f),k=xmasWear2(f);return L&&k?L.map(m=>({...m,img:k+"_xmas_special"})):L;};
+const spExtra=f=>{const L=spExtra0(f),k=xmasWear2(f),k3=!k&&xfunWear2(f);return L&&k?L.map(m=>({...m,img:k+"_xmas_special"})):L&&k3?L.map(m=>({...m,img:k3+"_xfun_special"})):L;};
 const spExtra0=f=>f?(SP_XTRA[f.id]||(f.sprite&&SP_XTRA[f.sprite])||SP_NAMED[f.id]||(f.sprite&&SP_NAMED[f.sprite])||npcSp(f)||null):null;
 /* v1.89.24: arena art with the ring in the middle distance — zoom in so the fighters' feet (80% down the stage) land on the canvas (fy = that spot in the art) */
 const BG_FIT={"bg_loy_ring.webp":{z:1.6,fy:.655}};
@@ -8939,7 +9207,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.488";
+const VERSION="1.91.489";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -8974,7 +9242,7 @@ const FMOOD=m=>m==="surprised"?"flustered":m==="pout"?"sad":["happy","sad","angr
 /* v1.91.412 (Man): in Quick Mode the coach is Chomphu, a friend who pulls you in as manager (Kru Daeng's daughter, never said outright). Story Mode keeps Kru Daeng. */
 const QCOACH_NAME="Chomphu",qCoachOn=()=>typeof casualOn==="function"&&typeof G!=="undefined"&&casualOn(G),coachNm=()=>qCoachOn()?QCOACH_NAME:"Coach Daeng";
 const qCoachArt=mood=>"qcoach"+(["happy","flustered","playful"].includes(mood)?"_happy":["angry","sad","pout","serious"].includes(mood)?"_angry":mood==="surprised"?"_surprised":"");
-const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof xmasOn==="function"&&xmasOn())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
+const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof xmasOn==="function"&&xmasOn())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;}if(look==="xfun"&&typeof xfunArt==="function"){const k=xfunArt(id);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
   if(id==="coach")return `${ASSET}coach.png`;
   // v1.81: Loy Krathong Thai dress — happy + flustered art only; gold-tier players can dress the girls in it off-stage
   /* v1.91.97 (Man): the Thai dress is for the Loy Krathong event only — no more swapping casual for it in other scenes */
@@ -8997,7 +9265,7 @@ const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoac
 const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
-const faceSrc=(id,mood,look)=>id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof xmasOn==="function"&&xmasOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
+const faceSrc=(id,mood,look)=>look==="xfun"&&typeof xfunArt==="function"&&xfunArt(id)?`${ASSET}${xfunArt(id)}_face.webp`:id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof xmasOn==="function"&&xmasOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
 const BGIMG={boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
@@ -10303,7 +10571,7 @@ function recruitHTML(recs){if(!recs.length)return "";
    <p class="meta">Wages are a weekly expense. Make sure the cash can handle it before signing</p></section>`;}
 // ---------- fighter popup (tabs) ----------
 /* v1.91.55: the profile remembers the outfit picked for each girl, and the small face in the header follows it (profile only) */
-function pLooks(f){return [["fight","Fight gear"],...(CHAMP_IDS.includes(f.id)||f.id==="pailin"||f.id==="prod_B"&&!(typeof byFree==="function"&&byFree(G))?[]:[["train","Training gear"]]),["casual","Casual"],...(typeof loyThaiLook==="function"&&loyThaiLook(G)&&THAI_IDS.includes(f.id)?[["thai","Thai Dress"]]:[]),...(typeof xmasDressed==="function"&&xmasDressed(f.id)?[["xmas","Christmas"]]:[])];}
+function pLooks(f){return [["fight","Fight gear"],...(CHAMP_IDS.includes(f.id)||f.id==="pailin"||f.id==="prod_B"&&!(typeof byFree==="function"&&byFree(G))?[]:[["train","Training gear"]]),["casual","Casual"],...(typeof loyThaiLook==="function"&&loyThaiLook(G)&&THAI_IDS.includes(f.id)?[["thai","Thai Dress"]]:[]),...(typeof xmasDressed==="function"&&xmasDressed(f.id)?[["xmas","Christmas"]]:[]),...(typeof xfunOk==="function"&&xfunOk(G,f.id)?[["xfun","Comedy outfit"]]:[])];}
 function pLookOf(f){const def=f.camp==="player"?"train":"fight";if((f.camp!=="player"&&!f.canon)||!(f.canon||CHAMP_IDS.includes(f.id)||f.id==="prod_B"||f.id==="pailin"))return def; /* v1.91.302 (Man): Baiyok and Pailin keep the outfit picked in their profile (the Christmas one too) */const v=(G.pLook||{})[f.id];return v&&pLooks(f).some(x=>x[0]===v)?v:def;}
 /* v1.91.96 (Man): the character-tab card follows the outfit picked in her profile (the Loy Krathong dress no longer locks it) */
 function pCardSrc(f){const v=(G.pLook||{})[f.id];if(!v||!pLooks(f).some(x=>x[0]===v))return stand(f.id,"casual");if(v==="train")return f.id==="prod_B"?standArt("npc_baiyok_train"):`${ASSET}${f.id}_train.webp`;const h=THAI_HOLD;THAI_HOLD=true;try{return stand(f.id,v,"happy");}finally{THAI_HOLD=h;}}
@@ -10312,22 +10580,22 @@ function pFace(f){if(UI.look==="fight"||!(f.canon||CHAMP_IDS.includes(f.id))||!p
 /* v1.91.357 (Man: "make the outfit UI better"): a big preview that stays on top and cycles her moves, then a grid of real
    pixel thumbnails in three groups; tap a thumbnail to wear it at once (outfits change looks only); locked ones are dark
    silhouettes that tell how to unlock; festival outfits get "everyone wear this". The header face follows the worn outfit. */
-const LOOK_GROUPS=[["Signature Kit",["base"]],["Festival outfits",["sk","kt","ny","loy","xmas"]],["Reward outfits",["drum","live","tiger","heart","champ"]]];
-const LOOK_FEST=["sk","kt","ny","loy","xmas"];
+const LOOK_GROUPS=[["Signature Kit",["base"]],["Festival outfits",["sk","kt","ny","loy","xmas","xfun"]],["Reward outfits",["drum","live","tiger","heart","champ"]]];
+const LOOK_FEST=["sk","kt","ny","loy","xmas","xfun"];
 const LOCK_PX=pxIcon(["..kkkk..",".kwwwwk.",".kw..wk.",".kw..wk.","kkkkkkkk","kggggggk","kgg..ggk","kggg.ggk","kggggggk","kkkkkkkk"],{k:"#1b1530",w:"#cfc6e6",g:"#e8b53a"});
 const CHECK_PX=pxIcon(["......kk",".....kgk","k...kgk.","kk.kgk..","kgkgk...",".kgk....","..k....."],{k:"#1b1530",g:"#ffd34a"});
-function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));} /* v1.91.455 (Man): champions join after Loy Krathong and Christmas are over — no festival-only outfits for them until a new event */
-function lookFace(f){const o=f.outfit||"base",lk=o==="xmas"&&typeof xmasArt==="function"&&xmasArt(f.id,"happy")?"xmas":o==="loy"&&THAI_IDS.includes(f.id)?"thai":"fight";
+function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas"&&k!=="xfun")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));} /* v1.91.455 (Man): champions join after Loy Krathong and Christmas are over — no festival-only outfits for them until a new event */
+function lookFace(f){const o=f.outfit||"base",lk=o==="xmas"&&typeof xmasArt==="function"&&xmasArt(f.id,"happy")?"xmas":o==="xfun"&&typeof xfunArt==="function"&&xfunArt(f.id)?"xfun":o==="loy"&&THAI_IDS.includes(f.id)?"thai":"fight";
   return faceImg(f).replace(faceSrc(f.id,"happy"),faceSrc(f.id,"happy",lk));}
 /* v1.91.388 (Man): Baiyok and Pailin get their own "ชุด" tab — the pixel outfit (camp, training, ring) is picked here, the profile picture under the portrait; the two do not follow each other */
 const XL_LOOK=["prod_B","pailin"];
 function xlOutOf(id){if(!G)return "base";if(!G.xlOut){G.xlOut={};for(const k of XL_LOOK)if(G.pLook&&G.pLook[k]==="xmas")G.xlOut[k]="xmas";} /* old saves: keep what they wear now */return G.xlOut[id]||"base";}
-function xlLookTabHTML(f){const cur=xlOutOf(f.id),L=[["base","Signature Kit",true,""],["xmas","Santa Christmas outfit",typeof xmasDressed==="function"&&xmasDressed(f.id),"Unlocked in the Christmas event"]],O=L.find(x=>x[0]===cur)||L[0];
+function xlLookTabHTML(f){const cur=xlOutOf(f.id),L=[["base","Signature Kit",true,""],["xmas","Santa Christmas outfit",typeof xmasDressed==="function"&&xmasDressed(f.id),"Unlocked in the Christmas event"],["xfun","Comedy Christmas Outfit",typeof xfunOk==="function"&&xfunOk(G,f.id),"A gift in the Christmas night finale"]],O=L.find(x=>x[0]===cur)||L[0];
   const tile=([k,n,o,h])=>{const on=cur===k;return `<button class="otile${on?" on":""}${o?"":" lock"}" data-act="${o?"xloutfit":"olock2"}" data-id="${f.id}" data-v="${k}" aria-pressed="${on}" aria-label="${o?esc(n):"Not unlocked yet"}" ${o?"":`title="${esc(h)}"`}>
       <canvas width="96" height="96" data-sprite="${f.id}" data-outfit="${k}" data-mode="guard"${o?"":` data-sil="1"`}></canvas>${on?`<i class="ochk">${CHECK_PX}</i>`:""}${o?"":`<i class="olk">${LOCK_PX}</i>`}<span>${esc(n.replace(/^ชุด/,""))}</span></button>`;};
   return `<div class="olook2"><div class="olprev"><canvas width="200" height="190" data-sprite="${f.id}" data-floor="1" data-mode="cycle" aria-label="${esc(f.name)}"></canvas>
       <div class="olname"><b>${esc(O[1])}</b><small>Wearing</small></div></div>
-    <div class="ogrid">${L.map(tile).join("")}</div>${L.some(x=>!x[2])?`<p class="meta center">${LOCK_PX} Santa outfit: ${esc(L[1][3])}</p>`:""}
+    <div class="ogrid">${L.map(tile).join("")}</div>${L.some(x=>!x[2])?`<p class="meta center">${LOCK_PX} ${L.filter(x=>!x[2]).map(x=>esc(x[1].replace(/^ชุด/,"")+": "+x[3])).join(" · ")}</p>`:""}
     <p class="meta center">Tap a picture to wear it · this only changes the pixel sprite · pick the story picture separately with the buttons under the profile portrait</p></div>`;}
 function lookTabHTML(f){const cur=f.outfit||"base",have=lookOutfits(f),ok=k=>k==="base"||outfitOk(G,f,k),O=OUTFITS[cur]||OUTFITS.base;
   /* outfits unlocked since she last opened this tab get a NEW badge (first visit on an old save: nothing is "new") */
@@ -10493,13 +10761,13 @@ function relHTML(f){const P=PROFILES[f.id],b=f.bond;
    <div class="pf-two"><div class="pf-sec"><h4>Hometown</h4><p>${esc(P.home)}</p></div><div class="pf-sec"><h4>Hobby</h4><p>${L(b>=UNLOCK.hobby||f.know.hobby,UNLOCK.hobby,P.hobby)}</p></div></div>
    <details class="pf-sec"><summary>Story & secrets</summary><h4>Story</h4><p>${L(b>=UNLOCK.story,UNLOCK.story,P.story)}</p><h4>Secret</h4><p>${L(b>=UNLOCK.secret,UNLOCK.secret,P.secret)}</p></details>`;}
 /* v1.89.11: the relationship ladder — the same label as under the hearts, the current step lit */
-function relLadderHTML(f){const H=heartLv(f).lv,cur=relLabel(G,f,H),k=relKind(G,f),away=isAway(G,f.id),T=k==="lover"?LOVER_TIERS:HEART_TIERS,tierNow=heartTier(H,k==="lover"||k==="promise"||k==="ex"?f.id:undefined);
+function relLadderHTML(f){const H=heartLv(f).lv,cur=relLabel(G,f,H),k=relKind(G,f),away=isAway(G,f.id),pl=!k&&platonic(G,f.id),T=k==="lover"?LOVER_TIERS:pl?FRIEND_TIERS:HEART_TIERS,tierNow=heartTier(H,k==="lover"||k==="promise"||k==="ex"||pl?f.id:undefined);
   const lit=T.reduce((a,[lv],i)=>H>=lv?i:a,0),key=k==="friend"?"Close friend":tierFor(tierNow,f);
   return `<div class="reltier rlad${typeof isMonoT==="function"&&isMonoT(G,f)?" rmono":""}"><b class="${relIsStatus(G,f)?"hstat":""}">${esc(cur)}</b><small>${esc(away?"The label goes back once she returns":REL_DESC[key]||"")}</small>
    <ol class="rsteps">${T.map(([lv,n],i)=>`<li class="${i===lit&&k!=="friend"&&k!=="ex"?"on":H>=lv?"done":""}"><i>Lv.${lv}</i>${esc(tierFor(n,f))}</li>`).join("")}</ol>
-   ${(()=>{const T=typeof loveTitle==="function"?loveTitle(G,f):null;return T?`<div class="ltitle${T.k==="mono"?" lmono":""}"><b>${T.k==="mono"?"💍":"✦"} ${esc(T.t)}</b><small>${esc(T.d)}</small></div>`:"";})()}
+   ${(()=>{const T=(typeof loveTitle==="function"?loveTitle(G,f):null)||(typeof friendTitle==="function"?friendTitle(G,f):null);return T?`<div class="ltitle${T.k==="mono"?" lmono":""}"><b>${T.k==="mono"?"💍":T.k==="pact"?"🤝":"✦"} ${esc(T.t)}</b><small>${esc(T.d)}</small></div>`:"";})()}
    <p class="meta rcap">This chapter's heart cap: Lv.${heartCapLv(G)}${HEART_NEXT[heartCapLv(G)]?` · ${HEART_NEXT[heartCapLv(G)]}`:""}</p>
-   <div class="rbranch"><small>${typeof xlIs==="function"&&xlIs(f.id)?"The confession (closeness 75)":"The confession (closeness 75 + trust 40)"}</small><div>${REL_BRANCH.map(([kk,n])=>`<span class="${kk===k?"on":""}">${esc(n)}</span>`).join("")}</div></div></div>`;}
+   <div class="rbranch"><small>${typeof xlIs==="function"&&xlIs(f.id)?"The confession (closeness 75)":"Crossroads (closeness 75 + trust 40)"}</small><div>${REL_BRANCH.filter(([kk])=>kk!=="pact"||LOVE_IDS.includes(f.id)).map(([kk,n])=>`<span class="${kk===(k||(isPact(G,f.id)?"pact":null))?"on":""}">${esc(n)}</span>`).join("")}</div></div></div>`;}
 function giftHTML(id){const f=G.F[id];
   const E=giftsFor(id).map(k=>[k,{...GIFTS[k],bond:giftBond(id,k)}]).sort((x,y)=>(x[1].bond||0)-(y[1].bond||0)||(x[1].only?1:0)-(y[1].only?1:0));
   {const lk=E.filter(([k,g])=>(g.bond||0)>(f.bond||0));const nx=lk[0];const hid=lk.length-(nx?1:0);E.splice(0,E.length,...E.filter(([k,g])=>(g.bond||0)<=(f.bond||0)),...(nx?[nx]:[]));E.hidden=hid;}
@@ -10971,7 +11239,7 @@ function sceneNext(){const S=UI.scene;if(!S)return;
     if(st.ask==="name"){if(!(S.cur&&S.cur.ask))UI.vnameVal=null;S.cur={choice:[],ask:"name",n:"kati",f:"flustered"};render();return;} /* v1.91.358: type the manager's name inside the prologue */
     const rawN=val(st.n),npcF=G&&G.F[rawN]&&G.F[rawN].prodigy?G.F[rawN]:null,n=npcF?"npc":rawN,speakerWho=val(st.who)||(npcF&&npcF.name)||st.who;S.lookOf=S.lookOf||{};
     // v1.8: each character keeps one outfit for the whole scene
-    const look=castId(n)?(S.lookOf[n]=S.lookOf[n]||(st.l==="train"?"fight":st.l)||S.look):(st.l||S.look);
+    const look=castId(n)?(S.lookOf[n]=(st.relook&&st.l)||S.lookOf[n]||(st.l==="train"?"fight":st.l)||S.look):(st.l||S.look); /* v1.91.483: relook — she changes clothes mid-scene (the Christmas costume reveal) */
     if(n==="me"&&st.mf){S.mgr=true;S.mf=st.mf;}
     S.cur={n,f:ybGrin(n,val(st.f)||"happy",val(st.t),st.l||S.look),t:nameCall(n,val(st.t)),look,who:speakerWho,mf:st.mf||null,cg:st.cg||null,tel:n==="coach"&&!S.coachOK&&!!(G&&((G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)||(G.region&&G.region.trip&&G.region.trip.noCoach&&G.region.trip.abs===gameWeek(G))))}; /* v1.91.87: left at camp on a trip → he phones in */
     if(st.show)S.cast=st.show.map(x=>({id:x.id,f:x.f||"happy",look:S.lookOf[x.id]||x.l||look,back:!!x.back}));
@@ -10994,7 +11262,7 @@ const STAND_LOW=["npc:thief"],STAND_SOLO=["lada"];
    k = height × so the face (eye→chin) matches the main five's median; dy = shift (× height) so the eyes sit on their eye line.
    Every outfit and expression of a character shares the character's k (all files are full-body head-to-feet on the same canvas height),
    except expressions the art draws bigger or smaller: those (>8% off the character's main file, measured with the anime face-landmark model on brows, eye centres, nose and cheeks — not the chin, which moves with the mouth) get their own k and dy. File height is the ceiling: never stretched more than 2× on any screen (see style.css). */
-const STAND_SCALE={"kati_casual":[1.0,-0.0055,1536],"kati_casual_flustered":[1.0,-0.0055,1536],"kati_casual_pout":[1.0,-0.0055,1536],"kati_casual_sad":[1.0,-0.0055,1536],"kati_fight_angry":[1.0,-0.0055,1536],"kati_fight_flustered":[1.0,-0.0055,1536],"kati_fight_happy":[1.0,-0.0055,1448],"kati_fight_pout":[1.0,-0.0055,2048],"kati_fight_sad":[1.0,-0.0055,1448],"kati_fight_shy":[1.0,-0.0055,1536],"kati_thai":[1.0,-0.0055,1535],"kati_thai_fl":[1.0,-0.0055,1536],"kati_thai_pout":[1.0,-0.0055,1536],"kati_thai_sad":[1.0,-0.0055,1536],"kati_train":[1.0,-0.0055,1448],"kati_xmas":[1.0,-0.0055,1536],"kati_xmas_fl":[1.0,-0.0055,1536],"kati_xmas_pout":[1.0,-0.0055,1536],"mali_casual":[0.94,-0.024,1448],"mali_casual_flustered":[0.94,-0.024,1448],"mali_casual_pout":[0.94,-0.024,1448],"mali_casual_sad":[0.94,-0.024,1448],"mali_fight_angry":[0.94,-0.024,1536],"mali_fight_flustered":[0.94,-0.024,1536],"mali_fight_happy":[0.94,-0.024,1448],"mali_fight_pout":[0.94,-0.024,2048],"mali_fight_sad":[0.94,-0.024,1448],"mali_fight_shy":[0.94,-0.024,1448],"mali_thai":[0.94,-0.024,1536],"mali_thai_fl":[0.94,-0.024,1536],"mali_thai_pout":[0.94,-0.024,1536],"mali_thai_sad":[0.94,-0.024,1536],"mali_train":[0.94,-0.024,1448],"mali_xmas":[0.94,-0.024,1448],"mali_xmas_fl":[0.94,-0.024,1448],"mali_xmas_pout":[0.94,-0.024,1448],"rin_casual":[1.119,0.0345,1448],"rin_casual_flustered":[1.119,0.0345,1402],"rin_casual_pout":[1.119,0.0345,1536],"rin_casual_sad":[1.119,0.0345,1448],"rin_fight_angry":[1.119,0.0345,1536],"rin_fight_flustered":[1.119,0.0345,1536],"rin_fight_happy":[1.119,0.0345,1448],"rin_fight_pout":[1.119,0.0345,2048],"rin_fight_sad":[1.119,0.0345,1448],"rin_fight_shy":[1.119,0.0345,1448],"rin_thai":[1.119,0.0345,1535],"rin_thai_fl":[1.119,0.0345,1536],"rin_thai_pout":[1.119,0.0345,1536],"rin_thai_sad":[1.119,0.0345,1536],"rin_train":[1.119,0.0345,1920],"rin_xmas":[1.119,0.0345,1448],"rin_xmas_fl":[1.119,0.0345,1448],"rin_xmas_pout":[1.119,0.0345,1920],"ploy_casual":[1.056,0.0435,1448],"ploy_casual_flustered":[0.949,-0.0027,1402],"ploy_casual_pout":[1.056,0.0435,1536],"ploy_casual_sad":[1.056,0.0435,1448],"ploy_fight_angry":[1.056,0.0435,1536],"ploy_fight_flustered":[1.056,0.0435,1536],"ploy_fight_happy":[1.056,0.0435,1448],"ploy_fight_pout":[1.056,0.0435,2048],"ploy_fight_sad":[1.056,0.0435,1448],"ploy_fight_shy":[0.964,0.009,1448],"ploy_thai":[1.056,0.0435,1536],"ploy_thai_fl":[1.056,0.0435,1536],"ploy_thai_pout":[1.056,0.0435,1536],"ploy_thai_sad":[1.056,0.0435,1536],"ploy_train":[1.056,0.0435,1442],"ploy_xmas":[1.056,0.0435,1446],"ploy_xmas_fl":[1.056,0.0435,1448],"ploy_xmas_pout":[1.056,0.0435,1920],"fah_casual":[0.979,0.0085,1448],"fah_casual_flustered":[0.979,0.0085,1448],"fah_casual_pout":[0.753,-0.1922,1536],"fah_fight_angry":[0.979,0.0085,1536],"fah_fight_flustered":[0.979,0.0085,1536],"fah_fight_happy":[0.979,0.0085,1448],"fah_fight_pout":[0.979,0.0085,2048],"fah_fight_sad":[0.979,0.0085,1448],"fah_fight_shy":[0.979,0.0085,1448],"fah_thai":[0.979,0.0085,1536],"fah_thai_fl":[0.979,0.0085,1536],"fah_thai_pout":[0.979,0.0085,1536],"fah_thai_sad":[0.979,0.0085,1536],"fah_train":[0.979,0.0089,1920],"fah_xmas":[0.979,0.0026,1491],"fah_xmas_fl":[0.979,-0.0042,1491],"fah_xmas_pout":[0.979,-0.0225,1920],"pailin_casual":[1.044,-0.0076,1448],"pailin_casual_flustered":[1.044,-0.0076,1448],"pailin_casual_pout":[1.044,-0.0076,1448],"pailin_casual_sad":[1.044,-0.0076,1448],"pailin_fight_angry":[1.044,-0.0076,1448],"pailin_fight_flustered":[1.044,-0.0076,1448],"pailin_fight_happy":[1.044,-0.0076,1448],"pailin_fight_sad":[1.044,-0.0076,1448],"pailin_fight_surprised":[1.044,-0.0076,1448],"pailin_xmas":[1.238,0.0557,1920],"pailin_xmas_fl":[1.197,0.0366,1536],"pailin_xmas_pout":[1.044,-0.0076,1536],"npc_baiyok_black":[0.917,-0.0624,960],"npc_baiyok_black_angry":[0.917,-0.0598,1536],"npc_baiyok_black_flustered":[0.917,-0.0603,1536],"npc_baiyok_black_happy":[0.917,-0.0629,1536],"npc_baiyok_black_sad":[0.917,-0.0633,1536],"npc_baiyok_casual":[0.917,-0.0631,1448],"npc_baiyok_casual_flustered":[0.917,-0.0629,1448],"npc_baiyok_casual_pout":[0.917,-0.0627,1448],"npc_baiyok_casual_sad":[0.917,-0.0624,1448],"npc_baiyok_train":[0.917,-0.0659,1483],"npc_baiyok_white_angry":[0.917,-0.0589,1536],"npc_baiyok_white_cry":[0.917,-0.0634,1536],"npc_baiyok_white_flustered":[0.917,-0.0602,1536],"npc_baiyok_white_happy":[0.917,-0.0626,1536],"npc_baiyok_white_sad":[0.917,-0.0583,1536],"npc_baiyok_white_surprised":[0.917,-0.0644,1536],"npc_baiyok_xmas":[1.016,-0.0074,1920],"npc_baiyok_xmas_fl":[1.065,-0.0103,1920],"npc_baiyok_xmas_pout":[1.001,-0.0167,1536],"npc_tani_angry":[1.28,0.0892,1536],"npc_tani_angry_smile":[1.28,0.0892,1536],"npc_tani_neutral":[1.28,0.0892,1536],"npc_tani_scary":[1.28,0.0892,1536],"npc_tani_shy":[1.28,0.0892,1536],"npc_tani_smile":[1.28,0.0892,1536],"npc_tani_xmas":[1.28,0.0892,1536],"coach":[1.146,0.068,1448],"coach_xmas":[1.07,0.0399,1448],"npc_tiger_boss":[0.89,-0.0236,1522],"npc_tiger_boss_cry":[0.89,-0.0236,1920],"npc_pailin_dad":[1.028,0.0234,1536],"npc_pailin_dad_soft":[1.028,0.0234,1536],"npc_ploy_mom":[1.146,0.0481,1536],"npc_ploy_mom_cry":[1.146,0.0481,1536],"npc_mali_mom":[1.017,0.0032,1536],"npc_mali_mom_laugh":[1.017,0.0032,1536],"npc_mali_mom_tear":[1.017,0.0032,1536],"npc_mark_guide":[1.05,0.0096,1536],"npc_mark_guide_pain":[1.05,0.0096,1536],"npc_caster":[1.084,0.0593,1536],"npc_caster_shout":[1.084,0.0593,1536],"npc_morphi":[1.136,0.0319,1400],"npc_morphi_confident":[1.136,0.0319,1400],"npc_morphi_scared":[1.136,0.0319,1400],"npc_qhost_correct":[1.133,0.051,1536],"npc_qhost_excited":[1.133,0.051,1536],"npc_qhost_smile":[1.133,0.051,1536],"npc_qhost_suspense":[1.133,0.051,1536],"npc_qhost_wrong":[1.133,0.051,1536],"npc_thief2":[0.908,-0.0214,2000],"npc_thief2_xmas":[0.908,-0.0214,1920],"npc_petchara":[1.31,0.0455,1534],"npc_vector_knight":[1.216,0.0599,1536],"npc_vector_vega":[1.312,0.0826,1536],"npc_vector_mesa":[1.216,0.0638,1536],"npc_nai":[1.143,0.0638,1920],"npc_vendor_green":[1.143,0.0336,1920],"npc_vendor_red":[1.084,0.0391,1920],"npc_grandma":[1.146,0.0481,1536],"npc_luangpho":[1.165,0.0787,1400]};
+const STAND_SCALE={"kati_casual":[1.0,-0.0055,1536],"kati_casual_flustered":[1.0,-0.0055,1536],"kati_casual_pout":[1.0,-0.0055,1536],"kati_casual_sad":[1.0,-0.0055,1536],"kati_fight_angry":[1.0,-0.0055,1536],"kati_fight_flustered":[1.0,-0.0055,1536],"kati_fight_happy":[1.0,-0.0055,1448],"kati_fight_pout":[1.0,-0.0055,2048],"kati_fight_sad":[1.0,-0.0055,1448],"kati_fight_shy":[1.0,-0.0055,1536],"kati_thai":[1.0,-0.0055,1535],"kati_thai_fl":[1.0,-0.0055,1536],"kati_thai_pout":[1.0,-0.0055,1536],"kati_thai_sad":[1.0,-0.0055,1536],"kati_train":[1.0,-0.0055,1448],"kati_xmas":[1.0,-0.0055,1536],"kati_xmas_fl":[1.0,-0.0055,1536],"kati_xmas_pout":[1.0,-0.0055,1536],"mali_casual":[0.94,-0.024,1448],"mali_casual_flustered":[0.94,-0.024,1448],"mali_casual_pout":[0.94,-0.024,1448],"mali_casual_sad":[0.94,-0.024,1448],"mali_fight_angry":[0.94,-0.024,1536],"mali_fight_flustered":[0.94,-0.024,1536],"mali_fight_happy":[0.94,-0.024,1448],"mali_fight_pout":[0.94,-0.024,2048],"mali_fight_sad":[0.94,-0.024,1448],"mali_fight_shy":[0.94,-0.024,1448],"mali_thai":[0.94,-0.024,1536],"mali_thai_fl":[0.94,-0.024,1536],"mali_thai_pout":[0.94,-0.024,1536],"mali_thai_sad":[0.94,-0.024,1536],"mali_train":[0.94,-0.024,1448],"mali_xmas":[0.94,-0.024,1448],"mali_xmas_fl":[0.94,-0.024,1448],"mali_xmas_pout":[0.94,-0.024,1448],"rin_casual":[1.119,0.0345,1448],"rin_casual_flustered":[1.119,0.0345,1402],"rin_casual_pout":[1.119,0.0345,1536],"rin_casual_sad":[1.119,0.0345,1448],"rin_fight_angry":[1.119,0.0345,1536],"rin_fight_flustered":[1.119,0.0345,1536],"rin_fight_happy":[1.119,0.0345,1448],"rin_fight_pout":[1.119,0.0345,2048],"rin_fight_sad":[1.119,0.0345,1448],"rin_fight_shy":[1.119,0.0345,1448],"rin_thai":[1.119,0.0345,1535],"rin_thai_fl":[1.119,0.0345,1536],"rin_thai_pout":[1.119,0.0345,1536],"rin_thai_sad":[1.119,0.0345,1536],"rin_train":[1.119,0.0345,1920],"rin_xmas":[1.119,0.0345,1448],"rin_xmas_fl":[1.119,0.0345,1448],"rin_xmas_pout":[1.119,0.0345,1920],"ploy_casual":[1.056,0.0435,1448],"ploy_casual_flustered":[0.949,-0.0027,1402],"ploy_casual_pout":[1.056,0.0435,1536],"ploy_casual_sad":[1.056,0.0435,1448],"ploy_fight_angry":[1.056,0.0435,1536],"ploy_fight_flustered":[1.056,0.0435,1536],"ploy_fight_happy":[1.056,0.0435,1448],"ploy_fight_pout":[1.056,0.0435,2048],"ploy_fight_sad":[1.056,0.0435,1448],"ploy_fight_shy":[0.964,0.009,1448],"ploy_thai":[1.056,0.0435,1536],"ploy_thai_fl":[1.056,0.0435,1536],"ploy_thai_pout":[1.056,0.0435,1536],"ploy_thai_sad":[1.056,0.0435,1536],"ploy_train":[1.056,0.0435,1442],"ploy_xmas":[1.056,0.0435,1446],"ploy_xmas_fl":[1.056,0.0435,1448],"ploy_xmas_pout":[1.056,0.0435,1920],"fah_casual":[0.979,0.0085,1448],"fah_casual_flustered":[0.979,0.0085,1448],"fah_casual_pout":[0.753,-0.1922,1536],"fah_fight_angry":[0.979,0.0085,1536],"fah_fight_flustered":[0.979,0.0085,1536],"fah_fight_happy":[0.979,0.0085,1448],"fah_fight_pout":[0.979,0.0085,2048],"fah_fight_sad":[0.979,0.0085,1448],"fah_fight_shy":[0.979,0.0085,1448],"fah_thai":[0.979,0.0085,1536],"fah_thai_fl":[0.979,0.0085,1536],"fah_thai_pout":[0.979,0.0085,1536],"fah_thai_sad":[0.979,0.0085,1536],"fah_train":[0.979,0.0089,1920],"fah_xmas":[0.979,0.0026,1491],"fah_xmas_fl":[0.979,-0.0042,1491],"fah_xmas_pout":[0.979,-0.0225,1920],"pailin_casual":[1.044,-0.0076,1448],"pailin_casual_flustered":[1.044,-0.0076,1448],"pailin_casual_pout":[1.044,-0.0076,1448],"pailin_casual_sad":[1.044,-0.0076,1448],"pailin_fight_angry":[1.044,-0.0076,1448],"pailin_fight_flustered":[1.044,-0.0076,1448],"pailin_fight_happy":[1.044,-0.0076,1448],"pailin_fight_sad":[1.044,-0.0076,1448],"pailin_fight_surprised":[1.044,-0.0076,1448],"pailin_xmas":[1.238,0.0557,1920],"pailin_xmas_fl":[1.197,0.0366,1536],"pailin_xmas_pout":[1.044,-0.0076,1536],"npc_baiyok_black":[0.917,-0.0624,960],"npc_baiyok_black_angry":[0.917,-0.0598,1536],"npc_baiyok_black_flustered":[0.917,-0.0603,1536],"npc_baiyok_black_happy":[0.917,-0.0629,1536],"npc_baiyok_black_sad":[0.917,-0.0633,1536],"npc_baiyok_casual":[0.917,-0.0631,1448],"npc_baiyok_casual_flustered":[0.917,-0.0629,1448],"npc_baiyok_casual_pout":[0.917,-0.0627,1448],"npc_baiyok_casual_sad":[0.917,-0.0624,1448],"npc_baiyok_train":[0.917,-0.0659,1483],"npc_baiyok_white_angry":[0.917,-0.0589,1536],"npc_baiyok_white_cry":[0.917,-0.0634,1536],"npc_baiyok_white_flustered":[0.917,-0.0602,1536],"npc_baiyok_white_happy":[0.917,-0.0626,1536],"npc_baiyok_white_sad":[0.917,-0.0583,1536],"npc_baiyok_white_surprised":[0.917,-0.0644,1536],"npc_baiyok_xmas":[1.016,-0.0074,1920],"npc_baiyok_xmas_fl":[1.065,-0.0103,1920],"npc_baiyok_xmas_pout":[1.001,-0.0167,1536],"npc_tani_angry":[1.28,0.0892,1536],"npc_tani_angry_smile":[1.28,0.0892,1536],"npc_tani_neutral":[1.28,0.0892,1536],"npc_tani_scary":[1.28,0.0892,1536],"npc_tani_shy":[1.28,0.0892,1536],"npc_tani_smile":[1.28,0.0892,1536],"npc_tani_xmas":[1.28,0.0892,1536],"coach":[1.146,0.068,1448],"coach_xmas":[1.07,0.0399,1448],"npc_tiger_boss":[0.89,-0.0236,1522],"npc_tiger_boss_cry":[0.89,-0.0236,1920],"npc_pailin_dad":[1.028,0.0234,1536],"npc_pailin_dad_soft":[1.028,0.0234,1536],"npc_ploy_mom":[1.146,0.0481,1536],"npc_ploy_mom_cry":[1.146,0.0481,1536],"npc_mali_mom":[1.017,0.0032,1536],"npc_mali_mom_laugh":[1.017,0.0032,1536],"npc_mali_mom_tear":[1.017,0.0032,1536],"npc_mark_guide":[1.05,0.0096,1536],"npc_mark_guide_pain":[1.05,0.0096,1536],"npc_caster":[1.084,0.0593,1536],"npc_caster_shout":[1.084,0.0593,1536],"npc_morphi":[1.136,0.0319,1400],"npc_morphi_confident":[1.136,0.0319,1400],"npc_morphi_scared":[1.136,0.0319,1400],"npc_qhost_correct":[1.133,0.051,1536],"npc_qhost_excited":[1.133,0.051,1536],"npc_qhost_smile":[1.133,0.051,1536],"npc_qhost_suspense":[1.133,0.051,1536],"npc_qhost_wrong":[1.133,0.051,1536],"npc_thief2":[0.908,-0.0214,2000],"npc_thief2_xmas":[0.908,-0.0214,1920],"npc_petchara":[1.31,0.0455,1534],"npc_vector_knight":[1.216,0.0599,1536],"npc_vector_vega":[1.312,0.0826,1536],"npc_vector_mesa":[1.216,0.0638,1536],"npc_nai":[1.143,0.0638,1920],"npc_vendor_green":[1.143,0.0336,1920],"npc_vendor_red":[1.084,0.0391,1920],"npc_grandma":[1.146,0.0481,1536],"npc_luangpho":[1.165,0.0787,1400],"kati_xfun":[0.901,-0.0605,1536],"mali_xfun":[0.841,-0.1196,1536],"rin_xfun":[1.2,-0.0054,1536],"ploy_xfun":[0.95,-0.0048,1536],"fah_xfun":[0.95,-0.061,1536],"npc_baiyok_xfun":[1.033,-0.0508,1536],"pailin_xfun":[1.19,0.0444,1536]};
 function standScale(key){return STAND_SCALE[key]||null;}
 const STAND_HIRES=/^(?:pailin_fight_|nl_(?:meili|nia|rosa|rosa_win|varya)_por$|npc_(?:krerk|petchara|tiger_boss|hialong|hialong_angry|mabelle|mabelle_excited|minnie|minnie_smirk|krit|krit_panic|mali_mom|mali_mom_laugh|mali_mom_tear|ploy_mom|ploy_mom_cry|caster|caster_shout|gala_mc|gala_mc_awk|gala_mc_hype|mc_north|mc_north_hype|mc_north_f|mc_north_f_hype|mc_isan|mc_isan_hype|mc_south|mc_south_hype|mc_central|mc_central_hype|baibua_dad|baibua_dad_smile|chaba_bro|chaba_bro_sad|chaba_bro_stand|tabtim_dad|tabtim_dad_laugh|alicia_mom|alicia_mom_soft|pailin_dad|pailin_dad_soft|baibua_mom|baibua_mom_soft|tabtim_mom|tabtim_mom_laugh|chaba_dad|chaba_dad_soft|uncle_mat|uncle_mat_smile|mark_guide|mark_guide_pain|mint|mint_flustered|phet|phet_smile|boris|nil|nil_smirk|suea|suea_angry)$)/;
 /* Portrait measurements still frame skill cut-ins; dialogue portraits use the shared scene size again. [height, bottom, face centre x] */
@@ -12123,7 +12391,7 @@ const ACT={
   studinfo:()=>{UI.modal={type:"studinfo"};render();},
   campick:d=>{UI.modal.pick=d.v;render();},campback:()=>{UI.modal.pick=null;render();},
   campok:()=>{ACT.campact({v:UI.modal.pick});},
-  xloutfit:d=>{if(!XL_LOOK.includes(d.id))return;if(d.v==="xmas"&&!(typeof xmasDressed==="function"&&xmasDressed(d.id)))return;xlOutOf(d.id);G.xlOut[d.id]=d.v;AU.sfx&&AU.sfx("ui");save();render();},olock2:()=>{},
+  xloutfit:d=>{if(!XL_LOOK.includes(d.id))return;if(d.v==="xmas"&&!(typeof xmasDressed==="function"&&xmasDressed(d.id)))return;if(d.v==="xfun"&&!(typeof xfunOk==="function"&&xfunOk(G,d.id)))return;xlOutOf(d.id);G.xlOut[d.id]=d.v;AU.sfx&&AU.sfx("ui");save();render();},olock2:()=>{},
   outfit:d=>{const f=G.F[d.id];if(!f||f.camp!=="player")return;if(d.v!=="base"&&!outfitOk(G,f,d.v))return;f.outfit=d.v;UI.olockHint=null;UI.oUndo=null;AU.sfx&&AU.sfx("ui");save();render();},
   olock:d=>{UI.olockHint={id:d.id,k:d.v};render();},
   outfitundo:()=>{const U=UI.oUndo;if(!U)return;for(const [id,o] of Object.entries(U.was))if(G.F[id])G.F[id].outfit=o;UI.oUndo=null;toast("Everyone is back in their own outfit");save();render();},
@@ -12427,7 +12695,7 @@ const MS_DEF=[ /* [key, thresholds, icon, text(n, name), small line] — per-fig
  ["f:wins",[1,3,5,10,15,25,50,75,100],"🏆",(n,nm)=>n===1?`${nm} won her first fight!`:`${nm} has won ${n} fights!`,"Every win is built in daily training"],];
 function msVal(key,id){const M=G.ms||{};if(key.startsWith("f:")){const k=key.slice(2);return ((M.f||{})[id]||{})[k]||0;}return M[key]||0;}
 function msTier(T,v){let t=0;for(const x of T)if(v>=x)t=x;return t;}
-function msNext(T,v){return T.find(x=>x>v)||null;}
+function msNextTier(T,v){return T.find(x=>x>v)||null;} /* v1.91.489: renamed — it shadowed story.js msNext(G,id) and broke the one-love stories (since v1.91.486) */
 /* called once per finished week (after the engine's own weekFinish): counts this week's training, chats, days out, gifts, money,
    then lists the milestones crossed since last week */
 function msWeek(G,pre){const M=G.ms=G.ms||{};const P=M.f=M.f||{};M.seen=M.seen||{};
@@ -20059,11 +20327,21 @@ const GUIDE=[
   gtip("Build what brings students first so money comes in every week, then build what helps training")},
  {id:"heart",ic:"💖",t:"Relationships",h:()=>
   gl(["<b>Bond ♥</b> · grows from outings, talking, gifts, and leveling up her cards","More bond unlocks special scenes. At ♥ Lv.7 she unlocks her <b>signature move</b> and enters blood-boil mode more easily","<b>Trust</b> · higher makes corner orders work better. At 60, a loss hurts her morale less","Trust grows from merit-making, wai khru, not overtraining, and a camp with no debt","<b>Morale</b> · higher means she lands more. Goes up with wins, down with losses"])+
-  gtip("Some things open by themselves once you're close enough. Spend time with everyone")+glink("love","Read about love")},
+  gtip("Some things open by themselves once you're close enough. Spend time with everyone")+glink("friend","Read about friendship")+glink("love","Read about love")},
+ /* v1.91.475 (Man): the friendship route is a route of its own, decided by the player's answers — not a switch */
+ {id:"friend",ic:"🤝",t:"Friendship · True friends",h:()=>
+  gp("A relationship doesn't have to end in romance. What it becomes depends on your answers.")+
+  gh("Your answers matter")+
+  gl(["Key scenes give you answers to pick: some flirt with her, some are warm and friendly","She remembers every answer. Whichever way you answer most, the relationship slowly heads that way","Choose for each girl: be lovers with one and true friends with another"])+
+  gh("Crossroads (closeness 75 + trust 40)")+
+  gl(["If the relationship leans towards friendship, she asks for <b>the promise to walk this road together</b> instead of confessing","If it leans towards love, she confesses, and you can answer <b>You matter to me, as my truest friend</b>","In the promise scene, you can still tell her you feel more than friendship"])+
+  gh("As true friends")+
+  gl(["Has her own closeness ladder, from <b>Kindred friend</b> to <b>Partners in the ring</b>","Trust +5 and morale +10 when you make the promise. Hearts and signature moves still unlock as usual.","<b>Corner Partner</b> · When a sworn friend fights: between-round recovery +3 and +25% EXP from a loss (the romance route gets accuracy instead)","<b>Sirichai Family</b> · With 3 sworn friends at camp, every camp fighter loses 15% less morale after a defeat","She won't confess again. If you change your mind, you can tell her yourself from the Characters tab."])+
+  gtip("There's no wrong path. Answer the way you feel.")+glink("love","Read about love")},
  {id:"love",ic:"💌",t:"Love · one love, two-timing, harem",h:()=>
   gp("This chapter only covers the rules and what follows. The stories down each path are yours to discover")+
   gh("Getting together")+
-  gl(["When you're close enough and she trusts you enough, she'll confess on her own","Say yes to start dating, or say no and still stay close friends"])+
+  gl(["When you're close enough and she trusts you enough, she'll confess on her own","Say yes to be together, turn her down and stay close friends, or promise to be true friends"])+
   gh("3 paths you can take")+
   gl(["<b>One love</b> · date just one. You get the deepest story with her, and she fights with better morale","<b>Two-timing</b> · dating several at once. Winning someone new gets harder, there's drama between them, and you don't get the morale bonus of having one lover","<b>Harem</b> · everyone has to accept each other first before they can be together as a team. It takes a long time. You get stories as a whole team, but some one-on-one stories won't happen"])+
   gh("Break up")+
@@ -20639,9 +20917,10 @@ const XMAS_GANG_FROM="2026-12-25";
 /* v1.91.319 (Man): the round-up opens after three days of handing out gifts (the 25th was too late — everyone is busy that day); the 25th still opens it for everyone */
 const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
 /* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก") on at least the second day of handing out gifts — keeps a reason to come back tomorrow; the 25th opens it for everyone */
-const XG_DAYS=2,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
+/* v1.91.474 (Man, 15 Dec): PostHog showed 13 of 17 players hand out gifts on one day only, so the round-up never opened for them — reaching the top step is enough now */
+const XG_DAYS=1,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
 const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM);
-const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}” · play on {n} days".replace("{t}",XMAS_TIERS[2].n).replace("{n}",XG_DAYS);
+const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}”".replace("{t}",XMAS_TIERS[2].n);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
 const xtumReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&L.tday!==todayStr();};
@@ -20980,7 +21259,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   const acts=on?xpGaugeHTML(L):"";
   const links0=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${(G.xmasFree||0)>0?` · <b>free pulls ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button>${L.tier>=1&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 Walk under the lights</button>`:""}</div>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
-  const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">The night of the 25th</button>`:""}</div></details>`:"";
+  const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
   const letter=`<details class="xhmore" ${L.runs?"":"open"}><summary>Letter from ${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
   return `<button class="btn sm ghost mback" data-act="mail">◂ Mailbox</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button></div>${letter}${reps}<small class="mlock">🔒 Event letters can't be deleted</small></div>`;}
 
@@ -21024,7 +21303,7 @@ function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
    row({ic:"🎁",t:"Hand out presents at the school",s:!L.runs?"Start the event here":ready?"Today's first round fills the joy gauge "+(T?` · ${Math.max(0,T.min-(L.best||0))} to “${T.n}”`:""):T?`${Math.max(0,T.min-(L.best||0))} points to “${T.n}” · replay any time`:"Joy gauge filled today · "+xmasTomorrow(),
      todo:!L.runs||ready||!!T,btn:`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to the school":"Hand out gifts"}</button>`,cool:!ready&&!T&&L.runs});}
   if(!L.runs)return xmasRowsHTML(rows);
-  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"The night of the 25th",s:"The joy gauge is full · everyone's preparing something for you… come back on the night of the 25th",todo:false,cool:true,btn:""});
+  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"Christmas Night",s:xfinDue(G)?"The joy gauge is full · everyone has a gift ready for you (including Comedy Christmas Outfits)":"The joy gauge is full · everyone has something ready for you… come back on 16 Dec",todo:xfinDue(G),cool:!xfinDue(G),btn:xfinDue(G)?`<button class="btn gold" data-act="xfinale">${xfinLb()}</button>`:""});
   /* hard mode */
   if(xhOn(G)){const g=xhGot(G),nx=XH_DEC.find(([n,s,k])=>!decorOwned(G,s,k));
    row({ic:"🔥",t:"Gift hand-out: hard mode",s:`Best ${(L.hb||0).toLocaleString()} · starlight decor ${g}/${XH_DEC.length}${nx?` · next ${nx[0].toLocaleString()}+`:" · full set!"}`,todo:!!nx&&!L.hruns,btn:`<button class="btn" data-act="xhard">Try hard mode</button>`,isNew:!L.hruns});}
@@ -21050,7 +21329,7 @@ function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.t
 /* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
-const XFIN_DAY="2026-12-25";
+const XFIN_DAY="2026-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
 const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=XFIN_DAY||evTest());};
 const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name stitched at the wrist."],["flustered","…the letters are a bit crooked. The needle was stubborn."]],
  mali:[["happy","Gingerbread cookies~ Mali baked them at 5 am. The one shaped like you is the biggest."],["happy","Don't eat them all yourself~ share some with Kru Daeng."]],
@@ -21061,22 +21340,108 @@ const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name
  pailin:[["happy","A pen. By my calculation you lose two pens a month on average."],["flustered","This one has a lanyard… not because I worry. It's about efficiency."]]};
 function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().reverse().filter(T=>(L.gtiers||{})[T[0]]).map(T=>T[1]),walk=W.filter(id=>L.walk[id]).length,own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length;
   const recap=[`🎁 Gift rounds at the school: ${L.runs||0} rounds · best score ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 Best hard-mode score ${L.hb.toLocaleString()}`]:[]),
-    `🎅 Fake Santa round-up nights: ${L.gruns||0} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`,`🦌 Fake reindeer caught: ${L.tumC||0} times`,`🌃 Walked the lights with ${walk} fighters in camp`,`🃏 Christmas cards: ${own} more`];
-  const S=[XN("The night of 25 December. The lights around camp blink slowly, and Kru Daeng calls everyone to sit around the table in the yard.","camp_night"),
+    ...(L.gruns?[`🎅 Fake Santa round-up nights: ${L.gruns} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`]:[]),...(L.tumC?[`🦌 Fake reindeer caught: ${L.tumC} times`]:[]),...(walk?[`🌃 Walked the lights with ${walk} fighters in camp`]:[]),...(own?[`🃏 Christmas cards: ${own} more`]:[])]; /* v1.91.483 (Man: "make it fun"): only what you did — no "0 times" lines */
+  const S=[XN("Christmas night at camp. The lights around the camp blink slowly, and Coach Daeng calls everyone to sit around the table in the yard.","camp_night"),
    XC("This year our camp played Santa for a whole month. I wrote it all down. Listen."),{n:"nar",t:recap.join("\n")},
    XC("…I've never seen a camp work this hard for something that pays nothing. But it was worth it."),
    XN("Then the girls, one by one, bring out the boxes they'd hidden under the table.")];
-  for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});}
+  for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});S.push(...(XFIN_TEASE[id]||[]).filter(x=>W.includes(x.n)).map(x=>({...x,l:"xmas"})));}
   if(G.gh&&G.gh.on){S.push(XN("A cool wind passes the banana grove. A whole bunch of bananas sits at the end of the table, and nobody saw who put it there."));
     if(G.gh.shrine)S.push(XNPC("Nang Tani","Mine needs no wrapping… happy whatever-day-it-is to you all.","tani_xmas"));}
+  S.push(...xfunReveal(G,W));
   S.push(XC("And mine… (pulls an old Santa hat from his shirt) I sewed the camp's name on the back. Next year, you wear it instead of me."),
    {choice:[{t:"Thank you, everyone. Let's be Santas together again next year.",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","That's a promise! Whoever breaks it wears Kru Daeng's beard!")]},
     {t:"(Hug the presents tight) …I don't know what to say.",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","You don't have to say anything~ your face says it all.")]},
-    {t:"Wait, I haven't got presents for anyone!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","You don't need to… you've given us plenty this year.")]}]},
+    {t:"Wait, I haven't got a present for anyone yet!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","You don't need to… you've given us plenty this year.")]}]},
+   ...xfinPhoto(G,W),...xfinMoment(G,W),
    XN("The holly frangipani everyone decorated together stands in the middle of the camp from that night on."),
    XN(`🎄 New camp decor: “${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · closeness +3 with everyone who brought a present`));
   return S;}
+
+/* ---------- v1.91.483 (Man, 15 Dec): "ชุดตลกคริสต์มาส" — Codex's comedy costumes (tree, snowman, reindeer, gift box, gingerbread, giant bell, penguin),
+   to celebrate the friendship route and as a gentler alternative to the Santa dresses. A gift in the Christmas finale (gauge full) — the finale opens on 16 Dec;
+   a letter from Kru Daeng tells every save about it, with a preview of the costumes. Worn from the "ชุด" button like the Santa outfit; portraits as the "ชุดตลก" look. */
+const xfinLb=()=>"Watch the finale",xfinLb2=()=>"Christmas Night";
+const XFUN_IDS=["kati","mali","rin","ploy","fah","prod_B","pailin"];
+const xfunHave=G=>{try{const L=xmasOf(G);return !!(L&&L.fun);}catch(e){return false;}};
+const xfunArt=id=>id==="prod_B"?"npc_baiyok_xfun":XFUN_IDS.includes(id)?id+"_xfun":null;
+const xfunOk=(G,id)=>!!G&&xfunHave(G)&&XFUN_IDS.includes(id)&&!!G.F[id]&&(id!=="prod_B"||xmasBy(G))&&(id!=="pailin"||xmasPl(G));
+const XFUN_LINE={kati:"A Christmas tree! …The star on top is a bit small, but I can balance. Look, I can even stand on one leg.",
+ mali:"Mali the snowman~ I can only walk half a step at a time. Someone please lead me.",
+ rin:"…A reindeer. Mali picked it. I did not consent, but the data says everyone here is smiling, so I'm wearing it.",
+ ploy:"A gift box. No opening, no shaking. …And no photos either. Fah, put the phone down.",
+ fah:"A gingerbread cookie! You can bite me… kidding! Whoever bites Fah gets punched for real!",
+ prod_B:"A penguin. They said I have to walk like this. I practiced for three days.",
+ pailin:"A bell. Three rings for every step, I counted. …Ploy, don't laugh."};
+function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);if(!ids.length)return [];const has=id=>ids.includes(id),lk=xfunHave(G)||true;
+  const Y=(n,f,t)=>({n,f,l:"xfun",relook:true,t});const out=[{fx:()=>{try{if(UI.scene)UI.scene.cast=[];}catch(e){}}},XC("Wait, it's not over. I sent them off to change. I had these made myself this year."),
+   XN("The back door of the camp opens, and one by one they step out, in outfits nobody in Chiang Mai has ever seen.")];
+  if(has("kati"))out.push(Y("kati","happy",XFUN_LINE.kati));
+  if(has("mali"))out.push(Y("mali","happy",XFUN_LINE.mali));
+  if(has("kati")&&has("mali"))out.push(Y("mali","happy","Kati, lead me please~"),Y("kati","flustered","I'm standing on one leg too! Wait… whoa!"),XN("The Christmas tree and the snowman tumble over together in the middle of the yard. The star on Kati's head flies off and lands on the plate of khanom khrok."));
+  if(has("rin"))out.push(Y("rin","pout",XFUN_LINE.rin));
+  if(has("fah"))out.push(Y("fah","happy",XFUN_LINE.fah));
+  if(has("rin")&&has("fah"))out.push(Y("fah","happy","Rin, nice antlers. Can I hang my jacket on them?"),Y("rin","pout","Don't touch. There's a bell. If it rings, I'll lose focus for the whole night."),XN("Fah flicks the bell. Jingle. Rin slowly turns her head without a word. Fah backs off three steps."));
+  if(has("ploy"))out.push(Y("ploy","pout",XFUN_LINE.ploy));
+  if(has("pailin"))out.push(Y("pailin","happy",XFUN_LINE.pailin));
+  if(has("ploy")&&has("pailin"))out.push(XN("Ploy, in her gift box, spins around and her corner clangs into Pailin's bell."),Y("pailin","happy","Exactly three. As calculated."),Y("ploy","flustered","…Sis, don't count."));
+  if(has("prod_B"))out.push(Y("prod_B","happy",XFUN_LINE.prod_B),XN("Baiyok waddles once around the table, deadpan with every step."+(has("fah")?" Fah laughs so hard she falls off her chair.":"")));
+  out.push(XN("The whole camp laughs until they cry. The kids next door run over to cling to the fence. Coach Daeng laughs so hard his mustache shakes."),
+   XC("Right. Who's the funniest? The manager decides. The winner gets the last plate of khanom khrok."));
+  const pick=["mali","fah","prod_B","rin","kati","ploy","pailin"].filter(has).slice(0,3);
+  out.push({choice:[...pick.map(id=>({t:XFUN_VOTE[id][0],fx:G2=>add(G2,id,"bond",2),then:[Y(id,"happy",XFUN_VOTE[id][1])]})),
+   {t:"Everyone's equally funny. One khanom khrok each.",then:[XN("Everyone boos you at once, then fights over the last plate of khanom khrok until it's gone in five seconds."),XC("You really are the manager. Never picking just one.")]}]},
+   XC("They can wear these all year. To train, to fight, I don't care."),
+   XN("🎁 Got everyone's “Comedy Christmas Outfit” · change outfits with the “Outfit” button on a character's page"));
+  return out;}
+const XFUN_VOTE={kati:["The Christmas tree that fell over","I win! …Wait, I won for being funny? Not for being cute?"],
+ mali:["The snowman walking half-steps","Yay~ Mali wins! Is the prize getting out of the costume first? It's so hot in here."],
+ rin:["The most deadpan reindeer in the world","…I object to this result. But I accept that the vote was transparent."],
+ ploy:["The gift box you can't open","…Remember this. Next year I'm wearing a normal outfit."],
+ fah:["The gingerbread cookie threatening to punch biters","Fah wins! Of course the funniest one is Fah! …Wait, was that a compliment?"],
+ prod_B:["The penguin waddling round the table","First place… the first time in my life. I'll write it on the back of a photo."],
+ pailin:["The bell that counts its own rings","I miscalculated. I thought I was three percent less funny than Ploy."]};
+/* small teases during the gifts (only when both are there) */
+const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"What's on the last page, Rin~?"},{n:"rin",f:"flustered",t:"…It's blank. Nothing at all."}],
+ fah:[{n:"ploy",f:"pout",t:"Fah, that bear is bigger than the manager's bed."},{n:"fah",f:"angry",t:"Then the bear sleeps on the bed and the manager sleeps on the floor. Easy!"}]};
+/* after the hat: the whole camp in one photo, still in costume */
+function xfinPhoto(G,W){const has=id=>W.includes(id)&&G.F[id];const lead=has("mali")?"mali":has("kati")?"kati":W[0];if(!lead)return [];
+  return [XN("Before everyone heads off, "+G.F[lead].name+" props her phone on a hay bale and sets a ten-second timer. Everyone is still in costume."),
+   {n:lead,f:"happy",l:"xfun",relook:true,t:lead==="mali"?"Everyone smile~ Three, two…":"Everyone smile! Three, two…"},
+   XN("The flash goes off "+(has("pailin")?" along with three rings of Pailin's bell":"")+(has("prod_B")?" Baiyok is the only one who didn't blink.":"")),
+   ...(has("fah")?[{n:"fah",f:"angry",l:"xfun",relook:true,t:"Who closed their eyes?! Again!"},XC("Enough, I'm tired. That's the best one.")]:[XC("That's the best one. Frame it and hang it in the gym.")])];}
+/* the last moment of the night goes to the one closest to you: your love, your team, or your truest friend */
+const XFIN_LOVE={kati:"I already got the best present this year… you're still here. You didn't leave.",mali:"Next year's Christmas tree, I'll put just one big star on top. One for the two of us~",
+ rin:"I didn't write anything down tonight. …I wanted to remember it myself for once.",ploy:"Your hands are freezing. Wear the gloves I gave you… or I could just hold them instead.",fah:"Fah doesn't like Christmas… but this year I do. You know why already, don't make me say it!"};
+const XFIN_PACT={kati:"This year someone turns off the gym lights with me. …The promise still stands. We get there together.",mali:"Has the wrist garland wilted yet? For New Year I'll string you a new one, a gift from family~",
+ rin:"Our deal still stands: we always tell the truth. …The truth is, tonight was the most fun night of the year.",ploy:"Tomorrow at five, we still run together. Not even Christmas is a day off.",
+ fah:"Friends for life! Next year too, okay? Don't you disappear.",prod_B:"Photo number 1 is still in my bag. Tonight, let's take another one. Number 2.",
+ pailin:"I timed tonight with Dad's watch. Four hours and twelve minutes. Not a single minute wasted."};
+function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun":"xmas";
+  const lov=typeof romFirst==="function"?romFirst(G):null;
+  if(lov&&W.includes(lov)&&G.F[lov]){const f=G.F[lov];return [XN(`The party ends at midnight. ${f.name} tugs your sleeve and leads you out behind the camp, just the two of you.`,"xmas_lights"),
+    XFIN_LOVE[lov]?{n:lov,f:"flustered",l:lk(lov),relook:true,t:XFIN_LOVE[lov]}:XN(`${f.name} leans her head on your shoulder. Nobody says a word.`),XN("The lights around the camp blink far away, as if trying not to disturb you.")];}
+  if(G.harem&&typeof hmList==="function"&&hmList(G).some(k=>W.includes(k))){const T=hmList(G).filter(k=>W.includes(k)&&G.F[k]);
+    return [XN("The party ends at midnight. The manager's team drags you up to sit on the camp roof, all squeezed under one blanket.","xmas_lights"),
+     ...T.slice(0,2).map((k,i)=>({n:k,f:i?"flustered":"happy",l:lk(k),relook:true,t:i?"Who stole the whole blanket?! …Never mind. Let's sit like this again next year.":"This is the first Christmas that's cold but not lonely."}))];}
+  const sw=W.filter(k=>isPact(G,k)&&!isLovAny(G,k)&&G.F[k]&&XFIN_PACT[k]).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0))[0];
+  if(sw){const f=G.F[sw];return [XN(`Everyone heads off to bed, leaving ${f.name} sitting with you, clearing the plates at the table in the yard.`),{n:sw,f:"happy",l:lk(sw),relook:true,t:XFIN_PACT[sw]},XN(`🤝 ${f.name} clinks mugs of Ovaltine with you, then helps you carry the table back.`)];}
+  return [];}
+/* the letter: every save, from the day the finale opens */
+function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
+  addMail(G,{kind:"event",ev:"xfun",from:"Coach Daeng",title:"Your Christmas gift is waiting in the finale",
+    body:"This year I had silly costumes made for everyone at camp. A Christmas tree, a snowman, a reindeer, a gift box, a gingerbread cookie, a bell, a penguin. They can wear them to train and to fight. Fill the Christmas joy gauge, then come watch Christmas night at camp. Your gift is waiting there."});}
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+{const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
+function xfunLetterHTML(m){m.read=true;const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
+  const st=got?"✅ Comedy Christmas Outfits received · change outfits with the “Outfit” button on a character's page":!L?"You haven't started the Christmas event yet · tap below to begin":full?"The joy gauge is full · go watch the Christmas night scene and get your gift":`Christmas joy ${L.pts||0} / ${XP_MAX} · fill it up, then come watch the finale`;
+  const mb="Mailbox",kx="Christmas",alt="Preview of the Comedy Christmas Outfits: portraits and pixel sprites";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"Watch the finale, get your gift":"Go to the Christmas event"}</button>`;
+  const fr=" from ";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+   <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
+   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
+Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
+  if(!L.fun){L.fun=1;xmasNewLook(XFUN_IDS.filter(id=>xfunOk(G,id)));save();}
   if(first){L.fin=1;xUnlockDec(XFIN_DEC[0],XFIN_DEC[1]);for(const id of xmasWalkers(G))if(XFIN_GIFT[id]&&G.F[id])add(G,id,"bond",3);save();}
   UI.modal=null;playScene(xmasFinale(G),()=>{xopenHub();},{bg:"camp_night",look:"xmas"});}
 Object.assign(ACT,{xfinale:()=>xmasFinaleGo()});
@@ -21093,7 +21458,7 @@ function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.
 function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
   return `<div class="xhgauge"><div class="xhgh"><b>🎄 Christmas Joy</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
    <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} pts: ${T.t}${p>=T.at?" (collected)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
-   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · ${L.fin?"":"Full gauge: the night of the 25th + presents from everyone · "} Earn points from gifts, the Santa round-up and catching the fake reindeer (Aunt Taew's letters)</p>
+   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · ${L.fin?"":"Gauge full: the Christmas night scene + gifts from everyone (Comedy Christmas Outfits) · "} Earn points from gifts, the Santa round-up and catching the fake reindeer (Aunt Taew's letters)</p>
    ${pick?`<button class="btn gold" data-act="xsrpick">🎁 Pick a Christmas SR card (${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 Pick your Best Camp card</button>`:""}</div>`;}
 /* the last step: the player picks one Christmas SR they do not own yet */
 function xsrPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&CARDS[k].r==="SR"&&cardOpen(G,k)&&!(G.cards||{})[k]);
@@ -22574,6 +22939,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
       after:(r,pre)=>{if(!r||!r.id)return;const C=typeof CARDS!=="undefined"&&CARDS[r.id];track("gacha_pull",{box,rarity:C?C.r:null,card:r.id,is_new:!(pre&&pre.cards[r.id]),spent:pre?pre.dust-(G.dust||0):null,dust_left:G.dust||0,cards_owned:nCards()});}});
   /* Christmas: the joy gauge (every gain, the moment it fills), each mini-game's score, the finale */
   const XWHY={"แจกของขวัญ":"gifts","ล้อมจับซานต้าปลอม":"gang","ไล่จับกวางปลอม":"reindeer"};
+  const xCamp=()=>{try{return typeof G!=="undefined"&&G&&typeof hofId==="function"?hofId(G):null;}catch(e){return null;}};
   const xL=()=>{try{return typeof xmasOf==="function"&&G?xmasOf(G):null;}catch(e){return null;}};
   wrapFn("xpAdd",{before:()=>{const L=xL();return L?L.pts||0:0;},after:(r,was,a)=>{const L=xL();if(!L||!a[1])return;const now=L.pts||0,max=typeof XP_MAX!=="undefined"?XP_MAX:1300;
     track("xmas_points",{gain:a[1],why:XWHY[a[2]]||String(a[2]||"").slice(0,20),total:now,full:now>=max,days_played:(L.xw||[]).length});
@@ -22582,9 +22948,11 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapFn("weekTrain",{after:(r,pre,a)=>{const G0=a[0];if(!G0||G0.casual)return;G0.flags=G0.flags||{};const C=G0.flags.cgr=G0.flags.cgr||{c:0,cn:0,n:0,nn:0,w:gameWeek(G0)};
     for(const f of roster(G0)){if(!f.gains||f.plan.preset==="rest")continue;const g=Object.values(f.gains).reduce((x,v)=>x+(v||0),0);if((f.scards||[]).length){C.c+=g;C.cn++;}else{C.n+=g;C.nn++;}}
     if(gameWeek(G0)-C.w>=4){track("train_growth",{card_avg:C.cn?+(C.c/C.cn).toFixed(3):null,nocard_avg:C.nn?+(C.n/C.nn).toFixed(3):null,card_n:C.cn,nocard_n:C.nn,season:G0.season||1});G0.flags.cgr={c:0,cn:0,n:0,nn:0,w:gameWeek(G0)};}}});
-  wrapFn("xmasResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_gift_result",{score:S.score||0,tier:L?L.tier:null,best:L?L.best:null,runs:L?L.runs:null,hard:!!S.hard});}});
+  wrapFn("xmasResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_gift_result",{camp:xCamp(),score:S.score||0,tier:L?L.tier:null,best:L?L.best:null,runs:L?L.runs:null,hard:!!S.hard});}});
+  /* v1.91.474 (Man): the hard gift game was never tracked; every Christmas result carries the camp id (the same id the leaderboard uses) so scores can be matched to a camp name */
+  wrapFn("xmasHardResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_hard_result",{camp:xCamp(),score:S.score||0,best:L?L.hb||0:null,runs:L?L.hruns||0:null,decor:typeof xhGot==="function"&&G?xhGot(G):null});}});
   wrapFn("xgFinish",{after:(r,pre,a)=>{const R=a[1]||{},T=typeof xgTier==="function"?xgTier(R.score||0,R.boss):null;
-    track("xmas_gang_result",{score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
+    track("xmas_gang_result",{camp:xCamp(),score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
   wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return !!(L&&L.fin);},after:(r,seen)=>{const L=xL();track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null});}});
   /* v1.91.435 (Man, 10 Dec: "track all of it") — story choices, hearts, money, fight detail, training, cards, side features, progress, performance */
   const GIRLS=["kati","mali","rin","ploy","fah","prod_B","pailin"];let ctx=null;
