@@ -29,7 +29,7 @@ const T=+(process.env.T||22.6),SEED=+(process.env.SEED||31),OUT=process.env.OUT|
        if(!pool.length){ACT.rgfforfeit();return 'forfeit';}const pick=k==='ladda'&&pool.find(f=>f.id==='fah')?pool.find(f=>f.id==='fah'):pool[0];ACT.rgfslot({v:k});ACT.rgfset({v:k+'|'+pick.id});return 'fset '+k+'='+pick.id+' live='+F.live+' cur='+JSON.stringify(F.cur)+' line='+JSON.stringify(F.line)+' uses='+pool.map(f=>f.id+':'+used(f.id)).join(',')+' cap='+cap;}
      if(t==='rgflost'){if(click('[data-act=rgfagain]'))return 'fagain';ACT.rgfhome();return 'fhome';}
      if(t==='endwarn'){ACT.endgo();return 'endgo';}if(t==='levelup'){const k=document.querySelector('[data-act=learn]');if(k)k.click();UI.modal=null;render();return 'lvl';}
-     if(t==='dm'){if(click('[data-act=dmclose]'))return 'dmclose';}
+     if(t==='dm'){if(click('[data-act=dmclose]'))return 'dmclose';}if(t==='pop'){if(click('[data-act=popch]'))return 'popch';if(click('[data-act=popok]'))return 'popok';ACT.popok();return 'popok2';}
      ACT.closeModal&&ACT.closeModal();if(UI.modal){UI.modal=null;render();}return 'modal:'+t;}
    if(UI.scene||UI.montage)return 'busy';
    // region decisions
