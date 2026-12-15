@@ -16,7 +16,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
       if(!gtDone("f_sk")&&document.querySelector(".fctl2"))return {k:"f_sk",mode:"info",sel:[".fctl2"],t:"<b>Skill</b> buttons show up here once she learns skills by levelling up. One per round. For now, just watch Kati fight."};
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
-      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>Break!</b> Look after Kati as the box says. Do it well and she gets stamina back."};
+      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>Corner break!</b> Tap the buttons below in the order <b>1 → 2 → 3</b> shown in the box. Get it right for more stamina back"};
       if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"Pick an <b>order for the next round</b>, like pressing forward or defending for points."};
       return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"Press <b>Start round 2</b>. Kati will fight the next round your way."};}
     return null;}
@@ -24,7 +24,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
     return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"<b>Skill points</b>! Press <b>+</b> to learn a first move. Learned moves can be used in fights; save the rest for later."};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
-    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Training minigame: press <b>Punch!</b> three times.":"Training done. Press <b>OK</b>."};
+    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Training mini-game: tap <b>Punch!</b> when the needle is in the <b>gold zone</b>, 3 times":"Training done. Press <b>OK</b>."};
     if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"The <b>Balanced</b> program is fine. Press <b>Confirm program</b>."};
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"Camp activities come next week. Press <b>End week now</b>."};
     if(UI.modal)return null;
@@ -34,7 +34,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to fight tonight. Tap the <b>Fights</b> tab."};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"A show bout, not ranked, against a weaker opponent. Press <b>Accept</b>."};}
     return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"All set. Press <b>End week</b> and let's fight at the temple fair!"};}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){gtMark("w2");return null;}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"Tap <b>Confirm</b>: the whole camp teaches this Sunday"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"For your first week I recommend <b>the Sunday class</b>: ฿1,000 right away. Try the others next week"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new this week. Tap the <b>Camp</b> tab."};
     return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
@@ -67,7 +67,7 @@ function gtPor(k){const src=stand("coach"),x=/xmas/.test(src),fresh=gtPorKey!==k
    half-body standing behind it. If the box would hide the glowing target it moves to the top (with a small portrait inside); if he would
    hide it, he steps to the other side, or out of the way. */
 function gtPlace(ov,R){const vn=ov.querySelector(".gt-vn");if(!vn)return;const hit=(a)=>a&&R.L<a.right&&a.left<R.L+R.W&&R.T<a.bottom&&a.top<R.T+R.H;
-  const dlg=vn.querySelector(".gt-dlg"),img=vn.querySelector(".gt-stand");if(hit(dlg.getBoundingClientRect())){vn.classList.add("top");return;}
+  const dlg=vn.querySelector(".gt-dlg"),img=vn.querySelector(".gt-stand");/* v1.91.479: in a fight the box sits at the top, clear of the corner controls */if(UI.fight&&innerWidth>=760){vn.classList.add("top");return;}if(hit(dlg.getBoundingClientRect())){vn.classList.add("top");return;}
   const db=dlg.getBoundingClientRect(),mob=innerWidth<760,V=Math.round(Math.min(innerHeight*(mob?.27:.36),310)),ih=Math.round(V/.42),
     asp=img.naturalWidth?img.naturalWidth/img.naturalHeight:(/xmas/.test(img.src)?.75:.658),iw=ih*asp;
   img.style.height=ih+"px";img.style.top=Math.round(db.top-V)+"px";img.style.bottom="auto";img.style.clipPath=`inset(0 0 ${Math.max(0,Math.round(ih-V))}px 0)`;

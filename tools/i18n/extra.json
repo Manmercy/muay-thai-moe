@@ -41624,5 +41624,14 @@
  "แสดงทุกคน (อีก ": "Show everyone (",
  "แสดงเฉพาะคนที่มีนัด/เจ็บ": "Only fighters with something on",
  "<section class=\"px card fover\"><div class=\"card-h\"><h3>ปฏิทินฤดูกาล</h3><span class=\"meta\">แตะเลขเดือนเพื่อดูรายสัปดาห์</span></div>": "<section class=\"px card fover\"><div class=\"card-h\"><h3>Season calendar</h3><span class=\"meta\">Tap a month for its weeks</span></div>",
- "<p class=\"glegend\"><span><i class=\"gd w\"></i>ชนะ</span><span><i class=\"gd l\"></i>แพ้</span><span><i class=\"gd nx\"></i>นัดชก</span><span><i class=\"gb inj\"></i>บาดเจ็บ</span><span><i class=\"gb tr\"></i>ไปฝึก</span><span><i class=\"gb aw\"></i>ไม่อยู่ค่าย</span><span><i class=\"gnow\"></i>สัปดาห์นี้</span></p>": "<p class=\"glegend\"><span><i class=\"gd w\"></i>Won</span><span><i class=\"gd l\"></i>Lost</span><span><i class=\"gd nx\"></i>Booked</span><span><i class=\"gb inj\"></i>Injured</span><span><i class=\"gb tr\"></i>Training away</span><span><i class=\"gb aw\"></i>Away</span><span><i class=\"gnow\"></i>This week</span></p>"
+ "<p class=\"glegend\"><span><i class=\"gd w\"></i>ชนะ</span><span><i class=\"gd l\"></i>แพ้</span><span><i class=\"gd nx\"></i>นัดชก</span><span><i class=\"gb inj\"></i>บาดเจ็บ</span><span><i class=\"gb tr\"></i>ไปฝึก</span><span><i class=\"gb aw\"></i>ไม่อยู่ค่าย</span><span><i class=\"gnow\"></i>สัปดาห์นี้</span></p>": "<p class=\"glegend\"><span><i class=\"gd w\"></i>Won</span><span><i class=\"gd l\"></i>Lost</span><span><i class=\"gd nx\"></i>Booked</span><span><i class=\"gb inj\"></i>Injured</span><span><i class=\"gb tr\"></i>Training away</span><span><i class=\"gb aw\"></i>Away</span><span><i class=\"gnow\"></i>This week</span></p>",
+ "</b><small>กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3</small></div>": "</b><small>The camp power chart starts from week 3</small></div>",
+ "<div class=\"wh-delta\">พลังค่าย <b class=\"num\">": "<div class=\"wh-delta\">Camp power <b class=\"num\">",
+ "</b><small>วันติด</small></span></div>\n   ": "</b><small>day streak</small></span></div>\n   ",
+ "ไว้ทีหลัง": "Later",
+ "<span class=\"recotag\">แนะนำ</span>": "<span class=\"recotag\">Recommended</span>",
+ "สัปดาห์แรกครูแนะนำ<b>สอนคลาสพิเศษ</b> ได้เงิน ฿1,000 ทันที อันอื่นค่อยลองสัปดาห์หน้า": "For your first week I recommend <b>the Sunday class</b>: ฿1,000 right away. Try the others next week",
+ "กด<b>ยืนยัน</b> วันอาทิตย์นี้ทั้งค่ายช่วยกันสอน": "Tap <b>Confirm</b>: the whole camp teaches this Sunday",
+ "มินิเกมซ้อม: กด<b>ต่อย!</b>ตอนเข็มวิ่งเข้า<b>ช่องทอง</b> ทั้งหมด 3 ที": "Training mini-game: tap <b>Punch!</b> when the needle is in the <b>gold zone</b>, 3 times",
+ "<b>พักยก!</b> กดปุ่มด้านล่างตามลำดับ <b>1 → 2 → 3</b> ในกรอบ ทำถูกได้แรงคืนมากขึ้น": "<b>Corner break!</b> Tap the buttons below in the order <b>1 → 2 → 3</b> shown in the box. Get it right for more stamina back"
 }

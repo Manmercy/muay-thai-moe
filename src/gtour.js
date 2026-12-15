@@ -16,7 +16,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
       if(!gtDone("f_sk")&&document.querySelector(".fctl2"))return {k:"f_sk",mode:"info",sel:[".fctl2"],t:"ปุ่ม<b>สกิล</b>จะขึ้นตรงนี้เมื่อได้สกิลจากการเลเวลอัป ใช้ได้ยกละ 1 ครั้ง ตอนนี้ดูกะทิชกได้เลย"};
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
-      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>พักยก!</b> ดูแลกะทิตามที่บอกในกรอบ ทำได้ดีได้แรงคืน"};
+      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>พักยก!</b> กดปุ่มด้านล่างตามลำดับ <b>1 → 2 → 3</b> ในกรอบ ทำถูกได้แรงคืนมากขึ้น"};
       if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"เลือก<b>คำสั่งยกถัดไป</b> เช่น บุกเพิ่มแรงกดดัน หรือป้องกันเก็บคะแนน"};
       return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"กด<b>เริ่มยก 2</b> ยกต่อไปกะทิจะชกตามคำสั่งนี้"};}
     return null;}
@@ -24,7 +24,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
     return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"ได้<b>แต้มสกิล</b>แล้ว! กด<b>+</b>อัปท่าแรก ท่าที่อัปแล้วใช้ตอนชกได้ ที่เหลือเก็บไว้อัปทีหลังได้"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
-    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"มินิเกมซ้อม: กด<b>ต่อย!</b>ให้ครบ 3 ที":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
+    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"มินิเกมซ้อม: กด<b>ต่อย!</b>ตอนเข็มวิ่งเข้า<b>ช่องทอง</b> ทั้งหมด 3 ที":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
     if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"โปรแกรม<b>สมดุล</b>ใช้ได้เลย กด<b>ยืนยันโปรแกรม</b>"};
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"กิจกรรมค่ายไว้เรียนสัปดาห์หน้า กด<b>จบสัปดาห์เลย</b>"};
     if(UI.modal)return null;
@@ -34,7 +34,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"งานวัดมาชวนกะทิชกคืนนี้ แตะแท็บ<b>ไฟต์</b>"};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"ไฟต์โชว์ไม่นับอันดับ คู่ชกอ่อนกว่า กด<b>รับไฟต์</b>"};}
     return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"พร้อมแล้ว กด<b>จบสัปดาห์</b> ไปชกที่งานวัดกัน!"};}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){gtMark("w2");return null;}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"กด<b>ยืนยัน</b> วันอาทิตย์นี้ทั้งค่ายช่วยกันสอน"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"สัปดาห์แรกครูแนะนำ<b>สอนคลาสพิเศษ</b> ได้เงิน ฿1,000 ทันที อันอื่นค่อยลองสัปดาห์หน้า"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"สัปดาห์นี้มีของใหม่ แตะแท็บ<b>หน้าค่าย</b>"};
     return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"เลือก<b>กิจกรรมค่าย</b>ได้สัปดาห์ละ 1 อย่าง สอนคลาสได้เงิน มินิเกมได้ค่าพลัง"};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
@@ -67,7 +67,7 @@ function gtPor(k){const src=stand("coach"),x=/xmas/.test(src),fresh=gtPorKey!==k
    half-body standing behind it. If the box would hide the glowing target it moves to the top (with a small portrait inside); if he would
    hide it, he steps to the other side, or out of the way. */
 function gtPlace(ov,R){const vn=ov.querySelector(".gt-vn");if(!vn)return;const hit=(a)=>a&&R.L<a.right&&a.left<R.L+R.W&&R.T<a.bottom&&a.top<R.T+R.H;
-  const dlg=vn.querySelector(".gt-dlg"),img=vn.querySelector(".gt-stand");if(hit(dlg.getBoundingClientRect())){vn.classList.add("top");return;}
+  const dlg=vn.querySelector(".gt-dlg"),img=vn.querySelector(".gt-stand");/* v1.91.479: in a fight the box sits at the top, clear of the corner controls */if(UI.fight&&innerWidth>=760){vn.classList.add("top");return;}if(hit(dlg.getBoundingClientRect())){vn.classList.add("top");return;}
   const db=dlg.getBoundingClientRect(),mob=innerWidth<760,V=Math.round(Math.min(innerHeight*(mob?.27:.36),310)),ih=Math.round(V/.42),
     asp=img.naturalWidth?img.naturalWidth/img.naturalHeight:(/xmas/.test(img.src)?.75:.658),iw=ih*asp;
   img.style.height=ih+"px";img.style.top=Math.round(db.top-V)+"px";img.style.bottom="auto";img.style.clipPath=`inset(0 0 ${Math.max(0,Math.round(ih-V))}px 0)`;
