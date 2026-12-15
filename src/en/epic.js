@@ -40,7 +40,7 @@ const epAllDone=(G,r)=>{const E=EPIC[r],S=epS(G,r);return !!E&&E.eps.every(e=>S.
 /* the next one or two chapters whose province belt we hold — the trail opens a step at a time */
 function epOpen(G,r){const E=EPIC[r],R=G.region;if(!E||!R||!epStarted(G,r))return [];const S=epS(G,r),out=[];
   for(const e of E.eps){if(S.done[e.id])continue;if(e.after&&!S.done[e.after])break;out.push(e);if(out.length>=2)break;}
-  return out.filter(e=>(R.belts[r]||{})[e.dest]);}
+  return out;} /* v1.91.468 (Man): a chapter no longer waits for that province's belt */
 function epDueAt(G,dest){const D=ROAD_DEST[dest];if(!D||!G.region)return null;return epOpen(G,D.r).find(e=>e.dest===dest)||null;}
 const epInT=(G,T,id)=>rgIn(G,id)&&(!T||!T.party||T.party.includes(id));
 /* how the champion shows up: on the trip with us, at home in her region, or on a video call from our camp */
@@ -61,12 +61,15 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   const intro=e.intro(G,T).filter(Boolean).map(x=>({...x}));if(intro[0])intro[0].bg="hotel_room";{const k=intro.findIndex((x,i)=>i>0&&x.n==="nar"&&!x.bg);if(k>0)intro[k].bg=e.bg||REGION.hotelBg[r];else if(intro[1]&&!intro[1].bg)intro[1].bg=e.bg||REGION.hotelBg[r];}
   /* v1.91.386: nobody on this trip can fight tonight (the only fighter got hurt at the local ring) — say so and keep the chapter waiting, never a silent loss */
   if(!epRiders(G,T).length){playScene([...intro,epN("But nobody on this trip can fight tonight. The fighter who came got hurt at the local ring."),epN("The story will still be waiting in this province. Bring one more fighter next trip.")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
-  playScene([...intro,{n:"nar",t:"What do you do?",choice:[{t:e.go||"Go and deal with it tonight",fx:()=>{go=1;}},{t:"Not ready tonight. Next trip",then:[epN("Everyone goes back to their rooms. This is still waiting in the same province")]}]}],()=>{
-    if(!go){save();done();return;}epBout(G,T,e,r,0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
+  e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||epHas(G,T,w.need)).slice(0,3);
+  const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"Go and deal with it tonight",fx:()=>{go=1;}}];
+  playScene([...intro,{n:"nar",t:"How do we go in?",choice:[...opts,{t:"Not ready tonight. Next trip",then:[epN("Everyone goes back to their rooms. This is still waiting in the same province")]}]}],()=>{
+    if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
   const riders=epRiders(G,T).filter(f=>!(e.__lost||[]).includes(f.id));
-  const fin=won=>{if(won){S.done[e.id]=gameWeek(G);G.rep=(G.rep||0)+.5;if(e.ally&&!S.ally.some(a=>a.nm===e.ally.nm))S.ally.push({...e.ally});G.log=G.log||[];G.log.push(`${EPIC[r].title} · ${e.name}${e.clue?` · clue found: ${e.clue} (${epClues(G,r)}/4)`:""}`);}
-    playScene((won?e.win(G,T):e.lose(G,T)).filter(Boolean),()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});};
+  const fin=won=>{if(won){S.done[e.id]=gameWeek(G);G.rep=(G.rep||0)+.5;if(e.ally&&!S.ally.some(a=>a.nm===e.ally.nm))S.ally.push({...e.ally});G.log=G.log||[];G.log.push(`${EPIC[r].title} · ${e.name}${e.clue?` · clue found: ${e.clue} (${epClues(G,r)}/4)`:""}`);
+      const wf=(e.__way&&e.__way.fx)||{};if(wf.rep)G.rep+=wf.rep;if(wf.allySk&&e.ally){const a=S.ally.find(x=>x.nm===e.ally.nm);if(a)a.sk=Math.min(5,(a.sk||4)+wf.allySk);}}
+    playScene([...((won&&e.__way&&e.__way.wx)||[]),...(won?e.win(G,T):e.lose(G,T))].filter(Boolean),()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});};
   if(!riders.length){fin(false);return;}
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} bout ${i+1}/${N} · who steps in?`,choice:[
@@ -74,7 +77,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
     {t:"Back off for now, come back another time",then:[epN("The camp pulls back for now. This isn't over")]}]}],()=>{
     if(!pick){fin(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
-    const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title};
+    const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title,...epEdge(e,F)};
     openFight(b,()=>{me.injury=inj;const L=G.region.lastRes,res=L&&L.bid===b.id?L.res:null;save();
       if(res!=="W"){/* v1.91.388: one rematch a night with someone else */if(!e.__rt&&epRiders(G,T).some(f=>f.id!==pick&&!(e.__lost||[]).includes(f.id))){e.__rt=1;(e.__lost=e.__lost||[]).push(pick);playScene([epN(`${me.name} lost a round... but tonight someone else can still step up for a rematch.`)],()=>epBout(G,T,e,r,i,done),{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}fin(false);return;}
       if(i+1>=N){fin(true);return;}
@@ -91,15 +94,16 @@ function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin",_
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · finished the story of ${RG[r].name} · reputation +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
-    if(F.pre)F.pre(G,()=>epBoutCamp(G,e,r,0,end));else epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
-function epBoutCamp(G,e,r,i,end){const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)&&!(e.__lost||[]).includes(f.id)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
+    if(F.pre)F.pre(G,()=>epBoutCamp(G,e,r,0,end),e);else epBoutCamp(G,e,r,0,end);},{bg:F.bg,look:"casual"});}
+function epBoutCamp(G,e,r,i,end){if(i===e.foes.length-1&&!e.__evAsk&&typeof EP_EVID!=="undefined"&&EP_EVID[r]){e.__evAsk=1;epEvidence(G,e,r,()=>epBoutCamp(G,e,r,i,end));return;}
+  const N=e.foes.length,F=e.foes[i],K=QK[F.qk],riders=roster(G).filter(f=>!(f.injury>=3)&&!(e.__lost||[]).includes(f.id)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){end(false);return;}
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · big clash, bout ${i+1}/${N} · who steps in?`,choice:[
     ...riders.slice(0,5).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
     {t:"Pull back, we need time to prepare",then:[epN("The camp pulls back to regroup. This clash is still waiting")]}]}],()=>{
     if(!pick){end(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
-    const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title};
+    const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title,...epEdge(e,F,i===N-1)};
     openFight(b,()=>{me.injury=inj;const L=G.region.lastRes,res=L&&L.bid===b.id?L.res:null;save();
       if(res!=="W"){if(!e.__rt&&roster(G).some(f=>f.id!==pick&&!(f.injury>=3)&&!(e.__lost||[]).includes(f.id))){e.__rt=1;(e.__lost=e.__lost||[]).push(pick);playScene([epN(`${me.name} lost... the whole camp is still standing. Someone else can step up for a rematch.`)],()=>epBoutCamp(G,e,r,i,end),{bg:e.bg,look:"casual"});return;}end(false);return;}if(i+1>=N){end(true);return;}
       playScene([epN(`${me.name} wins! ${(e.between||[])[i]||""}`)],()=>epBoutCamp(G,e,r,i+1,end),{bg:e.bg,look:"casual"});});},{bg:e.bg,look:"casual"});}
@@ -135,7 +139,7 @@ const EPIC={};
 /* ================= ภาคเหนือ · ใบบัว · เงาจินหลง ================= */
 EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua",
  eps:[
-  {id:"n1",dest:"chiangrai",name:"The floating gambling den on the Mekong",bg:"mekong",ring:"bg_ring_chiangrai.webp",clue:"The gambling boat's ledger",
+  {id:"n1",dest:"chiangrai",name:"The floating gambling den on the Mekong",bg:"night_north",ring:"bg_ring_chiangrai.webp",clue:"The gambling boat's ledger",
    ally:{role:"mgr",nm:"Uncle Kham, Mekong ferryman",sk:4,tr:"steady"},
    foes:[{qk:"ep_n1",t:"This ring belongs to the boss. Outsiders don't get in, unless they want to be the punching bag"},{qk:"ep_n2",t:"You stepped onto the wrong boat, Chiang Mai camp"}],
    between:["The crowd on the boat goes silent. The other man running the den throws off his leather jacket"],
@@ -148,7 +152,7 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
    go:"Have Uncle Kham bring his boat alongside, then fight on the boat",
    win:(G,T)=>[epN("The two men running the gambling boat end up in a heap on the deck. The crowd scatters. Uncle Kham pries open the steel cabinet at the stern in five minutes"),
     epC("north","sad","The ledger… every page transfers money to the same account. A company name I've never heard of"),
-    epNpc("Uncle Kham","Thirty years I've ferried across the Mekong and never seen anyone dare board that boat… if your camp needs someone to look after a place anywhere, just say the word"),
+    epNpc("Uncle Kham","Thirty years driving the boat across the Mekong, I've never seen anyone dare board that one… keep this, my boat key. Any night your camp needs someone at the gate, I don't sleep anyway."),
     epN("First clue: the gambling boat's ledger. Every baht flows to one \"big boss\"")],
    lose:()=>[epN("The camp heads back to shore. That boat still glows orange in the middle of the Mekong")]},
   {id:"n2",dest:"nan",name:"The Bo Kluea land",bg:"mountain",ring:"bg_ring_nan.webp",clue:"The fake deeds",
@@ -163,7 +167,7 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
    win:(G,T)=>[epN("The men with the folders drop the documents and run for their car. Teacher Paeng picks a deed off the ground and holds it up to the sunlight"),
     epNpc("Teacher Paeng","The Garuda seal is crooked, the parcel numbers don't match the district… the whole stack is fake"),
     epC("north","happy","I'll take them to Dad. Dad knows people at the district land office"),
-    epNpc("Teacher Paeng","Sirichai camp… I'm old, but I can still teach boxing. If you've got kids for me to teach anywhere, I'll go"),
+    epNpc("Teacher Paeng","You can fight on dirt… I thought your generation only knew canvas. I'm old, but I've still got plenty of moves left to teach."),
     epN("Second clue: the fake deeds, stamped with the same company as in the gambling boat's ledger")],
    lose:()=>[epN("The camp pulls back for now. The Bo Kluea villagers stand guard over the salt pans all night")]},
   {id:"n3",dest:"uttaradit",name:"The Laplae durian orchard",bg:"farm",ring:"bg_ring_uttaradit.webp",clue:"The backdated contract",
@@ -178,7 +182,7 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
    win:(G,T)=>[epN("The two orchard guards give up and hand the document bag back to Nampueng themselves"),
     epNpc("Nampueng","The real contract… it really is backdated. Dad signed while they had him surrounded in the orchard"),
     epHas(G,T,"kati")?{n:"kati",l:"casual",f:"happy",t:"Tha Sao protected Laplae… Every Tha Sao master must be glad."}:null,
-    epNpc("Nampueng","I teach the village kids to read every evening… if your camp opens kids' classes anywhere, call me"),
+    epNpc("Nampueng","Tomorrow I'll tell the kids a woman came to fight for our orchard… the whole class will want to learn boxing."),
     epN("Third clue: the backdated contract, with the same witness signature as on the fake deeds")],
    lose:()=>[epN("The camp heads back down the hill. The durians still lie under the trees with no one to pick them up")]},
   {id:"n4",dest:"lampang",name:"The Lampang ceramics factory",bg:"night_north",ring:"bg_ring_lampang.webp",clue:"The shareholder list",
@@ -209,12 +213,12 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
    lose:()=>[epN("Hia Long laughs and walks back into the dark. There's still a rematch left for next trip")]}],
  fin:{bg:"gala",ring:"bg_gala_ballroom.webp",
   /* v1.91.389: the special round — the boss cuts the lights before the first bout; the camp chooses how to light the ring */
-  pre:(G,go)=>{let pick=0;playScene([epN("Before the first bout, every light in the ballroom goes out. Only the VIP room on the second floor still glows. The guests fall silent."),
+  pre:(G,go,ee)=>{let pick=0;playScene([epN("Before the first bout, every light in the ballroom goes out. Only the VIP room on the second floor still glows. The guests fall silent."),
     epC("north","angry","The big boss wants us to fight in the dark... so his guests can watch us fall."),
     {n:"nar",t:"What do you do?",choice:[
      {t:"Everyone turn on their phone lights",fx:()=>{pick=1;},then:[epN("The whole camp raises their phones at once. Some tables join in, and the ring lights up one phone at a time until it's bright enough to fight.")]},
      {t:"Ask Baibua's father to find the fuse box",fx:()=>{pick=2;},then:[epNpc("Baibua's father","I've run a spa for thirty years. Every hotel keeps its fuse box behind the kitchen.","baibua_dad"),epN("Two minutes later a single ring light comes back on, right over the centre of the ring.")]}]},
-    epC("north","happy","In the dark I can still hear our camp... that's enough.")],()=>{if(typeof rgMeet==="function")rgMeet(G,"baibua",pick?2:1);save();go();},{bg:"gala",look:"casual"});},
+    epC("north","happy","In the dark I can still hear our camp... that's enough.")],()=>{if(typeof rgMeet==="function")rgMeet(G,"baibua",pick?2:1);if(ee)ee.__cond=pick===2?"gala_lit":"gala_phone";save();go();},{bg:"gala",look:"casual"});},
   foes:[{qk:"ep_n5",t:"The boss's guests paid to watch women fall. I won't disappoint them"},{qk:"ep_n4",t:"The VIP room is watching. I won't lose in front of the boss"},{qk:"ep_n6",t:"I've chosen. I'll fight for myself, not for the boss"}],
   between:["The VIP room curtain upstairs moves slightly, but no one sees who's behind it","The guests in the banquet hall go quiet, one table at a time"],
   intro:G=>[epN("A black-and-gold invitation arrives at the Sirichai camp: \"Opening of the Mae Rim resort, a special exhibition for guests. The Sirichai camp is invited to fight three bouts.\" No sender's name"),
@@ -249,7 +253,7 @@ EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
     epNpc("Teacher Somporn","The parents signed because they give two thousand baht a month, but nobody read clause fourteen. I read it and couldn't sleep"),
     (G.seen||{})["rgd_tabtim_ms_4"]?epC("isan","sad","Clause 14.3... the same clause my little brother put up on the screen in his law class. If a kid quits before eighteen, the family has to pay back ten times."):epC("isan","sad","Clause 14.3... I sent it to my little brother who studies law. He says if a kid quits before eighteen, the family has to pay back ten times.")],
    win:(G,T)=>[epN("The two Naka scouts drive off in a pickup, leaving the folder of original contracts on a plastic chair"),
-    epNpc("Teacher Somporn","The kids can come back to school now… if your camp has kids' classes anywhere, let me help teach. I've taught thirty years, kids love my classes"),
+    epNpc("Teacher Somporn","The kids can go back to school now… thirty years I've taught, and I've never seen them watch anything so closely. I think boxing and books can go together."),
     epC("isan","happy","Tabtim will send a photo of the contract to her little brother. This clause… it's exactly what Nil signed"),
     epN("First clue: the Naka League kids' contract. Clause 14.3 is the same as the contract Nil signed")],
    lose:()=>[epN("The camp pulls back for now. The kids keep kicking pads until dark")]},
@@ -264,7 +268,7 @@ EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
     epC("isan","angry","Tabtim can go up herself! Don't stop me!"),
     epGirl(G,T,{rin:"This kid's medical report is the best evidence there is. Don't let them throw it away",ploy:"A coach like that should never be in charge of kids again",any:"Let our camp handle it. Tabtim, look after that kid first"})],
    win:(G,T)=>[epN("The Naka coach grabs his bag and slips out the back. The kid lies on a drip in the university's infirmary"),
-    epNpc("Dr. Praew","I've written the full medical report, signed by the attending doctor too… if your camp needs someone to look after its fighters anywhere, I can come every weekend"),
+    epNpc("Dr. Praew","The medical report is done, signed by my professor too… from now on I'll only work with camps that weigh kids like normal people. I've written your camp's name down."),
     epC("isan","sad","Nil used to cut weight like this too, when Tabtim was little… Dad scolded him till he cried. Tabtim still remembers"),
     epN("Second clue: the medical report. Naka uses kids like machines")],
    lose:()=>[epN("The camp pulls back for now. Dr. Praew sits up all night with that kid")]},
@@ -279,7 +283,7 @@ EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
     epNpc("Seua Dang","These people came today to buy more kids. I told them a girls' camp from Chiang Mai was coming to stop them"),
     epC("isan","happy","Suea Dang is on our side now! Ha ha, who'd have thought")],
    win:(G,T)=>[epN("The Naka scout tosses the cash envelope into the van and drives off. Suea Dang pulls a paper folded in four from his trouser pocket"),
-    epNpc("Seua Dang","My son's contract. I kept it. Exactly the same clause. Use it… and if your camp opens a camp anywhere, call me to teach. I've fought on the wrong side long enough","suea"),
+    epNpc("Seua Dang","My son's contract — I kept it, same clause exactly. Take it… I fought on the wrong side half my life. The rest of it I'll stand in your corner.","suea"),
     epN("Third clue: Suea Dang's son's contract. Kids all over Isan signed the same contract")],
    lose:()=>[epN("The camp pulls back for now. Suea Dang stands alone in the car park watching the Naka van")]},
   {id:"i4",dest:"buriram",after:"i3",name:"Nil in the other corner",bg:"fair",ring:"bg_ring_buriram.webp",
@@ -357,7 +361,7 @@ EPIC.south={title:"The White Bear of the Andaman",cid:"chaba",land:2,inviteBg:"p
    win:(G,T)=>[epN("The two foreigners run out of the shop, leaving the receipt book on the marble table"),
     epNpc("Je Huay","These receipts… the signature at the bottom isn't Boris. It's someone called Dima"),
     epC("south","sad","Dima… Boris's right hand. Still in the South"),
-    epNpc("Je Huay","Wherever your camp opens, I'll run the money. I'm good at collecting, nobody cheats me"),
+    epNpc("Je Huay","Your coffee's free for life… and send me your camp's account book sometime. Numbers make my hands itch."),
     epN("First clue: protection receipts. White Bear is still collecting all over the South")],
    lose:()=>[epN("The camp pulls back for now. Je Huay closes the shop earlier than usual")]},
   {id:"s2",dest:"surat",name:"Mali's mum's house in Chaiya",bg:"mali_home",ring:"bg_ring_surat.webp",clue:"The smuggling boat schedule",
@@ -398,7 +402,7 @@ EPIC.south={title:"The White Bear of the Andaman",cid:"chaba",land:2,inviteBg:"p
    win:(G,T)=>[epN("The gang's men run out of the temple grounds. The fishermen get up and unchain their boats one by one"),
     epNpc("Tai Mad","I'll talk now… the night the gang seized the boats, I heard them. They said the next place is \"the boatyard at Rawai\", Chaba's family's"),
     epC("south","angry","…Dad's yard"),
-    epNpc("Tai Mad","If your camp has fighters who want to train like sea people, tell me. I'll have them running on a rocking boat all day"),
+    epNpc("Tai Mad","Your fighters stand on ground that's too hard… put them on my boat for a week and their legs will be firm as mangrove roots."),
     epN("Third clue: a witness. White Bear plans to seize Chaba's family boatyard")],
    lose:()=>[epN("The camp pulls back for now. The longtail boats are still chained to the posts")]},
   {id:"s5",dest:"songkhla",name:"The family restaurants in Ranot",bg:"sea",ring:"bg_ring_songkhla.webp",clue:"The storm-night shipment",
@@ -411,7 +415,7 @@ EPIC.south={title:"The White Bear of the Andaman",cid:"chaba",land:2,inviteBg:"p
     epC("south","sad","…A storm"),
     epN("Chaba watches the western sky longer than usual. Clouds are building over the sea")],
    win:(G,T)=>[epN("The gang's men drive off. All dozen-plus restaurants switch their lights on together and hand out southern curry noodles to everyone watching"),
-    epNpc("Teacher Amy","If the camp opens classes for foreigners in Phuket, I can help translate. Foreigners love Muay Thai"),
+    epNpc("Teacher Amy","I've transcribed those voice messages and sent them to the police… from now on, if anyone talks fast at this camp, I'll translate for free."),
     epNpc("Chaba's brother","The weather office has announced it. A storm hits Rawai within two weeks… Chaba, you don't have to go to sea","chaba_bro_sad"),
     epC("south","sad","…If I don't go out, Dad's yard won't be left"),
     epN("Fourth clue: the storm-night shipment. Boris will seize Chaba's family boatyard the night the storm hits Rawai")],
@@ -461,7 +465,7 @@ EPIC.central={title:"The princess who chooses",cid:"alicia",land:0,inviteBg:"sun
    win:(G,T)=>[epN("A monkey runs up with the crew's hard drive, drops it in front of Alicia and leaps away. Everyone laughs till they cry"),
     epNpc("Oat","The original files, all of them, with timestamps and locations… you can take them to the police or post them. I'll cut the clip for you"),
     epC("central","happy","The Lopburi monkeys can help me too?… I love this town"),
-    epNpc("Oat","If the camp opens a branch around here, I'll run the page for you. I'll make your fighters look ten times better than these fake clips"),
+    epNpc("Oat","These fake clips are worse than my monkey photos… let me shoot a set of this camp's fighters so people see the real thing."),
     epN("First clue: the original clip files. The sasaeng are back on new accounts")],
    lose:()=>[epN("The camp pulls back for now. The film crew keeps shooting fake clips by the Prang")]},
   {id:"c2",dest:"suphan",name:"Mabelle's bike brakes",bg:"river_bike",ring:"bg_ring_suphan.webp",clue:"The sasaeng go after her friends",
@@ -475,7 +479,7 @@ EPIC.central={title:"The princess who chooses",cid:"alicia",land:0,inviteBg:"sun
     epN("Behind the bike tent, a group with pink light sticks is taking photos of Mabelle bandaging her knee, laughing")],
    win:(G,T)=>[epN("The sasaeng run off toward the car park, leaving a small cutter on the ground behind the tent"),
     epNpc("Mabelle","I can't race this year… but next year I'll be back, and I won't be scared","mabelle_excited"),
-    epNpc("Mabelle","If your camp opens a fitness class anywhere, I want to teach. I'm a fun teacher, ask Alicia","mabelle"),
+    epNpc("Mabelle","Once my leg heals I'll teach kids to ride without being scared of anyone… anywhere there are no light sticks.","mabelle"),
     epC("central","sad","Every one of Sportygal has to be safe… not just me"),
     epN("Second clue: the sasaeng have started going after Alicia's friends")],
    lose:()=>[epN("The camp pulls back for now. Mabelle sits alone looking at her bike with the broken brakes")]},
@@ -517,7 +521,7 @@ EPIC.central={title:"The princess who chooses",cid:"alicia",land:0,inviteBg:"sun
     epNpc("Krit (voice message)","\"I may be fired, but the band's shared calendar still opens. Next week's schedule is sent. Half and half, like always.\"","krit"),
     epNpc("Mint","...The shared calendar password. I forgot to change it. I'm sorry. I'm so sorry.","mint_flustered"),
     epC("central","sad","...It's not your fault, Mint. The one selling me is the man I already fired. He hasn't stopped."),
-    epNpc("Minnie","I'm not quitting coaching… and if your camp opens somewhere, I'll come and help teach. Kids need somewhere safe","minnie_smirk"),
+    epNpc("Minnie","I'm not quitting coaching… the kids need a safe place, and I'll be the one to build it.","minnie_smirk"),
     epN("Fourth clue: proof that Mr. Krit sold Alicia's schedule to the sasaeng")],
    lose:()=>[epN("The camp pulls back for now. Minnie is still sitting hugging her knees by the court")]}],
  fin:{bg:"ayutthaya",ring:"bg_ayutthaya.webp",
