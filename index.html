@@ -4563,6 +4563,8 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 /* v1.91.477: confirm-everyone bar at the bottom of the training cards */
 .trall{position:sticky;bottom:0;z-index:5;display:grid;gap:2px;justify-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));margin-top:8px;background:linear-gradient(180deg,rgba(20,16,32,0),rgba(20,16,32,.95) 30%)}
 .trall .btn{width:min(100%,420px);min-height:48px;font-size:16px}.trall small{font-size:12px;color:var(--muted)}
+/* v1.91.474 rookies: tap the face for the profile */
+.rkrow .l{display:flex;gap:8px;align-items:flex-start}.rkface{background:none;border:0;padding:0;cursor:pointer;flex:0 0 auto}.rkface .face{width:44px;height:44px}.rkrow .linkbtn{padding:0}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -15055,7 +15057,7 @@ function lookTabHTML(f){const cur=f.outfit||"base",have=lookOutfits(f),ok=k=>k==
 function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   const tabs=mine?[["rel","ประวัติ"],["over","ค่าพลัง"],["skill","สกิล"]].concat(typeof scOn==="function"&&scOn()?[["card","การ์ด\u200b"]]:[]).concat(f.canon&&KIT_MASK[f.id]||XL_LOOK.includes(f.id)?[["look","ชุด"]]:[]):[["rel","ประวัติ"],["over","ค่าพลัง"]].concat(f.camp==="region"&&hasTree(f.id)&&!skInert(f)?[["skill","สกิล"]]:[]).concat(XL_LOOK.includes(f.id)?[["look","ชุด"]]:[]); /* v1.91.45: a regional champion's tree can be looked at while she is still a rival */
   let t=UI.ptab;if(!tabs.some(x=>x[0]===t))t="over";
-  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+" ปี · ":""}${f.camp==="player"?(G&&G.casual&&G.casual.camp||"ค่ายศิริชัย"):f.lab?"ค่ายเวกเตอร์ กรุงเทพฯ":f.camp==="rival"&&!f.indie?"ค่ายพยัคฆ์ทอง":"นักมวยอิสระ"} · รุ่น ${f.div} · ${styleOf(f.a)} · ${rec(f)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 แชมป์เวทีท่าแพ</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 แชมป์${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">อดีตแชมป์เวที</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">เรตติ้ง <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="ค่าตัวต่อไฟต์ขึ้นตามชื่อเสียง (เรตติ้ง)${f.joinAbs!=null?" · แชมป์สี่ภาคดึงคนดูได้อีก":""}">ค่าตัวตามชื่อเสียง <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
+  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+" ปี · ":""}${f.camp==="player"?(G&&G.casual&&G.casual.camp||"ค่ายศิริชัย"):f.lab?"ค่ายเวกเตอร์ กรุงเทพฯ":f.camp==="rival"&&!f.indie?"ค่ายพยัคฆ์ทอง":f.camp==="rookie"?"รุ่นน้องค่ายศิริชัย":"นักมวยอิสระ"} · รุ่น ${f.div} · ${styleOf(f.a)} · ${rec(f)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 แชมป์เวทีท่าแพ</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 แชมป์${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">อดีตแชมป์เวที</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">เรตติ้ง <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="ค่าตัวต่อไฟต์ขึ้นตามชื่อเสียง (เรตติ้ง)${f.joinAbs!=null?" · แชมป์สี่ภาคดึงคนดูได้อีก":""}">ค่าตัวตามชื่อเสียง <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&(skReady(f)||f.camp==="player"&&G.ramNew&&Object.keys(G.ramNew).length)||k==="look"&&G.newLook&&G.newLook[f.id]?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look")body=XL_LOOK.includes(f.id)?xlLookTabHTML(f):lookTabHTML(f); /* v1.91.357 (Man): outfit tab redesign */
@@ -27597,7 +27599,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="512ac63224";
+var B="b00b7a3ab8";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
