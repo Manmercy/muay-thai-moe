@@ -4436,6 +4436,26 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .mt-spar img{width:22px;height:22px;image-rendering:pixelated;box-shadow:0 0 0 2px #000}.mt-spar b{color:var(--gold)}
 @keyframes mtin{to{opacity:1}}
 .popfaces{display:flex;justify-content:center;gap:10px;margin-bottom:6px}.popfaces img{width:56px;height:56px;image-rendering:pixelated;box-shadow:0 0 0 3px #000}
+/* v1.91.468 invite a friend */
+.inv h2,.invh h2{margin:0 0 6px}
+.invcode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px;padding:10px 14px;background:#2a2142;border:2px solid var(--gold)}
+.invcode span{color:#c9bde8;font-size:13px}
+.invcode b{font-family:"Chakra Petch",monospace;font-weight:700;font-size:28px;letter-spacing:.18em;color:var(--gold)}
+.invlink{display:flex;gap:6px;align-items:center}
+.invlink input{flex:1;min-width:0;padding:8px 10px;background:#1b1630;color:#e9e2ff;border:2px solid var(--line);font:13px/1.3 inherit}
+.invcnt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 0 6px;font-size:13px;color:#c9bde8}
+.invcnt b{color:#fff;font-size:16px}
+.invcnt .btn{margin-left:auto}
+.invl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.invl li{display:grid;grid-template-columns:34px 1fr 64px;gap:10px;align-items:center;padding:6px 8px;background:#221b38;box-shadow:inset 0 0 0 2px #3a3060}
+.invl li.got{box-shadow:inset 0 0 0 2px var(--gold);background:#2c2346}
+.invn{display:grid;place-items:center;width:30px;height:30px;background:#3a3060;font:700 16px "Pixelify Sans",monospace;color:#fff}
+.invl li.got .invn{background:var(--gold);color:#2a1d08}
+.invt{display:grid;gap:2px}.invt small{color:#b8acd6;font-size:12px}
+.invl canvas{width:64px;height:64px;image-rendering:auto}
+.invic{display:grid;place-items:center;width:64px;font-size:22px;color:var(--gold)}
+.invh{text-align:center}.invpv{display:flex;justify-content:center;gap:6px;margin:8px 0}.invpv canvas{width:96px;height:96px}
+@media (max-width:420px){.invcode b{font-size:22px}.invl li{grid-template-columns:30px 1fr 52px}.invl canvas{width:52px;height:52px}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -11347,6 +11367,7 @@ const OUTFITS={
  champ:{name:"ชุดแชมป์ทองคำ",h:.14,s:.95,lm:1.3,sw:"#ffd34a",hint:"คว้าแชมป์จังหวัด",need:G=>Object.values(G.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player")||(G.titles||[]).some(t=>Object.values(t.champ||{}).some(id=>G.F[id]&&G.F[id].camp==="player"))},
  xmas:{name:"ชุดซานต้าคริสต์มาส",sheet:1,dye:{h:.995,s:.82,lm:.95,dots:1},sw:"#d8273a",hint:"ได้ระดับ 'เพลงจากเด็ก ๆ' ในงานคริสต์มาสโรงเรียนบ้านดอยหอม",need:(G,f)=>!!(G&&G.ev&&G.ev.xmas&&(G.ev.xmas.dress||(f&&(G.ev.xmas.dp||{})[f.id])))}, /* v1.91.326: or three Christmas walks with her */
  loy:{name:"ชุดไทยคืนลอยกระทง",sheet:1,dye:{h:.37,s:.62,lm:1.0},sw:"#2f8f4a",hint:"ชนะในศึกริมน้ำคืนลอยกระทง แล้วรับชุดจากจดหมายป้าแต๋ว",need:(G,f)=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.dress&&(f?G.ev.loy.dress[f.id]:Object.keys(G.ev.loy.dress).length)) /* v1.91.223: the week-end unlock check asks with no fighter — f.id on null threw every week after Loy Krathong (js_error "f.id", 7+ players) */}}; /* v1.89.27: the real Thai-dress pixel sheet, one girl at a time */
+const RB_H=[.93,.06,.14,.33,.55,.75]; /* rainbow bands, top to shoes: pink, orange, yellow, green, sky, violet */
 const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>h>.53&&h<.74&&s>.25&&l>.1,rin:(h,l,s)=>h>.2&&h<.45&&s>.25&&l>.08,
  ploy:(h,l,s,fy,fx)=>h>.68&&h<.9&&s>.2&&l>.1&&fy>.4&&fx>.3,fah:(h,l,s,fy)=>h>.088&&h<.17&&l>.1&&((s>.5&&fy>.33)||(s>.22&&l<.55&&fy>.55)),
  /* v1.91.45: the joined regional champions re-dye their kit like the main cast (hair of the same hue is kept out by height/side) */
@@ -11361,8 +11382,10 @@ function outfitSheet(f,k){const key=f.id+"|"+k;if(TINTS[key])return TINTS[key];c
       if(!M(h,l,s,fy,fx))continue;
       if(O.dots&&((px*7+py*3)%13===0)&&l>.3){p[i]=255;p[i+1]=250;p[i+2]=240;continue;}
       const L=Math.min(.92,l*O.lm),S=O.s,q=L<.5?L*(1+S):L+S-L*S,pp=2*L-q;const fn=t=>{t=(t+1)%1;return t<1/6?pp+(q-pp)*6*t:t<1/2?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp;};
-      p[i]=fn(O.h+1/3)*255;p[i+1]=fn(O.h)*255;p[i+2]=fn(O.h-1/3)*255;}
+      const H=O.rb?RB_H[Math.max(0,Math.min(5,Math.floor((fy-.5)/.4*6)))]:O.h; /* v1.91.468: rainbow outfit — pastel bands from top to shoes */
+      p[i]=fn(H+1/3)*255;p[i+1]=fn(H)*255;p[i+2]=fn(H-1/3)*255;}
     x.putImageData(d,0,0);}catch(e){return src;}
+  c._fx=(OUTFITS[k]&&OUTFITS[k].fx)||null; /* v1.91.468: the invite outfits carry a small pixel effect, drawn by drawFrame */
   TINTS[key]=c;return c;}
 /* v1.89.24: Loy Krathong pixel outfits — every event bout, and off-stage when the gold-tier "Thai dress" toggle is on */
 const LOY_SP=["kati","mali","rin","ploy","fah"];
@@ -11450,7 +11473,7 @@ function drawFrame(ctx,sheet,row,col,cx,footY,h,flip,alpha){
   if(!sheet||(sheet.complete===false)||(!sheet.width&&!sheet.naturalWidth))return;
   const sc=h/CELL,W=sheet.naturalWidth||sheet.width,wide=sheet._cw?sheet._cw>CELL:(W===1536||W===3072),cw=wide?384:CELL,ch=wide?192:CELL,fy=wide?184:CELL*.94,k=sheetK(sheet,wide); /* v1.91.62: wide 384×192 cells (foot at 184) for specials whose dashes/trails don't fit a 128 cell */
   ctx.save();ctx.globalAlpha=alpha??1;ctx.translate(cx,footY);if(flip)ctx.scale(-1,1);
-  ctx.drawImage(sheet,col*cw*k,row*ch*k,cw*k,ch*k,-cw*sc/2,-fy*sc,cw*sc,ch*sc);ctx.restore();}
+  if(sheet._fx&&typeof outfitFx==="function")try{outfitFx(ctx,sheet._fx,h,cx,0);}catch(e){}ctx.drawImage(sheet,col*cw*k,row*ch*k,cw*k,ch*k,-cw*sc/2,-fy*sc,cw*sc,ch*sc);if(sheet._fx&&typeof outfitFx==="function")try{outfitFx(ctx,sheet._fx,h,cx,1);}catch(e){}ctx.restore();}
 /* v1.91.41x: a sheet may come at 2x (1024x1536; wide 3072x768) so sprites stay sharp on phones; cells and feet scale with it, game code still thinks in 128 */
 function sheetK(sheet,wide){if(sheet._k)return sheet._k;const W=sheet.naturalWidth||sheet.width;return W>=(wide?3072:1024)?2:1;}
 
@@ -13511,7 +13534,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.469";
+const VERSION="1.91.470";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -13945,7 +13968,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
      then play options, character/camp, code & community, and saves/other folded at the bottom */
   const guide=`<button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>คู่มือเกม</b><small>สารานุกรมเกม · อาวุธและสไตล์มวย ใครแพ้ทางใคร · คำศัพท์</small></span><span class="setguide-go">›</span></button>`;
   const screen=`${fsHTML()}<div class="set"><span><b>ภาษา · Language</b><small>สลับแล้วเกมจะโหลดใหม่ เซฟยังอยู่</small></span>${langSwitch()}</div>`;
-  const comm=`${G?`<div class="set"><span><b>ใส่โค้ด</b><small>รับโค้ดอีเวนต์ได้ใน Discord ของเกม</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="โค้ด" aria-label="โค้ด"><button class="btn sm primary" data-act="redeem">ใช้โค้ด</button></span></div>${typeof codeContentHTML==="function"?codeContentHTML():""}`:""}${commHTML()}${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
+  const comm=`${G?`<div class="set"><span><b>ใส่โค้ด</b><small>รับโค้ดอีเวนต์ได้ใน Discord ของเกม</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="โค้ด" aria-label="โค้ด"><button class="btn sm primary" data-act="redeem">ใช้โค้ด</button></span></div>${typeof codeContentHTML==="function"?codeContentHTML():""}`:""}${commHTML()}${typeof inviteRowHTML==="function"?inviteRowHTML():""}${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="set"><span><b>เสียง</b><small>ปี่ชวา กลองแขก ฉิ่ง · เสียงต่อย เตะ ระฆัง เสียงเชียร์</small></span><span class="obtns">${tg("music","🎵 เพลง")}${tg("sfx","🔊 เอฟเฟกต์")}</span></div>`;
   const play=t("coach","ครูแดงแนะนำ","ครูคอยไกด์ในหน้าค่าย ข้อเสนอไฟต์ และช่วงพักยก")+t("askEnd","ถามก่อนจบสัปดาห์","เตือนเมื่อยังมีสิ่งที่ยังไม่ได้ทำในสัปดาห์นี้")+t("quick","เล่นเร็ว","ข้ามฉากฝึกซ้อมตอนจบสัปดาห์ ไปสรุปผลทันที")+(typeof xmasOn==="function"&&xmasOn()?t("snow","หิมะตก","หิมะโปรยเบา ๆ ช่วงอีเวนต์คริสต์มาส")+t("xcamp","ค่ายชุดคริสต์มาส","ช่วงอีเวนต์ ตึกในค่ายแต่งไฟและพวงหรีดคริสต์มาส"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>ตัวละครของคุณ</b><small>${esc(G.player.name)} · เปลี่ยนชื่อ หน้าตา และชุดได้ตลอด</small></span><button class="btn sm" data-act="avedit">แก้ไขตัวละคร</button></div>${t("mgrShow","แสดงตัวคุณในฉากสนทนา","ภาพอนิเมะของคุณยืนคู่กับสาว ๆ ตอนคุณพูด · ปิดได้ถ้าไม่อยากเห็นตัวเอง")}`:""}${G?`<div class="set"><span><b>📸 การ์ดอวดค่าย</b><small>เซฟการ์ดค่ายเป็นสติกเกอร์ไว้แปะสตอรี่</small></span><button class="btn sm gold" data-act="showcase">เปิด</button></div>`:""}${t("classicCamp","ค่ายแบบคลาสสิก","วาดค่ายด้วยพิกเซลแบบเดิม · ปิดไว้จะเห็นค่ายภาพใหม่ มีฟ้า ฝน และกลางคืน")}`;
@@ -15366,7 +15389,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
   if(m.type==="avedit"){body=avEditHTML();foot=false;}
-  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
+  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="invite"){body=typeof inviteHTML==="function"?inviteHTML():"";if(m.hello)foot=false;}if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
   if(m.type==="studinfo"){body=studInfoHTML();}
@@ -27079,6 +27102,126 @@ if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.ke
   const L=[...document.querySelectorAll(".tmenu button")];if(!L.length)return;e.preventDefault();const i=L.indexOf(document.activeElement);
   const n=i<0?0:Math.max(0,Math.min(L.length-1,i+(e.key==="ArrowDown"?1:-1)));L[n].focus();});
 
+/* v1.91.468 (Man, 15 Dec: "invite codes are interesting" → outfits with an effect, no new art):
+   every save has a 6-letter invite code and a link. A friend who opens the link and starts a new story camp gets the lavender
+   "best friends" outfit at once, and so does the inviter. The server counts a friend only after 4 weeks of play:
+   1 friend = 90 star shards (3 pulls), 3 = the sky-blue dotted "our gang" outfit, 5 = the silver "starlight" outfit and a title.
+   The outfits are re-dyes of each girl's own kit (pixel sprites only, like the Songkran outfit) with a small pixel effect.
+   Only the code and the new camp's random id go to the server. The game runs the same when the server is down. */
+const INV_AB="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",INV_RE=/^[A-HJ-NP-Z2-9]{6}$/,INV_WK=4,INV_SHARDS=90;
+const INV_URL=()=>typeof LB_URL!=="undefined"?LB_URL:"https://mtm-online.muaythaimoe.workers.dev";
+const INV_GAME="https://manmercy.github.io/muay-thai-moe/";
+const INV_TITLE="เจ้าของค่ายมือทอง";
+const invP=G=>(G&&G.inv&&G.inv.p)||0,invN=G=>(G&&G.inv&&G.inv.n)||0;
+/* the three outfits: re-dyes like the Songkran one, each with its own pixel effect */
+if(typeof OUTFITS!=="undefined")Object.assign(OUTFITS,{
+  pal:{name:"ชุดเพื่อนซี้สีม่วงลาเวนเดอร์",h:.76,s:.55,lm:1.25,sw:"#b79cf0",fx:"heart",hint:"ชวนเพื่อนมาเล่น หรือเข้าเกมผ่านลิงก์ของเพื่อน",need:G=>!!G.invBy||invP(G)>=1},
+  gang:{name:"ชุดแก๊งค่ายเราสีฟ้าคราม",h:.55,s:.75,lm:1.1,sw:"#3fb4e8",fx:"spark",hint:"ชวนเพื่อนที่เล่นถึงสัปดาห์ที่ 4 ได้ 3 คน",need:G=>invN(G)>=3},
+  star:{name:"ชุดสายรุ้งประกายดาว",h:.62,s:.62,lm:1.32,rb:1,sw:"linear-gradient(90deg,#ff9ccf,#ffd27a,#9be89b,#7fd0ff,#b99cff)",fx:"star",hint:"ชวนเพื่อนที่เล่นถึงสัปดาห์ที่ 4 ได้ 5 คน",need:G=>invN(G)>=5}});
+/* pixel effects, drawn inside drawFrame's transform (origin = the feet, up is negative y, h = sprite height) */
+const INV_HEART=[".X.X.","XXXXX","XXXXX",".XXX.","..X.."];
+function invPix(ctx,rows,x,y,p,col){ctx.fillStyle=col;for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++)if(rows[r][c]==="X")ctx.fillRect(Math.round(x+(c-rows[r].length/2)*p),Math.round(y+(r-rows.length/2)*p),p,p);}
+function outfitFx(ctx,kind,h,cx,front){if(front===undefined)front=1; /* front=0: drawn behind the sprite, 1: in front */
+  if(!front&&kind!=="spark")return;const rm=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const t=rm?600:(typeof performance!=="undefined"?performance.now():Date.now()),p=Math.max(1,Math.round(h/46)),seed=Math.abs(Math.round(cx||0))%97;
+  ctx.save();ctx.globalAlpha*=1;
+  if(kind==="heart"){ /* small lavender and pink hearts float up from the shoulders */
+    for(let i=0;i<3;i++){const per=2100,ph=((t+i*per/3+seed*37)%per)/per,x=(i-1)*h*.2+Math.sin(ph*6.3+i)*h*.04,y=-h*(.55+ph*.45);
+      ctx.globalAlpha=Math.sin(ph*Math.PI)*.9;invPix(ctx,INV_HEART,x,y,p,i===1?"#ff9ccf":"#c9a3ff");}}
+  else if(kind==="spark"){ /* our gang: thin sky-blue aura rings rise around her legs — the far half behind her, the near half faint in front */
+    if(!front){ctx.globalAlpha=.28+.08*Math.sin(t/300);ctx.fillStyle="#5fd3ff";ctx.beginPath();ctx.ellipse(0,0,h*.26,h*.05,0,0,Math.PI*2);ctx.fill();}
+    ctx.globalCompositeOperation="lighter";
+    for(let i=0;i<2;i++){const per=1700,ph=((t+i*per/2+seed*53)%per)/per,y=-ph*h*.38,rx=h*(.26-ph*.05),ry=h*.045*(1-ph*.3);
+      ctx.globalAlpha=(1-ph)*(front?.35:.85);ctx.strokeStyle="#6fdcff";ctx.lineWidth=p;ctx.beginPath();ctx.ellipse(0,y,rx,ry,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.stroke();}
+    if(front)for(let i=0;i<5;i++){ /* soap-bubble pixels drift up and wobble */
+      const per=2600,ph=((t+i*per/5+seed*17)%per)/per,x=Math.round((((i*41+seed)%9)/8-.5)*h*.62+Math.sin(ph*9+i)*h*.03),y=Math.round(-h*(.08+ph*.9)),r=Math.max(2,Math.round(p*(1.6+(i%3)*.7)));
+      if(Math.abs(x)<h*.1&&y<-h*.25)continue;ctx.globalAlpha=Math.sin(ph*Math.PI)*.85;ctx.strokeStyle="#bff3ff";ctx.lineWidth=Math.max(1,p*.6);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle="rgba(120,215,255,.18)";ctx.fill();ctx.fillStyle="#ffffff";ctx.fillRect(x-r*.45,y-r*.55,Math.max(1,p*.7),Math.max(1,p*.7));}
+    if(front)for(let i=0;i<4;i++){const per=1700,ph=((t+i*per/4+seed*31)%per)/per,ang=i*1.57+ph*2.2,x=Math.round(Math.cos(ang)*h*.26),y=Math.round(-h*(.05+ph*.55));
+      if(Math.abs(x)<h*.12)continue;ctx.globalAlpha=Math.sin(ph*Math.PI)*.9;ctx.fillStyle="#bff3ff";ctx.fillRect(x-p/2,y-p/2,p,p);}
+    ctx.globalCompositeOperation="source-over";}
+  else if(kind==="star"){ /* starlight: soft glowing ✦ sparkles bloom and fade around her, fine star dust drifts up, a pale halo at her feet */
+    ctx.globalCompositeOperation="lighter";
+    const S=[[-.26,-.8],[.24,-.66],[-.2,-.4],[.28,-.3],[.04,-1.0],[-.32,-.16],[.14,-.9],[.3,-.08]];
+    S.forEach(([sx,sy],i)=>{const per=1900,ph=((t+i*per/S.length*1.7+seed*41)%per)/per;if(ph>.62)return;const a=Math.sin(ph/.62*Math.PI),x=Math.round(sx*h),y=Math.round(sy*h);
+      const g=ctx.createRadialGradient(x,y,0,x,y,h*.07*a+1);g.addColorStop(0,"rgba(255,250,235,"+(.5*a)+")");g.addColorStop(1,"rgba(255,250,235,0)");ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(x-h*.08,y-h*.08,h*.16,h*.16);
+      const r=Math.max(1,Math.round(a*3.4));const RB=["#ffb3d9","#ffd59a","#fff3a6","#b5f2b5","#a6e1ff","#cdb6ff"],rc=RB[(i+Math.floor(t/1900))%RB.length];ctx.globalAlpha=a;ctx.fillStyle="#fffaf0";ctx.fillRect(x-p,y-p,p*2,p*2);
+      for(let k=1;k<=r;k++){const w=k<r?p:Math.max(1,p>>1);ctx.fillStyle=k<2?"#fffaf0":rc;ctx.fillRect(x-w/2,y-p-k*p,w,p);ctx.fillRect(x-w/2,y+p+(k-1)*p,w,p);ctx.fillRect(x-p-k*p,y-w/2,p,w);ctx.fillRect(x+p+(k-1)*p,y-w/2,p,w);}
+      if(a>.7){ctx.globalAlpha=a*.6;ctx.fillStyle="#ffffff";[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>ctx.fillRect(x+dx*p*2-p/2,y+dy*p*2-p/2,p,p));}});
+    for(let i=0;i<7;i++){const per=2600,ph=((t+i*per/7+seed*29)%per)/per,x=Math.round((((i*53+seed)%13)/12-.5)*h*.6+Math.sin(ph*6+i)*h*.03),y=Math.round(-h*(.05+ph*.95));
+      ctx.globalAlpha=Math.sin(ph*Math.PI)*.8;ctx.fillStyle=["#ffb3d9","#ffd59a","#fff3a6","#b5f2b5","#a6e1ff","#cdb6ff"][i%6];ctx.fillRect(x,y,p,p);}
+    ctx.globalCompositeOperation="source-over";
+    const hg=ctx.createLinearGradient(-h*.28,0,h*.28,0),sh=(t/2400)%1;["#ff9ccf","#ffd27a","#fff08a","#9be89b","#7fd0ff","#b99cff"].forEach((c,j)=>hg.addColorStop(((j/5)+sh)%1,c));
+    ctx.globalAlpha=.3+.08*Math.sin(t/420);ctx.save();ctx.scale(1,.18);ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,0,h*.28,0,Math.PI*2);ctx.fill();ctx.restore();}
+  ctx.restore();}
+/* this save's own code (made once, kept in the save); every code made on this device is remembered so a player can't invite herself */
+function invMine(){try{return JSON.parse(localStorage.getItem("mtm_invmine")||"[]");}catch(e){return [];}}
+function invCode(G){G.inv=G.inv||{};if(!INV_RE.test(G.inv.code||"")){let s="";for(let i=0;i<6;i++)s+=INV_AB[Math.floor(Math.random()*INV_AB.length)];G.inv.code=s;}
+  try{const m=invMine();if(!m.includes(G.inv.code)){m.push(G.inv.code);localStorage.setItem("mtm_invmine",JSON.stringify(m.slice(-20)));}}catch(e){}return G.inv.code;}
+const invLink=G=>INV_GAME+"?inv="+invCode(G)+"&ref=invite";
+/* a friend's link: remember the code until she starts a new story camp */
+(()=>{try{if(typeof location==="undefined")return;const u=new URL(location.href),c=(u.searchParams.get("inv")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(INV_RE.test(c)&&!invMine().includes(c))localStorage.setItem("mtm_invin",c);}catch(e){}})();
+const invLive=()=>typeof lbLive==="function"?lbLive():!!(typeof ONL!=="undefined"&&ONL.live);
+async function invPost(b){if(!invLive())return false;try{const r=await fetch(INV_URL()+"/inv",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
+/* new story camp: if it came through a friend's link, tie it to that code and hand out the outfit */
+function invOnNew(G){if(!G||G.casual)return;let c=null;try{c=localStorage.getItem("mtm_invin");}catch(e){}
+  if(!c||!INV_RE.test(c)||invMine().includes(c))return;G.invBy=c;G.invHello=0;try{localStorage.removeItem("mtm_invin");}catch(e){}
+  if(typeof hofId==="function")hofId(G);invCode(G);invPost({code:c,camp:G.hofId,own:G.inv.code});try{save();}catch(e){}}
+if(typeof ACT!=="undefined"&&typeof ACT.startGame==="function"){const o=ACT.startGame;ACT.startGame=function(){const r=o.apply(this,arguments);try{invOnNew(G);}catch(e){}return r;};}
+/* the friend's camp reached week 4 (checked at the end of each week; retried until the server answers) */
+function invWeekCheck(G){if(!G||!G.invBy||G.invOk||G.casual||typeof gameWeek!=="function"||gameWeek(G)<=INV_WK)return;if(G.invTry&&Date.now()-G.invTry<60000)return;G.invTry=Date.now();
+  if(typeof hofId==="function")hofId(G);invPost({code:G.invBy,camp:G.hofId,done:1}).then(ok=>{if(ok){G.invOk=1;try{save();}catch(e){}}});}
+if(typeof endWeek==="function"){const ow=endWeek;window.endWeek=endWeek=function(){const r=ow.apply(this,arguments);try{invWeekCheck(G);}catch(e){}return r;};}
+/* the inviter: fetch the count, then hand out what was reached (shards once; the outfits unlock by themselves) */
+let invBusy=false;
+function invRefresh(G,quiet){if(!G||!G.inv||!INV_RE.test(G.inv.code||"")||invBusy||!invLive())return;invBusy=true;
+  try{fetch(INV_URL()+"/inv?code="+G.inv.code).then(r=>r.ok?r.json():null).then(j=>{invBusy=false;if(!j||!j.ok)return;
+    const before={p:invP(G),n:invN(G)};G.inv.p=Math.max(before.p,j.p|0);G.inv.n=Math.max(before.n,j.n|0);G.inv.at=Date.now();
+    const got=[];if(G.inv.p>=1&&before.p<1&&!G.invBy)got.push(OUTFITS.pal.name);
+    if(G.inv.n>=1&&!G.inv.d1){G.inv.d1=1;G.dust=(G.dust||0)+INV_SHARDS;got.push(`✦ ${INV_SHARDS} เศษดาว`);}
+    if(G.inv.n>=3&&before.n<3)got.push(OUTFITS.gang.name);if(G.inv.n>=5&&before.n<5)got.push(OUTFITS.star.name+` · ฉายา “${INV_TITLE}”`);
+    if(got.length){toast("🎁 รางวัลชวนเพื่อน: "+got.join(" · "));try{AU.sfx&&AU.sfx("level");}catch(e){}}
+    try{save();}catch(e){}if(UI.modal&&UI.modal.type==="invite"||got.length)render();}).catch(()=>{invBusy=false;});}catch(e){invBusy=false;}}
+/* a quiet check every 10 minutes once the player has shared her link */
+if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined"&&G&&G.inv&&G.inv.sh&&(!G.inv.at||Date.now()-G.inv.at>600000))invRefresh(G,true);}catch(e){}},60000);
+/* the welcome window for a friend who came in through a link: once, on the camp screen, not over a scene or the first quiet weeks' guides */
+function invHelloTick(){if(typeof G==="undefined"||!G||!G.invBy||G.invHello||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat)return;
+  if(typeof obOpen==="function"&&!obOpen("news"))return;G.invHello=1;try{save();}catch(e){}UI.modal={type:"invite",hello:1};render();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{invHelloTick();}catch(e){}},4000);
+const invTitle=G=>invN(G)>=5?INV_TITLE:"";
+function invShareText(G){return `มาเปิดค่ายมวยไทยด้วยกัน! เกม Muay Thai Moe เล่นฟรีบนเว็บ กดลิงก์นี้แล้วเริ่มเกมใหม่ ได้ชุดเพื่อนซี้ให้สาว ๆ ในค่ายทันที (โค้ด ${invCode(G)})`;}
+/* the panel (Settings → invite a friend) */
+function inviteHTML(){if(!G)return "";const m=UI.modal||{};
+  if(m.hello)return `<div class="invh"><span class="pill gold">ของขวัญจากเพื่อน</span><h2>เพื่อนชวนคุณมาที่ค่ายนี้ 🎁</h2>
+    <p>ได้ <b>${esc(OUTFITS.pal.name)}</b> ให้ทุกคนในค่ายแล้ว เปลี่ยนชุดได้ที่หน้าตัวละคร แท็บชุด</p>
+    <div class="invpv">${["kati","mali","rin"].filter(id=>G.F[id]).map(id=>`<canvas width="96" height="96" data-sprite="${id}" data-outfit="pal" data-mode="guard"></canvas>`).join("")}</div>
+    <p class="meta">เล่นถึงสัปดาห์ที่ ${INV_WK} แล้วเพื่อนของคุณจะได้รางวัลด้วย · คุณเองก็มีโค้ดชวนเพื่อนได้ในหน้าตั้งค่า</p></div>
+    <div class="mfoot"><button class="btn gold" data-act="invwearall">ใส่ชุดนี้ให้ทุกคน</button><button class="btn primary" data-act="closeModal">เยี่ยม!</button></div>`;
+  const code=invCode(G),n=invN(G),p=invP(G),link=invLink(G);
+  const step=(need,label,got,detail,id)=>`<li class="${got?"got":""}"><span class="invn">${need}</span><span class="invt"><b>${label}</b><small>${detail}</small></span>${id?`<canvas width="64" height="64" data-sprite="kati" data-outfit="${id}" data-mode="guard"${got?"":` data-sil="1"`}></canvas>`:`<span class="invic">${got?"✓":"✦"}</span>`}</li>`;
+  return `<div class="inv"><h2>🎁 ชวนเพื่อนมาเปิดค่าย</h2>
+    <p class="meta">ส่งลิงก์ให้เพื่อน เมื่อเพื่อนกดแล้วเริ่มเกมใหม่ ทั้งคุณและเพื่อนได้ชุดเพื่อนซี้ทันที · เพื่อนเล่นถึงสัปดาห์ที่ ${INV_WK} จะนับเป็น 1 คน</p>
+    <div class="invcode"><span>โค้ดของคุณ</span><b>${code}</b></div>
+    <div class="invlink"><input id="invlink" readonly value="${esc(link)}" aria-label="ลิงก์ชวนเพื่อน"><button class="btn sm primary" data-act="invcopy">คัดลอก</button>${typeof navigator!=="undefined"&&navigator.share?`<button class="btn sm gold" data-act="invshare">แชร์</button>`:""}</div>
+    <div class="invcnt"><span>เพื่อนที่เข้ามาแล้ว <b>${p}</b> คน</span><span>เล่นถึงสัปดาห์ที่ ${INV_WK} แล้ว <b>${n}</b> คน</span><button class="btn sm ghost" data-act="invcheck">ดูยอดล่าสุด</button></div>
+    <ol class="invl">${step("1","ชุดเพื่อนซี้สีม่วงลาเวนเดอร์",p>=1||!!G.invBy,"เมื่อเพื่อนคนแรกกดลิงก์แล้วเริ่มเกม · มีหัวใจลอยรอบตัว","pal")}
+      ${step("1",`✦ ${INV_SHARDS} เศษดาว`,!!G.inv.d1,"เพื่อน 1 คนเล่นถึงสัปดาห์ที่ "+INV_WK+" · สุ่มการ์ดได้ 3 ครั้ง","")}
+      ${step("3","ชุดแก๊งค่ายเราสีฟ้าคราม",n>=3,"เพื่อน 3 คน · วงแสงกับฟองสีฟ้าลอยรอบตัว","gang")}
+      ${step("5","ชุดสายรุ้งประกายดาว + ฉายา",n>=5,`เพื่อน 5 คน · ประกายสีรุ้งรอบตัว · ฉายา “${INV_TITLE}”`,"star")}</ol>
+    ${invLive()?"":`<p class="meta">ตอนนี้ยังต่อเซิร์ฟเวอร์ไม่ได้ ยอดจะอัปเดตเมื่อเล่นบนเว็บของเกม</p>`}</div>`;}
+function inviteRowHTML(){if(typeof G==="undefined"||!G||G.casual)return "";const n=invN(G),p=invP(G);
+  return `<div class="set"><span><b>ชวนเพื่อน</b><small>${p?`เพื่อนเข้ามาแล้ว ${p} คน · เล่นถึงสัปดาห์ที่ ${INV_WK} แล้ว ${n} คน`:"เพื่อนเข้ามาเล่น ได้ชุดพิเศษมีเอฟเฟกต์ทั้งคุณและเพื่อน"}${invTitle(G)?` · ฉายา “${INV_TITLE}”`:""}</small></span><button class="btn sm gold" data-act="invopen">🎁 ชวนเพื่อน</button></div>`;}
+async function invCopy(text){try{await navigator.clipboard.writeText(text);return true;}catch(e){}
+  try{const el=document.getElementById("invlink");if(el){el.select();return document.execCommand("copy");}}catch(e){}return false;}
+if(typeof ACT!=="undefined"){
+  ACT.invopen=()=>{if(!G||G.casual)return;invCode(G);UI.modal={type:"invite"};invRefresh(G);render();};
+  ACT.invcheck=()=>{if(!G)return;G.inv.at=0;invRefresh(G);toast("กำลังดูยอดล่าสุด…");};
+  ACT.invcopy=async()=>{if(!G)return;const ok=await invCopy(invShareText(G)+"\n"+invLink(G));G.inv.sh=1;try{save();}catch(e){}toast(ok?"คัดลอกข้อความและลิงก์แล้ว ส่งให้เพื่อนได้เลย":"คัดลอกไม่ได้ กดค้างที่ลิงก์เพื่อคัดลอกเองนะครับ");};
+  ACT.invshare=async()=>{if(!G)return;G.inv.sh=1;try{save();}catch(e){}try{await navigator.share({title:"Muay Thai Moe",text:invShareText(G),url:invLink(G)});}catch(e){}};
+  ACT.invwearall=()=>{if(!G)return;let n=0;for(const x of Object.values(G.F))if(x.camp==="player"&&x.canon&&typeof KIT_MASK!=="undefined"&&KIT_MASK[x.id]&&outfitOk(G,x,"pal")){x.outfit="pal";n++;}
+    try{save();}catch(e){}UI.modal=null;toast(n?`ใส่ชุดเพื่อนซี้ให้ ${n} คนแล้ว`:"ยังไม่มีใครในค่ายใส่ชุดนี้ได้");render();};}
+
 /* v1.91.456 (Man: "a new save is still cluttered — start leaner, open new features slowly, and have Kru Daeng teach each one").
    New saves (G.lean) start with training, fights, the camp scene, characters and money only. Everything else opens week by week;
    when a feature opens, Kru Daeng explains it in two or three lines and its button carries a "ใหม่" tag until it is first used.
@@ -27190,7 +27333,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="ba19d2a4e2";
+var B="280f441584";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
