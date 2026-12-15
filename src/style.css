@@ -4450,3 +4450,5 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .invic{display:grid;place-items:center;width:64px;font-size:22px;color:var(--gold)}
 .invh{text-align:center}.invpv{display:flex;justify-content:center;gap:6px;margin:8px 0}.invpv canvas{width:96px;height:96px}
 @media (max-width:420px){.invcode b{font-size:22px}.invl li{grid-template-columns:30px 1fr 52px}.invl canvas{width:52px;height:52px}}
+/* v1.91.474 rookies: tap the face for the profile */
+.rkrow .l{display:flex;gap:8px;align-items:flex-start}.rkface{background:none;border:0;padding:0;cursor:pointer;flex:0 0 auto}.rkface .face{width:44px;height:44px}.rkrow .linkbtn{padding:0}

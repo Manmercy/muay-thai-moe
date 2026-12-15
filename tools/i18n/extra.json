@@ -41534,5 +41534,18 @@
  " ชนะนักมวยค่าย": " beat a fighter from camp ",
  "สายเข่า": "Knee style",
  "สายเตะ": "Kick style",
- "สายหมัด": "Punch style"
+ "สายหมัด": "Punch style",
+ "รุ่นน้องค่ายศิริชัย": "Sirichai rookie",
+ " · ท่า: ": " · moves: ",
+ " · ศักยภาพ ": " · potential ",
+ " · เด่น: ": " · best: ",
+ " <span class=\"pill sm red\">เจ็บ</span>": " <span class=\"pill sm red\">Injured</span>",
+ " ได้ท่าใหม่: ": " learned a new move: ",
+ "ค่ายศิริชัย · รุ่นน้อง": "Sirichai · Rookie",
+ "รุ่นน้อง": "Rookie",
+ "เอนหลบ": "Lean Away",
+ "การ์ดแน่น": "Tight Guard",
+ "เตะกลางลำตัว": "Body Kick",
+ "หมัดตรงหนักแน่น": "Heavy Cross",
+ "หมัดแย็บรัว": "Rapid Jab"
 }
