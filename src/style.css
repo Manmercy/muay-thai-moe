@@ -4452,3 +4452,16 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 @media (max-width:420px){.invcode b{font-size:22px}.invl li{grid-template-columns:30px 1fr 52px}.invl canvas{width:52px;height:52px}}
 /* v1.91.474 rookies: tap the face for the profile */
 .rkrow .l{display:flex;gap:8px;align-items:flex-start}.rkface{background:none;border:0;padding:0;cursor:pointer;flex:0 0 auto}.rkface .face{width:44px;height:44px}.rkrow .linkbtn{padding:0}
+/* v1.91.475 camp menu in four groups + chips · upgrade cards */
+.cgroups button{flex:1 1 0;min-width:0;white-space:nowrap}
+.csubchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.csubchips button{flex:0 0 auto;padding:5px 12px;font-size:13px}
+.fgrp{margin:14px 0 6px;font-size:14px;color:var(--gold,#f2c14e)}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.fcard{border:2px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.fcard.locked{opacity:.6}.fcard.max{border-color:rgba(90,200,120,.35)}
+.fc-top{display:flex;gap:8px;align-items:center}.fc-ic{font-style:normal;font-size:22px;width:30px;text-align:center}.fc-n{display:flex;flex-direction:column;min-width:0}.fc-n b{font-size:14px;line-height:1.25}
+.fc-fx{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fc-fx>div{background:rgba(255,255,255,.05);padding:4px 6px;display:flex;flex-direction:column;font-size:12.5px;line-height:1.35}
+.fc-fx small{opacity:.65;font-size:11px}.fc-fx .nx{background:rgba(242,193,78,.1)}.fc-fx .nx span{color:var(--gold,#f2c14e)}
+.fc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.fc-foot details{flex:1;min-width:0}.fc-foot summary{font-size:12px;opacity:.75;cursor:pointer}
+.cgroups button{position:relative}.cgroups .tdot2{position:absolute;top:5px;right:12px;margin:0}
+.csubchips .tdot2{position:static;display:inline-block;margin-left:5px;vertical-align:middle}

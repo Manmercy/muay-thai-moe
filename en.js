@@ -8904,7 +8904,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.473";
+const VERSION="1.91.474";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10151,12 +10151,43 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
   <p class="meta">More ★ = harder to get · 🔒 pieces are earned through achievements only · priced pieces are sold in the shop · decorations only change how the camp looks</p>
   ${cur==="vehicle"?`<div class="dgold"><p class="meta">Golden van: beat the Golden Helmet Boss 10 times (after the first win you can rematch every 4 weeks)</p>
   <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>Challenge the Golden Helmet boss again ${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</section>`;}
+/* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
+   A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
+const CAMP_GROUPS=[["money","💸","Money",[["money","Income & expenses"]]],["camp","🏠","Camp",[["fac","Buildings"],["decor","Decor"],["hall","Trophies"]]],
+ ["people","🥊","People",[["staff","Coaches & students"],["rookie","Rookie"]]],["biz","🛍","Business",[["merch","Merch"],["souv","Souvenir · "],["branch","Branch: "]]]];
+function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();return typeof featOn!=="function"||featOn(k);}
+function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
+  if(k==="souv")return !!souvCount();return false;}
+function campNavHTML(cs){const gs=CAMP_GROUPS.map(([g,ic,n,subs])=>[g,ic,n,subs.filter(([k])=>campSubOn(k))]).filter(x=>x[3].length);
+  const cur=gs.find(x=>x[3].some(([k])=>k===cs))||gs[0];
+  const tag=k=>typeof featTag==="function"?featTag(k):"";
+  return `<div class="seg subtabs csubs cgroups">${gs.map(([g,ic,n,subs])=>`<button data-act="cgroup" data-v="${g}" aria-pressed="${cur===gs.find(x=>x[0]===g)}"><i class="cico">${ic}</i>${n}${subs.some(([k])=>campSubDot(k))?'<i class="tdot2"></i>':""}${subs.map(([k])=>tag(k)).join("")}</button>`).join("")}</div>
+   ${cur[3].length>1?`<div class="seg sm csubchips">${cur[3].map(([k,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}">${n}${campSubDot(k)?'<i class="tdot2"></i>':""}${k==="souv"&&souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`).join("")}</div>`:""}`;}
+/* the upgrade page: one card per facility — what it does now, what the next level adds, the price */
+const FAC_UI={gym:["💪","train",l=>`Training +${l*10}%`],recovery:["🌊","rest",l=>`Fatigue recovery +${l*5}/wk`],classroom:["🏫","biz",l=>`Extra students ${l*3} fighters in camp`],
+ brand:["📣","biz",l=>`Students wanting to join +${l*3} · Reputation +${l*.5}`],dorm:["🏠","home",l=>`Main fighter rooms ${5+l} rooms · morale +${l*1.5}/wk`],shop:["🛍","biz",null],
+ kitchen:["🌱","rest",l=>`Fatigue recovery +${l*2} · injuries down ${l*20}%`],hill:["💨","train",l=>`Fitness training +${l*20}%`],video:["📼","train",l=>`Fight readiness +${(l*.8).toFixed(1)}% · tape review half price`],
+ ring:["🥊","train",l=>`EXP +${l*15}% · students wanting to join +${l*3}`],clinic:["🛡","rest",l=>`Fatigue recovery +${l*3}/week · injuries heal faster`],shrine:["🙏","home",l=>`Morale for everyone +${l*2}/wk`],
+ van:["🚐","biz",l=>`Students wanting to join +${l*4}`],sauna:["🔥","rest",l=>`Fatigue recovery +${l*3} · morale +${l}/wk`],lights:["💡","train",l=>`All training +${l*6}%`],
+ retreat:["🌙","train",null],airgym:["🛡","train",null],floodwall:["🌊","prot",null],purifier:["😷","prot",null],aircon:["💨","prot",null],hall:["🏆","home",null]};
+const FAC_GRP=[["train","Training"],["rest","Recovery"],["biz","Students & income"],["home","Housing & morale"],["prot","Seasonal protection"]];
+function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
+  const card=([k,F])=>{const l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k),U=FAC_UI[k]||["🏠","home",null],fx=U[2],cost=l<m?F.cost[l]:null;
+    const now=fx?(l?fx(l):"Not built yet"):(l?`Owned ${m>1?` level ${l}`:""}`:"Not built yet"),nx=l<m?(fx?fx(l+1):m>1?`Level ${l+1}`:"Build"):null;
+    return `<div class="fcard ${lk?"locked":""} ${l>=m?"max":""}"><div class="fc-top"><i class="fc-ic">${U[0]}</i><div class="fc-n"><b>${F.name}</b><span class="meta">${m>1?`${dots(l,m)} level ${l}/${m}`:l?"Built":"none yet"}</span></div></div>
+     <div class="fc-fx"><div><small>Now</small><span>${now}</span></div>${nx?`<div class="nx"><small>${l?`Upgrade to level ${l+1}`:"Once built"}</small><span>${nx}</span></div>`:""}</div>
+     <div class="fc-foot"><details><summary>Details</summary><p class="meta">${F.desc}${k==="dorm"?` · in use ${dormUsed(G)}/${dormRooms(G)} rooms ${l>=3&&!G.region?" · levels 4–5 open with the regional chapter":""}`:""}${k==="shop"?` · <button class="linkbtn" data-act="merchopen">📦 Stockroom</button>`:""}</p></details>
+     ${lk?`<span class="pill">🔒 ${lk}</span>`:cost!=null?`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`:"<span class=\"pill green\">Max</span>"}</div></div>`;};
+  const open=E.filter(([k])=>!facLocked(G,k)),lk=E.filter(([k])=>facLocked(G,k));
+  return `<section class="px card cpane on"><h3>Camp upgrades</h3><p class="meta">Each one shows what you get now and what the next level adds · locked ones appear one at a time</p>
+   ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g);return L.length?`<h4 class="fgrp">${n}</h4><div class="fcards">${L.map(card).join("")}</div>`:"";}).join("")}
+   ${lk.length?`<h4 class="fgrp">Unlocks next</h4><div class="fcards">${lk.slice(0,1).map(card).join("")}</div>`:""}</section>`;}
 function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":c)(UI.csub||"money");
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">Camp Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
     <p class="meta">Total upgrades ${facTotal(G)} levels · ${lv<3?`${lv===1?5-facTotal(G):13-facTotal(G)} levels to reach Lv.${lv+1} · tap to see what you get`:"Max level for the demo"}</p></div></section>
-   <div class="seg subtabs csubs"><button data-act="csub" data-v="money" aria-pressed="${cs==="money"}"><i class="cico">💸</i>Money</button>${[["staff","🥊","Team"],["fac","🏠","Upgraded "],["merch","🛍","Merch"],["decor","🌸","Decor"],["hall","🏆","The "]].filter(([k])=>typeof featOn!=="function"||featOn(k)).map(([k,ic,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}"><i class="cico">${ic}</i>${n}${typeof featTag==="function"?featTag(k):""}</button>`).join("")}${typeof brTabBtn==="function"?brTabBtn(cs):""}${souvHas()?`<button data-act="csub" data-v="souv" aria-pressed="${cs==="souv"}"><i class="cico">🧳</i>Souvenirs ${souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`:""}</div>
+   ${campNavHTML(cs)}
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
    <section class="px card cpane ${cs==="money"?"on":""}"><h3>Weekly income & expenses</h3>
@@ -10172,13 +10203,12 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
      ${G.fac.daeng<3?`<button class="btn sm gold" data-act="daeng" ${G.cash<DAENG_COST[G.fac.daeng]?"disabled":""}>Train up ${fmt(DAENG_COST[G.fac.daeng])}</button>`:"<span class=\"pill green\">Max</span>"}</div>
     ${staffHTML()}</section>
    </div>
-   <section class="px card cpane ${cs==="fac"?"on":""}"><h3>Facilities</h3><div class="facs">${(()=>{const E=Object.entries(FACILITIES),lk=E.filter(([k])=>facLocked(G,k));return [...E.filter(([k])=>!facLocked(G,k)),...lk.slice(0,1)];})().map(([k,F])=>{const l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k);
-     return `<div class="item fac ${lk?"locked":""}"><div><div class="t">${F.name} ${dots(l,m)}${F.req&&!l&&!lk?" <span class=\"newb sm\">New</span>":""}</div><div class="meta">${F.desc}${k==="dorm"?` · <b>Main-fighter rooms ${dormUsed(G)}/${dormRooms(G)}</b>${l>=3&&!G.region?" · levels 4–5 open with the regional chapter":""}`:""}${k==="shop"?` · <button class="linkbtn" data-act="merchopen">📦 Stockroom</button>`:""}</div></div>${lk?`<span class="pill">Unlocks: ${lk}</span>`:l<m?`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<F.cost[l]?"disabled":""}>${fmt(F.cost[l])}</button>`:"<span class=\"pill green\">Max</span>"}</div>`;}).join("")}</div></section>
+   ${cs==="fac"?facPageHTML():""}
    <div class="cpane ${cs==="fac"?"on":""}">${frnHTML()}</div><section class="px card cpane ${cs==="fac"?"on":""}"><h3>Special investments</h3>
     <div class="item nw"><div><div class="t">Invite an old-school master to teach</div><div class="meta">${fmt(18000)} · fighter gains +1 skill point and school stats · once per fighter per season · opens week 16</div></div><button class="btn sm gold" data-act="mastersOpen" ${G.week<16?"disabled":""}>Choose</button></div>
     <div class="item nw"><div><div class="t">Host a fight night at Sirichai</div><div class="meta">${fmt(SHOW_COST)} · fame +3, camp looks better, everyone's morale +8 · once per round</div></div><button class="btn sm gold" data-act="hostshow" ${G.cash<SHOW_COST||G.week<10||G.flags["show_"+stageOf(G.week)]?"disabled":""}>${G.flags["show_"+stageOf(G.week)]?"Hosted":"Host"}</button></div>
     <div class="item nw"><div><div class="t">Pay off Grandpa Chai's debt</div><div class="meta">${G.debt>0?`Remaining ${fmt(G.debt)} · no interest, ฿5,000 is taken every 4 weeks · paying it off in one go gives +2 fame and a special scene`:"Debt fully paid"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>Pay off</button>`:"<span class=\"pill green\">Done</span>"}</div></section>
-   ${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">Loading…</p></section>`):""}
+   ${cs==="rookie"&&typeof rkHTML==="function"?rkHTML():""}${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">Loading…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
    ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>Trophy Room</h3>${hallHTML()}</section>
 `;}
@@ -12002,7 +12032,7 @@ const ACT={
   intensity:d=>{if(handLocked(G.F[d.f]))return;G.F[d.f].plan.intensity=d.v;save();render();},
   consider:d=>{UI.modal={type:"consider",id:d.v};render();},
   accept:d=>{const o=G.offers.find(x=>x.id===d.v),result=acceptOffer(G,d.v);UI.modal=null;save();if(!result.ok){toast(result.reason);render();return;}toast(`Fight booked: ${G.F[o.a].name} vs ${G.F[o.b].name} week ${o.week}`);render();},
-  fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},csub:d=>{UI.csub=d.v;if(d.v==="merch")merchHelpMaybe();render();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
+  fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},cgroup:d=>{const g=CAMP_GROUPS.find(x=>x[0]===d.v);if(!g)return;const L=g[3].filter(([k])=>campSubOn(k));const last=(UI.cgLast||{})[d.v];UI.csub=L.some(([k])=>k===last)?last:(L[0]||[])[0]||"money";if(UI.csub==="merch")merchHelpMaybe();render();},csub:d=>{UI.csub=d.v;(UI.cgLast=UI.cgLast||{})[(CAMP_GROUPS.find(x=>x[3].some(([k])=>k===d.v))||[])[0]]=d.v;if(d.v==="merch")merchHelpMaybe();render();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
   tipnext:()=>{UI.tipIdx++;render();},hideguide:()=>{G.guideHidden=G.week;save();render();},
   tipact:d=>{if(d.k==="setrest"||d.k==="setprep"){ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}}
     else if(d.k==="tab"&&d.sub){UI.csub=d.sub;ACT.tab({v:d.v});}
