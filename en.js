@@ -3150,30 +3150,23 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  {n:"nar",t:"The rain has stopped. After a long bus ride from Bangkok, you reach the small town where you spent your childhood. You take out Grandpa Chai's letter and read it once more."},
-  {n:"nar",bg:"letter",t:"It arrived before you left. His handwriting is shaky, but still neat."},
-  {n:"nar",t:"“My dear grandchild, if this letter has reached you, I have passed on. I leave you Sirichai Muay Thai camp, the place I built over a lifetime.”"},
-  {n:"nar",t:"“Only one fighter remains at the camp. Her name is Kati, and she has the heart of a fighter. Please look after her. — Grandpa Chai”"},
-  {n:"nar",bg:"gymdusk",t:"You fold the letter away and pass Sirichai's faded sign. Inside, you can still hear fists striking pads. Someone is training."},
+  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
+  {n:"nar",t:"The rain has just stopped. You arrive in the little town you lived in as a child, Grandpa's last letter in your hand."},
+  {n:"nar",bg:"letter",t:"“Sirichai Camp is yours now. There's one fighter left, Kati. Please look after her. — Grandpa Chai”"},
+  {n:"nar",bg:"gymdusk",t:"The Sirichai Camp sign has faded until you can barely read it. Inside, someone is still hitting the bag."},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"Who is there? Oh, sorry. The door startled me."},
-  {n:"kati",f:"flustered",t:"Wait… you are Grandpa Chai’s grandchild? I am Kati! He took me in when I was eight. That summer you taught me to ride a bike, and we both fell into the ditch. Remember?"},
+  {n:"kati",f:"surprised",t:"Who's there?! …Wait, you're Grandpa Chai's grandchild? It's me, Kati! That summer we rode a bike straight into the ditch together, remember?"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
   {n:"kati",f:"flustered",t:"…Sorry, I only remember your face. What was your name again?"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:G=>`${G.player.name}! Yes, yes — that's exactly what Grandpa called you!`},
   {choice:[
    {t:"Yes. Grandpa asked me to take care of the camp",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"Grandpa talked about you all the time! He said you would come back someday."}]},
    {t:"I want to know if the camp can keep going",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"It can! If just one more person believes in this place, I will prove it."}]}]},
-  {n:"kati",f:"sad",t:"I am the only fighter left. Coach Daeng is still here, but everyone else moved to Golden Tiger."},
-  {n:"nar",t:"A grey-haired man steps out from behind the camp with a towel over his shoulder. His arms are still strong, like someone who never stopped training."},
-  {n:"coach",t:"Name is Daeng. The kids call me Coach Daeng. I was Grandpa Chai’s first student, and I have been here thirty years."},
+  {n:"coach",t:"Name's Daeng. The kids call me Kru Daeng. Grandpa Chai's first student, thirty years in this camp."},
   {n:"coach",t:"I will be straight with you. The camp owes 120,000 baht. We have to pay 5,000 every month."},
-  {n:"nar",t:"Coach Daeng lets the numbers settle in the silence. Kati grips her hand wraps tighter but does not look away."},
-  {n:"coach",t:"Students still come to train here, and Kati has not stopped either. Take a look around the camp first. Then we can plan this week together."},
   {n:"kati",f:"happy",t:"If you stay, I will keep fighting. I am in your hands, Manager!"}]},
 
- {id:"kati_why",look:"train",when:G=>G.week>=2,bg:"night",steps:[
+ {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"Nine at night. One light is still on in camp; Kati is kicking a heavy bag patched with duct tape"},
   {n:"me",t:G=>`It's late. Why haven't you gone home?`},
   {n:"kati",f:"happy",t:"Just a little more… Manager, did you know Golden Tiger tried to recruit me three times? Way better pay than here"},
@@ -8934,7 +8927,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.481";
+const VERSION="1.91.482";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9505,7 +9498,7 @@ function ytInfoHTML(){const k=ytKey(G);if(!k)return "";const T=YEAR_THEMES[k];le
   if(k==="elnino")st=coolRoom(G)?"The gym has AC: train at full strength (฿2,500/week electricity in the hot season)":`Air-condition the gym for ${fmt(FACILITIES.aircon.cost[0])} · see Manage camp`;
   if(k==="flood")st=ytIn(G,"flood")?"The camp is still flooded":G.week<T.from?`The flood should arrive around week ${T.from}`:"The water has gone down";
   return `<h2>${T.ic} ${esc(T.name)}</h2><p class="lead">${esc(T.desc)}</p>${st?`<p class="meta goldt">${esc(st)}</p>`:""}<p class="meta">A new yearly theme is drawn at the start of every year.</p>`;}
-function weekTodo(){const R=roster(G),todo=[];if(G.casual){const f=G.F[casPick(G)];if(f&&!f.injury&&G.casual.outWk!==gameWeek(G)&&!trLocked(f))todo.push("Training not confirmed");}if(!G.casual&&R.some(f=>!f.injury&&!trLocked(f)))todo.push("Some training programs aren't confirmed yet");if(!G.campUsed&&!G.casual)todo.push("No camp activity chosen yet");
+function weekTodo(){const R=roster(G),todo=[];if(G.casual){const f=G.F[casPick(G)];if(f&&!f.injury&&G.casual.outWk!==gameWeek(G)&&!trLocked(f))todo.push("Training not confirmed");}if(!G.casual&&R.some(f=>!f.injury&&!trLocked(f)))todo.push("Some training programs aren't confirmed yet");if(!G.campUsed&&!G.casual&&!((G.season||1)===1&&G.week===1))todo.push("No camp activity chosen yet"); /* v1.91.482: week 1 teaches the camp activity next week, so it is not a to-do yet */
   if(!G.casual&&G.offers.length&&!G.bookings.some(b=>G.F[b.a].camp==="player"))todo.push("No fights scheduled yet");return todo;}
 /* v1.91.395 (journey test): the end-week button names what is left, not just how many */
 const TODO_SHORT={"Some training programs aren't confirmed yet":"confirm training","Training not confirmed":"confirm training","No camp activity chosen yet":"pick camp activity","No fights scheduled yet":"book a fight"};
@@ -11565,7 +11558,7 @@ function vnType(){const el=document.querySelector(".vn .vbox .txt");const S=UI.s
   if(UI.twKey===S.cur&&UI.twDone){return;}
   if(UI.twKey!==S.cur){UI.twKey=S.cur;UI.twDone=JUICE_RM()||!full;UI.twT0=performance.now();}
   if(UI.twDone)return;const seg=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter("th",{granularity:"grapheme"}).segment(full)].map(x=>x.segment):[...full];
-  const cps=SETTINGS.textSpeed==="fast"?90:45;el.style.minHeight=el.offsetHeight+"px";
+  const cps=SETTINGS.textSpeed==="fast"?120:70; /* v1.91.482: 45 → 70 a second, so one tap per line is enough more often */el.style.minHeight=el.offsetHeight+"px";
   const nx=document.querySelector(".vn .nextc");if(nx)nx.style.visibility="hidden";
   let last=-1;const step=t=>{if(UI.twKey!==S.cur||!el.isConnected)return;const n=Math.min(seg.length,Math.floor((t-UI.twT0)/1000*cps));
     if(n!==last){el.textContent=seg.slice(0,n).join("");if(n%3===0&&n>last&&n<seg.length&&AU.tick)AU.tick();last=n;}
@@ -22121,10 +22114,9 @@ function gtMark(k){G.gtF=G.gtF||{};G.gtF[k]=1;}
 function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return null;
   const U=UI.fight;
   if(U){if(!U.b||U.b.id!==GT_BOUT)return null;
-    if(U.stage==="pre"){if(!gtDone("f_cmp"))return {k:"f_cmp",mode:"info",sel:[".pcmp"],t:"The <b>red</b> bars are Kati, the <b>blue</b> bars her opponent. Longer means stronger at that. <b>Weaker</b> means this one isn't hard."};
-      return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"Ready. Press <b>Fight!</b>"};}
+    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"The <b>red</b> bars are Kati, the <b>blue</b> ones her opponent; longer means stronger there. This one is weaker. Tap <b>Fight!</b>"};
     if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"The <b>green</b> bar is health, the <b>gold</b> bar is stamina. Low stamina slows her strikes; no health means a knockout loss."};
-      if(!gtDone("f_sk")&&document.querySelector(".fctl2"))return {k:"f_sk",mode:"info",sel:[".fctl2"],t:"<b>Skill</b> buttons show up here once she learns skills by levelling up. One per round. For now, just watch Kati fight."};
+      /* v1.91.482: the skill button is taught at the first level-up, not before she has one */
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
       if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>Corner break!</b> Tap the buttons below in the order <b>1 → 2 → 3</b> shown in the box. Get it right for more stamina back"};
@@ -22150,24 +22142,27 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
-  if(G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
+  /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
+  if(G.week>=3&&G.week<=7&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
     if(UI.chat||(UI.modal&&UI.modal.type==="chat")){gtMark("r_chat");return null;}
     if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
     if(UI.modal)return null;
+    if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
+    const relNext=(!gtDone("r_chat")&&canChat(k))||!gtDone("r_heart")||G.week>=4;if(!relNext)return null;
     if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"You still have free time. Tap the <b>People</b> tab":"<b>Kati</b> sent you a message! Tap the <b>People</b> tab"};
     const card='.pcard:has([data-id="kati"])';
     if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"Tap <b>Chat</b>. Reply the way she likes and closeness goes up ♥"};
     if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>Hearts</b> show closeness. The closer you are, the more special scenes and date spots open — and the harder she fights in the ring"};
     if(G.freeUsed||isAway(G,"kati")){gtMark("w2r");return null;}
     return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"Take <b>Kati</b> <b>out</b> once a week. Go somewhere she likes and you'll grow close faster"};}
-  if(G.week>=3&&G.week<=5&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
+  if(G.week>=5&&G.week<=8&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
     if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal||UI.chat)return null;
     if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
     if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"One more way to grow closer. Tap the <b>People</b> tab"};
     return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"Give each girl one <b>gift</b> a week. Something she likes raises closeness a lot — see what each girl likes in her <b>Profile</b>"};}
   return null;}
 let gtCur=null;
-function gtRelSeed(){try{if(gtOn()&&G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
+function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
 function gtFind(st){for(const s of st.sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e;}return null;}
 /* v1.91.367 (Man: "Kru Daeng's portrait while he teaches, like he's really talking to you"): his half-body art in the box, with a name plate;
    it slides in only when a new step starts, not on every redraw */

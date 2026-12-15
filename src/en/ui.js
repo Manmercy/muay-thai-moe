@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.481";
+const VERSION="1.91.482";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -570,7 +570,7 @@ function ytInfoHTML(){const k=ytKey(G);if(!k)return "";const T=YEAR_THEMES[k];le
   if(k==="elnino")st=coolRoom(G)?"The gym has AC: train at full strength (฿2,500/week electricity in the hot season)":`Air-condition the gym for ${fmt(FACILITIES.aircon.cost[0])} · see Manage camp`;
   if(k==="flood")st=ytIn(G,"flood")?"The camp is still flooded":G.week<T.from?`The flood should arrive around week ${T.from}`:"The water has gone down";
   return `<h2>${T.ic} ${esc(T.name)}</h2><p class="lead">${esc(T.desc)}</p>${st?`<p class="meta goldt">${esc(st)}</p>`:""}<p class="meta">A new yearly theme is drawn at the start of every year.</p>`;}
-function weekTodo(){const R=roster(G),todo=[];if(G.casual){const f=G.F[casPick(G)];if(f&&!f.injury&&G.casual.outWk!==gameWeek(G)&&!trLocked(f))todo.push("Training not confirmed");}if(!G.casual&&R.some(f=>!f.injury&&!trLocked(f)))todo.push("Some training programs aren't confirmed yet");if(!G.campUsed&&!G.casual)todo.push("No camp activity chosen yet");
+function weekTodo(){const R=roster(G),todo=[];if(G.casual){const f=G.F[casPick(G)];if(f&&!f.injury&&G.casual.outWk!==gameWeek(G)&&!trLocked(f))todo.push("Training not confirmed");}if(!G.casual&&R.some(f=>!f.injury&&!trLocked(f)))todo.push("Some training programs aren't confirmed yet");if(!G.campUsed&&!G.casual&&!((G.season||1)===1&&G.week===1))todo.push("No camp activity chosen yet"); /* v1.91.482: week 1 teaches the camp activity next week, so it is not a to-do yet */
   if(!G.casual&&G.offers.length&&!G.bookings.some(b=>G.F[b.a].camp==="player"))todo.push("No fights scheduled yet");return todo;}
 /* v1.91.395 (journey test): the end-week button names what is left, not just how many */
 const TODO_SHORT={"Some training programs aren't confirmed yet":"confirm training","Training not confirmed":"confirm training","No camp activity chosen yet":"pick camp activity","No fights scheduled yet":"book a fight"};
@@ -2630,7 +2630,7 @@ function vnType(){const el=document.querySelector(".vn .vbox .txt");const S=UI.s
   if(UI.twKey===S.cur&&UI.twDone){return;}
   if(UI.twKey!==S.cur){UI.twKey=S.cur;UI.twDone=JUICE_RM()||!full;UI.twT0=performance.now();}
   if(UI.twDone)return;const seg=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter("th",{granularity:"grapheme"}).segment(full)].map(x=>x.segment):[...full];
-  const cps=SETTINGS.textSpeed==="fast"?90:45;el.style.minHeight=el.offsetHeight+"px";
+  const cps=SETTINGS.textSpeed==="fast"?120:70; /* v1.91.482: 45 → 70 a second, so one tap per line is enough more often */el.style.minHeight=el.offsetHeight+"px";
   const nx=document.querySelector(".vn .nextc");if(nx)nx.style.visibility="hidden";
   let last=-1;const step=t=>{if(UI.twKey!==S.cur||!el.isConnected)return;const n=Math.min(seg.length,Math.floor((t-UI.twT0)/1000*cps));
     if(n!==last){el.textContent=seg.slice(0,n).join("");if(n%3===0&&n>last&&n<seg.length&&AU.tick)AU.tick();last=n;}

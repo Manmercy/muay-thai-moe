@@ -118,30 +118,23 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  {n:"nar",t:"The rain has stopped. After a long bus ride from Bangkok, you reach the small town where you spent your childhood. You take out Grandpa Chai's letter and read it once more."},
-  {n:"nar",bg:"letter",t:"It arrived before you left. His handwriting is shaky, but still neat."},
-  {n:"nar",t:"“My dear grandchild, if this letter has reached you, I have passed on. I leave you Sirichai Muay Thai camp, the place I built over a lifetime.”"},
-  {n:"nar",t:"“Only one fighter remains at the camp. Her name is Kati, and she has the heart of a fighter. Please look after her. — Grandpa Chai”"},
-  {n:"nar",bg:"gymdusk",t:"You fold the letter away and pass Sirichai's faded sign. Inside, you can still hear fists striking pads. Someone is training."},
+  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
+  {n:"nar",t:"The rain has just stopped. You arrive in the little town you lived in as a child, Grandpa's last letter in your hand."},
+  {n:"nar",bg:"letter",t:"“Sirichai Camp is yours now. There's one fighter left, Kati. Please look after her. — Grandpa Chai”"},
+  {n:"nar",bg:"gymdusk",t:"The Sirichai Camp sign has faded until you can barely read it. Inside, someone is still hitting the bag."},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"Who is there? Oh, sorry. The door startled me."},
-  {n:"kati",f:"flustered",t:"Wait… you are Grandpa Chai’s grandchild? I am Kati! He took me in when I was eight. That summer you taught me to ride a bike, and we both fell into the ditch. Remember?"},
+  {n:"kati",f:"surprised",t:"Who's there?! …Wait, you're Grandpa Chai's grandchild? It's me, Kati! That summer we rode a bike straight into the ditch together, remember?"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
   {n:"kati",f:"flustered",t:"…Sorry, I only remember your face. What was your name again?"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:G=>`${G.player.name}! Yes, yes — that's exactly what Grandpa called you!`},
   {choice:[
    {t:"Yes. Grandpa asked me to take care of the camp",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"Grandpa talked about you all the time! He said you would come back someday."}]},
    {t:"I want to know if the camp can keep going",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"It can! If just one more person believes in this place, I will prove it."}]}]},
-  {n:"kati",f:"sad",t:"I am the only fighter left. Coach Daeng is still here, but everyone else moved to Golden Tiger."},
-  {n:"nar",t:"A grey-haired man steps out from behind the camp with a towel over his shoulder. His arms are still strong, like someone who never stopped training."},
-  {n:"coach",t:"Name is Daeng. The kids call me Coach Daeng. I was Grandpa Chai’s first student, and I have been here thirty years."},
+  {n:"coach",t:"Name's Daeng. The kids call me Kru Daeng. Grandpa Chai's first student, thirty years in this camp."},
   {n:"coach",t:"I will be straight with you. The camp owes 120,000 baht. We have to pay 5,000 every month."},
-  {n:"nar",t:"Coach Daeng lets the numbers settle in the silence. Kati grips her hand wraps tighter but does not look away."},
-  {n:"coach",t:"Students still come to train here, and Kati has not stopped either. Take a look around the camp first. Then we can plan this week together."},
   {n:"kati",f:"happy",t:"If you stay, I will keep fighting. I am in your hands, Manager!"}]},
 
- {id:"kati_why",look:"train",when:G=>G.week>=2,bg:"night",steps:[
+ {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"Nine at night. One light is still on in camp; Kati is kicking a heavy bag patched with duct tape"},
   {n:"me",t:G=>`It's late. Why haven't you gone home?`},
   {n:"kati",f:"happy",t:"Just a little more… Manager, did you know Golden Tiger tried to recruit me three times? Way better pay than here"},

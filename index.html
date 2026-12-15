@@ -7954,30 +7954,23 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  {n:"nar",t:"ฝนเพิ่งหยุด หลังนั่งรถบัสจากกรุงเทพฯ มาทั้งวัน คุณก็มาถึงตำบลเล็ก ๆ ที่เคยอยู่ตอนเด็ก และหยิบจดหมายของปู่ชัยขึ้นมาอ่านอีกครั้ง"},
-  {n:"nar",bg:"letter",t:"จดหมายฉบับนั้นส่งมาถึงคุณก่อนออกเดินทาง ลายมือสั่นเครือแต่ยังเป็นระเบียบ"},
-  {n:"nar",t:"“ถึงหลานรัก ถ้าจดหมายนี้ถึงมือหลาน แปลว่าปู่ไปสบายแล้ว ค่ายมวยศิริชัยที่ปู่สร้างมาทั้งชีวิต ปู่ขอฝากไว้กับหลาน”"},
-  {n:"nar",t:"“ค่ายเหลือนักมวยคนเดียวชื่อกะทิ เด็กคนนี้มีหัวใจนักสู้ ช่วยดูแลเธอด้วยนะ — ปู่ชัย”"},
-  {n:"nar",bg:"gymdusk",t:"คุณพับจดหมายเก็บ เดินผ่านป้ายค่ายศิริชัยที่สีซีดจนแทบอ่านไม่ออก ข้างในยังมีเสียงหมัดกระทบเป้า ใครบางคนยังซ้อมอยู่"},
+  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
+  {n:"nar",t:"ฝนเพิ่งหยุด คุณมาถึงตำบลเล็ก ๆ ที่เคยอยู่ตอนเด็ก ในมือมีจดหมายฉบับสุดท้ายของปู่"},
+  {n:"nar",bg:"letter",t:"“ค่ายศิริชัยเป็นของหลานแล้ว เหลือนักมวยคนเดียวชื่อกะทิ ช่วยดูแลเธอด้วยนะ — ปู่ชัย”"},
+  {n:"nar",bg:"gymdusk",t:"ป้ายค่ายศิริชัยสีซีดจนแทบอ่านไม่ออก ข้างในยังมีเสียงหมัดกระทบกระสอบ"},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"ใครน่ะ! อ๊ะ ขอโทษค่ะ ได้ยินประตูแล้วตกใจ"},
-  {n:"kati",f:"flustered",t:"เดี๋ยวนะ… คุณคือหลานของปู่ชัย? หนูกะทิไงคะ ปู่รับหนูมาเลี้ยงตอนแปดขวบ หน้าร้อนปีนั้นคุณสอนหนูขี่จักรยานจนล้มลงคูน้ำทั้งคู่ จำได้ไหมคะ"},
+  {n:"kati",f:"surprised",t:"ใครน่ะ! …เดี๋ยวนะ คุณคือหลานของปู่ชัย? หนูกะทิไงคะ หน้าร้อนปีนั้นเราขี่จักรยานล้มลงคูน้ำด้วยกัน จำได้ไหมคะ"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
   {n:"kati",f:"flustered",t:"…ขอโทษค่ะ หนูจำได้แต่หน้า ชื่ออะไรนะคะ?"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:G=>`${G.player.name}! ใช่ ๆ ปู่เรียกแบบนี้เลยค่ะ`},
   {choice:[
    {t:"ใช่ ปู่ฝากค่ายนี้ไว้ให้ดูแล",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"คุณปู่พูดถึงคุณบ่อยมากเลยค่ะ! ท่านบอกว่าสักวันคุณจะกลับมา"}]},
    {t:"อยากรู้ว่าค่ายนี้ยังไปต่อไหวไหม",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"ไปไหวสิคะ! ขอแค่มีคนเชื่อในค่ายนี้อีกสักคน หนูจะพิสูจน์ให้ดูเอง"}]}]},
-  {n:"kati",f:"sad",t:"ตอนนี้หนูเป็นนักมวยคนเดียวของค่าย ครูแดงยังอยู่ แต่คนอื่นย้ายไปพยัคฆ์ทองกันหมดแล้ว"},
-  {n:"nar",t:"ชายสูงวัยผมสีดอกเลาเดินออกมาจากหลังค่าย ผ้าขนหนูพาดบ่า แขนยังมีกล้ามแน่นเหมือนคนที่ไม่เคยหยุดซ้อม"},
-  {n:"coach",t:"ชื่อแดง เด็ก ๆ เรียกครูแดง เป็นลูกศิษย์รุ่นแรกของปู่ชัย อยู่ค่ายนี้มาสามสิบปีแล้ว"},
+  {n:"coach",t:"ชื่อแดง เด็ก ๆ เรียกครูแดง ลูกศิษย์รุ่นแรกของปู่ชัย อยู่ค่ายนี้มาสามสิบปีแล้ว"},
   {n:"coach",t:"พูดกันตรง ๆ ตอนนี้ค่ายติดหนี้อยู่ 120,000 บาท ต้องผ่อนเดือนละ 5,000"},
-  {n:"nar",t:"ครูแดงปล่อยให้ตัวเลขนั้นจมลงในความเงียบ กะทิกำผ้าพันมือแน่นขึ้น แต่ไม่หลบตา"},
-  {n:"coach",t:"ค่ายยังมีนักเรียนมาซ้อม และกะทิก็ยังไม่หยุดฝึก เริ่มจากเดินดูค่ายก่อน แล้วค่อยวางแผนสัปดาห์นี้ ครูจะช่วยเอง"},
   {n:"kati",f:"happy",t:"ถ้าคุณอยู่ หนูก็จะสู้ต่อค่ะ ฝากตัวด้วยนะคะ ผู้จัดการ!"}]},
 
- {id:"kati_why",look:"train",when:G=>G.week>=2,bg:"night",steps:[
+ {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"สามทุ่มแล้ว ไฟในค่ายยังเปิดอยู่ดวงเดียว กะทิกำลังเตะกระสอบที่ปะด้วยเทปกาว"},
   {n:"me",t:G=>`ดึกแล้วนะ ทำไมยังไม่กลับ`},
   {n:"kati",f:"happy",t:"ซ้อมอีกนิดเดียวค่ะ… ผู้จัดการรู้ไหม ค่ายพยัคฆ์ทองมาชวนหนูตั้งสามรอบ เงินเดือนดีกว่าที่นี่เยอะเลย"},
@@ -13738,7 +13731,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.481";
+const VERSION="1.91.482";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -14309,7 +14302,7 @@ function ytInfoHTML(){const k=ytKey(G);if(!k)return "";const T=YEAR_THEMES[k];le
   if(k==="elnino")st=coolRoom(G)?"ติดแอร์ห้องซ้อมแล้ว ซ้อมได้เต็มที่ (หน้าร้อนเสียค่าไฟ ฿2,500/สัปดาห์)":`ติดแอร์ห้องซ้อม ${fmt(FACILITIES.aircon.cost[0])} · ดูได้ที่หน้าจัดการค่าย`;
   if(k==="flood")st=ytIn(G,"flood")?"ตอนนี้น้ำยังท่วมค่ายอยู่":G.week<T.from?`น้ำจะมาราวสัปดาห์ ${T.from}`:"น้ำลดแล้ว";
   return `<h2>${T.ic} ${esc(T.name)}</h2><p class="lead">${esc(T.desc)}</p>${st?`<p class="meta goldt">${esc(st)}</p>`:""}<p class="meta">ธีมประจำปีจะสุ่มใหม่ทุกต้นปี</p>`;}
-function weekTodo(){const R=roster(G),todo=[];if(G.casual){const f=G.F[casPick(G)];if(f&&!f.injury&&G.casual.outWk!==gameWeek(G)&&!trLocked(f))todo.push("ยังไม่ได้ยืนยันโปรแกรมฝึก");}if(!G.casual&&R.some(f=>!f.injury&&!trLocked(f)))todo.push("ยังไม่ได้ยืนยันโปรแกรมฝึกบางคน");if(!G.campUsed&&!G.casual)todo.push("ยังไม่ได้เลือกกิจกรรมค่าย");
+function weekTodo(){const R=roster(G),todo=[];if(G.casual){const f=G.F[casPick(G)];if(f&&!f.injury&&G.casual.outWk!==gameWeek(G)&&!trLocked(f))todo.push("ยังไม่ได้ยืนยันโปรแกรมฝึก");}if(!G.casual&&R.some(f=>!f.injury&&!trLocked(f)))todo.push("ยังไม่ได้ยืนยันโปรแกรมฝึกบางคน");if(!G.campUsed&&!G.casual&&!((G.season||1)===1&&G.week===1))todo.push("ยังไม่ได้เลือกกิจกรรมค่าย"); /* v1.91.482: week 1 teaches the camp activity next week, so it is not a to-do yet */
   if(!G.casual&&G.offers.length&&!G.bookings.some(b=>G.F[b.a].camp==="player"))todo.push("ยังไม่มีไฟต์ในตาราง");return todo;}
 /* v1.91.395 (journey test): the end-week button names what is left, not just how many */
 const TODO_SHORT={"ยังไม่ได้ยืนยันโปรแกรมฝึกบางคน":"ยืนยันฝึก","ยังไม่ได้ยืนยันโปรแกรมฝึก":"ยืนยันฝึก","ยังไม่ได้เลือกกิจกรรมค่าย":"เลือกกิจกรรมค่าย","ยังไม่มีไฟต์ในตาราง":"รับไฟต์"};
@@ -16369,7 +16362,7 @@ function vnType(){const el=document.querySelector(".vn .vbox .txt");const S=UI.s
   if(UI.twKey===S.cur&&UI.twDone){return;}
   if(UI.twKey!==S.cur){UI.twKey=S.cur;UI.twDone=JUICE_RM()||!full;UI.twT0=performance.now();}
   if(UI.twDone)return;const seg=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter("th",{granularity:"grapheme"}).segment(full)].map(x=>x.segment):[...full];
-  const cps=SETTINGS.textSpeed==="fast"?90:45;el.style.minHeight=el.offsetHeight+"px";
+  const cps=SETTINGS.textSpeed==="fast"?120:70; /* v1.91.482: 45 → 70 a second, so one tap per line is enough more often */el.style.minHeight=el.offsetHeight+"px";
   const nx=document.querySelector(".vn .nextc");if(nx)nx.style.visibility="hidden";
   let last=-1;const step=t=>{if(UI.twKey!==S.cur||!el.isConnected)return;const n=Math.min(seg.length,Math.floor((t-UI.twT0)/1000*cps));
     if(n!==last){el.textContent=seg.slice(0,n).join("");if(n%3===0&&n>last&&n<seg.length&&AU.tick)AU.tick();last=n;}
@@ -26924,10 +26917,9 @@ function gtMark(k){G.gtF=G.gtF||{};G.gtF[k]=1;}
 function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return null;
   const U=UI.fight;
   if(U){if(!U.b||U.b.id!==GT_BOUT)return null;
-    if(U.stage==="pre"){if(!gtDone("f_cmp"))return {k:"f_cmp",mode:"info",sel:[".pcmp"],t:"แถบ<b>แดง</b>คือกะทิ แถบ<b>ฟ้า</b>คือคู่ชก ยาวกว่าแปลว่าเก่งกว่าด้านนั้น ป้าย<b>อ่อนกว่า</b>แปลว่าคู่นี้ไม่ยาก"};
-      return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"พร้อมแล้ว กด<b>ขึ้นชก!</b>"};}
+    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"แถบ<b>แดง</b>คือกะทิ แถบ<b>ฟ้า</b>คือคู่ชก ยาวกว่าแปลว่าเก่งกว่าด้านนั้น คู่นี้อ่อนกว่า กด<b>ขึ้นชก!</b>ได้เลย"};
     if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"หลอด<b>เขียว</b>คือเลือด หลอด<b>ทอง</b>คือแรง แรงหมดจะออกอาวุธช้าลง เลือดหมดคือแพ้น็อก"};
-      if(!gtDone("f_sk")&&document.querySelector(".fctl2"))return {k:"f_sk",mode:"info",sel:[".fctl2"],t:"ปุ่ม<b>สกิล</b>จะขึ้นตรงนี้เมื่อได้สกิลจากการเลเวลอัป ใช้ได้ยกละ 1 ครั้ง ตอนนี้ดูกะทิชกได้เลย"};
+      /* v1.91.482: the skill button is taught at the first level-up, not before she has one */
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
       if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>พักยก!</b> กดปุ่มด้านล่างตามลำดับ <b>1 → 2 → 3</b> ในกรอบ ทำถูกได้แรงคืนมากขึ้น"};
@@ -26953,24 +26945,27 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"เลือก<b>กิจกรรมค่าย</b>ได้สัปดาห์ละ 1 อย่าง สอนคลาสได้เงิน มินิเกมได้ค่าพลัง"};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
-  if(G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
-    if(UI.chat||(UI.modal&&UI.modal.type==="chat")){gtMark("r_chat");return null;}
+  /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
+  if(G.week>=3&&G.week<=7&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
+    if(UI.modal&&UI.modal.type==="chat"){gtMark("r_chat");return null;} /* v1.91.482: UI.chat stays set after the chat closes, which used to stall the lesson */
     if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
     if(UI.modal)return null;
+    if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
+    const relNext=(!gtDone("r_chat")&&canChat(k))||!gtDone("r_heart")||G.week>=4;if(!relNext)return null;
     if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"ยังเหลือเวลาว่างนะ แตะแท็บ<b>ตัวละคร</b>":"<b>กะทิ</b>ส่งข้อความมา! แตะแท็บ<b>ตัวละคร</b>"};
     const card='.pcard:has([data-id="kati"])';
     if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"กด<b>แชท</b> ตอบให้ถูกใจ ความสนิทจะขึ้น ♥"};
     if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>หัวใจ</b>คือความสนิท ยิ่งสนิท ยิ่งได้ฉากพิเศษ ที่เดตใหม่ และเธอสู้ไม่ถอยบนเวที"};
     if(G.freeUsed||isAway(G,"kati")){gtMark("w2r");return null;}
     return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"ชวน<b>กะทิ</b>ไป<b>เที่ยว</b>ได้สัปดาห์ละ 1 ครั้ง ไปที่ที่เธอชอบ ยิ่งสนิทเร็ว"};}
-  if(G.week>=3&&G.week<=5&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
-    if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal||UI.chat)return null;
+  if(G.week>=5&&G.week<=8&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
+    if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal)return null;
     if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
     if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"อีกอย่างที่ทำให้สนิทกัน แตะแท็บ<b>ตัวละคร</b>"};
     return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"ให้<b>ของขวัญ</b>ได้คนละชิ้นต่อสัปดาห์ ของที่เธอชอบได้ความสนิทเยอะ ดูว่าใครชอบอะไรได้ใน<b>ประวัติ</b>"};}
   return null;}
 let gtCur=null;
-function gtRelSeed(){try{if(gtOn()&&G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
+function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
 function gtFind(st){for(const s of st.sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e;}return null;}
 /* v1.91.367 (Man: "Kru Daeng's portrait while he teaches, like he's really talking to you"): his half-body art in the box, with a name plate;
    it slides in only when a new step starts, not on every redraw */
@@ -27681,7 +27676,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="da8cf7f29d";
+var B="07b3c9602b";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
