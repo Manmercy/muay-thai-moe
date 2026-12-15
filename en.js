@@ -1074,7 +1074,7 @@ const decorColor=(slot,key)=>(DECOR_COL[slot]||{})[key]||null;
 function yearColor(G,season){const s=season||G.season||1;return YEAR_COLORS[(stableHash("ycol"+(G.seed||1))+s*3)%YEAR_COLORS.length];}
 // v1.90: annual wai kru (week 37 ≈ Muay Thai Day, 6 Feb) — the whole camp pays respect to the teachers; new fighters are taken in as students (khrop khru)
 const WAIKHRU_WEEK=37,WAI_SET={s:{n:"Simple set",d:"Flowers, incense and candles from the morning market",cost:0,mor:4,bless:0},m:{n:"Standard set",d:"Jasmine tray, white cloth, an envelope for the teacher",cost:2500,mor:7,bless:4},l:{n:"Full ceremony",d:"Baisri offering, a live pi-and-drum band, a meal for the whole subdistrict",cost:7000,mor:10,bless:8,rep:1}};
-function runWaiKhru(G,k){const S=G.season||1;G.waikhru=G.waikhru||{};if(G.waikhru[S])return G.waikhru[S];const W=WAI_SET[k]||WAI_SET.s;if(G.cash<W.cost)return null;G.cash-=W.cost;
+function runWaiKhru(G,k){const S=G.season||1;G.waikhru=G.waikhru||{};if(G.waikhru[S])return G.waikhru[S];const W=WAI_SET[k]||WAI_SET.s;if(W.cost>0&&G.cash<W.cost)return null;G.cash-=W.cost;
   const R=roster(G),krob=R.filter(f=>!f.krob&&f.id!=="kati").map(f=>f.id);R.forEach(f=>{f.morale=clamp(f.morale+W.mor,0,100);f.trust=clamp((f.trust||0)+(W.bless?2:1),0,100);f.krob=f.krob||S;});
   if(W.bless)G.waiBless=gameWeek(G)+W.bless;if(W.rep)G.rep+=W.rep;
   return G.waikhru[S]={k,ids:R.map(f=>f.id),krob,mor:W.mor,bless:W.bless,first:!Object.keys(G.waikhru).length};}
@@ -1307,7 +1307,7 @@ const CAMP_ACTIONS={
 };
 /* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
 const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):a.w1&&(G.season||1)===1&&G.week<a.w1?`Opens week ${a.w1}`:a.yt&&!ytIn(G,a.yt)?"PM2.5 weeks only":a.rep&&G.rep<a.rep?`Fame ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` level ${a.fac[1]}`:""}`:"";
-function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||G.cash<A.cost||campActLocked(G,A))return null;G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
+function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||(A.cost>0&&G.cash<A.cost)||campActLocked(G,A))return null; /* v1.91.470 (Man): a free activity works even when the camp is in the red */G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="Everyone gets a breather, fatigue drops a little";}
   if(k==="ramfuk"){const t=typeof ramTeachDo==="function"?ramTeachDo(G):null;G.ramLastTeach=t;note=t?`${t.who} taught ${RAM[t.k].name} · the camp learned a new posture, anyone can carry it · everyone's morale +2`:"No teacher is free to teach today";}
   if(k==="class"){G.cash+=1000;R.forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100));note="Extra ฿1,000, fighters a little more tired";}
@@ -1883,7 +1883,7 @@ function injCareWeek(G){for(const f of roster(G)){if(!f.injury){f.injAsk=0;conti
     addMail(G,{kind:"camp",ev:"inj",fid:f.id,inj:f.injury,cost:injPhysioCost(f.injury),from:"Stadium doctor",title:`${f.name} Hurt ${f.injury} weeks — how should we look after her?`,exp:G.week+1,
       body:`${f.name} is fairly banged up and needs to rest about ${f.injury} weeks. A private physio clinic would get her back much sooner, a Thai massage helps a little, or she can simply rest at the camp. No surgery, nothing to worry about.`});}}
 function injCareGo(G,m,k){const f=G.F[m.fid];if(!f||!f.injury){m.res="Already healed";return true;}
-  const cost=k==="physio"?m.cost:k==="massage"?injMassageCost(G):0;if(G.cash<cost)return false;G.cash-=cost;
+  const cost=k==="physio"?m.cost:k==="massage"?injMassageCost(G):0;if(cost>0&&G.cash<cost)return false;G.cash-=cost;
   const red=f.injury*injPct(f,k),n=Math.min(f.injury-1,k==="physio"?Math.max(1,Math.round(red)):Math.floor(red)+(Math.random()<red%1?1:0));if(n>0)f.injury-=n;
   if(k==="physio")f.morale=clamp(f.morale+3,0,100);if(k==="massage")f.fatigue=clamp(f.fatigue-10,0,100);
   m.res=k==="physio"?`Take ${f.name} to a physio clinic (${fmt(cost)}) · weeks left: ${f.injury} weeks`:k==="massage"?`Thai massage for ${f.name}${cost?` (${fmt(cost)})`:""} · weeks left: ${f.injury} weeks`:`${f.name} rests at the camp · ${f.injury} weeks`;
@@ -8478,13 +8478,18 @@ const CC_THEMES={
   mono:{name:"Retro mono",bg:"#2a2a2e",bg2:"#e8e8e0",pat:"check",panel:"#e8e8e0",ink:"#1a1a1e",sub:"#5a5a60",acc:"#c8283c",line:"#1a1a1e"},
 };
 const CC_MOODS=[["day","☀️ Day"],["sunset","🌇 Sunset"],["dawn","🌅 Dawn"],["rain","🌧️ Rain"],["night","🌙 Night"]];
+/* v1.91.470 (Man, 15 Dec: "the card should catch that exact moment in the camp — there are funny moments"):
+   the 📸 on the live camp copies its canvas as it is at that tap (speech bubbles, ghosts, whoever is mid-punch); the card uses that frame.
+   The weather / line-up chips still make a posed card instead. Opened from elsewhere (settings, trophy room) there is no frame, so it stays posed. */
+function ccSnapTake(){UI.ccSnap=null;try{const cv=document.querySelector(".camp-wrap canvas.campcv");if(!cv||!cv.width||!cv.isConnected||cv.getBoundingClientRect().height<10)return;
+  const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;c.getContext("2d").drawImage(cv,0,0);UI.ccSnap={cv:c,id:Date.now()};ccOpt().snap=1;}catch(e){UI.ccSnap=null;}}
 const ccOpt=()=>{UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};return UI.ccard;};
 function campCardHTML(){const o=ccOpt();
   const chip=(act,v,lab,on,ttl)=>`<button class="ccchip${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
   return `<h2>Camp Card</h2>
-   <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>
+   <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>${o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 The camp as it was when you took the shot · Want another moment? Close this and tap 📸 on the camp again"}</p>`:""}
    <div class="ccopts">
-    <div class="ccrow">${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!!o.lineup,o.lineup?"Line up & cheer":"Training as usual")}</div>
+    <div class="ccrow">${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"The camp as it was when you took the shot")+'<span class="ccsep"></span>':""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!o.snap&&!!o.lineup,o.lineup?"Line up & cheer":"Training as usual")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 Save sticker PNG</button>
    <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>${xshowHTML()}`;}
@@ -8517,12 +8522,14 @@ async function xshowSend(){if(xshowBusy||!G)return;xshowBusy=1;render();
   render();AU.sfx("miss");
   toast(res.st===429?"You sent one not long ago. You can send a new card again in a few hours":res.st===0?"Couldn't send. Check your internet and try again":"Coach Daeng can't take cards right now. Try again later");}
 let ccBusy=0,ccLastKey="",ccURL="";
-function campCardMount(){const im=document.getElementById("ccardimg");if(!im||typeof G==="undefined"||!G)return;const o=ccOpt(),key=JSON.stringify(o)+"|"+(G.week||0);
+const ccKey=()=>{const o=ccOpt();return [o.mood,o.theme,o.lineup,o.snap&&UI.ccSnap?UI.ccSnap.id:0,G.week||0].join("|");};
+function campCardMount(){const im=document.getElementById("ccardimg");if(!im||typeof G==="undefined"||!G)return;const o=ccOpt(),key=ccKey();
   if(key===ccLastKey&&ccURL){if(im.getAttribute("src")!==ccURL){im.src=ccURL;im.parentNode.classList.add("ok");}return;}
   if(ccBusy)return;ccBusy=1;campCardDraw(o).then(cv=>{ccBusy=0;ccLastKey=key;try{ccURL=cv.toDataURL("image/png");}catch(e){ccURL="";}const el=document.getElementById("ccardimg");if(el&&ccURL){el.src=ccURL;el.parentNode.classList.add("ok");}
-    if(JSON.stringify(ccOpt())+"|"+(G.week||0)!==key)campCardMount();}).catch(e=>{ccBusy=0;console.error(e);});}
+    if(ccKey()!==key)campCardMount();}).catch(e=>{ccBusy=0;console.error(e);});}
 /* the camp scene, as the live camp would draw it with the chosen weather / line-up */
-function ccScene(o,W,H){return new Promise(res=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");let n=0;
+function ccScene(o,W,H){if(o.snap&&UI.ccSnap&&UI.ccSnap.cv){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(UI.ccSnap.cv,0,0,W,H);c.__caOn=1;return Promise.resolve(c);}
+  return new Promise(res=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");let n=0;
   const step=()=>{window.__campMood=o.mood;window.__campLineup=o.lineup?1:0;const xs=window.__xsl;window.__xsl=.52; /* v1.91.318 (Man): a night camp card during the Christmas event always catches Santa's sleigh mid-sky */try{x.clearRect(0,0,W,H);for(let i=0;i<3;i++)drawCamp(x,G,61000+i*40);}finally{window.__campMood=null;window.__campLineup=0;window.__xsl=xs;}
     if(c.__caOn||++n>40||(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp))res(c);else setTimeout(step,80);};step();});}
 const ccWaitImg=im=>new Promise(r=>{if(!im||(im.complete&&im.naturalWidth)||im.complete)return r();im.addEventListener("load",r,{once:true});im.addEventListener("error",r,{once:true});setTimeout(r,2500);});
@@ -8927,7 +8934,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.472";
+const VERSION="1.91.473";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10101,7 +10108,7 @@ function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"Sirichai Camp"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"Golden Tiger":"Independent"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
       <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">Profile</button><button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"Meet her in her region":isAway(G,f.id)?"Away":"Hang out"}</button>${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"Given":"Gift"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"New chat":isAway(G,f.id)?"Not answering":canChatLov(f)||canChatTell(f)?"Chat":(f.bond||0)<CHAT_BOND?"Not close yet":"No messages"}</span>${nw?'<i class="dot"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">Break up</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">Break up</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">Likes</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">Dislikes</i>":"";
-  return `<h2>Time with ${esc(f.name)}</h2><p class="meta">Choose where to go together</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>Visit her at the hospital</b><small>Still hurt for ${f.injury} more weeks · free</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||G.cash<a.cost?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 Unlocks at ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"Free"}</small></button>`;}).join("")}</div>`;}
+  return `<h2>Time with ${esc(f.name)}</h2><p class="meta">Choose where to go together</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>Visit her at the hospital</b><small>Still hurt for ${f.injury} more weeks · free</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 Unlocks at ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"Free"}</small></button>`;}).join("")}</div>`;}
 // v1.33: what each camp level brings, so upgrades feel like a goal
 function campLvHTML(){const lv=campLevel(G),t=facTotal(G),need=[0,0,5,13];
   const unlock=L=>[...Object.entries(FACILITIES).filter(([k,F])=>F.req&&F.req.lv===L).map(([k,F])=>F.name),...Object.entries(STAFF).filter(([k,S])=>S.req&&S.req.lv===L).map(([k,S])=>S.name)];
@@ -10476,7 +10483,7 @@ function campActsHTML(){const pk=UI.modal.pick;if(pk){const a=CAMP_ACTIONS[pk];r
   // v1.23: locked activities stay hidden except the next one to open, so the list stays short
   const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),open=all.filter(([k,a])=>!campActLocked(G,a)),lockd=all.filter(([k,a])=>campActLocked(G,a));
   const nx=lockd.sort((x,y)=>actNear(x[1])-actNear(y[1]))[0];
-  return `<h2>This week's camp activity</h2><p class="meta">Choose 1 per week ${lockd.length>1?` · ${lockd.length-1} more activities hidden`:""}</p><div class="acts">${[...open,...(nx?[nx]:[])].map(([k,a])=>{const lock=campActLocked(G,a);return `<button class="actbtn ${lock?"lockd":""} ${a.mg?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||G.cash<a.cost?"disabled":""}>${a.mg?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${a.name}</b><small>${lock?`Unlocks: ${lock}`:a.desc+(a.cost?` · ${fmt(a.cost)}`:"")}</small></button>`;}).join("")}</div>`;}
+  return `<h2>This week's camp activity</h2><p class="meta">Choose 1 per week ${lockd.length>1?` · ${lockd.length-1} more activities hidden`:""}</p><div class="acts">${[...open,...(nx?[nx]:[])].map(([k,a])=>{const lock=campActLocked(G,a);return `<button class="actbtn ${lock?"lockd":""} ${a.mg?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}>${a.mg?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${a.name}</b><small>${lock?`Unlocks: ${lock}`:a.desc+(a.cost?` · ${fmt(a.cost)}`:"")}</small></button>`;}).join("")}</div>`;}
 function studInfoHTML(){const n=students(G),cap=studentCap(G),d=studentDemand(G),fee=studentFee(G);
   return `<h2>Muay Thai class students</h2><div class="px confirm"><img class="face sm" src="${faceSrc("coach")}" alt="" style="float:left;margin:0 10px 4px 0">
    <p>Tourists and local kids who take Muay Thai lessons with Coach Daeng. They don't fight, but they're <b>the camp's main income</b>, paying fees every week</p></div>
@@ -11158,7 +11165,7 @@ function waiKhruYear(done){if(G&&G.casual){done();return;} /* v1.91.418 (Man): S
 function waiKhruHTML(){const S=G.season||1,R=(G.waikhru||{})[S],first=!Object.keys(G.waikhru||{}).length;
   if(UI.modal.ph==="pick")return `<h2>Annual wai kru · Year ${S}</h2>
    <div class="ctip"><img src="${faceSrc("coach")}" alt=""><span>${first?"Sirichai hasn't held a wai kru in ten years. This year I want the kids to pay respect to Grandpa Chai and all our teachers properly.":"Wai kru day again. Anyone new to the camp, I'll take in as a student this year."} How should we hold it?</span></div>
-   <div class="wkset">${Object.entries(WAI_SET).map(([k,W])=>`<button class="wkopt" data-act="waipick" data-v="${k}" ${G.cash<W.cost?"disabled":""}><b>${W.n}</b><small>${W.d}</small><span class="meta">${W.cost?fmt(W.cost):"Free"} · Morale for everyone +${W.mor}${W.bless?` · Teacher's blessing ${W.bless} weeks (half the training injuries)`:""}${W.rep?" · Reputation +"+W.rep:""}</span></button>`).join("")}</div>`;
+   <div class="wkset">${Object.entries(WAI_SET).map(([k,W])=>`<button class="wkopt" data-act="waipick" data-v="${k}" ${W.cost>0&&G.cash<W.cost?"disabled":""}><b>${W.n}</b><small>${W.d}</small><span class="meta">${W.cost?fmt(W.cost):"Free"} · Morale for everyone +${W.mor}${W.bless?` · Teacher's blessing ${W.bless} weeks (half the training injuries)`:""}${W.rep?" · Reputation +"+W.rep:""}</span></button>`).join("")}</div>`;
   if(!R)return "";const now=UI.wkSkip?" now":"",T=WK_TL(R.ids.length),nm=id=>esc(G.F[id]?G.F[id].name:id);
   const rows=[["Light incense and candles for the teachers","The pi java plays the wai kru song softly",T.t1],["Everyone kneels and bows three times",R.ids.map(nm).join(" · "),T.t3],
     [R.krob.length?"Khrop khru: taken in as Sirichai students":"Kru Daeng crowns each fighter with the mongkol and blows a blessing",R.krob.length?R.krob.map(nm).join(" · "):"Everyone is already a student of this camp",T.t4-400],
@@ -12089,7 +12096,7 @@ const ACT={
       html:`<div class="px confirm"><b>${esc(it.name)}</b><p class="meta">${esc(CAMP_DECOR[d.k].name)} · price ${fmt(c)} · left after: ${fmt(G.cash-c)}</p><p class="meta">Yours to keep; switch back to the old look any time</p></div>`};render();},
   decorbuyok:()=>{const m=UI.modal;if(!m||m.yes!=="decorbuyok")return;const d={k:m.k,v:m.v};UI.modal=null;const c=decorPrice(G,d.k,d.v);if(buyDecor(G,d.k,d.v)){AU.sfx&&AU.sfx("level");save();toast(`Bought "${CAMP_DECOR[d.k].items[d.v].name}" for ${fmt(c)}`);}render();},
   trophy:d=>{UI.modal={type:"trophy",i:+d.v};AU.sfx&&AU.sfx("ui");render();},hallall:d=>{UI.hallAll=UI.hallAll||{};UI.hallAll[d.v]=!UI.hallAll[d.v];render();},
-  showcase:()=>{UI.campMenu=false;UI.modal={type:"showcase"};render();},
+  showcase:()=>{UI.campMenu=false;ccSnapTake();UI.modal={type:"showcase"};render();},
   /* v1.91.211 (Man: couldn't find the camp card) — tapping the camp scene opens a small camp menu; a 📸 chip sits on the scene too */
   campmenu:()=>{UI.campMenu=!UI.campMenu;render();},
   merchopen:()=>{UI.campMenu=false;UI.modal=null;UI.csub="merch";merchHelpMaybe();ACT.tab({v:"camp"});},
@@ -12102,7 +12109,7 @@ const ACT={
   showcaseSave:()=>{campCardSave();},
   xshowAsk:()=>{ccOpt().ask=1;render();},xshowNo:()=>{ccOpt().ask=0;render();},xshowGo:()=>{xshowSend();},
   obseen:()=>{G.flags=G.flags||{};G.flags.obSeen=1;save();render();},
-  ccmood:d=>{ccOpt().mood=d.v;render();},cctheme:d=>{ccOpt().theme=d.v;render();},cclineup:d=>{ccOpt().lineup=d.v==="1"?1:0;render();},
+  ccmood:d=>{const o=ccOpt();o.mood=d.v;o.snap=0;render();},ccsnap:()=>{if(UI.ccSnap){ccOpt().snap=1;render();}},cctheme:d=>{ccOpt().theme=d.v;render();},cclineup:d=>{const o=ccOpt();o.lineup=d.v==="1"?1:0;o.snap=0;render();},
   decorslot:d=>{UI.decorSlot=d.v;AU.sfx&&AU.sfx("ui");render();},
   buyfac:d=>{const before=campLevel(G);if(buyFacility(G,d.v)){save();const after=campLevel(G);AU.sfx("level");toast(after>before?`The camp rose to Lv.${after}: ${CAMP_LV_NAME[after]}!`:`Upgraded ${FACILITIES[d.v].name}`);}},
   daeng:()=>{if(upgradeDaeng(G)){save();toast(`Coach Daeng completed training Lv.${G.fac.daeng}`);}},

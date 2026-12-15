@@ -193,3 +193,16 @@ const E_TITLE=r=>EPIC[r].title;
 const EP_NUDGE={north:w=>`ผู้จัดการเจ้า…ชาวบ้านที่${w}ยังรอเราอยู่ หนูนอนบ่หลับเลย`,isan:w=>`ผู้จัดการ! ที่${w}ยังรอเราอยู่เด้อ ทับทิมจัดกระเป๋าไว้แล้ว`,
  south:w=>`…${w} ยังรอ`,central:w=>`คุณคะ…เรื่องที่${w}ยังไม่จบนะคะ ฉันเช็กข่าวทุกคืนเลย`};
 {const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epCallScene(G,done))return;return w0.call(this,G,done);};}
+
+/* v1.91.469 (Man): the big clash's thank-you visit is where the champion asks to come to our camp (the contract letter follows next week);
+   not close enough yet → she says so, and asks again once she is */
+const EP_ASK={
+ north:["หนูอยากถามอีกเรื่องเจ้า…ถ้าหนูขอไปซ้อมที่ค่ายศิริชัย ชกข้าง ๆ กะทิ ผู้จัดการจะรับหนูไหมเจ้า","ที่ค่ายศิริชัย…วันหนึ่งหนูอยากไปซ้อมด้วยเจ้า แต่หนูยังบ่กล้าขอ"],
+ isan:["ผู้จัดการ…ทับทิมขอย้ายไปอยู่ค่ายศิริชัยได้บ่ พ่อบอกว่าค่ายที่ช่วยบ้านเฮา ทับทิมต้องไปชกให้เขา","ทับทิมอยากไปอยู่ค่ายผู้จัดการเด้อ…แต่ขอรู้จักกันอีกหน่อยก่อนเนาะ ฮ่า ๆ"],
+ south:["…ฉานจะไปอยู่ค่ายศิริชัย ถ้าผู้จัดการรับ","…ค่ายศิริชัย ฉานอยากไป แต่ยังไม่ถึงเวลา"],
+ central:["คุณคะ…ฉันอยากชกให้ค่ายที่ปกป้องเพื่อนฉัน ฉันขอไปอยู่ค่ายศิริชัยได้ไหมคะ","สักวันฉันอยากไปอยู่ค่ายคุณนะคะ…ตอนนี้ขอให้เราสนิทกันกว่านี้ก่อน"]};
+const EP_CUP={north:"แต่ถ้วยภาคเหนือยังอยู่กับหนูเน้อ…มาชิงให้ได้ก่อน แล้วหนูจะคิดเรื่องค่ายศิริชัย",isan:"แต่ถ้วยอีสานยังเป็นของทับทิมเด้อ! มาเอาไปให้ได้ก่อน ฮ่า ๆ",
+ south:"…ถ้วยใต้ยังอยู่กับฉาน มาเอาไปก่อน",central:"แต่ถ้วยภาคกลางยังเป็นของฉันนะคะ…ชนะฉันให้ได้ก่อน แล้วค่อยคุยกัน"};
+for(const r of Object.keys(EP_ASK)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
+  E.invite=G=>{const L=inv(G),R=G.region||{},cid=epCid(r);if(R.joined&&R.joined[cid])return L;
+    const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("ชนะถ้วยของเธอให้ได้ก่อน แล้วเธอจะขอมาอยู่ค่ายเอง")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("สัปดาห์หน้าจะมีจดหมายสัญญาจากเธอมาที่ค่าย"):epN("ความสนิทกับเธอยังไม่พอ · ไปเที่ยว คุยแชท หรือพาไปทริปด้วยกันบ่อย ๆ แล้วเธอจะขอเอง")];};}

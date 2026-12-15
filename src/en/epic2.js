@@ -193,3 +193,16 @@ const E_TITLE=r=>EPIC[r].title;
 const EP_NUDGE={north:w=>`Manager… the villagers in ${w} are still waiting for us. I can't sleep.`,isan:w=>`Manager! ${w} is still waiting for us! Tabtim's already packed.`,
  south:w=>`…${w} is still waiting.`,central:w=>`Manager… the story in ${w} isn't over yet. I check the news every night.`};
 {const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epCallScene(G,done))return;return w0.call(this,G,done);};}
+
+/* v1.91.469 (Man): the big clash's thank-you visit is where the champion asks to come to our camp (the contract letter follows next week);
+   not close enough yet → she says so, and asks again once she is */
+const EP_ASK={
+ north:["One more thing… if I asked to train at Sirichai, beside Kati, would you take me?","Sirichai… one day I'd like to train there too. I just don't dare ask yet."],
+ isan:["Manager… can Tabtim move to Sirichai? Dad says the camp that helped our family is the camp Tabtim should fight for.","Tabtim wants to join your camp… but let's get to know each other a bit more first, haha."],
+ south:["…I'll come to Sirichai, if you'll have me.","…Sirichai. I want to go. Not yet, though."],
+ central:["Manager… I want to fight for the camp that protected my friends. May I join Sirichai?","Someday I'd like to join your camp… for now, let's get closer first."]};
+const EP_CUP={north:"But the northern cup is still with me… win it first, then I'll think about Sirichai.",isan:"But the Isan cup's still Tabtim's! Come take it first, haha.",
+ south:"…The southern cup's still with me. Come take it first.",central:"But the Central cup is still mine… beat me first, then we'll talk."};
+for(const r of Object.keys(EP_ASK)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
+  E.invite=G=>{const L=inv(G),R=G.region||{},cid=epCid(r);if(R.joined&&R.joined[cid])return L;
+    const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("Win her cup first, and she'll ask to join the camp herself.")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("Her contract letter will reach the camp next week."):epN("You're not close enough yet · go on outings, chat, and take her on trips often, and she'll ask herself.")];};}
