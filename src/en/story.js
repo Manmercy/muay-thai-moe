@@ -1254,6 +1254,12 @@ const PACT_END={kati:[{n:"kati",f:"happy",l:"casual",t:"Let's switch off the gym
  rin:[{n:"rin",f:"happy",l:"casual",t:"Every page of the three-year plan has your name on it. In the one box I never have to calculate."}],
  ploy:[{n:"ploy",f:"happy",l:"casual",t:"Let's run at five again next year. As slow as you like, as long as we run side by side."}],
  fah:[{n:"fah",f:"happy",l:"casual",t:"Grandma says you have to come again next New Year's Eve. …I'm not the one inviting you! Grandma is! But I'll be waiting at the door."}]};
+Object.assign(PACT_END,{baibua:[{n:"baibua",f:"happy",l:"casual",t:"Let's keep weaving next year. Our cloth isn't finished yet."}],
+ tabtim:[{n:"tabtim",f:"happy",l:"casual",t:"Next year the first plate of som tam is still yours, boss. I've reserved it."}],
+ chaba:[{n:"chaba",f:"happy",l:"casual",t:"…Next year, the knot's as tight as ever. I checked."}],
+ alicia:[{n:"alicia",f:"happy",l:"casual",t:"Happy New Year! Next year, still no script, okay?"}],
+ prod_B:[{n:"prod_B",f:"happy",l:"casual",t:"This year I have twelve photos of you. Next year I'll start counting again from one."}],
+ pailin:[{n:"pailin",f:"happy",l:"casual",t:"I timed a lot of things this year. The best stretches all had you in them."}]});
 
 // ---------- ENDINGS ----------
 // v1.50: from year 2 on, the year closes with a recap instead of the story ending
@@ -2244,7 +2250,7 @@ const PERSONAL_END={
  ploy:[{n:"nar",t:"After the final, Ploy waits in the parking lot, hand wraps still on"},{n:"ploy",f:"happy",l:"casual",t:"This year I learned what fighting for fun feels like, because of your camp"},{n:"ploy",f:"flustered",l:"casual",t:"Next year we'll meet again. As rivals… or something else, that's up to you"}],
  fah:[{n:"nar",t:"Fah pulls up on her old motorbike: 'Get on, Grandma's waiting for dinner'"},{n:"fah",f:"flustered",l:"casual",t:"Grandma says on New Year's Eve you eat with someone important, so Fah… uh… Grandma made me!"},{n:"fah",f:"flustered",l:"casual",t:"…Come eat next year too. Not begging, just saying"}]};
 function personalEnding(G){if(G.harem&&!hmOut(G).length)return [];let id=romFirst(G);if(!id){const c=["kati","mali","rin","ploy","fah"].filter(k=>G.F[k]&&G.F[k].met&&(G.F[k].bond||0)>=40).sort((a,b)=>G.F[b].bond-G.F[a].bond);id=c[0];}
-  if(!romFirst(G)){const sw=["kati","mali","rin","ploy","fah"].filter(k=>isPact(G,k)&&G.F[k]&&G.F[k].met).sort((a,b)=>G.F[b].bond-G.F[a].bond);if(sw.length)id=sw[0];} /* v1.91.475: no lover → the truest friend closes the year */
+  if(!romFirst(G)){const sw=["kati","mali","rin","ploy","fah",...XFR].filter(k=>isPact(G,k)&&!isLovAny(G,k)&&G.F[k]&&G.F[k].met&&PACT_END[k]).sort((a,b)=>G.F[b].bond-G.F[a].bond);if(sw.length)id=sw[0];} /* v1.91.475: no lover → the truest friend closes the year (champions, Baiyok and Pailin too — Man, 15 Dec) */
   const base=id&&PERSONAL_END[id]?PERSONAL_END[id]:[];if(romOf(G,id)&&LOVER_END[id])return [...base,...LOVER_END[id]];
   if(isPact(G,id)&&PACT_END[id])return [...base,...PACT_END[id]];
   const pr=G.promise?Object.keys(G.promise).find(k=>PROMISE_END[k]):null;return [...base,...(pr&&pr!==id?[]:pr?PROMISE_END[pr]:[])];}
