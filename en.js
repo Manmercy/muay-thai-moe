@@ -8895,6 +8895,36 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
   if(kind==="ev_auntie"){[0,.18].forEach(d=>[1,2.76].forEach((m,k)=>T(d,{f:1175*m,dur:.5/(k+1),peak:.16/(k+1)})));}
   if(kind==="ev_leak"){[0,.55,1.1].forEach(d=>{T(d,{f:1600,to:500,type:"sine",dur:.08,peak:.15});});}
 };
+/* v1.91.471 (Man: "when you play with a pet, let it make its own sound — in code"): small synthesized voices, no audio files.
+   petSynth(ctx,out,t,kind) draws one call; AU.petVoice(kind) plays it on the sfx bus (obeys mute and the sound-effects setting). */
+function petSynth(c,out,t,kind){
+  const env=(g,a,pts)=>{g.gain.setValueAtTime(0,a);pts.forEach(([dt,v])=>g.gain.linearRampToValueAtTime(v,a+dt));};
+  const glide=(p,a,pts)=>{p.setValueAtTime(pts[0][1],a);pts.slice(1).forEach(([dt,v])=>p.exponentialRampToValueAtTime(v,a+dt));};
+  const voice=(a,{type="sawtooth",pitch,amp,formants=[],vib=0,vibHz=6,lp=0})=>{const o=c.createOscillator();o.type=type;glide(o.frequency,a,pitch);
+    if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=vibHz;lg.gain.value=vib;l.connect(lg);lg.connect(o.frequency);l.start(a);l.stop(a+pitch[pitch.length-1][0]+.1);}
+    const g=c.createGain();env(g,a,amp);let src=o;
+    if(lp){const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=lp;o.connect(f);src=f;}
+    if(formants.length){const sum=c.createGain();formants.forEach(([fr,q,gain])=>{const f=c.createBiquadFilter();f.type="bandpass";f.Q.value=q;if(Array.isArray(fr)){const D=pitch[pitch.length-1][0];glide(f.frequency,a,fr.map((v,i)=>[D*i/(fr.length-1),v]));}else f.frequency.value=fr;const fg=c.createGain();fg.gain.value=gain;src.connect(f);f.connect(fg);fg.connect(sum);});sum.connect(g);}
+    else src.connect(g);
+    g.connect(out);o.start(a);o.stop(a+pitch[pitch.length-1][0]+.1);};
+  const noise=(a,{dur,f,q=1,type="bandpass",peak=.3})=>{const n=Math.floor(c.sampleRate*(dur+.05)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+    const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();env(g,a,[[.005,peak],[dur,0]]);s.connect(fl);fl.connect(g);g.connect(out);s.start(a);s.stop(a+dur+.05);};
+  const r=(x,y)=>x+Math.random()*(y-x);
+  if(kind==="cat"){const p=r(.95,1.1);/* "mee-ow": rises, opens, falls */
+    voice(t,{pitch:[[0,420*p],[.18,720*p],[.42,600*p],[.62,380*p]],amp:[[.05,.5],[.45,.42],[.62,0]],vib:9,vibHz:7,
+      formants:[[[700,1500,900],5,1.6],[[1800,2600,2000],6,1],[3200,8,.4]]});}
+  if(kind==="dog"){const p=r(.9,1.1);/* two short barks */
+    [0,.26].forEach((d,i)=>{const a=t+d,k=i?.92:1;voice(a,{pitch:[[0,330*p*k],[.03,420*p*k],[.13,210*p*k]],amp:[[.01,.75],[.08,.5],[.14,0]],formants:[[900,3,1.4],[2100,4,.7]],lp:3000});noise(a,{dur:.09,f:1300,q:.8,peak:.22});});}
+  if(kind==="rooster"){const p=r(.95,1.05);/* "ek-i-ek-ek-ek" — four quick notes, the last one long and falling */
+    const notes=[[0,.12,560,700],[.16,.12,680,820],[.32,.14,760,880],[.5,.62,900,560]];
+    notes.forEach(([d,dur,f0,f1])=>voice(t+d,{type:"sawtooth",pitch:[[0,f0*p],[dur*.4,f1*p],[dur,(d>.4?f1*.62:f0)*p]],amp:[[.02,.45],[dur*.8,.38],[dur,0]],vib:d>.4?14:0,vibHz:11,formants:[[1100,4,1.3],[2400,6,.6]],lp:4200}));}
+  if(kind==="turtle"){/* turtles are quiet: a slow munch and a bubble */
+    [0,.22,.44].forEach(d=>noise(t+d,{dur:.08,f:r(500,800),q:2,peak:.18}));
+    voice(t+.7,{type:"sine",pitch:[[0,260],[.18,520]],amp:[[.02,.35],[.18,0]]});voice(t+.86,{type:"sine",pitch:[[0,340],[.14,700]],amp:[[.02,.25],[.14,0]]});}
+  if(kind==="otter"){const p=r(.95,1.1);/* squeaky chirps */
+    [0,.13,.26,.5].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1600+i*120)*p],[.05,(2500+i*150)*p],[.09,(1900+i*80)*p]],amp:[[.01,.35],[.07,.25],[.09,0]],formants:[[2400,2,1.4]]}));}
+}
+AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
 const VERSION="1.91.471";
