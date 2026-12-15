@@ -1073,7 +1073,7 @@ const decorColor=(slot,key)=>(DECOR_COL[slot]||{})[key]||null;
 function yearColor(G,season){const s=season||G.season||1;return YEAR_COLORS[(stableHash("ycol"+(G.seed||1))+s*3)%YEAR_COLORS.length];}
 // v1.90: annual wai kru (week 37 ≈ Muay Thai Day, 6 Feb) — the whole camp pays respect to the teachers; new fighters are taken in as students (khrop khru)
 const WAIKHRU_WEEK=37,WAI_SET={s:{n:"Simple set",d:"Flowers, incense and candles from the morning market",cost:0,mor:4,bless:0},m:{n:"Standard set",d:"Jasmine tray, white cloth, an envelope for the teacher",cost:2500,mor:7,bless:4},l:{n:"Full ceremony",d:"Baisri offering, a live pi-and-drum band, a meal for the whole subdistrict",cost:7000,mor:10,bless:8,rep:1}};
-function runWaiKhru(G,k){const S=G.season||1;G.waikhru=G.waikhru||{};if(G.waikhru[S])return G.waikhru[S];const W=WAI_SET[k]||WAI_SET.s;if(G.cash<W.cost)return null;G.cash-=W.cost;
+function runWaiKhru(G,k){const S=G.season||1;G.waikhru=G.waikhru||{};if(G.waikhru[S])return G.waikhru[S];const W=WAI_SET[k]||WAI_SET.s;if(W.cost>0&&G.cash<W.cost)return null;G.cash-=W.cost;
   const R=roster(G),krob=R.filter(f=>!f.krob&&f.id!=="kati").map(f=>f.id);R.forEach(f=>{f.morale=clamp(f.morale+W.mor,0,100);f.trust=clamp((f.trust||0)+(W.bless?2:1),0,100);f.krob=f.krob||S;});
   if(W.bless)G.waiBless=gameWeek(G)+W.bless;if(W.rep)G.rep+=W.rep;
   return G.waikhru[S]={k,ids:R.map(f=>f.id),krob,mor:W.mor,bless:W.bless,first:!Object.keys(G.waikhru).length};}
@@ -1306,7 +1306,7 @@ const CAMP_ACTIONS={
 };
 /* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
 const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):a.w1&&(G.season||1)===1&&G.week<a.w1?`Opens week ${a.w1}`:a.yt&&!ytIn(G,a.yt)?"PM2.5 weeks only":a.rep&&G.rep<a.rep?`Fame ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` level ${a.fac[1]}`:""}`:"";
-function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||G.cash<A.cost||campActLocked(G,A))return null;G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
+function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||(A.cost>0&&G.cash<A.cost)||campActLocked(G,A))return null; /* v1.91.470 (Man): a free activity works even when the camp is in the red */G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="Everyone gets a breather, fatigue drops a little";}
   if(k==="ramfuk"){const t=typeof ramTeachDo==="function"?ramTeachDo(G):null;G.ramLastTeach=t;note=t?`${t.who} taught ${RAM[t.k].name} · the camp learned a new posture, anyone can carry it · everyone's morale +2`:"No teacher is free to teach today";}
   if(k==="class"){G.cash+=1000;R.forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100));note="Extra ฿1,000, fighters a little more tired";}
@@ -1882,7 +1882,7 @@ function injCareWeek(G){for(const f of roster(G)){if(!f.injury){f.injAsk=0;conti
     addMail(G,{kind:"camp",ev:"inj",fid:f.id,inj:f.injury,cost:injPhysioCost(f.injury),from:"Stadium doctor",title:`${f.name} Hurt ${f.injury} weeks — how should we look after her?`,exp:G.week+1,
       body:`${f.name} is fairly banged up and needs to rest about ${f.injury} weeks. A private physio clinic would get her back much sooner, a Thai massage helps a little, or she can simply rest at the camp. No surgery, nothing to worry about.`});}}
 function injCareGo(G,m,k){const f=G.F[m.fid];if(!f||!f.injury){m.res="Already healed";return true;}
-  const cost=k==="physio"?m.cost:k==="massage"?injMassageCost(G):0;if(G.cash<cost)return false;G.cash-=cost;
+  const cost=k==="physio"?m.cost:k==="massage"?injMassageCost(G):0;if(cost>0&&G.cash<cost)return false;G.cash-=cost;
   const red=f.injury*injPct(f,k),n=Math.min(f.injury-1,k==="physio"?Math.max(1,Math.round(red)):Math.floor(red)+(Math.random()<red%1?1:0));if(n>0)f.injury-=n;
   if(k==="physio")f.morale=clamp(f.morale+3,0,100);if(k==="massage")f.fatigue=clamp(f.fatigue-10,0,100);
   m.res=k==="physio"?`Take ${f.name} to a physio clinic (${fmt(cost)}) · weeks left: ${f.injury} weeks`:k==="massage"?`Thai massage for ${f.name}${cost?` (${fmt(cost)})`:""} · weeks left: ${f.injury} weeks`:`${f.name} rests at the camp · ${f.injury} weeks`;
