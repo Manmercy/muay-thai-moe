@@ -41607,5 +41607,22 @@
  "การ์ดแน่น": "Tight Guard",
  "เตะกลางลำตัว": "Body Kick",
  "หมัดตรงหนักแน่น": "Heavy Cross",
- "หมัดแย็บรัว": "Rapid Jab"
+ "หมัดแย็บรัว": "Rapid Jab",
+ "</b><small>วันติด</small></span></div>\n   <div class=\"wh-chart\" style=\"--n:": "</b><small>day streak</small></span></div>\n   <div class=\"wh-chart\" style=\"--n:",
+ " วัน\">🔥<b>": " days\">🔥<b>",
+ "</em></div>\n    <span class=\"wh-streak\" title=\"เข้ามาเล่นติดกัน ": "</em></div>\n    <span class=\"wh-streak\" title=\"Played ",
+ "% ใน ": "% in ",
+ " · โตขึ้น ": " · up ",
+ "ไม่มีใครฝึกเพิ่มสัปดาห์นี้": "No one trained harder this week",
+ "นักมวยของคุณเก่งขึ้นรวม +": "Your fighters grew +",
+ "<div class=\"whero\"><div class=\"wh-top\"><div class=\"wh-t\"><small>พลังค่ายของคุณ</small><b>": "<div class=\"whero\"><div class=\"wh-top\"><div class=\"wh-t\"><small>YOUR CAMP POWER</small><b>",
+ "สัปดาห์นี้พักฟื้น เตรียมพุ่งต่อ": "A recovery week — ready to climb again",
+ "นักมวยของคุณพัฒนาขึ้นอีกก้าว": "Your fighters took another step up",
+ "ค่ายของคุณแข็งแกร่งขึ้น!": "Your camp got stronger!",
+ " ไฟต์! ค่ายของคุณกำลังมาแรง": "! Your camp is on fire",
+ "<p class=\"meta\">ยังไม่มีไฟต์ บาดเจ็บ หรือใครไม่อยู่ค่ายในฤดูกาลนี้</p>": "<p class=\"meta\">No bouts, injuries or time away this season yet</p>",
+ "แสดงทุกคน (อีก ": "Show everyone (",
+ "แสดงเฉพาะคนที่มีนัด/เจ็บ": "Only fighters with something on",
+ "<section class=\"px card fover\"><div class=\"card-h\"><h3>ปฏิทินฤดูกาล</h3><span class=\"meta\">แตะเลขเดือนเพื่อดูรายสัปดาห์</span></div>": "<section class=\"px card fover\"><div class=\"card-h\"><h3>Season calendar</h3><span class=\"meta\">Tap a month for its weeks</span></div>",
+ "<p class=\"glegend\"><span><i class=\"gd w\"></i>ชนะ</span><span><i class=\"gd l\"></i>แพ้</span><span><i class=\"gd nx\"></i>นัดชก</span><span><i class=\"gb inj\"></i>บาดเจ็บ</span><span><i class=\"gb tr\"></i>ไปฝึก</span><span><i class=\"gb aw\"></i>ไม่อยู่ค่าย</span><span><i class=\"gnow\"></i>สัปดาห์นี้</span></p>": "<p class=\"glegend\"><span><i class=\"gd w\"></i>Won</span><span><i class=\"gd l\"></i>Lost</span><span><i class=\"gd nx\"></i>Booked</span><span><i class=\"gb inj\"></i>Injured</span><span><i class=\"gb tr\"></i>Training away</span><span><i class=\"gb aw\"></i>Away</span><span><i class=\"gnow\"></i>This week</span></p>"
 }

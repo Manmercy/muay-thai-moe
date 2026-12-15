@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.477";
+const VERSION="1.91.478";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1151,7 +1151,7 @@ function rankHTML(){const st=stageOf(G.week),cut=st==="local"?4:st==="district"?
    ${st==="final"||st==="off"?`<p class="meta">รองชิง (สด.44): ${(()=>{const t=(G.semis||{})[d]||[];return t.length===4?`<b>${esc(G.F[t[0]].name)}</b> vs <b>${esc(G.F[t[3]].name)}</b> · <b>${esc(G.F[t[1]].name)}</b> vs <b>${esc(G.F[t[2]].name)}</b>`:"—";})()}<br>ชิงแชมป์ (สด.49): ${G.finalists[d].map(id=>`<b>${esc(G.F[id].name)}</b>`).join(" vs ")||"รอผลรองชิง"}</p>`:""}
    <div class="tbl-wrap"><table><thead><tr><th>#</th><th></th><th>นักมวย</th><th>แต้ม</th><th>ช-พ-ส</th><th>ฟอร์ม</th></tr></thead><tbody>
    ${rows.map((r,i)=>`<tr class="${r.f.camp==="player"?"me":r.f.camp==="rival"?"rival":""} ${cut&&i<cut?"zone":""} ${cut&&i===cut-1?"cut":""}"><td class="num">${i+1}</td><td>${moveIcon(mv[r.id])}</td><td>${tierChip(r.f)} ${esc(r.f.name)}</td><td class="num"><b>${r.pts}</b></td><td class="num">${r.w}-${r.l}-${r.d}</td><td>${formHTML(r.f)}</td></tr>`).join("")}
-   </tbody></table></div></section>${calendarHTML()}`;}
+   </tbody></table></div></section>${seasonChartHTML()}`;}
 
 /* v1.91.227 (Man): Fah and Ploy only move over through the relationship route — show how close she is in four steps, with a hint that never gives the numbers */
 function joinMeter(f){if(!f||f.camp!=="rival"||!["fah","ploy"].includes(f.id)||typeof fahRival!=="function")return null;const S=G.season||1,b=f.bond||0;
@@ -1615,7 +1615,7 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp&&!G.casual?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>MVP ซ้อมประจำสัปดาห์</small><b>${esc(G.F[mvp.x.id].name)}</b><em>ค่าพลังรวม +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>สรุปสัปดาห์ที่ ${r.week}</h2>${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
+  return `<h2>สรุปสัปดาห์ที่ ${r.week}</h2>${weekHeroHTML(r)}${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>ความสนิทกับ <b>${esc(G.F[x.id].name)}</b> ขึ้นเป็น <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"เลื่อนขึ้นเป็น":"ตกลงเป็น"} <b>${tierIc(b)} ${b.n}</b><small class="meta">จาก ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
    ${ann.length&&cut?`<div class="announce"><div class="ann-h">ประกาศอันดับ · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">รุ่น ${a.d}</span><span class="rk">อันดับ ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">อีก ${Math.max(1,20-r.week)} สด. ตัดรอบ</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"อยู่ในโซนเข้ารอบ":"นอกโซน"}</span>`):""}</div>`).join("")}</div>`:""}
@@ -3344,7 +3344,7 @@ if(typeof document!=="undefined"){document.addEventListener("input",e=>{if(e.tar
   const r=ow.apply(this,arguments);
   try{const R=G.lastReport||{},net=Math.round(G.cash-cash0+(R.inc||0)-(R.up||0)-(R.wg||0)-(R.debtPay||0));G.tl=G.tl||{};
     G.tl[abs]={w:wk,s:S,act,inc:Math.round(R.inc||0),out:Math.round((R.up||0)+(R.wg||0)+(R.debtPay||0)),inj:roster(G).filter(f=>f.injury>0).map(f=>f.id),away:roster(G).filter(f=>typeof isAway==="function"&&isAway(G,f.id)).map(f=>[f.id,f.awayWhy==="train"?"t":"o"]),
-      log:(R.log||[]).filter(l=>typeof l==="string"&&!/^\s*$/.test(l)).slice(0,5)};
+      log:(R.log||[]).filter(l=>typeof l==="string"&&!/^\s*$/.test(l)).slice(0,5),pw:+campPower(G).toFixed(1)};
     const keys=Object.keys(G.tl).map(Number).sort((a,b)=>a-b);while(keys.length>110)delete G.tl[keys.shift()];}catch(e){}
   return r;};}
 function tlMonthStart(w){return Math.floor((w-1)/4)*4+1;}
@@ -3367,7 +3367,9 @@ function tlWeeksHTML(st){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now;
   return weeks;}
 /* v1.91.477 (Man, journey review): no separate timeline tab — the year chart sits on top of the fights page with this year's goal; tapping a month opens its four weeks in a window */
 function fightOverviewHTML(){if(typeof casualOn==="function"&&casualOn(G))return "";const st=tlMonthStart(G.week);
-  return `<section class="px card fover">${storyRoadHTML()}${ganttHTML(-99)}</section>`;}
+  return storyRoadHTML();}
+/* v1.91.478 (Man: "the chart is busy — with ten-plus fighters it will be hard; put it on the rankings page"): the season chart lives under the standings, only fighters with something on (a bout, an injury, time away) get a row, six at most until "show everyone" */
+function seasonChartHTML(){if(typeof casualOn==="function"&&casualOn(G))return "";return `<section class="px card fover"><div class="card-h"><h3>ปฏิทินฤดูกาล</h3><span class="meta">แตะเลขเดือนเพื่อดูรายสัปดาห์</span></div>${ganttHTML(-99,true)}</section>`;}
 function tlMonthBody(m){let st=m.st||tlMonthStart(G.week);st=Math.max(1,Math.min(49,st));const S=G.season||1,mo=Math.floor((st-1)/4)+1;
   return `<div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="${st-4}" ${st<=1?"disabled":""} aria-label="เดือนก่อน">◂</button><div class="tl-t"><b>เดือนที่ ${mo} · ปีที่ ${S}</b><small>สัปดาห์ ${st}–${Math.min(52,st+3)}</small></div><button class="btn sm" data-act="tlmove" data-v="${st+4}" ${st>=49?"disabled":""} aria-label="เดือนถัดไป">▸</button></div><div class="tl-weeks">${tlWeeksHTML(st)}</div>`;}
 ACT.tlmove=d=>{const v=String(d.v);const st=v.startsWith("at")?+v.slice(2):+v;UI.modal={type:"tlmonth",st};AU.sfx&&AU.sfx("ui");render();};
@@ -3375,7 +3377,9 @@ ACT.tlmove=d=>{const v=String(d.v);const st=v.startsWith("at")?+v.slice(2):+v;UI
 /* v1.91.475 (Man: "the calendar still doesn't read as a calendar" + a Gantt/project-schedule picture): the whole year at a glance —
    one row per fighter, 52 weeks across in 13 months, bars for injuries and time away, dots for bouts (won / lost / booked), today's line, the three stages on top.
    Tap a month to open its four weeks below. */
-function ganttHTML(st){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now,R=roster(G);const col=w=>`grid-column:${w+1}`,span=(a,b)=>`grid-column:${a+1}/${b+2}`;
+function ganttHTML(st,compact){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now,R0=roster(G);
+  const busy=f=>(G.cal||[]).some(c=>(c.season||1)===S&&c.a===f.id)||(G.bookings||[]).some(b=>b.a===f.id)||f.injury>0||(typeof isAway==="function"&&isAway(G,f.id))||Object.keys(G.tl||{}).some(k=>{const T=G.tl[k];return T.s===S&&((T.inj||[]).includes(f.id)||(T.away||[]).some(x=>x[0]===f.id));});
+  const R=compact?(UI.ganttAll?R0:R0.filter(busy).slice(0,6)):R0,more=compact?R0.length-R.length:0;const col=w=>`grid-column:${w+1}`,span=(a,b)=>`grid-column:${a+1}/${b+2}`;
   const runs=(flags)=>{const out=[];let a=null,k=null;for(let w=1;w<=53;w++){const v=w<=52?flags[w]:null;if(v!==k){if(k)out.push([a,w-1,k]);a=w;k=v;}}return out;};
   const rows=R.map((f,ri)=>{const fl={};
     for(let w=1;w<=52;w++){const abs=abs0+w;if(w<now){const T=G.tl&&G.tl[abs];if(T){if((T.inj||[]).includes(f.id))fl[w]="inj";else{const a=(T.away||[]).find(x=>x[0]===f.id);if(a)fl[w]=a[1]==="t"?"tr":"aw";}}}
@@ -3390,4 +3394,23 @@ function ganttHTML(st){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now,R=ros
   const cuts=[20,40,44,49].map(w=>`<i class="gcut" style="${col(w)};grid-row:3/${last}"></i>`).join("");
   const sel=st>0?`<i class="gsel" style="${span(st,Math.min(52,st+3))};grid-row:2/${last}"></i>`:"";
   return `<div class="gantt" style="--rows:${n}"><span class="gn gh" style="grid-row:1/3"><small>ปีที่ ${S}</small></span>${stages}${months}${sel}${cuts}${rows}<i class="gnow" style="${col(now)};grid-row:2/${last}" title="สัปดาห์นี้ (${now})"></i></div>
-   <p class="glegend"><span><i class="gd w"></i>ชนะ</span><span><i class="gd l"></i>แพ้</span><span><i class="gd nx"></i>นัดชก</span><span><i class="gb inj"></i>บาดเจ็บ</span><span><i class="gb tr"></i>ไปฝึก</span><span><i class="gb aw"></i>ไม่อยู่ค่าย</span><span><i class="gnow"></i>สัปดาห์นี้</span></p>`;}
+   ${compact&&(more>0||UI.ganttAll)?`<button class="linkbtn gmore" data-act="ganttall">${UI.ganttAll?"แสดงเฉพาะคนที่มีนัด/เจ็บ":`แสดงทุกคน (อีก ${more} คน)`}</button>`:""}${compact&&!R.length?'<p class="meta">ยังไม่มีไฟต์ บาดเจ็บ หรือใครไม่อยู่ค่ายในฤดูกาลนี้</p>':""}<p class="glegend"><span><i class="gd w"></i>ชนะ</span><span><i class="gd l"></i>แพ้</span><span><i class="gd nx"></i>นัดชก</span><span><i class="gb inj"></i>บาดเจ็บ</span><span><i class="gb tr"></i>ไปฝึก</span><span><i class="gb aw"></i>ไม่อยู่ค่าย</span><span><i class="gnow"></i>สัปดาห์นี้</span></p>`;}
+
+ACT.ganttall=()=>{UI.ganttAll=!UI.ganttAll;render();};
+
+/* v1.91.478 (Man: "something like Duolingo when a new week starts — a graph shooting up, words like 'your camp', 'your fighters', progress"): the weekly report opens with the camp's power climbing over the last weeks, how much your fighters grew, this week's wins and a daily play streak */
+function campPower(G){return roster(G).reduce((n,f)=>n+ovr(f.a),0);}
+function playStreak(){try{const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),y=new Date(d-864e5),yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+  const S=JSON.parse(localStorage.getItem("mtm-streak")||"{}");if(S.last!==k){S.n=S.last===yk?(S.n||0)+1:1;S.last=k;localStorage.setItem("mtm-streak",JSON.stringify(S));}return S.n||1;}catch(e){return 1;}}
+function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
+  const pts=Object.keys(G.tl||{}).map(Number).sort((a,b)=>a-b).map(k=>G.tl[k]).filter(t=>t.s===S&&t.pw!=null).slice(-8);
+  const gain=(r.gains||[]).reduce((n,x)=>n+Object.values(x.gains||{}).reduce((a,b)=>a+b,0),0);
+  if(pts.length<2){const now=pts.length?pts[pts.length-1].pw:campPower(G);pts.splice(0,pts.length,{w:r.week-1,pw:+(now-gain).toFixed(1)},{w:r.week,pw:now});}
+  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(.5,hi-lo);
+  const wins=(G.cal||[]).filter(c=>(c.season||1)===S&&c.wk===r.week&&c.res==="W").length;
+  const first=pts[0].pw,last=pts[pts.length-1].pw,pct=first>0?Math.round((last-first)/first*100):0;
+  const head=wins?`ชนะ ${wins} ไฟต์! ค่ายของคุณกำลังมาแรง`:gain>=1?"ค่ายของคุณแข็งแกร่งขึ้น!":gain>0?"นักมวยของคุณพัฒนาขึ้นอีกก้าว":"สัปดาห์นี้พักฟื้น เตรียมพุ่งต่อ";
+  const st=playStreak();
+  return `<div class="whero"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +${gain.toFixed(1)}`:"ไม่มีใครฝึกเพิ่มสัปดาห์นี้"}${pct>0&&pts.length>2?` · โตขึ้น ${pct}% ใน ${pts.length-1} สัปดาห์`:""}</em></div>
+    <span class="wh-streak" title="เข้ามาเล่นติดกัน ${st} วัน">🔥<b>${st}</b><small>วันติด</small></span></div>
+   <div class="wh-chart" style="--n:${pts.length}">${pts.map((p,i)=>`<div class="wh-bar${i===pts.length-1?" now":""}" style="--h:${Math.round(18+82*(p.pw-lo)/rng)}%;--d:${i*.06}s"><i></i><small>${i===pts.length-1?"สัปดาห์นี้":"สด."+p.w}</small></div>`).join("")}</div></div>`;}
