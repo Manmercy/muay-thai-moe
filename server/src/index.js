@@ -6,6 +6,7 @@ const KEYS = { fight: 20, week: 20, camp: 2 }; // most a single report may add
 const HOF_KINDS = ["local", "district", "province", "belt", "dm", "rgbelt"];
 // v1.91.375 leaderboard: four simple all-time boards, filled automatically (players can switch it off in the game)
 const LB_KEYS = ["fights", "wins", "weeks", "lv", "honors"]; // v1.91.376: the game shows only "fights" for now
+const INV_CODE = /^[A-HJ-NP-Z2-9]{6}$/; // no I, O, 0, 1: easy to read out to a friend
 const BAD = /(ควย|เหี้ย|สัส|เย็ด|หี|แตด|fuck|shit|bitch|dick|porn|nazi)/i;
 const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v || 0)));
 const nameOk = s => String(s || "").replace(/[<>&"'`\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
@@ -122,6 +123,27 @@ export default {
         const star = BAD.test(String(b.star || "")) ? "?" : (nameOk(b.star) || "?");
         await env.DB.prepare("INSERT INTO lb (camp, name, fights, wins, weeks, lv, star, honors, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (camp) DO UPDATE SET name = excluded.name, fights = excluded.fights, wins = excluded.wins, weeks = excluded.weeks, lv = excluded.lv, star = excluded.star, honors = excluded.honors")
           .bind(camp, name, fights, wins, weeks, lv, star, honors, Date.now()).run();
+        return json(req, { ok: true });
+      }
+      // v1.91.468 invite a friend: codes are 6 letters/digits; a new camp can be counted once, for one code, and only "ok" after 4 weeks of play
+      if (p === "/inv" && req.method === "GET") {
+        const code = String(url.searchParams.get("code") || "").toUpperCase();
+        if (!INV_CODE.test(code)) return json(req, { ok: false, error: "bad code" }, 400);
+        const r = await env.DB.prepare("SELECT COUNT(*) AS p, COALESCE(SUM(ok), 0) AS n FROM inv WHERE code = ?").bind(code).first();
+        return json(req, { ok: true, p: r.p | 0, n: r.n | 0 }, 200, { "Cache-Control": "no-store" });
+      }
+      if (p === "/inv" && req.method === "POST") {
+        const b = await body(req, 300), id = await who(req);
+        const code = String(b.code || "").toUpperCase(), camp = String(b.camp || "");
+        if (!INV_CODE.test(code) || !/^[a-z0-9]{12,40}$/.test(camp)) return json(req, { ok: false, error: "bad" }, 400);
+        if (b.own && String(b.own).toUpperCase() === code) return json(req, { ok: false, error: "own code" }, 400);
+        if (b.done) { // the friend's camp reached week 4
+          if (!(await allow(env, "invok:" + id, 3600, 20))) return json(req, { ok: false, error: "slow down" }, 429);
+          await env.DB.prepare("UPDATE inv SET ok = 1 WHERE camp = ? AND code = ?").bind(camp, code).run();
+          return json(req, { ok: true });
+        }
+        if (!(await allow(env, "inv:" + id, 3600, 6))) return json(req, { ok: false, error: "slow down" }, 429);
+        await env.DB.prepare("INSERT OR IGNORE INTO inv (camp, code, ok, t) VALUES (?, ?, 0, ?)").bind(camp, code, Date.now()).run();
         return json(req, { ok: true });
       }
       if (p === "/fb" && req.method === "POST") {

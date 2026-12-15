@@ -14,3 +14,7 @@ CREATE INDEX IF NOT EXISTS lb_honors ON lb (honors DESC, t);
 CREATE INDEX IF NOT EXISTS lb_fights ON lb (fights DESC, t);
 -- v1.91.469 (Man): camp cards sent from the game to the staff-only contest room (one row per camp; the Discord message holds the picture).
 CREATE TABLE IF NOT EXISTS xshow (camp TEXT PRIMARY KEY, name TEXT NOT NULL, n INTEGER NOT NULL, t INTEGER NOT NULL);
+-- v1.91.470 (Man, 15 Dec): invite a friend. One row per new camp that came in through a friend's link (camp = the new save's own id).
+-- ok = 1 once that camp has trained 4 weeks. Only the short invite code and the new camp's random id are stored.
+CREATE TABLE IF NOT EXISTS inv (camp TEXT PRIMARY KEY, code TEXT NOT NULL, ok INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS inv_code ON inv (code, ok);
