@@ -109,7 +109,8 @@ const EP_WAYS={
   {t:"Have Baibua talk to Hia Long before it starts",need:"baibua",fx:{bmor:.12},then:[epC("north","angry","Hia Long, your boss has never once come to watch you fight, has he?"),epNpc("Hia Long","…Shut up.","hialong_angry")]}],
  i1:[{t:"Challenge the scout in front of all the parents",fx:{rep:1,amor:.04}},
   {t:"Have Kru Somporn read clause 14.3 to the parents first",fx:{bmor:.1,allySk:1},then:[epNpc("Teacher Somporn","If your child quits before eighteen, you repay every baht Naka gave, plus a fine three times over… who's read this clause?"),epN("The parents fall silent. The scout starts packing his files.")]},
-  {t:"Have Tabtim teach the kids to kick for ten minutes before the fight",need:"tabtim",fx:{amor:.1},then:[epC("isan","happy","Knees up high, then kick! Great! Tabtim trained like this when she was your size!"),epN("Half the kids move over to stand by the Sirichai corner.")]}],
+  {t:"Have Tabtim teach the kids to kick for ten minutes before the fight",need:"tabtim",fx:{amor:.1},then:[epC("isan","happy","Knees up high, then kick! Great! Tabtim trained like this when she was your size!"),epN("Half the kids move over to stand by the Sirichai corner.")]},
+  {t:"Have Mali talk to the mothers at the back",need:"mali",fx:{bmor:.08,amor:.05},then:[{n:"mali",l:"casual",f:"sad",t:"My mum raised us kids on her own… if someone had held out a wad of cash back then, she might have signed."},{n:"mali",l:"casual",f:"happy",t:"But my siblings want to fight because they want to, not because they owe anyone… read the contract first, okay?"},epN("Three mothers fold the forms back into their bags.")]}],
  i2:[{t:"Step in and fight in the kid's place right away",fx:{amor:.06}},
   {t:"Let Dr Praew collect all the evidence first, then fight",fx:{allySk:1,bmor:.05},then:[epNpc("Dr. Praew","Weigh-in, urine test, photos of the cutting schedule… done. Go.")]},
   {t:"Have Rin talk weight-cut charts with Dr Praew",need:"rin",fx:{intel:1,bmor:.05},then:[{n:"rin",l:"casual",f:"sad",t:"My old camp sent injured fighters into the ring too… I quit that night. Didn't say goodbye to anyone."},{n:"rin",l:"casual",f:"angry",t:"Clause 14.3 in this kid's contract… is the clause Mr Krerk once wanted me to write. The hired fighter cut weight on the same chart. He'll be empty by round three."}]}],
@@ -151,7 +152,8 @@ const EP_WAYS={
   {t:"Have Alicia go live as she walks down",need:"alicia",fx:{amor:.1,rep:1},then:[epC("central","happy","Everyone, tonight I'll show you the person who's followed me all year."),epN("The live viewer count keeps climbing. One by one, the light sticks in the lot go down.")]}],
  c5:[{t:"Chase off the people photographing the kids",fx:{amor:.04}},
   {t:"Have Minnie take the kids to the changing room first",fx:{amor:.08},then:[epNpc("Minnie","Into the changing room, everyone. Leave the balls, I'll get them.")]},
-  {t:"Have Alicia sit hugging her knees beside Minnie first",need:"alicia",fx:{amor:.1,allySk:1},then:[epC("central","sad","Minnie… you did nothing wrong."),epNpc("Minnie","…I know. Just let me sit like this a bit longer.")]}]};
+  {t:"Have Alicia sit hugging her knees beside Minnie first",need:"alicia",fx:{amor:.1,allySk:1},then:[epC("central","sad","Minnie… you did nothing wrong."),epNpc("Minnie","…I know. Just let me sit like this a bit longer.")]},
+  {t:"Have Ploy take the kids running on the far track",need:"ploy",fx:{amor:.08,allySk:1},then:[{n:"ploy",l:"casual",t:"My dad used to paint these lanes for kids like you… slow start, run it again."},{n:"ploy",l:"casual",f:"angry",t:"Don't look at those cameras. Look at the finish line."},epN("The kids run to the far side of the field; the cameramen are left with empty stands.")]}]};
 
 /* ---------- the big clash: which piece of evidence goes in front of the boss before the main event ---------- */
 const EP_EVID={
