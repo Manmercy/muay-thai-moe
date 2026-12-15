@@ -1444,7 +1444,11 @@ const RG_JEALP={
    ploy:["You went out with {c}? Good for you. …Why are you even asking me?","I wasn't waiting up. My light was on because I was reading… the same book, the same page, all night."],
    fah:["Oh, so you went out with {c}! I'm not sulking! I'm just… hungry!","Not that I care! …But you carried {c}'s stuff for her, didn't you? I saw!"]}};
 /* kind: "near" when she is standing next to the champion, "date" after a night out with her */
-function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
+/* v1.91.486 (Man): a sworn friend (friendship route) doesn't sulk — she teases like a friend, no morale cost */
+const RG_FRTEASE={kati:"You went out with {c}, Manager! Take me next time, I want to get to know {c} too",mali:"You went with {c}, right~ Tell Mali everything — which place was tasty? I'm taking notes~",
+ rin:"You were with {c}? Good — rival data from the closest source. Tell me about it later.",ploy:"Went out with {c}? Good. She needs a friend in the business too.",
+ fah:"You went walking with {c}?! Bring me next time! I'll race her."};
+function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if(typeof isFriendz==="function"&&isFriendz(G,g.id))return [{n:g.id,f:"happy",l:"casual",t:(RG_FRTEASE[g.id]||"Went out with {c}? Was it fun?").replace(/\{c\}/g,champ)}];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
   return [{n:g.id,f:"pout",l:"casual",t:P[k].replace(/\{c\}/g,champ)},{fx:G2=>{const R2=G2.region;R2.jealN=(R2.jealN||0)+1;if(mood){const f=G2.F[g.id];if(f)f.morale=Math.max(0,(f.morale||0)-mood);}}}];}
 const RG_PROV={};
 const RG_DATE={};
@@ -6632,6 +6636,7 @@ const EP_WAYS={
   {t:"Have Tabtim kick the pads so the coach can see her dad's kick",need:"tabtim",fx:{amor:.12},then:[epN("The old coach watches Tabtim kick three times and laughs through tears: \"Kicks just like your dad — left leg floats a little too.\"")]}],
  s1:[{t:"Wait in the shop until they come to collect",fx:{amor:.04}},
   {t:"Have Je Huai pay in a whole bag of one-baht coins to stall them",fx:{bmor:.08,allySk:1},then:[epNpc("Je Huay","Count it all, you. I counted three nights."),epN("The collector counts coins till he's sweating; the whole shop is laughing.")]},
+  {t:"Have Fah stand blocking the shop door",need:"fah",fx:{bmor:.1,amor:.05},then:[{n:"fah",l:"casual",f:"angry",t:"When I was ten I stood blocking the school gate just like this… \"I'll bring the money tomorrow.\""},{n:"fah",l:"casual",t:"Today there's no tomorrow. You don't pay a single baht, Jae."},epNpc("Je Huay","Girl… you stand like a tiger."),epN("The collector stops at the shop front, stares at the tiger on Fah's arm for a long time, then turns to call his fighter instead.")]},
   {t:"Have Chaba rattle off southern dialect at them",need:"chaba",fx:{bmor:.1},then:[epC("south","angry","…You can't collect from this shop. Get lost."),epN("The two foreigners don't understand a word, but they get every word.")]}],
  s2:[{t:"The whole camp stands guard in front of Mali's mother's house",fx:{amor:.05}},
   {t:"Follow the pickup and cut it off at the pier",fx:{skip:1},then:[epN("The camp catches the pickup at the pier; the second driver's still in it. Back home, Mali's mother sits watch alone.")],wx:[epNpc("Mali's mom","…I sat under the house hugging the curry pot all night, dear.")]},

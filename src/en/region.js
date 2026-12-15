@@ -1167,7 +1167,11 @@ const RG_JEALP={
    ploy:["You went out with {c}? Good for you. …Why are you even asking me?","I wasn't waiting up. My light was on because I was reading… the same book, the same page, all night."],
    fah:["Oh, so you went out with {c}! I'm not sulking! I'm just… hungry!","Not that I care! …But you carried {c}'s stuff for her, didn't you? I saw!"]}};
 /* kind: "near" when she is standing next to the champion, "date" after a night out with her */
-function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
+/* v1.91.486 (Man): a sworn friend (friendship route) doesn't sulk — she teases like a friend, no morale cost */
+const RG_FRTEASE={kati:"You went out with {c}, Manager! Take me next time, I want to get to know {c} too",mali:"You went with {c}, right~ Tell Mali everything — which place was tasty? I'm taking notes~",
+ rin:"You were with {c}? Good — rival data from the closest source. Tell me about it later.",ploy:"Went out with {c}? Good. She needs a friend in the business too.",
+ fah:"You went walking with {c}?! Bring me next time! I'll race her."};
+function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if(typeof isFriendz==="function"&&isFriendz(G,g.id))return [{n:g.id,f:"happy",l:"casual",t:(RG_FRTEASE[g.id]||"Went out with {c}? Was it fun?").replace(/\{c\}/g,champ)}];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
   return [{n:g.id,f:"pout",l:"casual",t:P[k].replace(/\{c\}/g,champ)},{fx:G2=>{const R2=G2.region;R2.jealN=(R2.jealN||0)+1;if(mood){const f=G2.F[g.id];if(f)f.morale=Math.max(0,(f.morale||0)-mood);}}}];}
 const RG_PROV={};
 const RG_DATE={};
