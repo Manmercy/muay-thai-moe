@@ -403,9 +403,10 @@ const XMAS_GANG_FROM="2026-12-25";
 /* v1.91.319 (Man): the round-up opens after three days of handing out gifts (the 25th was too late — everyone is busy that day); the 25th still opens it for everyone */
 const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
 /* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก") on at least the second day of handing out gifts — keeps a reason to come back tomorrow; the 25th opens it for everyone */
-const XG_DAYS=2,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
+/* v1.91.474 (Man, 15 Dec): PostHog showed 13 of 17 players hand out gifts on one day only, so the round-up never opened for them — reaching the top step is enough now */
+const XG_DAYS=1,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
 const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM);
-const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}” · play on {n} days".replace("{t}",XMAS_TIERS[2].n).replace("{n}",XG_DAYS);
+const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}”".replace("{t}",XMAS_TIERS[2].n);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
 const xtumReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&L.tday!==todayStr();};
