@@ -9624,7 +9624,7 @@ function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<4||G.week>7||(G.flags&
 function homeHTML(){const R=roster(G);
   let guide="";
   if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)){
-    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng · what to do this week</b>${tutorialHTML()}</div><button class="xbtn" data-act="hideguide" aria-label="Hide this week's tips">✕</button></section>`;}
+    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng</b><p>Finish the three jobs in the "This week" card, then end the week. When you have time, take a fighter out from the Characters tab.</p></div><button class="xbtn" data-act="hideguide" aria-label="Hide this week's tips">✕</button></section>`;}
   else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips();const i=UI.tipIdx%T.length;const t=T[i];
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng</b><p>${esc(t.t)}</p>
       <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}${T.length>1?`<button class="btn sm" data-act="tipnext">Next ${i+1}/${T.length} ▸</button>`:""}</div></div>
@@ -9637,12 +9637,23 @@ function homeHTML(){const R=roster(G);
   const lv=campLevel(G);
   return `${rinNoteHTML()}${sgoalHTML()}${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" and ")} wants to join</b><small>Tap to see the contract</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="Sirichai camp overview · tap for the camp menu"></canvas><button class="campcam" data-act="showcase" aria-label="Camp card">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 Camp card</button><button class="btn sm" data-act="merchopen">📦 Stockroom</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 Trophy room</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 Decorate camp</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="Travel to fight for the Four Regions title"><span class="triptag">Travel</span></button>`:""}
-    ${goalHidden()?`<button class="goal ov mini" data-act="goaltog" aria-label="Show goal">Goal ▾</button>`:`<button class="goal ov" data-act="goaltog" aria-label="Hide goal">${(()=>{const rg=rgGoal();return rg?`${rg}<span class="gx">▴ Hide</span><small class="gsub">${goalText()}</small>`:`${goalText()}<span class="gx">▴ Hide</span>`;})()}</button>`}</div>
-    ${G.campUsed?`<button class="campact done" data-act="campacts"><span class="ci">✓</span><span><small>This week's camp activity</small><b>${esc(CAMP_ACTIONS[G.campUsed].name)}</b></span></button>`
-      :`<button class="campact" data-act="campacts"><span class="ci"></span><span><small>This week's camp activity · not chosen</small><b>Choose a camp activity</b></span><span class="chev">▸</span></button>`}
-    ${ytChipHTML()}${petsRowHTML()}
-    <div class="camp-info"><button class="cinfo" data-act="tab" data-v="camp"><small>Camp level</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></button><button class="cinfo" data-act="studinfo"><small>Students</small><b>${students(G)}/${studentCap(G)}</b></button></div></section>
+    </div>
+    ${homeWeekHTML()}${ytChipHTML()}${petsRowHTML()}${homeLvHTML(lv)}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
+/* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
+function homeGoalText(){if(typeof rgGoal==="function"){const rg=rgGoal();if(rg)return rg;}const st=stageOf(G.week);const rows=standings(G,"A");const i=rows.findIndex(r=>r.f.camp==="player");const me=i<0?null:rows[i].f;
+  const now=me?` · now ${esc(me.name)} is ranked #${i+1}`:"";
+  if(st==="local")return `Reach the subdistrict top 4 by week 20${now}`;
+  if(st==="district"){const inQ=[...G.qual.A,...G.qual.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inQ?`Reach the district top 4 by week 40 to go to the provincial final ${now}`:"Out of the district round this year · build the camp for next year";}
+  return goalText().replace(/^🎯 /,"");}
+function homeWeekHTML(){const R=roster(G).filter(f=>!f.injury);const trainOk=!R.some(f=>!trLocked(f));const fightOk=!G.offers.length||G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player");const campOk=!!G.campUsed;
+  const items=[["Train","Set training",trainOk,'data-act="tab" data-v="train"'],["Fights","book a fight",fightOk,'data-act="tab" data-v="fights"'],["Camp",campOk&&CAMP_ACTIONS[G.campUsed]?esc(CAMP_ACTIONS[G.campUsed].name):"pick camp activity",campOk,'data-act="campacts"']];
+  const nx=items.findIndex(t=>!t[2]);
+  return `<section class="hweek"><button class="hgoal" data-act="goalrank"><small>Goal</small><b>${homeGoalText()}</b><span class="chev">▸</span></button>
+   <div class="hsteps">${items.map(([k,t,ok,act],n)=>`<button class="hstep hs-${["train","fight","camp"][n]}${ok?" ok":""}${n===nx?" next":""}" ${act}><i>${ok?"✓":n+1}</i><span><small>${k}</small><b>${t}</b></span></button>`).join("")}</div>
+   ${nx<0?`<p class="hdone">All done. Press "End week" at the top.</p>`:""}</section>`;}
+function homeLvHTML(lv){const t=facTotal(G),nxt=lv>=3?null:lv===1?5:13,prev=lv===1?0:lv===2?5:13;const pct=nxt?Math.round((t-prev)/(nxt-prev)*100):100;
+  return `<button class="hlv" data-act="camplv"><span class="hlv-t"><small>Camp level</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></span><span class="hlv-bar"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span><small class="hlv-n">${nxt?`Upgrade ${nxt-t} more to Lv.${lv+1}`:"Camp fully upgraded"} · ${students(G)}/${studentCap(G)}</small><span class="chev">▸</span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
 function fightTimelineHTML(){const W=[0,1,2,3,4,5].map(i=>G.week+i);const B=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.b]);const nx=W.find(w=>B.some(b=>b.week===w));
   return `<section class="px ftl" aria-label="Fight schedule, 6 weeks"><div class="ftl-h"><b>Fight schedule</b><span class="meta">next 6 weeks</span></div><div class="ftl-row">${W.map((w,i)=>{const bs=B.filter(b=>b.week===w);
@@ -11862,6 +11873,7 @@ function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")ret
     playScene(sc,()=>{UI.fight=keep;if(!quick)irisIn(()=>fightStart(quick),true);else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();irisIn(()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
+  goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
@@ -21965,7 +21977,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"All set. Press <b>End week</b> and let's fight at the temple fair!"};}
   if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){gtMark("w2");return null;}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new this week. Tap the <b>Camp</b> tab."};
-    return {k:"w2_act",mode:"tap",sel:[".campact"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
+    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
   if(G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
@@ -22031,7 +22043,7 @@ if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint(
    Only for camps that meet her from now on (G.ghTut, set when the wake scene ends) · "ข้ามการสอน" turns this lesson off on its own. */
 function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh||!G.gh.on||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const S=G.gh,M=UI.modal,home='.tabs [data-act="tab"][data-v="home"]';
-  const open=(k,t1,t2)=>{if(M)return null;if(UI.tab!=="home")return {k:k+"_home",mode:"tap",sel:[home],t:t1};return {k:k+"_act",mode:"tap",sel:[".campact"],t:t2};};
+  const open=(k,t1,t2)=>{if(M)return null;if(UI.tab!=="home")return {k:k+"_home",mode:"tap",sel:[home],t:t1};return {k:k+"_act",mode:"tap",sel:[".hs-camp"],t:t2};};
   if(!gtDone("gh_t9")){
     if(M&&M.type==="campacts"){
       if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"Tap <b>Confirm</b>. Tomorrow morning the whole camp gives alms together"}:null;
@@ -22040,9 +22052,9 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
       return null;}
     if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","Nang Tani is haunting your dreams. Time to make merit! Tap the <b>Camp</b> tab","All merit-making is in <b>camp activities</b>. Tap to open");
     if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"Almost done. Tap the <b>Camp</b> tab"};
-    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".campact"],t:(gtDone("gh_did")?"Nice! Camp merit +6<br>":"This week's camp activity is used. You can give alms next week<br>")+" There are more ways to make merit in camp activities: <b>Wai kru</b> +10 · <b>feed the monks at camp</b> +16 · <b>pha pa offering</b> +12<br>Seasonal ones, <b>Kathin</b> (after Lent) +30 and <b>novice ordination</b> (April) +24, appear by themselves when it's time"};
-    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".campact"],t:"The long-term goal is <b>Nang Tani's shrine 🏮</b><br>This year: keep camp merit high so she haunts less and fighters rarely fall ill<br>Next year: after Lent, if camp merit reaches <b>50</b>, Luang Pho comes about the shrine, and the game walks you through it step by step"};
-    return {k:"gh_t9",mode:"info",sel:[".campact"],t:"If she haunts a dream, a fighter has to box the ghost. <b>Losing means a week with a fever</b> · a <b>mor phi</b> can chase her off, but it may not work<br>Read this again from <b>What is camp merit?</b> in camp activities, or in the <b>Game guide</b>"};}
+    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".hs-camp"],t:(gtDone("gh_did")?"Nice! Camp merit +6<br>":"This week's camp activity is used. You can give alms next week<br>")+" There are more ways to make merit in camp activities: <b>Wai kru</b> +10 · <b>feed the monks at camp</b> +16 · <b>pha pa offering</b> +12<br>Seasonal ones, <b>Kathin</b> (after Lent) +30 and <b>novice ordination</b> (April) +24, appear by themselves when it's time"};
+    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".hs-camp"],t:"The long-term goal is <b>Nang Tani's shrine 🏮</b><br>This year: keep camp merit high so she haunts less and fighters rarely fall ill<br>Next year: after Lent, if camp merit reaches <b>50</b>, Luang Pho comes about the shrine, and the game walks you through it step by step"};
+    return {k:"gh_t9",mode:"info",sel:[".hs-camp"],t:"If she haunts a dream, a fighter has to box the ghost. <b>Losing means a week with a fever</b> · a <b>mor phi</b> can chase her off, but it may not work<br>Read this again from <b>What is camp merit?</b> in camp activities, or in the <b>Game guide</b>"};}
   /* the shrine quest, step by step: teak from Phrae (sq 2) → Tani's test in a dream (sq 3) → build it (sq 4) */
   if(!S.shrine&&(S.sq===2||S.sq===4)){const k=S.sq===2?"gh_w":"gh_s",act=S.sq===2?"gh_wood":"gh_shrine";if(gtDone(k))return null;
     if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"Shrine quest step 2: <b>order teak from Phrae</b> ฿15,000<br>The week after, Nang Tani tests you in a dream. Get <b>2 or more</b> right to pass":"You passed her test! <b>Build Nang Tani's shrine</b> ฿60,000 (once)<br>No more haunting · fighters shake off fatigue faster every week · she whispers lucky numbers when Kru Daeng buys lottery tickets<br>"+(G.cash>=60000?"You have enough. Tap to build the shrine":"Save up, then come back and tap here")};}

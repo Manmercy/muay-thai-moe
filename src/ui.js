@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.469";
+const VERSION="1.91.470";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -729,7 +729,7 @@ function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<4||G.week>7||(G.flags&
 function homeHTML(){const R=roster(G);
   let guide="";
   if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)){
-    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>ครูแดง · สิ่งที่ควรทำในหนึ่งสัปดาห์</b>${tutorialHTML()}</div><button class="xbtn" data-act="hideguide" aria-label="ปิดคำแนะนำสัปดาห์นี้">✕</button></section>`;}
+    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>ครูแดง</b><p>ทำสามอย่างในการ์ด "สัปดาห์นี้" ให้ครบ แล้วกดจบสัปดาห์ ว่าง ๆ ลองชวนนักมวยออกไปเที่ยวในแท็บตัวละครด้วยนะ</p></div><button class="xbtn" data-act="hideguide" aria-label="ปิดคำแนะนำสัปดาห์นี้">✕</button></section>`;}
   else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips();const i=UI.tipIdx%T.length;const t=T[i];
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>ครูแดง</b><p>${esc(t.t)}</p>
       <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}${T.length>1?`<button class="btn sm" data-act="tipnext">ถัดไป ${i+1}/${T.length} ▸</button>`:""}</div></div>
@@ -742,12 +742,23 @@ function homeHTML(){const R=roster(G);
   const lv=campLevel(G);
   return `${rinNoteHTML()}${sgoalHTML()}${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" และ ")} อยากเข้าค่าย</b><small>แตะเพื่อดูสัญญา</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="ภาพรวมค่ายมวยศิริชัย · แตะเพื่อเปิดเมนูค่าย"></canvas><button class="campcam" data-act="showcase" aria-label="การ์ดอวดค่าย">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 การ์ดอวดค่าย</button><button class="btn sm" data-act="merchopen">📦 คลังสินค้า</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 ห้องถ้วยรางวัล</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ตกแต่งค่าย</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="เดินทางไปชกศึกชิงเจ้าสี่ภาค"><span class="triptag">เดินทาง</span></button>`:""}
-    ${goalHidden()?`<button class="goal ov mini" data-act="goaltog" aria-label="แสดงเป้าหมาย">เป้าหมาย ▾</button>`:`<button class="goal ov" data-act="goaltog" aria-label="ซ่อนเป้าหมาย">${(()=>{const rg=rgGoal();return rg?`${rg}<span class="gx">▴ ซ่อน</span><small class="gsub">${goalText()}</small>`:`${goalText()}<span class="gx">▴ ซ่อน</span>`;})()}</button>`}</div>
-    ${G.campUsed?`<button class="campact done" data-act="campacts"><span class="ci">✓</span><span><small>กิจกรรมค่ายสัปดาห์นี้</small><b>${esc(CAMP_ACTIONS[G.campUsed].name)}</b></span></button>`
-      :`<button class="campact" data-act="campacts"><span class="ci"></span><span><small>กิจกรรมค่ายสัปดาห์นี้ · ยังไม่ได้เลือก</small><b>เลือกกิจกรรมค่าย</b></span><span class="chev">▸</span></button>`}
-    ${ytChipHTML()}${petsRowHTML()}
-    <div class="camp-info"><button class="cinfo" data-act="tab" data-v="camp"><small>ระดับค่าย</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></button><button class="cinfo" data-act="studinfo"><small>นักเรียน</small><b>${students(G)}/${studentCap(G)} คน</b></button></div></section>
+    </div>
+    ${homeWeekHTML()}${ytChipHTML()}${petsRowHTML()}${homeLvHTML(lv)}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
+/* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
+function homeGoalText(){if(typeof rgGoal==="function"){const rg=rgGoal();if(rg)return rg;}const st=stageOf(G.week);const rows=standings(G,"A");const i=rows.findIndex(r=>r.f.camp==="player");const me=i<0?null:rows[i].f;
+  const now=me?` · ตอนนี้${esc(me.name)}อยู่อันดับ ${i+1}`:"";
+  if(st==="local")return `ติด 4 อันดับแรกของตำบล ภายในสัปดาห์ 20${now}`;
+  if(st==="district"){const inQ=[...G.qual.A,...G.qual.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inQ?`ติด 4 อันดับแรกของอำเภอ ภายในสัปดาห์ 40 เพื่อไปชิงจังหวัด${now}`:"ปีนี้ตกรอบอำเภอแล้ว · พัฒนาค่ายรอปีหน้า";}
+  return goalText().replace(/^🎯 /,"");}
+function homeWeekHTML(){const R=roster(G).filter(f=>!f.injury);const trainOk=!R.some(f=>!trLocked(f));const fightOk=!G.offers.length||G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player");const campOk=!!G.campUsed;
+  const items=[["ฝึก","ตั้งโปรแกรมฝึก",trainOk,'data-act="tab" data-v="train"'],["ไฟต์","รับไฟต์",fightOk,'data-act="tab" data-v="fights"'],["ค่าย",campOk&&CAMP_ACTIONS[G.campUsed]?esc(CAMP_ACTIONS[G.campUsed].name):"เลือกกิจกรรมค่าย",campOk,'data-act="campacts"']];
+  const nx=items.findIndex(t=>!t[2]);
+  return `<section class="hweek"><button class="hgoal" data-act="goalrank"><small>เป้าหมาย</small><b>${homeGoalText()}</b><span class="chev">▸</span></button>
+   <div class="hsteps">${items.map(([k,t,ok,act],n)=>`<button class="hstep hs-${["train","fight","camp"][n]}${ok?" ok":""}${n===nx?" next":""}" ${act}><i>${ok?"✓":n+1}</i><span><small>${k}</small><b>${t}</b></span></button>`).join("")}</div>
+   ${nx<0?`<p class="hdone">ครบแล้ว กด "จบสัปดาห์" ด้านบนได้เลย</p>`:""}</section>`;}
+function homeLvHTML(lv){const t=facTotal(G),nxt=lv>=3?null:lv===1?5:13,prev=lv===1?0:lv===2?5:13;const pct=nxt?Math.round((t-prev)/(nxt-prev)*100):100;
+  return `<button class="hlv" data-act="camplv"><span class="hlv-t"><small>ระดับค่าย</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></span><span class="hlv-bar"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span><small class="hlv-n">${nxt?`อัปเกรดอีก ${nxt-t} อย่าง ถึง Lv.${lv+1}`:"ค่ายเต็มขั้นแล้ว"} · นักเรียน ${students(G)}/${studentCap(G)}</small><span class="chev">▸</span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
 function fightTimelineHTML(){const W=[0,1,2,3,4,5].map(i=>G.week+i);const B=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.b]);const nx=W.find(w=>B.some(b=>b.week===w));
   return `<section class="px ftl" aria-label="ตารางไฟต์ 6 สัปดาห์"><div class="ftl-h"><b>ตารางไฟต์</b><span class="meta">6 สัปดาห์ข้างหน้า</span></div><div class="ftl-row">${W.map((w,i)=>{const bs=B.filter(b=>b.week===w);
@@ -2967,6 +2978,7 @@ function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")ret
     playScene(sc,()=>{UI.fight=keep;if(!quick)irisIn(()=>fightStart(quick),true);else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();irisIn(()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
+  goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},

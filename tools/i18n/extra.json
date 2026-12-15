@@ -41377,5 +41377,16 @@
  "เซฟนี้รับ ✦130 ไปแล้ว": "This save already got its ✦130",
  "การ์ดจะไปถึงทีมงานคนเดียว ไม่โพสต์ในห้องสาธารณะ ไม่มีใครเห็นชื่อค่ายของคุณ": "Only the team sees it. It isn't posted in any public room and nobody sees your camp's name",
  "ส่งการ์ดนี้ให้ครูแดง?": "Send this card to Coach Daeng?",
- "🏆 ยินดีด้วย! ครูแดงสุ่มได้ค่ายของคุณเป็นค่ายสวยประจำคริสต์มาส 2026": "🏆 Congratulations! Coach Daeng drew your camp as Best-Decorated Camp of Christmas 2026"
+ "🏆 ยินดีด้วย! ครูแดงสุ่มได้ค่ายของคุณเป็นค่ายสวยประจำคริสต์มาส 2026": "🏆 Congratulations! Coach Daeng drew your camp as Best-Decorated Camp of Christmas 2026",
+ "ค่ายเต็มขั้นแล้ว": "Camp fully upgraded",
+ " อย่าง ถึง Lv.": " more to Lv.",
+ "อัปเกรดอีก ": "Upgrade ",
+ "<button class=\"hlv\" data-act=\"camplv\"><span class=\"hlv-t\"><small>ระดับค่าย</small><b>Lv.": "<button class=\"hlv\" data-act=\"camplv\"><span class=\"hlv-t\"><small>Camp level</small><b>Lv.",
+ "<p class=\"hdone\">ครบแล้ว กด \"จบสัปดาห์\" ด้านบนได้เลย</p>": "<p class=\"hdone\">All done. Press \"End week\" at the top.</p>",
+ "<section class=\"hweek\"><button class=\"hgoal\" data-act=\"goalrank\"><small>เป้าหมาย</small><b>": "<section class=\"hweek\"><button class=\"hgoal\" data-act=\"goalrank\"><small>Goal</small><b>",
+ "ปีนี้ตกรอบอำเภอแล้ว · พัฒนาค่ายรอปีหน้า": "Out of the district round this year · build the camp for next year",
+ "ติด 4 อันดับแรกของอำเภอ ภายในสัปดาห์ 40 เพื่อไปชิงจังหวัด": "Reach the district top 4 by week 40 to go to the provincial final",
+ "ติด 4 อันดับแรกของตำบล ภายในสัปดาห์ 20": "Reach the subdistrict top 4 by week 20",
+ " · ตอนนี้": " · now ",
+ "\" alt=\"ครูแดง\"><div class=\"gtxt\"><b>ครูแดง</b><p>ทำสามอย่างในการ์ด \"สัปดาห์นี้\" ให้ครบ แล้วกดจบสัปดาห์ ว่าง ๆ ลองชวนนักมวยออกไปเที่ยวในแท็บตัวละครด้วยนะ</p></div><button class=\"xbtn\" data-act=\"hideguide\" aria-label=\"ปิดคำแนะนำสัปดาห์นี้\">✕</button></section>": "\" alt=\"Coach Daeng\"><div class=\"gtxt\"><b>Coach Daeng</b><p>Finish the three jobs in the \"This week\" card, then end the week. When you have time, take a fighter out from the Characters tab.</p></div><button class=\"xbtn\" data-act=\"hideguide\" aria-label=\"Hide this week's tips\">✕</button></section>"
 }

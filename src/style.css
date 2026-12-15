@@ -4430,3 +4430,29 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .mt-spar img{width:22px;height:22px;image-rendering:pixelated;box-shadow:0 0 0 2px #000}.mt-spar b{color:var(--gold)}
 @keyframes mtin{to{opacity:1}}
 .popfaces{display:flex;justify-content:center;gap:10px;margin-bottom:6px}.popfaces img{width:56px;height:56px;image-rendering:pixelated;box-shadow:0 0 0 3px #000}
+
+/* v1.91.470 (Man: clean home, clear journey) — week card, camp level bar, full-width camp on phones, calmer cards */
+.hweek{display:grid;gap:8px;background:var(--surface);border-radius:12px;padding:10px;margin:0}
+.hgoal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;padding:2px 4px;cursor:pointer}
+.hgoal small{grid-column:1;color:var(--gold);font-size:12px}.hgoal b{grid-column:1;font-size:15px;line-height:1.35;font-weight:600}.hgoal .chev{grid-row:1/3;grid-column:2;opacity:.6}
+.hsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hstep{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;border:0;border-radius:10px;background:var(--bg2);color:var(--fg);font:inherit;text-align:left;padding:8px;cursor:pointer}
+.hstep i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);font-size:12px;font-weight:700}
+.hstep small{display:block;font-size:11px;opacity:.7}.hstep b{display:block;font-size:13px;line-height:1.3;font-weight:600}
+.hstep.next{background:var(--gold);color:#2a1b02}.hstep.next i{background:rgba(0,0,0,.15)}
+.hstep.ok{opacity:.6}.hstep.ok i{background:var(--green,#3fae6a);color:#fff}
+.hdone{margin:0;font-size:13px;color:var(--gold);text-align:center}
+.hlv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;border:0;border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;text-align:left;padding:10px 12px;cursor:pointer}
+.hlv-t small{display:block;font-size:11px;opacity:.7}.hlv-t b{font-size:14px;font-weight:600}
+.hlv-bar{grid-column:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.hlv-bar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.hlv-n{grid-column:1;font-size:12px;opacity:.75}.hlv .chev{grid-row:1/4;grid-column:2;opacity:.6}
+.homegrid>.camp-wrap{gap:10px}
+.homegrid .guide{clip-path:none;border-radius:12px;box-shadow:none}
+.homegrid .fchip{clip-path:none;border-radius:12px;box-shadow:none}
+@media (max-width:979px){
+ .homegrid>.camp-wrap{clip-path:none;box-shadow:none;background:transparent;padding:0;margin-inline:calc(-1*var(--hpad,10px))}
+ .homegrid>.camp-wrap .cvbox canvas{display:block;width:100%;height:auto}
+ .homegrid>.camp-wrap>*:not(.cvbox){margin-inline:var(--hpad,10px)}
+ .homegrid .fgrid{gap:6px}
+ .homegrid .fchip{padding:8px 10px;grid-template-columns:44px minmax(0,1fr);gap:8px}.homegrid .fchip .face{width:44px;height:44px}
+}

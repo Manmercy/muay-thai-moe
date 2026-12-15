@@ -4436,6 +4436,32 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .mt-spar img{width:22px;height:22px;image-rendering:pixelated;box-shadow:0 0 0 2px #000}.mt-spar b{color:var(--gold)}
 @keyframes mtin{to{opacity:1}}
 .popfaces{display:flex;justify-content:center;gap:10px;margin-bottom:6px}.popfaces img{width:56px;height:56px;image-rendering:pixelated;box-shadow:0 0 0 3px #000}
+
+/* v1.91.470 (Man: clean home, clear journey) — week card, camp level bar, full-width camp on phones, calmer cards */
+.hweek{display:grid;gap:8px;background:var(--surface);border-radius:12px;padding:10px;margin:0}
+.hgoal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;padding:2px 4px;cursor:pointer}
+.hgoal small{grid-column:1;color:var(--gold);font-size:12px}.hgoal b{grid-column:1;font-size:15px;line-height:1.35;font-weight:600}.hgoal .chev{grid-row:1/3;grid-column:2;opacity:.6}
+.hsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hstep{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;border:0;border-radius:10px;background:var(--bg2);color:var(--fg);font:inherit;text-align:left;padding:8px;cursor:pointer}
+.hstep i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);font-size:12px;font-weight:700}
+.hstep small{display:block;font-size:11px;opacity:.7}.hstep b{display:block;font-size:13px;line-height:1.3;font-weight:600}
+.hstep.next{background:var(--gold);color:#2a1b02}.hstep.next i{background:rgba(0,0,0,.15)}
+.hstep.ok{opacity:.6}.hstep.ok i{background:var(--green,#3fae6a);color:#fff}
+.hdone{margin:0;font-size:13px;color:var(--gold);text-align:center}
+.hlv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;border:0;border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;text-align:left;padding:10px 12px;cursor:pointer}
+.hlv-t small{display:block;font-size:11px;opacity:.7}.hlv-t b{font-size:14px;font-weight:600}
+.hlv-bar{grid-column:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.hlv-bar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.hlv-n{grid-column:1;font-size:12px;opacity:.75}.hlv .chev{grid-row:1/4;grid-column:2;opacity:.6}
+.homegrid>.camp-wrap{gap:10px}
+.homegrid .guide{clip-path:none;border-radius:12px;box-shadow:none}
+.homegrid .fchip{clip-path:none;border-radius:12px;box-shadow:none}
+@media (max-width:979px){
+ .homegrid>.camp-wrap{clip-path:none;box-shadow:none;background:transparent;padding:0;margin-inline:calc(-1*var(--hpad,10px))}
+ .homegrid>.camp-wrap .cvbox canvas{display:block;width:100%;height:auto}
+ .homegrid>.camp-wrap>*:not(.cvbox){margin-inline:var(--hpad,10px)}
+ .homegrid .fgrid{gap:6px}
+ .homegrid .fchip{padding:8px 10px;grid-template-columns:44px minmax(0,1fr);gap:8px}.homegrid .fchip .face{width:44px;height:44px}
+}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -13511,7 +13537,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.469";
+const VERSION="1.91.470";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -14241,7 +14267,7 @@ function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<4||G.week>7||(G.flags&
 function homeHTML(){const R=roster(G);
   let guide="";
   if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)){
-    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>ครูแดง · สิ่งที่ควรทำในหนึ่งสัปดาห์</b>${tutorialHTML()}</div><button class="xbtn" data-act="hideguide" aria-label="ปิดคำแนะนำสัปดาห์นี้">✕</button></section>`;}
+    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>ครูแดง</b><p>ทำสามอย่างในการ์ด "สัปดาห์นี้" ให้ครบ แล้วกดจบสัปดาห์ ว่าง ๆ ลองชวนนักมวยออกไปเที่ยวในแท็บตัวละครด้วยนะ</p></div><button class="xbtn" data-act="hideguide" aria-label="ปิดคำแนะนำสัปดาห์นี้">✕</button></section>`;}
   else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips();const i=UI.tipIdx%T.length;const t=T[i];
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>ครูแดง</b><p>${esc(t.t)}</p>
       <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}${T.length>1?`<button class="btn sm" data-act="tipnext">ถัดไป ${i+1}/${T.length} ▸</button>`:""}</div></div>
@@ -14254,12 +14280,23 @@ function homeHTML(){const R=roster(G);
   const lv=campLevel(G);
   return `${rinNoteHTML()}${sgoalHTML()}${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" และ ")} อยากเข้าค่าย</b><small>แตะเพื่อดูสัญญา</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="ภาพรวมค่ายมวยศิริชัย · แตะเพื่อเปิดเมนูค่าย"></canvas><button class="campcam" data-act="showcase" aria-label="การ์ดอวดค่าย">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 การ์ดอวดค่าย</button><button class="btn sm" data-act="merchopen">📦 คลังสินค้า</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 ห้องถ้วยรางวัล</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ตกแต่งค่าย</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="เดินทางไปชกศึกชิงเจ้าสี่ภาค"><span class="triptag">เดินทาง</span></button>`:""}
-    ${goalHidden()?`<button class="goal ov mini" data-act="goaltog" aria-label="แสดงเป้าหมาย">เป้าหมาย ▾</button>`:`<button class="goal ov" data-act="goaltog" aria-label="ซ่อนเป้าหมาย">${(()=>{const rg=rgGoal();return rg?`${rg}<span class="gx">▴ ซ่อน</span><small class="gsub">${goalText()}</small>`:`${goalText()}<span class="gx">▴ ซ่อน</span>`;})()}</button>`}</div>
-    ${G.campUsed?`<button class="campact done" data-act="campacts"><span class="ci">✓</span><span><small>กิจกรรมค่ายสัปดาห์นี้</small><b>${esc(CAMP_ACTIONS[G.campUsed].name)}</b></span></button>`
-      :`<button class="campact" data-act="campacts"><span class="ci"></span><span><small>กิจกรรมค่ายสัปดาห์นี้ · ยังไม่ได้เลือก</small><b>เลือกกิจกรรมค่าย</b></span><span class="chev">▸</span></button>`}
-    ${ytChipHTML()}${petsRowHTML()}
-    <div class="camp-info"><button class="cinfo" data-act="tab" data-v="camp"><small>ระดับค่าย</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></button><button class="cinfo" data-act="studinfo"><small>นักเรียน</small><b>${students(G)}/${studentCap(G)} คน</b></button></div></section>
+    </div>
+    ${homeWeekHTML()}${ytChipHTML()}${petsRowHTML()}${homeLvHTML(lv)}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
+/* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
+function homeGoalText(){if(typeof rgGoal==="function"){const rg=rgGoal();if(rg)return rg;}const st=stageOf(G.week);const rows=standings(G,"A");const i=rows.findIndex(r=>r.f.camp==="player");const me=i<0?null:rows[i].f;
+  const now=me?` · ตอนนี้${esc(me.name)}อยู่อันดับ ${i+1}`:"";
+  if(st==="local")return `ติด 4 อันดับแรกของตำบล ภายในสัปดาห์ 20${now}`;
+  if(st==="district"){const inQ=[...G.qual.A,...G.qual.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inQ?`ติด 4 อันดับแรกของอำเภอ ภายในสัปดาห์ 40 เพื่อไปชิงจังหวัด${now}`:"ปีนี้ตกรอบอำเภอแล้ว · พัฒนาค่ายรอปีหน้า";}
+  return goalText().replace(/^🎯 /,"");}
+function homeWeekHTML(){const R=roster(G).filter(f=>!f.injury);const trainOk=!R.some(f=>!trLocked(f));const fightOk=!G.offers.length||G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player");const campOk=!!G.campUsed;
+  const items=[["ฝึก","ตั้งโปรแกรมฝึก",trainOk,'data-act="tab" data-v="train"'],["ไฟต์","รับไฟต์",fightOk,'data-act="tab" data-v="fights"'],["ค่าย",campOk&&CAMP_ACTIONS[G.campUsed]?esc(CAMP_ACTIONS[G.campUsed].name):"เลือกกิจกรรมค่าย",campOk,'data-act="campacts"']];
+  const nx=items.findIndex(t=>!t[2]);
+  return `<section class="hweek"><button class="hgoal" data-act="goalrank"><small>เป้าหมาย</small><b>${homeGoalText()}</b><span class="chev">▸</span></button>
+   <div class="hsteps">${items.map(([k,t,ok,act],n)=>`<button class="hstep hs-${["train","fight","camp"][n]}${ok?" ok":""}${n===nx?" next":""}" ${act}><i>${ok?"✓":n+1}</i><span><small>${k}</small><b>${t}</b></span></button>`).join("")}</div>
+   ${nx<0?`<p class="hdone">ครบแล้ว กด "จบสัปดาห์" ด้านบนได้เลย</p>`:""}</section>`;}
+function homeLvHTML(lv){const t=facTotal(G),nxt=lv>=3?null:lv===1?5:13,prev=lv===1?0:lv===2?5:13;const pct=nxt?Math.round((t-prev)/(nxt-prev)*100):100;
+  return `<button class="hlv" data-act="camplv"><span class="hlv-t"><small>ระดับค่าย</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></span><span class="hlv-bar"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span><small class="hlv-n">${nxt?`อัปเกรดอีก ${nxt-t} อย่าง ถึง Lv.${lv+1}`:"ค่ายเต็มขั้นแล้ว"} · นักเรียน ${students(G)}/${studentCap(G)}</small><span class="chev">▸</span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
 function fightTimelineHTML(){const W=[0,1,2,3,4,5].map(i=>G.week+i);const B=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.b]);const nx=W.find(w=>B.some(b=>b.week===w));
   return `<section class="px ftl" aria-label="ตารางไฟต์ 6 สัปดาห์"><div class="ftl-h"><b>ตารางไฟต์</b><span class="meta">6 สัปดาห์ข้างหน้า</span></div><div class="ftl-row">${W.map((w,i)=>{const bs=B.filter(b=>b.week===w);
@@ -16479,6 +16516,7 @@ function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")ret
     playScene(sc,()=>{UI.fight=keep;if(!quick)irisIn(()=>fightStart(quick),true);else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();irisIn(()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
+  goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
@@ -26581,7 +26619,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"พร้อมแล้ว กด<b>จบสัปดาห์</b> ไปชกที่งานวัดกัน!"};}
   if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){gtMark("w2");return null;}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"สัปดาห์นี้มีของใหม่ แตะแท็บ<b>หน้าค่าย</b>"};
-    return {k:"w2_act",mode:"tap",sel:[".campact"],t:"เลือก<b>กิจกรรมค่าย</b>ได้สัปดาห์ละ 1 อย่าง สอนคลาสได้เงิน มินิเกมได้ค่าพลัง"};}}
+    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"เลือก<b>กิจกรรมค่าย</b>ได้สัปดาห์ละ 1 อย่าง สอนคลาสได้เงิน มินิเกมได้ค่าพลัง"};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
   if(G.week>=2&&G.week<=4&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
@@ -26647,7 +26685,7 @@ if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint(
    Only for camps that meet her from now on (G.ghTut, set when the wake scene ends) · "ข้ามการสอน" turns this lesson off on its own. */
 function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh||!G.gh.on||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const S=G.gh,M=UI.modal,home='.tabs [data-act="tab"][data-v="home"]';
-  const open=(k,t1,t2)=>{if(M)return null;if(UI.tab!=="home")return {k:k+"_home",mode:"tap",sel:[home],t:t1};return {k:k+"_act",mode:"tap",sel:[".campact"],t:t2};};
+  const open=(k,t1,t2)=>{if(M)return null;if(UI.tab!=="home")return {k:k+"_home",mode:"tap",sel:[home],t:t1};return {k:k+"_act",mode:"tap",sel:[".hs-camp"],t:t2};};
   if(!gtDone("gh_t9")){
     if(M&&M.type==="campacts"){
       if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"กด<b>ยืนยัน</b> พรุ่งนี้เช้าทั้งค่ายไปตักบาตรด้วยกัน"}:null;
@@ -26656,9 +26694,9 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
       return null;}
     if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","นางตานีมาเข้าฝันแล้ว ต้องรีบทำบุญ! แตะแท็บ<b>หน้าค่าย</b>","งานบุญทุกอย่างอยู่ใน<b>กิจกรรมค่าย</b> แตะเปิดเลย");
     if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"อีกนิดเดียว แตะแท็บ<b>หน้าค่าย</b>"};
-    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".campact"],t:(gtDone("gh_did")?"เยี่ยม! บุญค่าย +6 แล้ว<br>":"สัปดาห์นี้ใช้กิจกรรมค่ายไปแล้ว ตักบาตรได้สัปดาห์หน้า<br>")+"บุญเพิ่มได้อีกหลายทางในกิจกรรมค่าย: <b>ไหว้ครู</b> +10 · <b>เลี้ยงพระที่ค่าย</b> +16 · <b>ทอดผ้าป่า</b> +12<br>งานตามฤดู <b>กฐิน</b> (หลังออกพรรษา) +30 · <b>บวชเณร</b> (เมษายน) +24 จะโผล่เองเมื่อถึงเวลา"};
-    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".campact"],t:"เป้าหมายระยะยาวคือ<b>ศาลนางตานี 🏮</b><br>ปีนี้: รักษาบุญค่ายให้สูง ผีจะมาน้อยลง นักมวยไม่ค่อยไข้<br>ปีหน้า: หลังออกพรรษา ถ้าบุญค่ายถึง <b>50</b> หลวงพ่อจะมาแนะนำเรื่องศาล แล้วเกมจะพาทำทีละขั้น"};
-    return {k:"gh_t9",mode:"info",sel:[".campact"],t:"ถ้าโดนหลอกในฝัน นักมวยต้องชกกับผี <b>แพ้แล้วเป็นไข้หนึ่งสัปดาห์</b> · จ้าง<b>หมอผี</b>ไล่ได้ แต่ไม่รับประกันผล<br>อ่านซ้ำได้ที่ปุ่ม<b>บุญค่ายคืออะไร?</b> ในกิจกรรมค่าย หรือ<b>คู่มือเกม</b>"};}
+    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".hs-camp"],t:(gtDone("gh_did")?"เยี่ยม! บุญค่าย +6 แล้ว<br>":"สัปดาห์นี้ใช้กิจกรรมค่ายไปแล้ว ตักบาตรได้สัปดาห์หน้า<br>")+"บุญเพิ่มได้อีกหลายทางในกิจกรรมค่าย: <b>ไหว้ครู</b> +10 · <b>เลี้ยงพระที่ค่าย</b> +16 · <b>ทอดผ้าป่า</b> +12<br>งานตามฤดู <b>กฐิน</b> (หลังออกพรรษา) +30 · <b>บวชเณร</b> (เมษายน) +24 จะโผล่เองเมื่อถึงเวลา"};
+    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".hs-camp"],t:"เป้าหมายระยะยาวคือ<b>ศาลนางตานี 🏮</b><br>ปีนี้: รักษาบุญค่ายให้สูง ผีจะมาน้อยลง นักมวยไม่ค่อยไข้<br>ปีหน้า: หลังออกพรรษา ถ้าบุญค่ายถึง <b>50</b> หลวงพ่อจะมาแนะนำเรื่องศาล แล้วเกมจะพาทำทีละขั้น"};
+    return {k:"gh_t9",mode:"info",sel:[".hs-camp"],t:"ถ้าโดนหลอกในฝัน นักมวยต้องชกกับผี <b>แพ้แล้วเป็นไข้หนึ่งสัปดาห์</b> · จ้าง<b>หมอผี</b>ไล่ได้ แต่ไม่รับประกันผล<br>อ่านซ้ำได้ที่ปุ่ม<b>บุญค่ายคืออะไร?</b> ในกิจกรรมค่าย หรือ<b>คู่มือเกม</b>"};}
   /* the shrine quest, step by step: teak from Phrae (sq 2) → Tani's test in a dream (sq 3) → build it (sq 4) */
   if(!S.shrine&&(S.sq===2||S.sq===4)){const k=S.sq===2?"gh_w":"gh_s",act=S.sq===2?"gh_wood":"gh_shrine";if(gtDone(k))return null;
     if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"เควสต์ศาลขั้นที่ 2: <b>สั่งไม้สักจากแพร่</b> ฿15,000<br>สั่งแล้ว สัปดาห์ถัดไปนางตานีจะมาทดสอบในฝัน ตอบถูก <b>2 ข้อขึ้นไป</b>ถึงจะผ่าน":"ผ่านบททดสอบแล้ว! <b>ตั้งศาลนางตานี</b> ฿60,000 (ครั้งเดียว)<br>ผีเลิกหลอก · นักมวยหายล้าเร็วขึ้นทุกสัปดาห์ · นางตานีกระซิบเลขเด็ดตอนครูแดงชวนซื้อหวย<br>"+(G.cash>=60000?"เงินพอแล้ว กดตั้งศาลได้เลย":"เก็บเงินให้พอแล้วกลับมากดตรงนี้")};}
@@ -27190,7 +27228,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="ba19d2a4e2";
+var B="d0bb10718f";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
