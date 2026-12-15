@@ -65,6 +65,22 @@ jobs:
           wrangler secret put FB_CHANNEL < fbch.txt
           printf '%s' "$DISCORD_BOT" | wrangler secret put DISCORD_BOT
           rm -f fbch.txt
+      - name: Private camp-card room (v1.91.469 — cards sent from the game, staff only)
+        run: |
+          node - <<'JS' > showch.txt
+          const T=process.env.DISCORD_BOT,A='https://discord.com/api/v10';
+          const api=async(m,p,b)=>{const r=await fetch(A+p,{method:m,headers:{Authorization:'Bot '+T,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(m+' '+p+' '+r.status+' '+(await r.text()).slice(0,200));return r.json();};
+          (async()=>{const me=await api('GET','/users/@me'),g=(await api('GET','/users/@me/guilds'))[0],chs=await api('GET','/guilds/'+g.id+'/channels');
+            let ch=chs.find(c=>c.type===0&&c.name.includes('อวดค่ายจากในเกม'));
+            if(!ch){const cat=chs.find(c=>c.type===4&&c.name.includes('เบื้องหลัง'));
+              ch=await api('POST','/guilds/'+g.id+'/channels',{name:'🔒・อวดค่ายจากในเกม',type:0,parent_id:cat?cat.id:undefined,topic:'การ์ดอวดค่ายที่ผู้เล่นส่งจากในเกมแบบส่วนตัว · เห็นเฉพาะทีมงาน · ลุ้นรางวัลค่ายสวยคริสต์มาสด้วย',
+                permission_overwrites:[{id:g.id,type:0,deny:'1024'},{id:me.id,type:1,allow:'117760'}]});
+              console.error('created the private camp-card room');}
+            process.stdout.write(ch.id);})().catch(e=>{console.error(e.message);process.exit(1);});
+          JS
+          echo "camp-card room id length: $(wc -c < showch.txt)"
+          wrangler secret put SHOW_CHANNEL < showch.txt
+          rm -f showch.txt
       - name: Ping
         run: |
           URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)

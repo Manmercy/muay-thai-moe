@@ -1,4 +1,4 @@
-// Muay Thai Moe online server (v1): all-time counters for the title screen, and in-game feedback posted to a private Discord room.
+// Muay Thai Moe online server (v1): all-time counters for the title screen, in-game feedback and in-game camp cards posted to private Discord rooms.
 import NEWS from "../news.json";
 // The game works without it: every call from the game is fire-and-forget.
 const ORIGINS = ["https://manmercy.github.io", "http://localhost:8766"];
@@ -25,6 +25,17 @@ async function allow(env, key, per, max) { // fixed-window limit: max hits per `
   return r.n <= max;
 }
 async function body(req, max) { const t = await req.text(); if (t.length > max) throw 0; return JSON.parse(t); }
+// width and height from a JPEG's start-of-frame marker
+function jpegSize(u) {
+  let i = 2;
+  while (i + 9 < u.length) {
+    if (u[i] !== 0xFF) return null;
+    const mk = u[i + 1], len = (u[i + 2] << 8) | u[i + 3];
+    if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) return [(u[i + 7] << 8) | u[i + 8], (u[i + 5] << 8) | u[i + 6]];
+    i += 2 + len;
+  }
+  return null;
+}
 const clean = s => String(s || "").replace(/@(everyone|here)/g, "@​$1").replace(/<@[!&]?\d+>/g, "@…").slice(0, 600);
 
 export default {
@@ -125,6 +136,37 @@ export default {
           body: JSON.stringify({ embeds: [{ title: "💬 ความเห็นจากในเกม", description: text, color: 0xD94B3D, footer: { text: meta + " · ผู้เล่น " + id.slice(0, 6) } }], allowed_mentions: { parse: [] } }),
         });
         return json(req, { ok: r.ok }, r.ok ? 200 : 502);
+      }
+      /* v1.91.469 (Man, 15 Dec: "send the camp card from the game, private — some players are shy"):
+         the camp card goes to a staff-only Discord room, never a public one. One entry per camp (a new card replaces the old one),
+         at most once every 6 hours per camp and 4 a day per address. The picture must be the game's 1080×1350 JPEG. */
+      if (p === "/show" && req.method === "POST") {
+        const b = await body(req, 1400000), id = await who(req);
+        const camp = String(b.camp || "");
+        if (!/^[a-z0-9]{20}$/.test(camp)) return json(req, { ok: false, error: "camp" }, 400);
+        const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img || ""));
+        if (!m) return json(req, { ok: false, error: "image" }, 400);
+        const bin = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+        if (bin.length < 20000 || bin.length > 1000000 || bin[0] !== 0xFF || bin[1] !== 0xD8) return json(req, { ok: false, error: "image" }, 400);
+        const dim = jpegSize(bin);
+        if (!dim || dim[0] !== 1080 || dim[1] !== 1350) return json(req, { ok: false, error: "image size" }, 400);
+        if (!(await allow(env, "show:" + id, 86400, 4))) return json(req, { ok: false, error: "slow down" }, 429);
+        if (!(await allow(env, "showc:" + camp, 21600, 1))) return json(req, { ok: false, error: "slow down" }, 429);
+        if (!env.DISCORD_BOT || !env.SHOW_CHANNEL) return json(req, { ok: false, error: "not set up" }, 503);
+        const name = BAD.test(String(b.name || "")) ? "?" : (nameOk(b.name) || "?");
+        const prev = await env.DB.prepare("SELECT n FROM xshow WHERE camp = ?").bind(camp).first();
+        const n = (prev ? prev.n : 0) + 1;
+        const meta = ["ค่าย " + camp, b.week && "สัปดาห์ " + int(b.week, 0, 99999), b.ver && "v" + clean(b.ver).slice(0, 12), b.lang && clean(b.lang).slice(0, 4), "ผู้เล่น " + id.slice(0, 6)].filter(Boolean).join(" · ");
+        const fd = new FormData();
+        fd.append("payload_json", JSON.stringify({
+          embeds: [{ title: "📸 อวดค่ายจากในเกม (ส่วนตัว)" + (n > 1 ? " · ส่งใหม่ครั้งที่ " + n : ""), description: "ผู้จัดการ **" + name + "**", color: 0xC8283C, image: { url: "attachment://camp.jpg" }, footer: { text: meta } }],
+          allowed_mentions: { parse: [] },
+        }));
+        fd.append("files[0]", new Blob([bin], { type: "image/jpeg" }), "camp.jpg");
+        const r = await fetch(`https://discord.com/api/v10/channels/${env.SHOW_CHANNEL}/messages`, { method: "POST", headers: { "Authorization": "Bot " + env.DISCORD_BOT }, body: fd });
+        if (!r.ok) return json(req, { ok: false, error: "discord" }, 502);
+        await env.DB.prepare("INSERT INTO xshow (camp, name, n, t) VALUES (?, ?, 1, ?) ON CONFLICT (camp) DO UPDATE SET name = excluded.name, n = n + 1, t = excluded.t").bind(camp, name, Date.now()).run();
+        return json(req, { ok: true, n });
       }
       return json(req, { ok: false, error: "not found" }, 404);
     } catch (e) {

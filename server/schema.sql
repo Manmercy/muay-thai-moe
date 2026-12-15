@@ -12,3 +12,5 @@ CREATE INDEX IF NOT EXISTS lb_weeks ON lb (weeks DESC, t);
 CREATE INDEX IF NOT EXISTS lb_lv ON lb (lv DESC, t);
 CREATE INDEX IF NOT EXISTS lb_honors ON lb (honors DESC, t);
 CREATE INDEX IF NOT EXISTS lb_fights ON lb (fights DESC, t);
+-- v1.91.469 (Man): camp cards sent from the game to the staff-only contest room (one row per camp; the Discord message holds the picture).
+CREATE TABLE IF NOT EXISTS xshow (camp TEXT PRIMARY KEY, name TEXT NOT NULL, n INTEGER NOT NULL, t INTEGER NOT NULL);
