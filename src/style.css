@@ -4746,3 +4746,7 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 @keyframes achspin{0%{transform:rotateY(540deg) scale(.3)}100%{transform:none}}
 .achmore{font-size:12px;color:var(--muted);text-align:center}
 @media (prefers-reduced-motion:reduce){.achb.t-diamond,.whero.pend .whms.achnew.in .achb{animation:none}}
+/* v1.91.473 (Man, 15 Dec): Characters list — keep the half-body-to-the-waist framing he likes (cover, top-anchored),
+   but every portrait box is one fixed size, so a taller card (the "wants to join" box) no longer shows a taller, different crop */
+.pcard .pthumb{height:168px;min-height:0;align-self:center}
+@media (min-width:980px){.pcard .pthumb{height:176px;min-height:0}}
