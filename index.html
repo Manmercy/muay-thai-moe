@@ -5282,11 +5282,22 @@ const HOT_TITLES={ploy:{name:"อัจฉริยะไร้พ่าย",des
   _:{name:"ฟอร์มร้อนแรง",desc:"แม่นขึ้นนิดหน่อย",prep:.035}};
 const hotForm=f=>!!f&&f.camp==="player"&&(f.wst||0)>=HOT_AT;
 const hotTitle=f=>HOT_TITLES[f&&f.id]||HOT_TITLES._;
+/* v1.91.464 (Man: "every style has a weakness — wait-and-counter gets crowded and hurt, elbows can't reach a kicker, knees cut the other side's wind; make the wheel stand out"):
+   half of the old flat edge stays, the rest is how the matchup actually plays in the ring, and the commentary says it once a fight.
+   EDGE[winner>loser] = what the winner gets / what the loser suffers */
+const STY_GEN=.7;
+const EDGE={"counter>power":{ctr:.1,t:"{w}อ่านหมัดหนักของ{l}ออก ทุกลูกที่พลาดคือช่องให้สวน"},"counter>footwork":{ctr:.08,t:"{l}ขยับเข้าออกตรงจังหวะสวนของ{w}พอดี"},
+ "pressure>counter":{noCtr:.45,dmg:.12,t:"{w}ดัน{l}ติดเชือก ไม่มีระยะให้รอสวน แล้วโดนหนักกว่าปกติ"},"pressure>inside":{cl:-.1,dmg:.06,t:"{w}ดัน{l}ถอยก่อนจะได้ล็อกคอ"},
+ "inside>counter":{cl:.12,clNoCtr:.6,t:"{w}ประชิดแล้วล็อกคอ {l}ไม่มีระยะสวนในวงใน"},"inside>power":{cl:.12,ldmg:.1,t:"{w}เข้าวงในจน{l}เหวี่ยงหมัดไม่เต็มแรง"},
+ "footwork>inside":{cl:-.14,reach:.08,chase:1.2,t:"{w}ถีบกันระยะ {l}เข้าไม่ถึงตัว ศอกเข่าระยะไม่ถึง"},"footwork>pressure":{reach:.08,chase:1.6,t:"{w}วนออกข้าง {l}ไล่ตามจนแรงหมด"},
+ "power>pressure":{dmg:.12,t:"{l}เดินหน้าเข้าไปชนหมัดหนักของ{w}เอง"},"power>footwork":{flash:.08,dmg:.06,t:"{l}วนหนีได้ แต่หมัดหนักของ{w}ลูกเดียวก็พอ"}};
+const styEW=S=>S&&S.edge?EDGE[S.edge]:null,styEL=S=>S&&S.edgeL?EDGE[S.edgeL]:null;
+function edgeSay(F,W,L,log){if(F.edgeSaid||!W||!W.edge)return;F.edgeSaid=1;const E=EDGE[W.edge];log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:W===F.A?"A":"B",t:"แพ้ทาง! "+E.t.replace(/\{w\}/g,W.name).replace(/\{l\}/g,L.name),k:"big",ev:"wake",an:W.name,dn:L.name});}
 function styleEdge(a,b){return FSTYLE_BEATS[a].includes(b)?1:FSTYLE_BEATS[b].includes(a)?-1:0;}
 /* v1.91.9: the style-wheel edge, kept as a removable bonus so a fighter can switch style mid-fight (Ladda's forms) */
 function styleApply(SA,SB){for(const S of [SA,SB])if(S.styB){S.prep-=S.styB.p;S.sk.evade-=S.styB.e;S.sk.ctr-=S.styB.c;S.styB=null;S.styleUp=0;}
   const e=styleEdge(SA.fst,SB.fst),W=e>0?SA:e<0?SB:null;if(!W)return;const L=W===SA?SB:SA,k=STY_K*(STY_PAIR[W.fst+">"+L.fst]||1);
-  W.styleUp=1;W.styB={p:k*.6,e:k*.4,c:W.fst==="counter"?k*.5:0};W.prep+=W.styB.p;W.sk.evade+=W.styB.e;W.sk.ctr+=W.styB.c;}
+  W.styleUp=1;W.edge=W.fst+">"+L.fst;L.edgeL=W.edge;const g=STY_GEN;W.styB={p:k*.6*g,e:k*.4*g,c:W.fst==="counter"?k*.5*g:0};W.prep+=W.styB.p;W.sk.evade+=W.styB.e;W.sk.ctr+=W.styB.c;}
 /* Ladda's "read": a form that switches to the style beating yours — more likely the more fights of yours are on tape; Fah's instinct can't be read */
 const READ_K=60,READ_MAX=.85;
 function readStyle(F,S,O,fall){if(S.readSty)return S.readSty;const n=O.f.rec?(O.f.rec.w||0)+(O.f.rec.l||0)+(O.f.rec.d||0):0,p=O.f.id==="fah"?0:Math.min(READ_MAX,n/READ_K),r=mulberry32((F.seed||1)+911);
@@ -5477,7 +5488,8 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
     if(F.gnd||at.f.grap){if(grapEx(F,at,df,rng,log,md)){for(const s of [F.A,F.B])s.sta=clamp(s.sta+STA.ex+s.f.a.stamina*STA.exK+s.sk.regen,0,100);
       for(const s of [F.A,F.B])if(s.burst&&--s.burst.left<=0)s.burst=null;F.ex++;F.rlog.push(...log);return log;}}
     // clinch?
-    const clinch=rng()<clamp(.12+ma.cl+(a.clinch-d.foot)*.02+Math.max(0,BAL.clGap-d.clinch)*BAL.clK,.03,.55); // v1.87.4: a fighter who never trained the clinch gets tied up more
+    const eAt=styEW(at),eDf=styEW(df),lAt=styEL(at),lDf=styEL(df);
+    const clinch=rng()<clamp(.12+ma.cl+(a.clinch-d.foot)*.02+Math.max(0,BAL.clGap-d.clinch)*BAL.clK+(eAt&&eAt.cl||0)+(lAt&&lAt.cl<0?lAt.cl:0),.03,.55); // v1.87.4: a fighter who never trained the clinch gets tied up more
     const items=clinch?[["knee",a.knee*ma.w.knee],["elbow",a.elbow*ma.w.elbow*.8]]:
       [["punch",a.punch*ma.w.punch],["kick",a.kick*ma.w.kick],["knee",a.knee*ma.w.knee*.5],["elbow",a.elbow*ma.w.elbow*.6]];
     const bA=at.burst&&at.burst.k==="atk"?at.burst:null,bD=df.burst&&df.burst.k==="def"?df.burst:null;
@@ -5494,7 +5506,8 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
     /* v1.87.4 balance: one weapon thrown again and again gets read inside the round, and a kick can be checked by a tight guard and good feet */
     const rtw=at.rtw||(at.rtw={punch:0,kick:0,knee:0,elbow:0}),rep=at.rthrown>=3?Math.max(0,(rtw[wpn]||0)/at.rthrown-BAL.repFree)*BAL.repPen:0;
     const chkP=wpn==="kick"&&!clinch?clamp((d.guard*.55+d.foot*.45-effA(at,"speed")*.3-BAL.chkBase)*BAL.chkK+rep*.6,0,BAL.chkMax):0;
-    const hitP=clamp(.42-rep+fury*.04+(atk-def)*.03+at.prep+at.mor+(at.careMor||0)-fatA+fatD-md.evade-md.guard-df.sk.evade-(df.ctrW===wpn?CTR_W*(df.ctrK!=null?df.ctrK:1):0)+(at.sk.hit[wpn]||0)+(at.hp<45?at.sk.clutch:0)+(at.rage?.1:0)+(at.gprep==="strike"&&F.open?.04:0)+(at.ph&&at.ph.hit||0)-(df.ph&&df.ph.ev||0)-(df.f.hurt?df.f.hurt.ev*hurtW(df):0)-(df.f.venom&&(at.ven||0)>=(df.f.venom.max||4)?(df.f.venom.prey||0):0)-(at.tac.target==="head"?.015:0)+df.legs/400+(bA&&bA.w===wpn?.12*bA.pw:0)-(bD?.12*bD.pw:0)+(wpn==="punch"?WID.comboHit*Math.min(WID.comboMax,at.combo||0):0),.12,.9)*(at.trait==="flow"?trm(TRV.flowAtk,at):1)*(df.trait==="flow"?trm(TRV.flowDef,df):1)*(df.witsOn?trm(TRV.wits,df):1)*(df.trait==="eye"?trm(TRV.eyeDef,df):1)*(1+fury*TRV.furyHit)*(at.libOn?trm(TRV.libHit,at):1)*chTraitHit(F,at,df);
+    const hitP=clamp(.42-rep+fury*.04+(atk-def)*.03+at.prep+at.mor+(at.careMor||0)-fatA+fatD-md.evade-md.guard-df.sk.evade-(df.ctrW===wpn?CTR_W*(df.ctrK!=null?df.ctrK:1):0)+(at.sk.hit[wpn]||0)+(at.hp<45?at.sk.clutch:0)+(at.rage?.1:0)+(at.gprep==="strike"&&F.open?.04:0)+(at.ph&&at.ph.hit||0)-(df.ph&&df.ph.ev||0)-(df.f.hurt?df.f.hurt.ev*hurtW(df):0)-(df.f.venom&&(at.ven||0)>=(df.f.venom.max||4)?(df.f.venom.prey||0):0)-(at.tac.target==="head"?.015:0)+df.legs/400+(bA&&bA.w===wpn?.12*bA.pw:0)-(bD?.12*bD.pw:0)+(wpn==="punch"?WID.comboHit*Math.min(WID.comboMax,at.combo||0):0)-(!clinch&&(wpn==="elbow"||wpn==="knee")&&eDf&&eDf.reach?eDf.reach:0),.12,.9)*(at.trait==="flow"?trm(TRV.flowAtk,at):1)*(df.trait==="flow"?trm(TRV.flowDef,df):1)*(df.witsOn?trm(TRV.wits,df):1)*(df.trait==="eye"?trm(TRV.eyeDef,df):1)*(1+fury*TRV.furyHit)*(at.libOn?trm(TRV.libHit,at):1)*chTraitHit(F,at,df);
+    if(eDf&&eDf.chase)at.sta=clamp(at.sta-eDf.chase,0,100);
     at.thrown++;at.rthrown++;rtw[wpn]=(rtw[wpn]||0)+1;at.sta=clamp(at.sta-STA.drain*W_INFO[wpn].cost*(STA.cA-a.stamina/STA.cB)*ma.sta*(1+Math.max(0,ma.aggr))*(1-at.sk.staSave),0,100);
     const tx=TXT[wpn][Math.floor(rng()*TXT[wpn].length)];
     const checked=chkP>0&&rng()<chkP;
@@ -5502,7 +5515,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
       log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`${df.name} ยกแข้งรับลูกเตะของ${at.name}ไว้ได้ แข้งปะทะแข้ง!`,k:"miss",ev:"miss",w:wpn,cl:clinch,mside:at===F.A?"A":"B",an:at.name,dn:df.name});}
     else if(rng()<hitP){
       const crit=rng()<(at.rage?.35:.07+((at.sk.scCrit&&(at.sk.scCrit[wpn]||0)+(at.sk.scCrit.all||0))||0)+(at.trait==="bb_sorry"&&wpn==="elbow"?.08*(at.trk!=null?at.trk:1):0)+(wpn==="elbow"?WID.elbowCrit:0));const scp=typeof scProc==="function"?(crit?scProc(F,at,"crit",wpn):at.hp<45?scProc(F,at,"clutch"):null):null;const q=crit?(wpn==="elbow"?WID.elbowQ:1.6):.6+rng()*.6;if(at.rage)at.rage--;
-      let dmg=1.35*W_INFO[wpn].imp*q*(.6+(BAL.specPow?effA(at,"power"):a.power)/25)*(1-d.guard/70)*(1.25-d.dur/40)*(1+(at.sk.dmg[wpn]||0))*(bA&&bA.w===wpn?1+.3*bA.pw:1)*(1+fury*TRV.furyDmg)*(at.libOn?trm(TRV.lib,at):1)*(at.trait==="rock"?trm(TRV.rockAtk,at):1)*(df.trait==="rock"?trm(TRV.rockDef,df):1)*(at.ph&&at.ph.dmg||1)*(at.f.camp==="player"?1+(HERO_D[at.f.id]||0):1)*(1+(at.titleD||0))*(df.f.hurt?1-df.f.hurt.def*hurtW(df):1)*(at.trait==="cb_wave"?(F.round===at.waveR?1+.2*(at.trk!=null?at.trk:1):.96):1);const tg=at.tac.target;
+      let dmg=1.35*W_INFO[wpn].imp*q*(.6+(BAL.specPow?effA(at,"power"):a.power)/25)*(1-d.guard/70)*(1.25-d.dur/40)*(1+(at.sk.dmg[wpn]||0))*(bA&&bA.w===wpn?1+.3*bA.pw:1)*(1+fury*TRV.furyDmg)*(at.libOn?trm(TRV.lib,at):1)*(at.trait==="rock"?trm(TRV.rockAtk,at):1)*(df.trait==="rock"?trm(TRV.rockDef,df):1)*(at.ph&&at.ph.dmg||1)*(at.f.camp==="player"?1+(HERO_D[at.f.id]||0):1)*(1+(at.titleD||0))*(df.f.hurt?1-df.f.hurt.def*hurtW(df):1)*(at.trait==="cb_wave"?(F.round===at.waveR?1+.2*(at.trk!=null?at.trk:1):.96):1)*(1+(eAt&&eAt.dmg||0))*(1-(eDf&&eDf.ldmg||0));const tg=at.tac.target;if(eAt&&(eAt.dmg||eAt.cl>0&&clinch))edgeSay(F,at,df,log);if(eDf&&eDf.reach&&(wpn==="elbow"||wpn==="knee")&&!clinch)edgeSay(F,df,at,log);
       if(tg==="head")dmg*=1.1;if(tg==="body"){dmg*=.9;df.sta=clamp(df.sta-dmg*.9,0,100);}if(tg==="legs"&&(wpn==="kick"||wpn==="knee")){dmg*=.85;df.legs=Math.min(60,df.legs+dmg*.8);}
       if(wpn==="kick")df.sta=clamp(df.sta-dmg*WID.kickSta,0,100);if(wpn==="knee"&&clinch){df.sta=clamp(df.sta-dmg*WID.kneeClSta,0,100);if(crit){df.sta=clamp(df.sta-WID.kneeCritSta,0,100);df.gasp=1;}}
       if(at.f.venom){const V=at.f.venom,z=wpn+"/"+tg;if(at.venZ===z||(at.venZ&&at.venZ.split("/")[1]===tg&&rng()<.5)){const v0=df.ven||0;df.ven=Math.min(V.max,v0+1);
@@ -5510,7 +5523,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
         else if(df.ven===V.max&&v0<V.max){log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`พิษเต็มตัว! ${df.name}ขาเริ่มสั่น ทุกจังหวะเหมือนเลือดไหลออกไปเรื่อย ๆ`,k:"warn",ev:"venom",an:at.name,dn:df.name,venom:1});if(V.prey&&!at.preySaid){at.preySaid=1;log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`${at.name}ถอยออกไปวนรอบ ๆ ยิ้มกว้าง ปล่อยให้พิษทำงานแทน… เหมือนงูที่รอเหยื่อหมดแรง`,k:"warn"});}}}
         at.venZ=z;}
       // v1.32 "flash knockout": a clean crit to the head can drop anyone early — rarer for durable/guarded fighters, likelier when the attacker clearly outclasses
-      if(crit&&tg!=="body"&&(wpn!=="punch"||a.power>=10)&&rng()<clamp(.16+(wpn==="kick"&&tg==="head"?WID.kickFlash:0)+(ovr(a)-ovr(d))*.06-(d.dur-8)*.012+Math.max(0,a.power-12)*BAL.flashPow,.05,.45)){dmg+=10+rng()*8;at.flash=1;}
+      if(crit&&tg!=="body"&&(wpn!=="punch"||a.power>=10)&&rng()<clamp(.16+(eAt&&eAt.flash||0)+(wpn==="kick"&&tg==="head"?WID.kickFlash:0)+(ovr(a)-ovr(d))*.06-(d.dur-8)*.012+Math.max(0,a.power-12)*BAL.flashPow,.05,.45)){dmg+=10+rng()*8;at.flash=1;}
       at.rw[wpn]++;at.rdmg+=dmg;at.rlanded++;
       df.hp-=dmg;df.sta=clamp(df.sta-dmg*STA.hit*(df.f.hurt?1-df.f.hurt.sta*hurtW(df):1),0,100);at.landed++;at.wl[wpn]++;at.dmgDealt+=dmg;const p=W_INFO[wpn].pts*q*(1+(at.sk.pts[wpn]||0))*(df.trait==="rock"?trm(TRV.rockPts,df):1)*(at.trait==="bb_sorry"&&(wpn==="punch"||wpn==="kick")?.9:1)*(wpn==="punch"?1+WID.comboPts*Math.min(WID.comboMax,at.combo||0):1);at.pts+=p;at.rpts+=p;
       if(wpn==="punch")at.combo=(at.combo||0)+1;df.combo=0; /* combo = punches landed since she last missed or got hit */
@@ -5530,7 +5543,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
         if(df.kd>=3){F.over=true;F.result={win:at===F.A?"A":"B",type:"TKO (ล้ม 3 ครั้ง)",round:F.round};}}
     } else {
       const sorry=df.trait==="bb_sorry"&&df.sorryR!==F.round;
-      const ctrP=sorry?1:clamp(d.counter/20*.32+md.ctr-fatD+df.sk.ctr+(df.rage?.2:0)+(bD?.18*bD.pw:0)+(df.trait==="tt_calc"?Math.min(.16,.02*(df.calcN||0))*(df.trk!=null?df.trk:1):0),0,.8)*(df.trait==="eye"?trm(TRV.eyeCtr,df):1)*(at.trait==="cb_unread"?1-.15*(at.trk!=null?at.trk:1):1)*(df.trait==="cb_unread"?.9:1);
+      const ctrP=sorry?1:clamp(d.counter/20*.32+(eDf&&eDf.ctr||0)+md.ctr-fatD+df.sk.ctr+(df.rage?.2:0)+(bD?.18*bD.pw:0)+(df.trait==="tt_calc"?Math.min(.16,.02*(df.calcN||0))*(df.trk!=null?df.trk:1):0),0,.8)*(df.trait==="eye"?trm(TRV.eyeCtr,df):1)*(at.trait==="cb_unread"?1-.15*(at.trk!=null?at.trk:1):1)*(df.trait==="cb_unread"?.9:1)*(eAt&&eAt.noCtr?1-eAt.noCtr:1)*(clinch&&eAt&&eAt.clNoCtr?1-eAt.clNoCtr:1);if(eAt&&(eAt.noCtr||clinch&&eAt.clNoCtr))edgeSay(F,at,df,log);if(eDf&&eDf.ctr)edgeSay(F,df,at,log);
       if(rng()<ctrP){at.combo=0;const cw=sorry?"elbow":(clinch?[["knee",d.knee],["elbow",d.elbow]]:[["punch",d.punch],["kick",d.kick],["elbow",d.elbow*.95]]).sort((x,y)=>y[1]-x[1])[0][0];if(sorry)df.sorryR=F.round;
         const rc=!!df.rage||rng()<WID.ctrCrit+d.counter/20*WID.ctrCritK+(df.sk.scCrit&&(df.sk.scCrit.all||0)||0);if(df.rage)df.rage--;const dmg=1.3*W_INFO[cw].imp*(rc?WID.ctrCritQ:.7+rng()*.5)*(.6+(BAL.specPow?effA(df,"power"):d.power)/25)*(1-a.guard/70)*(1.25-a.dur/40)*(1+d.counter/20*WID.ctrDmgK+df.sk.ctrDmg+(df.trait==="bb_bua"?.04*(df.buaN||0)*(df.trk!=null?df.trk:1):0))*(df.libOn?trm(TRV.lib,df):1)*(df.trait==="rock"?trm(TRV.rockAtk,df):1)*(at.trait==="rock"?trm(TRV.rockDef,at):1);
         at.hp-=dmg;at.sta=clamp(at.sta-dmg*STA.hit,0,100);df.landed++;df.thrown++;df.wl[cw]++;df.dmgDealt+=dmg;df.rw[cw]++;df.rdmg+=dmg;df.rlanded++;df.rthrown++;const p=W_INFO[cw].pts*.9;df.pts+=p;df.rpts+=p;
@@ -13470,7 +13483,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.463";
+const VERSION="1.91.464";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -13900,8 +13913,11 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const tg=(k,label)=>`<label class="settog"><input type="checkbox" data-act="setopt" data-k="${k}" ${SETTINGS[k]?"checked":""}><span>${label}</span></label>`;
   const sec=(title,inner)=>`<div class="setsec"><h4>${title}</h4><div class="sets">${inner}</div></div>`;
   const fold=(title,inner)=>`<details class="setsec setfold"><summary>${title}</summary><div class="sets">${inner}</div></details>`;
-  const general=`<div class="set"><span><b>ภาษา · Language</b><small>สลับแล้วเกมจะโหลดใหม่ เซฟยังอยู่</small></span>${langSwitch()}</div>${fsHTML()}${G?`<div class="set"><span><b>ใส่โค้ด</b><small>รับโค้ดอีเวนต์ได้ใน Discord ของเกม (ปุ่มด้านล่าง)</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="โค้ด" aria-label="โค้ด"><button class="btn sm primary" data-act="redeem">ใช้โค้ด</button></span></div>${commHTML()}${typeof codeContentHTML==="function"?codeContentHTML():""}`:commHTML()}
-   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>คู่มือเกม</b><small>สารานุกรมเกม · สไตล์มวย ใครแพ้ทางใคร · คำศัพท์</small></span><span class="setguide-go">›</span></button>${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
+  /* v1.91.464 (Man: "tidy Settings so it's easy to use"): guide first, then what people change most (sound, screen, language),
+     then play options, character/camp, code & community, and saves/other folded at the bottom */
+  const guide=`<button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>คู่มือเกม</b><small>สารานุกรมเกม · อาวุธและสไตล์มวย ใครแพ้ทางใคร · คำศัพท์</small></span><span class="setguide-go">›</span></button>`;
+  const screen=`${fsHTML()}<div class="set"><span><b>ภาษา · Language</b><small>สลับแล้วเกมจะโหลดใหม่ เซฟยังอยู่</small></span>${langSwitch()}</div>`;
+  const comm=`${G?`<div class="set"><span><b>ใส่โค้ด</b><small>รับโค้ดอีเวนต์ได้ใน Discord ของเกม</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="โค้ด" aria-label="โค้ด"><button class="btn sm primary" data-act="redeem">ใช้โค้ด</button></span></div>${typeof codeContentHTML==="function"?codeContentHTML():""}`:""}${commHTML()}${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="set"><span><b>เสียง</b><small>ปี่ชวา กลองแขก ฉิ่ง · เสียงต่อย เตะ ระฆัง เสียงเชียร์</small></span><span class="obtns">${tg("music","🎵 เพลง")}${tg("sfx","🔊 เอฟเฟกต์")}</span></div>`;
   const play=t("coach","ครูแดงแนะนำ","ครูคอยไกด์ในหน้าค่าย ข้อเสนอไฟต์ และช่วงพักยก")+t("askEnd","ถามก่อนจบสัปดาห์","เตือนเมื่อยังมีสิ่งที่ยังไม่ได้ทำในสัปดาห์นี้")+t("quick","เล่นเร็ว","ข้ามฉากฝึกซ้อมตอนจบสัปดาห์ ไปสรุปผลทันที")+(typeof xmasOn==="function"&&xmasOn()?t("snow","หิมะตก","หิมะโปรยเบา ๆ ช่วงอีเวนต์คริสต์มาส")+t("xcamp","ค่ายชุดคริสต์มาส","ช่วงอีเวนต์ ตึกในค่ายแต่งไฟและพวงหรีดคริสต์มาส"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>ตัวละครของคุณ</b><small>${esc(G.player.name)} · เปลี่ยนชื่อ หน้าตา และชุดได้ตลอด</small></span><button class="btn sm" data-act="avedit">แก้ไขตัวละคร</button></div>${t("mgrShow","แสดงตัวคุณในฉากสนทนา","ภาพอนิเมะของคุณยืนคู่กับสาว ๆ ตอนคุณพูด · ปิดได้ถ้าไม่อยากเห็นตัวเอง")}`:""}${G?`<div class="set"><span><b>📸 การ์ดอวดค่าย</b><small>เซฟการ์ดค่ายเป็นสติกเกอร์ไว้แปะสตอรี่</small></span><button class="btn sm gold" data-act="showcase">เปิด</button></div>`:""}${t("classicCamp","ค่ายแบบคลาสสิก","วาดค่ายด้วยพิกเซลแบบเดิม · ปิดไว้จะเห็นค่ายภาพใหม่ มีฟ้า ฝน และกลางคืน")}`;
@@ -13909,7 +13925,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>เซฟก่อนอัปเดต</b><small>เก็บไว้ตอนเกมอัปเดต · v${esc(String(bakInfo(UI.slot).ver))} สัปดาห์ ${bakInfo(UI.slot).week}</small></span><button class="btn sm" data-act="bakrestore">กู้คืน</button></div>`:""}
    <div class="set"><span><b>สำรองเซฟเป็นไฟล์</b><small>เก็บไฟล์ไว้เอง ย้ายเครื่องหรือเบราว์เซอร์ก็นำเข้าได้</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">ส่งออก</button><label class="btn sm">นำเข้า<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>นำเข้าเซฟจากไฟล์</b><small>ไฟล์ที่เคยส่งออกไว้ จะลงช่อง 1</small></span><label class="btn sm">นำเข้า<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>ย้ายรหัสเซฟ</b><small>ย้ายเซฟระหว่าง Facebook กับ Safari</small></span><a class="btn sm" href="./rescue-save.html">ย้ายรหัสเซฟ</a></div>`;
-  return `<h2>ตั้งค่า</h2>${sec("เสียง",sound)}${sec("ทั่วไป",general)}${sec("การเล่น",play)}${sec("ตัวละครและค่าย",look)}${fold("💾 เซฟ",saves)}${fold("อื่น ๆ",t("analytics","ส่งสถิติการเล่น (ไม่ระบุตัวตน)","ช่วยทีมรู้ว่าคนเล่นถึงไหน ส่วนไหนสนุก · ไม่เก็บชื่อ เซฟ หรือข้อมูลส่วนตัว"))}
+  return `<h2>ตั้งค่า</h2><div class="sets setguidewrap">${guide}</div>${sec("เสียงและหน้าจอ",sound+screen)}${sec("การเล่น",play)}${look?sec("ตัวละครและค่าย",look):""}${sec("โค้ดและชุมชน",comm)}${fold("💾 เซฟ",saves)}${fold("อื่น ๆ",t("analytics","ส่งสถิติการเล่น (ไม่ระบุตัวตน)","ช่วยทีมรู้ว่าคนเล่นถึงไหน ส่วนไหนสนุก · ไม่เก็บชื่อ เซฟ หรือข้อมูลส่วนตัว"))}
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["ความพร้อม","สภาพร่างกายวันชก ยิ่งสูงยิ่งชกได้เต็มที่ ลดลงเมื่อล้าหรือบาดเจ็บ"],["ความล้า","สะสมจากการซ้อม เกิน 70 เริ่มเสี่ยงบาดเจ็บ ลดได้ด้วยพักฟื้น ห้องฟื้นฟู ครัว"],
  ["กำลังใจ","ยิ่งสูงยิ่งชกแม่น ขึ้นจากชนะ เดต ทำบุญ ลดเมื่อแพ้หรือซ้อมหนักเกิน"],["ความสนิท","ความผูกพันกับคุณ ปลดฉากพิเศษ ท่าไม้ตายที่ 60 และเพิ่มโอกาสโหมดเลือดเดือด"],
@@ -24098,6 +24114,8 @@ const GUIDE=[
   gp("ค่าพลังเต็ม <b>20</b> ยิ่งใกล้เต็มยิ่งขึ้นช้า ซ้อมโปรแกรมที่ตรงสายของตัวเองจะขึ้นได้ไกลกว่า")+
   gh("ดูเทปและฝึกแก้ทาง")+
   gl(["<b>ดูเทป</b> · เสียเงินนิดหน่อย แล้วรู้จุดอ่อน แผนที่ได้เปรียบ และสไตล์ของคู่ชก ข้อมูลใช้ได้ 8 สัปดาห์","<b>ฝึกแก้ทาง</b> · ดูเทปแล้วครูจะบอกโปรแกรมที่แก้อาวุธหลักของคู่ชก ให้ซ้อมสัปดาห์ก่อนชก วันชกอาวุธนั้นจะโดนเรายากขึ้น","<b>เตรียมไฟต์</b> · ซ้อมเบาในสัปดาห์ที่ชก ได้ความพร้อมเพิ่ม และยังเก็บโบนัสแก้ทางไว้ได้"])+
+  gh("คู่ซ้อม")+
+  gl(["ค่ายมีนักมวย 2 คนขึ้นไป จับคู่ซ้อมได้สัปดาห์ละคู่ (กดให้จับเองหรือปักคู่ไว้)","ซ้อมคู่ได้ผลมากขึ้น ยิ่งเข้าขา (Lv.1–3) ยิ่งได้มาก แต่ล้าเพิ่มนิดหน่อย","บาดเจ็บหรือไม่อยู่ค่าย ซ้อมคู่ไม่ได้","คู่ร่วมสายที่เข้าขาถึง Lv.3 ได้ <b>ท่าคู่</b> ติดตัวทั้งสองคน"])+
   gtip("สัปดาห์ก่อนชกให้ฝึกแก้ทาง แล้วสัปดาห์ที่ชกให้เตรียมไฟต์ จะได้โบนัสทั้งสองอย่าง")},
  {id:"fight",ic:"⚔",t:"บนเวที",h:()=>
   gh("ก่อนขึ้นชก")+
@@ -24106,6 +24124,8 @@ const GUIDE=[
   gl(["กดใช้ <b>สกิล</b> ได้ยกละ 1 ท่า ใช้แล้วท่านั้นต้องพัก 1 ยก","สกิลกินแรงจาก <b>หลอดทอง</b> ท่าขั้นสูงกินแรงมากขึ้น ถ้าแรงไม่พอจะกดไม่ได้","เจ็บหนักหรือคะแนนตามหลัง นักมวยอาจเข้า <b>โหมดเลือดเดือด</b> สวนแรงขึ้นและคริง่ายขึ้นชั่วครู่ ไฟต์ละครั้ง"])+
   gh("พักยก")+
   gl([`<b>คำสั่งมุมเวที</b> · ${Object.values(CORNER).map(C=>C.name).join(" · ")}`,"<b>นวดมุม</b> (มินิเกม) · ถูกครบได้แรงคืน +20 ถูก 2 ใน 3 ได้ +10"])+
+  gh("อาวุธแต่ละแบบ")+
+  gl(["<b>หมัด</b> · หมัดชุด ยิ่งเข้าติดกันยิ่งแม่นและได้แต้มเพิ่ม (ขึ้น <i>หมัดชุด xN</i>) ถ้าพลาดแล้วโดนสวน ชุดจะหลุด","<b>เตะ</b> · แต้มเยอะ ดูดแรงคู่ชก เตะหัวมีลุ้นน็อก แต่โดนยกแข้งรับได้","<b>เข่า</b> · เก่งที่สุดในการปล้ำ ดูดแรงคู่ชกหนัก คริเข้าลำตัวแล้วคู่ชก <i>หอบ</i>","<b>ศอก</b> · คริบ่อยและแรงที่สุด ทำแผลแตกจนแพทย์สั่งยุติได้ แต่ระยะสั้น","<b>สวนกลับ</b> · สวนเมื่อคู่ชกออกอาวุธพลาด ยิ่งค่าสวนสูงยิ่งสวนคริบ่อย (ขึ้น <i>Critical!</i>) สวนด้วยอาวุธที่ถนัดที่สุด และสวนคริทำคู่ชกล้มได้"])+
   gh("แพ้ชนะยังไง")+
   gp("น็อกเอาต์ หรือ TKO (ล้มหลายครั้ง หรือแพทย์สั่งยุติ) ถ้าครบยกจะตัดสินด้วยคะแนน")+
   gp("แผนไฟต์กับสไตล์มวยเป็นคนละเรื่องกัน")+glink("style","อ่านเรื่องสไตล์มวย")},
@@ -24114,7 +24134,9 @@ const GUIDE=[
   styTableHTML()+
   gp(`<b>วิธีจำ</b> · ${STY_ORDER.map(k=>FSTYLE[k]).join(" → ")} → ${FSTYLE.power}`)+gp("แต่ละแบบชนะ 2 แบบที่อยู่ถัดไปทางขวา")+
   gh("ได้ทางแล้วดียังไง")+
-  gp("ฝั่งที่ได้ทางจะแม่นขึ้นและหลบได้ดีขึ้นทั้งไฟต์ ถ้าฝีมือพอ ๆ กัน ฝั่งที่ได้ทางมักชนะ")+
+  gp("ฝั่งที่ได้ทางแม่นขึ้นและหลบดีขึ้นเล็กน้อย และ<b>เกิดเหตุการณ์จริงในเวที</b>ตามคู่ ระหว่างไฟต์จะขึ้นข้อความ <i>แพ้ทาง!</i> บอกว่าเกิดอะไร")+
+  gl(["<b>รอสวน</b> ชนะหมัดหนัก/ฟุตเวิร์ก · ทุกลูกที่คู่ชกพลาดมีโอกาสโดนสวนมากขึ้น","<b>บุกกดดัน</b> ชนะรอสวน · ดันติดเชือกจนแทบสวนไม่ได้ และโดนหนักกว่าปกติ","<b>วงใน</b> ชนะรอสวน/หมัดหนัก · เข้าปล้ำง่ายขึ้น ในการปล้ำสวนยาก หมัดหนักเหวี่ยงไม่เต็มแรง","<b>ฟุตเวิร์ก</b> ชนะวงใน/บุกกดดัน · ถีบกันระยะ คู่ชกเข้าปล้ำยาก ศอกเข่านอกการปล้ำระยะไม่ถึง และเสียแรงตอนไล่","<b>หมัดหนัก</b> ชนะบุกกดดัน/ฟุตเวิร์ก · คนที่เดินเข้ามาโดนหนักขึ้น หมัดเดียวมีลุ้นน็อก"])+
+  gp("ถ้าฝีมือพอ ๆ กัน ฝั่งที่ได้ทางชนะราว 6–8 ใน 10 ไฟต์")+
   gh("ดูสไตล์คู่ชกยังไง")+
   gp("<b>ดูเทป</b>คู่ชกก่อน แล้วหน้าข้อมูลไฟต์จะขึ้นป้าย <i class=\"stye up\">ได้ทาง</i> <i class=\"stye dn\">เสียทาง</i> หรือ <i class=\"stye eq\">สูสี</i> ถ้าเสียทาง เกมจะบอกว่าใครในค่ายได้ทางคู่ชกคนนี้")+
   gh("เปลี่ยนสไตล์ได้ไหม")+
@@ -24129,8 +24151,9 @@ const GUIDE=[
   gl(["<b>สกิลกดใช้</b> · พาขึ้นเวทีได้ <b>3 ท่า</b> แล้วกดใช้ระหว่างยก","<b>สกิลติดตัว</b> · ทำงานเองตลอด ไม่ต้องกด"])+
   gh("พลังแฝง")+
   gl(["นักมวยหลักมีพลังแฝง 2 แบบ สลับได้ในหน้าสกิล","อัปได้ Lv.1–10 ใช้เลเวลละ 5 แต้ม · Lv.3 แรงเต็ม เลเวลต่อจากนั้นแรงขึ้นอีกนิด"])+
+  gl(["แชมป์ภาคที่เข้าค่ายแล้วก็มีพลังแฝงของตัวเอง 2 แบบ ทุกแบบมีข้อดีคู่ข้อเสีย"])+
   gh("อื่น ๆ")+
-  gl(["สายที่อัปมากที่สุดกำหนด <b>สไตล์ในไฟต์</b>","<b>รีเซ็ตสกิล</b> · ครั้งแรกฟรี ครั้งต่อไป ฿10,000 / ฿20,000 / ฿30,000","<b>ท่าไม้ตายประจำตัว</b> · ปลดเมื่อสนิทถึง ♥ Lv.7"])+glink("style","อ่านเรื่องสไตล์มวย")},
+  gl(["<b>อลิเซีย</b> มีคิวคอนเสิร์ตกับวงทุก 4–6 สัปดาห์ แจ้งล่วงหน้า 2 สัปดาห์ สัปดาห์นั้นรับไฟต์ให้เธอไม่ได้ ซ้อมได้น้อยลง แต่ค่ายได้ส่วนแบ่ง","สายที่อัปมากที่สุดกำหนด <b>สไตล์ในไฟต์</b>","<b>รีเซ็ตสกิล</b> · ครั้งแรกฟรี ครั้งต่อไป ฿10,000 / ฿20,000 / ฿30,000","<b>ท่าไม้ตายประจำตัว</b> · ปลดเมื่อสนิทถึง ♥ Lv.7"])+glink("style","อ่านเรื่องสไตล์มวย")},
  {id:"career",ic:"🏆",t:"เส้นทางนักมวย",h:()=>
   gh("ตารางคะแนน")+
   gl(["นักมวยแบ่งเป็น <b>รุ่น A และรุ่น B</b> แต่ละรุ่นมีตารางคะแนนของตัวเอง","ชนะได้ 3 แต้ม (ชนะคนที่อ่อนกว่ามากได้ 2) · ชนะคนที่เก่งกว่าได้โบนัส +1 · เสมอได้ 1","ไฟต์งานวัด ไฟต์พิเศษ และไฟต์นอกตาราง ได้เงินกับประสบการณ์ แต่ไม่นับแต้ม"])+
@@ -24151,6 +24174,8 @@ const GUIDE=[
   gl(["หักงวดละ ฿5,000 ทุก 4 สัปดาห์ให้เอง <b>ไม่มีดอกเบี้ย</b> ผ่อนไปเรื่อย ๆ ก็หมดเองในราวปีที่ 2","จะปิดหนี้ก้อนเดียวก็ได้ (หน้าจัดการค่าย) ได้ชื่อเสียง +2 และฉากพิเศษ แต่ไม่ได้ประหยัดเงิน","ปีแรกเงินตึง เก็บเงินไว้ซ้อมและสร้างของก่อนดีกว่า แล้วค่อยปิดหนี้ตอนเงินเหลือ"])+
   gh("สร้างของในค่าย")+
   gl(["<b>อุปกรณ์ซ้อม</b> · ซ้อมได้ผลมากขึ้น","<b>ห้องฟื้นฟู ครัว</b> · หายล้าเร็ว บาดเจ็บน้อยลง","<b>ลานสอนคอร์ส ป้ายโปรโมท</b> · นักเรียนมากขึ้น","<b>ห้องดูเทป</b> · ดูเทปครึ่งราคา","บางอย่างเปิดเมื่อถึงสัปดาห์หรือชื่อเสียงที่กำหนด"])+
+  gh("เรื่องเล็ก ๆ ในค่าย")+
+  gl(["บางสัปดาห์จะมีการ์ดเหตุการณ์ขึ้นมา (หลังคารั่ว ชาวบ้านเอาผลไม้มาฝาก ฯลฯ) บางใบให้เลือกสองทาง","เกมใหม่จะค่อย ๆ เปิดของในค่ายทีละอย่างในช่วงสัปดาห์แรก ๆ ครูแดงจะมาสอนทุกครั้ง ปุ่มที่เพิ่งเปิดมีป้าย <i>ใหม่</i>"])+
   gtip("สร้างของที่เพิ่มนักเรียนก่อน เงินจะเข้าทุกสัปดาห์ แล้วค่อยสร้างของที่ช่วยการซ้อม")},
  {id:"heart",ic:"💖",t:"ความสัมพันธ์",h:()=>
   gl(["<b>ความสนิท ♥</b> · เพิ่มจากการชวนเที่ยว คุย ให้ของขวัญ และอัปการ์ดของคนนั้น","สนิทมากขึ้นจะปลดฉากพิเศษ ถึง ♥ Lv.7 ปลด<b>ท่าไม้ตายประจำตัว</b> และเข้าโหมดเลือดเดือดง่ายขึ้น","<b>ความเชื่อใจ</b> · ยิ่งสูง คำสั่งมุมเวทียิ่งได้ผล ถ้าถึง 60 แพ้แล้วกำลังใจจะลดน้อยลง","ความเชื่อใจเพิ่มจากทำบุญ ไหว้ครู ไม่ซ้อมหนักเกินไป และค่ายไม่ติดหนี้","<b>กำลังใจ</b> · ยิ่งสูงยิ่งชกแม่น ชนะแล้วเพิ่ม แพ้แล้วลด"])+
@@ -26962,7 +26987,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="d07a677aad";
+var B="7125548d40";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

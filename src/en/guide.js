@@ -37,6 +37,8 @@ const GUIDE=[
   gp("Stats max out at <b>20</b> and grow slower near the top. Training her own fighting type goes further")+
   gh("Scouting and counter-training")+
   gl(["<b>Scout</b> · pay a little to learn the opponent's weak spots, best plan and fight style. Good for 8 weeks","<b>Counter-training</b> · after scouting, the coach names the program that answers the opponent's main weapon. Train it the week before the fight and that weapon lands on you less","<b>Fight prep</b> · light training in fight week for extra readiness, and she keeps the counter-training bonus"])+
+  gh("Sparring partners")+
+  gl(["With 2+ fighters, pick a sparring pair each week (auto, or pin a pair)","Sparring gives more gains, more the better the rapport (Lv.1–3), with a little extra fatigue","Injured or away fighters can't spar","Lineage pairs that reach Lv.3 learn a <b>pair move</b> both keep"])+
   gtip("Counter-train the week before the fight, then do fight prep in fight week to get both bonuses")},
  {id:"fight",ic:"⚔",t:"In the ring",h:()=>
   gh("Before the fight")+
@@ -45,6 +47,8 @@ const GUIDE=[
   gl(["Use one <b>skill</b> per round. After that, the move rests for a round","Skills use stamina from the <b>gold bar</b>. Higher ranks cost more, and you can't use one without enough","When badly hurt or behind on points she may enter <b>blood-boil mode</b>: harder counters and easier crits for a moment, once per fight"])+
   gh("Corner")+
   gl([`<b>Corner orders</b> · ${Object.values(CORNER).map(C=>C.name).join(" · ")}`,"<b>Corner massage</b> (minigame) · all correct gives +20 stamina back, 2 of 3 gives +10"])+
+  gh("Each weapon")+
+  gl(["<b>Punch</b> · combos: each punch landed in a row aims better and scores more (<i>COMBO xN</i>); a miss that gets countered breaks the combo","<b>Kick</b> · big points, drains stamina, head kicks can knock out, but can be checked","<b>Knee</b> · the best weapon in the clinch, drains the opponent's stamina hard; a crit to the body leaves her <i>gasping</i>","<b>Elbow</b> · crits the most and hardest, cuts that can make the doctor stop the fight, but short range","<b>Counter</b> · strikes back when the opponent misses. The higher the counter stat, the more often it's a critical (<i>Critical!</i>). Counters come back with her best weapon, and a critical counter can drop the opponent"])+
   gh("How fights are won")+
   gp("Knockout, or TKO (down too many times, or the doctor stops it). If it goes the distance, it's decided on points")+
   gp("A fight plan and a fight style are two different things")+glink("style","Read about fight styles")},
@@ -53,7 +57,9 @@ const GUIDE=[
   styTableHTML()+
   gp(`<b>How to remember</b> · ${STY_ORDER.map(k=>FSTYLE[k]).join(" → ")} → ${FSTYLE.power}`)+gp("Each style beats the next two to the right")+
   gh("Why the edge matters")+
-  gp("The side with the edge lands more and dodges better all fight. When skills are close, the side with the edge usually wins")+
+  gp("The side with the edge aims and dodges a little better, and <b>it plays out in the ring</b>: during the fight a <i>Style mismatch!</i> line says what's happening")+
+  gl(["<b>Counter</b> beats Power/Footwork · every miss by the opponent is more likely to be countered","<b>Pressure</b> beats Counter · pins her on the ropes so she can barely counter, and every blow lands harder","<b>Inside</b> beats Counter/Power · clinches more easily, countering is hard in the clinch, and heavy punches can't swing at full power","<b>Footwork</b> beats Inside/Pressure · teeps keep range: the opponent struggles to clinch, elbows and knees outside the clinch fall short, and chasing burns her stamina","<b>Power</b> beats Pressure/Footwork · whoever walks in gets hit harder, and one punch can knock her out"])+
+  gp("If skill is about even, the side with the edge wins roughly 6–8 fights in 10.")+
   gh("How to see the opponent's style")+
   gp("<b>Scout</b> the opponent first, then the fight info shows <i class=\"stye up\">Edge</i> <i class=\"stye dn\">Outmatched</i> or <i class=\"stye eq\">Even</i> If you're outmatched, the game tells you who in the camp has the edge on this opponent")+
   gh("Can a style change?")+
@@ -68,8 +74,9 @@ const GUIDE=[
   gl(["<b>Active skills</b> · take <b>3</b> into the ring and use them between rounds","<b>Passive skills</b> · always work, no button"])+
   gh("Hidden power")+
   gl(["Main fighters have 2 hidden powers and can switch them on the skill page","Levels 1–10, 5 points each · Lv.3 is full strength, each level after adds a little more"])+
+  gl(["Regional champions who join the camp have two hidden powers of their own too, each with an upside and a downside."])+
   gh("Others")+
-  gl(["The line with the most points sets her <b>fight style</b>","<b>Skill reset</b> · the first is free, then ฿10,000 / ฿20,000 / ฿30,000","<b>Signature move</b> · unlocks at ♥ Lv.7 bond"])+glink("style","Read about fight styles")},
+  gl(["<b>Alicia</b> has a concert with her band every 4–6 weeks, announced 2 weeks ahead. That week she can't take a fight and trains less, but the camp gets a share.","The line with the most points sets her <b>fight style</b>","<b>Skill reset</b> · the first is free, then ฿10,000 / ฿20,000 / ฿30,000","<b>Signature move</b> · unlocks at ♥ Lv.7 bond"])+glink("style","Read about fight styles")},
  {id:"career",ic:"🏆",t:"The fighter's road",h:()=>
   gh("Standings")+
   gl(["Fighters are split into <b>Division A and Division B</b>, each with its own table","A win is 3 points (2 against someone much weaker) · beating someone stronger gives +1 · a draw is 1","Temple fair, special and off-the-books fights pay money and EXP but don't count for points"])+
@@ -90,6 +97,8 @@ const GUIDE=[
   gl(["฿5,000 is taken every 4 weeks automatically, <b>no interest</b> — it pays itself off around year 2","You can clear it in one go (Camp Management) for +2 fame and a special scene, but it does not save money","Money is tight in year one — spend on training and upgrades first, then clear the debt when there's cash to spare"])+
   gh("Building the camp")+
   gl(["<b>Training gear</b> · training pays off more","<b>Recovery room, kitchen</b> · faster recovery, fewer injuries","<b>Class yard, promotion signs</b> · more students","<b>Tape analysis room</b> · scouting at half price","Some open only after a certain week or fame"])+
+  gh("Little things around camp")+
+  gl(["Some weeks a small camp-happening card pops up (a leaking roof, fruit from a neighbour…). Some let you choose between two options.","New games open camp features one by one over the first weeks. Kru Daeng teaches each one, and new buttons get a <i>New</i> tag."])+
   gtip("Build what brings students first so money comes in every week, then build what helps training")},
  {id:"heart",ic:"💖",t:"Relationships",h:()=>
   gl(["<b>Bond ♥</b> · grows from outings, talking, gifts, and leveling up her cards","More bond unlocks special scenes. At ♥ Lv.7 she unlocks her <b>signature move</b> and enters blood-boil mode more easily","<b>Trust</b> · higher makes corner orders work better. At 60, a loss hurts her morale less","Trust grows from merit-making, wai khru, not overtraining, and a camp with no debt","<b>Morale</b> · higher means she lands more. Goes up with wins, down with losses"])+

@@ -656,11 +656,22 @@ const HOT_TITLES={ploy:{name:"Undefeated Genius",desc:"more accurate, slips a li
   _:{name:"Red-Hot Form",desc:"slightly more accurate",prep:.035}};
 const hotForm=f=>!!f&&f.camp==="player"&&(f.wst||0)>=HOT_AT;
 const hotTitle=f=>HOT_TITLES[f&&f.id]||HOT_TITLES._;
+/* v1.91.464 (Man: "every style has a weakness — wait-and-counter gets crowded and hurt, elbows can't reach a kicker, knees cut the other side's wind; make the wheel stand out"):
+   half of the old flat edge stays, the rest is how the matchup actually plays in the ring, and the commentary says it once a fight.
+   EDGE[winner>loser] = what the winner gets / what the loser suffers */
+const STY_GEN=.7;
+const EDGE={"counter>power":{ctr:.1,t:"{w} reads {l}'s heavy punches — every miss is an opening to counter."},"counter>footwork":{ctr:.08,t:"{l} steps in and out right into {w}'s counter timing."},
+ "pressure>counter":{noCtr:.45,dmg:.12,t:"{w} pins {l} on the ropes — no room to wait for a counter, and every blow lands harder."},"pressure>inside":{cl:-.1,dmg:.06,t:"{w} drives {l} back before she can lock the neck."},
+ "inside>counter":{cl:.12,clNoCtr:.6,t:"{w} closes in and locks the neck; {l} has no room to counter inside."},"inside>power":{cl:.12,ldmg:.1,t:"{w} gets inside, so {l} can't swing with full power."},
+ "footwork>inside":{cl:-.14,reach:.08,chase:1.2,t:"{w} teeps to keep range; {l} can't get close — elbows and knees fall short."},"footwork>pressure":{reach:.08,chase:1.6,t:"{w} circles off to the side; {l} burns out chasing."},
+ "power>pressure":{dmg:.12,t:"{l} walks straight into {w}'s heavy punches."},"power>footwork":{flash:.08,dmg:.06,t:"{l} can circle away, but one heavy punch from {w} is enough."}};
+const styEW=S=>S&&S.edge?EDGE[S.edge]:null,styEL=S=>S&&S.edgeL?EDGE[S.edgeL]:null;
+function edgeSay(F,W,L,log){if(F.edgeSaid||!W||!W.edge)return;F.edgeSaid=1;const E=EDGE[W.edge];log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:W===F.A?"A":"B",t:"Style mismatch! "+E.t.replace(/\{w\}/g,W.name).replace(/\{l\}/g,L.name),k:"big",ev:"wake",an:W.name,dn:L.name});}
 function styleEdge(a,b){return FSTYLE_BEATS[a].includes(b)?1:FSTYLE_BEATS[b].includes(a)?-1:0;}
 /* v1.91.9: the style-wheel edge, kept as a removable bonus so a fighter can switch style mid-fight (Ladda's forms) */
 function styleApply(SA,SB){for(const S of [SA,SB])if(S.styB){S.prep-=S.styB.p;S.sk.evade-=S.styB.e;S.sk.ctr-=S.styB.c;S.styB=null;S.styleUp=0;}
   const e=styleEdge(SA.fst,SB.fst),W=e>0?SA:e<0?SB:null;if(!W)return;const L=W===SA?SB:SA,k=STY_K*(STY_PAIR[W.fst+">"+L.fst]||1);
-  W.styleUp=1;W.styB={p:k*.6,e:k*.4,c:W.fst==="counter"?k*.5:0};W.prep+=W.styB.p;W.sk.evade+=W.styB.e;W.sk.ctr+=W.styB.c;}
+  W.styleUp=1;W.edge=W.fst+">"+L.fst;L.edgeL=W.edge;const g=STY_GEN;W.styB={p:k*.6*g,e:k*.4*g,c:W.fst==="counter"?k*.5*g:0};W.prep+=W.styB.p;W.sk.evade+=W.styB.e;W.sk.ctr+=W.styB.c;}
 /* Ladda's "read": a form that switches to the style beating yours — more likely the more fights of yours are on tape; Fah's instinct can't be read */
 const READ_K=60,READ_MAX=.85;
 function readStyle(F,S,O,fall){if(S.readSty)return S.readSty;const n=O.f.rec?(O.f.rec.w||0)+(O.f.rec.l||0)+(O.f.rec.d||0):0,p=O.f.id==="fah"?0:Math.min(READ_MAX,n/READ_K),r=mulberry32((F.seed||1)+911);
@@ -851,7 +862,8 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
     if(F.gnd||at.f.grap){if(grapEx(F,at,df,rng,log,md)){for(const s of [F.A,F.B])s.sta=clamp(s.sta+STA.ex+s.f.a.stamina*STA.exK+s.sk.regen,0,100);
       for(const s of [F.A,F.B])if(s.burst&&--s.burst.left<=0)s.burst=null;F.ex++;F.rlog.push(...log);return log;}}
     // clinch?
-    const clinch=rng()<clamp(.12+ma.cl+(a.clinch-d.foot)*.02+Math.max(0,BAL.clGap-d.clinch)*BAL.clK,.03,.55); // v1.87.4: a fighter who never trained the clinch gets tied up more
+    const eAt=styEW(at),eDf=styEW(df),lAt=styEL(at),lDf=styEL(df);
+    const clinch=rng()<clamp(.12+ma.cl+(a.clinch-d.foot)*.02+Math.max(0,BAL.clGap-d.clinch)*BAL.clK+(eAt&&eAt.cl||0)+(lAt&&lAt.cl<0?lAt.cl:0),.03,.55); // v1.87.4: a fighter who never trained the clinch gets tied up more
     const items=clinch?[["knee",a.knee*ma.w.knee],["elbow",a.elbow*ma.w.elbow*.8]]:
       [["punch",a.punch*ma.w.punch],["kick",a.kick*ma.w.kick],["knee",a.knee*ma.w.knee*.5],["elbow",a.elbow*ma.w.elbow*.6]];
     const bA=at.burst&&at.burst.k==="atk"?at.burst:null,bD=df.burst&&df.burst.k==="def"?df.burst:null;
@@ -868,7 +880,8 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
     /* v1.87.4 balance: one weapon thrown again and again gets read inside the round, and a kick can be checked by a tight guard and good feet */
     const rtw=at.rtw||(at.rtw={punch:0,kick:0,knee:0,elbow:0}),rep=at.rthrown>=3?Math.max(0,(rtw[wpn]||0)/at.rthrown-BAL.repFree)*BAL.repPen:0;
     const chkP=wpn==="kick"&&!clinch?clamp((d.guard*.55+d.foot*.45-effA(at,"speed")*.3-BAL.chkBase)*BAL.chkK+rep*.6,0,BAL.chkMax):0;
-    const hitP=clamp(.42-rep+fury*.04+(atk-def)*.03+at.prep+at.mor+(at.careMor||0)-fatA+fatD-md.evade-md.guard-df.sk.evade-(df.ctrW===wpn?CTR_W*(df.ctrK!=null?df.ctrK:1):0)+(at.sk.hit[wpn]||0)+(at.hp<45?at.sk.clutch:0)+(at.rage?.1:0)+(at.gprep==="strike"&&F.open?.04:0)+(at.ph&&at.ph.hit||0)-(df.ph&&df.ph.ev||0)-(df.f.hurt?df.f.hurt.ev*hurtW(df):0)-(df.f.venom&&(at.ven||0)>=(df.f.venom.max||4)?(df.f.venom.prey||0):0)-(at.tac.target==="head"?.015:0)+df.legs/400+(bA&&bA.w===wpn?.12*bA.pw:0)-(bD?.12*bD.pw:0)+(wpn==="punch"?WID.comboHit*Math.min(WID.comboMax,at.combo||0):0),.12,.9)*(at.trait==="flow"?trm(TRV.flowAtk,at):1)*(df.trait==="flow"?trm(TRV.flowDef,df):1)*(df.witsOn?trm(TRV.wits,df):1)*(df.trait==="eye"?trm(TRV.eyeDef,df):1)*(1+fury*TRV.furyHit)*(at.libOn?trm(TRV.libHit,at):1)*chTraitHit(F,at,df);
+    const hitP=clamp(.42-rep+fury*.04+(atk-def)*.03+at.prep+at.mor+(at.careMor||0)-fatA+fatD-md.evade-md.guard-df.sk.evade-(df.ctrW===wpn?CTR_W*(df.ctrK!=null?df.ctrK:1):0)+(at.sk.hit[wpn]||0)+(at.hp<45?at.sk.clutch:0)+(at.rage?.1:0)+(at.gprep==="strike"&&F.open?.04:0)+(at.ph&&at.ph.hit||0)-(df.ph&&df.ph.ev||0)-(df.f.hurt?df.f.hurt.ev*hurtW(df):0)-(df.f.venom&&(at.ven||0)>=(df.f.venom.max||4)?(df.f.venom.prey||0):0)-(at.tac.target==="head"?.015:0)+df.legs/400+(bA&&bA.w===wpn?.12*bA.pw:0)-(bD?.12*bD.pw:0)+(wpn==="punch"?WID.comboHit*Math.min(WID.comboMax,at.combo||0):0)-(!clinch&&(wpn==="elbow"||wpn==="knee")&&eDf&&eDf.reach?eDf.reach:0),.12,.9)*(at.trait==="flow"?trm(TRV.flowAtk,at):1)*(df.trait==="flow"?trm(TRV.flowDef,df):1)*(df.witsOn?trm(TRV.wits,df):1)*(df.trait==="eye"?trm(TRV.eyeDef,df):1)*(1+fury*TRV.furyHit)*(at.libOn?trm(TRV.libHit,at):1)*chTraitHit(F,at,df);
+    if(eDf&&eDf.chase)at.sta=clamp(at.sta-eDf.chase,0,100);
     at.thrown++;at.rthrown++;rtw[wpn]=(rtw[wpn]||0)+1;at.sta=clamp(at.sta-STA.drain*W_INFO[wpn].cost*(STA.cA-a.stamina/STA.cB)*ma.sta*(1+Math.max(0,ma.aggr))*(1-at.sk.staSave),0,100);
     const tx=TXT[wpn][Math.floor(rng()*TXT[wpn].length)];
     const checked=chkP>0&&rng()<chkP;
@@ -876,7 +889,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
       log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`${df.name} checks the kick from ${at.name}. Shin meets shin!`,k:"miss",ev:"miss",w:wpn,cl:clinch,mside:at===F.A?"A":"B",an:at.name,dn:df.name});}
     else if(rng()<hitP){
       const crit=rng()<(at.rage?.35:.07+((at.sk.scCrit&&(at.sk.scCrit[wpn]||0)+(at.sk.scCrit.all||0))||0)+(at.trait==="bb_sorry"&&wpn==="elbow"?.08*(at.trk!=null?at.trk:1):0)+(wpn==="elbow"?WID.elbowCrit:0));const scp=typeof scProc==="function"?(crit?scProc(F,at,"crit",wpn):at.hp<45?scProc(F,at,"clutch"):null):null;const q=crit?(wpn==="elbow"?WID.elbowQ:1.6):.6+rng()*.6;if(at.rage)at.rage--;
-      let dmg=1.35*W_INFO[wpn].imp*q*(.6+(BAL.specPow?effA(at,"power"):a.power)/25)*(1-d.guard/70)*(1.25-d.dur/40)*(1+(at.sk.dmg[wpn]||0))*(bA&&bA.w===wpn?1+.3*bA.pw:1)*(1+fury*TRV.furyDmg)*(at.libOn?trm(TRV.lib,at):1)*(at.trait==="rock"?trm(TRV.rockAtk,at):1)*(df.trait==="rock"?trm(TRV.rockDef,df):1)*(at.ph&&at.ph.dmg||1)*(at.f.camp==="player"?1+(HERO_D[at.f.id]||0):1)*(1+(at.titleD||0))*(df.f.hurt?1-df.f.hurt.def*hurtW(df):1)*(at.trait==="cb_wave"?(F.round===at.waveR?1+.2*(at.trk!=null?at.trk:1):.96):1);const tg=at.tac.target;
+      let dmg=1.35*W_INFO[wpn].imp*q*(.6+(BAL.specPow?effA(at,"power"):a.power)/25)*(1-d.guard/70)*(1.25-d.dur/40)*(1+(at.sk.dmg[wpn]||0))*(bA&&bA.w===wpn?1+.3*bA.pw:1)*(1+fury*TRV.furyDmg)*(at.libOn?trm(TRV.lib,at):1)*(at.trait==="rock"?trm(TRV.rockAtk,at):1)*(df.trait==="rock"?trm(TRV.rockDef,df):1)*(at.ph&&at.ph.dmg||1)*(at.f.camp==="player"?1+(HERO_D[at.f.id]||0):1)*(1+(at.titleD||0))*(df.f.hurt?1-df.f.hurt.def*hurtW(df):1)*(at.trait==="cb_wave"?(F.round===at.waveR?1+.2*(at.trk!=null?at.trk:1):.96):1)*(1+(eAt&&eAt.dmg||0))*(1-(eDf&&eDf.ldmg||0));const tg=at.tac.target;if(eAt&&(eAt.dmg||eAt.cl>0&&clinch))edgeSay(F,at,df,log);if(eDf&&eDf.reach&&(wpn==="elbow"||wpn==="knee")&&!clinch)edgeSay(F,df,at,log);
       if(tg==="head")dmg*=1.1;if(tg==="body"){dmg*=.9;df.sta=clamp(df.sta-dmg*.9,0,100);}if(tg==="legs"&&(wpn==="kick"||wpn==="knee")){dmg*=.85;df.legs=Math.min(60,df.legs+dmg*.8);}
       if(wpn==="kick")df.sta=clamp(df.sta-dmg*WID.kickSta,0,100);if(wpn==="knee"&&clinch){df.sta=clamp(df.sta-dmg*WID.kneeClSta,0,100);if(crit){df.sta=clamp(df.sta-WID.kneeCritSta,0,100);df.gasp=1;}}
       if(at.f.venom){const V=at.f.venom,z=wpn+"/"+tg;if(at.venZ===z||(at.venZ&&at.venZ.split("/")[1]===tg&&rng()<.5)){const v0=df.ven||0;df.ven=Math.min(V.max,v0+1);
@@ -884,7 +897,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
         else if(df.ven===V.max&&v0<V.max){log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`Full venom! ${df.name}'s legs start to shake — every beat feels like blood slowly draining away`,k:"warn",ev:"venom",an:at.name,dn:df.name,venom:1});if(V.prey&&!at.preySaid){at.preySaid=1;log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`${at.name} backs off and circles, grinning wide, letting the venom do the work… like a snake waiting for its prey to tire`,k:"warn"});}}}
         at.venZ=z;}
       // v1.32 "flash knockout": a clean crit to the head can drop anyone early — rarer for durable/guarded fighters, likelier when the attacker clearly outclasses
-      if(crit&&tg!=="body"&&(wpn!=="punch"||a.power>=10)&&rng()<clamp(.16+(wpn==="kick"&&tg==="head"?WID.kickFlash:0)+(ovr(a)-ovr(d))*.06-(d.dur-8)*.012+Math.max(0,a.power-12)*BAL.flashPow,.05,.45)){dmg+=10+rng()*8;at.flash=1;}
+      if(crit&&tg!=="body"&&(wpn!=="punch"||a.power>=10)&&rng()<clamp(.16+(eAt&&eAt.flash||0)+(wpn==="kick"&&tg==="head"?WID.kickFlash:0)+(ovr(a)-ovr(d))*.06-(d.dur-8)*.012+Math.max(0,a.power-12)*BAL.flashPow,.05,.45)){dmg+=10+rng()*8;at.flash=1;}
       at.rw[wpn]++;at.rdmg+=dmg;at.rlanded++;
       df.hp-=dmg;df.sta=clamp(df.sta-dmg*STA.hit*(df.f.hurt?1-df.f.hurt.sta*hurtW(df):1),0,100);at.landed++;at.wl[wpn]++;at.dmgDealt+=dmg;const p=W_INFO[wpn].pts*q*(1+(at.sk.pts[wpn]||0))*(df.trait==="rock"?trm(TRV.rockPts,df):1)*(at.trait==="bb_sorry"&&(wpn==="punch"||wpn==="kick")?.9:1)*(wpn==="punch"?1+WID.comboPts*Math.min(WID.comboMax,at.combo||0):1);at.pts+=p;at.rpts+=p;
       if(wpn==="punch")at.combo=(at.combo||0)+1;df.combo=0; /* combo = punches landed since she last missed or got hit */
@@ -904,7 +917,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
         if(df.kd>=3){F.over=true;F.result={win:at===F.A?"A":"B",type:"TKO (3 knockdowns)",round:F.round};}}
     } else {
       const sorry=df.trait==="bb_sorry"&&df.sorryR!==F.round;
-      const ctrP=sorry?1:clamp(d.counter/20*.32+md.ctr-fatD+df.sk.ctr+(df.rage?.2:0)+(bD?.18*bD.pw:0)+(df.trait==="tt_calc"?Math.min(.16,.02*(df.calcN||0))*(df.trk!=null?df.trk:1):0),0,.8)*(df.trait==="eye"?trm(TRV.eyeCtr,df):1)*(at.trait==="cb_unread"?1-.15*(at.trk!=null?at.trk:1):1)*(df.trait==="cb_unread"?.9:1);
+      const ctrP=sorry?1:clamp(d.counter/20*.32+(eDf&&eDf.ctr||0)+md.ctr-fatD+df.sk.ctr+(df.rage?.2:0)+(bD?.18*bD.pw:0)+(df.trait==="tt_calc"?Math.min(.16,.02*(df.calcN||0))*(df.trk!=null?df.trk:1):0),0,.8)*(df.trait==="eye"?trm(TRV.eyeCtr,df):1)*(at.trait==="cb_unread"?1-.15*(at.trk!=null?at.trk:1):1)*(df.trait==="cb_unread"?.9:1)*(eAt&&eAt.noCtr?1-eAt.noCtr:1)*(clinch&&eAt&&eAt.clNoCtr?1-eAt.clNoCtr:1);if(eAt&&(eAt.noCtr||clinch&&eAt.clNoCtr))edgeSay(F,at,df,log);if(eDf&&eDf.ctr)edgeSay(F,df,at,log);
       if(rng()<ctrP){at.combo=0;const cw=sorry?"elbow":(clinch?[["knee",d.knee],["elbow",d.elbow]]:[["punch",d.punch],["kick",d.kick],["elbow",d.elbow*.95]]).sort((x,y)=>y[1]-x[1])[0][0];if(sorry)df.sorryR=F.round;
         const rc=!!df.rage||rng()<WID.ctrCrit+d.counter/20*WID.ctrCritK+(df.sk.scCrit&&(df.sk.scCrit.all||0)||0);if(df.rage)df.rage--;const dmg=1.3*W_INFO[cw].imp*(rc?WID.ctrCritQ:.7+rng()*.5)*(.6+(BAL.specPow?effA(df,"power"):d.power)/25)*(1-a.guard/70)*(1.25-a.dur/40)*(1+d.counter/20*WID.ctrDmgK+df.sk.ctrDmg+(df.trait==="bb_bua"?.04*(df.buaN||0)*(df.trk!=null?df.trk:1):0))*(df.libOn?trm(TRV.lib,df):1)*(df.trait==="rock"?trm(TRV.rockAtk,df):1)*(at.trait==="rock"?trm(TRV.rockDef,at):1);
         at.hp-=dmg;at.sta=clamp(at.sta-dmg*STA.hit,0,100);df.landed++;df.thrown++;df.wl[cw]++;df.dmgDealt+=dmg;df.rw[cw]++;df.rdmg+=dmg;df.rlanded++;df.rthrown++;const p=W_INFO[cw].pts*.9;df.pts+=p;df.rpts+=p;
@@ -7676,15 +7689,15 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
   play(e,now){const at=e.at||(e.ev==="counter"?(e.mside?e.mside:null):null);
     const atk=this[e.side==="A"?"A":"B"],def=this[e.side==="A"?"B":"A"];if(!atk)return;
     const row=e.w==="kick"||e.w==="knee"?"knee":"punch";
-    if(e.ev==="hit"||e.ev==="counter"){atk.anim=row;atk.t0=now;const HT=now+170;def.flash=HT;def.anim="guard";this.shakeAt=HT;this.shakeAmt=e.crit?14:7;
+    if(e.ev==="hit"||e.ev==="counter"){atk.anim=row;atk.t0=now;const HT=now+170;def.flash=HT;def.anim="guard";this.shakeAt=HT;const cc=e.ev==="counter"&&e.crit;this.shakeAmt=cc?22:e.crit?14:7;if(cc){this.flashAt=HT;this.flashCol="#ffffff";this.zoomAt=HT;this.zoomAmt=.1;} /* v1.91.463 critical counter: harder shake, white flash, bigger zoom */
       /* v1.91.455 (Man: "skill effects feel thin, first impression"): every landed blow — even at Lv.1 — gets a weapon-coloured impact burst,
          a swing trail, flying sweat, a short zoom punch, and a crit flash. Colours: punch gold, kick orange, knee cyan, elbow red, clinch violet */
       const wc=HIT_COL[e.w]||"#fff3a6",H0=this.cv?this.cv.height:540,iy=H0*(e.w==="kick"?.6:e.w==="knee"?.62:.5),ix=def.x+(def.side==="A"?26:-26);
       this.fx.push({whoosh:1,x0:atk.x,x1:ix,y:iy,t0:now,col:wc,w:e.w,dir:def.side==="A"?-1:1});
-      this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
-      this.fx.push({x:ix,y:iy-H0*.08,t0:HT,txt:e.ev==="counter"&&e.crit?"COUNTER CRIT!!":e.combo>=2?`COMBO x${e.combo}!`:e.crit&&e.w==="elbow"?"RAZOR ELBOW!!":e.crit?"Whack!!":HIT_WORD[e.w]?HIT_WORD[e.w][Math.floor(Math.random()*HIT_WORD[e.w].length)]:["Thwack!","Thud!","Smack!","Whack!"][Math.floor(Math.random()*4)],big:!!e.crit||e.combo>=3,col:wc,pop:1});
-      if(!HIT_CALM()){this.zoomAt=HT;this.zoomAmt=e.crit?.07:.025;}
-      if(e.crit){this.flashAt=HT;this.flashCol=wc;}
+      if(cc)this.fx.push({impact:1,x:ix,y:iy,t0:HT+90,col:"#ffffff",crit:true,seed:Math.random()*6,dir:def.side==="A"?-1:1});this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
+      this.fx.push({x:ix,y:iy-H0*.08,t0:HT,txt:e.ev==="counter"&&e.crit?"Critical!":e.combo>=2?`COMBO x${e.combo}!`:e.crit&&e.w==="elbow"?"RAZOR ELBOW!!":e.crit?"Whack!!":HIT_WORD[e.w]?HIT_WORD[e.w][Math.floor(Math.random()*HIT_WORD[e.w].length)]:["Thwack!","Thud!","Smack!","Whack!"][Math.floor(Math.random()*4)],big:!!e.crit||e.combo>=3,col:cc?"#ff3b3b":wc,pop:1});
+      if(!HIT_CALM()){this.zoomAt=HT;this.zoomAmt=cc?.11:e.crit?.07:.025;}
+      if(e.crit){this.flashAt=HT;this.flashCol=cc?"#ffffff":wc;}
       def.x+=def.side==="A"?-14:14;}
     if(e.ev==="miss"){atk.anim=row;atk.t0=now;def.x+=def.side==="A"?-8:8;{const H0=this.cv?this.cv.height:540;this.fx.push({whoosh:1,x0:atk.x,x1:def.x+(def.side==="A"?40:-40),y:H0*.52,t0:now,col:"#bfe3ff",w:e.w,dir:def.side==="A"?-1:1,miss:1});this.fx.push({x:def.x,y:H0*.42,t0:now+40,txt:"Dodge!",miss:true,pop:1});}}
     if(e.ev==="kd"){def.down=now;this.shake=14;}
@@ -8853,7 +8866,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.461";
+const VERSION="1.91.464";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9283,8 +9296,11 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const tg=(k,label)=>`<label class="settog"><input type="checkbox" data-act="setopt" data-k="${k}" ${SETTINGS[k]?"checked":""}><span>${label}</span></label>`;
   const sec=(title,inner)=>`<div class="setsec"><h4>${title}</h4><div class="sets">${inner}</div></div>`;
   const fold=(title,inner)=>`<details class="setsec setfold"><summary>${title}</summary><div class="sets">${inner}</div></details>`;
-  const general=`<div class="set"><span><b>Language · ภาษา</b><small>Switching reloads the game. Your saves are kept</small></span>${langSwitch()}</div>${fsHTML()}${G?`<div class="set"><span><b>Enter code</b><small>Get event codes in the game's Discord (button below)</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code"><button class="btn sm primary" data-act="redeem">Redeem</button></span></div>${commHTML()}${typeof codeContentHTML==="function"?codeContentHTML():""}`:commHTML()}
-   <button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · fight styles, who beats whom · glossary</small></span><span class="setguide-go">›</span></button>${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
+  /* v1.91.464 (Man: "tidy Settings so it's easy to use"): guide first, then what people change most (sound, screen, language),
+     then play options, character/camp, code & community, and saves/other folded at the bottom */
+  const guide=`<button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>Game guide</b><small>Encyclopedia · weapons, fighting styles and matchups · glossary</small></span><span class="setguide-go">›</span></button>`;
+  const screen=`${fsHTML()}<div class="set"><span><b>Language · ภาษา</b><small>Switching reloads the game. Your saves are kept</small></span>${langSwitch()}</div>`;
+  const comm=`${G?`<div class="set"><span><b>Enter code</b><small>Get event codes in the game's Discord</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code"><button class="btn sm primary" data-act="redeem">Redeem</button></span></div>${typeof codeContentHTML==="function"?codeContentHTML():""}`:""}${commHTML()}${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="set"><span><b>Sound</b><small>Pi java, khaek drums, ching · punches, kicks, bell, cheers</small></span><span class="obtns">${tg("music","🎵 Music")}${tg("sfx","🔊 Effects")}</span></div>`;
   const play=t("coach","Coach Daeng's tips","Coach guides you on the camp screen, fight offers and between rounds")+t("askEnd","Ask before ending the week","Warn me when something is still left to do this week")+t("quick","Fast mode","Skip the training scenes at week's end and go straight to the summary")+(typeof xmasOn==="function"&&xmasOn()?t("snow","Snowfall","Light snowfall during the Christmas event")+t("xcamp","Christmas camp","During the event, camp buildings get Christmas lights and wreaths"):"");
   const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>Your character</b><small>${esc(G.player.name)} · change your name, look and outfit any time</small></span><button class="btn sm" data-act="avedit">Edit character</button></div>${t("mgrShow","Show yourself in scenes","Your anime portrait stands beside the girls when you speak · turn it off if you'd rather not see yourself")}`:""}${G?`<div class="set"><span><b>📸 Camp card</b><small>Save your camp card as a sticker for your story</small></span><button class="btn sm gold" data-act="showcase">Open</button></div>`:""}${t("classicCamp","Classic camp","Draw the camp in the original pixel style · leave off for the new camp art with sky, rain and night")}`;
@@ -9292,7 +9308,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>Pre-update save</b><small>Kept when the game updated · v${esc(String(bakInfo(UI.slot).ver))} week ${bakInfo(UI.slot).week}</small></span><button class="btn sm" data-act="bakrestore">Restore</button></div>`:""}
    <div class="set"><span><b>Back up save to a file</b><small>Keep the file yourself; import it on another device or browser</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">Export</button><label class="btn sm">Import<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>Import a save file</b><small>A previously exported file goes into slot 1</small></span><label class="btn sm">Import<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>Transfer save code</b><small>Move a save between Facebook and Safari</small></span><a class="btn sm" href="./rescue-save.html">Transfer save code</a></div>`;
-  return `<h2>Settings</h2>${sec("Sound",sound)}${sec("General",general)}${sec("Gameplay",play)}${sec("Character & camp",look)}${fold("💾 Saves",saves)}${fold("Others",t("analytics","Share play stats (anonymous)","Helps the team see how far people get and what is fun · no names, saves or personal data"))}
+  return `<h2>Settings</h2><div class="sets setguidewrap">${guide}</div>${sec("Sound & screen",sound+screen)}${sec("Gameplay",play)}${look?sec("Character & camp",look):""}${sec("Codes & community",comm)}${fold("💾 Saves",saves)}${fold("Others",t("analytics","Share play stats (anonymous)","Helps the team see how far people get and what is fun · no names, saves or personal data"))}
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["Readiness","Condition on fight day. The higher, the better she fights. Drops with fatigue or injury"],["Fatigue","Builds up from training. Over 70 starts risking injury. Lower it with recovery, the recovery room, the kitchen"],
  ["Morale","Higher morale means sharper strikes. Rises with wins, dates, merit-making; drops with losses or overtraining"],["Bond","Her closeness to you. Unlocks special scenes, the signature move at 60, and raises the chance of blood-boil mode"],
@@ -19482,6 +19498,8 @@ const GUIDE=[
   gp("Stats max out at <b>20</b> and grow slower near the top. Training her own fighting type goes further")+
   gh("Scouting and counter-training")+
   gl(["<b>Scout</b> · pay a little to learn the opponent's weak spots, best plan and fight style. Good for 8 weeks","<b>Counter-training</b> · after scouting, the coach names the program that answers the opponent's main weapon. Train it the week before the fight and that weapon lands on you less","<b>Fight prep</b> · light training in fight week for extra readiness, and she keeps the counter-training bonus"])+
+  gh("Sparring partners")+
+  gl(["With 2+ fighters, pick a sparring pair each week (auto, or pin a pair)","Sparring gives more gains, more the better the rapport (Lv.1–3), with a little extra fatigue","Injured or away fighters can't spar","Lineage pairs that reach Lv.3 learn a <b>pair move</b> both keep"])+
   gtip("Counter-train the week before the fight, then do fight prep in fight week to get both bonuses")},
  {id:"fight",ic:"⚔",t:"In the ring",h:()=>
   gh("Before the fight")+
@@ -19490,6 +19508,8 @@ const GUIDE=[
   gl(["Use one <b>skill</b> per round. After that, the move rests for a round","Skills use stamina from the <b>gold bar</b>. Higher ranks cost more, and you can't use one without enough","When badly hurt or behind on points she may enter <b>blood-boil mode</b>: harder counters and easier crits for a moment, once per fight"])+
   gh("Corner")+
   gl([`<b>Corner orders</b> · ${Object.values(CORNER).map(C=>C.name).join(" · ")}`,"<b>Corner massage</b> (minigame) · all correct gives +20 stamina back, 2 of 3 gives +10"])+
+  gh("Each weapon")+
+  gl(["<b>Punch</b> · combos: each punch landed in a row aims better and scores more (<i>COMBO xN</i>); a miss that gets countered breaks the combo","<b>Kick</b> · big points, drains stamina, head kicks can knock out, but can be checked","<b>Knee</b> · the best weapon in the clinch, drains the opponent's stamina hard; a crit to the body leaves her <i>gasping</i>","<b>Elbow</b> · crits the most and hardest, cuts that can make the doctor stop the fight, but short range","<b>Counter</b> · strikes back when the opponent misses. The higher the counter stat, the more often it's a critical (<i>Critical!</i>). Counters come back with her best weapon, and a critical counter can drop the opponent"])+
   gh("How fights are won")+
   gp("Knockout, or TKO (down too many times, or the doctor stops it). If it goes the distance, it's decided on points")+
   gp("A fight plan and a fight style are two different things")+glink("style","Read about fight styles")},
@@ -19498,7 +19518,9 @@ const GUIDE=[
   styTableHTML()+
   gp(`<b>How to remember</b> · ${STY_ORDER.map(k=>FSTYLE[k]).join(" → ")} → ${FSTYLE.power}`)+gp("Each style beats the next two to the right")+
   gh("Why the edge matters")+
-  gp("The side with the edge lands more and dodges better all fight. When skills are close, the side with the edge usually wins")+
+  gp("The side with the edge aims and dodges a little better, and <b>it plays out in the ring</b>: during the fight a <i>Style mismatch!</i> line says what's happening")+
+  gl(["<b>Counter</b> beats Power/Footwork · every miss by the opponent is more likely to be countered","<b>Pressure</b> beats Counter · pins her on the ropes so she can barely counter, and every blow lands harder","<b>Inside</b> beats Counter/Power · clinches more easily, countering is hard in the clinch, and heavy punches can't swing at full power","<b>Footwork</b> beats Inside/Pressure · teeps keep range: the opponent struggles to clinch, elbows and knees outside the clinch fall short, and chasing burns her stamina","<b>Power</b> beats Pressure/Footwork · whoever walks in gets hit harder, and one punch can knock her out"])+
+  gp("If skill is about even, the side with the edge wins roughly 6–8 fights in 10.")+
   gh("How to see the opponent's style")+
   gp("<b>Scout</b> the opponent first, then the fight info shows <i class=\"stye up\">Edge</i> <i class=\"stye dn\">Outmatched</i> or <i class=\"stye eq\">Even</i> If you're outmatched, the game tells you who in the camp has the edge on this opponent")+
   gh("Can a style change?")+
@@ -19513,8 +19535,9 @@ const GUIDE=[
   gl(["<b>Active skills</b> · take <b>3</b> into the ring and use them between rounds","<b>Passive skills</b> · always work, no button"])+
   gh("Hidden power")+
   gl(["Main fighters have 2 hidden powers and can switch them on the skill page","Levels 1–10, 5 points each · Lv.3 is full strength, each level after adds a little more"])+
+  gl(["Regional champions who join the camp have two hidden powers of their own too, each with an upside and a downside."])+
   gh("Others")+
-  gl(["The line with the most points sets her <b>fight style</b>","<b>Skill reset</b> · the first is free, then ฿10,000 / ฿20,000 / ฿30,000","<b>Signature move</b> · unlocks at ♥ Lv.7 bond"])+glink("style","Read about fight styles")},
+  gl(["<b>Alicia</b> has a concert with her band every 4–6 weeks, announced 2 weeks ahead. That week she can't take a fight and trains less, but the camp gets a share.","The line with the most points sets her <b>fight style</b>","<b>Skill reset</b> · the first is free, then ฿10,000 / ฿20,000 / ฿30,000","<b>Signature move</b> · unlocks at ♥ Lv.7 bond"])+glink("style","Read about fight styles")},
  {id:"career",ic:"🏆",t:"The fighter's road",h:()=>
   gh("Standings")+
   gl(["Fighters are split into <b>Division A and Division B</b>, each with its own table","A win is 3 points (2 against someone much weaker) · beating someone stronger gives +1 · a draw is 1","Temple fair, special and off-the-books fights pay money and EXP but don't count for points"])+
@@ -19535,6 +19558,8 @@ const GUIDE=[
   gl(["฿5,000 is taken every 4 weeks automatically, <b>no interest</b> — it pays itself off around year 2","You can clear it in one go (Camp Management) for +2 fame and a special scene, but it does not save money","Money is tight in year one — spend on training and upgrades first, then clear the debt when there's cash to spare"])+
   gh("Building the camp")+
   gl(["<b>Training gear</b> · training pays off more","<b>Recovery room, kitchen</b> · faster recovery, fewer injuries","<b>Class yard, promotion signs</b> · more students","<b>Tape analysis room</b> · scouting at half price","Some open only after a certain week or fame"])+
+  gh("Little things around camp")+
+  gl(["Some weeks a small camp-happening card pops up (a leaking roof, fruit from a neighbour…). Some let you choose between two options.","New games open camp features one by one over the first weeks. Kru Daeng teaches each one, and new buttons get a <i>New</i> tag."])+
   gtip("Build what brings students first so money comes in every week, then build what helps training")},
  {id:"heart",ic:"💖",t:"Relationships",h:()=>
   gl(["<b>Bond ♥</b> · grows from outings, talking, gifts, and leveling up her cards","More bond unlocks special scenes. At ♥ Lv.7 she unlocks her <b>signature move</b> and enters blood-boil mode more easily","<b>Trust</b> · higher makes corner orders work better. At 60, a loss hurts her morale less","Trust grows from merit-making, wai khru, not overtraining, and a camp with no debt","<b>Morale</b> · higher means she lands more. Goes up with wins, down with losses"])+
