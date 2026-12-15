@@ -42655,5 +42655,7 @@
  "ดึง!!": "Pull!!",
  "<button class=\"btn sm\" data-act=\"petsopen\">ไปหน้าสัตว์เลี้ยง ▸</button></section>": "<button class=\"btn sm\" data-act=\"petsopen\">Go to pets ▸</button></section>",
  "<section class=\"px card cpane on\"><h3>พี่เลี้ยงสัตว์</h3><p class=\"meta\">ดูแลและเล่นกับสัตว์เลี้ยงในค่ายให้ทุกสัปดาห์ · ค่าจ้างหักจากเงินค่ายทุกสัปดาห์</p>": "<section class=\"px card cpane on\"><h3>Pet keeper</h3><p class=\"meta\">Looks after and plays with the camp's pets every week · wages come out of camp cash weekly</p>",
- "พี่เลี้ยงสัตว์": "Pet keeper"
+ "พี่เลี้ยงสัตว์": "Pet keeper",
+ "วิ่งไม่ต้องกดรัวจนนิ้วล้า ค่าพลังนักมวยมีผลกับผลแข่งจริง · ชักเย่อเหลือปุ่มเดียว มีวิธีเล่นก่อนเริ่ม": "No more tapping till your fingers ache in the races, and your boxers stats really decide them · Tug of war is now one button, with a how-to before it starts",
+ "กีฬาสีเล่นง่ายขึ้น": "Sports day is easier"
 }

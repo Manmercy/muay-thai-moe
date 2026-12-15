@@ -9207,7 +9207,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.491";
+const VERSION="1.91.492";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11076,7 +11076,7 @@ const PATCH_V28={id:"2.8",ver:"Muay Thai Moe v2.8",postAt:"2026-12-11T18:00",img
  ["😊","Faces that match the lines","Every heroine line checked — 157 faces changed to match what she says · no more puffed cheeks on serious lines"]],
  foot:"Got a pair move from sparring yet? Come show it off in the Discord · As for each girl's past, Rin won't tell you — you'll have to get close to them yourself"};
 /* v1.91.490 (Man, 15 Dec): popup v2.9 — comedy Christmas outfits (finale opens 16 Dec), in-game camp-card entry, invite-a-friend outfits, friendship route, new weekly report + badges, other UI. Discord post held (postAt 2099) until Man approves the draft */
-const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2099-01-01T00:00",img:"discord/news/rin_v2.9.jpg",title:"Christmas gifts + true friends",lead:"Comedy Christmas outfits wait in the finale, open from 16 Dec · The SR card Comedy Costume Party is free in Coach Daeng's letter · The girls can now become true friends, with a story of their own without dating · Plus a new weekly report and badges",items:[
+const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2026-12-15T19:30",img:"discord/news/rin_v2.9.jpg",title:"Christmas gifts + true friends",lead:"Comedy Christmas outfits wait in the finale, open from 16 Dec · The SR card Comedy Costume Party is free in Coach Daeng's letter · The girls can now become true friends, with a story of their own without dating · Plus a new weekly report and badges",items:[
  ["🎁","Comedy Christmas outfits","Fill the Christmas happiness bar, then watch Christmas night from 16 Dec, no need to wait for the 25th · The new finale has a costume reveal, a vote for the funniest outfit and a timer group photo · You get comedy outfits for all seven girls (Christmas tree, snowman, reindeer, gift box, gingerbread, bell, penguin), both dialogue portraits and pixel sprites · Coach Daeng sends every camp a letter with a preview · Open the letter to get the SR card \"Comedy Costume Party\" for free right away"],
  ["🤝","Friendship route · True friends","Your answers decide the relationship, with no button to pick · In key scenes your replies can lean towards friendship or love · At a certain closeness a crossroads scene comes, and you can swear to be true friends · True friends get their own dates, year-end scene, title and bonuses, different from the love side · Baiyok and Pailin can be true friends too · More in the guide chapter \"Friendship\""],
  ["📮","Send your camp card from the game","Tap 📸 on the camp screen and the card captures your camp exactly as it is · Then tap 📮 to enter the Christmas camp showcase (until 4 Jan): no Discord needed, nothing posted in public · Your first entry gives ✦130 · You join the 5 Jan prize draw along with the Discord posts"],
@@ -11084,6 +11084,7 @@ const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2099-01-01T00:00",img
  ["📊","A new weekly report","At the end of the week, watch your camp power climb in pixel bars with sound and sparkles · How much your fighters grew, how many fights you won, how many days in a row you played · Break the camp record and a rocket takes off"],
  ["🏅","12 badges","10 levels each, bronze to diamond · Training, wins, KOs, teaching classes, making merit and more · New levels pay star shards · See them in \"Trophies & badges\" · Old saves are counted back already"],
  ["🥊","Fight styles really play out in the ring","Pressure pins counter-fighters on the ropes · Inside fighters clinch counters shut · Footwork keeps range · Counters can crit · Every weapon has its own effect · Every guide chapter has a pixel picture"],
+ ["🏃","Sports day is easier","No more tapping till your fingers ache in the races, and your boxers stats really decide them · Tug of war is now one button, with a how-to before it starts"],
  ["🏠","A fresh look in many places","Home keeps just one \"This week\" card · The fights page shows the whole year for everyone · The camp menu is split into 4 groups · Swipe left and right to change tabs on phones · Pixel icons across the whole game · Shorter prologue · Free activities work even when cash is in the red"]],
  foot:"The Christmas finale opens on 16 Dec! If your bar isn't full yet, fill it before 4 Jan · And if you chose to be Rin's friend instead… Rin is happy too"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29],PATCH=PATCHES[PATCHES.length-1];
@@ -18384,6 +18385,7 @@ Object.assign(ACT,{
     const got=keeperPlay(G);AU.sfx&&AU.sfx("level");
     toast(`${K?`${KEEPER_NAME} Upgrade to Lv.${lv}`:`Hire ${KEEPER_NAME}`}${got.length?` · took ${got.join(", ")} out to play right away`:""}`);got.length&&AU.petVoice&&AU.petVoice((pv(G).find(p=>p.name===got[0])||{}).k);save();render();},
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME} has gone home`);save();render();}});
+window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
 {const om=XMODAL.pets;XMODAL.pets=m=>{const r=om(m);if(!r||!r.body||m.i!=null)return r;return {...r,body:r.body.replace('<div class="petgrid">',keeperHTML()+'<div class="petgrid">')};};}
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
 try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
