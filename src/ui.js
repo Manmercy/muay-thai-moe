@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.487";
+const VERSION="1.91.488";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1273,7 +1273,7 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
   <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>ท้าชิงเสี่ยหมวกทองคำอีกครั้ง${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</section>`;}
 /* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
    A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
-const CAMP_GROUPS=[["money","💸","การเงิน",[["money","รายรับรายจ่าย"]]],["camp","🏠","ค่าย",[["fac","สิ่งก่อสร้าง"],["decor","ตกแต่ง"],["hall","ถ้วยรางวัล"]]],
+const CAMP_GROUPS=[["money","💸","การเงิน",[["money","รายรับรายจ่าย"]]],["camp","🏠","ค่าย",[["fac","สิ่งก่อสร้าง"],["decor","ตกแต่ง"],["hall","ถ้วยและเหรียญ"]]],
  ["people","🥊","บุคลากร",[["staff","ครูและนักเรียน"],["rookie","รุ่นน้อง"]]],["biz","🛍","ธุรกิจ",[["merch","สินค้า"],["souv","ของฝาก"],["branch","สาขา"]]]];
 function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();return typeof featOn!=="function"||featOn(k);}
 function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
@@ -1330,7 +1330,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="item nw"><div><div class="t">ปิดหนี้ปู่ชัยทั้งหมด</div><div class="meta">${G.debt>0?`คงเหลือ ${fmt(G.debt)} · ไม่มีดอกเบี้ย หักให้งวดละ ฿5,000 ทุก 4 สัปดาห์ · ปิดก้อนเดียวได้ชื่อเสียง +2 และฉากพิเศษ`:"ปิดหนี้เรียบร้อยแล้ว"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>ปิดหนี้</button>`:'<span class="pill green">เรียบร้อย</span>'}</div></section>
    ${cs==="rookie"&&typeof rkHTML==="function"?rkHTML():""}${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">กำลังโหลด…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
-   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>ห้องถ้วยรางวัล</h3>${hallHTML()}</section>
+   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>ห้องถ้วยรางวัล</h3>${achWallHTML()}${hallHTML()}</section>
 `;}
 
 // v1.18: hired trainers with their own pixel sprite
@@ -1921,6 +1921,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="contest"){body=contestHTML();foot=false;}
   if(m.type==="waikhru"){body=waiKhruHTML();foot=false;}
   if(m.type==="gbox"){body=gboxHTML();foot=false;}
+  if(m.type==="achinfo"){body=achInfoHTML(m.k);}
   if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:!C.lg&&!C.xg);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
     body=`<h2>อัลบั้มการ์ด</h2><p class="meta albtop"><span class="goldt">✦ ${G.dust||0}</span> เศษดาว · เก็บได้ ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} ใบ · แตะการ์ดเพื่อดูรายละเอียด</p>
      ${albBoxesHTML()}
@@ -3439,18 +3440,50 @@ function playStreak(){try{const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()
    and stack, a crown lands), alternating week by week, and a week that dipped → SOFT (bars ease up, a kind line, no fanfare).
    Below it: milestone cards ("ฝึกซ้อมกะทิไปแล้ว 500 ครั้ง!") that stamp in, or — on a quiet week — how close the next one is.
    Everything that pops in stays on screen. */
+/* v1.91.488 (Man: "achievements like Duolingo, with small rewards") — 12 badges × 10 levels, built on the same counters as the report's
+   milestone cards. Levels go bronze → silver → gold → purple → diamond; each new level pays a little stardust (5 × level ✦) for card draws.
+   New levels are announced on the weekly report; the full wall lives at the top of the camp's trophy room. */
+const ACHV=[
+ ["train","🥊","นักซ้อมเหล็ก","ครั้งที่ซ้อม (ทั้งค่าย)",[30,100,250,500,1000,2000,3500,5000,7500,10000],M=>M.train||0],
+ ["landed","💥","หมัดแม่น","อาวุธเข้าเป้าบนเวที",[50,200,500,1000,2500,5000,10000,20000,35000,50000],M=>M.landed||0],
+ ["wins","🏆","ราชาเวที","ไฟต์ที่ชนะ",[1,5,10,25,50,100,150,200,300,500],M=>M.wins||0],
+ ["kos","⚡","เจ้าพ่อน็อก","ชนะน็อก",[1,3,5,10,20,35,50,75,100,150],M=>M.kos||0],
+ ["streak","🔥","ไฟไม่มอด","วันที่เข้ามาเล่นติดกัน (สูงสุด)",[2,3,7,14,30,50,100,150,250,365],M=>M.streak||0],
+ ["earned","💰","เถ้าแก่ค่าย","เงินที่หาเข้าค่ายรวม",[10000,50000,100000,250000,500000,1000000,2000000,3500000,5000000,10000000],M=>M.earned||0],
+ ["upsets","🐯","ล้มยักษ์","ชนะคู่ที่เก่งกว่า",[1,3,5,10,20,35,50,75,100,150],M=>M.upsets||0],
+ ["teach","📚","ครูผู้ให้","สัปดาห์ที่สอนคลาสพิเศษ",[1,3,5,10,20,30,50,75,100,150],M=>M.teach||0],
+ ["merit","🪷","สายบุญ","สัปดาห์ที่ทำบุญตักบาตร",[1,3,5,10,20,30,50,75,100,150],M=>M.merit||0],
+ ["bond","💬","ขวัญใจค่าย","แชทและเวลาที่ใช้ด้วยกัน",[3,10,25,50,100,150,250,400,600,1000],M=>(M.chats||0)+(M.hangs||0)],
+ ["cards","🃏","นักสะสม","การ์ดในอัลบั้ม",[1,5,10,20,35,50,75,100,140,184],()=>typeof CARDS!=="undefined"?Object.keys(G.cards||{}).filter(k=>CARDS[k]).length:0],
+ ["weeks","📅","ค่ายนี้ไม่มีวันปิด","สัปดาห์ที่บริหารค่าย",[4,10,26,52,78,104,156,208,260,520],M=>M.weeks||0]];
+const ACH_TIER=["","bronze","bronze","silver","silver","gold","gold","purple","purple","diamond","diamond"];
+const achDust=lv=>5*lv;
+function achLv(A,v){let l=0;A[4].forEach((x,i)=>{if(v>=x)l=i+1;});return l;}
+function achState(A){const M=G.ms||{},v=A[5](M),lv=achLv(A,v),nx=A[4][lv]||null,pv=lv?A[4][lv-1]:0;return {v,lv,nx,p:nx?Math.max(0,Math.min(1,(v-pv)/(nx-pv))):1};}
+const achNum=n=>n>=1e6?(n/1e6).toFixed(n%1e6?1:0)+"M":n>=1e4?Math.round(n/1e3)+"k":Math.round(n).toLocaleString("en-US");
+/* first time on an old save: count what the camp already did so long-time players start with their badges */
+function achSeed(G){const M=G.ms=G.ms||{};if(M.seeded)return;M.seeded=1;const R=Object.values(G.F||{}).filter(f=>f.camp==="player");
+  M.wins=Math.max(M.wins||0,R.reduce((n,f)=>n+((f.rec&&f.rec.w)||0),0));M.fights=Math.max(M.fights||0,R.reduce((n,f)=>n+((f.rec&&(f.rec.w+f.rec.l+f.rec.d))||0),0));
+  M.weeks=Math.max(M.weeks||0,Math.max(0,gameWeek(G)-1));}
+/* after each week: award new levels (stardust) and hand the report up to two announcements */
+function achWeek(G,R){achSeed(G);const M=G.ms;M.ach=M.ach||{};try{M.streak=Math.max(M.streak||0,playStreak());}catch(e){}
+  const out=[];for(const A of ACHV){const s=achState(A),had=M.ach[A[0]]||0;if(s.lv>had){let dust=0;for(let l=had+1;l<=s.lv;l++)dust+=achDust(l);M.ach[A[0]]=s.lv;G.dust=(G.dust||0)+dust;out.push({k:A[0],lv:s.lv,dust});}}
+  out.sort((a,b)=>b.lv-a.lv);R.ach=out;}
+function achBadge(A,lv,sz){return `<span class="achb t-${ACH_TIER[lv]||"none"}${sz?" "+sz:""}"><span class="achb-ic">${A[1]}</span>${lv?`<i class="achb-lv">${lv}</i>`:""}</span>`;}
+function achWallHTML(){achSeed(G);const L=ACHV.map(A=>[A,achState(A)]),got=L.reduce((n,[,s])=>n+s.lv,0);
+  return `<div class="achwall"><div class="achh"><b>เหรียญความสำเร็จ</b><small>${got}/${ACHV.length*10} ระดับ · ปลดล็อกแต่ละระดับได้เศษดาว ✦</small></div>
+   <div class="achgrid">${L.map(([A,s])=>`<button class="achc${s.lv?"":" off"}" data-act="achinfo" data-v="${A[0]}">${achBadge(A,s.lv)}<b>${A[2]}</b><span class="achbar"><i style="width:${Math.round(s.p*100)}%"></i></span><small>${s.nx?`${achNum(s.v)}/${achNum(s.nx)}`:"ครบทุกระดับ!"}</small></button>`).join("")}</div></div>`;}
+function achInfoHTML(k){const A=ACHV.find(a=>a[0]===k);if(!A)return "";const s=achState(A);
+  return `<div class="achinfo">${achBadge(A,s.lv,"big")}<h2>${A[2]}</h2><p class="meta">${A[3]} · ตอนนี้ ${achNum(s.v)}</p>
+   <ol class="achtiers">${A[4].map((x,i)=>`<li class="${i<s.lv?"ok":i===s.lv?"next":""}"><span>ระดับ ${i+1}</span><b>${achNum(x)}</b><small>+${achDust(i+1)} ✦</small></li>`).join("")}</ol></div>`;}
+function achCardHTML(a,k){const A=ACHV.find(x=>x[0]===a.k);if(!A)return "";
+  return `<div class="whms achnew" style="--k:${k}">${achBadge(A,a.lv,"sm")}<div><b>ปลดล็อก ${A[2]} ระดับ ${a.lv}!</b><small>${A[3]} ครบ ${achNum(A[4][a.lv-1])} · ได้ <span class="goldt">+${a.dust} ✦ เศษดาว</span></small></div></div>`;}
+Object.assign(ACT,{achinfo:d=>{UI.modal={type:"achinfo",k:d.v};render();}});
 const msN=n=>Math.round(n).toLocaleString("en-US");
 const MS_DEF=[ /* [key, thresholds, icon, text(n, name), small line] — per-fighter keys start with "f:" */
  ["f:train",[30,60,100,200,300,500,750,1000,1500,2000,3000],"🥊",(n,nm)=>`ฝึกซ้อม${nm}ไปแล้ว ${msN(n)} ครั้ง!`,"ซ้อมสัปดาห์ละ 6 วัน ทุกครั้งนับหมด"],
  ["f:landed",[50,100,250,500,1000,2000,3500,5000,10000],"💥",(n,nm)=>`${nm}ออกอาวุธเข้าเป้าไปแล้ว ${msN(n)} ครั้ง!`,"นับทุกหมัด เตะ เข่า ศอก ที่โดนบนเวที"],
- ["f:wins",[1,3,5,10,15,25,50,75,100],"🏆",(n,nm)=>n===1?`${nm}ชนะไฟต์แรกแล้ว!`:`${nm}ชนะมาแล้ว ${n} ไฟต์!`,"ชัยชนะแต่ละไฟต์มาจากการซ้อมทุกวัน"],
- ["kos",[1,3,5,10,25,50,100],"⚡",n=>n===1?"น็อกเอาต์ครั้งแรกของค่าย!":`ค่ายของคุณน็อกคู่ชกไปแล้ว ${n} ครั้ง!`,"ทั้งเวทีลุกขึ้นยืนทุกครั้ง"],
- ["fights",[1,5,10,25,50,100,200,300],"🔔",n=>n===1?"ไฟต์แรกของค่ายศิริชัยยุคใหม่!":`ส่งนักมวยขึ้นเวทีไปแล้ว ${n} ไฟต์`,"แพ้หรือชนะ ทุกไฟต์คือประสบการณ์"],
- ["earned",[10000,25000,50000,100000,250000,500000,1000000,2000000],"💰",n=>`หาเงินเข้าค่ายได้รวม ${fmt(n)}!`,"ค่าเรียน ค่าตัว และรายได้ทุกทาง"],
- ["chats",[5,10,25,50,100,200,365],"💬",n=>`แชทกับคนในค่ายไปแล้ว ${n} ครั้ง ♥`,"ความสนิทสร้างได้ทีละข้อความ"],
- ["hangs",[3,5,10,25,50,100],"🎡",n=>`ใช้เวลาด้วยกันไปแล้ว ${n} ครั้ง`,"ความทรงจำดี ๆ ทำให้ทีมแน่นขึ้น"],
- ["gifts",[3,10,25,50,100],"🎁",n=>`ให้ของขวัญไปแล้ว ${n} ชิ้น`,"ของเล็ก ๆ ที่มีความหมาย"],
- ["weeks",[4,10,26,52,78,104,156,208],"📅",n=>`บริหารค่ายมาแล้ว ${n} สัปดาห์!`,"ขอบคุณที่ไม่ทิ้งค่ายศิริชัย"]];
+ ["f:wins",[1,3,5,10,15,25,50,75,100],"🏆",(n,nm)=>n===1?`${nm}ชนะไฟต์แรกแล้ว!`:`${nm}ชนะมาแล้ว ${n} ไฟต์!`,"ชัยชนะแต่ละไฟต์มาจากการซ้อมทุกวัน"],];
 function msVal(key,id){const M=G.ms||{};if(key.startsWith("f:")){const k=key.slice(2);return ((M.f||{})[id]||{})[k]||0;}return M[key]||0;}
 function msTier(T,v){let t=0;for(const x of T)if(v>=x)t=x;return t;}
 function msNext(T,v){return T.find(x=>x>v)||null;}
@@ -3458,25 +3491,23 @@ function msNext(T,v){return T.find(x=>x>v)||null;}
    then lists the milestones crossed since last week */
 function msWeek(G,pre){const M=G.ms=G.ms||{};const P=M.f=M.f||{};M.seen=M.seen||{};
   for(const id of pre.trained){const p=P[id]=P[id]||{};p.train=(p.train||0)+6;M.train=(M.train||0)+6;}
-  M.chats=(M.chats||0)+pre.chats;M.hangs=(M.hangs||0)+pre.hang;M.gifts=(M.gifts||0)+pre.gifts;M.weeks=(M.weeks||0)+1;
+  M.chats=(M.chats||0)+pre.chats;if(pre.act==='class')M.teach=(M.teach||0)+1;if(pre.act==='merit')M.merit=(M.merit||0)+1;M.hangs=(M.hangs||0)+pre.hang;M.gifts=(M.gifts||0)+pre.gifts;M.weeks=(M.weeks||0)+1;
   const R=G.lastReport||{};M.earned=(M.earned||0)+Math.max(0,Math.round(R.inc||0))+Math.max(0,Math.round((M.pay||0)-(M.payCounted||0)));M.payCounted=M.pay||0;
   const out=[];const ids=roster(G).map(f=>f.id);
   for(const [key,T,ic,txt,sub] of MS_DEF){const list=key.startsWith("f:")?ids:[null];
     for(const id of list){const v=msVal(key,id),tier=msTier(T,v),sk=key+(id?":"+id:"");if(tier>(M.seen[sk]||0)){M.seen[sk]=tier;out.push({key,id,n:tier,ic,i:T.indexOf(tier)});}}}
   /* the rarest first; at most three a week so the report stays short */
-  out.sort((a,b)=>b.i-a.i);R.ms=out.slice(0,3);}
+  out.sort((a,b)=>b.i-a.i);try{achWeek(G,R);}catch(e){R.ach=[];}R.ms=out.slice(0,Math.max(0,3-Math.min(2,(R.ach||[]).length)));}
 {const ow=weekFinish;weekFinish=function(G){let pre=null;
   try{const wk=gameWeek(G);pre={trained:roster(G).filter(f=>!f.injury&&!(typeof isAway==="function"&&isAway(G,f.id))&&f.plan&&f.plan.preset!=="rest").map(f=>f.id),
-    chats:Object.values(G.chatLast||{}).filter(w=>w===G.week).length,hang:G.freeUsed?1:0,gifts:roster(G).filter(f=>f.giftWeek===wk).length};}catch(e){}
+    chats:Object.values(G.chatLast||{}).filter(w=>w===G.week).length,act:G.campUsed||null,hang:G.freeUsed?1:0,gifts:roster(G).filter(f=>f.giftWeek===wk).length};}catch(e){}
   const r=ow.apply(this,arguments);try{if(pre&&!G.casual)msWeek(G,pre);}catch(e){}return r;};}
 function msCardHTML(m,k){const D=MS_DEF.find(d=>d[0]===m.key);if(!D)return "";const f=m.id?G.F[m.id]:null;
   return `<div class="whms" style="--k:${k}">${f?faceImg(f,"sm"):`<span class="whms-ic">${D[2]}</span>`}<div><b>${D[3](m.n,f?esc(f.name):"")}</b><small>${D[4]}</small></div></div>`;}
 /* a quiet week: the nearest next milestone, as a progress line */
-function msNearHTML(){const ids=roster(G).map(f=>f.id);let best=null;
-  for(const [key,T] of MS_DEF){if(["earned","weeks"].includes(key))continue;for(const id of key.startsWith("f:")?ids:[null]){const v=msVal(key,id),nx=msNext(T,v);if(!nx||!v)continue;const p=v/nx;if(!best||p>best.p)best={key,id,v,nx,p};}}
-  if(!best)return "";const D=MS_DEF.find(d=>d[0]===best.key),f=best.id?G.F[best.id]:null,left=best.nx-best.v;
-  const what={"f:train":"ครั้งที่ซ้อม","f:landed":"ครั้งที่เข้าเป้า","f:wins":"ไฟต์ที่ชนะ",kos:"ครั้งที่น็อก",fights:"ไฟต์",chats:"แชท",hangs:"ครั้งที่ไปเที่ยว",gifts:"ของขวัญ"}[best.key]||"";
-  return `<div class="whnear"><span>${D[2]}</span><div><small>อีก ${msN(left)} ${what} ${f?esc(f.name):"ค่าย"}จะครบ ${msN(best.nx)}</small><i style="--p:${Math.round(best.p*100)}%"></i></div></div>`;}
+function msNearHTML(){let best=null;for(const A of ACHV){const s=achState(A);if(!s.nx||!s.v)continue;if(!best||s.p>best.s.p)best={A,s};}
+  if(!best)return "";const {A,s}=best;
+  return `<div class="whnear"><span>${A[1]}</span><div><small>${A[2]} ระดับ ${s.lv+1}: อีก ${achNum(s.nx-s.v)} · ${A[3]}</small><i style="--p:${Math.round(s.p*100)}%"></i></div></div>`;}
 const WH_HEAD={ko:["น็อกเอาต์! {n}ทำให้ทั้งเวทีลุกขึ้นยืน","{n}ปิดไฟต์ก่อนครบยก! ค่ายเราดุจริง"],
   win:["ชนะ {w} ไฟต์! ค่ายของคุณกำลังมาแรง","{n}คว้าชัยมาได้! ทั้งค่ายฮือฮา","ชัยชนะ! ชื่อค่ายศิริชัยเริ่มดังอีกครั้ง"],
   record:["สถิติใหม่! ค่ายแข็งแกร่งที่สุดเท่าที่เคยมี","ทะลุสถิติ! พลังค่ายสูงสุดตลอดกาล","ไม่เคยแข็งแกร่งเท่านี้มาก่อน!"],
@@ -3498,7 +3529,7 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const head=kos.length?whPick("ko",r.week,{n:nm(kos[0].a)}):wins.length?whPick("win",r.week,{n:nm(wins[0].a),w:wins.length}):record?whPick("record",r.week,{}):losses.length?whPick("loss",r.week,{}):gain>=1?whPick("big",r.week,{}):gain>0?whPick("small",r.week,{}):whPick("rest",r.week,{});
   const first=pts[0].pw,pct=first>0?Math.round((now.pw-first)/first*100):0;
   const st=playStreak();const wk=S+":"+G.week,pend=UI.whKey!==wk;if(pend)setTimeout(whPlay,60);
-  const ms=(r.ms||[]).filter(m=>!m.id||G.F[m.id]);
+  const ms=(r.ms||[]).filter(m=>!m.id||G.F[m.id]),ach=(r.ach||[]).slice(0,2),achMore=Math.max(0,(r.ach||[]).length-2);
   /* the gold line over the bar tops (CLIMB), in the chart's own 0–100 box */
   const n=pts.length,line=mode==="climb"?`<svg class="wh-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline pathLength="1" points="${pts.map((p,i)=>`${((i+.5)/n*100).toFixed(1)},${100-H(p)}`).join(" ")}"/></svg>`:"";
   const ghost=mode==="rocket"?`<i class="wh-ghost" style="--g:${H({pw:prevMax})}"><small>สถิติเดิม</small></i>`:"";
@@ -3507,7 +3538,7 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
     <span class="wh-streak${st>1?" hot":""}" title="เข้ามาเล่นติดกัน ${st} วัน">🔥<b>${st}</b><small>วันติด</small></span></div>
    ${!chart?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3</small></div>`
     :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}</i><small>${i===n-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}
-   ${ms.length?`<div class="whmsl">${ms.map(msCardHTML).join("")}</div>`:msNearHTML()}</div>`;}
+   ${ach.length||ms.length?`<div class="whmsl">${ach.map(achCardHTML).join("")}${ms.map(msCardHTML).join("")}${achMore?`<small class="achmore">และปลดล็อกอีก ${achMore} เหรียญ · ดูได้ที่ห้องถ้วยรางวัล</small>`:""}</div>`:msNearHTML()}</div>`;}
 /* the show — once per week per report */
 function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
   const rm=JUICE_RM(),mode=H.dataset.mode,bars=[...H.querySelectorAll(".wh-bar")],n=bars.length,live=()=>H.isConnected,later=(ms,fn)=>setTimeout(()=>{if(live())fn();},ms);

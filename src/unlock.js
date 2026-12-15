@@ -6,6 +6,7 @@ const FEAT_WK={gift:2,staff:3,fac:3,dgift:4,cards:5,merch:7,decor:9,hall:11};
 const FEAT_NAME={gift:"ของขวัญ",staff:"ทีม",fac:"อัปเกรด",dgift:"กล่องของขวัญประจำวัน",cards:"การ์ด",merch:"สินค้า",decor:"ตกแต่ง",hall:"ถ้วย"};
 function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=FEAT_WK[k];if(w==null)return true;
   if(k==="hall"&&Object.values(G.champ||{}).length)return true; /* the trophy room opens early with the first belt */
+  if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean))return true; /* v1.91.488: …or with the first achievement badge */
   return gameWeek(G)>=w;}
 /* "ใหม่" tag on a freshly opened button, cleared the first time it is used */
 function featNew(k){return !!(G&&G.lean&&G.lean.nb&&G.lean.nb[k]);}
