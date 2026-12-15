@@ -506,8 +506,8 @@ const LK_LINES={
 
 const BOND_EVENTS={
  kati:{lv1:[{n:"kati",f:"sad",t:"Manager… sometimes I'm scared that if I lose, you'll be disappointed and leave like everyone else"},
-   {choice:[{t:"I'm not here because you win",fx:G=>{add(G,"kati","trust",6);leanAdd(G,"kati",2);},then:[{n:"kati",f:"flustered",t:"…Remember that. I'll hold you to it every time I lose"}]},
-            {t:"If we lose, we lose together",fx:G=>{add(G,"kati","bond",4);leanAdd(G,"kati",-2);},then:[{n:"kati",f:"happy",t:"Together… what a nice word"}]}]}]},
+   {choice:[{t:"I'm not here because you win",fx:G=>{add(G,"kati","trust",6);leanAdd(G,"kati",2);},then:[{n:"kati",f:"flustered",t:"Remember that! I'll hold you to it every time I lose."}]},
+            {t:"If we lose, we lose together",fx:G=>{add(G,"kati","bond",4);leanAdd(G,"kati",-2);},then:[{n:"kati",f:"happy",t:"Together! I really like that word."}]}]}]},
  mali:{lv1:[{n:"mali",f:"sad",t:"You know, I smile all the time because I'm scared that if I stop, people will see how afraid I am"},{n:"mali",f:"flustered",t:"But with you I don't have to try to smile. Funny, isn't it"},
    {choice:[{t:"Then with me, you don't have to smile.",fx:G=>leanAdd(G,"mali",2),then:[{n:"mali",f:"flustered",t:"…When you say that, I can't stop smiling."}]},{t:"Everyone at camp can be a place for you to rest, Mali.",fx:G=>leanAdd(G,"mali",-2),then:[{n:"mali",f:"happy",t:"Mm… this camp really feels like home."}]}]}]},
  rin:{lv1:[{n:"rin",f:"flustered",t:"I made a spreadsheet of everyone's stats in camp… including you"},{n:"rin",f:"happy",t:"Your 'trust' cell, I've already set to the maximum. Don't make me change it"},
@@ -515,7 +515,7 @@ const BOND_EVENTS={
  ploy:{lv1:[{n:"ploy",f:"sad",t:"Sometimes I wonder what my life would be like if I'd chosen Sirichai instead of Golden Tiger back then"},{n:"ploy",f:"happy",t:"…Forget I said that. But thank you for listening"},
    {choice:[{t:"I'm glad I met you now, whatever camp you're in.",fx:G=>leanAdd(G,"ploy",2),then:[{n:"ploy",f:"flustered",t:"…Saying something like that, I don't know what face to make."}]},{t:"Which camp doesn't matter. You can always talk to me.",fx:G=>leanAdd(G,"ploy",-2),then:[{n:"ploy",f:"happy",t:"Then I'll call to complain a lot. Get your ears ready."}]}]}]},
  fah:{lv1:[{n:"fah",f:"flustered",t:"Hey, everyone else backs off when they see the tattoo. You walked right up for a closer look. Grandma took me to get this tiger when I was fifteen, you know."},{n:"fah",f:"happy",t:"Grandma said a tiger doesn't mean fierce, it means protecting… Fah's still not very good at that"},
-   {choice:[{t:"That design really suits you.",fx:G=>leanAdd(G,"fah",2),then:[{n:"fah",f:"flustered",t:"Huh! …Are you praising the tattoo or praising me? Answer!"}]},{t:"You already protect the younger kids at camp every day.",fx:G=>leanAdd(G,"fah",-2),then:[{n:"fah",f:"happy",t:"…Yeah, that's true. Then you're on the list of people Fah protects too."}]}]}]},
+   {choice:[{t:"That design really suits you.",fx:G=>leanAdd(G,"fah",2),then:[{n:"fah",f:"flustered",t:"Huh?! Are you praising the tattoo or Fah? Answer!"}]},{t:"You already protect the younger kids at camp every day.",fx:G=>leanAdd(G,"fah",-2),then:[{n:"fah",f:"happy",t:"Yeah, yeah, fair enough. Then you're on the list of people Fah protects too."}]}]}]},
 };
 /* v1.91.436 (Man, 11 Dec: Fah gets the most gifts but the fewest dates per chat — give players a reason to take her out)
    FAH_TREAT: the 7th gift → Fah pays it back at her childhood sausage stall · FAH_YAI: her 2nd date → Grandma calls, Fah goes quiet, promises the old house by the Ping (the ♥15 scene) */
@@ -524,7 +524,7 @@ const FAH_TREAT=[{n:"fah",f:"flustered",t:"Hey! You've given Fah seven things no
  {n:"nar",bg:"market",t:"A tiny Isan sausage stall by the market. Fah orders you two sticks and herself five, then pays one baht coin at a time, very carefully."},
  {n:"fah",f:"happy",t:"Grandma's been bringing Fah here since Fah was this small. The auntie still remembers Fah… Fah's never brought anyone here, okay?"},
  {n:"fah",f:"flustered",t:"…It doesn't mean anything! Fah's just paying you back!"},
- {choice:[{t:"Then next time it's my treat.",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…Fine! But Fah picks the place! And don't keep Fah waiting!"}]},
+ {choice:[{t:"Then next time it's my treat.",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"Fine! But Fah picks the place! And don't keep Fah waiting!"}]},
   {t:"This is really good. Thanks, Fah.",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"Right?! Best sausage in Chiang Mai. Fah told you!"},
    {n:"nar",t:"On the walk back, Fah says quietly, without looking at you, \"Next time you ask Fah out… Fah's not asking first twice.\""}]}]}];
 const FAH_YAI=[{n:"nar",t:"On the way back, the phone in Fah's bag rings. The ringtone is a very old luk thung song."},
@@ -536,11 +536,11 @@ const FAH_YAI=[{n:"nar",t:"On the way back, the phone in Fah's bag rings. The ri
  {n:"fah",f:"angry",t:"Fah meant the people at the camp! Don't smile like that!"},
  {n:"fah",f:"sad",t:"…Grandma can't really use a phone. But she calls after every fight, and every time Fah's out late. She's scared Fah won't come home. Because someone left home once and never came back."},
  {n:"fah",f:"flustered",t:"The old house by the Ping where Fah lived as a kid… If you haven't vanished by then, Fah'll take you to see it someday."},
- {choice:[{t:"I'm not going anywhere.",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…You said it! Fah's remembering that. No taking it back!"}]},
-  {t:"Say hi to your grandma for me.",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"Grandma's definitely gonna ask 'who's that?' …What's Fah supposed to say?!"}]}]}];
+ {choice:[{t:"I'm not going anywhere.",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"You said it! Fah's remembering that. No taking it back!"}]},
+  {t:"Say hi to your grandma for me.",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"Grandma's going to ask 'who's this', and what's Fah supposed to say?!"}]}]}];
 /* v1.91.475 (Man): a second crossroads at closeness 60 — one answer leans towards love, the other towards friendship (G.lean, hidden) */
 const FORK60={
- kati:[{n:"nar",t:"Kati runs over with her phone. Her best friend Nun has sent photos of an older friend's wedding at the morning market."},{n:"kati",f:"happy",t:"Nun asks me every day when Ti is going to bring someone to our usual chicken rice place."},{n:"kati",f:"flustered",t:"And I tell her… I don't know yet."},
+ kati:[{n:"nar",t:"Kati runs over with her phone. Her best friend Nun has sent photos of an older friend's wedding at the morning market."},{n:"kati",f:"happy",t:"Nun asks me every day when Ti is going to bring someone to our usual chicken rice place."},{n:"kati",f:"flustered",t:"I just told them straight: I don't know yet."},
   ["When that day comes, I'd like to be the one you take.","Manager! …If you say things like that, I'll be thinking about it all night."],["Introduce me to Nun. Your friend is my friend.","Really?! Nun will definitely make a welcome sign. …And spell it wrong again."]],
  mali:[{n:"nar",t:"Mali sets a tray of Chaiya salted-egg khanom khrok in front of you, still steaming."},{n:"mali",f:"happy",t:"The opening menu! Nobody's tasted it yet. You try it first~"},
   ["When you open the shop, I want to be a regular for life.","…For life? Then I'll reserve the window table just for you."],["Call the whole camp to taste it. It's this good.","Good! Fah will fight for the last one for sure. This time I'll really be fierce~"]],
@@ -982,7 +982,7 @@ const LOVE_NO={kati:"…Mm, I understand. Thank you for answering honestly. Tomo
 const PACT_EVENTS={
  kati:[{n:"nar",t:"On the camp roof at 10 p.m., with the lights of Chiang Mai and Doi Suthep in view, Kati hugs her knees and sits down beside you."},
   {n:"kati",f:"sad",t:"Manager, I train every night because I'm scared that if I stop, everything will disappear again. The camp, the people… like that night."},
-  {n:"kati",f:"happy",t:"But you came back. That summer you dumped me in the ditch and went back to Bangkok… This time you came back and didn't leave."},
+  {n:"kati",f:"happy",t:"But you came back. That summer you dumped me in the ditch and went back to Bangkok, but this time you came back and stayed."},
   {n:"kati",f:"flustered",t:"Can I ask for one promise? I'll give everything in every fight. And you stay here with us. We get there together."}],
  mali:[{n:"nar",t:"Mali is hiding something behind her back: a jasmine wrist garland, strung so tightly the whole porch smells of it."},
   {n:"mali",f:"happy",t:"I strung it myself. I've strung garlands since I was five, but this was the slowest one of my life~"},
@@ -1002,7 +1002,7 @@ const PACT_EVENTS={
  fah:[{n:"nar",t:"Fah drags you out behind the camp like she has something big to say."},
   {n:"fah",f:"angry",t:"Listen. I'm only saying this once. Don't make that face."},
   {n:"fah",f:"flustered",t:"Grandma says a true friend is someone who still picks up when you call at 2 a.m."},
-  {n:"fah",f:"happy",t:"…You always pick up when I call. So I've decided: you're my friend for life. No arguments!"}]};
+  {n:"fah",f:"happy",t:"You picked up every time Fah called, so Fah's decided. You're Fah's ride-or-die friend. No arguments!"}]};
 const PACT_CH={
  kati:[["Promise. We'll reach the belt together.","Then pinky promise! …I'm not being childish. It's a ceremony."],["This camp is home. I'm not going anywhere.","Home? …Mm. I really like that word."]],
  mali:[["Hold out your wrist for her to tie","Whenever the flowers wilt, come get a new one from me. I'll string you one every week~"],["Then teach me to string one for you.","Hands that stiff… sure! I'll teach you myself. However crooked it is, I'll wear it."]],
@@ -1114,26 +1114,26 @@ const PC=(t,sc,then)=>({t,sc,then});
 const PACT_DATES={
  kati:[[{n:"nar",bg:"market",t:"7 a.m. Kati drags you to the morning market, to a small coffee cart with a hand-written sign: \"Nun's Coffee.\""},
    {n:"nar",t:"Nun, Kati's best friend since first grade, looks you up and down, then loudly asks Kati something."},
-   {n:"kati",f:"happy",l:"casual",t:"It's not like that! This is my camp sibling, the one who kept Grandpa's camp going!"},
+   {n:"kati",f:"happy",l:"casual",t:"It's not like that! This is my camp sister, the one who keeps our camp going!"},
    {n:"nar",t:"Nun nods slowly, then makes you a bigger coffee than Kati's. \"Then take good care of Ti. She trains so hard she forgets to eat.\""},
-   {choice:[PC("I'll drag her to chicken rice after training every day.",3,[{n:"kati",f:"flustered",l:"casual",t:"You two are teaming up on me already?! …Fine, but Nun has to come too."}]),
+   {choice:[PC("I'll drag her to chicken rice after training every day.",3,[{n:"kati",f:"flustered",l:"casual",t:"You two teamed up on me?! Fine, fine, but Nun has to come too."}]),
      PC("Clink cups with Nun",2,[{n:"kati",f:"happy",l:"casual",t:"Haha, Nun never clinks glasses with anyone. She's accepted you."}])]}],
   [{n:"nar",bg:"gym",t:"11 p.m. One light left on in the gym. Kati is still kicking the bag, like every night."},
    {n:"kati",f:"sad",l:"casual",t:"Manager… I know I should rest, but if I switch off the light, it's like I'm letting the day just end."},
    {n:"nar",t:"You don't answer. You walk over, hold the bag for her, and count her kicks one by one up to a hundred."},
-   {n:"kati",f:"happy",l:"casual",t:"…That's a hundred. Then let's turn off the lights together tonight."},
+   {n:"kati",f:"happy",l:"casual",t:"A hundred! Then tonight we switch the lights off together."},
    {choice:[PC("Flip the switch together",3,[{n:"nar",t:"The last light goes out. Outside, the moon is bright enough to see the way."},{n:"kati",f:"happy",l:"casual",t:"Since I was eight, this is the first night I haven't switched off the light alone."}]),
      PC("I'll come count for you again tomorrow.",2,[{n:"kati",f:"happy",l:"casual",t:"Then seventy kicks will do tomorrow. I'll try to learn how to rest."}])]}]],
  mali:[[{n:"nar",bg:"market",t:"Mali takes you to the market for the camp kitchen, holding a long list that Auntie Daeng wrote."},
    {n:"nar",t:"The vegetable seller overcharges by thirty-seven baht. Mali does the math faster than a calculator, smiles sweetly, and gets every baht back."},
-   {n:"mali",f:"happy",l:"casual",t:"I've sold garlands since I was five. If I gave one baht of wrong change, Mom would know~"},
-   {choice:[PC("Teach me to do math that fast.",3,[{n:"mali",f:"happy",l:"casual",t:"Sure! I'll check the camp books for free from now on, in exchange for one tray of khanom khrok~"}]),
+   {n:"mali",f:"happy",l:"casual",t:"I've sold garlands since I was five. Give one baht wrong change and Mom would know."},
+   {choice:[PC("Teach me to do math that fast.",3,[{n:"mali",f:"happy",l:"casual",t:"Okay! From now on Mali checks the camp's books for free, in exchange for one tray of khanom khrok."}]),
      PC("You're scary good at that.",2,[{n:"mali",f:"pout",l:"casual",t:"Fierce~ And I'm not apologizing. That's all camp money."}])]}],
   [{n:"nar",bg:"camp",t:"Thursday night, the drama's finale. Mali and Fah are squeezed together on the mat, with exactly one person's worth of space between them."},
    {n:"mali",f:"happy",l:"casual",t:"Sit here! Don't tell anyone Fah watches too."},
    {n:"nar",t:"When the hero comes back for the heroine at the pier, Mali cries and Fah says there's dust in her eye. You pass tissues to both sides."},
    {n:"mali",f:"flustered",l:"casual",t:"Back home in Chaiya, Mom and my little siblings squeeze together to watch dramas like this every night. …Tonight feels like going home."},
-   {choice:[PC("Then Thursday nights belong to the three of us.",3,[{n:"mali",f:"happy",l:"casual",t:"Deal! I'll bring khanom khrok every week~"}]),
+   {choice:[PC("Then Thursday nights belong to the three of us.",3,[{n:"mali",f:"happy",l:"casual",t:"Deal! Mali will have khanom khrok ready every week."}]),
      PC("Pass Fah another tissue",2,[{n:"nar",t:"Fah takes it without a word. Mali laughs through her tears."}])]}]],
  rin:[[{n:"nar",bg:"camp",t:"Monthly board game night. Rin loses Monopoly to Mali, who rolls on pure luck, for the third time."},
    {n:"rin",f:"pout",l:"casual",t:"Odds like that shouldn't happen three times in a row. Rematch."},
@@ -1158,12 +1158,12 @@ const PACT_DATES={
    {n:"fah",f:"pout",l:"casual",t:"Don't measure anything! Just listen. There's a leak right here. Hear it?"},
    {n:"nar",t:"You hear nothing at all, but you nod. Fah sees right through it and laughs until she sits down on the ground."},
    {choice:[PC("Teach me until I can hear it.",3,[{n:"fah",f:"happy",l:"casual",t:"Sure! Jo taught me in three months. You can take three years, haha."}]),
-     PC("Then I'll just hold the flashlight.",2,[{n:"fah",f:"happy",l:"casual",t:"Yeah, hold it steady. …You're the best mechanic's assistant I've ever had. The only one, actually."}])]}],
+     PC("Then I'll just hold the flashlight.",2,[{n:"fah",f:"happy",l:"casual",t:"Okay, hold it still. You're the best mechanic's assistant Fah's ever had. Also the only one."}])]}],
   [{n:"nar",bg:"river",t:"Fah's grandma invites you to dinner at the wooden house by the Ping. Fah stands at the door with her arms crossed like a checkpoint guard."},
    {n:"nar",t:"Grandma heaps hang lay curry on your plate, then quietly asks Fah who you are."},
-   {n:"fah",f:"flustered",l:"casual",t:"I told you, Grandma! Fah's friend for life …nothing else! Friend for life!"},
+   {n:"fah",f:"flustered",l:"casual",t:"I told you, Grandma! Fah's ride-or-die friend. Nothing else! Ride-or-die!"},
    {n:"nar",t:"Grandma smiles and hands you another lunchbox to take back to camp. \"My granddaughter's friend for life is my grandchild too.\""},
-   {choice:[PC("Wai to Grandma and promise to come again",3,[{n:"fah",f:"happy",l:"casual",t:"…Grandma never heaps curry that high for anyone but me. You know that?"}]),
+   {choice:[PC("Wai to Grandma and promise to come again",3,[{n:"fah",f:"happy",l:"casual",t:"Hey, Grandma's never piled curry that high for anyone except Fah. You know that?"}]),
      PC("Ask Grandma for her hang lay curry recipe",2,[{n:"fah",f:"happy",l:"casual",t:"Grandma only gave you half the recipe. She says for the other half you have to come watch her cook."}])]}]]};
 
 /* v1.91.475 (Man: "the four champions, Baiyok and Pailin — the same standard"): crossroads at 60, the promise at 75, two scenes after it.
@@ -1253,7 +1253,7 @@ const PACT_END={kati:[{n:"kati",f:"happy",l:"casual",t:"Let's switch off the gym
  mali:[{n:"mali",f:"happy",l:"casual",t:"At my khanom khrok shop, the window table is reserved for you. As family, you never pay a single baht~"}],
  rin:[{n:"rin",f:"happy",l:"casual",t:"Every page of the three-year plan has your name on it. In the one box I never have to calculate."}],
  ploy:[{n:"ploy",f:"happy",l:"casual",t:"Let's run at five again next year. As slow as you like, as long as we run side by side."}],
- fah:[{n:"fah",f:"happy",l:"casual",t:"Grandma says you have to come again next New Year's Eve. …I'm not the one inviting you! Grandma is! But I'll be waiting at the door."}]};
+ fah:[{n:"fah",f:"happy",l:"casual",t:"Grandma says I have to come back next New Year's Eve. I'm not the one inviting you! Grandma is! But Fah will be waiting at the door."}]};
 Object.assign(PACT_END,{baibua:[{n:"baibua",f:"happy",l:"casual",t:"Let's keep weaving next year. Our cloth isn't finished yet."}],
  tabtim:[{n:"tabtim",f:"happy",l:"casual",t:"Next year the first plate of som tam is still yours, boss. I've reserved it."}],
  chaba:[{n:"chaba",f:"happy",l:"casual",t:"…Next year, the knot's as tight as ever. I checked."}],

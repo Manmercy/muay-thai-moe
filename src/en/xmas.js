@@ -864,13 +864,13 @@ function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);
    XN("The back door of the camp opens, and one by one they step out, in outfits nobody in Chiang Mai has ever seen.")];
   if(has("kati"))out.push(Y("kati","happy",XFUN_LINE.kati));
   if(has("mali"))out.push(Y("mali","happy",XFUN_LINE.mali));
-  if(has("kati")&&has("mali"))out.push(Y("mali","happy","Kati, lead me please~"),Y("kati","flustered","I'm standing on one leg too! Wait… whoa!"),XN("The Christmas tree and the snowman tumble over together in the middle of the yard. The star on Kati's head flies off and lands on the plate of khanom khrok."));
+  if(has("kati")&&has("mali"))out.push(Y("mali","happy","Kati, lead me please~"),Y("kati","flustered","I'm standing on one leg too! Wait, wait, whoa!"),XN("The Christmas tree and the snowman tumble over together in the middle of the yard. The star on Kati's head flies off and lands on the plate of khanom khrok."));
   if(has("rin"))out.push(Y("rin","pout",XFUN_LINE.rin));
   if(has("fah"))out.push(Y("fah","happy",XFUN_LINE.fah));
   if(has("rin")&&has("fah"))out.push(Y("fah","happy","Rin, nice antlers. Can I hang my jacket on them?"),Y("rin","pout","Don't touch. There's a bell. If it rings, I'll lose focus for the whole night."),XN("Fah flicks the bell. Jingle. Rin slowly turns her head without a word. Fah backs off three steps."));
   if(has("ploy"))out.push(Y("ploy","pout",XFUN_LINE.ploy));
   if(has("pailin"))out.push(Y("pailin","happy",XFUN_LINE.pailin));
-  if(has("ploy")&&has("pailin"))out.push(XN("Ploy, in her gift box, spins around and her corner clangs into Pailin's bell."),Y("pailin","happy","Exactly three. As calculated."),Y("ploy","flustered","…Sis, don't count."));
+  if(has("ploy")&&has("pailin"))out.push(XN("Ploy, in her gift box, spins around and her corner clangs into Pailin's bell."),Y("pailin","happy","Exactly three times. Whoever shut their eyes first, I've got your face memorized."),Y("ploy","flustered","…Sis, don't count."));
   if(has("prod_B"))out.push(Y("prod_B","happy",XFUN_LINE.prod_B),XN("Baiyok waddles once around the table, deadpan with every step."+(has("fah")?" Fah laughs so hard she falls off her chair.":"")));
   out.push(XN("The whole camp laughs until they cry. The kids next door run over to cling to the fence. Coach Daeng laughs so hard his mustache shakes."),
    XC("Right. Who's the funniest? The manager decides. The winner gets the last plate of khanom khrok."));
@@ -888,7 +888,7 @@ const XFUN_VOTE={kati:["The Christmas tree that fell over","I win! …Wait, I wo
  prod_B:["The penguin waddling round the table","First place… the first time in my life. I'll write it on the back of a photo."],
  pailin:["The bell that counts its own rings","I miscalculated. I thought I was three percent less funny than Ploy."]};
 /* small teases during the gifts (only when both are there) */
-const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"What's on the last page, Rin~?"},{n:"rin",f:"flustered",t:"…It's blank. Nothing at all."}],
+const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"What does the last page say, Rin?"},{n:"rin",f:"flustered",t:"…It's blank. Nothing at all."}],
  fah:[{n:"ploy",f:"pout",t:"Fah, that bear is bigger than the manager's bed."},{n:"fah",f:"angry",t:"Then the bear sleeps on the bed and the manager sleeps on the floor. Easy!"}]};
 /* after the hat: the whole camp in one photo, still in costume */
 function xfinPhoto(G,W){const has=id=>W.includes(id)&&G.F[id];const lead=has("mali")?"mali":has("kati")?"kati":W[0];if(!lead)return [];

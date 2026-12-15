@@ -43,7 +43,7 @@ const RD_EV=[
   {n:"nar",t:"It's loud enough that the kids hitting bags all turn at once. Baibua steps in again, an elbow missing Kati's chin by a hair."},
   {n:"nar",t:"The bell ends the round. Baibua ducks through the ropes and bows to Kati at once."},
   {n:"baibua",f:"flustered",t:"Sorry, sorry! Does it hurt? Want some cold water? I'll get it."},
-  {n:"kati",f:"surprised",t:"…Who was that just now?"},
+  {n:"kati",f:"surprised",t:"Wait, who was that just now?"},
   {n:"baibua",f:"happy",t:"It was me… I think."},
   {n:"nar",t:"Baibua laughs softly and goes for water, but the hand holding the glass is still shaking."}]},
  {id:"bbx_two",look:"casual",bg:"night",pri:22,when:G=>rdIn(G,"baibua")&&rdWk(G,"baibua")>=6&&rdB(G,"baibua")>=50&&!!(G.seen&&G.seen.bbx_hint)&&rdChatSeenAny(G,"baibua","bbx_smile")&&rdGo(G),steps:[rdMk,

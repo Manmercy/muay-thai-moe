@@ -5220,7 +5220,7 @@ const RD_EV=[
   {n:"nar",t:"เสียงนั้นดังจนเด็ก ๆ ที่ตีกระสอบอยู่หันมาพร้อมกัน ใบบัวเหยียบเข้าไปซ้ำ ศอกเฉียดคางกะทิไปนิดเดียว"},
   {n:"nar",t:"กริ่งหมดยก ใบบัวลอดเชือกออกมา ก้มหัวให้กะทิทันที"},
   {n:"baibua",f:"flustered",t:"ขอโทษเจ้า ขอโทษ เจ็บบ่ น้ำเย็นไหมเจ้า หนูไปเอามาให้"},
-  {n:"kati",f:"surprised",t:"…เมื่อกี้ใครน่ะ"},
+  {n:"kati",f:"surprised",t:"เดี๋ยวนะ เมื่อกี้ใครน่ะ"},
   {n:"baibua",f:"happy",t:"หนูเองเจ้า …มั้ง"},
   {n:"nar",t:"ใบบัวหัวเราะเบา ๆ แล้วเดินไปเอาน้ำ แต่มือที่จับแก้วยังสั่นอยู่"}]},
  {id:"bbx_two",look:"casual",bg:"night",pri:22,when:G=>rdIn(G,"baibua")&&rdWk(G,"baibua")>=6&&rdB(G,"baibua")>=50&&!!(G.seen&&G.seen.bbx_hint)&&rdChatSeenAny(G,"baibua","bbx_smile")&&rdGo(G),steps:[rdMk,

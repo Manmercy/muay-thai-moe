@@ -86,7 +86,7 @@ const X2_EV=[
   x2N("Two weeks after the underground fight, Pailin's grey sedan pulls up at the gate at five a.m. In the boot, an old glove bag with a torn handle."),
   x2P("happy","Vector's sponsor contract with Naka is void now. The Vector team can run itself; Mesa leads in my place for now."),
   x2P("happy","At eighteen I hung up my gloves because a PE teacher's salary couldn't feed two fighters. That day I calculated right."),
-  x2P("flustered","But today I calculated that if I don't come back to fight now, I'll regret it for another thirty years."),
+  x2P("flustered","But today I don't need to calculate anything to know that if I don't come back to fight now, I'll regret it for the next thirty years."),
   {n:"ploy",f:"surprised",l:"casual",t:"…You're coming to fight here?"},
   x2P("happy","I'm not here to lead anyone. I'm here as a fighter — train as Kru Daeng says, fight the fights the manager takes."),
   x2P("happy","Will you take me? The smallest room is fine."),

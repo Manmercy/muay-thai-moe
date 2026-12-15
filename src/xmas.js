@@ -864,13 +864,13 @@ function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);
    XN("ประตูหลังค่ายเปิดออก ทุกคนทยอยเดินออกมาทีละคน ในชุดที่ไม่มีใครในเชียงใหม่เคยเห็นมาก่อน")];
   if(has("kati"))out.push(Y("kati","happy",XFUN_LINE.kati));
   if(has("mali"))out.push(Y("mali","happy",XFUN_LINE.mali));
-  if(has("kati")&&has("mali"))out.push(Y("mali","happy","พี่กะทิ จูงมะลิหน่อยค่ะ~"),Y("kati","flustered","หนูก็ยืนขาเดียวอยู่นะ! เดี๋ยว… โอ๊ะ!"),XN("ต้นคริสต์มาสกับตุ๊กตาหิมะล้มกลิ้งไปด้วยกันกลางลาน ดาวบนหัวกะทิกระเด็นไปตกบนจานขนมครก"));
+  if(has("kati")&&has("mali"))out.push(Y("mali","happy","พี่กะทิ จูงมะลิหน่อยค่ะ~"),Y("kati","flustered","หนูก็ยืนขาเดียวอยู่นะ! เดี๋ยว ๆ โอ๊ะ!"),XN("ต้นคริสต์มาสกับตุ๊กตาหิมะล้มกลิ้งไปด้วยกันกลางลาน ดาวบนหัวกะทิกระเด็นไปตกบนจานขนมครก"));
   if(has("rin"))out.push(Y("rin","pout",XFUN_LINE.rin));
   if(has("fah"))out.push(Y("fah","happy",XFUN_LINE.fah));
   if(has("rin")&&has("fah"))out.push(Y("fah","happy","ริน เขากวางสวยนะ ขอยืมแขวนเสื้อหน่อย"),Y("rin","pout","ห้ามแตะค่ะ มีกระดิ่ง ถ้าดังขึ้นมาฉันจะเสียสมาธิไปทั้งคืน"),XN("ฟ้าเขี่ยกระดิ่ง เสียงดังกรุ๊งกริ๊ง รินหันมามองช้า ๆ โดยไม่พูดอะไรสักคำ ฟ้าถอยไปสามก้าว"));
   if(has("ploy"))out.push(Y("ploy","pout",XFUN_LINE.ploy));
   if(has("pailin"))out.push(Y("pailin","happy",XFUN_LINE.pailin));
-  if(has("ploy")&&has("pailin"))out.push(XN("พลอยในกล่องของขวัญหมุนตัวกลับมา มุมกล่องชนระฆังของไพลินดังเก๊ง"),Y("pailin","happy","สามครั้งพอดีค่ะ ตามที่คำนวณไว้"),Y("ploy","flustered","…พี่ อย่านับ"));
+  if(has("ploy")&&has("pailin"))out.push(XN("พลอยในกล่องของขวัญหมุนตัวกลับมา มุมกล่องชนระฆังของไพลินดังเก๊ง"),Y("pailin","happy","สามครั้งพอดีค่ะ ใครแอบหลับตาคนแรก ฉันจำหน้าไว้แล้วนะคะ"),Y("ploy","flustered","…พี่ อย่านับ"));
   if(has("prod_B"))out.push(Y("prod_B","happy",XFUN_LINE.prod_B),XN("ใบหยกเดินเตาะแตะรอบโต๊ะหนึ่งรอบ หน้าตาเฉยทุกก้าว"+(has("fah")?" ฟ้าหัวเราะจนตกเก้าอี้":"")));
   out.push(XN("ทั้งลานค่ายหัวเราะจนน้ำตาไหล เด็กข้างค่ายวิ่งมาเกาะรั้วดู ครูแดงหัวเราะจนหนวดสั่น"),
    XC("เอาละ ใครตลกที่สุด ผู้จัดการตัดสิน คนชนะได้ขนมครกจานสุดท้าย"));
@@ -888,7 +888,7 @@ const XFUN_VOTE={kati:["ต้นคริสต์มาสที่ล้ม�
  prod_B:["เพนกวินเดินรอบโต๊ะ","ที่หนึ่ง …ครั้งแรกในชีวิต ฉันจะเขียนไว้หลังรูปเลย"],
  pailin:["ระฆังที่นับเสียงตัวเอง","ฉันคำนวณผิดค่ะ นึกว่าตลกน้อยกว่าพลอยสามเปอร์เซ็นต์"]};
 /* small teases during the gifts (only when both are there) */
-const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"หน้าสุดท้ายเขียนว่าอะไรคะ พี่ริน~"},{n:"rin",f:"flustered",t:"…หน้าว่างค่ะ ไม่มีอะไรเลย"}],
+const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"หน้าสุดท้ายเขียนว่าอะไรคะ พี่ริน"},{n:"rin",f:"flustered",t:"…หน้าว่างค่ะ ไม่มีอะไรเลย"}],
  fah:[{n:"ploy",f:"pout",t:"ฟ้า หมีตัวนั้นใหญ่กว่าเตียงผู้จัดการอีกนะ"},{n:"fah",f:"angry",t:"ก็ให้หมีนอนบนเตียง ผู้จัดการนอนพื้นไง ง่ายนิดเดียว!"}]};
 /* after the hat: the whole camp in one photo, still in costume */
 function xfinPhoto(G,W){const has=id=>W.includes(id)&&G.F[id];const lead=has("mali")?"mali":has("kati")?"kati":W[0];if(!lead)return [];
