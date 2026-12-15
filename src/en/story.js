@@ -97,6 +97,17 @@ const add=(G,id,k,v)=>{const f=G.F[id];if(!f)return;if(k==="bond"&&v>0&&typeof p
 const HEART_TIERS=[[1,"Acquaintance"],[3,"Teammate"],[5,"Close"],[8,"Special"],[10,"Deeply bonded"],[15,"Kindred"],[20,"Inseparable"],[25,"Most important person"],[30,"Partner in the ring"]];
 const LOVER_TIERS=[[1,"Lover"],[15,"Kindred sweetheart"],[20,"Inseparable pair"],[25,"Soon-to-be partner"],[30,"Life partner"]];
 const hTot=f=>((f&&f.bond)||0)+((f&&f.bondX)||0);
+/* v1.91.475 (Man, 15 Dec: "no switch — the player's own choices decide what each relationship becomes, and with whom"):
+   every answer in a bond scene leans her a little towards love (+1) or friendship (-1) — G.lean[id], never shown.
+   At closeness 75 + trust 40 a friendship lean gets the promise scene (PACT_EVENTS) instead of a confession; either scene can turn the other way.
+   Once she is a sworn friend (G.rel.per[id]="friend") she climbs her own ladder (FRIEND_TIERS) and never confesses; telling her yourself still works. */
+const FRIEND_TIERS=[[1,"Acquaintance"],[3,"Teammate"],[5,"Close"],[8,"Kindred friend"],[10,"Camp siblings"],[15,"Siblings who just know"],[20,"The Sirichai Family"],[25,"True friend"],[30,"Partners in the ring"]];
+function relMode(G,id){const R=G&&G.rel;return (R&&id&&R.per&&R.per[id])||"love";}
+const leanOf=(G,id)=>(G&&G.lean&&G.lean[id])||0;
+function leanAdd(G,id,v){G.lean=G.lean||{};G.lean[id]=Math.max(-6,Math.min(6,(G.lean[id]||0)+v));}
+function setFriend(G,id,on){G.rel=G.rel||{};G.rel.per=G.rel.per||{};if(on)G.rel.per[id]="friend";else delete G.rel.per[id];}
+const platonic=(G,id)=>relMode(G,id)==="friend";
+const isPact=(G,id)=>!!(G&&G.pact&&G.pact[id]!=null);
 // relationship state, written to work with a single romance (G.romance) and with several lovers / promises / exes (G.lovers, G.promise, G.exAbs)
 function relState(G,id){if(!G||!id)return null;const L=Array.isArray(G.lovers)?G.lovers:(G.romance?[G.romance]:[]);if(L.includes(id))return "lover";
   if(G.promise&&G.promise[id]!=null)return "promise";if(G.exAbs&&G.exAbs[id]!=null)return "ex";const R=G.region;if(R&&R.lov&&R.lov[id]!=null)return "lover";if(R&&R.ex&&R.ex[id]!=null)return "ex";if(G.xlov&&G.xlov[id]!=null)return "lover";if(G.xlex&&G.xlex[id]!=null)return "ex";return null;} /* v1.91.28: regional champions keep their own romance track (G.region.lov / .ex) */
@@ -113,7 +124,7 @@ function heartLv(f){const b=Math.max(0,Math.min(100,(f&&f.bond)||0)),x=Math.max(
 const heartCapLv=G=>G&&G.flags&&G.flags.intl?30:G&&G.flags&&G.flags.national?28:G&&G.region?25:20;
 const heartCapped=(G,f)=>!!(G&&f)&&(f.bond||0)+(f.bondX||0)>=heartAt(heartCapLv(G));
 const HEART_NEXT={20:"up to Lv.25 in the regional chapter",25:"up to Lv.28 in the national chapter",28:"up to Lv.30 in the international chapter",30:""};
-const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null;if(st==="ex")return "Ex";const T=st==="lover"?LOVER_TIERS:HEART_TIERS;
+const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null;if(st==="ex")return "Ex";const T=st==="lover"?LOVER_TIERS:id&&typeof G!=="undefined"&&G&&platonic(G,id)?FRIEND_TIERS:HEART_TIERS;
   let n=T[0][1];for(const [m,t] of T)if(lv>=m)n=t;return st==="promise"&&lv>=8&&lv<15?"Promised":n;};
 
 const EVENTS=[
@@ -495,12 +506,16 @@ const LK_LINES={
 
 const BOND_EVENTS={
  kati:{lv1:[{n:"kati",f:"sad",t:"Manager… sometimes I'm scared that if I lose, you'll be disappointed and leave like everyone else"},
-   {choice:[{t:"I'm not here because you win",fx:G=>add(G,"kati","trust",6),then:[{n:"kati",f:"flustered",t:"…Remember that. I'll hold you to it every time I lose"}]},
-            {t:"If we lose, we lose together",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"Together… what a nice word"}]}]}]},
- mali:{lv1:[{n:"mali",f:"sad",t:"You know, I smile all the time because I'm scared that if I stop, people will see how afraid I am"},{n:"mali",f:"flustered",t:"But with you I don't have to try to smile. Funny, isn't it"}]},
- rin:{lv1:[{n:"rin",f:"flustered",t:"I made a spreadsheet of everyone's stats in camp… including you"},{n:"rin",f:"happy",t:"Your 'trust' cell, I've already set to the maximum. Don't make me change it"}]},
- ploy:{lv1:[{n:"ploy",f:"sad",t:"Sometimes I wonder what my life would be like if I'd chosen Sirichai instead of Golden Tiger back then"},{n:"ploy",f:"happy",t:"…Forget I said that. But thank you for listening"}]},
- fah:{lv1:[{n:"fah",f:"flustered",t:"Hey, everyone else backs off when they see the tattoo. You walked right up for a closer look. Grandma took me to get this tiger when I was fifteen, you know."},{n:"fah",f:"happy",t:"Grandma said a tiger doesn't mean fierce, it means protecting… Fah's still not very good at that"}]},
+   {choice:[{t:"I'm not here because you win",fx:G=>{add(G,"kati","trust",6);leanAdd(G,"kati",2);},then:[{n:"kati",f:"flustered",t:"…Remember that. I'll hold you to it every time I lose"}]},
+            {t:"If we lose, we lose together",fx:G=>{add(G,"kati","bond",4);leanAdd(G,"kati",-2);},then:[{n:"kati",f:"happy",t:"Together… what a nice word"}]}]}]},
+ mali:{lv1:[{n:"mali",f:"sad",t:"You know, I smile all the time because I'm scared that if I stop, people will see how afraid I am"},{n:"mali",f:"flustered",t:"But with you I don't have to try to smile. Funny, isn't it"},
+   {choice:[{t:"Then with me, you don't have to smile.",fx:G=>leanAdd(G,"mali",2),then:[{n:"mali",f:"flustered",t:"…When you say that, I can't stop smiling."}]},{t:"Everyone at camp can be a place for you to rest, Mali.",fx:G=>leanAdd(G,"mali",-2),then:[{n:"mali",f:"happy",t:"Mm… this camp really feels like home."}]}]}]},
+ rin:{lv1:[{n:"rin",f:"flustered",t:"I made a spreadsheet of everyone's stats in camp… including you"},{n:"rin",f:"happy",t:"Your 'trust' cell, I've already set to the maximum. Don't make me change it"},
+   {choice:[{t:"I'll never make you change it.",fx:G=>leanAdd(G,"rin",2),then:[{n:"rin",f:"flustered",t:"…I'll log that promise as well."}]},{t:"Your box in my heart is maxed out too.",fx:G=>leanAdd(G,"rin",-2),then:[{n:"rin",f:"happy",t:"The data matches both ways. …Good. A very stable team."}]}]}]},
+ ploy:{lv1:[{n:"ploy",f:"sad",t:"Sometimes I wonder what my life would be like if I'd chosen Sirichai instead of Golden Tiger back then"},{n:"ploy",f:"happy",t:"…Forget I said that. But thank you for listening"},
+   {choice:[{t:"I'm glad I met you now, whatever camp you're in.",fx:G=>leanAdd(G,"ploy",2),then:[{n:"ploy",f:"flustered",t:"…Saying something like that, I don't know what face to make."}]},{t:"Which camp doesn't matter. You can always talk to me.",fx:G=>leanAdd(G,"ploy",-2),then:[{n:"ploy",f:"happy",t:"Then I'll call to complain a lot. Get your ears ready."}]}]}]},
+ fah:{lv1:[{n:"fah",f:"flustered",t:"Hey, everyone else backs off when they see the tattoo. You walked right up for a closer look. Grandma took me to get this tiger when I was fifteen, you know."},{n:"fah",f:"happy",t:"Grandma said a tiger doesn't mean fierce, it means protecting… Fah's still not very good at that"},
+   {choice:[{t:"That design really suits you.",fx:G=>leanAdd(G,"fah",2),then:[{n:"fah",f:"flustered",t:"Huh! …Are you praising the tattoo or praising me? Answer!"}]},{t:"You already protect the younger kids at camp every day.",fx:G=>leanAdd(G,"fah",-2),then:[{n:"fah",f:"happy",t:"…Yeah, that's true. Then you're on the list of people Fah protects too."}]}]}]},
 };
 /* v1.91.436 (Man, 11 Dec: Fah gets the most gifts but the fewest dates per chat — give players a reason to take her out)
    FAH_TREAT: the 7th gift → Fah pays it back at her childhood sausage stall · FAH_YAI: her 2nd date → Grandma calls, Fah goes quiet, promises the old house by the Ping (the ♥15 scene) */
@@ -509,8 +524,8 @@ const FAH_TREAT=[{n:"fah",f:"flustered",t:"Hey! You've given Fah seven things no
  {n:"nar",bg:"market",t:"A tiny Isan sausage stall by the market. Fah orders you two sticks and herself five, then pays one baht coin at a time, very carefully."},
  {n:"fah",f:"happy",t:"Grandma's been bringing Fah here since Fah was this small. The auntie still remembers Fah… Fah's never brought anyone here, okay?"},
  {n:"fah",f:"flustered",t:"…It doesn't mean anything! Fah's just paying you back!"},
- {choice:[{t:"Then next time it's my treat.",then:[{n:"fah",f:"flustered",l:"casual",t:"…Fine! But Fah picks the place! And don't keep Fah waiting!"}]},
-  {t:"This is really good. Thanks, Fah.",then:[{n:"fah",f:"happy",l:"casual",t:"Right?! Best sausage in Chiang Mai. Fah told you!"},
+ {choice:[{t:"Then next time it's my treat.",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…Fine! But Fah picks the place! And don't keep Fah waiting!"}]},
+  {t:"This is really good. Thanks, Fah.",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"Right?! Best sausage in Chiang Mai. Fah told you!"},
    {n:"nar",t:"On the walk back, Fah says quietly, without looking at you, \"Next time you ask Fah out… Fah's not asking first twice.\""}]}]}];
 const FAH_YAI=[{n:"nar",t:"On the way back, the phone in Fah's bag rings. The ringtone is a very old luk thung song."},
  {n:"fah",f:"angry",t:"Grandma! Fah told you, press the green button once, no need to press it again… Huh? No, Fah's not shouting!"},
@@ -521,8 +536,23 @@ const FAH_YAI=[{n:"nar",t:"On the way back, the phone in Fah's bag rings. The ri
  {n:"fah",f:"angry",t:"Fah meant the people at the camp! Don't smile like that!"},
  {n:"fah",f:"sad",t:"…Grandma can't really use a phone. But she calls after every fight, and every time Fah's out late. She's scared Fah won't come home. Because someone left home once and never came back."},
  {n:"fah",f:"flustered",t:"The old house by the Ping where Fah lived as a kid… If you haven't vanished by then, Fah'll take you to see it someday."},
- {choice:[{t:"I'm not going anywhere.",then:[{n:"fah",f:"flustered",l:"casual",t:"…You said it! Fah's remembering that. No taking it back!"}]},
-  {t:"Say hi to your grandma for me.",then:[{n:"fah",f:"happy",l:"casual",t:"Grandma's definitely gonna ask 'who's that?' …What's Fah supposed to say?!"}]}]}];
+ {choice:[{t:"I'm not going anywhere.",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…You said it! Fah's remembering that. No taking it back!"}]},
+  {t:"Say hi to your grandma for me.",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"Grandma's definitely gonna ask 'who's that?' …What's Fah supposed to say?!"}]}]}];
+/* v1.91.475 (Man): a second crossroads at closeness 60 — one answer leans towards love, the other towards friendship (G.lean, hidden) */
+const FORK60={
+ kati:[{n:"nar",t:"Kati runs over with her phone. Her mom sent photos of a cousin's wedding back home."},{n:"kati",f:"happy",t:"Mom asks me every day when I'm going to bring someone home."},{n:"kati",f:"flustered",t:"And I tell her… I don't know yet."},
+  ["When that day comes, I'd like to be the one you bring home.","Manager! …If you say things like that, I'll be thinking about it all night."],["Bring the whole camp. Your mom would be shocked.","Haha, Mom could never cook enough rice! …But I really would like to bring everyone."]],
+ mali:[{n:"nar",t:"Mali shows you a tiny knitted doll that looks strangely like you."},{n:"mali",f:"flustered",t:"I knit it while waiting to fight. I don't know why my hands made it look like you."},
+  ["Then I'll keep it by my pillow.","Don't tell anyone! …But I'm happy."],["Knit one for everyone at the camp. Make it a set.","Great idea! Coach Daeng's has to have a grumpy face."]],
+ rin:[{n:"rin",f:"flustered",t:"I haven't been sleeping well lately. My head keeps looping on the same thing."},{n:"rin",f:"sad",t:"It's not even about a fight, which is very strange for me."},
+  ["About what… or is it about me?","…No comment. Not enough data."],["Then let's take a walk around the camp tonight and just talk.","Walking really does lower stress. …Let's go."]],
+ ploy:[{n:"ploy",f:"pout",t:"If one day I knock down one of your fighters, will you still talk to me the same?"},
+  ["I'll be waiting for you behind the ring, same as always.","…Remember that. I'll be looking for you."],["Of course. Then we'll sit down and break that fight down together.","Hmph. The best rival is the best friend."]],
+ fah:[{n:"fah",f:"flustered",t:"Grandma asked again who you are. What am I supposed to tell her?"},
+  ["Tell Grandma I'm someone special to you.","You said it! I'm really telling Grandma!"],["Tell her I'm your friend for life.","Friend for life… okay! Grandma will love that."]]};
+const fork60Due=(G,id)=>{const f=G.F[id];return !!FORK60[id]&&!!f&&(f.bond||0)>=60&&!!G.seen["b1_"+id]&&!G.seen["f60_"+id]&&!isLovAny(G,id)&&!platonic(G,id);};
+function fork60Steps(G,id,look){G.seen["f60_"+id]=true;const L=FORK60[id],lines=L.filter(x=>!Array.isArray(x)),[a,b]=L.filter(Array.isArray);
+  return [...lines.map(x=>({l:look,...x})),{choice:[{t:a[0],fx:G2=>leanAdd(G2,id,2),then:[{n:id,f:"flustered",l:look,t:a[1]}]},{t:b[0],fx:G2=>leanAdd(G2,id,-2),then:[{n:id,f:"happy",l:look,t:b[1]}]}]}];}
 const LOVE_EVENTS={
  kati:[{n:"nar",t:"After evening training, Kati calls you to sit on the ring apron. The gym lights have just gone half off"},
   {n:"kati",f:"flustered",t:"Manager… I know we should keep work and personal things apart, but I want to say it straight, just once"},
@@ -547,7 +577,7 @@ const isPartner=(G,id)=>partners(G).includes(id);
 const romOf=(G,id)=>isLov(G,id)&&!inHm(G,id); // lover-only scenes; on the harem route the top scenes give way to group ones
 const romFirst=G=>G.harem&&!hmOut(G).length?null:(lovList(G).find(k=>!inHm(G,k))||null);
 function setLovers(G,L){G.lovers=[...new Set(L)];G.romance=G.lovers[0]||null;G.romWk=G.romance?((G.lovWk||{})[G.romance]??null):null;}
-function takeLover(G,id){const solo=!partners(G).some(k=>k!==id)&&!rgLovN(G);if(!solo&&G.mono)delete G.mono;if(G.friendz)delete G.friendz[id];G.lovWk=G.lovWk||{};G.lovWk[id]=absWeek(G);if(G.promise)delete G.promise[id];if(G.exAbs)delete G.exAbs[id];setLovers(G,[...lovList(G),id]);if(solo)add(G,id,"morale",15);if(typeof monoSync==="function")monoSync(G);}
+function takeLover(G,id){setFriend(G,id,false);const solo=!partners(G).some(k=>k!==id)&&!rgLovN(G);if(!solo&&G.mono)delete G.mono;if(G.friendz)delete G.friendz[id];G.lovWk=G.lovWk||{};G.lovWk[id]=absWeek(G);if(G.promise)delete G.promise[id];if(G.exAbs)delete G.exAbs[id];setLovers(G,[...lovList(G),id]);if(solo)add(G,id,"morale",15);if(typeof monoSync==="function")monoSync(G);}
 const isAway=(G,id)=>{const f=G&&G.F&&G.F[id];return !!(f&&f.awayAbs!=null&&absWeek(G)<f.awayAbs);};
 const awayLeft=(G,id)=>isAway(G,id)?G.F[id].awayAbs-absWeek(G):0;
 const awaySpeaks=(G,steps)=>(steps||[]).some(x=>x&&typeof x.n==="string"&&isAway(G,x.n));
@@ -566,23 +596,23 @@ const awayWord=(G,id)=>G.F[id].camp==="player"?"Left camp":"Not in touch";
 /* v1.91.72 (Man): a regional champion who has not joined the camp is not a "camp-mate" yet — that rung reads "friend from another camp" for her */
 const RG_CHAMP_IDS=["baibua","tabtim","alicia","chaba"];
 const outChamp=f=>!!(f&&(RG_CHAMP_IDS.includes(f.id)||f.id==="prod_B"||f.id==="pailin")&&f.camp!=="player"); /* v1.91.122: Baiyok / Pailin too */
-const tierFor=(n,f)=>n==="Teammate"&&outChamp(f)?"Friend from another camp":n;
+const tierFor=(n,f)=>{const out=outChamp(f)||(f&&f.camp&&f.camp!=="player");if(n==="Teammate"&&outChamp(f))return "Friend from another camp";if(out&&n==="Camp siblings")return "Siblings from another camp";if(out&&n==="The Sirichai Family")return "Like family";return n;};
 function relLabel(G,f,lv,short){return tierFor(relLabel0(G,f,lv,short),f);}
 function relLabel0(G,f,lv,short){const id=f&&f.id;if(G&&id&&G.F&&G.F[id]&&isAway(G,id)&&G.F[id].awayWhy==="train"){const n=awayLeft(G,id);return short?"Training away":`Away training (${n} wk)`;}
   if(G&&id&&G.F&&G.F[id]&&isAway(G,id)){const w=G.F[id].awayWhy==="break"?"Heartbroken":"Sulking";return short?w:`${w} · ${awayWord(G,id)} (back in ${awayLeft(G,id)} wk)`;}
   return relBase(G,f,lv);}
 /* the ladder shown in her profile: the same labels, the current step lit — lovers climb their own ladder (LOVER_TIERS) */
-const REL_DESC={"Friend from another camp":"In another camp, but you chat now and then","Acquaintance":"Still calls you \"Manager\", a bit stiffly","Teammate":"Jokes around, texts about everyday things","Close":"Sometimes lets your name slip · shares personal stories","Special":"Always calls you by name",
+const REL_DESC={"Kindred friend":"Tells you things she has never told anyone · messages you nearly every day","Camp siblings":"Same table at dinner, can tease each other about anything","Siblings from another camp":"Different camps, but close as siblings","Siblings who just know":"One look and you know if the other one is okay today","The Sirichai Family":"This camp is home, and you're her family","Like family":"Wherever she is, she counts you as family","True friend":"Win or lose, you're the first one she looks for","Partners in the ring":"There's always a place for you in her corner · friends until you're old","Friend from another camp":"In another camp, but you chat now and then","Acquaintance":"Still calls you \"Manager\", a bit stiffly","Teammate":"Jokes around, texts about everyday things","Close":"Sometimes lets your name slip · shares personal stories","Special":"Always calls you by name",
   "Deeply bonded":"On the same page about almost everything","Kindred":"One look and she knows what you're thinking","Inseparable":"Misses you after a single week apart","Most important person":"You're the first person she thinks of","Partner in the ring":"In the same corner, in the ring and out of it",
   "Lover":"Together","Kindred sweetheart":"Together long enough to know each other's every thought","Inseparable pair":"Can't be apart anymore","Soon-to-be partner":"Starting to talk about the future","Life partner":"Walking the whole road together",
   "Promised":"A promise made, waiting for the day you're in the same camp","Close friend":"You said no once, but you still matter to each other","Ex":"You used to date. Still a little awkward"};
-const REL_BRANCH=[["lover","Lover"],["promise","Promised"],["friend","Close friend"],["ex","Ex"]];
+const REL_BRANCH=[["lover","Lover"],["promise","Promised"],["pact","True friend"],["friend","Close friend"],["ex","Ex"]];
 /* what she is to you: lover / promise / ex (relState) or a close friend after you said no */
-const relKind=(G,f)=>{const id=f&&f.id;if(!G||!id||!G.F||!G.F[id])return null;const st=relState(G,id);if(st)return st;return isFriendz(G,id)&&(G.F[id].bond||0)>=40?"friend":null;};
+const relKind=(G,f)=>{const id=f&&f.id;if(!G||!id||!G.F||!G.F[id])return null;const st=relState(G,id);if(st)return st;return !platonic(G,id)&&isFriendz(G,id)&&(G.F[id].bond||0)>=40?"friend":null;};
 const isMonoT=(G,f)=>{try{const T=G&&f&&typeof loveTitle==="function"?loveTitle(G,f):null;return !!T&&T.k==="mono";}catch(e){return false;}}; /* v1.91.32: one love after a year — her own label, frame and ring call */
 function relBase(G,f,lv){lv=lv!=null?lv:heartLv(f||{}).lv;const k=relKind(G,f);
   if(k==="lover"&&isMonoT(G,f))return "💍 Soulmate";
-  if(k==="lover")return heartTier(lv,f.id)+" ♥"+(inHm(G,f.id)?" (harem)":"");if(k==="friend")return "Close friend";if(k)return heartTier(lv,f.id);return heartTier(lv);}
+  if(k==="lover")return heartTier(lv,f.id)+" ♥"+(inHm(G,f.id)?" (harem)":"");if(k==="friend")return "Close friend";if(k)return heartTier(lv,f.id);if(G&&platonic(G,f.id))return heartTier(lv,f.id)+(isPact(G,f.id)?" 🤝":"");return heartTier(lv);}
 const relIsStatus=(G,f)=>!!relKind(G,f)||!!(G&&f&&f.id&&isAway(G,f.id));
 /* beside the name: only where she is right now */
 function relTag(G,f){return "";} /* v1.89.11: everything about the relationship now sits in the one label under the hearts */
@@ -596,7 +626,7 @@ const loveNoGap=(G,id)=>{const a=(G.loveNoAbs||{})[id];if(a!=null)return absWeek
    and after anyone confesses the others wait 4 weeks, so they do not come one a week like clockwork. Only rolled when everything else already says yes. */
 const CONF_GAP=4,CONF_P=.4,CONF_MAX=3;
 /* the first time she is ready she almost says it and backs off (G._almost) — the real confession comes on a later date: 40% each, certain on the 3rd after */
-function confGo(G,id,first){if(absWeek(G)-(G.lastConfAbs??-99)<CONF_GAP)return false;G.confTry=G.confTry||{};const n=(G.confTry[id]||0)+1;G.confTry[id]=n;
+function confGo(G,id,first){if(platonic(G,id))return false;if(absWeek(G)-(G.lastConfAbs??-99)<CONF_GAP)return false;G.confTry=G.confTry||{};const n=(G.confTry[id]||0)+1;G.confTry[id]=n;
   if(first&&n===1){G._almost=id;return false;}const k=first?n-1:n;
   if(k>=CONF_MAX||Math.random()<CONF_P){G.lastConfAbs=absWeek(G);delete G.confTry[id];return true;}return false;}
 const LOVE_ALMOST={kati:[["flustered","Manager… there's something I've wanted to tell you for a long time. It's…"],["happy","…It's nothing! Please forget it. Let's head back to camp."]],
@@ -932,6 +962,48 @@ const LOVE_AGAIN={kati:"Manager… I haven't forgotten that day. I'm not waiting
   fah:"About that day, forget it! …If you can't, fine. Fah hasn't forgotten either"};
 const LOVE_NO={kati:"…Mm, I understand. Thank you for answering honestly. Tomorrow I'm still your fighter, same as always",mali:"It's okay! I'm still at this camp, still the same team as always",
   rin:"Understood. New data, new model. It's completely fine",ploy:"Understood. See you in the ring",fah:"Huh! …Fine, fine, but Fah won't hold back in the ring!"};
+/* v1.91.475 (Man): the friendship route's big moment — at closeness 75 + trust 40 she asks for a promise to walk the road together, instead of confessing.
+   Both answers keep the promise; it lights 🤝 on her ladder, trust +5, morale +10. */
+const PACT_EVENTS={
+ kati:[{n:"nar",t:"After practice that evening, Kati asks you to sit with her on the edge of the ring. Half the yard lights have just gone out."},
+  {n:"kati",f:"happy",t:"Manager… the day I first came to this camp, I thought it was just a place to train."},
+  {n:"kati",f:"flustered",t:"But now, however many times I lose, I know you'll be waiting when I step down from the ring."},
+  {n:"kati",f:"happy",t:"I'll make a promise right here: I'll give everything in every fight. And you promise me just one thing: that we'll get there together."}],
+ mali:[{n:"nar",t:"Mali sets a small box in front of you. Inside is a sacred cord, woven in the same pattern as the one on her wrist."},
+  {n:"mali",f:"happy",t:"I wove it for you. It matches mine. You don't have to wear it, just keep it."},
+  {n:"mali",f:"flustered",t:"Mom says people who tie each other's wrists stay family until they're old. I want you to be one more person in my family."}],
+ rin:[{n:"nar",t:"Rin hands you her tablet: an analysis table of everyone in the camp, with a single empty box."},
+  {n:"rin",f:"happy",t:"That box is yours. I didn't forget it. You're not a variable. You're a constant."},
+  {n:"rin",f:"flustered",t:"However the fight turns out, you're still there. The people I trust a hundred percent don't fill one hand. I want you to know you're one of them."},
+  {n:"rin",f:"happy",t:"One promise, please. Whatever happens, we always tell each other the truth."}],
+ ploy:[{n:"nar",t:"Ploy is waiting for you outside the stadium late at night, holding two bottles of water."},
+  {n:"ploy",f:"pout",t:"In this sport, most people see me as just an opponent to knock down."},
+  {n:"ploy",f:"happy",t:"You're the first one who saw me as a person, not a record."},
+  {n:"ploy",f:"flustered",t:"Two promises. Whatever day we end up in opposite corners, we never hate each other, and we never go easy on each other."}],
+ fah:[{n:"nar",t:"Fah drags you out behind the camp like she has something big to say."},
+  {n:"fah",f:"angry",t:"Listen. I'm only saying this once. Don't make that face."},
+  {n:"fah",f:"flustered",t:"Grandma says a true friend is someone who still picks up when you call at 2 a.m."},
+  {n:"fah",f:"happy",t:"…You always pick up when I call. So I've decided: you're my friend for life. No arguments!"}]};
+const PACT_CH={
+ kati:[["Promise. We'll reach the belt together.","Then pinky promise! …I'm not being childish. It's a ceremony."],["This camp is home. I'm not going anywhere.","Home? …Mm. I really like that word."]],
+ mali:[["Hold out your wrist for her to tie","Don't you dare cut it off. If it snaps on its own, come back and I'll weave you a new one."],["Then let me tie one on you too, Mali.","Wait, I'm going to cry again…"]],
+ rin:[["Promise. I'll stay your constant.","Good. Then I don't have to recalculate."],["You're my constant too, Rin.","…I've logged that data. I'm never deleting it."]],
+ ploy:[["Deal. Both of them.","Good. Then we can stand side by side, even from opposite corners."],["And after the fight, we go eat together.","…I pick the place. You pay."]],
+ fah:[["No objection. Friends for life it is.","Yeah! Then bump fists with me."],["You can call at 2 a.m., you know.","Who'd call at that hour?! …but I'll remember it."]]};
+/* in her confession: "you matter to me — as my truest friend" turns it into the promise, and she does not ask again */
+const PACT_TURN={kati:"…True friend? Mm. If it's you, I'll take it, even if I'm embarrassed I said it.",mali:"My face is all red… but that word made me happy too. True friends it is.",
+  rin:"Understood. Model updated. The result is still good. True friends.",ploy:"…Fine. True friends are just as rare. Don't make me regret it.",fah:"…Fine! But Fah's true friend has to pick up at 2 a.m. No complaining!"};
+const pactOpt=(G,id)=>({t:"You matter to me, as my truest friend.",fx:G3=>{swear(G3,id);if(G3.noCnt)delete G3.noCnt[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_TURN[id]},{n:"nar",t:`🤝 ${G.F[id].name}: the promise to walk this road together · trust +5 · morale +10`}]});
+const pactDue=(G,id)=>{const f=G.F[id];return !!f&&(platonic(G,id)||leanOf(G,id)<0)&&!!PACT_EVENTS[id]&&!isPact(G,id)&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=75&&(f.trust||0)>=40&&!G.seen["pact_"+id];};
+function pactSteps(G,id){G.seen["pact_"+id]=true;const f=G.F[id];
+  return [...PACT_EVENTS[id].map(x=>({l:"casual",...x})),{choice:[...PACT_CH[id].map(([t,r])=>({t,fx:G2=>{swear(G2,id);},
+    then:[{n:id,f:"happy",l:"casual",t:r},{n:"nar",t:`🤝 ${f.name}: the promise to walk this road together · trust +5 · morale +10`}]})),
+    {t:"\"Honestly, I feel more than friendship\"",fx:G2=>{if(G2.lean)delete G2.lean[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_MORE[id]},...cheatWarn(G,id),{choice:[
+      {t:yesTxt(G,id,"I like you, and not as a friend."),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
+      {t:"Forget what I said. Being friends like this is good.",fx:G3=>swear(G3,id),then:[{n:id,f:"happy",l:"casual",t:PACT_CH[id][0][1]},{n:"nar",t:`🤝 ${f.name}: the promise to walk this road together`}]}]}]}]}];}
+function swear(G,id){(G.pact=G.pact||{})[id]=absWeek(G);setFriend(G,id,true);if(G.friendz)delete G.friendz[id];add(G,id,"trust",5);add(G,id,"morale",10);}
+const PACT_MORE={kati:"Eh… Manager, if you say it like that, I'll start thinking too far ahead.",mali:"More than friends… what do you mean? My heart's racing too fast to keep up.",
+  rin:"…That variable isn't in my model at all. Could you explain a bit more?",ploy:"…Say that again. I want to be sure I heard it right.",fah:"Huh!? Wait wait wait, what are you saying!"};
 
 function pickTalk(f,rng){const pool=TALK[f.id];f.talked=f.talked||[];
   const c=pool.map((_,i)=>i).filter(i=>!f.talked.includes(i));if(!c.length)return null;
@@ -980,24 +1052,27 @@ function dateScene(G,id,act){
         {n:"nar",t:`Bond with ${f.name} ${(real>=0?"+":"")+real}${HL.max?" · hearts maxed":heartCapped(G2,f)?" · hearts are full for this chapter":` · ${hleft} to ♥${HL.lv+1}`}${pref==="like"?" · it's an activity she likes!":pref==="dislike"?" · she doesn't seem to like it here":""}${D.facts.length?" · new profile info: "+D.facts.join(" / "):D.missed?" · she seems to have more she wants to share, if you say the right thing":""}`}];
       if(typeof hasSignature!=="undefined"&&hasSignature(f)&&!G2.seen["sig_"+id]){G2.seen["sig_"+id]=true;out.push({n:"nar",t:`✦ The bond unlocked the signature move of ${f.name}: "${SIGNATURE[id].name}" — ${SIGNATURE[id].desc}`});}
       if(f.bond>=40&&!G2.seen["b1_"+id]){G2.seen["b1_"+id]=true;out.push(...BOND_EVENTS[id].lv1.map(x=>({l:look,...x})));}
+      else if(fork60Due(G2,id))out.push(...fork60Steps(G2,id,look));
       if(id==="fah"){f.fahDates=(f.fahDates||0)+1;const b1now=out.some(x=>x.n==="fah"&&BOND_EVENTS.fah.lv1.some(y=>y.t===x.t));
         if(f.fahDates>=2&&!b1now&&!G2.seen.fah_yai&&heartLv(f).lv<12){G2.seen.fah_yai=true;out.push(...FAH_YAI.map(x=>x.choice?x:({l:look,...x})));}}
-      if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
+      if(pactDue(G2,id))out.push(...pactSteps(G2,id));
+      else if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"I feel the same way"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-          {t:"Thank you, but I want to keep being the one beside you like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]||"…Got it."}]},...takenOpt(G2,id)]});}
+          {t:"Thank you, but I want to keep being the one beside you like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]||"…Got it."}]},pactOpt(G2,id),...takenOpt(G2,id)]});}
       else if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="rival"&&!G2.seen["love_"+id]&&confGo(G2,id,1)){G2.seen["love_"+id]=true;out.push(...lvSteps(PROMISE_EVENTS[id],null,G2,id,true).flatMap(x=>x.choice?[...cheatWarn(G2,id),{choice:[...x.choice,...takenOpt(G2,id)]}]:[{l:"casual",...x}]),{inject:G3=>isProm(G3,id)?[{n:"nar",t:`Relationship with ${f.name}: Promised ♡ · this story continues in season two`}]:[]});}
       else if(f.bond>=75&&f.trust>=40&&!isLov(G2,id)&&!RIVAL_LOVE.includes(id)&&!G2.seen["love_"+id]&&confGo(G2,id,1)){G2.seen["love_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"I feel the same way"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-          {t:"Thank you, but I want to keep being the one beside you like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);noteNo(G3,id);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]}]},...takenOpt(G2,id)]});}
+          {t:"Thank you, but I want to keep being the one beside you like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);noteNo(G3,id);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]}]},pactOpt(G2,id),...takenOpt(G2,id)]});}
       // v1.29.3: a second chance — she won't ask twice, but after a while she lets you know the door is still open
       else if(f.bond>=75&&f.trust>=40&&!isLov(G2,id)&&!exWait(G2,id)&&(RIVAL_LOVE.includes(id)?f.camp==="player"&&G2.seen["love2_"+id]:G2.seen["love_"+id])&&(isEx(G2,id)||noCnt(G2,id)<LOVE_ASK_MAX)&&loveNoGap(G2,id)>=2&&confGo(G2,id)){noteNo(G2,id); /* v1.91.68: Ploy and Fah get their second chances too once they train here (they had none — "close friend" for good) */
         out.push({n:id,f:"flustered",l:"casual",t:isEx(G2,id)?LOVE_EX[id]:LOVE_AGAIN[id]},...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,isEx(G2,id)?"I still miss you too. Let's get back together":"I answered too fast that day. I feel the same way"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
           {t:"I'd like to stay by your side, just like this",fx:G3=>{befriend(G3,id);add(G3,id,"trust",2);},then:[{n:"nar",t:`${f.name} smiles and nods, and says nothing more`}]}]});}
       /* v1.90.3: hearts are there but trust is not — say so, players could not tell why nobody confessed */
-      else if(f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
+      else if(platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&LOVE_IDS.includes(id)&&!isPact(G2,id))out.push({n:"nar",t:`${f.name} still keeps something to herself she has never told anyone · trust ${Math.floor(f.trust||0)}/40`});
+      else if(!platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
         out.push({n:"nar",t:`${f.name} seems to be holding something back · Trust ${Math.floor(f.trust||0)}/40`});
       if(G2._almost===id){delete G2._almost;out.push(...almostSteps(G2,f));}
       return out;}}];
@@ -3168,11 +3243,11 @@ const loveLine=(L,G,id)=>{const v=L[id];return typeof v==="function"?v(G):v||"�
 const isChampLove=(G,id)=>!LOVE_IDS.includes(id)&&!!(G.region&&G.region.joined&&G.region.joined[id]!=null);
 const isLovAny=(G,id)=>isLov(G,id)||(typeof REGION!=="undefined"&&REGION.isLovC&&REGION.isLovC(G,id))||!!(G.xlov&&G.xlov[id]!=null);
 const twoFor=(G,id)=>partners(G).some(k=>k!==id)||(G.region&&G.region.lov?Object.keys(G.region.lov).some(k=>k!==id):false)||(G.xlov?Object.keys(G.xlov).some(k=>k!==id&&G.F[k]):false);
-function takeAny(G,id){if(G.friendz)delete G.friendz[id];if(typeof xlIs==="function"&&xlIs(id)){xlTake(G,id);}else if(isChampLove(G,id)){REGION.takeC(G,id);}else takeLover(G,id);}
+function takeAny(G,id){if(G.friendz)delete G.friendz[id];setFriend(G,id,false);if(typeof xlIs==="function"&&xlIs(id)){xlTake(G,id);}else if(isChampLove(G,id)){REGION.takeC(G,id);}else takeLover(G,id);}
 const yesLine=(G,id)=>typeof xlIs==="function"&&xlIs(id)?XL_YES[id]:isChampLove(G,id)?(RG_JOIN[id]&&RG_JOIN[id].yes(G))||"…":LOVE_YES[id];
 /* who is due to reach out (third "no" + 6 weeks, still close, still here) */
 function doorWho(G){const ids=[...LOVE_IDS,...Object.keys((G.region&&G.region.joined)||{})];
-  return ids.find(id=>{const f=G.F[id];return f&&f.camp==="player"&&G.loveOff&&G.loveOff[id]!=null&&!loveOffLeft(G,id)&&!(G.doorDone&&G.doorDone[id])&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=60;})||null;}
+  return ids.find(id=>{const f=G.F[id];return f&&!platonic(G,id)&&f.camp==="player"&&G.loveOff&&G.loveOff[id]!=null&&!loveOffLeft(G,id)&&!(G.doorDone&&G.doorDone[id])&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=60;})||null;}
 function doorSteps(G){const id=doorWho(G);if(!id)return [];const f=G.F[id],two=twoFor(G,id);
   return [{n:"nar",t:`📱 A message from ${f.name}`},{n:id,f:"flustered",l:"casual",t:loveLine(LOVE_DOOR,G,id)},...(two?[{n:"nar",t:"⚠ You're already with someone. Saying yes would make this two-timing."}]:[]),
     {n:"nar",t:"What will you reply?",choice:[{t:two?"\"I feel the same way.\" (two-timing)":"\"I feel the same way.\"",fx:G2=>takeAny(G2,id),then:[{n:id,f:"happy",l:"casual",t:yesLine(G,id)}]},

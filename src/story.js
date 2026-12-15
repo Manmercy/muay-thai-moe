@@ -97,6 +97,17 @@ const add=(G,id,k,v)=>{const f=G.F[id];if(!f)return;if(k==="bond"&&v>0&&typeof p
 const HEART_TIERS=[[1,"คนรู้จัก"],[3,"เพื่อนร่วมค่าย"],[5,"คนสนิท"],[8,"คนพิเศษ"],[10,"ผูกพันลึก"],[15,"รู้ใจ"],[20,"ขาดกันไม่ได้"],[25,"คนสำคัญที่สุด"],[30,"คู่ใจในสังเวียน"]];
 const LOVER_TIERS=[[1,"คนรัก"],[15,"แฟนที่รู้ใจ"],[20,"คู่ที่ขาดกันไม่ได้"],[25,"ว่าที่คู่ชีวิต"],[30,"คู่ชีวิต"]];
 const hTot=f=>((f&&f.bond)||0)+((f&&f.bondX)||0);
+/* v1.91.475 (Man, 15 Dec: "no switch — the player's own choices decide what each relationship becomes, and with whom"):
+   every answer in a bond scene leans her a little towards love (+1) or friendship (-1) — G.lean[id], never shown.
+   At closeness 75 + trust 40 a friendship lean gets the promise scene (PACT_EVENTS) instead of a confession; either scene can turn the other way.
+   Once she is a sworn friend (G.rel.per[id]="friend") she climbs her own ladder (FRIEND_TIERS) and never confesses; telling her yourself still works. */
+const FRIEND_TIERS=[[1,"คนรู้จัก"],[3,"เพื่อนร่วมค่าย"],[5,"คนสนิท"],[8,"เพื่อนรู้ใจ"],[10,"พี่น้องร่วมค่าย"],[15,"พี่น้องที่รู้ใจ"],[20,"ครอบครัวศิริชัย"],[25,"เพื่อนแท้"],[30,"คู่หูในสังเวียน"]];
+function relMode(G,id){const R=G&&G.rel;return (R&&id&&R.per&&R.per[id])||"love";}
+const leanOf=(G,id)=>(G&&G.lean&&G.lean[id])||0;
+function leanAdd(G,id,v){G.lean=G.lean||{};G.lean[id]=Math.max(-6,Math.min(6,(G.lean[id]||0)+v));}
+function setFriend(G,id,on){G.rel=G.rel||{};G.rel.per=G.rel.per||{};if(on)G.rel.per[id]="friend";else delete G.rel.per[id];}
+const platonic=(G,id)=>relMode(G,id)==="friend";
+const isPact=(G,id)=>!!(G&&G.pact&&G.pact[id]!=null);
 // relationship state, written to work with a single romance (G.romance) and with several lovers / promises / exes (G.lovers, G.promise, G.exAbs)
 function relState(G,id){if(!G||!id)return null;const L=Array.isArray(G.lovers)?G.lovers:(G.romance?[G.romance]:[]);if(L.includes(id))return "lover";
   if(G.promise&&G.promise[id]!=null)return "promise";if(G.exAbs&&G.exAbs[id]!=null)return "ex";const R=G.region;if(R&&R.lov&&R.lov[id]!=null)return "lover";if(R&&R.ex&&R.ex[id]!=null)return "ex";if(G.xlov&&G.xlov[id]!=null)return "lover";if(G.xlex&&G.xlex[id]!=null)return "ex";return null;} /* v1.91.28: regional champions keep their own romance track (G.region.lov / .ex) */
@@ -113,7 +124,7 @@ function heartLv(f){const b=Math.max(0,Math.min(100,(f&&f.bond)||0)),x=Math.max(
 const heartCapLv=G=>G&&G.flags&&G.flags.intl?30:G&&G.flags&&G.flags.national?28:G&&G.region?25:20;
 const heartCapped=(G,f)=>!!(G&&f)&&(f.bond||0)+(f.bondX||0)>=heartAt(heartCapLv(G));
 const HEART_NEXT={20:"ปลดถึง Lv.25 ในบทภาค",25:"ปลดถึง Lv.28 ในบทประเทศ",28:"ปลดถึง Lv.30 ในบทอินเตอร์",30:""};
-const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null;if(st==="ex")return "เคยคบ";const T=st==="lover"?LOVER_TIERS:HEART_TIERS;
+const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null;if(st==="ex")return "เคยคบ";const T=st==="lover"?LOVER_TIERS:id&&typeof G!=="undefined"&&G&&platonic(G,id)?FRIEND_TIERS:HEART_TIERS;
   let n=T[0][1];for(const [m,t] of T)if(lv>=m)n=t;return st==="promise"&&lv>=8&&lv<15?"คนที่สัญญากันไว้":n;};
 
 const EVENTS=[
@@ -495,12 +506,16 @@ const LK_LINES={
 
 const BOND_EVENTS={
  kati:{lv1:[{n:"kati",f:"sad",t:"ผู้จัดการคะ… บางทีหนูกลัวว่าถ้าแพ้ คุณจะผิดหวังแล้วไปจากค่ายเหมือนคนอื่น ๆ"},
-   {choice:[{t:"ฉันไม่ได้อยู่เพราะเธอชนะ",fx:G=>add(G,"kati","trust",6),then:[{n:"kati",f:"flustered",t:"…จำไว้เลยนะคะ หนูจะทวงคำนี้ทุกครั้งที่แพ้"}]},
-            {t:"ถ้าแพ้ เราก็แพ้ด้วยกัน",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"ด้วยกัน… คำนี้ดีจังเลยค่ะ"}]}]}]},
- mali:{lv1:[{n:"mali",f:"sad",t:"รู้ไหมคะ หนูยิ้มตลอดเพราะกลัวว่าถ้าหยุดยิ้ม คนจะเห็นว่าหนูกลัวแค่ไหน"},{n:"mali",f:"flustered",t:"แต่อยู่กับคุณ หนูไม่ต้องพยายามยิ้มก็ได้ แปลกดีนะคะ"}]},
- rin:{lv1:[{n:"rin",f:"flustered",t:"ฉันทำสเปรดชีตค่าสถานะของทุกคนในค่ายไว้… รวมถึงคุณด้วย"},{n:"rin",f:"happy",t:"ช่อง 'ความเชื่อใจ' ของคุณ ฉันใส่ค่าสูงสุดไปแล้วค่ะ อย่าทำให้ต้องแก้นะ"}]},
- ploy:{lv1:[{n:"ploy",f:"sad",t:"บางทีฉันก็สงสัยว่า ถ้าตอนนั้นฉันเลือกอยู่ค่ายศิริชัยแทนพยัคฆ์ทอง ชีวิตจะเป็นยังไง"},{n:"ploy",f:"happy",t:"…ลืมที่ฉันพูดไปเถอะ แต่ขอบคุณที่ฟัง"}]},
- fah:{lv1:[{n:"fah",f:"flustered",t:"นี่ คนอื่นเห็นรอยสักแล้วถอยกันหมด นายกลับเดินเข้ามาดูใกล้ ๆ ลายสักเสือนี่ ยายพาฟ้าไปสักตอนสิบห้านะ"},{n:"fah",f:"happy",t:"ยายบอกว่าเสือไม่ได้แปลว่าดุ แต่แปลว่าปกป้อง… ฟ้ายังทำไม่ค่อยได้เลยแฮะ"}]},
+   {choice:[{t:"ฉันไม่ได้อยู่เพราะเธอชนะ",fx:G=>{add(G,"kati","trust",6);leanAdd(G,"kati",2);},then:[{n:"kati",f:"flustered",t:"…จำไว้เลยนะคะ หนูจะทวงคำนี้ทุกครั้งที่แพ้"}]},
+            {t:"ถ้าแพ้ เราก็แพ้ด้วยกัน",fx:G=>{add(G,"kati","bond",4);leanAdd(G,"kati",-2);},then:[{n:"kati",f:"happy",t:"ด้วยกัน… คำนี้ดีจังเลยค่ะ"}]}]}]},
+ mali:{lv1:[{n:"mali",f:"sad",t:"รู้ไหมคะ หนูยิ้มตลอดเพราะกลัวว่าถ้าหยุดยิ้ม คนจะเห็นว่าหนูกลัวแค่ไหน"},{n:"mali",f:"flustered",t:"แต่อยู่กับคุณ หนูไม่ต้องพยายามยิ้มก็ได้ แปลกดีนะคะ"},
+   {choice:[{t:"งั้นอยู่กับฉัน ไม่ต้องยิ้มก็ได้นะ",fx:G=>leanAdd(G,"mali",2),then:[{n:"mali",f:"flustered",t:"…คุณพูดแบบนี้ หนูยิ่งยิ้มไม่หุบเลยค่ะ"}]},{t:"ทุกคนในค่ายเป็นที่พักใจให้มะลิได้นะ",fx:G=>leanAdd(G,"mali",-2),then:[{n:"mali",f:"happy",t:"อื้อ… ค่ายนี้เหมือนบ้านจริง ๆ ค่ะ"}]}]}]},
+ rin:{lv1:[{n:"rin",f:"flustered",t:"ฉันทำสเปรดชีตค่าสถานะของทุกคนในค่ายไว้… รวมถึงคุณด้วย"},{n:"rin",f:"happy",t:"ช่อง 'ความเชื่อใจ' ของคุณ ฉันใส่ค่าสูงสุดไปแล้วค่ะ อย่าทำให้ต้องแก้นะ"},
+   {choice:[{t:"ฉันจะไม่ทำให้เธอต้องแก้แน่นอน",fx:G=>leanAdd(G,"rin",2),then:[{n:"rin",f:"flustered",t:"…ฉันจะบันทึกคำสัญญานี้ไว้ด้วยค่ะ"}]},{t:"ช่องของเธอในใจฉันก็ค่าสูงสุดเหมือนกัน",fx:G=>leanAdd(G,"rin",-2),then:[{n:"rin",f:"happy",t:"ข้อมูลสองทางตรงกัน …ดีค่ะ เป็นทีมที่เสถียรมาก"}]}]}]},
+ ploy:{lv1:[{n:"ploy",f:"sad",t:"บางทีฉันก็สงสัยว่า ถ้าตอนนั้นฉันเลือกอยู่ค่ายศิริชัยแทนพยัคฆ์ทอง ชีวิตจะเป็นยังไง"},{n:"ploy",f:"happy",t:"…ลืมที่ฉันพูดไปเถอะ แต่ขอบคุณที่ฟัง"},
+   {choice:[{t:"ฉันดีใจที่ได้เจอเธอตอนนี้ ไม่ว่าเธออยู่ค่ายไหน",fx:G=>leanAdd(G,"ploy",2),then:[{n:"ploy",f:"flustered",t:"…พูดอะไรแบบนั้น ฉันไม่รู้จะทำหน้ายังไงแล้ว"}]},{t:"ค่ายไหนก็ไม่สำคัญ เธอคุยกับฉันได้เสมอ",fx:G=>leanAdd(G,"ploy",-2),then:[{n:"ploy",f:"happy",t:"งั้นฉันจะโทรมาบ่นบ่อย ๆ ละกัน เตรียมหูไว้"}]}]}]},
+ fah:{lv1:[{n:"fah",f:"flustered",t:"นี่ คนอื่นเห็นรอยสักแล้วถอยกันหมด นายกลับเดินเข้ามาดูใกล้ ๆ ลายสักเสือนี่ ยายพาฟ้าไปสักตอนสิบห้านะ"},{n:"fah",f:"happy",t:"ยายบอกว่าเสือไม่ได้แปลว่าดุ แต่แปลว่าปกป้อง… ฟ้ายังทำไม่ค่อยได้เลยแฮะ"},
+   {choice:[{t:"ลายนี้เหมาะกับเธอมากเลยนะ",fx:G=>leanAdd(G,"fah",2),then:[{n:"fah",f:"flustered",t:"ห้ะ! …ชมลายหรือชมฟ้าเนี่ย ตอบมา!"}]},{t:"เธอก็ปกป้องรุ่นน้องในค่ายอยู่ทุกวันนี่",fx:G=>leanAdd(G,"fah",-2),then:[{n:"fah",f:"happy",t:"…เออ ก็จริง งั้นนายก็อยู่ในรายชื่อที่ฟ้าปกป้องด้วยละกัน"}]}]}]},
 };
 /* v1.91.436 (Man, 11 Dec: Fah gets the most gifts but the fewest dates per chat — give players a reason to take her out)
    FAH_TREAT: the 7th gift → Fah pays it back at her childhood sausage stall · FAH_YAI: her 2nd date → Grandma calls, Fah goes quiet, promises the old house by the Ping (the ♥15 scene) */
@@ -509,8 +524,8 @@ const FAH_TREAT=[{n:"fah",f:"flustered",t:"นี่! นายให้ขอ�
  {n:"nar",bg:"market",t:"ซุ้มไส้กรอกอีสานเล็ก ๆ หน้าตลาด ฟ้าสั่งให้คุณสองไม้ ของตัวเองห้าไม้ แล้วนับเหรียญจ่ายทีละบาทอย่างตั้งใจ"},
  {n:"fah",f:"happy",t:"ซุ้มนี้ยายพาฟ้ามากินตั้งแต่ตัวเท่านี้ ป้าแม่ค้ายังจำฟ้าได้เลย… ฟ้าไม่เคยพาใครมาหรอกนะ"},
  {n:"fah",f:"flustered",t:"…ไม่ได้แปลว่าอะไรนะ! แค่ใช้หนี้!"},
- {choice:[{t:"งั้นครั้งหน้าฉันเลี้ยงบ้าง",then:[{n:"fah",f:"flustered",l:"casual",t:"…ได้! แต่ฟ้าเป็นคนเลือกที่นะ! แล้วห้ามให้ฟ้ารอนานด้วย!"}]},
-  {t:"อร่อยจริง ขอบใจนะฟ้า",then:[{n:"fah",f:"happy",l:"casual",t:"ใช่ไหมล่ะ! ไส้กรอกที่นี่ดีที่สุดในเชียงใหม่ ฟ้าบอกแล้ว!"},
+ {choice:[{t:"งั้นครั้งหน้าฉันเลี้ยงบ้าง",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…ได้! แต่ฟ้าเป็นคนเลือกที่นะ! แล้วห้ามให้ฟ้ารอนานด้วย!"}]},
+  {t:"อร่อยจริง ขอบใจนะฟ้า",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"ใช่ไหมล่ะ! ไส้กรอกที่นี่ดีที่สุดในเชียงใหม่ ฟ้าบอกแล้ว!"},
    {n:"nar",t:"ตอนเดินกลับ ฟ้าพูดเบา ๆ โดยไม่หันมามอง \"ครั้งหน้านายชวนฟ้าบ้างสิ… ฟ้าไม่ชวนก่อนสองรอบหรอกนะ\""}]}]}];
 const FAH_YAI=[{n:"nar",t:"ระหว่างทางกลับ มือถือในกระเป๋าฟ้าดังขึ้น เสียงเรียกเข้าเป็นเพลงลูกทุ่งเก่ามาก"},
  {n:"fah",f:"angry",t:"ยาย! ฟ้าบอกแล้วไงว่ากดปุ่มเขียวทีเดียวพอ ไม่ต้องกดซ้ำ… ห๊ะ? เปล่า ฟ้าไม่ได้ตะโกน!"},
@@ -521,8 +536,23 @@ const FAH_YAI=[{n:"nar",t:"ระหว่างทางกลับ มือ�
  {n:"fah",f:"angry",t:"หมายถึงพี่ ๆ ในค่ายต่างหาก! อย่ายิ้มแบบนั้นนะ!"},
  {n:"fah",f:"sad",t:"…ยายใช้มือถือไม่เป็นหรอก แต่โทรมาทุกไฟต์ แล้วก็ทุกครั้งที่ฟ้ากลับดึก กลัวฟ้าไม่กลับบ้าน เพราะเมื่อก่อนเคยมีคนออกจากบ้านไปแล้วไม่กลับมาอีก"},
  {n:"fah",f:"flustered",t:"บ้านเก่าริมปิงที่ฟ้าอยู่ตอนเด็กน่ะ… ถ้านายยังไม่หายไปไหน วันหลังฟ้าจะพาไปดู"},
- {choice:[{t:"ฉันไม่หายไปไหนหรอก",then:[{n:"fah",f:"flustered",l:"casual",t:"…พูดแล้วนะ! ฟ้าจำไว้แล้ว ห้ามคืนคำ!"}]},
-  {t:"ฝากสวัสดียายด้วยนะ",then:[{n:"fah",f:"happy",l:"casual",t:"ยายต้องถามแน่ว่า 'คนนี้ใคร' …แล้วฟ้าจะตอบว่าอะไรล่ะ!"}]}]}];
+ {choice:[{t:"ฉันไม่หายไปไหนหรอก",fx:G=>leanAdd(G,"fah",1),then:[{n:"fah",f:"flustered",l:"casual",t:"…พูดแล้วนะ! ฟ้าจำไว้แล้ว ห้ามคืนคำ!"}]},
+  {t:"ฝากสวัสดียายด้วยนะ",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"ยายต้องถามแน่ว่า 'คนนี้ใคร' …แล้วฟ้าจะตอบว่าอะไรล่ะ!"}]}]}];
+/* v1.91.475 (Man): a second crossroads at closeness 60 — one answer leans towards love, the other towards friendship (G.lean, hidden) */
+const FORK60={
+ kati:[{n:"nar",t:"กะทิวิ่งเข้ามาหาคุณพร้อมโทรศัพท์ แม่ส่งรูปงานแต่งลูกพี่ลูกน้องที่บ้านมาให้ดู"},{n:"kati",f:"happy",t:"แม่ถามหนูทุกวันเลยค่ะ ว่าเมื่อไหร่จะพาใครกลับบ้านบ้าง"},{n:"kati",f:"flustered",t:"หนูก็ตอบว่า… ยังไม่รู้เลยค่ะ"},
+  ["ถ้าวันนั้นมาถึง ฉันอยากเป็นคนที่เธอพากลับบ้าน","ผู้จัดการ! …พูดแบบนี้ หนูจะเก็บไปคิดทั้งคืนเลยนะคะ"],["พาทั้งค่ายไปเลยสิ แม่คงตกใจ","ฮ่า ๆ แม่หุงข้าวไม่ทันแน่ค่ะ …แต่หนูอยากพาทุกคนไปจริง ๆ นะ"]],
+ mali:[{n:"nar",t:"มะลิยื่นตุ๊กตาไหมพรมตัวเล็ก ๆ ให้ดู หน้าตาคล้ายคุณอย่างประหลาด"},{n:"mali",f:"flustered",t:"หนูถักเล่นตอนรอขึ้นชกค่ะ ไม่รู้ทำไมมือมันถักออกมาเป็นคุณ"},
+  ["งั้นขอเก็บไว้ข้างหมอนนะ","อย่าบอกใครนะคะ! …แต่หนูก็ดีใจค่ะ"],["ถักให้ทุกคนในค่ายเลยสิ ทำเป็นชุดเดียวกัน","ความคิดดีค่ะ! ของครูแดงต้องหน้าดุ ๆ ด้วยนะ"]],
+ rin:[{n:"rin",f:"flustered",t:"ช่วงนี้ฉันนอนไม่ค่อยหลับค่ะ หัวมันคิดวนเรื่องเดิม"},{n:"rin",f:"sad",t:"ไม่ใช่เรื่องไฟต์ด้วย ซึ่งแปลกมากสำหรับฉัน"},
+  ["เรื่องอะไร… หรือว่าเรื่องฉัน?","…ไม่ตอบค่ะ ข้อมูลยังไม่พอ"],["งั้นคืนนี้ไปเดินเล่นรอบค่าย คุยไปเรื่อย ๆ กัน","การเดินช่วยลดความเครียดได้จริงค่ะ …ไปค่ะ"]],
+ ploy:[{n:"ploy",f:"pout",t:"ถ้าวันหนึ่งฉันล้มนักมวยของคุณได้ คุณจะยังคุยกับฉันเหมือนเดิมไหม"},
+  ["ฉันจะยืนรอเธอหลังเวทีเหมือนเดิม","…จำไว้นะ ฉันจะมองหาคุณ"],["คุยสิ แล้วเราจะนั่งวิเคราะห์ไฟต์นั้นด้วยกัน","ฮึ คู่แข่งที่ดีที่สุดก็คือเพื่อนที่ดีที่สุดนี่แหละ"]],
+ fah:[{n:"fah",f:"flustered",t:"ยายถามอีกแล้วว่านายเป็นใคร ฟ้าต้องตอบว่าอะไรล่ะ"},
+  ["บอกยายว่าเป็นคนพิเศษของฟ้าสิ","พูดเองนะ! ฟ้าจะบอกยายจริง ๆ ด้วย!"],["บอกว่าเป็นเพื่อนตายของฟ้า","เพื่อนตาย… ได้! ยายชอบคำนี้แน่"]]};
+const fork60Due=(G,id)=>{const f=G.F[id];return !!FORK60[id]&&!!f&&(f.bond||0)>=60&&!!G.seen["b1_"+id]&&!G.seen["f60_"+id]&&!isLovAny(G,id)&&!platonic(G,id);};
+function fork60Steps(G,id,look){G.seen["f60_"+id]=true;const L=FORK60[id],lines=L.filter(x=>!Array.isArray(x)),[a,b]=L.filter(Array.isArray);
+  return [...lines.map(x=>({l:look,...x})),{choice:[{t:a[0],fx:G2=>leanAdd(G2,id,2),then:[{n:id,f:"flustered",l:look,t:a[1]}]},{t:b[0],fx:G2=>leanAdd(G2,id,-2),then:[{n:id,f:"happy",l:look,t:b[1]}]}]}];}
 const LOVE_EVENTS={
  kati:[{n:"nar",t:"หลังซ้อมเย็นวันนั้น กะทิเรียกคุณไปนั่งบนขอบเวที แสงไฟสนามเพิ่งดับไปครึ่งหนึ่ง"},
   {n:"kati",f:"flustered",t:"ผู้จัดการคะ… หนูรู้ว่าเราต้องแยกเรื่องงานกับเรื่องส่วนตัว แต่หนูอยากพูดตรง ๆ สักครั้ง"},
@@ -547,7 +577,7 @@ const isPartner=(G,id)=>partners(G).includes(id);
 const romOf=(G,id)=>isLov(G,id)&&!inHm(G,id); // lover-only scenes; on the harem route the top scenes give way to group ones
 const romFirst=G=>G.harem&&!hmOut(G).length?null:(lovList(G).find(k=>!inHm(G,k))||null);
 function setLovers(G,L){G.lovers=[...new Set(L)];G.romance=G.lovers[0]||null;G.romWk=G.romance?((G.lovWk||{})[G.romance]??null):null;}
-function takeLover(G,id){const solo=!partners(G).some(k=>k!==id)&&!rgLovN(G);if(!solo&&G.mono)delete G.mono;if(G.friendz)delete G.friendz[id];G.lovWk=G.lovWk||{};G.lovWk[id]=absWeek(G);if(G.promise)delete G.promise[id];if(G.exAbs)delete G.exAbs[id];setLovers(G,[...lovList(G),id]);if(solo)add(G,id,"morale",15);if(typeof monoSync==="function")monoSync(G);}
+function takeLover(G,id){setFriend(G,id,false);const solo=!partners(G).some(k=>k!==id)&&!rgLovN(G);if(!solo&&G.mono)delete G.mono;if(G.friendz)delete G.friendz[id];G.lovWk=G.lovWk||{};G.lovWk[id]=absWeek(G);if(G.promise)delete G.promise[id];if(G.exAbs)delete G.exAbs[id];setLovers(G,[...lovList(G),id]);if(solo)add(G,id,"morale",15);if(typeof monoSync==="function")monoSync(G);}
 const isAway=(G,id)=>{const f=G&&G.F&&G.F[id];return !!(f&&f.awayAbs!=null&&absWeek(G)<f.awayAbs);};
 const awayLeft=(G,id)=>isAway(G,id)?G.F[id].awayAbs-absWeek(G):0;
 const awaySpeaks=(G,steps)=>(steps||[]).some(x=>x&&typeof x.n==="string"&&isAway(G,x.n));
@@ -566,23 +596,23 @@ const awayWord=(G,id)=>G.F[id].camp==="player"?"หนีไปจากค่�
 /* v1.91.72 (Man): a regional champion who has not joined the camp is not a "camp-mate" yet — that rung reads "friend from another camp" for her */
 const RG_CHAMP_IDS=["baibua","tabtim","alicia","chaba"];
 const outChamp=f=>!!(f&&(RG_CHAMP_IDS.includes(f.id)||f.id==="prod_B"||f.id==="pailin")&&f.camp!=="player"); /* v1.91.122: Baiyok / Pailin too */
-const tierFor=(n,f)=>n==="เพื่อนร่วมค่าย"&&outChamp(f)?"เพื่อนต่างค่าย":n;
+const tierFor=(n,f)=>{const out=outChamp(f)||(f&&f.camp&&f.camp!=="player");if(n==="เพื่อนร่วมค่าย"&&outChamp(f))return "เพื่อนต่างค่าย";if(out&&n==="พี่น้องร่วมค่าย")return "พี่น้องต่างค่าย";if(out&&n==="ครอบครัวศิริชัย")return "เหมือนครอบครัว";return n;};
 function relLabel(G,f,lv,short){return tierFor(relLabel0(G,f,lv,short),f);}
 function relLabel0(G,f,lv,short){const id=f&&f.id;if(G&&id&&G.F&&G.F[id]&&isAway(G,id)&&G.F[id].awayWhy==="train"){const n=awayLeft(G,id);return short?"ไปฝึกวิชา":`ไปฝึกวิชา (อีก ${n} สัปดาห์)`;}
   if(G&&id&&G.F&&G.F[id]&&isAway(G,id)){const w=G.F[id].awayWhy==="break"?"อกหัก":"งอน";return short?w:`${w} · ${awayWord(G,id)} (อีก ${awayLeft(G,id)} สัปดาห์)`;}
   return relBase(G,f,lv);}
 /* the ladder shown in her profile: the same labels, the current step lit — lovers climb their own ladder (LOVER_TIERS) */
-const REL_DESC={"เพื่อนต่างค่าย":"อยู่คนละค่าย แต่ทักแชตมาคุยกันบ้าง","คนรู้จัก":"ยังเรียกคุณว่าผู้จัดการแบบเกร็ง ๆ","เพื่อนร่วมค่าย":"เริ่มคุยเล่น ทักแชตเรื่องทั่วไป","คนสนิท":"บางทีก็หลุดเรียกชื่อคุณ · มีเรื่องส่วนตัวมาเล่า","คนพิเศษ":"เรียกชื่อคุณตลอด",
+const REL_DESC={"เพื่อนรู้ใจ":"เล่าเรื่องที่ไม่เคยเล่าให้ใครฟัง · ทักมาคุยแทบทุกวัน","พี่น้องร่วมค่าย":"กินข้าวโต๊ะเดียวกัน แซวกันได้ทุกเรื่อง","พี่น้องต่างค่าย":"อยู่คนละค่าย แต่สนิทกันเหมือนพี่น้อง","พี่น้องที่รู้ใจ":"แค่มองหน้าก็รู้ว่าวันนี้อีกฝ่ายไหวไหม","ครอบครัวศิริชัย":"ค่ายนี้คือบ้าน และคุณคือครอบครัวของเธอ","เหมือนครอบครัว":"อยู่ที่ไหนก็นับคุณเป็นครอบครัว","เพื่อนแท้":"ไม่ว่าจะแพ้หรือชนะ คนแรกที่เธอมองหาคือคุณ","คู่หูในสังเวียน":"มุมเวทีของเธอมีคุณยืนอยู่เสมอ · เพื่อนกันไปจนแก่","เพื่อนต่างค่าย":"อยู่คนละค่าย แต่ทักแชตมาคุยกันบ้าง","คนรู้จัก":"ยังเรียกคุณว่าผู้จัดการแบบเกร็ง ๆ","เพื่อนร่วมค่าย":"เริ่มคุยเล่น ทักแชตเรื่องทั่วไป","คนสนิท":"บางทีก็หลุดเรียกชื่อคุณ · มีเรื่องส่วนตัวมาเล่า","คนพิเศษ":"เรียกชื่อคุณตลอด",
   "ผูกพันลึก":"ใจตรงกันแทบทุกเรื่อง","รู้ใจ":"แค่มองหน้าก็รู้ว่าคิดอะไร","ขาดกันไม่ได้":"ไม่เจอกันสัปดาห์เดียวก็คิดถึง","คนสำคัญที่สุด":"คุณคือคนที่เธอนึกถึงเป็นคนแรก","คู่ใจในสังเวียน":"ยืนมุมเดียวกันทั้งบนเวทีและนอกเวที",
   "คนรัก":"คบกันอยู่","แฟนที่รู้ใจ":"คบกันมาจนรู้ใจกันทุกเรื่อง","คู่ที่ขาดกันไม่ได้":"อยู่ห่างกันไม่ได้แล้ว","ว่าที่คู่ชีวิต":"เริ่มคุยกันเรื่องอนาคต","คู่ชีวิต":"เดินไปด้วยกันตลอดทาง",
   "คนที่สัญญากันไว้":"สัญญากันไว้แล้ว รอวันที่ได้อยู่ค่ายเดียวกัน","เพื่อนสนิท":"เคยปฏิเสธไปแล้ว แต่ยังเป็นคนสำคัญของกันและกัน","เคยคบ":"เคยคบกัน ตอนนี้ยังอึดอัดกันอยู่บ้าง"};
-const REL_BRANCH=[["lover","คนรัก"],["promise","คนที่สัญญากันไว้"],["friend","เพื่อนสนิท"],["ex","เคยคบ"]];
+const REL_BRANCH=[["lover","คนรัก"],["promise","คนที่สัญญากันไว้"],["pact","เพื่อนแท้"],["friend","เพื่อนสนิท"],["ex","เคยคบ"]];
 /* what she is to you: lover / promise / ex (relState) or a close friend after you said no */
-const relKind=(G,f)=>{const id=f&&f.id;if(!G||!id||!G.F||!G.F[id])return null;const st=relState(G,id);if(st)return st;return isFriendz(G,id)&&(G.F[id].bond||0)>=40?"friend":null;};
+const relKind=(G,f)=>{const id=f&&f.id;if(!G||!id||!G.F||!G.F[id])return null;const st=relState(G,id);if(st)return st;return !platonic(G,id)&&isFriendz(G,id)&&(G.F[id].bond||0)>=40?"friend":null;};
 const isMonoT=(G,f)=>{try{const T=G&&f&&typeof loveTitle==="function"?loveTitle(G,f):null;return !!T&&T.k==="mono";}catch(e){return false;}}; /* v1.91.32: one love after a year — her own label, frame and ring call */
 function relBase(G,f,lv){lv=lv!=null?lv:heartLv(f||{}).lv;const k=relKind(G,f);
   if(k==="lover"&&isMonoT(G,f))return "💍 คู่ใจ";
-  if(k==="lover")return heartTier(lv,f.id)+" ♥"+(inHm(G,f.id)?" (ฮาเร็ม)":"");if(k==="friend")return "เพื่อนสนิท";if(k)return heartTier(lv,f.id);return heartTier(lv);}
+  if(k==="lover")return heartTier(lv,f.id)+" ♥"+(inHm(G,f.id)?" (ฮาเร็ม)":"");if(k==="friend")return "เพื่อนสนิท";if(k)return heartTier(lv,f.id);if(G&&platonic(G,f.id))return heartTier(lv,f.id)+(isPact(G,f.id)?" 🤝":"");return heartTier(lv);}
 const relIsStatus=(G,f)=>!!relKind(G,f)||!!(G&&f&&f.id&&isAway(G,f.id));
 /* beside the name: only where she is right now */
 function relTag(G,f){return "";} /* v1.89.11: everything about the relationship now sits in the one label under the hearts */
@@ -596,7 +626,7 @@ const loveNoGap=(G,id)=>{const a=(G.loveNoAbs||{})[id];if(a!=null)return absWeek
    and after anyone confesses the others wait 4 weeks, so they do not come one a week like clockwork. Only rolled when everything else already says yes. */
 const CONF_GAP=4,CONF_P=.4,CONF_MAX=3;
 /* the first time she is ready she almost says it and backs off (G._almost) — the real confession comes on a later date: 40% each, certain on the 3rd after */
-function confGo(G,id,first){if(absWeek(G)-(G.lastConfAbs??-99)<CONF_GAP)return false;G.confTry=G.confTry||{};const n=(G.confTry[id]||0)+1;G.confTry[id]=n;
+function confGo(G,id,first){if(platonic(G,id))return false;if(absWeek(G)-(G.lastConfAbs??-99)<CONF_GAP)return false;G.confTry=G.confTry||{};const n=(G.confTry[id]||0)+1;G.confTry[id]=n;
   if(first&&n===1){G._almost=id;return false;}const k=first?n-1:n;
   if(k>=CONF_MAX||Math.random()<CONF_P){G.lastConfAbs=absWeek(G);delete G.confTry[id];return true;}return false;}
 const LOVE_ALMOST={kati:[["flustered","ผู้จัดการคะ… หนูมีเรื่องอยากบอกมานานแล้ว คือว่า…"],["happy","…ไม่มีอะไรค่ะ! ลืมไปเถอะนะคะ กลับค่ายกันเถอะ"]],
@@ -932,6 +962,48 @@ const LOVE_AGAIN={kati:"ผู้จัดการคะ… เรื่อง�
   fah:"เรื่องวันนั้นน่ะ ลืมไปซะ! …ถ้าลืมไม่ได้ก็ไม่เป็นไร ฟ้าเองก็ยังไม่ลืมเหมือนกัน"};
 const LOVE_NO={kati:"…อื้อ หนูเข้าใจค่ะ ขอบคุณที่ตอบตรง ๆ นะคะ พรุ่งนี้หนูก็ยังเป็นนักมวยของคุณเหมือนเดิม",mali:"ไม่เป็นไรค่ะ! หนูยังอยู่ค่ายนี้ ยังเป็นทีมเดียวกันเหมือนเดิมนะคะ",
   rin:"เข้าใจค่ะ ข้อมูลใหม่ก็ต้องปรับโมเดลใหม่ ไม่เป็นไรเลย",ploy:"เข้าใจแล้ว เจอกันบนเวทีนะ",fah:"ห้ะ! …ก็ได้ ๆ แต่บนเวทีฟ้าจะไม่ออมมือนะ!"};
+/* v1.91.475 (Man): the friendship route's big moment — at closeness 75 + trust 40 she asks for a promise to walk the road together, instead of confessing.
+   Both answers keep the promise; it lights 🤝 on her ladder, trust +5, morale +10. */
+const PACT_EVENTS={
+ kati:[{n:"nar",t:"หลังซ้อมเย็นวันนั้น กะทิชวนคุณไปนั่งบนขอบเวที แสงไฟสนามเพิ่งดับไปครึ่งหนึ่ง"},
+  {n:"kati",f:"happy",t:"ผู้จัดการคะ วันแรกที่หนูมาค่ายนี้ หนูคิดว่ามันเป็นแค่ที่ซ้อม"},
+  {n:"kati",f:"flustered",t:"แต่ตอนนี้ ไม่ว่าหนูจะแพ้กี่ครั้ง หนูรู้ว่าลงจากเวทีมาจะมีคุณยืนรออยู่ตรงนั้น"},
+  {n:"kati",f:"happy",t:"หนูขอสัญญาไว้ตรงนี้ค่ะ ว่าจะชกให้สุดทุกไฟต์ แล้วคุณก็สัญญากับหนูข้อเดียว ว่าเราจะไปถึงฝั่งด้วยกัน"}],
+ mali:[{n:"nar",t:"มะลิวางกล่องเล็ก ๆ ไว้ตรงหน้าคุณ ข้างในเป็นสายสิญจน์ถักลายเดียวกับที่ข้อมือของเธอ"},
+  {n:"mali",f:"happy",t:"หนูถักให้ค่ะ เป็นคู่กับของหนู ไม่ต้องใส่ก็ได้นะคะ แค่เก็บไว้ก็พอ"},
+  {n:"mali",f:"flustered",t:"แม่บอกว่าคนที่ผูกข้อมือให้กัน จะเป็นครอบครัวเดียวกันไปจนแก่ หนูอยากให้คุณเป็นครอบครัวอีกคนของหนูค่ะ"}],
+ rin:[{n:"nar",t:"รินยื่นแท็บเล็ตให้คุณดู เป็นตารางวิเคราะห์ทุกคนในค่าย มีช่องว่างอยู่ช่องเดียว"},
+  {n:"rin",f:"happy",t:"ช่องนั้นของคุณค่ะ ฉันไม่ได้ลืมกรอก คุณไม่ใช่ตัวแปร คุณเป็นค่าคงที่"},
+  {n:"rin",f:"flustered",t:"ผลไฟต์ออกมายังไง คุณก็ยังอยู่ตรงนั้น คนที่ฉันไว้ใจได้เต็มร้อยในชีวิตนับนิ้วได้ไม่ครบมือ ฉันอยากให้คุณรู้ว่าคุณเป็นหนึ่งในนั้น"},
+  {n:"rin",f:"happy",t:"ขอสัญญาไว้หนึ่งข้อค่ะ ไม่ว่าจะเกิดอะไรขึ้น เราจะบอกความจริงกันเสมอ"}],
+ ploy:[{n:"nar",t:"พลอยมายืนรอคุณหน้าสนามมวยตอนดึก ถือน้ำมาสองขวด"},
+  {n:"ploy",f:"pout",t:"ในวงการนี้ คนส่วนใหญ่มองฉันเป็นแค่คู่ชกที่ต้องล้มให้ได้"},
+  {n:"ploy",f:"happy",t:"คุณเป็นคนแรกที่มองฉันเป็นคน ไม่ใช่สถิติ"},
+  {n:"ploy",f:"flustered",t:"สัญญากันสองข้อ ไม่ว่าวันไหนเราจะยืนคนละมุมเวที เราจะไม่เกลียดกัน และจะไม่ออมมือให้กัน"}],
+ fah:[{n:"nar",t:"ฟ้าดึงคุณออกมาหลังค่าย ท่าทางเหมือนจะมีเรื่องใหญ่"},
+  {n:"fah",f:"angry",t:"ฟังนะ ฟ้าพูดครั้งเดียว อย่าทำหน้าแบบนั้น"},
+  {n:"fah",f:"flustered",t:"ยายบอกว่า เพื่อนแท้คือคนที่โทรไปตอนตีสองแล้วยังรับสาย"},
+  {n:"fah",f:"happy",t:"…นายรับสายฟ้าทุกครั้ง ฟ้าเลยตัดสินใจแล้ว นายเป็นเพื่อนตายของฟ้า ห้ามค้าน!"}]};
+const PACT_CH={
+ kati:[["สัญญา เราจะไปถึงเข็มขัดด้วยกัน","งั้นเกี่ยวก้อยกันค่ะ! …หนูไม่ได้เด็กนะคะ อันนี้คือพิธีการ"],["ค่ายนี้คือบ้าน ฉันไม่ไปไหนหรอก","บ้านเหรอคะ …อื้อ หนูชอบคำนี้จัง"]],
+ mali:[["ยื่นข้อมือให้เธอผูก","ห้ามตัดทิ้งนะคะ ถ้าขาดเองต้องมาให้หนูถักเส้นใหม่"],["งั้นฉันผูกให้มะลิด้วย","เดี๋ยวสิ หนูน้ำตาจะไหลอีกแล้ว…"]],
+ rin:[["สัญญา ฉันจะเป็นค่าคงที่ต่อไป","ดีค่ะ ฉันจะได้ไม่ต้องคำนวณใหม่"],["รินก็เป็นค่าคงที่ของฉันเหมือนกัน","…ข้อมูลนี้ฉันบันทึกไว้แล้วค่ะ ไม่ลบแน่นอน"]],
+ ploy:[["ตกลง ทั้งสองข้อ","ดี งั้นเรายืนข้างกันได้ แม้จะคนละมุม"],["แล้วหลังไฟต์ไปกินข้าวด้วยกันนะ","…ฉันเลือกร้านเอง คุณจ่าย"]],
+ fah:[["ไม่ค้าน เพื่อนตายก็เพื่อนตาย","เออ! งั้นชนกำปั้นกันหน่อย"],["ตีสองก็โทรมาได้นะ","ใครจะโทรล่ะ! …แต่จำไว้แล้วนะ"]]};
+/* in her confession: "you matter to me — as my truest friend" turns it into the promise, and she does not ask again */
+const PACT_TURN={kati:"…เพื่อนแท้เหรอคะ อื้อ ถ้าเป็นคุณ หนูรับได้ค่ะ ถึงจะเขินที่พูดไปแล้วก็เถอะ",mali:"หนูหน้าแดงไปหมดแล้ว… แต่คำนั้นก็ทำให้หนูดีใจนะคะ เพื่อนแท้ก็ได้ค่ะ",
+  rin:"เข้าใจค่ะ ปรับโมเดลใหม่แล้ว ผลลัพธ์ก็ยังดีอยู่ดี เพื่อนแท้ค่ะ",ploy:"…ก็ได้ เพื่อนแท้ก็หายากพอกัน อย่าทำให้ฉันเสียใจที่ยอมนะ",fah:"…ก็ได้! แต่เพื่อนแท้ของฟ้าต้องรับสายตีสองนะ ห้ามบ่น!"};
+const pactOpt=(G,id)=>({t:"เธอสำคัญกับฉันนะ ในฐานะเพื่อนแท้",fx:G3=>{swear(G3,id);if(G3.noCnt)delete G3.noCnt[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_TURN[id]},{n:"nar",t:`🤝 ${G.F[id].name}: คำสัญญาร่วมทาง · ความเชื่อใจ +5 · กำลังใจ +10`}]});
+const pactDue=(G,id)=>{const f=G.F[id];return !!f&&(platonic(G,id)||leanOf(G,id)<0)&&!!PACT_EVENTS[id]&&!isPact(G,id)&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=75&&(f.trust||0)>=40&&!G.seen["pact_"+id];};
+function pactSteps(G,id){G.seen["pact_"+id]=true;const f=G.F[id];
+  return [...PACT_EVENTS[id].map(x=>({l:"casual",...x})),{choice:[...PACT_CH[id].map(([t,r])=>({t,fx:G2=>{swear(G2,id);},
+    then:[{n:id,f:"happy",l:"casual",t:r},{n:"nar",t:`🤝 ${f.name}: คำสัญญาร่วมทาง · ความเชื่อใจ +5 · กำลังใจ +10`}]})),
+    {t:"\"จริง ๆ ฉันรู้สึกมากกว่าเพื่อน\"",fx:G2=>{if(G2.lean)delete G2.lean[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_MORE[id]},...cheatWarn(G,id),{choice:[
+      {t:yesTxt(G,id,"ฉันชอบเธอ ไม่ใช่ในฐานะเพื่อน"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
+      {t:"ลืมที่ฉันพูดไปเถอะ เป็นเพื่อนกันแบบนี้แหละดีแล้ว",fx:G3=>swear(G3,id),then:[{n:id,f:"happy",l:"casual",t:PACT_CH[id][0][1]},{n:"nar",t:`🤝 ${f.name}: คำสัญญาร่วมทาง`}]}]}]}]}];}
+function swear(G,id){(G.pact=G.pact||{})[id]=absWeek(G);setFriend(G,id,true);if(G.friendz)delete G.friendz[id];add(G,id,"trust",5);add(G,id,"morale",10);}
+const PACT_MORE={kati:"เอ๊ะ… ผู้จัดการคะ พูดแบบนั้นหนูจะคิดไปไกลแล้วนะคะ",mali:"มากกว่าเพื่อน… หมายความว่ายังไงคะ หนูใจเต้นจนฟังไม่ทันแล้ว",
+  rin:"…ตัวแปรนี้ไม่อยู่ในโมเดลของฉันเลยค่ะ อธิบายเพิ่มหน่อยได้ไหม",ploy:"…พูดอีกทีซิ ฉันอยากแน่ใจว่าได้ยินถูก",fah:"ห้ะ!? เดี๋ยว ๆ ๆ พูดอะไรของนาย!"};
 
 function pickTalk(f,rng){const pool=TALK[f.id];f.talked=f.talked||[];
   const c=pool.map((_,i)=>i).filter(i=>!f.talked.includes(i));if(!c.length)return null;
@@ -980,24 +1052,27 @@ function dateScene(G,id,act){
         {n:"nar",t:`ความสนิทกับ${f.name} ${(real>=0?"+":"")+real}${HL.max?" · หัวใจเต็มแล้ว":heartCapped(G2,f)?" · หัวใจเต็มขั้นของบทนี้แล้ว":` · อีก ${hleft} ถึง ♥${HL.lv+1}`}${pref==="like"?" · เป็นกิจกรรมที่เธอชอบ!":pref==="dislike"?" · ดูเหมือนเธอจะไม่ค่อยชอบที่นี่":""}${D.facts.length?" · ข้อมูลใหม่ในโปรไฟล์: "+D.facts.join(" / "):D.missed?" · ดูเหมือนเธอยังมีเรื่องอยากเล่ามากกว่านี้ ถ้าตอบให้ตรงใจ":""}`}];
       if(typeof hasSignature!=="undefined"&&hasSignature(f)&&!G2.seen["sig_"+id]){G2.seen["sig_"+id]=true;out.push({n:"nar",t:`✦ ความผูกพันปลดล็อกท่าไม้ตายของ${f.name}: "${SIGNATURE[id].name}" — ${SIGNATURE[id].desc}`});}
       if(f.bond>=40&&!G2.seen["b1_"+id]){G2.seen["b1_"+id]=true;out.push(...BOND_EVENTS[id].lv1.map(x=>({l:look,...x})));}
+      else if(fork60Due(G2,id))out.push(...fork60Steps(G2,id,look));
       if(id==="fah"){f.fahDates=(f.fahDates||0)+1;const b1now=out.some(x=>x.n==="fah"&&BOND_EVENTS.fah.lv1.some(y=>y.t===x.t));
         if(f.fahDates>=2&&!b1now&&!G2.seen.fah_yai&&heartLv(f).lv<12){G2.seen.fah_yai=true;out.push(...FAH_YAI.map(x=>x.choice?x:({l:look,...x})));}}
-      if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
+      if(pactDue(G2,id))out.push(...pactSteps(G2,id));
+      else if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="player"&&(G2.season||1)>=2&&!isLov(G2,id)&&!exWait(G2,id)&&!G2.seen["love2_"+id]&&confGo(G2,id,1)){G2.seen["love2_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"ฉันก็รู้สึกแบบเดียวกัน"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-          {t:"ขอบคุณ แต่ฉันอยากเป็นคนที่คอยอยู่ข้าง ๆ แบบนี้ต่อไป",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]||"…เข้าใจแล้ว"}]},...takenOpt(G2,id)]});}
+          {t:"ขอบคุณ แต่ฉันอยากเป็นคนที่คอยอยู่ข้าง ๆ แบบนี้ต่อไป",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]||"…เข้าใจแล้ว"}]},pactOpt(G2,id),...takenOpt(G2,id)]});}
       else if(f.bond>=75&&f.trust>=40&&RIVAL_LOVE.includes(id)&&f.camp==="rival"&&!G2.seen["love_"+id]&&confGo(G2,id,1)){G2.seen["love_"+id]=true;out.push(...lvSteps(PROMISE_EVENTS[id],null,G2,id,true).flatMap(x=>x.choice?[...cheatWarn(G2,id),{choice:[...x.choice,...takenOpt(G2,id)]}]:[{l:"casual",...x}]),{inject:G3=>isProm(G3,id)?[{n:"nar",t:`ความสัมพันธ์กับ${f.name}: สัญญาไว้ ♡ · เรื่องนี้จะไปต่อในฤดูกาลที่สอง`}]:[]});}
       else if(f.bond>=75&&f.trust>=40&&!isLov(G2,id)&&!RIVAL_LOVE.includes(id)&&!G2.seen["love_"+id]&&confGo(G2,id,1)){G2.seen["love_"+id]=true;
         out.push(...LOVE_EVENTS[id].map(x=>({l:"casual",...x})),...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,"ฉันก็รู้สึกแบบเดียวกัน"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
-          {t:"ขอบคุณ แต่ฉันอยากเป็นคนที่คอยอยู่ข้าง ๆ แบบนี้ต่อไป",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);noteNo(G3,id);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]}]},...takenOpt(G2,id)]});}
+          {t:"ขอบคุณ แต่ฉันอยากเป็นคนที่คอยอยู่ข้าง ๆ แบบนี้ต่อไป",fx:G3=>{befriend(G3,id);add(G3,id,"trust",5);noteNo(G3,id);},then:[{n:id,f:"sad",l:"casual",t:LOVE_NO[id]}]},pactOpt(G2,id),...takenOpt(G2,id)]});}
       // v1.29.3: a second chance — she won't ask twice, but after a while she lets you know the door is still open
       else if(f.bond>=75&&f.trust>=40&&!isLov(G2,id)&&!exWait(G2,id)&&(RIVAL_LOVE.includes(id)?f.camp==="player"&&G2.seen["love2_"+id]:G2.seen["love_"+id])&&(isEx(G2,id)||noCnt(G2,id)<LOVE_ASK_MAX)&&loveNoGap(G2,id)>=2&&confGo(G2,id)){noteNo(G2,id); /* v1.91.68: Ploy and Fah get their second chances too once they train here (they had none — "close friend" for good) */
         out.push({n:id,f:"flustered",l:"casual",t:isEx(G2,id)?LOVE_EX[id]:LOVE_AGAIN[id]},...cheatWarn(G2,id),{choice:[
           {t:yesTxt(G2,id,isEx(G2,id)?"ฉันก็ยังคิดถึงเธอ กลับมาคบกันนะ":"วันนั้นฉันตอบเร็วไป ฉันก็รู้สึกเหมือนเธอ"),fx:G3=>takeLover(G3,id),then:[{n:id,f:"flustered",l:"casual",t:LOVE_YES[id]}]},
           {t:"ขออยู่ข้าง ๆ แบบนี้ต่อไปนะ",fx:G3=>{befriend(G3,id);add(G3,id,"trust",2);},then:[{n:"nar",t:`${f.name}ยิ้มแล้วพยักหน้า ไม่ได้พูดอะไรต่อ`}]}]});}
       /* v1.90.3: hearts are there but trust is not — say so, players could not tell why nobody confessed */
-      else if(f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
+      else if(platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&LOVE_IDS.includes(id)&&!isPact(G2,id))out.push({n:"nar",t:`${f.name}ยังมีเรื่องในใจที่ไม่เคยเล่าให้ใครฟัง · ความเชื่อใจ ${Math.floor(f.trust||0)}/40`});
+      else if(!platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
         out.push({n:"nar",t:`${f.name}ดูเหมือนยังไม่กล้าพูดอะไรบางอย่าง · ความเชื่อใจ ${Math.floor(f.trust||0)}/40`});
       if(G2._almost===id){delete G2._almost;out.push(...almostSteps(G2,f));}
       return out;}}];
@@ -3168,11 +3243,11 @@ const loveLine=(L,G,id)=>{const v=L[id];return typeof v==="function"?v(G):v||"�
 const isChampLove=(G,id)=>!LOVE_IDS.includes(id)&&!!(G.region&&G.region.joined&&G.region.joined[id]!=null);
 const isLovAny=(G,id)=>isLov(G,id)||(typeof REGION!=="undefined"&&REGION.isLovC&&REGION.isLovC(G,id))||!!(G.xlov&&G.xlov[id]!=null);
 const twoFor=(G,id)=>partners(G).some(k=>k!==id)||(G.region&&G.region.lov?Object.keys(G.region.lov).some(k=>k!==id):false)||(G.xlov?Object.keys(G.xlov).some(k=>k!==id&&G.F[k]):false);
-function takeAny(G,id){if(G.friendz)delete G.friendz[id];if(typeof xlIs==="function"&&xlIs(id)){xlTake(G,id);}else if(isChampLove(G,id)){REGION.takeC(G,id);}else takeLover(G,id);}
+function takeAny(G,id){if(G.friendz)delete G.friendz[id];setFriend(G,id,false);if(typeof xlIs==="function"&&xlIs(id)){xlTake(G,id);}else if(isChampLove(G,id)){REGION.takeC(G,id);}else takeLover(G,id);}
 const yesLine=(G,id)=>typeof xlIs==="function"&&xlIs(id)?XL_YES[id]:isChampLove(G,id)?(RG_JOIN[id]&&RG_JOIN[id].yes(G))||"…":LOVE_YES[id];
 /* who is due to reach out (third "no" + 6 weeks, still close, still here) */
 function doorWho(G){const ids=[...LOVE_IDS,...Object.keys((G.region&&G.region.joined)||{})];
-  return ids.find(id=>{const f=G.F[id];return f&&f.camp==="player"&&G.loveOff&&G.loveOff[id]!=null&&!loveOffLeft(G,id)&&!(G.doorDone&&G.doorDone[id])&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=60;})||null;}
+  return ids.find(id=>{const f=G.F[id];return f&&!platonic(G,id)&&f.camp==="player"&&G.loveOff&&G.loveOff[id]!=null&&!loveOffLeft(G,id)&&!(G.doorDone&&G.doorDone[id])&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=60;})||null;}
 function doorSteps(G){const id=doorWho(G);if(!id)return [];const f=G.F[id],two=twoFor(G,id);
   return [{n:"nar",t:`📱 ข้อความจาก${f.name}`},{n:id,f:"flustered",l:"casual",t:loveLine(LOVE_DOOR,G,id)},...(two?[{n:"nar",t:"⚠ คุณมีคนรักอยู่แล้ว ถ้าตอบรับจะกลายเป็นคบซ้อน"}]:[]),
     {n:"nar",t:"จะตอบว่าอะไร?",choice:[{t:two?"\"ฉันก็รู้สึกแบบเดียวกัน\" (คบซ้อน)":"\"ฉันก็รู้สึกแบบเดียวกัน\"",fx:G2=>takeAny(G2,id),then:[{n:id,f:"happy",l:"casual",t:yesLine(G,id)}]},

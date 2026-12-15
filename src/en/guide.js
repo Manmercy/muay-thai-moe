@@ -102,11 +102,21 @@ const GUIDE=[
   gtip("Build what brings students first so money comes in every week, then build what helps training")},
  {id:"heart",ic:"💖",t:"Relationships",h:()=>
   gl(["<b>Bond ♥</b> · grows from outings, talking, gifts, and leveling up her cards","More bond unlocks special scenes. At ♥ Lv.7 she unlocks her <b>signature move</b> and enters blood-boil mode more easily","<b>Trust</b> · higher makes corner orders work better. At 60, a loss hurts her morale less","Trust grows from merit-making, wai khru, not overtraining, and a camp with no debt","<b>Morale</b> · higher means she lands more. Goes up with wins, down with losses"])+
-  gtip("Some things open by themselves once you're close enough. Spend time with everyone")+glink("love","Read about love")},
+  gtip("Some things open by themselves once you're close enough. Spend time with everyone")+glink("friend","Read about friendship")+glink("love","Read about love")},
+ /* v1.91.475 (Man): the friendship route is a route of its own, decided by the player's answers — not a switch */
+ {id:"friend",ic:"🤝",t:"Friendship · True friends",h:()=>
+  gp("A relationship doesn't have to end in romance. What it becomes depends on your answers.")+
+  gh("Your answers matter")+
+  gl(["Key scenes give you answers to pick: some flirt with her, some are warm and friendly","She remembers every answer. Whichever way you answer most, the relationship slowly heads that way","Choose for each girl: be lovers with one and true friends with another"])+
+  gh("Crossroads (closeness 75 + trust 40)")+
+  gl(["If the relationship leans towards friendship, she asks for <b>the promise to walk this road together</b> instead of confessing","If it leans towards love, she confesses, and you can answer <b>You matter to me, as my truest friend</b>","In the promise scene, you can still tell her you feel more than friendship"])+
+  gh("As true friends")+
+  gl(["Has her own closeness ladder, from <b>Kindred friend</b> to <b>Partners in the ring</b>","Trust +5 and morale +10 when you make the promise. Hearts and signature moves still unlock as usual.","She won't confess again. If you change your mind, you can tell her yourself from the Characters tab."])+
+  gtip("There's no wrong path. Answer the way you feel.")+glink("love","Read about love")},
  {id:"love",ic:"💌",t:"Love · one love, two-timing, harem",h:()=>
   gp("This chapter only covers the rules and what follows. The stories down each path are yours to discover")+
   gh("Getting together")+
-  gl(["When you're close enough and she trusts you enough, she'll confess on her own","Say yes to start dating, or say no and still stay close friends"])+
+  gl(["When you're close enough and she trusts you enough, she'll confess on her own","Say yes to be together, turn her down and stay close friends, or promise to be true friends"])+
   gh("3 paths you can take")+
   gl(["<b>One love</b> · date just one. You get the deepest story with her, and she fights with better morale","<b>Two-timing</b> · dating several at once. Winning someone new gets harder, there's drama between them, and you don't get the morale bonus of having one lover","<b>Harem</b> · everyone has to accept each other first before they can be together as a team. It takes a long time. You get stories as a whole team, but some one-on-one stories won't happen"])+
   gh("Break up")+

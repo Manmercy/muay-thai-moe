@@ -3608,7 +3608,7 @@ Object.assign(REGION,{
   /* romance: one-love or two-timing, never the harem team */
   isLovC(G,cid){const L=G.region&&G.region.lov;return !!(L&&L[cid]!=null);},
   confDue(G){const R=G.region,J=R.joined||{},now=gameWeek(G);R.confN=R.confN||{};R.confNo=R.confNo||{};
-    for(const cid of Object.keys(J)){const f=G.F[cid];if(!f||f.camp!=="player"||this.isLovC(G,cid)||(R.ex&&R.ex[cid]!=null)||isAway(G,cid))continue;
+    for(const cid of Object.keys(J)){const f=G.F[cid];if(!f||platonic(G,cid)||f.camp!=="player"||this.isLovC(G,cid)||(R.ex&&R.ex[cid]!=null)||isAway(G,cid))continue;
       if((f.bond||0)<75||now-(J[cid]||now)<6||(R.confN[cid]||0)>=3||noCnt(G,cid)>=LOVE_ASK_MAX)continue;if(R.confNo[cid]!=null&&now-R.confNo[cid]<13)continue;return cid;}return null;},
   confSteps(G,cid){const J=RG_JOIN[cid],R=G.region,two=partners(G).length>0||Object.keys(R.lov||{}).some(k=>k!==cid);R.confN[cid]=(R.confN[cid]||0)+1;
     const warn=two?[{n:"nar",t:"You already have someone. Saying yes means two-timing… a regional champion can't join the harem team"}]:[];
