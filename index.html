@@ -4476,6 +4476,15 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .dsier h4{margin:10px 0 4px}.ds-row{display:grid;grid-template-columns:42px 1fr;gap:0 6px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07)}.ds-row small{grid-column:2}.ds-row span small{margin-left:4px}
 .dslink{display:block;margin-top:4px;font-size:13px}.dstape{display:block;margin-top:4px}
 .csubchips{flex-wrap:nowrap}.csubchips button{flex:1 1 0;min-width:0;padding:7px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v1.91.477 branch cards + pop-up */
+.brcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.brcard{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:120px;padding:8px;border:2px solid rgba(255,255,255,.15);background-size:cover;background-position:center;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.brcard b{font-size:15px}.brcard.new{background:rgba(242,193,78,.08);border-style:dashed;justify-content:center;align-items:center;text-align:center}
+.brmodal{display:flex;flex-direction:column;gap:8px}.brart{position:relative}.brcv{width:100%;height:auto;display:block;image-rendering:pixelated;background-size:cover;background-position:center}
+.brart-t{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 2px #000}
+.brstats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.brstats>div{background:rgba(255,255,255,.06);padding:4px;text-align:center;display:flex;flex-direction:column}.brstats small{opacity:.65;font-size:11px}
+.brtabs{display:flex}.brtabs button{flex:1 1 0;min-width:0}.brgirls{display:flex;flex-wrap:wrap;gap:4px}
+.brbody .px.card{margin:6px 0}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -13561,7 +13570,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.476";
+const VERSION="1.91.477";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -15410,7 +15419,7 @@ function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))|
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">แตะหัวข้อเพื่ออ่านรายละเอียด</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
-  if(m.type==="fighter"){body=fighterHTML(G.F[m.id]);foot=false;}
+  if(m.type==="fighter"){body=fighterHTML(G.F[m.id]);foot=false;}if(m.type==="branch"&&typeof brModalHTML==="function"){body=brModalHTML(m.r);foot=false;}
   if(m.type==="consider"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=considerHTML(o);foot=false;}
   if(m.type==="whatsnew"){body=whatsNewHTML();foot=false;}
   if(m.type==="guide"){body=guideHTML(m.ch);foot=false;}
@@ -27457,7 +27466,7 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="6ab4afefdb";
+var B="42f48845e6";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

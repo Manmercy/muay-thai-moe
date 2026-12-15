@@ -4470,3 +4470,12 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .dsier h4{margin:10px 0 4px}.ds-row{display:grid;grid-template-columns:42px 1fr;gap:0 6px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07)}.ds-row small{grid-column:2}.ds-row span small{margin-left:4px}
 .dslink{display:block;margin-top:4px;font-size:13px}.dstape{display:block;margin-top:4px}
 .csubchips{flex-wrap:nowrap}.csubchips button{flex:1 1 0;min-width:0;padding:7px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v1.91.477 branch cards + pop-up */
+.brcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.brcard{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:120px;padding:8px;border:2px solid rgba(255,255,255,.15);background-size:cover;background-position:center;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.brcard b{font-size:15px}.brcard.new{background:rgba(242,193,78,.08);border-style:dashed;justify-content:center;align-items:center;text-align:center}
+.brmodal{display:flex;flex-direction:column;gap:8px}.brart{position:relative}.brcv{width:100%;height:auto;display:block;image-rendering:pixelated;background-size:cover;background-position:center}
+.brart-t{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 2px #000}
+.brstats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.brstats>div{background:rgba(255,255,255,.06);padding:4px;text-align:center;display:flex;flex-direction:column}.brstats small{opacity:.65;font-size:11px}
+.brtabs{display:flex}.brtabs button{flex:1 1 0;min-width:0}.brgirls{display:flex;flex-wrap:wrap;gap:4px}
+.brbody .px.card{margin:6px 0}

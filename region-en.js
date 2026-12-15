@@ -5814,25 +5814,25 @@ function brOneHTML(B){const r=B.r,L=brLoc(B),sub=UI.brSub||"over",now=gameWeek(G
     body=`<section class="px card"><h3>Buildings</h3><div class="facs">${Object.entries(BR_FAC).map(([k,F])=>{const l=B.fac[k]||0,m=L.cap[k];
       return `<div class="item fac"><div><div class="t">${F.n} <span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<l?"on":""}"></i>`).join("")}</span></div><div class="meta">${F.d}</div></div>${l<m?`<button class="btn sm gold" data-act="brfac" data-v="${r}" data-k="${k}" ${G.cash<F.c[l]?"disabled":""}>${fmt(F.c[l])}</button>`:"<span class=\"pill green\">Max</span>"}</div>`;}).join("")}</div>
       <p class="meta">This plot allows the levels shown · invested so far ${fmt(B.spent||0)}</p></section>
-     <section class="px card"><h3>Last week's money</h3>
-      <div class="kv-row"><span>Fees: ${B.stu} × ${fmt(x.fee||0)}</span><b class="num pos">+${fmt((x.inc||0)-(x.purse||0))}</b></div>
+     <section class="px card" data-brs="money"><h3>Last week's money</h3>
+      <div class="kv-row"><span>Fees ${B.stu} × ${fmt(x.fee||0)}</span><b class="num pos">+${fmt((x.inc||0)-(x.purse||0))}</b></div>
       <div class="kv-row"><span>Branch fighters' purses</span><b class="num pos">+${fmt(x.purse||0)}</b></div>
       <div class="kv-row"><span>Staff and fighter wages</span><b class="num neg">−${fmt(x.wages||0)}</b></div>
       <div class="kv-row"><span>Branch upkeep ${x.ords?" + orders":""}</span><b class="num neg">−${fmt((x.up||0)+(x.ords||0))}</b></div>
       ${(B.titles||[]).length?`<p class="meta">🏆 Provincial champions: ${B.titles.map(t=>`${esc(t.f)} (${esc(ROAD_DEST[t.prov]?ROAD_DEST[t.prov].name:"")} year ${t.season})`).join(" · ")}</p>`:""}
       ${H.length?`<p class="meta">Monthly: ${H.map(h=>`<b class="${h.inc-h.out<0?"neg":"pos"}">${fmt(h.inc-h.out)}</b>`).join(" · ")}</p>`:""}</section>`;}
   if(sub==="people"){const hr=UI.brHire;
-    body=`<section class="px card"><h3>Branch staff</h3>${Object.entries(BR_ROLE).map(([k,R])=>{const s=brStaff(B,k),T=s&&BR_TRAIT[k].find(t=>t.k===s.tr);
+    body=`<section class="px card" data-brs="staff"><h3>Branch staff</h3>${Object.entries(BR_ROLE).map(([k,R])=>{const s=brStaff(B,k),T=s&&BR_TRAIT[k].find(t=>t.k===s.tr);
       return `<div class="item nw"><div><div class="t">${R.n}${s?` · ${esc(brName(s,r))} ${"★".repeat(s.sk)}${"☆".repeat(5-s.sk)}`:` · <span class="goldt">vacant</span>`}</div><div class="meta">${s?`${T?`<b>${T.n}</b> ${T.d} · `:""} wage ${fmt(s.wage)}/wk`:R.d}</div></div>
        <div class="brbtns">${s?`<button class="btn sm ghost" data-act="brfire" data-v="${r}" data-k="${k}">Let go</button>`:""}<button class="btn sm ${s?"":"gold"}" data-act="brhireopen" data-v="${k}">${s?"Find someone new":"Hire"}</button></div></div>
        ${hr===k?`<div class="brcand">${brCand(G,B,k).map((c,i)=>{const T2=BR_TRAIT[k].find(t=>t.k===c.tr);return `<div class="item nw"><div><div class="t">${esc(brName(c,r))} ${"★".repeat(c.sk)}${"☆".repeat(5-c.sk)}</div><div class="meta"><b>${T2.n}</b> ${T2.d} · wage ${fmt(c.wage)}/week</div></div><button class="btn sm gold" data-act="brhire" data-v="${r}" data-k="${k}" data-i="${i}" ${G.cash<BR_HIRE?"disabled":""}>Hire (${fmt(BR_HIRE)})</button></div>`;}).join("")||`<p class="meta">No new applicants yet. Check back in a few weeks</p>`}<p class="meta">New applicants every 4 weeks · the more famous the main camp, the better the applicants</p></div>`:""}`;}).join("")}</section>
-     <section class="px card"><h3>Branch fighters ${(B.fighters||[]).length}/${brDorm(B)}</h3>${(B.fighters||[]).length?(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk).map(f=>`<div class="kv-row"><span>${esc(brName(f,r))}${f.kid?` <span class="pill">Camp kid</span>`:""}${f.title?` <span class="pill gold">🏆×${f.title}</span>`:""}${f.inj?` <span class="pill">injured ${f.inj} more weeks</span>`:""}</span><span class="meta">skill ${f.sk.toFixed(1)} · won ${f.w} lost ${f.l}</span></div>`).join(""):`<p class="meta">${brStaff(B,"coach")?(brDorm(B)?"The coach is looking for fighters":"Build the fighters' dorm first so fighters can live here"):"Hire a coach first. The coach will find fighters for the branch"}</p>`}</section>`;}
+     <section class="px card" data-brs="fighters"><h3>Branch fighters ${(B.fighters||[]).length}/${brDorm(B)}</h3>${(B.fighters||[]).length?(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk).map(f=>`<div class="kv-row"><span>${esc(brName(f,r))}${f.kid?` <span class="pill">Camp kid</span>`:""}${f.title?` <span class="pill gold">🏆×${f.title}</span>`:""}${f.inj?` <span class="pill">injured ${f.inj} more weeks</span>`:""}</span><span class="meta">skill ${f.sk.toFixed(1)} · won ${f.w} lost ${f.l}</span></div>`).join(""):`<p class="meta">${brStaff(B,"coach")?(brDorm(B)?"The coach is looking for fighters":"Build the fighters' dorm first so fighters can live here"):"Hire a coach first. The coach will find fighters for the branch"}</p>`}</section>`;}
   if(sub==="ord"){const n=brSlots(B);
-    body=`<section class="px card"><h3>Standing orders</h3><p class="meta">The branch follows these every week until you change them · they reach full effect in about 6 weeks · order slots: ${n} slots ${n<3?` (${brStaff(B,"mgr")?"a ★4+ manager gives 3 slots":"hire a manager for 2 slots"})`:""}</p>
+    body=`<section class="px card" data-brs="ord"><h3>Camp orders</h3><p class="meta">The branch follows them every week · full effect in 6 weeks</p>
       ${Array.from({length:n},(_,i)=>{const o=(B.ord||[])[i];return `<div class="brslot"><div class="t">Slot ${i+1}: ${o?`<b>${BR_ORD[o.k].n}</b> <small class="meta">effect ${Math.round(brEff(B,o.k)*100)}%</small>`:"<span class=\"meta\">Not set</span>"}</div>
        <div class="seg sm brords">${Object.entries(BR_ORD).map(([k,O])=>{const used=(B.ord||[]).some((x,j)=>x&&x.k===k&&j!==i),lock=k==="foreign"&&!brTrait(B,"teacher","eng");return `<button data-act="brord" data-v="${r}" data-k="${k}" data-i="${i}" aria-pressed="${!!(o&&o.k===k)}" ${used||lock?"disabled":""} title="${O.d}">${O.n}</button>`;}).join("")}${o?`<button data-act="brord" data-v="${r}" data-k="" data-i="${i}">Clear</button>`:""}</div></div>`;}).join("")}
       <div class="brordhelp">${Object.values(BR_ORD).map(O=>`<p class="meta"><b>${O.n}</b> ${O.d}</p>`).join("")}</div></section>`;}
-  if(sub==="log")body=`<section class="px card"><h3>Branch log</h3>${(B.log||[]).map(l=>`<p class="brlog ${l.tone}"><small>Year ${Math.ceil(l.w/52)} week ${((l.w-1)%52)+1}</small> ${esc(l.t)}</p>`).join("")||`<p class="meta">Nothing has happened yet</p>`}</section>`;
+  if(sub==="log")body=`<section class="px card" data-brs="log"><h3>Branch log</h3>${(B.log||[]).map(l=>`<p class="brlog ${l.tone}"><small>Year ${Math.ceil(l.w/52)} week ${((l.w-1)%52)+1}</small> ${esc(l.t)}</p>`).join("")||`<p class="meta">Nothing has happened yet</p>`}</section>`;
   return head+vp+seg+body;}
 
 if(typeof ACT!=="undefined")Object.assign(ACT,{
@@ -5852,6 +5852,48 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 
 /* the week runs inside the chapter's own weekly step */
 if(typeof REGION!=="undefined"&&!REGION.__br){REGION.__br=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{brWeekly(G);}catch(e){console.error(e);}};}
+
+/* v1.91.477 (Man): "กดดู แล้วป๊อปอัพสาขานั้นขึ้นมาให้เห็นทั้งภาพ มีแทปย่อย อัพเกรด บุคลากร นักมวย รายรับรายจ่าย"
+   The branch page is a short list of cards; tapping one opens the branch in a pop-up: the camp drawn by the same renderer as our
+   own camp (it grows with the branch's buildings), the key numbers, and four tabs. The old sections are reused inside the tabs. */
+const BR_FX={class:l=>l?`Students: ${l*10} fighters in camp`:"Not built yet",ring:l=>l?`Win more easily · fame grows faster (level ${l})`:"Not built yet",yard:l=>l?`Fighters improve faster (level ${l})`:"Not built yet",dorm:l=>l?`Fighters housed: ${l*2} fighters in camp`:"Not built yet"};
+const BR_IC={class:"🏫",ring:"🥊",yard:"💪",dorm:"🏠"};
+/* a stand-in game state the camp renderer can read: the branch's buildings as our camp's */
+function brArtG(B){const f=B.fac||{};return {seed:(G.seed||1)+B.r.length*97,season:G.season,week:G.week,rep:B.rep||0,flags:{},F:{},honors:[],decor:{},
+  fac:{classroom:Math.min(10,(f.class||0)*2),ring:Math.min(2,f.ring||0),gym:Math.min(3,f.yard||0),dorm:Math.min(5,f.dorm||0),brand:B.rep>=40?3:B.rep>=20?2:B.rep>=8?1:0,kitchen:f.dorm?1:0}};}
+{const m0=typeof mountCanvases==="function"?mountCanvases:null;if(m0)mountCanvases=function(){m0.apply(this,arguments);
+  document.querySelectorAll("canvas[data-brcamp]").forEach(cv=>{const B=brOf(G,cv.dataset.brcamp);if(!B)return;const x=cv.getContext("2d"),AG=brArtG(B);
+    LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);try{if(typeof campArt!=="function"||campArt(x,AG,t)===false)cv.classList.add("brcv-fb");}catch(e){cv.classList.add("brcv-fb");}});});
+  if(typeof startLoops==="function")startLoops();};}
+function brNet(B){const x=B.last||{};return (x.inc||0)-(x.out||0);}
+function brListHTML(){const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),pick=UI.brPick&&brCanOpen(G,UI.brPick)?UI.brPick:null;
+  return `<section class="px card cpane on brpage"><h3>Branches ${L.length}/4</h3>${pick?brPickHTML(pick):""}
+   <div class="brcards">${L.map(r=>{const B=brOf(G,r),n=brNet(B);return `<button class="brcard" data-act="bropen" data-v="${r}" style="background-image:linear-gradient(180deg,rgba(20,16,32,.1),rgba(20,16,32,.92)),url(${ASSET}${BR_IMG[r]})">
+     <b>Branch: ${RG[r].name}</b><span>${brLoc(B).n}</span><span class="meta">Fighters ${(B.fighters||[]).length} · ${B.stu||0} · <b class="${n<0?"neg":"pos"}">${fmt(n)}/week</b></span></button>`;}).join("")}
+    ${open.filter(r=>r!==pick).map(r=>`<button class="brcard new" data-act="brtour" data-v="${r}"><b>+ Open a branch in ${RG[r].name}</b><span class="meta">${RG[r].champ} will show you the land</span></button>`).join("")}</div>
+   ${!L.length&&!open.length?`<p class="meta center">Finish a region's story and its champion will invite you to open a branch</p>`:""}</section>`;}
+function brModalHTML(r){const B=brOf(G,r);if(!B)return "";const L=brLoc(B),t=UI.brTab||"fac",now=gameWeek(G),cv=now-(B.lastVisit||-99)>=BR_VISIT_GAP,n=brNet(B);
+  const pieces=sub=>{const o=UI.brSub;UI.brSub=sub;const h=brOneHTML(B);UI.brSub=o;return h;};
+  const sec=(h,mark)=>{const i=h.indexOf(mark);if(i<0)return "";const s=h.lastIndexOf("<section",i);const e=h.indexOf("</section>",i);return h.slice(s,e+10);};
+  let body="";
+  if(t==="fac")body=`<div class="fcards">${Object.entries(BR_FAC).map(([k,F])=>{const l=B.fac[k]||0,m=L.cap[k],c=l<m?F.c[l]:null;
+     return `<div class="fcard ${l>=m?"max":""}"><div class="fc-top"><i class="fc-ic">${BR_IC[k]}</i><div class="fc-n"><b>${F.n}</b><span class="meta"><span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<l?"on":""}"></i>`).join("")}</span> level ${l}/${m}</span></div></div>
+      <div class="fc-fx"><div><small>Now</small><span>${BR_FX[k](l)}</span></div>${l<m?`<div class="nx"><small>Level ${l+1}</small><span>${BR_FX[k](l+1)}</span></div>`:""}</div>
+      <div class="fc-foot"><span></span>${c!=null?`<button class="btn sm gold" data-act="brfac" data-v="${r}" data-k="${k}" ${G.cash<c?"disabled":""}>${fmt(c)}</button>`:"<span class=\"pill green\">Max</span>"}</div></div>`;}).join("")}</div>`;
+  if(t==="staff"){const P=pieces("people");body=sec(P,'data-brs="staff"')+pieces("ord").replace(/^[\s\S]*?(<section class="px card" data-brs="ord">)/,"$1").replace(/<div class="seg subtabs brsubs">[\s\S]*?<\/div>/,"");body=body.slice(0,body.lastIndexOf("</section>")+10);}
+  if(t==="fighters")body=sec(pieces("people"),'data-brs="fighters"')||`<p class="meta center">No fighters yet</p>`;
+  if(t==="money"){const O=pieces("over");body=sec(O,'data-brs="money"')+sec(pieces("log"),'data-brs="log"');}
+  return `<div class="brmodal"><div class="brart"><canvas class="brcv" width="640" height="360" data-brcamp="${r}" style="background-image:url(${ASSET}${BR_IMG[r]})" aria-label="Branch camp in ${RG[r].name}"></canvas>
+    <div class="brart-t"><span class="pill gold">${RG[r].name}</span><b>${L.n}</b></div></div>
+   <div class="brstats"><div><small>Fame</small><b>${Math.round(B.rep)}</b></div><div><small>Students</small><b>${B.stu||0}/${brCap(B)}</b></div><div><small>Fighters</small><b>${(B.fighters||[]).length}/${brDorm(B)}</b></div><div><small>Per week</small><b class="${n<0?"neg":"pos"}">${fmt(n)}</b></div></div>
+   <button class="btn sm gold brvisitbtn" data-act="brvisitpick" data-v="${r}" ${!cv||G.cash<BR_VISIT_COST?"disabled":""}>${cv?`💖 Visit with the girls ${fmt(BR_VISIT_COST)}`:`Visit again in ${BR_VISIT_GAP-(now-B.lastVisit)} weeks`}</button>
+   ${UI.brVisit===r?`<div class="brgirls">${roster(G).filter(f=>!f.injury).slice(0,10).map(f=>`<button class="btn sm" data-act="brvisit" data-v="${r}" data-k="${f.id}">${esc(f.name)}</button>`).join("")}<button class="btn sm ghost" data-act="brvisitno">Cancel</button></div>`:""}
+   <div class="seg subtabs brtabs">${[["fac","Buildings"],["staff","People"],["fighters","Fighters"],["money","Money"]].map(([k,nm])=>`<button data-act="brtab" data-v="${k}" aria-pressed="${t===k}">${nm}</button>`).join("")}</div>
+   <div class="brbody">${body}</div></div>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  bropen:d=>{UI.brSel=d.v;UI.brTab=UI.brTab||"fac";UI.modal={type:"branch",r:d.v};render();},
+  brtab:d=>{UI.brTab=d.v;UI.brHire=null;render();}});
+{const b0=brHTML;brHTML=function(){return brListHTML();};}
 
 // ================= v1.92 (hidden with the regional chapter) มหากาพย์สี่ภาค — the regions' stories beside the cups =================
 /* Man (9 Dec 2026): each region's trouble keeps going after the off-schedule fight — the camp goes back to provinces it already
