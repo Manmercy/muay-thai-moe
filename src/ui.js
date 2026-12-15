@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.480";
+const VERSION="1.91.481";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -752,12 +752,12 @@ function homeGoalText(){if(typeof rgGoal==="function"){const rg=rgGoal();if(rg)r
   if(st==="local")return `ติด 4 อันดับแรกของตำบล ภายในสัปดาห์ 20${now}`;
   if(st==="district"){const inQ=[...G.qual.A,...G.qual.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inQ?`ติด 4 อันดับแรกของอำเภอ ภายในสัปดาห์ 40 เพื่อไปชิงจังหวัด${now}`:"ปีนี้ตกรอบอำเภอแล้ว · พัฒนาค่ายรอปีหน้า";}
   return goalText().replace(/^🎯 /,"");}
-function homeWeekHTML(){const R=roster(G).filter(f=>!f.injury);const trainOk=!R.some(f=>!trLocked(f));const fightOk=!G.offers.length||G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player");const campOk=!!G.campUsed;
-  const items=[["ฝึก","ตั้งโปรแกรมฝึก",trainOk,'data-act="tab" data-v="train"'],["ไฟต์","รับไฟต์",fightOk,'data-act="tab" data-v="fights"'],["ค่าย",campOk&&CAMP_ACTIONS[G.campUsed]?esc(CAMP_ACTIONS[G.campUsed].name):"เลือกกิจกรรมค่าย",campOk,'data-act="campacts"']];
-  const nx=items.findIndex(t=>!t[2]);
-  return `<section class="hweek"><button class="hgoal" data-act="goalrank"><small>เป้าหมาย</small><b>${homeGoalText()}</b><span class="chev">▸</span></button>
-   <div class="hsteps">${items.map(([k,t,ok,act],n)=>`<button class="hstep hs-${["train","fight","camp"][n]}${ok?" ok":""}${n===nx?" next":""}" ${act}><i>${ok?"✓":n+1}</i><span><small>${k}</small><b>${t}</b></span></button>`).join("")}</div>
-   ${nx<0?`<p class="hdone">ครบแล้ว กด "จบสัปดาห์" ด้านบนได้เลย</p>`:""}</section>`;}
+/* v1.91.481 (Man: "the goal + 3 steps card takes too much room") — one slim row: the goal (tap → rankings) and the camp-activity chip.
+   Training and fights are already flagged by the tab dot and the end-week button. */
+function homeWeekHTML(){const campOk=!!G.campUsed;const gt=homeGoalText();const m=gt.match(/^(.*?)(?: ภายในสัปดาห์ (\d+))?(?: · ตอนนี้(.*))?$/)||[];
+  const main=m[1]||gt,wk=m[2]?+m[2]:0,left=wk?wk-G.week:0,sub=[m[3]||"",wk?(left>0?`เหลือ ${left} สัปดาห์`:"ตัดสินสัปดาห์นี้!"):""].filter(Boolean).join(" · ");
+  return `<section class="hweek slim"><button class="hgoal" data-act="goalrank"><span class="hg-ic" aria-hidden="true">🎯</span><span class="hg-t"><b>${main}</b>${sub?`<small>${sub}</small>`:""}</span><span class="chev">▸</span></button>
+   <button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>กิจกรรมค่าย</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ เลือกแล้ว":"เลือก ▸"}</b></button></section>`;}
 function homeLvHTML(lv){const t=facTotal(G),nxt=lv>=3?null:lv===1?5:13,prev=lv===1?0:lv===2?5:13;const pct=nxt?Math.round((t-prev)/(nxt-prev)*100):100;
   return `<button class="hlv" data-act="camplv"><span class="hlv-t"><small>ระดับค่าย</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></span><span class="hlv-bar"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span><small class="hlv-n">${nxt?`อัปเกรดอีก ${nxt-t} อย่าง ถึง Lv.${lv+1}`:"ค่ายเต็มขั้นแล้ว"} · นักเรียน ${students(G)}/${studentCap(G)}</small><span class="chev">▸</span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
