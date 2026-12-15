@@ -994,15 +994,15 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
   play(e,now){const at=e.at||(e.ev==="counter"?(e.mside?e.mside:null):null);
     const atk=this[e.side==="A"?"A":"B"],def=this[e.side==="A"?"B":"A"];if(!atk)return;
     const row=e.w==="kick"||e.w==="knee"?"knee":"punch";
-    if(e.ev==="hit"||e.ev==="counter"){atk.anim=row;atk.t0=now;const HT=now+170;def.flash=HT;def.anim="guard";this.shakeAt=HT;this.shakeAmt=e.crit?14:7;
+    if(e.ev==="hit"||e.ev==="counter"){atk.anim=row;atk.t0=now;const HT=now+170;def.flash=HT;def.anim="guard";this.shakeAt=HT;const cc=e.ev==="counter"&&e.crit;this.shakeAmt=cc?22:e.crit?14:7;if(cc){this.flashAt=HT;this.flashCol="#ffffff";this.zoomAt=HT;this.zoomAmt=.1;} /* v1.91.463 critical counter: harder shake, white flash, bigger zoom */
       /* v1.91.455 (Man: "skill effects feel thin, first impression"): every landed blow — even at Lv.1 — gets a weapon-coloured impact burst,
          a swing trail, flying sweat, a short zoom punch, and a crit flash. Colours: punch gold, kick orange, knee cyan, elbow red, clinch violet */
       const wc=HIT_COL[e.w]||"#fff3a6",H0=this.cv?this.cv.height:540,iy=H0*(e.w==="kick"?.6:e.w==="knee"?.62:.5),ix=def.x+(def.side==="A"?26:-26);
       this.fx.push({whoosh:1,x0:atk.x,x1:ix,y:iy,t0:now,col:wc,w:e.w,dir:def.side==="A"?-1:1});
-      this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
-      this.fx.push({x:ix,y:iy-H0*.08,t0:HT,txt:e.ev==="counter"&&e.crit?"สวนคริ!!":e.combo>=2?`หมัดชุด x${e.combo}!`:e.crit&&e.w==="elbow"?"ศอกคม!!":e.crit?"ผัวะ!!":HIT_WORD[e.w]?HIT_WORD[e.w][Math.floor(Math.random()*HIT_WORD[e.w].length)]:["ปั้ก!","ตุ้บ!","เพี้ยะ!","ผัวะ!"][Math.floor(Math.random()*4)],big:!!e.crit||e.combo>=3,col:wc,pop:1});
-      if(!HIT_CALM()){this.zoomAt=HT;this.zoomAmt=e.crit?.07:.025;}
-      if(e.crit){this.flashAt=HT;this.flashCol=wc;}
+      if(cc)this.fx.push({impact:1,x:ix,y:iy,t0:HT+90,col:"#ffffff",crit:true,seed:Math.random()*6,dir:def.side==="A"?-1:1});this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
+      this.fx.push({x:ix,y:iy-H0*.08,t0:HT,txt:e.ev==="counter"&&e.crit?"Critical!":e.combo>=2?`หมัดชุด x${e.combo}!`:e.crit&&e.w==="elbow"?"ศอกคม!!":e.crit?"ผัวะ!!":HIT_WORD[e.w]?HIT_WORD[e.w][Math.floor(Math.random()*HIT_WORD[e.w].length)]:["ปั้ก!","ตุ้บ!","เพี้ยะ!","ผัวะ!"][Math.floor(Math.random()*4)],big:!!e.crit||e.combo>=3,col:cc?"#ff3b3b":wc,pop:1});
+      if(!HIT_CALM()){this.zoomAt=HT;this.zoomAmt=cc?.11:e.crit?.07:.025;}
+      if(e.crit){this.flashAt=HT;this.flashCol=cc?"#ffffff":wc;}
       def.x+=def.side==="A"?-14:14;}
     if(e.ev==="miss"){atk.anim=row;atk.t0=now;def.x+=def.side==="A"?-8:8;{const H0=this.cv?this.cv.height:540;this.fx.push({whoosh:1,x0:atk.x,x1:def.x+(def.side==="A"?40:-40),y:H0*.52,t0:now,col:"#bfe3ff",w:e.w,dir:def.side==="A"?-1:1,miss:1});this.fx.push({x:def.x,y:H0*.42,t0:now+40,txt:"หลบ!",miss:true,pop:1});}}
     if(e.ev==="kd"){def.down=now;this.shake=14;}
