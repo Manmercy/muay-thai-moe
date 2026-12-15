@@ -69,7 +69,7 @@ function rkFight(G,k,f){const now=gameWeek(G);k.last=now;const o=ovr(f.a)+Math.m
   let won=false,FR=null;try{const F=quickFight(f,opp,(G.seed||1)+now*97+k.id.length,3);FR=F.result;won=!!(FR&&FR.win==="A");}catch(e){won=Math.random()<.5;}
   if(typeof dsRec==="function"){const how=FR&&FR.type||"points",rd=FR&&FR.round||3;dsRec(G,f,opp,won?"W":"L",how,rd);if(!tmp)dsRec(G,opp,f,won?"L":"W",how,rd);}
   if(tmp)delete G.F[tmp];
-  f.form=[...(f.form||[]),won?"W":"L"].slice(-10);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
+  f.form=[...(f.form||[]),won?"W":"L"].slice(-5);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
   if(won){f.rec.w++;k.loy=Math.min(100,k.loy+3);const pay=2500+Math.round(ovr(f.a)*300);G.cash+=pay;G.rep=(G.rep||0)+.2;G.log.push(`Rookie ${f.name} wins · ${opp.name} · camp +${fmt(pay)}`);}
   else{f.rec.l++;k.loy=Math.max(0,k.loy-2);if(f.form.slice(-3).join("")==="LLL")k.loy=Math.max(0,k.loy-4);G.cash+=800;if(Math.random()<.08)f.injury=2;G.log.push(`Rookie ${f.name} lost ${opp.name}`);}}
 const RK_OPP_CAMP=["S. Phetdee","Luk Mae Ping","Doi Kham Gym","Ch. Chaiwat","P. Phongthai","W. Wat Nuea","Kiatsiam","Saengthong Gym","T. Prasert","Kru Nong Gym"];
@@ -104,7 +104,7 @@ if(typeof POP_DYN!=="undefined"){
    ch:[["Accept",G=>{const k=rkNew(G,q.sk,"walk",{f:q.f,k:q.kk,p:q.p,home:"chiangrai"});return `${rkName(k)} has joined · pick her mentor in Camp ▸ People ▸ Rookies`;}],["No.",()=>"The kid gives a wai and walks away."]]};};
  POP_DYN.rk_up=(G,q)=>{const B=brOf(G,q.r),F=B&&B.fighters[q.fid];if(!F)return null;const nm=brName(F,q.r);
   return {ic:"🏆",t:`${nm} asks to train at the main camp`,d:`A new provincial champion from the branch in ${RG[q.r].name} wants to train with the older girls at Sirichai ${rkList(G).length>=rkCap(G)?" · but the main camp's dorm is full":""}`,
-   ch:[[rkList(G).length>=rkCap(G)?"Dorm full, keep her at the branch":"Bring her to the main camp",G=>{if(rkList(G).length>=rkCap(G))return `${nm} stays at the branch`;B.fighters.splice(q.fid,1);const k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;const nf=G.F[k.id];nf.rec.w=F.w||0;nf.rec.l=F.l||0;return `${nm} has moved to the main camp · pick her mentor in Camp ▸ People ▸ Rookies`;}],
+   ch:[[rkList(G).length>=rkCap(G)?"Dorm full, keep her at the branch":"Bring her to the main camp",G=>{if(rkList(G).length>=rkCap(G))return `${nm} stays at the branch`;B.fighters.splice(q.fid,1);const x=typeof brReal==="function"?brReal(G,B,F):null;let k;if(x){x.camp="rookie";x.gymName="Sirichai · Rookie";k={id:x.id,f:F.f,k:F.k,p:F.p,home:F.home,mentor:null,loy:70,wage:RK_WAGE,joined:gameWeek(G),from:q.r,last:gameWeek(G)};rkS(G).list.push(k);}else{k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;}return `${nm} has moved to the main camp · pick her mentor in Camp ▸ People ▸ Rookies`;}],
     ["Keep her at the branch",()=>`${nm} stays at the branch, the pride of the branch.`]]};};}
 
 /* ---------- the coaching exam ---------- */

@@ -5598,6 +5598,21 @@ function brCand(G,B,role){B.cand=B.cand||{};const c=B.cand[role],now=gameWeek(G)
   const A=brAllies(G,B,role);return A.concat(B.cand[role].l.filter(x=>!A.some(a=>a.nm===x.nm)));}
 function brFighter(G,B,sk){const P=RG[B.r].prov;return {f:brRnd(400),k:brRnd(3),p:brRnd(3),home:P[brRnd(P.length)],sk:Math.round(Math.min(9,sk)*10)/10,w:0,l:0,inj:0,joined:gameWeek(G)};}
 
+
+/* v1.91.478 (Man: "นักมวย NPC ควรใช้มาตรฐานเดียวกัน"): every branch fighter is a real fighter in G.F (camp "branch") —
+   the same stats, styles, NPC skills, level rule, growth, sprite and fight file as rookies and rivals. B.fighters keeps the
+   light record (name parts, injury weeks, titles) plus .id; .sk is now read from the real stats (overall ÷ 2). */
+const BR_SKP=[{id:"rk_jab",name:"หมัดแย็บรัว",k:"atk",w:"punch"},{id:"rk_mid",name:"เตะกลางลำตัว",k:"atk",w:"kick"},{id:"rk_knee",name:"เข่าโค้ง",k:"atk",w:"knee"},{id:"rk_elb",name:"ศอกกลับ",k:"atk",w:"elbow"},{id:"rk_guard",name:"การ์ดแน่น",k:"def"},{id:"rk_wind",name:"ปอดเหล็ก",k:"rec"}];
+const BR_FST=["pressure","power","inside","counter","footwork"];
+function brReal(G,B,f){if(f.id&&G.F[f.id])return G.F[f.id];const sd=(G.seed||1)+stableHash(B.r+":"+(f.f||0)+":"+(f.joined||0)+":"+(f.home||""));const rng=mulberry32(sd);
+  const id=f.id||("br_"+B.r+"_"+sd.toString(36)),lvl=Math.max(4,Math.min(18,(f.sk||2)*2));
+  const x=baseFighter(id,{...mkNPC(id,brName(f,B.r),rng()<.5?"A":"B",lvl,rng,(f.f||0)),camp:"branch"});x.camp="branch";x.fixLv=1;
+  x.potBase=Math.round((lvl+6+rng()*7)*2)/2;x.potential=x.potBase;x.gymName=`ค่ายศิริชัยสาขา${RG[B.r].name}`;x.met=true;x.fatigue=0;x.morale=70;
+  x.sprite=ROAD_DEST[f.home]?"rgp_"+f.home:"rgp_"+RG[B.r].prov[0];x.tintHue=Math.floor(rng()*360);x.fstyle=BR_FST[Math.floor(rng()*BR_FST.length)];
+  x.nlsk=[{...BR_SKP[Math.floor(rng()*BR_SKP.length)],r:2}];x.rec.w=f.w||0;x.rec.l=f.l||0;x.lvl=powLv(x);G.F[id]=x;f.id=id;return x;}
+const brGone=(G,f)=>{const x=f&&f.id&&G.F[f.id];if(x){x.camp="npc";x.gymName=null;}};
+const brSk=x=>Math.round(ovr(x.a)/2*10)/10;
+
 /* ---------- opening ---------- */
 function brBuy(G,r,i){const L=BR_LOC[r]&&BR_LOC[r][i];if(!L||!brCanOpen(G,r))return false;const lc=brLandC(r,i);if(G.cash<lc)return false;G.cash-=lc;
   brAll(G)[r]={r,loc:i,open:gameWeek(G),fac:{class:1,ring:0,yard:0,dorm:0},staff:{},ord:[],rep:Math.round(brMainRep(G)*.15),mood:60,stu:0,fighters:[],log:[],mon:{inc:0,out:0,w:0,l:0},hist:[],spent:lc,lastEv:gameWeek(G),lastVisit:-99};
@@ -5631,15 +5646,26 @@ function brTick(G,B){const L=brLoc(B),now=gameWeek(G),mgr=brStaff(B,"mgr"),coach
   let inc=B.stu*fee;
   /* fighters */
   const F=B.fighters=B.fighters||[];let fw=0,fl=0,purse=0;
-  for(const f of F){if(f.inj>0){f.inj--;continue;}
-    const g=coach?.03*(1+coach.sk*.25+(B.fac.yard||0)*.2)*(1+eDr*.8)*(coach.tr==="hot"?1.2:1)*(.7+B.mood/200):.005;f.sk=Math.min(9.5,Math.round((f.sk+g)*100)/100);
-    if(Math.random()<.2+eFi*.25){const opp=2.5+Math.random()*5,p=1/(1+Math.exp(-(f.sk+(B.fac.ring||0)*.4+(brTrait(B,"coach","old")?.3:0)-opp)/1.2));
-      if(Math.random()<p){f.w++;fw++;purse+=4000+Math.round(f.sk*700);B.rep=Math.min(60,B.rep+.4);if(Math.random()<.25)brLog(B,brLine("win",G,B,f),"good");}
-      else{f.l++;fl++;purse+=1500;B.rep=Math.max(0,B.rep-.1);}
+  const rngW=mulberry32((G.seed||1)+gameWeek(G)*53+B.r.length);
+  for(const f of F){const x=brReal(G,B,f);if(f.inj>0){f.inj--;f.sk=brSk(x);continue;}
+    /* growth: the NPC rule — a good coach, a training yard, the drill order and a happy camp raise the rate and the ceiling */
+    const rate=coach?Math.min(.16,.035*(1+coach.sk*.25+(B.fac.yard||0)*.2)*(1+eDr*.8)*(coach.tr==="hot"?1.2:1)*(.7+B.mood/200)):.01;
+    x.potential=Math.min(19.5,(x.potBase||12)+(coach?coach.sk*.3:0)+(B.fac.yard||0)*.4);npcGrow(x,rngW,rate);x.lvl=powLv(x);
+    {const o=ovr(x.a),n=o>=12?3:o>=10?2:1;x.nlsk=x.nlsk||[];while(x.nlsk.length<n){const pool=BR_SKP.filter(k=>!x.nlsk.some(y=>y.id===k.id));const k=pool[brRnd(pool.length)];if(!k)break;x.nlsk.push({...k,r:2});}}
+    f.sk=brSk(x);
+    if(Math.random()<.2+eFi*.25){const o=ovr(x.a);const pool=Object.values(G.F).filter(y=>y.camp==="npc"&&!y.injury&&Math.abs(ovr(y.a)-o)<1.6);
+      let opp=pool.length?pool[brRnd(pool.length)]:null,tmp=null;if(!opp){tmp="brop_"+x.id;opp=baseFighter(tmp,{...mkNPC(tmp,brName(brFighter(G,B,f.sk),B.r),x.div,Math.round(o),rngW,gameWeek(G)),camp:"npc"});G.F[tmp]=opp;}
+      /* the branch ring and an old-school coach give an edge on the night */
+      const edge=(B.fac.ring||0)*.4+(brTrait(B,"coach","old")?.3:0),me={...x,a:Object.fromEntries(Object.entries(x.a).map(([k,v])=>[k,Math.min(20,v+edge)]))};
+      let won=false,FR=null;try{const Fx=quickFight(me,opp,(G.seed||1)+gameWeek(G)*97+x.id.length,3);FR=Fx.result;won=!!(FR&&FR.win==="A");}catch(e){won=Math.random()<.5;}
+      if(typeof dsRec==="function"){const how=FR&&FR.type||"คะแนน",rd=FR&&FR.round||3;dsRec(G,x,opp,won?"W":"L",how,rd);if(!tmp)dsRec(G,opp,x,won?"L":"W",how,rd);}
+      if(tmp)delete G.F[tmp];x.form=[...(x.form||[]),won?"W":"L"].slice(-5);
+      if(won){f.w++;x.rec.w++;fw++;purse+=4000+Math.round(f.sk*700);B.rep=Math.min(60,B.rep+.4);if(Math.random()<.25)brLog(B,brLine("win",G,B,f),"good");}
+      else{f.l++;x.rec.l++;fl++;purse+=1500;B.rep=Math.max(0,B.rep-.1);}
       if(Math.random()<(.06+eFi*.06)*(coach&&coach.tr==="hot"?1.4:coach&&coach.tr==="kind"?.6:1)){f.inj=2+brRnd(4);brLog(B,`${brName(f,B.r)}เจ็บ ต้องพัก ${f.inj} สัปดาห์`,"bad");}}}
   inc+=purse;
-  if(coach&&F.length<brDorm(B)&&Math.random()<.12+(coach.tr==="scout"?.12:0)+eKid*.1){const f=brFighter(G,B,1.5+Math.random()*2+coach.sk*.3+(coach.tr==="scout"?1:0));F.push(f);brLog(B,`${brName(f,B.r)}มาสมัครเป็นนักมวยของสาขา`,"good");}
-  while(F.length>brDorm(B)){const f=F.pop();brLog(B,`หอพักไม่พอ ${brName(f,B.r)}ย้ายไปอยู่ค่ายอื่น`,"bad");}
+  if(coach&&F.length<brDorm(B)&&Math.random()<.12+(coach.tr==="scout"?.12:0)+eKid*.1){const f=brFighter(G,B,1.5+Math.random()*2+coach.sk*.3+(coach.tr==="scout"?1:0));F.push(f);brReal(G,B,f);brLog(B,`${brName(f,B.r)}มาสมัครเป็นนักมวยของสาขา`,"good");}
+  while(F.length>brDorm(B)){const f=F.pop();brGone(G,f);brLog(B,`หอพักไม่พอ ${brName(f,B.r)}ย้ายไปอยู่ค่ายอื่น`,"bad");}
   /* costs */
   const lv=Object.values(B.fac).reduce((a,b)=>a+b,0),wages=Object.values(B.staff||{}).reduce((a,s)=>a+(s.wage||0),0)+F.reduce((a,f)=>a+Math.round((800+f.sk*100)*(f.kid?.5:1)),0);
   const ords=(B.ord||[]).reduce((a,o)=>a+(o?BR_ORD[o.k].cost:0),0);
@@ -5690,7 +5716,7 @@ function brAnswer(G,m,k){const B=m.ek==="kid"?(brOf(G,brList(G)[0])||{}):brOf(G,
   else if(t==="raise"){if(!mgr)res="";else if(k==="ok"){mgr.wage=Math.round(mgr.wage*1.2/100)*100;mgr.since=gameWeek(G);res=`ขึ้นเงินเดือนแล้ว ${brName(mgr,B.r)}ตั้งใจทำงานต่อ`;}
     else if(Math.random()<(k==="def"?.5:.4)*(mgr.ally?.3:1)){res=`${brName(mgr,B.r)}ลาออกไปอยู่ค่ายอื่น`;brLog(B,res,"bad");delete B.staff.mgr;}else{mgr.since=gameWeek(G);res=`${brName(mgr,B.r)}บ่นนิดหน่อยแต่ยังอยู่ต่อ`;B.mood=Math.max(0,B.mood-4);}}
   else if(t==="poach"){const f=B.fighters[m.d&&m.d.fi];if(k==="keep"){if(f)f.loyal=1;res="ให้โบนัสแล้ว เธออยู่กับสาขาต่อ";}
-    else{if(f){B.fighters.splice(B.fighters.indexOf(f),1);G.cash+=30000;}res=`ปล่อยไปแล้ว ได้ค่าตัว ${fmt(30000)}`;brLog(B,res,"bad");}}
+    else{if(f){B.fighters.splice(B.fighters.indexOf(f),1);brGone(G,f);G.cash+=30000;}res=`ปล่อยไปแล้ว ได้ค่าตัว ${fmt(30000)}`;brLog(B,res,"bad");}}
   else if(t==="kid"){const r=k.startsWith("send_")?k.slice(5):null,B2=r&&brOf(G,r),D=m.d||{};
     if(B2&&(B2.fighters||[]).length<brDorm(B2)){const f={...D.o,sk:Math.round((2.6+Math.random())*10)/10,w:0,l:0,inj:0,joined:gameWeek(G),kid:1,loyal:1};B2.fighters.push(f);brLog(B2,`${D.nm} เด็กปั้นจากค่ายศิริชัย มาเป็นนักมวยของสาขา`,"good");res=`ส่ง${D.nm}ไปสาขา${RG[r].name}แล้ว`;m.done=true;m.res=res;return true;}
     if(B2){res="หอพักนักมวยสาขานั้นเต็ม ให้เรียนต่อที่ค่ายหลักไปก่อน";}else res=`${D.nm||""}เรียนต่อที่ค่ายหลัก`;}
@@ -5738,7 +5764,7 @@ function brVisitScene(G,B,gid){const f=G.F[gid],g=f?f.name:"",mgr=brStaff(B,"mgr
   const st=[{n:"nar",bg,t:`${g}กับผู้จัดการค่ายเดินทางไปเยี่ยมค่ายศิริชัยสาขา${RG[B.r].name}`},...V.s(g,B,mn).map(([w,t])=>w==="g"?{n:gid,l:"casual",t}:{n:"nar",t})];return {st,V};}
 function brVisit(G,r,gid,done){const B=brOf(G,r),f=G.F[gid];if(!B||!f||G.cash<BR_VISIT_COST||gameWeek(G)-(B.lastVisit||-99)<BR_VISIT_GAP)return false;G.cash-=BR_VISIT_COST;B.lastVisit=gameWeek(G);
   const {st,V}=brVisitScene(G,B,gid),live=B.wantLive;B.wantLive=0;
-  B.rep=Math.min(60,B.rep+3+(live?6:0)+(V.rep||0));B.mood=Math.min(100,B.mood+10+(V.mood||0));if(V.fi)for(const x of B.fighters||[])x.sk=Math.min(9.5,x.sk+V.fi);
+  B.rep=Math.min(60,B.rep+3+(live?6:0)+(V.rep||0));B.mood=Math.min(100,B.mood+10+(V.mood||0));if(V.fi)for(const f of B.fighters||[]){const x=brReal(G,B,f);for(const k in x.a)x.a[k]=Math.min(20,x.a[k]+V.fi);f.sk=brSk(x);}
   if(typeof add==="function"){add(G,gid,"bond",2+(V.bond||0));add(G,gid,"morale",4);}
   brLog(B,`${f.name}กับผู้จัดการมาเยี่ยมสาขา ทุกคนในค่ายดีใจกันมาก`,"good");
   playScene(st,()=>{save();done&&done();},{bg:BR_BG[r],look:"casual"});return true;}
@@ -5782,7 +5808,7 @@ function brOneHTML(B){const r=B.r,L=brLoc(B),sub=UI.brSub||"over",now=gameWeek(G
       return `<div class="item nw"><div><div class="t">${R.n}${s?` · ${esc(brName(s,r))} ${"★".repeat(s.sk)}${"☆".repeat(5-s.sk)}`:` · <span class="goldt">ว่าง</span>`}</div><div class="meta">${s?`${T?`<b>${T.n}</b> ${T.d} · `:""}ค่าจ้าง ${fmt(s.wage)}/สัปดาห์`:R.d}</div></div>
        <div class="brbtns">${s?`<button class="btn sm ghost" data-act="brfire" data-v="${r}" data-k="${k}">ให้ออก</button>`:""}<button class="btn sm ${s?"":"gold"}" data-act="brhireopen" data-v="${k}">${s?"หาคนใหม่":"จ้างคน"}</button></div></div>
        ${hr===k?`<div class="brcand">${brCand(G,B,k).map((c,i)=>{const T2=BR_TRAIT[k].find(t=>t.k===c.tr);return `<div class="item nw"><div><div class="t">${esc(brName(c,r))} ${"★".repeat(c.sk)}${"☆".repeat(5-c.sk)}</div><div class="meta"><b>${T2.n}</b> ${T2.d} · ค่าจ้าง ${fmt(c.wage)}/สัปดาห์</div></div><button class="btn sm gold" data-act="brhire" data-v="${r}" data-k="${k}" data-i="${i}" ${G.cash<BR_HIRE?"disabled":""}>จ้าง (${fmt(BR_HIRE)})</button></div>`;}).join("")||`<p class="meta">ยังไม่มีคนมาสมัครเพิ่ม รออีกสักสองสามสัปดาห์</p>`}<p class="meta">คนที่มาสมัครเปลี่ยนทุก 4 สัปดาห์ · ชื่อเสียงค่ายหลักยิ่งสูง ยิ่งมีคนเก่งมาสมัคร</p></div>`:""}`;}).join("")}</section>
-     <section class="px card" data-brs="fighters"><h3>นักมวยสาขา ${(B.fighters||[]).length}/${brDorm(B)}</h3>${(B.fighters||[]).length?(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk).map(f=>`<div class="kv-row"><span>${esc(brName(f,r))}${f.kid?` <span class="pill">เด็กปั้น</span>`:""}${f.title?` <span class="pill gold">🏆×${f.title}</span>`:""}${f.inj?` <span class="pill">เจ็บ ${f.inj} สัปดาห์</span>`:""}</span><span class="meta">ฝีมือ ${f.sk.toFixed(1)} · ชนะ ${f.w} แพ้ ${f.l}</span></div>`).join(""):`<p class="meta">${brStaff(B,"coach")?(brDorm(B)?"ครูฝึกกำลังหานักมวยมาเข้าค่าย":"สร้างหอพักนักมวยก่อน ถึงจะมีนักมวยมาอยู่"):"จ้างครูฝึกก่อน ครูจะหานักมวยมาเข้าค่ายให้"}</p>`}</section>`;}
+     <section class="px card" data-brs="fighters"><h3>นักมวยสาขา ${(B.fighters||[]).length}/${brDorm(B)}</h3>${(B.fighters||[]).length?(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk).map(f=>{const x=brReal(G,B,f);return `<div class="item nw rkrow"><div class="l"><button class="rkface" data-act="fighter" data-id="${x.id}" aria-label="${esc(x.name)}">${faceImg(x)}</button><div><div class="t"><button class="linkbtn" data-act="fighter" data-id="${x.id}">${esc(x.name)}</button> <span class="meta">Lv.${x.lvl}</span>${f.kid?` <span class="pill">เด็กปั้น</span>`:""}${f.title?` <span class="pill gold">🏆×${f.title}</span>`:""}${f.inj?` <span class="pill red">เจ็บ ${f.inj} สัปดาห์</span>`:""}</div><div class="meta">${styleOf(x.a)} · ${rec(x)} · ${formHTML(x)}</div></div></div></div>`;}).join(""):`<p class="meta">${brStaff(B,"coach")?(brDorm(B)?"ครูฝึกกำลังหานักมวยมาเข้าค่าย":"สร้างหอพักนักมวยก่อน ถึงจะมีนักมวยมาอยู่"):"จ้างครูฝึกก่อน ครูจะหานักมวยมาเข้าค่ายให้"}</p>`}</section>`;}
   if(sub==="ord"){const n=brSlots(B);
     body=`<section class="px card" data-brs="ord"><h3>คำสั่งแนวทางค่าย</h3><p class="meta">สาขาทำตามทุกสัปดาห์ · ผลขึ้นเต็มใน 6 สัปดาห์</p>
       ${Array.from({length:n},(_,i)=>{const o=(B.ord||[])[i];return `<div class="brslot"><div class="t">ช่อง ${i+1}: ${o?`<b>${BR_ORD[o.k].n}</b> <small class="meta">ผล ${Math.round(brEff(B,o.k)*100)}%</small>`:"<span class=\"meta\">ยังไม่ได้ตั้ง</span>"}</div>
@@ -5844,7 +5870,7 @@ function brModalHTML(r){const B=brOf(G,r);if(!B)return "";const L=brLoc(B),t=UI.
    <div class="brstats"><div><small>ชื่อเสียง</small><b>${Math.round(B.rep)}</b></div><div><small>นักเรียน</small><b>${B.stu||0}/${brCap(B)}</b></div><div><small>นักมวย</small><b>${(B.fighters||[]).length}/${brDorm(B)}</b></div><div><small>ต่อสัปดาห์</small><b class="${n<0?"neg":"pos"}">${fmt(n)}</b></div></div>
    <button class="btn sm gold brvisitbtn" data-act="brvisitpick" data-v="${r}" ${!cv||G.cash<BR_VISIT_COST?"disabled":""}>${cv?`💖 พาสาว ๆ ไปเยี่ยม ${fmt(BR_VISIT_COST)}`:`ไปเยี่ยมได้อีก ${BR_VISIT_GAP-(now-B.lastVisit)} สัปดาห์`}</button>
    ${UI.brVisit===r?`<div class="brgirls">${roster(G).filter(f=>!f.injury).slice(0,10).map(f=>`<button class="btn sm" data-act="brvisit" data-v="${r}" data-k="${f.id}">${esc(f.name)}</button>`).join("")}<button class="btn sm ghost" data-act="brvisitno">ยกเลิก</button></div>`:""}
-   <div class="seg subtabs brtabs">${[["fac","สิ่งก่อสร้าง"],["staff","บุคลากร"],["fighters","นักมวยในสาขา"],["money","การเงิน"]].map(([k,nm])=>`<button data-act="brtab" data-v="${k}" aria-pressed="${t===k}">${nm}</button>`).join("")}</div>
+   <div class="seg subtabs brtabs">${[["fac","อาคาร"],["staff","บุคลากร"],["fighters","นักชก"],["money","การเงิน"]].map(([k,nm])=>`<button data-act="brtab" data-v="${k}" aria-pressed="${t===k}">${nm}</button>`).join("")}</div>
    <div class="brbody">${body}</div></div>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
   bropen:d=>{UI.brSel=d.v;UI.brTab=UI.brTab||"fac";UI.modal={type:"branch",r:d.v};render();},
@@ -6686,7 +6712,7 @@ function rkFight(G,k,f){const now=gameWeek(G);k.last=now;const o=ovr(f.a)+Math.m
   let won=false,FR=null;try{const F=quickFight(f,opp,(G.seed||1)+now*97+k.id.length,3);FR=F.result;won=!!(FR&&FR.win==="A");}catch(e){won=Math.random()<.5;}
   if(typeof dsRec==="function"){const how=FR&&FR.type||"คะแนน",rd=FR&&FR.round||3;dsRec(G,f,opp,won?"W":"L",how,rd);if(!tmp)dsRec(G,opp,f,won?"L":"W",how,rd);}
   if(tmp)delete G.F[tmp];
-  f.form=[...(f.form||[]),won?"W":"L"].slice(-10);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
+  f.form=[...(f.form||[]),won?"W":"L"].slice(-5);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
   if(won){f.rec.w++;k.loy=Math.min(100,k.loy+3);const pay=2500+Math.round(ovr(f.a)*300);G.cash+=pay;G.rep=(G.rep||0)+.2;G.log.push(`รุ่นน้อง ${f.name} ชนะ ${opp.name} · ค่าย +${fmt(pay)}`);}
   else{f.rec.l++;k.loy=Math.max(0,k.loy-2);if(f.form.slice(-3).join("")==="LLL")k.loy=Math.max(0,k.loy-4);G.cash+=800;if(Math.random()<.08)f.injury=2;G.log.push(`รุ่นน้อง ${f.name} แพ้ ${opp.name}`);}}
 const RK_OPP_CAMP=["ส.เพชรดี","ลูกแม่ปิง","ศิษย์ดอยคำ","ช.ชัยวัฒน์","พ.พงษ์ไทย","ว.วัดเหนือ","เกียรติสยาม","แสงทองยิม","ต.ประเสริฐ","ศิษย์ครูหน่อง"];
@@ -6721,7 +6747,7 @@ if(typeof POP_DYN!=="undefined"){
    ch:[["รับไว้",G=>{const k=rkNew(G,q.sk,"walk",{f:q.f,k:q.kk,p:q.p,home:"chiangrai"});return `${rkName(k)}เข้าค่ายแล้ว · เลือกครูพี่เลี้ยงได้ที่ ค่าย ▸ บุคลากร ▸ รุ่นน้อง`;}],["ไม่รับ",()=>"เด็กไหว้แล้วเดินกลับไป"]]};};
  POP_DYN.rk_up=(G,q)=>{const B=brOf(G,q.r),F=B&&B.fighters[q.fid];if(!F)return null;const nm=brName(F,q.r);
   return {ic:"🏆",t:`${nm}ขอมาซ้อมที่ค่ายหลัก`,d:`แชมป์จังหวัดคนใหม่จากสาขา${RG[q.r].name} อยากมาซ้อมกับพี่ ๆ ที่ค่ายศิริชัย${rkList(G).length>=rkCap(G)?" · แต่หอพักค่ายหลักเต็ม":""}`,
-   ch:[[rkList(G).length>=rkCap(G)?"หอพักเต็ม ให้อยู่สาขาก่อน":"รับมาค่ายหลัก",G=>{if(rkList(G).length>=rkCap(G))return `${nm}อยู่สาขาต่อ`;B.fighters.splice(q.fid,1);const k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;const nf=G.F[k.id];nf.rec.w=F.w||0;nf.rec.l=F.l||0;return `${nm}ย้ายมาค่ายหลักแล้ว · เลือกครูพี่เลี้ยงได้ที่ ค่าย ▸ บุคลากร ▸ รุ่นน้อง`;}],
+   ch:[[rkList(G).length>=rkCap(G)?"หอพักเต็ม ให้อยู่สาขาก่อน":"รับมาค่ายหลัก",G=>{if(rkList(G).length>=rkCap(G))return `${nm}อยู่สาขาต่อ`;B.fighters.splice(q.fid,1);const x=typeof brReal==="function"?brReal(G,B,F):null;let k;if(x){x.camp="rookie";x.gymName="ค่ายศิริชัย · รุ่นน้อง";k={id:x.id,f:F.f,k:F.k,p:F.p,home:F.home,mentor:null,loy:70,wage:RK_WAGE,joined:gameWeek(G),from:q.r,last:gameWeek(G)};rkS(G).list.push(k);}else{k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;}return `${nm}ย้ายมาค่ายหลักแล้ว · เลือกครูพี่เลี้ยงได้ที่ ค่าย ▸ บุคลากร ▸ รุ่นน้อง`;}],
     ["ให้อยู่สาขาต่อ",()=>`${nm}อยู่สาขาต่อ เป็นหน้าเป็นตาให้สาขา`]]};};}
 
 /* ---------- the coaching exam ---------- */

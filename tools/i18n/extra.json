@@ -41705,5 +41705,8 @@
  "</section>\n     <section class=\"px card\" data-brs=\"fighters\"><h3>นักมวยสาขา ": "</section>\n     <section class=\"px card\" data-brs=\"fighters\"><h3>Branch fighters ",
  "<section class=\"px card\" data-brs=\"staff\"><h3>คนในสาขา</h3>": "<section class=\"px card\" data-brs=\"staff\"><h3>Branch staff</h3>",
  "</p></section>\n     <section class=\"px card\" data-brs=\"money\"><h3>การเงินสัปดาห์ที่แล้ว</h3>\n      <div class=\"kv-row\"><span>ค่าเรียน ": "</p></section>\n     <section class=\"px card\" data-brs=\"money\"><h3>Last week's money</h3>\n      <div class=\"kv-row\"><span>Fees ",
- "นักมวยในสาขา": "Fighters"
+ "นักมวยในสาขา": "Fighters",
+ "อาคาร": "Buildings",
+ "นักชก": "Fighters",
+ " <span class=\"pill red\">เจ็บ ": " <span class=\"pill red\">Hurt "
 }
