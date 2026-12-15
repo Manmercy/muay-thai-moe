@@ -555,6 +555,19 @@ const FORK60={
 const fork60Due=(G,id)=>{const f=G.F[id];return !!FORK60[id]&&!!f&&(f.bond||0)>=60&&!!G.seen["b1_"+id]&&!G.seen["f60_"+id]&&!isLovAny(G,id)&&!platonic(G,id);};
 function fork60Steps(G,id,look){G.seen["f60_"+id]=true;const L=pk(G,id,FORK60),lines=L.filter(x=>!Array.isArray(x)),[a,b]=L.filter(Array.isArray);
   return [...lines.map(x=>({l:look,...x})),{choice:[{t:a[0],fx:G2=>leanAdd(G2,id,2),then:[{n:id,f:"flustered",l:look,t:a[1]}]},{t:b[0],fx:G2=>leanAdd(G2,id,-2),then:[{n:id,f:"happy",l:look,t:b[1]}]}]}];}
+
+/* v1.91.475 (Man: "real choices, not answers picked at random"): small moments at the end of some dates — every other date while she is
+   closeness 20–74, not yet a lover or sworn friend. One answer leans towards love (+1), the other towards friendship (-1). Six, in turn, per girl. */
+const DATE_MOM=[
+ {t:n=>`On the way back it drizzles, and there's only one umbrella.`,a:["Hold the umbrella over her, even if half of you gets wet",n=>`${n} glances at your wet shoulder, then quietly moves a little closer.`],b:["Race back to camp through the rain together",n=>`You both reach camp soaked. ${n} laughs so hard she has to sit down on the porch.`]},
+ {t:n=>`A roadside flower seller holds out roses.`,a:["Buy one for her",n=>`${n} takes it and is quiet all the way back, holding the flower more carefully than a glove.`],b:["Buy a big bunch for the camp dining hall",n=>`${n} carries the bigger bunch and says the camp will look brighter.`]},
+ {t:n=>`The place has two free tables: a small one by the window and a long one in the middle.`,a:["Take the small table by the window",n=>`The evening light falls right on the table. ${n} doesn't talk much, but smiles through the whole meal.`],b:["Take the long table, in case anyone from camp joins",n=>`Coach Daeng actually drops by, and the long table fills with laughter. ${n} doesn't stop telling camp stories.`]},
+ {t:n=>`Before you part ways, ${n} asks if you had fun today.`,a:["The best, because I came with you.",n=>`${n} turns away very fast, but both her ears are red.`],b:["It was. Let's bring the others next time.",n=>`${n} nods, then counts on her fingers who to invite.`]},
+ {t:n=>`Before heading back, you'd like a photo to remember the day.`,a:["A selfie of the two of you",n=>`${n} leans in to fit in the frame, then asks for the photo to use as her phone wallpaper.`],b:["Ask someone nearby to take it, then send it to the camp group",n=>`The camp group chat explodes with stickers. ${n} laughs while reading every message.`]},
+ {t:n=>`A cold wind blows. ${n} hugs her arms tight.`,a:["Give her your jacket",n=>`${n} pulls the jacket tighter, even though it's far too big for her.`],b:["Stop for hot Ovaltine, and bring some back for everyone",n=>`${n} carries a bag of ten hot Ovaltines back to camp, very proud of herself.`]}];
+function dateMoment(G,id){const f=G.F[id];if(!LOVE_IDS.includes(id)||isLovAny(G,id)||isPact(G,id)||platonic(G,id))return [];const b=f.bond||0;if(b<20||b>=75)return [];
+  f.momN=(f.momN||0)+1;if(f.momN%2)return [];const k=(f.momI||0)%DATE_MOM.length;f.momI=(f.momI||0)+1;const M=DATE_MOM[k],n=f.name;
+  return [{n:"nar",t:M.t(n)},{choice:[{t:M.a[0],fx:G2=>leanAdd(G2,id,1),then:[{n:"nar",t:M.a[1](n)}]},{t:M.b[0],fx:G2=>leanAdd(G2,id,-1),then:[{n:"nar",t:M.b[1](n)}]}]}];}
 const LOVE_EVENTS={
  kati:[{n:"nar",t:"After evening training, Kati calls you to sit on the ring apron. The gym lights have just gone half off"},
   {n:"kati",f:"flustered",t:"Manager… I know we should keep work and personal things apart, but I want to say it straight, just once"},
@@ -1003,7 +1016,7 @@ const PACT_TURN={kati:"…True friend? Mm. If it's you, I'll take it, even if I'
 const pactOpt=(G,id)=>({t:"You matter to me, as my truest friend.",fx:G3=>{swear(G3,id);if(G3.noCnt)delete G3.noCnt[id];},then:[{n:id,f:"flustered",l:"casual",t:PACT_TURN[id]},{n:"nar",t:`🤝 ${G.F[id].name}: the promise to walk this road together · trust +5 · morale +10`}]});
 /* old saves too: a girl you already turned down ("stay by my side") gets the promise scene once she is close enough */
 const pk=(G,id,M)=>(G.F[id]&&G.F[id].camp==="player"&&M["_"+id])||M[id]; /* "_ploy": once she trains at Sirichai she says "พี่" */
-const pactDue=(G,id)=>{const f=G.F[id];return !!f&&(platonic(G,id)||leanOf(G,id)<0||isFriendz(G,id))&&!!PACT_EVENTS[id]&&!isPact(G,id)&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=75&&(f.trust||0)>=40&&!G.seen["pact_"+id];};
+const pactDue=(G,id)=>{const f=G.F[id];return !!f&&!!f.met&&(platonic(G,id)||leanOf(G,id)<0||isFriendz(G,id))&&!!PACT_EVENTS[id]&&!isPact(G,id)&&!isLovAny(G,id)&&!isAway(G,id)&&(f.bond||0)>=75&&(f.trust||0)>=40&&!G.seen["pact_"+id];};
 function pactSteps(G,id){G.seen["pact_"+id]=true;const f=G.F[id];
   return [...pk(G,id,PACT_EVENTS).map(x=>({l:"casual",...x})),{choice:[...pk(G,id,PACT_CH).map(([t,r])=>({t,fx:G2=>{swear(G2,id);},
     then:[{n:id,f:"happy",l:"casual",t:r},{n:"nar",t:`🤝 ${f.name}: the promise to walk this road together · trust +5 · morale +10`}]})),
@@ -1084,6 +1097,7 @@ function dateScene(G,id,act){
       else if(!platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
         out.push({n:"nar",t:`${f.name} seems to be holding something back · Trust ${Math.floor(f.trust||0)}/40`});
       if(G2._almost===id){delete G2._almost;out.push(...almostSteps(G2,f));}
+      if(!out.some(x=>x.choice||x.inject))out.push(...dateMoment(G2,id));
       return out;}}];
   if(romOf(G,id)&&LOVER_DATES[id]){f.lovIdx=f.lovIdx||0;const lw=(G.lovWk||{})[id],since=absWeek(G)-(lw!=null?lw:absWeek(G)-1);
     if(f.lovIdx<LOVER_DATES[id].length&&since>=LOVER_WK[f.lovIdx]){const sc=lvSteps(LOVER_DATES[id][f.lovIdx++],D,G,id,false);D.score+=2;return [...sc,steps[steps.length-1]];}}

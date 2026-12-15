@@ -555,6 +555,19 @@ const FORK60={
 const fork60Due=(G,id)=>{const f=G.F[id];return !!FORK60[id]&&!!f&&(f.bond||0)>=60&&!!G.seen["b1_"+id]&&!G.seen["f60_"+id]&&!isLovAny(G,id)&&!platonic(G,id);};
 function fork60Steps(G,id,look){G.seen["f60_"+id]=true;const L=pk(G,id,FORK60),lines=L.filter(x=>!Array.isArray(x)),[a,b]=L.filter(Array.isArray);
   return [...lines.map(x=>({l:look,...x})),{choice:[{t:a[0],fx:G2=>leanAdd(G2,id,2),then:[{n:id,f:"flustered",l:look,t:a[1]}]},{t:b[0],fx:G2=>leanAdd(G2,id,-2),then:[{n:id,f:"happy",l:look,t:b[1]}]}]}];}
+
+/* v1.91.475 (Man: "real choices, not answers picked at random"): small moments at the end of some dates — every other date while she is
+   closeness 20–74, not yet a lover or sworn friend. One answer leans towards love (+1), the other towards friendship (-1). Six, in turn, per girl. */
+const DATE_MOM=[
+ {t:n=>`ขากลับ ฝนตกปรอย ๆ มีร่มอยู่คันเดียว`,a:["กางร่มให้เธอ ตัวเองเปียกครึ่งหนึ่งก็ไม่เป็นไร",n=>`${n}เหลือบมองไหล่คุณที่เปียก แล้วขยับเข้ามาใกล้อีกนิดโดยไม่พูดอะไร`],b:["วิ่งฝ่าฝนกลับค่ายด้วยกัน แข่งกันใครถึงก่อน",n=>`ถึงค่ายทั้งคู่เปียกโชก ${n}หัวเราะจนต้องนั่งลงที่ระเบียง`]},
+ {t:n=>`แม่ค้าดอกไม้ริมทางยื่นกุหลาบมาให้ดู`,a:["ซื้อดอกหนึ่งให้เธอ",n=>`${n}รับไว้ แล้วเงียบไปตลอดทาง ถือดอกไม้ไว้ระวังกว่าถือนวม`],b:["ซื้อพวงใหญ่ไปปักโรงอาหารค่าย",n=>`${n}ช่วยถือพวงที่ใหญ่กว่า บอกว่าค่ายจะได้ดูสดชื่นขึ้น`]},
+ {t:n=>`ร้านมีโต๊ะว่างสองโต๊ะ โต๊ะเล็กริมหน้าต่าง กับโต๊ะยาวกลางร้าน`,a:["นั่งโต๊ะเล็กริมหน้าต่าง",n=>`แสงเย็นส่องโต๊ะพอดี ${n}ไม่ค่อยพูด แต่ยิ้มอยู่ทั้งมื้อ`],b:["นั่งโต๊ะยาว เผื่อคนในค่ายแวะมาสมทบ",n=>`ครูแดงแวะมาจริง ๆ โต๊ะยาวเต็มไปด้วยเสียงหัวเราะ ${n}เล่าเรื่องในค่ายไม่หยุด`]},
+ {t:n=>`ก่อนแยกกัน ${n}ถามว่าวันนี้สนุกไหม`,a:["สนุกที่สุด เพราะได้มากับเธอ",n=>`${n}หันหน้าหนีเร็วมาก แต่หูแดงทั้งสองข้าง`],b:["สนุก ครั้งหน้าชวนคนอื่นมาด้วยนะ",n=>`${n}พยักหน้า แล้วนับนิ้วว่าจะชวนใครบ้าง`]},
+ {t:n=>`ก่อนกลับ อยากได้รูปที่ระลึกสักใบ`,a:["เซลฟีกันสองคน",n=>`${n}ขยับเข้ามาให้ติดกล้อง แล้วขอรูปนั้นไปตั้งเป็นพื้นหลังโทรศัพท์`],b:["ขอให้คนแถวนั้นถ่าย แล้วส่งเข้ากลุ่มค่าย",n=>`กลุ่มแชตค่ายเด้งสติกเกอร์รัว ๆ ${n}หัวเราะอ่านทุกข้อความ`]},
+ {t:n=>`ลมหนาวพัดมา ${n}กอดแขนตัวเองแน่น`,a:["ถอดเสื้อคลุมให้เธอ",n=>`${n}ดึงเสื้อคลุมแน่นขึ้น ทั้งที่มันใหญ่เกินตัวไปมาก`],b:["แวะซื้อโอวัลตินร้อน แล้วซื้อไปฝากทุกคนด้วย",n=>`${n}ถือถุงโอวัลตินร้อนสิบแก้ว เดินกลับค่ายอย่างภูมิใจ`]}];
+function dateMoment(G,id){const f=G.F[id];if(!LOVE_IDS.includes(id)||isLovAny(G,id)||isPact(G,id)||platonic(G,id))return [];const b=f.bond||0;if(b<20||b>=75)return [];
+  f.momN=(f.momN||0)+1;if(f.momN%2)return [];const k=(f.momI||0)%DATE_MOM.length;f.momI=(f.momI||0)+1;const M=DATE_MOM[k],n=f.name;
+  return [{n:"nar",t:M.t(n)},{choice:[{t:M.a[0],fx:G2=>leanAdd(G2,id,1),then:[{n:"nar",t:M.a[1](n)}]},{t:M.b[0],fx:G2=>leanAdd(G2,id,-1),then:[{n:"nar",t:M.b[1](n)}]}]}];}
 const LOVE_EVENTS={
  kati:[{n:"nar",t:"หลังซ้อมเย็นวันนั้น กะทิเรียกคุณไปนั่งบนขอบเวที แสงไฟสนามเพิ่งดับไปครึ่งหนึ่ง"},
   {n:"kati",f:"flustered",t:"ผู้จัดการคะ… หนูรู้ว่าเราต้องแยกเรื่องงานกับเรื่องส่วนตัว แต่หนูอยากพูดตรง ๆ สักครั้ง"},
@@ -1084,6 +1097,7 @@ function dateScene(G,id,act){
       else if(!platonic(G2,id)&&f.bond>=75&&(f.trust||0)<40&&!isLov(G2,id)&&!exWait(G2,id)&&LOVE_IDS.includes(id)&&(!RIVAL_LOVE.includes(id)||(f.camp==="rival"?!G2.seen["love_"+id]:(G2.season||1)>=2&&!G2.seen["love2_"+id])))
         out.push({n:"nar",t:`${f.name}ดูเหมือนยังไม่กล้าพูดอะไรบางอย่าง · ความเชื่อใจ ${Math.floor(f.trust||0)}/40`});
       if(G2._almost===id){delete G2._almost;out.push(...almostSteps(G2,f));}
+      if(!out.some(x=>x.choice||x.inject))out.push(...dateMoment(G2,id));
       return out;}}];
   if(romOf(G,id)&&LOVER_DATES[id]){f.lovIdx=f.lovIdx||0;const lw=(G.lovWk||{})[id],since=absWeek(G)-(lw!=null?lw:absWeek(G)-1);
     if(f.lovIdx<LOVER_DATES[id].length&&since>=LOVER_WK[f.lovIdx]){const sc=lvSteps(LOVER_DATES[id][f.lovIdx++],D,G,id,false);D.score+=2;return [...sc,steps[steps.length-1]];}}
