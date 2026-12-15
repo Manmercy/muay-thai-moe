@@ -43,6 +43,7 @@ function rkFix(G){const S=rkS(G);for(const k of S.list.slice()){if(G.F[k.id])con
 
 /* ---------- the week ---------- */
 function rkWeekly(G){if(!rkOn(G))return;const S=rkS(G),now=gameWeek(G);if(S.wk===now)return;S.wk=now;rkFix(G);
+  if(!S.intro){S.intro=1;(G.pops=G.pops||[]).push({id:"rk_intro",k:"rk_intro"});if(!rkList(G).length)rkNew(G,2.5,"walk");}
   const rng=mulberry32((G.seed||1)+now*131);
   for(const k of rkList(G).slice()){const f=rkF(G,k);if(!f){S.list=S.list.filter(x=>x!==k);continue;}const m=k.mentor&&G.F[k.mentor];
     if(k.mentor&&(!m||m.camp!=="player"||rkLoad(G,k.mentor)>rkLic(m)))k.mentor=null;
@@ -65,9 +66,10 @@ function rkWeekly(G){if(!rkOn(G))return;const S=rkS(G),now=gameWeek(G);if(S.wk==
 function rkFight(G,k,f){const now=gameWeek(G);k.last=now;const o=ovr(f.a)+Math.min(1.2,f.rec.w*.05)-.3;
   let pool=Object.values(G.F).filter(x=>x.camp==="npc"&&!x.injury&&Math.abs(ovr(x.a)-o)<1.6);let opp=pool.length?pool[rkRnd(pool.length)]:null,tmp=null;
   if(!opp){const rng=mulberry32((G.seed||1)+now*17+k.id.length);tmp="rkopp_"+k.id;opp=baseFighter(tmp,{...mkNPC(tmp,RK_OPP_CAMP[rkRnd(RK_OPP_CAMP.length)],f.div,Math.round(o),rng,now),camp:"npc"});G.F[tmp]=opp;}
-  let won=false;try{const F=quickFight(f,opp,(G.seed||1)+now*97+k.id.length,3);won=!!(F.result&&F.result.win==="A");}catch(e){won=Math.random()<.5;}
+  let won=false,FR=null;try{const F=quickFight(f,opp,(G.seed||1)+now*97+k.id.length,3);FR=F.result;won=!!(FR&&FR.win==="A");}catch(e){won=Math.random()<.5;}
+  if(typeof dsRec==="function"){const how=FR&&FR.type||"points",rd=FR&&FR.round||3;dsRec(G,f,opp,won?"W":"L",how,rd);if(!tmp)dsRec(G,opp,f,won?"L":"W",how,rd);}
   if(tmp)delete G.F[tmp];
-  f.form=[...(f.form||[]),won?"W":"L"].slice(-10);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
+  f.form=[...(f.form||[]),won?"W":"L"].slice(-5);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
   if(won){f.rec.w++;k.loy=Math.min(100,k.loy+3);const pay=2500+Math.round(ovr(f.a)*300);G.cash+=pay;G.rep=(G.rep||0)+.2;G.log.push(`Rookie ${f.name} wins · ${opp.name} · camp +${fmt(pay)}`);}
   else{f.rec.l++;k.loy=Math.max(0,k.loy-2);if(f.form.slice(-3).join("")==="LLL")k.loy=Math.max(0,k.loy-4);G.cash+=800;if(Math.random()<.08)f.injury=2;G.log.push(`Rookie ${f.name} lost ${opp.name}`);}}
 const RK_OPP_CAMP=["S. Phetdee","Luk Mae Ping","Doi Kham Gym","Ch. Chaiwat","P. Phongthai","W. Wat Nuea","Kiatsiam","Saengthong Gym","T. Prasert","Kru Nong Gym"];
@@ -89,6 +91,7 @@ function rkWalkIn(G){const S=rkS(G),now=gameWeek(G);if(rkList(G).length>=rkCap(G
 
 /* ---------- the cards ---------- */
 if(typeof POP_DYN!=="undefined"){
+ POP_DYN.rk_intro=()=>({ic:"🌱",t:"New! Rookies",d:"The camp's getting known — a kid has come asking to be a rookie · rookies train and fight on their own · have a main fighter pass the coaching licence exam and pick her as mentor, and the rookie improves faster",res:"See Camp ▸ People ▸ Rookies"}),
  POP_DYN.rk_offer=(G,q)=>{const k=rkList(G).find(x=>x.id===q.rid);if(!k)return null;const m=k.mentor&&G.F[k.mentor];
   return {ic:"✉",t:`Camp ${q.camp} wants to buy ${rkName(k)}`,d:`Camp ${q.camp} offers a fee of ${fmt(q.fee)} for her · ${rkName(k)} is torn ${m?` · her mentor is ${m.name}`:" · no mentor yet"}`,
    ch:[[`Let her go (+${fmt(q.fee)})`,G=>{G.cash+=q.fee;rkLeave(G,k,"sold");return `${rkName(k)} moved to Camp ${q.camp} · camp +${fmt(q.fee)}`;}],
@@ -98,10 +101,10 @@ if(typeof POP_DYN!=="undefined"){
  POP_DYN.rk_quit=(G,q)=>({ic:"⚠",t:`${q.n} quits`,d:`${q.n} packed her bag and left before dawn, leaving a note: "I didn't get any better here."${q.coach?` · ${q.coach} is quiet all day`:""}`,res:"Look after the rookies you have · with a mentor and a few wins, they'll want to stay."});
  POP_DYN.rk_walk=(G,q)=>{if(rkList(G).length>=rkCap(G))return null;const nm=typeof rgNm==="function"?rgNm({f:q.f,k:q.kk,p:q.p},"chiangrai"):"";
   return {ic:"🌱",t:"A kid asks to be a rookie",d:`${nm} is seventeen and has waited outside the gate since morning, asking to train at Sirichai · wage ${fmt(RK_WAGE)}/wk`,
-   ch:[["Accept",G=>{const k=rkNew(G,q.sk,"walk",{f:q.f,k:q.kk,p:q.p,home:"chiangrai"});return `${rkName(k)} has joined · pick her mentor in Camp ▸ Branch`;}],["No.",()=>"The kid gives a wai and walks away."]]};};
+   ch:[["Accept",G=>{const k=rkNew(G,q.sk,"walk",{f:q.f,k:q.kk,p:q.p,home:"chiangrai"});return `${rkName(k)} has joined · pick her mentor in Camp ▸ People ▸ Rookies`;}],["No.",()=>"The kid gives a wai and walks away."]]};};
  POP_DYN.rk_up=(G,q)=>{const B=brOf(G,q.r),F=B&&B.fighters[q.fid];if(!F)return null;const nm=brName(F,q.r);
   return {ic:"🏆",t:`${nm} asks to train at the main camp`,d:`A new provincial champion from the branch in ${RG[q.r].name} wants to train with the older girls at Sirichai ${rkList(G).length>=rkCap(G)?" · but the main camp's dorm is full":""}`,
-   ch:[[rkList(G).length>=rkCap(G)?"Dorm full, keep her at the branch":"Bring her to the main camp",G=>{if(rkList(G).length>=rkCap(G))return `${nm} stays at the branch`;B.fighters.splice(q.fid,1);const k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;const nf=G.F[k.id];nf.rec.w=F.w||0;nf.rec.l=F.l||0;return `${nm} has moved to the main camp · pick her mentor in Camp ▸ Branch`;}],
+   ch:[[rkList(G).length>=rkCap(G)?"Dorm full, keep her at the branch":"Bring her to the main camp",G=>{if(rkList(G).length>=rkCap(G))return `${nm} stays at the branch`;B.fighters.splice(q.fid,1);const x=typeof brReal==="function"?brReal(G,B,F):null;let k;if(x){x.camp="rookie";x.gymName="Sirichai · Rookie";k={id:x.id,f:F.f,k:F.k,p:F.p,home:F.home,mentor:null,loy:70,wage:RK_WAGE,joined:gameWeek(G),from:q.r,last:gameWeek(G)};rkS(G).list.push(k);}else{k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;}return `${nm} has moved to the main camp · pick her mentor in Camp ▸ People ▸ Rookies`;}],
     ["Keep her at the branch",()=>`${nm} stays at the branch, the pride of the branch.`]]};};}
 
 /* ---------- the coaching exam ---------- */
@@ -122,12 +125,12 @@ function rkHTML(){if(!rkOn(G))return "";const L=rkList(G),cap=rkCap(G),R=roster(
      <div class="meta">Mentor: ${m?`<b>${esc(m.name)}</b>`:`<span class="goldt">none yet</span>`}</div></div>
      </div><div class="brbtns"><button class="btn sm ${m?"":"gold"}" data-act="rkpick" data-v="${k.id}">${m?"Change mentor":"Pick mentor"}</button></div></div>
      ${pick===k.id?`<div class="brcand">${coaches.length?coaches.map(f=>{const ld=rkLoad(G,f.id),full=ld>=rkLic(f)&&k.mentor!==f.id;return `<button class="btn sm ${k.mentor===f.id?"done":""}" data-act="rkset" data-v="${k.id}" data-k="${f.id}" ${full?"disabled":""}>${esc(f.name)} ${ld}/${rkLic(f)}</button>`;}).join(" "):`<p class="meta">Nobody holds a coaching licence yet · sit the exam below</p>`}${m?` <button class="btn sm ghost" data-act="rkset" data-v="${k.id}" data-k="">No mentor</button>`:""} <button class="btn sm ghost" data-act="rkrel" data-v="${k.id}">Release</button></div>`:""}`;};
-  const lic=f=>{const Lv=rkLic(f),why=rkExamOk(G,f),nx=RK_LIC[Lv];return `<div class="kv-row"><span>${esc(f.name)} · ${Lv?`Licence level ${Lv} · coaching ${rkLoad(G,f.id)}/${Lv} · fatigue +${RK_FAT[Lv]}/head/week`:"No licence yet"}</span>${nx?`<button class="btn sm ${why?"":"gold"}" data-act="rkexam" data-v="${f.id}" ${why?"disabled":""}>${why||`Exam level ${Lv+1} ${fmt(nx.fee)}`}</button>`:""}</div>`;};
-  return `<section class="px card rkpage"><h3>🥊 Rookies ${L.length}/${cap}</h3>
-   <p class="meta">Rookies train and fight on their own, every ${RK_GAP} weeks · wage per rookie ${fmt(RK_WAGE)}/week · with a mentor they improve faster and want to stay · without one they win less and grow restless, and may quit · other camps may try to buy them</p>
-   ${L.length?L.map(row).join(""):`<p class="meta center">No rookies yet · provincial champions from the branches will ask to train here, and sometimes a kid walks in asking to join</p>`}
-   <details class="rklic"${UI.rkLicOpen?" open":""}><summary>Coaching licence (5 levels · level = how many rookies she can coach)</summary>${R.map(lic).join("")}</details></section>`;}
-{const h0=typeof brHTML==="function"?brHTML:null;if(h0)brHTML=function(){return rkHTML()+h0();};}
+  const lic=f=>{const Lv=rkLic(f),why=rkExamOk(G,f),nx=RK_LIC[Lv];return `<div class="kv-row"><span>${esc(f.name)} · ${Lv?`Level ${Lv} · coaching ${rkLoad(G,f.id)}/${Lv} · fatigue +${RK_FAT[Lv]}/rookie`:"none yet"}</span>${nx?`<button class="btn sm ${why?"":"gold"}" data-act="rkexam" data-v="${f.id}" ${why?"disabled":""}>${why||`Exam level ${Lv+1} ${fmt(nx.fee)}`}</button>`:""}</div>`;};
+  return `<section class="px card cpane on rkpage"><h3>🥊 Rookies ${L.length}/${cap}</h3>
+   <p class="meta">Train and fight on their own · with a mentor they improve fast and want to stay</p>
+   ${L.length?L.map(row).join(""):`<p class="meta center">No rookies yet · wait for a kid to apply, or a provincial champ from a branch</p>`}
+   <details class="rklic"${UI.rkLicOpen?" open":""}><summary>Coaching licence (level = how many she can coach)</summary>${R.map(lic).join("")}</details></section>`;}
+/* v1.91.475: the rookie card has its own place now — Camp ▸ People ▸ Rookies */
 
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  rkpick:d=>{UI.rkPick=UI.rkPick===d.v?null:d.v;render();},

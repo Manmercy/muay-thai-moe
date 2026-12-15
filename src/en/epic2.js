@@ -94,7 +94,7 @@ function epPreHTML(b){if(!b||(!b.sig&&!b.epx&&!b.region))return "";const out=[];
 const EP_WAYS={
  n1:[{t:"Board from the front and challenge the boss in front of the crowd",fx:{amor:.05,rep:1},then:[epN("The whole boat turns to look. The casino boss laughs and tosses over gloves.")]},
   {t:"Have Uncle Kham pull alongside the stern and force the cabinet before anyone notices",fx:{skip:1,cost:8000},then:[epN("Uncle Kham's boat scrapes the casino boat's side; the steel cabinet opens… but the best guard hears it and blocks the way out.")],wx:[epNpc("Uncle Kham","My boat lost a strip of paint. Eight thousand to fix… worth it.")]},
-  {t:"Have Kati pose as a gambler to see how the casino guard fights",need:"kati",fx:{intel:1,bmor:.05},then:[{n:"kati",l:"casual",f:"happy",t:"He drops his guard when he's tired… and he miscounted the money twice."}]}],
+  {t:"Have Kati look at the ledger on the banker's table",need:"kati",fx:{intel:1,bmor:.05},then:[{n:"kati",l:"casual",f:"sad",t:"Grandpa's debt book looked just like this… every line is somebody's home."},{n:"kati",l:"casual",f:"angry",t:"The casino boss drops his guard when he's tired — I saw it when he threw people off the boat."}]}],
  n2:[{t:"Fight on the dirt ring at the temple, as Kru Paeng says",fx:{allySk:1},then:[epNpc("Teacher Paeng","Take your shoes off. The dirt will tell you where to stand.")]},
   {t:"Ask the whole village to stand around the ring",fx:{amor:.06,bmor:.06},then:[epN("The villagers pack in around the dirt ring with brooms and salt pots. The leather jackets look at each other.")]},
   {t:"Take the deeds to the district office first, then come back",fx:{skip:1,cost:5000},then:[epN("The land office confirms the deed number is fake. One of the men with files hears and drives off; only the guard who won't back down remains.")]}],
@@ -103,7 +103,7 @@ const EP_WAYS={
   {t:"Stop at Kru Tha Sao's shrine with Kati before climbing the hill",need:"kati",fx:{amor:.12},then:[{n:"kati",l:"casual",f:"happy",t:"Kru Tha Sao, please lend me some strength. Today I'm not fighting for myself."}]}],
  n4:[{t:"Smash through the front door",fx:{amor:.05},then:[epN("The steel door crashes down; every guard runs out at once.")]},
   {t:"Cut the warehouse power and go in the back",fx:{skip:1},then:[epN("The whole factory goes dark. The first guard runs to the fuse box; the back way is clear… but inside the warehouse you can only see shadows.")]},
-  {t:"Have Rin watch the CCTV for the guards' shift change",need:"rin",fx:{skip:1,intel:1},then:[{n:"rin",l:"casual",t:"Shift change every forty-five minutes. The second guard's left-handed. The hired fighter always sits in the same corner."}]}],
+  {t:"Have Fah pull the spark-plug leads on the three vans",need:"fah",fx:{skip:1,bmor:.08},then:[{n:"fah",l:"casual",f:"angry",t:"Black-plated vans standing guard… when I was a kid, Dad's debt collectors parked like that outside my school. Give me five minutes."},{n:"nar",t:"The three vans won't start. The first guard runs out to check them; fewer people guard the warehouse door."}]}],
  n5:[{t:"Accept the challenge and show up on time",fx:{amor:.05}},
   {t:"Go half an hour early and check the escape routes",fx:{bmor:.08},then:[epN("When Hia Long arrives, both exits already have camp people standing in them. He stops half a step.")]},
   {t:"Have Baibua talk to Hia Long before it starts",need:"baibua",fx:{bmor:.12},then:[epC("north","angry","Hia Long, your boss has never once come to watch you fight, has he?"),epNpc("Hia Long","…Shut up.","hialong_angry")]}],
@@ -112,7 +112,7 @@ const EP_WAYS={
   {t:"Have Tabtim teach the kids to kick for ten minutes before the fight",need:"tabtim",fx:{amor:.1},then:[epC("isan","happy","Knees up high, then kick! Great! Tabtim trained like this when she was your size!"),epN("Half the kids move over to stand by the Sirichai corner.")]}],
  i2:[{t:"Step in and fight in the kid's place right away",fx:{amor:.06}},
   {t:"Let Dr Praew collect all the evidence first, then fight",fx:{allySk:1,bmor:.05},then:[epNpc("Dr. Praew","Weigh-in, urine test, photos of the cutting schedule… done. Go.")]},
-  {t:"Have Rin photograph the weight-cut schedule on the coach's board",need:"rin",fx:{intel:1},then:[{n:"rin",l:"casual",t:"This schedule's for the hired fighter too — he's cut four kilos… he'll be empty by round three."}]}],
+  {t:"Have Rin talk weight-cut charts with Dr Praew",need:"rin",fx:{intel:1,bmor:.05},then:[{n:"rin",l:"casual",f:"sad",t:"My old camp sent injured fighters into the ring too… I quit that night. Didn't say goodbye to anyone."},{n:"rin",l:"casual",f:"angry",t:"Clause 14.3 in this kid's contract… is the clause Mr Krerk once wanted me to write. The hired fighter cut weight on the same chart. He'll be empty by round three."}]}],
  i3:[{t:"Have Suea Dang cheer in our corner",fx:{amor:.08},then:[epNpc("Seua Dang","I once stood in this corner cheering my son… today I'm cheering your camp.","suea")]},
   {t:"Pretend to sell a fighter to Naka to get him to open the envelope",fx:{skip:1,rep:-1},then:[epN("The scout counts out the cash. When he realises he's been tricked, he's so angry he sends his best hired fighter straight in."),epN("Some people at the fair saw the camp sitting with Naka. The whispers spread across the grounds.")]},
   {t:"Have Ploy talk to the parents in Korat dialect",need:"ploy",fx:{bmor:.08,rep:1},then:[{n:"ploy",l:"casual",t:"Our kids aren't for sale, Mae. Train at home and they can still be champions."},epN("Several parents hand the envelopes back to the scout in front of everyone.")]}],
@@ -141,7 +141,7 @@ const EP_WAYS={
   {t:"Have Oat stream the whole thing live",fx:{bmor:.08,rep:1},then:[epN("Oat's live hits ten thousand viewers in five minutes. The fake crew tries to cover the lens.")]},
   {t:"Have Alicia go stand beside the actress dressed as her",need:"alicia",fx:{bmor:.12},then:[epC("central","happy","Hi. Lovely hair — but I never wear just one earring."),epN("The fake actress goes pale. The whole crew freezes.")]}],
  c2:[{t:"Go after whoever cut the brakes right away",fx:{amor:.05}},
-  {t:"Check the tent camera first to find who did it",fx:{skip:1},then:[epN("The tent camera is clear enough to see a face. The camp heads straight for the one who did it; his friend runs first.")]},
+  {t:"Have Rin match the tent camera against the fans' clips",need:"rin",fx:{skip:1,intel:1},then:[{n:"rin",l:"casual",t:"Frame 212: someone in a green cap crouches by the bike… a fan's clip from this angle shows the face clearly."},epC("central","happy","Lopburi-smart by the numbers."),{n:"rin",l:"casual",t:"…Lopburi-smart by camera, you mean."},epN("The camp walks straight up to the one who did it; his friend runs first.")]},
   {t:"Have Mabelle point out who's been photographing her at every race",fx:{bmor:.08},then:[epNpc("Mabelle","Him… and him. I've seen those faces at every race for three months.","mabelle")]}],
  c3:[{t:"Lure the Sasaeng out onto the beach",fx:{amor:.04}},
   {t:"Quietly move the changing room and see who finds out",fx:{intel:1},then:[epN("Within ten minutes, light sticks gather outside the new room. The schedule really is leaking from inside.")]},
@@ -206,3 +206,26 @@ const EP_CUP={north:"But the northern cup is still with me… win it first, then
 for(const r of Object.keys(EP_ASK)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
   E.invite=G=>{const L=inv(G),R=G.region||{},cid=epCid(r);if(R.joined&&R.joined[cid])return L;
     const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("Win her cup first, and she'll ask to join the camp herself.")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("Her contract letter will reach the camp next week."):epN("You're not close enough yet · go on outings, chat, and take her on trips often, and she'll ask herself.")];};}
+
+/* v1.91.480 (Man, option A): the chapters can run while she is still our cup rival — she says so on the first one,
+   and once the evidence is in she wants the cup settled before the big clash */
+const EP_CUPWAIT={north:"The evidence is complete… but the northern cup isn't decided yet. Beat me in the ring first, then we deal with the big boss together.",
+ isan:"All done! But the Isan cup is still Tabtim's. Win it first, then we wreck Naka's stage together.",
+ south:"…Evidence complete. But the southern cup isn't settled. Fight me first, then we go after the bear together.",
+ central:"The evidence is all here… but the Central cup is still mine. Beat me first, then we go live together."};
+const EP_RIVAL={n1:["north","The cup we'll settle in the ring… but this, I need your help with first."],i1:["isan","We're still fighting over the Isan cup, haha. But the kids matter more than a cup."],
+ s1:["south","…The southern cup, we fight for it later. This first."],c1:["central","On the ring we're still rivals… but off it, I trust your camp."]};
+for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps||[]).find(x=>x.id===id);if(!e)continue;const i0=e.intro;
+  e.intro=(G,T)=>{const L=i0(G,T);const R=G.region||{};if(R.champ&&R.champ[r]&&R.champ[r].state==="won")return L;const k=L.findIndex(x=>x&&x.n===epCid(r));const line=epC(r,"sad",t);if(k<0)return [...L,line];L.splice(k+1,0,line);return L;};}
+
+/* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
+for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`${RG[r].champ}'s family is holding the land for us · branches open after winning the Naka final`);return L;};}
+/* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
+const EP_HINT={kati:"Kati",mali:"Mali",ploy:"Ploy",rin:"Rin",fah:"Fah"};
+{const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
+  const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
+  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting · ${esc(nm)} would like to come</small>`);}}catch(x){}
+  /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
+  try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
+    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} km</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} km · 📜 Story waiting ${nm?` · ${esc(nm)} would like to come`:""}</small>`);}}catch(x){}return h;};}

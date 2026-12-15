@@ -43,6 +43,7 @@ function rkFix(G){const S=rkS(G);for(const k of S.list.slice()){if(G.F[k.id])con
 
 /* ---------- the week ---------- */
 function rkWeekly(G){if(!rkOn(G))return;const S=rkS(G),now=gameWeek(G);if(S.wk===now)return;S.wk=now;rkFix(G);
+  if(!S.intro){S.intro=1;(G.pops=G.pops||[]).push({id:"rk_intro",k:"rk_intro"});if(!rkList(G).length)rkNew(G,2.5,"walk");}
   const rng=mulberry32((G.seed||1)+now*131);
   for(const k of rkList(G).slice()){const f=rkF(G,k);if(!f){S.list=S.list.filter(x=>x!==k);continue;}const m=k.mentor&&G.F[k.mentor];
     if(k.mentor&&(!m||m.camp!=="player"||rkLoad(G,k.mentor)>rkLic(m)))k.mentor=null;
@@ -65,9 +66,10 @@ function rkWeekly(G){if(!rkOn(G))return;const S=rkS(G),now=gameWeek(G);if(S.wk==
 function rkFight(G,k,f){const now=gameWeek(G);k.last=now;const o=ovr(f.a)+Math.min(1.2,f.rec.w*.05)-.3;
   let pool=Object.values(G.F).filter(x=>x.camp==="npc"&&!x.injury&&Math.abs(ovr(x.a)-o)<1.6);let opp=pool.length?pool[rkRnd(pool.length)]:null,tmp=null;
   if(!opp){const rng=mulberry32((G.seed||1)+now*17+k.id.length);tmp="rkopp_"+k.id;opp=baseFighter(tmp,{...mkNPC(tmp,RK_OPP_CAMP[rkRnd(RK_OPP_CAMP.length)],f.div,Math.round(o),rng,now),camp:"npc"});G.F[tmp]=opp;}
-  let won=false;try{const F=quickFight(f,opp,(G.seed||1)+now*97+k.id.length,3);won=!!(F.result&&F.result.win==="A");}catch(e){won=Math.random()<.5;}
+  let won=false,FR=null;try{const F=quickFight(f,opp,(G.seed||1)+now*97+k.id.length,3);FR=F.result;won=!!(FR&&FR.win==="A");}catch(e){won=Math.random()<.5;}
+  if(typeof dsRec==="function"){const how=FR&&FR.type||"คะแนน",rd=FR&&FR.round||3;dsRec(G,f,opp,won?"W":"L",how,rd);if(!tmp)dsRec(G,opp,f,won?"L":"W",how,rd);}
   if(tmp)delete G.F[tmp];
-  f.form=[...(f.form||[]),won?"W":"L"].slice(-10);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
+  f.form=[...(f.form||[]),won?"W":"L"].slice(-5);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
   if(won){f.rec.w++;k.loy=Math.min(100,k.loy+3);const pay=2500+Math.round(ovr(f.a)*300);G.cash+=pay;G.rep=(G.rep||0)+.2;G.log.push(`รุ่นน้อง ${f.name} ชนะ ${opp.name} · ค่าย +${fmt(pay)}`);}
   else{f.rec.l++;k.loy=Math.max(0,k.loy-2);if(f.form.slice(-3).join("")==="LLL")k.loy=Math.max(0,k.loy-4);G.cash+=800;if(Math.random()<.08)f.injury=2;G.log.push(`รุ่นน้อง ${f.name} แพ้ ${opp.name}`);}}
 const RK_OPP_CAMP=["ส.เพชรดี","ลูกแม่ปิง","ศิษย์ดอยคำ","ช.ชัยวัฒน์","พ.พงษ์ไทย","ว.วัดเหนือ","เกียรติสยาม","แสงทองยิม","ต.ประเสริฐ","ศิษย์ครูหน่อง"];
@@ -89,6 +91,7 @@ function rkWalkIn(G){const S=rkS(G),now=gameWeek(G);if(rkList(G).length>=rkCap(G
 
 /* ---------- the cards ---------- */
 if(typeof POP_DYN!=="undefined"){
+ POP_DYN.rk_intro=()=>({ic:"🌱",t:"ใหม่! รุ่นน้อง",d:"ค่ายดังขึ้น มีเด็กมาขอเป็นรุ่นน้องแล้ว · รุ่นน้องซ้อมและชกเอง · ให้นักมวยหลักสอบใบอนุญาตครูฝึก แล้วเลือกเป็นครูพี่เลี้ยง รุ่นน้องจะเก่งเร็วขึ้น",res:"ดูได้ที่ ค่าย ▸ บุคลากร ▸ รุ่นน้อง"}),
  POP_DYN.rk_offer=(G,q)=>{const k=rkList(G).find(x=>x.id===q.rid);if(!k)return null;const m=k.mentor&&G.F[k.mentor];
   return {ic:"✉",t:`ค่าย${q.camp}ขอซื้อตัว${rkName(k)}`,d:`ค่าย${q.camp}เสนอค่าตัว ${fmt(q.fee)} ให้ค่ายเรา · ${rkName(k)}ยังลังเล${m?` · ครูพี่เลี้ยงคือ${m.name}`:" · ยังไม่มีครูพี่เลี้ยง"}`,
    ch:[[`ปล่อยไป (+${fmt(q.fee)})`,G=>{G.cash+=q.fee;rkLeave(G,k,"sold");return `${rkName(k)}ย้ายไปค่าย${q.camp} · ค่าย +${fmt(q.fee)}`;}],
@@ -98,10 +101,10 @@ if(typeof POP_DYN!=="undefined"){
  POP_DYN.rk_quit=(G,q)=>({ic:"⚠",t:`${q.n}ลาออก`,d:`${q.n}เก็บกระเป๋าออกจากค่ายตอนเช้ามืด ทิ้งโน้ตไว้ว่า "หนูไม่ได้เก่งขึ้นเลยที่นี่"${q.coach?` · ${q.coach}เงียบไปทั้งวัน`:""}`,res:"ดูแลรุ่นน้องคนที่เหลือให้ดี · มีครูพี่เลี้ยงและชนะบ้าง เธอจะอยากอยู่"});
  POP_DYN.rk_walk=(G,q)=>{if(rkList(G).length>=rkCap(G))return null;const nm=typeof rgNm==="function"?rgNm({f:q.f,k:q.kk,p:q.p},"chiangrai"):"";
   return {ic:"🌱",t:"เด็กมาขอเป็นรุ่นน้อง",d:`${nm} อายุสิบเจ็ด ยืนรอหน้าค่ายตั้งแต่เช้า ขอซ้อมกับค่ายศิริชัย · ค่าจ้าง ${fmt(RK_WAGE)}/สัปดาห์`,
-   ch:[["รับไว้",G=>{const k=rkNew(G,q.sk,"walk",{f:q.f,k:q.kk,p:q.p,home:"chiangrai"});return `${rkName(k)}เข้าค่ายแล้ว · เลือกครูพี่เลี้ยงได้ที่ ค่าย ▸ สาขา`;}],["ไม่รับ",()=>"เด็กไหว้แล้วเดินกลับไป"]]};};
+   ch:[["รับไว้",G=>{const k=rkNew(G,q.sk,"walk",{f:q.f,k:q.kk,p:q.p,home:"chiangrai"});return `${rkName(k)}เข้าค่ายแล้ว · เลือกครูพี่เลี้ยงได้ที่ ค่าย ▸ บุคลากร ▸ รุ่นน้อง`;}],["ไม่รับ",()=>"เด็กไหว้แล้วเดินกลับไป"]]};};
  POP_DYN.rk_up=(G,q)=>{const B=brOf(G,q.r),F=B&&B.fighters[q.fid];if(!F)return null;const nm=brName(F,q.r);
   return {ic:"🏆",t:`${nm}ขอมาซ้อมที่ค่ายหลัก`,d:`แชมป์จังหวัดคนใหม่จากสาขา${RG[q.r].name} อยากมาซ้อมกับพี่ ๆ ที่ค่ายศิริชัย${rkList(G).length>=rkCap(G)?" · แต่หอพักค่ายหลักเต็ม":""}`,
-   ch:[[rkList(G).length>=rkCap(G)?"หอพักเต็ม ให้อยู่สาขาก่อน":"รับมาค่ายหลัก",G=>{if(rkList(G).length>=rkCap(G))return `${nm}อยู่สาขาต่อ`;B.fighters.splice(q.fid,1);const k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;const nf=G.F[k.id];nf.rec.w=F.w||0;nf.rec.l=F.l||0;return `${nm}ย้ายมาค่ายหลักแล้ว · เลือกครูพี่เลี้ยงได้ที่ ค่าย ▸ สาขา`;}],
+   ch:[[rkList(G).length>=rkCap(G)?"หอพักเต็ม ให้อยู่สาขาก่อน":"รับมาค่ายหลัก",G=>{if(rkList(G).length>=rkCap(G))return `${nm}อยู่สาขาต่อ`;B.fighters.splice(q.fid,1);const x=typeof brReal==="function"?brReal(G,B,F):null;let k;if(x){x.camp="rookie";x.gymName="ค่ายศิริชัย · รุ่นน้อง";k={id:x.id,f:F.f,k:F.k,p:F.p,home:F.home,mentor:null,loy:70,wage:RK_WAGE,joined:gameWeek(G),from:q.r,last:gameWeek(G)};rkS(G).list.push(k);}else{k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;}return `${nm}ย้ายมาค่ายหลักแล้ว · เลือกครูพี่เลี้ยงได้ที่ ค่าย ▸ บุคลากร ▸ รุ่นน้อง`;}],
     ["ให้อยู่สาขาต่อ",()=>`${nm}อยู่สาขาต่อ เป็นหน้าเป็นตาให้สาขา`]]};};}
 
 /* ---------- the coaching exam ---------- */
@@ -122,12 +125,12 @@ function rkHTML(){if(!rkOn(G))return "";const L=rkList(G),cap=rkCap(G),R=roster(
      <div class="meta">ครูพี่เลี้ยง: ${m?`<b>${esc(m.name)}</b>`:`<span class="goldt">ยังไม่มี</span>`}</div></div>
      </div><div class="brbtns"><button class="btn sm ${m?"":"gold"}" data-act="rkpick" data-v="${k.id}">${m?"เปลี่ยนครู":"เลือกครู"}</button></div></div>
      ${pick===k.id?`<div class="brcand">${coaches.length?coaches.map(f=>{const ld=rkLoad(G,f.id),full=ld>=rkLic(f)&&k.mentor!==f.id;return `<button class="btn sm ${k.mentor===f.id?"done":""}" data-act="rkset" data-v="${k.id}" data-k="${f.id}" ${full?"disabled":""}>${esc(f.name)} ${ld}/${rkLic(f)}</button>`;}).join(" "):`<p class="meta">ยังไม่มีใครมีใบอนุญาตครูฝึก · สอบได้ด้านล่าง</p>`}${m?` <button class="btn sm ghost" data-act="rkset" data-v="${k.id}" data-k="">ไม่มีครู</button>`:""} <button class="btn sm ghost" data-act="rkrel" data-v="${k.id}">ให้ออก</button></div>`:""}`;};
-  const lic=f=>{const Lv=rkLic(f),why=rkExamOk(G,f),nx=RK_LIC[Lv];return `<div class="kv-row"><span>${esc(f.name)} · ${Lv?`ใบอนุญาตระดับ ${Lv} · ดูแล ${rkLoad(G,f.id)}/${Lv} · ล้า +${RK_FAT[Lv]}/คน/สัปดาห์`:"ยังไม่มีใบอนุญาต"}</span>${nx?`<button class="btn sm ${why?"":"gold"}" data-act="rkexam" data-v="${f.id}" ${why?"disabled":""}>${why||`สอบระดับ ${Lv+1} ${fmt(nx.fee)}`}</button>`:""}</div>`;};
-  return `<section class="px card rkpage"><h3>🥊 รุ่นน้อง ${L.length}/${cap}</h3>
-   <p class="meta">รุ่นน้องซ้อมและไปชกเอง ทุก ${RK_GAP} สัปดาห์ · ค่าจ้างคนละ ${fmt(RK_WAGE)}/สัปดาห์ · มีครูพี่เลี้ยงแล้วเก่งเร็วขึ้นและอยากอยู่ค่ายนาน · ไม่มีครู ชนะน้อย ภักดีลดลงจนอาจลาออก · ค่ายอื่นอาจมาขอซื้อตัว</p>
-   ${L.length?L.map(row).join(""):`<p class="meta center">ยังไม่มีรุ่นน้อง · แชมป์จังหวัดจากสาขาจะขอมาซ้อมที่นี่ และบางครั้งมีเด็กมาขอเป็นรุ่นน้องเอง</p>`}
-   <details class="rklic"${UI.rkLicOpen?" open":""}><summary>ใบอนุญาตครูฝึก (สอบได้ 5 ระดับ · ระดับ = จำนวนรุ่นน้องที่ดูแลได้)</summary>${R.map(lic).join("")}</details></section>`;}
-{const h0=typeof brHTML==="function"?brHTML:null;if(h0)brHTML=function(){return rkHTML()+h0();};}
+  const lic=f=>{const Lv=rkLic(f),why=rkExamOk(G,f),nx=RK_LIC[Lv];return `<div class="kv-row"><span>${esc(f.name)} · ${Lv?`ระดับ ${Lv} · ดูแล ${rkLoad(G,f.id)}/${Lv} · ล้า +${RK_FAT[Lv]}/คน`:"ยังไม่มี"}</span>${nx?`<button class="btn sm ${why?"":"gold"}" data-act="rkexam" data-v="${f.id}" ${why?"disabled":""}>${why||`สอบระดับ ${Lv+1} ${fmt(nx.fee)}`}</button>`:""}</div>`;};
+  return `<section class="px card cpane on rkpage"><h3>🥊 รุ่นน้อง ${L.length}/${cap}</h3>
+   <p class="meta">ซ้อมและชกเอง · มีครูพี่เลี้ยงแล้วเก่งเร็ว และอยากอยู่ต่อ</p>
+   ${L.length?L.map(row).join(""):`<p class="meta center">ยังไม่มีรุ่นน้อง · รอเด็กมาสมัคร หรือแชมป์จังหวัดจากสาขา</p>`}
+   <details class="rklic"${UI.rkLicOpen?" open":""}><summary>ใบอนุญาตครูฝึก (ระดับ = ดูแลได้กี่คน)</summary>${R.map(lic).join("")}</details></section>`;}
+/* v1.91.475: the rookie card has its own place now — Camp ▸ People ▸ Rookies */
 
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  rkpick:d=>{UI.rkPick=UI.rkPick===d.v?null:d.v;render();},

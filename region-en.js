@@ -3574,8 +3574,8 @@ Object.assign(REGION,{
     {const f=G.F&&G.F[cid],C=RG_CAP[cid]||{};if(f)for(const o in C){const n=C[o][0];if(f.skills&&f.skills[o]){f.skills[n]=(f.skills[n]||0)+f.skills[o];delete f.skills[o];}if(Array.isArray(f.equip))f.equip=f.equip.map(x=>x===o?n:x);}}
     /* v1.91.38: in the camp she fights like a main-cast fighter on her lineage's lines — her own home line, the line's style, the same per-line balance as her partner */
     if(typeof HOME_STYLE!=="undefined"&&!HOME_STYLE[cid]){const L=RG_HOME_LINE[cid],sch=(SKILLS[pr]||[]).find(s=>s.school&&s.school!=="build");HOME_LINE[cid]=L;HOME_STYLE[cid]=((LINE_STYLE[sch&&sch.school]||[])[L])||HOME_STYLE[pr];if(LINE_K[pr]&&!LINE_K[cid])LINE_K[cid]=LINE_K[pr];}}},
-  joinWeekly(G){const R=G.region,F=R.final,now=gameWeek(G);/* v1.91.469 (Man): a champion asks to join once her own regional story (epic + big clash) is done — no longer after the Naka final */const finOk=!!(F&&F.won&&now>=(F.wonAbs||0)+3),epOk=r=>{const S=R.ep&&R.ep[r];return !!(S&&S.fin&&S.inv&&R.champ&&R.champ[r]&&R.champ[r].state==="won");} /* her cup must be won first — she can't sign before we beat her */;if(!finOk&&!RG_ORDER.some(epOk))return;R.joined=R.joined||{};R.offers=R.offers||[];R.joinQ=R.joinQ||[];R.offers=R.offers.filter(c=>!R.joined[c]);R.joinQ=R.joinQ.filter(c=>!R.joined[c]&&!(R.joinPend&&R.joinPend.cid===c));
-    const m=R.meet||{};for(const r of RG_ORDER){const cid=RG_CID0[r];if(!finOk&&!epOk(r))continue;if(rgEd(G)>=2&&!(R.nc&&R.nc[r])&&!(R.champ[r]&&R.champ[r].state==="won"))continue;if(!R.joined[cid]&&!(R.joinPend&&R.joinPend.cid===cid)&&!R.offers.includes(cid)&&!R.joinQ.includes(cid)&&!(R.joinGone||{})[cid]&&(m[cid]||0)>=RG_JOIN_MIN&&(cid!=="alicia"||alSt(G)>=3))R.joinQ.push(cid);}
+  joinWeekly(G){const R=G.region,F=R.final,now=gameWeek(G);/* v1.91.469 (Man): a champion asks to join once her own regional story (epic + big clash) is done — no longer after the Naka final */const finOk=!!(F&&F.won&&now>=(F.wonAbs||0)+3),epOk=r=>{const S=R.ep&&R.ep[r];return !!(S&&S.fin&&S.inv&&R.champ&&R.champ[r]&&R.champ[r].state==="won");} /* her cup must be won first — she can't sign before we beat her */;if(!RG_ORDER.some(epOk))return; /* v1.91.481 (Man): the Naka final no longer sends contracts on its own — a champion asks once her own story is done */R.joined=R.joined||{};R.offers=R.offers||[];R.joinQ=R.joinQ||[];R.offers=R.offers.filter(c=>!R.joined[c]);R.joinQ=R.joinQ.filter(c=>!R.joined[c]&&!(R.joinPend&&R.joinPend.cid===c));
+    const m=R.meet||{};for(const r of RG_ORDER){const cid=RG_CID0[r];if(!epOk(r))continue;if(rgEd(G)>=2&&!(R.nc&&R.nc[r])&&!(R.champ[r]&&R.champ[r].state==="won"))continue;if(!R.joined[cid]&&!(R.joinPend&&R.joinPend.cid===cid)&&!R.offers.includes(cid)&&!R.joinQ.includes(cid)&&!(R.joinGone||{})[cid]&&(m[cid]||0)>=RG_JOIN_MIN&&(cid!=="alicia"||alSt(G)>=3))R.joinQ.push(cid);}
     R.joinQ.sort((a,b)=>(m[b]||0)-(m[a]||0));
     if(R.joinQ.length&&now>=(R.joinNext||0)){const cid=R.joinQ.shift(),r=RG_ORDER.find(x=>RG_CID0[x]===cid);R.offers.push(cid);R.joinNext=now+RG_JOIN_GAP;
       rgSay(G,r,`Application from ${RG[r].champ}`,RG_JOIN[cid].letter+`
@@ -5611,7 +5611,8 @@ const brAll=G=>G.branch||(G.branch={});
 const brOf=(G,r)=>G.branch&&G.branch[r]||null;
 const brList=G=>RG_ORDER.filter(r=>brOf(G,r));
 /* v1.92 (Man): a branch opens once that region's story is over and the champion (or her family) has asked — see epic.js */
-const brCanOpen=(G,r)=>!!(G.region&&G.region.ep&&G.region.ep[r]&&G.region.ep[r].inv)&&!brOf(G,r);
+const brFinal=G=>!!(G.region&&G.region.final&&G.region.final.won); /* v1.91.481 (Man): branches open after the Naka final is won */
+const brCanOpen=(G,r)=>!!(G.region&&G.region.ep&&G.region.ep[r]&&G.region.ep[r].inv)&&brFinal(G)&&!brOf(G,r);
 const brLandC=(r,i)=>{const L=BR_LOC[r][i];return typeof EPIC!=="undefined"&&EPIC[r]&&EPIC[r].land===i?Math.round(L.c*.6/1000)*1000:L.c;};
 const brShow=G=>!!(G&&G.region&&((G.region.cups||[]).length||brList(G).length||Object.keys(G.region.ep||{}).length));
 const brLoc=B=>BR_LOC[B.r][B.loc];
@@ -5637,6 +5638,21 @@ function brCand(G,B,role){B.cand=B.cand||{};const c=B.cand[role],now=gameWeek(G)
   const A=brAllies(G,B,role);return A.concat(B.cand[role].l.filter(x=>!A.some(a=>a.nm===x.nm)));}
 function brFighter(G,B,sk){const P=RG[B.r].prov;return {f:brRnd(400),k:brRnd(3),p:brRnd(3),home:P[brRnd(P.length)],sk:Math.round(Math.min(9,sk)*10)/10,w:0,l:0,inj:0,joined:gameWeek(G)};}
 
+
+/* v1.91.478 (Man: "นักมวย NPC ควรใช้มาตรฐานเดียวกัน"): every branch fighter is a real fighter in G.F (camp "branch") —
+   the same stats, styles, NPC skills, level rule, growth, sprite and fight file as rookies and rivals. B.fighters keeps the
+   light record (name parts, injury weeks, titles) plus .id; .sk is now read from the real stats (overall ÷ 2). */
+const BR_SKP=[{id:"rk_jab",name:"Rapid Jab",k:"atk",w:"punch"},{id:"rk_mid",name:"Body Kick",k:"atk",w:"kick"},{id:"rk_knee",name:"Curved knee",k:"atk",w:"knee"},{id:"rk_elb",name:"Spinning elbow",k:"atk",w:"elbow"},{id:"rk_guard",name:"Tight Guard",k:"def"},{id:"rk_wind",name:"Iron Lungs",k:"rec"}];
+const BR_FST=["pressure","power","inside","counter","footwork"];
+function brReal(G,B,f){if(f.id&&G.F[f.id])return G.F[f.id];const sd=(G.seed||1)+stableHash(B.r+":"+(f.f||0)+":"+(f.joined||0)+":"+(f.home||""));const rng=mulberry32(sd);
+  const id=f.id||("br_"+B.r+"_"+sd.toString(36)),lvl=Math.max(4,Math.min(18,(f.sk||2)*2));
+  const x=baseFighter(id,{...mkNPC(id,brName(f,B.r),rng()<.5?"A":"B",lvl,rng,(f.f||0)),camp:"branch"});x.camp="branch";x.fixLv=1;
+  x.potBase=Math.round((lvl+6+rng()*7)*2)/2;x.potential=x.potBase;x.gymName=`Sirichai camp, branch: ${RG[B.r].name}`;x.met=true;x.fatigue=0;x.morale=70;
+  x.sprite=ROAD_DEST[f.home]?"rgp_"+f.home:"rgp_"+RG[B.r].prov[0];x.tintHue=Math.floor(rng()*360);x.fstyle=BR_FST[Math.floor(rng()*BR_FST.length)];
+  x.nlsk=[{...BR_SKP[Math.floor(rng()*BR_SKP.length)],r:2}];x.rec.w=f.w||0;x.rec.l=f.l||0;x.lvl=powLv(x);G.F[id]=x;f.id=id;return x;}
+const brGone=(G,f)=>{const x=f&&f.id&&G.F[f.id];if(x){x.camp="npc";x.gymName=null;}};
+const brSk=x=>Math.round(ovr(x.a)/2*10)/10;
+
 /* ---------- opening ---------- */
 function brBuy(G,r,i){const L=BR_LOC[r]&&BR_LOC[r][i];if(!L||!brCanOpen(G,r))return false;const lc=brLandC(r,i);if(G.cash<lc)return false;G.cash-=lc;
   brAll(G)[r]={r,loc:i,open:gameWeek(G),fac:{class:1,ring:0,yard:0,dorm:0},staff:{},ord:[],rep:Math.round(brMainRep(G)*.15),mood:60,stu:0,fighters:[],log:[],mon:{inc:0,out:0,w:0,l:0},hist:[],spent:lc,lastEv:gameWeek(G),lastVisit:-99};
@@ -5651,7 +5667,7 @@ function brOrdSet(G,r,slot,k){const B=brOf(G,r);if(!B||slot>=brSlots(B))return f
   if(k)brLog(B,`New order: ${BR_ORD[k].n}`);return true;}
 
 /* ---------- the week ---------- */
-function brWeekly(G){if(!G.branch)return;let net=0;for(const r of brList(G))net+=brTick(G,G.branch[r]);G.wkBr=net;
+function brWeekly(G){if(G.region&&brFinal(G)&&!G.brOpenPop&&RG_ORDER.some(r=>brCanOpen(G,r))){G.brOpenPop=1;(G.pops=G.pops||[]).push({id:"br_open",k:"br_open"});}if(!G.branch)return;let net=0;for(const r of brList(G))net+=brTick(G,G.branch[r]);G.wkBr=net;
   try{brKidOffer(G);if(G.week===45)for(const r of brList(G))brTitle(G,G.branch[r]);}catch(e){console.error(e);}
   const now=gameWeek(G);if(brList(G).length&&now%4===0&&G.brMonAbs!==now){G.brMonAbs=now;brMonthly(G);}}
 function brTick(G,B){const L=brLoc(B),now=gameWeek(G),mgr=brStaff(B,"mgr"),coach=brStaff(B,"coach"),tch=brStaff(B,"teacher");
@@ -5670,15 +5686,26 @@ function brTick(G,B){const L=brLoc(B),now=gameWeek(G),mgr=brStaff(B,"mgr"),coach
   let inc=B.stu*fee;
   /* fighters */
   const F=B.fighters=B.fighters||[];let fw=0,fl=0,purse=0;
-  for(const f of F){if(f.inj>0){f.inj--;continue;}
-    const g=coach?.03*(1+coach.sk*.25+(B.fac.yard||0)*.2)*(1+eDr*.8)*(coach.tr==="hot"?1.2:1)*(.7+B.mood/200):.005;f.sk=Math.min(9.5,Math.round((f.sk+g)*100)/100);
-    if(Math.random()<.2+eFi*.25){const opp=2.5+Math.random()*5,p=1/(1+Math.exp(-(f.sk+(B.fac.ring||0)*.4+(brTrait(B,"coach","old")?.3:0)-opp)/1.2));
-      if(Math.random()<p){f.w++;fw++;purse+=4000+Math.round(f.sk*700);B.rep=Math.min(60,B.rep+.4);if(Math.random()<.25)brLog(B,brLine("win",G,B,f),"good");}
-      else{f.l++;fl++;purse+=1500;B.rep=Math.max(0,B.rep-.1);}
+  const rngW=mulberry32((G.seed||1)+gameWeek(G)*53+B.r.length);
+  for(const f of F){const x=brReal(G,B,f);if(f.inj>0){f.inj--;f.sk=brSk(x);continue;}
+    /* growth: the NPC rule — a good coach, a training yard, the drill order and a happy camp raise the rate and the ceiling */
+    const rate=coach?Math.min(.16,.035*(1+coach.sk*.25+(B.fac.yard||0)*.2)*(1+eDr*.8)*(coach.tr==="hot"?1.2:1)*(.7+B.mood/200)):.01;
+    x.potential=Math.min(19.5,(x.potBase||12)+(coach?coach.sk*.3:0)+(B.fac.yard||0)*.4);npcGrow(x,rngW,rate);x.lvl=powLv(x);
+    {const o=ovr(x.a),n=o>=12?3:o>=10?2:1;x.nlsk=x.nlsk||[];while(x.nlsk.length<n){const pool=BR_SKP.filter(k=>!x.nlsk.some(y=>y.id===k.id));const k=pool[brRnd(pool.length)];if(!k)break;x.nlsk.push({...k,r:2});}}
+    f.sk=brSk(x);
+    if(Math.random()<.2+eFi*.25){const o=ovr(x.a);const pool=Object.values(G.F).filter(y=>y.camp==="npc"&&!y.injury&&Math.abs(ovr(y.a)-o)<1.6);
+      let opp=pool.length?pool[brRnd(pool.length)]:null,tmp=null;if(!opp){tmp="brop_"+x.id;opp=baseFighter(tmp,{...mkNPC(tmp,brName(brFighter(G,B,f.sk),B.r),x.div,Math.round(o),rngW,gameWeek(G)),camp:"npc"});G.F[tmp]=opp;}
+      /* the branch ring and an old-school coach give an edge on the night */
+      const edge=(B.fac.ring||0)*.4+(brTrait(B,"coach","old")?.3:0),me={...x,a:Object.fromEntries(Object.entries(x.a).map(([k,v])=>[k,Math.min(20,v+edge)]))};
+      let won=false,FR=null;try{const Fx=quickFight(me,opp,(G.seed||1)+gameWeek(G)*97+x.id.length,3);FR=Fx.result;won=!!(FR&&FR.win==="A");}catch(e){won=Math.random()<.5;}
+      if(typeof dsRec==="function"){const how=FR&&FR.type||"points",rd=FR&&FR.round||3;dsRec(G,x,opp,won?"W":"L",how,rd);if(!tmp)dsRec(G,opp,x,won?"L":"W",how,rd);}
+      if(tmp)delete G.F[tmp];x.form=[...(x.form||[]),won?"W":"L"].slice(-5);
+      if(won){f.w++;x.rec.w++;fw++;purse+=4000+Math.round(f.sk*700);B.rep=Math.min(60,B.rep+.4);if(Math.random()<.25)brLog(B,brLine("win",G,B,f),"good");}
+      else{f.l++;x.rec.l++;fl++;purse+=1500;B.rep=Math.max(0,B.rep-.1);}
       if(Math.random()<(.06+eFi*.06)*(coach&&coach.tr==="hot"?1.4:coach&&coach.tr==="kind"?.6:1)){f.inj=2+brRnd(4);brLog(B,`${brName(f,B.r)} is injured and must rest ${f.inj} weeks`,"bad");}}}
   inc+=purse;
-  if(coach&&F.length<brDorm(B)&&Math.random()<.12+(coach.tr==="scout"?.12:0)+eKid*.1){const f=brFighter(G,B,1.5+Math.random()*2+coach.sk*.3+(coach.tr==="scout"?1:0));F.push(f);brLog(B,`${brName(f,B.r)} joined the branch as a fighter`,"good");}
-  while(F.length>brDorm(B)){const f=F.pop();brLog(B,`Not enough dorm rooms. ${brName(f,B.r)} moved to another camp`,"bad");}
+  if(coach&&F.length<brDorm(B)&&Math.random()<.12+(coach.tr==="scout"?.12:0)+eKid*.1){const f=brFighter(G,B,1.5+Math.random()*2+coach.sk*.3+(coach.tr==="scout"?1:0));F.push(f);brReal(G,B,f);brLog(B,`${brName(f,B.r)} joined the branch as a fighter`,"good");}
+  while(F.length>brDorm(B)){const f=F.pop();brGone(G,f);brLog(B,`Not enough dorm rooms. ${brName(f,B.r)} moved to another camp`,"bad");}
   /* costs */
   const lv=Object.values(B.fac).reduce((a,b)=>a+b,0),wages=Object.values(B.staff||{}).reduce((a,s)=>a+(s.wage||0),0)+F.reduce((a,f)=>a+Math.round((800+f.sk*100)*(f.kid?.5:1)),0);
   const ords=(B.ord||[]).reduce((a,o)=>a+(o?BR_ORD[o.k].cost:0),0);
@@ -5729,7 +5756,7 @@ function brAnswer(G,m,k){const B=m.ek==="kid"?(brOf(G,brList(G)[0])||{}):brOf(G,
   else if(t==="raise"){if(!mgr)res="";else if(k==="ok"){mgr.wage=Math.round(mgr.wage*1.2/100)*100;mgr.since=gameWeek(G);res=`Raised the pay. ${brName(mgr,B.r)} is staying on happily`;}
     else if(Math.random()<(k==="def"?.5:.4)*(mgr.ally?.3:1)){res=`${brName(mgr,B.r)} quit to join another camp`;brLog(B,res,"bad");delete B.staff.mgr;}else{mgr.since=gameWeek(G);res=`${brName(mgr,B.r)} grumbled a little but is staying`;B.mood=Math.max(0,B.mood-4);}}
   else if(t==="poach"){const f=B.fighters[m.d&&m.d.fi];if(k==="keep"){if(f)f.loyal=1;res="Paid the bonus. She stays with the branch";}
-    else{if(f){B.fighters.splice(B.fighters.indexOf(f),1);G.cash+=30000;}res=`Let her go and received a fee of ${fmt(30000)}`;brLog(B,res,"bad");}}
+    else{if(f){B.fighters.splice(B.fighters.indexOf(f),1);brGone(G,f);G.cash+=30000;}res=`Let her go and received a fee of ${fmt(30000)}`;brLog(B,res,"bad");}}
   else if(t==="kid"){const r=k.startsWith("send_")?k.slice(5):null,B2=r&&brOf(G,r),D=m.d||{};
     if(B2&&(B2.fighters||[]).length<brDorm(B2)){const f={...D.o,sk:Math.round((2.6+Math.random())*10)/10,w:0,l:0,inj:0,joined:gameWeek(G),kid:1,loyal:1};B2.fighters.push(f);brLog(B2,`${D.nm}, a kid raised at the Sirichai camp, joined the branch as a fighter`,"good");res=`Send ${D.nm} to the branch: ${RG[r].name}`;m.done=true;m.res=res;return true;}
     if(B2){res="That branch's fighters' dorm is full. She keeps studying at the main camp for now";}else res=`${D.nm||""} keeps studying at the main camp`;}
@@ -5756,14 +5783,38 @@ function brTitle(G,B){const F=(B.fighters||[]).filter(f=>!f.inj).sort((a,b)=>b.s
 The whole province knows the Sirichai name now · branch reputation +8 · main camp reputation +1`});}
   else brLog(B,`${brName(F,B.r)} went for the provincial title of ${D?D.name:""} lost in the final. Next year, then`,"");}
 /* ---------- the monthly report (one letter for every branch) ---------- */
-function brMonthly(G){const L=brList(G);if(!L.length)return;const lines=[];let tot=0;
-  for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out;tot+=net;B.hist=(B.hist||[]).concat([{w:gameWeek(G),inc:M.inc,out:M.out,stu:B.stu,rep:Math.round(B.rep)}]).slice(-12);
-    const best=(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk)[0];
-    lines.push(`Branch: ${RG[r].name}: students ${B.stu} · fighters won ${M.w} lost ${M.l} · ${net>=0?"profit":"loss"} ${fmt(Math.abs(net))}${best?` · top fighter ${brName(best,r)}`:""}`);
+/* v1.91.479 (Man: "รายงานของสาขามาทุกเดือน ทางจดหมาย ถึงภาพรวมค่ายสาขา"): one letter a month with the whole picture of every branch —
+   money (and against last month), students, fame, fighters and the standout, staff, buildings, orders, the month's notable news,
+   and one plain tip — so the player only needs to open a branch when the letter says something is worth doing */
+function brTip(G,B){const L=brLoc(B),need=k=>(B.fac[k]||0)<L.cap[k];
+  if(!brStaff(B,"mgr"))return "No branch manager yet · hire one to set 2 orders";
+  if(!brStaff(B,"teacher"))return "No class teacher yet · hire one and more students will come";
+  if(!brStaff(B,"coach"))return "No coach yet · hire one and fighters will apply";
+  if(B.dem>brCap(B)&&need("class"))return "More students want in than fit · expand the class yard for more fees";
+  if((B.fighters||[]).length>=brDorm(B)&&need("dorm"))return "Dorm full · build more rooms for more fighters";
+  const H=B.hist||[];if(H.length>=2&&H.slice(-2).every(h=>h.inc-h.out<0))return "Losing money two months running · try the \"Cut costs\" or \"Cheap kids' classes\" order";
+  if(!(B.ord||[]).some(Boolean))return "No orders set · set them and the branch runs them every week";
+  return "Nothing to do this month · let the branch run.";}
+function brMonthly(G){const L=brList(G);if(!L.length)return;const parts=[];let tot=0;const now=gameWeek(G);
+  for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out,prev=(B.hist||[]).slice(-1)[0];tot+=net;
+    const repNow=Math.round(B.rep),dRep=prev?repNow-prev.rep:0;
+    B.hist=(B.hist||[]).concat([{w:now,inc:M.inc,out:M.out,stu:B.stu,rep:repNow}]).slice(-12);
+    const F=(B.fighters||[]).map(f=>({f,x:G.F[f.id]})).filter(o=>o.x),best=F.slice().sort((a,b)=>ovr(b.x.a)-ovr(a.x.a))[0],hurt=F.filter(o=>o.f.inj>0);
+    const st=k=>{const s2=brStaff(B,k);return s2?`${brName(s2,r)} ${"★".repeat(s2.sk)}`:"Empty";},Lc=brLoc(B);
+    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,2).map(l=>`  • ${l.t}`);
+    parts.push([`━━ Branch: ${RG[r].name} · ${Lc.n} ━━`,
+      `Money: in ${fmt(M.inc)} · paid ${fmt(M.out)} · ${net>=0?"profit":"loss"} ${fmt(Math.abs(net))}${prev?` (last month ${fmt(prev.inc-prev.out)})`:""}`,
+      `Tuition: ${B.stu}/${brCap(B)} · fame ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · morale ${Math.round(B.mood)}`,
+      `Fighters: ${F.length}/${brDorm(B)} · this month won ${M.w} lost ${M.l}${best?` · best: ${best.x.name} Lv.${best.x.lvl} (${best.x.rec.w}-${best.x.rec.l})`:""}${hurt.length?` · hurt: ${hurt.map(o=>o.x.name).join(", ")}`:""}`,
+      `Staff: manager ${st("mgr")} · coach ${st("coach")} · class teacher ${st("teacher")}`,
+      `Buildings: ${Object.entries(BR_FAC).map(([k,Fx])=>`${Fx.n} ${B.fac[k]||0}/${Lc.cap[k]}`).join(" · ")}`,
+      `Orders: ${(B.ord||[]).filter(Boolean).map(o=>BR_ORD[o.k].n).join(", ")||"Not set"}`,
+      ...(news.length?["This month's news:",...news]:[]),
+      `Tip: ${brTip(G,B)}`].join("\n"));
     B.mon={inc:0,out:0,w:0,l:0};}
-  addMail(G,{kind:"letter",from:"Sirichai camp · Branches",title:"Monthly branch report",body:lines.join("\n")+`
+  addMail(G,{kind:"letter",from:"Sirichai · Branch office",title:`Monthly branch report · ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))}`,body:parts.join("\n\n")+`
 
-All branches this month: ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))} · details in Camp ▸ Branches`,brRep:1});}
+All branches this month: ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))} · open a branch in Camp ▸ Business ▸ Branches`,brRep:1});}
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];
@@ -5783,7 +5834,7 @@ function brVisitScene(G,B,gid){const f=G.F[gid],g=f?f.name:"",mgr=brStaff(B,"mgr
   const st=[{n:"nar",bg,t:`${g} and the manager travel to visit the Sirichai branch: ${RG[B.r].name}`},...V.s(g,B,mn).map(([w,t])=>w==="g"?{n:gid,l:"casual",t}:{n:"nar",t})];return {st,V};}
 function brVisit(G,r,gid,done){const B=brOf(G,r),f=G.F[gid];if(!B||!f||G.cash<BR_VISIT_COST||gameWeek(G)-(B.lastVisit||-99)<BR_VISIT_GAP)return false;G.cash-=BR_VISIT_COST;B.lastVisit=gameWeek(G);
   const {st,V}=brVisitScene(G,B,gid),live=B.wantLive;B.wantLive=0;
-  B.rep=Math.min(60,B.rep+3+(live?6:0)+(V.rep||0));B.mood=Math.min(100,B.mood+10+(V.mood||0));if(V.fi)for(const x of B.fighters||[])x.sk=Math.min(9.5,x.sk+V.fi);
+  B.rep=Math.min(60,B.rep+3+(live?6:0)+(V.rep||0));B.mood=Math.min(100,B.mood+10+(V.mood||0));if(V.fi)for(const f of B.fighters||[]){const x=brReal(G,B,f);for(const k in x.a)x.a[k]=Math.min(20,x.a[k]+V.fi);f.sk=brSk(x);}
   if(typeof add==="function"){add(G,gid,"bond",2+(V.bond||0));add(G,gid,"morale",4);}
   brLog(B,`${f.name} and the manager visited the branch. Everyone there was thrilled`,"good");
   playScene(st,()=>{save();done&&done();},{bg:BR_BG[r],look:"casual"});return true;}
@@ -5814,25 +5865,25 @@ function brOneHTML(B){const r=B.r,L=brLoc(B),sub=UI.brSub||"over",now=gameWeek(G
     body=`<section class="px card"><h3>Buildings</h3><div class="facs">${Object.entries(BR_FAC).map(([k,F])=>{const l=B.fac[k]||0,m=L.cap[k];
       return `<div class="item fac"><div><div class="t">${F.n} <span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<l?"on":""}"></i>`).join("")}</span></div><div class="meta">${F.d}</div></div>${l<m?`<button class="btn sm gold" data-act="brfac" data-v="${r}" data-k="${k}" ${G.cash<F.c[l]?"disabled":""}>${fmt(F.c[l])}</button>`:"<span class=\"pill green\">Max</span>"}</div>`;}).join("")}</div>
       <p class="meta">This plot allows the levels shown · invested so far ${fmt(B.spent||0)}</p></section>
-     <section class="px card"><h3>Last week's money</h3>
-      <div class="kv-row"><span>Fees: ${B.stu} × ${fmt(x.fee||0)}</span><b class="num pos">+${fmt((x.inc||0)-(x.purse||0))}</b></div>
+     <section class="px card" data-brs="money"><h3>Last week's money</h3>
+      <div class="kv-row"><span>Fees ${B.stu} × ${fmt(x.fee||0)}</span><b class="num pos">+${fmt((x.inc||0)-(x.purse||0))}</b></div>
       <div class="kv-row"><span>Branch fighters' purses</span><b class="num pos">+${fmt(x.purse||0)}</b></div>
       <div class="kv-row"><span>Staff and fighter wages</span><b class="num neg">−${fmt(x.wages||0)}</b></div>
       <div class="kv-row"><span>Branch upkeep ${x.ords?" + orders":""}</span><b class="num neg">−${fmt((x.up||0)+(x.ords||0))}</b></div>
       ${(B.titles||[]).length?`<p class="meta">🏆 Provincial champions: ${B.titles.map(t=>`${esc(t.f)} (${esc(ROAD_DEST[t.prov]?ROAD_DEST[t.prov].name:"")} year ${t.season})`).join(" · ")}</p>`:""}
       ${H.length?`<p class="meta">Monthly: ${H.map(h=>`<b class="${h.inc-h.out<0?"neg":"pos"}">${fmt(h.inc-h.out)}</b>`).join(" · ")}</p>`:""}</section>`;}
   if(sub==="people"){const hr=UI.brHire;
-    body=`<section class="px card"><h3>Branch staff</h3>${Object.entries(BR_ROLE).map(([k,R])=>{const s=brStaff(B,k),T=s&&BR_TRAIT[k].find(t=>t.k===s.tr);
+    body=`<section class="px card" data-brs="staff"><h3>Branch staff</h3>${Object.entries(BR_ROLE).map(([k,R])=>{const s=brStaff(B,k),T=s&&BR_TRAIT[k].find(t=>t.k===s.tr);
       return `<div class="item nw"><div><div class="t">${R.n}${s?` · ${esc(brName(s,r))} ${"★".repeat(s.sk)}${"☆".repeat(5-s.sk)}`:` · <span class="goldt">vacant</span>`}</div><div class="meta">${s?`${T?`<b>${T.n}</b> ${T.d} · `:""} wage ${fmt(s.wage)}/wk`:R.d}</div></div>
        <div class="brbtns">${s?`<button class="btn sm ghost" data-act="brfire" data-v="${r}" data-k="${k}">Let go</button>`:""}<button class="btn sm ${s?"":"gold"}" data-act="brhireopen" data-v="${k}">${s?"Find someone new":"Hire"}</button></div></div>
        ${hr===k?`<div class="brcand">${brCand(G,B,k).map((c,i)=>{const T2=BR_TRAIT[k].find(t=>t.k===c.tr);return `<div class="item nw"><div><div class="t">${esc(brName(c,r))} ${"★".repeat(c.sk)}${"☆".repeat(5-c.sk)}</div><div class="meta"><b>${T2.n}</b> ${T2.d} · wage ${fmt(c.wage)}/week</div></div><button class="btn sm gold" data-act="brhire" data-v="${r}" data-k="${k}" data-i="${i}" ${G.cash<BR_HIRE?"disabled":""}>Hire (${fmt(BR_HIRE)})</button></div>`;}).join("")||`<p class="meta">No new applicants yet. Check back in a few weeks</p>`}<p class="meta">New applicants every 4 weeks · the more famous the main camp, the better the applicants</p></div>`:""}`;}).join("")}</section>
-     <section class="px card"><h3>Branch fighters ${(B.fighters||[]).length}/${brDorm(B)}</h3>${(B.fighters||[]).length?(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk).map(f=>`<div class="kv-row"><span>${esc(brName(f,r))}${f.kid?` <span class="pill">Camp kid</span>`:""}${f.title?` <span class="pill gold">🏆×${f.title}</span>`:""}${f.inj?` <span class="pill">injured ${f.inj} more weeks</span>`:""}</span><span class="meta">skill ${f.sk.toFixed(1)} · won ${f.w} lost ${f.l}</span></div>`).join(""):`<p class="meta">${brStaff(B,"coach")?(brDorm(B)?"The coach is looking for fighters":"Build the fighters' dorm first so fighters can live here"):"Hire a coach first. The coach will find fighters for the branch"}</p>`}</section>`;}
+     <section class="px card" data-brs="fighters"><h3>Branch fighters ${(B.fighters||[]).length}/${brDorm(B)}</h3>${(B.fighters||[]).length?(B.fighters||[]).slice().sort((a,b)=>b.sk-a.sk).map(f=>{const x=brReal(G,B,f);return `<div class="item nw rkrow"><div class="l"><button class="rkface" data-act="fighter" data-id="${x.id}" aria-label="${esc(x.name)}">${faceImg(x)}</button><div><div class="t"><button class="linkbtn" data-act="fighter" data-id="${x.id}">${esc(x.name)}</button> <span class="meta">Lv.${x.lvl}</span>${f.kid?` <span class="pill">Camp kid</span>`:""}${f.title?` <span class="pill gold">🏆×${f.title}</span>`:""}${f.inj?` <span class="pill red">Hurt ${f.inj} more weeks</span>`:""}</div><div class="meta">${styleOf(x.a)} · ${rec(x)} · ${formHTML(x)}</div></div></div></div>`;}).join(""):`<p class="meta">${brStaff(B,"coach")?(brDorm(B)?"The coach is looking for fighters":"Build the fighters' dorm first so fighters can live here"):"Hire a coach first. The coach will find fighters for the branch"}</p>`}</section>`;}
   if(sub==="ord"){const n=brSlots(B);
-    body=`<section class="px card"><h3>Standing orders</h3><p class="meta">The branch follows these every week until you change them · they reach full effect in about 6 weeks · order slots: ${n} slots ${n<3?` (${brStaff(B,"mgr")?"a ★4+ manager gives 3 slots":"hire a manager for 2 slots"})`:""}</p>
+    body=`<section class="px card" data-brs="ord"><h3>Camp orders</h3><p class="meta">The branch follows them every week · full effect in 6 weeks</p>
       ${Array.from({length:n},(_,i)=>{const o=(B.ord||[])[i];return `<div class="brslot"><div class="t">Slot ${i+1}: ${o?`<b>${BR_ORD[o.k].n}</b> <small class="meta">effect ${Math.round(brEff(B,o.k)*100)}%</small>`:"<span class=\"meta\">Not set</span>"}</div>
        <div class="seg sm brords">${Object.entries(BR_ORD).map(([k,O])=>{const used=(B.ord||[]).some((x,j)=>x&&x.k===k&&j!==i),lock=k==="foreign"&&!brTrait(B,"teacher","eng");return `<button data-act="brord" data-v="${r}" data-k="${k}" data-i="${i}" aria-pressed="${!!(o&&o.k===k)}" ${used||lock?"disabled":""} title="${O.d}">${O.n}</button>`;}).join("")}${o?`<button data-act="brord" data-v="${r}" data-k="" data-i="${i}">Clear</button>`:""}</div></div>`;}).join("")}
       <div class="brordhelp">${Object.values(BR_ORD).map(O=>`<p class="meta"><b>${O.n}</b> ${O.d}</p>`).join("")}</div></section>`;}
-  if(sub==="log")body=`<section class="px card"><h3>Branch log</h3>${(B.log||[]).map(l=>`<p class="brlog ${l.tone}"><small>Year ${Math.ceil(l.w/52)} week ${((l.w-1)%52)+1}</small> ${esc(l.t)}</p>`).join("")||`<p class="meta">Nothing has happened yet</p>`}</section>`;
+  if(sub==="log")body=`<section class="px card" data-brs="log"><h3>Branch log</h3>${(B.log||[]).map(l=>`<p class="brlog ${l.tone}"><small>Year ${Math.ceil(l.w/52)} week ${((l.w-1)%52)+1}</small> ${esc(l.t)}</p>`).join("")||`<p class="meta">Nothing has happened yet</p>`}</section>`;
   return head+vp+seg+body;}
 
 if(typeof ACT!=="undefined")Object.assign(ACT,{
@@ -5852,6 +5903,51 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 
 /* the week runs inside the chapter's own weekly step */
 if(typeof REGION!=="undefined"&&!REGION.__br){REGION.__br=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{brWeekly(G);}catch(e){console.error(e);}};}
+
+/* v1.91.477 (Man): "กดดู แล้วป๊อปอัพสาขานั้นขึ้นมาให้เห็นทั้งภาพ มีแทปย่อย อัพเกรด บุคลากร นักมวย รายรับรายจ่าย"
+   The branch page is a short list of cards; tapping one opens the branch in a pop-up: the camp drawn by the same renderer as our
+   own camp (it grows with the branch's buildings), the key numbers, and four tabs. The old sections are reused inside the tabs. */
+const BR_FX={class:l=>l?`Students: ${l*10} fighters in camp`:"Not built yet",ring:l=>l?`Win more easily · fame grows faster (level ${l})`:"Not built yet",yard:l=>l?`Fighters improve faster (level ${l})`:"Not built yet",dorm:l=>l?`Fighters housed: ${l*2} fighters in camp`:"Not built yet"};
+const BR_IC={class:"🏫",ring:"🥊",yard:"💪",dorm:"🏠"};
+/* a stand-in game state the camp renderer can read: the branch's buildings as our camp's */
+function brArtG(B){const f=B.fac||{};return {seed:(G.seed||1)+B.r.length*97,season:G.season,week:G.week,rep:B.rep||0,flags:{},F:{},honors:[],decor:{},
+  fac:{classroom:Math.min(10,(f.class||0)*2),ring:Math.min(2,f.ring||0),gym:Math.min(3,f.yard||0),dorm:Math.min(5,f.dorm||0),brand:B.rep>=40?3:B.rep>=20?2:B.rep>=8?1:0,kitchen:f.dorm?1:0}};}
+{const m0=typeof mountCanvases==="function"?mountCanvases:null;if(m0)mountCanvases=function(){m0.apply(this,arguments);
+  document.querySelectorAll("canvas[data-brcamp]").forEach(cv=>{const B=brOf(G,cv.dataset.brcamp);if(!B)return;const x=cv.getContext("2d"),AG=brArtG(B);
+    LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);try{if(typeof campArt!=="function"||campArt(x,AG,t)===false)cv.classList.add("brcv-fb");}catch(e){cv.classList.add("brcv-fb");}});});
+  if(typeof startLoops==="function")startLoops();};}
+function brNet(B){const x=B.last||{};return (x.inc||0)-(x.out||0);}
+function brListHTML(){const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),pick=UI.brPick&&brCanOpen(G,UI.brPick)?UI.brPick:null;
+  return `<section class="px card cpane on brpage"><h3>Branches ${L.length}/4</h3>${pick?brPickHTML(pick):""}
+   <div class="brcards">${L.map(r=>{const B=brOf(G,r),n=brNet(B);return `<button class="brcard" data-act="bropen" data-v="${r}" style="background-image:linear-gradient(180deg,rgba(20,16,32,.1),rgba(20,16,32,.92)),url(${ASSET}${BR_IMG[r]})">
+     <b>Branch: ${RG[r].name}</b><span>${brLoc(B).n}</span><span class="meta">Fighters ${(B.fighters||[]).length} · ${B.stu||0} · <b class="${n<0?"neg":"pos"}">${fmt(n)}/week</b></span></button>`;}).join("")}
+    ${open.filter(r=>r!==pick).map(r=>`<button class="brcard new" data-act="brtour" data-v="${r}"><b>+ Open a branch in ${RG[r].name}</b><span class="meta">${RG[r].champ} will show you the land</span></button>`).join("")}</div>
+   ${!L.length&&!open.length?`<p class="meta center">${brFinal(G)?"Finish a region's story and its champion will invite you to open a branch":"🔒 Branches open after winning the Naka final"}</p>`:""}</section>`;}
+function brModalHTML(r){const B=brOf(G,r);if(!B)return "";const L=brLoc(B),t=UI.brTab||"fac",now=gameWeek(G),cv=now-(B.lastVisit||-99)>=BR_VISIT_GAP,n=brNet(B);
+  const pieces=sub=>{const o=UI.brSub;UI.brSub=sub;const h=brOneHTML(B);UI.brSub=o;return h;};
+  const sec=(h,mark)=>{const i=h.indexOf(mark);if(i<0)return "";const s=h.lastIndexOf("<section",i);const e=h.indexOf("</section>",i);return h.slice(s,e+10);};
+  let body="";
+  if(t==="fac")body=`<div class="fcards">${Object.entries(BR_FAC).map(([k,F])=>{const l=B.fac[k]||0,m=L.cap[k],c=l<m?F.c[l]:null;
+     return `<div class="fcard ${l>=m?"max":""}"><div class="fc-top"><i class="fc-ic">${BR_IC[k]}</i><div class="fc-n"><b>${F.n}</b><span class="meta"><span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<l?"on":""}"></i>`).join("")}</span> level ${l}/${m}</span></div></div>
+      <div class="fc-fx"><div><small>Now</small><span>${BR_FX[k](l)}</span></div>${l<m?`<div class="nx"><small>Level ${l+1}</small><span>${BR_FX[k](l+1)}</span></div>`:""}</div>
+      <div class="fc-foot"><span></span>${c!=null?`<button class="btn sm gold" data-act="brfac" data-v="${r}" data-k="${k}" ${G.cash<c?"disabled":""}>${fmt(c)}</button>`:"<span class=\"pill green\">Max</span>"}</div></div>`;}).join("")}</div>`;
+  if(t==="staff"){const P=pieces("people");body=sec(P,'data-brs="staff"')+pieces("ord").replace(/^[\s\S]*?(<section class="px card" data-brs="ord">)/,"$1").replace(/<div class="seg subtabs brsubs">[\s\S]*?<\/div>/,"");body=body.slice(0,body.lastIndexOf("</section>")+10);}
+  if(t==="fighters")body=sec(pieces("people"),'data-brs="fighters"')||`<p class="meta center">No fighters yet</p>`;
+  if(t==="money"){const O=pieces("over");body=sec(O,'data-brs="money"')+sec(pieces("log"),'data-brs="log"');}
+  return `<div class="brmodal"><div class="brart"><canvas class="brcv" width="640" height="360" data-brcamp="${r}" style="background-image:url(${ASSET}${BR_IMG[r]})" aria-label="Branch camp in ${RG[r].name}"></canvas>
+    <div class="brart-t"><span class="pill gold">${RG[r].name}</span><b>${L.n}</b></div></div>
+   <div class="brstats"><div><small>Fame</small><b>${Math.round(B.rep)}</b></div><div><small>Students</small><b>${B.stu||0}/${brCap(B)}</b></div><div><small>Fighters</small><b>${(B.fighters||[]).length}/${brDorm(B)}</b></div><div><small>Per week</small><b class="${n<0?"neg":"pos"}">${fmt(n)}</b></div></div>
+   <button class="btn sm gold brvisitbtn" data-act="brvisitpick" data-v="${r}" ${!cv||G.cash<BR_VISIT_COST?"disabled":""}>${cv?`💖 Visit with the girls ${fmt(BR_VISIT_COST)}`:`Visit again in ${BR_VISIT_GAP-(now-B.lastVisit)} weeks`}</button>
+   ${UI.brVisit===r?`<div class="brgirls">${roster(G).filter(f=>!f.injury).slice(0,10).map(f=>`<button class="btn sm" data-act="brvisit" data-v="${r}" data-k="${f.id}">${esc(f.name)}</button>`).join("")}<button class="btn sm ghost" data-act="brvisitno">Cancel</button></div>`:""}
+   <div class="seg subtabs brtabs">${[["fac","Buildings"],["staff","People"],["fighters","Fighters"],["money","Money"]].map(([k,nm])=>`<button data-act="brtab" data-v="${k}" aria-pressed="${t===k}">${nm}</button>`).join("")}</div>
+   <div class="brbody">${body}</div></div>`;}
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  bropen:d=>{UI.brSel=d.v;UI.brTab=UI.brTab||"fac";UI.modal={type:"branch",r:d.v};render();},
+  brtab:d=>{UI.brTab=d.v;UI.brHire=null;render();}});
+{const b0=brHTML;brHTML=function(){return brListHTML();};}
+
+if(typeof POP_DYN!=="undefined")POP_DYN.br_open=G=>{const L=RG_ORDER.filter(r=>brCanOpen(G,r));if(!L.length)return null;
+  return {ic:"🏘",t:"New! Branch camps",d:`The Naka final is won and Sirichai is famous nationwide · the champions' families you helped have land waiting (${L.map(r=>RG[r].name).join(" · ")}) · branches run themselves with the people you hire, and report by letter every month`,res:"Go see the land in Camp ▸ Business ▸ Branches"};};
 
 // ================= v1.92 (hidden with the regional chapter) มหากาพย์สี่ภาค — the regions' stories beside the cups =================
 /* Man (9 Dec 2026): each region's trouble keeps going after the off-schedule fight — the camp goes back to provinces it already
@@ -5916,7 +6012,7 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   const intro=e.intro(G,T).filter(Boolean).map(x=>({...x}));if(intro[0])intro[0].bg="hotel_room";{const k=intro.findIndex((x,i)=>i>0&&x.n==="nar"&&!x.bg);if(k>0)intro[k].bg=e.bg||REGION.hotelBg[r];else if(intro[1]&&!intro[1].bg)intro[1].bg=e.bg||REGION.hotelBg[r];}
   /* v1.91.386: nobody on this trip can fight tonight (the only fighter got hurt at the local ring) — say so and keep the chapter waiting, never a silent loss */
   if(!epRiders(G,T).length){playScene([...intro,epN("But nobody on this trip can fight tonight. The fighter who came got hurt at the local ring."),epN("The story will still be waiting in this province. Bring one more fighter next trip.")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
-  e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||epHas(G,T,w.need)).slice(0,3);
+  e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||w.need===epCid(r)||epHas(G,T,w.need)).slice(0,3); /* v1.91.480: the region's champion leads her own chapters, in our camp or not */
   const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"Go and deal with it tonight",fx:()=>{go=1;}}];
   playScene([...intro,{n:"nar",t:"How do we go in?",choice:[...opts,{t:"Not ready tonight. Next trip",then:[epN("Everyone goes back to their rooms. This is still waiting in the same province")]}]}],()=>{
     if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
@@ -5941,6 +6037,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
 /* ---------- the big clash (back home at the camp, a week after the last clue) and the invitation ---------- */
 function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)return false;
   for(const r of RG_ORDER){const E=EPIC[r],S=R.ep[r];if(!E||!S)continue;
+    if(!S.fin&&epAllDone(G,r)&&!(R.champ&&R.champ[r]&&R.champ[r].state==="won")){if(!S.cupWait&&now>=Math.max(...Object.values(S.done))+1){S.cupWait=now;playScene([{n:epCid(r),l:"casual",f:"happy",t:EP_CUPWAIT[r]},epN(`All four pieces of evidence are in · win the ${RG[r].name} cup first, and the big clash will follow`)],()=>{save();done();},{bg:E.inviteBg||REGION.hotelBg[r],look:"casual"});return true;}continue;} /* v1.91.480 (Man): the cup comes before the big clash */
     if(!S.fin&&epAllDone(G,r)&&now>=Math.max(...Object.values(S.done))+1&&(S.finTry==null||now>=S.finTry+2)){S.finTry=now;epFinal(G,r,done);return true;}
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
@@ -5979,7 +6076,7 @@ const epBadge=(G,dest)=>epDueAt(G,dest)?`<span class="ep-badge">📜 Story waiti
 /* ---------- hooks into the chapter ---------- */
 if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
   /* local trips: the chapter takes the first night (or comes straight after the bout on a quick trip) */
-  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen&&T.local){const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>n0.call(this,T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
+  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen){ /* v1.91.481: belt trips run a waiting chapter too — chapters no longer wait for the belt */const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>n0.call(this,T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
   const t0=REGION.trip;REGION.trip=function(b,done){const R=G.region,T=R&&R.trip&&R.trip.bid===b.id?{...R.trip}:null;
     if(T&&T.local&&T.quick&&this.canQuick(G,T.dest)){const e=epDueAt(G,T.dest);if(e){return t0.call(this,b,()=>epRun(G,T,e,ROAD_DEST[T.dest].r,done));}}
     return t0.call(this,b,done);};
@@ -6504,7 +6601,7 @@ function epPreHTML(b){if(!b||(!b.sig&&!b.epx&&!b.region))return "";const out=[];
 const EP_WAYS={
  n1:[{t:"Board from the front and challenge the boss in front of the crowd",fx:{amor:.05,rep:1},then:[epN("The whole boat turns to look. The casino boss laughs and tosses over gloves.")]},
   {t:"Have Uncle Kham pull alongside the stern and force the cabinet before anyone notices",fx:{skip:1,cost:8000},then:[epN("Uncle Kham's boat scrapes the casino boat's side; the steel cabinet opens… but the best guard hears it and blocks the way out.")],wx:[epNpc("Uncle Kham","My boat lost a strip of paint. Eight thousand to fix… worth it.")]},
-  {t:"Have Kati pose as a gambler to see how the casino guard fights",need:"kati",fx:{intel:1,bmor:.05},then:[{n:"kati",l:"casual",f:"happy",t:"He drops his guard when he's tired… and he miscounted the money twice."}]}],
+  {t:"Have Kati look at the ledger on the banker's table",need:"kati",fx:{intel:1,bmor:.05},then:[{n:"kati",l:"casual",f:"sad",t:"Grandpa's debt book looked just like this… every line is somebody's home."},{n:"kati",l:"casual",f:"angry",t:"The casino boss drops his guard when he's tired — I saw it when he threw people off the boat."}]}],
  n2:[{t:"Fight on the dirt ring at the temple, as Kru Paeng says",fx:{allySk:1},then:[epNpc("Teacher Paeng","Take your shoes off. The dirt will tell you where to stand.")]},
   {t:"Ask the whole village to stand around the ring",fx:{amor:.06,bmor:.06},then:[epN("The villagers pack in around the dirt ring with brooms and salt pots. The leather jackets look at each other.")]},
   {t:"Take the deeds to the district office first, then come back",fx:{skip:1,cost:5000},then:[epN("The land office confirms the deed number is fake. One of the men with files hears and drives off; only the guard who won't back down remains.")]}],
@@ -6513,7 +6610,7 @@ const EP_WAYS={
   {t:"Stop at Kru Tha Sao's shrine with Kati before climbing the hill",need:"kati",fx:{amor:.12},then:[{n:"kati",l:"casual",f:"happy",t:"Kru Tha Sao, please lend me some strength. Today I'm not fighting for myself."}]}],
  n4:[{t:"Smash through the front door",fx:{amor:.05},then:[epN("The steel door crashes down; every guard runs out at once.")]},
   {t:"Cut the warehouse power and go in the back",fx:{skip:1},then:[epN("The whole factory goes dark. The first guard runs to the fuse box; the back way is clear… but inside the warehouse you can only see shadows.")]},
-  {t:"Have Rin watch the CCTV for the guards' shift change",need:"rin",fx:{skip:1,intel:1},then:[{n:"rin",l:"casual",t:"Shift change every forty-five minutes. The second guard's left-handed. The hired fighter always sits in the same corner."}]}],
+  {t:"Have Fah pull the spark-plug leads on the three vans",need:"fah",fx:{skip:1,bmor:.08},then:[{n:"fah",l:"casual",f:"angry",t:"Black-plated vans standing guard… when I was a kid, Dad's debt collectors parked like that outside my school. Give me five minutes."},{n:"nar",t:"The three vans won't start. The first guard runs out to check them; fewer people guard the warehouse door."}]}],
  n5:[{t:"Accept the challenge and show up on time",fx:{amor:.05}},
   {t:"Go half an hour early and check the escape routes",fx:{bmor:.08},then:[epN("When Hia Long arrives, both exits already have camp people standing in them. He stops half a step.")]},
   {t:"Have Baibua talk to Hia Long before it starts",need:"baibua",fx:{bmor:.12},then:[epC("north","angry","Hia Long, your boss has never once come to watch you fight, has he?"),epNpc("Hia Long","…Shut up.","hialong_angry")]}],
@@ -6522,7 +6619,7 @@ const EP_WAYS={
   {t:"Have Tabtim teach the kids to kick for ten minutes before the fight",need:"tabtim",fx:{amor:.1},then:[epC("isan","happy","Knees up high, then kick! Great! Tabtim trained like this when she was your size!"),epN("Half the kids move over to stand by the Sirichai corner.")]}],
  i2:[{t:"Step in and fight in the kid's place right away",fx:{amor:.06}},
   {t:"Let Dr Praew collect all the evidence first, then fight",fx:{allySk:1,bmor:.05},then:[epNpc("Dr. Praew","Weigh-in, urine test, photos of the cutting schedule… done. Go.")]},
-  {t:"Have Rin photograph the weight-cut schedule on the coach's board",need:"rin",fx:{intel:1},then:[{n:"rin",l:"casual",t:"This schedule's for the hired fighter too — he's cut four kilos… he'll be empty by round three."}]}],
+  {t:"Have Rin talk weight-cut charts with Dr Praew",need:"rin",fx:{intel:1,bmor:.05},then:[{n:"rin",l:"casual",f:"sad",t:"My old camp sent injured fighters into the ring too… I quit that night. Didn't say goodbye to anyone."},{n:"rin",l:"casual",f:"angry",t:"Clause 14.3 in this kid's contract… is the clause Mr Krerk once wanted me to write. The hired fighter cut weight on the same chart. He'll be empty by round three."}]}],
  i3:[{t:"Have Suea Dang cheer in our corner",fx:{amor:.08},then:[epNpc("Seua Dang","I once stood in this corner cheering my son… today I'm cheering your camp.","suea")]},
   {t:"Pretend to sell a fighter to Naka to get him to open the envelope",fx:{skip:1,rep:-1},then:[epN("The scout counts out the cash. When he realises he's been tricked, he's so angry he sends his best hired fighter straight in."),epN("Some people at the fair saw the camp sitting with Naka. The whispers spread across the grounds.")]},
   {t:"Have Ploy talk to the parents in Korat dialect",need:"ploy",fx:{bmor:.08,rep:1},then:[{n:"ploy",l:"casual",t:"Our kids aren't for sale, Mae. Train at home and they can still be champions."},epN("Several parents hand the envelopes back to the scout in front of everyone.")]}],
@@ -6551,7 +6648,7 @@ const EP_WAYS={
   {t:"Have Oat stream the whole thing live",fx:{bmor:.08,rep:1},then:[epN("Oat's live hits ten thousand viewers in five minutes. The fake crew tries to cover the lens.")]},
   {t:"Have Alicia go stand beside the actress dressed as her",need:"alicia",fx:{bmor:.12},then:[epC("central","happy","Hi. Lovely hair — but I never wear just one earring."),epN("The fake actress goes pale. The whole crew freezes.")]}],
  c2:[{t:"Go after whoever cut the brakes right away",fx:{amor:.05}},
-  {t:"Check the tent camera first to find who did it",fx:{skip:1},then:[epN("The tent camera is clear enough to see a face. The camp heads straight for the one who did it; his friend runs first.")]},
+  {t:"Have Rin match the tent camera against the fans' clips",need:"rin",fx:{skip:1,intel:1},then:[{n:"rin",l:"casual",t:"Frame 212: someone in a green cap crouches by the bike… a fan's clip from this angle shows the face clearly."},epC("central","happy","Lopburi-smart by the numbers."),{n:"rin",l:"casual",t:"…Lopburi-smart by camera, you mean."},epN("The camp walks straight up to the one who did it; his friend runs first.")]},
   {t:"Have Mabelle point out who's been photographing her at every race",fx:{bmor:.08},then:[epNpc("Mabelle","Him… and him. I've seen those faces at every race for three months.","mabelle")]}],
  c3:[{t:"Lure the Sasaeng out onto the beach",fx:{amor:.04}},
   {t:"Quietly move the changing room and see who finds out",fx:{intel:1},then:[epN("Within ten minutes, light sticks gather outside the new room. The schedule really is leaking from inside.")]},
@@ -6617,6 +6714,29 @@ for(const r of Object.keys(EP_ASK)){const E=EPIC[r];if(!E||!E.invite)continue;co
   E.invite=G=>{const L=inv(G),R=G.region||{},cid=epCid(r);if(R.joined&&R.joined[cid])return L;
     const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("Win her cup first, and she'll ask to join the camp herself.")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("Her contract letter will reach the camp next week."):epN("You're not close enough yet · go on outings, chat, and take her on trips often, and she'll ask herself.")];};}
 
+/* v1.91.480 (Man, option A): the chapters can run while she is still our cup rival — she says so on the first one,
+   and once the evidence is in she wants the cup settled before the big clash */
+const EP_CUPWAIT={north:"The evidence is complete… but the northern cup isn't decided yet. Beat me in the ring first, then we deal with the big boss together.",
+ isan:"All done! But the Isan cup is still Tabtim's. Win it first, then we wreck Naka's stage together.",
+ south:"…Evidence complete. But the southern cup isn't settled. Fight me first, then we go after the bear together.",
+ central:"The evidence is all here… but the Central cup is still mine. Beat me first, then we go live together."};
+const EP_RIVAL={n1:["north","The cup we'll settle in the ring… but this, I need your help with first."],i1:["isan","We're still fighting over the Isan cup, haha. But the kids matter more than a cup."],
+ s1:["south","…The southern cup, we fight for it later. This first."],c1:["central","On the ring we're still rivals… but off it, I trust your camp."]};
+for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps||[]).find(x=>x.id===id);if(!e)continue;const i0=e.intro;
+  e.intro=(G,T)=>{const L=i0(G,T);const R=G.region||{};if(R.champ&&R.champ[r]&&R.champ[r].state==="won")return L;const k=L.findIndex(x=>x&&x.n===epCid(r));const line=epC(r,"sad",t);if(k<0)return [...L,line];L.splice(k+1,0,line);return L;};}
+
+/* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
+for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`${RG[r].champ}'s family is holding the land for us · branches open after winning the Naka final`);return L;};}
+/* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
+const EP_HINT={kati:"Kati",mali:"Mali",ploy:"Ploy",rin:"Rin",fah:"Fah"};
+{const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
+  const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
+  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting · ${esc(nm)} would like to come</small>`);}}catch(x){}
+  /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
+  try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
+    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} km</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} km · 📜 Story waiting ${nm?` · ${esc(nm)} would like to come`:""}</small>`);}}catch(x){}return h;};}
+
 /* v1.91.472 (Man): "รุ่นน้อง + หัวหน้าทีม" — light, look-in-now-and-then
    - rookies live at the main camp, train and fight on their own, get offers from other camps, and may leave
    - each main fighter can coach rookies once she holds a coaching licence (levels 1-5 = 1-5 rookies); the exam costs money
@@ -6662,6 +6782,7 @@ function rkFix(G){const S=rkS(G);for(const k of S.list.slice()){if(G.F[k.id])con
 
 /* ---------- the week ---------- */
 function rkWeekly(G){if(!rkOn(G))return;const S=rkS(G),now=gameWeek(G);if(S.wk===now)return;S.wk=now;rkFix(G);
+  if(!S.intro){S.intro=1;(G.pops=G.pops||[]).push({id:"rk_intro",k:"rk_intro"});if(!rkList(G).length)rkNew(G,2.5,"walk");}
   const rng=mulberry32((G.seed||1)+now*131);
   for(const k of rkList(G).slice()){const f=rkF(G,k);if(!f){S.list=S.list.filter(x=>x!==k);continue;}const m=k.mentor&&G.F[k.mentor];
     if(k.mentor&&(!m||m.camp!=="player"||rkLoad(G,k.mentor)>rkLic(m)))k.mentor=null;
@@ -6684,9 +6805,10 @@ function rkWeekly(G){if(!rkOn(G))return;const S=rkS(G),now=gameWeek(G);if(S.wk==
 function rkFight(G,k,f){const now=gameWeek(G);k.last=now;const o=ovr(f.a)+Math.min(1.2,f.rec.w*.05)-.3;
   let pool=Object.values(G.F).filter(x=>x.camp==="npc"&&!x.injury&&Math.abs(ovr(x.a)-o)<1.6);let opp=pool.length?pool[rkRnd(pool.length)]:null,tmp=null;
   if(!opp){const rng=mulberry32((G.seed||1)+now*17+k.id.length);tmp="rkopp_"+k.id;opp=baseFighter(tmp,{...mkNPC(tmp,RK_OPP_CAMP[rkRnd(RK_OPP_CAMP.length)],f.div,Math.round(o),rng,now),camp:"npc"});G.F[tmp]=opp;}
-  let won=false;try{const F=quickFight(f,opp,(G.seed||1)+now*97+k.id.length,3);won=!!(F.result&&F.result.win==="A");}catch(e){won=Math.random()<.5;}
+  let won=false,FR=null;try{const F=quickFight(f,opp,(G.seed||1)+now*97+k.id.length,3);FR=F.result;won=!!(FR&&FR.win==="A");}catch(e){won=Math.random()<.5;}
+  if(typeof dsRec==="function"){const how=FR&&FR.type||"points",rd=FR&&FR.round||3;dsRec(G,f,opp,won?"W":"L",how,rd);if(!tmp)dsRec(G,opp,f,won?"L":"W",how,rd);}
   if(tmp)delete G.F[tmp];
-  f.form=[...(f.form||[]),won?"W":"L"].slice(-10);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
+  f.form=[...(f.form||[]),won?"W":"L"].slice(-5);f.lastFight=G.week;f.fatigue=Math.min(100,(f.fatigue||0)+20);G.log=G.log||[];
   if(won){f.rec.w++;k.loy=Math.min(100,k.loy+3);const pay=2500+Math.round(ovr(f.a)*300);G.cash+=pay;G.rep=(G.rep||0)+.2;G.log.push(`Rookie ${f.name} wins · ${opp.name} · camp +${fmt(pay)}`);}
   else{f.rec.l++;k.loy=Math.max(0,k.loy-2);if(f.form.slice(-3).join("")==="LLL")k.loy=Math.max(0,k.loy-4);G.cash+=800;if(Math.random()<.08)f.injury=2;G.log.push(`Rookie ${f.name} lost ${opp.name}`);}}
 const RK_OPP_CAMP=["S. Phetdee","Luk Mae Ping","Doi Kham Gym","Ch. Chaiwat","P. Phongthai","W. Wat Nuea","Kiatsiam","Saengthong Gym","T. Prasert","Kru Nong Gym"];
@@ -6708,6 +6830,7 @@ function rkWalkIn(G){const S=rkS(G),now=gameWeek(G);if(rkList(G).length>=rkCap(G
 
 /* ---------- the cards ---------- */
 if(typeof POP_DYN!=="undefined"){
+ POP_DYN.rk_intro=()=>({ic:"🌱",t:"New! Rookies",d:"The camp's getting known — a kid has come asking to be a rookie · rookies train and fight on their own · have a main fighter pass the coaching licence exam and pick her as mentor, and the rookie improves faster",res:"See Camp ▸ People ▸ Rookies"}),
  POP_DYN.rk_offer=(G,q)=>{const k=rkList(G).find(x=>x.id===q.rid);if(!k)return null;const m=k.mentor&&G.F[k.mentor];
   return {ic:"✉",t:`Camp ${q.camp} wants to buy ${rkName(k)}`,d:`Camp ${q.camp} offers a fee of ${fmt(q.fee)} for her · ${rkName(k)} is torn ${m?` · her mentor is ${m.name}`:" · no mentor yet"}`,
    ch:[[`Let her go (+${fmt(q.fee)})`,G=>{G.cash+=q.fee;rkLeave(G,k,"sold");return `${rkName(k)} moved to Camp ${q.camp} · camp +${fmt(q.fee)}`;}],
@@ -6717,10 +6840,10 @@ if(typeof POP_DYN!=="undefined"){
  POP_DYN.rk_quit=(G,q)=>({ic:"⚠",t:`${q.n} quits`,d:`${q.n} packed her bag and left before dawn, leaving a note: "I didn't get any better here."${q.coach?` · ${q.coach} is quiet all day`:""}`,res:"Look after the rookies you have · with a mentor and a few wins, they'll want to stay."});
  POP_DYN.rk_walk=(G,q)=>{if(rkList(G).length>=rkCap(G))return null;const nm=typeof rgNm==="function"?rgNm({f:q.f,k:q.kk,p:q.p},"chiangrai"):"";
   return {ic:"🌱",t:"A kid asks to be a rookie",d:`${nm} is seventeen and has waited outside the gate since morning, asking to train at Sirichai · wage ${fmt(RK_WAGE)}/wk`,
-   ch:[["Accept",G=>{const k=rkNew(G,q.sk,"walk",{f:q.f,k:q.kk,p:q.p,home:"chiangrai"});return `${rkName(k)} has joined · pick her mentor in Camp ▸ Branch`;}],["No.",()=>"The kid gives a wai and walks away."]]};};
+   ch:[["Accept",G=>{const k=rkNew(G,q.sk,"walk",{f:q.f,k:q.kk,p:q.p,home:"chiangrai"});return `${rkName(k)} has joined · pick her mentor in Camp ▸ People ▸ Rookies`;}],["No.",()=>"The kid gives a wai and walks away."]]};};
  POP_DYN.rk_up=(G,q)=>{const B=brOf(G,q.r),F=B&&B.fighters[q.fid];if(!F)return null;const nm=brName(F,q.r);
   return {ic:"🏆",t:`${nm} asks to train at the main camp`,d:`A new provincial champion from the branch in ${RG[q.r].name} wants to train with the older girls at Sirichai ${rkList(G).length>=rkCap(G)?" · but the main camp's dorm is full":""}`,
-   ch:[[rkList(G).length>=rkCap(G)?"Dorm full, keep her at the branch":"Bring her to the main camp",G=>{if(rkList(G).length>=rkCap(G))return `${nm} stays at the branch`;B.fighters.splice(q.fid,1);const k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;const nf=G.F[k.id];nf.rec.w=F.w||0;nf.rec.l=F.l||0;return `${nm} has moved to the main camp · pick her mentor in Camp ▸ Branch`;}],
+   ch:[[rkList(G).length>=rkCap(G)?"Dorm full, keep her at the branch":"Bring her to the main camp",G=>{if(rkList(G).length>=rkCap(G))return `${nm} stays at the branch`;B.fighters.splice(q.fid,1);const x=typeof brReal==="function"?brReal(G,B,F):null;let k;if(x){x.camp="rookie";x.gymName="Sirichai · Rookie";k={id:x.id,f:F.f,k:F.k,p:F.p,home:F.home,mentor:null,loy:70,wage:RK_WAGE,joined:gameWeek(G),from:q.r,last:gameWeek(G)};rkS(G).list.push(k);}else{k=rkNew(G,F.sk,q.r,{f:F.f,k:F.k,p:F.p,home:F.home});k.loy=70;}return `${nm} has moved to the main camp · pick her mentor in Camp ▸ People ▸ Rookies`;}],
     ["Keep her at the branch",()=>`${nm} stays at the branch, the pride of the branch.`]]};};}
 
 /* ---------- the coaching exam ---------- */
@@ -6741,12 +6864,12 @@ function rkHTML(){if(!rkOn(G))return "";const L=rkList(G),cap=rkCap(G),R=roster(
      <div class="meta">Mentor: ${m?`<b>${esc(m.name)}</b>`:`<span class="goldt">none yet</span>`}</div></div>
      </div><div class="brbtns"><button class="btn sm ${m?"":"gold"}" data-act="rkpick" data-v="${k.id}">${m?"Change mentor":"Pick mentor"}</button></div></div>
      ${pick===k.id?`<div class="brcand">${coaches.length?coaches.map(f=>{const ld=rkLoad(G,f.id),full=ld>=rkLic(f)&&k.mentor!==f.id;return `<button class="btn sm ${k.mentor===f.id?"done":""}" data-act="rkset" data-v="${k.id}" data-k="${f.id}" ${full?"disabled":""}>${esc(f.name)} ${ld}/${rkLic(f)}</button>`;}).join(" "):`<p class="meta">Nobody holds a coaching licence yet · sit the exam below</p>`}${m?` <button class="btn sm ghost" data-act="rkset" data-v="${k.id}" data-k="">No mentor</button>`:""} <button class="btn sm ghost" data-act="rkrel" data-v="${k.id}">Release</button></div>`:""}`;};
-  const lic=f=>{const Lv=rkLic(f),why=rkExamOk(G,f),nx=RK_LIC[Lv];return `<div class="kv-row"><span>${esc(f.name)} · ${Lv?`Licence level ${Lv} · coaching ${rkLoad(G,f.id)}/${Lv} · fatigue +${RK_FAT[Lv]}/head/week`:"No licence yet"}</span>${nx?`<button class="btn sm ${why?"":"gold"}" data-act="rkexam" data-v="${f.id}" ${why?"disabled":""}>${why||`Exam level ${Lv+1} ${fmt(nx.fee)}`}</button>`:""}</div>`;};
-  return `<section class="px card rkpage"><h3>🥊 Rookies ${L.length}/${cap}</h3>
-   <p class="meta">Rookies train and fight on their own, every ${RK_GAP} weeks · wage per rookie ${fmt(RK_WAGE)}/week · with a mentor they improve faster and want to stay · without one they win less and grow restless, and may quit · other camps may try to buy them</p>
-   ${L.length?L.map(row).join(""):`<p class="meta center">No rookies yet · provincial champions from the branches will ask to train here, and sometimes a kid walks in asking to join</p>`}
-   <details class="rklic"${UI.rkLicOpen?" open":""}><summary>Coaching licence (5 levels · level = how many rookies she can coach)</summary>${R.map(lic).join("")}</details></section>`;}
-{const h0=typeof brHTML==="function"?brHTML:null;if(h0)brHTML=function(){return rkHTML()+h0();};}
+  const lic=f=>{const Lv=rkLic(f),why=rkExamOk(G,f),nx=RK_LIC[Lv];return `<div class="kv-row"><span>${esc(f.name)} · ${Lv?`Level ${Lv} · coaching ${rkLoad(G,f.id)}/${Lv} · fatigue +${RK_FAT[Lv]}/rookie`:"none yet"}</span>${nx?`<button class="btn sm ${why?"":"gold"}" data-act="rkexam" data-v="${f.id}" ${why?"disabled":""}>${why||`Exam level ${Lv+1} ${fmt(nx.fee)}`}</button>`:""}</div>`;};
+  return `<section class="px card cpane on rkpage"><h3>🥊 Rookies ${L.length}/${cap}</h3>
+   <p class="meta">Train and fight on their own · with a mentor they improve fast and want to stay</p>
+   ${L.length?L.map(row).join(""):`<p class="meta center">No rookies yet · wait for a kid to apply, or a provincial champ from a branch</p>`}
+   <details class="rklic"${UI.rkLicOpen?" open":""}><summary>Coaching licence (level = how many she can coach)</summary>${R.map(lic).join("")}</details></section>`;}
+/* v1.91.475: the rookie card has its own place now — Camp ▸ People ▸ Rookies */
 
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  rkpick:d=>{UI.rkPick=UI.rkPick===d.v?null:d.v;render();},

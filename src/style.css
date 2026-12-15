@@ -4617,3 +4617,30 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .hweek.slim .hstep small{font-size:11px;opacity:.8}.hweek.slim .hstep b{font-size:13px;white-space:nowrap}
 .hweek.slim .hgoal{background:var(--bg2);clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--line)}
 .hweek.slim .hstep{min-height:0;align-items:center}
+/* v1.91.475 camp menu in four groups + chips · upgrade cards */
+.cgroups button{flex:1 1 0;min-width:0;white-space:nowrap}
+.csubchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.csubchips button{flex:0 0 auto;padding:5px 12px;font-size:13px}
+.fgrp{margin:14px 0 6px;font-size:14px;color:var(--gold,#f2c14e)}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.fcard{border:2px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.fcard.locked{opacity:.6}.fcard.max{border-color:rgba(90,200,120,.35)}
+.fc-top{display:flex;gap:8px;align-items:center}.fc-ic{font-style:normal;font-size:22px;width:30px;text-align:center}.fc-n{display:flex;flex-direction:column;min-width:0}.fc-n b{font-size:14px;line-height:1.25}
+.fc-fx{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fc-fx>div{background:rgba(255,255,255,.05);padding:4px 6px;display:flex;flex-direction:column;font-size:12.5px;line-height:1.35}
+.fc-fx small{opacity:.65;font-size:11px}.fc-fx .nx{background:rgba(242,193,78,.1)}.fc-fx .nx span{color:var(--gold,#f2c14e)}
+.fc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.fc-foot details{flex:1;min-width:0}.fc-foot summary{font-size:12px;opacity:.75;cursor:pointer}
+.cgroups button{position:relative}.cgroups .tdot2{position:absolute;top:5px;right:12px;margin:0}
+.csubchips .tdot2{position:static;display:inline-block;margin-left:5px;vertical-align:middle}
+/* v1.91.476 dossier */
+.dsier p{margin:4px 0;line-height:1.45}.ds-hon{margin:8px 0;display:flex;flex-wrap:wrap;gap:4px}.ds-tape{background:rgba(255,255,255,.06);padding:6px 8px;margin:8px 0;font-size:13px;line-height:1.5}
+.dsier h4{margin:10px 0 4px}.ds-row{display:grid;grid-template-columns:42px 1fr;gap:0 6px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07)}.ds-row small{grid-column:2}.ds-row span small{margin-left:4px}
+.dslink{display:block;margin-top:4px;font-size:13px}.dstape{display:block;margin-top:4px}
+.csubchips{flex-wrap:nowrap}.csubchips button{flex:1 1 0;min-width:0;padding:7px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v1.91.477 branch cards + pop-up */
+.brcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.brcard{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:120px;padding:8px;border:2px solid rgba(255,255,255,.15);background-size:cover;background-position:center;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.brcard b{font-size:15px}.brcard.new{background:rgba(242,193,78,.08);border-style:dashed;justify-content:center;align-items:center;text-align:center}
+.brmodal{display:flex;flex-direction:column;gap:8px}.brart{position:relative}.brcv{width:100%;height:auto;display:block;image-rendering:pixelated;background-size:cover;background-position:center}
+.brart-t{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 2px #000}
+.brstats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.brstats>div{background:rgba(255,255,255,.06);padding:4px;text-align:center;display:flex;flex-direction:column}.brstats small{opacity:.65;font-size:11px}
+.brtabs{display:flex}.brtabs button{flex:1 1 0;min-width:0}.brgirls{display:flex;flex-wrap:wrap;gap:4px}
+.brbody .px.card{margin:6px 0}

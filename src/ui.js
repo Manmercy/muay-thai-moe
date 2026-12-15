@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.482";
+const VERSION="1.91.483";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1271,12 +1271,43 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
   <p class="meta">ดาว ★ ยิ่งมาก ยิ่งได้ยาก · ชิ้นที่มี 🔒 ได้จากผลงานเท่านั้น · ชิ้นที่มีป้ายราคา ซื้อจากร้านได้ · ของตกแต่งเปลี่ยนแค่หน้าตาค่าย</p>
   ${cur==="vehicle"?`<div class="dgold"><p class="meta">รถตู้สีทอง: ชนะเสี่ยหมวกทองคำ 10 ครั้ง (ชนะครั้งแรกแล้ว ท้าชิงซ้ำได้ทุก 4 สัปดาห์)</p>
   <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>ท้าชิงเสี่ยหมวกทองคำอีกครั้ง${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</section>`;}
+/* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
+   A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
+const CAMP_GROUPS=[["money","💸","การเงิน",[["money","รายรับรายจ่าย"]]],["camp","🏠","ค่าย",[["fac","สิ่งก่อสร้าง"],["decor","ตกแต่ง"],["hall","ถ้วยรางวัล"]]],
+ ["people","🥊","บุคลากร",[["staff","ครูและนักเรียน"],["rookie","รุ่นน้อง"]]],["biz","🛍","ธุรกิจ",[["merch","สินค้า"],["souv","ของฝาก"],["branch","สาขา"]]]];
+function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();return typeof featOn!=="function"||featOn(k);}
+function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
+  if(k==="souv")return !!souvCount();return false;}
+function campNavHTML(cs){const gs=CAMP_GROUPS.map(([g,ic,n,subs])=>[g,ic,n,subs.filter(([k])=>campSubOn(k))]).filter(x=>x[3].length);
+  const cur=gs.find(x=>x[3].some(([k])=>k===cs))||gs[0];
+  const tag=k=>typeof featTag==="function"?featTag(k):"";
+  return `<div class="seg subtabs csubs cgroups">${gs.map(([g,ic,n,subs])=>`<button data-act="cgroup" data-v="${g}" aria-pressed="${cur===gs.find(x=>x[0]===g)}"><i class="cico">${ic}</i>${n}${subs.some(([k])=>campSubDot(k))?'<i class="tdot2"></i>':""}${subs.map(([k])=>tag(k)).join("")}</button>`).join("")}</div>
+   ${cur[3].length>1?`<div class="seg sm csubchips">${cur[3].map(([k,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}">${n}${campSubDot(k)?'<i class="tdot2"></i>':""}${k==="souv"&&souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`).join("")}</div>`:""}`;}
+/* the upgrade page: one card per facility — what it does now, what the next level adds, the price */
+const FAC_UI={gym:["💪","train",l=>`ผลการฝึก +${l*10}%`],recovery:["🌊","rest",l=>`ฟื้นความล้า +${l*5}/สัปดาห์`],classroom:["🏫","biz",l=>`รับนักเรียนเพิ่ม ${l*3} คน`],
+ brand:["📣","biz",l=>`คนอยากมาเรียน +${l*3} · ชื่อเสียง +${l*.5}`],dorm:["🏠","home",l=>`ห้องนักมวยหลัก ${5+l} ห้อง · กำลังใจ +${l*1.5}/สัปดาห์`],shop:["🛍","biz",null],
+ kitchen:["🌱","rest",l=>`ฟื้นความล้า +${l*2} · บาดเจ็บน้อยลง ${l*20}%`],hill:["💨","train",l=>`ฝึกฟิตได้ผล +${l*20}%`],video:["📼","train",l=>`ความพร้อมในไฟต์ +${(l*.8).toFixed(1)}% · ดูเทปลดครึ่งราคา`],
+ ring:["🥊","train",l=>`EXP +${l*15}% · คนอยากเรียน +${l*3}`],clinic:["🛡","rest",l=>`ฟื้นความล้า +${l*3}/สัปดาห์ · หายเจ็บเร็วขึ้น`],shrine:["🙏","home",l=>`กำลังใจทุกคน +${l*2}/สัปดาห์`],
+ van:["🚐","biz",l=>`คนอยากมาเรียน +${l*4}`],sauna:["🔥","rest",l=>`ฟื้นความล้า +${l*3} · กำลังใจ +${l}/สัปดาห์`],lights:["💡","train",l=>`ผลการฝึกทุกแบบ +${l*6}%`],
+ retreat:["🌙","train",null],airgym:["🛡","train",null],floodwall:["🌊","prot",null],purifier:["😷","prot",null],aircon:["💨","prot",null],hall:["🏆","home",null]};
+const FAC_GRP=[["train","ฝึกซ้อม"],["rest","ฟื้นฟูร่างกาย"],["biz","นักเรียนและรายได้"],["home","ที่พักและขวัญกำลังใจ"],["prot","ป้องกันฤดูกาล"]];
+function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
+  const card=([k,F])=>{const l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k),U=FAC_UI[k]||["🏠","home",null],fx=U[2],cost=l<m?F.cost[l]:null;
+    const now=fx?(l?fx(l):"ยังไม่ได้สร้าง"):(l?`มีแล้ว${m>1?` ระดับ ${l}`:""}`:"ยังไม่ได้สร้าง"),nx=l<m?(fx?fx(l+1):m>1?`ระดับ ${l+1}`:"สร้าง"):null;
+    return `<div class="fcard ${lk?"locked":""} ${l>=m?"max":""}"><div class="fc-top"><i class="fc-ic">${U[0]}</i><div class="fc-n"><b>${F.name}</b><span class="meta">${m>1?`${dots(l,m)} ระดับ ${l}/${m}`:l?"สร้างแล้ว":"ยังไม่มี"}</span></div></div>
+     <div class="fc-fx"><div><small>ตอนนี้</small><span>${now}</span></div>${nx?`<div class="nx"><small>${l?`อัปเป็นระดับ ${l+1}`:"สร้างแล้วได้"}</small><span>${nx}</span></div>`:""}</div>
+     <div class="fc-foot"><details><summary>รายละเอียด</summary><p class="meta">${F.desc}${k==="dorm"?` · ใช้อยู่ ${dormUsed(G)}/${dormRooms(G)} ห้อง${l>=3&&!G.region?" · ระดับ 4–5 เปิดเมื่อเข้าบทภูมิภาค":""}`:""}${k==="shop"?` · <button class="linkbtn" data-act="merchopen">📦 คลังสินค้า</button>`:""}</p></details>
+     ${lk?`<span class="pill">🔒 ${lk}</span>`:cost!=null?`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`:'<span class="pill green">สูงสุด</span>'}</div></div>`;};
+  const open=E.filter(([k])=>!facLocked(G,k)),lk=E.filter(([k])=>facLocked(G,k));
+  return `<section class="px card cpane on"><h3>อัปเกรดค่าย</h3>
+   ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g);return L.length?`<h4 class="fgrp">${n}</h4><div class="fcards">${L.map(card).join("")}</div>`:"";}).join("")}
+   ${lk.length?`<h4 class="fgrp">ปลดล็อกต่อไป</h4><div class="fcards">${lk.slice(0,1).map(card).join("")}</div>`:""}</section>`;}
 function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":c)(UI.csub||"money");
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">ค่าย Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
     <p class="meta">${lv<3?`อัปเกรดอีก ${lv===1?5-facTotal(G):13-facTotal(G)} ขั้น ได้เลื่อนเป็น Lv.${lv+1} ▸`:"ระดับสูงสุดของเดโม"}</p></div></section>
-   <div class="seg subtabs csubs"><button data-act="csub" data-v="money" aria-pressed="${cs==="money"}"><i class="cico">💸</i>เงิน</button>${[["staff","🥊","ทีม"],["fac","🏠","อัปเกรด"],["merch","🛍","สินค้า"],["decor","🌸","ตกแต่ง"],["hall","🏆","ถ้วย"]].filter(([k])=>typeof featOn!=="function"||featOn(k)).map(([k,ic,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}"><i class="cico">${ic}</i>${n}${typeof featTag==="function"?featTag(k):""}</button>`).join("")}${typeof brTabBtn==="function"?brTabBtn(cs):""}${souvHas()?`<button data-act="csub" data-v="souv" aria-pressed="${cs==="souv"}"><i class="cico">🧳</i>ของฝาก${souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`:""}</div>
+   ${campNavHTML(cs)}
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
    <section class="px card cpane ${cs==="money"?"on":""}"><h3>รายรับ-รายจ่ายต่อสัปดาห์</h3>
@@ -1292,13 +1323,12 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
      ${G.fac.daeng<3?`<button class="btn sm gold" data-act="daeng" ${G.cash<DAENG_COST[G.fac.daeng]?"disabled":""}>ส่งอบรม ${fmt(DAENG_COST[G.fac.daeng])}</button>`:'<span class="pill green">สูงสุด</span>'}</div>
     ${staffHTML()}</section>
    </div>
-   <section class="px card cpane ${cs==="fac"?"on":""}"><h3>สิ่งอำนวยความสะดวก</h3><div class="facs">${(()=>{const E=Object.entries(FACILITIES),lk=E.filter(([k])=>facLocked(G,k));return [...E.filter(([k])=>!facLocked(G,k)),...lk.slice(0,1)];})().map(([k,F])=>{const l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k);
-     return `<div class="item fac ${lk?"locked":""}"><div><div class="t">${F.name} ${dots(l,m)}${F.req&&!l&&!lk?' <span class="newb sm">ใหม่</span>':""}</div><div class="meta">${F.desc}${k==="dorm"?` · <b>ห้องนักมวยหลัก ${dormUsed(G)}/${dormRooms(G)}</b>${l>=3&&!G.region?" · ระดับ 4–5 เปิดเมื่อเข้าบทภูมิภาค":""}`:""}${k==="shop"?` · <button class="linkbtn" data-act="merchopen">📦 คลังสินค้า</button>`:""}</div></div>${lk?`<span class="pill">ปลดล็อก: ${lk}</span>`:l<m?`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<F.cost[l]?"disabled":""}>${fmt(F.cost[l])}</button>`:'<span class="pill green">สูงสุด</span>'}</div>`;}).join("")}</div></section>
+   ${cs==="fac"?facPageHTML():""}
    <div class="cpane ${cs==="fac"?"on":""}">${frnHTML()}</div><section class="px card cpane ${cs==="fac"?"on":""}"><h3>ลงทุนพิเศษ</h3>
     <div class="item nw"><div><div class="t">เชิญครูมวยโบราณมาสอน</div><div class="meta">${fmt(18000)} · นักมวยได้แต้มสกิล +1 และค่าสถานะตามสำนัก · คนละครั้งต่อฤดูกาล · เปิดสัปดาห์ 16</div></div><button class="btn sm gold" data-act="mastersOpen" ${G.week<16?"disabled":""}>เลือก</button></div>
     <div class="item nw"><div><div class="t">จัดศึกมวยที่ค่ายศิริชัย</div><div class="meta">${fmt(SHOW_COST)} · ชื่อเสียง +3 ค่ายสวยขึ้น กำลังใจทุกคน +8 · รอบละครั้ง</div></div><button class="btn sm gold" data-act="hostshow" ${G.cash<SHOW_COST||G.week<10||G.flags["show_"+stageOf(G.week)]?"disabled":""}>${G.flags["show_"+stageOf(G.week)]?"จัดแล้ว":"จัดงาน"}</button></div>
     <div class="item nw"><div><div class="t">ปิดหนี้ปู่ชัยทั้งหมด</div><div class="meta">${G.debt>0?`คงเหลือ ${fmt(G.debt)} · ไม่มีดอกเบี้ย หักให้งวดละ ฿5,000 ทุก 4 สัปดาห์ · ปิดก้อนเดียวได้ชื่อเสียง +2 และฉากพิเศษ`:"ปิดหนี้เรียบร้อยแล้ว"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>ปิดหนี้</button>`:'<span class="pill green">เรียบร้อย</span>'}</div></section>
-   ${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">กำลังโหลด…</p></section>`):""}
+   ${cs==="rookie"&&typeof rkHTML==="function"?rkHTML():""}${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">กำลังโหลด…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
    ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>ห้องถ้วยรางวัล</h3>${hallHTML()}</section>
 `;}
@@ -1843,7 +1873,7 @@ function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))|
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">แตะหัวข้อเพื่ออ่านรายละเอียด</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
-  if(m.type==="fighter"){body=fighterHTML(G.F[m.id]);foot=false;}
+  if(m.type==="fighter"){body=fighterHTML(G.F[m.id]);foot=false;}if(m.type==="branch"&&typeof brModalHTML==="function"){body=brModalHTML(m.r);foot=false;}
   if(m.type==="consider"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=considerHTML(o);foot=false;}
   if(m.type==="whatsnew"){body=whatsNewHTML();foot=false;}
   if(m.type==="guide"){body=guideHTML(m.ch);foot=false;}
@@ -3124,7 +3154,7 @@ const ACT={
   intensity:d=>{if(handLocked(G.F[d.f]))return;G.F[d.f].plan.intensity=d.v;save();render();},
   consider:d=>{UI.modal={type:"consider",id:d.v};render();},
   accept:d=>{const o=G.offers.find(x=>x.id===d.v),result=acceptOffer(G,d.v);UI.modal=null;save();if(!result.ok){toast(result.reason);render();return;}toast(`รับไฟต์แล้ว: ${G.F[o.a].name} vs ${G.F[o.b].name} สัปดาห์ ${o.week}`);render();},
-  fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},csub:d=>{UI.csub=d.v;if(d.v==="merch")merchHelpMaybe();render();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
+  fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},cgroup:d=>{const g=CAMP_GROUPS.find(x=>x[0]===d.v);if(!g)return;const L=g[3].filter(([k])=>campSubOn(k));const last=(UI.cgLast||{})[d.v];UI.csub=L.some(([k])=>k===last)?last:(L[0]||[])[0]||"money";if(UI.csub==="merch")merchHelpMaybe();render();},csub:d=>{UI.csub=d.v;(UI.cgLast=UI.cgLast||{})[(CAMP_GROUPS.find(x=>x[3].some(([k])=>k===d.v))||[])[0]]=d.v;if(d.v==="merch")merchHelpMaybe();render();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
   tipnext:()=>{UI.tipIdx++;render();},hideguide:()=>{G.guideHidden=G.week;save();render();},
   tipact:d=>{if(d.k==="setrest"||d.k==="setprep"){ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}}
     else if(d.k==="tab"&&d.sub){UI.csub=d.sub;ACT.tab({v:d.v});}
