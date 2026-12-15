@@ -123,7 +123,10 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapFn("xmasHardResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_hard_result",{camp:xCamp(),score:S.score||0,best:L?L.hb||0:null,runs:L?L.hruns||0:null,decor:typeof xhGot==="function"&&G?xhGot(G):null});}});
   wrapFn("xgFinish",{after:(r,pre,a)=>{const R=a[1]||{},T=typeof xgTier==="function"?xgTier(R.score||0,R.boss):null;
     track("xmas_gang_result",{camp:xCamp(),score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
-  wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return !!(L&&L.fin);},after:(r,seen)=>{const L=xL();track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null});}});
+  /* v1.91.490 (Man: "track how many played the Christmas finale and how many got the outfits") — fun_new = this run gave the comedy outfits; outfits = how many of the 7 she now has */
+  wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return [!!(L&&L.fin),!!(L&&L.fun)];},after:(r,pre)=>{const L=xL(),seen=pre&&pre[0],fun0=pre&&pre[1];let n=null;try{n=typeof XFUN_IDS!=="undefined"&&G?XFUN_IDS.filter(id=>xfunOk(G,id)).length:null;}catch(e){}
+    track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null,fun_new:!!(L&&L.fun)&&!fun0,has_fun:!!(L&&L.fun),outfits:n});}});
+  wrapFn("xfunLetterHTML",{after:()=>{const L=xL();if(!G||!G.flags||G.flags.xfunLetterT)return;G.flags.xfunLetterT=1;track("xmas_fun_letter",{full:!!L&&(L.pts||0)>=(typeof XP_MAX!=="undefined"?XP_MAX:1e9),has_fun:!!(L&&L.fun),started:!!L});}});
   /* v1.91.435 (Man, 10 Dec: "track all of it") — story choices, hearts, money, fight detail, training, cards, side features, progress, performance */
   const GIRLS=["kati","mali","rin","ploy","fah","prod_B","pailin"];let ctx=null;
   /* 1. story choices: which option, in which scene (and whose date / gift / visit it was) */

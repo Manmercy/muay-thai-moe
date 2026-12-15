@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.489";
+const VERSION="1.91.490";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1866,7 +1866,18 @@ const PATCH_V28={id:"2.8",ver:"Muay Thai Moe v2.8",postAt:"2026-12-11T18:00",img
  ["🌱","A gentler start for new camps","A new game opens features one at a time: week 1 has only training, fights, the camp, characters and money, then Coach Daeng teaches each new thing (buttons you haven't tried yet are tagged \"New\") · Old saves stay exactly as they were"],
  ["😊","Faces that match the lines","Every heroine line checked — 157 faces changed to match what she says · no more puffed cheeks on serious lines"]],
  foot:"Got a pair move from sparring yet? Come show it off in the Discord · As for each girl's past, Rin won't tell you — you'll have to get close to them yourself"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.490 (Man, 15 Dec): popup v2.9 — comedy Christmas outfits (finale opens 16 Dec), in-game camp-card entry, invite-a-friend outfits, friendship route, new weekly report + badges, other UI. Discord post held (postAt 2099) until Man approves the draft */
+const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2099-01-01T00:00",img:"discord/news/rin_v2.9.jpg",title:"Christmas gifts + true friends",lead:"Comedy Christmas outfits wait in the finale, open from 16 Dec · The girls can now become true friends, with a story of their own without dating · Plus a new weekly report and badges",items:[
+ ["🎁","Comedy Christmas outfits","Fill the Christmas happiness bar, then watch Christmas night from 16 Dec, no need to wait for the 25th · The new finale has a costume reveal, a vote for the funniest outfit and a timer group photo · You get comedy outfits for all seven girls (Christmas tree, snowman, reindeer, gift box, gingerbread, bell, penguin), both dialogue portraits and pixel sprites · Coach Daeng sends every camp a letter with a preview"],
+ ["🤝","Friendship route · True friends","Your answers decide the relationship, with no button to pick · In key scenes your replies can lean towards friendship or love · At a certain closeness a crossroads scene comes, and you can swear to be true friends · True friends get their own dates, year-end scene, title and bonuses, different from the love side · Baiyok and Pailin can be true friends too · More in the guide chapter \"Friendship\""],
+ ["📮","Send your camp card from the game","Tap 📸 on the camp screen and the card captures your camp exactly as it is · Then tap 📮 to enter the Christmas camp showcase (until 4 Jan): no Discord needed, nothing posted in public · Your first entry gives ✦130 · You join the 5 Jan prize draw along with the Discord posts"],
+ ["💌","Invite friends, get sparkly outfits","Settings ▸ Invite friends has your camp's code and link · A friend who starts a new camp through it gets the Best Friends lavender outfit (heart sparkles), and so do you · When 3 friends reach week 4 you get the Our Gang sky-blue outfit; 5 friends give the Rainbow Starlight outfit + a title"],
+ ["📊","A new weekly report","At the end of the week, watch your camp power climb in pixel bars with sound and sparkles · How much your fighters grew, how many fights you won, how many days in a row you played · Break the camp record and a rocket takes off"],
+ ["🏅","12 badges","10 levels each, bronze to diamond · Training, wins, KOs, teaching classes, making merit and more · New levels pay star shards · See them in \"Trophies & badges\" · Old saves are counted back already"],
+ ["🥊","Fight styles really play out in the ring","Pressure pins counter-fighters on the ropes · Inside fighters clinch counters shut · Footwork keeps range · Counters can crit · Every weapon has its own effect · Every guide chapter has a pixel picture"],
+ ["🏠","A fresh look in many places","Home keeps just one \"This week\" card · The fights page shows the whole year for everyone · The camp menu is split into 4 groups · Swipe left and right to change tabs on phones · Pixel icons across the whole game · Shorter prologue · Free activities work even when cash is in the red"]],
+ foot:"The Christmas finale opens on 16 Dec! If your bar isn't full yet, fill it before 4 Jan · And if you chose to be Rin's friend instead… Rin is happy too"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -2109,7 +2120,8 @@ function sceneVid(name,next){if(typeof document==="undefined"||navigator.webdriv
 function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoachOn()?{name:QCOACH_NAME,color:"#2fb7a8"}:{name:c.tel?"Coach Daeng (on the phone)":"Coach Daeng",color:"#d98a4a"}):c.n==="npc"?{name:c.who||"",color:"#8fbf6a"}:(SPK[c.n]||{name:""});
   const who=c.n==="me"?esc(G.player.name):c.n==="nar"?"":esc(sp.name||"");
   const spk=c.n||S.lastN;if(c.n)S.lastN=c.n;
-  const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():BGIMG[S.bg];
+  /* v1.91.490 (Man, 15 Dec): the camp at night wears its Christmas lights during the event (same switch as the Christmas buildings) */
+  const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():S.bg==="camp_night"&&typeof xmasOn==="function"&&xmasOn()&&SETTINGS.xcamp!==false?"bg_camp_night_xmas.webp":BGIMG[S.bg];
   /* v1.91.68 (Man): the manager stands on stage at the girls' scale once he has a face line (left, the girl moves right) */
   /* v1.91.68 (Man): players can hide him (Settings) — the "try in a scene" preview always shows him */
   const mOn=S.mgr&&(S.mlook||SETTINGS.mgrShow!==false);

@@ -14147,7 +14147,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.489";
+const VERSION="1.91.490";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -16014,7 +16014,18 @@ const PATCH_V28={id:"2.8",ver:"Muay Thai Moe v2.8",postAt:"2026-12-11T18:00",img
  ["🌱","ค่ายใหม่เริ่มง่ายขึ้น","เริ่มเกมใหม่จะเปิดระบบทีละอย่าง สัปดาห์แรกมีแค่ ซ้อม ไฟต์ ค่าย ตัวละคร เงิน แล้วครูแดงสอนของใหม่ทีละเรื่อง (ปุ่มที่ยังไม่เคยกดมีป้าย \"ใหม่\") · เซฟเก่าเหมือนเดิมทุกอย่าง"],
  ["😊","สีหน้าตรงกับบทพูด","ไล่เช็กบทพูดของสาว ๆ ทุกบรรทัด เปลี่ยนสีหน้าให้เข้ากับคำพูด 157 จุด · ไม่มีแก้มป่องตอนพูดจริงจังแล้ว"]],
  foot:"ใครจับคู่ซ้อมจนได้ท่าคู่แล้ว มาอวดในดิสคอร์ดได้นะคะ · ส่วนเรื่องอดีตของแต่ละคน รินไม่เล่าให้ฟังก่อนหรอก ต้องสนิทกันเองค่ะ"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.490 (Man, 15 Dec): popup v2.9 — comedy Christmas outfits (finale opens 16 Dec), in-game camp-card entry, invite-a-friend outfits, friendship route, new weekly report + badges, other UI. Discord post held (postAt 2099) until Man approves the draft */
+const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2099-01-01T00:00",img:"discord/news/rin_v2.9.jpg",title:"ของขวัญคริสต์มาส + เพื่อนแท้",lead:"ชุดตลกคริสต์มาสรออยู่ในฉากจบ ดูได้ตั้งแต่ 16 ธ.ค. · สาว ๆ เป็นเพื่อนแท้กันได้แล้ว ไม่ต้องเป็นแฟนก็มีเรื่องราวของตัวเอง · หน้าสรุปสัปดาห์กับเหรียญรางวัลใหม่ค่ะ",items:[
+ ["🎁","ชุดตลกของขวัญคริสต์มาส","เติมหลอดความสุขคริสต์มาสให้เต็ม แล้วดูฉากคืนคริสต์มาสได้ตั้งแต่ 16 ธ.ค. ไม่ต้องรอวันที่ 25 · ฉากจบใหม่มีเปิดชุด โหวตชุดที่ตลกที่สุด ถ่ายรูปหมู่ตั้งเวลา · ได้ชุดตลกของสาว ๆ ทั้งเจ็ดคน (ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน) ทั้งภาพในบทสนทนาและตัวพิกเซล · ครูแดงส่งจดหมายพร้อมภาพตัวอย่างให้ทุกค่าย"],
+ ["🤝","รูทมิตรภาพ · เพื่อนแท้","ความสัมพันธ์เป็นไปตามคำตอบของคุณเอง ไม่มีปุ่มเลือก · ตอบในฉากสำคัญให้เอนไปทางเพื่อนหรือทางรักก็ได้ · สนิทถึงจุดหนึ่งจะมีฉากทางแยก แล้วสาบานเป็นเพื่อนแท้ได้ · เพื่อนแท้มีเดต ฉากปิดปี ฉายา และโบนัสของตัวเองที่ไม่เหมือนฝั่งคนรัก · ใบหยกกับไพลินก็เป็นเพื่อนแท้ได้ · อ่านเพิ่มในคู่มือบท \"มิตรภาพ\""],
+ ["📮","ส่งการ์ดอวดค่ายจากในเกม","กด 📸 ที่หน้าค่าย การ์ดจะถ่ายค่ายจริงตอนนั้นเลย · แล้วกด 📮 ส่งเข้ากิจกรรมอวดค่ายคริสต์มาสได้ (ถึง 4 ม.ค.) ไม่ต้องมีดิสคอร์ด ไม่ขึ้นห้องสาธารณะ · ส่งครั้งแรกได้ ✦130 · ร่วมจับรางวัลวันที่ 5 ม.ค. พร้อมคนที่โพสต์ในดิสคอร์ด"],
+ ["💌","ชวนเพื่อน รับชุดวิบวับ","ตั้งค่า ▸ ชวนเพื่อน มีโค้ดและลิงก์ของค่ายคุณ · เพื่อนเริ่มค่ายใหม่ผ่านลิงก์ ได้ชุดเพื่อนซี้สีม่วงลาเวนเดอร์ (ประกายหัวใจ) ทั้งสองฝั่ง · เพื่อนเล่นถึงสัปดาห์ 4 ครบ 3 คนได้ชุดแก๊งค่ายเราสีฟ้าคราม ครบ 5 คนได้ชุดสายรุ้งประกายดาว + ฉายา"],
+ ["📊","สรุปสัปดาห์แบบใหม่","จบสัปดาห์แล้วเห็นพลังค่ายไต่ขึ้นเป็นแท่งพิกเซล มีเสียงและประกาย · นักมวยโตขึ้นเท่าไร ชนะกี่ไฟต์ เล่นติดกันกี่วัน · ทำลายสถิติค่ายมีจรวดพุ่งด้วยค่ะ"],
+ ["🏅","เหรียญรางวัล 12 แบบ","เหรียญละ 10 ระดับ ทองแดงถึงเพชร · ซ้อม ชนะ น็อก สอนคลาส ทำบุญ ฯลฯ · ขึ้นระดับใหม่ได้เศษดาว · ดูได้ในห้อง \"ถ้วยและเหรียญ\" · เซฟเก่านับย้อนหลังให้แล้ว"],
+ ["🥊","สไตล์มวยมีผลบนเวทีจริง","บุกกดดันต้อนสายสวนติดเชือก · สายวงในปล้ำปิดการสวน · สายเท้ารักษาระยะ · หมัดสวนติดคริติคอลได้ · ทุกอาวุธมีเอฟเฟกต์ของตัวเอง · คู่มือทุกบทมีภาพพิกเซลอธิบาย"],
+ ["🏠","หน้าตาใหม่หลายจุด","หน้าหลักเหลือการ์ด \"สัปดาห์นี้\" ใบเดียว · หน้าไฟต์มีตารางทั้งปีของทุกคน · เมนูค่ายแบ่ง 4 กลุ่ม · ปัดซ้ายขวาเปลี่ยนแท็บบนมือถือ · ไอคอนเป็นพิกเซลทั้งเกม · บทนำสั้นลง · ทำกิจกรรมฟรีได้แม้เงินติดลบ"]],
+ foot:"ฉากจบคริสต์มาสเปิดวันที่ 16 ธ.ค. นะคะ ใครหลอดยังไม่เต็มรีบเติมก่อน 4 ม.ค. ค่ะ · ส่วนใครเลือกเป็นเพื่อนกับรินแทน… รินก็ดีใจนะคะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -16257,7 +16268,8 @@ function sceneVid(name,next){if(typeof document==="undefined"||navigator.webdriv
 function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoachOn()?{name:QCOACH_NAME,color:"#2fb7a8"}:{name:c.tel?"ครูแดง (โทรมา)":"ครูแดง",color:"#d98a4a"}):c.n==="npc"?{name:c.who||"",color:"#8fbf6a"}:(SPK[c.n]||{name:""});
   const who=c.n==="me"?esc(G.player.name):c.n==="nar"?"":esc(sp.name||"");
   const spk=c.n||S.lastN;if(c.n)S.lastN=c.n;
-  const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():BGIMG[S.bg];
+  /* v1.91.490 (Man, 15 Dec): the camp at night wears its Christmas lights during the event (same switch as the Christmas buildings) */
+  const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():S.bg==="camp_night"&&typeof xmasOn==="function"&&xmasOn()&&SETTINGS.xcamp!==false?"bg_camp_night_xmas.webp":BGIMG[S.bg];
   /* v1.91.68 (Man): the manager stands on stage at the girls' scale once he has a face line (left, the girl moves right) */
   /* v1.91.68 (Man): players can hide him (Settings) — the "try in a scene" preview always shows him */
   const mOn=S.mgr&&(S.mlook||SETTINGS.mgrShow!==false);
@@ -27892,7 +27904,10 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapFn("xmasHardResult",{after:(r,pre,a)=>{const S=a[0]||{},L=xL();track("xmas_hard_result",{camp:xCamp(),score:S.score||0,best:L?L.hb||0:null,runs:L?L.hruns||0:null,decor:typeof xhGot==="function"&&G?xhGot(G):null});}});
   wrapFn("xgFinish",{after:(r,pre,a)=>{const R=a[1]||{},T=typeof xgTier==="function"?xgTier(R.score||0,R.boss):null;
     track("xmas_gang_result",{camp:xCamp(),score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
-  wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return !!(L&&L.fin);},after:(r,seen)=>{const L=xL();track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null});}});
+  /* v1.91.490 (Man: "track how many played the Christmas finale and how many got the outfits") — fun_new = this run gave the comedy outfits; outfits = how many of the 7 she now has */
+  wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return [!!(L&&L.fin),!!(L&&L.fun)];},after:(r,pre)=>{const L=xL(),seen=pre&&pre[0],fun0=pre&&pre[1];let n=null;try{n=typeof XFUN_IDS!=="undefined"&&G?XFUN_IDS.filter(id=>xfunOk(G,id)).length:null;}catch(e){}
+    track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null,fun_new:!!(L&&L.fun)&&!fun0,has_fun:!!(L&&L.fun),outfits:n});}});
+  wrapFn("xfunLetterHTML",{after:()=>{const L=xL();if(!G||!G.flags||G.flags.xfunLetterT)return;G.flags.xfunLetterT=1;track("xmas_fun_letter",{full:!!L&&(L.pts||0)>=(typeof XP_MAX!=="undefined"?XP_MAX:1e9),has_fun:!!(L&&L.fun),started:!!L});}});
   /* v1.91.435 (Man, 10 Dec: "track all of it") — story choices, hearts, money, fight detail, training, cards, side features, progress, performance */
   const GIRLS=["kati","mali","rin","ploy","fah","prod_B","pailin"];let ctx=null;
   /* 1. story choices: which option, in which scene (and whose date / gift / visit it was) */
@@ -28410,7 +28425,7 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="e9a43d634a";
+var B="0ddb52d05f";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
