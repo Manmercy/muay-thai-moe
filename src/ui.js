@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.484";
+const VERSION="1.91.485";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -3433,6 +3433,16 @@ ACT.ganttall=()=>{UI.ganttAll=!UI.ganttAll;render();};
 function campPower(G){return roster(G).reduce((n,f)=>n+ovr(f.a),0);}
 function playStreak(){try{const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),y=new Date(d-864e5),yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
   const S=JSON.parse(localStorage.getItem("mtm-streak")||"{}");if(S.last!==k){S.n=S.last===yk?(S.n||0)+1:1;S.last=k;localStorage.setItem("mtm-streak",JSON.stringify(S));}return S.n||1;}catch(e){return 1;}}
+/* v1.91.485 (Man: "animation and cool sound effects for the Duolingo-style report") — plays once per week when the report opens:
+   bars rise one by one with climbing ticks, numbers count up, this week's bar bursts gold with a chime, the streak flame pops */
+function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
+  const rm=JUICE_RM(),bars=[...H.querySelectorAll(".wh-bar")],n=bars.length,step=60,t0=120,end=t0+Math.max(0,n-1)*step+420;
+  H.classList.add("go");
+  if(!rm)bars.forEach((b,i)=>setTimeout(()=>{if(!H.isConnected)return;AU.sfx("whrise"+i);},t0+i*step));
+  H.querySelectorAll(".whn").forEach(el=>{const to=parseFloat(el.dataset.to),fr=parseFloat(el.dataset.from||"0");if(isNaN(to))return;if(rm){el.textContent=to.toFixed(1);return;}
+    const T0=performance.now(),D=Math.max(500,end-80);el.textContent=fr.toFixed(1);const tick=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-T0)/D),e=1-Math.pow(1-k,3);el.textContent=(fr+(to-fr)*e).toFixed(1);if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});
+  setTimeout(()=>{if(!H.isConnected)return;H.classList.add("burst");AU.sfx("whup");if(navigator.vibrate&&!rm)try{navigator.vibrate(18);}catch(e){}},end);
+  const fl=H.querySelector(".wh-streak.hot");if(fl)setTimeout(()=>{if(!H.isConnected)return;fl.classList.add("pop");AU.sfx("whflame");},end+520);}
 function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const pts=Object.keys(G.tl||{}).map(Number).sort((a,b)=>a-b).map(k=>G.tl[k]).filter(t=>t.s===S&&t.pw!=null).slice(-8);
   const gain=(r.gains||[]).reduce((n,x)=>n+Object.values(x.gains||{}).reduce((a,b)=>a+b,0),0);
@@ -3442,6 +3452,7 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const first=pts[0].pw,last=pts[pts.length-1].pw,pct=first>0?Math.round((last-first)/first*100):0;
   const head=wins?`ชนะ ${wins} ไฟต์! ค่ายของคุณกำลังมาแรง`:gain>=1?"ค่ายของคุณแข็งแกร่งขึ้น!":gain>0?"นักมวยของคุณพัฒนาขึ้นอีกก้าว":"สัปดาห์นี้พักฟื้น เตรียมพุ่งต่อ";
   const st=playStreak();
-  return `<div class="whero"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +${gain.toFixed(1)}`:"ไม่มีใครฝึกเพิ่มสัปดาห์นี้"}${pct>0&&pts.length>2?` · โตขึ้น ${pct}% ใน ${pts.length-1} สัปดาห์`:""}</em></div>
-    <span class="wh-streak" title="เข้ามาเล่นติดกัน ${st} วัน">🔥<b>${st}</b><small>วันติด</small></span></div>
-   ${pts.length<3?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now">${pts[pts.length-1].pw.toFixed(1)}</b><small>กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3</small></div>`:`<div class="wh-chart" style="--n:${pts.length}">${pts.map((p,i)=>`<div class="wh-bar${i===pts.length-1?" now":""}" style="--h:${Math.round(18+82*(p.pw-lo)/rng)}%;--d:${i*.06}s"><i></i><small>${i===pts.length-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}</div>`;}
+  const wk=(G.season||1)+":"+G.week,pend=UI.whKey!==wk;if(pend)setTimeout(whPlay,60);
+  return `<div class="whero${pend?" pend":""}"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"ไม่มีใครฝึกเพิ่มสัปดาห์นี้"}${pct>0&&pts.length>2?` · โตขึ้น ${pct}% ใน ${pts.length-1} สัปดาห์`:""}</em></div>
+    <span class="wh-streak${st>1?" hot":""}" title="เข้ามาเล่นติดกัน ${st} วัน">🔥<b>${st}</b><small>วันติด</small></span></div>
+   ${pts.length<3?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${pts[pts.length-1].pw.toFixed(1)}">${pts[pts.length-1].pw.toFixed(1)}</b><small>กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3</small></div>`:`<div class="wh-chart" style="--n:${pts.length}">${pts.map((p,i)=>`<div class="wh-bar${i===pts.length-1?" now":""}" style="--h:${Math.round(18+82*(p.pw-lo)/rng)}%;--d:${i*.06}s"><i></i><small>${i===pts.length-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}</div>`;}

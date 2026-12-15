@@ -8713,6 +8713,10 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     if(kind==="pop"){this.tone(t,{f:1200,type:"sine",dur:.22,peak:.04});this.noiseHit(t+.25,{f:700,type:"lowpass",dur:.45,peak:.32});this.noiseHit(t+.3,{f:3000,type:"highpass",dur:.3,peak:.08});} /* v1.86: fireworks */
     if(kind==="champ"){[392,523,659,784,1047].forEach((f,i)=>this.tone(t+i*.13,{f,type:"triangle",dur:i===4?1.1:.3,peak:.22}));this.noiseHit(t+.7,{f:3300,type:"highpass",dur:.7,peak:.25});this.cheer(1);}
     if(kind==="lose"){[392,349,311,262].forEach((f,i)=>this.tone(t+i*.22,{f,type:"triangle",dur:i===3?.6:.22,peak:.2}));}
+    /* v1.91.485 (Man: the Duolingo-style report needs juice) — a rising bar tick (pitch climbs a pentatonic step per bar) and the "camp levelled up" chime */
+    if(kind.startsWith("whrise")){const i=+kind.slice(6)||0,P=[523,587,659,784,880,1047,1175,1319,1568];const f=P[Math.min(i,P.length-1)];this.tone(t,{f,type:"square",dur:.06,peak:.1});this.tone(t,{f:f*2,type:"triangle",dur:.09,peak:.05});}
+    if(kind==="whup"){[784,988,1175,1568].forEach((f,i)=>this.tone(t+i*.07,{f,type:"triangle",dur:i===3?.55:.12,peak:.2}));this.tone(t+.21,{f:2093,type:"sine",dur:.7,peak:.06});this.noiseHit(t+.2,{f:5000,type:"highpass",dur:.35,peak:.07});}
+    if(kind==="whflame"){this.noiseHit(t,{f:1800,type:"bandpass",q:.6,dur:.28,peak:.18,sweep:.5});this.tone(t+.05,{f:660,to:1320,type:"triangle",dur:.18,peak:.1});}
     if(kind==="tick"){this.tone(t,{f:1500,type:"triangle",dur:.03,peak:.14});}
     if(kind==="choose"){this.tone(t,{f:660,type:"square",dur:.05,peak:.14});this.tone(t+.05,{f:990,type:"square",dur:.06,peak:.12});}
     if(kind==="level"){[523,659,784,1046].forEach((f,i)=>this.tone(t+i*.09,{f,type:"square",dur:.12,peak:.15}));}
@@ -8927,7 +8931,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.484";
+const VERSION="1.91.485";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12362,6 +12366,16 @@ ACT.ganttall=()=>{UI.ganttAll=!UI.ganttAll;render();};
 function campPower(G){return roster(G).reduce((n,f)=>n+ovr(f.a),0);}
 function playStreak(){try{const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),y=new Date(d-864e5),yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
   const S=JSON.parse(localStorage.getItem("mtm-streak")||"{}");if(S.last!==k){S.n=S.last===yk?(S.n||0)+1:1;S.last=k;localStorage.setItem("mtm-streak",JSON.stringify(S));}return S.n||1;}catch(e){return 1;}}
+/* v1.91.485 (Man: "animation and cool sound effects for the Duolingo-style report") — plays once per week when the report opens:
+   bars rise one by one with climbing ticks, numbers count up, this week's bar bursts gold with a chime, the streak flame pops */
+function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
+  const rm=JUICE_RM(),bars=[...H.querySelectorAll(".wh-bar")],n=bars.length,step=60,t0=120,end=t0+Math.max(0,n-1)*step+420;
+  H.classList.add("go");
+  if(!rm)bars.forEach((b,i)=>setTimeout(()=>{if(!H.isConnected)return;AU.sfx("whrise"+i);},t0+i*step));
+  H.querySelectorAll(".whn").forEach(el=>{const to=parseFloat(el.dataset.to),fr=parseFloat(el.dataset.from||"0");if(isNaN(to))return;if(rm){el.textContent=to.toFixed(1);return;}
+    const T0=performance.now(),D=Math.max(500,end-80);el.textContent=fr.toFixed(1);const tick=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-T0)/D),e=1-Math.pow(1-k,3);el.textContent=(fr+(to-fr)*e).toFixed(1);if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});
+  setTimeout(()=>{if(!H.isConnected)return;H.classList.add("burst");AU.sfx("whup");if(navigator.vibrate&&!rm)try{navigator.vibrate(18);}catch(e){}},end);
+  const fl=H.querySelector(".wh-streak.hot");if(fl)setTimeout(()=>{if(!H.isConnected)return;fl.classList.add("pop");AU.sfx("whflame");},end+520);}
 function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const pts=Object.keys(G.tl||{}).map(Number).sort((a,b)=>a-b).map(k=>G.tl[k]).filter(t=>t.s===S&&t.pw!=null).slice(-8);
   const gain=(r.gains||[]).reduce((n,x)=>n+Object.values(x.gains||{}).reduce((a,b)=>a+b,0),0);
@@ -12371,9 +12385,10 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const first=pts[0].pw,last=pts[pts.length-1].pw,pct=first>0?Math.round((last-first)/first*100):0;
   const head=wins?` wins ${wins}! Your camp is on fire`:gain>=1?"Your camp got stronger!":gain>0?"Your fighters took another step up":"A recovery week — ready to climb again";
   const st=playStreak();
-  return `<div class="whero"><div class="wh-top"><div class="wh-t"><small>YOUR CAMP POWER</small><b>${head}</b><em>${gain>0?`Your fighters grew +${gain.toFixed(1)}`:"No one trained harder this week"}${pct>0&&pts.length>2?` · up ${pct}% in ${pts.length-1} weeks`:""}</em></div>
-    <span class="wh-streak" title="Played ${st} days">🔥<b>${st}</b><small>day streak</small></span></div>
-   ${pts.length<3?`<div class="wh-delta">Camp power <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now">${pts[pts.length-1].pw.toFixed(1)}</b><small>The camp power chart starts from week 3</small></div>`:`<div class="wh-chart" style="--n:${pts.length}">${pts.map((p,i)=>`<div class="wh-bar${i===pts.length-1?" now":""}" style="--h:${Math.round(18+82*(p.pw-lo)/rng)}%;--d:${i*.06}s"><i></i><small>${i===pts.length-1?"This week":""+p.w}</small></div>`).join("")}</div>`}</div>`;}
+  const wk=(G.season||1)+":"+G.week,pend=UI.whKey!==wk;if(pend)setTimeout(whPlay,60);
+  return `<div class="whero${pend?" pend":""}"><div class="wh-top"><div class="wh-t"><small>Your camp power</small><b>${head}</b><em>${gain>0?`Your fighters improved by +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"No one trained harder this week"}${pct>0&&pts.length>2?` · up ${pct}% in ${pts.length-1} weeks`:""}</em></div>
+    <span class="wh-streak${st>1?" hot":""}" title="Days played in a row: ${st} days">🔥<b>${st}</b><small>day streak</small></span></div>
+   ${pts.length<3?`<div class="wh-delta">Camp power <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${pts[pts.length-1].pw.toFixed(1)}">${pts[pts.length-1].pw.toFixed(1)}</b><small>The camp power chart starts from week 3</small></div>`:`<div class="wh-chart" style="--n:${pts.length}">${pts.map((p,i)=>`<div class="wh-bar${i===pts.length-1?" now":""}" style="--h:${Math.round(18+82*(p.pw-lo)/rng)}%;--d:${i*.06}s"><i></i><small>${i===pts.length-1?"This week":""+p.w}</small></div>`).join("")}</div>`}</div>`;}
 
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:

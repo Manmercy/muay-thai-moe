@@ -56,6 +56,10 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     if(kind==="pop"){this.tone(t,{f:1200,type:"sine",dur:.22,peak:.04});this.noiseHit(t+.25,{f:700,type:"lowpass",dur:.45,peak:.32});this.noiseHit(t+.3,{f:3000,type:"highpass",dur:.3,peak:.08});} /* v1.86: fireworks */
     if(kind==="champ"){[392,523,659,784,1047].forEach((f,i)=>this.tone(t+i*.13,{f,type:"triangle",dur:i===4?1.1:.3,peak:.22}));this.noiseHit(t+.7,{f:3300,type:"highpass",dur:.7,peak:.25});this.cheer(1);}
     if(kind==="lose"){[392,349,311,262].forEach((f,i)=>this.tone(t+i*.22,{f,type:"triangle",dur:i===3?.6:.22,peak:.2}));}
+    /* v1.91.485 (Man: the Duolingo-style report needs juice) — a rising bar tick (pitch climbs a pentatonic step per bar) and the "camp levelled up" chime */
+    if(kind.startsWith("whrise")){const i=+kind.slice(6)||0,P=[523,587,659,784,880,1047,1175,1319,1568];const f=P[Math.min(i,P.length-1)];this.tone(t,{f,type:"square",dur:.06,peak:.1});this.tone(t,{f:f*2,type:"triangle",dur:.09,peak:.05});}
+    if(kind==="whup"){[784,988,1175,1568].forEach((f,i)=>this.tone(t+i*.07,{f,type:"triangle",dur:i===3?.55:.12,peak:.2}));this.tone(t+.21,{f:2093,type:"sine",dur:.7,peak:.06});this.noiseHit(t+.2,{f:5000,type:"highpass",dur:.35,peak:.07});}
+    if(kind==="whflame"){this.noiseHit(t,{f:1800,type:"bandpass",q:.6,dur:.28,peak:.18,sweep:.5});this.tone(t+.05,{f:660,to:1320,type:"triangle",dur:.18,peak:.1});}
     if(kind==="tick"){this.tone(t,{f:1500,type:"triangle",dur:.03,peak:.14});}
     if(kind==="choose"){this.tone(t,{f:660,type:"square",dur:.05,peak:.14});this.tone(t+.05,{f:990,type:"square",dur:.06,peak:.12});}
     if(kind==="level"){[523,659,784,1046].forEach((f,i)=>this.tone(t+i*.09,{f,type:"square",dur:.12,peak:.15}));}

@@ -41920,5 +41920,8 @@
  "ป้ายค่ายศิริชัยสีซีดจนแทบอ่านไม่ออก ข้างในยังมีเสียงหมัดกระทบกระสอบ": "The Sirichai Camp sign has faded until you can barely read it. Inside, someone is still hitting the bag.",
  "“ค่ายศิริชัยเป็นของหลานแล้ว เหลือนักมวยคนเดียวชื่อกะทิ ช่วยดูแลเธอด้วยนะ — ปู่ชัย”": "“Sirichai Camp is yours now. There's one fighter left, Kati. Please look after her. — Grandpa Chai”",
  "ฝนเพิ่งหยุด คุณมาถึงตำบลเล็ก ๆ ที่เคยอยู่ตอนเด็ก ในมือมีจดหมายฉบับสุดท้ายของปู่": "The rain has just stopped. You arrive in the little town you lived in as a child, Grandpa's last letter in your hand.",
- "แถบ<b>แดง</b>คือกะทิ แถบ<b>ฟ้า</b>คือคู่ชก ยาวกว่าแปลว่าเก่งกว่าด้านนั้น คู่นี้อ่อนกว่า กด<b>ขึ้นชก!</b>ได้เลย": "The <b>red</b> bars are Kati, the <b>blue</b> ones her opponent; longer means stronger there. This one is weaker. Tap <b>Fight!</b>"
+ "แถบ<b>แดง</b>คือกะทิ แถบ<b>ฟ้า</b>คือคู่ชก ยาวกว่าแปลว่าเก่งกว่าด้านนั้น คู่นี้อ่อนกว่า กด<b>ขึ้นชก!</b>ได้เลย": "The <b>red</b> bars are Kati, the <b>blue</b> ones her opponent; longer means stronger there. This one is weaker. Tap <b>Fight!</b>",
+ "\" title=\"เข้ามาเล่นติดกัน ": "\" title=\"Days played in a row: ",
+ "นักมวยของคุณเก่งขึ้นรวม +<b class=\"whn\" data-to=\"": "Your fighters improved by +<b class=\"whn\" data-to=\"",
+ "\"><div class=\"wh-top\"><div class=\"wh-t\"><small>พลังค่ายของคุณ</small><b>": "\"><div class=\"wh-top\"><div class=\"wh-t\"><small>Your camp power</small><b>"
 }
