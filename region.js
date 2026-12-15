@@ -1444,7 +1444,11 @@ const RG_JEALP={
    ploy:["ไปกับ{c}มาเหรอ ก็ดีนี่ …ทำไมต้องถามด้วย","พี่ไม่ได้รอนะ ไฟห้องพี่เปิดอยู่เพราะอ่านหนังสือ …เล่มเดิม หน้าเดิม ทั้งคืน"],
    fah:["อ๋อ ไปกับ{c}มาล่ะสิ! ฟ้าไม่ได้งอนนะ! แค่…หิว!","ฟ้าไม่สนหรอกนะ! …แต่นายถือของให้{c}ด้วยใช่ไหม ฟ้าเห็นนะ!"]}};
 /* kind: "near" when she is standing next to the champion, "date" after a night out with her */
-function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
+/* v1.91.486 (Man): a sworn friend (friendship route) doesn't sulk — she teases like a friend, no morale cost */
+const RG_FRTEASE={kati:"ผู้จัดการไปกับ{c}มาเหรอคะ! คราวหน้าชวนหนูด้วยนะ หนูอยากรู้จัก{c}บ้าง",mali:"ไปกับ{c}มาใช่ไหมคะ~ เล่าให้มะลิฟังหน่อย ร้านไหนอร่อย มะลิจะจดไว้~",
+ rin:"ไปกับ{c}มาค่ะ? ดี ข้อมูลคู่แข่งจากคนที่ใกล้ที่สุด เล่าให้ฉันฟังทีหลังนะคะ",ploy:"ไปกับ{c}มาเหรอ ดีแล้ว เธอต้องการเพื่อนในวงการเหมือนกัน",
+ fah:"ไปเดินกับ{c}มาเหรอ! ครั้งหน้าชวนฟ้าด้วยดิ! ฟ้าจะได้ท้าวิ่งแข่ง"};
+function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if(typeof isFriendz==="function"&&isFriendz(G,g.id))return [{n:g.id,f:"happy",l:"casual",t:(RG_FRTEASE[g.id]||"ไปกับ{c}มาเหรอ สนุกไหม").replace(/\{c\}/g,champ)}];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
   return [{n:g.id,f:"pout",l:"casual",t:P[k].replace(/\{c\}/g,champ)},{fx:G2=>{const R2=G2.region;R2.jealN=(R2.jealN||0)+1;if(mood){const f=G2.F[g.id];if(f)f.morale=Math.max(0,(f.morale||0)-mood);}}}];}
 const RG_PROV={};
 const RG_DATE={};
