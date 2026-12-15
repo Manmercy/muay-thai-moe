@@ -1477,6 +1477,7 @@ function acceptOffer(G,oid){const o=G.offers.find(x=>x.id===oid);
   if(!o)return {ok:false,reason:"This offer is no longer available"};
   if(regionBlock(G,o.week))return {ok:false,reason:"The whole camp is away at the Four Regions Championship this week"};
   if(typeof isAway==="function"&&isAway(G,o.a)&&G.F[o.a].awayAbs>absWeek(G)+(o.week-G.week))return {ok:false,reason:`${G.F[o.a].name} isn't back at camp yet — can't take a fight that week`};
+  {const gb=typeof alGigBlock==="function"&&alGigBlock(G,o.a,o.week);if(gb)return {ok:false,reason:gb};}
   if(o.status==="conflict")return {ok:false,reason:o.reason};
   const clash=(G.bookings||[]).find(b=>b.week===o.week&&[o.a,o.b].some(id=>id===b.a||id===b.b));
   const duplicate=(G.bookings||[]).some(b=>b.id==="b"+oid);
@@ -1671,6 +1672,7 @@ function weekTrain(G){
   for(const f of roster(G)){if(f.id==="rin"&&G.rinSpyAbs===gameWeek(G)){/* v1.91.80: Rin was out spying this week */f.gains={};f.xpGain=0;f.fatigue=clamp(f.fatigue-5,0,100);if(f.injury>0)f.injury--;continue;}
     if(typeof isAway==="function"&&isAway(G,f.id)){/* v1.89.11: she left camp for a while — no training, just rest */f.gains={};f.xpGain=0;f.fatigue=clamp(f.fatigue-10,0,100);if(f.injury>0)f.injury--;continue;}trainWeek(G,f,rng);}
   if(typeof sparWeekPost==="function")sparWeekPost(G);
+  if(typeof alGigWeek==="function")alGigWeek(G,rng); /* v1.91.461 Alicia's concert weeks (rgd_deep.js) */
   // v1.15: Ploy's raw talent makes her near-untouchable early; the edge fades by the district round
   if(G.F.ploy)G.F.ploy.aura=ployAura(G.week,G);
   for(const f of Object.values(G.F))spFloor(f); /* v1.91.73 */
@@ -7406,10 +7408,10 @@ const CTALK_RING=[[["c","Time! Water break!"]],[["c","Last round! Push!"]],[["c"
 
 /* v1.91.443 (Man: "let people see their charm, lots of it"): camp lines that only appear after each girl's knot is untied */
 const CTALK_AFTER=[
- {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[[["b", "I fought well today. …Not well like someone. Well like me."], ["k", "Baiyok just complimented herself!"]]]},
- {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[[["p", "Baiyok, back at Golden Tiger you warmed up ringside for every one of my fights."], ["b", "…You saw?"], ["p", "Every time. Sorry I never said."]]]},
- {need:G=>!!(G.flags&&G.flags.ybWater),sk:[[["b", "Fah, hold still. I'm painting your colour."], ["f", "What colour is Fah?!"], ["b", "Orange, black, and lightning."]]]},
- {need:G=>!!(G.flags&&G.flags.ybWater),sk:[[["b", "(painting the whole camp together, with one clear glass of water in the middle)"]]]},
+ {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["b", "I fought well today. …Not well like someone. Well like me."], ["k", "Baiyok just complimented herself!"]]},
+ {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["p", "Baiyok, back at Golden Tiger you warmed up ringside for every one of my fights."], ["b", "…You saw?"], ["p", "Every time. Sorry I never said."]]},
+ {need:G=>!!(G.flags&&G.flags.ybWater),sk:[["b", "Fah, hold still. I'm painting your colour."], ["f", "What colour is Fah?!"], ["b", "Orange, black, and lightning."]]},
+ {need:G=>!!(G.flags&&G.flags.ybWater),sk:[["b", "(painting the whole camp together, with one clear glass of water in the middle)"]]},
  {need:G=>!!(G.seen&&G.seen.kati_lang),sk:[["s", "Kati, I can say it with punches now!"], ["k", "I heard you loud and clear!"]]},
  {need:G=>!!(G.flags&&G.flags.maliWhole),sk:[["m", "Fah, hands off my khanom khrok."], ["f", "Huh! Mali's being fierce again!"], ["m", "Fierce~"]]},
  {need:G=>!!(G.flags&&G.flags.maliWhole),sk:[["m", "Kru Daeng, put that rice whisky down."], ["c", "…Mali can scold me now?"], ["m", "I can~"]]},
@@ -8841,7 +8843,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.460";
+const VERSION="1.91.461";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -22279,7 +22281,8 @@ function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=4));}
 function popWeek(G,rng){if(!popOn(G))return;G.popWk=G.popWk||0;const now=gameWeek(G);if(now-G.popWk<3)return;if((rng?rng():Math.random())>.15)return;
   const pool=POP_EV.filter(e=>e.id!==G.popLast);const e=pool[Math.floor((rng?rng():Math.random())*pool.length)];if(!e)return;
   G.popWk=now;G.popLast=e.id;const q={id:e.id};if(!e.ch&&e.fx){try{q.res=e.fx(G)||"";}catch(x){q.res="";}}(G.pops=G.pops||[]).push(q);}
-function popCur(G){const q=G&&G.pops;if(!q||!q.length)return null;if(q[0].sp)return typeof sparPopEv==="function"?sparPopEv(G,q[0]):null; /* v1.91.459 sparring level-up */return POP_EV.find(e=>e.id===q[0].id)||null;}
+const POP_DYN={}; /* v1.91.461: cards built at show time by other files (Alicia's concert weeks) */
+function popCur(G){const q=G&&G.pops;if(!q||!q.length)return null;if(q[0].k&&POP_DYN[q[0].k])return POP_DYN[q[0].k](G,q[0]);if(q[0].sp)return typeof sparPopEv==="function"?sparPopEv(G,q[0]):null; /* v1.91.459 sparring level-up */return POP_EV.find(e=>e.id===q[0].id)||null;}
 function popHTML(){const e=popCur(G),q=G.pops[0];if(!e){G.pops.shift();return "";}if(e.res&&!q.res)q.res=e.res;
   return `<div class="popc">${e.faces?`<div class="popfaces">${e.faces.map(f=>faceImg(f)).join("")}</div>`:`<div class="popic">${e.ic}</div>`}<h2>${esc(e.t)}</h2><p>${esc(e.d)}</p>
    ${q.res?`<p class="popres">${esc(q.res)}</p><div class="popbtns"><button class="btn primary" data-act="popok">OK</button></div>`

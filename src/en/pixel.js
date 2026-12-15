@@ -736,10 +736,10 @@ const CTALK_RING=[[["c","Time! Water break!"]],[["c","Last round! Push!"]],[["c"
 
 /* v1.91.443 (Man: "let people see their charm, lots of it"): camp lines that only appear after each girl's knot is untied */
 const CTALK_AFTER=[
- {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[[["b", "I fought well today. …Not well like someone. Well like me."], ["k", "Baiyok just complimented herself!"]]]},
- {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[[["p", "Baiyok, back at Golden Tiger you warmed up ringside for every one of my fights."], ["b", "…You saw?"], ["p", "Every time. Sorry I never said."]]]},
- {need:G=>!!(G.flags&&G.flags.ybWater),sk:[[["b", "Fah, hold still. I'm painting your colour."], ["f", "What colour is Fah?!"], ["b", "Orange, black, and lightning."]]]},
- {need:G=>!!(G.flags&&G.flags.ybWater),sk:[[["b", "(painting the whole camp together, with one clear glass of water in the middle)"]]]},
+ {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["b", "I fought well today. …Not well like someone. Well like me."], ["k", "Baiyok just complimented herself!"]]},
+ {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["p", "Baiyok, back at Golden Tiger you warmed up ringside for every one of my fights."], ["b", "…You saw?"], ["p", "Every time. Sorry I never said."]]},
+ {need:G=>!!(G.flags&&G.flags.ybWater),sk:[["b", "Fah, hold still. I'm painting your colour."], ["f", "What colour is Fah?!"], ["b", "Orange, black, and lightning."]]},
+ {need:G=>!!(G.flags&&G.flags.ybWater),sk:[["b", "(painting the whole camp together, with one clear glass of water in the middle)"]]},
  {need:G=>!!(G.seen&&G.seen.kati_lang),sk:[["s", "Kati, I can say it with punches now!"], ["k", "I heard you loud and clear!"]]},
  {need:G=>!!(G.flags&&G.flags.maliWhole),sk:[["m", "Fah, hands off my khanom khrok."], ["f", "Huh! Mali's being fierce again!"], ["m", "Fierce~"]]},
  {need:G=>!!(G.flags&&G.flags.maliWhole),sk:[["m", "Kru Daeng, put that rice whisky down."], ["c", "…Mali can scold me now?"], ["m", "I can~"]]},

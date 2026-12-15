@@ -6094,6 +6094,7 @@ function acceptOffer(G,oid){const o=G.offers.find(x=>x.id===oid);
   if(!o)return {ok:false,reason:"ข้อเสนอนี้ไม่มีแล้ว"};
   if(regionBlock(G,o.week))return {ok:false,reason:"สัปดาห์นี้ทั้งค่ายเดินทางไปศึกชิงเจ้าสี่ภาค"};
   if(typeof isAway==="function"&&isAway(G,o.a)&&G.F[o.a].awayAbs>absWeek(G)+(o.week-G.week))return {ok:false,reason:`${G.F[o.a].name}ยังไม่กลับค่าย รับไฟต์สัปดาห์นั้นไม่ได้`};
+  {const gb=typeof alGigBlock==="function"&&alGigBlock(G,o.a,o.week);if(gb)return {ok:false,reason:gb};}
   if(o.status==="conflict")return {ok:false,reason:o.reason};
   const clash=(G.bookings||[]).find(b=>b.week===o.week&&[o.a,o.b].some(id=>id===b.a||id===b.b));
   const duplicate=(G.bookings||[]).some(b=>b.id==="b"+oid);
@@ -6288,6 +6289,7 @@ function weekTrain(G){
   for(const f of roster(G)){if(f.id==="rin"&&G.rinSpyAbs===gameWeek(G)){/* v1.91.80: Rin was out spying this week */f.gains={};f.xpGain=0;f.fatigue=clamp(f.fatigue-5,0,100);if(f.injury>0)f.injury--;continue;}
     if(typeof isAway==="function"&&isAway(G,f.id)){/* v1.89.11: she left camp for a while — no training, just rest */f.gains={};f.xpGain=0;f.fatigue=clamp(f.fatigue-10,0,100);if(f.injury>0)f.injury--;continue;}trainWeek(G,f,rng);}
   if(typeof sparWeekPost==="function")sparWeekPost(G);
+  if(typeof alGigWeek==="function")alGigWeek(G,rng); /* v1.91.461 Alicia's concert weeks (rgd_deep.js) */
   // v1.15: Ploy's raw talent makes her near-untouchable early; the edge fades by the district round
   if(G.F.ploy)G.F.ploy.aura=ployAura(G.week,G);
   for(const f of Object.values(G.F))spFloor(f); /* v1.91.73 */
@@ -12023,10 +12025,10 @@ const CTALK_RING=[[["c","หมดยก! พักน้ำ!"]],[["c","ยก�
 
 /* v1.91.443 (Man: "let people see their charm, lots of it"): camp lines that only appear after each girl's knot is untied */
 const CTALK_AFTER=[
- {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[[["b", "วันนี้ฉันชกดี …ไม่ใช่ดีเหมือนใคร ดีแบบฉัน"], ["k", "ใบหยกชมตัวเองด้วย!"]]]},
- {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[[["p", "ใบหยก ตอนอยู่พยัคฆ์ทอง เธอวอร์มรอข้างเวทีทุกไฟต์ของพี่"], ["b", "…พี่เห็นด้วยเหรอ"], ["p", "เห็นทุกครั้ง ขอโทษที่ไม่เคยบอก"]]]},
- {need:G=>!!(G.flags&&G.flags.ybWater),sk:[[["b", "ฟ้า ยืนนิ่ง ๆ ฉันจะวาดสีของเธอ"], ["f", "ฟ้าสีอะไร!"], ["b", "ส้ม ดำ แล้วก็ฟ้าแลบ"]]]},
- {need:G=>!!(G.flags&&G.flags.ybWater),sk:[[["b", "(วาดภาพหมู่ทั้งค่าย ตรงกลางเป็นแก้วน้ำใสหนึ่งใบ)"]]]},
+ {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["b", "วันนี้ฉันชกดี …ไม่ใช่ดีเหมือนใคร ดีแบบฉัน"], ["k", "ใบหยกชมตัวเองด้วย!"]]},
+ {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["p", "ใบหยก ตอนอยู่พยัคฆ์ทอง เธอวอร์มรอข้างเวทีทุกไฟต์ของพี่"], ["b", "…พี่เห็นด้วยเหรอ"], ["p", "เห็นทุกครั้ง ขอโทษที่ไม่เคยบอก"]]},
+ {need:G=>!!(G.flags&&G.flags.ybWater),sk:[["b", "ฟ้า ยืนนิ่ง ๆ ฉันจะวาดสีของเธอ"], ["f", "ฟ้าสีอะไร!"], ["b", "ส้ม ดำ แล้วก็ฟ้าแลบ"]]},
+ {need:G=>!!(G.flags&&G.flags.ybWater),sk:[["b", "(วาดภาพหมู่ทั้งค่าย ตรงกลางเป็นแก้วน้ำใสหนึ่งใบ)"]]},
  {need:G=>!!(G.seen&&G.seen.kati_lang),sk:[["s", "พี่กะทิ หนูต่อยบอกพี่ได้แล้วนะ"], ["k", "ได้ยินชัดที่สุดเลย!"]]},
  {need:G=>!!(G.flags&&G.flags.maliWhole),sk:[["m", "พี่ฟ้าห้ามกินขนมครกของมะลิ"], ["f", "ห๊ะ! มะลิดุอีกแล้ว!"], ["m", "ดุค่ะ~"]]},
  {need:G=>!!(G.flags&&G.flags.maliWhole),sk:[["m", "ครูแดงคะ วางแก้วเหล้าขาวลง"], ["c", "…มะลิดุครูได้ด้วยเหรอ"], ["m", "ได้ค่ะ~"]]},
@@ -13458,7 +13460,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.460";
+const VERSION="1.91.461";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -26895,7 +26897,8 @@ function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=4));}
 function popWeek(G,rng){if(!popOn(G))return;G.popWk=G.popWk||0;const now=gameWeek(G);if(now-G.popWk<3)return;if((rng?rng():Math.random())>.15)return;
   const pool=POP_EV.filter(e=>e.id!==G.popLast);const e=pool[Math.floor((rng?rng():Math.random())*pool.length)];if(!e)return;
   G.popWk=now;G.popLast=e.id;const q={id:e.id};if(!e.ch&&e.fx){try{q.res=e.fx(G)||"";}catch(x){q.res="";}}(G.pops=G.pops||[]).push(q);}
-function popCur(G){const q=G&&G.pops;if(!q||!q.length)return null;if(q[0].sp)return typeof sparPopEv==="function"?sparPopEv(G,q[0]):null; /* v1.91.459 sparring level-up */return POP_EV.find(e=>e.id===q[0].id)||null;}
+const POP_DYN={}; /* v1.91.461: cards built at show time by other files (Alicia's concert weeks) */
+function popCur(G){const q=G&&G.pops;if(!q||!q.length)return null;if(q[0].k&&POP_DYN[q[0].k])return POP_DYN[q[0].k](G,q[0]);if(q[0].sp)return typeof sparPopEv==="function"?sparPopEv(G,q[0]):null; /* v1.91.459 sparring level-up */return POP_EV.find(e=>e.id===q[0].id)||null;}
 function popHTML(){const e=popCur(G),q=G.pops[0];if(!e){G.pops.shift();return "";}if(e.res&&!q.res)q.res=e.res;
   return `<div class="popc">${e.faces?`<div class="popfaces">${e.faces.map(f=>faceImg(f)).join("")}</div>`:`<div class="popic">${e.ic}</div>`}<h2>${esc(e.t)}</h2><p>${esc(e.d)}</p>
    ${q.res?`<p class="popres">${esc(q.res)}</p><div class="popbtns"><button class="btn primary" data-act="popok">ตกลง</button></div>`
@@ -26949,7 +26952,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="45b759c5cb";
+var B="0f0f696eef";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
