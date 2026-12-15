@@ -13483,7 +13483,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.464";
+const VERSION="1.91.465";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -24216,7 +24216,7 @@ const guideCh=id=>GUIDE.find(c=>c.id===id&&(!c.on||c.on()));
 function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev;
   const foot=`<div class="mfoot">${C?`<button class="btn ghost" data-act="guide">สารบัญ</button>`:""}<button class="btn primary" data-act="guideclose">${back?"กลับ":"ปิด"}</button></div>`;
   if(!C)return `<h2 class="gtitle">${BOOK_PX}คู่มือเกม</h2><p class="meta">สารานุกรม Muay Thai Moe · แตะหัวข้อเพื่ออ่าน</p><div class="gidx">${GUIDE.filter(c=>!c.on||c.on()).map(c=>`<button class="px" data-act="guide" data-v="${c.id}"><span>${c.ic}</span><b>${c.t}</b></button>`).join("")}</div>${foot}`;
-  return `<h2 class="gtitle">${BOOK_PX}${C.t}</h2><div class="gbody">${C.h()}</div>${foot}`;}
+  return `<h2 class="gtitle">${BOOK_PX}${C.t}</h2><div class="gbody">${typeof GUIDE_ART!=="undefined"&&GUIDE_ART[C.id]?GUIDE_ART[C.id]():""}${C.h()}</div>${foot}`;}
 /* the style line under the fight sheet: both styles, the edge, and who in the camp has the edge when ours doesn't */
 function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" data-act="guide" data-v="style" aria-label="สไตล์มวยคืออะไร">?</button>`;
   if(!scouted(op.id))return `<p class="stym meta">สไตล์ของ${esc(op.name)} <b>???</b> · ดูเทปเพื่อรู้ว่าได้ทางไหม ${q}</p>`;
@@ -24226,6 +24226,31 @@ function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" d
 if(typeof ACT!=="undefined")Object.assign(ACT,{
   guide:d=>{const m=UI.modal,prev=m&&m.type==="guide"?m.prev:m;UI.modal={type:"guide",ch:(d&&d.v)||null,prev};render();const b=document.querySelector(".modal .gbody,.modal .gidx");if(b&&b.closest(".modal"))b.closest(".modal").scrollTop=0;},
   guideclose:()=>{const m=UI.modal;UI.modal=(m&&m.prev)||null;render();}});
+
+/* v1.91.465 (Man: "a simple drawn picture for each guide chapter, so people can see it") — plain SVG, drawn in code */
+const GA_C={bg:"#1d1530",ln:"#4a3d6b",tx:"#f3ead8",dim:"#a996bb",g:"#f2b233",r:"#e8432e",b:"#5fb0ff",gr:"#5fd68a",p:"#c38bff",o:"#ff8a3d"};
+const gaT=(x,y,t,c,sz,a)=>`<text x="${x}" y="${y}" fill="${c||GA_C.tx}" font-size="${sz||11}" text-anchor="${a||"middle"}" font-family="IBM Plex Sans Thai,sans-serif" font-weight="600">${t}</text>`;
+const gaWrap=(inner,h)=>`<svg class="gart" viewBox="0 0 320 ${h||120}" role="img" aria-hidden="true" style="width:100%;max-width:480px;display:block;margin:6px auto 12px;background:${GA_C.bg};border:2px solid ${GA_C.ln};border-radius:6px">${inner}</svg>`;
+const gaArrow=(x1,y1,x2,y2,c)=>{const a=Math.atan2(y2-y1,x2-x1),h=6;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2"/><path d="M${x2} ${y2} L${x2-h*Math.cos(a-.5)} ${y2-h*Math.sin(a-.5)} L${x2-h*Math.cos(a+.5)} ${y2-h*Math.sin(a+.5)}Z" fill="${c}"/>`;};
+const gaFig=(x,y,c,face)=>`<circle cx="${x}" cy="${y-30}" r="7" fill="${c}"/><line x1="${x}" y1="${y-23}" x2="${x}" y2="${y-6}" stroke="${c}" stroke-width="4"/><line x1="${x}" y1="${y-6}" x2="${x-6}" y2="${y+6}" stroke="${c}" stroke-width="4"/><line x1="${x}" y1="${y-6}" x2="${x+6}" y2="${y+6}" stroke="${c}" stroke-width="4"/><line x1="${x}" y1="${y-18}" x2="${x+12*face}" y2="${y-22}" stroke="${c}" stroke-width="4"/><circle cx="${x+14*face}" cy="${y-22}" r="4" fill="${c}"/>`;
+const GUIDE_ART={
+ week:()=>{const s=["ฝึก","ไฟต์","กิจกรรม","ตัวละคร","จบสัปดาห์"];return gaWrap(s.map((t,i)=>{const x=34+i*63;return `${i<4?gaArrow(x+16,50,x+45,50,GA_C.dim):""}<circle cx="${x}" cy="50" r="16" fill="${i===4?GA_C.r:GA_C.ln}" stroke="${GA_C.g}" stroke-width="2"/>${gaT(x,55,i+1,GA_C.g,13)}${gaT(x,88,t,GA_C.tx,10)}`;}).join("")+gaT(160,110,"ทำวนแบบนี้ทุกสัปดาห์ · ปีละ 52 สัปดาห์",GA_C.dim,10));},
+ train:()=>gaWrap(`${gaT(20,22,"ค่าพลัง",GA_C.dim,10,"start")}${[8,12,15,17,18.2,18.9].map((v,i)=>`<rect x="${20+i*22}" y="${100-v*3.6}" width="16" height="${v*3.6}" fill="${GA_C.gr}"/>`).join("")}${gaT(85,114,"ยิ่งใกล้ 20 ยิ่งขึ้นช้า",GA_C.tx,9)}
+  ${gaT(190,22,"ความล้า",GA_C.dim,10,"start")}<rect x="190" y="38" width="110" height="14" fill="${GA_C.ln}"/><rect x="190" y="38" width="62" height="14" fill="${GA_C.o}"/><line x1="267" y1="32" x2="267" y2="58" stroke="${GA_C.r}" stroke-width="2"/>${gaT(267,72,"70 เสี่ยงเจ็บ",GA_C.r,9)}${gaT(245,100,"ซ้อมหนัก = ได้มาก ล้ามาก",GA_C.tx,9)}`),
+ fight:()=>{const W=[["หมัด",GA_C.g,"ชุด"],["เตะ",GA_C.o,"แต้มใหญ่"],["เข่า",GA_C.b,"ปล้ำ"],["ศอก",GA_C.r,"คม/แตก"],["สวน",GA_C.p,"Critical!"]];return gaWrap(`<rect x="10" y="60" width="300" height="4" fill="${GA_C.ln}"/>${gaFig(130,58,GA_C.r,1)}${gaFig(190,58,GA_C.b,-1)}<circle cx="160" cy="34" r="9" fill="none" stroke="${GA_C.g}" stroke-width="2"/>${W.map(([t,c,s],i)=>{const x=34+i*63;return `<rect x="${x-26}" y="76" width="52" height="34" rx="4" fill="${GA_C.ln}" stroke="${c}" stroke-width="2"/>${gaT(x,91,t,c,11)}${gaT(x,105,s,GA_C.tx,8)}`;}).join("")}`);},
+ style:()=>{const K=STY_ORDER,cx=160,cy=80,R=44,P=K.map((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+R*Math.cos(a),cy+R*Math.sin(a),a];});
+  let s="";K.forEach((k,i)=>{for(const d of [1,2]){const [x1,y1]=P[i],[x2,y2]=P[(i+d)%5],L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;s+=gaArrow(x1+ux*16,y1+uy*16,x2-ux*17,y2-uy*17,d===1?GA_C.g:"#9a7a30");}});
+  return gaWrap(s+K.map((k,i)=>{const [x,y,a]=P[i],lx=cx+(R+30)*Math.cos(a),ly=cy+(R+26)*Math.sin(a)+4;return `<circle cx="${x}" cy="${y}" r="13" fill="${GA_C.ln}" stroke="${GA_C.tx}" stroke-width="1.5"/>${gaT(lx,ly,FSTYLE[k],GA_C.tx,10)}`;}).join("")+gaT(8,152,"ลูกศร = ชนะทาง",GA_C.g,9,"start"),160);},
+ skill:()=>gaWrap(`<line x1="160" y1="105" x2="160" y2="70" stroke="${GA_C.dim}" stroke-width="3"/>${[[70,GA_C.r,"สาย 1"],[160,GA_C.g,"สาย 2"],[250,GA_C.b,"สาย 3"]].map(([x,c,t])=>`<line x1="160" y1="70" x2="${x}" y2="40" stroke="${c}" stroke-width="3"/>${[0,1,2].map(j=>`<circle cx="${x+(j-1)*18}" cy="${30-j%2*6}" r="6" fill="${c}"/>`).join("")}${gaT(x,58,t,c,10)}`).join("")}${gaT(160,118,"เลเวลอัป → แต้มสกิล → อัปท่าในสาย",GA_C.tx,9)}`),
+ career:()=>{const st=["ตำบล","อำเภอ","จังหวัด","สี่ภาค"];return gaWrap(st.map((t,i)=>`<rect x="${20+i*72}" y="${92-i*20}" width="72" height="${20+i*20}" fill="${[GA_C.ln,"#5a4a80","#7a5aa0",GA_C.g][i]}"/>${gaT(56+i*72,86-i*20,t,i===3?GA_C.g:GA_C.tx,11)}`).join(""),120);},
+ camp:()=>gaWrap(`<rect x="125" y="40" width="70" height="50" fill="${GA_C.ln}" stroke="${GA_C.g}"/><path d="M118 42 L160 16 L202 42Z" fill="${GA_C.r}"/>${gaT(160,72,"ค่าย",GA_C.tx,12)}
+  ${gaArrow(20,45,115,55,GA_C.gr)}${gaT(60,36,"ค่าเรียน · ไฟต์",GA_C.gr,9)}${gaArrow(205,55,300,45,GA_C.r)}${gaT(260,36,"ค่าจ้าง · ค่าดูแล",GA_C.r,9)}${gaT(160,112,"เงินเข้ามากกว่าเงินออก ค่ายถึงโต",GA_C.tx,9)}`),
+ heart:()=>gaWrap([1,2,3,4,5].map(i=>{const x=30+i*44;return `<path d="M${x} ${58} c-10 -12 -22 0 -11 12 l11 11 l11 -11 c11 -12 -1 -24 -11 -12z" fill="${i<=3?GA_C.r:GA_C.ln}" stroke="${GA_C.r}"/>`;}).join("")+gaT(160,104,"คุย เดต ให้ของ → ความสนิทขึ้น → ฉากใหม่เปิด",GA_C.tx,10)),
+ love:()=>gaWrap([[60,"รักเดียว",GA_C.r],[160,"คบซ้อน",GA_C.p],[260,"ฮาเร็ม",GA_C.g]].map(([x,t,c])=>`<circle cx="${x}" cy="48" r="20" fill="none" stroke="${c}" stroke-width="3"/>${gaT(x,53,"♥",c,16)}${gaT(x,92,t,GA_C.tx,11)}`).join("")),
+ merit:()=>gaWrap(`<path d="M130 78 Q160 100 190 78Z" fill="${GA_C.g}"/>${[0,1,2,3,4].map(i=>`<path d="M160 74 Q${140+i*10} ${40-Math.abs(i-2)*6} 160 ${30+Math.abs(i-2)*4}" fill="none" stroke="#ff9ec7" stroke-width="3"/>`).join("")}${gaT(160,112,"ทำบุญ → บุญค่ายสะสม",GA_C.tx,10)}`),
+ card:()=>gaWrap([["R",GA_C.dim,-12],["SR",GA_C.b,0],["SSR",GA_C.g,12]].map(([t,c,a],i)=>`<g transform="rotate(${a} ${110+i*50} 70)"><rect x="${88+i*50}" y="28" width="44" height="64" rx="4" fill="${GA_C.ln}" stroke="${c}" stroke-width="3"/>${gaT(110+i*50,66,t,c,12)}</g>`).join("")),
+ scard:()=>gaWrap(`<rect x="60" y="28" width="44" height="64" rx="4" fill="${GA_C.ln}" stroke="${GA_C.g}" stroke-width="3"/>${gaArrow(115,60,180,60,GA_C.gr)}${gaT(240,52,"ซ้อมได้ผล",GA_C.tx,11)}${gaT(240,70,"มากขึ้น",GA_C.gr,12)}`),
+ gloss:()=>gaWrap(`<rect x="110" y="22" width="100" height="76" fill="${GA_C.ln}" stroke="${GA_C.g}"/><line x1="160" y1="22" x2="160" y2="98" stroke="${GA_C.g}"/>${[0,1,2,3].map(i=>`<line x1="120" y1="${38+i*14}" x2="150" y2="${38+i*14}" stroke="${GA_C.dim}" stroke-width="2"/><line x1="170" y1="${38+i*14}" x2="200" y2="${38+i*14}" stroke="${GA_C.dim}" stroke-width="2"/>`).join("")}`)};
 
 /* v1.91.232 (Man): gift box — daily check-in and playtime gifts.
    Check-in: 7 days in a row; missing a day starts again from day 1. Rewards go to the save that is open.
@@ -26987,7 +27012,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="7125548d40";
+var B="b3931ad0ff";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
