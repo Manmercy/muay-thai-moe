@@ -74,13 +74,13 @@ XMODAL.pets=m=>{const P=pv(G);if(m.i!=null&&P[m.i]){const p=pst(G,P[m.i]),D=PX[p
      <div class="pstat"><span>ความสุข</span>${bar(p.joy,100,p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a")}<em>${p.joy}${p.joy<30?" · เซ็ง (ช่วยค่ายได้ครึ่งเดียว)":""}</em></div>
      <ul class="ptal"><li><b>ทุกสัปดาห์</b> ${esc(D.pas(p))}</li>${D.tal.map((t,j)=>`<li class="${p.lv>=[3,6,10][j]?"on":"off"}"><b>Lv.${[3,6,10][j]}</b> ${esc(t)}${p.lv>=[3,6,10][j]?"":" 🔒"}</li>`).join("")}</ul>
      ${G.petLast&&G.petLast[p.k]?`<p class="meta">สัปดาห์ที่แล้ว: ${G.petLast[p.k]==="—"?"วันนี้ไม่ค่อยอยากช่วย 😴":esc(G.petLast[p.k])}</p>`:""}
-     ${aw?`<p class="pwarn">🏃 ${esc(p.name)}หนีไปวิ่งเล่นในทุ่งนา จะกลับมาสัปดาห์หน้า</p>`:done?`<p class="meta">เล่นแล้วสัปดาห์นี้ ✓</p>`:`<div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>ความสุข +${M[1]} · EXP +${M[2]}${M[3]?` · ฿${M[3]}`:""}</small></button>`).join("")}</div>`}
+     ${aw?`<p class="pwarn">🏃 ${esc(p.name)}หนีไปวิ่งเล่นในทุ่งนา จะกลับมาสัปดาห์หน้า</p>`:done?(p.kw===gameWeek(G)?`<p class="meta pkdone">${KEEPER_NAME}พาน้องไปเล่นแล้ว ✓</p>`:`<p class="meta">เล่นแล้วสัปดาห์นี้ ✓</p>`):`<div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>ความสุข +${M[1]} · EXP +${M[2]}${M[3]?` · ฿${M[3]}`:""}</small></button>`).join("")}</div>`}
      <div class="mfoot"><button class="btn ghost" data-act="petsopen">◂ สัตว์ทุกตัว</button><button class="btn ghost" data-act="petren" data-v="${m.i}">ตั้งชื่อใหม่</button></div></div>`};}
   return {foot:true,body:`<h2>🐾 สัตว์เลี้ยงค่าย</h2><p class="meta">เล่นด้วยได้ตัวละครั้งต่อสัปดาห์ ไม่กินกิจกรรมค่าย · ความสุขสูง ช่วยค่ายได้ดีขึ้น · ช่วยแบบสุ่มทุกสัปดาห์ เหมือนผลการซ้อม</p>
    <div class="petgrid">${P.map((p0,i)=>{const p=pst(G,p0),aw=away(G,p),done=p.wk===gameWeek(G),D=PX[p.k];return `<div class="petcard ${aw?"away":done?"done":""}">${petThumb(p.k)}
      <div class="pcm"><span class="pc1"><b>${esc(p.name)}</b> <small>Lv.${p.lv}</small><button class="pcdet" data-act="petdet" data-v="${i}">รายละเอียด ›</button></span><span class="pcj"><small>ความสุข</small>${bar(p.joy,100,p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a")}</span>
      <small class="pc2">${esc(D?D.pas(p):"")}</small></div>
-     <div class="pcact">${aw?`<span class="pwarn">🏃 หนีไปทุ่งนา กลับสัปดาห์หน้า</span>`:done?`<span class="meta">เล่นแล้วสัปดาห์นี้ ✓</span>`:(D?D.modes:[]).map((M,j)=>`<button class="btn sm petbtn${M[3]?" paid":""}" data-act="petgo" data-v="${i}:${j}">${esc(M[0])}${M[3]?`<small class="pcost">฿${M[3]}</small>`:""}</button>`).join("")}
+     <div class="pcact">${aw?`<span class="pwarn">🏃 หนีไปทุ่งนา กลับสัปดาห์หน้า</span>`:done?(p.kw===gameWeek(G)?`<span class="meta pkdone">${KEEPER_NAME}พาน้องไปเล่นแล้ว ✓</span>`:`<span class="meta">เล่นแล้วสัปดาห์นี้ ✓</span>`):(D?D.modes:[]).map((M,j)=>`<button class="btn sm petbtn${M[3]?" paid":""}" data-act="petgo" data-v="${i}:${j}">${esc(M[0])}${M[3]?`<small class="pcost">฿${M[3]}</small>`:""}</button>`).join("")}
      </div></div>`;}).join("")}</div>`};}; /* v1.91.211 (Man: the pet card felt busy) — details moved next to the name, play buttons gold */
 for(const k of Object.keys(PX)){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:"hearts"};CFX["pet_"+k+"_no"]={bg:PX[k].bg,cap:"",row:"idle",fx:"z"};CFX["pet_"+k+"_run"]={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};}
 const PIMG={};const petImg=k=>{if(!PET_ART.has(k))return null;if(!(k in PIMG)){const i=new Image();i.src=ASSET+"pet_"+k+".webp";PIMG[k]=i;}const i=PIMG[k];return i.complete&&i.naturalWidth?i:null;};
@@ -141,6 +141,31 @@ EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah
   {inject:G=>hasPet(G,"cat")?[{n:"nar",t:`หมัดเหล็กเดินตรงไปที่กระสอบทราย ซึ่ง${petIntro(G,"cat")}นอนอยู่ แมวสองตัวจ้องกันสิบวินาทีเต็ม…`},{n:"nar",t:`แล้ว${petName(G,"cat")}ก็ขยับไปนอนอีกฝั่ง แบ่งกระสอบกันคนละครึ่ง`},{n:"fah",f:"happy",l:"casual",t:"เห็นไหม! หมัดเหล็กชนะตั้งแต่ยกแรก"}]:[{n:"fah",f:"happy",l:"casual",t:"มันเลือกกระสอบทรายลูกกลางแล้ว นั่นที่นอนมันนะ ห้ามใครแย่ง"}]},
   {n:"fah",f:"pout",l:"casual",t:G=>`${CALL(G,"fah")} …ช่วยดูแลมันด้วยนะ มันชอบทูน่า แล้วก็ชอบคนที่ไม่พูดมาก`},
   {inject:G=>{adoptPet(G,"mudlek","หมัดเหล็ก","fah");return [{n:"nar",t:"🐾 หมัดเหล็กเข้าร่วมค่าย — ดูได้ที่ปุ่มสัตว์เลี้ยงหน้าแรก"}];}}]});
+/* v1.91.474 (Man: "hire someone to look after the pets — they play with them automatically; higher level costs more and covers more pets; once they've played, you can't play again: 'the keeper already took her out'")
+   พี่ปุ๊ก, the pet keeper. Each week (once) she plays with the pets the manager hasn't, the gloomiest first, using each pet's free game. */
+const KEEPER=[null,{n:2,wage:500,cost:2500},{n:4,wage:1200,cost:6000},{n:99,wage:2200,cost:12000}],KEEPER_NAME="พี่ปุ๊ก";
+const kOf=G=>G.petKeeper&&G.petKeeper.lv?G.petKeeper:null;
+function keeperWeek(G){const K=kOf(G);if(!K)return;const w=gameWeek(G);if(K.wk===w)return;K.wk=w;const L=KEEPER[K.lv];
+  G.cash-=L.wage;K.paid=(K.paid||0)+L.wage;
+    K.last=[];keeperPlay(G);}
+/* plays this week's unplayed pets up to the keeper's limit (counting the ones she already took out) */
+function keeperPlay(G){const K=kOf(G);if(!K)return [];const w=gameWeek(G),L=KEEPER[K.lv];if(K.wk!==w){K.wk=w;K.last=[];}K.last=K.last||[];
+  const room=L.n-pv(G).filter(p=>p.kw===w).length;if(room<=0)return [];
+  const P=pv(G).map((p,i)=>({p:pst(G,p),i})).filter(o=>o.p&&PX[o.p.k]&&o.p.wk!==w&&!away(G,o.p)).sort((a,b)=>(a.p.joy||0)-(b.p.joy||0)).slice(0,room);const got=[];
+  for(const {p,i} of P){const M=PX[p.k].modes.find(m=>!m[3])||PX[p.k].modes[0];petPlay(G,i);p.joy=Math.min(100,p.joy-10+M[1]);petXP(p,M[2]);p.kw=w;K.last.push(p.name);got.push(p.name);}return got;}
+{const ow=endWeek;window.endWeek=endWeek=function(){const r=ow.apply(this,arguments);try{setTimeout(()=>{try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}},0);}catch(e){}return r;};}
+function keeperHTML(){const K=kOf(G),L=K?KEEPER[K.lv]:null,nx=KEEPER[(K?K.lv:0)+1];const cover=n=>n>=99?"ทุกตัว":`${n} ตัว`;
+  return `<div class="pkeep"><span class="pk-ic" aria-hidden="true">👩</span><div class="pk-t">${K?`<b>${KEEPER_NAME} · พี่เลี้ยงสัตว์ Lv.${K.lv}</b><small>เล่นกับน้อง ๆ ให้ทุกสัปดาห์ ${cover(L.n)} · ค่าจ้าง ฿${L.wage.toLocaleString()}/สัปดาห์${K.last&&K.last.length&&K.wk===gameWeek(G)?` · สัปดาห์นี้พา${K.last.map(esc).join(", ")}ไปเล่นแล้ว`:""}</small>`
+    :`<b>จ้างพี่เลี้ยงสัตว์</b><small>${KEEPER_NAME}จะมาเล่นกับน้อง ๆ ให้เองทุกสัปดาห์ ${cover(KEEPER[1].n)} · ค่าจ้าง ฿${KEEPER[1].wage.toLocaleString()}/สัปดาห์</small>`}</div>
+   <div class="pk-b">${nx?`<button class="btn sm gold" data-act="keephire">${K?`อัปเป็น Lv.${K.lv+1}`:"จ้าง"} ฿${nx.cost.toLocaleString()}<small>${K?`ดูแล ${cover(nx.n)} · ฿${nx.wage.toLocaleString()}/สด.`:""}</small></button>`:""}${K?`<button class="btn sm ghost" data-act="keepfire">เลิกจ้าง</button>`:""}</div></div>`;}
+Object.assign(ACT,{
+  keephire:()=>{const K=kOf(G),lv=(K?K.lv:0)+1,L=KEEPER[lv];if(!L)return;if(G.cash<L.cost){toast("เงินไม่พอ");return;}G.cash-=L.cost;
+    if(K){K.lv=lv;}else G.petKeeper={lv,wk:gameWeek(G),paid:0,last:[]};  /* the hiring fee covers this week's wage */
+    const got=keeperPlay(G);AU.sfx&&AU.sfx("level");
+    toast(`${K?`${KEEPER_NAME}อัปเป็น Lv.${lv} แล้ว`:`จ้าง${KEEPER_NAME}แล้ว`}${got.length?` · พา${got.join(", ")}ไปเล่นเลย`:""}`);got.length&&AU.petVoice&&AU.petVoice((pv(G).find(p=>p.name===got[0])||{}).k);save();render();},
+  keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME}ลากลับบ้านแล้ว`);save();render();}});
+{const om=XMODAL.pets;XMODAL.pets=m=>{const r=om(m);if(!r||!r.body||m.i!=null)return r;return {...r,body:r.body.replace('<div class="petgrid">',keeperHTML()+'<div class="petgrid">')};};}
+{const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
 try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
 })();
 

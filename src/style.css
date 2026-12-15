@@ -4501,3 +4501,35 @@ body.hasnews .rinnote+.homegrid{margin-top:0}
 /* v1.91.472 (Man: "check the character picture frames so they look good"): the colour frame used to be an inset shadow, which the picture painted over (only a corner showed) — now a real 2px border in the character's colour with a 1px dark inner line, pixel corners */
 img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line));box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);padding:0;clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));background:var(--bg2)}
 .ghcard img.face{clip-path:none}
+/* v1.91.474 (Man: "the fights page drifts left and right"): the page itself only scrolls up and down on phones — sideways drags become the tab swipe */
+@media (max-width:979px){html,body{overflow-x:hidden}.shell>main{overflow-x:clip;touch-action:pan-y pinch-zoom}}
+/* v1.91.474 (Man: "after I pick one, the buttons shrink and the screen doesn't fit"): the corner never changes size when you pick — the "choose one" chip is gone (the bottom button already says it), every order button keeps one fixed height */
+.fight.incorner .corner .ohead{min-height:36px}
+.fight.incorner .corner .opts button{min-height:52px;display:flex;align-items:center}
+@media (max-height:700px){.fight.incorner .corner .opts button{min-height:44px;padding:6px 10px}.fight.incorner .corner .opts{gap:5px}}
+/* v1.91.474: Story Mode fights page uses the Quick Mode goal road — as a pixel card that opens the ranking */
+.qg2.sroad{width:100%;border:0;font:inherit;color:var(--fg);text-align:left;cursor:pointer;margin:0 0 8px;border-radius:0;clip-path:var(--notch);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line);padding:8px 12px}
+.qg2.sroad .qg2-road i{border-radius:0;font-family:var(--f-pixel);font-size:11px;width:26px;height:26px}
+/* v1.91.474: pet keeper row in the pets window */
+.pkeep{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;margin:8px 0 10px;padding:8px 10px;background:var(--bg2);clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--line)}
+.pkeep .pk-ic{font-size:26px}.pkeep .pk-t{display:grid;gap:2px}.pkeep .pk-t b{font-size:14px}.pkeep .pk-t small{font-size:12px;color:var(--muted);line-height:1.4}
+.pkeep .pk-b{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.pkeep .pk-b .btn small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.pkdone{color:var(--green)!important}
+/* v1.91.474: camp timeline (fights → ไทม์ไลน์) — a month of four weeks */
+.tline{padding:10px}
+.tl-nav{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}.tl-t{display:grid;text-align:center}.tl-t b{font-size:15px}.tl-t small{font-size:12px;color:var(--muted)}
+.linkbtn{border:0;background:none;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.tl-strip{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:8px 0 10px}
+.tlm{height:10px;border:0;padding:0;background:var(--raise);cursor:pointer}.tlm.has{background:#5b4a8a}.tlm.cur{box-shadow:inset 0 -3px 0 var(--gold)}.tlm.on{background:var(--gold)}
+.tl-weeks{display:grid;gap:8px}
+.tlw{padding:8px 10px;background:var(--bg2);clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--line);display:grid;gap:6px}
+.tlw.now{box-shadow:inset 0 0 0 2px var(--gold)}.tlw.past{opacity:.92}
+.tlw-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tlw-h b{font-family:var(--f-pixel);font-size:13px}
+.tltag{font-size:11px;background:var(--gold);color:#2a1b02;padding:0 6px;font-weight:700}.tlmark{font-size:11px;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold-d);padding:0 6px}.tlev{font-size:11px;color:var(--muted)}
+.tlf{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--surface);padding:2px 8px 2px 2px}
+.tlf .tlspr{width:48px;height:48px;image-rendering:auto}.tlf span{display:grid;font-size:13px;line-height:1.3}.tlf small{font-size:11px;color:var(--muted)}
+.tlf i{font-style:normal;font-size:12px;font-weight:700;padding:2px 6px}.tlf.w i{color:#10281b;background:var(--green)}.tlf.l i{color:#fff;background:#8a1e2e}.tlf.d i{background:var(--raise)}.tlf.nx i{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold-d)}
+.tlst{display:flex;flex-wrap:wrap;gap:6px}.tls{display:inline-flex;align-items:center;gap:4px;font-size:12px}.tls img.face,.tls canvas.face{width:24px;height:24px}
+.tls.inj small{color:#ff9aa5}.tls.away small{color:#c7b8ff}
+.tllog summary{cursor:pointer;font-size:12px;color:var(--muted)}.tllog ul{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--muted);display:grid;gap:2px}
+.tlempty,.tlnolog{margin:0;font-size:12px}

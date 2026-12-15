@@ -8934,7 +8934,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.473";
+const VERSION="1.91.474";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9923,10 +9923,19 @@ function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb
    ${cp&&!q&&!trLocked(f)?`<button class="cprep ${f.plan.preset===cp?"on":""}" data-act="preset" data-f="${f.id}" data-v="${cp}">${f.plan.preset===cp?"✓ Counter-training this week":"💡 Counter-train: "+PRESETS[cp].name}<small>${op.name}${COUNTER_WHY[cp]}</small></button>`:""}
    ${q?`<p class="meta center">${b.dm?"Tournament bouts run back to back. Set a plan and step in":"Letter fights start right away. Set a plan and go"}</p>`:""}
    <div class="mfoot">${q?(scouted(op.id)?`<button class="btn ghost" data-act="fpbest" data-id="${b.id}">Use coach's plan</button>`:""):`<button class="btn ghost" data-act="closeModal">Cancel</button>`}<button class="btn primary" data-act="fpok" data-id="${b.id}">${q?"Confirm plan · Fight":"Confirm plan"}</button></div>`;}
+/* v1.91.474 (Man: "I like Quick Mode's goal dots — use them on the fights page"): the season as four stops, the one that matters now in plain words */
+function storyRoadHTML(){if(typeof casualOn==="function"&&casualOn(G))return "";const w=G.week,me=id=>G.F[id]&&G.F[id].camp==="player",any=a=>(a||[]).some(me);
+  const inQ=any([...(G.qual||{}).A||[],...(G.qual||{}).B||[]]),inS=any([...(G.semis||{}).A||[],...(G.semis||{}).B||[]]),inF=any([...(G.finalists||{}).A||[],...(G.finalists||{}).B||[]]),champ=Object.values(G.champ||{}).some(me);
+  const S=[{wk:20,t:"Reach the subdistrict top 4",done:w>20&&inQ,failed:w>20&&!inQ},{wk:40,t:"Reach the district top 4",done:w>40&&inS,failed:(w>20&&!inQ)||(w>40&&!inS)},
+    {wk:44,t:"Win the provincial semi-final",done:inF,failed:(w>40&&!inS)||(w>44&&!inF)},{wk:49,t:"Provincial final",done:champ,failed:(w>44&&!inF)||(w>49&&!champ)}];
+  const cur=S.find(g=>!g.done&&!g.failed),left=cur?cur.wk-w:0;const rows=standings(G,"A"),i=rows.findIndex(r=>r.f.camp==="player");
+  const rank=cur&&cur.wk<=40&&i>=0?` · now ${esc(rows[i].f.name)} Rank ${i+1}`:"";
+  const lab=g=>g.failed?"✕":g.done?"✓":g.wk;
+  return `<button class="qg2 sroad" data-act="goalrank">${cur?`<div class="qg2-now"><small>This year's goal · week ${cur.wk} · <em>${left>0?`${left} weeks`:"This week!"}</em></small><b>${cur.t}${rank}</b></div>`:`<div class="qg2-now"><b>${champ?"Provincial champions this year!":"This season is over · get ready for next year"}</b></div>`}<ol class="qg2-road" aria-label="This year's goals">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="Week ${g.wk}: ${g.t}"><i>${lab(g)}</i><span class="sr">Week ${g.wk}: ${g.t}</span></li>`).join("")}</ol></button>`;}
 function fightsHTML(){
   const sub=UI.fsub;
   const rg=!(typeof casualOn==="function"&&casualOn(G))&&regionOn()&&(!!G.region||REGION_LIVE===false); /* v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
-  return `<div class="seg subtabs"><button data-act="fsub" data-v="offers" aria-pressed="${sub==="offers"}">Offers & schedule</button><button data-act="fsub" data-v="rank" aria-pressed="${sub==="rank"}">Rankings</button>${rg?`<button data-act="fsub" data-v="region" aria-pressed="${sub==="region"}">Four Regions</button>`:""}</div>`+(sub==="rank"?rankHTML():sub==="region"&&rg?regionTabHTML():offersHTML());}
+  return `${storyRoadHTML()}<div class="seg subtabs"><button data-act="fsub" data-v="offers" aria-pressed="${sub==="offers"}">Offers</button><button data-act="fsub" data-v="tl" aria-pressed="${sub==="tl"}">Timeline</button><button data-act="fsub" data-v="rank" aria-pressed="${sub==="rank"}">Rankings</button>${rg?`<button data-act="fsub" data-v="region" aria-pressed="${sub==="region"}">Four Regions</button>`:""}</div>`+(sub==="tl"?timelineHTML():sub==="rank"?rankHTML():sub==="region"&&rg?regionTabHTML():offersHTML());}
 function regionTabHTML(){if(typeof REGION!=="undefined")return REGION.html();
   regionLoad().then(()=>render()).catch(()=>{UI.rgErr=1;render();});
   return `<section class="px card"><p class="meta center">${UI.rgErr?"Couldn't load the Four Regions Championship. Try opening this page again.":"Loading the Four Regions Championship…"}</p></section>`;}
@@ -11643,7 +11652,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   return `<div class="corner px"><div class="chead"><b>Break · round ${F.round}</b><button class="chip cardbtn" data-act="cshow" aria-pressed="${!!U.cshow}">${U.cshow?F.cards.map((c,i)=>`R${i+1} ${c[0]}–${c[1]}`).join(" · "):"See previous round scores ▸"}</button><span class="chip">Landed ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="Card effects this fight">🃏×${A.scN}</span>`:""}</div>
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()} took care of it · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"Fully refreshed!":C.q>0?"A little better":"Not much better"):"Do it in this order"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
-   <div class="ohead"><b>Orders for next round</b>${U.pick?"":`<span class="chip warn ohneed">Pick one</span>`}${coachOn()?`<button class="btn sm" data-act="chint">Coach's tip</button>`:""}</div>
+   <div class="ohead"><b>Orders for next round</b>${coachOn()?`<button class="btn sm" data-act="chint">Coach's tip</button>`:""}</div>
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
    <div class="cfoot"><button class="towel" data-act="towel" aria-label="Throw in the towel">${PIX.flag}<span>Towel</span></button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`Start round ${F.round+1} ▸`:"Pick an order ↑"}</button></div>
 </div>`;}
@@ -12260,6 +12269,37 @@ if(typeof document!=="undefined"){document.addEventListener("input",e=>{if(e.tar
     const B=[...document.querySelectorAll('nav.tabs [data-act="tab"]')];const i=B.findIndex(b=>b.getAttribute("aria-current")==="page");if(i<0)return;
     const nb=B[i+(dx<0?1:-1)];if(!nb)return;nb.click();
     const m=document.querySelector(".shell>main");if(m){m.classList.remove("swl","swr");void m.offsetWidth;m.classList.add(dx<0?"swl":"swr");setTimeout(()=>m.classList.remove("swl","swr"),260);}},{passive:true});})();
+/* v1.91.474 (Man: "the calendar should be weekly — a month of 4 weeks with the pixel fighters showing whose fights are when, injuries, girls away; scroll to past and future months; a log of what happened in each past week. Players should come here often to see the camp's timeline")
+   G.tl keeps one short record per finished week (camp activity, money, fights, injuries, a few log lines). The fights page gets a "ไทม์ไลน์" tab. */
+{const ow=weekFinish;weekFinish=function(G){const wk=G.week,S=G.season||1,abs=gameWeek(G),act=G.campUsed&&CAMP_ACTIONS[G.campUsed]?CAMP_ACTIONS[G.campUsed].name:null,cash0=G.cash;
+  const r=ow.apply(this,arguments);
+  try{const R=G.lastReport||{},net=Math.round(G.cash-cash0+(R.inc||0)-(R.up||0)-(R.wg||0)-(R.debtPay||0));G.tl=G.tl||{};
+    G.tl[abs]={w:wk,s:S,act,inc:Math.round(R.inc||0),out:Math.round((R.up||0)+(R.wg||0)+(R.debtPay||0)),inj:roster(G).filter(f=>f.injury>0).map(f=>f.id),
+      log:(R.log||[]).filter(l=>typeof l==="string"&&!/^\s*$/.test(l)).slice(0,5)};
+    const keys=Object.keys(G.tl).map(Number).sort((a,b)=>a-b);while(keys.length>110)delete G.tl[keys.shift()];}catch(e){}
+  return r;};}
+function tlMonthStart(w){return Math.floor((w-1)/4)*4+1;}
+function timelineHTML(){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now;let st=UI.tlStart||tlMonthStart(now);if(st<1)st=1;if(st>49)st=49;UI.tlStart=st;
+  const mark={20:"Subdistrict cut",40:"District cut",44:"Provincial semi",49:"Provincial final"};const R=roster(G);
+  const spr=(id,mode)=>G.F[id]?`<canvas class="tlspr" width="56" height="56" data-sprite="${id}" data-mode="${mode}" aria-label="${esc(G.F[id].name)}"></canvas>`:"";
+  const weeks=[st,st+1,st+2,st+3].filter(w=>w<=52).map(w=>{const past=w<now,cur=w===now,abs=abs0+w;
+    const fights=past||cur?(G.cal||[]).filter(c=>c.wk===w&&(c.season||1)===S):[];
+    const books=!past?(G.bookings||[]).filter(b=>b.week===w&&G.F[b.a]&&G.F[b.a].camp==="player"):[];
+    const status=[];if(!past)for(const f of R){const inj=f.injury>0&&w<now+f.injury;const aw=typeof isAway==="function"&&f.awayAbs!=null&&abs<f.awayAbs&&isAway(G,f.id);
+      if(inj)status.push(`<span class="tls inj">${faceImg(f,"xs")}<small>🩹 ${esc(f.name)} injured</small></span>`);
+      else if(aw)status.push(`<span class="tls away">${faceImg(f,"xs")}<small>${f.awayWhy==="train"?"🎒 "+esc(f.name)+" Training away":"💔 "+esc(f.name)+" Away"}</small></span>`);}
+    const T=G.tl&&G.tl[abs];if(past&&T&&T.inj)for(const id of T.inj)if(G.F[id])status.push(`<span class="tls inj">${faceImg(G.F[id],"xs")}<small>🩹 ${esc(G.F[id].name)} injured</small></span>`);
+    const ev=calEvents(w);
+    const fightRow=fights.map(c=>`<div class="tlf ${c.res==="W"?"w":c.res==="L"?"l":"d"}">${spr(c.a,c.res==="W"?"win":"idle")}<span><b>${esc((G.F[c.a]||{}).name||"")}</b> vs ${esc(c.bn||(G.F[c.b]||{}).name||"")}<small>${esc(c.tierName||(TIER[c.tier]||{}).name||"")}</small></span><i>${c.res==="W"?"Win":c.res==="L"?"Loss":"Draw"}${c.type&&c.res!=="D"?` · ${esc(c.type)}`:""}</i></div>`).join("")
+      +books.map(b=>`<div class="tlf nx">${spr(b.a,"guard")}<span><b>${esc(G.F[b.a].name)}</b> vs ${esc(G.F[b.b].name)}<small>${esc(b.title||b.tierName||(TIER[b.tier]||{}).name||"")}</small></span><i>Booked</i></div>`).join("");
+    const log=past&&T?`<details class="tllog"><summary>${T.act?`Activity: ${esc(T.act)} · `:""} Cash ${T.inc-T.out>=0?"+":"−"}฿${Math.abs(T.inc-T.out).toLocaleString()}</summary>${T.log&&T.log.length?`<ul>${T.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:"<p class=\"meta\">Nothing special</p>"}</details>`:past?"<p class=\"meta tlnolog\">No record (before this update)</p>":"";
+    return `<section class="tlw ${past?"past":cur?"now":"fut"}"><div class="tlw-h"><b>Week ${w}</b>${cur?"<span class=\"tltag\">Now</span>":""}${mark[w]?`<span class="tlmark">${mark[w]}</span>`:""}${ev.map(e=>`<span class="tlev" title="${esc(e.t)}">${e.ic} ${esc(e.t)}</span>`).join("")}</div>
+      ${fightRow||(!status.length&&!log?"<p class=\"meta tlempty\">No fights</p>":"")}${status.length?`<div class="tlst">${status.join("")}</div>`:""}${log}</section>`;}).join("");
+  const mo=Math.floor((st-1)/4)+1;
+  return `<section class="px card tline"><div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="-4" ${st<=1?"disabled":""} aria-label="Previous month">◂</button><div class="tl-t"><b>Month ${mo} · Year ${S}</b><small>Week ${st}–${Math.min(52,st+3)}${st!==tlMonthStart(now)?` · <button class="linkbtn" data-act="tlmove" data-v="now">Back to this month</button>`:""}</small></div><button class="btn sm" data-act="tlmove" data-v="4" ${st>=49?"disabled":""} aria-label="Next month">▸</button></div>
+   <div class="tl-strip">${Array.from({length:13},(_,i)=>{const s=i*4+1;const has=(G.bookings||[]).some(b=>b.week>=s&&b.week<s+4&&G.F[b.a]&&G.F[b.a].camp==="player")||(G.cal||[]).some(c=>(c.season||1)===S&&c.wk>=s&&c.wk<s+4);return `<button class="tlm ${s===st?"on":""} ${now>=s&&now<s+4?"cur":""} ${has?"has":""}" data-act="tlmove" data-v="at${s}" aria-label="Month ${i+1}"></button>`;}).join("")}</div>
+   <div class="tl-weeks">${weeks}</div></section>`;}
+ACT.tlmove=d=>{const v=String(d.v);if(v==="now")UI.tlStart=tlMonthStart(G.week);else if(v.startsWith("at"))UI.tlStart=+v.slice(2);else UI.tlStart=(UI.tlStart||tlMonthStart(G.week))+(+v);AU.sfx&&AU.sfx("ui");render();};
 
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:
@@ -17753,13 +17793,13 @@ XMODAL.pets=m=>{const P=pv(G);if(m.i!=null&&P[m.i]){const p=pst(G,P[m.i]),D=PX[p
      <div class="pstat"><span>Joy</span>${bar(p.joy,100,p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a")}<em>${p.joy}${p.joy<30?" · grumpy (helps only half as much)":""}</em></div>
      <ul class="ptal"><li><b>Weekly</b> ${esc(D.pas(p))}</li>${D.tal.map((t,j)=>`<li class="${p.lv>=[3,6,10][j]?"on":"off"}"><b>Lv.${[3,6,10][j]}</b> ${esc(t)}${p.lv>=[3,6,10][j]?"":" 🔒"}</li>`).join("")}</ul>
      ${G.petLast&&G.petLast[p.k]?`<p class="meta">Last week: ${G.petLast[p.k]==="—"?"didn't feel like helping 😴":esc(G.petLast[p.k])}</p>`:""}
-     ${aw?`<p class="pwarn">🏃 ${esc(p.name)} ran off to play in the rice fields — back next week</p>`:done?`<p class="meta">Played this week ✓</p>`:`<div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>joy +${M[1]} · EXP +${M[2]}${M[3]?` · ฿${M[3]}`:""}</small></button>`).join("")}</div>`}
+     ${aw?`<p class="pwarn">🏃 ${esc(p.name)} ran off to play in the rice fields — back next week</p>`:done?(p.kw===gameWeek(G)?`<p class="meta pkdone">${KEEPER_NAME} took them out to play ✓</p>`:`<p class="meta">Played this week ✓</p>`):`<div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>joy +${M[1]} · EXP +${M[2]}${M[3]?` · ฿${M[3]}`:""}</small></button>`).join("")}</div>`}
      <div class="mfoot"><button class="btn ghost" data-act="petsopen">◂ All pets</button><button class="btn ghost" data-act="petren" data-v="${m.i}">Rename</button></div></div>`};}
   return {foot:true,body:`<h2>🐾 Camp pets</h2><p class="meta">Play with each pet once a week — it doesn't use your camp activity · happy pets help more · their help is rolled each week, like training</p>
    <div class="petgrid">${P.map((p0,i)=>{const p=pst(G,p0),aw=away(G,p),done=p.wk===gameWeek(G),D=PX[p.k];return `<div class="petcard ${aw?"away":done?"done":""}">${petThumb(p.k)}
      <div class="pcm"><span class="pc1"><b>${esc(p.name)}</b> <small>Lv.${p.lv}</small><button class="pcdet" data-act="petdet" data-v="${i}">Details ›</button></span><span class="pcj"><small>Happiness</small>${bar(p.joy,100,p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a")}</span>
      <small class="pc2">${esc(D?D.pas(p):"")}</small></div>
-     <div class="pcact">${aw?`<span class="pwarn">🏃 Off in the rice fields — back next week</span>`:done?`<span class="meta">Played this week ✓</span>`:(D?D.modes:[]).map((M,j)=>`<button class="btn sm petbtn${M[3]?" paid":""}" data-act="petgo" data-v="${i}:${j}">${esc(M[0])}${M[3]?`<small class="pcost">฿${M[3]}</small>`:""}</button>`).join("")}
+     <div class="pcact">${aw?`<span class="pwarn">🏃 Off in the rice fields — back next week</span>`:done?(p.kw===gameWeek(G)?`<span class="meta pkdone">${KEEPER_NAME} took them out to play ✓</span>`:`<span class="meta">Played this week ✓</span>`):(D?D.modes:[]).map((M,j)=>`<button class="btn sm petbtn${M[3]?" paid":""}" data-act="petgo" data-v="${i}:${j}">${esc(M[0])}${M[3]?`<small class="pcost">฿${M[3]}</small>`:""}</button>`).join("")}
      </div></div>`;}).join("")}</div>`};}; /* v1.91.211 (Man: the pet card felt busy) — details moved next to the name, play buttons gold */
 for(const k of Object.keys(PX)){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:"hearts"};CFX["pet_"+k+"_no"]={bg:PX[k].bg,cap:"",row:"idle",fx:"z"};CFX["pet_"+k+"_run"]={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};}
 const PIMG={};const petImg=k=>{if(!PET_ART.has(k))return null;if(!(k in PIMG)){const i=new Image();i.src=ASSET+"pet_"+k+".webp";PIMG[k]=i;}const i=PIMG[k];return i.complete&&i.naturalWidth?i:null;};
@@ -17820,6 +17860,31 @@ EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah
   {inject:G=>hasPet(G,"cat")?[{n:"nar",t:`Iron Fist walks straight to the heavy bag, where ${petIntro(G,"cat")} is sleeping. The two cats stare at each other for a full ten seconds…`},{n:"nar",t:`${petName(G,"cat")} shifts over to the other side — they split the bag half and half`},{n:"fah",f:"happy",l:"casual",t:"See? Iron Fist won in the first round!"}]:[{n:"fah",f:"happy",l:"casual",t:"He's picked the middle heavy bag. That's his bed now — nobody take it."}]},
   {n:"fah",f:"pout",l:"casual",t:G=>`${CALL(G,"fah")} …look after him, okay? He likes tuna, and people who don't talk too much.`},
   {inject:G=>{adoptPet(G,"mudlek","Iron Fist","fah");return [{n:"nar",t:"🐾 Iron Fist joins the camp — see the pets button on the home screen"}];}}]});
+/* v1.91.474 (Man: "hire someone to look after the pets — they play with them automatically; higher level costs more and covers more pets; once they've played, you can't play again: 'the keeper already took her out'")
+   พี่ปุ๊ก, the pet keeper. Each week (once) she plays with the pets the manager hasn't, the gloomiest first, using each pet's free game. */
+const KEEPER=[null,{n:2,wage:500,cost:2500},{n:4,wage:1200,cost:6000},{n:99,wage:2200,cost:12000}],KEEPER_NAME="Puk";
+const kOf=G=>G.petKeeper&&G.petKeeper.lv?G.petKeeper:null;
+function keeperWeek(G){const K=kOf(G);if(!K)return;const w=gameWeek(G);if(K.wk===w)return;K.wk=w;const L=KEEPER[K.lv];
+  G.cash-=L.wage;K.paid=(K.paid||0)+L.wage;
+    K.last=[];keeperPlay(G);}
+/* plays this week's unplayed pets up to the keeper's limit (counting the ones she already took out) */
+function keeperPlay(G){const K=kOf(G);if(!K)return [];const w=gameWeek(G),L=KEEPER[K.lv];if(K.wk!==w){K.wk=w;K.last=[];}K.last=K.last||[];
+  const room=L.n-pv(G).filter(p=>p.kw===w).length;if(room<=0)return [];
+  const P=pv(G).map((p,i)=>({p:pst(G,p),i})).filter(o=>o.p&&PX[o.p.k]&&o.p.wk!==w&&!away(G,o.p)).sort((a,b)=>(a.p.joy||0)-(b.p.joy||0)).slice(0,room);const got=[];
+  for(const {p,i} of P){const M=PX[p.k].modes.find(m=>!m[3])||PX[p.k].modes[0];petPlay(G,i);p.joy=Math.min(100,p.joy-10+M[1]);petXP(p,M[2]);p.kw=w;K.last.push(p.name);got.push(p.name);}return got;}
+{const ow=endWeek;window.endWeek=endWeek=function(){const r=ow.apply(this,arguments);try{setTimeout(()=>{try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}},0);}catch(e){}return r;};}
+function keeperHTML(){const K=kOf(G),L=K?KEEPER[K.lv]:null,nx=KEEPER[(K?K.lv:0)+1];const cover=n=>n>=99?"all of them":`${n} more`;
+  return `<div class="pkeep"><span class="pk-ic" aria-hidden="true">👩</span><div class="pk-t">${K?`<b>${KEEPER_NAME} · Pet keeper Lv.${K.lv}</b><small>Plays with the pets every week: ${cover(L.n)} · wage ฿${L.wage.toLocaleString()}/wk ${K.last&&K.last.length&&K.wk===gameWeek(G)?` · this week took ${K.last.map(esc).join(", ")} out to play`:""}</small>`
+    :`<b>Hire a pet keeper</b><small>${KEEPER_NAME} will play with the pets for you every week: ${cover(KEEPER[1].n)} · wage ฿${KEEPER[1].wage.toLocaleString()}/week</small>`}</div>
+   <div class="pk-b">${nx?`<button class="btn sm gold" data-act="keephire">${K?`Upgrade to Lv.${K.lv+1}`:"Hire"} ฿${nx.cost.toLocaleString()}<small>${K?`cares for ${cover(nx.n)} · ฿${nx.wage.toLocaleString()}/wk`:""}</small></button>`:""}${K?`<button class="btn sm ghost" data-act="keepfire">Let go</button>`:""}</div></div>`;}
+Object.assign(ACT,{
+  keephire:()=>{const K=kOf(G),lv=(K?K.lv:0)+1,L=KEEPER[lv];if(!L)return;if(G.cash<L.cost){toast("Not enough money");return;}G.cash-=L.cost;
+    if(K){K.lv=lv;}else G.petKeeper={lv,wk:gameWeek(G),paid:0,last:[]};  /* the hiring fee covers this week's wage */
+    const got=keeperPlay(G);AU.sfx&&AU.sfx("level");
+    toast(`${K?`${KEEPER_NAME} Upgrade to Lv.${lv}`:`Hire ${KEEPER_NAME}`}${got.length?` · took ${got.join(", ")} out to play right away`:""}`);got.length&&AU.petVoice&&AU.petVoice((pv(G).find(p=>p.name===got[0])||{}).k);save();render();},
+  keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME} has gone home`);save();render();}});
+{const om=XMODAL.pets;XMODAL.pets=m=>{const r=om(m);if(!r||!r.body||m.i!=null)return r;return {...r,body:r.body.replace('<div class="petgrid">',keeperHTML()+'<div class="petgrid">')};};}
+{const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
 try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
 })();
 

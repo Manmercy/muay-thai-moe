@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.473";
+const VERSION="1.91.474";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -988,10 +988,19 @@ function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb
    ${cp&&!q&&!trLocked(f)?`<button class="cprep ${f.plan.preset===cp?"on":""}" data-act="preset" data-f="${f.id}" data-v="${cp}">${f.plan.preset===cp?"✓ สัปดาห์นี้ฝึกแก้ทางอยู่":"💡 ฝึกแก้ทาง: "+PRESETS[cp].name}<small>${op.name}${COUNTER_WHY[cp]}</small></button>`:""}
    ${q?`<p class="meta center">${b.dm?"ทัวร์นาเมนต์ชกต่อเนื่อง ตั้งแผนแล้วขึ้นชกได้เลย":"ไฟต์จากจดหมายขึ้นชกทันที ตั้งแผนแล้วไปต่อได้เลย"}</p>`:""}
    <div class="mfoot">${q?(scouted(op.id)?`<button class="btn ghost" data-act="fpbest" data-id="${b.id}">ใช้แผนครูแนะนำ</button>`:""):`<button class="btn ghost" data-act="closeModal">ยกเลิก</button>`}<button class="btn primary" data-act="fpok" data-id="${b.id}">${q?"ยืนยันแผน · ขึ้นชก":"ยืนยันแผน"}</button></div>`;}
+/* v1.91.474 (Man: "I like Quick Mode's goal dots — use them on the fights page"): the season as four stops, the one that matters now in plain words */
+function storyRoadHTML(){if(typeof casualOn==="function"&&casualOn(G))return "";const w=G.week,me=id=>G.F[id]&&G.F[id].camp==="player",any=a=>(a||[]).some(me);
+  const inQ=any([...(G.qual||{}).A||[],...(G.qual||{}).B||[]]),inS=any([...(G.semis||{}).A||[],...(G.semis||{}).B||[]]),inF=any([...(G.finalists||{}).A||[],...(G.finalists||{}).B||[]]),champ=Object.values(G.champ||{}).some(me);
+  const S=[{wk:20,t:"ติด 4 อันดับแรกของตำบล",done:w>20&&inQ,failed:w>20&&!inQ},{wk:40,t:"ติด 4 อันดับแรกของอำเภอ",done:w>40&&inS,failed:(w>20&&!inQ)||(w>40&&!inS)},
+    {wk:44,t:"ชนะรอบรองชิงจังหวัด",done:inF,failed:(w>40&&!inS)||(w>44&&!inF)},{wk:49,t:"ชิงแชมป์จังหวัด",done:champ,failed:(w>44&&!inF)||(w>49&&!champ)}];
+  const cur=S.find(g=>!g.done&&!g.failed),left=cur?cur.wk-w:0;const rows=standings(G,"A"),i=rows.findIndex(r=>r.f.camp==="player");
+  const rank=cur&&cur.wk<=40&&i>=0?` · ตอนนี้${esc(rows[i].f.name)}อันดับ ${i+1}`:"";
+  const lab=g=>g.failed?"✕":g.done?"✓":g.wk;
+  return `<button class="qg2 sroad" data-act="goalrank">${cur?`<div class="qg2-now"><small>เป้าหมายปีนี้ · สัปดาห์ ${cur.wk} · <em>${left>0?`อีก ${left} สัปดาห์`:"สัปดาห์นี้!"}</em></small><b>${cur.t}${rank}</b></div>`:`<div class="qg2-now"><b>${champ?"แชมป์จังหวัดปีนี้แล้ว!":"ฤดูกาลนี้จบแล้ว · เตรียมปีหน้า"}</b></div>`}<ol class="qg2-road" aria-label="เป้าหมายปีนี้">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="สัปดาห์ ${g.wk}: ${g.t}"><i>${lab(g)}</i><span class="sr">สัปดาห์ ${g.wk}: ${g.t}</span></li>`).join("")}</ol></button>`;}
 function fightsHTML(){
   const sub=UI.fsub;
   const rg=!(typeof casualOn==="function"&&casualOn(G))&&regionOn()&&(!!G.region||REGION_LIVE===false); /* v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
-  return `<div class="seg subtabs"><button data-act="fsub" data-v="offers" aria-pressed="${sub==="offers"}">ข้อเสนอ & ตาราง</button><button data-act="fsub" data-v="rank" aria-pressed="${sub==="rank"}">อันดับ</button>${rg?`<button data-act="fsub" data-v="region" aria-pressed="${sub==="region"}">ศึกชิงเจ้าสี่ภาค</button>`:""}</div>`+(sub==="rank"?rankHTML():sub==="region"&&rg?regionTabHTML():offersHTML());}
+  return `${storyRoadHTML()}<div class="seg subtabs"><button data-act="fsub" data-v="offers" aria-pressed="${sub==="offers"}">ข้อเสนอ</button><button data-act="fsub" data-v="tl" aria-pressed="${sub==="tl"}">ไทม์ไลน์</button><button data-act="fsub" data-v="rank" aria-pressed="${sub==="rank"}">อันดับ</button>${rg?`<button data-act="fsub" data-v="region" aria-pressed="${sub==="region"}">ศึกชิงเจ้าสี่ภาค</button>`:""}</div>`+(sub==="tl"?timelineHTML():sub==="rank"?rankHTML():sub==="region"&&rg?regionTabHTML():offersHTML());}
 function regionTabHTML(){if(typeof REGION!=="undefined")return REGION.html();
   regionLoad().then(()=>render()).catch(()=>{UI.rgErr=1;render();});
   return `<section class="px card"><p class="meta center">${UI.rgErr?"โหลดศึกชิงเจ้าสี่ภาคไม่สำเร็จ ลองเปิดหน้านี้ใหม่":"กำลังโหลดศึกชิงเจ้าสี่ภาค…"}</p></section>`;}
@@ -2708,7 +2717,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   return `<div class="corner px"><div class="chead"><b>พักยก ${F.round}</b><button class="chip cardbtn" data-act="cshow" aria-pressed="${!!U.cshow}">${U.cshow?F.cards.map((c,i)=>`ย${i+1} ${c[0]}–${c[1]}`).join(" · "):"ดูคะแนนยกที่ผ่านมา ▸"}</button><span class="chip">เข้าเป้า ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="การ์ดทำงานในไฟต์นี้">🃏×${A.scN}</span>`:""}</div>
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}จัดการให้แล้ว · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"สดชื่นเต็มที่!":C.q>0?"ดีขึ้นนิดหน่อย":"ยังไม่ค่อยดีขึ้น"):"ทำตามลำดับนี้"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
-   <div class="ohead"><b>คำสั่งยกถัดไป</b>${U.pick?"":`<span class="chip warn ohneed">เลือก 1 อย่าง</span>`}${coachOn()?`<button class="btn sm" data-act="chint">คำแนะนำครู</button>`:""}</div>
+   <div class="ohead"><b>คำสั่งยกถัดไป</b>${coachOn()?`<button class="btn sm" data-act="chint">คำแนะนำครู</button>`:""}</div>
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
    <div class="cfoot"><button class="towel" data-act="towel" aria-label="โยนผ้ายอมแพ้">${PIX.flag}<span>ผ้าขาว</span></button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`เริ่มยก ${F.round+1} ▸`:"เลือกคำสั่ง ↑"}</button></div>
 </div>`;}
@@ -3324,3 +3333,34 @@ if(typeof document!=="undefined"){document.addEventListener("input",e=>{if(e.tar
     const B=[...document.querySelectorAll('nav.tabs [data-act="tab"]')];const i=B.findIndex(b=>b.getAttribute("aria-current")==="page");if(i<0)return;
     const nb=B[i+(dx<0?1:-1)];if(!nb)return;nb.click();
     const m=document.querySelector(".shell>main");if(m){m.classList.remove("swl","swr");void m.offsetWidth;m.classList.add(dx<0?"swl":"swr");setTimeout(()=>m.classList.remove("swl","swr"),260);}},{passive:true});})();
+/* v1.91.474 (Man: "the calendar should be weekly — a month of 4 weeks with the pixel fighters showing whose fights are when, injuries, girls away; scroll to past and future months; a log of what happened in each past week. Players should come here often to see the camp's timeline")
+   G.tl keeps one short record per finished week (camp activity, money, fights, injuries, a few log lines). The fights page gets a "ไทม์ไลน์" tab. */
+{const ow=weekFinish;weekFinish=function(G){const wk=G.week,S=G.season||1,abs=gameWeek(G),act=G.campUsed&&CAMP_ACTIONS[G.campUsed]?CAMP_ACTIONS[G.campUsed].name:null,cash0=G.cash;
+  const r=ow.apply(this,arguments);
+  try{const R=G.lastReport||{},net=Math.round(G.cash-cash0+(R.inc||0)-(R.up||0)-(R.wg||0)-(R.debtPay||0));G.tl=G.tl||{};
+    G.tl[abs]={w:wk,s:S,act,inc:Math.round(R.inc||0),out:Math.round((R.up||0)+(R.wg||0)+(R.debtPay||0)),inj:roster(G).filter(f=>f.injury>0).map(f=>f.id),
+      log:(R.log||[]).filter(l=>typeof l==="string"&&!/^\s*$/.test(l)).slice(0,5)};
+    const keys=Object.keys(G.tl).map(Number).sort((a,b)=>a-b);while(keys.length>110)delete G.tl[keys.shift()];}catch(e){}
+  return r;};}
+function tlMonthStart(w){return Math.floor((w-1)/4)*4+1;}
+function timelineHTML(){const S=G.season||1,now=G.week,abs0=gameWeek(G)-now;let st=UI.tlStart||tlMonthStart(now);if(st<1)st=1;if(st>49)st=49;UI.tlStart=st;
+  const mark={20:"ตัดรอบตำบล",40:"ตัดรอบอำเภอ",44:"รองชิงจังหวัด",49:"ชิงแชมป์จังหวัด"};const R=roster(G);
+  const spr=(id,mode)=>G.F[id]?`<canvas class="tlspr" width="56" height="56" data-sprite="${id}" data-mode="${mode}" aria-label="${esc(G.F[id].name)}"></canvas>`:"";
+  const weeks=[st,st+1,st+2,st+3].filter(w=>w<=52).map(w=>{const past=w<now,cur=w===now,abs=abs0+w;
+    const fights=past||cur?(G.cal||[]).filter(c=>c.wk===w&&(c.season||1)===S):[];
+    const books=!past?(G.bookings||[]).filter(b=>b.week===w&&G.F[b.a]&&G.F[b.a].camp==="player"):[];
+    const status=[];if(!past)for(const f of R){const inj=f.injury>0&&w<now+f.injury;const aw=typeof isAway==="function"&&f.awayAbs!=null&&abs<f.awayAbs&&isAway(G,f.id);
+      if(inj)status.push(`<span class="tls inj">${faceImg(f,"xs")}<small>🩹 ${esc(f.name)}บาดเจ็บ</small></span>`);
+      else if(aw)status.push(`<span class="tls away">${faceImg(f,"xs")}<small>${f.awayWhy==="train"?"🎒 "+esc(f.name)+"ไปฝึกวิชา":"💔 "+esc(f.name)+"ไม่อยู่ค่าย"}</small></span>`);}
+    const T=G.tl&&G.tl[abs];if(past&&T&&T.inj)for(const id of T.inj)if(G.F[id])status.push(`<span class="tls inj">${faceImg(G.F[id],"xs")}<small>🩹 ${esc(G.F[id].name)}บาดเจ็บ</small></span>`);
+    const ev=calEvents(w);
+    const fightRow=fights.map(c=>`<div class="tlf ${c.res==="W"?"w":c.res==="L"?"l":"d"}">${spr(c.a,c.res==="W"?"win":"idle")}<span><b>${esc((G.F[c.a]||{}).name||"")}</b> vs ${esc(c.bn||(G.F[c.b]||{}).name||"")}<small>${esc(c.tierName||(TIER[c.tier]||{}).name||"")}</small></span><i>${c.res==="W"?"ชนะ":c.res==="L"?"แพ้":"เสมอ"}${c.type&&c.res!=="D"?` · ${esc(c.type)}`:""}</i></div>`).join("")
+      +books.map(b=>`<div class="tlf nx">${spr(b.a,"guard")}<span><b>${esc(G.F[b.a].name)}</b> vs ${esc(G.F[b.b].name)}<small>${esc(b.title||b.tierName||(TIER[b.tier]||{}).name||"")}</small></span><i>นัดชก</i></div>`).join("");
+    const log=past&&T?`<details class="tllog"><summary>${T.act?`กิจกรรม: ${esc(T.act)} · `:""}เงิน ${T.inc-T.out>=0?"+":"−"}฿${Math.abs(T.inc-T.out).toLocaleString()}</summary>${T.log&&T.log.length?`<ul>${T.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:'<p class="meta">ไม่มีเรื่องพิเศษ</p>'}</details>`:past?'<p class="meta tlnolog">ไม่มีบันทึก (สัปดาห์ก่อนอัปเดตนี้)</p>':"";
+    return `<section class="tlw ${past?"past":cur?"now":"fut"}"><div class="tlw-h"><b>สัปดาห์ ${w}</b>${cur?'<span class="tltag">ตอนนี้</span>':""}${mark[w]?`<span class="tlmark">${mark[w]}</span>`:""}${ev.map(e=>`<span class="tlev" title="${esc(e.t)}">${e.ic} ${esc(e.t)}</span>`).join("")}</div>
+      ${fightRow||(!status.length&&!log?'<p class="meta tlempty">ไม่มีไฟต์</p>':"")}${status.length?`<div class="tlst">${status.join("")}</div>`:""}${log}</section>`;}).join("");
+  const mo=Math.floor((st-1)/4)+1;
+  return `<section class="px card tline"><div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="-4" ${st<=1?"disabled":""} aria-label="เดือนก่อน">◂</button><div class="tl-t"><b>เดือนที่ ${mo} · ปีที่ ${S}</b><small>สัปดาห์ ${st}–${Math.min(52,st+3)}${st!==tlMonthStart(now)?` · <button class="linkbtn" data-act="tlmove" data-v="now">กลับเดือนนี้</button>`:""}</small></div><button class="btn sm" data-act="tlmove" data-v="4" ${st>=49?"disabled":""} aria-label="เดือนถัดไป">▸</button></div>
+   <div class="tl-strip">${Array.from({length:13},(_,i)=>{const s=i*4+1;const has=(G.bookings||[]).some(b=>b.week>=s&&b.week<s+4&&G.F[b.a]&&G.F[b.a].camp==="player")||(G.cal||[]).some(c=>(c.season||1)===S&&c.wk>=s&&c.wk<s+4);return `<button class="tlm ${s===st?"on":""} ${now>=s&&now<s+4?"cur":""} ${has?"has":""}" data-act="tlmove" data-v="at${s}" aria-label="เดือนที่ ${i+1}"></button>`;}).join("")}</div>
+   <div class="tl-weeks">${weeks}</div></section>`;}
+ACT.tlmove=d=>{const v=String(d.v);if(v==="now")UI.tlStart=tlMonthStart(G.week);else if(v.startsWith("at"))UI.tlStart=+v.slice(2);else UI.tlStart=(UI.tlStart||tlMonthStart(G.week))+(+v);AU.sfx&&AU.sfx("ui");render();};
