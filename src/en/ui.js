@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.474";
+const VERSION="1.91.475";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1274,7 +1274,7 @@ function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span cla
      <div class="fc-foot"><details><summary>Details</summary><p class="meta">${F.desc}${k==="dorm"?` · in use ${dormUsed(G)}/${dormRooms(G)} rooms ${l>=3&&!G.region?" · levels 4–5 open with the regional chapter":""}`:""}${k==="shop"?` · <button class="linkbtn" data-act="merchopen">📦 Stockroom</button>`:""}</p></details>
      ${lk?`<span class="pill">🔒 ${lk}</span>`:cost!=null?`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`:"<span class=\"pill green\">Max</span>"}</div></div>`;};
   const open=E.filter(([k])=>!facLocked(G,k)),lk=E.filter(([k])=>facLocked(G,k));
-  return `<section class="px card cpane on"><h3>Camp upgrades</h3><p class="meta">Each one shows what you get now and what the next level adds · locked ones appear one at a time</p>
+  return `<section class="px card cpane on"><h3>Camp upgrades</h3>
    ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g);return L.length?`<h4 class="fgrp">${n}</h4><div class="fcards">${L.map(card).join("")}</div>`:"";}).join("")}
    ${lk.length?`<h4 class="fgrp">Unlocks next</h4><div class="fcards">${lk.slice(0,1).map(card).join("")}</div>`:""}</section>`;}
 function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":c)(UI.csub||"money");

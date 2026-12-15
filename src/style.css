@@ -4465,3 +4465,8 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .fc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.fc-foot details{flex:1;min-width:0}.fc-foot summary{font-size:12px;opacity:.75;cursor:pointer}
 .cgroups button{position:relative}.cgroups .tdot2{position:absolute;top:5px;right:12px;margin:0}
 .csubchips .tdot2{position:static;display:inline-block;margin-left:5px;vertical-align:middle}
+/* v1.91.476 dossier */
+.dsier p{margin:4px 0;line-height:1.45}.ds-hon{margin:8px 0;display:flex;flex-wrap:wrap;gap:4px}.ds-tape{background:rgba(255,255,255,.06);padding:6px 8px;margin:8px 0;font-size:13px;line-height:1.5}
+.dsier h4{margin:10px 0 4px}.ds-row{display:grid;grid-template-columns:42px 1fr;gap:0 6px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07)}.ds-row small{grid-column:2}.ds-row span small{margin-left:4px}
+.dslink{display:block;margin-top:4px;font-size:13px}.dstape{display:block;margin-top:4px}
+.csubchips{flex-wrap:nowrap}.csubchips button{flex:1 1 0;min-width:0;padding:7px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
