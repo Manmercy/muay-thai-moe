@@ -916,14 +916,31 @@ function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun"
 /* the letter: every save, from the day the finale opens */
 function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
   addMail(G,{kind:"event",ev:"xfun",from:"Coach Daeng",title:"Your Christmas gift is waiting in the finale",
-    body:"This year I had silly costumes made for everyone at camp. A Christmas tree, a snowman, a reindeer, a gift box, a gingerbread cookie, a bell, a penguin. They can wear them to train and to fight. Fill the Christmas joy gauge, then come watch Christmas night at camp. Your gift is waiting there."});}
+    body:"This year I had funny costumes made for everyone in camp: a Christmas tree, a snowman, a reindeer, a gift box, gingerbread, a bell and a penguin. You can wear them in training and in fights. Fill the Christmas happiness bar, then come watch Christmas night at camp. Your gift is waiting there · And the costume party photo I sneaked, I've put in this letter. It's a free card for every camp"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
-function xfunLetterHTML(m){m.read=true;const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
+
+/* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */
+const XFUN_CARD="xfun_team",XF=(n,f,t)=>({n,f,l:"xfun",t});
+CARDS[XFUN_CARD]={c:"kati",r:"SR",t:"Comedy Costume Party",hint:"Christmas 2026 gift from Coach Daeng's letter",bg:"dorm_room",need:()=>false,steps:[
+  XNa("The night after the costume vote, nobody would take their funny outfit off. The camp's living room turned into a party, and Coach Daeng secretly set a camera on the bookshelf"),
+  XF("fah","happy","The last drumstick is Fah's! A gingerbread cookie is supposed to do the eating, not get eaten!"),
+  XF("mali","happy","Mali already bit the little gingerbread cookie~ Its face looks just like Fah's"),
+  XF("ploy","happy","…Who chose a box for me? I'm keeping my arms crossed until someone confesses"),
+  XF("rin","happy","(laughing so hard she covers her mouth) …Sorry, Ploy. I calculated that I wouldn't laugh. The data was wrong"),
+  XNa("Baiyok lies on the rug in her penguin suit, chin in her hands. Pailin in her bell costume lifts her glass of soda high, and the bell rings every time she laughs"),
+  XF("kati","happy","Everyone, look at the camera! Coach is about to press it!"),
+  {choice:[{t:"Raise your cocoa and clink mugs with everyone",fx:G=>["kati","mali","rin","ploy","fah"].forEach(id=>{if(G.F[id]&&G.F[id].camp==="player")add(G,id,"bond",1);}),then:[XNa("The cocoa mugs clink, Pailin's bell rings along, and Ploy cracks a smile right as the flash goes off")]},
+   {t:"Sneak one more photo of Ploy's grumpy face",fx:G=>{if(G.F.ploy)add(G,"ploy","bond",1);},then:[XF("ploy","happy","…Don't send that picture to Mum. …You already did? Fine. She'll probably like it")]}]},
+  XNa("Coach Daeng framed that photo and hung it next to the timer group shot. Under the frame, in his wobbly handwriting: \"Our first Christmas together\"")]};
+Object.assign(CARD_ART,{[XFUN_CARD]:{f:"sr_xfun_team",at:6}});
+function xfunCardGive(G){if(!G)return false;G.cards=G.cards||{};if(G.cards[XFUN_CARD])return false;G.cards[XFUN_CARD]={n:1,lv:1,wk:absWeek(G),seen:false};try{save();}catch(e){}return true;}
+function xfunLetterHTML(m){m.read=true;const newCard=xfunCardGive(G);const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
   const st=got?"✅ Comedy Christmas Outfits received · change outfits with the “Outfit” button on a character's page":!L?"You haven't started the Christmas event yet · tap below to begin":full?"The joy gauge is full · go watch the Christmas night scene and get your gift":`Christmas joy ${L.pts||0} / ${XP_MAX} · fill it up, then come watch the finale`;
   const mb="Mailbox",kx="Christmas",alt="Preview of the Comedy Christmas Outfits: portraits and pixel sprites";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"Watch the finale, get your gift":"Go to the Christmas event"}</button>`;
-  const fr=" from ";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+  const fr=" from ",cardTxt=newCard?"The SR card “Comedy Costume Party” is in your album · a free gift from Coach Daeng":"The SR card “Comedy Costume Party” is already in your album",cardBtn="View card";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
    <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
+   <p class="meta center">${cardTxt}</p><div class="center endbtns"><button class="btn sm gold" data-act="cardinfo" data-v="xfun_team">${cardBtn}</button></div>
    <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
 Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;

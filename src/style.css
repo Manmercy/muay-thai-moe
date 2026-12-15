@@ -4538,7 +4538,7 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .gantt .gn{grid-column:1;display:flex;align-items:center;gap:4px;padding:0 4px 0 6px;min-width:0;z-index:2}.gantt .gn b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gantt .gn img.face,.gantt .gn canvas.face{width:22px;height:22px;flex:none}
 .gantt .gh{align-self:end;color:var(--muted);font-size:11px}
 .gst{font-size:10px;font-weight:700;text-align:center;line-height:18px;white-space:nowrap;overflow:hidden;color:#fff;margin:0 1px}.gst.s0{background:#3a6fd1}.gst.s1{background:#8a4fd8}.gst.s2{background:#c2394b}
-.gm{border:0;padding:0;height:20px;font:inherit;font-family:var(--f-pixel);font-size:10px;color:var(--muted);background:transparent;cursor:pointer;box-shadow:inset 1px 0 0 var(--line)}.gm.cur{color:var(--gold)}.gm.on{color:#2a1b02;background:var(--gold)}
+.gantt .gm{border:0;padding:0;height:20px;font:inherit;font-family:var(--f-pixel);font-size:10px;color:var(--muted);background:transparent;cursor:pointer;box-shadow:inset 1px 0 0 var(--line)}.gantt .gm.cur{color:var(--gold)}.gantt .gm.on{color:#2a1b02;background:var(--gold)}
 .grow{grid-column:2/-1;height:100%;border-top:1px solid rgba(255,255,255,.06);background:repeating-linear-gradient(90deg,transparent 0 calc(400%/52 - 1px),rgba(255,255,255,.07) calc(400%/52 - 1px) calc(400%/52))}
 .gsel{background:rgba(242,193,78,.1);height:100%;pointer-events:none}
 .gcut{width:1px;justify-self:end;height:100%;background:rgba(242,193,78,.35);pointer-events:none}
@@ -4552,7 +4552,7 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .fover .qg2.sroad{clip-path:none;box-shadow:none;background:transparent;padding:2px 4px;margin:0}
 .fover .gantt{margin:6px 0 2px}.fover .glegend{margin:4px 2px 6px}
 .modal .tl-weeks{margin-top:8px}
-.gm{min-height:24px}
+.gantt .gm{min-height:24px}
 .modal .tl-nav{padding-right:40px}
 /* v1.91.477: confirm-everyone bar at the bottom of the training cards */
 .trall{position:sticky;bottom:0;z-index:5;display:grid;gap:2px;justify-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));margin-top:8px;background:linear-gradient(180deg,rgba(20,16,32,0),rgba(20,16,32,.95) 30%)}

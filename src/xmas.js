@@ -916,14 +916,31 @@ function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun"
 /* the letter: every save, from the day the finale opens */
 function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
   addMail(G,{kind:"event",ev:"xfun",from:"ครูแดง",title:"ของขวัญคริสต์มาสรออยู่ในฉากจบ",
-    body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น"});}
+    body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น · ส่วนรูปปาร์ตี้ชุดตลกที่ข้าแอบถ่ายไว้ ข้าแนบมาในจดหมายนี้เลย เป็นการ์ดให้ทุกค่ายฟรี"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
-function xfunLetterHTML(m){m.read=true;const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
+
+/* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */
+const XFUN_CARD="xfun_team",XF=(n,f,t)=>({n,f,l:"xfun",t});
+CARDS[XFUN_CARD]={c:"kati",r:"SR",t:"ปาร์ตี้ชุดตลก",hint:"ของขวัญคริสต์มาส 2026 จากจดหมายครูแดง",bg:"dorm_room",need:()=>false,steps:[
+  XNa("คืนหลังโหวตชุด ไม่มีใครยอมถอดชุดตลกสักคน ห้องนั่งเล่นค่ายกลายเป็นงานปาร์ตี้ ครูแดงแอบตั้งกล้องไว้บนชั้นหนังสือ"),
+  XF("fah","happy","น่องไก่ชิ้นสุดท้ายเป็นของฟ้า! คุกกี้ขิงต้องเป็นฝ่ายกิน ไม่ใช่ฝ่ายโดนกินนะ!"),
+  XF("mali","happy","มะลิกัดคุกกี้ขิงตัวเล็กไปแล้วค่ะ~ หน้ามันเหมือนพี่ฟ้าเลย"),
+  XF("ploy","happy","…ใครเป็นคนเลือกให้พี่เป็นกล่อง พี่จะนั่งกอดอกจนกว่าจะมีคนสารภาพ"),
+  XF("rin","happy","(หัวเราะจนต้องเอามือปิดปาก) …ขอโทษค่ะพี่พลอย ฉันคำนวณไว้ว่าจะไม่ขำ ข้อมูลผิดค่ะ"),
+  XNa("ใบหยกในชุดเพนกวินนอนเท้าคางอยู่กลางพรม ไพลินในชุดระฆังชูแก้วน้ำอัดลมขึ้นสูง ระฆังดังทุกครั้งที่เธอหัวเราะ"),
+  XF("kati","happy","ทุกคนหันมาทางกล้องค่ะ! ครูแดงจะกดแล้ว!"),
+  {choice:[{t:"ยกแก้วโกโก้ชนกับทุกคน",fx:G=>["kati","mali","rin","ploy","fah"].forEach(id=>{if(G.F[id]&&G.F[id].camp==="player")add(G,id,"bond",1);}),then:[XNa("แก้วโกโก้ชนกันดังกริ๊ก ระฆังไพลินดังตาม พลอยเผลอยิ้มออกมาพอดีตอนแฟลชวาบ")]},
+   {t:"แอบถ่ายรูปพลอยตอนหน้าบึ้งไว้อีกใบ",fx:G=>{if(G.F.ploy)add(G,"ploy","bond",1);},then:[XF("ploy","happy","…ห้ามส่งรูปนั้นให้แม่นะ …ส่งไปแล้วเหรอ งั้นช่างมัน แม่คงชอบ")]}]},
+  XNa("รูปใบนั้นครูแดงอัดใส่กรอบ แขวนไว้ข้างรูปหมู่ตั้งเวลา ใต้กรอบเขียนด้วยลายมือเบี้ย ๆ ว่า \"คริสต์มาสปีแรกของพวกเรา\"")]};
+Object.assign(CARD_ART,{[XFUN_CARD]:{f:"sr_xfun_team",at:6}});
+function xfunCardGive(G){if(!G)return false;G.cards=G.cards||{};if(G.cards[XFUN_CARD])return false;G.cards[XFUN_CARD]={n:1,lv:1,wk:absWeek(G),seen:false};try{save();}catch(e){}return true;}
+function xfunLetterHTML(m){m.read=true;const newCard=xfunCardGive(G);const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
   const st=got?"✅ ได้รับชุดตลกคริสต์มาสแล้ว · เปลี่ยนได้ที่ปุ่ม “ชุด” ในหน้าตัวละคร":!L?"ยังไม่ได้เริ่มงานคริสต์มาส · กดปุ่มข้างล่างเพื่อเริ่ม":full?"หลอดความสุขเต็มแล้ว · ไปดูฉากคืนคริสต์มาสรับของขวัญได้เลย":`ความสุขคริสต์มาส ${L.pts||0} / ${XP_MAX} · เติมให้เต็มแล้วมาดูฉากจบ`;
   const mb="ตู้จดหมาย",kx="คริสต์มาส",alt="ตัวอย่างชุดตลกคริสต์มาส: ภาพตัวละครและภาพพิกเซล";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"ดูฉากจบ รับของขวัญ":"ไปงานคริสต์มาส"}</button>`;
-  const fr="จาก";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+  const fr="จาก",cardTxt=newCard?"การ์ด SR “ปาร์ตี้ชุดตลก” เข้าอัลบั้มแล้ว ของขวัญฟรีจากครูแดง":"การ์ด SR “ปาร์ตี้ชุดตลก” อยู่ในอัลบั้มแล้ว",cardBtn="ดูการ์ด";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
    <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
+   <p class="meta center">${cardTxt}</p><div class="center endbtns"><button class="btn sm gold" data-act="cardinfo" data-v="xfun_team">${cardBtn}</button></div>
    <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
 Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;

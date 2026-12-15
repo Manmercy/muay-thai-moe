@@ -4544,7 +4544,7 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .gantt .gn{grid-column:1;display:flex;align-items:center;gap:4px;padding:0 4px 0 6px;min-width:0;z-index:2}.gantt .gn b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gantt .gn img.face,.gantt .gn canvas.face{width:22px;height:22px;flex:none}
 .gantt .gh{align-self:end;color:var(--muted);font-size:11px}
 .gst{font-size:10px;font-weight:700;text-align:center;line-height:18px;white-space:nowrap;overflow:hidden;color:#fff;margin:0 1px}.gst.s0{background:#3a6fd1}.gst.s1{background:#8a4fd8}.gst.s2{background:#c2394b}
-.gm{border:0;padding:0;height:20px;font:inherit;font-family:var(--f-pixel);font-size:10px;color:var(--muted);background:transparent;cursor:pointer;box-shadow:inset 1px 0 0 var(--line)}.gm.cur{color:var(--gold)}.gm.on{color:#2a1b02;background:var(--gold)}
+.gantt .gm{border:0;padding:0;height:20px;font:inherit;font-family:var(--f-pixel);font-size:10px;color:var(--muted);background:transparent;cursor:pointer;box-shadow:inset 1px 0 0 var(--line)}.gantt .gm.cur{color:var(--gold)}.gantt .gm.on{color:#2a1b02;background:var(--gold)}
 .grow{grid-column:2/-1;height:100%;border-top:1px solid rgba(255,255,255,.06);background:repeating-linear-gradient(90deg,transparent 0 calc(400%/52 - 1px),rgba(255,255,255,.07) calc(400%/52 - 1px) calc(400%/52))}
 .gsel{background:rgba(242,193,78,.1);height:100%;pointer-events:none}
 .gcut{width:1px;justify-self:end;height:100%;background:rgba(242,193,78,.35);pointer-events:none}
@@ -4558,7 +4558,7 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .fover .qg2.sroad{clip-path:none;box-shadow:none;background:transparent;padding:2px 4px;margin:0}
 .fover .gantt{margin:6px 0 2px}.fover .glegend{margin:4px 2px 6px}
 .modal .tl-weeks{margin-top:8px}
-.gm{min-height:24px}
+.gantt .gm{min-height:24px}
 .modal .tl-nav{padding-right:40px}
 /* v1.91.477: confirm-everyone bar at the bottom of the training cards */
 .trall{position:sticky;bottom:0;z-index:5;display:grid;gap:2px;justify-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));margin-top:8px;background:linear-gradient(180deg,rgba(20,16,32,0),rgba(20,16,32,.95) 30%)}
@@ -16015,8 +16015,8 @@ const PATCH_V28={id:"2.8",ver:"Muay Thai Moe v2.8",postAt:"2026-12-11T18:00",img
  ["😊","สีหน้าตรงกับบทพูด","ไล่เช็กบทพูดของสาว ๆ ทุกบรรทัด เปลี่ยนสีหน้าให้เข้ากับคำพูด 157 จุด · ไม่มีแก้มป่องตอนพูดจริงจังแล้ว"]],
  foot:"ใครจับคู่ซ้อมจนได้ท่าคู่แล้ว มาอวดในดิสคอร์ดได้นะคะ · ส่วนเรื่องอดีตของแต่ละคน รินไม่เล่าให้ฟังก่อนหรอก ต้องสนิทกันเองค่ะ"};
 /* v1.91.490 (Man, 15 Dec): popup v2.9 — comedy Christmas outfits (finale opens 16 Dec), in-game camp-card entry, invite-a-friend outfits, friendship route, new weekly report + badges, other UI. Discord post held (postAt 2099) until Man approves the draft */
-const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2099-01-01T00:00",img:"discord/news/rin_v2.9.jpg",title:"ของขวัญคริสต์มาส + เพื่อนแท้",lead:"ชุดตลกคริสต์มาสรออยู่ในฉากจบ ดูได้ตั้งแต่ 16 ธ.ค. · สาว ๆ เป็นเพื่อนแท้กันได้แล้ว ไม่ต้องเป็นแฟนก็มีเรื่องราวของตัวเอง · หน้าสรุปสัปดาห์กับเหรียญรางวัลใหม่ค่ะ",items:[
- ["🎁","ชุดตลกของขวัญคริสต์มาส","เติมหลอดความสุขคริสต์มาสให้เต็ม แล้วดูฉากคืนคริสต์มาสได้ตั้งแต่ 16 ธ.ค. ไม่ต้องรอวันที่ 25 · ฉากจบใหม่มีเปิดชุด โหวตชุดที่ตลกที่สุด ถ่ายรูปหมู่ตั้งเวลา · ได้ชุดตลกของสาว ๆ ทั้งเจ็ดคน (ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน) ทั้งภาพในบทสนทนาและตัวพิกเซล · ครูแดงส่งจดหมายพร้อมภาพตัวอย่างให้ทุกค่าย"],
+const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2099-01-01T00:00",img:"discord/news/rin_v2.9.jpg",title:"ของขวัญคริสต์มาส + เพื่อนแท้",lead:"ชุดตลกคริสต์มาสรออยู่ในฉากจบ ดูได้ตั้งแต่ 16 ธ.ค. · การ์ด SR ปาร์ตี้ชุดตลกแจกฟรีในจดหมายครูแดง · สาว ๆ เป็นเพื่อนแท้กันได้แล้ว ไม่ต้องเป็นแฟนก็มีเรื่องราวของตัวเอง · หน้าสรุปสัปดาห์กับเหรียญรางวัลใหม่ค่ะ",items:[
+ ["🎁","ชุดตลกของขวัญคริสต์มาส","เติมหลอดความสุขคริสต์มาสให้เต็ม แล้วดูฉากคืนคริสต์มาสได้ตั้งแต่ 16 ธ.ค. ไม่ต้องรอวันที่ 25 · ฉากจบใหม่มีเปิดชุด โหวตชุดที่ตลกที่สุด ถ่ายรูปหมู่ตั้งเวลา · ได้ชุดตลกของสาว ๆ ทั้งเจ็ดคน (ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน) ทั้งภาพในบทสนทนาและตัวพิกเซล · ครูแดงส่งจดหมายพร้อมภาพตัวอย่างให้ทุกค่าย · เปิดจดหมายรับการ์ด SR \"ปาร์ตี้ชุดตลก\" ฟรีทันที"],
  ["🤝","รูทมิตรภาพ · เพื่อนแท้","ความสัมพันธ์เป็นไปตามคำตอบของคุณเอง ไม่มีปุ่มเลือก · ตอบในฉากสำคัญให้เอนไปทางเพื่อนหรือทางรักก็ได้ · สนิทถึงจุดหนึ่งจะมีฉากทางแยก แล้วสาบานเป็นเพื่อนแท้ได้ · เพื่อนแท้มีเดต ฉากปิดปี ฉายา และโบนัสของตัวเองที่ไม่เหมือนฝั่งคนรัก · ใบหยกกับไพลินก็เป็นเพื่อนแท้ได้ · อ่านเพิ่มในคู่มือบท \"มิตรภาพ\""],
  ["📮","ส่งการ์ดอวดค่ายจากในเกม","กด 📸 ที่หน้าค่าย การ์ดจะถ่ายค่ายจริงตอนนั้นเลย · แล้วกด 📮 ส่งเข้ากิจกรรมอวดค่ายคริสต์มาสได้ (ถึง 4 ม.ค.) ไม่ต้องมีดิสคอร์ด ไม่ขึ้นห้องสาธารณะ · ส่งครั้งแรกได้ ✦130 · ร่วมจับรางวัลวันที่ 5 ม.ค. พร้อมคนที่โพสต์ในดิสคอร์ด"],
  ["💌","ชวนเพื่อน รับชุดวิบวับ","ตั้งค่า ▸ ชวนเพื่อน มีโค้ดและลิงก์ของค่ายคุณ · เพื่อนเริ่มค่ายใหม่ผ่านลิงก์ ได้ชุดเพื่อนซี้สีม่วงลาเวนเดอร์ (ประกายหัวใจ) ทั้งสองฝั่ง · เพื่อนเล่นถึงสัปดาห์ 4 ครบ 3 คนได้ชุดแก๊งค่ายเราสีฟ้าคราม ครบ 5 คนได้ชุดสายรุ้งประกายดาว + ฉายา"],
@@ -26381,14 +26381,31 @@ function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun"
 /* the letter: every save, from the day the finale opens */
 function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
   addMail(G,{kind:"event",ev:"xfun",from:"ครูแดง",title:"ของขวัญคริสต์มาสรออยู่ในฉากจบ",
-    body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น"});}
+    body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น · ส่วนรูปปาร์ตี้ชุดตลกที่ข้าแอบถ่ายไว้ ข้าแนบมาในจดหมายนี้เลย เป็นการ์ดให้ทุกค่ายฟรี"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
-function xfunLetterHTML(m){m.read=true;const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
+
+/* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */
+const XFUN_CARD="xfun_team",XF=(n,f,t)=>({n,f,l:"xfun",t});
+CARDS[XFUN_CARD]={c:"kati",r:"SR",t:"ปาร์ตี้ชุดตลก",hint:"ของขวัญคริสต์มาส 2026 จากจดหมายครูแดง",bg:"dorm_room",need:()=>false,steps:[
+  XNa("คืนหลังโหวตชุด ไม่มีใครยอมถอดชุดตลกสักคน ห้องนั่งเล่นค่ายกลายเป็นงานปาร์ตี้ ครูแดงแอบตั้งกล้องไว้บนชั้นหนังสือ"),
+  XF("fah","happy","น่องไก่ชิ้นสุดท้ายเป็นของฟ้า! คุกกี้ขิงต้องเป็นฝ่ายกิน ไม่ใช่ฝ่ายโดนกินนะ!"),
+  XF("mali","happy","มะลิกัดคุกกี้ขิงตัวเล็กไปแล้วค่ะ~ หน้ามันเหมือนพี่ฟ้าเลย"),
+  XF("ploy","happy","…ใครเป็นคนเลือกให้พี่เป็นกล่อง พี่จะนั่งกอดอกจนกว่าจะมีคนสารภาพ"),
+  XF("rin","happy","(หัวเราะจนต้องเอามือปิดปาก) …ขอโทษค่ะพี่พลอย ฉันคำนวณไว้ว่าจะไม่ขำ ข้อมูลผิดค่ะ"),
+  XNa("ใบหยกในชุดเพนกวินนอนเท้าคางอยู่กลางพรม ไพลินในชุดระฆังชูแก้วน้ำอัดลมขึ้นสูง ระฆังดังทุกครั้งที่เธอหัวเราะ"),
+  XF("kati","happy","ทุกคนหันมาทางกล้องค่ะ! ครูแดงจะกดแล้ว!"),
+  {choice:[{t:"ยกแก้วโกโก้ชนกับทุกคน",fx:G=>["kati","mali","rin","ploy","fah"].forEach(id=>{if(G.F[id]&&G.F[id].camp==="player")add(G,id,"bond",1);}),then:[XNa("แก้วโกโก้ชนกันดังกริ๊ก ระฆังไพลินดังตาม พลอยเผลอยิ้มออกมาพอดีตอนแฟลชวาบ")]},
+   {t:"แอบถ่ายรูปพลอยตอนหน้าบึ้งไว้อีกใบ",fx:G=>{if(G.F.ploy)add(G,"ploy","bond",1);},then:[XF("ploy","happy","…ห้ามส่งรูปนั้นให้แม่นะ …ส่งไปแล้วเหรอ งั้นช่างมัน แม่คงชอบ")]}]},
+  XNa("รูปใบนั้นครูแดงอัดใส่กรอบ แขวนไว้ข้างรูปหมู่ตั้งเวลา ใต้กรอบเขียนด้วยลายมือเบี้ย ๆ ว่า \"คริสต์มาสปีแรกของพวกเรา\"")]};
+Object.assign(CARD_ART,{[XFUN_CARD]:{f:"sr_xfun_team",at:6}});
+function xfunCardGive(G){if(!G)return false;G.cards=G.cards||{};if(G.cards[XFUN_CARD])return false;G.cards[XFUN_CARD]={n:1,lv:1,wk:absWeek(G),seen:false};try{save();}catch(e){}return true;}
+function xfunLetterHTML(m){m.read=true;const newCard=xfunCardGive(G);const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
   const st=got?"✅ ได้รับชุดตลกคริสต์มาสแล้ว · เปลี่ยนได้ที่ปุ่ม “ชุด” ในหน้าตัวละคร":!L?"ยังไม่ได้เริ่มงานคริสต์มาส · กดปุ่มข้างล่างเพื่อเริ่ม":full?"หลอดความสุขเต็มแล้ว · ไปดูฉากคืนคริสต์มาสรับของขวัญได้เลย":`ความสุขคริสต์มาส ${L.pts||0} / ${XP_MAX} · เติมให้เต็มแล้วมาดูฉากจบ`;
   const mb="ตู้จดหมาย",kx="คริสต์มาส",alt="ตัวอย่างชุดตลกคริสต์มาส: ภาพตัวละครและภาพพิกเซล";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"ดูฉากจบ รับของขวัญ":"ไปงานคริสต์มาส"}</button>`;
-  const fr="จาก";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+  const fr="จาก",cardTxt=newCard?"การ์ด SR “ปาร์ตี้ชุดตลก” เข้าอัลบั้มแล้ว ของขวัญฟรีจากครูแดง":"การ์ด SR “ปาร์ตี้ชุดตลก” อยู่ในอัลบั้มแล้ว",cardBtn="ดูการ์ด";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
    <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
+   <p class="meta center">${cardTxt}</p><div class="center endbtns"><button class="btn sm gold" data-act="cardinfo" data-v="xfun_team">${cardBtn}</button></div>
    <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
 Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
@@ -28425,7 +28442,7 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="0ddb52d05f";
+var B="885d22e7db";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
