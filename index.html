@@ -15469,7 +15469,7 @@ function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span cla
   return `<section class="px card cpane on"><h3>อัปเกรดค่าย</h3>
    ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g);return L.length?`<h4 class="fgrp">${n}</h4><div class="fcards">${L.map(card).join("")}</div>`:"";}).join("")}
    ${lk.length?`<h4 class="fgrp">ปลดล็อกต่อไป</h4><div class="fcards">${lk.slice(0,1).map(card).join("")}</div>`:""}</section>`;}
-function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":c)(UI.csub||"money");
+function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">ค่าย Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
@@ -15484,7 +15484,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="kv-row"><b>สุทธิ</b><b class="num ${weeklyNet(G)<0?"neg":"pos"}">${fmt(weeklyNet(G))}</b></div>
     <div class="kv-row"><span>หนี้ ${fmt(G.debt)} · ผ่อนทุก 4 สัปดาห์ ${fmt(Math.min(5000,G.debt))}</span><button class="btn sm" data-act="paydebt" ${G.cash<10000||G.debt<=0?"disabled":""}>โปะ ฿10,000</button></div>
     ${G.loan>0?`<div class="kv-row loanrow"><span>เงินกู้หมวกทอง ${fmt(G.loan)} · ดอก 10% ทุก 4 สัปดาห์</span><button class="btn sm gold" data-act="repayloan" ${G.cash<G.loan?"disabled":""}>คืนทั้งหมด</button></div>`:loanOk(G)?`<div class="kv-row loanrow"><span>เงินใกล้หมด · มีเงินกู้ด่วนให้ยืม</span><button class="btn sm red" data-act="loan">ดูเงินกู้</button></div>`:""}</section>
-   ${cs==="keeper"&&typeof keeperHTML==="function"?`<section class="px card cpane on"><h3>พี่เลี้ยงสัตว์</h3><p class="meta">ดูแลและเล่นกับสัตว์เลี้ยงในค่ายให้ทุกสัปดาห์ · ค่าจ้างหักจากเงินค่ายทุกสัปดาห์</p>${keeperHTML()}<button class="btn sm" data-act="petsopen">ไปหน้าสัตว์เลี้ยง ▸</button></section>`:""}
+   ${cs==="keeper"&&campSubOn("keeper")?`<section class="px card cpane on"><h3>พี่เลี้ยงสัตว์</h3><p class="meta">ดูแลและเล่นกับสัตว์เลี้ยงในค่ายให้ทุกสัปดาห์ · ค่าจ้างหักจากเงินค่ายทุกสัปดาห์</p>${keeperHTML()}<button class="btn sm" data-act="petsopen">ไปหน้าสัตว์เลี้ยง ▸</button></section>`:""}
    <section class="px card cpane ${cs==="staff"?"on":""}"><h3>ครูและนักเรียน</h3>
     <div class="kv-row"><span>คนอยากเรียน ${studentDemand(G)} · รับได้ ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"ล้น!":"พอดี"}</b></div>
     <div class="item nw"><div class="l"><img class="face sm" src="${faceSrc("coach")}" alt=""><div><div class="t">ครูแดง Lv.${G.fac.daeng}</div><div class="meta">รับนักเรียน +${(G.fac.daeng-1)*2} คน · ค่าเรียน +12%/ระดับ · ฝึก +5%/ระดับ</div></div></div>
@@ -28478,7 +28478,7 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="3c7f85fce9";
+var B="fa7566a425";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
