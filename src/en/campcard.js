@@ -26,7 +26,7 @@ const ccOpt=()=>{UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};return 
 function campCardHTML(){const o=ccOpt();
   const chip=(act,v,lab,on,ttl)=>`<button class="ccchip${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
   return `<h2>Camp Card</h2>
-   <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>${o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 The camp as it was when you took the shot · Want another moment? Close this and tap 📸 on the camp again"}</p>`:""}
+   <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>${o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 The camp as it was when you snapped it · want a new moment? Close this and tap 📸 on Home again"}</p>`:""}
    <div class="ccopts">
     <div class="ccrow">${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"The camp as it was when you took the shot")+'<span class="ccsep"></span>':""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!o.snap&&!!o.lineup,o.lineup?"Line up & cheer":"Training as usual")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>

@@ -157,7 +157,7 @@ function keeperPlay(G){const K=kOf(G);if(!K)return [];const w=gameWeek(G),L=KEEP
 function keeperHTML(){const K=kOf(G),L=K?KEEPER[K.lv]:null,nx=KEEPER[(K?K.lv:0)+1];const cover=n=>n>=99?"ทุกตัว":`${n} ตัว`;
   return `<div class="pkeep"><span class="pk-ic" aria-hidden="true">👩</span><div class="pk-t">${K?`<b>${KEEPER_NAME} · พี่เลี้ยงสัตว์ Lv.${K.lv}</b><small>เล่นกับน้อง ๆ ให้ทุกสัปดาห์ ${cover(L.n)} · ค่าจ้าง ฿${L.wage.toLocaleString()}/สัปดาห์${K.last&&K.last.length&&K.wk===gameWeek(G)?` · สัปดาห์นี้พา${K.last.map(esc).join(", ")}ไปเล่นแล้ว`:""}</small>`
     :`<b>จ้างพี่เลี้ยงสัตว์</b><small>${KEEPER_NAME}จะมาเล่นกับน้อง ๆ ให้เองทุกสัปดาห์ ${cover(KEEPER[1].n)} · ค่าจ้าง ฿${KEEPER[1].wage.toLocaleString()}/สัปดาห์</small>`}</div>
-   <div class="pk-b">${nx?`<button class="btn sm gold" data-act="keephire">${K?`อัปเป็น Lv.${K.lv+1}`:"จ้าง"} ฿${nx.cost.toLocaleString()}<small>${K?`ดูแล ${cover(nx.n)} · ฿${nx.wage.toLocaleString()}/สด.`:""}</small></button>`:""}${K?`<button class="btn sm ghost" data-act="keepfire">เลิกจ้าง</button>`:""}</div></div>`;}
+   <div class="pk-b">${nx?`<button class="btn sm gold" data-act="keephire">${K?`อัปเป็น Lv.${K.lv+1}`:"จ้าง"} ฿${nx.cost.toLocaleString()}<small>${K?`ดูแล ${cover(nx.n)} · ฿${nx.wage.toLocaleString()}/สัปดาห์`:""}</small></button>`:""}${K?`<button class="btn sm ghost" data-act="keepfire">เลิกจ้าง</button>`:""}</div></div>`;}
 Object.assign(ACT,{
   keephire:()=>{const K=kOf(G),lv=(K?K.lv:0)+1,L=KEEPER[lv];if(!L)return;if(G.cash<L.cost){toast("เงินไม่พอ");return;}G.cash-=L.cost;
     if(K){K.lv=lv;}else G.petKeeper={lv,wk:gameWeek(G),paid:0,last:[]};  /* the hiring fee covers this week's wage */

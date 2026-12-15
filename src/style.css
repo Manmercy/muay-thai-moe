@@ -4592,3 +4592,16 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .wh-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:14px}
 .wh-delta b{font-size:22px}.wh-delta b.now{color:var(--gold,#f2c14e);font-size:28px}.wh-delta i{font-style:normal;opacity:.6}
 .wh-delta small{flex-basis:100%;font-size:12px;opacity:.7}
+
+/* v1.91.480 clean-up pass (Man: "easiest to understand") */
+.pbtns .chatb[disabled]{display:none}
+.fv.fw{font-weight:700;font-size:13px;white-space:nowrap}
+.fcst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpadv{display:block;margin:-4px 0 8px;font-size:14px}
+.qg2-rk{display:block;font-size:13px;color:var(--gold,#f2c14e);margin-top:2px}
+.rkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.rkbar .rdiv{margin-left:auto}
+td.nw,td.num{white-space:nowrap}td.nw small{opacity:.6}
+td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.kvarr{opacity:.6}
+.tbl-wrap th{white-space:nowrap}
