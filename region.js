@@ -3554,8 +3554,8 @@ Object.assign(REGION,{
     {const f=G.F&&G.F[cid],C=RG_CAP[cid]||{};if(f)for(const o in C){const n=C[o][0];if(f.skills&&f.skills[o]){f.skills[n]=(f.skills[n]||0)+f.skills[o];delete f.skills[o];}if(Array.isArray(f.equip))f.equip=f.equip.map(x=>x===o?n:x);}}
     /* v1.91.38: in the camp she fights like a main-cast fighter on her lineage's lines — her own home line, the line's style, the same per-line balance as her partner */
     if(typeof HOME_STYLE!=="undefined"&&!HOME_STYLE[cid]){const L=RG_HOME_LINE[cid],sch=(SKILLS[pr]||[]).find(s=>s.school&&s.school!=="build");HOME_LINE[cid]=L;HOME_STYLE[cid]=((LINE_STYLE[sch&&sch.school]||[])[L])||HOME_STYLE[pr];if(LINE_K[pr]&&!LINE_K[cid])LINE_K[cid]=LINE_K[pr];}}},
-  joinWeekly(G){const R=G.region,F=R.final,now=gameWeek(G);if(!F||!F.won||now<(F.wonAbs||0)+3)return;R.joined=R.joined||{};R.offers=R.offers||[];R.joinQ=R.joinQ||[];R.offers=R.offers.filter(c=>!R.joined[c]);R.joinQ=R.joinQ.filter(c=>!R.joined[c]&&!(R.joinPend&&R.joinPend.cid===c));
-    const m=R.meet||{};for(const r of RG_ORDER){const cid=RG_CID0[r];if(rgEd(G)>=2&&!(R.nc&&R.nc[r])&&!(R.champ[r]&&R.champ[r].state==="won"))continue;if(!R.joined[cid]&&!(R.joinPend&&R.joinPend.cid===cid)&&!R.offers.includes(cid)&&!R.joinQ.includes(cid)&&!(R.joinGone||{})[cid]&&(m[cid]||0)>=RG_JOIN_MIN&&(cid!=="alicia"||alSt(G)>=3))R.joinQ.push(cid);}
+  joinWeekly(G){const R=G.region,F=R.final,now=gameWeek(G);/* v1.91.469 (Man): a champion asks to join once her own regional story (epic + big clash) is done — no longer after the Naka final */const finOk=!!(F&&F.won&&now>=(F.wonAbs||0)+3),epOk=r=>{const S=R.ep&&R.ep[r];return !!(S&&S.fin&&S.inv&&R.champ&&R.champ[r]&&R.champ[r].state==="won");} /* her cup must be won first — she can't sign before we beat her */;if(!finOk&&!RG_ORDER.some(epOk))return;R.joined=R.joined||{};R.offers=R.offers||[];R.joinQ=R.joinQ||[];R.offers=R.offers.filter(c=>!R.joined[c]);R.joinQ=R.joinQ.filter(c=>!R.joined[c]&&!(R.joinPend&&R.joinPend.cid===c));
+    const m=R.meet||{};for(const r of RG_ORDER){const cid=RG_CID0[r];if(!finOk&&!epOk(r))continue;if(rgEd(G)>=2&&!(R.nc&&R.nc[r])&&!(R.champ[r]&&R.champ[r].state==="won"))continue;if(!R.joined[cid]&&!(R.joinPend&&R.joinPend.cid===cid)&&!R.offers.includes(cid)&&!R.joinQ.includes(cid)&&!(R.joinGone||{})[cid]&&(m[cid]||0)>=RG_JOIN_MIN&&(cid!=="alicia"||alSt(G)>=3))R.joinQ.push(cid);}
     R.joinQ.sort((a,b)=>(m[b]||0)-(m[a]||0));
     if(R.joinQ.length&&now>=(R.joinNext||0)){const cid=R.joinQ.shift(),r=RG_ORDER.find(x=>RG_CID0[x]===cid);R.offers.push(cid);R.joinNext=now+RG_JOIN_GAP;
       rgSay(G,r,`ใบสมัครจาก${RG[r].champ}`,RG_JOIN[cid].letter+`\n\n(สัญญา: ค่าเซ็น ${fmt(RG_JOIN_FEE)} · ค่าจ้าง ${fmt(RG_JOIN_WAGE)}/สัปดาห์ · ลักษณะพิเศษ: ${RG_TRAIT[cid].name} · ย้ายมาแล้วต้องปั้นใหม่: เลเวลลดลง 5 ค่าพลังลดลงเล็กน้อย · ดูสัญญาที่หน้าค่าย › ครู & นักมวย)`);}},
@@ -6559,4 +6559,17 @@ const E_TITLE=r=>EPIC[r].title;
 const EP_NUDGE={north:w=>`ผู้จัดการเจ้า…ชาวบ้านที่${w}ยังรอเราอยู่ หนูนอนบ่หลับเลย`,isan:w=>`ผู้จัดการ! ที่${w}ยังรอเราอยู่เด้อ ทับทิมจัดกระเป๋าไว้แล้ว`,
  south:w=>`…${w} ยังรอ`,central:w=>`คุณคะ…เรื่องที่${w}ยังไม่จบนะคะ ฉันเช็กข่าวทุกคืนเลย`};
 {const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epCallScene(G,done))return;return w0.call(this,G,done);};}
+
+/* v1.91.469 (Man): the big clash's thank-you visit is where the champion asks to come to our camp (the contract letter follows next week);
+   not close enough yet → she says so, and asks again once she is */
+const EP_ASK={
+ north:["หนูอยากถามอีกเรื่องเจ้า…ถ้าหนูขอไปซ้อมที่ค่ายศิริชัย ชกข้าง ๆ กะทิ ผู้จัดการจะรับหนูไหมเจ้า","ที่ค่ายศิริชัย…วันหนึ่งหนูอยากไปซ้อมด้วยเจ้า แต่หนูยังบ่กล้าขอ"],
+ isan:["ผู้จัดการ…ทับทิมขอย้ายไปอยู่ค่ายศิริชัยได้บ่ พ่อบอกว่าค่ายที่ช่วยบ้านเฮา ทับทิมต้องไปชกให้เขา","ทับทิมอยากไปอยู่ค่ายผู้จัดการเด้อ…แต่ขอรู้จักกันอีกหน่อยก่อนเนาะ ฮ่า ๆ"],
+ south:["…ฉานจะไปอยู่ค่ายศิริชัย ถ้าผู้จัดการรับ","…ค่ายศิริชัย ฉานอยากไป แต่ยังไม่ถึงเวลา"],
+ central:["คุณคะ…ฉันอยากชกให้ค่ายที่ปกป้องเพื่อนฉัน ฉันขอไปอยู่ค่ายศิริชัยได้ไหมคะ","สักวันฉันอยากไปอยู่ค่ายคุณนะคะ…ตอนนี้ขอให้เราสนิทกันกว่านี้ก่อน"]};
+const EP_CUP={north:"แต่ถ้วยภาคเหนือยังอยู่กับหนูเน้อ…มาชิงให้ได้ก่อน แล้วหนูจะคิดเรื่องค่ายศิริชัย",isan:"แต่ถ้วยอีสานยังเป็นของทับทิมเด้อ! มาเอาไปให้ได้ก่อน ฮ่า ๆ",
+ south:"…ถ้วยใต้ยังอยู่กับฉาน มาเอาไปก่อน",central:"แต่ถ้วยภาคกลางยังเป็นของฉันนะคะ…ชนะฉันให้ได้ก่อน แล้วค่อยคุยกัน"};
+for(const r of Object.keys(EP_ASK)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
+  E.invite=G=>{const L=inv(G),R=G.region||{},cid=epCid(r);if(R.joined&&R.joined[cid])return L;
+    const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("ชนะถ้วยของเธอให้ได้ก่อน แล้วเธอจะขอมาอยู่ค่ายเอง")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("สัปดาห์หน้าจะมีจดหมายสัญญาจากเธอมาที่ค่าย"):epN("ความสนิทกับเธอยังไม่พอ · ไปเที่ยว คุยแชท หรือพาไปทริปด้วยกันบ่อย ๆ แล้วเธอจะขอเอง")];};}
 
