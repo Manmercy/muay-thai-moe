@@ -44,7 +44,8 @@ const brAll=G=>G.branch||(G.branch={});
 const brOf=(G,r)=>G.branch&&G.branch[r]||null;
 const brList=G=>RG_ORDER.filter(r=>brOf(G,r));
 /* v1.92 (Man): a branch opens once that region's story is over and the champion (or her family) has asked — see epic.js */
-const brCanOpen=(G,r)=>!!(G.region&&G.region.ep&&G.region.ep[r]&&G.region.ep[r].inv)&&!brOf(G,r);
+const brFinal=G=>!!(G.region&&G.region.final&&G.region.final.won); /* v1.91.481 (Man): branches open after the Naka final is won */
+const brCanOpen=(G,r)=>!!(G.region&&G.region.ep&&G.region.ep[r]&&G.region.ep[r].inv)&&brFinal(G)&&!brOf(G,r);
 const brLandC=(r,i)=>{const L=BR_LOC[r][i];return typeof EPIC!=="undefined"&&EPIC[r]&&EPIC[r].land===i?Math.round(L.c*.6/1000)*1000:L.c;};
 const brShow=G=>!!(G&&G.region&&((G.region.cups||[]).length||brList(G).length||Object.keys(G.region.ep||{}).length));
 const brLoc=B=>BR_LOC[B.r][B.loc];
@@ -99,7 +100,7 @@ function brOrdSet(G,r,slot,k){const B=brOf(G,r);if(!B||slot>=brSlots(B))return f
   if(k)brLog(B,`New order: ${BR_ORD[k].n}`);return true;}
 
 /* ---------- the week ---------- */
-function brWeekly(G){if(!G.branch)return;let net=0;for(const r of brList(G))net+=brTick(G,G.branch[r]);G.wkBr=net;
+function brWeekly(G){if(G.region&&brFinal(G)&&!G.brOpenPop&&RG_ORDER.some(r=>brCanOpen(G,r))){G.brOpenPop=1;(G.pops=G.pops||[]).push({id:"br_open",k:"br_open"});}if(!G.branch)return;let net=0;for(const r of brList(G))net+=brTick(G,G.branch[r]);G.wkBr=net;
   try{brKidOffer(G);if(G.week===45)for(const r of brList(G))brTitle(G,G.branch[r]);}catch(e){console.error(e);}
   const now=gameWeek(G);if(brList(G).length&&now%4===0&&G.brMonAbs!==now){G.brMonAbs=now;brMonthly(G);}}
 function brTick(G,B){const L=brLoc(B),now=gameWeek(G),mgr=brStaff(B,"mgr"),coach=brStaff(B,"coach"),tch=brStaff(B,"teacher");
@@ -355,7 +356,7 @@ function brListHTML(){const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),
    <div class="brcards">${L.map(r=>{const B=brOf(G,r),n=brNet(B);return `<button class="brcard" data-act="bropen" data-v="${r}" style="background-image:linear-gradient(180deg,rgba(20,16,32,.1),rgba(20,16,32,.92)),url(${ASSET}${BR_IMG[r]})">
      <b>Branch: ${RG[r].name}</b><span>${brLoc(B).n}</span><span class="meta">Fighters ${(B.fighters||[]).length} · ${B.stu||0} · <b class="${n<0?"neg":"pos"}">${fmt(n)}/week</b></span></button>`;}).join("")}
     ${open.filter(r=>r!==pick).map(r=>`<button class="brcard new" data-act="brtour" data-v="${r}"><b>+ Open a branch in ${RG[r].name}</b><span class="meta">${RG[r].champ} will show you the land</span></button>`).join("")}</div>
-   ${!L.length&&!open.length?`<p class="meta center">Finish a region's story and its champion will invite you to open a branch</p>`:""}</section>`;}
+   ${!L.length&&!open.length?`<p class="meta center">${brFinal(G)?"Finish a region's story and its champion will invite you to open a branch":"🔒 Branches open after winning the Naka final"}</p>`:""}</section>`;}
 function brModalHTML(r){const B=brOf(G,r);if(!B)return "";const L=brLoc(B),t=UI.brTab||"fac",now=gameWeek(G),cv=now-(B.lastVisit||-99)>=BR_VISIT_GAP,n=brNet(B);
   const pieces=sub=>{const o=UI.brSub;UI.brSub=sub;const h=brOneHTML(B);UI.brSub=o;return h;};
   const sec=(h,mark)=>{const i=h.indexOf(mark);if(i<0)return "";const s=h.lastIndexOf("<section",i);const e=h.indexOf("</section>",i);return h.slice(s,e+10);};
@@ -378,3 +379,6 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   bropen:d=>{UI.brSel=d.v;UI.brTab=UI.brTab||"fac";UI.modal={type:"branch",r:d.v};render();},
   brtab:d=>{UI.brTab=d.v;UI.brHire=null;render();}});
 {const b0=brHTML;brHTML=function(){return brListHTML();};}
+
+if(typeof POP_DYN!=="undefined")POP_DYN.br_open=G=>{const L=RG_ORDER.filter(r=>brCanOpen(G,r));if(!L.length)return null;
+  return {ic:"🏘",t:"New! Branch camps",d:`The Naka final is won and Sirichai is famous nationwide · the champions' families you helped have land waiting (${L.map(r=>RG[r].name).join(" · ")}) · branches run themselves with the people you hire, and report by letter every month`,res:"Go see the land in Camp ▸ Business ▸ Branches"};};

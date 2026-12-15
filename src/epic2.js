@@ -217,3 +217,15 @@ const EP_RIVAL={n1:["north","เรื่องถ้วยไว้ค่อย
  s1:["south","…ถ้วยใต้ เราค่อยชกกันทีหลัง เรื่องนี้ก่อน"],c1:["central","บนเวทีเรายังเป็นคู่แข่งกันนะคะ…แต่นอกเวที ฉันไว้ใจค่ายคุณ"]};
 for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps||[]).find(x=>x.id===id);if(!e)continue;const i0=e.intro;
   e.intro=(G,T)=>{const L=i0(G,T);const R=G.region||{};if(R.champ&&R.champ[r]&&R.champ[r].state==="won")return L;const k=L.findIndex(x=>x&&x.n===epCid(r));const line=epC(r,"sad",t);if(k<0)return [...L,line];L.splice(k+1,0,line);return L;};}
+
+/* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
+for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`ครอบครัว${RG[r].champ}เก็บที่ดินไว้ให้แล้ว · เปิดสาขาได้หลังชนะศึกนาคาลีก`);return L;};}
+/* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
+const EP_HINT={kati:"กะทิ",mali:"มะลิ",ploy:"พลอย",rin:"ริน",fah:"ฟ้า"};
+{const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
+  const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
+  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 มีเรื่องรออยู่</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 มีเรื่องรออยู่ · ${esc(nm)}น่าจะอยากไปด้วย</small>`);}}catch(x){}
+  /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
+  try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
+    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} กม.</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} กม. · 📜 มีเรื่องรออยู่${nm?` · ${esc(nm)}น่าจะอยากไปด้วย`:""}</small>`);}}catch(x){}return h;};}

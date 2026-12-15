@@ -41744,5 +41744,18 @@
  "หลักฐานครบแล้วค่ะ…แต่ถ้วยภาคกลางยังเป็นของฉันนะคะ ชนะฉันให้ได้ก่อน แล้วเราค่อยขึ้นไลฟ์ด้วยกัน": "The evidence is all here… but the Central cup is still mine. Beat me first, then we go live together.",
  "…หลักฐานครบ แต่ถ้วยใต้ยังไม่ได้ตัดสิน ชกกับฉานก่อน แล้วค่อยไปหาหมีด้วยกัน": "…Evidence complete. But the southern cup isn't settled. Fight me first, then we go after the bear together.",
  "ครบแล้วเด้อ! แต่ถ้วยอีสานยังอยู่กับทับทิม มาชิงให้ได้ก่อน แล้วเราค่อยไปพังเวทีนาคาด้วยกัน": "All done! But the Isan cup is still Tabtim's. Win it first, then we wreck Naka's stage together.",
- "หลักฐานครบแล้วเจ้า…แต่ถ้วยภาคเหนือยังไม่ได้ตัดสิน ชนะหนูบนเวทีให้ได้ก่อน แล้วเราค่อยไปจัดการนายใหญ่ด้วยกัน": "The evidence is complete… but the northern cup isn't decided yet. Beat me in the ring first, then we deal with the big boss together."
+ "หลักฐานครบแล้วเจ้า…แต่ถ้วยภาคเหนือยังไม่ได้ตัดสิน ชนะหนูบนเวทีให้ได้ก่อน แล้วเราค่อยไปจัดการนายใหญ่ด้วยกัน": "The evidence is complete… but the northern cup isn't decided yet. Beat me in the ring first, then we deal with the big boss together.",
+ "ไปดูที่ดินได้ที่ ค่าย ▸ ธุรกิจ ▸ สาขา": "Go see the land in Camp ▸ Business ▸ Branches",
+ ") · สาขาเดินเองด้วยคนที่จ้าง มีรายงานมาทางจดหมายทุกเดือน": ") · branches run themselves with the people you hire, and report by letter every month",
+ "ชนะศึกนาคาลีกแล้ว ชื่อค่ายศิริชัยดังทั้งประเทศ · ครอบครัวแชมป์ที่เคยช่วยไว้เตรียมที่ดินรออยู่ (": "The Naka final is won and Sirichai is famous nationwide · the champions' families you helped have land waiting (",
+ "ใหม่! ค่ายสาขา": "New! Branch camps",
+ "🔒 เปิดสาขาได้หลังชนะศึกนาคาลีก": "🔒 Branches open after winning the Naka final",
+ "จบเรื่องราวของภาคไหน แชมป์ภาคนั้นจะชวนเปิดสาขา": "Finish a region's story and its champion will invite you to open a branch",
+ "น่าจะอยากไปด้วย": " would like to come",
+ " กม. · 📜 มีเรื่องรออยู่": " km · 📜 Story waiting",
+ " กม.</small>": " km</small>",
+ "น่าจะอยากไปด้วย</small>": " would like to come</small>",
+ "<small class=\"ep-due\">📜 มีเรื่องรออยู่ · ": "<small class=\"ep-due\">📜 Story waiting · ",
+ "เก็บที่ดินไว้ให้แล้ว · เปิดสาขาได้หลังชนะศึกนาคาลีก": "'s family is holding the land for us · branches open after winning the Naka final",
+ "ครอบครัว": ""
 }

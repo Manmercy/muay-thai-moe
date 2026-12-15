@@ -125,7 +125,7 @@ const epBadge=(G,dest)=>epDueAt(G,dest)?`<span class="ep-badge">📜 มีเ�
 /* ---------- hooks into the chapter ---------- */
 if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
   /* local trips: the chapter takes the first night (or comes straight after the bout on a quick trip) */
-  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen&&T.local){const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>n0.call(this,T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
+  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen){ /* v1.91.481: belt trips run a waiting chapter too — chapters no longer wait for the belt */const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>n0.call(this,T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
   const t0=REGION.trip;REGION.trip=function(b,done){const R=G.region,T=R&&R.trip&&R.trip.bid===b.id?{...R.trip}:null;
     if(T&&T.local&&T.quick&&this.canQuick(G,T.dest)){const e=epDueAt(G,T.dest);if(e){return t0.call(this,b,()=>epRun(G,T,e,ROAD_DEST[T.dest].r,done));}}
     return t0.call(this,b,done);};
