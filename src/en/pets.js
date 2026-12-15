@@ -112,10 +112,11 @@ const petThumb=(k,cls)=>PET_ART.has(k)&&PSZ[k]?`<span class="psp ${cls||""}" sty
   if(res==="no"){x.globalAlpha=1-ph2;x.fillStyle="#cfe2ff";x.font=`bold ${10+ph2*8}px "Pixelify Sans",sans-serif`;x.fillText("z",cx+10+ph2*10,fy-ph-ph2*30);x.globalAlpha=1;}
   if(res==="run")for(let i=0;i<4;i++){x.globalAlpha=.6;x.fillStyle="#e8d9b0";x.fillRect(cx-20-i*9-(t/40%6),fy-4-(i%2)*4,6,4);x.globalAlpha=1;}};}
 Object.assign(ACT,{
+  /* v1.91.471: the pet answers in its own voice when you open it or play */
   petsopen:()=>{UI.modal={type:"pets"};render();},
-  petdet:d=>{UI.modal={type:"pets",i:+d.v};render();},
-  petplay:d=>{UI.modal={type:"pets",i:+d.v};render();},            /* the old chip now opens the pet */
-  petgo:d=>{const [i,mi]=String(d.v).split(":").map(Number);const r=petPlayMode(G,i,mi);if(!r)return;if(r.err){toast(r.err);return;}AU.sfx&&AU.sfx(r.res==="ok"?"level":"ui");
+  petdet:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
+  petplay:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},            /* the old chip now opens the pet */
+  petgo:d=>{const [i,mi]=String(d.v).split(":").map(Number);const r=petPlayMode(G,i,mi);if(!r)return;if(r.err){toast(r.err);return;}AU.sfx&&AU.sfx(r.res==="ok"?"level":"ui");setTimeout(()=>AU.petVoice&&AU.petVoice(r.p.k),180);
     const p=r.p,fav=p.fav&&G.F[p.fav]&&G.F[p.fav].camp==="player"?[p.fav]:roster(G).slice(0,1).map(f=>f.id);UI.cfxIds=fav;
     const note=r.res==="ok"?`${p.name}${r.line} · ${PETS[p.k].eff} · joy ${p.joy} · EXP +${r.M[2]}${r.up?` · 🎉 Level up! Lv.${p.lv}`:""}`
       :r.res==="no"?`${p.name}${r.line} · not in the mood today (EXP +3) — try again next week`:`${p.name}${r.line} · back next week; no help to the camp until then`;
@@ -142,3 +143,5 @@ EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah
   {inject:G=>{adoptPet(G,"mudlek","Iron Fist","fah");return [{n:"nar",t:"🐾 Iron Fist joins the camp — see the pets button on the home screen"}];}}]});
 try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
 })();
+
+function petCall(i){const p=(typeof G!=="undefined"&&G&&G.pets||[])[i];if(p&&AU.petVoice)AU.petVoice(p.k);}

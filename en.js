@@ -8927,7 +8927,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.471";
+const VERSION="1.91.472";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12242,6 +12242,17 @@ Anything in slot 3 will be replaced`))return;
 
 /* v1.91.358: keep what is typed in the prologue name box if the screen redraws */
 if(typeof document!=="undefined"){document.addEventListener("input",e=>{if(e.target&&e.target.id==="vname")UI.vnameVal=e.target.value;});document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="vname")UI.vnameFocus=true;});}
+/* v1.91.472 (Man: "swipe to the next tab, it should be easier"): on a touch screen a sideways swipe on the page moves to the tab beside it — not inside a pop-up, a scene, a fight, a guided-tour step, a text box, or anything that scrolls sideways itself */
+(function(){let S=null;
+  const sideScroll=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches&&e.matches("input,textarea,select,[data-noswipe]"))return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+4)return true;}return false;};
+  addEventListener("touchstart",e=>{S=null;if(e.touches.length!==1)return;const t=e.target;if(!t.closest||!t.closest(".shell>main")||sideScroll(t))return;const p=e.touches[0];S={x:p.clientX,y:p.clientY,t:Date.now()};},{passive:true});
+  addEventListener("touchend",e=>{if(!S)return;const p=e.changedTouches[0],dx=p.clientX-S.x,dy=p.clientY-S.y,dt=Date.now()-S.t;S=null;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2||dt>700)return;
+    if(typeof G==="undefined"||!G||UI.title||UI.modal||UI.scene||UI.fight||UI.montage||UI.ending||UI.creator)return;
+    if(typeof gtStep==="function"&&gtStep())return;
+    const B=[...document.querySelectorAll('nav.tabs [data-act="tab"]')];const i=B.findIndex(b=>b.getAttribute("aria-current")==="page");if(i<0)return;
+    const nb=B[i+(dx<0?1:-1)];if(!nb)return;nb.click();
+    const m=document.querySelector(".shell>main");if(m){m.classList.remove("swl","swr");void m.offsetWidth;m.classList.add(dx<0?"swl":"swr");setTimeout(()=>m.classList.remove("swl","swr"),260);}},{passive:true});})();
 
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:
@@ -17773,10 +17784,11 @@ const petThumb=(k,cls)=>PET_ART.has(k)&&PSZ[k]?`<span class="psp ${cls||""}" sty
   if(res==="no"){x.globalAlpha=1-ph2;x.fillStyle="#cfe2ff";x.font=`bold ${10+ph2*8}px "Pixelify Sans",sans-serif`;x.fillText("z",cx+10+ph2*10,fy-ph-ph2*30);x.globalAlpha=1;}
   if(res==="run")for(let i=0;i<4;i++){x.globalAlpha=.6;x.fillStyle="#e8d9b0";x.fillRect(cx-20-i*9-(t/40%6),fy-4-(i%2)*4,6,4);x.globalAlpha=1;}};}
 Object.assign(ACT,{
+  /* v1.91.471: the pet answers in its own voice when you open it or play */
   petsopen:()=>{UI.modal={type:"pets"};render();},
-  petdet:d=>{UI.modal={type:"pets",i:+d.v};render();},
-  petplay:d=>{UI.modal={type:"pets",i:+d.v};render();},            /* the old chip now opens the pet */
-  petgo:d=>{const [i,mi]=String(d.v).split(":").map(Number);const r=petPlayMode(G,i,mi);if(!r)return;if(r.err){toast(r.err);return;}AU.sfx&&AU.sfx(r.res==="ok"?"level":"ui");
+  petdet:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
+  petplay:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},            /* the old chip now opens the pet */
+  petgo:d=>{const [i,mi]=String(d.v).split(":").map(Number);const r=petPlayMode(G,i,mi);if(!r)return;if(r.err){toast(r.err);return;}AU.sfx&&AU.sfx(r.res==="ok"?"level":"ui");setTimeout(()=>AU.petVoice&&AU.petVoice(r.p.k),180);
     const p=r.p,fav=p.fav&&G.F[p.fav]&&G.F[p.fav].camp==="player"?[p.fav]:roster(G).slice(0,1).map(f=>f.id);UI.cfxIds=fav;
     const note=r.res==="ok"?`${p.name}${r.line} · ${PETS[p.k].eff} · joy ${p.joy} · EXP +${r.M[2]}${r.up?` · 🎉 Level up! Lv.${p.lv}`:""}`
       :r.res==="no"?`${p.name}${r.line} · not in the mood today (EXP +3) — try again next week`:`${p.name}${r.line} · back next week; no help to the camp until then`;
@@ -17803,6 +17815,8 @@ EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah
   {inject:G=>{adoptPet(G,"mudlek","Iron Fist","fah");return [{n:"nar",t:"🐾 Iron Fist joins the camp — see the pets button on the home screen"}];}}]});
 try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
 })();
+
+function petCall(i){const p=(typeof G!=="undefined"&&G&&G.pets||[])[i];if(p&&AU.petVoice)AU.petVoice(p.k);}
 
 // v1.91.230 (Man): the Golden Tiger arc — it opens only once Fah and Ploy both train with us (and Ploy's knee has healed),
 // then runs about a year on its own clock: Coach Kriangkrai on screen, a contract fight over Fah, four challenge bouts

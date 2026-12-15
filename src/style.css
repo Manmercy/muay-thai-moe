@@ -4487,3 +4487,17 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .hgoal small,.hlv-t small,.hstep small{font-family:var(--f-pixel);letter-spacing:.04em}
 .hlv-bar{height:8px;border-radius:0;background:repeating-linear-gradient(90deg,var(--raise) 0 8px,transparent 8px 10px)}
 .hlv-bar i{border-radius:0;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,transparent 8px 10px)}
+/* v1.91.472: tab swipe — the new page slides in from the side it came from */
+@keyframes swl{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
+.shell>main.swl{animation:swl .22s ease-out}.shell>main.swr{animation:swr .22s ease-out}
+@media (prefers-reduced-motion:reduce){.shell>main.swl,.shell>main.swr{animation:none}}
+/* v1.91.472 (Man: "the boxing news should matter less — a thin strip that scrolls past once and goes"): thin, no gold frame, quieter text */
+.newsbar{padding:2px 4px 2px 2px;gap:6px;background:rgba(14,11,28,.9);box-shadow:inset 0 0 0 1px var(--line),0 2px 0 rgba(0,0,0,.35);font-size:12px}
+.newsbar .nlab{font-size:11px;padding:0 6px;line-height:18px}
+.newsbar .ntrack{height:18px}.newsbar .ncr{line-height:18px;color:var(--muted)}
+.newsbar .nclose{min-width:28px;min-height:0;height:20px;padding:0;font-size:15px;line-height:1}
+body.hasnews .rinnote,body.hasnews .homegrid:first-child,body.hasnews main>h1.sr+.homegrid,body.hasnews main>h1.sr+.rinnote,body.hasnews main .qh{margin-top:30px}
+body.hasnews .rinnote+.homegrid{margin-top:0}
+/* v1.91.472 (Man: "check the character picture frames so they look good"): the colour frame used to be an inset shadow, which the picture painted over (only a corner showed) — now a real 2px border in the character's colour with a 1px dark inner line, pixel corners */
+img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line));box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);padding:0;clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));background:var(--bg2)}
+.ghcard img.face{clip-path:none}

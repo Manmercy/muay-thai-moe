@@ -4493,6 +4493,20 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .hgoal small,.hlv-t small,.hstep small{font-family:var(--f-pixel);letter-spacing:.04em}
 .hlv-bar{height:8px;border-radius:0;background:repeating-linear-gradient(90deg,var(--raise) 0 8px,transparent 8px 10px)}
 .hlv-bar i{border-radius:0;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,transparent 8px 10px)}
+/* v1.91.472: tab swipe — the new page slides in from the side it came from */
+@keyframes swl{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
+.shell>main.swl{animation:swl .22s ease-out}.shell>main.swr{animation:swr .22s ease-out}
+@media (prefers-reduced-motion:reduce){.shell>main.swl,.shell>main.swr{animation:none}}
+/* v1.91.472 (Man: "the boxing news should matter less — a thin strip that scrolls past once and goes"): thin, no gold frame, quieter text */
+.newsbar{padding:2px 4px 2px 2px;gap:6px;background:rgba(14,11,28,.9);box-shadow:inset 0 0 0 1px var(--line),0 2px 0 rgba(0,0,0,.35);font-size:12px}
+.newsbar .nlab{font-size:11px;padding:0 6px;line-height:18px}
+.newsbar .ntrack{height:18px}.newsbar .ncr{line-height:18px;color:var(--muted)}
+.newsbar .nclose{min-width:28px;min-height:0;height:20px;padding:0;font-size:15px;line-height:1}
+body.hasnews .rinnote,body.hasnews .homegrid:first-child,body.hasnews main>h1.sr+.homegrid,body.hasnews main>h1.sr+.rinnote,body.hasnews main .qh{margin-top:30px}
+body.hasnews .rinnote+.homegrid{margin-top:0}
+/* v1.91.472 (Man: "check the character picture frames so they look good"): the colour frame used to be an inset shadow, which the picture painted over (only a corner showed) — now a real 2px border in the character's colour with a 1px dark inner line, pixel corners */
+img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line));box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);padding:0;clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));background:var(--bg2)}
+.ghcard img.face{clip-path:none}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -13601,7 +13615,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.471";
+const VERSION="1.91.472";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -16915,6 +16929,17 @@ function loadTestSave(name){fetch(`saves/${name}.json?v=${Date.now()}`).then(r=>
 
 /* v1.91.358: keep what is typed in the prologue name box if the screen redraws */
 if(typeof document!=="undefined"){document.addEventListener("input",e=>{if(e.target&&e.target.id==="vname")UI.vnameVal=e.target.value;});document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="vname")UI.vnameFocus=true;});}
+/* v1.91.472 (Man: "swipe to the next tab, it should be easier"): on a touch screen a sideways swipe on the page moves to the tab beside it — not inside a pop-up, a scene, a fight, a guided-tour step, a text box, or anything that scrolls sideways itself */
+(function(){let S=null;
+  const sideScroll=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches&&e.matches("input,textarea,select,[data-noswipe]"))return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+4)return true;}return false;};
+  addEventListener("touchstart",e=>{S=null;if(e.touches.length!==1)return;const t=e.target;if(!t.closest||!t.closest(".shell>main")||sideScroll(t))return;const p=e.touches[0];S={x:p.clientX,y:p.clientY,t:Date.now()};},{passive:true});
+  addEventListener("touchend",e=>{if(!S)return;const p=e.changedTouches[0],dx=p.clientX-S.x,dy=p.clientY-S.y,dt=Date.now()-S.t;S=null;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2||dt>700)return;
+    if(typeof G==="undefined"||!G||UI.title||UI.modal||UI.scene||UI.fight||UI.montage||UI.ending||UI.creator)return;
+    if(typeof gtStep==="function"&&gtStep())return;
+    const B=[...document.querySelectorAll('nav.tabs [data-act="tab"]')];const i=B.findIndex(b=>b.getAttribute("aria-current")==="page");if(i<0)return;
+    const nb=B[i+(dx<0?1:-1)];if(!nb)return;nb.click();
+    const m=document.querySelector(".shell>main");if(m){m.classList.remove("swl","swr");void m.offsetWidth;m.classList.add(dx<0?"swl":"swr");setTimeout(()=>m.classList.remove("swl","swr"),260);}},{passive:true});})();
 
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:
@@ -27415,7 +27440,7 @@ if(UI2&&typeof window!=="undefined")window.addEventListener("resize",()=>ui2News
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="229685798e";
+var B="330d3c7597";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";
