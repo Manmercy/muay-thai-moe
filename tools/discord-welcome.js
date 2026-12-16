@@ -27,6 +27,27 @@ async function peek(){const g=await guild(),all=await api('GET','/guilds/'+g.id+
       reactions:(m.reactions||[]).map(r=>({emoji:r.emoji.name,id:r.emoji.id,count:r.count})),poll:m.poll?{q:m.poll.question&&m.poll.question.text,answers:(m.poll.answers||[]).map(a=>a.poll_media&&a.poll_media.text),results:m.poll.results||null,expiry:m.poll.expiry}:null,
       components:(m.components||[]).map(row=>(row.components||[]).map(c=>({type:c.type,label:c.label,id:c.custom_id,emoji:c.emoji&&c.emoji.name})))}))};}
   fs.writeFileSync(path.join(ROOT,'discord','welcome-peek.json'),JSON.stringify(out,null,1));console.log('peek saved');}
-async function welcome(){console.log('welcome: not switched on yet');}
+/* Welcome: Discord already drops a "joined the server" system message in the welcome room for every newcomer (type 7).
+   Coach Daeng replies to each one from the last 3 hours that he hasn't replied to yet: a line with their tag, the game link, the vote room,
+   and the welcome card. At most 5 a run, oldest first. Nothing is stored: his own replies are the record. */
+const LOOKBACK_H=3,MAX_PER_RUN=5,SITE='https://manmercy.github.io/muay-thai-moe/';
+function welcomeText(uid,vote){return [`🐣 **ยินดีต้อนรับ <@${uid}> เข้าค่ายศิริชัยนะ!** ครูแดงรออยู่เลย 🥊`,
+  `▸ เล่นฟรีบนเว็บ ไม่ต้องสมัคร: ${SITE}`,
+  vote?`▸ เชียร์ใครในค่าย ไปกดเลือกทีมได้ที่ <#${vote}> แล้วรับยศทีมไปเลย`:null,
+  `▸ อยากถามอะไรหรือเจอบั๊ก พิมพ์บอกในเซิร์ฟได้เลยนะ`].filter(Boolean).join('\n');}
+async function welcome(dry){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me');
+  const room=findCh(all,WELCOME_ROOM),vote=findCh(all,VOTE_ROOM);if(!room)throw new Error('no welcome room');
+  const msgs=await api('GET','/channels/'+room.id+'/messages?limit=50'),since=Date.now()-LOOKBACK_H*3600e3;
+  const done=new Set(msgs.filter(m=>m.author.id===me.id&&m.message_reference).map(m=>m.message_reference.message_id));
+  const joins=msgs.filter(m=>m.type===7&&!m.author.bot&&Date.parse(m.timestamp)>=since&&!done.has(m.id)).reverse().slice(0,MAX_PER_RUN);
+  if(!joins.length){console.log('no one new');return;}
+  const img=fs.readFileSync(path.join(ROOT,'discord','img','welcome_card.jpg'));
+  for(const j of joins){const body={content:welcomeText(j.author.id,vote&&vote.id),message_reference:{message_id:j.id,fail_if_not_exists:false},allowed_mentions:{users:[j.author.id]},attachments:[{id:0,filename:'welcome_card.jpg'}]};
+    if(dry){console.log('[dry]',body.content);continue;}
+    const fd=new FormData();fd.append('payload_json',JSON.stringify(body));fd.append('files[0]',new Blob([img],{type:'image/jpeg'}),'welcome_card.jpg');
+    for(let t=0;t<5;t++){const r=await fetch(API+'/channels/'+room.id+'/messages',{method:'POST',headers:{Authorization:'Bot '+TOKEN},body:fd});
+      if(r.status===429){const x=await r.json().catch(()=>({}));await sleep(((x.retry_after||1)*1000)+250);continue;}
+      if(!r.ok)throw new Error('welcome post → '+r.status+' '+(await r.text()).slice(0,200));break;}
+    console.log('welcomed one newcomer');await sleep(1200);}}
 const mode=process.argv[2]||'welcome';
-(async()=>{if(!TOKEN)throw new Error('no token');if(mode==='peek')return peek();if(mode==='welcome')return welcome();throw new Error('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
+(async()=>{if(!TOKEN)throw new Error('no token');if(mode==='peek')return peek();if(mode==='welcome')return welcome(false);if(mode==='dry')return welcome(true);throw new Error('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
