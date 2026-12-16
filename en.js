@@ -9214,7 +9214,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.499";
+const VERSION="1.91.500";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11157,6 +11157,8 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="waikhru"){body=waiKhruHTML();foot=false;}
   if(m.type==="gbox"){body=gboxHTML();foot=false;}
   if(m.type==="achinfo"){body=achInfoHTML(m.k);}
+  if(m.type==="qname"){const sv=typeof loadSave==="function"?loadSave():null,pre=String(m.ren&&typeof qlbName==="function"?qlbName():(sv&&sv.player&&sv.player.name)||"").slice(0,16); /* v1.91.500 */
+    body=`<h2>${m.ren?"Change your board name":"Name your manager"}</h2><p class="meta">This name is used in Quick Mode and goes on the online Hall of Fame when you finish a run</p><div class="qnm"><input id="qnamein" maxlength="16" value="${esc(pre)}" placeholder="Manager name" aria-label="Manager name" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter')ACT.qnameok()"><button class="btn primary" data-act="qnameok">${m.ren?"Log":"Let's go"}</button></div>${m.ren?"":`<p class="meta small">You can change the name or leave the board later in the Hall of Fame</p>`}`;}
   if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:!C.lg&&!C.xg);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
     body=`<h2>Card Album</h2><p class="meta albtop"><span class="goldt">✦ ${G.dust||0}</span> stardust · collected ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} cards · tap a card for details</p>
      ${albBoxesHTML()}
@@ -22052,13 +22054,18 @@ if(typeof document!=="undefined"&&!window.__qpWired2){window.__qpWired2=1;let sx
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
   document.addEventListener("keydown",e=>{if(!(UI.modal&&UI.modal.type==="casual"))return;if(e.key==="ArrowLeft")qpGo(1);else if(e.key==="ArrowRight")qpGo(-1);});}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
+ qnameok:d=>{const el=document.getElementById("qnamein"),v=(el&&el.value||"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
+  if(!v){toast("Enter a name first");el&&el.focus();return;}try{localStorage.setItem("mtm_qname",v);localStorage.removeItem("mtm_qoff");}catch(e){}
+  try{window.MTM_STATS&&MTM_STATS.track("quick_name_set",{});}catch(e){}const M=UI.modal||{},pick=M.pick;if(M.ren){if(typeof qlbSend==="function")qlbSend().then(()=>{UI.qlbData=null;qlbLoad();});UI.hofQ=true;UI.modal={type:"hof",back:M.back};toast("Name changed");render();return;}UI.modal=null;if(pick)ACT.casualgo({v:pick});else render();},
  casualmenu:()=>{UI.casAsk=null;UI.modal={type:"casual"};render();},
  quickmode:()=>{try{localStorage.setItem("mtm-quick-seen","1");}catch(e){}ACT.casualmenu();},
  qprev:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(1);},
  qnext:()=>{if(Date.now()-(window.__qpSwiped||0)<300)return;qpGo(-1);},
  casualpick:d=>{const k=CASUAL_IDS.indexOf(d.v);if(k===qpIdx())return;UI.casIdx=k;UI.casPop=true;try{AU.sfx("ui");}catch(e){}render();},casualno:()=>{UI.casAsk=null;render();},
  casualgo:d=>{const pick=(d&&d.v)||UI.casAsk;if(quLocked(pick)){toast(QU_RULE[pick].hint);return;}if(!CASUAL_IDS.includes(pick))return;UI.casAsk=null;
-  const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=(sv&&sv.player&&sv.player.name)||(gender==="m"?"Ton":"Dao");
+  /* v1.91.500 (Man): Quick Mode has its own manager name, asked once; it is the name on the Quick board too */
+  let qn="";try{qn=localStorage.getItem("mtm_qname")||"";}catch(e){}if(!qn){UI.modal={type:"qname",pick};try{AU.sfx("ui");}catch(e){}render();setTimeout(()=>{const el=document.getElementById("qnamein");if(el){el.focus();el.select();}},60);return;}
+  const look=CHIBI.randomManager(Math.random),sv=loadSave(),gender=(sv&&sv.player&&sv.player.gender)||"m",name=qn;
   G=newGame({name,gender,diff:"normal",avatar:(sv&&sv.avatar)||{...look,gender}});casualSetup(G,pick);G.newsSeen=PATCH.id;genOffers(G);qAutoBook(G);
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
   playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
@@ -22700,8 +22707,8 @@ const qlbId=()=>{try{let id=localStorage.getItem("mtm_qid");if(!id){const a="abc
 /* v1.91.499 (Man: "show Quick Mode players' names automatically, like the story board") — everyone is on the board by default under
    their manager name (the newest story save's, or the Quick run's), unless they chose "ออกจากกระดาน" (mtm_qoff) or typed their own name */
 const qlbAutoName=()=>{try{const nm=x=>String((x&&x.player&&x.player.name)||"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
-  if(typeof G!=="undefined"&&G&&nm(G))return nm(G);let best=null;if(typeof loadSlot==="function")for(let i=1;i<=3;i++){const x=loadSlot(i);if(x&&x.player&&(!best||(x.savedAt||0)>(best.savedAt||0)))best=x;}
-  return nm(best)||"Manager, "+qlbId().slice(0,4).toUpperCase();}catch(e){return "";}};
+  if(typeof G!=="undefined"&&G&&G.casual&&nm(G))return nm(G);const c=typeof loadSlot==="function"?loadSlot("c"):null; /* v1.91.500: Quick runs only — the story save keeps its own name */
+  return nm(c)||"Manager, "+qlbId().slice(0,4).toUpperCase();}catch(e){return "";}};
 const qlbName=()=>{try{if(localStorage.getItem("mtm_qoff"))return "";return localStorage.getItem("mtm_qname")||qlbAutoName();}catch(e){return "";}};
 const qlbBest=()=>{const H=qHall();return H.slice().sort((a,b)=>b.sc-a.sc||(a.ms||9e9)-(b.ms||9e9))[0]||null;};
 function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b)return Promise.resolve();
@@ -22712,14 +22719,15 @@ function qlbHTML(){const D=UI.qlbData,me=qlbId().slice(0,8),L=D&&D.top||[],nm=ql
   const row=(r,i)=>`<li class="${r.c===me?"me":""}"><span class="hofr">${i+1}</span><img class="qlb-f" src="${faceSrc(r.p,"happy")}" alt=""><span class="hofn">${esc(r.name)}<small>${esc(qpName(r.p))} · won ${r.w} lost ${r.l}</small></span><b class="qp-g g-${r.g}">${r.g}</b><span class="hofw lbv"><b>${r.sc}</b> pts</span></li>`;
   const list=!D?`<p class="meta">${UI.qlbErr?"Can't reach the board right now. Please try again later.":"Loading…"}</p>${UI.qlbErr?`<button class="btn sm" data-act="qlbretry">Try again</button>`:""}`:L.length?`<ol class="hofl lbl">${L.map(row).join("")}</ol>`:`<p class="meta hofe">Nobody is on the Quick Mode board yet. Want to be first?</p>`;
   const M=D&&D.me,b=qlbBest();
-  const mine=nm&&M?`<div class="hofme lbme"><span><b>Your rank</b><small>${esc(M.name)} · best run ${esc(qpName(M.p))} grade ${M.g}</small></span><span class="lbrk">#${M.rank}<small>${M.sc} pts</small></span><button class="btn sm ghost qlb-off" data-act="qlboff">Leave the board</button></div>`
-    :nm?`<div class="hofme lbme"><span><b>${esc(nm)}</b><small>${b?"Sending your best run…":"Finish a run and your name goes up"}</small></span><button class="btn sm ghost" data-act="qlboff">Leave the board</button></div>`
+  const mine=nm&&M?`<div class="hofme lbme"><span><b>Your rank</b><small>${esc(M.name)} · best run ${esc(qpName(M.p))} grade ${M.g}</small></span><span class="lbrk">#${M.rank}<small>${M.sc} pts</small></span><span class="qlb-acts"><button class="btn sm ghost" data-act="qlbren">Rename</button><button class="btn sm ghost qlb-off" data-act="qlboff">Leave the board</button></span></div>`
+    :nm?`<div class="hofme lbme"><span><b>${esc(nm)}</b><small>${b?"Sending your best run…":"Finish a run and your name goes up"}</small></span><span class="qlb-acts"><button class="btn sm ghost" data-act="qlbren">Rename</button><button class="btn sm ghost" data-act="qlboff">Leave the board</button></span></div>`
     :`<div class="hofme"><span><b>You left the board</b><small>Come back any time: set the name to show here (only the name, girl, grade and score of your best run are shown)</small></span><span class="hofjoin"><input id="qlbname" maxlength="16" value="" placeholder="Name to show" aria-label="Name shown on the board"><button class="btn sm primary" data-act="qlbjoin">Join the board</button></span></div>`;
   return `<p class="meta">Each player's best run score (the same score that sets the grade)${D&&D.n?` · ${D.n} fighters in camp`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  qlbjoin:()=>{const el=document.getElementById("qlbname"),v=(el&&el.value||"").replace(/[<>]/g,"").trim().slice(0,16);if(!v){toast("Enter a display name first");return;}try{localStorage.setItem("mtm_qname",v);localStorage.removeItem("mtm_qoff");}catch(e){}
    try{window.MTM_STATS&&MTM_STATS.track("quick_board_join",{});}catch(e){}qlbSend().then(()=>{UI.qlbData=null;qlbLoad();});render();},
  qlboff:()=>{try{localStorage.removeItem("mtm_qname");localStorage.setItem("mtm_qoff","1");}catch(e){}fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
+ qlbren:()=>{UI.modal={type:"qname",ren:true,back:UI.modal&&UI.modal.back};render();setTimeout(()=>{const el=document.getElementById("qnamein");if(el){el.focus();el.select();}},60);},
  qlbretry:()=>{UI.qlbErr=false;UI.qlbData=null;qlbLoad();render();},
  qlbopen:()=>{UI.hofQ=true;UI.qlbData=null;UI.modal={type:"hof",back:"qhall"};render();}});
 

@@ -42769,5 +42769,15 @@
  "ขอบคุณทุกความเห็นที่ส่งมาจากในเกมนะคะ รอบนี้รินแก้ให้ตามที่บอกมาค่ะ": "Thank you for every note sent from the game. This round fixes what you told Rin.",
  "แก้ตามเสียงผู้จัดการ": "Fixed, as the managers asked",
  "<div class=\"hofme\"><span><b>คุณออกจากกระดานอยู่</b><small>กลับขึ้นกระดานได้ ตั้งชื่อที่จะแสดงตรงนี้ (แสดงแค่ชื่อ สาว เกรด และคะแนนของรอบที่ดีที่สุด)</small></span><span class=\"hofjoin\"><input id=\"qlbname\" maxlength=\"16\" value=\"\" placeholder=\"ชื่อที่จะแสดง\" aria-label=\"ชื่อที่แสดงบนกระดาน\"><button class=\"btn sm primary\" data-act=\"qlbjoin\">ขึ้นกระดาน</button></span></div>": "<div class=\"hofme\"><span><b>You left the board</b><small>Come back any time: set the name to show here (only the name, girl, grade and score of your best run are shown)</small></span><span class=\"hofjoin\"><input id=\"qlbname\" maxlength=\"16\" value=\"\" placeholder=\"Name to show\" aria-label=\"Name shown on the board\"><button class=\"btn sm primary\" data-act=\"qlbjoin\">Join the board</button></span></div>",
- "<button class=\"btn sm\" data-act=\"qlbretry\">ลองอีกครั้ง</button>": "<button class=\"btn sm\" data-act=\"qlbretry\">Try again</button>"
+ "<button class=\"btn sm\" data-act=\"qlbretry\">ลองอีกครั้ง</button>": "<button class=\"btn sm\" data-act=\"qlbretry\">Try again</button>",
+ "<p class=\"meta small\">เปลี่ยนชื่อหรือออกจากกระดานได้ทีหลังที่หอเกียรติยศ</p>": "<p class=\"meta small\">You can change the name or leave the board later in the Hall of Fame</p>",
+ "เริ่มเลย": "Let's go",
+ "\" placeholder=\"ชื่อผู้จัดการ\" aria-label=\"ชื่อผู้จัดการ\" autocomplete=\"off\" enterkeyhint=\"go\" onkeydown=\"if(event.key==='Enter')ACT.qnameok()\"><button class=\"btn primary\" data-act=\"qnameok\">": "\" placeholder=\"Manager name\" aria-label=\"Manager name\" autocomplete=\"off\" enterkeyhint=\"go\" onkeydown=\"if(event.key==='Enter')ACT.qnameok()\"><button class=\"btn primary\" data-act=\"qnameok\">",
+ "</h2><p class=\"meta\">ชื่อนี้ใช้ใน Quick Mode และขึ้นหอเกียรติยศออนไลน์เมื่อปั้นจบรอบ</p><div class=\"qnm\"><input id=\"qnamein\" maxlength=\"16\" value=\"": "</h2><p class=\"meta\">This name is used in Quick Mode and goes on the online Hall of Fame when you finish a run</p><div class=\"qnm\"><input id=\"qnamein\" maxlength=\"16\" value=\"",
+ "ตั้งชื่อผู้จัดการ": "Name your manager",
+ "เปลี่ยนชื่อบนกระดาน": "Change your board name",
+ "เปลี่ยนชื่อแล้ว": "Name changed",
+ "ตั้งชื่อก่อนนะ": "Enter a name first",
+ "</small></span><span class=\"qlb-acts\"><button class=\"btn sm ghost\" data-act=\"qlbren\">เปลี่ยนชื่อ</button><button class=\"btn sm ghost\" data-act=\"qlboff\">ออกจากกระดาน</button></span></div>": "</small></span><span class=\"qlb-acts\"><button class=\"btn sm ghost\" data-act=\"qlbren\">Rename</button><button class=\"btn sm ghost\" data-act=\"qlboff\">Leave the board</button></span></div>",
+ " แต้ม</small></span><span class=\"qlb-acts\"><button class=\"btn sm ghost\" data-act=\"qlbren\">เปลี่ยนชื่อ</button><button class=\"btn sm ghost qlb-off\" data-act=\"qlboff\">ออกจากกระดาน</button></span></div>": " pts</small></span><span class=\"qlb-acts\"><button class=\"btn sm ghost\" data-act=\"qlbren\">Rename</button><button class=\"btn sm ghost qlb-off\" data-act=\"qlboff\">Leave the board</button></span></div>"
 }

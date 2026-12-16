@@ -285,8 +285,8 @@ const qlbId=()=>{try{let id=localStorage.getItem("mtm_qid");if(!id){const a="abc
 /* v1.91.499 (Man: "show Quick Mode players' names automatically, like the story board") — everyone is on the board by default under
    their manager name (the newest story save's, or the Quick run's), unless they chose "ออกจากกระดาน" (mtm_qoff) or typed their own name */
 const qlbAutoName=()=>{try{const nm=x=>String((x&&x.player&&x.player.name)||"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,16);
-  if(typeof G!=="undefined"&&G&&nm(G))return nm(G);let best=null;if(typeof loadSlot==="function")for(let i=1;i<=3;i++){const x=loadSlot(i);if(x&&x.player&&(!best||(x.savedAt||0)>(best.savedAt||0)))best=x;}
-  return nm(best)||"ผู้จัดการ "+qlbId().slice(0,4).toUpperCase();}catch(e){return "";}};
+  if(typeof G!=="undefined"&&G&&G.casual&&nm(G))return nm(G);const c=typeof loadSlot==="function"?loadSlot("c"):null; /* v1.91.500: Quick runs only — the story save keeps its own name */
+  return nm(c)||"ผู้จัดการ "+qlbId().slice(0,4).toUpperCase();}catch(e){return "";}};
 const qlbName=()=>{try{if(localStorage.getItem("mtm_qoff"))return "";return localStorage.getItem("mtm_qname")||qlbAutoName();}catch(e){return "";}};
 const qlbBest=()=>{const H=qHall();return H.slice().sort((a,b)=>b.sc-a.sc||(a.ms||9e9)-(b.ms||9e9))[0]||null;};
 function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b)return Promise.resolve();
@@ -297,14 +297,15 @@ function qlbHTML(){const D=UI.qlbData,me=qlbId().slice(0,8),L=D&&D.top||[],nm=ql
   const row=(r,i)=>`<li class="${r.c===me?"me":""}"><span class="hofr">${i+1}</span><img class="qlb-f" src="${faceSrc(r.p,"happy")}" alt=""><span class="hofn">${esc(r.name)}<small>${esc(qpName(r.p))} · ชนะ ${r.w} แพ้ ${r.l}</small></span><b class="qp-g g-${r.g}">${r.g}</b><span class="hofw lbv"><b>${r.sc}</b> แต้ม</span></li>`;
   const list=!D?`<p class="meta">${UI.qlbErr?"ตอนนี้ต่อกระดานไม่ได้ ลองใหม่ภายหลังนะครับ":"กำลังโหลด…"}</p>${UI.qlbErr?`<button class="btn sm" data-act="qlbretry">ลองอีกครั้ง</button>`:""}`:L.length?`<ol class="hofl lbl">${L.map(row).join("")}</ol>`:`<p class="meta hofe">ยังไม่มีใครขึ้นกระดาน Quick Mode เป็นคนแรกเลยไหม</p>`;
   const M=D&&D.me,b=qlbBest();
-  const mine=nm&&M?`<div class="hofme lbme"><span><b>อันดับของคุณ</b><small>${esc(M.name)} · รอบที่ดีที่สุด ${esc(qpName(M.p))} เกรด ${M.g}</small></span><span class="lbrk">#${M.rank}<small>${M.sc} แต้ม</small></span><button class="btn sm ghost qlb-off" data-act="qlboff">ออกจากกระดาน</button></div>`
-    :nm?`<div class="hofme lbme"><span><b>${esc(nm)}</b><small>${b?"กำลังส่งรอบที่ดีที่สุดของคุณ…":"ปั้นจบหนึ่งรอบแล้วชื่อจะขึ้นกระดาน"}</small></span><button class="btn sm ghost" data-act="qlboff">ออกจากกระดาน</button></div>`
+  const mine=nm&&M?`<div class="hofme lbme"><span><b>อันดับของคุณ</b><small>${esc(M.name)} · รอบที่ดีที่สุด ${esc(qpName(M.p))} เกรด ${M.g}</small></span><span class="lbrk">#${M.rank}<small>${M.sc} แต้ม</small></span><span class="qlb-acts"><button class="btn sm ghost" data-act="qlbren">เปลี่ยนชื่อ</button><button class="btn sm ghost qlb-off" data-act="qlboff">ออกจากกระดาน</button></span></div>`
+    :nm?`<div class="hofme lbme"><span><b>${esc(nm)}</b><small>${b?"กำลังส่งรอบที่ดีที่สุดของคุณ…":"ปั้นจบหนึ่งรอบแล้วชื่อจะขึ้นกระดาน"}</small></span><span class="qlb-acts"><button class="btn sm ghost" data-act="qlbren">เปลี่ยนชื่อ</button><button class="btn sm ghost" data-act="qlboff">ออกจากกระดาน</button></span></div>`
     :`<div class="hofme"><span><b>คุณออกจากกระดานอยู่</b><small>กลับขึ้นกระดานได้ ตั้งชื่อที่จะแสดงตรงนี้ (แสดงแค่ชื่อ สาว เกรด และคะแนนของรอบที่ดีที่สุด)</small></span><span class="hofjoin"><input id="qlbname" maxlength="16" value="" placeholder="ชื่อที่จะแสดง" aria-label="ชื่อที่แสดงบนกระดาน"><button class="btn sm primary" data-act="qlbjoin">ขึ้นกระดาน</button></span></div>`;
   return `<p class="meta">คะแนนรอบที่ดีที่สุดของแต่ละคน (คะแนนเดียวกับที่ใช้ตัดเกรด)${D&&D.n?` · ทั้งหมด ${D.n} คน`:""}</p>${mine}<div class="hofcat lbcat">${list}</div>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  qlbjoin:()=>{const el=document.getElementById("qlbname"),v=(el&&el.value||"").replace(/[<>]/g,"").trim().slice(0,16);if(!v){toast("ใส่ชื่อที่จะแสดงก่อนนะ");return;}try{localStorage.setItem("mtm_qname",v);localStorage.removeItem("mtm_qoff");}catch(e){}
    try{window.MTM_STATS&&MTM_STATS.track("quick_board_join",{});}catch(e){}qlbSend().then(()=>{UI.qlbData=null;qlbLoad();});render();},
  qlboff:()=>{try{localStorage.removeItem("mtm_qname");localStorage.setItem("mtm_qoff","1");}catch(e){}fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
+ qlbren:()=>{UI.modal={type:"qname",ren:true,back:UI.modal&&UI.modal.back};render();setTimeout(()=>{const el=document.getElementById("qnamein");if(el){el.focus();el.select();}},60);},
  qlbretry:()=>{UI.qlbErr=false;UI.qlbData=null;qlbLoad();render();},
  qlbopen:()=>{UI.hofQ=true;UI.qlbData=null;UI.modal={type:"hof",back:"qhall"};render();}});
 

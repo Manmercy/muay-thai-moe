@@ -4799,3 +4799,6 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .overlay:has(>.m-dgift){justify-content:flex-start}
 .modal.m-dgift{display:flex;flex-direction:column;min-height:min(calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),860px)}
 .modal.m-dgift>.mfoot{margin-top:auto}
+
+/* v1.91.500 Quick Mode name */
+.qnm{display:flex;gap:8px;align-items:center;margin:12px 0 6px}.qnm input{flex:1;min-width:0;font-size:16px;min-height:44px}.qnm .btn{min-height:44px}.qlb-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}

@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.499";
+const VERSION="1.91.500";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1942,6 +1942,8 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="waikhru"){body=waiKhruHTML();foot=false;}
   if(m.type==="gbox"){body=gboxHTML();foot=false;}
   if(m.type==="achinfo"){body=achInfoHTML(m.k);}
+  if(m.type==="qname"){const sv=typeof loadSave==="function"?loadSave():null,pre=String(m.ren&&typeof qlbName==="function"?qlbName():(sv&&sv.player&&sv.player.name)||"").slice(0,16); /* v1.91.500 */
+    body=`<h2>${m.ren?"เปลี่ยนชื่อบนกระดาน":"ตั้งชื่อผู้จัดการ"}</h2><p class="meta">ชื่อนี้ใช้ใน Quick Mode และขึ้นหอเกียรติยศออนไลน์เมื่อปั้นจบรอบ</p><div class="qnm"><input id="qnamein" maxlength="16" value="${esc(pre)}" placeholder="ชื่อผู้จัดการ" aria-label="ชื่อผู้จัดการ" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter')ACT.qnameok()"><button class="btn primary" data-act="qnameok">${m.ren?"บันทึก":"เริ่มเลย"}</button></div>${m.ren?"":`<p class="meta small">เปลี่ยนชื่อหรือออกจากกระดานได้ทีหลังที่หอเกียรติยศ</p>`}`;}
   if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:!C.lg&&!C.xg);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
     body=`<h2>อัลบั้มการ์ด</h2><p class="meta albtop"><span class="goldt">✦ ${G.dust||0}</span> เศษดาว · เก็บได้ ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} ใบ · แตะการ์ดเพื่อดูรายละเอียด</p>
      ${albBoxesHTML()}

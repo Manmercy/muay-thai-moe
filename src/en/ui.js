@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.499";
+const VERSION="1.91.500";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1942,6 +1942,8 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="waikhru"){body=waiKhruHTML();foot=false;}
   if(m.type==="gbox"){body=gboxHTML();foot=false;}
   if(m.type==="achinfo"){body=achInfoHTML(m.k);}
+  if(m.type==="qname"){const sv=typeof loadSave==="function"?loadSave():null,pre=String(m.ren&&typeof qlbName==="function"?qlbName():(sv&&sv.player&&sv.player.name)||"").slice(0,16); /* v1.91.500 */
+    body=`<h2>${m.ren?"Change your board name":"Name your manager"}</h2><p class="meta">This name is used in Quick Mode and goes on the online Hall of Fame when you finish a run</p><div class="qnm"><input id="qnamein" maxlength="16" value="${esc(pre)}" placeholder="Manager name" aria-label="Manager name" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter')ACT.qnameok()"><button class="btn primary" data-act="qnameok">${m.ren?"Log":"Let's go"}</button></div>${m.ren?"":`<p class="meta small">You can change the name or leave the board later in the Hall of Fame</p>`}`;}
   if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:!C.lg&&!C.xg);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
     body=`<h2>Card Album</h2><p class="meta albtop"><span class="goldt">✦ ${G.dust||0}</span> stardust · collected ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} cards · tap a card for details</p>
      ${albBoxesHTML()}
