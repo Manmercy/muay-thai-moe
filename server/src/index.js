@@ -7,6 +7,12 @@ const HOF_KINDS = ["local", "district", "province", "belt", "dm", "rgbelt"];
 // v1.91.375 leaderboard: four simple all-time boards, filled automatically (players can switch it off in the game)
 const LB_KEYS = ["fights", "wins", "weeks", "lv", "honors"]; // v1.91.376: the game shows only "fights" for now
 const INV_CODE = /^[A-HJ-NP-Z2-9]{6}$/; // no I, O, 0, 1: easy to read out to a friend
+// v1.91.500 Quick Mode board (was tools/worker-qlb.js on KV; now in D1 like /lb). The game's own lists and grade cut-offs:
+const QLB_GIRLS = ["kati", "mali", "rin", "ploy", "fah", "pailin", "prod_B"];
+const QLB_CUT = [["S", 95], ["A", 82], ["B", 70], ["C", 58], ["D", 46], ["E", 34], ["G", 0]];
+const QLB_RES = ["champion", "final", "semi", "growth", "missed"];
+const qlbGrade = sc => QLB_CUT.find(([, c]) => sc >= c)[0];
+const QLB_OUT = r => ({ c: r.id.slice(0, 8), name: r.name, p: r.p, g: r.g, sc: r.sc, w: r.w, l: r.l, res: r.res });
 const BAD = /(ควย|เหี้ย|สัส|เย็ด|หี|แตด|fuck|shit|bitch|dick|porn|nazi)/i;
 const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v || 0)));
 const nameOk = s => String(s || "").replace(/[<>&"'`\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
@@ -123,6 +129,35 @@ export default {
         const star = BAD.test(String(b.star || "")) ? "?" : (nameOk(b.star) || "?");
         await env.DB.prepare("INSERT INTO lb (camp, name, fights, wins, weeks, lv, star, honors, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (camp) DO UPDATE SET name = excluded.name, fights = excluded.fights, wins = excluded.wins, weeks = excluded.weeks, lv = excluded.lv, star = excluded.star, honors = excluded.honors")
           .bind(camp, name, fights, wins, weeks, lv, star, honors, Date.now()).run();
+        return json(req, { ok: true });
+      }
+      if (p === "/qlb" && req.method === "GET") {
+        const me = String(url.searchParams.get("me") || "");
+        const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM qlb").first()).n;
+        const top = (await env.DB.prepare("SELECT * FROM qlb ORDER BY sc DESC, mk, at LIMIT 10").all()).results.map(QLB_OUT);
+        let mine = null;
+        if (/^[a-z0-9]{12,40}$/.test(me)) {
+          const r = await env.DB.prepare("SELECT * FROM qlb WHERE id = ?").bind(me).first();
+          if (r) mine = { ...QLB_OUT(r), rank: 1 + (await env.DB.prepare("SELECT COUNT(*) AS n FROM qlb WHERE sc > ? OR (sc = ? AND (mk < ? OR (mk = ? AND at < ?)))").bind(r.sc, r.sc, r.mk, r.mk, r.at).first()).n };
+        }
+        return json(req, { ok: true, n, top, me: mine }, 200, { "Cache-Control": me ? "no-store" : "public, max-age=30" });
+      }
+      if (p === "/qlb" && req.method === "POST") {
+        const b = await body(req, 1000), who_ = await who(req), id = String(b.id || "");
+        if (!/^[a-z0-9]{12,40}$/.test(id)) return json(req, { ok: false, error: "id" }, 400);
+        if (!(await allow(env, "qlb:" + who_, 3600, 60))) return json(req, { ok: false, error: "slow down" }, 429);
+        if (b.remove) { await env.DB.prepare("DELETE FROM qlb WHERE id = ?").bind(id).run(); return json(req, { ok: true, removed: true }); }
+        const name = nameOk(b.name); if (!name || BAD.test(name)) return json(req, { ok: false, error: "name" }, 400);
+        const sc = Math.round(+b.sc), w = Math.round(+b.w), l = Math.round(+b.l), ms = Math.max(0, Math.round(+b.ms || 0));
+        const ok = QLB_GIRLS.includes(b.p) && QLB_RES.includes(b.res) && sc >= 0 && sc <= 110 && w >= 0 && l >= 0 && w + l <= 30
+          && b.g === qlbGrade(sc) && !(b.res === "champion" && ms > 0 && ms < 8 * 60000);
+        if (!ok) return json(req, { ok: false, error: "rejected" }, 400);
+        const now = Date.now(), mk = ms > 0 ? ms : 2e9;
+        const prev = await env.DB.prepare("SELECT sc, mk FROM qlb WHERE id = ?").bind(id).first();
+        if (!prev || sc > prev.sc || (sc === prev.sc && mk < prev.mk)) // keep only the better run
+          await env.DB.prepare("INSERT INTO qlb (id, name, p, g, sc, w, l, res, ms, mk, at, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET name = excluded.name, p = excluded.p, g = excluded.g, sc = excluded.sc, w = excluded.w, l = excluded.l, res = excluded.res, ms = excluded.ms, mk = excluded.mk, at = excluded.at, t = excluded.t")
+            .bind(id, name, b.p, b.g, sc, w, l, b.res, ms, mk, now, now).run();
+        else await env.DB.prepare("UPDATE qlb SET name = ?, t = ? WHERE id = ?").bind(name, now, id).run(); // a rename still counts
         return json(req, { ok: true });
       }
       // v1.91.468 invite a friend: codes are 6 letters/digits; a new camp can be counted once, for one code, and only "ok" after 4 weeks of play

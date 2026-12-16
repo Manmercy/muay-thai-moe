@@ -18,3 +18,6 @@ CREATE TABLE IF NOT EXISTS xshow (camp TEXT PRIMARY KEY, name TEXT NOT NULL, n I
 -- ok = 1 once that camp has trained 4 weeks. Only the short invite code and the new camp's random id are stored.
 CREATE TABLE IF NOT EXISTS inv (camp TEXT PRIMARY KEY, code TEXT NOT NULL, ok INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS inv_code ON inv (code, ok);
+-- v1.91.500 (Man): Quick Mode online board. One row per player (their best run only). ms = minutes of play in ms (0 = unknown, sorts last on ties).
+CREATE TABLE IF NOT EXISTS qlb (id TEXT PRIMARY KEY, name TEXT NOT NULL, p TEXT NOT NULL, g TEXT NOT NULL, sc INTEGER NOT NULL, w INTEGER NOT NULL, l INTEGER NOT NULL, res TEXT NOT NULL, ms INTEGER NOT NULL, mk INTEGER NOT NULL, at INTEGER NOT NULL, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS qlb_rank ON qlb (sc DESC, mk, at);
