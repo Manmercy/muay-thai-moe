@@ -4800,6 +4800,11 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
    v1.91.497 capped every overlay>.modal height, but ordinary modals are drawn overflow:visible and grow while the overlay scrolls (line ~1388),
    so the cap cut the frame short and pushed the rest outside it. Keep the cap only for the full-screen profile (.fpm), which scrolls inside itself. */
 .overlay>.modal:not(.fpm){max-height:none}
+/* v1.91.498 (Man, iPhone 16 Dec: switching the daily-gift tabs made the window jump) — the window keeps one height for both tabs,
+   pinned to the top; the shorter tab just leaves room above its close button */
+.overlay:has(>.m-dgift){justify-content:flex-start}
+.modal.m-dgift{display:flex;flex-direction:column;min-height:min(calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),860px)}
+.modal.m-dgift>.mfoot{margin-top:auto}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -28611,7 +28616,7 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="48914f8889";
+var B="e2b57499df";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

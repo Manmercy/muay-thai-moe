@@ -4794,3 +4794,8 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
    v1.91.497 capped every overlay>.modal height, but ordinary modals are drawn overflow:visible and grow while the overlay scrolls (line ~1388),
    so the cap cut the frame short and pushed the rest outside it. Keep the cap only for the full-screen profile (.fpm), which scrolls inside itself. */
 .overlay>.modal:not(.fpm){max-height:none}
+/* v1.91.498 (Man, iPhone 16 Dec: switching the daily-gift tabs made the window jump) — the window keeps one height for both tabs,
+   pinned to the top; the shorter tab just leaves room above its close button */
+.overlay:has(>.m-dgift){justify-content:flex-start}
+.modal.m-dgift{display:flex;flex-direction:column;min-height:min(calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),860px)}
+.modal.m-dgift>.mfoot{margin-top:auto}
