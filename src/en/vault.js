@@ -31,3 +31,31 @@ const canRewind=()=>!!G&&G.ended==="bankrupt"&&!G.rewound&&!G.casual&&!!snapFind
 Object.assign(ACT,{rewind:()=>{const s=snapFind(UI.slot,G);if(!s||G.rewound)return;let g;try{g=JSON.parse(s.json);}catch(e){return;}
   fixSave(g);g.rewound=1;g.ended=null;G=g;UI.ending=null;UI.modal=null;UI.scene=null;UI.fight=null;UI.tab="home";save();
   try{AU.startMusic&&AU.startMusic("date");}catch(e){}toast(`Went back to year ${s.season} in week ${s.wk} — you can only do this once per save, so watch the camp's cash`);render();}});
+
+/* ---- v1.91.495 (Man: "it has to warn hard — the player must have been shocked") bankruptcy warnings ----
+   rules (engine weekFinish): broke if cash < -40,000 at the end of a week, or after 4 weeks in a row below 0 ending under -10,000.
+   Easy mode never goes under (Kru Daeng rolls the shortfall into the camp debt). */
+function bustRisk(G){if(!G||G.casual||G.ended||G.diff==="easy")return null;
+  const net=(typeof weeklyNet==="function"?weeklyNet(G):0)-(G.debt>0?Math.min(5000,G.debt)/4:0),next=Math.round(G.cash+net),nw=next<0?(G.negWeeks||0)+1:0;
+  const will=(nw>=4&&next<-10000)||next<-40000;if(G.cash>=0&&next>=0)return null;
+  return {cash:G.cash,next,net:Math.round(net),wk:G.negWeeks||0,nw,will,gap:Math.max(0,Math.round(G.cash+40000))};}
+const bustMoney=n=>(n<0?"-":"")+"฿"+Math.abs(Math.round(n)).toLocaleString();
+function bustBannerHTML(){const r=bustRisk(G);if(!r)return "";
+  const head=r.will?`🚨 Ending this week will bankrupt the camp!`:r.cash<0?`⚠️ Camp at risk · in the red, week ${r.wk} of 4`:`⚠️ Cash goes negative next week`;
+  const sub=r.will?`Expected cash at the end of the week: ${bustMoney(r.next)} · get money before you end the week`:`Over ฿40,000 under closes the camp at once (room left: ${bustMoney(r.gap)}) · 4 weeks in a row in the red and over ฿10,000 under also closes it`;
+  return `<div class="bustbar ${r.will?"hot":""}" role="alert"><div><b>${head}</b><small>${sub}</small></div><button class="btn sm" data-act="busthelp">Ways to get money ▸</button></div>`;}
+function bustHelpHTML(){const r=bustRisk(G)||{cash:G.cash,next:G.cash,wk:G.negWeeks||0,gap:0};
+  return `<h2>The camp won't survive like this</h2><p class="lead">Cash now <b class="neg">${bustMoney(r.cash)}</b> · expected at week's end <b class="${r.next<0?"neg":""}">${bustMoney(r.next)}</b></p>
+  <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>Kru Daeng:</b> Two rules. More than 40,000 under and the camp closes on the spot. Four weeks in a row in the red and more than 10,000 under, it closes too. If the camp closes, this save is gone. Find money now.</span></div>
+  <ul class="mlist ewgo"><li><span>Take fights with prize money</span><button class="btn sm" data-act="bustgo" data-v="fights">Fights ▸</button></li>
+  ${typeof loanOk==="function"&&loanOk(G)?`<li><span>Quick loan (with interest)</span><button class="btn sm" data-act="loan">Take a loan ▸</button></li>`:""}
+  <li><span>Check your costs and cut what you don't need</span><button class="btn sm" data-act="bustgo" data-v="money">Finances ▸</button></li>
+  <li><span>Camp activities that earn money, like live selling or classes</span><button class="btn sm" data-act="bustgo" data-v="acts">Camp activities ▸</button></li></ul>`;}
+Object.assign(ACT,{busthelp:()=>{UI.modal={type:"busthelp"};render();},
+  bustgo:d=>{UI.modal=null;if(d.v==="money"){UI.tab="camp";UI.csub="money";}else if(d.v==="acts"){UI.tab="home";if(ACT.campacts){ACT.campacts();return;}}else UI.tab="fights";render();}});
+/* end-of-week: when this week would close the camp, ask twice */
+{const _ew=ACT.endweek;ACT.endweek=d=>{const r=bustRisk(G);if(r&&r.will&&!UI.bustOk){UI.modal={type:"bustwarn",step:0};render();return;}UI.bustOk=false;return _ew(d);};
+ Object.assign(ACT,{bustgo2:()=>{UI.modal={type:"bustwarn",step:1};render();},bustyes:()=>{UI.bustOk=true;UI.modal=null;ACT.endweek({});}});}
+function bustWarnHTML(m){const r=bustRisk(G)||{next:G.cash};
+  return m.step?`<h2>Are you really sure?</h2><p class="lead">If the camp closes, this save slot is deleted ${typeof canRewind==="function"?" (you get one 'go back 4 weeks' per save)":""}</p><div class="center endbtns"><button class="btn primary" data-act="busthelp">Go find money first</button><button class="btn danger" data-act="bustyes">End the week and take the risk</button></div>`
+  :`<h2>🚨 Ending this week will bankrupt the camp</h2><p class="lead">Expected cash at the end of the week: <b class="neg">${bustMoney(r.next)}</b>, past the line where the camp closes</p>${bustHelpHTML().replace(/^<h2>.*?<\/h2><p class="lead">.*?<\/p>/s,"")}<div class="center endbtns"><button class="btn ghost" data-act="bustgo2">End the week anyway</button></div>`;}

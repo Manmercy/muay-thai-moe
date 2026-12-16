@@ -31,3 +31,31 @@ const canRewind=()=>!!G&&G.ended==="bankrupt"&&!G.rewound&&!G.casual&&!!snapFind
 Object.assign(ACT,{rewind:()=>{const s=snapFind(UI.slot,G);if(!s||G.rewound)return;let g;try{g=JSON.parse(s.json);}catch(e){return;}
   fixSave(g);g.rewound=1;g.ended=null;G=g;UI.ending=null;UI.modal=null;UI.scene=null;UI.fight=null;UI.tab="home";save();
   try{AU.startMusic&&AU.startMusic("date");}catch(e){}toast(`ย้อนกลับไปปีที่ ${s.season} สัปดาห์ที่ ${s.wk} แล้ว ใช้ได้ครั้งเดียวต่อเซฟ ระวังเงินในค่ายด้วยนะ`);render();}});
+
+/* ---- v1.91.495 (Man: "it has to warn hard — the player must have been shocked") bankruptcy warnings ----
+   rules (engine weekFinish): broke if cash < -40,000 at the end of a week, or after 4 weeks in a row below 0 ending under -10,000.
+   Easy mode never goes under (Kru Daeng rolls the shortfall into the camp debt). */
+function bustRisk(G){if(!G||G.casual||G.ended||G.diff==="easy")return null;
+  const net=(typeof weeklyNet==="function"?weeklyNet(G):0)-(G.debt>0?Math.min(5000,G.debt)/4:0),next=Math.round(G.cash+net),nw=next<0?(G.negWeeks||0)+1:0;
+  const will=(nw>=4&&next<-10000)||next<-40000;if(G.cash>=0&&next>=0)return null;
+  return {cash:G.cash,next,net:Math.round(net),wk:G.negWeeks||0,nw,will,gap:Math.max(0,Math.round(G.cash+40000))};}
+const bustMoney=n=>(n<0?"-":"")+"฿"+Math.abs(Math.round(n)).toLocaleString();
+function bustBannerHTML(){const r=bustRisk(G);if(!r)return "";
+  const head=r.will?`🚨 จบสัปดาห์นี้ ค่ายจะล้มละลาย!`:r.cash<0?`⚠️ ค่ายเสี่ยงปิด · เงินติดลบสัปดาห์ที่ ${r.wk} จาก 4`:`⚠️ สัปดาห์หน้าเงินจะติดลบ`;
+  const sub=r.will?`คาดว่าจบสัปดาห์เงินจะเหลือ ${bustMoney(r.next)} · หาเงินก่อนกดจบสัปดาห์`:`ติดลบเกิน ฿40,000 ปิดทันที (ตอนนี้เหลือที่ว่างอีก ${bustMoney(r.gap)}) · ติดลบ 4 สัปดาห์ติดและเกิน ฿10,000 ก็ปิด`;
+  return `<div class="bustbar ${r.will?"hot":""}" role="alert"><div><b>${head}</b><small>${sub}</small></div><button class="btn sm" data-act="busthelp">ทางหาเงิน ▸</button></div>`;}
+function bustHelpHTML(){const r=bustRisk(G)||{cash:G.cash,next:G.cash,wk:G.negWeeks||0,gap:0};
+  return `<h2>ค่ายกำลังจะไปไม่รอด</h2><p class="lead">เงินตอนนี้ <b class="neg">${bustMoney(r.cash)}</b> · จบสัปดาห์คาดว่า <b class="${r.next<0?"neg":""}">${bustMoney(r.next)}</b></p>
+  <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแดง:</b> กติกามีสองข้อนะ ติดลบเกินสี่หมื่นเมื่อไหร่ ค่ายปิดทันที กับติดลบสี่สัปดาห์ติดกันจนเกินหมื่น ก็ปิดเหมือนกัน ค่ายปิดแล้วเซฟช่องนี้หายนะ รีบหาเงินก่อน</span></div>
+  <ul class="mlist ewgo"><li><span>รับไฟต์ที่มีเงินรางวัล</span><button class="btn sm" data-act="bustgo" data-v="fights">ไปหน้าไฟต์ ▸</button></li>
+  ${typeof loanOk==="function"&&loanOk(G)?`<li><span>กู้เงินด่วน (มีดอกเบี้ย)</span><button class="btn sm" data-act="loan">กู้เงิน ▸</button></li>`:""}
+  <li><span>ดูรายจ่ายแล้วลดสิ่งที่ไม่จำเป็น</span><button class="btn sm" data-act="bustgo" data-v="money">หน้าการเงิน ▸</button></li>
+  <li><span>กิจกรรมค่ายที่ได้เงิน เช่น ไลฟ์ขายของ สอนคลาส</span><button class="btn sm" data-act="bustgo" data-v="acts">กิจกรรมค่าย ▸</button></li></ul>`;}
+Object.assign(ACT,{busthelp:()=>{UI.modal={type:"busthelp"};render();},
+  bustgo:d=>{UI.modal=null;if(d.v==="money"){UI.tab="camp";UI.csub="money";}else if(d.v==="acts"){UI.tab="home";if(ACT.campacts){ACT.campacts();return;}}else UI.tab="fights";render();}});
+/* end-of-week: when this week would close the camp, ask twice */
+{const _ew=ACT.endweek;ACT.endweek=d=>{const r=bustRisk(G);if(r&&r.will&&!UI.bustOk){UI.modal={type:"bustwarn",step:0};render();return;}UI.bustOk=false;return _ew(d);};
+ Object.assign(ACT,{bustgo2:()=>{UI.modal={type:"bustwarn",step:1};render();},bustyes:()=>{UI.bustOk=true;UI.modal=null;ACT.endweek({});}});}
+function bustWarnHTML(m){const r=bustRisk(G)||{next:G.cash};
+  return m.step?`<h2>ยืนยันจริง ๆ ใช่ไหม?</h2><p class="lead">ถ้าค่ายปิด เซฟช่องนี้จะถูกลบ${typeof canRewind==="function"?" (มีปุ่มย้อนกลับ 4 สัปดาห์ให้ใช้ได้ครั้งเดียว)":""}</p><div class="center endbtns"><button class="btn primary" data-act="busthelp">กลับไปหาเงินก่อน</button><button class="btn danger" data-act="bustyes">จบสัปดาห์ ยอมรับความเสี่ยง</button></div>`
+  :`<h2>🚨 จบสัปดาห์นี้ ค่ายจะล้มละลาย</h2><p class="lead">คาดว่าจบสัปดาห์เงินจะเหลือ <b class="neg">${bustMoney(r.next)}</b> ซึ่งเกินเส้นที่ค่ายจะปิด</p>${bustHelpHTML().replace(/^<h2>.*?<\/h2><p class="lead">.*?<\/p>/s,"")}<div class="center endbtns"><button class="btn ghost" data-act="bustgo2">ยังจะจบสัปดาห์</button></div>`;}

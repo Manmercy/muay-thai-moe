@@ -4772,3 +4772,10 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 /* v1.91.491 (Man: the rankings page jumps when tapped) — the three ranking views were different heights, so switching between them
    made the page shrink and jump; the ranking card now keeps one minimum height */
 .px.card:has(> .card-h.rkbar){min-height:calc(100dvh - 300px)}
+/* v1.91.495 bankruptcy warning bar (cannot be hidden) */
+.bustbar{display:flex;align-items:center;gap:10px;margin:8px 10px 0;padding:10px 12px;background:#5a1420;border:2px solid #ff5a6a;color:#fff;border-radius:6px}
+.bustbar>div{flex:1;min-width:0;display:grid;gap:2px}.bustbar b{font-size:15px}.bustbar small{font-size:12px;opacity:.9;line-height:1.35}
+.bustbar.hot{background:#8a0f1f;animation:bustpulse 1.2s ease-in-out infinite}
+@keyframes bustpulse{50%{box-shadow:0 0 0 4px #ff5a6a66}}
+@media (prefers-reduced-motion:reduce){.bustbar.hot{animation:none}}
+.btn.danger{background:#b3263a;color:#fff}
