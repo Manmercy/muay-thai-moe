@@ -628,7 +628,7 @@ function coachTips(force){const T=[],R=roster(G);if(!coachOn()&&!force)return T;
     if(f.plan.preset==="rest"&&f.fatigue<20&&!f.injury&&!trLocked(f))T.push({p:7,t:`${f.name} has recovered (fatigue ${Math.round(f.fatigue)}) but is still set to rest. Resting again wastes a training week`,act:{k:"tab",v:"train",label:"Set the program"}});
     if(f.plan.intensity==="heavy"&&f.fatigue>50)T.push({p:5,t:`${f.name}: long stretch of hard training, watch for injuries`});}
   if(!G.bookings.some(b=>G.F[b.a].camp==="player")&&G.offers.length)T.push({p:5,t:"No fights scheduled. Coach has checked the offers; colors show which are easy or risky",act:{k:"tab",v:"fights",label:"See offers"}});
-  if(G.loan>0)T.push({p:G.cash>=G.loan?8:4,t:`Still owe the Gold Helmet loan ${fmt(G.loan)} Interest grows 10% every 4 weeks, and they'll hang around the market more often.${G.cash>=G.loan?" You have enough to repay it now":""}`,act:{k:"tab",v:"camp",label:"Go to finance"}});
+  if(G.loan>0)T.push({p:G.cash>=G.loan?8:4,t:`Still owe the Gold Helmet loan ${fmt(G.loan)} interest grows ${Math.round(loanRate(G)*100)}% every 4 weeks, and they'll hang around the market more often ${G.cash>=G.loan?" You have enough to repay it now":""}`,act:{k:"tab",v:"camp",label:"Go to finance"}});
   if(loanOk(G))T.push({p:11,t:"There won't be enough money soon. If you're truly desperate there's a quick loan, but Coach hates it: steep interest, and the helmet gang will cause trouble",act:{k:"loan",label:"See quick loan"}});
   if(weeksLeft()<=6){if(true)T.push({p:10,t:`⚠ At this rate, money runs out in about ${weeksLeft()} weeks! Take fights, teach special classes, or cut wages`,act:{k:"tab",v:"fights",label:"See fights"}});}
   else if(weeksLeft()<=10)T.push({p:7,t:`Coach's heads-up: at this income, the money runs out in about ${weeksLeft()} weeks. Take more fights or check the mail for money waiting`,act:{k:"tab",v:"fights",label:"See offers"}});
@@ -1316,7 +1316,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     ${kvDetails("Fighter and coach wages",wg,wageParts(G))}
     <div class="kv-row"><b>Net</b><b class="num ${weeklyNet(G)<0?"neg":"pos"}">${fmt(weeklyNet(G))}</b></div>
     <div class="kv-row"><span>Debt ${fmt(G.debt)} · paid every 4 weeks ${fmt(Math.min(5000,G.debt))}</span><button class="btn sm" data-act="paydebt" ${G.cash<10000||G.debt<=0?"disabled":""}>Pay ฿10,000</button></div>
-    ${G.loan>0?`<div class="kv-row loanrow"><span>Gold Helmet loan ${fmt(G.loan)} · 10% interest every 4 weeks</span><button class="btn sm gold" data-act="repayloan" ${G.cash<G.loan?"disabled":""}>Repay all</button></div>`:loanOk(G)?`<div class="kv-row loanrow"><span>Cash is running out · a quick loan is available</span><button class="btn sm red" data-act="loan">See loan</button></div>`:""}</section>
+    ${loanRowHTML()}</section>
    ${cs==="keeper"&&campSubOn("keeper")?`<section class="px card cpane on"><h3>Pet keeper</h3><p class="meta">Looks after and plays with the camp's pets every week · wages come out of camp cash weekly</p>${keeperHTML()}<button class="btn sm" data-act="petsopen">Go to pets ▸</button></section>`:""}
    <section class="px card cpane ${cs==="staff"?"on":""}"><h3>Coaches & students</h3>
     <div class="kv-row"><span>Want to join ${studentDemand(G)} · seats ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"Over!":"Just right"}</b></div>
@@ -1910,7 +1910,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;}if(m.type==="qmentor"&&typeof qmentorHTML==="function"){body=qmentorHTML();foot=false;}if(m.type==="qhall"&&typeof qhallHTML==="function"){body=qhallHTML();foot=false;}if(m.type==="qcg"&&typeof qcgHTML==="function"){body=qcgHTML();foot=false;} /* v1.91.361 Quick Mode */
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
-  if(m.type==="busthelp")body=bustHelpHTML();if(m.type==="bustwarn"){body=bustWarnHTML(m);foot=false;} /* v1.91.495 */
+  if(m.type==="busthelp")body=bustHelpHTML();if(m.type==="sell")body=sellHTML();if(m.type==="bustwarn"){body=bustWarnHTML(m);foot=false;} /* v1.91.495 */
   if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
   if(m.type==="xmasgang")body=typeof xgangHTML==="function"?xgangHTML():"";
   if(m.type==="xmastum")body=typeof xtumHTML==="function"?xtumHTML():"";
@@ -1961,10 +1961,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="dmpick"){foot=false;body=dmPickHTML();}
   if(m.type==="camplv"){foot=false;body=campLvHTML();}
   if(m.type==="tlmonth"){foot=true;body=tlMonthBody(m);}
-  if(m.type==="loan"){foot=false;body=`<h2>Quick loan</h2><div class="loanbox px"><p>A Gold Helmet goon hands over a gold business card: "Quick cash. No guarantor. No waiting."</p></div>
-    <div class="kv-row"><span>Borrow</span><b class="num pos">${fmt(LOAN_AMT)}</b></div><div class="kv-row"><span>Interest</span><b class="num neg">10% every 4 weeks (compounding)</b></div><div class="kv-row"><span>Side effect</span><b class="warnt">The helmet gang will challenge you at the market more often</b></div>
-    <p class="meta">Repay it all at once on the finance page when you have the cash · Coach Daeng: "Grandpa Chai got burned by these people"</p>
-    <div class="row2"><button class="btn" data-act="closeModal">Better not</button><button class="btn red" data-act="loanyes">Borrow ${fmt(LOAN_AMT)}</button></div>`;}
+  if(m.type==="loan"){foot=false;body=loanModalHTML();} /* v1.91.495: tiered loan, see vault.js */
   if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
    <div class="cr-res"><h2>${esc(a.name)}</h2><p class="cr-note">${esc(m.note)}</p>${a.cost?`<p class="meta">Costs ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">Great!</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
   if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
@@ -3182,9 +3179,9 @@ const ACT={
   tell:d=>{if(typeof tellLove==="function")tellLove(d.v);},
   gofac:()=>{UI.modal=null;UI.csub="fac";ACT.tab({v:"camp"});},
   camplv:()=>{UI.modal={type:"camplv"};render();},
-  loan:()=>{if(!loanOk(G)){toast(G.loan>0?"You still have a loan outstanding":"Not desperate enough to borrow yet");return;}UI.modal={type:"loan"};render();},
+  loan:()=>{if(!loanOk(G)){toast(loanTier(G)>=LOAN_TIERS?"All 3 loan tiers used — pay back first":"Not desperate enough to borrow yet");return;}UI.modal={type:"loan"};render();},
   loanyes:()=>{if(!takeLoan(G))return;for(const m of G.mail||[])if(m.kind==="loan"&&!m.done){m.done=true;m.took=true;}UI.modal=null;save();AU.sfx("coin");playScene([{n:"npc",who:"Gold Helmet's goon",t:"Thanks for your business, boss. Interest goes up every four weeks. We'll drop by the market to visit often"},{n:"coach",t:"…Fine. You've got the money, now find a way to pay it back fast before it snowballs"}],()=>render(),{bg:"food",look:"casual"});},
-  repayloan:()=>{if(repayLoan(G)){save();AU.sfx("level");toast("Gold Helmet loan fully repaid. You can breathe again");render();}},
+  repayloan:d=>{const a=d&&d.v?+d.v:null;if(repayLoan(G,a)){save();AU.sfx("level");toast(G.loan>0?`Paid back ${fmt(a)} paid back, still owed ${fmt(G.loan)}`:"Gold Helmet loan fully repaid. You can breathe again");render();}},
   advice:d=>{UI.modal={type:"advice",id:d.id};render();},
   coachsheet:()=>{UI.modal={type:"coachsheet"};render();},
   coachall:()=>{if(!coachAllOn(G))return;const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);

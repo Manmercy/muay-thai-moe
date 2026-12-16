@@ -2000,7 +2000,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   const inc=classIncome(G),up=upkeep(G),wg=wages(G);
   G.cash+=inc-up-wg;let debtPay=0;
   if(G.week%4===0&&G.debt>0){debtPay=Math.min(5000,G.debt);G.cash-=debtPay;G.debt-=debtPay;}
-  if(G.loan>0&&G.week%4===0)G.loan=Math.round(G.loan*(1+LOAN_RATE)/100)*100; // v1.33: the helmet gang's quick cash grows 10% every 4 weeks
+  if(G.loan>0&&G.week%4===0)G.loan=Math.round(G.loan*(1+loanRate(G))/100)*100; // v1.33: the helmet gang's quick cash grows 10% every 4 weeks
   for(const f of roster(G))if(G.cash>=0)f.trust=clamp(f.trust+.5,0,100);
   G.negWeeks=G.cash<0?G.negWeeks+1:0;
   if(G.cash<0&&G.diff!=="easy"&&!G.casual&&!(G.flags.bustMail>=absWeek(G)-12)&&typeof addMail==="function"){G.flags.bustMail=absWeek(G);addMail(G,{kind:"letter",from:"Coach Daeng",title:"Urgent! The camp is in the red",body:"Manager, the camp's money is in the red. I'll be straight with you. Remember two rules. One: if we go more than 40,000 baht under, the camp closes on the spot. Two: if we stay in the red four weeks in a row and end more than 10,000 under, it closes too. If the camp closes, this save slot is gone. The fastest ways to get money are fights with prize money, a quick loan, or cutting costs on the Finances page. The red bar on screen always shows how much room is left. — Kru Daeng"});} /* v1.91.495: one letter per spell in the red (again after 12 weeks) */
@@ -2202,9 +2202,15 @@ function hostShow(G){const st=stageOf(G.week);if(G.cash<SHOW_COST||G.week<10||G.
 // v1.33: quick loan when cash runs dry; the helmet gang lends, and keeps coming round while it is unpaid
 const LOAN_AMT=20000,LOAN_RATE=.1;
 const LOAN_LOW=8000; // v1.88: offer opens a bit earlier, before the camp is already scraping zero
-const loanOk=G=>!(G.loan>0)&&G.cash<LOAN_LOW&&!G.ended;
-function takeLoan(G){if(!loanOk(G))return false;G.loan=LOAN_AMT;G.cash+=LOAN_AMT;G.loanN=(G.loanN||0)+1;G.gang=G.gang||{st:0,next:0};G.gang.nextAbs=Math.min(G.gang.nextAbs||Infinity,gameWeek(G)+2);return true;}
-function repayLoan(G){if(!(G.loan>0)||G.cash<G.loan)return false;G.cash-=G.loan;G.loan=0;return true;}
+/* v1.91.495 (Man): the helmet-gang loan scales with the camp and stacks up to 3 tiers — each tier lends 4 weeks of running costs
+   (at least 20,000) and lifts the rate on the whole balance 10% → 15% → 20% every 4 weeks; the tier only resets once the balance is cleared */
+const LOAN_TIERS=3,LOAN_RATES=[0,.1,.15,.2];
+const loanTier=G=>G.loan>0?Math.max(1,Math.min(LOAN_TIERS,G.loanTier||1)):0;
+function loanAmt(G){let w=0;try{w=upkeep(G)+wages(G);}catch(e){}return Math.max(LOAN_AMT,Math.round(w*4/1000)*1000);}
+const loanRate=(G,t=loanTier(G))=>LOAN_RATES[Math.max(1,Math.min(LOAN_TIERS,t))];
+const loanOk=G=>loanTier(G)<LOAN_TIERS&&G.cash<LOAN_LOW&&!G.ended;
+function takeLoan(G){if(!loanOk(G))return false;const a=loanAmt(G),t=loanTier(G)+1;G.loan=(G.loan||0)+a;G.loanTier=t;G.cash+=a;G.loanN=(G.loanN||0)+1;G.gang=G.gang||{st:0,next:0};G.gang.nextAbs=Math.min(G.gang.nextAbs||Infinity,gameWeek(G)+(t>=3?1:2));return a;}
+function repayLoan(G,amt){if(!(G.loan>0))return false;const a=amt==null?G.loan:Math.min(G.loan,amt);if(a<=0||G.cash<a)return false;G.cash-=a;G.loan-=a;if(G.loan<=0){G.loan=0;G.loanTier=0;}return true;}
 function clearDebt(G){if(G.debt<=0||G.cash<G.debt)return false;G.cash-=G.debt;G.debt=0;G.flags.debtCleared=true;G.rep+=2;return true;}
 
 // ===== Procedural pixel chibi (from Character Studio prototype) =====
@@ -9837,7 +9843,7 @@ function coachTips(force){const T=[],R=roster(G);if(!coachOn()&&!force)return T;
     if(f.plan.preset==="rest"&&f.fatigue<20&&!f.injury&&!trLocked(f))T.push({p:7,t:`${f.name} has recovered (fatigue ${Math.round(f.fatigue)}) but is still set to rest. Resting again wastes a training week`,act:{k:"tab",v:"train",label:"Set the program"}});
     if(f.plan.intensity==="heavy"&&f.fatigue>50)T.push({p:5,t:`${f.name}: long stretch of hard training, watch for injuries`});}
   if(!G.bookings.some(b=>G.F[b.a].camp==="player")&&G.offers.length)T.push({p:5,t:"No fights scheduled. Coach has checked the offers; colors show which are easy or risky",act:{k:"tab",v:"fights",label:"See offers"}});
-  if(G.loan>0)T.push({p:G.cash>=G.loan?8:4,t:`Still owe the Gold Helmet loan ${fmt(G.loan)} Interest grows 10% every 4 weeks, and they'll hang around the market more often.${G.cash>=G.loan?" You have enough to repay it now":""}`,act:{k:"tab",v:"camp",label:"Go to finance"}});
+  if(G.loan>0)T.push({p:G.cash>=G.loan?8:4,t:`Still owe the Gold Helmet loan ${fmt(G.loan)} interest grows ${Math.round(loanRate(G)*100)}% every 4 weeks, and they'll hang around the market more often ${G.cash>=G.loan?" You have enough to repay it now":""}`,act:{k:"tab",v:"camp",label:"Go to finance"}});
   if(loanOk(G))T.push({p:11,t:"There won't be enough money soon. If you're truly desperate there's a quick loan, but Coach hates it: steep interest, and the helmet gang will cause trouble",act:{k:"loan",label:"See quick loan"}});
   if(weeksLeft()<=6){if(true)T.push({p:10,t:`⚠ At this rate, money runs out in about ${weeksLeft()} weeks! Take fights, teach special classes, or cut wages`,act:{k:"tab",v:"fights",label:"See fights"}});}
   else if(weeksLeft()<=10)T.push({p:7,t:`Coach's heads-up: at this income, the money runs out in about ${weeksLeft()} weeks. Take more fights or check the mail for money waiting`,act:{k:"tab",v:"fights",label:"See offers"}});
@@ -10525,7 +10531,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     ${kvDetails("Fighter and coach wages",wg,wageParts(G))}
     <div class="kv-row"><b>Net</b><b class="num ${weeklyNet(G)<0?"neg":"pos"}">${fmt(weeklyNet(G))}</b></div>
     <div class="kv-row"><span>Debt ${fmt(G.debt)} · paid every 4 weeks ${fmt(Math.min(5000,G.debt))}</span><button class="btn sm" data-act="paydebt" ${G.cash<10000||G.debt<=0?"disabled":""}>Pay ฿10,000</button></div>
-    ${G.loan>0?`<div class="kv-row loanrow"><span>Gold Helmet loan ${fmt(G.loan)} · 10% interest every 4 weeks</span><button class="btn sm gold" data-act="repayloan" ${G.cash<G.loan?"disabled":""}>Repay all</button></div>`:loanOk(G)?`<div class="kv-row loanrow"><span>Cash is running out · a quick loan is available</span><button class="btn sm red" data-act="loan">See loan</button></div>`:""}</section>
+    ${loanRowHTML()}</section>
    ${cs==="keeper"&&campSubOn("keeper")?`<section class="px card cpane on"><h3>Pet keeper</h3><p class="meta">Looks after and plays with the camp's pets every week · wages come out of camp cash weekly</p>${keeperHTML()}<button class="btn sm" data-act="petsopen">Go to pets ▸</button></section>`:""}
    <section class="px card cpane ${cs==="staff"?"on":""}"><h3>Coaches & students</h3>
     <div class="kv-row"><span>Want to join ${studentDemand(G)} · seats ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"Over!":"Just right"}</b></div>
@@ -11119,7 +11125,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;}if(m.type==="qmentor"&&typeof qmentorHTML==="function"){body=qmentorHTML();foot=false;}if(m.type==="qhall"&&typeof qhallHTML==="function"){body=qhallHTML();foot=false;}if(m.type==="qcg"&&typeof qcgHTML==="function"){body=qcgHTML();foot=false;} /* v1.91.361 Quick Mode */
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
-  if(m.type==="busthelp")body=bustHelpHTML();if(m.type==="bustwarn"){body=bustWarnHTML(m);foot=false;} /* v1.91.495 */
+  if(m.type==="busthelp")body=bustHelpHTML();if(m.type==="sell")body=sellHTML();if(m.type==="bustwarn"){body=bustWarnHTML(m);foot=false;} /* v1.91.495 */
   if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
   if(m.type==="xmasgang")body=typeof xgangHTML==="function"?xgangHTML():"";
   if(m.type==="xmastum")body=typeof xtumHTML==="function"?xtumHTML():"";
@@ -11170,10 +11176,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="dmpick"){foot=false;body=dmPickHTML();}
   if(m.type==="camplv"){foot=false;body=campLvHTML();}
   if(m.type==="tlmonth"){foot=true;body=tlMonthBody(m);}
-  if(m.type==="loan"){foot=false;body=`<h2>Quick loan</h2><div class="loanbox px"><p>A Gold Helmet goon hands over a gold business card: "Quick cash. No guarantor. No waiting."</p></div>
-    <div class="kv-row"><span>Borrow</span><b class="num pos">${fmt(LOAN_AMT)}</b></div><div class="kv-row"><span>Interest</span><b class="num neg">10% every 4 weeks (compounding)</b></div><div class="kv-row"><span>Side effect</span><b class="warnt">The helmet gang will challenge you at the market more often</b></div>
-    <p class="meta">Repay it all at once on the finance page when you have the cash · Coach Daeng: "Grandpa Chai got burned by these people"</p>
-    <div class="row2"><button class="btn" data-act="closeModal">Better not</button><button class="btn red" data-act="loanyes">Borrow ${fmt(LOAN_AMT)}</button></div>`;}
+  if(m.type==="loan"){foot=false;body=loanModalHTML();} /* v1.91.495: tiered loan, see vault.js */
   if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
    <div class="cr-res"><h2>${esc(a.name)}</h2><p class="cr-note">${esc(m.note)}</p>${a.cost?`<p class="meta">Costs ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">Great!</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
   if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
@@ -12391,9 +12394,9 @@ const ACT={
   tell:d=>{if(typeof tellLove==="function")tellLove(d.v);},
   gofac:()=>{UI.modal=null;UI.csub="fac";ACT.tab({v:"camp"});},
   camplv:()=>{UI.modal={type:"camplv"};render();},
-  loan:()=>{if(!loanOk(G)){toast(G.loan>0?"You still have a loan outstanding":"Not desperate enough to borrow yet");return;}UI.modal={type:"loan"};render();},
+  loan:()=>{if(!loanOk(G)){toast(loanTier(G)>=LOAN_TIERS?"All 3 loan tiers used — pay back first":"Not desperate enough to borrow yet");return;}UI.modal={type:"loan"};render();},
   loanyes:()=>{if(!takeLoan(G))return;for(const m of G.mail||[])if(m.kind==="loan"&&!m.done){m.done=true;m.took=true;}UI.modal=null;save();AU.sfx("coin");playScene([{n:"npc",who:"Gold Helmet's goon",t:"Thanks for your business, boss. Interest goes up every four weeks. We'll drop by the market to visit often"},{n:"coach",t:"…Fine. You've got the money, now find a way to pay it back fast before it snowballs"}],()=>render(),{bg:"food",look:"casual"});},
-  repayloan:()=>{if(repayLoan(G)){save();AU.sfx("level");toast("Gold Helmet loan fully repaid. You can breathe again");render();}},
+  repayloan:d=>{const a=d&&d.v?+d.v:null;if(repayLoan(G,a)){save();AU.sfx("level");toast(G.loan>0?`Paid back ${fmt(a)} paid back, still owed ${fmt(G.loan)}`:"Gold Helmet loan fully repaid. You can breathe again");render();}},
   advice:d=>{UI.modal={type:"advice",id:d.id};render();},
   coachsheet:()=>{UI.modal={type:"coachsheet"};render();},
   coachall:()=>{if(!coachAllOn(G))return;const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);
@@ -13310,7 +13313,7 @@ function gangEventSteps(){const R=questFighters();const steps=[{n:"nar",t:"Satur
 function questExtra(done,rng){if(!G||G.ended)return false;G.gang=G.gang||{st:0,next:0};
   const again=G.gang.skip&&G.gang.st===0&&!G.seen.q_gang_again&&gameWeek(G)>=(G.gang.nextAbs||0);
   const ok=(!G.seen.q_gang_first||again)&&G.week>=6&&G.week<=44&&questFighters().length;
-  if(!ok||rng()>=(G.loan>0?.5:.2))return false;if(G.seen.q_gang_first)G.seen.q_gang_again=true;G.seen.q_gang_first=true;
+  if(!ok||rng()>=(G.loan>0?[.5,.5,.6,.7][loanTier(G)]:.2))return false;if(G.seen.q_gang_first)G.seen.q_gang_again=true;G.seen.q_gang_first=true;
   UI.qpend=null;playScene(gangEventSteps(),()=>{const p=UI.qpend;UI.qpend=null;if(!p){done();return;}G.gang.st=Math.max(G.gang.st,0);startQuest({q:"gang",qk:"gang1"},p.fid,done);},{bg:"market_morning",look:"train"});return true;}
 
 // ---------- modals ----------
@@ -13330,7 +13333,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="event")act=evMailAct(m);
   if(m.kind==="camp")act=campMailAct(m);
   if((m.bk||m.lg)&&typeof REGION!=="undefined"&&REGION.letterAct)act=REGION.letterAct(m); /* v1.91.72: Krerk's black card is the way into the warehouse */
-  if(m.kind==="loan")act=m.done?`<p class="meta center">${m.took?"Loan taken":"Card binned"}</p>`:!loanOk(G)?`<p class="meta center">${G.loan>0?"A Gold Helmet loan is still unpaid. You can't borrow again.":"Cash is out of the danger zone. No need for this card."}</p>`:`<button class="btn" data-act="mloanno" data-v="${m.id}">Bin the card</button><button class="btn red" data-act="mloan" data-v="${m.id}">See loan ${fmt(LOAN_AMT)}</button>`;
+  if(m.kind==="loan")act=m.done?`<p class="meta center">${m.took?"Loan taken":"Card binned"}</p>`:!loanOk(G)?`<p class="meta center">${loanTier(G)>=LOAN_TIERS?"All 3 tiers used — pay back before borrowing again":"Cash is out of the danger zone. No need for this card."}</p>`:`<button class="btn" data-act="mloanno" data-v="${m.id}">Bin the card</button><button class="btn red" data-act="mloan" data-v="${m.id}">See loan ${fmt(loanAmt(G))}</button>`;
   if(m.kind==="lotto")act=lottoLetterAct(m);
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"Declined":"Fighter sent"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">Not going</button><button class="btn primary" data-act="macc" data-v="${m.id}">Take the job · choose a fighter</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
@@ -21691,7 +21694,7 @@ function vaultApply(G){if(!G||G.casual)return;try{const V=vaultGet();G.cards=G.c
 const vaultLook=(k,f)=>{const V=vaultGet();if(k==="xfun")return !!(V.xmas&&V.xmas.fun);if(k==="xmas")return !!(V.xmas&&(V.xmas.dress||(f&&V.xmas.dp&&V.xmas.dp[f.id])));if(k==="loy")return !!(V.loy&&(f?V.loy[f.id]:Object.keys(V.loy).length));return false;};
 ["xmas","xfun","loy"].forEach(k=>{const O=typeof OUTFITS!=="undefined"&&OUTFITS[k];if(!O)return;const n=O.need;O.need=(G,f)=>{try{if(n&&n(G,f))return true;}catch(e){}return !!G&&!G.casual&&vaultLook(k,f);};});
 {const _ng=newGame;newGame=function(o){const g=_ng(o);g.gid=g.gid||Date.now().toString(36)+Math.random().toString(36).slice(2,6);return g;};}
-{const _fx=fixSave;fixSave=function(s){const r=_fx(s);const g=r||s;if(g&&!g.gid)g.gid="g"+(g.seed||0)+"_"+(g.savedAt||0).toString(36);if(g)vaultApply(g);return r;};}
+{const _fx=fixSave;fixSave=function(s){const r=_fx(s);const g=r||s;if(g&&!g.gid)g.gid="g"+(g.seed||0)+"_"+(g.savedAt||0).toString(36);if(g)vaultApply(g);if(g&&g.loan>0&&!g.loanTier)g.loanTier=1;return r;};}
 
 /* every save: give this slot the vault's event items, add its own to the vault, keep a week-start copy for the rewind */
 function vaultOnSave(i,G){if(!G||G.casual||G.__tmp)return;vaultApply(G);vaultRecord(G);snapPush(i,G);}
@@ -21717,14 +21720,15 @@ function bustRisk(G){if(!G||G.casual||G.ended||G.diff==="easy")return null;
   return {cash:G.cash,next,net:Math.round(net),wk:G.negWeeks||0,nw,will,gap:Math.max(0,Math.round(G.cash+40000))};}
 const bustMoney=n=>(n<0?"-":"")+"฿"+Math.abs(Math.round(n)).toLocaleString();
 function bustBannerHTML(){const r=bustRisk(G);if(!r)return "";
-  const head=r.will?`🚨 Ending this week will bankrupt the camp!`:r.cash<0?`⚠️ Camp at risk · in the red, week ${r.wk} of 4`:`⚠️ Cash goes negative next week`;
+  const head=r.will?`🚨 Ending this week will bankrupt the camp!`:r.cash<0?`⚠️ Camp at risk · in the red, week ${Math.max(1,r.nw)} of 4`:`⚠️ Cash goes negative next week`;
   const sub=r.will?`Expected cash at the end of the week: ${bustMoney(r.next)} · get money before you end the week`:`Over ฿40,000 under closes the camp at once (room left: ${bustMoney(r.gap)}) · 4 weeks in a row in the red and over ฿10,000 under also closes it`;
   return `<div class="bustbar ${r.will?"hot":""}" role="alert"><div><b>${head}</b><small>${sub}</small></div><button class="btn sm" data-act="busthelp">Ways to get money ▸</button></div>`;}
 function bustHelpHTML(){const r=bustRisk(G)||{cash:G.cash,next:G.cash,wk:G.negWeeks||0,gap:0};
   return `<h2>The camp won't survive like this</h2><p class="lead">Cash now <b class="neg">${bustMoney(r.cash)}</b> · expected at week's end <b class="${r.next<0?"neg":""}">${bustMoney(r.next)}</b></p>
   <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>Kru Daeng:</b> Two rules. More than 40,000 under and the camp closes on the spot. Four weeks in a row in the red and more than 10,000 under, it closes too. If the camp closes, this save is gone. Find money now.</span></div>
   <ul class="mlist ewgo"><li><span>Take fights with prize money</span><button class="btn sm" data-act="bustgo" data-v="fights">Fights ▸</button></li>
-  ${typeof loanOk==="function"&&loanOk(G)?`<li><span>Quick loan (with interest)</span><button class="btn sm" data-act="loan">Take a loan ▸</button></li>`:""}
+  ${typeof loanOk==="function"&&loanOk(G)?`<li><span>Quick loan ${fmt(loanAmt(G))} (with interest)</span><button class="btn sm" data-act="loan">Borrow ▸</button></li>`:""}
+  ${sellList(G).length?`<li><span>Sell camp items for half price, right away</span><button class="btn sm" data-act="sellopen">Emergency sale ▸</button></li>`:""}
   <li><span>Check your costs and cut what you don't need</span><button class="btn sm" data-act="bustgo" data-v="money">Finances ▸</button></li>
   <li><span>Camp activities that earn money, like live selling or classes</span><button class="btn sm" data-act="bustgo" data-v="acts">Camp activities ▸</button></li></ul>`;}
 Object.assign(ACT,{busthelp:()=>{UI.modal={type:"busthelp"};render();},
@@ -21735,6 +21739,41 @@ Object.assign(ACT,{busthelp:()=>{UI.modal={type:"busthelp"};render();},
 function bustWarnHTML(m){const r=bustRisk(G)||{next:G.cash};
   return m.step?`<h2>Are you really sure?</h2><p class="lead">If the camp closes, this save slot is deleted ${typeof canRewind==="function"?" (you get one 'go back 4 weeks' per save)":""}</p><div class="center endbtns"><button class="btn primary" data-act="busthelp">Go find money first</button><button class="btn danger" data-act="bustyes">End the week and take the risk</button></div>`
   :`<h2>🚨 Ending this week will bankrupt the camp</h2><p class="lead">Expected cash at the end of the week: <b class="neg">${bustMoney(r.next)}</b>, past the line where the camp closes</p>${bustHelpHTML().replace(/^<h2>.*?<\/h2><p class="lead">.*?<\/p>/s,"")}<div class="center endbtns"><button class="btn ghost" data-act="bustgo2">End the week anyway</button></div>`;}
+
+/* ---- v1.91.495 (Man: "ก + ค") tiered loan screen + emergency sale ---- */
+function loanModalHTML(){const t=loanTier(G),nt=t+1,a=loanAmt(G),r=loanRate(G,nt),bal=(G.loan||0)+a,in8=Math.round(bal*(1+r)*(1+r)/100)*100;
+  const side=nt>=3?"The helmet gang will be at the market all the time":nt===2?"The helmet gang will show up at the market even more":"The helmet gang will come challenge you at the market more often";
+  return `<h2>Quick loan · tier ${nt} of ${LOAN_TIERS}</h2><div class="loanbox px"><p>${t?"The Gold Helmet runner grins: \"A regular! Your credit's always ready.\"":"A Gold Helmet runner hands you a gold business card: \"Fast cash. No guarantor. No waiting.\""}</p></div>
+    <div class="kv-row"><span>Borrow (4 weeks of camp costs)</span><b class="num pos">${fmt(a)}</b></div>
+    ${t?`<div class="kv-row"><span>Current debt</span><b class="num neg">${fmt(G.loan)}</b></div>`:""}
+    <div class="kv-row"><span>Interest ${t?" (on the whole balance)":""}</span><b class="num neg">${Math.round(r*100)}% every 4 weeks (compounding)</b></div>
+    <div class="kv-row"><span>Side effect</span><b class="warnt">${side}</b></div>
+    <div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>Kru Daeng:</b> Pay nothing back and in 8 weeks this grows to <b class="neg">${fmt(in8)}</b>. This money buys you time to fix things, it won't save you.</span></div>
+    <p class="meta">Pay back bit by bit on the Finances page · The rate tier resets once it's all paid</p>
+    <div class="row2"><button class="btn" data-act="closeModal">Better not</button><button class="btn red" data-act="loanyes">Borrow ${fmt(a)}</button></div>`;}
+function loanRowHTML(){const rows=[];
+  if(G.loan>0){const pays=[5000,10000].filter(x=>x<G.loan);
+    rows.push(`<div class="kv-row loanrow"><span>Gold Helmet loan ${fmt(G.loan)} · rank ${loanTier(G)}/${LOAN_TIERS} · interest ${Math.round(loanRate(G)*100)} every 4 weeks</span><span class="loanpay">${pays.map(x=>`<button class="btn sm" data-act="repayloan" data-v="${x}" ${G.cash<x?"disabled":""}>Pay ${fmt(x)}</button>`).join("")}<button class="btn sm gold" data-act="repayloan" ${G.cash<G.loan?"disabled":""}>Pay back all</button></span></div>`);}
+  if(loanOk(G))rows.push(`<div class="kv-row loanrow"><span>Money's running out · ${G.loan>0?` Borrow more, tier ${loanTier(G)+1} is open`:"A quick loan is on offer"} ${fmt(loanAmt(G))}</span><button class="btn sm red" data-act="loan">See the loan</button></div>`);
+  if((G.cash<LOAN_LOW)&&sellList(G).length)rows.push(`<div class="kv-row loanrow"><span>Sell camp items for half price, right away</span><button class="btn sm" data-act="sellopen">Emergency sale</button></div>`);
+  return rows.join("");}
+/* sellable: upgrades that only add training/recovery/season effects (rooms, class yard, ring, shrine, brand and shop stay — they hold people, stock or reputation) */
+const SELL_FAC=["gym","recovery","kitchen","hill","video","clinic","sauna","lights","van","purifier","aircon","floodwall","airgym"];
+function sellList(G){const L=[];if(!G||!G.fac)return L;
+  for(const k of SELL_FAC){const F=FACILITIES[k],lv=G.fac[k]||0;if(!F||!lv)continue;
+    const drop=campLevel({...G,fac:{...G.fac,[k]:lv-1}})<campLevel(G);
+    L.push({id:"f:"+k,name:F.name+(F.cost.length>1?` (level ${lv} → ${lv-1})`:""),v:Math.round(F.cost[lv-1]/2/100)*100,drop});}
+  const U=G.decorUnlocks||{};for(const sl in U)for(const key of U[sl]||[]){const D=CAMP_DECOR[sl]&&CAMP_DECOR[sl].items[key];if(D&&D.shop&&D.price>0)L.push({id:`d:${sl}:${key}`,name:D.name,v:Math.round(D.price/2/100)*100,drop:false});}
+  return L;}
+function sellDo(G,id){const it=sellList(G).find(x=>x.id===id);if(!it||it.drop)return 0;const p=id.split(":");
+  if(p[0]==="f"){G.fac[p[1]]--;}else{G.decorUnlocks[p[1]]=G.decorUnlocks[p[1]].filter(x=>x!==p[2]);if(G.decor&&G.decor[p[1]]===p[2])delete G.decor[p[1]];}
+  G.cash+=it.v;G.soldN=(G.soldN||0)+1;return it.v;}
+function sellHTML(){const L=sellList(G);
+  return `<h2>Emergency sale</h2><p class="lead">Get half the price back right away · Buying it again costs full price · Cash now <b class="${G.cash<0?"neg":""}">${fmt(G.cash)}</b></p>
+  ${L.length?`<ul class="mlist ewgo selll">${L.map(x=>`<li><span>${esc(x.name)}<small>${x.drop?"Selling this would drop the camp level":`+${fmt(x.v)}`}</small></span><button class="btn sm" data-act="sellask" data-v="${x.id}" ${x.drop?"disabled":""}>Sell</button></li>`).join("")}</ul>`:`<p class="meta">Nothing to sell yet</p>`}`;}
+Object.assign(ACT,{sellopen:()=>{UI.modal={type:"sell"};render();},
+  sellask:d=>{const it=sellList(G).find(x=>x.id===d.v);if(!it||it.drop)return;UI.modal={type:"confirm",title:`Sell ${it.name}?`,text:`You get ${fmt(it.v)} right away. Its effect goes with it.`,ok:`Sell +${fmt(it.v)}`,no:"Cancel",noAct:"sellopen",yes:"sellok",id:it.id};render();},
+  sellok:()=>{const m=UI.modal;if(!m||m.yes!=="sellok")return;const v=sellDo(G,m.id);if(v){AU.sfx&&AU.sfx("coin");save();toast(`Sold for ${fmt(v)}`);}UI.modal={type:"sell"};render();}});
 
 /* v1.91.360 (Man, 8 Dec): women's Muay Thai, the real story behind the game — and a proper celebration when the camp wins the province.
    Real events are told with made-up stadium and camp names, the way the rest of the game does it.

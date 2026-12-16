@@ -15,7 +15,7 @@ function vaultApply(G){if(!G||G.casual)return;try{const V=vaultGet();G.cards=G.c
 const vaultLook=(k,f)=>{const V=vaultGet();if(k==="xfun")return !!(V.xmas&&V.xmas.fun);if(k==="xmas")return !!(V.xmas&&(V.xmas.dress||(f&&V.xmas.dp&&V.xmas.dp[f.id])));if(k==="loy")return !!(V.loy&&(f?V.loy[f.id]:Object.keys(V.loy).length));return false;};
 ["xmas","xfun","loy"].forEach(k=>{const O=typeof OUTFITS!=="undefined"&&OUTFITS[k];if(!O)return;const n=O.need;O.need=(G,f)=>{try{if(n&&n(G,f))return true;}catch(e){}return !!G&&!G.casual&&vaultLook(k,f);};});
 {const _ng=newGame;newGame=function(o){const g=_ng(o);g.gid=g.gid||Date.now().toString(36)+Math.random().toString(36).slice(2,6);return g;};}
-{const _fx=fixSave;fixSave=function(s){const r=_fx(s);const g=r||s;if(g&&!g.gid)g.gid="g"+(g.seed||0)+"_"+(g.savedAt||0).toString(36);if(g)vaultApply(g);return r;};}
+{const _fx=fixSave;fixSave=function(s){const r=_fx(s);const g=r||s;if(g&&!g.gid)g.gid="g"+(g.seed||0)+"_"+(g.savedAt||0).toString(36);if(g)vaultApply(g);if(g&&g.loan>0&&!g.loanTier)g.loanTier=1;return r;};}
 
 /* every save: give this slot the vault's event items, add its own to the vault, keep a week-start copy for the rewind */
 function vaultOnSave(i,G){if(!G||G.casual||G.__tmp)return;vaultApply(G);vaultRecord(G);snapPush(i,G);}
@@ -41,14 +41,15 @@ function bustRisk(G){if(!G||G.casual||G.ended||G.diff==="easy")return null;
   return {cash:G.cash,next,net:Math.round(net),wk:G.negWeeks||0,nw,will,gap:Math.max(0,Math.round(G.cash+40000))};}
 const bustMoney=n=>(n<0?"-":"")+"฿"+Math.abs(Math.round(n)).toLocaleString();
 function bustBannerHTML(){const r=bustRisk(G);if(!r)return "";
-  const head=r.will?`🚨 จบสัปดาห์นี้ ค่ายจะล้มละลาย!`:r.cash<0?`⚠️ ค่ายเสี่ยงปิด · เงินติดลบสัปดาห์ที่ ${r.wk} จาก 4`:`⚠️ สัปดาห์หน้าเงินจะติดลบ`;
+  const head=r.will?`🚨 จบสัปดาห์นี้ ค่ายจะล้มละลาย!`:r.cash<0?`⚠️ ค่ายเสี่ยงปิด · เงินติดลบสัปดาห์ที่ ${Math.max(1,r.nw)} จาก 4`:`⚠️ สัปดาห์หน้าเงินจะติดลบ`;
   const sub=r.will?`คาดว่าจบสัปดาห์เงินจะเหลือ ${bustMoney(r.next)} · หาเงินก่อนกดจบสัปดาห์`:`ติดลบเกิน ฿40,000 ปิดทันที (ตอนนี้เหลือที่ว่างอีก ${bustMoney(r.gap)}) · ติดลบ 4 สัปดาห์ติดและเกิน ฿10,000 ก็ปิด`;
   return `<div class="bustbar ${r.will?"hot":""}" role="alert"><div><b>${head}</b><small>${sub}</small></div><button class="btn sm" data-act="busthelp">ทางหาเงิน ▸</button></div>`;}
 function bustHelpHTML(){const r=bustRisk(G)||{cash:G.cash,next:G.cash,wk:G.negWeeks||0,gap:0};
   return `<h2>ค่ายกำลังจะไปไม่รอด</h2><p class="lead">เงินตอนนี้ <b class="neg">${bustMoney(r.cash)}</b> · จบสัปดาห์คาดว่า <b class="${r.next<0?"neg":""}">${bustMoney(r.next)}</b></p>
   <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแดง:</b> กติกามีสองข้อนะ ติดลบเกินสี่หมื่นเมื่อไหร่ ค่ายปิดทันที กับติดลบสี่สัปดาห์ติดกันจนเกินหมื่น ก็ปิดเหมือนกัน ค่ายปิดแล้วเซฟช่องนี้หายนะ รีบหาเงินก่อน</span></div>
   <ul class="mlist ewgo"><li><span>รับไฟต์ที่มีเงินรางวัล</span><button class="btn sm" data-act="bustgo" data-v="fights">ไปหน้าไฟต์ ▸</button></li>
-  ${typeof loanOk==="function"&&loanOk(G)?`<li><span>กู้เงินด่วน (มีดอกเบี้ย)</span><button class="btn sm" data-act="loan">กู้เงิน ▸</button></li>`:""}
+  ${typeof loanOk==="function"&&loanOk(G)?`<li><span>กู้เงินด่วน ${fmt(loanAmt(G))} (มีดอกเบี้ย)</span><button class="btn sm" data-act="loan">กู้เงิน ▸</button></li>`:""}
+  ${sellList(G).length?`<li><span>ขายของในค่าย ได้เงินคืนครึ่งราคาทันที</span><button class="btn sm" data-act="sellopen">ขายของด่วน ▸</button></li>`:""}
   <li><span>ดูรายจ่ายแล้วลดสิ่งที่ไม่จำเป็น</span><button class="btn sm" data-act="bustgo" data-v="money">หน้าการเงิน ▸</button></li>
   <li><span>กิจกรรมค่ายที่ได้เงิน เช่น ไลฟ์ขายของ สอนคลาส</span><button class="btn sm" data-act="bustgo" data-v="acts">กิจกรรมค่าย ▸</button></li></ul>`;}
 Object.assign(ACT,{busthelp:()=>{UI.modal={type:"busthelp"};render();},
@@ -59,3 +60,38 @@ Object.assign(ACT,{busthelp:()=>{UI.modal={type:"busthelp"};render();},
 function bustWarnHTML(m){const r=bustRisk(G)||{next:G.cash};
   return m.step?`<h2>ยืนยันจริง ๆ ใช่ไหม?</h2><p class="lead">ถ้าค่ายปิด เซฟช่องนี้จะถูกลบ${typeof canRewind==="function"?" (มีปุ่มย้อนกลับ 4 สัปดาห์ให้ใช้ได้ครั้งเดียว)":""}</p><div class="center endbtns"><button class="btn primary" data-act="busthelp">กลับไปหาเงินก่อน</button><button class="btn danger" data-act="bustyes">จบสัปดาห์ ยอมรับความเสี่ยง</button></div>`
   :`<h2>🚨 จบสัปดาห์นี้ ค่ายจะล้มละลาย</h2><p class="lead">คาดว่าจบสัปดาห์เงินจะเหลือ <b class="neg">${bustMoney(r.next)}</b> ซึ่งเกินเส้นที่ค่ายจะปิด</p>${bustHelpHTML().replace(/^<h2>.*?<\/h2><p class="lead">.*?<\/p>/s,"")}<div class="center endbtns"><button class="btn ghost" data-act="bustgo2">ยังจะจบสัปดาห์</button></div>`;}
+
+/* ---- v1.91.495 (Man: "ก + ค") tiered loan screen + emergency sale ---- */
+function loanModalHTML(){const t=loanTier(G),nt=t+1,a=loanAmt(G),r=loanRate(G,nt),bal=(G.loan||0)+a,in8=Math.round(bal*(1+r)*(1+r)/100)*100;
+  const side=nt>=3?"พวกหมวกกันน็อกมาท้าที่ตลาดบ่อยมาก":nt===2?"พวกหมวกกันน็อกมาท้าที่ตลาดบ่อยขึ้นอีก":"พวกหมวกกันน็อกจะมาท้าที่ตลาดบ่อยขึ้น";
+  return `<h2>เงินกู้ด่วน · ขั้นที่ ${nt} จาก ${LOAN_TIERS}</h2><div class="loanbox px"><p>${t?"ลูกน้องหมวกทองยิ้มกว้าง \"ลูกค้าประจำนี่นา วงเงินพร้อมเสมอ\"":"ลูกน้องหมวกทองยื่นนามบัตรสีทองมาให้ \"เงินด่วน ไม่ต้องค้ำ ไม่ต้องรอ\""}</p></div>
+    <div class="kv-row"><span>ยืม (ค่าใช้จ่ายค่าย 4 สัปดาห์)</span><b class="num pos">${fmt(a)}</b></div>
+    ${t?`<div class="kv-row"><span>หนี้เดิม</span><b class="num neg">${fmt(G.loan)}</b></div>`:""}
+    <div class="kv-row"><span>ดอกเบี้ย${t?" (คิดทั้งก้อน)":""}</span><b class="num neg">${Math.round(r*100)}% ทุก 4 สัปดาห์ (ทบต้น)</b></div>
+    <div class="kv-row"><span>ผลข้างเคียง</span><b class="warnt">${side}</b></div>
+    <div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแดง:</b> ถ้าไม่คืนเลย อีก 8 สัปดาห์หนี้จะโตเป็น <b class="neg">${fmt(in8)}</b> เงินนี้ซื้อเวลาให้แก้เกมนะ ไม่ใช่ทางรอด</span></div>
+    <p class="meta">ทยอยคืนได้ที่หน้าการเงิน · ขั้นดอกเบี้ยกลับไปเริ่มใหม่เมื่อคืนครบ</p>
+    <div class="row2"><button class="btn" data-act="closeModal">ไม่เอาดีกว่า</button><button class="btn red" data-act="loanyes">กู้ ${fmt(a)}</button></div>`;}
+function loanRowHTML(){const rows=[];
+  if(G.loan>0){const pays=[5000,10000].filter(x=>x<G.loan);
+    rows.push(`<div class="kv-row loanrow"><span>เงินกู้หมวกทอง ${fmt(G.loan)} · ขั้น ${loanTier(G)}/${LOAN_TIERS} · ดอก ${Math.round(loanRate(G)*100)}% ทุก 4 สัปดาห์</span><span class="loanpay">${pays.map(x=>`<button class="btn sm" data-act="repayloan" data-v="${x}" ${G.cash<x?"disabled":""}>คืน ${fmt(x)}</button>`).join("")}<button class="btn sm gold" data-act="repayloan" ${G.cash<G.loan?"disabled":""}>คืนทั้งหมด</button></span></div>`);}
+  if(loanOk(G))rows.push(`<div class="kv-row loanrow"><span>เงินใกล้หมด · ${G.loan>0?`กู้เพิ่มขั้นที่ ${loanTier(G)+1} ได้`:"มีเงินกู้ด่วนให้ยืม"} ${fmt(loanAmt(G))}</span><button class="btn sm red" data-act="loan">ดูเงินกู้</button></div>`);
+  if((G.cash<LOAN_LOW)&&sellList(G).length)rows.push(`<div class="kv-row loanrow"><span>ขายของในค่าย ได้เงินคืนครึ่งราคาทันที</span><button class="btn sm" data-act="sellopen">ขายของด่วน</button></div>`);
+  return rows.join("");}
+/* sellable: upgrades that only add training/recovery/season effects (rooms, class yard, ring, shrine, brand and shop stay — they hold people, stock or reputation) */
+const SELL_FAC=["gym","recovery","kitchen","hill","video","clinic","sauna","lights","van","purifier","aircon","floodwall","airgym"];
+function sellList(G){const L=[];if(!G||!G.fac)return L;
+  for(const k of SELL_FAC){const F=FACILITIES[k],lv=G.fac[k]||0;if(!F||!lv)continue;
+    const drop=campLevel({...G,fac:{...G.fac,[k]:lv-1}})<campLevel(G);
+    L.push({id:"f:"+k,name:F.name+(F.cost.length>1?` (ระดับ ${lv} → ${lv-1})`:""),v:Math.round(F.cost[lv-1]/2/100)*100,drop});}
+  const U=G.decorUnlocks||{};for(const sl in U)for(const key of U[sl]||[]){const D=CAMP_DECOR[sl]&&CAMP_DECOR[sl].items[key];if(D&&D.shop&&D.price>0)L.push({id:`d:${sl}:${key}`,name:D.name,v:Math.round(D.price/2/100)*100,drop:false});}
+  return L;}
+function sellDo(G,id){const it=sellList(G).find(x=>x.id===id);if(!it||it.drop)return 0;const p=id.split(":");
+  if(p[0]==="f"){G.fac[p[1]]--;}else{G.decorUnlocks[p[1]]=G.decorUnlocks[p[1]].filter(x=>x!==p[2]);if(G.decor&&G.decor[p[1]]===p[2])delete G.decor[p[1]];}
+  G.cash+=it.v;G.soldN=(G.soldN||0)+1;return it.v;}
+function sellHTML(){const L=sellList(G);
+  return `<h2>ขายของด่วน</h2><p class="lead">ได้เงินคืนครึ่งราคาทันที · ของที่ขายแล้วต้องซื้อใหม่ราคาเต็ม · เงินตอนนี้ <b class="${G.cash<0?"neg":""}">${fmt(G.cash)}</b></p>
+  ${L.length?`<ul class="mlist ewgo selll">${L.map(x=>`<li><span>${esc(x.name)}<small>${x.drop?"ขายแล้วระดับค่ายจะตก ขายไม่ได้":`+${fmt(x.v)}`}</small></span><button class="btn sm" data-act="sellask" data-v="${x.id}" ${x.drop?"disabled":""}>ขาย</button></li>`).join("")}</ul>`:`<p class="meta">ยังไม่มีของที่ขายได้</p>`}`;}
+Object.assign(ACT,{sellopen:()=>{UI.modal={type:"sell"};render();},
+  sellask:d=>{const it=sellList(G).find(x=>x.id===d.v);if(!it||it.drop)return;UI.modal={type:"confirm",title:`ขาย${it.name}?`,text:`ได้เงิน ${fmt(it.v)} ทันที ผลของมันจะหายไปด้วย`,ok:`ขาย +${fmt(it.v)}`,no:"ยกเลิก",noAct:"sellopen",yes:"sellok",id:it.id};render();},
+  sellok:()=>{const m=UI.modal;if(!m||m.yes!=="sellok")return;const v=sellDo(G,m.id);if(v){AU.sfx&&AU.sfx("coin");save();toast(`ขายแล้ว ได้เงิน ${fmt(v)}`);}UI.modal={type:"sell"};render();}});

@@ -4779,3 +4779,6 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 @keyframes bustpulse{50%{box-shadow:0 0 0 4px #ff5a6a66}}
 @media (prefers-reduced-motion:reduce){.bustbar.hot{animation:none}}
 .btn.danger{background:#b3263a;color:#fff}
+/* v1.91.495 tiered loan: partial repay buttons wrap under the label on phones */
+.loanrow{flex-wrap:wrap;gap:6px}.loanrow .loanpay{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;color:inherit}
+.selll small{display:block;color:var(--pos,#7fdc8a)}
