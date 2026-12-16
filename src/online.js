@@ -100,7 +100,7 @@ function lbHTML(){const D=UI.lbData,me=lbMeId(),meC=me?me.slice(0,8):null,L=D&&D
 /* v1.91.404 (Man: one online board with a tab for the story and a tab for Quick Mode; the scores are not mixed) */
 /* v1.91.413 (Man, 9 Dec 16:55): Quick Mode switched off for now — no title line, no Quick tab on the Hall of Fame. Set QUICK_ON=true to bring it back */
 const QUICK_ON=true; /* v1.91.416 (Man, 9 Dec 17:20): Quick Mode on again */
-function hofHTML(){const t=UI.hofQ&&QUICK_ON?"q":"s";if(!QUICK_ON)return `<div class="hofhd"><h3 class="hoft">🏆 หอเกียรติยศออนไลน์</h3></div>${lbHTML()}`;if(t==="q"&&typeof qlbHTML==="function"&&!UI.qlbData&&!UI.qlbBusy)qlbLoad();
+function hofHTML(){const t=UI.hofQ&&QUICK_ON?"q":"s";if(!QUICK_ON)return `<div class="hofhd"><h3 class="hoft">🏆 หอเกียรติยศออนไลน์</h3></div>${lbHTML()}`;if(t==="q"&&typeof qlbHTML==="function"&&!UI.qlbData&&!UI.qlbBusy&&!UI.qlbErr){qlbLoad();if(typeof qlbSend==="function"&&!UI.qlbSent){UI.qlbSent=1;qlbSend();}} /* v1.91.499: a failed load waits for "ลองอีกครั้ง" instead of retrying every render (it froze the page); opening the board also sends this device's best run */
   return `<div class="hofhd"><h3 class="hoft">🏆 หอเกียรติยศออนไลน์</h3><div class="hofsw" role="tablist" aria-label="โหมด"><button role="tab" data-act="hofq" data-v="0" aria-selected="${t==="s"}">เนื้อเรื่อง</button><button role="tab" data-act="hofq" data-v="1" aria-selected="${t==="q"}">Quick</button></div></div>${t==="q"&&typeof qlbHTML==="function"?qlbHTML():lbHTML()}`;}
 /* the title screen shows who has fought the most */
 function lbTitleHTML(){const L=UI.lbData&&UI.lbData.lb&&UI.lbData.lb.fights;if(!L||!L.length)return "";const r=L[0];
