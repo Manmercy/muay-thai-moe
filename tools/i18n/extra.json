@@ -42682,5 +42682,9 @@
  "หน้าสุดท้ายเขียนว่าอะไรคะ พี่ริน": "What does the last page say, Rin?",
  "สามครั้งพอดีค่ะ ใครแอบหลับตาคนแรก ฉันจำหน้าไว้แล้วนะคะ": "Exactly three times. Whoever shut their eyes first, I've got your face memorized.",
  "หนูก็ยืนขาเดียวอยู่นะ! เดี๋ยว ๆ โอ๊ะ!": "I'm standing on one leg too! Wait, wait, whoa!",
- "เดี๋ยวนะ เมื่อกี้ใครน่ะ": "Wait, who was that just now?"
+ "เดี๋ยวนะ เมื่อกี้ใครน่ะ": "Wait, who was that just now?",
+ "<button class=\"btn gold\" data-act=\"rewind\">ย้อนกลับ 4 สัปดาห์ ▸</button><p class=\"meta center\">ใช้ได้ครั้งเดียวต่อเซฟ · กลับไปตอนที่ค่ายยังไม่ล้ม แล้วลองแก้เกมใหม่</p>": "<button class=\"btn gold\" data-act=\"rewind\">Go back 4 weeks ▸</button><p class=\"meta center\">Once per save · back to before the camp went under, to try again</p>",
+ " แล้ว ใช้ได้ครั้งเดียวต่อเซฟ ระวังเงินในค่ายด้วยนะ": " — you can only do this once per save, so watch the camp's cash",
+ "ย้อนกลับไปปีที่ ": "Went back to year ",
+ "<div style=\"margin-top:14px;display:grid;justify-items:center;gap:6px\"><button class=\"btn gold\" data-act=\"rewind\">ย้อนกลับ 4 สัปดาห์ ▸</button><p class=\"meta center\">ใช้ได้ครั้งเดียวต่อเซฟ · กลับไปตอนที่ค่ายยังไม่ล้ม แล้วลองแก้เกมใหม่</p></div>": "<div style=\"margin-top:14px;display:grid;justify-items:center;gap:6px\"><button class=\"btn gold\" data-act=\"rewind\">Go back 4 weeks ▸</button><p class=\"meta center\">Once per save · back to before the camp went under, to try again</p></div>"
 }
