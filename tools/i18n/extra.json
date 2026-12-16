@@ -42708,5 +42708,13 @@
  "⚠️ สัปดาห์หน้าเงินจะติดลบ": "⚠️ Cash goes negative next week",
  " จาก 4": " of 4",
  "⚠️ ค่ายเสี่ยงปิด · เงินติดลบสัปดาห์ที่ ": "⚠️ Camp at risk · in the red, week ",
- "🚨 จบสัปดาห์นี้ ค่ายจะล้มละลาย!": "🚨 Ending this week will bankrupt the camp!"
+ "🚨 จบสัปดาห์นี้ ค่ายจะล้มละลาย!": "🚨 Ending this week will bankrupt the camp!",
+ "กู้เซฟช่อง ": "Restored save slot ",
+ "กู้ไม่สำเร็จ": "Couldn't restore",
+ ") กู้แล้วจะเล่นต่อจากตรงนั้น": ") You'll continue from there.",
+ "เซฟนี้ถูกเก็บไว้ตอนเกมอัปเดต (สัปดาห์ ": "This save was kept when the game updated (week ",
+ "กู้เซฟเก่าในช่องนี้?": "Restore the old save in this slot?",
+ "\">กู้เซฟเก่า</button>": "\">Restore old save</button>",
+ ") ให้กู้คืน": ") you can restore",
+ " · มีเซฟเก่าสัปดาห์ ": " · old save from week "
 }
