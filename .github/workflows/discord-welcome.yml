@@ -1,0 +1,42 @@
+name: Coach Daeng welcomes new kids
+# Man (16 Dec 2026): a picture + a welcome line for everyone who joins, pointing them to the vote.
+# A push that changes discord/welcome-run.txt runs the mode on its first line (peek / welcome).
+# The 10-minute schedule is added once the welcome post is approved.
+on:
+  push:
+    branches: [main]
+    paths: ['discord/welcome-run.txt']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'peek / welcome'
+        default: peek
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pick mode
+        id: m
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then echo "mode=$(head -n1 discord/welcome-run.txt | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+          else echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT; fi
+      - name: Run
+        env:
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+        run: node tools/discord-welcome.js ${{ steps.m.outputs.mode }}
+      - name: Save what the bot saw
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain -- discord/welcome-peek.json)" ]; then
+            git config user.name "Coach Daeng bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add -- discord/welcome-peek.json
+            git commit -m "Discord bot: welcome room look-around"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          fi
