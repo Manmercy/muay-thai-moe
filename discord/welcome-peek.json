@@ -1,0 +1,652 @@
+{
+ "at": "2026-12-16T12:12:33.355Z",
+ "guild": {
+  "name": "Muay Thai Moe"
+ },
+ "rooms": {
+  "ต้อนรับผู้จัดการใหม่": {
+   "name": "🥳-ต้อนรับผู้จัดการใหม่",
+   "id": "1571407905587208262",
+   "topic": "",
+   "msgs": [
+    {
+     "id": "1571482849830240267",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 0,
+     "at": "2026-11-15T11:11:48.139000+00:00",
+     "content": "💚",
+     "embeds": [],
+     "files": [],
+     "reactions": [
+      {
+       "emoji": "mtm_rin_chibi",
+       "id": "1570735213842137160",
+       "count": 1
+      }
+     ],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1571425845153632348",
+     "bot": true,
+     "mine": false,
+     "app": "Sapphire",
+     "type": 0,
+     "at": "2026-11-15T07:25:17.165000+00:00",
+     "content": "💖 เลือกทีมที่เชียร์กันค่ะ!\n\nกดอีโมจิใต้โพสต์นี้ หนึ่งทีม เพื่อรับยศของทีมที่ชอบได้เลย เปลี่ยนใจเมื่อไรก็กลับมาเลือกใหม่ได้นะคะ\n\n❤️ ทีมกะทิ\n💙 ทีมมะลิ\n💚 ทีมริน\n💜 ทีมพลอย\n💛 ทีมฟ้า\n🍗 ทีมไก่ชน — สายฮาก็มาทางนี้!\n\nเชียร์กันได้สุดเสียง แต่อย่าตีกันนอกเวทีนะคะ 🥊💕",
+     "embeds": [
+      {
+       "desc": "",
+       "img": true
+      }
+     ],
+     "files": [],
+     "reactions": [
+      {
+       "emoji": "❤️",
+       "id": null,
+       "count": 3
+      },
+      {
+       "emoji": "💙",
+       "id": null,
+       "count": 3
+      },
+      {
+       "emoji": "💚",
+       "id": null,
+       "count": 5
+      },
+      {
+       "emoji": "💛",
+       "id": null,
+       "count": 4
+      },
+      {
+       "emoji": "💜",
+       "id": null,
+       "count": 5
+      },
+      {
+       "emoji": "🐔",
+       "id": null,
+       "count": 2
+      }
+     ],
+     "poll": null,
+     "components": []
+    }
+   ]
+  },
+  "เด็กใหม่เข้าค่าย": {
+   "name": "🐣-เด็กใหม่เข้าค่าย",
+   "id": "1570703061133951079",
+   "topic": "",
+   "msgs": [
+    {
+     "id": "1582579785903771749",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-12-16T02:07:03.870000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1581261218252070933",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-12-12T10:47:32.844000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1579022715568783412",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-12-06T06:32:32.215000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1578094448569745539",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-12-03T17:03:56.116000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1576973442798850140",
+     "bot": true,
+     "mine": true,
+     "app": "ครูแดง",
+     "type": 7,
+     "at": "2026-11-30T14:49:27.513000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1575886677535363134",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-27T14:51:02.483000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1575722252366913567",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-27T03:57:40.468000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1573864304288207009",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-22T00:54:51.127000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1573755079092342949",
+     "bot": true,
+     "mine": false,
+     "app": "Lofi Radio",
+     "type": 7,
+     "at": "2026-11-21T17:40:49.811000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1573715750298984499",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 19,
+     "at": "2026-11-21T15:04:33.096000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1573330326032486402",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-20T13:33:00.790000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1573280180682752203",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-20T10:13:45.207000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1573247064568238115",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-20T08:02:09.710000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572984129870364794",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-19T14:37:21.193000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572674245660516420",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-18T18:05:59.040000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572661297256996875",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-18T17:14:31.900000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572623459543154841",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-18T14:44:10.686000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572563057987821659",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-18T10:44:09.833000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572541083420721214",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-18T09:16:50.688000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572478078884642938",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-18T05:06:29.236000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572462242618937479",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-18T04:03:33.576000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572273377983332395",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-17T15:33:04.738000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572174023654117427",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-17T08:58:16.820000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572130799212298271",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-17T06:06:31.310000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    },
+    {
+     "id": "1572116587111120928",
+     "bot": false,
+     "mine": false,
+     "app": null,
+     "type": 7,
+     "at": "2026-11-17T05:10:02.881000+00:00",
+     "content": "",
+     "embeds": [],
+     "files": [],
+     "reactions": [],
+     "poll": null,
+     "components": []
+    }
+   ]
+  }
+ },
+ "roles": [
+  {
+   "name": "@everyone",
+   "color": 0,
+   "id": "1570703060097835058",
+   "pos": 0,
+   "managed": false
+  },
+  {
+   "name": "ตำแหน่งใหม่",
+   "color": 0,
+   "id": "1570725895386431589",
+   "pos": 26,
+   "managed": false
+  },
+  {
+   "name": "Welcomer",
+   "color": 0,
+   "id": "1570729228813471765",
+   "pos": 25,
+   "managed": true
+  },
+  {
+   "name": "👑 เจ้าของค่าย (ผู้พัฒนา)",
+   "color": 15844367,
+   "id": "1570731657747505192",
+   "pos": 24,
+   "managed": false
+  },
+  {
+   "name": "🥋 ครูแดง (แอดมิน)",
+   "color": 3066993,
+   "id": "1570732132710752276",
+   "pos": 22,
+   "managed": false
+  },
+  {
+   "name": "🧹 ผู้ช่วยครู (ม็อด)",
+   "color": 15105570,
+   "id": "1570732214600081450",
+   "pos": 21,
+   "managed": false
+  },
+  {
+   "name": "🧹 ผู้ช่วยครู (ม็อด)",
+   "color": 3447003,
+   "id": "1570732346670456962",
+   "pos": 20,
+   "managed": false
+  },
+  {
+   "name": "👶 เด็กฝึกหัด (เพิ่งเข้ามา)",
+   "color": 5593524,
+   "id": "1570732416061022209",
+   "pos": 19,
+   "managed": false
+  },
+  {
+   "name": "🥊 นักมวยงานวัด",
+   "color": 7419530,
+   "id": "1570733366641168464",
+   "pos": 18,
+   "managed": false
+  },
+  {
+   "name": "🏟 เวทีตำบล",
+   "color": 16384000,
+   "id": "1570733524489736214",
+   "pos": 17,
+   "managed": false
+  },
+  {
+   "name": "🏆 เวทีอำเภอ",
+   "color": 6323595,
+   "id": "1570733628567322736",
+   "pos": 16,
+   "managed": false
+  },
+  {
+   "name": "🔥 แชมป์จังหวัด",
+   "color": 13107455,
+   "id": "1570734003567337502",
+   "pos": 15,
+   "managed": false
+  },
+  {
+   "name": "⭐ ตำนานศิริชัย",
+   "color": 8913151,
+   "id": "1570734140108701717",
+   "pos": 14,
+   "managed": false
+  },
+  {
+   "name": "❤️ ทีมกะทิ",
+   "color": 0,
+   "id": "1570734285848186880",
+   "pos": 13,
+   "managed": false
+  },
+  {
+   "name": "💙 ทีมมะลิ",
+   "color": 0,
+   "id": "1570734349161074738",
+   "pos": 12,
+   "managed": false
+  },
+  {
+   "name": "💚 ทีมริน",
+   "color": 0,
+   "id": "1570734424893427843",
+   "pos": 11,
+   "managed": false
+  },
+  {
+   "name": "💜 ทีมพลอย",
+   "color": 0,
+   "id": "1570734471487955004",
+   "pos": 9,
+   "managed": false
+  },
+  {
+   "name": "💛 ทีมฟ้า",
+   "color": 0,
+   "id": "1570734553021284423",
+   "pos": 10,
+   "managed": false
+  },
+  {
+   "name": "💰 ผู้อุปถัมภ์ค่าย",
+   "color": 0,
+   "id": "1570734738149482506",
+   "pos": 8,
+   "managed": false
+  },
+  {
+   "name": "🎨 ศิลปินค่าย",
+   "color": 0,
+   "id": "1570734828175884339",
+   "pos": 7,
+   "managed": false
+  },
+  {
+   "name": "📺 สตรีมเมอร์ค่าย",
+   "color": 0,
+   "id": "1570734904638185592",
+   "pos": 6,
+   "managed": false
+  },
+  {
+   "name": "🌶 สายเผ็ดระดับกะทิ",
+   "color": 0,
+   "id": "1570734953937899530",
+   "pos": 5,
+   "managed": false
+  },
+  {
+   "name": "🥗 ลูกค้าประจำป้าแต๋ว",
+   "color": 0,
+   "id": "1570735001073491978",
+   "pos": 4,
+   "managed": false
+  },
+  {
+   "name": "🪖 แก๊งหมวกกันน็อก",
+   "color": 0,
+   "id": "1570735068006060115",
+   "pos": 3,
+   "managed": false
+  },
+  {
+   "name": "🐓 ผู้รอดชีวิตจากไก่ชน",
+   "color": 0,
+   "id": "1570735109148254218",
+   "pos": 2,
+   "managed": false
+  },
+  {
+   "name": "Lofi Radio",
+   "color": 0,
+   "id": "1573755078647746710",
+   "pos": 1,
+   "managed": true
+  },
+  {
+   "name": "ครูแดง",
+   "color": 15158332,
+   "id": "1576973441645416481",
+   "pos": 23,
+   "managed": true
+  },
+  {
+   "name": "🎄 อวดค่ายคริสต์มาส",
+   "color": 13117500,
+   "id": "1578532792130601161",
+   "pos": 1,
+   "managed": false
+  }
+ ],
+ "features": [
+  "MEMBER_VERIFICATION_GATE_ENABLED",
+  "AUTO_MODERATION"
+ ],
+ "members": 56,
+ "systemChannel": "🐣-เด็กใหม่เข้าค่าย",
+ "onboarding": {
+  "enabled": false,
+  "mode": 0,
+  "prompts": [],
+  "defaults": 0
+ }
+}
