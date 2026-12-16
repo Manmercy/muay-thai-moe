@@ -4790,3 +4790,7 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .fight.incorner .fhead{top:env(safe-area-inset-top,0px)}
 .shell>.hud{top:0}
 .mgame{padding-top:max(10px,env(safe-area-inset-top,0px))!important;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))!important} /* v1.91.497: mini-games and the quiz show clear the notch too */
+/* v1.91.498 (player report 16 Dec, iPhone: "the bottom of the activities page is cut off and won't scroll; settings is missing the feedback and save rows") —
+   v1.91.497 capped every overlay>.modal height, but ordinary modals are drawn overflow:visible and grow while the overlay scrolls (line ~1388),
+   so the cap cut the frame short and pushed the rest outside it. Keep the cap only for the full-screen profile (.fpm), which scrolls inside itself. */
+.overlay>.modal:not(.fpm){max-height:none}
