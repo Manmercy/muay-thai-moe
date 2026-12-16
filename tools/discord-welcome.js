@@ -82,7 +82,11 @@ async function setup(){const g=await guild(),all=await api('GET','/guilds/'+g.id
   const m=await r.json();for(const [e] of TEAMS){await api('PUT','/channels/'+room.id+'/messages/'+m.id+'/reactions/'+encodeURIComponent(e)+'/@me');await sleep(350);}
   try{await api('PUT','/channels/'+room.id+'/pins/'+m.id);}catch(e){console.log('could not pin:',e.message);}
   fs.writeFileSync(VOTE_FILE,JSON.stringify({ch:room.id,msg:m.id,at:new Date().toISOString()},null,1)+'\n');console.log('vote posted + pinned');}
-async function sync(){const V=readJ(VOTE_FILE,null);if(!V||!V.msg){console.log('no vote yet');return;}
+async function findVote(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me'),room=findCh(all,VOTE_ROOM);if(!room)return null;
+  const pins=await api('GET','/channels/'+room.id+'/pins').catch(()=>[]),msgs=(pins||[]).concat(await api('GET','/channels/'+room.id+'/messages?limit=50'));
+  const m=msgs.find(x=>x.author&&x.author.id===me.id&&(x.content||'').includes('เชียร์ใครในค่าย'));if(!m)return null;
+  const V={ch:room.id,msg:m.id,at:m.timestamp};fs.writeFileSync(VOTE_FILE,JSON.stringify(V,null,1)+'\n');console.log('found the vote post again');return V;}
+async function sync(){const V=readJ(VOTE_FILE,null)||await findVote();if(!V||!V.msg){console.log('no vote yet');return;}
   const g=await guild(),me=await api('GET','/users/@me'),roles=await teamRoles(g,false),prev=readJ(STATE_FILE,{}),now={};let add=0,rm=0;
   for(const [e] of TEAMS){if(!roles[e])continue;let after='';
     for(;;){const L=await api('GET','/channels/'+V.ch+'/messages/'+V.msg+'/reactions/'+encodeURIComponent(e)+'?limit=100'+(after?'&after='+after:''));
