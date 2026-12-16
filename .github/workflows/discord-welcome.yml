@@ -1,15 +1,17 @@
 name: Coach Daeng welcomes new kids
 # Man (16 Dec 2026): a picture + a welcome line for everyone who joins, pointing them to the vote.
 # A push that changes discord/welcome-run.txt runs the mode on its first line (peek / welcome).
-# The 10-minute schedule is added once the welcome post is approved.
+# Man approved the post 16 Dec 20:01 → every 10 minutes (welcome looks back 3 h, so a late GitHub run still catches everyone).
 on:
   push:
     branches: [main]
     paths: ['discord/welcome-run.txt']
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'peek / welcome'
+        description: 'peek / welcome / dry / setup'
         default: peek
 permissions:
   contents: write
@@ -24,7 +26,8 @@ jobs:
       - name: Pick mode
         id: m
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then echo "mode=$(head -n1 discord/welcome-run.txt | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+          if [ "${{ github.event_name }}" = "schedule" ]; then echo "mode=welcome" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event_name }}" = "push" ]; then echo "mode=$(head -n1 discord/welcome-run.txt | cut -d' ' -f1)" >> $GITHUB_OUTPUT
           else echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT; fi
       - name: Run
         env:
@@ -33,10 +36,10 @@ jobs:
       - name: Save what the bot saw
         if: always()
         run: |
-          if [ -n "$(git status --porcelain -- discord/welcome-peek.json)" ]; then
+          if [ -n "$(git status --porcelain -- discord/welcome-peek.json discord/vote.json discord/vote-state.json)" ]; then
             git config user.name "Coach Daeng bot"
             git config user.email "actions@users.noreply.github.com"
-            git add -- discord/welcome-peek.json
-            git commit -m "Discord bot: welcome room look-around"
+            git add -- discord/welcome-peek.json discord/vote.json discord/vote-state.json
+            git commit -m "Discord bot: welcome room / team vote state"
             for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           fi

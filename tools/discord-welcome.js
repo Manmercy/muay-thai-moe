@@ -2,7 +2,8 @@
 /* v1.91.498 (Man, 16 Dec: "when a new kid joins the camp, a picture + a welcome message, and send them to vote for the one they like")
    Run by .github/workflows/discord-welcome.yml with the bot token in $DISCORD_COACH_APP.
    node tools/discord-welcome.js peek      look at the vote room + welcome room + roles → discord/welcome-peek.json (no people's names)
-   node tools/discord-welcome.js welcome   (not switched on yet) welcome everyone who joined recently and wasn't welcomed */
+   node tools/discord-welcome.js welcome   welcome everyone who joined recently and wasn't welcomed, then sync the team vote
+   node tools/discord-welcome.js setup     make the team roles + post the vote (once) */
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),API='https://discord.com/api/v10';
 const TOKEN=process.env.DISCORD_COACH_APP||process.env.DISCORD_BOT_TOKEN;
@@ -49,5 +50,49 @@ async function welcome(dry){const g=await guild(),all=await api('GET','/guilds/'
       if(r.status===429){const x=await r.json().catch(()=>({}));await sleep(((x.retry_after||1)*1000)+250);continue;}
       if(!r.ok)throw new Error('welcome post → '+r.status+' '+(await r.text()).slice(0,200));break;}
     console.log('welcomed one newcomer');await sleep(1200);}}
+/* Man (16 Dec 20:02): Sapphire was kicked, so Coach Daeng runs the team vote himself.
+   setup: makes the missing team roles (Baiyok, Pailin, rooster), posts the vote card in the vote room with one reaction per team,
+          and keeps its message id in discord/vote.json.
+   sync (every welcome run): a reaction gives that team's role; taking the reaction back takes the role off. Only roles the bot
+          saw a reaction for are ever taken off (discord/vote-state.json), so roles people got from the old Sapphire vote stay. */
+const TEAMS=[['❤️','ทีมกะทิ'],['💙','ทีมมะลิ'],['💚','ทีมริน'],['💜','ทีมพลอย'],['💛','ทีมฟ้า'],['🤍','ทีมใบหยก'],['🖤','ทีมไพลิน'],['🍗','ทีมไก่ชน']];
+const VOTE_FILE=path.join(ROOT,'discord','vote.json'),STATE_FILE=path.join(ROOT,'discord','vote-state.json');
+const VOTE_TEXT=`🥊 **เชียร์ใครในค่าย? เลือกทีมเลย!**
+กดอีโมจิใต้โพสต์นี้ ครูแดงจะแจกยศทีมให้ภายในไม่กี่นาที
+
+❤️ ทีมกะทิ　💙 ทีมมะลิ　💚 ทีมริน　💜 ทีมพลอย
+💛 ทีมฟ้า　🤍 ทีมใบหยก　🖤 ทีมไพลิน　🍗 ทีมไก่ชน (สายฮามาทางนี้!)
+
+เชียร์ได้หลายทีม อยากออกจากทีมไหนก็กดอีโมจินั้นออก ยศจะถูกถอดในรอบถัดไป
+เชียร์กันได้เต็มที่ แต่อย่าตีกันนอกเวทีนะ 🥊`;
+const readJ=(f,d)=>{try{return JSON.parse(fs.readFileSync(f,'utf8'));}catch(e){return d;}};
+async function teamRoles(g,make){let R=await api('GET','/guilds/'+g.id+'/roles');const out={};
+  const old=R.filter(r=>/ทีม(กะทิ|มะลิ|ริน|พลอย|ฟ้า)/.test(r.name)),like=old[0]||{},low=old.length?Math.min(...old.map(r=>r.position)):1;
+  for(const [e,t] of TEAMS){let r=R.find(x=>x.name.includes(t));
+    if(!r&&make){r=await api('POST','/guilds/'+g.id+'/roles',{name:e+' '+t,color:like.color||0,hoist:!!like.hoist,mentionable:!!like.mentionable,permissions:'0'});console.log('made role',t);
+      try{await api('PATCH','/guilds/'+g.id+'/roles',[{id:r.id,position:Math.max(1,low)}]);}catch(x){console.log('could not move',t,x.message);}}
+    if(r)out[e]=r.id;}
+  return out;}
+async function setup(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),room=findCh(all,VOTE_ROOM);if(!room)throw new Error('no vote room');
+  await teamRoles(g,true);const V=readJ(VOTE_FILE,null);
+  if(V&&V.msg){try{await api('GET','/channels/'+V.ch+'/messages/'+V.msg);console.log('vote already posted');return;}catch(e){console.log('old vote post gone, posting again');}}
+  const img=fs.readFileSync(path.join(ROOT,'discord','img','vote_card.jpg')),fd=new FormData();
+  fd.append('payload_json',JSON.stringify({content:VOTE_TEXT,allowed_mentions:{parse:[]},attachments:[{id:0,filename:'vote_card.jpg'}]}));fd.append('files[0]',new Blob([img],{type:'image/jpeg'}),'vote_card.jpg');
+  const r=await fetch(API+'/channels/'+room.id+'/messages',{method:'POST',headers:{Authorization:'Bot '+TOKEN},body:fd});if(!r.ok)throw new Error('vote post → '+r.status+' '+(await r.text()).slice(0,200));
+  const m=await r.json();for(const [e] of TEAMS){await api('PUT','/channels/'+room.id+'/messages/'+m.id+'/reactions/'+encodeURIComponent(e)+'/@me');await sleep(350);}
+  try{await api('PUT','/channels/'+room.id+'/pins/'+m.id);}catch(e){console.log('could not pin:',e.message);}
+  fs.writeFileSync(VOTE_FILE,JSON.stringify({ch:room.id,msg:m.id,at:new Date().toISOString()},null,1)+'\n');console.log('vote posted + pinned');}
+async function sync(){const V=readJ(VOTE_FILE,null);if(!V||!V.msg){console.log('no vote yet');return;}
+  const g=await guild(),me=await api('GET','/users/@me'),roles=await teamRoles(g,false),prev=readJ(STATE_FILE,{}),now={};let add=0,rm=0;
+  for(const [e] of TEAMS){if(!roles[e])continue;let after='';
+    for(;;){const L=await api('GET','/channels/'+V.ch+'/messages/'+V.msg+'/reactions/'+encodeURIComponent(e)+'?limit=100'+(after?'&after='+after:''));
+      for(const u of L){if(u.bot||u.id===me.id)continue;(now[u.id]=now[u.id]||[]).push(e);}
+      if(L.length<100)break;after=L[L.length-1].id;}}
+  for(const [uid,es] of Object.entries(now))for(const e of es)if(!(prev[uid]||[]).includes(e)){
+    try{await api('PUT','/guilds/'+g.id+'/members/'+uid+'/roles/'+roles[e]);add++;}catch(x){console.log('add failed:',x.message.slice(0,120));}await sleep(300);}
+  for(const [uid,es] of Object.entries(prev))for(const e of es)if(!(now[uid]||[]).includes(e)&&roles[e]){
+    try{await api('DELETE','/guilds/'+g.id+'/members/'+uid+'/roles/'+roles[e]);rm++;}catch(x){console.log('remove failed:',x.message.slice(0,120));}await sleep(300);}
+  if(JSON.stringify(prev)!==JSON.stringify(now))fs.writeFileSync(STATE_FILE,JSON.stringify(now)+'\n');
+  console.log('vote sync: +'+add+' roles, -'+rm+' roles, '+Object.keys(now).length+' voters');}
 const mode=process.argv[2]||'welcome';
-(async()=>{if(!TOKEN)throw new Error('no token');if(mode==='peek')return peek();if(mode==='welcome')return welcome(false);if(mode==='dry')return welcome(true);throw new Error('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
+(async()=>{if(!TOKEN)throw new Error('no token');if(mode==='peek')return peek();if(mode==='welcome')return welcome(false).then(sync);if(mode==='dry')return welcome(true);if(mode==='setup')return setup().then(sync);throw new Error('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
