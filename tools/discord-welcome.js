@@ -82,6 +82,22 @@ async function setup(){const g=await guild(),all=await api('GET','/guilds/'+g.id
   const m=await r.json();for(const [e] of TEAMS){await api('PUT','/channels/'+room.id+'/messages/'+m.id+'/reactions/'+encodeURIComponent(e)+'/@me');await sleep(350);}
   try{await api('PUT','/channels/'+room.id+'/pins/'+m.id);}catch(e){console.log('could not pin:',e.message);}
   fs.writeFileSync(VOTE_FILE,JSON.stringify({ch:room.id,msg:m.id,at:new Date().toISOString()},null,1)+'\n');console.log('vote posted + pinned');}
+/* Man (16 Dec 21:15): count the old Sapphire vote in the new one. import: note once who reacted what on the old post
+   (discord/vote-old.json); those votes count forever (the old post can be deleted), and the vote post shows a running score. */
+const OLD_FILE=path.join(ROOT,'discord','vote-old.json'),OLD_MAP={'❤️':'❤️','💙':'💙','💚':'💚','💜':'💜','💛':'💛','🍗':'🍗','🐔':'🍗','🐓':'🍗'};
+async function importOld(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),room=findCh(all,VOTE_ROOM);if(!room)throw new Error('no vote room');
+  const msgs=await api('GET','/channels/'+room.id+'/messages?limit=100'),old=msgs.find(m=>m.author&&m.author.bot&&/เลือกทีมที่เชียร์/.test(m.content||'')&&!(m.content||'').includes('ครูแดงจะแจก'));
+  if(!old)throw new Error('old vote post not found (deleted?)');const out={};
+  for(const r of old.reactions||[]){const e=OLD_MAP[r.emoji.name];if(!e)continue;const key=r.emoji.id?r.emoji.name+':'+r.emoji.id:r.emoji.name;let after='';
+    for(;;){const L=await api('GET','/channels/'+room.id+'/messages/'+old.id+'/reactions/'+encodeURIComponent(key)+'?limit=100'+(after?'&after='+after:''));
+      for(const u of L){if(u.bot)continue;(out[u.id]=out[u.id]||[]);if(!out[u.id].includes(e))out[u.id].push(e);}
+      if(L.length<100)break;after=L[L.length-1].id;}}
+  fs.writeFileSync(OLD_FILE,JSON.stringify(out)+'\n');
+  const n={};for(const es of Object.values(out))for(const e of es)n[e]=(n[e]||0)+1;console.log('old votes noted:',JSON.stringify(n),Object.keys(out).length,'people');}
+async function score(V,all){const n={};for(const es of Object.values(all))for(const e of es)n[e]=(n[e]||0)+1;
+  const line='📊 **คะแนนตอนนี้** (รวมโหวตรอบก่อน): '+TEAMS.map(([e,t])=>[e,t.replace('ทีม',''),n[e]||0]).sort((a,b)=>b[2]-a[2]).map(([e,t,c])=>`${e} ${t} ${c}`).join(' · ');
+  const text=VOTE_TEXT+'\n\n'+line,m=await api('GET','/channels/'+V.ch+'/messages/'+V.msg);
+  if(m.content!==text){await api('PATCH','/channels/'+V.ch+'/messages/'+V.msg,{content:text,allowed_mentions:{parse:[]}});console.log('score updated');}}
 async function findVote(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),me=await api('GET','/users/@me'),room=findCh(all,VOTE_ROOM);if(!room)return null;
   const pins=await api('GET','/channels/'+room.id+'/pins').catch(()=>[]),msgs=(pins||[]).concat(await api('GET','/channels/'+room.id+'/messages?limit=50'));
   const m=msgs.find(x=>x.author&&x.author.id===me.id&&(x.content||'').includes('เชียร์ใครในค่าย'));if(!m)return null;
@@ -92,11 +108,13 @@ async function sync(){const V=readJ(VOTE_FILE,null)||await findVote();if(!V||!V.
     for(;;){const L=await api('GET','/channels/'+V.ch+'/messages/'+V.msg+'/reactions/'+encodeURIComponent(e)+'?limit=100'+(after?'&after='+after:''));
       for(const u of L){if(u.bot||u.id===me.id)continue;(now[u.id]=now[u.id]||[]).push(e);}
       if(L.length<100)break;after=L[L.length-1].id;}}
-  for(const [uid,es] of Object.entries(now))for(const e of es)if(!(prev[uid]||[]).includes(e)){
+  const OLD=readJ(OLD_FILE,{});for(const [uid,es] of Object.entries(OLD))for(const e of es){now[uid]=now[uid]||[];if(!now[uid].includes(e))now[uid].push(e);}
+  for(const [uid,es] of Object.entries(now))for(const e of es)if(roles[e]&&!(prev[uid]||[]).includes(e)){
     try{await api('PUT','/guilds/'+g.id+'/members/'+uid+'/roles/'+roles[e]);add++;}catch(x){console.log('add failed:',x.message.slice(0,120));}await sleep(300);}
   for(const [uid,es] of Object.entries(prev))for(const e of es)if(!(now[uid]||[]).includes(e)&&roles[e]){
     try{await api('DELETE','/guilds/'+g.id+'/members/'+uid+'/roles/'+roles[e]);rm++;}catch(x){console.log('remove failed:',x.message.slice(0,120));}await sleep(300);}
   if(JSON.stringify(prev)!==JSON.stringify(now))fs.writeFileSync(STATE_FILE,JSON.stringify(now)+'\n');
-  console.log('vote sync: +'+add+' roles, -'+rm+' roles, '+Object.keys(now).length+' voters');}
+  console.log('vote sync: +'+add+' roles, -'+rm+' roles, '+Object.keys(now).length+' voters');
+  try{await score(V,now);}catch(x){console.log('score failed:',x.message.slice(0,160));}}
 const mode=process.argv[2]||'welcome';
-(async()=>{if(!TOKEN)throw new Error('no token');if(mode==='peek')return peek();if(mode==='welcome')return welcome(false).then(sync);if(mode==='dry')return welcome(true);if(mode==='setup')return setup().then(sync);throw new Error('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
+(async()=>{if(!TOKEN)throw new Error('no token');if(mode==='peek')return peek();if(mode==='welcome')return welcome(false).then(sync);if(mode==='dry')return welcome(true);if(mode==='setup')return setup().then(sync);if(mode==='import')return importOld().then(sync);throw new Error('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
