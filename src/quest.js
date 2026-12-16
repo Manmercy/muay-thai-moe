@@ -170,8 +170,8 @@ const STORY_MAIL=[
  {id:"ml_grandpa_fan",when:G=>G.rep>=20,from:"ลุงชาญ เพื่อนเก่าปู่ชัย",title:"ข่าวค่ายถึงหูลุงแล้ว",body:"ลุงอ่านข่าวในกลุ่มไลน์ผู้สูงอายุ ค่ายศิริชัยกลับมาแล้วจริง ๆ ปู่ชัยคงยิ้มอยู่ข้างบน ลุงไม่มีเงินช่วย แต่ส่งพระเครื่องมาให้องค์นึง เขาว่าดีทางแคล้วคลาด (ลุงไม่แน่ใจ)"}];
 // earned money — sponsors only write after real results
 const SPONSOR_MAIL=[
- {id:"sp_moo",when:G=>roster(G).some(f=>f.form&&f.form.slice(0,3).join("")==="WWW"),from:"ร้านหมูปิ้งป้าศรี",title:"ขอเป็นสปอนเซอร์เล็ก ๆ",body:"เห็นนักมวยค่ายชนะสามไฟต์ติด ป้าขอแปะป้ายร้านที่มุมเวทีค่ายได้ไหม ป้ามีให้เท่านี้นะ",amt:1500},
- {id:"sp_oil",when:G=>(G.cal||[]).filter(c=>c.res==="W").length>=8,from:"น้ำมันมวยตราช้างสามเศียร",title:"ข้อเสนอสปอนเซอร์",body:"ทางบริษัทขอสนับสนุนค่ายที่ชนะต่อเนื่อง แลกกับให้นักมวยทาน้ำมันมวยตราเราออกสื่อ (กลิ่นแรง ขออภัยล่วงหน้า)",amt:4000},
+ {id:"sp_moo",when:G=>roster(G).some(f=>f.form&&f.form.slice(0,3).join("")==="WWW"),from:"ร้านหมูปิ้งป้าศรี",title:"ป้าศรีฝากซองมาเชียร์",body:"เห็นนักมวยค่ายชนะสามไฟต์ติด ป้าดีใจจนหมูปิ้งไหม้ไปสองไม้ ซองนี้ไว้ซื้อน้ำให้เด็ก ๆ นะ ไม่ต้องคืน ไม่ต้องแปะป้ายอะไรทั้งนั้น",amt:1500},
+ {id:"sp_oil",when:G=>(G.cal||[]).filter(c=>c.res==="W").length>=8,from:"น้ำมันมวยตราช้างสามเศียร",title:"รางวัลค่ายชนะต่อเนื่อง",body:"ทางบริษัทมอบเงินรางวัลให้ค่ายที่ชนะครบแปดไฟต์ ครั้งเดียวจบ ไม่ผูกสัญญา (แนบน้ำมันมวยมาหนึ่งขวด กลิ่นแรง ขออภัยล่วงหน้า)",amt:4000},
  {id:"sp_pump",when:G=>G.week>=41&&[...((G.semis||{}).A||[]),...((G.semis||{}).B||[])].some(id=>G.F[id]&&G.F[id].camp==="player"),from:"ปั๊มน้ำมันหน้าอำเภอ",title:"ร่วมเชียร์ค่ายเข้ารองชิง",body:"ทางปั๊มขอสนับสนุนค่ายตัวแทนอำเภอ เติมน้ำมันครบ 500 รับน้ำดื่มฟรี (สำหรับลูกค้า) ส่วนค่ายรับเงินสนับสนุนตามนี้ครับ",amt:8000},
  {id:"sp_beatploy",when:G=>G.flags&&G.flags.beat_ploy>=1,from:"สมาคมแฟนมวยหญิง",title:"รางวัลล้มยักษ์",body:"ขอมอบเงินรางวัลให้ค่ายที่ล้มพลอยได้ เป็นครั้งแรกในรอบสองฤดูกาล กองเชียร์ลงขันกันมาค่ะ",amt:5000}];
 
@@ -235,18 +235,19 @@ function mailWeekly(G){G.mail=G.mail||[];if(typeof thiefMail==="function"){thief
   if(G.week>=10&&G.week<=48&&!rgTripSoon(G)&&gameWeek(G)>=(G.runDuelNextAbs||10+Math.floor(rng()*4))&&roster(G).length&&!(G.dare&&G.dare.done)&&!G.mail.some(m=>m.job==="run"&&!m.done&&!m.expired)){G.runDuelNextAbs=gameWeek(G)+7+Math.floor(rng()*4);
     const L=runDareLetter();addMail(G,{kind:"job",job:"run",exp:G.week+2,from:"เสือดำ ค่ายพยัคฆ์ทอง",title:L.t,body:L.b,final:L.final||0});}
   // First escaped-animal letters; later escapes use the same mailbox route.
-  if(!G.mailSeen.cow&&G.week>=9&&rng()<.6){G.mailSeen.cow=1;addMail(G,{kind:"quest",q:"cow",qk:"bull1",from:"ลุงเฉลิม ฟาร์มโคนม",title:"ช่วยด้วย! วัวหลุด!!",body:"แม่นมสดวัวที่ดุที่สุดในฟาร์มหลุดคอก มันดูมวยทางทีวีทุกคืนจนตั้งการ์ดเป็น! ตอนนี้ยืนขวางถนนหน้าตลาด ใครเข้าใกล้โดนถีบหมด ส่งนักมวยมาช่วยที ลุงให้ค่าเหนื่อยพร้อมนมสดอีกหนึ่งถัง",exp:G.week+2,pay:1500});}
-  if(!G.mailSeen.rooster&&G.week>=5&&rng()<.6){G.mailSeen.rooster=1;addMail(G,{kind:"quest",q:"rooster",qk:"rooster1",from:"เสี่ยต๋อง สนามไก่",title:"ไก่ผมหลุดเข้าค่ายคุณ",body:"ไก่แจ้หัวร้อนของผมบินข้ามรั้วไปจิกกระสอบทรายค่ายคุณตั้งแต่เช้า ใครเข้าใกล้มันตั้งท่ามวยใส่ ช่วยจับให้ทีครับ ผมให้ค่าจ้างและไข่ไก่สองแผง",exp:G.week+2,pay:1000});}
+  if(!G.mailSeen.cow&&gameWeek(G)>=(G.runawayAny||0)&&G.week>=9&&rng()<.6){G.mailSeen.cow=1;G.runawayAny=gameWeek(G)+4;G.runawayLast="cow";addMail(G,{kind:"quest",q:"cow",qk:"bull1",from:"ลุงเฉลิม ฟาร์มโคนม",title:"ช่วยด้วย! วัวหลุด!!",body:"แม่นมสดวัวที่ดุที่สุดในฟาร์มหลุดคอก มันดูมวยทางทีวีทุกคืนจนตั้งการ์ดเป็น! ตอนนี้ยืนขวางถนนหน้าตลาด ใครเข้าใกล้โดนถีบหมด ส่งนักมวยมาช่วยที ลุงให้ค่าเหนื่อยพร้อมนมสดอีกหนึ่งถัง",exp:G.week+2,pay:1500});}
+  if(!G.mailSeen.rooster&&gameWeek(G)>=(G.runawayAny||0)&&G.week>=5&&rng()<.6){G.mailSeen.rooster=1;G.runawayAny=gameWeek(G)+4;G.runawayLast="rooster";addMail(G,{kind:"quest",q:"rooster",qk:"rooster1",from:"เสี่ยต๋อง สนามไก่",title:"ไก่ผมหลุดเข้าค่ายคุณ",body:"ไก่แจ้หัวร้อนของผมบินข้ามรั้วไปจิกกระสอบทรายค่ายคุณตั้งแต่เช้า ใครเข้าใกล้มันตั้งท่ามวยใส่ ช่วยจับให้ทีครับ ผมให้ค่าจ้างและไข่ไก่สองแผง",exp:G.week+2,pay:1000});}
   G.runawayNext=G.runawayNext||{};
   if(G.runawayCadence!==3){for(const q of ["rooster","cow"])if(G.runawayNext[q]!=null){const last=G.mail.find(m=>m.q===q);G.runawayNext[q]=Math.min(G.runawayNext[q],last?.expAbs!=null?last.expAbs+1:gameWeek(G)+2);}G.runawayCadence=3;}
   for(const q of ["rooster","cow"])if(G.mailSeen[q]&&G.runawayNext[q]==null){const first=G.mail.find(m=>m.q===q&&!m.repeat);G.runawayNext[q]=first?.expAbs!=null?first.expAbs+1:gameWeek(G)+2;}
-  if(G.week>=5&&G.week<=48)for(const q of ["rooster","cow"]){
-    if(!G.mailSeen[q]||gameWeek(G)<G.runawayNext[q]||G.mail.some(m=>m.q===q&&!m.done&&!m.expired))continue;
+  /* v1.91.499 (Man, cognitive-load pass): rooster and cow share one queue — one escape about every 4 weeks, taking turns */
+  if(G.week>=5&&G.week<=48&&gameWeek(G)>=(G.runawayAny||0))for(const q of (G.runawayLast==="cow"?["rooster","cow"]:["cow","rooster"])){
+    if(!G.mailSeen[q]||gameWeek(G)<(G.runawayAny||0)||gameWeek(G)<G.runawayNext[q]||G.mail.some(m=>m.q===q&&!m.done&&!m.expired))continue;
     /* v1.91.271 (playtest): at most one escaped-animal letter a week, and none in a week that already brought three quest letters (belt weeks) — it simply comes next week */
     {const qw=G.mail.filter(m=>m.kind==="quest"&&m.wk===G.week&&(m.season||1)===(G.season||1));if(qw.length>=3||qw.some(m=>m.q==="rooster"||m.q==="cow"))continue;}
     const cow=q==="cow",year=G.season||1;
     const k=cow?(year>=4?"bull3":"bull2"):(year>=4?"rooster5":"rooster3");
-    G.runawayNext[q]=gameWeek(G)+3;
+    G.runawayNext[q]=gameWeek(G)+3;G.runawayAny=gameWeek(G)+4;G.runawayLast=q;
     addMail(G,{kind:"quest",q,qk:k,repeat:1,from:cow?"ลุงเฉลิม ฟาร์มโคนม":"เสี่ยต๋อง สนามไก่",title:cow?"วัวหลุดอีกแล้ว!":"ไก่หลุดอีกแล้ว!",body:cow?`ลุงปิดคอกแน่นแล้วแท้ ๆ แต่เจ้า${QK[k].name}ถีบประตูออกมาขวางทางตลาดอีกแล้ว ช่วยส่งนักมวยมาหยุดมันที`:`เจ้า${QK[k].name}หลุดจากสนามไก่มาจิกกระสอบทรายค่ายอีกแล้ว คราวนี้ตั้งการ์ดหลบคนจับเก่งขึ้น ช่วยทีครับ`,exp:G.week+2,pay:(cow?1500:1000)+Math.min(1000,(year-1)*200)});}
   // rivals we keep ignoring write in to taunt us
   /* v1.91.237 (Man): only someone we really keep turning down — five lapsed offers since we last took one, and never in a trip week */

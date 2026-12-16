@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.500";
+const VERSION="1.91.501";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -758,8 +758,8 @@ function homeWeekHTML(){const campOk=!!G.campUsed;const gt=homeGoalText();const 
   const main=m[1]||gt,wk=m[2]?+m[2]:0,left=wk?wk-G.week:0,sub=[m[3]||"",wk?(left>0?`${left} weeks`:"Decided this week!"):""].filter(Boolean).join(" · ");
   return `<section class="hweek slim"><button class="hgoal" data-act="goalrank"><span class="hg-ic" aria-hidden="true">🎯</span><span class="hg-t"><b>${main}</b>${sub?`<small>${sub}</small>`:""}</span><span class="chev">▸</span></button>
    <button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>Camp activity</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ Picked":"Pick ▸"}</b></button></section>`;}
-function homeLvHTML(lv){const t=facTotal(G),nxt=lv>=3?null:lv===1?5:13,prev=lv===1?0:lv===2?5:13;const pct=nxt?Math.round((t-prev)/(nxt-prev)*100):100;
-  return `<button class="hlv" data-act="camplv"><span class="hlv-t"><small>Camp level</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></span><span class="hlv-bar"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span><small class="hlv-n">${nxt?`Upgrade ${nxt-t} more to Lv.${lv+1}`:"Camp fully upgraded"} · ${students(G)}/${studentCap(G)}</small><span class="chev">▸</span></button>`;}
+function homeLvHTML(lv){const t=facTotal(G),nxt=lv>=CAMP_LV_MAX?null:CAMP_LV_STEPS[lv+1],prev=CAMP_LV_STEPS[lv];const repNeed=nxt&&campRepShort(lv+1);const pct=nxt?Math.round((t-prev)/(nxt-prev)*100):100;
+  return `<button class="hlv" data-act="camplv"><span class="hlv-t"><small>Camp level</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></span><span class="hlv-bar"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span><small class="hlv-n">${nxt?campNextText(lv):"Camp fully upgraded"} · ${students(G)}/${studentCap(G)}</small><span class="chev">▸</span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
 function fightTimelineHTML(){const W=[0,1,2,3,4,5].map(i=>G.week+i);const B=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.b]);const nx=W.find(w=>B.some(b=>b.week===w));
   return `<section class="px ftl" aria-label="Fight schedule, 6 weeks"><div class="ftl-h"><b>Fight schedule</b><span class="meta">next 6 weeks</span></div><div class="ftl-row">${W.map((w,i)=>{const bs=B.filter(b=>b.week===w);
@@ -1189,12 +1189,14 @@ function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">Likes</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">Dislikes</i>":"";
   return `<h2>Time with ${esc(f.name)}</h2><p class="meta">Choose where to go together</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>Visit her at the hospital</b><small>Still hurt for ${f.injury} more weeks · free</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 Unlocks at ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"Free"}</small></button>`;}).join("")}</div>`;}
 // v1.33: what each camp level brings, so upgrades feel like a goal
-function campLvHTML(){const lv=campLevel(G),t=facTotal(G),need=[0,0,5,13];
+function campLvHTML(){const lv=campLevel(G),t=facTotal(G),need=CAMP_LV_STEPS;
   const unlock=L=>[...Object.entries(FACILITIES).filter(([k,F])=>F.req&&F.req.lv===L).map(([k,F])=>F.name),...Object.entries(STAFF).filter(([k,S])=>S.req&&S.req.lv===L).map(([k,S])=>S.name)];
-  return `<h2>Camp level</h2><p class="meta">Any upgrade counts; reach the total and the camp levels up · Now ${t} upgrades</p><div class="clv">${[1,2,3].map(L=>{const u=unlock(L);return `<div class="clvrow px ${L===lv?"now":L<lv?"done":"lock"}" style="background-image:linear-gradient(90deg,rgba(20,16,32,.94),rgba(20,16,32,.55)),url(${ASSET}gym${L}.webp)">
-    <div class="clvh"><b>Lv.${L} ${CAMP_LV_NAME[L]}</b><span class="pill ${L<=lv?"green":""}">${L<lv?"Done":L===lv?"Now":`Needs ${need[L]} upgrades (${need[L]-t})`}</span></div>
-    <ul><li>Class fees ${L>1?`+${(L-1)*20}%`:"Normal"}</li><li>People wanting to join +${L*2}</li><li>Assistant coach slots: ${1+L}</li>${L>1?"<li>Gym gets a makeover</li>":""}${u.length?`<li class="goldt">Unlocks: ${u.join(", ")}</li>`:""}</ul></div>`;}).join("")}</div>
+  const Ls=Array.from({length:CAMP_LV_MAX},(_,i)=>i+1);
+  return `<h2>Camp level</h2><p class="meta">Any upgrade counts; reach the total and the camp levels up · Now ${t} upgrades</p><div class="clv">${Ls.map(L=>{const u=unlock(L),rq=CAMP_LV_REP[L],rs=campRepShort(L);return `<div class="clvrow px ${L===lv?"now":L<lv?"done":"lock"}" style="background-image:linear-gradient(90deg,rgba(20,16,32,.94),rgba(20,16,32,.55)),url(${ASSET}gym${L}.webp)">
+    <div class="clvh"><b>Lv.${L} ${CAMP_LV_NAME[L]}</b><span class="pill ${L<=lv?"green":""}">${L<lv?"Done":L===lv?"Now":t<need[L]?`Needs ${need[L]} upgrades (${need[L]-t})`:`Reputation +${rs}`}</span></div>
+    <ul><li>Class fees ${L>1?`+${Math.round((CAMP_LV_FEE[L]-1)*100)}%`:"Normal"}</li><li>People wanting to join +${L*2}</li><li>Assistant coach slots: ${CAMP_LV_STAFF[L]}</li>${L>1?"<li>Gym gets a makeover</li>":""}${CAMP_LV_UPKEEP[L]?`<li>Extra camp upkeep ${fmt(CAMP_LV_UPKEEP[L])}/week</li>`:""}${rq?`<li>Needs reputation ${rq} or more</li>`:""}${u.length?`<li class="goldt">Unlocks: ${u.join(", ")}</li>`:""}</ul></div>`;}).join("")}</div>
    <button class="btn primary" data-act="gofac">Go to camp upgrades</button>`;}
+const campRepShort=L=>Math.max(0,Math.ceil(CAMP_LV_REP[L]-Math.max(G.rep||0,G.repBest||0)));
 // v1.50: the camp's hall of fame — one row per finished year, plus belts held now
 // v1.82.4: trophy room — trophies, belts and certificates as pixel items on shelves; tap one for its story
 const TROPHY_PX={
@@ -1291,22 +1293,24 @@ const FAC_UI={gym:["💪","train",l=>`Training +${l*10}%`],recovery:["🌊","res
  van:["🚐","biz",l=>`Students wanting to join +${l*4}`],sauna:["🔥","rest",l=>`Fatigue recovery +${l*3} · morale +${l}/wk`],lights:["💡","train",l=>`All training +${l*6}%`],
  retreat:["🌙","train",null],airgym:["🛡","train",null],floodwall:["🌊","prot",null],purifier:["😷","prot",null],aircon:["💨","prot",null],hall:["🏆","home",null]};
 const FAC_GRP=[["train","Training"],["rest","Recovery"],["biz","Students & income"],["home","Housing & morale"],["prot","Seasonal protection"]];
+/* v1.91.497 (Man: "ไม่รกหน่อย"): one compact row per upgrade — icon · name + level · what the next level gives · price; the details and current effect fold under the name; finished upgrades shrink into one line per group */
 function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
-  const card=([k,F])=>{const l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k),U=FAC_UI[k]||["🏠","home",null],fx=U[2],cost=l<m?F.cost[l]:null;
-    const now=fx?(l?fx(l):"Not built yet"):(l?`Owned ${m>1?` level ${l}`:""}`:"Not built yet"),nx=l<m?(fx?fx(l+1):m>1?`Level ${l+1}`:"Build"):null;
-    return `<div class="fcard ${lk?"locked":""} ${l>=m?"max":""}"><div class="fc-top"><i class="fc-ic">${U[0]}</i><div class="fc-n"><b>${F.name}</b><span class="meta">${m>1?`${dots(l,m)} level ${l}/${m}`:l?"Built":"none yet"}</span></div></div>
-     <div class="fc-fx"><div><small>Now</small><span>${now}</span></div>${nx?`<div class="nx"><small>${l?`Upgrade to level ${l+1}`:"Once built"}</small><span>${nx}</span></div>`:""}</div>
-     <div class="fc-foot"><details><summary>Details</summary><p class="meta">${F.desc}${k==="dorm"?` · in use ${dormUsed(G)}/${dormRooms(G)} rooms ${l>=3&&!G.region?" · levels 4–5 open with the regional chapter":""}`:""}${k==="shop"?` · <button class="linkbtn" data-act="merchopen">📦 Stockroom</button>`:""}</p></details>
-     ${lk?`<span class="pill">🔒 ${lk}</span>`:cost!=null?`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`:"<span class=\"pill green\">Max</span>"}</div></div>`;};
-  const open=E.filter(([k])=>!facLocked(G,k)),lk=E.filter(([k])=>facLocked(G,k));
-  return `<section class="px card cpane on"><h3>Camp upgrades</h3>
-   ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g);return L.length?`<h4 class="fgrp">${n}</h4><div class="fcards">${L.map(card).join("")}</div>`:"";}).join("")}
-   ${lk.length?`<h4 class="fgrp">Unlocks next</h4><div class="fcards">${lk.slice(0,1).map(card).join("")}</div>`:""}</section>`;}
+  const row=([k,F])=>{const l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k),U=FAC_UI[k]||["🏠","home",null],fx=U[2],cost=l<m?F.cost[l]:null;
+    const now=l?(fx?fx(l):`Owned ${m>1?` level ${l}`:""}`):"",nx=fx?fx(l+1):m>1?`Level ${l+1}`:"Build";
+    const extra=k==="dorm"?` · in use ${dormUsed(G)}/${dormRooms(G)} rooms ${l>=3&&!G.region?" · levels 4–5 open with the regional chapter":""}`:"";
+    return `<div class="frow ${lk?"locked":""}"><i class="fr-ic">${U[0]}</i><div class="fr-main"><details><summary><b>${F.name}</b></summary><p class="meta">${now?`Now: ${now} · `:""}${F.desc}${extra}${k==="shop"?` · <button class="linkbtn" data-act="merchopen">📦 Stockroom</button>`:""}</p></details><span class="fr-nx">${m>1?`${dots(l,m)}`:""}<span>${l?"▲ ":"+ "}${nx}</span></span></div>
+     <div class="fr-act">${lk?`<span class="pill">🔒 ${lk}</span>`:`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>${fmt(cost)}</button>`}</div></div>`;};
+  const done=([k])=>(G.fac[k]||0)>=facMax(G,k),open=E.filter(([k])=>!facLocked(G,k)),lk=E.filter(([k])=>facLocked(G,k)&&!done([k]));
+  const lv=campLevel(G),t=facTotal(G),nxt=lv<CAMP_LV_MAX?CAMP_LV_STEPS[lv+1]:null;
+  return `<section class="px card cpane on fpage"><div class="fhead"><h3>Camp upgrades</h3><span class="meta">${nxt?`Upgraded ${t} levels · ${campNextText(lv)}`:`Upgraded ${t} steps · top camp level`}</span></div>
+   ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g),todo=L.filter(x=>!done(x)),fin=L.filter(done);
+     return L.length?`<h4 class="fgrp">${n}</h4>${todo.length?`<div class="frows">${todo.map(row).join("")}</div>`:""}${fin.length?`<p class="fdone">✓ Done: ${fin.map(([k,F])=>F.name).join(" · ")}</p>`:""}`:"";}).join("")}
+   ${lk.length?`<h4 class="fgrp">Unlocks next</h4><div class="frows">${lk.slice(0,1).map(row).join("")}</div>`:""}</section>`;}
 function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">Camp Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
-    <p class="meta">${lv<3?`Upgrade ${lv===1?5-facTotal(G):13-facTotal(G)} more upgrades to reach Lv.${lv+1} ▸`:"Max level for the demo"}</p></div></section>
+    <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"Highest level for now"}</p></div></section>
    ${campNavHTML(cs)}
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
@@ -1916,7 +1920,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="casual"&&typeof casualHTML==="function"){body=casualHTML();foot=false;}if(m.type==="qmentor"&&typeof qmentorHTML==="function"){body=qmentorHTML();foot=false;}if(m.type==="qhall"&&typeof qhallHTML==="function"){body=qhallHTML();foot=false;}if(m.type==="qcg"&&typeof qcgHTML==="function"){body=qcgHTML();foot=false;} /* v1.91.361 Quick Mode */
   if(m.type==="merchhelp")body=merchHelpHTML();
   if(m.type==="report")body=reportHTML();
-  if(m.type==="busthelp")body=bustHelpHTML();if(m.type==="sell")body=sellHTML();if(m.type==="bustwarn"){body=bustWarnHTML(m);foot=false;} /* v1.91.495 */
+  if(m.type==="busthelp")body=bustHelpHTML();if(m.type==="sell")body=sellHTML();if(m.type==="sponsor")body=spbHTML();if(m.type==="bustwarn"){body=bustWarnHTML(m);foot=false;} /* v1.91.495 */
   if(m.type==="xmaswalk")body=typeof xmasWalkHTML==="function"?xmasWalkHTML():"";
   if(m.type==="xmasgang")body=typeof xgangHTML==="function"?xgangHTML():"";
   if(m.type==="xmastum")body=typeof xtumHTML==="function"?xtumHTML():"";
@@ -1967,7 +1971,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="xhang"){body=xlHangHTML(m.id);}
   if(m.type==="dm"){foot=false;body=dmBracketHTML();}
   if(m.type==="dmpick"){foot=false;body=dmPickHTML();}
-  if(m.type==="camplv"){foot=false;body=campLvHTML();}
+  if(m.type==="camplv"){foot=false;body=typeof campPathHTML==="function"?campPathHTML():campLvHTML();}
   if(m.type==="tlmonth"){foot=true;body=tlMonthBody(m);}
   if(m.type==="loan"){foot=false;body=loanModalHTML();} /* v1.91.495: tiered loan, see vault.js */
   if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}

@@ -431,6 +431,21 @@ const EVENTS=[
   {n:"kati",f:"happy",l:"casual",t:G=>`${CALL(G,"kati")}, I counted! Just ${5-facTotal(G)} more upgrades and our camp becomes a 'Camp on the mend'!`},
   {n:"coach",t:"Once we level up, class fees go up twenty percent, more people want to join, and we can hire one more assistant coach. The gym will look better too"},
   {n:"kati",f:"happy",l:"casual",t:"And I'll get to train in a room where the roof doesn't leak!"}]},
+ {id:"up_lv4",look:"casual",when:G=>campLevel(G)>=4,bg:"gym",steps:[ /* v1.91.497 (Man): camp Lv.4 */
+  {n:"nar",t:"A carpenter nails a carved wooden sign over the training-hall door. The belt case is polished to a shine, and a new Thai flag flutters under the high roof."},
+  {n:"coach",t:G=>`${ME(G)} The camp is now a Full-Service Camp. Fees go up again, more people want to train here, and you can hire five assistant coaches.`},
+  {n:"coach",t:"But upkeep goes up with it. A big camp eats more money than a small one, so keep an eye on the Finances page."},
+  {n:"coach",t:"One more thing. The big sponsors have started calling. One per season. Pick yours on the Finances page."},
+  {n:"kati",f:"happy",l:"casual",t:"Kru Daeng, can I put my first pair of gloves in the display case?"},
+  {n:"coach",t:"Put them right next to the belts. Things like that are worth more than any belt."}]},
+ {id:"up_lv5",look:"casual",when:G=>campLevel(G)>=5,bg:"gym",steps:[ /* v1.91.497 (Man): camp Lv.5 — Kru Daeng's scene */
+  {n:"nar",t:"That evening a new spotlight shines down on the middle of the ring while the sunset pours through the big windows. Kru Daeng stands by the ropes with his arms folded, longer than usual."},
+  {n:"coach",t:"…I've spent most of my life in this camp. Never seen the training hall look this good."},
+  {n:"coach",t:G=>`When ${ME(G)} came back, the roof leaked in three places and the account couldn't cover the power bill. I thought we'd have to close the camp.`},
+  {choice:[{t:"The camp made it this far because you were always here, Kru Daeng.",then:[{n:"coach",t:"Don't go making an old man sentimental at sunset."},{n:"nar",t:"Kru Daeng turns away to wipe a ring rope that doesn't have a speck of dust on it."}]},
+   {t:"This is only the beginning.",then:[{n:"coach",t:"You sound just like Grandpa Chai. …Good. I like it."}]}]},
+  {n:"coach",t:"From now on we're the Sirichai Legend Camp. Anyone passing by will turn their head. Fees go up again, people will flock in and you can hire six assistant coaches, but upkeep is at its highest too."},
+  {n:"coach",t:"Go tell the kids. Rice soup's on me tonight."}]},
  {id:"coach_money",look:"casual",when:G=>G.week>=6&&G.cash<15000&&weeklyNet(G)<0,bg:"camp",steps:[
   {n:"nar",t:"That night Coach Daeng sets Grandpa Chai's old ledger on the table, the page full of red numbers"},
   {n:"coach",t:G=>`${ME(G)}, listen to me. More money goes out than comes in every week. Leave it a few more weeks and the camp won't make it`},
