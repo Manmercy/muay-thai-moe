@@ -42758,5 +42758,14 @@
  "พวกหมวกกันน็อกมาท้าที่ตลาดบ่อยมาก": "The helmet gang will be at the market all the time",
  "<li><span>ขายของในค่าย ได้เงินคืนครึ่งราคาทันที</span><button class=\"btn sm\" data-act=\"sellopen\">ขายของด่วน ▸</button></li>": "<li><span>Sell camp items for half price, right away</span><button class=\"btn sm\" data-act=\"sellopen\">Emergency sale ▸</button></li>",
  " (มีดอกเบี้ย)</span><button class=\"btn sm\" data-act=\"loan\">กู้เงิน ▸</button></li>": " (with interest)</span><button class=\"btn sm\" data-act=\"loan\">Borrow ▸</button></li>",
- "<li><span>กู้เงินด่วน ": "<li><span>Quick loan "
+ "<li><span>กู้เงินด่วน ": "<li><span>Quick loan ",
+ "ใครยังเห็นขอบบนโดนบังอยู่ ลองปิดเกมแล้วเปิดใหม่หนึ่งครั้งนะคะ": "If the top edge still looks covered, close the game and open it again once.",
+ "เจออะไรแปลก ๆ หรืออยากได้อะไร ส่งความเห็นได้ที่หน้าตั้งค่า รินอ่านทุกข้อความค่ะ": "Found something odd or want something new? Send feedback from Settings. Rin reads every message.",
+ "บอกรินต่อได้เลย": "Keep telling Rin",
+ "ทุกข้อได้เวลาเพิ่ม 10 วินาที และนาฬิกาเริ่มเดินหลังคำถามขึ้นแล้วครู่หนึ่ง": "Every question gets 10 more seconds, and the clock starts a moment after the question appears.",
+ "แข่งตอบคำถามมีเวลาคิดมากขึ้น": "More thinking time in the quiz show",
+ "ขอบบนไม่โดนบังแล้ว แถบด้านบน ปุ่มปิดหน้าต่าง หน้าไฟต์ และหน้าอันดับ กดได้ครบ · มินิเกมกับแข่งตอบคำถามก็หลบขอบจอให้แล้ว": "The top edge isn't covered any more: the top bar, close buttons, the fights page and rankings all respond · mini-games and the quiz show keep clear of the notch too",
+ "iPhone ที่เพิ่มเกมไว้หน้าจอ": "iPhone home-screen app",
+ "ขอบคุณทุกความเห็นที่ส่งมาจากในเกมนะคะ รอบนี้รินแก้ให้ตามที่บอกมาค่ะ": "Thank you for every note sent from the game. This round fixes what you told Rin.",
+ "แก้ตามเสียงผู้จัดการ": "Fixed, as the managers asked"
 }

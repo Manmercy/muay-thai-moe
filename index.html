@@ -4788,6 +4788,14 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 /* v1.91.495 tiered loan: partial repay buttons wrap under the label on phones */
 .loanrow{flex-wrap:wrap;gap:6px}.loanrow .loanpay{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;color:inherit}
 .selll small{display:block;color:var(--pos,#7fdc8a)}
+/* v1.91.497 (player feedback 15 Dec, iPhone home-screen app: "the top of the screen is eaten, can't tap; the fight and ranking pages too") —
+   in the shell layout the HUD is position:relative, so it sat under the status bar; pad the whole shell and every overlay by the notch instead */
+.shell{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.overlay{padding-top:max(12px,env(safe-area-inset-top,0px))!important;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))!important}
+.overlay>.modal{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.fight.incorner .fhead{top:env(safe-area-inset-top,0px)}
+.shell>.hud{top:0}
+.mgame{padding-top:max(10px,env(safe-area-inset-top,0px))!important;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))!important} /* v1.91.497: mini-games and the quiz show clear the notch too */
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -14183,7 +14191,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.496";
+const VERSION="1.91.497";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -16063,7 +16071,13 @@ const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2026-12-15T19:30",img
  ["🏃","กีฬาสีเล่นง่ายขึ้น","วิ่งไม่ต้องกดรัวจนนิ้วล้า ค่าพลังนักมวยมีผลกับผลแข่งจริง · ชักเย่อเหลือปุ่มเดียว มีวิธีเล่นก่อนเริ่ม"],
  ["🏠","หน้าตาใหม่หลายจุด","หน้าหลักเหลือการ์ด \"สัปดาห์นี้\" ใบเดียว · หน้าไฟต์มีตารางทั้งปีของทุกคน · เมนูค่ายแบ่ง 4 กลุ่ม · ปัดซ้ายขวาเปลี่ยนแท็บบนมือถือ · ไอคอนเป็นพิกเซลทั้งเกม · บทนำสั้นลง · ทำกิจกรรมฟรีได้แม้เงินติดลบ"]],
  foot:"ฉากจบคริสต์มาสเปิดวันที่ 16 ธ.ค. นะคะ ใครหลอดยังไม่เต็มรีบเติมก่อน 4 ม.ค. ค่ะ · ส่วนใครเลือกเป็นเพื่อนกับรินแทน… รินก็ดีใจนะคะ"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.497 (Man, 16 Dec): small fix popup from in-game feedback — iPhone home-screen notch, quiz-show timer */
+const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2.9.1.jpg",title:"แก้ตามเสียงผู้จัดการ",lead:"ขอบคุณทุกความเห็นที่ส่งมาจากในเกมนะคะ รอบนี้รินแก้ให้ตามที่บอกมาค่ะ",items:[
+ ["📱","iPhone ที่เพิ่มเกมไว้หน้าจอ","ขอบบนไม่โดนบังแล้ว แถบด้านบน ปุ่มปิดหน้าต่าง หน้าไฟต์ และหน้าอันดับ กดได้ครบ · มินิเกมกับแข่งตอบคำถามก็หลบขอบจอให้แล้ว"],
+ ["⏱️","แข่งตอบคำถามมีเวลาคิดมากขึ้น","ทุกข้อได้เวลาเพิ่ม 10 วินาที และนาฬิกาเริ่มเดินหลังคำถามขึ้นแล้วครู่หนึ่ง"],
+ ["💬","บอกรินต่อได้เลย","เจออะไรแปลก ๆ หรืออยากได้อะไร ส่งความเห็นได้ที่หน้าตั้งค่า รินอ่านทุกข้อความค่ะ"]],
+ foot:"ใครยังเห็นขอบบนโดนบังอยู่ ลองปิดเกมแล้วเปิดใหม่หนึ่งครั้งนะคะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
@@ -21887,7 +21901,7 @@ function ybgRun(next){const ids=ybgFoes(G),R={i:0,hp:100,sta:100,res:[]};const y
 // Everything the show needs to resume lives on the mail itself (m.k, m.bank, m.cq, m.ord, m.used…), so a reload never loses a show.
 const QS_LAD=[500,1000,2000,3000,5000,7000,9000,12000,15000,20000,25000,30000,35000,40000,50000,55000,60000,70000,80000,100000];
 const QS_SAFE=[4,9,14];
-const QS_TIME=[25,30,35,40];
+const QS_TIME=[35,40,45,50]; /* v1.91.497 (player feedback 12 Dec: "the timer runs out too fast") — +10 s on every tier, and the clock starts 1.5 s after the question appears */
 const QS_ABC=["ก","ข","ค","ง"];
 const QS_HOST="ป๋าเปี๊ยก";
 // [question, [4 answers], right index, fact shown after the answer]
@@ -22119,7 +22133,7 @@ const QS={st:null,tm:null,
   q(){const m=this.m();if(!m||!m.cq)return null;const [t,i]=m.cq.split(".").map(Number);const Q=QS_Q[t]&&QS_Q[t][i];return Q?{q:Q[0],o:Q[1],a:Q[2],x:Q[3]||"",t}:null;},
   draw1(){const m=this.m(),t=qsTier(m.k),S=qsState(G),key="t"+t;S.seen[key]=S.seen[key]||[];let pool=QS_Q[t].map((_,i)=>i).filter(i=>!S.seen[key].includes(i));if(!pool.length){S.seen[key]=[];pool=QS_Q[t].map((_,i)=>i);}
     const i=this.pick(pool);S.seen[key].push(i);m.cq=t+"."+i;m.ord=this.shuf([0,1,2,3]);m.cut=null;m.aud=null;m.hint=null;save();},
-  next(){const m=this.m();this.draw1();this.st.phase="q";this.st.host="smile";this.st.me="normal";this.st.react="";this.st.say=this.fill(m.k===19?QSL.last:m.k===15?QSL.legend:this.line(QSL.ask[qsTier(m.k)]));this.st.left=QS_TIME[qsTier(m.k)]*1000;this.st.hurried=false;this.st.lastSec=null;this.draw();this.startTimer();},
+  next(){const m=this.m();this.draw1();this.st.phase="q";this.st.host="smile";this.st.me="normal";this.st.react="";this.st.say=this.fill(m.k===19?QSL.last:m.k===15?QSL.legend:this.line(QSL.ask[qsTier(m.k)]));this.st.left=QS_TIME[qsTier(m.k)]*1000;this.st.hurried=false;this.st.lastSec=null;this.draw();clearTimeout(this.gr);const k0=m.k,go=()=>{if(!this.st||this.st.phase!=="q"||!this.m()||this.m().k!==k0||this.st.end!=null||this.tm)return;if(document.body.classList.contains("qs-cutting")){this.gr=setTimeout(go,400);return;}this.startTimer();};this.gr=setTimeout(go,1500);},
   arm(ms=650){this.armAt=performance.now()+ms;},
   startTimer(){this.stopTimer();this.st.end=performance.now()+this.st.left;this.tm=setInterval(()=>this.tick(),200);},
   stopTimer(){if(this.tm){clearInterval(this.tm);this.tm=null;}if(this.st&&this.st.end!=null){this.st.left=Math.max(0,this.st.end-performance.now());this.st.end=null;}},
@@ -22129,7 +22143,7 @@ const QS={st:null,tm:null,
     if(left<=0){this.stopTimer();this.reveal(-1);}},
   act(a,v){const S=this.st,m=this.m();if(!S||!m)return;if(a!=="aud")S.heck=null;
     if(a==="introNext"){S.step++;if(S.step<S.intro.length){S.say=this.fill(S.intro[S.step]);S.host=S.step===S.intro.length-1?"correct":"smile";this.draw();}else this.next();return;}
-    if(a==="ans"&&S.phase==="q"){const d=+v;if(m.cut&&m.cut.includes(d))return;S.ansLeft=S.end-performance.now();this.stopTimer();S.phase="lock";S.sel=d;S.host="suspense";S.me="serious";S.say=this.fill(this.line(QSL.lock,QSL.lockShort),{c:QS_ABC[d]});this.draw();try{AU.sfx("choose");}catch(e){}setTimeout(()=>{if(this.st===S)this.reveal(d);},1900);return;}
+    if(a==="ans"&&S.phase==="q"){const d=+v;if(m.cut&&m.cut.includes(d))return;S.ansLeft=S.end!=null?S.end-performance.now():S.left;this.stopTimer();S.phase="lock";S.sel=d;S.host="suspense";S.me="serious";S.say=this.fill(this.line(QSL.lock,QSL.lockShort),{c:QS_ABC[d]});this.draw();try{AU.sfx("choose");}catch(e){}setTimeout(()=>{if(this.st===S)this.reveal(d);},1900);return;}
     if(a==="cut"&&S.phase==="q"&&!m.used.c){m.used.c=1;const Q=this.q(),ri=m.ord.indexOf(Q.a),wr=[0,1,2,3].filter(i=>i!==ri);m.cut=this.shuf(wr).slice(0,2);if(m.aud)m.aud=this.audience();S.host="excited";S.say=QSL.cut;save();this.draw();try{AU.sfx("pop");}catch(e){}return;}
     if(a==="aud"&&S.phase==="q"&&!m.used.a){m.used.a=1;m.aud=this.audience();S.host="excited";const top=m.aud.indexOf(Math.max(...m.aud));S.heck=this.fill(this.line(QSL.heck),{x:QS_ABC[Math.random()<.6?top:this.pick([0,1,2,3].filter(i=>!(m.cut||[]).includes(i)))]});S.say=QSL.aud;save();this.draw();try{AU.sfx("pop");}catch(e){}return;}
     if(a==="phone"&&S.phase==="q"&&!m.used.p){this.stopTimer();S.phase="phone";S.host="smile";S.say=this.fill(QSL.phone);this.draw();return;}
@@ -28593,7 +28607,7 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="5f42a6b3d3";
+var B="7e5a99f6bd";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en")L="th";

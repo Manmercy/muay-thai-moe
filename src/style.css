@@ -4782,3 +4782,11 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 /* v1.91.495 tiered loan: partial repay buttons wrap under the label on phones */
 .loanrow{flex-wrap:wrap;gap:6px}.loanrow .loanpay{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;color:inherit}
 .selll small{display:block;color:var(--pos,#7fdc8a)}
+/* v1.91.497 (player feedback 15 Dec, iPhone home-screen app: "the top of the screen is eaten, can't tap; the fight and ranking pages too") —
+   in the shell layout the HUD is position:relative, so it sat under the status bar; pad the whole shell and every overlay by the notch instead */
+.shell{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.overlay{padding-top:max(12px,env(safe-area-inset-top,0px))!important;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))!important}
+.overlay>.modal{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.fight.incorner .fhead{top:env(safe-area-inset-top,0px)}
+.shell>.hud{top:0}
+.mgame{padding-top:max(10px,env(safe-area-inset-top,0px))!important;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))!important} /* v1.91.497: mini-games and the quiz show clear the notch too */

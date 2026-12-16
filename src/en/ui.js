@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.495";
+const VERSION="1.91.497";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1879,7 +1879,13 @@ const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2026-12-15T19:30",img
  ["🏃","Sports day is easier","No more tapping till your fingers ache in the races, and your boxers stats really decide them · Tug of war is now one button, with a how-to before it starts"],
  ["🏠","A fresh look in many places","Home keeps just one \"This week\" card · The fights page shows the whole year for everyone · The camp menu is split into 4 groups · Swipe left and right to change tabs on phones · Pixel icons across the whole game · Shorter prologue · Free activities work even when cash is in the red"]],
  foot:"The Christmas finale opens on 16 Dec! If your bar isn't full yet, fill it before 4 Jan · And if you chose to be Rin's friend instead… Rin is happy too"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.497 (Man, 16 Dec): small fix popup from in-game feedback — iPhone home-screen notch, quiz-show timer */
+const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2.9.1.jpg",title:"Fixed, as the managers asked",lead:"Thank you for every note sent from the game. This round fixes what you told Rin.",items:[
+ ["📱","iPhone home-screen app","The top edge isn't covered any more: the top bar, close buttons, the fights page and rankings all respond · mini-games and the quiz show keep clear of the notch too"],
+ ["⏱️","More thinking time in the quiz show","Every question gets 10 more seconds, and the clock starts a moment after the question appears."],
+ ["💬","Keep telling Rin","Found something odd or want something new? Send feedback from Settings. Rin reads every message."]],
+ foot:"If the top edge still looks covered, close the game and open it again once."};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>

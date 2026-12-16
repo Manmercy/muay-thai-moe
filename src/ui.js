@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.496";
+const VERSION="1.91.497";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1879,7 +1879,13 @@ const PATCH_V29={id:"2.9",ver:"Muay Thai Moe v2.9",postAt:"2026-12-15T19:30",img
  ["🏃","กีฬาสีเล่นง่ายขึ้น","วิ่งไม่ต้องกดรัวจนนิ้วล้า ค่าพลังนักมวยมีผลกับผลแข่งจริง · ชักเย่อเหลือปุ่มเดียว มีวิธีเล่นก่อนเริ่ม"],
  ["🏠","หน้าตาใหม่หลายจุด","หน้าหลักเหลือการ์ด \"สัปดาห์นี้\" ใบเดียว · หน้าไฟต์มีตารางทั้งปีของทุกคน · เมนูค่ายแบ่ง 4 กลุ่ม · ปัดซ้ายขวาเปลี่ยนแท็บบนมือถือ · ไอคอนเป็นพิกเซลทั้งเกม · บทนำสั้นลง · ทำกิจกรรมฟรีได้แม้เงินติดลบ"]],
  foot:"ฉากจบคริสต์มาสเปิดวันที่ 16 ธ.ค. นะคะ ใครหลอดยังไม่เต็มรีบเติมก่อน 4 ม.ค. ค่ะ · ส่วนใครเลือกเป็นเพื่อนกับรินแทน… รินก็ดีใจนะคะ"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29],PATCH=PATCHES[PATCHES.length-1];
+/* v1.91.497 (Man, 16 Dec): small fix popup from in-game feedback — iPhone home-screen notch, quiz-show timer */
+const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2.9.1.jpg",title:"แก้ตามเสียงผู้จัดการ",lead:"ขอบคุณทุกความเห็นที่ส่งมาจากในเกมนะคะ รอบนี้รินแก้ให้ตามที่บอกมาค่ะ",items:[
+ ["📱","iPhone ที่เพิ่มเกมไว้หน้าจอ","ขอบบนไม่โดนบังแล้ว แถบด้านบน ปุ่มปิดหน้าต่าง หน้าไฟต์ และหน้าอันดับ กดได้ครบ · มินิเกมกับแข่งตอบคำถามก็หลบขอบจอให้แล้ว"],
+ ["⏱️","แข่งตอบคำถามมีเวลาคิดมากขึ้น","ทุกข้อได้เวลาเพิ่ม 10 วินาที และนาฬิกาเริ่มเดินหลังคำถามขึ้นแล้วครู่หนึ่ง"],
+ ["💬","บอกรินต่อได้เลย","เจออะไรแปลก ๆ หรืออยากได้อะไร ส่งความเห็นได้ที่หน้าตั้งค่า รินอ่านทุกข้อความค่ะ"]],
+ foot:"ใครยังเห็นขอบบนโดนบังอยู่ ลองปิดเกมแล้วเปิดใหม่หนึ่งครั้งนะคะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
