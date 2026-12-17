@@ -124,6 +124,8 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapFn("xgFinish",{after:(r,pre,a)=>{const R=a[1]||{},T=typeof xgTier==="function"?xgTier(R.score||0,R.boss):null;
     track("xmas_gang_result",{camp:xCamp(),score:R.score||0,boss_down:!!R.boss,medal:T?T[0]:null,fights_won:(R.log||[]).filter(x=>x&&x.res==="W").length,fights:(R.log||[]).length});}});
   /* v1.91.490 (Man: "track how many played the Christmas finale and how many got the outfits") — fun_new = this run gave the comedy outfits; outfits = how many of the 7 she now has */
+  /* v1.91.502: who joins the Christmas event, and how — Kru Nuch's in-game letter or a Discord code */
+  wrapFn("xmasRedeem",{before:()=>!!xL(),after:(r,pre)=>{try{if(!pre&&xL())track("xmas_join",{src:window.__xsrc||"code",season:G?G.season||1:null,week:G?G.week:null});}catch(e){}window.__xsrc=null;}});
   wrapFn("xmasFinaleGo",{before:()=>{const L=xL();return [!!(L&&L.fin),!!(L&&L.fun)];},after:(r,pre)=>{const L=xL(),seen=pre&&pre[0],fun0=pre&&pre[1];let n=null;try{n=typeof XFUN_IDS!=="undefined"&&G?XFUN_IDS.filter(id=>xfunOk(G,id)).length:null;}catch(e){}
     track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null,fun_new:!!(L&&L.fun)&&!fun0,has_fun:!!(L&&L.fun),outfits:n});}});
   wrapFn("xfunLetterHTML",{after:()=>{const L=xL();if(!G||!G.flags||G.flags.xfunLetterT)return;G.flags.xfunLetterT=1;track("xmas_fun_letter",{full:!!L&&(L.pts||0)>=(typeof XP_MAX!=="undefined"?XP_MAX:1e9),has_fun:!!(L&&L.fun),started:!!L});}});
