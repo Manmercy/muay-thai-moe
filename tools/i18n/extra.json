@@ -44010,5 +44010,9 @@
  "<p class=\"rdchg\">บอสชาร์จท่าใหญ่! ยกนี้สาย": "<p class=\"rdchg\">The boss is charging a big move! This round a ",
  "หรือสาย": " or ",
  "หลบได้</p>": " girl can slip it</p>",
- "หลบแล้วสวน": "Slip & counter"
+ "หลบแล้วสวน": "Slip & counter",
+ " <i class=\"csnew\">ด่านใหม่</i>": " <i class=\"csnew\">New step</i>",
+ "\"><h3>เส้นทางเนื้อเรื่อง": "\"><h3>Story path",
+ " แผนที่เนื้อเรื่อง</button>": " Story map</button>",
+ "<button class=\"campmap\" data-act=\"arcmap\" data-src=\"home\" aria-label=\"แผนที่เนื้อเรื่อง\">": "<button class=\"campmap\" data-act=\"arcmap\" data-src=\"home\" aria-label=\"Story map\">"
 }

@@ -1,0 +1,6 @@
+{
+" <i class=\"csnew\">ด่านใหม่</i>": " <i class=\"csnew\">新しい段階</i>",
+"\"><h3>เส้นทางเนื้อเรื่อง": "\"><h3>ストーリーの道のり",
+" แผนที่เนื้อเรื่อง</button>": " ストーリーマップ</button>",
+"<button class=\"campmap\" data-act=\"arcmap\" data-src=\"home\" aria-label=\"แผนที่เนื้อเรื่อง\">": "<button class=\"campmap\" data-act=\"arcmap\" data-src=\"home\" aria-label=\"ストーリーマップ\">"
+}

@@ -5151,3 +5151,10 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
   .tbl-wrap .form i:nth-child(n+4){display:none}
   .fover>.card-h{flex-wrap:wrap;row-gap:2px}
 }
+
+/* v1.91.510: story card in the camp tab + pixel map icon */
+.campstory{padding:10px 12px}.campstory h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px}
+.campstory .arcchip{margin:0}.csnew{font-style:normal;font:700 11px "Pixelify Sans",monospace;color:#1b1530;background:#ffd34d;padding:2px 6px;border-radius:4px}
+.campstory.new{box-shadow:inset 0 0 0 2px #ffd34d}
+.pxi.mappx{width:16px;height:16px;vertical-align:-3px;margin-right:5px}.campmap .pxi.mappx{width:18px;height:18px;margin:0;vertical-align:middle}
+.arcchip-n .pxi.mappx{width:14px;height:14px;vertical-align:-2px}

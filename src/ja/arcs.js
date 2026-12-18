@@ -168,15 +168,25 @@ function saArcMapHTML(m){const cur=saCurArc(G),sel=m.n||cur,pc=v=>Math.round(v*1
     ${upgOn()?`<p class="meta arccap">今のArcの上限：Lv.${saArcCap(G)} · 能力値 ${saStatCap(G)}</p>`:""}</div>
     <div class="mfoot"><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 UPG_MODAL.arcmap=saArcMapHTML;
+/* (Man 18 Dec: "the story map matters — give it its own place; put it in the camp tab, it's half the camp's profile") a pixel scroll-map icon
+   (UI icons are pixel art, no emoji) and a "new step" flag: the camp tab gets a dot when a story step was cleared since the map was last opened */
+const SA_MAP_PX=typeof pxIcon==="function"?pxIcon(["..kkkkkkkk..",".kwppppppwk.",".kpppprpppk.",".kpprrpppdk.",".kpprpppppk.",".kppprrrppk.",".kpppppprpk.",".kpdpppprpk.",".kppppprrpk.",".kwppppppwk.","..kkkkkkkk.."],{k:"#3a2412",p:"#f1dca2",w:"#c9a25e",r:"#d8453a",d:"#4a8f5a"}).replace('class="pxi"','class="pxi mappx"'):"";
+function saStepsDone(G){let n=0;const c=saCurArc(G);for(let i=1;i<=c;i++)n+=saArcSt(G,i).filter(o=>o.d).length;return n;}
+function saMapNew(G){try{if(!upgOn()||!G||G.casual)return false;const n=saStepsDone(G);if(G.mapSeenN==null){G.mapSeenN=n;return false;}return n>G.mapSeenN;}catch(e){return false;}}
 /* the home chip: the current arc and its next step, opens the map */
 function saArcChipHTML(){if(!upgOn()||!G||G.casual)return "";const c=saCurArc(G),A=STORY_ARCS[c-1],nx=saArcNext(G,c);const pr=nx&&nx.prog?nx.prog(G):"",pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100);
-  return `<button class="arcchip" data-act="arcmap" data-v="${c}" style="--arc:${A.col}"><span class="arcchip-n">📜 ARC ${c}</span><span class="arcchip-t"><b>${esc(A.title)}</b><i class="arcchip-bar" aria-hidden="true"><u style="width:${pc}%"></u></i><small>${nx?`次：${esc(nx.t)}${pr?` (${pr})`:""}`:(()=>{const N=STORY_ARCS[c];if(!N||N.soon)return esc(A.next||"Arc完結");const q=saArcReq(G,c+1);if(q.soon)return `フリーモード · 待機中 Arc ${c+1}`;const need=q.rows.filter(r=>!r.ok).map(r=>r.t);return need.length?`Arc 解放 ${c+1}: ${esc(need.join(" · "))}`:esc(A.next||"Arc完結");})()}</small></span><span class="arcchip-pc">${pc}%<small>マップ ›</small></span></button>`;}
+  return `<button class="arcchip" data-act="arcmap" data-v="${c}" style="--arc:${A.col}"><span class="arcchip-n">${SA_MAP_PX}ARC ${c}</span><span class="arcchip-t"><b>${esc(A.title)}</b><i class="arcchip-bar" aria-hidden="true"><u style="width:${pc}%"></u></i><small>${nx?`次：${esc(nx.t)}${pr?` (${pr})`:""}`:(()=>{const N=STORY_ARCS[c];if(!N||N.soon)return esc(A.next||"Arc完結");const q=saArcReq(G,c+1);if(q.soon)return `フリーモード · 待機中 Arc ${c+1}`;const need=q.rows.filter(r=>!r.ok).map(r=>r.t);return need.length?`Arc 解放 ${c+1}: ${esc(need.join(" · "))}`:esc(A.next||"Arc完結");})()}</small></span><span class="arcchip-pc">${pc}%<small>マップ ›</small></span></button>`;}
 /* (UX pass) the story-map bar sits at the very top of the home page, above the camp picture */
 /* (Man 16 Dec: "the Arc bar pulls the eye too much — let players open the map themselves") no story bar on the home page any more:
    the map is one tap away from the small map button on the camp picture (next to the camera) and from the camp menu */
 if(typeof homeHTML==="function"){const oh=homeHTML;window.homeHTML=homeHTML=function(){const h=oh.apply(this,arguments);if(!upgOn()||!G||G.casual)return h;
-  const btn=`<button class="campmap" data-act="arcmap" aria-label="ストーリーマップ">📜</button>`,item=`<button class="btn sm" data-act="arcmap">📜 ストーリーマップ</button>`;
+  const btn=`<button class="campmap" data-act="arcmap" data-src="home" aria-label="ストーリーマップ">${SA_MAP_PX}</button>`,item=`<button class="btn sm" data-act="arcmap" data-src="menu">${SA_MAP_PX} ストーリーマップ</button>`;
   let out=h.replace('<button class="campcam"',btn+'<button class="campcam"');out=out.replace('<div class="cmenu" role="menu">','<div class="cmenu" role="menu">'+item);return out;};}
+/* the camp tab: the story card sits right under the camp-level card, the camp's other "how far have we come" line */
+if(typeof campHTML==="function"){const oc=campHTML;window.campHTML=campHTML=function(){const h=oc.apply(this,arguments);if(!upgOn()||!G||G.casual)return h;
+  const chip=saArcChipHTML().replace('data-act="arcmap"','data-act="arcmap" data-src="camp"');if(!chip)return h;const nw=saMapNew(G);
+  const card=`<section class="px card campstory${nw?" new":""}"><h3>ストーリーの道のり${nw?" <i class=\"csnew\">新しい段階</i>":""}</h3>${chip}</section>`;
+  const i=h.indexOf("</section>");return i<0?h:h.slice(0,i+10)+card+h.slice(i+10);};}
 /* a "📘 ARC n" tag on story bookings and offers — opens the map */
 function saStoryTagHTML(b){return "";try{if(!upgOn()||!G||G.casual||!b)return "";const o=G.F[b.b];if(!(b.tg||b.vc||b.region||b.tier==="tigerfin"||(o&&saStoryOpp(G,o))))return "";const c=saCurArc(G);
   return `<button class="bkstory" data-act="arcmap" data-v="${c}" style="--arc:${STORY_ARCS[c-1].col}">📘 ARC ${c} · ストーリー試合</button>`;}catch(e){return "";}}
@@ -189,7 +199,7 @@ function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended|
   if(G.arcSeen<c){G.arcSeen=c;try{save();}catch(e){}UI.modal={type:"arc",n:c};render();try{AU.sfx&&AU.sfx("level");}catch(e){}}}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{saArcTick();}catch(e){}},3000);
 if(typeof ACT!=="undefined"){
-  ACT.arcmap=d=>{UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
+  ACT.arcmap=d=>{UI.arcFrom=(d&&d.src)||"other";try{G.mapSeenN=saStepsDone(G);save();}catch(e){}UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
   ACT.arcgo=d=>{UI.modal=null;UI.tab=d.v||"home";render();};}
 /* ---- "ซีซัน" in the header ---- */
 const seasonWord=()=>upgOn()?"シーズン":"シーズン";

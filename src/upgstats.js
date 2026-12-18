@@ -24,7 +24,7 @@
     const m=UI.modal&&UI.modal.type||null;
     if(m!==lastModal){lastModal=m;if(m&&FEAT[m]){const p={feat:FEAT[m],screen:m};
         if(m==="dream"){const D=drS(G);p.in_run=!!(D.run&&!D.run.done);p.lvl=D.lvl||1;}
-        if(m==="shop")p.cur=UI.modal.cur||null;if(m==="ladder")p.tab=UI.ladTab||null;if(m==="sptut")p.mode=UI.modal.k||null;
+        if(m==="shop")p.cur=UI.modal.cur||null;if(m==="ladder")p.tab=UI.ladTab||null;if(m==="arcmap")p.from=UI.arcFrom||"other";if(m==="sptut")p.mode=UI.modal.k||null;
         T("feat_view",p);}}
     const sub=UI.tab==="fights"?UI.fsub:null;if(sub!==lastSub){lastSub=sub;if(sub==="sp")T("feat_view",{feat:"special_hub",screen:"fights_sp"});}
     /* dream bouts: every new line in the run log is one bout */

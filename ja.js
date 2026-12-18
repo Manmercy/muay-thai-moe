@@ -9292,7 +9292,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.509";
+const VERSION="1.91.510";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9886,7 +9886,7 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
   else{const w=R.map(f=>[f,RADAR_AX.map(([n,fn])=>[n,fn(f.a)]).sort((a,b)=>a[1]-b[1])[0]]).sort((a,b)=>a[1][1]-b[1][1])[0];t=`いまチームで一番の弱点は${w[1][0]}（${w[0].name}） ここを直せば勝率はかなり上がるはず`;}
   return `<div class="px rinnote"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リンのデータまとめ</b>${t}</span></div>`;}
 function hubHTML(){
-  const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f))};
+  const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
   /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
   if(G.casual&&typeof qTabDots==="function"&&G.F[casPick(G)])Object.assign(dots,qTabDots(G.F[casPick(G)]));
   /* v1.91.480 (Man: "make it easy to understand"): every week, only the next unfinished job gets a dot (train → fights → camp activity → people) */
@@ -24083,15 +24083,25 @@ function saArcMapHTML(m){const cur=saCurArc(G),sel=m.n||cur,pc=v=>Math.round(v*1
     ${upgOn()?`<p class="meta arccap">今のArcの上限：Lv.${saArcCap(G)} · 能力値 ${saStatCap(G)}</p>`:""}</div>
     <div class="mfoot"><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 UPG_MODAL.arcmap=saArcMapHTML;
+/* (Man 18 Dec: "the story map matters — give it its own place; put it in the camp tab, it's half the camp's profile") a pixel scroll-map icon
+   (UI icons are pixel art, no emoji) and a "new step" flag: the camp tab gets a dot when a story step was cleared since the map was last opened */
+const SA_MAP_PX=typeof pxIcon==="function"?pxIcon(["..kkkkkkkk..",".kwppppppwk.",".kpppprpppk.",".kpprrpppdk.",".kpprpppppk.",".kppprrrppk.",".kpppppprpk.",".kpdpppprpk.",".kppppprrpk.",".kwppppppwk.","..kkkkkkkk.."],{k:"#3a2412",p:"#f1dca2",w:"#c9a25e",r:"#d8453a",d:"#4a8f5a"}).replace('class="pxi"','class="pxi mappx"'):"";
+function saStepsDone(G){let n=0;const c=saCurArc(G);for(let i=1;i<=c;i++)n+=saArcSt(G,i).filter(o=>o.d).length;return n;}
+function saMapNew(G){try{if(!upgOn()||!G||G.casual)return false;const n=saStepsDone(G);if(G.mapSeenN==null){G.mapSeenN=n;return false;}return n>G.mapSeenN;}catch(e){return false;}}
 /* the home chip: the current arc and its next step, opens the map */
 function saArcChipHTML(){if(!upgOn()||!G||G.casual)return "";const c=saCurArc(G),A=STORY_ARCS[c-1],nx=saArcNext(G,c);const pr=nx&&nx.prog?nx.prog(G):"",pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100);
-  return `<button class="arcchip" data-act="arcmap" data-v="${c}" style="--arc:${A.col}"><span class="arcchip-n">📜 ARC ${c}</span><span class="arcchip-t"><b>${esc(A.title)}</b><i class="arcchip-bar" aria-hidden="true"><u style="width:${pc}%"></u></i><small>${nx?`次：${esc(nx.t)}${pr?` (${pr})`:""}`:(()=>{const N=STORY_ARCS[c];if(!N||N.soon)return esc(A.next||"Arc完結");const q=saArcReq(G,c+1);if(q.soon)return `フリーモード · 待機中 Arc ${c+1}`;const need=q.rows.filter(r=>!r.ok).map(r=>r.t);return need.length?`Arc 解放 ${c+1}: ${esc(need.join(" · "))}`:esc(A.next||"Arc完結");})()}</small></span><span class="arcchip-pc">${pc}%<small>マップ ›</small></span></button>`;}
+  return `<button class="arcchip" data-act="arcmap" data-v="${c}" style="--arc:${A.col}"><span class="arcchip-n">${SA_MAP_PX}ARC ${c}</span><span class="arcchip-t"><b>${esc(A.title)}</b><i class="arcchip-bar" aria-hidden="true"><u style="width:${pc}%"></u></i><small>${nx?`次：${esc(nx.t)}${pr?` (${pr})`:""}`:(()=>{const N=STORY_ARCS[c];if(!N||N.soon)return esc(A.next||"Arc完結");const q=saArcReq(G,c+1);if(q.soon)return `フリーモード · 待機中 Arc ${c+1}`;const need=q.rows.filter(r=>!r.ok).map(r=>r.t);return need.length?`Arc 解放 ${c+1}: ${esc(need.join(" · "))}`:esc(A.next||"Arc完結");})()}</small></span><span class="arcchip-pc">${pc}%<small>マップ ›</small></span></button>`;}
 /* (UX pass) the story-map bar sits at the very top of the home page, above the camp picture */
 /* (Man 16 Dec: "the Arc bar pulls the eye too much — let players open the map themselves") no story bar on the home page any more:
    the map is one tap away from the small map button on the camp picture (next to the camera) and from the camp menu */
 if(typeof homeHTML==="function"){const oh=homeHTML;window.homeHTML=homeHTML=function(){const h=oh.apply(this,arguments);if(!upgOn()||!G||G.casual)return h;
-  const btn=`<button class="campmap" data-act="arcmap" aria-label="ストーリーマップ">📜</button>`,item=`<button class="btn sm" data-act="arcmap">📜 ストーリーマップ</button>`;
+  const btn=`<button class="campmap" data-act="arcmap" data-src="home" aria-label="ストーリーマップ">${SA_MAP_PX}</button>`,item=`<button class="btn sm" data-act="arcmap" data-src="menu">${SA_MAP_PX} ストーリーマップ</button>`;
   let out=h.replace('<button class="campcam"',btn+'<button class="campcam"');out=out.replace('<div class="cmenu" role="menu">','<div class="cmenu" role="menu">'+item);return out;};}
+/* the camp tab: the story card sits right under the camp-level card, the camp's other "how far have we come" line */
+if(typeof campHTML==="function"){const oc=campHTML;window.campHTML=campHTML=function(){const h=oc.apply(this,arguments);if(!upgOn()||!G||G.casual)return h;
+  const chip=saArcChipHTML().replace('data-act="arcmap"','data-act="arcmap" data-src="camp"');if(!chip)return h;const nw=saMapNew(G);
+  const card=`<section class="px card campstory${nw?" new":""}"><h3>ストーリーの道のり${nw?" <i class=\"csnew\">新しい段階</i>":""}</h3>${chip}</section>`;
+  const i=h.indexOf("</section>");return i<0?h:h.slice(0,i+10)+card+h.slice(i+10);};}
 /* a "📘 ARC n" tag on story bookings and offers — opens the map */
 function saStoryTagHTML(b){return "";try{if(!upgOn()||!G||G.casual||!b)return "";const o=G.F[b.b];if(!(b.tg||b.vc||b.region||b.tier==="tigerfin"||(o&&saStoryOpp(G,o))))return "";const c=saCurArc(G);
   return `<button class="bkstory" data-act="arcmap" data-v="${c}" style="--arc:${STORY_ARCS[c-1].col}">📘 ARC ${c} · ストーリー試合</button>`;}catch(e){return "";}}
@@ -24104,7 +24114,7 @@ function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended|
   if(G.arcSeen<c){G.arcSeen=c;try{save();}catch(e){}UI.modal={type:"arc",n:c};render();try{AU.sfx&&AU.sfx("level");}catch(e){}}}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{saArcTick();}catch(e){}},3000);
 if(typeof ACT!=="undefined"){
-  ACT.arcmap=d=>{UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
+  ACT.arcmap=d=>{UI.arcFrom=(d&&d.src)||"other";try{G.mapSeenN=saStepsDone(G);save();}catch(e){}UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
   ACT.arcgo=d=>{UI.modal=null;UI.tab=d.v||"home";render();};}
 /* ---- "ซีซัน" in the header ---- */
 const seasonWord=()=>upgOn()?"シーズン":"シーズン";
@@ -25240,7 +25250,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
     const m=UI.modal&&UI.modal.type||null;
     if(m!==lastModal){lastModal=m;if(m&&FEAT[m]){const p={feat:FEAT[m],screen:m};
         if(m==="dream"){const D=drS(G);p.in_run=!!(D.run&&!D.run.done);p.lvl=D.lvl||1;}
-        if(m==="shop")p.cur=UI.modal.cur||null;if(m==="ladder")p.tab=UI.ladTab||null;if(m==="sptut")p.mode=UI.modal.k||null;
+        if(m==="shop")p.cur=UI.modal.cur||null;if(m==="ladder")p.tab=UI.ladTab||null;if(m==="arcmap")p.from=UI.arcFrom||"other";if(m==="sptut")p.mode=UI.modal.k||null;
         T("feat_view",p);}}
     const sub=UI.tab==="fights"?UI.fsub:null;if(sub!==lastSub){lastSub=sub;if(sub==="sp")T("feat_view",{feat:"special_hub",screen:"fights_sp"});}
     /* dream bouts: every new line in the run log is one bout */
