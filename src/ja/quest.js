@@ -105,7 +105,13 @@ function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="l
   if(m.kind==="loan")return typeof loanOk==="function"&&loanOk(G)?"act":"";if(m.kind==="job"||m.kind==="event")return "act";return "";}
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
 function mailDel(ids){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||mailKeep(m));return n0-G.mail.length;}
-function mailBadge(){if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
+/* v1.91.512 (Man): festival letters leave the mailbox by themselves once their time is up — Loy Krathong 8 game weeks after it arrived,
+   Christmas once the real festival window has closed. Scores, outfits and rewards stay in the save; only the letter goes. */
+const EV_MAIL_WEEKS=8;
+function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek(G);
+  const gone=m=>m.kind==="event"&&((m.ev==="loy"&&now-(((m.season||1)-1)*52+(m.wk||1))>=EV_MAIL_WEEKS)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
+  if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
+function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
 const BILLS=[["Subdistrict Municipality",G=>`Fine: ${petIntro(G,"rooster")} crowing above the legal limit at 4 a.m. (14 complaints)`,300,G=>hasPet(G,"rooster")],
  ["Uncle Wang, motorbike taxi","Windshield repair: a kick knocked something off the bag and over the fence",800],
@@ -330,7 +336,7 @@ function questExtra(done,rng){if(!G||G.ended)return false;G.gang=G.gang||{st:0,n
 function loyMailHot(m){evSettle(m);if(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow"))return !m.done&&!m.expired;if(m.kind==="event"&&m.ev==="xmas")return !!(typeof xmasOf==="function"&&xmasOf(G)); /* v1.91.318 (Man): the Christmas letter always has the green event frame; it blinks while something is left today (xmasHot), then goes calm */return m.kind==="event"&&m.ev==="loy";} /* v1.90.4: the Loy invitation always glows green so it is easy to find again */
 /* v1.91.72 (Man): Naka League letters are green with a blinking green frame, regional letters have a blinking blue frame, the black card is black with a blinking red frame */
 function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไม่มีชื่อผู้ส่ง|no sender/i.test(f))return "black";if(/นาคา|Naka|ไม่ลงชื่อ|Unsigned/i.test(f))return "naka";if(/แชมป์ภาค|regional champ/i.test(f))return "region";return "";}
-function mailListHTML(){const L=G.mail||[];
+function mailListHTML(){evMailSweep(G);const L=G.mail||[];
   const nd=mailDelN();const bulk=!nd?"":UI.mdelAll?`<div class="mdelask"><span>Delete ${nd} letters? This can't be undone</span><button class="btn sm" data-act="mdelno">Keep</button><button class="btn sm red" data-act="mdelallok">Delete ${nd} letters</button></div>`:`<div class="mdelbar"><small>🔒 Event letters and letters still waiting on an answer are never deleted</small><button class="btn sm ghost" data-act="mdelall">🗑 Delete read (${nd})</button></div>`;
   return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${bulk}${L.length?`<div class="mlist2">${L.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||(m.ev==="xmas"&&!(typeof xmasHot==="function"&&xmasHot(G)))?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mk ${m.kind}">${{letter:"Letter",take:"収入",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery"}[m.kind]||"Letter"}</span><span class="mt"><b>${esc(m.title)}</b><small>${esc(m.from)} · 週 ${m.wk}${m.expired?" · expired":m.done?" · handled":m.expAbs!=null?` · by week ${((m.expAbs-1)%52)+1}`:""}</small></span>${mailOpen(m)?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}`;}
 function letterHTML(m){m.read=true;let act="";
@@ -504,9 +510,10 @@ const dmOfferOn=G=>!(G.dm&&!G.dm.done)&&DM_WEEKS.includes(G.week)&&!(G.dmSeenSea
 const dmMine=id=>G.F[id]&&G.F[id].camp==="player";
 const dmCanEnter=f=>!!f&&f.camp==="player"&&!f.injury&&!isBooked(G,f.id,G.week);
 function dmBuild(G,mine){mine=[...new Set(mine)].filter(id=>G.F[id]&&G.F[id].camp==="player"&&!G.F[id].injury&&!isBooked(G,id,G.week)).slice(0,3);if(!mine.length)return null;const pool=Object.values(G.F).filter(f=>!mine.includes(f.id)&&f.camp!=="player"&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&f.div!=="X"&&!isBooked(G,f.id,G.week));
-  const avg=mine.reduce((s,id)=>s+ovr(G.F[id].a),0)/mine.length;
+  /* v1.91.512: matched on real ring strength (stats + ring craft / our hidden edge), not raw stats — late-game fields carry their edge as ring craft */
+  const avg=mine.reduce((s,id)=>s+effOvr(G,G.F[id]),0)/mine.length;
   const stars=["ploy","fah"].filter(id=>pool.some(f=>f.id===id));
-  const rest=pool.filter(f=>!stars.includes(f.id)).map(f=>[f,Math.abs(ovr(f.a)-(avg+.4))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0].id);
+  const rest=pool.filter(f=>!stars.includes(f.id)).map(f=>[f,Math.abs(effOvr(G,f)-(avg+.4))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0].id);
   let others=[...stars,...rest].slice(0,8-mine.length);
 
   const slots=Array(8).fill(null);[0,4,2,6].slice(0,mine.length).forEach((p,i)=>slots[p]=mine[i]);

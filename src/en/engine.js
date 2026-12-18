@@ -486,15 +486,15 @@ function syncFighterAges(G){
 
 // ---------- TRAINING ----------
 const PRESETS={
-  balanced:{name:"Balanced",w:Object.fromEntries(ATTRS.map(([k])=>[k,.22])),load:2,desc:"Improves everything evenly, but slower than a focused program"},
-  punch:{name:"Punch focus",w:{punch:1,power:.5,counter:.5,speed:.3},load:2,desc:"Puncher: punches, power, counters"},
-  kick:{name:"Kick focus",w:{kick:1,foot:.6,speed:.4},load:2,desc:"Kicker: kicks, footwork, speed"},
-  knee:{name:"Knee-Clinch",w:{knee:1,clinch:1,stamina:.4},load:2.5,desc:"Knee fighter: neck lock, knees, stamina"},
-  elbow:{name:"Elbow-Inside",w:{elbow:1,clinch:.5,power:.5},load:2.5,desc:"Elbow fighter: close range, explosive power"},
-  defense:{name:"Defense-Counter",w:{guard:1,counter:.8,iq:.6,comp:.3},load:1.5,desc:"Technician: guard, reading, composure"},
-  cond:{name:"Conditioning",w:{stamina:1,power:.6,speed:.6,dur:.5},load:3,desc:"Running, skipping, weights. Very tiring"},
-  prep:{name:"Fight prep",w:{iq:.4,comp:.4},load:.7,desc:"Lighter load, game-plan drills (+readiness for next fight)"},
-  rest:{name:"Recovery",w:{},load:0,desc:"Faster fatigue recovery, better morale"},
+  balanced:{name:"Balanced",w:Object.fromEntries(ATTRS.map(([k])=>[k,.22])),load:2,desc:"Morning run, shadowboxing, pads, heavy bag, the full camp routine · everything evenly, slower than a focused plan"},
+  punch:{name:"Punch focus",w:{punch:1,power:.5,counter:.5,speed:.3},load:2,desc:"Punch combos on Kru's pads · punches, power, counters"},
+  kick:{name:"Kick focus",w:{kick:1,foot:.6,speed:.4},load:2,desc:"A hundred bag kicks a day, kicks on the pads · kicks, footwork, speed"},
+  knee:{name:"Knee-Clinch",w:{knee:1,clinch:1,stamina:.4},load:2.5,desc:"Clinch work, neck wrestling, knees on the bag · clinch, knees, stamina"},
+  elbow:{name:"Elbow-Inside",w:{elbow:1,clinch:.5,power:.5},load:2.5,desc:"Elbows on the pads, close-range drills · close range, explosive power"},
+  defense:{name:"Defense-Counter",w:{guard:1,counter:.8,iq:.6,comp:.3},load:1.5,desc:"Sparring rounds with Kru, block then counter · guard, reading, composure"},
+  cond:{name:"Conditioning",w:{stamina:1,power:.6,speed:.6,dur:.5},load:3,desc:"5 a.m. runs, skipping, sweating it out · very tiring"},
+  prep:{name:"Fight prep",w:{iq:.4,comp:.4},load:.7,desc:"Light work, shadowboxing, game plan with Kru (+readiness next fight)"},
+  rest:{name:"Recovery",w:{},load:0,desc:"Boxing-oil massage, a full night's sleep · fatigue drops fast, morale rises"},
 };
 /* v1.91.384: Quick Mode is one year with one fighter — training pays off faster so the player's choices show in the results (tuned by bot runs, see pending-report) */
 var QUICK_GROW=1.85;
@@ -1421,6 +1421,9 @@ function lvInfo(f){if(!f)return {lv:1,rate:null};if(f.camp==="player"||f.canon)r
   if(f.plv&&f.plv>v)v=f.plv;f.plv=v;return {lv:v,rate,me};}
 function lvOf(f){return lvInfo(f).lv;}
 const effGap=(G,me,op)=>ovr(lbA(op.a))-ovr(lbA(me.a))+((op.lvl||1)-(me.lvl||1))*.15-edgeOf(G,me)+edgeOf(G,op);
+/* v1.91.512 (Man: year 11-12 "lose every fight"): from year 2 the player's level already lives in hiddenEdge, so the field's keep-up must not count it twice —
+   with Lv.37 vs Lv.24 the old term credited us ~2 points and the field kept training (as ring craft) until it was far stronger in the ring than it looked */
+const keepGap=(G,me,op)=>effGap(G,me,op)-((G&&(G.season||1)>=2)?((op.lvl||1)-(me.lvl||1))*.15:0);
 /* v1.91.266 (Man, spec §6): lower-tier offers say something about the opponent (one tag) and sometimes about the night (ring condition) — small ±3–5% effects, from year 2 */
 const OPP_TAG={heavy:{n:"Power punch",d:"punches harder than usual"},south:{n:"Southpaw",d:"a little harder to hit"},fastk:{n:"Fast kicks",d:"kicks land more often"},tank:{n:"Iron lungs",d:"recovers fast between rounds"},glass:{n:"Fragile heart",d:"wilts under pressure"}};
 const RING_COND={ref:{n:"Strict referee",d:"breaks clinches fast — knees land less for both"},rain:{n:"Rain, slippery ring",d:"kicks miss more for both"},crowd:{n:"Crowd backs the opponent",d:"our morale −"},heat:{n:"Scorching heat",d:"both tire faster"}};
@@ -2072,11 +2075,11 @@ function ensureVector(G){arcSync(G);const vy=arcYear(G,"vector");if(vy<1)return 
     if(!G.F[id]){G.F[id]=baseFighter(id,spec);G.F[id].lvl=id==="pailin"?8:6;G.F[id].met=true;created=true;}
     G.F[id].lab=true;G.F[id].gymName="Vector Gym, Bangkok";if(id==="pailin"){G.F[id].name=spec.name;G.F[id].full=spec.full;G.F[id].sprite="pailin";}
     if(!G.rank[div][id])G.rank[div][id]={pts:0,w:0,l:0,d:0};}syncFighterAges(G);return created;}
-function liftOpponent(f,target,maxGain){const delta=Math.min(maxGain,Math.max(0,target-ovr(f.a)-(f.vet||0)));if(delta<=0)return;
+function liftOpponent(f,target,maxGain,vcap){const delta=Math.min(maxGain,Math.max(0,target-ovr(f.a)-(f.vet||0)));if(delta<=0)return;
   const want=ovr(f.a)+(f.vet||0)+delta,goal=Math.min(19.7,want);for(let n=0;n<4;n++){const gap=goal-ovr(f.a),room=ATTRS.filter(([k])=>f.a[k]<19.95);if(gap<=.01||!room.length)break;
     const each=gap*ATTRS.length/room.length;for(const [k] of room)f.a[k]=Math.min(20,f.a[k]+each);}
   f.potential=Math.max(f.potential||14,Math.min(20,goal));
-  /* v1.83.3: whatever the stat ceiling cannot hold becomes ring craft */const short=want-ovr(f.a)-(f.vet||0);if(short>.05)f.vet=+Math.min(12,(f.vet||0)+short).toFixed(2);} /* v1.90: 12 (was 8) so the field keeps up with limit-broken fighters */
+  /* v1.83.3: whatever the stat ceiling cannot hold becomes ring craft */const short=want-ovr(f.a)-(f.vet||0);if(short>.05)f.vet=+Math.min(vcap!=null?Math.max(vcap,f.vet||0):12,(f.vet||0)+short).toFixed(2);} /* v1.90: 12 (was 8) so the field keeps up with limit-broken fighters */
 function lowerOpponent(f,target,maxDrop){let drop=Math.min(maxDrop,ovr(f.a)+(f.vet||0)-target);if(drop<=.05)return;
   const v=Math.min(f.vet||0,drop);if(v>0){f.vet=+((f.vet||0)-v).toFixed(2);drop-=v;}if(drop<=.05)return;
   for(const [k] of ATTRS)f.a[k]=Math.max(3,f.a[k]-drop);}
@@ -2092,7 +2095,7 @@ function ensureStageNPCs(G,through=stageOf(G.week)){const stages=["local",...(th
   G.rank=G.rank||{A:{},B:{}};for(const stage of stages)for(const div of ["A","B"]){G.rank[div]=G.rank[div]||{};
     STAGE_NPCS[stage][div].forEach(([name,level],i)=>{const id=`${{local:"l",district:"x",province:"p"}[stage]}${div}${i}`;if(G.F[id])return;if(stage!=="local")name=stageNpcName(G,stage,div,i)||name;
       const rng=mulberry32(G.seed+stableHash(id)+((G.season||1)-1)*977),f=G.F[id]=baseFighter(id,mkNPC(id,name,div,level,rng,i+2));
-      if((G.season||1)>=2){const best=Math.max(level,...roster(G).filter(x=>x.div===div).map(x=>effOvr(G,x))),gap=stage==="local"?-2:stage==="district"?-1.1:-.3;liftOpponent(f,Math.min(24.5,best+gap),20);}startLv(f);
+      if((G.season||1)>=2){const best=Math.max(level,...roster(G).filter(x=>x.div===div).map(x=>effOvr(G,x))),gap=stage==="local"?-2:stage==="district"?-1.1:-.3;liftOpponent(f,Math.min(24.5,best+gap),20,STAGE_VET[stage]);}startLv(f);
       if(stage==="district"){G.qual=G.qual||{A:[],B:[]};G.qual[div]=G.qual[div]||[];if(!G.qual[div].includes(id))G.qual[div].push(id);}
       G.rank[div][id]={pts:0,w:0,l:0,d:0};});}syncFighterAges(G);}
 /* v1.89.27: story rivals (Golden Tiger, Baiyok, Vector) track our best fighter in their division.
@@ -2106,18 +2109,21 @@ function storyRivalTarget(G,f,best,bestLab,year,d){const lab=!!f.lab,boss=f.id==
 /* v1.91.450 (Man: "the game should challenge — NPCs have a history and they train too"): the field keeps up.
    Each week, in every division we have fighters, at least KEEP_N camp fighters stay clearly above our best one; if fewer, the next-best
    train harder (a little each week, never a jump). Anyone we beat goes away, trains, and comes back asking for a rematch. Story Mode only. */
-var KEEP_N=3,KEEP_GAP=.9,KEEP_STEP=.3,GRUDGE_WK=5,GRUDGE_LIFT=.25;
+var KEEP_N=3,KEEP_GAP=.9,KEEP_STEP=.3,GRUDGE_WK=5,GRUDGE_LIFT=.25,KEEP_VET=3,STAGE_VET={local:1.5,district:2.5,province:3.5};
 const keepPool=(G,div)=>Object.values(G.F).filter(o=>o.div===div&&o.camp==="npc"&&!o.canon&&o.a);
-function npcKeepUp(G){if(!G||G.casual||!G.F)return [];const y1=(G.season||1)===1;if(y1&&G.week<12)return []; /* the first weeks stay gentle */
+function npcKeepUp(G){if(!G||G.casual||!G.F)return [];
+  /* v1.91.512: older saves — field fighters who stored more ring craft than the new caps shed it gradually (up to 1 point a week), never a sudden drop */
+  for(const o of Object.values(G.F)){if(o.camp!=="npc"||o.canon||!o.a||!(o.vet>0))continue;const st=/^[lxp][AB]\d/.test(o.id)?{l:"local",x:"district",p:"province"}[o.id[0]]:null,cap=st?STAGE_VET[st]:KEEP_VET;
+    if(o.vet>cap+.05)lowerOpponent(o,ovr(o.a)+cap,1);}const y1=(G.season||1)===1;if(y1&&G.week<12)return []; /* the first weeks stay gentle */
   const moved=[],w=gameWeek(G),need=y1?2:KEEP_N;G.grudge=G.grudge||{};
   for(const div of ["A","B"]){const mine=roster(G).filter(f=>f.div===div);if(!mine.length)continue;const pool=keepPool(G,div);if(!pool.length)continue;
-    const gapOf=o=>Math.min(...mine.map(f=>effGap(G,f,o)));
+    const gapOf=o=>Math.min(...mine.map(f=>keepGap(G,f,o)));
     const ranked=pool.map(o=>[o,gapOf(o)]).sort((a,b)=>b[1]-a[1]);const above=ranked.filter(x=>x[1]>=KEEP_GAP).length;
     if(above<need)for(const [o,g] of ranked.filter(x=>x[1]<KEEP_GAP).slice(0,need-above)){const b0=ovr(o.a)+(o.vet||0);
-      liftOpponent(o,b0+(KEEP_GAP+.3-g),Math.max(KEEP_STEP,(KEEP_GAP-g)*.12)); /* far behind (an old save) catches up in about two months, close behind a little each week */if(ovr(o.a)+(o.vet||0)-b0>.05)moved.push(o.name);}
+      liftOpponent(o,b0+(KEEP_GAP+.3-g),Math.max(KEEP_STEP,(KEEP_GAP-g)*.12),KEEP_VET); /* far behind (an old save) catches up in about two months, close behind a little each week */if(ovr(o.a)+(o.vet||0)-b0>.05)moved.push(o.name);}
     /* grudges: someone we beat trains toward a rematch */
     for(const o of pool){const R=G.grudge[o.id];if(!R||R.done)continue;const f=G.F[R.vs];if(!f||f.camp!=="player"){delete G.grudge[o.id];continue;}
-      const g=effGap(G,f,o);if(g<.6){const b0=ovr(o.a)+(o.vet||0);liftOpponent(o,b0+(.7-g),GRUDGE_LIFT);}}}
+      const g=keepGap(G,f,o);if(g<.6){const b0=ovr(o.a)+(o.vet||0);liftOpponent(o,b0+(.7-g),GRUDGE_LIFT,KEEP_VET);}}}
   if(moved.length&&w%3===0)G.lvNews=(G.lvNews||[]).concat([`${moved.slice(0,3).join(" · ")} train hard to keep up with Sirichai`]).slice(-3);
   return moved;}
 function grudgeMark(G,winner,loser,booking){if(!G||G.casual||!winner||!loser||winner.camp!=="player"||loser.camp!=="npc"||loser.canon)return;

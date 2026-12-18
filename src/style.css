@@ -5202,3 +5202,28 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 .fight.incorner .cfoot{margin-bottom:0}.fight.incorner .corner{padding:2px 6px 1px}
 /* v1.91.512: speed x1 · x2 · x3 on one row */
 .fight .fctl2 .seg{display:flex;flex-wrap:nowrap;flex:0 0 auto}.fight .fctl2 .seg button{flex:0 0 auto}
+
+/* v1.91.512 (Man): Thai fight poster — yellow-to-red sheet, red title band, two fighters half-body face to face, VS, dark date strip */
+.poster{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffd34d 0%,#ff9a2e 55%,#c8102e 100%);box-shadow:inset 0 0 0 3px #1b1530,0 0 0 2px #ffd34d;color:#1b1530;display:grid;grid-template-rows:auto 1fr auto}
+.poster.big{width:min(100%,420px);aspect-ratio:3/4;margin:0 auto 10px}
+.poster .ptop{background:#c8102e;color:#fff;text-align:center;padding:8px 6px 6px;display:grid;line-height:1.15}
+.poster .ptop small{color:#ffd34d;font-weight:700;font-size:13px;letter-spacing:.04em}.poster .ptop b{font-family:var(--f-display);font-size:clamp(20px,6vw,30px)}
+.poster .pmid{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:end;min-height:0}
+.poster .pside{position:relative;display:grid;align-content:end;justify-items:center;height:100%;min-height:0;overflow:hidden}
+.poster .pstand{width:100%;height:100%;object-fit:cover;object-position:50% 0;min-height:0;display:block}
+.poster .pside.b .pstand{transform:scaleX(-1)}
+.poster .pspr{width:70%;height:auto;aspect-ratio:1;image-rendering:pixelated;margin-bottom:46px}
+.poster .pname{position:absolute;left:6px;right:6px;bottom:6px;background:#c8102e;color:#fff;text-align:center;padding:3px 4px;display:grid;line-height:1.15;box-shadow:0 0 0 2px #1b1530}
+.poster .pside.b .pname{background:#1f4fb8}.poster .pname b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.poster .pname small{font-size:11px;color:#ffe9a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster .pvs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);font-family:var(--f-pixel);font-size:clamp(30px,9vw,46px);color:#ffd34d;text-shadow:3px 3px 0 #1b1530,-1px -1px 0 #1b1530;z-index:2}
+.poster .pbot{background:#1b1530;color:#fff;text-align:center;padding:6px;display:grid;gap:1px}.poster .pbot b{color:#ffd34d;font-size:16px}.poster .pbot span{font-size:12px}.poster .pbot small{font-size:11px;color:#c9bfe6}
+.poster.sm{height:150px;margin:0 0 8px}.poster.sm .ptop{padding:3px 6px}.poster.sm .ptop small{font-size:10px}.poster.sm .ptop b{font-size:16px}
+.poster.sm .pname b{font-size:12px}.poster.sm .pname small{display:none}.poster.sm .pname{bottom:3px;padding:1px 3px}.poster.sm .pvs{font-size:26px}.poster.sm .pbot{padding:2px 6px}.poster.sm .pbot b{font-size:12px}.poster.sm .pbot span{font-size:11px}.poster.sm .pspr{width:52%;margin-bottom:22px}
+.weigh{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0 0 8px;font-size:13px}.weigh .pxi,.weigh svg{width:24px;height:24px;flex:none}.weigh span{display:grid;line-height:1.3}.weigh small{color:var(--muted);font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* half-body only (Man's rule for character art in promo pieces): zoom the full-body file to her top half; no mirroring (it flips the shorts' lettering) */
+.poster .pstand{transform:scale(1.9);transform-origin:50% 2%}
+.poster .pside.b .pstand{transform:scale(1.9)}
+.poster .pspr{background:none!important;box-shadow:none!important;border:0!important;outline:0}
+.weigh span{display:block}.weigh span>b{margin-right:4px}.weigh small{display:block}
+.poster.sm{height:132px}.poster.sm .pbot span{display:none}

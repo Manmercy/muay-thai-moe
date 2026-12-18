@@ -487,15 +487,15 @@ function syncFighterAges(G){
 
 // ---------- TRAINING ----------
 const PRESETS={
-  balanced:{name:"バランス",w:Object.fromEntries(ATTRS.map(([k])=>[k,.22])),load:2,desc:"すべてをバランスよく伸ばす。ただし特化メニューより遅い"},
-  punch:{name:"パンチ重視",w:{punch:1,power:.5,counter:.5,speed:.3},load:2,desc:"パンチ系：パンチ、威力、カウンター"},
-  kick:{name:"キック重視",w:{kick:1,foot:.6,speed:.4},load:2,desc:"キック系：キック、フットワーク、スピード"},
-  knee:{name:"ヒザ・首相撲",w:{knee:1,clinch:1,stamina:.4},load:2.5,desc:"ヒザ系：首相撲、ヒザ、スタミナ"},
-  elbow:{name:"ヒジ・接近戦",w:{elbow:1,clinch:.5,power:.5},load:2.5,desc:"ヒジ系：至近距離、爆発力"},
-  defense:{name:"防御・カウンター",w:{guard:1,counter:.8,iq:.6,comp:.3},load:1.5,desc:"技巧系：ガード、試合を読む力、平常心"},
-  cond:{name:"体力づくり",w:{stamina:1,power:.6,speed:.6,dur:.5},load:3,desc:"ランニング、縄跳び、ウエイト。かなりきつい"},
-  prep:{name:"試合準備",w:{iq:.4,comp:.4},load:.7,desc:"負荷を下げて作戦を練習（次の試合の準備度アップ）"},
-  rest:{name:"回復",w:{},load:0,desc:"疲労が早く抜け、士気が上がる"},
+  balanced:{name:"バランス",w:Object.fromEntries(ATTRS.map(([k])=>[k,.22])),load:2,desc:"朝ラン、シャドー、ミット、サンドバッグのジム定番メニュー · 全体を均等に、特化より遅め"},
+  punch:{name:"パンチ重視",w:{punch:1,power:.5,counter:.5,speed:.3},load:2,desc:"クルーのミットでパンチのコンビネーション · パンチ、パワー、カウンター"},
+  kick:{name:"キック重視",w:{kick:1,foot:.6,speed:.4},load:2,desc:"サンドバッグに毎日百本の蹴り、ミット蹴り · 蹴り、フットワーク、スピード"},
+  knee:{name:"ヒザ・首相撲",w:{knee:1,clinch:1,stamina:.4},load:2.5,desc:"首相撲、組み合い、サンドバッグに膝 · 首相撲、膝、スタミナ"},
+  elbow:{name:"ヒジ・接近戦",w:{elbow:1,clinch:.5,power:.5},load:2.5,desc:"ミットで肘、接近戦の練習 · 接近戦、爆発力"},
+  defense:{name:"防御・カウンター",w:{guard:1,counter:.8,iq:.6,comp:.3},load:1.5,desc:"クルーとスパー、防いで返す · ガード、読み、冷静さ"},
+  cond:{name:"体力づくり",w:{stamina:1,power:.6,speed:.6,dur:.5},load:3,desc:"朝5時のラン、縄跳び、汗出し · とても疲れる"},
+  prep:{name:"試合準備",w:{iq:.4,comp:.4},load:.7,desc:"軽めの練習、シャドー、クルーと作戦確認（次の試合の準備度+）"},
+  rest:{name:"回復",w:{},load:0,desc:"ムエタイオイルでマッサージ、たっぷり睡眠 · 疲労が早く抜け、士気が上がる"},
 };
 /* v1.91.384: Quick Mode is one year with one fighter — training pays off faster so the player's choices show in the results (tuned by bot runs, see pending-report) */
 var QUICK_GROW=1.85;
@@ -1422,6 +1422,9 @@ function lvInfo(f){if(!f)return {lv:1,rate:null};if(f.camp==="player"||f.canon)r
   if(f.plv&&f.plv>v)v=f.plv;f.plv=v;return {lv:v,rate,me};}
 function lvOf(f){return lvInfo(f).lv;}
 const effGap=(G,me,op)=>ovr(lbA(op.a))-ovr(lbA(me.a))+((op.lvl||1)-(me.lvl||1))*.15-edgeOf(G,me)+edgeOf(G,op);
+/* v1.91.512 (Man: year 11-12 "lose every fight"): from year 2 the player's level already lives in hiddenEdge, so the field's keep-up must not count it twice —
+   with Lv.37 vs Lv.24 the old term credited us ~2 points and the field kept training (as ring craft) until it was far stronger in the ring than it looked */
+const keepGap=(G,me,op)=>effGap(G,me,op)-((G&&(G.season||1)>=2)?((op.lvl||1)-(me.lvl||1))*.15:0);
 /* v1.91.266 (Man, spec §6): lower-tier offers say something about the opponent (one tag) and sometimes about the night (ring condition) — small ±3–5% effects, from year 2 */
 const OPP_TAG={heavy:{n:"ハードパンチ",d:"相手のパンチがいつもより重い"},south:{n:"サウスポー",d:"攻撃が少し当たりにくい"},fastk:{n:"速いキック",d:"キックがいつもより当たる"},tank:{n:"スタミナ抜群",d:"インターバルの回復が早い"},glass:{n:"心が弱い",d:"プレッシャーをかけられるとすぐ気持ちが萎える"}};
 const RING_COND={ref:{n:"厳しいレフェリー",d:"首相撲をすぐ分ける。両者ともヒザが当たりにくい"},rain:{n:"雨、滑るリング",d:"両者ともキックを外しやすい"},crowd:{n:"観客は相手を応援",d:"こちらの士気 −"},heat:{n:"猛暑",d:"両者とも早くバテる"}};
@@ -2073,11 +2076,11 @@ function ensureVector(G){arcSync(G);const vy=arcYear(G,"vector");if(vy<1)return 
     if(!G.F[id]){G.F[id]=baseFighter(id,spec);G.F[id].lvl=id==="pailin"?8:6;G.F[id].met=true;created=true;}
     G.F[id].lab=true;G.F[id].gymName="バンコクのベクタージム";if(id==="pailin"){G.F[id].name=spec.name;G.F[id].full=spec.full;G.F[id].sprite="pailin";}
     if(!G.rank[div][id])G.rank[div][id]={pts:0,w:0,l:0,d:0};}syncFighterAges(G);return created;}
-function liftOpponent(f,target,maxGain){const delta=Math.min(maxGain,Math.max(0,target-ovr(f.a)-(f.vet||0)));if(delta<=0)return;
+function liftOpponent(f,target,maxGain,vcap){const delta=Math.min(maxGain,Math.max(0,target-ovr(f.a)-(f.vet||0)));if(delta<=0)return;
   const want=ovr(f.a)+(f.vet||0)+delta,goal=Math.min(19.7,want);for(let n=0;n<4;n++){const gap=goal-ovr(f.a),room=ATTRS.filter(([k])=>f.a[k]<19.95);if(gap<=.01||!room.length)break;
     const each=gap*ATTRS.length/room.length;for(const [k] of room)f.a[k]=Math.min(20,f.a[k]+each);}
   f.potential=Math.max(f.potential||14,Math.min(20,goal));
-  /* v1.83.3: whatever the stat ceiling cannot hold becomes ring craft */const short=want-ovr(f.a)-(f.vet||0);if(short>.05)f.vet=+Math.min(12,(f.vet||0)+short).toFixed(2);} /* v1.90: 12 (was 8) so the field keeps up with limit-broken fighters */
+  /* v1.83.3: whatever the stat ceiling cannot hold becomes ring craft */const short=want-ovr(f.a)-(f.vet||0);if(short>.05)f.vet=+Math.min(vcap!=null?Math.max(vcap,f.vet||0):12,(f.vet||0)+short).toFixed(2);} /* v1.90: 12 (was 8) so the field keeps up with limit-broken fighters */
 function lowerOpponent(f,target,maxDrop){let drop=Math.min(maxDrop,ovr(f.a)+(f.vet||0)-target);if(drop<=.05)return;
   const v=Math.min(f.vet||0,drop);if(v>0){f.vet=+((f.vet||0)-v).toFixed(2);drop-=v;}if(drop<=.05)return;
   for(const [k] of ATTRS)f.a[k]=Math.max(3,f.a[k]-drop);}
@@ -2093,7 +2096,7 @@ function ensureStageNPCs(G,through=stageOf(G.week)){const stages=["local",...(th
   G.rank=G.rank||{A:{},B:{}};for(const stage of stages)for(const div of ["A","B"]){G.rank[div]=G.rank[div]||{};
     STAGE_NPCS[stage][div].forEach(([name,level],i)=>{const id=`${{local:"l",district:"x",province:"p"}[stage]}${div}${i}`;if(G.F[id])return;if(stage!=="local")name=stageNpcName(G,stage,div,i)||name;
       const rng=mulberry32(G.seed+stableHash(id)+((G.season||1)-1)*977),f=G.F[id]=baseFighter(id,mkNPC(id,name,div,level,rng,i+2));
-      if((G.season||1)>=2){const best=Math.max(level,...roster(G).filter(x=>x.div===div).map(x=>effOvr(G,x))),gap=stage==="local"?-2:stage==="district"?-1.1:-.3;liftOpponent(f,Math.min(24.5,best+gap),20);}startLv(f);
+      if((G.season||1)>=2){const best=Math.max(level,...roster(G).filter(x=>x.div===div).map(x=>effOvr(G,x))),gap=stage==="local"?-2:stage==="district"?-1.1:-.3;liftOpponent(f,Math.min(24.5,best+gap),20,STAGE_VET[stage]);}startLv(f);
       if(stage==="district"){G.qual=G.qual||{A:[],B:[]};G.qual[div]=G.qual[div]||[];if(!G.qual[div].includes(id))G.qual[div].push(id);}
       G.rank[div][id]={pts:0,w:0,l:0,d:0};});}syncFighterAges(G);}
 /* v1.89.27: story rivals (Golden Tiger, Baiyok, Vector) track our best fighter in their division.
@@ -2107,18 +2110,21 @@ function storyRivalTarget(G,f,best,bestLab,year,d){const lab=!!f.lab,boss=f.id==
 /* v1.91.450 (Man: "the game should challenge — NPCs have a history and they train too"): the field keeps up.
    Each week, in every division we have fighters, at least KEEP_N camp fighters stay clearly above our best one; if fewer, the next-best
    train harder (a little each week, never a jump). Anyone we beat goes away, trains, and comes back asking for a rematch. Story Mode only. */
-var KEEP_N=3,KEEP_GAP=.9,KEEP_STEP=.3,GRUDGE_WK=5,GRUDGE_LIFT=.25;
+var KEEP_N=3,KEEP_GAP=.9,KEEP_STEP=.3,GRUDGE_WK=5,GRUDGE_LIFT=.25,KEEP_VET=3,STAGE_VET={local:1.5,district:2.5,province:3.5};
 const keepPool=(G,div)=>Object.values(G.F).filter(o=>o.div===div&&o.camp==="npc"&&!o.canon&&o.a);
-function npcKeepUp(G){if(!G||G.casual||!G.F)return [];const y1=(G.season||1)===1;if(y1&&G.week<12)return []; /* the first weeks stay gentle */
+function npcKeepUp(G){if(!G||G.casual||!G.F)return [];
+  /* v1.91.512: older saves — field fighters who stored more ring craft than the new caps shed it gradually (up to 1 point a week), never a sudden drop */
+  for(const o of Object.values(G.F)){if(o.camp!=="npc"||o.canon||!o.a||!(o.vet>0))continue;const st=/^[lxp][AB]\d/.test(o.id)?{l:"local",x:"district",p:"province"}[o.id[0]]:null,cap=st?STAGE_VET[st]:KEEP_VET;
+    if(o.vet>cap+.05)lowerOpponent(o,ovr(o.a)+cap,1);}const y1=(G.season||1)===1;if(y1&&G.week<12)return []; /* the first weeks stay gentle */
   const moved=[],w=gameWeek(G),need=y1?2:KEEP_N;G.grudge=G.grudge||{};
   for(const div of ["A","B"]){const mine=roster(G).filter(f=>f.div===div);if(!mine.length)continue;const pool=keepPool(G,div);if(!pool.length)continue;
-    const gapOf=o=>Math.min(...mine.map(f=>effGap(G,f,o)));
+    const gapOf=o=>Math.min(...mine.map(f=>keepGap(G,f,o)));
     const ranked=pool.map(o=>[o,gapOf(o)]).sort((a,b)=>b[1]-a[1]);const above=ranked.filter(x=>x[1]>=KEEP_GAP).length;
     if(above<need)for(const [o,g] of ranked.filter(x=>x[1]<KEEP_GAP).slice(0,need-above)){const b0=ovr(o.a)+(o.vet||0);
-      liftOpponent(o,b0+(KEEP_GAP+.3-g),Math.max(KEEP_STEP,(KEEP_GAP-g)*.12)); /* far behind (an old save) catches up in about two months, close behind a little each week */if(ovr(o.a)+(o.vet||0)-b0>.05)moved.push(o.name);}
+      liftOpponent(o,b0+(KEEP_GAP+.3-g),Math.max(KEEP_STEP,(KEEP_GAP-g)*.12),KEEP_VET); /* far behind (an old save) catches up in about two months, close behind a little each week */if(ovr(o.a)+(o.vet||0)-b0>.05)moved.push(o.name);}
     /* grudges: someone we beat trains toward a rematch */
     for(const o of pool){const R=G.grudge[o.id];if(!R||R.done)continue;const f=G.F[R.vs];if(!f||f.camp!=="player"){delete G.grudge[o.id];continue;}
-      const g=effGap(G,f,o);if(g<.6){const b0=ovr(o.a)+(o.vet||0);liftOpponent(o,b0+(.7-g),GRUDGE_LIFT);}}}
+      const g=keepGap(G,f,o);if(g<.6){const b0=ovr(o.a)+(o.vet||0);liftOpponent(o,b0+(.7-g),GRUDGE_LIFT,KEEP_VET);}}}
   if(moved.length&&w%3===0)G.lvNews=(G.lvNews||[]).concat([`${moved.slice(0,3).join(" · ")} がシリチャイジムに追いつこうと猛練習`]).slice(-3);
   return moved;}
 function grudgeMark(G,winner,loser,booking){if(!G||G.casual||!winner||!loser||winner.camp!=="player"||loser.camp!=="npc"||loser.canon)return;
@@ -7442,7 +7448,7 @@ const CAMP_YARD_OLD={drill:[14,20,128],stu:[6,124,150,154],coach:[40,112,130,118
 function campYard(ctx,G,t,S,P,L){
   const D=[];const chib=(look,key,x,y,sc,flip,dy)=>{const c=chibiCache(look,key+dy,{dy});D.push({y:y+32*sc,f:()=>{ctx.save();ctx.imageSmoothingEnabled=false;
     if(flip){ctx.translate((x+24*sc)*S,0);ctx.scale(-1,1);ctx.drawImage(c,0,y*S,24*S*sc,32*S*sc);}else ctx.drawImage(c,x*S,y*S,24*S*sc,32*S*sc);ctx.restore();}});};
-  const n=Math.min(14,campStudents(G)),srng=mulberry32(4242);const SAYS=L.says||["ふんっ！","やった！","クルー！","バシッ！","疲れた～","もう1回！","がんばれ！"];
+  const n=Math.min(14,campStudents(G)),srng=mulberry32(4242);const SAYS=L.says||["ふんっ！","やった！","クルー！","バシッ！","疲れた～","もう1回！","がんばれ！","膝！","もう一本！","ガード！"];
   const bubble=[];const bi=Math.floor(t/2600);const who=n?Math.floor(mulberry32(bi*31)()*n):-1;
   /* v1.91.380 (Man: "don't the students go home at night?"): they file out through the gate at sunset, two wait by the gate for a lift at night,
      and they walk back in at dawn. Fighters, the coach and the pets stay. */
@@ -9556,6 +9562,7 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   if(G&&G.pops&&G.pops.length&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&typeof popHTML==="function")UI.modal={type:"pop"}; /* v1.91.457 */
   if(G&&UI.petName!=null&&!UI.scene&&!UI.fight){if(UI.modal&&UI.modal.type!=="petname")UI.modalQ=UI.modal;UI.modal={type:"petname",i:UI.petName};UI.petName=null;} /* v1.80: naming comes first, whatever else is waiting */
   if(G&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&typeof lottoPending==="function"){const L=lottoPending(G);if(L)UI.modal=L;} /* v1.88 lottery */
+  if(G&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!G.ended&&typeof posterDue==="function"&&!(typeof casualOn==="function"&&casualOn(G))){const pb=posterDue(G);if(pb){pb.pst=1;UI.modal={type:"poster",bid:pb.id};try{window.MTM_STATS&&MTM_STATS.track("poster_show",{tier:pb.tier});}catch(e){}}} /* v1.91.512 fight posters */
   if(UI.modal)h+=modalHTML();
   if(G&&UI.montage)h+=montageHTML();
   if(G&&UI.fight)h+=fightHTML();
@@ -10063,7 +10070,7 @@ function fighterMini(f){const c=condition(f);const nb=nextBooking(f);
     <div class="minis" data-tip="コンディション ${c} · 疲労 ${Math.round(f.fatigue)}"><span>準備</span>${mini(c,condColor(c))}<span>疲労</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
     <span class="meta">${f.injury?"<span class=\"redt\">ケガ</span>":nb?`試合 第${nb.week}`:"空き"}${skReady(f)?" · <span class=\"goldt\">スキル！</span>":""}</span><span class="fmore">▸</span></button>`;}
 function fighterChip(f){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id);
-  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}"><span class="fmore">▸</span>${faceImg(f)}<div class="fci"><div class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${f.sp>0?"<span class=\"pill gold\">スキル</span>":""}${f.injury?"<span class=\"pill red\">ケガ</span>":""}</div>
+  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}"><span class="fmore">▸</span>${faceImg(f)}<div class="fci"><div class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${f.sp>0?"<span class=\"pill gold\">スキル</span>":""}${f.injury?"<span class=\"pill red\">ケガ</span>":""}${f.injury?"":`<span class="ffat" data-tip="疲労 ${Math.round(f.fatigue)}/100" aria-label="疲労 ${Math.round(f.fatigue)} / 100"><small>疲労</small>${mini(f.fatigue,f.fatigue>55?"var(--red)":f.fatigue>30?"var(--warn)":"var(--green)")}</span>`}</div>
     <div class="meta fcst">${f.injury?"<span class=\"redt\">療養中</span>":`<span class="${f.fatigue>55?"redt":f.fatigue>30?"warnt":"greent"}">${fatWord(f.fatigue)}</span>`} · ${nb?`試合 第${nb.week} vs ${esc(G.F[nb.b].name)}`:"試合なし"}</div></div></button>`;}
 
 /* v1.91.284 (Man): hover help on desktop — what each stat does */
@@ -11193,6 +11200,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="fighter"){body=fighterHTML(G.F[m.id]);foot=false;}if(m.type==="branch"&&typeof brModalHTML==="function"){body=brModalHTML(m.r);foot=false;}
   if(m.type==="consider"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=considerHTML(o);foot=false;}
   if(m.type==="whatsnew"){body=whatsNewHTML();foot=false;}
+  if(m.type==="poster"){body=posterModalHTML(m);foot=false;}
   if(m.type==="guide"){body=guideHTML(m.ch);foot=false;}
   if(m.type==="rambook"){body=(m.back?`<button class="btn sm ghost mback" data-act="fighter" data-id="${m.back}" data-v="skill">◂ 戻る</button>`:"")+ramBookHTML();}
   if(m.type==="coachsheet"){body=coachSheetHTML();foot=false;}
@@ -11927,6 +11935,8 @@ function cheerLines(f){const P=CHEER[f.id];if(!P)return [["お前ならできる
   const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const best=sh(P.filter(x=>x[2])),rest=sh(P.filter(x=>!x[2]));return sh([best[0],...rest.slice(0,2)].filter(Boolean));}
 const BIGFIGHT=b=>!!b&&(b.q==="belt"||["final","champ","region","intl","dream","lab"].includes(b.tier)); /* v1.91.362: walk-out music on the pre-fight screen */
+/* v1.91.512 (Man: "make x1/x2 differ more"): x2 now runs 2.2× and a new x3 runs 3.5× */
+const spdK=()=>({1:1,2:2.2,3:3.5})[UI.speed]||1;
 function openFight2(b,done){if(BIGFIGHT(b))try{AU.startMusic("bigfight");}catch(e){}/* v1.91.203 (Man): the iris now closes when the fight starts, not when the pre-fight sheet opens */warmCut(b.a);warmCut(b.b);UI.confirmTowel=false;UI.towelCoach=false;UI.fight={b,done,stage:"pre",plan:b.plan||"balanced",tac:{focus:"auto",pace:"steady",target:(b.tac&&b.tac.target)||"body"},F:null,shown:[],pending:[],timer:null,res:null,caption:null};render();if(b.watch)setTimeout(()=>{const U=UI.fight;if(U&&U.b===b&&U.stage==="pre")beginFight(false);},350);} /* v1.91.327: watch-only bouts start by themselves */
 // v1.46: side-by-side numbers before the bell (opponent hidden until scouted)
 /* v1.91.0: the fighter's style and the wheel, on her profile — the main heroines can change it with the school line they build */
@@ -12002,12 +12012,12 @@ function irisIn(cb,fromBlack){if(JUICE_RM()||typeof document==="undefined"){if(c
 function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
   const last=U.shown.filter(x=>x.ha!=null).slice(-1)[0];const sv=(s,k)=>F?(last?last[k]:s):100;
   const side=(f,cls,hp,sta)=>`<div class="fside ${cls}"><div class="fn">${f.canon||f.id==="pailin"?`<img class="face sm" src="${faceSrc(f.id,"happy")}" alt="">`:""}<b>${esc(f.name)}</b><span class="meta">Lv.${f.lvl}</span>${U.stage==="pre"?"":hotBadge(f,1)}</div>
-    <div class="meter">${hpGhost(cls,hp)}<i style="--v:${clamp(hp,0,100)}%;--bc:${hp>50?"var(--green)":hp>25?"var(--warn)":"var(--red)"}"></i></div><div class="meter thin"><i style="--v:${clamp(sta,0,100)}%;--bc:var(--gold)"></i></div>${cls==="a"&&UI.fight&&UI.fight.F?`<small class="stanum">⚡ ${Math.round(sta*UI.fight.F.A.staMax/100)}/${UI.fight.F.A.staMax}</small>`:""}</div>`;
+    <div class="meter">${hpGhost(cls,hp)}<i style="--v:${clamp(hp,0,100)}%;--bc:${hp>50?"var(--green)":hp>25?"var(--warn)":"var(--red)"}"></i></div><div class="meter thin"><i style="--v:${clamp(sta,0,100)}%;--bc:var(--gold)"></i></div></div>`;
   const hpN=(S,v)=>S&&S.f.hpX?v*100/(S.hp0||100):v; /* v1.90.13: a boss with extra hp shows her bar as a share of her own max */
   const hpA=F?hpN(F.A,sv(F.A.hp,"ha")):100,hpB=F?hpN(F.B,sv(F.B.hp,"hb")):100,stA=F?sv(F.A.sta,"sa"):100,stB=F?sv(F.B.sta,"sb"):100;
   let mid="";
   if(U.stage==="pre"){const c=condition(me);const P=personaOf(op);
-    mid=`<div class="pre px"><div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styleOf(me.a)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styleOf(op.a)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${typeof epPreHTML==="function"?epPreHTML(b):""}
+    mid=`<div class="pre px">${POSTER(b)?posterHTML(b,false)+weighHTML(b):""}<div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styleOf(me.a)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styleOf(op.a)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${typeof epPreHTML==="function"?epPreHTML(b):""}
      ${P?`<p class="quote">“${esc(P.line)}”</p>`:""}${h2hText(op)?`<p class="meta goldt center">${h2hText(op)}</p>`:""}${op.id==="ploy"&&(op.aura||0)>=.1&&(op.rec?.l||0)===0?`<p class="meta redt center">👑 無敗の天才 · 今年はまだ誰も彼女を倒せていない。誰よりも試合が読める</p>`:""}
      <div class="prebox"><div><small>作戦</small><b>${PLANS[U.plan].name}</b></div><div><small>目標</small><b>${TGT[U.tac.target]}</b></div><div><small>準備</small><b class="num">${c}</b></div></div>
      ${me.fatigue>25?`<p class="meta center warnt">疲労 ${Math.round(me.fatigue)} · リングに上がる体力 ${Math.round(clamp(100-me.fatigue*.4,40,100))}%、いつもより早くバテる</p>`:""}
@@ -12025,7 +12035,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}しばらく正確さと威力がアップ`:U.cutin.kind==="def"?"しばらく回避とカウンターがアップ":"体力回復"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>闘魂モード！</b><span>${esc(U.cutin.name)} の目つきが変わる · カウンターが強くなり、クリティカルが出やすい</span></div>`):""}
      ${U.stage==="corner"?"":liveStats()}`;
     // v1.21: one compact row — speed, then the 3 carried skills
-    if(U.stage==="playing")mid+=`<div class="fctl2"><div class="seg sm">${[["1","x1"],["2","x2"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="速さ ${t}">${t}</button>`).join("")}</div>${U.brawl?`<span class="meta skhint">リングサイドで観戦中 · 両者が自分で戦っている</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
+    if(U.stage==="playing")mid+=`<div class="fctl2"><div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="速さ ${t}">${t}</button>`).join("")}</div>${U.brawl?`<span class="meta skhint">リングサイドで観戦中 · 両者が自分で戦っている</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
     if(U.stage==="corner")mid+=cornerHTML(F);
     if(U.stage==="talk")mid+=U.b.think?thinkHTML():brawlTalkHTML();
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
@@ -12069,12 +12079,19 @@ function oilPoured(C){C.phase="rub";C.t0=performance.now();AU.sfx("level");rende
 function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];const rec=aiCorner(F,A,B);
   const note=B.sta<40?"相手がバテてきた":A.sta<40?"こっちのスタミナが少ない":A.rlanded<B.rlanded-2?"このラウンドはかなり打たれた":B.legs>20?"相手の脚が重くなってきた":A.rage?"まだ闘魂モード中！":"";
   const slots=(C.need||[]).map((k,i)=>{const g=C.got[i];return `<span class="cslot ${g==null?"":g===k?"ok":"bad"}" title="${CARE[k].name}" aria-label="${i+1}. ${CARE[k].name}"><i class="cn">${i+1}</i>${PIX[k]}</span>`;}).join('<i class="arr">›</i>');
-  return `<div class="corner px"><div class="chead"><b>インターバル ${F.round}</b><button class="chip cardbtn" data-act="cshow" aria-pressed="${!!U.cshow}">${U.cshow?F.cards.map((c,i)=>`R${i+1} ${c[0]}–${c[1]}`).join(" · "):"これまでのラウンドの採点を見る ▸"}</button><span class="chip">命中 ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="この試合で効いているカード">🃏×${A.scN}</span>`:""}</div>
+  /* v1.91.512 (Man: "I never read the score — I can't tell how"): one plain scoreboard — total, who leads and by how much, each round as a chip, punches landed this round */
+  const tA=F.cards.reduce((x,k)=>x+k[0],0),tB=F.cards.reduce((x,k)=>x+k[1],0),dd=tA-tB,left=F.rounds-F.round;
+  const lead=dd>0?`<b class="lead up">リード ${dd}点</b>`:dd<0?`<b class="lead dn">ビハインド ${-dd}点</b>`:`<b class="lead ev">ポイント同点</b>`;
+  const rcs=F.cards.map((k,i)=>`<span class="rc ${k[0]>k[1]?"w":k[0]<k[1]?"l":"d"}"><small>R${i+1}</small>${k[0]}–${k[1]}</span>`).join("");
+  /* v1.91.512 (Man): one slim line — round, score, lead; round-by-round folds away behind a tap */
+  const score=`<div class="cscore"><div class="cst"><b class="crn">インターバル ${F.round}</b><b class="num big">${tA}<i>–</i>${tB}</b>${lead}<button class="chip cardbtn" data-act="cshow" aria-expanded="${!!U.cshow}">${U.cshow?"閉じる ▴":"各ラウンド ▾"}</button></div>
+    ${U.cshow?`<div class="crds">${rcs}<span class="meta">${left>0?`${left} ラウンド`:"最終ラウンド終了"} · このラウンドの有効打 ${A.rlanded}–${B.rlanded}</span></div>`:""}${note||A.scN?`<div class="cnote">${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="この試合で効いているカード">🃏×${A.scN}</span>`:""}</div>`:""}</div>`;
+  return `<div class="corner px">${score}
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}手当て済み · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"すっかりリフレッシュ！":C.q>0?"少し良くなった":"あまり良くならない"):"この順番でやる"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
    <div class="ohead"><b>次のラウンドの指示</b>${coachOn()?`<button class="btn sm" data-act="chint">クルーのアドバイス</button>`:""}</div>
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
-   <div class="cfoot"><button class="towel" data-act="towel" aria-label="タオルを投げて降参">${PIX.flag}<span>タオル</span></button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`開始 第${F.round+1} ▸`:"指示を選ぶ ↑"}</button></div>
+   <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="タオルを投げる" title="タオルを投げる">${PIX.flag}</button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`開始 第${F.round+1} ▸`:"指示を選ぶ ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint
 // v1.21: only suggest what can actually be learned now, favour the carried 3, flag fresh unlocks, and vary the pick
@@ -12276,7 +12293,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     else if(e.ev==="skill"){U.cutin={id:e.rid,name:e.an,side:sd,t:now,skill:e.skn,kind:e.skk,w:e.w};AU.sfx(e.skk==="rec"?"level":"kd");AU.cheer(.7);wait=2000;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},1900);}
     if(e.ev==="rage"){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
   if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}
-  render();U.timer=setTimeout(tick,(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?400:wait)/(UI.speed===2?2:1));}
+  render();U.timer=setTimeout(tick,(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?400:wait)/spdK());}
 function fskip(){const U=UI.fight;clearTimeout(U.timer);while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
   const ko=rest.find(x=>x.ev==="ko");if(ko)FS.play({...ko,side:sideOf(ko,U.F)},performance.now());roundFinish(U.F);roundEnd();}
 function roundEnd(){const U=UI.fight;clearTimeout(U.timer);const F=U.F;if(U.brawl){brawlEnd();return;}
@@ -12309,7 +12326,7 @@ function thinkNext(){const U=UI.fight;if(!U||U.stage!=="talk"||!U.b.think)return
 function brawlPick(i){const U=UI.fight;if(!U||!U.brawl||!U.brawl.q)return;const o=U.brawl.q.opts[i];if(!o)return;
   U.brawl.sc+=o[1];U.brawl.q=null;U.brawl.asked++;U.caption={text:o[2],side:""};AU.sfx(o[1]>=2?"level":"ui");if(o[1]<0)AU.cheer(.8);
   if(U.brawl.asked>=BRAWL_AT.length&&U.brawl.sc>=5){U.brawl.stopped=true;U.stage="playing";render();U.timer=setTimeout(brawlEnd,1800);return;}
-  U.stage="playing";render();U.timer=setTimeout(tick,1600/(UI.speed===2?2:1));}
+  U.stage="playing";render();U.timer=setTimeout(tick,1600/spdK());}
 function brawlEnd(){const U=UI.fight;if(!U||U.stage==="done")return;clearTimeout(U.timer);U.stage="done";const F=U.F;AU.sfx("bell1");
   U.caption={text:U.brawl.stopped?"2人が同時にガードを下ろす。このラウンドはここまで":"ラウンド終了！ どちらも一歩も引かない",side:""};render();}
 function brawlDoneHTML(){const U=UI.fight,B=U.brawl;
@@ -12456,6 +12473,7 @@ const ACT={
   skselx:()=>{UI.skSel=null;render();},
   skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},
   newsok:()=>{const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||PATCH;G.newsSeen=P.id;UI.modal=null;save();const N=nextPatch();if(N)UI.modal={type:"whatsnew",id:N.id};render();},
+  postersave:d=>{posterSave(d.v);},
   closeModal:()=>{const m=UI.modal;if(m&&/^xmas(gang|tum)$/.test(m.type)&&typeof xopenHub==="function"&&xmasOf(G)&&(G.mail||[]).some(x=>x.ev==="xmas")){xopenHub();return;} /* v1.91.379 (Man): ✕ on the Santa siege / fake-reindeer page goes back to the Christmas event page, not the camp */if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
   trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name}が潜在能力を使用「${t.name}"`);},
@@ -12578,7 +12596,7 @@ const ACT={
   montageDone:()=>montageDone(),
   plan:d=>{UI.fight.plan=d.v;render();},
   fstart:()=>beginFight(false),fquick:()=>beginFight(true),fskip:()=>fskip(),fskill:d=>fskill(d.v),
-  fspeed:d=>{UI.speed=+d.v===2?2:1;render();},
+  fspeed:d=>{UI.speed=[1,2,3].includes(+d.v)?+d.v:1;render();},
   tac:d=>{UI.fight.tac[d.k]=d.v;render();},
   tpick:d=>{if(handLocked(G.F[d.id]))return;UI.modal={type:"tpick",id:d.id};render();},
   tpickok:d=>{UI.modal=null;ACT.tlock(d);},
@@ -12891,6 +12909,50 @@ function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;c
   later(end+650+cards.length*520+900,()=>{H.classList.add("done");});}
 
 
+/* ---------- v1.91.512 (Man 19 Dec: "more Muay Thai"): fight posters + weigh-in ----------
+   Big fights get a Thai fight poster once, when they are booked (full screen, tap to close, save the picture),
+   and a small copy on the pre-fight screen. Ordinary fights get none, so a poster always means "this one matters".
+   The weigh-in is atmosphere only: a scale, her weight and the class limit; she always makes weight. */
+const POSTER=b=>!!b&&(BIGFIGHT(b)||["semi","tigerfin"].includes(b.tier));
+const POSTER_VENUE={semi:"県のお祭りリング",final:"県のお祭りリング",champ:"タイトルマッチのリング",region:"地方スタジアム",intl:"国際スタジアム",tigerfin:"ゴールデンタイガーのリング",dream:"夢のリング",lab:"ベクターのテストリング"};
+const WCLASS={A:{lb:130,kg:58.97,name:"スーパーフェザー級"},B:{lb:118,kg:53.52,name:"バンタム級"}};
+const POSTER_SCALE_PX=pxIcon(["....kkkk....","....kyyk....","..kkkkkkkk..",".kwwwwwwwwk.",".kwkkkkkkwk.",".kwkyyyykwk.",".kwkkkkkkwk.",".kwwwwwwwwk.",".kwwwwwwwwk.",".kkkkkkkkkk.","..kk....kk..","............"],{"k":"#2a2140","w":"#e9e4f5","y":"#ffd34d"});
+function posterDue(G){return (G.bookings||[]).find(b=>POSTER(b)&&!b.pst&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]&&b.week>=G.week)||null;}
+function posterArt(f){if(!f)return null;try{if(f.canon||f.id==="pailin"||(typeof REGIONAL_IDS!=="undefined"&&REGIONAL_IDS.includes(f.id)))return stand(f.id);const v=npcImg({who:f.name});return v?`${ASSET}${v}.webp`:null;}catch(e){return null;}}
+function posterCamp(f){return f.camp==="player"?"シリチャイジム":f.gymName||(f.lab?"ベクタージム":f.canon&&f.camp==="rival"?"黄金虎ジム":"");}
+function posterSide(f,cls){const a=posterArt(f);return `<div class="pside ${cls}">${a?`<img class="pstand" src="${a}" alt="">`:`<canvas class="face npcface pspr" width="96" height="96" data-sprite="${f.id}" data-mode="guard" style="--c:${f.color}" aria-hidden="true"></canvas>`}<div class="pname"><b>${esc(f.name)}</b>${posterCamp(f)?`<small>${esc(posterCamp(f))}</small>`:""}</div></div>`;}
+function posterTitle(b){return b.title||(b.tierName)||(TIER[b.tier]&&TIER[b.tier].name)||"大一番";}
+function posterHTML(b,big){const me=G.F[b.a],op=G.F[b.b];if(!me||!op)return "";const when=b.week===G.week?"今夜！":`第 ${b.week} · 第${G.season||1}`;
+  return `<div class="poster ${big?"big":"sm"}" role="img" aria-label="試合ポスター ${esc(posterTitle(b))} ${esc(me.name)} 対 ${esc(op.name)}"><div class="ptop"><small>ムエタイ興行</small><b>${esc(posterTitle(b))}</b></div>
+    <div class="pmid">${posterSide(me,"a")}<span class="pvs">VS</span>${posterSide(op,"b")}</div>
+    <div class="pbot"><b>${when}</b><span>${POSTER_VENUE[b.tier]||"リング"}${big?` · ${b.rounds||5}ラウンド · ワイクルー・ラムムエイ · 生演奏のピー楽団`:""}</span>${big?`<small>リングサイド 500 · 一般席 200 バーツ</small>`:""}</div></div>`;}
+function posterModalHTML(m){const b=(G.bookings||[]).find(x=>x.id===m.bid);if(!b){UI.modal=null;return "";}
+  return `<h2 class="sr">試合ポスター</h2>${posterHTML(b,true)}<div class="center endbtns"><button class="btn" data-act="postersave" data-v="${b.id}">画像を保存</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
+/* the picture for sharing: drawn on a canvas from the same parts (no screenshots of the DOM) */
+async function posterSave(bid){const b=(G.bookings||[]).find(x=>x.id===bid);if(!b)return;const me=G.F[b.a],op=G.F[b.b],W=720,H=960,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const font=getComputedStyle(document.body).fontFamily;const load=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s;});
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#ffd34d");g.addColorStop(.55,"#ff9a2e");g.addColorStop(1,"#c8102e");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle="#c8102e";x.fillRect(0,0,W,150);x.fillStyle="#1b1530";x.fillRect(0,H-170,W,170);
+  x.textAlign="center";x.fillStyle="#ffd34d";x.font=`700 30px ${font}`;x.fillText("ムエタイ興行",W/2,48);x.fillStyle="#fff";x.font=`800 58px ${font}`;x.fillText(posterTitle(b),W/2,118,W-40);
+  const side=async(f,cx)=>{const a=await load(posterArt(f));const top=170,h=520;if(a){const sh=a.height*.5,sw=sh*340/(h*.95),sx=(a.width-sw)/2;x.save();x.beginPath();x.rect(cx-170,top,340,h);x.clip();x.drawImage(a,sx,0,sw,sh,cx-170,top,340,h*.95);x.restore();} /* top half only */
+      else{const c=document.querySelector(`.poster canvas[data-sprite="${f.id}"]`);x.imageSmoothingEnabled=false;if(c)x.drawImage(c,cx-150,top+80,300,300);}
+      x.fillStyle=f.camp==="player"?"#c8102e":"#1f4fb8";x.fillRect(cx-170,top+h-60,340,70);x.fillStyle="#fff";x.font=`800 36px ${font}`;x.fillText(f.name,cx,top+h-14,320);
+      const c2=posterCamp(f);if(c2){x.fillStyle="#1b1530";x.font=`700 24px ${font}`;x.fillText(c2,cx,top+h+40,320);}};
+  await side(me,W*.27);await side(op,W*.73);
+  x.font=`900 84px ${font}`;x.lineWidth=10;x.strokeStyle="#1b1530";x.strokeText("VS",W/2,300);x.fillStyle="#ffd34d";x.fillText("VS",W/2,300);
+  x.fillStyle="#ffd34d";x.font=`800 38px ${font}`;x.fillText(b.week===G.week?"今夜！":`第 ${b.week} · 第${G.season||1}`,W/2,H-112);
+  x.fillStyle="#fff";x.font=`600 26px ${font}`;x.fillText(`${POSTER_VENUE[b.tier]||"リング"} · ${b.rounds||5}ラウンド · ワイクルー・ラムムエイ · 生演奏のピー楽団`,W/2,H-68,W-40);
+  x.fillStyle="#c9bfe6";x.font=`500 20px ${font}`;x.fillText("Muay Thai Moe · manmercy.github.io/muay-thai-moe",W/2,H-28);
+  cv.toBlob(async bl=>{if(!bl)return;const file=new File([bl],"muaythaimoe_poster.png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:posterTitle(b)});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="muaythaimoe_poster.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("ポスターを保存しました");},"image/png");
+  try{window.MTM_STATS&&MTM_STATS.track("poster_save",{tier:b.tier});}catch(e){}}
+/* weigh-in: a stable weight per fighter just under her class limit (Mali 49 kg per the design pack) */
+function weighKg(f){const C=WCLASS[f.div]||WCLASS.A;if(f.id==="mali")return 49.0;let h=0;for(const c of String(f.id))h=(h*31+c.charCodeAt(0))%997;return Math.round((C.kg-.3-(h%12)/10)*10)/10;}
+const WEIGH_LINE=["楽々パス、ご飯を食べてこい","リミットぴったり、もう汗を出さなくていい","今夜はムーガタ禁止だ","体が軽い、足が速く動くぞ"];
+function weighHTML(b){if(!POSTER(b))return "";const me=G.F[b.a],op=G.F[b.b],C=WCLASS[me.div]||WCLASS.A;
+  return `<div class="weigh px">${POSTER_SCALE_PX}<span><b>計量パス</b> · ${C.lb} ポンド (${C.kg.toFixed(1)} kg)<small>${esc(me.name)} ${weighKg(me).toFixed(1)} kg · ${esc(op.name)} ${weighKg(op).toFixed(1)} kg · ${coachNm()}: ${WEIGH_LINE[(b.week+(G.season||1))%WEIGH_LINE.length]}</small></span></div>`;}
+
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:
    - the corner crew (hired for the camp, paid a small retainer every week plus a fee for each fight they work)
@@ -13192,7 +13254,13 @@ function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="l
   if(m.kind==="loan")return typeof loanOk==="function"&&loanOk(G)?"act":"";if(m.kind==="job"||m.kind==="event")return "act";return "";}
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
 function mailDel(ids){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||mailKeep(m));return n0-G.mail.length;}
-function mailBadge(){if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
+/* v1.91.512 (Man): festival letters leave the mailbox by themselves once their time is up — Loy Krathong 8 game weeks after it arrived,
+   Christmas once the real festival window has closed. Scores, outfits and rewards stay in the save; only the letter goes. */
+const EV_MAIL_WEEKS=8;
+function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek(G);
+  const gone=m=>m.kind==="event"&&((m.ev==="loy"&&now-(((m.season||1)-1)*52+(m.wk||1))>=EV_MAIL_WEEKS)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
+  if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
+function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
 const BILLS=[["Subdistrict Municipality",G=>`Fine: ${petIntro(G,"rooster")} crowing above the legal limit at 4 a.m. (14 complaints)`,300,G=>hasPet(G,"rooster")],
  ["Uncle Wang, motorbike taxi","Windshield repair: a kick knocked something off the bag and over the fence",800],
@@ -13417,7 +13485,7 @@ function questExtra(done,rng){if(!G||G.ended)return false;G.gang=G.gang||{st:0,n
 function loyMailHot(m){evSettle(m);if(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow"))return !m.done&&!m.expired;if(m.kind==="event"&&m.ev==="xmas")return !!(typeof xmasOf==="function"&&xmasOf(G)); /* v1.91.318 (Man): the Christmas letter always has the green event frame; it blinks while something is left today (xmasHot), then goes calm */return m.kind==="event"&&m.ev==="loy";} /* v1.90.4: the Loy invitation always glows green so it is easy to find again */
 /* v1.91.72 (Man): Naka League letters are green with a blinking green frame, regional letters have a blinking blue frame, the black card is black with a blinking red frame */
 function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไม่มีชื่อผู้ส่ง|no sender/i.test(f))return "black";if(/นาคา|Naka|ไม่ลงชื่อ|Unsigned/i.test(f))return "naka";if(/แชมป์ภาค|regional champ/i.test(f))return "region";return "";}
-function mailListHTML(){const L=G.mail||[];
+function mailListHTML(){evMailSweep(G);const L=G.mail||[];
   const nd=mailDelN();const bulk=!nd?"":UI.mdelAll?`<div class="mdelask"><span>Delete ${nd} letters? This can't be undone</span><button class="btn sm" data-act="mdelno">Keep</button><button class="btn sm red" data-act="mdelallok">Delete ${nd} letters</button></div>`:`<div class="mdelbar"><small>🔒 Event letters and letters still waiting on an answer are never deleted</small><button class="btn sm ghost" data-act="mdelall">🗑 Delete read (${nd})</button></div>`;
   return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${bulk}${L.length?`<div class="mlist2">${L.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||(m.ev==="xmas"&&!(typeof xmasHot==="function"&&xmasHot(G)))?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mk ${m.kind}">${{letter:"Letter",take:"収入",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery"}[m.kind]||"Letter"}</span><span class="mt"><b>${esc(m.title)}</b><small>${esc(m.from)} · 週 ${m.wk}${m.expired?" · expired":m.done?" · handled":m.expAbs!=null?` · by week ${((m.expAbs-1)%52)+1}`:""}</small></span>${mailOpen(m)?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}`;}
 function letterHTML(m){m.read=true;let act="";
@@ -13591,9 +13659,10 @@ const dmOfferOn=G=>!(G.dm&&!G.dm.done)&&DM_WEEKS.includes(G.week)&&!(G.dmSeenSea
 const dmMine=id=>G.F[id]&&G.F[id].camp==="player";
 const dmCanEnter=f=>!!f&&f.camp==="player"&&!f.injury&&!isBooked(G,f.id,G.week);
 function dmBuild(G,mine){mine=[...new Set(mine)].filter(id=>G.F[id]&&G.F[id].camp==="player"&&!G.F[id].injury&&!isBooked(G,id,G.week)).slice(0,3);if(!mine.length)return null;const pool=Object.values(G.F).filter(f=>!mine.includes(f.id)&&f.camp!=="player"&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&f.div!=="X"&&!isBooked(G,f.id,G.week));
-  const avg=mine.reduce((s,id)=>s+ovr(G.F[id].a),0)/mine.length;
+  /* v1.91.512: matched on real ring strength (stats + ring craft / our hidden edge), not raw stats — late-game fields carry their edge as ring craft */
+  const avg=mine.reduce((s,id)=>s+effOvr(G,G.F[id]),0)/mine.length;
   const stars=["ploy","fah"].filter(id=>pool.some(f=>f.id===id));
-  const rest=pool.filter(f=>!stars.includes(f.id)).map(f=>[f,Math.abs(ovr(f.a)-(avg+.4))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0].id);
+  const rest=pool.filter(f=>!stars.includes(f.id)).map(f=>[f,Math.abs(effOvr(G,f)-(avg+.4))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0].id);
   let others=[...stars,...rest].slice(0,8-mine.length);
 
   const slots=Array(8).fill(null);[0,4,2,6].slice(0,mine.length).forEach((p,i)=>slots[p]=mine[i]);

@@ -453,7 +453,7 @@ const CAMP_YARD_OLD={drill:[14,20,128],stu:[6,124,150,154],coach:[40,112,130,118
 function campYard(ctx,G,t,S,P,L){
   const D=[];const chib=(look,key,x,y,sc,flip,dy)=>{const c=chibiCache(look,key+dy,{dy});D.push({y:y+32*sc,f:()=>{ctx.save();ctx.imageSmoothingEnabled=false;
     if(flip){ctx.translate((x+24*sc)*S,0);ctx.scale(-1,1);ctx.drawImage(c,0,y*S,24*S*sc,32*S*sc);}else ctx.drawImage(c,x*S,y*S,24*S*sc,32*S*sc);ctx.restore();}});};
-  const n=Math.min(14,campStudents(G)),srng=mulberry32(4242);const SAYS=L.says||["ふんっ！","やった！","クルー！","バシッ！","疲れた～","もう1回！","がんばれ！"];
+  const n=Math.min(14,campStudents(G)),srng=mulberry32(4242);const SAYS=L.says||["ふんっ！","やった！","クルー！","バシッ！","疲れた～","もう1回！","がんばれ！","膝！","もう一本！","ガード！"];
   const bubble=[];const bi=Math.floor(t/2600);const who=n?Math.floor(mulberry32(bi*31)()*n):-1;
   /* v1.91.380 (Man: "don't the students go home at night?"): they file out through the gate at sunset, two wait by the gate for a lift at night,
      and they walk back in at dawn. Fighters, the coach and the pets stay. */

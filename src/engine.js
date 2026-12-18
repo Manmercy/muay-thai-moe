@@ -486,15 +486,15 @@ function syncFighterAges(G){
 
 // ---------- TRAINING ----------
 const PRESETS={
-  balanced:{name:"สมดุล",w:Object.fromEntries(ATTRS.map(([k])=>[k,.22])),load:2,desc:"พัฒนาทุกด้านเท่า ๆ กัน แต่ช้ากว่าโปรแกรมเน้น"},
-  punch:{name:"เน้นหมัด",w:{punch:1,power:.5,counter:.5,speed:.3},load:2,desc:"สายมวยหมัด: หมัด พลัง สวนกลับ"},
-  kick:{name:"เน้นเตะ",w:{kick:1,foot:.6,speed:.4},load:2,desc:"สายมวยเตะ: เตะ ฟุตเวิร์ก ความเร็ว"},
-  knee:{name:"เข่า-คลินช์",w:{knee:1,clinch:1,stamina:.4},load:2.5,desc:"สายมวยเข่า: ล็อกคอ ตีเข่า ความอึด"},
-  elbow:{name:"ศอก-วงใน",w:{elbow:1,clinch:.5,power:.5},load:2.5,desc:"สายมวยศอก: ระยะประชิด พลังระเบิด"},
-  defense:{name:"ป้องกัน-สวน",w:{guard:1,counter:.8,iq:.6,comp:.3},load:1.5,desc:"สายมวยฝีมือ: การ์ด อ่านเกม ใจนิ่ง"},
-  cond:{name:"ฟิตร่างกาย",w:{stamina:1,power:.6,speed:.6,dur:.5},load:3,desc:"วิ่ง กระโดดเชือก เวท เหนื่อยมาก"},
-  prep:{name:"เตรียมไฟต์",w:{iq:.4,comp:.4},load:.7,desc:"ลดโหลด ซ้อมแผน (+ความพร้อมในไฟต์ถัดไป)"},
-  rest:{name:"พักฟื้น",w:{},load:0,desc:"ลดความล้าเร็ว ขวัญกำลังใจดีขึ้น"},
+  balanced:{name:"สมดุล",w:Object.fromEntries(ATTRS.map(([k])=>[k,.22])),load:2,desc:"วิ่งเช้า ซ้อมเงา ล่อเป้า ตีกระสอบ ครบสูตรค่าย · ทุกด้านเท่า ๆ กัน แต่ช้ากว่าโปรแกรมเน้น"},
+  punch:{name:"เน้นหมัด",w:{punch:1,power:.5,counter:.5,speed:.3},load:2,desc:"ล่อเป้าหมัดชุดกับครู · หมัด พลัง สวนกลับ"},
+  kick:{name:"เน้นเตะ",w:{kick:1,foot:.6,speed:.4},load:2,desc:"เตะกระสอบวันละร้อยลูก ล่อเป้าเตะ · เตะ ฟุตเวิร์ก ความเร็ว"},
+  knee:{name:"เข่า-คลินช์",w:{knee:1,clinch:1,stamina:.4},load:2.5,desc:"คลุกวงใน ปล้ำคอ ตีเข่ากระสอบ · ล็อกคอ ตีเข่า ความอึด"},
+  elbow:{name:"ศอก-วงใน",w:{elbow:1,clinch:.5,power:.5},load:2.5,desc:"ล่อเป้าศอก ซ้อมวงในประชิด · ระยะประชิด พลังระเบิด"},
+  defense:{name:"ป้องกัน-สวน",w:{guard:1,counter:.8,iq:.6,comp:.3},load:1.5,desc:"ซ้อมยกกับครู ปิดแล้วสวน · การ์ด อ่านเกม ใจนิ่ง"},
+  cond:{name:"ฟิตร่างกาย",w:{stamina:1,power:.6,speed:.6,dur:.5},load:3,desc:"วิ่งตีห้า กระโดดเชือก ทำเหงื่อ · เหนื่อยมาก"},
+  prep:{name:"เตรียมไฟต์",w:{iq:.4,comp:.4},load:.7,desc:"ซ้อมเบา ซ้อมเงา ไล่แผนกับครู (+ความพร้อมในไฟต์ถัดไป)"},
+  rest:{name:"พักฟื้น",w:{},load:0,desc:"นวดน้ำมันมวย นอนเต็มอิ่ม · ลดความล้าเร็ว ขวัญกำลังใจดีขึ้น"},
 };
 /* v1.91.384: Quick Mode is one year with one fighter — training pays off faster so the player's choices show in the results (tuned by bot runs, see pending-report) */
 var QUICK_GROW=1.85;
