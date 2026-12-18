@@ -770,7 +770,7 @@ function fighterMini(f){const c=condition(f);const nb=nextBooking(f);
     <div class="minis" data-tip="ความพร้อม ${c} · ความล้า ${Math.round(f.fatigue)}"><span>พร้อม</span>${mini(c,condColor(c))}<span>ล้า</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
     <span class="meta">${f.injury?'<span class="redt">บาดเจ็บ</span>':nb?`ชก สัปดาห์ ${nb.week}`:"ว่าง"}${skReady(f)?' · <span class="goldt">สกิล!</span>':""}</span><span class="fmore">▸</span></button>`;}
 function fighterChip(f){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id);
-  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="ดูสถานะและข้อมูล ${esc(f.name)}"><span class="fmore">▸</span>${faceImg(f)}<div class="fci"><div class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${f.sp>0?'<span class="pill gold">สกิล</span>':""}${f.injury?'<span class="pill red">เจ็บ</span>':""}</div>
+  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="ดูสถานะและข้อมูล ${esc(f.name)}"><span class="fmore">▸</span>${faceImg(f)}<div class="fci"><div class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${f.sp>0?'<span class="pill gold">สกิล</span>':""}${f.injury?'<span class="pill red">เจ็บ</span>':""}${f.injury?"":`<span class="ffat" data-tip="ความล้า ${Math.round(f.fatigue)}/100" aria-label="ความล้า ${Math.round(f.fatigue)} จาก 100"><small>ล้า</small>${mini(f.fatigue,f.fatigue>55?"var(--red)":f.fatigue>30?"var(--warn)":"var(--green)")}</span>`}</div>
     <div class="meta fcst">${f.injury?'<span class="redt">พักรักษาตัว</span>':`<span class="${f.fatigue>55?"redt":f.fatigue>30?"warnt":"greent"}">${fatWord(f.fatigue)}</span>`} · ${nb?`ชก สัปดาห์ ${nb.week} vs ${esc(G.F[nb.b].name)}`:"ยังไม่มีไฟต์"}</div></div></button>`;}
 
 /* v1.91.284 (Man): hover help on desktop — what each stat does */
@@ -2776,12 +2776,18 @@ function oilPoured(C){C.phase="rub";C.t0=performance.now();AU.sfx("level");rende
 function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];const rec=aiCorner(F,A,B);
   const note=B.sta<40?"คู่ชกเริ่มหมดแรง":A.sta<40?"เราแรงเหลือน้อย":A.rlanded<B.rlanded-2?"ยกนี้เราโดนเยอะ":B.legs>20?"ขาคู่ชกเริ่มหนัก":A.rage?"ยังเลือดเดือดอยู่!":"";
   const slots=(C.need||[]).map((k,i)=>{const g=C.got[i];return `<span class="cslot ${g==null?"":g===k?"ok":"bad"}" title="${CARE[k].name}" aria-label="${i+1}. ${CARE[k].name}"><i class="cn">${i+1}</i>${PIX[k]}</span>`;}).join('<i class="arr">›</i>');
-  return `<div class="corner px"><div class="chead"><b>พักยก ${F.round}</b><button class="chip cardbtn" data-act="cshow" aria-pressed="${!!U.cshow}">${U.cshow?F.cards.map((c,i)=>`ย${i+1} ${c[0]}–${c[1]}`).join(" · "):"ดูคะแนนยกที่ผ่านมา ▸"}</button><span class="chip">เข้าเป้า ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="การ์ดทำงานในไฟต์นี้">🃏×${A.scN}</span>`:""}</div>
+  /* v1.91.512 (Man: "I never read the score — I can't tell how"): one plain scoreboard — total, who leads and by how much, each round as a chip, punches landed this round */
+  const tA=F.cards.reduce((x,k)=>x+k[0],0),tB=F.cards.reduce((x,k)=>x+k[1],0),dd=tA-tB,left=F.rounds-F.round;
+  const lead=dd>0?`<b class="lead up">${esc(A.name)}นำ ${dd} แต้ม</b>`:dd<0?`<b class="lead dn">ตามอยู่ ${-dd} แต้ม</b>`:`<b class="lead ev">คะแนนเท่ากัน</b>`;
+  const rcs=F.cards.map((k,i)=>`<span class="rc ${k[0]>k[1]?"w":k[0]<k[1]?"l":"d"}"><small>ยก ${i+1}</small>${k[0]}–${k[1]}</span>`).join("");
+  const score=`<div class="cscore"><div class="chead"><b>พักยก ${F.round}</b><span class="meta">${left>0?`เหลืออีก ${left} ยก`:"ยกสุดท้ายจบแล้ว"} · ยกนี้เข้าเป้า ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="การ์ดทำงานในไฟต์นี้">🃏×${A.scN}</span>`:""}</div>
+    <div class="cst"><span class="who">${esc(A.name)}</span><b class="num big">${tA}<i>–</i>${tB}</b><span class="who b">${esc(B.name)}</span></div>
+    <div class="csl">${lead}<span class="crds">${rcs}</span></div></div>`;
+  return `<div class="corner px">${score}
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}จัดการให้แล้ว · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"สดชื่นเต็มที่!":C.q>0?"ดีขึ้นนิดหน่อย":"ยังไม่ค่อยดีขึ้น"):"ทำตามลำดับนี้"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
-   <div class="ohead"><b>คำสั่งยกถัดไป</b>${coachOn()?`<button class="btn sm" data-act="chint">คำแนะนำครู</button>`:""}</div>
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
-   <div class="cfoot"><button class="towel" data-act="towel" aria-label="โยนผ้ายอมแพ้">${PIX.flag}<span>ผ้าขาว</span></button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`เริ่มยก ${F.round+1} ▸`:"เลือกคำสั่ง ↑"}</button></div>
+   <div class="cfoot"><button class="towel" data-act="towel" aria-label="โยนผ้ายอมแพ้">${PIX.flag}<span>ผ้าขาว</span></button>${coachOn()?`<button class="btn sm chint" data-act="chint">คำแนะนำครู</button>`:""}<button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`เริ่มยก ${F.round+1} ▸`:"เลือกคำสั่ง ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint
 // v1.21: only suggest what can actually be learned now, favour the carried 3, flag fresh unlocks, and vary the pick

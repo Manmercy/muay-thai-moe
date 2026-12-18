@@ -679,8 +679,6 @@ td,th{padding:6px 6px}
 .caption.ov{position:absolute;left:8px;right:8px;bottom:8px;min-height:0;padding:6px 10px;font-size:clamp(14px,2.2vw,18px);line-height:1.4;background:rgba(16,12,30,.86);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stagewrap .cards{bottom:auto;top:44px;left:auto;right:8px;transform:none;flex-direction:column;align-items:flex-end}
 .stagewrap .cards span{font-size:13px;padding:1px 5px}
-.fight.incorner #fstage{height:22vh;width:auto;max-width:100%;margin:0 auto}
-.fight.incorner .stagewrap{display:flex;justify-content:center}
 .fight.incorner .logd{display:none}
 .fight.incorner .cfoot{position:sticky;bottom:0;background:var(--panel,#221d40);padding:8px 0;margin-bottom:-8px;z-index:2}
 .live{margin-top:4px;padding:4px 8px}
@@ -1227,8 +1225,6 @@ details.skhelp summary{color:var(--muted);font-size:13px}
 .fight.isdone .live{display:none}.fight.isdone .caption.ov{display:none}
 .fight.isdone .result{padding:10px;gap:5px}.fight.isdone .result .big{font-size:clamp(28px,6vw,40px)}
 .fight.isdone .insight{margin:0;padding:6px 10px;font-size:13px}.fight.isdone .statgrid{font-size:13px;gap:1px 10px}
-/* v1.91.512 (Man, phone): iOS Safari measures media height with its toolbars hidden, so a ~660px visible screen still read as >720 and the ring + corner overflowed (and jumped as the toolbars slid) — phones always drop the ring at the corner */
-@media (max-height:720px),(max-width:760px){.fight.incorner .stagewrap{display:none}.fight.incorner .fhead{position:sticky;top:0}}
 @media (max-height:720px){
   .fight.isdone #fstage{height:15vh}.fight.isdone .obub{display:none}}
 
@@ -2783,7 +2779,6 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .gmore{margin:10px 0}.gmore summary{cursor:pointer;color:var(--gold);font-weight:700;padding:6px 0}
 /* v1.91.203 (Man, phone video): opponent HP ghost drains from the right like her bar; corner fits a phone screen; Death Match pick shows who can't enter */
 .fside.b .meter .hpg{left:auto;right:2px}
-.fight.incorner #fstage{height:auto;width:100%}
 .dmpick:disabled{opacity:.45;cursor:not-allowed}
 .cutin span{background:rgba(0,0,0,.85)}
 /* v1.91.204 (Man): keep the ring full width at the corner break; tighten the corner panel instead (it had lots of empty space) */
@@ -5167,6 +5162,43 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 .campstory.new{box-shadow:inset 0 0 0 2px #ffd34d}
 .pxi.mappx{width:16px;height:16px;vertical-align:-3px;margin-right:5px}.campmap .pxi.mappx{width:18px;height:18px;margin:0;vertical-align:middle}
 .arcchip-n .pxi.mappx{width:14px;height:14px;vertical-align:-2px}
+/* v1.91.512 (Man): corner scoreboard — total score big, who leads in plain words, each round a coloured chip */
+.corner .cscore{background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px var(--line);padding:8px 10px;margin:0 0 8px;display:grid;gap:4px}
+.corner .cst{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.corner .cst .who{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.corner .cst .who.b{text-align:right;color:var(--muted)}
+.corner .cst .big{font-family:var(--f-pixel);font-size:26px;line-height:1;color:var(--gold)}.corner .cst .big i{font-style:normal;color:var(--muted);margin:0 4px}
+.corner .csl{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px}.corner .csl .meta{font-size:12px}
+.corner .lead{font-size:15px}.corner .lead.up{color:var(--green)}.corner .lead.dn{color:#ff8a8a}.corner .lead.ev{color:var(--gold)}
+.corner .crds{display:flex;flex-wrap:wrap;gap:4px}.corner .rc{display:inline-flex;align-items:baseline;gap:4px;padding:1px 6px;font-family:var(--f-pixel);font-size:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.corner .rc small{font-family:var(--f-body,inherit);color:var(--muted);font-size:11px}.corner .rc.w{box-shadow:inset 0 0 0 1px var(--green);color:var(--green)}.corner .rc.l{box-shadow:inset 0 0 0 1px #e2475a;color:#ff8a8a}
+/* v1.91.512 (Man): home fighter rows — the fatigue bar is back, right after the name */
+.fchip .nm .ffat{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle}.fchip .nm .ffat small{font-size:11px;color:var(--muted);font-weight:400}
+.fchip .nm .ffat .mini{width:54px;display:inline-block}
+
+/* v1.91.512 (Man, standing rule): at the corner break the ring is NEVER hidden, resized or covered — it stays exactly as in the round.
+   The corner panel takes the space left under it and scrolls inside itself, so the page never slides around. */
+@media (max-width:760px){.fight.incorner .fight-in{display:flex;flex-direction:column;height:100dvh;min-height:0}
+.fight.incorner .fight-in>.corner{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}}
+.fight.incorner .corner .opts{display:grid;grid-template-columns:repeat(3,1fr)}
+.fight.incorner .corner .opts button{min-height:46px;padding:5px 6px;font-size:13px;justify-content:center;text-align:center;line-height:1.2}
+.fight.incorner .cfoot .chint{margin-left:auto;margin-right:8px}
+.corner .cscore .chead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0;padding:0;background:none;box-shadow:none}.corner .cscore .chead b{font-size:15px}.corner .cscore .chead .meta{font-size:12px}
+.corner .cscore .cland{font-size:12px;margin:0}
+.fight.incorner .corner{padding:8px;gap:6px}
+.fight.incorner .care{padding:6px}.fight.incorner .care .need{margin-bottom:4px}
+.fight.incorner .carebtns button{min-height:0;padding:3px 2px}.fight.incorner .carebtns button .pxi{width:20px;height:20px}.fight.incorner .carebtns button small{font-size:12px}
+.fight.incorner .corner .ohead{min-height:0;margin:0}.fight.incorner .corner .ohead b{font-size:14px}
+.fight.incorner .corner .opts{gap:5px}.fight.incorner .corner .opts button{min-height:40px}
+.fight.incorner .cfoot{padding:4px 0}.fight.incorner .cfoot .btn,.fight.incorner .cfoot .towel{min-height:42px}
+.fight.incorner .corner .care .need{gap:6px;min-height:0}.fight.incorner .corner .care .need .face{width:24px;height:24px}
+.fight.incorner .corner .carebtns button{padding:2px;gap:0}.fight.incorner .corner .carebtns button .pxi{width:18px;height:18px}
+.fight.incorner .corner .cst .big{font-size:22px}.fight.incorner .corner .cscore{padding:6px 8px;gap:3px;margin-bottom:6px}
+.fight.incorner .corner .opts button{min-height:36px;padding:3px 6px}
+.fight.incorner .cfoot{padding:2px 0}.fight.incorner .cfoot .btn,.fight.incorner .cfoot .towel{min-height:40px;padding-top:4px;padding-bottom:4px}
+.fight.incorner .corner .cst .big{font-size:20px}.fight.incorner .corner .lead{font-size:14px}.fight.incorner .corner .rc{padding:0 5px}
+.fight.incorner .corner .care{padding:5px}
+.fight.incorner .corner{padding:6px 8px;gap:4px}.fight.incorner .corner .cscore{margin-bottom:4px}
+.fight.incorner .corner .care{margin:0}.fight.incorner .corner .opts{margin:0}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -15421,7 +15453,7 @@ function fighterMini(f){const c=condition(f);const nb=nextBooking(f);
     <div class="minis" data-tip="ความพร้อม ${c} · ความล้า ${Math.round(f.fatigue)}"><span>พร้อม</span>${mini(c,condColor(c))}<span>ล้า</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
     <span class="meta">${f.injury?'<span class="redt">บาดเจ็บ</span>':nb?`ชก สัปดาห์ ${nb.week}`:"ว่าง"}${skReady(f)?' · <span class="goldt">สกิล!</span>':""}</span><span class="fmore">▸</span></button>`;}
 function fighterChip(f){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id);
-  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="ดูสถานะและข้อมูล ${esc(f.name)}"><span class="fmore">▸</span>${faceImg(f)}<div class="fci"><div class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${f.sp>0?'<span class="pill gold">สกิล</span>':""}${f.injury?'<span class="pill red">เจ็บ</span>':""}</div>
+  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="ดูสถานะและข้อมูล ${esc(f.name)}"><span class="fmore">▸</span>${faceImg(f)}<div class="fci"><div class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${f.sp>0?'<span class="pill gold">สกิล</span>':""}${f.injury?'<span class="pill red">เจ็บ</span>':""}${f.injury?"":`<span class="ffat" data-tip="ความล้า ${Math.round(f.fatigue)}/100" aria-label="ความล้า ${Math.round(f.fatigue)} จาก 100"><small>ล้า</small>${mini(f.fatigue,f.fatigue>55?"var(--red)":f.fatigue>30?"var(--warn)":"var(--green)")}</span>`}</div>
     <div class="meta fcst">${f.injury?'<span class="redt">พักรักษาตัว</span>':`<span class="${f.fatigue>55?"redt":f.fatigue>30?"warnt":"greent"}">${fatWord(f.fatigue)}</span>`} · ${nb?`ชก สัปดาห์ ${nb.week} vs ${esc(G.F[nb.b].name)}`:"ยังไม่มีไฟต์"}</div></div></button>`;}
 
 /* v1.91.284 (Man): hover help on desktop — what each stat does */
@@ -17427,12 +17459,18 @@ function oilPoured(C){C.phase="rub";C.t0=performance.now();AU.sfx("level");rende
 function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];const rec=aiCorner(F,A,B);
   const note=B.sta<40?"คู่ชกเริ่มหมดแรง":A.sta<40?"เราแรงเหลือน้อย":A.rlanded<B.rlanded-2?"ยกนี้เราโดนเยอะ":B.legs>20?"ขาคู่ชกเริ่มหนัก":A.rage?"ยังเลือดเดือดอยู่!":"";
   const slots=(C.need||[]).map((k,i)=>{const g=C.got[i];return `<span class="cslot ${g==null?"":g===k?"ok":"bad"}" title="${CARE[k].name}" aria-label="${i+1}. ${CARE[k].name}"><i class="cn">${i+1}</i>${PIX[k]}</span>`;}).join('<i class="arr">›</i>');
-  return `<div class="corner px"><div class="chead"><b>พักยก ${F.round}</b><button class="chip cardbtn" data-act="cshow" aria-pressed="${!!U.cshow}">${U.cshow?F.cards.map((c,i)=>`ย${i+1} ${c[0]}–${c[1]}`).join(" · "):"ดูคะแนนยกที่ผ่านมา ▸"}</button><span class="chip">เข้าเป้า ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="การ์ดทำงานในไฟต์นี้">🃏×${A.scN}</span>`:""}</div>
+  /* v1.91.512 (Man: "I never read the score — I can't tell how"): one plain scoreboard — total, who leads and by how much, each round as a chip, punches landed this round */
+  const tA=F.cards.reduce((x,k)=>x+k[0],0),tB=F.cards.reduce((x,k)=>x+k[1],0),dd=tA-tB,left=F.rounds-F.round;
+  const lead=dd>0?`<b class="lead up">${esc(A.name)}นำ ${dd} แต้ม</b>`:dd<0?`<b class="lead dn">ตามอยู่ ${-dd} แต้ม</b>`:`<b class="lead ev">คะแนนเท่ากัน</b>`;
+  const rcs=F.cards.map((k,i)=>`<span class="rc ${k[0]>k[1]?"w":k[0]<k[1]?"l":"d"}"><small>ยก ${i+1}</small>${k[0]}–${k[1]}</span>`).join("");
+  const score=`<div class="cscore"><div class="chead"><b>พักยก ${F.round}</b><span class="meta">${left>0?`เหลืออีก ${left} ยก`:"ยกสุดท้ายจบแล้ว"} · ยกนี้เข้าเป้า ${A.rlanded}–${B.rlanded}</span>${note?`<span class="chip warn">${note}</span>`:""}${A.scN?`<span class="chip scchip" title="การ์ดทำงานในไฟต์นี้">🃏×${A.scN}</span>`:""}</div>
+    <div class="cst"><span class="who">${esc(A.name)}</span><b class="num big">${tA}<i>–</i>${tB}</b><span class="who b">${esc(B.name)}</span></div>
+    <div class="csl">${lead}<span class="crds">${rcs}</span></div></div>`;
+  return `<div class="corner px">${score}
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}จัดการให้แล้ว · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"สดชื่นเต็มที่!":C.q>0?"ดีขึ้นนิดหน่อย":"ยังไม่ค่อยดีขึ้น"):"ทำตามลำดับนี้"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
-   <div class="ohead"><b>คำสั่งยกถัดไป</b>${coachOn()?`<button class="btn sm" data-act="chint">คำแนะนำครู</button>`:""}</div>
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
-   <div class="cfoot"><button class="towel" data-act="towel" aria-label="โยนผ้ายอมแพ้">${PIX.flag}<span>ผ้าขาว</span></button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`เริ่มยก ${F.round+1} ▸`:"เลือกคำสั่ง ↑"}</button></div>
+   <div class="cfoot"><button class="towel" data-act="towel" aria-label="โยนผ้ายอมแพ้">${PIX.flag}<span>ผ้าขาว</span></button>${coachOn()?`<button class="btn sm chint" data-act="chint">คำแนะนำครู</button>`:""}<button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`เริ่มยก ${F.round+1} ▸`:"เลือกคำสั่ง ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint
 // v1.21: only suggest what can actually be learned now, favour the carried 3, flag fresh unlocks, and vary the pick
@@ -30668,7 +30706,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="74aa040051";
+var B="511aa91928";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";
