@@ -1005,7 +1005,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
          a swing trail, flying sweat, a short zoom punch, and a crit flash. Colours: punch gold, kick orange, knee cyan, elbow red, clinch violet */
       const wc=HIT_COL[e.w]||"#fff3a6",H0=this.cv?this.cv.height:540,iy=H0*(e.w==="kick"?.6:e.w==="knee"?.62:.5),ix=def.x+(def.side==="A"?26:-26);
       this.fx.push({whoosh:1,x0:atk.x,x1:ix,y:iy,t0:now,col:wc,w:e.w,dir:def.side==="A"?-1:1});
-      if(cc)this.fx.push({impact:1,x:ix,y:iy,t0:HT+90,col:"#ffffff",crit:true,seed:Math.random()*6,dir:def.side==="A"?-1:1});this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
+      if(cc)this.fx.push({impact:1,x:ix,y:iy,t0:HT+90,col:"#ffffff",crit:true,seed:Math.random()*6,dir:def.side==="A"?-1:1});if(e.crit&&typeof pfxCalm==="function"&&!pfxCalm())this.fx.push({pfx:"crit-hit",x:ix,y:iy,t0:HT,until:HT+950,sc:H0/540*4,flip:def.side==="A"});this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
       this.fx.push({x:ix,y:iy-H0*.08,t0:HT,txt:e.ev==="counter"&&e.crit?"Critical!":e.combo>=2?`COMBO x${e.combo}!`:e.crit&&e.w==="elbow"?"RAZOR ELBOW!!":e.crit?"Whack!!":HIT_WORD[e.w]?HIT_WORD[e.w][Math.floor(Math.random()*HIT_WORD[e.w].length)]:["Thwack!","Thud!","Smack!","Whack!"][Math.floor(Math.random()*4)],big:!!e.crit||e.combo>=3,col:cc?"#ff3b3b":wc,pop:1});
       if(!HIT_CALM()){this.zoomAt=HT;this.zoomAmt=cc?.11:e.crit?.07:.025;}
       if(e.crit){this.flashAt=HT;this.flashCol=cc?"#ffffff":wc;}
@@ -1013,6 +1013,10 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(e.ev==="miss"){atk.anim=row;atk.t0=now;def.x+=def.side==="A"?-8:8;{const H0=this.cv?this.cv.height:540;this.fx.push({whoosh:1,x0:atk.x,x1:def.x+(def.side==="A"?40:-40),y:H0*.52,t0:now,col:"#bfe3ff",w:e.w,dir:def.side==="A"?-1:1,miss:1});this.fx.push({x:def.x,y:H0*.42,t0:now+40,txt:"Dodge!",miss:true,pop:1});}}
     if(e.ev==="kd"){def.down=now;this.shake=14;}
     if(e.ev==="ko"){def.ko=true;def.down=now;atk.win=true;atk.anim="win";this.shake=16;}
+    /* pixelfx (Man 17 Dec): seeing stars after a knockdown, a dust slam on a KO */
+    if((e.ev==="kd"||e.ev==="ko")&&typeof pfxCalm==="function"&&!pfxCalm()){const H0=this.cv?this.cv.height:540,sc=H0/540*3,foot=H0*.8,ko=e.ev==="ko";
+      if(ko)this.fx.push({pfx:"heavy-landing",x:def.x,y:foot,t0:now+180,until:now+1900,sc:sc*1.2});
+      this.fx.push({pfx:"stunned",x:def.x+(def.side==="A"?-1:1)*H0*(ko?.13:.03),y:foot-H0*(ko?.13:.34),t0:now+(ko?500:250),until:now+(ko?3400:2300),sc:sc*1.5});}
     if(e.ev==="cut"){this.fx.push({x:def.x,y:250,t0:now,txt:"Crack!",cut:true});}
     if(e.ev==="venom"){const dv=e.dn===this.A.f.name?this.A:this.B;this.fx.push({x:dv.x,y:240,t0:now,txt:"Venom!",venom:true});dv.venT=now;if(e.venom)(dv===this.A?this.B:this.A).prey=1;} /* v1.91.286: full venom = her prey is ready (Phaya Naga moves open) */ /* v1.91.279 (Man): Ladda's venom */
     /* v1.90 open rules: on the ground the bottom fighter lies flat, the top one kneels over her */
@@ -1058,6 +1062,12 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(S.zoomAt&&t>=S.zoomAt){const zk=1-(t-S.zoomAt)/200;if(zk<=0)S.zoomAt=0;else{const z=1+(S.zoomAmt||.03)*Math.sin(zk*Math.PI/2);x.translate(W/2,H*.55);x.scale(z,z);x.translate(-W/2,-H*.55);}}
     if(S.bg&&S.bg.naturalWidth){const r=S.bg.naturalWidth/S.bg.naturalHeight,fit=BG_FIT[(S.bg.src||"").split("/").pop()];
       if(fit){const dh=H*fit.z,dw=dh*r;x.drawImage(S.bg,(W-dw)/2+(fit.dx||0)*dw,H*.8-fit.fy*dh,dw,dh);}else{const bw=H*r;x.drawImage(S.bg,(W-bw)/2,0,bw,H);}}else{x.fillStyle="#221b3d";x.fillRect(0,0,W,H);}
+    /* ฝันของปู่ชัย: an old-film tint over the ring */
+    if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="dream"){x.save();x.fillStyle="rgba(120,78,30,.36)";x.fillRect(-20,-20,W+40,H+40);x.globalAlpha=.07;x.fillStyle="#000";for(let i=0;i<3;i++){const lx=((t/7+i*331)%W);x.fillRect(lx,0,1.5,H);}x.restore();}
+    /* pixelfx auras (Man 17 Dec), drawn behind the fighters: spirit wisps drift around ghost fighters; a raid boss below half HP burns with red flames */
+    if(typeof pfxDraw==="function"&&typeof pfxCalm==="function"&&!pfxCalm())for(const s of [S.A,S.B]){if(!s||!s.f)continue;const sp=String(s.f.sprite||""),sc=H/540*3,foot=H*.8;
+      if(PFX_GHOST.includes(sp)){pfxDraw(x,"wisp",s.x-H*.13,foot-H*.22,t,sc*.8);pfxDraw(x,"wisp",s.x+H*.12,foot-H*.3,t+1300,sc*.65,true);}
+      if(s.side==="B"&&typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="raid"&&UI.raid&&UI.raid.bmax&&UI.raid.bhp/UI.raid.bmax<.5){pfxDraw(x,"shadow-flames",s.x-H*.09,foot+H*.01,t,sc*1.5,false,.9);pfxDraw(x,"shadow-flames",s.x+H*.09,foot+H*.01,t+800,sc*1.5,true,.9);}}
     /* v1.91.63: the arena darkens while a hot special plays — a little for champions/Naka, near-black with lightning for Ladda (v1.91.280: green and pink, Man's redesign) */
     if(S.heat){const Ht=S.heat,hk=(t-Ht.t0)/Ht.len;if(hk>1||hk<0)S.heat=null;else{const a=Math.min(1,hk/.1)*(hk>.82?(1-hk)/.18:1),at=Ht.side==="A"?S.A:S.B;
       x.save();if(Ht.tier===3){x.fillStyle=`rgba(4,14,10,${.66*a})`;x.fillRect(-20,-20,W+40,H+40);
@@ -1156,8 +1166,8 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         for(let i=0;i<n;i++)S.fx.push({fw:1,x:W*(.12+Math.random()*.76),y:H*(.1+Math.random()*.2),t0:t+i*170,col:P[Math.floor(Math.random()*P.length)],n:18+Math.floor(Math.random()*8),seed:Math.random()*6});
         S.fwT=t+900+Math.random()*1000;}}
     // effects
-    S.fx=S.fx.filter(f=>t-f.t0<(f.petal?2200:f.fw?1100:900));
-    for(const f of S.fx){const k=(t-f.t0)/900;if(k<0)continue;
+    S.fx=S.fx.filter(f=>f.pfx?t<f.until:t-f.t0<(f.petal?2200:f.fw?1100:900));
+    for(const f of S.fx){if(f.pfx){if(t>=f.t0&&typeof pfxDraw==="function")pfxDraw(x,f.pfx,f.x,f.y,t-f.t0,f.sc,f.flip);continue;}const k=(t-f.t0)/900;if(k<0)continue;
       if(f.petal){const e=(t-f.t0)/2200;x.save();for(let i=0;i<26;i++){const px=((i*97)%W)+Math.sin(e*6+i)*30,py=-20+((e*1.3+i*.071)%1.1)*H,r=6+(i%3)*2;x.globalAlpha=Math.max(0,1-e)*.9;x.fillStyle=i%3?f.col:"#ffe9a8";x.save();x.translate(px,py);x.rotate(e*4+i);x.beginPath();x.ellipse(0,0,r,r*.45,0,0,7);x.fill();x.restore();}x.restore();continue;}
       if(f.burst){x.save();x.globalCompositeOperation="lighter";for(let i=0;i<f.n;i++){const a=i/f.n*6.283+(i%3)*.4,d=(30+(i*37%60))*f.sp*(.3+k*2.2),sz=(9-k*8)*(i%2?1:.6)+1;x.globalAlpha=Math.max(0,1-k*1.3);x.fillStyle=i%3?f.col:"#ffffff";
           x.save();x.translate(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.8);x.rotate(a);x.fillRect(-sz*1.8,-sz/2,sz*3.6,sz);x.restore();}x.restore();continue;}
@@ -1461,10 +1471,14 @@ function mountWinPop(){document.querySelectorAll("canvas[data-winpop]").forEach(
     if(bg.complete&&bg.naturalWidth){const r=Math.max(W/bg.naturalWidth,H/bg.naturalHeight),bw=bg.naturalWidth*r,bh=bg.naturalHeight*r;x.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh);}
     x.fillStyle="rgba(8,4,14,.55)";x.fillRect(0,0,W,H);
     for(const [cx,bright] of [[wx,up?.65:.4],[ox,up?.22:.4]]){const sp=x.createRadialGradient(cx,foot-sh2*.5,8,cx,foot-sh2*.5,H*.54);sp.addColorStop(0,`rgba(255,240,190,${bright})`);sp.addColorStop(1,"rgba(255,240,190,0)");x.fillStyle=sp;x.fillRect(0,0,W,H);}
+    const pfxOk=typeof pfxCalm==="function"&&!pfxCalm();
+    /* pixelfx fireworks over the ring once the winner is called (Man 17 Dec) */
+    if(up&&pfxOk)for(const [j,fx,fy] of [[0,.62,.3],[1,.82,.22],[2,.45,.18]]){const ms=(e-2050-j*650)%2900;if(e-2050-j*650>=0)pfxDraw(x,"firework-burst",W*fx,H*fy,ms,1.1);}
     if(rival)drawFrame(x,sheetFor(rival),up?ROW.idle:ROW.guard,Math.floor(e/270)%4,ox,foot,sh2,true,up?.8:1);
     if(up&&e<2340){x.fillStyle=`rgba(255,255,255,${(2340-e)/340*.42})`;x.fillRect(0,0,W,H);}
     drawFrame(x,sheetFor(f),up?ROW.win:ROW.idle,Math.floor(e/(up?180:260))%4,wx,foot,sh2);
-    if(up)for(let i=0;i<32;i++){const ph=((e-2000)/2600+i/32)%1,px=(i*97)%W,py=ph*H;x.fillStyle=["#ffd45a","#ff6b6b","#8fd3ff","#c785e6","#9dffb0"][i%5];x.fillRect(px+Math.sin(e/300+i)*12,py,5,9);}});});}
+    if(up&&pfxOk){pfxDraw(x,"confetti",wx,foot-sh2*.35,e-2000,2.2);if(e>5400)pfxDraw(x,"confetti",wx,foot-sh2*.35,(e-5400)%3600,2.2);}
+    else if(up)for(let i=0;i<32;i++){const ph=((e-2000)/2600+i/32)%1,px=(i*97)%W,py=ph*H;x.fillStyle=["#ffd45a","#ff6b6b","#8fd3ff","#c785e6","#9dffb0"][i%5];x.fillRect(px+Math.sin(e/300+i)*12,py,5,9);}});});}
 function mountContest(){document.querySelectorAll("canvas[data-contest]").forEach(cv=>{const x=cv.getContext("2d"),k=cv.dataset.contest;
   LOOPS.add(t=>{if(!cv.isConnected||!G)return;const R=(G.contests||{})[G.season||1];if(!R)return;let tt=t-(UI.ctT0||t);if(UI.ctSkip)tt+=60000;x.clearRect(0,0,cv.width,cv.height);
     if(k==="walk")drawContestWalk(x,G,tt,R);else drawContestAward(x,G,tt,R);});});}

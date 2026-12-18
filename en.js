@@ -1636,7 +1636,7 @@ function stageTransition(G){ // called after week's results, before week++
     for(const div of ["A","B"]){const table=standings(G,div),lead=table[0];if(lead)recordHonor(G,"district",lead.id,div,G.week,null,lead.pts!=null?`Top spot · ${lead.pts} pts`:null,table[1]?.id);}
     // v1.4: top 4 of the district stage go to the provincial semi-finals (1v4, 2v3, week 44); winners meet in the final (week 49)
     G.semis=G.semis||{A:[],B:[]};
-    for(const div of ["A","B"]){const Q=(G.qqRes||{})[40];const t=Q&&Q.div===div&&Q.top4.length===4?[...Q.top4]:storyTop4(G,div);G.semis[div]=t;G.finalists[div]=[];
+    for(const div of ["A","B"]){const Q=(G.qqRes||{})[40];const t=provSeed(G,div,Q&&Q.div===div&&Q.top4.length===4?[...Q.top4]:storyTop4(G,div));G.semis[div]=t;G.finalists[div]=[];
       [[t[0],t[3]],[t[1],t[2]]].forEach(([a,b],i)=>{if(a&&b)bookBracket(G,`semi${div}${i}`,a,b,44,"semi",3);});}
     G.flags.finalDone=true;ensureStageNPCs(G,"province");
   }
@@ -1675,6 +1675,12 @@ function storyTop4(G,div){let t=standings(G,div).slice(0,4).map(s=>s.id);const m
   const im=t.indexOf(me),ir=t.indexOf(rv),half=i=>i===0||i===3?0:1;
   if(im>=0&&ir>=0&&half(im)===half(ir)){const j=half(ir)===0?1:0;[t[ir],t[j]]=[t[j],t[ir]];}
   return t;}
+/* v1.91.494 (Man: "I met Ploy in the semi, then my own Rin in the final — not what I meant"): the province final should be our camp
+   against the division's lead rival. Our fighters share one half (they settle it between themselves in the semi), the rival takes the
+   other half, so the two can only meet in the final. Applies to every path into the semis (points, wildcard, quick qualifying). */
+function provSeed(G,div,t){if(!t||t.length!==4||G.casual)return t;const rv=leadRival(G,div),ours=t.filter(id=>G.F[id]&&G.F[id].camp==="player");
+  if(!t.includes(rv)||!ours.length||ours.length>=4)return t;const rest=t.filter(id=>id!==rv&&!ours.includes(id)),o=[null,null,null,null];
+  o[0]=ours[0];o[3]=ours[1]||rest.shift();o[1]=rv;o[2]=ours[2]||rest.shift();return o.every(Boolean)?o:t;}
 function bookBracket(G,id,a,b,week,tier,rounds){
   // Championship fixtures take priority over promoter bookings made earlier.
   const conflicts=G.bookings.filter(x=>x.week===week&&[a,b].some(f=>f===x.a||f===x.b));
@@ -1984,7 +1990,7 @@ const CL_TIGER_LATE=["Golden Tiger puts up another fee-cut sign before the last 
 const CL_VECTOR=["Vector opens an online Muay Thai course and a hundred foreigners sign up. Kru Daeng: \"Punches through a screen don't hurt.\"",
   "Vector challenges the province to a show fight with kick-force sensors, streamed live",
   "Vector's head tells reporters Golden Tiger \"uses money instead of brains\""];
-function clStoryNews(G,r){const tl=G.flags&&G.flags.tgEnd,vx=(G.season||1)>=5,x=r();
+function clStoryNews(G,r){const tl=G.flags&&G.flags.tgEnd,vx=(G.season||1)>=5&&(typeof upgOn!=="function"||!upgOn()||!!G.vec),x=r();
   if(tl&&x<.3){vnPush(G,CL_TIGER_LATE[Math.floor(r()*CL_TIGER_LATE.length)%CL_TIGER_LATE.length]);return true;}
   if(vx&&x<.5){const L=G.cl,now=gameWeek(G);
     if(G.frn&&G.frn.lv&&!(L.vcut>now)&&(!L.vcutAbs||now-L.vcutAbs>=26)&&r()<.5){L.vcut=now+6;L.vcutAbs=now;L.vads=0;
@@ -5618,7 +5624,7 @@ EVENTS.push(
   {n:"fah",f:"flustered",l:"casual",t:"If there's room here, can Fah start over? I can train hard, wake up early, wash dishes… I only ask one thing: don't make Fah pretend it doesn't hurt all the time."},
   {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[]},
   {choice:[
-   {t:G=>G.cup&&G.cup.fahFree?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!(G.cup&&G.cup.fahFree);if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"Really!? …No take-backs! I get to be the old Fah here. Smile in the ring, dance when I win!"},{n:"fah",f:"flustered",l:"casual",t:"And Fah wants one wall of the room. Fah's putting up her tiger designs, more than fifty now… One day Fah's opening her own Thai tattoo shop."},{n:"nar",t:"(Fah has joined Sirichai Camp)"}]
       :[{n:"nar",t:"Fah's buyout is a steep ฿60,000. Golden Tiger won't let its star go cheap. The camp can't afford it yet. Fah says she'll wait and ask again."},{n:"fah",f:"pout",l:"casual",t:"It's okay. I can wait. Just not too long!"}]}]},
    {t:"Give me time to get the camp ready first.",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine! I'm not in a hurry anyway! …I'll ask again in a month."}]}]}]},
@@ -7988,7 +7994,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
          a swing trail, flying sweat, a short zoom punch, and a crit flash. Colours: punch gold, kick orange, knee cyan, elbow red, clinch violet */
       const wc=HIT_COL[e.w]||"#fff3a6",H0=this.cv?this.cv.height:540,iy=H0*(e.w==="kick"?.6:e.w==="knee"?.62:.5),ix=def.x+(def.side==="A"?26:-26);
       this.fx.push({whoosh:1,x0:atk.x,x1:ix,y:iy,t0:now,col:wc,w:e.w,dir:def.side==="A"?-1:1});
-      if(cc)this.fx.push({impact:1,x:ix,y:iy,t0:HT+90,col:"#ffffff",crit:true,seed:Math.random()*6,dir:def.side==="A"?-1:1});this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
+      if(cc)this.fx.push({impact:1,x:ix,y:iy,t0:HT+90,col:"#ffffff",crit:true,seed:Math.random()*6,dir:def.side==="A"?-1:1});if(e.crit&&typeof pfxCalm==="function"&&!pfxCalm())this.fx.push({pfx:"crit-hit",x:ix,y:iy,t0:HT,until:HT+950,sc:H0/540*4,flip:def.side==="A"});this.fx.push({impact:1,x:ix,y:iy,t0:HT,col:wc,crit:!!e.crit,seed:Math.random()*6,dir:def.side==="A"?-1:1});
       this.fx.push({x:ix,y:iy-H0*.08,t0:HT,txt:e.ev==="counter"&&e.crit?"Critical!":e.combo>=2?`COMBO x${e.combo}!`:e.crit&&e.w==="elbow"?"RAZOR ELBOW!!":e.crit?"Whack!!":HIT_WORD[e.w]?HIT_WORD[e.w][Math.floor(Math.random()*HIT_WORD[e.w].length)]:["Thwack!","Thud!","Smack!","Whack!"][Math.floor(Math.random()*4)],big:!!e.crit||e.combo>=3,col:cc?"#ff3b3b":wc,pop:1});
       if(!HIT_CALM()){this.zoomAt=HT;this.zoomAmt=cc?.11:e.crit?.07:.025;}
       if(e.crit){this.flashAt=HT;this.flashCol=cc?"#ffffff":wc;}
@@ -7996,6 +8002,10 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(e.ev==="miss"){atk.anim=row;atk.t0=now;def.x+=def.side==="A"?-8:8;{const H0=this.cv?this.cv.height:540;this.fx.push({whoosh:1,x0:atk.x,x1:def.x+(def.side==="A"?40:-40),y:H0*.52,t0:now,col:"#bfe3ff",w:e.w,dir:def.side==="A"?-1:1,miss:1});this.fx.push({x:def.x,y:H0*.42,t0:now+40,txt:"Dodge!",miss:true,pop:1});}}
     if(e.ev==="kd"){def.down=now;this.shake=14;}
     if(e.ev==="ko"){def.ko=true;def.down=now;atk.win=true;atk.anim="win";this.shake=16;}
+    /* pixelfx (Man 17 Dec): seeing stars after a knockdown, a dust slam on a KO */
+    if((e.ev==="kd"||e.ev==="ko")&&typeof pfxCalm==="function"&&!pfxCalm()){const H0=this.cv?this.cv.height:540,sc=H0/540*3,foot=H0*.8,ko=e.ev==="ko";
+      if(ko)this.fx.push({pfx:"heavy-landing",x:def.x,y:foot,t0:now+180,until:now+1900,sc:sc*1.2});
+      this.fx.push({pfx:"stunned",x:def.x+(def.side==="A"?-1:1)*H0*(ko?.13:.03),y:foot-H0*(ko?.13:.34),t0:now+(ko?500:250),until:now+(ko?3400:2300),sc:sc*1.5});}
     if(e.ev==="cut"){this.fx.push({x:def.x,y:250,t0:now,txt:"Crack!",cut:true});}
     if(e.ev==="venom"){const dv=e.dn===this.A.f.name?this.A:this.B;this.fx.push({x:dv.x,y:240,t0:now,txt:"Venom!",venom:true});dv.venT=now;if(e.venom)(dv===this.A?this.B:this.A).prey=1;} /* v1.91.286: full venom = her prey is ready (Phaya Naga moves open) */ /* v1.91.279 (Man): Ladda's venom */
     /* v1.90 open rules: on the ground the bottom fighter lies flat, the top one kneels over her */
@@ -8041,6 +8051,12 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(S.zoomAt&&t>=S.zoomAt){const zk=1-(t-S.zoomAt)/200;if(zk<=0)S.zoomAt=0;else{const z=1+(S.zoomAmt||.03)*Math.sin(zk*Math.PI/2);x.translate(W/2,H*.55);x.scale(z,z);x.translate(-W/2,-H*.55);}}
     if(S.bg&&S.bg.naturalWidth){const r=S.bg.naturalWidth/S.bg.naturalHeight,fit=BG_FIT[(S.bg.src||"").split("/").pop()];
       if(fit){const dh=H*fit.z,dw=dh*r;x.drawImage(S.bg,(W-dw)/2+(fit.dx||0)*dw,H*.8-fit.fy*dh,dw,dh);}else{const bw=H*r;x.drawImage(S.bg,(W-bw)/2,0,bw,H);}}else{x.fillStyle="#221b3d";x.fillRect(0,0,W,H);}
+    /* ฝันของปู่ชัย: an old-film tint over the ring */
+    if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="dream"){x.save();x.fillStyle="rgba(120,78,30,.36)";x.fillRect(-20,-20,W+40,H+40);x.globalAlpha=.07;x.fillStyle="#000";for(let i=0;i<3;i++){const lx=((t/7+i*331)%W);x.fillRect(lx,0,1.5,H);}x.restore();}
+    /* pixelfx auras (Man 17 Dec), drawn behind the fighters: spirit wisps drift around ghost fighters; a raid boss below half HP burns with red flames */
+    if(typeof pfxDraw==="function"&&typeof pfxCalm==="function"&&!pfxCalm())for(const s of [S.A,S.B]){if(!s||!s.f)continue;const sp=String(s.f.sprite||""),sc=H/540*3,foot=H*.8;
+      if(PFX_GHOST.includes(sp)){pfxDraw(x,"wisp",s.x-H*.13,foot-H*.22,t,sc*.8);pfxDraw(x,"wisp",s.x+H*.12,foot-H*.3,t+1300,sc*.65,true);}
+      if(s.side==="B"&&typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="raid"&&UI.raid&&UI.raid.bmax&&UI.raid.bhp/UI.raid.bmax<.5){pfxDraw(x,"shadow-flames",s.x-H*.09,foot+H*.01,t,sc*1.5,false,.9);pfxDraw(x,"shadow-flames",s.x+H*.09,foot+H*.01,t+800,sc*1.5,true,.9);}}
     /* v1.91.63: the arena darkens while a hot special plays — a little for champions/Naka, near-black with lightning for Ladda (v1.91.280: green and pink, Man's redesign) */
     if(S.heat){const Ht=S.heat,hk=(t-Ht.t0)/Ht.len;if(hk>1||hk<0)S.heat=null;else{const a=Math.min(1,hk/.1)*(hk>.82?(1-hk)/.18:1),at=Ht.side==="A"?S.A:S.B;
       x.save();if(Ht.tier===3){x.fillStyle=`rgba(4,14,10,${.66*a})`;x.fillRect(-20,-20,W+40,H+40);
@@ -8139,8 +8155,8 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         for(let i=0;i<n;i++)S.fx.push({fw:1,x:W*(.12+Math.random()*.76),y:H*(.1+Math.random()*.2),t0:t+i*170,col:P[Math.floor(Math.random()*P.length)],n:18+Math.floor(Math.random()*8),seed:Math.random()*6});
         S.fwT=t+900+Math.random()*1000;}}
     // effects
-    S.fx=S.fx.filter(f=>t-f.t0<(f.petal?2200:f.fw?1100:900));
-    for(const f of S.fx){const k=(t-f.t0)/900;if(k<0)continue;
+    S.fx=S.fx.filter(f=>f.pfx?t<f.until:t-f.t0<(f.petal?2200:f.fw?1100:900));
+    for(const f of S.fx){if(f.pfx){if(t>=f.t0&&typeof pfxDraw==="function")pfxDraw(x,f.pfx,f.x,f.y,t-f.t0,f.sc,f.flip);continue;}const k=(t-f.t0)/900;if(k<0)continue;
       if(f.petal){const e=(t-f.t0)/2200;x.save();for(let i=0;i<26;i++){const px=((i*97)%W)+Math.sin(e*6+i)*30,py=-20+((e*1.3+i*.071)%1.1)*H,r=6+(i%3)*2;x.globalAlpha=Math.max(0,1-e)*.9;x.fillStyle=i%3?f.col:"#ffe9a8";x.save();x.translate(px,py);x.rotate(e*4+i);x.beginPath();x.ellipse(0,0,r,r*.45,0,0,7);x.fill();x.restore();}x.restore();continue;}
       if(f.burst){x.save();x.globalCompositeOperation="lighter";for(let i=0;i<f.n;i++){const a=i/f.n*6.283+(i%3)*.4,d=(30+(i*37%60))*f.sp*(.3+k*2.2),sz=(9-k*8)*(i%2?1:.6)+1;x.globalAlpha=Math.max(0,1-k*1.3);x.fillStyle=i%3?f.col:"#ffffff";
           x.save();x.translate(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.8);x.rotate(a);x.fillRect(-sz*1.8,-sz/2,sz*3.6,sz);x.restore();}x.restore();continue;}
@@ -8444,10 +8460,14 @@ function mountWinPop(){document.querySelectorAll("canvas[data-winpop]").forEach(
     if(bg.complete&&bg.naturalWidth){const r=Math.max(W/bg.naturalWidth,H/bg.naturalHeight),bw=bg.naturalWidth*r,bh=bg.naturalHeight*r;x.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh);}
     x.fillStyle="rgba(8,4,14,.55)";x.fillRect(0,0,W,H);
     for(const [cx,bright] of [[wx,up?.65:.4],[ox,up?.22:.4]]){const sp=x.createRadialGradient(cx,foot-sh2*.5,8,cx,foot-sh2*.5,H*.54);sp.addColorStop(0,`rgba(255,240,190,${bright})`);sp.addColorStop(1,"rgba(255,240,190,0)");x.fillStyle=sp;x.fillRect(0,0,W,H);}
+    const pfxOk=typeof pfxCalm==="function"&&!pfxCalm();
+    /* pixelfx fireworks over the ring once the winner is called (Man 17 Dec) */
+    if(up&&pfxOk)for(const [j,fx,fy] of [[0,.62,.3],[1,.82,.22],[2,.45,.18]]){const ms=(e-2050-j*650)%2900;if(e-2050-j*650>=0)pfxDraw(x,"firework-burst",W*fx,H*fy,ms,1.1);}
     if(rival)drawFrame(x,sheetFor(rival),up?ROW.idle:ROW.guard,Math.floor(e/270)%4,ox,foot,sh2,true,up?.8:1);
     if(up&&e<2340){x.fillStyle=`rgba(255,255,255,${(2340-e)/340*.42})`;x.fillRect(0,0,W,H);}
     drawFrame(x,sheetFor(f),up?ROW.win:ROW.idle,Math.floor(e/(up?180:260))%4,wx,foot,sh2);
-    if(up)for(let i=0;i<32;i++){const ph=((e-2000)/2600+i/32)%1,px=(i*97)%W,py=ph*H;x.fillStyle=["#ffd45a","#ff6b6b","#8fd3ff","#c785e6","#9dffb0"][i%5];x.fillRect(px+Math.sin(e/300+i)*12,py,5,9);}});});}
+    if(up&&pfxOk){pfxDraw(x,"confetti",wx,foot-sh2*.35,e-2000,2.2);if(e>5400)pfxDraw(x,"confetti",wx,foot-sh2*.35,(e-5400)%3600,2.2);}
+    else if(up)for(let i=0;i<32;i++){const ph=((e-2000)/2600+i/32)%1,px=(i*97)%W,py=ph*H;x.fillStyle=["#ffd45a","#ff6b6b","#8fd3ff","#c785e6","#9dffb0"][i%5];x.fillRect(px+Math.sin(e/300+i)*12,py,5,9);}});});}
 function mountContest(){document.querySelectorAll("canvas[data-contest]").forEach(cv=>{const x=cv.getContext("2d"),k=cv.dataset.contest;
   LOOPS.add(t=>{if(!cv.isConnected||!G)return;const R=(G.contests||{})[G.season||1];if(!R)return;let tt=t-(UI.ctT0||t);if(UI.ctSkip)tt+=60000;x.clearRect(0,0,cv.width,cv.height);
     if(k==="walk")drawContestWalk(x,G,tt,R);else drawContestAward(x,G,tt,R);});});}
@@ -8582,6 +8602,32 @@ const MGRP=(()=>{const W=640,H=960,IM={},MK={},CACHE={},WAIT={};const SKIN0={m:[
     ["crop","bob","pony","buns","long","cap","bucket"].forEach(h=>f.push(`${g}_${h}.webp`,`${g}_${h}_hair.webp`));["tee","polo","suit","hoodie"].forEach(o=>f.push(`${g}_cloth_${o}.webp`,`${g}_cloth_${o}_m.png`));
     EXPR.slice(1).forEach(e=>f.push(`${g}_face_${e}.webp`));["glasses","sun"].forEach(k=>f.push(`${g}_gl_${k}.webp`));f.forEach(im);}
   return {url,EXPR,parts,warm};})();
+
+/* pixelfx (MIT, patch-gg/pixelfx) sprite sheets baked to a/fx/pfx_*.webp — Man 17 Dec: richer pixel effects for big moments only
+   (crit hits, knockdown stars, KO dust, level-up burst, title fireworks). Frames are 8 per row; ax/ay = the point placed on the target. */
+const PFX={
+ "crit-hit":{w:216,h:136,n:28,fps:30,ax:84,ay:80},
+ "heavy-landing":{w:176,h:80,n:25,fps:15,ax:88,ay:60},
+ "stunned":{w:60,h:64,n:30,fps:15,ax:30,ay:16,loop:1},
+ "confetti":{w:200,h:140,n:52,fps:15,ax:100,ay:126},
+ "firework-burst":{w:240,h:248,n:55,fps:15,ax:120,ay:100},
+ "collect-burst":{w:112,h:108,n:42,fps:30,ax:56,ay:54},
+ "wisp":{w:128,h:104,n:48,fps:15,ax:64,ay:96,loop:1},
+ "shadow-flames":{w:104,h:112,n:36,fps:15,ax:52,ay:102,loop:1}};
+const PFX_GHOST=["tani","tani_xmas","krasue","phiphong"];
+const pfxCalm=()=>{try{return (typeof HIT_CALM==="function"&&HIT_CALM())||(typeof G!=="undefined"&&G&&G.opt&&G.opt.calmFx);}catch(e){return false;}};
+const pfxImg=k=>typeof img==="function"?img("fx/pfx_"+k+".webp"):null;
+/* draw one frame; returns false once a one-shot has finished */
+function pfxDraw(ctx,k,x,y,ms,sc,flip,alpha){const P=PFX[k];if(!P||ms<0)return true;const im=pfxImg(k);let i=Math.floor(ms/1000*P.fps);
+  if(i>=P.n){if(!P.loop)return false;i%=P.n;}if(!im||!im.complete||!im.naturalWidth)return true;
+  ctx.save();ctx.imageSmoothingEnabled=false;if(alpha!=null)ctx.globalAlpha=alpha;ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);
+  ctx.drawImage(im,(i%8)*P.w,Math.floor(i/8)*P.h,P.w,P.h,Math.round(-P.ax*sc),Math.round(-P.ay*sc),Math.round(P.w*sc),Math.round(P.h*sc));ctx.restore();return true;}
+/* a one-shot over a DOM element (modals): its own small canvas, removed when done */
+function pfxOver(el,k,o={}){if(!el||pfxCalm()||!PFX[k])return;const P=PFX[k],sc=o.sc||2,cv=document.createElement("canvas");cv.className="pfxover";
+  cv.width=Math.round(P.w*sc);cv.height=Math.round(P.h*sc);Object.assign(cv.style,{position:"absolute",left:o.left||"50%",top:o.top||"50%",width:cv.width+"px",height:cv.height+"px",
+   transform:`translate(-${P.ax*sc}px,-${P.ay*sc}px)`,pointerEvents:"none",zIndex:o.z||3,imageRendering:"pixelated"});
+  if(getComputedStyle(el).position==="static")el.style.position="relative";(o.behind?el.prepend(cv):el.appendChild(cv));const x=cv.getContext("2d"),t0=performance.now()+(o.delay||0);pfxImg(k);
+  const step=t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);if(!pfxDraw(x,k,P.ax*sc,P.ay*sc,t-t0,sc)){cv.remove();return;}requestAnimationFrame(step);};requestAnimationFrame(step);}
 
 /* v1.92 (Man): the camp drawn from Man's sprite pack (a/camp/*.webp) in the same 320x180 frame.
    - the camp house (3 looks, by camp level) and the fighters' dorm (6 looks, by dorm level) stand apart, at the back
@@ -8722,12 +8768,22 @@ function campArt(ctx,G,t){
   YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
   if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["Rain~","Soaked!","Wait it out"]});
-  YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
+  YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
   campYard(ctx,G,t,S,P,YL);
   /* a soft dip when the day cycle moves on to the next mood */
   if(cv.__caFade!=null){const a=1-(t-cv.__caFade)/1400;if(a>0){ctx.fillStyle=`rgba(24,16,44,${(.5*a).toFixed(3)})`;ctx.fillRect(0,0,cv.width,cv.height);}else cv.__caFade=null;}
   return true;}
 function caShadow(ctx,S,x,bot,w){ctx.fillStyle="rgba(20,14,30,.28)";ctx.beginPath();ctx.ellipse((x+w/2)*S,(bot-1)*S,w/2*S*.9,2.2*S,0,0,7);ctx.fill();}
+/* fireflies (Man 17 Dec: "มาบางคืนก็ได้ ไม่ต้องทุกคืน"): about one week in three, at night only — a dozen pixel lights drifting over the
+   grass and the trees, each blinking on its own slow beat; off when the player has asked for calm effects */
+function caFireflies(ctx,S,t,G){try{if(typeof pfxCalm==="function"&&pfxCalm())return;const wk=typeof gameWeek==="function"?gameWeek(G):1;
+  if(mulberry32((G.seed||1)*13+wk*31)()>=.34)return;const r=mulberry32((G.seed||1)+wk),n=10+Math.floor(r()*6);ctx.save();
+  for(let i=0;i<n;i++){const bx=r()*320,by=96+r()*70,sp=.00012+r()*.00018,ph=r()*6.28,bl=1800+r()*2200,bo=r()*bl;
+    const x=bx+Math.sin(t*sp+ph)*14+Math.sin(t*sp*2.3+ph)*5,y=by+Math.sin(t*sp*1.7+ph*2)*7;
+    const k=((t+bo)%bl)/bl,a=k<.55?Math.sin(k/.55*Math.PI):0;if(a<.08)continue;
+    const X=Math.round(x)*S,Y=Math.round(y)*S;ctx.globalAlpha=.28*a;ctx.fillStyle="#b8ff6a";ctx.fillRect(X-S,Y-S,S*3,S*3);
+    ctx.globalAlpha=a;ctx.fillStyle="#f4ffb0";ctx.fillRect(X,Y,S,S);}
+  ctx.restore();}catch(e){}}
 /* night / rain: a 320x180 light map in hard concentric bands (8 steps), darkness over the unlit parts, a warm wash over the lit ones.
    Rebuilt a few times a second (lamp flicker), reused in between. */
 function caLight(ctx,S,t,mood,LIGHTS,p){const NIGHT=mood==="night",RAIN=mood==="rain";
@@ -9236,7 +9292,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.502";
+const VERSION="1.91.503";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9836,7 +9892,7 @@ function hubHTML(){
   if(!G.casual){const nx=["train","fights","home","people"].find(k=>dots[k]);for(const k in dots)dots[k]=k===nx;}
   return `<header class="hud"><div class="hud-in">
     <div class="brand">MUAY THAI <b>MOE</b></div>
-    <div class="wk"><strong class="num">Week ${Math.min(G.week,52)}<small> / Year ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
+    <div class="wk"><strong class="num">Week ${Math.min(G.week,52)}<small> / ${typeof seasonWord==="function"?seasonWord():"Year"} ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
     <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>Cash ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="Money runs out in about ${weeksLeft()} weeks">⚠</i>`:""}</b></button><button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>Fame ▸</span><b class="num">${G.rep.toFixed(1)}</b></button></div>
     <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="Daily gifts">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="Mailbox ${mailBadge()?`, ${mailBadge()} new`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div>
     <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek"${weekTodo().length?` title="Left: ${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`To the qualifier ▸`:weekTodo().length?`End week ▸ <small>(${weekTodo().length} left)</small>`:"Ready · End week ▸"}</button>
@@ -10315,7 +10371,7 @@ function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").
   return `${mine.length?`<section class="px card"><h3>Booked fights</h3><div class="list">${mine.map(b=>{const o=G.F[b.b],me=G.F[b.a];
      return `<div class="bookcard"><div class="vsstage"><canvas width="150" height="150" data-sprite="${me.id}" data-mode="guard"></canvas><b class="vsx">VS</b><canvas width="150" height="150" data-sprite="${o.id}" data-mode="guard" data-flip="1"></canvas></div>
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(o.name)}</div><div class="bk-tags"><span class="pill ${b.week===G.week?"red":"gold"}">${b.week===G.week?"This week":`${b.week-G.week} weeks`}</span>${(()=>{const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate);return `<span class="pill dtag ${v.c}">${v.t}</span>`;})()}</div></div>
-       <div class="meta bk-meta">Week ${b.week} · ${(b.title||(b.tierName||TIER[b.tier].name))} · ${b.rounds} rounds</div>${flavorHTML(b)}${b.win?`<div class="ostats bk-stats"><span><small>Purse</small><b>${fmt(b.lose)}</b></span><span><small>If you win</small><b class="goldt">+${fmt(b.win-b.lose)}</b></span></div>`:""}<div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ Plan: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">Set fight plan</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ Rin analyzed":"✓ Scouted"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
+       <div class="meta bk-meta">Week ${b.week} · ${(b.title||(b.tierName||TIER[b.tier].name))} · ${b.rounds} rounds</div>${flavorHTML(b)}${typeof saStoryTagHTML==="function"?saStoryTagHTML(b):""}${b.win?`<div class="ostats bk-stats"><span><small>Purse</small><b>${fmt(b.lose)}</b></span><span><small>If you win</small><b class="goldt">+${fmt(b.win-b.lose)}</b></span></div>`:""}<div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ Plan: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">Set fight plan</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ Rin analyzed":"✓ Scouted"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
    ${dmCardHTML()}<section class="px card"><div class="card-h"><h3>This week's offers</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">Review the loss</button>`:""}</div><div class="list">${
      [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
        const sp=o.first?["rv","Temple-fair show bout · fights this weekend"]:o.xlp?["rv",o.b==="pailin"?"Pailin's challenge to prove it":"Baiyok's challenge to prove it"]:o.by?["rv","Baiyok's rematch letter"]:o.pc?["rv","Challenge letter from Petcha"]:o.rv?["rv","Grudge match · the whole province is watching"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"Wild bout · Human vs fighting rooster":"Wild bout · Bull wrestling, Muay Thai edition"]:o.tier==="special"?["sp","Special cross-division bout"]:o.rm?["hard",`Rematch · lost to ${G.F[o.a]?G.F[o.a].name:""}`]:o.hard?["hard","Punch up · purse ×1.5"]:o.fair?["fair",o.cross?"Temple fair · cross-division star!":"Temple fair bout · not ranked"]:null;
@@ -11170,7 +11226,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="otip"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=offerTipHTML(o);foot=false;}
   if(m.type==="lossrev")body=lossRevHTML();
   if(m.type==="avedit"){body=avEditHTML();foot=false;}
-  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(m.type==="invite"){body=typeof inviteHTML==="function"?inviteHTML():"";if(m.hello)foot=false;}if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
+  if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(typeof UPG_MODAL!=="undefined"&&UPG_MODAL[m.type]){body=UPG_MODAL[m.type](m);foot=false;} /* v1.91.494: the big upgrade (arcs, ladder, relay, cards) registers its own windows */if(m.type==="invite"){body=typeof inviteHTML==="function"?inviteHTML():"";if(m.hello)foot=false;}if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
   if(m.type==="studinfo"){body=studInfoHTML();}
@@ -11319,7 +11375,7 @@ function standScale(key){return STAND_SCALE[key]||null;}
 const STAND_HIRES=/^(?:pailin_fight_|nl_(?:meili|nia|rosa|rosa_win|varya)_por$|npc_(?:krerk|petchara|tiger_boss|hialong|hialong_angry|mabelle|mabelle_excited|minnie|minnie_smirk|krit|krit_panic|mali_mom|mali_mom_laugh|mali_mom_tear|ploy_mom|ploy_mom_cry|caster|caster_shout|gala_mc|gala_mc_awk|gala_mc_hype|mc_north|mc_north_hype|mc_north_f|mc_north_f_hype|mc_isan|mc_isan_hype|mc_south|mc_south_hype|mc_central|mc_central_hype|baibua_dad|baibua_dad_smile|chaba_bro|chaba_bro_sad|chaba_bro_stand|tabtim_dad|tabtim_dad_laugh|alicia_mom|alicia_mom_soft|pailin_dad|pailin_dad_soft|baibua_mom|baibua_mom_soft|tabtim_mom|tabtim_mom_laugh|chaba_dad|chaba_dad_soft|uncle_mat|uncle_mat_smile|mark_guide|mark_guide_pain|mint|mint_flustered|phet|phet_smile|boris|nil|nil_smirk|suea|suea_angry)$)/;
 /* Portrait measurements still frame skill cut-ins; dialogue portraits use the shared scene size again. [height, bottom, face centre x] */
 /* v1.91.162 (Man: some characters stood too far left) — face centres re-measured on the current art (the Nov 24 refresh moved faces) */
-const STANDFIT={"ploy_casual_sad":[2.095,-1.213,0.51],"kati_casual_sad":[1.692,-0.786,0.51],"kati_fight_shy":[1.692,-0.768,0.51],"mali_casual_sad":[1.571,-0.694,0.471],"mali_fight_shy":[1.571,-0.694,0.497],"rin_casual_sad":[1.76,-0.86,0.443],"rin_fight_shy":[1.705,-0.814,0.473],"ploy_fight_shy":[2.095,-1.213,0.509],"fah_fight_shy":[1.849,-0.971,0.489],"pailin_casual_sad":[2.2,-1.172,0.48],"npc_baiyok_casual_sad":[1.913,-0.94,0.465],"npc_baibua_mom":[1.333,-0.46,0.496],"npc_baibua_mom_soft":[1.333,-0.46,0.494],"npc_chaba_dad":[1.333,-0.46,0.465],"npc_chaba_dad_soft":[1.333,-0.46,0.464],"npc_pailin_dad":[1.333,-0.46,0.467],"npc_pailin_dad_soft":[1.333,-0.46,0.466],"npc_tabtim_mom":[1.333,-0.46,0.455],"npc_tabtim_mom_laugh":[1.333,-0.46,0.455],"npc_uncle_mat":[1.333,-0.46,0.514],"npc_uncle_mat_smile":[1.333,-0.46,0.513],"npc_baiyok_train":[1.833,-0.838,0.495],"npc_mabelle":[1.333,-0.46,0.518],"npc_mabelle_excited":[1.333,-0.46,0.502],"npc_minnie":[1.333,-0.46,0.491],"npc_minnie_smirk":[1.333,-0.46,0.49],"npc_krit":[1.333,-0.46,0.491],"npc_mali_mom":[1.333,-0.46,0.486],"npc_mali_mom_laugh":[1.333,-0.46,0.487],"npc_mali_mom_tear":[1.333,-0.46,0.485],"npc_ploy_mom":[1.333,-0.46,0.488],"npc_ploy_mom_cry":[1.333,-0.46,0.497],"npc_caster":[1.333,-0.46,0.373],"npc_caster_shout":[1.333,-0.46,0.36],"npc_gala_mc":[1.333,-0.46,0.339],"npc_gala_mc_awk":[1.333,-0.46,0.369],"npc_gala_mc_hype":[1.333,-0.46,0.348],"npc_mc_north":[1.333,-0.46,0.427],"npc_mc_north_hype":[1.333,-0.46,0.417],"npc_mc_north_f":[1.333,-0.46,0.387],"npc_mc_north_f_hype":[1.333,-0.46,0.403],"npc_mc_isan":[1.333,-0.46,0.532],"npc_mc_isan_hype":[1.333,-0.46,0.567],"npc_mc_south":[1.333,-0.46,0.351],"npc_mc_south_hype":[1.333,-0.46,0.356],"npc_mc_central":[1.333,-0.46,0.481],"npc_mc_central_hype":[1.333,-0.46,0.521],"npc_baibua_dad":[1.333,-0.46,0.475],"npc_baibua_dad_smile":[1.333,-0.46,0.475],"npc_chaba_bro":[1.333,-0.46,0.411],"npc_chaba_bro_sad":[1.333,-0.46,0.391],"npc_chaba_bro_stand":[1.333,-0.46,0.396],"npc_tabtim_dad":[1.333,-0.46,0.471],"npc_tabtim_dad_laugh":[1.333,-0.46,0.459],"npc_alicia_mom":[1.333,-0.46,0.474],"npc_alicia_mom_soft":[1.333,-0.46,0.477],"npc_mark_guide":[1.333,-0.46,0.458],"npc_mark_guide_pain":[1.333,-0.46,0.504],"npc_krit_panic":[1.333,-0.46,0.497],"npc_mint":[1.333,-0.46,0.512],"npc_mint_flustered":[1.333,-0.46,0.449],"npc_hialong":[1.333,-0.46,0.498],"npc_hialong_angry":[1.333,-0.46,0.499],"npc_phet":[1.333,-0.46,0.492],"npc_phet_smile":[1.333,-0.46,0.495],"npc_boris":[1.333,-0.46,0.498],"npc_nil":[1.333,-0.46,0.475],"npc_nil_smirk":[1.333,-0.46,0.478],"npc_suea":[1.333,-0.46,0.476],"npc_suea_angry":[1.333,-0.46,0.487],"alicia_casual":[1.63,-0.751,0.54],"alicia_casual_flustered":[1.606,-0.728,0.505],"alicia_casual_pout":[1.63,-0.751,0.504],"alicia_fight_angry":[1.571,-0.694,0.54],"alicia_fight_flustered":[1.606,-0.728,0.502],"alicia_fight_happy":[1.549,-0.673,0.497],"alicia_fight_sad":[1.679,-0.791,0.499],"alicia_fight_surprised":[1.606,-0.728,0.505],"baibua_casual":[2.0,-1.05,0.46],"baibua_casual_flustered":[1.833,-0.893,0.457],"baibua_casual_pout":[1.897,-0.953,0.459],"baibua_fight_angry":[1.88,-0.938,0.459],"baibua_fight_flustered":[1.947,-1.0,0.457],"baibua_fight_happy":[1.964,-1.016,0.461],"baibua_fight_sad":[1.849,-0.908,0.462],"baibua_fight_surprised":[1.947,-1.0,0.452],"chaba_casual":[1.654,-0.779,0.5],"chaba_casual_flustered":[1.63,-0.756,0.5],"chaba_casual_pout":[1.654,-0.779,0.507],"chaba_fight_angry":[1.618,-0.744,0.48],"chaba_fight_flustered":[1.583,-0.713,0.53],"chaba_fight_happy":[1.654,-0.779,0.5],"chaba_fight_sad":[1.642,-0.767,0.5],"chaba_fight_surprised":[1.594,-0.724,0.5],"coach":[1.833,-0.955,0.483],"fah_casual":[1.789,-0.896,0.502],"fah_casual_flustered":[1.719,-0.829,0.5],"fah_casual_pout":[1.257,-0.358,0.542],"fah_fight_angry":[1.849,-0.971,0.525],"fah_fight_flustered":[1.849,-0.971,0.474],"fah_fight_happy":[1.849,-0.971,0.489],"fah_fight_sad":[1.849,-0.971,0.516],"fah_thai":[1.849,-0.971,0.519],"fah_thai_fl":[1.849,-0.971,0.511],"fah_thai_pout":[1.864,-0.969,0.5],"fah_thai_sad":[1.803,-0.91,0.48],"kati_casual":[1.692,-0.786,0.51],"kati_casual_flustered":[1.913,-0.987,0.53],"kati_casual_pout":[1.467,-0.556,0.454],"kati_fight_angry":[1.692,-0.768,0.46],"kati_fight_flustered":[1.692,-0.788,0.46],"kati_fight_happy":[1.692,-0.801,0.468],"kati_fight_sad":[1.692,-0.801,0.506],"kati_thai":[1.692,-0.774,0.455],"kati_thai_fl":[1.692,-0.808,0.47],"kati_thai_pout":[1.705,-0.785,0.472],"kati_thai_sad":[1.594,-0.677,0.467],"lada_casual":[1.913,-0.987,0.418],"lada_casual_flustered":[1.913,-0.987,0.417],"lada_casual_pout":[1.913,-0.987,0.417],"lada_casual_glow":[1.913,-0.987,0.418],"lada_fight_beckon":[1.549,-0.691,0.546],"lada_fight_angry":[1.549,-0.691,0.549],"lada_fight_flustered":[1.549,-0.691,0.479],"lada_fight_happy":[1.549,-0.691,0.517],"lada_fight_sad":[1.549,-0.691,0.516],"lada_fight_surprised":[1.549,-0.691,0.479],"mali_casual":[1.571,-0.694,0.471],"mali_casual_flustered":[1.419,-0.51,0.487],"mali_casual_pout":[1.419,-0.533,0.474],"mali_fight_angry":[1.571,-0.663,0.487],"mali_fight_flustered":[1.571,-0.68,0.491],"mali_fight_happy":[1.571,-0.694,0.497],"mali_fight_sad":[1.447,-0.559,0.53],"mali_thai":[1.571,-0.668,0.484],"mali_thai_fl":[1.571,-0.694,0.502],"mali_thai_pout":[1.76,-0.842,0.48],"mali_thai_sad":[1.732,-0.816,0.49],"nl_meili_por":[1.419,-0.561,0.5],"nl_nia_por":[1.294,-0.374,0.5],"nl_rosa_por":[1.571,-0.686,0.5],"nl_rosa_win_por":[1.571,-0.686,0.5],"nl_varya_por":[1.333,-0.397,0.5],"npc_baiyok":[1.913,-0.94,0.47],"npc_baiyok_black":[2.0,-0.99,0.44],"npc_gang_boss":[1.76,-0.812,0.5],"npc_gang_goldblack":[1.571,-0.672,0.5],"npc_gang_silver":[1.571,-0.672,0.45],"npc_grandma":[1.63,-0.759,0.494],"npc_krerk":[2.316,-1.421,0.55],"npc_nai":[2.095,-1.204,0.512],"npc_petchara":[1.746,-0.797,0.448],"npc_tiger_boss":[1.333,-0.46,0.5],"npc_tiger_boss_cry":[1.158,-0.263,0.4],"npc_vendor_green":[1.76,-0.868,0.398],"npc_vendor_red":[1.63,-0.759,0.445],"pailin_fight_angry":[2.2,-1.15,0.5],"pailin_fight_happy":[2.2,-1.15,0.505],"pailin_fight_sad":[2.2,-1.15,0.505],"pailin_fight_surprised":[2.2,-1.15,0.5],"ploy_casual":[2.095,-1.213,0.51],"ploy_casual_flustered":[1.56,-0.722,0.507],"ploy_casual_pout":[1.56,-0.722,0.53],"ploy_fight_angry":[2.095,-1.213,0.504],"ploy_fight_flustered":[2.095,-1.2,0.492],"ploy_fight_happy":[2.095,-1.213,0.509],"ploy_fight_sad":[2.095,-1.213,0.481],"ploy_thai":[1.833,-0.958,0.513],"ploy_thai_fl":[1.833,-0.958,0.47],"ploy_thai_pout":[1.818,-0.925,0.5],"ploy_thai_sad":[1.93,-1.032,0.5],"rin_casual":[1.76,-0.86,0.443],"rin_casual_flustered":[1.457,-0.558,0.464],"rin_casual_pout":[1.457,-0.561,0.459],"rin_fight_angry":[1.705,-0.78,0.473],"rin_fight_flustered":[1.705,-0.814,0.464],"rin_fight_happy":[1.705,-0.814,0.473],"rin_fight_sad":[1.705,-0.814,0.493],"rin_thai":[1.667,-0.777,0.456],"rin_thai_fl":[1.667,-0.777,0.471],"rin_thai_pout":[1.864,-0.951,0.454],"rin_thai_sad":[1.833,-0.921,0.455],"tabtim_casual":[1.719,-0.837,0.461],"tabtim_casual_flustered":[1.571,-0.694,0.461],"tabtim_casual_pout":[1.654,-0.775,0.48],"tabtim_fight_angry":[1.719,-0.82,0.5],"tabtim_fight_flustered":[1.594,-0.716,0.455],"tabtim_fight_happy":[1.56,-0.683,0.462],"tabtim_fight_sad":[1.467,-0.585,0.5],"tabtim_fight_surprised":[1.507,-0.632,0.46],"npc_baiyok_black_angry":[2.0,-0.99,0.44],"npc_baiyok_black_flustered":[2.0,-0.99,0.44],"npc_baiyok_black_happy":[2.0,-0.99,0.44],"npc_baiyok_casual":[1.913,-0.94,0.465],"npc_baiyok_casual_pout":[1.913,-0.94,0.465],"npc_baiyok_white_angry":[2.0,-0.99,0.44],"npc_baiyok_black_sad":[2.0,-0.99,0.44],"npc_baiyok_white_sad":[2.0,-0.99,0.44],"npc_baiyok_white_cry":[2.0,-0.99,0.44],"npc_baiyok_casual_flustered":[1.913,-0.94,0.465],"npc_baiyok_white_flustered":[2.0,-0.99,0.44],"npc_baiyok_white_surprised":[2.0,-0.99,0.44],"npc_baiyok_white_happy":[2.0,-0.99,0.44],"npc_baiyok_white_grin":[2.0,-0.99,0.44],"npc_vector_knight":[1.774,-0.9,0.47],"npc_vector_mesa":[1.719,-0.837,0.48],"npc_vector_vega":[1.833,-0.93,0.49],"pailin_casual":[2.2,-1.172,0.48],"pailin_casual_flustered":[2.2,-1.172,0.48],"pailin_casual_pout":[2.2,-1.172,0.48],"pailin_fight_flustered":[2.2,-1.15,0.505],"kati_fight_pout":[1.692,-0.801,0.468],"mali_fight_pout":[1.571,-0.694,0.497],"rin_fight_pout":[1.705,-0.814,0.473],"ploy_fight_pout":[2.095,-1.213,0.509],"fah_fight_pout":[1.849,-0.971,0.489]};
+const STANDFIT={"ploy_casual_sad":[2.095,-1.213,0.51],"kati_casual_sad":[1.692,-0.786,0.51],"kati_fight_shy":[1.692,-0.768,0.51],"mali_casual_sad":[1.571,-0.694,0.471],"mali_fight_shy":[1.571,-0.694,0.497],"rin_casual_sad":[1.76,-0.86,0.443],"rin_fight_shy":[1.705,-0.814,0.473],"ploy_fight_shy":[2.095,-1.213,0.509],"fah_fight_shy":[1.849,-0.971,0.489],"pailin_casual_sad":[2.2,-1.172,0.48],"npc_baiyok_casual_sad":[1.913,-0.94,0.465],"npc_baibua_mom":[1.333,-0.46,0.496],"npc_baibua_mom_soft":[1.333,-0.46,0.494],"npc_chaba_dad":[1.333,-0.46,0.465],"npc_chaba_dad_soft":[1.333,-0.46,0.464],"npc_pailin_dad":[1.333,-0.46,0.467],"npc_pailin_dad_soft":[1.333,-0.46,0.466],"npc_tabtim_mom":[1.333,-0.46,0.455],"npc_tabtim_mom_laugh":[1.333,-0.46,0.455],"npc_uncle_mat":[1.333,-0.46,0.514],"npc_uncle_mat_smile":[1.333,-0.46,0.513],"npc_baiyok_train":[1.833,-0.838,0.495],"npc_mabelle":[1.333,-0.46,0.518],"npc_mabelle_excited":[1.333,-0.46,0.502],"npc_minnie":[1.333,-0.46,0.491],"npc_minnie_smirk":[1.333,-0.46,0.49],"npc_krit":[1.333,-0.46,0.491],"npc_mali_mom":[1.333,-0.46,0.486],"npc_mali_mom_laugh":[1.333,-0.46,0.487],"npc_mali_mom_tear":[1.333,-0.46,0.485],"npc_ploy_mom":[1.333,-0.46,0.488],"npc_ploy_mom_cry":[1.333,-0.46,0.497],"npc_caster":[1.333,-0.46,0.373],"npc_caster_shout":[1.333,-0.46,0.36],"npc_gala_mc":[1.333,-0.46,0.339],"npc_gala_mc_awk":[1.333,-0.46,0.369],"npc_gala_mc_hype":[1.333,-0.46,0.348],"npc_mc_north":[1.333,-0.46,0.427],"npc_mc_north_hype":[1.333,-0.46,0.417],"npc_mc_north_f":[1.333,-0.46,0.387],"npc_mc_north_f_hype":[1.333,-0.46,0.403],"npc_mc_isan":[1.333,-0.46,0.532],"npc_mc_isan_hype":[1.333,-0.46,0.567],"npc_mc_south":[1.333,-0.46,0.351],"npc_mc_south_hype":[1.333,-0.46,0.356],"npc_mc_central":[1.333,-0.46,0.481],"npc_mc_central_hype":[1.333,-0.46,0.521],"npc_baibua_dad":[1.333,-0.46,0.475],"npc_baibua_dad_smile":[1.333,-0.46,0.475],"npc_chaba_bro":[1.333,-0.46,0.411],"npc_chaba_bro_sad":[1.333,-0.46,0.391],"npc_chaba_bro_stand":[1.333,-0.46,0.396],"npc_tabtim_dad":[1.333,-0.46,0.471],"npc_tabtim_dad_laugh":[1.333,-0.46,0.459],"npc_alicia_mom":[1.333,-0.46,0.474],"npc_alicia_mom_soft":[1.333,-0.46,0.477],"npc_mark_guide":[1.333,-0.46,0.458],"npc_mark_guide_pain":[1.333,-0.46,0.504],"npc_krit_panic":[1.333,-0.46,0.497],"npc_mint":[1.333,-0.46,0.512],"npc_mint_flustered":[1.333,-0.46,0.449],"npc_hialong":[1.333,-0.46,0.498],"npc_hialong_angry":[1.333,-0.46,0.499],"npc_phet":[1.333,-0.46,0.492],"npc_phet_smile":[1.333,-0.46,0.495],"npc_boris":[1.333,-0.46,0.498],"npc_nil":[1.333,-0.46,0.475],"npc_nil_smirk":[1.333,-0.46,0.478],"npc_suea":[1.333,-0.46,0.476],"npc_suea_angry":[1.333,-0.46,0.487],"alicia_casual":[1.63,-0.751,0.54],"alicia_casual_flustered":[1.606,-0.728,0.505],"alicia_casual_pout":[1.63,-0.751,0.504],"alicia_fight_angry":[1.571,-0.694,0.54],"alicia_fight_flustered":[1.606,-0.728,0.502],"alicia_fight_happy":[1.549,-0.673,0.497],"alicia_fight_sad":[1.679,-0.791,0.499],"alicia_fight_surprised":[1.606,-0.728,0.505],"baibua_casual":[2.0,-1.05,0.46],"baibua_casual_flustered":[1.833,-0.893,0.457],"baibua_casual_pout":[1.897,-0.953,0.459],"baibua_fight_angry":[1.88,-0.938,0.517],"baibua_fight_flustered":[1.947,-1.0,0.457],"baibua_fight_happy":[1.964,-1.016,0.461],"baibua_fight_sad":[1.849,-0.908,0.462],"baibua_fight_surprised":[1.947,-1.0,0.452],"chaba_casual":[1.654,-0.779,0.5],"chaba_casual_flustered":[1.63,-0.756,0.5],"chaba_casual_pout":[1.654,-0.779,0.507],"chaba_fight_angry":[1.618,-0.744,0.48],"chaba_fight_flustered":[1.583,-0.713,0.53],"chaba_fight_happy":[1.654,-0.779,0.5],"chaba_fight_sad":[1.642,-0.767,0.5],"chaba_fight_surprised":[1.594,-0.724,0.5],"coach":[1.833,-0.955,0.483],"fah_casual":[1.789,-0.896,0.502],"fah_casual_flustered":[1.719,-0.829,0.5],"fah_casual_pout":[1.257,-0.358,0.542],"fah_fight_angry":[1.849,-0.971,0.525],"fah_fight_flustered":[1.849,-0.971,0.474],"fah_fight_happy":[1.849,-0.971,0.489],"fah_fight_sad":[1.849,-0.971,0.516],"fah_thai":[1.849,-0.971,0.519],"fah_thai_fl":[1.849,-0.971,0.511],"fah_thai_pout":[1.864,-0.969,0.5],"fah_thai_sad":[1.803,-0.91,0.48],"kati_casual":[1.692,-0.786,0.51],"kati_casual_flustered":[1.913,-0.987,0.53],"kati_casual_pout":[1.467,-0.556,0.454],"kati_fight_angry":[1.692,-0.768,0.573],"kati_fight_flustered":[1.692,-0.788,0.46],"kati_fight_happy":[1.692,-0.801,0.468],"kati_fight_sad":[1.692,-0.801,0.506],"kati_thai":[1.692,-0.774,0.455],"kati_thai_fl":[1.692,-0.808,0.47],"kati_thai_pout":[1.705,-0.785,0.472],"kati_thai_sad":[1.594,-0.677,0.467],"lada_casual":[1.913,-0.987,0.418],"lada_casual_flustered":[1.913,-0.987,0.417],"lada_casual_pout":[1.913,-0.987,0.417],"lada_casual_glow":[1.913,-0.987,0.418],"lada_fight_beckon":[1.549,-0.691,0.546],"lada_fight_angry":[1.549,-0.691,0.549],"lada_fight_flustered":[1.549,-0.691,0.479],"lada_fight_happy":[1.549,-0.691,0.517],"lada_fight_sad":[1.549,-0.691,0.516],"lada_fight_surprised":[1.549,-0.691,0.479],"mali_casual":[1.571,-0.694,0.471],"mali_casual_flustered":[1.419,-0.51,0.487],"mali_casual_pout":[1.419,-0.533,0.474],"mali_fight_angry":[1.571,-0.663,0.516],"mali_fight_flustered":[1.571,-0.68,0.491],"mali_fight_happy":[1.571,-0.694,0.497],"mali_fight_sad":[1.447,-0.559,0.53],"mali_thai":[1.571,-0.668,0.484],"mali_thai_fl":[1.571,-0.694,0.502],"mali_thai_pout":[1.76,-0.842,0.48],"mali_thai_sad":[1.732,-0.816,0.49],"nl_meili_por":[1.419,-0.561,0.5],"nl_nia_por":[1.294,-0.374,0.5],"nl_rosa_por":[1.571,-0.686,0.5],"nl_rosa_win_por":[1.571,-0.686,0.5],"nl_varya_por":[1.333,-0.397,0.5],"npc_baiyok":[1.913,-0.94,0.47],"npc_baiyok_black":[2.0,-0.99,0.44],"npc_gang_boss":[1.76,-0.812,0.5],"npc_gang_goldblack":[1.571,-0.672,0.5],"npc_gang_silver":[1.571,-0.672,0.45],"npc_grandma":[1.63,-0.759,0.494],"npc_krerk":[2.316,-1.421,0.55],"npc_nai":[2.095,-1.204,0.512],"npc_petchara":[1.746,-0.797,0.509],"npc_tiger_boss":[1.333,-0.46,0.5],"npc_tiger_boss_cry":[1.158,-0.263,0.4],"npc_vendor_green":[1.76,-0.868,0.398],"npc_vendor_red":[1.63,-0.759,0.445],"pailin_fight_angry":[2.2,-1.15,0.478],"pailin_fight_happy":[2.2,-1.15,0.505],"pailin_fight_sad":[2.2,-1.15,0.505],"pailin_fight_surprised":[2.2,-1.15,0.5],"ploy_casual":[2.095,-1.213,0.51],"ploy_casual_flustered":[1.56,-0.722,0.507],"ploy_casual_pout":[1.56,-0.722,0.53],"ploy_fight_angry":[2.095,-1.213,0.471],"ploy_fight_flustered":[2.095,-1.2,0.492],"ploy_fight_happy":[2.095,-1.213,0.509],"ploy_fight_sad":[2.095,-1.213,0.481],"ploy_thai":[1.833,-0.958,0.513],"ploy_thai_fl":[1.833,-0.958,0.47],"ploy_thai_pout":[1.818,-0.925,0.5],"ploy_thai_sad":[1.93,-1.032,0.5],"rin_casual":[1.76,-0.86,0.443],"rin_casual_flustered":[1.457,-0.558,0.464],"rin_casual_pout":[1.457,-0.561,0.459],"rin_fight_angry":[1.705,-0.78,0.54],"rin_fight_flustered":[1.705,-0.814,0.464],"rin_fight_happy":[1.705,-0.814,0.473],"rin_fight_sad":[1.705,-0.814,0.493],"rin_thai":[1.667,-0.777,0.456],"rin_thai_fl":[1.667,-0.777,0.471],"rin_thai_pout":[1.864,-0.951,0.454],"rin_thai_sad":[1.833,-0.921,0.455],"tabtim_casual":[1.719,-0.837,0.461],"tabtim_casual_flustered":[1.571,-0.694,0.461],"tabtim_casual_pout":[1.654,-0.775,0.48],"tabtim_fight_angry":[1.719,-0.82,0.5],"tabtim_fight_flustered":[1.594,-0.716,0.455],"tabtim_fight_happy":[1.56,-0.683,0.462],"tabtim_fight_sad":[1.467,-0.585,0.5],"tabtim_fight_surprised":[1.507,-0.632,0.46],"npc_baiyok_black_angry":[2.0,-0.99,0.44],"npc_baiyok_black_flustered":[2.0,-0.99,0.44],"npc_baiyok_black_happy":[2.0,-0.99,0.44],"npc_baiyok_casual":[1.913,-0.94,0.465],"npc_baiyok_casual_pout":[1.913,-0.94,0.465],"npc_baiyok_white_angry":[2.0,-0.99,0.509],"npc_baiyok_black_sad":[2.0,-0.99,0.44],"npc_baiyok_white_sad":[2.0,-0.99,0.44],"npc_baiyok_white_cry":[2.0,-0.99,0.44],"npc_baiyok_casual_flustered":[1.913,-0.94,0.465],"npc_baiyok_white_flustered":[2.0,-0.99,0.44],"npc_baiyok_white_surprised":[2.0,-0.99,0.44],"npc_baiyok_white_happy":[2.0,-0.99,0.44],"npc_baiyok_white_grin":[2.0,-0.99,0.44],"npc_vector_knight":[1.774,-0.9,0.47],"npc_vector_mesa":[1.719,-0.837,0.48],"npc_vector_vega":[1.833,-0.93,0.49],"pailin_casual":[2.2,-1.172,0.48],"pailin_casual_flustered":[2.2,-1.172,0.48],"pailin_casual_pout":[2.2,-1.172,0.48],"pailin_fight_flustered":[2.2,-1.15,0.505],"kati_fight_pout":[1.692,-0.801,0.468],"mali_fight_pout":[1.571,-0.694,0.497],"rin_fight_pout":[1.705,-0.814,0.473],"ploy_fight_pout":[2.095,-1.213,0.509],"fah_fight_pout":[1.849,-0.971,0.489]};
 /* v1.91.194 (playtest): "เอาชนะCorazón Rosa" → "เอาชนะ Corazón Rosa" — a space where Thai text meets a Latin word, only in story lines */
 function thLat(s){return String(s).replace(/([\u0E01-\u0E3A\u0E40-\u0E4E])([A-Za-zÀ-ÿ]{2})/g,"$1 $2").replace(/([a-zà-ÿ])([\u0E01-\u0E2E\u0E40-\u0E44])/g,"$1 $2");}
 /* v1.91.215: update the open scene without rebuilding it — the background and portraits stay put, a new face fades in only once it has loaded */
@@ -11491,7 +11547,7 @@ function runEvents(done){const list=pendingEvents().sort((a,b)=>(b.pri||0)-(a.pr
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
     if(!EV_MUST.test(e.id)){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:EV_CAP)){step();return;}opt++;}
-    if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
+    if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{evId:e.id,bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
 function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
   const sinceD=gameWeek(G)-(G.lastDilemma||0);
@@ -11965,7 +12021,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
       ${F.round&&U.stage!=="playing"?`<div class="rnd">Round ${F.round}/${F.rounds}</div>`:""}<div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">R${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}" aria-live="polite">${cap?esc(cap.text):"…"}</div>`}</div>
-     ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}: sharper and harder for a while`:U.cutin.kind==="def"?"Better evasion and counters for a while":"Energy recovered"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>Blood-boil mode!</b><span>${esc(U.cutin.name)} changes eyes · stronger counters, easier criticals</span></div>`):""}
+     ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}: sharper and harder for a while`:U.cutin.kind==="def"?"Better evasion and counters for a while":"Energy recovered"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>Blood-boil mode!</b><span>${esc(U.cutin.name)} changes eyes · stronger counters, easier criticals</span></div>`):""}
      ${U.stage==="corner"?"":liveStats()}`;
     // v1.21: one compact row — speed, then the 3 carried skills
     if(U.stage==="playing")mid+=`<div class="fctl2"><div class="seg sm">${[["1","x1"],["2","x2"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="Speed ${t}">${t}</button>`).join("")}</div>${U.brawl?`<span class="meta skhint">Watching from ringside · they fight on their own</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
@@ -12182,7 +12238,11 @@ function cutPicArt(id){const f=typeof G!=="undefined"&&G.F&&G.F[id];let k=f&&f.n
   return `<img class="cut-art" src="${standArt(k)}" alt="" style="height:${hp.toFixed(0)}%;top:${(46-(cr+.55*d)*hp).toFixed(0)}%;left:50%;transform:translateX(${(-fk[2]*100).toFixed(1)}%) skewY(4deg)">`;}
 /* v1.91.193: fetch both fighters' cut-in art while the pre-fight screen is up */
 function warmCut(id){try{const h=cutPicArt(id);const m=h&&h.match(/src="([^"]+)"/);if(m)warm(m[1]);}catch(e){}}
-function cutPic(id){const art=cutPicArt(id);if(art)return art;const f=typeof G!=="undefined"&&G.F&&G.F[id];if(f&&f.sprite)return `<div class="cut-spr" style="background-image:url('${ASSET}${f.sprite}_sheet.webp')"></div>`;return `<img src="${standArt(id+"_fight_angry")}" alt="">`;}
+/* retest 17 Dec (Man: "NPC skill cut-in shows nothing"): plain NPC fighters have no portrait and no sprite id — show the shouting frame of the sheet they fight with */
+const CUT_SHEET_URL=new WeakMap();
+function cutSheetUrl(f){try{const sh=typeof sheetFor==="function"?sheetFor(f):null;if(!sh)return "";if(sh instanceof HTMLCanvasElement){let u=CUT_SHEET_URL.get(sh);if(!u){u=sh.toDataURL();CUT_SHEET_URL.set(sh,u);}return u;}return sh.src||"";}catch(e){return "";}}
+function cutPic(id){const art=cutPicArt(id);if(art)return art;const f=typeof G!=="undefined"&&G.F&&G.F[id];if(f&&f.sprite)return `<div class="cut-spr" style="background-image:url('${ASSET}${f.sprite}_sheet.webp')"></div>`;
+  if(f&&!f.canon){const u=cutSheetUrl(f);if(u)return `<div class="cut-spr npc" style="background-image:url('${u}')"></div>`;}return `<img src="${standArt(id+"_fight_angry")}" alt="">`;}
 function skCostLine(sk,r){const k=skillKind(sk).k,c=SK_COST[k]||SK_COST.atk;if(!c[2])return `<p class="skcost-l">⚡ No stamina cost · restores stamina</p>`;return `<p class="skcost-l">⚡ Stamina cost in fights: ${c.map((v,i)=>`<span class="${i+1===r?"on":""}">Rank ${i+1} · ${v}</span>`).join("")}</p>`;}
 function skillBarHTML(){const U=UI.fight,F=U.F;const L=fightSkills(F.A);if(!L.length)return `<span class="meta skhint">No skills yet · level up, then upgrade skills in the fighter info</span>`;const slots=[0,1,2].map(i=>L[i]);
   return `<div class="skbar2" role="group" aria-label="Skills ${F.A.skRound?" (used this round)":""}">${slots.map(k=>{if(!k)return `<span class="skbtn2 empty">Empty</span>`;const c=skCost(k),cd=skCdLeft(F,F.A,k.id),poor=!cd&&staPts(F.A)<c-1e-9;return `<button class="skbtn2 ${k.k}${poor?" poor":""}${cd?" cd":""}" data-act="fskill" data-v="${k.id}" ${cd||F.A.skRound||F.over||poor?"disabled":""} title="${esc(k.name)} · ${esc(SKILL_KIND_NAME[k.k])}${c?` · costs stamina ${c}`:""}${poor?" · not enough stamina":""}${cd?" · rests 1 round":""}">${PIX["sk_"+k.k]}<b>${esc(k.name)}</b><i class="skcost">${cd?"Rest 1 rd":c?`⚡${c}`:"⚡+"}</i></button>`;}).join("")}</div>`;}function sideOf(e,F){if(e.s==="A"||e.s==="B")return e.s;if(e.mside)return e.mside;return e.an===F.A.name?"A":"B";}
@@ -13029,10 +13089,10 @@ function mountSpar(){document.querySelectorAll("canvas[data-spar]").forEach(cv=>
 const QK={
   gang1:{fst:"pressure",name:"Red-Helmet Grunt",sprite:"gang1",lvl:-1.6,tilt:{punch:1.5,power:1,iq:-2,guard:-1.5,comp:-1},color:"#c8283c",grp:"gang"},
   gang2:{fst:"pressure",name:"Black Jacket, Red Helmet",sprite:"gang2",lvl:-.8,tilt:{punch:1.5,kick:1,iq:-1.5,comp:-1},color:"#a01f2f",grp:"gang"},
-  gang3:{fst:"inside",name:"Black-Red Helmet Lieutenant",sprite:"gang3",lvl:.1,tilt:{punch:1.5,knee:1,power:1,iq:-1},color:"#5a1420",grp:"gang"},
+  gang3:{fst:"inside",name:"Red-and-Black Cap Lieutenant",sprite:"gang3",lvl:.1,tilt:{punch:1.5,knee:1,power:1,iq:-1},color:"#5a1420",grp:"gang"},
   gang4:{fst:"power",name:"Silver Helmet Chief",sprite:"gangsilver",lvl:.8,tilt:{power:2,punch:1.5,dur:1,foot:-1},color:"#c9ced8",grp:"gang"}, /* v1.89.24: the silver chief gets his own silver sprite */
   gang6:{fst:"power",name:"Gold-Black Helmet Right Hand",sprite:"gang4",lvl:1.2,tilt:{power:2,kick:1.5,guard:1,dur:1,foot:-1},color:"#d9a520",grp:"gang"}, /* v1.89.24: the boss's gold-and-black right hand (the old gang4 sheet) */
-  gang5:{fst:"inside",name:"Big Boss Golden Helmet",sprite:"gang5",lvl:1.6,tilt:{power:2,punch:2,dur:1.5,comp:1,foot:-1},color:"#f7d24a",grp:"gang"},
+  gang5:{fst:"inside",name:"Boss Gold Cap",sprite:"gang5",lvl:1.6,tilt:{power:2,punch:2,dur:1.5,comp:1,foot:-1},color:"#f7d24a",grp:"gang"},
   rooster1:{fst:"pressure",name:"Hot-Headed Bantam",sprite:"rooster1",lvl:-.9,tilt:{speed:2.5,kick:2,dur:-2,power:-1},color:"#e8a23a",grp:"rooster"},
   rooster2:{fst:"footwork",name:"Singburi Gray Rooster",sprite:"rooster2",lvl:-.2,tilt:{speed:2,kick:2,foot:1,dur:-1.5},color:"#8a8f9a",grp:"rooster"},
   rooster3:{fst:"counter",name:"Temple-Boxing White Rooster",sprite:"rooster3",lvl:.4,tilt:{speed:2,kick:2.5,counter:1,dur:-1.5},color:"#f4f1ea",grp:"rooster"},
@@ -13322,7 +13382,7 @@ function questAfter(b,done){const S=b.quest,res=(G.cal||[]).slice(-1)[0];const w
   if(S.q==="gang"){G.gang=G.gang||{st:0,next:0};if(win)G.gang.beat=(G.gang.beat||0)+1;
     if(S.hq){if(win){G.rep+=.4;addMail(G,{kind:"take",from:"The Helmet Gang",title:"Fight Fee from the Warehouse",body:"A crumpled red envelope tossed through the window: \"I keep my word … don't tell the boss I lost.\"",amt:S.pay||5000});}
       playScene(win?[{n:"npc",who:op.name,t:"…Take it, your fee! I keep my word — just don't tell the boss I lost."},{n:b.a,f:"happy",l:"fight",t:"Thank you! I won't lose next time either!"}]:[{n:"npc",who:op.name,t:"Ha! My turf stays mine!"},{n:b.a,f:"sad",l:"fight",t:"I'll come back next time!"}],fin,{bg:"gang_hideout",look:"fight"});return;}
-    if(S.rematch){if(win){G.goldHelmetWins=(G.goldHelmetWins||0)+1;G.rep+=.2;}playScene([{n:"npc",who:"Big Boss Golden Helmet",t:win?"I lost again! I will be back.":"I won this time! But your camp has grown stronger."},{n:b.a,f:win?"happy":"sad",l:"fight",t:win?"Sirichai Camp is always ready.":"We will win next time."}],fin,{bg:"gang_hideout",look:"fight"});return;}if(win){if(S.qk==="gang5")G.goldHelmetWins=(G.goldHelmetWins||0)+1;G.gang.st=Math.max(G.gang.st,+S.qk.slice(4));G.gang.nextAbs=gameWeek(G)+(G.loan>0?2:4);if(S.qk==="gang5"&&G.loan>0){G.loan=0;G.flags.loanWiped=1;}G.rep+=S.qk==="gang5"?2:.5;
+    if(S.rematch){if(win){G.goldHelmetWins=(G.goldHelmetWins||0)+1;G.rep+=.2;}playScene([{n:"npc",who:"Boss Gold Cap",t:win?"I lost again! I will be back.":"I won this time! But your camp has grown stronger."},{n:b.a,f:win?"happy":"sad",l:"fight",t:win?"Sirichai Camp is always ready.":"We will win next time."}],fin,{bg:"gang_hideout",look:"fight"});return;}if(win){if(S.qk==="gang5")G.goldHelmetWins=(G.goldHelmetWins||0)+1;G.gang.st=Math.max(G.gang.st,+S.qk.slice(4));G.gang.nextAbs=gameWeek(G)+(G.loan>0?2:4);if(S.qk==="gang5"&&G.loan>0){G.loan=0;G.flags.loanWiped=1;}G.rep+=S.qk==="gang5"?2:.5;
       const amt=S.qk==="gang5"?12000:S.qk==="gang6"?8000:S.qk==="gang4"?5000:S.qk==="gang3"?2000:200+Math.floor(srand(G,7)*7)*50;
       addMail(G,{kind:"take",from:"(sender unknown)",title:S.qk==="gang5"?"The morning market thanks Sirichai":"A brown envelope with no name",body:S.qk==="gang5"?"The helmet gang has disbanded. The whole market's loan-shark debts are void. Every stall chipped in for the camp. Thank you for not just standing by":"Inside: money and a note in shaky handwriting: 'Thank you for helping the market. We sold out today'",amt});
       playScene([{n:"npc",who:"Auntie Sri, the vegetable seller",t:S.qk==="gang5"?(G.flags.loanWiped===1?(G.flags.loanWiped=2,"Gold Helmet Boss is down!! The whole market is free! His debt book got burned, and the camp's loan is gone too!"):"The Golden Helmet boss is down!! The whole market is free!"):"They're gone! They rode off on their bikes! Thank you, dear"},{n:b.a,f:"happy",l:"fight",t:S.qk==="gang5"?"This market has protection now. Its name is Sirichai Camp!":"Anyone who bullies this market goes through Sirichai first!"},{n:"nar",t:"By evening, a brown envelope with no sender is tucked into the camp mailbox"}],fin,{bg:"market_morning",look:"fight"});return;}
@@ -14599,9 +14659,9 @@ function loyIntro(G){const S=[
   if(G.F.fah){if(inCamp(G,"fah"))S.push({n:"fah",f:"happy",l:"thai",t:"Look at Fah! Thai dress on and the elbows still flow! Somebody take Fah's picture!"});
     else S.push({n:"fah",f:"happy",l:"thai",t:"Oh, Sirichai camp! Fah just happened to be walking the fair! Auntie Taew dressed Fah up in Thai dress too, haha — pretty, right?!"});}
   S.push({n:"npc",who:"Auntie Taew",t:"Everyone looks lovely! …But look over there. The helmet gang is back."},
-  {n:"npc",who:"Big Boss Golden Helmet",t:"Everyone in this market pays us for their spot! Don't pay, pack up and go home, som tam lady!"},
+  {n:"npc",who:"Boss Gold Cap",t:"Everyone in this market pays us for their spot! Don't pay, pack up and go home, som tam lady!"},
   {n:"coach",t:"Easy now, don't start a fight in the middle of the festival… this market is full of kids and old folks."},
-  {n:"npc",who:"Big Boss Golden Helmet",t:"Don't want trouble? Then get up on that ring by the pier! Send three. My side is eight men and me. No breaks, no mercy. If your camp wins, my gang never comes to this market again!"},
+  {n:"npc",who:"Boss Gold Cap",t:"Don't want trouble? Then get up on that ring by the pier! Send three. My side is eight men and me. No breaks, no mercy. If your camp wins, my gang never comes to this market again!"},
   {n:"kati",f:"happy",l:"thai",t:"I accept the challenge! Auntie Taew says this pha sin stretches, so it won't rip in a fight! Pick who goes, Manager!"});
   const gs=loyGuests(G);
   if(gs.some(f=>f.id==="ploy"))S.push({n:"ploy",f:"angry",l:"thai",t:"I'm not from your camp … but I shop at this market every year. If you're short a fighter, I'll step in."});
@@ -14623,7 +14683,7 @@ const LOY_END={
   {n:"npc",who:"Auntie Taew",t:"Those Thai dresses are yours to keep. Wear them anywhere. Auntie's happy they got worn for something good."}]},
  gold:{t:"The Golden Helmet Floats Away",steps:[{n:"nar",bg:"loy_night",t:"Big Boss Golden Helmet crashes onto the pier. His golden helmet rolls into the river and floats off with a hundred krathongs."},
   {n:"nar",t:"Under the gold helmet: a man with slicked-back gold hair, dark shades and a cigar. The whole market sees the boss's real face for the first time."},
-  {n:"npc",who:"Big Boss Golden Helmet",img:"gang_boss_face",t:"My helmet!! …Don't look at my face! Fine, fine — I'm not coming back to this market. This year! Just this year!"},
+  {n:"npc",who:"Boss Gold Cap",img:"gang_boss_face",t:"My helmet!! …Don't look at my face! Fine, fine — I'm not coming back to this market. This year! Just this year!"},
   {n:"npc",who:"Auntie Taew",t:"Auntie's sewn extra Thai dresses for all of you. Wear them on outings, dates, anywhere!"}],
   tail:[{n:"nar",t:"The name Sirichai Gym echoes across the floating market all night, and for many nights after."}]}};
 /* v1.89.24: the ending follows the three who fought — the first heroine sent is the lead, the others chip in */
@@ -14720,7 +14780,7 @@ const LOY_TAUNT={gang1:"Girls in pha sin come to fight? Haha, you'll slip and fa
  gang3:"The first two were just grunts. I'm the lieutenant — the Black-Red Helmet never backs down.",gang4:"I polish this silver helmet every morning. Not one dent from a punch. Tonight won't change that.",
  gang6:"To reach the boss, you go through his right hand first. Nobody's ever made it past me."};
 const LOY_BOSS_IN=[{n:"nar",t:"His men part the way. Big Boss Golden Helmet steps off a boat, tosses his fur-trimmed coat to a lackey — every one of his gold rings still on."},
- {n:"npc",who:"Big Boss Golden Helmet",t:"I don't count how many of my men lost! Tonight I collect the stall fees with my own hands!"}];
+ {n:"npc",who:"Boss Gold Cap",t:"I don't count how many of my men lost! Tonight I collect the stall fees with my own hands!"}];
 const LOY_BOSS_REPLY={kati:["angry","Grandpa said Muay Thai is for protecting those who can't fight. Tonight I'll protect this market!"],mali:["happy","With that many rings, those punches must hurt… but Mali won't get hit~"],
  rin:["angry","Your punches are strong, but your feet are slower than any of your men. I've done the math."],ploy:["angry","…Too much talking. I don't like it. Get up here."],fah:["happy","Finally! Fah's been waiting all night to punch that gold helmet!"]};
 const LOY_OUT={kati:["Sorry… I can't go on. Please take over!","Three fights done! It's all yours now!"],mali:["Ow… Mali's passing it on. Don't lose, okay~?","Mali did her part~ Your turn!"],
@@ -14797,7 +14857,7 @@ function gauntAfter(){const L=loyOf(G),R=L&&L.run,F=LASTF;if(!R||!F){UI.modal={t
   save();UI.modal={type:"gaunt"};render();}
 Object.assign(ACT,{
   goldrematch:()=>{if(!goldRematchReady(G))return;const f=roster(G).find(f=>!f.injury);if(!f){toast("All fighters are injured");return;}G.gangRematchAt=campWeekIndex(G)+4;save();
-    playScene([{n:"nar",bg:"gang_hq",t:"The warehouse behind the morning market, dimly lit. Red-helmet goons sit around a table with a map. The moment Sirichai camp walks in, they all jump to their feet."},{n:"npc",who:"Big Boss Golden Helmet",t:"You dare come to my turf?! Clear the back of the warehouse — today I settle the score myself!"}],()=>startQuest({q:"gang",qk:"gang5",rematch:true},f.id,()=>{}),{bg:"gang_hq",look:"fight"});},
+    playScene([{n:"nar",bg:"gang_hq",t:"The warehouse behind the morning market, dimly lit. Red-helmet goons sit around a table with a map. The moment Sirichai camp walks in, they all jump to their feet."},{n:"npc",who:"Boss Gold Cap",t:"You dare come to my turf?! Clear the back of the warehouse — today I settle the score myself!"}],()=>startQuest({q:"gang",qk:"gang5",rematch:true},f.id,()=>{}),{bg:"gang_hq",look:"fight"});},
   redeem:()=>{const el=document.getElementById("redeemcode");redeemCode(el&&el.value);if(el)el.value="";render();},
   evloy:()=>evStartLoy(),
   gpick:d=>{const L=loyOf(G);if(!L)return;L.pick=L.pick||[];const i=L.pick.indexOf(d.v);if(i>=0)L.pick.splice(i,1);else if(L.pick.length<Math.min(3,gauntPool().length))L.pick.push(d.v);render();},
@@ -21015,7 +21075,7 @@ const XG_TAUNT={gang1:"I'm just a regular Santa! …Don't believe me? Fine. You'
  gang3:"A lieutenant like me never runs! …That was just walking fast",gang4:"A silver helmet under the Santa hat. I polished it all night for this. Not one punch mark",
  gang6:"To get to the boss you go through his right hand first. A Santa suit doesn't make me any nicer"};
 const XG_BOSS_IN=[{n:"nar",t:"His goons sit slumped on the brick ground. Boss Gold Helmet rips off his fake beard and tosses it, clamping the donation box tight under his arm"},
- {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
+ {n:"npc",who:"Boss Gold Cap",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
 const XG_TIERS=[["gold","Gold",1200,60,5000],["silver","Silver",800,40,2000],["bronze","Bronze",400,20,0]];
 const xgTier=(sc,boss)=>{for(const T of XG_TIERS)if(sc>=T[2]&&(T[0]!=="gold"||boss))return T;return null;};
 const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it back right now!",mali:"What kind of Santa takes kids' money~? Mali'll deliver your present by elbow",
@@ -21028,7 +21088,7 @@ const XGANG_IN=[{n:"nar",bg:"xmas_gate",t:"Saturday night, the square at Tha Pha
  {n:"npc",who:"Fake Santa",img:"gang5_xmas",t:"(quietly) Sirichai camp…! Split up, act natural, walk slowly, don't run. Just regular Santas. Ho… ho…"},
  {n:"nar",t:"The Santa gang slowly slip into the crowd, boxes clutched tight, but every way out is blocked by people looking at the lights. They back up until they hit the city wall"},
  {n:"npc",who:"Black-and-Gold Helmet Santa",img:"gang4_xmas",t:"Boss! There's a wall behind us! We're trapped!"},
- {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"…Fine! We're caught anyway! One at a time — whoever breaks through, grab the boxes and run!"},
+ {n:"npc",who:"Boss Gold Cap",img:"gang5_xmas",t:"…Fine! We're caught anyway! One at a time — whoever breaks through, grab the boxes and run!"},
  {n:"coach",l:"xmas",t:"The crowd's made a circle already, no ring needed. Send three in, three each. When one runs out of gas, the next takes over"}];
 /* later nights: the gang tries a new disguise each time, gets spotted again */
 const XGANG_RE=[["The fake Santas move to another corner of the square to collect, now wearing sunglasses over their Santa hats","I'm not the boss! I'm Sunglasses Santa! …Damn, they recognised me again! Surround them!"],
@@ -21036,9 +21096,9 @@ const XGANG_RE=[["The fake Santas move to another corner of the square to collec
  ["The fake Santa gang is back, this time the whole gang dressed as reindeer","Tum said the reindeer costume was the best disguise! …Tum lied to me!"],
  ["It's New Year now, and the fake Santas have switched to god-of-fortune costumes. Same box, fresh coat of gold paint","I changed outfits! I changed festivals! How do you still recognise me?!"]];
 const xgangIntro=L=>{if(!L.gtry)return XGANG_IN;const R=XGANG_RE[(L.gtry-1)%XGANG_RE.length];
-  return [{n:"nar",bg:"xmas_gate",t:R[0]},{n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:R[1]},{n:"coach",l:"xmas",t:"Same three as before. Go"}];};
+  return [{n:"nar",bg:"xmas_gate",t:R[0]},{n:"npc",who:"Boss Gold Cap",img:"gang5_xmas",t:R[1]},{n:"coach",l:"xmas",t:"Same three as before. Go"}];};
 const XGANG_WIN=[{n:"nar",bg:"xmas_gate",t:"Boss Gold Helmet hits the brick ground. His fake beard flies off and catches on the Christmas tree. The crowd round the square bursts into applause"},
- {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"The donation boxes… take them! Take them all! But you're not getting my helmet!"},
+ {n:"npc",who:"Boss Gold Cap",img:"gang5_xmas",t:"The donation boxes… take them! Take them all! But you're not getting my helmet!"},
  {n:"npc",who:"Auntie Taew",t:"I've called Teacher Nuch! All the money's going on school shoes for every kid in the school!"},
  {n:"coach",l:"xmas",t:"…Ho ho ho, this year the Sirichai Santas give out presents twice"}];
 const XGANG_LOSE=[{n:"nar",bg:"xmas_gate",t:"The fake Santa gang pushes through the crowd and escapes with the donation boxes into a lane by the wall"},
@@ -22040,7 +22100,7 @@ function spbHTML(){const S=spbState(G),sl=spbSlots(G),deals=S.deals||[],offers=s
 Object.assign(ACT,{spopen:()=>{if(!spbSlots(G))return;UI.modal={type:"sponsor"};render();},
   spbsign:d=>{const k=d.v,D=SPB[k],S=spbState(G);if(!D||spbHas(G,k)||spbBlocked(G,k)||(S.deals||[]).length>=spbSlots(G))return;const rec=spbRec(G);
     S.deals=S.deals||[];S.deals.push({k,abs:gameWeek(G),n0:rec.n,w:rec.w,nAll:rec.n});save();
-    if(D.dirty){UI.modal=null;playScene([{n:"npc",who:"Big Boss Golden Helmet",t:"Ha ha! A camp this famous needs a Gold Helmet logo on its shorts! My money always comes on time."},
+    if(D.dirty){UI.modal=null;playScene([{n:"npc",who:"Boss Gold Cap",t:"Ha ha! A camp this famous needs a Gold Helmet logo on its shorts! My money always comes on time."},
       {n:"coach",t:"…I won't stop you. But people remember whose logo is on whose shorts."},{n:"nar",t:"That evening everyone trains in Gold Helmet-logo shorts, quieter than usual."}],()=>{UI.modal={type:"sponsor"};render();},{bg:"camp",look:"train"});return;}
     toast(`Signed with ${D.n}`);render();},
   spbdrop:d=>{const S=spbState(G);if(!spbHas(G,d.v))return;S.deals=S.deals.filter(x=>x.k!==d.v);G.rep=Math.max(0,G.rep-.5);save();toast(`Contract cancelled, reputation −0.5`);render();}});
@@ -23748,7 +23808,7 @@ if(typeof OUTFITS!=="undefined")Object.assign(OUTFITS,{
 const INV_HEART=[".X.X.","XXXXX","XXXXX",".XXX.","..X.."];
 function invPix(ctx,rows,x,y,p,col){ctx.fillStyle=col;for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++)if(rows[r][c]==="X")ctx.fillRect(Math.round(x+(c-rows[r].length/2)*p),Math.round(y+(r-rows.length/2)*p),p,p);}
 function outfitFx(ctx,kind,h,cx,front){if(front===undefined)front=1; /* front=0: drawn behind the sprite, 1: in front */
-  if(!front&&kind!=="spark")return;const rm=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!front&&kind!=="spark"&&kind!=="ember")return;const rm=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const t=rm?600:(typeof performance!=="undefined"?performance.now():Date.now()),p=Math.max(1,Math.round(h/46)),seed=Math.abs(Math.round(cx||0))%97;
   ctx.save();ctx.globalAlpha*=1;
   if(kind==="heart"){ /* small lavender and pink hearts float up from the shoulders */
@@ -23766,6 +23826,10 @@ function outfitFx(ctx,kind,h,cx,front){if(front===undefined)front=1; /* front=0:
     if(front)for(let i=0;i<4;i++){const per=1700,ph=((t+i*per/4+seed*31)%per)/per,ang=i*1.57+ph*2.2,x=Math.round(Math.cos(ang)*h*.26),y=Math.round(-h*(.05+ph*.55));
       if(Math.abs(x)<h*.12)continue;ctx.globalAlpha=Math.sin(ph*Math.PI)*.9;ctx.fillStyle="#bff3ff";ctx.fillRect(x-p/2,y-p/2,p,p);}
     ctx.globalCompositeOperation="source-over";}
+  else if(kind==="ember"){ /* v1.91.494 ladder outfits: warm embers drift up from her feet, a low fire glow */
+    if(!front){ctx.globalAlpha=.3+.1*Math.sin(t/260);ctx.fillStyle="#ff7a2c";ctx.beginPath();ctx.ellipse(0,0,h*.24,h*.045,0,0,Math.PI*2);ctx.fill();}
+    else{ctx.globalCompositeOperation="lighter";for(let i=0;i<7;i++){const per=1500,ph=((t+i*per/7+seed*23)%per)/per,x=Math.round((((i*29+seed)%11)/10-.5)*h*.5+Math.sin(ph*7+i)*h*.04),y=Math.round(-h*(.02+ph*.7));
+      if(Math.abs(x)<h*.1&&y<-h*.3)continue;ctx.globalAlpha=(1-ph)*.95;ctx.fillStyle=i%3?"#ffb347":"#ff6a1a";ctx.fillRect(x,y,p*(ph<.5?2:1),p*(ph<.5?2:1));}ctx.globalCompositeOperation="source-over";}}
   else if(kind==="star"){ /* starlight: soft glowing ✦ sparkles bloom and fade around her, fine star dust drifts up, a pale halo at her feet */
     ctx.globalCompositeOperation="lighter";
     const S=[[-.26,-.8],[.24,-.66],[-.2,-.4],[.28,-.3],[.04,-1.0],[-.32,-.16],[.14,-.9],[.3,-.08]];
@@ -23847,6 +23911,1069 @@ if(typeof ACT!=="undefined"){
   ACT.invshare=async()=>{if(!G)return;G.inv.sh=1;try{save();}catch(e){}try{await navigator.share({title:"Muay Thai Moe",text:invShareText(G),url:invLink(G)});}catch(e){}};
   ACT.invwearall=()=>{if(!G)return;let n=0;for(const x of Object.values(G.F))if(x.camp==="player"&&x.canon&&typeof KIT_MASK!=="undefined"&&KIT_MASK[x.id]&&outfitOk(G,x,"pal")){x.outfit="pal";n++;}
     try{save();}catch(e){}UI.modal=null;toast(n?`Best Friends outfit on ${n} girls`:"No one in the camp can wear this outfit yet");render();};}
+
+/* v1.91.494 (Man, 15 Dec: "the big upgrade — keep it hidden until I release it"): the story told as Arcs, like a new region in Genshin.
+   Arc 1 ก้าวแรกสู่แชมป์จังหวัด · Arc 2 ค่ายคู่แข่งที่แข็งแกร่ง (Golden Tiger) · Arc 3 การรุกรานจากพี่สาว (Vector) · Arc 4 ศึกชิงเจ้าสี่ภาค.
+   Everything is read from the save (no new progress state), so old saves land in the right arc at once.
+   - a full-screen card when an arc opens, and a recap + teaser when one ends
+   - the story map (road of arcs and their steps, what to do next, a "go" button)
+   - a goal chip on the home page
+   - the girls' ages follow the arc, not the calendar (an anime cast does not turn 31 in year 11)
+   - "ซีซัน" in the header instead of "ปีที่"
+   - a level cap per arc (numbers waiting for Man's approval)
+   Hidden behind UPG_LIVE; testers open it with #upgdev. */
+const UPG_LIVE=false;
+function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(UPG_LIVE)return true;
+  try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
+const UPG_MODAL={};
+const saArcSeenK=(G,k)=>!!(G.seen&&G.seen[k]);
+const saArcIn=(G,id)=>typeof inCamp==="function"?inCamp(G,id):!!(G.F[id]&&G.F[id].camp==="player");
+const saArcTg=G=>(G.flags||{});
+const saArcWins=G=>Math.max((G.ms&&G.ms.wins)||0,Object.values(G.F||{}).filter(f=>f&&f.camp==="player").reduce((n,f)=>n+((f.rec&&f.rec.w)||0),0));
+const saArcPloyW=G=>typeof ployBeaten==="function"?ployBeaten(G):!!(((G.h2h||{}).ploy||{}).w>0);
+const saArcLB=G=>{const L=Object.values(G.F||{}).filter(f=>f&&f.camp==="player"&&f.canon);return {n:L.filter(f=>(f.cap||20)>=25).length,all:Math.max(1,L.length)};};
+/* Arc 1 is won (Man 16 Dec): beat Ploy and be province champion. Old saves already past it (Fah and Ploy at camp, or a later arc begun) count as won. */
+const saArcProvT=G=>(G.honors||[]).some(h=>h.kind==="province"); /* G.titles logs every season's champions, ours or not */
+const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&saArcProvT(G))||(saArcIn(G,"fah")&&saArcIn(G,"ploy"))||saArcTg(G).tgAbs!=null||!!G.vec||!!G.region;
+/* Arc 2 is won (Man 16 Dec): beat Golden Tiger in the showdown and Baiyok has walked out of their camp. Old saves already in Arc 3+ count as won. */
+const saArc2Won=G=>!G||!G.F||(saArcTg(G).tgEnd==="won"&&typeof byFree==="function"&&byFree(G))||!!G.vec||!!G.region;
+const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.tgL||0));};
+const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")));
+const saArcVecN=G=>saArcVecEnd(G)?2:Math.min(2,((G.vec&&G.vec.done)||[]).length);
+const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];return b?Object.values(b).filter(Boolean).length:0;};
+const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
+/* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
+const STORY_ARCS=[
+ {n:1,title:"First Steps to Province Champion",sub:"A small village camp with a dream bigger than itself",bg:"bg_camp_day",art:["kati_fight_happy","fah_fight_angry"],col:"#e0453a",
+  open:G=>true,done:G=>saArc1Won(G),
+  nodes:[
+   {k:"s",t:"Reopen the Sirichai camp",bg:"camp_day",done:G=>true},
+   {k:"s",t:"Kati's dream",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"Spend some time with Kati at camp"},
+   {k:"f",t:"Win the first fight",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"Find a fight in the Fights tab",go:"fights"},
+   {k:"s",t:"Meet a rival: Fah",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"It happens on its own during the season"},
+   {k:"s",t:"Mali joins the camp",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet"),hint:"Invite her from Manage once the camp is famous enough",go:"camp"},
+   {k:"s",t:"Rin joins the camp",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"Invite her from Manage once the camp is famous enough",go:"camp"},
+   {k:"f",t:"Pass the qualifiers",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"Make the subdistrict ranking before the cut",go:"fights"},
+   {k:"s",t:"The girl by the river",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},
+   {k:"f",t:"District bouts",bg:"district",ev:"district_mid",done:G=>saArcSeenK(G,"district_mid"),hint:"Climb the district ranking",go:"fights"},
+   {k:"f",t:"Province semi-final",bg:"hall",ev:"semi_result",done:G=>saArcSeenK(G,"semi_result")||saArcProvT(G),hint:"The province final at year end",go:"fights"},
+   {k:"f",t:"Win the provincial championship",w:2,bg:"final",ev:"final_result",done:G=>saArcProvT(G),hint:"Top the subdistrict → district → province final at year's end",go:"fights"},
+   {k:"f",t:"Beat Ploy",bg:"final",ev:"night_final",w:2,done:G=>saArcPloyW(G),hint:"Meet Ploy in the province final at year end · lose, and try again next year",go:"fights"}],
+  next:"The strongest camp in the region is watching us…"},
+ {n:2,title:"The Mighty Rival Camp",sub:"Golden Tiger comes with a contract, money and heavier fists",bg:"bg_camp_night",art:["fah_fight_angry","npc_petchara"],col:"#d4a017",
+  open:G=>saArc1Won(G)||saArcOpen(G,3),done:G=>saArc2Won(G),
+  nodes:[
+   {k:"s",t:"Fah moves to our camp",bg:"rooftop",ev:"fah_join",done:G=>saArcIn(G,"fah")||!!saArcTg(G).tgEnd,hint:"Your bond with Fah and the camp's results"},
+   {k:"s",t:"Ploy joins the team",bg:"camp_day",ev:"ploy_join",done:G=>saArcIn(G,"ploy")||!!saArcTg(G).tgEnd,hint:"Ploy's story and her injured knee"},
+   {k:"h",t:"Ploy heals and is ready to fight",bg:"gym",done:G=>!!saArcTg(G).tgEnd||saArcIn(G,"ploy")&&!(G.F.ploy&&G.F.ploy.injury>0)&&G.flags&&G.flags.ployJoinedAbs!=null,hint:"Let Ploy rest until she heals"},
+   {k:"s",t:"Golden Tiger comes to challenge",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
+   {k:"f",t:"Fah's contract fight",bg:"ring",ev:"tg_contract",done:G=>!!saArcTg(G).tgContract||!!saArcTg(G).tgEnd,hint:"Booked for you — see the Fights tab",go:"fights"},
+   {k:"f",t:"Challenge bout 1",bg:"ring",done:G=>saArcTgN(G)>=1,hint:"Challenge bouts are booked for you",go:"fights"},
+   {k:"f",t:"Challenge bout 2",bg:"district",done:G=>saArcTgN(G)>=2,hint:"Challenge bouts are booked for you",go:"fights"},
+   {k:"s",t:"A smear against the camp",bg:"tvstudio",ev:"tg_smear",sp:1,done:G=>saArcSeenK(G,"tg_smear")||!!saArcTg(G).tgSmearDone||!!saArcTg(G).tgEnd,hint:"It will come on its own"},
+   {k:"s",t:"Clear the camp's name",bg:"live_corner",ev:"tg_smear_end",done:G=>!!saArcTg(G).tgSmearDone||saArcSeenK(G,"tg_smear_end")||!!saArcTg(G).tgEnd,hint:"Answer the rumour the right way"},
+   {k:"f",t:"Challenge bout 3",bg:"hall",done:G=>saArcTgN(G)>=3,hint:"Challenge bouts are booked for you",go:"fights"},
+   {k:"f",t:"Challenge bout 4",bg:"gym_night",done:G=>saArcTgN(G)>=4,hint:"Challenge bouts are booked for you",go:"fights"},
+   {k:"s",t:"The showdown challenge",bg:"letter",ev:"tg_final",done:G=>saArcSeenK(G,"tg_final")||!!saArcTg(G).tgEnd,hint:"Comes after all four challenge bouts"},
+   {k:"f",t:"Beat Golden Tiger · the 3 vs 3 showdown",bg:"final",ev:"tg_after",w:2,done:G=>saArcTg(G).tgEnd==="won"||!!G.vec,hint:"Win two of three · lose, and they challenge again next year",go:"train"},
+   {k:"s",t:"Baiyok leaves Golden Tiger",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"Comes on its own after beating Golden Tiger"}],
+  next:"A silver van parks outside the camp… someone's big sister is here"},
+ {n:3,title:"The Older Sister's Invasion",sub:"Pailin comes to take Ploy to Vector — meaning well",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
+  open:G=>!!G.vec||saArcOpen(G,4),done:G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")))||saArcOpen(G,4),
+  nodes:[
+   {k:"s",opt:1,t:"Baiyok joins the camp (if close enough)",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"Visit Baiyok often after she leaves Golden Tiger"},
+   {k:"s",t:"Pailin arrives",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
+   {k:"f",t:"Vector challenge · bout 1",bg:"ring",done:G=>saArcVecN(G)>=1,hint:"The fights are booked for you — see the Fights tab",go:"fights"},
+   {k:"s",t:"The sisters' home",bg:"camp",ev:"vec_home",done:G=>saArcSeenK(G,"vec_home")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
+   {k:"s",t:"Visit the Vector lab",bg:"vector_lab",ev:"vec_lab",done:G=>saArcSeenK(G,"vec_lab")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
+   {k:"f",t:"Vector challenge · bout 2",bg:"night",done:G=>saArcVecN(G)>=2,hint:"The fights are booked for you — see the Fights tab",go:"fights"},
+   {k:"s",t:"Vector's offer",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G)},
+   {k:"s",t:"The stormy night",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G)},
+   {k:"s",t:"The sisters' mother",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G)},
+   {k:"h",t:"Ploy's heart is with our camp",bg:"river_dawn",done:G=>!!(G.vec&&((G.vec.stay||0)>=60||G.vec.end)),prog:G=>G.vec?`${Math.round(G.vec.stay||0)}/60`:"",frac:G=>G.vec?Math.min(1,(G.vec.stay||0)/60):0,hint:"Spend time with Ploy so she can be herself at our camp"},
+   {k:"f",t:"Set the sisters' bout",bg:"letter",done:G=>!!(G.vec&&(G.vec.finOn||G.vec.end)),hint:"Can be set once Ploy is ready and free"},
+   {k:"s",t:"The night before",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
+   {k:"f",t:"Beat Pailin and Vector · Korat stadium",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"Get Ploy as ready as she can be",go:"train"}],
+  next:"A letter from the Four Regions Muay Thai Association… each region's champion is waiting"},
+ {n:4,title:"Four Regions Championship",sub:"North, Isan, Central, South — four champions, four rings, one throne",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
+  open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won),
+  nodes:[
+   {k:"s",t:"Four Regions opening gala",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"Held in Bangkok · the whole camp is invited"},
+   {k:"h",opt:1,g:"Limit break",t:"Limit break · training away from camp",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"Once every stat is 20, send her to train away from camp from the Characters tab · her ceiling rises to 25",go:"people"},
+   {k:"f",g:"the North",bg:"night_north",t:"Province belts · North",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
+   {k:"f",g:"the North",bg:"night_north",t:"Northern champion · Baibua",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
+   {k:"f",g:"Isan",bg:"temple_dusk",t:"Province belts · Isan",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
+   {k:"f",g:"Isan",bg:"temple_dusk",t:"Isan champion · Tabtim",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
+   {k:"f",g:"the Central Plains",bg:"ayutthaya",t:"Province belts · Central",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
+   {k:"f",g:"the Central Plains",bg:"ayutthaya",t:"Central champion · Alicia",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
+   {k:"f",g:"the South",bg:"phuket_beach",t:"Province belts · South",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
+   {k:"f",g:"the South",bg:"phuket_beach",t:"Southern champion · Chaba",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
+   {k:"s",g:"Naka League",t:"The black letter from the Naka League",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"Opens once you hold all four regional titles"},
+   {k:"f",g:"Naka League",t:"Underground 5 vs 5 · face Ladda",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"Ready a team of 5 · win 3 of 5",go:"fights"}],
+  next:"The national stage waits in Bangkok… coming soon"},
+ {n:5,title:"National",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+/* what a locked arc still needs (for its locked card and the home chip) */
+function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
+    const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Finish Arc 3",ok:saArcDone(G,3)},{t:`Province titles ${Math.min(2,prov)}/2`,ok:prov>=2}]};}
+  return {rows:[{t:`Finish Arc ${n-1}`,ok:saArcDone(G,n-1)}]};}
+function saArcOpen(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.open(G));}
+function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G));}
+/* the arc the player is in now: the highest one that is open */
+function saCurArc(G){let c=1;for(const A of STORY_ARCS)if(!A.soon&&A.open(G))c=A.n;return c;}
+/* each step's state: done (own test, or the whole arc is over, or a later story beat already happened), and how far along it is (0–1) */
+function saArcSt(G,n){const A=STORY_ARCS[n-1];if(!A||!A.nodes||A.soon)return [];const over=A.done(G),open=A.open(G);
+  const st=A.nodes.map(x=>{let d=false,f=0;try{d=over||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
+  for(let i=st.length-1,later=false;i>=0;i--){if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
+/* the pin: the first unfinished main step after the furthest finished one (an older step left open — Ploy still hurt — no longer holds it back) */
+function saArcPinI(st){let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
+function saArcNext(G,n){const st=saArcSt(G,n),i=saArcPinI(st);return i>=0?st[i].x:null;}
+function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
+/* the whole story so far: every released arc, weighted by its steps */
+function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
+const ARC_ICON={s:"📘",f:"🥊",h:"🏠"};
+/* ---- ages follow the arc: Arc 1 as written, a year older each arc after (birthdays still happen, the number holds) ---- */
+const ARC_AGE_ADD=[0,0,1,2,3,3,3];
+const ARC_CAST=["kati","mali","rin","fah","ploy","prod_B","pailin","baibua","tabtim","alicia","chaba"];
+function saArcAge(G,f){if(!f||!ARC_CAST.includes(f.id))return null;const base=(typeof PROFILES!=="undefined"&&PROFILES[f.id]&&PROFILES[f.id].age)||(typeof CANON_AGES!=="undefined"&&CANON_AGES[f.id]);
+  if(!Number.isFinite(base))return null;return base+ARC_AGE_ADD[saCurArc(G)]||base;}
+if(typeof syncFighterAges==="function"){const o=syncFighterAges;window.syncFighterAges=syncFighterAges=function(G){o.apply(this,arguments);try{if(upgOn())for(const f of Object.values(G.F||{})){const a=saArcAge(G,f);if(a!=null)f.age=a;}}catch(e){}};}
+/* ---- level cap per arc (numbers pending Man's approval). Players already above it keep their level; XP banks until the next arc ---- */
+const ARC_LV_CAP=[0,20,26,32,50,60,99];
+const saArcCap=G=>ARC_LV_CAP[saCurArc(G)]||99;
+/* stat ceiling follows the arc too (replaces the separate limit-break trip while the upgrade is on). Past 20 a point counts only LB_FIGHT in the ring.
+   Only ever raises a fighter's ceiling: a save that already broke through to 25 keeps it. */
+const ARC_ST_CAP=[0,20,20,20,25,25,25]; /* Man 16 Dec: Arc 4 → 25 through each girl's own limit-break trip; Arc 5 untouched until its story exists */
+const saStatCap=G=>ARC_ST_CAP[saCurArc(G)]||20;
+function saApplyStCap(G){if(!upgOn()||!G||!G.F)return;const c=saStatCap(G);if(c<=20)return;let n=0;
+  for(const f of Object.values(G.F))if(f&&f.camp==="player"&&(f.cap||20)<c){f.cap=c;f.potential=Math.max(f.potential||14,c);n++;}
+  if(n&&!(G.flags&&G.flags["stcap"+c])){(G.flags=G.flags||{})["stcap"+c]=1;try{G.log=G.log||[];G.log.push(`✦ Every fighter's stat ceiling rises to ${c} with the new Arc`);}catch(e){}}}
+if(typeof gainXP==="function"){const ox=gainXP;window.gainXP=gainXP=function(G,f,x){if(!upgOn()||!f||f.camp!=="player"||!f.canon)return ox.apply(this,arguments);
+  const cap=saArcCap(G);if(f.lvl>=cap){const need=xpNeed(f.lvl);f.xp=Math.min(need-1,(f.xp||0)+Math.max(0,x));f.xpGain=(f.xpGain||0)+x;f.lvCapped=1;return;}
+  ox.apply(this,arguments);if(f.lvl>cap){/* one big gain can't jump the cap: give back the levels over it as banked XP */while(f.lvl>cap){f.lvl--;f.sp=Math.max(0,f.sp-SP_PER_LV(f));}f.xp=Math.min(xpNeed(f.lvl)-1,f.xp);f.lvCapped=1;}
+  else f.lvCapped=f.lvl>=cap?1:0;};}
+/* ---- the arc cards: full screen when an arc opens, a recap + teaser when one ends ---- */
+function saArcCardHTML(m){const A=STORY_ARCS[m.n-1];if(!A)return "";const ended=!!m.end,N=STORY_ARCS[m.n];
+  const art=(A.art||[]).map((k,i,L)=>`<img class="arcart a${L.length}-${i}" src="${ASSET}${k}.webp" alt="" onerror="this.remove()">`).join("");
+  const steps=ended&&A.nodes?`<ul class="arcrecap">${A.nodes.map(x=>`<li>${ARC_ICON[x.k]} ${esc(x.t)}</li>`).join("")}</ul>`:"";
+  return `<div class="arccard${ended?" end":""}" style="--arc:${A.col}"><div class="arcbg" style="background-image:url(${ASSET}${A.bg||"bg_camp"}.webp)"></div>${art}
+    <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · complete":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"Look how far you've come":A.sub)}</p>${steps}
+    ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · coming soon</span><p class="arcfree">You are now in <b>free mode</b> · keep training, fighting, climbing the Ladder and deepening bonds until the new Arc arrives</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">Next · ARC ${N.n} ${esc(N.title)}</span>`):""}
+    <div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">Story map</button><button class="btn primary" data-act="closeModal">${ended?"Continue":"Let's go!"}</button></div></div></div>`;}
+UPG_MODAL.arc=saArcCardHTML;
+/* ---- the story map: a road of arcs; the current one open, its steps with what to do next ---- */
+function saArcMapHTML(m){const cur=saCurArc(G),sel=m.n||cur,pc=v=>Math.round(v*100);
+  const arcRow=A=>{const open=!A.soon&&A.open(G),done=!A.soon&&A.done(G),here=A.n===sel;const p=open?pc(saArcProg(G,A.n)):0;
+    const lockTxt=A.soon?esc(A.sub):`Unlocks after Arc ${A.n-1}`;
+    return `<button class="arcrow${here?" on":""}${open?"":" lock"}${done?" done":""}" data-act="arcmap" data-v="${A.n}" style="--arc:${A.col}" ${open?"":"disabled"} aria-label="ARC ${A.n} ${esc(A.title)} ${open?p+"%":lockTxt}">
+      <span class="arcpin">${done?"✓":open?A.n:"🔒"}</span><span class="arcrt"><small>ARC ${A.n}${A.n===cur&&!done?" · now ":""}</small><b>${esc(A.title)}</b>${open?`<i class="arcbar"><u style="width:${done?100:p}%"></u></i>`:`<small class="arclk">${lockTxt}</small>`}</span>${open?`<span class="arcpc">${done?100:p}%</span>`:""}</button>`;};
+  const A=STORY_ARCS[sel-1];let steps="",nDone=0,nAll=0;
+  if(A&&!A.soon&&A.open(G)){const st=saArcSt(G,sel),nx=st.find(o=>!o.d);let g=null;nAll=st.length;nDone=st.filter(o=>o.d).length;
+    steps=st.map(o=>{const x=o.x,d=o.d,me=o===nx,hide=x.sp&&!d&&!me;const pr=x.prog&&!d?x.prog(G):"";let h="";
+      if(x.g&&x.g!==g){g=x.g;h=`<li class="arcg">${esc(g)}</li>`;}
+      return h+`<li class="${d?"ok":me?"next":"wait"}${hide?" spoil":""}"><span class="arcni">${d?"✓":me?"📍":hide?"❔":ARC_ICON[x.k]}</span><span class="arcnt">${me?`<i class="archere">You are here</i>`:""}<b>${hide?"???":esc(x.t)}</b>${me&&x.hint?`<small>${esc(x.hint)}</small>`:""}${o.f>0&&!d?`<i class="arcmini"><u style="width:${pc(o.f)}%"></u></i>`:""}</span>${pr&&!hide?`<em>${pr}</em>`:""}${me&&x.go?`<button class="btn sm gold" data-act="arcgo" data-v="${x.go}">Go</button>`:""}</li>`;}).join("");}
+  const tot=pc(saStoryProg(G)),ap=A&&!A.soon?pc(saArcProg(G,sel)):0;
+  return `<div class="arcmap"><h2>📜 Story map</h2>
+    <div class="arctot"><span>Whole story</span><i class="arcbar"><u style="width: ${tot}%"></u></i><b>${tot}%</b></div>
+    <div class="arcroad">${STORY_ARCS.map(arcRow).join("")}</div>
+    ${steps?`<section class="arcsteps" style="--arc:${A.col}"><div class="arcsh"><h3>ARC ${A.n} · ${esc(A.title)}</h3><b class="arcpc">${saArcDone(G,sel)?100:ap}%</b></div><p class="meta">${esc(A.sub)} · cleared ${nDone}/${nAll} steps</p><ol>${steps}</ol>
+      ${saArcDone(G,sel)&&A.next?`<p class="arcteaser">${esc(A.next)}</p>`:""}</section>`:""}
+    ${upgOn()?`<p class="meta arccap">Cap in the current Arc: Lv.${saArcCap(G)} · stats ${saStatCap(G)}</p>`:""}</div>
+    <div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+UPG_MODAL.arcmap=saArcMapHTML;
+/* the home chip: the current arc and its next step, opens the map */
+function saArcChipHTML(){if(!upgOn()||!G||G.casual)return "";const c=saCurArc(G),A=STORY_ARCS[c-1],nx=saArcNext(G,c);const pr=nx&&nx.prog?nx.prog(G):"",pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100);
+  return `<button class="arcchip" data-act="arcmap" data-v="${c}" style="--arc:${A.col}"><span class="arcchip-n">📜 ARC ${c}</span><span class="arcchip-t"><b>${esc(A.title)}</b><i class="arcchip-bar" aria-hidden="true"><u style="width:${pc}%"></u></i><small>${nx?`Next: ${esc(nx.t)}${pr?` (${pr})`:""}`:(()=>{const N=STORY_ARCS[c];if(!N||N.soon)return esc(A.next||"Arc complete");const q=saArcReq(G,c+1);if(q.soon)return `Free mode · waiting for Arc ${c+1}`;const need=q.rows.filter(r=>!r.ok).map(r=>r.t);return need.length?`Unlock Arc ${c+1}: ${esc(need.join(" · "))}`:esc(A.next||"Arc complete");})()}</small></span><span class="arcchip-pc">${pc}%<small>Map ›</small></span></button>`;}
+/* (UX pass) the story-map bar sits at the very top of the home page, above the camp picture */
+/* (Man 16 Dec: "the Arc bar pulls the eye too much — let players open the map themselves") no story bar on the home page any more:
+   the map is one tap away from the small map button on the camp picture (next to the camera) and from the camp menu */
+if(typeof homeHTML==="function"){const oh=homeHTML;window.homeHTML=homeHTML=function(){const h=oh.apply(this,arguments);if(!upgOn()||!G||G.casual)return h;
+  const btn=`<button class="campmap" data-act="arcmap" aria-label="Story map">📜</button>`,item=`<button class="btn sm" data-act="arcmap">📜 Story map</button>`;
+  let out=h.replace('<button class="campcam"',btn+'<button class="campcam"');out=out.replace('<div class="cmenu" role="menu">','<div class="cmenu" role="menu">'+item);return out;};}
+/* a "📘 ARC n" tag on story bookings and offers — opens the map */
+function saStoryTagHTML(b){return "";try{if(!upgOn()||!G||G.casual||!b)return "";const o=G.F[b.b];if(!(b.tg||b.vc||b.region||b.tier==="tigerfin"||(o&&saStoryOpp(G,o))))return "";const c=saCurArc(G);
+  return `<button class="bkstory" data-act="arcmap" data-v="${c}" style="--arc:${STORY_ARCS[c-1].col}">📘 ARC ${c} · story fight</button>`;}catch(e){return "";}}
+/* show the cards once, when the camp screen is free; an old save is told which arc it is in once, and earlier endings are skipped */
+function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||UI.title)return;
+  if(typeof obOpen==="function"&&!obOpen("news"))return;const c=saCurArc(G);
+  if(G.arcSeen==null){G.arcSeen=0;G.arcEnd={};for(const A of STORY_ARCS)if(!A.soon&&A.n<c&&A.done(G))G.arcEnd[A.n]=1;}
+  G.arcEnd=G.arcEnd||{};
+  for(const A of STORY_ARCS){if(A.soon||G.arcEnd[A.n])continue;if(A.done(G)){G.arcEnd[A.n]=1;try{save();}catch(e){}UI.modal={type:"arc",n:A.n,end:1};render();return;}}
+  if(G.arcSeen<c){G.arcSeen=c;try{save();}catch(e){}UI.modal={type:"arc",n:c};render();try{AU.sfx&&AU.sfx("level");}catch(e){}}}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{saArcTick();}catch(e){}},3000);
+if(typeof ACT!=="undefined"){
+  ACT.arcmap=d=>{UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
+  ACT.arcgo=d=>{UI.modal=null;UI.tab=d.v||"home";render();};}
+/* ---- "ซีซัน" in the header ---- */
+const seasonWord=()=>upgOn()?"Season":"Year";
+/* ---- farming goals between arcs: five more achievement badges (same wall, same stardust per level) ---- */
+const SA_GIRLS=["kati","mali","rin","fah","ploy","prod_B","pailin","baibua","tabtim","alicia","chaba"];
+if(typeof ACHV!=="undefined"&&upgOn())ACHV.push(
+ ["cardlv","⭐","Card crafter","Cards raised to Lv.3",[1,3,5,10,15,20,30,40,50,60],()=>Object.values(G.cards||{}).filter(c=>(c.lv||1)>=3).length],
+ ["heart","💗","Full hearts","Total heart levels of the girls",[10,25,50,75,100,130,160,200,250,300],()=>SA_GIRLS.reduce((n,id)=>n+(G.F[id]&&typeof hAt==="function"?(hAt(G,id)||0):0),0)],
+ ["outfit","👗","Camp fashion","Outfits unlocked",[1,2,3,5,7,9,11,13,15,18],()=>typeof OUTFITS==="undefined"?0:Object.values(OUTFITS).filter(o=>{try{return o.need&&o.need(G);}catch(e){return false;}}).length],
+ ["belt","🏅","Full belt set","Belts the camp has won",[1,2,3,5,8,12,16,20,25,30],M=>Math.max(M.beltsEver||0,Object.values(G.venueBelts||{}).reduce((n,ds)=>n+Object.values(ds).filter(b=>G.F[b.id]&&G.F[b.id].camp==="player").length,0)+(G.titles||[]).length)],
+ ["ladder","🌟","Ring Ladder","Highest floor cleared",[1,5,10,15,20,25,30,35,40,50],()=>(G.ladder&&G.ladder.best)||0]);
+
+/* ---- world difficulty (Man 16 Dec: "one difficulty for the whole world"), like Genshin's World Level ----
+   One setting for the save (G.wdiff — not the game difficulty G.diff), changed from Settings or the regional tab. It moves the story opponents only — rival heroines while they are
+   rivals (Arc 1), Golden Tiger (Arc 2), Vector and Pailin (Arc 3), and the regional chapter (Arc 4, in region.js: belts, champions, Naka).
+   Ordinary league bouts, rankings and weekly purses are left alone so the economy does not move. ท้าทาย = the game as it is today. */
+const SA_DIFF={easy:{n:"Normal",ic:"🌱",d:"Softer story opponents · good for following the story"},mid:{n:"Challenge",ic:"🔥",d:"The standard difficulty"},hard:{n:"Master",ic:"👑",d:"Tougher story opponents · regional wins earn a crown"}};
+const SA_DIFF_STORY={easy:-.3,mid:0,hard:.3}; /* Arcs 1–3 (Arc 4 uses ±0.5 in region.js) */
+/* world difficulty lives in G.wdiff — G.diff is the game's own easy/normal/hard (cozy mode, income, rivals) and must never be overwritten;
+   until the player picks one, it follows the game difficulty */
+const saWorldD=G=>G?(SA_DIFF[G.wdiff]?G.wdiff:G.diff==="easy"?"easy":G.diff==="hard"?"hard":"mid"):"mid";
+const saDiffK=G=>upgOn()&&G?saWorldD(G):"mid";
+function saStoryOpp(G,f){if(!f||f.camp==="player"||f.rgT!=null||f.nlT!=null||/^(rg_|nl_|q_lad|rgt_)/.test(f.id||""))return false;
+  if(typeof tgIsGT==="function"&&tgIsGT(f))return true;if(f.id==="vector_A"||f.id==="vector_B"||f.id==="pailin")return true;return !!f.canon;}
+function saDiffView(f,d){const v=Object.create(f);v.a={};for(const k in f.a)v.a[k]=Math.max(1,f.a[k]+d);v.__base=f.__base||f;return v;}
+if(typeof newFight==="function"){const o=newFight;window.newFight=newFight=function(fa,fb,opt){try{if(upgOn()&&typeof G!=="undefined"&&G&&!G.casual){const d=SA_DIFF_STORY[saDiffK(G)];
+  if(d){if(fa&&fa.camp==="player"&&saStoryOpp(G,fb))fb=saDiffView(fb,d);else if(fb&&fb.camp==="player"&&saStoryOpp(G,fa))fa=saDiffView(fa,d);}}}catch(e){}return o.call(this,fa,fb,opt);};}
+function saDiffHTML(){if(!upgOn()||typeof G==="undefined"||!G||G.casual)return "";const k=saDiffK(G),lock=typeof rgTierLock==="function"&&G.region&&rgTierLock(G);
+  return `<div class="setsec"><h4>World difficulty</h4><div class="sets"><div class="sadiff">${Object.entries(SA_DIFF).map(([t,T])=>`<button class="rg-tb${t===k?" on":""}" data-act="sadiff" data-v="${t}" ${lock&&t!==k?"disabled":""} aria-pressed="${t===k}"><span>${T.ic}</span><b>${T.n}</b><small>${T.d}</small></button>`).join("")}</div>
+   <small class="meta">${lock?"🔒 Can change after the booked trip or title series":"Applies to story fights in every Arc · regular league bouts stay the same"}</small></div></div>`;}
+if(typeof settingsHTML==="function"){const o=settingsHTML;window.settingsHTML=settingsHTML=function(){const h=o.apply(this,arguments);let x="";try{x=saDiffHTML();}catch(e){}if(!x)return h;const i=h.indexOf('<div class="setsec">');return i>=0?h.slice(0,i)+x+h.slice(i):x+h;};}
+if(typeof ACT!=="undefined")ACT.sadiff=d=>{if(!upgOn()||!G||!SA_DIFF[d.v])return;if(typeof rgTierLock==="function"&&G.region&&rgTierLock(G))return;G.wdiff=d.v;if(G.region)G.region.tier=d.v;save();toast(`Difficulty: ${SA_DIFF[d.v].ic} ${SA_DIFF[d.v].n}`);render();};
+
+/* Fah and Ploy come to our camp only after Arc 1 is won (Man 16 Dec: "otherwise they join and then we fight them — that's odd").
+   Their join scenes and the year-2 District Cup (where they are on Golden Tiger's team) wait for it while the upgrade is on.
+   A player who loses the province final tries again the next year; the Cup is skipped when Arc 1 is won after year 1. */
+const SA_JOIN_GATE=["fah_join","ploy_join","cup_fah_out","ploy_injury"]; /* ploy_injury starts her road to our gate (she is hurt and stops fighting) — before Arc 1 is won it would leave her unbeatable */
+if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||!SA_JOIN_GATE.includes(e.id)||e.__saGate)continue;const w=e.when;e.__saGate=1;e.when=G=>{if(upgOn()&&!G.casual&&!saArc1Won(G))return false;return w(G);};}
+/* Man 17 Dec: Arc 2 follows straight on — Fah comes to us right after Arc 1, Ploy right after her, and the Golden Tiger story runs at once
+   (no waiting for year 2's District Cup, bond 40 or year 3). Upgrade only; the old paths still work as before. */
+const saA1At=G=>{if(!saArc1Won(G))return null;G.flags=G.flags||{};if(G.flags.saA1W==null)G.flags.saA1W=typeof absWeek==="function"?absWeek(G):0;return G.flags.saA1W;};
+const saFast=G=>upgOn()&&G&&!G.casual&&G.F;
+const SA_FAST={
+ fah_trainer:G=>{const a=saA1At(G);return a!=null&&fahRival(G)&&G.F.fah.met&&absWeek(G)>=a+1;},
+ /* Man 17 Dec: on this path Fah walked out on Golden Tiger herself — no ฿60,000 buyout (she would otherwise land when cash is thin) */
+ fah_join:G=>{const a=saA1At(G);const ok=a!=null&&!!G.seen.fah_trainer&&fahRival(G)&&absWeek(G)>=a+3&&absWeek(G)>=((G.flags||{}).fahRetry||0);if(ok){G.flags=G.flags||{};G.flags.fahFree=1;}return ok;},
+ ploy_injury:G=>{const F=G.flags||{};return saA1At(G)!=null&&ployRival(G)&&G.F.ploy.met&&inCamp(G,"fah")&&F.fahJoinedAbs!=null&&absWeek(G)>=F.fahJoinedAbs+3&&!F.ployV&&G.week>=2&&G.week<=40;}};
+if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||!SA_FAST[e.id]||e.__saFast)continue;const w=e.when,f=SA_FAST[e.id];e.__saFast=1;e.when=G=>{if(saFast(G)){try{if(f(G))return true;}catch(x){}}return w(G);};}
+/* the Arc 2 chain jumps the queue of small scenes (pets, memories) — on the retest it waited up to 18 weeks behind them */
+const SA_FAST_PRI=["fah_trainer","fah_join","ploy_injury","ploy_visit2","ploy_visit3","ploy_join","tg_gate"];
+if(typeof EVENTS!=="undefined"&&upgOn())for(const e of EVENTS)if(e&&SA_FAST_PRI.includes(e.id))e.pri=Math.max(e.pri||0,4);
+/* Golden Tiger runs ~1.7× faster on the upgrade: challenges every ~4 weeks, the showdown ~20 weeks in, and the showdown may land up to week 41
+   (still clear of the provincial semis in week 44) so it closes inside the same year */
+const SA_TG_PACE=1.7;
+if(typeof tgT==="function"){const o=tgT;window.tgT=tgT=function(G){const t=o.apply(this,arguments);return t>0&&saFast(G)?Math.floor(t*SA_TG_PACE):t;};}
+if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||e.id!=="tg_final"||e.__saFast)continue;const w=e.when;e.__saFast=1;
+  e.when=G=>{if(saFast(G)&&G.week>37&&G.week<=41){const W=G.week;try{G.week=37;return w(G);}finally{G.week=W;}}return w(G);};}
+if(typeof cupWeekly==="function"){const o=cupWeekly;window.cupWeekly=cupWeekly=function(G){if(upgOn()&&G&&!G.casual&&!G.cup&&!saArc1Won(G))return;return o.apply(this,arguments);};}
+
+/* Arc 2 gates (Man 16 Dec): Baiyok leaves Golden Tiger only after they are beaten; Pailin (Arc 3) comes only once Arc 2 is won.
+   A lost showdown is no longer the end: the next season Golden Tiger challenges again (from week 3), until we win. */
+if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||e.id!=="by_leave"||e.__saGate2)continue;const w=e.when;e.__saGate2=1;e.when=G=>{if(upgOn()&&!G.casual&&G.flags&&G.flags.tgAbs!=null&&G.flags.tgEnd!=="won")return false;return w(G);};}
+if(typeof vecWeekly==="function"){const o=vecWeekly;window.vecWeekly=vecWeekly=function(G){try{if(upgOn()&&G&&!G.casual&&!G.vec){const F=saArcTg(G);
+  if(F.tgEnd==="lost"&&Math.ceil(absWeek(G)/52)>Math.ceil((F.tgEndAbs||1)/52)&&G.week>=3){F.tgEnd=null;F.tgFinalTry=0;F.tgFinalOn=0;F.tgFinalR=[];F.tgFinalNext=absWeek(G);if(G.seen){delete G.seen.tg_final;delete G.seen.tg_final_res;}G.log=G.log||[];G.log.push("🐯 Golden Tiger calls the showdown again · this year we have to win");}
+  if(!saArc2Won(G))return;}}catch(e){}return o.apply(this,arguments);};}
+/* the old year-5 fallback (Vector comes even if the tiger arc stalls) is off while the upgrade is on: Pailin waits for Arc 2 */
+if(typeof arcGate==="function"){const o=arcGate;window.arcGate=arcGate=function(G,id){if(id==="vector"&&upgOn()&&G&&!G.casual&&!saArc2Won(G))return false;return o.apply(this,arguments);};}
+
+/* free mode (Man 16 Dec): the story is "finished for now" when the newest arc the game has opened is done and the next one is not out yet —
+   not at a fixed year. Replaces the old year-5 "end of the demo" card while the upgrade is on. */
+function saLatestArc(G){let n=3;if(typeof regionOn==="function"&&regionOn())n=4;return n;}
+function saFreeMode(G){const n=saLatestArc(G);return !!G&&saArcDone(G,n)&&saCurArc(G)<=n;}
+function saYearCardHTML(){if(!upgOn()||!G||G.casual||G.ended==="bankrupt")return null;const c=saCurArc(G),A=STORY_ARCS[c-1];
+  if(saFreeMode(G)){const N=STORY_ARCS[saLatestArc(G)];return `<section class="px card teaser"><span class="pill gold">Free mode</span><h3>ARC ${saLatestArc(G)} done · waiting for ARC ${N?N.n:""} ${esc(N?N.title:"")}</h3><p>Keep playing as long as you like · rivals grow stronger every year · climb the Ladder, the monthly league, and deepen your bonds</p><p class="meta">When the new Arc arrives, the story picks up from this save</p><button class="btn gold" data-act="arcmap" data-v="${c}">Open the story map</button></section>`;}
+  const nx=saArcNext(G,c),p=Math.round(saArcProg(G,c)*100);
+  return `<section class="px card teaser"><span class="pill red">ARC ${c} · ${p}%</span><h3>${esc(A.title)}</h3>${nx?`<p>Next: <b>${esc(nx.t)}</b>${nx.hint?` · ${esc(nx.hint)}`:""}</p>`:""}<button class="btn gold" data-act="arcmap" data-v="${c}">Open the story map</button></section>`;}
+if(typeof endTeaserHTML==="function"){const o=endTeaserHTML;window.endTeaserHTML=endTeaserHTML=function(){let h=null;try{h=saYearCardHTML();}catch(e){}return h!=null?h:o.apply(this,arguments);};}
+
+/* (UX pass) passing a step on the map writes a line in the week report */
+function saStepLog(G){if(!upgOn()||!G||G.casual||G.ended||UI.title||UI.replay)return;const c=saCurArc(G),st=saArcSt(G,c),n=st.filter(o=>o.d).length,K=G.saStep=G.saStep||{};const key="a"+c;
+  if(K[key]==null){K[key]=n;return;}if(n>K[key]){const last=[...st].reverse().find(o=>o.d&&!(o.x.sp&&false));const pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100);
+    G.log=G.log||[];G.log.push(`📜 Story step cleared ${last?`: ${last.x.t}`:""} · ARC ${c} ${pc}%`);}K[key]=n;}
+if(typeof saArcTick==="function"){const o=saArcTick;window.saArcTick=saArcTick=function(){try{if(typeof G!=="undefined")saStepLog(G);}catch(e){}return o.apply(this,arguments);};}
+
+/* v1.91.494 (Man, 15 Dec: "a tower to climb between arcs, like Spiral Abyss" + "team combos like elemental reactions — fighters tag in one after another").
+   บันไดสังเวียน — fights outside the calendar: no week passes, no fatigue, no record, nobody ages (booking.ev).
+   - The ladder: 50 floors, each with its own ring rule; every 5th floor is a 3-on-3 relay. First clears pay star shards; floors 15 / 30 / 50 pay outfits and titles.
+   - The monthly league: 12 floors that reset each real month, 1–3 stars a floor, star chests at 12 / 24 / 36.
+   - The relay: our three against their three, one at a time; the winner stays in with what is left of her health.
+     Tagging in after a team-mate of another style sets off a style combo (the fight-style "reaction"); sparring partners hand over with a bonus.
+   Hidden behind upgOn() (arcs.js). Numbers wait for Man's approval. */
+TIER.ladder={name:"Ring Ladder",win:0,lose:0,rep:0,off:1};
+TIER.mleague={name:"Monthly Masters League",win:0,lose:0,rep:0,off:1};
+const LAD_FLOORS=50,LAD_RELAY_EVERY=5,LAD_M_FLOORS=12;
+/* ring rules: fx applies to both corners, me to ours, foe to theirs */
+const LAD_RULES={
+ normal:{n:"Standard ring",d:"Standard rules, nothing special",ic:"🥊"},
+ rain:{n:"Ring in the rain",d:"Slippery floor: kicks weaker, harder to evade",ic:"🌧️",fx:{dmg:{kick:-.08},evade:-.01}},
+ elbow:{n:"Night of elbows",d:"Elbows 12% harder",ic:"💥",fx:{dmg:{elbow:.12}}},
+ noelbow:{n:"No elbows",d:"Elbows at half strength · lean on other weapons",ic:"✕",fx:{dmg:{elbow:-.4}}},
+ short:{n:"Short three rounds",d:"Only 3 rounds — score fast",ic:"⏱️",rounds:3},
+ clinch:{n:"Clinch ring",d:"Knees 12% harder",ic:"🦵",fx:{dmg:{knee:.12}}},
+ counter:{n:"Counter masters' ring",d:"Counters are sharper in both corners",ic:"🛡",fx:{ctr:.025,ctrDmg:.05}},
+ home:{n:"Home crowd",d:"The opponent's crowd fires her up",ic:"📣",foe:{prep:.03,mor:.025}},
+ fans:{n:"Packed with our fans",d:"Our fans pack the ring · more fighting spirit",ic:"💖",me:{prep:.025,mor:.025}},
+ heavy:{n:"Heavy gloves",d:"Punches 10% harder, but you tire faster",ic:"🥊",fx:{dmg:{punch:.1},staCut:5}},
+ night:{n:"Dim-lit ring",d:"Hard to see · every weapon misses more",ic:"🌙",fx:{hit:{punch:-.025,kick:-.025,knee:-.025,elbow:-.025}}}};
+const LAD_RULE_KEYS=Object.keys(LAD_RULES).filter(k=>k!=="normal");
+/* style combos (the "reactions"): the style that just fought → the style tagging in */
+const LAD_COMBO={
+ "pressure>counter":{n:"Bait and counter",d:"The first fighter herds her, the next waits to counter · counters +",fx:{ctr:.06,ctrDmg:.12}},
+ "footwork>power":{n:"Open the door for the heavy hand",d:"The first fighter runs her ragged until she opens up · punches +15%",fx:{dmg:{punch:.15}}},
+ "inside>pressure":{n:"Grind non-stop",d:"The opponent is worn down in the clinch · pressure hits harder",fx:{prep:.05},foeSta:12},
+ "counter>footwork":{n:"Rhythm feint",d:"The opponent fears the counter · evasion +",fx:{evade:.04}},
+ "power>inside":{n:"Smash, then clinch",d:"The opponent is dazed from punches · knees and elbows +12%",fx:{dmg:{knee:.12,elbow:.12}}},
+ "pressure>inside":{n:"Pin her on the ropes",d:"The opponent is pinned · clinch advantage",fx:{dmg:{knee:.08},prep:.03}},
+ "counter>power":{n:"Counter, then again",d:"The opponent loses her rhythm · heavy punches land easier",fx:{hit:{punch:.05}}},
+ "footwork>counter":{n:"Circle and wait",d:"The opponent tires from chasing · counters +",fx:{ctr:.04},foeSta:8},
+ "inside>power":{n:"Close it out up close",d:"The opponent's guard drops · punches +10%",fx:{dmg:{punch:.1}}},
+ "power>pressure":{n:"Corner on fire",d:"The team catches fire",fx:{prep:.04,mor:.04}}};
+let LAD_COMBO_K=1.5;/* our side only; rivals keep the base strength */
+function ladScaleFx(fx,k){if(!fx)return fx;const o={};for(const x in fx){const v=fx[x];if(typeof v==="number")o[x]=v*k;else if(v&&typeof v==="object"){o[x]={};for(const w in v)o[x][w]=v[w]*k;}}return o;}
+const LAD_PARTNER={n:"Partner tag",d:"Partners who spar together know each other · more fired up the better they click"};
+let LAD_RULE=null;
+const ladRng=s=>typeof mulberry32==="function"?mulberry32(s>>>0):Math.random;
+function ladS(G){const L=G.ladder=G.ladder||{};L.best=L.best||0;L.paid=L.paid||{};L.m=L.m||{};return L;}
+const ladMonth=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;};
+function ladMS(G){const L=ladS(G),k=ladMonth();if(L.m.key!==k)L.m={key:k,stars:{},chest:{},best:0};return L.m;}
+const ladStars=M=>Object.values(M.stars||{}).reduce((n,s)=>n+s,0);
+/* floor setup: target strength, rule, relay or single */
+/* depth (Man 17 Dec): the tower climbs through five places, ten floors each, and every tenth floor a gang boss guards the way up */
+const LAD_BAND=[{to:10,n:"Temple Fair Bouts",ic:"🪷",bg:"bg_temple_dusk.webp"},{to:20,n:"Market Bouts",ic:"🛒",bg:"bg_market.webp"},{to:30,n:"Funfair Bouts",ic:"🎟",bg:"bg_fair_fest.webp"},
+ {to:40,n:"Gang Den",ic:"🏘",bg:"bg_gang_hideout.webp"},{to:50,n:"Underground Ring",ic:"🌃",bg:"bg_naka_underground.webp"}];
+const LAD_GATE={10:"gang3",20:"gangsilver",30:"gang4",40:"gang5",50:"gang5"};
+const ladBand=n=>LAD_BAND.find(b=>n<=b.to)||LAD_BAND[LAD_BAND.length-1];
+let LAD_BG=null;
+const ladGateB=fl=>fl&&fl.gate&&typeof RD_BOSS!=="undefined"?RD_BOSS.find(b=>b.id===fl.gate):null;
+function ladFloor(G,n,monthly){const gate=!monthly&&LAD_GATE[n]?LAD_GATE[n]:null;const relay=!gate&&(monthly?n%4===0:n%LAD_RELAY_EVERY===0);
+  const seed=monthly?[...ladMonth()].reduce((h,c)=>h*31+c.charCodeAt(0),7)+n*101:n*7919;
+  const rule=n<=2&&!monthly?"normal":LAD_RULE_KEYS[Math.abs(seed)%LAD_RULE_KEYS.length];
+  const t=monthly?9+n*.65:6.4+n*.25;
+  return {n,relay,gate,rule:gate?"normal":rule,t:Math.min(19.6,t+(relay?.3:0)+(gate?.6:0)),seed:Math.abs(seed),monthly:!!monthly,band:monthly?null:ladBand(n)};}
+/* opponents: a look borrowed from an NPC fighter, the stats set to the floor's strength */
+const LAD_NAMES=["Lightning Diamond","Starlight","Peerless","Sapphire","Nampueng","North Star","Rainbow","Ruby","Thongkwao","Lamduan","Butsaba","Champa","Fasai","Khwanjai","Little Diamond","Black Rose","Anchan","Elbow Queen","Knee Queen","Lioness"];
+const LAD_STY=["power","pressure","counter","footwork","inside"];
+const LAD_TILT={power:{punch:1.5,power:1.5},pressure:{punch:1,elbow:1,stamina:1},counter:{counter:2,iq:1},footwork:{foot:2,kick:1},inside:{knee:1.5,clinch:1.5}};
+function ladFoe(G,fl,i){const rng=ladRng(fl.seed+i*977),t=fl.t+(i?.15*i:0),GB=ladGateB(fl),sty=GB&&GB.sty&&LAD_TILT[GB.sty]?GB.sty:LAD_STY[Math.floor(rng()*5)],a={};
+  for(const [x] of ATTRS)a[x]=clamp(t+((LAD_TILT[sty]||{})[x]||0)+(rng()*1.2-.6),3,19.5);const d=t-ovr(a);for(const [x] of ATTRS)a[x]=clamp(a[x]+d,3,19.5);
+  const pool=Object.values(G.F||{}).filter(f=>f&&f.camp!=="player"&&!f.canon&&f.camp!=="quest"&&!/^q_/.test(f.id));
+  const src=pool.length?pool[Math.floor(rng()*pool.length)]:null,id=`q_lad_${i}`,nm=LAD_NAMES[(fl.seed+i*13)%LAD_NAMES.length]+(fl.relay?["","","",""][i]||"":"");
+  const o=src?Object.assign(JSON.parse(JSON.stringify(src)),{id,name:nm,full:nm,div:"X",camp:"quest",a,potential:t+2}):baseFighter(id,{name:nm,full:nm,div:"X",camp:"quest",color:"#7a3fd0",potential:t+2,a});
+  {const short=t-ovr(a);if(short>.05)o.vet=+Math.min(typeof Q_VET_MAX!=="undefined"?Q_VET_MAX:2,short).toFixed(2);}
+  {const B=ladGateB(fl);if(B&&i===0){o.name=o.full=B.n;o.sprite=B.spr;o.color=B.col;o.lvl=clamp(Math.round(t-4),1,40);}}
+  o.fstyle=sty;if(!o.lvl)o.lvl=clamp(Math.round(t-6),1,40);o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";G.F[id]=o;return id;}
+const ladClean=G=>{for(const k of Object.keys(G.F))if(/^q_lad_/.test(k))delete G.F[k];for(const f of Object.values(G.F))if(f){delete f.__ladHp;delete f.__ladFx;delete f.__ladSta;}};
+/* the fight engine hook: ring rule, carried-over health, combo bonuses */
+function ladFx(S,fx){if(!fx)return;S.prep+=fx.prep||0;S.mor+=fx.mor||0;S.sk.evade+=fx.evade||0;S.sk.ctr+=fx.ctr||0;S.sk.ctrDmg+=fx.ctrDmg||0;
+  for(const w in fx.dmg||{})S.sk.dmg[w]=(S.sk.dmg[w]||0)+fx.dmg[w];for(const w in fx.hit||{})S.sk.hit[w]=(S.sk.hit[w]||0)+fx.hit[w];if(fx.staCut)S.sta=Math.max(30,S.sta-fx.staCut);}
+if(typeof fightSide==="function"){const o=fightSide;window.fightSide=fightSide=function(f,plan,rng){const S=o.apply(this,arguments);try{
+  if(f&&f.__ladHp!=null){S.hp=Math.max(12,Math.round(S.hp0*f.__ladHp));}
+  if(f&&f.__ladSta)S.sta=Math.max(30,S.sta-f.__ladSta);
+  if(f&&f.__ladFx)ladFx(S,f.__ladFx);
+  if(LAD_RULE){const R=LAD_RULES[LAD_RULE]||{};ladFx(S,R.fx);ladFx(S,f&&f.camp==="player"?R.me:R.foe);}}catch(e){}return S;};}
+/* ---- one bout, live or simulated ---- */
+function ladBout(a,b,rounds,live,tier,cb){const bk={id:"blad"+Date.now(),a,b,week:G.week,tier,rounds,ev:1,waiDone:true,bg:tier==="raid"?"bg_gang_hq.webp":(LAD_BG||"bg_naka_underground.webp"),lad:1};
+  if(!live){const F=quickFight(G.F[a],G.F[b],(G.seed^0x1add)+Math.floor(Math.random()*1e6),rounds);cb(F);return;}
+  openFight2(bk,()=>{cb(typeof LASTF!=="undefined"?LASTF:null);});
+  /* raid rounds (Man 16 Dec): straight into the ring, no pre-fight sheet — the player picked the fighter on the raid board */
+  if(tier==="raid"||tier==="dream")setTimeout(()=>{const U=UI.fight;if(U&&U.b===bk&&U.stage==="pre")beginFight(false);},0);}
+const ladWin=F=>F?(typeof dmWinFrom==="function"?dmWinFrom(F):(F.result&&F.result.win)):"B";
+const ladKO=F=>!!(F&&F.result&&/KO|น็อก|TKO|ยอมแพ้|ซับ/.test(F.result.type||""));
+const ladHp=(F,s)=>F&&F[s]?clamp(F[s].hp/(F[s].hp0||100),0,1):1;
+/* ---- the relay: ours[] vs theirs[], winner stays in ---- */
+function ladComboFor(prevF,nextF){if(!prevF||!nextF||(typeof window!=="undefined"&&window.LAD_COMBO_OFF))return null;const k=fightStyle(prevF)+">"+fightStyle(nextF);return LAD_COMBO[k]?{k,...LAD_COMBO[k]}:null;}
+function ladPartner(prevF,nextF){if((typeof window!=="undefined"&&window.LAD_COMBO_OFF)||!prevF||!nextF||prevF.camp!=="player"||typeof sparRap!=="function")return 0;const line=typeof SPAR_LINE!=="undefined"&&SPAR_LINE[prevF.id]===nextF.id;
+  const r=sparRap(G,prevF.id,nextF.id);if(!r&&!line)return 0;return typeof sparLv==="function"?sparLv(G,prevF.id,nextF.id)+(line?1:0):1;}
+function ladRelay(ours,theirs,rounds,live,tier,done){const st={oi:0,ti:0,hp:{},log:[],prevO:null,prevT:null};
+  const step=()=>{if(st.oi>=ours.length||st.ti>=theirs.length){done({win:st.ti>=theirs.length,lost:st.oi,log:st.log});return;}
+    const a=ours[st.oi],b=theirs[st.ti],fa=G.F[a],fb=G.F[b];fa.__ladHp=st.hp[a]??1;fb.__ladHp=st.hp[b]??1;
+    const combo=st.prevO&&st.prevO!==a?ladComboFor(G.F[st.prevO],fa):null,pl=st.prevO&&st.prevO!==a?ladPartner(G.F[st.prevO],fa):0;
+    fa.__ladFx=null;fa.__ladSta=0;fb.__ladSta=0;
+    if(combo||pl){const fx=combo?ladScaleFx(combo.fx,LAD_COMBO_K):{};if(pl)fx.prep=(fx.prep||0)+.025*pl;fa.__ladFx=fx;if(combo&&combo.foeSta)fb.__ladSta=Math.round(combo.foeSta*LAD_COMBO_K);}
+    const tcombo=st.prevT&&st.prevT!==b?ladComboFor(G.F[st.prevT],fb):null;fb.__ladFx=tcombo?tcombo.fx:null;
+    if(live&&(combo||pl))toast(`🤝 ${fa.name} tags in ${combo?` · combo "${combo.n}"`:""}${pl?` · ${LAD_PARTNER.n} Lv.${pl}`:""}`);
+    st.prevO=a;st.prevT=b;
+    ladBout(a,b,rounds,live,tier,F=>{const w=ladWin(F);const row={a,b,w,combo:combo&&combo.n,tcombo:tcombo&&tcombo.n,pl,ko:ladKO(F)};st.log.push(row);
+      if(w==="A"){st.hp[a]=Math.max(.15,ladHp(F,"A"));st.ti++;}else if(w==="B"){st.hp[b]=Math.max(.15,ladHp(F,"B"));st.oi++;}else{st.oi++;st.ti++;}
+      if(live)setTimeout(step,50);else step();});};
+  step();}
+/* ---- play a floor ---- */
+function ladPlay(n,monthly,picks,live){const fl=ladFloor(G,n,monthly),R=LAD_RULES[fl.rule],rounds=fl.gate?5:(R.rounds||(fl.relay?3:4)),tier=monthly?"mleague":"ladder";LAD_BG=fl.band?fl.band.bg:null;
+  ladClean(G);const foes=fl.relay?[0,1,2].map(i=>ladFoe(G,fl,i)):[ladFoe(G,fl,0)];LAD_RULE=fl.rule;UI.modal=null;
+  const end=res=>{LAD_RULE=null;LAD_BG=null;ladClean(G);ladResult(fl,res,picks);};
+  if(fl.relay)ladRelay(picks.slice(0,3),foes,rounds,live,tier,end);
+  else{const a=picks[0];G.F[a].__ladHp=1;ladBout(a,foes[0],rounds,live,tier,F=>{const w=ladWin(F);end({win:w==="A",ko:ladKO(F),hp:ladHp(F,"A"),log:[{a,b:foes[0],w,ko:ladKO(F)}]});});}
+  if(!live)render();}
+function ladStarsOf(fl,res){if(!res.win)return 0;if(fl.relay)return res.lost===0?3:res.lost===1?2:1;return res.ko?3:res.hp>=.5?2:1;}
+const ladPay=n=>5+n; /* tower coins for a first clear (was star shards; shards now come from the tower shop and the monthly chests) */
+const LAD_MILE={10:{coin:15},20:{dust:30},25:{coin:30},40:{dust:60},15:{outfit:"ladder",t:"Ladder Climber outfit"},30:{title:"Ladder Climber"},50:{outfit:"ladgold",t:"Golden Ladder King outfit",title:"Ring Ladder King"}};
+function ladResult(fl,res,picks){const L=ladS(G),got=[];const stars=ladStarsOf(fl,res);
+  if(fl.monthly){const M=ladMS(G);const was=M.stars[fl.n]||0;if(stars>was){M.stars[fl.n]=stars;const c=(stars-was)*4;shopGain(G,"tower",c);got.push(`🌟 ${c} star coins`);}if(res.win)M.best=Math.max(M.best||0,fl.n);
+    const tot=ladStars(M);for(const [need,dust] of [[12,30],[24,60],[36,90]])if(tot>=need&&!M.chest[need]){M.chest[need]=1;G.dust=(G.dust||0)+dust;got.push(`✦ ${dust} star shards (chest ${need}★)`);if(need===36){L.mTitle=L.mTitle||{};L.mTitle[M.key]=1;got.push("Title “Sage of the Month”");}}}
+  else if(res.win&&fl.n>L.best){L.best=fl.n;if(!L.paid[fl.n]){L.paid[fl.n]=1;const d=ladPay(fl.n);shopGain(G,"tower",d);got.push(`🌟 ${d} star coins`);const m=LAD_MILE[fl.n];if(m){if(m.coin){shopGain(G,"tower",m.coin);got.push(`🌟 +${m.coin} floor bonus ${fl.n}`);}if(m.dust){G.dust=(G.dust||0)+m.dust;got.push(`✦ ${m.dust} star dust (floor ${fl.n})`);}if(m.t)got.push(m.t);if(m.title){L.title=m.title;got.push(`Title “${m.title}”`);}}}}
+  try{save();}catch(e){}
+  UI.modal={type:"ladres",fl,res,stars,got,picks};render();if(res.win)try{AU.sfx&&AU.sfx("level");}catch(e){}}
+/* ---- windows ---- */
+const ladOvr=f=>Math.round(ovr(f.a)*10)/10;
+function ladRoster(){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id)));}
+function ladFloorCard(fl){const R=LAD_RULES[fl.rule],B=ladGateB(fl);
+  if(B)return `<div class="ladfl gate" style="--gc:${B.col}"><span class="ladn">Floor ${fl.n}</span><img class="ladgate" src="a/${B.img}" alt="" onerror="this.remove()"><span class="ladr"><b>👑 Gatekeeper: ${esc(B.n)}</b><small>“${esc(B.line)}”</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}🥊 Solo, 5 rounds · Strength ${fl.t.toFixed(1)}</span></div>`;
+  return `<div class="ladfl${fl.relay?" relay":""}"><span class="ladn">${fl.monthly?"Floor":"Floor"} ${fl.n}</span>
+  <span class="ladr"><b>${R.ic} ${esc(R.n)}</b><small>${esc(R.d)}</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}${fl.relay?"⚔️ 3-on-3 relay":"🥊 Single"} · strength ${fl.t.toFixed(1)}</span></div>`;}
+function ladderHTML(m){const L=ladS(G),M=ladMS(G),tab=m.tab||"tower",monthly=tab==="month";
+  const n=monthly?Math.min(LAD_M_FLOORS,(m.n||Math.min(LAD_M_FLOORS,(M.best||0)+1))):Math.min(LAD_FLOORS,m.n||L.best+1),fl=ladFloor(G,n,monthly),need=fl.relay?3:1;
+  const picks=(m.picks||[]).filter(id=>G.F[id]&&G.F[id].camp==="player").slice(0,need),ros=ladRoster();m.picks=picks;
+  const done=!monthly&&L.best>=LAD_FLOORS;
+  const head=monthly?`<div class="ladhead"><b>Monthly Masters League ${M.key}</b><small>${ladStars(M)}/36 ★ · chests at 12★ 24★ 36★ · resets each month</small></div>`
+    :`<div class="ladhead"><b>Ring Ladder</b><small>Best floor ${L.best}/${LAD_FLOORS}${L.title?` · Title “${esc(L.title)}”`:""} · no week passes, no fatigue, no injuries</small></div>`;const shopB=typeof shopBal==="function"?`<button class="btn sm gold ladshop" data-act="shopopen" data-v="tower:ladopen:${monthly?"month":"tower"}">🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · Star shop</button>`:"";
+  const floors=monthly?`<div class="ladgrid">${Array.from({length:LAD_M_FLOORS},(_,i)=>i+1).map(k=>{const s=M.stars[k]||0,open=k<=(M.best||0)+1;return `<button class="ladcell${k===n?" on":""}${open?"":" lock"}" data-act="ladpick" data-v="${k}" ${open?"":"disabled"}><b>${k}</b><i>${"★".repeat(s)}${"☆".repeat(3-s)}</i></button>`;}).join("")}</div>`
+    :`<div class="ladtrack"><i style="width:${Math.round(L.best/LAD_FLOORS*100)}%"></i></div><p class="meta">A gatekeeper every 10 floors · Floor 15 Climber outfit · 30 title · 50 Golden Ladder King outfit</p>`;
+  const slot=i=>{const f=G.F[picks[i]];return `<span class="ladslot">${f?`<img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small>`:`<small>empty</small>`}</span>`;};
+  const combos=fl.relay&&picks.length>1?picks.slice(1).map((id,i)=>{const c=ladComboFor(G.F[picks[i]],G.F[id]),p=ladPartner(G.F[picks[i]],G.F[id]);return c||p?`<li>🤝 ${esc(G.F[picks[i]].name)} → ${esc(G.F[id].name)}: ${c?`<b>${esc(c.n)}</b> · ${esc(c.d)}`:""}${p?` ${c?"+":""} <b>${LAD_PARTNER.n} Lv.${p}</b>`:""}</li>`:"";}).join(""):"";
+  return `<div class="ladder">${typeof drS==="function"?"":`<div class="seg subtabs"><button data-act="ladtab" data-v="tower" aria-pressed="${!monthly}">🌟 Ring Ladder</button><button data-act="ladtab" data-v="month" aria-pressed="${monthly}">🏆 Monthly Masters League</button></div>`}
+    ${head}${shopB}${floors}${done?`<p class="meta center">Conquered all ${LAD_FLOORS} floors! Try the monthly league</p>`:ladFloorCard(fl)}
+    ${done?"":`<h3>${fl.relay?"Choose 3 fighters in the order they go in":"Choose a fighter"}</h3><div class="ladslots">${Array.from({length:need},(_,i)=>slot(i)).join(fl.relay?"<i class='ladarr'>→</i>":"")}</div>
+    ${combos?`<ul class="ladcombo">${combos}</ul>`:fl.relay?`<p class="meta">Chain different styles — e.g. pressure → counter — to set off a combo at the tag-in</p>`:""}
+    ${fl.relay?`<details class="ladguide"><summary>All style combos (${Object.keys(LAD_COMBO).length})</summary><ul>${Object.entries(LAD_COMBO).map(([k,c])=>{const [x,y]=k.split(">");return `<li><b>${esc(FSTYLE[x]||x)} → ${esc(FSTYLE[y]||y)}</b> “${esc(c.n)}” · ${esc(c.d)}</li>`;}).join("")}<li><b>${LAD_PARTNER.n}</b> · ${esc(LAD_PARTNER.d)}</li></ul></details>`:""}
+    <div class="ladros">${ros.map(f=>{const i=picks.indexOf(f.id);return `<button class="ladf${i>=0?" on":""}" data-act="ladsel" data-v="${f.id}"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><b>${esc(f.name)}</b><small>${ladOvr(f)} · ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small>${i>=0?`<i>${i+1}</i>`:""}</button>`;}).join("")}</div>`}</div>
+    <div class="mfoot">${done?"":`<button class="btn" data-act="ladgo" data-v="sim" ${picks.length<need?"disabled":""}>Simulate</button>${picks.length<need?`<button class="btn gold need" disabled>Pick ${need-picks.length} fighters</button>`:`<button class="btn gold" data-act="ladgo" data-v="live">Fight!</button>`}`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+function ladResHTML(m){const {fl,res,stars,got}=m,R=LAD_RULES[fl.rule];
+  const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"Our fighter")}</b> ${r.w==="A"?"Win":r.w==="B"?"Loss":"Draw"}${r.ko?" (KO)":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}${r.pl?` <em class="ladcb pl">🤝 Partner Lv.${r.pl}</em>`:""}${r.tcombo?` <em class="ladcb foe">⚠️ Rival combo ${esc(r.tcombo)}</em>`:""}</li>`).join("");
+  const nC=(res.log||[]).filter(r=>r.combo).length,nP=(res.log||[]).filter(r=>r.pl).length;const cs=fl.relay?`<p class="ladcsum${nC||nP?" on":""}">${nC||nP?`🤝 Combos fired ${nC} times ${nP?` · partner tag-ins ${nP} times`:""}`:"No combos · try chaining styles, e.g. pressure → counter"}</p>`:"";
+  return `<div class="ladres ${res.win?"win":"lose"}"><span class="ladn">${fl.monthly?"Monthly league":"Ring Ladder"} · floor ${fl.n}</span><h2>${res.win?"Floor cleared!":"Not cleared yet"}</h2>
+    <p class="ladstars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</p><p class="meta">${R.ic} ${esc(R.n)}</p>${cs}${rows?`<ol class="ladlog">${rows}</ol>`:""}
+    ${got.length?`<div class="ladgot">${got.map(g=>`<span>🎁 ${esc(g)}</span>`).join("")}</div>`:""}
+    ${res.win?"":`<p class="meta">Try other fighters, other cards, or a new order that sets off combos</p>`}</div>
+    <div class="mfoot"><button class="btn gold" data-act="ladopen" data-v="${fl.monthly?"month":"tower"}">${res.win?"Next floor":"Try again"}</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+UPG_MODAL.ladder=ladderHTML;UPG_MODAL.ladres=ladResHTML;
+/* entry: a card at the top of the Fights tab */
+function ladEntryHTML(){if(!upgOn()||!G||G.casual)return "";const L=ladS(G),M=ladMS(G);
+  return `<section class="px ladentry"><button data-act="ladopen" data-v="tower"><span class="ladei">🌟</span><span><b>Ring Ladder</b><small>Floor ${L.best}/${LAD_FLOORS} · no week passes</small></span></button>
+   <button data-act="ladopen" data-v="month"><span class="ladei">🏆</span><span><b>Monthly Masters League</b><small>${ladStars(M)}/36 ★</small></span></button></section>`;}
+/* (v1.91.494 UX pass) the Ladder card now lives in the "สนามพิเศษ" hub on the Fights tab (pvp.js) */
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  ladopen:d=>{UI.modal={type:"ladder",tab:(d&&d.v)||"tower",picks:(UI.ladPicks||[]).slice()};render();},
+  ladtab:d=>{const m=UI.modal;if(!m)return;m.tab=d.v;m.n=0;render();},
+  ladpick:d=>{const m=UI.modal;if(!m)return;m.n=+d.v;render();},
+  ladsel:d=>{const m=UI.modal;if(!m)return;const fl=ladFloor(G,m.tab==="month"?(m.n||Math.min(LAD_M_FLOORS,(ladMS(G).best||0)+1)):(m.n||ladS(G).best+1),m.tab==="month"),need=fl.relay?3:1;
+    const P=m.picks=m.picks||[];const i=P.indexOf(d.v);if(i>=0)P.splice(i,1);else{if(P.length>=need)P.splice(need-1,1);P.push(d.v);}UI.ladPicks=P.slice();render();},
+  ladgo:d=>{const m=UI.modal;if(!m)return;const monthly=m.tab==="month",n=monthly?(m.n||Math.min(LAD_M_FLOORS,(ladMS(G).best||0)+1)):(m.n||ladS(G).best+1);
+    const fl=ladFloor(G,n,monthly),P=(m.picks||[]).slice(0,fl.relay?3:1);if(P.length<(fl.relay?3:1))return;ladPlay(n,monthly,P,d.v==="live");}});
+/* two outfits for the ladder (pixel re-dyes like the invite ones, with an ember effect) */
+if(typeof OUTFITS!=="undefined"&&upgOn())Object.assign(OUTFITS,{
+  ladder:{name:"Ladder Climber outfit",h:.07,s:.8,lm:1.05,sw:"#e8742c",fx:"ember",hint:"Clear ring ladder floor 15",need:G=>((G.ladder&&G.ladder.best)||0)>=15},
+  ladgold:{name:"Golden Ladder King outfit",h:.13,s:.85,lm:1.3,sw:"#f2c230",fx:"ember",hint:"Conquer all 50 ladder floors",need:G=>((G.ladder&&G.ladder.best)||0)>=50}});
+
+/* v1.91.494 (Man, 15 Dec: "the card system is good, make it more fun"): four layers on top of the support cards (scard.js).
+   1. ซ้อมประสานใจ (merged with sparring pairs): only the card of the fighter's sparring mate, mate at heart ♥5+, can fire —
+      that week her themed stats train ×1.5 and the report says who came to help.
+   2. ท่าไม้ตาย: an SSR card at Lv.3 fires once per fight as a finisher — its card art cuts in and the blow lands 8 extra damage.
+   3. โบนัสชุดภาค: wearing 2 / 3+ cards of the same region (north · isan · central · south) adds that region's fight bonus.
+   4. แต้มดาว (spark): every pull on the camp box gives a point; 40 points trade for any gacha SSR you choose.
+   Hidden behind upgOn(); numbers wait for Man's approval. */
+const CU_BOND_HEART=5,CU_BOND_MUL=1.3,CU_BOND_BASE=.35,CU_BOND_PER=0,CU_BOND_MAX=.35,CU_ULT_DMG=8,CU_SPARK_COST=40;
+const CU_REGION={kati:"north",baibua:"north",fah:"north",ploy:"isan",tabtim:"isan",pailin:"isan",rin:"central",alicia:"central",prod_B:"central",mali:"south",chaba:"south"};
+const CU_REGION_NAME={north:"Lanna",isan:"Isan",central:"the Central Plains",south:"the Southern tip"};
+const CU_SET={north:{2:{ctr:.02},3:{ctr:.04,ctrDmg:.06},d:"Counter"},isan:{2:{dmg:{kick:.05}},3:{dmg:{kick:.1}},d:"stronger kicks"},
+  central:{2:{dmg:{punch:.05}},3:{dmg:{punch:.1}},d:"stronger punches"},south:{2:{evade:.015},3:{evade:.03},d:"Evade"}};
+const cuOn=()=>typeof upgOn==="function"&&upgOn()&&typeof scOn==="function"&&scOn();
+const cuOwner=id=>{const C=CARDS[id];return C&&C.c&&!(typeof scTeam==="function"&&scTeam(id))?(typeof REQ_ALIAS!=="undefined"&&REQ_ALIAS[C.c])||C.c:null;};
+/* ---- 1. bond training: rolled once per fighter per week ---- */
+function cuBond(G,f){if(!cuOn()||!f||f.camp!=="player")return null;const wk=typeof absWeek==="function"?absWeek(G):G.week;if(f.__bondWk===wk)return f.__bond||null;
+  f.__bondWk=wk;f.__bond=null;const mate=typeof sparOn==="function"&&sparOn(G,f.id)?sparMate(G,f.id):null;if(!mate)return null;const L=scList(G,f).filter(id=>{const o=cuOwner(id);return o===mate&&G.F[o]&&typeof hAt==="function"&&hAt(G,o)>=CU_BOND_HEART;});if(!L.length)return null;
+  const rng=typeof mulberry32==="function"?mulberry32(((G.seed||1)^0xb0d)+wk*131+f.id.length*7):Math.random;const p=Math.min(CU_BOND_MAX,CU_BOND_BASE+CU_BOND_PER*(L.length-1));
+  if(rng()>=p)return null;const id=L[Math.floor(rng()*L.length)],T=scTheme(id);f.__bond={id,o:cuOwner(id),tr:T.tr||ATTRS.map(a=>a[0])};
+  try{const who=G.F[f.__bond.o];G.log=G.log||[];G.log.push(`💗 In-sync training! ${who?who.name:"Sparring partners"} and ${f.name} are perfectly in sync · ${f.__bond.tr.map(k=>(ATTRS.find(a=>a[0]===k)||[k,k])[1]).join(" ")} get ×${CU_BOND_MUL}`);
+    G.ms=G.ms||{};G.ms.bondT=(G.ms.bondT||0)+1;}catch(e){}return f.__bond;}
+if(typeof scTrainMul==="function"){const o=scTrainMul;window.scTrainMul=scTrainMul=function(G,f,k){const m=o.apply(this,arguments);try{const b=cuBond(G,f);if(b&&b.tr.includes(k))return m*CU_BOND_MUL;}catch(e){}return m;};}
+/* ---- 2. SSR finisher ---- */
+if(typeof scProc==="function"){const o=scProc;window.scProc=scProc=function(F,s,key,w){const r=o.apply(this,arguments);try{if(r&&cuOn()&&!s.ultDone){const C=CARDS[r.id],own=(G.cards||{})[r.id];
+  if(C&&C.r==="SSR"&&own&&(own.lv||1)>=3){s.ultDone=1;const df=s===F.A?F.B:F.A;df.hp=Math.max(1,df.hp-CU_ULT_DMG);r.t=`Finisher! ${C.t}`;r.ult=1;}}}catch(e){}return r;};}
+/* ---- 3. region set bonus ---- */
+function cuSets(G,f){const n={};for(const id of scList(G,f)){const r=CU_REGION[cuOwner(id)];if(r)n[r]=(n[r]||0)+1;}const out=[];for(const r in n)if(n[r]>=2)out.push({r,n:n[r],fx:CU_SET[r][Math.min(3,n[r])]});return out;}
+if(typeof scFightMods==="function"){const o=scFightMods;window.scFightMods=scFightMods=function(f,sk){o.apply(this,arguments);try{if(!cuOn())return;const g=Array.isArray(f.scards)?f:G.F[f.id];if(!g||g.camp!=="player")return;
+  for(const S of cuSets(G,g)){const x=S.fx;sk.evade+=x.evade||0;sk.ctr+=x.ctr||0;sk.ctrDmg=(sk.ctrDmg||0)+(x.ctrDmg||0);for(const w in x.dmg||{})sk.dmg[w]=(sk.dmg[w]||0)+x.dmg[w];}}catch(e){}};}
+function cuSetHTML(f){if(!cuOn())return "";const S=cuSets(G,f);const n={};for(const id of scList(G,f)){const r=CU_REGION[cuOwner(id)];if(r)n[r]=(n[r]||0)+1;}
+  const rows=Object.keys(CU_SET).map(r=>{const k=n[r]||0;return `<span class="cuset${k>=2?" on":""}"><b>${CU_REGION_NAME[r]}</b> ${k}/3 · ${CU_SET[r].d}${k>=3?" upper tier":k>=2?"":""}</span>`;}).join("");
+  const b=f.__bond&&f.__bondWk===absWeek(G)?`<p class="cubond">💗 This week: in-sync training with ${esc((G.F[f.__bond.o]||{}).name||"")}</p>`:"";
+  return `<div class="cusets"><b>Region set bonus</b><small>Wear 2 cards of girls from one region for a bonus · 3 for the upper tier</small><div>${rows}</div>${b}
+    <small>💗 Heart-in-sync training: wear your sparring mate's card (heart ♥${CU_BOND_HEART}+) may boost themed stats ×${CU_BOND_MUL} · ⚡ SSR cards at Lv.3 have a finisher once per fight</small></div>`;}
+if(typeof scTabHTML==="function"){const o=scTabHTML;window.scTabHTML=scTabHTML=function(f){const s=o.apply(this,arguments);let x="";try{x=cuSetHTML(f);}catch(e){}return s+x;};}
+/* ---- 4. spark points ---- */
+if(typeof gachaPull==="function"){const o=gachaPull;window.gachaPull=gachaPull=function(G){const r=o.apply(this,arguments);if(r&&cuOn())G.spark=(G.spark||0)+1;return r;};}
+const cuSparkPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return C.g&&!C.lg&&!C.xg&&C.r==="SSR"&&(typeof cardOpen!=="function"||cardOpen(G,k));});
+function cuSparkBar(){if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas")))return "";const n=G.spark||0;
+  return `<div class="cuspark"><span>⭐ Star points <b>${n}/${CU_SPARK_COST}</b><i class="cubar"><u style="width:${Math.min(100,n/CU_SPARK_COST*100)}%"></u></i></span><button class="btn sm gold" data-act="sparkopen" ${n>=CU_SPARK_COST?"":"disabled"}>${n>=CU_SPARK_COST?"Pick an SSR":`${CU_SPARK_COST-n} times`}</button></div>`;}
+if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){let s="";try{s=cuSparkBar();}catch(e){}return s+o.apply(this,arguments);};}
+function cuSparkHTML(){const P=cuSparkPool(),n=G.spark||0;
+  return `<div class="cuspk"><h2>⭐ Trade for an SSR</h2><p class="meta">Spend ${CU_SPARK_COST} points to pick 1 SSR from the box · you have ${n} points · cards you own come as spares to level up</p>
+    <div class="cuspg">${P.map(k=>{const C=CARDS[k],o=(G.cards||{})[k];return `<button class="cuspc" data-act="sparkget" data-v="${k}" ${n>=CU_SPARK_COST?"":"disabled"}><img src="${typeof faceSrc==="function"?faceSrc(C.c,"happy"):""}" alt="" onerror="this.remove()"><b>${esc(C.t)}</b><small>${o?`Owned Lv.${o.lv||1}`:"none yet"}</small></button>`;}).join("")}</div></div>
+    <div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.spark=cuSparkHTML;
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  sparkopen:()=>{UI.modal={type:"spark"};render();},
+  sparkget:d=>{const id=d.v;if(!CARDS[id]||(G.spark||0)<CU_SPARK_COST)return;G.spark-=CU_SPARK_COST;G.cards=G.cards||{};const o=G.cards[id];
+    let res;if(!o){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};res={id,isNew:true};}else{o.n=(o.n||1)+1;o.spare=(o.spare||0)+1;res={id,spare:o.spare,canUp:(o.lv||1)<3};}
+    try{save();}catch(e){}try{AU.sfx&&AU.sfx("level");}catch(e){}UI.modal={type:"gacha",res};render();}});
+
+/* v1.91.494 hidden upgrade (Man, 16 Dec): the story map as a game "stage select" — each arc a scene with a winding road of round stage
+   thumbnails; tap one for its card; a finished story stage can be read again ("อ่านอีกรอบ") but nothing in it can be decided again.
+   Replay runs on a throwaway copy of the save: the real save is put back when the scene ends and nothing is written while it plays.
+   From this version on the game remembers which option the player took in each story scene, and a replay is locked to it;
+   scenes picked before that can be browsed either way (the copy is thrown away), with a note. */
+const SM_W=104; /* px between stages along the road */
+/* ---- remember the options picked in story scenes (for replays) ---- */
+if(typeof playScene==="function"){const o=playScene;window.playScene=playScene=function(steps,done,opts){const r=o.apply(this,arguments);try{if(UI.scene){UI.scene.evId=(opts&&opts.evId)||null;UI.scene.chN=0;}}catch(e){}return r;};}
+if(typeof sceneChoose==="function"){const o=sceneChoose;window.sceneChoose=sceneChoose=function(k){const S=UI.scene;try{if(S&&S.evId){const n=S.chN||0;
+  if(UI.replay){const L=UI.replay.real&&UI.replay.real.chLog&&UI.replay.real.chLog[S.evId];if(L&&L[n]!=null&&L[n]!==k&&S.cur&&S.cur.choice&&S.cur.choice[L[n]]){toast("You can reread, but not decide again");return;}}
+  else if(G&&!G.casual){G.chLog=G.chLog||{};(G.chLog[S.evId]=G.chLog[S.evId]||[])[n]=k;}S.chN=n+1;}}catch(e){}return o.apply(this,arguments);};}
+/* nothing is saved while a replay plays */
+if(typeof save==="function"){const o=save;window.save=save=function(){if(UI.replay)return;
+  /* repair test saves where the world-difficulty picker wrote "mid" into the game difficulty */
+  try{if(typeof G!=="undefined"&&G&&G.diff==="mid"){G.wdiff=G.wdiff||"mid";G.diff="normal";}}catch(e){}
+  return o.apply(this,arguments);};}
+function smEv(id){return typeof EVENTS!=="undefined"?EVENTS.find(e=>e.id===id):null;}
+function smReplaySteps(ev,Gc){if(!ev)return null;if(ev.startsWith("@gala"))return typeof rgGala==="function"&&Gc.region?rgGala(Gc):null;
+  if(ev.startsWith("@cup:"))return typeof rgCup1==="function"&&Gc.region?rgCup1(Gc,ev.slice(5)):null;const e=smEv(ev);return e?e.steps:null;}
+function smCanReplay(G,x,d){if(!d||!x.ev)return false;if(x.ev[0]==="@")return !!G.region&&(x.ev==="@gala"?typeof rgGala==="function":typeof rgCup1==="function");return !!smEv(x.ev);}
+function smReplay(n,i){const A=STORY_ARCS[n-1],x=A&&A.nodes&&A.nodes[i];if(!x||UI.replay)return;const real=G;let copy;
+  try{copy=JSON.parse(JSON.stringify(real));}catch(e){toast("Could not open this scene");return;}
+  const steps=smReplaySteps(x.ev,copy);if(!steps||!steps.length){toast("This scene cannot be reread yet");return;}
+  const back={type:"arcmap",n,sel:i};UI.modal=null;UI.replay={real,ev:x.ev};G=copy;
+  const known=!!(real.chLog&&real.chLog[x.ev]);const e=smEv(x.ev);
+  const head={n:"nar",t:known?"— Reading again · your original choices are kept —":"— Reading again · choices in this scene do not affect your game —"};
+  const finish=()=>{G=real;UI.replay=null;UI.scene=null;UI.fight=null;UI.modal=back;try{render();}catch(e){}};
+  try{playScene([head,...steps],finish,{bg:(typeof EV_BG!=="undefined"&&EV_BG[x.ev])||(e&&e.bg)||x.bg||"camp",look:(e&&e.look)||"casual",evId:x.ev});}catch(er){console.error("replay",er);finish();}}
+/* ---- the map ---- */
+function smImg(bg){if(!bg)return "";const f=typeof BGIMG!=="undefined"&&BGIMG[bg]?BGIMG[bg]:/\.webp$/.test(bg)?bg:"bg_"+bg+".webp";return (typeof ASSET!=="undefined"?ASSET:"")+f;}
+function smArcBg(A){return smImg(A.bg&&A.bg.replace(/^bg_/,""))||smImg(A.bg);}
+function smMapHTML(m){const cur=saCurArc(G),n=m.n||cur,A=STORY_ARCS[n-1],pc=v=>Math.round(v*100);
+  const tabs=STORY_ARCS.map(B=>{const open=!B.soon&&B.open(G),done=open&&B.done(G),p=open?pc(saArcProg(G,B.n)):0;
+    return `<button class="smtab${B.n===n?" on":""}${open?"":" lock"}${done?" done":""}" data-act="arcmap" data-v="${B.n}" style="--arc:${B.col}" aria-pressed="${B.n===n}"><small>ARC ${B.n}</small><b>${open?(done?"✓":p+"%"):"🔒"}</b></button>`;}).join("");
+  const tot=pc(saStoryProg(G));
+  let body="";
+  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?`<p>Coming soon · being prepared</p>`:`<p>Unlocks when</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
+  else{const st=saArcSt(G,n),nx=saArcPinI(st),sel=m.sel!=null?m.sel:(nx>=0?nx:st.length-1);
+    /* phones: a vertical road climbing from the bottom; wider screens: left to right */
+    const vert=typeof window!=="undefined"&&window.innerWidth<700,W=SM_W,pad=60,len=pad*2+W*(st.length-1),RW=300,H=vert?len:168;
+    const pts=st.map((o,i)=>vert?{x:i%2?RW*.72:RW*.28,y:len-pad-i*W}:{x:pad+i*W,y:i%2?112:40});
+    const seg=(a,p,i)=>vert?`Q ${(a.x+p.x)/2+(i%2?18:-18)} ${(a.y+p.y)/2} ${p.x} ${p.y}`:`Q ${(a.x+p.x)/2} ${(a.y+p.y)/2+(i%2?-18:18)} ${p.x} ${p.y}`;
+    const mk=L=>L.map((p,i)=>i?seg(L[i-1],p,i):`M ${p.x} ${p.y}`).join(" ");
+    const path=mk(pts),doneUpTo=Math.max(0,nx<0?st.length-1:nx),pathDone=mk(pts.slice(0,doneUpTo+1)),RWd=vert?RW:len;
+    let g=null;const flags=[];st.forEach((o,i)=>{if(o.x.g&&o.x.g!==g){g=o.x.g;flags.push(`<span class="smflag" style="left:${vert?(i%2?RW*.72-110:RW*.28+40):pts[i].x-30}px;top:${vert?pts[i].y-10:2}px">${esc(g)}</span>`);}});
+    const nodes=st.map((o,i)=>{const x=o.x,d=o.d,me=i===nx,hide=x.sp&&!d&&!me,p=pts[i];
+      return `<button class="smnode${d?" ok":me?" now":" wait"}${hide?" spoil":""}${i===sel?" sel":""}" data-act="smsel" data-v="${i}" style="left:${p.x}px;top:${p.y} px" aria-label="Stage ${i+1} ${hide?"???":esc(x.t)}${d?" cleared":me?" current stage":""}">
+        <span class="smth"${x.bg?` style="background-image:url('${smImg(x.bg)}')"`:""}></span>${me?`<i class="smpin" aria-hidden="true">📍</i>`:""}<em>${d?"✓":i+1}</em>${o.f>0&&!d?`<u style="--f:${pc(o.f)}%"></u>`:""}</button>`;}).join("");
+    const o=st[sel],x=o.x,d=o.d,me=sel===nx,hide=x.sp&&!d&&!me,pr=x.prog&&!d?x.prog(G):"";
+    const kind={s:"📘 Story",f:"🥊 Fight",h:"🏠 Camp"}[x.k]||"";
+    const card=`<div class="smcard${d?" ok":me?" now":""}" style="--arc:${A.col}">
+      <span class="smcth"${x.bg&&!hide?` style="background-image:url('${smImg(x.bg)}')"`:""}>${hide?"❔":""}</span>
+      <div class="smcb"><small>ARC ${n} · stage ${sel+1}/${st.length}${x.g?` · ${esc(x.g)}`:""}</small><b>${hide?"???":esc(x.t)}</b>
+        <span class="smst">${kind}${x.opt?" · side stage":""} · ${d?"Done":me?"📍 You are here":hide?"Not revealed yet":"Not yet"}${pr&&!hide?` · ${pr}`:""}</span>
+        ${!d&&x.hint&&!hide?`<p>${esc(x.hint)}</p>`:""}${d&&smCanReplay(G,x,d)?`<p class="smnote">You can reread it · choices stay as they were</p>`:""}
+        <div class="smcbtn">${d&&smCanReplay(G,x,d)?`<button class="btn gold" data-act="smreplay" data-v="${n}:${sel}">📘 Read again</button>`:""}${me&&x.go?`<button class="btn gold" data-act="arcgo" data-v="${x.go}">Go</button>`:""}</div></div></div>`;
+    body=`<div class="smwrap${vert?" vert":""}"><div class="smroad" style="width:${RWd}px;height:${H}px">
+        <svg class="smsvg" width="${RWd}" height="${H}" viewBox="0 0 ${RWd} ${H}" aria-hidden="true"><path d="${path}" class="smp"/><path d="${pathDone}" class="smpd"/></svg>${flags.join("")}${nodes}</div></div>${card}
+      ${saArcDone(G,n)&&A.next?`<p class="arcteaser smteaser">${esc(A.next)}</p>`:""}`;}
+  return `<div class="smmap" style="--arc:${A?A.col:"#888"}${A&&!A.soon?`;--smbg:url('${smArcBg(A)}')`:""}">
+    <div class="smhead"><div><small>Whole story ${tot}%</small><h2>${A?`ARC ${n} · ${esc(A.title)}`:"Story map"}</h2>${A&&!A.soon&&A.open(G)?`<p>${esc(A.sub)} · <b>${saArcDone(G,n)?100:pc(saArcProg(G,n))}%</b></p>`:""}</div></div>
+    <div class="smtabs">${tabs}</div>${body}
+    ${upgOn()?`<p class="meta smcap">Cap in the current Arc: Lv.${saArcCap(G)} · stats ${saStatCap(G)}</p>`:""}</div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.arcmap=smMapHTML;
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  smsel:d=>{const m=UI.modal;if(!m||m.type!=="arcmap")return;m.sel=+d.v;render();},
+  smreplay:d=>{const [n,i]=String(d.v).split(":").map(Number);smReplay(n,i);},
+});
+/* centre the road on the selected stage whenever the map draws */
+function smScroll(){const w=document.querySelector(".smwrap"),s=w&&w.querySelector(".smnode.sel");if(!w||!s)return;if(w.classList.contains("vert")){const y=s.offsetTop-w.clientHeight/2;if(Math.abs(w.scrollTop-y)>4)w.scrollTop=Math.max(0,y);return;}const x=s.offsetLeft-w.clientWidth/2;if(Math.abs(w.scrollLeft-x)>4)w.scrollLeft=Math.max(0,x);}
+if(typeof render==="function"){const o=render;window.render=render=function(){const r=o.apply(this,arguments);try{if(UI.modal&&UI.modal.type==="arcmap")requestAnimationFrame(smScroll);}catch(e){}return r;};}
+
+/* v1.91.494 hidden upgrade (Man, 16 Dec: "each mode its own coin, to trade for that mode's rewards — more variety in the economy").
+   Three currencies in all: star shards (✦, the gacha) · tower coins (🌟, the Ladder and the monthly league) · battle marks (🏅, PvP).
+   Each mode has its own shop: an outfit and a title only that mode sells, plus a few monthly-limited helpers (spark points, shards, EXP). */
+const SHOP_CUR={tower:{n:"Star coins",ic:"🌟",k:"tcoin",from:"Grandpa Chai's Dream, the tag-team boss raid and the monthly league"},pvp:{n:"Battle Marks",ic:"🏅",k:"pmark",from:"Shadow Battles (PvP)"}};
+const shopBal=(G,c)=>(G&&G[SHOP_CUR[c].k])||0;
+function shopGain(G,c,n){if(!G||!n||!SHOP_CUR[c])return 0;const k=SHOP_CUR[c].k;G[k]=(G[k]||0)+n;return n;}
+const shopOwn=(G,id)=>!!(G.shopOwn&&G.shopOwn[id]);
+const shopMonth=()=>{const d=new Date();return d.getFullYear()*100+d.getMonth()+1;};
+const shopUsed=(G,id)=>{const U=G.shopUse||{};const u=U[id];return u&&u.m===shopMonth()?u.n:0;};
+function shopTitle(G){return G.ptitle||"";}
+const shopXP=G=>{for(const f of Object.values(G.F))if(f&&f.camp==="player"&&f.canon&&typeof gainXP==="function")gainXP(G,f,150);};
+const SHOP_ITEMS={
+ tower:[
+  {id:"tw_out",n:"Starry Night outfit",d:"Indigo, with starlight sparkles · anyone at camp can wear it",cost:300,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_out=1;}},
+  {id:"tw_title",n:"Title “Dream Conqueror”",d:"Camp title shown in the special arenas and Shadow Battles",cost:200,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_title=1;G.ptitle="Dream Conqueror";}},
+  {id:"tw_spark",n:"Star points +5",d:"Reach your chosen SSR sooner",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"tw_dust",n:"Star shards ×40",d:"For the camp box",cost:120,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
+  {id:"tw_xp",n:"Special training manual",d:"EXP +150 for every main fighter (up to the Arc cap)",cost:100,month:3,give:shopXP}],
+ pvp:[
+  {id:"pv_out",n:"Shadow Fighter outfit",d:"Black and red, embers drifting around her · anyone at camp can wear it",cost:400,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_out=1;}},
+  {id:"pv_title",n:"Title “Shadow King”",d:"Camp title shown in the special arenas and Shadow Battles",cost:250,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_title=1;G.ptitle="Shadow King";}},
+  {id:"pv_spark",n:"Star points +5",d:"Reach your chosen SSR sooner",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"pv_dust",n:"Star shards ×40",d:"For the camp box",cost:100,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
+  {id:"pv_xp",n:"Special training manual",d:"EXP +150 for every main fighter (up to the Arc cap)",cost:80,month:3,give:shopXP}]};
+/* the two shop outfits */
+if(typeof OUTFITS!=="undefined"&&typeof upgOn==="function"&&upgOn())Object.assign(OUTFITS,{
+  tw_out:{name:"Starry Night outfit",h:.7,s:.7,lm:.95,sw:"#5b5fd6",fx:"star",hint:"From the Star shop",need:G=>shopOwn(G,"tw_out")},
+  pv_out:{name:"Shadow Fighter outfit",h:.98,s:.75,lm:.7,sw:"#b3262e",fx:"ember",hint:"From the Battle Mark shop (Shadow Battles)",need:G=>shopOwn(G,"pv_out")}});
+function shopCan(G,c,it){if(it.once&&shopOwn(G,it.id))return "Owned";if(it.month&&shopUsed(G,it.id)>=it.month)return "Done this month";if(shopBal(G,c)<it.cost)return `${SHOP_CUR[c].ic} short`;return "";}
+function shopBuy(G,c,id){const it=(SHOP_ITEMS[c]||[]).find(x=>x.id===id);if(!it||shopCan(G,c,it))return false;G[SHOP_CUR[c].k]-=it.cost;
+  if(it.month){G.shopUse=G.shopUse||{};const u=G.shopUse[id];G.shopUse[id]={m:shopMonth(),n:(u&&u.m===shopMonth()?u.n:0)+1};}it.give(G);return true;}
+function shopHTML(m){const c=m.cur||"tower",C=SHOP_CUR[c],bal=shopBal(G,c);
+  const rows=(SHOP_ITEMS[c]||[]).map(it=>{const why=shopCan(G,c,it),own=it.once&&shopOwn(G,it.id);
+    return `<div class="shopit${own?" own":""}"><span><b>${esc(it.n)}</b><small>${esc(it.d)}</small>${it.month?`<em>${it.month} a month · used ${shopUsed(G,it.id)}</em>`:""}</span>
+      <button class="btn ${why?"":"gold"}" data-act="shopbuy" data-v="${c}:${it.id}" ${why?"disabled":""} aria-label="Trade for ${esc(it.n)} ${it.cost} ${C.n}">${own?"Owned":`${C.ic} ${it.cost}`}</button></div>`;}).join("");
+  return `<div class="shopw"><div class="shoph"><h2>${C.ic} shop ${C.n}</h2><b class="shopbal">${C.ic} ${bal.toLocaleString("en-US")}</b></div><p class="meta">Earn ${C.n} from ${C.from} · only spent in this shop</p>
+    ${G.ptitle?`<p class="meta">Camp title: “${esc(G.ptitle)}”</p>`:""}<div class="shopl">${rows}</div></div>
+    <div class="mfoot">${m.back?`<button class="btn" data-act="${m.back.act}" data-v="${m.back.v||""}">Back</button>`:""}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.shop=shopHTML;
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  shopopen:d=>{const [c,back,bv]=String(d.v||"tower").split(":");UI.modal={type:"shop",cur:c,back:back?{act:back,v:bv}:null};render();},
+  shopbuy:d=>{const [c,id]=String(d.v).split(":");if(!upgOn())return;if(shopBuy(G,c,id)){const it=SHOP_ITEMS[c].find(x=>x.id===id);save();toast(`Got ${it.n}`);try{AU.sfx&&AU.sfx("level");}catch(e){}}render();},
+});
+
+/* v1.91.494 hidden upgrade (Man, 16 Dec: "tag-team battles like Genshin — swap girls in to build combos; the boss must be tough, a Raid Boss;
+   use the art we have with effects for now"). ศึกแท็กทีมบอส:
+   - a party of up to four against one raid boss whose health carries over the whole fight (several bars), within a round limit
+   - every round the player picks who goes in; whoever fought leaves a MARK on the boss from her style (like an element in Genshin)
+   - the next girl whose style answers that mark sets off a REACTION: a burst of damage and a bonus for her round
+   - the girls who sit out get some health back; the same girl twice in a row tires (a reason to swap); below half health the boss goes berserk
+   Rounds are simulated with the real fight engine (one round each), off the calendar like the Ladder. Three tries a week; rewards are tower coins. */
+const RD_ROUNDS=12,RD_TRIES=3,RD_REST=.12,RD_SAME=15;
+const RD_MARK={pressure:{k:"rope",n:"On the ropes",ic:"🪢"},inside:{k:"drain",n:"Spent",ic:"💧"},footwork:{k:"open",n:"Opened up",ic:"💨"},counter:{k:"rhythm",n:"Off rhythm",ic:"🎵"},power:{k:"daze",n:"Dazed",ic:"✨"}};
+const RD_REACT={
+ "rope>counter":{n:"Bait and counter",burst:0.035,fx:{ctr:.08,ctrDmg:.25}},
+ "rope>power":{n:"Pinned on the ropes",burst:0.035,fx:{dmg:{punch:.2,kick:.2}}},
+ "drain>pressure":{n:"Grind non-stop",burst:0.025,fx:{prep:.08},sta:20},
+ "drain>power":{n:"Hit her while she's spent",burst:0.035,fx:{dmg:{punch:.2,kick:.15}}},
+ "open>power":{n:"Open the door for the heavy hand",burst:0.04,fx:{hit:{punch:.08},dmg:{punch:.2}}},
+ "open>inside":{n:"Dive inside",burst:0.035,fx:{dmg:{knee:.2,elbow:.2}}},
+ "rhythm>footwork":{n:"Rhythm feint",burst:0.025,fx:{evade:.06}},
+ "rhythm>power":{n:"Counter, then again",burst:0.035,fx:{hit:{punch:.06,kick:.06}}},
+ "daze>inside":{n:"Close it out up close",burst:0.04,fx:{dmg:{knee:.25,elbow:.25}}},
+ "daze>pressure":{n:"Corner on fire",burst:0.03,fx:{prep:.06,mor:.06}}};
+/* the bosses (Man 16 Dec: "keep the main-story cast out of it — use the thugs and the others"): the market gang's ranks and other side characters,
+   with the portraits and fight sprites the game already has. One a week, in turn. */
+const RD_BOSS=[
+ {id:"gang3",n:"Red-and-Black Cap Lieutenant",img:"npc_gang3.webp",spr:"gang3",sty:"inside",col:"#c8283c",hp:230,k:-0.8,ok:G=>true,line:"A girls' camp? Bring as many as you like!"},
+ {id:"gangsilver",n:"Silver Helmet Chief",img:"npc_gang_silver.webp",spr:"gangsilver",sty:"power",col:"#c9ced8",hp:280,k:0,ok:G=>true,line:"This market is mine — knock me down if you want through"},
+ {id:"gang4",n:"Gold-Black Helmet Right Hand",img:"npc_gang_goldblack.webp",spr:"gang4",sty:"power",col:"#d9a520",hp:310,k:0.3,ok:G=>true,line:"To reach the boss, you go through his right hand first"},
+ {id:"gang5",n:"Boss Gold Cap",img:"npc_gang_boss.webp",spr:"gang5",sty:"inside",col:"#f7d24a",hp:285,k:0.1,ok:G=>true,line:"Money buys everything — even a win!"},
+ {id:"morphi",n:"Morphi the Shaman",img:"npc_morphi_confident.webp",spr:"morphi",sty:"pressure",col:"#7a4fd0",hp:290,k:0.2,ok:G=>!!(G.gh&&Object.keys(G.gh).length),line:"The spirits say you lose today!"}];
+const rdWeek=()=>{const d=new Date(),y=new Date(d.getFullYear(),0,1);return d.getFullYear()*100+Math.ceil(((d-y)/864e5+y.getDay()+1)/7);};
+/* cognitive load (Man 17 Dec): unused tries carry over, up to one extra week's worth — missing a week costs nothing */
+function rdS(G){const R=G.raid=G.raid||{best:{},clears:0};if(R.wk!==rdWeek()){const left=R.wk==null?0:Math.max(0,(R.max||RD_TRIES)-(R.tries||0));R.wk=rdWeek();R.max=RD_TRIES+Math.min(RD_TRIES,left);R.tries=0;R.paid={};}return R;}
+const rdMax=R=>R.max||RD_TRIES;
+/* a boss who has since joined our camp still comes up in her week — as a friendly "big sparring" boss with her own line, and she sits out the party */
+const rdAlly=(G,B)=>!!(B.fid&&G.F[B.fid]&&G.F[B.fid].camp==="player");
+const rdName=(G,B)=>rdAlly(G,B)?B.ally:B.n,rdLine=(G,B)=>rdAlly(G,B)?B.allyLine:B.line;
+function rdBossOf(G){const L=RD_BOSS.filter(b=>b.ok(G));return L[rdWeek()%L.length];}
+/* the boss: tougher than our party (stats above our best four), a big health pool and a berserk phase */
+function rdParty(G,ids){const bf=rdBossOf(G).fid;const L=(ids&&ids.length?ids.map(id=>G.F[id]):Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a))).filter(f=>f&&f.id!==bf).slice(0,4);return L;}
+function rdBossFighter(G,B,party){const id="q_lad_raid",pw=party.reduce((n,f)=>n+ovr(f.a),0)/Math.max(1,party.length),t=pw+1.2+(B.k||0)+rdGrow(pw),a={};
+  for(const [k] of ATTRS)a[k]=clamp(t+((typeof LAD_TILT!=="undefined"&&LAD_TILT[B.sty]||{})[k]||0),4,24);const d=t-ovr(a);for(const [k] of ATTRS)a[k]=clamp(a[k]+d,4,24);
+  const base=Object.values(G.F).find(f=>f&&f.camp!=="player"&&!f.canon&&!/^q_/.test(f.id)&&f.a);
+  const f=base?Object.assign(JSON.parse(JSON.stringify(base)),{id,camp:"quest",div:"X"}):baseFighter(id,{camp:"quest",div:"X",color:B.col,a});
+  Object.assign(f,{name:rdName(G,B),full:rdName(G,B),a,lvl:Math.max(...party.map(x=>x.lvl||1))+5,fstyle:B.sty,fatigue:0,injury:0,morale:90,rec:{w:0,l:0,d:0},form:[],hpX:rdHP(B)-100,potential:25,cap:25,grp:"raid"});
+  G.F[id]=f;return f;}
+const RD_HP0=420;const rdHP=b=>(b&&b.hp)||RD_HP0;
+/* the boss grows with the camp (Man 16 Dec): past an average of 14 the gang trains harder — a little more stat and HP per point */
+const rdGrow=pw=>Math.max(0,pw-14)*.25,rdHPK=pw=>1+Math.max(0,pw-14)*.06;
+const rdPw=(G,ids)=>{const L=ids.map(x=>G.F[x]).filter(Boolean);return L.reduce((n,f)=>n+ovr(f.a),0)/Math.max(1,L.length);};
+function rdStart(G,ids){const R=rdS(G);if(R.tries>=rdMax(R))return null;const party=rdParty(G,ids);if(!party.length)return null;R.tries++;
+  const B=rdBossOf(G);UI.raid={boss:B.id,party:party.map(f=>f.id),hp:Object.fromEntries(party.map(f=>[f.id,1])),bhp:Math.round(rdHP(B)*rdHPK(rdPw(G,party.map(f=>f.id)))),bmax:Math.round(rdHP(B)*rdHPK(rdPw(G,party.map(f=>f.id)))),dmg:0,round:0,mark:null,last:null,log:[],sel:null,done:null,react:0,seed:(G.seed||1)^(rdWeek()*7919)^R.tries};save();return UI.raid;}
+function rdReact(mark,sty){return mark?RD_REACT[mark+">"+sty]||null:null;}
+function rdRound(G,id,live){const S=UI.raid;if(!S||S.done||S.busy)return;const f=G.F[id];if(!f||!(S.hp[id]>0))return;const B=RD_BOSS.find(b=>b.id===S.boss);
+  ladClean(G);const boss=rdBossFighter(G,B,S.party.map(x=>G.F[x]).filter(Boolean));const sty=fightStyle(f),R=rdReact(S.mark,sty),berserk=S.bhp<S.bmax*.5;
+  if(B.spr)boss.sprite=B.spr;boss.hpX=S.bmax-100; /* HP units must match the scaled bar, or the first hit counts the gap as damage */
+  f.__ladHp=S.hp[id];boss.__ladHp=S.bhp/S.bmax;f.__ladFx=R?{...R.fx}:null;f.__ladSta=S.last===id?RD_SAME:0;boss.__ladSta=R&&R.sta?R.sta:0;boss.__ladFx=berserk?{dmg:{punch:.15,kick:.15,knee:.15,elbow:.15},prep:.04}:null;
+  const before=S.bhp,prevMine=S.hp[id];S.busy=1;if(live)UI.modal=null;
+  const after=F=>{S.busy=0;const hitB=F?Math.max(0,before-F.B.hp):0,burst=R?Math.round(S.bmax*R.burst):0;S.bhp=Math.max(0,before-hitB-burst);S.dmg=(S.dmg||0)+Math.min(before,hitB+burst);
+    const mine=F?clamp(F.A.hp/(F.A.hp0||100),0,1):prevMine;S.hp[id]=F&&F.A.hp<=0?0:mine;
+    for(const x of S.party)if(x!==id&&S.hp[x]>0)S.hp[x]=Math.min(1,S.hp[x]+RD_REST);
+    S.round++;S.last=id;if(R)S.react++;const M=RD_MARK[sty];S.mark=M?M.k:null;
+    S.log.unshift({id,dmg:Math.round(hitB),burst,react:R&&R.n,took:Math.round((1-mine)*100),mark:M&&M.n,ber:berserk&&!S.berLogged});if(berserk)S.berLogged=1;
+    ladClean(G);
+    if(S.bhp<=0)rdEnd(G,true);else if(S.round>=RD_ROUNDS||!S.party.some(x=>S.hp[x]>0))rdEnd(G,false);
+    S.sel=null;UI.modal={type:"raid"};render();};
+  try{ladBout(id,boss.id,1,!!live,"raid",after);}catch(e){console.error("raid",e);S.busy=0;ladClean(G);render();}}
+TIER.raid={name:"Tag-team Boss Raid",win:0,lose:0,rep:0,off:1};
+/* score (Man 16 Dec): damage dealt + reactions + rounds to spare on a win — the same number a server-wide boss will count later */
+function rdScore(S){return Math.round((S.dmg||0)*10+(S.react||0)*150+(S.done==="win"?1500+(RD_ROUNDS-S.round)*300:0));}
+function rdStars(S){return S.round<=9?3:S.round<=11?2:1;}
+function rdEnd(G,win){const S=UI.raid,R=rdS(G),B=S.boss;S.done=win?"win":"lose";let coins=win?40+rdStars(S)*15:10;
+  S.score=rdScore(S);R.score=R.score||{};S.pb=S.score>(R.score[B]||0);if(S.pb)R.score[B]=S.score;
+  if(win){R.clears=(R.clears||0)+1;R.best[B]=Math.max(R.best[B]||0,rdStars(S));if(!R.paid[B]){R.paid[B]=1;coins+=40;G.dust=(G.dust||0)+20;S.dust=20;}}
+  shopGain(G,"tower",coins);S.coins=coins;save();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}}
+/* ---- the window ---- */
+const rdImg=f=>(typeof ASSET!=="undefined"?ASSET:"")+f;
+function raidHTML(m){const R=rdS(G),B=rdBossOf(G),S=UI.raid&&UI.raid.boss?UI.raid:null;
+  if(!S){const P=rdParty(G,UI.raidPick);const left=rdMax(R)-R.tries;
+    return `<div class="rdw"><div class="rdboss" style="--bc:${B.col}"><img class="rdbimg" src="${rdImg(B.img)}" alt="" onerror="this.remove()"><div class="rdbtx"><small>This week's boss</small><h2>${esc(rdName(G,B))}</h2><p>“${esc(rdLine(G,B))}”</p><em>⭐ Best ${"★".repeat(R.best[B.id]||0)||"-"}</em></div></div>
+      <p class="meta">Pick a team of up to 4 (${P.length} picked) · choose who fights each round · swap styles to leave marks and set off reactions · win within ${RD_ROUNDS} rounds</p>
+      <div class="rdpick">${rdParty(G).length?Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&f.id!==B.fid&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).map(f=>{const on=P.some(x=>x.id===f.id);const M=RD_MARK[fightStyle(f)];return `<button class="rdpf${on?" on":""}" data-act="rdpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")} · ${M?M.ic:""}</small></button>`;}).join(""):""}</div>
+      <details class="ladguide"><summary>All reactions (${Object.keys(RD_REACT).length})</summary><ul>${Object.entries(RD_REACT).map(([k,r])=>{const [mk,st]=k.split(">");const M=Object.values(RD_MARK).find(x=>x.k===mk);return `<li>${M.ic} mark ${M.n} + ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[st])||st)} = <b>${esc(r.n)}</b></li>`;}).join("")}</ul></details></div>
+      <div class="mfoot"><button class="btn gold" data-act="rdgo" ${left&&P.length?"":"disabled"}>Start the raid (${left} left)</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+  const BB=RD_BOSS.find(b=>b.id===S.boss),pc=S.bhp/S.bmax,bars=5,ber=S.bhp<S.bmax*.5,MK=S.mark?Object.values(RD_MARK).find(x=>x.k===S.mark):null;
+  const party=S.party.map(id=>{const f=G.F[id];if(!f)return "";const sty=fightStyle(f),R=rdReact(S.mark,sty),out=!(S.hp[id]>0),same=S.last===id;
+    return `<button class="rdm${S.sel===id?" sel":""}${out?" out":""}${R&&!out?" react":""}" data-act="rdsel" data-v="${id}" ${out||S.done?"disabled":""}><img src="${faceSrc(id,out?"sad":"happy")}" alt=""><b>${esc(f.name)}</b>
+      <i class="rdhp"><u style="width:${Math.round((S.hp[id]||0)*100)}%"></u></i><small>${out?"Spent":R?`⚡ ${esc(R.n)}`:same?"Tired (back to back)":esc((typeof FSTYLE!=="undefined"&&FSTYLE[sty])||"")}</small></button>`;}).join("");
+  const log=S.log.slice(0,4).map(l=>`<li>${l.ber?`<b class="rdber">Boss berserk!</b> `:""}<b>${esc((G.F[l.id]||{}).name||"")}</b> dealt ${l.dmg}${l.react?` · <em class="rdrx">⚡ ${esc(l.react)} −${l.burst}</em>`:""} · took ${l.took}% · left the mark ${esc(l.mark||"")}</li>`).join("");
+  const end=S.done?`<div class="rdend ${S.done}"><h2>${S.done==="win"?` takes down ${esc(rdName(G,BB))}!`:"The boss is still standing"}</h2>${S.done==="win"?`<p class="ladstars">${"★".repeat(rdStars(S))}${"☆".repeat(3-rdStars(S))}</p>`:""}<p class="rdsc">Score <b>${(S.score||0).toLocaleString()}</b>${S.pb?` · <span class="rdpb">New best!</span>`:` · record ${((rdS(G).score||{})[S.boss]||0).toLocaleString()}`}</p><p>🌟 +${S.coins}${S.dust?` · ✦ +${S.dust}`:""} · reactions ${S.react} · ${S.round} rounds</p></div>`:"";
+  return `<div class="rdw"><div class="rdboss fight${ber?" ber":""}" style="--bc:${BB.col}"><img class="rdbimg" src="${rdImg(BB.img)}" alt="" onerror="this.remove()"><div class="rdbtx"><small>Round ${S.round}/${RD_ROUNDS}${ber?" · berserk!":""}</small><h2>${esc(rdName(G,BB))}</h2>
+      <div class="rdbars" role="img" aria-label="Boss health ${Math.round(pc*100)}%">${Array.from({length:bars},(_,i)=>{const seg=clamp(pc*bars-i,0,1);return `<i><u style="width:${Math.round(seg*100)}%"></u></i>`;}).join("")}</div>
+      <p class="rdmark">${MK?`Mark on the boss: ${MK.ic} <b>${esc(MK.n)}</b>`:"No mark yet"}</p></div></div>
+    ${end}<div class="rdparty">${party}</div>${log?`<ol class="rdlog">${log}</ol>`:""}</div>
+    <div class="mfoot">${S.done?`<button class="btn gold" data-act="rdreset">Back to the boss</button>`:`${S.sel&&S.hp[S.sel]>0?`<button class="btn" data-act="rdgo1" data-v="sim">Simulate</button><button class="btn gold" data-act="rdgo1" data-v="live">Send ${esc((G.F[S.sel]||{}).name||"")} — fight!</button>`:`<button class="btn gold need" disabled>Tap a fighter first</button>`}`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.raid=raidHTML;
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  raidopen:()=>{if(!upgOn())return;UI.modal={type:"raid"};render();},
+  rdpick:d=>{const cur=(UI.raidPick&&UI.raidPick.length?UI.raidPick:rdParty(G).map(f=>f.id)).slice();const i=cur.indexOf(d.v);if(i>=0){if(cur.length>1)cur.splice(i,1);}else{if(cur.length>=4)cur.shift();cur.push(d.v);}UI.raidPick=cur;render();},
+  rdgo:()=>{if(!rdStart(G,UI.raidPick)){toast("No tries left this week");return;}render();},
+  rdsel:d=>{if(UI.raid&&!UI.raid.done){UI.raid.sel=d.v;render();}},
+  rdgo1:d=>{const S=UI.raid;if(S&&S.sel)rdRound(G,S.sel,d&&d.v==="live");},
+  rdreset:()=>{UI.raid=null;render();},
+});
+
+/* ฝันของปู่ชัย — the roguelite tower (Man 17 Dec 2026, design: project doc claude/grandpa-dream-tower.md).
+   Grandpa Chai visits the manager's dream and takes three fighters up the rings of his memories: 12 floors in 5 parts, HP and tiredness carry
+   from floor to floor, every win offers one of Grandpa's lessons, each part ends with a fork (rest or wager). Young Chai waits at the top.
+   One rewarded run per in-game week (more runs are practice); nothing carries back to the real camp except a little morale.
+   Hidden behind upgOn() with the rest of the big upgrade. Run state lives in G.dream.run so a reload doesn't lose it. */
+const DR_SCHOOL={
+ temple:{n:"Temple fair muay",d:"Normal rules"},
+ kad:{n:"Rope-bound Muay (Kad Chuek)",d:"Every weapon hits harder, but both sides tire fast",fx:{dmg:{punch:.1,kick:.1,knee:.1,elbow:.1},staCut:5},weak:"counter"},
+ chaiya:{n:"Chaiya style",d:"Tight guard, hard to land on",me:{hit:{punch:-.03,kick:-.03,knee:-.03,elbow:-.03}},weak:"inside"},
+ korat:{n:"Korat style",d:"Big looping punches, but tires fast",foe:{dmg:{punch:.15},staCut:6},weak:"footwork"},
+ lopburi:{n:"Lopburi style",d:"Slippery and sharp on the counter",foe:{evade:.02,ctr:.03},weak:"pressure"},
+ thasao:{n:"Tha Sao style",d:"Fast low kicks",foe:{dmg:{kick:.12}},weak:"inside"},
+ krabi:{n:"Krabi-Krabong",d:"Long range: our kicks and knees land less",me:{hit:{kick:-.04,knee:-.04}},weak:"pressure"},
+ sumo:{n:"Sumo",d:"Pushes you to the ropes: knees and elbows hit harder for both",fx:{dmg:{knee:.12,elbow:.12}},weak:"footwork"},
+ capo:{n:"Capoeira",d:"Unpredictable moves, dodges a lot",foe:{evade:.03},weak:"pressure"},
+ kungfu:{n:"Kung Fu",d:"Fast counter-punches",foe:{ctr:.03,ctrDmg:.05},weak:"power"},
+ boxing:{n:"Boxing",d:"Combinations, and no kicking for either side",fx:{dmg:{kick:-.3}},foe:{dmg:{punch:.12}},weak:"inside"},
+ karate:{n:"Karate",d:"One heavy strike at a time",foe:{dmg:{punch:.08,kick:.08,knee:.08,elbow:.08},hit:{punch:-.02,kick:-.02}},weak:"counter"},
+ gold:{n:"The Golden Era Stage",d:"Masters with hearts that never quit",foe:{prep:.03,mor:.03},weak:null},
+ all4:{n:"The Four Lines of Muay Thai",d:"Switches lineage each round: tight guard and sharp counters",foe:{evade:.015,ctr:.02,dmg:{kick:.06}},weak:null},
+ chai:{n:"Sirichai Muay",d:"Grandpa remembers all your moves",foe:{prep:.03,ctr:.02},weak:null}};
+/* the five parts of the dream — 2+3+3+3+1 = 12 floors */
+const DR_CH=[
+ {n:"Temple Fair Bouts of Grandpa's Youth",bg:"bg_temple_dusk.webp",floors:2,foes:[["Mr Daeng the Cudgel Fist","temple","power","dr_daeng"],["Coconut-Kick Kid","temple","footwork","dr_coconut"]],boss:["Wild-Fist Tiger","kad","pressure","dr_tiger"]},
+ {n:"The Four Lines of Muay Thai",bg:"bg_fair_fest.webp",floors:3,foes:[["Kru Phet of Chaiya","chaiya","counter","dr_chaiya"],["Kru Hin of Korat","korat","power","dr_korat"],["Kru Thong of Lopburi","lopburi","footwork","dr_lopburi"],["Kru Kaew of Tha Sao","thasao","pressure","dr_thasao"]],boss:["Grandmaster of the Four Lines","all4","counter","dr_fourlines"]},
+ {n:"Foreign Arts",bg:"bg_gang_hq.webp",floors:3,foes:[["Drunken-Fist Sifu","kungfu","counter","dr_kungfu"],["Black-Belt Karate Samurai","karate","power","dr_karate"],["Giant Yokozuna","sumo","inside","dr_sumo"],["Paulo the Capoeirista","capo","footwork","dr_capo"],["Johnny the Boxer","boxing","pressure","dr_boxer"],["Master of Krabi-Krabong","krabi","footwork","dr_krabi"]],boss:["Champion of All Styles","kad","power","dr_allstyle"]},
+ {n:"The Golden Era Stage",bg:"bg_final.webp",floors:3,foes:[["Flying-Knee Prince","gold","inside","dr_knee"],["Neck-Cutter Kick King","gold","footwork","dr_kick"],["Wind-Whipping Left","gold","power","dr_left"],["Sky-Splitting Back Elbow","gold","counter","dr_elbow"],["Lionheart Kid","gold","pressure","dr_lion"]],boss:["King of the Ratchadamnoen Stage","gold","counter","dr_king"]},
+ {n:"Dream's Peak",bg:"bg_grandpa_letter.webp",floors:1,foes:[],boss:["Young Chai","chai","pressure","dr_chai"]}];
+/* sprite sheets that exist in a/ (dr_*_sheet.webp, brief: claude/dream-sprite-brief.md); until then a plain NPC sprite stands in */
+const DR_HAVE=new Set([]);
+/* what each part's boss says before the bout (shown on the floor card) */
+const DR_BOSS_LINE={"Wild-Fist Tiger":"Chai! You got away last time — sending your grandkids instead today?","Grandmaster of the Four Lines":"All four directions of muay live in me. Pick which one you lose to.",
+ "Champion of All Styles":"Chinese fists, Japanese kicks, a sumo shove — the full set, here it comes.","King of the Ratchadamnoen Stage":"Young Chai stepped into my ring once… remember who won?","Young Chai":"You came, kiddo. Show Grandpa how far our camp has come."};
+const DR_FLOORS=DR_CH.reduce((n,c)=>n+c.floors,0);
+const DR_LV_MAX=5;
+/* Grandpa's lessons — one of three after every win (shown with pixel icons in the UI) */
+const DR_BOON={
+ breath:{n:"Breathe deep, kiddo",d:"Everyone heals 20% now",ic:"heal"},
+ jab:{n:"Land the first punch",d:"Punches +8%",ic:"punch",fx:{dmg:{punch:.08}}},
+ kick:{n:"Kick to the neck",d:"Kicks +10%",ic:"kick",fx:{dmg:{kick:.1}}},
+ knee:{n:"Knees are Grandpa's favourite",d:"Knees +10%",ic:"knee",fx:{dmg:{knee:.1}}},
+ elbow:{n:"Keep your elbows sharp",d:"Elbows +10%",ic:"elbow",fx:{dmg:{elbow:.1}}},
+ counter:{n:"Dodge first, then counter",d:"Counters +3%",ic:"counter",fx:{ctr:.03}},
+ heart:{n:"A heart that won't fall",d:"First loss doesn't put her to sleep — 15% HP left (once each)",ic:"heart"},
+ calm:{n:"Don't rush",d:"Tiredness builds up half as fast",ic:"calm"},
+ rice:{n:"A big pot of rice soup",d:"Wake one sleeper with 40% HP",ic:"rice",need:R=>R.team.some(id=>R.sleep[id])},
+ cheer:{n:"Dream crowd",d:"Readiness before a bout +3%",ic:"cheer",fx:{prep:.03}},
+ short:{n:"Young Kru Daeng",d:"Normal floors last only 2 rounds",ic:"clock"},
+ school:{n:"Same lineage",d:"Send a style that counters the floor's style: all weapons +8%",ic:"book"},
+ sight:{n:"Know your foe",d:"See the styles of the next two floors",ic:"eye"}};
+const DR_LV=[null,{n:"Shallow Dream",d:"The beginning"},{n:"Deep Dream",d:"Resting under the mango tree heals only 20%"},{n:"Deeper Dream",d:"Only 2 lessons to choose from"},
+ {n:"Dream Within a Dream",d:"Every enemy one step stronger"},{n:"Heart of the Dream",d:"Young Chai fights in two phases"}];
+/* Grandpa's short stories — first win over each part's boss, any dream level */
+const DR_STORY=[
+ ["Grandpa's first night in the ring","Grandpa was sixteen, in shorts borrowed from the boy next door, fighting at a temple fair because they were a fighter short.","Lost in round three, but got a bowl of rice soup and Grandma's cheering.","\"From that night on, Grandpa never wanted to leave the ring again.\""],
+ ["Touring the four directions","Grandpa rode third-class trains to every region with one old pair of gloves.","In Chaiya the guard shut him out; in Korat the looping punches left his ears ringing.","\"Every region's muay is like a dialect. Listen first, then answer.\""],
+ ["The night he traded blows with foreigners","Fighters from abroad came to challenge Muay Thai at a fair. Grandpa volunteered first.","Won some, lost some, but ate dinner together every night.","\"Fists speak different languages, but tiredness speaks just one.\""],
+ ["The one big stage of his life","Grandpa fought on the big stage in Bangkok just once, against the best of his era.","Lost on points, but the first purse bought a small plot of land by the river.","\"That spot is where Sirichai Camp stands today.\""],
+ ["Young Chai","In the dream, young Grandpa smiles wider than in any photo at home.","\"Grandpa didn't come to teach muay. He just wanted to see how far our camp has come.\"","\"Go on, kiddo. Grandpa's watching.\""]];
+/* lines when Young Chai borrows a fighter's move — Man 17 Dec: grandpa has met every region's muay */
+const DR_CHAI_LINE={kati:"This punch… Grandpa taught you this one.",ploy:"You're the girl Grandpa sent a letter to, aren't you… you made it after all.",mali:"A guard that tight… that's Chaiya muay from your home, isn't it?",
+ baibua:"An elbow like that… the same Lanna line Grandpa traded with at Khuang Mueang.",tabtim:"Long kicks, keeping range… Grandpa's shins went blue from these.",
+ alicia:"Heavy hands and the clinch… real Lopburi muay. Grandpa still remembers.",chaba:"Dodge then press, never stop… the southern sea wind. Grandpa fought there three nights running."};
+const DR_CHAI_DEF="Daeng taught you that one, didn't he?";
+/* what grandpa says to the manager (his real grandson) when the run ends */
+const DR_WAKE=["Time to wake up, kiddo. The rooster's crowed.","That summer you tipped Kati into the ditch, Grandpa laughed all night.","Keep the camp books tidy. Grandpa never could.","Eat breakfast, kiddo. Don't work till you forget.","Is Daeng still stubborn? Keep an eye on his knee for me.","This camp isn't Grandpa's anymore. It's yours now.",
+ "The gym roof leaks in the left corner. Grandpa never got round to fixing it.","Does Auntie Daeng still make khanom krok as good as ever?","Tell Kati Grandpa never once regretted taking her in.",
+ "Grandpa couldn't sleep before big fights either. Nothing to be ashamed of.","Those old gloves in the cupboard, you can throw them out… no wait, don't.","Sweet dreams, kiddo. Grandpa just dropped by tonight."];
+
+const drS=G=>{const D=G.dream=G.dream||{lvl:1,best:{},story:{},clr:{},runs:0};D.best=D.best||{};D.story=D.story||{};D.clr=D.clr||{};return D;};
+const drRng=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};};
+/* the 12 floors of a run: fixed strength per dream level (does not follow the player's team — Man's rule) */
+function drFloors(R){if(R.fl)return R.fl;const r=drRng(R.seed),L=R.lvl,t0=9+(L-1)*2.5,t1=[0,18,20.5,23,25,26.5][L],out=[];let i=0;
+  DR_CH.forEach((c,ci)=>{const pool=c.foes.slice();for(let k=0;k<c.floors;k++){const boss=k===c.floors-1,f=boss?c.boss:pool.splice(Math.floor(r()*pool.length),1)[0];
+      out.push({ch:ci,boss,n:f[0],sch:f[1],sty:f[2],spr:f[3],t:+(t0+(t1-t0)*i/(DR_FLOORS-1)+(boss?.5:0)).toFixed(2),seed:Math.floor(r()*1e9)});i++;}});
+  R.fl=out;return out;}
+const drFloor=R=>drFloors(R)[R.floor];
+const drAwake=R=>R.team.filter(id=>!R.sleep[id]&&G.F[id]);
+const drPractice=(G,D)=>D.wk===gameWeek(G);
+/* ---- the foe ---- */
+function drFoe(G,R,fl){const rng=drRng(fl.seed),t=fl.t,a={};let sty=fl.sty;
+  if(fl.sch==="chai"&&R.last&&G.F[R.last])sty=fightStyle(G.F[R.last]); /* Young Chai fights in the style of the fighter we sent last */
+  for(const [x] of ATTRS)a[x]=clamp(t+((LAD_TILT[sty]||{})[x]||0)+(rng()*1.2-.6),3,24.5);const d=t-ovr(a);for(const [x] of ATTRS)a[x]=clamp(a[x]+d,3,24.5);
+  const pool=Object.values(G.F||{}).filter(f=>f&&f.camp!=="player"&&!f.canon&&f.camp!=="quest"&&!/^q_/.test(f.id)&&!f.sprite);
+  const src=pool.length?pool[Math.floor(rng()*pool.length)]:null,id="q_lad_dream";
+  const o=src?Object.assign(JSON.parse(JSON.stringify(src)),{id,name:fl.n,full:fl.n,div:"X",camp:"quest",a,potential:t+2}):baseFighter(id,{name:fl.n,full:fl.n,div:"X",camp:"quest",color:"#a0784a",potential:t+2,a});
+  {const short=t-ovr(a);if(short>.05)o.vet=+Math.min(typeof Q_VET_MAX!=="undefined"?Q_VET_MAX:2,short).toFixed(2);}
+  if(fl.spr&&DR_HAVE.has(fl.spr))o.sprite=fl.spr; /* Man's sprites (Codex) — listed in DR_HAVE once each sheet is in a/ */
+  o.fstyle=sty;o.lvl=clamp(Math.round(t-(fl.boss?4:6)),1,60);o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;
+  if(fl.sch==="chai"){o.color="#c8a24a";if(R.lvl>=5&&R.foeHp!=null&&R.foeHp<.5)o.__ladFx={dmg:{punch:.12,kick:.12,knee:.12,elbow:.12},prep:.04};}
+  G.F[id]=o;return id;}
+/* our side: Grandpa's lessons → one fx block */
+function drBoonFx(R,f,fl){const fx={dmg:{},hit:{}};for(const k of R.boons){const b=DR_BOON[k];if(b&&b.fx){for(const w in b.fx.dmg||{})fx.dmg[w]=(fx.dmg[w]||0)+b.fx.dmg[w];fx.ctr=(fx.ctr||0)+(b.fx.ctr||0);fx.prep=(fx.prep||0)+(b.fx.prep||0);}}
+  const S=DR_SCHOOL[fl.sch];if(R.boons.includes("school")&&S&&S.weak&&fightStyle(f)===S.weak)for(const w of ["punch","kick","knee","elbow"])fx.dmg[w]=(fx.dmg[w]||0)+.08;return fx;}
+/* register each school as a ring rule so the fight engine applies it (same hook as the tower's rules) */
+if(typeof LAD_RULES!=="undefined")for(const [k,s] of Object.entries(DR_SCHOOL))LAD_RULES["dr_"+k]={n:s.n,d:s.d,ic:"",fx:s.fx,me:s.me,foe:s.foe};
+/* ---- start / fight / pick / fork / wake ---- */
+function drStart(G,ids,lvl){const D=drS(G);if(D.run)return D.run;const team=(ids||[]).filter(id=>G.F[id]&&G.F[id].camp==="player").slice(0,3);if(team.length<1)return null;
+  const R={lvl:clamp(lvl||1,1,D.lvl||1),team,hp:{},sta:{},sleep:{},used:{},boons:[],floor:0,seed:Math.floor(Math.random()*1e9),log:[],won:0,practice:drPractice(G,D),pick:null,fork:null,quick:0};
+  team.forEach(id=>{R.hp[id]=1;R.sta[id]=0;});if(!R.practice)D.wk=gameWeek(G);D.runs=(D.runs||0)+1;D.run=R;drFloors(R);save();return R;}
+function drBout(G,id,live){const D=drS(G),R=D.run;if(!R||R.pick||R.fork||R.done||R.busy)return;const f=G.F[id];if(!f||R.sleep[id])return;const fl=drFloor(R);
+  ladClean(G);const foe=drFoe(G,R,fl),fo=G.F[foe];f.__ladHp=R.hp[id];f.__ladSta=Math.round(R.sta[id]||0);f.__ladFx=drBoonFx(R,f,fl);if(R.foeHp!=null)fo.__ladHp=R.foeHp;
+  const rounds=fl.boss?5:(R.boons.includes("short")?2:3);LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;R.busy=1;R.last=id;
+  if(fl.sch==="chai"&&live)toast(`Young Chai: “${DR_CHAI_LINE[id]||DR_CHAI_DEF}”`);
+  const after=F=>{R.busy=0;LAD_RULE=null;LAD_BG=null;const win=ladWin(F)==="A";const mine=F?clamp(F.A.hp/(F.A.hp0||100),0,1):R.hp[id];
+    R.sta[id]=Math.min(40,(R.sta[id]||0)+(R.boons.includes("calm")?3:6));
+    if(win){R.hp[id]=Math.max(.05,mine);R.foeHp=null;R.won++;R.log.unshift({id,fl:R.floor,win:1});drNext(G,R);}
+    else{const foeLeft=F?clamp(F.B.hp/(F.B.hp0||100),0,1):1;R.foeHp=Math.max(.05,foeLeft);
+      if(R.boons.includes("heart")&&!R.used[id]){R.used[id]=1;R.hp[id]=.15;R.log.unshift({id,fl:R.floor,heart:1});}
+      else{R.hp[id]=0;R.sleep[id]=1;R.log.unshift({id,fl:R.floor,sleep:1});}
+      if(!drAwake(R).length)drEnd(G,false);}
+    ladClean(G);save();UI.modal={type:"dream"};render();};
+  if(live)UI.modal=null;
+  try{ladBout(id,foe,rounds,!!live,"dream",after);}catch(e){console.error("dream",e);R.busy=0;LAD_RULE=null;LAD_BG=null;ladClean(G);render();}}
+/* after a won floor: Grandpa's lesson, then (at a part's end) the fork, then the next floor */
+function drNext(G,R){const fl=drFloor(R);if(R.floor>=DR_FLOORS-1){drEnd(G,true);return;}
+  R.floor++;R.wager=0;if(R.quick)return; /* "ฝันผ่าน" deals one lesson at the end of the part instead */
+  const n=R.lvl>=3?2:3;R.pick=drDeal(R,n,R.extra?2:1);R.extra=0;R.forkAfter=fl.boss&&fl.ch<DR_CH.length-1?1:0;}
+function drDeal(R,n,take){const r=drRng(R.seed+R.floor*31+R.won*7),keys=Object.keys(DR_BOON).filter(k=>{const b=DR_BOON[k];if(b.need&&!b.need(R))return false;return !["short","school","sight","calm","heart"].includes(k)||!R.boons.includes(k);});
+  const out=[];while(out.length<n&&keys.length)out.push(keys.splice(Math.floor(r()*keys.length),1)[0]);return {opts:out,take:take||1};}
+function drTake(G,k){const R=drS(G).run;if(!R||!R.pick||!R.pick.opts.includes(k))return;const b=DR_BOON[k];
+  if(k==="breath")R.team.forEach(id=>{if(!R.sleep[id])R.hp[id]=Math.min(1,R.hp[id]+.2);});
+  else if(k==="rice"){const s=R.team.find(id=>R.sleep[id]);if(s){R.sleep[s]=0;R.hp[s]=.4;R.sta[s]=0;}}
+  else R.boons.push(k);
+  R.pick.opts=R.pick.opts.filter(x=>x!==k);R.pick.take--;if(R.pick.take<=0||!R.pick.opts.length){R.pick=null;if(R.forkAfter){R.forkAfter=0;R.fork=1;}}save();render();}
+function drFork(G,v){const R=drS(G).run;if(!R||!R.fork)return;R.fork=null;
+  if(v==="rest"){const k=R.lvl>=2?.2:.35;R.team.forEach(id=>{if(!R.sleep[id]){R.hp[id]=Math.min(1,R.hp[id]+k);R.sta[id]=0;}});}
+  else{R.wager=1;R.extra=1;const fl=drFloor(R);fl.t=+(fl.t+.8).toFixed(2);}save();render();}
+/* "ฝันผ่าน": sim a whole part when the team clearly outclasses it — one lesson at the end instead of one per floor */
+function drCanQuick(G,R){if(!R||R.pick||R.fork||R.busy||R.done)return false;const fl=drFloor(R),c=DR_CH[fl.ch];if(fl.ch>=DR_CH.length-1)return false;
+  const first=drFloors(R).findIndex(x=>x.ch===fl.ch);if(R.floor!==first||R.foeHp!=null)return false;const top=Math.max(...drFloors(R).filter(x=>x.ch===fl.ch).map(x=>x.t));
+  const aw=drAwake(R);return aw.length&&aw.reduce((n,id)=>n+ovr(G.F[id].a),0)/aw.length>=top+2.5;}
+function drQuick(G){const R=drS(G).run;if(!drCanQuick(G,R))return;const ch=drFloor(R).ch;let guard=0;R.quick=1;
+  while(!R.done&&R.floor<DR_FLOORS&&drFloor(R).ch===ch&&guard++<12){const aw=drAwake(R).sort((a,b)=>R.hp[b]-R.hp[a]);if(!aw.length)break;drBout(G,aw[0],false);}
+  R.quick=0;if(!R.done&&drFloor(R).ch!==ch){const n=R.lvl>=3?2:3;R.pick=drDeal(R,n,1);R.forkAfter=ch<DR_CH.length-1?1:0;}save();UI.modal={type:"dream"};render();}
+function drEnd(G,cleared){const D=drS(G),R=D.run;if(!R||R.done)return;R.done=cleared?"win":"lose";const fl=R.won,L=R.lvl;const res={floors:fl,coins:0,dust:0,story:null,unlock:null,title:null};
+  D.best[L]=Math.max(D.best[L]||0,fl);
+  if(!R.practice){res.coins=Math.round(4*fl*(1+.25*(L-1)))+(cleared?30:0);if(res.coins)shopGain(G,"tower",res.coins);
+    const reached=drFloors(R).filter((x,i)=>i<fl&&x.boss).map(x=>x.ch);for(const ch of reached){const k=L+":"+ch;if(!D.clr[k]){D.clr[k]=1;res.dust+=10+5*ch;}}
+    if(res.dust)G.dust=(G.dust||0)+res.dust;
+    const used=R.team.filter(id=>G.F[id]);if(fl>=drFloors(R).findIndex(x=>x.ch===2))used.forEach(id=>{G.F[id].morale=Math.min(100,(G.F[id].morale||70)+2);});
+    if(cleared)Object.values(G.F).forEach(f=>{if(f&&f.camp==="player")f.morale=Math.min(100,(f.morale||70)+2);});}
+  for(const ch of drFloors(R).filter((x,i)=>i<fl&&x.boss).map(x=>x.ch))if(!D.story[ch]){D.story[ch]=1;if(res.story==null)res.story=ch;}
+  if(cleared){if(L>=(D.lvl||1)&&L<DR_LV_MAX){D.lvl=L+1;res.unlock=L+1;}
+    const t=L===1?"Grandpa Chai's Grandkid":L===5?"Heir of the Dream Ring":null;if(t&&!(D.titles||[]).includes(t)){(D.titles=D.titles||[]).push(t);if(!G.ptitle)G.ptitle=t;res.title=t;}}
+  res.wake=DR_WAKE[(D.runs||0)%DR_WAKE.length];R.res=res;save();try{AU.sfx&&AU.sfx(cleared?"level":"ui");}catch(e){}}
+function drWake(G){const R=drS(G).run;if(!R||R.busy)return;if(!R.done)drEnd(G,false);render();}
+TIER.dream={name:"Grandpa Chai's Dream",win:0,lose:0,rep:0,off:1};
+/* ---- the window ---- */
+const DR_ICO={heal:"💚",punch:"👊",kick:"🦶",knee:"🦵",elbow:"💥",counter:"🛡",heart:"♥",calm:"⏳",rice:"☕",cheer:"📣",clock:"⏱",book:"📘",eye:"👁"}; /* all have pixel versions (pxemoji.js) */
+function drBoonCard(k,act){const b=DR_BOON[k];return `<button class="drboon" ${act?`data-act="drtake" data-v="${k}"`:"disabled"}><i class="drbi">${DR_ICO[b.ic]||"✦"}</i><b>${esc(b.n)}</b><small>${esc(b.d)}</small></button>`;}
+function dreamHTML(){const D=drS(G),R=D.run;
+  if(R&&R.done){const r=R.res||{},st=r.story!=null?DR_STORY[r.story]:null;
+    return `<div class="drw"><div class="drhead done"><small>${R.done==="win"?"Beat Young Chai!":"Awake"} · ${esc(DR_LV[R.lvl].n)}</small><h2>Reached floor ${r.floors}/${DR_FLOORS}</h2><p class="drwake">Grandpa: “${esc(r.wake||"")}”</p></div>
+      ${R.practice?`<p class="meta">Practice dream — this week's reward is already claimed</p>`:`<p class="drrew">🌟 +${r.coins||0}${r.dust?` · ✦ +${r.dust}`:""}${r.unlock?` · unlocked <b>${esc(DR_LV[r.unlock].n)}</b>`:""}${r.title?` · Title “${esc(r.title)}”`:""}</p>`}
+      ${st?`<div class="drstory"><h3>Grandpa's story: ${esc(st[0])}</h3>${st.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
+      <div class="mfoot"><button class="btn gold" data-act="drclear">Back to the dream</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+  if(!R){const pick=(UI.drPick&&UI.drPick.length?UI.drPick:Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3).map(f=>f.id)).filter(id=>G.F[id]);UI.drPick=pick;
+    const lv=clamp(UI.drLv||D.lvl||1,1,D.lvl||1),prac=drPractice(G,D);
+    const roster=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a));
+    const stories=DR_STORY.map((s,i)=>D.story[i]?`<button class="drst" data-act="drread" data-v="${i}">${esc(s[0])}</button>`:`<span class="drst lock">???</span>`).join("");
+    return `<div class="drw"><div class="drhead"><small>A quiet night at camp…</small><h2>Grandpa Chai's Dream</h2><p>Grandpa takes you up the rings of his memories: ${DR_FLOORS} floors · HP doesn't recover between floors · each win earns one of Grandpa's lessons</p></div>
+      <div class="drlv">${Array.from({length:DR_LV_MAX},(_,i)=>{const L=i+1,ok=L<=(D.lvl||1);return `<button class="drlvb${L===lv?" on":""}" ${ok?`data-act="drlv" data-v="${L}"`:"disabled"} title="${esc(DR_LV[L].d)}"><b>${L}</b><small>${ok?esc(DR_LV[L].n):"🔒"}</small></button>`;}).join("")}</div>
+      <p class="meta">${esc(DR_LV[lv].n)}: ${esc(DR_LV[lv].d)} · best floor ${D.best[lv]||0}/${DR_FLOORS}</p>
+      <div class="rdpick drpick">${roster.map(f=>{const on=pick.includes(f.id);return `<button class="rdpf${on?" on":""}" data-act="drpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small></button>`;}).join("")}</div>
+      <details class="ladguide"><summary>Grandpa's stories (${Object.keys(D.story).length}/${DR_STORY.length})</summary><div class="drsts">${stories}</div></details>
+      ${UI.drRead!=null&&D.story[UI.drRead]?`<div class="drstory"><h3>${esc(DR_STORY[UI.drRead][0])}</h3>${DR_STORY[UI.drRead].slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
+      <div class="mfoot">${pick.length===3?`<button class="btn gold" data-act="drgo">${prac?"Practice dream (no rewards)":"Enter the dream"}</button>`:`<button class="btn gold need" disabled>Pick ${3-pick.length} fighters</button>`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+  /* in a run */
+  const fl=drFloor(R),S=DR_SCHOOL[fl.sch]||{},F=drFloors(R),ch=DR_CH[fl.ch];
+  const path=DR_CH.map((c,ci)=>`<li class="${ci<fl.ch?"past":ci===fl.ch?"now":""}"><b>${esc(c.n)}</b><span>${F.map((x,i)=>x.ch===ci?`<i class="${i<R.floor?"ok":i===R.floor?"cur":""}${x.boss?" boss":""}"></i>`:"").join("")}</span></li>`).join("");
+  const peek=R.boons.includes("sight")?F.slice(R.floor+1,R.floor+3).map(x=>esc((DR_SCHOOL[x.sch]||{}).n||"")).join(" · "):"";
+  const team=R.team.map(id=>{const f=G.F[id];if(!f)return "";const out=!!R.sleep[id],weak=S.weak&&fightStyle(f)===S.weak;
+    return `<button class="rdm${UI.drSel===id?" sel":""}${out?" out":""}${weak&&!out?" react":""}" data-act="drsel" data-v="${id}" ${out||R.pick||R.fork?"disabled":""}><img src="${faceSrc(id,out?"sad":"happy")}" alt=""><b>${esc(f.name)}</b>
+      <i class="rdhp"><u style="width:${Math.round((R.hp[id]||0)*100)}%"></u></i><small>${out?"Deep sleep":weak?"Counters this style":`Fatigue ${Math.round(R.sta[id]||0)}`}</small></button>`;}).join("");
+  const boons=R.boons.length?`<div class="drown">${R.boons.map(k=>`<span title="${esc(DR_BOON[k].d)}">${DR_ICO[DR_BOON[k].ic]||"✦"} ${esc(DR_BOON[k].n)}</span>`).join("")}</div>`:"";
+  let mid="",foot="";
+  if(R.pick){mid=`<div class="drpickb"><h3>Grandpa's lesson ${R.pick.take>1?` (pick ${R.pick.take})`:""}</h3><div class="drboons">${R.pick.opts.map(k=>drBoonCard(k,1)).join("")}</div></div>`;foot=`<button class="btn" data-act="drskip">Skip</button>`;}
+  else if(R.fork){mid=`<div class="drpickb"><h3>A fork in the dream</h3><div class="drboons"><button class="drboon" data-act="drfork" data-v="rest"><i class="drbi">♥</i><b>Rest under the mango tree</b><small>Everyone recovers ${R.lvl>=2?20:35}% and clears tiredness</small></button><button class="drboon" data-act="drfork" data-v="bet"><i class="drbi">✦</i><b>Wager bout</b><small>Next floor is harder, but you get 2 of Grandpa's lessons</small></button></div></div>`;}
+  else{const sel=UI.drSel&&!R.sleep[UI.drSel]?UI.drSel:null;
+    foot=`${drCanQuick(G,R)?`<button class="btn" data-act="drquick">Dream through this part</button>`:""}${sel?`<button class="btn" data-act="drgo1" data-v="sim">Simulate</button><button class="btn gold" data-act="drgo1" data-v="live">Send ${esc(G.F[sel].name)} — fight!</button>`:`<button class="btn gold need" disabled>Tap a fighter first</button>`}`;}
+  return `<div class="drw"><div class="drhead run"><small>${esc(DR_LV[R.lvl].n)}${R.practice?" · practice dream":""} · floor ${R.floor+1}/${DR_FLOORS}</small><h2>${fl.boss?"👑 ":""}${esc(fl.n)}</h2>
+      <p class="drsch"><b>${esc(S.n||"")}</b> ${esc(S.d||"")}${S.weak?` · weak to ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[S.weak])||"")}`:""} · ${fl.boss?5:(R.boons.includes("short")?2:3)} rounds ${R.foeHp!=null?` · HP left ${Math.round(R.foeHp*100)}%`:""}${R.wager?" · wager":""}</p>${fl.boss&&DR_BOSS_LINE[fl.n]?`<p class="drbl">“${esc(DR_BOSS_LINE[fl.n])}”</p>`:""}${peek?`<p class="meta">Next: ${peek}</p>`:""}</div>
+    <ol class="drpath">${path}</ol>${mid}<div class="rdparty">${team}</div>${boons}<p class="drwkrow"><button class="drwk${UI.drWakeAsk?" ask":""}" data-act="drwake">${UI.drWakeAsk?`Tap again to wake · ends the run at floor ${R.floor+1}/${DR_FLOORS}`:"Wake up (end this run)"}</button></p></div>
+    <div class="mfoot">${foot}<button class="btn primary" data-act="closeModal" title="Close the window; you can keep climbing later">Pause</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.dream=dreamHTML;
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  dreamopen:()=>{if(!upgOn())return;UI.drWakeAsk=0;UI.modal={type:"dream"};render();},
+  drlv:d=>{UI.drLv=+d.v;render();},
+  drpick:d=>{const cur=(UI.drPick||[]).slice(),i=cur.indexOf(d.v);if(i>=0)cur.splice(i,1);else{if(cur.length>=3)cur.shift();cur.push(d.v);}UI.drPick=cur;render();},
+  drread:d=>{UI.drRead=UI.drRead===+d.v?null:+d.v;render();},
+  drgo:()=>{if(!drStart(G,UI.drPick,UI.drLv||drS(G).lvl)){toast("Pick 3 fighters");return;}UI.drSel=null;render();},
+  drsel:d=>{UI.drSel=d.v;UI.drWakeAsk=0;render();},
+  drgo1:d=>{UI.drWakeAsk=0;if(UI.drSel)drBout(G,UI.drSel,d&&d.v==="live");},
+  drtake:d=>drTake(G,d.v),
+  drskip:()=>{const R=drS(G).run;if(R&&R.pick){R.pick=null;if(R.forkAfter){R.forkAfter=0;R.fork=1;}save();render();}},
+  drfork:d=>drFork(G,d.v),
+  drquick:()=>drQuick(G),
+  drwake:()=>{if(!UI.drWakeAsk){UI.drWakeAsk=1;render();return;}UI.drWakeAsk=0;drWake(G);},
+  drclear:()=>{drS(G).run=null;UI.drSel=null;save();render();},
+});
+
+/* v1.91.494 hidden upgrade (Man, 16 Dec: "PvP against other players' fighter shadows — go ahead").
+   ศึกเงา: the camp's best three go up to the server as a "shadow" (stats, level, style, skills — nothing personal). Each day the player gets
+   five challenges against shadows of camps near their rating, fought here on the device as a 3-on-3 relay (the Ladder engine), off the calendar:
+   no week used, no fatigue, no record. A win moves the rating (Elo, on the server) and pays battle marks (🏅) for the PvP shop.
+   With few players online, or offline, the list is topped up with bot shadows built from your own power, so there is always someone to fight. */
+const PVP_URL=(()=>{try{return localStorage.getItem("mtm_srv")||"https://mtm-online.muaythaimoe.workers.dev";}catch(e){return "https://mtm-online.muaythaimoe.workers.dev";}})();
+const PVP_DAY=5,PVP_WIN=12,PVP_LOSS=4,PVP_FIRST=10;
+const PVP_BOT_NAMES=["Night Shadow Camp","Black Moon Shadow Camp","Winter Wind Shadow Camp","Storm Shadow Camp","Flame Shadow Camp","Mountain Shadow Camp","River Shadow Camp","Steel Shadow Camp"];
+const pvpToday=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
+function pvpS(G){const P=G.pvp=G.pvp||{r:1000,w:0,l:0};if(P.day!==pvpToday()){const left=P.day==null?0:Math.max(0,(P.max||PVP_DAY)-(P.used||0));P.day=pvpToday();P.max=PVP_DAY+Math.min(PVP_DAY,left);P.used=0;P.first=0;P.opp=null;}return P;}
+const pvpCamp=G=>typeof hofId==="function"?hofId(G):(G.hofId||"");
+const pvpName=G=>{try{return (typeof lbStats==="function"&&lbStats(G).name)||G.player&&G.player.name||"Sirichai Camp";}catch(e){return "Sirichai Camp";}};
+function pvpTeam(G){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
+const pvpPower=T=>T.length?Math.round(T.reduce((n,f)=>n+ovr(f.a),0)/T.length*10)/10:0;
+function pvpPack(f){const a={};for(const [k] of ATTRS)a[k]=Math.round((f.a[k]||1)*10)/10;return {id:f.id,name:f.name,lv:f.lvl||1,st:fightStyle(f),a,sk:{...(f.skills||{})}};}
+async function pvpUpload(G){const T=pvpTeam(G);if(!T.length)return null;try{const r=await fetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
+  const j=r.ok?await r.json():null;if(j&&j.ok){const P=pvpS(G);P.r=j.rating;P.w=j.w;P.l=j.l;P.up=Date.now();return j;}}catch(e){}return null;}
+/* a bot shadow near our own power, so the list is never empty */
+function pvpBot(G,i,seed){const rng=mulberry32(seed+i*7919),T=pvpTeam(G),pw=pvpPower(T)||8,d=(rng()-.45)*1.6,sty=["power","pressure","counter","footwork","inside"];
+  const team=[0,1,2].map(j=>{const a={};for(const [k] of ATTRS)a[k]=clamp(pw+d+(rng()*1.4-.7),3,25);const src=T[j%Math.max(1,T.length)];return {id:"",name:["Shadow One","Shadow Two","Shadow Three"][j],lv:Math.max(1,((src&&src.lvl)||8)+Math.round(d*2)),st:sty[Math.floor(rng()*5)],a,sk:{}};});
+  return {c:"bot"+i,bot:1,name:PVP_BOT_NAMES[(seed+i)%PVP_BOT_NAMES.length],team,pw:Math.round((pw+d)*10)/10,r:Math.round(pvpS(G).r+d*60)};}
+async function pvpFind(G){const P=pvpS(G);UI.pvpBusy=1;render();let L=[];
+  try{if(!P.up||Date.now()-P.up>6*3600e3)await pvpUpload(G);const r=await fetch(`${PVP_URL}/pvp/match?camp=${encodeURIComponent(pvpCamp(G))}&r=${P.r|0}`);const j=r.ok?await r.json():null;if(j&&j.ok)L=j.opp||[];UI.pvpOff=!j;}catch(e){UI.pvpOff=1;}
+  const seed=(G.seed||1)+P.day;for(let i=0;L.length<3;i++)L.push(pvpBot(G,i,seed));P.opp=L.slice(0,3);UI.pvpBusy=0;save();render();}
+/* the shadow fighters, built where the Ladder builds its own (q_lad_ ids are cleared after every bout) */
+function pvpFoe(G,o,i){const m=o.team[i%o.team.length],id=`q_lad_pv${i}`,a={};for(const [k] of ATTRS)a[k]=clamp(+m.a[k]||8,1,25);
+  const base=Object.values(G.F).find(f=>f&&f.camp!=="player"&&!f.canon&&!/^q_/.test(f.id)&&f.a);
+  const f=base?Object.assign(JSON.parse(JSON.stringify(base)),{id,camp:"quest",div:"X"}):baseFighter(id,{camp:"quest",div:"X",color:"#222",a});
+  Object.assign(f,{name:`Shadow ${m.name}`,full:`Shadow ${m.name} (${o.name})`,a,lvl:m.lv||1,fstyle:m.st||"power",skills:{...(m.sk||{})},fatigue:0,injury:0,morale:80,rec:{w:0,l:0,d:0},form:[],potential:25,cap:25,grp:"pvp"});
+  if(m.id&&G.F[m.id]&&G.F[m.id].canon)f.sprite=m.id;G.F[id]=f;return id;}
+function pvpFight(G,k,live){const P=pvpS(G),o=P.opp&&P.opp[k];if(!o||P.used>=(P.max||PVP_DAY))return;const ours=pvpTeam(G).map(f=>f.id);if(!ours.length){toast("You need at least one fighter at camp");return;}
+  P.used++;ladClean(G);const foes=[0,1,2].slice(0,Math.max(1,o.team.length)).map(i=>pvpFoe(G,o,i));UI.modal=null;
+  ladRelay(ours,foes,3,live,"pvp",res=>{ladClean(G);pvpDone(G,o,res);});if(!live)render();}
+async function pvpDone(G,o,res){const P=pvpS(G),win=!!res.win;let got=win?PVP_WIN:PVP_LOSS;if(win&&!P.first){P.first=1;got+=PVP_FIRST;}shopGain(G,"pvp",got);
+  if(win)P.w=(P.w||0)+1;else P.l=(P.l||0)+1;let d=0;
+  if(!o.bot){try{const r=await fetch(PVP_URL+"/pvp/result",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),opp:o.c,win:win?1:0})});const j=r.ok?await r.json():null;if(j&&j.ok){d=j.d;P.r=j.rating;}}catch(e){}}
+  else{const E=1/(1+Math.pow(10,((o.r||1000)-P.r)/400));d=Math.round(16*((win?1:0)-E));P.r=Math.max(0,P.r+d);} /* bots move the local rating half as much */
+  P.best=Math.max(P.best||0,P.r);P.opp=(P.opp||[]).filter(x=>x!==o);save();
+  UI.modal={type:"pvpres",o:{name:o.name,bot:o.bot},res,got,d};render();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}}
+TIER.pvp={name:"Shadow Battle",win:0,lose:0,rep:0,off:1};
+/* ---- windows ---- */
+function pvpFace(id,dark){const src=id&&typeof faceSrc==="function"?faceSrc(id,"angry"):"";return src?`<img class="pvface${dark?" shadow":""}" src="${src}" alt="" onerror="this.remove()">`:`<span class="pvface shadow">?</span>`;}
+function pvpHTML(m){const P=pvpS(G),T=pvpTeam(G),left=(P.max||PVP_DAY)-P.used,tab=m.tab||"fight";
+  const tabs=`<div class="pvtabs"><button class="${tab==="fight"?"on":""}" data-act="pvptab" data-v="fight">Challenge</button><button class="${tab==="top"?"on":""}" data-act="pvptab" data-v="top">Rankings</button></div>`;
+  const head=`<div class="pvhead"><div><h2>⚔️ Shadow Battles</h2><small>Fight other camps' fighter shadows · no week used, no fatigue, no injuries</small></div><div class="pvr"><b>${P.r|0}</b><small>Rating · ${P.w|0}W ${P.l|0}L</small></div></div>`;
+  let body="";
+  if(tab==="top"){const D=UI.pvpTop;body=!D?`<p class="meta center">Loading rankings…</p>`:D.err?`<p class="meta center">Couldn't load the rankings · try again later</p>`:
+      `<ol class="pvtop">${D.top.map((x,i)=>`<li><b>${i+1}</b><span>${esc(x.name)}</span><em>${x.r}</em><small>${x.w}W ${x.l}L</small></li>`).join("")||`<li class="meta">No camps ranked yet</li>`}</ol>${D.me?`<p class="meta center">Our camp is #${D.me.rank} of ${D.n} camps</p>`:""}`;}
+  else{const opp=P.opp;
+    body=`<div class="pvmine"><small>Our shadow team (our three strongest)</small><div>${T.map(f=>`<span class="pvf">${pvpFace(f.id)}<b>${esc(f.name)}</b><small>Lv.${f.lvl} · ${Math.round(ovr(f.a)*10)/10}</small></span>`).join("")}</div></div>
+     <p class="pvleft">Challenges left: <b>${left}</b> (unused ones carry over)${!P.first?` · first win of the day 🏅 +${PVP_FIRST}`:""}</p>
+     ${UI.pvpBusy?`<p class="meta center">Finding rivals…</p>`:!opp||!opp.length?`<div class="center"><button class="btn gold" data-act="pvpfind" ${left?"":"disabled"}>Find rivals</button></div>`:
+      `<div class="pvopp">${opp.map((o,k)=>`<div class="pvo"><div class="pvoh"><b>${esc(o.name)}</b><small>${o.bot?"Bot shadow":"Player"} · rating ${o.r|0} · power ${o.pw}</small></div>
+        <div class="pvot">${o.team.map(x=>`<span class="pvf">${pvpFace(x.id,1)}<b>Shadow ${esc(x.name)}</b><small>Lv.${x.lv}</small></span>`).join("")}</div>
+        <div class="pvob"><button class="btn" data-act="pvpgo" data-v="${k}:sim" ${left?"":"disabled"}>Simulate</button><button class="btn gold" data-act="pvpgo" data-v="${k}:live" ${left?"":"disabled"}>Fight!</button></div></div>`).join("")}</div>
+       <div class="center"><button class="btn sm" data-act="pvpfind" ${left?"":"disabled"}>Find new rivals</button></div>`}
+     ${UI.pvpOff?`<p class="meta center">Can't reach the server right now · fight bot shadows meanwhile</p>`:""}`;}
+  const shopB=`<button class="btn sm gold" data-act="shopopen" data-v="pvp:pvpopen:${tab}">🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · Battle Mark shop</button>`;
+  return `<div class="pvw">${head}${tabs}${body}<div class="pvfoot">${shopB}${G.ptitle?`<small>Camp title “${esc(G.ptitle)}”</small>`:""}</div></div><div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+function pvpResHTML(m){const {o,res,got,d}=m,win=!!res.win;
+  const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"")}</b> ${r.w==="A"?"Win":r.w==="B"?"Loss":"Draw"}${r.ko?" (KO)":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}</li>`).join("");
+  return `<div class="ladres ${win?"win":"lose"}"><span class="ladn">Shadow Battle · ${esc(o.name)}</span><h2>${win?"Shadow beaten!":"Lost to the shadow"}</h2>
+    <p class="meta">Rating ${d>=0?"+":""}${d} → ${pvpS(G).r|0}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} Battle Marks</span></div></div>
+    <div class="mfoot"><button class="btn gold" data-act="pvpopen">Back to Shadow Battles</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+if(typeof UPG_MODAL!=="undefined"){UPG_MODAL.pvp=pvpHTML;UPG_MODAL.pvpres=pvpResHTML;}
+function pvpTopLoad(){UI.pvpTop=null;try{fetch(`${PVP_URL}/pvp/top?camp=${encodeURIComponent(pvpCamp(G))}`).then(r=>r.ok?r.json():null).then(j=>{UI.pvpTop=j&&j.ok?j:{err:1};render();}).catch(()=>{UI.pvpTop={err:1};render();});}catch(e){UI.pvpTop={err:1};}}
+if(typeof ACT!=="undefined")Object.assign(ACT,{
+  pvpopen:d=>{if(!upgOn())return;UI.modal={type:"pvp",tab:(d&&d.v)||"fight"};if(UI.modal.tab==="top")pvpTopLoad();render();},
+  pvptab:d=>{const m=UI.modal;if(!m)return;m.tab=d.v;if(d.v==="top")pvpTopLoad();render();},
+  pvpfind:()=>{pvpFind(G);},
+  pvpgo:d=>{const [k,how]=String(d.v).split(":");pvpFight(G,+k,how==="live");},
+});
+/* ---- the Fights tab, split in two (Man 16 Dec UX pass: "don't let it clutter or get in the way of the main story")
+   [ไฟต์หลัก] is the season exactly as before and opens by default; [สนามพิเศษ] lists the side modes one row each, with the two coins and the shops.
+   The side modes open as the story goes: the Ladder after the first win, the league and Shadow Battles once Arc 1 is won.
+   A dot on the toggle says something is waiting (Shadow Battles not played today, or a new month's league untouched). */
+/* (Man 16 Dec: "don't open these early — one feature at a time, and teach each one the first time") the side arenas open one by one:
+   the Ladder once Arc 1 is won · the monthly league once the Ladder reaches floor 10 and six weeks have passed · Shadow Battles once
+   Golden Tiger's arc has begun and six more weeks have passed. Each unlock gets a short card once; each mode a short lesson on first open. */
+const SP_GAP=6;
+/* Man 17 Dec ("ทยอยเปิดในปีที่ 1–2"): the arenas open by game time, Genshin-style, one every ~10–20 weeks, each with its lesson —
+   tower ~week 16 of year 1, raid near the end of year 1, monthly league start of year 2, PvP mid year 2. Unlock weeks already saved stay. */
+const SP_AT={lad:16,raid:51,league:62,pvp:105}; /* raid lands in the off-season after the provincial final; league and PvP spaced through year 2 */
+function spU(G){const U=G.spU=G.spU||{},now=typeof absWeek==="function"?absWeek(G):0;
+  const n3=Object.values(G.F||{}).filter(f=>f&&f.camp==="player").length>=3;
+  if(U.lad==null&&now>=SP_AT.lad)U.lad=now;
+  if(U.lad!=null&&U.raid==null&&n3&&now>=Math.max(SP_AT.raid,U.lad+SP_GAP))U.raid=now;
+  if(U.lad!=null&&U.league==null&&(now>=SP_AT.league||(ladS(G).best||0)>=10)&&now>=Math.max(U.lad,U.raid||0)+SP_GAP)U.league=now;
+  if(U.lad!=null&&U.pvp==null&&now>=Math.max(SP_AT.pvp,(U.league||U.lad)+SP_GAP))U.pvp=now;
+  return U;}
+function spOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null};}
+function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad)return true;if(o.league&&!T.league)return true;if(o.pvp&&!T.pvp)return true;if(o.raid&&!T.raid)return true;return false;}
+function spHubHTML(){const o=spOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
+  const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sprow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
+    :`<div class="sprow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
+  return `<section class="px card sphub"><p class="meta">Off the calendar · no week used, no fatigue, no injuries</p><div class="splist">
+    ${typeof drS==="function"?row(o.lad,"dreamopen","","🌙","Grandpa Chai's Dream",`${esc(DR_LV[drS(G).lvl||1].n)} · record ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · a dream in progress":""}`,"Opens Year 1, Week 16"):row(o.lad,"ladopen","tower","🌟","Ring Ladder",`Floor ${L.best}/${LAD_FLOORS}`,"Opens Year 1, Week 16")}
+    ${row(o.raid,"raidopen","","💀","Tag-team Boss Raid",typeof rdS==="function"?`This week's boss: ${esc(rdName(G,rdBossOf(G)))} · ${rdMax(rdS(G))-rdS(G).tries}`:"","Opens after the Year 1 season")}
+    ${row(o.league,"ladopen","month","🏆","Monthly Masters League",`${ladStars(M)}/36 stars · resets each month`,"Opens early Year 2")}
+    ${row(o.pvp,"pvpopen","fight","⚔️","Shadow Battles (PvP)",`Rating ${P.r|0} · ${(P.max||PVP_DAY)-P.used}`,"Opens early Year 3")}</div>
+    <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · Star shop</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · Battle Mark shop</button></div></section>`;}
+if(typeof fightsHTML==="function"){const of=fightsHTML;window.fightsHTML=fightsHTML=function(){if(!upgOn()||!G||G.casual||!spOpen(G).any)return of.apply(this,arguments);const sub=UI.fsub==="sp"?"sp":"main",dot=sub==="main"&&spDot(G);
+  const seg=`<div class="fseg" role="tablist"><button role="tab" aria-selected="${sub==="main"}" class="${sub==="main"?"on":""}" data-act="fsub" data-v="main">Main fights</button><button role="tab" aria-selected="${sub==="sp"}" class="${sub==="sp"?"on":""}" data-act="fsub" data-v="sp">Side arenas ${dot?`<i class="fdot" aria-label="Something is waiting"></i>`:""}</button></div>`;
+  return seg+(sub==="sp"?spHubHTML():of.apply(this,arguments));};}
+if(typeof ACT!=="undefined")ACT.fsub=d=>{UI.fsub=d.v==="sp"?"sp":"main";render();};
+
+/* ---- unlock cards and first-time lessons ---- */
+const SP_TUT={
+ lad:{ic:"🌙",t:"Grandpa Chai's Dream",open:G=>ACT.dreamopen(),steps:[
+  ["Grandpa visits your dream","Grandpa Chai takes 3 fighters up 12 rings of his memories, from the temple fairs of his youth to Young Chai himself"],
+  ["HP doesn't recover between floors","Win and pick one of Grandpa's lessons · at each part's end, rest or wager · every run starts again at floor 1"],
+  ["One rewarded run a week","Earn star coins and Grandpa's stories · you wake up with no tiredness or injury · other runs are practice"]]},
+ league:{ic:"🏆",t:"Monthly Masters League",open:G=>ACT.ladopen({v:"month"}),steps:[
+  ["Resets every month","12 new floors every month · earn 1–3 stars on each"],
+  ["Stars open chests","Reach 12 ★, 24 ★ and 36 ★ to open star-shard chests · 36 ★ earns the title “Master of the Month”"]]},
+ raid:{ic:"💀",t:"Tag-team Boss Raid",open:G=>ACT.raidopen(),steps:[
+  ["Four against one boss","The boss has several health bars that never heal · bring her down within 12 rounds · 3 tries a week"],
+  ["Pick who goes in each round","Girls who sit out heal a little · the same girl twice in a row tires · below half health the boss goes berserk"],
+  ["Mark, then react","Whoever fights leaves a mark from her style · send in a style that answers it = ⚡ a reaction and a burst of damage"]]},
+ pvp:{ic:"⚔️",t:"Shadow Battles (PvP)",open:G=>ACT.pvpopen({v:"fight"}),steps:[
+  ["Fight other camps' shadows","Our three strongest become a “shadow” other camps can challenge · we can challenge other camps' shadows 5 times a day"],
+  ["Rating and Battle Marks","Wins raise your rating and earn 🏅 Battle Marks for the Battle Mark shop · losses still pay a few"]]}};
+function spTutHTML(m){const T=SP_TUT[m.k],i=m.i||0,st=T.steps[i],last=i>=T.steps.length-1;
+  return `<div class="sptut"><span class="sptic">${T.ic}</span><small>${m.unlock?"New unlock":"How it works"} · ${i+1}/${T.steps.length}</small><h2>${esc(T.t)}</h2><h3>${esc(st[0])}</h3><p>${esc(st[1])}</p>
+    <div class="sptdots">${T.steps.map((x,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div></div>
+    <div class="mfoot">${m.unlock&&i===0?`<button class="btn" data-act="sptutlater" data-v="${m.k}">Later</button>`:""}<button class="btn gold" data-act="sptutnext" data-v="${m.k}">${last?"Let's go":"Next"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.sptut=spTutHTML;
+function spTeach(k,go){const T=G.spTut=G.spTut||{};if(T[k]){go();return true;}UI.modal={type:"sptut",k,i:0};render();return false;}
+if(typeof ACT!=="undefined"){
+  const lo=ACT.ladopen,po=ACT.pvpopen,ro=ACT.raidopen;
+  if(ro)ACT.raidopen=d=>{if(upgOn()&&G&&!(G.spTut||{}).raid&&!(UI.modal&&UI.modal.type==="sptut")){spTeach("raid",()=>ro(d));return;}ro(d);};
+  ACT.ladopen=d=>{const k=d&&d.v==="month"?"league":"lad";if(upgOn()&&G&&!(G.spTut||{})[k]&&!(UI.modal&&UI.modal.type==="sptut")){spTeach(k,()=>lo(d));return;}lo(d);};
+  ACT.pvpopen=d=>{if(upgOn()&&G&&!(G.spTut||{}).pvp&&!(UI.modal&&UI.modal.type==="sptut")){spTeach("pvp",()=>po(d));return;}po(d);};
+  ACT.sptutnext=d=>{const m=UI.modal;if(!m||m.type!=="sptut")return;const T=SP_TUT[m.k];if((m.i||0)<T.steps.length-1){m.i=(m.i||0)+1;render();return;}
+    G.spTut=G.spTut||{};G.spTut[m.k]=1;save();UI.modal=null;T.open(G);};
+  ACT.sptutlater=d=>{UI.modal=null;render();};
+}
+/* a new arena opened: one card, once, when the player is idle on the home page */
+function spAnnounce(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.title||UI.tab!=="home")return;
+  /* share Kru Daeng's one-new-feature-a-week budget with growth.js (G.featTw), and stay quiet in a big fight week */
+  const gw=typeof gameWeek==="function"?gameWeek(G):0;if(G.featTw===gw||(typeof bigWeek==="function"&&bigWeek(G)))return;
+  const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&!A[k]){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{spAnnounce();}catch(e){}},4000);
 
 /* v1.91.456 (Man: "a new save is still cluttered — start leaner, open new features slowly, and have Kru Daeng teach each one").
    New saves (G.lean) start with training, fights, the camp scene, characters and money only. Everything else opens week by week;
@@ -24022,4 +25149,58 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
   const link=`<button class="linkbtn dslink" data-act="fighter" data-id="${op.id}" data-v="rel">📜 Fight file ${op.rec?rec(op):""}</button>`;
   const tp=typeof scouted==="function"&&scouted(op.id)?`<small class="meta dstape">Style now: ${FSTYLE[fightStyle(op)]||""} · beaten by ${dsCounters(op).map(s=>FSTYLE[s]).join(", ")}${op.adapt?` · ⚠ just trained against ${FSTYLE[op.adapt.vs]||""}`:""}</small>`:"";
   return h+tp+link;};}
+
+/* v1.91.494 (Man, 16 Dec: "the camp picture must always sit at the top, whole — it carries the mood of the game; Rin's note, the news and
+   anything else not tied to the main story must not pile up above it"). Everything the home page used to put above the picture
+   (Rin's note, the season goal, the "what's new" card, new-fighter and visit banners, the story-map bar) now comes right after it. */
+function hfDivEnd(h,i){let d=0;const re=/<div\b|<\/div>/g;re.lastIndex=i;let m;while((m=re.exec(h))){if(m[0]==="</div>"){d--;if(d===0)return m.index+6;}else d++;}return -1;}
+function hfOrder(h){try{const G0='<div class="homegrid">',a=h.indexOf(G0);if(a<0)return h;const cw=h.indexOf('<section class="px camp-wrap">',a);if(cw<0)return h;
+  const cv=h.indexOf('<div class="cvbox">',cw);if(cv<0)return h;const cvEnd=hfDivEnd(h,cv);if(cvEnd<0)return h;
+  const above=h.slice(0,a)+h.slice(a+G0.length,cw);if(!above.trim())return h;
+  return G0+h.slice(cw,cvEnd)+`<div class="hfbelow">${above}</div>`+h.slice(cvEnd);}catch(e){return h;}}
+if(typeof homeHTML==="function"){const o=homeHTML;window.homeHTML=homeHTML=function(){return hfOrder(o.apply(this,arguments));};}
+/* the boxing-news strip runs across the top of the camp picture on a see-through band, then fades away — it no longer pushes the page down */
+if(typeof newsSync==="function"){const o=newsSync;window.newsSync=newsSync=function(){const r=o.apply(this,arguments);try{const el=NEWS&&NEWS.el,box=document.querySelector(".camp-wrap .cvbox");
+  if(el&&box){const sp=el.querySelector(".ncr");if(sp&&sp.textContent!==el._txt){el._txt=sp.textContent;el._t0=Date.now();}
+    if(el.parentElement!==box){box.appendChild(el);if(sp&&el._t0)sp.style.animationDelay=`-${((Date.now()-el._t0)/1000).toFixed(2)}s`;} /* a re-drawn page re-attaches the strip without restarting the crawl */
+    el.classList.add("onpic");el.style.top="";document.body.classList.remove("hasnews");}}catch(e){}return r;};}
+
+/* v1.91.494 (Man, 16 Dec: "on desktop, lay every menu out left/right like the new UI — but keep the old pixel style").
+   Old UI only (html.ui2 keeps its own layout), screens 980px and wider: the five tabs become a pixel rail on the left, and the Train,
+   Fights and People tabs split into a main column and a side panel that stays put while the main column scrolls.
+   Home and Camp were already two columns. Phones are untouched. */
+const dkOn=()=>typeof window!=="undefined"&&window.innerWidth>=980&&!document.documentElement.classList.contains("ui2")&&!(typeof G!=="undefined"&&G&&G.casual);
+const dkWrap=(main,side)=>side?`<div class="dk2"><div class="dkL">${main}</div><aside class="dkR">${side}</aside></div>`:main;
+/* Train: who does what this week, who is tired, the pairs, and the one confirm button */
+function dkTrainSide(main){const R=roster(G);if(!R.length)return "";const P=typeof PRESETS!=="undefined"?PRESETS:{};
+  const rows=R.map(f=>{const pk=f.plan&&f.plan.preset,away=typeof isAway==="function"&&isAway(G,f.id),lock=typeof trLocked==="function"&&trLocked(f);
+    const st=f.injury>0?`<em class="dkbad">Hurt ${f.injury} weeks</em>`:away?`<em class="dkbad">Away</em>`:lock?`<em class="dkok">✓ Confirmed</em>`:`<em>Not confirmed</em>`;
+    const fat=Math.round(f.fatigue||0);
+    return `<button class="dkrow" data-act="fighter" data-id="${f.id}"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><span><b>${esc(f.name)}</b><small>${esc((P[pk]&&P[pk].name)||"No programme yet")}</small>${st}</span><i class="dkfat" title="Fatigue ${fat}"><u style="width:${fat}%;background:${fat>=70?"#e23b4e":fat>=45?"#e8a23a":"#4fbf7a"}"></u></i></button>`;}).join("");
+  const pairs=typeof sparS==="function"?sparS(G).p:[];
+  const pr=pairs.length?`<div class="dkpairs">${pairs.map(p=>`<span>${esc((G.F[p.a]||{}).name||"")} 🤝 ${esc((G.F[p.b]||{}).name||"")}</span>`).join("")}</div>`:`<p class="meta">No sparring pairs yet</p>`;
+  const m=main.match(/<div class="trall">[\s\S]*?<\/div>/);
+  return `<section class="px card dkside"><h3>This week</h3><div class="dklist">${rows}</div></section>
+    <section class="px card dkside"><h3>Sparring pairs</h3>${pr}<button class="btn sm" data-act="tview" data-v="spar">Set sparring pairs</button></section>${m?`<div class="dkcta">${m[0]}</div>`:""}`;}
+/* Fights: the 6-week schedule and the side arenas, beside the season's fights */
+function dkFightSide(){let s="";try{if(typeof fightTimelineHTML==="function")s+=fightTimelineHTML();}catch(e){}
+  try{if(typeof upgOn==="function"&&upgOn()&&typeof spOpen==="function"&&spOpen(G).any)s+=spHubHTML();}catch(e){}return s;}
+/* People: closeness at a glance, the album and this week's free time */
+function dkPeopleSide(){const L=Object.values(G.F).filter(f=>f&&f.canon&&f.met).sort((a,b)=>(b.bond||0)-(a.bond||0)).slice(0,8);
+  const rows=L.map(f=>{const h=typeof heartLv==="function"?heartLv(f):{lv:0};return `<button class="dkrow" data-act="fighter" data-id="${f.id}" data-v="rel"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><span><b>${esc(f.name)}</b><small>Closeness Lv.${h.lv||0}</small></span><i class="dkfat"><u style="width:${Math.min(100,Math.round((f.bond||0)))}%;background:#ff6fa3"></u></i></button>`;}).join("");
+  return `<section class="px card dkside"><h3>Free time this week</h3><p class="dkbig">${G.freeUsed?"Used":"1 left"}</p><p class="meta">Spend time with one person a week</p></section>
+    <section class="px card dkside"><h3>Closeness</h3><div class="dklist">${rows}</div></section>`;}
+for(const [fn,side] of [["trainHTML",dkTrainSide],["fightsHTML",dkFightSide],["peopleHTML",dkPeopleSide]]){
+  const o=window[fn];if(typeof o!=="function")continue;
+  window[fn]=function(){if(fn==="fightsHTML"&&dkOn())UI.fsub="main";const h=o.apply(this,arguments);if(!dkOn())return h;let s="";try{s=side(h);}catch(e){}return dkWrap(h,s);};}
+try{trainHTML=window.trainHTML;fightsHTML=window.fightsHTML;peopleHTML=window.peopleHTML;}catch(e){}
+/* the rail sits under the header: keep its top in step with the header's height */
+function dkRail(){try{const hd=document.querySelector(".hud .hud-in")||document.querySelector(".hud");if(hd)document.documentElement.style.setProperty("--dk-top",Math.round(hd.getBoundingClientRect().bottom)+"px");
+  document.documentElement.classList.toggle("dk",dkOn());}catch(e){}}
+if(typeof render==="function"){const o=render;window.render=render=function(){const r=o.apply(this,arguments);dkRail();return r;};}
+if(typeof window!=="undefined"){let was=null;window.addEventListener("resize",()=>{const on=dkOn();if(was!==null&&on!==was)try{render();}catch(e){}was=on;dkRail();});}
+
+/* level-up: a short gold burst behind each face that levelled */
+if(typeof render==="function"){const o=render;window.render=render=function(){const r=o.apply(this,arguments);try{const m=UI.modal;
+  if(m&&m.type==="levelup"&&!m.__pfx){m.__pfx=1;document.querySelectorAll(".lvrow .l").forEach((el,i)=>pfxOver(el,"collect-burst",{sc:1.4,left:"28px",top:"50%",delay:i*180}));}}catch(e){}return r;};}
 

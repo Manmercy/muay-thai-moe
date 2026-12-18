@@ -137,12 +137,22 @@ function campArt(ctx,G,t){
   YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
   if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["Rain~","Soaked!","Wait it out"]});
-  YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
+  YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
   campYard(ctx,G,t,S,P,YL);
   /* a soft dip when the day cycle moves on to the next mood */
   if(cv.__caFade!=null){const a=1-(t-cv.__caFade)/1400;if(a>0){ctx.fillStyle=`rgba(24,16,44,${(.5*a).toFixed(3)})`;ctx.fillRect(0,0,cv.width,cv.height);}else cv.__caFade=null;}
   return true;}
 function caShadow(ctx,S,x,bot,w){ctx.fillStyle="rgba(20,14,30,.28)";ctx.beginPath();ctx.ellipse((x+w/2)*S,(bot-1)*S,w/2*S*.9,2.2*S,0,0,7);ctx.fill();}
+/* fireflies (Man 17 Dec: "มาบางคืนก็ได้ ไม่ต้องทุกคืน"): about one week in three, at night only — a dozen pixel lights drifting over the
+   grass and the trees, each blinking on its own slow beat; off when the player has asked for calm effects */
+function caFireflies(ctx,S,t,G){try{if(typeof pfxCalm==="function"&&pfxCalm())return;const wk=typeof gameWeek==="function"?gameWeek(G):1;
+  if(mulberry32((G.seed||1)*13+wk*31)()>=.34)return;const r=mulberry32((G.seed||1)+wk),n=10+Math.floor(r()*6);ctx.save();
+  for(let i=0;i<n;i++){const bx=r()*320,by=96+r()*70,sp=.00012+r()*.00018,ph=r()*6.28,bl=1800+r()*2200,bo=r()*bl;
+    const x=bx+Math.sin(t*sp+ph)*14+Math.sin(t*sp*2.3+ph)*5,y=by+Math.sin(t*sp*1.7+ph*2)*7;
+    const k=((t+bo)%bl)/bl,a=k<.55?Math.sin(k/.55*Math.PI):0;if(a<.08)continue;
+    const X=Math.round(x)*S,Y=Math.round(y)*S;ctx.globalAlpha=.28*a;ctx.fillStyle="#b8ff6a";ctx.fillRect(X-S,Y-S,S*3,S*3);
+    ctx.globalAlpha=a;ctx.fillStyle="#f4ffb0";ctx.fillRect(X,Y,S,S);}
+  ctx.restore();}catch(e){}}
 /* night / rain: a 320x180 light map in hard concentric bands (8 steps), darkness over the unlit parts, a warm wash over the lit ones.
    Rebuilt a few times a second (lamp flicker), reused in between. */
 function caLight(ctx,S,t,mood,LIGHTS,p){const NIGHT=mood==="night",RAIN=mood==="rain";

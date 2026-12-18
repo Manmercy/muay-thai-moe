@@ -430,7 +430,7 @@ const XG_TAUNT={gang1:"I'm just a regular Santa! …Don't believe me? Fine. You'
  gang3:"A lieutenant like me never runs! …That was just walking fast",gang4:"A silver helmet under the Santa hat. I polished it all night for this. Not one punch mark",
  gang6:"To get to the boss you go through his right hand first. A Santa suit doesn't make me any nicer"};
 const XG_BOSS_IN=[{n:"nar",t:"His goons sit slumped on the brick ground. Boss Gold Helmet rips off his fake beard and tosses it, clamping the donation box tight under his arm"},
- {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
+ {n:"npc",who:"Boss Gold Cap",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
 const XG_TIERS=[["gold","Gold",1200,60,5000],["silver","Silver",800,40,2000],["bronze","Bronze",400,20,0]];
 const xgTier=(sc,boss)=>{for(const T of XG_TIERS)if(sc>=T[2]&&(T[0]!=="gold"||boss))return T;return null;};
 const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it back right now!",mali:"What kind of Santa takes kids' money~? Mali'll deliver your present by elbow",
@@ -443,7 +443,7 @@ const XGANG_IN=[{n:"nar",bg:"xmas_gate",t:"Saturday night, the square at Tha Pha
  {n:"npc",who:"Fake Santa",img:"gang5_xmas",t:"(quietly) Sirichai camp…! Split up, act natural, walk slowly, don't run. Just regular Santas. Ho… ho…"},
  {n:"nar",t:"The Santa gang slowly slip into the crowd, boxes clutched tight, but every way out is blocked by people looking at the lights. They back up until they hit the city wall"},
  {n:"npc",who:"Black-and-Gold Helmet Santa",img:"gang4_xmas",t:"Boss! There's a wall behind us! We're trapped!"},
- {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"…Fine! We're caught anyway! One at a time — whoever breaks through, grab the boxes and run!"},
+ {n:"npc",who:"Boss Gold Cap",img:"gang5_xmas",t:"…Fine! We're caught anyway! One at a time — whoever breaks through, grab the boxes and run!"},
  {n:"coach",l:"xmas",t:"The crowd's made a circle already, no ring needed. Send three in, three each. When one runs out of gas, the next takes over"}];
 /* later nights: the gang tries a new disguise each time, gets spotted again */
 const XGANG_RE=[["The fake Santas move to another corner of the square to collect, now wearing sunglasses over their Santa hats","I'm not the boss! I'm Sunglasses Santa! …Damn, they recognised me again! Surround them!"],
@@ -451,9 +451,9 @@ const XGANG_RE=[["The fake Santas move to another corner of the square to collec
  ["The fake Santa gang is back, this time the whole gang dressed as reindeer","Tum said the reindeer costume was the best disguise! …Tum lied to me!"],
  ["It's New Year now, and the fake Santas have switched to god-of-fortune costumes. Same box, fresh coat of gold paint","I changed outfits! I changed festivals! How do you still recognise me?!"]];
 const xgangIntro=L=>{if(!L.gtry)return XGANG_IN;const R=XGANG_RE[(L.gtry-1)%XGANG_RE.length];
-  return [{n:"nar",bg:"xmas_gate",t:R[0]},{n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:R[1]},{n:"coach",l:"xmas",t:"Same three as before. Go"}];};
+  return [{n:"nar",bg:"xmas_gate",t:R[0]},{n:"npc",who:"Boss Gold Cap",img:"gang5_xmas",t:R[1]},{n:"coach",l:"xmas",t:"Same three as before. Go"}];};
 const XGANG_WIN=[{n:"nar",bg:"xmas_gate",t:"Boss Gold Helmet hits the brick ground. His fake beard flies off and catches on the Christmas tree. The crowd round the square bursts into applause"},
- {n:"npc",who:"Big Boss Golden Helmet",img:"gang5_xmas",t:"The donation boxes… take them! Take them all! But you're not getting my helmet!"},
+ {n:"npc",who:"Boss Gold Cap",img:"gang5_xmas",t:"The donation boxes… take them! Take them all! But you're not getting my helmet!"},
  {n:"npc",who:"Auntie Taew",t:"I've called Teacher Nuch! All the money's going on school shoes for every kid in the school!"},
  {n:"coach",l:"xmas",t:"…Ho ho ho, this year the Sirichai Santas give out presents twice"}];
 const XGANG_LOSE=[{n:"nar",bg:"xmas_gate",t:"The fake Santa gang pushes through the crowd and escapes with the donation boxes into a lane by the wall"},

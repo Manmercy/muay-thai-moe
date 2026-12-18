@@ -1635,7 +1635,7 @@ function stageTransition(G){ // called after week's results, before week++
     for(const div of ["A","B"]){const table=standings(G,div),lead=table[0];if(lead)recordHonor(G,"district",lead.id,div,G.week,null,lead.pts!=null?`Top spot · ${lead.pts} pts`:null,table[1]?.id);}
     // v1.4: top 4 of the district stage go to the provincial semi-finals (1v4, 2v3, week 44); winners meet in the final (week 49)
     G.semis=G.semis||{A:[],B:[]};
-    for(const div of ["A","B"]){const Q=(G.qqRes||{})[40];const t=Q&&Q.div===div&&Q.top4.length===4?[...Q.top4]:storyTop4(G,div);G.semis[div]=t;G.finalists[div]=[];
+    for(const div of ["A","B"]){const Q=(G.qqRes||{})[40];const t=provSeed(G,div,Q&&Q.div===div&&Q.top4.length===4?[...Q.top4]:storyTop4(G,div));G.semis[div]=t;G.finalists[div]=[];
       [[t[0],t[3]],[t[1],t[2]]].forEach(([a,b],i)=>{if(a&&b)bookBracket(G,`semi${div}${i}`,a,b,44,"semi",3);});}
     G.flags.finalDone=true;ensureStageNPCs(G,"province");
   }
@@ -1674,6 +1674,12 @@ function storyTop4(G,div){let t=standings(G,div).slice(0,4).map(s=>s.id);const m
   const im=t.indexOf(me),ir=t.indexOf(rv),half=i=>i===0||i===3?0:1;
   if(im>=0&&ir>=0&&half(im)===half(ir)){const j=half(ir)===0?1:0;[t[ir],t[j]]=[t[j],t[ir]];}
   return t;}
+/* v1.91.494 (Man: "I met Ploy in the semi, then my own Rin in the final — not what I meant"): the province final should be our camp
+   against the division's lead rival. Our fighters share one half (they settle it between themselves in the semi), the rival takes the
+   other half, so the two can only meet in the final. Applies to every path into the semis (points, wildcard, quick qualifying). */
+function provSeed(G,div,t){if(!t||t.length!==4||G.casual)return t;const rv=leadRival(G,div),ours=t.filter(id=>G.F[id]&&G.F[id].camp==="player");
+  if(!t.includes(rv)||!ours.length||ours.length>=4)return t;const rest=t.filter(id=>id!==rv&&!ours.includes(id)),o=[null,null,null,null];
+  o[0]=ours[0];o[3]=ours[1]||rest.shift();o[1]=rv;o[2]=ours[2]||rest.shift();return o.every(Boolean)?o:t;}
 function bookBracket(G,id,a,b,week,tier,rounds){
   // Championship fixtures take priority over promoter bookings made earlier.
   const conflicts=G.bookings.filter(x=>x.week===week&&[a,b].some(f=>f===x.a||f===x.b));
@@ -1983,7 +1989,7 @@ const CL_TIGER_LATE=["Golden Tiger puts up another fee-cut sign before the last 
 const CL_VECTOR=["Vector opens an online Muay Thai course and a hundred foreigners sign up. Kru Daeng: \"Punches through a screen don't hurt.\"",
   "Vector challenges the province to a show fight with kick-force sensors, streamed live",
   "Vector's head tells reporters Golden Tiger \"uses money instead of brains\""];
-function clStoryNews(G,r){const tl=G.flags&&G.flags.tgEnd,vx=(G.season||1)>=5,x=r();
+function clStoryNews(G,r){const tl=G.flags&&G.flags.tgEnd,vx=(G.season||1)>=5&&(typeof upgOn!=="function"||!upgOn()||!!G.vec),x=r();
   if(tl&&x<.3){vnPush(G,CL_TIGER_LATE[Math.floor(r()*CL_TIGER_LATE.length)%CL_TIGER_LATE.length]);return true;}
   if(vx&&x<.5){const L=G.cl,now=gameWeek(G);
     if(G.frn&&G.frn.lv&&!(L.vcut>now)&&(!L.vcutAbs||now-L.vcutAbs>=26)&&r()<.5){L.vcut=now+6;L.vcutAbs=now;L.vads=0;

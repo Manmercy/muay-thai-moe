@@ -18,7 +18,7 @@ if(typeof OUTFITS!=="undefined")Object.assign(OUTFITS,{
 const INV_HEART=[".X.X.","XXXXX","XXXXX",".XXX.","..X.."];
 function invPix(ctx,rows,x,y,p,col){ctx.fillStyle=col;for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++)if(rows[r][c]==="X")ctx.fillRect(Math.round(x+(c-rows[r].length/2)*p),Math.round(y+(r-rows.length/2)*p),p,p);}
 function outfitFx(ctx,kind,h,cx,front){if(front===undefined)front=1; /* front=0: drawn behind the sprite, 1: in front */
-  if(!front&&kind!=="spark")return;const rm=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!front&&kind!=="spark"&&kind!=="ember")return;const rm=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const t=rm?600:(typeof performance!=="undefined"?performance.now():Date.now()),p=Math.max(1,Math.round(h/46)),seed=Math.abs(Math.round(cx||0))%97;
   ctx.save();ctx.globalAlpha*=1;
   if(kind==="heart"){ /* small lavender and pink hearts float up from the shoulders */
@@ -36,6 +36,10 @@ function outfitFx(ctx,kind,h,cx,front){if(front===undefined)front=1; /* front=0:
     if(front)for(let i=0;i<4;i++){const per=1700,ph=((t+i*per/4+seed*31)%per)/per,ang=i*1.57+ph*2.2,x=Math.round(Math.cos(ang)*h*.26),y=Math.round(-h*(.05+ph*.55));
       if(Math.abs(x)<h*.12)continue;ctx.globalAlpha=Math.sin(ph*Math.PI)*.9;ctx.fillStyle="#bff3ff";ctx.fillRect(x-p/2,y-p/2,p,p);}
     ctx.globalCompositeOperation="source-over";}
+  else if(kind==="ember"){ /* v1.91.494 ladder outfits: warm embers drift up from her feet, a low fire glow */
+    if(!front){ctx.globalAlpha=.3+.1*Math.sin(t/260);ctx.fillStyle="#ff7a2c";ctx.beginPath();ctx.ellipse(0,0,h*.24,h*.045,0,0,Math.PI*2);ctx.fill();}
+    else{ctx.globalCompositeOperation="lighter";for(let i=0;i<7;i++){const per=1500,ph=((t+i*per/7+seed*23)%per)/per,x=Math.round((((i*29+seed)%11)/10-.5)*h*.5+Math.sin(ph*7+i)*h*.04),y=Math.round(-h*(.02+ph*.7));
+      if(Math.abs(x)<h*.1&&y<-h*.3)continue;ctx.globalAlpha=(1-ph)*.95;ctx.fillStyle=i%3?"#ffb347":"#ff6a1a";ctx.fillRect(x,y,p*(ph<.5?2:1),p*(ph<.5?2:1));}ctx.globalCompositeOperation="source-over";}}
   else if(kind==="star"){ /* starlight: soft glowing ✦ sparkles bloom and fade around her, fine star dust drifts up, a pale halo at her feet */
     ctx.globalCompositeOperation="lighter";
     const S=[[-.26,-.8],[.24,-.66],[-.2,-.4],[.28,-.3],[.04,-1.0],[-.32,-.16],[.14,-.9],[.3,-.08]];

@@ -228,7 +228,7 @@ function spbHTML(){const S=spbState(G),sl=spbSlots(G),deals=S.deals||[],offers=s
 Object.assign(ACT,{spopen:()=>{if(!spbSlots(G))return;UI.modal={type:"sponsor"};render();},
   spbsign:d=>{const k=d.v,D=SPB[k],S=spbState(G);if(!D||spbHas(G,k)||spbBlocked(G,k)||(S.deals||[]).length>=spbSlots(G))return;const rec=spbRec(G);
     S.deals=S.deals||[];S.deals.push({k,abs:gameWeek(G),n0:rec.n,w:rec.w,nAll:rec.n});save();
-    if(D.dirty){UI.modal=null;playScene([{n:"npc",who:"Big Boss Golden Helmet",t:"Ha ha! A camp this famous needs a Gold Helmet logo on its shorts! My money always comes on time."},
+    if(D.dirty){UI.modal=null;playScene([{n:"npc",who:"Boss Gold Cap",t:"Ha ha! A camp this famous needs a Gold Helmet logo on its shorts! My money always comes on time."},
       {n:"coach",t:"…I won't stop you. But people remember whose logo is on whose shorts."},{n:"nar",t:"That evening everyone trains in Gold Helmet-logo shorts, quieter than usual."}],()=>{UI.modal={type:"sponsor"};render();},{bg:"camp",look:"train"});return;}
     toast(`Signed with ${D.n}`);render();},
   spbdrop:d=>{const S=spbState(G);if(!spbHas(G,d.v))return;S.deals=S.deals.filter(x=>x.k!==d.v);G.rep=Math.max(0,G.rep-.5);save();toast(`Contract cancelled, reputation −0.5`);render();}});
