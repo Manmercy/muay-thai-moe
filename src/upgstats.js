@@ -40,7 +40,7 @@
   if(typeof render==="function"){const o=render;window.render=render=function(){const r=o.apply(this,arguments);watch();return r;};}
 
   /* ---------- special arena: unlocks and lessons ---------- */
-  wrapFn("spU",G0=>G0&&G0.spU?Object.assign({},G0.spU):{},(U,a,before)=>{if(!U||!before)return;for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&before[k]==null)T("sp_unlock",{feat:k==="lad"?"dream":k,mode:k,at_gw:U[k]});});
+  wrapFn("spU",G0=>G0&&G0.spU?Object.assign({},G0.spU):{},(U,a,before)=>{if(!U||!before)return;for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&before[k]==null&&(k!=="lad"||typeof dreamOn!=="function"||dreamOn()))T("sp_unlock",{feat:k==="lad"?"dream":k,mode:k,at_gw:U[k]});});
   wrapAct("sptutnext",{pre:()=>UI.modal&&UI.modal.k,post:(d,k)=>T("sp_tut",{feat:"tutorial",mode:k,step:UI.modal&&UI.modal.type==="sptut"?UI.modal.i:"done"})});
 
   /* ---------- Grandpa's dream ---------- */
