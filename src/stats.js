@@ -161,7 +161,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
       track("fight_detail",{result:R.win==="A"?"win":R.win==="B"?"lose":"draw",how:String(R.type||"points").slice(0,30),round:R.round||U.F.round||null,rounds:b.rounds||null,tier:b.tier||"",
         plan:U.plan||null,tactics:U.tac?Object.entries(U.tac).map(([k,v])=>k+":"+v).join(",").slice(0,80):null,specials_us:U.__sp?U.__sp.A:null,specials_them:U.__sp?U.__sp.B:null,
         cheered:!!U.cheer,acts:U.__acts?Object.entries(U.__acts).map(([k,v])=>k+":"+v).join(",").slice(0,120):null,speed:UI.speed||1,seconds:Math.round(s),fps:s>2?Math.round(fps.n/s):null,long_frames:fps?fps.long:null,
-        fighter:b.a||null,opp_lv:U.F.B&&U.F.B.f?U.F.B.f.lvl||null:null,our_lv:U.F.A&&U.F.A.f?U.F.A.f.lvl||null:null});}fps=null;}catch(e){}return r;};}
+        fighter:b.a||null,opp_lv:U.F.B&&U.F.B.f?U.F.B.f.lvl||null:null,opp_vet:U.F.B&&U.F.B.f?+(U.F.B.f.vet||0).toFixed(1):null,opp_lv_shown:(()=>{try{return U.F.B&&U.F.B.f&&typeof lvOf==='function'?lvOf(U.F.B.f):null;}catch(e){return null;}})(),our_lv:U.F.A&&U.F.A.f?U.F.A.f.lvl||null:null});}fps=null;}catch(e){}return r;};}
   /* 5. training: one line per week — the plans picked, intensity, auto-training, new injuries, tiredness */
   if(typeof weekTrain==="function"){const owt=weekTrain;window.weekTrain=weekTrain=function(g){let pre=null;try{pre=roster(g).map(f=>({id:f.id,inj:f.injury||0}));}catch(e){}const r=owt.apply(this,arguments);
     try{const R=roster(g),P={},I={};let auto=0,inj=0,fat=0;for(const f of R){const p=f.plan||{};P[p.preset||"none"]=(P[p.preset||"none"]||0)+1;I[p.intensity||"normal"]=(I[p.intensity||"normal"]||0)+1;if(f.autoTr)auto++;fat+=f.fatigue||0;
