@@ -155,17 +155,18 @@ function dreamHTML(){const D=drS(G),R=D.run;
       ${R.practice?`<p class="meta">ฝันซ้อม — สัปดาห์นี้รับรางวัลไปแล้ว</p>`:`<p class="drrew">🌟 +${r.coins||0}${r.dust?` · ✦ +${r.dust}`:""}${r.unlock?` · ปลด <b>${esc(DR_LV[r.unlock].n)}</b>`:""}${r.title?` · ฉายา “${esc(r.title)}”`:""}</p>`}
       ${st?`<div class="drstory"><h3>เรื่องของปู่: ${esc(st[0])}</h3>${st.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
       <div class="mfoot"><button class="btn gold" data-act="drclear">กลับหน้าฝัน</button><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
-  if(!R){const pick=(UI.drPick&&UI.drPick.length?UI.drPick:Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3).map(f=>f.id)).filter(id=>G.F[id]);UI.drPick=pick;
+  if(!R){const okIds=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).map(f=>f.id);const need=Math.min(3,okIds.length); /* v1.91.504 bug hunt: a camp with fewer than 3 healthy fighters could never enter; injured/away fighters stayed in an old pick */
+    const pick=(UI.drPick&&UI.drPick.length?UI.drPick:okIds.slice(0,3)).filter(id=>okIds.includes(id));UI.drPick=pick;
     const lv=clamp(UI.drLv||D.lvl||1,1,D.lvl||1),prac=drPractice(G,D);
     const roster=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a));
     const stories=DR_STORY.map((s,i)=>D.story[i]?`<button class="drst" data-act="drread" data-v="${i}">${esc(s[0])}</button>`:`<span class="drst lock">???</span>`).join("");
     return `<div class="drw"><div class="drhead"><small>คืนที่ค่ายเงียบ…</small><h2>ฝันของปู่ชัย</h2><p>ปู่พาไต่สังเวียนในความทรงจำ ${DR_FLOORS} ชั้น · เลือดไม่ฟื้นระหว่างชั้น · ชนะแล้วได้เลือกคำสอนปู่</p></div>
       <div class="drlv">${Array.from({length:DR_LV_MAX},(_,i)=>{const L=i+1,ok=L<=(D.lvl||1);return `<button class="drlvb${L===lv?" on":""}" ${ok?`data-act="drlv" data-v="${L}"`:"disabled"} title="${esc(DR_LV[L].d)}"><b>${L}</b><small>${ok?esc(DR_LV[L].n):"🔒"}</small></button>`;}).join("")}</div>
       <p class="meta">${esc(DR_LV[lv].n)}: ${esc(DR_LV[lv].d)} · สถิติ ชั้น ${D.best[lv]||0}/${DR_FLOORS}</p>
-      <div class="rdpick drpick">${roster.map(f=>{const on=pick.includes(f.id);return `<button class="rdpf${on?" on":""}" data-act="drpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small></button>`;}).join("")}</div>
+      ${need?"":`<p class="meta center">ตอนนี้ไม่มีนักมวยพร้อมชก (บาดเจ็บหรือไม่อยู่ค่าย) · หายแล้วค่อยกลับมาฝันนะ</p>`}${need&&need<3?`<p class="meta center">มีนักมวยพร้อม ${need} คน · ไต่ได้แต่จะยากขึ้น</p>`:""}<div class="rdpick drpick">${roster.map(f=>{const on=pick.includes(f.id);return `<button class="rdpf${on?" on":""}" data-act="drpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small></button>`;}).join("")}</div>
       <details class="ladguide"><summary>เรื่องของปู่ (${Object.keys(D.story).length}/${DR_STORY.length})</summary><div class="drsts">${stories}</div></details>
       ${UI.drRead!=null&&D.story[UI.drRead]?`<div class="drstory"><h3>${esc(DR_STORY[UI.drRead][0])}</h3>${DR_STORY[UI.drRead].slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
-      <div class="mfoot">${pick.length===3?`<button class="btn gold" data-act="drgo">${prac?"ฝันซ้อม (ไม่มีรางวัล)":"เข้าฝัน"}</button>`:`<button class="btn gold need" disabled>เลือกอีก ${3-pick.length} คน</button>`}<button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
+      <div class="mfoot">${!need?`<button class="btn gold need" disabled>ยังไม่มีนักมวยพร้อมชก</button>`:pick.length>=need?`<button class="btn gold" data-act="drgo">${prac?"ฝันซ้อม (ไม่มีรางวัล)":"เข้าฝัน"}</button>`:`<button class="btn gold need" disabled>เลือกอีก ${need-pick.length} คน</button>`}<button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
   /* in a run */
   const fl=drFloor(R),S=DR_SCHOOL[fl.sch]||{},F=drFloors(R),ch=DR_CH[fl.ch];
   const path=DR_CH.map((c,ci)=>`<li class="${ci<fl.ch?"past":ci===fl.ch?"now":""}"><b>${esc(c.n)}</b><span>${F.map((x,i)=>x.ch===ci?`<i class="${i<R.floor?"ok":i===R.floor?"cur":""}${x.boss?" boss":""}"></i>`:"").join("")}</span></li>`).join("");
@@ -189,7 +190,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   drlv:d=>{UI.drLv=+d.v;render();},
   drpick:d=>{const cur=(UI.drPick||[]).slice(),i=cur.indexOf(d.v);if(i>=0)cur.splice(i,1);else{if(cur.length>=3)cur.shift();cur.push(d.v);}UI.drPick=cur;render();},
   drread:d=>{UI.drRead=UI.drRead===+d.v?null:+d.v;render();},
-  drgo:()=>{if(!drStart(G,UI.drPick,UI.drLv||drS(G).lvl)){toast("เลือกนักมวย 3 คน");return;}UI.drSel=null;render();},
+  drgo:()=>{if(!drStart(G,UI.drPick,UI.drLv||drS(G).lvl)){toast("เลือกนักมวยก่อน");return;}UI.drSel=null;render();},
   drsel:d=>{UI.drSel=d.v;UI.drWakeAsk=0;render();},
   drgo1:d=>{UI.drWakeAsk=0;if(UI.drSel)drBout(G,UI.drSel,d&&d.v==="live");},
   drtake:d=>drTake(G,d.v),

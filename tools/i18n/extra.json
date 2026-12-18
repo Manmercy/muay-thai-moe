@@ -43993,5 +43993,13 @@
  "แตะอีกครั้งเพื่อตื่น · จบรอบที่ชั้น ": "Tap again to wake · ends the run at floor ",
  "ได้เหรียญดาวกับเรื่องเล่าของปู่ · ตื่นมาไม่เหนื่อย ไม่เจ็บ · รอบอื่นเป็นฝันซ้อม": "Earn star coins and Grandpa's stories · you wake up with no tiredness or injury · other runs are practice",
  " · ร้านดาว</button><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"pvp\" ": " · Star shop</button><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"pvp\" ",
- " คน</button>`:`<button class=\"btn gold\" data-act=\"ladgo\" data-v=\"live\">ขึ้นชก!</button>`}": " more</button>`:`<button class=\"btn gold\" data-act=\"ladgo\" data-v=\"live\">Fight!</button>`}"
+ " คน</button>`:`<button class=\"btn gold\" data-act=\"ladgo\" data-v=\"live\">ขึ้นชก!</button>`}": " more</button>`:`<button class=\"btn gold\" data-act=\"ladgo\" data-v=\"live\">Fight!</button>`}",
+ " รอบ)</button>": " left)</button>",
+ "<button class=\"btn gold need\" disabled>ยังไม่มีนักมวยพร้อมชก</button>": "<button class=\"btn gold need\" disabled>No fighter is ready</button>",
+ "เลือกนักมวยก่อน": "Pick your fighters first",
+ " คน · ไต่ได้แต่จะยากขึ้น</p>": " ready · you can climb, but it is harder</p>",
+ "<p class=\"meta center\">มีนักมวยพร้อม ": "<p class=\"meta center\">Fighters ready: ",
+ "<p class=\"meta center\">ตอนนี้ไม่มีนักมวยพร้อมชก (บาดเจ็บหรือไม่อยู่ค่าย) · หายแล้วค่อยกลับมาฝันนะ</p>": "<p class=\"meta center\">No fighter is ready right now (injured or away) · come back to dream once they recover</p>",
+ " คน · ยังพร้อมไม่ครบ</button>": " fighters · not enough are ready</button>",
+ "<button class=\"btn gold need\" disabled>ชั้นนี้ใช้ ": "<button class=\"btn gold need\" disabled>This floor needs "
 }

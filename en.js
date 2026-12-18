@@ -9292,7 +9292,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.503";
+const VERSION="1.91.504";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -24316,7 +24316,7 @@ function ladFloorCard(fl){const R=LAD_RULES[fl.rule],B=ladGateB(fl);
   <span class="ladr"><b>${R.ic} ${esc(R.n)}</b><small>${esc(R.d)}</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}${fl.relay?"⚔️ 3-on-3 relay":"🥊 Single"} · strength ${fl.t.toFixed(1)}</span></div>`;}
 function ladderHTML(m){const L=ladS(G),M=ladMS(G),tab=m.tab||"tower",monthly=tab==="month";
   const n=monthly?Math.min(LAD_M_FLOORS,(m.n||Math.min(LAD_M_FLOORS,(M.best||0)+1))):Math.min(LAD_FLOORS,m.n||L.best+1),fl=ladFloor(G,n,monthly),need=fl.relay?3:1;
-  const picks=(m.picks||[]).filter(id=>G.F[id]&&G.F[id].camp==="player").slice(0,need),ros=ladRoster();m.picks=picks;
+  const ros=ladRoster(),picks=(m.picks||[]).filter(id=>ros.some(f=>f.id===id)).slice(0,need);m.picks=picks; /* v1.91.504: a fighter injured since the last pick no longer stays picked */
   const done=!monthly&&L.best>=LAD_FLOORS;
   const head=monthly?`<div class="ladhead"><b>Monthly Masters League ${M.key}</b><small>${ladStars(M)}/36 ★ · chests at 12★ 24★ 36★ · resets each month</small></div>`
     :`<div class="ladhead"><b>Ring Ladder</b><small>Best floor ${L.best}/${LAD_FLOORS}${L.title?` · Title “${esc(L.title)}”`:""} · no week passes, no fatigue, no injuries</small></div>`;const shopB=typeof shopBal==="function"?`<button class="btn sm gold ladshop" data-act="shopopen" data-v="tower:ladopen:${monthly?"month":"tower"}">🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · Star shop</button>`:"";
@@ -24330,7 +24330,7 @@ function ladderHTML(m){const L=ladS(G),M=ladMS(G),tab=m.tab||"tower",monthly=tab
     ${combos?`<ul class="ladcombo">${combos}</ul>`:fl.relay?`<p class="meta">Chain different styles — e.g. pressure → counter — to set off a combo at the tag-in</p>`:""}
     ${fl.relay?`<details class="ladguide"><summary>All style combos (${Object.keys(LAD_COMBO).length})</summary><ul>${Object.entries(LAD_COMBO).map(([k,c])=>{const [x,y]=k.split(">");return `<li><b>${esc(FSTYLE[x]||x)} → ${esc(FSTYLE[y]||y)}</b> “${esc(c.n)}” · ${esc(c.d)}</li>`;}).join("")}<li><b>${LAD_PARTNER.n}</b> · ${esc(LAD_PARTNER.d)}</li></ul></details>`:""}
     <div class="ladros">${ros.map(f=>{const i=picks.indexOf(f.id);return `<button class="ladf${i>=0?" on":""}" data-act="ladsel" data-v="${f.id}"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><b>${esc(f.name)}</b><small>${ladOvr(f)} · ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small>${i>=0?`<i>${i+1}</i>`:""}</button>`;}).join("")}</div>`}</div>
-    <div class="mfoot">${done?"":`<button class="btn" data-act="ladgo" data-v="sim" ${picks.length<need?"disabled":""}>Simulate</button>${picks.length<need?`<button class="btn gold need" disabled>Pick ${need-picks.length} fighters</button>`:`<button class="btn gold" data-act="ladgo" data-v="live">Fight!</button>`}`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+    <div class="mfoot">${done?"":`<button class="btn" data-act="ladgo" data-v="sim" ${picks.length<need?"disabled":""}>Simulate</button>${ros.length<need?`<button class="btn gold need" disabled>This floor needs ${need} fighters · not enough are ready</button>`:picks.length<need?`<button class="btn gold need" disabled>Pick ${need-picks.length} fighters</button>`:`<button class="btn gold" data-act="ladgo" data-v="live">Fight!</button>`}`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
 function ladResHTML(m){const {fl,res,stars,got}=m,R=LAD_RULES[fl.rule];
   const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"Our fighter")}</b> ${r.w==="A"?"Win":r.w==="B"?"Loss":"Draw"}${r.ko?" (KO)":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}${r.pl?` <em class="ladcb pl">🤝 Partner Lv.${r.pl}</em>`:""}${r.tcombo?` <em class="ladcb foe">⚠️ Rival combo ${esc(r.tcombo)}</em>`:""}</li>`).join("");
   const nC=(res.log||[]).filter(r=>r.combo).length,nP=(res.log||[]).filter(r=>r.pl).length;const cs=fl.relay?`<p class="ladcsum${nC||nP?" on":""}">${nC||nP?`🤝 Combos fired ${nC} times ${nP?` · partner tag-ins ${nP} times`:""}`:"No combos · try chaining styles, e.g. pressure → counter"}</p>`:"";
@@ -24607,7 +24607,7 @@ function raidHTML(m){const R=rdS(G),B=rdBossOf(G),S=UI.raid&&UI.raid.boss?UI.rai
       <p class="meta">Pick a team of up to 4 (${P.length} picked) · choose who fights each round · swap styles to leave marks and set off reactions · win within ${RD_ROUNDS} rounds</p>
       <div class="rdpick">${rdParty(G).length?Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&f.id!==B.fid&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).map(f=>{const on=P.some(x=>x.id===f.id);const M=RD_MARK[fightStyle(f)];return `<button class="rdpf${on?" on":""}" data-act="rdpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")} · ${M?M.ic:""}</small></button>`;}).join(""):""}</div>
       <details class="ladguide"><summary>All reactions (${Object.keys(RD_REACT).length})</summary><ul>${Object.entries(RD_REACT).map(([k,r])=>{const [mk,st]=k.split(">");const M=Object.values(RD_MARK).find(x=>x.k===mk);return `<li>${M.ic} mark ${M.n} + ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[st])||st)} = <b>${esc(r.n)}</b></li>`;}).join("")}</ul></details></div>
-      <div class="mfoot"><button class="btn gold" data-act="rdgo" ${left&&P.length?"":"disabled"}>Start the raid (${left} left)</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+      <div class="mfoot">${!P.length?`<button class="btn gold need" disabled>No fighter is ready</button>`:`<button class="btn gold" data-act="rdgo" ${left?"":"disabled"}>Start the raid (${left} left)</button>`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
   const BB=RD_BOSS.find(b=>b.id===S.boss),pc=S.bhp/S.bmax,bars=5,ber=S.bhp<S.bmax*.5,MK=S.mark?Object.values(RD_MARK).find(x=>x.k===S.mark):null;
   const party=S.party.map(id=>{const f=G.F[id];if(!f)return "";const sty=fightStyle(f),R=rdReact(S.mark,sty),out=!(S.hp[id]>0),same=S.last===id;
     return `<button class="rdm${S.sel===id?" sel":""}${out?" out":""}${R&&!out?" react":""}" data-act="rdsel" data-v="${id}" ${out||S.done?"disabled":""}><img src="${faceSrc(id,out?"sad":"happy")}" alt=""><b>${esc(f.name)}</b>
@@ -24786,17 +24786,18 @@ function dreamHTML(){const D=drS(G),R=D.run;
       ${R.practice?`<p class="meta">Practice dream — this week's reward is already claimed</p>`:`<p class="drrew">🌟 +${r.coins||0}${r.dust?` · ✦ +${r.dust}`:""}${r.unlock?` · unlocked <b>${esc(DR_LV[r.unlock].n)}</b>`:""}${r.title?` · Title “${esc(r.title)}”`:""}</p>`}
       ${st?`<div class="drstory"><h3>Grandpa's story: ${esc(st[0])}</h3>${st.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
       <div class="mfoot"><button class="btn gold" data-act="drclear">Back to the dream</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
-  if(!R){const pick=(UI.drPick&&UI.drPick.length?UI.drPick:Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3).map(f=>f.id)).filter(id=>G.F[id]);UI.drPick=pick;
+  if(!R){const okIds=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).map(f=>f.id);const need=Math.min(3,okIds.length); /* v1.91.504 bug hunt: a camp with fewer than 3 healthy fighters could never enter; injured/away fighters stayed in an old pick */
+    const pick=(UI.drPick&&UI.drPick.length?UI.drPick:okIds.slice(0,3)).filter(id=>okIds.includes(id));UI.drPick=pick;
     const lv=clamp(UI.drLv||D.lvl||1,1,D.lvl||1),prac=drPractice(G,D);
     const roster=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a));
     const stories=DR_STORY.map((s,i)=>D.story[i]?`<button class="drst" data-act="drread" data-v="${i}">${esc(s[0])}</button>`:`<span class="drst lock">???</span>`).join("");
     return `<div class="drw"><div class="drhead"><small>A quiet night at camp…</small><h2>Grandpa Chai's Dream</h2><p>Grandpa takes you up the rings of his memories: ${DR_FLOORS} floors · HP doesn't recover between floors · each win earns one of Grandpa's lessons</p></div>
       <div class="drlv">${Array.from({length:DR_LV_MAX},(_,i)=>{const L=i+1,ok=L<=(D.lvl||1);return `<button class="drlvb${L===lv?" on":""}" ${ok?`data-act="drlv" data-v="${L}"`:"disabled"} title="${esc(DR_LV[L].d)}"><b>${L}</b><small>${ok?esc(DR_LV[L].n):"🔒"}</small></button>`;}).join("")}</div>
       <p class="meta">${esc(DR_LV[lv].n)}: ${esc(DR_LV[lv].d)} · best floor ${D.best[lv]||0}/${DR_FLOORS}</p>
-      <div class="rdpick drpick">${roster.map(f=>{const on=pick.includes(f.id);return `<button class="rdpf${on?" on":""}" data-act="drpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small></button>`;}).join("")}</div>
+      ${need?"":`<p class="meta center">No fighter is ready right now (injured or away) · come back to dream once they recover</p>`}${need&&need<3?`<p class="meta center">Fighters ready: ${need} ready · you can climb, but it is harder</p>`:""}<div class="rdpick drpick">${roster.map(f=>{const on=pick.includes(f.id);return `<button class="rdpf${on?" on":""}" data-act="drpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small></button>`;}).join("")}</div>
       <details class="ladguide"><summary>Grandpa's stories (${Object.keys(D.story).length}/${DR_STORY.length})</summary><div class="drsts">${stories}</div></details>
       ${UI.drRead!=null&&D.story[UI.drRead]?`<div class="drstory"><h3>${esc(DR_STORY[UI.drRead][0])}</h3>${DR_STORY[UI.drRead].slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
-      <div class="mfoot">${pick.length===3?`<button class="btn gold" data-act="drgo">${prac?"Practice dream (no rewards)":"Enter the dream"}</button>`:`<button class="btn gold need" disabled>Pick ${3-pick.length} fighters</button>`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+      <div class="mfoot">${!need?`<button class="btn gold need" disabled>No fighter is ready</button>`:pick.length>=need?`<button class="btn gold" data-act="drgo">${prac?"Practice dream (no rewards)":"Enter the dream"}</button>`:`<button class="btn gold need" disabled>Pick ${need-pick.length} fighters</button>`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
   /* in a run */
   const fl=drFloor(R),S=DR_SCHOOL[fl.sch]||{},F=drFloors(R),ch=DR_CH[fl.ch];
   const path=DR_CH.map((c,ci)=>`<li class="${ci<fl.ch?"past":ci===fl.ch?"now":""}"><b>${esc(c.n)}</b><span>${F.map((x,i)=>x.ch===ci?`<i class="${i<R.floor?"ok":i===R.floor?"cur":""}${x.boss?" boss":""}"></i>`:"").join("")}</span></li>`).join("");
@@ -24820,7 +24821,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   drlv:d=>{UI.drLv=+d.v;render();},
   drpick:d=>{const cur=(UI.drPick||[]).slice(),i=cur.indexOf(d.v);if(i>=0)cur.splice(i,1);else{if(cur.length>=3)cur.shift();cur.push(d.v);}UI.drPick=cur;render();},
   drread:d=>{UI.drRead=UI.drRead===+d.v?null:+d.v;render();},
-  drgo:()=>{if(!drStart(G,UI.drPick,UI.drLv||drS(G).lvl)){toast("Pick 3 fighters");return;}UI.drSel=null;render();},
+  drgo:()=>{if(!drStart(G,UI.drPick,UI.drLv||drS(G).lvl)){toast("Pick your fighters first");return;}UI.drSel=null;render();},
   drsel:d=>{UI.drSel=d.v;UI.drWakeAsk=0;render();},
   drgo1:d=>{UI.drWakeAsk=0;if(UI.drSel)drBout(G,UI.drSel,d&&d.v==="live");},
   drtake:d=>drTake(G,d.v),
@@ -25203,4 +25204,80 @@ if(typeof window!=="undefined"){let was=null;window.addEventListener("resize",()
 /* level-up: a short gold burst behind each face that levelled */
 if(typeof render==="function"){const o=render;window.render=render=function(){const r=o.apply(this,arguments);try{const m=UI.modal;
   if(m&&m.type==="levelup"&&!m.__pfx){m.__pfx=1;document.querySelectorAll(".lvrow .l").forEach((el,i)=>pfxOver(el,"collect-burst",{sc:1.4,left:"28px",top:"50%",delay:i*180}));}}catch(e){}return r;};}
+
+/* v1.91.504 (Man, 18 Dec: "ติด PostHog ให้ละเอียดกับฟีเจอร์ใหม่") — play statistics for the big upgrade.
+   Sends through MTM_STATS.track (stats.js), so it follows the same rules: anonymous id, no names, off for local/automated pages
+   and when the player turns statistics off. Every event carries upg:1 plus the feature name in `feat`.
+   Events: feat_view · sp_unlock · sp_tut · dream_start/bout/boon/fork/quick/wake/end · raid_start/round/end ·
+   league_fight · pvp_find/fight · shop_buy/shop_view · arc_done · story_replay */
+(function(){
+  if(typeof window==="undefined")return;
+  const T=(ev,p)=>{try{if(window.MTM_STATS&&typeof upgOn==="function"&&upgOn())MTM_STATS.track(ev,Object.assign({upg:1,gw:typeof gameWeek==="function"&&typeof G!=="undefined"&&G?gameWeek(G):null},p||{}));}catch(e){}};
+  window.upgTrack=T;
+  const sty=f=>{try{return fightStyle(f);}catch(e){return null;}};
+  const ov=f=>{try{return Math.round(ovr(f.a)*10)/10;}catch(e){return null;}};
+  const team=ids=>(ids||[]).map(id=>G.F[id]).filter(Boolean);
+  const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+(x||0),0)/a.length*10)/10:null;
+  /* wrap a global function declaration; extra(ret,args,before) runs after the original */
+  const wrapFn=(name,pre,post)=>{const o=window[name];if(typeof o!=="function")return;
+    window[name]=function(){let b;try{b=pre?pre.apply(this,arguments):null;}catch(e){}const r=o.apply(this,arguments);
+      try{if(r&&typeof r.then==="function")r.then(v=>{try{post&&post(v,arguments,b);}catch(e){}});else post&&post(r,arguments,b);}catch(e){}return r;};};
+  const wrapAct=(k,fn)=>{if(typeof ACT==="undefined"||typeof ACT[k]!=="function")return;const o=ACT[k];ACT[k]=function(d){let b;try{b=fn.pre?fn.pre(d):null;}catch(e){}const r=o.apply(this,arguments);try{(fn.post||fn)(d,b);}catch(e){}return r;};};
+
+  /* ---------- which screen of which feature was opened ---------- */
+  const FEAT={dream:"dream",raid:"raid",ladder:"league",ladres:"league",pvp:"pvp",pvpres:"pvp",sptut:"tutorial",shop:"shop",arcmap:"story_map",arc:"arc_card",spark:"card_spark"};
+  let lastModal=null,lastSub=null,seenLog=null,lastArc=null;
+  const watch=()=>{try{if(typeof G==="undefined"||!G||!G.player||!upgOn())return;
+    const m=UI.modal&&UI.modal.type||null;
+    if(m!==lastModal){lastModal=m;if(m&&FEAT[m]){const p={feat:FEAT[m],screen:m};
+        if(m==="dream"){const D=drS(G);p.in_run=!!(D.run&&!D.run.done);p.lvl=D.lvl||1;}
+        if(m==="shop")p.cur=UI.modal.cur||null;if(m==="ladder")p.tab=UI.ladTab||null;if(m==="sptut")p.mode=UI.modal.k||null;
+        T("feat_view",p);}}
+    const sub=UI.tab==="fights"?UI.fsub:null;if(sub!==lastSub){lastSub=sub;if(sub==="sp")T("feat_view",{feat:"special_hub",screen:"fights_sp"});}
+    /* dream bouts: every new line in the run log is one bout */
+    const R=typeof drS==="function"?drS(G).run:null;
+    if(R&&R.log){const k=(R.seed||0)+":"+R.log.length;if(seenLog===null||seenLog.seed!==R.seed){seenLog={seed:R.seed,n:R.log.length};}
+      else if(R.log.length>seenLog.n){R.log.slice(0,R.log.length-seenLog.n).reverse().forEach(e=>{const F=drFloors(R)[e.fl]||{};const f=G.F[e.id]||{};
+          T("dream_bout",{feat:"dream",lvl:R.lvl,floor:e.fl+1,part:(F.ch|0)+1,boss:!!F.boss,school:F.sch||null,win:!!e.win,style:sty(f),ovr:ov(f),hp_left:Math.round((R.hp[e.id]||0)*100),practice:!!R.practice,wager:!!R.wager,quick:!!R.quick});});
+        seenLog.n=R.log.length;}}
+    else seenLog=null;
+    /* story arcs finished */
+    if(typeof saCurArc==="function"){const a=saCurArc(G);if(lastArc!==null&&a!==lastArc&&typeof saArcDone==="function"&&saArcDone(G,lastArc))T("arc_done",{feat:"story",arc:lastArc,next:a,season:G.season});lastArc=a;}
+  }catch(e){}};
+  if(typeof render==="function"){const o=render;window.render=render=function(){const r=o.apply(this,arguments);watch();return r;};}
+
+  /* ---------- special arena: unlocks and lessons ---------- */
+  wrapFn("spU",G0=>G0&&G0.spU?Object.assign({},G0.spU):{},(U,a,before)=>{if(!U||!before)return;for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&before[k]==null)T("sp_unlock",{feat:k==="lad"?"dream":k,mode:k,at_gw:U[k]});});
+  wrapAct("sptutnext",{pre:()=>UI.modal&&UI.modal.k,post:(d,k)=>T("sp_tut",{feat:"tutorial",mode:k,step:UI.modal&&UI.modal.type==="sptut"?UI.modal.i:"done"})});
+
+  /* ---------- Grandpa's dream ---------- */
+  wrapFn("drStart",null,(R,a)=>{if(!R||R.__tk)return;R.__tk=1;const ts=team(R.team);T("dream_start",{feat:"dream",lvl:R.lvl,practice:!!R.practice,team:ts.map(f=>f.id).join(","),styles:ts.map(sty).join(","),ovr_avg:avg(ts.map(ov)),best:(drS(G).best||{})[R.lvl]||0});});
+  wrapFn("drTake",(G0,k)=>{const R=drS(G0).run;return R?{floor:R.floor}:null;},(r,a,b)=>{if(b)T("dream_boon",{feat:"dream",boon:a[1],floor:b.floor+1});});
+  wrapAct("drskip",{pre:()=>{const R=drS(G).run;return R&&R.pick?R.floor:null;},post:(d,f)=>{if(f!=null)T("dream_boon",{feat:"dream",boon:"skip",floor:f+1});}});
+  wrapFn("drFork",(G0,v)=>{const R=drS(G0).run;return R?R.floor:null;},(r,a,f)=>T("dream_fork",{feat:"dream",choice:a[1],floor:f!=null?f+1:null}));
+  wrapFn("drQuick",G0=>{const R=drS(G0).run;return R?R.floor:null;},(r,a,f)=>{const R=drS(G).run;T("dream_quick",{feat:"dream",from:f!=null?f+1:null,to:R?R.floor+1:null});});
+  wrapAct("drwake",{pre:()=>({ask:!!UI.drWakeAsk,R:drS(G).run}),post:(d,b)=>{if(b&&b.R&&!b.R.done)T("dream_wake",{feat:"dream",step:b.ask?"confirm":"ask",floor:b.R.floor+1,lvl:b.R.lvl});}});
+  wrapFn("drEnd",G0=>{const R=drS(G0).run;return R&&!R.done?{lvl:R.lvl,practice:!!R.practice,boons:R.boons.length,floor:R.floor,team:R.team.length,asleep:Object.keys(R.sleep||{}).length,wake:!!UI.drWakeAsk||false}:null;},
+    (r,a,b)=>{if(!b)return;const R=drS(G).run||{},res=R.res||{};T("dream_end",{feat:"dream",result:a[1]?"clear":"lose",lvl:b.lvl,practice:b.practice,floors:R.won||0,reached:b.floor+1,boons:b.boons,asleep:b.asleep,coins:res.coins||0,dust:res.dust||0,story:res.story!=null,unlock:res.unlock||null,title:res.title||null});});
+
+  /* ---------- tag-team raid ---------- */
+  wrapFn("rdStart",null,(S)=>{if(!S)return;const ts=(S.party||[]).map(x=>G.F[x.id||x]).filter(Boolean);const R=rdS(G);T("raid_start",{feat:"raid",boss:S.boss,party:ts.length,styles:ts.map(sty).join(","),ovr_avg:avg(ts.map(ov)),try_n:R.tries,tries_max:rdMax(R)});});
+  wrapAct("rdgo1",d=>{const S=UI.raid;if(S)T("raid_round",{feat:"raid",boss:S.boss,round:S.round||null,live:d&&d.v==="live",id:UI.raid.sel||null});});
+  wrapFn("rdEnd",null,(r,a)=>{const S=UI.raid;if(!S)return;T("raid_end",{feat:"raid",boss:S.boss,win:!!a[1],stars:a[1]?rdStars(S):0,score:S.score||0,pb:!!S.pb,rounds:S.round||null,coins:S.coins||0});});
+
+  /* ---------- monthly league ---------- */
+  wrapFn("ladResult",null,(r,a)=>{const fl=a[0]||{},res=a[1]||{},picks=a[2]||[];const ts=team(picks);
+    T("league_fight",{feat:fl.monthly?"league":"ladder",floor:fl.n,monthly:!!fl.monthly,relay:!!fl.relay,win:!!res.win,stars:ladStarsOf(fl,res),ko:!!res.ko,lost:res.lost||0,picks:ts.length,styles:ts.map(sty).join(","),ovr_avg:avg(ts.map(ov)),live:!!UI.__ladLive});});
+  wrapAct("ladgo",{pre:d=>{UI.__ladLive=d&&d.v==="live";}});
+
+  /* ---------- Shadow PvP ---------- */
+  wrapAct("pvpfind",()=>T("pvp_find",{feat:"pvp",rating:pvpS(G).r|0}));
+  wrapFn("pvpDone",(G0,o)=>({bot:!!(o&&o.bot),opp_r:o&&o.r||null,r0:pvpS(G0).r|0}),(r,a,b)=>{const P=pvpS(G),res=a[2]||{};T("pvp_fight",{feat:"pvp",win:!!res.win,bot:b&&b.bot,opp_r:b&&b.opp_r,rating:P.r|0,delta:(P.r|0)-(b?b.r0:0),used:P.used,w:P.w||0,l:P.l||0});});
+
+  /* ---------- shop ---------- */
+  wrapFn("shopBuy",(G0,c,id)=>({bal:typeof shopBal==="function"?shopBal(G0,c):null}),(ok,a,b)=>{if(ok===false)return;const it=(SHOP_ITEMS[a[1]]||[]).find(x=>x.id===a[2])||{};T("shop_buy",{feat:"shop",cur:a[1],item:a[2],cost:it.cost||0,bal_before:b&&b.bal});});
+
+  /* ---------- story map replays ---------- */
+  wrapAct("smreplay",d=>{const [n,i]=String(d&&d.v||"").split(":").map(Number);T("story_replay",{feat:"story_map",arc:n,step:i});});
+})();
 
