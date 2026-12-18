@@ -5156,40 +5156,49 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 .campstory.new{box-shadow:inset 0 0 0 2px #ffd34d}
 .pxi.mappx{width:16px;height:16px;vertical-align:-3px;margin-right:5px}.campmap .pxi.mappx{width:18px;height:18px;margin:0;vertical-align:middle}
 .arcchip-n .pxi.mappx{width:14px;height:14px;vertical-align:-2px}
-/* v1.91.512 (Man): corner scoreboard — total score big, who leads in plain words, each round a coloured chip */
-.corner .cscore{background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px var(--line);padding:8px 10px;margin:0 0 8px;display:grid;gap:4px}
-.corner .cst{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.corner .cst .who{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.corner .cst .who.b{text-align:right;color:var(--muted)}
-.corner .cst .big{font-family:var(--f-pixel);font-size:26px;line-height:1;color:var(--gold)}.corner .cst .big i{font-style:normal;color:var(--muted);margin:0 4px}
-.corner .csl{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px}.corner .csl .meta{font-size:12px}
-.corner .lead{font-size:15px}.corner .lead.up{color:var(--green)}.corner .lead.dn{color:#ff8a8a}.corner .lead.ev{color:var(--gold)}
-.corner .crds{display:flex;flex-wrap:wrap;gap:4px}.corner .rc{display:inline-flex;align-items:baseline;gap:4px;padding:1px 6px;font-family:var(--f-pixel);font-size:12px;box-shadow:inset 0 0 0 1px var(--line)}
-.corner .rc small{font-family:var(--f-body,inherit);color:var(--muted);font-size:11px}.corner .rc.w{box-shadow:inset 0 0 0 1px var(--green);color:var(--green)}.corner .rc.l{box-shadow:inset 0 0 0 1px #e2475a;color:#ff8a8a}
+
 /* v1.91.512 (Man): home fighter rows — the fatigue bar is back, right after the name */
 .fchip .nm .ffat{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle}.fchip .nm .ffat small{font-size:11px;color:var(--muted);font-weight:400}
 .fchip .nm .ffat .mini{width:54px;display:inline-block}
 
 /* v1.91.512 (Man, standing rule): at the corner break the ring is NEVER hidden, resized or covered — it stays exactly as in the round.
-   The corner panel takes the space left under it and scrolls inside itself, so the page never slides around. */
+   On phones the corner panel takes the space left under it (scrolls inside itself only on very short screens), so the page never slides around. */
 @media (max-width:760px){.fight.incorner .fight-in{display:flex;flex-direction:column;height:100dvh;min-height:0}
 .fight.incorner .fight-in>.corner{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}}
-.fight.incorner .corner .opts{display:grid;grid-template-columns:repeat(3,1fr)}
-.fight.incorner .corner .opts button{min-height:46px;padding:5px 6px;font-size:13px;justify-content:center;text-align:center;line-height:1.2}
-.fight.incorner .cfoot .chint{margin-left:auto;margin-right:8px}
-.corner .cscore .chead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0;padding:0;background:none;box-shadow:none}.corner .cscore .chead b{font-size:15px}.corner .cscore .chead .meta{font-size:12px}
-.corner .cscore .cland{font-size:12px;margin:0}
-.fight.incorner .corner{padding:8px;gap:6px}
-.fight.incorner .care{padding:6px}.fight.incorner .care .need{margin-bottom:4px}
-.fight.incorner .carebtns button{min-height:0;padding:3px 2px}.fight.incorner .carebtns button .pxi{width:20px;height:20px}.fight.incorner .carebtns button small{font-size:12px}
-.fight.incorner .corner .ohead{min-height:0;margin:0}.fight.incorner .corner .ohead b{font-size:14px}
-.fight.incorner .corner .opts{gap:5px}.fight.incorner .corner .opts button{min-height:40px}
-.fight.incorner .cfoot{padding:4px 0}.fight.incorner .cfoot .btn,.fight.incorner .cfoot .towel{min-height:42px}
-.fight.incorner .corner .care .need{gap:6px;min-height:0}.fight.incorner .corner .care .need .face{width:24px;height:24px}
-.fight.incorner .corner .carebtns button{padding:2px;gap:0}.fight.incorner .corner .carebtns button .pxi{width:18px;height:18px}
-.fight.incorner .corner .cst .big{font-size:22px}.fight.incorner .corner .cscore{padding:6px 8px;gap:3px;margin-bottom:6px}
-.fight.incorner .corner .opts button{min-height:36px;padding:3px 6px}
-.fight.incorner .cfoot{padding:2px 0}.fight.incorner .cfoot .btn,.fight.incorner .cfoot .towel{min-height:40px;padding-top:4px;padding-bottom:4px}
-.fight.incorner .corner .cst .big{font-size:20px}.fight.incorner .corner .lead{font-size:14px}.fight.incorner .corner .rc{padding:0 5px}
-.fight.incorner .corner .care{padding:5px}
-.fight.incorner .corner{padding:6px 8px;gap:4px}.fight.incorner .corner .cscore{margin-bottom:4px}
-.fight.incorner .corner .care{margin:0}.fight.incorner .corner .opts{margin:0}
+
+/* v1.91.512 (Man): corner — one slim score line (round · score · lead), round-by-round folds away; the 6 orders stay big in 2 columns;
+   the rarely used white towel shrinks to an icon */
+.corner .cscore{background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px var(--line);padding:4px 8px;margin:0 0 6px}
+.corner .cst{display:flex;align-items:center;gap:8px;min-height:32px}
+.corner .cst .crn{font-size:15px;white-space:nowrap}
+.corner .cst .big{font-family:var(--f-pixel);font-size:20px;line-height:1;color:var(--gold);white-space:nowrap}.corner .cst .big i{font-style:normal;color:var(--muted);margin:0 3px}
+.corner .lead{font-size:14px;white-space:nowrap}.corner .lead.up{color:var(--green)}.corner .lead.dn{color:#ff8a8a}.corner .lead.ev{color:var(--gold)}
+.corner .cst .cardbtn{margin-left:auto;padding:4px 8px;font-size:12px;min-height:32px;white-space:nowrap}
+.corner .crds{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:4px 0 2px}.corner .crds .meta{font-size:12px}
+.corner .rc{display:inline-flex;align-items:baseline;gap:4px;padding:0 5px;font-family:var(--f-pixel);font-size:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.corner .rc small{color:var(--muted);font-size:11px}.corner .rc.w{box-shadow:inset 0 0 0 1px var(--green);color:var(--green)}.corner .rc.l{box-shadow:inset 0 0 0 1px #e2475a;color:#ff8a8a}
+.corner .cnote{display:flex;gap:4px;padding-bottom:2px}.corner .cnote .chip{padding:2px 7px;font-size:12px;min-height:0}
+.fight.incorner .corner{padding:6px 8px;gap:4px}
+.fight.incorner .corner .care{padding:5px;margin:0}.fight.incorner .corner .care .need{margin-bottom:3px;min-height:0}.fight.incorner .corner .care .need .face{width:24px;height:24px}
+.fight.incorner .corner .carebtns button{min-height:42px;padding:2px;gap:0}.fight.incorner .corner .carebtns button .pxi{width:18px;height:18px}.fight.incorner .corner .carebtns button small{font-size:12px}
+.fight.incorner .corner .ohead{min-height:0;margin:2px 0 0}.fight.incorner .corner .ohead b{font-size:14px}.fight.incorner .corner .ohead .btn{min-height:32px;padding:3px 10px}
+.fight.incorner .corner .opts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0}
+.fight.incorner .corner .opts button{min-height:44px;padding:4px 10px;font-size:14px}
+.fight.incorner .cfoot{padding:3px 0;gap:8px}.fight.incorner .cfoot .btn{flex:1;min-height:46px}
+.fight.incorner .cfoot .towel.sm{flex:0 0 46px;width:46px;min-height:46px;padding:0;justify-content:center}.fight.incorner .cfoot .towel.sm .pxi{width:22px;height:22px}
+/* v1.91.512 (Man): both fighters' HP/stamina bars line up — the header sides start at the top (our side has the extra stamina number, which pushed her bars up when centred) */
+.fhead{align-items:start}.fhead .vsmid{align-self:center}
+@media (max-width:760px){.fight.incorner .fight-in{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}}
+.fight.incorner .cfoot{padding:2px 0}.fight.incorner .cfoot .btn{min-height:44px}.fight.incorner .cfoot .towel.sm{flex-basis:44px;width:44px;min-height:44px}
+.fight.incorner .corner .opts{gap:4px}
+.fight.incorner .corner{padding:4px 6px;gap:3px}
+.fight.incorner .corner .cscore{padding:2px 6px;margin:0}.fight.incorner .corner .cst{min-height:30px}.fight.incorner .corner .cst .cardbtn{min-height:28px;padding:2px 8px}
+.fight.incorner .corner .care{padding:3px 4px}.fight.incorner .corner .care .need{margin-bottom:2px}.fight.incorner .corner .care .need .face{width:22px;height:22px}.fight.incorner .corner .cslot{min-height:0}
+.fight.incorner .corner .carebtns button{min-height:40px}
+.fight.incorner .corner .ohead{display:flex;align-items:center;justify-content:space-between;min-height:30px;margin:0;position:static}
+.fight.incorner .corner .ohead .btn{min-height:28px;padding:2px 10px;position:static}
+.fight.incorner .corner .opts button{min-height:42px}
+.fight.incorner .cfoot{padding:1px 0 0}.fight.incorner .corner{gap:2px}
+.fight.incorner .cfoot{margin-bottom:0}.fight.incorner .corner{padding:2px 6px 1px}
+/* v1.91.512: speed x1 · x2 · x3 on one row */
+.fight .fctl2 .seg{display:flex;flex-wrap:nowrap;flex:0 0 auto}.fight .fctl2 .seg button{flex:0 0 auto}
