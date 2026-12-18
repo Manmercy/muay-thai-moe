@@ -1,4 +1,4 @@
-// Muay Thai Moe online server (v1): all-time counters for the title screen, in-game feedback and in-game camp cards posted to private Discord rooms.
+// Muay Thai Moe online server (v1): Shadow Battles (PvP), all-time counters for the title screen, in-game feedback and in-game camp cards posted to private Discord rooms.
 import NEWS from "../news.json";
 // The game works without it: every call from the game is fire-and-forget.
 const ORIGINS = ["https://manmercy.github.io", "http://localhost:8766"];
@@ -44,6 +44,21 @@ function jpegSize(u) {
   return null;
 }
 const clean = s => String(s || "").replace(/@(everyone|here)/g, "@​$1").replace(/<@[!&]?\d+>/g, "@…").slice(0, 600);
+// v1.91.506 Shadow Battles (PvP). The fight runs in the game; the server keeps shadows, finds opponents near your rating and moves Elo.
+const PVP_ATTR = ["punch","kick","knee","elbow","clinch","guard","foot","counter","power","speed","stamina","dur","iq","comp"];
+const PVP_STY = ["power","pressure","counter","footwork","inside"];
+const PVP_DAY_MAX = 10; // results a camp can report a day (the game gives 5, plus up to 5 carried over)
+const pvpDay = () => Math.floor((Date.now() + 7 * 3600e3) / 86400e3); // Thai day
+function pvpMember(m) {
+  if (!m || typeof m !== "object") return null;
+  const a = {}; for (const k of PVP_ATTR) a[k] = Math.round(Math.max(1, Math.min(25, +((m.a || {})[k]) || 8)) * 10) / 10;
+  const sk = {}; let n = 0;
+  for (const [k, v] of Object.entries(m.sk || {})) { if (n >= 60 || !/^[A-Za-z0-9_]{1,32}$/.test(k)) continue; const r = Math.floor(+v || 0); if (r > 0) { sk[k] = Math.min(10, r); n++; } }
+  const id = /^[a-z0-9_]{1,24}$/.test(String(m.id || "")) ? String(m.id) : "";
+  const name = BAD.test(String(m.name || "")) ? "?" : (nameOk(m.name) || "?");
+  return { id, name, lv: int(m.lv, 1, 99), st: PVP_STY.includes(m.st) ? m.st : "power", a, sk };
+}
+const pvpOut = r => ({ c: r.camp, name: r.name, team: JSON.parse(r.team), pw: r.pw, r: r.r });
 
 export default {
   async fetch(req, env, ctx) {
@@ -224,6 +239,61 @@ export default {
         if (!r.ok) return json(req, { ok: false, error: "discord" }, 502);
         await env.DB.prepare("INSERT INTO xshow (camp, name, n, t) VALUES (?, ?, 1, ?) ON CONFLICT (camp) DO UPDATE SET name = excluded.name, n = n + 1, t = excluded.t").bind(camp, name, Date.now()).run();
         return json(req, { ok: true, n });
+      }
+      if (p === "/pvp/team" && req.method === "POST") {
+        const b = await body(req, 8000), id = await who(req), camp = String(b.camp || "");
+        if (!/^[a-z0-9]{12,40}$/.test(camp)) return json(req, { ok: false, error: "bad camp" }, 400);
+        if (!(await allow(env, "pvpt:" + id, 3600, 30))) return json(req, { ok: false, error: "slow down" }, 429);
+        const team = (Array.isArray(b.team) ? b.team : []).slice(0, 3).map(pvpMember).filter(Boolean);
+        if (!team.length) return json(req, { ok: false, error: "team" }, 400);
+        const name = BAD.test(String(b.name || "")) ? "ค่ายมวย" : (nameOk(b.name) || "ค่ายมวย");
+        const pw = Math.round(team.reduce((n, m) => n + PVP_ATTR.reduce((x, k) => x + m.a[k], 0) / PVP_ATTR.length, 0) / team.length * 10) / 10;
+        await env.DB.prepare("INSERT INTO pvp (camp, name, team, pw, r, w, l, t) VALUES (?, ?, ?, ?, 1000, 0, 0, ?) ON CONFLICT (camp) DO UPDATE SET name = excluded.name, team = excluded.team, pw = excluded.pw, t = excluded.t")
+          .bind(camp, name, JSON.stringify(team), pw, Date.now()).run();
+        const r = await env.DB.prepare("SELECT r, w, l FROM pvp WHERE camp = ?").bind(camp).first();
+        return json(req, { ok: true, rating: r.r, w: r.w, l: r.l });
+      }
+      if (p === "/pvp/match" && req.method === "GET") {
+        const camp = String(url.searchParams.get("camp") || ""), id = await who(req);
+        if (!/^[a-z0-9]{12,40}$/.test(camp)) return json(req, { ok: false, error: "bad camp" }, 400);
+        if (!(await allow(env, "pvpm:" + id, 3600, 60))) return json(req, { ok: false, error: "slow down" }, 429);
+        const me = await env.DB.prepare("SELECT r FROM pvp WHERE camp = ?").bind(camp).first();
+        const r0 = me ? me.r : int(url.searchParams.get("r"), 0, 4000) || 1000;
+        const since = Date.now() - 21 * 86400e3, day = pvpDay();
+        // the closest dozen by rating among shadows seen in the last three weeks, three picked at random
+        const near = (await env.DB.prepare("SELECT * FROM pvp WHERE camp != ? AND t > ? ORDER BY ABS(r - ?) LIMIT 12").bind(camp, since, r0).all()).results;
+        for (let i = near.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [near[i], near[j]] = [near[j], near[i]]; }
+        const opp = near.slice(0, 3);
+        if (opp.length) await env.DB.batch(opp.map(o => env.DB.prepare("INSERT OR IGNORE INTO pvpq (camp, opp, day) VALUES (?, ?, ?)").bind(camp, o.camp, day)));
+        return json(req, { ok: true, opp: opp.map(pvpOut) }, 200, { "Cache-Control": "no-store" });
+      }
+      if (p === "/pvp/result" && req.method === "POST") {
+        const b = await body(req, 300), id = await who(req), camp = String(b.camp || ""), oc = String(b.opp || ""), day = pvpDay();
+        if (!/^[a-z0-9]{12,40}$/.test(camp) || !/^[a-z0-9]{12,40}$/.test(oc) || camp === oc) return json(req, { ok: false, error: "bad" }, 400);
+        if (!(await allow(env, "pvpr:" + id, 3600, 40)) || !(await allow(env, "pvprc:" + camp + ":" + day, 86400, PVP_DAY_MAX))) return json(req, { ok: false, error: "slow down" }, 429);
+        const q = await env.DB.prepare("UPDATE pvpq SET done = 1 WHERE camp = ? AND opp = ? AND day >= ? AND done = 0 RETURNING day").bind(camp, oc, day - 1).first();
+        if (!q) return json(req, { ok: false, error: "not offered" }, 400);
+        const A = await env.DB.prepare("SELECT r FROM pvp WHERE camp = ?").bind(camp).first(), B = await env.DB.prepare("SELECT r FROM pvp WHERE camp = ?").bind(oc).first();
+        if (!A || !B) return json(req, { ok: false, error: "unknown camp" }, 400);
+        const win = b.win ? 1 : 0, E = 1 / (1 + Math.pow(10, (B.r - A.r) / 400));
+        const d = Math.round(24 * (win - E)), dB = -Math.round(12 * (win - E)); // the shadow's owner isn't playing, so it moves half as much
+        const ra = Math.max(0, A.r + d), rb = Math.max(0, B.r + dB);
+        await env.DB.batch([
+          env.DB.prepare(`UPDATE pvp SET r = ?, ${win ? "w = w + 1" : "l = l + 1"} WHERE camp = ?`).bind(ra, camp),
+          env.DB.prepare(`UPDATE pvp SET r = ?, ${win ? "l = l + 1" : "w = w + 1"} WHERE camp = ?`).bind(rb, oc),
+        ]);
+        return json(req, { ok: true, d, rating: ra });
+      }
+      if (p === "/pvp/top" && req.method === "GET") {
+        const camp = String(url.searchParams.get("camp") || "");
+        const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM pvp WHERE w + l > 0").first()).n;
+        const top = (await env.DB.prepare("SELECT name, r, w, l FROM pvp WHERE w + l > 0 ORDER BY r DESC, t LIMIT 10").all()).results;
+        let me = null;
+        if (/^[a-z0-9]{12,40}$/.test(camp)) {
+          const r = await env.DB.prepare("SELECT r, w, l, t FROM pvp WHERE camp = ?").bind(camp).first();
+          if (r && r.w + r.l > 0) me = { r: r.r, w: r.w, l: r.l, rank: 1 + (await env.DB.prepare("SELECT COUNT(*) AS n FROM pvp WHERE w + l > 0 AND (r > ? OR (r = ? AND t < ?))").bind(r.r, r.r, r.t).first()).n };
+        }
+        return json(req, { ok: true, n, top, me }, 200, { "Cache-Control": camp ? "no-store" : "public, max-age=30" });
       }
       return json(req, { ok: false, error: "not found" }, 404);
     } catch (e) {
