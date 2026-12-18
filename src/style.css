@@ -5143,3 +5143,11 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 .bookcard>.oflav{grid-column:1/-1}
 .ytchip{box-sizing:border-box;max-width:100%}
 .camp-wrap>.ytchip{width:calc(100% - 20px)}
+/* v1.91.508 (Man 18 Dec: "หน้าไฟต์ไม่พอดีอีกแล้ว") — since the page is capped to the screen, the season table scrolled sideways inside its card; on phones it now fits: names wrap, tighter cells, last 3 results */
+@media (max-width:480px){
+  .tbl-wrap table{font-size:13px}
+  .tbl-wrap td,.tbl-wrap th{padding:6px 3px}
+  .tbl-wrap td.rnm{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  .tbl-wrap .form i:nth-child(n+4){display:none}
+  .fover>.card-h{flex-wrap:wrap;row-gap:2px}
+}
