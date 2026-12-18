@@ -108,7 +108,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"The cup stays in Chiang Mai… but I really enjoyed fighting Sirichai Camp."},{n:"baibua",f:"flustered",l:"fight",t:"Whenever you're ready, write and tell me. I'll be waiting."},{n:"nar",t:"Baibua wais everyone before she leaves the ring, then turns back to look at the Manager once more."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Northern title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Northern Regional Cup of the Four Regions Cup goes to… ${me.name} of Sirichai Gym!`},
+   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Northern Regional Cup of the Four Regions Cup goes to… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"Khun Krerk hands over a golden cup in the middle of the ring. Hundreds of Yi Peng lanterns rise into the sky at once."},
    {n:"baibua",f:"happy",l:"fight",t:"Congratulations… Manager, tonight there's a place I'd like to take you… if you don't mind."},
    {n:"baibua",f:"flustered",l:"fight",t:"There's something I want to tell you… Um, never mind. Later is fine."},
@@ -140,7 +140,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"tabtim",f:"happy",l:"fight",t:"Haha, the cup's still in Korat! But Sirichai Camp is fierce. Tabtim hurts all over."},{n:"tabtim",f:"flustered",l:"fight",t:"Come back, okay! I'll be waiting. I'll definitely miss you, just so you know. Haha!"},{n:"nar",t:"Tabtim waves so loudly the MC has to move the mic away."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.isan.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Isan title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Isan Regional Cup goes to… ${me.name} of Sirichai Gym!`},
+   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Isan Regional Cup goes to… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"Tabtim runs over and hugs the Manager in the middle of the ring in front of everyone, so tight that Khun Krerk has to stand there holding the cup."},
    {n:"tabtim",f:"happy",l:"fight",t:"A loss is a loss! But I'm taking a hug back, okay? Haha… just a bit longer."},
    {n:"nar",t:"At the back, a dark-skinned middle-aged man stands still behind the crowd, nods once to Tabtim, then walks out."},
@@ -169,7 +169,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"alicia",f:"happy",l:"fight",t:"The cup is still mine. Thanks for making tonight the best content of the year."},{n:"alicia",f:"flustered",l:"fight",t:"…No, wait. It's not about content. I really want to fight your camp again."},{n:"nar",t:"Alicia switches off her camera before she leaves the ring. The first time all night."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.central.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Central title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Central Regional Cup goes to… ${me.name} of Sirichai Gym!`},
+   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Central Regional Cup goes to… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"Camera flashes swarm in. Khun Krerk smiles for the cameras as he hands over the cup. Alicia pushes past the photographers and stops right in front of the Manager."},
    {n:"alicia",f:"happy",l:"fight",t:"Congratulations… And also, I haven't signed with anyone yet."},
    {n:"alicia",f:"flustered",l:"fight",t:"…Understand? You don't have to answer now."},
@@ -197,7 +197,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"chaba",f:"happy",l:"fight",t:"…Cup stays here."},{n:"chaba",f:"flustered",l:"fight",t:"Come again. …I want you to."},{n:"nar",t:"That's all Chaba says before she walks out of the ring. Everyone at camp looks at each other."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.south.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Southern title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Southern Regional Cup goes to… ${me.name} of Sirichai Gym!`},
+   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Southern Regional Cup goes to… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"Beside the ring, a young man in a wheelchair claps slowly. Chaba goes to him first, then comes back to the Manager."},
    {n:"nar",t:"Chaba grips the Manager's hand hard, says nothing, and just walks off without letting go, so you have to follow three steps."},
    {n:"chaba",f:"flustered",l:"fight",t:"…My brother. Wants to meet you."},
@@ -208,7 +208,7 @@ const RG_CH={
    {n:"chaba",f:"sad",l:"casual",t:"The boat capsized. My brother's leg was hurt, he couldn't fight any more. So I fight instead. Then Naga used his story in an ad. Never asked once."},
    {n:"nar",t:"Chaba throws a seashell far out to sea. A wave washes it back to both their feet.",choice:[
      {t:"\"Your brother must be really proud of you\"",fx:G2=>{rgMeet(G2,"chaba",3);},then:[{n:"chaba",f:"happy",l:"casual",t:"…That's what he says too."}]},
-     {t:"Sit down beside her, quietly",fx:G2=>{rgMeet(G2,"chaba",4);},then:[{n:"nar",t:"Chaba sits down too. Their shoulders touch a little. Neither moves away."}]}]},
+     {t:"黙って隣に座る",fx:G2=>{rgMeet(G2,"chaba",4);},then:[{n:"nar",t:"Chaba sits down too. Their shoulders touch a little. Neither moves away."}]}]},
    {n:"chaba",f:"flustered",l:"casual",t:"…Can you stay one more day? …Yeah?"},
    {n:"nar",t:"Chaba turns to face the sea the moment she finishes, but her ears are red enough to see in the moonlight."}]}};
 /* the camp girl closest to you (bond 40+) — she reacts when a champion gets near */
@@ -354,7 +354,7 @@ const RG_PRE2={
 const RG_POST2={baibua:{win:["Once more, jao… I'm glad we met again, but the cup stays with me.","My elbow still knows the way, jao… but you nearly had it."],lose:["…This time Sirichai read me even better, jao.","You get better every time, jao. I need to go train more."]},
  tabtim:{win:["Ha ha, Tabtim again! But that was way more tiring this time, der.","Not yet! Come again, Tabtim loves fighting this camp."],lose:["Ow, that hurt more than last time! Who taught you to kick like that!","Ha ha… not funny any more. Tabtim's getting it back."]},
  alicia:{win:["This clip will beat last time's views… because I won, not because of you.","Not your day yet. But close… that wasn't a compliment."],lose:["…Cameras off. Give me five minutes.","You really have got better… don't you dare post that."]},
- chaba:{win:["…Not yet.","…Come again."],lose:["…Better.","…That hurt. Good."]},
+ chaba:{win:["…まだ","…Come again."],lose:["…Better.","…That hurt. Good."]},
  _nc:{win:["I held on, but it was harder this time."],lose:["You've got a lot better since last time."]}};
 /* your fighter, walking out for a rematch */
 const RG_REPLY2={kati:"I've watched the tape until I know it by heart. I won't lose twice.",mali:"Last time Mali cried. This time Mali's going to smile.",rin:"I have all the data from last time. This time the numbers are on our side.",ploy:"I can't lose to the same person twice.",fah:"This time Fah gets it back. Watch!"};
@@ -651,7 +651,7 @@ RG_ARRIVE.south=(G,D)=>{const top=rgTopGirl(G),mali=rgInT(G,"mali"),me=G.F[(G.re
 RG_TRIPX.surat={bg:"mali_home",steps:G=>{const mali=rgInT(G,"mali");return mali?[
   {n:"nar",t:"The morning after the bout, Mali asks to stop in Chaiya. \"Mali's house is right on the way!\" In fact it's a forty-kilometre detour."},
   {n:"nar",t:"At Mali's mother's house, her three younger siblings run out to hug her, and her mother sets out khao yam until the bench is full."},
-  {n:"npc",who:"Mali's mom",t:"You're here! Eat first, all of you… Oh? And why is that girl standing out in front of the house?"},
+  {n:"npc",who:"マリのお母さん",t:"You're here! Eat first, all of you… Oh? And why is that girl standing out in front of the house?"},
   {n:"nar",show:[{id:"chaba",l:"casual"}],t:"Chaba leans against her motorbike outside the gate and won't come in, even when Mali's mum calls her twice."},
   {n:"mali",f:"sad",l:"casual",with:"chaba",t:"Big sis Chaba… when Mali was six, you just disappeared without saying goodbye. Mali waited for you in front of the house every evening."},
   {n:"chaba",f:"sad",l:"casual",t:"…"},
@@ -678,7 +678,7 @@ RG_POST.south="Manager,\n\nTold Naka to take down the ad that used my brother's 
 RG_CHAT.chaba=[
  {id:"cb_sea",x:[
   ["…Big waves today.",[["Be careful if you go out to sea.",2,"…Not going out. Staying home. Thinking… never mind."],["Training on the sand?",1,"Ran already. Ten laps."],["うむ",0,"…"]]],
-  ["My brother said to message you.",[["Your brother's so kind.",1,"…He said to. Not me."],["I'm glad you messaged.",2,"…I know."],["Something up?",0,"Nothing."]]],
+  ["My brother said to message you.",[["Your brother's so kind.",1,"…He said to. Not me."],["I'm glad you messaged.",2,"…わかった"],["Something up?",0,"Nothing."]]],
   ["Going to train.",[["Go on, and message me again.",2,"…Mm."],["がんばれ！",1,"Mm."],["OK",0,"…"]]]]},
  {id:"cb_bro",x:[
   ["My brother stood up for ten seconds. Today.",[["Amazing! Tell him I said so.",2,"Told him. He cried. …Me too. A little."],["He's getting better and better.",1,"…Mm. Doctor says so."],["Only ten seconds?",0,"…Ten seconds is long."]]],
@@ -695,7 +695,7 @@ RG_CHAT.chaba=[
  {id:"cb_naka",x:[
   ["Naka sent another contract.",[["Don't sign yet. Let Rin read it first.",2,"…Sent it to Rin. Twelve red marks."],["Is it a lot of money?",0,"…Don't care about money."],["If you don't want to sign, don't.",1,"Not signing."]]],
   ["Khun Krerk smiles all the time. …Don't like it.",[["People who smile all the time are the scariest.",2,"…You think so too."],["He seems kind.",0,"…No."],["Be careful, though.",1,"Being careful."]]],
-  ["…Talked to you. Now I can sleep.",[["Then message me every night.",2,"…All right."],["What a lovely dream",1,"Mm. Good night."],["Go to sleep.",0,"…"]]]]}];
+  ["…Talked to you. Now I can sleep.",[["Then message me every night.",2,"…わかった"],["What a lovely dream",1,"Mm. Good night."],["Go to sleep.",0,"…"]]]]}];
 CHAT.chaba=RG_CHAT.chaba;
 /* v1.90 round 9: the Central Plains in full — Alicia's live stream on the first trip, Lopburi's monkeys, the draft Naka League contract (Rin's story) at Suphan, a richer visit, her post after the cup and Alicia's chats. */
 RG_ARRIVE.central=(G,D)=>{const rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];G.region.alClip=1; /* v1.91.274 (Man): Mr. Krit's cut clip — she starts out set against Sirichai */
@@ -758,7 +758,7 @@ RG_CHAT.alicia=[
  {id:"al_rin",x:[
   ["Rin sent me a seventeen-page analysis of my punches.",[["Rin likes you, that's why she did that much.",2,"…Really? Then I'll read all seventeen pages."],["Can you manage it?",1,"Read two pages, then called Rin to ask about the rest."],["Isn't that a lot?",0,"Rin says this is the short version."]]],
   ["I took Rin to a buffet. She counted the calories on every plate.",[["That's Rin for you.",1,"Yes. And she still ate more than me."],["You two get along well.",2,"…I've never had a friend who doesn't care about view counts. It's comfortable."],["Was it good?",0,"It was delicious."]]],
-  ["Don't tell Rin I told you.",[["I definitely won't.",1,"Promise"],["Too late. Rin knows everything.",2,"…True. Rin probably calculated it from the start."],["Already told her",0,"Manager!!"]]]]},
+  ["Don't tell Rin I told you.",[["I definitely won't.",1,"Promise"],["Too late. Rin knows everything.",2,"…True. Rin probably calculated it from the start."],["Already told her",0,"マネージャー！！"]]]]},
  {id:"al_hanuman",x:[
   ["Monkeys steal gloves from Hanuman camp every day. Today they took a whole pair.",[["Lopburi's monkeys stole our camp's hand wraps too.",2,"Haha, then the monkeys there could start their own boxing camp by now."],["A camp called Hanuman deserves it.",1,"…Funny. I actually laughed out loud."],["Why not chase them off?",0,"Can't. The monkeys here own the town."]]],
   ["Our camp's Hanuman Offers the Ring move. Kru says mine is the most beautiful in ten years.",[["Pretty, and powerful too.",2,"…You said strong before pretty. I'll remember that."],["Kru has a good eye.",1,"Kru has a good eye."],["Pretty alone doesn't win fights.",0,"…I know. No need to rub it in."]]],
@@ -813,7 +813,7 @@ const ADD={
    ["The label called. They say there's a concert waiting if I want to go back.",[["Do you want to go back?",2,"...Not now. Right now I want to finish the season fighting."],["You can do both.",2,"Boxing and music. Why not both? You sound just like Mabelle, ha."],["Stay at the camp.",1,"I'm staying. Don't worry."]]],
    ["Fans have started sending me pictures of me wearing a mongkol. Not concert stage photos anymore.",[["Real fans follow you anywhere.",2,"...Yeah. They've always been with me. I'm lucky."],["The mongkol really suits you.",2,"I know, right? Ha ha."],["ならいいわ",1,"Mm."]]]]},
   {id:"al_j_love",when:L("alicia"),x:[
-   ["Sorry for messaging so late. I can't sleep. I just wanted to talk to you.",[["We can talk any time.",2,"...That's dangerous. I'll message every night."],["Is something wrong?",2,"Nothing's wrong. That's the weird part. Everything's too good."],["There's morning training tomorrow, you know",0,"Fine, fine. Good night, coach."]]],
+   ["Sorry for messaging so late. I can't sleep. I just wanted to talk to you.",[["We can talk any time.",2,"...That's dangerous. I'll message every night."],["Is something wrong?",2,"Nothing's wrong. That's the weird part. Everything's too good."],["明日は朝練だよ",0,"Fine, fine. Good night, coach."]]],
    ["The song's finished. The title is this camp's name. Don't laugh.",[["I won't laugh. It's really touching.",2,"...Okay. Tonight I'll sing it just for you."],["Sing it for the whole camp.",1,"Maybe later. You have to be the first."],["A camp's name can be a song title?",1,"I can do anything. You know that."]]],
    ["Good night. ...You know, the person who stays beside you when no one's watching, that's the one who matters.",[["I'll always be here.",2,"I know. That's why it's you."],["Good night, Alicia.",1,"Good night."],["Three hundred thousand live viewers count too, you know.",0,"Ha. Doesn't count."]]]]}],
  chaba:[
@@ -903,7 +903,7 @@ const NL={
   spl:[{img:"nl_rosa_special",def:"Hurricanrana",td:1}],tip:"Tireless and tough, loves a showy throw for the crowd · leaves her guard open a lot"},
  /* boss: three forms, one per round (Man 18 Nov 2026) — 1 hood: heavy · 2 hood off: fast and sharp · 3 blood mode: the Naka family's sports medicine,
     she punches herself to boil the blood — red skin, red eyes, furious, very fast */
- ladda:{name:"Ladda",nick:"Green Viper",art:"MMA + Modern Muay Thai",col:"#3ddc84",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5,prey:.06}/* v1.91.284 (Man): plays with her prey — dodges more while the venom does the work */ /* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
+ ladda:{name:"ラダ",nick:"Green Viper",art:"MMA + Modern Muay Thai",col:"#3ddc84",sprite:"nl_ladda_hood",phR:[1,1,2,2,3]/* v1.91.9 (Man): 5 rounds — hood 1–2 · no hood 3–4 · blood mode 5 */,hpX:45,hurt:{def:.4,ev:.1,sta:.5,rec:1.1,rnd:14},venom:{max:4,hp:.22,sta:.5,prey:.06}/* v1.91.284 (Man): plays with her prey — dodges more while the venom does the work */ /* v1.91.279 (Man): repeats the weak spot — poison-like drain */,
   shape:{elbow:2,knee:1,clinch:2,iq:2,comp:2},grap:16,sub:16,tdName:["Snake Dive","Snake Dive takedown"],tdSty:["leg","leg"],subName:["Constrictor","Front Constrictor"],pfx:{dmg:{elbow:.1},gnp:.15},
   nlsk:[{id:"nl_ld_double",name:"Snake Dive",k:"td"},{id:"nl_ld_superman",name:"Viper Strike",k:"atk",w:"punch"},{id:"nl_ld_rnc",name:"Constrictor",k:"sub"}],
   phases:[{n:1,fst:"power",sprite:"nl_ladda_hood",dmg:1.18,hit:-.01,ini:-1,say:"Coiled — Ladda pulls her hood down over half her face and stands perfectly still… every punch lands like a hammer"},
@@ -2304,7 +2304,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
       if(T.menuBack){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
   /* v1.91.82 (Man): the hotel menu in layers — go out ▸ pick who · go out with the champion · rest at the hotel · souvenirs · (before the bout) straight to the ring */
   hotelMenu(T,D,girls,n,pre){const r=D.r,cid=this.champId[r],C=RG[r],top=girls[0],back={t:"◂ Back",fx:()=>{T.menuBack=1;}};
-    const outs=[...girls.map(g=>({t:`Out with ${g.name}`,fx:G2=>{add(G2,g.id,"bond",2);g.morale=Math.min(100,(g.morale||0)+4);},then:[{n:g.id,f:"happy",l:"casual",t:this.girlLine(g.id,D.name)}]})),
+    const outs=[...girls.map(g=>({t:`一緒に行く：${g.name}`,fx:G2=>{add(G2,g.id,"bond",2);g.morale=Math.min(100,(g.morale||0)+4);},then:[{n:g.id,f:"happy",l:"casual",t:this.girlLine(g.id,D.name)}]})),
       ...(RG_OUT[T.dest]&&girls.length?[{t:`The whole team: ${RG_OUT[T.dest].t}`,fx:G2=>{for(const f of roadRiders(G2))f.morale=Math.min(100,(f.morale||0)+3);add(G2,girls[0].id,"bond",1);},then:[{n:"nar",t:RG_OUT[T.dest].l.replace(/\{g\}/g,girls[n%girls.length].name)+" · morale +3"}]}]:[]),back];
     /* v1.91.343 (Man): ask the local kru for a wai khru posture — once a trip, only after the camp has won here */
     const ramO=!pre&&!T.ramDone&&typeof ramLocalOffer==="function"?ramLocalOffer(G,T.dest):null;
@@ -2343,7 +2343,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     chaba:[{n:"chaba",f:"happy",l:"casual",t:"…The sea is pretty at night."},{n:"nar",t:"Chaba says nothing more, but she stays beside you until the tide reaches her ankles."}]};
     return L[cid]||[{n:"nar",t:`An evening walk in ${D.name}`}];},
   jealLine(id,champ){const L={kati:`The manager went for a walk with ${champ}? …No, I'm not asking.`,mali:`Mali saw that~ You went out with ${champ}, right? …Mali wants to go too.`,
-    rin:`Out with ${champ} Two hours twelve minutes. I wasn't timing it. I just happened to look at the clock.`,ploy:`Out with ${champ}, huh? Good for you. …Why are you even asking?`,fah:`Oh, so you went out with ${champ}, huh! Fah's not sulking! Just… hungry!`};return L[id]||"…";},
+    rin:`一緒に行く：${champ} Two hours twelve minutes. I wasn't timing it. I just happened to look at the clock.`,ploy:`一緒に行く：${champ}, huh? Good for you. …Why are you even asking?`,fah:`Oh, so you went out with ${champ}, huh! Fah's not sulking! Just… hungry!`};return L[id]||"…";},
   girlLine(id,city){const L={kati:`The night market in ${city} has so many sweets… could you buy me one? Just one, really.`,mali:`${city} is so pretty at night~ Thank you for bringing Mali. I'll remember this.`,
     rin:`I noted three good places to eat in ${city}. Let's hit the first one; we have just enough time.`,ploy:`Didn't ask you to bring me. …But, thanks.`,fah:`${city} has so much weird food! Fah's trying all of it. Manager's paying!`};return L[id]||`Tonight in ${city} was fun.`;},
 
@@ -2510,7 +2510,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
     return R.lb;},
   lbKeys(G){const L=this.lb(G);return Object.keys(L.pts).filter(k=>!/^(pc|rc):/.test(k)?G.F[k]&&G.F[k].camp==="player":true);},
   lbName(G,k){if(k.startsWith("pc:")){const d=k.slice(3);return {n:this.oppName(G,d),c:`県チャンピオン${ROAD_DEST[d]?ROAD_DEST[d].name:""}`,col:RG[ROAD_DEST[d].r].col};}
-    if(k.startsWith("rc:")){const r=k.slice(3);return {n:RG[r].champ,c:`Champion ${RG[r].name}`,col:RG[r].col,rc:1};}
+    if(k.startsWith("rc:")){const r=k.slice(3);return {n:RG[r].champ,c:`チャンピオン${RG[r].name}`,col:RG[r].col,rc:1};}
     const f=G.F[k];return {n:f?f.name:k,c:"シリチャイジム",us:1,f};},
   lbSorted(G){const L=this.lb(G);return this.lbKeys(G).sort((a,b)=>(L.pts[b]||0)-(L.pts[a]||0)||(L.w[b]||0)-(L.w[a]||0)||(L.l[a]||0)-(L.l[b]||0)||a.localeCompare(b));},
   lbRank(G,snap){const L=G.region.lb;if(!L)return;if(snap){L.prev={};this.lbSorted(G).forEach((k,i)=>L.prev[k]=i+1);}},
@@ -3012,7 +3012,7 @@ RG_HEART.baibua={
    {t:"Tie the cloth around your wrist right away",fx:G2=>add(G2,"baibua","bond",5),then:[{n:"baibua",f:"happy",l:"casual",t:"...Tied tight, too. I thought you'd keep it in a drawer."}]},
    {t:"\"The mistakes are my favourite part\"",fx:G2=>add(G2,"baibua","bond",5),then:[{n:"baibua",f:"flustered",l:"casual",t:"When you say that... I'll weave mistakes into every one."}]}]}]};
 RG_LOVE2.baibua={
- 2:G=>{const A=G.player.gender==="f"?"You":"You";return [{n:"nar",t:"Dinner at the camp's long table. For the first time Baibua sits next to the manager in front of everyone."},
+ 2:G=>{const A=G.player.gender==="f"?"お姉さん":"お兄さん";return [{n:"nar",t:"Dinner at the camp's long table. For the first time Baibua sits next to the manager in front of everyone."},
   {n:"baibua",f:"flustered",l:"casual",t:`${A}... could you serve me some curry?`},{n:"nar",t:"The whole table goes silent, then Kati is the first to burst out laughing."},
   {n:"kati",f:"happy",l:"casual",t:"She said it! She said it in front of everyone!"},
   {n:"baibua",f:"flustered",l:"casual",t:"...We're together now. How long am I supposed to keep calling you that in secret?",choice:[
@@ -3201,9 +3201,9 @@ if(typeof BDAY_DM!=="undefined"&&typeof EVENTS!=="undefined")for(const id of Obj
   if(EVENTS.some(e=>e.id==="bday_"+id))continue;
   EVENTS.push({id:"bday_"+id,annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&!!(G.region&&G.region.joined&&G.region.joined[id])&&inCamp(G,id);},steps:[
     {inject:G=>{const last=G.bday&&G.bday[id],noP=B.alt&&!inCamp(G,"ploy"),Y=last&&last.y<(G.season||1)?(noP?B.alt.y2:B.y2):B.y1.filter(x=>!noP||x.n!=="ploy"),PT=noP?B.alt.party:B.party;return Y.concat([{n:"nar",t:"What will you do for her?",choice:[
-      {t:"A gift chosen with care (฿800)",fx:G2=>{G2.cash-=800;add(G2,id,"bond",8);(G2.bday=G2.bday||{})[id]={y:G2.season||1,c:0};},then:[{n:id,f:"flustered",l:"casual",t:B.gift}]},
-      {t:"Throw a party for the whole camp (฿2,000 · everyone: morale +6)",fx:G2=>{G2.cash-=2000;add(G2,id,"bond",5);R_ALL(G2,f=>{f.morale=Math.min(100,f.morale+6);});(G2.bday=G2.bday||{})[id]={y:G2.season||1,c:1};},then:[{n:"nar",t:PT}]},
-      {t:"Heartfelt wishes",fx:G2=>{add(G2,id,"bond",3);(G2.bday=G2.bday||{})[id]={y:G2.season||1,c:2};},then:[{n:id,f:"happy",l:"casual",t:B.wish}]}]}]);}}]});}
+      {t:"心をこめて選んだプレゼント（฿800）",fx:G2=>{G2.cash-=800;add(G2,id,"bond",8);(G2.bday=G2.bday||{})[id]={y:G2.season||1,c:0};},then:[{n:id,f:"flustered",l:"casual",t:B.gift}]},
+      {t:"ジム全員でパーティーを開く（฿2,000・全員の士気 +6）",fx:G2=>{G2.cash-=2000;add(G2,id,"bond",5);R_ALL(G2,f=>{f.morale=Math.min(100,f.morale+6);});(G2.bday=G2.bday||{})[id]={y:G2.season||1,c:1};},then:[{n:"nar",t:PT}]},
+      {t:"心からお祝いする",fx:G2=>{add(G2,id,"bond",3);(G2.bday=G2.bday||{})[id]={y:G2.season||1,c:2};},then:[{n:id,f:"happy",l:"casual",t:B.wish}]}]}]);}}]});}
 /* v1.91.135: the week after she and the manager get together, her partner in the camp says something (only when there is no one else) */
 const RG_PAIRSAY={
  baibua:[{n:"kati",f:"happy",l:"casual",t:"Baibua and the manager... I'm so happy for you! I knew it the day the manager went all the way to Chiang Mai to fetch you."},{n:"baibua",f:"flustered",l:"casual",t:"Kati... thank you. I promise I won't steal the manager from your morning runs."}],
@@ -3282,8 +3282,8 @@ const RG_GPREF={baibua:{love:["malai","tea","n_umbrella"],like:["sketch","wrap",
  chaba:{love:["doll","s_talung","s_pearl"],like:["khanom","wrap","photo"],dislike:["stickers"]}};
 const RG_GLINES={baibua:{love:"…This is really for me? I'll take good care of it",like:"Thank you, it's lovely",ok:"Thank you",dislike:"…I'll give it a try"},
  tabtim:{love:"Oh! This is exactly what I wanted! Love it!",like:"Thanks! I'll use it every meal",ok:"Thanks a lot!",dislike:"…This one makes me sleepy. Thanks though"},
- alicia:{love:"…How did you know I like this? I'm not happy or anything. Just… thank you",like:"Not bad taste. Acceptable",ok:"Thank you",dislike:"I don't eat much of that. …But thanks"},
- chaba:{love:"……(She hugs it tight and looks away)",like:"…Like it",ok:"Thank you",dislike:"…Just leave it there"}};
+ alicia:{love:"…How did you know I like this? I'm not happy or anything. Just… thank you",like:"Not bad taste. Acceptable",ok:"ありがとう",dislike:"I don't eat much of that. …But thanks"},
+ chaba:{love:"……(She hugs it tight and looks away)",like:"…Like it",ok:"ありがとう",dislike:"…Just leave it there"}};
 for(const cid of Object.keys(RG_PROF)){RG_PROF[cid].age=({baibua:22,tabtim:26,alicia:23,chaba:27})[cid]||18+stableHash(cid+"age")%13; /* v1.91.269 (Man): fixed to match how they talk — Kati 21, Ploy 26, Rin 24, Mali 20; Chaba was 13 when she left Chaiya and Mali was 6 */if(typeof PROFILES!=="undefined"&&!PROFILES[cid])PROFILES[cid]=RG_PROF[cid];if(typeof GIFT_PREF!=="undefined"&&!GIFT_PREF[cid])GIFT_PREF[cid]=RG_GPREF[cid];
   if(typeof GIFT_LINES!=="undefined"&&!GIFT_LINES[cid])GIFT_LINES[cid]=RG_GLINES[cid];if(typeof SOUV_LOVE!=="undefined"&&!SOUV_LOVE[cid])SOUV_LOVE[cid]=RG_GPREF[cid].love.filter(g=>GIFTS[g]&&GIFTS[g].souv);}
 /* the girl closest to you who notices a champion lover while you are with her */
@@ -3353,7 +3353,7 @@ Object.assign(REGION,{
       {t:"\"Let's stay like this for now\"",fx:G2=>{G2.region.confNo[cid]=gameWeek(G2);add(G2,cid,"trust",3);befriend(G2,cid);},then:[{n:cid,f:"sad",l:"casual",t:J.no}]},...(typeof pactOpt==="function"&&PACT_TURN[cid]?[pactOpt(G,cid)]:[])]}];}, /* v1.91.68: counts toward the one love rule (3 asks → steps back → reaches out once) */
   takeC(G,cid){const R=G.region,now=gameWeek(G);R.lov=R.lov||{};const P=[...partners(G),...Object.keys(R.lov).filter(k=>k!==cid&&G.F[k])];R.lov[cid]=now;if(P.length&&G.mono)delete G.mono;if(R.ex)delete R.ex[cid];const f=G.F[cid];if(f)f.morale=Math.min(100,(f.morale||0)+15);
     if(P.length){const top=P.map(k=>G.F[k]).filter(Boolean).sort((a,b)=>((b.bond||0)+(b.bondX||0))-((a.bond||0)+(a.bondX||0)))[0];if(top)R.twoQ={id:top.id,cid,abs:now+3};}
-    G.log=G.log||[];G.log.push(`${f?f.name:cid} and the Manager started dating ${P.length?" (two-timing)":""}`);},
+    G.log=G.log||[];G.log.push(`${f?f.name:cid}とマネージャーが付き合い始めた${P.length?"（二股）":""}`);},
   breakC(G,cid){const R=G.region,f=G.F[cid];if(!this.isLovC(G,cid))return;delete R.lov[cid];(R.ex=R.ex||{})[cid]=gameWeek(G);if(R.twoQ&&R.twoQ.cid===cid)delete R.twoQ;if(f)add(G,cid,"bond",-35);},
   hangC(G,cid){const f=G.F[cid];if(!f||G.freeUsed||isAway(G,cid))return;if(typeof hospDue==="function"&&hospDue(G,cid)){const st=hospScene(G,cid);save();playScene(st,()=>{save();render();},{bg:"hospital",look:"casual"});return;}const J=RG_JOIN[cid],R=G.region;R.hangI=R.hangI||{};const i=R.hangI[cid]||0,lov=this.isLovC(G,cid);
     R.hangF=R.hangF||{};const H=[...J.hang,...(RG_HANG2[cid]||[])],A=RG_AGAIN[cid]||J.hang;if(R.hangF[cid]==null)R.hangF[cid]=Math.min(Math.ceil(i/(lov?2:1)),J.hang.length);
@@ -3448,7 +3448,7 @@ The cup is still mine. Send a fighter again whenever you're ready
   genCup(G2,r,J){const R=G2.region,me=G2.F[R.champ[r].fid],ed=rgEd(G2),n=(R.hall||[]).filter(h=>h.k==="cup"&&h.r===r).length+1,top=typeof rgTopGirl==="function"?rgTopGirl(G2):null;
     const who=this.spk(r,"happy","fight");
     return [{n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me?me.name:""}`},{n:"nar",t:`${RG_TITLE[r]}, Edition ${ed} · ${J.w}-${J.l}`},
-      {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The champion's cup of ${RG0[r].name}, Edition ${ed} is… ${me?me.name:""} of Sirichai Gym!`},
+      {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The champion's cup of ${RG0[r].name}, Edition ${ed} is… ${me?me.name:""}、シリチャイジム！`},
       {...who,t:R.nc&&R.nc[r]?"Congratulations. Sirichai Camp really is as strong as they say":"…Lost again, but I went further this time. Congratulations"},
       ...(top?[{n:top.id,f:"happy",l:"fight",t:"You're the best! Another cup for our camp!"}]:[]),
       {n:"coach",t:`This region's cup no. ${n} for the camp… Grandpa Chai wouldn't believe his eyes`}];},
@@ -3526,7 +3526,7 @@ Object.assign(REGION,{
     const el=document.createElement("div");el.id="rg-show";el.className="rg-show";
     el.innerHTML=`<div class="rgs-in"><canvas width="960" height="540"></canvas><div class="rgs-cap"></div><button class="btn sm rgs-skip">Skip scene ▸</button></div>`;document.body.appendChild(el);
     const cv=el.querySelector("canvas"),cap=el.querySelector(".rgs-cap"),T=[];let fin=false;
-    const L={id:"nl_ladda_show",name:"Ladda",sprite:"nl_ladda_hood",canon:false,color:"#3ddc84"};
+    const L={id:"nl_ladda_show",name:"ラダ",sprite:"nl_ladda_hood",canon:false,color:"#3ddc84"};
     const end=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);LOOPS.delete&&LOOPS.delete(FS.render);el.remove();FS.cv=null;done();};
     el.querySelector(".rgs-skip").onclick=()=>{AU.sfx&&AU.sfx("ui");end();};
     const champ=cid=>{const f=G.F[cid];return f?{...f,camp:f.camp==="player"?"rival":f.camp}:{id:cid,name:cid,canon:true};};
@@ -3536,7 +3536,7 @@ Object.assign(REGION,{
       T.push(setTimeout(()=>{FS.init(cv,"bg_closing_ceremony.webp",champ(B.cid),L);FS.A.x=FS.A.base=330;FS.B.x=FS.B.base=630;if(bi===0){LOOPS.add(FS.render);startLoops();}AU.sfx&&AU.sfx("bell");},t0));
       B.steps.forEach(st=>T.push(setTimeout(()=>{const now=performance.now();
         if(st[1]==="cap")cap.textContent=st[2];
-        else if(st[1]==="sp"){FS.special({side:st[2],mv:{img:st[3],noHit:st[2]==="A"}, /* v1.91.63: the champions' specials miss Ladda — no impact burst on her */name:st[4],head:st[2]==="B"?"Ladda":RG[RG_ORDER.find(r=>RG_CID0[r]===B.cid)].champ},0,now);AU.sfx&&AU.sfx(st[2]==="B"?"kd":"elbow");}
+        else if(st[1]==="sp"){FS.special({side:st[2],mv:{img:st[3],noHit:st[2]==="A"}, /* v1.91.63: the champions' specials miss Ladda — no impact burst on her */name:st[4],head:st[2]==="B"?"ラダ":RG[RG_ORDER.find(r=>RG_CID0[r]===B.cid)].champ},0,now);AU.sfx&&AU.sfx(st[2]==="B"?"kd":"elbow");}
         else if(st[1]==="play"){FS.play({ev:st[2],side:st[3],w:st[4],crit:true},now);AU.sfx&&AU.sfx(st[2]==="miss"?"miss":st[2]==="ko"?"kd":st[4]||"punch");}},t0+st[0])));
       at+=B.end;});
     T.push(setTimeout(()=>{const now=performance.now();FS.init(cv,"bg_closing_ceremony.webp",champ("chaba"),L);FS.A.ko=true;FS.A.down=now-2000;FS.B.win=true;FS.B.anim="win";FS.B.x=FS.B.base=560;cap.textContent="Ladda stands alone in the middle of the ring. Her black hood never slipped once.";},at));

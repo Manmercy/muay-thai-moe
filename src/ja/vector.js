@@ -83,14 +83,14 @@ EVENTS.push(
   {n:"npc",who:"Ploy's dad",t:"Run."},
   {n:"nar",t:"Ploy runs. Nobody tells her how many laps. She runs until her father clicks the watch, and then he doesn't tell her the time."},
   {n:"nar",t:"Pailin's car is at the gate. Ploy's mom gets out with a three-tier tiffin and a flask of oolong tea."},
-  {n:"npc",who:"Ploy's mom",t:"I told Pailin not to come yet, but your father got on the bus at ten last night. He wouldn't listen."},
+  {n:"npc",who:"プロイの母",t:"I told Pailin not to come yet, but your father got on the bus at ten last night. He wouldn't listen."},
   {n:"nar",bg:"kitchen",t:"Lunch in the camp kitchen. Nobody mentions the purple folder, until Dad puts down his spoon."},
   {n:"npc",who:"Ploy's dad",t:"Go stay with your sister. They've got doctors there."},
   {n:"ploy",f:"sad",l:"casual",t:"Dad, you rode nine hours to say that?"},
   {n:"npc",who:"Ploy's dad",t:"I don't know how to say long things."},
   {n:"ploy",f:"sad",l:"casual",t:"When I was ten you didn't say much either. 'Too slow.' 'Again.' 'Not enough.' When Pailin went to Bangkok, you didn't say anything at all."},
   {n:"ploy",f:"sad",l:"casual",t:"When my knee tore, Dad called to ask how many months the doctor said. …That's all he asked."},
-  {n:"npc",who:"Ploy's mom",t:"Ploy…"},
+  {n:"npc",who:"プロイの母",t:"Ploy…"},
   {n:"nar",t:"Dad gets up from the table and goes to stand out front. Pailin follows him. Mom keeps her head down clearing plates, her hands shaking so hard the tiffin lids clatter."},
   {n:"nar",bg:"rooftop",t:"That evening, Ploy sits on the gym roof looking at the lights of Chiang Mai, her left leg stretched straight out in front of her."},
   {n:"ploy",f:"sad",l:"casual",t:"My family's choosing for me again. At ten Dad chose that I'd fight. At fifteen the family chose Golden Tiger because they paid for school."},
@@ -185,17 +185,17 @@ EVENTS.push(
   {n:"nar",t:"Inside, Ploy is running six primary-school kids through pad kicks. One misses and lands on her bottom. Ploy laughs so loud the whole line laughs with her."},
   {n:"npc",who:"Trainee",show:[{id:"ploy",l:"casual",f:"happy"}],t:"Tall Big Sister! Again! One more time!"},
   {n:"nar",t:"Mom stands behind the fence for a long time and won't come in, until the manager walks out to her."},
-  {n:"npc",who:"Ploy's mom",t:"I haven't heard her laugh in training since she was ten."},
-  {n:"npc",who:"Ploy's mom",t:"Her father isn't cruel. He's scared. When Pailin quit, he kept her first pair of gloves under the bed. They're still there."},
-  {n:"npc",who:"Ploy's mom",img:"ploy_mom_cry",t:"I don't know which place is better. Doctors, machines, I don't understand any of that. I only know that here, my girl can laugh."},
+  {n:"npc",who:"プロイの母",t:"I haven't heard her laugh in training since she was ten."},
+  {n:"npc",who:"プロイの母",t:"Her father isn't cruel. He's scared. When Pailin quit, he kept her first pair of gloves under the bed. They're still there."},
+  {n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"I don't know which place is better. Doctors, machines, I don't understand any of that. I only know that here, my girl can laugh."},
   {n:"nar",t:"What do you do?",choice:[
    {t:"Invite her in to sit close and watch Ploy teach",fx:G=>{G.vec.mom=1;add(G,"ploy","bond",3);},then:vecThen(6,[
      {n:"nar",t:"Ploy turns and sees her mother sitting by the mat. Her kick freezes half a beat."},{n:"ploy",f:"flustered",l:"casual",t:"…Mom, how long have you been here? Why didn't you say?"},
-     {n:"npc",who:"Ploy's mom",t:"Tell her I'm here and she'll stop laughing."}])},
+     {n:"npc",who:"プロイの母",t:"Tell her I'm here and she'll stop laughing."}])},
    {t:"Ask her to come and watch Ploy fight one more time",fx:G=>{G.vec.mom=1;},then:vecThen(5,[
-     {n:"npc",who:"Ploy's mom",t:"I stopped watching her fight years ago. My heart couldn't take it."},{n:"npc",who:"Ploy's mom",t:"…But if there's ever a fight my girl takes because she wants to, I'll sit in the front row."}])},
+     {n:"npc",who:"プロイの母",t:"I stopped watching her fight years ago. My heart couldn't take it."},{n:"npc",who:"プロイの母",t:"…But if there's ever a fight my girl takes because she wants to, I'll sit in the front row."}])},
    {t:"Tell Mom that Ploy is happier here than at home",then:vecThen(-4,[
-     {n:"npc",who:"Ploy's mom",t:"…I know. You don't have to tell me."},{n:"nar",t:"Mom turns back toward the coach stop, the tea flask still in her hand. She doesn't leave it for anyone."}])},
+     {n:"npc",who:"プロイの母",t:"…I know. You don't have to tell me."},{n:"nar",t:"Mom turns back toward the coach stop, the tea flask still in her hand. She doesn't leave it for anyone."}])},
    {t:"Let her keep watching quietly",then:vecThen(3,[{n:"nar",t:"Mom watches until the last kid has gone home, then leaves the tea flask at the guard hut without saying a word to her daughter."}])}]}]},
 
  /* 9 · Pailin calls it: the sisters fight in Korat (week 33) */
@@ -212,7 +212,7 @@ EVENTS.push(
 function vecChallenge(G,n){const p=vecPair(G,n),me=G.F[p.a],op=G.F[p.b],odds=vecOdds(G,p),V=G.vec,prev=V.r1;
   const head=n===1?[
     {n:"nar",t:"Mesa, Vector's scout, is waiting at the camp gate with one clear envelope. Inside is a single printed sheet."},
-    {n:"npc",who:"Mesa",t:`The boss sent a challenge. Night wants to fight ${me.name} …and she sent this too.`},
+    {n:"npc",who:"メーサー",t:`The boss sent a challenge. Night wants to fight ${me.name} …and she sent this too.`},
     {n:"nar",t:`At the top it says 'Prediction'. Underneath are two graphs and one line in big type: ${me.name} loses ${odds}%`},
     {n:"npc",who:"ナイト",t:"I'm from a little camp in Ubon. My old coach never had time to tell me where I went wrong. Vector's machines tell me everything. …I'm not looking down on anyone. Just telling you."},
     ...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:"Pailin sent those numbers more for me than for you lot. She wants me to see this camp lose."}]:[])]
@@ -264,7 +264,7 @@ function vecFinalResult(G){const V=G.vec,mom=!!V.mom;
    {n:"ploy",l:"fight",t:"I fight for the people in my corner. Kru Daeng, who won't let me train on a swollen knee. Six kids who call me Tall Big Sister. People who never once asked how many minutes I can run."},
    {n:"pailin",f:"happy",t:"…Go on. Your corner's waiting."},
    {n:"nar",t:"Pailin holds out a hand and her sister pulls her up. They stand leaning on each other in the middle of the ring. All of Korat is on its feet, clapping."},
-   ...(mom?[{n:"npc",who:"Ploy's mom",img:"ploy_mom_cry",t:"…My girls. Both of them."}]:[]),
+   ...(mom?[{n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"…My girls. Both of them."}]:[]),
    {n:"nar",t:"(Ploy stays at Sirichai · Fame +5 · Bond with Ploy +8 · Ploy Punch +1 · Power +1)"}];}
   if((V.stay??50)>=60){vecEnd(G,"kept");return [...head,
    {n:"nar",t:"Round five. Pailin reads every step her sister takes half a beat early. The bell goes. The referee raises Pailin's hand."},
@@ -274,7 +274,7 @@ function vecFinalResult(G){const V=G.vec,mom=!!V.mom;
    {n:"pailin",f:"happy",t:"The numbers told me in round two that you answered long ago. I just didn't want to hear it."},
    {n:"ploy",f:"sad",l:"fight",t:"…Sis."},
    {n:"nar",t:"Below the ring, Dad clicks the stopwatch and puts it back in his shirt pocket without looking at the time."},
-   ...(mom?[{n:"npc",who:"Ploy's mom",img:"ploy_mom_cry",t:"…My girls. Both of them."}]:[]),
+   ...(mom?[{n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"…My girls. Both of them."}]:[]),
    {n:"nar",t:"(Ploy stays at Sirichai · Fame +2 · Bond with Ploy +6)"}];}
   if((V.stay??50)>=40&&!V.reTry)return vecAgain(G,head);
   vecEnd(G,"loan");return [...(V.reTry?[{n:"nar",t:"Same ring, a full house again. This time nobody from the camp says anything before she goes up."}]:head),
@@ -313,7 +313,7 @@ function vecLapse(G){const V=G.vec;V.finOn=0;
 
 function vecAfter(G){const V=G.vec;V.end2=1;V.end2Abs=absWeek(G);
   return [{n:"nar",t:"Two weeks later, Mesa posts a photo of a new sign outside Vector's gym, in Pailin's sharp handwriting: 'A fighter may stop any test, stop any session, and take her own data home.'"},
-   {n:"npc",who:"Mesa",t:"Clause 9 was torn up in front of everyone. All eleven names on that list, the boss called each one herself."},
+   {n:"npc",who:"メーサー",t:"Clause 9 was torn up in front of everyone. All eleven names on that list, the boss called each one herself."},
    {n:"npc",who:"ヴェガ",t:"Night and I pick our own fights and rest days now. …Ploy told the boss before she left."},
    {n:"nar",t:"That evening Pailin drops by the camp. She and Ploy eat Auntie Daeng's khao soi on the bench out front. The sisters don't say one word about knees."},
    {n:"ploy",f:"happy",l:"casual",t:"You never take Dad's watch off."},

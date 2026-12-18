@@ -111,7 +111,7 @@ function casualMidSteps(G){const p=casPick(G),cal=(G.cal||[]).filter(c=>(c.seaso
  {n:"coach",f:"angry",t:"Yes… I know. Keep the guard up. You don't have to tell me every time… I ate. Don't worry."},
  {n:"coach",f:"happy",t:"Nothing. Just a grumpy old man. Back to training."}];}
 function casualQualSteps(G){const p=casPick(G),inS=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);return [
- {n:"coach",bg:"hall",t:inS?`District results! ${casName(G,p)} is in the last four! Semifinal in week 44. Win one more and she fights for the provincial title!`:"We didn't make the last four in the district round this year… but there are still fights to fight until the year ends."},
+ {n:"coach",bg:"hall",t:inS?`郡大会の結果発表！${casName(G,p)} is in the last four! Semifinal in week 44. Win one more and she fights for the provincial title!`:"We didn't make the last four in the district round this year… but there are still fights to fight until the year ends."},
  {n:p,f:inS?"happy":"sad",l:"train",t:inS?"Two more fights… just two more!":"It's not over! Every fight left, I'll give it everything!"}];}
 function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).includes(p),fin=[...(G.finalists.A||[]),...(G.finalists.B||[])].includes(p),semi=[...(G.semis.A||[]),...(G.semis.B||[])].includes(p);
   const cal=(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)),w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length;
@@ -119,7 +119,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   if(G.casual&&!G.casual.legacyDone)qLegacyAdd(G,champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth");
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth",title=champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"県大会準優勝":semi?"Made the semifinal":"A first year of training";
   return {key,title,steps:[
-   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} fights, won ${w} 負け ${l}`},
+   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} 試合、勝ち ${w} 負け ${l}`},
    {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
    {n:"coach",t:champ?"A one-year contract and a belt. No new gym gets that lucky.":"One year wasn't enough. No shame in that. Muay Thai is measured by who keeps training."},
    {n:"coach",f:"happy",t:"The contract's up… but someone else is waiting to sign next year. Still free, manager?"},
@@ -287,7 +287,7 @@ const qOuting=f=>G.casual.outWk===gameWeek(G);
 function qTabDots(f){const C=G.casual;if(UI.tab==="home")C.homeSeen=G.cash;return {home:qfCanBuy(G)&&G.cash>(C.homeSeen||0),train:!f.injury&&!qOuting(f)&&!trLocked(f),fights:qqDue(G)||(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week),people:(f.sp||0)>0};}
 function qRoomHTML(f){const t=qfTotal(G),gl=qGymLv(G);
   return `<div class="qr-room">${qRoomArt(f)}
-    <div class="qr-cap"><b>${QGYM} · Gym Lv.${gl}</b><small>Upgraded ${t}/${qfMaxTotal}${gl<3?` · ${(gl===1?5:12)-t} more and the gym gets a makeover`:""}</small></div></div>
+    <div class="qr-cap"><b>${QGYM} · Gym Lv.${gl}</b><small>Upgraded ${t}/${qfMaxTotal}${gl<3?`・あと ${(gl===1?5:12)-t} more and the gym gets a makeover`:""}</small></div></div>
    ${(G.pets||[]).length?`<button class="qr-pet" data-act="petsopen"><span aria-hidden="true">🐾</span><b>${esc(G.pets[0].name)}</b><small>Play together</small></button>`:""}
    <section class="qr-up"><h3>Gym upgrades</h3>${qfBody(false)}</section>`;}
 function qTrainHTML(f){const L=trLocked(f),cur=f.plan.preset,out=qOuting(f),SA=qSupAt(G);

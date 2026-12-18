@@ -34,7 +34,7 @@ AU.ghostStep=function(s,t,spb){const m=this.music,st=s%16;
 const GMON=()=>({inject:()=>{try{AU.startMusic("ghost");if(UI.scene)UI.scene.music="ghost";}catch(e){}return [];}}),GMOFF=()=>({inject:()=>{try{AU.startMusic("hub");if(UI.scene)UI.scene.music=null;}catch(e){}return [];}});
 const ghPlay=(steps,done,opts)=>{playScene([GMON(),...steps],()=>{try{AU.startMusic("hub");}catch(e){}done&&done();},opts);};
 {const _fs=fightStart;fightStart=function(q){_fs(q);try{if(UI.fight&&UI.fight.b&&UI.fight.b.dream)AU.startMusic("ghost");}catch(e){}};}
-const TANI="ナーン・ターニー",LP="The abbot",MP="Mor Phi Plian";
+const TANI="ナーン・ターニー",LP="ルアンポー",MP="Mor Phi Plian";
 const TN=(t,img)=>({n:"npc",who:TANI,img:"tani_"+(img||ghMood(G)),t}),N=t=>({n:"nar",t}),C=t=>({n:"coach",t}),MY=t=>({n:"me",t});
 const GL=(id,f,t,l)=>({n:id,f,l:l||"casual",t});
 

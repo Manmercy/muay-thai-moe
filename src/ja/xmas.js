@@ -61,7 +61,7 @@ function xmasIntro(G){const g=xmasGuests(G);const A=[
   {n:"coach",t:"…One hour only. Anyone who posts a photo on Facebook runs ten laps of the mountain"},
   XL("ploy","happy","…So what do we wear?","casual"),
   XN("Auntie Taew turns up outside the camp lugging three big bags"),
-  XNPC("Auntie Taew","Wear what you've got on to the school, girls, and help Coach Daeng hand out the presents! The bags have Christmas outfits from my niece's costume rental — save them for the camp party tonight. No peeking!"),
+  XNPC("テーウおばさん","Wear what you've got on to the school, girls, and help Coach Daeng hand out the presents! The bags have Christmas outfits from my niece's costume rental — save them for the camp party tonight. No peeking!"),
   XL("mali","flustered","…That bag's awfully small, Auntie, for six outfits","casual")];
   if(xmasBy(G))A.push(XN("Baiyok has been wrapping presents in front of the camp since dawn. Auntie Taew dragged her in to help"),
     {n:"prod_B",f:"happy",t:"I've wrapped 47 presents. Average 2 minutes 10 seconds each"},
@@ -74,7 +74,7 @@ function xmasIntro(G){const g=xmasGuests(G);const A=[
    the Christmas outfits come out at the camp party that night (xmasParty), the city walk and the event bouts */
 function xmasOpening(after){playScene(xmasIntro(G),()=>playScene(xmasSchool(),after,{bg:"xmas_school",look:"casual"}),{bg:"camp_day",look:"casual"});}
 function xmasParty(G){const S=[XN("That night at camp, Auntie Taew sets up a moo kratha grill in the yard, fairy lights wound round every ring post","camp_night"),
-  XNPC("Auntie Taew","Right! Open the bags, girls, go change quickly, the pork's about to burn!"),
+  XNPC("テーウおばさん","Right! Open the bags, girls, go change quickly, the pork's about to burn!"),
   XN("Ten minutes later, everyone comes out in Christmas outfits"),
   XL("fah","happy","This outfit! This red! Fah was born for this outfit!"),
   XL("rin","flustered","It came with antlers… Auntie Taew says the reindeer has to lead the way. I'm not sure that's a compliment"),
@@ -84,7 +84,7 @@ function xmasParty(G){const S=[XN("That night at camp, Auntie Taew sets up a moo
   XC("…I haven't even taken the Santa suit off. I've been in it all day. Too late now")];
   if(xmasBy(G))S.push({n:"prod_B",f:"flustered",l:"xmas",t:"Auntie Taew said there was one outfit left over. I put it on… I don't know what face to make anymore"});
   if(xmasPl(G))S.push({n:"pailin",f:"flustered",l:"xmas",t:"I didn't mean to stay, but Auntie Taew locked the van door… and she made me wear this"});
-  S.push(XNPC("Auntie Taew","Looking good, everyone! Glasses up — to the Sirichai Santas!"));return S;}
+  S.push(XNPC("テーウおばさん","Looking good, everyone! Glasses up — to the Sirichai Santas!"));return S;}
 const xmasSchool=()=>[XN("Ban Doi Hom School's hall is decorated with fairy lights and a Christmas tree made of pine branches. Forty-odd kids sit waiting on the floor","xmas_school"),
   XN("Coach Daeng walks in wearing the school's Santa suit, the Sirichai girls behind him carrying sacks of presents. The front row goes completely silent, and one kid starts crying"),
   XC("…Ho ho ho, I… er, Santa's here"),
@@ -92,7 +92,7 @@ const xmasSchool=()=>[XN("Ban Doi Hom School's hall is decorated with fairy ligh
   XL("rin","happy","Forty-two kids, forty-two presents, one hour before lunch… doable","casual")];
 const xmasAgain=()=>[XN("Teacher Nuch calls again: the branch school up the mountain wants the Sirichai Santas to hand out presents there too","xmas_school"),
   XC("Ho ho ho… I'm getting used to this. Don't tell anyone")];
-const XMAS_TIERS=[{n:"Every Hand Filled",min:250,dust:20,re:5},{n:"Songs from the Kids",min:600,dust:40,re:10},{n:"The First Gloves",min:900,dust:60,re:15}];
+const XMAS_TIERS=[{n:"Every Hand Filled",min:250,dust:20,re:5},{n:"Songs from the Kids",min:600,dust:40,re:10},{n:"最初のグローブ",min:900,dust:60,re:15}];
 const xmasTierOf=sc=>XMAS_TIERS.reduce((t,T,i)=>sc>=T.min?i+1:t,0);
 /* v1.91.326 (Man: "this time it's all confusing — what did I get?") — every step names its prize up front, and the result card lists what this round gave */
 const XT_REW=["🚶 Unlocks the city-lights walk with the girls","🎄 The girls' Christmas outfits (in-ring outfit + scene art)","🎁 1 free Christmas machine pull"];
@@ -106,7 +106,7 @@ const XMAS_END=[
     XNPC("Teacher Nuch","Thank you so much. Please come again next year — Uncle Chan says he's retiring from being Santa")],
   ()=>[XN("Before you leave, the whole Grade 2 class stands up and sings Jingle Bells in northern dialect, Teacher Nuch's own version. Off-key the whole way through, but nobody wants it to stop"),
     XL("fah","flustered","…Fah's not crying. Dust in her eye. Dust from Coach Daeng's beard","casual"),
-    XNPC("Auntie Taew","(calling on the way back) Those Christmas outfits from the party — my niece says you can keep them, dear. Wear them for New Year photos. You can even fight in them!")],
+    XNPC("テーウおばさん","(calling on the way back) Those Christmas outfits from the party — my niece says you can keep them, dear. Wear them for New Year photos. You can even fight in them!")],
   ()=>[XN("A small boy is still sitting at the back of the room. His card says, in pencil, \"I want boxing gloves so I can fight as good as the Sirichai girls\""),
     XN("There was only one pair of boxing gloves in the pile, and it's already gone to another child"),
     XL("kati","happy","(takes her own training gloves out of her bag) These are mine. I've used them three years… wait, everyone sign them too!","casual"),
@@ -437,7 +437,7 @@ const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it b
  rin:"No foundation registration number, no receipts. Three laws broken. Too late to run",ploy:"…That way's a dead end. Don't bother running",fah:"Running again?! Fah'll kick your beard off right here in the square!",
  prod_B:"I've counted what you collected: thirty-two thousand four hundred baht. I'm getting every baht back",pailin:"The data says real Santas don't wear motorbike helmets"};
 const XGANG_IN=[{n:"nar",bg:"xmas_gate",t:"Saturday night, the square at Tha Phae Gate is packed with people out to see the lights. Several Santas walk round with red donation boxes labelled \"Help the kids of Ban Doi Hom School\""},
- {n:"npc",who:"Auntie Taew",t:"Wait… Ban Doi Hom School? Teacher Nuch never mentioned anyone collecting for them"},
+ {n:"npc",who:"テーウおばさん",t:"Wait… Ban Doi Hom School? Teacher Nuch never mentioned anyone collecting for them"},
  {n:"rin",f:"pout",l:"xmas",t:"The middle Santa's hat bulges oddly. Under it is something round and hard… and gold"},
  {n:"nar",t:"That Santa turns and sees you, then quickly turns away, pulls his hat down over his eyes and whispers to the Santa beside him"},
  {n:"npc",who:"Fake Santa",img:"gang5_xmas",t:"(quietly) Sirichai camp…! Split up, act natural, walk slowly, don't run. Just regular Santas. Ho… ho…"},
@@ -454,10 +454,10 @@ const xgangIntro=L=>{if(!L.gtry)return XGANG_IN;const R=XGANG_RE[(L.gtry-1)%XGAN
   return [{n:"nar",bg:"xmas_gate",t:R[0]},{n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:R[1]},{n:"coach",l:"xmas",t:"Same three as before. Go"}];};
 const XGANG_WIN=[{n:"nar",bg:"xmas_gate",t:"Boss Gold Helmet hits the brick ground. His fake beard flies off and catches on the Christmas tree. The crowd round the square bursts into applause"},
  {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"The donation boxes… take them! Take them all! But you're not getting my helmet!"},
- {n:"npc",who:"Auntie Taew",t:"I've called Teacher Nuch! All the money's going on school shoes for every kid in the school!"},
+ {n:"npc",who:"テーウおばさん",t:"I've called Teacher Nuch! All the money's going on school shoes for every kid in the school!"},
  {n:"coach",l:"xmas",t:"…Ho ho ho, this year the Sirichai Santas give out presents twice"}];
 const XGANG_LOSE=[{n:"nar",bg:"xmas_gate",t:"The fake Santa gang pushes through the crowd and escapes with the donation boxes into a lane by the wall"},
- {n:"npc",who:"Auntie Taew",t:"Never mind, dear. That money won't even cover his helmet. He'll be back collecting in this square for sure. I'll come lie in wait with you"}];
+ {n:"npc",who:"テーウおばさん",t:"Never mind, dear. That money won't even cover his helmet. He'll be back collecting in this square for sure. I'll come lie in wait with you"}];
 function xgangHTML(){const L=xmasOf(G);if(!L)return "";const R=L.grun;
   const head=`<h2>🎅 Round Up the Fake Santas · Tha Phae Gate</h2><p class="meta">Three fighters, three fights each in a row. Strength doesn't fully refill between fights; when one loses, the next steps in · The last fight is Boss Gold Helmet (3 rounds) · No injuries · Everyone fights in Santa outfits</p>`;
   const ladder=cur=>`<div class="gl">${XLAD.map((k,i)=>{const lg=R&&R.log[i];const st=lg?(lg.res==="W"?"ok":lg.res==="D"?"dr":"ng"):R&&i===cur?"now":"";
@@ -508,7 +508,7 @@ function xgAfter(){const L=xmasOf(G),R=L&&L.grun,F=LASTF;if(!R||!F){UI.modal={ty
 /* Tum (green balaclava) and his little brother Tuy (red balaclava, the tougher one — same as Loy Krathong) take turns: one reindeer a night, Man's portraits and sprites */
 const XTUM={name:"Tum the Reindeer",img:"thief_xmas",sprite:"thief_xmas",
  pre:[{n:"nar",bg:"camp_night",t:"Late at night, bells jingle behind the camp. A shadow with two antlers is dragging a red sack of presents toward the fence"},
-  {n:"npc",who:"Auntie Taew",t:"Tum!! Diving for krathong coins wasn't enough, now you dress up as a reindeer to steal Christmas presents!"},
+  {n:"npc",who:"テーウおばさん",t:"Tum!! Diving for krathong coins wasn't enough, now you dress up as a reindeer to steal Christmas presents!"},
   {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"Santa has reindeer to pull the sleigh, right?! I'm a reindeer, so I can pull stuff too! Want it back? Come get it!"}],
  re:[["Tum is back again, this time with three more bells tied round his neck","I'm the lead reindeer! The bells show the way, not that I'm coming!"],
   ["Tum stands outside the camp holding a paper sign: \"Reindeer will mind your presents\"","I'm here to help deliver them! Every Santa needs a reindeer!"],
@@ -516,21 +516,21 @@ const XTUM={name:"Tum the Reindeer",img:"thief_xmas",sprite:"thief_xmas",
   ["Tum turns up in a freshly washed reindeer suit, smelling of fabric softener","Auntie Taew hired me to wash dishes, so I washed them! But after that I was gonna take the sack with me!"]],
  win:[{n:"nar",bg:"camp_night",t:"Tum lands hard on his backside, antlers knocked sideways. The sack rolls back"},
   {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"…I just wanted a present too. Nobody's ever given me one, not one year"},
-  {n:"npc",who:"Auntie Taew",t:"Well then! Sit down for moo kratha with us tonight, come help me wash dishes at the stall tomorrow, and then go find yourself a proper job!"}],
+  {n:"npc",who:"テーウおばさん",t:"Well then! Sit down for moo kratha with us tonight, come help me wash dishes at the stall tomorrow, and then go find yourself a proper job!"}],
  lose:[{n:"nar",bg:"camp_night",t:"Tum leaps the fence. The sack rips on the way and presents scatter down the lane"},
-  {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"Hey! Those are mine!! …I'll be back tomorrow!"},{n:"npc",who:"Auntie Taew",t:"We got almost everything back, dear. It's fine"}]};
+  {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"Hey! Those are mine!! …I'll be back tomorrow!"},{n:"npc",who:"テーウおばさん",t:"We got almost everything back, dear. It's fine"}]};
 const XTUY={name:"Tuy the Reindeer",img:"thief2_xmas",sprite:"thief2_xmas",
  pre:[{n:"nar",bg:"camp_night",t:"Tonight the bell behind the camp rings again, but this reindeer wears a red knitted balaclava and stands on the pile of presents, finger to his lips"},
-  {n:"npc",who:"Auntie Taew",t:"Tuy, Tum's little brother! His brother gets caught every night, so they've sent the little one again!"},
+  {n:"npc",who:"テーウおばさん",t:"Tuy, Tum's little brother! His brother gets caught every night, so they've sent the little one again!"},
   {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"Shh… brother Tum's soft. A real reindeer is quiet like me. Come and get it back if you're so tough!"}],
  re:[["Tuy is back, this time with a green cloth sack twice the size of his brother's","Brother Tum's sack is too small, so I brought a big one. One trip and done!"],
   ["Tuy creeps in over the roof, the bell at his neck wrapped in cloth so it won't ring","No bells this time! …How did you know?! Oh, the antlers caught the fairy lights"],
   ["Tuy came with brother Tum, but Tum is washing dishes at Auntie Taew's stall and won't join him","Brother Tum's quit! One plate of moo kratha and he went soft! I won't!"]],
  win:[{n:"nar",bg:"camp_night",t:"Tuy falls flat on his back, red balaclava sliding down over his eyes. The sack slips from his hands and rolls back"},
   {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"…Fine, fine, I give up. But can I have moo kratha like brother Tum got?"},
-  {n:"npc",who:"Auntie Taew",t:"Both brothers! Tomorrow you can both go wash dishes!"}],
+  {n:"npc",who:"テーウおばさん",t:"Both brothers! Tomorrow you can both go wash dishes!"}],
  lose:[{n:"nar",bg:"camp_night",t:"Tuy steps off the wall and hops the fence without a sound. Half the sack of presents goes with him"},
-  {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"Shh… told you I'm not like my brother!"},{n:"npc",who:"Auntie Taew",t:"Never mind, dear. I saw him run toward the market. I'll go collect tomorrow"}]};
+  {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"Shh… told you I'm not like my brother!"},{n:"npc",who:"テーウおばさん",t:"Never mind, dear. I saw him run toward the market. I'll go collect tomorrow"}]};
 XTUM.line={kati:"I wrapped every present in that sack myself! Put it down right now!",mali:"What reindeer has a red nose from drinking~? Give the sack back",rin:"Real reindeer run 80 km an hour. You can't do ten. Don't bother running",
   ploy:"…Take the antlers off first. They'll break",fah:"A fake reindeer! Fah's gonna kick his antlers clean off!",prod_B:"That sack has 14 presents in it. I wrapped them myself. Put it down",pailin:"The camp's front camera got all of it"};
 XTUY.line=XTUM.line;
@@ -786,7 +786,7 @@ function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
   const row=(o)=>rows.push(o);
   /* gifts */
   {const T=XMAS_TIERS[L.tier||0],ready=xmasReady(G);
-   row({ic:"🎁",t:"学校でプレゼント配り",s:!L.runs?"Start the event here":ready?"Today's first round fills the joy gauge "+(T?` · ${Math.max(0,T.min-(L.best||0))} to “${T.n}”`:""):T?`あと${Math.max(0,T.min-(L.best||0))} points to “${T.n}” · replay any time`:"Joy gauge filled today · "+xmasTomorrow(),
+   row({ic:"🎁",t:"学校でプレゼント配り",s:!L.runs?"Start the event here":ready?"Today's first round fills the joy gauge "+(T?`・あと ${Math.max(0,T.min-(L.best||0))} to “${T.n}”`:""):T?`あと${Math.max(0,T.min-(L.best||0))} points to “${T.n}” · replay any time`:"Joy gauge filled today · "+xmasTomorrow(),
      todo:!L.runs||ready||!!T,btn:`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to the school":"Hand out gifts"}</button>`,cool:!ready&&!T&&L.runs});}
   if(!L.runs)return xmasRowsHTML(rows);
   if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"Christmas Night",s:xfinDue(G)?"The joy gauge is full · everyone has a gift ready for you (including Comedy Christmas Outfits)":"The joy gauge is full · everyone has something ready for you… come back on 16 Dec",todo:xfinDue(G),cool:!xfinDue(G),btn:xfinDue(G)?`<button class="btn gold" data-act="xfinale">${xfinLb()}</button>`:""});

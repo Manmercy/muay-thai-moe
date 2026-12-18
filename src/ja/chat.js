@@ -248,7 +248,7 @@ const TELL_ASK="Are you free tonight? There's something I want to talk about. Ca
 const TELL_MEET={kati:"Okay! …What's it about? I'll wait at the training yard.",mali:"Sure~ The riverside behind the camp. Mali's going early!",rin:"Noted. The rooftop, nine o'clock sharp. I won't be late.",
   ploy:"…Okay. The running track behind the camp. I'll be waiting.",fah:"What's with you… Fine. The congee stall at the end of the lane. Fah's hungry.",baibua:"Yes. I'll wait under the mango tree outside the camp.",
   tabtim:"Sure! Behind the camp! Tabtim's bringing grilled meatballs.",alicia:"…Fine. No cameras. On the rooftop.",chaba:"…Okay. The bench behind the camp."};
-const TELL_SPOT={kati:"training yard",mali:"riverside behind the camp",rin:"rooftop",ploy:"running track behind the camp",fah:"congee stall at the end of the lane",baibua:"mango tree outside the camp",tabtim:"back of the camp",alicia:"rooftop",chaba:"bench behind the camp"};
+const TELL_SPOT={kati:"training yard",mali:"riverside behind the camp",rin:"rooftop",ploy:"running track behind the camp",fah:"congee stall at the end of the lane",baibua:"mango tree outside the camp",tabtim:"ジムの裏",alicia:"rooftop",chaba:"bench behind the camp"};
 function tellBtnHTML(f){const T=canChatTell(f)?tellState(G,f):null;if(!T)return "";return `<button class="btn ${T.ok?"gold":""} tellc" data-act="telldate" ${T.ok?"":"disabled"}>💌 ${T.ok?"Ask to meet — tell her how you feel":esc(T.why)}</button>`;}
 function chatOpen(id){const f=G.F[id];UI.lvMenu=false;if(f&&!canChat(f)&&(canChatLov(f)||canChatTell(f))){UI.chat={id,x:[],i:0,log:[],gain:0,typing:false,done:true,idle:true};UI.modal={type:"chat"};render();return;}if(!f||!canChat(f))return;f.lastTouch=absWeek(G);delete G.chatIn[id];
   {const N=(G.chatNote||{})[id];if(N&&N.length){delete G.chatNote[id];G.chatLastAbs=G.chatLastAbs||{};G.chatLastAbs[id]=gameWeek(G);if(G.region&&typeof rgTouch==="function")rgTouch(G,id);
@@ -275,7 +275,7 @@ function chatHTML(){const C=UI.chat;if(!C)return {body:"",foot:true};const f=G.F
 XMODAL.chat=()=>chatHTML();
 Object.assign(ACT,{chat:d=>chatOpen(d.id),chatpick:d=>chatPick(+d.v),
   telldate:()=>{const C=UI.chat;if(!C||C.tell)return;const f=G.F[C.id],T=tellState(G,f);if(!T||!T.ok)return;C.tell=true;C.log.push({w:"me",t:TELL_ASK});C.typing=true;AU.sfx("tick");render();
-    setTimeout(()=>{if(UI.chat!==C)return;C.typing=false;C.log.push({w:"them",t:TELL_MEET[C.id]||"…All right."});AU.sfx("tick");render();
+    setTimeout(()=>{if(UI.chat!==C)return;C.typing=false;C.log.push({w:"them",t:TELL_MEET[C.id]||"…わかった"});AU.sfx("tick");render();
       setTimeout(()=>{if(UI.chat!==C)return;UI.chat=null;UI.modal=null;tellLove(C.id);},1500);},900);},
   lvmenu:()=>{const C=UI.chat;if(!C)return;UI.lvMenu=!UI.lvMenu;render();},
   lvask:()=>{const C=UI.chat;if(!C)return;const f=G.F[C.id],lov=isLov(G,f.id),mine=f.camp==="player";UI.lvMenu=false;UI.lvBreak=f.id;
@@ -323,7 +323,7 @@ const CHAT_LOY={
    ["The fortune teller at the pier… do you think she was accurate, Manager?",[["The last one was spot on.",2,"I'll record that opinion. In a folder I don't share with anyone."],["Thirty baht was worth it.",1,"As entertainment, it was worth it."],["Fortune tellers just guess.",0,"…Yes. I thought so too."]]]]}],
  ploy:[{id:"p_loy",need:loyHas,x:[
    ["This year the sponsor's having me do a Thai-dress shoot at the floating market fair… Are you going?",[["I'm going. I'll come find you.",2,"…Then I'll find a way to escape the cameras and meet you at the pier. Don't tell anyone."],["Going with my camp.",1,"Ah, the whole camp's going. Sounds fun… I'm a little jealous."],["Probably not.",0,"Oh… okay."]]],
-   ["I've never floated a krathong myself, you know.",[["Float one together this year?",2,"If I can escape the photographers, I'll come find you."],["Why not?",1,"Every year I have to hold a krathong for photos. After the shoot they take it back."],["Doesn't seem like a big deal.",0,"…I suppose so."]]]]},
+   ["I've never floated a krathong myself, you know.",[["Float one together this year?",2,"If I can escape the photographers, I'll come find you."],["Why not?",1,"Every year I have to hold a krathong for photos. After the shoot they take it back."],["Doesn't seem like a big deal.",0,"…そうだね"]]]]},
   {id:"p_loyw",need:loyRan,x:[
    ["Heard your camp drove the helmet gang out of the floating market. Even my boss is talking about it.",[["You're praising us too, right?",2,"…I praised you in my head. Didn't say it out loud. But now you know, and that's enough."],["Everyone fought hard.",1,"I did. I was watching from behind a lamppost."],["Just a two-bit gang.",0,"Don't get careless. That gang comes back every year."]]],
    ["The krathong I floated that night… I think it made it all the way down the river.",[["Your wish definitely got there.",2,"If it really got there, you'll know next year what I wished for."],["It probably got stuck on the bank.",1,"You're not romantic at all… but you're funny."],["They all float off the same way.",0,"Mine isn't like the others."]]]]}],
@@ -522,7 +522,7 @@ CHAT.mali.push(
    ["Do you have siblings?",[["I've got a whole camp of them now",2,"Yes! And I'm the cutest sibling in it~"],["I'll tell you another time",1,"I'll hold you to that"],["Rather not say",0,"Okay. I won't ask"]]]]},
   {id:"m_khaoyam",x:[
    ["I made southern khao yam for everyone. Kru Daeng asked why the rice is blue",[["Butterfly pea, right? Beautiful",2,"You know it! Kru Daeng thought I spilled dye"],["With budu sauce?",1,"Yes! Mom sent the budu"],["Blue rice is edible?",0,"Of course! Try before judging!"]]],
-   ["The budu's a bit pungent. Fah ran out of the kitchen",[["I'm not running. Bring it",2,"My hero~ extra veggies for you"],["Fah's so dramatic",1,"She says it smells like low tide"],["I'm running too",0,"Manager!!"]]],
+   ["The budu's a bit pungent. Fah ran out of the kitchen",[["I'm not running. Bring it",2,"My hero~ extra veggies for you"],["Fah's so dramatic",1,"She says it smells like low tide"],["I'm running too",0,"マネージャー！！"]]],
    ["If you like it, I'll make it every Sunday",[["I do. Please",2,"Yay! Sunday is now khao yam day"],["Mix it up sometimes",1,"Okay. Yellow curry next week~"],["Once a month is plenty",0,"…Fine, once a month"]]]]},
   {id:"m_nightmarket",x:[
    ["Manager! A new khanom krok stall at the night market. The sweet-corn topping is so gooey",[["Bring me some. Two trays",2,"Two trays! You get me. One to share, one just for me"],["Better than the old one?",1,"Crispier. The old one's friendlier though"],["Always snacks with you",0,"Not only snacks! Grilled pork too!"]]],
@@ -653,7 +653,7 @@ CHAT.ploy.push(
   {id:"p_h13",need:G=>hAt(G,"ploy")>=13,x:[
    ["Have you ever wondered whether I know what losing feels like?",[["You're scared of it, aren't you?",2,"…Yes. I've won so long I don't know if I'd still be me after losing"],["Probably like everyone else",1,"I'm not sure"],["I'd rather not know",0,"Neither would I"]]],
    ["At ten I won my first fight by first-round KO. From then on everyone expected wins. No one asked if I wanted to fight",[["Do you want to?",2,"I do. I love muay thai. But I can't tell if I love the sport or love not losing"],["Maybe you were just too good",1,"Good people get tired too"],["Then keep winning",0,"…That's what everyone says"]]],
-   ["If I lose someday, will you still see me the same way?",[["I don't care about you because you don't lose",2,"Remember that. I'll hold you to it the day I lose"],["Of course",1,"Thank you"],["You won't lose",0,"That's not what I asked"]]]]},
+   ["If I lose someday, will you still see me the same way?",[["I don't care about you because you don't lose",2,"Remember that. I'll hold you to it the day I lose"],["Of course",1,"ありがとう"],["You won't lose",0,"That's not what I asked"]]]]},
   {id:"p_h14",need:G=>hAt(G,"ploy")>=14,x:[
    ["I went to the temple at 5 a.m. Nobody there. Just the old monk sweeping the courtyard",[["Take me next time. I'll be quiet",2,"…You can wake at 4:30? If you can, I'll wait at the temple gate"],["Every day?",1,"Every day without a fight"],["It's dark at five",0,"Dark is why it's quiet"]]],
    ["It's the only part of my day when nobody expects anything from me. Just an ordinary person listening to a broom",[["With me you can be ordinary any time",2,"No one's ever let me just be ordinary. Thank you"],["Sounds peaceful",1,"The calmest part of the day"],["Captains get expectations",0,"I know."]]],
@@ -680,7 +680,7 @@ CHAT.ploy.push(
    ["Good night. I don't say that to many people",[["Good night, Ploy",2,"…Just my name like that. Better than I expected"],["Night, captain",1,"Don't call me captain"],["Go to sleep",0,"I'm going"]]]]},
   {id:"p_hr16",need:G=>romOf(G,"ploy")&&hAt(G,"ploy")>=16,x:[
    ["My mother asked why I smile more these days. I didn't know I did",[["I've noticed. You smile whenever you read my messages",2,"…How would you know? You're not there when I read them. …Or you just know"],["What did you tell her?",1,"Said the weather's nice"],["You don't smile more",0,"Mother says I do"]]],
-   ["Mother wants me to bring you to Korat for New Year. I haven't answered yet",[["Let's go. It's your birthday too. We'll celebrate at your home",2,"A birthday at home, with Mother, with you. I never dared ask for that"],["If you're ready",1,"Not sure I'm ready. But I want to"],["Maybe next year?",0,"…All right."]]],
+   ["Mother wants me to bring you to Korat for New Year. I haven't answered yet",[["Let's go. It's your birthday too. We'll celebrate at your home",2,"A birthday at home, with Mother, with you. I never dared ask for that"],["If you're ready",1,"Not sure I'm ready. But I want to"],["Maybe next year?",0,"…わかった"]]],
    ["If we go, I'll show you the flower fields I ran through as a kid. Only my father and I know the spot",[["Thank you for letting me know it too",2,"Three people now"],["No running. Walking's fine",1,"Light jog"],["Is it far?",0,"Ten kilometres. We run"]]]]},
   {id:"p_c_rain",need:G=>[5,6,7,8,9].includes(weekDate(G.week).m),rep:10,x:[
    ["It's raining. The juniors were happy to skip the morning run. I gave them a thousand skips indoors instead",[["Not so happy now, I bet",2,"Their faces at 'a thousand' were worth more than the run"],["You're ruthless",1,"Kindness alone doesn't make champions"],["Let them rest",0,"Rain isn't a rest day"]]],
@@ -701,7 +701,7 @@ CHAT.ploy.push(
   {id:"p_kati",x:[
    ["I watched Kati's latest fight. She still drops her left guard when she's tired",[["Why not tell her yourself?",2,"…Can I? Won't she think I'm looking down on her?"],["You pay close attention to Kati",1,"She's my best rival"],["Kati knows",0,"Knows and still does it"]]],
    ["When Kati was little, Grandpa Chai brought her to watch me fight. She hung on the ropes and didn't blink",[["You've always inspired her",2,"I had no idea. I thought she hated me for beating her"],["Little Kati must've been cute",1,"Missing front teeth"],["You remember that?",0,"I remember everyone who watches me"]]],
-   ["When you see Kati, tell her: left guard. Don't say it was me",[["I'll tell her it was you. She'll be thrilled",2,"…If she's really happy, I'll watch more of her fights"],["Okay, I won't say",1,"Thank you"],["Better from you",1,"I'm not brave enough yet"]]]]},
+   ["When you see Kati, tell her: left guard. Don't say it was me",[["I'll tell her it was you. She'll be thrilled",2,"…If she's really happy, I'll watch more of her fights"],["Okay, I won't say",1,"ありがとう"],["Better from you",1,"I'm not brave enough yet"]]]]},
   {id:"p_korat",x:[
    ["The pad mee here is too soupy. Pad mee Korat should be drier",[["Teach me the real Korat way",2,"…I'm not much of a cook, but I can do pad mee. Kitchen, this Saturday"],["Homesick?",1,"A little"],["It's edible",0,"Edible isn't delicious"]]],
    ["In Korat there's a pad mee stall under a tamarind tree. My father took me after every fight, win or lose. …Though I never lost",[["Your father planned for both outcomes",2,"He did. He never said I couldn't lose. I told myself that"],["Sounds delicious",1,"The best"],["Your dad's kind",1,"Kind but strict"]]],
@@ -720,7 +720,7 @@ CHAT.ploy.push(
    ["Thank you for teaching me rest isn't weakness",[["You taught yourself",2,"I learned watching you. You know how to rest. I didn't"],["No problem",1,"うむ"],["I'm just lazy",0,"…That's not it"]]]]},
   {id:"p_h22",need:G=>hAt(G,"ploy")>=22,x:[
    ["I've decided. Next year I'm taking the muay thai instructor certification",[["You'll be a great teacher. Three hundred juniors prove it",2,"…You counted my wraps? I thought no one remembered"],["Great",1,"I'll study every night"],["Wouldn't you rather keep fighting?",0,"I'll do both"]]],
-   ["I chose it myself. I didn't ask anyone, and I didn't look at what anyone expected.",[["How does it feel?",2,"Scary, but light. Like a pre-dawn run when you know you don't have to be back for anyone"],["I'm glad",1,"Thank you"],["What does your dad think?",1,"He said, 'Ten years late, but good'"]]],
+   ["I chose it myself. I didn't ask anyone, and I didn't look at what anyone expected.",[["How does it feel?",2,"Scary, but light. Like a pre-dawn run when you know you don't have to be back for anyone"],["I'm glad",1,"ありがとう"],["What does your dad think?",1,"He said, 'Ten years late, but good'"]]],
    ["If I pass, you're my first student",[["Gladly. Be as strict as you like",2,"…Extra strict with you. Because I want you to wrap hands properly"],["Sure, but go easy",1,"No promises"],["I don't fight",0,"No fighting. Wrapping lessons"]]]]},
   {id:"p_h24",need:G=>hAt(G,"ploy")>=24,x:[
    ["My father called. He watched my last fight and said, 'You fight like you're enjoying it.' First time he's ever said that",[["Because you are now",2,"…Yes. I'm not afraid of losing anymore. So all that's left is the fun"],["He's perceptive",1,"He's watched me for sixteen years"],["Did you win?",0,"That doesn't matter anymore"]]],

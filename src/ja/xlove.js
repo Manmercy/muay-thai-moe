@@ -128,7 +128,7 @@ Object.assign(TELL_SPOT,{prod_B:"the riverside temple ground",pailin:"a late-nig
 const XL_YES={prod_B:"…I don't know how to answer. No one taught me this. …But my heart's beating faster than in round five, so I guess that means yes.",
  pailin:"I'd calculated you would say it today. …I hadn't calculated I'd be this happy. Yes."};
 const XL_WAIT={prod_B:"…I don't know what I feel yet. Give me time. It doesn't mean no.",pailin:"Not enough data yet. …Let me collect a little more. Don't misunderstand. It doesn't mean no."};
-const XL_BREAK={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…Got it."},{n:"prod_B",f:"pout",l:"casual",t:"I won't cry in front of anyone, Grandma taught me. …But tonight I'll kick the bag a little longer."}],
+const XL_BREAK={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…わかった"},{n:"prod_B",f:"pout",l:"casual",t:"I won't cry in front of anyone, Grandma taught me. …But tonight I'll kick the bag a little longer."}],
  pailin:[{n:"pailin",f:"sad",l:"casual",t:"…I've seen the signs for a while. I just didn't want to believe my own data."},{n:"pailin",f:"sad",l:"casual",t:"Thank you for being honest. Go, before I change my mind and ask you to stay."}]};
 
 /* the opening scenes — after 6 bouts and 4 losses she comes to find out why */
@@ -322,7 +322,7 @@ Object.assign(TELL_WAIT,{prod_B:G=>G.tellAbs&&G.tellAbs.prod_B!=null&&!xlProofWo
 /* on the harem route neither of them joins the group */
 const XL_HAREM_NO={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…I heard about it at the camp. That you have more than one."},{n:"prod_B",f:"sad",l:"casual",t:"I grew up as one of twenty the coach had to choose from. …I don't want to be one of many again."},{n:"prod_B",f:"pout",l:"casual",t:"If you really want me there, don't say it. Show me I'm not just one of many."},{n:"prod_B",f:"happy",l:"casual",t:"I'll still come on Sundays."}],
  pailin:[{n:"pailin",f:"pout",l:"casual",t:"I've analysed the relationships in your camp. …Too many variables."},{n:"pailin",f:"sad",l:"casual",t:"I don't take part in experiments where I'm not the main variable. I'm sorry."},{n:"pailin",f:"pout",l:"casual",t:"If you want me to be the main variable in a system with many variables… prove it with time. Not words."},{n:"pailin",f:"happy",l:"casual",t:"We can still have coffee, though. I'll keep coming up to Chiang Mai like before."}]};
-{const _tell=tellSteps;tellSteps=function(G,id){if(xlIs(id)&&G.harem)return [{n:"nar",t:`That night you go to meet her at the ${TELL_SPOT[id]}`},{fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}},...XL_HAREM_NO[id],{n:"nar",t:`${G.F[id].name} won't join the harem · you can stay friends ${id==="prod_B"?" and she can still move into the camp":""}`}];return _tell(G,id);};}
+{const _tell=tellSteps;tellSteps=function(G,id){if(xlIs(id)&&G.harem)return [{n:"nar",t:`その夜、あなたは約束の場所へ向かった：${TELL_SPOT[id]}`},{fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}},...XL_HAREM_NO[id],{n:"nar",t:`${G.F[id].name} won't join the harem · you can stay friends ${id==="prod_B"?" and she can still move into the camp":""}`}];return _tell(G,id);};}
 
 /* ---------- v1.91.124: chats for when she is yours, and chats that follow what happens ---------- */
 const xlLast=(G,id)=>{const L=(G.cal||[]).filter(c=>c.b===id);return L[L.length-1]||null;};
@@ -497,12 +497,12 @@ function xlHmMeet(G,id){const P=hmList(G).filter(k=>!isAway(G,k)),who=xlWho(id);
     xN(`${who} joins the manager's team ♥ · closeness with everyone on the team +2${id==="pailin"?" · Pailin still works at Vector in Bangkok":""}`));
   return out;}
 {const _t=tellSteps;tellSteps=function(G,id){if(!(xlIs(id)&&G.harem))return _t(G,id);
-  const f=G.F[id],open=xN(`That night you go to meet her at the ${TELL_SPOT[id]}`),mark={fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}};
+  const f=G.F[id],open=xN(`その夜、あなたは約束の場所へ向かった：${TELL_SPOT[id]}`),mark={fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}};
   G.xlHmNo=G.xlHmNo||{};
   if(!G.xlHmNo[id]&&G.tellAbs&&G.tellAbs[id]!=null)G.xlHmNo[id]={abs:G.tellAbs[id],d:f.xlDate||0}; /* saves where she already said no the old way */
   if(!G.xlHmNo[id])return [open,mark,{fx:G2=>{(G2.xlHmNo=G2.xlHmNo||{})[id]={abs:absWeek(G2),d:G2.F[id].xlDate||0};}},...XL_HAREM_NO[id],
-    xN(`${f.name} won't join the manager's team yet · needs closeness ${XL_HM_BOND} · win her challenge · spend time with her ${XL_HM_DATES} more times · everyone on the team close to you at ${XL_HM_GIRL} · you can tell her again in ${XL_TELL_CD}週`)];
-  if(!xlHmReady(G,id))return [open,mark,{n:id,f:"pout",l:"casual",t:XL_HM_WAIT[id]},xN(`${f.name} isn't ready yet · ${xlHmLeft(G,id).join(" · ")} · you can tell her again in ${XL_TELL_CD}週`)];
+    xN(`${f.name} won't join the manager's team yet · needs closeness ${XL_HM_BOND} · win her challenge · spend time with her ${XL_HM_DATES} more times · everyone on the team close to you at ${XL_HM_GIRL} · 再告白まであと ${XL_TELL_CD}週`)];
+  if(!xlHmReady(G,id))return [open,mark,{n:id,f:"pout",l:"casual",t:XL_HM_WAIT[id]},xN(`${f.name}はまだ心の準備ができていない · ${xlHmLeft(G,id).join(" · ")} · 再告白まであと ${XL_TELL_CD}週`)];
   return xlHmMeet(G,id);};} /* v1.91.327: no "that night you went to the temple" line before a scene set at the training yard after practice */
 {const _b=xlBreak;xlBreak=function(G,id){_b(G,id);if(G.xlHm)delete G.xlHm[id];};}
 Object.assign(ACT,{xbreak:d=>xlBreakAsk(d.v)});

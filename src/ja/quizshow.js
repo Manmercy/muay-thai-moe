@@ -64,7 +64,7 @@ const QS_Q=[
 ["What does “lom muay” (throwing a fight) mean?",["Losing on purpose to fix the result — against the rules and the law","Falling on a slippery ring","Dropping to dodge a punch","Quitting boxing"],0,"Good camps never touch it — Papa Piak insists"],
 ["What is “Krabi Krabong”?",["Thai armed martial art","An old Thai dessert","A boxing song","A kind of kick"],0,""],
 ["The mongkhon is sacred — what should never be done with it?",["Putting it on the floor or stepping over it","Keeping it somewhere high","Having the kru put it on","Bowing before wearing it"],0,""],
-["Which is known as Thailand's first permanent standard boxing stadium?",["Rajadamnern Stadium","Tha Phae Stadium","The temple yard out back","Khlong Thom flea market"],0,"Opened in 1945 (B.E. 2488)"],
+["Which is known as Thailand's first permanent standard boxing stadium?",["Rajadamnern Stadium","ターペー・スタジアム","The temple yard out back","Khlong Thom flea market"],0,"Opened in 1945 (B.E. 2488)"],
 ["Where is Rajadamnern Stadium?",["Bangkok","チェンマイ","プーケット","Mars"],0,""],
 ["Which technique is the “push” into the body to control distance?",["Teep (straight push kick)","Low kick","Diagonal elbow","弧のヒザ"],0,""],
 ["What are the “neutral corners” of a ring?",["The corners that are neither red nor blue","The corner where the referee always stands","The drinks corner","The selfie corner"],0,"When a fighter goes down, the other must wait in a neutral corner"],

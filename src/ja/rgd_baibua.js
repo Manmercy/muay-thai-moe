@@ -191,7 +191,7 @@ rgdRegister(c,{
     C("Share one blanket",4,[N("Baibua inches closer little by little until your shoulders touch as the first firework bursts."),B("happy","…The first New Year I haven't been cold at all.")]),
     C("\"Next year let's watch them at your home\"",4,[B("flustered","…Dad will be fermenting naem all year for that."),B("happy","It's a promise, okay? Next New Year, on the roof of Bua Tha Sao Camp.")])]}]],
   ["songkran","songkran",G=>[N("Northern New Year. Baibua takes you home to pay respects to her parents. A bowl of som poi water waits on the wooden table."),
-   {n:"npc",who:"Baibua's father",t:"You're doing the dam hua for me too…? I'm not your father, you know."},B("flustered","Dad!"),
+   {n:"npc",who:"Baibua's father",t:"You're doing the dam hua for me too…? I'm not your father, you know."},B("flustered","父さん！"),
    {n:"npc",who:"Baibua's mother",t:"(laughing) Let him do the dam hua. He'll have to do it next year anyway."},
    {n:"nar",t:"Baibua's father holds out his hands, waiting.",choice:[
     C("Pour the som poi water over his hands and say a blessing in Kham Mueang",4,[N("You get two Northern words wrong. Her father laughs so hard he spills the som poi water, then ties a cotton thread around your wrist."),{n:"npc",who:"Baibua's father",t:"…Keep practising. My daughter's a good teacher."}]),

@@ -131,14 +131,14 @@ const PL_MS=[
     {t:"\"Add a new column: 'Ask Ploy myself'\"",fx:G2=>add(G2,"pailin","bond",4),then:[xN("Pailin types the new column heading slowly, then scrolls to the last row."),xP("happy","First entry in this column… I'll call tonight and ask if she's tired today.")]}]},
    xP("happy",pL(G,"I used to think this file was something I did for Ploy… really, I did it so I wouldn't have to feel guilty. Thank you for looking at it with me.","I used to think this file was something I did for Ploy… really, I did it so I wouldn't have to feel guilty."))]},
  {bg:"gymdusk",steps:G=>[xN("Vector's training room at six p.m. Everyone has gone home except Mesa, kicking a bag alone, her left knee taped."),
-   plNpc("Mesa","You don't need to stand there, Pailin. I can train on my own. I'm not using the lab equipment either."),
+   plNpc("メーサー","You don't need to stand there, Pailin. I can train on my own. I'm not using the lab equipment either."),
    xP("sad","…Mesa, I've come to apologise. For cutting your name four years ago. I never asked you a single thing."),
    xN("Mesa stops kicking, one hand still on the bag, and looks at you by the door instead of at Pailin."),
-   plNpc("Mesa","…You brought an outsider because you were scared I'd shout?"),
+   plNpc("メーサー","…You brought an outsider because you were scared I'd shout?"),
    {n:"nar",t:"Mesa is still waiting for an answer.",choice:[
     {t:"\"I came because she asked, but the apology is Pailin's alone\" — and step outside",fx:G2=>add(G2,"pailin","bond",5),then:[xN("You wait on the fire stairs for twenty minutes. Inside it's so quiet you hear only the bag swinging."),xN("When Pailin comes out, her eyes are red, but she's standing straighter than when she went in."),xP("happy","Mesa asked to fight once more. One fight, her choice. I've signed off on it.")]},
-    {t:"\"I came because she was scared she couldn't get the words out, not scared of you shouting\"",fx:G2=>add(G2,"pailin","bond",4),then:[plNpc("Mesa","…You can't find the words either? I thought you could talk about anything."),xP("flustered","Not everything. I wrote this one three times and threw them all away."),plNpc("Mesa","Then say it without a draft. I'm listening.")]}]},
-   plNpc("Mesa","I want one more fight. Not to get back on the roster. I just want to end it myself."),
+    {t:"\"I came because she was scared she couldn't get the words out, not scared of you shouting\"",fx:G2=>add(G2,"pailin","bond",4),then:[plNpc("メーサー","…You can't find the words either? I thought you could talk about anything."),xP("flustered","Not everything. I wrote this one three times and threw them all away."),plNpc("メーサー","Then say it without a draft. I'm listening.")]}]},
+   plNpc("メーサー","I want one more fight. Not to get back on the roster. I just want to end it myself."),
    xP("happy","I'll watch that fight as a spectator. No tablet."),
    xP("happy",pL(G,"…Next month I'm making Mesa responsible for fighters' rights at Vector. She knows better than anyone why it matters.","…Next month I'm making Mesa responsible for fighters' rights at Vector."))]},
  {bg:"market",steps:G=>[xN("A shophouse watch-repair stall in Warorot Market. The old owner wears a loupe in one eye. Pailin lays her father's watch on the glass; it stopped three days ago."),
@@ -183,7 +183,7 @@ const PL_MS=[
    xP("happy",pL(G,"One loss, one win. If I'd picked for them, the data says both would have won… but I've never been hugged after any fight before. Thank you for sitting with me.","One loss, one win. If I'd picked for them, the data says both would have won… but I've never been hugged after any fight before."))]},
  {bg:"vector_lab",steps:G=>[xN("The second-floor room of an old building in Chiang Mai. The plastic is off the treadmill; two motion-capture cameras stand by a wall where a window has just been cut."),
    xN("A cardboard sign on the door in Pailin's crisp handwriting: 'Small-camp clinic. Two days a month. Free · Every line of data belongs to the fighter.'"),
-   plNpc("Mesa","The queue's full, Pailin. Two camps from Lamphun, one from Mae Hong Son, and one that walked over from the market after seeing the sign."),
+   plNpc("メーサー","The queue's full, Pailin. Two camps from Lamphun, one from Mae Hong Son, and one that walked over from the market after seeing the sign."),
    xP("flustered","I rented this room for eleven months before I dared take the plastic off. The most expensive hope I've ever paid rent on."),
    xN("The first fighter is a fourteen-year-old girl from a small camp that doesn't even own a scale. Pailin takes her pulse and prints her one result sheet."),
    xP("happy","This sheet belongs to you. Take it home. Anyone who wants to see it has to ask you first. Even me."),
@@ -256,7 +256,7 @@ Object.assign(CARDS,{
  xl_pl_n2:{c:"pailin",xl:1,r:"N",t:"ploy_training.xls",hint:"Read Pailin's first chapter",bg:"vector_lab",need:G=>!!G.seen.pl_ms_0,steps:[
   xN("The big screen in the lab. The newest column is 'Ask Ploy myself.' First entry: 'Tired? — No, but hungry.'"),xP("happy","The best data in this file. I got it by calling and asking, once.")]},
  xl_pl_r2:{c:"pailin",xl:1,r:"R",t:"Mesa's Last Fight",hint:"Pailin makes peace with Mesa",bg:"ring",need:G=>!!G.seen.pl_ms_1,steps:[
-  xN("Round five. Mesa raises her arms at the final bell, not knowing the scores, not caring."),xN("Pailin sits in the crowd, no tablet, clapping until her hands go red."),plNpc("Mesa","It's over. I ended it myself.")]},
+  xN("Round five. Mesa raises her arms at the final bell, not knowing the scores, not caring."),xN("Pailin sits in the crowd, no tablet, clapping until her hands go red."),plNpc("メーサー","It's over. I ended it myself.")]},
  xl_pl_r3:{c:"pailin",xl:1,r:"R",t:"Two Minutes Slow",hint:"Take Pailin's father's watch to be repaired",bg:"market",need:G=>!!G.seen.pl_ms_2,steps:[
   xN("An old watch face under a loupe. A faded little rubber band still wraps the gear where it always has."),xP("happy","Dad lied to me for twenty years with one rubber band."),xP("flustered","…I'll keep it another twenty years.")]},
  xl_pl_sr2:{c:"pailin",xl:1,r:"SR",t:"Two Sisters on the Hill",hint:"Pailin calls Ploy from Khao Yai",bg:"mountain",need:G=>!!G.seen.pl_ms_3,steps:[

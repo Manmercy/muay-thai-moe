@@ -167,7 +167,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"県大会準優勝":semi?"Made the semifinal":"A first year of training")+` · grade ${g}`;
   const E=(QEND[p]||QEND.kati)[champ?"champion":miss?"missed":fin?"final":"lose"]||[];
   return {key,title,grade:g,steps:[
-   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} fights, won ${w} 負け ${l}`},
+   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} 試合、勝ち ${w} 負け ${l}`},
    ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcHome(G)}:s),
    {n:"coach",f:"happy",bg:qcKey(G),t:"The one-year contract is up… but someone else is waiting to sign next year. Still free, manager?"},
    ...(typeof qHeartSteps==="function"?qHeartSteps(G,champ||fin):[]), /* v1.91.400: her heart epilogue when the bond is high enough */
@@ -207,7 +207,7 @@ function qmentorHTML(){const m=UI.modal,H=qHall().slice().reverse(),sel=UI.qMent
   return `<div class="qm"><h2>Choose mentors</h2><p class="meta">Pick up to 2 from finished runs. Each mentor passes her best weapon on to ${esc(qpName(pick))} — more stars, more. A champion also passes on composure.</p>
    <div class="qm-list">${H.map(card).join("")}</div>
    <div class="qm-foot"><button class="btn" data-act="qmgo" data-v="0">No mentor</button><button class="btn primary" data-act="qmgo" data-v="1">Train ${esc(qpName(pick))}${sel.length?` (${sel.length})`:""} ▸</button></div></div>`;}
-const QRES_T={champion:"Champion",final:"Runner-up",semi:"Semi-final",growth:"Out before the district round",missed:"Missed a goal"};
+const QRES_T={champion:"チャンピオン",final:"Runner-up",semi:"Semi-final",growth:"Out before the district round",missed:"Missed a goal"};
 
 
 /* ---- v1.91.401 (Man): the player's own Quick Mode numbers — heart scenes, results per girl, time per run; backup to a file ---- */
