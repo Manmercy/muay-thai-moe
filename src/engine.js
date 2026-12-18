@@ -970,7 +970,7 @@ const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season|
 let REGION_P=null;
 function regionLoad(){if(typeof REGION!=="undefined")return Promise.resolve(REGION);if(REGION_P)return REGION_P;
   if(typeof window==="undefined"||!window.MTM_JS)return Promise.reject(new Error("no loader"));
-  REGION_P=window.MTM_JS((window.LANG==="en"?"region-en.js":"region.js")+"?v="+(window.MTM_BUILD||"")).then(()=>{if(typeof REGION==="undefined")throw new Error("region.js did not run");return REGION;},e=>{REGION_P=null;throw e;});return REGION_P;}
+  REGION_P=window.MTM_JS((window.LANG==="en"?"region-en.js":window.LANG==="ja"?"region-ja.js":"region.js")+"?v="+(window.MTM_BUILD||"")).then(()=>{if(typeof REGION==="undefined")throw new Error("region.js did not run");return REGION;},e=>{REGION_P=null;throw e;});return REGION_P;}
 function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isan","central","south"];
   G.region={edition:1,startAbs:now,belts:Object.fromEntries(R.map(r=>[r,{}])),trip:null,nextTripAbs:now+1,galaAbs:now+1,
     champ:Object.fromEntries(R.map(r=>[r,{state:"locked",fid:null,w:0,l:0}])),cups:[],meet:{},hall:[],pend:[],gc:[]};

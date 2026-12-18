@@ -14,7 +14,7 @@ if(UI2&&typeof document!=="undefined"){
   /* fonts for the new look only — players on the old look don't download them */
   try{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600&family=Mali:wght@500;600&display=swap";document.head.appendChild(l);}catch(e){}
   /* shorter tab names (Thai): หน้าค่าย → ค่าย, จัดการค่าย → บริหาร */
-  try{if(CUR_LANG==="th"&&typeof TABS!=="undefined"){for(const t of TABS){if(t[0]==="home")t[1]="ค่าย";if(t[0]==="camp")t[1]="บริหาร";}}}catch(e){}
+  try{if(CUR_LANG!=="en"&&typeof TABS!=="undefined"){for(const t of TABS){if(t[0]==="home")t[1]="ค่าย";if(t[0]==="camp")t[1]="บริหาร";}}}catch(e){}
 }
 function ui2KruLine(){try{if(!G)return "";if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)return "";const T=weekTodo();if(T.length)return T[0];if(coachOn()){const C=coachTips();if(C.length)return C[(UI.tipIdx||0)%C.length].t;}return pickDone();}catch(e){return "";}}
 /* after every render: swap in the new tab icons, rebuild the End Week button, add Kru Daeng's one-line guide beside it */
@@ -24,12 +24,12 @@ function ui2Decorate(){if(!UI2||typeof document==="undefined")return;
   document.querySelectorAll(".hud .tabs button[data-v]").forEach(b=>{const k=b.dataset.v,s=b.querySelector("svg.ic");if(s&&UI2_ICON[k]&&!s.classList.contains("ui2ic"))s.outerHTML=`<svg class="ic ui2ic" viewBox="0 0 24 24" aria-hidden="true">${UI2_ICON[k]}</svg>`;});
   if(ew&&!ew.dataset.ui2){ew.dataset.ui2="1";const ready=ew.classList.contains("ready"),n=(()=>{try{return weekTodo().length}catch(e){return 0}})(),qq=typeof qqDue==="function"&&qqDue(G);
     /* short label only: the full to-do list is in Kru's line and the warning sheet */
-    const main=qq?ew.textContent.replace(/[▸()]/g,"").trim():CUR_LANG==="th"?"จบสัปดาห์":"End week",left=n?(CUR_LANG==="th"?`เหลือ ${n} อย่าง`:`${n} left`):"";
+    const main=qq?ew.textContent.replace(/[▸()]/g,"").trim():CUR_LANG!=="en"?"จบสัปดาห์":"End week",left=n?(CUR_LANG!=="en"?`เหลือ ${n} อย่าง`:`${n} left`):"";
     ew.classList.add("ui2-ew","ui2-shine");ew.setAttribute("aria-label",ew.textContent.replace(/\s+/g," ").trim());
     ew.innerHTML=`<span class="ew-t"><b>${main}</b>${ready||!left?'<small class="en">NEXT WEEK</small>':`<small>${esc(left)}</small>`}</span><span class="ew-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></span>`;}
   let k=document.querySelector(".ui2-kru");const line=ew?ui2KruLine():"";
   if(ew&&line){if(!k){k=document.createElement("button");k.className="ui2-kru";k.type="button";k.addEventListener("click",()=>{document.documentElement.classList.toggle("ui2-guide");if(UI.tab!=="home"){UI.tab="home";render();}});document.querySelector(".shell")?.appendChild(k);}
-    k.innerHTML=`<img src="${faceSrc("coach")}" alt=""><span>${esc(line)}</span>`;k.setAttribute("aria-label",(CUR_LANG==="th"?"ครูแดง: ":"Kru Daeng: ")+line);}
+    k.innerHTML=`<img src="${faceSrc("coach")}" alt=""><span>${esc(line)}</span>`;k.setAttribute("aria-label",(CUR_LANG!=="en"?"ครูแดง: ":"Kru Daeng: ")+line);}
   else if(k)k.remove();
   ui2News();setTimeout(ui2News,300);
 }

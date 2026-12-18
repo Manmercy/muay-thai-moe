@@ -1,0 +1,145 @@
+/* v1.91.324 (Man: the tour was too much reading — "ring the button and let the player press it"; lock the rest of the screen while a button is ringed; teach the first fight too)
+   Guided first weeks for a brand-new camp (G.gt). Each step is worked out from the game state, so it can never get out of step:
+   week 1 = train → fights → accept the temple-fair show bout → end week; the first fight = what the bars mean, the corner break;
+   week 2 = camp activity; week 3 = time with Kati. While a step shows, only the ringed button (or region) can be pressed; "ข้าม" turns it all off. */
+const GT_BOUT="bo1_kati_first";
+function gtOn(){return !!(typeof G!=="undefined"&&G&&G.gt&&!G.gtOff&&(G.season||1)===1);}
+const gtDone=k=>!!(G.gtF&&G.gtF[k]);
+function gtMark(k){G.gtF=G.gtF||{};G.gtF[k]=1;}
+/* sel: first selector that exists wins · mode: tap (press it) · info (read, then "ต่อไป") · area (anything inside it) */
+function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return null;
+  const U=UI.fight;
+  if(U){if(!U.b||U.b.id!==GT_BOUT)return null;
+    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"The <b>red</b> bars are Kati, the <b>blue</b> ones her opponent; longer means stronger there. This one is weaker. Tap <b>Fight!</b>"};
+    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"The <b>green</b> bar is health, the <b>gold</b> bar is stamina. Low stamina slows her strikes; no health means a knockout loss."};
+      /* v1.91.482: the skill button is taught at the first level-up, not before she has one */
+      return null;}
+    if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
+      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>Corner break!</b> Tap the buttons below in the order <b>1 → 2 → 3</b> shown in the box. Get it right for more stamina back"};
+      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"Pick an <b>order for the next round</b>, like pressing forward or defending for points."};
+      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"Press <b>Start round 2</b>. Kati will fight the next round your way."};}
+    return null;}
+  /* first level-up: ring one "+" so the skill page isn't a wall */
+  if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"<b>Skill points</b>! Press <b>+</b> to learn a first move. Learned moves can be used in fights; save the rest for later."};
+  if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
+    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Training mini-game: tap <b>Punch!</b> when the needle is in the <b>gold zone</b>, 3 times":"Training done. Press <b>OK</b>."};
+    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"The <b>Balanced</b> program is fine. Press <b>Confirm program</b>."};
+    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"Camp activities come next week. Press <b>End week now</b>."};
+    if(UI.modal)return null;
+    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"Let's watch Kati train first. Tap the <b>Train</b> tab."};
+      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Pick Kati's training: tap <b>Programme</b>"};}
+    const o=(G.offers||[]).find(x=>x.first);
+    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to fight tonight. Tap the <b>Fights</b> tab."};
+      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"A show bout, not ranked, against a weaker opponent. Press <b>Accept</b>."};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"All set. Press <b>End week</b> and let's fight at the temple fair!"};}
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"Tap <b>Confirm</b>: the whole camp teaches this Sunday"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"For your first week I recommend <b>the Sunday class</b>: ฿1,000 right away. Try the others next week"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
+    if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new this week. Tap the <b>Home</b> tab"};
+    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
+  /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
+     what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
+  /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
+  if(G.week>=3&&G.week<=7&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
+    if(UI.modal&&UI.modal.type==="chat"){gtMark("r_chat");return null;} /* v1.91.482: UI.chat stays set after the chat closes, which used to stall the lesson */
+    if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
+    if(UI.modal)return null;
+    if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
+    const relNext=(!gtDone("r_chat")&&canChat(k))||!gtDone("r_heart")||G.week>=4;if(!relNext)return null;
+    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"You still have free time. Tap the <b>People</b> tab":"<b>Kati</b> sent you a message! Tap the <b>People</b> tab"};
+    const card='.pcard:has([data-id="kati"])';
+    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"Tap <b>Chat</b>. Reply the way she likes and closeness goes up ♥"};
+    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>Hearts</b> show closeness. The closer you are, the more special scenes and date spots open — and the harder she fights in the ring"};
+    if(G.freeUsed||isAway(G,"kati")){gtMark("w2r");return null;}
+    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"Take <b>Kati</b> <b>out</b> once a week. Go somewhere she likes and you'll grow close faster"};}
+  if(G.week>=5&&G.week<=8&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
+    if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal)return null;
+    if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
+    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"One more way to grow closer. Tap the <b>People</b> tab"};
+    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"Give each girl one <b>gift</b> a week. Something she likes raises closeness a lot — see what each girl likes in her <b>Profile</b>"};}
+  return null;}
+let gtCur=null;
+function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
+function gtFind(st){for(const s of st.sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e;}return null;}
+/* v1.91.367 (Man: "Kru Daeng's portrait while he teaches, like he's really talking to you"): his half-body art in the box, with a name plate;
+   it slides in only when a new step starts, not on every redraw */
+let gtPorKey=null;
+function gtPor(k){const src=stand("coach"),x=/xmas/.test(src),fresh=gtPorKey!==k;gtPorKey=k;
+  return `<span class="gt-por${fresh?" in":""}" aria-hidden="true"><img src="${src}" alt="" style="--cx:${x?.45:.483}"></span>`;}
+/* v1.91.367 (Man: "he should come up from the bottom, with a dialogue box"): a visual-novel dialogue box at the bottom with Kru Daeng's
+   half-body standing behind it. If the box would hide the glowing target it moves to the top (with a small portrait inside); if he would
+   hide it, he steps to the other side, or out of the way. */
+function gtPlace(ov,R){const vn=ov.querySelector(".gt-vn");if(!vn)return;const hit=(a)=>a&&R.L<a.right&&a.left<R.L+R.W&&R.T<a.bottom&&a.top<R.T+R.H;
+  const dlg=vn.querySelector(".gt-dlg"),img=vn.querySelector(".gt-stand");/* v1.91.479: in a fight the box sits at the top, clear of the corner controls */if(UI.fight&&innerWidth>=760){vn.classList.add("top");return;}if(hit(dlg.getBoundingClientRect())){vn.classList.add("top");return;}
+  const db=dlg.getBoundingClientRect(),mob=innerWidth<760,V=Math.round(Math.min(innerHeight*(mob?.27:.36),310)),ih=Math.round(V/.42),
+    asp=img.naturalWidth?img.naturalWidth/img.naturalHeight:(/xmas/.test(img.src)?.75:.658),iw=ih*asp;
+  img.style.height=ih+"px";img.style.top=Math.round(db.top-V)+"px";img.style.bottom="auto";img.style.clipPath=`inset(0 0 ${Math.max(0,Math.round(ih-V))}px 0)`;
+  const place=right=>{const x=right?db.right-iw*.86:db.left-iw*.14;img.style.left=Math.round(x)+"px";img.style.right="auto";img.classList.toggle("flip",!!right);return {left:x+iw*.15,right:x+iw*.85,top:db.top-V,bottom:db.top};};
+  if(hit(place(false))&&hit(place(true)))vn.classList.add("nostand");}
+function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
+  const sc=el.closest(".pxscroll,.mbody,.modal,main");const r0=el.getBoundingClientRect();
+  if(sc&&(r0.bottom>innerHeight-170||r0.top<60)){try{el.scrollIntoView({block:"center"});}catch(e){}}
+  const r=el.getBoundingClientRect(),pad=6,L=Math.max(0,r.left-pad),T=Math.max(0,r.top-pad),W=Math.min(innerWidth,r.right+pad)-L,H=Math.min(innerHeight,r.bottom+pad)-T;
+  const ov=document.createElement("div");ov.className="gt-ov";const below=T+H/2<innerHeight/2;
+  const blk=(s)=>`<div class="gt-b" style="${s}"></div>`;
+  ov.innerHTML=blk(`left:0;top:0;width:100%;height:${T}px`)+blk(`left:0;top:${T+H}px;width:100%;bottom:0`)+blk(`left:0;top:${T}px;width:${L}px;height:${H}px`)+blk(`left:${L+W}px;top:${T}px;right:0;height:${H}px`)
+   +`<div class="gt-ring ${st.mode}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>${st.mode==="info"?`<div class="gt-b clear" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:""}
+   <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>Kru Daeng</b></div><p>${st.t}</p>
+    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}</div></div></div>`;
+  document.body.appendChild(ov);gtPlace(ov,{L,T,W,H});
+  /* screens that slide or scale in move the button after the first paint — measure again once they settle */
+  if(!gtPaint.again){gtPaint.again=1;setTimeout(()=>{gtPaint.again=0;if(gtCur&&gtCur.k===st.k)gtPaint.again=2,gtPaint(),gtPaint.again=0;},550);}}
+/* the fight clock waits while an explanation is on screen */
+function gtHold(){const st=gtCur;return !!(st&&st.mode==="info"&&UI.fight&&UI.fight.stage==="playing");}
+Object.assign(ACT,{gtnext:d=>{gtMark(d.v);try{save();}catch(e){}render();},
+  gtskip:()=>{G.gtOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();}});
+{const _ln=ACT.learn;if(_ln)ACT.learn=function(){if(gtOn())gtMark("lv");return _ln.apply(this,arguments);};}
+{const _cg=ACT.cgo;ACT.cgo=function(){if(gtOn()&&UI.fight&&UI.fight.b&&UI.fight.b.id===GT_BOUT&&UI.fight.pick)gtMark("f_corner");return _cg.apply(this,arguments);};}
+{const _t=tick;tick=function(){const U=UI.fight;if(U&&U.stage==="playing"&&gtHold()){clearTimeout(U.timer);U.timer=setTimeout(tick,250);return;}return _t.apply(this,arguments);};}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{gtPaint();}catch(e){}return r;};}
+if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint();});addEventListener("scroll",()=>{if(gtCur&&!gtPaint.again){gtPaint.again=2;requestAnimationFrame(()=>{gtPaint();gtPaint.again=0;});}},true);
+  /* keys can't jump past a ringed button: only Enter on a "ต่อไป" step goes through */
+  document.addEventListener("keydown",e=>{if(!gtCur)return;if(e.key==="Enter"&&gtCur.mode==="info"){e.preventDefault();e.stopImmediatePropagation();ACT.gtnext({v:gtCur.k});return;}if(e.key!=="Tab"){e.preventDefault();e.stopImmediatePropagation();}},true);}
+
+/* v1.91.336 (Man): after Nang Tani's first dream, walk the player through merit-making, then (later) through her spirit house.
+   Only for camps that meet her from now on (G.ghTut, set when the wake scene ends) · "ข้ามการสอน" turns this lesson off on its own. */
+function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh||!G.gh.on||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
+  const S=G.gh,M=UI.modal,home='.tabs [data-act="tab"][data-v="home"]';
+  const open=(k,t1,t2)=>{if(M)return null;if(UI.tab!=="home")return {k:k+"_home",mode:"tap",sel:[home],t:t1};return {k:k+"_act",mode:"tap",sel:[".hs-camp"],t:t2};};
+  if(!gtDone("gh_t9")){
+    if(M&&M.type==="campacts"){
+      if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"Tap <b>Confirm</b>. Tomorrow morning the whole camp gives alms together"}:null;
+      if(!gtDone("gh_bar")&&document.querySelector(".ghbar"))return {k:"gh_bar",mode:"info",sel:[".ghbar"],t:"This is <b>camp merit 🪷</b>. The higher it is, the calmer Nang Tani gets<br>Under <b>50</b> it drops by 1 a week · under <b>25</b> she haunts more often and fights harder"};
+      if(!gtDone("gh_did")&&!G.campUsed)return {k:"gh_pick",mode:"tap",sel:['[data-act="campick"][data-v="merit"]:not([disabled])'],t:"Start simple: tap <b>Morning alms</b> ฿300 · camp merit <b>+6</b>, any week"};
+      return null;}
+    if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","Nang Tani came in a dream. Make merit, quick! Tap the <b>Home</b> tab","All merit-making is in <b>camp activities</b>. Tap to open");
+    if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"Almost there. Tap the <b>Home</b> tab"};
+    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".hs-camp"],t:(gtDone("gh_did")?"Nice! Camp merit +6<br>":"This week's camp activity is used. You can give alms next week<br>")+" There are more ways to make merit in camp activities: <b>Wai kru</b> +10 · <b>feed the monks at camp</b> +16 · <b>pha pa offering</b> +12<br>Seasonal ones, <b>Kathin</b> (after Lent) +30 and <b>novice ordination</b> (April) +24, appear by themselves when it's time"};
+    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".hs-camp"],t:"The long-term goal is <b>Nang Tani's shrine 🏮</b><br>This year: keep camp merit high so she haunts less and fighters rarely fall ill<br>Next year: after Lent, if camp merit reaches <b>50</b>, Luang Pho comes about the shrine, and the game walks you through it step by step"};
+    return {k:"gh_t9",mode:"info",sel:[".hs-camp"],t:"If she haunts a dream, a fighter has to box the ghost. <b>Losing means a week with a fever</b> · a <b>mor phi</b> can chase her off, but it may not work<br>Read this again from <b>What is camp merit?</b> in camp activities, or in the <b>Game guide</b>"};}
+  /* the shrine quest, step by step: teak from Phrae (sq 2) → Tani's test in a dream (sq 3) → build it (sq 4) */
+  if(!S.shrine&&(S.sq===2||S.sq===4)){const k=S.sq===2?"gh_w":"gh_s",act=S.sq===2?"gh_wood":"gh_shrine";if(gtDone(k))return null;
+    if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"Shrine quest step 2: <b>order teak from Phrae</b> ฿15,000<br>The week after, Nang Tani tests you in a dream. Get <b>2 or more</b> right to pass":"You passed her test! <b>Build Nang Tani's shrine</b> ฿60,000 (once)<br>No more haunting · fighters shake off fatigue faster every week · she whispers lucky numbers when Kru Daeng buys lottery tickets<br>"+(G.cash>=60000?"You have enough. Tap to build the shrine":"Save up, then come back and tap here")};}
+    return open(k,"Nang Tani's shrine story moves on. Tap the <b>Home</b> tab","The next step is in <b>camp activities</b>. Tap to open");}
+  /* the shrine stands: show the offering once, next time the list is open */
+  if(S.shrine&&!gtDone("gh_o")&&M&&M.type==="campacts"&&!M.pick&&document.querySelector('[data-act="campick"][data-v="gh_offer"]'))
+    return {k:"gh_o",mode:"info",sel:['[data-act="campick"][data-v="gh_offer"]'],t:"<b>Offering at the shrine</b> ฿300 · camp merit +4<br>Make offerings often and Nang Tani stays in a good mood and looks after your fighters"};
+  return null;}
+{const _s=gtStep;gtStep=function(){return _s()||ghTutStep();};}
+{const _d=doCampAction;doCampAction=function(G2,k){const r=_d(G2,k);try{if(k==="merit"&&G2.ghTut)gtMark("gh_did");}catch(e){}return r;};}
+{const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^gh_/.test(gtCur.k)){G.ghTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+
+/* v1.91.345 (Man): the first time the card tab opens, walk the player through one card: empty slot → a card → "ติดการ์ดนี้" → what it gives.
+   Only while nobody in the camp wears a card yet · "ข้ามการสอน" turns just this lesson off. */
+function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done")||UI.scene||UI.fight)return null;
+  const M=UI.modal;if(!M||M.type!=="fighter"||UI.ptab!=="card")return null;const f=G.F[M.id];if(!f||f.camp!=="player"||!Object.keys(G.cards||{}).length)return null;
+  const D=UI.scd&&UI.scd.fid===f.id?UI.scd:null;
+  if(gtDone("sc_on")){if(document.querySelector(".scsum .scp"))return {k:"sc_done",mode:"info",sel:[".scsum"],t:"Done! This shows <b>what</b> the cards add · <b>Training</b> means stats grow faster · the rest works in <b>fights</b><br>Up to 5 slots open with level · tap <b>?</b> to read this again"};return null;}
+  /* v1.91.356: a camp that already wears cards never gets the lesson (it used to jump in when such a player opened a slot) */
+  if(!G.scTutGo){if(Object.values(G.F).some(x=>x.camp==="player"&&(x.scards||[]).length)){gtMark("sc_done");return null;}G.scTutGo=1;}
+  if(!D||D.pk==null)return {k:"sc_slot",mode:"tap",sel:[".scbtn.empty"],t:"Let's give a <b>training card</b> to "+esc(f.name)+". Tap an <b>empty slot</b>"};
+  if(!D.sel)return {k:"sc_pick",mode:"tap",sel:[".scsheet .sct"],t:"The first row is the coach's pick. Tap a card to see what it gives"};
+  if(document.querySelector('[data-act="scequip"]:not([disabled])'))return {k:"sc_eq",mode:"tap",sel:['[data-act="scequip"]'],t:"Press <b>Equip this card</b>. You pay the fee once and can take it off for free any time"};
+  return {k:"sc_cash",mode:"area",sel:[".scsheet"],t:"Not enough money for this one. Try an <b>N</b> or <b>R</b> card, they cost less to equip"};}
+{const _s=gtStep;gtStep=function(){return _s()||scTutStep();};}
+{const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
+{const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}

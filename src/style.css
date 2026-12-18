@@ -5096,6 +5096,7 @@ html.dk .fseg{display:none}
 .rdbtx small{font-size:11px;color:#ffd34d;font-weight:800}.rdbtx h2{margin:2px 0 6px;font-size:18px}.rdbtx p{margin:0;font-size:13px;color:#e0d8f5}.rdbtx em{display:block;margin-top:6px;font-style:normal;font-size:12px;color:#ffe7a8}
 .rdbars{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.rdbars i{display:block;height:10px;background:#3a1420;box-shadow:inset 0 0 0 1px #000}.rdbars u{display:block;height:100%;background:linear-gradient(#ff5d6c,#c3192d);text-decoration:none}
 .rdmark{margin-top:6px!important;font-size:13px}.rdmark b{color:#ffd34d}
+.rdchg{margin-top:4px!important;font-size:13px;font-weight:800;color:#ff5d6c;animation:rdchg 1s steps(2) infinite}@keyframes rdchg{50%{color:#ffd34d}}@media (prefers-reduced-motion:reduce){.rdchg{animation:none}}.rdok{color:#5fd38a}.rdm.dodge.dodge{box-shadow:inset 0 0 0 2px #5fd38a,0 0 10px rgba(95,211,138,.5)}.rdm.dodge.dodge small{color:#5fd38a;font-weight:800}
 .rdpick,.rdparty{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .rdpf,.rdm{display:grid;justify-items:center;gap:2px;padding:6px 4px;min-height:44px;border:0;border-radius:10px;background:#221b38;color:#fff;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 2px #3a3060}
 .rdpf img,.rdm img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;background:#1b1630}.rdpf b,.rdm b{font-size:12px}.rdpf small,.rdm small{font-size:10px;color:#c9bde8;text-align:center}

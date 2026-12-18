@@ -23,3 +23,26 @@ console.log('missing',[...miss]);fs.writeFileSync('missing.json',JSON.stringify(
 // dict for save conversion: only strings that could live in saves (short-ish, no html)
 const SD={};for(const k in D){if(k.length<=60&&!/[<>$]/.test(k)&&D[k].trim().length>=1)SD[k]=D[k];}
 fs.writeFileSync(SRC+'i18n_dict.json',JSON.stringify(SD));console.log('dict',Object.keys(SD).length);
+
+/* v1.92 (Man): Japanese — translated from the Thai source (tools/i18n/ja/*.json, Thai → Japanese, in priority order).
+   Anything not yet translated falls back to the English line, so a ja build always runs and can ship as a beta. */
+{const JD={};for(const fn of fs.readdirSync('ja').filter(n=>/\.json$/.test(n)).sort())Object.assign(JD,JSON.parse(fs.readFileSync('ja/'+fn)));
+ fs.mkdirSync(SRC+'ja',{recursive:true});const jmiss=[];const seen=new Set();let have=0,tot=0;
+ const ORDER=['ui','ui2','engine','data','guide','unlock','daily','crew','spar','pixel','campcard','campart','chibi','audio','mgr','scard','popev','dossier','vault','growth','online','invite','upd','stats','cup','tiger','pets','story','quest','chat','xmas','xlove','xlove2','ghost','quizshow','baiyok','pailin','vector','wmt','casual','qend','qroute','gtour'];
+ const files=Object.keys(pos).sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
+ for(const f of files){let code=fs.readFileSync(SRC+f+'.js','utf8');const L=pos[f].slice().sort((a,b)=>b.s-a.s);
+   for(const x of pos[f]){if(!seen.has(x.v)){seen.add(x.v);tot++;if(x.v in JD)have++;else jmiss.push([f,x.v]);}}
+   for(const x of L){let t;
+     if(x.v in JD)t=JD[x.v];
+     else if(x.v in D){t=D[x.v];
+       if(x.k==='s'){if(x.pre&&/^[A-Za-z0-9(]/.test(t)&&!/^\s/.test(x.v))t=' '+t;if(x.post&&/[A-Za-z,:]$/.test(t)&&!/\s$/.test(x.v))t=t+' ';}
+       if(x.k==='t'){const before=code[x.s-1],after=code.slice(x.e,x.e+2);if(before==='}'&&/^[A-Za-z0-9(]/.test(t))t=' '+t;if(after==='${'&&/[A-Za-z,:]$/.test(t)&&!/(^|[^A-Za-z])[A-Za-z]$/.test(t))t=t+' ';}}
+     else continue;
+     const rep=x.k==='s'?JSON.stringify(t):t.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$\{/g,'\\${');code=code.slice(0,x.s)+rep+code.slice(x.e);}
+   if(f==='pixel')code=code.replace('fillText("Sirichai Muay Thai Camp"','fillText("SIRICHAI GYM"');
+   const PO=JSON.parse(fs.readFileSync('post.json'));for(const [a,b] of (PO[f]||[])){if(code.includes(a))code=code.split(a).join(b);}
+   fs.writeFileSync(SRC+'ja/'+f+'.js',code);}
+ fs.writeFileSync('missing_ja.json',JSON.stringify(jmiss));
+ const SJ={};for(const k in JD){if(k.length<=60&&!/[<>$]/.test(k)&&JD[k].trim().length>=1)SJ[k]=JD[k];}
+ fs.writeFileSync(SRC+'i18n_dict_ja.json',JSON.stringify(SJ));
+ console.log('ja',have+'/'+tot,'translated ('+(100*have/tot).toFixed(1)+'%)');}

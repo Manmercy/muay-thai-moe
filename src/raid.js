@@ -44,7 +44,11 @@ function rdBossFighter(G,B,party){const id="q_lad_raid",pw=party.reduce((n,f)=>n
   G.F[id]=f;return f;}
 const RD_HP0=420;const rdHP=b=>(b&&b.hp)||RD_HP0;
 /* the boss grows with the camp (Man 16 Dec): past an average of 14 the gang trains harder — a little more stat and HP per point */
-const rdGrow=pw=>Math.max(0,pw-14)*.25,rdHPK=pw=>1+Math.max(0,pw-14)*.06;
+/* Man 18 Dec ("the tag-team boss is very easy in my year-2 save"): the gang's stats start growing from an average of 10 (was 14); its health still grows from 14 */
+const RD_GROW0=10,RD_HP0G=14,rdGrow=pw=>Math.max(0,pw-RD_GROW0)*.25,rdHPK=pw=>1+Math.max(0,pw-RD_HP0G)*.06;
+/* the boss's big move (Man 18 Dec, option 3): every third round the boss winds up — the next round a footwork or counter girl slips it
+   (a counter girl also hits back); anyone else eats the blow harder, the boss's guard soaks half her damage that round, and the shockwave knocks health off the bench */
+const RD_CHG_DODGE=["footwork","counter"],RD_CHG_DMG=.5,RD_CHG_SPLASH=.15,RD_CHG_BACK=.06,RD_CHG_FOOT=.04,RD_CHG_ARMOR=.5;
 const rdPw=(G,ids)=>{const L=ids.map(x=>G.F[x]).filter(Boolean);return L.reduce((n,f)=>n+ovr(f.a),0)/Math.max(1,L.length);};
 function rdStart(G,ids){const R=rdS(G);if(R.tries>=rdMax(R))return null;const party=rdParty(G,ids);if(!party.length)return null;R.tries++;
   const B=rdBossOf(G);UI.raid={boss:B.id,party:party.map(f=>f.id),hp:Object.fromEntries(party.map(f=>[f.id,1])),bhp:Math.round(rdHP(B)*rdHPK(rdPw(G,party.map(f=>f.id)))),bmax:Math.round(rdHP(B)*rdHPK(rdPw(G,party.map(f=>f.id)))),dmg:0,round:0,mark:null,last:null,log:[],sel:null,done:null,react:0,seed:(G.seed||1)^(rdWeek()*7919)^R.tries};save();return UI.raid;}
@@ -52,13 +56,13 @@ function rdReact(mark,sty){return mark?RD_REACT[mark+">"+sty]||null:null;}
 function rdRound(G,id,live){const S=UI.raid;if(!S||S.done||S.busy)return;const f=G.F[id];if(!f||!(S.hp[id]>0))return;const B=RD_BOSS.find(b=>b.id===S.boss);
   ladClean(G);const boss=rdBossFighter(G,B,S.party.map(x=>G.F[x]).filter(Boolean));const sty=fightStyle(f),R=rdReact(S.mark,sty),berserk=S.bhp<S.bmax*.5;
   if(B.spr)boss.sprite=B.spr;boss.hpX=S.bmax-100; /* HP units must match the scaled bar, or the first hit counts the gap as damage */
-  f.__ladHp=S.hp[id];boss.__ladHp=S.bhp/S.bmax;f.__ladFx=R?{...R.fx}:null;f.__ladSta=S.last===id?RD_SAME:0;boss.__ladSta=R&&R.sta?R.sta:0;boss.__ladFx=berserk?{dmg:{punch:.15,kick:.15,knee:.15,elbow:.15},prep:.04}:null;
+  f.__ladHp=S.hp[id];boss.__ladHp=S.bhp/S.bmax;f.__ladFx=R?{...R.fx}:null;f.__ladSta=S.last===id?RD_SAME:0;boss.__ladSta=R&&R.sta?R.sta:0;const chg=!!S.chg,dodge=chg&&RD_CHG_DODGE.includes(sty);{const k=(berserk?.15:0)+(chg&&!dodge?RD_CHG_DMG:0);boss.__ladFx=k?{dmg:{punch:k,kick:k,knee:k,elbow:k},prep:berserk?.04:0}:null;}
   const before=S.bhp,prevMine=S.hp[id];S.busy=1;if(live)UI.modal=null;
-  const after=F=>{S.busy=0;const hitB=F?Math.max(0,before-F.B.hp):0,burst=R?Math.round(S.bmax*R.burst):0;S.bhp=Math.max(0,before-hitB-burst);S.dmg=(S.dmg||0)+Math.min(before,hitB+burst);
+  const after=F=>{S.busy=0;const hitB=(F?Math.max(0,before-F.B.hp):0)*(chg&&!dodge?RD_CHG_ARMOR:1),burst=(R?Math.round(S.bmax*R.burst):0)+(dodge?Math.round(S.bmax*(sty==="counter"?RD_CHG_BACK:RD_CHG_FOOT)):0);S.bhp=Math.max(0,before-hitB-burst);S.dmg=(S.dmg||0)+Math.min(before,hitB+burst);
     const mine=F?clamp(F.A.hp/(F.A.hp0||100),0,1):prevMine;S.hp[id]=F&&F.A.hp<=0?0:mine;
-    for(const x of S.party)if(x!==id&&S.hp[x]>0)S.hp[x]=Math.min(1,S.hp[x]+RD_REST);
+    for(const x of S.party)if(x!==id&&S.hp[x]>0)S.hp[x]=chg&&!dodge?Math.max(.05,S.hp[x]-RD_CHG_SPLASH):Math.min(1,S.hp[x]+RD_REST);
     S.round++;S.last=id;if(R)S.react++;const M=RD_MARK[sty];S.mark=M?M.k:null;
-    S.log.unshift({id,dmg:Math.round(hitB),burst,react:R&&R.n,took:Math.round((1-mine)*100),mark:M&&M.n,ber:berserk&&!S.berLogged});if(berserk)S.berLogged=1;
+    S.log.unshift({id,dmg:Math.round(hitB),burst,react:R&&R.n,took:Math.round((1-mine)*100),mark:M&&M.n,ber:berserk&&!S.berLogged,chg:chg?(dodge?"ok":"hit"):null});S.chg=S.round%3===2?1:0;if(berserk)S.berLogged=1;
     ladClean(G);
     if(S.bhp<=0)rdEnd(G,true);else if(S.round>=RD_ROUNDS||!S.party.some(x=>S.hp[x]>0))rdEnd(G,false);
     S.sel=null;UI.modal={type:"raid"};render();};
@@ -81,14 +85,14 @@ function raidHTML(m){const R=rdS(G),B=rdBossOf(G),S=UI.raid&&UI.raid.boss?UI.rai
       <details class="ladguide"><summary>ปฏิกิริยาทั้งหมด (${Object.keys(RD_REACT).length})</summary><ul>${Object.entries(RD_REACT).map(([k,r])=>{const [mk,st]=k.split(">");const M=Object.values(RD_MARK).find(x=>x.k===mk);return `<li>${M.ic} รอย${M.n} + ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[st])||st)} = <b>${esc(r.n)}</b></li>`;}).join("")}</ul></details></div>
       <div class="mfoot">${!P.length?`<button class="btn gold need" disabled>ยังไม่มีนักมวยพร้อมชก</button>`:`<button class="btn gold" data-act="rdgo" ${left?"":"disabled"}>เริ่มศึก (เหลือ ${left} รอบ)</button>`}<button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
   const BB=RD_BOSS.find(b=>b.id===S.boss),pc=S.bhp/S.bmax,bars=5,ber=S.bhp<S.bmax*.5,MK=S.mark?Object.values(RD_MARK).find(x=>x.k===S.mark):null;
-  const party=S.party.map(id=>{const f=G.F[id];if(!f)return "";const sty=fightStyle(f),R=rdReact(S.mark,sty),out=!(S.hp[id]>0),same=S.last===id;
-    return `<button class="rdm${S.sel===id?" sel":""}${out?" out":""}${R&&!out?" react":""}" data-act="rdsel" data-v="${id}" ${out||S.done?"disabled":""}><img src="${faceSrc(id,out?"sad":"happy")}" alt=""><b>${esc(f.name)}</b>
-      <i class="rdhp"><u style="width:${Math.round((S.hp[id]||0)*100)}%"></u></i><small>${out?"หมดแรง":R?`⚡ ${esc(R.n)}`:same?"ล้า (ลงซ้ำ)":esc((typeof FSTYLE!=="undefined"&&FSTYLE[sty])||"")}</small></button>`;}).join("");
-  const log=S.log.slice(0,4).map(l=>`<li>${l.ber?`<b class="rdber">บอสคลั่ง!</b> `:""}<b>${esc((G.F[l.id]||{}).name||"")}</b> ทำได้ ${l.dmg}${l.react?` · <em class="rdrx">⚡ ${esc(l.react)} −${l.burst}</em>`:""} · โดน ${l.took}% · ทิ้งรอย${esc(l.mark||"")}</li>`).join("");
+  const party=S.party.map(id=>{const f=G.F[id];if(!f)return "";const sty=fightStyle(f),R=rdReact(S.mark,sty),out=!(S.hp[id]>0),same=S.last===id,dg=S.chg&&RD_CHG_DODGE.includes(sty);
+    return `<button class="rdm${S.sel===id?" sel":""}${out?" out":""}${R&&!out?" react":""}${S.chg&&!out&&RD_CHG_DODGE.includes(sty)?" dodge":""}" data-act="rdsel" data-v="${id}" ${out||S.done?"disabled":""}><img src="${faceSrc(id,out?"sad":"happy")}" alt=""><b>${esc(f.name)}</b>
+      <i class="rdhp"><u style="width:${Math.round((S.hp[id]||0)*100)}%"></u></i><small>${out?"หมดแรง":dg?(sty==="counter"?"หลบแล้วสวน":"หลบท่าใหญ่ได้"):R?`⚡ ${esc(R.n)}`:same?"ล้า (ลงซ้ำ)":esc((typeof FSTYLE!=="undefined"&&FSTYLE[sty])||"")}</small></button>`;}).join("");
+  const log=S.log.slice(0,4).map(l=>`<li>${l.ber?`<b class="rdber">บอสคลั่ง!</b> `:""}${l.chg==="hit"?`<b class="rdber">โดนท่าใหญ่!</b> `:l.chg==="ok"?`<b class="rdok">หลบท่าใหญ่!</b> `:""}<b>${esc((G.F[l.id]||{}).name||"")}</b> ทำได้ ${l.dmg}${l.react?` · <em class="rdrx">⚡ ${esc(l.react)} −${l.burst}</em>`:""} · โดน ${l.took}% · ทิ้งรอย${esc(l.mark||"")}</li>`).join("");
   const end=S.done?`<div class="rdend ${S.done}"><h2>${S.done==="win"?`ล้ม${esc(rdName(G,BB))}ได้!`:"บอสยังยืนอยู่"}</h2>${S.done==="win"?`<p class="ladstars">${"★".repeat(rdStars(S))}${"☆".repeat(3-rdStars(S))}</p>`:""}<p class="rdsc">คะแนน <b>${(S.score||0).toLocaleString()}</b>${S.pb?` · <span class="rdpb">สถิติใหม่!</span>`:` · สถิติ ${((rdS(G).score||{})[S.boss]||0).toLocaleString()}`}</p><p>🌟 +${S.coins}${S.dust?` · ✦ +${S.dust}`:""} · ปฏิกิริยา ${S.react} ครั้ง · ${S.round} ยก</p></div>`:"";
   return `<div class="rdw"><div class="rdboss fight${ber?" ber":""}" style="--bc:${BB.col}"><img class="rdbimg" src="${rdImg(BB.img)}" alt="" onerror="this.remove()"><div class="rdbtx"><small>ยก ${S.round}/${RD_ROUNDS}${ber?" · คลั่ง!":""}</small><h2>${esc(rdName(G,BB))}</h2>
       <div class="rdbars" role="img" aria-label="เลือดบอส ${Math.round(pc*100)}%">${Array.from({length:bars},(_,i)=>{const seg=clamp(pc*bars-i,0,1);return `<i><u style="width:${Math.round(seg*100)}%"></u></i>`;}).join("")}</div>
-      <p class="rdmark">${MK?`รอยบนตัวบอส: ${MK.ic} <b>${esc(MK.n)}</b>`:"ยังไม่มีรอย"}</p></div></div>
+      <p class="rdmark">${MK?`รอยบนตัวบอส: ${MK.ic} <b>${esc(MK.n)}</b>`:"ยังไม่มีรอย"}</p>${S.chg&&!S.done?`<p class="rdchg">บอสชาร์จท่าใหญ่! ยกนี้สาย${esc(FSTYLE.footwork)}หรือสาย${esc(FSTYLE.counter)}หลบได้</p>`:""}</div></div>
     ${end}<div class="rdparty">${party}</div>${log?`<ol class="rdlog">${log}</ol>`:""}</div>
     <div class="mfoot">${S.done?`<button class="btn gold" data-act="rdreset">กลับหน้าบอส</button>`:`${S.sel&&S.hp[S.sel]>0?`<button class="btn" data-act="rdgo1" data-v="sim">จำลอง</button><button class="btn gold" data-act="rdgo1" data-v="live">ส่ง${esc((G.F[S.sel]||{}).name||"")}ขึ้นชก!</button>`:`<button class="btn gold need" disabled>แตะเลือกนักมวยก่อน</button>`}`}<button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.raid=raidHTML;
@@ -100,3 +104,5 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   rdgo1:d=>{const S=UI.raid;if(S&&S.sel)rdRound(G,S.sel,d&&d.v==="live");},
   rdreset:()=>{UI.raid=null;render();},
 });
+/* dev (Man 18 Dec, test links jump straight to what changed): "#raiddev" opens the tag-team boss window on the current save with this week's tries refilled */
+(function(){if(typeof location==="undefined"||!/raiddev/.test(location.hash||""))return;setTimeout(()=>{try{if(!G||!G.F||!upgOn())return;const R=rdS(G);R.tries=0;UI.raid=null;UI.modal={type:"raid"};render();}catch(e){}},2500);})();

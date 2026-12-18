@@ -44003,5 +44003,12 @@
  " คน · ยังพร้อมไม่ครบ</button>": " fighters · not enough are ready</button>",
  "<button class=\"btn gold need\" disabled>ชั้นนี้ใช้ ": "<button class=\"btn gold need\" disabled>This floor needs ",
  "ศึกแท็กทีมบอส และลีกเดือน": "Tag-team boss battles and the monthly league",
- "<div class=\"sphrow off\"><span class=\"spic\">🌙</span><span><b>ฝันของปู่ชัย</b><small>เร็ว ๆ นี้</small></span></div>": "<div class=\"sphrow off\"><span class=\"spic\">🌙</span><span><b>Grandpa Chai's Dream</b><small>Coming soon</small></span></div>"
+ "<div class=\"sphrow off\"><span class=\"spic\">🌙</span><span><b>ฝันของปู่ชัย</b><small>เร็ว ๆ นี้</small></span></div>": "<div class=\"sphrow off\"><span class=\"spic\">🌙</span><span><b>Grandpa Chai's Dream</b><small>Coming soon</small></span></div>",
+ "<b class=\"rdok\">หลบท่าใหญ่!</b> ": "<b class=\"rdok\">Slipped the big move!</b> ",
+ "<b class=\"rdber\">โดนท่าใหญ่!</b> ": "<b class=\"rdber\">Big move landed!</b> ",
+ "หลบท่าใหญ่ได้": "Can slip the big move",
+ "<p class=\"rdchg\">บอสชาร์จท่าใหญ่! ยกนี้สาย": "<p class=\"rdchg\">The boss is charging a big move! This round a ",
+ "หรือสาย": " or ",
+ "หลบได้</p>": " girl can slip it</p>",
+ "หลบแล้วสวน": "Slip & counter"
 }

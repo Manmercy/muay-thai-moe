@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 FILES="engine chibi data story pixel pfx campart campcard audio ui crew spar quest chat xlove quizshow ghost pets tiger cup mgr baiyok pailin xlove2 vector scard guide daily xmas vault growth wmt casual qend qroute gtour upd pxemoji stats online invite arcs ladder cardup storymap shop raid dream pvp unlock popev ui2 dossier homefix desk pfxui upgstats"
-BUILD=$(cat src/*.js src/en/*.js src/i18n_dict.json src/style.css src/ui2.css | md5sum | cut -c1-10)
+BUILD=$(cat src/*.js src/en/*.js src/ja/*.js src/i18n_dict.json src/i18n_dict_ja.json src/style.css src/ui2.css | md5sum | cut -c1-10)
 LAZY="road region rgd rgd_baibua rgd_tabtim rgd_chaba rgd_alicia rgd_cards rgd_deep rgd_love branch epic epic2 rookie" # v1.90: the regional chapter ships as its own file, loaded once the chapter opens
 js(){ d=$1; echo 'window.__MTM_RAN=1;'; for f in $FILES; do if [ -f "src/$d$f.js" ]; then cat "src/$d$f.js"; else cat "src/$f.js"; fi; echo; done | grep -v '^if(typeof module'; }
 {
@@ -33,10 +33,12 @@ echo '</body></html>'
 } > index.html
 # v1.87: English code and the dictionary are separate files, loaded only when needed
 js "en/" > en.js
+js "ja/" > ja.js # v1.92: Japanese (untranslated lines fall back to English)
+{ printf "window.__MTM_DICT_JA="; cat src/i18n_dict_ja.json; echo ";"; } > i18n-ja.js
 { printf "window.__MTM_DICT="; cat src/i18n_dict.json; echo ";"; } > i18n.js; rm -f i18n.json
 sed "s/__BUILD__/$BUILD/" src/sw.js > sw.js
 # v1.91.326: the live version, so a tab left open for days can notice an update (src/upd.js)
 printf '{"v":"%s"}\n' "$(grep -o 'VERSION="[0-9.]*"' src/ui.js | head -1 | cut -d'"' -f2)" > version.json
 lazy(){ d=$1; for f in $LAZY; do if [ -f "src/$d$f.js" ]; then cat "src/$d$f.js"; else cat "src/$f.js"; fi; echo; done | grep -v '^if(typeof module'; }
-lazy "" > region.js; lazy "en/" > region-en.js
+lazy "" > region.js; lazy "en/" > region-en.js; lazy "ja/" > region-ja.js
 echo "built index.html en.js i18n.js region.js region-en.js sw.js version.json ($BUILD)"

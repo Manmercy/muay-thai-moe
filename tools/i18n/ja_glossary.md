@@ -1,0 +1,88 @@
+# 日本語 glossary — Muay Thai Moe (Thai → Japanese)
+
+Source is the Thai text. Names are katakana. Use this table for every batch so names and terms stay the same everywhere.
+
+## Main cast and how they talk
+| Thai | Japanese | Voice in Japanese |
+|---|---|---|
+| ผู้จัดการ (the player) | マネージャー | — |
+| กะทิ | カティ | 一人称「わたし」 · bright, polite to the manager (です/ます, casual with friends) · never cold or number-talk |
+| มะลิ (มะลิ…~) | マリ | refers to herself as 「マリ」 · chatty, 「〜♪」「〜です～」 · when angry a southern edge slips out (rougher, short) |
+| ริน | リン | 一人称「私」 · short です/ます, dry, numbers at most once a scene |
+| พลอย | プロイ | 一人称「私」 · short plain sentences, no です in camp, calm · juniors call her 「プロイ姉」, she calls herself 「姉さん」 to juniors when Thai has พี่ |
+| ฟ้า (ฟ้า…นะ!) | ファー | refers to herself as 「ファー」 · tsundere 「〜なんだからね！」「べ、別に〜」 · calls the manager 「あんた」 |
+| ครูแดง | クルー・デーン (short: クルー) | 一人称「ワシ」 · gruff, warm, calls people 「お前」 · male |
+| ใบหยก | バイヨック | flat, counts things, no です-ending, never 「バイヨック」 for herself |
+| ไพลิน | パイリン | sharp, data words, polite to outsiders |
+| ใบบัว / ทับทิม / ชบา / อลิเซีย | バイブア / タプティム / チャバー / アリシア | regional champions |
+| ป้าแต๋ว | テーウおばさん | |
+| ปู่ชัย | チャイじいちゃん | Kati's grandpa |
+| นุ่น | ヌン | Kati's best friend |
+| แพรว | プレーウ | Rin's friend |
+| พี่โจ้ | ジョー兄さん | |
+| นางตานี | ナーン・ターニー | banana-tree spirit |
+| ไอ้ตุ่ม / ไอ้ตุ๋ย | トゥム / トゥイ | thieves (ไอ้ = rough → no honorific) |
+| เสี่ยหมวกทองคำ | 金ヘルメットの親分 | 一人称「俺様」, calls others 「てめえ」 |
+| แก๊งหมวกทอง / หมวกทองกรุ๊ป | 金ヘルメット団 / 金ヘルメット・グループ | |
+| เถ้าแก่เสือ | 虎のボス(タオケー・スア) first time, then タオケー・スア | |
+| ครูนุช | ヌット先生 | village school teacher |
+| ลุงจันทร์ | ジャンおじさん | |
+| ป้าศรี | シーおばさん | |
+| คุณเกริก | クルーク氏 | |
+| ลดา | ラダー | |
+| มิ้นท์ | ミント | |
+| เพชรา / เวกา / เมษา / ไนท์ | ペッチャラー / ヴェガ / メーサー / ナイト | |
+
+## Places and groups
+| Thai | Japanese |
+|---|---|
+| ค่ายศิริชัย / ศิริชัย | シリチャイジム / シリチャイ |
+| ค่าย (camp) | ジム (in UI: ジム) |
+| ค่ายพยัคฆ์ทอง | 黄金虎ジム |
+| ค่ายเวกเตอร์ | ベクタージム |
+| นาคา / นาคาลีก | ナーガ / ナーガリーグ |
+| เชียงใหม่ · ประตูท่าแพ · แม่น้ำปิง | チェンマイ · ターペー門 · ピン川 |
+| โรงเรียนบ้านดอยหอม | ドイホーム村の学校 |
+
+## Muay Thai and game terms
+| Thai | Japanese |
+|---|---|
+| มวยไทย | ムエタイ |
+| ไหว้ครู | ワイクルー |
+| หมัด · เตะ · เข่า · ศอก · ล็อกคอ | パンチ · キック · ヒザ · ヒジ · 首相撲 |
+| ยก | ラウンド |
+| ชนะน็อก / ชนะคะแนน / เสมอ | KO勝ち / 判定勝ち / 引き分け |
+| เข็มขัด | ベルト |
+| ชื่อเสียง (ค่าย) | 名声 |
+| ความล้า | 疲労 |
+| ขวัญกำลังใจ | 士気 |
+| ความสนิท / หัวใจ (♥) | 親密度 / ハート |
+| ความไว้ใจ | 信頼 |
+| ความสวยค่าย | ジムの美観 |
+| สปอนเซอร์ | スポンサー |
+| การ์ด · ตู้การ์ด | カード · ガチャ |
+| จบสัปดาห์ | 週を終える |
+| สัปดาห์ / ฤดูกาล / ปี | 週 / シーズン / 年目 |
+| ฿ (baht) | ฿ (keep the sign) |
+| ข้าวซอย · ส้มตำ · ขนมครก | カオソーイ · ソムタム · カノムクロック |
+| ลอยกระทง · สงกรานต์ · ยี่เป็ง | ロイクラトン · ソンクラーン · イーペン |
+
+## Rules for translators
+- Translate from the Thai; the English line is a reference only.
+- Template chunks (pieces around `${…}`) keep their order — write Japanese that still reads naturally around the fixed variables; drop the spaces Thai/English put around them.
+- Keep HTML tags, `\n`, emoji and `฿` exactly.
+- Player choices never use です/ます-speech markers that tie the manager to a gender (no 僕/俺/私 for the manager unless the Thai has a pronoun); prefer neutral short lines.
+- Real brand names stay parody names (as in Thai).
+
+## Added in sections 1–2
+| Thai | Japanese |
+|---|---|
+| ผู้ใหญ่จำนงค์ | チャムノン村長 |
+| ไอ้กำปั้นเหล็ก (Fah's cat) | テッケン |
+| ครูอ้อย · ครูใหญ่ | オーイ先生 · 校長先生 |
+| ชบา · อลิเซีย · ใบบัว · ทับทิม | チャバー · アリシア · バイブア · タプティム |
+| แม่ไม้ / ลูกไม้มวยไทย | メーマイ / ルークマイ |
+| ติดตัว (passive) · ขั้นปรมาจารย์ · ขั้นตำนาน | パッシブ · 達人級 · 伝説級 |
+| แรงหมัด / หมัดแม่น / คะแนนหมัด | パンチ威力 / パンチ精度 / パンチの採点 (same for キック・ヒジ・ヒザ) |
+| ป้องกันวงใน · หลบ · สวนกลับ · คำสั่งพักยก | 接近戦の防御 · 回避 · カウンター · インターバル指示 |
+| Fighter names | katakana, camp prefix kept: ナムプン・ソー.ウィライポーン |
