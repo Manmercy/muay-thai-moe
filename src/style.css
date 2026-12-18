@@ -5137,3 +5137,8 @@ html.ui2 .btn.need[disabled]{opacity:.85;filter:none}
 .drwk{background:none;border:0;color:#b9a9d6;font:inherit;font-size:13px;text-decoration:underline;padding:10px 4px;min-height:44px;cursor:pointer}
 .drwk.ask{color:#ff8a8a;font-weight:700;text-decoration:none;border:2px solid #ff6b6b;border-radius:8px;padding:8px 12px}
 .sphrow.off{opacity:.55;cursor:default}
+/* v1.91.506 (Man 18 Dec: "แก้" — right edge cut off on phones): the page grid and booking cards could grow wider than the screen */
+main.pxscroll{grid-template-columns:minmax(0,1fr)}
+.bookcard>.oflav{grid-column:1/-1}
+.ytchip{box-sizing:border-box;max-width:100%}
+.camp-wrap>.ytchip{width:calc(100% - 20px)}
