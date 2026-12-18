@@ -9292,7 +9292,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.504";
+const VERSION="1.91.505";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -23922,8 +23922,10 @@ if(typeof ACT!=="undefined"){
    - "ซีซัน" in the header instead of "ปีที่"
    - a level cap per arc (numbers waiting for Man's approval)
    Hidden behind UPG_LIVE; testers open it with #upgdev. */
-const UPG_LIVE=false;
-function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(UPG_LIVE)return true;
+const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live except Grandpa's dream (DREAM_LIVE) */
+const DREAM_LIVE=false; /* dream waits for its sprites; testers still see it with #upgdev */
+function dreamOn(){if(!upgOn())return false;if(DREAM_LIVE)return true;try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
+function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(typeof window!=="undefined"&&window.__upgOff)return false; /* tests of the classic story order */if(UPG_LIVE)return true;
   try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
 const UPG_MODAL={};
 const saArcSeenK=(G,k)=>!!(G.seen&&G.seen[k]);
@@ -24485,7 +24487,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 /* v1.91.494 hidden upgrade (Man, 16 Dec: "each mode its own coin, to trade for that mode's rewards — more variety in the economy").
    Three currencies in all: star shards (✦, the gacha) · tower coins (🌟, the Ladder and the monthly league) · battle marks (🏅, PvP).
    Each mode has its own shop: an outfit and a title only that mode sells, plus a few monthly-limited helpers (spark points, shards, EXP). */
-const SHOP_CUR={tower:{n:"Star coins",ic:"🌟",k:"tcoin",from:"Grandpa Chai's Dream, the tag-team boss raid and the monthly league"},pvp:{n:"Battle Marks",ic:"🏅",k:"pmark",from:"Shadow Battles (PvP)"}};
+const SHOP_CUR={tower:{n:"Star coins",ic:"🌟",k:"tcoin",get from(){return typeof dreamOn==="function"&&dreamOn()?"Grandpa Chai's Dream, the tag-team boss raid and the monthly league":"Tag-team boss battles and the monthly league";}},pvp:{n:"Battle Marks",ic:"🏅",k:"pmark",from:"Shadow Battles (PvP)"}};
 const shopBal=(G,c)=>(G&&G[SHOP_CUR[c].k])||0;
 function shopGain(G,c,n){if(!G||!n||!SHOP_CUR[c])return 0;const k=SHOP_CUR[c].k;G[k]=(G[k]||0)+n;return n;}
 const shopOwn=(G,id)=>!!(G.shopOwn&&G.shopOwn[id]);
@@ -24817,7 +24819,7 @@ function dreamHTML(){const D=drS(G),R=D.run;
     <div class="mfoot">${foot}<button class="btn primary" data-act="closeModal" title="Close the window; you can keep climbing later">Pause</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.dream=dreamHTML;
 if(typeof ACT!=="undefined")Object.assign(ACT,{
-  dreamopen:()=>{if(!upgOn())return;UI.drWakeAsk=0;UI.modal={type:"dream"};render();},
+  dreamopen:()=>{if(!dreamOn())return;UI.drWakeAsk=0;UI.modal={type:"dream"};render();},
   drlv:d=>{UI.drLv=+d.v;render();},
   drpick:d=>{const cur=(UI.drPick||[]).slice(),i=cur.indexOf(d.v);if(i>=0)cur.splice(i,1);else{if(cur.length>=3)cur.shift();cur.push(d.v);}UI.drPick=cur;render();},
   drread:d=>{UI.drRead=UI.drRead===+d.v?null:+d.v;render();},
@@ -24918,17 +24920,17 @@ const SP_AT={lad:16,raid:51,league:62,pvp:105}; /* raid lands in the off-season 
 function spU(G){const U=G.spU=G.spU||{},now=typeof absWeek==="function"?absWeek(G):0;
   const n3=Object.values(G.F||{}).filter(f=>f&&f.camp==="player").length>=3;
   if(U.lad==null&&now>=SP_AT.lad)U.lad=now;
-  if(U.lad!=null&&U.raid==null&&n3&&now>=Math.max(SP_AT.raid,U.lad+SP_GAP))U.raid=now;
+  if(U.lad!=null&&U.raid==null&&n3&&now>=Math.max(SP_AT.raid,U.lad+(typeof dreamOn==="function"&&!dreamOn()?0:SP_GAP)))U.raid=now; /* dream hidden: no wait behind a mode nobody can see */
   if(U.lad!=null&&U.league==null&&(now>=SP_AT.league||(ladS(G).best||0)>=10)&&now>=Math.max(U.lad,U.raid||0)+SP_GAP)U.league=now;
   if(U.lad!=null&&U.pvp==null&&now>=Math.max(SP_AT.pvp,(U.league||U.lad)+SP_GAP))U.pvp=now;
   return U;}
 function spOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null};}
 function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad)return true;if(o.league&&!T.league)return true;if(o.pvp&&!T.pvp)return true;if(o.raid&&!T.raid)return true;return false;}
 function spHubHTML(){const o=spOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
-  const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sprow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
-    :`<div class="sprow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
+  const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sphrow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
+    :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">Off the calendar · no week used, no fatigue, no injuries</p><div class="splist">
-    ${typeof drS==="function"?row(o.lad,"dreamopen","","🌙","Grandpa Chai's Dream",`${esc(DR_LV[drS(G).lvl||1].n)} · record ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · a dream in progress":""}`,"Opens Year 1, Week 16"):row(o.lad,"ladopen","tower","🌟","Ring Ladder",`Floor ${L.best}/${LAD_FLOORS}`,"Opens Year 1, Week 16")}
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>Grandpa Chai's Dream</b><small>Coming soon</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","Grandpa Chai's Dream",`${esc(DR_LV[drS(G).lvl||1].n)} · record ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · a dream in progress":""}`,"Opens Year 1, Week 16"):row(o.lad,"ladopen","tower","🌟","Ring Ladder",`Floor ${L.best}/${LAD_FLOORS}`,"Opens Year 1, Week 16")}
     ${row(o.raid,"raidopen","","💀","Tag-team Boss Raid",typeof rdS==="function"?`This week's boss: ${esc(rdName(G,rdBossOf(G)))} · ${rdMax(rdS(G))-rdS(G).tries}`:"","Opens after the Year 1 season")}
     ${row(o.league,"ladopen","month","🏆","Monthly Masters League",`${ladStars(M)}/36 stars · resets each month`,"Opens early Year 2")}
     ${row(o.pvp,"pvpopen","fight","⚔️","Shadow Battles (PvP)",`Rating ${P.r|0} · ${(P.max||PVP_DAY)-P.used}`,"Opens early Year 3")}</div>
@@ -24973,7 +24975,7 @@ if(typeof ACT!=="undefined"){
 function spAnnounce(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.title||UI.tab!=="home")return;
   /* share Kru Daeng's one-new-feature-a-week budget with growth.js (G.featTw), and stay quiet in a big fight week */
   const gw=typeof gameWeek==="function"?gameWeek(G):0;if(G.featTw===gw||(typeof bigWeek==="function"&&bigWeek(G)))return;
-  const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&!A[k]){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}
+  const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&!A[k]&&(k!=="lad"||dreamOn())){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{spAnnounce();}catch(e){}},4000);
 
 /* v1.91.456 (Man: "a new save is still cluttered — start leaner, open new features slowly, and have Kru Daeng teach each one").

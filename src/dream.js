@@ -186,7 +186,7 @@ function dreamHTML(){const D=drS(G),R=D.run;
     <div class="mfoot">${foot}<button class="btn primary" data-act="closeModal" title="ปิดหน้าต่าง กลับมาไต่ต่อได้">พักไว้ก่อน</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.dream=dreamHTML;
 if(typeof ACT!=="undefined")Object.assign(ACT,{
-  dreamopen:()=>{if(!upgOn())return;UI.drWakeAsk=0;UI.modal={type:"dream"};render();},
+  dreamopen:()=>{if(!dreamOn())return;UI.drWakeAsk=0;UI.modal={type:"dream"};render();},
   drlv:d=>{UI.drLv=+d.v;render();},
   drpick:d=>{const cur=(UI.drPick||[]).slice(),i=cur.indexOf(d.v);if(i>=0)cur.splice(i,1);else{if(cur.length>=3)cur.shift();cur.push(d.v);}UI.drPick=cur;render();},
   drread:d=>{UI.drRead=UI.drRead===+d.v?null:+d.v;render();},

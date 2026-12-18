@@ -5044,9 +5044,9 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .fseg button.on{background:#3a2d63;color:#fff;box-shadow:0 2px 0 #241b42}.fseg button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .fdot{position:absolute;top:9px;right:14px;width:9px;height:9px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 2px #1b1630}
 .sphub h3{margin:0}.splist{display:grid;gap:6px;margin-top:10px}
-.sprow{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:10px;background:#241d3c;color:#fff;font:inherit;text-align:left;cursor:pointer}
-.sprow .spic{font-size:22px;text-align:center}.sprow span{display:grid;gap:2px}.sprow small{font-size:12px;color:#c9bde8}.sprow i{font-style:normal;font-size:22px;color:#8d82ad}
-.sprow:hover:not(.lock){background:#2e2550}.sprow.lock{opacity:.55;cursor:default}.sprow:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sphrow{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:10px;background:#241d3c;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.sphrow .spic{font-size:22px;text-align:center}.sphrow span{display:grid;gap:2px}.sphrow small{font-size:12px;color:#c9bde8}.sphrow i{font-style:normal;font-size:22px;color:#8d82ad}
+.sphrow:hover:not(.lock){background:#2e2550}.sphrow.lock{opacity:.55;cursor:default}.sphrow:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .spcoins{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.spcoins .btn{flex:1;min-height:44px}
 .arcchip{grid-template-columns:auto 1fr auto!important;margin:0 0 10px}
 .arcchip-t{display:grid;gap:3px;min-width:0}.arcchip-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5136,3 +5136,4 @@ html.ui2 .btn.need[disabled]{opacity:.85;filter:none}
 .drwkrow{text-align:right;margin:10px 0 0}
 .drwk{background:none;border:0;color:#b9a9d6;font:inherit;font-size:13px;text-decoration:underline;padding:10px 4px;min-height:44px;cursor:pointer}
 .drwk.ask{color:#ff8a8a;font-weight:700;text-decoration:none;border:2px solid #ff6b6b;border-radius:8px;padding:8px 12px}
+.sphrow.off{opacity:.55;cursor:default}

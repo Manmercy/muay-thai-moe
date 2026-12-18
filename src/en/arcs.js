@@ -8,8 +8,10 @@
    - "ซีซัน" in the header instead of "ปีที่"
    - a level cap per arc (numbers waiting for Man's approval)
    Hidden behind UPG_LIVE; testers open it with #upgdev. */
-const UPG_LIVE=false;
-function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(UPG_LIVE)return true;
+const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live except Grandpa's dream (DREAM_LIVE) */
+const DREAM_LIVE=false; /* dream waits for its sprites; testers still see it with #upgdev */
+function dreamOn(){if(!upgOn())return false;if(DREAM_LIVE)return true;try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
+function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(typeof window!=="undefined"&&window.__upgOff)return false; /* tests of the classic story order */if(UPG_LIVE)return true;
   try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
 const UPG_MODAL={};
 const saArcSeenK=(G,k)=>!!(G.seen&&G.seen[k]);

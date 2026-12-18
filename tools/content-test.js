@@ -198,13 +198,13 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     for(let k=0;k<7;k++)walkL(g,E('pl_ms_'+k).steps);
     const C=Object.values(CARDS).filter(c=>c.c==='pailin');if(C.filter(c=>c.xl).length!==9||C.filter(c=>c.g).length!==8)throw Error('cards '+C.length);for(const c of C)walkL(g,c.steps);
     if(n<120)throw Error('lines '+n);return true;});
-  test('Arcs run in order: Vector waits for the Golden Tiger to close, the regional chapter waits for Vector + 2 provincial titles',()=>{
+  test('Arcs run in order: Vector waits for the Golden Tiger to close, the regional chapter waits for Vector + 2 provincial titles',()=>{window.__upgOff=true;try{
     const g=fresh();G=g;g.season=4;g.week=1;arcSync(g);if(g.arcs.vector!=null)throw Error('vector before tiger');
     g.season=5;arcSync(g);if(g.arcs.vector!==5)throw Error('fallback y5 '+g.arcs.vector);
     const h=fresh();G=h;h.season=3;h.week=20;tgF(h).tgAbs=absWeek(h)-30;arcSync(h);if(h.arcs.vector!=null)throw Error('during tiger');
     tgF(h).tgEnd='won';tgF(h).tgEndAbs=absWeek(h);h.week=40;arcSync(h);if(h.arcs.vector!=null)throw Error('same season');
     h.season=4;h.week=1;arcSync(h);if(h.arcs.vector!==4)throw Error('next season '+h.arcs.vector);
-    h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.seen.y5_vector_resolve=1;return regionReady(h);});
+    h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.seen.y5_vector_resolve=1;return regionReady(h);}finally{window.__upgOff=false;}});
   test('Manager story: the girls find out one at a time; Mom and Dad call in order, eight weeks apart, then small calls; old saves join mid-way',()=>{
     const walk=(g,steps,pick)=>{for(const st of steps){if(st.fx)st.fx(g);if(st.inject)walk(g,st.inject(g)||[],pick);if(st.choice){const c=st.choice[Math.min(pick,st.choice.length-1)];if(c.fx)c.fx(g);if(c.then)walk(g,c.then,pick);}}};
     const ev=id=>EVENTS.find(e=>e.id===id);const g=fresh();G=g;joinCamp(g,'mali',1500);joinCamp(g,'rin',1500);
@@ -213,7 +213,7 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     if(g.flags.mgCall<MG_CALLS.length+3)throw Error('calls '+g.flags.mgCall+' fired '+n);
     const h=fresh();G=h;h.season=5;h.week=10;if(!ev('mg_call').when(h))throw Error('old save');if(h.flags.mgCall!==MG_CALLS.length)throw Error('old save index '+h.flags.mgCall);
     if(ev('mg_year').when(h))throw Error('year on old save');return true;});
-  test('District Cup (year 2): 3 rounds, Golden Tiger final with Ploy & Fah, then Fah is let go (free) and Ploy\'s knee story starts — joins wait for the final',()=>{
+  test('District Cup (year 2): 3 rounds, Golden Tiger final with Ploy & Fah, then Fah is let go (free) and Ploy\'s knee story starts — joins wait for the final',()=>{window.__upgOff=true;try{
     const walk=(g,steps,pick)=>{for(const st of steps){if(st.fx)st.fx(g);if(st.inject)walk(g,st.inject(g)||[],pick);if(st.choice){const c=st.choice[Math.min(pick,st.choice.length-1)];if(c.fx)c.fx(g);if(c.then)walk(g,c.then,pick);}}};
     const ev=id=>EVENTS.find(e=>e.id===id);const g=fresh();G=g;g.season=2;g.week=1;for(const id of ['mali','rin'])joinCamp(g,id,1800);g.F.fah.met=true;g.F.ploy.met=true;g.F.fah.bond=60;g.seen.fah_trainer=true;
     cupWeekly(g);if(!g.cup)throw Error('no cup');g.week=11;if(ev('fah_join').when(g))throw Error('Fah joins before the final');g.week=2;
@@ -228,8 +228,8 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     const h=fresh();G=h;h.season=2;h.week=1;cupWeekly(h);h.week=2;walk(h,ev('cup_open').steps,0);h.week=6;walk(h,ev('cup_r1').steps,0);const B=h.bookings.filter(b=>b.cup===1);B.forEach(b=>cupRecord(h,b,'L'));h.bookings=h.bookings.filter(b=>!b.cup);
     h.week=9;walk(h,ev('cup_r1_res').steps,0);if(!h.cup.out)throw Error('out');h.week=13;if(ev('cup_r2').when(h))throw Error('r2 after out');h.week=23;if(!ev('cup_watch').when(h))throw Error('watch');walk(h,ev('cup_watch').steps,0);if(!h.cup.done)throw Error('done');
     /* a save already past week 3 of year 2 never gets the cup */
-    const k=fresh();G=k;k.season=2;k.week=10;cupWeekly(k);return !k.cup;});
-  test('Vector arc in one year: Pailin wants Ploy — 2 data challenges, the family, the price, Korat; won / kept / loan / legacy saves',()=>{
+    const k=fresh();G=k;k.season=2;k.week=10;cupWeekly(k);return !k.cup;}finally{window.__upgOff=false;}});
+  test('Vector arc in one year: Pailin wants Ploy — 2 data challenges, the family, the price, Korat; won / kept / loan / legacy saves',()=>{window.__upgOff=true;try{
     const walk=(g,steps,pick)=>{for(const st of steps){if(st.fx)st.fx(g);if(st.inject)walk(g,st.inject(g)||[],pick);if(st.choice){const c=st.choice[Math.min(pick,st.choice.length-1)];if(c.fx)c.fx(g);if(c.then)walk(g,c.then,pick);}}};
     const ev=id=>EVENTS.find(e=>e.id===id);
     const mk=()=>{const g=fresh();G=g;g.season=3;g.week=40;for(const id of ['fah','ploy','mali','rin'])joinCamp(g,id,1800);g.F.ploy.injury=0;g.F.fah.injury=0;g.flags.ployJoinedAbs=absWeek(g)-60;
@@ -264,7 +264,7 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     /* no Ploy in camp, or the old story already started → the old two-year version */
     const L=fresh();G=L;L.season=5;L.week=1;ensureVector(L);if(!L.vec.legacy||L.F.vector_A)throw Error('legacy no ploy');
     const M=mk();M.vec=null;M.seen.y4_pailin_arrive=true;vecInit(M);if(!M.vec.legacy)throw Error('legacy seen');
-    return true;});
+    return true;}finally{window.__upgOff=false;}});
   test('Golden Tiger arc: opens only with Fah + Ploy, books Fah–Baiyok and Ploy–Petchara, reckoning win/lose/rematch, Baiyok leaves after it',()=>{const g=fresh();G=g;g.season=2;g.week=3;
     joinCamp(g,'fah',1800);g.flags.fahJoinedAbs=absWeek(g)-8;makeProdigy(g,'B','fah');makeProdigy(g,'A','ploy');const ev=id=>EVENTS.find(e=>e.id===id);
     if(tgT(g)!==-1||ev('tg_gate').when(g))throw Error('open without Ploy');joinCamp(g,'ploy',1800);g.flags.ployJoinedAbs=absWeek(g);g.F.ploy.injury=0;

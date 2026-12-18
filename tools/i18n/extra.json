@@ -43633,7 +43633,7 @@
  "\" data-act=\"fsub\" data-v=\"main\">ไฟต์หลัก</button><button role=\"tab\" aria-selected=\"": "\" data-act=\"fsub\" data-v=\"main\">Main fights</button><button role=\"tab\" aria-selected=\"",
  " · ร้านตราศึก</button></div></section>": " · Battle Mark shop</button></div></section>",
  " · ร้านหอคอย</button><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"pvp\" ": " · Tower shop</button><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"pvp\" ",
- "\n    <div class=\"sprow lock soon\" aria-disabled=\"true\"><span class=\"spic\">👹</span><span><b>ศึกแท็กทีมบอส</b><small>เร็ว ๆ นี้</small></span></div></div>\n    <div class=\"spcoins\"><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"tower\" ": "\n    <div class=\"sprow lock soon\" aria-disabled=\"true\"><span class=\"spic\">👹</span><span><b>Tag-team Boss Raid</b><small>Coming soon</small></span></div></div>\n    <div class=\"spcoins\"><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"tower\" ",
+ "\n    <div class=\"sphrow lock soon\" aria-disabled=\"true\"><span class=\"spic\">👹</span><span><b>ศึกแท็กทีมบอส</b><small>เร็ว ๆ นี้</small></span></div></div>\n    <div class=\"spcoins\"><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"tower\" ": "\n    <div class=\"sphrow lock soon\" aria-disabled=\"true\"><span class=\"spic\">👹</span><span><b>Tag-team Boss Raid</b><small>Coming soon</small></span></div></div>\n    <div class=\"spcoins\"><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"tower\" ",
  "เปิดหลังจบ ARC 1": "Opens after ARC 1",
  "เรตติ้ง ": "Rating ",
  "/36 ★ · รีเซ็ตต้นเดือน": "/36 ★ · resets each month",
@@ -43951,7 +43951,7 @@
  "📘 เนื้อเรื่อง": "📘 Story",
  " · ชนะครั้งแรกของวันได้ 🏅 +": " · first win of the day 🏅 +",
  "📜 ผ่านด่านเนื้อเรื่อง": "📜 Story step cleared",
- "\n    <div class=\"sprow lock soon\" aria-disabled=\"true\"><span class=\"spic\">💀</span><span><b>ศึกแท็กทีมบอส</b><small>เร็ว ๆ นี้</small></span></div></div>\n    <div class=\"spcoins\"><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"tower\" ": "\n    <div class=\"sprow lock soon\" aria-disabled=\"true\"><span class=\"spic\">💀</span><span><b>Tag-team Boss Raid</b><small>Coming soon</small></span></div></div>\n    <div class=\"spcoins\"><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"tower\" ",
+ "\n    <div class=\"sphrow lock soon\" aria-disabled=\"true\"><span class=\"spic\">💀</span><span><b>ศึกแท็กทีมบอส</b><small>เร็ว ๆ นี้</small></span></div></div>\n    <div class=\"spcoins\"><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"tower\" ": "\n    <div class=\"sphrow lock soon\" aria-disabled=\"true\"><span class=\"spic\">💀</span><span><b>Tag-team Boss Raid</b><small>Coming soon</small></span></div></div>\n    <div class=\"spcoins\"><button class=\"btn sm\" data-act=\"shopopen\" data-v=\"tower\" ",
  "<button class=\"btn sm\" data-act=\"arcmap\">📜 แผนที่เนื้อเรื่อง</button>": "<button class=\"btn sm\" data-act=\"arcmap\">📜 Story map</button>",
  "<button class=\"campmap\" data-act=\"arcmap\" aria-label=\"แผนที่เนื้อเรื่อง\">📜</button>": "<button class=\"campmap\" data-act=\"arcmap\" aria-label=\"Story map\">📜</button>",
  "ชนะแล้วเรตติ้งขึ้น ได้ 🏅 ตราศึกไปแลกของที่ร้านตราศึก · แพ้ก็ยังได้ตรานิดหน่อย": "Wins raise your rating and earn 🏅 Battle Marks for the Battle Mark shop · losses still pay a few",
@@ -44001,5 +44001,7 @@
  "<p class=\"meta center\">มีนักมวยพร้อม ": "<p class=\"meta center\">Fighters ready: ",
  "<p class=\"meta center\">ตอนนี้ไม่มีนักมวยพร้อมชก (บาดเจ็บหรือไม่อยู่ค่าย) · หายแล้วค่อยกลับมาฝันนะ</p>": "<p class=\"meta center\">No fighter is ready right now (injured or away) · come back to dream once they recover</p>",
  " คน · ยังพร้อมไม่ครบ</button>": " fighters · not enough are ready</button>",
- "<button class=\"btn gold need\" disabled>ชั้นนี้ใช้ ": "<button class=\"btn gold need\" disabled>This floor needs "
+ "<button class=\"btn gold need\" disabled>ชั้นนี้ใช้ ": "<button class=\"btn gold need\" disabled>This floor needs ",
+ "ศึกแท็กทีมบอส และลีกเดือน": "Tag-team boss battles and the monthly league",
+ "<div class=\"sphrow off\"><span class=\"spic\">🌙</span><span><b>ฝันของปู่ชัย</b><small>เร็ว ๆ นี้</small></span></div>": "<div class=\"sphrow off\"><span class=\"spic\">🌙</span><span><b>Grandpa Chai's Dream</b><small>Coming soon</small></span></div>"
 }
