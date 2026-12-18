@@ -1221,7 +1221,9 @@ details.skhelp summary{color:var(--muted);font-size:13px}
 .fight.isdone .live{display:none}.fight.isdone .caption.ov{display:none}
 .fight.isdone .result{padding:10px;gap:5px}.fight.isdone .result .big{font-size:clamp(28px,6vw,40px)}
 .fight.isdone .insight{margin:0;padding:6px 10px;font-size:13px}.fight.isdone .statgrid{font-size:13px;gap:1px 10px}
-@media (max-height:720px){.fight.incorner .stagewrap{display:none}.fight.incorner .fhead{position:sticky;top:0}
+/* v1.91.512 (Man, phone): iOS Safari measures media height with its toolbars hidden, so a ~660px visible screen still read as >720 and the ring + corner overflowed (and jumped as the toolbars slid) — phones always drop the ring at the corner */
+@media (max-height:720px),(max-width:760px){.fight.incorner .stagewrap{display:none}.fight.incorner .fhead{position:sticky;top:0}}
+@media (max-height:720px){
   .fight.isdone #fstage{height:15vh}.fight.isdone .obub{display:none}}
 
 /* v1.29 skill tree */
@@ -4542,7 +4544,8 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .grow{grid-column:2/-1;height:100%;border-top:1px solid rgba(255,255,255,.06);background:repeating-linear-gradient(90deg,transparent 0 calc(400%/52 - 1px),rgba(255,255,255,.07) calc(400%/52 - 1px) calc(400%/52))}
 .gsel{background:rgba(242,193,78,.1);height:100%;pointer-events:none}
 .gcut{width:1px;justify-self:end;height:100%;background:rgba(242,193,78,.35);pointer-events:none}
-.gnow{width:2px;justify-self:center;height:100%;background:var(--gold);box-shadow:0 0 6px var(--gold);pointer-events:none;z-index:3}
+/* v1.91.512: scoped — a bare .gnow squeezed the Santa-gang / thief run panels (same class name) into a 2px column */
+.gantt .gnow,.glegend .gnow{width:2px;justify-self:center;height:100%;background:var(--gold);box-shadow:0 0 6px var(--gold);pointer-events:none;z-index:3}
 .gb{height:8px;z-index:1}.gb.inj{background:#e2475a}.gb.tr{background:#9b62e0}.gb.aw{background:#6b7280}
 .gd{width:9px;height:9px;justify-self:center;z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.6)}.gd.w{background:var(--green)}.gd.l{background:#e2475a}.gd.d{background:#a097c0}.gd.nx{background:transparent;box-shadow:inset 0 0 0 2px var(--gold)}
 .glegend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 10px;font-size:11px;color:var(--muted)}.glegend span{display:inline-flex;align-items:center;gap:4px}

@@ -105,7 +105,13 @@ function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="l
   if(m.kind==="loan")return typeof loanOk==="function"&&loanOk(G)?"act":"";if(m.kind==="job"||m.kind==="event")return "act";return "";}
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
 function mailDel(ids){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||mailKeep(m));return n0-G.mail.length;}
-function mailBadge(){if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
+/* v1.91.512 (Man): festival letters leave the mailbox by themselves once their time is up — Loy Krathong 8 game weeks after it arrived,
+   Christmas once the real festival window has closed. Scores, outfits and rewards stay in the save; only the letter goes. */
+const EV_MAIL_WEEKS=8;
+function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek(G);
+  const gone=m=>m.kind==="event"&&((m.ev==="loy"&&now-(((m.season||1)-1)*52+(m.wk||1))>=EV_MAIL_WEEKS)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
+  if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
+function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
 const BILLS=[["เทศบาลตำบล",G=>`ค่าปรับ: ${petIntro(G,"rooster")}ขันเสียงดังเกินเกณฑ์ตอนตีสี่ (ร้องเรียน 14 ราย)`,300,G=>hasPet(G,"rooster")],
  ["ลุงหวังวินมอไซค์","ค่าซ่อมกระจกหน้ารถ ลูกเตะหลุดจากกระสอบลอยข้ามรั้วมา",800],
@@ -330,7 +336,7 @@ function questExtra(done,rng){if(!G||G.ended)return false;G.gang=G.gang||{st:0,n
 function loyMailHot(m){evSettle(m);if(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow"))return !m.done&&!m.expired;if(m.kind==="event"&&m.ev==="xmas")return !!(typeof xmasOf==="function"&&xmasOf(G)); /* v1.91.318 (Man): the Christmas letter always has the green event frame; it blinks while something is left today (xmasHot), then goes calm */return m.kind==="event"&&m.ev==="loy";} /* v1.90.4: the Loy invitation always glows green so it is easy to find again */
 /* v1.91.72 (Man): Naka League letters are green with a blinking green frame, regional letters have a blinking blue frame, the black card is black with a blinking red frame */
 function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไม่มีชื่อผู้ส่ง|no sender/i.test(f))return "black";if(/นาคา|Naka|ไม่ลงชื่อ|Unsigned/i.test(f))return "naka";if(/แชมป์ภาค|regional champ/i.test(f))return "region";return "";}
-function mailListHTML(){const L=G.mail||[];
+function mailListHTML(){evMailSweep(G);const L=G.mail||[];
   const nd=mailDelN();const bulk=!nd?"":UI.mdelAll?`<div class="mdelask"><span>ลบจดหมายที่อ่านแล้ว ${nd} ฉบับ? กู้คืนไม่ได้</span><button class="btn sm" data-act="mdelno">ไม่ลบ</button><button class="btn sm red" data-act="mdelallok">ลบ ${nd} ฉบับ</button></div>`:`<div class="mdelbar"><small>🔒 จดหมายอีเวนต์และจดหมายที่ยังไม่ได้ตอบจะไม่ถูกลบ</small><button class="btn sm ghost" data-act="mdelall">🗑 ลบที่อ่านแล้ว (${nd})</button></div>`;
   return `<h2 class="mailh">${MAILBOX_PX}ตู้จดหมาย</h2>${bulk}${L.length?`<div class="mlist2">${L.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||(m.ev==="xmas"&&!(typeof xmasHot==="function"&&xmasHot(G)))?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mk ${m.kind}">${{letter:"จดหมาย",take:"เงินเข้า",pay:"ใบแจ้งหนี้",quiz:"ตอบคำถาม",quest:"ขอความช่วยเหลือ",job:"งานจ้าง",event:"อีเวนต์",loan:"เงินกู้",lotto:"สลาก"}[m.kind]||"จดหมาย"}</span><span class="mt"><b>${esc(m.title)}</b><small>${esc(m.from)} · สัปดาห์ ${m.wk}${m.expired?" · หมดเวลา":m.done?" · จัดการแล้ว":m.expAbs!=null?` · ภายใน สัปดาห์ ${((m.expAbs-1)%52)+1}`:""}</small></span>${mailOpen(m)?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">ยังไม่มีจดหมาย</p>`}`;}
 function letterHTML(m){m.read=true;let act="";
