@@ -32,78 +32,78 @@ const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];ret
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
 const STORY_ARCS=[
- {n:1,title:"First Steps to Province Champion",sub:"A small village camp with a dream bigger than itself",bg:"bg_camp_day",art:["kati_fight_happy","fah_fight_angry"],col:"#e0453a",
+ {n:1,title:"県チャンピオンへの第一歩",sub:"地区の小さなジムと、身の丈を超える夢",bg:"bg_camp_day",art:["kati_fight_happy","fah_fight_angry"],col:"#e0453a",
   open:G=>true,done:G=>saArc1Won(G),
   nodes:[
-   {k:"s",t:"Reopen the Sirichai camp",bg:"camp_day",done:G=>true},
-   {k:"s",t:"Kati's dream",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"Spend some time with Kati at camp"},
-   {k:"f",t:"Win the first fight",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"Find a fight in the Fights tab",go:"fights"},
-   {k:"s",t:"Meet a rival: Fah",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"It happens on its own during the season"},
-   {k:"s",t:"Mali joins the camp",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet"),hint:"Invite her from Manage once the camp is famous enough",go:"camp"},
-   {k:"s",t:"Rin joins the camp",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"Invite her from Manage once the camp is famous enough",go:"camp"},
-   {k:"f",t:"Pass the qualifiers",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"Make the subdistrict ranking before the cut",go:"fights"},
-   {k:"s",t:"The girl by the river",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},
-   {k:"f",t:"District bouts",bg:"district",ev:"district_mid",done:G=>saArcSeenK(G,"district_mid"),hint:"Climb the district ranking",go:"fights"},
-   {k:"f",t:"Province semi-final",bg:"hall",ev:"semi_result",done:G=>saArcSeenK(G,"semi_result")||saArcProvT(G),hint:"The province final at year end",go:"fights"},
-   {k:"f",t:"県王座を獲得",w:2,bg:"final",ev:"final_result",done:G=>saArcProvT(G),hint:"Top the subdistrict → district → province final at year's end",go:"fights"},
-   {k:"f",t:"Beat Ploy",bg:"final",ev:"night_final",w:2,done:G=>saArcPloyW(G),hint:"Meet Ploy in the province final at year end · lose, and try again next year",go:"fights"}],
-  next:"The strongest camp in the region is watching us…"},
- {n:2,title:"The Mighty Rival Camp",sub:"Golden Tiger comes with a contract, money and heavier fists",bg:"bg_camp_night",art:["fah_fight_angry","npc_petchara"],col:"#d4a017",
+   {k:"s",t:"シリチャイジム、再始動",bg:"camp_day",done:G=>true},
+   {k:"s",t:"カティの夢",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"しばらくカティとジムで過ごす"},
+   {k:"f",t:"初勝利",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"「試合」画面で試合を探す",go:"fights"},
+   {k:"s",t:"ライバル登場：ファー",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"シーズン中に自然に起きる"},
+   {k:"s",t:"マリ、ジムに加入",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet"),hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
+   {k:"s",t:"リン、ジムに加入",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
+   {k:"f",t:"予選突破",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"地区大会の締め切り前に上位に入る",go:"fights"},
+   {k:"s",t:"川辺の少女",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},
+   {k:"f",t:"郡レベルの試合",bg:"district",ev:"district_mid",done:G=>saArcSeenK(G,"district_mid"),hint:"郡大会で順位を上げる",go:"fights"},
+   {k:"f",t:"県大会準決勝",bg:"hall",ev:"semi_result",done:G=>saArcSeenK(G,"semi_result")||saArcProvT(G),hint:"年末の県チャンピオン決定戦",go:"fights"},
+   {k:"f",t:"県王座を獲得",w:2,bg:"final",ev:"final_result",done:G=>saArcProvT(G),hint:"地区 → 郡 → 年末の県チャンピオン決定戦と勝ち上がる",go:"fights"},
+   {k:"f",t:"プロイに勝つ",bg:"final",ev:"night_final",w:2,done:G=>saArcPloyW(G),hint:"年末の県チャンピオン決定戦でプロイと戦う。負けても来年また挑める",go:"fights"}],
+  next:"地方最強のジムがこちらを見ている…"},
+ {n:2,title:"強敵のライバルジム",sub:"ゴールデンタイガーが契約と金と、より重い拳を持ってやって来る",bg:"bg_camp_night",art:["fah_fight_angry","npc_petchara"],col:"#d4a017",
   open:G=>saArc1Won(G)||saArcOpen(G,3),done:G=>saArc2Won(G),
   nodes:[
-   {k:"s",t:"Fah moves to our camp",bg:"rooftop",ev:"fah_join",done:G=>saArcIn(G,"fah")||!!saArcTg(G).tgEnd,hint:"Your bond with Fah and the camp's results"},
-   {k:"s",t:"Ploy joins the team",bg:"camp_day",ev:"ploy_join",done:G=>saArcIn(G,"ploy")||!!saArcTg(G).tgEnd,hint:"Ploy's story and her injured knee"},
-   {k:"h",t:"Ploy heals and is ready to fight",bg:"gym",done:G=>!!saArcTg(G).tgEnd||saArcIn(G,"ploy")&&!(G.F.ploy&&G.F.ploy.injury>0)&&G.flags&&G.flags.ployJoinedAbs!=null,hint:"Let Ploy rest until she heals"},
-   {k:"s",t:"Golden Tiger comes to challenge",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
-   {k:"f",t:"Fah's contract fight",bg:"ring",ev:"tg_contract",done:G=>!!saArcTg(G).tgContract||!!saArcTg(G).tgEnd,hint:"Booked for you — see the Fights tab",go:"fights"},
-   {k:"f",t:"Challenge bout 1",bg:"ring",done:G=>saArcTgN(G)>=1,hint:"Challenge bouts are booked for you",go:"fights"},
-   {k:"f",t:"Challenge bout 2",bg:"district",done:G=>saArcTgN(G)>=2,hint:"Challenge bouts are booked for you",go:"fights"},
-   {k:"s",t:"A smear against the camp",bg:"tvstudio",ev:"tg_smear",sp:1,done:G=>saArcSeenK(G,"tg_smear")||!!saArcTg(G).tgSmearDone||!!saArcTg(G).tgEnd,hint:"It will come on its own"},
-   {k:"s",t:"Clear the camp's name",bg:"live_corner",ev:"tg_smear_end",done:G=>!!saArcTg(G).tgSmearDone||saArcSeenK(G,"tg_smear_end")||!!saArcTg(G).tgEnd,hint:"Answer the rumour the right way"},
-   {k:"f",t:"Challenge bout 3",bg:"hall",done:G=>saArcTgN(G)>=3,hint:"Challenge bouts are booked for you",go:"fights"},
-   {k:"f",t:"Challenge bout 4",bg:"gym_night",done:G=>saArcTgN(G)>=4,hint:"Challenge bouts are booked for you",go:"fights"},
-   {k:"s",t:"The showdown challenge",bg:"letter",ev:"tg_final",done:G=>saArcSeenK(G,"tg_final")||!!saArcTg(G).tgEnd,hint:"Comes after all four challenge bouts"},
-   {k:"f",t:"Beat Golden Tiger · the 3 vs 3 showdown",bg:"final",ev:"tg_after",w:2,done:G=>saArcTg(G).tgEnd==="won"||!!G.vec,hint:"Win two of three · lose, and they challenge again next year",go:"train"},
-   {k:"s",t:"Baiyok leaves Golden Tiger",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"Comes on its own after beating Golden Tiger"}],
-  next:"A silver van parks outside the camp… someone's big sister is here"},
- {n:3,title:"The Older Sister's Invasion",sub:"Pailin comes to take Ploy to Vector — meaning well",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
+   {k:"s",t:"ファーがうちのジムへ",bg:"rooftop",ev:"fah_join",done:G=>saArcIn(G,"fah")||!!saArcTg(G).tgEnd,hint:"ファーとの関係とジムの実績"},
+   {k:"s",t:"プロイ、チームに加入",bg:"camp_day",ev:"ploy_join",done:G=>saArcIn(G,"ploy")||!!saArcTg(G).tgEnd,hint:"プロイとケガをしたヒザの物語"},
+   {k:"h",t:"プロイのケガが治り、リングに立てる",bg:"gym",done:G=>!!saArcTg(G).tgEnd||saArcIn(G,"ploy")&&!(G.F.ploy&&G.F.ploy.injury>0)&&G.flags&&G.flags.ployJoinedAbs!=null,hint:"プロイを完治まで休ませる"},
+   {k:"s",t:"ゴールデンタイガーの挑戦",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
+   {k:"f",t:"ファーの契約試合",bg:"ring",ev:"tg_contract",done:G=>!!saArcTg(G).tgContract||!!saArcTg(G).tgEnd,hint:"試合は自動で組まれる。「試合」画面で確認",go:"fights"},
+   {k:"f",t:"挑戦試合 その1",bg:"ring",done:G=>saArcTgN(G)>=1,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
+   {k:"f",t:"挑戦試合 その2",bg:"district",done:G=>saArcTgN(G)>=2,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
+   {k:"s",t:"ジムを中傷する噂",bg:"tvstudio",ev:"tg_smear",sp:1,done:G=>saArcSeenK(G,"tg_smear")||!!saArcTg(G).tgSmearDone||!!saArcTg(G).tgEnd,hint:"向こうからやって来る"},
+   {k:"s",t:"ジムの汚名をそそぐ",bg:"live_corner",ev:"tg_smear_end",done:G=>!!saArcTg(G).tgSmearDone||saArcSeenK(G,"tg_smear_end")||!!saArcTg(G).tgEnd,hint:"噂に正しく反論する"},
+   {k:"f",t:"挑戦試合 その3",bg:"hall",done:G=>saArcTgN(G)>=3,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
+   {k:"f",t:"挑戦試合 その4",bg:"gym_night",done:G=>saArcTgN(G)>=4,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
+   {k:"s",t:"決着戦の挑戦状",bg:"letter",ev:"tg_final",done:G=>saArcSeenK(G,"tg_final")||!!saArcTg(G).tgEnd,hint:"挑戦試合を4つ終えると届く"},
+   {k:"f",t:"ゴールデンタイガーに勝つ · 3対3の決着戦",bg:"final",ev:"tg_after",w:2,done:G=>saArcTg(G).tgEnd==="won"||!!G.vec,hint:"3つのうち2つ勝つ · 負けても来年また挑める",go:"train"},
+   {k:"s",t:"バイヨク、ゴールデンタイガーを去る",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"ゴールデンタイガーに勝つと自然に起きる"}],
+  next:"銀色のバンがジムの前に… 誰かの姉がやって来た"},
+ {n:3,title:"姉の襲来",sub:"パイリンがプロイをベクターへ連れて行こうとする — 善意で",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
   open:G=>!!G.vec||saArcOpen(G,4),done:G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")))||saArcOpen(G,4),
   nodes:[
-   {k:"s",opt:1,t:"Baiyok joins the camp (if close enough)",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"Visit Baiyok often after she leaves Golden Tiger"},
-   {k:"s",t:"Pailin arrives",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
-   {k:"f",t:"Vector challenge · bout 1",bg:"ring",done:G=>saArcVecN(G)>=1,hint:"The fights are booked for you — see the Fights tab",go:"fights"},
-   {k:"s",t:"The sisters' home",bg:"camp",ev:"vec_home",done:G=>saArcSeenK(G,"vec_home")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
-   {k:"s",t:"Visit the Vector lab",bg:"vector_lab",ev:"vec_lab",done:G=>saArcSeenK(G,"vec_lab")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
-   {k:"f",t:"Vector challenge · bout 2",bg:"night",done:G=>saArcVecN(G)>=2,hint:"The fights are booked for you — see the Fights tab",go:"fights"},
-   {k:"s",t:"Vector's offer",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G)},
-   {k:"s",t:"The stormy night",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G)},
-   {k:"s",t:"The sisters' mother",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G)},
-   {k:"h",t:"Ploy's heart is with our camp",bg:"river_dawn",done:G=>!!(G.vec&&((G.vec.stay||0)>=60||G.vec.end)),prog:G=>G.vec?`${Math.round(G.vec.stay||0)}/60`:"",frac:G=>G.vec?Math.min(1,(G.vec.stay||0)/60):0,hint:"Spend time with Ploy so she can be herself at our camp"},
-   {k:"f",t:"Set the sisters' bout",bg:"letter",done:G=>!!(G.vec&&(G.vec.finOn||G.vec.end)),hint:"Can be set once Ploy is ready and free"},
-   {k:"s",t:"The night before",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
-   {k:"f",t:"Beat Pailin and Vector · Korat stadium",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"Get Ploy as ready as she can be",go:"train"}],
-  next:"A letter from the Four Regions Muay Thai Association… each region's champion is waiting"},
- {n:4,title:"四地方王座戦",sub:"North, Isan, Central, South — four champions, four rings, one throne",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
+   {k:"s",opt:1,t:"バイヨク、ジムに加入（十分に親しければ）",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"ゴールデンタイガーを去ったバイヨクをよく訪ねる"},
+   {k:"s",t:"パイリン到着",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
+   {k:"f",t:"ベクターとの挑戦試合 1回目",bg:"ring",done:G=>saArcVecN(G)>=1,hint:"試合は自動で組まれる。「試合」画面で確認",go:"fights"},
+   {k:"s",t:"姉妹の家",bg:"camp",ev:"vec_home",done:G=>saArcSeenK(G,"vec_home")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
+   {k:"s",t:"ベクターのラボを訪ねる",bg:"vector_lab",ev:"vec_lab",done:G=>saArcSeenK(G,"vec_lab")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
+   {k:"f",t:"ベクターとの挑戦試合 2回目",bg:"night",done:G=>saArcVecN(G)>=2,hint:"試合は自動で組まれる。「試合」画面で確認",go:"fights"},
+   {k:"s",t:"ベクターからの提案",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G)},
+   {k:"s",t:"嵐の夜",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G)},
+   {k:"s",t:"姉妹の母",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G)},
+   {k:"h",t:"プロイの心はうちのジムに",bg:"river_dawn",done:G=>!!(G.vec&&((G.vec.stay||0)>=60||G.vec.end)),prog:G=>G.vec?`${Math.round(G.vec.stay||0)}/60`:"",frac:G=>G.vec?Math.min(1,(G.vec.stay||0)/60):0,hint:"プロイと過ごして、うちのジムで自分らしくいさせる"},
+   {k:"f",t:"姉妹対決の約束",bg:"letter",done:G=>!!(G.vec&&(G.vec.finOn||G.vec.end)),hint:"プロイが準備できていて、空いていれば約束できる"},
+   {k:"s",t:"決戦前夜",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
+   {k:"f",t:"パイリンとベクタージムに勝つ · コラートのリング",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"プロイを万全の状態に",go:"train"}],
+  next:"四地方ムエタイ協会からの手紙… 各地方のチャンピオンが待っている"},
+ {n:4,title:"四地方王座戦",sub:"北部、東北、中部、南部 — 4人のチャンピオン、4つのリング、ひとつの王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
   open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won),
   nodes:[
-   {k:"s",t:"Four Regions opening gala",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"Held in Bangkok · the whole camp is invited"},
-   {k:"h",opt:1,g:"Limit break",t:"Limit break · training away from camp",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"Once every stat is 20, send her to train away from camp from the Characters tab · her ceiling rises to 25",go:"people"},
-   {k:"f",g:"北部",bg:"night_north",t:"Province belts · North",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
-   {k:"f",g:"北部",bg:"night_north",t:"Northern champion · Baibua",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
-   {k:"f",g:"東北部（イサーン）",bg:"temple_dusk",t:"Province belts · Isan",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
-   {k:"f",g:"東北部（イサーン）",bg:"temple_dusk",t:"Isan champion · Tabtim",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
-   {k:"f",g:"中部",bg:"ayutthaya",t:"Province belts · Central",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
-   {k:"f",g:"中部",bg:"ayutthaya",t:"Central champion · Alicia",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
-   {k:"f",g:"南部",bg:"phuket_beach",t:"Province belts · South",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
-   {k:"f",g:"南部",bg:"phuket_beach",t:"Southern champion · Chaba",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
-   {k:"s",g:"Naka League",t:"The black letter from the Naka League",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"Opens once you hold all four regional titles"},
-   {k:"f",g:"Naka League",t:"Underground 5 vs 5 · face Ladda",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"Ready a team of 5 · win 3 of 5",go:"fights"}],
-  next:"The national stage waits in Bangkok… coming soon"},
- {n:5,title:"全国レベル",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+   {k:"s",t:"四地方の開幕式",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"バンコクで開催。ジム全員が招待されている"},
+   {k:"h",opt:1,g:"限界突破",t:"限界突破 · ジムの外で修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"全能力値が20に達した。キャラクター画面からジムの外へ修行に出すと、上限が25になる",go:"people"},
+   {k:"f",g:"北部",bg:"night_north",t:"北部の県ベルト",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"四地方タブから出発",go:"fights"},
+   {k:"f",g:"北部",bg:"night_north",t:"北部チャンピオン · バイブア",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
+   {k:"f",g:"東北部（イサーン）",bg:"temple_dusk",t:"東北の県ベルト",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"四地方タブから出発",go:"fights"},
+   {k:"f",g:"東北部（イサーン）",bg:"temple_dusk",t:"東北チャンピオン · タプティム",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
+   {k:"f",g:"中部",bg:"ayutthaya",t:"中部の県ベルト",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,hint:"四地方タブから出発",go:"fights"},
+   {k:"f",g:"中部",bg:"ayutthaya",t:"中部チャンピオン · アリシア",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
+   {k:"f",g:"南部",bg:"phuket_beach",t:"南部の県ベルト",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,hint:"四地方タブから出発",go:"fights"},
+   {k:"f",g:"南部",bg:"phuket_beach",t:"南部チャンピオン · チャバー",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
+   {k:"s",g:"ナーガリーグ",t:"ナーガリーグからの黒い手紙",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"四地方のチャンピオンを全員倒すと解放"},
+   {k:"f",g:"ナーガリーグ",t:"地下の5対5 · ラダと対決",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"5人のチームを用意し、5つのうち3つ勝つ",go:"fights"}],
+  next:"全国の舞台がバンコクで待っている… 近日公開"},
+ {n:5,title:"全国レベル",sub:"エンドゲーム · 近日公開",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
-    const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Finish Arc 3",ok:saArcDone(G,3)},{t:`Province titles ${Math.min(2,prov)}/2`,ok:prov>=2}]};}
-  return {rows:[{t:`Finish Arc ${n-1}`,ok:saArcDone(G,n-1)}]};}
+    const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Arc 3 クリア",ok:saArcDone(G,3)},{t:`県タイトル ${Math.min(2,prov)}/2 回`,ok:prov>=2}]};}
+  return {rows:[{t:`Arc クリア ${n-1}`,ok:saArcDone(G,n-1)}]};}
 function saArcOpen(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.open(G));}
 function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G));}
 /* the arc the player is in now: the highest one that is open */
@@ -134,7 +134,7 @@ const ARC_ST_CAP=[0,20,20,20,25,25,25]; /* Man 16 Dec: Arc 4 → 25 through each
 const saStatCap=G=>ARC_ST_CAP[saCurArc(G)]||20;
 function saApplyStCap(G){if(!upgOn()||!G||!G.F)return;const c=saStatCap(G);if(c<=20)return;let n=0;
   for(const f of Object.values(G.F))if(f&&f.camp==="player"&&(f.cap||20)<c){f.cap=c;f.potential=Math.max(f.potential||14,c);n++;}
-  if(n&&!(G.flags&&G.flags["stcap"+c])){(G.flags=G.flags||{})["stcap"+c]=1;try{G.log=G.log||[];G.log.push(`✦ Every fighter's stat ceiling rises to ${c} with the new Arc`);}catch(e){}}}
+  if(n&&!(G.flags&&G.flags["stcap"+c])){(G.flags=G.flags||{})["stcap"+c]=1;try{G.log=G.log||[];G.log.push(`✦ ジム全員の能力値の上限が ${c} に拡大（新しいArc）`);}catch(e){}}}
 if(typeof gainXP==="function"){const ox=gainXP;window.gainXP=gainXP=function(G,f,x){if(!upgOn()||!f||f.camp!=="player"||!f.canon)return ox.apply(this,arguments);
   const cap=saArcCap(G);if(f.lvl>=cap){const need=xpNeed(f.lvl);f.xp=Math.min(need-1,(f.xp||0)+Math.max(0,x));f.xpGain=(f.xpGain||0)+x;f.lvCapped=1;return;}
   ox.apply(this,arguments);if(f.lvl>cap){/* one big gain can't jump the cap: give back the levels over it as banked XP */while(f.lvl>cap){f.lvl--;f.sp=Math.max(0,f.sp-SP_PER_LV(f));}f.xp=Math.min(xpNeed(f.lvl)-1,f.xp);f.lvCapped=1;}
@@ -144,42 +144,42 @@ function saArcCardHTML(m){const A=STORY_ARCS[m.n-1];if(!A)return "";const ended=
   const art=(A.art||[]).map((k,i,L)=>`<img class="arcart a${L.length}-${i}" src="${ASSET}${k}.webp" alt="" onerror="this.remove()">`).join("");
   const steps=ended&&A.nodes?`<ul class="arcrecap">${A.nodes.map(x=>`<li>${ARC_ICON[x.k]} ${esc(x.t)}</li>`).join("")}</ul>`:"";
   return `<div class="arccard${ended?" end":""}" style="--arc:${A.col}"><div class="arcbg" style="background-image:url(${ASSET}${A.bg||"bg_camp"}.webp)"></div>${art}
-    <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · complete":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"Look how far you've come":A.sub)}</p>${steps}
-    ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · coming soon</span><p class="arcfree">You are now in <b>free mode</b> · keep training, fighting, climbing the Ladder and deepening bonds until the new Arc arrives</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">Next · ARC ${N.n} ${esc(N.title)}</span>`):""}
-    <div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">Story map</button><button class="btn primary" data-act="closeModal">${ended?"Continue":"始めよう！"}</button></div></div></div>`;}
+    <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · 完結":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"ここまでの歩み":A.sub)}</p>${steps}
+    ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · 近日公開</span><p class="arcfree">今は<b>フリーモード</b>。練習、試合、リングラダー、人間関係を、新しいArcが来るまで無制限に続けられる</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">次 · ARC ${N.n} ${esc(N.title)}</span>`):""}
+    <div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">ストーリーマップを見る</button><button class="btn primary" data-act="closeModal">${ended?"続ける":"始めよう！"}</button></div></div></div>`;}
 UPG_MODAL.arc=saArcCardHTML;
 /* ---- the story map: a road of arcs; the current one open, its steps with what to do next ---- */
 function saArcMapHTML(m){const cur=saCurArc(G),sel=m.n||cur,pc=v=>Math.round(v*100);
   const arcRow=A=>{const open=!A.soon&&A.open(G),done=!A.soon&&A.done(G),here=A.n===sel;const p=open?pc(saArcProg(G,A.n)):0;
-    const lockTxt=A.soon?esc(A.sub):`Unlocks after Arc ${A.n-1}`;
+    const lockTxt=A.soon?esc(A.sub):`解放：Arcクリア ${A.n-1}`;
     return `<button class="arcrow${here?" on":""}${open?"":" lock"}${done?" done":""}" data-act="arcmap" data-v="${A.n}" style="--arc:${A.col}" ${open?"":"disabled"} aria-label="ARC ${A.n} ${esc(A.title)} ${open?p+"%":lockTxt}">
       <span class="arcpin">${done?"✓":open?A.n:"🔒"}</span><span class="arcrt"><small>ARC ${A.n}${A.n===cur&&!done?" · いま":""}</small><b>${esc(A.title)}</b>${open?`<i class="arcbar"><u style="width:${done?100:p}%"></u></i>`:`<small class="arclk">${lockTxt}</small>`}</span>${open?`<span class="arcpc">${done?100:p}%</span>`:""}</button>`;};
   const A=STORY_ARCS[sel-1];let steps="",nDone=0,nAll=0;
   if(A&&!A.soon&&A.open(G)){const st=saArcSt(G,sel),nx=st.find(o=>!o.d);let g=null;nAll=st.length;nDone=st.filter(o=>o.d).length;
     steps=st.map(o=>{const x=o.x,d=o.d,me=o===nx,hide=x.sp&&!d&&!me;const pr=x.prog&&!d?x.prog(G):"";let h="";
       if(x.g&&x.g!==g){g=x.g;h=`<li class="arcg">${esc(g)}</li>`;}
-      return h+`<li class="${d?"ok":me?"next":"wait"}${hide?" spoil":""}"><span class="arcni">${d?"✓":me?"📍":hide?"❔":ARC_ICON[x.k]}</span><span class="arcnt">${me?`<i class="archere">You are here</i>`:""}<b>${hide?"???":esc(x.t)}</b>${me&&x.hint?`<small>${esc(x.hint)}</small>`:""}${o.f>0&&!d?`<i class="arcmini"><u style="width:${pc(o.f)}%"></u></i>`:""}</span>${pr&&!hide?`<em>${pr}</em>`:""}${me&&x.go?`<button class="btn sm gold" data-act="arcgo" data-v="${x.go}">Go</button>`:""}</li>`;}).join("");}
+      return h+`<li class="${d?"ok":me?"next":"wait"}${hide?" spoil":""}"><span class="arcni">${d?"✓":me?"📍":hide?"❔":ARC_ICON[x.k]}</span><span class="arcnt">${me?`<i class="archere">現在地</i>`:""}<b>${hide?"???":esc(x.t)}</b>${me&&x.hint?`<small>${esc(x.hint)}</small>`:""}${o.f>0&&!d?`<i class="arcmini"><u style="width:${pc(o.f)}%"></u></i>`:""}</span>${pr&&!hide?`<em>${pr}</em>`:""}${me&&x.go?`<button class="btn sm gold" data-act="arcgo" data-v="${x.go}">行く</button>`:""}</li>`;}).join("");}
   const tot=pc(saStoryProg(G)),ap=A&&!A.soon?pc(saArcProg(G,sel)):0;
-  return `<div class="arcmap"><h2>📜 Story map</h2>
-    <div class="arctot"><span>Whole story</span><i class="arcbar"><u style="width: ${tot}%"></u></i><b>${tot}%</b></div>
+  return `<div class="arcmap"><h2>📜 ストーリーマップ</h2>
+    <div class="arctot"><span>ストーリー全体</span><i class="arcbar"><u style="width:${tot}%"></u></i><b>${tot}%</b></div>
     <div class="arcroad">${STORY_ARCS.map(arcRow).join("")}</div>
-    ${steps?`<section class="arcsteps" style="--arc:${A.col}"><div class="arcsh"><h3>ARC ${A.n} · ${esc(A.title)}</h3><b class="arcpc">${saArcDone(G,sel)?100:ap}%</b></div><p class="meta">${esc(A.sub)} · cleared ${nDone}/${nAll} steps</p><ol>${steps}</ol>
+    ${steps?`<section class="arcsteps" style="--arc:${A.col}"><div class="arcsh"><h3>ARC ${A.n} · ${esc(A.title)}</h3><b class="arcpc">${saArcDone(G,sel)?100:ap}%</b></div><p class="meta">${esc(A.sub)} · クリア ${nDone}/${nAll} 段階</p><ol>${steps}</ol>
       ${saArcDone(G,sel)&&A.next?`<p class="arcteaser">${esc(A.next)}</p>`:""}</section>`:""}
-    ${upgOn()?`<p class="meta arccap">Cap in the current Arc: Lv.${saArcCap(G)} · stats ${saStatCap(G)}</p>`:""}</div>
-    <div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+    ${upgOn()?`<p class="meta arccap">今のArcの上限：Lv.${saArcCap(G)} · 能力値 ${saStatCap(G)}</p>`:""}</div>
+    <div class="mfoot"><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 UPG_MODAL.arcmap=saArcMapHTML;
 /* the home chip: the current arc and its next step, opens the map */
 function saArcChipHTML(){if(!upgOn()||!G||G.casual)return "";const c=saCurArc(G),A=STORY_ARCS[c-1],nx=saArcNext(G,c);const pr=nx&&nx.prog?nx.prog(G):"",pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100);
-  return `<button class="arcchip" data-act="arcmap" data-v="${c}" style="--arc:${A.col}"><span class="arcchip-n">📜 ARC ${c}</span><span class="arcchip-t"><b>${esc(A.title)}</b><i class="arcchip-bar" aria-hidden="true"><u style="width:${pc}%"></u></i><small>${nx?`Next: ${esc(nx.t)}${pr?` (${pr})`:""}`:(()=>{const N=STORY_ARCS[c];if(!N||N.soon)return esc(A.next||"Arc complete");const q=saArcReq(G,c+1);if(q.soon)return `Free mode · waiting for Arc ${c+1}`;const need=q.rows.filter(r=>!r.ok).map(r=>r.t);return need.length?`Unlock Arc ${c+1}: ${esc(need.join(" · "))}`:esc(A.next||"Arc complete");})()}</small></span><span class="arcchip-pc">${pc}%<small>Map ›</small></span></button>`;}
+  return `<button class="arcchip" data-act="arcmap" data-v="${c}" style="--arc:${A.col}"><span class="arcchip-n">📜 ARC ${c}</span><span class="arcchip-t"><b>${esc(A.title)}</b><i class="arcchip-bar" aria-hidden="true"><u style="width:${pc}%"></u></i><small>${nx?`次：${esc(nx.t)}${pr?` (${pr})`:""}`:(()=>{const N=STORY_ARCS[c];if(!N||N.soon)return esc(A.next||"Arc完結");const q=saArcReq(G,c+1);if(q.soon)return `フリーモード · 待機中 Arc ${c+1}`;const need=q.rows.filter(r=>!r.ok).map(r=>r.t);return need.length?`Arc 解放 ${c+1}: ${esc(need.join(" · "))}`:esc(A.next||"Arc完結");})()}</small></span><span class="arcchip-pc">${pc}%<small>マップ ›</small></span></button>`;}
 /* (UX pass) the story-map bar sits at the very top of the home page, above the camp picture */
 /* (Man 16 Dec: "the Arc bar pulls the eye too much — let players open the map themselves") no story bar on the home page any more:
    the map is one tap away from the small map button on the camp picture (next to the camera) and from the camp menu */
 if(typeof homeHTML==="function"){const oh=homeHTML;window.homeHTML=homeHTML=function(){const h=oh.apply(this,arguments);if(!upgOn()||!G||G.casual)return h;
-  const btn=`<button class="campmap" data-act="arcmap" aria-label="Story map">📜</button>`,item=`<button class="btn sm" data-act="arcmap">📜 Story map</button>`;
+  const btn=`<button class="campmap" data-act="arcmap" aria-label="ストーリーマップ">📜</button>`,item=`<button class="btn sm" data-act="arcmap">📜 ストーリーマップ</button>`;
   let out=h.replace('<button class="campcam"',btn+'<button class="campcam"');out=out.replace('<div class="cmenu" role="menu">','<div class="cmenu" role="menu">'+item);return out;};}
 /* a "📘 ARC n" tag on story bookings and offers — opens the map */
 function saStoryTagHTML(b){return "";try{if(!upgOn()||!G||G.casual||!b)return "";const o=G.F[b.b];if(!(b.tg||b.vc||b.region||b.tier==="tigerfin"||(o&&saStoryOpp(G,o))))return "";const c=saCurArc(G);
-  return `<button class="bkstory" data-act="arcmap" data-v="${c}" style="--arc:${STORY_ARCS[c-1].col}">📘 ARC ${c} · story fight</button>`;}catch(e){return "";}}
+  return `<button class="bkstory" data-act="arcmap" data-v="${c}" style="--arc:${STORY_ARCS[c-1].col}">📘 ARC ${c} · ストーリー試合</button>`;}catch(e){return "";}}
 /* show the cards once, when the camp screen is free; an old save is told which arc it is in once, and earlier endings are skipped */
 function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||UI.title)return;
   if(typeof obOpen==="function"&&!obOpen("news"))return;const c=saCurArc(G);
@@ -192,22 +192,22 @@ if(typeof ACT!=="undefined"){
   ACT.arcmap=d=>{UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
   ACT.arcgo=d=>{UI.modal=null;UI.tab=d.v||"home";render();};}
 /* ---- "ซีซัน" in the header ---- */
-const seasonWord=()=>upgOn()?"Season":"Year";
+const seasonWord=()=>upgOn()?"シーズン":"シーズン";
 if(typeof module!=="undefined")module.exports={STORY_ARCS,saCurArc,saArcCap};
 /* ---- farming goals between arcs: five more achievement badges (same wall, same stardust per level) ---- */
 const SA_GIRLS=["kati","mali","rin","fah","ploy","prod_B","pailin","baibua","tabtim","alicia","chaba"];
 if(typeof ACHV!=="undefined"&&upgOn())ACHV.push(
- ["cardlv","⭐","Card crafter","Cards raised to Lv.3",[1,3,5,10,15,20,30,40,50,60],()=>Object.values(G.cards||{}).filter(c=>(c.lv||1)>=3).length],
- ["heart","💗","Full hearts","Total heart levels of the girls",[10,25,50,75,100,130,160,200,250,300],()=>SA_GIRLS.reduce((n,id)=>n+(G.F[id]&&typeof hAt==="function"?(hAt(G,id)||0):0),0)],
- ["outfit","👗","Camp fashion","Outfits unlocked",[1,2,3,5,7,9,11,13,15,18],()=>typeof OUTFITS==="undefined"?0:Object.values(OUTFITS).filter(o=>{try{return o.need&&o.need(G);}catch(e){return false;}}).length],
- ["belt","🏅","Full belt set","Belts the camp has won",[1,2,3,5,8,12,16,20,25,30],M=>Math.max(M.beltsEver||0,Object.values(G.venueBelts||{}).reduce((n,ds)=>n+Object.values(ds).filter(b=>G.F[b.id]&&G.F[b.id].camp==="player").length,0)+(G.titles||[]).length)],
- ["ladder","🌟","Ring Ladder","Highest floor cleared",[1,5,10,15,20,25,30,35,40,50],()=>(G.ladder&&G.ladder.best)||0]);
+ ["cardlv","⭐","カード職人","Lv.3まで強化したカード",[1,3,5,10,15,20,30,40,50,60],()=>Object.values(G.cards||{}).filter(c=>(c.lv||1)>=3).length],
+ ["heart","💗","満タンのハート","女の子たちのハートの合計",[10,25,50,75,100,130,160,200,250,300],()=>SA_GIRLS.reduce((n,id)=>n+(G.F[id]&&typeof hAt==="function"?(hAt(G,id)||0):0),0)],
+ ["outfit","👗","ジムのファッション","解放した衣装",[1,2,3,5,7,9,11,13,15,18],()=>typeof OUTFITS==="undefined"?0:Object.values(OUTFITS).filter(o=>{try{return o.need&&o.need(G);}catch(e){return false;}}).length],
+ ["belt","🏅","ベルトコンプリート","ジムが獲得したベルト",[1,2,3,5,8,12,16,20,25,30],M=>Math.max(M.beltsEver||0,Object.values(G.venueBelts||{}).reduce((n,ds)=>n+Object.values(ds).filter(b=>G.F[b.id]&&G.F[b.id].camp==="player").length,0)+(G.titles||[]).length)],
+ ["ladder","🌟","リングラダー","到達した最高階",[1,5,10,15,20,25,30,35,40,50],()=>(G.ladder&&G.ladder.best)||0]);
 
 /* ---- world difficulty (Man 16 Dec: "one difficulty for the whole world"), like Genshin's World Level ----
    One setting for the save (G.wdiff — not the game difficulty G.diff), changed from Settings or the regional tab. It moves the story opponents only — rival heroines while they are
    rivals (Arc 1), Golden Tiger (Arc 2), Vector and Pailin (Arc 3), and the regional chapter (Arc 4, in region.js: belts, champions, Naka).
    Ordinary league bouts, rankings and weekly purses are left alone so the economy does not move. ท้าทาย = the game as it is today. */
-const SA_DIFF={easy:{n:"ふつう",ic:"🌱",d:"Softer story opponents · good for following the story"},mid:{n:"Challenge",ic:"🔥",d:"The standard difficulty"},hard:{n:"Master",ic:"👑",d:"Tougher story opponents · regional wins earn a crown"}};
+const SA_DIFF={easy:{n:"ふつう",ic:"🌱",d:"ストーリー向け。ストーリーの対戦相手が弱め"},mid:{n:"チャレンジ",ic:"🔥",d:"ゲームの標準難易度"},hard:{n:"マスター",ic:"👑",d:"ストーリーの対戦相手が強くなる · 四地方の戦いで王冠がもらえる"}};
 const SA_DIFF_STORY={easy:-.3,mid:0,hard:.3}; /* Arcs 1–3 (Arc 4 uses ±0.5 in region.js) */
 /* world difficulty lives in G.wdiff — G.diff is the game's own easy/normal/hard (cozy mode, income, rivals) and must never be overwritten;
    until the player picks one, it follows the game difficulty */
@@ -219,10 +219,10 @@ function saDiffView(f,d){const v=Object.create(f);v.a={};for(const k in f.a)v.a[
 if(typeof newFight==="function"){const o=newFight;window.newFight=newFight=function(fa,fb,opt){try{if(upgOn()&&typeof G!=="undefined"&&G&&!G.casual){const d=SA_DIFF_STORY[saDiffK(G)];
   if(d){if(fa&&fa.camp==="player"&&saStoryOpp(G,fb))fb=saDiffView(fb,d);else if(fb&&fb.camp==="player"&&saStoryOpp(G,fa))fa=saDiffView(fa,d);}}}catch(e){}return o.call(this,fa,fb,opt);};}
 function saDiffHTML(){if(!upgOn()||typeof G==="undefined"||!G||G.casual)return "";const k=saDiffK(G),lock=typeof rgTierLock==="function"&&G.region&&rgTierLock(G);
-  return `<div class="setsec"><h4>World difficulty</h4><div class="sets"><div class="sadiff">${Object.entries(SA_DIFF).map(([t,T])=>`<button class="rg-tb${t===k?" on":""}" data-act="sadiff" data-v="${t}" ${lock&&t!==k?"disabled":""} aria-pressed="${t===k}"><span>${T.ic}</span><b>${T.n}</b><small>${T.d}</small></button>`).join("")}</div>
-   <small class="meta">${lock?"🔒 Can change after the booked trip or title series":"Applies to story fights in every Arc · regular league bouts stay the same"}</small></div></div>`;}
+  return `<div class="setsec"><h4>世界の難易度</h4><div class="sets"><div class="sadiff">${Object.entries(SA_DIFF).map(([t,T])=>`<button class="rg-tb${t===k?" on":""}" data-act="sadiff" data-v="${t}" ${lock&&t!==k?"disabled":""} aria-pressed="${t===k}"><span>${T.ic}</span><b>${T.n}</b><small>${T.d}</small></button>`).join("")}</div>
+   <small class="meta">${lock?"🔒 進行中の遠征やチャンピオン戦が終わってから変更できる":"すべてのArcのストーリー試合に影響 · 通常のリーグ戦は変わらない"}</small></div></div>`;}
 if(typeof settingsHTML==="function"){const o=settingsHTML;window.settingsHTML=settingsHTML=function(){const h=o.apply(this,arguments);let x="";try{x=saDiffHTML();}catch(e){}if(!x)return h;const i=h.indexOf('<div class="setsec">');return i>=0?h.slice(0,i)+x+h.slice(i):x+h;};}
-if(typeof ACT!=="undefined")ACT.sadiff=d=>{if(!upgOn()||!G||!SA_DIFF[d.v])return;if(typeof rgTierLock==="function"&&G.region&&rgTierLock(G))return;G.wdiff=d.v;if(G.region)G.region.tier=d.v;save();toast(`Difficulty: ${SA_DIFF[d.v].ic} ${SA_DIFF[d.v].n}`);render();};
+if(typeof ACT!=="undefined")ACT.sadiff=d=>{if(!upgOn()||!G||!SA_DIFF[d.v])return;if(typeof rgTierLock==="function"&&G.region&&rgTierLock(G))return;G.wdiff=d.v;if(G.region)G.region.tier=d.v;save();toast(`難易度：${SA_DIFF[d.v].ic} ${SA_DIFF[d.v].n}`);render();};
 
 /* Fah and Ploy come to our camp only after Arc 1 is won (Man 16 Dec: "otherwise they join and then we fight them — that's odd").
    Their join scenes and the year-2 District Cup (where they are on Golden Tiger's team) wait for it while the upgrade is on.
@@ -254,7 +254,7 @@ if(typeof cupWeekly==="function"){const o=cupWeekly;window.cupWeekly=cupWeekly=f
    A lost showdown is no longer the end: the next season Golden Tiger challenges again (from week 3), until we win. */
 if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||e.id!=="by_leave"||e.__saGate2)continue;const w=e.when;e.__saGate2=1;e.when=G=>{if(upgOn()&&!G.casual&&G.flags&&G.flags.tgAbs!=null&&G.flags.tgEnd!=="won")return false;return w(G);};}
 if(typeof vecWeekly==="function"){const o=vecWeekly;window.vecWeekly=vecWeekly=function(G){try{if(upgOn()&&G&&!G.casual&&!G.vec){const F=saArcTg(G);
-  if(F.tgEnd==="lost"&&Math.ceil(absWeek(G)/52)>Math.ceil((F.tgEndAbs||1)/52)&&G.week>=3){F.tgEnd=null;F.tgFinalTry=0;F.tgFinalOn=0;F.tgFinalR=[];F.tgFinalNext=absWeek(G);if(G.seen){delete G.seen.tg_final;delete G.seen.tg_final_res;}G.log=G.log||[];G.log.push("🐯 Golden Tiger calls the showdown again · this year we have to win");}
+  if(F.tgEnd==="lost"&&Math.ceil(absWeek(G)/52)>Math.ceil((F.tgEndAbs||1)/52)&&G.week>=3){F.tgEnd=null;F.tgFinalTry=0;F.tgFinalOn=0;F.tgFinalR=[];F.tgFinalNext=absWeek(G);if(G.seen){delete G.seen.tg_final;delete G.seen.tg_final_res;}G.log=G.log||[];G.log.push("🐯 ゴールデンタイガーが再び決着戦を挑んできた · 今年こそ勝つ");}
   if(!saArc2Won(G))return;}}catch(e){}return o.apply(this,arguments);};}
 /* the old year-5 fallback (Vector comes even if the tiger arc stalls) is off while the upgrade is on: Pailin waits for Arc 2 */
 if(typeof arcGate==="function"){const o=arcGate;window.arcGate=arcGate=function(G,id){if(id==="vector"&&upgOn()&&G&&!G.casual&&!saArc2Won(G))return false;return o.apply(this,arguments);};}
@@ -264,13 +264,13 @@ if(typeof arcGate==="function"){const o=arcGate;window.arcGate=arcGate=function(
 function saLatestArc(G){let n=3;if(typeof regionOn==="function"&&regionOn())n=4;return n;}
 function saFreeMode(G){const n=saLatestArc(G);return !!G&&saArcDone(G,n)&&saCurArc(G)<=n;}
 function saYearCardHTML(){if(!upgOn()||!G||G.casual||G.ended==="bankrupt")return null;const c=saCurArc(G),A=STORY_ARCS[c-1];
-  if(saFreeMode(G)){const N=STORY_ARCS[saLatestArc(G)];return `<section class="px card teaser"><span class="pill gold">Free mode</span><h3>ARC ${saLatestArc(G)} done · waiting for ARC ${N?N.n:""} ${esc(N?N.title:"")}</h3><p>Keep playing as long as you like · rivals grow stronger every year · climb the Ladder, the monthly league, and deepen your bonds</p><p class="meta">When the new Arc arrives, the story picks up from this save</p><button class="btn gold" data-act="arcmap" data-v="${c}">Open the story map</button></section>`;}
+  if(saFreeMode(G)){const N=STORY_ARCS[saLatestArc(G)];return `<section class="px card teaser"><span class="pill gold">フリーモード</span><h3>ARC ${saLatestArc(G)} クリア · 待機中 ARC ${N?N.n:""} ${esc(N?N.title:"")}</h3><p>無制限に続けられる。ライバルは毎年強くなる。リングラダー、月間リーグ、人間関係を思う存分</p><p class="meta">新しいArcが来たら、このセーブからすぐに物語が続く</p><button class="btn gold" data-act="arcmap" data-v="${c}">ストーリーマップを見る</button></section>`;}
   const nx=saArcNext(G,c),p=Math.round(saArcProg(G,c)*100);
-  return `<section class="px card teaser"><span class="pill red">ARC ${c} · ${p}%</span><h3>${esc(A.title)}</h3>${nx?`<p>Next: <b>${esc(nx.t)}</b>${nx.hint?` · ${esc(nx.hint)}`:""}</p>`:""}<button class="btn gold" data-act="arcmap" data-v="${c}">Open the story map</button></section>`;}
+  return `<section class="px card teaser"><span class="pill red">ARC ${c} · ${p}%</span><h3>${esc(A.title)}</h3>${nx?`<p>次：<b>${esc(nx.t)}</b>${nx.hint?` · ${esc(nx.hint)}`:""}</p>`:""}<button class="btn gold" data-act="arcmap" data-v="${c}">ストーリーマップを見る</button></section>`;}
 if(typeof endTeaserHTML==="function"){const o=endTeaserHTML;window.endTeaserHTML=endTeaserHTML=function(){let h=null;try{h=saYearCardHTML();}catch(e){}return h!=null?h:o.apply(this,arguments);};}
 
 /* (UX pass) passing a step on the map writes a line in the week report */
 function saStepLog(G){if(!upgOn()||!G||G.casual||G.ended||UI.title||UI.replay)return;const c=saCurArc(G),st=saArcSt(G,c),n=st.filter(o=>o.d).length,K=G.saStep=G.saStep||{};const key="a"+c;
   if(K[key]==null){K[key]=n;return;}if(n>K[key]){const last=[...st].reverse().find(o=>o.d&&!(o.x.sp&&false));const pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100);
-    G.log=G.log||[];G.log.push(`📜 Story step cleared ${last?`: ${last.x.t}`:""} · ARC ${c} ${pc}%`);}K[key]=n;}
+    G.log=G.log||[];G.log.push(`📜 ストーリーの段階をクリア${last?`: ${last.x.t}`:""} · ARC ${c} ${pc}%`);}K[key]=n;}
 if(typeof saArcTick==="function"){const o=saArcTick;window.saArcTick=saArcTick=function(){try{if(typeof G!=="undefined")saStepLog(G);}catch(e){}return o.apply(this,arguments);};}

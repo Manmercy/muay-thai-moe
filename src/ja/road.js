@@ -31,7 +31,7 @@ const ROAD_SIGN=["diesel","g95","g91","e20","lpg","ev"];
 const roadFuelOf=k=>(ROAD_CAR[k]&&ROAD_CAR[k].fuel)||"diesel";
 const ROAD_BUS_PER_KM=1.1,ROAD_TOLL_PER_KM=.35,ROAD_ROOM=650,ROAD_FOOD=180; // per person per km / per km / per room per night / per person per day
 
-const ROAD_REGION={north:{name:"北部",tag:"North"},isan:{name:"東北部（イサーン）",tag:"Isan"},central:{name:"中部",tag:"Central"},south:{name:"南部",tag:"South"}};
+const ROAD_REGION={north:{name:"北部",tag:"North"},isan:{name:"東北部（イサーン）",tag:"イサーン"},central:{name:"中部",tag:"Central"},south:{name:"南部",tag:"South"}};
 /* v1.91.16 (Man): the camp is in Chiang Mai, so these are rough road distances from Chiang Mai. final:1 = the regional title ring.
    Real distances are longer overall, so ROAD_KM_K scales the per-km costs and road fatigue to keep a full regional run about as dear as before
    (the north is now the cheap starter region and the south the long haul). Fuel stays honest: litres = km ÷ km/L, with km/L raised to match. */

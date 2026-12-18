@@ -28,7 +28,7 @@ fs.writeFileSync(SRC+'i18n_dict.json',JSON.stringify(SD));console.log('dict',Obj
    Anything not yet translated falls back to the English line, so a ja build always runs and can ship as a beta. */
 {const JD={};for(const fn of fs.readdirSync('ja').filter(n=>/\.json$/.test(n)).sort())Object.assign(JD,JSON.parse(fs.readFileSync('ja/'+fn)));
  fs.mkdirSync(SRC+'ja',{recursive:true});const jmiss=[];const seen=new Set();let have=0,tot=0;
- const ORDER=['ui','ui2','engine','data','guide','unlock','daily','crew','spar','pixel','campcard','campart','chibi','audio','mgr','scard','popev','dossier','vault','growth','online','invite','upd','stats','cup','tiger','pets','story','quest','chat','xmas','xlove','xlove2','ghost','quizshow','baiyok','pailin','vector','wmt','casual','qend','qroute','gtour'];
+ const ORDER=['ui','ui2','engine','data','guide','unlock','daily','crew','spar','pixel','campcard','campart','chibi','audio','mgr','scard','popev','dossier','vault','growth','online','invite','upd','stats','cup','tiger','pets','arcs','ladder','raid','pvp','shop','storymap','cardup','desk','dream','story','quest','chat','xmas','xlove','xlove2','ghost','quizshow','baiyok','pailin','vector','wmt','casual','qend','qroute','gtour'];
  const files=Object.keys(pos).sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
  for(const f of files){let code=fs.readFileSync(SRC+f+'.js','utf8');const L=pos[f].slice().sort((a,b)=>b.s-a.s);
    for(const x of pos[f]){if(!seen.has(x.v)){seen.add(x.v);tot++;if(x.v in JD)have++;else jmiss.push([f,x.v]);}}

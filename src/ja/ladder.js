@@ -5,38 +5,38 @@
    - The relay: our three against their three, one at a time; the winner stays in with what is left of her health.
      Tagging in after a team-mate of another style sets off a style combo (the fight-style "reaction"); sparring partners hand over with a bonus.
    Hidden behind upgOn() (arcs.js). Numbers wait for Man's approval. */
-TIER.ladder={name:"Ring Ladder",win:0,lose:0,rep:0,off:1};
-TIER.mleague={name:"Monthly Masters League",win:0,lose:0,rep:0,off:1};
+TIER.ladder={name:"リングラダー",win:0,lose:0,rep:0,off:1};
+TIER.mleague={name:"月間マスターリーグ",win:0,lose:0,rep:0,off:1};
 const LAD_FLOORS=50,LAD_RELAY_EVERY=5,LAD_M_FLOORS=12;
 /* ring rules: fx applies to both corners, me to ours, foe to theirs */
 const LAD_RULES={
- normal:{n:"Standard ring",d:"Standard rules, nothing special",ic:"🥊"},
- rain:{n:"Ring in the rain",d:"Slippery floor: kicks weaker, harder to evade",ic:"🌧️",fx:{dmg:{kick:-.08},evade:-.01}},
- elbow:{n:"Night of elbows",d:"Elbows 12% harder",ic:"💥",fx:{dmg:{elbow:.12}}},
- noelbow:{n:"No elbows",d:"Elbows at half strength · lean on other weapons",ic:"✕",fx:{dmg:{elbow:-.4}}},
- short:{n:"Short three rounds",d:"Only 3 rounds — score fast",ic:"⏱️",rounds:3},
- clinch:{n:"Clinch ring",d:"Knees 12% harder",ic:"🦵",fx:{dmg:{knee:.12}}},
- counter:{n:"Counter masters' ring",d:"Counters are sharper in both corners",ic:"🛡",fx:{ctr:.025,ctrDmg:.05}},
- home:{n:"Home crowd",d:"The opponent's crowd fires her up",ic:"📣",foe:{prep:.03,mor:.025}},
- fans:{n:"Packed with our fans",d:"Our fans pack the ring · more fighting spirit",ic:"💖",me:{prep:.025,mor:.025}},
- heavy:{n:"Heavy gloves",d:"Punches 10% harder, but you tire faster",ic:"🥊",fx:{dmg:{punch:.1},staCut:5}},
- night:{n:"Dim-lit ring",d:"Hard to see · every weapon misses more",ic:"🌙",fx:{hit:{punch:-.025,kick:-.025,knee:-.025,elbow:-.025}}}};
+ normal:{n:"標準リング",d:"通常ルール、特別なことはなし",ic:"🥊"},
+ rain:{n:"雨の中のリング",d:"床が滑る。キックが弱まり、回避が難しくなる",ic:"🌧️",fx:{dmg:{kick:-.08},evade:-.01}},
+ elbow:{n:"ヒジの夜",d:"ヒジ威力 +12%",ic:"💥",fx:{dmg:{elbow:.12}}},
+ noelbow:{n:"ヒジ禁止",d:"ヒジの威力が半分。ほかの武器に頼るしかない",ic:"✕",fx:{dmg:{elbow:-.4}}},
+ short:{n:"短い3ラウンド",d:"3ラウンドだけ。急いでポイントを取れ",ic:"⏱️",rounds:3},
+ clinch:{n:"接近戦のリング",d:"ヒザ威力 +12%",ic:"🦵",fx:{dmg:{knee:.12}}},
+ counter:{n:"カウンター名人のリング",d:"両コーナーともカウンターが鋭くなる",ic:"🛡",fx:{ctr:.025,ctrDmg:.05}},
+ home:{n:"地元の熱狂",d:"相手に応援団がいて、いつもより勢いがある",ic:"📣",foe:{prep:.03,mor:.025}},
+ fans:{n:"うちのファンで満員",d:"うちのジムの応援団が勢ぞろい、闘志アップ",ic:"💖",me:{prep:.025,mor:.025}},
+ heavy:{n:"重いグローブ",d:"パンチ威力 +10%、ただし疲れやすい",ic:"🥊",fx:{dmg:{punch:.1},staCut:5}},
+ night:{n:"薄暗いリング",d:"見えにくく、どの攻撃も外れやすい",ic:"🌙",fx:{hit:{punch:-.025,kick:-.025,knee:-.025,elbow:-.025}}}};
 const LAD_RULE_KEYS=Object.keys(LAD_RULES).filter(k=>k!=="normal");
 /* style combos (the "reactions"): the style that just fought → the style tagging in */
 const LAD_COMBO={
- "pressure>counter":{n:"Bait and counter",d:"The first fighter herds her, the next waits to counter · counters +",fx:{ctr:.06,ctrDmg:.12}},
- "footwork>power":{n:"Open the door for the heavy hand",d:"The first fighter runs her ragged until she opens up · punches +15%",fx:{dmg:{punch:.15}}},
- "inside>pressure":{n:"Grind non-stop",d:"The opponent is worn down in the clinch · pressure hits harder",fx:{prep:.05},foeSta:12},
- "counter>footwork":{n:"Rhythm feint",d:"The opponent fears the counter · evasion +",fx:{evade:.04}},
- "power>inside":{n:"Smash, then clinch",d:"The opponent is dazed from punches · knees and elbows +12%",fx:{dmg:{knee:.12,elbow:.12}}},
- "pressure>inside":{n:"Pin her on the ropes",d:"The opponent is pinned · clinch advantage",fx:{dmg:{knee:.08},prep:.03}},
- "counter>power":{n:"Counter, then again",d:"The opponent loses her rhythm · heavy punches land easier",fx:{hit:{punch:.05}}},
- "footwork>counter":{n:"Circle and wait",d:"The opponent tires from chasing · counters +",fx:{ctr:.04},foeSta:8},
- "inside>power":{n:"Close it out up close",d:"The opponent's guard drops · punches +10%",fx:{dmg:{punch:.1}}},
- "power>pressure":{n:"Corner on fire",d:"The team catches fire",fx:{prep:.04,mor:.04}}};
+ "pressure>counter":{n:"誘ってカウンター",d:"先の選手が追い込み、次の選手がカウンターを待つ · カウンター +",fx:{ctr:.06,ctrDmg:.12}},
+ "footwork>power":{n:"重い拳に隙を作る",d:"先の選手が動き回って相手の隙を作る · パンチ +15%",fx:{dmg:{punch:.15}}},
+ "inside>pressure":{n:"休まずすりつぶす",d:"組み合いで相手はスタミナ切れ · 攻め込みがさらに強くなる",fx:{prep:.05},foeSta:12},
+ "counter>footwork":{n:"リズムのフェイント",d:"相手はカウンターを警戒 · 回避 +",fx:{evade:.04}},
+ "power>inside":{n:"打って組む",d:"パンチで相手がふらつく · ヒザとヒジ +12%",fx:{dmg:{knee:.12,elbow:.12}}},
+ "pressure>inside":{n:"ロープに詰める",d:"相手は追い詰められた · クリンチで有利",fx:{dmg:{knee:.08},prep:.03}},
+ "counter>power":{n:"返して、もう一発",d:"相手のリズムが崩れた · 重いパンチが入りやすい",fx:{hit:{punch:.05}}},
+ "footwork>counter":{n:"回って待つ",d:"相手は追いかけて疲れた · カウンター +",fx:{ctr:.04},foeSta:8},
+ "inside>power":{n:"接近戦で決める",d:"相手のガードが下がった · パンチ +10%",fx:{dmg:{punch:.1}}},
+ "power>pressure":{n:"コーナーに火がつく",d:"チームの闘志が急上昇",fx:{prep:.04,mor:.04}}};
 let LAD_COMBO_K=1.5;/* our side only; rivals keep the base strength */
 function ladScaleFx(fx,k){if(!fx)return fx;const o={};for(const x in fx){const v=fx[x];if(typeof v==="number")o[x]=v*k;else if(v&&typeof v==="object"){o[x]={};for(const w in v)o[x][w]=v[w]*k;}}return o;}
-const LAD_PARTNER={n:"Partner tag",d:"Partners who spar together know each other · more fired up the better they click"};
+const LAD_PARTNER={n:"相棒からのタッチ",d:"一緒にスパーしてきた仲 · 息の合い具合に応じて勢いが増す"};
 let LAD_RULE=null;
 const ladRng=s=>typeof mulberry32==="function"?mulberry32(s>>>0):Math.random;
 function ladS(G){const L=G.ladder=G.ladder||{};L.best=L.best||0;L.paid=L.paid||{};L.m=L.m||{};return L;}
@@ -45,8 +45,8 @@ function ladMS(G){const L=ladS(G),k=ladMonth();if(L.m.key!==k)L.m={key:k,stars:{
 const ladStars=M=>Object.values(M.stars||{}).reduce((n,s)=>n+s,0);
 /* floor setup: target strength, rule, relay or single */
 /* depth (Man 17 Dec): the tower climbs through five places, ten floors each, and every tenth floor a gang boss guards the way up */
-const LAD_BAND=[{to:10,n:"Temple Fair Bouts",ic:"🪷",bg:"bg_temple_dusk.webp"},{to:20,n:"Market Bouts",ic:"🛒",bg:"bg_market.webp"},{to:30,n:"Funfair Bouts",ic:"🎟",bg:"bg_fair_fest.webp"},
- {to:40,n:"Gang Den",ic:"🏘",bg:"bg_gang_hideout.webp"},{to:50,n:"Underground Ring",ic:"🌃",bg:"bg_naka_underground.webp"}];
+const LAD_BAND=[{to:10,n:"お寺のお祭り試合",ic:"🪷",bg:"bg_temple_dusk.webp"},{to:20,n:"市場の試合",ic:"🛒",bg:"bg_market.webp"},{to:30,n:"フェアの試合",ic:"🎟",bg:"bg_fair_fest.webp"},
+ {to:40,n:"ならず者の巣",ic:"🏘",bg:"bg_gang_hideout.webp"},{to:50,n:"地下リング",ic:"🌃",bg:"bg_naka_underground.webp"}];
 const LAD_GATE={10:"gang3",20:"gangsilver",30:"gang4",40:"gang5",50:"gang5"};
 const ladBand=n=>LAD_BAND.find(b=>n<=b.to)||LAD_BAND[LAD_BAND.length-1];
 let LAD_BG=null;
@@ -57,7 +57,7 @@ function ladFloor(G,n,monthly){const gate=!monthly&&LAD_GATE[n]?LAD_GATE[n]:null
   const t=monthly?9+n*.65:6.4+n*.25;
   return {n,relay,gate,rule:gate?"normal":rule,t:Math.min(19.6,t+(relay?.3:0)+(gate?.6:0)),seed:Math.abs(seed),monthly:!!monthly,band:monthly?null:ladBand(n)};}
 /* opponents: a look borrowed from an NPC fighter, the stats set to the floor's strength */
-const LAD_NAMES=["Lightning Diamond","Starlight","Peerless","Sapphire","Nampueng","North Star","Rainbow","Ruby","トーンクワーオ","ラムドゥアン","Butsaba","Champa","ファーサイ","Khwanjai","Little Diamond","Black Rose","アンチャン","Elbow Queen","Knee Queen","Lioness"];
+const LAD_NAMES=["稲妻ダイヤ","満天の星","比類なき女","サファイア","ナムプン","北極星","にじ","紅玉","トーンクワーオ","ラムドゥアン","ブッサバー","チャンパー","ファーサイ","クワンジャイ","リトルダイヤ","黒バラ","アンチャン","ヒジの女王","ヒザの女王","雌獅子"];
 const LAD_STY=["power","pressure","counter","footwork","inside"];
 const LAD_TILT={power:{punch:1.5,power:1.5},pressure:{punch:1,elbow:1,stamina:1},counter:{counter:2,iq:1},footwork:{foot:2,kick:1},inside:{knee:1.5,clinch:1.5}};
 function ladFoe(G,fl,i){const rng=ladRng(fl.seed+i*977),t=fl.t+(i?.15*i:0),GB=ladGateB(fl),sty=GB&&GB.sty&&LAD_TILT[GB.sty]?GB.sty:LAD_STY[Math.floor(rng()*5)],a={};
@@ -97,7 +97,7 @@ function ladRelay(ours,theirs,rounds,live,tier,done){const st={oi:0,ti:0,hp:{},l
     fa.__ladFx=null;fa.__ladSta=0;fb.__ladSta=0;
     if(combo||pl){const fx=combo?ladScaleFx(combo.fx,LAD_COMBO_K):{};if(pl)fx.prep=(fx.prep||0)+.025*pl;fa.__ladFx=fx;if(combo&&combo.foeSta)fb.__ladSta=Math.round(combo.foeSta*LAD_COMBO_K);}
     const tcombo=st.prevT&&st.prevT!==b?ladComboFor(G.F[st.prevT],fb):null;fb.__ladFx=tcombo?tcombo.fx:null;
-    if(live&&(combo||pl))toast(`🤝 ${fa.name} tags in ${combo?` · combo "${combo.n}"`:""}${pl?` · ${LAD_PARTNER.n} Lv.${pl}`:""}`);
+    if(live&&(combo||pl))toast(`🤝 ${fa.name}がタッチで出る${combo?` · コンボ「${combo.n}"`:""}${pl?` · ${LAD_PARTNER.n} Lv.${pl}`:""}`);
     st.prevO=a;st.prevT=b;
     ladBout(a,b,rounds,live,tier,F=>{const w=ladWin(F);const row={a,b,w,combo:combo&&combo.n,tcombo:tcombo&&tcombo.n,pl,ko:ladKO(F)};st.log.push(row);
       if(w==="A"){st.hp[a]=Math.max(.15,ladHp(F,"A"));st.ti++;}else if(w==="B"){st.hp[b]=Math.max(.15,ladHp(F,"B"));st.oi++;}else{st.oi++;st.ti++;}
@@ -112,50 +112,50 @@ function ladPlay(n,monthly,picks,live){const fl=ladFloor(G,n,monthly),R=LAD_RULE
   if(!live)render();}
 function ladStarsOf(fl,res){if(!res.win)return 0;if(fl.relay)return res.lost===0?3:res.lost===1?2:1;return res.ko?3:res.hp>=.5?2:1;}
 const ladPay=n=>5+n; /* tower coins for a first clear (was star shards; shards now come from the tower shop and the monthly chests) */
-const LAD_MILE={10:{coin:15},20:{dust:30},25:{coin:30},40:{dust:60},15:{outfit:"ladder",t:"Ladder Climber outfit"},30:{title:"Ladder Climber"},50:{outfit:"ladgold",t:"Golden Ladder King outfit",title:"Ring Ladder King"}};
+const LAD_MILE={10:{coin:15},20:{dust:30},25:{coin:30},40:{dust:60},15:{outfit:"ladder",t:"ラダークライマーの衣装"},30:{title:"ラダークライマー"},50:{outfit:"ladgold",t:"黄金ラダー王者の衣装",title:"リングラダーの王者"}};
 function ladResult(fl,res,picks){const L=ladS(G),got=[];const stars=ladStarsOf(fl,res);
-  if(fl.monthly){const M=ladMS(G);const was=M.stars[fl.n]||0;if(stars>was){M.stars[fl.n]=stars;const c=(stars-was)*4;shopGain(G,"tower",c);got.push(`🌟 ${c} star coins`);}if(res.win)M.best=Math.max(M.best||0,fl.n);
-    const tot=ladStars(M);for(const [need,dust] of [[12,30],[24,60],[36,90]])if(tot>=need&&!M.chest[need]){M.chest[need]=1;G.dust=(G.dust||0)+dust;got.push(`✦ ${dust} star shards (chest ${need}★)`);if(need===36){L.mTitle=L.mTitle||{};L.mTitle[M.key]=1;got.push("Title “Sage of the Month”");}}}
-  else if(res.win&&fl.n>L.best){L.best=fl.n;if(!L.paid[fl.n]){L.paid[fl.n]=1;const d=ladPay(fl.n);shopGain(G,"tower",d);got.push(`🌟 ${d} star coins`);const m=LAD_MILE[fl.n];if(m){if(m.coin){shopGain(G,"tower",m.coin);got.push(`🌟 +${m.coin} floor bonus ${fl.n}`);}if(m.dust){G.dust=(G.dust||0)+m.dust;got.push(`✦ ${m.dust} star dust (floor ${fl.n})`);}if(m.t)got.push(m.t);if(m.title){L.title=m.title;got.push(`Title “${m.title}”`);}}}}
+  if(fl.monthly){const M=ladMS(G);const was=M.stars[fl.n]||0;if(stars>was){M.stars[fl.n]=stars;const c=(stars-was)*4;shopGain(G,"tower",c);got.push(`🌟 ${c} 星コイン`);}if(res.win)M.best=Math.max(M.best||0,fl.n);
+    const tot=ladStars(M);for(const [need,dust] of [[12,30],[24,60],[36,90]])if(tot>=need&&!M.chest[need]){M.chest[need]=1;G.dust=(G.dust||0)+dust;got.push(`✦ ${dust} 星のかけら（宝箱 ${need}★)`);if(need===36){L.mTitle=L.mTitle||{};L.mTitle[M.key]=1;got.push("二つ名「今月の名人」");}}}
+  else if(res.win&&fl.n>L.best){L.best=fl.n;if(!L.paid[fl.n]){L.paid[fl.n]=1;const d=ladPay(fl.n);shopGain(G,"tower",d);got.push(`🌟 ${d} 星コイン`);const m=LAD_MILE[fl.n];if(m){if(m.coin){shopGain(G,"tower",m.coin);got.push(`🌟 +${m.coin} 階ボーナス ${fl.n}`);}if(m.dust){G.dust=(G.dust||0)+m.dust;got.push(`✦ ${m.dust} 星のかけら（階 ${fl.n})`);}if(m.t)got.push(m.t);if(m.title){L.title=m.title;got.push(`二つ名「${m.title}”`);}}}}
   try{save();}catch(e){}
   UI.modal={type:"ladres",fl,res,stars,got,picks};render();if(res.win)try{AU.sfx&&AU.sfx("level");}catch(e){}}
 /* ---- windows ---- */
 const ladOvr=f=>Math.round(ovr(f.a)*10)/10;
 function ladRoster(){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id)));}
 function ladFloorCard(fl){const R=LAD_RULES[fl.rule],B=ladGateB(fl);
-  if(B)return `<div class="ladfl gate" style="--gc:${B.col}"><span class="ladn">Floor ${fl.n}</span><img class="ladgate" src="a/${B.img}" alt="" onerror="this.remove()"><span class="ladr"><b>👑 Gatekeeper: ${esc(B.n)}</b><small>“${esc(B.line)}”</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}🥊 Solo, 5 rounds · Strength ${fl.t.toFixed(1)}</span></div>`;
-  return `<div class="ladfl${fl.relay?" relay":""}"><span class="ladn">${fl.monthly?"Floor":"Floor"} ${fl.n}</span>
-  <span class="ladr"><b>${R.ic} ${esc(R.n)}</b><small>${esc(R.d)}</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}${fl.relay?"⚔️ 3-on-3 relay":"🥊 Single"} · strength ${fl.t.toFixed(1)}</span></div>`;}
+  if(B)return `<div class="ladfl gate" style="--gc:${B.col}"><span class="ladn">階 ${fl.n}</span><img class="ladgate" src="a/${B.img}" alt="" onerror="this.remove()"><span class="ladr"><b>👑 番人：${esc(B.n)}</b><small>“${esc(B.line)}”</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}🥊 シングル5ラウンド · 強さ ${fl.t.toFixed(1)}</span></div>`;
+  return `<div class="ladfl${fl.relay?" relay":""}"><span class="ladn">${fl.monthly?"階":"階"} ${fl.n}</span>
+  <span class="ladr"><b>${R.ic} ${esc(R.n)}</b><small>${esc(R.d)}</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}${fl.relay?"⚔️ 3対3リレー":"🥊 シングル"} · 強さ ${fl.t.toFixed(1)}</span></div>`;}
 function ladderHTML(m){const L=ladS(G),M=ladMS(G),tab=m.tab||"tower",monthly=tab==="month";
   const n=monthly?Math.min(LAD_M_FLOORS,(m.n||Math.min(LAD_M_FLOORS,(M.best||0)+1))):Math.min(LAD_FLOORS,m.n||L.best+1),fl=ladFloor(G,n,monthly),need=fl.relay?3:1;
   const ros=ladRoster(),picks=(m.picks||[]).filter(id=>ros.some(f=>f.id===id)).slice(0,need);m.picks=picks; /* v1.91.504: a fighter injured since the last pick no longer stays picked */
   const done=!monthly&&L.best>=LAD_FLOORS;
-  const head=monthly?`<div class="ladhead"><b>Monthly Masters League ${M.key}</b><small>${ladStars(M)}/36 ★ · chests at 12★ 24★ 36★ · resets each month</small></div>`
-    :`<div class="ladhead"><b>Ring Ladder</b><small>Best floor ${L.best}/${LAD_FLOORS}${L.title?` · 二つ名 “${esc(L.title)}”`:""} · no week passes, no fatigue, no injuries</small></div>`;const shopB=typeof shopBal==="function"?`<button class="btn sm gold ladshop" data-act="shopopen" data-v="tower:ladopen:${monthly?"month":"tower"}">🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · Star shop</button>`:"";
+  const head=monthly?`<div class="ladhead"><b>月間マスターリーグ ${M.key}</b><small>${ladStars(M)}/36 ★ · 宝箱 12★ 24★ 36★ · 月初めにリセット</small></div>`
+    :`<div class="ladhead"><b>リングラダー</b><small>最高到達 階 ${L.best}/${LAD_FLOORS}${L.title?` · 二つ名 “${esc(L.title)}”`:""} · 週を使わない、疲れない、ケガしない</small></div>`;const shopB=typeof shopBal==="function"?`<button class="btn sm gold ladshop" data-act="shopopen" data-v="tower:ladopen:${monthly?"month":"tower"}">🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星のショップ</button>`:"";
   const floors=monthly?`<div class="ladgrid">${Array.from({length:LAD_M_FLOORS},(_,i)=>i+1).map(k=>{const s=M.stars[k]||0,open=k<=(M.best||0)+1;return `<button class="ladcell${k===n?" on":""}${open?"":" lock"}" data-act="ladpick" data-v="${k}" ${open?"":"disabled"}><b>${k}</b><i>${"★".repeat(s)}${"☆".repeat(3-s)}</i></button>`;}).join("")}</div>`
-    :`<div class="ladtrack"><i style="width:${Math.round(L.best/LAD_FLOORS*100)}%"></i></div><p class="meta">A gatekeeper every 10 floors · Floor 15 Climber outfit · 30 title · 50 Golden Ladder King outfit</p>`;
-  const slot=i=>{const f=G.F[picks[i]];return `<span class="ladslot">${f?`<img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small>`:`<small>empty</small>`}</span>`;};
+    :`<div class="ladtrack"><i style="width:${Math.round(L.best/LAD_FLOORS*100)}%"></i></div><p class="meta">10階ごとに番人 · 15階 ラダークライマーの衣装 · 30階 二つ名 · 50階 黄金ラダー王者の衣装</p>`;
+  const slot=i=>{const f=G.F[picks[i]];return `<span class="ladslot">${f?`<img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small>`:`<small>空き</small>`}</span>`;};
   const combos=fl.relay&&picks.length>1?picks.slice(1).map((id,i)=>{const c=ladComboFor(G.F[picks[i]],G.F[id]),p=ladPartner(G.F[picks[i]],G.F[id]);return c||p?`<li>🤝 ${esc(G.F[picks[i]].name)} → ${esc(G.F[id].name)}: ${c?`<b>${esc(c.n)}</b> · ${esc(c.d)}`:""}${p?` ${c?"+":""} <b>${LAD_PARTNER.n} Lv.${p}</b>`:""}</li>`:"";}).join(""):"";
-  return `<div class="ladder">${typeof drS==="function"?"":`<div class="seg subtabs"><button data-act="ladtab" data-v="tower" aria-pressed="${!monthly}">🌟 Ring Ladder</button><button data-act="ladtab" data-v="month" aria-pressed="${monthly}">🏆 Monthly Masters League</button></div>`}
-    ${head}${shopB}${floors}${done?`<p class="meta center">Conquered all ${LAD_FLOORS} floors! Try the monthly league</p>`:ladFloorCard(fl)}
-    ${done?"":`<h3>${fl.relay?"Choose 3 fighters in the order they go in":"Choose a fighter"}</h3><div class="ladslots">${Array.from({length:need},(_,i)=>slot(i)).join(fl.relay?"<i class='ladarr'>→</i>":"")}</div>
-    ${combos?`<ul class="ladcombo">${combos}</ul>`:fl.relay?`<p class="meta">Chain different styles — e.g. pressure → counter — to set off a combo at the tag-in</p>`:""}
-    ${fl.relay?`<details class="ladguide"><summary>All style combos (${Object.keys(LAD_COMBO).length})</summary><ul>${Object.entries(LAD_COMBO).map(([k,c])=>{const [x,y]=k.split(">");return `<li><b>${esc(FSTYLE[x]||x)} → ${esc(FSTYLE[y]||y)}</b> “${esc(c.n)}” · ${esc(c.d)}</li>`;}).join("")}<li><b>${LAD_PARTNER.n}</b> · ${esc(LAD_PARTNER.d)}</li></ul></details>`:""}
+  return `<div class="ladder">${typeof drS==="function"?"":`<div class="seg subtabs"><button data-act="ladtab" data-v="tower" aria-pressed="${!monthly}">🌟 リングラダー</button><button data-act="ladtab" data-v="month" aria-pressed="${monthly}">🏆 月間マスターリーグ</button></div>`}
+    ${head}${shopB}${floors}${done?`<p class="meta center">全 ${LAD_FLOORS} 階を制覇した！月間リーグもやってみよう</p>`:ladFloorCard(fl)}
+    ${done?"":`<h3>${fl.relay?"出場順に選手を3人選ぶ":"選手を選ぶ"}</h3><div class="ladslots">${Array.from({length:need},(_,i)=>slot(i)).join(fl.relay?"<i class='ladarr'>→</i>":"")}</div>
+    ${combos?`<ul class="ladcombo">${combos}</ul>`:fl.relay?`<p class="meta">スタイルをつなげてみよう。たとえばプレッシャー → カウンター待ちで、タッチのときにコンボが起きる</p>`:""}
+    ${fl.relay?`<details class="ladguide"><summary>スタイルのコンボ一覧（${Object.keys(LAD_COMBO).length})</summary><ul>${Object.entries(LAD_COMBO).map(([k,c])=>{const [x,y]=k.split(">");return `<li><b>${esc(FSTYLE[x]||x)} → ${esc(FSTYLE[y]||y)}</b> “${esc(c.n)}” · ${esc(c.d)}</li>`;}).join("")}<li><b>${LAD_PARTNER.n}</b> · ${esc(LAD_PARTNER.d)}</li></ul></details>`:""}
     <div class="ladros">${ros.map(f=>{const i=picks.indexOf(f.id);return `<button class="ladf${i>=0?" on":""}" data-act="ladsel" data-v="${f.id}"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><b>${esc(f.name)}</b><small>${ladOvr(f)} · ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small>${i>=0?`<i>${i+1}</i>`:""}</button>`;}).join("")}</div>`}</div>
-    <div class="mfoot">${done?"":`<button class="btn" data-act="ladgo" data-v="sim" ${picks.length<need?"disabled":""}>Simulate</button>${ros.length<need?`<button class="btn gold need" disabled>This floor needs ${need} fighters · not enough are ready</button>`:picks.length<need?`<button class="btn gold need" disabled>Pick ${need-picks.length}人</button>`:`<button class="btn gold" data-act="ladgo" data-v="live">Fight!</button>`}`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+    <div class="mfoot">${done?"":`<button class="btn" data-act="ladgo" data-v="sim" ${picks.length<need?"disabled":""}>シミュレーション</button>${ros.length<need?`<button class="btn gold need" disabled>この階は ${need} 人必要 · まだそろっていない</button>`:picks.length<need?`<button class="btn gold need" disabled>あと ${need-picks.length}人</button>`:`<button class="btn gold" data-act="ladgo" data-v="live">リングへ！</button>`}`}<button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 function ladResHTML(m){const {fl,res,stars,got}=m,R=LAD_RULES[fl.rule];
-  const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"Our fighter")}</b> ${r.w==="A"?"勝ち":r.w==="B"?"負け":"引き分け"}${r.ko?" (KO)":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}${r.pl?` <em class="ladcb pl">🤝 Partner Lv.${r.pl}</em>`:""}${r.tcombo?` <em class="ladcb foe">⚠️ Rival combo ${esc(r.tcombo)}</em>`:""}</li>`).join("");
-  const nC=(res.log||[]).filter(r=>r.combo).length,nP=(res.log||[]).filter(r=>r.pl).length;const cs=fl.relay?`<p class="ladcsum${nC||nP?" on":""}">${nC||nP?`🤝 Combos fired ${nC}回${nP?` · partner tag-ins ${nP}回`:""}`:"No combos · try chaining styles, e.g. pressure → counter"}</p>`:"";
-  return `<div class="ladres ${res.win?"win":"lose"}"><span class="ladn">${fl.monthly?"Monthly league":"Ring Ladder"} · floor ${fl.n}</span><h2>${res.win?"Floor cleared!":"Not cleared yet"}</h2>
+  const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"うちの選手")}</b> ${r.w==="A"?"勝ち":r.w==="B"?"負け":"引き分け"}${r.ko?" （KO）":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}${r.pl?` <em class="ladcb pl">🤝 相棒 Lv.${r.pl}</em>`:""}${r.tcombo?` <em class="ladcb foe">⚠️ 相手のコンボ ${esc(r.tcombo)}</em>`:""}</li>`).join("");
+  const nC=(res.log||[]).filter(r=>r.combo).length,nP=(res.log||[]).filter(r=>r.pl).length;const cs=fl.relay?`<p class="ladcsum${nC||nP?" on":""}">${nC||nP?`🤝 コンボ発動 ${nC}回${nP?` · 相棒のタッチ ${nP}回`:""}`:"コンボなし · スタイルがつながる順に並べてみよう（例：追い込み → カウンター）"}</p>`:"";
+  return `<div class="ladres ${res.win?"win":"lose"}"><span class="ladn">${fl.monthly?"月間リーグ":"リングラダー"} · 階 ${fl.n}</span><h2>${res.win?"この階をクリア！":"まだクリアしていない"}</h2>
     <p class="ladstars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</p><p class="meta">${R.ic} ${esc(R.n)}</p>${cs}${rows?`<ol class="ladlog">${rows}</ol>`:""}
     ${got.length?`<div class="ladgot">${got.map(g=>`<span>🎁 ${esc(g)}</span>`).join("")}</div>`:""}
-    ${res.win?"":`<p class="meta">Try other fighters, other cards, or a new order that sets off combos</p>`}</div>
-    <div class="mfoot"><button class="btn gold" data-act="ladopen" data-v="${fl.monthly?"month":"tower"}">${res.win?"Next floor":"Try again"}</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+    ${res.win?"":`<p class="meta">選手を替える、カードを整える、順番を変えてコンボを狙ってみよう</p>`}</div>
+    <div class="mfoot"><button class="btn gold" data-act="ladopen" data-v="${fl.monthly?"month":"tower"}">${res.win?"次の階":"もう一度"}</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 UPG_MODAL.ladder=ladderHTML;UPG_MODAL.ladres=ladResHTML;
 /* entry: a card at the top of the Fights tab */
 function ladEntryHTML(){if(!upgOn()||!G||G.casual)return "";const L=ladS(G),M=ladMS(G);
-  return `<section class="px ladentry"><button data-act="ladopen" data-v="tower"><span class="ladei">🌟</span><span><b>Ring Ladder</b><small>Floor ${L.best}/${LAD_FLOORS} · no week passes</small></span></button>
-   <button data-act="ladopen" data-v="month"><span class="ladei">🏆</span><span><b>Monthly Masters League</b><small>${ladStars(M)}/36 ★</small></span></button></section>`;}
+  return `<section class="px ladentry"><button data-act="ladopen" data-v="tower"><span class="ladei">🌟</span><span><b>リングラダー</b><small>階 ${L.best}/${LAD_FLOORS} · 週を使わない</small></span></button>
+   <button data-act="ladopen" data-v="month"><span class="ladei">🏆</span><span><b>月間マスターリーグ</b><small>${ladStars(M)}/36 ★</small></span></button></section>`;}
 /* (v1.91.494 UX pass) the Ladder card now lives in the "สนามพิเศษ" hub on the Fights tab (pvp.js) */
 if(typeof ACT!=="undefined")Object.assign(ACT,{
   ladopen:d=>{UI.modal={type:"ladder",tab:(d&&d.v)||"tower",picks:(UI.ladPicks||[]).slice()};render();},
@@ -167,6 +167,6 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
     const fl=ladFloor(G,n,monthly),P=(m.picks||[]).slice(0,fl.relay?3:1);if(P.length<(fl.relay?3:1))return;ladPlay(n,monthly,P,d.v==="live");}});
 /* two outfits for the ladder (pixel re-dyes like the invite ones, with an ember effect) */
 if(typeof OUTFITS!=="undefined"&&upgOn())Object.assign(OUTFITS,{
-  ladder:{name:"Ladder Climber outfit",h:.07,s:.8,lm:1.05,sw:"#e8742c",fx:"ember",hint:"Clear ring ladder floor 15",need:G=>((G.ladder&&G.ladder.best)||0)>=15},
-  ladgold:{name:"Golden Ladder King outfit",h:.13,s:.85,lm:1.3,sw:"#f2c230",fx:"ember",hint:"Conquer all 50 ladder floors",need:G=>((G.ladder&&G.ladder.best)||0)>=50}});
+  ladder:{name:"ラダークライマーの衣装",h:.07,s:.8,lm:1.05,sw:"#e8742c",fx:"ember",hint:"リングラダー15階をクリア",need:G=>((G.ladder&&G.ladder.best)||0)>=15},
+  ladgold:{name:"黄金ラダー王者の衣装",h:.13,s:.85,lm:1.3,sw:"#f2c230",fx:"ember",hint:"リングラダー全50階を制覇",need:G=>((G.ladder&&G.ladder.best)||0)>=50}});
 if(typeof module!=="undefined")module.exports={ladFloor,LAD_COMBO,LAD_RULES};

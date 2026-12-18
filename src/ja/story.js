@@ -1292,7 +1292,7 @@ function yearMemories(G,y){const M=[],nm=id=>(G.F[id]&&G.F[id].name)||"";
   const allW=(G.cal||[]).filter(c=>c.res==="W").sort((a,b)=>(a.absWeek||0)-(b.absWeek||0));
   if(allW[0]&&(allW[0].season||1)===y)M.push({pri:78,wk:allW[0].wk,bg:"ring",txt:`The camp's first win · ${nm(allW[0].a)}勝ち${allW[0].bn||"対戦相手"}`});
   const seenBig=new Set();
-  for(const c of cal)if(c.res==="W"&&MEM_BIG.has(c.b)&&!seenBig.has(c.b)){seenBig.add(c.b);M.push({pri:c.b==="ploy"||c.b==="pailin"?82:72,wk:c.wk,bg:"final",txt:`${nm(c.a)} takes down ${c.bn||nm(c.b)}!`});}
+  for(const c of cal)if(c.res==="W"&&MEM_BIG.has(c.b)&&!seenBig.has(c.b)){seenBig.add(c.b);M.push({pri:c.b==="ploy"||c.b==="pailin"?82:72,wk:c.wk,bg:"final",txt:`${nm(c.a)}撃破：${c.bn||nm(c.b)}!`});}
   const ko=cal.filter(c=>c.res==="W"&&/KO|น็อก/.test(c.type||"")).length;if(ko>=3)M.push({pri:50,wk:null,bg:"ring",txt:`This year the camp won by KO ${ko}勝`});
   for(const p of (G.pets||[]))if(p.since!=null&&memSeasonOf(p.since)===y)M.push({pri:60,wk:memWeekOf(p.since),bg:"camp",txt:`${p.name} became the camp's newest member`});
   const SY=G.seenY||{};

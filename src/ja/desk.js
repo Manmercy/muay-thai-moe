@@ -7,22 +7,22 @@ const dkWrap=(main,side)=>side?`<div class="dk2"><div class="dkL">${main}</div><
 /* Train: who does what this week, who is tired, the pairs, and the one confirm button */
 function dkTrainSide(main){const R=roster(G);if(!R.length)return "";const P=typeof PRESETS!=="undefined"?PRESETS:{};
   const rows=R.map(f=>{const pk=f.plan&&f.plan.preset,away=typeof isAway==="function"&&isAway(G,f.id),lock=typeof trLocked==="function"&&trLocked(f);
-    const st=f.injury>0?`<em class="dkbad">Hurt ${f.injury} weeks</em>`:away?`<em class="dkbad">Away</em>`:lock?`<em class="dkok">✓ Confirmed</em>`:`<em>Not confirmed</em>`;
+    const st=f.injury>0?`<em class="dkbad">ケガ ${f.injury} 週</em>`:away?`<em class="dkbad">ジムにいない</em>`:lock?`<em class="dkok">✓ 確定</em>`:`<em>未確定</em>`;
     const fat=Math.round(f.fatigue||0);
-    return `<button class="dkrow" data-act="fighter" data-id="${f.id}"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><span><b>${esc(f.name)}</b><small>${esc((P[pk]&&P[pk].name)||"No programme yet")}</small>${st}</span><i class="dkfat" title="Fatigue ${fat}"><u style="width:${fat}%;background:${fat>=70?"#e23b4e":fat>=45?"#e8a23a":"#4fbf7a"}"></u></i></button>`;}).join("");
+    return `<button class="dkrow" data-act="fighter" data-id="${f.id}"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><span><b>${esc(f.name)}</b><small>${esc((P[pk]&&P[pk].name)||"メニュー未設定")}</small>${st}</span><i class="dkfat" title="疲労 ${fat}"><u style="width:${fat}%;background:${fat>=70?"#e23b4e":fat>=45?"#e8a23a":"#4fbf7a"}"></u></i></button>`;}).join("");
   const pairs=typeof sparS==="function"?sparS(G).p:[];
-  const pr=pairs.length?`<div class="dkpairs">${pairs.map(p=>`<span>${esc((G.F[p.a]||{}).name||"")} 🤝 ${esc((G.F[p.b]||{}).name||"")}</span>`).join("")}</div>`:`<p class="meta">No sparring pairs yet</p>`;
+  const pr=pairs.length?`<div class="dkpairs">${pairs.map(p=>`<span>${esc((G.F[p.a]||{}).name||"")} 🤝 ${esc((G.F[p.b]||{}).name||"")}</span>`).join("")}</div>`:`<p class="meta">スパー相手なし</p>`;
   const m=main.match(/<div class="trall">[\s\S]*?<\/div>/);
-  return `<section class="px card dkside"><h3>This week</h3><div class="dklist">${rows}</div></section>
-    <section class="px card dkside"><h3>Sparring pairs</h3>${pr}<button class="btn sm" data-act="tview" data-v="spar">Set sparring pairs</button></section>${m?`<div class="dkcta">${m[0]}</div>`:""}`;}
+  return `<section class="px card dkside"><h3>今週</h3><div class="dklist">${rows}</div></section>
+    <section class="px card dkside"><h3>スパー相手</h3>${pr}<button class="btn sm" data-act="tview" data-v="spar">ペアを組む</button></section>${m?`<div class="dkcta">${m[0]}</div>`:""}`;}
 /* Fights: the 6-week schedule and the side arenas, beside the season's fights */
 function dkFightSide(){let s="";try{if(typeof fightTimelineHTML==="function")s+=fightTimelineHTML();}catch(e){}
   try{if(typeof upgOn==="function"&&upgOn()&&typeof spOpen==="function"&&spOpen(G).any)s+=spHubHTML();}catch(e){}return s;}
 /* People: closeness at a glance, the album and this week's free time */
 function dkPeopleSide(){const L=Object.values(G.F).filter(f=>f&&f.canon&&f.met).sort((a,b)=>(b.bond||0)-(a.bond||0)).slice(0,8);
-  const rows=L.map(f=>{const h=typeof heartLv==="function"?heartLv(f):{lv:0};return `<button class="dkrow" data-act="fighter" data-id="${f.id}" data-v="rel"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><span><b>${esc(f.name)}</b><small>Closeness Lv.${h.lv||0}</small></span><i class="dkfat"><u style="width:${Math.min(100,Math.round((f.bond||0)))}%;background:#ff6fa3"></u></i></button>`;}).join("");
-  return `<section class="px card dkside"><h3>Free time this week</h3><p class="dkbig">${G.freeUsed?"Used":"1 left"}</p><p class="meta">Spend time with one person a week</p></section>
-    <section class="px card dkside"><h3>Closeness</h3><div class="dklist">${rows}</div></section>`;}
+  const rows=L.map(f=>{const h=typeof heartLv==="function"?heartLv(f):{lv:0};return `<button class="dkrow" data-act="fighter" data-id="${f.id}" data-v="rel"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><span><b>${esc(f.name)}</b><small>親密度 Lv.${h.lv||0}</small></span><i class="dkfat"><u style="width:${Math.min(100,Math.round((f.bond||0)))}%;background:#ff6fa3"></u></i></button>`;}).join("");
+  return `<section class="px card dkside"><h3>今週の自由時間</h3><p class="dkbig">${G.freeUsed?"使用済み":"残り1回"}</p><p class="meta">週に1人と一緒に過ごせる</p></section>
+    <section class="px card dkside"><h3>親密度</h3><div class="dklist">${rows}</div></section>`;}
 for(const [fn,side] of [["trainHTML",dkTrainSide],["fightsHTML",dkFightSide],["peopleHTML",dkPeopleSide]]){
   const o=window[fn];if(typeof o!=="function")continue;
   window[fn]=function(){if(fn==="fightsHTML"&&dkOn())UI.fsub="main";const h=o.apply(this,arguments);if(!dkOn())return h;let s="";try{s=side(h);}catch(e){}return dkWrap(h,s);};}

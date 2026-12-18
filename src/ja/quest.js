@@ -3,9 +3,9 @@
 const QK={
   gang1:{fst:"pressure",name:"Red-Helmet Grunt",sprite:"gang1",lvl:-1.6,tilt:{punch:1.5,power:1,iq:-2,guard:-1.5,comp:-1},color:"#c8283c",grp:"gang"},
   gang2:{fst:"pressure",name:"Black Jacket, Red Helmet",sprite:"gang2",lvl:-.8,tilt:{punch:1.5,kick:1,iq:-1.5,comp:-1},color:"#a01f2f",grp:"gang"},
-  gang3:{fst:"inside",name:"Red-and-Black Cap Lieutenant",sprite:"gang3",lvl:.1,tilt:{punch:1.5,knee:1,power:1,iq:-1},color:"#5a1420",grp:"gang"},
-  gang4:{fst:"power",name:"Silver Helmet Chief",sprite:"gangsilver",lvl:.8,tilt:{power:2,punch:1.5,dur:1,foot:-1},color:"#c9ced8",grp:"gang"}, /* v1.89.24: the silver chief gets his own silver sprite */
-  gang6:{fst:"power",name:"Gold-Black Helmet Right Hand",sprite:"gang4",lvl:1.2,tilt:{power:2,kick:1.5,guard:1,dur:1,foot:-1},color:"#d9a520",grp:"gang"}, /* v1.89.24: the boss's gold-and-black right hand (the old gang4 sheet) */
+  gang3:{fst:"inside",name:"黒赤ヘルメット団の副リーダー",sprite:"gang3",lvl:.1,tilt:{punch:1.5,knee:1,power:1,iq:-1},color:"#5a1420",grp:"gang"},
+  gang4:{fst:"power",name:"銀ヘルメット団のリーダー",sprite:"gangsilver",lvl:.8,tilt:{power:2,punch:1.5,dur:1,foot:-1},color:"#c9ced8",grp:"gang"}, /* v1.89.24: the silver chief gets his own silver sprite */
+  gang6:{fst:"power",name:"金黒ヘルメットの右腕",sprite:"gang4",lvl:1.2,tilt:{power:2,kick:1.5,guard:1,dur:1,foot:-1},color:"#d9a520",grp:"gang"}, /* v1.89.24: the boss's gold-and-black right hand (the old gang4 sheet) */
   gang5:{fst:"inside",name:"金ヘルメットのボス",sprite:"gang5",lvl:1.6,tilt:{power:2,punch:2,dur:1.5,comp:1,foot:-1},color:"#f7d24a",grp:"gang"},
   rooster1:{fst:"pressure",name:"Hot-Headed Bantam",sprite:"rooster1",lvl:-.9,tilt:{speed:2.5,kick:2,dur:-2,power:-1},color:"#e8a23a",grp:"rooster"},
   rooster2:{fst:"footwork",name:"Singburi Gray Rooster",sprite:"rooster2",lvl:-.2,tilt:{speed:2,kick:2,foot:1,dur:-1.5},color:"#8a8f9a",grp:"rooster"},
@@ -1103,7 +1103,7 @@ const RUN={st:null,
       const lanes=me?this.field():[];
       el.innerHTML=`<div class="mbox px rnpick"><h2>🏃 ${ext?esc((S.duel||S.race).label||"Race"):"Sirichai Camp Track"}</h2>
        ${ext?"":`<div class="sgtabs">${Object.entries(RUN_MODES).map(([k,m])=>`<button class="${k===S.md?"on":""}" data-rn="md" data-v="${k}" >${m.n}</button>`).join("")}</div>
-       <p class="meta">${M.d}${S.md==="solo"?` · 100 m record ${B.run?`<b class="goldt">${B.run.toFixed(2)} s</b>`:"none yet"}`:S.md==="m400"?` · 400 m record ${B.run400?`<b class="goldt">${B.run400.toFixed(2)} s</b>`:"none yet"}`:""}</p>`}
+       <p class="meta">${M.d}${S.md==="solo"?` · 100 m record ${B.run?`<b class="goldt">${B.run.toFixed(2)} s</b>`:"未所持"}`:S.md==="m400"?` · 400 m record ${B.run400?`<b class="goldt">${B.run400.toFixed(2)} s</b>`:"未所持"}`:""}</p>`}
        ${ext&&(S.duel||S.race).note?`<p class="meta center">${esc((S.duel||S.race).note)}</p>`:""}
        ${S.race&&S.race.fixedMe?"":`<b class="meta">Runner</b><div class="mbpick">${F.map(x=>card(x,x.id===S.id,"me")).join("")}</div>`}
        ${!ext&&S.md==="duel"?`<div class="sgtabs sub"><button class="${S.dsub!=="town"?"on":""}" data-rn="dsub" data-v="camp" ${F.length<2?"disabled":""}>Camp mates</button><button class="${S.dsub==="town"?"on":""}" data-rn="dsub" data-v="town">Townsfolk</button></div>`:""}

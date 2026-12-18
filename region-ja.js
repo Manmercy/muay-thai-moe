@@ -31,7 +31,7 @@ const ROAD_SIGN=["diesel","g95","g91","e20","lpg","ev"];
 const roadFuelOf=k=>(ROAD_CAR[k]&&ROAD_CAR[k].fuel)||"diesel";
 const ROAD_BUS_PER_KM=1.1,ROAD_TOLL_PER_KM=.35,ROAD_ROOM=650,ROAD_FOOD=180; // per person per km / per km / per room per night / per person per day
 
-const ROAD_REGION={north:{name:"北部",tag:"North"},isan:{name:"東北部（イサーン）",tag:"Isan"},central:{name:"中部",tag:"Central"},south:{name:"南部",tag:"South"}};
+const ROAD_REGION={north:{name:"北部",tag:"North"},isan:{name:"東北部（イサーン）",tag:"イサーン"},central:{name:"中部",tag:"Central"},south:{name:"南部",tag:"South"}};
 /* v1.91.16 (Man): the camp is in Chiang Mai, so these are rough road distances from Chiang Mai. final:1 = the regional title ring.
    Real distances are longer overall, so ROAD_KM_K scales the per-km costs and road fatigue to keep a full regional run about as dear as before
    (the north is now the cheap starter region and the south the long haul). Fuel stays honest: litres = km ÷ km/L, with km/L raised to match. */
@@ -332,14 +332,14 @@ function rgDress(f){const P=f&&f.rg&&RG_PSP[f.rg];if(!P)return f;f.spl=[{w:P[1],
 const RG_RETRY={bout:.03,sMax:2};
 /* upgrade (hidden until UPG_LIVE): a difficulty the player picks for the regional chapter, like a world level. Old saves start on ท้าทาย = the strength
    everyone already plays. Changed between trips; frozen while a championship series is running. Pay and star shards scale up with it. */
-const RG_TIER={easy:{n:"ふつう",ic:"🌱",t:-.5,pay:1,dust:0,d:"Softer opponents · good for following the story"},mid:{n:"Challenge",ic:"🔥",t:0,pay:1.25,dust:5,d:"The standard four-region difficulty"},hard:{n:"Master",ic:"👑",t:.5,pay:1.5,dust:12,d:"Tougher opponents · belts won carry a master crown"}};
+const RG_TIER={easy:{n:"ふつう",ic:"🌱",t:-.5,pay:1,dust:0,d:"Softer opponents · good for following the story"},mid:{n:"チャレンジ",ic:"🔥",t:0,pay:1.25,dust:5,d:"The standard four-region difficulty"},hard:{n:"マスター",ic:"👑",t:.5,pay:1.5,dust:12,d:"Tougher opponents · belts won carry a master crown"}};
 const rgTierOn=()=>typeof upgOn==="function"&&upgOn();
 const rgTierK=G=>{if(!rgTierOn()||!G)return "mid";const t=G.wdiff||(G.region&&G.region.tier)||(typeof saWorldD==="function"?saWorldD(G):"mid");return RG_TIER[t]?t:"mid";};
 const rgTierT=G=>rgTierOn()?RG_TIER[rgTierK(G)].t:0;
 const rgTierPay=G=>rgTierOn()?RG_TIER[rgTierK(G)].pay:1;
 const rgTierLock=G=>!!(G.region&&((G.region.champ&&Object.values(G.region.champ).some(c=>c&&c.state==="series"))||G.region.trip));
 function rgTierHTML(G){if(!rgTierOn()||!G.region)return "";const k=rgTierK(G),lock=rgTierLock(G),nh=Object.keys(G.region.hardB||{}).length+Object.keys(G.region.hardC||{}).length;
-  return `<section class="px card rg-tier"><div class="rg-tierh"><b>Difficulty</b><small>${lock?"🔒 Can change after the booked trip or title series":"Applies to the whole game (also in Settings) · affects your next opponent"}</small></div>
+  return `<section class="px card rg-tier"><div class="rg-tierh"><b>Difficulty</b><small>${lock?"🔒 進行中の遠征やチャンピオン戦が終わってから変更できる":"Applies to the whole game (also in Settings) · affects your next opponent"}</small></div>
    <div class="rg-tiers">${Object.entries(RG_TIER).map(([t,T])=>`<button class="rg-tb${t===k?" on":""}" data-act="rgtier" data-v="${t}" ${lock&&t!==k?"disabled":""} aria-pressed="${t===k}"><span>${T.ic}</span><b>${T.n}</b><small>${T.d}</small><em>Pay ×${T.pay}${T.dust?` · ✦ +${T.dust}`:""}</em></button>`).join("")}</div>
    ${nh?`<p class="meta">👑 Master-level wins: ${nh}</p>`:""}</section>`;}
 /* v1.90.21 (Man): one bar for everyone — opponent strength is fixed, not fitted to your fighter. It climbs with progress (later belts and champions have studied the tapes of earlier fights).
@@ -1162,7 +1162,7 @@ function lbWeek(G,done){const R=roster(G).concat(Object.values(G.F).filter(f=>f.
    shape = stat offsets from the fitted level · grap/sub = takedown / submission game (0–20) · nlsk = the three skills the AI fires
    spl = special sheets (code effects if none) · td:1 = the throw sheet that plays on a takedown */
 const NL={
- nia:{name:"Nia Okafor",nick:"Black Drum Rhythm",art:"Boxing",col:"#3a7bd5",sprite:"nl_nia",sty:"pressure",
+ nia:{name:"Nia Okafor",nick:"Black Drum Rhythm",art:"ボクシング",col:"#3a7bd5",sprite:"nl_nia",sty:"pressure",
   shape:{punch:3,kick:-6,knee:-5,elbow:-5,clinch:-4,guard:2,foot:3,counter:3,speed:2,iq:1},grap:0,sub:0,pfx:{dmg:{punch:.12},ctr:.04,evade:.02},
   nlsk:[{id:"nl_peek",name:"Peek-a-Boo",k:"def"},{id:"nl_liver",name:"Liver Shot",k:"atk",w:"punch"},{id:"nl_dempsey",name:"Dempsey Roll",k:"atk",w:"punch"}],
   spl:[{img:"nl_nia_special",w:"punch",def:"Dempsey Roll",npc:1,p:.5}],tip:"Fast hands and great counters, but she's never had to take kicks or knees"},
@@ -1170,7 +1170,7 @@ const NL={
   shape:{clinch:3,power:3,dur:2,stamina:1,kick:-3,foot:-2,speed:-1},grap:18,sub:15,tdName:["Double Leg","Hip Throw","Suplex"],tdSty:["leg","hip","suplex"],subName:["Heel Hook","Kneebar"],pfx:{gnp:.25},
   nlsk:[{id:"nl_double",name:"Double Leg",k:"td"},{id:"nl_suplex",name:"Suplex",k:"td"},{id:"nl_heelhook",name:"Heel Hook",k:"sub"}],
   spl:[{code:"suplex",def:"Suplex",td:1}] /* v1.91.67 (Man): her signature throw is the suplex — code-animated from her own frames until a drawn suplex sheet arrives (the double-leg sheet nl_varya_special stays in the files) */,tip:"Big throws and leg locks · once she drags you down she never stops pounding"},
- meili:{name:"Meili Sae-Tang",nick:"Dragon of Yaowarat",art:"Kung Fu",col:"#e0662a",sprite:"nl_meili",sty:"footwork",
+ meili:{name:"Meili Sae-Tang",nick:"Dragon of Yaowarat",art:"カンフー",col:"#e0662a",sprite:"nl_meili",sty:"footwork",
   shape:{kick:4,speed:3,foot:2,punch:1,clinch:-4,knee:-3,dur:-2},grap:0,sub:0,pfx:{dmg:{kick:.12},evade:.02},
   nlsk:[{id:"nl_shadowless",name:"Shadowless Kick",k:"atk",w:"kick"},{id:"nl_inch",name:"One-Inch Punch",k:"atk",w:"punch"},{id:"nl_crane",name:"Crane Stance",k:"def"}],
   spl:[{img:"nl_meili_kick",w:"kick",def:"Shadowless Kick",npc:1,p:.5},{img:"nl_meili_special",w:"punch",def:"One-Inch Punch",npc:1,p:.5}],tip:"Fast, long kicks · in close she's only half the fighter"},
@@ -2996,7 +2996,7 @@ Object.assign(REGION,{
       ${used?`<p class="meta">Already fought a legend bout this week</p>`:""}</section>`;},
   /* v1.91.78 (Man): the legend tier opens from a Naka letter (the regional tab is only the ranking board now) */
   legendMail(G){const R=G.region,F=R&&R.final;if(!F||!F.won||R.legMail)return;R.legMail=1;
-    addMail(G,{kind:"letter",tone:"naka",lg:1,from:"Naka League",title:"Legend tier · Naka League",body:"To Sirichai Camp,\n\nThe Naka League team is training again, and they are stronger than that night.\nWhoever wants another go can come once a week. Open rules, five rounds.\n\nCollect all fifteen stars and we will admit your camp is the real thing."});},
+    addMail(G,{kind:"letter",tone:"naka",lg:1,from:"ナーガリーグ",title:"Legend tier · Naka League",body:"To Sirichai Camp,\n\nThe Naka League team is training again, and they are stronger than that night.\nWhoever wants another go can come once a week. Open rules, five rounds.\n\nCollect all fifteen stars and we will admit your camp is the real thing."});},
   legPickHTML(k){const R=G.region,pool=this.finalPool(G),L=R.legend||{};
     return `<h2>Legend · ${esc(NL[k].name)}</h2><p class="meta">${esc(NL[k].art)} · 現在 ${this.legStars(L[k]||0)} · 5 rounds, open rules</p>
       <div class="vs-pick">${pool.map(f=>`<button class="vs-pc" data-act="rglego" data-v="${k}|${f.id}"><span class="vs-art">${this.vsArt(f,"r")}</span><b>${esc(f.name)}</b><small>Lv.${f.lvl||1}</small></button>`).join("")}</div>
@@ -3010,7 +3010,7 @@ Object.assign(REGION,{
       G.log=G.log||[];G.log.push("Naka League legend mode: all 15 stars · fame +2");}},
 });
 if(typeof ACT!=="undefined")Object.assign(ACT,{
-  rgtier:d=>{if(!rgTierOn()||!G.region||!RG_TIER[d.v]||rgTierLock(G))return;G.wdiff=d.v;G.region.tier=d.v;toast(`Difficulty: ${RG_TIER[d.v].ic} ${RG_TIER[d.v].n}`);render();},
+  rgtier:d=>{if(!rgTierOn()||!G.region||!RG_TIER[d.v]||rgTierLock(G))return;G.wdiff=d.v;G.region.tier=d.v;toast(`難易度：${RG_TIER[d.v].ic} ${RG_TIER[d.v].n}`);render();},
   rglegpick:d=>{if(!G.region||!G.region.final||!G.region.final.won)return;UI.modal={type:"rgleg",k:d.v};render();},
   rglego:d=>{const [k,id]=d.v.split("|");REGION.legGo(k,id);},
   rgfprep:d=>{const F=G.region&&G.region.final;if(!F||F.won)return;F.prep=d.v;save();render();},
@@ -3670,7 +3670,7 @@ if(typeof XMODAL!=="undefined")XMODAL.rgbreak=m=>({body:`<h2>Break up with ${esc
    · regional champion data is swapped into the shared tables (RG / RG_CID / champId / RG_CH) per save by rgApply */
 const RG_LOOP={wk:156,rest:26,eb:.2,cb:.3,nb:.15,cap:3};
 const RG_CH0={...RG_CH};
-const RG_FN=["ダーオルアン","Praewa","Khwanjai","Nilubon","アムパン","Rungnapha","Janpen","Butsaba","ラムドゥアン","Prakai","Mukda","トーンクワーオ","ピクン","Kalong","Leelawadee","Ketkaew","サーイマイ","Namkhang","Kaewta","Baitoey","マプラーン","ソムオー","Buaphan","Champa","チョムプー","Phakakrong","Rerai","Parichat","ブンガー","アンチャン","Dala","Ratri","Fueangfa","Phutson","Yihup","Karaket","Soithong","ヌアンチャン"];
+const RG_FN=["ダーオルアン","Praewa","クワンジャイ","Nilubon","アムパン","Rungnapha","Janpen","ブッサバー","ラムドゥアン","Prakai","Mukda","トーンクワーオ","ピクン","Kalong","Leelawadee","Ketkaew","サーイマイ","Namkhang","Kaewta","Baitoey","マプラーン","ソムオー","Buaphan","チャンパー","チョムプー","Phakakrong","Rerai","Parichat","ブンガー","アンチャン","Dala","Ratri","Fueangfa","Phutson","Yihup","Karaket","Soithong","ヌアンチャン"];
 const RG_PRE=["Sor.","Sit ","Luk "];
 const RG_PL={chiangrai:["Chiang Saen","Doi Tung","Mae Chan"],nan:["Pua","Bo Kluea","Wiang Sa"],uttaradit:["Laplae","Tha Pla","Phichai"],lampang:["Ko Kha","Chae Hom","Thoen"],
  udon:["Kumphawapi","Ban Chiang","Nong Han"],khonkaen:["Phu Wiang","Chum Phae","Nam Phong"],buriram:["Nang Rong","Prakhon Chai","Lam Plai Mat"],ubon:["Phibun","Khong Chiam","Warin"],
@@ -6149,9 +6149,9 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
     epHas(G,T,"kati")?{n:"kati",l:"casual",f:"angry",t:"This place is so close to the Tha Sao teachers' shrine… nobody gets to do this to the people of Laplae"}:null,
     epHas(G,T,"kati")?epC("north","happy","Kati… let's go together. Two Tha Sao fighters side by side"):epC("north","angry","I remember the Tha Sao teachers' shrine is less than ten kilometres from here… I won't allow this")],
    win:(G,T)=>[epN("The two orchard guards give up and hand the document bag back to Nampueng themselves"),
-    epNpc("Nampueng","The real contract… it really is backdated. Dad signed while they had him surrounded in the orchard"),
+    epNpc("ナムプン","The real contract… it really is backdated. Dad signed while they had him surrounded in the orchard"),
     epHas(G,T,"kati")?{n:"kati",l:"casual",f:"happy",t:"Tha Sao protected Laplae… Every Tha Sao master must be glad."}:null,
-    epNpc("Nampueng","Tomorrow I'll tell the kids a woman came to fight for our orchard… the whole class will want to learn boxing."),
+    epNpc("ナムプン","Tomorrow I'll tell the kids a woman came to fight for our orchard… the whole class will want to learn boxing."),
     epN("Third clue: the backdated contract, with the same witness signature as on the fake deeds")],
    lose:()=>[epN("The camp heads back down the hill. The durians still lie under the trees with no one to pick them up")]},
   {id:"n4",dest:"lampang",name:"The Lampang ceramics factory",bg:"night_north",ring:"bg_ring_lampang.webp",clue:"The shareholder list",
@@ -6884,7 +6884,7 @@ function rkHTML(){if(!rkOn(G))return "";const L=rkList(G),cap=rkCap(G),R=roster(
      <div class="meta">Mentor: ${m?`<b>${esc(m.name)}</b>`:`<span class="goldt">none yet</span>`}</div></div>
      </div><div class="brbtns"><button class="btn sm ${m?"":"gold"}" data-act="rkpick" data-v="${k.id}">${m?"Change mentor":"Pick mentor"}</button></div></div>
      ${pick===k.id?`<div class="brcand">${coaches.length?coaches.map(f=>{const ld=rkLoad(G,f.id),full=ld>=rkLic(f)&&k.mentor!==f.id;return `<button class="btn sm ${k.mentor===f.id?"done":""}" data-act="rkset" data-v="${k.id}" data-k="${f.id}" ${full?"disabled":""}>${esc(f.name)} ${ld}/${rkLic(f)}</button>`;}).join(" "):`<p class="meta">Nobody holds a coaching licence yet · sit the exam below</p>`}${m?` <button class="btn sm ghost" data-act="rkset" data-v="${k.id}" data-k="">No mentor</button>`:""} <button class="btn sm ghost" data-act="rkrel" data-v="${k.id}">Release</button></div>`:""}`;};
-  const lic=f=>{const Lv=rkLic(f),why=rkExamOk(G,f),nx=RK_LIC[Lv];return `<div class="kv-row"><span>${esc(f.name)} · ${Lv?`レベル ${Lv} · coaching ${rkLoad(G,f.id)}/${Lv} · fatigue +${RK_FAT[Lv]}/rookie`:"none yet"}</span>${nx?`<button class="btn sm ${why?"":"gold"}" data-act="rkexam" data-v="${f.id}" ${why?"disabled":""}>${why||`Exam level ${Lv+1} ${fmt(nx.fee)}`}</button>`:""}</div>`;};
+  const lic=f=>{const Lv=rkLic(f),why=rkExamOk(G,f),nx=RK_LIC[Lv];return `<div class="kv-row"><span>${esc(f.name)} · ${Lv?`レベル ${Lv} · coaching ${rkLoad(G,f.id)}/${Lv} · fatigue +${RK_FAT[Lv]}/rookie`:"未所持"}</span>${nx?`<button class="btn sm ${why?"":"gold"}" data-act="rkexam" data-v="${f.id}" ${why?"disabled":""}>${why||`Exam level ${Lv+1} ${fmt(nx.fee)}`}</button>`:""}</div>`;};
   return `<section class="px card cpane on rkpage"><h3>🥊 Rookies ${L.length}/${cap}</h3>
    <p class="meta">Train and fight on their own · with a mentor they improve fast and want to stay</p>
    ${L.length?L.map(row).join(""):`<p class="meta center">No rookies yet · wait for a kid to apply, or a provincial champ from a branch</p>`}

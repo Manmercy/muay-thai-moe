@@ -5,7 +5,7 @@
    With few players online, or offline, the list is topped up with bot shadows built from your own power, so there is always someone to fight. */
 const PVP_URL=(()=>{try{return localStorage.getItem("mtm_srv")||"https://mtm-online.muaythaimoe.workers.dev";}catch(e){return "https://mtm-online.muaythaimoe.workers.dev";}})();
 const PVP_DAY=5,PVP_WIN=12,PVP_LOSS=4,PVP_FIRST=10;
-const PVP_BOT_NAMES=["Night Shadow Camp","Black Moon Shadow Camp","Winter Wind Shadow Camp","Storm Shadow Camp","Flame Shadow Camp","Mountain Shadow Camp","River Shadow Camp","Steel Shadow Camp"];
+const PVP_BOT_NAMES=["夜影ジム","黒月影ジム","寒風影ジム","嵐影ジム","炎影ジム","岩山影ジム","川影ジム","鋼鉄影ジム"];
 const pvpToday=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
 function pvpS(G){const P=G.pvp=G.pvp||{r:1000,w:0,l:0};if(P.day!==pvpToday()){const left=P.day==null?0:Math.max(0,(P.max||PVP_DAY)-(P.used||0));P.day=pvpToday();P.max=PVP_DAY+Math.min(PVP_DAY,left);P.used=0;P.first=0;P.opp=null;}return P;}
 const pvpCamp=G=>typeof hofId==="function"?hofId(G):(G.hofId||"");
@@ -17,7 +17,7 @@ async function pvpUpload(G){const T=pvpTeam(G);if(!T.length)return null;try{cons
   const j=r.ok?await r.json():null;if(j&&j.ok){const P=pvpS(G);P.r=j.rating;P.w=j.w;P.l=j.l;P.up=Date.now();return j;}}catch(e){}return null;}
 /* a bot shadow near our own power, so the list is never empty */
 function pvpBot(G,i,seed){const rng=mulberry32(seed+i*7919),T=pvpTeam(G),pw=pvpPower(T)||8,d=(rng()-.45)*1.6,sty=["power","pressure","counter","footwork","inside"];
-  const team=[0,1,2].map(j=>{const a={};for(const [k] of ATTRS)a[k]=clamp(pw+d+(rng()*1.4-.7),3,25);const src=T[j%Math.max(1,T.length)];return {id:"",name:["Shadow One","Shadow Two","Shadow Three"][j],lv:Math.max(1,((src&&src.lvl)||8)+Math.round(d*2)),st:sty[Math.floor(rng()*5)],a,sk:{}};});
+  const team=[0,1,2].map(j=>{const a={};for(const [k] of ATTRS)a[k]=clamp(pw+d+(rng()*1.4-.7),3,25);const src=T[j%Math.max(1,T.length)];return {id:"",name:["シャドウ・ワン","シャドウ・ツー","シャドウ・スリー"][j],lv:Math.max(1,((src&&src.lvl)||8)+Math.round(d*2)),st:sty[Math.floor(rng()*5)],a,sk:{}};});
   return {c:"bot"+i,bot:1,name:PVP_BOT_NAMES[(seed+i)%PVP_BOT_NAMES.length],team,pw:Math.round((pw+d)*10)/10,r:Math.round(pvpS(G).r+d*60)};}
 async function pvpFind(G){const P=pvpS(G);UI.pvpBusy=1;render();let L=[];
   try{if(!P.up||Date.now()-P.up>6*3600e3)await pvpUpload(G);const r=await fetch(`${PVP_URL}/pvp/match?camp=${encodeURIComponent(pvpCamp(G))}&r=${P.r|0}`);const j=r.ok?await r.json():null;if(j&&j.ok)L=j.opp||[];UI.pvpOff=!j;}catch(e){UI.pvpOff=1;}
@@ -26,9 +26,9 @@ async function pvpFind(G){const P=pvpS(G);UI.pvpBusy=1;render();let L=[];
 function pvpFoe(G,o,i){const m=o.team[i%o.team.length],id=`q_lad_pv${i}`,a={};for(const [k] of ATTRS)a[k]=clamp(+m.a[k]||8,1,25);
   const base=Object.values(G.F).find(f=>f&&f.camp!=="player"&&!f.canon&&!/^q_/.test(f.id)&&f.a);
   const f=base?Object.assign(JSON.parse(JSON.stringify(base)),{id,camp:"quest",div:"X"}):baseFighter(id,{camp:"quest",div:"X",color:"#222",a});
-  Object.assign(f,{name:`Shadow ${m.name}`,full:`Shadow ${m.name} (${o.name})`,a,lvl:m.lv||1,fstyle:m.st||"power",skills:{...(m.sk||{})},fatigue:0,injury:0,morale:80,rec:{w:0,l:0,d:0},form:[],potential:25,cap:25,grp:"pvp"});
+  Object.assign(f,{name:`シャドウ${m.name}`,full:`シャドウ${m.name} (${o.name})`,a,lvl:m.lv||1,fstyle:m.st||"power",skills:{...(m.sk||{})},fatigue:0,injury:0,morale:80,rec:{w:0,l:0,d:0},form:[],potential:25,cap:25,grp:"pvp"});
   if(m.id&&G.F[m.id]&&G.F[m.id].canon)f.sprite=m.id;G.F[id]=f;return id;}
-function pvpFight(G,k,live){const P=pvpS(G),o=P.opp&&P.opp[k];if(!o||P.used>=(P.max||PVP_DAY))return;const ours=pvpTeam(G).map(f=>f.id);if(!ours.length){toast("You need at least one fighter at camp");return;}
+function pvpFight(G,k,live){const P=pvpS(G),o=P.opp&&P.opp[k];if(!o||P.used>=(P.max||PVP_DAY))return;const ours=pvpTeam(G).map(f=>f.id);if(!ours.length){toast("ジムに選手が最低1人必要");return;}
   P.used++;ladClean(G);const foes=[0,1,2].slice(0,Math.max(1,o.team.length)).map(i=>pvpFoe(G,o,i));UI.modal=null;
   ladRelay(ours,foes,3,live,"pvp",res=>{ladClean(G);pvpDone(G,o,res);});if(!live)render();}
 async function pvpDone(G,o,res){const P=pvpS(G),win=!!res.win;let got=win?PVP_WIN:PVP_LOSS;if(win&&!P.first){P.first=1;got+=PVP_FIRST;}shopGain(G,"pvp",got);
@@ -37,31 +37,31 @@ async function pvpDone(G,o,res){const P=pvpS(G),win=!!res.win;let got=win?PVP_WI
   else{const E=1/(1+Math.pow(10,((o.r||1000)-P.r)/400));d=Math.round(16*((win?1:0)-E));P.r=Math.max(0,P.r+d);} /* bots move the local rating half as much */
   P.best=Math.max(P.best||0,P.r);P.opp=(P.opp||[]).filter(x=>x!==o);save();
   UI.modal={type:"pvpres",o:{name:o.name,bot:o.bot},res,got,d};render();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}}
-TIER.pvp={name:"Shadow Battle",win:0,lose:0,rep:0,off:1};
+TIER.pvp={name:"シャドウバトル",win:0,lose:0,rep:0,off:1};
 /* ---- windows ---- */
 function pvpFace(id,dark){const src=id&&typeof faceSrc==="function"?faceSrc(id,"angry"):"";return src?`<img class="pvface${dark?" shadow":""}" src="${src}" alt="" onerror="this.remove()">`:`<span class="pvface shadow">?</span>`;}
 function pvpHTML(m){const P=pvpS(G),T=pvpTeam(G),left=(P.max||PVP_DAY)-P.used,tab=m.tab||"fight";
-  const tabs=`<div class="pvtabs"><button class="${tab==="fight"?"on":""}" data-act="pvptab" data-v="fight">Challenge</button><button class="${tab==="top"?"on":""}" data-act="pvptab" data-v="top">Rankings</button></div>`;
-  const head=`<div class="pvhead"><div><h2>⚔️ Shadow Battles</h2><small>Fight other camps' fighter shadows · no week used, no fatigue, no injuries</small></div><div class="pvr"><b>${P.r|0}</b><small>Rating · ${P.w|0}W ${P.l|0}L</small></div></div>`;
+  const tabs=`<div class="pvtabs"><button class="${tab==="fight"?"on":""}" data-act="pvptab" data-v="fight">挑戦</button><button class="${tab==="top"?"on":""}" data-act="pvptab" data-v="top">ランキング</button></div>`;
+  const head=`<div class="pvhead"><div><h2>⚔️ シャドウバトル</h2><small>ほかのジムの選手の影と戦う · 週を使わない、疲れない、ケガしない</small></div><div class="pvr"><b>${P.r|0}</b><small>レーティング · ${P.w|0}W ${P.l|0}L</small></div></div>`;
   let body="";
-  if(tab==="top"){const D=UI.pvpTop;body=!D?`<p class="meta center">Loading rankings…</p>`:D.err?`<p class="meta center">Couldn't load the rankings · try again later</p>`:
-      `<ol class="pvtop">${D.top.map((x,i)=>`<li><b>${i+1}</b><span>${esc(x.name)}</span><em>${x.r}</em><small>${x.w}W ${x.l}L</small></li>`).join("")||`<li class="meta">No camps ranked yet</li>`}</ol>${D.me?`<p class="meta center">Our camp is #${D.me.rank}位、${D.n} camps</p>`:""}`;}
+  if(tab==="top"){const D=UI.pvpTop;body=!D?`<p class="meta center">ランキングを読み込み中…</p>`:D.err?`<p class="meta center">ランキングを読み込めない · あとでもう一度</p>`:
+      `<ol class="pvtop">${D.top.map((x,i)=>`<li><b>${i+1}</b><span>${esc(x.name)}</span><em>${x.r}</em><small>${x.w}W ${x.l}L</small></li>`).join("")||`<li class="meta">まだランキングにジムがない</li>`}</ol>${D.me?`<p class="meta center">うちのジムの順位 ${D.me.rank}位、${D.n} ジム中</p>`:""}`;}
   else{const opp=P.opp;
-    body=`<div class="pvmine"><small>Our shadow team (our three strongest)</small><div>${T.map(f=>`<span class="pvf">${pvpFace(f.id)}<b>${esc(f.name)}</b><small>Lv.${f.lvl} · ${Math.round(ovr(f.a)*10)/10}</small></span>`).join("")}</div></div>
-     <p class="pvleft">Challenges left: <b>${left}</b> (unused ones carry over)${!P.first?` · first win of the day 🏅 +${PVP_FIRST}`:""}</p>
-     ${UI.pvpBusy?`<p class="meta center">Finding rivals…</p>`:!opp||!opp.length?`<div class="center"><button class="btn gold" data-act="pvpfind" ${left?"":"disabled"}>Find rivals</button></div>`:
-      `<div class="pvopp">${opp.map((o,k)=>`<div class="pvo"><div class="pvoh"><b>${esc(o.name)}</b><small>${o.bot?"Bot shadow":"Player"} · rating ${o.r|0} · power ${o.pw}</small></div>
-        <div class="pvot">${o.team.map(x=>`<span class="pvf">${pvpFace(x.id,1)}<b>Shadow ${esc(x.name)}</b><small>Lv.${x.lv}</small></span>`).join("")}</div>
-        <div class="pvob"><button class="btn" data-act="pvpgo" data-v="${k}:sim" ${left?"":"disabled"}>Simulate</button><button class="btn gold" data-act="pvpgo" data-v="${k}:live" ${left?"":"disabled"}>Fight!</button></div></div>`).join("")}</div>
-       <div class="center"><button class="btn sm" data-act="pvpfind" ${left?"":"disabled"}>Find new rivals</button></div>`}
-     ${UI.pvpOff?`<p class="meta center">Can't reach the server right now · fight bot shadows meanwhile</p>`:""}`;}
-  const shopB=`<button class="btn sm gold" data-act="shopopen" data-v="pvp:pvpopen:${tab}">🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · Battle Mark shop</button>`;
-  return `<div class="pvw">${head}${tabs}${body}<div class="pvfoot">${shopB}${G.ptitle?`<small>Camp title “${esc(G.ptitle)}”</small>`:""}</div></div><div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+    body=`<div class="pvmine"><small>うちの影チーム（最強の3人）</small><div>${T.map(f=>`<span class="pvf">${pvpFace(f.id)}<b>${esc(f.name)}</b><small>Lv.${f.lvl} · ${Math.round(ovr(f.a)*10)/10}</small></span>`).join("")}</div></div>
+     <p class="pvleft">挑戦できる残り <b>${left}</b> 回（ためておける）${!P.first?` · その日の初勝利で 🏅 +${PVP_FIRST}`:""}</p>
+     ${UI.pvpBusy?`<p class="meta center">相手を探しています…</p>`:!opp||!opp.length?`<div class="center"><button class="btn gold" data-act="pvpfind" ${left?"":"disabled"}>挑戦相手を探す</button></div>`:
+      `<div class="pvopp">${opp.map((o,k)=>`<div class="pvo"><div class="pvoh"><b>${esc(o.name)}</b><small>${o.bot?"ボットの影":"プレイヤー"} · レーティング ${o.r|0} · 戦力 ${o.pw}</small></div>
+        <div class="pvot">${o.team.map(x=>`<span class="pvf">${pvpFace(x.id,1)}<b>影 ${esc(x.name)}</b><small>Lv.${x.lv}</small></span>`).join("")}</div>
+        <div class="pvob"><button class="btn" data-act="pvpgo" data-v="${k}:sim" ${left?"":"disabled"}>シミュレーション</button><button class="btn gold" data-act="pvpgo" data-v="${k}:live" ${left?"":"disabled"}>リングへ！</button></div></div>`).join("")}</div>
+       <div class="center"><button class="btn sm" data-act="pvpfind" ${left?"":"disabled"}>別の相手を探す</button></div>`}
+     ${UI.pvpOff?`<p class="meta center">今はサーバーにつながらない · 先にボットの影と戦える</p>`:""}`;}
+  const shopB=`<button class="btn sm gold" data-act="shopopen" data-v="pvp:pvpopen:${tab}">🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · 戦章ショップ</button>`;
+  return `<div class="pvw">${head}${tabs}${body}<div class="pvfoot">${shopB}${G.ptitle?`<small>ジムの二つ名 “${esc(G.ptitle)}”</small>`:""}</div></div><div class="mfoot"><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 function pvpResHTML(m){const {o,res,got,d}=m,win=!!res.win;
-  const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"")}</b> ${r.w==="A"?"勝ち":r.w==="B"?"負け":"引き分け"}${r.ko?" (KO)":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}</li>`).join("");
-  return `<div class="ladres ${win?"win":"lose"}"><span class="ladn">Shadow Battle · ${esc(o.name)}</span><h2>${win?"Shadow beaten!":"Lost to the shadow"}</h2>
-    <p class="meta">Rating ${d>=0?"+":""}${d} → ${pvpS(G).r|0}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} Battle Marks</span></div></div>
-    <div class="mfoot"><button class="btn gold" data-act="pvpopen">Back to Shadow Battles</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
+  const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"")}</b> ${r.w==="A"?"勝ち":r.w==="B"?"負け":"引き分け"}${r.ko?" （KO）":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}</li>`).join("");
+  return `<div class="ladres ${win?"win":"lose"}"><span class="ladn">シャドウバトル · ${esc(o.name)}</span><h2>${win?"影に勝った！":"影に負けた"}</h2>
+    <p class="meta">レーティング ${d>=0?"+":""}${d} → ${pvpS(G).r|0}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} 戦章</span></div></div>
+    <div class="mfoot"><button class="btn gold" data-act="pvpopen">シャドウバトルに戻る</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 if(typeof UPG_MODAL!=="undefined"){UPG_MODAL.pvp=pvpHTML;UPG_MODAL.pvpres=pvpResHTML;}
 function pvpTopLoad(){UI.pvpTop=null;try{fetch(`${PVP_URL}/pvp/top?camp=${encodeURIComponent(pvpCamp(G))}`).then(r=>r.ok?r.json():null).then(j=>{UI.pvpTop=j&&j.ok?j:{err:1};render();}).catch(()=>{UI.pvpTop={err:1};render();});}catch(e){UI.pvpTop={err:1};}}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
@@ -93,37 +93,37 @@ function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad)r
 function spHubHTML(){const o=spOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
   const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sphrow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
-  return `<section class="px card sphub"><p class="meta">Off the calendar · no week used, no fatigue, no injuries</p><div class="splist">
-    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>Grandpa Chai's Dream</b><small>Coming soon</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","Grandpa Chai's Dream",`${esc(DR_LV[drS(G).lvl||1].n)} · 戦績 ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · a dream in progress":""}`,"Opens Year 1, Week 16"):row(o.lad,"ladopen","tower","🌟","Ring Ladder",`Floor ${L.best}/${LAD_FLOORS}`,"Opens Year 1, Week 16")}
-    ${row(o.raid,"raidopen","","💀","Tag-team Boss Raid",typeof rdS==="function"?`This week's boss: ${esc(rdName(G,rdBossOf(G)))} · 残り ${rdMax(rdS(G))-rdS(G).tries}`:"","Opens after the Year 1 season")}
-    ${row(o.league,"ladopen","month","🏆","Monthly Masters League",`${ladStars(M)}/36 stars · resets each month`,"Opens early Year 2")}
-    ${row(o.pvp,"pvpopen","fight","⚔️","Shadow Battles (PvP)",`Rating ${P.r|0} · 残り ${(P.max||PVP_DAY)-P.used}`,"Opens early Year 3")}</div>
-    <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · Star shop</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · Battle Mark shop</button></div></section>`;}
+  return `<section class="px card sphub"><p class="meta">カレンダー外の試合 · 週を使わない、疲れない、ケガしない</p><div class="splist">
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>チャイじいちゃんの夢</b><small>近日公開</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","チャイじいちゃんの夢",`${esc(DR_LV[drS(G).lvl||1].n)} · 戦績 ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · 夢の途中":""}`,"1年目 第16週に解放"):row(o.lad,"ladopen","tower","🌟","リングラダー",`階 ${L.best}/${LAD_FLOORS}`,"1年目 第16週に解放")}
+    ${row(o.raid,"raidopen","","💀","タッグチーム・ボスレイド",typeof rdS==="function"?`今週のボス：${esc(rdName(G,rdBossOf(G)))} · 残り ${rdMax(rdS(G))-rdS(G).tries}`:"","1年目のシーズン終了後に解放")}
+    ${row(o.league,"ladopen","month","🏆","月間マスターリーグ",`${ladStars(M)}/36 星 · 月初めにリセット`,"2年目の初めに解放")}
+    ${row(o.pvp,"pvpopen","fight","⚔️","シャドウバトル（PvP）",`レーティング ${P.r|0} · 残り ${(P.max||PVP_DAY)-P.used}`,"3年目の初めに解放")}</div>
+    <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星のショップ</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · 戦章ショップ</button></div></section>`;}
 if(typeof fightsHTML==="function"){const of=fightsHTML;window.fightsHTML=fightsHTML=function(){if(!upgOn()||!G||G.casual||!spOpen(G).any)return of.apply(this,arguments);const sub=UI.fsub==="sp"?"sp":"main",dot=sub==="main"&&spDot(G);
-  const seg=`<div class="fseg" role="tablist"><button role="tab" aria-selected="${sub==="main"}" class="${sub==="main"?"on":""}" data-act="fsub" data-v="main">Main fights</button><button role="tab" aria-selected="${sub==="sp"}" class="${sub==="sp"?"on":""}" data-act="fsub" data-v="sp">Side arenas ${dot?`<i class="fdot" aria-label="Something is waiting"></i>`:""}</button></div>`;
+  const seg=`<div class="fseg" role="tablist"><button role="tab" aria-selected="${sub==="main"}" class="${sub==="main"?"on":""}" data-act="fsub" data-v="main">メイン試合</button><button role="tab" aria-selected="${sub==="sp"}" class="${sub==="sp"?"on":""}" data-act="fsub" data-v="sp">特別リング${dot?`<i class="fdot" aria-label="待っているイベントがある"></i>`:""}</button></div>`;
   return seg+(sub==="sp"?spHubHTML():of.apply(this,arguments));};}
 if(typeof ACT!=="undefined")ACT.fsub=d=>{UI.fsub=d.v==="sp"?"sp":"main";render();};
 
 /* ---- unlock cards and first-time lessons ---- */
 const SP_TUT={
- lad:{ic:"🌙",t:"Grandpa Chai's Dream",open:G=>ACT.dreamopen(),steps:[
-  ["Grandpa visits your dream","Grandpa Chai takes 3 fighters up 12 rings of his memories, from the temple fairs of his youth to Young Chai himself"],
-  ["HP doesn't recover between floors","Win and pick one of Grandpa's lessons · at each part's end, rest or wager · every run starts again at floor 1"],
-  ["One rewarded run a week","Earn star coins and Grandpa's stories · you wake up with no tiredness or injury · other runs are practice"]]},
- league:{ic:"🏆",t:"Monthly Masters League",open:G=>ACT.ladopen({v:"month"}),steps:[
-  ["Resets every month","12 new floors every month · earn 1–3 stars on each"],
-  ["Stars open chests","Reach 12 ★, 24 ★ and 36 ★ to open star-shard chests · 36 ★ earns the title “Master of the Month”"]]},
- raid:{ic:"💀",t:"Tag-team Boss Raid",open:G=>ACT.raidopen(),steps:[
-  ["Four against one boss","The boss has several health bars that never heal · bring her down within 12 rounds · 3 tries a week"],
-  ["Pick who goes in each round","Girls who sit out heal a little · the same girl twice in a row tires · below half health the boss goes berserk"],
-  ["Mark, then react","Whoever fights leaves a mark from her style · send in a style that answers it = ⚡ a reaction and a burst of damage"]]},
- pvp:{ic:"⚔️",t:"Shadow Battles (PvP)",open:G=>ACT.pvpopen({v:"fight"}),steps:[
-  ["Fight other camps' shadows","Our three strongest become a “shadow” other camps can challenge · we can challenge other camps' shadows 5 times a day"],
-  ["Rating and Battle Marks","Wins raise your rating and earn 🏅 Battle Marks for the Battle Mark shop · losses still pay a few"]]}};
+ lad:{ic:"🌙",t:"チャイじいちゃんの夢",open:G=>ACT.dreamopen(),steps:[
+  ["じいちゃんが夢に来る","チャイじいちゃんが選手3人を連れて、思い出の中のリングを12階登る。じいちゃんが若かった頃のお祭りムエタイから、若き日のチャイとの対決まで"],
+  ["階の間で体力は回復しない","勝つとじいちゃんの教えを1つ選べる · 区切りごとに休むか賭けるか選ぶ · 毎回1階からやり直し"],
+  ["報酬がもらえるのは週1回","星コインとじいちゃんの昔話がもらえる · 目覚めても疲れもケガもない · ほかの回は練習の夢"]]},
+ league:{ic:"🏆",t:"月間マスターリーグ",open:G=>ACT.ladopen({v:"month"}),steps:[
+  ["毎月リセット","毎月初めに新しい12階。1階ごとに星を1〜3個集められる"],
+  ["星で宝箱を開ける","12★ 24★ 36★ で星のかけらの宝箱 · 36★ で二つ名「今月の名人」"]]},
+ raid:{ic:"💀",t:"タッグチーム・ボスレイド",open:G=>ACT.raidopen(),steps:[
+  ["4人でボス1体を囲む","ボスの体力は何本もあって、戦いの間ずっと回復しない · 12ラウンド以内に倒す · 挑戦は週3回"],
+  ["毎ラウンド誰が出るか選ぶ","休んでいる選手は少し回復 · 同じ選手を続けて出すと疲れる · ボスの体力が半分を切るとボスが激怒"],
+  ["マークを残してリアクション","戦った選手はスタイルに応じたマークをボスに残す · そのマークに合うスタイルの選手が続けて出ると ⚡ リアクションで大ダメージ"]]},
+ pvp:{ic:"⚔️",t:"シャドウバトル（PvP）",open:G=>ACT.pvpopen({v:"fight"}),steps:[
+  ["ほかのジムの影と戦う","うちの最強の3人が「影」になって、ほかのジムの挑戦を受ける · こちらはほかのジムの影に1日5回挑戦できる"],
+  ["レーティングと戦章","勝てばレーティングが上がり、🏅 戦章がもらえる。戦章ショップで交換できる · 負けても少しもらえる"]]}};
 function spTutHTML(m){const T=SP_TUT[m.k],i=m.i||0,st=T.steps[i],last=i>=T.steps.length-1;
-  return `<div class="sptut"><span class="sptic">${T.ic}</span><small>${m.unlock?"New unlock":"How it works"} · ${i+1}/${T.steps.length}</small><h2>${esc(T.t)}</h2><h3>${esc(st[0])}</h3><p>${esc(st[1])}</p>
+  return `<div class="sptut"><span class="sptic">${T.ic}</span><small>${m.unlock?"新しく解放":"遊び方"} · ${i+1}/${T.steps.length}</small><h2>${esc(T.t)}</h2><h3>${esc(st[0])}</h3><p>${esc(st[1])}</p>
     <div class="sptdots">${T.steps.map((x,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div></div>
-    <div class="mfoot">${m.unlock&&i===0?`<button class="btn" data-act="sptutlater" data-v="${m.k}">Later</button>`:""}<button class="btn gold" data-act="sptutnext" data-v="${m.k}">${last?"始めよう":"Next"}</button></div>`;}
+    <div class="mfoot">${m.unlock&&i===0?`<button class="btn" data-act="sptutlater" data-v="${m.k}">あとで</button>`:""}<button class="btn gold" data-act="sptutnext" data-v="${m.k}">${last?"始めよう":"次へ"}</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.sptut=spTutHTML;
 function spTeach(k,go){const T=G.spTut=G.spTut||{};if(T[k]){go();return true;}UI.modal={type:"sptut",k,i:0};render();return false;}
 if(typeof ACT!=="undefined"){

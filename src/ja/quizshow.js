@@ -75,7 +75,7 @@ const QS_Q=[
 ["In Mae Mai Muay Thai, what is “Yo Khao Phra Sumen” (Lifting Mount Meru)?",["Dipping low and driving an uppercut under the chin","Climbing the corner post","A push kick to the chest","A jumping high kick"],0,""],
 ["In the widely taught texts, how many Mae Mai Muay Thai techniques are there?",["15","8","108","3"],0,"Plus 15 Luk Mai"],
 ["Which king, the story goes, disguised himself to box villagers at Talat Kruat?",["King Suea (the Tiger King)","King Taksin","King Ramkhamhaeng","King Naresuan"],0,"He beat three of the town's best boxers"],
-["In which kingdom's era did King Suea reign?",["Ayutthaya","スコータイ","Rattanakosin","Lanna"],0,""],
+["In which kingdom's era did King Suea reign?",["Ayutthaya","スコータイ","Rattanakosin","ランナー"],0,""],
 ["How did King Mangra praise Nai Khanom Tom?",["Thais are dangerous all over","Thais eat spicy food well","Thais dance best","Thais wake up late"],0,"Even bare-handed, he could beat ten men"],
 ["After which event was Nai Khanom Tom taken to Burma?",["The second fall of Ayutthaya","World War II","Founding Sukhothai","Moving the capital to Chiang Mai"],0,"The capital fell in 1767 (B.E. 2310)"],
 ["Who was the first Thai boxer to win an Olympic gold medal for Thailand?",["Somluck Kamsing","Samart Payakaroon","Khaosai Galaxy","Buakaw Banchamek"],0,"Amateur boxing, Atlanta Olympics 1996"],

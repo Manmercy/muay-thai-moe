@@ -6,26 +6,26 @@
    - the girls who sit out get some health back; the same girl twice in a row tires (a reason to swap); below half health the boss goes berserk
    Rounds are simulated with the real fight engine (one round each), off the calendar like the Ladder. Three tries a week; rewards are tower coins. */
 const RD_ROUNDS=12,RD_TRIES=3,RD_REST=.12,RD_SAME=15;
-const RD_MARK={pressure:{k:"rope",n:"On the ropes",ic:"🪢"},inside:{k:"drain",n:"Spent",ic:"💧"},footwork:{k:"open",n:"Opened up",ic:"💨"},counter:{k:"rhythm",n:"Off rhythm",ic:"🎵"},power:{k:"daze",n:"Dazed",ic:"✨"}};
+const RD_MARK={pressure:{k:"rope",n:"ロープ際",ic:"🪢"},inside:{k:"drain",n:"スタミナ切れ",ic:"💧"},footwork:{k:"open",n:"隙あり",ic:"💨"},counter:{k:"rhythm",n:"リズム崩れ",ic:"🎵"},power:{k:"daze",n:"ふらつき",ic:"✨"}};
 const RD_REACT={
- "rope>counter":{n:"Bait and counter",burst:0.035,fx:{ctr:.08,ctrDmg:.25}},
- "rope>power":{n:"Pinned on the ropes",burst:0.035,fx:{dmg:{punch:.2,kick:.2}}},
- "drain>pressure":{n:"Grind non-stop",burst:0.025,fx:{prep:.08},sta:20},
- "drain>power":{n:"Hit her while she's spent",burst:0.035,fx:{dmg:{punch:.2,kick:.15}}},
- "open>power":{n:"Open the door for the heavy hand",burst:0.04,fx:{hit:{punch:.08},dmg:{punch:.2}}},
- "open>inside":{n:"Dive inside",burst:0.035,fx:{dmg:{knee:.2,elbow:.2}}},
- "rhythm>footwork":{n:"Rhythm feint",burst:0.025,fx:{evade:.06}},
- "rhythm>power":{n:"Counter, then again",burst:0.035,fx:{hit:{punch:.06,kick:.06}}},
- "daze>inside":{n:"Close it out up close",burst:0.04,fx:{dmg:{knee:.25,elbow:.25}}},
- "daze>pressure":{n:"Corner on fire",burst:0.03,fx:{prep:.06,mor:.06}}};
+ "rope>counter":{n:"誘ってカウンター",burst:0.035,fx:{ctr:.08,ctrDmg:.25}},
+ "rope>power":{n:"ロープに押しこむ",burst:0.035,fx:{dmg:{punch:.2,kick:.2}}},
+ "drain>pressure":{n:"休まずすりつぶす",burst:0.025,fx:{prep:.08},sta:20},
+ "drain>power":{n:"スタミナ切れを追い打ち",burst:0.035,fx:{dmg:{punch:.2,kick:.15}}},
+ "open>power":{n:"重い拳に隙を作る",burst:0.04,fx:{hit:{punch:.08},dmg:{punch:.2}}},
+ "open>inside":{n:"懐へ飛びこむ",burst:0.035,fx:{dmg:{knee:.2,elbow:.2}}},
+ "rhythm>footwork":{n:"リズムのフェイント",burst:0.025,fx:{evade:.06}},
+ "rhythm>power":{n:"返して、もう一発",burst:0.035,fx:{hit:{punch:.06,kick:.06}}},
+ "daze>inside":{n:"接近戦で決める",burst:0.04,fx:{dmg:{knee:.25,elbow:.25}}},
+ "daze>pressure":{n:"コーナーに火がつく",burst:0.03,fx:{prep:.06,mor:.06}}};
 /* the bosses (Man 16 Dec: "keep the main-story cast out of it — use the thugs and the others"): the market gang's ranks and other side characters,
    with the portraits and fight sprites the game already has. One a week, in turn. */
 const RD_BOSS=[
- {id:"gang3",n:"Red-and-Black Cap Lieutenant",img:"npc_gang3.webp",spr:"gang3",sty:"inside",col:"#c8283c",hp:230,k:-0.8,ok:G=>true,line:"A girls' camp? Bring as many as you like!"},
- {id:"gangsilver",n:"Silver Helmet Chief",img:"npc_gang_silver.webp",spr:"gangsilver",sty:"power",col:"#c9ced8",hp:280,k:0,ok:G=>true,line:"This market is mine — knock me down if you want through"},
- {id:"gang4",n:"Gold-Black Helmet Right Hand",img:"npc_gang_goldblack.webp",spr:"gang4",sty:"power",col:"#d9a520",hp:310,k:0.3,ok:G=>true,line:"To reach the boss, you go through his right hand first"},
- {id:"gang5",n:"金ヘルメットのボス",img:"npc_gang_boss.webp",spr:"gang5",sty:"inside",col:"#f7d24a",hp:285,k:0.1,ok:G=>true,line:"Money buys everything — even a win!"},
- {id:"morphi",n:"Morphi the Shaman",img:"npc_morphi_confident.webp",spr:"morphi",sty:"pressure",col:"#7a4fd0",hp:290,k:0.2,ok:G=>!!(G.gh&&Object.keys(G.gh).length),line:"The spirits say you lose today!"}];
+ {id:"gang3",n:"黒赤ヘルメット団の副リーダー",img:"npc_gang3.webp",spr:"gang3",sty:"inside",col:"#c8283c",hp:230,k:-0.8,ok:G=>true,line:"女の子のジムなんて、何人で来ようが同じだ！"},
+ {id:"gangsilver",n:"銀ヘルメット団のリーダー",img:"npc_gang_silver.webp",spr:"gangsilver",sty:"power",col:"#c9ced8",hp:280,k:0,ok:G=>true,line:"この市場はオレのものだ。通りたけりゃオレを倒してみな"},
+ {id:"gang4",n:"金黒ヘルメットの右腕",img:"npc_gang_goldblack.webp",spr:"gang4",sty:"power",col:"#d9a520",hp:310,k:0.3,ok:G=>true,line:"ボスにたどり着きたけりゃ、まず右腕のオレを越えていけ"},
+ {id:"gang5",n:"金ヘルメットのボス",img:"npc_gang_boss.webp",spr:"gang5",sty:"inside",col:"#f7d24a",hp:285,k:0.1,ok:G=>true,line:"金で買えないものはない。勝利もな！"},
+ {id:"morphi",n:"呪術師モーフィー",img:"npc_morphi_confident.webp",spr:"morphi",sty:"pressure",col:"#7a4fd0",hp:290,k:0.2,ok:G=>!!(G.gh&&Object.keys(G.gh).length),line:"霊のお告げだ。今日お前らは負ける！"}];
 const rdWeek=()=>{const d=new Date(),y=new Date(d.getFullYear(),0,1);return d.getFullYear()*100+Math.ceil(((d-y)/864e5+y.getDay()+1)/7);};
 /* cognitive load (Man 17 Dec): unused tries carry over, up to one extra week's worth — missing a week costs nothing */
 function rdS(G){const R=G.raid=G.raid||{best:{},clears:0};if(R.wk!==rdWeek()){const left=R.wk==null?0:Math.max(0,(R.max||RD_TRIES)-(R.tries||0));R.wk=rdWeek();R.max=RD_TRIES+Math.min(RD_TRIES,left);R.tries=0;R.paid={};}return R;}
@@ -67,7 +67,7 @@ function rdRound(G,id,live){const S=UI.raid;if(!S||S.done||S.busy)return;const f
     if(S.bhp<=0)rdEnd(G,true);else if(S.round>=RD_ROUNDS||!S.party.some(x=>S.hp[x]>0))rdEnd(G,false);
     S.sel=null;UI.modal={type:"raid"};render();};
   try{ladBout(id,boss.id,1,!!live,"raid",after);}catch(e){console.error("raid",e);S.busy=0;ladClean(G);render();}}
-TIER.raid={name:"Tag-team Boss Raid",win:0,lose:0,rep:0,off:1};
+TIER.raid={name:"タッグチーム・ボスレイド",win:0,lose:0,rep:0,off:1};
 /* score (Man 16 Dec): damage dealt + reactions + rounds to spare on a win — the same number a server-wide boss will count later */
 function rdScore(S){return Math.round((S.dmg||0)*10+(S.react||0)*150+(S.done==="win"?1500+(RD_ROUNDS-S.round)*300:0));}
 function rdStars(S){return S.round<=9?3:S.round<=11?2:1;}
@@ -79,27 +79,27 @@ function rdEnd(G,win){const S=UI.raid,R=rdS(G),B=S.boss;S.done=win?"win":"lose";
 const rdImg=f=>(typeof ASSET!=="undefined"?ASSET:"")+f;
 function raidHTML(m){const R=rdS(G),B=rdBossOf(G),S=UI.raid&&UI.raid.boss?UI.raid:null;
   if(!S){const P=rdParty(G,UI.raidPick);const left=rdMax(R)-R.tries;
-    return `<div class="rdw"><div class="rdboss" style="--bc:${B.col}"><img class="rdbimg" src="${rdImg(B.img)}" alt="" onerror="this.remove()"><div class="rdbtx"><small>This week's boss</small><h2>${esc(rdName(G,B))}</h2><p>“${esc(rdLine(G,B))}”</p><em>⭐ Best ${"★".repeat(R.best[B.id]||0)||"-"}</em></div></div>
-      <p class="meta">Pick a team of up to 4 (${P.length} picked) · choose who fights each round · swap styles to leave marks and set off reactions · win within ${RD_ROUNDS} rounds</p>
+    return `<div class="rdw"><div class="rdboss" style="--bc:${B.col}"><img class="rdbimg" src="${rdImg(B.img)}" alt="" onerror="this.remove()"><div class="rdbtx"><small>今週のボス</small><h2>${esc(rdName(G,B))}</h2><p>“${esc(rdLine(G,B))}”</p><em>⭐ 最高記録 ${"★".repeat(R.best[B.id]||0)||"-"}</em></div></div>
+      <p class="meta">チームは最大4人（選択中 ${P.length}）· 毎ラウンド誰が出るか選ぶ · スタイルを替えてマークを残し、リアクションを起こす · 勝利条件は ${RD_ROUNDS} ラウンド以内</p>
       <div class="rdpick">${rdParty(G).length?Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&f.id!==B.fid&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).map(f=>{const on=P.some(x=>x.id===f.id);const M=RD_MARK[fightStyle(f)];return `<button class="rdpf${on?" on":""}" data-act="rdpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")} · ${M?M.ic:""}</small></button>`;}).join(""):""}</div>
-      <details class="ladguide"><summary>All reactions (${Object.keys(RD_REACT).length})</summary><ul>${Object.entries(RD_REACT).map(([k,r])=>{const [mk,st]=k.split(">");const M=Object.values(RD_MARK).find(x=>x.k===mk);return `<li>${M.ic} mark ${M.n} + ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[st])||st)} = <b>${esc(r.n)}</b></li>`;}).join("")}</ul></details></div>
-      <div class="mfoot">${!P.length?`<button class="btn gold need" disabled>No fighter is ready</button>`:`<button class="btn gold" data-act="rdgo" ${left?"":"disabled"}>Start the raid (${left} left)</button>`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+      <details class="ladguide"><summary>リアクション一覧（${Object.keys(RD_REACT).length})</summary><ul>${Object.entries(RD_REACT).map(([k,r])=>{const [mk,st]=k.split(">");const M=Object.values(RD_MARK).find(x=>x.k===mk);return `<li>${M.ic} マーク${M.n} + ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[st])||st)} = <b>${esc(r.n)}</b></li>`;}).join("")}</ul></details></div>
+      <div class="mfoot">${!P.length?`<button class="btn gold need" disabled>試合に出られる選手がいない</button>`:`<button class="btn gold" data-act="rdgo" ${left?"":"disabled"}>戦いを始める（残り ${left} 回）</button>`}<button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
   const BB=RD_BOSS.find(b=>b.id===S.boss),pc=S.bhp/S.bmax,bars=5,ber=S.bhp<S.bmax*.5,MK=S.mark?Object.values(RD_MARK).find(x=>x.k===S.mark):null;
   const party=S.party.map(id=>{const f=G.F[id];if(!f)return "";const sty=fightStyle(f),R=rdReact(S.mark,sty),out=!(S.hp[id]>0),same=S.last===id,dg=S.chg&&RD_CHG_DODGE.includes(sty);
     return `<button class="rdm${S.sel===id?" sel":""}${out?" out":""}${R&&!out?" react":""}${S.chg&&!out&&RD_CHG_DODGE.includes(sty)?" dodge":""}" data-act="rdsel" data-v="${id}" ${out||S.done?"disabled":""}><img src="${faceSrc(id,out?"sad":"happy")}" alt=""><b>${esc(f.name)}</b>
-      <i class="rdhp"><u style="width:${Math.round((S.hp[id]||0)*100)}%"></u></i><small>${out?"Spent":dg?(sty==="counter"?"Slip & counter":"Can slip the big move"):R?`⚡ ${esc(R.n)}`:same?"Tired (back to back)":esc((typeof FSTYLE!=="undefined"&&FSTYLE[sty])||"")}</small></button>`;}).join("");
-  const log=S.log.slice(0,4).map(l=>`<li>${l.ber?`<b class="rdber">Boss berserk!</b> `:""}${l.chg==="hit"?`<b class="rdber">Big move landed!</b> `:l.chg==="ok"?`<b class="rdok">Slipped the big move!</b> `:""}<b>${esc((G.F[l.id]||{}).name||"")}</b> dealt ${l.dmg}${l.react?` · <em class="rdrx">⚡ ${esc(l.react)} −${l.burst}</em>`:""} · took ${l.took}% · left the mark ${esc(l.mark||"")}</li>`).join("");
-  const end=S.done?`<div class="rdend ${S.done}"><h2>${S.done==="win"?` takes down ${esc(rdName(G,BB))}!`:"The boss is still standing"}</h2>${S.done==="win"?`<p class="ladstars">${"★".repeat(rdStars(S))}${"☆".repeat(3-rdStars(S))}</p>`:""}<p class="rdsc">Score <b>${(S.score||0).toLocaleString()}</b>${S.pb?` · <span class="rdpb">New best!</span>`:` · 戦績 ${((rdS(G).score||{})[S.boss]||0).toLocaleString()}`}</p><p>🌟 +${S.coins}${S.dust?` · ✦ +${S.dust}`:""} · reactions ${S.react}回 · ${S.round} rounds</p></div>`:"";
-  return `<div class="rdw"><div class="rdboss fight${ber?" ber":""}" style="--bc:${BB.col}"><img class="rdbimg" src="${rdImg(BB.img)}" alt="" onerror="this.remove()"><div class="rdbtx"><small>Round ${S.round}/${RD_ROUNDS}${ber?" · berserk!":""}</small><h2>${esc(rdName(G,BB))}</h2>
-      <div class="rdbars" role="img" aria-label="Boss health ${Math.round(pc*100)}%">${Array.from({length:bars},(_,i)=>{const seg=clamp(pc*bars-i,0,1);return `<i><u style="width:${Math.round(seg*100)}%"></u></i>`;}).join("")}</div>
-      <p class="rdmark">${MK?`Mark on the boss: ${MK.ic} <b>${esc(MK.n)}</b>`:"No mark yet"}</p>${S.chg&&!S.done?`<p class="rdchg">The boss is charging a big move! This round a ${esc(FSTYLE.footwork)} or ${esc(FSTYLE.counter)} girl can slip it</p>`:""}</div></div>
+      <i class="rdhp"><u style="width:${Math.round((S.hp[id]||0)*100)}%"></u></i><small>${out?"スタミナ切れ":dg?(sty==="counter"?"かわしてカウンター":"大技をかわせる"):R?`⚡ ${esc(R.n)}`:same?"疲労（連続出場）":esc((typeof FSTYLE!=="undefined"&&FSTYLE[sty])||"")}</small></button>`;}).join("");
+  const log=S.log.slice(0,4).map(l=>`<li>${l.ber?`<b class="rdber">ボス激怒！</b> `:""}${l.chg==="hit"?`<b class="rdber">大技を食らった！</b> `:l.chg==="ok"?`<b class="rdok">大技をかわした！</b> `:""}<b>${esc((G.F[l.id]||{}).name||"")}</b> ダメージ ${l.dmg}${l.react?` · <em class="rdrx">⚡ ${esc(l.react)} −${l.burst}</em>`:""} · 被弾 ${l.took}% · マークを残した：${esc(l.mark||"")}</li>`).join("");
+  const end=S.done?`<div class="rdend ${S.done}"><h2>${S.done==="win"?`撃破：${esc(rdName(G,BB))}！`:"ボスはまだ立っている"}</h2>${S.done==="win"?`<p class="ladstars">${"★".repeat(rdStars(S))}${"☆".repeat(3-rdStars(S))}</p>`:""}<p class="rdsc">スコア <b>${(S.score||0).toLocaleString()}</b>${S.pb?` · <span class="rdpb">新記録！</span>`:` · 戦績 ${((rdS(G).score||{})[S.boss]||0).toLocaleString()}`}</p><p>🌟 +${S.coins}${S.dust?` · ✦ +${S.dust}`:""} · リアクション ${S.react}回 · ${S.round} ラウンド</p></div>`:"";
+  return `<div class="rdw"><div class="rdboss fight${ber?" ber":""}" style="--bc:${BB.col}"><img class="rdbimg" src="${rdImg(BB.img)}" alt="" onerror="this.remove()"><div class="rdbtx"><small>ラウンド ${S.round}/${RD_ROUNDS}${ber?" · 激怒！":""}</small><h2>${esc(rdName(G,BB))}</h2>
+      <div class="rdbars" role="img" aria-label="ボスの体力 ${Math.round(pc*100)}%">${Array.from({length:bars},(_,i)=>{const seg=clamp(pc*bars-i,0,1);return `<i><u style="width:${Math.round(seg*100)}%"></u></i>`;}).join("")}</div>
+      <p class="rdmark">${MK?`ボスのマーク：${MK.ic} <b>${esc(MK.n)}</b>`:"マークなし"}</p>${S.chg&&!S.done?`<p class="rdchg">ボスが大技をためている！このラウンド、${esc(FSTYLE.footwork)}か${esc(FSTYLE.counter)}ならかわせる</p>`:""}</div></div>
     ${end}<div class="rdparty">${party}</div>${log?`<ol class="rdlog">${log}</ol>`:""}</div>
-    <div class="mfoot">${S.done?`<button class="btn gold" data-act="rdreset">Back to the boss</button>`:`${S.sel&&S.hp[S.sel]>0?`<button class="btn" data-act="rdgo1" data-v="sim">Simulate</button><button class="btn gold" data-act="rdgo1" data-v="live">Send ${esc((G.F[S.sel]||{}).name||"")} — fight!</button>`:`<button class="btn gold need" disabled>Tap a fighter first</button>`}`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
+    <div class="mfoot">${S.done?`<button class="btn gold" data-act="rdreset">ボス画面に戻る</button>`:`${S.sel&&S.hp[S.sel]>0?`<button class="btn" data-act="rdgo1" data-v="sim">シミュレーション</button><button class="btn gold" data-act="rdgo1" data-v="live">${esc((G.F[S.sel]||{}).name||"")}をリングへ！</button>`:`<button class="btn gold need" disabled>先に選手をタップ</button>`}`}<button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.raid=raidHTML;
 if(typeof ACT!=="undefined")Object.assign(ACT,{
   raidopen:()=>{if(!upgOn())return;UI.modal={type:"raid"};render();},
   rdpick:d=>{const cur=(UI.raidPick&&UI.raidPick.length?UI.raidPick:rdParty(G).map(f=>f.id)).slice();const i=cur.indexOf(d.v);if(i>=0){if(cur.length>1)cur.splice(i,1);}else{if(cur.length>=4)cur.shift();cur.push(d.v);}UI.raidPick=cur;render();},
-  rdgo:()=>{if(!rdStart(G,UI.raidPick)){toast("No tries left this week");return;}render();},
+  rdgo:()=>{if(!rdStart(G,UI.raidPick)){toast("今週の挑戦はもう終わった");return;}render();},
   rdsel:d=>{if(UI.raid&&!UI.raid.done){UI.raid.sel=d.v;render();}},
   rdgo1:d=>{const S=UI.raid;if(S&&S.sel)rdRound(G,S.sel,d&&d.v==="live");},
   rdreset:()=>{UI.raid=null;render();},

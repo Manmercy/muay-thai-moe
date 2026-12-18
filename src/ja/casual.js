@@ -95,7 +95,7 @@ function qRoomArt(f){const F=G.fac||{},pc=(x,W)=>(x/W*100).toFixed(2)+"%";
   return `<div class="qra${nt?" night":""}" style="background-image:url(${ASSET}${BGIMG["qroom"+qGymLv(G)+(nt?"n":"")]})">${L}
    <div class="qra-coach" aria-hidden="true"><i></i></div>
    <canvas class="qra-me" width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas></div>`;}
-function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>`${casName(G,id)} from ${(G.F[id]||{}).gymName||"another camp"}`);return [
+function casualIntroSteps(G){const p=casPick(G),R=(G.casual.rivals||[]).map(id=>`${casName(G,id)}、${(G.F[id]||{}).gymName||"another camp"}`);return [
  {n:"nar",bg:qcKey(G),t:`Quick Mode · A phone call at 1 a.m. Chomphu, an old school friend, just opened a small Muay Thai gym called ${QGYM} in Chiang Mai.`},
  {n:"coach",f:"happy",t:`The gym's first fighter just signed. One full year. There's no manager yet… you're free, aren't you?`},
  {n:"coach",t:`${casName(G,p)} is from ${G.casual.camp} ${G.casual.campAt}. Her home camp sent her to us for a year. This year she trains at ${QGYM}, fighting under her own camp's name.`},
@@ -460,7 +460,7 @@ function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]
   const nx=dmNextMatch();let foot="";
   const through=D.w[0].includes(p),out=D.out[p]!=null||(D.done&&!through);
   if(D.done){const lab=["out in the first round","through · out in the semi-final","through · runner-up","won the qualifier!"][D.best];
-    foot=`<div class="dmend ${D.best===3?"champ":""}"><b>${D.best>=1?"✓ ":"✕ "}${esc(G.F[p].name)} ${lab}</b><span>${D.best>=1?(D.qq===20?"On to the district round":"Into the provincial semi-final"):"The road ends here this year"}${D.prize?` · prize ${fmt(D.prize)}`:""}</span></div><button class="btn primary big" data-act="qqclose">${D.best>=1?"Back to camp":"Continue"}</button>`;}
+    foot=`<div class="dmend ${D.best===3?"champ":""}"><b>${D.best>=1?"✓ ":"✕ "}${esc(G.F[p].name)} ${lab}</b><span>${D.best>=1?(D.qq===20?"On to the district round":"Into the provincial semi-final"):"The road ends here this year"}${D.prize?` · prize ${fmt(D.prize)}`:""}</span></div><button class="btn primary big" data-act="qqclose">${D.best>=1?"Back to camp":"続ける"}</button>`;}
   else if(nx){const a=nx[0]===p?nx[0]:nx[1],b=nx[0]===p?nx[1]:nx[0];
     foot=`<button class="btn primary big" data-act="dmgo" data-id="${a}" data-v="${b}">Fight! ${nm(a)} vs ${nm(b)} ▸</button><p class="meta center">${["Last 8 · win this bout = through","Semi-final · another win pays and earns a better seed","Final of the qualifier"][D.r]}</p>`;}
   else if(through&&!D.done)foot=`<button class="btn primary big" data-act="qqrest">See the rest ▸</button>`;
