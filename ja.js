@@ -9300,7 +9300,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.512";
+const VERSION="1.91.513";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11192,7 +11192,16 @@ const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2
  ["⏱️","クイズの考える時間が増えた","全問10秒追加。時計は問題が出てから少し間をおいて動き出す"],
  ["💬","引き続きリンに教えてね","変なところを見つけたら、ほしいものがあったら、設定画面から意見を送ってください。リンは全部読んでいます"]],
  foot:"まだ上の端が隠れている人は、一度ゲームを閉じてから開き直してみてくださいね"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291],PATCH=PATCHES[PATCHES.length-1];
+/* v3.0 (Man 19 Dec: "เตรียมโพสต์สไตล์เดิม แล้วอัปเดตในดิสคอร์ด") — the big upgrade round: special arena, camp Lv.4–5 + sponsors, fight posters, story map in the camp tab, Japanese beta */
+const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jpg",title:"特別リング + ジムが大きく成長",lead:"ジムを開いてから一番大きなアップデートです。マネージャー、ひとつずつゆっくり試してみてくださいね",items:[
+ ["🏟️","特別リング","試合タブ ▸ 特別リング · 4人のタッグチーム・ボスレイド · リングラダー · 月間マスターリーグ · ほかのマネージャーのジムとシャドウバトル · 週を使わない、疲れない、ケガしない"],
+ ["🏯","ジム Lv.4–5 + スポンサー","ジムは伝説級まで成長 · レベルに応じてジム活動が増える · スポンサーがオファーに来る。どれも長所と短所がある"],
+ ["🥊","試合ポスター","大きな試合には専用のポスター。画像を保存して自慢しよう"],
+ ["📜","ストーリーマップ","物語の進み具合はジムタブで確認 · 新しい段階があると印がつく"],
+ ["🗾","日本語 β","日本語で遊べるようになりました（設定 ▸ 言語）"],
+ ["🛠️","もっと遊びやすく","インターバル中もリングが全部見える · お祭りの手紙は期間が終わると自動で消える · スマホで画面がはみ出す問題を修正"]],
+ foot:"何か変なところがあったら、設定画面から私に教えてくださいね"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">アップデート · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>

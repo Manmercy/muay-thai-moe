@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.512";
+const VERSION="1.91.513";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1891,7 +1891,16 @@ const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2
  ["⏱️","More thinking time in the quiz show","Every question gets 10 more seconds, and the clock starts a moment after the question appears."],
  ["💬","Keep telling Rin","Found something odd or want something new? Send feedback from Settings. Rin reads every message."]],
  foot:"If the top edge still looks covered, close the game and open it again once."};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291],PATCH=PATCHES[PATCHES.length-1];
+/* v3.0 (Man 19 Dec: "เตรียมโพสต์สไตล์เดิม แล้วอัปเดตในดิสคอร์ด") — the big upgrade round: special arena, camp Lv.4–5 + sponsors, fight posters, story map in the camp tab, Japanese beta */
+const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jpg",title:"Special arena + a fully grown camp",lead:"Our biggest update since the camp opened! Take your time and try things one by one, Manager.",items:[
+ ["🏟️","Special arena","Fights tab ▸ Special arena · 4-fighter tag-team boss raids · Ring Ladder · monthly master league · Shadow Battles against other managers' camps · no weeks spent, no fatigue, no injuries"],
+ ["🏯","Camp Lv.4–5 + sponsors","Your camp can grow all the way to legend level · more activities open as it grows · sponsors make offers, each with its upsides and downsides"],
+ ["🥊","Fight posters","Big fights get their own poster — save the picture and show it off"],
+ ["📜","Story map","See how far the story has come in the Camp tab · a dot appears when there's a new step"],
+ ["🗾","日本語 β","The game can now be played in Japanese (Settings ▸ Language)"],
+ ["🛠️","Smoother play","The ring stays fully visible in the corner break · festival letters leave the mailbox when the event ends · phone screens no longer overflow"]],
+ foot:"Spot anything odd? Tell Rin from the settings page!"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
 function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>

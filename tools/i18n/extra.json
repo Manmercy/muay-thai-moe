@@ -44087,5 +44087,18 @@
  " ปอนด์ · ": " lb · ",
  "</b></div>\n      <div class=\"ppcls\">รุ่น ": "</b></div>\n      <div class=\"ppcls\">",
  "<span class=\"pplogo\"><i>ศึกยอดมวย</i><b>": "<span class=\"pplogo\"><i>Muay Thai fight night</i><b>",
- "<small>ศิริชัยโปรโมชั่น ภูมิใจเสนอ</small>": "<small>Sirichai Promotions presents</small>"
+ "<small>ศิริชัยโปรโมชั่น ภูมิใจเสนอ</small>": "<small>Sirichai Promotions presents</small>",
+ "เจออะไรแปลก ๆ บอกรินได้ที่หน้าตั้งค่านะคะ": "Spot anything odd? Tell Rin from the settings page!",
+ "พักยกเห็นเวทีเต็มเสมอ · จดหมายเทศกาลหายเองเมื่อหมดช่วง · แก้หน้าจอล้นบนมือถือ": "The ring stays fully visible in the corner break · festival letters leave the mailbox when the event ends · phone screens no longer overflow",
+ "เล่นสบายขึ้น": "Smoother play",
+ "เล่นเป็นภาษาญี่ปุ่นได้แล้ว (ตั้งค่า ▸ ภาษา)": "The game can now be played in Japanese (Settings ▸ Language)",
+ "ดูว่าเรื่องเดินไปถึงไหนได้ที่แท็บค่าย · มีด่านใหม่จะขึ้นจุดเตือน": "See how far the story has come in the Camp tab · a dot appears when there's a new step",
+ "ไฟต์ใหญ่มีโปสเตอร์ของตัวเอง กดบันทึกรูปไปอวดได้": "Big fights get their own poster — save the picture and show it off",
+ "ใบปิดมวย": "Fight posters",
+ "ค่ายโตได้ถึงระดับตำนาน · กิจกรรมเปิดเพิ่มตามระดับค่าย · สปอนเซอร์มาเสนอให้เลือก ทุกเจ้ามีดีมีเสีย": "Your camp can grow all the way to legend level · more activities open as it grows · sponsors make offers, each with its upsides and downsides",
+ "ค่าย Lv.4 – 5 + สปอนเซอร์": "Camp Lv.4–5 + sponsors",
+ "แท็บไฟต์ ▸ สนามพิเศษ · แท็กทีมล้มบอส 4 คน · บันไดสังเวียน · ลีกเซียนรายเดือน · ศึกเงากับค่ายของผู้จัดการคนอื่น · ไม่เสียสัปดาห์ ไม่เหนื่อย ไม่เจ็บ": "Fights tab ▸ Special arena · 4-fighter tag-team boss raids · Ring Ladder · monthly master league · Shadow Battles against other managers' camps · no weeks spent, no fatigue, no injuries",
+ "สนามพิเศษ": "Special arena",
+ "อัปเดตใหญ่ที่สุดตั้งแต่เปิดค่ายมาเลยค่ะ ผู้จัดการค่อย ๆ เข้าไปลองทีละอย่างนะคะ": "Our biggest update since the camp opened! Take your time and try things one by one, Manager.",
+ "สนามพิเศษ + ค่ายโตเต็มตัว": "Special arena + a fully grown camp"
 }
