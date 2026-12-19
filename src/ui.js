@@ -3614,39 +3614,53 @@ function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;c
    and a small copy on the pre-fight screen. Ordinary fights get none, so a poster always means "this one matters".
    The weigh-in is atmosphere only: a scale, her weight and the class limit; she always makes weight. */
 const POSTER=b=>!!b&&(BIGFIGHT(b)||["semi","tigerfin"].includes(b.tier));
-const POSTER_VENUE={semi:"เวทีมวยงานประจำจังหวัด",final:"เวทีมวยงานประจำจังหวัด",champ:"เวทีชิงเข็มขัด",region:"สนามมวยประจำภาค",intl:"สนามมวยนานาชาติ",tigerfin:"สนามค่ายพยัคฆ์ทอง",dream:"สังเวียนในฝัน",lab:"สนามทดสอบเวกเตอร์"};
+const POSTER_VENUE={semi:"เวทีมวยงานประจำจังหวัด",final:"เวทีมวยงานประจำจังหวัด",champ:"เวทีชิงเข็มขัด",tigerfin:"สนามค่ายพยัคฆ์ทอง",dream:"สังเวียนในฝัน",lab:"สนามทดสอบเวกเตอร์"};
 const WCLASS={A:{lb:130,kg:58.97,name:"ซูเปอร์เฟเธอร์เวท"},B:{lb:118,kg:53.52,name:"แบนตัมเวท"}};
 const POSTER_SCALE_PX=pxIcon(["....kkkk....","....kyyk....","..kkkkkkkk..",".kwwwwwwwwk.",".kwkkkkkkwk.",".kwkyyyykwk.",".kwkkkkkkwk.",".kwwwwwwwwk.",".kwwwwwwwwk.",".kkkkkkkkkk.","..kk....kk..","............"],{"k":"#2a2140","w":"#e9e4f5","y":"#ffd34d"});
 function posterDue(G){return (G.bookings||[]).find(b=>POSTER(b)&&!b.pst&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]&&b.week>=G.week)||null;}
-function posterArt(f){if(!f)return null;try{if(f.canon||f.id==="pailin"||(typeof REGIONAL_IDS!=="undefined"&&REGIONAL_IDS.includes(f.id)))return stand(f.id);const v=npcImg({who:f.name});return v?`${ASSET}${v}.webp`:null;}catch(e){return null;}}
-function posterCamp(f){return f.camp==="player"?"ค่ายศิริชัย":f.gymName||(f.lab?"ค่ายเวกเตอร์":f.canon&&f.camp==="rival"?"ค่ายพยัคฆ์ทอง":"");}
-function posterSide(f,cls){const a=posterArt(f);return `<div class="pside ${cls}">${a?`<img class="pstand" src="${a}" alt="">`:`<canvas class="face npcface pspr" width="96" height="96" data-sprite="${f.id}" data-mode="guard" style="--c:${f.color}" aria-hidden="true"></canvas>`}<div class="pname"><b>${esc(f.name)}</b>${posterCamp(f)?`<small>${esc(posterCamp(f))}</small>`:""}</div></div>`;}
+/* v1.91.512 (Man: "make it look like a real poster; pixel for both"): Thai fight-poster vernacular — promoter line, huge outlined title,
+   date band, "คู่เอก" ribbon with both fighters as pixel sprites in guard (red corner left, blue right), supporting bouts,
+   venue, ticket tiers and a sponsor strip (the game's own parody brands) on halftone poster paper */
+function posterCamp(f){return f.camp==="player"?"ศิริชัย":f.gymName||(f.lab?"เวกเตอร์":f.canon&&f.camp==="rival"?"พยัคฆ์ทอง":"");}
+function posterSpr(f,cls,w){return `<canvas class="ppspr ${cls}" width="${w}" height="${w}" data-sprite="${f.id}" data-mode="guard" data-floor="1"${cls==="b"?' data-flip="1"':""} style="--c:${f.color}" aria-hidden="true"></canvas>`;}
 function posterTitle(b){return b.title||(b.tierName)||(TIER[b.tier]&&TIER[b.tier].name)||"ศึกใหญ่";}
-function posterHTML(b,big){const me=G.F[b.a],op=G.F[b.b];if(!me||!op)return "";const when=b.week===G.week?"คืนนี้!":`สัปดาห์ที่ ${b.week} · ปีที่ ${G.season||1}`;
-  return `<div class="poster ${big?"big":"sm"}" role="img" aria-label="ใบปิดมวย ${esc(posterTitle(b))} ${esc(me.name)} พบ ${esc(op.name)}"><div class="ptop"><small>ศึกมวยไทย</small><b>${esc(posterTitle(b))}</b></div>
-    <div class="pmid">${posterSide(me,"a")}<span class="pvs">VS</span>${posterSide(op,"b")}</div>
-    <div class="pbot"><b>${when}</b><span>${POSTER_VENUE[b.tier]||"เวทีมวย"}${big?` · ${b.rounds||5} ยก · ไหว้ครูร่ายรำ ปี่กลองสด`:""}</span>${big?`<small>บัตรข้างเวที 200 · ริงไซด์ 500 บาท</small>`:""}</div></div>`;}
+function posterUnder(b){const out=[];for(const x of (G.bookings||[]))if(x!==b&&x.week===b.week&&G.F[x.a]&&G.F[x.b])out.push([G.F[x.a],G.F[x.b]]);
+  if(out.length<2){const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&f.a&&f.id!==b.b);let h=0;for(const c of String(b.id||b.week))h=(h*31+c.charCodeAt(0))%9973;
+    const used=new Set([b.a,b.b,...out.flat().map(f=>f.id)]);for(let k=0;out.length<2&&k<pool.length;k++){const a=pool[(h+k*5)%pool.length];if(used.has(a.id))continue;const c=pool.find(f=>!used.has(f.id)&&f!==a&&f.div===a.div);if(!c)continue;used.add(a.id);used.add(c.id);out.push([a,c]);}}
+  return out.slice(0,2);}
+const POSTER_SPON=["ยาหม่องตรามวยล้ม","น้ำปลาร้าตราครกทอง","ส้มตำป้าแต๋ว"];
+function posterHTML(b,big){const me=G.F[b.a],op=G.F[b.b];if(!me||!op)return "";const C=WCLASS[me.div]||WCLASS.A;
+  const when=b.week===G.week?"คืนนี้!":`สัปดาห์ที่ ${b.week} · ปีที่ ${G.season||1}`;
+  const side=(f,cls)=>`<div class="ppf ${cls}">${posterSpr(f,cls,big?240:120)}<b class="ppn">${esc(f.name)}</b><small>${posterCamp(f)?`ค่าย${esc(posterCamp(f))} · `:""}${C.lb} ปอนด์</small></div>`;
+  if(!big)return `<div class="poster sm" role="img" aria-label="ใบปิดมวย ${esc(posterTitle(b))}"><div class="ppt"><small>ศึกยอดมวย</small><b>${esc(posterTitle(b))}</b></div><div class="ppmain">${side(me,"a")}<span class="ppvs">VS</span>${side(op,"b")}</div><div class="ppdate">${when}</div></div>`;
+  const und=posterUnder(b).map(([a,c])=>`<li><span class="r">${esc(a.name)}</span> <i>ปะทะ</i> <span class="u">${esc(c.name)}</span></li>`).join("");
+  return `<div class="poster big" role="img" aria-label="ใบปิดมวย ${esc(posterTitle(b))} ${esc(me.name)} พบ ${esc(op.name)}">
+    <div class="pppro">ศิริชัยโปรโมชั่น ภูมิใจเสนอ</div>
+    <div class="ppt"><small>ศึกยอดมวย</small><b>${esc(posterTitle(b))}</b></div>
+    <div class="ppdate">${when} · เริ่ม 19.00 น.</div>
+    <div class="ppmain"><span class="pprib">คู่เอก · ${b.rounds||5} ยก</span>${side(me,"a")}<span class="ppvs">VS</span>${side(op,"b")}</div>
+    ${und?`<div class="ppund"><span class="pprib sm">คู่รอง</span><ul>${und}</ul></div>`:""}
+    <div class="ppven">ณ ${POSTER_VENUE[b.tier]||"เวทีมวย"} · ไหว้ครูร่ายรำ ปี่กลองสด</div>
+    <div class="pptix">ริงไซด์ 500 · ชั้น 2 300 · ชั้น 3 200 บาท</div>
+    <div class="ppspon"><small>สนับสนุนโดย</small>${POSTER_SPON.map(x=>`<i>${x}</i>`).join("")}</div></div>`;}
 function posterModalHTML(m){const b=(G.bookings||[]).find(x=>x.id===m.bid);if(!b){UI.modal=null;return "";}
   return `<h2 class="sr">ใบปิดมวย</h2>${posterHTML(b,true)}<div class="center endbtns"><button class="btn" data-act="postersave" data-v="${b.id}">บันทึกรูป</button><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
-/* the picture for sharing: drawn on a canvas from the same parts (no screenshots of the DOM) */
-async function posterSave(bid){const b=(G.bookings||[]).find(x=>x.id===bid);if(!b)return;const me=G.F[b.a],op=G.F[b.b],W=720,H=960,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
-  const font=getComputedStyle(document.body).fontFamily;const load=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s;});
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#ffd34d");g.addColorStop(.55,"#ff9a2e");g.addColorStop(1,"#c8102e");x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle="#c8102e";x.fillRect(0,0,W,150);x.fillStyle="#1b1530";x.fillRect(0,H-170,W,170);
-  x.textAlign="center";x.fillStyle="#ffd34d";x.font=`700 30px ${font}`;x.fillText("ศึกมวยไทย",W/2,48);x.fillStyle="#fff";x.font=`800 58px ${font}`;x.fillText(posterTitle(b),W/2,118,W-40);
-  const side=async(f,cx)=>{const a=await load(posterArt(f));const top=170,h=520;if(a){const sh=a.height*.5,sw=sh*340/(h*.95),sx=(a.width-sw)/2;x.save();x.beginPath();x.rect(cx-170,top,340,h);x.clip();x.drawImage(a,sx,0,sw,sh,cx-170,top,340,h*.95);x.restore();} /* top half only */
-      else{const c=document.querySelector(`.poster canvas[data-sprite="${f.id}"]`);x.imageSmoothingEnabled=false;if(c)x.drawImage(c,cx-150,top+80,300,300);}
-      x.fillStyle=f.camp==="player"?"#c8102e":"#1f4fb8";x.fillRect(cx-170,top+h-60,340,70);x.fillStyle="#fff";x.font=`800 36px ${font}`;x.fillText(f.name,cx,top+h-14,320);
-      const c2=posterCamp(f);if(c2){x.fillStyle="#1b1530";x.font=`700 24px ${font}`;x.fillText(c2,cx,top+h+40,320);}};
-  await side(me,W*.27);await side(op,W*.73);
-  x.font=`900 84px ${font}`;x.lineWidth=10;x.strokeStyle="#1b1530";x.strokeText("VS",W/2,300);x.fillStyle="#ffd34d";x.fillText("VS",W/2,300);
-  x.fillStyle="#ffd34d";x.font=`800 38px ${font}`;x.fillText(b.week===G.week?"คืนนี้!":`สัปดาห์ที่ ${b.week} · ปีที่ ${G.season||1}`,W/2,H-112);
-  x.fillStyle="#fff";x.font=`600 26px ${font}`;x.fillText(`${POSTER_VENUE[b.tier]||"เวทีมวย"} · ${b.rounds||5} ยก · ไหว้ครูร่ายรำ ปี่กลองสด`,W/2,H-68,W-40);
-  x.fillStyle="#c9bfe6";x.font=`500 20px ${font}`;x.fillText("Muay Thai Moe · manmercy.github.io/muay-thai-moe",W/2,H-28);
+/* the picture for sharing: the poster as shown, painted onto a canvas (backgrounds, text and the live sprite canvases) */
+async function posterSave(bid){const el=document.querySelector(".poster.big");if(!el)return;const R=el.getBoundingClientRect(),k=Math.max(2,Math.ceil(1080/R.width)),cv=document.createElement("canvas");cv.width=Math.round(R.width*k);cv.height=Math.round(R.height*k);const x=cv.getContext("2d");x.scale(k,k);
+  const paint=(e)=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e),L=r.left-R.left,T=r.top-R.top;
+    if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"){x.fillStyle=cs.backgroundColor;x.fillRect(L,T,r.width,r.height);}
+    if(e.tagName==="CANVAS"){x.imageSmoothingEnabled=true;x.drawImage(e,L,T,r.width,r.height);return;}
+    for(const n of e.childNodes){if(n.nodeType===1)paint(n);else if(n.nodeType===3&&n.textContent.trim()){const rg=document.createRange();rg.selectNodeContents(n);const tr=rg.getBoundingClientRect();
+      x.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.textBaseline="middle";x.textAlign="left";const sh=cs.textShadow&&cs.textShadow!=="none";
+      if(sh){x.lineWidth=Math.max(2,parseFloat(cs.fontSize)*.16);x.strokeStyle="#1b1530";x.lineJoin="round";x.strokeText(n.textContent.trim(),tr.left-R.left,tr.top-R.top+tr.height/2);}
+      x.fillStyle=cs.color;x.fillText(n.textContent.trim(),tr.left-R.left,tr.top-R.top+tr.height/2);}}};
+  const pg=x.createLinearGradient(0,0,0,R.height);pg.addColorStop(0,"#fff3c4");pg.addColorStop(.6,"#ffe48a");pg.addColorStop(1,"#ffd35a");x.fillStyle=pg;x.fillRect(0,0,R.width,R.height);
+  x.fillStyle="rgba(209,26,42,.13)";for(let yy=3.5;yy<R.height;yy+=7)for(let xx=3.5;xx<R.width;xx+=7){x.beginPath();x.arc(xx,yy,1.3,0,7);x.fill();}
+  paint(el);x.strokeStyle="#1b1530";x.lineWidth=4;x.strokeRect(2,2,R.width-4,R.height-4);
   cv.toBlob(async bl=>{if(!bl)return;const file=new File([bl],"muaythaimoe_poster.png",{type:"image/png"});
-    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:posterTitle(b)});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
     const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="muaythaimoe_poster.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("บันทึกใบปิดแล้ว");},"image/png");
-  try{window.MTM_STATS&&MTM_STATS.track("poster_save",{tier:b.tier});}catch(e){}}
+  try{const b=(G.bookings||[]).find(z=>z.id===bid);window.MTM_STATS&&MTM_STATS.track("poster_save",{tier:b&&b.tier});}catch(e){}}
 /* weigh-in: a stable weight per fighter just under her class limit (Mali 49 kg per the design pack) */
 function weighKg(f){const C=WCLASS[f.div]||WCLASS.A;if(f.id==="mali")return 49.0;let h=0;for(const c of String(f.id))h=(h*31+c.charCodeAt(0))%997;return Math.round((C.kg-.3-(h%12)/10)*10)/10;}
 const WEIGH_LINE=["ผ่านฉลุย ไปกินข้าวได้แล้ว","น้ำหนักพอดีเป๊ะ ไม่ต้องทำเหงื่อเพิ่ม","คืนนี้ห้ามกินหมูกระทะนะ","ตัวเบาดี ขาจะไว"];

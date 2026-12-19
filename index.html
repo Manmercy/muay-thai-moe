@@ -5209,30 +5209,34 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 /* v1.91.512: speed x1 · x2 · x3 on one row */
 .fight .fctl2 .seg{display:flex;flex-wrap:nowrap;flex:0 0 auto}.fight .fctl2 .seg button{flex:0 0 auto}
 
-/* v1.91.512 (Man): Thai fight poster — yellow-to-red sheet, red title band, two fighters half-body face to face, VS, dark date strip */
-.poster{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffd34d 0%,#ff9a2e 55%,#c8102e 100%);box-shadow:inset 0 0 0 3px #1b1530,0 0 0 2px #ffd34d;color:#1b1530;display:grid;grid-template-rows:auto 1fr auto}
-.poster.big{width:min(100%,420px);aspect-ratio:3/4;margin:0 auto 10px}
-.poster .ptop{background:#c8102e;color:#fff;text-align:center;padding:8px 6px 6px;display:grid;line-height:1.15}
-.poster .ptop small{color:#ffd34d;font-weight:700;font-size:13px;letter-spacing:.04em}.poster .ptop b{font-family:var(--f-display);font-size:clamp(20px,6vw,30px)}
-.poster .pmid{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:end;min-height:0}
-.poster .pside{position:relative;display:grid;align-content:end;justify-items:center;height:100%;min-height:0;overflow:hidden}
-.poster .pstand{width:100%;height:100%;object-fit:cover;object-position:50% 0;min-height:0;display:block}
-.poster .pside.b .pstand{transform:scaleX(-1)}
-.poster .pspr{width:70%;height:auto;aspect-ratio:1;image-rendering:pixelated;margin-bottom:46px}
-.poster .pname{position:absolute;left:6px;right:6px;bottom:6px;background:#c8102e;color:#fff;text-align:center;padding:3px 4px;display:grid;line-height:1.15;box-shadow:0 0 0 2px #1b1530}
-.poster .pside.b .pname{background:#1f4fb8}.poster .pname b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.poster .pname small{font-size:11px;color:#ffe9a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .pvs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);font-family:var(--f-pixel);font-size:clamp(30px,9vw,46px);color:#ffd34d;text-shadow:3px 3px 0 #1b1530,-1px -1px 0 #1b1530;z-index:2}
-.poster .pbot{background:#1b1530;color:#fff;text-align:center;padding:6px;display:grid;gap:1px}.poster .pbot b{color:#ffd34d;font-size:16px}.poster .pbot span{font-size:12px}.poster .pbot small{font-size:11px;color:#c9bfe6}
-.poster.sm{height:150px;margin:0 0 8px}.poster.sm .ptop{padding:3px 6px}.poster.sm .ptop small{font-size:10px}.poster.sm .ptop b{font-size:16px}
-.poster.sm .pname b{font-size:12px}.poster.sm .pname small{display:none}.poster.sm .pname{bottom:3px;padding:1px 3px}.poster.sm .pvs{font-size:26px}.poster.sm .pbot{padding:2px 6px}.poster.sm .pbot b{font-size:12px}.poster.sm .pbot span{font-size:11px}.poster.sm .pspr{width:52%;margin-bottom:22px}
+/* v1.91.512 (Man: "like a real poster, pixel for both"): Thai fight poster — cream poster paper with halftone, red/blue type with heavy outline */
+.poster{--pr:#d11a2a;--pb:#1d47b0;--pk:#1b1530;position:relative;overflow:hidden;color:var(--pk);text-align:center;
+  background:radial-gradient(circle,rgba(209,26,42,.13) 1.2px,transparent 1.6px) 0 0/7px 7px,linear-gradient(180deg,#fff3c4 0%,#ffe48a 60%,#ffd35a 100%);box-shadow:inset 0 0 0 4px var(--pk),0 0 0 2px #ffd34d}
+.poster.big{width:min(100%,420px);margin:0 auto 10px;padding:10px 10px 0;display:grid;gap:4px}
+.poster .pppro{font-size:12px;font-weight:700;letter-spacing:.02em}
+.poster .ppt{display:grid;line-height:1}.poster .ppt small{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--pb)}
+.poster .ppt b{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,8.6vw,40px);color:var(--pr);text-shadow:3px 0 0 var(--pk),-3px 0 0 var(--pk),0 3px 0 var(--pk),0 -3px 0 var(--pk),3px 3px 0 var(--pk),-3px -3px 0 var(--pk),3px -3px 0 var(--pk),-3px 3px 0 var(--pk),5px 6px 0 #ffd34d;padding:4px 0 2px}
+.poster .ppdate{background:var(--pk);color:#ffd34d;font-weight:800;font-size:15px;padding:4px 6px;margin:0 -10px}
+.poster .ppmain{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:end;padding-top:22px}
+.poster .pprib{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--pr);color:#fff;font-weight:800;font-size:13px;padding:2px 12px;box-shadow:0 0 0 2px var(--pk);white-space:nowrap}
+.poster .pprib.sm{position:static;transform:none;display:inline-block;font-size:12px;padding:1px 10px;margin-bottom:2px}
+.poster .ppf{display:grid;justify-items:center;gap:0}
+.poster .ppspr{width:100%;max-width:190px;height:auto;aspect-ratio:1;display:block;margin-bottom:-8px}
+.poster .ppn{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,6.4vw,30px);line-height:1.05;color:var(--pr);text-shadow:2px 0 0 var(--pk),-2px 0 0 var(--pk),0 2px 0 var(--pk),0 -2px 0 var(--pk),2px 2px 0 var(--pk),-2px -2px 0 var(--pk),2px -2px 0 var(--pk),-2px 2px 0 var(--pk);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poster .ppf.b .ppn{color:#5d8bff}.poster .ppf small{font-size:12px;font-weight:700}
+.poster .ppvs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg);font-family:var(--f-pixel);font-weight:900;font-size:clamp(32px,9vw,44px);color:#ffd34d;text-shadow:3px 0 0 var(--pk),-3px 0 0 var(--pk),0 3px 0 var(--pk),0 -3px 0 var(--pk),4px 4px 0 var(--pr)}
+.poster .ppund{border-top:2px dashed rgba(27,21,48,.35);padding-top:4px}.poster .ppund ul{list-style:none;margin:0;padding:0;display:grid;gap:1px;font-size:13px;font-weight:700}
+.poster .ppund .r{color:var(--pr)}.poster .ppund .u{color:var(--pb)}.poster .ppund i{font-style:normal;font-size:11px;color:#6b5a2a}
+.poster .ppven{font-weight:800;font-size:13px;color:var(--pb)}
+.poster .pptix{background:var(--pr);color:#fff;font-weight:800;font-size:13px;padding:3px 6px;margin:0 -10px}
+.poster .ppspon{background:#fff;margin:0 -10px;padding:4px 6px 6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;font-size:11px;font-weight:800}
+.poster .ppspon small{width:100%;font-size:10px;color:#6b5a2a;font-weight:600}.poster .ppspon i{font-style:normal;padding:1px 6px;box-shadow:0 0 0 1px var(--pk)}
+.poster.sm{padding:4px 6px;margin:0 0 8px;display:grid;gap:2px}.poster.sm .ppt small{font-size:11px}.poster.sm .ppt b{font-size:18px;text-shadow:2px 0 0 var(--pk),-2px 0 0 var(--pk),0 2px 0 var(--pk),0 -2px 0 var(--pk);padding:1px 0}
+.poster.sm .ppmain{padding-top:0}.poster.sm .ppspr{max-width:70px;margin-bottom:-4px}.poster.sm .ppn{font-size:14px;text-shadow:1px 0 0 var(--pk),-1px 0 0 var(--pk),0 1px 0 var(--pk),0 -1px 0 var(--pk)}.poster.sm .ppf small{display:none}
+.poster.sm .ppvs{font-size:22px}.poster.sm .ppdate{font-size:12px;padding:1px 6px;margin:0 -6px -4px}
 .weigh{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0 0 8px;font-size:13px}.weigh .pxi,.weigh svg{width:24px;height:24px;flex:none}.weigh span{display:grid;line-height:1.3}.weigh small{color:var(--muted);font-size:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-/* half-body only (Man's rule for character art in promo pieces): zoom the full-body file to her top half; no mirroring (it flips the shorts' lettering) */
-.poster .pstand{transform:scale(1.9);transform-origin:50% 2%}
-.poster .pside.b .pstand{transform:scale(1.9)}
-.poster .pspr{background:none!important;box-shadow:none!important;border:0!important;outline:0}
 .weigh span{display:block}.weigh span>b{margin-right:4px}.weigh small{display:block}
-.poster.sm{height:132px}.poster.sm .pbot span{display:none}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -18331,39 +18335,53 @@ function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;c
    and a small copy on the pre-fight screen. Ordinary fights get none, so a poster always means "this one matters".
    The weigh-in is atmosphere only: a scale, her weight and the class limit; she always makes weight. */
 const POSTER=b=>!!b&&(BIGFIGHT(b)||["semi","tigerfin"].includes(b.tier));
-const POSTER_VENUE={semi:"เวทีมวยงานประจำจังหวัด",final:"เวทีมวยงานประจำจังหวัด",champ:"เวทีชิงเข็มขัด",region:"สนามมวยประจำภาค",intl:"สนามมวยนานาชาติ",tigerfin:"สนามค่ายพยัคฆ์ทอง",dream:"สังเวียนในฝัน",lab:"สนามทดสอบเวกเตอร์"};
+const POSTER_VENUE={semi:"เวทีมวยงานประจำจังหวัด",final:"เวทีมวยงานประจำจังหวัด",champ:"เวทีชิงเข็มขัด",tigerfin:"สนามค่ายพยัคฆ์ทอง",dream:"สังเวียนในฝัน",lab:"สนามทดสอบเวกเตอร์"};
 const WCLASS={A:{lb:130,kg:58.97,name:"ซูเปอร์เฟเธอร์เวท"},B:{lb:118,kg:53.52,name:"แบนตัมเวท"}};
 const POSTER_SCALE_PX=pxIcon(["....kkkk....","....kyyk....","..kkkkkkkk..",".kwwwwwwwwk.",".kwkkkkkkwk.",".kwkyyyykwk.",".kwkkkkkkwk.",".kwwwwwwwwk.",".kwwwwwwwwk.",".kkkkkkkkkk.","..kk....kk..","............"],{"k":"#2a2140","w":"#e9e4f5","y":"#ffd34d"});
 function posterDue(G){return (G.bookings||[]).find(b=>POSTER(b)&&!b.pst&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]&&b.week>=G.week)||null;}
-function posterArt(f){if(!f)return null;try{if(f.canon||f.id==="pailin"||(typeof REGIONAL_IDS!=="undefined"&&REGIONAL_IDS.includes(f.id)))return stand(f.id);const v=npcImg({who:f.name});return v?`${ASSET}${v}.webp`:null;}catch(e){return null;}}
-function posterCamp(f){return f.camp==="player"?"ค่ายศิริชัย":f.gymName||(f.lab?"ค่ายเวกเตอร์":f.canon&&f.camp==="rival"?"ค่ายพยัคฆ์ทอง":"");}
-function posterSide(f,cls){const a=posterArt(f);return `<div class="pside ${cls}">${a?`<img class="pstand" src="${a}" alt="">`:`<canvas class="face npcface pspr" width="96" height="96" data-sprite="${f.id}" data-mode="guard" style="--c:${f.color}" aria-hidden="true"></canvas>`}<div class="pname"><b>${esc(f.name)}</b>${posterCamp(f)?`<small>${esc(posterCamp(f))}</small>`:""}</div></div>`;}
+/* v1.91.512 (Man: "make it look like a real poster; pixel for both"): Thai fight-poster vernacular — promoter line, huge outlined title,
+   date band, "คู่เอก" ribbon with both fighters as pixel sprites in guard (red corner left, blue right), supporting bouts,
+   venue, ticket tiers and a sponsor strip (the game's own parody brands) on halftone poster paper */
+function posterCamp(f){return f.camp==="player"?"ศิริชัย":f.gymName||(f.lab?"เวกเตอร์":f.canon&&f.camp==="rival"?"พยัคฆ์ทอง":"");}
+function posterSpr(f,cls,w){return `<canvas class="ppspr ${cls}" width="${w}" height="${w}" data-sprite="${f.id}" data-mode="guard" data-floor="1"${cls==="b"?' data-flip="1"':""} style="--c:${f.color}" aria-hidden="true"></canvas>`;}
 function posterTitle(b){return b.title||(b.tierName)||(TIER[b.tier]&&TIER[b.tier].name)||"ศึกใหญ่";}
-function posterHTML(b,big){const me=G.F[b.a],op=G.F[b.b];if(!me||!op)return "";const when=b.week===G.week?"คืนนี้!":`สัปดาห์ที่ ${b.week} · ปีที่ ${G.season||1}`;
-  return `<div class="poster ${big?"big":"sm"}" role="img" aria-label="ใบปิดมวย ${esc(posterTitle(b))} ${esc(me.name)} พบ ${esc(op.name)}"><div class="ptop"><small>ศึกมวยไทย</small><b>${esc(posterTitle(b))}</b></div>
-    <div class="pmid">${posterSide(me,"a")}<span class="pvs">VS</span>${posterSide(op,"b")}</div>
-    <div class="pbot"><b>${when}</b><span>${POSTER_VENUE[b.tier]||"เวทีมวย"}${big?` · ${b.rounds||5} ยก · ไหว้ครูร่ายรำ ปี่กลองสด`:""}</span>${big?`<small>บัตรข้างเวที 200 · ริงไซด์ 500 บาท</small>`:""}</div></div>`;}
+function posterUnder(b){const out=[];for(const x of (G.bookings||[]))if(x!==b&&x.week===b.week&&G.F[x.a]&&G.F[x.b])out.push([G.F[x.a],G.F[x.b]]);
+  if(out.length<2){const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&f.a&&f.id!==b.b);let h=0;for(const c of String(b.id||b.week))h=(h*31+c.charCodeAt(0))%9973;
+    const used=new Set([b.a,b.b,...out.flat().map(f=>f.id)]);for(let k=0;out.length<2&&k<pool.length;k++){const a=pool[(h+k*5)%pool.length];if(used.has(a.id))continue;const c=pool.find(f=>!used.has(f.id)&&f!==a&&f.div===a.div);if(!c)continue;used.add(a.id);used.add(c.id);out.push([a,c]);}}
+  return out.slice(0,2);}
+const POSTER_SPON=["ยาหม่องตรามวยล้ม","น้ำปลาร้าตราครกทอง","ส้มตำป้าแต๋ว"];
+function posterHTML(b,big){const me=G.F[b.a],op=G.F[b.b];if(!me||!op)return "";const C=WCLASS[me.div]||WCLASS.A;
+  const when=b.week===G.week?"คืนนี้!":`สัปดาห์ที่ ${b.week} · ปีที่ ${G.season||1}`;
+  const side=(f,cls)=>`<div class="ppf ${cls}">${posterSpr(f,cls,big?240:120)}<b class="ppn">${esc(f.name)}</b><small>${posterCamp(f)?`ค่าย${esc(posterCamp(f))} · `:""}${C.lb} ปอนด์</small></div>`;
+  if(!big)return `<div class="poster sm" role="img" aria-label="ใบปิดมวย ${esc(posterTitle(b))}"><div class="ppt"><small>ศึกยอดมวย</small><b>${esc(posterTitle(b))}</b></div><div class="ppmain">${side(me,"a")}<span class="ppvs">VS</span>${side(op,"b")}</div><div class="ppdate">${when}</div></div>`;
+  const und=posterUnder(b).map(([a,c])=>`<li><span class="r">${esc(a.name)}</span> <i>ปะทะ</i> <span class="u">${esc(c.name)}</span></li>`).join("");
+  return `<div class="poster big" role="img" aria-label="ใบปิดมวย ${esc(posterTitle(b))} ${esc(me.name)} พบ ${esc(op.name)}">
+    <div class="pppro">ศิริชัยโปรโมชั่น ภูมิใจเสนอ</div>
+    <div class="ppt"><small>ศึกยอดมวย</small><b>${esc(posterTitle(b))}</b></div>
+    <div class="ppdate">${when} · เริ่ม 19.00 น.</div>
+    <div class="ppmain"><span class="pprib">คู่เอก · ${b.rounds||5} ยก</span>${side(me,"a")}<span class="ppvs">VS</span>${side(op,"b")}</div>
+    ${und?`<div class="ppund"><span class="pprib sm">คู่รอง</span><ul>${und}</ul></div>`:""}
+    <div class="ppven">ณ ${POSTER_VENUE[b.tier]||"เวทีมวย"} · ไหว้ครูร่ายรำ ปี่กลองสด</div>
+    <div class="pptix">ริงไซด์ 500 · ชั้น 2 300 · ชั้น 3 200 บาท</div>
+    <div class="ppspon"><small>สนับสนุนโดย</small>${POSTER_SPON.map(x=>`<i>${x}</i>`).join("")}</div></div>`;}
 function posterModalHTML(m){const b=(G.bookings||[]).find(x=>x.id===m.bid);if(!b){UI.modal=null;return "";}
   return `<h2 class="sr">ใบปิดมวย</h2>${posterHTML(b,true)}<div class="center endbtns"><button class="btn" data-act="postersave" data-v="${b.id}">บันทึกรูป</button><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
-/* the picture for sharing: drawn on a canvas from the same parts (no screenshots of the DOM) */
-async function posterSave(bid){const b=(G.bookings||[]).find(x=>x.id===bid);if(!b)return;const me=G.F[b.a],op=G.F[b.b],W=720,H=960,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
-  const font=getComputedStyle(document.body).fontFamily;const load=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s;});
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#ffd34d");g.addColorStop(.55,"#ff9a2e");g.addColorStop(1,"#c8102e");x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle="#c8102e";x.fillRect(0,0,W,150);x.fillStyle="#1b1530";x.fillRect(0,H-170,W,170);
-  x.textAlign="center";x.fillStyle="#ffd34d";x.font=`700 30px ${font}`;x.fillText("ศึกมวยไทย",W/2,48);x.fillStyle="#fff";x.font=`800 58px ${font}`;x.fillText(posterTitle(b),W/2,118,W-40);
-  const side=async(f,cx)=>{const a=await load(posterArt(f));const top=170,h=520;if(a){const sh=a.height*.5,sw=sh*340/(h*.95),sx=(a.width-sw)/2;x.save();x.beginPath();x.rect(cx-170,top,340,h);x.clip();x.drawImage(a,sx,0,sw,sh,cx-170,top,340,h*.95);x.restore();} /* top half only */
-      else{const c=document.querySelector(`.poster canvas[data-sprite="${f.id}"]`);x.imageSmoothingEnabled=false;if(c)x.drawImage(c,cx-150,top+80,300,300);}
-      x.fillStyle=f.camp==="player"?"#c8102e":"#1f4fb8";x.fillRect(cx-170,top+h-60,340,70);x.fillStyle="#fff";x.font=`800 36px ${font}`;x.fillText(f.name,cx,top+h-14,320);
-      const c2=posterCamp(f);if(c2){x.fillStyle="#1b1530";x.font=`700 24px ${font}`;x.fillText(c2,cx,top+h+40,320);}};
-  await side(me,W*.27);await side(op,W*.73);
-  x.font=`900 84px ${font}`;x.lineWidth=10;x.strokeStyle="#1b1530";x.strokeText("VS",W/2,300);x.fillStyle="#ffd34d";x.fillText("VS",W/2,300);
-  x.fillStyle="#ffd34d";x.font=`800 38px ${font}`;x.fillText(b.week===G.week?"คืนนี้!":`สัปดาห์ที่ ${b.week} · ปีที่ ${G.season||1}`,W/2,H-112);
-  x.fillStyle="#fff";x.font=`600 26px ${font}`;x.fillText(`${POSTER_VENUE[b.tier]||"เวทีมวย"} · ${b.rounds||5} ยก · ไหว้ครูร่ายรำ ปี่กลองสด`,W/2,H-68,W-40);
-  x.fillStyle="#c9bfe6";x.font=`500 20px ${font}`;x.fillText("Muay Thai Moe · manmercy.github.io/muay-thai-moe",W/2,H-28);
+/* the picture for sharing: the poster as shown, painted onto a canvas (backgrounds, text and the live sprite canvases) */
+async function posterSave(bid){const el=document.querySelector(".poster.big");if(!el)return;const R=el.getBoundingClientRect(),k=Math.max(2,Math.ceil(1080/R.width)),cv=document.createElement("canvas");cv.width=Math.round(R.width*k);cv.height=Math.round(R.height*k);const x=cv.getContext("2d");x.scale(k,k);
+  const paint=(e)=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e),L=r.left-R.left,T=r.top-R.top;
+    if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"){x.fillStyle=cs.backgroundColor;x.fillRect(L,T,r.width,r.height);}
+    if(e.tagName==="CANVAS"){x.imageSmoothingEnabled=true;x.drawImage(e,L,T,r.width,r.height);return;}
+    for(const n of e.childNodes){if(n.nodeType===1)paint(n);else if(n.nodeType===3&&n.textContent.trim()){const rg=document.createRange();rg.selectNodeContents(n);const tr=rg.getBoundingClientRect();
+      x.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.textBaseline="middle";x.textAlign="left";const sh=cs.textShadow&&cs.textShadow!=="none";
+      if(sh){x.lineWidth=Math.max(2,parseFloat(cs.fontSize)*.16);x.strokeStyle="#1b1530";x.lineJoin="round";x.strokeText(n.textContent.trim(),tr.left-R.left,tr.top-R.top+tr.height/2);}
+      x.fillStyle=cs.color;x.fillText(n.textContent.trim(),tr.left-R.left,tr.top-R.top+tr.height/2);}}};
+  const pg=x.createLinearGradient(0,0,0,R.height);pg.addColorStop(0,"#fff3c4");pg.addColorStop(.6,"#ffe48a");pg.addColorStop(1,"#ffd35a");x.fillStyle=pg;x.fillRect(0,0,R.width,R.height);
+  x.fillStyle="rgba(209,26,42,.13)";for(let yy=3.5;yy<R.height;yy+=7)for(let xx=3.5;xx<R.width;xx+=7){x.beginPath();x.arc(xx,yy,1.3,0,7);x.fill();}
+  paint(el);x.strokeStyle="#1b1530";x.lineWidth=4;x.strokeRect(2,2,R.width-4,R.height-4);
   cv.toBlob(async bl=>{if(!bl)return;const file=new File([bl],"muaythaimoe_poster.png",{type:"image/png"});
-    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:posterTitle(b)});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
     const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="muaythaimoe_poster.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("บันทึกใบปิดแล้ว");},"image/png");
-  try{window.MTM_STATS&&MTM_STATS.track("poster_save",{tier:b.tier});}catch(e){}}
+  try{const b=(G.bookings||[]).find(z=>z.id===bid);window.MTM_STATS&&MTM_STATS.track("poster_save",{tier:b&&b.tier});}catch(e){}}
 /* weigh-in: a stable weight per fighter just under her class limit (Mali 49 kg per the design pack) */
 function weighKg(f){const C=WCLASS[f.div]||WCLASS.A;if(f.id==="mali")return 49.0;let h=0;for(const c of String(f.id))h=(h*31+c.charCodeAt(0))%997;return Math.round((C.kg-.3-(h%12)/10)*10)/10;}
 const WEIGH_LINE=["ผ่านฉลุย ไปกินข้าวได้แล้ว","น้ำหนักพอดีเป๊ะ ไม่ต้องทำเหงื่อเพิ่ม","คืนนี้ห้ามกินหมูกระทะนะ","ตัวเบาดี ขาจะไว"];
@@ -30790,7 +30808,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="7f3ce61213";
+var B="6be99726d6";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";
