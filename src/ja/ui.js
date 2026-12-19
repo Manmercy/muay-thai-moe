@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.511";
+const VERSION="1.91.512";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -3652,7 +3652,7 @@ async function posterSave(bid){const el=document.querySelector(".poster.big");if
       x.font=`${cs.fontStyle==="italic"?"italic ":""}${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.textBaseline="middle";x.textAlign="left";const X0=tr.left-R.left,Y0=tr.top-R.top+tr.height/2;
       if(cs.textShadow&&cs.textShadow!=="none"){x.lineWidth=Math.max(2,parseFloat(cs.fontSize)*.18);x.strokeStyle="#0c0810";x.lineJoin="round";x.strokeText(tx,X0,Y0);}
       x.fillStyle=cs.color;x.fillText(tx,X0,Y0);}}};
-  paint(el.querySelector(".pptop"));paint(el.querySelector(".ppbot"));el.querySelectorAll(".ppn").forEach(n=>{const [L,T,w,h]=pos(n);x.fillStyle=n.classList.contains("a")?"#d11a2a":"#2f6bff";x.fillRect(L,T+h-5,w,5);});x.strokeStyle="#ffd34d";x.lineWidth=3;x.strokeRect(1.5,1.5,R.width-3,R.height-3);
+  paint(el.querySelector(".pptop"));paint(el.querySelector(".ppbot"));x.strokeStyle="#ffd34d";x.lineWidth=3;x.strokeRect(1.5,1.5,R.width-3,R.height-3);
   cv.toBlob(async bl=>{if(!bl)return;const file=new File([bl],"muaythaimoe_poster.png",{type:"image/png"});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
     const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="muaythaimoe_poster.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("ポスターを保存しました");},"image/png");
