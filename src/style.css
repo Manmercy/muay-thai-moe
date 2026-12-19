@@ -5203,31 +5203,31 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 /* v1.91.512: speed x1 · x2 · x3 on one row */
 .fight .fctl2 .seg{display:flex;flex-wrap:nowrap;flex:0 0 auto}.fight .fctl2 .seg button{flex:0 0 auto}
 
-/* v1.91.512 (Man: "like a real poster, pixel for both"): Thai fight poster — cream poster paper with halftone, red/blue type with heavy outline */
-.poster{--pr:#d11a2a;--pb:#1d47b0;--pk:#1b1530;position:relative;overflow:hidden;color:var(--pk);text-align:center;
-  background:radial-gradient(circle,rgba(209,26,42,.13) 1.2px,transparent 1.6px) 0 0/7px 7px,linear-gradient(180deg,#fff3c4 0%,#ffe48a 60%,#ffd35a 100%);box-shadow:inset 0 0 0 4px var(--pk),0 0 0 2px #ffd34d}
-.poster.big{width:min(100%,420px);margin:0 auto 10px;padding:10px 10px 0;display:grid;gap:4px}
-.poster .pppro{font-size:12px;font-weight:700;letter-spacing:.02em}
-.poster .ppt{display:grid;line-height:1}.poster .ppt small{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--pb)}
-.poster .ppt b{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,8.6vw,40px);color:var(--pr);text-shadow:3px 0 0 var(--pk),-3px 0 0 var(--pk),0 3px 0 var(--pk),0 -3px 0 var(--pk),3px 3px 0 var(--pk),-3px -3px 0 var(--pk),3px -3px 0 var(--pk),-3px 3px 0 var(--pk),5px 6px 0 #ffd34d;padding:4px 0 2px}
-.poster .ppdate{background:var(--pk);color:#ffd34d;font-weight:800;font-size:15px;padding:4px 6px;margin:0 -10px}
-.poster .ppmain{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:end;padding-top:22px}
-.poster .pprib{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--pr);color:#fff;font-weight:800;font-size:13px;padding:2px 12px;box-shadow:0 0 0 2px var(--pk);white-space:nowrap}
-.poster .pprib.sm{position:static;transform:none;display:inline-block;font-size:12px;padding:1px 10px;margin-bottom:2px}
-.poster .ppf{display:grid;justify-items:center;gap:0}
-.poster .ppspr{width:100%;max-width:190px;height:auto;aspect-ratio:1;display:block;margin-bottom:-8px}
-.poster .ppn{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,6.4vw,30px);line-height:1.05;color:var(--pr);text-shadow:2px 0 0 var(--pk),-2px 0 0 var(--pk),0 2px 0 var(--pk),0 -2px 0 var(--pk),2px 2px 0 var(--pk),-2px -2px 0 var(--pk),2px -2px 0 var(--pk),-2px 2px 0 var(--pk);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.poster .ppf.b .ppn{color:#5d8bff}.poster .ppf small{font-size:12px;font-weight:700}
-.poster .ppvs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg);font-family:var(--f-pixel);font-weight:900;font-size:clamp(32px,9vw,44px);color:#ffd34d;text-shadow:3px 0 0 var(--pk),-3px 0 0 var(--pk),0 3px 0 var(--pk),0 -3px 0 var(--pk),4px 4px 0 var(--pr)}
-.poster .ppund{border-top:2px dashed rgba(27,21,48,.35);padding-top:4px}.poster .ppund ul{list-style:none;margin:0;padding:0;display:grid;gap:1px;font-size:13px;font-weight:700}
-.poster .ppund .r{color:var(--pr)}.poster .ppund .u{color:var(--pb)}.poster .ppund i{font-style:normal;font-size:11px;color:#6b5a2a}
-.poster .ppven{font-weight:800;font-size:13px;color:var(--pb)}
-.poster .pptix{background:var(--pr);color:#fff;font-weight:800;font-size:13px;padding:3px 6px;margin:0 -10px}
-.poster .ppspon{background:#fff;margin:0 -10px;padding:4px 6px 6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;font-size:11px;font-weight:800}
-.poster .ppspon small{width:100%;font-size:10px;color:#6b5a2a;font-weight:600}.poster .ppspon i{font-style:normal;padding:1px 6px;box-shadow:0 0 0 1px var(--pk)}
-.poster.sm{padding:4px 6px;margin:0 0 8px;display:grid;gap:2px}.poster.sm .ppt small{font-size:11px}.poster.sm .ppt b{font-size:18px;text-shadow:2px 0 0 var(--pk),-2px 0 0 var(--pk),0 2px 0 var(--pk),0 -2px 0 var(--pk);padding:1px 0}
-.poster.sm .ppmain{padding-top:0}.poster.sm .ppspr{max-width:70px;margin-bottom:-4px}.poster.sm .ppn{font-size:14px;text-shadow:1px 0 0 var(--pk),-1px 0 0 var(--pk),0 1px 0 var(--pk),0 -1px 0 var(--pk)}.poster.sm .ppf small{display:none}
-.poster.sm .ppvs{font-size:22px}.poster.sm .ppdate{font-size:12px;padding:1px 6px;margin:0 -6px -4px}
+/* v1.91.512 (Man, ONE fight-night poster as reference): dark arena, gold rays, big half-body pixel fighters, ring ropes, huge names */
+.poster{--g:#ffd34d;--ink:#0c0810;position:relative;overflow:hidden;color:#fff;text-align:center;aspect-ratio:4/5;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 40%,#7a4a12 0%,#2c1a0c 34%,#0c0810 75%);}
+.poster::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 3px var(--g)}
+.poster .pprays{position:absolute;inset:0;z-index:0;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,205,90,.10) 0deg 4.6deg,transparent 4.6deg 15deg)}
+.poster .pprope{position:absolute;left:0;right:0;top:47%;z-index:0;display:grid;gap:2.2%;height:12%}.poster .pprope i{height:max(2px,.9%);min-height:2px;opacity:.55}
+.poster .pprope i:nth-child(1){background:#d11a2a}.poster .pprope i:nth-child(2){background:#f2ede4}.poster .pprope i:nth-child(3){background:#1d47b0}
+.poster .ppspr{position:absolute;z-index:1;top:8.8%;width:64%;height:auto;aspect-ratio:4/5;image-rendering:pixelated}
+.poster .ppspr.a{left:-9%}.poster .ppspr.b{right:-9%}
+.poster .ppfade{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:2;background:linear-gradient(180deg,rgba(12,8,16,0) 0%,rgba(12,8,16,.9) 38%,rgba(12,8,16,.98) 60%)}
+.poster .pptop,.poster .ppbot{position:absolute;left:0;right:0;z-index:3;display:grid;justify-items:center}
+.poster .pptop{top:3.5%;gap:2px}.poster .pptop small{font-size:11px;font-weight:700;color:#f3d9a0;letter-spacing:.03em}
+.poster .pplogo{display:grid;line-height:1}.poster .pplogo i{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 0 var(--ink)}
+.poster .pplogo b{font-family:var(--f-display);font-weight:900;font-size:clamp(26px,8vw,36px);color:var(--g);padding:2px 0;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 4px 0 #8a2a10}
+.poster .ppbot{bottom:3%;gap:2px;padding:0 6px}.poster .ppnames{margin-bottom:-4px}
+.poster .ppnames{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.poster .ppn{font-family:var(--f-display);font-weight:900;font-size:clamp(26px,8.4vw,38px);line-height:1.4;padding-top:2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+  text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),0 4px 0 var(--ink)}
+.poster .ppvs{flex:none;font-family:var(--f-pixel);font-weight:900;font-size:14px;color:var(--ink);background:var(--g);padding:3px 6px;transform:rotate(-6deg)}
+.poster .ppcls{font-size:12px;font-weight:800;color:var(--g);letter-spacing:.02em}
+.poster .ppwhen{font-family:var(--f-display);font-weight:900;font-size:clamp(17px,5.2vw,22px);color:#fff;border-top:1px solid rgba(255,211,77,.45);padding-top:3px;margin-top:1px}
+.poster .ppven{font-size:11px;font-weight:700;color:#cfc4e6}
+.poster.big{width:min(100%,400px);margin:0 auto 10px}
+.poster.sm{width:100%;max-width:420px;margin:0 auto 8px;aspect-ratio:16/10}.poster.sm .ppspr{width:38%;top:-4%}.poster.sm .ppspr.a{left:-2%}.poster.sm .ppspr.b{right:-2%}.poster.sm .pptop{top:4%}.poster.sm .ppfade{height:50%}.poster.sm .pplogo i{font-size:11px}.poster.sm .pplogo b{font-size:19px}
+.poster.sm .ppn{font-size:17px}.poster.sm .ppvs{font-size:9px;padding:2px 4px}.poster.sm .ppcls{font-size:10px}.poster.sm .ppwhen{font-size:13px;border:0;padding:0}
 .weigh{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0 0 8px;font-size:13px}.weigh .pxi,.weigh svg{width:24px;height:24px;flex:none}.weigh span{display:grid;line-height:1.3}.weigh small{color:var(--muted);font-size:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .weigh span{display:block}.weigh span>b{margin-right:4px}.weigh small{display:block}

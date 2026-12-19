@@ -3619,45 +3619,40 @@ const POSTER_VENUE={semi:"県のお祭りリング",final:"県のお祭りリン
 const WCLASS={A:{lb:130,kg:58.97,name:"スーパーフェザー級"},B:{lb:118,kg:53.52,name:"バンタム級"}};
 const POSTER_SCALE_PX=pxIcon(["....kkkk....","....kyyk....","..kkkkkkkk..",".kwwwwwwwwk.",".kwkkkkkkwk.",".kwkyyyykwk.",".kwkkkkkkwk.",".kwwwwwwwwk.",".kwwwwwwwwk.",".kkkkkkkkkk.","..kk....kk..","............"],{"k":"#2a2140","w":"#e9e4f5","y":"#ffd34d"});
 function posterDue(G){return (G.bookings||[]).find(b=>POSTER(b)&&!b.pst&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]&&b.week>=G.week)||null;}
-/* v1.91.512 (Man: "make it look like a real poster; pixel for both"): Thai fight-poster vernacular — promoter line, huge outlined title,
-   date band, "คู่เอก" ribbon with both fighters as pixel sprites in guard (red corner left, blue right), supporting bouts,
-   venue, ticket tiers and a sponsor strip (the game's own parody brands) on halftone poster paper */
+/* v1.91.512 (Man, with a ONE fight-night poster as the reference): a modern fight-night poster — dark arena, gold light rays,
+   both fighters big and half-body as crisp pixel sprites facing each other (red corner left, blue right), ring ropes behind,
+   names huge at the bottom with a VS badge, then only weight · rounds, date/time and venue (no undercard, tickets or sponsors) */
 function posterCamp(f){return f.camp==="player"?"シリチャイ":f.gymName||(f.lab?"ベクター":f.canon&&f.camp==="rival"?"黄金虎":"");}
-function posterSpr(f,cls,w){return `<canvas class="ppspr ${cls}" width="${w}" height="${w}" data-sprite="${f.id}" data-mode="guard" data-floor="1"${cls==="b"?' data-flip="1"':""} style="--c:${f.color}" aria-hidden="true"></canvas>`;}
+function posterSpr(f,cls,w,h){return `<canvas class="ppspr ${cls}" width="${w}" height="${h}" data-sprite="${f.id}" data-mode="guard" data-half="1" data-px="1"${cls==="b"?' data-flip="1"':""} aria-hidden="true"></canvas>`;}
 function posterTitle(b){return b.title||(b.tierName)||(TIER[b.tier]&&TIER[b.tier].name)||"大一番";}
-function posterUnder(b){const out=[];for(const x of (G.bookings||[]))if(x!==b&&x.week===b.week&&G.F[x.a]&&G.F[x.b])out.push([G.F[x.a],G.F[x.b]]);
-  if(out.length<2){const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&f.a&&f.id!==b.b);let h=0;for(const c of String(b.id||b.week))h=(h*31+c.charCodeAt(0))%9973;
-    const used=new Set([b.a,b.b,...out.flat().map(f=>f.id)]);for(let k=0;out.length<2&&k<pool.length;k++){const a=pool[(h+k*5)%pool.length];if(used.has(a.id))continue;const c=pool.find(f=>!used.has(f.id)&&f!==a&&f.div===a.div);if(!c)continue;used.add(a.id);used.add(c.id);out.push([a,c]);}}
-  return out.slice(0,2);}
-const POSTER_SPON=["ダウン印のヤードム","黄金の臼印プララー","テーウおばさんのソムタム"];
 function posterHTML(b,big){const me=G.F[b.a],op=G.F[b.b];if(!me||!op)return "";const C=WCLASS[me.div]||WCLASS.A;
-  const when=b.week===G.week?"今夜！":`第 ${b.week} · 第${G.season||1}`;
-  const side=(f,cls)=>`<div class="ppf ${cls}">${posterSpr(f,cls,big?240:120)}<b class="ppn">${esc(f.name)}</b><small>${posterCamp(f)?`ジム${esc(posterCamp(f))} · `:""}${C.lb} ポンド</small></div>`;
-  if(!big)return `<div class="poster sm" role="img" aria-label="試合ポスター ${esc(posterTitle(b))}"><div class="ppt"><small>ムエタイ興行</small><b>${esc(posterTitle(b))}</b></div><div class="ppmain">${side(me,"a")}<span class="ppvs">VS</span>${side(op,"b")}</div><div class="ppdate">${when}</div></div>`;
-  const und=posterUnder(b).map(([a,c])=>`<li><span class="r">${esc(a.name)}</span> <i>vs</i> <span class="u">${esc(c.name)}</span></li>`).join("");
-  return `<div class="poster big" role="img" aria-label="試合ポスター ${esc(posterTitle(b))} ${esc(me.name)} 対 ${esc(op.name)}">
-    <div class="pppro">シリチャイ・プロモーション presents</div>
-    <div class="ppt"><small>ムエタイ興行</small><b>${esc(posterTitle(b))}</b></div>
-    <div class="ppdate">${when} · 19時開始</div>
-    <div class="ppmain"><span class="pprib">メインイベント · ${b.rounds||5}R</span>${side(me,"a")}<span class="ppvs">VS</span>${side(op,"b")}</div>
-    ${und?`<div class="ppund"><span class="pprib sm">セミファイナル</span><ul>${und}</ul></div>`:""}
-    <div class="ppven">会場：${POSTER_VENUE[b.tier]||"リング"} · ワイクルー・ラムムエイ · ピー楽団の生演奏</div>
-    <div class="pptix">リングサイド 500 · 2階席 300 · 3階席 200 バーツ</div>
-    <div class="ppspon"><small>協賛</small>${POSTER_SPON.map(x=>`<i>${x}</i>`).join("")}</div></div>`;}
+  const when=b.week===G.week?"今夜！":`第 ${b.week} · 第${G.season||1}`,ttl=esc(posterTitle(b));
+  const S=big?[320,400]:[160,200];
+  return `<div class="poster ${big?"big":"sm"}" role="img" aria-label="試合ポスター ${ttl} ${esc(me.name)} 対 ${esc(op.name)}">
+    <div class="pprays" aria-hidden="true"></div><div class="pprope" aria-hidden="true"><i></i><i></i><i></i></div>
+    ${posterSpr(me,"a",S[0],S[1])}${posterSpr(op,"b",S[0],S[1])}<div class="ppfade" aria-hidden="true"></div>
+    <div class="pptop">${big?`<small>シリチャイ・プロモーション presents</small>`:""}<span class="pplogo"><i>ムエタイ興行</i><b>${ttl}</b></span></div>
+    <div class="ppbot"><div class="ppnames"><b class="ppn a">${esc(me.name)}</b><span class="ppvs">VS</span><b class="ppn b">${esc(op.name)}</b></div>
+      <div class="ppcls">${C.lb} ポンド · ${b.rounds||5} ラウンド · メインイベント</div>
+      <div class="ppwhen">${when}${big?` · 19時`:""}</div>
+      ${big?`<div class="ppven">${POSTER_VENUE[b.tier]||"リング"} · ワイクルー・ラムムエイ · ピー楽団の生演奏</div>`:""}</div></div>`;}
 function posterModalHTML(m){const b=(G.bookings||[]).find(x=>x.id===m.bid);if(!b){UI.modal=null;return "";}
   return `<h2 class="sr">試合ポスター</h2>${posterHTML(b,true)}<div class="center endbtns"><button class="btn" data-act="postersave" data-v="${b.id}">画像を保存</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
-/* the picture for sharing: the poster as shown, painted onto a canvas (backgrounds, text and the live sprite canvases) */
+/* the picture for sharing: background, rays and ropes drawn here; then the live sprite canvases (pixel-crisp) and the text as laid out */
+function posterBg(x,W,H){const g=x.createRadialGradient(W/2,H*.4,0,W/2,H*.4,H*.75);g.addColorStop(0,"#7a4a12");g.addColorStop(.45,"#2c1a0c");g.addColorStop(1,"#0c0810");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.translate(W/2,H*.4);x.fillStyle="rgba(255,205,90,.10)";for(let i=0;i<24;i++){x.rotate(Math.PI/12);x.beginPath();x.moveTo(0,0);x.lineTo(H*1.2,-H*.08);x.lineTo(H*1.2,H*.08);x.closePath();x.fill();}x.restore();
+  [["#d11a2a",.47],["#f2ede4",.52],["#1d47b0",.57]].forEach(([c,y])=>{x.fillStyle=c;x.globalAlpha=.55;x.fillRect(0,H*y,W,Math.max(2,H*.009));});x.globalAlpha=1;}
 async function posterSave(bid){const el=document.querySelector(".poster.big");if(!el)return;const R=el.getBoundingClientRect(),k=Math.max(2,Math.ceil(1080/R.width)),cv=document.createElement("canvas");cv.width=Math.round(R.width*k);cv.height=Math.round(R.height*k);const x=cv.getContext("2d");x.scale(k,k);
-  const paint=(e)=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e),L=r.left-R.left,T=r.top-R.top;
-    if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"){x.fillStyle=cs.backgroundColor;x.fillRect(L,T,r.width,r.height);}
-    if(e.tagName==="CANVAS"){x.imageSmoothingEnabled=true;x.drawImage(e,L,T,r.width,r.height);return;}
-    for(const n of e.childNodes){if(n.nodeType===1)paint(n);else if(n.nodeType===3&&n.textContent.trim()){const rg=document.createRange();rg.selectNodeContents(n);const tr=rg.getBoundingClientRect();
-      x.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.textBaseline="middle";x.textAlign="left";const sh=cs.textShadow&&cs.textShadow!=="none";
-      if(sh){x.lineWidth=Math.max(2,parseFloat(cs.fontSize)*.16);x.strokeStyle="#1b1530";x.lineJoin="round";x.strokeText(n.textContent.trim(),tr.left-R.left,tr.top-R.top+tr.height/2);}
-      x.fillStyle=cs.color;x.fillText(n.textContent.trim(),tr.left-R.left,tr.top-R.top+tr.height/2);}}};
-  const pg=x.createLinearGradient(0,0,0,R.height);pg.addColorStop(0,"#fff3c4");pg.addColorStop(.6,"#ffe48a");pg.addColorStop(1,"#ffd35a");x.fillStyle=pg;x.fillRect(0,0,R.width,R.height);
-  x.fillStyle="rgba(209,26,42,.13)";for(let yy=3.5;yy<R.height;yy+=7)for(let xx=3.5;xx<R.width;xx+=7){x.beginPath();x.arc(xx,yy,1.3,0,7);x.fill();}
-  paint(el);x.strokeStyle="#1b1530";x.lineWidth=4;x.strokeRect(2,2,R.width-4,R.height-4);
+  const pos=e=>{const r=e.getBoundingClientRect();return [r.left-R.left,r.top-R.top,r.width,r.height];};
+  posterBg(x,R.width,R.height);
+  el.querySelectorAll("canvas.ppspr").forEach(c=>{x.imageSmoothingEnabled=false;const [L,T,w,h]=pos(c);x.drawImage(c,L,T,w,h);});
+  const fd=el.querySelector(".ppfade");if(fd){const [L,T,w,h]=pos(fd),g=x.createLinearGradient(0,T,0,T+h);g.addColorStop(0,"rgba(12,8,16,0)");g.addColorStop(.38,"rgba(12,8,16,.9)");g.addColorStop(.6,"rgba(12,8,16,.98)");g.addColorStop(1,"rgba(12,8,16,.98)");x.fillStyle=g;x.fillRect(L,T,w,h);}
+  const paint=e=>{const cs=getComputedStyle(e);if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"){const [L,T,w,h]=pos(e);x.fillStyle=cs.backgroundColor;x.fillRect(L,T,w,h);}
+    for(const n of e.childNodes){if(n.nodeType===1)paint(n);else if(n.nodeType===3&&n.textContent.trim()){const rg=document.createRange();rg.selectNodeContents(n);const tr=rg.getBoundingClientRect(),tx=n.textContent.trim();
+      x.font=`${cs.fontStyle==="italic"?"italic ":""}${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.textBaseline="middle";x.textAlign="left";const X0=tr.left-R.left,Y0=tr.top-R.top+tr.height/2;
+      if(cs.textShadow&&cs.textShadow!=="none"){x.lineWidth=Math.max(2,parseFloat(cs.fontSize)*.18);x.strokeStyle="#0c0810";x.lineJoin="round";x.strokeText(tx,X0,Y0);}
+      x.fillStyle=cs.color;x.fillText(tx,X0,Y0);}}};
+  paint(el.querySelector(".pptop"));paint(el.querySelector(".ppbot"));el.querySelectorAll(".ppn").forEach(n=>{const [L,T,w,h]=pos(n);x.fillStyle=n.classList.contains("a")?"#d11a2a":"#2f6bff";x.fillRect(L,T+h-5,w,5);});x.strokeStyle="#ffd34d";x.lineWidth=3;x.strokeRect(1.5,1.5,R.width-3,R.height-3);
   cv.toBlob(async bl=>{if(!bl)return;const file=new File([bl],"muaythaimoe_poster.png",{type:"image/png"});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
     const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="muaythaimoe_poster.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("ポスターを保存しました");},"image/png");

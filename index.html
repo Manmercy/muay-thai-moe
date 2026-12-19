@@ -5209,31 +5209,31 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 /* v1.91.512: speed x1 · x2 · x3 on one row */
 .fight .fctl2 .seg{display:flex;flex-wrap:nowrap;flex:0 0 auto}.fight .fctl2 .seg button{flex:0 0 auto}
 
-/* v1.91.512 (Man: "like a real poster, pixel for both"): Thai fight poster — cream poster paper with halftone, red/blue type with heavy outline */
-.poster{--pr:#d11a2a;--pb:#1d47b0;--pk:#1b1530;position:relative;overflow:hidden;color:var(--pk);text-align:center;
-  background:radial-gradient(circle,rgba(209,26,42,.13) 1.2px,transparent 1.6px) 0 0/7px 7px,linear-gradient(180deg,#fff3c4 0%,#ffe48a 60%,#ffd35a 100%);box-shadow:inset 0 0 0 4px var(--pk),0 0 0 2px #ffd34d}
-.poster.big{width:min(100%,420px);margin:0 auto 10px;padding:10px 10px 0;display:grid;gap:4px}
-.poster .pppro{font-size:12px;font-weight:700;letter-spacing:.02em}
-.poster .ppt{display:grid;line-height:1}.poster .ppt small{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--pb)}
-.poster .ppt b{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,8.6vw,40px);color:var(--pr);text-shadow:3px 0 0 var(--pk),-3px 0 0 var(--pk),0 3px 0 var(--pk),0 -3px 0 var(--pk),3px 3px 0 var(--pk),-3px -3px 0 var(--pk),3px -3px 0 var(--pk),-3px 3px 0 var(--pk),5px 6px 0 #ffd34d;padding:4px 0 2px}
-.poster .ppdate{background:var(--pk);color:#ffd34d;font-weight:800;font-size:15px;padding:4px 6px;margin:0 -10px}
-.poster .ppmain{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:end;padding-top:22px}
-.poster .pprib{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--pr);color:#fff;font-weight:800;font-size:13px;padding:2px 12px;box-shadow:0 0 0 2px var(--pk);white-space:nowrap}
-.poster .pprib.sm{position:static;transform:none;display:inline-block;font-size:12px;padding:1px 10px;margin-bottom:2px}
-.poster .ppf{display:grid;justify-items:center;gap:0}
-.poster .ppspr{width:100%;max-width:190px;height:auto;aspect-ratio:1;display:block;margin-bottom:-8px}
-.poster .ppn{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,6.4vw,30px);line-height:1.05;color:var(--pr);text-shadow:2px 0 0 var(--pk),-2px 0 0 var(--pk),0 2px 0 var(--pk),0 -2px 0 var(--pk),2px 2px 0 var(--pk),-2px -2px 0 var(--pk),2px -2px 0 var(--pk),-2px 2px 0 var(--pk);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.poster .ppf.b .ppn{color:#5d8bff}.poster .ppf small{font-size:12px;font-weight:700}
-.poster .ppvs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg);font-family:var(--f-pixel);font-weight:900;font-size:clamp(32px,9vw,44px);color:#ffd34d;text-shadow:3px 0 0 var(--pk),-3px 0 0 var(--pk),0 3px 0 var(--pk),0 -3px 0 var(--pk),4px 4px 0 var(--pr)}
-.poster .ppund{border-top:2px dashed rgba(27,21,48,.35);padding-top:4px}.poster .ppund ul{list-style:none;margin:0;padding:0;display:grid;gap:1px;font-size:13px;font-weight:700}
-.poster .ppund .r{color:var(--pr)}.poster .ppund .u{color:var(--pb)}.poster .ppund i{font-style:normal;font-size:11px;color:#6b5a2a}
-.poster .ppven{font-weight:800;font-size:13px;color:var(--pb)}
-.poster .pptix{background:var(--pr);color:#fff;font-weight:800;font-size:13px;padding:3px 6px;margin:0 -10px}
-.poster .ppspon{background:#fff;margin:0 -10px;padding:4px 6px 6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;font-size:11px;font-weight:800}
-.poster .ppspon small{width:100%;font-size:10px;color:#6b5a2a;font-weight:600}.poster .ppspon i{font-style:normal;padding:1px 6px;box-shadow:0 0 0 1px var(--pk)}
-.poster.sm{padding:4px 6px;margin:0 0 8px;display:grid;gap:2px}.poster.sm .ppt small{font-size:11px}.poster.sm .ppt b{font-size:18px;text-shadow:2px 0 0 var(--pk),-2px 0 0 var(--pk),0 2px 0 var(--pk),0 -2px 0 var(--pk);padding:1px 0}
-.poster.sm .ppmain{padding-top:0}.poster.sm .ppspr{max-width:70px;margin-bottom:-4px}.poster.sm .ppn{font-size:14px;text-shadow:1px 0 0 var(--pk),-1px 0 0 var(--pk),0 1px 0 var(--pk),0 -1px 0 var(--pk)}.poster.sm .ppf small{display:none}
-.poster.sm .ppvs{font-size:22px}.poster.sm .ppdate{font-size:12px;padding:1px 6px;margin:0 -6px -4px}
+/* v1.91.512 (Man, ONE fight-night poster as reference): dark arena, gold rays, big half-body pixel fighters, ring ropes, huge names */
+.poster{--g:#ffd34d;--ink:#0c0810;position:relative;overflow:hidden;color:#fff;text-align:center;aspect-ratio:4/5;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 40%,#7a4a12 0%,#2c1a0c 34%,#0c0810 75%);}
+.poster::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 3px var(--g)}
+.poster .pprays{position:absolute;inset:0;z-index:0;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,205,90,.10) 0deg 4.6deg,transparent 4.6deg 15deg)}
+.poster .pprope{position:absolute;left:0;right:0;top:47%;z-index:0;display:grid;gap:2.2%;height:12%}.poster .pprope i{height:max(2px,.9%);min-height:2px;opacity:.55}
+.poster .pprope i:nth-child(1){background:#d11a2a}.poster .pprope i:nth-child(2){background:#f2ede4}.poster .pprope i:nth-child(3){background:#1d47b0}
+.poster .ppspr{position:absolute;z-index:1;top:8.8%;width:64%;height:auto;aspect-ratio:4/5;image-rendering:pixelated}
+.poster .ppspr.a{left:-9%}.poster .ppspr.b{right:-9%}
+.poster .ppfade{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:2;background:linear-gradient(180deg,rgba(12,8,16,0) 0%,rgba(12,8,16,.9) 38%,rgba(12,8,16,.98) 60%)}
+.poster .pptop,.poster .ppbot{position:absolute;left:0;right:0;z-index:3;display:grid;justify-items:center}
+.poster .pptop{top:3.5%;gap:2px}.poster .pptop small{font-size:11px;font-weight:700;color:#f3d9a0;letter-spacing:.03em}
+.poster .pplogo{display:grid;line-height:1}.poster .pplogo i{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 0 var(--ink)}
+.poster .pplogo b{font-family:var(--f-display);font-weight:900;font-size:clamp(26px,8vw,36px);color:var(--g);padding:2px 0;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 4px 0 #8a2a10}
+.poster .ppbot{bottom:3%;gap:2px;padding:0 6px}.poster .ppnames{margin-bottom:-4px}
+.poster .ppnames{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.poster .ppn{font-family:var(--f-display);font-weight:900;font-size:clamp(26px,8.4vw,38px);line-height:1.4;padding-top:2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+  text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),0 4px 0 var(--ink)}
+.poster .ppvs{flex:none;font-family:var(--f-pixel);font-weight:900;font-size:14px;color:var(--ink);background:var(--g);padding:3px 6px;transform:rotate(-6deg)}
+.poster .ppcls{font-size:12px;font-weight:800;color:var(--g);letter-spacing:.02em}
+.poster .ppwhen{font-family:var(--f-display);font-weight:900;font-size:clamp(17px,5.2vw,22px);color:#fff;border-top:1px solid rgba(255,211,77,.45);padding-top:3px;margin-top:1px}
+.poster .ppven{font-size:11px;font-weight:700;color:#cfc4e6}
+.poster.big{width:min(100%,400px);margin:0 auto 10px}
+.poster.sm{width:100%;max-width:420px;margin:0 auto 8px;aspect-ratio:16/10}.poster.sm .ppspr{width:38%;top:-4%}.poster.sm .ppspr.a{left:-2%}.poster.sm .ppspr.b{right:-2%}.poster.sm .pptop{top:4%}.poster.sm .ppfade{height:50%}.poster.sm .pplogo i{font-size:11px}.poster.sm .pplogo b{font-size:19px}
+.poster.sm .ppn{font-size:17px}.poster.sm .ppvs{font-size:9px;padding:2px 4px}.poster.sm .ppcls{font-size:10px}.poster.sm .ppwhen{font-size:13px;border:0;padding:0}
 .weigh{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0 0 8px;font-size:13px}.weigh .pxi,.weigh svg{width:24px;height:24px;flex:none}.weigh span{display:grid;line-height:1.3}.weigh small{color:var(--muted);font-size:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .weigh span{display:block}.weigh span>b{margin-right:4px}.weigh small{display:block}
@@ -13264,13 +13264,15 @@ const LOOPS=new Set();let rafOn=false;
 const RM=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
 function startLoops(){if(RM&&RM.matches){const now=performance.now();[0,300,900,1800].forEach(d=>setTimeout(()=>{for(const fn of LOOPS){try{fn(now);}catch(e){}}},d));return;}
   if(rafOn)return;rafOn=true;const tick=t=>{for(const fn of LOOPS){try{fn(t);}catch(e){console.error(e);LOOPS.delete(fn);}}if(LOOPS.size)requestAnimationFrame(tick);else rafOn=false;};requestAnimationFrame(tick);}
+const HALF_K=1.6; /* poster: figure drawn 1.6× the canvas width, head 20% down (room for tall hair), so head to thighs shows */
 function mountCanvases(){
   LOOPS.clear();
   document.querySelectorAll("canvas[data-camp]").forEach(cv=>{const x=cv.getContext("2d");LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);drawCamp(x,G,t);});});
   document.querySelectorAll("canvas[data-sprite]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.sprite;const mode=cv.dataset.mode||"";
     LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id];if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
       let row=mode||(f.injury?"idle":PRESET_ROW[f.plan.preset]||"guard");if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/1800)%4];
-      const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=true;
+      const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=!cv.dataset.px;
+      if(cv.dataset.half){const hh=cv.width*HALF_K;drawFrame(x,sheetFor(f),ROW[row],fr,cv.width*(cv.dataset.flip==="1"?.54:.46),cv.height*.2+.816*hh,hh,cv.dataset.flip==="1");return;} /* v1.91.512: poster — upper body fills the canvas */
       if(cv.dataset.floor){x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.28,cv.height*.035,0,0,7);x.fill();}
       if(cv.dataset.sil){x.save();x.filter="brightness(0) opacity(.55)";}drawFrame(x,sheetFor(f),ROW[row],cv.dataset.outfit?0:fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");if(cv.dataset.sil)x.restore();});});
   document.querySelectorAll("canvas[data-staff]").forEach(cv=>{const x=cv.getContext("2d");const pf={id:"staff_"+cv.dataset.staff,canon:false};const ph=hashStr(pf.id)%2000;
@@ -18339,45 +18341,40 @@ const POSTER_VENUE={semi:"เวทีมวยงานประจำจัง
 const WCLASS={A:{lb:130,kg:58.97,name:"ซูเปอร์เฟเธอร์เวท"},B:{lb:118,kg:53.52,name:"แบนตัมเวท"}};
 const POSTER_SCALE_PX=pxIcon(["....kkkk....","....kyyk....","..kkkkkkkk..",".kwwwwwwwwk.",".kwkkkkkkwk.",".kwkyyyykwk.",".kwkkkkkkwk.",".kwwwwwwwwk.",".kwwwwwwwwk.",".kkkkkkkkkk.","..kk....kk..","............"],{"k":"#2a2140","w":"#e9e4f5","y":"#ffd34d"});
 function posterDue(G){return (G.bookings||[]).find(b=>POSTER(b)&&!b.pst&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]&&b.week>=G.week)||null;}
-/* v1.91.512 (Man: "make it look like a real poster; pixel for both"): Thai fight-poster vernacular — promoter line, huge outlined title,
-   date band, "คู่เอก" ribbon with both fighters as pixel sprites in guard (red corner left, blue right), supporting bouts,
-   venue, ticket tiers and a sponsor strip (the game's own parody brands) on halftone poster paper */
+/* v1.91.512 (Man, with a ONE fight-night poster as the reference): a modern fight-night poster — dark arena, gold light rays,
+   both fighters big and half-body as crisp pixel sprites facing each other (red corner left, blue right), ring ropes behind,
+   names huge at the bottom with a VS badge, then only weight · rounds, date/time and venue (no undercard, tickets or sponsors) */
 function posterCamp(f){return f.camp==="player"?"ศิริชัย":f.gymName||(f.lab?"เวกเตอร์":f.canon&&f.camp==="rival"?"พยัคฆ์ทอง":"");}
-function posterSpr(f,cls,w){return `<canvas class="ppspr ${cls}" width="${w}" height="${w}" data-sprite="${f.id}" data-mode="guard" data-floor="1"${cls==="b"?' data-flip="1"':""} style="--c:${f.color}" aria-hidden="true"></canvas>`;}
+function posterSpr(f,cls,w,h){return `<canvas class="ppspr ${cls}" width="${w}" height="${h}" data-sprite="${f.id}" data-mode="guard" data-half="1" data-px="1"${cls==="b"?' data-flip="1"':""} aria-hidden="true"></canvas>`;}
 function posterTitle(b){return b.title||(b.tierName)||(TIER[b.tier]&&TIER[b.tier].name)||"ศึกใหญ่";}
-function posterUnder(b){const out=[];for(const x of (G.bookings||[]))if(x!==b&&x.week===b.week&&G.F[x.a]&&G.F[x.b])out.push([G.F[x.a],G.F[x.b]]);
-  if(out.length<2){const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&f.a&&f.id!==b.b);let h=0;for(const c of String(b.id||b.week))h=(h*31+c.charCodeAt(0))%9973;
-    const used=new Set([b.a,b.b,...out.flat().map(f=>f.id)]);for(let k=0;out.length<2&&k<pool.length;k++){const a=pool[(h+k*5)%pool.length];if(used.has(a.id))continue;const c=pool.find(f=>!used.has(f.id)&&f!==a&&f.div===a.div);if(!c)continue;used.add(a.id);used.add(c.id);out.push([a,c]);}}
-  return out.slice(0,2);}
-const POSTER_SPON=["ยาหม่องตรามวยล้ม","น้ำปลาร้าตราครกทอง","ส้มตำป้าแต๋ว"];
 function posterHTML(b,big){const me=G.F[b.a],op=G.F[b.b];if(!me||!op)return "";const C=WCLASS[me.div]||WCLASS.A;
-  const when=b.week===G.week?"คืนนี้!":`สัปดาห์ที่ ${b.week} · ปีที่ ${G.season||1}`;
-  const side=(f,cls)=>`<div class="ppf ${cls}">${posterSpr(f,cls,big?240:120)}<b class="ppn">${esc(f.name)}</b><small>${posterCamp(f)?`ค่าย${esc(posterCamp(f))} · `:""}${C.lb} ปอนด์</small></div>`;
-  if(!big)return `<div class="poster sm" role="img" aria-label="ใบปิดมวย ${esc(posterTitle(b))}"><div class="ppt"><small>ศึกยอดมวย</small><b>${esc(posterTitle(b))}</b></div><div class="ppmain">${side(me,"a")}<span class="ppvs">VS</span>${side(op,"b")}</div><div class="ppdate">${when}</div></div>`;
-  const und=posterUnder(b).map(([a,c])=>`<li><span class="r">${esc(a.name)}</span> <i>ปะทะ</i> <span class="u">${esc(c.name)}</span></li>`).join("");
-  return `<div class="poster big" role="img" aria-label="ใบปิดมวย ${esc(posterTitle(b))} ${esc(me.name)} พบ ${esc(op.name)}">
-    <div class="pppro">ศิริชัยโปรโมชั่น ภูมิใจเสนอ</div>
-    <div class="ppt"><small>ศึกยอดมวย</small><b>${esc(posterTitle(b))}</b></div>
-    <div class="ppdate">${when} · เริ่ม 19.00 น.</div>
-    <div class="ppmain"><span class="pprib">คู่เอก · ${b.rounds||5} ยก</span>${side(me,"a")}<span class="ppvs">VS</span>${side(op,"b")}</div>
-    ${und?`<div class="ppund"><span class="pprib sm">คู่รอง</span><ul>${und}</ul></div>`:""}
-    <div class="ppven">ณ ${POSTER_VENUE[b.tier]||"เวทีมวย"} · ไหว้ครูร่ายรำ ปี่กลองสด</div>
-    <div class="pptix">ริงไซด์ 500 · ชั้น 2 300 · ชั้น 3 200 บาท</div>
-    <div class="ppspon"><small>สนับสนุนโดย</small>${POSTER_SPON.map(x=>`<i>${x}</i>`).join("")}</div></div>`;}
+  const when=b.week===G.week?"คืนนี้!":`สัปดาห์ที่ ${b.week} · ปีที่ ${G.season||1}`,ttl=esc(posterTitle(b));
+  const S=big?[320,400]:[160,200];
+  return `<div class="poster ${big?"big":"sm"}" role="img" aria-label="ใบปิดมวย ${ttl} ${esc(me.name)} พบ ${esc(op.name)}">
+    <div class="pprays" aria-hidden="true"></div><div class="pprope" aria-hidden="true"><i></i><i></i><i></i></div>
+    ${posterSpr(me,"a",S[0],S[1])}${posterSpr(op,"b",S[0],S[1])}<div class="ppfade" aria-hidden="true"></div>
+    <div class="pptop">${big?`<small>ศิริชัยโปรโมชั่น ภูมิใจเสนอ</small>`:""}<span class="pplogo"><i>ศึกยอดมวย</i><b>${ttl}</b></span></div>
+    <div class="ppbot"><div class="ppnames"><b class="ppn a">${esc(me.name)}</b><span class="ppvs">VS</span><b class="ppn b">${esc(op.name)}</b></div>
+      <div class="ppcls">รุ่น ${C.lb} ปอนด์ · ${b.rounds||5} ยก · คู่เอก</div>
+      <div class="ppwhen">${when}${big?` · 19.00 น.`:""}</div>
+      ${big?`<div class="ppven">${POSTER_VENUE[b.tier]||"เวทีมวย"} · ไหว้ครูร่ายรำ ปี่กลองสด</div>`:""}</div></div>`;}
 function posterModalHTML(m){const b=(G.bookings||[]).find(x=>x.id===m.bid);if(!b){UI.modal=null;return "";}
   return `<h2 class="sr">ใบปิดมวย</h2>${posterHTML(b,true)}<div class="center endbtns"><button class="btn" data-act="postersave" data-v="${b.id}">บันทึกรูป</button><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
-/* the picture for sharing: the poster as shown, painted onto a canvas (backgrounds, text and the live sprite canvases) */
+/* the picture for sharing: background, rays and ropes drawn here; then the live sprite canvases (pixel-crisp) and the text as laid out */
+function posterBg(x,W,H){const g=x.createRadialGradient(W/2,H*.4,0,W/2,H*.4,H*.75);g.addColorStop(0,"#7a4a12");g.addColorStop(.45,"#2c1a0c");g.addColorStop(1,"#0c0810");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.translate(W/2,H*.4);x.fillStyle="rgba(255,205,90,.10)";for(let i=0;i<24;i++){x.rotate(Math.PI/12);x.beginPath();x.moveTo(0,0);x.lineTo(H*1.2,-H*.08);x.lineTo(H*1.2,H*.08);x.closePath();x.fill();}x.restore();
+  [["#d11a2a",.47],["#f2ede4",.52],["#1d47b0",.57]].forEach(([c,y])=>{x.fillStyle=c;x.globalAlpha=.55;x.fillRect(0,H*y,W,Math.max(2,H*.009));});x.globalAlpha=1;}
 async function posterSave(bid){const el=document.querySelector(".poster.big");if(!el)return;const R=el.getBoundingClientRect(),k=Math.max(2,Math.ceil(1080/R.width)),cv=document.createElement("canvas");cv.width=Math.round(R.width*k);cv.height=Math.round(R.height*k);const x=cv.getContext("2d");x.scale(k,k);
-  const paint=(e)=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e),L=r.left-R.left,T=r.top-R.top;
-    if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"){x.fillStyle=cs.backgroundColor;x.fillRect(L,T,r.width,r.height);}
-    if(e.tagName==="CANVAS"){x.imageSmoothingEnabled=true;x.drawImage(e,L,T,r.width,r.height);return;}
-    for(const n of e.childNodes){if(n.nodeType===1)paint(n);else if(n.nodeType===3&&n.textContent.trim()){const rg=document.createRange();rg.selectNodeContents(n);const tr=rg.getBoundingClientRect();
-      x.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.textBaseline="middle";x.textAlign="left";const sh=cs.textShadow&&cs.textShadow!=="none";
-      if(sh){x.lineWidth=Math.max(2,parseFloat(cs.fontSize)*.16);x.strokeStyle="#1b1530";x.lineJoin="round";x.strokeText(n.textContent.trim(),tr.left-R.left,tr.top-R.top+tr.height/2);}
-      x.fillStyle=cs.color;x.fillText(n.textContent.trim(),tr.left-R.left,tr.top-R.top+tr.height/2);}}};
-  const pg=x.createLinearGradient(0,0,0,R.height);pg.addColorStop(0,"#fff3c4");pg.addColorStop(.6,"#ffe48a");pg.addColorStop(1,"#ffd35a");x.fillStyle=pg;x.fillRect(0,0,R.width,R.height);
-  x.fillStyle="rgba(209,26,42,.13)";for(let yy=3.5;yy<R.height;yy+=7)for(let xx=3.5;xx<R.width;xx+=7){x.beginPath();x.arc(xx,yy,1.3,0,7);x.fill();}
-  paint(el);x.strokeStyle="#1b1530";x.lineWidth=4;x.strokeRect(2,2,R.width-4,R.height-4);
+  const pos=e=>{const r=e.getBoundingClientRect();return [r.left-R.left,r.top-R.top,r.width,r.height];};
+  posterBg(x,R.width,R.height);
+  el.querySelectorAll("canvas.ppspr").forEach(c=>{x.imageSmoothingEnabled=false;const [L,T,w,h]=pos(c);x.drawImage(c,L,T,w,h);});
+  const fd=el.querySelector(".ppfade");if(fd){const [L,T,w,h]=pos(fd),g=x.createLinearGradient(0,T,0,T+h);g.addColorStop(0,"rgba(12,8,16,0)");g.addColorStop(.38,"rgba(12,8,16,.9)");g.addColorStop(.6,"rgba(12,8,16,.98)");g.addColorStop(1,"rgba(12,8,16,.98)");x.fillStyle=g;x.fillRect(L,T,w,h);}
+  const paint=e=>{const cs=getComputedStyle(e);if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"){const [L,T,w,h]=pos(e);x.fillStyle=cs.backgroundColor;x.fillRect(L,T,w,h);}
+    for(const n of e.childNodes){if(n.nodeType===1)paint(n);else if(n.nodeType===3&&n.textContent.trim()){const rg=document.createRange();rg.selectNodeContents(n);const tr=rg.getBoundingClientRect(),tx=n.textContent.trim();
+      x.font=`${cs.fontStyle==="italic"?"italic ":""}${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.textBaseline="middle";x.textAlign="left";const X0=tr.left-R.left,Y0=tr.top-R.top+tr.height/2;
+      if(cs.textShadow&&cs.textShadow!=="none"){x.lineWidth=Math.max(2,parseFloat(cs.fontSize)*.18);x.strokeStyle="#0c0810";x.lineJoin="round";x.strokeText(tx,X0,Y0);}
+      x.fillStyle=cs.color;x.fillText(tx,X0,Y0);}}};
+  paint(el.querySelector(".pptop"));paint(el.querySelector(".ppbot"));x.strokeStyle="#ffd34d";x.lineWidth=3;x.strokeRect(1.5,1.5,R.width-3,R.height-3);
   cv.toBlob(async bl=>{if(!bl)return;const file=new File([bl],"muaythaimoe_poster.png",{type:"image/png"});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Muay Thai Moe"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
     const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="muaythaimoe_poster.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("บันทึกใบปิดแล้ว");},"image/png");
@@ -30808,7 +30805,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="6be99726d6";
+var B="6b748b5028";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";
