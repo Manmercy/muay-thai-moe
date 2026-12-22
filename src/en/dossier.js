@@ -32,7 +32,8 @@ function dsRec(G,f,o,res,how,round){if(!f||!o)return;f.hist=f.hist||[];
   if(res==="L"&&!dsMine(f)&&!f.canon&&["npc","rival","rookie"].includes(f.camp))dsAdapt(G,f,o);}
 /* she lost to a style: about one time in three she switches to a style that beats it and works on what that style needs */
 function dsAdapt(G,f,o){if(typeof FSTYLE_BEATS==="undefined"||Math.random()>.33)return;const os=fightStyle(o);const C=Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(os));if(!C.length)return;
-  const ns=C[dsH(f,"a"+gameWeek(G))%C.length],P=typeof EDGE_PANEL!=="undefined"?EDGE_PANEL[ns]:null;f.fstyle=ns;f.adapt={vs:os,to:ns,s:G.season||1,w:G.week};
+  /* v1.91.517: of the styles that answer us she picks the one her own weapons suit best */
+  const inv=Object.fromEntries(Object.entries(STAT_STYLE).map(([k,v])=>[v,k])),ns=C.slice().sort((x,y)=>styleVal(f,inv[y])-styleVal(f,inv[x]))[0],P=typeof EDGE_PANEL!=="undefined"?EDGE_PANEL[ns]:null;f.fstyle=ns;f.adapt={vs:os,to:ns,s:G.season||1,w:G.week};
   if(P)for(const [k,v] of Object.entries(P))if(v>0&&f.a[k]!=null)f.a[k]=Math.min(20,f.a[k]+.5);}
 {const a0=applyResult;applyResult=function(G,F,b){const ret=a0.apply(this,arguments);try{const fa=F.A.f.__base||F.A.f,fb=F.B.f.__base||F.B.f,r=F.result||{};
   const ra=r.win==="A"?"W":r.win==="B"?"L":"D",rb=ra==="W"?"L":ra==="L"?"W":"D";dsRec(G,fa,fb,ra,r.type,r.round);dsRec(G,fb,fa,rb,r.type,r.round);}catch(e){}return ret;};}
