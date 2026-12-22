@@ -10751,10 +10751,14 @@ function lookTabHTML(f){const cur=f.outfit||"base",have=lookOutfits(f),ok=k=>k==
       const H=UI.olockHint&&UI.olockHint.id===f.id&&L.includes(UI.olockHint.k)?`<div class="olhint px">${LOCK_PX}<span><b>Not unlocked yet</b>${esc(OUTFITS[UI.olockHint.k].hint)}</span></div>`:""; /* the hint opens right under its own group */
       return `<h4 class="olh">${h} <small>${n}/${L.length}</small></h4><div class="ogrid">${L.map(tile).join("")}</div>${H}`;}).join("")}
     <p class="meta center">Tap a picture to wear it · Outfits only change the pixel sprite at camp, in training and in fights · No effect on stats</p></div>`;}
+function recBarHTML(f){const r=f.rec||{},w=r.w||0,l=r.l||0,d=r.d||0,n=w+l+d;if(!n)return `<div class="recb none">No fights yet</div>`;
+  return `<div class="recb"><i aria-hidden="true">${w?`<u class="w" style="flex:${w}"></u>`:""}${d?`<u class="d" style="flex:${d}"></u>`:""}${l?`<u class="l" style="flex:${l}"></u>`:""}</i><span>Won <b class="greent">${w}</b></span><span>Lost <b class="redt">${l}</b></span>${d?`<span>Draw <b>${d}</b></span>`:""}</div>`;}
 function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   const tabs=mine?[["rel","Profile"],["over","Stats"],["skill","Skills"]].concat(typeof scOn==="function"&&scOn()?[["card","Cards"]]:[]).concat(f.canon&&KIT_MASK[f.id]||XL_LOOK.includes(f.id)?[["look","Outfit"]]:[]):[["rel","Profile"],["over","Stats"]].concat(f.camp==="region"&&hasTree(f.id)&&!skInert(f)?[["skill","Skills"]]:[]).concat(XL_LOOK.includes(f.id)?[["look","Outfit"]]:[]); /* v1.91.45: a regional champion's tree can be looked at while she is still a rival */
   let t=UI.ptab;if(!tabs.some(x=>x[0]===t))t="over";
-  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+" yrs · ":""}${f.camp==="player"?(G&&G.casual&&G.casual.camp||"Sirichai Camp"):f.lab?"Vector Gym, Bangkok":f.camp==="rival"&&!f.indie?"Golden Tiger Camp":f.camp==="rookie"?"Sirichai rookie":"Free agent"} · Div ${f.div} · ${styleOf(f.a)}</div>${recStrip(f)}<div class="stychip">${styleBadge(f,true)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 Tha Phae Stadium champion</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 ${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">Former stadium champion</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">Rating <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="Fight purses rise with fame (rating)${f.joinAbs!=null?" · a regional champion draws a bigger crowd":""}">Purse from fame <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
+  /* v1.91.517 (Man: "these pages are so cluttered"): the head is face, name, level, the record as one bar and two tags; age, camp, rating and purse moved into a fold on the history tab */
+  const bt=G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?"Tha Phae Stadium champion":(()=>{const v=Object.entries(G.venueBelts||{}).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id));return v?`Champion ${STADIUMS[v[0]].name}`:"";})();
+  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2>${xpBar(f)}${recBarHTML(f)}<div class="fp-tags">${styleBadge(f,true)}${tierChip(f,1)}${bt?`<span class="beltb">🏆 ${bt}</span>`:""}</div></div></div>
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&(skReady(f)||f.camp==="player"&&G.ramNew&&Object.keys(G.ramNew).length)||k==="look"&&G.newLook&&G.newLook[f.id]?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look")body=XL_LOOK.includes(f.id)?xlLookTabHTML(f):lookTabHTML(f); /* v1.91.357 (Man): outfit tab redesign */
@@ -10765,7 +10769,7 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
      <div><p class="meta">${PRESETS[f.plan.preset].desc} · fatigue next week ${Math.round(projFatigue(f))}</p>${presetPicker(f)}${radarSVG(f,200)}</div></div>`;}
   if(t==="skill"&&hasTree(f.id))body=(typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"")+skillGrid(f,mine);else if(t==="skill")body=skillGrid(f,mine)+(SIGNATURE[f.id]?`<details class="sigcard ${hasSignature(f)?"on":""}"><summary><b>${hasSignature(f)?"✦":"🔒"} Signature move: ${SIGNATURE[f.id].name}</b></summary><span class="meta">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · now ♥ Lv.${heartLv(f).lv}/7`}</span></details>`:"")+`<details class="skhelp"><summary>How do skills work?</summary><p class="meta">1 skill point per level-up · new moves unlock by level · each move upgrades 3 times · in a fight you can only use the 3 moves marked "Use" · tap a move's name for details</p></details>`;
   if(t==="skill")body=traitHTML(f,mine)+body+(mine?ramCardHTML(f):"");
-  if(t==="rel")body=relHTML(f);
+  if(t==="rel")body=relHTML(f)+`<details class="pfold" name="pf"><summary>Fighter details</summary><div class="pf-kv">${[["Age",f.age!=null?`${f.age} yrs`:""],["Camp",f.camp==="player"?(G&&G.casual&&G.casual.camp||"Sirichai Camp"):f.lab?"Vector Gym, Bangkok":f.camp==="rival"&&!f.indie?"Golden Tiger Camp":f.camp==="rookie"?"Sirichai rookie":"Free agent"],["Division",f.div],["Boxing type",styleOf(f.a)],["knockout wins",recKO(f)],["Rating",ratingOf(f)],["Fight purse",f.camp==="player"?`×${fameMult(f).toFixed(2)} by fame`:""],["",f.belts&&!bt?"Former stadium champion":""]].filter(x=>x[1]!=="").map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${tierYearNote(f)}</details>`;
   if(t==="card"&&typeof scTabHTML==="function")body=scTabHTML(f);
   return head+`<div class="fp-body"${t==="skill"||t==="look"?' data-sk="fpb"':""}>${body}</div>`;}
 const SK_AN=Object.fromEntries(ATTRS);
@@ -10789,14 +10793,14 @@ function skillTree(f,mine){const L=skillList(f.id),eqd=equipped(f),sc=SCHOOLS[L[
       <p class="skc-d">${s.desc}</p>
       <p class="skc-s">${st.st==="can"?`<span class="ok">Can upgrade → rank ${st.r+1}</span>`:st.st==="max"?"<span class=\"goldt\">Maxed out</span>":st.st==="nosp"?"<span class=\"dim\">No skill points · wait for a level up</span>":`<span class="no">Can't upgrade yet: ${why(st)}</span>`}</p></div>
      ${mine?`<div class="skc-b">${st.st==="can"?`<button class="btn sm gold" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="Upgrade ${s.name}">+ Up</button>`:""}${st.r&&!s.passive?`<button class="btn sm eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}" ${!eq&&eqd.length>=MAX_EQUIP?"disabled":""}>${eq?"Remove":"Equip"}</button>`:""}</div>`:""}</div>`;};
-  return `<div class="skwrap">${mine?`<div class="skbar3"><div class="sppx"><small>Skill points</small><b class="num">★ ${f.sp}</b></div>
-     ${skReady(f)?`<button class="btn sm gold skauto" data-act="skauto" data-id="${f.id}">Auto learn</button>`:""}${skResetBtn(f)}<div class="sk-info"><span>${f.sp?nCan?`Can upgrade now: <b class="ok">${nCan}</b> moves`:"Nothing to upgrade yet. Train stats higher":"3 points every level up"}</span>
-      <span class="sk-eq">Equipped ${[0,1,2].map(i=>{const s=eqd[i]&&skillDef(f.id,eqd[i]);return `<i class="${s?"on":""}" title="${s?s.name:"Empty"}">${s?skIcon(s,f.id):""}</i>`;}).join("")}</span></div></div>`:""}
-   ${HOME_STYLE[f.id]?`<div class="skstyle"><span class="meta">Current style</span> ${styleBadge(f)}</div>`:""}
+  /* v1.91.517 (Man): points, the three moves she takes into the ring, reset — nothing else on top */
+  return `<div class="skwrap">${mine?`<div class="sktop"><div class="sppx"><small>Points</small><b class="num">★ ${f.sp}</b></div>
+     <div class="skslots">${[0,1,2].map(i=>{const s=eqd[i]&&skillDef(f.id,eqd[i]);return s?`<button data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skIcon(s,f.id)}<span>${s.name}</span></button>`:`<span class="emp">Empty</span>`;}).join("")}</div></div>
+     ${skReady(f)?`<button class="btn sm gold skauto" data-act="skauto" data-id="${f.id}">Auto learn</button>`:""}`:""}
    <div class="sknav"><div class="seg sklines"><span class="sklbl">School</span>${lines.slice(0,3).map((n,i)=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${skShort(n).length>10?"lng":""}">${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>
    <div class="seg sklines shared"><span class="sklbl" title="All build paths are open — mix them as you like">Build</span>${lines.slice(3).map((n,j)=>{const i=j+3;return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${path!=null&&path!==i?"off":""}">${path===i?"✓ ":""}${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`;}).join("")}</div>
    </div>
-   ${skTreeHTML(f,li,mine,lines,path)}</div>`;}
+   ${skTreeHTML(f,li,mine,lines,path)}${mine?skResetBtn(f):""}</div>`;}
 // v1.89: the skill tab is a tree — small nodes in three columns (trunk in the middle, the two roots split left and right);
 // tapping a node opens its details in the panel pinned to the bottom, where the upgrade and equip buttons live
 const skShort=n=>String(n).replace(/ (line|build)$/i,"").replace(/^(\u0e2a\u0e32\u0e22|\u0e1b\u0e31\u0e49\u0e19)/,""); // v1.89.1: "สายแข้ง"→"แข้ง", "Shin line"→"Shin" on the buttons
@@ -10826,7 +10830,7 @@ const skIcon=(s,fid)=>`<span class="ic">${skIconSVG(fid||skOwner(s),s)}</span>`;
 const skOwner=s=>{for(const id of CANON_IDS)if((SKILLS[id]||[]).includes(s))return id;return "kati";};
 function skTreeHTML(f,li,mine,lines,path){const L=skillList(f.id).filter(s=>s.line===li),eqd=equipped(f);
   const st=s=>skState(f,s,mine);
-  let sel=UI.skSel&&UI.skSel.startsWith(f.id+":")?L.find(s=>s.id===UI.skSel.slice(f.id.length+1)):null;
+  let sel=UI.skSel&&UI.skSel.startsWith(f.id+":")?skillList(f.id).find(s=>s.id===UI.skSel.slice(f.id.length+1)):null;
   // v1.89.1: the original moves stay one per row down the middle (as before); only the new roots split into two columns
   const trunk=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),last=trunk.length,ocol=0;
   const pos=s=>s.br==null?[trunk.indexOf(s)+1,"1/-1",(trunk.indexOf(s)?"up":"")+" wide"]:[last+1+s.nd,s.br?2:1,s.nd>1?"up":""];
@@ -10835,14 +10839,11 @@ function skTreeHTML(f,li,mine,lines,path){const L=skillList(f.id).filter(s=>s.li
     return "";};
   const R=(SK_ROOTS[li<3?f.id:"build"]||[])[li<3?li:li-3];
   // v1.89.3: description sits on the row again (no i / popup); equip is a pixel toggle — yellow while equipped, grey when not
-  const sdesc=s=>{const rn=s.br!=null&&R?R[s.br].n:null;return s.desc.split(" · ").filter(x=>!/^Lv\.\d+$/.test(x)&&x!==rn).join(" · ");};
   const node=s=>{const t=st(s),[r,c,cn]=pos(s),eq=eqd.includes(s.id);
-    const lockTxt=mine&&t.st==="lock"&&t.B?`<p class="skwhy">${why(t)}</p>`:"";
     const cls=(t.st==="lock"||t.st==="nosp")&&t.r?"has":t.st; /* v1.91.92: a learned skill keeps its colours when you are out of points */
-    return `<div class="skn2 ${cls}${s.passive?" pas":""}${s.feed!=null?" feed":""}${s.nd===5?" leg":""}${eq?" eq":""}${cn?" "+cn:""}" style="grid-row:${r};grid-column:${c}">
-      ${skIcon(s,f.id)}<b class="nm">${s.name}${s.br==null?`<small class="tier">${skKindTag(s)}</small>`:""}<span class="pips" aria-label="Rank ${t.r}/3">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span></b>
-      <div class="sktx"><p class="skds">${sdesc(s)}</p>${s.passive?"":skCostLine(s,t.r)}${lockTxt}</div>
-      <span class="ctl">${mine&&t.r&&!s.passive?`<button class="skeq${eq?" on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}" aria-pressed="${eq}" aria-label="${eq?"Remove":"Equip"} ${s.name}">${eq?"Remove":"Equip"}</button>`:""}${mine&&t.st==="can"?`<button class="skplus" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="Upgrade ${s.name} to rank ${t.r+1}">+</button>`:""}</span>${tag(s)}${eq?'<i class="eqm" aria-hidden="true">E</i>':""}</div>`;};
+    /* v1.91.517 (Man): icon, name, steps, "+" and "in use" only — tap it to read what it does */
+    return `<div class="skn2 mini ${cls}${s.passive?" pas":""}${s.nd===5?" leg":""}${eq?" eq":""}${cn?" "+cn:""}" style="grid-row:${r};grid-column:${c}"><button class="skopen" data-act="sksel" data-id="${f.id}" data-v="${s.id}">
+      ${skIcon(s,f.id)}<b class="nm">${s.name}<span class="pips" aria-label="Rank ${t.r}/3">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span></b>${eq?"<em class=\"skuse\">In use</em>":""}</button>${mine&&t.st==="can"?`<button class="skplus" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="Upgrade ${s.name} to rank ${t.r+1}">+</button>`:""}${t.st==="lock"?tag(s):""}</div>`;};
   const split=R&&L.some(s=>s.br!=null)?`<div class="sksplit" style="grid-row:${last+1}" aria-hidden="false"><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V8H73V20M150 8H227V20"/></svg>
     <span class="rt a"><b>${R[0].n}</b><small>${R[0].m}</small></span><span class="rt b"><b>${R[1].n}</b><small>${R[1].m}</small></span></div>`:"";
   const why=t=>t.B.map(b=>b.t==="pre"?`Needs "${skillDef(f.id,b.id).name}" first`:b.t==="lv"?`Needs Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="path"?`Picked "${SK_SHARED[path-3]}" already (one build at a time)`:"").filter(Boolean).join(" · ");
@@ -10852,20 +10853,20 @@ function skTreeHTML(f,li,mine,lines,path){const L=skillList(f.id).filter(s=>s.li
     det=`<div class="skpop-ov" data-act="skpopbg"><div class="px skpop" role="dialog" aria-modal="true" aria-label="${sel.name}"><div class="skdet-h">${skIcon(sel,f.id)}<div><b>${sel.name}</b><small>${skKindTag(sel)} · ${sel.passive?"Always on, uses no slot":eq?"<span class=\"goldt\">Equipped</span>":"Active, can be equipped"}</small></div><button class="skx" data-act="skselx" aria-label="Close details">✕</button></div>
       <div class="skpop-r"><span class="pips">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span><small>Rank ${t.r}/3</small></div>
       <p class="skc-d">${sel.desc}</p>${sel.passive?"":skCostLine(sel,t.r)}${ftxt}
-      <p class="skc-s">${t.st==="can"?`<span class="ok">Ready · tap + on the skill row</span>`:t.st==="max"?"<span class=\"goldt\">Maxed out</span>":t.st==="nosp"?"<span class=\"dim\">No skill points · wait for a level up</span>":t.st==="has"?"":t.B?`<span class="no">Can't upgrade yet: ${why(t)}</span>`:""}</p>
-      ${mine&&t.r&&!sel.passive?`<div class="skdet-b"><button class="btn eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${sel.id}" ${!eq&&eqd.length>=MAX_EQUIP?"disabled":""}>${eq?"Remove from fight slots":"Equip"}</button></div>`:""}</div></div>`;}
-  const sig=SIGNATURE[f.id]?`<div class="skc sig ${hasSignature(f)?"has":"lock"}"><div class="skc-m"><div class="skc-h"><b>✦ Signature: ${SIGNATURE[f.id].name}</b></div><p class="skc-d">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · unlocks at bond 60 (now ${Math.round(f.bond||0)})`}</p></div></div>`:"";
-  return `<div class="sktree">${L.map(node).join("")}${split}</div>${sig}`;}
+      <p class="skc-s">${t.st==="can"?"":t.st==="max"?"<span class=\"goldt\">Maxed out</span>":t.st==="nosp"?"<span class=\"dim\">No skill points · wait for a level up</span>":t.st==="has"?"":t.B?`<span class="no">Can't upgrade yet: ${why(t)}</span>`:""}</p>
+      ${mine?`<div class="skdet-b">${t.r&&!sel.passive?`<button class="btn eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${sel.id}">${eq?"Unequip":"Equip"}</button>`:""}${t.st==="can"?`<button class="btn gold" data-act="learn" data-id="${f.id}" data-v="${sel.id}">+ Raise to step ${t.r+1}</button>`:""}</div>`:""}</div></div>`;}
+  const sig=SIGNATURE[f.id]?`<details class="pfold"><summary>✦ ${SIGNATURE[f.id].name} <small>${hasSignature(f)?"Finisher":`Unlocks at closeness 60 · now ${Math.round(f.bond||0)}`}</small></summary><p>${SIGNATURE[f.id].desc}</p></details>`:"";
+  return `<div class="sktree">${L.map(node).join("")}${split}</div>${sig}${det}`;}
 /* v1.87: innate traits — two per girl, pick one */
-function traitHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";const cur=traitOf(f),T=L.find(t=>t.id===cur);
-  const extra=cur==="grit"&&f.grit?` <span class="goldt">· stored so far +${Math.round(f.grit*100)}%</span>`:"";
-  return `<div class="trbox"><div class="trh"><b>Hidden power</b>${mine?`<div class="seg trseg" role="group" aria-label="Choose a hidden power">${L.map(t=>`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${cur===t.id}">${TRAIT_PX[t.id]||""}<span>${t.name}</span></button>`).join("")}</div>`:`<span class="trone">${TRAIT_PX[T.id]||""}${T.name}</span>`}</div>
-   <div class="trdesc">${L.map(t=>`<p class="${t.id===cur?"on":""}" ${t.id===cur?"":`aria-hidden="true"`}>${t.desc}${t.id===cur?extra:""}</p>`).join("")}</div>${f.camp==="player"?traitLvRow(f,mine):""}</div>`;}
+function traitHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";const cur=traitOf(f),T=L.find(t=>t.id===cur),lv=traitLv(f),b=traitBlock(f);
+  const extra=t=>t.id==="grit"&&f.grit?` <b class="goldt">Built up +${Math.round(f.grit*100)}%</b>`:"";
+  /* v1.91.517 (Man): two buttons, a level bar and "?" — the reading is in the popup */
+  const q=UI.trQ===f.id?`<div class="skpop-ov" data-act="trqbg"><div class="px skpop" role="dialog" aria-modal="true" aria-label="Hidden power"><div class="skdet-h"><span></span><div><b>Hidden power</b></div><button class="skx" data-act="trq" data-id="${f.id}" aria-label="Close details">✕</button></div>${L.map(t=>`<p class="skc-d"><b class="${t.id===cur?"goldt":""}">${t.name}${t.id===cur?" · in use":""}</b><br>${t.desc}${t.id===cur?extra(t):""}</p>`).join("")}${f.camp==="player"?`<p class="meta">${trStrength(lv,Math.round(traitK(f)*100))}${lv<TR_MAX?` · costs ${TR_COST} pts`:""}</p>`:""}</div></div>`:"";
+  return `<div class="trbox tr3"><div class="trt"><b>Hidden power</b>${f.camp==="player"?`<span class="trbar" role="img" aria-label="Lv.${lv}/${TR_MAX}">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><span class="num">Lv.${lv}</span>`:""}<button class="gq" data-act="trq" data-id="${f.id}" aria-label="What is hidden power">?</button>${mine&&f.camp==="player"&&!b?`<button class="skplus" data-act="trup" data-id="${f.id}" aria-label="Level up hidden power (5 skill points)">+</button>`:""}</div>
+   ${mine?`<div class="seg trseg" role="group" aria-label="Choose a hidden power">${L.map(t=>`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${cur===t.id}">${TRAIT_PX[t.id]||""}<span>${t.name}</span></button>`).join("")}</div>`:`<span class="trone">${TRAIT_PX[T.id]||""}${T.name}</span>`}</div>${q}`;}
 /* v1.91.45: hidden power Lv.1–10 · 5 skill points a level · the numbers above are Lv.3 (100%) */
 /* v1.91.80 (Man): keep the percentage players know, just say plainly what it is: 100% = the numbers written above; it powers this hidden power only, not the moves */
 function trStrength(lv,k){return `${lv>=TR_MAX?"Maxed · ":""} This hidden power works at ${k}% of the numbers above`;}
-function traitLvRow(f,mine){const lv=traitLv(f),k=Math.round(traitK(f)*100),b=traitBlock(f);
-  return `<div class="trlv"><span class="trlvt">Lv.<b>${lv}</b>/${TR_MAX}</span><span class="trbar" aria-hidden="true">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><small class="trk">${trStrength(lv,k)}${lv<TR_MAX?` · costs ${TR_COST} pts`:""}<i class="trnote">Raises this hidden power only, not your moves</i></small>${mine&&b!=="max"&&b!=="none"?`<button class="skplus" data-act="trup" data-id="${f.id}" aria-label="Level up hidden power (5 skill points)" ${b?"disabled":""}>+</button>`:""}</div>`;}
 function skResetBtn(f){const n=skPointsSpent(f);if(!n)return "";const c=skResetCost(f);
   return `<button class="btn sm skrbtn" data-act="skresetask" data-id="${f.id}" ${c&&G.cash<c?"disabled":""} aria-label="Reset skills, refunds ${n} points" title="Reset skills · refunds ${n} points · ${c?fmt(c):"first reset is free"}">↺ Reset</button>`;}
 function skResetRow(f){const n=skPointsSpent(f);if(!n)return "";const c=skResetCost(f);
@@ -10888,18 +10889,18 @@ function relTierCheck(){if(!G)return;G.relT=G.relT||{};for(const f of Object.val
 function relHTML(f){const P=PROFILES[f.id],b=f.bond;
   const L=(ok,need,v)=>ok?esc(v):`<span class="lock">🔒 ♥ Lv.${1+Math.floor(Math.min(100,need)/10)}</span>`;
   const chips=(arr,pre,all)=>arr.map((x,i)=>f.know[pre+i]||b>=all?`<span class="tchip">${esc(x)}</span>`:`<span class="tchip lock">???</span>`).join("");
-  const gifts=Object.entries(f.know).filter(([k])=>k.startsWith("gift_")).map(([k,v])=>`<span class="tchip ${v}">${GIFTS[k.slice(5)].name}${v==="love"?" ♥♥":v==="like"?" ♥":v==="dislike"?" ✕":""}</span>`).join("");
-  const looks=pLooks(f);
-  return `<div class="pf2"><div class="pf-art"><img src="${pArtSrc(f)}" alt=""><div class="seg sm">${looks.map(([k,t])=>`<button data-act="plook" data-v="${k}" aria-pressed="${UI.look===k}">${t}</button>`).join("")}</div></div>
-   <div class="pf-side">${hearts(b,f)}${typeof missGap==="function"&&missGap(G,f.id)>=3?`<div class="missb">💭 Missing you · haven't met in ${missGap(G,f.id)} weeks ${!(f.bondX>0)&&f.bond>(REL_FLOOR[(G.relT||{})[f.id]||0]||0)?" · bond starting to fade":""}</div>`:""}${relLadderHTML(f)}<div class="bars">${(()=>{const H=heartLv(f);return bar("Friends",H.max||heartCapped(G,f)?100:H.into/H.need*100,H.max||heartCapped(G,f)?"var(--gold)":"var(--red)",`${Math.round(H.total)}`);})()}${bar("Trust",f.trust,"var(--gold)")}</div>${f.camp==="player"?`<p class="meta trustx">${trustText(f)}</p>`:""}
-    <div class="info"><div><span>Height</span><b>${P.height}</b></div><div><span>Blood type</span><b>${L(b>=UNLOCK.blood||f.know.blood,UNLOCK.blood,P.blood)}</b></div>
-     <div><span>Birthday</span><b>${L(b>=UNLOCK.bday||f.know.bday,UNLOCK.bday,P.bday)}</b></div><div><span>Style</span><b>${esc(P.heritage)}</b></div></div></div></div>
-   <div class="pf-sec"><h4>Personality</h4><p>${L(b>=UNLOCK.personality,UNLOCK.personality,P.personality)}</p></div>
-   <div class="pf-two"><div class="pf-sec"><h4>Likes</h4><div class="tchips">${chips(P.likes,"like",UNLOCK.likesAll)}</div></div><div class="pf-sec"><h4>Dislikes</h4><div class="tchips">${chips(P.dislikes,"dislike",UNLOCK.dislikesAll)}</div></div></div>
-   ${(()=>{const L=Object.keys(f.know||{}).filter(k=>k.startsWith("gift_")&&GIFTS[k.slice(5)]);return L.length?`<div class="pf-sec"><h4>Gifts given</h4><div class="tchips">${L.map(k=>{const t=f.know[k];return `<span class="tchip gk-${t}">${t==="love"?"♥♥":t==="like"?"♥":t==="dislike"?"✕":"·"} ${esc(GIFTS[k.slice(5)].name)}</span>`;}).join("")}</div></div>`:"";})()}
-   ${gifts?`<div class="pf-sec"><h4>Known gifts</h4><div class="tchips">${gifts}</div></div>`:""}
-   <div class="pf-two"><div class="pf-sec"><h4>Hometown</h4><p>${esc(P.home)}</p></div><div class="pf-sec"><h4>Hobby</h4><p>${L(b>=UNLOCK.hobby||f.know.hobby,UNLOCK.hobby,P.hobby)}</p></div></div>
-   <details class="pf-sec"><summary>Story & secrets</summary><h4>Story</h4><p>${L(b>=UNLOCK.story,UNLOCK.story,P.story)}</p><h4>Secret</h4><p>${L(b>=UNLOCK.secret,UNLOCK.secret,P.secret)}</p></details>`;}
+  const GO={love:0,like:1,neutral:2,dislike:3},gl=Object.entries(f.know||{}).filter(([k])=>k.startsWith("gift_")&&GIFTS[k.slice(5)]).sort((x,y)=>(GO[x[1]]??2)-(GO[y[1]]??2));
+  const gifts=gl.map(([k,v])=>`<span class="tchip ${v}">${GIFTS[k.slice(5)].name}${v==="love"?" ♥♥":v==="like"?" ♥":v==="dislike"?" ✕":""}</span>`).join("");
+  const looks=pLooks(f),li=Math.max(0,looks.findIndex(x=>x[0]===UI.look)),go=n=>looks[(li+n+looks.length)%looks.length][0];
+  /* v1.91.517 (Man): history in folds with big headings; the two gift boxes that said the same thing are one; one outfit switch instead of six buttons */
+  const fold=(t,h,o)=>h?`<details class="pfold" name="pf"${o?" open":""}><summary>${t}</summary>${h}</details>`:"";const H=heartLv(f),full=H.max||heartCapped(G,f);
+  return `<div class="pf3"><div class="pf-art"><img src="${pArtSrc(f)}" alt="">${looks.length>1?`<div class="pf-look"><button data-act="plook" data-v="${go(-1)}" aria-label="Previous outfit">◂</button><b>${looks[li][1]}</b><button data-act="plook" data-v="${go(1)}" aria-label="Next outfit">▸</button></div>`:""}</div>
+   <div class="pf-sum"><b class="pf-st">${esc(relLabel(G,f,H.lv))}</b><b class="pf-hl num">♥ Lv.${H.lv}</b><div class="bars">${bar("Friends",full?100:H.into/H.need*100,full?"var(--gold)":"var(--red)",`${Math.round(H.total)}`)}${bar("Trust",f.trust,"var(--gold)")}</div>${typeof missGap==="function"&&missGap(G,f.id)>=3?`<div class="missb">💭 Missing you · haven't met in ${missGap(G,f.id)} weeks</div>`:""}<p>“${L(b>=UNLOCK.personality,UNLOCK.personality,P.personality)}”</p></div></div>
+   ${fold("Relationships",relLadderHTML(f)+(f.camp==="player"?`<p class="meta trustx">${trustText(f)}</p>`:""))}
+   ${fold("Likes / dislikes",`<h4 class="greent">Likes</h4><div class="tchips">${chips(P.likes,"like",UNLOCK.likesAll)}</div><h4 class="redt">Dislikes</h4><div class="tchips">${chips(P.dislikes,"dislike",UNLOCK.dislikesAll)}</div>`)}
+   ${fold(`Gifts given <small>${gl.length}</small>`,gifts?`<div class="tchips">${gifts}</div>`:"")}
+   ${fold("Personal details",`<div class="pf-kv"><div><span>Height</span><b>${P.height}</b></div><div><span>Birthday</span><b>${L(b>=UNLOCK.bday||f.know.bday,UNLOCK.bday,P.bday)}</b></div><div><span>Blood type</span><b>${L(b>=UNLOCK.blood||f.know.blood,UNLOCK.blood,P.blood)}</b></div><div><span>Style</span><b>${esc(P.heritage)}</b></div><div><span>Home town</span><b>${esc(P.home)}</b></div><div><span>Hobby</span><b>${L(b>=UNLOCK.hobby||f.know.hobby,UNLOCK.hobby,P.hobby)}</b></div></div>`)}
+   ${fold("Story and secret",`<p>${L(b>=UNLOCK.story,UNLOCK.story,P.story)}</p><h4>Secret</h4><p>${L(b>=UNLOCK.secret,UNLOCK.secret,P.secret)}</p>`)}`;}
 /* v1.89.11: the relationship ladder — the same label as under the hearts, the current step lit */
 function relLadderHTML(f){const H=heartLv(f).lv,cur=relLabel(G,f,H),k=relKind(G,f),away=isAway(G,f.id),pl=!k&&platonic(G,f.id),T=k==="lover"?LOVER_TIERS:pl?FRIEND_TIERS:HEART_TIERS,tierNow=heartTier(H,k==="lover"||k==="promise"||k==="ex"||pl?f.id:undefined);
   const lit=T.reduce((a,[lv],i)=>H>=lv?i:a,0),key=k==="friend"?"Close friend":tierFor(tierNow,f);
@@ -12644,7 +12645,7 @@ const ACT={
     UI.stampIds=ids;AU.sfx("level");ids.forEach((_,i)=>setTimeout(()=>AU.sfx("ui"),i*140));render();setTimeout(()=>{UI.stampIds=null;},1600);toast(`Training confirmed for ${ids.length} fighters in camp`);},
   rsort:d=>{UI.rsortT=Date.now();const S=UI.rsort||{k:"ovr",d:-1};UI.rsort=S.k===d.v?{k:d.v,d:-S.d}:{k:d.v,d:d.v==="name"||d.v==="next"||d.v==="prog"||d.v==="fat"?1:-1};render();},
   fighter:d=>{{const f=G.F[d.id];if(f&&G.newLook&&G.newLook[d.id]&&(d.v==="look"||!(f.camp==="player"&&f.canon&&KIT_MASK[d.id]))){delete G.newLook[d.id];save();}}UI.ptab=d.v||"over";UI.scd=null;UI.look=pLookOf(G.F[d.id]);UI.modal={type:"fighter",id:d.id};render();},
-  ptab:d=>{UI.ptab=d.v;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
+  ptab:d=>{UI.ptab=d.v;UI.skSel=null;UI.trQ=null;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
   plook:d=>{UI.look=d.v;const id=UI.modal&&UI.modal.id,f=id&&G.F[id];if(f&&(f.canon||f.camp==="player"&&CHAMP_IDS.includes(f.id)||id==="prod_B"||id==="pailin")){G.pLook=G.pLook||{};G.pLook[id]=d.v;save();} /* v1.91.388 (player report): Baiyok/Pailin picture did not stick */ /* v1.91.318 (Man): Ploy/Fah before they join keep the outfit picked in their profile too (the Christmas one did not stick on Ploy's character card) */render();},
   albtog:()=>{UI.albAll=!UI.albAll;render();},
   /* v1.91.514 (Man): one tap spends every skill point the way Kru would — carried-in skills first, then the highest row that can be learned now */
@@ -12659,7 +12660,7 @@ const ACT={
   skauto:d=>{const f=G.F[d.id],li=+d.v;let n=0;for(let guard=0;guard<30&&f.sp>0;guard++){const s=skillList(f.id).filter(x=>x.line===li).sort((a,b)=>a.row-b.row||(f.skills[a.id]||0)-(f.skills[b.id]||0)).find(x=>!skillBlock(f,x.id).length);if(!s||!learnSkill(G,f.id,s.id))break;n++;}
     if(n){AU.sfx("level");save();toast(`Up ${(SK_LINES[f.id]||[])[li]||""} ${n} times`);}render();},
   sksel:d=>{const k=d.id+":"+d.v;UI.skSel=UI.skSel===k?null:k;AU.sfx("ui");render();},
-  skselx:()=>{UI.skSel=null;render();},
+  skselx:()=>{UI.skSel=null;render();},trq:d=>{UI.trQ=UI.trQ===d.id?null:d.id;render();},trqbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.trQ=null;render();}},
   skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},
   newsok:()=>{const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||PATCH;G.newsSeen=P.id;UI.modal=null;save();const N=nextPatch();if(N)UI.modal={type:"whatsnew",id:N.id};render();},
   postersave:d=>{posterSave(d.v);},
