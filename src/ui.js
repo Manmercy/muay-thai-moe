@@ -209,7 +209,8 @@ const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
 const recKO=f=>{try{return ((G.ms&&G.ms.f&&G.ms.f[f.id])||{}).kos||0;}catch(e){return 0;}};
 const recChip=f=>{const r=f.rec||{w:0,l:0,d:0};return `<span class="frec" title="ชนะ ${r.w} · แพ้ ${r.l} · เสมอ ${r.d}"><b class="w">${r.w}</b>-<b class="l">${r.l}</b>${r.d?`-<b>${r.d}</b>`:""}</span>`;};
 const recStrip=f=>{const r=f.rec||{w:0,l:0,d:0},n=r.w+r.l+r.d,ko=f.camp==="player"?recKO(f):null,pct=n?Math.round(r.w/n*100):0;
-  return `<div class="frecs"><span><small>ชนะ</small><b class="w">${r.w}</b></span><span><small>แพ้</small><b class="l">${r.l}</b></span><span><small>เสมอ</small><b>${r.d}</b></span>${ko!=null?`<span><small>ชนะน็อก</small><b class="k">${ko}</b></span>`:""}<span><small>ชนะ%</small><b>${n?pct+"%":"—"}</b></span>${(f.wst||0)>=2?`<span class="hot"><small>ชนะติด</small><b>${f.wst}</b></span>`:""}</div>`;};
+  /* v1.91.514 (Man: "don't let the record wreck the old layout"): one line in the header's own meta style, no boxes */
+  return `<div class="frecs meta">ชนะ <b class="w">${r.w}</b> · แพ้ <b class="l">${r.l}</b> · เสมอ <b>${r.d}</b>${ko?` · ชนะน็อก <b class="k">${ko}</b>`:""}${n?` · ชนะ ${pct}%`:""}${(f.wst||0)>=2?` · <b class="hot">ชนะติด ${f.wst}</b>`:""}</div>`;};
 const condColor=c=>c>=70?"var(--green)":c>=45?"var(--warn)":"var(--red)";
 const stageLabel=()=>STAGE_NAME[stageOf(G.week)];
 const qNameSwap=t=>String(t).replace(/ครูแดง/g,QCOACH_NAME).replace(/Coach Daeng/g,"Chomphu");
@@ -842,11 +843,14 @@ const DRILL_Q={perfect:"เป๊ะ!",good:"ดี",ok:"พอใช้"};
    Tired = faster needle; strong in what she trains = wider zones; the zone moves after every hit. Bonus stays as before (4/2/0 % per hit). */
 /* v1.91.450 (Man: "light / heavy — should the needle, zone and speed differ?"): heavy is fast and tight but pays more per hit;
    light is slow and wide but pays less. Tired still speeds the needle. */
-const DRILL_INT={light:{per:1.25,zone:1.3,need:2,pf:3,gd:1},normal:{per:1,zone:1,need:3,pf:4,gd:2},heavy:{per:.8,zone:.72,need:3,pf:5,gd:2}};
+/* v1.91.514 (Man: "the gauge takes too long and isn't accurate — keep the aiming gauge, just shorter and more accurate"): 2 taps for every intensity
+   (same top bonus as before: 6 / 12 / 15 %), a quicker sweep, the gold zone stays put between taps, the needle's own width counts as a hit,
+   and a tap no longer redraws the whole sheet (that redraw made the needle stutter right after each hit). */
+const DRILL_INT={light:{per:1.15,zone:1.3,need:2,pf:3,gd:1},normal:{per:1,zone:1.05,need:2,pf:6,gd:3},heavy:{per:.85,zone:.8,need:2,pf:7.5,gd:3}};
 const drillInt=f=>DRILL_INT[f&&f.plan&&f.plan.intensity]||DRILL_INT.normal;
 function drillCfg(f){const P=PRESETS[f.plan.preset]||{w:{}},ks=Object.keys(P.w||{}).filter(k=>f.a[k]!=null),st=ks.length?ks.reduce((x,k)=>x+f.a[k],0)/ks.length:8;
   const rm=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const I=drillInt(f),per=Math.max(.6,(1.3-(f.fatigue||0)*.007)*I.per)*(rm?1.6:1); /* seconds for one sweep */
+  const I=drillInt(f),per=Math.max(.55,(1.05-(f.fatigue||0)*.005)*I.per)*(rm?1.6:1); /* seconds for one sweep */
   const good=Math.min(.34,.2+Math.max(0,st-6)*.008)*I.zone,perf=Math.min(.12,.06+Math.max(0,st-6)*.003)*I.zone;return {per,good,perf};}
 /* v1.91.409 (Man: "tapped dead on the gold, got only ดี; tapped the green, got เป๊ะ"): phones fire click 50-150 ms after the finger lands,
    by then the needle has moved on. Judge at the moment the finger touches (pointerdown time) and allow for the frame the needle was drawn in. */
@@ -856,6 +860,10 @@ function drillZone(D,i){return .25+srand(G,(D.seed||7)+i*53)*.5;}
 function drillPos(D,t){const u=((t-D.t0)/1000)/D.cfg.per;const ph=u-Math.floor(u/2)*2;return ph<1?ph:2-ph;}
 function drillLoop(){const D=UI.drill;if(!D||D.done||D.taps>=D.need){UI.drillRAF=0;return;}const n=document.querySelector(".dneedle");if(n){const p=drillPos(D,performance.now());n.style.left=(p*100).toFixed(2)+"%";}UI.drillRAF=requestAnimationFrame(drillLoop);}
 function drillStart(D){D.cfg=drillCfg(G.F[D.id]);D.seed=Math.floor(srand(G,D.need*11+(G.week||0))*997)+1;D.t0=performance.now();D.zc=drillZone(D,0);if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);}
+/* update the pips and the "เป๊ะ!" pop in place, so the running needle is never rebuilt mid-sweep */
+function drillPatch(D){if(typeof document==="undefined")return false;const g=document.querySelector(".dgauge"),pp=document.querySelectorAll(".dpips i");if(!g||!pp.length)return false;
+  const i=D.taps-1;if(pp[i]){pp[i].className=D.res[i];pp[i].textContent=DRILL_Q[D.res[i]];}
+  g.querySelectorAll(".dpop").forEach(e=>e.remove());const em=document.createElement("em");em.className="dpop "+D.q;em.textContent=DRILL_Q[D.q];g.appendChild(em);setTimeout(()=>em.remove(),700);return true;}
 function drillGaugeHTML(D){if(!D.cfg)drillStart(D);const c=D.zc,g=D.cfg.good,pf=D.cfg.perf,pct=x=>(x*100).toFixed(1)+"%";
   return `<div class="dgauge" aria-hidden="true"><i class="dz good" style="left:${pct(c-g/2)};width:${pct(g)}"></i><i class="dz perf" style="left:${pct(c-pf/2)};width:${pct(pf)}"></i><b class="dneedle" style="left:${pct(drillPos(D,performance.now()))}"></b>${D.q&&D.hitT&&performance.now()-D.hitT<700?`<em class="dpop ${D.q}">${DRILL_Q[D.q]}</em>`:""}</div>`;}
 function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESETS[f.plan.preset];
@@ -865,7 +873,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
      <div class="mfoot"><button class="btn primary" data-act="dskip">ตกลง</button></div></div>`
    :`<div class="dctl">${drillGaugeHTML(D)}<span class="dpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"เตะ!":"ต่อย!"}</button><button class="btn sm ghost" data-act="dskip">ข้าม</button></div>`;
-  return `<h2>ซ้อม${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">กดตอนเข็มอยู่ในช่องทอง ${D.need} ครั้ง ยิ่งตรงจังหวะ โบนัสการฝึกยิ่งสูง · ${({light:"ฝึกเบา: เข็มช้า ช่องกว้าง เป๊ะละ +3%",normal:"ฝึกปกติ: เป๊ะละ +4%",heavy:"ฝึกหนัก: เข็มเร็ว ช่องแคบ เป๊ะละ +5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
+  return `<h2>ซ้อม${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">กดตอนเข็มอยู่ในช่องทอง ${D.need} ครั้ง ยิ่งตรงจังหวะ โบนัสการฝึกยิ่งสูง · ${({light:"ฝึกเบา: เข็มช้า ช่องกว้าง เป๊ะละ +3%",normal:"ฝึกปกติ: เป๊ะละ +6%",heavy:"ฝึกหนัก: เข็มเร็ว ช่องแคบ เป๊ะละ +7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
   if(A.two)return `<h2>${coachNm()}แนะนำ · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
@@ -2810,9 +2818,9 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   return `<div class="corner px">${score}
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}จัดการให้แล้ว · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"สดชื่นเต็มที่!":C.q>0?"ดีขึ้นนิดหน่อย":"ยังไม่ค่อยดีขึ้น"):"ทำตามลำดับนี้"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
-   <!-- v1.91.514 (Man: "take the Kru advice bar off the fight screen, it pushes the space"): the 'next order' header row is gone; Kru's advice is a small face button in the footer -->
+   <div class="ohead"><b>คำสั่งยกถัดไป</b>${coachOn()?`<button class="btn sm" data-act="chint">คำแนะนำครู</button>`:""}</div>
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
-   <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="โยนผ้ายอมแพ้" title="โยนผ้ายอมแพ้">${PIX.flag}</button>${coachOn()?`<button class="kruask sm" data-act="chint" aria-label="คำแนะนำครู" title="คำแนะนำครู"><img src="${faceSrc("coach")}" alt=""></button>`:""}<button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`เริ่มยก ${F.round+1} ▸`:"เลือกคำสั่ง ↑"}</button></div>
+   <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="โยนผ้ายอมแพ้" title="โยนผ้ายอมแพ้">${PIX.flag}</button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`เริ่มยก ${F.round+1} ▸`:"เลือกคำสั่ง ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint
 // v1.21: only suggest what can actually be learned now, favour the carried 3, flag fresh unlocks, and vary the pick
@@ -2911,7 +2919,7 @@ function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",dr
    <ul class="insight">${fightInsight(F,U)}</ul>
    <div class="statgrid"><b class="r num">${F.A.landed}/${F.A.thrown}</b><span class="c">เข้าเป้า</span><b class="num">${F.B.landed}/${F.B.thrown}</b>
      <b class="r num">${acc(F.A)}</b><span class="c">ความแม่น</span><b class="num">${acc(F.B)}</b><b class="r num">${F.A.kd}</b><span class="c">ถูกนับ</span><b class="num">${F.B.kd}</b></div>
-   ${r.win==="B"?whyHTML(lossWhy(F)):""}
+   ${r.win==="B"?whyHTML(lossWhy(F),true):""}
    ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip"><img src="${faceSrc("rin","happy")}" alt=""><span><b>ริน:</b> ${rinNote(F)}</span></div>`:""}
    <div class="ctrl">${r.win==="B"&&G.losses&&G.losses.length?`<button class="btn" data-act="frev">ทบทวนความพ่ายแพ้</button>`:""}<button class="btn primary" data-act="fdone">ไปต่อ ▸</button></div>
@@ -2920,17 +2928,36 @@ function fpopHTML(){const U=UI.fight;if(!U||!U.F)return "";if(U.stage==="corner"
   if(U.stage==="done"&&U.rev&&G.losses)return `<div class="fpop"><div class="fpop-in px">${lossBody(G.losses[G.losses.length-1])}<button class="btn primary" data-act="frev">ปิด</button></div></div>`;return "";}
 /* v1.91.514 (Man: "my strong fighters often lose to ones half their level and I can't tell why — say why when we lose"): the real reasons, from the fight itself —
    real ring strength (stats + ring craft / our hidden edge, the numbers the engine actually used), the style wheel, stamina, scouting, what landed. Top 3. */
+/* v1.91.514 round 2 (Man: "say it so someone who knows nothing about Muay Thai gets it — why does one count make me lose?"):
+   each reason = [what happened, why that loses a fight (plain words), what to try next]. Old saves stored [title, detail] — still shown. */
+const fstBeats=k=>(FSTYLE_BEATS[k]||[]).map(x=>FSTYLE[x]).join(" และ "),fstLoses=k=>Object.keys(FSTYLE_BEATS).filter(x=>FSTYLE_BEATS[x].includes(k)).map(x=>FSTYLE[x]).join(" และ ");
 function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*10)/10;
-  const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=typeof lvOf==="function"?lvOf(op):(op.lvl||1),vet=r1(op.vet||0);
-  if(eb-ea>=.4){W.push([3,"เก่งจริงบนเวทีกว่า",`ชั้นเชิงจริง: เขา ${eb} · เรา ${ea}`+(lb<la&&vet>=.5?` · เลเวลเขาต่ำกว่า (Lv.${lb}) แต่ชั่วโมงบินบนเวที +${vet} ทำให้เก่งกว่าที่เห็น`:"")]);}
-  else if(lb<la&&vet>=1)W.push([1.5,"ชั่วโมงบินของเขา",`เลเวลเขาต่ำกว่า (Lv.${lb}) แต่สะสมเชิงมวยไว้ +${vet} · ชั้นเชิงจริงพอ ๆ กับเรา (${eb} · ${ea})`]);
-  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0){const fix=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(B.fst)).map(k=>FSTYLE[k]).join(" หรือ ");W.push([2.5,"แพ้ทางสไตล์",`${FSTYLE[B.fst]}ชนะทาง${FSTYLE[A.fst]} · คู่แบบนี้ลองลงสาย${fix}`]);}
-  if(A.sta<30)W.push([2,"หมดแรงก่อนจบ",`แรงเหลือ ${Math.round(A.sta)}% · ซ้อมฟิตร่างกาย หรือสั่งเก็บคะแนนตอนนำ`]);
-  if(A.kd>=1)W.push([2,"ถูกนับ",`ถูกนับ ${A.kd} ครั้ง · การ์ดและความอึดต้องแน่นกว่านี้`]);
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,"ไม่รู้ทางคู่ชก","ยังไม่ได้ดูเทป · ดูเทปก่อนจะรู้สไตล์และอาวุธหลักของเขา แล้วซ้อมแก้ทาง"]);
-  if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"โดนเข้าเป้ามากกว่า",`เข้าเป้า เขา ${B.landed} · เรา ${A.landed}`]);
-  return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>[x[1],x[2]]);}catch(e){return [];}}
-function whyHTML(L){return L&&L.length?`<div class="lwhy px"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>`:"";}
+  const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=op.lvl||1,vet=r1(op.vet||0);
+  if(eb-ea>=.4)W.push([3,"เขาเก่งกว่าเราจริง ๆ",`ฝีมือรวมตอนขึ้นเวทีจริง เขา ${eb} · เรา ${ea} (ยิ่งสูงยิ่งเก่ง)`+(lb<la&&vet>=.5?` · เลเวลเขาดูต่ำกว่า (Lv.${lb}) แต่เขาขึ้นชกมาเยอะ ประสบการณ์บนเวทีทำให้เก่งกว่าตัวเลขเลเวล`:""),"ฝึกต่ออีกสักพัก หรือเลือกคู่ที่ฝีมือรวมใกล้เคียงเรา"]);
+  else if(lb<la&&vet>=1)W.push([1.5,"เลเวลต่ำกว่า แต่ประสบการณ์เยอะ",`เลเวลบอกแค่ค่าฝึก · เขาขึ้นชกมามาก เลยมีเชิงมวยเพิ่ม (+${vet}) ฝีมือจริงพอ ๆ กับเรา (เขา ${eb} · เรา ${ea})`,"อย่าดูแค่เลเวล ดูฝีมือรวมในหน้าเลือกคู่ก่อนรับไฟต์"]);
+  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0){const fix=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(B.fst)).map(k=>FSTYLE[k]).join(" หรือ ");
+    W.push([2.5,"สไตล์ของเขาข่มสไตล์เรา",`เหมือนเป่ายิ้งฉุบ สไตล์ชกแต่ละแบบชนะทางบางแบบ · สาย${FSTYLE[B.fst]}ของเขาชนะทางสาย${FSTYLE[A.fst]}ของเรา เราเลยเสียเปรียบตั้งแต่ยังไม่ขึ้นเวที`,`คู่แบบนี้ เปลี่ยนไปใช้สาย${fix} (เปลี่ยนได้ด้วยสายสำนักที่อัปมากที่สุด)`]);}
+  if(A.sta<30)W.push([2,"หมดแรงก่อนจบไฟต์",`ยกท้าย ๆ แรงเหลือแค่ ${Math.round(A.sta)}% · พอเหนื่อย หมัดเตะจะช้าและเบา กรรมการเลยให้คะแนนอีกฝ่าย`,"ฝึกร่างกาย (ความอึด) หรือตอนนำอยู่ให้สั่ง \"เก็บแรง\" ที่มุมพักยก"]);
+  if(A.kd>=1)W.push([2,A.kd>1?`ถูกต่อยล้มจนกรรมการนับ ${A.kd} ครั้ง`:"ถูกต่อยล้มจนกรรมการนับ",`ในมวยไทย ถ้าโดนจนล้มหรือยืนไม่อยู่ กรรมการจะนับ · ถึงลุกขึ้นมาชกต่อได้ แต่ยกนั้นจะเสียคะแนนให้อีกฝ่ายเกือบแน่นอน ${A.kd>1?"โดนหลายครั้งเลยตามไม่ทัน":"ครั้งเดียวก็พอทำให้แพ้คะแนนในไฟต์สูสีได้"}`,"ฝึกป้องกัน (การ์ด) และร่างกาย (ความทนทาน) ให้รับอาวุธหนักได้"]);
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,"ไม่รู้ว่าเขาชกแบบไหน","ยังไม่ได้ดูเทปคู่ชก เลยไม่รู้สไตล์และอาวุธหลักของเขา นักมวยเราจึงรับมือช้ากว่า","ก่อนชก กด \"ดูเทป\" ที่หน้าไฟต์ แล้วซ้อมแก้ทางสัก 1–2 สัปดาห์"]);
+  if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"โดนอาวุธเข้าตัวมากกว่า",`มวยไทยให้คะแนนจากอาวุธที่เข้าเป้าชัด ๆ · เขาเข้าเป้า ${B.landed} ครั้ง เราได้แค่ ${A.landed}`,"เพิ่มความแม่นและการป้องกัน หรือสั่งตั้งรับสวนกลับตอนพักยก"]);
+  if(!W.length){const c=F.cards||[],ga=c.reduce((x,k)=>x+k[0],0),gb=c.reduce((x,k)=>x+k[1],0);W.push([1,"แพ้กันนิดเดียว",`คะแนนรวมใกล้กันมาก (${ga}–${gb}) · ไม่ได้มีจุดไหนแย่ชัด ๆ แค่วันนี้เขาทำได้ดีกว่านิดหน่อย`,"ชกกับเขาอีกครั้งได้ ลองดูเทปก่อน จะได้เปรียบขึ้น"]);}
+  return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
+function whyHTML(L,short){return L&&L.length?`<div class="lwhy px"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d,fx],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b><small>${esc(d)}</small>${fx&&!short?`<small class="lfx">ลองแก้: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
+/* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
+function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
+  return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op)};}catch(e){return null;}}
+function lossCmpHTML(L){const X=L.x;if(!X)return "";const me=G.F[L.a],op=G.F[L.b];
+  const bar=(a,b,lbl)=>{const m=Math.max(a,b,1),hi=b-a>=1?" lose":a-b>=1?" win":"";return `<div class="lcr${hi}"><span class="lcl">${lbl}</span><span class="lcb a"><i style="width:${Math.round(a/m*100)}%"></i><b>${a}</b></span><span class="lcb b"><i style="width:${Math.round(b/m*100)}%"></i><b>${b}</b></span></div>`;};
+  const e=X.fa&&X.fb?styleEdge(X.fa,X.fb):0;
+  const sty=X.fa&&X.fb?`<div class="lsty"><div><small>เรา</small><b>${FSTYLE[X.fa]}</b></div><span class="lvs ${e>0?"win":e<0?"lose":""}">${e>0?"เราข่มเขา":e<0?"เขาข่มเรา":"ไม่ข่มกัน"}</span><div><small>เขา</small><b>${FSTYLE[X.fb]}</b></div></div>
+    <p class="meta">สาย${FSTYLE[X.fa]}ชนะทาง ${fstBeats(X.fa)} · แพ้ทาง ${fstLoses(X.fa)}${e<0?`<br><b class="goldt">คู่สาย${FSTYLE[X.fb]}แบบนี้ ใช้สาย${fstLoses(X.fb)}จะได้เปรียบ</b>`:e>0?"<br>สไตล์เราได้เปรียบอยู่แล้ว แพ้เพราะเรื่องอื่น":"<br>สไตล์ไม่มีใครได้เปรียบ ตัดสินกันที่ฝีมือและแผน"}</p>`:"";
+  const weak=ATTR_GROUPS.map(([n],i)=>[n,X.gb[i]-X.ga[i]]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]);
+  return `<section class="lcmp px"><b class="lwh">เทียบกันตัวต่อตัว (ตอนชก)</b><div class="lch"><span></span><span>${esc(me.name)}</span><span>${esc(op.name)}</span></div>
+    ${bar(X.ea,X.eb,"ฝีมือรวม")}${ATTR_GROUPS.map(([n],i)=>bar(X.ga[i],X.gb[i],n)).join("")}
+    <p class="meta">${weak.length?`เขาเหนือกว่าชัดที่ <b>${weak.map(x=>x[0]).join(" · ")}</b>`:"ค่าพลังแต่ละด้านพอ ๆ กัน"}${X.eb-X.ea>=.4&&!weak.length?" แต่เขาชกมาเยอะกว่า ประสบการณ์บนเวทีเลยดันฝีมือรวมให้สูงกว่า":""} · Lv. เรา ${X.la} · เขา ${X.lb}</p>
+    <p class="meta dim">ฝีมือรวม = ค่าพลังทุกด้าน + ประสบการณ์บนเวที + โบนัสต่าง ๆ ที่ใช้ตัดสินไฟต์จริง</p>
+    <b class="lwh">สไตล์การชก</b>${sty}</section>`;}
 // v1.14 loss review: Kru Daeng on the mindset/training, Rin on the numbers
 function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W={punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"};const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
   const bt=top(L.B.wl),at=top(L.A.wl);const cp=counterPreset(op);const fix=PRESETS[cp].name;
@@ -2941,7 +2968,8 @@ function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W
     :`เขาชนะด้วย${W[bt[0]]} ${ring} แล้วก่อนเจอกันอีก ซ้อม "${fix}" แก้ทางสัก 1-2 สัปดาห์`;
   const rin=G.F.rin.camp==="player"?`ยกที่เสียคะแนนหนักสุดคือยก ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1} · เราเข้าเป้า ${L.A.landed}/${L.A.thrown} เขา ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]}ของเขาเข้า ${bt[1]} ครั้ง${at&&at[1]?` ส่วน${W[at[0]]}ของเราได้ผลสุด (${at[1]})`:""}`:null;
   return `<h3>ทบทวน: ${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">สัปดาห์ ${L.wk} · แพ้${esc(L.type)} ยก ${L.round} · คะแนนรายยก ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
-   ${whyHTML(L.why)}
+   ${whyHTML(L.why)}${lossCmpHTML(L)}
+   <div class="lnum"><span>เข้าเป้า <b>${L.A.landed}</b> : <b>${L.B.landed}</b></span><span>แรงเหลือ <b>${L.A.sta}%</b> : <b>${L.B.sta}%</b></span><span>ถูกนับ <b>${L.A.kd||0}</b> : <b>${L.B.kd||0}</b></span><span>อาวุธที่เขาใช้ได้ผลสุด <b>${W[bt[0]]||"-"}</b></span></div>
    <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>ริน:</b> ${rin}</span></div>`:`<p class="meta dim">จ้างรินเข้าค่าย จะได้บทวิเคราะห์ตัวเลขละเอียด</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
@@ -3086,7 +3114,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   const RB=U.b.region,cool=gameWeek(G)-(G.aftLast==null?-99:G.aftLast)>=4;
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
-    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F)}]).slice(-6);}
+    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F)}]).slice(-6);}
   U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 
@@ -3349,10 +3377,11 @@ const ACT={
     /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
     const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
     if(drill){UI.drill={id:f.id,taps:0,need:drillInt(f).need,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
-  dtap:()=>{const D=UI.drill;if(!D||D.taps>=D.need)return;if(!D.cfg)drillStart(D);const tn=performance.now(),now=UI.dtapT&&tn-UI.dtapT<500?UI.dtapT-DRILL_LAG:tn-DRILL_LAG;UI.dtapT=0;const d=Math.abs(drillPos(D,now)-D.zc);const q=d<=D.cfg.perf/2+.01?"perfect":d<=D.cfg.good/2+.01?"good":"ok";D.res.push(q);D.taps++;D.hitT=now;D.q=q;D.zc=drillZone(D,D.taps);
+  dtap:()=>{const D=UI.drill;if(!D||D.taps>=D.need)return;if(!D.cfg)drillStart(D);const tn=performance.now(),now=UI.dtapT&&tn-UI.dtapT<500?UI.dtapT-DRILL_LAG:tn-DRILL_LAG;UI.dtapT=0;const d=Math.abs(drillPos(D,now)-D.zc);const q=d<=D.cfg.perf/2+.018?"perfect":d<=D.cfg.good/2+.018?"good":"ok";D.res.push(q);D.taps++;D.hitT=now;D.q=q;
     AU.sfx(DRILL_ROW[G.F[D.id].plan.preset]==="knee"?"kick":"punch");
     if(D.taps>=D.need){const I=drillInt(G.F[D.id]),b=D.res.reduce((x,q)=>x+(q==="perfect"?I.pf:q==="good"?I.gd:0),0);try{window.MTM_STATS&&MTM_STATS.track("drill",{int:G.F[D.id].plan.intensity,preset:G.F[D.id].plan.preset,res:D.res.map(q=>q[0]).join(""),bonus:b,quick:!!G.casual,cards:(G.F[D.id].scards||[]).length});}catch(e){}G.F[D.id].drillBonus=b/100;G.F[D.id].drillWeek=gameWeek(G);D.bonus=b;save();setTimeout(()=>{if(UI.drill===D){D.done=true;AU.sfx(b>=8?"level":"ui");render();}},700);}
-    render();if(D.taps<D.need){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);setTimeout(()=>{if(UI.drill===D&&!D.done)render();},720);}},
+    if(D.taps<D.need&&drillPatch(D)){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);return;}
+    render();if(D.taps<D.need){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);}},
   dskip:()=>{const D=UI.drill;if(D&&!D.done&&D.taps<D.need){try{window.MTM_STATS&&MTM_STATS.track("drill",{skip:1,taps:D.taps,int:G.F[D.id]&&G.F[D.id].plan.intensity,quick:!!G.casual});}catch(e){}}UI.drill=null;UI.trSay=null;UI.modal=null;render();},
   fplan:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;UI.fpDraft={plan:b.plan||"balanced",target:(b.tac&&b.tac.target)||"body"};UI.modal={type:"fplan",id:d.id};render();},
   fpd:d=>{UI.fpDraft[d.k]=d.v;render();},

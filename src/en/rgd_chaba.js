@@ -55,7 +55,7 @@ rgdRegister(c,{
   {id:"cbd_smile",x:[
    ["Mali says I smile a lot lately. Not true.",[["It's true. I've noticed too.",2,"…Not true… a little true."],["Mali has sharp eyes.",1,"…Sharp eyes about me."],["Smiling is nice.",1,"…Careful."]]],
    ["When I smile, I don't know. Only when people tell me.",[["Then I'll tell you every time.",2,"…No need to tell me… tell me, then."],["Smiling without knowing is the best kind.",2,"…Mm."],["Smile often.",0,"…No."]]],
-   ["…Did I just smile?",[["Smile",2,"…Mm."],["I can't see — we're in chat.",1,"…Could send a photo. Won't."],["I don't know",0,"…Mm."]]]]},
+   ["…Did I just smile?",[["Smile",2,"…Mm."],["I can't see — we're in chat.",1,"…Could send a photo. Won't."],["No idea.",0,"…Mm."]]]]},
   {id:"cbd_shop",x:[
    ["My brother's boat-repair shop in Phuket. He runs it alone.",[["Your brother repairs boats too?",1,"…Better at fixing than me. Fixes sitting down."],["Your brother must miss you.",2,"…Calls every night. Talks a lot."],["Does he have staff?",1,"…None. Can't afford to hire."]]],
    ["My last fight purse — I sent it to buy tools for my brother.",[["Your brother must be happy.",2,"…He scolded me. Said save the money."],["So kind",1,"…Not kind. He's my brother."],["Keep some for yourself.",1,"…Kept half."]]],

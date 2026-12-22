@@ -95,7 +95,7 @@ CHAT.pailin.push(
  {id:"pl_l8",when:plL,x:[
   ["I had three Chiang Mai condo sites open, though I'm not planning to move. The team saw my screen.",[["Thinking of moving?",1,"No. Vector still needs me in Bangkok… but I wanted to know the prices."],["Look near the moat — good for running",2,"…I've already filtered by distance to the moat. Under five hundred metres."],["What did the team say?",0,"Mesa's opened a new betting pool."]]],
   ["Today I couldn't pick fights for my fighters because I was thinking about you mid-meeting.",[["Sorry",0,"No need to apologise. I'm just reporting."],["So how did you decide in the end?",2,"I let Night and Vega choose. It went better than when I choose."],["Focus on work",1,"I am concentrating. Just not on one thing."]]],
-  ["The second-floor room in Chiang Mai — I still pay the rent every month. The treadmill's still in its plastic.",[["Tell me when it opens",2,"…You'll be the first to know. Before Ploy, even. Don't tell Ploy."],["Isn't the rent a waste?",1,"It is. I pay twelve thousand a month in rent on hope."],["Should you cancel it?",0,"No."]]]]}
+  ["The second-floor room in Chiang Mai — I still pay the rent every month. The treadmill's still in its plastic.",[["Tell me when it opens",2,"…You'll be the first to know. Before Ploy, even. Don't tell Ploy."],["Isn't the rent a waste?",1,"It is. I pay twelve thousand a month in rent on hope."],["Should you cancel it?",0,"いやです"]]]]}
 );
 
 /* ---------- two more heart scenes (closeness 35 between the first two · 85 after the third) ---------- */

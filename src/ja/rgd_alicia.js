@@ -36,7 +36,7 @@ rgdRegister(c,{
   {id:"ald_boat",x:[
    ["Tonight, another boat ride round the island city. Nobody filming, nobody live.",[["Can I come too?",2,"…I've already booked two seats. Not booked just in case — I just booked two."],["It's fun.",1,"Peaceful. Not fun."],["Do you go often?",1,"Whenever I want to disappear from the screen."]]],
    ["On the boat I don't have to be Alicia. I can be anyone.",[["Then who are you tonight?",2,"…The Lopburi kid who sang by the monkey stall."],["Just be yourself.",2,"…What kind of myself? I'm still looking."],["You don't have to be anyone.",1,"…That's nice."]]],
-   ["The boatman didn't recognise me. He said I looked a bit like some celebrity.",[["What did you say?",1,"I said I'm a boxer. He said I don't look like one, haha."],["Nice that nobody recognised you.",2,"…Good. Very good."],["Just tell him.",0,"No."]]]]},
+   ["The boatman didn't recognise me. He said I looked a bit like some celebrity.",[["What did you say?",1,"I said I'm a boxer. He said I don't look like one, haha."],["Nice that nobody recognised you.",2,"…Good. Very good."],["Just tell him.",0,"いやです"]]]]},
   {id:"ald_song",x:[
    ["That song I chose myself back then — I've kept writing it. Haven't told anyone.",[["Sing me some.",2,"…Just the first verse. I've sent a voice note. Don't play it loud."],["What's the song about?",1,"It's about hands, not faces."],["Will you release it?",1,"Not yet. I'm not ready."]]],
    ["The label says this song won't sell. There's no hook for people to dance to.",[["It doesn't have to sell.",2,"…Just sing for the people who want to listen, right?"],["Add a hook.",0,"…やりません"],["The label won't understand.",1,"They haven't understood since year one."]]],
@@ -81,7 +81,7 @@ rgdRegister(c,{
   {id:"ald_l5",need:G=>rgdL(G,c),x:[
    ["Today I smiled in a photo without anyone telling me to. The photographer was shocked.",[["What made you smile?",2,"…Because you were pulling a weird face behind the camera. Don't do that again… you can."],["Did the photo come out nice?",1,"It's pretty. But I like it because it's real."],["Smile often.",0,"…No ordering, please."]]],
    ["People in the comments say I look happy in this photo. Not one says pretty.",[["The best ever.",2,"…Yes. The best I've ever posted."],["You look beautiful too.",1,"…No need to say so. I don't need it… a little."],["People have changed.",1,"I changed. People followed."]]],
-   ["I'll post photos like this again, if I have reasons to smile.",[["Then I'll take them",2,"…Take them when I'm not looking. Otherwise they're not real."],["Whatever you like.",1,"です"],["Post every day.",0,"No."]]]]},
+   ["I'll post photos like this again, if I have reasons to smile.",[["Then I'll take them",2,"…Take them when I'm not looking. Otherwise they're not real."],["Whatever you like.",1,"です"],["Post every day.",0,"いやです"]]]]},
   {id:"ald_l6",need:G=>rgdL(G,c),x:[
    ["My birthday falls when the Lopburi sunflowers bloom. Every year the team takes me to shoot in the fields, but I've never really looked at them.",[["Let's just go and look this year",2,"…Not a single photo. Promise."],["Must be beautiful",1,"It is. In photos."],["Photos are nice, though",0,"…はい"]]],
    ["When I was little, Mum bought me one sunflower every birthday. She said it turns to the sun the way I turn to the stage.",[["What do you turn to now?",2,"…Not telling. You already know."],["Your mum was right",1,"She's always right. It's annoying."],["Sunflowers are pretty",0,"です"]]],

@@ -629,7 +629,7 @@ RG_CHAT.tabtim=[
   ["Thanks for listening. You're the only one Tabtim can talk to about this.",[["You can tell me anytime.",2,"…Haha, not funny anymore. Tabtim's embarrassed."],["Always",1,"Thanks!"],["No problem",0,"Okay"]]]]},
  {id:"tt_kick",x:[
   ["Tabtim's flying kick is a hand-span higher than before! Almost reaching the light bulb!",[["Don't break the light bulb.",1,"One already broke, haha. Don't tell Dad."],["Higher than the rockets yet?",2,"…You still remember the rockets? Tabtim's so happy."],["Great job",1,"Tabtim's amazing, right? More praise, more!"]]],
-  ["If Tabtim met Ploy in the ring, who do you think would win?",[["Tabtim wins on kicks, Ploy wins on punches.",2,"Nobody gets upset with that answer. You're so smart."],["Ploy, she's from our camp.",1,"Ugh! Siding with your own camp. Tabtim's telling Ploy."],["わからないな",0,"Such a middle-of-the-road answer. No fun at all."]]],
+  ["If Tabtim met Ploy in the ring, who do you think would win?",[["Tabtim wins on kicks, Ploy wins on punches.",2,"Nobody gets upset with that answer. You're so smart."],["Ploy, she's from our camp.",1,"Ugh! Siding with your own camp. Tabtim's telling Ploy."],["さあね",0,"Such a middle-of-the-road answer. No fun at all."]]],
   ["Back to training! A hundred more kicks!",[["Kick one for me too",2,"The hundredth kick is for you!"],["Don't overdo it.",1,"I know, I know"],["OK",0,"Yeah!"]]]]}];
 CHAT.tabtim=RG_CHAT.tabtim;
 /* v1.90 round 8: the South in full — Chaba's sidecar at the bus terminal, Mali's home at Chaiya and the pier at Don Sak (Mali's story), a richer visit, the letter after the cup and Chaba's chats. Southern lines are drafts for a native speaker to check. */
@@ -695,7 +695,7 @@ RG_CHAT.chaba=[
  {id:"cb_naka",x:[
   ["Naka sent another contract.",[["Don't sign yet. Let Rin read it first.",2,"…Sent it to Rin. Twelve red marks."],["Is it a lot of money?",0,"…Don't care about money."],["If you don't want to sign, don't.",1,"Not signing."]]],
   ["Khun Krerk smiles all the time. …Don't like it.",[["People who smile all the time are the scariest.",2,"…You think so too."],["He seems kind.",0,"…No."],["Be careful, though.",1,"Being careful."]]],
-  ["…Talked to you. Now I can sleep.",[["Then message me every night.",2,"…わかった"],["What a lovely dream",1,"Mm. Good night."],["Go to sleep.",0,"…"]]]]}];
+  ["…Talked to you. Now I can sleep.",[["Then message me every night.",2,"…わかった"],["What a lovely dream",1,"Mm. Good night."],["もう寝なよ",0,"…"]]]]}];
 CHAT.chaba=RG_CHAT.chaba;
 /* v1.90 round 9: the Central Plains in full — Alicia's live stream on the first trip, Lopburi's monkeys, the draft Naka League contract (Rin's story) at Suphan, a richer visit, her post after the cup and Alicia's chats. */
 RG_ARRIVE.central=(G,D)=>{const rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];G.region.alClip=1; /* v1.91.274 (Man): Mr. Krit's cut clip — she starts out set against Sirichai */
@@ -769,7 +769,7 @@ RG_CHAT.alicia=[
   ["Forget I asked!",[["Too late to forget now.",2,"…Then remember it, fine."],["Okay, forgotten.",0,"…You forget fast."],["Forgot it, but wrote it down.",1,"Manager!"]]]]},
  {id:"al_night",x:[
   ["No live stream tonight. Just sitting alone by the river watching fireflies.",[["Just like the night on the boat.",2,"…You still remember. I thought I was the only one."],["Not streaming is nice.",1,"Yes. It's quiet."],["Watch out for mosquitoes.",1,"Already put on bug spray, haha."]]],
-  ["If one day nobody watches my lives anymore, would you still watch?",[["Of course. Even if I'm your only viewer.",2,"…One viewer is enough."],["Your viewers won't disappear.",1,"Dodging the question. But thanks anyway."],["わからないな",0,"…That's a bit too honest."]]],
+  ["If one day nobody watches my lives anymore, would you still watch?",[["Of course. Even if I'm your only viewer.",2,"…One viewer is enough."],["Your viewers won't disappear.",1,"Dodging the question. But thanks anyway."],["さあね",0,"…That's a bit too honest."]]],
   ["Going to bed. Don't reply with a sticker, so I don't have to answer back.",[["(Send a sticker)",1,"…Replied. Happy? (heart sticker)"],["What a lovely dream",2,"…Sweet dreams, Manager."],["OK",0,"Good night."]]]]}];
 CHAT.alicia=RG_CHAT.alicia;
 /* v1.91.135 (Man): chats that only open once she has moved into the camp; the old problem chats close once that problem is behind her */
@@ -1884,7 +1884,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"Off-s
     playScene([
      {n:"nar",bg:"tvstudio",t:q>=.6?"The song ends. The live comments turn into a flood of pink hearts, too many to read.":"Alicia's voice shakes through two verses, but she sings to the end, Mabelle and Minnie with their arms around her shoulders."},
      {n:"npc",who:"Mr. Krit, personal manager",t:"Great! Now upload the backstage fight clip like the sponsor asked. Naka pays us a year..."},
-     {n:"alicia",f:"happy",l:"casual",t:"No."},
+     {n:"alicia",f:"happy",l:"casual",t:"いやです"},
      {n:"alicia",f:"happy",l:"casual",t:"That clip is people from Sirichai Camp getting hurt protecting me. It's not content. From tonight, I choose what goes on camera."},
      {n:"npc",who:"Mr. Krit, personal manager",img:"krit_panic",t:"Alicia, the Naka contract doesn't say that..."},
      {n:"alicia",f:"happy",l:"casual",t:"Then rewrite it, or there's no contract at all... I'm a fighter. I choose."},

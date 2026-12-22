@@ -209,7 +209,8 @@ const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
 const recKO=f=>{try{return ((G.ms&&G.ms.f&&G.ms.f[f.id])||{}).kos||0;}catch(e){return 0;}};
 const recChip=f=>{const r=f.rec||{w:0,l:0,d:0};return `<span class="frec" title="勝 ${r.w} · 敗 ${r.l} · draws ${r.d}"><b class="w">${r.w}</b>-<b class="l">${r.l}</b>${r.d?`-<b>${r.d}</b>`:""}</span>`;};
 const recStrip=f=>{const r=f.rec||{w:0,l:0,d:0},n=r.w+r.l+r.d,ko=f.camp==="player"?recKO(f):null,pct=n?Math.round(r.w/n*100):0;
-  return `<div class="frecs"><span><small>勝</small><b class="w">${r.w}</b></span><span><small>敗</small><b class="l">${r.l}</b></span><span><small>分</small><b>${r.d}</b></span>${ko!=null?`<span><small>KO勝ち</small><b class="k">${ko}</b></span>`:""}<span><small>勝率</small><b>${n?pct+"%":"—"}</b></span>${(f.wst||0)>=2?`<span class="hot"><small>連勝</small><b>${f.wst}</b></span>`:""}</div>`;};
+  /* v1.91.514 (Man: "don't let the record wreck the old layout"): one line in the header's own meta style, no boxes */
+  return `<div class="frecs meta">勝 <b class="w">${r.w}</b> · 敗 <b class="l">${r.l}</b> · 引き分け <b>${r.d}</b>${ko?` · KO勝ち <b class="k">${ko}</b>`:""}${n?` · 勝利 ${pct}%`:""}${(f.wst||0)>=2?` · <b class="hot">連勝 ${f.wst}</b>`:""}</div>`;};
 const condColor=c=>c>=70?"var(--green)":c>=45?"var(--warn)":"var(--red)";
 const stageLabel=()=>STAGE_NAME[stageOf(G.week)];
 const qNameSwap=t=>String(t).replace(/ครูแดง/g,QCOACH_NAME).replace(/Coach Daeng/g,"Chomphu");
@@ -842,11 +843,14 @@ const DRILL_Q={perfect:"パーフェクト！",good:"グッド",ok:"まあまあ
    Tired = faster needle; strong in what she trains = wider zones; the zone moves after every hit. Bonus stays as before (4/2/0 % per hit). */
 /* v1.91.450 (Man: "light / heavy — should the needle, zone and speed differ?"): heavy is fast and tight but pays more per hit;
    light is slow and wide but pays less. Tired still speeds the needle. */
-const DRILL_INT={light:{per:1.25,zone:1.3,need:2,pf:3,gd:1},normal:{per:1,zone:1,need:3,pf:4,gd:2},heavy:{per:.8,zone:.72,need:3,pf:5,gd:2}};
+/* v1.91.514 (Man: "the gauge takes too long and isn't accurate — keep the aiming gauge, just shorter and more accurate"): 2 taps for every intensity
+   (same top bonus as before: 6 / 12 / 15 %), a quicker sweep, the gold zone stays put between taps, the needle's own width counts as a hit,
+   and a tap no longer redraws the whole sheet (that redraw made the needle stutter right after each hit). */
+const DRILL_INT={light:{per:1.15,zone:1.3,need:2,pf:3,gd:1},normal:{per:1,zone:1.05,need:2,pf:6,gd:3},heavy:{per:.85,zone:.8,need:2,pf:7.5,gd:3}};
 const drillInt=f=>DRILL_INT[f&&f.plan&&f.plan.intensity]||DRILL_INT.normal;
 function drillCfg(f){const P=PRESETS[f.plan.preset]||{w:{}},ks=Object.keys(P.w||{}).filter(k=>f.a[k]!=null),st=ks.length?ks.reduce((x,k)=>x+f.a[k],0)/ks.length:8;
   const rm=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const I=drillInt(f),per=Math.max(.6,(1.3-(f.fatigue||0)*.007)*I.per)*(rm?1.6:1); /* seconds for one sweep */
+  const I=drillInt(f),per=Math.max(.55,(1.05-(f.fatigue||0)*.005)*I.per)*(rm?1.6:1); /* seconds for one sweep */
   const good=Math.min(.34,.2+Math.max(0,st-6)*.008)*I.zone,perf=Math.min(.12,.06+Math.max(0,st-6)*.003)*I.zone;return {per,good,perf};}
 /* v1.91.409 (Man: "tapped dead on the gold, got only ดี; tapped the green, got เป๊ะ"): phones fire click 50-150 ms after the finger lands,
    by then the needle has moved on. Judge at the moment the finger touches (pointerdown time) and allow for the frame the needle was drawn in. */
@@ -856,6 +860,10 @@ function drillZone(D,i){return .25+srand(G,(D.seed||7)+i*53)*.5;}
 function drillPos(D,t){const u=((t-D.t0)/1000)/D.cfg.per;const ph=u-Math.floor(u/2)*2;return ph<1?ph:2-ph;}
 function drillLoop(){const D=UI.drill;if(!D||D.done||D.taps>=D.need){UI.drillRAF=0;return;}const n=document.querySelector(".dneedle");if(n){const p=drillPos(D,performance.now());n.style.left=(p*100).toFixed(2)+"%";}UI.drillRAF=requestAnimationFrame(drillLoop);}
 function drillStart(D){D.cfg=drillCfg(G.F[D.id]);D.seed=Math.floor(srand(G,D.need*11+(G.week||0))*997)+1;D.t0=performance.now();D.zc=drillZone(D,0);if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);}
+/* update the pips and the "เป๊ะ!" pop in place, so the running needle is never rebuilt mid-sweep */
+function drillPatch(D){if(typeof document==="undefined")return false;const g=document.querySelector(".dgauge"),pp=document.querySelectorAll(".dpips i");if(!g||!pp.length)return false;
+  const i=D.taps-1;if(pp[i]){pp[i].className=D.res[i];pp[i].textContent=DRILL_Q[D.res[i]];}
+  g.querySelectorAll(".dpop").forEach(e=>e.remove());const em=document.createElement("em");em.className="dpop "+D.q;em.textContent=DRILL_Q[D.q];g.appendChild(em);setTimeout(()=>em.remove(),700);return true;}
 function drillGaugeHTML(D){if(!D.cfg)drillStart(D);const c=D.zc,g=D.cfg.good,pf=D.cfg.perf,pct=x=>(x*100).toFixed(1)+"%";
   return `<div class="dgauge" aria-hidden="true"><i class="dz good" style="left:${pct(c-g/2)};width:${pct(g)}"></i><i class="dz perf" style="left:${pct(c-pf/2)};width:${pct(pf)}"></i><b class="dneedle" style="left:${pct(drillPos(D,performance.now()))}"></b>${D.q&&D.hitT&&performance.now()-D.hitT<700?`<em class="dpop ${D.q}">${DRILL_Q[D.q]}</em>`:""}</div>`;}
 function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESETS[f.plan.preset];
@@ -865,7 +873,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
      <div class="mfoot"><button class="btn primary" data-act="dskip">OK</button></div></div>`
    :`<div class="dctl">${drillGaugeHTML(D)}<span class="dpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"キック！":"パンチ！"}</button><button class="btn sm ghost" data-act="dskip">スキップ</button></div>`;
-  return `<h2>練習 ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">針が金色のゾーンにあるときにタップ ${D.need} 回。タイミングが合うほど練習ボーナスが上がる · ${({light:"軽め：針が遅く、ゾーンが広い。パーフェクトごとに+3%",normal:"ふつう：パーフェクトごとに+4%",heavy:"ハード：針が速く、ゾーンが狭い。パーフェクトごとに+5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
+  return `<h2>練習 ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">針が金色のゾーンにあるときにタップ ${D.need} 回。タイミングが合うほど練習ボーナスが上がる · ${({light:"軽め：針が遅く、ゾーンが広い。パーフェクトごとに+3%",normal:"普通の練習：パーフェクトごとに+6%",heavy:"激しい練習：針が速く、ゾーンが狭い。パーフェクトごとに+7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
   if(A.two)return `<h2>${coachNm()}のおすすめ · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
@@ -2810,9 +2818,9 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   return `<div class="corner px">${score}
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}手当て済み · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"すっかりリフレッシュ！":C.q>0?"少し良くなった":"あまり良くならない"):"この順番でやる"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
-   <!-- v1.91.514 (Man: "take the Kru advice bar off the fight screen, it pushes the space"): the 'next order' header row is gone; Kru's advice is a small face button in the footer -->
+   <div class="ohead"><b>次のラウンドの指示</b>${coachOn()?`<button class="btn sm" data-act="chint">クルーのアドバイス</button>`:""}</div>
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
-   <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="タオルを投げる" title="タオルを投げる">${PIX.flag}</button>${coachOn()?`<button class="kruask sm" data-act="chint" aria-label="先生のアドバイス" title="先生のアドバイス"><img src="${faceSrc("coach")}" alt=""></button>`:""}<button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`開始 第${F.round+1} ▸`:"指示を選ぶ ↑"}</button></div>
+   <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="タオルを投げる" title="タオルを投げる">${PIX.flag}</button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`開始 第${F.round+1} ▸`:"指示を選ぶ ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint
 // v1.21: only suggest what can actually be learned now, favour the carried 3, flag fresh unlocks, and vary the pick
@@ -2911,7 +2919,7 @@ function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",dr
    <ul class="insight">${fightInsight(F,U)}</ul>
    <div class="statgrid"><b class="r num">${F.A.landed}/${F.A.thrown}</b><span class="c">命中</span><b class="num">${F.B.landed}/${F.B.thrown}</b>
      <b class="r num">${acc(F.A)}</b><span class="c">正確さ</span><b class="num">${acc(F.B)}</b><b class="r num">${F.A.kd}</b><span class="c">有効打</span><b class="num">${F.B.kd}</b></div>
-   ${r.win==="B"?whyHTML(lossWhy(F)):""}
+   ${r.win==="B"?whyHTML(lossWhy(F),true):""}
    ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rinNote(F)}</span></div>`:""}
    <div class="ctrl">${r.win==="B"&&G.losses&&G.losses.length?`<button class="btn" data-act="frev">敗戦を振り返る</button>`:""}<button class="btn primary" data-act="fdone">進む ▸</button></div>
@@ -2920,17 +2928,36 @@ function fpopHTML(){const U=UI.fight;if(!U||!U.F)return "";if(U.stage==="corner"
   if(U.stage==="done"&&U.rev&&G.losses)return `<div class="fpop"><div class="fpop-in px">${lossBody(G.losses[G.losses.length-1])}<button class="btn primary" data-act="frev">閉じる</button></div></div>`;return "";}
 /* v1.91.514 (Man: "my strong fighters often lose to ones half their level and I can't tell why — say why when we lose"): the real reasons, from the fight itself —
    real ring strength (stats + ring craft / our hidden edge, the numbers the engine actually used), the style wheel, stamina, scouting, what landed. Top 3. */
+/* v1.91.514 round 2 (Man: "say it so someone who knows nothing about Muay Thai gets it — why does one count make me lose?"):
+   each reason = [what happened, why that loses a fight (plain words), what to try next]. Old saves stored [title, detail] — still shown. */
+const fstBeats=k=>(FSTYLE_BEATS[k]||[]).map(x=>FSTYLE[x]).join("と"),fstLoses=k=>Object.keys(FSTYLE_BEATS).filter(x=>FSTYLE_BEATS[x].includes(k)).map(x=>FSTYLE[x]).join("と");
 function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*10)/10;
-  const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=typeof lvOf==="function"?lvOf(op):(op.lvl||1),vet=r1(op.vet||0);
-  if(eb-ea>=.4){W.push([3,"リングでの実力が上",`リングでの実力：相手 ${eb} · こちら ${ea}`+(lb<la&&vet>=.5?` · 相手のレベルは低い（Lv.${lb}）だがリング経験 +${vet} で見た目より強い`:"")]);}
-  else if(lb<la&&vet>=1)W.push([1.5,"相手のリング経験",`相手のレベルは低い（Lv.${lb}）だがリング経験 +${vet} · 実力はほぼ互角（${eb} · ${ea})`]);
-  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0){const fix=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(B.fst)).map(k=>FSTYLE[k]).join(" or ");W.push([2.5,"スタイルの相性負け",`${FSTYLE[B.fst]}勝てる相手${FSTYLE[A.fst]} · この相手には次の流派を：${fix}`]);}
-  if(A.sta<30)W.push([2,"スタミナ切れ",`残りスタミナ ${Math.round(A.sta)}% · 体力強化、またはリード時はポイント重視の指示を`]);
-  if(A.kd>=1)W.push([2,"ダウン",`ダウン ${A.kd}回 · ガードとタフさを鍛えよう`]);
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,"相手を知らなかった","映像を見ていない · 見ればスタイルと得意技がわかる。対策練習をしよう"]);
-  if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"被弾が多い",`有効打：相手 ${B.landed} · こちら ${A.landed}`]);
-  return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>[x[1],x[2]]);}catch(e){return [];}}
-function whyHTML(L){return L&&L.length?`<div class="lwhy px"><b class="lwh">負けた理由</b>${L.map(([t,d],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>`:"";}
+  const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=op.lvl||1,vet=r1(op.vet||0);
+  if(eb-ea>=.4)W.push([3,"相手のほうが本当に強かった",`実際のリングでの総合力：相手 ${eb} · こちら ${ea}（高いほど強い）`+(lb<la&&vet>=.5?` · 相手のレベルは低く見える（Lv.${lb}）が、試合経験が多く、リング経験でレベル以上に強い`:""),"しばらく練習を続けるか、総合力が近い相手を選ぶ"]);
+  else if(lb<la&&vet>=1)W.push([1.5,"レベルは低いが経験豊富",`レベルは練習量だけ。相手は試合経験が多く、リングでの技術がある（+${vet}）実力はこちらとほぼ同じ（相手 ${eb} · こちら ${ea})`,"レベルだけで判断しない。試合を受ける前にマッチ画面で総合力を確認する"]);
+  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0){const fix=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(B.fst)).map(k=>FSTYLE[k]).join(" or ");
+    W.push([2.5,"相手のスタイルがこちらに有利",`じゃんけんのように、どのスタイルにも勝てる相手がいる · 相手の ${FSTYLE[B.fst]}スタイルは、こちらの ${FSTYLE[A.fst]}スタイルなので、リングに上がる前から不利だった`,`こういう相手には、${fix}（一番レベルを上げた流派で変えられる）`]);}
+  if(A.sta<30)W.push([2,"最後まで体力がもたなかった",`終盤のスタミナは残り ${Math.round(A.sta)}% · 疲れるとパンチも蹴りも遅く軽くなり、ジャッジは相手にポイントを付ける`,"体（持久力）を鍛えるか、リードしているときはインターバルで「体力温存」を指示する"]);
+  if(A.kd>=1)W.push([2,A.kd>1?`倒されてカウントされた ${A.kd}回`:"倒されてレフェリーにカウントされた",`ムエタイでは、倒れたり立っていられなくなるとレフェリーがカウントする。立ち上がって続けられても、そのラウンドはほぼ確実に相手のものになる。${A.kd>1?"何度も倒されて追いつけなかった":"一回だけでも、接戦なら判定負けにつながる"}`,"防御（ガード）と体（耐久力）を鍛えて重い攻撃に耐えられるようにする"]);
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,"相手の戦い方を知らなかった","相手のテープを見ていなかったので、スタイルも得意技もわからず、反応が遅れた","試合前に試合ページで「テープを見る」を押し、1〜2週間対策練習をする"]);
+  if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"攻撃を多く受けた",`ムエタイははっきり当たった攻撃で採点する · 相手のヒット ${B.landed}回、こちらは ${A.landed}`,"精度と防御を上げるか、インターバルで「守ってカウンター」を指示する"]);
+  if(!W.length){const c=F.cards||[],ga=c.reduce((x,k)=>x+k[0],0),gb=c.reduce((x,k)=>x+k[1],0);W.push([1,"ほんの僅差の負け",`合計点はとても僅差（${ga}–${gb}）· はっきり悪いところはなく、今日は相手が少しだけ上回った`,"また対戦できます。先にテープを見れば有利になります"]);}
+  return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
+function whyHTML(L,short){return L&&L.length?`<div class="lwhy px"><b class="lwh">負けた理由</b>${L.map(([t,d,fx],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b><small>${esc(d)}</small>${fx&&!short?`<small class="lfx">対策: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
+/* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
+function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
+  return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op)};}catch(e){return null;}}
+function lossCmpHTML(L){const X=L.x;if(!X)return "";const me=G.F[L.a],op=G.F[L.b];
+  const bar=(a,b,lbl)=>{const m=Math.max(a,b,1),hi=b-a>=1?" lose":a-b>=1?" win":"";return `<div class="lcr${hi}"><span class="lcl">${lbl}</span><span class="lcb a"><i style="width:${Math.round(a/m*100)}%"></i><b>${a}</b></span><span class="lcb b"><i style="width:${Math.round(b/m*100)}%"></i><b>${b}</b></span></div>`;};
+  const e=X.fa&&X.fb?styleEdge(X.fa,X.fb):0;
+  const sty=X.fa&&X.fb?`<div class="lsty"><div><small>こちら</small><b>${FSTYLE[X.fa]}</b></div><span class="lvs ${e>0?"win":e<0?"lose":""}">${e>0?"こちらが有利":e<0?"相手が有利":"有利なし"}</span><div><small>相手</small><b>${FSTYLE[X.fb]}</b></div></div>
+    <p class="meta">${FSTYLE[X.fa]}に勝ち ${fstBeats(X.fa)} · weak against ${fstLoses(X.fa)}${e<0?`<br><b class="goldt">相手が${FSTYLE[X.fb]}には、${fstLoses(X.fb)}が有利</b>`:e>0?"<br>スタイルはこちらが有利だった。負けた原因は別にある":"<br>どちらのスタイルも有利ではない。勝負は実力と作戦で決まった"}</p>`:"";
+  const weak=ATTR_GROUPS.map(([n],i)=>[n,X.gb[i]-X.ga[i]]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]);
+  return `<section class="lcmp px"><b class="lwh">一対一で比較（試合時点）</b><div class="lch"><span></span><span>${esc(me.name)}</span><span>${esc(op.name)}</span></div>
+    ${bar(X.ea,X.eb,"総合力")}${ATTR_GROUPS.map(([n],i)=>bar(X.ga[i],X.gb[i],n)).join("")}
+    <p class="meta">${weak.length?`相手がはっきり上回っているのは <b>${weak.map(x=>x[0]).join(" · ")}</b>`:"各能力はほぼ互角"}${X.eb-X.ea>=.4&&!weak.length?"。ただし相手は試合経験が多く、リング経験で総合力が上がっている":""} · Lv. こちら ${X.la} · 相手 ${X.lb}</p>
+    <p class="meta dim">総合力 = 全能力値 + リング経験 + 試合で実際に使われたボーナス</p>
+    <b class="lwh">ファイトスタイル</b>${sty}</section>`;}
 // v1.14 loss review: Kru Daeng on the mindset/training, Rin on the numbers
 function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"};const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
   const bt=top(L.B.wl),at=top(L.A.wl);const cp=counterPreset(op);const fix=PRESETS[cp].name;
@@ -2941,7 +2968,8 @@ function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W
     :`相手が勝った武器は ${W[bt[0]]} ${ring}。次に当たる前に「${fix}」の対策練習を1〜2週間`;
   const rin=G.F.rin.camp==="player"?`一番ポイントを失ったラウンドは第 ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1}R · こっちの命中 ${L.A.landed}/${L.A.thrown} 相手 ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]}（相手）が当たった回数 ${bt[1]}回${at&&at[1]?` 回。こっちは${W[at[0]]}が一番効いた（${at[1]})`:""}`:null;
   return `<h3>振り返り：${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">第${L.wk} · 敗北${esc(L.type)}R ${L.round}· ラウンドごとの採点 ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
-   ${whyHTML(L.why)}
+   ${whyHTML(L.why)}${lossCmpHTML(L)}
+   <div class="lnum"><span>ヒット <b>${L.A.landed}</b> : <b>${L.B.landed}</b></span><span>残りスタミナ <b>${L.A.sta}%</b> : <b>${L.B.sta}%</b></span><span>ダウン <b>${L.A.kd||0}</b> : <b>${L.B.kd||0}</b></span><span>相手の一番効いた技 <b>${W[bt[0]]||"-"}</b></span></div>
    <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rin}</span></div>`:`<p class="meta dim">リンをジムに雇えば、詳しい数字の分析がもらえる</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
@@ -3086,7 +3114,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   const RB=U.b.region,cool=gameWeek(G)-(G.aftLast==null?-99:G.aftLast)>=4;
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
-    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F)}]).slice(-6);}
+    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F)}]).slice(-6);}
   U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 
@@ -3349,10 +3377,11 @@ const ACT={
     /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
     const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
     if(drill){UI.drill={id:f.id,taps:0,need:drillInt(f).need,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
-  dtap:()=>{const D=UI.drill;if(!D||D.taps>=D.need)return;if(!D.cfg)drillStart(D);const tn=performance.now(),now=UI.dtapT&&tn-UI.dtapT<500?UI.dtapT-DRILL_LAG:tn-DRILL_LAG;UI.dtapT=0;const d=Math.abs(drillPos(D,now)-D.zc);const q=d<=D.cfg.perf/2+.01?"perfect":d<=D.cfg.good/2+.01?"good":"ok";D.res.push(q);D.taps++;D.hitT=now;D.q=q;D.zc=drillZone(D,D.taps);
+  dtap:()=>{const D=UI.drill;if(!D||D.taps>=D.need)return;if(!D.cfg)drillStart(D);const tn=performance.now(),now=UI.dtapT&&tn-UI.dtapT<500?UI.dtapT-DRILL_LAG:tn-DRILL_LAG;UI.dtapT=0;const d=Math.abs(drillPos(D,now)-D.zc);const q=d<=D.cfg.perf/2+.018?"perfect":d<=D.cfg.good/2+.018?"good":"ok";D.res.push(q);D.taps++;D.hitT=now;D.q=q;
     AU.sfx(DRILL_ROW[G.F[D.id].plan.preset]==="knee"?"kick":"punch");
     if(D.taps>=D.need){const I=drillInt(G.F[D.id]),b=D.res.reduce((x,q)=>x+(q==="perfect"?I.pf:q==="good"?I.gd:0),0);try{window.MTM_STATS&&MTM_STATS.track("drill",{int:G.F[D.id].plan.intensity,preset:G.F[D.id].plan.preset,res:D.res.map(q=>q[0]).join(""),bonus:b,quick:!!G.casual,cards:(G.F[D.id].scards||[]).length});}catch(e){}G.F[D.id].drillBonus=b/100;G.F[D.id].drillWeek=gameWeek(G);D.bonus=b;save();setTimeout(()=>{if(UI.drill===D){D.done=true;AU.sfx(b>=8?"level":"ui");render();}},700);}
-    render();if(D.taps<D.need){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);setTimeout(()=>{if(UI.drill===D&&!D.done)render();},720);}},
+    if(D.taps<D.need&&drillPatch(D)){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);return;}
+    render();if(D.taps<D.need){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);}},
   dskip:()=>{const D=UI.drill;if(D&&!D.done&&D.taps<D.need){try{window.MTM_STATS&&MTM_STATS.track("drill",{skip:1,taps:D.taps,int:G.F[D.id]&&G.F[D.id].plan.intensity,quick:!!G.casual});}catch(e){}}UI.drill=null;UI.trSay=null;UI.modal=null;render();},
   fplan:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;UI.fpDraft={plan:b.plan||"balanced",target:(b.tac&&b.tac.target)||"body"};UI.modal={type:"fplan",id:d.id};render();},
   fpd:d=>{UI.fpDraft[d.k]=d.v;render();},
