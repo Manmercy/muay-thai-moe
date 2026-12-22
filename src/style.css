@@ -3534,7 +3534,7 @@ li.goldt,p.goldt,div.goldt{white-space:normal}
  .xhlinks{gap:6px}.xhlinks .btn{min-height:34px;padding:4px 10px;font-size:13px}
  .xhmore{padding:6px 8px}.xhmore summary{font-size:13px}
  .modal.m-gbox{gap:6px}
- .gbstage{width:min(100%,calc((100dvh - 290px)*.75));margin-inline:auto}
+ .gbstage{width:min(100%,calc((100dvh - 268px)*.75));margin-inline:auto}
  .gbfoot{gap:6px;margin-top:2px}.gbfeat>small{display:none}.gbfeat>div{gap:5px}.gbf{aspect-ratio:auto;height:58px}.gbf span{background-position:center 16%}
  .gbrates{display:none}.gbinfo{gap:8px}.gbpb{font-size:12px}.gbbtns .btn{min-height:38px;font-size:14px}
  .gbmulti{gap:4px}.gbm small{display:none}
@@ -4912,8 +4912,6 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .cusets>div{display:flex;flex-wrap:wrap;gap:4px}.cusets small{color:#b8acd6}
 .cuset{padding:3px 8px;background:#241d3c;color:#b8acd6}.cuset.on{background:#3b2a66;color:#fff;box-shadow:inset 0 0 0 1px #f2c230}
 .cubond{margin:2px 0;color:#ff9ccf}
-.cuspark{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;margin:8px 0;background:#2a2142;box-shadow:inset 0 0 0 2px #f2c230}
-.cuspark span{display:grid;gap:4px;font-size:13px;flex:1}.cubar{display:block;height:6px;background:#3a3060}.cubar u{display:block;height:100%;background:#f2c230;text-decoration:none}
 .cuspg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
 .cuspc{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:6px;border:0;color:#fff;background:#221b38;box-shadow:inset 0 0 0 2px #d4a017;cursor:pointer}
 .cuspc img{grid-row:span 2;width:40px;height:40px;object-fit:cover}.cuspc b{font-size:12.5px}.cuspc small{font-size:11px;color:#c9bde8}.cuspc[disabled]{opacity:.5}
@@ -5108,9 +5106,6 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 }
 
 /* v1.91.510: story card in the camp tab + pixel map icon */
-.campstory{padding:10px 12px}.campstory h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px}
-.campstory .arcchip{margin:0}.csnew{font-style:normal;font:700 11px "Pixelify Sans",monospace;color:#1b1530;background:#ffd34d;padding:2px 6px;border-radius:4px}
-.campstory.new{box-shadow:inset 0 0 0 2px #ffd34d}
 .pxi.mappx{width:16px;height:16px;vertical-align:-3px;margin-right:5px}.campmap .pxi.mappx{width:18px;height:18px;margin:0;vertical-align:middle}
 .arcchip-n .pxi.mappx{width:14px;height:14px;vertical-align:-2px}
 
@@ -5221,10 +5216,6 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .tc-prog .spchip.skauto{background:#2a2148;color:var(--gold);box-shadow:0 0 0 2px var(--gold);animation:none}.tc-prog{display:flex;flex-wrap:wrap;gap:6px}.tc-btns .tcadv{min-width:0;white-space:nowrap}.skbar3 .skauto{white-space:nowrap}
 
 /* v1.91.514 camp header: students / want to learn / reputation at a glance */
-.camphead .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;width:100%;border:0;padding:0;background:none;cursor:pointer;color:inherit;font:inherit;text-align:left}
-.camphead .cstats>span{display:grid;gap:1px;padding:6px 8px;background:rgba(10,8,20,.72);box-shadow:inset 0 0 0 2px var(--line)}
-.camphead .cstats small{font-size:11.5px;color:var(--muted)}.camphead .cstats b{font-size:18px;font-family:var(--f-pixel,monospace);color:#fff}.camphead .cstats b i{font-style:normal;font-size:13px;color:var(--muted)}
-.camphead .cstats b.warn{color:var(--gold)}.camphead .cstats em{font-style:normal;font-size:11px;color:var(--gold)}
 .camphead>div:first-child{width:100%}
 
 /* v1.91.514 week summary: shorter chart with values, a narrower sheet on desktop */
@@ -5423,3 +5414,31 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 @media (max-width:979px){.homegrid>.camp-wrap>.petbtn{width:calc(100% - 2*var(--hpad,10px));box-sizing:border-box}}
 @media (min-width:980px){.tcard .tc-btns .btn{padding-inline:8px;font-size:13px}}
 @media (min-width:980px){.tcard{grid-template-columns:132px minmax(0,1fr)}}
+/* v1.91.517 (Man): camp page — bigger numbers with a "?", a quiet story line, five equal tabs, the money note, the debt gauge */
+.camphead .cstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.camphead .cstats button{display:grid;gap:2px;padding:7px 8px;border:0;background:rgba(10,8,20,.78);box-shadow:inset 0 0 0 2px var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.camphead .cstats small{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:13px;color:var(--muted);white-space:nowrap}
+.camphead .cstats .csq{flex:none;width:18px;height:18px;display:grid;place-items:center;font:700 13px/1 var(--f-pixel,monospace);background:var(--line);color:#fff}
+.camphead .cstats b{font-size:27px;line-height:1.1;font-family:var(--f-pixel,monospace);color:#fff}.camphead .cstats b>i{font-style:normal;font-size:15px;color:var(--muted)}.camphead .cstats b.warn{color:var(--gold)}
+.modal.m-cstat{width:min(340px,calc(100vw - 40px));margin:auto}.cstatm{display:grid;gap:6px;justify-items:start}.cstatm h2,.cstatm p{margin:0}.cstatm .cs-v{font:700 34px/1.1 var(--f-pixel,monospace);color:var(--gold)}
+.storyln{display:flex;align-items:center;gap:10px;margin:8px 0;padding:0 4px;font-size:14px;color:var(--muted)}
+.storyln .sl-bar{flex:1;height:8px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}.storyln .sl-bar u{display:block;height:100%;background:var(--gold)}
+.storyln .btn{position:relative;min-height:36px;padding:4px 14px}.storyln .sl-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--gold)}
+.csubs.cgroups{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.cgroups button{min-width:0;padding-inline:0!important}.cgroups .ftnew{position:absolute;top:3px;right:3px;margin:0;width:9px;height:9px;padding:0;border-radius:0;font-size:0}
+.pnote{position:relative;margin:0 0 14px;padding:14px 14px 18px;color:#33230f;background:repeating-linear-gradient(#f6ecd6 0 27px,#e6d6b4 27px 28px);clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 6px),95% calc(100% - 6px),95% 100%,90% 100%,90% calc(100% - 6px),85% calc(100% - 6px),85% 100%,80% 100%,80% calc(100% - 6px),75% calc(100% - 6px),75% 100%,70% 100%,70% calc(100% - 6px),65% calc(100% - 6px),65% 100%,60% 100%,60% calc(100% - 6px),55% calc(100% - 6px),55% 100%,50% 100%,50% calc(100% - 6px),45% calc(100% - 6px),45% 100%,40% 100%,40% calc(100% - 6px),35% calc(100% - 6px),35% 100%,30% 100%,30% calc(100% - 6px),25% calc(100% - 6px),25% 100%,20% 100%,20% calc(100% - 6px),15% calc(100% - 6px),15% 100%,10% 100%,10% calc(100% - 6px),5% calc(100% - 6px),5% 100%,0 100%)}
+.pnote h3{margin:0 0 2px;color:#33230f;text-align:center;font-size:17px}
+.pnote .pn-h{margin:8px 0 0;font-size:13px;font-weight:700;color:#7a5a24}
+.pnote .kv-row{border-bottom:0;color:#33230f;font-size:14px;line-height:1.4;padding:4px 0}.pnote .kv-row .meta,.pnote .kv-sub,.pnote .kv-sub span{color:#6b532c;opacity:1}
+.pnote .num{font-size:16px;font-weight:700}.pnote .kv-sub .num{font-size:13px}.pnote .pos{color:#1d6b38}.pnote .neg{color:#a81f30}
+.pnote .pn-net{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:3px double #7a5a24;font-size:15px}.pnote .pn-net .num{font-size:24px;font-family:var(--f-pixel,monospace)}
+.debtc{display:grid;gap:7px;margin:0 0 12px;padding:10px 12px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}
+.dc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}.dc-h span{font-size:14px}.dc-h .goldt{font-size:17px}
+.debtc p{margin:0;font-size:13px;color:var(--fg)}.debtc>small{font-size:13px;color:var(--muted)}
+.dc-bar{position:relative;height:24px;background:#120f22;box-shadow:inset 0 0 0 2px var(--line)}.dc-bar i{position:absolute;inset:3px auto 3px 3px;max-width:calc(100% - 6px);background:repeating-linear-gradient(90deg,#3fae6a 0 8px,#348f57 8px 10px)}.dc-bar em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000}
+.dc-b{display:flex;gap:6px}.dc-b .btn{flex:1;min-height:44px}
+.sttabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.sttabs button{padding:5px 2px;font-size:13px;line-height:1.25}.sttabs button small{display:block;font-size:13px;opacity:.8}
+/* v1.91.517 (Man): every gacha box — pull buttons right under the machine, then the cards, all on one screen */
+.modal.m-gbox{margin:auto}.gbbtns .btn{min-height:44px}.gbpick{white-space:nowrap}
+@media (max-width:640px){.gbbtns .btn{min-height:44px}}
+@media (max-width:460px){.cgroups button{font-size:12px!important;letter-spacing:-.2px}}

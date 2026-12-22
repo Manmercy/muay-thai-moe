@@ -13,13 +13,13 @@ const SHOP_ITEMS={
  tower:[
   {id:"tw_out",n:"Starry Night outfit",d:"Indigo, with starlight sparkles · anyone at camp can wear it",cost:300,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_out=1;}},
   {id:"tw_title",n:"Title “Dream Conqueror”",d:"Camp title shown in the special arenas and Shadow Battles",cost:200,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_title=1;G.ptitle="Dream Conqueror";}},
-  {id:"tw_spark",n:"Star points +5",d:"Reach your chosen SSR sooner",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"tw_spark",n:"Gacha tally ticket +5",d:"Counts as 5 extra pulls · at 40, pick a free SSR card",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"tw_dust",n:"Star shards ×40",d:"For the camp box",cost:120,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"tw_xp",n:"Special training manual",d:"EXP +150 for every main fighter (up to the Arc cap)",cost:100,month:3,give:shopXP}],
  pvp:[
   {id:"pv_out",n:"Shadow Fighter outfit",d:"Black and red, embers drifting around her · anyone at camp can wear it",cost:400,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_out=1;}},
   {id:"pv_title",n:"Title “Shadow King”",d:"Camp title shown in the special arenas and Shadow Battles",cost:250,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_title=1;G.ptitle="Shadow King";}},
-  {id:"pv_spark",n:"Star points +5",d:"Reach your chosen SSR sooner",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"pv_spark",n:"Gacha tally ticket +5",d:"Counts as 5 extra pulls · at 40, pick a free SSR card",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"pv_dust",n:"Star shards ×40",d:"For the camp box",cost:100,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"pv_xp",n:"Special training manual",d:"EXP +150 for every main fighter (up to the Arc cap)",cost:80,month:3,give:shopXP}]};
 /* the two shop outfits */

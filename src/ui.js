@@ -1285,8 +1285,10 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
   <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>ท้าชิงเสี่ยหมวกทองคำอีกครั้ง${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</section>`;}
 /* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
    A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
-const CAMP_GROUPS=[["money","💸","การเงิน",[["money","รายรับรายจ่าย"]]],["camp","🏠","ค่าย",[["fac","สิ่งก่อสร้าง"],["decor","ตกแต่ง"],["hall","ถ้วยและเหรียญ"]]],
- ["people","🥊","บุคลากร",[["staff","ครูและนักเรียน"],["rookie","รุ่นน้อง"],["keeper","พี่เลี้ยงสัตว์"]]],["biz","🛍","ธุรกิจ",[["merch","สินค้า"],["souv","ของฝาก"],["branch","สาขา"]]]];
+const CAMP_GROUPS=[["money","💸","การเงิน",[["money","รายรับรายจ่าย"]]],["camp","🏠","ค่าย",[["fac","สิ่งก่อสร้าง"],["decor","ตกแต่ง"]]],
+ ["people","🥊","บุคลากร",[["staff","ครูและนักเรียน"],["rookie","รุ่นน้อง"]]],["biz","🛍","ธุรกิจ",[["merch","สินค้า"],["souv","ของฝาก"],["branch","สาขา"]]],
+ /* v1.91.517 (Man: "players come to look at this and it vanished") — the camp's honours are a fifth tab of their own; the pet keeper sits with the other staff */
+ ["hall","🏆","เกียรติประวัติ",[["hall","เกียรติประวัติ"]]]];
 function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();if(k==="keeper")return typeof keeperHTML==="function"&&(G.pets||[]).length>0;/* v1.91.491 (Man): the pet keeper is staff too */return typeof featOn!=="function"||featOn(k);}
 function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
   if(k==="souv")return !!souvCount();return false;}
@@ -1316,25 +1318,35 @@ function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span cla
    ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g),todo=L.filter(x=>!done(x)),fin=L.filter(done);
      return L.length?`<h4 class="fgrp">${n}</h4>${todo.length?`<div class="frows">${todo.map(row).join("")}</div>`:""}${fin.length?`<p class="fdone">✓ ครบแล้ว: ${fin.map(([k,F])=>F.name).join(" · ")}</p>`:""}`:"";}).join("")}
    ${lk.length?`<h4 class="fgrp">ปลดล็อกต่อไป</h4><div class="frows">${lk.slice(0,1).map(row).join("")}</div>`:""}</section>`;}
-function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
+/* v1.91.517 (Man): the week's money as a paper note — what comes in, what goes out, what is left */
+function moneyNoteHTML(inc,up,wg){const net=weeklyNet(G);
+  return `<div class="pnote"><h3>บัญชีค่ายต่อสัปดาห์</h3><p class="pn-h">เงินเข้า</p><div class="kv-row"><span>ค่าเรียน ${students(G)} คน × ${fmt(studentFee(G))}</span><b class="num pos">+${fmt(inc)}</b></div>${incNote(G)}
+    <p class="pn-h">เงินออก</p>${kvDetails("ดูแลค่าย",up,upkeepParts(G))}${kvDetails("ค่าจ้างทุกคน",wg,wageParts(G))}
+    <div class="pn-net"><b>เหลือต่อสัปดาห์</b><b class="num ${net<0?"neg":"pos"}">${net<0?"":"+"}${fmt(net)}</b></div></div>`;}
+/* the debt: whose it is, how far it is paid, and the button. Why Grandpa borrowed stays hidden until Kati tells it (debt_visit). */
+function debtHTML(){const d=G.debt||0,tot=Math.max(120000,d),paid=tot-d,pc=Math.floor(paid/tot*100),told=G.seen&&G.seen.debt_visit;
+  if(d<=0)return `<div class="debtc done"><div class="dc-h"><b>หนี้ปู่ชัย</b><span class="goldt">ปลดหนี้แล้ว ✓</span></div></div>`;
+  return `<div class="debtc"><div class="dc-h"><b>หนี้ที่ปู่ชัยทิ้งไว้</b><span>เหลือ <b class="goldt">${fmt(d)}</b></span></div><p>${told?"ปู่กู้มาผ่าตัดเข่าให้กะทิ":"เงินที่ปู่กู้ไว้ก่อนยกค่ายให้คุณ"} · ไม่มีดอกเบี้ย</p>
+    <div class="dc-bar" role="img" aria-label="จ่ายแล้ว ${pc}%"><i style="width:${Math.max(2,pc)}%"></i><em>จ่ายแล้ว ${pc}%</em></div>
+    <div class="dc-b">${d>10000?`<button class="btn sm" data-act="paydebt" ${G.cash<10000?"disabled":""}>โปะ ฿10,000</button>`:""}<button class="btn sm gold" data-act="cleardebt" ${G.cash<d?"disabled":""}>ปิดหนี้ ${fmt(d)}</button></div><small>หักให้เอง ${fmt(Math.min(5000,d))} ทุก 4 สัปดาห์ · ปิดทั้งก้อนได้ชื่อเสียง +2</small></div>`;}
+function cstatHTML(k){const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),X={
+   stu:["นักเรียน",`${n}/${cap}`,"คนที่มาเรียนมวยกับค่าย จ่ายค่าเรียนทุกสัปดาห์",`ตอนนี้ทำเงิน ${fmt(classIncome(G))} ต่อสัปดาห์`,"รับเพิ่มได้ด้วยการขยายลานสอน หรือส่งครูแดงอบรม"],
+   want:["อยากเรียนอีก",want,"คนที่อยากมาเรียน แต่ยังไม่ได้เข้าค่าย",want>0&&n>=cap?"ค่ายเต็ม ต้องเพิ่มที่นั่งก่อนถึงจะรับได้":want>0?"จะทยอยเข้ามาเองทุกสัปดาห์":"ตอนนี้ไม่มีคนรอเข้าเรียน","ชื่อเสียงและป้ายค่ายช่วยให้คนอยากมาเพิ่ม"],
+   rep:["ชื่อเสียง",(G.rep||0).toFixed(1),"คนรู้จักค่ายเรามากแค่ไหน","ยิ่งสูง คนยิ่งมาเรียน และค่าตัวไฟต์ยิ่งแพง","เพิ่มได้จากการชนะไฟต์"]}[k]||["","","","",""];
+  return `<div class="cstatm"><h2>${X[0]}</h2><b class="num cs-v">${X[1]}</b><p>${X[2]}</p><p class="goldt">${X[3]}</p><p class="meta">${X[4]}</p>${k==="want"?"":`<button class="linkbtn" data-act="${k==="rep"?"repgraph":"studinfo"}">ดูรายละเอียด ▸</button>`}</div>`;}
+function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub==="keeper"?(UI.stTab="keeper",UI.csub="staff"):UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">ค่าย Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
     <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"ระดับสูงสุดในตอนนี้"}</p></div>
     ${(()=>{/* v1.91.514 (Man: "the camp page should clearly show the camp level, how many students, how many more want to learn") */const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),full=want>0&&n>=cap;
-      return `<button class="cstats" data-act="studinfo"><span><small>นักเรียน</small><b class="num">${n}<i>/${cap}</i></b></span><span><small>อยากเรียนอีก</small><b class="num ${full?"warn":""}">${want}</b>${full?`<em>ค่ายเต็ม</em>`:""}</span><span><small>ชื่อเสียง</small><b class="num">${(G.rep||0).toFixed(1)}</b></span></button>`;})()}</section>
+      const c=(k,t,v,x="")=>`<button data-act="cstat" data-v="${k}" aria-label="${t} คืออะไร"><small>${t}<i class="csq" aria-hidden="true">?</i></small><b class="num ${x}">${v}</b></button>`; /* v1.91.517 (Man): big numbers, a "?" on each that says what it is and what it does */
+      return `<div class="cstats">${c("stu","นักเรียน",`${n}<i>/${cap}</i>`)}${c("want","อยากเรียนอีก",want,full?"warn":"")}${c("rep","ชื่อเสียง",(G.rep||0).toFixed(1))}</div>`;})()}</section>
    ${campNavHTML(cs)}
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
-   <section class="px card cpane ${cs==="money"?"on":""}"><h3>รายรับ-รายจ่ายต่อสัปดาห์</h3>
-    <div class="kv-row"><span>นักเรียน ${students(G)} คน × ${fmt(studentFee(G))}</span><b class="num pos">+${fmt(inc)}</b></div>${incNote(G)}
-    ${kvDetails("ค่าใช้จ่ายค่าย",up,upkeepParts(G))}
-    ${kvDetails("ค่าจ้างนักมวยและผู้ช่วยครู",wg,wageParts(G))}
-    <div class="kv-row"><b>สุทธิ</b><b class="num ${weeklyNet(G)<0?"neg":"pos"}">${fmt(weeklyNet(G))}</b></div>
-    <div class="kv-row"><span>หนี้ ${fmt(G.debt)} · ผ่อนทุก 4 สัปดาห์ ${fmt(Math.min(5000,G.debt))}</span><button class="btn sm" data-act="paydebt" ${G.cash<10000||G.debt<=0?"disabled":""}>โปะ ฿10,000</button></div>
-    ${loanRowHTML()}</section>
-   ${cs==="keeper"&&campSubOn("keeper")?`<section class="px card cpane on"><h3>พี่เลี้ยงสัตว์</h3><p class="meta">ดูแลและเล่นกับสัตว์เลี้ยงในค่ายให้ทุกสัปดาห์ · ค่าจ้างหักจากเงินค่ายทุกสัปดาห์</p>${keeperHTML()}<button class="btn sm" data-act="petsopen">ไปหน้าสัตว์เลี้ยง ▸</button></section>`:""}
-   <section class="px card cpane ${cs==="staff"?"on":""}"><h3>ครูและนักเรียน</h3>
+   <section class="px card cpane ${cs==="money"?"on":""}">${moneyNoteHTML(inc,up,wg)}${debtHTML()}${loanRowHTML()}</section>
+   <section class="px card cpane ${cs==="staff"?"on":""}"><h3>บุคลากร</h3>
     <div class="kv-row"><span>คนอยากเรียน ${studentDemand(G)} · รับได้ ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"ล้น!":"พอดี"}</b></div>
     <div class="item nw"><div class="l"><img class="face sm" src="${faceSrc("coach")}" alt=""><div><div class="t">ครูแดง Lv.${G.fac.daeng}</div><div class="meta">รับนักเรียน +${(G.fac.daeng-1)*2} คน · ค่าเรียน +12%/ระดับ · ฝึก +5%/ระดับ</div></div></div>
      ${G.fac.daeng<3?`<button class="btn sm gold" data-act="daeng" ${G.cash<DAENG_COST[G.fac.daeng]?"disabled":""}>ส่งอบรม ${fmt(DAENG_COST[G.fac.daeng])}</button>`:'<span class="pill green">สูงสุด</span>'}</div>
@@ -1347,7 +1359,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="item nw"><div><div class="t">ปิดหนี้ปู่ชัยทั้งหมด</div><div class="meta">${G.debt>0?`คงเหลือ ${fmt(G.debt)} · ไม่มีดอกเบี้ย หักให้งวดละ ฿5,000 ทุก 4 สัปดาห์ · ปิดก้อนเดียวได้ชื่อเสียง +2 และฉากพิเศษ`:"ปิดหนี้เรียบร้อยแล้ว"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>ปิดหนี้</button>`:'<span class="pill green">เรียบร้อย</span>'}</div></section>
    ${cs==="rookie"&&typeof rkHTML==="function"?rkHTML():""}${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">กำลังโหลด…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
-   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>ห้องถ้วยรางวัล</h3>${achWallHTML()}${hallHTML()}</section>
+   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>เกียรติประวัติค่าย</h3>${hallHTML()}${achWallHTML()}</section>
 `;}
 
 // v1.18: hired trainers with their own pixel sprite
@@ -1365,12 +1377,12 @@ function staffHTML(){const st=G.staff||[],n=staffSlots(G),kd=G.kids||[],ks=kidSl
     return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firestaff" data-v="${k}">เลิกจ้าง</button>`:lk?`<span class="pill">ปลดล็อก: ${lk}</span>`:`<button class="btn sm gold" data-act="hirestaff" data-v="${k}" ${G.cash<staffFee(G,k)||st.length>=n?"disabled":""}>${st.length>=n?"เต็ม":"จ้าง"}</button>`);}).join("");
   const dept=(REG,L,full)=>Object.entries(REG).map(([k,S])=>{const h=L.includes(k),lk=staffLocked(G,k);
     return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firedept" data-v="${k}">เลิกจ้าง</button>`:lk?`<span class="pill">ปลดล็อก: ${lk}</span>`:`<button class="btn sm gold" data-act="hiredept" data-v="${k}" ${G.cash<staffFee(G,k)||full?"disabled":""}>${full?"เต็ม":"จ้าง"}</button>`);}).join("");
-  const tab=UI.stTab||"coach";
-  return `<div class="seg sttabs">${[["coach","ครูมวย",`${st.length}/${n}`],["kid","ครูสอนเด็ก",`${kd.length}/${ks}`],["crew","ทีมคุมมุม",`${Object.keys(G.crew||{}).length}`]].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
+  const keep=campSubOn("keeper"),tab=UI.stTab==="keeper"&&!keep?"coach":UI.stTab||"coach";
+  return `<div class="seg sttabs">${[["coach","ครูมวย",`${st.length}/${n}`],["kid","ครูสอนเด็ก",`${kd.length}/${ks}`],["crew","ทีมคุมมุม",`${Object.keys(G.crew||{}).length}`],...(keep?[["keeper","พี่เลี้ยงสัตว์",G.petKeeper&&G.petKeeper.lv?"1":"0"]]:[])].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
    ${tab==="coach"?`<p class="meta">ช่องครูมวยเพิ่มตามระดับค่ายและเวทีมาตรฐาน · ครูท่าตรงกับที่ฝึกให้โบนัสคนที่เก่งที่สุด · ส่งอบรมแล้วเก่งขึ้นแต่เงินเดือนขึ้นตาม</p>
      <h4 class="sth">ครูท้องถิ่น</h4><div class="staffs">${coach("local")}</div>${tierBlock("champ","อดีตแชมป์",coach)}${tierBlock("intl","โค้ชต่างชาติ",coach)}`
    :tab==="kid"?`<p class="meta">ไม่กินช่องครูมวย · ช่องเพิ่มตามลานสอนคอร์ส · แต่ละคนเปิดที่นั่งเด็กเพิ่ม (นักเรียนสูงสุด ${STU_MAX_KIDS} คน)</p><p class="meta ${studentDemand(G)>studentCap(G)?"goldt":""}">คุ้มเมื่อคนอยากเรียนเกินที่นั่ง · ตอนนี้อยากเรียน ${studentDemand(G)} · รับได้ ${studentCap(G)}</p><div class="staffs">${dept(KIDS,kd,kd.length>=ks)}</div>`
-   :(typeof crewHTML==="function"?crewHTML():"")}`;}
+   :tab==="keeper"?keeperHTML():(typeof crewHTML==="function"?crewHTML():"")}`;}
 // v1.9: a fighter who wants to join is the headline of the camp tab
 function recruitHTML(recs){if(!recs.length)return "";
   return `<section class="px card recruit"><h3><span class="newb">NEW!</span> นักมวยอยากเข้าค่าย</h3>${recs.map(([id])=>{const f=G.F[id];
@@ -1728,10 +1740,10 @@ function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,
   const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;};
   const pity=GB.box==="loy"?LG_PITY:GB.box==="xmas"?XG_PITY:GACHA_PITY,left=gbPityLeft(),base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,c1=free?0:base,c10=base*Math.max(0,10-Math.min(free,10)),d=G.dust||0;
   return `<div class="gbfoot ${GB.box}">
+   <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>สุ่ม 1 ครั้ง · ${c1?c1+"✦":"ฟรี!"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>สุ่ม 10 ครั้ง · ${c10}✦</button></div>
    ${feat.length?`<div class="gbfeat"><small>การ์ดเด่นในตู้นี้</small><div>${feat.map(k=>{const C=CARDS[k];return `<button class="gbf" data-act="cardinfo" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c}"><span style="background-image:url(${img(k)})"></span><b>${C.r}</b>${(G.cards||{})[k]?'<i>มีแล้ว</i>':""}</button>`;}).join("")}</div></div>`:""}
    <div class="gbinfo"><div class="gbpb"><span>การันตี SSR อีก <b>${left}</b> ครั้ง</span><div class="gbmeter"><i style="width:${Math.min(100,(pity-left)/pity*100)}%"></i></div></div><span class="gbown">🃏 ${own}/${P.length}</span></div>
-   <div class="gbrates"><small>อัตราออก</small>${GB_RATES[GB.box].map(([r,p])=>`<span style="color:${CARD_R[r].c}">${r} ${p}%</span>`).join("")}</div>
-   <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>สุ่ม 1 ครั้ง · ${c1?c1+"✦":"ฟรี!"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>สุ่ม 10 ครั้ง · ${c10}✦</button></div></div>`;}
+   <div class="gbrates"><small>อัตราออก</small>${GB_RATES[GB.box].map(([r,p])=>`<span style="color:${CARD_R[r].c}">${r} ${p}%</span>`).join("")}</div></div>`;}
 /* v1.91.71 (Man): a fresh popup for the manager's face only — the v1.90 Loy Krathong list is retired */
 const PATCH_AV={id:"1.91.71",ver:"Muay Thai Moe v1.91",title:"ผู้จัดการมีหน้าตาแล้ว",lead:"ตอนนี้คุณแต่งตัวเองได้แล้ว ทั้งตัวพิกเซลและรูปอนิเมะครึ่งตัว เข้าไปเลือกได้ที่ ตั้งค่า → แก้ไขตัวละคร",items:[
  ["🧑‍💼","รูปอนิเมะของคุณ","ผู้จัดการมีรูปครึ่งตัวสไตล์เดียวกับสาว ๆ เปลี่ยนตามที่เลือกทุกอย่าง ทั้งเพศ ทรงผม หมวก สีผม สีผิว สีตา ชุด สีชุด กางเกง และแว่น ลองสีหน้าได้ 6 แบบ"],
@@ -1968,7 +1980,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(typeof UPG_MODAL!=="undefined"&&UPG_MODAL[m.type]){body=UPG_MODAL[m.type](m);foot=false;} /* v1.91.494: the big upgrade (arcs, ladder, relay, cards) registers its own windows */if(m.type==="invite"){body=typeof inviteHTML==="function"?inviteHTML():"";if(m.hello)foot=false;}if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
-  if(m.type==="studinfo"){body=studInfoHTML();}
+  if(m.type==="studinfo"){body=studInfoHTML();}if(m.type==="cstat"){body=cstatHTML(m.k);foot=false;}
   if(m.type==="gift")body=giftHTML(m.id);
   if(m.type==="petname"){const p=(G.pets||[])[m.i];if(!p){UI.modal=null;return "";}body=`<h2>ตั้งชื่อ${esc(PETS[p.k].name)}</h2><div class="petnm"><img class="peti" src="${petIcon(p.k)}" alt=""><input id="petname" maxlength="12" value="${esc(p.name)}" autocomplete="off"></div><p class="meta">ชื่อนี้จะโผล่ในฉากต่าง ๆ ของค่าย</p><button class="btn primary" id="petnamebtn" data-act="petnamesave" data-v="${m.i}">ตั้งชื่อ</button>`;}
   if(m.type==="card"){body=cardInfoHTML(m.id);foot=false;}
@@ -3381,6 +3393,7 @@ const ACT={
   hostshow:()=>{if(hostShow(G)){AU.cheer(1);UI.cfxIds=null;save();UI.modal={type:"campres",k:"hostshow",title:"จัดศึกมวยที่ค่ายศิริชัย",cost:SHOW_COST,note:"คนดูแน่นลานทั้งคืน · ชื่อเสียง +3 · ค่ายสวยขึ้น · กำลังใจทุกคน +8"};render();}},
   cleardebt:()=>{if(clearDebt(G)){save();playScene(DEBT_CLEAR_SCENE,()=>{add(G,"kati","bond",5);render();},{bg:"gym",look:"casual"});}},
   campacts:()=>{UI.modal={type:"campacts"};render();},
+  cstat:d=>{UI.modal={type:"cstat",k:d.v};render();},
   studinfo:()=>{UI.modal={type:"studinfo"};render();},
   campick:d=>{UI.modal.pick=d.v;render();},campback:()=>{UI.modal.pick=null;render();},
   campok:()=>{ACT.campact({v:UI.modal.pick});},
@@ -3444,7 +3457,7 @@ const ACT={
   ybset:d=>{UI.yb[d.id]=+d.v;render();},
   ybgo:()=>ybGo(),
   firestaff:d=>{fireStaff(G,d.v);save();toast(`เลิกจ้าง${STAFF[d.v].name}แล้ว`);render();},
-  paydebt:()=>{const p=Math.min(10000,G.debt);G.cash-=p;G.debt-=p;save();render();},
+  paydebt:()=>{if(G.cash<10000)return;const p=Math.min(10000,G.debt);G.cash-=p;G.debt-=p;save();render();},
   sign:d=>{const f=G.F[d.v];if(G.cash<f.fee)return;
     if(!d.ok&&(weeklyNet(G)-f.wage<0||G.cash-f.fee<15000)){UI.modal={type:"signwarn",id:f.id};render();return;}UI.modal=null;G.cash-=f.fee;f.camp="player";f.met=true;spFloor(f);if(f.id==="mali"){G.flags.maliIn=G.week;G.flags.maliInAbs=gameWeek(G);}add(G,f.id,"trust",5);
     if(stageOf(G.week)==="local")G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};genOffers(G,{midweek:true});save();

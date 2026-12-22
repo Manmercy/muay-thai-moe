@@ -36,11 +36,11 @@ if(typeof scTabHTML==="function"){const o=scTabHTML;window.scTabHTML=scTabHTML=f
 /* ---- 4. spark points ---- */
 if(typeof gachaPull==="function"){const o=gachaPull;window.gachaPull=gachaPull=function(G){const r=o.apply(this,arguments);if(r&&cuOn())G.spark=(G.spark||0)+1;return r;};}
 const cuSparkPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return C.g&&!C.lg&&!C.xg&&C.r==="SSR"&&(typeof cardOpen!=="function"||cardOpen(G,k));});
-function cuSparkBar(){if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas")))return "";const n=G.spark||0;
-  return `<div class="cuspark"><span>⭐ Star points <b>${n}/${CU_SPARK_COST}</b><i class="cubar"><u style="width:${Math.min(100,n/CU_SPARK_COST*100)}%"></u></i></span><button class="btn sm gold" data-act="sparkopen" ${n>=CU_SPARK_COST?"":"disabled"}>${n>=CU_SPARK_COST?"Pick an SSR":`${CU_SPARK_COST-n} times`}</button></div>`;}
-if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){let s="";try{s=cuSparkBar();}catch(e){}return s+o.apply(this,arguments);};}
+/* v1.91.517 (Man: "take the star points out, nobody knows what they are, it's clutter") — still counted quietly, nothing is lost: once there are enough, a button to pick an SSR takes the card-count's place */
+if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){const h=o.apply(this,arguments);try{if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas"))||(G.spark||0)<CU_SPARK_COST)return h;
+  return h.replace(/<span class="gbown">[^]*?<\/span>/,`<button class="btn sm gold gbpick" data-act="sparkopen">Pick a free SSR</button>`);}catch(e){return h;}};}
 function cuSparkHTML(){const P=cuSparkPool(),n=G.spark||0;
-  return `<div class="cuspk"><h2>⭐ Trade for an SSR</h2><p class="meta">Spend ${CU_SPARK_COST} points to pick 1 SSR from the box · you have ${n} points · cards you own come as spares to level up</p>
+  return `<div class="cuspk"><h2>Pick a free SSR card</h2><p class="meta">${CU_SPARK_COST} pulls done, pick 1 card · a card you own is kept for upgrades</p>
     <div class="cuspg">${P.map(k=>{const C=CARDS[k],o=(G.cards||{})[k];return `<button class="cuspc" data-act="sparkget" data-v="${k}" ${n>=CU_SPARK_COST?"":"disabled"}><img src="${typeof faceSrc==="function"?faceSrc(C.c,"happy"):""}" alt="" onerror="this.remove()"><b>${esc(C.t)}</b><small>${o?`Owned Lv.${o.lv||1}`:"none yet"}</small></button>`;}).join("")}</div></div>
     <div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.spark=cuSparkHTML;

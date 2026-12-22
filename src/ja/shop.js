@@ -13,13 +13,13 @@ const SHOP_ITEMS={
  tower:[
   {id:"tw_out",n:"星空の衣装",d:"星がきらめく青紫の衣装 · ジムの全員が着られる",cost:300,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_out=1;}},
   {id:"tw_title",n:"二つ名「夢の征服者」",d:"特別リングとシャドウバトルで表示されるジムの二つ名",cost:200,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_title=1;G.ptitle="夢の征服者";}},
-  {id:"tw_spark",n:"星ポイント +5",d:"好きなSSRカードと交換するポイントが早くたまる",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"tw_spark",n:"ガチャ回数券 +5",d:"5回分を加算 · 40回でSSRカードを1枚選べる",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"tw_dust",n:"星のかけら ×40",d:"ジムのガチャに使う",cost:120,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"tw_xp",n:"特別練習の書",d:"メイン選手全員に経験値 +150（Arcの上限まで）",cost:100,month:3,give:shopXP}],
  pvp:[
   {id:"pv_out",n:"影の闘士の衣装",d:"火の粉が舞う黒と赤の衣装 · ジムの全員が着られる",cost:400,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_out=1;}},
   {id:"pv_title",n:"二つ名「影の王」",d:"特別リングとシャドウバトルで表示されるジムの二つ名",cost:250,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_title=1;G.ptitle="影の王";}},
-  {id:"pv_spark",n:"星ポイント +5",d:"好きなSSRカードと交換するポイントが早くたまる",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"pv_spark",n:"ガチャ回数券 +5",d:"5回分を加算 · 40回でSSRカードを1枚選べる",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"pv_dust",n:"星のかけら ×40",d:"ジムのガチャに使う",cost:100,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"pv_xp",n:"特別練習の書",d:"メイン選手全員に経験値 +150（Arcの上限まで）",cost:80,month:3,give:shopXP}]};
 /* the two shop outfits */

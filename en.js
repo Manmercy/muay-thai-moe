@@ -10603,8 +10603,10 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
   <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>Challenge the Golden Helmet boss again ${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</section>`;}
 /* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
    A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
-const CAMP_GROUPS=[["money","💸","Money",[["money","Income & expenses"]]],["camp","🏠","Camp",[["fac","Buildings"],["decor","Decor"],["hall","Trophies & badges"]]],
- ["people","🥊","People",[["staff","Coaches & students"],["rookie","Rookie"],["keeper","Pet keeper"]]],["biz","🛍","Business",[["merch","Merch"],["souv","Souvenir · "],["branch","Branch: "]]]];
+const CAMP_GROUPS=[["money","💸","Money",[["money","Income & expenses"]]],["camp","🏠","Camp",[["fac","Buildings"],["decor","Decor"]]],
+ ["people","🥊","People",[["staff","Coaches & students"],["rookie","Rookie"]]],["biz","🛍","Business",[["merch","Merch"],["souv","Souvenir · "],["branch","Branch: "]]],
+ /* v1.91.517 (Man: "players come to look at this and it vanished") — the camp's honours are a fifth tab of their own; the pet keeper sits with the other staff */
+ ["hall","🏆","Honours",[["hall","Honours"]]]];
 function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();if(k==="keeper")return typeof keeperHTML==="function"&&(G.pets||[]).length>0;/* v1.91.491 (Man): the pet keeper is staff too */return typeof featOn!=="function"||featOn(k);}
 function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
   if(k==="souv")return !!souvCount();return false;}
@@ -10634,26 +10636,36 @@ function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span cla
    ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g),todo=L.filter(x=>!done(x)),fin=L.filter(done);
      return L.length?`<h4 class="fgrp">${n}</h4>${todo.length?`<div class="frows">${todo.map(row).join("")}</div>`:""}${fin.length?`<p class="fdone">✓ Done: ${fin.map(([k,F])=>F.name).join(" · ")}</p>`:""}`:"";}).join("")}
    ${lk.length?`<h4 class="fgrp">Unlocks next</h4><div class="frows">${lk.slice(0,1).map(row).join("")}</div>`:""}</section>`;}
-function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
+/* v1.91.517 (Man): the week's money as a paper note — what comes in, what goes out, what is left */
+function moneyNoteHTML(inc,up,wg){const net=weeklyNet(G);
+  return `<div class="pnote"><h3>Weekly camp accounts</h3><p class="pn-h">Money in</p><div class="kv-row"><span>Class fees ${students(G)} × ${fmt(studentFee(G))}</span><b class="num pos">+${fmt(inc)}</b></div>${incNote(G)}
+    <p class="pn-h">Money out</p>${kvDetails("Camp upkeep",up,upkeepParts(G))}${kvDetails("Everyone's wages",wg,wageParts(G))}
+    <div class="pn-net"><b>Left each week</b><b class="num ${net<0?"neg":"pos"}">${net<0?"":"+"}${fmt(net)}</b></div></div>`;}
+/* the debt: whose it is, how far it is paid, and the button. Why Grandpa borrowed stays hidden until Kati tells it (debt_visit). */
+function debtHTML(){const d=G.debt||0,tot=Math.max(120000,d),paid=tot-d,pc=Math.floor(paid/tot*100),told=G.seen&&G.seen.debt_visit;
+  if(d<=0)return `<div class="debtc done"><div class="dc-h"><b>Grandpa Chai's debt</b><span class="goldt">Paid off ✓</span></div></div>`;
+  return `<div class="debtc"><div class="dc-h"><b>Grandpa Chai's debt</b><span>Left <b class="goldt">${fmt(d)}</b></span></div><p>${told?"Borrowed for Kati's knee surgery":"Borrowed before he left you the camp"} · no interest</p>
+    <div class="dc-bar" role="img" aria-label="Paid ${pc}%"><i style="width:${Math.max(2,pc)}%"></i><em>Paid ${pc}%</em></div>
+    <div class="dc-b">${d>10000?`<button class="btn sm" data-act="paydebt" ${G.cash<10000?"disabled":""}>Pay ฿10,000</button>`:""}<button class="btn sm gold" data-act="cleardebt" ${G.cash<d?"disabled":""}>Clear debt ${fmt(d)}</button></div><small>Auto-pays ${fmt(Math.min(5000,d))} every 4 weeks · clear it all for +2 fame</small></div>`;}
+function cstatHTML(k){const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),X={
+   stu:["Students",`${n}/${cap}`,"People who train at the camp and pay every week",`Earning ${fmt(classIncome(G))} per week`,"Expand the class yard or send Coach Daeng on a course to take more"],
+   want:["Want to join",want,"People who want to train here but aren't in yet",want>0&&n>=cap?"The camp is full: add seats before they can join":want>0?"They join by themselves each week":"Nobody is waiting right now","Fame and the camp sign bring in more people"],
+   rep:["Fame",(G.rep||0).toFixed(1),"How well people know our camp","The higher it is, the more students come and the bigger your fight purses","Grow it by winning fights"]}[k]||["","","","",""];
+  return `<div class="cstatm"><h2>${X[0]}</h2><b class="num cs-v">${X[1]}</b><p>${X[2]}</p><p class="goldt">${X[3]}</p><p class="meta">${X[4]}</p>${k==="want"?"":`<button class="linkbtn" data-act="${k==="rep"?"repgraph":"studinfo"}">See details ▸</button>`}</div>`;}
+function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub==="keeper"?(UI.stTab="keeper",UI.csub="staff"):UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">Camp Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
     <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"Highest level for now"}</p></div>
     ${(()=>{/* v1.91.514 (Man: "the camp page should clearly show the camp level, how many students, how many more want to learn") */const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),full=want>0&&n>=cap;
-      return `<button class="cstats" data-act="studinfo"><span><small>Students</small><b class="num">${n}<i>/${cap}</i></b></span><span><small>Waiting to join</small><b class="num ${full?"warn":""}">${want}</b>${full?`<em>Camp full</em>`:""}</span><span><small>Reputation</small><b class="num">${(G.rep||0).toFixed(1)}</b></span></button>`;})()}</section>
+      const c=(k,t,v,x="")=>`<button data-act="cstat" data-v="${k}" aria-label="${t} – what is it"><small>${t}<i class="csq" aria-hidden="true">?</i></small><b class="num ${x}">${v}</b></button>`; /* v1.91.517 (Man): big numbers, a "?" on each that says what it is and what it does */
+      return `<div class="cstats">${c("stu","Students",`${n}<i>/${cap}</i>`)}${c("want","Want to join",want,full?"warn":"")}${c("rep","Fame",(G.rep||0).toFixed(1))}</div>`;})()}</section>
    ${campNavHTML(cs)}
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
-   <section class="px card cpane ${cs==="money"?"on":""}"><h3>Weekly income & expenses</h3>
-    <div class="kv-row"><span>Students ${students(G)} × ${fmt(studentFee(G))}</span><b class="num pos">+${fmt(inc)}</b></div>${incNote(G)}
-    ${kvDetails("Camp upkeep",up,upkeepParts(G))}
-    ${kvDetails("Fighter and coach wages",wg,wageParts(G))}
-    <div class="kv-row"><b>Net</b><b class="num ${weeklyNet(G)<0?"neg":"pos"}">${fmt(weeklyNet(G))}</b></div>
-    <div class="kv-row"><span>Debt ${fmt(G.debt)} · paid every 4 weeks ${fmt(Math.min(5000,G.debt))}</span><button class="btn sm" data-act="paydebt" ${G.cash<10000||G.debt<=0?"disabled":""}>Pay ฿10,000</button></div>
-    ${loanRowHTML()}</section>
-   ${cs==="keeper"&&campSubOn("keeper")?`<section class="px card cpane on"><h3>Pet keeper</h3><p class="meta">Looks after and plays with the camp's pets every week · wages come out of camp cash weekly</p>${keeperHTML()}<button class="btn sm" data-act="petsopen">Go to pets ▸</button></section>`:""}
-   <section class="px card cpane ${cs==="staff"?"on":""}"><h3>Coaches & students</h3>
-    <div class="kv-row"><span>Want to join ${studentDemand(G)} · seats ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"Over!":"Just right"}</b></div>
+   <section class="px card cpane ${cs==="money"?"on":""}">${moneyNoteHTML(inc,up,wg)}${debtHTML()}${loanRowHTML()}</section>
+   <section class="px card cpane ${cs==="staff"?"on":""}"><h3>Staff</h3>
+    <div class="kv-row"><span>Want to learn ${studentDemand(G)} · seats ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"Over!":"Just right"}</b></div>
     <div class="item nw"><div class="l"><img class="face sm" src="${faceSrc("coach")}" alt=""><div><div class="t">Coach Daeng Lv.${G.fac.daeng}</div><div class="meta">Students +${(G.fac.daeng-1)*2} · fees +12%/lv · training +5%/lv</div></div></div>
      ${G.fac.daeng<3?`<button class="btn sm gold" data-act="daeng" ${G.cash<DAENG_COST[G.fac.daeng]?"disabled":""}>Train up ${fmt(DAENG_COST[G.fac.daeng])}</button>`:"<span class=\"pill green\">Max</span>"}</div>
     ${staffHTML()}</section>
@@ -10665,7 +10677,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="item nw"><div><div class="t">Pay off Grandpa Chai's debt</div><div class="meta">${G.debt>0?`Remaining ${fmt(G.debt)} · no interest, ฿5,000 is taken every 4 weeks · paying it off in one go gives +2 fame and a special scene`:"Debt fully paid"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>Pay off</button>`:"<span class=\"pill green\">Done</span>"}</div></section>
    ${cs==="rookie"&&typeof rkHTML==="function"?rkHTML():""}${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">Loading…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
-   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>Trophy Room</h3>${achWallHTML()}${hallHTML()}</section>
+   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>Camp honours</h3>${hallHTML()}${achWallHTML()}</section>
 `;}
 
 // v1.18: hired trainers with their own pixel sprite
@@ -10683,12 +10695,12 @@ function staffHTML(){const st=G.staff||[],n=staffSlots(G),kd=G.kids||[],ks=kidSl
     return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firestaff" data-v="${k}">Dismiss</button>`:lk?`<span class="pill">Unlocks: ${lk}</span>`:`<button class="btn sm gold" data-act="hirestaff" data-v="${k}" ${G.cash<staffFee(G,k)||st.length>=n?"disabled":""}>${st.length>=n?"Full":"Hire"}</button>`);}).join("");
   const dept=(REG,L,full)=>Object.entries(REG).map(([k,S])=>{const h=L.includes(k),lk=staffLocked(G,k);
     return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firedept" data-v="${k}">Dismiss</button>`:lk?`<span class="pill">Unlocks: ${lk}</span>`:`<button class="btn sm gold" data-act="hiredept" data-v="${k}" ${G.cash<staffFee(G,k)||full?"disabled":""}>${full?"Full":"Hire"}</button>`);}).join("");
-  const tab=UI.stTab||"coach";
-  return `<div class="seg sttabs">${[["coach","Coaches",`${st.length}/${n}`],["kid","Kid teachers",`${kd.length}/${ks}`],["crew","Corner team",`${Object.keys(G.crew||{}).length}`]].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
+  const keep=campSubOn("keeper"),tab=UI.stTab==="keeper"&&!keep?"coach":UI.stTab||"coach";
+  return `<div class="seg sttabs">${[["coach","Coaches",`${st.length}/${n}`],["kid","Kid teachers",`${kd.length}/${ks}`],["crew","Corner team",`${Object.keys(G.crew||{}).length}`],...(keep?[["keeper","Pet keeper",G.petKeeper&&G.petKeeper.lv?"1":"0"]]:[])].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
    ${tab==="coach"?`<p class="meta">Coach slots grow with camp level and a standard ring · the best coach matching the drill sets the bonus · courses make them better and pricier</p>
      <h4 class="sth">Local coaches</h4><div class="staffs">${coach("local")}</div>${tierBlock("champ","Former champions",coach)}${tierBlock("intl","Foreign coaches",coach)}`
    :tab==="kid"?`<p class="meta">Doesn’t use coach slots · slots grow with the course yard · each opens more seats for kids (max students ${STU_MAX_KIDS})</p><p class="meta ${studentDemand(G)>studentCap(G)?"goldt":""}">Worth it once class demand is above your seats · demand now ${studentDemand(G)} · seats ${studentCap(G)}</p><div class="staffs">${dept(KIDS,kd,kd.length>=ks)}</div>`
-   :(typeof crewHTML==="function"?crewHTML():"")}`;}
+   :tab==="keeper"?keeperHTML():(typeof crewHTML==="function"?crewHTML():"")}`;}
 // v1.9: a fighter who wants to join is the headline of the camp tab
 function recruitHTML(recs){if(!recs.length)return "";
   return `<section class="px card recruit"><h3><span class="newb">NEW!</span> Fighters want to join</h3>${recs.map(([id])=>{const f=G.F[id];
@@ -11046,10 +11058,10 @@ function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,
   const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;};
   const pity=GB.box==="loy"?LG_PITY:GB.box==="xmas"?XG_PITY:GACHA_PITY,left=gbPityLeft(),base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,c1=free?0:base,c10=base*Math.max(0,10-Math.min(free,10)),d=G.dust||0;
   return `<div class="gbfoot ${GB.box}">
+   <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>1 pull · ${c1?c1+"✦":"Free!"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>10 pulls · ${c10}✦</button></div>
    ${feat.length?`<div class="gbfeat"><small>Featured cards</small><div>${feat.map(k=>{const C=CARDS[k];return `<button class="gbf" data-act="cardinfo" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c}"><span style="background-image:url(${img(k)})"></span><b>${C.r}</b>${(G.cards||{})[k]?"<i>Owned</i>":""}</button>`;}).join("")}</div></div>`:""}
    <div class="gbinfo"><div class="gbpb"><span>Guaranteed SSR in <b>${left}</b> pulls</span><div class="gbmeter"><i style="width: ${Math.min(100,(pity-left)/pity*100)}%"></i></div></div><span class="gbown">🃏 ${own}/${P.length}</span></div>
-   <div class="gbrates"><small>Drop rates</small>${GB_RATES[GB.box].map(([r,p])=>`<span style="color:${CARD_R[r].c}">${r} ${p}%</span>`).join("")}</div>
-   <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>1 pull · ${c1?c1+"✦":"Free!"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>10 pulls · ${c10}✦</button></div></div>`;}
+   <div class="gbrates"><small>Drop rates</small>${GB_RATES[GB.box].map(([r,p])=>`<span style="color:${CARD_R[r].c}">${r} ${p}%</span>`).join("")}</div></div>`;}
 /* v1.91.71 (Man): a fresh popup for the manager's face only — the v1.90 Loy Krathong list is retired */
 const PATCH_AV={id:"1.91.71",ver:"Muay Thai Moe v1.91",title:"The manager gets a face",lead:"You can dress yourself now, both the pixel you and a half-body anime portrait. Go to Settings → Edit character",items:[
  ["🧑‍💼","Your anime portrait","The manager has a half-body portrait in the same style as the girls, following every choice: gender, hairstyle, hat, hair colour, skin, eyes, outfit and its colour, trousers and glasses. Try 6 expressions"],
@@ -11286,7 +11298,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(typeof UPG_MODAL!=="undefined"&&UPG_MODAL[m.type]){body=UPG_MODAL[m.type](m);foot=false;} /* v1.91.494: the big upgrade (arcs, ladder, relay, cards) registers its own windows */if(m.type==="invite"){body=typeof inviteHTML==="function"?inviteHTML():"";if(m.hello)foot=false;}if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
-  if(m.type==="studinfo"){body=studInfoHTML();}
+  if(m.type==="studinfo"){body=studInfoHTML();}if(m.type==="cstat"){body=cstatHTML(m.k);foot=false;}
   if(m.type==="gift")body=giftHTML(m.id);
   if(m.type==="petname"){const p=(G.pets||[])[m.i];if(!p){UI.modal=null;return "";}body=`<h2>Name the ${esc(PETS[p.k].name)}</h2><div class="petnm"><img class="peti" src="${petIcon(p.k)}" alt=""><input id="petname" maxlength="12" value="${esc(p.name)}" autocomplete="off"></div><p class="meta">This name shows up in camp scenes</p><button class="btn primary" id="petnamebtn" data-act="petnamesave" data-v="${m.i}">Name</button>`;}
   if(m.type==="card"){body=cardInfoHTML(m.id);foot=false;}
@@ -12699,6 +12711,7 @@ const ACT={
   hostshow:()=>{if(hostShow(G)){AU.cheer(1);UI.cfxIds=null;save();UI.modal={type:"campres",k:"hostshow",title:"Host a fight night at Sirichai Gym",cost:SHOW_COST,note:"The yard was packed all night · Fame +3 · camp looks better · everyone's morale +8"};render();}},
   cleardebt:()=>{if(clearDebt(G)){save();playScene(DEBT_CLEAR_SCENE,()=>{add(G,"kati","bond",5);render();},{bg:"gym",look:"casual"});}},
   campacts:()=>{UI.modal={type:"campacts"};render();},
+  cstat:d=>{UI.modal={type:"cstat",k:d.v};render();},
   studinfo:()=>{UI.modal={type:"studinfo"};render();},
   campick:d=>{UI.modal.pick=d.v;render();},campback:()=>{UI.modal.pick=null;render();},
   campok:()=>{ACT.campact({v:UI.modal.pick});},
@@ -12762,7 +12775,7 @@ const ACT={
   ybset:d=>{UI.yb[d.id]=+d.v;render();},
   ybgo:()=>ybGo(),
   firestaff:d=>{fireStaff(G,d.v);save();toast(`Dismissed ${STAFF[d.v].name}`);render();},
-  paydebt:()=>{const p=Math.min(10000,G.debt);G.cash-=p;G.debt-=p;save();render();},
+  paydebt:()=>{if(G.cash<10000)return;const p=Math.min(10000,G.debt);G.cash-=p;G.debt-=p;save();render();},
   sign:d=>{const f=G.F[d.v];if(G.cash<f.fee)return;
     if(!d.ok&&(weeklyNet(G)-f.wage<0||G.cash-f.fee<15000)){UI.modal={type:"signwarn",id:f.id};render();return;}UI.modal=null;G.cash-=f.fee;f.camp="player";f.met=true;spFloor(f);if(f.id==="mali"){G.flags.maliIn=G.week;G.flags.maliInAbs=gameWeek(G);}add(G,f.id,"trust",5);
     if(stageOf(G.week)==="local")G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};genOffers(G,{midweek:true});save();
@@ -13455,7 +13468,7 @@ function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek
     (m.ev==="thief"&&(m.done||m.expired||(m.expAbs!=null&&now>m.expAbs)||!(typeof thiefReady==="function"&&thiefReady(G)))&&age(m)>=1)||
     (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
   if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
-function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
+function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read&&!m.expired).length;} /* v1.91.517 (Man): once a letter has been opened its mark goes away */
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
 const BILLS=[["Subdistrict Municipality",G=>`Fine: ${petIntro(G,"rooster")} crowing above the legal limit at 4 a.m. (14 complaints)`,300,G=>hasPet(G,"rooster")],
  ["Uncle Wang, motorbike taxi","Windshield repair: a kick knocked something off the bag and over the fence",800],
@@ -13683,8 +13696,8 @@ function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไ�
 function mailListHTML(){evMailSweep(G);const L=G.mail||[];
   /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
   const nd=mailDelN();const bulk=!nd?"":UI.mdelAll?`<div class="mdelask"><span>Delete ${nd} read letters? This can't be undone · Event and unanswered letters are kept</span><button class="btn sm" data-act="mdelno">Keep</button><button class="btn sm red" data-act="mdelallok">Delete ${nd} letters</button></div>`:`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 Delete read (${nd})</button></div>`;
-  const rank=m=>m.done||m.expired?2:mailOpen(m)||!m.read?0:1,S=[0,1,2].flatMap(r=>L.filter(m=>rank(m)===r));
-  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||(m.ev==="xmas"&&!(typeof xmasHot==="function"&&xmasHot(G)))?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"Money",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>By week ${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"Expired · ":m.done?"Handled · ":""}${esc(m.from)}</span></small></span>${mailOpen(m)?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
+  const rank=m=>m.done||m.expired?3:!m.read?0:mailOpen(m)?1:2,S=[0,1,2,3].flatMap(r=>L.filter(m=>rank(m)===r));
+  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"Money",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>By week ${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"Expired · ":m.done?"Handled · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
   if(m.kind==="take")act=m.done?`<p class="meta center">Received ${fmt(m.amt)}</p>`:`<button class="btn primary" data-act="mtake" data-v="${m.id}">Collect ${fmt(m.amt)}</button>`;
   if(m.kind==="pay")act=m.done?`<p class="meta center">${m.paid?"Paid":"Didn't pay (fame −0.3)"}</p>`:m.expired?"":`<button class="btn" data-act="mskip" data-v="${m.id}">Don't pay (fame −0.3)</button><button class="btn primary" data-act="mpay" data-v="${m.id}" ${G.cash<m.amt?"disabled":""}>Pay ${fmt(m.amt)}</button>`;
@@ -24446,8 +24459,9 @@ if(typeof homeHTML==="function"){const oh=homeHTML;window.homeHTML=homeHTML=func
   let out=h.replace('<button class="campcam"',btn+'<button class="campcam"');out=out.replace('<div class="cmenu" role="menu">','<div class="cmenu" role="menu">'+item);return out;};}
 /* the camp tab: the story card sits right under the camp-level card, the camp's other "how far have we come" line */
 if(typeof campHTML==="function"){const oc=campHTML;window.campHTML=campHTML=function(){const h=oc.apply(this,arguments);if(!upgOn()||!G||G.casual)return h;
-  const chip=saArcChipHTML().replace('data-act="arcmap"','data-act="arcmap" data-src="camp"');if(!chip)return h;const nw=saMapNew(G);
-  const card=`<section class="px card campstory${nw?" new":""}"><h3>Story path ${nw?" <i class=\"csnew\">New step</i>":""}</h3>${chip}</section>`;
+  /* v1.91.517 (Man): no banner — one quiet line: how far the story is, and a button */
+  const c=saCurArc(G),pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100),nw=saMapNew(G);
+  const card=`<div class="storyln${nw?" new":""}"><span>Story</span><i class="sl-bar" aria-hidden="true"><u style="width: ${pc}%"></u></i><b class="num">${pc}%</b><button class="btn sm" data-act="arcmap" data-src="camp" data-v="${c}">View ${nw?'<i class="sl-dot"></i>':""}</button></div>`;
   const i=h.indexOf("</section>");return i<0?h:h.slice(0,i+10)+card+h.slice(i+10);};}
 /* a "📘 ARC n" tag on story bookings and offers — opens the map */
 function saStoryTagHTML(b){return "";try{if(!upgOn()||!G||G.casual||!b)return "";const o=G.F[b.b];if(!(b.tg||b.vc||b.region||b.tier==="tigerfin"||(o&&saStoryOpp(G,o))))return "";const c=saCurArc(G);
@@ -24756,11 +24770,11 @@ if(typeof scTabHTML==="function"){const o=scTabHTML;window.scTabHTML=scTabHTML=f
 /* ---- 4. spark points ---- */
 if(typeof gachaPull==="function"){const o=gachaPull;window.gachaPull=gachaPull=function(G){const r=o.apply(this,arguments);if(r&&cuOn())G.spark=(G.spark||0)+1;return r;};}
 const cuSparkPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return C.g&&!C.lg&&!C.xg&&C.r==="SSR"&&(typeof cardOpen!=="function"||cardOpen(G,k));});
-function cuSparkBar(){if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas")))return "";const n=G.spark||0;
-  return `<div class="cuspark"><span>⭐ Star points <b>${n}/${CU_SPARK_COST}</b><i class="cubar"><u style="width:${Math.min(100,n/CU_SPARK_COST*100)}%"></u></i></span><button class="btn sm gold" data-act="sparkopen" ${n>=CU_SPARK_COST?"":"disabled"}>${n>=CU_SPARK_COST?"Pick an SSR":`${CU_SPARK_COST-n} times`}</button></div>`;}
-if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){let s="";try{s=cuSparkBar();}catch(e){}return s+o.apply(this,arguments);};}
+/* v1.91.517 (Man: "take the star points out, nobody knows what they are, it's clutter") — still counted quietly, nothing is lost: once there are enough, a button to pick an SSR takes the card-count's place */
+if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){const h=o.apply(this,arguments);try{if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas"))||(G.spark||0)<CU_SPARK_COST)return h;
+  return h.replace(/<span class="gbown">[^]*?<\/span>/,`<button class="btn sm gold gbpick" data-act="sparkopen">Pick a free SSR</button>`);}catch(e){return h;}};}
 function cuSparkHTML(){const P=cuSparkPool(),n=G.spark||0;
-  return `<div class="cuspk"><h2>⭐ Trade for an SSR</h2><p class="meta">Spend ${CU_SPARK_COST} points to pick 1 SSR from the box · you have ${n} points · cards you own come as spares to level up</p>
+  return `<div class="cuspk"><h2>Pick a free SSR card</h2><p class="meta">${CU_SPARK_COST} pulls done, pick 1 card · a card you own is kept for upgrades</p>
     <div class="cuspg">${P.map(k=>{const C=CARDS[k],o=(G.cards||{})[k];return `<button class="cuspc" data-act="sparkget" data-v="${k}" ${n>=CU_SPARK_COST?"":"disabled"}><img src="${typeof faceSrc==="function"?faceSrc(C.c,"happy"):""}" alt="" onerror="this.remove()"><b>${esc(C.t)}</b><small>${o?`Owned Lv.${o.lv||1}`:"none yet"}</small></button>`;}).join("")}</div></div>
     <div class="mfoot"><button class="btn primary" data-act="closeModal">Close</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.spark=cuSparkHTML;
@@ -24857,13 +24871,13 @@ const SHOP_ITEMS={
  tower:[
   {id:"tw_out",n:"Starry Night outfit",d:"Indigo, with starlight sparkles · anyone at camp can wear it",cost:300,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_out=1;}},
   {id:"tw_title",n:"Title “Dream Conqueror”",d:"Camp title shown in the special arenas and Shadow Battles",cost:200,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_title=1;G.ptitle="Dream Conqueror";}},
-  {id:"tw_spark",n:"Star points +5",d:"Reach your chosen SSR sooner",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"tw_spark",n:"Gacha tally ticket +5",d:"Counts as 5 extra pulls · at 40, pick a free SSR card",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"tw_dust",n:"Star shards ×40",d:"For the camp box",cost:120,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"tw_xp",n:"Special training manual",d:"EXP +150 for every main fighter (up to the Arc cap)",cost:100,month:3,give:shopXP}],
  pvp:[
   {id:"pv_out",n:"Shadow Fighter outfit",d:"Black and red, embers drifting around her · anyone at camp can wear it",cost:400,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_out=1;}},
   {id:"pv_title",n:"Title “Shadow King”",d:"Camp title shown in the special arenas and Shadow Battles",cost:250,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_title=1;G.ptitle="Shadow King";}},
-  {id:"pv_spark",n:"Star points +5",d:"Reach your chosen SSR sooner",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"pv_spark",n:"Gacha tally ticket +5",d:"Counts as 5 extra pulls · at 40, pick a free SSR card",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"pv_dust",n:"Star shards ×40",d:"For the camp box",cost:100,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"pv_xp",n:"Special training manual",d:"EXP +150 for every main fighter (up to the Arc cap)",cost:80,month:3,give:shopXP}]};
 /* the two shop outfits */

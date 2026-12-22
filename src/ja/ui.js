@@ -1285,8 +1285,10 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
   <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>金ヘルメットの親分にもう一度挑む${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</section>`;}
 /* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
    A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
-const CAMP_GROUPS=[["money","💸","お金",[["money","収支"]]],["camp","🏠","ジム",[["fac","建物"],["decor","飾りつけ"],["hall","トロフィーとメダル"]]],
- ["people","🥊","人材",[["staff","コーチと生徒"],["rookie","若手"],["keeper","ペット係"]]],["biz","🛍","ビジネス",[["merch","グッズ"],["souv","おみやげ · "],["branch","支部："]]]];
+const CAMP_GROUPS=[["money","💸","お金",[["money","収支"]]],["camp","🏠","ジム",[["fac","建物"],["decor","飾りつけ"]]],
+ ["people","🥊","人材",[["staff","コーチと生徒"],["rookie","若手"]]],["biz","🛍","ビジネス",[["merch","グッズ"],["souv","おみやげ · "],["branch","支部："]]],
+ /* v1.91.517 (Man: "players come to look at this and it vanished") — the camp's honours are a fifth tab of their own; the pet keeper sits with the other staff */
+ ["hall","🏆","栄誉",[["hall","栄誉"]]]];
 function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();if(k==="keeper")return typeof keeperHTML==="function"&&(G.pets||[]).length>0;/* v1.91.491 (Man): the pet keeper is staff too */return typeof featOn!=="function"||featOn(k);}
 function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
   if(k==="souv")return !!souvCount();return false;}
@@ -1316,26 +1318,36 @@ function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span cla
    ${FAC_GRP.map(([g,n])=>{const L=open.filter(([k])=>(FAC_UI[k]||[0,"home"])[1]===g),todo=L.filter(x=>!done(x)),fin=L.filter(done);
      return L.length?`<h4 class="fgrp">${n}</h4>${todo.length?`<div class="frows">${todo.map(row).join("")}</div>`:""}${fin.length?`<p class="fdone">✓ 完了：${fin.map(([k,F])=>F.name).join(" · ")}</p>`:""}`:"";}).join("")}
    ${lk.length?`<h4 class="fgrp">次に解放</h4><div class="frows">${lk.slice(0,1).map(row).join("")}</div>`:""}</section>`;}
-function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
+/* v1.91.517 (Man): the week's money as a paper note — what comes in, what goes out, what is left */
+function moneyNoteHTML(inc,up,wg){const net=weeklyNet(G);
+  return `<div class="pnote"><h3>ジムの週間家計</h3><p class="pn-h">入ってくるお金</p><div class="kv-row"><span>月謝 ${students(G)}人 × ${fmt(studentFee(G))}</span><b class="num pos">+${fmt(inc)}</b></div>${incNote(G)}
+    <p class="pn-h">出ていくお金</p>${kvDetails("ジムの維持費",up,upkeepParts(G))}${kvDetails("全員の給料",wg,wageParts(G))}
+    <div class="pn-net"><b>毎週の残り</b><b class="num ${net<0?"neg":"pos"}">${net<0?"":"+"}${fmt(net)}</b></div></div>`;}
+/* the debt: whose it is, how far it is paid, and the button. Why Grandpa borrowed stays hidden until Kati tells it (debt_visit). */
+function debtHTML(){const d=G.debt||0,tot=Math.max(120000,d),paid=tot-d,pc=Math.floor(paid/tot*100),told=G.seen&&G.seen.debt_visit;
+  if(d<=0)return `<div class="debtc done"><div class="dc-h"><b>チャイじいさんの借金</b><span class="goldt">完済 ✓</span></div></div>`;
+  return `<div class="debtc"><div class="dc-h"><b>チャイじいさんの借金</b><span>残り <b class="goldt">${fmt(d)}</b></span></div><p>${told?"カティのひざの手術のために借りたお金":"あなたにジムを譲る前に借りたお金"} · 利息なし</p>
+    <div class="dc-bar" role="img" aria-label="返済 ${pc}%"><i style="width:${Math.max(2,pc)}%"></i><em>返済 ${pc}%</em></div>
+    <div class="dc-b">${d>10000?`<button class="btn sm" data-act="paydebt" ${G.cash<10000?"disabled":""}>฿10,000 返す</button>`:""}<button class="btn sm gold" data-act="cleardebt" ${G.cash<d?"disabled":""}>完済する ${fmt(d)}</button></div><small>${fmt(Math.min(5000,d))} を4週ごとに自動返済 · 一括完済で名声 +2</small></div>`;}
+function cstatHTML(k){const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),X={
+   stu:["Students",`${n}/${cap}`,"ジムに通い、毎週月謝を払う生徒",`いまの収入 ${fmt(classIncome(G))}/週`,"教室を広げるか、クルー・デーンを研修に出すと増やせる"],
+   want:["入会希望",want,"習いたいけれど、まだ入れていない人",want>0&&n>=cap?"満員。席を増やすと受け入れられる":want>0?"毎週少しずつ入ってくる":"今は待っている人がいない","名声とジムの看板で希望者が増える"],
+   rep:["名声",(G.rep||0).toFixed(1),"ジムがどれだけ知られているか","高いほど生徒が増え、試合の報酬も上がる","試合に勝つと上がる"]}[k]||["","","","",""];
+  return `<div class="cstatm"><h2>${X[0]}</h2><b class="num cs-v">${X[1]}</b><p>${X[2]}</p><p class="goldt">${X[3]}</p><p class="meta">${X[4]}</p>${k==="want"?"":`<button class="linkbtn" data-act="${k==="rep"?"repgraph":"studinfo"}">詳しく見る ▸</button>`}</div>`;}
+function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub==="keeper"?(UI.stTab="keeper",UI.csub="staff"):UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">ジム Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
     <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"現在の最高レベル"}</p></div>
     ${(()=>{/* v1.91.514 (Man: "the camp page should clearly show the camp level, how many students, how many more want to learn") */const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),full=want>0&&n>=cap;
-      return `<button class="cstats" data-act="studinfo"><span><small>生徒</small><b class="num">${n}<i>/${cap}</i></b></span><span><small>入門待ち</small><b class="num ${full?"warn":""}">${want}</b>${full?`<em>満員</em>`:""}</span><span><small>名声</small><b class="num">${(G.rep||0).toFixed(1)}</b></span></button>`;})()}</section>
+      const c=(k,t,v,x="")=>`<button data-act="cstat" data-v="${k}" aria-label="${t}とは"><small>${t}<i class="csq" aria-hidden="true">?</i></small><b class="num ${x}">${v}</b></button>`; /* v1.91.517 (Man): big numbers, a "?" on each that says what it is and what it does */
+      return `<div class="cstats">${c("stu","Students",`${n}<i>/${cap}</i>`)}${c("want","入会希望",want,full?"warn":"")}${c("rep","名声",(G.rep||0).toFixed(1))}</div>`;})()}</section>
    ${campNavHTML(cs)}
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
-   <section class="px card cpane ${cs==="money"?"on":""}"><h3>週ごとの収支</h3>
-    <div class="kv-row"><span>生徒 ${students(G)}人 × ${fmt(studentFee(G))}</span><b class="num pos">+${fmt(inc)}</b></div>${incNote(G)}
-    ${kvDetails("ジムの維持費",up,upkeepParts(G))}
-    ${kvDetails("選手とアシスタントコーチの給料",wg,wageParts(G))}
-    <div class="kv-row"><b>差し引き</b><b class="num ${weeklyNet(G)<0?"neg":"pos"}">${fmt(weeklyNet(G))}</b></div>
-    <div class="kv-row"><span>借金 ${fmt(G.debt)} · 4週ごとに返済 ${fmt(Math.min(5000,G.debt))}</span><button class="btn sm" data-act="paydebt" ${G.cash<10000||G.debt<=0?"disabled":""}>繰り上げ ฿10,000</button></div>
-    ${loanRowHTML()}</section>
-   ${cs==="keeper"&&campSubOn("keeper")?`<section class="px card cpane on"><h3>ペット係</h3><p class="meta">毎週ジムのペットの世話をして遊んでくれる · 給料は毎週ジムのお金から引かれる</p>${keeperHTML()}<button class="btn sm" data-act="petsopen">ペット画面へ ▸</button></section>`:""}
-   <section class="px card cpane ${cs==="staff"?"on":""}"><h3>コーチと生徒</h3>
-    <div class="kv-row"><span>入門希望 ${studentDemand(G)} · 受け入れ枠 ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"超過！":"ちょうど"}</b></div>
+   <section class="px card cpane ${cs==="money"?"on":""}">${moneyNoteHTML(inc,up,wg)}${debtHTML()}${loanRowHTML()}</section>
+   <section class="px card cpane ${cs==="staff"?"on":""}"><h3>スタッフ</h3>
+    <div class="kv-row"><span>入会希望 ${studentDemand(G)} · 受け入れ枠 ${studentCap(G)}</span><b class="${studentDemand(G)>studentCap(G)?"goldt":""}">${studentDemand(G)>studentCap(G)?"超過！":"ちょうど"}</b></div>
     <div class="item nw"><div class="l"><img class="face sm" src="${faceSrc("coach")}" alt=""><div><div class="t">クルー・デーン Lv.${G.fac.daeng}</div><div class="meta">生徒受け入れ +${(G.fac.daeng-1)*2}人 · 月謝 +12%/レベル · 練習 +5%/レベル</div></div></div>
      ${G.fac.daeng<3?`<button class="btn sm gold" data-act="daeng" ${G.cash<DAENG_COST[G.fac.daeng]?"disabled":""}>研修へ ${fmt(DAENG_COST[G.fac.daeng])}</button>`:"<span class=\"pill green\">最高</span>"}</div>
     ${staffHTML()}</section>
@@ -1347,7 +1359,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="item nw"><div><div class="t">チャイじいちゃんの借金を完済</div><div class="meta">${G.debt>0?`残り ${fmt(G.debt)} · 無利子。4週ごとに฿5,000ずつ引かれる · 一括返済すると名声+2と特別シーン`:"借金は完済済み"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>完済する</button>`:"<span class=\"pill green\">完了</span>"}</div></section>
    ${cs==="rookie"&&typeof rkHTML==="function"?rkHTML():""}${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">読み込み中…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
-   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>トロフィールーム</h3>${achWallHTML()}${hallHTML()}</section>
+   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>ジムの栄誉</h3>${hallHTML()}${achWallHTML()}</section>
 `;}
 
 // v1.18: hired trainers with their own pixel sprite
@@ -1365,12 +1377,12 @@ function staffHTML(){const st=G.staff||[],n=staffSlots(G),kd=G.kids||[],ks=kidSl
     return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firestaff" data-v="${k}">解雇</button>`:lk?`<span class="pill">解放：${lk}</span>`:`<button class="btn sm gold" data-act="hirestaff" data-v="${k}" ${G.cash<staffFee(G,k)||st.length>=n?"disabled":""}>${st.length>=n?"満員":"雇う"}</button>`);}).join("");
   const dept=(REG,L,full)=>Object.entries(REG).map(([k,S])=>{const h=L.includes(k),lk=staffLocked(G,k);
     return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firedept" data-v="${k}">解雇</button>`:lk?`<span class="pill">解放：${lk}</span>`:`<button class="btn sm gold" data-act="hiredept" data-v="${k}" ${G.cash<staffFee(G,k)||full?"disabled":""}>${full?"満員":"雇う"}</button>`);}).join("");
-  const tab=UI.stTab||"coach";
-  return `<div class="seg sttabs">${[["coach","ムエタイコーチ",`${st.length}/${n}`],["kid","子ども向けコーチ",`${kd.length}/${ks}`],["crew","コーナーチーム",`${Object.keys(G.crew||{}).length}`]].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
+  const keep=campSubOn("keeper"),tab=UI.stTab==="keeper"&&!keep?"coach":UI.stTab||"coach";
+  return `<div class="seg sttabs">${[["coach","ムエタイコーチ",`${st.length}/${n}`],["kid","子ども向けコーチ",`${kd.length}/${ks}`],["crew","コーナーチーム",`${Object.keys(G.crew||{}).length}`],...(keep?[["keeper","ペット係",G.petKeeper&&G.petKeeper.lv?"1":"0"]]:[])].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
    ${tab==="coach"?`<p class="meta">コーチ枠はジムのランクと公認リングで増える · 練習内容に合ったコーチは一番うまい選手にボーナス · 研修すると腕が上がるが給料も上がる</p>
      <h4 class="sth">地元のコーチ</h4><div class="staffs">${coach("local")}</div>${tierBlock("champ","元チャンピオン",coach)}${tierBlock("intl","外国人コーチ",coach)}`
    :tab==="kid"?`<p class="meta">コーチ枠は使わない · 枠は講習場に応じて増える · 1人ごとに子どもの席が増える（生徒は最大 ${STU_MAX_KIDS}人）</p><p class="meta ${studentDemand(G)>studentCap(G)?"goldt":""}">入門希望が席より多いときにお得 · いまの入門希望 ${studentDemand(G)} · 受け入れ枠 ${studentCap(G)}</p><div class="staffs">${dept(KIDS,kd,kd.length>=ks)}</div>`
-   :(typeof crewHTML==="function"?crewHTML():"")}`;}
+   :tab==="keeper"?keeperHTML():(typeof crewHTML==="function"?crewHTML():"")}`;}
 // v1.9: a fighter who wants to join is the headline of the camp tab
 function recruitHTML(recs){if(!recs.length)return "";
   return `<section class="px card recruit"><h3><span class="newb">NEW!</span> 入門希望の選手</h3>${recs.map(([id])=>{const f=G.F[id];
@@ -1728,10 +1740,10 @@ function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,
   const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;};
   const pity=GB.box==="loy"?LG_PITY:GB.box==="xmas"?XG_PITY:GACHA_PITY,left=gbPityLeft(),base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,c1=free?0:base,c10=base*Math.max(0,10-Math.min(free,10)),d=G.dust||0;
   return `<div class="gbfoot ${GB.box}">
+   <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>1回引く · ${c1?c1+"✦":"無料！"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>10回引く · ${c10}✦</button></div>
    ${feat.length?`<div class="gbfeat"><small>このガチャの注目カード</small><div>${feat.map(k=>{const C=CARDS[k];return `<button class="gbf" data-act="cardinfo" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c}"><span style="background-image:url(${img(k)})"></span><b>${C.r}</b>${(G.cards||{})[k]?"<i>所持</i>":""}</button>`;}).join("")}</div></div>`:""}
    <div class="gbinfo"><div class="gbpb"><span>SSR確定まであと <b>${left}</b> 回</span><div class="gbmeter"><i style="width:${Math.min(100,(pity-left)/pity*100)}%"></i></div></div><span class="gbown">🃏 ${own}/${P.length}</span></div>
-   <div class="gbrates"><small>排出率</small>${GB_RATES[GB.box].map(([r,p])=>`<span style="color:${CARD_R[r].c}">${r} ${p}%</span>`).join("")}</div>
-   <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>1回引く · ${c1?c1+"✦":"無料！"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>10回引く · ${c10}✦</button></div></div>`;}
+   <div class="gbrates"><small>排出率</small>${GB_RATES[GB.box].map(([r,p])=>`<span style="color:${CARD_R[r].c}">${r} ${p}%</span>`).join("")}</div></div>`;}
 /* v1.91.71 (Man): a fresh popup for the manager's face only — the v1.90 Loy Krathong list is retired */
 const PATCH_AV={id:"1.91.71",ver:"Muay Thai Moe v1.91",title:"マネージャーに見た目ができた",lead:"ドット絵キャラもアニメ風の半身絵も、自分で着せ替えできるようになった。設定 → キャラを編集 から選べる",items:[
  ["🧑‍💼","あなたのアニメ風立ち絵","マネージャーにも女の子たちと同じタッチの半身絵。性別・髪型・帽子・髪色・肌の色・目の色・服・服の色・ズボン・メガネ、選んだものがすべて反映。表情は6種類試せる"],
@@ -1968,7 +1980,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="settings")body=settingsHTML();if(m.type==="hof")body=typeof hofHTML==="function"?hofHTML():"";if(typeof UPG_MODAL!=="undefined"&&UPG_MODAL[m.type]){body=UPG_MODAL[m.type](m);foot=false;} /* v1.91.494: the big upgrade (arcs, ladder, relay, cards) registers its own windows */if(m.type==="invite"){body=typeof inviteHTML==="function"?inviteHTML():"";if(m.hello)foot=false;}if(m.type==="ann"){body=typeof annHTML==="function"?annHTML():"";foot=false;}if(m.type==="gaunt"){body=gauntHTML();foot=false;}if(m.type==="thief"){body=thiefHTML();foot=false;}if(m.type==="loywish"){body=loyWishHTML();foot=false;}if(m.type==="loyrules"){body=loyRulesHTML();foot=false;}if(m.type==="loyhub"){body=loyHubHTML();}
   if(m.type==="slots")body=slotsHTML(m.mode);
   if(m.type==="campacts"){body=campActsHTML();foot=!m.pick;}
-  if(m.type==="studinfo"){body=studInfoHTML();}
+  if(m.type==="studinfo"){body=studInfoHTML();}if(m.type==="cstat"){body=cstatHTML(m.k);foot=false;}
   if(m.type==="gift")body=giftHTML(m.id);
   if(m.type==="petname"){const p=(G.pets||[])[m.i];if(!p){UI.modal=null;return "";}body=`<h2>名前をつける：${esc(PETS[p.k].name)}</h2><div class="petnm"><img class="peti" src="${petIcon(p.k)}" alt=""><input id="petname" maxlength="12" value="${esc(p.name)}" autocomplete="off"></div><p class="meta">この名前はジムのいろいろなシーンに登場します</p><button class="btn primary" id="petnamebtn" data-act="petnamesave" data-v="${m.i}">名前をつける</button>`;}
   if(m.type==="card"){body=cardInfoHTML(m.id);foot=false;}
@@ -3381,6 +3393,7 @@ const ACT={
   hostshow:()=>{if(hostShow(G)){AU.cheer(1);UI.cfxIds=null;save();UI.modal={type:"campres",k:"hostshow",title:"シリチャイジムで興行を開く",cost:SHOW_COST,note:"一晩じゅう広場は満員 · 名声 +3 · ジムがきれいに · 全員の士気 +8"};render();}},
   cleardebt:()=>{if(clearDebt(G)){save();playScene(DEBT_CLEAR_SCENE,()=>{add(G,"kati","bond",5);render();},{bg:"gym",look:"casual"});}},
   campacts:()=>{UI.modal={type:"campacts"};render();},
+  cstat:d=>{UI.modal={type:"cstat",k:d.v};render();},
   studinfo:()=>{UI.modal={type:"studinfo"};render();},
   campick:d=>{UI.modal.pick=d.v;render();},campback:()=>{UI.modal.pick=null;render();},
   campok:()=>{ACT.campact({v:UI.modal.pick});},
@@ -3444,7 +3457,7 @@ const ACT={
   ybset:d=>{UI.yb[d.id]=+d.v;render();},
   ybgo:()=>ybGo(),
   firestaff:d=>{fireStaff(G,d.v);save();toast(`解雇：${STAFF[d.v].name}`);render();},
-  paydebt:()=>{const p=Math.min(10000,G.debt);G.cash-=p;G.debt-=p;save();render();},
+  paydebt:()=>{if(G.cash<10000)return;const p=Math.min(10000,G.debt);G.cash-=p;G.debt-=p;save();render();},
   sign:d=>{const f=G.F[d.v];if(G.cash<f.fee)return;
     if(!d.ok&&(weeklyNet(G)-f.wage<0||G.cash-f.fee<15000)){UI.modal={type:"signwarn",id:f.id};render();return;}UI.modal=null;G.cash-=f.fee;f.camp="player";f.met=true;spFloor(f);if(f.id==="mali"){G.flags.maliIn=G.week;G.flags.maliInAbs=gameWeek(G);}add(G,f.id,"trust",5);
     if(stageOf(G.week)==="local")G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};genOffers(G,{midweek:true});save();

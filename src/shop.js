@@ -13,13 +13,13 @@ const SHOP_ITEMS={
  tower:[
   {id:"tw_out",n:"ชุดดาวราตรี",d:"ชุดสีน้ำเงินม่วง ประกายดาวรอบตัว · ใส่ได้ทุกคนในค่าย",cost:300,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_out=1;}},
   {id:"tw_title",n:"ฉายา “ผู้พิชิตฝัน”",d:"ฉายาค่ายที่แสดงในสนามพิเศษและศึกเงา",cost:200,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_title=1;G.ptitle="ผู้พิชิตฝัน";}},
-  {id:"tw_spark",n:"แต้มดาว +5",d:"เก็บแต้มแลกการ์ด SSR ที่เลือกเองได้เร็วขึ้น",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"tw_spark",n:"ตั๋วสะสมกาชา +5",d:"นับเพิ่ม 5 ครั้ง ครบ 40 เลือกการ์ด SSR ฟรี 1 ใบ",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"tw_dust",n:"เศษดาว ×40",d:"ใช้สุ่มตู้ค่าย",cost:120,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"tw_xp",n:"ตำราซ้อมพิเศษ",d:"EXP +150 ให้นักมวยหลักทุกคน (ไม่เกินเพดานของ Arc)",cost:100,month:3,give:shopXP}],
  pvp:[
   {id:"pv_out",n:"ชุดนักสู้เงา",d:"ชุดดำแดง ประกายไฟลอยรอบตัว · ใส่ได้ทุกคนในค่าย",cost:400,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_out=1;}},
   {id:"pv_title",n:"ฉายา “ราชาเงา”",d:"ฉายาค่ายที่แสดงในสนามพิเศษและศึกเงา",cost:250,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_title=1;G.ptitle="ราชาเงา";}},
-  {id:"pv_spark",n:"แต้มดาว +5",d:"เก็บแต้มแลกการ์ด SSR ที่เลือกเองได้เร็วขึ้น",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
+  {id:"pv_spark",n:"ตั๋วสะสมกาชา +5",d:"นับเพิ่ม 5 ครั้ง ครบ 40 เลือกการ์ด SSR ฟรี 1 ใบ",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"pv_dust",n:"เศษดาว ×40",d:"ใช้สุ่มตู้ค่าย",cost:100,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"pv_xp",n:"ตำราซ้อมพิเศษ",d:"EXP +150 ให้นักมวยหลักทุกคน (ไม่เกินเพดานของ Arc)",cost:80,month:3,give:shopXP}]};
 /* the two shop outfits */

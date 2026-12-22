@@ -36,11 +36,11 @@ if(typeof scTabHTML==="function"){const o=scTabHTML;window.scTabHTML=scTabHTML=f
 /* ---- 4. spark points ---- */
 if(typeof gachaPull==="function"){const o=gachaPull;window.gachaPull=gachaPull=function(G){const r=o.apply(this,arguments);if(r&&cuOn())G.spark=(G.spark||0)+1;return r;};}
 const cuSparkPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return C.g&&!C.lg&&!C.xg&&C.r==="SSR"&&(typeof cardOpen!=="function"||cardOpen(G,k));});
-function cuSparkBar(){if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas")))return "";const n=G.spark||0;
-  return `<div class="cuspark"><span>⭐ 星ポイント <b>${n}/${CU_SPARK_COST}</b><i class="cubar"><u style="width:${Math.min(100,n/CU_SPARK_COST*100)}%"></u></i></span><button class="btn sm gold" data-act="sparkopen" ${n>=CU_SPARK_COST?"":"disabled"}>${n>=CU_SPARK_COST?"SSRを選んで交換":`あと${CU_SPARK_COST-n}回`}</button></div>`;}
-if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){let s="";try{s=cuSparkBar();}catch(e){}return s+o.apply(this,arguments);};}
+/* v1.91.517 (Man: "take the star points out, nobody knows what they are, it's clutter") — still counted quietly, nothing is lost: once there are enough, a button to pick an SSR takes the card-count's place */
+if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){const h=o.apply(this,arguments);try{if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas"))||(G.spark||0)<CU_SPARK_COST)return h;
+  return h.replace(/<span class="gbown">[^]*?<\/span>/,`<button class="btn sm gold gbpick" data-act="sparkopen">SSRを選ぶ</button>`);}catch(e){return h;}};}
 function cuSparkHTML(){const P=cuSparkPool(),n=G.spark||0;
-  return `<div class="cuspk"><h2>⭐ SSRカードと交換</h2><p class="meta">星ポイント ${CU_SPARK_COST} で、ガチャのSSRカードを1枚選べる · 所持 ${n} ポイント · 持っているカードはダブりとして強化に使える</p>
+  return `<div class="cuspk"><h2>SSRカードを1枚選ぶ</h2><p class="meta">${CU_SPARK_COST}回引いたので1枚選べます · 持っているカードは強化用に保管</p>
     <div class="cuspg">${P.map(k=>{const C=CARDS[k],o=(G.cards||{})[k];return `<button class="cuspc" data-act="sparkget" data-v="${k}" ${n>=CU_SPARK_COST?"":"disabled"}><img src="${typeof faceSrc==="function"?faceSrc(C.c,"happy"):""}" alt="" onerror="this.remove()"><b>${esc(C.t)}</b><small>${o?`所持 Lv.${o.lv||1}`:"未所持"}</small></button>`;}).join("")}</div></div>
     <div class="mfoot"><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.spark=cuSparkHTML;
