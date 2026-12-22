@@ -41,31 +41,26 @@ const dgPad=n=>String(n).padStart(2,"0");
 const dgClock=sec=>{sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?`${h}:${dgPad(m)}:${dgPad(x)}`:`${dgPad(m)}:${dgPad(x)}`;};
 const dgToMidnight=()=>{const n=new Date(),z=new Date(n);z.setHours(24,0,0,0);return (z-n)/1000;};
 const dgIcon=r=>r.card?`<span class="rch r${r.card}">${r.card}</span>`:r.treat?"🎁":"✦";
-function dgNode(state,inner){return `<i class="dgnode ${state}"><i>${inner}</i></i>`;}
+/* v1.91.517 (Man: "make it a small popup, not the whole screen, both tabs") — was a tall timeline of rows. Now tiles, one progress strip and one button.
+   Both tabs share the same four blocks (head, two rows of tiles, strip, button) so switching tabs does not move the window (v1.91.498). */
+function dgTile(st,top,r,big){return `<li class="dgtile ${st}${big?" big":""}"><small>${top}</small><i class="dgti">${dgIcon(r)}</i><b>${rewLabel(r)}</b>${st==="done"?`<em class="dgtick">✓</em>`:""}</li>`;}
+const dgHead=(l,r)=>UI.giftMsg?`<div class="dghead msg" role="status">${UI.giftMsg}</div>`:`<div class="dghead"><span class="dgstreak">${l}</span><span class="meta">${r}</span></div>`;
 function dgDayTab(){const S=dailyState(G),streak=S.claimed?S.day:S.day-1;
-  const rows=DAY_REW.map((r,i)=>{const d=i+1,done=S.claimed?d<=S.day:d<S.day,now=!S.claimed&&d===S.day,next=S.claimed&&d===S.day%7+1&&S.day<7||S.claimed&&S.day===7&&d===1;
-    const st=done?"done":now?"now":next?"next":"lock";
-    const right=done?`<b class="dgok">รับแล้ว</b>`:now?`<button class="btn primary sm" data-act="dgiftday">รับ</button>`:next?`<span class="dgcd" data-cd="mid">${dgClock(dgToMidnight())}</span>`:`<span class="dglock">🔒</span>`;
-    const sub=now?`<small class="dgsub">รับก่อนหมดวันใน <b data-cd="mid">${dgClock(dgToMidnight())}</b></small>`:next?`<small class="dgsub">เปิดพรุ่งนี้ เข้าเกมให้ทันนะ</small>`:"";
-    return `<li class="dgrow ${st} ${d===7?"big":""}">${dgNode(st,done?"✓":d)}<div class="dgcard"><div class="dgt"><small>วันที่ ${d}</small><b>${dgIcon(r)} ${rewLabel(r)}</b>${sub}</div>${right}</div></li>`;}).join("");
+  const rows=DAY_REW.map((r,i)=>{const d=i+1,st=(S.claimed?d<=S.day:d<S.day)?"done":!S.claimed&&d===S.day?"now":"lock";return dgTile(st,`วันที่ ${d}`,r,d===7);}).join("");
   const R=dailyRun(G),into=R.run%RUN_SR,left=RUN_SR-into,gotToday=R.claimed&&R.run>0&&into===0,srToday=!R.claimed&&left===1;
-  const srBar=`<div class="dgsr${srToday?" hot":""}"><span class="dgsrt"><span class="rch rSR">SR</span> ต่อเนื่องครบ ${RUN_SR} วัน รับการ์ด SR</span><span class="dgsrn">${gotToday?"ได้แล้ววันนี้!":srToday?"รับวันนี้ได้เลย!":`อีก <b>${left}</b> วัน`}</span><i class="dgsrbar"><s style="width:${gotToday?100:into/RUN_SR*100}%"></s>${[1,2,3].map(k=>`<u style="left:${k*25}%"></u>`).join("")}</i></div>`;
-  return `<div class="dghead"><span class="dgstreak">🔥 ต่อเนื่อง <b>${streak}</b> วัน</span><span class="meta">ขาดวันเดียว นับวันที่ 1 ใหม่</span></div>${srBar}${S.reset?`<p class="dgwarn">เมื่อวานไม่ได้เข้า เริ่มนับวันที่ 1 ใหม่แล้ว</p>`:""}<ol class="dgline" style="--fill:${Math.min(1,(S.claimed?S.day:S.day-1)/6)}">${rows}</ol>`;}
-/* the line fills node by node: the nodes are evenly spaced, the minutes are not */
-function dgPlayFill(sec){const m=sec/60,T=PLAY_TIERS.map(t=>t.min);if(m>=T[T.length-1])return 1;let i=T.findIndex(x=>m<x);if(i<=0)return 0;return Math.min(1,(i-1+(m-T[i-1])/(T[i]-T[i-1]))/(T.length-1));}
-function dgPlayTab(){const P=playGet(),got=playGot(G),nxt=PLAY_TIERS.findIndex(T=>P.sec<T.min*60);
-  const rows=PLAY_TIERS.map((T,i)=>{const ok=P.sec>=T.min*60,has=got.includes(i),st=has?"done":ok?"now":i===nxt?"next":"lock";
-    const right=has?`<b class="dgok">รับแล้ว</b>`:ok?`<button class="btn primary sm" data-act="dgiftplay" data-v="${i}">รับ</button>`:i===nxt?`<span class="dgcd" data-cd="play" data-min="${T.min}">${dgClock(T.min*60-P.sec)}</span>`:`<span class="dglock">🔒</span>`;
-    return `<li class="dgrow ${st} ${i===3?"big":""}">${dgNode(st,has?"✓":`${T.min}'`)}<div class="dgcard"><div class="dgt"><small>เล่นครบ ${T.min} นาที</small><b>${dgIcon(T)} ${rewLabel(T)}</b>${i===nxt?`<small class="dgsub">นับเฉพาะตอนเล่นอยู่</small>`:""}</div>${right}</div></li>`;}).join("");
-  const full=P.sec>=PLAY_MAX;
-  return `<div class="dghead"><span class="dgstreak">⏱ วันนี้เล่นไปแล้ว <b data-cd="played">${Math.floor(P.sec/60)}</b> นาที</span><span class="meta">${full?"ครบ 1 ชั่วโมงแล้ว พรุ่งนี้เริ่มนับใหม่":"สูงสุดวันละ 1 ชั่วโมง"}</span></div><ol class="dgline" style="--fill:${dgPlayFill(P.sec)}">${rows}</ol>${full?`<p class="meta dgfoot">รอบใหม่เริ่มใน <b data-cd="mid">${dgClock(dgToMidnight())}</b></p>`:""}`;}
-function dgiftHTML(){const tab=UI.dgTab||(dailyState(G).claimed&&playReady(G)?"play":"day"),last=UI.giftMsg;UI.dgTab=tab;
+  const strip=`<div class="dgsr${srToday?" hot":""}"><span class="dgsrt"><span class="rch rSR">SR</span> ครบ ${RUN_SR} วัน รับการ์ด SR</span><span class="dgsrn">${gotToday?"ได้แล้ววันนี้!":srToday?"รับวันนี้ได้เลย!":`อีก <b>${left}</b> วัน`}</span><i class="dgsrbar"><s style="width:${gotToday?100:into/RUN_SR*100}%"></s></i></div>`;
+  const btn=S.claimed?`<button class="btn dgmain" disabled>รับแล้ว · รับใหม่ในอีก <b data-cd="mid">${dgClock(dgToMidnight())}</b></button>`:`<button class="btn primary dgmain" data-act="dgiftday">รับ ${rewLabel(DAY_REW[S.day-1])}</button>`;
+  return `${dgHead(`🔥 ต่อเนื่อง <b>${streak}</b> วัน`,S.reset?"เมื่อวานขาด เริ่มวันที่ 1 ใหม่":"ขาดวันเดียว เริ่มใหม่")}<ol class="dgtiles">${rows}</ol>${strip}${btn}`;}
+function dgPlayTab(){const P=playGet(),got=playGot(G),nxt=PLAY_TIERS.findIndex(T=>P.sec<T.min*60),rdy=PLAY_TIERS.findIndex((T,i)=>P.sec>=T.min*60&&!got.includes(i)),full=P.sec>=PLAY_MAX;
+  const rows=PLAY_TIERS.map((T,i)=>dgTile(got.includes(i)?"done":P.sec>=T.min*60?"now":"lock",`เล่นครบ ${T.min} นาที`,T)).join("");
+  const strip=`<div class="dgsr"><span class="dgsrt">${full?"ครบ 1 ชั่วโมงแล้ว":"นับเฉพาะตอนเล่นอยู่"}</span><span class="dgsrn"><b data-cd="played">${Math.floor(P.sec/60)}</b> / 60 นาที</span><i class="dgsrbar"><s style="width:${Math.min(100,P.sec/PLAY_MAX*100)}%"></s></i></div>`;
+  const btn=rdy>=0?`<button class="btn primary dgmain" data-act="dgiftplay" data-v="${rdy}">รับ ${rewLabel(PLAY_TIERS[rdy])}</button>`:nxt>=0?`<button class="btn dgmain" disabled>ชิ้นต่อไปในอีก <b data-cd="play" data-min="${PLAY_TIERS[nxt].min}">${dgClock(PLAY_TIERS[nxt].min*60-P.sec)}</b></button>`:`<button class="btn dgmain" disabled>รับครบแล้ว · รับใหม่ในอีก <b data-cd="mid">${dgClock(dgToMidnight())}</b></button>`;
+  return `${dgHead(`⏱ วันนี้เล่นไปแล้ว <b data-cd="played">${Math.floor(P.sec/60)}</b> นาที`,"วันละ 1 ชั่วโมง")}<ol class="dgtiles two">${rows}</ol>${strip}${btn}`;}
+function dgiftHTML(){const tab=UI.dgTab||(dailyState(G).claimed&&playReady(G)?"play":"day");UI.dgTab=tab;
   const dDot=dailyState(G).claimed?"":`<i class="dgdot"></i>`,pDot=playReady(G)?`<i class="dgdot"></i>`:"";
   return `<h2>${GIFT_PX} ของขวัญประจำวัน</h2>
    <div class="seg dgtabs"><button data-act="dgtab" data-v="day" aria-pressed="${tab==="day"}">เช็กอินรายวัน${dDot}</button><button data-act="dgtab" data-v="play" aria-pressed="${tab==="play"}">เวลาเล่น${pDot}</button></div>
-   ${last?`<div class="gmsg">${last}</div>`:""}
-   ${tab==="day"?dgDayTab():dgPlayTab()}
-   <div class="mfoot"><button class="btn" data-act="dgiftclose">ปิด</button></div>`;}
+   ${tab==="day"?dgDayTab():dgPlayTab()}`;}
 /* live countdowns: update the clocks every second without re-rendering the page */
 setInterval(()=>{try{if(!UI.modal||UI.modal.type!=="dgift")return;const m=dgToMidnight(),P=playGet();
   document.querySelectorAll('[data-cd="mid"]').forEach(e=>{e.textContent=dgClock(m);});

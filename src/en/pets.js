@@ -68,20 +68,18 @@ function petPlayMode(G,i,mi){const p=pst(G,pv(G)[i]);if(!p||p.wk===gameWeek(G)||
 petsRowHTML=function(){const P=pv(G);if(!P.length)return "";const n=P.filter(p=>p.wk!==gameWeek(G)&&!away(G,p)).length;
   return `<button class="campact petbtn" data-act="petsopen"><span class="peticons">${P.slice(0,5).map(p=>petThumb(p.k)).join("")}</span><span><small>🐾 Camp pets: ${P.length}</small><b>${n?`Can still play with ${n} more`:"All played this week ✓"}</b></span></button>`;};
 const bar=(v,m,c)=>`<i class="pbar"><b style="width:${Math.round(100*Math.min(1,v/m))}%;background:${c}"></b></i>`;
-XMODAL.pets=m=>{const P=pv(G);if(m.i!=null&&P[m.i]){const p=pst(G,P[m.i]),D=PX[p.k],done=p.wk===gameWeek(G),aw=away(G,p);
-    return {foot:false,body:`<div class="petdet"><div class="pdh">${petThumb(p.k,"big")}<div><h2>${esc(p.name)} <small>Lv.${p.lv}</small></h2><p class="meta">${esc(PETS[p.k].name)}${p.fav&&G.F[p.fav]?` · best buddy of ${esc(G.F[p.fav].name)}`:""}</p></div></div>
-     <div class="pstat"><span>EXP</span>${bar(p.lv>=PMAX?1:p.xp,p.lv>=PMAX?1:needXP(p.lv),"#ffd34a")}<em>${p.lv>=PMAX?"MAX":`${p.xp}/${needXP(p.lv)}`}</em></div>
-     <div class="pstat"><span>Joy</span>${bar(p.joy,100,p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a")}<em>${p.joy}${p.joy<30?" · grumpy (helps only half as much)":""}</em></div>
-     <ul class="ptal"><li><b>Weekly</b> ${esc(D.pas(p))}</li>${D.tal.map((t,j)=>`<li class="${p.lv>=[3,6,10][j]?"on":"off"}"><b>Lv.${[3,6,10][j]}</b> ${esc(t)}${p.lv>=[3,6,10][j]?"":" 🔒"}</li>`).join("")}</ul>
-     ${G.petLast&&G.petLast[p.k]?`<p class="meta">Last week: ${G.petLast[p.k]==="—"?"didn't feel like helping 😴":esc(G.petLast[p.k])}</p>`:""}
-     ${aw?`<p class="pwarn">🏃 ${esc(p.name)} ran off to play in the rice fields — back next week</p>`:done?(p.kw===gameWeek(G)?`<p class="meta pkdone">${KEEPER_NAME} took them out to play ✓</p>`:`<p class="meta">Played this week ✓</p>`):`<div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>joy +${M[1]} · EXP +${M[2]}${M[3]?` · ฿${M[3]}`:""}</small></button>`).join("")}</div>`}
-     <div class="mfoot"><button class="btn ghost" data-act="petsopen">◂ All pets</button><button class="btn ghost" data-act="petren" data-v="${m.i}">Rename</button></div></div>`};}
-  return {foot:true,body:`<h2>🐾 Camp pets</h2><p class="meta">Play with each pet once a week — it doesn't use your camp activity · happy pets help more · their help is rolled each week, like training</p>
-   <div class="petgrid">${P.map((p0,i)=>{const p=pst(G,p0),aw=away(G,p),done=p.wk===gameWeek(G),D=PX[p.k];return `<div class="petcard ${aw?"away":done?"done":""}">${petThumb(p.k)}
-     <div class="pcm"><span class="pc1"><b>${esc(p.name)}</b> <small>Lv.${p.lv}</small><button class="pcdet" data-act="petdet" data-v="${i}">Details ›</button></span><span class="pcj"><small>Happiness</small>${bar(p.joy,100,p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a")}</span>
-     <small class="pc2">${esc(D?D.pas(p):"")}</small></div>
-     <div class="pcact">${aw?`<span class="pwarn">🏃 Off in the rice fields — back next week</span>`:done?(p.kw===gameWeek(G)?`<span class="meta pkdone">${KEEPER_NAME} took them out to play ✓</span>`:`<span class="meta">Played this week ✓</span>`):(D?D.modes:[]).map((M,j)=>`<button class="btn sm petbtn${M[3]?" paid":""}" data-act="petgo" data-v="${i}:${j}">${esc(M[0])}${M[3]?`<small class="pcost">฿${M[3]}</small>`:""}</button>`).join("")}
-     </div></div>`;}).join("")}</div>`};}; /* v1.91.211 (Man: the pet card felt busy) — details moved next to the name, play buttons gold */
+const joyC=p=>p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a";
+/* v1.91.517 (Man): the pet window is a small popup. List: every pet at once, one line each — level, joy, one button.
+   Then that pet's own popup: a wide gold "surprise me", the three games under it, and the rest folded. The keeper is hired in Camp › Staff. */
+XMODAL.pets=m=>{const P=pv(G);if(m.i!=null&&P[m.i]){const p=pst(G,P[m.i]),D=PX[p.k],done=p.wk===gameWeek(G),aw=away(G,p),tn=[3,6,10];
+    return {foot:false,body:`<div class="petdet"><div class="pdh">${petThumb(p.k,"big")}<div><h2>${esc(p.name)} <small>Lv.${p.lv}</small></h2><div class="pcj"><small>Joy</small>${bar(p.joy,100,joyC(p))}</div></div></div>
+     ${aw?`<p class="pwarn">🏃 Ran off to the fields, back next week</p>`:done?`<p class="pkdone">${p.kw===gameWeek(G)?`${KEEPER_NAME} already took them out ✓`:"Played this week ✓"}</p>`:`<button class="btn gold prand" data-act="petgo" data-v="${m.i}:r">Surprise me</button>
+     <div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>${M[3]?`<i>฿${M[3]}</i> · `:""} Joy +${M[1]} · EXP +${M[2]}</small></button>`).join("")}</div>`}
+     <details class="pmore"><summary>Skills and level</summary><div class="pstat"><span>EXP</span>${bar(p.lv>=PMAX?1:p.xp,p.lv>=PMAX?1:needXP(p.lv),"#ffd34a")}<em>${p.lv>=PMAX?"MAX":`${p.xp}/${needXP(p.lv)}`}</em></div>
+     <ul class="ptal"><li><b>Weekly</b> ${esc(D.pas(p))}</li>${p.joy<30?`<li>Feeling down · only half the help</li>`:""}${D.tal.map((t,j)=>`<li class="${p.lv>=tn[j]?"on":"off"}"><b>Lv.${tn[j]}</b> ${esc(t)}${p.lv>=tn[j]?"":" 🔒"}</li>`).join("")}${G.petLast&&G.petLast[p.k]?`<li>Last week: ${G.petLast[p.k]==="—"?"didn't feel like helping 😴":esc(G.petLast[p.k])}</li>`:""}</ul><button class="btn sm ghost" data-act="petren" data-v="${m.i}">Rename</button></details>
+     <button class="btn sm ghost pback" data-act="petsopen">◂ All pets</button></div>`};}
+  return {foot:false,body:`<h2>🐾 Camp pets</h2><p class="meta plead">Play once a week each · happier pets help more</p>
+   <div class="petlist">${P.map((p0,i)=>{const p=pst(G,p0),aw=away(G,p),done=p.wk===gameWeek(G);return `<div class="petln${aw||done?" done":""}">${petThumb(p.k)}<div class="pln"><b>${esc(p.name)} <small>Lv.${p.lv}</small></b><span class="pcj"><small>Joy</small>${bar(p.joy,100,joyC(p))}</span></div><button class="btn sm ${aw||done?"ghost":"gold"}" data-act="petdet" data-v="${i}" aria-label="${esc(p.name)}">${aw?"Away":done?"✓ Done":"Play"}</button></div>`;}).join("")}</div>`};};
 for(const k of Object.keys(PX)){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:"hearts"};CFX["pet_"+k+"_no"]={bg:PX[k].bg,cap:"",row:"idle",fx:"z"};CFX["pet_"+k+"_run"]={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};}
 const PIMG={};const petImg=k=>{if(!PET_ART.has(k))return null;if(!(k in PIMG)){const i=new Image();i.src=ASSET+"pet_"+k+".webp";PIMG[k]=i;}const i=PIMG[k];return i.complete&&i.naturalWidth?i:null;};
 /* 8-bit sprite sheets: 4 walk frames side by side (frame sizes below) */
@@ -116,7 +114,9 @@ Object.assign(ACT,{
   petsopen:()=>{UI.modal={type:"pets"};render();},
   petdet:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
   petplay:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},            /* the old chip now opens the pet */
-  petgo:d=>{const [i,mi]=String(d.v).split(":").map(Number);const r=petPlayMode(G,i,mi);if(!r)return;if(r.err){toast(r.err);return;}AU.sfx&&AU.sfx(r.res==="ok"?"level":"ui");setTimeout(()=>AU.petVoice&&AU.petVoice(r.p.k),180);
+  petgo:d=>{let [i,mi]=String(d.v).split(":").map(Number);
+    if(isNaN(mi)){const M=PX[(pv(G)[i]||{}).k].modes,F=M.map((x,j)=>j).filter(j=>!M[j][3]);mi=F[Math.floor(Math.random()*F.length)];} /* "surprise me" never spends money */
+    const r=petPlayMode(G,i,mi);if(!r)return;if(r.err){toast(r.err);return;}AU.sfx&&AU.sfx(r.res==="ok"?"level":"ui");setTimeout(()=>AU.petVoice&&AU.petVoice(r.p.k),180);
     const p=r.p,fav=p.fav&&G.F[p.fav]&&G.F[p.fav].camp==="player"?[p.fav]:roster(G).slice(0,1).map(f=>f.id);UI.cfxIds=fav;
     const note=r.res==="ok"?`${p.name}${r.line} · ${PETS[p.k].eff} · joy ${p.joy} · EXP +${r.M[2]}${r.up?` · 🎉 Level up! Lv.${p.lv}`:""}`
       :r.res==="no"?`${p.name}${r.line} · not in the mood today (EXP +3) — try again next week`:`${p.name}${r.line} · back next week; no help to the camp until then`;
@@ -165,7 +165,6 @@ Object.assign(ACT,{
     toast(`${K?`${KEEPER_NAME} Upgrade to Lv.${lv}`:`Hire ${KEEPER_NAME}`}${got.length?` · took ${got.join(", ")} out to play right away`:""}`);got.length&&AU.petVoice&&AU.petVoice((pv(G).find(p=>p.name===got[0])||{}).k);save();render();},
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME} has gone home`);save();render();}});
 window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
-{const om=XMODAL.pets;XMODAL.pets=m=>{const r=om(m);if(!r||!r.body||m.i!=null)return r;return {...r,body:r.body.replace('<div class="petgrid">',keeperHTML()+'<div class="petgrid">')};};}
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
 try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
 })();

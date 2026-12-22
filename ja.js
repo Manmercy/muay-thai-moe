@@ -9317,7 +9317,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.516";
+const VERSION="1.91.517";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10076,22 +10076,14 @@ function homeHTML(){const R=roster(G);
   return `${rinNoteHTML()}${sgoalHTML()}${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join("と")} が入門希望</b><small>タップで契約を見る</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="シリチャイ・ムエタイジムの全景 · タップでジムメニュー"></canvas><button class="campcam" data-act="showcase" aria-label="ジム自慢カード">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 ジム自慢カード</button><button class="btn sm" data-act="merchopen">📦 在庫</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 トロフィールーム</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ジムの飾りつけ</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="四地方王座戦へ遠征"><span class="triptag">遠征</span></button>`:""}
     </div>
-    ${homeWeekHTML()}${ytChipHTML()}${petsRowHTML()}${homeLvHTML(lv)}</section>
+    ${homeLvHTML(lv)}${homeWeekHTML()}${ytChipHTML()}${petsRowHTML()}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
-function homeGoalText(){if(typeof rgGoal==="function"){const rg=rgGoal();if(rg)return rg;}const st=stageOf(G.week);const rows=standings(G,"A");const i=rows.findIndex(r=>r.f.camp==="player");const me=i<0?null:rows[i].f;
-  const now=me?` · いま${esc(me.name)}順位 ${i+1}`:"";
-  if(st==="local")return `20週目までに地区大会ベスト4に入る${now}`;
-  if(st==="district"){const inQ=[...G.qual.A,...G.qual.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inQ?`40週目までに郡大会ベスト4に入って、県大会へ${now}`:"今年は郡大会で敗退 · ジムを鍛えて来年に";}
-  return goalText().replace(/^🎯 /,"");}
-/* v1.91.481 (Man: "the goal + 3 steps card takes too much room") — one slim row: the goal (tap → rankings) and the camp-activity chip.
-   Training and fights are already flagged by the tab dot and the end-week button. */
-function homeWeekHTML(){const campOk=!!G.campUsed;const gt=homeGoalText();const m=gt.match(/^(.*?)(?: ภายในสัปดาห์ (\d+))?(?: · ตอนนี้(.*))?$/)||[];
-  const main=m[1]||gt,wk=m[2]?+m[2]:0,left=wk?wk-G.week:0,sub=[m[3]||"",wk?(left>0?`残り ${left}週`:"今週決着！"):""].filter(Boolean).join(" · ");
-  return `<section class="hweek slim"><button class="hgoal" data-act="goalrank"><span class="hg-ic" aria-hidden="true">🎯</span><span class="hg-t"><b>${main}</b>${sub?`<small>${sub}</small>`:""}</span><span class="chev">▸</span></button>
-   <button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>ジム活動</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ 選択済み":"選ぶ ▸"}</b></button></section>`;}
-function homeLvHTML(lv){const t=facTotal(G),nxt=lv>=CAMP_LV_MAX?null:CAMP_LV_STEPS[lv+1],prev=CAMP_LV_STEPS[lv];const repNeed=nxt&&campRepShort(lv+1);const pct=nxt?Math.round((t-prev)/(nxt-prev)*100):100;
-  return `<button class="hlv" data-act="camplv"><span class="hlv-t"><small>ジムのランク</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></span><span class="hlv-bar"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span><small class="hlv-n">${nxt?campNextText(lv):"ジムは最高ランク"} · 生徒 ${students(G)}/${studentCap(G)}</small><span class="chev">▸</span></button>`;}
+/* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
+function homeWeekHTML(){const campOk=!!G.campUsed;
+  return `<section class="hweek slim"><button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>ジム活動</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ 選択済み":"選ぶ ▸"}</b></button></section>`;}
+/* v1.91.517 (Man): a thin caption joined to the camp picture — just which level the camp is; the rest is one tap away */
+function homeLvHTML(lv){return `<button class="hlv" data-act="camplv" aria-label="ジムランク Lv.${lv} ${CAMP_LV_NAME[lv]}"><span class="hlv-t"><small>ジム Lv.${lv}</small><b>${CAMP_LV_NAME[lv]}</b></span><span class="chev">▸</span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
 function fightTimelineHTML(){const W=[0,1,2,3,4,5].map(i=>G.week+i);const B=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.b]);const nx=W.find(w=>B.some(b=>b.week===w));
   return `<section class="px ftl" aria-label="6週間の試合予定"><div class="ftl-h"><b>試合予定</b><span class="meta">今後6週間</span></div><div class="ftl-row">${W.map((w,i)=>{const bs=B.filter(b=>b.week===w);
@@ -10221,7 +10213,7 @@ const planName=(p,i)=>PRESETS[p].name+(p==="rest"||!INTENSITY[i]?"":" · "+INTEN
 function trainHTML(){const R=roster(G);if(!R.length)return "";
   // v1.13: each fighter gets her own card with the big training animation; programmes are picked in a sheet, then the week is locked in
   const tv=UI.tview==="table"?"table":UI.tview==="spar"&&typeof sparHTML==="function"?"spar":"cards";
-  return `${coachAllHTML(R)}<div class="tvbar seg" role="group" aria-label="表示"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">カード</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">選手一覧</button><button data-act="tview" data-v="spar" aria-pressed="${tv==="spar"}">スパー相手</button></div>
+  return `<div class="tvbar seg" role="group" aria-label="表示"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">カード</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">選手一覧</button><button data-act="tview" data-v="spar" aria-pressed="${tv==="spar"}">スパー相手</button></div>
    ${R.length>1&&typeof sparHTML==="function"?`<div class="spbar"><button class="btn sm${tv==="spar"?" gold":""}" data-act="tview" data-v="${tv==="spar"?"cards":"spar"}">${tv==="spar"?"◂ 練習画面に戻る":`🤝 スパー相手 · ${sparS(G).p.length}組${sparS(G).auto?" · 自動":""}${typeof featTag==="function"?featTag("spar"):""}`}</button></div>`:""}
    <div class="trwrap tv-${tv}">${tv==="spar"?sparHTML():""}${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div>${tv==="cards"?trAllHTML(R):""}</div>`;}
 /* v1.91.477 (journey review: confirming each fighter every week is the most repeated chore): one sticky button at the bottom of the training cards confirms everyone still unconfirmed with the programme already set */
@@ -10255,12 +10247,7 @@ const coachAllOn=G=>roster(G).length>=5&&(G.fac.daeng||1)>=3;
 function coachAllTodo(R){return R.filter(f=>!f.injury&&!trLocked(f));}
 function coachAllPlans(R){const ids=new Set(R.map(f=>f.id));return (G.bookings||[]).filter(b=>ids.has(b.a)&&!b.planSet&&G.F[b.a]&&G.F[b.a].camp==="player"&&!G.F[b.a].injury&&b.week-G.week<=2);}
 function coachPick(b){const op=G.F[b.b];let pl="balanced",tg="body";try{if(op&&op.a&&scouted(op.id)){pl=adviseCached(b.a,b.b,b.rounds||3).best||"balanced";const a=op.a;tg=a.stamina<=Math.min(a.foot,a.guard)?"body":a.foot<=a.guard?"legs":"head";}}catch(e){}return {pl,tg};}
-function coachAllHTML(R){if(!coachOn())return "";const T=coachAllTodo(R),P=coachAllPlans(R);
-  /* v1.91.237 (Man): a one-line strip like the news bar; the details and the confirm live in a sheet */
-  if(!T.length&&!P.length)return `<div class="castrip done"><b class="calab">クルーのおすすめ</b><span>✓ 今週はすべて決定済み</span></div>`;
-  if(!P.length&&T.length>=2)return ""; /* v1.91.480: the sticky "confirm all" bar says this already */
-  const msg=[T.length?`練習 ${T.length}人`:"",P.length?`試合プラン ${P.length}`:""].filter(Boolean).join(" · ");
-  return `<div class="castrip"><img src="${faceSrc("coach")}" alt=""><b class="calab">クルーのおすすめ</b><span>${msg} 未確定</span><button class="btn sm gold" data-act="coachsheet">見る</button></div>`;}
+/* v1.91.517 (Man: "delete this, it pushes the whole UI") — the Kru strip above the training cards is gone; the end-week button, the yellow dots and the confirm-all bar already say what is left */
 /* v1.91.238 (Man): a small popup like the update notes — one glanceable row per fighter (who trains what, who fights whom); tap a row for Kru's reason */
 function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);const ids=[...new Set([...T.map(f=>f.id),...P.map(b=>b.a)])];
   const adv={};T.forEach(f=>adv[f.id]=trainAdvice(f));
@@ -10299,12 +10286,12 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
   const say=UI.trSay&&UI.trSay.id===f.id&&UI.trSay.card?trSayHTML(f):"";
   return `<section class="px tcard ${L?"locked":""}">${say}${!L&&!f.injury?"<i class=\"tdot\" aria-label=\"メニュー未確定\"></i>":""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="データ：${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
      <span class="tr-pre">${isAway(G,f.id)?"不在":f.injury?"療養中":PRESETS[f.plan.preset].name}</span></div>
-   <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${recChip(f)}${styleBadge(f)}${typeof sparBadge==="function"?sparBadge(G,f):""}${prepLine(f)}</div>
+   <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div><div class="tc-sty">${styleBadge(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${typeof sparLineHTML==="function"&&!f.injury&&!isAway(G,f.id)?sparLineHTML(G,f).replace('class="qsup-l','class="qsup-l tcsp'):""}
     <!-- v1.91.514 (Man: "the training page doesn't need the cards; I want the Kru advice button back like before, and an auto skill-up button") -->
     <div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ 技を覚えられる</button><button class="spchip skauto" data-act="skauto" data-id="${f.id}">自動で習得</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`不在 · 戻るまであと ${awayLeft(G,f.id)}週`:"療養中"}</span>`:""}</div>
-    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">練習メニュー</button>`}${coachOn()&&!isAway(G,f.id)?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}"><img src="${faceSrc("coach")}" alt="">先生の助言</button>`:""}
+    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">練習メニュー</button>`}${coachOn()&&!isAway(G,f.id)?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}">先生の助言</button>`:""}
      ${isAway(G,f.id)?`<span class="tc-ok auto">不在 · 練習休み</span>`:autoOn(f)?`<span class="tc-ok auto">↻ 同じ作戦をあと ${autoLeft(f)}週</span>`:L?`<span class="tc-ok">✓ メニュー確定</span>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
@@ -13694,8 +13681,10 @@ function loyMailHot(m){evSettle(m);if(m.kind==="event"&&(m.ev==="kongka"||m.ev==
 /* v1.91.72 (Man): Naka League letters are green with a blinking green frame, regional letters have a blinking blue frame, the black card is black with a blinking red frame */
 function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไม่มีชื่อผู้ส่ง|no sender/i.test(f))return "black";if(/นาคา|Naka|ไม่ลงชื่อ|Unsigned/i.test(f))return "naka";if(/แชมป์ภาค|regional champ/i.test(f))return "region";return "";}
 function mailListHTML(){evMailSweep(G);const L=G.mail||[];
-  const nd=mailDelN();const bulk=!nd?"":UI.mdelAll?`<div class="mdelask"><span>Delete ${nd} letters? This can't be undone</span><button class="btn sm" data-act="mdelno">Keep</button><button class="btn sm red" data-act="mdelallok">Delete ${nd} letters</button></div>`:`<div class="mdelbar"><small>🔒 Event letters and letters still waiting on an answer are never deleted</small><button class="btn sm ghost" data-act="mdelall">🗑 Delete read (${nd})</button></div>`;
-  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${bulk}${L.length?`<div class="mlist2">${L.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||(m.ev==="xmas"&&!(typeof xmasHot==="function"&&xmasHot(G)))?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mk ${m.kind}">${{letter:"Letter",take:"収入",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery"}[m.kind]||"Letter"}</span><span class="mt"><b>${esc(m.title)}</b><small>${esc(m.from)} · 週 ${m.wk}${m.expired?" · expired":m.done?" · handled":m.expAbs!=null?` · by week ${((m.expAbs-1)%52)+1}`:""}</small></span>${mailOpen(m)?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}`;}
+  /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
+  const nd=mailDelN();const bulk=!nd?"":UI.mdelAll?`<div class="mdelask"><span>既読 ${nd}通を削除しますか？元に戻せません · イベントと未返信の手紙は残ります</span><button class="btn sm" data-act="mdelno">やめる</button><button class="btn sm red" data-act="mdelallok">削除 ${nd} letters</button></div>`:`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 既読を削除 (${nd})</button></div>`;
+  const rank=m=>m.done||m.expired?2:mailOpen(m)||!m.read?0:1,S=[0,1,2].flatMap(r=>L.filter(m=>rank(m)===r));
+  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||(m.ev==="xmas"&&!(typeof xmasHot==="function"&&xmasHot(G)))?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"収入",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"期限切れ · ":m.done?"対応済み · ":""}${esc(m.from)}</span></small></span>${mailOpen(m)?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
   if(m.kind==="take")act=m.done?`<p class="meta center">Received ${fmt(m.amt)}</p>`:`<button class="btn primary" data-act="mtake" data-v="${m.id}">Collect ${fmt(m.amt)}</button>`;
   if(m.kind==="pay")act=m.done?`<p class="meta center">${m.paid?"Paid":"Didn't pay (fame −0.3)"}</p>`:m.expired?"":`<button class="btn" data-act="mskip" data-v="${m.id}">Don't pay (fame −0.3)</button><button class="btn primary" data-act="mpay" data-v="${m.id}" ${G.cash<m.amt?"disabled":""}>Pay ${fmt(m.amt)}</button>`;
@@ -13767,7 +13756,7 @@ function caldayHTML(w){const p=(G.cal||[]).filter(c=>c.wk===w&&(c.season===(G.se
    ${n.map(b=>`<div class="calres px nx"><b>${esc(G.F[b.a].name)} vs ${esc(G.F[b.b].name)}</b><span class="meta">Booked · ${(b.tierName||TIER[b.tier].name)} · ${b.rounds} rounds</span></div>`).join("")}${!p.length&&!n.length?`<p class="meta">No camp fights this week</p>`:""}`;}
 const RANK_HELP=`<ul class="fp-list"><li><b>Win = 3 points</b> (beat a stronger fighter +1) · draw 1 · loss 0 — only "subdistrict/district" fights count</li><li><b>Weeks 1–20, subdistrict round:</b> the top 4 of each division advance to the district round</li><li><b>Weeks 21–40, district round:</b> points reset, the top 4 go to the provincial semis</li><li><b>Week 44 semis · week 49 provincial final</b>: big prize money and top fame</li><li>Temple-fair, special and off-the-books fights <b>give no points</b>, but do give money, EXP and fame</li></ul>`;
 const XMODAL={
-  mail:()=>({body:mailListHTML(),foot:true}),
+  mail:()=>({body:mailListHTML(),foot:false}),
   letter:m=>{const x=(G.mail||[]).find(y=>y.id===m.id);return x?{body:letterHTML(x),foot:false}:{body:mailListHTML(),foot:true};},
   qpick:m=>({body:qpickHTML(m.id),foot:true}),
   cashflow:()=>({body:cashflowHTML(),foot:true}),
@@ -18691,20 +18680,18 @@ function petPlayMode(G,i,mi){const p=pst(G,pv(G)[i]);if(!p||p.wk===gameWeek(G)||
 petsRowHTML=function(){const P=pv(G);if(!P.length)return "";const n=P.filter(p=>p.wk!==gameWeek(G)&&!away(G,p)).length;
   return `<button class="campact petbtn" data-act="petsopen"><span class="peticons">${P.slice(0,5).map(p=>petThumb(p.k)).join("")}</span><span><small>🐾 ジムのペット ${P.length} 匹</small><b>${n?`あと遊べるのは ${n} 匹`:"今週は全員と遊んだ ✓"}</b></span></button>`;};
 const bar=(v,m,c)=>`<i class="pbar"><b style="width:${Math.round(100*Math.min(1,v/m))}%;background:${c}"></b></i>`;
-XMODAL.pets=m=>{const P=pv(G);if(m.i!=null&&P[m.i]){const p=pst(G,P[m.i]),D=PX[p.k],done=p.wk===gameWeek(G),aw=away(G,p);
-    return {foot:false,body:`<div class="petdet"><div class="pdh">${petThumb(p.k,"big")}<div><h2>${esc(p.name)} <small>Lv.${p.lv}</small></h2><p class="meta">${esc(PETS[p.k].name)}${p.fav&&G.F[p.fav]?` · 仲良し：${esc(G.F[p.fav].name)}`:""}</p></div></div>
-     <div class="pstat"><span>EXP</span>${bar(p.lv>=PMAX?1:p.xp,p.lv>=PMAX?1:needXP(p.lv),"#ffd34a")}<em>${p.lv>=PMAX?"MAX":`${p.xp}/${needXP(p.lv)}`}</em></div>
-     <div class="pstat"><span>幸せ度</span>${bar(p.joy,100,p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a")}<em>${p.joy}${p.joy<30?" · ご機嫌ななめ（ジムへの効果は半分）":""}</em></div>
-     <ul class="ptal"><li><b>毎週</b> ${esc(D.pas(p))}</li>${D.tal.map((t,j)=>`<li class="${p.lv>=[3,6,10][j]?"on":"off"}"><b>Lv.${[3,6,10][j]}</b> ${esc(t)}${p.lv>=[3,6,10][j]?"":" 🔒"}</li>`).join("")}</ul>
-     ${G.petLast&&G.petLast[p.k]?`<p class="meta">先週：${G.petLast[p.k]==="—"?"今日はあまり手伝う気分じゃない 😴":esc(G.petLast[p.k])}</p>`:""}
-     ${aw?`<p class="pwarn">🏃 ${esc(p.name)}田んぼへ遊びに逃げた。来週帰ってくる</p>`:done?(p.kw===gameWeek(G)?`<p class="meta pkdone">${KEEPER_NAME}一緒に遊んだ ✓</p>`:`<p class="meta">今週は遊んだ ✓</p>`):`<div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>幸せ度 +${M[1]} · EXP +${M[2]}${M[3]?` · ฿${M[3]}`:""}</small></button>`).join("")}</div>`}
-     <div class="mfoot"><button class="btn ghost" data-act="petsopen">◂ すべてのペット</button><button class="btn ghost" data-act="petren" data-v="${m.i}">名前を変える</button></div></div>`};}
-  return {foot:true,body:`<h2>🐾 ジムのペット</h2><p class="meta">1匹につき週1回遊べる。ジム活動の枠は使わない · 幸せ度が高いほどジムを助けてくれる · 練習の結果と同じく、効果は毎週ランダム</p>
-   <div class="petgrid">${P.map((p0,i)=>{const p=pst(G,p0),aw=away(G,p),done=p.wk===gameWeek(G),D=PX[p.k];return `<div class="petcard ${aw?"away":done?"done":""}">${petThumb(p.k)}
-     <div class="pcm"><span class="pc1"><b>${esc(p.name)}</b> <small>Lv.${p.lv}</small><button class="pcdet" data-act="petdet" data-v="${i}">詳しく ›</button></span><span class="pcj"><small>幸せ度</small>${bar(p.joy,100,p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a")}</span>
-     <small class="pc2">${esc(D?D.pas(p):"")}</small></div>
-     <div class="pcact">${aw?`<span class="pwarn">🏃 田んぼへ逃走中、来週帰ってくる</span>`:done?(p.kw===gameWeek(G)?`<span class="meta pkdone">${KEEPER_NAME}一緒に遊んだ ✓</span>`:`<span class="meta">今週は遊んだ ✓</span>`):(D?D.modes:[]).map((M,j)=>`<button class="btn sm petbtn${M[3]?" paid":""}" data-act="petgo" data-v="${i}:${j}">${esc(M[0])}${M[3]?`<small class="pcost">฿${M[3]}</small>`:""}</button>`).join("")}
-     </div></div>`;}).join("")}</div>`};}; /* v1.91.211 (Man: the pet card felt busy) — details moved next to the name, play buttons gold */
+const joyC=p=>p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a";
+/* v1.91.517 (Man): the pet window is a small popup. List: every pet at once, one line each — level, joy, one button.
+   Then that pet's own popup: a wide gold "surprise me", the three games under it, and the rest folded. The keeper is hired in Camp › Staff. */
+XMODAL.pets=m=>{const P=pv(G);if(m.i!=null&&P[m.i]){const p=pst(G,P[m.i]),D=PX[p.k],done=p.wk===gameWeek(G),aw=away(G,p),tn=[3,6,10];
+    return {foot:false,body:`<div class="petdet"><div class="pdh">${petThumb(p.k,"big")}<div><h2>${esc(p.name)} <small>Lv.${p.lv}</small></h2><div class="pcj"><small>ごきげん</small>${bar(p.joy,100,joyC(p))}</div></div></div>
+     ${aw?`<p class="pwarn">🏃 田んぼへ逃走中、来週戻る</p>`:done?`<p class="pkdone">${p.kw===gameWeek(G)?`${KEEPER_NAME}が遊んでくれた ✓`:"今週は遊んだ ✓"}</p>`:`<button class="btn gold prand" data-act="petgo" data-v="${m.i}:r">おまかせで遊ぶ</button>
+     <div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>${M[3]?`<i>฿${M[3]}</i> · `:""}ごきげん +${M[1]} · EXP +${M[2]}</small></button>`).join("")}</div>`}
+     <details class="pmore"><summary>能力とレベル</summary><div class="pstat"><span>EXP</span>${bar(p.lv>=PMAX?1:p.xp,p.lv>=PMAX?1:needXP(p.lv),"#ffd34a")}<em>${p.lv>=PMAX?"MAX":`${p.xp}/${needXP(p.lv)}`}</em></div>
+     <ul class="ptal"><li><b>毎週</b> ${esc(D.pas(p))}</li>${p.joy<30?`<li>ごきげん斜め · 効果は半分</li>`:""}${D.tal.map((t,j)=>`<li class="${p.lv>=tn[j]?"on":"off"}"><b>Lv.${tn[j]}</b> ${esc(t)}${p.lv>=tn[j]?"":" 🔒"}</li>`).join("")}${G.petLast&&G.petLast[p.k]?`<li>先週：${G.petLast[p.k]==="—"?"今日はあまり手伝う気分じゃない 😴":esc(G.petLast[p.k])}</li>`:""}</ul><button class="btn sm ghost" data-act="petren" data-v="${m.i}">名前を変える</button></details>
+     <button class="btn sm ghost pback" data-act="petsopen">◂ ペット一覧</button></div>`};}
+  return {foot:false,body:`<h2>🐾 ジムのペット</h2><p class="meta plead">1匹につき週1回 · ごきげんなほどジムを助ける</p>
+   <div class="petlist">${P.map((p0,i)=>{const p=pst(G,p0),aw=away(G,p),done=p.wk===gameWeek(G);return `<div class="petln${aw||done?" done":""}">${petThumb(p.k)}<div class="pln"><b>${esc(p.name)} <small>Lv.${p.lv}</small></b><span class="pcj"><small>ごきげん</small>${bar(p.joy,100,joyC(p))}</span></div><button class="btn sm ${aw||done?"ghost":"gold"}" data-act="petdet" data-v="${i}" aria-label="${esc(p.name)}">${aw?"外出中":done?"✓ 済み":"遊ぶ"}</button></div>`;}).join("")}</div>`};};
 for(const k of Object.keys(PX)){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:"hearts"};CFX["pet_"+k+"_no"]={bg:PX[k].bg,cap:"",row:"idle",fx:"z"};CFX["pet_"+k+"_run"]={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};}
 const PIMG={};const petImg=k=>{if(!PET_ART.has(k))return null;if(!(k in PIMG)){const i=new Image();i.src=ASSET+"pet_"+k+".webp";PIMG[k]=i;}const i=PIMG[k];return i.complete&&i.naturalWidth?i:null;};
 /* 8-bit sprite sheets: 4 walk frames side by side (frame sizes below) */
@@ -18739,7 +18726,9 @@ Object.assign(ACT,{
   petsopen:()=>{UI.modal={type:"pets"};render();},
   petdet:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
   petplay:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},            /* the old chip now opens the pet */
-  petgo:d=>{const [i,mi]=String(d.v).split(":").map(Number);const r=petPlayMode(G,i,mi);if(!r)return;if(r.err){toast(r.err);return;}AU.sfx&&AU.sfx(r.res==="ok"?"level":"ui");setTimeout(()=>AU.petVoice&&AU.petVoice(r.p.k),180);
+  petgo:d=>{let [i,mi]=String(d.v).split(":").map(Number);
+    if(isNaN(mi)){const M=PX[(pv(G)[i]||{}).k].modes,F=M.map((x,j)=>j).filter(j=>!M[j][3]);mi=F[Math.floor(Math.random()*F.length)];} /* "surprise me" never spends money */
+    const r=petPlayMode(G,i,mi);if(!r)return;if(r.err){toast(r.err);return;}AU.sfx&&AU.sfx(r.res==="ok"?"level":"ui");setTimeout(()=>AU.petVoice&&AU.petVoice(r.p.k),180);
     const p=r.p,fav=p.fav&&G.F[p.fav]&&G.F[p.fav].camp==="player"?[p.fav]:roster(G).slice(0,1).map(f=>f.id);UI.cfxIds=fav;
     const note=r.res==="ok"?`${p.name}${r.line} · ${PETS[p.k].eff} · 幸せ度 ${p.joy} · EXP +${r.M[2]}${r.up?` · 🎉 レベルアップ！Lv.${p.lv}`:""}`
       :r.res==="no"?`${p.name}${r.line} · 今日は遊ぶ気分じゃない（経験値 +3）— 来週また試そう`:`${p.name}${r.line} · 来週帰ってくる。それまではジムを助けない`;
@@ -18788,7 +18777,6 @@ Object.assign(ACT,{
     toast(`${K?`${KEEPER_NAME}アップ → Lv.${lv}に読み込みました`:`雇う${KEEPER_NAME}`}${got.length?` · ${got.join(", ")}とすぐ遊んだ`:""}`);got.length&&AU.petVoice&&AU.petVoice((pv(G).find(p=>p.name===got[0])||{}).k);save();render();},
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME}は家に帰った`);save();render();}});
 window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
-{const om=XMODAL.pets;XMODAL.pets=m=>{const r=om(m);if(!r||!r.body||m.i!=null)return r;return {...r,body:r.body.replace('<div class="petgrid">',keeperHTML()+'<div class="petgrid">')};};}
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
 try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
 })();
@@ -20923,31 +20911,26 @@ const dgPad=n=>String(n).padStart(2,"0");
 const dgClock=sec=>{sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?`${h}:${dgPad(m)}:${dgPad(x)}`:`${dgPad(m)}:${dgPad(x)}`;};
 const dgToMidnight=()=>{const n=new Date(),z=new Date(n);z.setHours(24,0,0,0);return (z-n)/1000;};
 const dgIcon=r=>r.card?`<span class="rch r${r.card}">${r.card}</span>`:r.treat?"🎁":"✦";
-function dgNode(state,inner){return `<i class="dgnode ${state}"><i>${inner}</i></i>`;}
+/* v1.91.517 (Man: "make it a small popup, not the whole screen, both tabs") — was a tall timeline of rows. Now tiles, one progress strip and one button.
+   Both tabs share the same four blocks (head, two rows of tiles, strip, button) so switching tabs does not move the window (v1.91.498). */
+function dgTile(st,top,r,big){return `<li class="dgtile ${st}${big?" big":""}"><small>${top}</small><i class="dgti">${dgIcon(r)}</i><b>${rewLabel(r)}</b>${st==="done"?`<em class="dgtick">✓</em>`:""}</li>`;}
+const dgHead=(l,r)=>UI.giftMsg?`<div class="dghead msg" role="status">${UI.giftMsg}</div>`:`<div class="dghead"><span class="dgstreak">${l}</span><span class="meta">${r}</span></div>`;
 function dgDayTab(){const S=dailyState(G),streak=S.claimed?S.day:S.day-1;
-  const rows=DAY_REW.map((r,i)=>{const d=i+1,done=S.claimed?d<=S.day:d<S.day,now=!S.claimed&&d===S.day,next=S.claimed&&d===S.day%7+1&&S.day<7||S.claimed&&S.day===7&&d===1;
-    const st=done?"done":now?"now":next?"next":"lock";
-    const right=done?`<b class="dgok">受け取り済み</b>`:now?`<button class="btn primary sm" data-act="dgiftday">受け取る</button>`:next?`<span class="dgcd" data-cd="mid">${dgClock(dgToMidnight())}</span>`:`<span class="dglock">🔒</span>`;
-    const sub=now?`<small class="dgsub">今日の受け取り期限まで <b data-cd="mid">${dgClock(dgToMidnight())}</b></small>`:next?`<small class="dgsub">明日開く。忘れずに来てね</small>`:"";
-    return `<li class="dgrow ${st} ${d===7?"big":""}">${dgNode(st,done?"✓":d)}<div class="dgcard"><div class="dgt"><small>ログイン ${d}</small><b>${dgIcon(r)} ${rewLabel(r)}</b>${sub}</div>${right}</div></li>`;}).join("");
+  const rows=DAY_REW.map((r,i)=>{const d=i+1,st=(S.claimed?d<=S.day:d<S.day)?"done":!S.claimed&&d===S.day?"now":"lock";return dgTile(st,`Day ${d}`,r,d===7);}).join("");
   const R=dailyRun(G),into=R.run%RUN_SR,left=RUN_SR-into,gotToday=R.claimed&&R.run>0&&into===0,srToday=!R.claimed&&left===1;
-  const srBar=`<div class="dgsr${srToday?" hot":""}"><span class="dgsrt"><span class="rch rSR">SR</span> 連続 ${RUN_SR} 日でSRカード</span><span class="dgsrn">${gotToday?"今日はゲット！":srToday?"今日受け取れる！":`あと <b>${left}</b> 日`}</span><i class="dgsrbar"><s style="width:${gotToday?100:into/RUN_SR*100}%"></s>${[1,2,3].map(k=>`<u style="left:${k*25}%"></u>`).join("")}</i></div>`;
-  return `<div class="dghead"><span class="dgstreak">🔥 連続 <b>${streak}</b> 日</span><span class="meta">1日でも休むと1日目からやり直し</span></div>${srBar}${S.reset?`<p class="dgwarn">昨日は来なかったので、1日目から数え直しになった</p>`:""}<ol class="dgline" style="--fill:${Math.min(1,(S.claimed?S.day:S.day-1)/6)}">${rows}</ol>`;}
-/* the line fills node by node: the nodes are evenly spaced, the minutes are not */
-function dgPlayFill(sec){const m=sec/60,T=PLAY_TIERS.map(t=>t.min);if(m>=T[T.length-1])return 1;let i=T.findIndex(x=>m<x);if(i<=0)return 0;return Math.min(1,(i-1+(m-T[i-1])/(T[i]-T[i-1]))/(T.length-1));}
-function dgPlayTab(){const P=playGet(),got=playGot(G),nxt=PLAY_TIERS.findIndex(T=>P.sec<T.min*60);
-  const rows=PLAY_TIERS.map((T,i)=>{const ok=P.sec>=T.min*60,has=got.includes(i),st=has?"done":ok?"now":i===nxt?"next":"lock";
-    const right=has?`<b class="dgok">受け取り済み</b>`:ok?`<button class="btn primary sm" data-act="dgiftplay" data-v="${i}">受け取る</button>`:i===nxt?`<span class="dgcd" data-cd="play" data-min="${T.min}">${dgClock(T.min*60-P.sec)}</span>`:`<span class="dglock">🔒</span>`;
-    return `<li class="dgrow ${st} ${i===3?"big":""}">${dgNode(st,has?"✓":`${T.min}'`)}<div class="dgcard"><div class="dgt"><small>プレイ ${T.min} 分</small><b>${dgIcon(T)} ${rewLabel(T)}</b>${i===nxt?`<small class="dgsub">プレイ中の時間だけ数える</small>`:""}</div>${right}</div></li>`;}).join("");
-  const full=P.sec>=PLAY_MAX;
-  return `<div class="dghead"><span class="dgstreak">⏱ 今日のプレイ時間 <b data-cd="played">${Math.floor(P.sec/60)}</b> 分</span><span class="meta">${full?"1時間に達した。明日また数え直し":"1日最大1時間"}</span></div><ol class="dgline" style="--fill:${dgPlayFill(P.sec)}">${rows}</ol>${full?`<p class="meta dgfoot">次の回まで <b data-cd="mid">${dgClock(dgToMidnight())}</b></p>`:""}`;}
-function dgiftHTML(){const tab=UI.dgTab||(dailyState(G).claimed&&playReady(G)?"play":"day"),last=UI.giftMsg;UI.dgTab=tab;
+  const strip=`<div class="dgsr${srToday?" hot":""}"><span class="dgsrt"><span class="rch rSR">SR</span> ${RUN_SR} 日でSRカード</span><span class="dgsrn">${gotToday?"今日はゲット！":srToday?"今日受け取れる！":`あと <b>${left}</b> 日`}</span><i class="dgsrbar"><s style="width:${gotToday?100:into/RUN_SR*100}%"></s></i></div>`;
+  const btn=S.claimed?`<button class="btn dgmain" disabled>受取済み · 次まで <b data-cd="mid">${dgClock(dgToMidnight())}</b></button>`:`<button class="btn primary dgmain" data-act="dgiftday">受け取る：${rewLabel(DAY_REW[S.day-1])}</button>`;
+  return `${dgHead(`🔥 連続 <b>${streak}</b> 日`,S.reset?"昨日お休み、1日目から":"1日空くと最初から")}<ol class="dgtiles">${rows}</ol>${strip}${btn}`;}
+function dgPlayTab(){const P=playGet(),got=playGot(G),nxt=PLAY_TIERS.findIndex(T=>P.sec<T.min*60),rdy=PLAY_TIERS.findIndex((T,i)=>P.sec>=T.min*60&&!got.includes(i)),full=P.sec>=PLAY_MAX;
+  const rows=PLAY_TIERS.map((T,i)=>dgTile(got.includes(i)?"done":P.sec>=T.min*60?"now":"lock",`プレイ ${T.min} min`,T)).join("");
+  const strip=`<div class="dgsr"><span class="dgsrt">${full?"1時間達成":"プレイ中のみカウント"}</span><span class="dgsrn"><b data-cd="played">${Math.floor(P.sec/60)}</b> / 60分</span><i class="dgsrbar"><s style="width:${Math.min(100,P.sec/PLAY_MAX*100)}%"></s></i></div>`;
+  const btn=rdy>=0?`<button class="btn primary dgmain" data-act="dgiftplay" data-v="${rdy}">受け取る：${rewLabel(PLAY_TIERS[rdy])}</button>`:nxt>=0?`<button class="btn dgmain" disabled>次のギフトまで <b data-cd="play" data-min="${PLAY_TIERS[nxt].min}">${dgClock(PLAY_TIERS[nxt].min*60-P.sec)}</b></button>`:`<button class="btn dgmain" disabled>全部受取済み · 更新まで <b data-cd="mid">${dgClock(dgToMidnight())}</b></button>`;
+  return `${dgHead(`⏱ 今日のプレイ <b data-cd="played">${Math.floor(P.sec/60)}</b>分`,"1日1時間まで")}<ol class="dgtiles two">${rows}</ol>${strip}${btn}`;}
+function dgiftHTML(){const tab=UI.dgTab||(dailyState(G).claimed&&playReady(G)?"play":"day");UI.dgTab=tab;
   const dDot=dailyState(G).claimed?"":`<i class="dgdot"></i>`,pDot=playReady(G)?`<i class="dgdot"></i>`:"";
   return `<h2>${GIFT_PX} 毎日のプレゼント</h2>
    <div class="seg dgtabs"><button data-act="dgtab" data-v="day" aria-pressed="${tab==="day"}">毎日チェックイン${dDot}</button><button data-act="dgtab" data-v="play" aria-pressed="${tab==="play"}">プレイ時間${pDot}</button></div>
-   ${last?`<div class="gmsg">${last}</div>`:""}
-   ${tab==="day"?dgDayTab():dgPlayTab()}
-   <div class="mfoot"><button class="btn" data-act="dgiftclose">閉じる</button></div>`;}
+   ${tab==="day"?dgDayTab():dgPlayTab()}`;}
 /* live countdowns: update the clocks every second without re-rendering the page */
 setInterval(()=>{try{if(!UI.modal||UI.modal.type!=="dgift")return;const m=dgToMidnight(),P=playGet();
   document.querySelectorAll('[data-cd="mid"]').forEach(e=>{e.textContent=dgClock(m);});

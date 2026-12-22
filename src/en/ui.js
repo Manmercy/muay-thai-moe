@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.516";
+const VERSION="1.91.517";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -758,22 +758,14 @@ function homeHTML(){const R=roster(G);
   return `${rinNoteHTML()}${sgoalHTML()}${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" and ")} wants to join</b><small>Tap to see the contract</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="Sirichai camp overview · tap for the camp menu"></canvas><button class="campcam" data-act="showcase" aria-label="Camp card">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 Camp card</button><button class="btn sm" data-act="merchopen">📦 Stockroom</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 Trophy room</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 Decorate camp</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="Travel to fight for the Four Regions title"><span class="triptag">Travel</span></button>`:""}
     </div>
-    ${homeWeekHTML()}${ytChipHTML()}${petsRowHTML()}${homeLvHTML(lv)}</section>
+    ${homeLvHTML(lv)}${homeWeekHTML()}${ytChipHTML()}${petsRowHTML()}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
-function homeGoalText(){if(typeof rgGoal==="function"){const rg=rgGoal();if(rg)return rg;}const st=stageOf(G.week);const rows=standings(G,"A");const i=rows.findIndex(r=>r.f.camp==="player");const me=i<0?null:rows[i].f;
-  const now=me?` · now ${esc(me.name)} is ranked #${i+1}`:"";
-  if(st==="local")return `Reach the subdistrict top 4 by week 20${now}`;
-  if(st==="district"){const inQ=[...G.qual.A,...G.qual.B].some(id=>G.F[id]&&G.F[id].camp==="player");return inQ?`Reach the district top 4 by week 40 to go to the provincial final ${now}`:"Out of the district round this year · build the camp for next year";}
-  return goalText().replace(/^🎯 /,"");}
-/* v1.91.481 (Man: "the goal + 3 steps card takes too much room") — one slim row: the goal (tap → rankings) and the camp-activity chip.
-   Training and fights are already flagged by the tab dot and the end-week button. */
-function homeWeekHTML(){const campOk=!!G.campUsed;const gt=homeGoalText();const m=gt.match(/^(.*?)(?: ภายในสัปดาห์ (\d+))?(?: · ตอนนี้(.*))?$/)||[];
-  const main=m[1]||gt,wk=m[2]?+m[2]:0,left=wk?wk-G.week:0,sub=[m[3]||"",wk?(left>0?`${left} weeks`:"Decided this week!"):""].filter(Boolean).join(" · ");
-  return `<section class="hweek slim"><button class="hgoal" data-act="goalrank"><span class="hg-ic" aria-hidden="true">🎯</span><span class="hg-t"><b>${main}</b>${sub?`<small>${sub}</small>`:""}</span><span class="chev">▸</span></button>
-   <button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>Camp activity</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ Picked":"Pick ▸"}</b></button></section>`;}
-function homeLvHTML(lv){const t=facTotal(G),nxt=lv>=CAMP_LV_MAX?null:CAMP_LV_STEPS[lv+1],prev=CAMP_LV_STEPS[lv];const repNeed=nxt&&campRepShort(lv+1);const pct=nxt?Math.round((t-prev)/(nxt-prev)*100):100;
-  return `<button class="hlv" data-act="camplv"><span class="hlv-t"><small>Camp level</small><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></span><span class="hlv-bar"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span><small class="hlv-n">${nxt?campNextText(lv):"Camp fully upgraded"} · ${students(G)}/${studentCap(G)}</small><span class="chev">▸</span></button>`;}
+/* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
+function homeWeekHTML(){const campOk=!!G.campUsed;
+  return `<section class="hweek slim"><button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>Camp activity</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ Picked":"Pick ▸"}</b></button></section>`;}
+/* v1.91.517 (Man): a thin caption joined to the camp picture — just which level the camp is; the rest is one tap away */
+function homeLvHTML(lv){return `<button class="hlv" data-act="camplv" aria-label="Camp level Lv.${lv} ${CAMP_LV_NAME[lv]}"><span class="hlv-t"><small>Camp Lv.${lv}</small><b>${CAMP_LV_NAME[lv]}</b></span><span class="chev">▸</span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
 function fightTimelineHTML(){const W=[0,1,2,3,4,5].map(i=>G.week+i);const B=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.b]);const nx=W.find(w=>B.some(b=>b.week===w));
   return `<section class="px ftl" aria-label="Fight schedule, 6 weeks"><div class="ftl-h"><b>Fight schedule</b><span class="meta">next 6 weeks</span></div><div class="ftl-row">${W.map((w,i)=>{const bs=B.filter(b=>b.week===w);
@@ -903,7 +895,7 @@ const planName=(p,i)=>PRESETS[p].name+(p==="rest"||!INTENSITY[i]?"":" · "+INTEN
 function trainHTML(){const R=roster(G);if(!R.length)return "";
   // v1.13: each fighter gets her own card with the big training animation; programmes are picked in a sheet, then the week is locked in
   const tv=UI.tview==="table"?"table":UI.tview==="spar"&&typeof sparHTML==="function"?"spar":"cards";
-  return `${coachAllHTML(R)}<div class="tvbar seg" role="group" aria-label="View"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">Cards</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">Squad table</button><button data-act="tview" data-v="spar" aria-pressed="${tv==="spar"}">Sparring</button></div>
+  return `<div class="tvbar seg" role="group" aria-label="View"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">Cards</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">Squad table</button><button data-act="tview" data-v="spar" aria-pressed="${tv==="spar"}">Sparring</button></div>
    ${R.length>1&&typeof sparHTML==="function"?`<div class="spbar"><button class="btn sm${tv==="spar"?" gold":""}" data-act="tview" data-v="${tv==="spar"?"cards":"spar"}">${tv==="spar"?"◂ Back to training":`🤝 Sparring · ${sparS(G).p.length} pairs ${sparS(G).auto?" · auto":""}${typeof featTag==="function"?featTag("spar"):""}`}</button></div>`:""}
    <div class="trwrap tv-${tv}">${tv==="spar"?sparHTML():""}${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div>${tv==="cards"?trAllHTML(R):""}</div>`;}
 /* v1.91.477 (journey review: confirming each fighter every week is the most repeated chore): one sticky button at the bottom of the training cards confirms everyone still unconfirmed with the programme already set */
@@ -937,12 +929,7 @@ const coachAllOn=G=>roster(G).length>=5&&(G.fac.daeng||1)>=3;
 function coachAllTodo(R){return R.filter(f=>!f.injury&&!trLocked(f));}
 function coachAllPlans(R){const ids=new Set(R.map(f=>f.id));return (G.bookings||[]).filter(b=>ids.has(b.a)&&!b.planSet&&G.F[b.a]&&G.F[b.a].camp==="player"&&!G.F[b.a].injury&&b.week-G.week<=2);}
 function coachPick(b){const op=G.F[b.b];let pl="balanced",tg="body";try{if(op&&op.a&&scouted(op.id)){pl=adviseCached(b.a,b.b,b.rounds||3).best||"balanced";const a=op.a;tg=a.stamina<=Math.min(a.foot,a.guard)?"body":a.foot<=a.guard?"legs":"head";}}catch(e){}return {pl,tg};}
-function coachAllHTML(R){if(!coachOn())return "";const T=coachAllTodo(R),P=coachAllPlans(R);
-  /* v1.91.237 (Man): a one-line strip like the news bar; the details and the confirm live in a sheet */
-  if(!T.length&&!P.length)return `<div class="castrip done"><b class="calab">Kru says</b><span>✓ All set this week</span></div>`;
-  if(!P.length&&T.length>=2)return ""; /* v1.91.480: the sticky "confirm all" bar says this already */
-  const msg=[T.length?`Train ${T.length} fighters`:"",P.length?`Fight plans: ${P.length}`:""].filter(Boolean).join(" · ");
-  return `<div class="castrip"><img src="${faceSrc("coach")}" alt=""><b class="calab">Kru says</b><span>${msg} not confirmed yet</span><button class="btn sm gold" data-act="coachsheet">View</button></div>`;}
+/* v1.91.517 (Man: "delete this, it pushes the whole UI") — the Kru strip above the training cards is gone; the end-week button, the yellow dots and the confirm-all bar already say what is left */
 /* v1.91.238 (Man): a small popup like the update notes — one glanceable row per fighter (who trains what, who fights whom); tap a row for Kru's reason */
 function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);const ids=[...new Set([...T.map(f=>f.id),...P.map(b=>b.a)])];
   const adv={};T.forEach(f=>adv[f.id]=trainAdvice(f));
@@ -981,12 +968,12 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
   const say=UI.trSay&&UI.trSay.id===f.id&&UI.trSay.card?trSayHTML(f):"";
   return `<section class="px tcard ${L?"locked":""}">${say}${!L&&!f.injury?"<i class=\"tdot\" aria-label=\"Program not confirmed\"></i>":""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="Info ${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
      <span class="tr-pre">${isAway(G,f.id)?"Away":f.injury?"Recovering":PRESETS[f.plan.preset].name}</span></div>
-   <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${recChip(f)}${styleBadge(f)}${typeof sparBadge==="function"?sparBadge(G,f):""}${prepLine(f)}</div>
+   <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div><div class="tc-sty">${styleBadge(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${typeof sparLineHTML==="function"&&!f.injury&&!isAway(G,f.id)?sparLineHTML(G,f).replace('class="qsup-l','class="qsup-l tcsp'):""}
     <!-- v1.91.514 (Man: "the training page doesn't need the cards; I want the Kru advice button back like before, and an auto skill-up button") -->
     <div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ Skill ready</button><button class="spchip skauto" data-act="skauto" data-id="${f.id}">Auto learn</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`Away from camp · back in ${awayLeft(G,f.id)} weeks`:"Recovering"}</span>`:""}</div>
-    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">Program</button>`}${coachOn()&&!isAway(G,f.id)?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}"><img src="${faceSrc("coach")}" alt="">Kru tip</button>`:""}
+    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">Program</button>`}${coachOn()&&!isAway(G,f.id)?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}">Kru tip</button>`:""}
      ${isAway(G,f.id)?`<span class="tc-ok auto">Away from camp · no training</span>`:autoOn(f)?`<span class="tc-ok auto">↻ Same programme for ${autoLeft(f)} more weeks</span>`:L?`<span class="tc-ok">✓ Program confirmed</span>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest

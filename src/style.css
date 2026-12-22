@@ -3060,31 +3060,7 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .dgdot{position:absolute;top:4px;right:6px;width:8px;height:8px;background:#ff3b4e;box-shadow:0 0 0 2px #000}
 .dghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .dgstreak{font-size:14px}.dgstreak b{color:#f2c94c;font-size:17px}
-.dgwarn{margin:0 0 8px;padding:6px 8px;font-size:13px;color:#ffb3bb;border:1px solid rgba(255,90,110,.45);background:rgba(255,60,80,.08)}
-.dgline{list-style:none;margin:0;padding:0;position:relative;--node:30px}
-.dgline::before,.dgline::after{content:"";position:absolute;left:calc(var(--node)/2 - 3px);top:calc(var(--node)/2);width:6px;bottom:calc(var(--node)/2 + 12px)}
-.dgline::before{background:repeating-linear-gradient(#3a3156 0 4px,#2a2340 4px 8px)}
-.dgline::after{background:#f2c94c;box-shadow:0 0 6px rgba(242,201,76,.6);bottom:auto;height:calc((100% - var(--node) - 12px) * var(--fill))}
-.dgrow{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 12px;z-index:1}
-.dgnode{flex:none;width:var(--node);height:var(--node);background:#0d0a18;clip-path:polygon(30% 0,70% 0,70% 8%,84% 8%,84% 16%,92% 16%,92% 30%,100% 30%,100% 70%,92% 70%,92% 84%,84% 84%,84% 92%,70% 92%,70% 100%,30% 100%,30% 92%,16% 92%,16% 84%,8% 84%,8% 70%,0 70%,0 30%,8% 30%,8% 16%,16% 16%,16% 8%,30% 8%);display:grid;place-items:center;font-style:normal}
-.dgnode>i{width:calc(100% - 6px);height:calc(100% - 6px);clip-path:inherit;display:grid;place-items:center;font-weight:800;font-size:13px;line-height:1;font-style:normal;background:#2a2340;color:#8a80a8}
-.dgrow.done .dgnode>i{background:#f2c94c;color:#1b1530}
-.dgrow.now .dgnode{background:#f2c94c}.dgrow.now .dgnode>i{background:#c8283c;color:#fff}
-.dgrow.now .dgnode{animation:dgpulse 1s steps(2) infinite}
-.dgrow.next .dgnode>i{background:#3a3156;color:#f2c94c}
 @keyframes dgpulse{50%{filter:brightness(1.35)}}
-@media (prefers-reduced-motion:reduce){.dgrow.now .dgnode{animation:none}}
-.dgrow.big .dgnode{background:#bd83e8}
-.dgcard{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;min-height:48px;background:rgba(255,255,255,.035);border:2px solid rgba(255,255,255,.1)}
-.dgrow.now .dgcard{border-color:#f2c94c;background:rgba(242,201,76,.1)}
-.dgrow.done .dgcard{opacity:.6}.dgrow.lock .dgcard{opacity:.55}
-.dgrow.big .dgcard{border-color:rgba(189,131,232,.6)}
-.dgt{display:flex;flex-direction:column;gap:1px;min-width:0}.dgt small{font-size:12px;opacity:.7}.dgt b{font-size:14px}
-.dgt .dgsub{opacity:.85;color:#f2c94c}.dgt .dgsub b{font-size:12px}
-.dgok{font-size:13px;color:#7fd98a;white-space:nowrap}
-.dgcd{font:700 13px/1 var(--f-pixel,monospace);color:#f2c94c;background:#0d0a18;padding:5px 7px;border:1px solid rgba(242,201,76,.45);white-space:nowrap}
-.dgcd.paused{color:#8a80a8;border-color:rgba(255,255,255,.15)}
-.dglock{opacity:.6}.dgfoot{text-align:center;margin:4px 0 0}
 /* v1.91.237 (Man): camp management menu = one row of file-folder tabs joined to the panel under it */
 @media (max-width:979px){
   .csubs{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;overflow:visible;margin-bottom:0!important;padding:0 2px;border-bottom:3px solid var(--gold);position:relative;z-index:1}
@@ -3115,12 +3091,6 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 @media (max-width:440px){.hud .wk>span{max-width:112px}}
 @media (max-width:400px){.hbtns{gap:3px}.hbtns .iconbtn{width:35px;height:35px}.hbtns .iconbtn .pxi,.hbtns .iconbtn svg{width:22px;height:22px}.hud .stats{gap:8px}}
 /* v1.91.237 (Man): coach strip (one line, like the news bar) + sheet */
-.castrip{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0 0 10px;background:#120f22;box-shadow:inset 0 0 0 2px var(--gold),0 3px 0 rgba(0,0,0,.35)}
-.castrip img{width:28px;height:28px;object-fit:cover;object-position:top;flex:none}
-.castrip span{flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.castrip .btn{flex:none;min-height:34px;padding:2px 14px}
-.calab{flex:none;font-size:13px;padding:2px 6px;background:var(--gold);color:#2a1b02;font-family:"Pixelify Sans",var(--f-display)}
-.castrip.done{box-shadow:inset 0 0 0 2px #3fae6a}.castrip.done .calab{background:#3fae6a;color:#fff}.castrip.done span{color:#8ee6a8}
 .cslist{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:8px}
 .csrow{display:flex;gap:10px;padding:8px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 2px var(--line)}
 .csrow img{width:44px;height:44px;object-fit:cover;object-position:top;flex:none}
@@ -4430,8 +4400,6 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 
 /* v1.91.470 (Man: clean home, clear journey) — week card, camp level bar, full-width camp on phones, calmer cards */
 .hweek{display:grid;gap:8px;background:var(--surface);border-radius:12px;padding:10px;margin:0}
-.hgoal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;padding:2px 4px;cursor:pointer}
-.hgoal small{grid-column:1;color:var(--gold);font-size:12px}.hgoal b{grid-column:1;font-size:15px;line-height:1.35;font-weight:600}.hgoal .chev{grid-row:1/3;grid-column:2;opacity:.6}
 .hsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .hstep{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;border:0;border-radius:10px;background:var(--bg2);color:var(--fg);font:inherit;text-align:left;padding:8px;cursor:pointer}
 .hstep i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);font-size:12px;font-weight:700}
@@ -4481,7 +4449,6 @@ html[lang=en] .csubs:has(> button:nth-child(8)) button:after{line-height:1.15}
 .hstep.next{background:var(--gold);color:#2a1b02;box-shadow:inset 0 0 0 2px var(--gold-d),inset 3px 3px 0 rgba(255,255,255,.35),inset -3px -3px 0 rgba(0,0,0,.18)}
 .hstep.next i{background:rgba(0,0,0,.14);box-shadow:none}
 .hstep.ok{opacity:.55}.hstep.ok i{background:var(--green);color:#10281b;box-shadow:none}
-.hgoal small,.hlv-t small,.hstep small{font-family:var(--f-pixel);letter-spacing:.04em}
 .hlv-bar{height:8px;border-radius:0;background:repeating-linear-gradient(90deg,var(--raise) 0 8px,transparent 8px 10px)}
 .hlv-bar i{border-radius:0;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,transparent 8px 10px)}
 /* v1.91.472: tab swipe — the new page slides in from the side it came from */
@@ -4606,14 +4573,8 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 
 /* v1.91.481 slim goal row on Home */
 .hweek.slim{display:flex;gap:8px;align-items:stretch;padding:0;background:none;box-shadow:none}
-.hweek.slim .hgoal{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0}
-.hweek.slim .hg-ic{font-size:18px}
-.hweek.slim .hg-t{display:flex;flex-direction:column;min-width:0;text-align:left}
-.hweek.slim .hg-t b{font-size:14px;line-height:1.3}
-.hweek.slim .hg-t small{font-size:12px;color:var(--gold,#f2c14e)}
 .hweek.slim .hstep{flex:0 0 auto;width:auto;min-width:92px;display:flex;flex-direction:column;justify-content:center;padding:6px 10px;text-align:center}
 .hweek.slim .hstep small{font-size:11px;opacity:.8}.hweek.slim .hstep b{font-size:13px;white-space:nowrap}
-.hweek.slim .hgoal{background:var(--bg2);clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--line)}
 .hweek.slim .hstep{min-height:0;align-items:center}
 /* v1.91.475 camp menu in four groups + chips · upgrade cards */
 .cgroups button{flex:1 1 0;min-width:0;white-space:nowrap}
@@ -4792,11 +4753,7 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
    v1.91.497 capped every overlay>.modal height, but ordinary modals are drawn overflow:visible and grow while the overlay scrolls (line ~1388),
    so the cap cut the frame short and pushed the rest outside it. Keep the cap only for the full-screen profile (.fpm), which scrolls inside itself. */
 .overlay>.modal:not(.fpm){max-height:none}
-/* v1.91.498 (Man, iPhone 16 Dec: switching the daily-gift tabs made the window jump) — the window keeps one height for both tabs,
-   pinned to the top; the shorter tab just leaves room above its close button */
-.overlay:has(>.m-dgift){justify-content:flex-start}
-.modal.m-dgift{display:flex;flex-direction:column;min-height:min(calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),860px)}
-.modal.m-dgift>.mfoot{margin-top:auto}
+
 
 /* v1.91.500 Quick Mode name */
 .qnm{display:flex;gap:8px;align-items:center;margin:12px 0 6px}.qnm input{flex:1;min-width:0;font-size:16px;min-height:44px}.qnm .btn{min-height:44px}.qlb-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -5260,7 +5217,7 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .modal .acts .actbtn small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* v1.91.514 training card: Kru advice button + auto skill chip */
-.tc-btns .tcadv{display:inline-flex;align-items:center;gap:4px}.tc-btns .tcadv img{width:20px;height:20px;object-fit:cover;object-position:top}
+.tc-btns .tcadv{display:inline-flex;align-items:center;gap:4px}
 .tc-prog .spchip.skauto{background:#2a2148;color:var(--gold);box-shadow:0 0 0 2px var(--gold);animation:none}.tc-prog{display:flex;flex-wrap:wrap;gap:6px}.tc-btns .tcadv{min-width:0;white-space:nowrap}.skbar3 .skauto{white-space:nowrap}
 
 /* v1.91.514 camp header: students / want to learn / reputation at a glance */
@@ -5390,7 +5347,7 @@ html.dk .tlki{right:16px;top:8px}
 /* v1.91.516: order buttons say what they give and cost */
 .corner .opts .cpn{display:grid;gap:1px;line-height:1.25}.corner .opts .cpn small{font-size:12.5px;font-weight:600}
 /* first five weeks of a new camp: less to read — everything here comes back in week 6 */
-html.nbq .homegrid .hlv,html.nbq .offer .onote,html.nbq .offer .tchip,html.nbq .sroad,html.nbq .pre .stym,html.nbq .pre .quote,html.nbq .pre .prebox,html.nbq .pre .pcmp-h small,html.nbq .pre .pcmp~p.meta,html.nbq .castrip.done,html.nbq .cscore .cardbtn,html.nbq .cscore .cnote{display:none}
+html.nbq .homegrid .hlv,html.nbq .offer .onote,html.nbq .offer .tchip,html.nbq .sroad,html.nbq .pre .stym,html.nbq .pre .quote,html.nbq .pre .prebox,html.nbq .pre .pcmp-h small,html.nbq .pre .pcmp~p.meta,html.nbq .cscore .cardbtn,html.nbq .cscore .cnote{display:none}
 .nbrep{display:grid;gap:8px;justify-items:center;margin:6px 0 10px}.nbrep .goal{margin:0}.nbfull summary{color:var(--muted);cursor:pointer;padding:8px 0;min-height:44px;display:flex;align-items:center}
 /* v1.91.516: short phones — two tight lines per order so all of them clear the start button */
 .corner .opts .cpn small{display:block}
@@ -5398,3 +5355,71 @@ html.nbq .homegrid .hlv,html.nbq .offer .onote,html.nbq .offer .tchip,html.nbq .
  .corner .opts .cpn{line-height:1.2;min-width:0}.corner .opts .cpn{font-size:13px;white-space:nowrap}.corner .opts .cpn small{font-size:11px;letter-spacing:-.01em;white-space:nowrap}
  .fight.incorner .corner .carebtns button{min-height:40px}.fight.incorner .corner .carebtns button small{line-height:1.1;font-size:11px}}
 html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
+/* v1.91.517 (Man): training card head = name and level, style under it, the fight-plan button back at full size on the right; no record, no sparring-partner picture */
+.tcard .tc-body{min-width:0}
+.tcard .tc-h{align-items:center;gap:6px;min-height:40px}.tcard .tc-h .nm,.tcard .tc-h .lv{white-space:nowrap}
+.tc-sty{display:flex;margin-top:-2px}.tc-sty .stybadge{margin:0;font-size:12px}
+.tcard .tc-h .fpbtn{flex:none;margin-left:auto;min-height:40px;padding:5px 10px;white-space:nowrap}
+.tcard .tc-h .fpbtn b{display:inline-flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap}
+/* v1.91.517 (Man): the daily gift is a small popup — tiles, one strip, one button; same blocks and heights on both tabs */
+.modal.m-dgift{width:min(372px,calc(100vw - 32px));margin:auto;padding:14px;gap:8px}
+.m-dgift h2{font-size:19px}
+.m-dgift .dgtabs{margin:0}.m-dgift .dgtabs button{min-height:44px}
+.m-dgift .dghead{margin:0;min-height:26px;align-items:center;flex-wrap:nowrap}
+.m-dgift .dghead.msg{display:block;font-size:13px;line-height:1.5;color:#8ee6a8}
+.m-dgift .dghead .meta{font-size:13px;text-align:right}
+.dgtiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:88px;gap:6px}
+.dgtiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dgtile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;text-align:center;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1)}
+.dgtile.big{grid-column:span 2;box-shadow:inset 0 0 0 2px rgba(189,131,232,.6)}
+.dgtile small{font-size:13px;line-height:1.2;color:#b9b2d0}.dgtile b{font-size:13px;line-height:1.25}
+.dgti{font-style:normal;font-size:17px;line-height:1;min-height:20px;display:grid;place-items:center}
+.dgtile.now{background:rgba(242,201,76,.14);box-shadow:inset 0 0 0 2px #f2c94c}.dgtile.now small{color:#f2c94c}
+.dgtile.done>small,.dgtile.done>b,.dgtile.done>.dgti{opacity:.45}
+.dgtick{position:absolute;right:5px;top:3px;font-style:normal;font-weight:800;color:#7fd98a}
+.m-dgift .dgsr{margin:0}
+.dgmain{width:100%;min-height:48px;font-size:15px}.dgmain:disabled{opacity:1;color:#b9b2d0;background:rgba(255,255,255,.04)}.dgmain b{color:#f2c94c;font-variant-numeric:tabular-nums}
+@media (max-height:600px){.dgtiles{grid-auto-rows:76px}}
+/* v1.91.517 (Man): the mailbox is the same small popup as the gift box; the "letter" tag no longer picks up the paper style of .letter */
+.modal.m-mail{width:min(372px,calc(100vw - 32px));margin:auto;padding:14px;gap:8px}
+.m-mail h2{font-size:19px}.m-mail .mailh .pxi{width:24px;height:24px}
+.m-mail .mlist2{gap:5px;max-height:min(52dvh,366px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.m-mail .mrow2{padding:6px 9px;gap:8px;min-height:56px}
+.m-mail .mrow2 .mt{gap:3px}.m-mail .mrow2 .mt b{font-size:14px;line-height:1.35}
+.m-mail .mrow2 .mt small{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.3}
+.m-mail .mrow2 .mt small span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.m-mail .mrow2 em{font-style:normal;color:var(--gold);flex:none}
+.m-mail .mk{font-style:normal;font-size:13px;line-height:1.3;padding:0 5px;color:#f4ecff}
+.mk.letter{display:inline;margin:0;box-shadow:none;background:var(--line);color:#f4ecff}
+.m-mail .mdelbar{margin:0;justify-content:flex-end}.m-mail div.mdelask{margin:0}
+@media (max-height:600px){.m-mail .mlist2{max-height:46dvh}}
+/* v1.91.517 (Man): the camp activity button takes the whole row on Home */
+.hweek.slim .hstep{flex:1 1 100%;width:100%;flex-direction:row;justify-content:space-between;align-items:center;min-height:52px;padding:8px 14px}
+.hweek.slim .hstep small{font-size:15px;opacity:1;font-weight:700}.hweek.slim .hstep b{font-size:15px}
+/* v1.91.517 (Man): pets — small list popup, one line a pet, then that pet's own popup */
+.modal.m-pets{width:min(372px,calc(100vw - 32px));margin:auto;padding:14px;gap:8px}
+.m-pets h2{font-size:19px;margin:0}.m-pets h2 small{font-size:14px;color:var(--gold)}.m-pets .plead{margin:0;font-size:13px}
+.petlist{display:grid;gap:5px}
+.petln{display:grid;grid-template-columns:46px minmax(0,1fr) 78px;gap:10px;align-items:center;padding:5px 8px;min-height:54px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}
+.petln.done .psp,.petln.done .pln{opacity:.6}
+.m-pets .psp{display:block;padding:0;margin:0;border:0;background-color:transparent;width:46px}.m-pets .psp.big{width:84px}
+.petln .peti{width:46px;height:auto;image-rendering:pixelated}
+.pln{display:grid;gap:4px;min-width:0}.pln b{font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pln b small{color:var(--gold);font-weight:600}
+.m-pets .pcj small{font-size:13px;opacity:1;color:var(--muted);flex:none}
+.petln .btn{width:100%;min-height:44px;padding:4px;margin:0;white-space:nowrap}
+.petdet{display:grid;gap:9px}.petdet .pdh>div{flex:1;min-width:0;display:grid;gap:6px}
+.petdet .prand{width:100%;min-height:52px;font-size:17px}
+.m-pets .pmodes{margin:0;gap:5px}.m-pets .pmodes .btn{flex-direction:row;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:6px 12px;width:100%}
+.m-pets .pmodes b{font-size:14px}.m-pets .pmodes small{font-size:13px;color:var(--muted);opacity:1;text-align:right}.m-pets .pmodes i{font-style:normal;color:var(--gold);font-weight:700}
+.petdet .pkdone,.petdet .pwarn{margin:0;text-align:center;font-size:14px}
+.pmore summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:32px;display:flex;align-items:center}.pmore summary::before{content:"▸";margin-right:6px}.pmore[open] summary::before{content:"▾"}
+.pmore .ptal{margin:4px 0 8px;font-size:13px}.petdet .pback{justify-self:start}
+/* v1.91.517 (Man): camp level = a thin caption joined to the bottom of the camp picture */
+.homegrid .hlv{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:34px;padding:5px 12px;margin:0;background:#120f22;box-shadow:none;clip-path:none;border:0;border-bottom:2px solid var(--line);border-radius:0}
+.homegrid .hlv .hlv-t{display:flex;align-items:baseline;gap:8px;min-width:0}
+.homegrid .hlv small{font-size:13px;color:var(--gold);opacity:1}.homegrid .hlv b{font-size:13px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.homegrid>.camp-wrap>.hlv{margin-top:-10px;margin-inline:0}
+@media (min-width:980px){.homegrid>.camp-wrap>.ytchip{width:100%}.homegrid>.camp-wrap>.petbtn{width:100%;margin-inline:0}}
+@media (max-width:979px){.homegrid>.camp-wrap>.petbtn{width:calc(100% - 2*var(--hpad,10px));box-sizing:border-box}}
+@media (min-width:980px){.tcard .tc-btns .btn{padding-inline:8px;font-size:13px}}
+@media (min-width:980px){.tcard{grid-template-columns:132px minmax(0,1fr)}}
