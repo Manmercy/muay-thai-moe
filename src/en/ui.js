@@ -1677,7 +1677,15 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp&&!G.casual?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>Training MVP of the week</small><b>${esc(G.F[mvp.x.id].name)}</b><em>Stats total +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>Week ${r.week}</h2>${typeof bustBannerHTML==="function"?bustBannerHTML():""}${weekHeroHTML(r)}${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
+  /* v1.91.516 (Man: "too much to read"): the first five reports of a new camp are three numbers and what opens next; the full page folds under "ดูทั้งหมด" */
+  const nbR=typeof lean2==="function"&&lean2()&&(G.season||1)===1&&r.week<=5;
+  const full=reportFull(r,{hi,coachEarly,hu,tu,ann,cut,early});if(!nbR)return `<h2>Week ${r.week}</h2>${full}`;
+  const L=[],me=ann.find(a=>a.f.camp==="player");if(mvp)L.push([`Stats · ${G.F[mvp.x.id].name}`,"",`+${mvp.t.toFixed(1)}`,true]);
+  if(G.lean.c0!=null)L.push(["Cash",fmt(G.lean.c0),fmt(r.cash),r.cash>=G.lean.c0]);
+  if(me&&G.lean.r1){const o=G.lean.r0,n=G.lean.r1;L.push([`Rank · ${me.f.name}`,o&&o!==n?String(o):"",String(n),!o||n<=o]);}
+  return `<h2>Week ${r.week}</h2><div class="nbrep">${campDiffHTML(L)}<p class="goal">${nextGoalText()}</p>
+   ${hu.map(x=>`<p class="cr-note">♥ Closer with ${esc(G.F[x.id].name)} · Lv.${x.lv}</p>`).join("")}</div><details class="nbfull"><summary>See everything</summary>${full}</details>`;}
+function reportFull(r,{hi,coachEarly,hu,tu,ann,cut,early}){return `${typeof bustBannerHTML==="function"?bustBannerHTML():""}${weekHeroHTML(r)}${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>Bond with <b>${esc(G.F[x.id].name)}</b> rose to <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"moved up to":"dropped to"} <b>${tierIc(b)} ${b.n}</b><small class="meta">from ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
    ${ann.length&&cut?`<div class="announce"><div class="ann-h">Rankings · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">Div ${a.d}</span><span class="rk">Rank ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">${Math.max(1,20-r.week)} wks to the cut</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"In the qualifying zone":"Outside the zone"}</span>`):""}</div>`).join("")}</div>`:""}
@@ -2223,7 +2231,8 @@ function rgGoal(){const R=G&&G.region;if(!R||!R.champ||typeof RG_ORDER==="undefi
   return `🎯 Regional tour · belts ${REGION.beltTotal(G)}/${tot} · regional champs ${ch}/4${nx?` · next: challenge ${RG[nx].champ}`:""}`;}
 /* v1.91.361 (Man, after playing Way of Xian's "What next" box): the weekly report's goal line names the nearest thing coming next week; the season goal stays on the home "goal" button */
 function nextGoalText(){try{if(!G||G.ended)return goalText();const nw=G.week;
-  if(G.gt&&(G.season||1)===1){if(nw===2)return "🎯 Next week: Kru Daeng shows you chats, hearts and days out with the girls";if(nw===3)return "🎯 Next week: you can give the girls gifts";if(nw===4)return "🎯 Next week: the fight news and Kru Daeng's tips open up";}
+  if(typeof lean2==="function"&&lean2()&&(G.season||1)===1){if(nw<=6&&NEXT_OPEN[nw])return `🎯 Opens next week: ${NEXT_OPEN[nw]}`;}
+  else if(G.gt&&(G.season||1)===1){if(nw===2)return "🎯 Next week: Kru Daeng shows you chats, hearts and days out with the girls";if(nw===3)return "🎯 Next week: you can give the girls gifts";if(nw===4)return "🎯 Next week: the fight news and Kru Daeng's tips open up";}
   const bk=(G.bookings||[]).filter(b=>b.week===nw&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]);
   if(bk.length)return `🥊 Next week: ${G.F[bk[0].a].name} fights ${G.F[bk[0].b].name}${bk.length>1?` · plus ${bk.length-1} fights`:""}`;
   if(typeof HEART_SCENES!=="undefined"&&typeof heartLv==="function"){let best=null;
@@ -2833,6 +2842,9 @@ function oilPoured(C){C.phase="rub";C.t0=performance.now();AU.sfx("level");rende
     const k=document.querySelector(".oilknob");if(k)k.style.left=`calc(${(x*100).toFixed(1)}% - ${(x*56).toFixed(1)}px + 6px)`;if(x>=.95){drag=null;oilPoured(C);}});
   const up=()=>{if(!drag)return;drag=null;const k=document.querySelector(".oilknob");if(k){k.style.transition="left .2s";k.style.left="6px";setTimeout(()=>{if(k)k.style.transition="";},220);}};
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);})();
+/* v1.91.516 (Man: "too much to read"): a new camp picks from three orders in its first weeks (attack, defend, and Kru Daeng's own pick or the counter); all six open in week 6 */
+function nbCorner(U,F,rec){if(typeof nbq!=="function"||!nbq()||(U.b&&U.b.dream))return Object.keys(CORNER);const M=U.o3=U.o3||{};
+  return M[F.round]=M[F.round]||["push","defend",["push","defend","none"].includes(rec)?"counter":rec];}
 function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];const rec=aiCorner(F,A,B);
   const note=B.sta<40?"Opponent is fading":A.sta<40?"We're low on energy":A.rlanded<B.rlanded-2?"We took a lot this round":B.legs>20?"Opponent's legs getting heavy":A.rage?"Still in blood-boil!":"";
   const slots=(C.need||[]).map((k,i)=>{const g=C.got[i];return `<span class="cslot ${g==null?"":g===k?"ok":"bad"}" title="${CARE[k].name}" aria-label="${i+1}. ${CARE[k].name}"><i class="cn">${i+1}</i>${PIX[k]}</span>`;}).join('<i class="arr">›</i>');
@@ -2847,7 +2859,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()} took care of it · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"Fully refreshed!":C.q>0?"A little better":"Not much better"):"Do it in this order"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
    <div class="ohead"><b>Orders for next round</b>${coachOn()?`<button class="btn sm" data-act="chint">Coach's tip</button>`:""}</div>
-   <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
+   <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).filter(([k])=>nbCorner(U,F,rec).includes(k)).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}"><span class="cpn">${o.name}<small><em class="agv">${o.give}</em>${o.cost?` <em class="acs">${o.cost}</em>`:""}</small></span></button>`).join("")}</div>
    <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="Throw in the towel" title="Throw in the towel">${PIX.flag}</button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`Start round ${F.round+1} ▸`:"Pick an order ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint

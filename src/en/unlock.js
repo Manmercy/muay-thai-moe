@@ -60,7 +60,11 @@ function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.
 /* counted when the week closes, from what the player really did */
 {const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);
     if(R.some(f=>trLocked(f)))D.train=(D.train||0)+1;if(G.campUsed)D.act=(D.act||0)+1;if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))D.fight=(D.fight||0)+1;}}catch(e){}
-  return _wf.apply(this,arguments);};}
+  const r=_wf.apply(this,arguments);try{if(G&&G.lean&&G.lean.v>=2){G.lean.c0=G.lean.c1!=null?G.lean.c1:null;G.lean.c1=G.cash;G.lean.r0=G.lean.r1;G.lean.r1=nbRank();}}catch(e){}return r;};}
+/* v1.91.516 (Man: "the reading load is high"): weeks 1–5 of a new camp hide what it can't use yet (style.css html.nbq) */
+const nbRank=()=>{const f=roster(G)[0];if(!f)return null;const i=standings(G,f.div||"A").findIndex(r=>r.f.id===f.id);return i<0?null:i+1;}; /* the same rank the home goal shows */
+function nbq(){return lean2()&&(G.season||1)===1&&G.week<=5;}
+{const _r=render;render=function(){try{document.documentElement.classList.toggle("nbq",!!nbq());if(lean2()&&G.week===1&&G.lean.c1==null){G.lean.c1=G.cash;G.lean.r1=nbRank();}}catch(e){}return _r.apply(this,arguments);};}
 Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"Camp":"Portrait"} Opens week ${TAB_WK[d.v]}`);}});
 {const _t=ACT.tab;ACT.tab=function(d,e){if(d&&d.key&&tabLocked(d.v))return ACT.tablock(d);return _t.apply(this,arguments);};}
 
@@ -78,7 +82,7 @@ function campDiff(s){const e=campSnap(),L=[],row=(n,x,y,fx,bad)=>{const X=fx(x),
   for(const k in up)if(ATTR_LABEL[k]){const [f,x,y]=up[k].sort((p,q)=>(q[2]-q[1])-(p[2]-p[1]))[0];row(`${ATTR_LABEL[k]} · ${f.name}`,x,y,r2);}
   row("Fatigue",s.fat,e.fat,r0,1);row("Morale",s.mor,e.mor,r0);row("Trust",s.tr,e.tr,r0);row("Camp looks",s.beauty,e.beauty,r0);row("Stardust",s.dust,e.dust,r0);
   return L.slice(0,6);}
-const campDiffHTML=L=>`<ul class="cdiff">${L.map(([n,x,y,ok])=>`<li class="${ok?"up":"dn"}"><span>${esc(n)}</span><b><i>${x}</i> → ${y}</b></li>`).join("")}</ul>`;
+const campDiffHTML=L=>`<ul class="cdiff">${L.map(([n,x,y,ok])=>`<li class="${ok?"up":"dn"}"><span>${esc(n)}</span><b>${x?`<i>${x}</i> → `:""}${y}</b></li>`).join("")}</ul>`;
 /* the numbers replace the note, except where the note says something the numbers can't */
 const cnoteRest=(t,L)=>String(t||"").split(" · ").filter(p=>!L.some(r=>p.startsWith(r[0]+" ")&&/\d$/.test(p))).join(" · ");
 const CNOTE_KEEP=new Set(["promo","tape","clinicday","live","ramfuk","spar"]);

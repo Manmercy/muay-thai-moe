@@ -1677,7 +1677,15 @@ function reportHTML(){const r=G.lastReport;const ann=[];
   /* v1.91.285 (Man): the week ends on the good news first — training MVP — before the ranking board */
   const gs=(r.gains||[]).map(x=>{const t=Object.values(x.gains||{}).reduce((a,b)=>a+b,0);const top=Object.entries(x.gains||{}).sort((a,b)=>b[1]-a[1])[0];return {x,t,top};}).filter(g=>G.F[g.x.id]&&g.t>=.05).sort((a,b)=>b.t-a.t);const mvp=gs[0];
   const hi=mvp&&!G.casual?`<div class="wkhi">${mvp?`<div class="wkh mvp">${faceImg(G.F[mvp.x.id],"sm")}<span><small>今週の練習MVP</small><b>${esc(G.F[mvp.x.id].name)}</b><em>総合能力 +${mvp.t.toFixed(1)}${mvp.top&&ATTR_LABEL[mvp.top[0]]?` · ${ATTR_LABEL[mvp.top[0]]} +${mvp.top[1].toFixed(1)}`:""}</em></span></div>`:""}</div>`:"";
-  return `<h2>週のまとめ 第${r.week}</h2>${typeof bustBannerHTML==="function"?bustBannerHTML():""}${weekHeroHTML(r)}${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
+  /* v1.91.516 (Man: "too much to read"): the first five reports of a new camp are three numbers and what opens next; the full page folds under "ดูทั้งหมด" */
+  const nbR=typeof lean2==="function"&&lean2()&&(G.season||1)===1&&r.week<=5;
+  const full=reportFull(r,{hi,coachEarly,hu,tu,ann,cut,early});if(!nbR)return `<h2>週のまとめ 第${r.week}</h2>${full}`;
+  const L=[],me=ann.find(a=>a.f.camp==="player");if(mvp)L.push([`能力 · ${G.F[mvp.x.id].name}`,"",`+${mvp.t.toFixed(1)}`,true]);
+  if(G.lean.c0!=null)L.push(["所持金",fmt(G.lean.c0),fmt(r.cash),r.cash>=G.lean.c0]);
+  if(me&&G.lean.r1){const o=G.lean.r0,n=G.lean.r1;L.push([`順位 · ${me.f.name}`,o&&o!==n?String(o):"",String(n),!o||n<=o]);}
+  return `<h2>週のまとめ 第${r.week}</h2><div class="nbrep">${campDiffHTML(L)}<p class="goal">${nextGoalText()}</p>
+   ${hu.map(x=>`<p class="cr-note">♥ ${esc(G.F[x.id].name)}と仲良くなった Lv.${x.lv}</p>`).join("")}</div><details class="nbfull"><summary>すべて見る</summary>${full}</details>`;}
+function reportFull(r,{hi,coachEarly,hu,tu,ann,cut,early}){return `${typeof bustBannerHTML==="function"?bustBannerHTML():""}${weekHeroHTML(r)}${hi}${coachEarly}<p class="goal">${nextGoalText()}</p>
    ${hu.length?`<div class="heartup">${hu.map(x=>`<div class="hu">${faceImg(G.F[x.id],"sm")}<span>親密度：<b>${esc(G.F[x.id].name)}</b> が <b class="hlvn">♥ Lv.${x.lv}</b><small class="meta">${relLabel(G,G.F[x.id],x.lv,true)}</small></span></div>`).join("")}</div>`:""}
    ${tu.length?`<div class="tierup">${tu.map(x=>{const f=G.F[x.id],a=TIER_BY[x.from],b=TIER_BY[x.to],up=b.i>a.i;return `<div class="tu ${up?"up":"down"}">${faceImg(f,"sm")}<span><b>${esc(f.name)}</b> ${up?"に上がった":"に下がった"} <b>${tierIc(b)} ${b.n}</b><small class="meta">（前 ${tierIc(a)} ${a.n}</small></span></div>`;}).join("")}</div>`:""}
    ${ann.length&&cut?`<div class="announce"><div class="ann-h">順位発表 · ${STAGE_NAME[r.stage]}</div>${ann.map(a=>`<div class="ann ${a.f.camp==="player"?"me":""}">${faceImg(a.f,"sm")}<b>${esc(a.f.name)}</b><span class="meta">階級 ${a.d}</span><span class="rk">順位 ${a.pos}</span>${moveIcon(a.m)}${cut?(a.pos>cut&&a.f.camp==="player"&&early?`<span class="pill gold">締め切りまであと ${Math.max(1,20-r.week)}週</span>`:`<span class="pill ${a.pos<=cut?"green":"red"}">${a.pos<=cut?"通過圏内":"圏外"}</span>`):""}</div>`).join("")}</div>`:""}
@@ -2223,7 +2231,8 @@ function rgGoal(){const R=G&&G.region;if(!R||!R.champ||typeof RG_ORDER==="undefi
   return `🎯 地方巡業 · ベルト ${REGION.beltTotal(G)}/${tot} · 地方チャンピオン ${ch}/4${nx?` · 次は挑戦：${RG[nx].champ}`:""}`;}
 /* v1.91.361 (Man, after playing Way of Xian's "What next" box): the weekly report's goal line names the nearest thing coming next week; the season goal stays on the home "goal" button */
 function nextGoalText(){try{if(!G||G.ended)return goalText();const nw=G.week;
-  if(G.gt&&(G.season||1)===1){if(nw===2)return "🎯 来週：クルー・デーンがチャット、ハート、女の子とのお出かけを教えてくれる";if(nw===3)return "🎯 来週：女の子たちにプレゼントを渡せるように";if(nw===4)return "🎯 来週：業界ニュースとクルー・デーンのヒントが解放";}
+  if(typeof lean2==="function"&&lean2()&&(G.season||1)===1){if(nw<=6&&NEXT_OPEN[nw])return `🎯 来週開くもの: ${NEXT_OPEN[nw]}`;}
+  else if(G.gt&&(G.season||1)===1){if(nw===2)return "🎯 来週：クルー・デーンがチャット、ハート、女の子とのお出かけを教えてくれる";if(nw===3)return "🎯 来週：女の子たちにプレゼントを渡せるように";if(nw===4)return "🎯 来週：業界ニュースとクルー・デーンのヒントが解放";}
   const bk=(G.bookings||[]).filter(b=>b.week===nw&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]);
   if(bk.length)return `🥊 来週：${G.F[bk[0].a].name}の試合、相手は ${G.F[bk[0].b].name}${bk.length>1?` · ほかにも ${bk.length-1}勝`:""}`;
   if(typeof HEART_SCENES!=="undefined"&&typeof heartLv==="function"){let best=null;
@@ -2833,6 +2842,9 @@ function oilPoured(C){C.phase="rub";C.t0=performance.now();AU.sfx("level");rende
     const k=document.querySelector(".oilknob");if(k)k.style.left=`calc(${(x*100).toFixed(1)}% - ${(x*56).toFixed(1)}px + 6px)`;if(x>=.95){drag=null;oilPoured(C);}});
   const up=()=>{if(!drag)return;drag=null;const k=document.querySelector(".oilknob");if(k){k.style.transition="left .2s";k.style.left="6px";setTimeout(()=>{if(k)k.style.transition="";},220);}};
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);})();
+/* v1.91.516 (Man: "too much to read"): a new camp picks from three orders in its first weeks (attack, defend, and Kru Daeng's own pick or the counter); all six open in week 6 */
+function nbCorner(U,F,rec){if(typeof nbq!=="function"||!nbq()||(U.b&&U.b.dream))return Object.keys(CORNER);const M=U.o3=U.o3||{};
+  return M[F.round]=M[F.round]||["push","defend",["push","defend","none"].includes(rec)?"counter":rec];}
 function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];const rec=aiCorner(F,A,B);
   const note=B.sta<40?"相手がバテてきた":A.sta<40?"こっちのスタミナが少ない":A.rlanded<B.rlanded-2?"このラウンドはかなり打たれた":B.legs>20?"相手の脚が重くなってきた":A.rage?"まだ闘魂モード中！":"";
   const slots=(C.need||[]).map((k,i)=>{const g=C.got[i];return `<span class="cslot ${g==null?"":g===k?"ok":"bad"}" title="${CARE[k].name}" aria-label="${i+1}. ${CARE[k].name}"><i class="cn">${i+1}</i>${PIX[k]}</span>`;}).join('<i class="arr">›</i>');
@@ -2847,7 +2859,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}手当て済み · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"すっかりリフレッシュ！":C.q>0?"少し良くなった":"あまり良くならない"):"この順番でやる"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
    <div class="ohead"><b>次のラウンドの指示</b>${coachOn()?`<button class="btn sm" data-act="chint">クルーのアドバイス</button>`:""}</div>
-   <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
+   <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).filter(([k])=>nbCorner(U,F,rec).includes(k)).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}"><span class="cpn">${o.name}<small><em class="agv">${o.give}</em>${o.cost?` <em class="acs">${o.cost}</em>`:""}</small></span></button>`).join("")}</div>
    <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="タオルを投げる" title="タオルを投げる">${PIX.flag}</button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`開始 第${F.round+1} ▸`:"指示を選ぶ ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint
@@ -2878,7 +2890,7 @@ function cornerRateH(F){const A=F.A,B=F.B,fa=A.f.a,fb=B.f.a,left=F.rounds-F.roun
   R.range=inH&&fa.kick>=fb.clinch-1?["g","相手は接近戦が好き。離れて蹴れ"]:kickH&&fb.kick>fa.kick?["r","相手の方がキックがうまい。離れると不利"]:["y","こっちのキックが上なら使える"];
   R.clinch=kickH&&(fa.knee+fa.clinch)/2>=fb.kick-1?["g","相手はキックで間合いを支配している。詰めてキックを封じろ"]:fb.clinch>fa.clinch+2?["r","相手の首相撲の方がこっちより強い"]:["y","こっちのヒザが良ければ効く"];
   R.defend=tired?["g","まずスタミナを戻して、次のラウンドで行く"]:ahead&&last?["g","リード中、最終ラウンド。きっちり締めろ"]:behind?["r","負けている。守るだけでは確実に負ける"]:["y","安全だが、ポイントは増えない"];
-  R.none=behind&&last?["r","負けている。今の作戦では足りないかも"]:!behind&&!tired?["g","今の作戦はまだ効いている"]:["y","何も変えない"];
+  R.none=behind&&last?["r","負けている。今の作戦では足りないかも"]:!behind&&!tired?["g","今の作戦はまだ効いている"]:["y","変更なし"];
   return R;}
 // v1.82.6: colours come from simulating each order to the end; the rule-of-thumb reason is kept only when it agrees
 function cornerTrue(F){const U=UI.fight;U.otrue=U.otrue||{};if(!U.otrue[F.round]){const o=typeof cornerOdds==="function"?cornerOdds(F,48):null;U.otrue[F.round]=o;}return U.otrue[F.round];}

@@ -586,12 +586,12 @@ const TAC={focus:{auto:"As it comes",punch:"Punch",kick:"Kick",knee:"Knee",elbow
 function aiTac(f,rng){const a=f.a;const w=[["punch",a.punch],["kick",a.kick],["knee",a.knee],["elbow",a.elbow]].sort((x,y)=>y[1]-x[1])[0][0];
   return {focus:rng()<.5?"auto":w,pace:["steady","steady","fast","late"][Math.floor(rng()*4)],target:["head","body","legs"][Math.floor(rng()*3)]};}
 const CORNER={
-  none:{name:"Stick to the plan"},
-  push:{name:"Push the pressure",aggr:.2,sta:1.2,hint:"More points, but tires faster"},
-  counter:{name:"Wait and counter",aggr:-.1,ctr:.1,hint:"Safer, fewer strikes thrown"},
-  range:{name:"Keep range, kick more",w:{kick:1.5},evade:.05,hint:"Good vs inside fighters"},
-  clinch:{name:"Clinch",w:{knee:1.5},cl:.2,hint:"Good vs kickers"},
-  defend:{name:"Defend, protect the lead",aggr:-.25,guard:.08,sta:.8,hint:"Use when ahead, recovers energy"},
+  none:{name:"Stick to the plan",give:"Change nothing"},
+  push:{name:"Push the pressure",aggr:.2,sta:1.2,give:"More strikes",cost:"Tires faster",hint:"More points, but tires faster"},
+  counter:{name:"Wait and counter",aggr:-.1,ctr:.1,give:"Better counters",cost:"Fewer strikes",hint:"Safer, fewer strikes thrown"},
+  range:{name:"Keep range, kick more",w:{kick:1.5},evade:.05,give:"More kicks, better dodging",hint:"Good vs inside fighters"},
+  clinch:{name:"Clinch",w:{knee:1.5},cl:.2,give:"Hold her neck, knee her",hint:"Good vs kickers"},
+  defend:{name:"Defend, protect the lead",aggr:-.25,guard:.08,sta:.8,give:"Better guard",cost:"Fewer strikes",hint:"Use when ahead, recovers energy"},
 };
 /* v1.91.462 (Man: "each weapon should have its own feel — elbows crit and cut, counters crit, the rest stand out as much"):
    punch = combos (each punch landed in a row aims better and scores more) · kick = big points, wears down the body, head kicks can drop

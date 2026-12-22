@@ -10,32 +10,32 @@ function gtMark(k){G.gtF=G.gtF||{};G.gtF[k]=1;}
 function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return null;
   const U=UI.fight;
   if(U){if(!U.b||U.b.id!==GT_BOUT)return null;
-    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"แถบ<b>แดง</b>คือกะทิ แถบ<b>ฟ้า</b>คือคู่ชก ยาวกว่าแปลว่าเก่งกว่าด้านนั้น คู่นี้อ่อนกว่า กด<b>ขึ้นชก!</b>ได้เลย"};
-    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"หลอด<b>เขียว</b>คือเลือด หลอด<b>ทอง</b>คือแรง แรงหมดจะออกอาวุธช้าลง เลือดหมดคือแพ้น็อก"};
+    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"แถบยาวกว่าคือเก่งกว่า กด<b>ขึ้นชก!</b>"};
+    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"<b>เขียว</b>คือเลือด <b>ทอง</b>คือแรง เลือดหมดคือแพ้"};
       /* v1.91.482: the skill button is taught at the first level-up, not before she has one */
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
-      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>พักยก!</b> กดปุ่มด้านล่างตามลำดับ <b>1 → 2 → 3</b> ในกรอบ ทำถูกได้แรงคืนมากขึ้น"};
-      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"เลือก<b>คำสั่งยกถัดไป</b> เช่น บุกเพิ่มแรงกดดัน หรือป้องกันเก็บคะแนน"};
-      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"กด<b>เริ่มยก 2</b> ยกต่อไปกะทิจะชกตามคำสั่งนี้"};}
+      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>พักยก!</b> กดตามลำดับ <b>1 → 2 → 3</b> แรงจะกลับมา"};
+      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"ยกหน้าจะชกแบบไหน <b>เลือก 1 อย่าง</b>"};
+      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"กด<b>เริ่มยก 2</b>"};}
     return null;}
   /* first level-up: ring one "+" so the skill page isn't a wall */
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
-    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"ได้<b>แต้มสกิล</b>แล้ว! กด<b>+</b>อัปท่าแรก ท่าที่อัปแล้วใช้ตอนชกได้ ที่เหลือเก็บไว้อัปทีหลังได้"};
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"ได้<b>แต้มสกิล</b>! กด<b>+</b> อัปท่าแรก"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
-    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"มินิเกมซ้อม: กด<b>ต่อย!</b>ตอนเข็มวิ่งเข้า<b>ช่องทอง</b> ทั้งหมด 3 ที":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
-    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"โปรแกรม<b>สมดุล</b>ใช้ได้เลย กด<b>ยืนยันโปรแกรม</b>"};
-    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"กิจกรรมค่ายไว้เรียนสัปดาห์หน้า กด<b>จบสัปดาห์เลย</b>"};
+    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"กด<b>ต่อย!</b>ตอนเข็มเข้า<b>ช่องทอง</b>":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
+    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"กด<b>ยืนยันโปรแกรม</b>"};
+    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"กด<b>จบสัปดาห์เลย</b>"};
     if(UI.modal)return null;
-    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"มาดูกะทิซ้อมก่อน แตะแท็บ<b>ฝึก</b>"};
-      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"เลือกการซ้อมของกะทิ กด<b>โปรแกรมฝึก</b>"};}
+    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"มาซ้อม<b>กะทิ</b>กันก่อน"};
+      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"กด<b>โปรแกรมฝึก</b>"};}
     const o=(G.offers||[]).find(x=>x.first);
-    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"งานวัดมาชวนกะทิชกคืนนี้ แตะแท็บ<b>ไฟต์</b>"};
-      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"ไฟต์โชว์ไม่นับอันดับ คู่ชกอ่อนกว่า กด<b>รับไฟต์</b>"};}
-    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"พร้อมแล้ว กด<b>จบสัปดาห์</b> ไปชกที่งานวัดกัน!"};}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"กด<b>ยืนยัน</b> วันอาทิตย์นี้ทั้งค่ายช่วยกันสอน"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"สัปดาห์แรกครูแนะนำ<b>สอนคลาสพิเศษ</b> ได้เงิน ฿1,000 ทันที อันอื่นค่อยลองสัปดาห์หน้า"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
-    if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"สัปดาห์นี้มีของใหม่ แตะแท็บ<b>หน้าหลัก</b>"};
-    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"เลือก<b>กิจกรรมค่าย</b>ได้สัปดาห์ละ 1 อย่าง สอนคลาสได้เงิน มินิเกมได้ค่าพลัง"};}}
+    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"งานวัดชวนกะทิ<b>ชก</b>คืนนี้"};
+      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"แพ้ก็ไม่เสียอันดับ กด<b>รับไฟต์</b>"};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"พร้อมแล้ว ไปชกกัน!"};}
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"กด<b>ยืนยัน</b>"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"ลอง<b>สอนคลาสพิเศษ</b> ได้เงินทันที"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
+    if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"มีของใหม่ที่<b>หน้าหลัก</b>"};
+    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"<b>กิจกรรมค่าย</b> ทำได้สัปดาห์ละ 1 อย่าง"};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
   /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
@@ -45,20 +45,20 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(UI.modal)return null;
     if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
     const relNext=(!gtDone("r_chat")&&canChat(k))||!gtDone("r_heart")||G.week>=4;if(!relNext)return null;
-    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"ยังเหลือเวลาว่างนะ แตะแท็บ<b>ตัวละคร</b>":"<b>กะทิ</b>ส่งข้อความมา! แตะแท็บ<b>ตัวละคร</b>"};
+    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"มีเวลาว่าง ไปหา<b>กะทิ</b>กัน":"<b>กะทิ</b>ส่งข้อความมา!"};
     const card='.pcard:has([data-id="kati"])';
-    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"กด<b>แชท</b> ตอบให้ถูกใจ ความสนิทจะขึ้น ♥"};
-    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>หัวใจ</b>คือความสนิท ยิ่งสนิท ยิ่งได้ฉากพิเศษ ที่เดตใหม่ และเธอสู้ไม่ถอยบนเวที"};
+    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"ตอบให้ถูกใจ จะ<b>สนิทขึ้น</b> ♥"};
+    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>หัวใจ</b>คือความสนิท ยิ่งเต็ม ยิ่งมีฉากพิเศษ"};
     if(G.freeUsed||isAway(G,"kati")){gtMark("w2r");return null;}
-    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"ชวน<b>กะทิ</b>ไป<b>เที่ยว</b>ได้สัปดาห์ละ 1 ครั้ง ไปที่ที่เธอชอบ ยิ่งสนิทเร็ว"};}
+    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"ชวน<b>เที่ยว</b>ได้สัปดาห์ละ 1 ครั้ง"};}
   if(G.week>=5&&G.week<=8&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
     if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal)return null;
     if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
-    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"อีกอย่างที่ทำให้สนิทกัน แตะแท็บ<b>ตัวละคร</b>"};
-    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"ให้<b>ของขวัญ</b>ได้คนละชิ้นต่อสัปดาห์ ของที่เธอชอบได้ความสนิทเยอะ ดูว่าใครชอบอะไรได้ใน<b>ประวัติ</b>"};}
+    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"ลองให้<b>ของขวัญ</b>กะทิกัน"};
+    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"ให้ได้สัปดาห์ละ <b>1 ชิ้น</b>"};}
   /* v1.91.516: week 6 — the camp page opens (the two-way upgrade choice pops up there: unlock.js) */
   if(typeof upFirstDue==="function"&&upFirstDue()&&!UI.modal&&UI.tab!=="camp")
-    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"หน้า<b>ค่าย</b>เปิดแล้ว มาอัปเกรดค่ายอย่างแรกกัน แตะแท็บ<b>ค่าย</b>"};
+    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"หน้า<b>ค่าย</b>เปิดแล้ว มาอัปเกรดกัน"};
   return null;}
 let gtCur=null;
 function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
@@ -87,7 +87,7 @@ function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.
   ov.innerHTML=blk(`left:0;top:0;width:100%;height:${T}px`)+blk(`left:0;top:${T+H}px;width:100%;bottom:0`)+blk(`left:0;top:${T}px;width:${L}px;height:${H}px`)+blk(`left:${L+W}px;top:${T}px;right:0;height:${H}px`)
    +`<div class="gt-ring ${st.mode}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>${st.mode==="info"?`<div class="gt-b clear" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:""}
    <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>ครูแดง</b></div><p>${st.t}</p>
-    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">ข้ามการสอน</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">ต่อไป ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"ทำในกรอบที่สว่าง":"แตะปุ่มที่กระพริบ"}</span>`}</div></div></div>`;
+    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">ข้ามการสอน</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">ต่อไป ▸</button>`:`${G.week>1&&typeof lean2==="function"&&lean2()?"":`<span class="gt-hint">${st.mode==="area"?"ทำในกรอบที่สว่าง":"แตะปุ่มที่กระพริบ"}</span>`}`}</div></div></div>`;
   document.body.appendChild(ov);gtPlace(ov,{L,T,W,H});
   /* screens that slide or scale in move the button after the first paint — measure again once they settle */
   if(!gtPaint.again){gtPaint.again=1;setTimeout(()=>{gtPaint.again=0;if(gtCur&&gtCur.k===st.k)gtPaint.again=2,gtPaint(),gtPaint.again=0;},550);}}
@@ -147,24 +147,22 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 {const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
 
-/* v1.91.516 (playtest: "have steps you just repeat, and make the player follow them one by one") — weeks 2 and 3 of a new camp walk the whole
-   weekly loop with the ring: train → (camp activity) → take a fight → end the week. From week 4 Kru Daeng's line on the home page takes over. */
-function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week<2||G.week>3||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
-  const M=UI.modal,w3=G.week===3,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
-  if(G.week===2&&!gtDone("w2"))return null;
-  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"กด<b>ต่อย!</b>ตอนเข็มเข้าช่อง ยิ่งแม่น ค่าพลังยิ่งขึ้น":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
-  if(M&&M.type==="tpick"&&f&&!w3){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
-      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"เลือกได้ว่าจะเพิ่มค่าไหน ลองกด<b>เตะ</b> ค่าเตะจะขึ้นเร็วกว่าอย่างอื่น"};
+/* v1.91.516 (playtest: "have steps you just repeat, and make the player follow them one by one") — week 2 of a new camp walks the whole weekly
+   loop with the ring: (camp activity) → train → take a fight → end the week. From week 3 only what is new gets a ring; the loop is the player's,
+   with Kru Daeng's one line on the home page. */
+function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2||!gtDone("w2")||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
+  const M=UI.modal,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
+  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"กด<b>ต่อย!</b>ตอนเข็มเข้า<b>ช่องทอง</b>":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
+  if(M&&M.type==="tpick"&&f){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"อยากเก่งอะไร กดอันนั้น ลอง<b>เตะ</b>"};
     return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"กด<b>ยืนยันโปรแกรม</b>"};}
   if(M)return null;
-  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:w3?"ทำเหมือนสัปดาห์ก่อน เริ่มจากซ้อม แตะแท็บ<b>ฝึก</b>":"ทุกสัปดาห์เริ่มจากซ้อม แตะแท็บ<b>ฝึก</b>"};
-    return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:w3?"คราวนี้เลือกเองได้เลย กด<b>โปรแกรมฝึก</b>":"กด<b>โปรแกรมฝึก</b>"};}
-  if(!G.campUsed){if(UI.tab!=="home")return {k:"l_home",mode:"tap",sel:[tab("home")],t:"ต่อไปเลือกกิจกรรมค่าย แตะแท็บ<b>หน้าหลัก</b>"};
-    return {k:"l_act",mode:"tap",sel:[".hs-camp"],t:"กด<b>กิจกรรมค่าย</b> ตัวเขียวบอกว่าได้อะไร ตัวส้มบอกว่าเสียอะไร"};}
+  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"ต่อไป<b>ซ้อม</b> ทำทุกสัปดาห์"};
+    return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"กด<b>โปรแกรมฝึก</b>"};}
   const o=loopOffer();
-  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"มีคนขอชกกับเรา แตะแท็บ<b>ไฟต์</b>"};
-    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"คู่นี้พอสู้ไหว ชนะแล้วได้เงินและชื่อเสียง กด<b>รับไฟต์</b>"};}
-  return {k:"l_end",mode:"tap",sel:[".endweek"],t:w3?"ทำวนแบบนี้ทุกสัปดาห์ แล้วจะมีของใหม่เปิดให้ทีละอย่าง กด<b>จบสัปดาห์</b>":"ครบแล้ว กด<b>จบสัปดาห์</b> ดูว่าเก่งขึ้นเท่าไร"};}
+  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"มีคนขอ<b>ชก</b>กับเรา"};
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"คู่นี้สู้ไหว ชนะได้เงิน กด<b>รับไฟต์</b>"};}
+  return {k:"l_end",mode:"tap",sel:[".endweek"],t:"ครบแล้ว ทำวนแบบนี้ทุกสัปดาห์"};}
 /* the easiest offer on the table; none is ringed when a fight is booked or every opponent is clearly stronger */
 function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=.4;
   for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>=r){r=x;best=o;}}return best;}

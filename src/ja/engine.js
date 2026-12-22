@@ -586,12 +586,12 @@ const TAC={focus:{auto:"状況しだい",punch:"パンチ",kick:"キック",knee
 function aiTac(f,rng){const a=f.a;const w=[["punch",a.punch],["kick",a.kick],["knee",a.knee],["elbow",a.elbow]].sort((x,y)=>y[1]-x[1])[0][0];
   return {focus:rng()<.5?"auto":w,pace:["steady","steady","fast","late"][Math.floor(rng()*4)],target:["head","body","legs"][Math.floor(rng()*3)]};}
 const CORNER={
-  none:{name:"今の作戦を続ける"},
-  push:{name:"攻めてプレッシャーをかける",aggr:.2,sta:1.2,hint:"ポイントは増えるが早くバテる"},
-  counter:{name:"待ってカウンター",aggr:-.1,ctr:.1,hint:"安全になるが手数が減る"},
-  range:{name:"間合いを保ってキック中心",w:{kick:1.5},evade:.05,hint:"接近戦が好きな相手に有効"},
-  clinch:{name:"首相撲に入る",w:{knee:1.5},cl:.2,hint:"キックがうまい相手に有効"},
-  defend:{name:"守ってポイント",aggr:-.25,guard:.08,sta:.8,hint:"リード中に使う。スタミナ回復"},
+  none:{name:"今の作戦を続ける",give:"変更なし"},
+  push:{name:"攻めてプレッシャーをかける",aggr:.2,sta:1.2,give:"手数が増える",cost:"疲れやすい",hint:"ポイントは増えるが早くバテる"},
+  counter:{name:"待ってカウンター",aggr:-.1,ctr:.1,give:"カウンターが決まる",cost:"手数が減る",hint:"安全になるが手数が減る"},
+  range:{name:"間合いを保ってキック中心",w:{kick:1.5},evade:.05,give:"蹴りが増え、よけやすい",hint:"接近戦が好きな相手に有効"},
+  clinch:{name:"首相撲に入る",w:{knee:1.5},cl:.2,give:"首を抱えて膝蹴り",hint:"キックがうまい相手に有効"},
+  defend:{name:"守ってポイント",aggr:-.25,guard:.08,sta:.8,give:"守りが固い",cost:"手数が減る",hint:"リード中に使う。スタミナ回復"},
 };
 /* v1.91.462 (Man: "each weapon should have its own feel — elbows crit and cut, counters crit, the rest stand out as much"):
    punch = combos (each punch landed in a row aims better and scores more) · kick = big points, wears down the body, head kicks can drop

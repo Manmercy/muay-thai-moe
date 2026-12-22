@@ -586,12 +586,12 @@ const TAC={focus:{auto:"ตามสถานการณ์",punch:"หมั�
 function aiTac(f,rng){const a=f.a;const w=[["punch",a.punch],["kick",a.kick],["knee",a.knee],["elbow",a.elbow]].sort((x,y)=>y[1]-x[1])[0][0];
   return {focus:rng()<.5?"auto":w,pace:["steady","steady","fast","late"][Math.floor(rng()*4)],target:["head","body","legs"][Math.floor(rng()*3)]};}
 const CORNER={
-  none:{name:"ทำตามแผนเดิม"},
-  push:{name:"บุกเพิ่มแรงกดดัน",aggr:.2,sta:1.2,hint:"ได้คะแนนมากขึ้น แต่เหนื่อยเร็ว"},
-  counter:{name:"รอดักสวน",aggr:-.1,ctr:.1,hint:"ปลอดภัยขึ้น ออกอาวุธน้อยลง"},
-  range:{name:"รักษาระยะ เน้นเตะ",w:{kick:1.5},evade:.05,hint:"ดีกับคู่ที่ชอบวงใน"},
-  clinch:{name:"เข้าคลินช์",w:{knee:1.5},cl:.2,hint:"ดีกับคู่ที่เตะเก่ง"},
-  defend:{name:"ป้องกัน เก็บคะแนน",aggr:-.25,guard:.08,sta:.8,hint:"ใช้เมื่อนำอยู่ ฟื้นแรง"},
+  none:{name:"ทำตามแผนเดิม",give:"ไม่เปลี่ยนอะไร"},
+  push:{name:"บุกเพิ่มแรงกดดัน",aggr:.2,sta:1.2,give:"ออกอาวุธถี่",cost:"เหนื่อยเร็ว",hint:"ได้คะแนนมากขึ้น แต่เหนื่อยเร็ว"},
+  counter:{name:"รอดักสวน",aggr:-.1,ctr:.1,give:"สวนกลับดี",cost:"ออกอาวุธน้อย",hint:"ปลอดภัยขึ้น ออกอาวุธน้อยลง"},
+  range:{name:"รักษาระยะ เน้นเตะ",w:{kick:1.5},evade:.05,give:"เตะบ่อย หลบดี",hint:"ดีกับคู่ที่ชอบวงใน"},
+  clinch:{name:"เข้าคลินช์",w:{knee:1.5},cl:.2,give:"กอดคอ ตีเข่า",hint:"ดีกับคู่ที่เตะเก่ง"},
+  defend:{name:"ป้องกัน เก็บคะแนน",aggr:-.25,guard:.08,sta:.8,give:"กันดี เหนื่อยช้า",cost:"ออกอาวุธน้อย",hint:"ใช้เมื่อนำอยู่ ฟื้นแรง"},
 };
 /* v1.91.462 (Man: "each weapon should have its own feel — elbows crit and cut, counters crit, the rest stand out as much"):
    punch = combos (each punch landed in a row aims better and scores more) · kick = big points, wears down the body, head kicks can drop
