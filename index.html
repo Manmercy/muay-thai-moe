@@ -5371,6 +5371,16 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .qh-m.sup{box-shadow:none;border-color:#5bd17a;border-bottom-color:#1f6b38}
 .qh-m.frt{box-shadow:0 0 12px rgba(255,154,60,.45);border-color:#ff9a3c;border-bottom-color:#9a5416}
 .qh-m.on.sup,.qh-m.on.frt{background:#4a3a1e}.qh-m.on.sup b,.qh-m.on.frt b{color:var(--gold)}
+
+/* v1.91.515: fight tape — Kru Daeng's panel under the ring (the ring is never covered or resized) */
+.tapep{display:grid;gap:8px;padding:10px 10px 12px;text-align:left}.tapep h3{font-size:16px;color:var(--gold)}
+.tpgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tprow{display:grid;gap:1px;padding:6px 8px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line)}.tprow small{font-size:11.5px;color:var(--muted)}.tprow b{font-size:13.5px;line-height:1.3}
+.tpstat{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12.5px}.tpstat>div{display:grid;grid-template-columns:1fr 34px 34px;gap:4px;padding:2px 6px;background:rgba(0,0,0,.22)}
+.tpstat .tph{background:none;color:var(--muted);font-size:11.5px;grid-column:1/-1;grid-template-columns:1fr 34px 34px 1fr 34px 34px;display:none}
+.tpstat b{text-align:right;font-family:var(--f-pixel,monospace);font-size:12px}.tpstat .lose b:last-child{color:#ff8a9a}.tpstat .lose span{color:#ff9fb4}.tpstat .win b:nth-child(2){color:#7ff0a8}.tpstat .win span{color:#7ff0a8}
+.tapep .ctrl{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}.tapep .ctrl .big{flex:1}
+.tapebtn{width:100%;margin-top:6px}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -14870,7 +14880,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.514";
+const VERSION="1.91.515";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -17655,9 +17665,10 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}แม่นและแรงขึ้นช่วงหนึ่ง`:U.cutin.kind==="def"?"หลบและสวนกลับดีขึ้นช่วงหนึ่ง":"เรียกแรงกลับมา"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>โหมดเลือดเดือด!</b><span>${esc(U.cutin.name)} ตาเปลี่ยน · สวนกลับแรงขึ้น คริติคอลง่ายขึ้น</span></div>`):""}
      ${U.stage==="corner"?"":liveStats()}`;
     // v1.21: one compact row — speed, then the 3 carried skills
-    if(U.stage==="playing")mid+=`<div class="fctl2"><div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="ความเร็ว ${t}">${t}</button>`).join("")}</div>${U.brawl?`<span class="meta skhint">ดูอยู่ข้างเวที · ทั้งคู่ชกกันเอง</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
+    if(U.stage==="playing")mid+=`<div class="fctl2"><div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="ความเร็ว ${t}">${t}</button>`).join("")}</div>${U.tape?`<button class="btn sm" data-act="fskip">ข้ามไปจบยก ▸</button><button class="btn sm ghost" data-act="tapeend">ปิดเทป</button>`:U.brawl?`<span class="meta skhint">ดูอยู่ข้างเวที · ทั้งคู่ชกกันเอง</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
     if(U.stage==="corner")mid+=cornerHTML(F);
     if(U.stage==="talk")mid+=U.b.think?thinkHTML():brawlTalkHTML();
+    if(U.tape&&/^t(pre|break|done)$/.test(U.stage))mid+=tapePanelHTML();
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>บันทึกการชกทั้งหมด</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)}เจ็บหนักแล้ว เลือดเหลือแค่ ${Math.max(1,Math.round(U.F.A.hp))} ถ้าชกต่อแล้วโดนน็อก ต้องพักหลายสัปดาห์ จะโยนผ้าไหม</span></div>`:""}<h3>🏳️ โยนผ้ายอมแพ้?</h3><p>ไฟต์นี้จะนับเป็นแพ้ทันที แต่นักมวยจะไม่เจ็บหนักกว่านี้ (กำลังใจลดลง)</p><div class="ctrl"><button class="btn" data-act="towelno">ชกต่อ</button><button class="btn primary" data-act="towelyes">ยอมแพ้</button></div></div></div>`:"";
@@ -17847,7 +17858,7 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
 function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d,fx,sh],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(short?(sh||t):t)}</b>${!short&&d?`<small>${esc(d)}</small>`:""}${!short&&fx?`<small class="lfx">คราวหน้า: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
 /* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
 function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
-  return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op)};}catch(e){return null;}}
+  return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op),aa:ATTRS.map(([k])=>r1(me.a[k]||0)),ab:ATTRS.map(([k])=>r1(op.a[k]||0))};}catch(e){return null;}}
 function lossCmpHTML(L){const X=L.x;if(!X)return L.fnum||"";const me=G.F[L.a],op=G.F[L.b];
   const bar=(a,b,lbl)=>{const m=Math.max(a,b,1),hi=b-a>=1?" lose":a-b>=1?" win":"";return `<div class="lcr${hi}"><span class="lcl">${lbl}</span><span class="lcb a"><i style="width:${Math.round(a/m*100)}%"></i><b>${a}</b></span><span class="lcb b"><i style="width:${Math.round(b/m*100)}%"></i><b>${b}</b></span></div>`;};
   const e=X.fa&&X.fb?styleEdge(X.fa,X.fb):0;
@@ -17870,16 +17881,65 @@ function lossBody(L,tape){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";co
     :!L.sc&&op.camp!=="quest"?`เราเข้าไปโดยไม่รู้ทางเขาเลย คราวหน้าดูเทปก่อน แล้วซ้อมแก้ทาง`
     :`เขาชนะด้วย${W[bt[0]]} ${ring} แล้วก่อนเจอกันอีก ซ้อม "${fix}" แก้ทางสัก 1-2 สัปดาห์`;
   const rin=G.F.rin.camp==="player"?`ยกที่เสียคะแนนหนักสุดคือยก ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1} · เราเข้าเป้า ${L.A.landed}/${L.A.thrown} เขา ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]}ของเขาเข้า ${bt[1]} ครั้ง${at&&at[1]?` ส่วน${W[at[0]]}ของเราได้ผลสุด (${at[1]})`:""}`:null;
-  return `<h3>ทบทวน: ${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">สัปดาห์ ${L.wk} · แพ้${esc(L.type)} ยก ${L.round} · คะแนนรายยก ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
+  return `<h3>ทบทวน: ${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">สัปดาห์ ${L.wk} · แพ้${esc(String(L.type||"").replace(/^ชนะ/,""))} ยก ${L.round} · คะแนนรายยก ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
    ${whyHTML(L.why)}${tape||""}${lossCmpHTML({...L,fnum:`<div class="lnum"><span>เข้าเป้า <b>${L.A.landed}</b> : <b>${L.B.landed}</b></span><span>แรงเหลือ <b>${L.A.sta}%</b> : <b>${L.B.sta}%</b></span><span>ถูกนับ <b>${L.A.kd||0}</b> : <b>${L.B.kd||0}</b></span><span>อาวุธที่เขาใช้ได้ผลสุด <b>${W[bt[0]]||"-"}</b></span></div>`})}
 
    <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>ริน:</b> ${rin}</span></div>`:`<p class="meta dim">จ้างรินเข้าค่าย จะได้บทวิเคราะห์ตัวเลขละเอียด</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
   return `<h2>ทบทวนความพ่ายแพ้</h2>${L.length>1?`<div class="seg sm wrap">${L.map((x,k)=>`<button data-act="revpick" data-v="${k}" aria-pressed="${k===i}">สัปดาห์ ${x.wk} ${esc((G.F[x.a]||{}).name||"")}</button>`).join("")}</div>`:""}${L.length?lossBody(L[i],lossTapeBtn(L[i])):'<p class="lead">ยังไม่เคยแพ้เลย</p>'}`;}
+/* v1.91.515 (Man: "ดูเทป should open that fight for real — the gameplay of that bout, with Kru Daeng saying how we should have set it up, the styles,
+   the stats in detail, and at each break which corner order we should have picked and why the score went that way"):
+   the bout's own events are kept with the loss (last 2 losses only) and played back on the real ring; Kru speaks before the bell, at every break and at the end.
+   Nothing is simulated again, so the result can never differ from what happened. */
+function tapeMake(U){try{const R=[];let cur=null;const n1=x=>typeof x==="number"?Math.round(x*10)/10:x;
+  for(const e of U.shown){if(e.rd){cur=[];R.push(cur);continue;}if(!cur)continue;if(e.bell||e.tired)continue;const o={};for(const k in e){if(k==="bA"||k==="bB"||k==="sc"||k==="cap")continue;const v=e[k];if(v==null||v===false)continue;o[k]=n1(v);}cur.push(o);}
+  return {r:U.F.rounds,ev:R,in:(U.rdI||[]).map(x=>x.slice()),cards:U.F.cards.map(c=>[...c]),bg:fightBg(U.b)||"bg_local.webp",tier:U.b.tier||"local"};}catch(e){return null;}}
+function tapeOpen(k){const L=G.losses[k];if(!L||!L.tape||!G.F[L.a]||!G.F[L.b])return;const T=L.tape,me=G.F[L.a],op=G.F[L.b];AU.resume&&AU.resume();UI.modal=null;
+  const F=newFight(me,op,{seed:1,rounds:T.r,tier:T.tier});F.round=0;F.cards=[];
+  UI.fight={b:{a:L.a,b:L.b,tier:T.tier,rounds:T.r,bg:T.bg,watch:true},done:()=>{},stage:"tpre",plan:L.plan||"balanced",tac:{focus:"auto",pace:"steady",target:L.tg||"body"},F,shown:[],pending:[],timer:null,res:null,caption:{text:"เทปไฟต์ที่แพ้ · ครูแดงเปิดให้ดู",side:""},rng:mulberry32(7),tape:T,loss:L,tr:0};
+  FS.init(null,T.bg,me,op);AU.setTempo&&AU.setTempo(104);AU.setHeat&&AU.setHeat(0);render();}
+function tapeGo(){const U=UI.fight;if(!U||!U.tape)return;const T=U.tape,n=U.tr+1,E=T.ev[U.tr];if(!E){tapeEnd();return;}const F=U.F;F.round=n;if(FS.ground)FS.ground();if(n===1)AU.startMusic();
+  U.pending=[{rd:`ยกที่ ${n}`,cap:{text:`เทป · ยกที่ ${n}`,side:""},bell:true},...E.map(e=>({...e}))];U.rban={n,t:performance.now(),last:n===T.ev.length&&T.ev.length>1};setTimeout(()=>{if(UI.fight&&UI.fight.rban)render();},1550);
+  U.stage="playing";render();tick();}
+function tapeRoundEnd(){const U=UI.fight;clearTimeout(U.timer);const T=U.tape,F=U.F;U.tr++;F.cards=T.cards.slice(0,U.tr);const last=U.shown.filter(x=>x.ha!=null).slice(-1)[0];if(last){F.A.hp=last.ha;F.B.hp=last.hb;F.A.sta=last.sa;F.B.sta=last.sb;}
+  AU.sfx("bell1");U.stage=U.tr>=T.ev.length?"tdone":"tbreak";U.caption={text:U.stage==="tdone"?"จบเทป":"หมดยก · ครูแดงหยุดเทป",side:""};render();}
+function tapeEnd(){const U=UI.fight;if(!U)return;clearTimeout(U.timer);UI.fight=null;UI.revIdx=0;UI.modal={type:"lossrev"};render();}
+/* what the tape says about one round, from our side */
+function tapeRound(T,i,me){const W={punch:0,kick:0,knee:0,elbow:0},o={la:0,lb:0,kdA:0,kdB:0,wA:{...W},wB:{...W},kdBy:"",kdHp:null,kdCrit:false};let prev=null;
+  for(const e of T.ev[i]||[]){if(e.ev==="hit"||e.ev==="counter"){if(e.s==="A"){o.la++;if(e.w)o.wA[e.w]=(o.wA[e.w]||0)+1;}else if(e.s==="B"){o.lb++;if(e.w)o.wB[e.w]=(o.wB[e.w]||0)+1;}prev=e;}
+    if(e.ev==="kd"||e.ev==="ko"){const down=e.dn===me.name||e.s==="B";if(down){o.kdA++;if(prev&&prev.s==="B"){o.kdBy=prev.w||"";o.kdCrit=!!prev.crit||prev.ev==="counter";o.kdHp=prev.ha;}}else o.kdB++;}}
+  return o;}
+function tapePanelHTML(){const U=UI.fight,T=U.tape,L=U.loss,me=G.F[L.a],op=G.F[L.b],X=L.x,WN={punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"};
+  const kru=t=>`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${t}</span></div>`,row=(a,b)=>`<div class="tprow"><small>${a}</small><b>${b}</b></div>`;
+  const top=o=>{const e=Object.entries(o).sort((x,y)=>y[1]-x[1])[0];return e&&e[1]?e:null;};
+  if(U.stage==="tpre"){const e=X&&X.fa&&X.fb?styleEdge(X.fa,X.fb):0;let adv=null;try{adv=adviseCached(L.a,L.b,T.r);}catch(_){}
+    const diff=X&&X.aa?ATTRS.map(([k,n],i)=>[n,X.aa[i],X.ab[i]]):[];
+    return `<div class="tapep px"><h3>ก่อนระฆัง · ${esc(me.name)} vs ${esc(op.name)}</h3>
+     ${X&&X.fa&&X.fb?kru(e<0?`สาย${FSTYLE[X.fb]}ของเขาข่มสาย${FSTYLE[X.fa]}ของเรา เราเสียเปรียบตั้งแต่ยังไม่ขึ้นเวที เจอกันอีกควรใช้สาย${fstLoses(X.fb).replace(" และ "," หรือ ")}`:e>0?`สาย${FSTYLE[X.fa]}ของเราข่มสาย${FSTYLE[X.fb]}ของเขาอยู่ ไฟต์นี้เราไม่ได้แพ้เพราะสไตล์ ดูที่ค่าพลังกับการสั่งมุม`:`สาย${FSTYLE[X.fa]}กับสาย${FSTYLE[X.fb]}ไม่ข่มกัน ไฟต์นี้ตัดสินกันที่ค่าพลังกับการสั่งมุม`):kru("ดูให้ดีว่าเขาออกอาวุธอะไรตอนไหน")}
+     <div class="ctrl"><button class="btn" data-act="tapeend">ปิด</button><button class="btn primary big" data-act="tapego">เริ่มดูเทป ▸</button></div>
+     ${X?`<div class="tpgrid">${row("ฝีมือรวม เรา · เขา",`${X.ea} · ${X.eb}`)}${row("เลเวล เรา · เขา",`${X.la} · ${X.lb}`)}</div>`:""}
+     ${diff.length?`<div class="tpstat"><div class="tph"><span></span><span>เรา</span><span>เขา</span></div>${diff.map(([n,a,b])=>`<div class="${b-a>=1?"lose":a-b>=1?"win":""}"><span>${n}</span><b>${a}</b><b>${b}</b></div>`).join("")}</div><p class="meta">แดง = เขาเหนือกว่าชัด · เขียว = เราเหนือกว่าชัด</p>`:""}
+     ${row("ไฟต์นั้นเราตั้ง",`แผน${(PLANS[L.plan]||PLANS.balanced).name}${L.tg&&TGT[L.tg]?` · ${TGT[L.tg]}`:""}`)}
+     ${adv&&PLANS[adv.best]?row("ถ้าชกวันนี้ ครูจะตั้ง",`แผน${PLANS[adv.best].name} · โอกาสชนะราว ${Math.round(adv.bestRate*100)}%${adv.best===L.plan?" (แผนเดิมถูกแล้ว)":""}`):""}
+</div>`;}
+  const r=U.tr,c=T.cards[r-1]||[0,0],S=tapeRound(T,r-1,me),ins=T.in[r-1]||["none","none"],lead=T.cards.slice(0,r).reduce((x,k)=>x+k[0]-k[1],0);
+  const wb=top(S.wB),why=S.kdA?`ยกนี้เสียเพราะถูกนับ ${S.kdA} ครั้ง${S.kdBy&&WN[S.kdBy]?` จาก${WN[S.kdBy]}${S.kdCrit?"จัง ๆ":""}ของเขา`:""}${S.kdHp!=null?` ตอนเลือดเหลือราว ${Math.round(S.kdHp)}%`:""} · ถูกนับทีหนึ่งเขาได้ +3 คะแนน`
+    :c[1]>c[0]?`ยกนี้เสียเพราะเขาเข้าเป้า ${S.lb} ครั้ง เรา ${S.la} ครั้ง${wb?` · ${WN[wb[0]]}ของเขาเข้ามากสุด ${wb[1]} ครั้ง`:""}`
+    :c[0]>c[1]?`ยกนี้เราได้ เข้าเป้า ${S.la} ต่อ ${S.lb}${S.kdB?` และนับเขาได้ ${S.kdB} ครั้ง`:""}`:`ยกนี้เสมอ เข้าเป้า ${S.la} ต่อ ${S.lb}`;
+  if(U.stage==="tbreak"){const F=U.F,cum={punch:0,kick:0,knee:0,elbow:0};for(let i=0;i<r;i++){const q=tapeRound(T,i,me);for(const k in cum)cum[k]+=q.wB[k]||0;}F.B.wl={...F.B.wl,...cum};
+    const nx=T.in[r]||null,ad=cornerAdvice(F);
+    return `<div class="tapep px"><h3>พักยก ${r} · คะแนนยกนี้ ${c[0]}–${c[1]}</h3>${kru(why)}
+     <div class="tpgrid">${row("ยกนี้เราสั่ง",CORNER[ins[0]]?CORNER[ins[0]].name:"ทำตามแผนเดิม")}${row("เขาใช้มุม",CORNER[ins[1]]?CORNER[ins[1]].name:"ทำตามแผนเดิม")}${row("คะแนนรวมตอนนี้",lead>0?`เรานำ ${lead}`:lead<0?`เราตาม ${-lead}`:"เสมอ")}${row("แรงเหลือ เรา · เขา",`${Math.round(F.A.sta)}% · ${Math.round(F.B.sta)}%`)}</div>
+     ${kru(`ยกหน้าครูจะสั่งแบบนี้: ${ad}`)}
+     ${nx?row("ไฟต์นั้นเราสั่งจริง",`${CORNER[nx[0]]?CORNER[nx[0]].name:"ทำตามแผนเดิม"}${CORNER[nx[0]]&&CORNER[nx[0]].hint?` (${CORNER[nx[0]].hint})`:""}`):""}
+     <div class="ctrl"><button class="btn" data-act="tapeend">ปิดเทป</button><button class="btn primary big" data-act="tapego">ดูยก ${r+1} ▸</button></div></div>`;}
+  return `<div class="tapep px"><h3>จบเทป · แพ้${esc(String(L.type||"").replace(/^ชนะ/,""))} ยก ${L.round}</h3>${kru(why)}
+     <div class="tpgrid">${row("คะแนนรายยก",T.cards.map(k=>`${k[0]}–${k[1]}`).join(" / ")||"-")}${row("เข้าเป้ารวม เรา · เขา",`${L.A.landed} · ${L.B.landed}`)}</div>${whyHTML(L.why)}
+     <div class="ctrl"><button class="btn primary big" data-act="tapeend">กลับไปหน้าทบทวน</button></div></div>`;}
 // v1.34: watch the lost fight with the team: EXP, and she reads that opponent a little better next time
 function lossTapeBtn(L){const op=G.F[L.b],me=G.F[L.a];if(!op||!me||op.camp==="quest")return "";const k=G.losses.indexOf(L);
-  return L.watched?`<p class="meta goldt center">✓ ดูเทปไฟต์นี้กับทีมแล้ว · ${esc(me.name)}รู้ทาง${esc(op.name)}มากขึ้น</p>`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">ดูเทปไฟต์นี้กับทีม · EXP +25 · รู้ทางคู่ชก</button>`;}
+  return L.watched?`<p class="meta goldt center">✓ ดูเทปไฟต์นี้กับทีมแล้ว · ${esc(me.name)}รู้ทาง${esc(op.name)}มากขึ้น</p>${L.tape?`<button class="btn tapebtn" data-act="tapeopen" data-v="${k}">เปิดเทปดูอีกครั้ง ▸</button>`:""}`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">ดูเทปไฟต์นี้กับทีม · EXP +25 · รู้ทางคู่ชก</button>`;}
 const TAPE_LINE={kati:"หนูเห็นแล้วค่ะ… ตอนนั้นหนูรีบเกินไป รอบหน้าหนูไม่พลาดแบบนี้อีกแน่",mali:"อ๊ะ มะลิเห็นแล้ว! เขาชอบขยับไหล่ก่อนออกอาวุธ ทีหลังมะลิจะดักให้!",rin:"บันทึกแล้วค่ะ รูปแบบซ้ำสามครั้ง ครั้งหน้าฉันจะใช้มันกลับ"};
 function coachNote(F,me){const A=F.A,B=F.B,r=F.result,w=r.win==="A",d=r.win==="D",gap=(B.f.a&&A.f.a)?ovr(B.f)-ovr(A.f):0;
   // v1.82.6: draws are not losses, a clean KO is not "took a beating", and the fix names a real training program
@@ -17900,14 +17960,14 @@ let LASTF=null; /* v1.80: the last fight, read by the gauntlet to carry HP betwe
 function fightStart(quick){const U=UI.fight,b=U.b;AU.resume();
   U.F=newFight(b.ev&&typeof loyBoost==="function"?loyBoost(G.F[b.a]):G.F[b.a],G.F[b.b],{seed:(G.seed+G.week*131+b.b.length*7+(b.region?stableHash(b.id):0))>>>0, /* v1.91.47 (playtest): a regional bout fought again in the same week (underground retry) is a new fight, not a replay */rounds:b.rounds,tier:b.tier,planA:U.plan,gprepA:b.gprep||null,forceRage:!quick&&!(G.flags&&G.flags.rageShown)});U.F.dai=(DIFF[G.diff||"normal"]||DIFF.normal).ai;if(b.ev)U.F.ev=1;U.F.live=!quick;
   if(WAI_ACC[b.wai])U.F.A.careMor=WAI_ACC[b.wai];if(WAI_FMOR[b.wai])U.F.A.mor+=WAI_FMOR[b.wai];if(b.cheer)U.F.A.mor+=b.cheer*.01;U.F.A.mor+=trustBonus(G.F[b.a]);{const fam=(G.fam||{})[b.b]||0;if(fam)U.F.A.mor+=fam*.015;}setTactics(U.F,U.tac);if(b.otag||b.cond)applyFlavor(U.F,b);if(b.ev)U.F.A.sta=100;if(typeof crewApply==="function")crewApply(G,U.F.A,b); /* v1.89.31: event bouts ignore camp fatigue — the ladder shows full stamina, so start from it */if(b.carry){U.F.A.hp=Math.min(U.F.A.hp,b.carry.hp);U.F.A.sta=Math.min(U.F.A.sta,b.carry.sta);}if(b.carryB){U.F.B.hp=Math.min(U.F.B.hp,b.carryB.hp);U.F.B.sta=Math.min(U.F.B.sta,b.carryB.sta);} /* v1.91.327: Baiyok keeps her damage through the run */LASTF=U.F;
-  if(quick){FS.init(null,fightBg(b)||"bg_local.webp",G.F[b.a],G.F[b.b]);const F=U.F;while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);const lg=fightRound(F);U.shown.push({rd:`ยกที่ ${F.round}`},...lg);}fightEnd();return;}
+  if(quick){FS.init(null,fightBg(b)||"bg_local.webp",G.F[b.a],G.F[b.b]);const F=U.F;while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);const lg=fightRound(F);U.shown.push({rd:`ยกที่ ${F.round}`},...lg);}fightEnd();return;}
   FS.init(null,fightBg(b)||"bg_local.webp",G.F[b.a],G.F[b.b]);AU.setTempo(104);AU.setHeat&&AU.setHeat(0);AU.startMusic();playRound();}
-function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=false;if(U.brawl||U.b.watch){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}roundBegin(F);
+function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=false;if(U.brawl||U.b.watch){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);roundBegin(F);
   const rng=mulberry32(F.seed+F.round);U.rng=rng;U.tiredShown=false;
   F.tier=F.tier||U.b.tier;const sl=startLine(F,rng);U.pending=[{rd:`ยกที่ ${F.round}`,cap:{text:sl.text,side:"",heat:sl.heat},bell:true}];U.rban={n:F.round,t:performance.now(),last:F.round===F.rounds&&F.rounds>1};setTimeout(()=>{if(UI.fight&&UI.fight.rban)render();},1550);
   U.stage="playing";fightMusic(F);render();tick();}
 // v1.19: pull the next exchange only when the last one has been shown, so a skill pressed now shapes what follows
-function feedRound(){const U=UI.fight,F=U.F;
+function feedRound(){const U=UI.fight,F=U.F;if(U.tape)return U.pending.length>0;
   while(!U.pending.length&&!roundDone(F)){const bA=(F.A.burst&&F.A.burst.k)||null,bB=(F.B.burst&&F.B.burst.k)||null,X=fightEx(F);for(const q of X)if(q&&q.ev){q.bA=bA;q.bB=bB;}U.pending.push(...X); /* v1.91.66: events carry the guard-burst state for the ring aura */
     if(!U.tiredShown&&F.ex>=8){for(const s of [F.A,F.B])if(s.sta<30){U.pending.push({tired:true,cap:{text:COM.tired[Math.floor(U.rng()*2)].replace("{x}",s.name),side:""}});U.tiredShown=true;}}}
   return U.pending.length>0;}
@@ -17945,7 +18005,7 @@ function fightMusic(F,surge){if(!F||!AU.setTempo)return;if(UI.fight&&UI.fight.F=
 function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
   if(U.brawl&&U.brawl.asked<BRAWL_AT.length&&(U.F.ex||0)>=BRAWL_AT[U.brawl.asked]){U.stage="talk";U.brawl.q=brawlPrompt(U);AU.sfx("ui");render();return;}
   if(U.b.think&&(U.thinkI||0)<U.b.think.length&&(U.F.ex||0)>=THINK_AT[U.thinkI||0]){U.stage="talk";U.thinkI=U.thinkI||0;if(!U.thinkMus){U.thinkMus=1;AU.startMusic("waikhru");}AU.sfx("ui");render();clearTimeout(U.thinkT);U.thinkT=setTimeout(()=>{if(UI.fight===U&&U.stage==="talk")thinkNext();},7000);return;} /* v1.91.327: her thoughts, mid-bout */
-  if(!U.pending.length&&!feedRound()){roundFinish(U.F);roundEnd();return;}
+  if(!U.pending.length&&!feedRound()){if(U.tape){tapeRoundEnd();return;}roundFinish(U.F);roundEnd();return;}
   const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;
   if(e.bell){AU.sfx("bell");U.caption=e.cap;}
   else if(e.tired){U.caption=e.cap;wait=1300;}
@@ -17966,7 +18026,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     if(e.ev==="rage"){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
   if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}
   render();U.timer=setTimeout(tick,(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?400:wait)/spdK());}
-function fskip(){const U=UI.fight;clearTimeout(U.timer);while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
+function fskip(){const U=UI.fight;clearTimeout(U.timer);if(U.tape){U.shown.push(...U.pending.filter(x=>!x.bell));U.pending=[];tapeRoundEnd();return;}while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
   const ko=rest.find(x=>x.ev==="ko");if(ko)FS.play({...ko,side:sideOf(ko,U.F)},performance.now());roundFinish(U.F);roundEnd();}
 function roundEnd(){const U=UI.fight;clearTimeout(U.timer);const F=U.F;if(U.brawl){brawlEnd();return;}
   if(F.over){fightEnd();return;}  if(U.b.watch){AU.sfx("bell1");U.caption={text:COM.end[Math.floor(Math.random()*2)],side:""};render();U.timer=setTimeout(()=>{if(UI.fight===U)playRound();},1800);return;} /* v1.91.327: no corner in a watch-only bout */
@@ -18017,7 +18077,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   const RB=U.b.region,cool=gameWeek(G)-(G.aftLast==null?-99:G.aftLast)>=4;
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
-    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F)}]).slice(-6);}
+    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
   U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 
@@ -18307,7 +18367,8 @@ const ACT={
     playScene([{n:"nar",t:`คืนนั้นทั้งค่ายนั่งล้อมทีวีเครื่องเก่า เปิดเทปไฟต์ที่${me.name}แพ้ให้${op.name} มีข้าวเหนียวหมูปิ้งวางกลางวง`},
       {n:"coach",t:`หยุดตรงนี้ ดูดี ๆ ${op.name}ออก${bt?W[bt[0]]:"อาวุธ"}ทุกครั้งที่เราถอยหลัง ${G.player.name}เห็นไหม`},
       {n:L.a,f:"sad",l:"casual",t:TAPE_LINE[L.a]||"เห็นแล้วค่ะ ครั้งหน้าจะไม่พลาดแบบนี้"},
-      {inject:G2=>{gainXP(G2,me,25);G2.fam=G2.fam||{};G2.fam[L.b]=Math.min(2,(G2.fam[L.b]||0)+1);save();return [{n:"nar",t:`${me.name} EXP +25 · รู้ทาง${op.name}มากขึ้น ไฟต์หน้าที่เจอกันจะออกอาวุธแม่นขึ้นเล็กน้อย`}];}}],()=>render(),{bg:"gym",look:"casual"});},
+      {inject:G2=>{gainXP(G2,me,25);G2.fam=G2.fam||{};G2.fam[L.b]=Math.min(2,(G2.fam[L.b]||0)+1);save();return [{n:"nar",t:`${me.name} EXP +25 · รู้ทาง${op.name}มากขึ้น ไฟต์หน้าที่เจอกันจะออกอาวุธแม่นขึ้นเล็กน้อย`}];}}],()=>{if(L.tape)tapeOpen(G.losses.indexOf(L));else render();},{bg:"gym",look:"casual"});},
+  tapeopen:d=>tapeOpen(+d.v),tapego:()=>tapeGo(),tapeend:()=>tapeEnd(),
   lossrev:()=>{UI.revIdx=0;UI.modal={type:"lossrev"};render();},
   stylehelp:d=>{UI.modal={type:"stylehelp",id:d.id,back:UI.modal&&UI.modal.type!=="stylehelp"?UI.modal:null};render();},
   revpick:d=>{UI.revIdx=+d.v;render();},
@@ -31123,7 +31184,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="b747b79593";
+var B="904c33562d";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";

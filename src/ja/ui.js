@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.514";
+const VERSION="1.91.515";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2784,9 +2784,10 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}しばらく正確さと威力がアップ`:U.cutin.kind==="def"?"しばらく回避とカウンターがアップ":"体力回復"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>闘魂モード！</b><span>${esc(U.cutin.name)} の目つきが変わる · カウンターが強くなり、クリティカルが出やすい</span></div>`):""}
      ${U.stage==="corner"?"":liveStats()}`;
     // v1.21: one compact row — speed, then the 3 carried skills
-    if(U.stage==="playing")mid+=`<div class="fctl2"><div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="速さ ${t}">${t}</button>`).join("")}</div>${U.brawl?`<span class="meta skhint">リングサイドで観戦中 · 両者が自分で戦っている</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
+    if(U.stage==="playing")mid+=`<div class="fctl2"><div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="速さ ${t}">${t}</button>`).join("")}</div>${U.tape?`<button class="btn sm" data-act="fskip">ラウンド終了まで飛ばす ▸</button><button class="btn sm ghost" data-act="tapeend">テープを閉じる</button>`:U.brawl?`<span class="meta skhint">リングサイドで観戦中 · 両者が自分で戦っている</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
     if(U.stage==="corner")mid+=cornerHTML(F);
     if(U.stage==="talk")mid+=U.b.think?thinkHTML():brawlTalkHTML();
+    if(U.tape&&/^t(pre|break|done)$/.test(U.stage))mid+=tapePanelHTML();
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>試合の全記録</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)}ひどいダメージ。体力は残り ${Math.max(1,Math.round(U.F.A.hp))}。このまま戦ってKOされたら、何週間も休むことになる。タオルを投げる？</span></div>`:""}<h3>🏳️ タオルを投げる？</h3><p>この試合はすぐ負けになる。でも選手がこれ以上ひどくケガすることはない（士気は下がる）</p><div class="ctrl"><button class="btn" data-act="towelno">続ける</button><button class="btn primary" data-act="towelyes">降参する</button></div></div></div>`:"";
@@ -2976,7 +2977,7 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
 function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">負けた理由</b>${L.map(([t,d,fx,sh],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(short?(sh||t):t)}</b>${!short&&d?`<small>${esc(d)}</small>`:""}${!short&&fx?`<small class="lfx">次回: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
 /* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
 function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
-  return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op)};}catch(e){return null;}}
+  return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op),aa:ATTRS.map(([k])=>r1(me.a[k]||0)),ab:ATTRS.map(([k])=>r1(op.a[k]||0))};}catch(e){return null;}}
 function lossCmpHTML(L){const X=L.x;if(!X)return L.fnum||"";const me=G.F[L.a],op=G.F[L.b];
   const bar=(a,b,lbl)=>{const m=Math.max(a,b,1),hi=b-a>=1?" lose":a-b>=1?" win":"";return `<div class="lcr${hi}"><span class="lcl">${lbl}</span><span class="lcb a"><i style="width:${Math.round(a/m*100)}%"></i><b>${a}</b></span><span class="lcb b"><i style="width:${Math.round(b/m*100)}%"></i><b>${b}</b></span></div>`;};
   const e=X.fa&&X.fb?styleEdge(X.fa,X.fb):0;
@@ -2999,16 +3000,65 @@ function lossBody(L,tape){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";co
     :!L.sc&&op.camp!=="quest"?`相手の手の内を知らずに挑んだ。次はまず映像を見て、対策練習をしよう`
     :`相手が勝った武器は ${W[bt[0]]} ${ring}。次に当たる前に「${fix}」の対策練習を1〜2週間`;
   const rin=G.F.rin.camp==="player"?`一番ポイントを失ったラウンドは第 ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1}R · こっちの命中 ${L.A.landed}/${L.A.thrown} 相手 ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]}（相手）が当たった回数 ${bt[1]}回${at&&at[1]?` 回。こっちは${W[at[0]]}が一番効いた（${at[1]})`:""}`:null;
-  return `<h3>振り返り：${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">第${L.wk} · 敗北${esc(L.type)}R ${L.round}· ラウンドごとの採点 ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
+  return `<h3>振り返り：${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">第${L.wk} · 敗北${esc(String(L.type||"").replace(/^ชนะ/,""))}R ${L.round}· ラウンドごとの採点 ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
    ${whyHTML(L.why)}${tape||""}${lossCmpHTML({...L,fnum:`<div class="lnum"><span>ヒット <b>${L.A.landed}</b> : <b>${L.B.landed}</b></span><span>残りスタミナ <b>${L.A.sta}%</b> : <b>${L.B.sta}%</b></span><span>ダウン <b>${L.A.kd||0}</b> : <b>${L.B.kd||0}</b></span><span>相手の一番効いた技 <b>${W[bt[0]]||"-"}</b></span></div>`})}
 
    <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rin}</span></div>`:`<p class="meta dim">リンをジムに雇えば、詳しい数字の分析がもらえる</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
   return `<h2>敗戦を振り返る</h2>${L.length>1?`<div class="seg sm wrap">${L.map((x,k)=>`<button data-act="revpick" data-v="${k}" aria-pressed="${k===i}">第${x.wk} ${esc((G.F[x.a]||{}).name||"")}</button>`).join("")}</div>`:""}${L.length?lossBody(L[i],lossTapeBtn(L[i])):"<p class=\"lead\">まだ一度も負けていない</p>"}`;}
+/* v1.91.515 (Man: "ดูเทป should open that fight for real — the gameplay of that bout, with Kru Daeng saying how we should have set it up, the styles,
+   the stats in detail, and at each break which corner order we should have picked and why the score went that way"):
+   the bout's own events are kept with the loss (last 2 losses only) and played back on the real ring; Kru speaks before the bell, at every break and at the end.
+   Nothing is simulated again, so the result can never differ from what happened. */
+function tapeMake(U){try{const R=[];let cur=null;const n1=x=>typeof x==="number"?Math.round(x*10)/10:x;
+  for(const e of U.shown){if(e.rd){cur=[];R.push(cur);continue;}if(!cur)continue;if(e.bell||e.tired)continue;const o={};for(const k in e){if(k==="bA"||k==="bB"||k==="sc"||k==="cap")continue;const v=e[k];if(v==null||v===false)continue;o[k]=n1(v);}cur.push(o);}
+  return {r:U.F.rounds,ev:R,in:(U.rdI||[]).map(x=>x.slice()),cards:U.F.cards.map(c=>[...c]),bg:fightBg(U.b)||"bg_local.webp",tier:U.b.tier||"local"};}catch(e){return null;}}
+function tapeOpen(k){const L=G.losses[k];if(!L||!L.tape||!G.F[L.a]||!G.F[L.b])return;const T=L.tape,me=G.F[L.a],op=G.F[L.b];AU.resume&&AU.resume();UI.modal=null;
+  const F=newFight(me,op,{seed:1,rounds:T.r,tier:T.tier});F.round=0;F.cards=[];
+  UI.fight={b:{a:L.a,b:L.b,tier:T.tier,rounds:T.r,bg:T.bg,watch:true},done:()=>{},stage:"tpre",plan:L.plan||"balanced",tac:{focus:"auto",pace:"steady",target:L.tg||"body"},F,shown:[],pending:[],timer:null,res:null,caption:{text:"負けた試合のテープ · クルー・デーンが再生",side:""},rng:mulberry32(7),tape:T,loss:L,tr:0};
+  FS.init(null,T.bg,me,op);AU.setTempo&&AU.setTempo(104);AU.setHeat&&AU.setHeat(0);render();}
+function tapeGo(){const U=UI.fight;if(!U||!U.tape)return;const T=U.tape,n=U.tr+1,E=T.ev[U.tr];if(!E){tapeEnd();return;}const F=U.F;F.round=n;if(FS.ground)FS.ground();if(n===1)AU.startMusic();
+  U.pending=[{rd:`第${n}`,cap:{text:`テープ · ラウンド ${n}`,side:""},bell:true},...E.map(e=>({...e}))];U.rban={n,t:performance.now(),last:n===T.ev.length&&T.ev.length>1};setTimeout(()=>{if(UI.fight&&UI.fight.rban)render();},1550);
+  U.stage="playing";render();tick();}
+function tapeRoundEnd(){const U=UI.fight;clearTimeout(U.timer);const T=U.tape,F=U.F;U.tr++;F.cards=T.cards.slice(0,U.tr);const last=U.shown.filter(x=>x.ha!=null).slice(-1)[0];if(last){F.A.hp=last.ha;F.B.hp=last.hb;F.A.sta=last.sa;F.B.sta=last.sb;}
+  AU.sfx("bell1");U.stage=U.tr>=T.ev.length?"tdone":"tbreak";U.caption={text:U.stage==="tdone"?"テープ終了":"ラウンド終了 · クルー・デーンがテープを止めた",side:""};render();}
+function tapeEnd(){const U=UI.fight;if(!U)return;clearTimeout(U.timer);UI.fight=null;UI.revIdx=0;UI.modal={type:"lossrev"};render();}
+/* what the tape says about one round, from our side */
+function tapeRound(T,i,me){const W={punch:0,kick:0,knee:0,elbow:0},o={la:0,lb:0,kdA:0,kdB:0,wA:{...W},wB:{...W},kdBy:"",kdHp:null,kdCrit:false};let prev=null;
+  for(const e of T.ev[i]||[]){if(e.ev==="hit"||e.ev==="counter"){if(e.s==="A"){o.la++;if(e.w)o.wA[e.w]=(o.wA[e.w]||0)+1;}else if(e.s==="B"){o.lb++;if(e.w)o.wB[e.w]=(o.wB[e.w]||0)+1;}prev=e;}
+    if(e.ev==="kd"||e.ev==="ko"){const down=e.dn===me.name||e.s==="B";if(down){o.kdA++;if(prev&&prev.s==="B"){o.kdBy=prev.w||"";o.kdCrit=!!prev.crit||prev.ev==="counter";o.kdHp=prev.ha;}}else o.kdB++;}}
+  return o;}
+function tapePanelHTML(){const U=UI.fight,T=U.tape,L=U.loss,me=G.F[L.a],op=G.F[L.b],X=L.x,WN={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"};
+  const kru=t=>`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${t}</span></div>`,row=(a,b)=>`<div class="tprow"><small>${a}</small><b>${b}</b></div>`;
+  const top=o=>{const e=Object.entries(o).sort((x,y)=>y[1]-x[1])[0];return e&&e[1]?e:null;};
+  if(U.stage==="tpre"){const e=X&&X.fa&&X.fb?styleEdge(X.fa,X.fb):0;let adv=null;try{adv=adviseCached(L.a,L.b,T.r);}catch(_){}
+    const diff=X&&X.aa?ATTRS.map(([k,n],i)=>[n,X.aa[i],X.ab[i]]):[];
+    return `<div class="tapep px"><h3>ゴング前 · ${esc(me.name)} vs ${esc(op.name)}</h3>
+     ${X&&X.fa&&X.fb?kru(e<0?`流${FSTYLE[X.fb]}スタイルはこちらの${FSTYLE[X.fa]}に不利で、ゴング前から劣勢だった。次は別の系統を使おう：${fstLoses(X.fb).replace("と"," or ")}`:e>0?`流${FSTYLE[X.fa]}スタイルは相手の${FSTYLE[X.fb]}に有利だった。スタイルで負けたわけじゃない。能力値とコーナーの指示を見よう`:`流${FSTYLE[X.fa]}と${FSTYLE[X.fb]}に相性の差はない。この試合は能力値とコーナーの指示で決まった`):kru("相手がいつ何の技を出すか、よく見ておけ")}
+     <div class="ctrl"><button class="btn" data-act="tapeend">閉じる</button><button class="btn primary big" data-act="tapego">テープを再生 ▸</button></div>
+     ${X?`<div class="tpgrid">${row("総合力 こちら · 相手",`${X.ea} · ${X.eb}`)}${row("レベル こちら · 相手",`${X.la} · ${X.lb}`)}</div>`:""}
+     ${diff.length?`<div class="tpstat"><div class="tph"><span></span><span>こちら</span><span>相手</span></div>${diff.map(([n,a,b])=>`<div class="${b-a>=1?"lose":a-b>=1?"win":""}"><span>${n}</span><b>${a}</b><b>${b}</b></div>`).join("")}</div><p class="meta">赤 = 相手がはっきり上 · 緑 = こちらがはっきり上</p>`:""}
+     ${row("あの試合の設定",`作戦：${(PLANS[L.plan]||PLANS.balanced).name}${L.tg&&TGT[L.tg]?` · ${TGT[L.tg]}`:""}`)}
+     ${adv&&PLANS[adv.best]?row("今日戦うなら先生の設定は",`作戦：${PLANS[adv.best].name} · 勝率は約 ${Math.round(adv.bestRate*100)}%${adv.best===L.plan?"（元の作戦で正しかった）":""}`):""}
+</div>`;}
+  const r=U.tr,c=T.cards[r-1]||[0,0],S=tapeRound(T,r-1,me),ins=T.in[r-1]||["none","none"],lead=T.cards.slice(0,r).reduce((x,k)=>x+k[0]-k[1],0);
+  const wb=top(S.wB),why=S.kdA?`このラウンドはダウンで落とした：${S.kdA}回${S.kdBy&&WN[S.kdBy]?`、相手の${WN[S.kdBy]}${S.kdCrit?"クリーンヒット":""}の`:""}${S.kdHp!=null?`、体力は約 ${Math.round(S.kdHp)}%`:""} · カウント一回で相手に+3点`
+    :c[1]>c[0]?`このラウンドを落とした理由：相手のヒット ${S.lb}回、こちら ${S.la}回${wb?` · ${WN[wb[0]]}が最多 ${wb[1]}回`:""}`
+    :c[0]>c[1]?`このラウンドは取った。ヒット ${S.la} 対 ${S.lb}${S.kdB?`、ダウンも奪った：${S.kdB}回`:""}`:`このラウンドは互角。ヒット ${S.la} 対 ${S.lb}`;
+  if(U.stage==="tbreak"){const F=U.F,cum={punch:0,kick:0,knee:0,elbow:0};for(let i=0;i<r;i++){const q=tapeRound(T,i,me);for(const k in cum)cum[k]+=q.wB[k]||0;}F.B.wl={...F.B.wl,...cum};
+    const nx=T.in[r]||null,ad=cornerAdvice(F);
+    return `<div class="tapep px"><h3>インターバル ${r} · このラウンド ${c[0]}–${c[1]}</h3>${kru(why)}
+     <div class="tpgrid">${row("このラウンドの指示",CORNER[ins[0]]?CORNER[ins[0]].name:"今の作戦を続ける")}${row("相手のコーナー",CORNER[ins[1]]?CORNER[ins[1]].name:"今の作戦を続ける")}${row("現在の合計",lead>0?`リード ${lead}`:lead<0?`ビハインド ${-lead}`:"引き分け")}${row("残りスタミナ こちら · 相手",`${Math.round(F.A.sta)}% · ${Math.round(F.B.sta)}%`)}</div>
+     ${kru(`次のラウンド、先生ならこう指示する：${ad}`)}
+     ${nx?row("あの試合で実際に出した指示",`${CORNER[nx[0]]?CORNER[nx[0]].name:"今の作戦を続ける"}${CORNER[nx[0]]&&CORNER[nx[0]].hint?` (${CORNER[nx[0]].hint})`:""}`):""}
+     <div class="ctrl"><button class="btn" data-act="tapeend">テープを閉じる</button><button class="btn primary big" data-act="tapego">次を見る：ラウンド ${r+1} ▸</button></div></div>`;}
+  return `<div class="tapep px"><h3>テープ終了 · 負け ${esc(String(L.type||"").replace(/^ชนะ/,""))}R ${L.round}</h3>${kru(why)}
+     <div class="tpgrid">${row("ラウンドごとの採点",T.cards.map(k=>`${k[0]}–${k[1]}`).join(" / ")||"-")}${row("ヒット合計 こちら · 相手",`${L.A.landed} · ${L.B.landed}`)}</div>${whyHTML(L.why)}
+     <div class="ctrl"><button class="btn primary big" data-act="tapeend">振り返りに戻る</button></div></div>`;}
 // v1.34: watch the lost fight with the team: EXP, and she reads that opponent a little better next time
 function lossTapeBtn(L){const op=G.F[L.b],me=G.F[L.a];if(!op||!me||op.camp==="quest")return "";const k=G.losses.indexOf(L);
-  return L.watched?`<p class="meta goldt center">✓ この試合の映像をチームで見た · ${esc(me.name)}の手の内が${esc(op.name)}よくわかった</p>`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">この試合の映像をチームで見る · EXP +25 · 相手の手の内がわかる</button>`;}
+  return L.watched?`<p class="meta goldt center">✓ この試合の映像をチームで見た · ${esc(me.name)}の手の内が${esc(op.name)}よくわかった</p>${L.tape?`<button class="btn tapebtn" data-act="tapeopen" data-v="${k}">もう一度テープを見る ▸</button>`:""}`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">この試合の映像をチームで見る · EXP +25 · 相手の手の内がわかる</button>`;}
 const TAPE_LINE={kati:"見えました… あのとき、わたし焦りすぎてたんです。次はこんなミスは絶対しません",mali:"あっ、マリ見つけた！ あの子、攻撃の前に肩が動くの。次はマリが待ち伏せする！",rin:"記録しました。同じパターンが3回。次はそれを逆手に取ります"};
 function coachNote(F,me){const A=F.A,B=F.B,r=F.result,w=r.win==="A",d=r.win==="D",gap=(B.f.a&&A.f.a)?ovr(B.f)-ovr(A.f):0;
   // v1.82.6: draws are not losses, a clean KO is not "took a beating", and the fix names a real training program
@@ -3029,14 +3079,14 @@ let LASTF=null; /* v1.80: the last fight, read by the gauntlet to carry HP betwe
 function fightStart(quick){const U=UI.fight,b=U.b;AU.resume();
   U.F=newFight(b.ev&&typeof loyBoost==="function"?loyBoost(G.F[b.a]):G.F[b.a],G.F[b.b],{seed:(G.seed+G.week*131+b.b.length*7+(b.region?stableHash(b.id):0))>>>0, /* v1.91.47 (playtest): a regional bout fought again in the same week (underground retry) is a new fight, not a replay */rounds:b.rounds,tier:b.tier,planA:U.plan,gprepA:b.gprep||null,forceRage:!quick&&!(G.flags&&G.flags.rageShown)});U.F.dai=(DIFF[G.diff||"normal"]||DIFF.normal).ai;if(b.ev)U.F.ev=1;U.F.live=!quick;
   if(WAI_ACC[b.wai])U.F.A.careMor=WAI_ACC[b.wai];if(WAI_FMOR[b.wai])U.F.A.mor+=WAI_FMOR[b.wai];if(b.cheer)U.F.A.mor+=b.cheer*.01;U.F.A.mor+=trustBonus(G.F[b.a]);{const fam=(G.fam||{})[b.b]||0;if(fam)U.F.A.mor+=fam*.015;}setTactics(U.F,U.tac);if(b.otag||b.cond)applyFlavor(U.F,b);if(b.ev)U.F.A.sta=100;if(typeof crewApply==="function")crewApply(G,U.F.A,b); /* v1.89.31: event bouts ignore camp fatigue — the ladder shows full stamina, so start from it */if(b.carry){U.F.A.hp=Math.min(U.F.A.hp,b.carry.hp);U.F.A.sta=Math.min(U.F.A.sta,b.carry.sta);}if(b.carryB){U.F.B.hp=Math.min(U.F.B.hp,b.carryB.hp);U.F.B.sta=Math.min(U.F.B.sta,b.carryB.sta);} /* v1.91.327: Baiyok keeps her damage through the run */LASTF=U.F;
-  if(quick){FS.init(null,fightBg(b)||"bg_local.webp",G.F[b.a],G.F[b.b]);const F=U.F;while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);const lg=fightRound(F);U.shown.push({rd:`第${F.round}`},...lg);}fightEnd();return;}
+  if(quick){FS.init(null,fightBg(b)||"bg_local.webp",G.F[b.a],G.F[b.b]);const F=U.F;while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);const lg=fightRound(F);U.shown.push({rd:`第${F.round}`},...lg);}fightEnd();return;}
   FS.init(null,fightBg(b)||"bg_local.webp",G.F[b.a],G.F[b.b]);AU.setTempo(104);AU.setHeat&&AU.setHeat(0);AU.startMusic();playRound();}
-function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=false;if(U.brawl||U.b.watch){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}roundBegin(F);
+function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=false;if(U.brawl||U.b.watch){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);roundBegin(F);
   const rng=mulberry32(F.seed+F.round);U.rng=rng;U.tiredShown=false;
   F.tier=F.tier||U.b.tier;const sl=startLine(F,rng);U.pending=[{rd:`第${F.round}`,cap:{text:sl.text,side:"",heat:sl.heat},bell:true}];U.rban={n:F.round,t:performance.now(),last:F.round===F.rounds&&F.rounds>1};setTimeout(()=>{if(UI.fight&&UI.fight.rban)render();},1550);
   U.stage="playing";fightMusic(F);render();tick();}
 // v1.19: pull the next exchange only when the last one has been shown, so a skill pressed now shapes what follows
-function feedRound(){const U=UI.fight,F=U.F;
+function feedRound(){const U=UI.fight,F=U.F;if(U.tape)return U.pending.length>0;
   while(!U.pending.length&&!roundDone(F)){const bA=(F.A.burst&&F.A.burst.k)||null,bB=(F.B.burst&&F.B.burst.k)||null,X=fightEx(F);for(const q of X)if(q&&q.ev){q.bA=bA;q.bB=bB;}U.pending.push(...X); /* v1.91.66: events carry the guard-burst state for the ring aura */
     if(!U.tiredShown&&F.ex>=8){for(const s of [F.A,F.B])if(s.sta<30){U.pending.push({tired:true,cap:{text:COM.tired[Math.floor(U.rng()*2)].replace("{x}",s.name),side:""}});U.tiredShown=true;}}}
   return U.pending.length>0;}
@@ -3074,7 +3124,7 @@ function fightMusic(F,surge){if(!F||!AU.setTempo)return;if(UI.fight&&UI.fight.F=
 function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
   if(U.brawl&&U.brawl.asked<BRAWL_AT.length&&(U.F.ex||0)>=BRAWL_AT[U.brawl.asked]){U.stage="talk";U.brawl.q=brawlPrompt(U);AU.sfx("ui");render();return;}
   if(U.b.think&&(U.thinkI||0)<U.b.think.length&&(U.F.ex||0)>=THINK_AT[U.thinkI||0]){U.stage="talk";U.thinkI=U.thinkI||0;if(!U.thinkMus){U.thinkMus=1;AU.startMusic("waikhru");}AU.sfx("ui");render();clearTimeout(U.thinkT);U.thinkT=setTimeout(()=>{if(UI.fight===U&&U.stage==="talk")thinkNext();},7000);return;} /* v1.91.327: her thoughts, mid-bout */
-  if(!U.pending.length&&!feedRound()){roundFinish(U.F);roundEnd();return;}
+  if(!U.pending.length&&!feedRound()){if(U.tape){tapeRoundEnd();return;}roundFinish(U.F);roundEnd();return;}
   const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;
   if(e.bell){AU.sfx("bell");U.caption=e.cap;}
   else if(e.tired){U.caption=e.cap;wait=1300;}
@@ -3095,7 +3145,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     if(e.ev==="rage"){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
   if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}
   render();U.timer=setTimeout(tick,(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?400:wait)/spdK());}
-function fskip(){const U=UI.fight;clearTimeout(U.timer);while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
+function fskip(){const U=UI.fight;clearTimeout(U.timer);if(U.tape){U.shown.push(...U.pending.filter(x=>!x.bell));U.pending=[];tapeRoundEnd();return;}while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
   const ko=rest.find(x=>x.ev==="ko");if(ko)FS.play({...ko,side:sideOf(ko,U.F)},performance.now());roundFinish(U.F);roundEnd();}
 function roundEnd(){const U=UI.fight;clearTimeout(U.timer);const F=U.F;if(U.brawl){brawlEnd();return;}
   if(F.over){fightEnd();return;}  if(U.b.watch){AU.sfx("bell1");U.caption={text:COM.end[Math.floor(Math.random()*2)],side:""};render();U.timer=setTimeout(()=>{if(UI.fight===U)playRound();},1800);return;} /* v1.91.327: no corner in a watch-only bout */
@@ -3146,7 +3196,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   const RB=U.b.region,cool=gameWeek(G)-(G.aftLast==null?-99:G.aftLast)>=4;
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
-    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F)}]).slice(-6);}
+    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
   U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 
@@ -3436,7 +3486,8 @@ const ACT={
     playScene([{n:"nar",t:`その夜、ジム全員で古いテレビを囲み、試合の映像を見た。${me.name}が負けた相手は ${op.name}。真ん中にはカオニャオとムーピンが置いてある`},
       {n:"coach",t:`ここで止めろ、よく見ろ。${op.name}が打ってくる ${bt?W[bt[0]]:"武器"}、こっちが下がるたびに。${G.player.name}、わかるか？`},
       {n:L.a,f:"sad",l:"casual",t:TAPE_LINE[L.a]||"見えました。次はこんなミスはしません"},
-      {inject:G2=>{gainXP(G2,me,25);G2.fam=G2.fam||{};G2.fam[L.b]=Math.min(2,(G2.fam[L.b]||0)+1);save();return [{n:"nar",t:`${me.name} EXP +25 · ${op.name}の手の内がよくわかった。次に当たる試合では攻撃が少し正確になる`}];}}],()=>render(),{bg:"gym",look:"casual"});},
+      {inject:G2=>{gainXP(G2,me,25);G2.fam=G2.fam||{};G2.fam[L.b]=Math.min(2,(G2.fam[L.b]||0)+1);save();return [{n:"nar",t:`${me.name} EXP +25 · ${op.name}の手の内がよくわかった。次に当たる試合では攻撃が少し正確になる`}];}}],()=>{if(L.tape)tapeOpen(G.losses.indexOf(L));else render();},{bg:"gym",look:"casual"});},
+  tapeopen:d=>tapeOpen(+d.v),tapego:()=>tapeGo(),tapeend:()=>tapeEnd(),
   lossrev:()=>{UI.revIdx=0;UI.modal={type:"lossrev"};render();},
   stylehelp:d=>{UI.modal={type:"stylehelp",id:d.id,back:UI.modal&&UI.modal.type!=="stylehelp"?UI.modal:null};render();},
   revpick:d=>{UI.revIdx=+d.v;render();},
