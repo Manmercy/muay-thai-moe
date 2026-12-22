@@ -5301,3 +5301,22 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .lsty small{display:block;color:var(--muted);font-size:11.5px}.lsty b{font-size:14px}
 .lvs{padding:3px 8px;font-size:12.5px;font-weight:700;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 2px var(--line)}.lvs.lose{color:#ff9fb4;box-shadow:inset 0 0 0 2px #e05a7a}.lvs.win{color:#7ff0a8;box-shadow:inset 0 0 0 2px #3fae6a}
 .lnum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin:4px 0}.lnum b{color:#fff}
+
+/* v1.91.514 round 2 (Man: "the week chart is right, just not pretty enough — it should look good and show the growth; and the achievement space sits empty waiting"):
+   taller chart with a baseline, values inside the bar tops (no clash with the old-record line), week labels, a then → now trend row; medal cards collapse until they arrive */
+.whero .wh-chart{height:128px;margin-top:6px;gap:5px;padding:0 2px;border-bottom:2px solid rgba(255,255,255,.18);background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.05) 31px 32px)}
+.whero .wh-bar{gap:4px}
+.whero .wh-bar i{border-radius:4px 4px 0 0;min-height:22px;background:linear-gradient(180deg,#7a66b8,#4d3e78);box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.whero .wh-bar.now i{background:linear-gradient(180deg,#ffe07a,#e0a93a);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 0 14px rgba(242,193,78,.6)}
+.whero .wh-bar i .whv{top:5px;color:#fff;font-size:11px;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.whero .wh-bar.now i .whv{color:#3a2606;font-size:12px;text-shadow:none}
+.whero .wh-bar small{font-size:10px;position:relative;top:4px}
+.whero .wh-chart{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.whero .wh-bar{position:relative;z-index:2;min-width:0}.whero .wh-ghost{z-index:1;bottom:calc(18px + (100% - 18px) * var(--g) / 100)}
+@media (max-width:760px){.whero .wh-bar .wl{display:none}}
+.wh-trend{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.wh-trend i{flex:1;height:2px;background:linear-gradient(90deg,#5b4a8a,var(--gold))}
+.wh-trend b{font-size:14px;color:#fff}.wh-trend b.goldt{color:var(--gold)}
+.wh-trend em{font-style:normal;font-weight:800;font-size:13px;padding:1px 7px;color:#10261a;background:#6ee08a}.wh-trend em.dn{color:#2a0d12;background:#ff8a9a}
+.whero.pend .whms:not(.in){max-height:0;padding-top:0;padding-bottom:0;margin:0;overflow:hidden;box-shadow:none}
+.whero.pend .whms.in{max-height:120px}
+@media (min-width:761px){.whero .wh-chart{height:140px}}

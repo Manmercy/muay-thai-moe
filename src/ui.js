@@ -3652,7 +3652,8 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   return `<div class="whero m-${mode}${pend?" pend":""}" data-mode="${mode}" data-prev="${H(prev)}"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"สัปดาห์นี้ไม่มีใครซ้อมหนัก"}${pct>0&&chart?` · <span class="nw">โตขึ้น <b class="whn" data-to="${pct}" data-dec="0">${pct}</b>%</span> ใน ${n-1} สัปดาห์`:""}</em></div>
     <span class="wh-streak${st>1?" hot":""}" title="เข้ามาเล่นติดกัน ${st} วัน">🔥<b>${st}</b><small>วันติด</small></span></div>
    ${!chart?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>${pts.length>=3?"พลังค่ายนิ่งมาหลายสัปดาห์ ลองซ้อมหนักขึ้นดู":"กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3"}</small></div>`
-    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}<u class="whv">${p.pw.toFixed(1)}</u></i><small>${i===n-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}
+    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}<u class="whv">${p.pw.toFixed(1)}</u></i><small>${i===n-1?"ตอนนี้":`<span class="wl">สัปดาห์ </span>${p.w}`}</small></div>`).join("")}</div>
+    <div class="wh-trend"><span>${n-1} สัปดาห์ก่อน <b class="num">${pts[0].pw.toFixed(1)}</b></span><i></i><span>ตอนนี้ <b class="num goldt">${now.pw.toFixed(1)}</b></span><em class="${now.pw-pts[0].pw>=0?"up":"dn"}">${now.pw-pts[0].pw>=0?"+":""}${(now.pw-pts[0].pw).toFixed(1)}</em></div>`}
    ${ach.length||ms.length?`<div class="whmsl">${ach.map(achCardHTML).join("")}${ms.map(msCardHTML).join("")}${achMore?`<small class="achmore">และปลดล็อกอีก ${achMore} เหรียญ · ดูได้ที่ห้องถ้วยรางวัล</small>`:""}</div>`:msNearHTML()}</div>`;}
 /* the show — once per week per report */
 function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
@@ -3675,9 +3676,9 @@ function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;c
   else end=650;
   H.querySelectorAll(".whn").forEach(el=>count(el,Math.max(500,end-120)));
   later(end,()=>{H.classList.add("burst");sfx(mode==="soft"?"whsoft":"whup");if(navigator.vibrate&&!rm&&mode!=="soft")try{navigator.vibrate(mode==="rocket"?[12,30,18]:18);}catch(e){}});
-  const cards=[...H.querySelectorAll(".whms")];cards.forEach((c,k)=>later(end+650+k*520,()=>{c.classList.add("in");sfx("whms");}));
+  const cards=[...H.querySelectorAll(".whms")];cards.forEach((c,k)=>later(end+200+k*320,()=>{c.classList.add("in");sfx("whms");})); /* v1.91.514: sooner, and they no longer hold an empty slot while waiting (Man: "the space waiting for the achievement sits empty") */
   const nr=H.querySelector(".whnear");if(nr)later(end+500,()=>nr.classList.add("in"));
-  const fl=H.querySelector(".wh-streak.hot");if(fl)later(end+650+cards.length*520+200,()=>{fl.classList.add("pop");sfx("whflame");});
+  const fl=H.querySelector(".wh-streak.hot");if(fl)later(end+200+cards.length*320+200,()=>{fl.classList.add("pop");sfx("whflame");});
   later(end+650+cards.length*520+900,()=>{H.classList.add("done");});}
 
 

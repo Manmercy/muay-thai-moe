@@ -5307,6 +5307,25 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .lsty small{display:block;color:var(--muted);font-size:11.5px}.lsty b{font-size:14px}
 .lvs{padding:3px 8px;font-size:12.5px;font-weight:700;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 2px var(--line)}.lvs.lose{color:#ff9fb4;box-shadow:inset 0 0 0 2px #e05a7a}.lvs.win{color:#7ff0a8;box-shadow:inset 0 0 0 2px #3fae6a}
 .lnum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin:4px 0}.lnum b{color:#fff}
+
+/* v1.91.514 round 2 (Man: "the week chart is right, just not pretty enough — it should look good and show the growth; and the achievement space sits empty waiting"):
+   taller chart with a baseline, values inside the bar tops (no clash with the old-record line), week labels, a then → now trend row; medal cards collapse until they arrive */
+.whero .wh-chart{height:128px;margin-top:6px;gap:5px;padding:0 2px;border-bottom:2px solid rgba(255,255,255,.18);background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.05) 31px 32px)}
+.whero .wh-bar{gap:4px}
+.whero .wh-bar i{border-radius:4px 4px 0 0;min-height:22px;background:linear-gradient(180deg,#7a66b8,#4d3e78);box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.whero .wh-bar.now i{background:linear-gradient(180deg,#ffe07a,#e0a93a);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 0 14px rgba(242,193,78,.6)}
+.whero .wh-bar i .whv{top:5px;color:#fff;font-size:11px;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.whero .wh-bar.now i .whv{color:#3a2606;font-size:12px;text-shadow:none}
+.whero .wh-bar small{font-size:10px;position:relative;top:4px}
+.whero .wh-chart{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.whero .wh-bar{position:relative;z-index:2;min-width:0}.whero .wh-ghost{z-index:1;bottom:calc(18px + (100% - 18px) * var(--g) / 100)}
+@media (max-width:760px){.whero .wh-bar .wl{display:none}}
+.wh-trend{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.wh-trend i{flex:1;height:2px;background:linear-gradient(90deg,#5b4a8a,var(--gold))}
+.wh-trend b{font-size:14px;color:#fff}.wh-trend b.goldt{color:var(--gold)}
+.wh-trend em{font-style:normal;font-weight:800;font-size:13px;padding:1px 7px;color:#10261a;background:#6ee08a}.wh-trend em.dn{color:#2a0d12;background:#ff8a9a}
+.whero.pend .whms:not(.in){max-height:0;padding-top:0;padding-bottom:0;margin:0;overflow:hidden;box-shadow:none}
+.whero.pend .whms.in{max-height:120px}
+@media (min-width:761px){.whero .wh-chart{height:140px}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -18459,7 +18478,8 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   return `<div class="whero m-${mode}${pend?" pend":""}" data-mode="${mode}" data-prev="${H(prev)}"><div class="wh-top"><div class="wh-t"><small>พลังค่ายของคุณ</small><b>${head}</b><em>${gain>0?`นักมวยของคุณเก่งขึ้นรวม +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"สัปดาห์นี้ไม่มีใครซ้อมหนัก"}${pct>0&&chart?` · <span class="nw">โตขึ้น <b class="whn" data-to="${pct}" data-dec="0">${pct}</b>%</span> ใน ${n-1} สัปดาห์`:""}</em></div>
     <span class="wh-streak${st>1?" hot":""}" title="เข้ามาเล่นติดกัน ${st} วัน">🔥<b>${st}</b><small>วันติด</small></span></div>
    ${!chart?`<div class="wh-delta">พลังค่าย <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>${pts.length>=3?"พลังค่ายนิ่งมาหลายสัปดาห์ ลองซ้อมหนักขึ้นดู":"กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3"}</small></div>`
-    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}<u class="whv">${p.pw.toFixed(1)}</u></i><small>${i===n-1?"สัปดาห์นี้":""+p.w}</small></div>`).join("")}</div>`}
+    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}<u class="whv">${p.pw.toFixed(1)}</u></i><small>${i===n-1?"ตอนนี้":`<span class="wl">สัปดาห์ </span>${p.w}`}</small></div>`).join("")}</div>
+    <div class="wh-trend"><span>${n-1} สัปดาห์ก่อน <b class="num">${pts[0].pw.toFixed(1)}</b></span><i></i><span>ตอนนี้ <b class="num goldt">${now.pw.toFixed(1)}</b></span><em class="${now.pw-pts[0].pw>=0?"up":"dn"}">${now.pw-pts[0].pw>=0?"+":""}${(now.pw-pts[0].pw).toFixed(1)}</em></div>`}
    ${ach.length||ms.length?`<div class="whmsl">${ach.map(achCardHTML).join("")}${ms.map(msCardHTML).join("")}${achMore?`<small class="achmore">และปลดล็อกอีก ${achMore} เหรียญ · ดูได้ที่ห้องถ้วยรางวัล</small>`:""}</div>`:msNearHTML()}</div>`;}
 /* the show — once per week per report */
 function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;
@@ -18482,9 +18502,9 @@ function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;c
   else end=650;
   H.querySelectorAll(".whn").forEach(el=>count(el,Math.max(500,end-120)));
   later(end,()=>{H.classList.add("burst");sfx(mode==="soft"?"whsoft":"whup");if(navigator.vibrate&&!rm&&mode!=="soft")try{navigator.vibrate(mode==="rocket"?[12,30,18]:18);}catch(e){}});
-  const cards=[...H.querySelectorAll(".whms")];cards.forEach((c,k)=>later(end+650+k*520,()=>{c.classList.add("in");sfx("whms");}));
+  const cards=[...H.querySelectorAll(".whms")];cards.forEach((c,k)=>later(end+200+k*320,()=>{c.classList.add("in");sfx("whms");})); /* v1.91.514: sooner, and they no longer hold an empty slot while waiting (Man: "the space waiting for the achievement sits empty") */
   const nr=H.querySelector(".whnear");if(nr)later(end+500,()=>nr.classList.add("in"));
-  const fl=H.querySelector(".wh-streak.hot");if(fl)later(end+650+cards.length*520+200,()=>{fl.classList.add("pop");sfx("whflame");});
+  const fl=H.querySelector(".wh-streak.hot");if(fl)later(end+200+cards.length*320+200,()=>{fl.classList.add("pop");sfx("whflame");});
   later(end+650+cards.length*520+900,()=>{H.classList.add("done");});}
 
 
@@ -31025,7 +31045,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="3a9682a6c5";
+var B="03a5058fb9";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";

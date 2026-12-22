@@ -44917,5 +44917,8 @@
  " · ชนะน็อก <b class=\"k\">": " · KO wins <b class=\"k\">",
  "</b> · เสมอ <b>": "</b> · Draws <b>",
  "</b> · แพ้ <b class=\"l\">": "</b> · Losses <b class=\"l\">",
- "<div class=\"frecs meta\">ชนะ <b class=\"w\">": "<div class=\"frecs meta\">Wins <b class=\"w\">"
+ "<div class=\"frecs meta\">ชนะ <b class=\"w\">": "<div class=\"frecs meta\">Wins <b class=\"w\">",
+ "</b></span><i></i><span>ตอนนี้ <b class=\"num goldt\">": "</b></span><i></i><span>Now <b class=\"num goldt\">",
+ " สัปดาห์ก่อน <b class=\"num\">": " weeks ago <b class=\"num\">",
+ "<span class=\"wl\">สัปดาห์ </span>": "<span class=\"wl\">Week </span>"
 }

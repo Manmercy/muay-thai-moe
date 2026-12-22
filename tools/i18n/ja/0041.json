@@ -395,5 +395,8 @@
 " · ชนะน็อก <b class=\"k\">": " · KO勝ち <b class=\"k\">",
 "</b> · เสมอ <b>": "</b> · 引き分け <b>",
 "</b> · แพ้ <b class=\"l\">": "</b> · 敗 <b class=\"l\">",
-"<div class=\"frecs meta\">ชนะ <b class=\"w\">": "<div class=\"frecs meta\">勝 <b class=\"w\">"
+"<div class=\"frecs meta\">ชนะ <b class=\"w\">": "<div class=\"frecs meta\">勝 <b class=\"w\">",
+"</b></span><i></i><span>ตอนนี้ <b class=\"num goldt\">": "</b></span><i></i><span>現在 <b class=\"num goldt\">",
+" สัปดาห์ก่อน <b class=\"num\">": "週前 <b class=\"num\">",
+"<span class=\"wl\">สัปดาห์ </span>": "<span class=\"wl\">第</span>"
 }
