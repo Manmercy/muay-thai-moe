@@ -5345,6 +5345,8 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .stylb{position:relative;height:14px;background:rgba(0,0,0,.4)}.stylb i{position:absolute;left:0;top:0;bottom:0;background:#6b5aa8}.styl.cur .stylb i{background:var(--gold)}
 .stylb b{position:relative;padding-left:4px;font:700 11px/14px var(--f-pixel,monospace);color:#fff}
 .stywheel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}.stywheel>div{display:grid;gap:3px;padding:5px 6px;background:rgba(0,0,0,.25)}.stywheel>div.me{box-shadow:inset 0 0 0 2px var(--gold)}.stywheel small{font-size:11.5px;color:var(--muted);line-height:1.35}
+/* usability pass: line rows share one column grid so every bar starts at the same x */
+.styl{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 78px 62px}.styl .stybadge{justify-self:start}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -31084,7 +31086,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="048fac558d";
+var B="9337918406";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";
