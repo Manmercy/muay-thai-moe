@@ -5367,6 +5367,10 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .qh-int button:active{box-shadow:inset 0 0 0 2px #5a4b8c;transform:translateY(3px)}
 .qh-int button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.45)}
 .qh-int.off button{box-shadow:none;background:transparent}
+/* helper faces on a raised key: the key's own outline takes the helper colour (no second ring inside) */
+.qh-m.sup{box-shadow:none;border-color:#5bd17a;border-bottom-color:#1f6b38}
+.qh-m.frt{box-shadow:0 0 12px rgba(255,154,60,.45);border-color:#ff9a3c;border-bottom-color:#9a5416}
+.qh-m.on.sup,.qh-m.on.frt{background:#4a3a1e}.qh-m.on.sup b,.qh-m.on.frt b{color:var(--gold)}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -31119,7 +31123,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="35a8c1e127";
+var B="fa8ab2bbca";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";

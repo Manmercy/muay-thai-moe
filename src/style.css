@@ -5361,3 +5361,7 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .qh-int button:active{box-shadow:inset 0 0 0 2px #5a4b8c;transform:translateY(3px)}
 .qh-int button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.45)}
 .qh-int.off button{box-shadow:none;background:transparent}
+/* helper faces on a raised key: the key's own outline takes the helper colour (no second ring inside) */
+.qh-m.sup{box-shadow:none;border-color:#5bd17a;border-bottom-color:#1f6b38}
+.qh-m.frt{box-shadow:0 0 12px rgba(255,154,60,.45);border-color:#ff9a3c;border-bottom-color:#9a5416}
+.qh-m.on.sup,.qh-m.on.frt{background:#4a3a1e}.qh-m.on.sup b,.qh-m.on.frt b{color:var(--gold)}
