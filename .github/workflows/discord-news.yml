@@ -1,0 +1,25 @@
+name: Rin posts a news note on Discord
+# Run by hand: posts one note from discord/news/post_*.json to Rin's room (skips it if already posted).
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'note file, e.g. discord/news/post_2026-12-22.json'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send
+        env:
+          FILE: ${{ inputs.file }}
+          DISCORD_RIN: ${{ secrets.DISCORD_RIN }}
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+        run: node tools/discord-news.js "$FILE" --send
