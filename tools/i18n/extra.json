@@ -44100,5 +44100,6 @@
  "แท็บไฟต์ ▸ สนามพิเศษ · แท็กทีมล้มบอส 4 คน · บันไดสังเวียน · ลีกเซียนรายเดือน · ศึกเงากับค่ายของผู้จัดการคนอื่น · ไม่เสียสัปดาห์ ไม่เหนื่อย ไม่เจ็บ": "Fights tab ▸ Special arena · 4-fighter tag-team boss raids · Ring Ladder · monthly master league · Shadow Battles against other managers' camps · no weeks spent, no fatigue, no injuries",
  "สนามพิเศษ": "Special arena",
  "อัปเดตใหญ่ที่สุดตั้งแต่เปิดค่ายมาเลยค่ะ ผู้จัดการค่อย ๆ เข้าไปลองทีละอย่างนะคะ": "Our biggest update since the camp opened! Take your time and try things one by one, Manager.",
- "สนามพิเศษ + ค่ายโตเต็มตัว": "Special arena + a fully grown camp"
+ "สนามพิเศษ + ค่ายโตเต็มตัว": "Special arena + a fully grown camp",
+ "<button class=\"kruask sm\" data-act=\"chint\" aria-label=\"คำแนะนำครู\" title=\"คำแนะนำครู\"><img src=\"": "<button class=\"kruask sm\" data-act=\"chint\" aria-label=\"Kru's advice\" title=\"Kru's advice\"><img src=\""
 }

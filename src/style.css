@@ -5200,6 +5200,11 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 .fight.incorner .corner .opts button{min-height:42px}
 .fight.incorner .cfoot{padding:1px 0 0}.fight.incorner .corner{gap:2px}
 .fight.incorner .cfoot{margin-bottom:0}.fight.incorner .corner{padding:2px 6px 1px}
+/* v1.91.514 (Man: "the corner-break minigame button got harder to press, like it narrowed"): the slim-corner rule above squeezed every care button to 40px —
+   that also shrank the oil-rub tap button (was 72px) and the four care picks; the minigames get their full size back, the panel scrolls inside itself if needed */
+.fight.incorner .corner .carebtns button{min-height:46px}
+.fight.incorner .corner .carebtns .oilrub{min-height:68px}
+.fight.incorner .corner .cshuf{height:92px}.fight.incorner .corner .oiltrack{height:56px}
 /* v1.91.512: speed x1 · x2 · x3 on one row */
 .fight .fctl2 .seg{display:flex;flex-wrap:nowrap;flex:0 0 auto}.fight .fctl2 .seg button{flex:0 0 auto}
 
@@ -5231,3 +5236,17 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 .weigh{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0 0 8px;font-size:13px}.weigh .pxi,.weigh svg{width:24px;height:24px;flex:none}.weigh span{display:grid;line-height:1.3}.weigh small{color:var(--muted);font-size:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .weigh span{display:block}.weigh span>b{margin-right:4px}.weigh small{display:block}
+
+/* v1.91.514: Kru's advice as a face button beside the towel (the header row it lived in is gone) */
+.cfoot .kruask{flex:0 0 46px;width:46px;min-height:46px;padding:0;border:0;cursor:pointer;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--gold);display:grid;place-items:center}
+.cfoot .kruask img{width:34px;height:34px;object-fit:cover;object-position:top}
+.fight.incorner .cfoot .kruask{flex-basis:44px;width:44px;min-height:44px}
+/* v1.91.514: the corner panel's grid stretched every row to fill the space under the ring, leaving an empty band under the score line —
+   rows now take only their own height and the start button sits at the bottom */
+.fight.incorner .corner{display:flex;flex-direction:column}.fight.incorner .corner>*{flex:none}.fight.incorner .corner .cfoot{margin-top:auto}
+/* leftover height goes to the order buttons (bigger targets on tall phones, never under 44px on short ones) */
+.fight.incorner .corner .opts{flex:1 1 auto;max-height:228px;grid-auto-rows:minmax(44px,1fr);align-content:stretch}
+.fight.incorner .corner .opts button{min-height:44px;height:100%}
+.fight.incorner .corner .care{flex:none}
+.fight.incorner .corner .carebtns button{min-height:54px}
+@media (max-height:700px){.fight.incorner .corner .carebtns button{min-height:46px}}

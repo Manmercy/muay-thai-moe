@@ -11377,7 +11377,10 @@ function sceneNext(){const S=UI.scene;if(!S)return;
       if(w){cast=cast.filter(c=>c.id===w);if(!cast.length)cast=[{id:w,f:"happy",look:S.lookOf[w]||look}];}
       else if(cast.length>1)cast=cast.slice(-1);
       if(STAND_SOLO.includes(n)&&!w)cast=[];          // v1.91.85 (Man): Ladda always takes the stage alone when she speaks
-      cast.push({id:n,f:S.cur.f,look});S.cast=cast.slice(-2);}
+      /* v1.91.514 (Man: "portraits in dialogue jump back and forth"): someone already on stage keeps her side when she speaks again — before, the speaker was always moved to the right, so two girls swapped sides every line */
+      const at=S.cast.findIndex(c=>c.id===n),keepSide=at>=0&&!STAND_SOLO.includes(n)&&S.cast.length<=2&&!S.cast.some(c=>c.id==="coach")&&(!w||S.cast.some(c=>c.id===w));
+      if(keepSide){S.cast=S.cast.map(c=>c.id===n?{...c,f:S.cur.f,look}:c);}
+      else{cast.push({id:n,f:S.cur.f,look});S.cast=cast.slice(-2);}}
     S.i++;render();return;}
   const d=S.done;UI.scene=null;save();render();if(d)d();}
 // v1.35: once she is close she calls you by name, not by title
@@ -12100,9 +12103,9 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   return `<div class="corner px">${score}
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}手当て済み · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${C.done?(C.q>=1?"すっかりリフレッシュ！":C.q>0?"少し良くなった":"あまり良くならない"):"この順番でやる"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
-   <div class="ohead"><b>次のラウンドの指示</b>${coachOn()?`<button class="btn sm" data-act="chint">クルーのアドバイス</button>`:""}</div>
+   <!-- v1.91.514 (Man: "take the Kru advice bar off the fight screen, it pushes the space"): the 'next order' header row is gone; Kru's advice is a small face button in the footer -->
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}">${o.name}</button>`).join("")}</div>
-   <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="タオルを投げる" title="タオルを投げる">${PIX.flag}</button><button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`開始 第${F.round+1} ▸`:"指示を選ぶ ↑"}</button></div>
+   <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="タオルを投げる" title="タオルを投げる">${PIX.flag}</button>${coachOn()?`<button class="kruask sm" data-act="chint" aria-label="先生のアドバイス" title="先生のアドバイス"><img src="${faceSrc("coach")}" alt=""></button>`:""}<button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${U.pick?`開始 第${F.round+1} ▸`:"指示を選ぶ ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint
 // v1.21: only suggest what can actually be learned now, favour the carried 3, flag fresh unlocks, and vary the pick
@@ -12277,7 +12280,8 @@ function skillBarHTML(){const U=UI.fight,F=U.F;const L=fightSkills(F.A);if(!L.le
   return `<div class="skbar2" role="group" aria-label="スキル${F.A.skRound?"（このラウンドは使用済み）":""}">${slots.map(k=>{if(!k)return `<span class="skbtn2 empty">空き</span>`;const c=skCost(k),cd=skCdLeft(F,F.A,k.id),poor=!cd&&staPts(F.A)<c-1e-9;return `<button class="skbtn2 ${k.k}${poor?" poor":""}${cd?" cd":""}" data-act="fskill" data-v="${k.id}" ${cd||F.A.skRound||F.over||poor?"disabled":""} title="${esc(k.name)} · ${esc(SKILL_KIND_NAME[k.k])}${c?` · スタミナ消費 ${c}`:""}${poor?" · スタミナが足りない":""}${cd?" · 1R休み":""}">${PIX["sk_"+k.k]}<b>${esc(k.name)}</b><i class="skcost">${cd?"1R休み":c?`⚡${c}`:"⚡+"}</i></button>`;}).join("")}</div>`;}function sideOf(e,F){if(e.s==="A"||e.s==="B")return e.s;if(e.mside)return e.mside;return e.an===F.A.name?"A":"B";}
 /* v1.89.8: sarama follows the fight — slow feeling-out in round 1, fastest in the deciding round, a surge late in each round and after a knockdown.
    5-round bouts keep the stadium shape: 3–4 hottest, 5 eases off when someone is clearly ahead (dancing the round out). */
-function fightMusic(F,surge){if(!F||!AU.setTempo)return;const R=Math.max(1,F.rounds||3),r=Math.min(F.round||1,R);
+/* v1.91.514 (Man: "no piphat in the fight any more"): her mid-bout thoughts switch to the wai khru music and nothing switched back — the rest of the bout stayed slow. Any fight-music update now brings the fight band back first */
+function fightMusic(F,surge){if(!F||!AU.setTempo)return;if(UI.fight&&UI.fight.F===F&&AU.mode&&AU.mode!=="fight"&&AU.startMusic){try{AU.startMusic();}catch(e){}}const R=Math.max(1,F.rounds||3),r=Math.min(F.round||1,R);
   let p=R<=1?1:(r-1)/(R-1);if(R>=5){const sc=F.cards.reduce((x,c)=>x+c[0]-c[1],0);p=[0,.25,.75,1,Math.abs(sc)>=2?.45:1][r-1];}
   const late=(F.ex||0)>=EX_PER_ROUND*.7?1:0,kd=F.musicKd&&performance.now()-F.musicKd<9000?1:0;
   AU.setTempo(Math.round(104+p*54+late*8+kd*10+(surge||0)*4));AU.setHeat&&AU.setHeat(Math.round(p*2)+(late||kd?1:0));}
@@ -12333,7 +12337,7 @@ function brawlTalkHTML(){const U=UI.fight,q=U.brawl&&U.brawl.q;if(!q)return "";
 const THINK_AT=[2,6,11];
 function thinkHTML(){const U=UI.fight,L=U.b.think||[],t=L[U.thinkI||0];if(!t)return "";
   return `<div class="btalk px think" role="dialog" aria-label="心の声"><div class="btline"><img class="face sm" src="${faceSrc(t.n||"prod_B",t.f||"sad","fight")}" alt=""><span><b>${esc(G.F[t.n||"prod_B"].name)} · 心の声</b><i>${esc(t.t)}</i></span></div><button class="btn sm" data-act="fthink">タップで次へ ▸</button></div>`;}
-function thinkNext(){const U=UI.fight;if(!U||U.stage!=="talk"||!U.b.think)return;clearTimeout(U.thinkT);U.thinkI=(U.thinkI||0)+1;U.stage="playing";fightMusic(U.F);render();U.timer=setTimeout(tick,600);}
+function thinkNext(){const U=UI.fight;if(!U||U.stage!=="talk"||!U.b.think)return;clearTimeout(U.thinkT);U.thinkI=(U.thinkI||0)+1;U.stage="playing";U.thinkMus=0;fightMusic(U.F);render();U.timer=setTimeout(tick,600);}
 function brawlPick(i){const U=UI.fight;if(!U||!U.brawl||!U.brawl.q)return;const o=U.brawl.q.opts[i];if(!o)return;
   U.brawl.sc+=o[1];U.brawl.q=null;U.brawl.asked++;U.caption={text:o[2],side:""};AU.sfx(o[1]>=2?"level":"ui");if(o[1]<0)AU.cheer(.8);
   if(U.brawl.asked>=BRAWL_AT.length&&U.brawl.sc>=5){U.brawl.stopped=true;U.stage="playing";render();U.timer=setTimeout(brawlEnd,1800);return;}
@@ -13278,7 +13282,11 @@ function mailDel(ids){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(
    Christmas once the real festival window has closed. Scores, outfits and rewards stay in the save; only the letter goes. */
 const EV_MAIL_WEEKS=8;
 function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek(G);
-  const gone=m=>m.kind==="event"&&((m.ev==="loy"&&now-(((m.season||1)-1)*52+(m.wk||1))>=EV_MAIL_WEEKS)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
+  /* v1.91.514 (Man: "โจรลอยกระทงไม่ยอมหายไป"): Tum/Tuy letters leave once caught or their window has passed, and dress/wish letters already claimed go after 8 weeks (unclaimed ones stay so no reward is lost) */
+  const age=m=>now-(((m.season||1)-1)*52+(m.wk||1));
+  const gone=m=>m.kind==="event"&&((m.ev==="loy"&&age(m)>=EV_MAIL_WEEKS)||((m.ev==="dress"||m.ev==="kongka")&&m.done&&age(m)>=EV_MAIL_WEEKS)||
+    (m.ev==="thief"&&(m.done||m.expired||(m.expAbs!=null&&now>m.expAbs)||!(typeof thiefReady==="function"&&thiefReady(G)))&&age(m)>=1)||
+    (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
   if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
 function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read||mailOpen(m)).length;}
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
@@ -25031,7 +25039,8 @@ function spU(G){const U=G.spU=G.spU||{},now=typeof absWeek==="function"?absWeek(
   if(U.lad!=null&&U.pvp==null&&now>=Math.max(SP_AT.pvp,(U.league||U.lad)+SP_GAP))U.pvp=now;
   return U;}
 function spOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null};}
-function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad)return true;if(o.league&&!T.league)return true;if(o.pvp&&!T.pvp)return true;if(o.raid&&!T.raid)return true;return false;}
+/* v1.91.514 (Man: "สนามพิเศษ dot stuck"): the dream row is "coming soon" while DREAM_LIVE is off, so its lesson can never be opened — it no longer keeps the dot lit */
+function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad&&typeof dreamOn==="function"&&dreamOn())return true;if(o.league&&!T.league)return true;if(o.pvp&&!T.pvp)return true;if(o.raid&&!T.raid)return true;return false;}
 function spHubHTML(){const o=spOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
   const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sphrow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;

@@ -89,7 +89,8 @@ function spU(G){const U=G.spU=G.spU||{},now=typeof absWeek==="function"?absWeek(
   if(U.lad!=null&&U.pvp==null&&now>=Math.max(SP_AT.pvp,(U.league||U.lad)+SP_GAP))U.pvp=now;
   return U;}
 function spOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null};}
-function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad)return true;if(o.league&&!T.league)return true;if(o.pvp&&!T.pvp)return true;if(o.raid&&!T.raid)return true;return false;}
+/* v1.91.514 (Man: "สนามพิเศษ dot stuck"): the dream row is "coming soon" while DREAM_LIVE is off, so its lesson can never be opened — it no longer keeps the dot lit */
+function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad&&typeof dreamOn==="function"&&dreamOn())return true;if(o.league&&!T.league)return true;if(o.pvp&&!T.pvp)return true;if(o.raid&&!T.raid)return true;return false;}
 function spHubHTML(){const o=spOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
   const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sphrow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
