@@ -205,6 +205,11 @@ function lvTone(f){if(!G||!f||f.camp==="player")return null;const I=lvInfo(f);if
 function xpBar(f){if(f.camp!=="player"&&!f.canon){const t=lvTone(f);return `<div class="xp"><span class="lv${t?" lt-"+t.c:""}">Lv.${lvOf(f)}</span>${t?`<span class="pill ${t.c}">${t.t}</span>`:""}</div>`;}const need=xpNeed(f.lvl);return `<div class="xp"><span class="lv">Lv.${f.lvl}</span><i style="--v:${f.lvl>=MAX_LV?100:clamp(f.xp/need*100,0,100)}%"></i><span class="num dim">${f.lvl>=MAX_LV?"MAX":`${Math.round(f.xp)}/${need}`}</span>${f.sp>0&&f.camp==="player"?`<button class="spchip" data-act="ptab" data-v="skill">★ ${f.sp} スキルpt</button>`:""}</div>`;}
 function formHTML(f){return `<span class="form">${f.form.map(r=>`<i class="${r}">${r==="W"?"勝":r==="L"?"敗":"分"}</i>`).join("")||'<span class="dim">—</span>'}</span>`;}
 const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
+/* v1.91.514 (Man: "it's hard to find my fighters' win/loss record — it matters a lot in Muay Thai"): the record shown big on the profile and small on every fighter chip */
+const recKO=f=>{try{return ((G.ms&&G.ms.f&&G.ms.f[f.id])||{}).kos||0;}catch(e){return 0;}};
+const recChip=f=>{const r=f.rec||{w:0,l:0,d:0};return `<span class="frec" title="勝 ${r.w} · 敗 ${r.l} · draws ${r.d}"><b class="w">${r.w}</b>-<b class="l">${r.l}</b>${r.d?`-<b>${r.d}</b>`:""}</span>`;};
+const recStrip=f=>{const r=f.rec||{w:0,l:0,d:0},n=r.w+r.l+r.d,ko=f.camp==="player"?recKO(f):null,pct=n?Math.round(r.w/n*100):0;
+  return `<div class="frecs"><span><small>勝</small><b class="w">${r.w}</b></span><span><small>敗</small><b class="l">${r.l}</b></span><span><small>分</small><b>${r.d}</b></span>${ko!=null?`<span><small>KO勝ち</small><b class="k">${ko}</b></span>`:""}<span><small>勝率</small><b>${n?pct+"%":"—"}</b></span>${(f.wst||0)>=2?`<span class="hot"><small>連勝</small><b>${f.wst}</b></span>`:""}</div>`;};
 const condColor=c=>c>=70?"var(--green)":c>=45?"var(--warn)":"var(--red)";
 const stageLabel=()=>STAGE_NAME[stageOf(G.week)];
 const qNameSwap=t=>String(t).replace(/ครูแดง/g,QCOACH_NAME).replace(/Coach Daeng/g,"Chomphu");
@@ -771,7 +776,7 @@ function fighterMini(f){const c=condition(f);const nb=nextBooking(f);
     <div class="minis" data-tip="コンディション ${c} · 疲労 ${Math.round(f.fatigue)}"><span>準備</span>${mini(c,condColor(c))}<span>疲労</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
     <span class="meta">${f.injury?"<span class=\"redt\">ケガ</span>":nb?`試合 第${nb.week}`:"空き"}${skReady(f)?" · <span class=\"goldt\">スキル！</span>":""}</span><span class="fmore">▸</span></button>`;}
 function fighterChip(f){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id);
-  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}"><span class="fmore">▸</span>${faceImg(f)}<div class="fci"><div class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${f.sp>0?"<span class=\"pill gold\">スキル</span>":""}${f.injury?"<span class=\"pill red\">ケガ</span>":""}${f.injury?"":`<span class="ffat" data-tip="疲労 ${Math.round(f.fatigue)}/100" aria-label="疲労 ${Math.round(f.fatigue)} / 100"><small>疲労</small>${mini(f.fatigue,f.fatigue>55?"var(--red)":f.fatigue>30?"var(--warn)":"var(--green)")}</span>`}</div>
+  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}"><span class="fmore">▸</span>${faceImg(f)}<div class="fci"><div class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${recChip(f)}${f.sp>0?"<span class=\"pill gold\">スキル</span>":""}${f.injury?"<span class=\"pill red\">ケガ</span>":""}${f.injury?"":`<span class="ffat" data-tip="疲労 ${Math.round(f.fatigue)}/100" aria-label="疲労 ${Math.round(f.fatigue)} / 100"><small>疲労</small>${mini(f.fatigue,f.fatigue>55?"var(--red)":f.fatigue>30?"var(--warn)":"var(--green)")}</span>`}</div>
     <div class="meta fcst">${f.injury?"<span class=\"redt\">療養中</span>":`<span class="${f.fatigue>55?"redt":f.fatigue>30?"warnt":"greent"}">${fatWord(f.fatigue)}</span>`} · ${nb?`試合 第${nb.week} vs ${esc(G.F[nb.b].name)}`:"試合なし"}</div></div></button>`;}
 
 /* v1.91.284 (Man): hover help on desktop — what each stat does */
@@ -962,7 +967,7 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
   const say=UI.trSay&&UI.trSay.id===f.id&&UI.trSay.card?trSayHTML(f):"";
   return `<section class="px tcard ${L?"locked":""}">${say}${!L&&!f.injury?"<i class=\"tdot\" aria-label=\"メニュー未確定\"></i>":""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="データ：${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>
      <span class="tr-pre">${isAway(G,f.id)?"不在":f.injury?"療養中":PRESETS[f.plan.preset].name}</span></div>
-   <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${typeof sparBadge==="function"?sparBadge(G,f):""}${prepLine(f)}</div>
+   <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${recChip(f)}${typeof sparBadge==="function"?sparBadge(G,f):""}${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${typeof sparLineHTML==="function"&&!f.injury&&!isAway(G,f.id)?sparLineHTML(G,f).replace('class="qsup-l','class="qsup-l tcsp'):""}
     <!-- v1.91.514 (Man: "the training page doesn't need the cards; I want the Kru advice button back like before, and an auto skill-up button") -->
@@ -1417,7 +1422,7 @@ function lookTabHTML(f){const cur=f.outfit||"base",have=lookOutfits(f),ok=k=>k==
 function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   const tabs=mine?[["rel","プロフィール"],["over","能力"],["skill","スキル"]].concat(typeof scOn==="function"&&scOn()?[["card","カード​"]]:[]).concat(f.canon&&KIT_MASK[f.id]||XL_LOOK.includes(f.id)?[["look","服"]]:[]):[["rel","プロフィール"],["over","能力"]].concat(f.camp==="region"&&hasTree(f.id)&&!skInert(f)?[["skill","スキル"]]:[]).concat(XL_LOOK.includes(f.id)?[["look","服"]]:[]); /* v1.91.45: a regional champion's tree can be looked at while she is still a rival */
   let t=UI.ptab;if(!tabs.some(x=>x[0]===t))t="over";
-  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+"歳 · ":""}${f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):f.lab?"バンコクのベクタージム":f.camp==="rival"&&!f.indie?"黄金虎ジム":f.camp==="rookie"?"シリチャイジムの後輩":"フリーの選手"} · クラス ${f.div} · ${styleOf(f.a)} · ${rec(f)}</div>${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 ターペー会場チャンピオン</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 チャンピオン：${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">元会場チャンピオン</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">レート <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="1試合のファイトマネーは名声（レート）で上がる${f.joinAbs!=null?" · 四地方チャンピオンはさらに客を呼ぶ":""}">名声によるファイトマネー <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
+  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2><div class="meta">${f.age!=null?f.age+"歳 · ":""}${f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):f.lab?"バンコクのベクタージム":f.camp==="rival"&&!f.indie?"黄金虎ジム":f.camp==="rookie"?"シリチャイジムの後輩":"フリーの選手"} · クラス ${f.div} · ${styleOf(f.a)}</div>${recStrip(f)}${G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?`<div class="beltb">🏆 ターペー会場チャンピオン</div>`:Object.entries(G.venueBelts||{}).some(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))?`<div class="beltb">🏆 チャンピオン：${STADIUMS[Object.entries(G.venueBelts).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id))[0]].name}</div>`:f.belts?`<div class="beltb old">元会場チャンピオン</div>`:""}<div class="tierline">${tierChip(f,1)}<span class="meta">レート <b>${ratingOf(f)}</b></span>${f.camp==="player"?`<span class="meta" title="1試合のファイトマネーは名声（レート）で上がる${f.joinAbs!=null?" · 四地方チャンピオンはさらに客を呼ぶ":""}">名声によるファイトマネー <b class="goldt">×${fameMult(f).toFixed(2)}</b></span>`:""}${tierYearNote(f)}</div>${xpBar(f)}</div></div>
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&(skReady(f)||f.camp==="player"&&G.ramNew&&Object.keys(G.ramNew).length)||k==="look"&&G.newLook&&G.newLook[f.id]?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look")body=XL_LOOK.includes(f.id)?xlLookTabHTML(f):lookTabHTML(f); /* v1.91.357 (Man): outfit tab redesign */
@@ -2902,16 +2907,30 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"�
 function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];
   const acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—";
   return `<div class="result px"><div class="big ${win?"win wdrop":draw?"":"lose"}">${win?"勝利！":draw?"引き分け":"負け"}</div>
-   <div>${esc(r.type)}${r.score?` · ${r.score}`:""} · R${r.round}</div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`ジムに入るファイトマネー <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"記録には残らない · 報酬（あれば）は郵便受けに届く"} · EXP獲得</div>`:""}
+   <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"負け"))}${r.score?` · ${r.score}`:""} · R${r.round}</div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`ジムに入るファイトマネー <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"記録には残らない · 報酬（あれば）は郵便受けに届く"} · EXP獲得</div>`:""}
    <ul class="insight">${fightInsight(F,U)}</ul>
    <div class="statgrid"><b class="r num">${F.A.landed}/${F.A.thrown}</b><span class="c">命中</span><b class="num">${F.B.landed}/${F.B.thrown}</b>
      <b class="r num">${acc(F.A)}</b><span class="c">正確さ</span><b class="num">${acc(F.B)}</b><b class="r num">${F.A.kd}</b><span class="c">有効打</span><b class="num">${F.B.kd}</b></div>
+   ${r.win==="B"?whyHTML(lossWhy(F)):""}
    ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rinNote(F)}</span></div>`:""}
    <div class="ctrl">${r.win==="B"&&G.losses&&G.losses.length?`<button class="btn" data-act="frev">敗戦を振り返る</button>`:""}<button class="btn primary" data-act="fdone">進む ▸</button></div>
 </div>`;}
 function fpopHTML(){const U=UI.fight;if(!U||!U.F)return "";if(U.stage==="corner"&&U.hint)return cornerThinkHTML(U.F);
   if(U.stage==="done"&&U.rev&&G.losses)return `<div class="fpop"><div class="fpop-in px">${lossBody(G.losses[G.losses.length-1])}<button class="btn primary" data-act="frev">閉じる</button></div></div>`;return "";}
+/* v1.91.514 (Man: "my strong fighters often lose to ones half their level and I can't tell why — say why when we lose"): the real reasons, from the fight itself —
+   real ring strength (stats + ring craft / our hidden edge, the numbers the engine actually used), the style wheel, stamina, scouting, what landed. Top 3. */
+function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*10)/10;
+  const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=typeof lvOf==="function"?lvOf(op):(op.lvl||1),vet=r1(op.vet||0);
+  if(eb-ea>=.4){W.push([3,"リングでの実力が上",`リングでの実力：相手 ${eb} · こちら ${ea}`+(lb<la&&vet>=.5?` · 相手のレベルは低い（Lv.${lb}）だがリング経験 +${vet} で見た目より強い`:"")]);}
+  else if(lb<la&&vet>=1)W.push([1.5,"相手のリング経験",`相手のレベルは低い（Lv.${lb}）だがリング経験 +${vet} · 実力はほぼ互角（${eb} · ${ea})`]);
+  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0){const fix=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(B.fst)).map(k=>FSTYLE[k]).join(" or ");W.push([2.5,"スタイルの相性負け",`${FSTYLE[B.fst]}勝てる相手${FSTYLE[A.fst]} · この相手には次の流派を：${fix}`]);}
+  if(A.sta<30)W.push([2,"スタミナ切れ",`残りスタミナ ${Math.round(A.sta)}% · 体力強化、またはリード時はポイント重視の指示を`]);
+  if(A.kd>=1)W.push([2,"ダウン",`ダウン ${A.kd}回 · ガードとタフさを鍛えよう`]);
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,"相手を知らなかった","映像を見ていない · 見ればスタイルと得意技がわかる。対策練習をしよう"]);
+  if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"被弾が多い",`有効打：相手 ${B.landed} · こちら ${A.landed}`]);
+  return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>[x[1],x[2]]);}catch(e){return [];}}
+function whyHTML(L){return L&&L.length?`<div class="lwhy px"><b class="lwh">負けた理由</b>${L.map(([t,d],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>`:"";}
 // v1.14 loss review: Kru Daeng on the mindset/training, Rin on the numbers
 function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"};const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
   const bt=top(L.B.wl),at=top(L.A.wl);const cp=counterPreset(op);const fix=PRESETS[cp].name;
@@ -2922,6 +2941,7 @@ function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W
     :`相手が勝った武器は ${W[bt[0]]} ${ring}。次に当たる前に「${fix}」の対策練習を1〜2週間`;
   const rin=G.F.rin.camp==="player"?`一番ポイントを失ったラウンドは第 ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1}R · こっちの命中 ${L.A.landed}/${L.A.thrown} 相手 ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]}（相手）が当たった回数 ${bt[1]}回${at&&at[1]?` 回。こっちは${W[at[0]]}が一番効いた（${at[1]})`:""}`:null;
   return `<h3>振り返り：${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">第${L.wk} · 敗北${esc(L.type)}R ${L.round}· ラウンドごとの採点 ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
+   ${whyHTML(L.why)}
    <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rin}</span></div>`:`<p class="meta dim">リンをジムに雇えば、詳しい数字の分析がもらえる</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
@@ -3066,7 +3086,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   const RB=U.b.region,cool=gameWeek(G)-(G.aftLast==null?-99:G.aftLast)>=4;
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
-    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0}]).slice(-6);}
+    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F)}]).slice(-6);}
   U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 

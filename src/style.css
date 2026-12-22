@@ -5279,3 +5279,18 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .whero .wh-bar.now i .whv{color:var(--gold);font-size:11px}
 .whero .wh-delta{margin-top:2px}
 @media (min-width:761px){.modal.m-report,.modal:has(.whero){max-width:640px}}
+
+/* v1.91.514 why we lost */
+.lwhy{display:grid;gap:5px;padding:8px 10px;margin:6px 0;background:#1d1430;box-shadow:inset 0 0 0 2px #e05a7a;text-align:left}
+.lwhy .lwh{color:#ff9fb4;font-size:14px}.lwr{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.lwr i{font:700 12px/22px var(--f-pixel,monospace);font-style:normal;text-align:center;background:#e05a7a;color:#1a1222;height:22px}
+.lwr b{display:block;font-size:13.5px}.lwr small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+
+/* v1.91.514 fight record */
+.frec{display:inline-flex;align-items:baseline;gap:1px;margin-left:6px;font:700 12px/1 var(--f-pixel,monospace);color:var(--muted);padding:2px 5px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px var(--line)}
+.frec b.w{color:#6ee08a}.frec b.l{color:#ff7a8a}.frec b{color:#ddd;font-weight:700}
+.frecs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.frecs>span{display:grid;justify-items:center;min-width:48px;padding:4px 6px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px var(--line)}
+.frecs small{font-size:11px;color:var(--muted)}.frecs b{font:700 17px/1.1 var(--f-pixel,monospace);color:#fff}
+.frecs b.w{color:#6ee08a}.frecs b.l{color:#ff7a8a}.frecs b.k{color:var(--gold)}.frecs .hot{box-shadow:inset 0 0 0 2px #f08a2a}.frecs .hot b{color:#ffb35c}
+@media (max-width:760px){.frecs{gap:3px}.frecs>span{min-width:38px;padding:3px 4px}.frecs b{font-size:15px}.frecs small{font-size:10.5px}}
