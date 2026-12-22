@@ -44937,5 +44937,12 @@
  "\" aria-label=\"สไตล์เปลี่ยนยังไง\">?</button>": "\" aria-label=\"How does style change\">?</button>",
  "\" title=\"สไตล์ในไฟต์\">": "\" title=\"Fight style\">",
  "<small class=\"meta\">สายที่แต้มมากสุดกำหนดสไตล์</small></div>": "<small class=\"meta\">The line with the most points sets the style</small></div>",
- "<div class=\"skstyle\"><span class=\"meta\">สไตล์ตอนนี้</span> ": "<div class=\"skstyle\"><span class=\"meta\">Current style</span> "
+ "<div class=\"skstyle\"><span class=\"meta\">สไตล์ตอนนี้</span> ": "<div class=\"skstyle\"><span class=\"meta\">Current style</span> ",
+ "<div class=\"lnum\"><span>เข้าเป้า <b>": "<div class=\"lnum\"><span>Landed <b>",
+ "</p>\n    <p class=\"meta dim\">ฝีมือรวม = ค่าพลังทุกด้าน + ประสบการณ์บนเวที + โบนัสต่าง ๆ ที่ใช้ตัดสินไฟต์จริง</p>\n    ": "</p>\n    <p class=\"meta dim\">Overall skill = every stat + ring experience + the bonuses the fight actually used</p>\n    ",
+ "</section>\n   <details class=\"lcmpd px\"><summary>เทียบค่าพลังกันตัวต่อตัว (ตอนชก)</summary><div class=\"lcmp\"><div class=\"lch\"><span></span><span>": "</section>\n   <details class=\"lcmpd px\"><summary>Stats head to head (at fight time)</summary><div class=\"lcmp\"><div class=\"lch\"><span></span><span>",
+ "<p class=\"meta\">ไฟต์นี้ไม่มีข้อมูลสไตล์</p>": "<p class=\"meta\">No style data for this fight</p>",
+ "<section class=\"lcmp px\"><b class=\"lwh\">สไตล์การชก</b>": "<section class=\"lcmp px\"><b class=\"lwh\">Fighting styles</b>",
+ "<small class=\"lwmore\">กด \"ทบทวนความพ่ายแพ้\" ดูเหตุผลเต็มและวิธีแก้</small>": "<small class=\"lwmore\">Tap \"Loss review\" for the full reasons and how to fix them</small>",
+ "\"><b class=\"lwh\">ทำไมถึงแพ้</b>": "\"><b class=\"lwh\">Why we lost</b>"
 }

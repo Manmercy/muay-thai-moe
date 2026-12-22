@@ -5341,3 +5341,10 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .stywheel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}.stywheel>div{display:grid;gap:3px;padding:5px 6px;background:rgba(0,0,0,.25)}.stywheel>div.me{box-shadow:inset 0 0 0 2px var(--gold)}.stywheel small{font-size:11.5px;color:var(--muted);line-height:1.35}
 /* usability pass: line rows share one column grid so every bar starts at the same x */
 .styl{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 78px 62px}.styl .stybadge{justify-self:start}
+
+/* v1.91.514: loss result shows only the reason titles; the review folds the stat compare */
+.lwhy.short{gap:3px;padding:6px 10px}.lwhy.short .lwr{align-items:center}.lwhy.short .lwr b{font-size:13px}
+.lwmore{font-size:11.5px;color:var(--muted);margin-top:2px}
+.lcmpd{margin:6px 0;background:#18122a;box-shadow:inset 0 0 0 2px var(--line);text-align:left}
+.lcmpd>summary{cursor:pointer;padding:9px 10px;font-size:13px;font-weight:700;color:#ffd76a;list-style:none}.lcmpd>summary::before{content:"▸ ";}.lcmpd[open]>summary::before{content:"▾ ";}
+.lcmpd .lcmp{margin:0;box-shadow:none;background:none;padding-top:0}

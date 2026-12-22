@@ -1468,7 +1468,7 @@ function skillTree(f,mine){const L=skillList(f.id),eqd=equipped(f),sc=SCHOOLS[L[
   return `<div class="skwrap">${mine?`<div class="skbar3"><div class="sppx"><small>แต้มสกิล</small><b class="num">★ ${f.sp}</b></div>
      ${skReady(f)?`<button class="btn sm gold skauto" data-act="skauto" data-id="${f.id}">อัปอัตโนมัติ</button>`:""}${skResetBtn(f)}<div class="sk-info"><span>${f.sp?nCan?`อัปได้ตอนนี้ <b class="ok">${nCan}</b> ท่า`:"ยังไม่มีท่าที่อัปได้ ฝึกค่าพลังเพิ่ม":"ได้ 3 แต้มทุกเลเวลอัป"}</span>
       <span class="sk-eq">ใช้ขึ้นชก ${[0,1,2].map(i=>{const s=eqd[i]&&skillDef(f.id,eqd[i]);return `<i class="${s?"on":""}" title="${s?s.name:"ว่าง"}">${s?skIcon(s,f.id):""}</i>`;}).join("")}</span></div></div>`:""}
-   ${HOME_STYLE[f.id]?`<div class="skstyle"><span class="meta">สไตล์ตอนนี้</span> ${styleBadge(f,true)}<small class="meta">สายที่แต้มมากสุดกำหนดสไตล์</small></div>${styleLinesHTML(f)}`:""}
+   ${HOME_STYLE[f.id]?`<div class="skstyle"><span class="meta">สไตล์ตอนนี้</span> ${styleBadge(f)}</div>`:""}
    <div class="sknav"><div class="seg sklines"><span class="sklbl">สายสำนัก</span>${lines.slice(0,3).map((n,i)=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${skShort(n).length>10?"lng":""}">${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>
    <div class="seg sklines shared"><span class="sklbl" title="อัปได้ทุกสาย เลือกผสมเองได้">สายปั้น</span>${lines.slice(3).map((n,j)=>{const i=j+3;return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${path!=null&&path!==i?"off":""}">${path===i?"✓ ":""}${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`;}).join("")}</div>
    </div>
@@ -2693,7 +2693,8 @@ function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f
    <b class="lwh">ใครชนะทางใคร</b><p class="meta">เหมือนเป่ายิ้งฉุบ แต่ละสไตล์ชนะ 2 แบบ แพ้ 2 แบบ · ได้เปรียบทางสไตล์ช่วยให้ออกอาวุธเข้าง่ายขึ้น</p>
    <div class="stywheel">${Object.keys(FSTYLE).map(k=>`<div class="${k===st?"me":""}"><span class="stybadge sm st-${k}">${FSTYLE[k]}</span><small>ชนะ ${fstBeats(k)}<br>แพ้ ${fstLoses(k)}</small></div>`).join("")}</div>
    <div class="mfoot roadbtns"><button class="btn sm" data-act="guide" data-v="style">อ่านคู่มือสไตล์เต็ม</button><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
-function styleCardHTML(f){return `<div class="stycard"><span class="meta">สไตล์ในไฟต์</span> ${styleBadge(f,true)}${HOME_STYLE[f.id]?'<small class="meta"> เปลี่ยนตามสายสกิลที่อัปมากที่สุด</small>':""}</div>${styleLinesHTML(f)}`;}
+/* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
+function styleCardHTML(f){return `<div class="stycard"><span class="meta">สไตล์ในไฟต์</span> ${styleBadge(f)}</div>`;}
 function preCompare(me,op,b){const R=oppRead(op),v=verdictOf(adviseCached(me.id,op.id,b.rounds||3).bestRate);
   /* v1.91.10 (Man): regional opponents show their real strength — ring craft (vet) on top of the 20 stat ceiling, the part past 20 in gold.
      Main-game NPCs stay as before: your own skill edge is hidden there too, so adding only theirs would mislead */
@@ -2962,23 +2963,25 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"โดนอาวุธเข้าตัวมากกว่า",`มวยไทยให้คะแนนจากอาวุธที่เข้าเป้าชัด ๆ · เขาเข้าเป้า ${B.landed} ครั้ง เราได้แค่ ${A.landed}`,"เพิ่มความแม่นและการป้องกัน หรือสั่งตั้งรับสวนกลับตอนพักยก"]);
   if(!W.length){const c=F.cards||[],ga=c.reduce((x,k)=>x+k[0],0),gb=c.reduce((x,k)=>x+k[1],0);W.push([1,"แพ้กันนิดเดียว",`คะแนนรวมใกล้กันมาก (${ga}–${gb}) · ไม่ได้มีจุดไหนแย่ชัด ๆ แค่วันนี้เขาทำได้ดีกว่านิดหน่อย`,"ชกกับเขาอีกครั้งได้ ลองดูเทปก่อน จะได้เปรียบขึ้น"]);}
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
-function whyHTML(L,short){return L&&L.length?`<div class="lwhy px"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d,fx],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b><small>${esc(d)}</small>${fx&&!short?`<small class="lfx">ลองแก้: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
+function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d,fx],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b>${short?"":`<small>${esc(d)}</small>`}${fx&&!short?`<small class="lfx">ลองแก้: ${esc(fx)}</small>`:""}</span></div>`).join("")}${short?`<small class="lwmore">กด "ทบทวนความพ่ายแพ้" ดูเหตุผลเต็มและวิธีแก้</small>`:""}</div>`:"";}
 /* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
 function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
   return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op)};}catch(e){return null;}}
-function lossCmpHTML(L){const X=L.x;if(!X)return "";const me=G.F[L.a],op=G.F[L.b];
+function lossCmpHTML(L){const X=L.x;if(!X)return L.fnum||"";const me=G.F[L.a],op=G.F[L.b];
   const bar=(a,b,lbl)=>{const m=Math.max(a,b,1),hi=b-a>=1?" lose":a-b>=1?" win":"";return `<div class="lcr${hi}"><span class="lcl">${lbl}</span><span class="lcb a"><i style="width:${Math.round(a/m*100)}%"></i><b>${a}</b></span><span class="lcb b"><i style="width:${Math.round(b/m*100)}%"></i><b>${b}</b></span></div>`;};
   const e=X.fa&&X.fb?styleEdge(X.fa,X.fb):0;
   const sty=X.fa&&X.fb?`<div class="lsty"><div><small>เรา</small><b>${FSTYLE[X.fa]}</b></div><span class="lvs ${e>0?"win":e<0?"lose":""}">${e>0?"เราข่มเขา":e<0?"เขาข่มเรา":"ไม่ข่มกัน"}</span><div><small>เขา</small><b>${FSTYLE[X.fb]}</b></div></div>
     <p class="meta">สาย${FSTYLE[X.fa]}ชนะทาง ${fstBeats(X.fa)} · แพ้ทาง ${fstLoses(X.fa)}${e<0?`<br><b class="goldt">คู่สาย${FSTYLE[X.fb]}แบบนี้ ใช้สาย${fstLoses(X.fb)}จะได้เปรียบ</b>`:e>0?"<br>สไตล์เราได้เปรียบอยู่แล้ว แพ้เพราะเรื่องอื่น":"<br>สไตล์ไม่มีใครได้เปรียบ ตัดสินกันที่ฝีมือและแผน"}</p>`:"";
   const weak=ATTR_GROUPS.map(([n],i)=>[n,X.gb[i]-X.ga[i]]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]);
-  return `<section class="lcmp px"><b class="lwh">เทียบกันตัวต่อตัว (ตอนชก)</b><div class="lch"><span></span><span>${esc(me.name)}</span><span>${esc(op.name)}</span></div>
+  /* v1.91.514 (Man: "fix the loss review" — it ran two screens): the style matchup stays open, the stat side-by-side folds */
+  return `<section class="lcmp px"><b class="lwh">สไตล์การชก</b>${sty||'<p class="meta">ไฟต์นี้ไม่มีข้อมูลสไตล์</p>'}</section>
+   <details class="lcmpd px"><summary>เทียบค่าพลังกันตัวต่อตัว (ตอนชก)</summary><div class="lcmp"><div class="lch"><span></span><span>${esc(me.name)}</span><span>${esc(op.name)}</span></div>
     ${bar(X.ea,X.eb,"ฝีมือรวม")}${ATTR_GROUPS.map(([n],i)=>bar(X.ga[i],X.gb[i],n)).join("")}
     <p class="meta">${weak.length?`เขาเหนือกว่าชัดที่ <b>${weak.map(x=>x[0]).join(" · ")}</b>`:"ค่าพลังแต่ละด้านพอ ๆ กัน"}${X.eb-X.ea>=.4&&!weak.length?" แต่เขาชกมาเยอะกว่า ประสบการณ์บนเวทีเลยดันฝีมือรวมให้สูงกว่า":""} · Lv. เรา ${X.la} · เขา ${X.lb}</p>
     <p class="meta dim">ฝีมือรวม = ค่าพลังทุกด้าน + ประสบการณ์บนเวที + โบนัสต่าง ๆ ที่ใช้ตัดสินไฟต์จริง</p>
-    <b class="lwh">สไตล์การชก</b>${sty}</section>`;}
+    ${L.fnum||""}</div></details>`;}
 // v1.14 loss review: Kru Daeng on the mindset/training, Rin on the numbers
-function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W={punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"};const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+function lossBody(L,tape){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W={punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"};const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
   const bt=top(L.B.wl),at=top(L.A.wl);const cp=counterPreset(op);const fix=PRESETS[cp].name;
   const ring={punch:"บนเวทีตั้งการ์ดสูงแล้วรอสวน อย่าแลกหมัดกับเขา",kick:"บนเวทีต้องเข้าประชิด อย่ายืนในระยะเตะเขา",knee:"บนเวทีอย่าบุกเข้าวงในเขา ใช้ลูกเตะคุมระยะ",elbow:"บนเวทีอย่าบุกเข้าวงในเขา ใช้ลูกเตะคุมระยะ"}[bt[0]];
   const kru=L.od>4?`${op.name}เก่งกว่าเราชัดเจน แพ้แบบนี้ไม่ต้องอาย ฝึกให้ค่ารวมขึ้นอีกหน่อยแล้วค่อยรับคู่ระดับนี้`
@@ -2987,12 +2990,12 @@ function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W
     :`เขาชนะด้วย${W[bt[0]]} ${ring} แล้วก่อนเจอกันอีก ซ้อม "${fix}" แก้ทางสัก 1-2 สัปดาห์`;
   const rin=G.F.rin.camp==="player"?`ยกที่เสียคะแนนหนักสุดคือยก ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1} · เราเข้าเป้า ${L.A.landed}/${L.A.thrown} เขา ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]}ของเขาเข้า ${bt[1]} ครั้ง${at&&at[1]?` ส่วน${W[at[0]]}ของเราได้ผลสุด (${at[1]})`:""}`:null;
   return `<h3>ทบทวน: ${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">สัปดาห์ ${L.wk} · แพ้${esc(L.type)} ยก ${L.round} · คะแนนรายยก ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
-   ${whyHTML(L.why)}${lossCmpHTML(L)}
-   <div class="lnum"><span>เข้าเป้า <b>${L.A.landed}</b> : <b>${L.B.landed}</b></span><span>แรงเหลือ <b>${L.A.sta}%</b> : <b>${L.B.sta}%</b></span><span>ถูกนับ <b>${L.A.kd||0}</b> : <b>${L.B.kd||0}</b></span><span>อาวุธที่เขาใช้ได้ผลสุด <b>${W[bt[0]]||"-"}</b></span></div>
+   ${whyHTML(L.why)}${tape||""}${lossCmpHTML({...L,fnum:`<div class="lnum"><span>เข้าเป้า <b>${L.A.landed}</b> : <b>${L.B.landed}</b></span><span>แรงเหลือ <b>${L.A.sta}%</b> : <b>${L.B.sta}%</b></span><span>ถูกนับ <b>${L.A.kd||0}</b> : <b>${L.B.kd||0}</b></span><span>อาวุธที่เขาใช้ได้ผลสุด <b>${W[bt[0]]||"-"}</b></span></div>`})}
+
    <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>ริน:</b> ${rin}</span></div>`:`<p class="meta dim">จ้างรินเข้าค่าย จะได้บทวิเคราะห์ตัวเลขละเอียด</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
-  return `<h2>ทบทวนความพ่ายแพ้</h2>${L.length>1?`<div class="seg sm wrap">${L.map((x,k)=>`<button data-act="revpick" data-v="${k}" aria-pressed="${k===i}">สัปดาห์ ${x.wk} ${esc((G.F[x.a]||{}).name||"")}</button>`).join("")}</div>`:""}${L.length?lossBody(L[i])+lossTapeBtn(L[i]):'<p class="lead">ยังไม่เคยแพ้เลย</p>'}`;}
+  return `<h2>ทบทวนความพ่ายแพ้</h2>${L.length>1?`<div class="seg sm wrap">${L.map((x,k)=>`<button data-act="revpick" data-v="${k}" aria-pressed="${k===i}">สัปดาห์ ${x.wk} ${esc((G.F[x.a]||{}).name||"")}</button>`).join("")}</div>`:""}${L.length?lossBody(L[i],lossTapeBtn(L[i])):'<p class="lead">ยังไม่เคยแพ้เลย</p>'}`;}
 // v1.34: watch the lost fight with the team: EXP, and she reads that opponent a little better next time
 function lossTapeBtn(L){const op=G.F[L.b],me=G.F[L.a];if(!op||!me||op.camp==="quest")return "";const k=G.losses.indexOf(L);
   return L.watched?`<p class="meta goldt center">✓ ดูเทปไฟต์นี้กับทีมแล้ว · ${esc(me.name)}รู้ทาง${esc(op.name)}มากขึ้น</p>`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">ดูเทปไฟต์นี้กับทีม · EXP +25 · รู้ทางคู่ชก</button>`;}

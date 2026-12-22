@@ -851,7 +851,7 @@ const drillInt=f=>DRILL_INT[f&&f.plan&&f.plan.intensity]||DRILL_INT.normal;
 function drillCfg(f){const P=PRESETS[f.plan.preset]||{w:{}},ks=Object.keys(P.w||{}).filter(k=>f.a[k]!=null),st=ks.length?ks.reduce((x,k)=>x+f.a[k],0)/ks.length:8;
   const rm=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const I=drillInt(f),per=Math.max(.8,(1.2-(f.fatigue||0)*.004)*I.per)*(rm?1.6:1); /* v1.91.514 round 3 (Man: "narrower gauge, needle not too fast, bigger green and gold — easy to hit, accurate, no long wait") */ /* seconds for one sweep */
-  const good=Math.min(.5,.36+Math.max(0,st-6)*.008)*I.zone,perf=Math.min(.2,.13+Math.max(0,st-6)*.004)*I.zone;return {per,good,perf};}
+  const good=Math.min(.66,.5+Math.max(0,st-6)*.008)*I.zone,perf=Math.min(.3,.22+Math.max(0,st-6)*.004)*I.zone; /* round 4 (Man: "wider green and gold still, quicker to hit") */return {per,good,perf};}
 /* v1.91.409 (Man: "tapped dead on the gold, got only ดี; tapped the green, got เป๊ะ"): phones fire click 50-150 ms after the finger lands,
    by then the needle has moved on. Judge at the moment the finger touches (pointerdown time) and allow for the frame the needle was drawn in. */
 const DRILL_LAG=20;
@@ -1468,7 +1468,7 @@ function skillTree(f,mine){const L=skillList(f.id),eqd=equipped(f),sc=SCHOOLS[L[
   return `<div class="skwrap">${mine?`<div class="skbar3"><div class="sppx"><small>スキルpt</small><b class="num">★ ${f.sp}</b></div>
      ${skReady(f)?`<button class="btn sm gold skauto" data-act="skauto" data-id="${f.id}">自動で習得</button>`:""}${skResetBtn(f)}<div class="sk-info"><span>${f.sp?nCan?`いま強化できる <b class="ok">${nCan}</b> 技`:"まだ強化できる技がない。能力をもっと鍛えよう":"レベルアップごとに3pt"}</span>
       <span class="sk-eq">試合で使用 ${[0,1,2].map(i=>{const s=eqd[i]&&skillDef(f.id,eqd[i]);return `<i class="${s?"on":""}" title="${s?s.name:"空き"}">${s?skIcon(s,f.id):""}</i>`;}).join("")}</span></div></div>`:""}
-   ${HOME_STYLE[f.id]?`<div class="skstyle"><span class="meta">現在のスタイル</span> ${styleBadge(f,true)}<small class="meta">ポイントが一番多い系統がスタイルを決める</small></div>${styleLinesHTML(f)}`:""}
+   ${HOME_STYLE[f.id]?`<div class="skstyle"><span class="meta">現在のスタイル</span> ${styleBadge(f)}</div>`:""}
    <div class="sknav"><div class="seg sklines"><span class="sklbl">流派の系統</span>${lines.slice(0,3).map((n,i)=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${skShort(n).length>10?"lng":""}">${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>
    <div class="seg sklines shared"><span class="sklbl" title="どの系統でも強化でき、自由に組み合わせられる">育成系統</span>${lines.slice(3).map((n,j)=>{const i=j+3;return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${path!=null&&path!==i?"off":""}">${path===i?"✓ ":""}${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`;}).join("")}</div>
    </div>
@@ -2693,7 +2693,8 @@ function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f
    <b class="lwh">相性</b><p class="meta">じゃんけんのように、各スタイルは2つに勝ち2つに負ける · 相性が有利だと攻撃が当たりやすい</p>
    <div class="stywheel">${Object.keys(FSTYLE).map(k=>`<div class="${k===st?"me":""}"><span class="stybadge sm st-${k}">${FSTYLE[k]}</span><small>勝ち: ${fstBeats(k)}<br>負け: ${fstLoses(k)}</small></div>`).join("")}</div>
    <div class="mfoot roadbtns"><button class="btn sm" data-act="guide" data-v="style">スタイルガイドを全部読む</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
-function styleCardHTML(f){return `<div class="stycard"><span class="meta">ファイトスタイル</span> ${styleBadge(f,true)}${HOME_STYLE[f.id]?"<small class=\"meta\"> 一番上げたスキル系統で変わる</small>":""}</div>${styleLinesHTML(f)}`;}
+/* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
+function styleCardHTML(f){return `<div class="stycard"><span class="meta">ファイトスタイル</span> ${styleBadge(f)}</div>`;}
 function preCompare(me,op,b){const R=oppRead(op),v=verdictOf(adviseCached(me.id,op.id,b.rounds||3).bestRate);
   /* v1.91.10 (Man): regional opponents show their real strength — ring craft (vet) on top of the 20 stat ceiling, the part past 20 in gold.
      Main-game NPCs stay as before: your own skill edge is hidden there too, so adding only theirs would mislead */
@@ -2962,23 +2963,25 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"攻撃を多く受けた",`ムエタイははっきり当たった攻撃で採点する · 相手のヒット ${B.landed}回、こちらは ${A.landed}`,"精度と防御を上げるか、インターバルで「守ってカウンター」を指示する"]);
   if(!W.length){const c=F.cards||[],ga=c.reduce((x,k)=>x+k[0],0),gb=c.reduce((x,k)=>x+k[1],0);W.push([1,"ほんの僅差の負け",`合計点はとても僅差（${ga}–${gb}）· はっきり悪いところはなく、今日は相手が少しだけ上回った`,"また対戦できます。先にテープを見れば有利になります"]);}
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
-function whyHTML(L,short){return L&&L.length?`<div class="lwhy px"><b class="lwh">負けた理由</b>${L.map(([t,d,fx],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b><small>${esc(d)}</small>${fx&&!short?`<small class="lfx">対策: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
+function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">負けた理由</b>${L.map(([t,d,fx],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b>${short?"":`<small>${esc(d)}</small>`}${fx&&!short?`<small class="lfx">対策: ${esc(fx)}</small>`:""}</span></div>`).join("")}${short?`<small class="lwmore">「敗戦の振り返り」で理由の全文と対策を見られます</small>`:""}</div>`:"";}
 /* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
 function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
   return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op)};}catch(e){return null;}}
-function lossCmpHTML(L){const X=L.x;if(!X)return "";const me=G.F[L.a],op=G.F[L.b];
+function lossCmpHTML(L){const X=L.x;if(!X)return L.fnum||"";const me=G.F[L.a],op=G.F[L.b];
   const bar=(a,b,lbl)=>{const m=Math.max(a,b,1),hi=b-a>=1?" lose":a-b>=1?" win":"";return `<div class="lcr${hi}"><span class="lcl">${lbl}</span><span class="lcb a"><i style="width:${Math.round(a/m*100)}%"></i><b>${a}</b></span><span class="lcb b"><i style="width:${Math.round(b/m*100)}%"></i><b>${b}</b></span></div>`;};
   const e=X.fa&&X.fb?styleEdge(X.fa,X.fb):0;
   const sty=X.fa&&X.fb?`<div class="lsty"><div><small>こちら</small><b>${FSTYLE[X.fa]}</b></div><span class="lvs ${e>0?"win":e<0?"lose":""}">${e>0?"こちらが有利":e<0?"相手が有利":"有利なし"}</span><div><small>相手</small><b>${FSTYLE[X.fb]}</b></div></div>
     <p class="meta">${FSTYLE[X.fa]}に勝ち ${fstBeats(X.fa)} · weak against ${fstLoses(X.fa)}${e<0?`<br><b class="goldt">相手が${FSTYLE[X.fb]}には、${fstLoses(X.fb)}が有利</b>`:e>0?"<br>スタイルはこちらが有利だった。負けた原因は別にある":"<br>どちらのスタイルも有利ではない。勝負は実力と作戦で決まった"}</p>`:"";
   const weak=ATTR_GROUPS.map(([n],i)=>[n,X.gb[i]-X.ga[i]]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]);
-  return `<section class="lcmp px"><b class="lwh">一対一で比較（試合時点）</b><div class="lch"><span></span><span>${esc(me.name)}</span><span>${esc(op.name)}</span></div>
+  /* v1.91.514 (Man: "fix the loss review" — it ran two screens): the style matchup stays open, the stat side-by-side folds */
+  return `<section class="lcmp px"><b class="lwh">ファイトスタイル</b>${sty||"<p class=\"meta\">この試合のスタイル情報はありません</p>"}</section>
+   <details class="lcmpd px"><summary>能力値を一対一で比較（試合時点）</summary><div class="lcmp"><div class="lch"><span></span><span>${esc(me.name)}</span><span>${esc(op.name)}</span></div>
     ${bar(X.ea,X.eb,"総合力")}${ATTR_GROUPS.map(([n],i)=>bar(X.ga[i],X.gb[i],n)).join("")}
     <p class="meta">${weak.length?`相手がはっきり上回っているのは <b>${weak.map(x=>x[0]).join(" · ")}</b>`:"各能力はほぼ互角"}${X.eb-X.ea>=.4&&!weak.length?"。ただし相手は試合経験が多く、リング経験で総合力が上がっている":""} · Lv. こちら ${X.la} · 相手 ${X.lb}</p>
     <p class="meta dim">総合力 = 全能力値 + リング経験 + 試合で実際に使われたボーナス</p>
-    <b class="lwh">ファイトスタイル</b>${sty}</section>`;}
+    ${L.fnum||""}</div></details>`;}
 // v1.14 loss review: Kru Daeng on the mindset/training, Rin on the numbers
-function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"};const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+function lossBody(L,tape){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"};const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
   const bt=top(L.B.wl),at=top(L.A.wl);const cp=counterPreset(op);const fix=PRESETS[cp].name;
   const ring={punch:"リングではガードを高く構えてカウンターを待て。打ち合うな",kick:"リングでは距離を詰めろ。相手のキックの間合いに立つな",knee:"リングでは相手の接近戦に飛び込むな。キックで間合いを支配しろ",elbow:"リングでは相手の接近戦に飛び込むな。キックで間合いを支配しろ"}[bt[0]];
   const kru=L.od>4?`${op.name}明らかに格上だった。こういう負けは恥じゃない。総合力をもう少し上げてから、このレベルとやろう`
@@ -2987,12 +2990,12 @@ function lossBody(L){const me=G.F[L.a],op=G.F[L.b];if(!me||!op)return "";const W
     :`相手が勝った武器は ${W[bt[0]]} ${ring}。次に当たる前に「${fix}」の対策練習を1〜2週間`;
   const rin=G.F.rin.camp==="player"?`一番ポイントを失ったラウンドは第 ${L.cards.reduce((m,c,i,a)=>c[1]-c[0]>a[m][1]-a[m][0]?i:m,0)+1}R · こっちの命中 ${L.A.landed}/${L.A.thrown} 相手 ${L.B.landed}/${L.B.thrown} · ${W[bt[0]]}（相手）が当たった回数 ${bt[1]}回${at&&at[1]?` 回。こっちは${W[at[0]]}が一番効いた（${at[1]})`:""}`:null;
   return `<h3>振り返り：${esc(me.name)} vs ${esc(op.name)}</h3><div class="meta">第${L.wk} · 敗北${esc(L.type)}R ${L.round}· ラウンドごとの採点 ${L.cards.map(c=>`${c[0]}-${c[1]}`).join(" / ")}</div>
-   ${whyHTML(L.why)}${lossCmpHTML(L)}
-   <div class="lnum"><span>ヒット <b>${L.A.landed}</b> : <b>${L.B.landed}</b></span><span>残りスタミナ <b>${L.A.sta}%</b> : <b>${L.B.sta}%</b></span><span>ダウン <b>${L.A.kd||0}</b> : <b>${L.B.kd||0}</b></span><span>相手の一番効いた技 <b>${W[bt[0]]||"-"}</b></span></div>
+   ${whyHTML(L.why)}${tape||""}${lossCmpHTML({...L,fnum:`<div class="lnum"><span>ヒット <b>${L.A.landed}</b> : <b>${L.B.landed}</b></span><span>残りスタミナ <b>${L.A.sta}%</b> : <b>${L.B.sta}%</b></span><span>ダウン <b>${L.A.kd||0}</b> : <b>${L.B.kd||0}</b></span><span>相手の一番効いた技 <b>${W[bt[0]]||"-"}</b></span></div>`})}
+
    <div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${kru}</span></div>
    ${rin?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rin}</span></div>`:`<p class="meta dim">リンをジムに雇えば、詳しい数字の分析がもらえる</p>`}`;}
 function lossRevHTML(){const L=(G.losses||[]).slice().reverse();const i=clamp(UI.revIdx||0,0,Math.max(0,L.length-1));
-  return `<h2>敗戦を振り返る</h2>${L.length>1?`<div class="seg sm wrap">${L.map((x,k)=>`<button data-act="revpick" data-v="${k}" aria-pressed="${k===i}">第${x.wk} ${esc((G.F[x.a]||{}).name||"")}</button>`).join("")}</div>`:""}${L.length?lossBody(L[i])+lossTapeBtn(L[i]):"<p class=\"lead\">まだ一度も負けていない</p>"}`;}
+  return `<h2>敗戦を振り返る</h2>${L.length>1?`<div class="seg sm wrap">${L.map((x,k)=>`<button data-act="revpick" data-v="${k}" aria-pressed="${k===i}">第${x.wk} ${esc((G.F[x.a]||{}).name||"")}</button>`).join("")}</div>`:""}${L.length?lossBody(L[i],lossTapeBtn(L[i])):"<p class=\"lead\">まだ一度も負けていない</p>"}`;}
 // v1.34: watch the lost fight with the team: EXP, and she reads that opponent a little better next time
 function lossTapeBtn(L){const op=G.F[L.b],me=G.F[L.a];if(!op||!me||op.camp==="quest")return "";const k=G.losses.indexOf(L);
   return L.watched?`<p class="meta goldt center">✓ この試合の映像をチームで見た · ${esc(me.name)}の手の内が${esc(op.name)}よくわかった</p>`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">この試合の映像をチームで見る · EXP +25 · 相手の手の内がわかる</button>`;}

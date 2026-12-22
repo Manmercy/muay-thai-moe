@@ -415,5 +415,12 @@
 "\" aria-label=\"สไตล์เปลี่ยนยังไง\">?</button>": "\" aria-label=\"スタイルはどう変わる？\">?</button>",
 "\" title=\"สไตล์ในไฟต์\">": "\" title=\"ファイトスタイル\">",
 "<small class=\"meta\">สายที่แต้มมากสุดกำหนดสไตล์</small></div>": "<small class=\"meta\">ポイントが一番多い系統がスタイルを決める</small></div>",
-"<div class=\"skstyle\"><span class=\"meta\">สไตล์ตอนนี้</span> ": "<div class=\"skstyle\"><span class=\"meta\">現在のスタイル</span> "
+"<div class=\"skstyle\"><span class=\"meta\">สไตล์ตอนนี้</span> ": "<div class=\"skstyle\"><span class=\"meta\">現在のスタイル</span> ",
+"<div class=\"lnum\"><span>เข้าเป้า <b>": "<div class=\"lnum\"><span>ヒット <b>",
+"</p>\n    <p class=\"meta dim\">ฝีมือรวม = ค่าพลังทุกด้าน + ประสบการณ์บนเวที + โบนัสต่าง ๆ ที่ใช้ตัดสินไฟต์จริง</p>\n    ": "</p>\n    <p class=\"meta dim\">総合力 = 全能力値 + リング経験 + 試合で実際に使われたボーナス</p>\n    ",
+"</section>\n   <details class=\"lcmpd px\"><summary>เทียบค่าพลังกันตัวต่อตัว (ตอนชก)</summary><div class=\"lcmp\"><div class=\"lch\"><span></span><span>": "</section>\n   <details class=\"lcmpd px\"><summary>能力値を一対一で比較（試合時点）</summary><div class=\"lcmp\"><div class=\"lch\"><span></span><span>",
+"<p class=\"meta\">ไฟต์นี้ไม่มีข้อมูลสไตล์</p>": "<p class=\"meta\">この試合のスタイル情報はありません</p>",
+"<section class=\"lcmp px\"><b class=\"lwh\">สไตล์การชก</b>": "<section class=\"lcmp px\"><b class=\"lwh\">ファイトスタイル</b>",
+"<small class=\"lwmore\">กด \"ทบทวนความพ่ายแพ้\" ดูเหตุผลเต็มและวิธีแก้</small>": "<small class=\"lwmore\">「敗戦の振り返り」で理由の全文と対策を見られます</small>",
+"\"><b class=\"lwh\">ทำไมถึงแพ้</b>": "\"><b class=\"lwh\">負けた理由</b>"
 }
