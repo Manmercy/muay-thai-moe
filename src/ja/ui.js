@@ -774,9 +774,9 @@ function fighterMini(f){const c=condition(f);const nb=nextBooking(f);
   return `<button class="px fmini" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}">${faceImg(f)}<b>${esc(f.name)} <span class="lv">Lv.${lvOf(f)}</span></b>
     <div class="minis" data-tip="コンディション ${c} · 疲労 ${Math.round(f.fatigue)}"><span>準備</span>${mini(c,condColor(c))}<span>疲労</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
     <span class="meta">${f.injury?"<span class=\"redt\">ケガ</span>":nb?`試合 第${nb.week}`:"空き"}${skReady(f)?" · <span class=\"goldt\">スキル！</span>":""}</span><span class="fmore">▸</span></button>`;}
-/* v1.91.517 (Man: "too much empty space, put the status in order"): who and her next bout on the left, how tired she is in its own column on the right so the rows line up; gold star = skill points to spend */
+/* v1.91.517 (Man: "too much empty space, put the status in order"): who and her next bout on the left, how tired she is in its own column on the right so the rows line up */
 function fighterChip(f){const nb=G.bookings.find(b=>b.a===f.id),v=Math.round(f.fatigue),cl=f.injury||v>55?"redt":v>30?"warnt":"greent";
-  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}"><span class="fcf">${faceImg(f)}${f.sp>0?`<i class="fcs" aria-label="スキル ${f.sp}ポイント">★${f.sp}</i>`:""}</span><span class="fci"><span class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${recChip(f)}</span>
+  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}"><span class="fcf">${faceImg(f)}</span><span class="fci"><span class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${recChip(f)}</span>
     <span class="meta fcst">${nb?`${nb.week===G.week?"今週":`あと${nb.week-G.week}週`} vs ${esc(G.F[nb.b].name)}`:"試合なし"}</span></span>
     <span class="fcx" aria-label="疲労 ${v}／100"><b class="${cl}">${f.injury?`ケガ ${f.injury}週`:fatWord(f.fatigue)}</b>${f.injury?"":mini(f.fatigue,v>55?"var(--red)":v>30?"var(--warn)":"var(--green)")}</span></button>`;}
 /* v1.91.284 (Man): hover help on desktop — what each stat does */
@@ -968,7 +968,7 @@ const trSayHTML=f=>`<div class="trsay"><img class="cav" src="${faceSrc(f.id,"hap
 /* v1.91.517 (Man: "drop the skill-up notices and everything that isn't about training; I should see 2.5–3 cards at once"): picture, name + style, fatigue, sparring partner in one line, two buttons */
 function tcard(f,L){const pf=projFatigue(f),aw=isAway(G,f.id),au=autoOn(f),m=typeof sparMate==="function"&&!f.injury&&!aw?sparMate(G,f.id):null,mo=m&&sparOn(G,f.id);
   const say=UI.trSay&&UI.trSay.id===f.id&&UI.trSay.card?trSayHTML(f):"",pg=mo&&f.plan.preset!=="rest"?Math.round(sparPresetGain(G,f,f.plan.preset)*100):0;
-  return `<section class="px tcard ${L?"locked":""}">${say}${!L&&!f.injury?"<i class=\"tdot\" aria-label=\"メニュー未確定\"></i>":""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="train" aria-label="データ：${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas><span class="tc-st">${styleBadge(f)}</span>
+  return `<section class="px tcard ${L?"locked":""}">${say}${!L&&!f.injury?"<i class=\"tdot\" aria-label=\"メニュー未確定\"></i>":""}<div class="tc-anim" role="button" tabindex="0" data-act="fighter" data-id="${f.id}" data-v="${skReady(f)?"skill":"train"}" aria-label="ข้อมูล ${esc(f.name)}" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${f.id}" data-floor="1"></canvas>${skReady(f)?`<i class="tc-star" aria-label="スキルポイントあり">★</i>`:""}<span class="tc-st">${styleBadge(f)}</span>
      <span class="tr-pre">${aw?"不在":f.injury?"療養中":PRESETS[f.plan.preset].name}</span></div>
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
@@ -2036,7 +2036,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
     body=`<h2>契約：${esc(f.name)}?</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>クルー・デーンの注意：</b> ${net<0?`いま契約すると、ジムは毎週 ${fmt(-net)}の赤字。試合のファイトマネー頼みになる。4週連続の赤字で฿10,000を超えるとジムは破産する`:`契約金 ${fmt(f.fee)}で所持金は ${fmt(G.cash-f.fee)}しか残らない。もしものためのお金も残しておけ`}</span></div>
      <div class="kv-row"><span>契約金</span><b class="num">${fmt(f.fee)}</b></div><div class="kv-row"><span>給料</span><b class="num">${fmt(f.wage)}/週</b></div><div class="kv-row"><span>契約後の週の差し引き</span><b class="num ${net<0?"neg":"pos"}">${fmt(net)}</b></div>
      <div class="mfoot"><button class="btn ghost" data-act="closeModal">待つ</button><button class="btn primary" data-act="sign" data-v="${f.id}" data-ok="1">契約する</button></div>`;}
-  /* v1.91.517 (Man: "this page pops up and is a mess"): the first level-up of a save gets this small card; later ones are a toast, and the gold star on her face says there are points to spend */
+  /* v1.91.517 (Man: "this page pops up and is a mess"): the first level-up of a save gets this small card; later ones are a toast, and the star on her training picture (Man: that alone is enough) says there are points to spend; tapping it opens her skills */
   if(m.type==="levelup"){body=`<h2 class="lvup">LEVEL UP!</h2>${m.ids.map(id=>{const f=G.F[id];return `<div class="lvrow"><div class="l">${faceImg(f,"sm")}<span><b>${esc(f.name)} Lv.${f.lvl}</b>${f.sp>0?`<small>スキルポイント ★ ${f.sp}</small>`:""}</span></div>${f.sp>0?`<button class="btn gold" data-act="lvgo" data-id="${f.id}">スキルを習得</button>`:""}</div>`;}).join("")}`;}
   if(m.type==="ytinfo"){body=ytInfoHTML();foot=true;}
   if(m.type==="trophy"){body=trophyPopHTML(m.i);foot=false;}

@@ -5544,3 +5544,4 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .fcm{overflow:hidden}
 .tcard .tc-h{min-width:0}.tcard .tc-h .nm{overflow:hidden;text-overflow:ellipsis}.tcard .tc-h .fpbtn b{font-size:13px}.tcard .tc-btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tcard .tc-btns .btn{min-width:0;white-space:normal;line-height:1.15}
 .m-contest .ctrow>span .pxe,.m-contest .ctrow>span .pxi,.m-contest .ctrow>span img{display:inline-block;vertical-align:-4px;margin-right:4px}
+.tc-star{position:absolute;right:4px;bottom:4px;font:700 17px/22px var(--f-display);font-style:normal;color:#2a1b02;background:var(--gold);width:24px;text-align:center;box-shadow:0 0 0 2px #000}

@@ -45408,5 +45408,7 @@
  "กลับในอีก ": "Back in ",
  " · สัปดาห์นี้พักคู่": " · resting this week",
  " · ได้ผล +": " · gains +",
- "ซ้อมกับ": "Sparring with "
+ "ซ้อมกับ": "Sparring with ",
+ "<i class=\"tc-star\" aria-label=\"มีแต้มสกิล\">★</i>": "<i class=\"tc-star\" aria-label=\"Skill points available\">★</i>",
+ "\" aria-label=\"ข้อมูล ": "\" aria-label=\"ข้อมูล "
 }
