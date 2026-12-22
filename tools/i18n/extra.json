@@ -44920,5 +44920,22 @@
  "<div class=\"frecs meta\">ชนะ <b class=\"w\">": "<div class=\"frecs meta\">Wins <b class=\"w\">",
  "</b></span><i></i><span>ตอนนี้ <b class=\"num goldt\">": "</b></span><i></i><span>Now <b class=\"num goldt\">",
  " สัปดาห์ก่อน <b class=\"num\">": " weeks ago <b class=\"num\">",
- "<span class=\"wl\">สัปดาห์ </span>": "<span class=\"wl\">Week </span>"
+ "<span class=\"wl\">สัปดาห์ </span>": "<span class=\"wl\">Week </span>",
+ "<small class=\"meta\"> เปลี่ยนตามสายสกิลที่อัปมากที่สุด</small>": "<small class=\"meta\"> Changes with the skill line levelled most</small>",
+ "<div class=\"stycard\"><span class=\"meta\">สไตล์ในไฟต์</span> ": "<div class=\"stycard\"><span class=\"meta\">Fight style</span> ",
+ "</div>\n   <div class=\"mfoot roadbtns\"><button class=\"btn sm\" data-act=\"guide\" data-v=\"style\">อ่านคู่มือสไตล์เต็ม</button><button class=\"btn primary\" data-act=\"closeModal\">ปิด</button></div>": "</div>\n   <div class=\"mfoot roadbtns\"><button class=\"btn sm\" data-act=\"guide\" data-v=\"style\">Read the full style guide</button><button class=\"btn primary\" data-act=\"closeModal\">Close</button></div>",
+ "<br>แพ้ ": "<br>Loses to ",
+ "</span><small>ชนะ ": "</span><small>Beats ",
+ "\n   <b class=\"lwh\">ใครชนะทางใคร</b><p class=\"meta\">เหมือนเป่ายิ้งฉุบ แต่ละสไตล์ชนะ 2 แบบ แพ้ 2 แบบ · ได้เปรียบทางสไตล์ช่วยให้ออกอาวุธเข้าง่ายขึ้น</p>\n   <div class=\"stywheel\">": "\n   <b class=\"lwh\">Who beats whom</b><p class=\"meta\">Like rock-paper-scissors: each style beats 2 and loses to 2 · a style edge makes your strikes land more easily</p>\n   <div class=\"stywheel\">",
+ "<b class=\"lwh\">แต้มแต่ละสาย → สไตล์ที่ได้</b>": "<b class=\"lwh\">Points per line → the style it gives</b>",
+ "นักมวยคนนี้มีสไตล์ประจำตัว ไม่เปลี่ยน": "This fighter has a fixed signature style",
+ "มาจาก<b>อาวุธที่ค่าสูงที่สุด</b> · ฝึกอาวุธอื่นให้สูงกว่า สไตล์จะเปลี่ยนตาม": "comes from <b>her highest weapon stat</b> · train another weapon higher and the style follows",
+ "สไตล์ของ": "'s style ",
+ "<b>เปลี่ยนตามแนวทางที่คุณอัปสกิล</b> · สายสำนักไหนมีแต้มมากที่สุด จะได้สไตล์ของสายนั้น (สกิลที่พาขึ้นเวทีนับเพิ่มสายละ 1 · แต้มเท่ากันใช้สายบ้านเกิด)": "<b>changes with how you level her skills</b> · whichever school line has the most points sets the style (each skill carried into the ring adds 1 to its line · a tie keeps the home line)",
+ "<h2>สไตล์ในไฟต์ · ": "<h2>Fight style · ",
+ " <small>(บ้านเกิด)</small>": " <small>(home)</small>",
+ "\" aria-label=\"สไตล์เปลี่ยนยังไง\">?</button>": "\" aria-label=\"How does style change\">?</button>",
+ "\" title=\"สไตล์ในไฟต์\">": "\" title=\"Fight style\">",
+ "<small class=\"meta\">สายที่แต้มมากสุดกำหนดสไตล์</small></div>": "<small class=\"meta\">The line with the most points sets the style</small></div>",
+ "<div class=\"skstyle\"><span class=\"meta\">สไตล์ตอนนี้</span> ": "<div class=\"skstyle\"><span class=\"meta\">Current style</span> "
 }

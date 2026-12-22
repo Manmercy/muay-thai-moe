@@ -398,5 +398,22 @@
 "<div class=\"frecs meta\">ชนะ <b class=\"w\">": "<div class=\"frecs meta\">勝 <b class=\"w\">",
 "</b></span><i></i><span>ตอนนี้ <b class=\"num goldt\">": "</b></span><i></i><span>現在 <b class=\"num goldt\">",
 " สัปดาห์ก่อน <b class=\"num\">": "週前 <b class=\"num\">",
-"<span class=\"wl\">สัปดาห์ </span>": "<span class=\"wl\">第</span>"
+"<span class=\"wl\">สัปดาห์ </span>": "<span class=\"wl\">第</span>",
+"<small class=\"meta\"> เปลี่ยนตามสายสกิลที่อัปมากที่สุด</small>": "<small class=\"meta\"> 一番上げたスキル系統で変わる</small>",
+"<div class=\"stycard\"><span class=\"meta\">สไตล์ในไฟต์</span> ": "<div class=\"stycard\"><span class=\"meta\">ファイトスタイル</span> ",
+"</div>\n   <div class=\"mfoot roadbtns\"><button class=\"btn sm\" data-act=\"guide\" data-v=\"style\">อ่านคู่มือสไตล์เต็ม</button><button class=\"btn primary\" data-act=\"closeModal\">ปิด</button></div>": "</div>\n   <div class=\"mfoot roadbtns\"><button class=\"btn sm\" data-act=\"guide\" data-v=\"style\">スタイルガイドを全部読む</button><button class=\"btn primary\" data-act=\"closeModal\">閉じる</button></div>",
+"<br>แพ้ ": "<br>負け: ",
+"</span><small>ชนะ ": "</span><small>勝ち: ",
+"\n   <b class=\"lwh\">ใครชนะทางใคร</b><p class=\"meta\">เหมือนเป่ายิ้งฉุบ แต่ละสไตล์ชนะ 2 แบบ แพ้ 2 แบบ · ได้เปรียบทางสไตล์ช่วยให้ออกอาวุธเข้าง่ายขึ้น</p>\n   <div class=\"stywheel\">": "\n   <b class=\"lwh\">相性</b><p class=\"meta\">じゃんけんのように、各スタイルは2つに勝ち2つに負ける · 相性が有利だと攻撃が当たりやすい</p>\n   <div class=\"stywheel\">",
+"<b class=\"lwh\">แต้มแต่ละสาย → สไตล์ที่ได้</b>": "<b class=\"lwh\">系統ごとのポイント → 得られるスタイル</b>",
+"นักมวยคนนี้มีสไตล์ประจำตัว ไม่เปลี่ยน": "この選手は固有のスタイルを持ち、変わらない",
+"มาจาก<b>อาวุธที่ค่าสูงที่สุด</b> · ฝึกอาวุธอื่นให้สูงกว่า สไตล์จะเปลี่ยนตาม": "は<b>一番高い武器の能力値</b>で決まる · 別の武器を高く鍛えるとスタイルも変わる",
+"สไตล์ของ": "のスタイルは",
+"<b>เปลี่ยนตามแนวทางที่คุณอัปสกิล</b> · สายสำนักไหนมีแต้มมากที่สุด จะได้สไตล์ของสายนั้น (สกิลที่พาขึ้นเวทีนับเพิ่มสายละ 1 · แต้มเท่ากันใช้สายบ้านเกิด)": "<b>あなたのスキルの上げ方で変わる</b> · ポイントが一番多い流派系統のスタイルになる（リングに持ち込むスキルは系統ごとに+1 · 同点なら地元の系統）",
+"<h2>สไตล์ในไฟต์ · ": "<h2>ファイトスタイル · ",
+" <small>(บ้านเกิด)</small>": " <small>（地元）</small>",
+"\" aria-label=\"สไตล์เปลี่ยนยังไง\">?</button>": "\" aria-label=\"スタイルはどう変わる？\">?</button>",
+"\" title=\"สไตล์ในไฟต์\">": "\" title=\"ファイトスタイル\">",
+"<small class=\"meta\">สายที่แต้มมากสุดกำหนดสไตล์</small></div>": "<small class=\"meta\">ポイントが一番多い系統がスタイルを決める</small></div>",
+"<div class=\"skstyle\"><span class=\"meta\">สไตล์ตอนนี้</span> ": "<div class=\"skstyle\"><span class=\"meta\">現在のスタイル</span> "
 }
