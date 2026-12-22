@@ -5272,3 +5272,10 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .camphead .cstats small{font-size:11.5px;color:var(--muted)}.camphead .cstats b{font-size:18px;font-family:var(--f-pixel,monospace);color:#fff}.camphead .cstats b i{font-style:normal;font-size:13px;color:var(--muted)}
 .camphead .cstats b.warn{color:var(--gold)}.camphead .cstats em{font-style:normal;font-size:11px;color:var(--gold)}
 .camphead>div:first-child{width:100%}
+
+/* v1.91.514 week summary: shorter chart with values, a narrower sheet on desktop */
+.whero .wh-chart{height:84px;margin-top:4px}
+.whero .wh-bar i .whv{position:absolute;left:50%;top:-15px;transform:translateX(-50%);font:700 10px/1 var(--f-pixel,monospace);color:var(--muted);text-decoration:none;white-space:nowrap}
+.whero .wh-bar.now i .whv{color:var(--gold);font-size:11px}
+.whero .wh-delta{margin-top:2px}
+@media (min-width:761px){.modal.m-report,.modal:has(.whero){max-width:640px}}

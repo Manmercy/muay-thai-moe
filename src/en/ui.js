@@ -1989,7 +1989,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="camplv"){foot=false;body=typeof campPathHTML==="function"?campPathHTML():campLvHTML();}
   if(m.type==="tlmonth"){foot=true;body=tlMonthBody(m);}
   if(m.type==="loan"){foot=false;body=loanModalHTML();} /* v1.91.495: tiered loan, see vault.js */
-  if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
+  if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip||!C?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
    <div class="cr-res"><h2>${esc(a.name)}</h2><p class="cr-note">${esc(m.note)}</p>${a.cost?`<p class="meta">Costs ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">Great!</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
   if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
   if(m.type==="endwarn"){foot=false;body=`<h2>End the week now?</h2><ul class="mlist ewgo">${m.todo.map(t=>{const g=TODO_GO[t];return `<li><span>${t}</span>${g?`<button class="btn sm" data-act="ewgo" data-v="${g[0]}">${g[1]} ▸</button>`:""}</li>`;}).join("")}</ul><p class="meta">You can skip without penalty, but you might miss chances this week</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> Don't ask again (turn back on in Settings)</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">Go back</button><button class="btn primary" data-act="endgo">End week now</button></div>`;}
@@ -3586,9 +3586,10 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const pts=Object.keys(G.tl||{}).map(Number).sort((a,b)=>a-b).map(k=>G.tl[k]).filter(t=>t.s===S&&t.pw!=null).slice(-8);
   const gain=(r.gains||[]).reduce((n,x)=>n+Object.values(x.gains||{}).reduce((a,b)=>a+b,0),0);
   if(pts.length<2){const now=pts.length?pts[pts.length-1].pw:campPower(G);pts.splice(0,pts.length,{w:r.week-1,pw:+(now-gain).toFixed(1)},{w:r.week,pw:now});}
-  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(.5,hi-lo),H=p=>Math.round(18+82*(p.pw-lo)/rng);
+  /* v1.91.514 (Man: "the week summary isn't pretty — lots of empty space and the graph looks odd"): the scale no longer blows tiny changes up to full height (min range 1.5 power), bars carry their value, a flat camp shows the one-line before → after instead of eight equal stubs */
+  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(1.5,hi-lo),H=p=>Math.round(34+62*(p.pw-lo)/rng);
   const C=(G.cal||[]).filter(c=>(c.season||1)===S&&c.wk===r.week&&G.F[c.a]&&G.F[c.a].camp==="player"),wins=C.filter(c=>c.res==="W"),kos=wins.filter(c=>/KO|น็อก/.test(c.type||"")),losses=C.filter(c=>c.res==="L");
-  const now=pts[pts.length-1],prev=pts[pts.length-2],prevMax=Math.max(...pts.slice(0,-1).map(p=>p.pw)),chart=pts.length>=3;
+  const now=pts[pts.length-1],prev=pts[pts.length-2],prevMax=Math.max(...pts.slice(0,-1).map(p=>p.pw)),chart=pts.length>=3&&hi-lo>=.2;
   const record=chart&&now.pw>prevMax+.05,drop=now.pw<prev.pw-.05;
   const mode=!chart?"delta":record?"rocket":drop||(gain<=0&&!wins.length)?"soft":(r.week%2?"climb":"bricks");
   const nm=id=>G.F[id]?G.F[id].name:"";
@@ -3602,8 +3603,8 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const deco=mode==="climb"&&pct>0?`<em class="wh-badge">+${pct}%</em><span class="wh-shine"></span>`:mode==="rocket"?`<em class="wh-rib">New record!</em><span class="wh-shine"></span>`:mode==="bricks"?`<span class="wh-crown"></span><span class="wh-tw" style="--x:-14px;--y:-22px;--dl:0s"></span><span class="wh-tw" style="--x:14px;--y:-28px;--dl:.5s"></span><span class="wh-tw" style="--x:2px;--y:-36px;--dl:.9s"></span>`:"";
   return `<div class="whero m-${mode}${pend?" pend":""}" data-mode="${mode}" data-prev="${H(prev)}"><div class="wh-top"><div class="wh-t"><small>Your camp power</small><b>${head}</b><em>${gain>0?`Your fighters improved by +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"Nobody trained hard this week"}${pct>0&&chart?` · <span class="nw">up <b class="whn" data-to="${pct}" data-dec="0">${pct}</b>%</span> in ${n-1} weeks`:""}</em></div>
     <span class="wh-streak${st>1?" hot":""}" title="Days played in a row: ${st} days">🔥<b>${st}</b><small>day streak</small></span></div>
-   ${!chart?`<div class="wh-delta">Camp power <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>The camp power chart starts from week 3</small></div>`
-    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}</i><small>${i===n-1?"This week":""+p.w}</small></div>`).join("")}</div>`}
+   ${!chart?`<div class="wh-delta">Camp power <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>${pts.length>=3?"Camp power has been flat for weeks — try harder training":"The camp power chart starts from week 3"}</small></div>`
+    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}<u class="whv">${p.pw.toFixed(1)}</u></i><small>${i===n-1?"This week":""+p.w}</small></div>`).join("")}</div>`}
    ${ach.length||ms.length?`<div class="whmsl">${ach.map(achCardHTML).join("")}${ms.map(msCardHTML).join("")}${achMore?`<small class="achmore">Plus ${achMore} more badges · see the trophy room</small>`:""}</div>`:msNearHTML()}</div>`;}
 /* the show — once per week per report */
 function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;

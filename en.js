@@ -950,7 +950,10 @@ function roundFinish(F){const log=F.rlog,kd0=F.kd0;for(const s of [F.A,F.B])s.bu
     } /* v1.89.1: corner mini-games are off — everyone gets her breath back between rounds again (16 + stamina×0.8, plus conditioning / fight prep / Fah's bonus); careSide/applyCare stay for a mini-game later */
   if(!F.over&&F.round>=F.rounds){F.over=true;const tA=F.cards.reduce((x,c)=>x+c[0],0),tB=F.cards.reduce((x,c)=>x+c[1],0);
     const pd=F.A.pts-F.B.pts;const tie=tA===tB;
-    F.result=tie&&Math.abs(pd)<1?{win:"D",type:"Draw",round:F.round}:tie?{win:pd>0?"A":"B",type:"Decision win (on dominance)",round:F.round,score:`${tA}–${tB}`}:{win:tA>tB?"A":"B",type:"Decision win",round:F.round,score:`${Math.max(tA,tB)}–${Math.min(tA,tB)}`};}
+    F.result=tie&&Math.abs(pd)<1?{win:"D",type:"Draw",round:F.round}:tie?{win:pd>0?"A":"B",type:"Decision win (on dominance)",round:F.round,score:`${tA}–${tB}`}:{win:tA>tB?"A":"B",type:"Decision win",round:F.round,score:`${Math.max(tA,tB)}–${Math.min(tA,tB)}`};
+    /* v1.91.514 (Man: "side-quest / hat-gang fights losing on points feels odd"): a street fight has no judges — whoever was on top at the end drives the other off.
+       Same winner as before (no balance change), only the wording; no scorecard shown */
+    if(F.A.f.camp==="quest"||F.B.f.camp==="quest"){const R=F.result;R.score=null;R.street=1;R.type=R.win==="D"?"Both backed off and went their ways":R.win==="A"?"Drove them off":"Couldn't keep up — had to back off";}}
   return log;
 }
 function quickFight(fa,fb,seed,rounds,tacA){const F=newFight(fa,fb,{seed,rounds});F.A.tac=tacA||aiTac(fa,F.rng);F.B.tac=aiTac(fb,F.rng);
@@ -7141,6 +7144,13 @@ function drawFrame(ctx,sheet,row,col,cx,footY,h,flip,alpha){
   ctx.save();ctx.globalAlpha=alpha??1;ctx.translate(cx,footY);if(flip)ctx.scale(-1,1);
   if(sheet._fx&&typeof outfitFx==="function")try{outfitFx(ctx,sheet._fx,h,cx,0);}catch(e){}ctx.drawImage(sheet,col*cw*k,row*ch*k,cw*k,ch*k,-cw*sc/2,-fy*sc,cw*sc,ch*sc);if(sheet._fx&&typeof outfitFx==="function")try{outfitFx(ctx,sheet._fx,h,cx,1);}catch(e){}ctx.restore();}
 /* v1.91.41x: a sheet may come at 2x (1024x1536; wide 3072x768) so sprites stay sharp on phones; cells and feet scale with it, game code still thinks in 128 */
+/* v1.91.514 (Man: "in the ring the opponent looks bigger, or the funny Christmas suit looks small"): the costume sheets are drawn chibi (big head, small body)
+   and many opponent sheets are drawn taller than the girls. In the ring only: the funny suit is drawn 10% bigger, and an opponent whose idle frame stands taller
+   than the girls' (≈0.84 of the cell) is brought down toward it (never below 90%). */
+function ringK(f){try{if(!f)return 1;if(f.camp==="player"&&f.outfit==="xfun")return 1.1;if(f.camp==="player"||f.canon)return 1;const sh=sheetFor(f);if(!sh||(sh.complete===false)||!(sh.naturalWidth||sh.width))return 1;
+  if(sh._rk!=null)return sh._rk;const W=sh.naturalWidth||sh.width,c=Math.round(W/4),cv=document.createElement("canvas");cv.width=c;cv.height=c;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(sh,0,0,c,c,0,0,c,c);
+  const d=x.getImageData(0,0,c,c).data;let top=-1,bot=-1;for(let y=0;y<c&&top<0;y++)for(let i=0;i<c;i++)if(d[(y*c+i)*4+3]>40){top=y;break;}for(let y=c-1;y>=0&&bot<0;y--)for(let i=0;i<c;i++)if(d[(y*c+i)*4+3]>40){bot=y;break;}
+  const h=top>=0?(bot-top+1)/c:.84;sh._rk=Math.max(.9,Math.min(1,.84/h));return sh._rk;}catch(e){return 1;}}
 function sheetK(sheet,wide){if(sheet._k)return sheet._k;const W=sheet.naturalWidth||sheet.width;return W>=(wide?3072:1024)?2:1;}
 
 // ---------- RADAR (Nen-style hexagon) ----------
@@ -7930,7 +7940,7 @@ const SUP={dash:200,grab:300,imp:780,len:1350};
 function supArch(e){if(e<SUP.grab)return 0;if(e<SUP.imp){const p=(e-SUP.grab)/(SUP.imp-SUP.grab);return 1.25*p*p*(1.6-.6*p);}if(e<SUP.imp+260)return 1.25;return 1.25*Math.max(0,1-(e-SUP.imp-260)/(SUP.len-SUP.imp-260));}
 const skGrade=row=>row>=8?5:row>=6?4:row>=4?3:row>=2?2:1;
 const SK_KCOL={def:"#5ab8ff",rec:"#4fe08a",td:"#ff9a3c",sub:"#c070ff"};
-function fsAura(x,s,t,H,S){const foot=H*.8,h=H*.5,cy=foot-h*.45;
+function fsAura(x,s,t,H,S){const foot=H*.8,h=H*.5*ringK(s.f),cy=foot-h*.45;
   if(s.bk==="def"||(s.bkT&&t-s.bkT<1800&&s.bkK==="def")){const a=Math.min(1,(t-(s.bkT||0))/200),pu=.75+.25*Math.sin(t/120);x.save();x.globalCompositeOperation="lighter";
     const g=x.createRadialGradient(s.x,cy,h*.2,s.x,cy,h*.62);g.addColorStop(0,"rgba(90,180,255,0)");g.addColorStop(.8,`rgba(90,180,255,${.22*a*pu})`);g.addColorStop(1,"rgba(160,220,255,0)");x.fillStyle=g;x.beginPath();x.ellipse(s.x,cy,h*.5,h*.62,0,0,7);x.fill();
     x.strokeStyle=`rgba(170,225,255,${.55*a*pu})`;x.lineWidth=2;x.beginPath();x.ellipse(s.x,cy,h*.48,h*.6,0,0,7);x.stroke();
@@ -8080,7 +8090,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(!S.A||!S.B){x.restore();return;}if(!S.A.gnd&&!S.B.gnd)for(const q of [S.A,S.B])if(q.base0!=null&&!(q.sx&&t-q.sx.t0<1600)){q.base=q.base0;q.base0=null;q.lieAng=null;} /* nobody on the floor → home corners */
     for(const s of [S.A,S.B]){s.x+=(s.base-s.x)*.08;if(!(s.th&&s.th.hide&&s.gnd&&s.throwT&&t-s.throwT>=s.th.grab&&t-s.throwT<s.th.imp))fsAura(x,s,t,H,S);x.shadowBlur=0;if(s.rageT&&t-s.rageT<(s.rageMs||9000)){x.shadowColor="rgba(255,24,24,.95)";x.shadowBlur=20+8*Math.sin(t/90);} /* blood rage: the sprite itself glows red */
       if(s.anim==="fx"){const X=s.fx,se=t-X.t0;if(se>FX_LEN){s.anim=s.win?"win":"guard";}
-        else{const foot=H*.8,h=H*.5,flip=s.side==="B",dir=flip?-1:1,atk=X.kind==="atk",sh=sheetFor(s.f);
+        else{const foot=H*.8,h=H*.5*ringK(s.f),flip=s.side==="B",dir=flip?-1:1,atk=X.kind==="atk",sh=sheetFor(s.f);
           const col=atk?Math.min(3,Math.floor(se/140)):Math.floor(t/160)%4,pulse=.55+.45*Math.sin(se/70);
           x.save();x.globalCompositeOperation="lighter";const g=x.createRadialGradient(s.x,foot-h*.45,4,s.x,foot-h*.45,h*.75);g.addColorStop(0,X.col+"aa");g.addColorStop(1,X.col+"00");
           x.globalAlpha=Math.min(1,se/150)*(se>FX_LEN-300?(FX_LEN-se)/300:1)*pulse;x.fillStyle=g;x.fillRect(s.x-h,foot-h*1.3,h*2,h*1.5);x.restore();
@@ -8094,13 +8104,13 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
           if(atk&&!X.hit&&se>420){X.hit=true;const o=s===S.A?S.B:S.A;S.shake=16;S.fx.push({ring:1,x:o.x,y:foot-h*.5,t0:t,col:X.col});S.flashAt=t;}
           if(X.kind==="rec"&&Math.floor(se/120)%2)for(let i=0;i<5;i++){const a=se/300+i*1.26;x.fillStyle=X.col;x.fillRect(s.x+Math.cos(a)*h*.35-3,foot-h*.5+Math.sin(a)*h*.4-se*.05%40,6,6);}
           continue;}}
-      if(s.anim==="suplex"){const X=s.sx,e=t-X.t0,foot=H*.8,h=H*.5,flip=s.side==="B";if(e>SUP.len){s.anim=s.win?"win":"guard";}
+      if(s.anim==="suplex"){const X=s.sx,e=t-X.t0,foot=H*.8,h=H*.5*ringK(s.f),flip=s.side==="B";if(e>SUP.len){s.anim=s.win?"win":"guard";}
         else{if(e<SUP.grab){const tx=X.ox-X.dir*h*.24;s.x+=(tx-s.x)*.35;}
           const ra=-X.dir*supArch(e)*.9,col=e<SUP.dash?1:e<SUP.imp?3:e<SUP.imp+260?3:Math.min(3,Math.floor((e-SUP.imp-260)/120));
           x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(s.x,foot,h*.25,h*.04,0,0,7);x.fill();
           x.save();x.translate(s.x,foot);x.rotate(ra);x.translate(-s.x,-foot);x.imageSmoothingEnabled=true;drawFrame(x,sheetFor(s.f),ROW[e<SUP.dash?"walk":"punch"],col,s.x,foot,h,flip);x.restore();continue;}}
       if(s.anim==="special"){const P=s.sp,se=t-P.t0,im=P.im,len=P.len||SP_LEN;if(se>len||!im||!im.naturalWidth){s.anim=s.win?"win":"guard";}
-        else{const k=P.fr?spK(se,P):Math.min(7,Math.floor(se/SP_FRAME)),foot=H*.8,h=H*.5,flip=s.side==="B",dir=flip?-1:1,tier=P.tier||1,col=P.col||"#ffd34a",o=s===S.A?S.B:S.A;
+        else{const k=P.fr?spK(se,P):Math.min(7,Math.floor(se/SP_FRAME)),foot=H*.8,h=H*.5*ringK(s.f),flip=s.side==="B",dir=flip?-1:1,tier=P.tier||1,col=P.col||"#ffd34a",o=s===S.A?S.B:S.A;
           if(P.td&&P.td.o){/* the thrower closes the distance — she has to get her hands on her */const tx=P.td.o.x+(s.side==="A"?-1:1)*P.td.gap;s.x+=(tx-s.x)*.3;}
           if(tier>1){/* aura + flames behind her */const pu=.65+.35*Math.sin(se/45),cy=foot-h*.42;x.save();x.globalCompositeOperation="lighter";
             const g=x.createRadialGradient(s.x,cy,6,s.x,cy,h*(tier===3?1.05:.78));g.addColorStop(0,(tier===3?"#2dff7a":col)+"cc");g.addColorStop(.55,(tier===3?"#c0207a":col)+"55");g.addColorStop(1,"#00000000");x.globalAlpha=pu;x.fillStyle=g;x.fillRect(s.x-h*1.2,foot-h*1.6,h*2.4,h*1.8);
@@ -8120,7 +8130,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       const el=t-s.t0;let row=s.anim,col;
       if((row==="punch"||row==="knee")&&el>520){s.anim=s.win?"win":"guard";row=s.anim;}
       if(row==="punch"||row==="knee")col=Math.min(3,Math.floor(el/130));else col=Math.floor(t/(row==="win"?180:200))%4;
-      const foot=H*.8,h=H*.5,flip=s.side==="B";
+      const foot=H*.8,h=H*.5*ringK(s.f),flip=s.side==="B";
       if(s.f.blood){x.save();x.globalCompositeOperation="lighter";const pu=.6+.4*Math.sin(t/90),g=x.createRadialGradient(s.x,foot-h*.45,6,s.x,foot-h*.45,h*.7);const LG=s.f.nl==="ladda";g.addColorStop(0,LG?"rgba(60,255,140,"+(.4*pu)+")":"rgba(255,30,40,"+(.45*pu)+")");g.addColorStop(1,LG?"rgba(255,60,200,0)":"rgba(255,0,0,0)");
         x.fillStyle=g;x.fillRect(s.x-h,foot-h*1.25,h*2,h*1.4);if(Math.floor(t/110)%3===0){x.strokeStyle=LG?"rgba(255,110,220,.85)":"rgba(255,90,90,.85)";x.lineWidth=3;x.beginPath();const bx=s.x+(Math.sin(t/37)*h*.35);x.moveTo(bx,foot-h*.95);x.lineTo(bx+12,foot-h*.75);x.lineTo(bx-6,foot-h*.62);x.lineTo(bx+8,foot-h*.42);x.stroke();}x.restore();}
       // shadow
@@ -8276,7 +8286,7 @@ const MONK_PAL={k:"#3a2014",s:"#d9a27b",d:"#b07a55",e:"#2a1a10",m:"#965040",O:"#
 function drawMonk(x,cx,y,t,i,sc,right){const bob=Math.floor(t/300+i)%2,H=MONK_PX.length,W=MONK_PX[0].length;x.save();x.translate(Math.round(cx),Math.round(y));x.scale(right?sc:-sc,sc);
   MONK_PX.forEach((r,yy)=>{for(let xx=0;xx<W;xx++){const c=MONK_PAL[r[xx]];if(!c)continue;x.fillStyle=c;x.fillRect(xx-W/2,yy-H+(yy<26?-bob:0),1.04,1.04);}});x.restore();}
 function drawStudentNpc(x,id,cx,fy,h,row,t,flip){drawFrame(x,sheetFor({id,canon:false}),ROW[row],Math.floor(t/170)%4,cx,fy,h,flip);}
-function drawCampFx(x,k,t){const C=CFX[k]||CFX.rest,W=x.canvas.width,H=x.canvas.height;x.imageSmoothingEnabled=false;
+function drawCampFx(x,k,t){const C=CFX[k]||CFX.rest,W=x.canvas._lw||x.canvas.width,H=x.canvas._lh||x.canvas.height;if(x.canvas._ls)x.setTransform(x.canvas._ls,0,0,x.canvas._ls,0,0);x.imageSmoothingEnabled=false;
   const bgn=C.bg==="gym"?gymBg():C.bg;const bg=img(bgn);x.fillStyle="#1a1428";x.fillRect(0,0,W,H);
   const R=cfxRoster(k),nR=Math.max(1,R.length);
   /* v1.91.151 (Man): a camera, not a fixed frame — few people: zoom in on the floor so they stand big; a crowd: pull back a little so everyone fits */
@@ -8284,6 +8294,7 @@ function drawCampFx(x,k,t){const C=CFX[k]||CFX.rest,W=x.canvas.width,H=x.canvas.
   if(bg.complete&&bg.naturalWidth){const s=Math.max(W/bg.naturalWidth,H/bg.naturalHeight)*Z;const w=bg.naturalWidth*s,h=bg.naturalHeight*s,by0=(H-h/Z)/2,ay=fy-by0,by=fy-ay*Z;x.imageSmoothingEnabled=true;x.drawImage(bg,(W-w)/2,Math.min(0,Math.max(H-h,by)),w,h);x.imageSmoothingEnabled=false;}
   if(C.tint){x.fillStyle=C.tint;x.fillRect(0,0,W,H);}
   x.fillStyle="rgba(0,0,0,.28)";x.fillRect(0,H*.78,W,H*.22);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
   const fh=H*.44*Z/1.12; /* v1.91.150 (Man): everyone the same full size however big the camp is — a big camp stands in rows instead of shrinking */const P=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h);};
   if(C.students)for(let i=0;i<C.students;i++){const sx=W*(.52+i*.08),sy=fy-6+(i%2)*6;drawStudentNpc(x,"stu"+i+k,sx,sy,fh*.78,Math.floor(t/1400+i)%2?C.row:"guard",t+i*90,true);}
   if(C.masseuse)drawStudentNpc(x,"masseuse",W*.72,fy,fh*.9,"idle",t,true);
@@ -8317,7 +8328,10 @@ function drawCampFx(x,k,t){const C=CFX[k]||CFX.rest,W=x.canvas.width,H=x.canvas.
     if(C.fx==="rice"&&i<6){const mx=W+40-((t/22))%(W+160);if(mx<W*.6&&mx>W*.1){x.globalAlpha=1-ph;P(mx-10+i*3,fy-fh*.55+ph*20,2,2,"#fff");x.globalAlpha=1;}}}
   if(C.fx==="flash"&&Math.floor(t/700)%4===0){x.fillStyle="rgba(255,255,255,.35)";x.fillRect(0,0,W,H);}
 }
-function mountCampFx(){document.querySelectorAll("canvas[data-campfx]").forEach(cv=>{const x=cv.getContext("2d");const k=cv.dataset.campfx;const t0=performance.now();
+/* v1.91.514 (Man: "sprites in the camp-activity scene look odd and blurry"): the scene drew 128-px sprite frames into a 320×180 canvas with
+   nearest-neighbour shrinking, then the page blew it up pixelated — jagged, mushy bodies. It now draws at the screen's real resolution (logical size unchanged)
+   and the sprites shrink smoothly */
+function mountCampFx(){document.querySelectorAll("canvas[data-campfx]").forEach(cv=>{if(!cv._ls){const lw=cv.width,lh=cv.height,r=Math.max(1,cv.getBoundingClientRect().width||lw)/lw,S=Math.min(4,Math.max(2,Math.ceil(r*(window.devicePixelRatio||1))));cv._lw=lw;cv._lh=lh;cv._ls=S;cv.width=lw*S;cv.height=lh*S;cv.style.imageRendering="auto";}const x=cv.getContext("2d");const k=cv.dataset.campfx;const t0=performance.now();
   LOOPS.add(t=>{if(!cv.isConnected)return;drawCampFx(x,k,t-t0+400);});});}
 // ===== v1.86: camp beauty contest scenes =====
 const NAI_LOOK={kind:"manager",gender:"m",hairStyle:"crop",hair:"#8e939c",skin:"#b97d55",eyes:"#3a2a24",outfit:"polo",outfitColor:"#c4a57a",pantsColor:"#b0926a",stache:"#5d6068",epaulet:"#e0b41b"};
@@ -11290,7 +11304,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="camplv"){foot=false;body=typeof campPathHTML==="function"?campPathHTML():campLvHTML();}
   if(m.type==="tlmonth"){foot=true;body=tlMonthBody(m);}
   if(m.type==="loan"){foot=false;body=loanModalHTML();} /* v1.91.495: tiered loan, see vault.js */
-  if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
+  if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip||!C?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
    <div class="cr-res"><h2>${esc(a.name)}</h2><p class="cr-note">${esc(m.note)}</p>${a.cost?`<p class="meta">Costs ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">Great!</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
   if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
   if(m.type==="endwarn"){foot=false;body=`<h2>End the week now?</h2><ul class="mlist ewgo">${m.todo.map(t=>{const g=TODO_GO[t];return `<li><span>${t}</span>${g?`<button class="btn sm" data-act="ewgo" data-v="${g[0]}">${g[1]} ▸</button>`:""}</li>`;}).join("")}</ul><p class="meta">You can skip without penalty, but you might miss chances this week</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> Don't ask again (turn back on in Settings)</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">Go back</button><button class="btn primary" data-act="endgo">End week now</button></div>`;}
@@ -12887,9 +12901,10 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const pts=Object.keys(G.tl||{}).map(Number).sort((a,b)=>a-b).map(k=>G.tl[k]).filter(t=>t.s===S&&t.pw!=null).slice(-8);
   const gain=(r.gains||[]).reduce((n,x)=>n+Object.values(x.gains||{}).reduce((a,b)=>a+b,0),0);
   if(pts.length<2){const now=pts.length?pts[pts.length-1].pw:campPower(G);pts.splice(0,pts.length,{w:r.week-1,pw:+(now-gain).toFixed(1)},{w:r.week,pw:now});}
-  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(.5,hi-lo),H=p=>Math.round(18+82*(p.pw-lo)/rng);
+  /* v1.91.514 (Man: "the week summary isn't pretty — lots of empty space and the graph looks odd"): the scale no longer blows tiny changes up to full height (min range 1.5 power), bars carry their value, a flat camp shows the one-line before → after instead of eight equal stubs */
+  const lo=Math.min(...pts.map(p=>p.pw)),hi=Math.max(...pts.map(p=>p.pw)),rng=Math.max(1.5,hi-lo),H=p=>Math.round(34+62*(p.pw-lo)/rng);
   const C=(G.cal||[]).filter(c=>(c.season||1)===S&&c.wk===r.week&&G.F[c.a]&&G.F[c.a].camp==="player"),wins=C.filter(c=>c.res==="W"),kos=wins.filter(c=>/KO|น็อก/.test(c.type||"")),losses=C.filter(c=>c.res==="L");
-  const now=pts[pts.length-1],prev=pts[pts.length-2],prevMax=Math.max(...pts.slice(0,-1).map(p=>p.pw)),chart=pts.length>=3;
+  const now=pts[pts.length-1],prev=pts[pts.length-2],prevMax=Math.max(...pts.slice(0,-1).map(p=>p.pw)),chart=pts.length>=3&&hi-lo>=.2;
   const record=chart&&now.pw>prevMax+.05,drop=now.pw<prev.pw-.05;
   const mode=!chart?"delta":record?"rocket":drop||(gain<=0&&!wins.length)?"soft":(r.week%2?"climb":"bricks");
   const nm=id=>G.F[id]?G.F[id].name:"";
@@ -12903,8 +12918,8 @@ function weekHeroHTML(r){if(!r||G.casual)return "";const S=G.season||1;
   const deco=mode==="climb"&&pct>0?`<em class="wh-badge">+${pct}%</em><span class="wh-shine"></span>`:mode==="rocket"?`<em class="wh-rib">New record!</em><span class="wh-shine"></span>`:mode==="bricks"?`<span class="wh-crown"></span><span class="wh-tw" style="--x:-14px;--y:-22px;--dl:0s"></span><span class="wh-tw" style="--x:14px;--y:-28px;--dl:.5s"></span><span class="wh-tw" style="--x:2px;--y:-36px;--dl:.9s"></span>`:"";
   return `<div class="whero m-${mode}${pend?" pend":""}" data-mode="${mode}" data-prev="${H(prev)}"><div class="wh-top"><div class="wh-t"><small>Your camp power</small><b>${head}</b><em>${gain>0?`Your fighters improved by +<b class="whn" data-to="${gain.toFixed(1)}">${gain.toFixed(1)}</b>`:"Nobody trained hard this week"}${pct>0&&chart?` · <span class="nw">up <b class="whn" data-to="${pct}" data-dec="0">${pct}</b>%</span> in ${n-1} weeks`:""}</em></div>
     <span class="wh-streak${st>1?" hot":""}" title="Days played in a row: ${st} days">🔥<b>${st}</b><small>day streak</small></span></div>
-   ${!chart?`<div class="wh-delta">Camp power <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>The camp power chart starts from week 3</small></div>`
-    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}</i><small>${i===n-1?"This week":""+p.w}</small></div>`).join("")}</div>`}
+   ${!chart?`<div class="wh-delta">Camp power <b class="num">${pts[0].pw.toFixed(1)}</b><i>→</i><b class="num now whn" data-from="${pts[0].pw.toFixed(1)}" data-to="${now.pw.toFixed(1)}">${now.pw.toFixed(1)}</b><small>${pts.length>=3?"Camp power has been flat for weeks — try harder training":"The camp power chart starts from week 3"}</small></div>`
+    :`<div class="wh-chart" style="--n:${n}">${ghost}${line}${pts.map((p,i)=>`<div class="wh-bar${i===n-1?" now":""}" style="--h:${H(p)}%;--d:${i*.06}s"><i>${i===n-1?deco:""}<u class="whv">${p.pw.toFixed(1)}</u></i><small>${i===n-1?"This week":""+p.w}</small></div>`).join("")}</div>`}
    ${ach.length||ms.length?`<div class="whmsl">${ach.map(achCardHTML).join("")}${ms.map(msCardHTML).join("")}${achMore?`<small class="achmore">Plus ${achMore} more badges · see the trophy room</small>`:""}</div>`:msNearHTML()}</div>`;}
 /* the show — once per week per report */
 function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;const key=(G.season||1)+":"+G.week;if(UI.whKey===key)return;UI.whKey=key;

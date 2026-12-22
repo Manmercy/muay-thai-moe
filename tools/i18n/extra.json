@@ -44113,5 +44113,10 @@
  "\">อัปให้อัตโนมัติ</button>": "\">Auto learn</button>",
  "\" data-v=\"skill\">★ อัปสกิลได้</button><button class=\"spchip skauto\" data-act=\"skauto\" data-id=\"": "\" data-v=\"skill\">★ Skill ready</button><button class=\"spchip skauto\" data-act=\"skauto\" data-id=\"",
  "\n    <h4 class=\"agtop\">ทั้งหมด <small>แตะหมวดเพื่อดู</small></h4>": "\n    <h4 class=\"agtop\">All <small>tap a group to open</small></h4>",
- "ทำบ่อย": "Used often"
+ "ทำบ่อย": "Used often",
+ "สู้ไม่ไหว ต้องถอยออกมาก่อน": "Couldn't keep up — had to back off",
+ "ไล่จนอีกฝ่ายถอยหนีไป": "Drove them off",
+ "ต่างฝ่ายต่างถอย แยกย้ายกันไป": "Both backed off and went their ways",
+ "กราฟพลังค่ายจะเริ่มขึ้นตั้งแต่สัปดาห์ที่ 3": "The camp power chart starts from week 3",
+ "พลังค่ายนิ่งมาหลายสัปดาห์ ลองซ้อมหนักขึ้นดู": "Camp power has been flat for weeks — try harder training"
 }
