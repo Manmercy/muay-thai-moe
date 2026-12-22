@@ -2951,19 +2951,29 @@ function fpopHTML(){const U=UI.fight;if(!U||!U.F)return "";if(U.stage==="corner"
 /* v1.91.514 round 2 (Man: "say it so someone who knows nothing about Muay Thai gets it — why does one count make me lose?"):
    each reason = [what happened, why that loses a fight (plain words), what to try next]. Old saves stored [title, detail] — still shown. */
 const fstBeats=k=>(FSTYLE_BEATS[k]||[]).map(x=>FSTYLE[x]).join(" และ "),fstLoses=k=>Object.keys(FSTYLE_BEATS).filter(x=>FSTYLE_BEATS[x].includes(k)).map(x=>FSTYLE[x]).join(" และ ");
-function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*10)/10;
+/* v1.91.514 round 4 (Man: "don't make it longer — short like before, but say it: lost on style because X loses to Y, build another style;
+   knocked down because durability is low and she is an elbow fighter; hit too much because guard is low, raise it and keep range"):
+   every reason = [short cause naming the stat / style / number, "", one short thing to do next time]. */
+function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*10)/10,WN={punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"},v=k=>r1(me.a[k]||0);
   const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=op.lvl||1,vet=r1(op.vet||0);
-  if(eb-ea>=.4)W.push([3,"เขาเก่งกว่าเราจริง ๆ",`ฝีมือรวมตอนขึ้นเวทีจริง เขา ${eb} · เรา ${ea} (ยิ่งสูงยิ่งเก่ง)`+(lb<la&&vet>=.5?` · เลเวลเขาดูต่ำกว่า (Lv.${lb}) แต่เขาขึ้นชกมาเยอะ ประสบการณ์บนเวทีทำให้เก่งกว่าตัวเลขเลเวล`:""),"ฝึกต่ออีกสักพัก หรือเลือกคู่ที่ฝีมือรวมใกล้เคียงเรา"]);
-  else if(lb<la&&vet>=1)W.push([1.5,"เลเวลต่ำกว่า แต่ประสบการณ์เยอะ",`เลเวลบอกแค่ค่าฝึก · เขาขึ้นชกมามาก เลยมีเชิงมวยเพิ่ม (+${vet}) ฝีมือจริงพอ ๆ กับเรา (เขา ${eb} · เรา ${ea})`,"อย่าดูแค่เลเวล ดูฝีมือรวมในหน้าเลือกคู่ก่อนรับไฟต์"]);
-  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0){const fix=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(B.fst)).map(k=>FSTYLE[k]).join(" หรือ ");
-    W.push([2.5,"สไตล์ของเขาข่มสไตล์เรา",`เหมือนเป่ายิ้งฉุบ สไตล์ชกแต่ละแบบชนะทางบางแบบ · สาย${FSTYLE[B.fst]}ของเขาชนะทางสาย${FSTYLE[A.fst]}ของเรา เราเลยเสียเปรียบตั้งแต่ยังไม่ขึ้นเวที`,`คู่แบบนี้ เปลี่ยนไปใช้สาย${fix} (เปลี่ยนได้ด้วยสายสำนักที่อัปมากที่สุด)`]);}
-  if(A.sta<30)W.push([2,"หมดแรงก่อนจบไฟต์",`ยกท้าย ๆ แรงเหลือแค่ ${Math.round(A.sta)}% · พอเหนื่อย หมัดเตะจะช้าและเบา กรรมการเลยให้คะแนนอีกฝ่าย`,"ฝึกร่างกาย (ความอึด) หรือตอนนำอยู่ให้สั่ง \"เก็บแรง\" ที่มุมพักยก"]);
-  if(A.kd>=1)W.push([2,A.kd>1?`ถูกต่อยล้มจนกรรมการนับ ${A.kd} ครั้ง`:"ถูกต่อยล้มจนกรรมการนับ",`ในมวยไทย ถ้าโดนจนล้มหรือยืนไม่อยู่ กรรมการจะนับ · ถึงลุกขึ้นมาชกต่อได้ แต่ยกนั้นจะเสียคะแนนให้อีกฝ่ายเกือบแน่นอน ${A.kd>1?"โดนหลายครั้งเลยตามไม่ทัน":"ครั้งเดียวก็พอทำให้แพ้คะแนนในไฟต์สูสีได้"}`,"ฝึกป้องกัน (การ์ด) และร่างกาย (ความทนทาน) ให้รับอาวุธหนักได้"]);
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,"ไม่รู้ว่าเขาชกแบบไหน","ยังไม่ได้ดูเทปคู่ชก เลยไม่รู้สไตล์และอาวุธหลักของเขา นักมวยเราจึงรับมือช้ากว่า","ก่อนชก กด \"ดูเทป\" ที่หน้าไฟต์ แล้วซ้อมแก้ทางสัก 1–2 สัปดาห์"]);
-  if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"โดนอาวุธเข้าตัวมากกว่า",`มวยไทยให้คะแนนจากอาวุธที่เข้าเป้าชัด ๆ · เขาเข้าเป้า ${B.landed} ครั้ง เราได้แค่ ${A.landed}`,"เพิ่มความแม่นและการป้องกัน หรือสั่งตั้งรับสวนกลับตอนพักยก"]);
-  if(!W.length){const c=F.cards||[],ga=c.reduce((x,k)=>x+k[0],0),gb=c.reduce((x,k)=>x+k[1],0);W.push([1,"แพ้กันนิดเดียว",`คะแนนรวมใกล้กันมาก (${ga}–${gb}) · ไม่ได้มีจุดไหนแย่ชัด ๆ แค่วันนี้เขาทำได้ดีกว่านิดหน่อย`,"ชกกับเขาอีกครั้งได้ ลองดูเทปก่อน จะได้เปรียบขึ้น"]);}
+  const C=F.cards||[],ga=C.reduce((x,k)=>x+k[0],0),gb=C.reduce((x,k)=>x+k[1],0);
+  const bw=Object.entries(B.wl||{}).sort((a,b)=>b[1]-a[1])[0],bwn=bw&&bw[1]?WN[bw[0]]:"";
+  const low=ks=>ks.slice().sort((a,b)=>(me.a[a]||0)-(me.a[b]||0))[0];
+  const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
+  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
+  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
+    W.push([3,`สไตล์แพ้ทาง: สาย${FSTYLE[A.fst]}ของเราแพ้สาย${FSTYLE[B.fst]}ของเขา`,"",`ลองบิลด์สาย${fstLoses(B.fst).replace(" และ "," หรือ ")}เพื่อแก้ทาง`,`สไตล์แพ้ทาง: ${FSTYLE[A.fst]}แพ้${FSTYLE[B.fst]}`]);
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`ถูกต่อยล้ม ${A.kd} ครั้ง เพราะ${ATTR_LABEL[k]} ${v(k)} ยังรับไม่ไหว${bwn?` · คู่ชกเป็นสาย${bwn}`:""}`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม${bwn?` และสั่งป้องกัน${bwn}`:""}`,`ถูกต่อยล้ม ${A.kd} ครั้ง · ${ATTR_LABEL[k]}ไม่พอ`]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`โดนอาวุธเข้าเยอะ (${B.landed} ต่อ ${A.landed}) เพราะ${ATTR_LABEL[k]} ${v(k)} ยังกันไม่อยู่`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม และสั่งรักษาระยะ`,`โดนอาวุธเข้าเยอะ · ${ATTR_LABEL[k]}ไม่พอ`]);}
+  if(A.sta<30)W.push([2.2,`หมดแรงก่อนจบ (เหลือ ${Math.round(A.sta)}%) เพราะความอึด ${v("stamina")} ยังไม่พอ`,"","ฝึกความอึดเพิ่ม หรือสั่งเก็บแรงตอนนำ","หมดแรงก่อนจบ · ความอึดไม่พอ"]);
+  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}สู้ไม่ได้: เขา ${ahead[1]} · เรา ${ahead[2]}`,"",`ฝึก${ahead[0]}เพิ่มก่อนเจอกันอีก`,`${ahead[0]}สู้เขาไม่ได้`]);
+    else if(lb>la)W.push([2.4,`เลเวลต่ำกว่า: เขา Lv.${lb} · เรา Lv.${la}`,"","เก็บเลเวลเพิ่ม หรือเลือกคู่ที่เลเวลใกล้กัน","เลเวลต่ำกว่าเขา"]);
+    else W.push([2.4,`เขาชกมาเยอะกว่า ประสบการณ์ +${vet} ทำให้ฝีมือรวมชนะเรา (${eb} ต่อ ${ea})`,"","เลือกคู่ที่ฝีมือรวมใกล้เรา (ดูก่อนรับไฟต์)","เขามีประสบการณ์ชกมากกว่า"]);}
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`ไม่ได้ดูเทป เลยไม่รู้ว่าเขาถนัด${bwn||"อะไร"}`,"","ดูเทปก่อนชก แล้วซ้อมแก้ทาง","ไม่ได้ดูเทปคู่ชกก่อน"]);
+  if(!W.length)W.push([1,`แพ้กันนิดเดียว (${ga}–${gb}) ไม่มีจุดอ่อนชัด ๆ`,"","ชกกับเขาอีกได้ ดูเทปก่อนจะได้เปรียบ","แพ้กันนิดเดียว"]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
-function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d,fx],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b>${short?"":`<small>${esc(d)}</small>`}${fx&&!short?`<small class="lfx">ลองแก้: ${esc(fx)}</small>`:""}</span></div>`).join("")}${short?`<small class="lwmore">กด "ทบทวนความพ่ายแพ้" ดูเหตุผลเต็มและวิธีแก้</small>`:""}</div>`:"";}
+/* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */
+function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d,fx,sh],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(short?(sh||t):t)}</b>${!short&&d?`<small>${esc(d)}</small>`:""}${!short&&fx?`<small class="lfx">คราวหน้า: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
 /* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
 function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
   return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op)};}catch(e){return null;}}

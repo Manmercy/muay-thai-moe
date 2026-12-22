@@ -2951,19 +2951,29 @@ function fpopHTML(){const U=UI.fight;if(!U||!U.F)return "";if(U.stage==="corner"
 /* v1.91.514 round 2 (Man: "say it so someone who knows nothing about Muay Thai gets it — why does one count make me lose?"):
    each reason = [what happened, why that loses a fight (plain words), what to try next]. Old saves stored [title, detail] — still shown. */
 const fstBeats=k=>(FSTYLE_BEATS[k]||[]).map(x=>FSTYLE[x]).join("と"),fstLoses=k=>Object.keys(FSTYLE_BEATS).filter(x=>FSTYLE_BEATS[x].includes(k)).map(x=>FSTYLE[x]).join("と");
-function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*10)/10;
+/* v1.91.514 round 4 (Man: "don't make it longer — short like before, but say it: lost on style because X loses to Y, build another style;
+   knocked down because durability is low and she is an elbow fighter; hit too much because guard is low, raise it and keep range"):
+   every reason = [short cause naming the stat / style / number, "", one short thing to do next time]. */
+function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*10)/10,WN={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"},v=k=>r1(me.a[k]||0);
   const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=op.lvl||1,vet=r1(op.vet||0);
-  if(eb-ea>=.4)W.push([3,"相手のほうが本当に強かった",`実際のリングでの総合力：相手 ${eb} · こちら ${ea}（高いほど強い）`+(lb<la&&vet>=.5?` · 相手のレベルは低く見える（Lv.${lb}）が、試合経験が多く、リング経験でレベル以上に強い`:""),"しばらく練習を続けるか、総合力が近い相手を選ぶ"]);
-  else if(lb<la&&vet>=1)W.push([1.5,"レベルは低いが経験豊富",`レベルは練習量だけ。相手は試合経験が多く、リングでの技術がある（+${vet}）実力はこちらとほぼ同じ（相手 ${eb} · こちら ${ea})`,"レベルだけで判断しない。試合を受ける前にマッチ画面で総合力を確認する"]);
-  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0){const fix=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(B.fst)).map(k=>FSTYLE[k]).join(" or ");
-    W.push([2.5,"相手のスタイルがこちらに有利",`じゃんけんのように、どのスタイルにも勝てる相手がいる · 相手の ${FSTYLE[B.fst]}スタイルは、こちらの ${FSTYLE[A.fst]}スタイルなので、リングに上がる前から不利だった`,`こういう相手には、${fix}（一番レベルを上げた流派で変えられる）`]);}
-  if(A.sta<30)W.push([2,"最後まで体力がもたなかった",`終盤のスタミナは残り ${Math.round(A.sta)}% · 疲れるとパンチも蹴りも遅く軽くなり、ジャッジは相手にポイントを付ける`,"体（持久力）を鍛えるか、リードしているときはインターバルで「体力温存」を指示する"]);
-  if(A.kd>=1)W.push([2,A.kd>1?`倒されてカウントされた ${A.kd}回`:"倒されてレフェリーにカウントされた",`ムエタイでは、倒れたり立っていられなくなるとレフェリーがカウントする。立ち上がって続けられても、そのラウンドはほぼ確実に相手のものになる。${A.kd>1?"何度も倒されて追いつけなかった":"一回だけでも、接戦なら判定負けにつながる"}`,"防御（ガード）と体（耐久力）を鍛えて重い攻撃に耐えられるようにする"]);
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,"相手の戦い方を知らなかった","相手のテープを見ていなかったので、スタイルも得意技もわからず、反応が遅れた","試合前に試合ページで「テープを見る」を押し、1〜2週間対策練習をする"]);
-  if(B.landed>A.landed*1.3&&B.landed>=6)W.push([1.4,"攻撃を多く受けた",`ムエタイははっきり当たった攻撃で採点する · 相手のヒット ${B.landed}回、こちらは ${A.landed}`,"精度と防御を上げるか、インターバルで「守ってカウンター」を指示する"]);
-  if(!W.length){const c=F.cards||[],ga=c.reduce((x,k)=>x+k[0],0),gb=c.reduce((x,k)=>x+k[1],0);W.push([1,"ほんの僅差の負け",`合計点はとても僅差（${ga}–${gb}）· はっきり悪いところはなく、今日は相手が少しだけ上回った`,"また対戦できます。先にテープを見れば有利になります"]);}
+  const C=F.cards||[],ga=C.reduce((x,k)=>x+k[0],0),gb=C.reduce((x,k)=>x+k[1],0);
+  const bw=Object.entries(B.wl||{}).sort((a,b)=>b[1]-a[1])[0],bwn=bw&&bw[1]?WN[bw[0]]:"";
+  const low=ks=>ks.slice().sort((a,b)=>(me.a[a]||0)-(me.a[b]||0))[0];
+  const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
+  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
+  if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
+    W.push([3,`相性負け：相手の${FSTYLE[A.fst]}はこちらの負け、相手の系統：${FSTYLE[B.fst]}の`,"",`次は系統：${fstLoses(B.fst).replace("と"," or ")}を育てて対策`,`相性負け：${FSTYLE[A.fst]}負け${FSTYLE[B.fst]}`]);
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`倒された ${A.kd}回、原因：${ATTR_LABEL[k]} ${v(k)}では耐えられなかった${bwn?` · 相手の得意技：${bwn}`:""}`,"",`練習${ATTR_LABEL[k]}をもっと鍛える${bwn?`、防御の指示：${bwn}`:""}`,`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`攻撃を受けすぎた（${B.landed} 対 ${A.landed}）原因：${ATTR_LABEL[k]} ${v(k)}では防ぎきれなかった`,"",`練習${ATTR_LABEL[k]}をもっと鍛え、距離を保つよう指示`,`攻撃を受けすぎた · ${ATTR_LABEL[k]}不足`]);}
+  if(A.sta<30)W.push([2.2,`最後まで体力がもたなかった（残り ${Math.round(A.sta)}%）持久力 ${v("stamina")}では足りなかった`,"","持久力をもっと鍛えるか、リード中は体力温存を指示","最後まで体力がもたなかった · 持久力不足"]);
+  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}で負けている：相手 ${ahead[1]} · こちら ${ahead[2]}`,"",`練習${ahead[0]}をもっと鍛えてから再戦`,`${ahead[0]}で負けている`]);
+    else if(lb>la)W.push([2.4,`レベルが下：相手 Lv.${lb} · こちら Lv.${la}`,"","レベルを上げるか、レベルが近い相手を選ぶ","相手よりレベルが低い"]);
+    else W.push([2.4,`相手のほうが試合経験が多い：経験 +${vet}で総合力がこちらを上回った（${eb} 対 ${ea})`,"","総合力が近い相手を選ぶ（受ける前に確認）","相手のほうが試合経験が多い"]);}
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`テープを見ていなかったので、相手の得意技が分からなかった：${bwn||"何"}`,"","試合前にテープを見て、対策練習をする","相手のテープを見ていなかった"]);
+  if(!W.length)W.push([1,`ほんの僅差の負け（${ga}–${gb}）はっきりした弱点はなし`,"","また対戦できます。先にテープを見ましょう","ほんの僅差の負け"]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
-function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">負けた理由</b>${L.map(([t,d,fx],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(t)}</b>${short?"":`<small>${esc(d)}</small>`}${fx&&!short?`<small class="lfx">対策: ${esc(fx)}</small>`:""}</span></div>`).join("")}${short?`<small class="lwmore">「敗戦の振り返り」で理由の全文と対策を見られます</small>`:""}</div>`:"";}
+/* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */
+function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">負けた理由</b>${L.map(([t,d,fx,sh],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(short?(sh||t):t)}</b>${!short&&d?`<small>${esc(d)}</small>`:""}${!short&&fx?`<small class="lfx">次回: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
 /* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
 function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
   return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op)};}catch(e){return null;}}

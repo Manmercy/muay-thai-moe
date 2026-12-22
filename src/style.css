@@ -5348,3 +5348,6 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .lcmpd{margin:6px 0;background:#18122a;box-shadow:inset 0 0 0 2px var(--line);text-align:left}
 .lcmpd>summary{cursor:pointer;padding:9px 10px;font-size:13px;font-weight:700;color:#ffd76a;list-style:none}.lcmpd>summary::before{content:"▸ ";}.lcmpd[open]>summary::before{content:"▾ ";}
 .lcmpd .lcmp{margin:0;box-shadow:none;background:none;padding-top:0}
+.lwhy.short .lwr b{font-size:12.5px;line-height:1.35}.lwhy.short .lwr small{font-size:11.5px;line-height:1.3}
+
+.lwhy.short .lwr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}.lwhy.short .lwr span{min-width:0}
