@@ -340,9 +340,11 @@ function questExtra(done,rng){if(!G||G.ended)return false;G.gang=G.gang||{st:0,n
 function loyMailHot(m){evSettle(m);if(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow"))return !m.done&&!m.expired;if(m.kind==="event"&&m.ev==="xmas")return !!(typeof xmasOf==="function"&&xmasOf(G)); /* v1.91.318 (Man): the Christmas letter always has the green event frame; it blinks while something is left today (xmasHot), then goes calm */return m.kind==="event"&&m.ev==="loy";} /* v1.90.4: the Loy invitation always glows green so it is easy to find again */
 /* v1.91.72 (Man): Naka League letters are green with a blinking green frame, regional letters have a blinking blue frame, the black card is black with a blinking red frame */
 function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไม่มีชื่อผู้ส่ง|no sender/i.test(f))return "black";if(/นาคา|Naka|ไม่ลงชื่อ|Unsigned/i.test(f))return "naka";if(/แชมป์ภาค|regional champ/i.test(f))return "region";return "";}
+/* v1.91.517 (Man): deleting asks in its own small popup — how many, can't be undone, a red button */
+const mdelPop=(t,sub,btn)=>`<div class="skpop-ov"><div class="px skpop mdelp" role="alertdialog" aria-modal="true" aria-label="${t}"><h3>${t}</h3><p>กู้คืนไม่ได้${sub?` · ${sub}`:""}</p><div class="mdelb"><button class="btn" data-act="mdelno">ไม่ลบ</button>${btn}</div></div></div>`;
 function mailListHTML(){evMailSweep(G);const L=G.mail||[];
   /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
-  const nd=mailDelN();const bulk=!nd?"":UI.mdelAll?`<div class="mdelask"><span>ลบที่อ่านแล้ว ${nd} ฉบับ? กู้คืนไม่ได้ · จดหมายอีเวนต์และที่ยังไม่ได้ตอบจะไม่ถูกลบ</span><button class="btn sm" data-act="mdelno">ไม่ลบ</button><button class="btn sm red" data-act="mdelallok">ลบ ${nd} ฉบับ</button></div>`:`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 ลบที่อ่านแล้ว (${nd})</button></div>`;
+  const nd=mailDelN();const bulk=nd?`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 ลบที่อ่านแล้ว (${nd})</button></div>${UI.mdelAll?mdelPop(`ลบจดหมาย ${nd} ฉบับ?`,"จดหมายอีเวนต์และที่ยังไม่ได้ตอบจะไม่ถูกลบ",`<button class="btn primary" data-act="mdelallok">ลบ ${nd} ฉบับ</button>`):""}`:"";
   const rank=m=>m.done||m.expired?3:!m.read?0:mailOpen(m)?1:2,S=[0,1,2,3].flatMap(r=>L.filter(m=>rank(m)===r));
   return `<h2 class="mailh">${MAILBOX_PX}ตู้จดหมาย</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"จดหมาย",take:"เงินเข้า",pay:"ใบแจ้งหนี้",quiz:"ตอบคำถาม",quest:"ขอความช่วยเหลือ",job:"งานจ้าง",event:"อีเวนต์",loan:"เงินกู้",lotto:"สลาก"}[m.kind]||"จดหมาย"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>ภายใน สัปดาห์ ${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"หมดเวลา · ":m.done?"จัดการแล้ว · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">ยังไม่มีจดหมาย</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
@@ -358,8 +360,8 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="lotto")act=lottoLetterAct(m);
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"ปฏิเสธแล้ว":"ส่งนักมวยไปแล้ว"}</p>`:m.expired?`<p class="meta center">หมดเวลาแล้ว</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">ไม่ไป</button><button class="btn primary" data-act="macc" data-v="${m.id}">รับงาน · เลือกนักมวย</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
-  const kp=mailKeep(m);const del=UI.mdelAsk===m.id?`<span class="mdelask"><span>ลบฉบับนี้? กู้คืนไม่ได้</span><button class="btn sm" data-act="mdelno">ไม่ลบ</button><button class="btn sm red" data-act="mdelok" data-v="${m.id}">ลบ</button></span>`:kp?`<small class="mlock">🔒 ${kp==="event"?"จดหมายอีเวนต์ ลบไม่ได้":"ลบได้หลังจัดการจดหมายนี้แล้ว"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 ลบ</button>`;
-  return `<button class="btn sm ghost mback" data-act="mail">◂ ตู้จดหมาย</button><div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>จาก</small><b>${esc(m.from)}</b><small>สัปดาห์ ${m.wk}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+  const kp=mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"จดหมายอีเวนต์ ลบไม่ได้":"ลบได้หลังจัดการจดหมายนี้แล้ว"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 ลบ</button>${UI.mdelAsk===m.id?mdelPop("ลบจดหมายฉบับนี้?","",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">ลบ</button>`):""}`;
+  return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>จาก</small><b>${esc(m.from)}</b><small>สัปดาห์ ${m.wk}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
    ${m.kind==="take"||m.kind==="pay"?`<p class="lamt ${m.kind}">${m.kind==="take"?"+":"−"}${fmt(m.amt)}</p>`:""}
    ${opp&&m.kind==="quest"?`<div class="qopp">${m.qk?`<canvas width="96" height="96" data-qsprite="${QK[m.qk].sprite}"></canvas>`:faceImg(opp)}<span><b>${esc(opp.name)}</b><small>${m.q==="belt"?`ห้ายก · พลังคู่ชก ${ovr(opp.a).toFixed(1)}`:m.q==="challenge"?"ไฟต์โชว์ ไม่นับสถิติ":"ชกทันที · ไม่นับสถิติและอันดับ · นักมวยล้าเพิ่ม"}${m.pay?` · ค่าเหนื่อย ${fmt(m.pay)}`:m.q==="gang"?" · ค่าตอบแทนมาทางตู้จดหมาย":""}</small></span></div>`:""}</div>
    <div class="mfoot lact">${act}</div><div class="mdelrow">${del}</div>`;}
@@ -426,7 +428,7 @@ const XMODAL={
   declo:m=>{const o=G.offers.find(x=>x.id===m.id);if(!o)return {body:"",foot:true};return {body:`<h2>ปฏิเสธข้อเสนอนี้?</h2><p>${esc(G.F[o.a].name)} vs ${esc(G.F[o.b].name)} · สัปดาห์ ${o.week} · ${(o.tierName||TIER[o.tier].name)}</p><p class="meta">ข้อเสนอจะหายไปจากรายการ (ถ้าปฏิเสธคนเดิมบ่อย ๆ เขาอาจเขียนจดหมายมาท้า)</p><div class="mfoot"><button class="btn ghost" data-act="closeModal">ไม่ใช่</button><button class="btn primary" data-act="declyes" data-v="${o.id}">ปฏิเสธเลย</button></div>`,foot:false};}};
 Object.assign(ACT,{
   mail:()=>{UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"mail"};render();},
-  mopen:d=>{UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"letter",id:d.v};render();save();},
+  mopen:d=>{UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"letter",id:d.v,box:1};render();save();},
   mdel:d=>{UI.mdelAsk=d.v;render();},
   mdelno:()=>{UI.mdelAsk=null;UI.mdelAll=0;render();},
   mdelok:d=>{UI.mdelAsk=null;if(mailDel([d.v])){toast("ลบจดหมายแล้ว");}UI.modal={type:"mail"};render();save();},
@@ -472,20 +474,61 @@ Object.assign(ACT,{
 function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEach(cv=>{const x=cv.getContext("2d");const sh=img(cv.dataset.qsprite+"_sheet.webp");
   LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);const fr=Math.floor(t/200)%4;x.imageSmoothingEnabled=true;drawFrame(x,sh,ROW.guard,fr,cv.width/2,cv.height*.97,cv.height*.95,true);});});startLoops();}
 
-// ---------- news bar: home only, one item at a time, slides through once, then gone ----------
-var NEWS={el:null,q:[],i:0,wk:0};
-function newsSync(){if(!NEWS)return;const want=G&&!UI.ending&&UI.tab==="home"&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.modal&&UI.spot==null&&UI.newsWeek!==G.week&&!!document.querySelector(".hud")&&(typeof obOpen!=="function"||obOpen("news"))&&!document.querySelector(".obnew"); /* v1.91.357: the news bar waits until the "what's unlocked" card is closed, so it never covers it */
-  if(!want){if(NEWS.el&&G&&UI.tab!=="home"){UI.newsWeek=G.week;}if(NEWS.el){NEWS.el.remove();NEWS.el=null;}document.body.classList.remove("hasnews");return;}
-  const hud=document.querySelector(".hud");const top=Math.round(hud.getBoundingClientRect().bottom)+6;
+// ---------- news bar on the camp picture ----------
+/* v1.91.517 (Man: "the boxing news is gone — it should keep coming: real news, funny news, Thai-ness"): it used to stop for the whole week as soon as
+   the player left the home page. Now one item passes, the band fades, and the next one comes a little later for as long as the camp is on screen.
+   Camp news, a true fact, village life and a joke take turns; the label says which. × rests it until next week. Facts checked 23 Dec 2026. */
+const NEWS_REAL=["6 กุมภาพันธ์ คือวันมวยไทย ตรงกับวันที่สมเด็จพระเจ้าเสือขึ้นครองราชย์",
+ "เวทีราชดำเนินจัดชกครั้งแรก 23 ธันวาคม 2488",
+ "เวทีลุมพินีเปิดอย่างเป็นทางการ 8 ธันวาคม 2499",
+ "เวทีราชดำเนินให้นักมวยหญิงขึ้นชกครั้งแรกเมื่อ 22 กรกฎาคม 2565",
+ "คณะกรรมการโอลิมปิกสากลรับรองกีฬามวยไทยเต็มรูปแบบในปี 2564",
+ "มวยไทยได้แข่งในเวิลด์เกมส์ครั้งแรกปี 2560 ที่ประเทศโปแลนด์",
+ "ยูเนสโกขึ้นทะเบียนโขน ปี 2561 และนวดไทย ปี 2562",
+ "ยูเนสโกขึ้นทะเบียนโนราของภาคใต้ ปี 2564",
+ "ยูเนสโกขึ้นทะเบียนสงกรานต์ไทย ปี 2566 และต้มยำกุ้ง ปี 2567",
+ "มวยไทยเรียกว่าศาสตร์แปดอาวุธ หมัด เท้า เข่า ศอก อย่างละสอง",
+ "วงปี่มวยมีปี่ชวา กลองแขก และฉิ่ง จังหวะเร่งขึ้นเมื่อถึงยกท้าย",
+ "มวยคาดเชือก คือการพันมือด้วยเชือกแทนนวม ก่อนที่เวทีสมัยใหม่จะใช้นวม"];
+const NEWS_THAI=["งานวัดคืนนี้มีมวย หมอลำ และชิงช้าสวรรค์ ป้าแต๋วจองที่หน้าเวทีตั้งแต่บ่ายสาม",
+ "ฝนตกตอนไหว้ครู คนดูกางร่มครบทุกแถว นักมวยยังรำต่อจนจบ",
+ "พิธีกรงานวัดประกาศหาเจ้าของรองเท้าแตะ พบแล้วสามข้าง ยังไม่เข้าคู่กัน",
+ "หมู่บ้านจัดแข่งตำส้มตำ ผู้ชนะได้ครกหิน ผู้แพ้ได้ล้างครก",
+ "ผู้ใหญ่บ้านเปิดเสียงตามสายตอนหกโมงเช้า เชียร์นักมวยค่ายศิริชัยก่อนแจ้งข่าวปุ๋ย",
+ "ลอตเตอรี่งวดนี้ ชาวบ้านซื้อเลขตามอันดับนักมวย แผงแรกหมดก่อนเที่ยง",
+ "ข้าวเหนียวหมูปิ้งขึ้นราคาไม้ละบาท นักมวยขอซ้อมเพิ่มให้คุ้ม",
+ "หลวงพ่อฝากบอก มงคลไม่ช่วยเรื่องคลินช์ ให้ไปซ้อมเอา",
+ "รถสองแถวติดสติกเกอร์นักมวยสาวทั้งคัน ลุงคนขับบอกผู้โดยสารนั่งเกินป้ายบ่อยขึ้น",
+ "ตลาดนัดเช้าวันเสาร์ แม่ค้าผักรำไหว้ครูแก้เมื่อย ลูกค้าต่อคิวขอเรียน"];
+const NEWS_FUN=["ไก่ชนเจ้าดำหางแดงขันตอนตีสี่ ทั้งค่ายลุกมาวิ่ง ครูแดงขอบคุณเป็นข้าวเปลือก",
+ "กระสอบทรายใบเก่าเกษียณ เพื่อนร่วมงานบอก 'เขาโดนมาเยอะ'",
+ "ตาชั่งในค่ายพังเป็นตัวที่สาม นักมวยยืนยันว่าตาชั่งผิดทุกตัว",
+ "กรรมการนับแปดแล้วหยุดคิด ผู้ชมทั้งสนามช่วยกันนับเก้า",
+ "แมวส้มยึดมุมแดงได้สำเร็จ ไฟต์เลื่อนไปยี่สิบนาที",
+ "นักข่าวถามเคล็ดลับชัยชนะ นักมวยตอบ 'นอนก่อนสี่ทุ่ม' ห้องแถลงเงียบทั้งห้อง",
+ "เด็กประถมส่งการบ้านเรียงความ 'โตขึ้นอยากเป็นมุมแดง' ครูให้เต็มสิบ",
+ "ร้านซักผ้าหน้าค่ายเปิดราคาเหมาผ้าพันมือ แถมไม้หนีบให้ร้อยตัว"];
+const NEWS_LAB={camp:"ข่าวมวย",real:"เรื่องจริง",thai:"ข่าวชาวบ้าน",fun:"ข่าวขำ"},NEWS_GAP=14000;
+var NEWS={el:null,q:[],i:0,wk:0,at:0};
+function newsResults(){return (G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.wk<G.week&&c.wk>=G.week-2&&G.F[c.a]&&G.F[c.a].camp==="player"&&G.F[c.b]&&(c.res==="W"||c.res==="L")).slice(-3).map(c=>c.res==="W"?`ผลมวย: ${G.F[c.a].name}ชนะ${G.F[c.b].name}`:`ผลมวย: ${G.F[c.a].name}แพ้${G.F[c.b].name}`);}
+function newsFeed(){const w=gameWeek(G)*5+(G.seed||0)%17,rot=(L,n)=>L.map((_,i)=>L[(w*n+i)%L.length]),fun=[...NEWS_FUN,...FUNNY_NEWS];
+  const T=[["camp",[...new Set([...newsResults(),...newsItems()])].filter(t=>!FUNNY_NEWS.includes(t))],["real",rot(NEWS_REAL,1)],["fun",rot(fun,3)],["thai",rot(NEWS_THAI,1)]],o=[];
+  for(let i=0;i<10;i++)for(const [k,L] of T)if(L[i])o.push([k,L[i]]);return o;}
+function newsDrop(quiet){const el=NEWS.el;NEWS.el=null;clearTimeout(NEWS.tm);document.body.classList.remove("hasnews");if(!el)return;if(quiet){el.remove();return;}el.classList.add("out");setTimeout(()=>el.remove(),400);}
+function newsSync(){if(!NEWS)return;const box=!!document.querySelector(".camp-wrap .cvbox");
+  const want=G&&!UI.ending&&UI.tab==="home"&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.modal&&UI.spot==null&&UI.newsWeek!==G.week&&!!document.querySelector(".hud")&&(typeof obOpen!=="function"||obOpen("news"))&&!document.querySelector(".obnew"); /* v1.91.357: waits until the "what's unlocked" card is closed, so it never covers it */
+  clearTimeout(NEWS.nx);
+  if(!want){if(NEWS.el){NEWS.i++;newsDrop(true);}return;}
+  const hud=document.querySelector(".hud"),top=Math.round(hud.getBoundingClientRect().bottom)+6;
   if(NEWS.el){NEWS.el.style.top=top+"px";document.body.classList.add("hasnews");return;}
-  if(NEWS.wk!==G.week){NEWS.wk=G.week;NEWS.q=newsItems().slice(0,3);NEWS.i=0;}if(!NEWS.q.length||NEWS.i>=NEWS.q.length){UI.newsWeek=G.week;return;}
-  const el=document.createElement("div");el.className="newsbar";el.setAttribute("role","status");el.style.top=top+"px";
-  el.innerHTML=`<b class="nlab">ข่าวมวย</b><div class="ntrack"><span class="ncr"></span></div><button class="nclose" aria-label="ปิดข่าว">×</button>`;document.body.appendChild(el);NEWS.el=el;document.body.classList.add("hasnews");
-  el.querySelector(".nclose").onclick=()=>{UI.newsWeek=G.week;el.classList.add("out");setTimeout(()=>{el.remove();if(NEWS.el===el)NEWS.el=null;document.body.classList.remove("hasnews");},300);};
-  const show=()=>{if(!el.isConnected)return;if(NEWS.i>=NEWS.q.length){UI.newsWeek=G.week;el.classList.add("out");setTimeout(()=>{el.remove();if(NEWS.el===el)NEWS.el=null;document.body.classList.remove("hasnews");},400);return;}
-    const sp=el.querySelector(".ncr");const t=NEWS.q[NEWS.i];sp.textContent=t;sp.style.animation="none";void sp.offsetWidth;
-    const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;const dur=reduce?4:Math.min(16,Math.max(7,t.length/6));sp.style.animation=reduce?"none":`ncr ${dur}s linear 1 forwards`;
-    clearTimeout(NEWS.tm);NEWS.tm=setTimeout(()=>{NEWS.i++;show();},dur*1000);};show();}
+  if(NEWS.wk!==gameWeek(G)){NEWS.wk=gameWeek(G);NEWS.q=newsFeed();NEWS.i=0;NEWS.at=0;}
+  if(!NEWS.q.length||(!box&&NEWS.i>=3)){UI.newsWeek=G.week;return;} /* Quick Mode has no camp picture: three items, then quiet, so the page doesn't keep moving */
+  const wait=NEWS.at-Date.now();if(wait>0){NEWS.nx=setTimeout(()=>newsSync(),wait+30);return;}
+  const [k,t]=NEWS.q[NEWS.i%NEWS.q.length],el=document.createElement("div");el.className="newsbar nk-"+k;el.setAttribute("role","status");el.style.top=top+"px";
+  el.innerHTML=`<b class="nlab">${NEWS_LAB[k]}</b><div class="ntrack"><span class="ncr">${esc(t)}</span></div><button class="nclose" aria-label="ปิดข่าว">×</button>`;document.body.appendChild(el);NEWS.el=el;document.body.classList.add("hasnews");
+  el.querySelector(".nclose").onclick=e=>{e.stopPropagation();UI.newsWeek=G.week;newsDrop();};
+  const sp=el.querySelector(".ncr"),reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,dur=reduce?6:Math.min(16,Math.max(8,t.length/6));sp.style.animation=reduce?"none":`ncr ${dur}s linear 1 forwards`;
+  NEWS.tm=setTimeout(()=>{NEWS.i++;NEWS.at=Date.now()+(box?NEWS_GAP:600);newsDrop();newsSync();},dur*1000);}
 
 // ---------- rivals answer a loss: one scene each, then the surge shows up in their growth ----------
 EVENTS.push(

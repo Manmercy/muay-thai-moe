@@ -20,8 +20,8 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
       return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"กด<b>เริ่มยก 2</b>"};}
     return null;}
   /* first level-up: ring one "+" so the skill page isn't a wall */
-  if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
-    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"ได้<b>แต้มสกิล</b>! กด<b>+</b> อัปท่าแรก"};
+  if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="lvgo"]'))
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"ได้<b>แต้มสกิล</b>! กด<b>อัปสกิล</b>"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
     if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"กด<b>ต่อย!</b>ตอนเข็มเข้า<b>ช่องทอง</b>":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
     if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"กด<b>ยืนยันโปรแกรม</b>"};

@@ -20,8 +20,8 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
       return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"<b>第2ラウンド</b>へ"};}
     return null;}
   /* first level-up: ring one "+" so the skill page isn't a wall */
-  if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
-    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"<b>スキルポイント</b>獲得！ <b>+</b>で最初の技を強化"};
+  if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="lvgo"]'))
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"<b>スキルポイント</b>を獲得！<b>スキルを習得</b>をタップ"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
     if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b>":"練習終了。<b>OK</b>をタップ"};
     if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>確定</b>をタップ"};

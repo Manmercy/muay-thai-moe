@@ -25,7 +25,7 @@ function dkPeopleSide(){const L=Object.values(G.F).filter(f=>f&&f.canon&&f.met).
     <section class="px card dkside"><h3>親密度</h3><div class="dklist">${rows}</div></section>`;}
 for(const [fn,side] of [["trainHTML",dkTrainSide],["fightsHTML",dkFightSide],["peopleHTML",dkPeopleSide]]){
   const o=window[fn];if(typeof o!=="function")continue;
-  window[fn]=function(){if(fn==="fightsHTML"&&dkOn())UI.fsub="main";const h=o.apply(this,arguments);if(!dkOn())return h;let s="";try{s=side(h);}catch(e){}return dkWrap(h,s);};}
+  window[fn]=function(){if(fn==="fightsHTML"&&dkOn()&&UI.fsub==="sp")UI.fsub="offers";const h=o.apply(this,arguments);if(!dkOn())return h;let s="";try{s=side(h);}catch(e){}return dkWrap(h,s);};}
 try{trainHTML=window.trainHTML;fightsHTML=window.fightsHTML;peopleHTML=window.peopleHTML;}catch(e){}
 /* the rail sits under the header: keep its top in step with the header's height */
 function dkRail(){try{const hd=document.querySelector(".hud .hud-in")||document.querySelector(".hud");if(hd)document.documentElement.style.setProperty("--dk-top",Math.round(hd.getBoundingClientRect().bottom)+"px");

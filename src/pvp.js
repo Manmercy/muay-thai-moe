@@ -100,10 +100,7 @@ function spHubHTML(){const o=spOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
     ${row(o.league,"ladopen","month","🏆","ลีกเซียนประจำเดือน",`${ladStars(M)}/36 ดาว · รีเซ็ตต้นเดือน`,"เปิดต้นปีที่ 2")}
     ${row(o.pvp,"pvpopen","fight","⚔️","ศึกเงา (PvP)",`เรตติ้ง ${P.r|0} · เหลือ ${(P.max||PVP_DAY)-P.used}`,"เปิดต้นปีที่ 3")}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · ร้านดาว</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · ร้านตราศึก</button></div></section>`;}
-if(typeof fightsHTML==="function"){const of=fightsHTML;window.fightsHTML=fightsHTML=function(){if(!upgOn()||!G||G.casual||!spOpen(G).any)return of.apply(this,arguments);const sub=UI.fsub==="sp"?"sp":"main",dot=sub==="main"&&spDot(G);
-  const seg=`<div class="fseg" role="tablist"><button role="tab" aria-selected="${sub==="main"}" class="${sub==="main"?"on":""}" data-act="fsub" data-v="main">ไฟต์หลัก</button><button role="tab" aria-selected="${sub==="sp"}" class="${sub==="sp"?"on":""}" data-act="fsub" data-v="sp">สนามพิเศษ${dot?`<i class="fdot" aria-label="มีกิจกรรมรออยู่"></i>`:""}</button></div>`;
-  return seg+(sub==="sp"?spHubHTML():of.apply(this,arguments));};}
-if(typeof ACT!=="undefined")ACT.fsub=d=>{UI.fsub=d.v==="sp"?"sp":"main";render();};
+/* v1.91.517: the toggle moved into fightsHTML (ui.js) as a small button. Its own ACT.fsub used to swallow "อันดับ" and "ศึกชิงเจ้าสี่ภาค" from week 16 on — gone */
 
 /* ---- unlock cards and first-time lessons ---- */
 const SP_TUT={

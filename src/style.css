@@ -2827,15 +2827,6 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .petcard .pcact .btn{width:100%;height:100%;min-height:46px;min-width:0;margin:0;padding:4px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.15;font-size:12.5px}
 .petcard .pcact .pwarn,.petcard .pcact .meta{grid-column:1/-1}
 /* v1.91.212 settings sections */
-.setsec{margin:0 0 12px}
-.setsec h4{margin:4px 2px 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#f1c232;opacity:.9}
-.setfold{border:2px solid rgba(255,255,255,.12);border-radius:8px;padding:0 8px}
-.setfold>summary{cursor:pointer;padding:10px 2px;font-weight:700;color:#f1c232;list-style:none}
-.setfold>summary::-webkit-details-marker{display:none}
-.setfold>summary::after{content:" ▸";opacity:.7}.setfold[open]>summary::after{content:" ▾"}
-.setfold[open]{padding-bottom:8px}
-.settog{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer;white-space:nowrap;font-size:13px}
-.settog input{margin:0}
 
 /* v1.91.213 bracket juice: names whoosh in from the left with a smear, overshoot and land with a flash; ours get a stamp; the bracket shakes on impact */
 .dmc{position:relative}
@@ -5473,3 +5464,83 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .skn2.mini .skplus{width:40px;height:40px}
 .trbox.tr3{display:grid!important;gap:6px!important}.trt{display:flex;align-items:center;gap:8px;font-size:14px}.trt .trbar{flex:1}.trt .gq{margin:0}
 @media (min-width:760px){.pf3 .pf-art img{max-height:42dvh}}
+/* v1.91.517 (Man): corner break — the score on one line, no empty strip, the order to follow is big, every button easy to hit. The ring above keeps its size. */
+.fight.incorner .corner .cst{min-height:44px;gap:7px}.fight.incorner .corner .cst .cardbtn{min-height:40px;padding:4px 10px;font-size:13px}
+.corner .scchip{font-size:13px;color:var(--gold);white-space:nowrap;display:inline-flex;align-items:center;gap:2px}
+.fight.incorner .corner .care .need{display:flex;align-items:center;gap:8px;margin-bottom:5px}.corner .care .need .ctxt{flex:1;min-width:0;font-size:14px;line-height:1.25}
+.fight.incorner .corner .care .need .cslots{flex:none;gap:4px}
+.fight.incorner .corner .care .need .cslots .cslot:not(.oilcombo):not(.oiltime){width:64px;min-width:64px;height:46px;padding:0;place-items:center}
+.fight.incorner .corner .care .need .cslot .pxi{width:32px;height:32px}.fight.incorner .corner .cslot .cn{font-size:14px;left:5px;top:2px}
+.fight.incorner .corner .carebtns button small{font-size:13px;opacity:1}.fight.incorner .corner .carebtns button .pxi{width:24px;height:24px}
+.fight.incorner .corner .ohead{min-height:44px;gap:8px}.fight.incorner .corner .ohead b{font-size:15px;flex:none}
+.corner .ohead .onow{flex:1;min-width:0;font-size:13px;color:var(--gold);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fight.incorner .corner .ohead .btn{flex:none;margin-left:auto;min-height:40px;padding:4px 16px;font-size:14px;white-space:nowrap}
+@media (max-width:760px) and (max-height:760px){.fight.incorner .corner .cst{min-height:34px}.fight.incorner .corner .cst .cardbtn{min-height:34px}.fight.incorner .corner .ohead{min-height:36px}.fight.incorner .corner .ohead .btn{min-height:36px}.fight.incorner .corner .care .need .cslots .cslot:not(.oilcombo):not(.oiltime){height:36px;width:54px;min-width:54px}.fight.incorner .corner .care .need .cslot .pxi{width:26px;height:26px}}
+/* the hot-streak tag no longer runs under the bout's name */
+.fside{min-width:0}.fside .fn>*{min-width:0}.vsmid{max-width:32vw}
+.skpop .skdet-h.trqh{grid-template-columns:minmax(0,1fr) 40px}
+.m-fplan .fpadv{width:100%;min-height:46px;font-size:15px}.m-fplan .tdesc{min-height:0;margin:2px 0}.m-fplan{gap:8px}
+/* v1.91.517 (Man): delete popup, compact pixel settings */
+.mdelp{text-align:center;width:min(320px,100%)}.mdelp h3{margin:0;font-size:19px}.mdelp p{margin:0;font-size:14px;color:var(--muted)}.mdelb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdelb .btn{min-height:48px}
+.m-letter .letter{margin-top:0;margin-right:0}.modal.m-letter:has(>.letter){width:min(420px,calc(100vw - 32px));margin:auto}.m-letter:has(>.letter){padding-top:52px}
+.modal.m-settings{width:min(440px,calc(100vw - 24px));margin:auto;gap:8px}.m-settings .sets{gap:6px}
+.m-settings .set{min-height:48px;padding:6px 12px}.m-settings .set b{font-size:15px}
+.m-settings .set.setguide{background:var(--gold);color:#2a1b02;box-shadow:inset 0 0 0 3px var(--gold-d),inset 3px 3px 0 rgba(255,255,255,.35);min-height:64px}.m-settings .setguide b{font-size:19px}.m-settings .setguide small{color:#4a3208}.m-settings .setguide-go{opacity:1}
+.setsnd{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.settog{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:8px;min-height:48px;padding:6px 12px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;font-size:15px;font-weight:700;white-space:nowrap}.settog span{display:flex;align-items:center;gap:6px}
+.m-settings input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:46px;height:26px;border-radius:0;cursor:pointer;background:linear-gradient(#8f88a8,#8f88a8) 4px 4px/16px 18px no-repeat,#120f22;box-shadow:inset 0 0 0 2px var(--line)}
+.m-settings input[type=checkbox]:checked{background:linear-gradient(#fff,#fff) 26px 4px/16px 18px no-repeat,#3fae6a;box-shadow:inset 0 0 0 2px #246b41}
+.m-settings input[type=checkbox]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.setd{display:block!important}.setd summary{list-style:none;min-height:36px;display:flex;align-items:center}.setd summary::-webkit-details-marker{display:none}.setd summary::after{content:"▸";margin-left:auto;color:var(--gold)}.setd[open] summary::after{content:"▾"}.setd small{display:block;padding-bottom:6px;line-height:1.5}
+.setfold .sets{margin-bottom:12px}.setfold .set{box-shadow:none;background:none;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.setfold .set:first-child{border-top:0}
+.m-settings .rg-tb{border-radius:0!important}.m-settings .langsw{box-shadow:none}.m-settings .langsw .lsb{min-height:40px}
+.lact:empty{display:none}.m-letter .mdelrow{margin-top:0}.settog .pxi,.settog .pxe,.settog span>svg,.settog span>i,.settog span>img{filter:brightness(0) invert(1)}.m-settings .setfold{margin:0}
+/* activities: plain two columns, readable */
+.modal .acts{gap:8px}.modal .acts .actbtn{align-content:start;gap:3px;padding:10px 10px 12px;min-height:76px}.modal .acts .actbtn b{font-size:16px;line-height:1.3}.modal .acts .actbtn small{font-size:14px;line-height:1.35;color:#cfc8e6}.modal .acts .mgtag{font-size:12px;margin:0}.actbtn .clockpx{position:absolute;right:8px;bottom:10px;width:20px;height:20px}.actbtn:has(.clockpx) small{padding-right:24px}
+/* fights: tabs, one-line goal, compact cards */
+.ftabs{display:flex;gap:6px;margin-bottom:6px}.ftabs button{min-width:0;padding-left:4px;padding-right:4px}.ftabs .fspb{position:relative;flex:0 0 52px;display:grid;place-items:center;gap:0;padding:2px;line-height:1.1}.ftabs .fspb small{font-size:11px}html.dk .ftabs .fspb{display:none}
+.ftabs+.qg2.sroad{padding:4px 10px;min-height:36px;margin-bottom:6px}
+@media (max-width:979px){.ftabs+.qg2.sroad .qg2-road{display:none}.ftabs+.qg2.sroad .qg2-now{display:flex;align-items:center;gap:8px;white-space:nowrap}.ftabs+.qg2.sroad .qg2-now b{order:1;overflow:hidden;text-overflow:ellipsis}.ftabs+.qg2.sroad .qg2-now small{order:2;font-size:0;flex:none}.ftabs+.qg2.sroad .qg2-now em{font-size:12px}.ftabs+.qg2.sroad .qg2-rk{order:3;margin:0 0 0 auto;font-size:12px;overflow:hidden;text-overflow:ellipsis}}
+.fc.bookcard,.fc.item.offer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center;padding:6px 8px;position:relative}
+.fc .vsstage{gap:0;padding:0}.fc.bookcard .vsstage canvas{width:56px;height:56px}.fc.bookcard .vsx{font-size:13px}
+.fc.item.offer>.face,.fc.item.offer>.npcf,.fc.item.offer>canvas,.fc.item.offer>img{width:56px;height:56px;margin:0}
+.fc .bk-info{gap:3px;min-width:0;justify-items:stretch}.fc .bk-info .t{font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc.offer .bk-info .t{padding-right:28px}
+.fc .bk-tags{gap:4px;flex-wrap:nowrap;overflow:hidden}.fc .bk-tags .pill{font-size:12px;padding:0 6px;margin:0;line-height:20px;min-height:0;flex:none}
+.fcm{display:flex;gap:8px;align-items:baseline;white-space:nowrap;font-size:14px;line-height:1.25}.fcm b{flex:none}.fcm span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}.fcm .fcsp{color:var(--gold);font-weight:700}.fcw{font-size:13px;color:#ff9aa5;line-height:1.25}
+.fc>.bk-btns{grid-column:1/-1;margin:0}.fc>.bk-btns .btn{min-height:40px;padding-top:0;padding-bottom:0}
+.list:has(>.fc){gap:6px}
+@media (max-width:760px){.px.card:has(>.list>.fc){padding:8px}.px.card:has(>.list>.fc) h3{margin:0 0 6px}}
+/* corner on wide screens: the order and its four buttons share a row */
+@media (min-width:761px){.fight.incorner .corner .care:has(.cslots):has(.carebtns){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center}.fight.incorner .corner .care:has(.cslots) .need{margin:0}}
+/* the one button that moves on is wide and easy to hit */
+@media (max-width:760px){.mfoot>.btn.primary:only-child{flex:1;width:100%;min-height:52px;font-size:18px}}
+.frgo{width:100%;flex-wrap:nowrap;margin-top:8px}.frgo .btn{min-height:54px;flex:1;padding-left:6px;padding-right:6px}.frgo .btn.primary{flex:1.6;font-size:20px}
+.m-contest h2{font-size:20px}.m-contest .ctscore{gap:4px;margin:6px 0 0}.m-contest .ctrow{min-height:28px;padding:2px 8px;grid-template-columns:minmax(0,1fr) auto;gap:8px}.m-contest .ctrow>i{display:none}.m-contest .ctrow>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.m-contest .ctrow>span small{margin-left:8px;font-size:13px}.m-contest .ctrow.tot>span{white-space:normal}.m-contest .ctrow.tot>span small{display:block;margin:0}.m-contest .ctrow.rk1,.m-contest .ctrow.rk2,.m-contest .ctrow.rk3{min-height:36px}
+.m-contest .mfoot{position:sticky;bottom:-2px;background:var(--panel,#241e3a);padding:8px 0 4px;margin-top:4px;z-index:3}.m-contest .mfoot .btn{flex:1;min-height:54px;font-size:18px}
+/* home fighter rows and the small level-up card */
+.fchip{display:grid!important;grid-template-columns:44px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:7px 12px 7px 8px!important;min-height:60px}
+.fchip .fcf{position:relative;width:44px;height:44px}.fchip .fcf .face,.fchip .fcf canvas,.fchip .fcf img{width:44px;height:44px;margin:0}
+.fchip .fcs{position:absolute;left:-3px;bottom:-5px;font:700 12px/16px var(--f-display);background:var(--gold);color:#2a1b02;padding:0 4px;box-shadow:0 0 0 2px #15112a}
+.fchip .fci{display:grid;gap:3px;min-width:0;text-align:left}.fchip .nm{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:16px;margin:0}.fchip .fcst{font-size:13.5px}
+.fchip .fcx{display:grid;gap:5px;justify-items:stretch;text-align:right;min-width:0}.fchip .fcx b{font-size:14px;line-height:1.2;white-space:nowrap}.fchip .fcx>:not(b){width:100%;margin:0}
+.fgrid{gap:6px}
+.modal.m-levelup{width:min(380px,calc(100vw - 32px));margin:auto}.m-levelup .lvrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px}.m-levelup .lvrow .l{display:flex;align-items:center;gap:10px}.m-levelup .lvrow .l>span{display:grid}.m-levelup .lvrow small{color:var(--gold);font-size:14px}.m-levelup .lvrow .btn{min-height:46px;flex:none}
+.m-settings .setfold{margin:0}
+.modal.m-stylehelp{width:min(360px,calc(100vw - 32px));margin:auto;gap:10px}.m-stylehelp h2{display:flex;align-items:center;gap:10px;margin:0;font-size:20px}.m-stylehelp p{margin:0;font-size:15px}
+.shw{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:15px}.shw>span{font-weight:700}.shw>i{display:flex;gap:5px;font-style:normal;flex-wrap:wrap}.shw>small{grid-column:2;color:var(--muted);font-size:13px;margin-bottom:6px}
+.shl{display:grid;gap:6px;font-size:14px;padding-top:8px;border-top:1px dashed var(--line)}.shl>span{display:flex;align-items:center;justify-content:space-between;gap:8px}.shg{width:100%;min-height:46px}
+/* training cards: 3 to a phone screen */
+@media (max-width:979px){.tcards{gap:7px}.tcard{grid-template-columns:112px minmax(0,1fr)!important;gap:10px;padding:7px}.tcard .tc-anim{min-height:0!important;height:auto!important}.tcard .tc-body{gap:7px;align-content:center}.tcard .tc-h{min-height:36px}.tcard .tc-h .fpbtn{min-height:36px;padding:3px 9px}}
+.tc-st{position:absolute;right:3px;top:3px}.tc-st .stybadge{margin:0;font-size:11.5px;padding:0 5px}.tcard .fatg2{margin:0}
+.tc-sp{margin:0;font-size:13.5px;line-height:1.3;color:#a9e6bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc-sp.off{color:var(--muted)}
+.tcard .tc-btns .btn,.tcard .tc-ok{min-height:42px;font-size:14px;padding:4px}.tcard .tc-btns .tc-ok{grid-column:auto}
+/* fixes from the check */
+.list:has(>.fc){grid-template-columns:minmax(0,1fr)}@media (min-width:980px){.list:has(>.fc){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fc.bookcard .vsstage canvas{width:52px;height:56px}.fc .bk-tags .pill:last-child:nth-child(n+3){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.homegrid .fchip,.fchip{grid-template-columns:44px minmax(0,1fr) 92px!important;gap:10px!important}
+.campres .cr-res{width:100%}.campres .mfoot{width:100%;display:flex}.campres .mfoot .btn{flex:1;min-height:52px;font-size:18px}
+.m-campacts>.meta,.m-contest>.meta{margin:0 0 4px}.m-campacts,.m-contest{gap:6px!important}
+.fc>.bk-btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fc>.bk-btns .btn{white-space:normal;line-height:1.15;font-size:13.5px;min-width:0;padding-left:4px;padding-right:4px}
+.fcm{overflow:hidden}
+.tcard .tc-h{min-width:0}.tcard .tc-h .nm{overflow:hidden;text-overflow:ellipsis}.tcard .tc-h .fpbtn b{font-size:13px}.tcard .tc-btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tcard .tc-btns .btn{min-width:0;white-space:normal;line-height:1.15}
+.m-contest .ctrow>span .pxe,.m-contest .ctrow>span .pxi,.m-contest .ctrow>span img{display:inline-block;vertical-align:-4px;margin-right:4px}
