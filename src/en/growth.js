@@ -173,17 +173,25 @@ const ACT_GRP=[["train","🥊","Training",["drum","run","spar","trail","tape","r
   ["care","🌿","Rest and camp care",["rest","repair","merit","massage","clinicday","waikhru","spa"]]];
 const actShort=a=>{const p=String(a.desc||"").split(" · ");return (/^มินิเกม/.test(p[0])&&p[1]?p[1]:p[0]).replace(/^ได้ /,"");};
 const actStars=(G,k)=>{const T=ACT_TIERS[k];if(!T)return "";const t=actTier(G,k);return `<span class="astars">${"★".repeat(t+1)}${"☆".repeat(T.lv.length-1-t)}</span>`;};
+/* v1.91.514 (Man: "the activities sheet changed too much — I can't see them all; grouping is fine but fold it, put the 4–6 I use most on top,
+   give them the pixel frame again (they look unpressable), and minigames get their minigame frame like before"):
+   top = the activities this camp did most recently (up to 6; first weeks: a starter set), then every group folded (tap to open), all as pixel .actbtn cards */
+const ACT_START=["class","rest","drum","promo","run","merit"];
 {const _cah=campActsHTML;campActsHTML=function(){if(UI.modal&&UI.modal.pick)return _cah.apply(this,arguments);
   const vis=([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt));const all=Object.entries(CAMP_ACTIONS).filter(vis),openN=all.filter(([k,a])=>!campActLocked(G,a)).length;
   const known=new Set(ACT_GRP.flatMap(g=>g[3])),extra=all.filter(([k])=>!known.has(k)).map(([k])=>k);
-  const groups=[...ACT_GRP,...(extra.length?[["etc","✨","Special",extra]]:[])];const cur=UI.actGrp||(G.lastActGrp)||"money";
-  const row=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="arow ${lock?"lockd":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>
-     <span class="an"><b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)}</b>${actStars(G,k)}${a.mg?`<span class="amg">🎮</span>`:""}</span>
-     <span class="ae">${lock?`🔒 ${lock}`:actShort(a)}</span>${a.cost&&!lock?`<span class="ac">${fmt(a.cost)}</span>`:""}</button>`;};
+  const groups=[...ACT_GRP,...(extra.length?[["etc","✨","Special",extra]]:[])];const opn=UI.actGrp||null;
+  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}
+     <b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small></button>`;};
+  const ok=k=>{const a=CAMP_ACTIONS[k];return a&&vis([k,a])&&!campActLocked(G,a);};
+  const hist=(G.actHist||[]).filter(ok),top=[...hist,...ACT_START.filter(k=>ok(k)&&!hist.includes(k))].slice(0,6);
   const sec=groups.map(([g,ic,n,keys])=>{const L=keys.map(k=>[k,CAMP_ACTIONS[k]]).filter(([k,a])=>a&&vis([k,a])),op=L.filter(([k,a])=>!campActLocked(G,a)),lk=L.filter(([k,a])=>campActLocked(G,a));if(!L.length)return "";
-    return `<section class="agrp" data-grp="${g}"><h4 class="agh"><span>${ic} ${n}</span><small>${op.length}/${L.length}</small></h4><div class="arows">${op.map(row).join("")}${lk.slice(0,1).map(row).join("")}</div></section>`;}).join("");
-  return `<h2>Camp activities</h2><div class="ahead"><small>Pick 1 per week</small><span class="gbar"><i style="width: ${Math.round(openN/all.length*100)}%"></i></span><small>Open ${openN}/${all.length}</small></div>${sec}`;};}
-document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("agrp")&&d.open&&typeof UI!=="undefined"){UI.actGrp=d.dataset.grp;}},true);
+    return `<details class="agrp" data-grp="${g}" ${opn===g?"open":""}><summary><span>${ic} ${n}</span><small>${op.length}/${L.length}</small></summary><div class="acts">${op.map(card).join("")}${lk.slice(0,1).map(card).join("")}</div></details>`;}).join("");
+  return `<h2>Camp activities</h2><div class="ahead"><small>Pick 1 per week</small><span class="gbar"><i style="width: ${Math.round(openN/all.length*100)}%"></i></span><small>Open ${openN}/${all.length}</small></div>
+    ${top.length?`<h4 class="agtop">${hist.length?"Used often":"Suggested"}</h4><div class="acts">${top.map(k=>card([k,CAMP_ACTIONS[k]])).join("")}</div>`:""}
+    <h4 class="agtop">All <small>tap a group to open</small></h4>${sec}`;};}
+{const _da=doCampAction;doCampAction=function(G,k){const n=_da.apply(this,arguments);if(n!=null&&G&&k){G.actHist=[k,...(G.actHist||[]).filter(x=>x!==k)].slice(0,8);}return n;};}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("agrp")&&typeof UI!=="undefined"){if(d.open){UI.actGrp=d.dataset.grp;document.querySelectorAll("details.agrp[open]").forEach(x=>{if(x!==d)x.open=false;});}else if(UI.actGrp===d.dataset.grp)UI.actGrp=null;}},true);
 {const _cp=ACT.campick;ACT.campick=function(d){try{const g=ACT_GRP.find(x=>x[3].includes(d.v));if(g&&G)G.lastActGrp=g[0];}catch(e){}return _cp.apply(this,arguments);};}
 
 /* ================= v1.91.499 (Man 16 ธ.ค.: "อยากให้หลากหลาย ผู้เล่นต้องเลือกว่าจะรับเจ้าไหน มีดีมีเสีย") — the sponsor board =================

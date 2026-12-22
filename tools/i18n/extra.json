@@ -44101,5 +44101,17 @@
  "สนามพิเศษ": "Special arena",
  "อัปเดตใหญ่ที่สุดตั้งแต่เปิดค่ายมาเลยค่ะ ผู้จัดการค่อย ๆ เข้าไปลองทีละอย่างนะคะ": "Our biggest update since the camp opened! Take your time and try things one by one, Manager.",
  "สนามพิเศษ + ค่ายโตเต็มตัว": "Special arena + a fully grown camp",
- "<button class=\"kruask sm\" data-act=\"chint\" aria-label=\"คำแนะนำครู\" title=\"คำแนะนำครู\"><img src=\"": "<button class=\"kruask sm\" data-act=\"chint\" aria-label=\"Kru's advice\" title=\"Kru's advice\"><img src=\""
+ "<button class=\"kruask sm\" data-act=\"chint\" aria-label=\"คำแนะนำครู\" title=\"คำแนะนำครู\"><img src=\"": "<button class=\"kruask sm\" data-act=\"chint\" aria-label=\"Kru's advice\" title=\"Kru's advice\"><img src=\"",
+ "ยังไม่มีท่าที่อัปได้ ฝึกค่าพลังเพิ่มก่อน": "No skill can be learned yet — train her stats first",
+ "อัปสกิลให้ ": "Skills learned: ",
+ "\">อัปอัตโนมัติ</button>": "\">Auto learn</button>",
+ "</span><span><small>ชื่อเสียง</small><b class=\"num\">": "</span><span><small>Reputation</small><b class=\"num\">",
+ "<em>ค่ายเต็ม</em>": "<em>Camp full</em>",
+ "</i></b></span><span><small>อยากเรียนอีก</small><b class=\"num ": "</i></b></span><span><small>Waiting to join</small><b class=\"num ",
+ "<button class=\"cstats\" data-act=\"studinfo\"><span><small>นักเรียน</small><b class=\"num\">": "<button class=\"cstats\" data-act=\"studinfo\"><span><small>Students</small><b class=\"num\">",
+ "\" alt=\"\">ครูแนะนำ</button>": "\" alt=\"\">Kru tip</button>",
+ "\">อัปให้อัตโนมัติ</button>": "\">Auto learn</button>",
+ "\" data-v=\"skill\">★ อัปสกิลได้</button><button class=\"spchip skauto\" data-act=\"skauto\" data-id=\"": "\" data-v=\"skill\">★ Skill ready</button><button class=\"spchip skauto\" data-act=\"skauto\" data-id=\"",
+ "\n    <h4 class=\"agtop\">ทั้งหมด <small>แตะหมวดเพื่อดู</small></h4>": "\n    <h4 class=\"agtop\">All <small>tap a group to open</small></h4>",
+ "ทำบ่อย": "Used often"
 }

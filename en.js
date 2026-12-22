@@ -10266,8 +10266,9 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${typeof sparBadge==="function"?sparBadge(G,f):""}${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${typeof sparLineHTML==="function"&&!f.injury&&!isAway(G,f.id)?sparLineHTML(G,f).replace('class="qsup-l','class="qsup-l tcsp'):""}
-    ${typeof scStrip==="function"&&scOn()?scStrip(f):""}<div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ Skills ready</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`Away from camp · back in ${awayLeft(G,f.id)} weeks`:"Recovering"}</span>`:""}</div>
-    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">Program</button>`}
+    <!-- v1.91.514 (Man: "the training page doesn't need the cards; I want the Kru advice button back like before, and an auto skill-up button") -->
+    <div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ Skill ready</button><button class="spchip skauto" data-act="skauto" data-id="${f.id}">Auto learn</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`Away from camp · back in ${awayLeft(G,f.id)} weeks`:"Recovering"}</span>`:""}</div>
+    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">Program</button>`}${coachOn()&&!isAway(G,f.id)?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}"><img src="${faceSrc("coach")}" alt="">Kru tip</button>`:""}
      ${isAway(G,f.id)?`<span class="tc-ok auto">Away from camp · no training</span>`:autoOn(f)?`<span class="tc-ok auto">↻ Same programme for ${autoLeft(f)} more weeks</span>`:L?`<span class="tc-ok">✓ Program confirmed</span>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
@@ -10613,7 +10614,9 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">Camp Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
-    <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"Highest level for now"}</p></div></section>
+    <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"Highest level for now"}</p></div>
+    ${(()=>{/* v1.91.514 (Man: "the camp page should clearly show the camp level, how many students, how many more want to learn") */const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),full=want>0&&n>=cap;
+      return `<button class="cstats" data-act="studinfo"><span><small>Students</small><b class="num">${n}<i>/${cap}</i></b></span><span><small>Waiting to join</small><b class="num ${full?"warn":""}">${want}</b>${full?`<em>Camp full</em>`:""}</span><span><small>Reputation</small><b class="num">${(G.rep||0).toFixed(1)}</b></span></button>`;})()}</section>
    ${campNavHTML(cs)}
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
@@ -10751,7 +10754,7 @@ function skillTree(f,mine){const L=skillList(f.id),eqd=equipped(f),sc=SCHOOLS[L[
       <p class="skc-s">${st.st==="can"?`<span class="ok">Can upgrade → rank ${st.r+1}</span>`:st.st==="max"?"<span class=\"goldt\">Maxed out</span>":st.st==="nosp"?"<span class=\"dim\">No skill points · wait for a level up</span>":`<span class="no">Can't upgrade yet: ${why(st)}</span>`}</p></div>
      ${mine?`<div class="skc-b">${st.st==="can"?`<button class="btn sm gold" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="Upgrade ${s.name}">+ Up</button>`:""}${st.r&&!s.passive?`<button class="btn sm eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}" ${!eq&&eqd.length>=MAX_EQUIP?"disabled":""}>${eq?"Remove":"Equip"}</button>`:""}</div>`:""}</div>`;};
   return `<div class="skwrap">${mine?`<div class="skbar3"><div class="sppx"><small>Skill points</small><b class="num">★ ${f.sp}</b></div>
-     ${skResetBtn(f)}<div class="sk-info"><span>${f.sp?nCan?`Can upgrade now: <b class="ok">${nCan}</b> moves`:"Nothing to upgrade yet. Train stats higher":"3 points every level up"}</span>
+     ${skReady(f)?`<button class="btn sm gold skauto" data-act="skauto" data-id="${f.id}">Auto learn</button>`:""}${skResetBtn(f)}<div class="sk-info"><span>${f.sp?nCan?`Can upgrade now: <b class="ok">${nCan}</b> moves`:"Nothing to upgrade yet. Train stats higher":"3 points every level up"}</span>
       <span class="sk-eq">Equipped ${[0,1,2].map(i=>{const s=eqd[i]&&skillDef(f.id,eqd[i]);return `<i class="${s?"on":""}" title="${s?s.name:"Empty"}">${s?skIcon(s,f.id):""}</i>`;}).join("")}</span></div></div>`:""}
    <div class="sknav"><div class="seg sklines"><span class="sklbl">School</span>${lines.slice(0,3).map((n,i)=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${skShort(n).length>10?"lng":""}">${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>
    <div class="seg sklines shared"><span class="sklbl" title="All build paths are open — mix them as you like">Build</span>${lines.slice(3).map((n,j)=>{const i=j+3;return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${path!=null&&path!==i?"off":""}">${path===i?"✓ ":""}${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`;}).join("")}</div>
@@ -12121,6 +12124,10 @@ function skillTip(f){if(hasTree(f.id)){const L=skillList(f.id),eq=equipped(f);co
   const sc=k=>(eq.includes(k.id)?3:0)+(k.desc.includes(top[1])?2:0)-(f.skills[k.id]||0)*1.2+((f.lvl+k.id.length)%3)*.3;
   const pick=ok.slice().sort((a,b)=>sc(b)-sc(a))[0];const why=eq.includes(pick.id)?"is a move she's carrying into the ring":pick.desc.includes(top[1])?`${f.name} favors ${top[1]}`:"fills a gap";
   return `${why} Try upgrading "${pick.name}" (level ${(f.skills[pick.id]||0)+1}/3)${tail}`;}
+function autoSkills(G,f){let n=0,guard=0;while(f.sp>0&&guard++<300){const L=skillList(f.id),eq=equipped(f);
+    const ok=L.filter(k=>(hasTree(f.id)?!skillBlock(f,k.id).length:((k.lv||1)<=f.lvl&&(f.skills[k.id]||0)<3)));if(!ok.length)break;
+    const sc=k=>(eq.includes(k.id)?100:0)+(k.passive?20:0)+(k.row||0)*3-(f.skills[k.id]||0);const pick=ok.slice().sort((a,b)=>sc(b)-sc(a))[0];
+    if(!learnSkill(G,f.id,pick.id))break;n++;}return n;}
 function popToast(t,kind){const el=document.createElement("div");el.className="gtoast "+(kind||"");el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),1800);}
 // v1.15: the coach rates every order for this moment (green/gold/red) with a reason; several can be green
 function cornerRateH(F){const A=F.A,B=F.B,fa=A.f.a,fb=B.f.a,left=F.rounds-F.round;const diff=F.cards.reduce((x,c)=>x+c[0]-c[1],0);
@@ -12475,6 +12482,8 @@ const ACT={
   ptab:d=>{UI.ptab=d.v;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
   plook:d=>{UI.look=d.v;const id=UI.modal&&UI.modal.id,f=id&&G.F[id];if(f&&(f.canon||f.camp==="player"&&CHAMP_IDS.includes(f.id)||id==="prod_B"||id==="pailin")){G.pLook=G.pLook||{};G.pLook[id]=d.v;save();} /* v1.91.388 (player report): Baiyok/Pailin picture did not stick */ /* v1.91.318 (Man): Ploy/Fah before they join keep the outfit picked in their profile too (the Christmas one did not stick on Ploy's character card) */render();},
   albtog:()=>{UI.albAll=!UI.albAll;render();},
+  /* v1.91.514 (Man): one tap spends every skill point the way Kru would — carried-in skills first, then the highest row that can be learned now */
+  skauto:d=>{const f=G.F[d.id];if(!f)return;const n=autoSkills(G,f);if(n){AU.sfx("level");save();popToast(`Skills learned: ${n} steps`,"ok");}else popToast("No skill can be learned yet — train her stats first");render();},
   learn:d=>{const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(learnSkill(G,d.id,d.v)){AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;}},
   rinread:()=>{const n=G.rinNote;if(!n)return;G.rinNote=null;save();playScene(n.steps,()=>{save();render();},{bg:"gym",look:"casual"});},
   skline:d=>{UI.skLine={id:d.id,li:+d.v};UI.skSel=null;AU.sfx("ui");render();},
@@ -22143,17 +22152,25 @@ const ACT_GRP=[["train","🥊","Training",["drum","run","spar","trail","tape","r
   ["care","🌿","Rest and camp care",["rest","repair","merit","massage","clinicday","waikhru","spa"]]];
 const actShort=a=>{const p=String(a.desc||"").split(" · ");return (/^มินิเกม/.test(p[0])&&p[1]?p[1]:p[0]).replace(/^ได้ /,"");};
 const actStars=(G,k)=>{const T=ACT_TIERS[k];if(!T)return "";const t=actTier(G,k);return `<span class="astars">${"★".repeat(t+1)}${"☆".repeat(T.lv.length-1-t)}</span>`;};
+/* v1.91.514 (Man: "the activities sheet changed too much — I can't see them all; grouping is fine but fold it, put the 4–6 I use most on top,
+   give them the pixel frame again (they look unpressable), and minigames get their minigame frame like before"):
+   top = the activities this camp did most recently (up to 6; first weeks: a starter set), then every group folded (tap to open), all as pixel .actbtn cards */
+const ACT_START=["class","rest","drum","promo","run","merit"];
 {const _cah=campActsHTML;campActsHTML=function(){if(UI.modal&&UI.modal.pick)return _cah.apply(this,arguments);
   const vis=([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt));const all=Object.entries(CAMP_ACTIONS).filter(vis),openN=all.filter(([k,a])=>!campActLocked(G,a)).length;
   const known=new Set(ACT_GRP.flatMap(g=>g[3])),extra=all.filter(([k])=>!known.has(k)).map(([k])=>k);
-  const groups=[...ACT_GRP,...(extra.length?[["etc","✨","Special",extra]]:[])];const cur=UI.actGrp||(G.lastActGrp)||"money";
-  const row=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="arow ${lock?"lockd":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>
-     <span class="an"><b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)}</b>${actStars(G,k)}${a.mg?`<span class="amg">🎮</span>`:""}</span>
-     <span class="ae">${lock?`🔒 ${lock}`:actShort(a)}</span>${a.cost&&!lock?`<span class="ac">${fmt(a.cost)}</span>`:""}</button>`;};
+  const groups=[...ACT_GRP,...(extra.length?[["etc","✨","Special",extra]]:[])];const opn=UI.actGrp||null;
+  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}
+     <b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small></button>`;};
+  const ok=k=>{const a=CAMP_ACTIONS[k];return a&&vis([k,a])&&!campActLocked(G,a);};
+  const hist=(G.actHist||[]).filter(ok),top=[...hist,...ACT_START.filter(k=>ok(k)&&!hist.includes(k))].slice(0,6);
   const sec=groups.map(([g,ic,n,keys])=>{const L=keys.map(k=>[k,CAMP_ACTIONS[k]]).filter(([k,a])=>a&&vis([k,a])),op=L.filter(([k,a])=>!campActLocked(G,a)),lk=L.filter(([k,a])=>campActLocked(G,a));if(!L.length)return "";
-    return `<section class="agrp" data-grp="${g}"><h4 class="agh"><span>${ic} ${n}</span><small>${op.length}/${L.length}</small></h4><div class="arows">${op.map(row).join("")}${lk.slice(0,1).map(row).join("")}</div></section>`;}).join("");
-  return `<h2>Camp activities</h2><div class="ahead"><small>Pick 1 per week</small><span class="gbar"><i style="width: ${Math.round(openN/all.length*100)}%"></i></span><small>Open ${openN}/${all.length}</small></div>${sec}`;};}
-document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("agrp")&&d.open&&typeof UI!=="undefined"){UI.actGrp=d.dataset.grp;}},true);
+    return `<details class="agrp" data-grp="${g}" ${opn===g?"open":""}><summary><span>${ic} ${n}</span><small>${op.length}/${L.length}</small></summary><div class="acts">${op.map(card).join("")}${lk.slice(0,1).map(card).join("")}</div></details>`;}).join("");
+  return `<h2>Camp activities</h2><div class="ahead"><small>Pick 1 per week</small><span class="gbar"><i style="width: ${Math.round(openN/all.length*100)}%"></i></span><small>Open ${openN}/${all.length}</small></div>
+    ${top.length?`<h4 class="agtop">${hist.length?"Used often":"Suggested"}</h4><div class="acts">${top.map(k=>card([k,CAMP_ACTIONS[k]])).join("")}</div>`:""}
+    <h4 class="agtop">All <small>tap a group to open</small></h4>${sec}`;};}
+{const _da=doCampAction;doCampAction=function(G,k){const n=_da.apply(this,arguments);if(n!=null&&G&&k){G.actHist=[k,...(G.actHist||[]).filter(x=>x!==k)].slice(0,8);}return n;};}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("agrp")&&typeof UI!=="undefined"){if(d.open){UI.actGrp=d.dataset.grp;document.querySelectorAll("details.agrp[open]").forEach(x=>{if(x!==d)x.open=false;});}else if(UI.actGrp===d.dataset.grp)UI.actGrp=null;}},true);
 {const _cp=ACT.campick;ACT.campick=function(d){try{const g=ACT_GRP.find(x=>x[3].includes(d.v));if(g&&G)G.lastActGrp=g[0];}catch(e){}return _cp.apply(this,arguments);};}
 
 /* ================= v1.91.499 (Man 16 ธ.ค.: "อยากให้หลากหลาย ผู้เล่นต้องเลือกว่าจะรับเจ้าไหน มีดีมีเสีย") — the sponsor board =================

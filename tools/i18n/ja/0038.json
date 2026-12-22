@@ -1,0 +1,14 @@
+{
+"ยังไม่มีท่าที่อัปได้ ฝึกค่าพลังเพิ่มก่อน": "まだ覚えられる技がありません。先に能力を鍛えましょう",
+"อัปสกิลให้ ": "技を習得：",
+"\">อัปอัตโนมัติ</button>": "\">自動で習得</button>",
+"</span><span><small>ชื่อเสียง</small><b class=\"num\">": "</span><span><small>名声</small><b class=\"num\">",
+"<em>ค่ายเต็ม</em>": "<em>満員</em>",
+"</i></b></span><span><small>อยากเรียนอีก</small><b class=\"num ": "</i></b></span><span><small>入門待ち</small><b class=\"num ",
+"<button class=\"cstats\" data-act=\"studinfo\"><span><small>นักเรียน</small><b class=\"num\">": "<button class=\"cstats\" data-act=\"studinfo\"><span><small>生徒</small><b class=\"num\">",
+"\" alt=\"\">ครูแนะนำ</button>": "\" alt=\"\">先生の助言</button>",
+"\">อัปให้อัตโนมัติ</button>": "\">自動で習得</button>",
+"\" data-v=\"skill\">★ อัปสกิลได้</button><button class=\"spchip skauto\" data-act=\"skauto\" data-id=\"": "\" data-v=\"skill\">★ 技を覚えられる</button><button class=\"spchip skauto\" data-act=\"skauto\" data-id=\"",
+"\n    <h4 class=\"agtop\">ทั้งหมด <small>แตะหมวดเพื่อดู</small></h4>": "\n    <h4 class=\"agtop\">すべて <small>カテゴリをタップ</small></h4>",
+"ทำบ่อย": "よく使う"
+}

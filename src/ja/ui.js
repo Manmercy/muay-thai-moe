@@ -965,8 +965,9 @@ function tcard(f,L){const pf=projFatigue(f),rest=f.plan.preset==="rest";const ti
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${typeof sparBadge==="function"?sparBadge(G,f):""}${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${typeof sparLineHTML==="function"&&!f.injury&&!isAway(G,f.id)?sparLineHTML(G,f).replace('class="qsup-l','class="qsup-l tcsp'):""}
-    ${typeof scStrip==="function"&&scOn()?scStrip(f):""}<div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ スキル強化可</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`不在 · 戻るまであと ${awayLeft(G,f.id)}週`:"療養中"}</span>`:""}</div>
-    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">練習メニュー</button>`}
+    <!-- v1.91.514 (Man: "the training page doesn't need the cards; I want the Kru advice button back like before, and an auto skill-up button") -->
+    <div class="tc-prog">${skReady(f)?`<button class="spchip" data-act="fighter" data-id="${f.id}" data-v="skill">★ 技を覚えられる</button><button class="spchip skauto" data-act="skauto" data-id="${f.id}">自動で習得</button>`:""}${isAway(G,f.id)||f.injury?`<span class="pill">${isAway(G,f.id)?`不在 · 戻るまであと ${awayLeft(G,f.id)}週`:"療養中"}</span>`:""}</div>
+    ${f.injury?"":`<div class="tc-btns">${L&&!autoOn(f)?"":`<button class="btn sm${L||isAway(G,f.id)?"":" gold"}" data-act="tpick" data-id="${f.id}">練習メニュー</button>`}${coachOn()&&!isAway(G,f.id)?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}"><img src="${faceSrc("coach")}" alt="">先生の助言</button>`:""}
      ${isAway(G,f.id)?`<span class="tc-ok auto">不在 · 練習休み</span>`:autoOn(f)?`<span class="tc-ok auto">↻ 同じ作戦をあと ${autoLeft(f)}週</span>`:L?`<span class="tc-ok">✓ メニュー確定</span>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
@@ -1312,7 +1313,9 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
   return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">ジム Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
-    <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"現在の最高レベル"}</p></div></section>
+    <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"現在の最高レベル"}</p></div>
+    ${(()=>{/* v1.91.514 (Man: "the camp page should clearly show the camp level, how many students, how many more want to learn") */const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),full=want>0&&n>=cap;
+      return `<button class="cstats" data-act="studinfo"><span><small>生徒</small><b class="num">${n}<i>/${cap}</i></b></span><span><small>入門待ち</small><b class="num ${full?"warn":""}">${want}</b>${full?`<em>満員</em>`:""}</span><span><small>名声</small><b class="num">${(G.rep||0).toFixed(1)}</b></span></button>`;})()}</section>
    ${campNavHTML(cs)}
    ${recruitHTML(recs)}${typeof REGION!=="undefined"&&REGION.recruitHTML&&G.region?REGION.recruitHTML(G):""}
    <div class="grid g2">
@@ -1450,7 +1453,7 @@ function skillTree(f,mine){const L=skillList(f.id),eqd=equipped(f),sc=SCHOOLS[L[
       <p class="skc-s">${st.st==="can"?`<span class="ok">強化できる → 段階 ${st.r+1}</span>`:st.st==="max"?"<span class=\"goldt\">最大まで強化済み</span>":st.st==="nosp"?"<span class=\"dim\">スキルptなし · レベルアップ待ち</span>":`<span class="no">まだ強化できない：${why(st)}</span>`}</p></div>
      ${mine?`<div class="skc-b">${st.st==="can"?`<button class="btn sm gold" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="強化：${s.name}">+ 強化</button>`:""}${st.r&&!s.passive?`<button class="btn sm eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}" ${!eq&&eqd.length>=MAX_EQUIP?"disabled":""}>${eq?"外す":"使う"}</button>`:""}</div>`:""}</div>`;};
   return `<div class="skwrap">${mine?`<div class="skbar3"><div class="sppx"><small>スキルpt</small><b class="num">★ ${f.sp}</b></div>
-     ${skResetBtn(f)}<div class="sk-info"><span>${f.sp?nCan?`いま強化できる <b class="ok">${nCan}</b> 技`:"まだ強化できる技がない。能力をもっと鍛えよう":"レベルアップごとに3pt"}</span>
+     ${skReady(f)?`<button class="btn sm gold skauto" data-act="skauto" data-id="${f.id}">自動で習得</button>`:""}${skResetBtn(f)}<div class="sk-info"><span>${f.sp?nCan?`いま強化できる <b class="ok">${nCan}</b> 技`:"まだ強化できる技がない。能力をもっと鍛えよう":"レベルアップごとに3pt"}</span>
       <span class="sk-eq">試合で使用 ${[0,1,2].map(i=>{const s=eqd[i]&&skillDef(f.id,eqd[i]);return `<i class="${s?"on":""}" title="${s?s.name:"空き"}">${s?skIcon(s,f.id):""}</i>`;}).join("")}</span></div></div>`:""}
    <div class="sknav"><div class="seg sklines"><span class="sklbl">流派の系統</span>${lines.slice(0,3).map((n,i)=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${skShort(n).length>10?"lng":""}">${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>
    <div class="seg sklines shared"><span class="sklbl" title="どの系統でも強化でき、自由に組み合わせられる">育成系統</span>${lines.slice(3).map((n,j)=>{const i=j+3;return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${path!=null&&path!==i?"off":""}">${path===i?"✓ ":""}${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`;}).join("")}</div>
@@ -2820,6 +2823,10 @@ function skillTip(f){if(hasTree(f.id)){const L=skillList(f.id),eq=equipped(f);co
   const sc=k=>(eq.includes(k.id)?3:0)+(k.desc.includes(top[1])?2:0)-(f.skills[k.id]||0)*1.2+((f.lvl+k.id.length)%3)*.3;
   const pick=ok.slice().sort((a,b)=>sc(b)-sc(a))[0];const why=eq.includes(pick.id)?"リングに持っていっている技":pick.desc.includes(top[1])?`${f.name}得意：${top[1]}`:"まだない部分を補う";
   return `${why} 強化してみよう「${pick.name}」（段階 ${(f.skills[pick.id]||0)+1}/3)${tail}`;}
+function autoSkills(G,f){let n=0,guard=0;while(f.sp>0&&guard++<300){const L=skillList(f.id),eq=equipped(f);
+    const ok=L.filter(k=>(hasTree(f.id)?!skillBlock(f,k.id).length:((k.lv||1)<=f.lvl&&(f.skills[k.id]||0)<3)));if(!ok.length)break;
+    const sc=k=>(eq.includes(k.id)?100:0)+(k.passive?20:0)+(k.row||0)*3-(f.skills[k.id]||0);const pick=ok.slice().sort((a,b)=>sc(b)-sc(a))[0];
+    if(!learnSkill(G,f.id,pick.id))break;n++;}return n;}
 function popToast(t,kind){const el=document.createElement("div");el.className="gtoast "+(kind||"");el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),1800);}
 // v1.15: the coach rates every order for this moment (green/gold/red) with a reason; several can be green
 function cornerRateH(F){const A=F.A,B=F.B,fa=A.f.a,fb=B.f.a,left=F.rounds-F.round;const diff=F.cards.reduce((x,c)=>x+c[0]-c[1],0);
@@ -3174,6 +3181,8 @@ const ACT={
   ptab:d=>{UI.ptab=d.v;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
   plook:d=>{UI.look=d.v;const id=UI.modal&&UI.modal.id,f=id&&G.F[id];if(f&&(f.canon||f.camp==="player"&&CHAMP_IDS.includes(f.id)||id==="prod_B"||id==="pailin")){G.pLook=G.pLook||{};G.pLook[id]=d.v;save();} /* v1.91.388 (player report): Baiyok/Pailin picture did not stick */ /* v1.91.318 (Man): Ploy/Fah before they join keep the outfit picked in their profile too (the Christmas one did not stick on Ploy's character card) */render();},
   albtog:()=>{UI.albAll=!UI.albAll;render();},
+  /* v1.91.514 (Man): one tap spends every skill point the way Kru would — carried-in skills first, then the highest row that can be learned now */
+  skauto:d=>{const f=G.F[d.id];if(!f)return;const n=autoSkills(G,f);if(n){AU.sfx("level");save();popToast(`技を習得：${n} 回アップグレード`,"ok");}else popToast("まだ覚えられる技がありません。先に能力を鍛えましょう");render();},
   learn:d=>{const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(learnSkill(G,d.id,d.v)){AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;}},
   rinread:()=>{const n=G.rinNote;if(!n)return;G.rinNote=null;save();playScene(n.steps,()=>{save();render();},{bg:"gym",look:"casual"});},
   skline:d=>{UI.skLine={id:d.id,li:+d.v};UI.skSel=null;AU.sfx("ui");render();},

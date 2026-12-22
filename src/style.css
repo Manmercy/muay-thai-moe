@@ -5250,3 +5250,25 @@ main.pxscroll{grid-template-columns:minmax(0,1fr)}
 .fight.incorner .corner .care{flex:none}
 .fight.incorner .corner .carebtns button{min-height:54px}
 @media (max-height:700px){.fight.incorner .corner .carebtns button{min-height:46px}}
+
+/* v1.91.514 activities sheet: "often used" on top, folded groups, pixel cards again */
+.agtop{margin:10px 2px 6px;font-size:13px;color:var(--gold,#f2c14e)}.agtop small{color:var(--muted);font-weight:400;margin-left:6px}
+details.agrp{margin:6px 0;background:#15112a;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 rgba(0,0,0,.35)}
+details.agrp>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:44px;cursor:pointer;font-weight:700;list-style:none}
+details.agrp>summary::-webkit-details-marker{display:none}details.agrp>summary::after{content:"▾";opacity:.6}details.agrp[open]>summary::after{content:"▴"}
+details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.agrp>.acts{padding:0 8px 10px}
+.modal .acts .actbtn{position:relative;min-height:58px;padding:8px 9px;box-shadow:inset 0 0 0 2px var(--line),inset 0 -4px 0 rgba(0,0,0,.35),2px 2px 0 #0f0c17}
+.modal .acts .actbtn.mg{box-shadow:inset 0 0 0 2px #e2443c,inset 0 -4px 0 rgba(0,0,0,.35),2px 2px 0 #0f0c17}
+.modal .acts .actbtn:active:not([disabled]){transform:translate(1px,1px)}
+.modal .acts .actbtn small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* v1.91.514 training card: Kru advice button + auto skill chip */
+.tc-btns .tcadv{display:inline-flex;align-items:center;gap:4px}.tc-btns .tcadv img{width:20px;height:20px;object-fit:cover;object-position:top}
+.tc-prog .spchip.skauto{background:#2a2148;color:var(--gold);box-shadow:0 0 0 2px var(--gold);animation:none}.tc-prog{display:flex;flex-wrap:wrap;gap:6px}.tc-btns .tcadv{min-width:0;white-space:nowrap}.skbar3 .skauto{white-space:nowrap}
+
+/* v1.91.514 camp header: students / want to learn / reputation at a glance */
+.camphead .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;width:100%;border:0;padding:0;background:none;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.camphead .cstats>span{display:grid;gap:1px;padding:6px 8px;background:rgba(10,8,20,.72);box-shadow:inset 0 0 0 2px var(--line)}
+.camphead .cstats small{font-size:11.5px;color:var(--muted)}.camphead .cstats b{font-size:18px;font-family:var(--f-pixel,monospace);color:#fff}.camphead .cstats b i{font-style:normal;font-size:13px;color:var(--muted)}
+.camphead .cstats b.warn{color:var(--gold)}.camphead .cstats em{font-style:normal;font-size:11px;color:var(--gold)}
+.camphead>div:first-child{width:100%}
