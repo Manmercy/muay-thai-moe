@@ -391,7 +391,7 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     playScene([{n:'nar',t:'a'},{n:'nar',t:'b'},{choice:[{t:'yes',fx:()=>{picked=1;}},{t:'no',fx:()=>{picked=2;}}]},{n:'nar',t:'c'}],()=>{done=1;},{bg:'camp'});
     sceneSkip();if(picked||!UI.scene||!UI.scene.cur||!UI.scene.cur.choice)throw Error('did not stop at the choice');sceneChoose(1);sceneSkip();if(picked!==2||!done)throw Error('after choosing '+picked+' '+done);return true;});
   test('old single-lover saves become a one-item list',()=>{const g=fresh();delete g.lovers;delete g.lovWk;g.romance='rin';g.romWk=30;g.timeV=3;fixSave(g);return g.lovers.length===1&&g.lovers[0]==='rin'&&g.lovWk.rin===30&&isLov(g,'rin');});
-  test('chat with a lover always opens and its menu leads to a confirmed breakup scene',()=>{const g=fresh();G=g;lovUp(g,['kati','mali']);UI.tab='people';render();
+  test('chat with a lover always opens and its menu leads to a confirmed breakup scene',()=>{const g=fresh();delete g.lean;G=g;lovUp(g,['kati','mali']);UI.tab='people';render();
     const btn=document.querySelector('.chatb[data-id="mali"]');if(!btn||btn.disabled)throw Error('chat btn');ACT.chat({id:'mali'});render();
     const m=document.querySelector('.cmenu');if(!m)throw Error('menu');ACT.lvmenu();render();if(!document.querySelector('[data-act="lvask"]'))throw Error('ask');ACT.lvask();render();
     if(UI.modal.type!=='confirm')throw Error('confirm');ACT.lvno();if(UI.modal.type!=='chat')throw Error('back to chat');ACT.lvask();ACT.lvbreak();if(!UI.scene)throw Error('scene');

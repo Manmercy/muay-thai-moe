@@ -182,11 +182,14 @@ const ACT_START=["class","rest","drum","promo","run","merit"];
   const known=new Set(ACT_GRP.flatMap(g=>g[3])),extra=all.filter(([k])=>!known.has(k)).map(([k])=>k);
   const groups=[...ACT_GRP,...(extra.length?[["etc","✨","พิเศษ",extra]]:[])];const opn=UI.actGrp||null;
   const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}
-     <b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small></button>`;};
+     <b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small></button>`;};
   const ok=k=>{const a=CAMP_ACTIONS[k];return a&&vis([k,a])&&!campActLocked(G,a);};
   const hist=(G.actHist||[]).filter(ok),top=[...hist,...ACT_START.filter(k=>ok(k)&&!hist.includes(k))].slice(0,6);
   const sec=groups.map(([g,ic,n,keys])=>{const L=keys.map(k=>[k,CAMP_ACTIONS[k]]).filter(([k,a])=>a&&vis([k,a])),op=L.filter(([k,a])=>!campActLocked(G,a)),lk=L.filter(([k,a])=>campActLocked(G,a));if(!L.length)return "";
     return `<details class="agrp" data-grp="${g}" ${opn===g?"open":""}><summary><span>${ic} ${n}</span><small>${op.length}/${L.length}</small></summary><div class="acts">${op.map(card).join("")}${lk.slice(0,1).map(card).join("")}</div></details>`;}).join("");
+  /* v1.91.516: a new camp has only a handful open — show them all, plus the next one, with no folded groups */
+  if(typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=8){const op=all.filter(([k,a])=>!campActLocked(G,a)&&k!=="rest"),nx=all.filter(([k,a])=>campActLocked(G,a)&&w1Of(G,a)>G.week).sort((x,y)=>w1Of(G,x[1])-w1Of(G,y[1]))[0];
+    return `<h2>กิจกรรมค่าย</h2><p class="meta">เลือกได้ 1 อย่างต่อสัปดาห์</p><div class="acts">${[...op,["rest",CAMP_ACTIONS.rest],...(nx?[nx]:[])].map(card).join("")}</div>`;}
   return `<h2>กิจกรรมค่าย</h2><div class="ahead"><small>เลือกได้ 1 อย่างต่อสัปดาห์</small><span class="gbar"><i style="width:${Math.round(openN/all.length*100)}%"></i></span><small>เปิดแล้ว ${openN}/${all.length}</small></div>
     ${top.length?`<h4 class="agtop">${hist.length?"ทำบ่อย":"แนะนำ"}</h4><div class="acts">${top.map(k=>card([k,CAMP_ACTIONS[k]])).join("")}</div>`:""}
     <h4 class="agtop">ทั้งหมด <small>แตะหมวดเพื่อดู</small></h4>${sec}`;};}

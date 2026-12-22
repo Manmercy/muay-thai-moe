@@ -10,32 +10,32 @@ function gtMark(k){G.gtF=G.gtF||{};G.gtF[k]=1;}
 function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return null;
   const U=UI.fight;
   if(U){if(!U.b||U.b.id!==GT_BOUT)return null;
-    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"The <b>red</b> bars are Kati, the <b>blue</b> ones her opponent; longer means stronger there. This one is weaker. Tap <b>Fight!</b>"};
-    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"The <b>green</b> bar is health, the <b>gold</b> bar is stamina. Low stamina slows her strikes; no health means a knockout loss."};
+    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"<b>赤</b>がカティ、<b>青</b>が相手。長いほうがその能力で上だ。この相手は格下、光っている<b>ボタン</b>で試合開始だ"};
+    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"<b>緑</b>は体力、<b>金</b>はスタミナ。スタミナが切れると攻撃が遅くなり、体力がなくなるとKO負けだ"};
       /* v1.91.482: the skill button is taught at the first level-up, not before she has one */
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
-      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>Corner break!</b> Tap the buttons below in the order <b>1 → 2 → 3</b> shown in the box. Get it right for more stamina back"};
-      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"Pick an <b>order for the next round</b>, like pressing forward or defending for points."};
-      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"Press <b>Start round 2</b>. Kati will fight the next round your way."};}
+      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>インターバル！</b> 枠の中のボタンを<b>1 → 2 → 3</b>の順に押そう。正しく押すとスタミナが多く戻る"};
+      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"<b>次のラウンドの指示</b>を選ぼう。攻めて圧力をかけるか、守ってポイントを取るか"};
+      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"光っているボタンで<b>第2ラウンド</b>へ。カティはこの指示どおりに戦う"};}
     return null;}
   /* first level-up: ring one "+" so the skill page isn't a wall */
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
-    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"<b>Skill points</b>! Press <b>+</b> to learn a first move. Learned moves can be used in fights; save the rest for later."};
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"<b>スキルポイント</b>獲得！ <b>+</b>で最初の技を強化しよう。強化した技は試合で使える。残りは後で使ってもいい"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
-    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Training mini-game: tap <b>Punch!</b> when the needle is in the <b>gold zone</b>, 3 times":"Training done. Press <b>OK</b>."};
-    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"The <b>Balanced</b> program is fine. Press <b>Confirm program</b>."};
-    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"Camp activities come next week. Press <b>End week now</b>."};
+    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"練習ミニゲーム：針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b> 全部で3回":"練習終了。<b>OK</b>をタップ"};
+    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>バランス</b>のままで大丈夫。<b>確定</b>をタップ"};
+    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"ジム活動は来週教える。このまま<b>週を終えよう</b>"};
     if(UI.modal)return null;
-    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"Let's watch Kati train first. Tap the <b>Train</b> tab."};
-      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Pick Kati's training: tap <b>Programme</b>"};}
+    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"まずはカティの練習だ。<b>練習</b>タブをタップ"};
+      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"カティの練習を決めよう。<b>練習メニュー</b>をタップ"};}
     const o=(G.offers||[]).find(x=>x.first);
-    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to fight tonight. Tap the <b>Fights</b> tab."};
-      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"A show bout, not ranked, against a weaker opponent. Press <b>Accept</b>."};}
-    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"All set. Press <b>End week</b> and let's fight at the temple fair!"};}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"Tap <b>Confirm</b>: the whole camp teaches this Sunday"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"For your first week I recommend <b>the Sunday class</b>: ฿1,000 right away. Try the others next week"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
-    if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new this week. Tap the <b>Home</b> tab"};
-    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
+    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"お寺の祭りから、今夜カティに出てほしいと誘いが来た。<b>試合</b>タブをタップ"};
+      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"順位に関係ないショーマッチで、相手は格下だ。<b>試合を受ける</b>をタップ"};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"準備OK。<b>週を終える</b>を押して、祭りのリングへ行こう！"};}
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"<b>確定</b>をタップ。日曜はジムのみんなで教えるぞ"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"最初は<b>特別クラス</b>がおすすめだ。すぐに฿1,000入る。他は来週試そう"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
+    if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"今週は新しいことがある。<b>ホーム</b>タブをタップ"};
+    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"<b>ジム活動</b>は週に1つ。クラスを教えるとお金、ミニゲームなら能力が上がる"};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
   /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
@@ -45,17 +45,20 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(UI.modal)return null;
     if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
     const relNext=(!gtDone("r_chat")&&canChat(k))||!gtDone("r_heart")||G.week>=4;if(!relNext)return null;
-    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"You still have free time. Tap the <b>People</b> tab":"<b>Kati</b> sent you a message! Tap the <b>People</b> tab"};
+    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"まだ自由時間があるぞ。<b>人物</b>タブをタップ":"<b>カティ</b>からメッセージだ！ <b>人物</b>タブをタップ"};
     const card='.pcard:has([data-id="kati"])';
-    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"Tap <b>Chat</b>. Reply the way she likes and closeness goes up ♥"};
-    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>Hearts</b> show closeness. The closer you are, the more special scenes and date spots open — and the harder she fights in the ring"};
+    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"<b>チャット</b>をタップ。喜ぶ返事をすると仲良くなれる ♥"};
+    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>ハート</b>は仲の良さ。仲良くなるほど特別なシーンや新しいデート先が増え、リングでも粘り強くなる"};
     if(G.freeUsed||isAway(G,"kati")){gtMark("w2r");return null;}
-    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"Take <b>Kati</b> <b>out</b> once a week. Go somewhere she likes and you'll grow close faster"};}
+    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"<b>カティ</b>を<b>おでかけ</b>に誘えるのは週に1回。好きな場所なら早く仲良くなれる"};}
   if(G.week>=5&&G.week<=8&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
     if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal)return null;
     if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
-    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"One more way to grow closer. Tap the <b>People</b> tab"};
-    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"Give each girl one <b>gift</b> a week. Something she likes raises closeness a lot — see what each girl likes in her <b>Profile</b>"};}
+    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"仲良くなる方法はもう1つある。<b>人物</b>タブをタップ"};
+    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"<b>プレゼント</b>は1人に週1つ。好きな物ならぐっと仲良くなれる。好みは<b>プロフィール</b>で見られる"};}
+  /* v1.91.516: week 6 — the camp page opens (the two-way upgrade choice pops up there: unlock.js) */
+  if(typeof upFirstDue==="function"&&upFirstDue()&&!UI.modal&&UI.tab!=="camp")
+    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"<b>ジム</b>ページが開いた。最初の強化をしよう。<b>ジム</b>タブをタップ"};
   return null;}
 let gtCur=null;
 function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
@@ -83,8 +86,8 @@ function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.
   const blk=(s)=>`<div class="gt-b" style="${s}"></div>`;
   ov.innerHTML=blk(`left:0;top:0;width:100%;height:${T}px`)+blk(`left:0;top:${T+H}px;width:100%;bottom:0`)+blk(`left:0;top:${T}px;width:${L}px;height:${H}px`)+blk(`left:${L+W}px;top:${T}px;right:0;height:${H}px`)
    +`<div class="gt-ring ${st.mode}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>${st.mode==="info"?`<div class="gt-b clear" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:""}
-   <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>Kru Daeng</b></div><p>${st.t}</p>
-    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}</div></div></div>`;
+   <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>クルー・デーン</b></div><p>${st.t}</p>
+    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">説明をスキップ</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">次へ ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"明るい枠の中を操作":"光るボタンをタップ"}</span>`}</div></div></div>`;
   document.body.appendChild(ov);gtPlace(ov,{L,T,W,H});
   /* screens that slide or scale in move the button after the first paint — measure again once they settle */
   if(!gtPaint.again){gtPaint.again=1;setTimeout(()=>{gtPaint.again=0;if(gtCur&&gtCur.k===st.k)gtPaint.again=2,gtPaint(),gtPaint.again=0;},550);}}
@@ -143,3 +146,27 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 {const _s=gtStep;gtStep=function(){return _s()||scTutStep();};}
 {const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+
+/* v1.91.516 (playtest: "have steps you just repeat, and make the player follow them one by one") — weeks 2 and 3 of a new camp walk the whole
+   weekly loop with the ring: train → (camp activity) → take a fight → end the week. From week 4 Kru Daeng's line on the home page takes over. */
+function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week<2||G.week>3||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
+  const M=UI.modal,w3=G.week===3,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
+  if(G.week===2&&!gtDone("w2"))return null;
+  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針がゾーンに入ったら<b>パンチ！</b>。正確なほど能力が伸びる":"練習終了。<b>OK</b>をタップ"};
+  if(M&&M.type==="tpick"&&f&&!w3){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"どの能力を伸ばすか選べる。<b>キック</b>を押すと、蹴りが一番早く伸びる"};
+    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>確定</b>をタップ"};}
+  if(M)return null;
+  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:w3?"先週と同じく、まず練習だ。<b>練習</b>タブをタップ":"毎週まずは練習から。<b>練習</b>タブをタップ"};
+    return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:w3?"今度は自分で選ぼう。<b>練習メニュー</b>をタップ":"<b>練習メニュー</b>をタップ"};}
+  if(!G.campUsed){if(UI.tab!=="home")return {k:"l_home",mode:"tap",sel:[tab("home")],t:"次はジム活動だ。<b>ホーム</b>タブをタップ"};
+    return {k:"l_act",mode:"tap",sel:[".hs-camp"],t:"<b>ジム活動</b>をタップ。緑は得るもの、オレンジは失うもの"};}
+  const o=loopOffer();
+  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"試合の申し込みだ。<b>試合</b>タブをタップ"};
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"この相手なら戦える。勝てばお金と名声が入る。<b>試合を受ける</b>をタップ"};}
+  return {k:"l_end",mode:"tap",sel:[".endweek"],t:w3?"毎週この繰り返しだ。新しい要素は1つずつ開く。<b>週を終える</b>をタップ":"全部終わった。<b>週を終える</b>で成長を見よう"};}
+/* the easiest offer on the table; none is ringed when a fight is booked or every opponent is clearly stronger */
+function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=.4;
+  for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>=r){r=x;best=o;}}return best;}
+{const _s=gtStep;gtStep=function(){return _s()||loopStep();};}
+{const _p=ACT.preset;if(_p)ACT.preset=function(d){if(gtOn()&&d&&d.v==="kick")gtMark("l_kick");return _p.apply(this,arguments);};}

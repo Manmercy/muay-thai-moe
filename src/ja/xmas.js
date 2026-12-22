@@ -431,7 +431,7 @@ const XG_TAUNT={gang1:"I'm just a regular Santa! …Don't believe me? Fine. You'
  gang6:"To get to the boss you go through his right hand first. A Santa suit doesn't make me any nicer"};
 const XG_BOSS_IN=[{n:"nar",t:"His goons sit slumped on the brick ground. Boss Gold Helmet rips off his fake beard and tosses it, clamping the donation box tight under his arm"},
  {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
-const XG_TIERS=[["gold","Gold",1200,60,5000],["silver","Silver",800,40,2000],["bronze","Bronze",400,20,0]];
+const XG_TIERS=[["gold","Gold",1200,60,5000],["silver","お金",800,40,2000],["bronze","Bronze",400,20,0]];
 const xgTier=(sc,boss)=>{for(const T of XG_TIERS)if(sc>=T[2]&&(T[0]!=="gold"||boss))return T;return null;};
 const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it back right now!",mali:"What kind of Santa takes kids' money~? Mali'll deliver your present by elbow",
  rin:"No foundation registration number, no receipts. Three laws broken. Too late to run",ploy:"…That way's a dead end. Don't bother running",fah:"Running again?! Fah'll kick your beard off right here in the square!",
@@ -1075,7 +1075,7 @@ const XDEC={tree:{xfir:{name:"Santa Christmas Tree",r:"SR",price:38000,art:1},xb
 for(const [slot,O] of Object.entries(XDEC))for(const [k,v] of Object.entries(O))CAMP_DECOR[slot].items[k]={...v,shop:1,xm:1};
 /* v1.91.326 (Man: "is there enough camp decor in the event?") — the round-up medals and the joy-gauge finale give decor too; those pieces leave the shop */
 const XG_MED_DEC={bronze:["bags","xever"],silver:["track","xever"],gold:["ring","xever"]},XFIN_DEC=["tree","xholly"];
-for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Fake Santa round-up medal: ${{bronze:"Bronze",silver:"Silver",gold:"Gold"}[m]}`;}
+for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Fake Santa round-up medal: ${{bronze:"Bronze",silver:"お金",gold:"Gold"}[m]}`;}
 {const D=CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]];D.shop=0;D.xq="Christmas night scene (full joy gauge)";}
 function xUnlockDec(slot,key){G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];if(G.decorUnlocks[slot].includes(key))return false;G.decorUnlocks[slot].push(key);return true;}
 /* v1.91.326: the starlight set (and the golden bells tree) leave the shop — they come only from the hard gift mode (XH_DEC) */

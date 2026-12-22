@@ -651,7 +651,7 @@ Object.assign(ACT,{ghhelp:()=>{UI.modal=null;playScene(GH_HELP(G),()=>render(),{
   return h.replace("<small>This week's camp activity",`<small><em class="ghm ${c}">🪷 Merit ${m}</em> · This week's camp activity`);}catch(e){return h;}};}
 {const _t=coachTips;coachTips=function(force){const T=_t(force);try{const S=G&&G.gh;if(!S||!S.on||(!coachOn()&&!force))return T;
   if(S.merit<25)T.push({p:7,t:`Camp merit is down to ${S.merit}. Ghosts will come often and fighters will fall sick — pick morning alms or wai kru in camp activities, manager.`,act:{k:"campacts",label:"活動を選ぶ"}});
-  else if(S.sq===2||(S.sq===4&&!S.shrine))T.push({p:5,t:`Nang Tani's shrine: ${ghGoal(G)}`,act:{k:"campacts",label:"Camp activities"}});
+  else if(S.sq===2||(S.sq===4&&!S.shrine))T.push({p:5,t:`Nang Tani's shrine: ${ghGoal(G)}`,act:{k:"campacts",label:"ジム活動"}});
   return T.sort((a,b)=>b.p-a.p);}catch(e){return T;}};}
 /* the camp actions that make merit say so */
 for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)continue;const d0=A.desc;Object.defineProperty(A,"desc",{configurable:true,get(){try{return G&&G.gh&&G.gh.on?`${d0} · 🪷 Camp merit +${v}`:d0;}catch(e){return d0;}}});}

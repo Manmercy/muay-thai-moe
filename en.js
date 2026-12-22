@@ -1007,7 +1007,7 @@ const dif=G=>DIFF[(G&&G.diff)||"normal"]||DIFF.normal;
 function srand(G,salt){return mulberry32((((G&&G.seed)||1)+((G&&G.week)||0)*7919+(salt|0)*104729)>>>0)();}
 function newGame(opts){
   const seed=(opts.seed??Math.floor(Math.random()*1e9))>>>0;const rng=mulberry32(seed);
-  const G={v:1,timeV:3,snubV:2,dmSeenSeason:1,dmSeen:{},seed,week:1,diff:opts.diff||"normal",player:{name:opts.name||"Ton",gender:opts.gender||"m"},cash:60000,debt:120000,rep:5,lean:{v:1,nb:{},taught:{}},
+  const G={v:1,timeV:3,snubV:2,dmSeenSeason:1,dmSeen:{},seed,week:1,diff:opts.diff||"normal",player:{name:opts.name||"Ton",gender:opts.gender||"m"},cash:60000,debt:120000,rep:5,lean:{v:2,nb:{},taught:{},op:{},did:{}},
     fac:{gym:0,airgym:0,recovery:0,classroom:0,brand:0,dorm:0,kitchen:0,hill:0,video:0,ring:0,clinic:0,shrine:0,van:0,sauna:0,lights:0,hall:0,daeng:1,assistants:0},stu:1,staff:[],rankMove:{A:{},B:{}},camp:{beauty:0},campUsed:null,levelUps:[],avatar:opts.avatar||null,F:{},rank:{A:{},B:{}},qual:{A:[],B:[]},finalists:{A:[],B:[]},semis:{A:[],B:[]},champ:{},
     bookings:[],offers:[],log:[],flags:{},seen:{},freeUsed:false,negWeeks:0,history:[],honors:[],awards:[],ended:null,lastReport:null,romance:null,lovers:[],lovWk:{},cardRd:2};
   for(const [id,d] of Object.entries(CANON))G.F[id]=baseFighter(id,d);
@@ -1316,7 +1316,10 @@ const CAMP_ACTIONS={
   waikhru:{name:"Wai khru ceremony at the shrine",desc:"Everyone's morale +8 · trust +2 · fame +1",cost:3000,fac:["shrine",1]},
 };
 /* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
-const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):a.w1&&(G.season||1)===1&&G.week<a.w1?`Opens week ${a.w1}`:a.yt&&!ytIn(G,a.yt)?"PM2.5 weeks only":a.rep&&G.rep<a.rep?`Fame ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` level ${a.fac[1]}`:""}`:"";
+/* v1.91.516 (playtest: "too much at once"): camps started from this version (G.lean.v 2) open one activity a week in year 1; older saves keep w1 */
+const W1_V2={run:3,promo:4,merit:5,repair:6,somtam:7,live:9};
+const w1Of=(G,a)=>{if(G.lean&&G.lean.v>=2)for(const k in W1_V2)if(CAMP_ACTIONS[k]===a)return W1_V2[k];return a.w1;};
+const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`Opens week ${w1Of(G,a)}`:a.yt&&!ytIn(G,a.yt)?"PM2.5 weeks only":a.rep&&G.rep<a.rep?`Fame ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` level ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||(A.cost>0&&G.cash<A.cost)||campActLocked(G,A))return null; /* v1.91.470 (Man): a free activity works even when the camp is in the red */G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="Everyone gets a breather, fatigue drops a little";}
   if(k==="ramfuk"){const t=typeof ramTeachDo==="function"?ramTeachDo(G):null;G.ramLastTeach=t;note=t?`${t.who} taught ${RAM[t.k].name} · the camp learned a new posture, anyone can carry it · everyone's morale +2`:"No teacher is free to teach today";}
@@ -9314,7 +9317,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.515";
+const VERSION="1.91.516";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9900,6 +9903,9 @@ const TODO_SHORT={"Some training programs aren't confirmed yet":"confirm trainin
 /* v1.91.41x (Man): the button is back to one line "(เหลือ N อย่าง)"; the names of what is left are its tooltip */
 /* v1.91.41x (Man): the end-week warning stays, each item gets a button to its page (train tab / camp activity / fights tab) */
 const TODO_GO={"Some training programs aren't confirmed yet":["train","Go to training"],"No camp activity chosen yet":["campact","Choose activity"],"No fights scheduled yet":["fights","Go to Fights"]};
+/* v1.91.516 (playtest: "what is left to do?"): one line still, but it says the names */
+const TODO_BTN={"Some training programs aren't confirmed yet":"Train","Training not confirmed":"Train","No camp activity chosen yet":"Activity","No fights scheduled yet":"Fights"};
+const todoBtn=()=>weekTodo().map(t=>TODO_BTN[t]||t).join(" · ");
 const todoShort=()=>weekTodo().map(t=>TODO_SHORT[t]||t).join(" · ");
 // v1.15: what reputation actually does, and what it unlocks next
 function repSteps(){const L=Object.values(CAMP_ACTIONS).filter(a=>a.rep&&!a.fac).map(a=>[a.rep,"Activity: "+a.name]);L.push([14,"Local TV asks to film the camp (event)"],[20,"District paper covers the camp · more students"],[30,"Fight offers rise to 3 per fighter"],[36,"Provincial TV interviews the manager"],[50,"Regular sponsor ฿1,500/week"],[60,"Province's Outstanding Camp sign · sponsor ฿2,500/week"],[80,"Famous across the North · sponsor ฿4,000/week"]);return L.sort((a,b)=>a[0]-b[0]);}
@@ -9918,6 +9924,7 @@ function hubHTML(){
   const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
   /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
   if(G.casual&&typeof qTabDots==="function"&&G.F[casPick(G)])Object.assign(dots,qTabDots(G.F[casPick(G)]));
+  const tlk=k=>!G.casual&&typeof tabLocked==="function"&&tabLocked(k);if(tlk(UI.tab))UI.tab="home";for(const k in dots)if(tlk(k))dots[k]=false;
   /* v1.91.480 (Man: "make it easy to understand"): every week, only the next unfinished job gets a dot (train → fights → camp activity → people) */
   if(!G.casual){const nx=["train","fights","home","people"].find(k=>dots[k]);for(const k in dots)dots[k]=k===nx;}
   return `<header class="hud"><div class="hud-in">
@@ -9925,9 +9932,9 @@ function hubHTML(){
     <div class="wk"><strong class="num">Week ${Math.min(G.week,52)}<small> / ${typeof seasonWord==="function"?seasonWord():"Year"} ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
     <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>Cash ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="Money runs out in about ${weeksLeft()} weeks">⚠</i>`:""}</b></button><button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>Fame ▸</span><b class="num">${G.rep.toFixed(1)}</b></button></div>
     <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="Daily gifts">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="Mailbox ${mailBadge()?`, ${mailBadge()} new`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div>
-    <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek"${weekTodo().length?` title="Left: ${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`To the qualifier ▸`:weekTodo().length?`End week ▸ <small>(${weekTodo().length} left)</small>`:"Ready · End week ▸"}</button>
+    <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek"${weekTodo().length?` title="Left: ${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`To the qualifier ▸`:weekTodo().length?`End week ▸ <small>(Left: ${todoBtn()})</small>`:"Ready · End week ▸"}</button>
   </div>
-  <nav class="tabs${G.casual?" qtabs":""}" aria-label="Menu">${(G.casual?QTABS:TABS).map(([k,t])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav>${typeof bustBannerHTML==="function"?bustBannerHTML():""}</header>
+  <nav class="tabs${G.casual?" qtabs":""}" aria-label="Menu">${(G.casual?QTABS:TABS).map(([k,t])=>tlk(k)?`<button class="tlk" data-act="tablock" data-v="${k}" aria-label="${t} · not open yet">${icon(k)}<span>${t}</span><i class="tlki" aria-hidden="true">${typeof TLOCK_PX!=="undefined"?TLOCK_PX:""}</i></button>`:`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav>${typeof bustBannerHTML==="function"?bustBannerHTML():""}</header>
   <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · Week ${Math.min(G.week,52)}</h1>${G.casual?qhubHTML():({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
 
 const DONE_LINES=["Everything's handled this week. Go ahead and end the week","All done. Go grab some sticky rice and grilled pork, then end the week","Everything's ready, Coach has nothing to nitpick. End the week","Work done, training done, plans done. Let's end the week"];
@@ -10045,16 +10052,18 @@ function sgoalHTML(){if((G.season||1)<2)return "";const g=sgOf(G);
 /* v1.91.357 (Man: weeks 1–3 felt crowded) — a new camp sees only what it needs; the rest opens in week 4 with a card saying what's new.
    Only camps started from this version (G.ob); older saves keep everything as it was. */
 const OB_OPEN={tips:4,news:4,yt:4,xpop:4};
-function obOpen(k){try{return !(G&&G.ob&&(G.season||1)===1&&(G.week||1)<(OB_OPEN[k]||1));}catch(e){return true;}}
-function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<4||G.week>7||(G.flags&&G.flags.obSeen))return "";
-  return `<section class="px guide obnew"><img class="gface" src="${faceSrc("coach")}" alt="Kru Daeng"><div class="gtxt"><b>🔓 The camp has found its feet — new things unlocked</b>
-    <ul><li><b>Kru Daeng's tips</b> on the camp page every week</li><li><b>Boxing news</b> scrolling up top, with what's happening around the camp</li>${typeof xmasOn==="function"&&xmasOn()?`<li>The <b>Christmas event</b> is open</li>`:""}<li>Name and dress your manager in <b>Settings → Edit character</b></li></ul></div>
+/* v1.91.516: camps on the one-thing-a-week timetable get news, the year event and the Christmas poster at week 7, and Kru Daeng's advice from the start */
+const OB_OPEN2={tips:1,news:7,yt:7,xpop:7};
+function obOpen(k){try{return !(G&&G.ob&&(G.season||1)===1&&(G.week||1)<((typeof lean2==="function"&&lean2()?OB_OPEN2:OB_OPEN)[k]||1));}catch(e){return true;}}
+function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<(typeof lean2==="function"&&lean2()?7:4)||G.week>(typeof lean2==="function"&&lean2()?10:7)||(G.flags&&G.flags.obSeen))return "";
+  return `<section class="px guide obnew"><img class="gface" src="${faceSrc("coach")}" alt="Kru Daeng"><div class="gtxt"><b>🔓 The camp is settled in. New things unlocked</b>
+    <ul>${typeof lean2==="function"&&lean2()?"":"<li><b>Kru Daeng's advice</b> shows on the camp page every week</li>"}<li><b>Boxing news</b> runs along the top, with what's going on around the camp</li>${typeof xmasOn==="function"&&xmasOn()?`<li>The <b>Christmas event</b> is open</li>`:""}<li>Name and dress your manager in <b>Settings → Edit character</b></li></ul></div>
     <button class="xbtn" data-act="obseen" aria-label="Close">✕</button></section>`;}
 function homeHTML(){const R=roster(G);
-  let guide="";
-  if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)){
-    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng</b><p>Finish the three jobs in the "This week" card, then end the week. When you have time, take a fighter out from the Characters tab.</p></div><button class="xbtn" data-act="hideguide" aria-label="Hide this week's tips">✕</button></section>`;}
-  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips();const i=UI.tipIdx%T.length;const t=T[i];
+  let guide="";const nb=coachOn()&&G.guideHidden!==G.week&&typeof nbStep==="function"?nbStep():null;
+  if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)&&!nb){
+    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Kru Daeng"><div class="gtxt"><b>Kru Daeng</b><p>Three things each week: set her training, pick a camp activity, take a fight. Then end the week.</p></div><button class="xbtn" data-act="hideguide" aria-label="Hide this week's tip">✕</button></section>`;}
+  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips(),urgent=T.find(x=>x.p>=9);const i=UI.tipIdx%T.length;const t=nb&&!urgent?nb:T[i]; /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng</b><p>${esc(t.t)}</p>
       <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}</div></div>
       <button class="xbtn" data-act="hideguide" aria-label="Hide this week's tips">✕</button></section>`;}
@@ -10513,10 +10522,11 @@ function campRankHTML(seg){const T=campTable(G),R=G.campRk||{},prev=R.prev||{},m
 function fanWallHTML(){const W=typeof FANS!=="undefined"&&FANS&&Array.isArray(FANS.wall)?FANS.wall.filter(x=>x&&x.n).slice(0,40):[];if(!W.length)return "";
   return `<section class="px card fanwall"><h3>🧱 The Fan Wall</h3><p class="meta">Baiyok left the right corner of the wall for whoever hadn't arrived yet. Now it's full of fans' names from Discord.</p><ul class="fwlist">${W.map(x=>`<li><b>${esc(x.n)}</b>${x.why==="win"?"<small>Won Coach Daeng's challenge</small>":x.why==="chat"?"<small>Chat-room regular</small>":""}</li>`).join("")}</ul></section>`;}
 function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G.region?(REGION.bondSync(G),REGION.peopleIds(G)):[];const xlP=typeof XL_IDS!=="undefined"?XL_IDS.filter(id=>xlOn(G,id)).map(id=>G.F[id]):[];const met=[...CANON_IDS.map(id=>G.F[id]).filter(f=>f&&f.met),...rgP.map(id=>G.F[id]).filter(Boolean),...xlP];const xl=f=>typeof xlIs==="function"&&xlIs(f.id),rgc=f=>!CANON_IDS.includes(f.id)&&!xl(f),out=f=>rgc(f)&&f.camp!=="player"; /* v1.91.122: Baiyok and Pailin join the list once they open up */ /* v1.91.30 (Man): regional champions you know and can chat with are in the Characters tab — at her own camp until she moves in */
-  return `<div class="card-h"><p class="meta">Spend time with one person per week · Once you are close, they will sometimes text you first</p>${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 Card album ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${G.freeUsed?"<span class=\"pill\">Free time: used</span>":"<span class=\"pill gold\">Free time: 1 left</span>"}</div>
+  const hg=typeof featOn!=="function"||featOn("hang");
+  return `<div class="card-h">${hg?`<p class="meta">Spend time with one person per week · Once you are close, they will sometimes text you first</p>`:""}${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 Card album ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${!hg?"":G.freeUsed?"<span class=\"pill\">Free time: used</span>":"<span class=\"pill gold\">Free time: 1 left</span>"}</div>
    <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="View profile of ${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"New outfit\"></i>":""}</button>
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"Sirichai Camp"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"Golden Tiger":"Independent"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
-      <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">Profile</button><button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"Meet her in her region":isAway(G,f.id)?"Away":"Hang out"}</button>${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"Given":"Gift"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"New chat":isAway(G,f.id)?"Not answering":canChatLov(f)||canChatTell(f)?"Chat":(f.bond||0)<CHAT_BOND?"Not close yet":"No messages"}</span>${nw?'<i class="dot"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">Break up</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">Break up</button>`:""}</div></div></section>`).join("")}</div>`;}
+      <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">Profile</button>${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"Meet her in her region":isAway(G,f.id)?"Away":"Hang out"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"Given":"Gift"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"New chat":isAway(G,f.id)?"Not answering":canChatLov(f)||canChatTell(f)?"Chat":(f.bond||0)<CHAT_BOND?"Not close yet":"No messages"}</span>${nw?'<i class="dot"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">Break up</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">Break up</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">Likes</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">Dislikes</i>":"";
   return `<h2>Time with ${esc(f.name)}</h2><p class="meta">Choose where to go together</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>Visit her at the hospital</b><small>Still hurt for ${f.injury} more weeks · free</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 Unlocks at ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"Free"}</small></button>`;}).join("")}</div>`;}
 // v1.33: what each camp level brings, so upgrades feel like a goal
@@ -11320,7 +11330,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="tlmonth"){foot=true;body=tlMonthBody(m);}
   if(m.type==="loan"){foot=false;body=loanModalHTML();} /* v1.91.495: tiered loan, see vault.js */
   if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip||!C?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="Skip scene"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
-   <div class="cr-res"><h2>${esc(a.name)}</h2><p class="cr-note">${esc(m.note)}</p>${a.cost?`<p class="meta">Costs ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">Great!</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
+   <div class="cr-res"><h2>${esc(a.name)}</h2>${m.d&&m.d.length?campDiffHTML(m.d):""}${m.d&&m.d.length&&!CNOTE_KEEP.has(m.k)?"":`<p class="cr-note">${esc(m.d&&m.d.length?cnoteRest(m.note,m.d):m.note)}</p>`}${a.cost&&!(m.d&&m.d.length)?`<p class="meta">Costs ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">Great!</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
   if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
   if(m.type==="endwarn"){foot=false;body=`<h2>End the week now?</h2><ul class="mlist ewgo">${m.todo.map(t=>{const g=TODO_GO[t];return `<li><span>${t}</span>${g?`<button class="btn sm" data-act="ewgo" data-v="${g[0]}">${g[1]} ▸</button>`:""}</li>`;}).join("")}</ul><p class="meta">You can skip without penalty, but you might miss chances this week</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> Don't ask again (turn back on in Settings)</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">Go back</button><button class="btn primary" data-act="endgo">End week now</button></div>`;}
   if(m.type==="signwarn"){const f=G.F[m.id],net=weeklyNet(G)-f.wage;foot=false;
@@ -11616,7 +11626,7 @@ function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mo
 function afterWeekFlow(){playHonorQueue(afterWeekFlowMain);}
 function afterWeekFlowMain(){if(typeof cardCheck==="function"){const got=cardCheck(G);if(got.length){G.cardPend=(G.cardPend||[]).concat(got);}}if(typeof mailWeekly==="function"&&!G.ended)mailWeekly(G);if(typeof chatWeekly==="function"&&!G.ended)chatWeekly(G);runEvents(played=>{const fin=()=>{if(G.ended){startEnding();return;}
     if(typeof cardCheck==="function"){const g2=cardCheck(G);if(g2.length)G.cardPend=(G.cardPend||[]).concat(g2);}relTierCheck();if(G.casual)G.newCerts=[];if((G.newCerts||[]).length){const n=G.newCerts.map(k=>CAMP_AWARDS[k]?CAMP_AWARDS[k].name:k);G.newCerts=[];setTimeout(()=>toast(`📜 Certificate received: ${n.join(", ")} · see them in the Trophy Room`),600);}if(typeof OUTFITS!=="undefined"){G.outSeen=G.outSeen||{};const nu=Object.keys(OUTFITS).filter(k=>k!=="base"&&k!=="heart"&&!G.outSeen[k]&&outfitOk(G,null,k));nu.forEach(k=>G.outSeen[k]=1);if(nu.length)setTimeout(()=>toast(`New outfit unlocked: ${nu.map(k=>OUTFITS[k].name).join(", ")} · change it in the fighter profile, "Outfit" tab`),400);}if(UI.relUp&&UI.relUp.length){const m=UI.relUp.join(" / ");UI.relUp=[];setTimeout(()=>toast("♥ "+m),300);}
-    if(G.levelUps&&G.levelUps.length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");UI.modal={type:"levelup",ids};}else if((G.cardPend||[]).length){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}render();};
+    if(G.levelUps&&G.levelUps.length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");UI.modal={type:"levelup",ids};}else if((G.cardPend||[]).length&&(typeof featOn!=="function"||featOn("cards"))){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}render();};
     const go=()=>coachBackScene(()=>staffBackScene(()=>sgCeleScene(()=>aftermathScene(()=>tiredScene(()=>rinScene(()=>contestScene(()=>regionScenes(()=>sportsDayYear(()=>waiKhruYear(()=>yearBonus(fin)))))))))));if(played)go();else weeklyExtra(go);});}
 // v1.90 (hidden): regional chapter story beats that land at the end of a week (gala, contract…) — region.js loads on demand
 function regionScenes(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */if(G.ended||!G.region||!regionOn()){done();return;}regionLoad().then(R=>{if(R.weekScene)R.weekScene(G,done);else done();},()=>done());}
@@ -12852,7 +12862,7 @@ document.addEventListener("keydown",e=>{
     /* v1.91.284: number keys pick a scene choice (1 = top), Enter starts the bout on the pre-fight screen */
     if(/^[1-9]$/.test(e.key)&&UI.scene&&!document.querySelector(".overlay")){const cs=[...document.querySelectorAll('[data-act="vchoose"]')].filter(b=>b.offsetParent);const c=cs[+e.key-1];if(c){e.preventDefault();c.click();return;}}
     if(e.key==="Enter"&&!UI.scene&&!document.querySelector(".overlay")&&!(e.target&&e.target.closest&&e.target.closest("button,a,summary,[role=button]"))){const fs=document.querySelector('[data-act="fstart"]');if(fs&&!fs.disabled&&fs.offsetParent){e.preventDefault();fs.click();return;}}
-    if(G&&/^[1-5]$/.test(e.key)&&!UI.modal&&!UI.scene&&!UI.fight&&!document.querySelector(".overlay,.vn,.montage,.fight")){const k=TABS[+e.key-1];if(k&&UI.tab!==k[0]){e.preventDefault();ACT.tab({v:k[0]});}return;}
+    if(G&&/^[1-5]$/.test(e.key)&&!UI.modal&&!UI.scene&&!UI.fight&&!document.querySelector(".overlay,.vn,.montage,.fight")){const k=TABS[+e.key-1];if(k&&UI.tab!==k[0]){e.preventDefault();ACT.tab({v:k[0],key:1});}return;}
   }
   if(!G&&UI.title==="tap"&&(e.key===" "||e.key==="Enter")){e.preventDefault();ACT.tapstart();return;}
   if(UI.scene&&!(UI.scene.cur&&UI.scene.cur.choice)&&(e.key===" "||e.key==="Enter")){e.preventDefault();sceneNext();return;}
@@ -22361,11 +22371,14 @@ const ACT_START=["class","rest","drum","promo","run","merit"];
   const known=new Set(ACT_GRP.flatMap(g=>g[3])),extra=all.filter(([k])=>!known.has(k)).map(([k])=>k);
   const groups=[...ACT_GRP,...(extra.length?[["etc","✨","Special",extra]]:[])];const opn=UI.actGrp||null;
   const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}
-     <b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small></button>`;};
+     <b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small></button>`;};
   const ok=k=>{const a=CAMP_ACTIONS[k];return a&&vis([k,a])&&!campActLocked(G,a);};
   const hist=(G.actHist||[]).filter(ok),top=[...hist,...ACT_START.filter(k=>ok(k)&&!hist.includes(k))].slice(0,6);
   const sec=groups.map(([g,ic,n,keys])=>{const L=keys.map(k=>[k,CAMP_ACTIONS[k]]).filter(([k,a])=>a&&vis([k,a])),op=L.filter(([k,a])=>!campActLocked(G,a)),lk=L.filter(([k,a])=>campActLocked(G,a));if(!L.length)return "";
     return `<details class="agrp" data-grp="${g}" ${opn===g?"open":""}><summary><span>${ic} ${n}</span><small>${op.length}/${L.length}</small></summary><div class="acts">${op.map(card).join("")}${lk.slice(0,1).map(card).join("")}</div></details>`;}).join("");
+  /* v1.91.516: a new camp has only a handful open — show them all, plus the next one, with no folded groups */
+  if(typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=8){const op=all.filter(([k,a])=>!campActLocked(G,a)&&k!=="rest"),nx=all.filter(([k,a])=>campActLocked(G,a)&&w1Of(G,a)>G.week).sort((x,y)=>w1Of(G,x[1])-w1Of(G,y[1]))[0];
+    return `<h2>Camp activities</h2><p class="meta">One a week</p><div class="acts">${[...op,["rest",CAMP_ACTIONS.rest],...(nx?[nx]:[])].map(card).join("")}</div>`;}
   return `<h2>Camp activities</h2><div class="ahead"><small>Pick 1 per week</small><span class="gbar"><i style="width: ${Math.round(openN/all.length*100)}%"></i></span><small>Open ${openN}/${all.length}</small></div>
     ${top.length?`<h4 class="agtop">${hist.length?"Used often":"Suggested"}</h4><div class="acts">${top.map(k=>card([k,CAMP_ACTIONS[k]])).join("")}</div>`:""}
     <h4 class="agtop">All <small>tap a group to open</small></h4>${sec}`;};}
@@ -23613,6 +23626,9 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
     if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"One more way to grow closer. Tap the <b>People</b> tab"};
     return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"Give each girl one <b>gift</b> a week. Something she likes raises closeness a lot — see what each girl likes in her <b>Profile</b>"};}
+  /* v1.91.516: week 6 — the camp page opens (the two-way upgrade choice pops up there: unlock.js) */
+  if(typeof upFirstDue==="function"&&upFirstDue()&&!UI.modal&&UI.tab!=="camp")
+    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"The <b>Camp</b> page is open. Let's make the first upgrade. Tap the <b>Camp</b> tab"};
   return null;}
 let gtCur=null;
 function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
@@ -23700,6 +23716,30 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 {const _s=gtStep;gtStep=function(){return _s()||scTutStep();};}
 {const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+
+/* v1.91.516 (playtest: "have steps you just repeat, and make the player follow them one by one") — weeks 2 and 3 of a new camp walk the whole
+   weekly loop with the ring: train → (camp activity) → take a fight → end the week. From week 4 Kru Daeng's line on the home page takes over. */
+function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week<2||G.week>3||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
+  const M=UI.modal,w3=G.week===3,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
+  if(G.week===2&&!gtDone("w2"))return null;
+  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the zone. Better timing, better gains":"Training done. Press <b>OK</b>."};
+  if(M&&M.type==="tpick"&&f&&!w3){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"You choose which stat to raise. Try <b>Kick</b>: her kicking will grow fastest"};
+    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Confirm</b>"};}
+  if(M)return null;
+  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:w3?"Same as last week: training first. Tap the <b>Train</b> tab":"Every week starts with training. Tap the <b>Train</b> tab"};
+    return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:w3?"This time the choice is yours. Tap the <b>training plan</b>":"Tap the <b>training plan</b>"};}
+  if(!G.campUsed){if(UI.tab!=="home")return {k:"l_home",mode:"tap",sel:[tab("home")],t:"Next, a camp activity. Tap the <b>Home</b> tab"};
+    return {k:"l_act",mode:"tap",sel:[".hs-camp"],t:"Tap <b>Camp activity</b>. Green is what you gain, orange is what it costs"};}
+  const o=loopOffer();
+  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"Someone wants to fight us. Tap the <b>Fights</b> tab"};
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"You can handle this one. A win pays cash and fame. Tap <b>Accept</b>"};}
+  return {k:"l_end",mode:"tap",sel:[".endweek"],t:w3?"Do the same every week, and new things will open one at a time. Tap <b>End week</b>":"All done. Tap <b>End week</b> and see how much she improved"};}
+/* the easiest offer on the table; none is ringed when a fight is booked or every opponent is clearly stronger */
+function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=.4;
+  for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>=r){r=x;best=o;}}return best;}
+{const _s=gtStep;gtStep=function(){return _s()||loopStep();};}
+{const _p=ACT.preset;if(_p)ACT.preset=function(d){if(gtOn()&&d&&d.v==="kick")gtMark("l_kick");return _p.apply(this,arguments);};}
 
 /* v1.91.326 (Man: 3 players were still on 1.91.289 / 1.91.317 — tabs left open for days never reload)
    Ask version.json (no cache) on start, every 10 minutes and whenever the tab comes back into view.
@@ -25315,8 +25355,19 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
    when a feature opens, Kru Daeng explains it in two or three lines and its button carries a "ใหม่" tag until it is first used.
    Old saves keep everything open. Quick Mode is untouched. */
 const FEAT_WK={gift:2,staff:3,fac:3,dgift:4,cards:5,merch:7,decor:9,hall:11};
+/* v1.91.516 (Man: "open them one at a time"): camps started from this version (G.lean.v 2) get ONE new thing a week —
+   1 train + first fight · 2 camp activity · 3 characters + chat · 4 a day out · 5 gifts · 6 camp page · 7 daily gift · 8 cards · 9 goods · 10 decor · 11 trophies.
+   Camps already running keep the timetable they started with. */
+const FEAT_WK2={hang:4,gift:5,staff:6,fac:6,dgift:7,cards:8,merch:9,decor:10,hall:11};
+const TLOCK_PX=typeof pxIcon==="function"?pxIcon(["..kkkk..",".k....k.",".k....k.","kkkkkkkk","kyyyyyyk","kyykkyyk","kyyyyyyk","kkkkkkkk"],{k:"#8d7fb0",y:"#4a3f68"}):"";
+const TAB_WK={people:3,camp:6};
+const lean2=()=>!!(typeof G!=="undefined"&&G&&!G.casual&&G.lean&&G.lean.v>=2);
+/* a tab stays in its place, dimmed with a padlock, until its week — or until the story sends the player there (then it stays open) */
+function tabLocked(k){if(!lean2()||!TAB_WK[k]||gameWeek(G)>=TAB_WK[k]||(G.lean.op&&G.lean.op[k]))return false;
+  if(UI.tab===k){G.lean.op=G.lean.op||{};G.lean.op[k]=1;return false;}return true;}
 const FEAT_NAME={gift:"Gift",staff:"Team",fac:"Upgraded ",dgift:"Daily gift box",cards:"Guard",merch:"Merch",decor:"Decor",hall:"The "};
-function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=FEAT_WK[k];if(w==null)return true;
+function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
+  if((k==="staff"||k==="fac")&&G.lean.op&&G.lean.op.camp)return true;
   if(k==="hall"&&Object.values(G.champ||{}).length)return true; /* the trophy room opens early with the first belt */
   if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean))return true; /* v1.91.488: …or with the first achievement badge */
   return gameWeek(G)>=w;}
@@ -25335,7 +25386,7 @@ const FEAT_TEACH={
  hall:[["coach","Every trophy and certificate is up in the trophy room now."],["coach","The \"Trophies\" tab under Camp shows what we've won and the certificates still missing."]]};
 for(const [k,L] of Object.entries(FEAT_TEACH))EVENTS.push({id:"feat_"+k,pri:72,look:"casual",bg:"camp",
   when:G=>!!(G&&G.lean&&!G.casual&&featOn(k)&&!(G.lean.taught||{})[k]),
-  steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;if(k==="staff")G.lean.nb.fac=1;}},{n:"nar",t:`Kru Daeng walks over with his old notebook · New: ${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
+  steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;if(k==="staff")G.lean.nb.fac=1;if(k==="cards"&&lean2())G.cardPend=[];/* cards found before the album opened wait in it, not in a row of pop-ups */}},{n:"nar",t:`Kru Daeng walks over with his old notebook · New: ${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
 /* sparring is taught to everyone (old saves too) the first time the camp has two fighters */
 EVENTS.push({id:"feat_spar",pri:71,look:"train",bg:"gym",when:G=>!!(G&&!G.casual&&roster(G).length>=2),
   steps:[{n:"coach",t:"We've got two fighters now. Let them spar. A heavy bag never hits back."},
@@ -25345,6 +25396,58 @@ EVENTS.push({id:"feat_spar",pri:71,look:"train",bg:"gym",when:G=>!!(G&&!G.casual
 /* clear the "ใหม่" tag when the feature is first used */
 if(typeof ACT!=="undefined"){const wrap=(a,k)=>{const o=ACT[a];if(!o)return;ACT[a]=d=>{const kk=typeof k==="function"?k(d):k;if(kk&&featNew(kk)){featSeen(kk);try{save();}catch(e){}}return o(d);};};
   wrap("csub",d=>d&&d.v);wrap("giftpick","gift");wrap("dgift","dgift");wrap("album","cards");wrap("tview",d=>d&&d.v==="spar"?"spar":null);}
+
+/* ================= v1.91.516 (playtest: "hard to understand, what do I do next?") — Kru Daeng's one next step on the home page =================
+   One line: what to do, what it gives, a button that goes there. Each step stops showing once the player has done it in three weeks;
+   when all are learned his normal weekly advice takes over. New camps only (G.lean.v 2). */
+const NB_N=3;
+const NEXT_OPEN={2:"Camp activities",3:"Chat with your fighters",4:"Days out",5:"Gift",6:"Camp",7:"Daily gift box",8:"Guard",9:"Camp goods",10:"Decorate the camp",11:"Trophy Room"};
+function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.lean.did||{},R=roster(G),f=R.find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));
+  const learn=k=>(D[k]||0)<NB_N;
+  if(f&&learn("train"))return {t:`${f.name} hasn't trained this week. Training raises her stats.`,act:{k:"tab",v:"train",label:"Go to training"}};
+  if(G.week>1&&!G.campUsed&&learn("act"))return {t:"Pick one camp activity. It gives cash or raises stats.",act:{k:"campacts",label:"Choose activity"}};
+  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {t:"You have fight offers. Take a green-tag opponent first: easier to beat, and it pays cash and fame.",act:{k:"tab",v:"fights",label:"See opponents"}};
+  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {t:`All done. You can end the week.${n?` Opens next week: ${n}`:""}`,act:{k:"endweek",label:"End week"}};}
+  return null;}
+/* counted when the week closes, from what the player really did */
+{const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);
+    if(R.some(f=>trLocked(f)))D.train=(D.train||0)+1;if(G.campUsed)D.act=(D.act||0)+1;if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))D.fight=(D.fight||0)+1;}}catch(e){}
+  return _wf.apply(this,arguments);};}
+Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"Camp":"Portrait"} Opens week ${TAB_WK[d.v]}`);}});
+{const _t=ACT.tab;ACT.tab=function(d,e){if(d&&d.key&&tabLocked(d.v))return ACT.tablock(d);return _t.apply(this,arguments);};}
+
+/* ================= v1.91.516 (playtest: "why do the camp activities, what do I get?") — everyone: the card says what it gives (green) and costs (orange),
+   the result screen shows the numbers that moved, before and after ================= */
+const ACT_GIVE={class:["Cash +฿1,000","Fatigue +6"],rest:["Fatigue −4"],drum:["Kick, punch, stardust"],run:["Speed, stamina, stardust"],somtam:["Cash, fame, stardust"],live:["Sales cash, stardust"],promo:["Fame +0.6"],repair:["Camp looks better, morale +3"],
+ merit:["Morale +5, trust +1"],clip:["Fame +0.9","Fatigue +3"],spar:["EXP +25 for everyone","Fatigue +8"],ladies:["Cash +฿2,500","Fatigue +5"],massage:["Fatigue −12, morale +3"],media:["Fame +2, morale +4"]};
+function actGive(k){if(!ACT_GIVE[k]||(typeof actTier==="function"&&actTier(G,k)))return "";const [a,b]=ACT_GIVE[k];return `<em class="agv">${a}</em>${b?` <em class="acs">${b}</em>`:""}`;}
+function campSnap(){const R=roster(G),av=k=>R.length?R.reduce((s,f)=>s+(f[k]||0),0)/R.length:0;
+  return {cash:G.cash,rep:G.rep||0,dust:G.dust||0,beauty:(G.camp&&G.camp.beauty)||0,fat:av("fatigue"),mor:av("morale"),tr:av("trust"),a:Object.fromEntries(R.map(f=>[f.id,{...f.a}])),inj:R.reduce((s,f)=>s+(f.injury||0),0)};}
+function campDiff(s){const e=campSnap(),L=[],row=(n,x,y,fx,bad)=>{const X=fx(x),Y=fx(y);if(X!==Y)L.push([n,X,Y,(y>x)!==!!bad]);};
+  const r0=x=>String(Math.round(x)),r1=x=>x.toFixed(1),r2=x=>x.toFixed(2);
+  row("Cash",s.cash,e.cash,fmt);row("Fame",s.rep,e.rep,r1);
+  const up={};for(const f of roster(G)){const o=s.a[f.id];if(!o)continue;for(const k in f.a)if(Math.abs(f.a[k]-(o[k]||0))>.004)(up[k]=up[k]||[]).push([f,o[k],f.a[k]]);}
+  for(const k in up)if(ATTR_LABEL[k]){const [f,x,y]=up[k].sort((p,q)=>(q[2]-q[1])-(p[2]-p[1]))[0];row(`${ATTR_LABEL[k]} · ${f.name}`,x,y,r2);}
+  row("Fatigue",s.fat,e.fat,r0,1);row("Morale",s.mor,e.mor,r0);row("Trust",s.tr,e.tr,r0);row("Camp looks",s.beauty,e.beauty,r0);row("Stardust",s.dust,e.dust,r0);
+  return L.slice(0,6);}
+const campDiffHTML=L=>`<ul class="cdiff">${L.map(([n,x,y,ok])=>`<li class="${ok?"up":"dn"}"><span>${esc(n)}</span><b><i>${x}</i> → ${y}</b></li>`).join("")}</ul>`;
+/* the numbers replace the note, except where the note says something the numbers can't */
+const cnoteRest=(t,L)=>String(t||"").split(" · ").filter(p=>!L.some(r=>p.startsWith(r[0]+" ")&&/\d$/.test(p))).join(" · ");
+const CNOTE_KEEP=new Set(["promo","tape","clinicday","live","ramfuk","spar"]);
+{const _ca=ACT.campact;ACT.campact=function(d){const s=campSnap(),r=_ca.apply(this,arguments);try{const M=UI.modal;if(M&&M.type==="campres"&&M.k===d.v){M.d=campDiff(s);render();}}catch(e){}return r;};}
+
+/* v1.91.516 (playtest: "when the camp page opens, tell me what each upgrade gives") — the first visit offers two ways, side by side, then shows the number that moved */
+function upFirstDue(){return lean2()&&(G.season||1)===1&&G.week>=6&&G.week<=9&&!gtDone("cp")&&!(G.fac.gym||0)&&!(G.fac.classroom||0);}
+function upFirstOpt(){const cap=studentCap(G),d=studentDemand(G),n=Math.max(0,Math.min(d,cap+3)-Math.min(d,cap));
+  return {gym:{ic:"💪",t:"Fighters improve faster",row:["Training results","+0%","+10%"]},
+   classroom:{ic:"🏫",t:"Earn more each week",row:["Student places",String(cap),String(cap+3)],x:n?`Students: ${n} waiting to join, adds ${fmt(n*studentFee(G))} per week`:`Each student pays ${fmt(studentFee(G))} per week`}};}
+XMODAL.upfirst=m=>{if(m.done){const [n,x,y]=m.row;return {foot:false,body:`<div class="campres skip"><div class="cr-res"><h2>Upgraded ${esc(FACILITIES[m.done].name)}</h2>${campDiffHTML([[n,x,y,true],["Cash",fmt(m.c0),fmt(G.cash),false]])}
+    <p class="cr-note">More upgrades are under the Upgrade button on this page</p><div class="mfoot"><button class="btn primary" data-act="closeModal">Great!</button></div></div></div>`};}
+  const O=upFirstOpt();return {foot:false,body:`<h2>Your first camp upgrade</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> Two ways to go. You can do the other one later.</span></div>
+   <div class="upf">${Object.entries(O).map(([k,o])=>{const c=FACILITIES[k].cost[0];return `<button class="actbtn" data-act="upfirst" data-v="${k}" ${G.cash<c?"disabled":""}><small>${o.t}</small><b>${o.ic} ${FACILITIES[k].name}</b><span class="upr">${o.row[0]} <i>${o.row[1]}</i> → <em class="agv">${o.row[2]}</em></span>${o.x?`<small>${o.x}</small>`:""}<span class="goldt">${fmt(c)}</span></button>`;}).join("")}</div>
+   <p class="meta">Cash now: ${fmt(G.cash)}</p><div class="mfoot"><button class="btn ghost" data-act="closeModal">Later</button></div>`};};
+Object.assign(ACT,{upfirst:d=>{const o=upFirstOpt()[d.v];if(!o)return;const c0=G.cash;if(!buyFacility(G,d.v))return;save();AU.sfx("level");UI.modal={type:"upfirst",done:d.v,row:o.row,c0};render();}});
+{const _t=ACT.tab;ACT.tab=function(d){const due=d&&d.v==="camp"&&upFirstDue();const r=_t.apply(this,arguments);if(due&&UI.tab==="camp"&&!UI.modal){gtMark("cp");featSeen("staff");featSeen("fac");UI.modal={type:"upfirst"};save();render();}return r;};}
 
 /* v1.91.457 (Man: "camp happenings like Stardew Valley — a card that pops up, not a conversation every time"):
    small camp incidents are one card each — a picture icon, a title, a line or two, what it did — tap once and go on.
@@ -25362,7 +25465,7 @@ const POP_EV=[
  {id:"bags",ic:"🥊",t:"Donated heavy bags",d:"A camp in town got new bags and dropped off three old ones.",fx:G=>{for(const f of roster(G))f.morale=Math.min(100,f.morale+2);return "A bag for everyone: morale +2";}},
  {id:"brownout",ic:"💡",t:"Half-day brownout",d:"The gym is dim, so Kru Daeng switches everyone to shadowboxing.",fx:G=>{for(const f of roster(G))f.a.iq=Math.min(stCap(f),f.a.iq+.05);return "Shadowboxing all afternoon: everyone Ring IQ +0.05";}},
 ];
-function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=4));}
+function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=(G.lean.v>=2?8:4)));}
 /* weekly roll (called from the week's training phase): about 15% a week, never two weeks running, never the same card twice in a row */
 function popWeek(G,rng){if(!popOn(G))return;G.popWk=G.popWk||0;const now=gameWeek(G);if(now-G.popWk<3)return;if((rng?rng():Math.random())>.15)return;
   const pool=POP_EV.filter(e=>e.id!==G.popLast);const e=pool[Math.floor((rng?rng():Math.random())*pool.length)];if(!e)return;

@@ -14,7 +14,7 @@ const POP_EV=[
  {id:"bags",ic:"🥊",t:"มีคนบริจาคกระสอบเก่า",d:"ค่ายในเมืองเปลี่ยนกระสอบใหม่ เลยยกของเก่าสามใบมาให้",fx:G=>{for(const f of roster(G))f.morale=Math.min(100,f.morale+2);return "กระสอบพอทุกคน กำลังใจ +2";}},
  {id:"brownout",ic:"💡",t:"ไฟตกครึ่งวัน",d:"ห้องซ้อมมืดสลัว ครูแดงเลยให้ซ้อมเงาแทน",fx:G=>{for(const f of roster(G))f.a.iq=Math.min(stCap(f),f.a.iq+.05);return "ซ้อมเงาทั้งบ่าย ทุกคนไหวพริบ +0.05";}},
 ];
-function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=4));}
+function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=(G.lean.v>=2?8:4)));}
 /* weekly roll (called from the week's training phase): about 15% a week, never two weeks running, never the same card twice in a row */
 function popWeek(G,rng){if(!popOn(G))return;G.popWk=G.popWk||0;const now=gameWeek(G);if(now-G.popWk<3)return;if((rng?rng():Math.random())>.15)return;
   const pool=POP_EV.filter(e=>e.id!==G.popLast);const e=pool[Math.floor((rng?rng():Math.random())*pool.length)];if(!e)return;

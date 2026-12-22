@@ -1007,7 +1007,7 @@ const dif=G=>DIFF[(G&&G.diff)||"normal"]||DIFF.normal;
 function srand(G,salt){return mulberry32((((G&&G.seed)||1)+((G&&G.week)||0)*7919+(salt|0)*104729)>>>0)();}
 function newGame(opts){
   const seed=(opts.seed??Math.floor(Math.random()*1e9))>>>0;const rng=mulberry32(seed);
-  const G={v:1,timeV:3,snubV:2,dmSeenSeason:1,dmSeen:{},seed,week:1,diff:opts.diff||"normal",player:{name:opts.name||"トン",gender:opts.gender||"m"},cash:60000,debt:120000,rep:5,lean:{v:1,nb:{},taught:{}},
+  const G={v:1,timeV:3,snubV:2,dmSeenSeason:1,dmSeen:{},seed,week:1,diff:opts.diff||"normal",player:{name:opts.name||"トン",gender:opts.gender||"m"},cash:60000,debt:120000,rep:5,lean:{v:2,nb:{},taught:{},op:{},did:{}},
     fac:{gym:0,airgym:0,recovery:0,classroom:0,brand:0,dorm:0,kitchen:0,hill:0,video:0,ring:0,clinic:0,shrine:0,van:0,sauna:0,lights:0,hall:0,daeng:1,assistants:0},stu:1,staff:[],rankMove:{A:{},B:{}},camp:{beauty:0},campUsed:null,levelUps:[],avatar:opts.avatar||null,F:{},rank:{A:{},B:{}},qual:{A:[],B:[]},finalists:{A:[],B:[]},semis:{A:[],B:[]},champ:{},
     bookings:[],offers:[],log:[],flags:{},seen:{},freeUsed:false,negWeeks:0,history:[],honors:[],awards:[],ended:null,lastReport:null,romance:null,lovers:[],lovWk:{},cardRd:2};
   for(const [id,d] of Object.entries(CANON))G.F[id]=baseFighter(id,d);
@@ -1316,7 +1316,10 @@ const CAMP_ACTIONS={
   waikhru:{name:"守り神の祠でワイクルーの儀式",desc:"全員の士気 +8 · 信頼 +2 · 名声 +1",cost:3000,fac:["shrine",1]},
 };
 /* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
-const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):a.w1&&(G.season||1)===1&&G.week<a.w1?`開始 第${a.w1}`:a.yt&&!ytIn(G,a.yt)?"PM2.5の煙害シーズンのみ":a.rep&&G.rep<a.rep?`名声 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` レベル ${a.fac[1]}`:""}`:"";
+/* v1.91.516 (playtest: "too much at once"): camps started from this version (G.lean.v 2) open one activity a week in year 1; older saves keep w1 */
+const W1_V2={run:3,promo:4,merit:5,repair:6,somtam:7,live:9};
+const w1Of=(G,a)=>{if(G.lean&&G.lean.v>=2)for(const k in W1_V2)if(CAMP_ACTIONS[k]===a)return W1_V2[k];return a.w1;};
+const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`開始 第${w1Of(G,a)}`:a.yt&&!ytIn(G,a.yt)?"PM2.5の煙害シーズンのみ":a.rep&&G.rep<a.rep?`名声 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` レベル ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||(A.cost>0&&G.cash<A.cost)||campActLocked(G,A))return null; /* v1.91.470 (Man): a free activity works even when the camp is in the red */G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="みんなひと息ついた。疲労が少し減った";}
   if(k==="ramfuk"){const t=typeof ramTeachDo==="function"?ramTeachDo(G):null;G.ramLastTeach=t;note=t?`${t.who}が型を教えた${RAM[t.k].name} · ジムが新しい型を習得、誰でも持っていける · 全員の士気 +2`:"今日は教えられるコーチがいない";}
@@ -9314,7 +9317,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.515";
+const VERSION="1.91.516";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9900,6 +9903,9 @@ const TODO_SHORT={"一部の選手の練習メニューが未確定":"練習を�
 /* v1.91.41x (Man): the button is back to one line "(เหลือ N อย่าง)"; the names of what is left are its tooltip */
 /* v1.91.41x (Man): the end-week warning stays, each item gets a button to its page (train tab / camp activity / fights tab) */
 const TODO_GO={"一部の選手の練習メニューが未確定":["train","練習へ"],"ジム活動を選んでいない":["campact","活動を選ぶ"],"試合の予定がない":["fights","試合へ"]};
+/* v1.91.516 (playtest: "what is left to do?"): one line still, but it says the names */
+const TODO_BTN={"一部の選手の練習メニューが未確定":"練習","練習メニューが未確定":"練習","ジム活動を選んでいない":"活動","試合の予定がない":"試合"};
+const todoBtn=()=>weekTodo().map(t=>TODO_BTN[t]||t).join(" · ");
 const todoShort=()=>weekTodo().map(t=>TODO_SHORT[t]||t).join(" · ");
 // v1.15: what reputation actually does, and what it unlocks next
 function repSteps(){const L=Object.values(CAMP_ACTIONS).filter(a=>a.rep&&!a.fac).map(a=>[a.rep,"活動："+a.name]);L.push([14,"地元テレビがジムの取材を申し込み（イベント）"],[20,"郡の新聞にジムの記事 · 生徒が増える"],[30,"試合のオファーが1人3件に"],[36,"県のテレビがマネージャーにインタビュー"],[50,"定期スポンサー ฿1,500/週"],[60,"県の優秀ジム認定 · スポンサー ฿2,500/週"],[80,"北部じゅうに名が知れる · スポンサー ฿4,000/週"]);return L.sort((a,b)=>a[0]-b[0]);}
@@ -9918,6 +9924,7 @@ function hubHTML(){
   const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
   /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
   if(G.casual&&typeof qTabDots==="function"&&G.F[casPick(G)])Object.assign(dots,qTabDots(G.F[casPick(G)]));
+  const tlk=k=>!G.casual&&typeof tabLocked==="function"&&tabLocked(k);if(tlk(UI.tab))UI.tab="home";for(const k in dots)if(tlk(k))dots[k]=false;
   /* v1.91.480 (Man: "make it easy to understand"): every week, only the next unfinished job gets a dot (train → fights → camp activity → people) */
   if(!G.casual){const nx=["train","fights","home","people"].find(k=>dots[k]);for(const k in dots)dots[k]=k===nx;}
   return `<header class="hud"><div class="hud-in">
@@ -9925,9 +9932,9 @@ function hubHTML(){
     <div class="wk"><strong class="num">第${Math.min(G.week,52)}<small> / ${typeof seasonWord==="function"?seasonWord():"シーズン"} ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
     <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>所持金 ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="お金が尽きるまで約${weeksLeft()}週">⚠</i>`:""}</b></button><button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>名声 ▸</span><b class="num">${G.rep.toFixed(1)}</b></button></div>
     <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="デイリーギフト">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="郵便受け${mailBadge()?` ${mailBadge()}通の新着`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="設定">${icon("gear")}</button></div>
-    <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek"${weekTodo().length?` title="残り：${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`選考戦へ ▸`:weekTodo().length?`週を終える ▸ <small>（残り${weekTodo().length}件）</small>`:"準備OK · 週を終える ▸"}</button>
+    <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek"${weekTodo().length?` title="残り：${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`選考戦へ ▸`:weekTodo().length?`週を終える ▸ <small>(残り: ${todoBtn()})</small>`:"準備OK · 週を終える ▸"}</button>
   </div>
-  <nav class="tabs${G.casual?" qtabs":""}" aria-label="メニュー">${(G.casual?QTABS:TABS).map(([k,t])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav>${typeof bustBannerHTML==="function"?bustBannerHTML():""}</header>
+  <nav class="tabs${G.casual?" qtabs":""}" aria-label="メニュー">${(G.casual?QTABS:TABS).map(([k,t])=>tlk(k)?`<button class="tlk" data-act="tablock" data-v="${k}" aria-label="${t} · まだ開いていません">${icon(k)}<span>${t}</span><i class="tlki" aria-hidden="true">${typeof TLOCK_PX!=="undefined"?TLOCK_PX:""}</i></button>`:`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav>${typeof bustBannerHTML==="function"?bustBannerHTML():""}</header>
   <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · 週 ${Math.min(G.week,52)}</h1>${G.casual?qhubHTML():({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
 
 const DONE_LINES=["今週はすべて片づいた。週を終えていいぞ","全部片づいたな。カオニャオ・ムーピンでも食ってから週を終えよう","準備万端。ワシから言うことはもう何もない。週を終えていい","仕事よし、練習よし、計画よし。週を終えに行くぞ"];
@@ -10045,16 +10052,18 @@ function sgoalHTML(){if((G.season||1)<2)return "";const g=sgOf(G);
 /* v1.91.357 (Man: weeks 1–3 felt crowded) — a new camp sees only what it needs; the rest opens in week 4 with a card saying what's new.
    Only camps started from this version (G.ob); older saves keep everything as it was. */
 const OB_OPEN={tips:4,news:4,yt:4,xpop:4};
-function obOpen(k){try{return !(G&&G.ob&&(G.season||1)===1&&(G.week||1)<(OB_OPEN[k]||1));}catch(e){return true;}}
-function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<4||G.week>7||(G.flags&&G.flags.obSeen))return "";
-  return `<section class="px guide obnew"><img class="gface" src="${faceSrc("coach")}" alt="クルー・デーン"><div class="gtxt"><b>🔓 ジムが落ち着いた。新しい機能が解放</b>
-    <ul><li><b>クルー・デーンのアドバイス</b>が毎週ジム画面に出る</li><li><b>ムエタイニュース</b>が上に流れて、ジム周りの動きを教えてくれる</li>${typeof xmasOn==="function"&&xmasOn()?`<li><b>クリスマスイベント</b>が始まった</li>`:""}<li>マネージャーの名前と服装は <b>設定 → キャラを編集</b> で変えられる</li></ul></div>
+/* v1.91.516: camps on the one-thing-a-week timetable get news, the year event and the Christmas poster at week 7, and Kru Daeng's advice from the start */
+const OB_OPEN2={tips:1,news:7,yt:7,xpop:7};
+function obOpen(k){try{return !(G&&G.ob&&(G.season||1)===1&&(G.week||1)<((typeof lean2==="function"&&lean2()?OB_OPEN2:OB_OPEN)[k]||1));}catch(e){return true;}}
+function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<(typeof lean2==="function"&&lean2()?7:4)||G.week>(typeof lean2==="function"&&lean2()?10:7)||(G.flags&&G.flags.obSeen))return "";
+  return `<section class="px guide obnew"><img class="gface" src="${faceSrc("coach")}" alt="クルー・デーン"><div class="gtxt"><b>🔓 ジムが落ち着いてきた。新しい要素が解放</b>
+    <ul>${typeof lean2==="function"&&lean2()?"":"<li><b>クルー・デーンのアドバイス</b>が毎週ホームに出ます</li>"}<li><b>ムエタイニュース</b>が画面上に流れ、ジムの周りの動きを伝えます</li>${typeof xmasOn==="function"&&xmasOn()?`<li><b>クリスマスイベント</b>が始まった</li>`:""}<li>マネージャーの名前と服装は <b>設定 → キャラを編集</b> で変えられる</li></ul></div>
     <button class="xbtn" data-act="obseen" aria-label="閉じる">✕</button></section>`;}
 function homeHTML(){const R=roster(G);
-  let guide="";
-  if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)){
-    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="クルー・デーン"><div class="gtxt"><b>クルー・デーン</b><p>「今週」カードの三つを全部こなして、週を終えろ。暇があったらキャラのタブで選手を遊びに誘ってみろ</p></div><button class="xbtn" data-act="hideguide" aria-label="今週のアドバイスを閉じる">✕</button></section>`;}
-  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips();const i=UI.tipIdx%T.length;const t=T[i];
+  let guide="";const nb=coachOn()&&G.guideHidden!==G.week&&typeof nbStep==="function"?nbStep():null;
+  if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)&&!nb){
+    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="クルー・デーン"><div class="gtxt"><b>クルー・デーン</b><p>毎週やることは3つ。練習を決める、ジムの活動を選ぶ、試合を受ける。終わったら「週を終える」だ。</p></div><button class="xbtn" data-act="hideguide" aria-label="今週のアドバイスを閉じる">✕</button></section>`;}
+  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips(),urgent=T.find(x=>x.p>=9);const i=UI.tipIdx%T.length;const t=nb&&!urgent?nb:T[i]; /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="クルー・デーン"><div class="gtxt"><b>クルー・デーン</b><p>${esc(t.t)}</p>
       <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}</div></div>
       <button class="xbtn" data-act="hideguide" aria-label="今週のアドバイスを閉じる">✕</button></section>`;}
@@ -10513,10 +10522,11 @@ function campRankHTML(seg){const T=campTable(G),R=G.campRk||{},prev=R.prev||{},m
 function fanWallHTML(){const W=typeof FANS!=="undefined"&&FANS&&Array.isArray(FANS.wall)?FANS.wall.filter(x=>x&&x.n).slice(0,40):[];if(!W.length)return "";
   return `<section class="px card fanwall"><h3>🧱 ジムのファンウォール</h3><p class="meta">バイヨックが壁の右隅を、まだ来ていない人のために空けておいた。いまはDiscordのファンの名前でいっぱいだ</p><ul class="fwlist">${W.map(x=>`<li><b>${esc(x.n)}</b>${x.why==="win"?"<small>クルー・デーンのイベント優勝</small>":x.why==="chat"?"<small>雑談ルームの常連</small>":""}</li>`).join("")}</ul></section>`;}
 function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G.region?(REGION.bondSync(G),REGION.peopleIds(G)):[];const xlP=typeof XL_IDS!=="undefined"?XL_IDS.filter(id=>xlOn(G,id)).map(id=>G.F[id]):[];const met=[...CANON_IDS.map(id=>G.F[id]).filter(f=>f&&f.met),...rgP.map(id=>G.F[id]).filter(Boolean),...xlP];const xl=f=>typeof xlIs==="function"&&xlIs(f.id),rgc=f=>!CANON_IDS.includes(f.id)&&!xl(f),out=f=>rgc(f)&&f.camp!=="player"; /* v1.91.122: Baiyok and Pailin join the list once they open up */ /* v1.91.30 (Man): regional champions you know and can chat with are in the Characters tab — at her own camp until she moves in */
-  return `<div class="card-h"><p class="meta">一緒に過ごせるのは週に1人 · 仲良くなると、ときどき向こうからチャットが来る</p>${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 カードアルバム ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${G.freeUsed?"<span class=\"pill\">自由時間：使用済み</span>":"<span class=\"pill gold\">自由時間：残り1</span>"}</div>
+  const hg=typeof featOn!=="function"||featOn("hang");
+  return `<div class="card-h">${hg?`<p class="meta">一緒に過ごせるのは週に1人 · 仲良くなると、ときどき向こうからチャットが来る</p>`:""}${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 カードアルバム ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${!hg?"":G.freeUsed?"<span class=\"pill\">自由時間：使用済み</span>":"<span class=\"pill gold\">自由時間：残り1</span>"}</div>
    <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="プロフィールを見る：${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"新しい服あり\"></i>":""}</button>
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"黄金虎":"フリー"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
-      <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">プロフィール</button><button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"彼女の地方に行くと会える":isAway(G,f.id)?"不在":"一緒に過ごす"}</button>${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"渡した":"プレゼント"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"新着チャット":isAway(G,f.id)?"返事がない":canChatLov(f)||canChatTell(f)?"チャット":(f.bond||0)<CHAT_BOND?"まだ親しくない":"メッセージなし"}</span>${nw?'<i class="dot"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">別れる</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">別れる</button>`:""}</div></div></section>`).join("")}</div>`;}
+      <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">プロフィール</button>${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"彼女の地方に行くと会える":isAway(G,f.id)?"不在":"一緒に過ごす"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"渡した":"プレゼント"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"新着チャット":isAway(G,f.id)?"返事がない":canChatLov(f)||canChatTell(f)?"チャット":(f.bond||0)<CHAT_BOND?"まだ親しくない":"メッセージなし"}</span>${nw?'<i class="dot"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">別れる</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">別れる</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">好き</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">苦手</i>":"";
   return `<h2>一緒に過ごす：${esc(f.name)}</h2><p class="meta">一緒に行きたい場所を選ぼう</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>病院にお見舞い</b><small>ケガはあと ${f.injury}週 · 無料</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"無料"}</small></button>`;}).join("")}</div>`;}
 // v1.33: what each camp level brings, so upgrades feel like a goal
@@ -11320,7 +11330,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="tlmonth"){foot=true;body=tlMonthBody(m);}
   if(m.type==="loan"){foot=false;body=loanModalHTML();} /* v1.91.495: tiered loan, see vault.js */
   if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip||!C?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="シーンをスキップ"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
-   <div class="cr-res"><h2>${esc(a.name)}</h2><p class="cr-note">${esc(m.note)}</p>${a.cost?`<p class="meta">費用 ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">すばらしい！</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
+   <div class="cr-res"><h2>${esc(a.name)}</h2>${m.d&&m.d.length?campDiffHTML(m.d):""}${m.d&&m.d.length&&!CNOTE_KEEP.has(m.k)?"":`<p class="cr-note">${esc(m.d&&m.d.length?cnoteRest(m.note,m.d):m.note)}</p>`}${a.cost&&!(m.d&&m.d.length)?`<p class="meta">費用 ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">すばらしい！</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
   if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
   if(m.type==="endwarn"){foot=false;body=`<h2>週を終えていい？</h2><ul class="mlist ewgo">${m.todo.map(t=>{const g=TODO_GO[t];return `<li><span>${t}</span>${g?`<button class="btn sm" data-act="ewgo" data-v="${g[0]}">${g[1]} ▸</button>`:""}</li>`;}).join("")}</ul><p class="meta">スキップしても罰はないが、今週のチャンスを逃すかも</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> 次から聞かない（設定で戻せる）</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">戻って続ける</button><button class="btn primary" data-act="endgo">週を終える</button></div>`;}
   if(m.type==="signwarn"){const f=G.F[m.id],net=weeklyNet(G)-f.wage;foot=false;
@@ -11616,7 +11626,7 @@ function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mo
 function afterWeekFlow(){playHonorQueue(afterWeekFlowMain);}
 function afterWeekFlowMain(){if(typeof cardCheck==="function"){const got=cardCheck(G);if(got.length){G.cardPend=(G.cardPend||[]).concat(got);}}if(typeof mailWeekly==="function"&&!G.ended)mailWeekly(G);if(typeof chatWeekly==="function"&&!G.ended)chatWeekly(G);runEvents(played=>{const fin=()=>{if(G.ended){startEnding();return;}
     if(typeof cardCheck==="function"){const g2=cardCheck(G);if(g2.length)G.cardPend=(G.cardPend||[]).concat(g2);}relTierCheck();if(G.casual)G.newCerts=[];if((G.newCerts||[]).length){const n=G.newCerts.map(k=>CAMP_AWARDS[k]?CAMP_AWARDS[k].name:k);G.newCerts=[];setTimeout(()=>toast(`— 決めなければならないこと —${n.join(", ")}📜 表彰状を獲得：`),600);}if(typeof OUTFITS!=="undefined"){G.outSeen=G.outSeen||{};const nu=Object.keys(OUTFITS).filter(k=>k!=="base"&&k!=="heart"&&!G.outSeen[k]&&outfitOk(G,null,k));nu.forEach(k=>G.outSeen[k]=1);if(nu.length)setTimeout(()=>toast(`· トロフィールームで見られる${nu.map(k=>OUTFITS[k].name).join(", ")}新しい服を解放：`),400);}if(UI.relUp&&UI.relUp.length){const m=UI.relUp.join(" / ");UI.relUp=[];setTimeout(()=>toast("♥ "+m),300);}
-    if(G.levelUps&&G.levelUps.length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");UI.modal={type:"levelup",ids};}else if((G.cardPend||[]).length){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}render();};
+    if(G.levelUps&&G.levelUps.length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");UI.modal={type:"levelup",ids};}else if((G.cardPend||[]).length&&(typeof featOn!=="function"||featOn("cards"))){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}render();};
     const go=()=>coachBackScene(()=>staffBackScene(()=>sgCeleScene(()=>aftermathScene(()=>tiredScene(()=>rinScene(()=>contestScene(()=>regionScenes(()=>sportsDayYear(()=>waiKhruYear(()=>yearBonus(fin)))))))))));if(played)go();else weeklyExtra(go);});}
 // v1.90 (hidden): regional chapter story beats that land at the end of a week (gala, contract…) — region.js loads on demand
 function regionScenes(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */if(G.ended||!G.region||!regionOn()){done();return;}regionLoad().then(R=>{if(R.weekScene)R.weekScene(G,done);else done();},()=>done());}
@@ -12852,7 +12862,7 @@ document.addEventListener("keydown",e=>{
     /* v1.91.284: number keys pick a scene choice (1 = top), Enter starts the bout on the pre-fight screen */
     if(/^[1-9]$/.test(e.key)&&UI.scene&&!document.querySelector(".overlay")){const cs=[...document.querySelectorAll('[data-act="vchoose"]')].filter(b=>b.offsetParent);const c=cs[+e.key-1];if(c){e.preventDefault();c.click();return;}}
     if(e.key==="Enter"&&!UI.scene&&!document.querySelector(".overlay")&&!(e.target&&e.target.closest&&e.target.closest("button,a,summary,[role=button]"))){const fs=document.querySelector('[data-act="fstart"]');if(fs&&!fs.disabled&&fs.offsetParent){e.preventDefault();fs.click();return;}}
-    if(G&&/^[1-5]$/.test(e.key)&&!UI.modal&&!UI.scene&&!UI.fight&&!document.querySelector(".overlay,.vn,.montage,.fight")){const k=TABS[+e.key-1];if(k&&UI.tab!==k[0]){e.preventDefault();ACT.tab({v:k[0]});}return;}
+    if(G&&/^[1-5]$/.test(e.key)&&!UI.modal&&!UI.scene&&!UI.fight&&!document.querySelector(".overlay,.vn,.montage,.fight")){const k=TABS[+e.key-1];if(k&&UI.tab!==k[0]){e.preventDefault();ACT.tab({v:k[0],key:1});}return;}
   }
   if(!G&&UI.title==="tap"&&(e.key===" "||e.key==="Enter")){e.preventDefault();ACT.tapstart();return;}
   if(UI.scene&&!(UI.scene.cur&&UI.scene.cur.choice)&&(e.key===" "||e.key==="Enter")){e.preventDefault();sceneNext();return;}
@@ -13709,7 +13719,7 @@ const kfmt=v=>Math.abs(v)>=1000?(v<0?"-":"")+"฿"+(Math.abs(v)/1000).toFixed(Ma
 function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upkeep(G),wg=wages(G),sp=G.sponsorWk||0,debt=G.debt>0&&(G.week%4===0)?Math.min(5000,G.debt):0,net=inc+sp-up-wg;
   const tip=net<0?(G.cash/-net<6?`Regular costs exceed income. Cash lasts about ${Math.max(1,Math.floor(G.cash/-net))} weeks. Take a fight or check the mailbox for income`:`Regular costs exceed income. You'll rely on fight purses, more students, or lower wages`):`Regular income covers costs, leaving per week ${fmt(net)} you can save for camp upgrades`;
   const full=studentDemand(G)>studentCap(G),dis=G.disaster&&G.disaster.untilAbs!=null&&gameWeek(G)<G.disaster.untilAbs;
-  const why=dis?`Tuition income is down because ${esc(G.disaster.name)}`:full?`Students wanting to join: ${studentDemand(G)} but the camp only takes ${studentCap(G)} · ${capWayText(G)?capWayText(G)+" for more students":"ジムの生徒は満員"}`:`Tuition per student ${fmt(studentFee(G))} per week`;
+  const why=dis?`Tuition income is down because ${esc(G.disaster.name)}`:full?`Students wanting to join: ${studentDemand(G)} but the camp only takes ${studentCap(G)} · ${capWayText(G)?capWayText(G)+" for more students":"ジムの生徒は満員"}`:`Tuition per student ${fmt(studentFee(G))}/週`;
   const row=(l,v)=>v?`<div class="kv-row"><span>${l}</span><b class="num ${v<0?"neg":"pos"}">${v<0?"−":"+"}${fmt(Math.abs(Math.round(v)))}</b></div>`:"";
   const R=H.slice(-5).map((h,i,a)=>i?{...h,d:h.cash-a[i-1].cash}:null).filter(Boolean).reverse();
   return `<h2>Finances</h2><div class="bigcash"><small>Cash right now</small><b class="num">${fmt(G.cash)}</b><span class="num ${net<0?"negt":"post"}">${net<0?"−":"+"}${fmt(Math.abs(net))} per week</span></div>
@@ -14843,7 +14853,7 @@ function evTest(){try{return !/github\.io$/.test(location.hostname)||/evtest/.te
 const liveEvOff=()=>typeof G!=="undefined"&&!!G&&!!G.casual;
 function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 const LOY_LADDER=["gang1","gang1","gang2","gang2","gang3","gang3","gang4","gang6","gang5"];
-const LOY_TIERS=[["gold","Gold",1200],["silver","Silver",800],["bronze","Bronze",400]]; /* v1.89.31: easier so most players see more than one ending */
+const LOY_TIERS=[["gold","Gold",1200],["silver","お金",800],["bronze","Bronze",400]]; /* v1.89.31: easier so most players see more than one ending */
 const loyOf=G=>(G.ev||{}).loy||null;
 function loyTier(sc,boss){for(const [k,n,min] of LOY_TIERS)if(sc>=min&&(k!=="gold"||boss))return {k,n};return null;}
 /* v1.89.31: easier — the gang starts level with the fighter sent and rises to 15% stronger at the boss */
@@ -18325,7 +18335,7 @@ Object.assign(ACT,{ghhelp:()=>{UI.modal=null;playScene(GH_HELP(G),()=>render(),{
   return h.replace("<small>This week's camp activity",`<small><em class="ghm ${c}">🪷 Merit ${m}</em> · This week's camp activity`);}catch(e){return h;}};}
 {const _t=coachTips;coachTips=function(force){const T=_t(force);try{const S=G&&G.gh;if(!S||!S.on||(!coachOn()&&!force))return T;
   if(S.merit<25)T.push({p:7,t:`Camp merit is down to ${S.merit}. Ghosts will come often and fighters will fall sick — pick morning alms or wai kru in camp activities, manager.`,act:{k:"campacts",label:"活動を選ぶ"}});
-  else if(S.sq===2||(S.sq===4&&!S.shrine))T.push({p:5,t:`Nang Tani's shrine: ${ghGoal(G)}`,act:{k:"campacts",label:"Camp activities"}});
+  else if(S.sq===2||(S.sq===4&&!S.shrine))T.push({p:5,t:`Nang Tani's shrine: ${ghGoal(G)}`,act:{k:"campacts",label:"ジム活動"}});
   return T.sort((a,b)=>b.p-a.p);}catch(e){return T;}};}
 /* the camp actions that make merit say so */
 for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)continue;const d0=A.desc;Object.defineProperty(A,"desc",{configurable:true,get(){try{return G&&G.gh&&G.gh.on?`${d0} · 🪷 Camp merit +${v}`:d0;}catch(e){return d0;}}});}
@@ -21383,7 +21393,7 @@ const XG_TAUNT={gang1:"I'm just a regular Santa! …Don't believe me? Fine. You'
  gang6:"To get to the boss you go through his right hand first. A Santa suit doesn't make me any nicer"};
 const XG_BOSS_IN=[{n:"nar",t:"His goons sit slumped on the brick ground. Boss Gold Helmet rips off his fake beard and tosses it, clamping the donation box tight under his arm"},
  {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
-const XG_TIERS=[["gold","Gold",1200,60,5000],["silver","Silver",800,40,2000],["bronze","Bronze",400,20,0]];
+const XG_TIERS=[["gold","Gold",1200,60,5000],["silver","お金",800,40,2000],["bronze","Bronze",400,20,0]];
 const xgTier=(sc,boss)=>{for(const T of XG_TIERS)if(sc>=T[2]&&(T[0]!=="gold"||boss))return T;return null;};
 const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it back right now!",mali:"What kind of Santa takes kids' money~? Mali'll deliver your present by elbow",
  rin:"No foundation registration number, no receipts. Three laws broken. Too late to run",ploy:"…That way's a dead end. Don't bother running",fah:"Running again?! Fah'll kick your beard off right here in the square!",
@@ -22027,7 +22037,7 @@ const XDEC={tree:{xfir:{name:"Santa Christmas Tree",r:"SR",price:38000,art:1},xb
 for(const [slot,O] of Object.entries(XDEC))for(const [k,v] of Object.entries(O))CAMP_DECOR[slot].items[k]={...v,shop:1,xm:1};
 /* v1.91.326 (Man: "is there enough camp decor in the event?") — the round-up medals and the joy-gauge finale give decor too; those pieces leave the shop */
 const XG_MED_DEC={bronze:["bags","xever"],silver:["track","xever"],gold:["ring","xever"]},XFIN_DEC=["tree","xholly"];
-for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Fake Santa round-up medal: ${{bronze:"Bronze",silver:"Silver",gold:"Gold"}[m]}`;}
+for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Fake Santa round-up medal: ${{bronze:"Bronze",silver:"お金",gold:"Gold"}[m]}`;}
 {const D=CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]];D.shop=0;D.xq="Christmas night scene (full joy gauge)";}
 function xUnlockDec(slot,key){G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];if(G.decorUnlocks[slot].includes(key))return false;G.decorUnlocks[slot].push(key);return true;}
 /* v1.91.326: the starlight set (and the golden bells tree) leave the shop — they come only from the hard gift mode (XH_DEC) */
@@ -22361,11 +22371,14 @@ const ACT_START=["class","rest","drum","promo","run","merit"];
   const known=new Set(ACT_GRP.flatMap(g=>g[3])),extra=all.filter(([k])=>!known.has(k)).map(([k])=>k);
   const groups=[...ACT_GRP,...(extra.length?[["etc","✨","特別",extra]]:[])];const opn=UI.actGrp||null;
   const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}
-     <b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small></button>`;};
+     <b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small></button>`;};
   const ok=k=>{const a=CAMP_ACTIONS[k];return a&&vis([k,a])&&!campActLocked(G,a);};
   const hist=(G.actHist||[]).filter(ok),top=[...hist,...ACT_START.filter(k=>ok(k)&&!hist.includes(k))].slice(0,6);
   const sec=groups.map(([g,ic,n,keys])=>{const L=keys.map(k=>[k,CAMP_ACTIONS[k]]).filter(([k,a])=>a&&vis([k,a])),op=L.filter(([k,a])=>!campActLocked(G,a)),lk=L.filter(([k,a])=>campActLocked(G,a));if(!L.length)return "";
     return `<details class="agrp" data-grp="${g}" ${opn===g?"open":""}><summary><span>${ic} ${n}</span><small>${op.length}/${L.length}</small></summary><div class="acts">${op.map(card).join("")}${lk.slice(0,1).map(card).join("")}</div></details>`;}).join("");
+  /* v1.91.516: a new camp has only a handful open — show them all, plus the next one, with no folded groups */
+  if(typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=8){const op=all.filter(([k,a])=>!campActLocked(G,a)&&k!=="rest"),nx=all.filter(([k,a])=>campActLocked(G,a)&&w1Of(G,a)>G.week).sort((x,y)=>w1Of(G,x[1])-w1Of(G,y[1]))[0];
+    return `<h2>ジムの活動</h2><p class="meta">週に1つ選べます</p><div class="acts">${[...op,["rest",CAMP_ACTIONS.rest],...(nx?[nx]:[])].map(card).join("")}</div>`;}
   return `<h2>ジム活動</h2><div class="ahead"><small>週に1つ選べる</small><span class="gbar"><i style="width:${Math.round(openN/all.length*100)}%"></i></span><small>解放済み ${openN}/${all.length}</small></div>
     ${top.length?`<h4 class="agtop">${hist.length?"よく使う":"おすすめ"}</h4><div class="acts">${top.map(k=>card([k,CAMP_ACTIONS[k]])).join("")}</div>`:""}
     <h4 class="agtop">すべて <small>カテゴリをタップ</small></h4>${sec}`;};}
@@ -23567,32 +23580,32 @@ function gtMark(k){G.gtF=G.gtF||{};G.gtF[k]=1;}
 function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return null;
   const U=UI.fight;
   if(U){if(!U.b||U.b.id!==GT_BOUT)return null;
-    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"The <b>red</b> bars are Kati, the <b>blue</b> ones her opponent; longer means stronger there. This one is weaker. Tap <b>Fight!</b>"};
-    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"The <b>green</b> bar is health, the <b>gold</b> bar is stamina. Low stamina slows her strikes; no health means a knockout loss."};
+    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"<b>赤</b>がカティ、<b>青</b>が相手。長いほうがその能力で上だ。この相手は格下、光っている<b>ボタン</b>で試合開始だ"};
+    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"<b>緑</b>は体力、<b>金</b>はスタミナ。スタミナが切れると攻撃が遅くなり、体力がなくなるとKO負けだ"};
       /* v1.91.482: the skill button is taught at the first level-up, not before she has one */
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
-      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>Corner break!</b> Tap the buttons below in the order <b>1 → 2 → 3</b> shown in the box. Get it right for more stamina back"};
-      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"Pick an <b>order for the next round</b>, like pressing forward or defending for points."};
-      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"Press <b>Start round 2</b>. Kati will fight the next round your way."};}
+      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>インターバル！</b> 枠の中のボタンを<b>1 → 2 → 3</b>の順に押そう。正しく押すとスタミナが多く戻る"};
+      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"<b>次のラウンドの指示</b>を選ぼう。攻めて圧力をかけるか、守ってポイントを取るか"};
+      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"光っているボタンで<b>第2ラウンド</b>へ。カティはこの指示どおりに戦う"};}
     return null;}
   /* first level-up: ring one "+" so the skill page isn't a wall */
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="learn"]:not([disabled])'))
-    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"<b>Skill points</b>! Press <b>+</b> to learn a first move. Learned moves can be used in fights; save the rest for later."};
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="learn"]:not([disabled])'],t:"<b>スキルポイント</b>獲得！ <b>+</b>で最初の技を強化しよう。強化した技は試合で使える。残りは後で使ってもいい"};
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
-    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Training mini-game: tap <b>Punch!</b> when the needle is in the <b>gold zone</b>, 3 times":"Training done. Press <b>OK</b>."};
-    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"The <b>Balanced</b> program is fine. Press <b>Confirm program</b>."};
-    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"Camp activities come next week. Press <b>End week now</b>."};
+    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"練習ミニゲーム：針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b> 全部で3回":"練習終了。<b>OK</b>をタップ"};
+    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>バランス</b>のままで大丈夫。<b>確定</b>をタップ"};
+    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"ジム活動は来週教える。このまま<b>週を終えよう</b>"};
     if(UI.modal)return null;
-    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"Let's watch Kati train first. Tap the <b>Train</b> tab."};
-      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Pick Kati's training: tap <b>Programme</b>"};}
+    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"まずはカティの練習だ。<b>練習</b>タブをタップ"};
+      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"カティの練習を決めよう。<b>練習メニュー</b>をタップ"};}
     const o=(G.offers||[]).find(x=>x.first);
-    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to fight tonight. Tap the <b>Fights</b> tab."};
-      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"A show bout, not ranked, against a weaker opponent. Press <b>Accept</b>."};}
-    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"All set. Press <b>End week</b> and let's fight at the temple fair!"};}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"Tap <b>Confirm</b>: the whole camp teaches this Sunday"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"For your first week I recommend <b>the Sunday class</b>: ฿1,000 right away. Try the others next week"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
-    if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new this week. Tap the <b>Home</b> tab"};
-    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"Pick one <b>camp activity</b> a week. Classes earn money, minigames earn stats."};}}
+    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"お寺の祭りから、今夜カティに出てほしいと誘いが来た。<b>試合</b>タブをタップ"};
+      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"順位に関係ないショーマッチで、相手は格下だ。<b>試合を受ける</b>をタップ"};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"準備OK。<b>週を終える</b>を押して、祭りのリングへ行こう！"};}
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"<b>確定</b>をタップ。日曜はジムのみんなで教えるぞ"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"最初は<b>特別クラス</b>がおすすめだ。すぐに฿1,000入る。他は来週試そう"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
+    if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"今週は新しいことがある。<b>ホーム</b>タブをタップ"};
+    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"<b>ジム活動</b>は週に1つ。クラスを教えるとお金、ミニゲームなら能力が上がる"};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
   /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
@@ -23602,17 +23615,20 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(UI.modal)return null;
     if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
     const relNext=(!gtDone("r_chat")&&canChat(k))||!gtDone("r_heart")||G.week>=4;if(!relNext)return null;
-    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"You still have free time. Tap the <b>People</b> tab":"<b>Kati</b> sent you a message! Tap the <b>People</b> tab"};
+    if(UI.tab!=="people")return {k:"r_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:gtDone("r_chat")?"まだ自由時間があるぞ。<b>人物</b>タブをタップ":"<b>カティ</b>からメッセージだ！ <b>人物</b>タブをタップ"};
     const card='.pcard:has([data-id="kati"])';
-    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"Tap <b>Chat</b>. Reply the way she likes and closeness goes up ♥"};
-    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>Hearts</b> show closeness. The closer you are, the more special scenes and date spots open — and the harder she fights in the ring"};
+    if(!gtDone("r_chat")&&canChat(k))return {k:"r_chat",mode:"tap",sel:['.pcard [data-act="chat"][data-id="kati"]'],t:"<b>チャット</b>をタップ。喜ぶ返事をすると仲良くなれる ♥"};
+    if(!gtDone("r_heart"))return {k:"r_heart",mode:"info",sel:[card+' .hearts','.pcard .hearts'],t:"<b>ハート</b>は仲の良さ。仲良くなるほど特別なシーンや新しいデート先が増え、リングでも粘り強くなる"};
     if(G.freeUsed||isAway(G,"kati")){gtMark("w2r");return null;}
-    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"Take <b>Kati</b> <b>out</b> once a week. Go somewhere she likes and you'll grow close faster"};}
+    return {k:"r_hang",mode:"tap",sel:['.pcard [data-act="hang"][data-id="kati"]','[data-act="hang"]'],t:"<b>カティ</b>を<b>おでかけ</b>に誘えるのは週に1回。好きな場所なら早く仲良くなれる"};}
   if(G.week>=5&&G.week<=8&&gtDone("w2r")&&!gtDone("w3g")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w3g");return null;}
     if(UI.modal&&UI.modal.type==="gift"){gtMark("w3g");return null;}if(UI.modal)return null;
     if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
-    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"One more way to grow closer. Tap the <b>People</b> tab"};
-    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"Give each girl one <b>gift</b> a week. Something she likes raises closeness a lot — see what each girl likes in her <b>Profile</b>"};}
+    if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"仲良くなる方法はもう1つある。<b>人物</b>タブをタップ"};
+    return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"<b>プレゼント</b>は1人に週1つ。好きな物ならぐっと仲良くなれる。好みは<b>プロフィール</b>で見られる"};}
+  /* v1.91.516: week 6 — the camp page opens (the two-way upgrade choice pops up there: unlock.js) */
+  if(typeof upFirstDue==="function"&&upFirstDue()&&!UI.modal&&UI.tab!=="camp")
+    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"<b>ジム</b>ページが開いた。最初の強化をしよう。<b>ジム</b>タブをタップ"};
   return null;}
 let gtCur=null;
 function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
@@ -23640,8 +23656,8 @@ function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.
   const blk=(s)=>`<div class="gt-b" style="${s}"></div>`;
   ov.innerHTML=blk(`left:0;top:0;width:100%;height:${T}px`)+blk(`left:0;top:${T+H}px;width:100%;bottom:0`)+blk(`left:0;top:${T}px;width:${L}px;height:${H}px`)+blk(`left:${L+W}px;top:${T}px;right:0;height:${H}px`)
    +`<div class="gt-ring ${st.mode}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>${st.mode==="info"?`<div class="gt-b clear" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:""}
-   <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>Kru Daeng</b></div><p>${st.t}</p>
-    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}</div></div></div>`;
+   <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>クルー・デーン</b></div><p>${st.t}</p>
+    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">説明をスキップ</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">次へ ▸</button>`:`<span class="gt-hint">${st.mode==="area"?"明るい枠の中を操作":"光るボタンをタップ"}</span>`}</div></div></div>`;
   document.body.appendChild(ov);gtPlace(ov,{L,T,W,H});
   /* screens that slide or scale in move the button after the first paint — measure again once they settle */
   if(!gtPaint.again){gtPaint.again=1;setTimeout(()=>{gtPaint.again=0;if(gtCur&&gtCur.k===st.k)gtPaint.again=2,gtPaint(),gtPaint.again=0;},550);}}
@@ -23700,6 +23716,30 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 {const _s=gtStep;gtStep=function(){return _s()||scTutStep();};}
 {const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+
+/* v1.91.516 (playtest: "have steps you just repeat, and make the player follow them one by one") — weeks 2 and 3 of a new camp walk the whole
+   weekly loop with the ring: train → (camp activity) → take a fight → end the week. From week 4 Kru Daeng's line on the home page takes over. */
+function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week<2||G.week>3||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
+  const M=UI.modal,w3=G.week===3,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
+  if(G.week===2&&!gtDone("w2"))return null;
+  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針がゾーンに入ったら<b>パンチ！</b>。正確なほど能力が伸びる":"練習終了。<b>OK</b>をタップ"};
+  if(M&&M.type==="tpick"&&f&&!w3){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"どの能力を伸ばすか選べる。<b>キック</b>を押すと、蹴りが一番早く伸びる"};
+    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>確定</b>をタップ"};}
+  if(M)return null;
+  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:w3?"先週と同じく、まず練習だ。<b>練習</b>タブをタップ":"毎週まずは練習から。<b>練習</b>タブをタップ"};
+    return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:w3?"今度は自分で選ぼう。<b>練習メニュー</b>をタップ":"<b>練習メニュー</b>をタップ"};}
+  if(!G.campUsed){if(UI.tab!=="home")return {k:"l_home",mode:"tap",sel:[tab("home")],t:"次はジム活動だ。<b>ホーム</b>タブをタップ"};
+    return {k:"l_act",mode:"tap",sel:[".hs-camp"],t:"<b>ジム活動</b>をタップ。緑は得るもの、オレンジは失うもの"};}
+  const o=loopOffer();
+  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"試合の申し込みだ。<b>試合</b>タブをタップ"};
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"この相手なら戦える。勝てばお金と名声が入る。<b>試合を受ける</b>をタップ"};}
+  return {k:"l_end",mode:"tap",sel:[".endweek"],t:w3?"毎週この繰り返しだ。新しい要素は1つずつ開く。<b>週を終える</b>をタップ":"全部終わった。<b>週を終える</b>で成長を見よう"};}
+/* the easiest offer on the table; none is ringed when a fight is booked or every opponent is clearly stronger */
+function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=.4;
+  for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>=r){r=x;best=o;}}return best;}
+{const _s=gtStep;gtStep=function(){return _s()||loopStep();};}
+{const _p=ACT.preset;if(_p)ACT.preset=function(d){if(gtOn()&&d&&d.v==="kick")gtMark("l_kick");return _p.apply(this,arguments);};}
 
 /* v1.91.326 (Man: 3 players were still on 1.91.289 / 1.91.317 — tabs left open for days never reload)
    Ask version.json (no cache) on start, every 10 minutes and whenever the tab comes back into view.
@@ -25315,8 +25355,19 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
    when a feature opens, Kru Daeng explains it in two or three lines and its button carries a "ใหม่" tag until it is first used.
    Old saves keep everything open. Quick Mode is untouched. */
 const FEAT_WK={gift:2,staff:3,fac:3,dgift:4,cards:5,merch:7,decor:9,hall:11};
+/* v1.91.516 (Man: "open them one at a time"): camps started from this version (G.lean.v 2) get ONE new thing a week —
+   1 train + first fight · 2 camp activity · 3 characters + chat · 4 a day out · 5 gifts · 6 camp page · 7 daily gift · 8 cards · 9 goods · 10 decor · 11 trophies.
+   Camps already running keep the timetable they started with. */
+const FEAT_WK2={hang:4,gift:5,staff:6,fac:6,dgift:7,cards:8,merch:9,decor:10,hall:11};
+const TLOCK_PX=typeof pxIcon==="function"?pxIcon(["..kkkk..",".k....k.",".k....k.","kkkkkkkk","kyyyyyyk","kyykkyyk","kyyyyyyk","kkkkkkkk"],{k:"#8d7fb0",y:"#4a3f68"}):"";
+const TAB_WK={people:3,camp:6};
+const lean2=()=>!!(typeof G!=="undefined"&&G&&!G.casual&&G.lean&&G.lean.v>=2);
+/* a tab stays in its place, dimmed with a padlock, until its week — or until the story sends the player there (then it stays open) */
+function tabLocked(k){if(!lean2()||!TAB_WK[k]||gameWeek(G)>=TAB_WK[k]||(G.lean.op&&G.lean.op[k]))return false;
+  if(UI.tab===k){G.lean.op=G.lean.op||{};G.lean.op[k]=1;return false;}return true;}
 const FEAT_NAME={gift:"プレゼント",staff:"チーム",fac:"強化：",dgift:"毎日のプレゼントボックス",cards:"ガード",merch:"グッズ",decor:"飾りつけ",hall:"トロフィー"};
-function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=FEAT_WK[k];if(w==null)return true;
+function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
+  if((k==="staff"||k==="fac")&&G.lean.op&&G.lean.op.camp)return true;
   if(k==="hall"&&Object.values(G.champ||{}).length)return true; /* the trophy room opens early with the first belt */
   if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean))return true; /* v1.91.488: …or with the first achievement badge */
   return gameWeek(G)>=w;}
@@ -25335,7 +25386,7 @@ const FEAT_TEACH={
  hall:[["coach","トロフィーと賞状は全部、ワシがトロフィールームに飾っておいた"],["coach","ジム管理画面の「トロフィー」タブで、もらったものと、まだ足りない賞状を見られる"]]};
 for(const [k,L] of Object.entries(FEAT_TEACH))EVENTS.push({id:"feat_"+k,pri:72,look:"casual",bg:"camp",
   when:G=>!!(G&&G.lean&&!G.casual&&featOn(k)&&!(G.lean.taught||{})[k]),
-  steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;if(k==="staff")G.lean.nb.fac=1;}},{n:"nar",t:`クルー・デーンが古いノートを持ってやって来た · 新しく開いた：${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
+  steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;if(k==="staff")G.lean.nb.fac=1;if(k==="cards"&&lean2())G.cardPend=[];/* cards found before the album opened wait in it, not in a row of pop-ups */}},{n:"nar",t:`クルー・デーンが古いノートを持ってやって来た · 新しく開いた：${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
 /* sparring is taught to everyone (old saves too) the first time the camp has two fighters */
 EVENTS.push({id:"feat_spar",pri:71,look:"train",bg:"gym",when:G=>!!(G&&!G.casual&&roster(G).length>=2),
   steps:[{n:"coach",t:"うちのジムにも選手が2人になったな。一緒にスパーリングさせろ。一人でサンドバッグを蹴っても、サンドバッグは返してこんからな"},
@@ -25345,6 +25396,58 @@ EVENTS.push({id:"feat_spar",pri:71,look:"train",bg:"gym",when:G=>!!(G&&!G.casual
 /* clear the "ใหม่" tag when the feature is first used */
 if(typeof ACT!=="undefined"){const wrap=(a,k)=>{const o=ACT[a];if(!o)return;ACT[a]=d=>{const kk=typeof k==="function"?k(d):k;if(kk&&featNew(kk)){featSeen(kk);try{save();}catch(e){}}return o(d);};};
   wrap("csub",d=>d&&d.v);wrap("giftpick","gift");wrap("dgift","dgift");wrap("album","cards");wrap("tview",d=>d&&d.v==="spar"?"spar":null);}
+
+/* ================= v1.91.516 (playtest: "hard to understand, what do I do next?") — Kru Daeng's one next step on the home page =================
+   One line: what to do, what it gives, a button that goes there. Each step stops showing once the player has done it in three weeks;
+   when all are learned his normal weekly advice takes over. New camps only (G.lean.v 2). */
+const NB_N=3;
+const NEXT_OPEN={2:"ジム活動",3:"選手とのチャット",4:"おでかけ",5:"プレゼント",6:"ジムのページ",7:"毎日のプレゼントボックス",8:"ガード",9:"ジムグッズ",10:"ジムの飾りつけ",11:"トロフィールーム"};
+function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.lean.did||{},R=roster(G),f=R.find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));
+  const learn=k=>(D[k]||0)<NB_N;
+  if(f&&learn("train"))return {t:`${f.name}は今週まだ練習していない。練習すると能力が上がる。`,act:{k:"tab",v:"train",label:"練習へ"}};
+  if(G.week>1&&!G.campUsed&&learn("act"))return {t:"ジムの活動を1つ選べる。お金か能力が増えるぞ。",act:{k:"campacts",label:"活動を選ぶ"}};
+  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {t:"試合の申し込みが来ている。まずは緑の札の相手からだ。勝ちやすくて、お金と名声が入る。",act:{k:"tab",v:"fights",label:"相手を見る"}};
+  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {t:`全部終わった。「週を終える」を押していいぞ。${n?` 来週開くもの: ${n}`:""}`,act:{k:"endweek",label:"週を終える"}};}
+  return null;}
+/* counted when the week closes, from what the player really did */
+{const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);
+    if(R.some(f=>trLocked(f)))D.train=(D.train||0)+1;if(G.campUsed)D.act=(D.act||0)+1;if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))D.fight=(D.fight||0)+1;}}catch(e){}
+  return _wf.apply(this,arguments);};}
+Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"ジムのページ":"立ち絵"}開始 第${TAB_WK[d.v]}`);}});
+{const _t=ACT.tab;ACT.tab=function(d,e){if(d&&d.key&&tabLocked(d.v))return ACT.tablock(d);return _t.apply(this,arguments);};}
+
+/* ================= v1.91.516 (playtest: "why do the camp activities, what do I get?") — everyone: the card says what it gives (green) and costs (orange),
+   the result screen shows the numbers that moved, before and after ================= */
+const ACT_GIVE={class:["お金+฿1,000","疲労+6"],rest:["疲労−4"],drum:["蹴り・パンチ・星のかけら"],run:["スピード・スタミナ・星のかけら"],somtam:["お金・名声・星のかけら"],live:["売上・星のかけら"],promo:["名声 +0.6"],repair:["ジムがきれいになり、士気 +3"],
+ merit:["士気+5 信頼+1"],clip:["名声+0.9","疲労+3"],spar:["全員EXP+25","疲労+8"],ladies:["お金+฿2,500","疲労+5"],massage:["疲労−12 士気+3"],media:["名声+2 士気+4"]};
+function actGive(k){if(!ACT_GIVE[k]||(typeof actTier==="function"&&actTier(G,k)))return "";const [a,b]=ACT_GIVE[k];return `<em class="agv">${a}</em>${b?` <em class="acs">${b}</em>`:""}`;}
+function campSnap(){const R=roster(G),av=k=>R.length?R.reduce((s,f)=>s+(f[k]||0),0)/R.length:0;
+  return {cash:G.cash,rep:G.rep||0,dust:G.dust||0,beauty:(G.camp&&G.camp.beauty)||0,fat:av("fatigue"),mor:av("morale"),tr:av("trust"),a:Object.fromEntries(R.map(f=>[f.id,{...f.a}])),inj:R.reduce((s,f)=>s+(f.injury||0),0)};}
+function campDiff(s){const e=campSnap(),L=[],row=(n,x,y,fx,bad)=>{const X=fx(x),Y=fx(y);if(X!==Y)L.push([n,X,Y,(y>x)!==!!bad]);};
+  const r0=x=>String(Math.round(x)),r1=x=>x.toFixed(1),r2=x=>x.toFixed(2);
+  row("所持金",s.cash,e.cash,fmt);row("名声",s.rep,e.rep,r1);
+  const up={};for(const f of roster(G)){const o=s.a[f.id];if(!o)continue;for(const k in f.a)if(Math.abs(f.a[k]-(o[k]||0))>.004)(up[k]=up[k]||[]).push([f,o[k],f.a[k]]);}
+  for(const k in up)if(ATTR_LABEL[k]){const [f,x,y]=up[k].sort((p,q)=>(q[2]-q[1])-(p[2]-p[1]))[0];row(`${ATTR_LABEL[k]} · ${f.name}`,x,y,r2);}
+  row("疲労",s.fat,e.fat,r0,1);row("士気",s.mor,e.mor,r0);row("信頼",s.tr,e.tr,r0);row("ジムの美しさ",s.beauty,e.beauty,r0);row("星のかけら",s.dust,e.dust,r0);
+  return L.slice(0,6);}
+const campDiffHTML=L=>`<ul class="cdiff">${L.map(([n,x,y,ok])=>`<li class="${ok?"up":"dn"}"><span>${esc(n)}</span><b><i>${x}</i> → ${y}</b></li>`).join("")}</ul>`;
+/* the numbers replace the note, except where the note says something the numbers can't */
+const cnoteRest=(t,L)=>String(t||"").split(" · ").filter(p=>!L.some(r=>p.startsWith(r[0]+" ")&&/\d$/.test(p))).join(" · ");
+const CNOTE_KEEP=new Set(["promo","tape","clinicday","live","ramfuk","spar"]);
+{const _ca=ACT.campact;ACT.campact=function(d){const s=campSnap(),r=_ca.apply(this,arguments);try{const M=UI.modal;if(M&&M.type==="campres"&&M.k===d.v){M.d=campDiff(s);render();}}catch(e){}return r;};}
+
+/* v1.91.516 (playtest: "when the camp page opens, tell me what each upgrade gives") — the first visit offers two ways, side by side, then shows the number that moved */
+function upFirstDue(){return lean2()&&(G.season||1)===1&&G.week>=6&&G.week<=9&&!gtDone("cp")&&!(G.fac.gym||0)&&!(G.fac.classroom||0);}
+function upFirstOpt(){const cap=studentCap(G),d=studentDemand(G),n=Math.max(0,Math.min(d,cap+3)-Math.min(d,cap));
+  return {gym:{ic:"💪",t:"選手を早く強くしたい",row:["練習の効果","+0%","+10%"]},
+   classroom:{ic:"🏫",t:"収入を増やしたい",row:["受け入れ人数",String(cap),String(cap+3)],x:n?`入会希望者${n}人が待っている。収入+${fmt(n*studentFee(G))}/週`:`生徒1人の月謝: ${fmt(studentFee(G))}/週`}};}
+XMODAL.upfirst=m=>{if(m.done){const [n,x,y]=m.row;return {foot:false,body:`<div class="campres skip"><div class="cr-res"><h2>${esc(FACILITIES[m.done].name)}を強化した</h2>${campDiffHTML([[n,x,y,true],["所持金",fmt(m.c0),fmt(G.cash),false]])}
+    <p class="cr-note">他の強化は、このページの強化ボタンから</p><div class="mfoot"><button class="btn primary" data-act="closeModal">すばらしい！</button></div></div></div>`};}
+  const O=upFirstOpt();return {foot:false,body:`<h2>はじめてのジム強化</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> 道は2つある。もう一方は後でもいい。</span></div>
+   <div class="upf">${Object.entries(O).map(([k,o])=>{const c=FACILITIES[k].cost[0];return `<button class="actbtn" data-act="upfirst" data-v="${k}" ${G.cash<c?"disabled":""}><small>${o.t}</small><b>${o.ic} ${FACILITIES[k].name}</b><span class="upr">${o.row[0]} <i>${o.row[1]}</i> → <em class="agv">${o.row[2]}</em></span>${o.x?`<small>${o.x}</small>`:""}<span class="goldt">${fmt(c)}</span></button>`;}).join("")}</div>
+   <p class="meta">所持金: ${fmt(G.cash)}</p><div class="mfoot"><button class="btn ghost" data-act="closeModal">あとで</button></div>`};};
+Object.assign(ACT,{upfirst:d=>{const o=upFirstOpt()[d.v];if(!o)return;const c0=G.cash;if(!buyFacility(G,d.v))return;save();AU.sfx("level");UI.modal={type:"upfirst",done:d.v,row:o.row,c0};render();}});
+{const _t=ACT.tab;ACT.tab=function(d){const due=d&&d.v==="camp"&&upFirstDue();const r=_t.apply(this,arguments);if(due&&UI.tab==="camp"&&!UI.modal){gtMark("cp");featSeen("staff");featSeen("fac");UI.modal={type:"upfirst"};save();render();}return r;};}
 
 /* v1.91.457 (Man: "camp happenings like Stardew Valley — a card that pops up, not a conversation every time"):
    small camp incidents are one card each — a picture icon, a title, a line or two, what it did — tap once and go on.
@@ -25362,7 +25465,7 @@ const POP_EV=[
  {id:"bags",ic:"🥊",t:"古いサンドバッグの寄付",d:"街のジムがサンドバッグを新調したので、古いのを3つ持ってきてくれた",fx:G=>{for(const f of roster(G))f.morale=Math.min(100,f.morale+2);return "全員分のサンドバッグがそろった。士気 +2";}},
  {id:"brownout",ic:"💡",t:"半日停電",d:"練習場が薄暗いので、クルー・デーンはシャドーに切り替えた",fx:G=>{for(const f of roster(G))f.a.iq=Math.min(stCap(f),f.a.iq+.05);return "午後じゅうシャドー。全員の機転 +0.05";}},
 ];
-function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=4));}
+function popOn(G){return !!(G&&!G.casual&&(!G.lean||gameWeek(G)>=(G.lean.v>=2?8:4)));}
 /* weekly roll (called from the week's training phase): about 15% a week, never two weeks running, never the same card twice in a row */
 function popWeek(G,rng){if(!popOn(G))return;G.popWk=G.popWk||0;const now=gameWeek(G);if(now-G.popWk<3)return;if((rng?rng():Math.random())>.15)return;
   const pool=POP_EV.filter(e=>e.id!==G.popLast);const e=pool[Math.floor((rng?rng():Math.random())*pool.length)];if(!e)return;

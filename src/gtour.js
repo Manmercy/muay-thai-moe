@@ -56,6 +56,9 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(k.giftWeek===gameWeek(G)){gtMark("w3g");return null;}
     if(UI.tab!=="people")return {k:"g_people",mode:"tap",sel:['.tabs [data-act="tab"][data-v="people"]'],t:"อีกอย่างที่ทำให้สนิทกัน แตะแท็บ<b>ตัวละคร</b>"};
     return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"ให้<b>ของขวัญ</b>ได้คนละชิ้นต่อสัปดาห์ ของที่เธอชอบได้ความสนิทเยอะ ดูว่าใครชอบอะไรได้ใน<b>ประวัติ</b>"};}
+  /* v1.91.516: week 6 — the camp page opens (the two-way upgrade choice pops up there: unlock.js) */
+  if(typeof upFirstDue==="function"&&upFirstDue()&&!UI.modal&&UI.tab!=="camp")
+    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"หน้า<b>ค่าย</b>เปิดแล้ว มาอัปเกรดค่ายอย่างแรกกัน แตะแท็บ<b>ค่าย</b>"};
   return null;}
 let gtCur=null;
 function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
@@ -143,3 +146,27 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 {const _s=gtStep;gtStep=function(){return _s()||scTutStep();};}
 {const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+
+/* v1.91.516 (playtest: "have steps you just repeat, and make the player follow them one by one") — weeks 2 and 3 of a new camp walk the whole
+   weekly loop with the ring: train → (camp activity) → take a fight → end the week. From week 4 Kru Daeng's line on the home page takes over. */
+function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week<2||G.week>3||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
+  const M=UI.modal,w3=G.week===3,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
+  if(G.week===2&&!gtDone("w2"))return null;
+  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"กด<b>ต่อย!</b>ตอนเข็มเข้าช่อง ยิ่งแม่น ค่าพลังยิ่งขึ้น":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
+  if(M&&M.type==="tpick"&&f&&!w3){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"เลือกได้ว่าจะเพิ่มค่าไหน ลองกด<b>เตะ</b> ค่าเตะจะขึ้นเร็วกว่าอย่างอื่น"};
+    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"กด<b>ยืนยันโปรแกรม</b>"};}
+  if(M)return null;
+  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:w3?"ทำเหมือนสัปดาห์ก่อน เริ่มจากซ้อม แตะแท็บ<b>ฝึก</b>":"ทุกสัปดาห์เริ่มจากซ้อม แตะแท็บ<b>ฝึก</b>"};
+    return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:w3?"คราวนี้เลือกเองได้เลย กด<b>โปรแกรมฝึก</b>":"กด<b>โปรแกรมฝึก</b>"};}
+  if(!G.campUsed){if(UI.tab!=="home")return {k:"l_home",mode:"tap",sel:[tab("home")],t:"ต่อไปเลือกกิจกรรมค่าย แตะแท็บ<b>หน้าหลัก</b>"};
+    return {k:"l_act",mode:"tap",sel:[".hs-camp"],t:"กด<b>กิจกรรมค่าย</b> ตัวเขียวบอกว่าได้อะไร ตัวส้มบอกว่าเสียอะไร"};}
+  const o=loopOffer();
+  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"มีคนขอชกกับเรา แตะแท็บ<b>ไฟต์</b>"};
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"คู่นี้พอสู้ไหว ชนะแล้วได้เงินและชื่อเสียง กด<b>รับไฟต์</b>"};}
+  return {k:"l_end",mode:"tap",sel:[".endweek"],t:w3?"ทำวนแบบนี้ทุกสัปดาห์ แล้วจะมีของใหม่เปิดให้ทีละอย่าง กด<b>จบสัปดาห์</b>":"ครบแล้ว กด<b>จบสัปดาห์</b> ดูว่าเก่งขึ้นเท่าไร"};}
+/* the easiest offer on the table; none is ringed when a fight is booked or every opponent is clearly stronger */
+function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=.4;
+  for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>=r){r=x;best=o;}}return best;}
+{const _s=gtStep;gtStep=function(){return _s()||loopStep();};}
+{const _p=ACT.preset;if(_p)ACT.preset=function(d){if(gtOn()&&d&&d.v==="kick")gtMark("l_kick");return _p.apply(this,arguments);};}

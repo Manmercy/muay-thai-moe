@@ -5375,3 +5375,15 @@ details.agrp>summary small{margin-left:auto;opacity:.6;font-weight:400}details.a
 .tpstat b{text-align:right;font-family:var(--f-pixel,monospace);font-size:12px}.tpstat .lose b:last-child{color:#ff8a9a}.tpstat .lose span{color:#ff9fb4}.tpstat .win b:nth-child(2){color:#7ff0a8}.tpstat .win span{color:#7ff0a8}
 .tapep .ctrl{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}.tapep .ctrl .big{flex:1}
 .tapebtn{width:100%;margin-top:6px}
+
+/* v1.91.516: tabs a new camp has not opened yet keep their place, dimmed, with a pixel padlock */
+.tabs button.tlk{color:var(--muted)}.tabs button.tlk>svg,.tabs button.tlk>span{opacity:.38}
+.tlki{position:absolute;top:4px;right:6%;width:12px;height:12px;line-height:0}.tlki svg,.tlki img{width:12px;height:12px;image-rendering:pixelated}
+html.dk .tlki{right:16px;top:8px}
+/* what an activity gives (green) and costs (orange); before → after on its result screen */
+.agv,.acs{font-style:normal;font-weight:600}.agv{color:#8ff0b0}.acs{color:#ffb36b;white-space:nowrap}
+.cdiff{list-style:none;margin:2px 0 4px;padding:0;display:grid;gap:4px;width:min(100%,320px)}
+.cdiff li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);font-size:15px;text-align:left}
+.cdiff b{font-variant-numeric:tabular-nums;white-space:nowrap}.cdiff i{font-style:normal;color:var(--muted);font-weight:500}
+.cdiff .up b{color:#8ff0b0}.cdiff .dn b{color:#ffb36b}
+.upf{display:grid;gap:8px;margin:8px 0}.upf .actbtn{padding:10px 12px;gap:4px}.upf .actbtn b{font-size:16px}.upr{font-size:15px}.upr i{font-style:normal;color:var(--muted)}
