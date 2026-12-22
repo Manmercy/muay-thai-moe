@@ -152,7 +152,7 @@ function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev;
   return `<h2 class="gtitle">${BOOK_PX}${C.t}</h2><div class="gbody">${typeof GUIDE_ART!=="undefined"&&GUIDE_ART[C.id]?GUIDE_ART[C.id]():""}${C.h()}</div>${foot}`;}
 /* the style line under the fight sheet: both styles, the edge, and who in the camp has the edge when ours doesn't */
 function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" data-act="guide" data-v="style" aria-label="What are fight styles?">?</button>`;
-  if(!scouted(op.id))return `<p class="stym meta">Style of ${esc(op.name)} <b>???</b> · scout to see who has the edge ${q}</p>`;
+  /* v1.91.517: her style is public (it was already named beside her face while this line said ???); the tape shows the numbers, the weapon, the weak point and the plan */
   const a=fightStyle(me),b=fightStyle(op),e=styleEdge(a,b);
   const alt=e>0?[]:roster(G).filter(f=>f.id!==me.id&&styleEdge(fightStyle(f),b)>0).map(f=>esc(f.name));
   return `<p class="stym">Style <b>${FSTYLE[a]}</b> vs <b>${FSTYLE[b]}</b> ${styChip(a,b)} ${q}${alt.length?`<small class="meta">In the camp with the edge over ${esc(op.name)}: ${alt.join(" · ")}</small>`:""}</p>`;}

@@ -603,7 +603,7 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
   else{const w=R.map(f=>[f,RADAR_AX.map(([n,fn])=>[n,fn(f.a)]).sort((a,b)=>a[1]-b[1])[0]]).sort((a,b)=>a[1][1]-b[1][1])[0];t=`いまチームで一番の弱点は${w[1][0]}（${w[0].name}） ここを直せば勝率はかなり上がるはず`;}
   return `<div class="px rinnote"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リンのデータまとめ</b>${t}</span></div>`;}
 function hubHTML(){
-  const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))||dmOfferOn(G),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
+  const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
   /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
   if(G.casual&&typeof qTabDots==="function"&&G.F[casPick(G)])Object.assign(dots,qTabDots(G.F[casPick(G)]));
   const tlk=k=>!G.casual&&typeof tabLocked==="function"&&tabLocked(k);if(tlk(UI.tab))UI.tab="home";for(const k in dots)if(tlk(k))dots[k]=false;
@@ -656,7 +656,7 @@ if(G.cash<0)T.push({p:10,t:G.diff==="easy"?`赤字が続いて${G.negWeeks}週�
   else if(heatSeason(G)&&!coolRoom(G))T.push({p:5,t:`毎年の暑季（44–50週）は練習効果5%ダウン。練習場のエアコン ${fmt(FACILITIES.aircon.cost[0])} で防げるが、暑季の電気代は高い`});
   if(G.trouble&&gameWeek(G)<G.trouble.untilAbs)T.push({p:8,t:`${G.trouble.name} 練習効果が少し下がる。あと ${G.trouble.untilAbs-gameWeek(G)}週`});
   if(G.disaster&&gameWeek(G)<G.disaster.untilAbs)T.push({p:9,t:`${G.disaster.name}まだ治らない。生徒は来られる${G.disaster.inc?"半分しか来ない":"まったく来ない"} あと ${G.disaster.untilAbs-gameWeek(G)}週。試合でお金をつなごう`,act:{k:"tab",v:"fights",label:"オファーを見る"}});
-  if(dmOfferOn(G))T.push({p:8,t:"プロモーターから8人階級無差別のデスマッチの誘い。今週一気に勝ち抜き、優勝は฿40,000！",act:{k:"tab",v:"fights",label:"オファーを見る"}});
+  if(dmOfferOn(G))T.push({p:8,t:"プロモーターから8人階級無差別のデスマッチの誘い。今週一気に勝ち抜き、優勝は฿40,000！",act:{k:"dmletter",v:"",label:"手紙を開く"}});
   if(!G.campUsed)T.push({p:3,t:"今週のジム活動をまだ選んでいない",act:{k:"campacts",label:"活動を選ぶ"}});
   if(!G.freeUsed)T.push({p:2,t:"選手と過ごす時間も忘れずに。親密度は士気に効く",act:{k:"tab",v:"people",label:"キャラに会いに行く"}});
   /* v1.91.225 (Man): a player sitting on cash gets nudged to grow the camp — sign who is waiting, then upgrade */
@@ -672,7 +672,11 @@ if(G.cash<0)T.push({p:10,t:G.diff==="easy"?`赤字が続いて${G.negWeeks}週�
   /* v1.91.80 (Man): Coach Daeng explains a number now and then (low priority, one a week) */
   {const L=COACH_TEACH;T.push({p:.5,t:L[(G.week+(G.season||1)*7)%L.length]});}
   return T.sort((a,b)=>b.p-a.p);}
-function adviseCached(a,b,rounds){const k=`${G.week}_${a}_${b}_${rounds}`;if(!UI.advCache[k])UI.advCache[k]=advise(G,a,b,rounds,30);return UI.advCache[k];}
+/* v1.91.517 (Man: strength, style, coach advice and the offer page must always agree): every screen reads this one answer. It plays the bout with the night's own tag and ring condition,
+   and the win rate shown is measured again on fresh bouts with the best plan, so the best of several plans is not flattered by luck */
+function adviseCached(a,b,rounds){const x=[...(G.bookings||[]),...(G.offers||[])].find(o=>o.a===a&&o.b===b)||null,k=`${G.season||1}_${G.week}_${a}_${b}_${rounds}_${x?(x.otag||"")+(x.cond||"")+(x.first?1:""):""}`;
+  if(!UI.advCache[k]){const A=advise(G,a,b,rounds,30,x);A.bestRate=A.rates[A.best]=(adviseRate(G,a,b,rounds,A.best,60,x)*2+A.bestRate)/3;UI.advCache[k]=A;}return UI.advCache[k];}
+const styName=f=>FSTYLE[fightStyle(f)]||"";
 /* v1.91.80 (Man): what Coach Daeng can tell you about an opponent grows with what you know —
    0 hearsay (style, record, overall level vs ours, favourite weapon; a wide win-chance guess),
    1 our last bout with her (what she used then, where she was weak, which counter-drill we used; a narrower guess),
@@ -680,9 +684,9 @@ function adviseCached(a,b,rounds){const k=`${G.week}_${a}_${b}_${rounds}`;if(!UI
 function coachIntel(me,op,A){const tier=scouted(op.id)||op.camp==="quest"?2:oppKnown(G,op.id)?1:0,p=A.bestRate,r5=x=>Math.round(clamp(x,.05,.95)*20)*5;
   const span=[.15,.1,0][tier],pct=tier===2?`勝てる確率は約 ${r5(p)}%。プランを正しく立てれば`:(tier?`前回の結果から、ワシの見立てでは勝率は約 ${r5(p-span)}–${r5(p+span)}%`:`ざっくりだが、勝率は約 ${r5(p-span)}–${r5(p+span)}%`);
   const news=[],adv=[];
-  if(tier===0){const d=ovr(op.a)-ovr(me.a);
-    news.push(`業界のうわさ：${styleOf(op.a)}${op.rec?` · 戦績 ${rec(op)}`:""}`);
-    news.push(d>=1.5?`総合力で上回る：${me.name}（はっきり）`:d>=.5?`ちょっと上に見える：${me.name}（少し）`:d>-.5?`総合力は互角：${me.name}`:d>-1.5?`ちょっと下に見える：${me.name}（少し）`:`格下：${me.name}（はっきり）`);
+  if(tier===0){
+    news.push(`業界のうわさ：${styName(op)}${op.rec?` · 戦績 ${rec(op)}`:""}`);
+    news.push(p<.2?`総合力で上回る：${me.name}（はっきり）`:p<.4?`ちょっと上に見える：${me.name}（少し）`:p<.6?`総合力は互角：${me.name}`:p<.8?`ちょっと下に見える：${me.name}（少し）`:`格下：${me.name}（はっきり）`);
     news.push(`得意技は${attrName(topWeapon(op.a))}`);adv.push("まだ弱点が分からない。映像を見たら作戦と対策を教えてやる");}
   else if(tier===1){const bk=oppKnown(G,op.id),L=bk.last,dv=ovr(op.a)-L.ovr;
     news.push(`対戦 ${bk.n}回 · 最後は${L.season} 週 ${L.wk} ${L.res==="W"?"勝ち":L.res==="L"?"負け":"引き分け"}${L.type?` ${esc(L.type)}`:""}`);
@@ -825,7 +829,7 @@ function weakPick(f){const a=f.a;const ax=RADAR_AX.map(([n,fn])=>[n,fn(a)]).sort
   return [ax[k],pre(ax[k][0]),k===1];}
 function planTip(f){const b=nextBooking(f);if(!b||f.injury)return "";const op=G.F[b.b];
   if(!scouted(op.id)){const bk=oppKnown(G,op.id);return `<div class="kv-row"><span>試合プラン 第${b.week}</span><b class="dim">${bk?`前回の試合から ${op.name}得意：${attrName(bk.last.top)} · 映像を見て更新`:`映像を見る${op.name}を先に。そうすればワシが作戦を教えてやれる`}</b></div>`;}
-  const A=adviseCached(f.id,op.id,b.rounds||3);const a=op.a;const tg=a.stamina<=Math.min(a.foot,a.guard)?"body":a.foot<=a.guard?"legs":"head";
+  const A=adviseCached(f.id,op.id,b.rounds||3);const a=(tapeSnap(op)||op).a;const tg=a.stamina<=Math.min(a.foot,a.guard)?"body":a.foot<=a.guard?"legs":"head";
   return `<div class="kv-row"><span>試合プラン 第${b.week}</span><b class="goldt">${PLANS[A.best].name} · ${TGT[tg]}</b></div><p class="meta">${op.name}の弱点は${oppIntel(op).weak} · 試合の週は「試合準備」でコンディションにボーナス</p>`;}
 function masteryLine(f){const s=mainStyle(f),v=styleVal(f,s),m=mastery(f);
   return m?`流派の極み：${STYLE_NAME[s]} ${Math.round(m*100)}%`:`流${STYLE_NAME[s]} ${v.toFixed(1)}/${MASTERY_AT} はまだ極めていない`;}
@@ -897,9 +901,11 @@ function trainHTML(){const R=roster(G);if(!R.length)return "";
   // v1.13: each fighter gets her own card with the big training animation; programmes are picked in a sheet, then the week is locked in
   const tv=UI.tview==="table"?"table":UI.tview==="spar"&&typeof sparHTML==="function"?"spar":"cards";
   return `<div class="tvbar seg" role="group" aria-label="表示"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">カード</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">選手一覧</button><button data-act="tview" data-v="spar" aria-pressed="${tv==="spar"}">スパー相手</button></div>
-   ${R.length>1&&typeof sparHTML==="function"?`<div class="spbar"><button class="btn sm${tv==="spar"?" gold":""}" data-act="tview" data-v="${tv==="spar"?"cards":"spar"}">${tv==="spar"?"◂ 練習画面に戻る":`🤝 スパー相手 · ${sparS(G).p.length}組${sparS(G).auto?" · 自動":""}${typeof featTag==="function"?featTag("spar"):""}`}</button></div>`:""}
+   ${R.length>1&&typeof sparHTML==="function"?`<div class="spbar"><button class="btn sm${tv==="spar"?" gold":""}" data-act="tview" data-v="${tv==="spar"?"cards":"spar"}">${tv==="spar"?"◂ 練習画面に戻る":`🤝 スパー相手 · ${sparS(G).p.length}組${sparS(G).auto?" · 自動":""}${typeof featTag==="function"?featTag("spar"):""}`}</button>${tv==="cards"?trAllBtn(R):""}</div>`:""}
    <div class="trwrap tv-${tv}">${tv==="spar"?sparHTML():""}${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div>${tv==="cards"?trAllHTML(R):""}</div>`;}
 /* v1.91.477 (journey review: confirming each fighter every week is the most repeated chore): one sticky button at the bottom of the training cards confirms everyone still unconfirmed with the programme already set */
+/* v1.91.517 (Man: empty space beside "คู่ซ้อม"): on phones the confirm-all button fills that row and no longer floats over the cards */
+function trAllBtn(R){if(typeof gtOn==="function"&&gtOn())return "";const n=R.filter(f=>!f.injury&&!isAway(G,f.id)&&!trLocked(f)&&!autoOn(f)).length;return n>1?`<button class="btn sm primary" data-act="tlockall">全員決定 (${n})</button>`:"";}
 function trAllHTML(R){if(typeof gtOn==="function"&&gtOn())return "";const todo=R.filter(f=>!f.injury&&!isAway(G,f.id)&&!trLocked(f)&&!autoOn(f));if(todo.length<2)return "";
   return `<div class="trall"><button class="btn primary" data-act="tlockall">全員のメニューを確定（${todo.length}人）</button><small>各自の設定メニューを使用 · 練習ミニゲームはスキップ</small></div>`;}
 /* v1.91.284 (Man): on desktop the fighter profile opens as a side panel; a row of faces on top switches fighter without closing it */
@@ -929,7 +935,7 @@ function rosterTableHTML(R){const S=UI.rsort||{k:"ovr",d:-1};const on=k=>S.k===k
 const coachAllOn=G=>roster(G).length>=5&&(G.fac.daeng||1)>=3;
 function coachAllTodo(R){return R.filter(f=>!f.injury&&!trLocked(f));}
 function coachAllPlans(R){const ids=new Set(R.map(f=>f.id));return (G.bookings||[]).filter(b=>ids.has(b.a)&&!b.planSet&&G.F[b.a]&&G.F[b.a].camp==="player"&&!G.F[b.a].injury&&b.week-G.week<=2);}
-function coachPick(b){const op=G.F[b.b];let pl="balanced",tg="body";try{if(op&&op.a&&scouted(op.id)){pl=adviseCached(b.a,b.b,b.rounds||3).best||"balanced";const a=op.a;tg=a.stamina<=Math.min(a.foot,a.guard)?"body":a.foot<=a.guard?"legs":"head";}}catch(e){}return {pl,tg};}
+function coachPick(b){const op=G.F[b.b];let pl="balanced",tg="body";try{if(op&&op.a&&scouted(op.id)){pl=adviseCached(b.a,b.b,b.rounds||3).best||"balanced";const a=(tapeSnap(op)||op).a;tg=a.stamina<=Math.min(a.foot,a.guard)?"body":a.foot<=a.guard?"legs":"head";}}catch(e){}return {pl,tg};}
 /* v1.91.517 (Man: "delete this, it pushes the whole UI") — the Kru strip above the training cards is gone; the end-week button, the yellow dots and the confirm-all bar already say what is left */
 /* v1.91.238 (Man): a small popup like the update notes — one glanceable row per fighter (who trains what, who fights whom); tap a row for Kru's reason */
 function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R);const ids=[...new Set([...T.map(f=>f.id),...P.map(b=>b.a)])];
@@ -997,7 +1003,7 @@ function planAdvice(b){const f=G.F[b.a],op=G.F[b.b];if(op&&op.a&&scouted(op.id))
   return S[1]-av<.4?{pl:"balanced",tg:"body",why:"相手の型がまだ分からないので、まずはバランス重視で"}:{pl:S[0],tg:S[2],why:`まだ映像を見ていないので、${f.name}の得意を活かします：${S[3]}`};}
 function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb;const f=G.F[b.a],op=G.F[b.b];if(!f||!op||!op.a)return `<h2>試合プラン</h2><p class="meta">この試合は相手のデータがないのでプランを立てられない。ひとまずバランス作戦で</p>`; /* v1.91.126: a bout whose opponent record is missing no longer breaks the plan sheet */const pl=UI.fpDraft.plan,tg=UI.fpDraft.target;const cp=scouted(op.id)?counterPreset(op):null;
   return `<h2>試合プラン · ${esc(f.name)} vs ${esc(op.name)}</h2>
-   <div class="fp-h">${scouted(op.id)?`<span class="pill">${styleOf(op.a)}</span>${(()=>{const I=oppIntel(op);return `<span class="meta">得意 ${I.top}</span>`;})()}`:`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>映像を見る ${fmt(scoutCost(op.id))}</button><span class="meta">先に映像を見れば弱点が分かる</span>`}</div>${styMatchHTML(f,op)}
+   <div class="fp-h">${scouted(op.id)?`<span class="pill">${styName(op)}</span>${(()=>{const I=oppIntel(op);return `<span class="meta">得意 ${I.top}</span>`;})()}`:`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>映像を見る ${fmt(scoutCost(op.id))}</button><span class="meta">先に映像を見れば弱点が分かる</span>`}</div>${styMatchHTML(f,op)}
    ${coachOn()?(UI.fpDraft.adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>クルーの助言：${PLANS[UI.fpDraft.adv.pl].name} · ${TGT[UI.fpDraft.adv.tg]}</b><br>${esc(UI.fpDraft.adv.why)}</span></div>`:`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">先生の助言</button>`):""}
    ${flavorHTML(b)}
    <h3>作戦</h3><div class="tgrid three">${Object.entries(PLANS).map(([k,p])=>{const rec=scouted(op.id)&&adviseCached(f.id,op.id,b.rounds||3).best===k;return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${rec?"★ ":""}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
@@ -1013,11 +1019,13 @@ function storyRoadHTML(){if(typeof casualOn==="function"&&casualOn(G))return "";
     {wk:44,t:"県大会準決勝に勝つ",done:inF,failed:(w>40&&!inS)||(w>44&&!inF)},{wk:49,t:"県大会決勝",done:champ,failed:(w>44&&!inF)||(w>49&&!champ)}];
   const cur=S.find(g=>!g.done&&!g.failed),left=cur?cur.wk-w:0;const rows=standings(G,"A"),i=rows.findIndex(r=>r.f.camp==="player");
   const rank=cur&&cur.wk<=40&&i>=0?`<span class="qg2-rk">いま${esc(rows[i].f.name)}順位 ${i+1}</span>`:"";
+  /* v1.91.517 (Man: "เป้าหมายมีเกจ ไมล์สโตน"): the year as one gauge, four equal stretches, a milestone at the end of each */
+  const stops=[0,20,40,44,49],si=stops.findIndex((x,i)=>i&&w<=x),gp=si<0?100:Math.round((si-1+(w-stops[si-1])/(stops[si]-stops[si-1]))*25);
   const lab=g=>g.failed?"✕":g.done?"✓":g.wk;
-  return `<button class="qg2 sroad" data-act="goalrank">${cur?`<div class="qg2-now"><small>目標 · <em>${left>0?`残り ${left}週`:"今週決着！"}</em></small><b>${cur.t}</b>${rank}</div>`:`<div class="qg2-now"><b>${champ?"今年の県チャンピオンになった！":"今シーズンは終了 · 来年に備えよう"}</b></div>`}<ol class="qg2-road" aria-label="今年の目標">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="第${g.wk}: ${g.t}"><i>${lab(g)}</i><span class="sr">第${g.wk}: ${g.t}</span></li>`).join("")}</ol></button>`;}
+  return `<button class="qg2 sroad" data-act="goalrank">${cur?`<div class="qg2-now"><small>目標 · <em>${left>0?`残り ${left}週`:"今週決着！"}</em></small><b>${cur.t}</b>${rank}</div>`:`<div class="qg2-now"><b>${champ?"今年の県チャンピオンになった！":"今シーズンは終了 · 来年に備えよう"}</b></div>`}<ol class="qg2-road" aria-label="今年の目標" style="--gp:${gp}%">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="第${g.wk}: ${g.t}"><i>${lab(g)}</i><span class="sr">第${g.wk}: ${g.t}</span></li>`).join("")}</ol></button>`;}
 function fightsHTML(){
   const sub=UI.fsub;
-  const rg=!(typeof casualOn==="function"&&casualOn(G))&&regionOn()&&(!!G.region||REGION_LIVE===false); /* v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
+  const rg=!(typeof casualOn==="function"&&casualOn(G))&&regionOn()&&(REGION_LIVE?!!G.region:/regiondev/.test((typeof location!=="undefined"&&location.hash)||"")); /* v1.91.517 (Man: "ศึกชิงเจ้าสี่ภาคไม่ควรโชว์"): until the chapter ships the tab needs #regiondev in the address itself, a device that was once a tester no longer keeps it · v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
   /* v1.91.517 (Man): one row of tabs, the special arenas are the small button at its right end, then the goal on one line */
   const spOK=typeof spOpen==="function"&&upgOn()&&!G.casual&&spOpen(G).any,cur=sub==="rank"?"rank":sub==="region"&&rg?"region":sub==="sp"&&spOK?"sp":"offers",tb=(k,n)=>`<button data-act="fsub" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`;
   return `<div class="seg subtabs ftabs">${tb("offers","オファーと日程")}${tb("rank","順位")}${rg?tb("region","四地方王座戦"):""}${spOK?`<button class="fspb" data-act="fsub" data-v="sp" aria-pressed="${cur==="sp"}" aria-label="特別アリーナ">⚔️<small>特別</small>${cur!=="sp"&&spDot(G)?`<i class="fdot" aria-label="待っているイベントがある"></i>`:""}</button>`:""}</div>${cur==="offers"?fightOverviewHTML():""}`+(cur==="rank"?rankHTML():cur==="region"?regionTabHTML():cur==="sp"?spHubHTML():offersHTML());}
@@ -1031,13 +1039,15 @@ const SCOUT_COST=400;const rinIn=()=>G.F.rin.camp==="player";const RIN_GAP=3;con
    x1.5 for regional bouts, and sellers mark it up as the camp gets famous (+2% per point of reputation over 10); the video room halves it */
 function tapeCtx(id){return [...(G.bookings||[]),...(G.offers||[])].find(x=>x.b===id)||null;}
 const tapeMarkup=()=>1+Math.min(.2,Math.max(0,G.rep||0)*.002);
-function tapeBase(id){const x=tapeCtx(id),op=G.F[id],me=x&&G.F[x.a],R=roster(G),level=me?.lvl||Math.max(1,...R.map(f=>f.lvl||1));const base=op?400+Math.min(600,ovr(op.a)*25):SCOUT_COST;return clamp(Math.round(base*(1+Math.min(.6,Math.max(0,level-1)*.015))*(1+Math.min(.2,Math.max(0,G.rep||0)*.002))/50)*50,300,2000);}
+function tapeBase(id){const x=tapeCtx(id),op=G.F[id],me=x&&G.F[x.a],R=roster(G),level=me?.lvl||Math.max(1,...R.map(f=>f.lvl||1));const base=op?400+Math.min(600,ovr(op.a)*25):SCOUT_COST;return clamp(Math.round(base*(1+Math.min(.6,Math.max(0,level-1)*.015))*(1+Math.min(.2,Math.max(0,G.rep||0)*.002))*tapeFame(op)/50)*50,300,3000);}
+/* v1.91.517 (Man: the price follows how good and how famous she is): x0.7 for a newcomer, x1 around rating 1100, up to x1.6 for a legend */
+const tapeFame=op=>op?clamp(.7+(ratingOf(op)-900)*.0014,.7,1.6):1;
 const scoutCost=id=>rinFree()||staffHas(G,"tape")||dreamDone(G,"rin")?0:Math.round(tapeBase(id)*((G.fac.video||0)>=1?.5:1)/50)*50;
 /* the tape seller has something to say about his prices */
 function tapeQuip(id){const m=tapeMarkup(),x=tapeCtx(id),reg=x&&(x.region||(G.F[id]&&(G.F[id].rg||G.F[id].camp==="region")));
   const L=reg?["他地方の映像だよ兄さん。車代もガソリン代も込みだからね","このテープは地方で撮ってきたんだ。レアだよ"]:m>=1.8?["こんなに有名なジムなのに、値切るのかい兄さん","有名人価格です。この値段には秘密も込みなんで","兄さんのジムのワゴンが店の前に停まってるのを見たら、値段も勝手に上がるさ"]:m>=1.3?["最近兄さんのジムは有名になったからね。値段もそれなりにね","この試合のテープは問い合わせが多くてね。ちょっと上げたよ"]:["友情価格。小さいジム同士だしね","最後の1本だよ兄さん。持ってきな"];
   return L[(gameWeek(G)+String(id).length)%L.length];}
-const scoutLabel=id=>rinFree()?"リンに映像を見てもらう（3週ごとに無料）":scoutCost(id)?`映像を見る ${fmt(scoutCost(id))}`:"映像を見る（無料）";
+const scoutLabel=id=>rinFree()?"リンが分析 · 無料":scoutCost(id)?`映像を見る ${fmt(scoutCost(id))}`:"映像を見る（無料）";
 const scouted=id=>G.scoutAbs&&G.scoutAbs[id]!=null&&gameWeek(G)>=G.scoutAbs[id]&&gameWeek(G)-G.scoutAbs[id]<=8;
 /* v1.91.80 (Man): three levels of what we know about an opponent before the bell —
    0 a rough read from her name and record (a 4-point window that always holds the real number),
@@ -1087,15 +1097,16 @@ function rinGraphHTML(op){if(!rinIn()||!scouted(op.id))return "";const R=rinRead
     R.ahead&&R.top.dv>.3?`このまま練習すると、試合当日（あと ${R.ahead}週）には ${nm}およそ ${R.proj.toFixed(1)}`:""].filter(Boolean);
   return `<div class="rinbox"><b>📊 リンの映像分析</b><svg viewBox="0 0 ${W} ${H}" class="rinsvg" role="img" aria-label="成長グラフ"><line x1="8" x2="${W-8}" y1="${H-8}" y2="${H-8}" stroke="rgba(255,255,255,.15)"/>${line(1,"#f5cf4f",2.4)}${line(R.top.i,"#6aa8ff",1.6)}</svg>
    <div class="rinleg"><span class="lg1">総合力</span><span class="lg2">${nm}</span><span class="mutt">${R.span}週 → 映像を見た日</span></div>${L.map(t=>`<p>${t}</p>`).join("")}</div>`;}
-function intelHTML(op){const bk=oppKnown(G,op.id);if(!scouted(op.id))return `${bk?oppMemoHTML(op,bk):""}<div class="intel locked"><span>${bk?"映像を見直して、何が変わったか確認しよう":"まだ相手の映像を見ていない"} · 流派だけ判明 ${styleOf(op.a)}</span><button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>${scoutLabel(op.id)}</button></div>${scoutCost(op.id)?`<small class="tquip">🎞️ テープ屋：「${tapeQuip(op.id)}"</small>`:""}`;
+function intelHTML(op){const bk=oppKnown(G,op.id);if(!scouted(op.id))return `${bk?oppMemoHTML(op,bk):""}<div class="intel locked"><b>${bk?"古い情報。変わっているかも":"まだ一部しか見えていない"}</b><span class="ilk">正確な能力値 <i>???</i></span><span class="ilk">今の主武器 <i>???</i></span><span class="ilk">弱点 <i>???</i></span><span class="ilk">有利な作戦 <i>???</i></span><span>映像を見ると全部わかる${rinFree()?" · リンが3週に1回無料で見てくれる":""}</span><button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>${scoutLabel(op.id)}</button></div>${scoutCost(op.id)?`<small class="tquip">🎞️ テープ屋：「${tapeQuip(op.id)}"</small>`:""}`;
   const I=oppIntel(op),nt=bk&&bk.trick?`<span class="newtrick">⚠️ 新しい技：練習${attrName(bk.trick.k)}（前回の対戦後に追加）</span>`:bk&&topWeapon(op.a)!==bk.last.top?`<span class="newtrick">⚠️ 得意技が変わった：${attrName(bk.last.top)}→${attrName(topWeapon(op.a))}</span>`:"";return `<div class="intel"><b>${G.F.rin.camp==="player"?"リンの分析":"映像のデータ"}</b><span>得意技：${I.top}</span><span>弱点：${I.weak}</span>${nt}${bk?`<span class="dim">対戦 ${bk.n}回</span>`:""}</div>`;}
+const BK_BIG={semi:1,final:1,tigerfin:1,region:1,beast:1,special:1,dm:1}; /* an ordinary bout does not need its tier spelled out on the card */
 function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week);
-  return `${mine.length?`<section class="px card"><h3>受けた試合</h3><div class="list">${mine.map(b=>{const o=G.F[b.b],me=G.F[b.a];
+  return `${mine.length?`<section class="px card fcsec"><h3>決まった試合</h3><div class="list">${mine.map(b=>{const o=G.F[b.b],me=G.F[b.a];
      const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate);
-     return `<div class="bookcard fc"><div class="vsstage"><canvas width="150" height="150" data-sprite="${me.id}" data-mode="guard"></canvas><b class="vsx">VS</b><canvas width="150" height="150" data-sprite="${o.id}" data-mode="guard" data-flip="1"></canvas></div>
+     return `<div class="bookcard fc"><button class="fcinfo" data-act="consider" data-v="${b.id}" aria-label="データを見る：${esc(o.name)}">情報</button><div class="vsstage"><canvas width="150" height="150" data-sprite="${me.id}" data-mode="guard"></canvas><b class="vsx">VS</b><canvas width="150" height="150" data-sprite="${o.id}" data-mode="guard" data-flip="1"></canvas></div>
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(o.name)}</div><div class="bk-tags"><span class="pill ${b.week===G.week?"red":"gold"}">${b.week===G.week?"今週":`あと${b.week-G.week}週`}</span><span class="pill dtag ${v.c}">${v.t}</span>${flavChips(b)}</div>
-       <div class="fcm">${b.win?`<b>${fmt(b.lose)}</b><b class="goldt">勝てば+${fmt(b.win-b.lose)}</b>`:""}<span>${b.title||(b.tierName||TIER[b.tier].name)}</span></div></div><div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ 作戦：${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">試合プランを立てる</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ リン分析済み":"✓ 映像チェック済み"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
-   ${dmCardHTML()}<section class="px card"><div class="card-h"><h3>今週のオファー</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">敗戦を振り返る</button>`:""}</div><div class="list">${
+       <div class="fcm">${b.win?`<b>${fmt(b.lose)}</b><b class="goldt">勝てば+${fmt(b.win-b.lose)}</b>`:""}${b.title||BK_BIG[b.tier]?`<span class="fcsp">${b.title||(b.tierName||TIER[b.tier].name)}</span>`:""}</div></div><div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ 作戦：${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">試合プランを立てる</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ リン分析済み":"✓ 映像チェック済み"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
+   ${dmCardHTML()}<section class="px card fcsec"><div class="card-h"><h3>今週のオファー</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">敗戦を振り返る</button>`:""}</div><div class="list">${
      [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
        const sp=o.first?["rv","お寺祭りのエキシビション · 今週末に試合"]:o.xlp?["rv",o.b==="pailin"?"パイリンからの度胸試しの挑戦状":"バイヨックからの度胸試しの挑戦状"]:o.by?["rv","バイヨックからのリベンジの手紙"]:o.pc?["rv","ペッチャラーからの挑戦状"]:o.rv?["rv","リベンジマッチ · 県じゅうが注目"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"珍試合 · 人間対闘鶏":"珍試合 · ムエタイ版・牛倒し"]:o.tier==="special"?["sp","階級無差別スペシャルマッチ"]:o.rm?["hard",`雪辱戦 · 前に負けた相手${G.F[o.a]?G.F[o.a].name:""}`]:o.hard?["hard","格上に挑戦 · ファイトマネー×1.5"]:o.fair?["fair",o.cross?"お寺祭り · 階級を超えたスター！":"お寺祭りの試合 · 順位に影響なし"]:null;
        const cf=o.status==="conflict",gap=effGap(G,me,op);
@@ -1385,7 +1396,7 @@ function staffHTML(){const st=G.staff||[],n=staffSlots(G),kd=G.kids||[],ks=kidSl
   const dept=(REG,L,full)=>Object.entries(REG).map(([k,S])=>{const h=L.includes(k),lk=staffLocked(G,k);
     return staffCard(k,S,h,lk,h?`<button class="btn sm" data-act="firedept" data-v="${k}">解雇</button>`:lk?`<span class="pill">解放：${lk}</span>`:`<button class="btn sm gold" data-act="hiredept" data-v="${k}" ${G.cash<staffFee(G,k)||full?"disabled":""}>${full?"満員":"雇う"}</button>`);}).join("");
   const keep=campSubOn("keeper"),tab=UI.stTab==="keeper"&&!keep?"coach":UI.stTab||"coach";
-  return `<div class="seg sttabs">${[["coach","ムエタイコーチ",`${st.length}/${n}`],["kid","子ども向けコーチ",`${kd.length}/${ks}`],["crew","コーナーチーム",`${Object.keys(G.crew||{}).length}`],...(keep?[["keeper","ペット係",G.petKeeper&&G.petKeeper.lv?"1":"0"]]:[])].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
+  return `<div class="seg sttabs">${[["coach","ムエタイコーチ",`${st.length}/${n}`],["kid","子ども向けコーチ",`${kd.length}/${ks}`],["crew","セコンド・ケア",`${Object.keys(G.crew||{}).length+careParts(G).length}`],...(keep?[["keeper","ペット係",G.petKeeper&&G.petKeeper.lv?"1":"0"]]:[])].map(([k,t,c])=>`<button aria-pressed="${tab===k}" data-act="sttab" data-v="${k}">${t} <small>${c}</small></button>`).join("")}</div>
    ${tab==="coach"?`<p class="meta">コーチ枠はジムのランクと公認リングで増える · 練習内容に合ったコーチは一番うまい選手にボーナス · 研修すると腕が上がるが給料も上がる</p>
      <h4 class="sth">地元のコーチ</h4><div class="staffs">${coach("local")}</div>${tierBlock("champ","元チャンピオン",coach)}${tierBlock("intl","外国人コーチ",coach)}`
    :tab==="kid"?`<p class="meta">コーチ枠は使わない · 枠は講習場に応じて増える · 1人ごとに子どもの席が増える（生徒は最大 ${STU_MAX_KIDS}人）</p><p class="meta ${studentDemand(G)>studentCap(G)?"goldt":""}">入門希望が席より多いときにお得 · いまの入門希望 ${studentDemand(G)} · 受け入れ枠 ${studentCap(G)}</p><div class="staffs">${dept(KIDS,kd,kd.length>=ks)}</div>`
@@ -1394,7 +1405,7 @@ function staffHTML(){const st=G.staff||[],n=staffSlots(G),kd=G.kids||[],ks=kidSl
 function recruitHTML(recs){if(!recs.length)return "";
   return `<section class="px card recruit"><h3><span class="newb">NEW!</span> 入門希望の選手</h3>${recs.map(([id])=>{const f=G.F[id];
     return `<div class="rcard"><button class="rface" data-act="fighter" data-id="${id}" aria-label="データを見る：${esc(f.name)}"><img src="${faceSrc(id,"happy")}" alt=""></button>
-     <div class="rinfo"><b>${esc(f.full||f.name)}</b><span class="meta">階級 ${f.div} · ${styleOf(f.a)}</span><span class="meta">契約金 ${fmt(f.fee)} · 給料 ${fmt(f.wage)}/週</span></div>
+     <div class="rinfo"><b>${esc(f.full||f.name)}</b><span class="meta">階級 ${f.div} · ${styName(f)}</span><span class="meta">契約金 ${fmt(f.fee)} · 給料 ${fmt(f.wage)}/週</span></div>
      <div class="rbtns"><button class="btn sm" data-act="fighter" data-id="${id}">データを見る</button><button class="btn sm gold" data-act="sign" data-v="${id}" ${G.cash<f.fee?"disabled":""}>契約する</button></div></div>`;}).join("")}
    <p class="meta">給料は毎週の支出。契約前に所持金が持つか確認しよう</p></section>`;}
 // ---------- fighter popup (tabs) ----------
@@ -1447,18 +1458,18 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   let t=UI.ptab;if(!tabs.some(x=>x[0]===t))t="over";
   /* v1.91.517 (Man: "these pages are so cluttered"): the head is face, name, level, the record as one bar and two tags; age, camp, rating and purse moved into a fold on the history tab */
   const bt=G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?"ターペー・スタジアム王者":(()=>{const v=Object.entries(G.venueBelts||{}).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id));return v?`チャンピオン${STADIUMS[v[0]].name}`:"";})();
-  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2>${xpBar(f)}${recBarHTML(f)}<div class="fp-tags">${styleBadge(f,true)}${tierChip(f,1)}${bt?`<span class="beltb">🏆 ${bt}</span>`:""}</div></div></div>
+  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2>${xpBar(f)}${recBarHTML(f)}<div class="fp-tags">${styleBadge(f,true)}${tierChip(f,1)}${bt?`<span class="beltb">🏆 ${bt}</span>`:""}${mine&&typeof pspChip==="function"?pspChip(f):""}</div></div></div>
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&(skReady(f)||f.camp==="player"&&G.ramNew&&Object.keys(G.ramNew).length)||k==="look"&&G.newLook&&G.newLook[f.id]?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look")body=XL_LOOK.includes(f.id)?xlLookTabHTML(f):lookTabHTML(f); /* v1.91.357 (Man): outfit tab redesign */
   if(t==="over"){const c=condition(f);const nb=G.bookings.find(b=>b.a===f.id||b.b===f.id);
     body=`${mine&&typeof lbCardHTML==="function"?lbCardHTML(f):""}${styleCardHTML(f)}${hotStreakLine(f)}<div class="fp-over">${radarSVG(f,240)}<div><div class="bars">${bar("コンディション",c,condColor(c))}${bar("疲労",f.fatigue,"var(--warn)")}${bar("士気",f.morale,"var(--blue)")}</div>
-      ${mine?`<p class="meta goldt">${masteryLine(f)}</p>`:""}${TRAITS[f.id]&&traitOf(f)?`<p class="meta trov">${TRAIT_PX[traitOf(f)]||""} 潜在能力：<b>${TRAITS[f.id].find(t=>t.id===traitOf(f)).name}</b></p>`:""}<p class="meta">調子 ${formHTML(f)}${nb?` · 次の試合 第${nb.week}`:""}</p><details><summary>詳しい能力</summary>${attrsHTML(f,mine)}</details>${mine&&typeof careHTML==="function"?careHTML(f):""}</div></div>`;}
+      ${mine?`<p class="meta goldt">${masteryLine(f)}</p>`:""}${TRAITS[f.id]&&traitOf(f)?`<p class="meta trov">${TRAIT_PX[traitOf(f)]||""} 潜在能力：<b>${TRAITS[f.id].find(t=>t.id===traitOf(f)).name}</b></p>`:""}<p class="meta">調子 ${formHTML(f)}${nb?` · 次の試合 第${nb.week}`:""}</p><details><summary>詳しい能力</summary>${attrsHTML(f,mine)}</details></div></div>`;}
   if(t==="train"){body=`<div class="fp-train"><div class="tr-anim big" style="background-image:url(${ASSET}${gymBg()})"><canvas width="260" height="200" data-sprite="${f.id}" data-floor="1"></canvas><span class="tr-tag">${PRESETS[f.plan.preset].name}</span></div>
      <div><p class="meta">${PRESETS[f.plan.preset].desc} · 来週の疲労 ${Math.round(projFatigue(f))}</p>${presetPicker(f)}${radarSVG(f,200)}</div></div>`;}
   if(t==="skill"&&hasTree(f.id))body=(typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"")+skillGrid(f,mine);else if(t==="skill")body=skillGrid(f,mine)+(SIGNATURE[f.id]?`<details class="sigcard ${hasSignature(f)?"on":""}"><summary><b>${hasSignature(f)?"✦":"🔒"} 必殺技：${SIGNATURE[f.id].name}</b></summary><span class="meta">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · いま ♥ Lv.${heartLv(f).lv}/7`}</span></details>`:"")+`<details class="skhelp"><summary>スキルの仕組みは？</summary><p class="meta">レベルアップごとにスキルpt 1 · 新しい技はレベルで解放 · 技は3段階まで強化できる · 試合で使えるのは「使用」中の3つだけ · 技名をタップで詳細</p></details>`;
   if(t==="skill")body=traitHTML(f,mine)+body+(mine?ramCardHTML(f):"");
-  if(t==="rel")body=relHTML(f)+`<details class="pfold" name="pf"><summary>選手データ</summary><div class="pf-kv">${[["年齢",f.age!=null?`${f.age}歳`:""],["ジム",f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):f.lab?"バンコクのベクタージム":f.camp==="rival"&&!f.indie?"黄金虎ジム":f.camp==="rookie"?"シリチャイジムの後輩":"フリーの選手"],["階級",f.div],["スタイル",styleOf(f.a)],["KO勝ち",recKO(f)],["レーティング",ratingOf(f)],["報酬",f.camp==="player"?`×${fameMult(f).toFixed(2)} 名声による`:""],["",f.belts&&!bt?"元スタジアム王者":""]].filter(x=>x[1]!=="").map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${tierYearNote(f)}</details>`;
+  if(t==="rel")body=relHTML(f)+(mine&&typeof pspFold==="function"?pspFold(f):"")+`<details class="pfold" name="pf"><summary>選手データ</summary><div class="pf-kv">${[["年齢",f.age!=null?`${f.age}歳`:""],["ジム",f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):f.lab?"バンコクのベクタージム":f.camp==="rival"&&!f.indie?"黄金虎ジム":f.camp==="rookie"?"シリチャイジムの後輩":"フリーの選手"],["階級",f.div],["スタイル",styName(f)],["KO勝ち",recKO(f)],["レーティング",ratingOf(f)],["報酬",f.camp==="player"?`×${fameMult(f).toFixed(2)} 名声による`:""],["",f.belts&&!bt?"元スタジアム王者":""]].filter(x=>x[1]!=="").map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${tierYearNote(f)}</details>`;
   if(t==="card"&&typeof scTabHTML==="function")body=scTabHTML(f);
   return head+`<div class="fp-body"${t==="skill"||t==="look"?' data-sk="fpb"':""}>${body}</div>`;}
 const SK_AN=Object.fromEntries(ATTRS);
@@ -1618,12 +1629,16 @@ function souvGiveHTML(k){const it=GIFTS[k];if(!it)return "";const L=roster(G).fi
 /* v1.89.23: souvenirs bought on regional trips — free to give, one gift a week like the rest */
 function souvHTML(id){const S=G.souv||{},L=SOUV_IDS.filter(k=>S[k]>0);if(!L.length)return "";
   return `<h3 class="souvh">遠征で買ったおみやげ</h3><div class="gifts souvg">${L.map(k=>`<button class="giftbtn souv" data-act="give" data-id="${id}" data-v="${k}"><b>${esc(GIFTS[k].name)}</b><small>おみやげ${SOUV_RN[GIFTS[k].souv]} · ${S[k]}個</small></button>`).join("")}</div>`;}
+/* when the bars and the verdict point different ways, one line says what the bars leave out */
+function vsWhy(me,op,A){const d=ovr(op.a)-ovr(me.a),r=A.bestRate;if(!((d<-.3&&r<.4)||(d>.3&&r>=.6)))return "";const e=styleEdge(fightStyle(me),fightStyle(op)),hers=r<.4;
+  const L=hers?[e<0?`相性：${styName(op)} ＞ ${styName(me)}`:"",(op.vet||0)-edgeOf(G,me)>.4?"相手の方が試合経験が多い":"",me.fatigue>=50?`${me.name}が疲れている`:""]:[e>0?`相性：${styName(me)} ＞ ${styName(op)}`:"",edgeOf(G,me)-(op.vet||0)>.4?`スキルが効いている：${me.name} `:""];
+  const t=L.filter(Boolean);return t.length?`<p class="vswhy">${hers?"数値はこちらが上。でも ":"数値は相手が上。でも "}${t.join("と")}</p>`:"";}
 function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const pct=x=>Math.round(x*100);const v=verdictOf(A.bestRate);const sc=scouted(op.id);const P=personaOf(op);
-  return `<h2>試合データ</h2><div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styleOf(me.a)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styleOf(op.a)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${flavorHTML(o)}${effGap(G,me,op)>.4?`<p class="meta goldt">★ 勝てばポイントと名声にボーナス</p>`:effGap(G,me,op)<-.6?`<p class="meta">格下に勝っても名声は少し</p>`:""}<div class="ocmp">${preCompare(me,op,o)}</div>
+  return `<h2>試合データ</h2><div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styName(me)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styName(op)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${flavorHTML(o)}${effGap(G,me,op)>.4?`<p class="meta goldt">★ 勝てばポイントと名声にボーナス</p>`:effGap(G,me,op)<-.6?`<p class="meta">この試合は勝っても評判はあまり上がらない</p>`:""}<div class="ocmp">${preCompare(me,op,o)}${vsWhy(me,op,A)}</div>
    ${P?`<p class="quote">“${esc(P.line)}” <span class="meta">— ${esc(P.tag)}</span></p>`:""}${h2hText(op)?`<p class="meta goldt">${h2hText(op)}</p>`:""}
    ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()} <small class="pill sm isrc lv${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
-   ${sc?`<div class="planbars">${Object.entries(A.rates).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="bar"><span>${PLANS[k].name}</span><i style="--v:${pct(x)}%;--bc:${k===A.best?"var(--gold)":"var(--blue)"}"></i><b class="num">${pct(x)}%</b></div>`).join("")}</div>`:`<p class="meta">映像を見ると有利な作戦が分かる</p>`}
-   <p class="meta">第${o.week} · ${(o.tierName||TIER[o.tier].name)} · ${styleOf(op.a)}${op.camp==="rival"?op.lab?" · バンコクのベクター":op.indie?" · フリー":" · 黄金虎":""}${o.fair?" · 順位に影響なし · ファイトマネーは手紙で届く":""}${o.beast?" · 記録に残らない":""} · ファイトマネー ${fmt(o.lose)} · 勝利ボーナス ${fmt(o.win-o.lose)}</p>
+   ${sc?`<div class="planbars">${Object.entries(A.rates).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="bar"><span>${PLANS[k].name}</span><i style="--v:${pct(x)}%;--bc:${k===A.best?"var(--gold)":"var(--blue)"}"></i><b class="num">${pct(x)}%</b></div>`).join("")}</div>`:""}
+   <p class="meta">第${o.week} · ${(o.tierName||TIER[o.tier].name)}${op.camp==="rival"?op.lab?" · バンコクのベクター":op.indie?" · フリー":" · 黄金虎":""}${o.fair?" · 順位に影響なし · ファイトマネーは手紙で届く":""}${o.beast?" · 記録に残らない":""} · ファイトマネー ${fmt(o.lose)} · 勝利ボーナス ${fmt(o.win-o.lose)}</p>
    <div class="mfoot">${coachOn()&&G.offers.some(x=>x.id===o.id)?`<button class="btn" data-act="otip" data-v="${o.id}">クルー・デーンに聞く：受けるべき？</button>`:""}${G.offers.some(x=>x.id===o.id)?`<button class="btn gold" data-act="accept" data-v="${o.id}" ${o.status==="conflict"?"disabled":""}>試合を受ける</button>`:""}<button class="btn ghost" data-act="closeModal">閉じる</button></div>`;}
 function actNear(a){let s=0;if(a.w1&&(G.season||1)===1)s+=Math.max(0,a.w1-G.week);if(a.rep)s+=Math.max(0,a.rep-G.rep)*2;if(a.week)s+=Math.max(0,a.week-G.week);if(a.fac)s+=20;if(a.lv)s+=15;return s;}
 function campActsHTML(){const pk=UI.modal.pick;if(pk){const a=CAMP_ACTIONS[pk];return `<h2>活動を確定する？</h2><div class="px confirm"><b>${a.name}</b><p class="meta">${a.desc}${a.cost?` · 費用 ${fmt(a.cost)}`:""}</p><p class="meta">1週間に1つだけ</p>${a.mg?`<p class="meta">ミニゲームを自分で遊ぶと腕前しだいの結果 · スキップすると平均的な結果：${a.skip}</p>`:""}</div><div class="mfoot"><button class="btn ghost" data-act="campback">戻る</button>${a.mg?`<button class="btn" data-act="campok">スキップ（平均的な結果）</button><button class="btn primary" data-act="campmg">${JOY_PX}自分で遊ぶ</button>`:`<button class="btn primary" data-act="campok">確定</button>`}</div>`;}
@@ -1949,7 +1964,7 @@ function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))|
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"次へ ▸":"ジムへ ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="fighter"){body=fighterHTML(G.F[m.id]);foot=false;}if(m.type==="branch"&&typeof brModalHTML==="function"){body=brModalHTML(m.r);foot=false;}
-  if(m.type==="consider"){const o=G.offers.find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=considerHTML(o);foot=false;}
+  if(m.type==="consider"){const o=G.offers.find(x=>x.id===m.id)||(G.bookings||[]).find(x=>x.id===m.id);if(!o){UI.modal=null;return "";}body=considerHTML(o);foot=false;}
   if(m.type==="whatsnew"){body=whatsNewHTML();foot=false;}
   if(m.type==="poster"){body=posterModalHTML(m);foot=false;}
   if(m.type==="guide"){body=guideHTML(m.ch);foot=false;}
@@ -2794,13 +2809,13 @@ function irisIn(cb,fromBlack){if(JUICE_RM()||typeof document==="undefined"){if(c
   setTimeout(()=>{if(cb)cb();},400);setTimeout(()=>{d.remove();UI._iris=0;},900);}
 function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
   const last=U.shown.filter(x=>x.ha!=null).slice(-1)[0];const sv=(s,k)=>F?(last?last[k]:s):100;
-  const side=(f,cls,hp,sta)=>`<div class="fside ${cls}"><div class="fn">${f.canon||f.id==="pailin"?`<img class="face sm" src="${faceSrc(f.id,"happy")}" alt="">`:""}<b>${esc(f.name)}</b><span class="meta">Lv.${f.lvl}</span>${U.stage==="pre"?"":hotBadge(f,1)}</div>
+  const side=(f,cls,hp,sta)=>`<div class="fside ${cls}"><div class="fn">${f.canon||f.id==="pailin"?`<img class="face sm" src="${faceSrc(f.id,"happy")}" alt="">`:""}<b>${esc(f.name)}</b><span class="meta">Lv.${lvSeen(f)}</span>${U.stage==="pre"?"":hotBadge(f,1)}</div>
     <div class="meter">${hpGhost(cls,hp)}<i style="--v:${clamp(hp,0,100)}%;--bc:${hp>50?"var(--green)":hp>25?"var(--warn)":"var(--red)"}"></i></div><div class="meter thin"><i style="--v:${clamp(sta,0,100)}%;--bc:var(--gold)"></i></div></div>`;
   const hpN=(S,v)=>S&&S.f.hpX?v*100/(S.hp0||100):v; /* v1.90.13: a boss with extra hp shows her bar as a share of her own max */
   const hpA=F?hpN(F.A,sv(F.A.hp,"ha")):100,hpB=F?hpN(F.B,sv(F.B.hp,"hb")):100,stA=F?sv(F.A.sta,"sa"):100,stB=F?sv(F.B.sta,"sb"):100;
   let mid="";
   if(U.stage==="pre"){const c=condition(me);const P=personaOf(op);
-    mid=`<div class="pre px">${POSTER(b)?posterHTML(b,false)+weighHTML(b):""}<div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styleOf(me.a)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styleOf(op.a)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${typeof epPreHTML==="function"?epPreHTML(b):""}
+    mid=`<div class="pre px">${POSTER(b)?posterHTML(b,false)+weighHTML(b):""}<div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styName(me)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styName(op)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${typeof epPreHTML==="function"?epPreHTML(b):""}
      ${P?`<p class="quote">“${esc(P.line)}”</p>`:""}${h2hText(op)?`<p class="meta goldt center">${h2hText(op)}</p>`:""}${op.id==="ploy"&&(op.aura||0)>=.1&&(op.rec?.l||0)===0?`<p class="meta redt center">👑 無敗の天才 · 今年はまだ誰も彼女を倒せていない。誰よりも試合が読める</p>`:""}
      <div class="prebox"><div><small>作戦</small><b>${PLANS[U.plan].name}</b></div><div><small>目標</small><b>${TGT[U.tac.target]}</b></div><div><small>準備</small><b class="num">${c}</b></div></div>
      ${me.fatigue>25?`<p class="meta center warnt">疲労 ${Math.round(me.fatigue)} · リングに上がる体力 ${Math.round(clamp(100-me.fatigue*.4,40,100))}%、いつもより早くバテる</p>`:""}
@@ -2993,7 +3008,7 @@ const fstBeats=k=>(FSTYLE_BEATS[k]||[]).map(x=>FSTYLE[x]).join("と"),fstLoses=k
    knocked down because durability is low and she is an elbow fighter; hit too much because guard is low, raise it and keep range"):
    every reason = [short cause naming the stat / style / number, "", one short thing to do next time]. */
 function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*10)/10,WN={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"},v=k=>r1(me.a[k]||0);
-  const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=op.lvl||1,vet=r1(op.vet||0);
+  const ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),la=me.lvl||1,lb=lvSeen(op),vet=r1(op.vet||0);
   const C=F.cards||[],ga=C.reduce((x,k)=>x+k[0],0),gb=C.reduce((x,k)=>x+k[1],0);
   const bw=Object.entries(B.wl||{}).sort((a,b)=>b[1]-a[1])[0],bwn=bw&&bw[1]?WN[bw[0]]:"";
   const low=ks=>ks.slice().sort((a,b)=>(me.a[a]||0)-(me.a[b]||0))[0];
@@ -3014,7 +3029,7 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
 function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">負けた理由</b>${L.map(([t,d,fx,sh],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(short?(sh||t):t)}</b>${!short&&d?`<small>${esc(d)}</small>`:""}${!short&&fx?`<small class="lfx">次回: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
 /* v1.91.514 round 2 (Man: "the loss review must go deeper — e.g. go over whether our style lost to theirs"): a side-by-side of the two fighters at the time of the bout */
 function lossSnap(F){try{const me=F.A.f,op=F.B.f,r1=x=>Math.round(x*10)/10,g=f=>ATTR_GROUPS.map(([n,ks])=>r1(ks.reduce((s,k)=>s+(f.a[k]||0),0)/ks.length));
-  return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:op.lvl||1,ga:g(me),gb:g(op),aa:ATTRS.map(([k])=>r1(me.a[k]||0)),ab:ATTRS.map(([k])=>r1(op.a[k]||0))};}catch(e){return null;}}
+  return {fa:F.A.fst||"",fb:F.B.fst||"",ea:r1(effOvr(G,me)),eb:r1(effOvr(G,op)),la:me.lvl||1,lb:lvSeen(op),ga:g(me),gb:g(op),aa:ATTRS.map(([k])=>r1(me.a[k]||0)),ab:ATTRS.map(([k])=>r1(op.a[k]||0))};}catch(e){return null;}}
 function lossCmpHTML(L){const X=L.x;if(!X)return L.fnum||"";const me=G.F[L.a],op=G.F[L.b];
   const bar=(a,b,lbl)=>{const m=Math.max(a,b,1),hi=b-a>=1?" lose":a-b>=1?" win":"";return `<div class="lcr${hi}"><span class="lcl">${lbl}</span><span class="lcb a"><i style="width:${Math.round(a/m*100)}%"></i><b>${a}</b></span><span class="lcb b"><i style="width:${Math.round(b/m*100)}%"></i><b>${b}</b></span></div>`;};
   const e=X.fa&&X.fb?styleEdge(X.fa,X.fb):0;
@@ -3391,7 +3406,7 @@ const ACT={
   tipnext:()=>{UI.tipIdx++;render();},hideguide:()=>{G.guideHidden=G.week;save();render();},
   tipact:d=>{if(d.k==="setrest"||d.k==="setprep"){ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}}
     else if(d.k==="tab"&&d.sub){UI.csub=d.sub;ACT.tab({v:d.v});}
-    else if(d.k==="fighter")ACT.fighter({id:d.id,v:d.v});else if(d.k==="tab")ACT.tab({v:d.v});else if(d.k==="campacts")ACT.campacts();else if(d.k==="loan")ACT.loan();else if(d.k==="lossrev")ACT.lossrev();else if(d.k==="endweek")ACT.endweek();},
+    else if(d.k==="fighter")ACT.fighter({id:d.id,v:d.v});else if(d.k==="tab")ACT.tab({v:d.v});else if(d.k==="campacts")ACT.campacts();else if(d.k==="loan")ACT.loan();else if(d.k==="lossrev")ACT.lossrev();else if(d.k==="endweek")ACT.endweek();else if(d.k==="dmletter")ACT.dmletter();},
   newsoff:()=>{UI.newsWeek=G.week;const el=document.querySelector(".newspop");if(el)el.remove();},
   hang:d=>{UI.modal={type:"hang",id:d.id};render();},
   tell:d=>{if(typeof tellLove==="function")tellLove(d.v);},
@@ -3641,7 +3656,7 @@ function fightOverviewHTML(){if(typeof casualOn==="function"&&casualOn(G))return
 /* v1.91.478 (Man: "the chart is busy — with ten-plus fighters it will be hard; put it on the rankings page"): the season chart lives under the standings, only fighters with something on (a bout, an injury, time away) get a row, six at most until "show everyone" */
 function seasonChartHTML(){if(typeof casualOn==="function"&&casualOn(G))return "";return `<section class="px card fover"><div class="card-h"><h3>シーズンカレンダー</h3><span class="meta">月の数字をタップで週ごとに表示</span></div>${ganttHTML(-99,true)}</section>`;}
 function tlMonthBody(m){let st=m.st||tlMonthStart(G.week);st=Math.max(1,Math.min(49,st));const S=G.season||1,mo=Math.floor((st-1)/4)+1;
-  return `<div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="${st-4}" ${st<=1?"disabled":""} aria-label="前の月">◂</button><div class="tl-t"><b>第${mo} · 第${S}か月目</b><small>週 ${st}–${Math.min(52,st+3)}</small></div><button class="btn sm" data-act="tlmove" data-v="${st+4}" ${st>=49?"disabled":""} aria-label="次の月">▸</button></div><div class="tl-weeks">${tlWeeksHTML(st)}</div>`;}
+  return `<div class="tl-nav"><button class="btn sm" data-act="tlmove" data-v="${st-4}" ${st<=1?"disabled":""} aria-label="前の月">◂</button><div class="tl-t"><b>第${mo} · 第${S}</b><small>週 ${st}–${Math.min(52,st+3)}</small></div><button class="btn sm" data-act="tlmove" data-v="${st+4}" ${st>=49?"disabled":""} aria-label="次の月">▸</button></div><div class="tl-weeks">${tlWeeksHTML(st)}</div>`;}
 ACT.tlmove=d=>{const v=String(d.v);const st=v.startsWith("at")?+v.slice(2):+v;UI.modal={type:"tlmonth",st};AU.sfx&&AU.sfx("ui");render();};
 
 /* v1.91.475 (Man: "the calendar still doesn't read as a calendar" + a Gantt/project-schedule picture): the whole year at a glance —

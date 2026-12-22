@@ -98,7 +98,7 @@ let MAILN=0;
 function addMail(G,m){if(typeof casualOn==="function"&&casualOn(G))return m;/* v1.91.418 (Man): no letters in Quick Mode */G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
 /* v1.91.165 (Man): a daily/weekly event letter whose fight can no longer be taken (played today, or the event window has closed) settles as done — no blinking frame, no red dot, no badge */
 function evSettle(m){if(m&&!m.done&&m.kind==="event"&&((m.ev==="tuy"&&typeof tuyReady==="function"&&!tuyReady(G))||(m.ev==="thief"&&typeof thiefReady==="function"&&!thiefReady(G))))m.done=true;return m;}
-const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
+const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
 /* v1.91.32: the player may delete letters — never an event invitation, and only once a letter no longer waits on an answer */
 function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="loy"||m.ev==="xmas"))return "event";if(m.bk&&!m.done)return "event";if(m.lg)return "event";if(m.done||m.expired)return "";if(mailOpen(m))return "act";
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
@@ -196,7 +196,8 @@ function runDareLetter(){const D=G.dare=G.dare||{w:0,l:0,n:0};const f=t=>t.repla
   const P=D.last==="W"?RUN_DARE.won:RUN_DARE.lost,x=P[D.n%P.length];return {t:x[0],b:f(x[1])};}
 /* always Suea Dam, the one who wrote the letter — a touch quicker than our quickest, a little more on the last dare */
 function runDareRival(final){const R=roster(G).slice().sort((a,b)=>runVmax(b)-runVmax(a))[0],y=G.season||1;
-  const base=R?Math.min(21.5,(R.a.speed||10)+1.2+(final?.6:0)):12;return runNpc("dare_suea","Suea Dam, Golden Tiger",base,Math.min(20,12+y),46);}
+  /* v1.91.517: he used to be 1.2 faster than our fastest with a perfect start, so a perfect race still lost. Now a full gauge and a clean start beat him */
+  const base=R?Math.max(6,Math.min(20,(R.a.speed||10)*(1-Math.min(.08,(R.fatigue||0)/1000))-(final?.3:1))):11;return runNpc("dare_suea","Suea Dam, Golden Tiger",base,Math.min(20,12+y),46);}
 const TAM_MAIL=[["Stall's packed, come help!","There's a temple fair this weekend and the line reaches the chapel. I can't pound fast enough alone. Send me a fighter with heavy hands, dear. Pay depends on skill, and you take som tam home."],
  ["Tour buses at my stall!","Three tour buses pulled up at once and every one of them ordered mild Thai som tam. My arms are about to fall off, please come help!"],
  ["My helper called in sick","The girl who helps me pound has a fever, but the stall still has to open. Anyone free for half a day? I'll pay well."],
@@ -211,6 +212,7 @@ const LOAN_COACH=["Not yet. Check the job letters and temple-fair fights first."
 function mailWeekly(G){G.mail=G.mail||[];if(typeof thiefMail==="function"){thiefMail(G);tuyMail(G);}if(typeof regionWeek==="function")regionWeek(G);G.gang=G.gang||{st:0,next:0};G.mailSeen=G.mailSeen||{};const rng=mulberry32(G.seed+G.week*4441);
   if(typeof lottoWeekly==="function")lottoWeekly(G);
   for(const m of G.mail)if(m.expAbs!=null&&gameWeek(G)>m.expAbs&&!m.done)m.expired=true;
+  dmMail(G);
   // v1.88: every time cash dips low, the helmet gang slips a gold card into the mailbox
   if(typeof loanOk==="function"){const low=loanOk(G);
     if(low&&!G.loanMailArm){G.loanMailArm=1;const n=G.loanMailN=(G.loanMailN||0)+1,L=LOAN_MAIL[(n-1)%LOAN_MAIL.length],C=LOAN_COACH[(n-1)%LOAN_COACH.length];
@@ -342,17 +344,18 @@ function loyMailHot(m){evSettle(m);if(m.kind==="event"&&(m.ev==="kongka"||m.ev==
 function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไม่มีชื่อผู้ส่ง|no sender/i.test(f))return "black";if(/นาคา|Naka|ไม่ลงชื่อ|Unsigned/i.test(f))return "naka";if(/แชมป์ภาค|regional champ/i.test(f))return "region";return "";}
 /* v1.91.517 (Man): deleting asks in its own small popup — how many, can't be undone, a red button */
 const mdelPop=(t,sub,btn)=>`<div class="skpop-ov"><div class="px skpop mdelp" role="alertdialog" aria-modal="true" aria-label="${t}"><h3>${t}</h3><p>元に戻せません${sub?` · ${sub}`:""}</p><div class="mdelb"><button class="btn" data-act="mdelno">やめる</button>${btn}</div></div></div>`;
-function mailListHTML(){evMailSweep(G);const L=G.mail||[];
+function mailListHTML(){evMailSweep(G);dmMail(G);const L=G.mail||[];
   /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
   const nd=mailDelN();const bulk=nd?`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 既読を削除 (${nd})</button></div>${UI.mdelAll?mdelPop(`手紙${nd}通を削除しますか？`,"イベントと未返信の手紙は残ります",`<button class="btn primary" data-act="mdelallok">削除 ${nd}通</button>`):""}`:"";
   const rank=m=>m.done||m.expired?3:!m.read?0:mailOpen(m)?1:2,S=[0,1,2,3].flatMap(r=>L.filter(m=>rank(m)===r));
-  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"収入",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"期限切れ · ":m.done?"対応済み · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
+  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"収入",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery",dm:"特別戦",spb:"スポンサー"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"期限切れ · ":m.done?"対応済み · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
   if(m.kind==="take")act=m.done?`<p class="meta center">Received ${fmt(m.amt)}</p>`:`<button class="btn primary" data-act="mtake" data-v="${m.id}">Collect ${fmt(m.amt)}</button>`;
   if(m.kind==="pay")act=m.done?`<p class="meta center">${m.paid?"Paid":"Didn't pay (fame −0.3)"}</p>`:m.expired?"":`<button class="btn" data-act="mskip" data-v="${m.id}">Don't pay (fame −0.3)</button><button class="btn primary" data-act="mpay" data-v="${m.id}" ${G.cash<m.amt?"disabled":""}>Pay ${fmt(m.amt)}</button>`;
   if(m.kind==="quiz")act=m.done?`<p class="meta center">${m.ok?`Correct! You won ${fmt(m.amt)}`:`Wrong! The answer was "${esc(m.opts[m.ans])}"`}</p>`:m.expired?"":`<p class="qz"><b>${esc(m.q)}</b></p><div class="qopts">${m.opts.map((o,i)=>`<button class="btn" data-act="mquiz" data-v="${m.id}" data-k="${i}">${esc(o)}</button>`).join("")}</div>`;
   if(m.kind==="job"&&m.job==="run")act=m.done?`<p class="meta center">${m.declined?"Didn't take the dare":m.won?"Beat Suea Dam at the temple yard!":"Lost at the temple yard"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<span class="mgtag">${JOY_PX}MINIGAME</span><button class="btn" data-act="mrdecl" data-v="${m.id}">Decline</button><button class="btn primary" data-act="mrplay" data-v="${m.id}">${JOY_PX} Accept</button>`;
   else if(m.kind==="job")act=m.done?`<p class="meta center">${m.declined?"Didn't go":m.grade?`Helped out · grade ${m.grade}`:"Sent someone to help: ฿550"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<span class="mgtag">${JOY_PX}MINIGAME</span><button class="btn" data-act="mjdecl" data-v="${m.id}">Too busy</button><button class="btn" data-act="mjskip" data-v="${m.id}">Send someone (฿550)</button><button class="btn primary" data-act="mjplay" data-v="${m.id}">${JOY_PX} Help in person</button>`;
+  if(m.kind==="dm"){if(!UI.dmSel)UI.dmSel=roster(G).filter(dmCanEnter).slice(0,1).map(f=>f.id);act=dmLetterAct(m);}
   if(m.kind==="event")act=evMailAct(m);
   if(m.kind==="camp")act=campMailAct(m);
   if((m.bk||m.lg)&&typeof REGION!=="undefined"&&REGION.letterAct)act=REGION.letterAct(m); /* v1.91.72: Krerk's black card is the way into the warehouse */
@@ -361,7 +364,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"Declined":"Fighter sent"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">Not going</button><button class="btn primary" data-act="macc" data-v="${m.id}">Take the job · choose a fighter</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
   const kp=mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"Event letter — can't be deleted":"Can be deleted once this letter is dealt with"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 Delete</button>${UI.mdelAsk===m.id?mdelPop("この手紙を削除しますか？","",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">削除</button>`):""}`;
-  return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>From</small><b>${esc(m.from)}か月目</b><small>週 ${m.wk}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+  return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>From</small><b>${esc(m.from)}</b><small>週 ${m.wk}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):""}
    ${m.kind==="take"||m.kind==="pay"?`<p class="lamt ${m.kind}">${m.kind==="take"?"+":"−"}${fmt(m.amt)}</p>`:""}
    ${opp&&m.kind==="quest"?`<div class="qopp">${m.qk?`<canvas width="96" height="96" data-qsprite="${QK[m.qk].sprite}"></canvas>`:faceImg(opp)}<span><b>${esc(opp.name)}</b><small>${m.q==="belt"?`5 rounds · opponent power ${ovr(opp.a).toFixed(1)}`:m.q==="challenge"?"Exhibition, off the record":"Fight now · off the record and rankings · extra fatigue"}${m.pay?` · fee ${fmt(m.pay)}`:m.q==="gang"?" · reward arrives by mail":""}</small></span></div>`:""}</div>
    <div class="mfoot lact">${act}</div><div class="mdelrow">${del}</div>`;}
@@ -428,7 +431,7 @@ const XMODAL={
   declo:m=>{const o=G.offers.find(x=>x.id===m.id);if(!o)return {body:"",foot:true};return {body:`<h2>Decline this offer?</h2><p>${esc(G.F[o.a].name)} vs ${esc(G.F[o.b].name)} · 週 ${o.week} · ${(o.tierName||TIER[o.tier].name)}</p><p class="meta">The offer will disappear from the list (decline the same person often and they may write you a challenge)</p><div class="mfoot"><button class="btn ghost" data-act="closeModal">No</button><button class="btn primary" data-act="declyes" data-v="${o.id}">Decline</button></div>`,foot:false};}};
 Object.assign(ACT,{
   mail:()=>{UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"mail"};render();},
-  mopen:d=>{UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"letter",id:d.v,box:1};render();save();},
+  mopen:d=>{UI.dmSel=null;UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"letter",id:d.v,box:1};render();save();},
   mdel:d=>{UI.mdelAsk=d.v;render();},
   mdelno:()=>{UI.mdelAsk=null;UI.mdelAll=0;render();},
   mdelok:d=>{UI.mdelAsk=null;if(mailDel([d.v])){toast("Letter deleted");}UI.modal={type:"mail"};render();save();},
@@ -444,7 +447,7 @@ Object.assign(ACT,{
   mrplay:d=>{const m=G.mail.find(x=>x.id===d.v);if(!m||m.done||m.expired)return;UI.modal=null;render();const o=runDareRival(m.final);
     BAG.st={phase:"run",mode:"run",practice:true};BAG.mount();
     RUN.pick({race:{canBack:true,label:"Temple-yard race",intro:m.final?"Suea Dam: \"Last time. No holding back!\"":"Suea Dam: \"So you came. Let's go!\"",say:won=>({n:"Suea Dam",t:m.final?(won?"…I give in. Your legs are the real thing. I'm running Yellow at sports day this year — see you on the track.":"Knew it! Suea Dam never loses to boxers three times running."):(won?"Fluke! It won't be this easy next time.":"Like I said, everyone loses to me.")}),note:`${m.final?"Last dare · ":""}${o.name} of Golden Tiger dares you to 100 m · Win = fame +1 and camp morale · Lose = a dent in your runner's morale`,dist:100,
-      lanes:me=>[runLane(o,{c:"#e8b62c",eff:.99,react:.13}),runLane(me,{me:true,c:"#e2443c"})],
+      lanes:me=>[runLane(o,{c:"#e8b62c",eff:m.final?.94:.92,react:m.final?.24:.3}),runLane(me,{me:true,c:"#e2443c"})],
       cb:res=>{m.done=true;m.won=res.win;const D=G.dare=G.dare||{w:0,l:0,n:0};D.n++;if(res.win)D.w++;else D.l++;D.last=res.win?"W":"L";if(m.final&&res.win)D.done=true;const f=RUN.runner(),out=[];if(res.win){G.rep=(G.rep||0)+1;roster(G).forEach(x=>x.morale=clamp((x.morale||0)+4,0,100));G.dust=(G.dust||0)+3;out.push("Fame +1 · whole camp morale +4 · ✦ +3");G.flags.runDareW=(G.flags.runDareW||0)+1;}
         else if(f&&G.F[f.id]){f.morale=clamp((f.morale||0)-3,0,100);out.push(`士気${f.name} -3`);}
         if(f&&G.F[f.id])f.fatigue=Math.min(100,(f.fatigue||0)+5);RUN.st.res.rw=`<span class="rwl">${out.map(x=>`<span class="rwi">${x}</span>`).join("")}</span>`;save();},
@@ -602,18 +605,28 @@ function dmBracketHTML(){const D=G.dm;if(!D)return "";if(D.qq&&typeof qqBracketH
       :`<button class="btn primary big" data-act="dmgo" data-id="${dmMine(a)?a:b}" data-v="${dmMine(a)?b:a}">Fight! ${nm(dmMine(a)?a:b)} vs ${nm(dmMine(a)?b:a)} ▸</button><p class="meta center">${DM_STAGE[D.r]} · energy lost carries into the next round</p>`;}
   return `<h2>Death Match</h2><p class="meta">8 fighters, all divisions, knockout · not ranked · all fought this week</p>
    <div class="dmb">${col(D.slots,0,"Last 8")}${col(pad(D.w[0],4),1,"Semis")}${col(pad(D.w[1],2),2,"Final")}<div class="dmcol"><h4>Champ</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
-function dmPickHTML(){const R=roster(G);const sel=UI.dmSel||[];
+/* v1.91.517 (Man: "ให้กดรับ และเลือกสู้ผ่านทางจดหมาย"): the offer arrives as a letter, the fighters are picked inside it */
+const dmLetter=G=>(G.mail||[]).find(m=>m.kind==="dm"&&m.wk===G.week&&m.season===(G.season||1));
+function dmMail(G){if(!G||G.casual||!dmOfferOn(G))return null;const m=dmLetter(G);if(m)return m;
+  return addMail(G,{kind:"dm",from:"デスマッチのプロモーター",title:"デスマッチへの招待",body:"今夜、全階級から強い選手を8人集めます。負ければ終わり、優勝者が決まるまで一気に戦います。ランキングには影響しません。ぜひ御ジムからも出てください",exp:G.week});}
+function dmLetterAct(m){if(m.done)return G.dm&&!G.dm.done&&G.dm.wk===G.week&&!G.dm.belt?`<button class="btn primary" data-act="dmopen">続ける ▸</button>`:`<p class="meta center">${m.declined?"Did not compete":"出場済み"}</p>`;if(m.expired||!dmOfferOn(G))return `<p class="meta center">Expired</p>`;
+  const sel=UI.dmSel||[];return `<button class="btn" data-act="dmno">参加しない</button><button class="btn primary" data-act="dmstart" ${sel.length?"":"disabled"}>${sel.length?`出場 ${sel.length}人 ▸`:"先に選手を選ぶ"}</button>`;}
+const dmRows=(R,sel)=>R.map(f=>`<button class="dmpick ${sel.includes(f.id)?"on":""}" data-act="dmsel" data-id="${f.id}" ${dmCanEnter(f)?"":"disabled"}>${faceImg(f,"sm")}<span><b>${esc(f.name)} Lv.${f.lvl}</b><small>${f.injury?"ケガ":isBooked(G,f.id,G.week)?"has a bout this week":`疲労が ${Math.round(f.fatigue)} · 士気 ${Math.round(f.morale)}`}</small></span><i>${sel.includes(f.id)?"✓":""}</i></button>`).join("");
+function dmLetterPick(m){return m.done||m.expired||!dmOfferOn(G)?"":dmPickHTML(true);}
+function dmPickHTML(inLetter){const R=roster(G);const sel=UI.dmSel||[];
+  if(inLetter)return `<div class="dmprize"><span>1回戦敗退 ${fmt(DM_PRIZE[1])}</span><span>準決勝敗退 ${fmt(DM_PRIZE[2])}</span><span>準優勝 ${fmt(DM_PRIZE[3])}</span><b>優勝 ${fmt(DM_PRIZE[4])}</b></div><p class="dmask">誰を出す？ <small>最大3人</small></p><div class="list">${dmRows(R,sel)}</div>`;
   return `<h2>Death Match</h2><p class="meta">The promoter gathers 8 strong fighters from every division, knockout, all in one day. Who will ${"シリチャイ"} Camp send? (up to 3)</p>
-   <div class="dmprize"><span>Out in first round ${fmt(DM_PRIZE[1])}</span><span>Out in semis ${fmt(DM_PRIZE[2])}</span><span>Runner-up ${fmt(DM_PRIZE[3])}</span><b>Champion ${fmt(DM_PRIZE[4])}</b></div>
-   <div class="list">${R.map(f=>`<button class="dmpick ${sel.includes(f.id)?"on":""}" data-act="dmsel" data-id="${f.id}" ${dmCanEnter(f)?"":"disabled"}>${faceImg(f,"sm")}<span><b>${esc(f.name)} Lv.${f.lvl}</b><small>${f.injury?"ケガ":isBooked(G,f.id,G.week)?"has a bout this week":`疲労が ${Math.round(f.fatigue)} · morale ${Math.round(f.morale)}`}</small></span><i>${sel.includes(f.id)?"✓":""}</i></button>`).join("")}</div>
+   <div class="dmprize"><span>Out in first round ${fmt(DM_PRIZE[1])}</span><span>準決勝敗退 ${fmt(DM_PRIZE[2])}</span><span>準優勝 ${fmt(DM_PRIZE[3])}</span><b>優勝 ${fmt(DM_PRIZE[4])}</b></div>
+   <div class="list">${dmRows(R,sel)}</div>
    <div class="row2"><button class="btn" data-act="dmno">Skip</button><button class="btn primary" data-act="dmstart" ${sel.length?"":"disabled"}>Enter: ${sel.length} ▸</button></div>`;}
 function dmCardHTML(){if(G.dm&&!G.dm.done&&G.dm.belt)return `<section class="px card dmcard"><b>${STADIUMS[G.dm.belt.venue].name} · ${G.dm.belt.div}</b><button class="btn primary" data-act="dmopen">▸</button></section>`;if(G.dm&&!G.dm.done&&G.dm.wk===G.week)return `<section class="px card dmcard"><div><b>Death Match in progress</b><span class="meta">${DM_STAGE[Math.min(2,G.dm.r)]}</span></div><button class="btn primary" data-act="dmopen">Continue ▸</button></section>`;
-  if(!dmOfferOn(G))return "";return `<section class="px card dmcard"><span class="ribbon">Special offer</span><div><b>8-fighter cross-division Death Match</b><span class="meta">All fought this week · not ranked · champion ${fmt(DM_PRIZE[4])}</span></div><button class="btn gold" data-act="dmpick">Details</button></section>`;}
+  if(!G.casual||!dmOfferOn(G))return "";/* v1.91.517: outside Quick Mode the offer is a letter */return `<section class="px card dmcard"><span class="ribbon">Special offer</span><div><b>8-fighter cross-division Death Match</b><span class="meta">All fought this week · not ranked · champion ${fmt(DM_PRIZE[4])}</span></div><button class="btn gold" data-act="dmpick">Details</button></section>`;}
 Object.assign(ACT,{
   dmpick:()=>{UI.dmSel=roster(G).filter(dmCanEnter).slice(0,1).map(f=>f.id);UI.modal={type:"dmpick"};render();},
   dmsel:d=>{const s=UI.dmSel||[];UI.dmSel=s.includes(d.id)?s.filter(x=>x!==d.id):s.length<3?[...s,d.id]:s;render();},
-  dmno:()=>{if(G.dmSeenSeason!==(G.season||1)){G.dmSeen={};G.dmSeenSeason=G.season||1;}G.dmSeen[G.week]=1;UI.modal=null;save();render();},
-  dmstart:()=>{const sel=(UI.dmSel||[]).filter(id=>dmMine(id)&&dmCanEnter(G.F[id]));if(!sel.length)return;if(G.dmSeenSeason!==(G.season||1)){G.dmSeen={};G.dmSeenSeason=G.season||1;}G.dmSeen[G.week]=1;
+  dmno:()=>{if(G.dmSeenSeason!==(G.season||1)){G.dmSeen={};G.dmSeenSeason=G.season||1;}G.dmSeen[G.week]=1;const m=dmLetter(G);if(m){m.done=true;m.declined=true;}UI.modal=UI.modal&&UI.modal.type==="letter"?{type:"mail"}:null;save();render();},
+  dmletter:()=>{const m=dmMail(G);if(!m)return;UI.dmSel=null;ACT.mopen({v:m.id});},
+  dmstart:()=>{const sel=(UI.dmSel||[]).filter(id=>dmMine(id)&&dmCanEnter(G.F[id]));if(!sel.length)return;if(G.dmSeenSeason!==(G.season||1)){G.dmSeen={};G.dmSeenSeason=G.season||1;}G.dmSeen[G.week]=1;{const m=dmLetter(G);if(m)m.done=true;}
     G.dm=dmBuild(G,sel);UI.modal=null;save();
     playScene([{n:"npc",who:"Ring announcer",img:"caster_shout",t:vary("dm1",["Ladies and gentlemen! Tonight there is no tomorrow! Eight fighters from every division, fighting until one is left! DEATH MATCH!!","We're back! The fight with no rest! Eight go in, one comes out! DEATH MATCH!!","If you're tired, go home now! Tonight we fight straight through to a champion! DEATH MATCH!!","The tent's packed so tight it might burst! Eight of the best women fighters from every division, the Death Match is here!!"])},
       {n:"coach",t:G=>`${ME(G)}, listen. Win and you fight again right away. The energy you spend won't come back in time. Don't waste it in the early rounds`},
@@ -1054,6 +1067,7 @@ MG_MODES.live={icon:"📱",title:"ジムのライブ販売",note:"Answer comment
    so the stats decide what is possible and the thumb decides how much of it you get. Over 100 m only a weak tank fades;
    over 400 m flooring it from the gun empties the tank by the last bend, and holding the green "cruise" band until 120 m out wins. */
 const RUN_LEN=100,RUN_STRIDE=1.1;
+const RUN_FULL=3.6; /* v1.91.517 (Man: tapped flat out and still lost, and his hand hurt): under four taps a second is full speed (was 7.5), faster adds nothing */
 const hz2=m=>440*Math.pow(2,(m-69)/12);
 const runVmax=f=>{if(!f||!f.a)return 8.6;const sp=f.a.speed||10,fa=f.fatigue||0;return (7.3+.105*sp)*(1-Math.min(.08,fa/1000));};
 const runCap=f=>f&&f.a?16+.9*(f.a.stamina||10):25;
@@ -1061,7 +1075,7 @@ const runMult=f=>f?runVmax(f)/8.35:1; /* kept for old callers */
 const RUN_LINE={S:"Kru Daeng stops the watch and goes quiet for two seconds. \"…Was there a tailwind or what?\"",A:"Kru Daeng nods. \"Good legs today. Now go kick the bag.\"",B:"\"You can run, just don't fade in the middle,\" Kru Daeng laughs",C:"\"Don't let those legs stop! All the way to the line!\" Kru Daeng shouts from the side of the track"};
 const RUN_MODES={solo:{n:"100 m trial",d:"Run alone against the ghost of your own best",dist:100},
   duel:{n:"1-on-1",d:"One-on-one over 100 m · challenge a camp mate, or climb the ladder of five townsfolk",dist:100},
-  m400:{n:"400 m · 4 runners",d:"One lap · just keep tapping — the runner paces herself until the last 120 m, then goes all out",dist:400}};
+  m400:{n:"400 m · 4 runners",d:"トラック1周 · 最後までゲージを満タンに。ラスト120mまでは自分でペースを守る",dist:400}};
 const RACE_TEAMS={me:{c:"#e2443c",n:"赤",hue:0},tiger:{c:"#e8b62c",n:"黄色",hue:46},teach:{c:"#3a8ee0",n:"Blue",hue:214},obt:{c:"#3aa65a",n:"緑",hue:128}};
 /* people of the district who turn up to run: the morning running club, the school, the sub-district office */
 const RUN_LOCALS=[["loc_ton","Ton, morning running club",13,15],["loc_praew","Little Praew",11,10],["loc_wang","Uncle Wang, motorbike taxi",9,13],["loc_fai","Fai, school athlete",14,11]];
@@ -1077,7 +1091,7 @@ const RUN_LADDER=[
  {id:"loc_fai",n:"Fai, school athlete",sp:15,st:13,style:"kick",react:.24,hue:330,tag:"Slow start, big finish",pre:"Fai runs the 100 m for the district. Nobody's ever beaten me on the run-in.",win:"The home straight belongs to Fai!",lose:"…Could I have Kru Daeng's number? I'd love to train at your camp."},
  {id:"dare_suea",n:"Suea Dam, Golden Tiger",sp:16,st:13,style:"fast",react:.11,hue:46,tag:"Fast at both ends",suea:true,pre:"Climbing the ladder all the way to me is no joke. But this is where it ends.",win:"Like I said, everyone loses to me.",lose:"…Not bad. I'll be back."}];
 function ladderNpc(i){const L=RUN_LADDER[i],y=(G.season||1)-1,R=roster(G).slice().sort((a,b)=>runVmax(b)-runVmax(a))[0];
-  const sp=L.suea?Math.min(21,Math.max(L.sp+y*.5,R?(R.a.speed||10)+1:L.sp)):Math.min(19,L.sp+y*.5);return runNpc(L.id,L.n,sp,Math.min(20,L.st+y*.5),L.hue);}
+  const sp=L.suea?Math.min(21,Math.max(L.sp+y*.2,R?(R.a.speed||10)+.3:L.sp)):Math.min(19,L.sp+y*.2);return runNpc(L.id,L.n,sp,Math.min(20,L.st+y*.2),L.hue);}
 /* v1.91.206 (Man: men's names on girls' sprites look odd) — until hand-drawn men exist, the men in the races are drawn in code from the
    manager chibi (24x32) and laid out as a normal 4x6 sheet; each gets clothes that fit the job. */
 const NPC_MEN={
@@ -1097,13 +1111,16 @@ function runNpc(key,name,sp,st,hue){const m=NPC_MEN[key];return {id:key,name,a:{
 function runLocal(i){const L=RUN_LOCALS[i%RUN_LOCALS.length];return runNpc(L[0],L[1],L[2],L[3],[30,280,190,330][i%4]);}
 /* a runner on the track */
 function runLane(f,o={}){return {f,name:(f&&f.name)||o.name||"",team:o.team||null,c:o.c||(o.team?RACE_TEAMS[o.team].c:"#ffffff"),me:!!o.me,ai:!o.me,ghost:o.ghost||null,
-  vmax:o.vmax||runVmax(f),cap:o.cap||runCap(f),react:o.react??(.13+Math.random()*.13),eff:o.eff??(.94+Math.random()*.06),cruise:o.cruise??(.84+Math.random()*.05),
+  vmax:o.vmax||runVmax(f),cap:(o.cap||runCap(f))*(o.me?1.15:1),/* v1.91.517 (Man: "check every run can really be won"): rivals start like people and run a little under flat out, so a full gauge and a clean start beat anyone of about our speed (win rates per mode in the project log) */
+  react:o.react??(.26+Math.random()*.12),eff:o.eff??(.89+Math.random()*.05),cruise:o.cruise??(.79+Math.random()*.05),
   style:o.style||null,legs:o.legs||null,leg:0,legX:0,x:0,v:0,sta:1,done:false,t:0,wait:0,passQ:null};}
 /* what a runner would clock flat out (100 m) or well paced (400 m) — the "par" a grade is measured against */
-function runPar(f,dist){const L=runLane(f,{react:.18,eff:1});const c=runCruise(L,dist);let t=0;const dt=.02;while(L.x<dist&&t<120){runStep(L,dist<=100?1:(L.x<dist-120?c:1),dt);t+=dt;}return t+.18;}
+function runPar(f,dist){const L=runLane(f,{react:.18,eff:1});const c=runCruise(L,dist);let t=0;const dt=.02;while(L.x<dist&&t<120){runStep(L,dist<=100?1:(L.x<dist-120?c:Math.pow(runHold(L,dist),1/.85)),dt);t+=dt;}return t+.18;}
 /* the fastest steady effort this runner's tank can hold until the last 120 m, keeping a quarter for the kick — the green band on the 400 m pace meter */
 const RUN_PACE_HZ=152/60; /* one tap per drum beat (152 bpm) */
 function runCruise(L,dist){const rem=Math.max(0,dist-120-L.x);if(rem<=0)return 1;let best=.78;for(let q=.78;q<=1.001;q+=.01){const cost=Math.pow(Math.max(0,q-.72)/.28,3)/L.cap*(rem/(q*L.vmax));if(cost<=L.sta-.25)best=q;}return best;}
+/* v1.91.517: the last 120 m — as fast as what is left in her tank can carry to the line, so tapping all the way never leaves her walking at the end */
+function runHold(L,dist){const rem=Math.max(1,dist-L.x);let best=.78;for(let q=.78;q<=1.001;q+=.01)if(Math.pow(Math.max(0,q-.72)/.28,3)/L.cap*(rem/(q*L.vmax))<=L.sta)best=q;return best;}
 function runStep(L,e,dt){let want=L.vmax*Math.pow(Math.max(0,Math.min(1,e)),.85);if(L.sta<=0)want=Math.min(want,L.vmax*.78);
   const q=want/L.vmax;if(q>.72)L.sta=Math.max(0,L.sta-Math.pow((q-.72)/.28,3)/L.cap*dt);else L.sta=Math.min(1,L.sta+(.72-q)*.06*dt);
   L.v+=(want-L.v)*Math.min(1,dt*(L.v<want?2.4:3));L.x+=L.v*dt;}
@@ -1133,12 +1150,12 @@ const RUN={st:null,
   field(){const S=this.st,me=this.runner(),F=bagFighters(G).filter(f=>f.id!==S.id);
     if(S.race)return S.race.lanes(me);
     if(S.duel){const O=S.duel.opp,of=O.f||(O.id&&G.F[O.id])||runNpc(O.id||"duel_opp",O.name,14,14,200);
-      return [runLane(of,{name:O.name,c:"#ffd34a",vmax:O.pace?O.pace*1.32:undefined,eff:.97}),runLane(me,{me:true,c:"#e2443c"})];}
+      return [runLane(of,{name:O.name,c:"#ffd34a",vmax:O.pace?Math.min(O.pace*1.32,runVmax(me)*(O.pace>=7.2?1.015:O.pace>=6.8?1:.985)):undefined,eff:.93}),runLane(me,{me:true,c:"#e2443c"})];}
     if(S.md==="solo"){const g=((G.mini||{}).runGhost||{})[S.id];const L=[runLane(me,{me:true,c:"#e2443c"})];if(g)L.unshift(runLane(me,{name:"Record ghost",ghost:g,c:"#9fd8ff"}));return L;}
-    if(S.md==="duel"&&S.dsub==="town"){const i=Math.min(S.rung||0,RUN_LADDER.length-1),L=RUN_LADDER[i];return [runLane(ladderNpc(i),{c:"#ffd34a",style:L.style,react:L.react??.17,eff:.99}),runLane(me,{me:true,c:"#e2443c"})];}
+    if(S.md==="duel"&&S.dsub==="town"){const i=Math.min(S.rung||0,RUN_LADDER.length-1),L=RUN_LADDER[i];return [runLane(ladderNpc(i),{c:"#ffd34a",style:L.style,react:(L.react??.17)+.12,eff:.92}),runLane(me,{me:true,c:"#e2443c"})];}
     if(S.md==="duel"){const o=G.F[S.opp]||runLocal(0);return [runLane(o,{c:"#ffd34a"}),runLane(me,{me:true,c:"#e2443c"})];}
     /* 400 m: camp mates first, then whoever from the morning club turns up */
-    const O=F.slice().sort((a,b)=>runVmax(b)-runVmax(a)).slice(0,3);let i=0;while(O.length<3)O.push(runLocal(i++));
+    const O=F.slice().sort((a,b)=>runVmax(b)-runVmax(a)).slice(0,3);let i=0;while(O.length<3){const q=runLocal(i++),a=me.a||{};q.a.speed=Math.min(q.a.speed,(a.speed||10)+.5);q.a.stamina=Math.min(q.a.stamina,(a.stamina||10)+1);O.push(q);} /* the morning club sends runners near our level */
     return [...O.map((f,k)=>runLane(f,{c:["#ffd34a","#5ab0ff","#7be08a"][k]})),runLane(me,{me:true,c:"#e2443c"})];},
   dist(){const S=this.st;return S.race?S.race.dist:S.duel?100:RUN_MODES[S.md].dist;},
   /* stars for the pick screen: how this runner compares with ours over this distance */
@@ -1172,7 +1189,7 @@ const RUN={st:null,
       el.innerHTML=`<div class="mplay rn"><div class="mhud"><b>${esc((cur||me||{}).name||"")}</b><span id="rnmsg">${S.phase==="set"&&!S.armed?"Tap to get on the blocks":""}</span><span><b id="rnt">0.00</b> s</span><button class="xbtn" data-mb="close" aria-label="Exit">✕</button></div>
        <canvas id="rncv" width="360" height="${S.lanes.length>2?300:236}"></canvas>
        <div class="rncom" id="rncom"><img src="a/npc_caster.webp" alt=""><span id="rncomt">${S.com||"Your track commentator is ready!"}</span></div>
-       <div class="mbtns ${S.relay&&!(S.phase==="set"&&!S.armed)?"two":"one"}">${S.phase==="set"&&!S.armed?`${S.lockT&&S.fs&&performance.now()<S.lockT?`<button class="mbtn ready foul" id="rnready" disabled><img src="${faceSrc((cur||me).id,"flustered")}" alt=""><b>False start!</b><small>${S.fs>=2?"Disqualified this race":"Restarting · wait for green before tapping"}</small></button>`:`<button class="mbtn ready" id="rnready"><img src="${faceSrc((cur||me).id,"happy")}" alt=""><b>To the blocks</b><small>Tap when ready</small></button>`}`:S.relay?`<button class="mbtn L run" id="rnL"><b>Run!</b><small>Mash · Space</small></button><button class="mbtn pass" id="rnP"><b>Pass!</b><small>When the ring closes · Enter</small></button>`:`<button class="mbtn L run" id="rnL"><b>RUN!</b><small>Mash it · Space</small></button>`}</div></div>`;
+       <div class="mbtns ${S.relay&&!(S.phase==="set"&&!S.armed)?"two":"one"}">${S.phase==="set"&&!S.armed?`${S.lockT&&S.fs&&performance.now()<S.lockT?`<button class="mbtn ready foul" id="rnready" disabled><img src="${faceSrc((cur||me).id,"flustered")}" alt=""><b>False start!</b><small>${S.fs>=2?"Disqualified this race":"Restarting · wait for green before tapping"}</small></button>`:`<button class="mbtn ready" id="rnready"><img src="${faceSrc((cur||me).id,"happy")}" alt=""><b>To the blocks</b><small>Tap when ready</small></button>`}`:S.relay?`<button class="mbtn L run" id="rnL"><b>走れ！</b><small>ゲージを満タンに · Space</small><i class="rng"><em id="rnG"></em></i></button><button class="mbtn pass" id="rnP"><b>バトン！</b><small>輪が重なったら · Enter</small></button>`:`<button class="mbtn L run" id="rnL"><b>走れ！</b><small>ゲージを満タンに · Space</small><i class="rng"><em id="rnG"></em></i></button>`}</div></div>`;
       const rb=document.getElementById("rnready");if(rb)rb.addEventListener("pointerdown",e=>{e.preventDefault();this.arm();});
       const bl=document.getElementById("rnL");if(bl)bl.addEventListener("pointerdown",e=>{e.preventDefault();this.tap("L");});
       const bp=document.getElementById("rnP");if(bp)bp.addEventListener("pointerdown",e=>{e.preventDefault();this.pass();});
@@ -1184,7 +1201,7 @@ const RUN={st:null,
        ${R.best?`<p class="center"><b class="newrec">New record!</b>${R.prev?` was ${R.prev.toFixed(2)} s`:""}</p>`:""}
        ${R.say?`<div class="rsay"><b>${esc(R.say.n)}:</b> "${esc(R.say.t)}"</div>`:""}
        ${R.ladUp?`<p class="center"><b class="newrec">${(G.mini.ladder||0)>=RUN_LADDER.length?"All five on the district ladder beaten!":`Next challenger unlocked: ${esc(RUN_LADDER[G.mini.ladder].n)}`}</b> · ✦ +2</p>`:""}
-       ${R.p4&&!R.dq&&R.empty!=null?`<p class="center">Ran out of legs at <b class="redt">${Math.round(R.empty)} m</b></p>`:R.chain?`<p class="center">Longest mash streak <b class="goldt">${R.chain} taps</b></p>`:""}
+       ${R.why&&R.why.length?`<div class="rwhy"><b>${R.place>1?"負けた理由":"もっと速く走れる"}</b>${R.why.map(x=>`<p>${esc(x[1])}<small>${esc(x[2])}</small></p>`).join("")}</div>`:R.p4&&!R.dq&&R.empty!=null?`<p class="center">Ran out of legs at <b class="redt">${Math.round(R.empty)} m</b></p>`:""}
        <p class="center meta">Reaction ${R.react.toFixed(2)} s${R.passes?` · passes ${R.passes}`:""}${R.fs?` · false starts ${R.fs}回`:""}${R.par?` · target time for ${esc(me?me.name:"")} ${R.par.toFixed(2)} s`:""}</p>
        ${ext?(R.rw?`<p class="center">${R.rw}</p>`:""):S.practice?`<p class="center meta">Practice mode · no rewards</p>`:`<p class="center">${R.rw}</p>`}
        <div class="mfoot roadbtns">${ext?`<button class="btn primary" data-rn="next">Next ▸</button>`:`<button class="btn" data-rn="again">Race again (practice)</button><button class="btn primary" data-mb="close">Back to camp</button>`}</div></div>`;}},
@@ -1223,7 +1240,7 @@ const RUN={st:null,
       S.com="False start! Went before the green · wait for green, then tap";this.draw();const mm=document.getElementById("rnmsg");if(mm)mm.textContent="False start! Restarting · one more and you're out";
       setTimeout(()=>{if(this.st===S&&S.phase==="set"&&!S.armed&&S.fs<2){this.arm();}},1400);return;}
     const L=this.meLane();if(S.phase!=="race"||!L||L.done)return;const now=performance.now();
-    if(!S.react)S.react=(now-S.gun)/1000;
+    if(!S.react){S.react=(now-S.gun)/1000;S.rate=RUN_FULL*.7;} /* the first tap is the push off the blocks */
     const dt=S.lastT?(now-S.lastT)/1000:.25;S.lastT=now;S.rate=Math.min(12,S.rate*.6+(1/Math.max(.07,dt))*.4);
     if(S.lastTap&&now-S.lastTap>550)S.chain=0;S.lastTap=now;S.chain=(S.chain||0)+1;S.maxChain=Math.max(S.maxChain||0,S.chain);S.chainT=now;
     const pz0=this.pace(S,L);if(pz0&&pz0!=="kick"){const ph=this.beatPh(now),off=Math.min(ph,1-ph)*60/152;S.hit={t:now,good:off<.09};}if(S.chain%25===0&&(!pz0||pz0==="kick")){S.mile={n:S.chain,t:now};S.shk=now;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}AU.init&&AU.init()&&AU.tone(AU.ctx.currentTime+.01,{f:1320,type:"square",dur:.12,peak:.1});}
@@ -1245,7 +1262,7 @@ const RUN={st:null,
       AU.noiseHit(S.mT0,{f:5000,type:"highpass",q:.7,dur:.9,peak:.35,bus});}catch(e){}},
   musPump(){const S=this.st;if(!S||!S.mbus||!AU.ctx)return;const c=AU.ctx,bus=S.mbus,B=S.mBeat,ahead=c.currentTime+.35,T=(t,o)=>AU.tone(t,{...o,bus}),N=(t,o)=>AU.noiseHit(t,{...o,bus});
     const riff=[0,2,4,2,5,4,2,4, 0,2,4,5,7,5,4,2],prog=[0,0,5,3, 0,0,4,4],hz=m=>440*Math.pow(2,(m-69)/12),sc=d=>62+[0,2,4,7,9][d%5]+12*Math.floor(d/5);
-    while(S.mT0+S.mNext*B/2<ahead){const i=S.mNext,t=S.mT0+i*B/2,beat=i>>1,bar=beat>>2,off=i%2,fever=S.rate>8.5,fin=S.lanes&&Math.max(...S.lanes.map(l=>l.x))>=S.dist-25;
+    while(S.mT0+S.mNext*B/2<ahead){const i=S.mNext,t=S.mT0+i*B/2,beat=i>>1,bar=beat>>2,off=i%2,fever=S.rate>RUN_FULL*1.1,fin=S.lanes&&Math.max(...S.lanes.map(l=>l.x))>=S.dist-25;
       const root=hz(38+[0,2,4,7,9,5][prog[bar%8]%6]);
       if(!off){T(t,{f:150,to:42,type:"sine",dur:.16,peak:.5});if(beat%2)N(t,{f:1500,type:"bandpass",q:1.2,dur:.09,peak:.3});}
       N(t+(off?0:0),{f:8000,type:"highpass",q:.6,dur:.03,peak:off?.14:.08});
@@ -1280,12 +1297,12 @@ const RUN={st:null,
     for(const L of S.lanes){if(L.done)continue;
       if(L.ghost){const p=L.ghost.p,i=el*10;L.x=i>=p.length-1?D:p[Math.floor(i)]+(p[Math.min(p.length-1,Math.floor(i)+1)]-p[Math.floor(i)])*(i%1);if(L.x>=D){L.done=true;L.t=L.ghost.t;}continue;}
       if(L.wait>0){L.wait-=dt;continue;}
-      const RF=(S.race&&S.race.rateFull)||7.5;let e;if(L.me){e=S.react&&now>=S.stumble?S.rate/RF:0;
+      const RF=(S.race&&S.race.rateFull)||RUN_FULL;let e;if(L.me){e=S.react&&now>=S.stumble?S.rate/RF:0;S.effT=(S.effT||0)+Math.min(1,e)*dt;S.effN=(S.effN||0)+dt;
         /* v1.91.206 (Man: what if the 400 had no stamina at all?) — kept the tank but made pacing a rhythm: before the 120 m sign, tapping
            once per drum beat (152 bpm → ~2.5 taps a second, a shrinking ring shows the beat for muted phones) runs exactly your cruise pace; faster burns the tank, slower loses ground */
-        if(e&&D>=400&&!S.relay&&L.x<D-120)e=Math.pow(runCruise(L,D),1/.85)*Math.min(1,S.rate/RF);}
+        if(e&&D>=400&&!S.relay)e=Math.pow(L.x<D-120?runCruise(L,D):runHold(L,D),1/.85)*Math.min(1,S.rate/RF);}
       else{if(el<L.react)continue;const lx=L.legs?L.legX:L.x,ld=L.legs?100:D;e=ld>=400&&lx<ld-120?(L.cq??=Math.min(1,runCruise(L,ld)+(L.cruise-.87))):L.eff*(1+.03*Math.sin(el*2.3+L.react*9));
-        if(ld<400&&L.style){const fr=lx/ld;if(L.style==="fast")e=fr<.6?1:.9;else if(L.style==="kick"){if(fr<.65)e=.92;else{e=1;if(!L.kicked){L.kicked=1;L.vmax*=1.045;}}}}}
+        if(ld<400&&L.style){const fr=lx/ld;if(L.style==="fast")e=fr<.6?.96:.86;else if(L.style==="kick"){if(fr<.65)e=.87;else{e=.97;if(!L.kicked){L.kicked=1;L.vmax*=1.03;}}}}}
       const x0=L.x;runStep(L,e,dt);if(L.legs){L.legX+=L.x-x0;
         if(L.legX>=100&&L.leg<L.legs.length-1){if(L.me)this.handover(L,"late");else this.handover(L,"ai");}}
       if(L.x>=D){L.x=D;L.done=true;L.t=el;}}
@@ -1294,9 +1311,10 @@ const RUN={st:null,
      if(L&&!L.done&&S.dist>=400&&!S.relay&&L.sta<=0&&S.emptyAt==null)S.emptyAt=L.x;
      if(pz!==S.pz){if(pz==="kick")S.chain=0;S.pz=pz;const b=document.getElementById("rnL");if(b){b.classList.remove("pz-ok","pz-hot","pz-slow","pz-kick");if(pz)b.classList.add("pz-"+pz);
        const bt=b.querySelector("b"),sm=b.querySelector("small");if(bt)bt.textContent=pz==="ok"?"hold pace":pz==="hot"?"ease off!":pz==="kick"?"KICK!!":"RUN!";
-       if(sm)sm.textContent=pz==="kick"?"mash all out · Space":pz?"tap as the ring closes on your runner · Space":"mash · Space";if(!pz||pz==="kick")b.style.removeProperty("--bp");}}}
+       if(sm)sm.textContent=pz?"tap as the ring closes on your runner · Space":"ゲージを満タンに · Space";if(!pz||pz==="kick")b.style.removeProperty("--bp");}}}
     if(S.pz&&S.pz!=="kick"){const b=document.getElementById("rnL");if(b){const B=60/152,t=S.mT0!=null&&AU.ctx?AU.ctx.currentTime-S.mT0:(now-(S.gun||now))/1000;const ph=this.beatPh(now);b.style.setProperty("--bp",Math.max(0,1-ph*4).toFixed(2));}}
     if(L&&!L.done&&now-S.pathT>=100){S.pathT=now;S.path.push(Math.round(L.x*10)/10);}
+    {const g=document.getElementById("rnG");if(g){const q=Math.min(1,S.rate/((S.race&&S.race.rateFull)||RUN_FULL));g.style.width=Math.round(q*100)+"%";g.className=q>=.97?"full":"";}}
     const t=document.getElementById("rnt");if(t)t.textContent=el.toFixed(2);this.call(el,now);
     const live=S.lanes.filter(l=>!l.ghost);
     if(L&&L.done&&(live.every(l=>l.done)||el>L.t+2.5)){for(const l of live)if(!l.done){l.t=el+(D-l.x)/Math.max(1,l.v);}this.finish(false);}},
@@ -1316,7 +1334,7 @@ const RUN={st:null,
     const drawR=(f,m,v,footY,stum,al=1)=>{if(!f)return;const s=sheetFor(f);if(!s||!(s.complete||s.width))return;const bob=v>.5?Math.abs(Math.sin(now/90))*3:0;drawFrame(x,s,stum?ROW.guard:ROW.walk,fr(v),px(m),footY-bob,sh,false,al);};
     S.lanes.forEach((L,i)=>{const fy=ly(i),f=this.legF(L);
       if(L.legs&&L.leg<L.legs.length-1&&!L.done){const nx=L.legs[L.leg+1].f,wx=(L.leg+1)*100;drawR(nx,wx,0,fy,false,.9);}
-      const fever=L.me&&S.phase==="race"&&!L.done&&S.rate>8.5;
+      const fever=L.me&&S.phase==="race"&&!L.done&&S.rate>RUN_FULL*1.1;
       if(fever&&!RM){x.save();const gx=px(L.x),gr=x.createRadialGradient(gx,fy,4,gx,fy,46);gr.addColorStop(0,"rgba(255,214,80,.55)");gr.addColorStop(1,"rgba(255,214,80,0)");x.fillStyle=gr;x.fillRect(gx-50,fy-26,100,30);x.restore();
         for(let k=2;k>=1;k--)drawR(f,L.x-k*2.6,L.v,fy,false,k===2?.14:.3);}
       drawR(f,L.x,L.v,fy,L.me&&now<S.stumble,L.ghost?.38:1);
@@ -1385,13 +1403,22 @@ const RUN={st:null,
       if(won&&S.rung===(G.mini.ladder||0)){G.mini.ladder=(G.mini.ladder||0)+1;ladUp=true;G.dust=(G.dust||0)+2;if(G.mini.ladder<RUN_LADDER.length)S.rung=G.mini.ladder;}}
     if(S.race&&S.race.say)say=S.race.say(place===1);
     const passTxt=S.passes&&S.passes.length?S.passes.map(q=>({perfect:"clean",good:"グッド",early:"early",late:"late"}[q])).join(" · "):"";
-    S.res={win:place===1,place,t,ot:(live.find(l=>!l.me)||{}).t||0,dq,fs:S.fs,react:S.react||0,chain:S.maxChain||0,grade:ext||S.relay?null:grade,best:isBest&&!(p4&&place>1),p4,band:S.bandT||0,empty:S.emptyAt,prev,par,order,passes:passTxt,rw:"",say,ladUp};
+    const why=!dq&&f&&!S.relay&&(place>1||live.length===1&&(grade==="B"||grade==="C"))?this.why(live,t,f,D,par):null;
+    S.res={why,win:place===1,place,t,ot:(live.find(l=>!l.me)||{}).t||0,dq,fs:S.fs,react:S.react||0,chain:S.maxChain||0,grade:ext||S.relay?null:grade,best:isBest&&!(p4&&place>1),p4,band:S.bandT||0,empty:S.emptyAt,prev,par,order,passes:passTxt,rw:"",say,ladUp};
     const out={win:place===1,place,t,ot:S.res.ot,dq,order:order.map(l=>({team:l.team,t:l.t,me:l.me}))};
     if(S.race&&S.race.cb)S.race.cb(out);
     else if(S.duel&&S.duel.cb){S.duel.cb(out);}
     else if(S.duel&&typeof DUEL!=="undefined"){DUEL.done({win:out.win,score:t},S);}
     else if(!S.practice)S.res.rw=this.reward(grade,place===1&&live.length>1);
     save();this.draw();AU.sfx&&AU.sfx(place===1?"level":"ui");},
+  /* v1.91.517 (Man: "ควรบอกเหตุผล"): what cost the most time — the start, the tapping, or the runner's own numbers — and what to do about it */
+  why(live,t,f,D,par){const S=this.st,pct=Math.round(100*(S.effN?S.effT/S.effN:1)),win=live.filter(l=>!l.me).sort((a,b)=>a.t-b.t)[0],L=[];
+    const slow=Math.max(0,(t-S.react)-(par-.18)),late=Math.max(0,S.react-.3),gap=win?Math.max(0,t-win.t):slow+late;
+    if(slow>.12)L.push([slow,`タップが遅い。ゲージは平均 ${pct}%`,"ゴールまでゲージ満タンをキープ。それ以上の連打は不要"]);
+    if(late>.08)L.push([late,`スタートが遅い：${S.react.toFixed(2)} s`,"青信号になったらすぐタップ"]);
+    const st=win?gap-slow-late:0,far=D>=400;
+    if(win&&(st>.05||!L.length))L.push([Math.max(st,.01),far?`${f.name}のスタミナでは届かない相手：${win.name}`:`${f.name}の足では届かない相手：${win.name}`,(f.fatigue||0)>=50?`${f.name}が疲れている。休んでから挑戦しよう`:far?`練習メニュー「${PRESETS.cond.name}」でスタミナを上げる`:`練習メニュー「${PRESETS.cond.name}」でスピードを上げる`]);
+    return L.sort((a,b)=>b[0]-a[0]).slice(0,2);},
   reward(grade,win){const S=this.st,f=this.runner(),out=[];G.campUsed=S.act||"run";G.campNote=`${CAMP_ACTIONS.run.name} · grade ${grade}`;
     const g={S:.16,A:.12,B:.08,C:.04}[grade],cap=Math.min(stCap(f),(f.potential||14)+1.5),key=S.md==="m400"?["stamina","speed"]:["speed","stamina"];
     const up=k=>{const b=f.a[k];f.a[k]=Math.min(cap,Math.round((f.a[k]+g)*100)/100);return f.a[k]>b;};
@@ -1408,7 +1435,7 @@ MG_ACT.run="run";
 /* v1.90: district sports day — once a year from week 24: 100 m sprint, tug of war and a 3-leg relay against the other colours; points per event */
 const SPORTS_WK=24;
 const SP_TEAMS=[{k:"me",n:"Red · Sirichai Camp",c:"#d9473b"},{k:"tiger",n:"Yellow · Golden Tiger Camp",c:"#e2b23a"},{k:"teach",n:"Blue · District School teachers",c:"#3a86d9"},{k:"obt",n:"Green · District Office team",c:"#3aa65a"}];
-const SP_EV=[{k:"run",n:"100 m sprint",ic:"🏃",d:"Pick one runner to race the other 3 colours, 4 lanes"},{k:"run400",n:"400 m",ic:"🏃",d:"One lap, 4 lanes · Hold the green band, then go all out for the last 120 m"},{k:"tug",n:"Tug of war",ic:"🪢",d:"The whole camp pulls together · tap Pull fast, then hit Heave! when the needle is in the green"},{k:"relay",n:"4×100 relay",ic:"🏅",d:"The camp's four fastest run 100 m each · Mash to run, then tap the track in time at the hand-over box"}];
+const SP_EV=[{k:"run",n:"100 m sprint",ic:"🏃",d:"Pick one runner to race the other 3 colours, 4 lanes"},{k:"run400",n:"400 m",ic:"🏃",d:"1周4レーン · 最後までゲージを満タンに。ラスト120mまでは自分でペースを守る"},{k:"tug",n:"Tug of war",ic:"🪢",d:"The whole camp pulls together · tap Pull fast, then hit Heave! when the needle is in the green"},{k:"relay",n:"4×100 relay",ic:"🏅",d:"ジム最速の4人が100mずつ · ゲージを満タンに、バトンゾーンでタイミングよくトラックをタップ"}];
 function sportsDue(G){return !G.ended&&G.week>=SPORTS_WK&&G.week<=SPORTS_WK+4&&!(G.sports||{})[G.season||1]&&roster(G).length>=1;}
 function sportsDayYear(done){if(G&&G.casual){done();return;} /* v1.91.373 not in Quick Mode */if(!sportsDue(G)){done();return;}SPORTS.open(done);}
 /* v1.91.195 the four colours each send real runners: Golden Tiger's fighters (the fastest of them), the district school's teachers, the sub-district office;
@@ -1445,14 +1472,14 @@ const SPORTS={st:null,
   race(E){const S=this.st,keys=["tiger","teach","obt"],sq={};for(const k of [...keys,"me"])sq[k]=spSquad(k);const y=G.season||1;
     const back=()=>{RUN.stop();RUN.st=null;BAG.st.phase="sports";S.ph="res";this.draw();},cb=res=>{this.rankOrder(res.order.map(o=>o.team));S.res=res;};
     /* v1.91.491 (Man: even as a champion I couldn't win the run — stats should decide more, and it should be easier) — on sports day full speed
-       needs 4.6 taps a second instead of 7.5 (rateFull), and the other colours run a little below flat out, so a faster boxer really wins */
-    const lane=(k,f,me)=>runLane(f,{team:k,me,eff:k==="tiger"?.91+Math.random()*.04:k==="teach"?.88+Math.random()*.04:.86+Math.random()*.04,cruise:k==="tiger"?.85:.82+Math.random()*.04});
+       needs four taps a second (RUN_FULL), and the other colours run a little below flat out, so a faster boxer really wins */
+    const lane=(k,f,me)=>runLane(f,{team:k,me,eff:k==="tiger"?.9+Math.random()*.04:k==="teach"?.88+Math.random()*.04:.86+Math.random()*.04,cruise:k==="tiger"?.78:.75+Math.random()*.04});
     const intro=`Yellow lane: ${sq.tiger[0].name} · Blue ${sq.teach[0].name} · Green ${sq.obt[0].name} · every colour's favourite is set!`;
     if(E.k==="relay"){const mk=k=>{const L=lane(k,sq[k][0],k==="me");L.legs=sq[k].slice(0,4).map(f=>({f}));L.teamName=RACE_TEAMS[k].n;return L;};
-      return {label:"Sports day · 4×100 relay",note:`Legs 1–4: ${sq.me.slice(0,4).map(f=>f.name).join(" → ")} · Mash to run; in the yellow box, tap the track to hand over the baton (or Enter) · Tap late in the box for a clean pass`,
-        dist:400,fixedMe:true,rateFull:4.6,intro,me:sq.me[0],lanes:()=>[...keys.map(mk),mk("me")],cb,next:back};}
+      return {label:"Sports day · 4×100 relay",note:`Legs 1–4: ${sq.me.slice(0,4).map(f=>f.name).join(" → ")} · ゲージを満タンに、黄色ゾーンでトラックをタップしてバトン（Enterも可）· ゾーンの終わり際＝きれいなパス`,
+        dist:400,fixedMe:true,intro,me:sq.me[0],lanes:()=>[...keys.map(mk),mk("me")],cb,next:back};}
     const d=E.k==="run400"?400:100,pickF=k=>k==="tiger"?sq.tiger[d===400?1:0]||sq.tiger[0]:sq[k].guest?(d===400?sq[k][0]:sq[k].guest):sq[k][d===400?1:0];
-    return {label:`Sports day · ${d} m`,note:`4 colours, 4 lanes · 1st scores 3, 2nd 2, 3rd 1 · Rivals: ${keys.map(k=>`${RACE_TEAMS[k].n} ${pickF(k).name}`).join(" · ")}`,dist:d,rateFull:4.6,intro:(()=>{const gk=["teach","obt"].find(k=>sq[k].guest&&pickF(k)===sq[k].guest);return gk?`A guest runner, folks! ${sq[gk].guest.name} runs for ${RACE_TEAMS[gk].n}${gk==="obt"?"the TAO team":"the teachers"}! Who invited her?!`:`Yellow lane: ${pickF("tiger").name} · Blue ${pickF("teach").name} · Green ${pickF("obt").name} · ready to go!`;})(),
+    return {label:`Sports day · ${d} m`,note:`4 colours, 4 lanes · 1st scores 3, 2nd 2, 3rd 1 · Rivals: ${keys.map(k=>`${RACE_TEAMS[k].n} ${pickF(k).name}`).join(" · ")}`,dist:d,intro:(()=>{const gk=["teach","obt"].find(k=>sq[k].guest&&pickF(k)===sq[k].guest);return gk?`A guest runner, folks! ${sq[gk].guest.name} runs for ${RACE_TEAMS[gk].n}${gk==="obt"?"the TAO team":"the teachers"}! Who invited her?!`:`Yellow lane: ${pickF("tiger").name} · Blue ${pickF("teach").name} · Green ${pickF("obt").name} · ready to go!`;})(),
       lanes:me=>[...keys.map(k=>lane(k,pickF(k),false)),lane("me",me,true)],cb,next:back};},
   startEv(){const S=this.st,E=SP_EV[S.ev];
     if(E.k==="tug"){S.ph="tug";TUG.start(res=>{if(!this.st)return;this.rank(res.win);S.res=res;S.ph="res";this.draw();});return;}

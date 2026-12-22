@@ -5545,3 +5545,50 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .tcard .tc-h{min-width:0}.tcard .tc-h .nm{overflow:hidden;text-overflow:ellipsis}.tcard .tc-h .fpbtn b{font-size:13px}.tcard .tc-btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tcard .tc-btns .btn{min-width:0;white-space:normal;line-height:1.15}
 .m-contest .ctrow>span .pxe,.m-contest .ctrow>span .pxi,.m-contest .ctrow>span img{display:inline-block;vertical-align:-4px;margin-right:4px}
 .tc-star{position:absolute;right:4px;bottom:4px;font:700 17px/22px var(--f-display);font-style:normal;color:#2a1b02;background:var(--gold);width:24px;text-align:center;box-shadow:0 0 0 2px #000}
+/* ---- v1.91.517 (Man): menu at the bottom on phones, goal gauge, one-row training tools, letters that ask ---- */
+@media (max-width:979px){
+  :root{--nav-h:56px}
+  .hud .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:none;margin:0;padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px));background:#141020;box-shadow:0 -3px 0 var(--edge);overflow:visible}
+  .hud .tabs button{height:var(--nav-h);min-height:0;border-bottom:0;border-top:3px solid transparent;padding:4px 2px}
+  .hud .tabs button[aria-current="page"]{border-top-color:var(--red);background:linear-gradient(to bottom,rgba(226,59,78,.3),rgba(226,59,78,.04))}
+  .shell:has(>.hud)>main{margin-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding-bottom:20px}
+  .shell:has(>.hud) .trall,.shell:has(>.hud) .qt-ok{padding-bottom:8px}
+  .toast,.updbar{bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px))}
+  .hud .endweek{min-height:46px}
+}
+/* the goal: words on one line, the year as a gauge under it */
+.qg2.sroad,.ftabs+.qg2.sroad{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 12px 10px;min-height:0}
+.qg2.sroad .qg2-now{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.qg2.sroad .qg2-now b{order:1;font-size:16px;overflow:hidden;text-overflow:ellipsis}.qg2.sroad .qg2-now small{order:2;font-size:0;margin-left:auto;flex:none}.qg2.sroad .qg2-now em{font-size:14px}.qg2.sroad .qg2-rk{display:none}
+.qg2.sroad .qg2-road,.ftabs+.qg2.sroad .qg2-road{position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:calc(100% - 13px);height:26px;align-items:center}
+.qg2.sroad .qg2-road::before,.qg2.sroad .qg2-road::after{content:"";position:absolute;left:0;top:8px;height:10px;width:100%;background:#120e20;box-shadow:inset 0 0 0 2px var(--line)}
+.qg2.sroad .qg2-road::after{width:var(--gp);background:var(--gold);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.qg2.sroad .qg2-road li{position:relative;z-index:1;justify-content:flex-end}.qg2.sroad .qg2-road li::before{display:none}
+.qg2.sroad .qg2-road li i{transform:translateX(13px)}.qg2.sroad .qg2-road li.now i{background:#2a2140}
+/* fights: no frame around the frames, bigger words on the buttons */
+@media (max-width:760px){.px.card.fcsec{background:none;box-shadow:none;clip-path:none;padding:0!important;gap:0}.px.card.fcsec::before,.px.card.fcsec::after{display:none}.px.card.fcsec h3{font-size:15px;margin:2px 0 5px!important;color:var(--gold)}.px.card.fcsec .card-h{margin:0;align-items:center}}
+.fc.bookcard .vsstage{gap:0}.fc.bookcard .vsstage canvas{width:46px;height:52px}
+.fc>.bk-btns .btn{white-space:nowrap;font-size:16px;min-height:44px;overflow:hidden;text-overflow:ellipsis}
+/* training: pairs and confirm-all share the row */
+@media (max-width:979px){.spbar{gap:6px;margin:0 0 6px}.spbar .btn{flex:1;min-width:0;min-height:44px;font-size:15px;white-space:nowrap;justify-content:center;padding:0 6px}.trwrap .trall{display:none}.tcards{margin-top:0}main:has(>.spbar){gap:0}}
+/* run: the tapping gauge and the reason */
+.mbtn .rng{position:absolute;left:14px;right:14px;bottom:8px;height:12px;background:#120e20;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);display:block}.mbtn.run{position:relative;padding-bottom:26px}.rng em{display:block;height:100%;width:0;background:#ff9a3a}.rng em.full{background:#5dff7a}
+.rwhy{display:grid;gap:6px;padding:10px 12px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px var(--line);text-align:left}.rwhy>b{color:var(--gold);font-size:15px}.rwhy p{margin:0;font-size:16px;font-weight:700;line-height:1.3}.rwhy small{display:block;font-size:14.5px;font-weight:500;color:#a9e6bb}
+/* letters that ask: death match and sponsors */
+.letter .dmask{margin:8px 0 4px;font-weight:700}.letter .dmask small{color:var(--muted);font-weight:500}.letter .dmprize{font-size:14px}.letter .dmpick{min-height:56px}
+.pspl{display:grid;gap:8px}.pspo{display:grid;gap:5px;padding:10px 12px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px var(--line);text-align:left}.pspo.in{padding:0;background:none;box-shadow:none}
+.pspo-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.pspo-h b{font-size:16px;line-height:1.3;min-width:0}.pspo-h .pill{flex:none;margin:0}.pspo em{font-style:normal;color:var(--gold);font-weight:700;font-size:15px}
+.pspt{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:14.5px;line-height:1.4}.pspt li{padding-left:18px;position:relative}.pspt li::before{position:absolute;left:0;font-weight:700}.pspt .g::before{content:"+";color:#8fd6a0}.pspt .c::before{content:"−";color:#f2b26b}.pspt .c{color:#f3cfa6}
+.pspo .btn{min-height:46px;font-size:16px;margin-top:4px}.pspo .btn.sm{justify-self:start;min-height:40px;font-size:14px}.pspgo{min-height:46px}.pspsad{display:flex;align-items:center;gap:10px;min-height:56px;width:100%;font-size:16px;margin:4px 0}
+.pspchip{font-size:12.5px;padding:2px 7px;background:rgba(242,193,78,.12);box-shadow:inset 0 0 0 1px rgba(242,193,78,.5);color:var(--gold);white-space:nowrap}
+.pspw{display:grid;gap:6px}.pspw>div{display:grid;grid-template-columns:40px auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}.pspw span{color:var(--muted);font-size:14px}.pspw .face{width:40px;height:40px;margin:0}
+.cares{display:grid;gap:6px}.cares .pfold{margin:0}.cares summary .face{width:36px;height:36px;margin:0}
+.fcinfo{position:absolute;right:6px;top:6px;z-index:2;min-height:32px;padding:2px 10px;border:0;font:700 14px/1.2 var(--f-display);color:var(--gold);background:rgba(242,193,78,.12);box-shadow:inset 0 0 0 2px rgba(242,193,78,.55);cursor:pointer}.fcinfo::after{content:"";position:absolute;inset:-8px -6px -4px -10px}
+.fc.bookcard .bk-info .t{padding-right:74px}
+.vswhy{margin:6px 0 0;font-size:14.5px;color:#f3cfa6;text-align:center}
+.intel.locked{display:grid;gap:5px}.intel.locked>b{color:var(--gold)}.intel .ilk{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;background:rgba(0,0,0,.25);font-size:15px}.intel .ilk i{font-style:normal;color:var(--muted);letter-spacing:2px}
+.letter .dmprize{color:#6b5640}.letter .dmprize b{color:#8a1e2e}.letter .dmask small{color:#6b5640}
+.letter .dmpick,.letter .pspo,.letter .pspsad{color:#f3ead8;background:#241d3c}.letter .dmpick b,.letter .pspo b,.letter .pspsad span{color:#fff}.letter .pspo .btn.gold{color:#2a1b02}.letter .dmpick:disabled{opacity:.6}
+.fcinfo{min-height:28px;padding:0 9px;top:5px}.fc.bookcard .bk-info .t{min-height:30px;line-height:30px}
+.intel.locked{grid-template-columns:minmax(0,1fr)!important}.intel.locked .btn{justify-self:stretch;min-height:46px;font-size:16px;white-space:nowrap}
+.m-consider{gap:8px!important}.m-consider p{margin:0}.m-consider .oflav{margin:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.m-consider .ocmp{order:0}
+@media (max-width:979px){.ocmp{display:block;margin:0;padding:8px 10px;background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 2px var(--line)}.ocmp .pcmp{margin:0;gap:5px}.ocmp .pcr{font-size:14px;grid-template-columns:36px minmax(0,1fr) 64px minmax(0,1fr) 48px}.ocmp .pcmp-h{flex-wrap:wrap}}

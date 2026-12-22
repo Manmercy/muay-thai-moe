@@ -6879,7 +6879,7 @@ function rkHTML(){if(!rkOn(G))return "";const L=rkList(G),cap=rkCap(G),R=roster(
   const row=k=>{const f=rkF(G,k);if(!f)return "";const m=k.mentor&&G.F[k.mentor],f5=(f.form||[]).slice(-5),up=f5.filter(x=>x==="W").length>=3,dn=f5.slice(-3).join("")==="LLL",loy=k.loy>=70?"high":k.loy>=35?"average":"low";
     const top=ATTRS.slice().sort((x,y)=>f.a[y[0]]-f.a[x[0]]).slice(0,2).map(([a,n])=>`${n} ${Math.round(f.a[a]*2)/2}`).join(" · ");
     return `<div class="item nw rkrow"><div class="l"><button class="rkface" data-act="fighter" data-id="${f.id}" aria-label="${esc(f.name)}">${faceImg(f)}</button><div><div class="t"><button class="linkbtn" data-act="fighter" data-id="${f.id}">${esc(f.name)}</button> <span class="meta">Lv.${f.lvl}</span> ${dn?`<span class="pill sm red">⚠ 3 losses in a row</span>`:up?`<span class="pill sm gold">In form</span>`:""}${f.injury>0?` <span class="pill sm red">Injured</span>`:""}</div>
-     <div class="meta">${styleOf(f.a)} · best: ${top} · potential ${Math.round(f.potential)}</div>
+     <div class="meta">${(FSTYLE[fightStyle(f)]||"")} · best: ${top} · potential ${Math.round(f.potential)}</div>
      <div class="meta">${f.rec.w}-${f.rec.l} · ${f5.map(x=>x==="W"?'<b class="pos">▲</b>':'<b class="neg">▼</b>').join("")||"no bouts yet"} · loyalty ${loy} · moves: ${(f.nlsk||[]).map(x=>x.name).join(", ")}</div>
      <div class="meta">Mentor: ${m?`<b>${esc(m.name)}</b>`:`<span class="goldt">none yet</span>`}</div></div>
      </div><div class="brbtns"><button class="btn sm ${m?"":"gold"}" data-act="rkpick" data-v="${k.id}">${m?"Change mentor":"Pick mentor"}</button></div></div>

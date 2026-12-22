@@ -137,7 +137,7 @@
 "<p class=\"meta tlempty\">ไม่มีไฟต์</p>": "<p class=\"meta tlempty\">試合なし</p>",
 "<section class=\"px card fover\"><div class=\"card-h\"><h3>ปฏิทินฤดูกาล</h3><span class=\"meta\">แตะเลขเดือนเพื่อดูรายสัปดาห์</span></div>": "<section class=\"px card fover\"><div class=\"card-h\"><h3>シーズンカレンダー</h3><span class=\"meta\">月の数字をタップで週ごとに表示</span></div>",
 " aria-label=\"เดือนก่อน\">◂</button><div class=\"tl-t\"><b>เดือนที่ ": " aria-label=\"前の月\">◂</button><div class=\"tl-t\"><b>第",
-"</b><small>สัปดาห์ ": "か月目</b><small>週 ",
+"</b><small>สัปดาห์ ": "</b><small>週 ",
 " aria-label=\"เดือนถัดไป\">▸</button></div><div class=\"tl-weeks\">": " aria-label=\"次の月\">▸</button></div><div class=\"tl-weeks\">",
 "บาดเจ็บ": "ケガ",
 "รอบตำบล": "地区大会",

@@ -647,6 +647,8 @@ function fightStyle(f){if(!f)return "power";if(f.fstyle)return f.fstyle;if(f.rgS
   /* v1.91.7 (Man): every other fighter keeps one style for life, set the first time she is seen — her best weapon counts double, so the field spreads
      across all five (before, late-game NPCs drifted to ~half power punchers as punching became their best stat) */
   if(!f.fstyleN){const K=Object.keys(FSTYLE),w=K.map(k=>k===statStyle?2:1),tot=w.reduce((a,b)=>a+b,0);let r=((stableHash(String(f.id))>>>0)%1000)/1000*tot,pick=K[0];for(let i=0;i<K.length;i++){r-=w[i];if(r<0){pick=K[i];break;}}f.fstyleN=pick;}
+  /* v1.91.517 (Man): the style must fit what she is good at. Checked once a season: a style far from her own best is swapped for one of those close to it, still spread by her id */
+  if(f.fstV!==((typeof G!=="undefined"&&G&&G.season)||1)){f.fstV=(typeof G!=="undefined"&&G&&G.season)||1;const inv=Object.fromEntries(Object.entries(STAT_STYLE).map(([k,v])=>[v,k])),val=k=>styleVal(f,inv[k]),top=Math.max(...Object.keys(FSTYLE).map(val));if(val(f.fstyleN)<top-1){const C=Object.keys(FSTYLE).filter(k=>val(k)>=top-.7);f.fstyleN=C[(stableHash(String(f.id)+"s")>>>0)%C.length];}}
   return f.fstyleN;}
 /* v1.91.5 (Man) hot-form titles: win HOT_AT in a row and the fighter earns her title until she loses or draws. Each is worth roughly +3–5% to win */
 const HOT_AT=5;
@@ -1360,8 +1362,9 @@ function cornerOdds(F,n=14){const out={};for(const k of Object.keys(CORNER)){let
       while(!C.over){if(!first){C.A.instr=aiCorner(C,C.A,C.B);C.B.instr=aiCorner(C,C.B,C.A);}first=false;fightRound(C);}
       if(C.result.win==="A")w++;else if(C.result.win==="D")w+=.5;}
     out[k]=w/n;}return out;}
-function advise(G,a,b,rounds,n=40){const fa=G.F[a],fb=G.F[b];const res={};
-  for(const plan of Object.keys(PLANS)){let w=0;for(let i=0;i<n;i++){const F=newFight(fa,fb,{seed:9001+i*7,rounds,planA:plan});
+function adviseRate(G,a,b,rounds,plan,n,ctx){const fa=G.F[a],fb=G.F[b];let w=0;for(let i=0;i<n;i++){const F=newFight(fa,fb,{seed:40127+i*17,rounds,planA:plan});if(ctx&&(ctx.otag||ctx.cond||ctx.first))applyFlavor(F,ctx);while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}w+=F.result.win==="A"?1:F.result.win==="D"?.5:0;}return w/n;}
+function advise(G,a,b,rounds,n=40,ctx=null){const fa=G.F[a],fb=G.F[b];const res={};
+  for(const plan of Object.keys(PLANS)){let w=0;for(let i=0;i<n;i++){const F=newFight(fa,fb,{seed:9001+i*7,rounds,planA:plan});if(ctx&&(ctx.otag||ctx.cond||ctx.first))applyFlavor(F,ctx);
     while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}if(F.result.win==="A")w++;else if(F.result.win==="D")w+=.5;}res[plan]=w/n;}
   const best=Object.entries(res).sort((x,y)=>y[1]-x[1])[0];return {rates:res,best:best[0],bestRate:best[1],base:res.balanced};}
 // v1.51: camp pets — they join through little stories, wander the yard, and cheer the team up once a week
@@ -1421,15 +1424,20 @@ function powLv(f){return clamp(Math.round((ovr(f.a)+(f.vet||0)-LV_BASE)/LV_STEP)
    simulated fights (the same coach advice the offers use), so hidden edges — Ploy's aura, Vector lab prep, rage — count too.
    Win 50% = same level · ~25% = about +2.5 · ~10% = about +5. The level shown never drops, so an improved opponent reads higher. */
 const LV_LOGIT=.44,_lvc={};
-function lvRef(G,f){if(!G||!G.F)return null;const P=Object.values(G.F).filter(x=>x.camp==="player"&&x.a);const mine=P.filter(x=>x.div===f.div);const L=mine.length?mine:P;if(!L.length)return null;
+/* v1.91.517: when she is booked or offered against one of ours, that fighter is the yardstick, so the level and the "weaker / even / stronger" tag come from the same bouts */
+const lvMatch=(G,f)=>[...(G.bookings||[]),...(G.offers||[])].find(x=>x.b===f.id&&G.F[x.a]&&G.F[x.a].camp==="player")||null;
+function lvRef(G,f){if(!G||!G.F)return null;{const x=lvMatch(G,f);if(x)return G.F[x.a];}const P=Object.values(G.F).filter(x=>x.camp==="player"&&x.a);const mine=P.filter(x=>x.div===f.div);const L=mine.length?mine:P;if(!L.length)return null;
   let best=null,be=-1e9;for(const x of L){const e=effOvr(G,x);if(e>be){be=e;best=x;}}return best;}
-function lvRate(G,me,op){const k=(G.season||1)+"_"+G.week+"_"+me.id+"_"+op.id;if(_lvc[k]==null){try{_lvc[k]=advise(G,me.id,op.id,3,24).bestRate;}catch(e){_lvc[k]=-1;}}return _lvc[k];}
+function lvRate(G,me,op){const k=(G.season||1)+"_"+G.week+"_"+me.id+"_"+op.id;if(_lvc[k]==null){try{_lvc[k]=typeof adviseCached==="function"&&typeof UI!=="undefined"?adviseCached(me.id,op.id,(lvMatch(G,op)||{}).rounds||3).bestRate:advise(G,me.id,op.id,3,24).bestRate;}catch(e){_lvc[k]=-1;}}return _lvc[k];}
 function lvInfo(f){if(!f)return {lv:1,rate:null};if(f.camp==="player"||f.canon)return {lv:f.lvl||1,rate:null};
   if(f.fixLv){const g=typeof G!=="undefined"?G:null,me=lvRef(g,f);let rate=me?lvRate(g,me,f):null;if(rate!=null&&rate<0)rate=null;return {lv:f.lvl||1,rate,me};} /* v1.91.290 (Man): regional opponents show a fixed level */
   const g=typeof G!=="undefined"?G:null,me=lvRef(g,f);let v=powLv(f),rate=null;
   if(me){rate=lvRate(g,me,f);if(rate>=0){const r=clamp(rate,.03,.97);v=clamp(Math.round((me.lvl||1)-Math.log(r/(1-r))/LV_LOGIT),1,MAX_LV);}else rate=null;}
-  if(f.plv&&f.plv>v)v=f.plv;f.plv=v;return {lv:v,rate,me};}
+  if(f.plv&&f.plv>v)v=f.plv;
+  if(rate!=null&&me){const L=me.lvl||1;v=clamp(rate>=.6?Math.min(v,L-1):rate<.4?Math.max(v,L+1):clamp(v,L-1,L+1),1,MAX_LV);}f.plv=v;return {lv:v,rate,me};}
 function lvOf(f){return lvInfo(f).lv;}
+/* v1.91.517 (Man: "เวล 14 แพ้เวล 6"): the ring header and the loss reasons read an ordinary opponent the same way the offer does — by how strong she really is against us. Label only, nothing in the fight changes */
+const lvSeen=f=>f&&f.camp==="npc"?lvOf(f):(f&&f.lvl||1);
 const effGap=(G,me,op)=>ovr(lbA(op.a))-ovr(lbA(me.a))+((op.lvl||1)-(me.lvl||1))*.15-edgeOf(G,me)+edgeOf(G,op);
 /* v1.91.512 (Man: year 11-12 "lose every fight"): from year 2 the player's level already lives in hiddenEdge, so the field's keep-up must not count it twice —
    with Lv.37 vs Lv.24 the old term credited us ~2 points and the field kept training (as ring craft) until it was far stronger in the ring than it looked */
@@ -1437,7 +1445,8 @@ const keepGap=(G,me,op)=>effGap(G,me,op)-((G&&(G.season||1)>=2)?((op.lvl||1)-(me
 /* v1.91.266 (Man, spec §6): lower-tier offers say something about the opponent (one tag) and sometimes about the night (ring condition) — small ±3–5% effects, from year 2 */
 const OPP_TAG={heavy:{n:"ハードパンチ",d:"相手のパンチがいつもより重い"},south:{n:"サウスポー",d:"攻撃が少し当たりにくい"},fastk:{n:"速いキック",d:"キックがいつもより当たる"},tank:{n:"スタミナ抜群",d:"インターバルの回復が早い"},glass:{n:"心が弱い",d:"プレッシャーをかけられるとすぐ気持ちが萎える"}};
 const RING_COND={ref:{n:"厳しいレフェリー",d:"首相撲をすぐ分ける。両者ともヒザが当たりにくい"},rain:{n:"雨、滑るリング",d:"両者ともキックを外しやすい"},crowd:{n:"観客は相手を応援",d:"こちらの士気 −"},heat:{n:"猛暑",d:"両者とも早くバテる"}};
-function offerFlavor(G,o,rng){if((G.season||1)<2)return;const K=Object.keys(OPP_TAG);o.otag=K[Math.floor(rng()*K.length)%K.length];if(rng()<.25){const C=Object.keys(RING_COND);o.cond=C[Math.floor(rng()*C.length)%C.length];}}
+function offerFlavor(G,o,rng){if((G.season||1)<2)return;const K=Object.keys(OPP_TAG);/* v1.91.517: the tag says something true about her — picked among those her own numbers support (it was drawn at random, so a kicker could read "heavy hands") */
+  const oa=(G.F[o.b]||{}).a,r0=rng();const T=oa?(()=>{const m=ovr(oa),W=["punch","kick","knee","elbow"].sort((x,y)=>oa[y]-oa[x]);return K.filter(k=>k==="heavy"?W[0]==="punch"||oa.power>=m+1:k==="fastk"?W[0]==="kick"||oa.speed>=m+1&&W[1]==="kick":k==="tank"?(oa.stamina+oa.dur)/2>=m+.4:k==="glass"?oa.comp<=m-.4:true);})():K;o.otag=T[Math.floor(r0*T.length)%T.length];if(rng()<.25){const C=Object.keys(RING_COND);o.cond=C[Math.floor(rng()*C.length)%C.length];}}
 function applyFlavor(F,b){const A=F.A,B=F.B,add=(S,k,w,v)=>{S.sk[k]=S.sk[k]||{};S.sk[k][w]=(S.sk[k][w]||0)+v;};
   /* v1.91.325 (Man): the teaching show bout should end well — the fair-ground opponent is out of shape (misses more, hits softer, tires sooner) */
   if(b.first){for(const w of ["punch","kick","knee","elbow"]){add(B,"hit",w,-.07);add(B,"dmg",w,-.12);}B.mor-=.1;B.brk*=1.15;}

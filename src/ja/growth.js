@@ -253,49 +253,76 @@ const pspOf=(G,f)=>(spbState(G).pd||{})[f.id];
 const pspOn=(G,f)=>!!pspOffer(G,f);
 /* who comes knocking: real wins open the door (2+), then belts and camp fame move a fighter up the shop list without paying more */
 const pspPull=(G,f)=>{const w=fRec(f).w,rep=Math.max(G.rep||0,G.repBest||0);return w+3*Math.min(2,f.belts||0)+(rep>=60?2:rep>=40?1:0);};
-function pspOffer(G,f){const w=fRec(f).w;if(w<2||((G.season||1)===1&&G.week<8))return null;const pl=pspPull(G,f),pool=Object.keys(PSP).filter(k=>pl>=PSP[k].wins);if(!pool.length)return null;
-  const rng=mulberry32((G.seed||1)+(G.season||1)*131+[...f.id].reduce((a,c)=>a+c.charCodeAt(0),0)*7);const top=pool.sort((a,b)=>PSP[b].wins-PSP[a].wins).slice(0,3);return top[Math.floor(rng()*top.length)];}
+/* v1.91.517 (Man: "ตามเรตติ้งนักมวยด้วย ยิ่งเรตมากยิ่งมีให้เลือกเยอะ"): one shop for a newcomer, up to five for a champion · a contract runs 24 weeks */
+const PSP_TERM=24;
+const pspN=f=>{const r=ratingOf(f);return r>=1550?5:r>=1400?4:r>=1250?3:r>=1100?2:1;};
+function pspOffers(G,f,keep){const w=fRec(f).w;if(w<2||((G.season||1)===1&&G.week<8))return [];const pl=pspPull(G,f),n=pspN(f);let pool=Object.keys(PSP).filter(k=>pl>=PSP[k].wins&&k!==keep).sort((a,b)=>PSP[b].wins-PSP[a].wins).slice(0,n+1);
+  if(pool.length>n){const rng=mulberry32((G.seed||1)+gameWeek(G)*131+[...f.id].reduce((a,c)=>a+c.charCodeAt(0),0)*7);pool.splice(Math.floor(rng()*pool.length),1);}return keep?[keep,...pool.slice(0,Math.max(0,n-1))]:pool;}
+const pspOffer=(G,f)=>pspOffers(G,f)[0]||null;
 const pspTrain=(G,f)=>{const d=G&&G.spb&&pspOf(G,f);return d&&PSP[d.k]&&PSP[d.k].train||0;};
 function pspWeek(G){const S=spbState(G),P=S.pd||{},now=gameWeek(G);
   for(const id of Object.keys(P)){const d=P[id],D=PSP[d.k],f=G.F[id];if(!D||!f||f.camp!=="player"){delete P[id];continue;}
+    if(d.end==null){d.end=now+PSP_TERM;d.cw=fRec(f).w;d.cn=fRec(f).n;}
     if(D.wk)D.wk(G,f,d);const r=fRec(f),nw=r.w-(d.w||0),nn=r.n-(d.n||0),nl=nn-nw;
     if(nn>0&&D.fight)D.fight(G,f,nn);if(nw>0&&D.win){D.win(G,f,nw);if(d.k==="moto"){const ko=(f.form||[]).slice(0,nw).length&&(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length-(d.ko||0);if(ko>0){G.cash+=1500*ko;}d.ko=(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length;}}
     if(nl>0&&D.lose)D.lose(G,f,nl);d.w=r.w;d.n=r.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,f,d)){if(D.pay){G.cash+=D.pay;G.log.push(`${D.ic} ${D.n} （スポンサー：${f.name}）支払い ฿${D.pay.toLocaleString()}`);}if(D.pd)D.pd(G,f,d);d.miss=0;}
       else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} （スポンサー：${f.name}）不満：${D.cost[D.cost.length-1]}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} が契約を解除：${f.name}`);}
-        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:`注意：${f.name}のスポンサーが不満`,body:`今回はまだ条件を満たしていない「${D.cost[D.cost.length-1]}」次回も満たしていなければ、契約を解除させていただきます：${f.name}`});}
-      d.n0=r.n;d.w0=r.w;}}}
-function pspSectionHTML(){const R0=roster(G).filter(f=>f.camp==="player");if(!R0.length)return "";const P=spbState(G).pd||{};const R=R0.filter(f=>P[f.id]||pspOn(G,f)),wait=R0.length-R.length;
-  const rows=R.map(f=>{const d=P[f.id],k=d?d.k:pspOffer(G,f),D=k&&PSP[k];const r=fRec(f);
-    if(!D)return `<div class="psp px lockd"><div class="pspface">${faceImg(f,"sm")}</div><div><b>${esc(f.name)}</b><small>もう少し勝てばスポンサーが興味を持ち始める</small></div></div>`;
-    return `<div class="psp px ${d?"on":""}"><div class="pspface">${faceImg(f,"sm")}</div><div class="pspm"><div class="spbh"><i>${D.ic}</i><b>${D.n}</b>${D.pay?`<span class="num pos">฿${D.pay.toLocaleString()}<small>/4週</small></span>`:D.goods?`<span class="pspg">現物支給</span>`:""}</div>
-      <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map(x=>`<span class="gchip spc">− ${x}</span>`).join("")}</div>
-      <div class="spbf"><small class="pspn">${esc(f.name)} · 勝利 ${r.w}</small>${d?`${D.ok(G,f,d)?`<span class="spst ok">✓</span>`:`<span class="spst no">⚠</span>`}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">解除</button>`:`<button class="btn sm gold" data-act="pspsign" data-v="${f.id}">契約：${esc(f.name)}</button>`}</div></div></div>`;}).join("");
-  return `<h4 class="agh"><span>👤 個人スポンサー · 選手1人</span><small>解除するまで続く</small></h4>${rows}${wait?`<p class="meta">あと ${wait} 人はまだオファーなし · もっと勝てばお店が興味を持ち始める</p>`:""}`;}
-Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G);S.pd=S.pd||{};if(S.pd[f.id])return;const k=pspOffer(G,f);if(!k)return;const r=fRec(f);
-    S.pd[f.id]={k,abs:gameWeek(G),w:r.w,n:r.n,n0:r.n,w0:r.w,ko:(G.cal||[]).filter(c=>c.a===f.id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length};add(G,f.id,"morale",4);save();toast(`${f.name}個人スポンサーがついた`);render();},
-  pspdrop:d=>{const S=spbState(G);if(S.pd&&S.pd[d.v]){delete S.pd[d.v];add(G,d.v,"morale",-3);save();toast("契約を解除した");render();}}});
+        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:`注意：${f.name}のスポンサーが不満`,who:f.id,body:`今回はまだ条件を満たしていない「${D.cost[D.cost.length-1]}」次回も満たしていなければ、契約を解除させていただきます：${f.name}`});}
+      d.n0=r.n;d.w0=r.w;}
+    if(P[id]&&now>=d.end)pspEnd(G,f,d);}}
+/* the contract is up: a sponsor happy with her asks to stay, in the same letter as the other shops; one that is not says goodbye. The letter comes the same week */
+function pspEnd(G,f,d){const D=PSP[d.k],r=fRec(f),w=r.w-(d.cw||0),n=r.n-(d.cn||0),happy=!d.miss&&w*2>=n;delete spbState(G).pd[f.id];G.log.push(`スポンサー契約終了：${D.n} · ${f.name}`);pspLetter(G,f,happy?{keep:d.k}:{left:d.k});}
+function pspLetter(G,f,o={}){const L=pspOffers(G,f,o.keep).filter(k=>k!==o.left),S=spbState(G);if(!L.length&&!o.left)return null;for(const m of G.mail||[])if(m.kind==="spb"&&m.psp===f.id&&!m.done)m.done=true;
+  (S.mL=S.mL||{})[f.id]=gameWeek(G);const old=PSP[o.keep||o.left];if(o.left){add(G,f.id,"morale",-3);}
+  return addMail(G,{kind:"spb",psp:L.length?f.id:null,sad:o.left?f.id:null,who:f.id,opts:L,keep:o.keep||null,from:o.keep?old.n:o.left?old.n:L.length>1?"クルー・デーン":PSP[L[0]].n,
+    title:o.keep?`契約更新のお願い：${f.name}`:o.left?`契約を更新しません：${f.name}`:L.length>1?`スポンサー${L.length}社が興味：${f.name}`:`スポンサーになりたいと申し出た${f.name}`,
+    body:o.keep?`24週の契約が満了しました。ご一緒できてうれしかったです。${f.name}さんと、もう一期お願いできますか。${L.length>1?` ほかに興味のある店：${L.length-1}社。自由に選んでください`:""}`:o.left?`24週が満了しました。最近の成績が期待に届かず、更新は見送ります：${f.name}${L.length?`。ただ、ほかに${L.length}社が名乗りを上げています`:""}`:
+      `${(f.belts||0)>0?`拝見しました、${f.name}がベルトを巻いたと聞きました。`:` ${f.name}の名前が観客の間で広まっています。`} ${L.length>1?"各店の条件を読んでから選ぼう。契約できるのは1社だけ":PSP_WHY[L[0]]||""}`});}
+const pspOpenLetter=f=>(G.mail||[]).find(m=>m.kind==="spb"&&m.psp===f.id&&!m.done&&!m.expired);
+const pspPay=D=>D.pay?`฿${D.pay.toLocaleString()} / 4週ごと`:D.goods?"お金の代わりに物品":"試合ごとに支払い";
+const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map(x=>`<li class="c">${x}</li>`).join("")}</ul>`;
+function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
+  const sad=m.sad&&!m.sadSeen?`<button class="btn pspsad" data-act="pspsad" data-v="${m.id}">${faceImg(f,"sm")}<span>会いに行く：${esc(f.name)}</span></button>`:"";
+  if(m.done)return `<p class="meta center">${m.signed?`契約：${esc(PSP[m.signed].n)}に読み込みました`:m.opts&&m.opts.length?"どことも契約しなかった":""}</p>${sad}`;
+  if(!m.psp||pspOf(G,f))return sad;
+  return `${sad}<div class="pspl">${m.opts.filter(k=>PSP[k]).map(k=>{const D=PSP[k];return `<div class="pspo"><div class="pspo-h"><b>${esc(D.n)}</b>${m.keep===k?`<span class="pill green">更新希望</span>`:""}</div><em>${pspPay(D)}</em>${pspTerms(D)}<button class="btn gold" data-act="pspsign" data-v="${f.id}" data-k="${k}" data-id="${m.id}">${m.keep===k?"契約を更新":"ここと契約する"}</button></div>`;}).join("")}</div>`;}
+/* on her own page: the shop's name under her name, the whole contract in a fold on the history tab */
+const pspShort=D=>(D.n.match(/"(.+?)"/)||[0,D.n])[1];
+function pspChip(f){if(!G||G.casual||!G.spb)return "";const d=pspOf(G,f);return d&&PSP[d.k]?`<span class="pspchip">スポンサー：${esc(pspShort(PSP[d.k]))}</span>`:"";}
+function pspFold(f){if(!G||G.casual)return "";const d=pspOf(G,f),D=d&&PSP[d.k],m=pspOpenLetter(f),left=D&&d.end!=null?Math.max(0,d.end-gameWeek(G)):null;
+  return `<details class="pfold" name="pf"><summary>個人スポンサー <small>${D?esc(pspShort(D)):m?`返事待ち：${m.opts.length} ショップ`:"未所持"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b><span class="pill ${D.ok(G,f,d)?"green":"gold"}">${D.ok(G,f,d)?"条件達成":"今期はまだ未達成"}</span></div><em>${pspPay(D)}${left!=null?` · 残り ${left}週`:""}</em>${pspTerms(D)}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">契約を解除</button></div>`
+    :m?`<button class="btn gold pspgo" data-act="mopen" data-v="${m.id}">手紙でオファーを読む</button>`:`<p class="meta">2勝すると店から手紙でオファーが届く。レーティングが高いほど選べる店が増える</p>`}</details>`;}
+function pspSectionHTML(){const P=spbState(G).pd||{},R=roster(G).filter(f=>f.camp==="player");if(!R.length)return "";
+  return `<h4 class="agh"><span>👤 選手の個人スポンサー</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · 残り ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))}週`:m?`返事待ち：${m.opts.length} ショップ`:"未所持"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">手紙を読む</button>`:""}</div>`;}).join("")}</div><p class="meta">新しいオファーは手紙で届く</p>`;}
+Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G);S.pd=S.pd||{};if(S.pd[f.id])return;const m=(G.mail||[]).find(x=>x.id===d.id),k=d.k;if(!PSP[k]||!m||m.done||m.psp!==f.id||!(m.opts||[]).includes(k))return;m.done=true;m.signed=k;const r=fRec(f);
+    S.pd[f.id]={k,end:gameWeek(G)+PSP_TERM,cw:r.w,cn:r.n,abs:gameWeek(G),w:r.w,n:r.n,n0:r.n,w0:r.w,ko:(G.cal||[]).filter(c=>c.a===f.id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length};add(G,f.id,"morale",4);save();toast(`${f.name}個人スポンサーがついた`);render();},
+  pspdrop:d=>{const S=spbState(G);if(S.pd&&S.pd[d.v]){delete S.pd[d.v];add(G,d.v,"morale",-3);(S.mL=S.mL||{})[d.v]=gameWeek(G);save();toast("契約を解除した");render();}},
+  pspno:d=>{const m=(G.mail||[]).find(x=>x.id===d.v);if(!m||m.done)return;m.done=true;save();UI.modal={type:"mail"};render();},
+  pspsad:d=>{const m=(G.mail||[]).find(x=>x.id===d.v),f=m&&G.F[m.sad];if(!f||m.sadSeen)return;m.sadSeen=1;add(G,f.id,"morale",2);add(G,f.id,"trust",1);save();UI.modal=null;
+    playScene(PSP_SAD[f.id]||[{n:"nar",t:`${f.name}は手紙をグローブ袋にしまい、リング脇でしばらく黙って座り、それからまたバンテージを巻き始めた`}],()=>{UI.modal={type:"letter",id:m.id,box:1};render();},{bg:"camp",look:"casual"});}});
 /* personal deals ride along with the board: the board opens from Lv.3, but a fighter's own sponsor can come earlier — so the board opens once anyone has an offer */
 {const _s=spbHTML;spbHTML=function(){const camp=spbSlots(G)?_s.apply(this,arguments):`<h2>スポンサーボード</h2><p class="meta">ジムのスポンサーはジムがLv.3になると解放</p>`;return camp+pspSectionHTML();};}
-{const _o=ACT.spopen;ACT.spopen=function(){if(spbSlots(G))return _o.apply(this,arguments);if(roster(G).some(f=>pspOffer(G,f)||pspOf(G,f))){UI.modal={type:"sponsor"};render();}};}
-{const _r=spbRowHTML;spbRowHTML=function(){const x=_r.apply(this,arguments);if(x)return x;if(!G||G.casual)return "";const n=Object.keys(spbState(G).pd||{}).length,can=roster(G).some(f=>pspOffer(G,f));if(!can&&!n)return "";
-  return `<div class="kv-row sprow"><span>🤝 選手の個人スポンサー ${n} 人</span><button class="btn sm gold" data-act="spopen">オファーを見る</button></div>`;};}
+{const _o=ACT.spopen;ACT.spopen=function(){if(spbSlots(G))return _o.apply(this,arguments);if(roster(G).some(f=>pspOpenLetter(f)||pspOf(G,f))){UI.modal={type:"sponsor"};render();}};}
+{const _r=spbRowHTML;spbRowHTML=function(){const x=_r.apply(this,arguments);if(x)return x;if(!G||G.casual)return "";const n=Object.keys(spbState(G).pd||{}).length,can=roster(G).some(f=>pspOpenLetter(f));if(!can&&!n)return "";
+  return `<div class="kv-row sprow"><span>🤝 選手の個人スポンサー ${n}人</span><button class="btn sm gold" data-act="spopen">一覧を見る</button></div>`;};}
 
 /* ---- letters: so the board isn't hidden in the finance page ---- */
 /* frequency (Man: "ถ้ามาเยอะเกินคนเล่นจะมึน"): at most one sponsor letter every 4 weeks, warnings aside · a new season sends ONE letter that covers camp and personal offers
    · personal offers wait for week 8 of the first year and two wins, so a new player meets them only after the basics */
-function spbMailWeek(G){if(!G||G.casual||typeof addMail!=="function")return;const S=spbState(G),sl=spbSlots(G),now=gameWeek(G);if(S.mAbs!=null&&now-S.mAbs<4)return;
-  const P=S.pd||{},newP=roster(G).filter(f=>f.camp==="player"&&!P[f.id]&&pspOffer(G,f)&&!(S.mPsp||{})[f.id+"@"+(G.season||1)]);
-  const markP=()=>{S.mPsp=S.mPsp||{};newP.forEach(f=>S.mPsp[f.id+"@"+(G.season||1)]=1);},names=newP.map(f=>f.name).join(" ");
+function spbMailWeek(G){if(!G||G.casual||typeof addMail!=="function")return;const S=spbState(G),sl=spbSlots(G),now=gameWeek(G),since=S.mAbs==null?99:now-S.mAbs;
   const send=(title,body)=>{addMail(G,{kind:"spb",from:"クルー・デーン",title,body});S.mAbs=now;};
-  if(sl>(S.mSlots||0)){const first=!S.mSlots;S.mSlots=sl;S.mSeason=G.season||1;markP();
-    send(first?"スポンサーから連絡が来はじめた":`ジムが成長した。受けられるスポンサーは ${sl} 社に`,(first?"うちのジムも、お店やブランドがロゴを貼りたがるくらい有名になった。それぞれ引き換え条件が違う。ボードで選べ":`ジムが大きくなった。ジムのスポンサーを同時に ${sl} 社まで受けられる`)+(newP.length?` · お店は個人スポンサーとして ${names} にもつきたがっている`:""));return;}
-  if(sl&&S.mSeason!==(G.season||1)&&G.week>=2){S.mSeason=G.season||1;markP();send("新シーズンのスポンサーのオファー",`新シーズン。ジムの新しいスポンサーたちがオファーに来た。前のジム契約は昨シーズンで終わった${newP.length?` · 個人スポンサーになりたいお店がある：${names}`:""}`);return;}
-  if(newP.length){markP();const f=newP[0],k=pspOffer(G,f),D=PSP[k];
-    addMail(G,{kind:"spb",from:newP.length>1?"クルー・デーン":D.n,title:newP.length>1?`スポンサーになりたいお店：${names}`:`スポンサーになりたいと申し出た${f.name}`,body:newP.length>1?`お店から個人スポンサーの申し出：${names} 一人ずつのオファーはボードで見られる`:`${(f.belts||0)>0?`拝見しました、${f.name}さんのベルト姿。ほかのお店より先にお声がけしたくて`:`ずっと拝見しています、${f.name}さんの試合をもう何戦も`} ${PSP_WHY[k]||""} スポンサーボードでオファーを見てみよう`});S.mAbs=now;}}
+  if(since>=4&&sl>(S.mSlots||0)){const first=!S.mSlots;S.mSlots=sl;S.mSeason=G.season||1;
+    send(first?"スポンサーから連絡が来はじめた":`ジムが成長した。受けられるスポンサーは ${sl} 社に`,first?"うちのジムも、お店やブランドがロゴを貼りたがるくらい有名になった。それぞれ引き換え条件が違う。ボードで選べ":`ジムが大きくなった。ジムのスポンサーを同時に ${sl} 社まで受けられる`);return;}
+  if(since>=4&&sl&&S.mSeason!==(G.season||1)&&G.week>=2){S.mSeason=G.season||1;send("新シーズンのスポンサーのオファー","新シーズン。ジムの新しいスポンサーたちがオファーに来た。前のジム契約は昨シーズンで終わった");return;}
+  /* one fighter at a time, at least two weeks apart; a fighter who said no (or lost one) hears from the shops again after 12 weeks. Renewals do not wait here, they come with pspEnd */
+  if(since<2)return;const f=roster(G).filter(f=>f.camp==="player"&&!pspOf(G,f)&&!pspOpenLetter(f)&&!((S.mL||{})[f.id]!=null&&now-S.mL[f.id]<12)&&pspOffers(G,f).length).sort((a,b)=>ratingOf(b)-ratingOf(a))[0];
+  if(f&&pspLetter(G,f))S.mAbs=now;}
 
 {const _wt=weekTrain;weekTrain=function(G){const r=_wt.apply(this,arguments);try{if(G.spb||spbSlots(G)||roster(G).some(f=>fRec(f).w>=0))spbState(G);pspWeek(G);spbMailWeek(G);}catch(e){console.error(e);}return r;};}
-{const _lh=letterHTML;letterHTML=function(m){const h=_lh.apply(this,arguments);if(!m||m.kind!=="spb")return h;const b=`<p>${esc(m.body)}</p>`;return h.includes(b)?h.replace(b,b+`<button class="btn primary" data-act="spopen">スポンサーボードを見る ▸</button>`):h;};}
+{const _lh=letterHTML;letterHTML=function(m){let h=_lh.apply(this,arguments);if(!m||m.kind!=="spb")return h;const b=`<p>${esc(m.body)}</p>`;
+  if(m.who){if(m.psp&&!m.done&&!pspOf(G,G.F[m.who]||{}))h=h.replace('<div class="mfoot lact">',`<div class="mfoot lact"><button class="btn" data-act="pspno" data-v="${m.id}">どことも契約しない</button>`);return h.replace(b,()=>b+pspLetterHTML(m));}
+  return h.replace(b,()=>b+`<button class="btn primary" data-act="spopen">スポンサーボードを見る ▸</button>`);};}
 
 /* ---- v1.91.499 flow pass (Man: "เช็คโฟลว และเนื้อเรื่องให้สนุก เข้าใจง่าย") ----
    1 the board names its two kinds plainly · 2 Kru Daeng explains it once, in three lines · 3 every personal offer letter says why that shop wants her
@@ -314,17 +341,24 @@ const PSP_REACT={
         {n:"ploy",f:"flustered",l:"casual",t:"…宣伝の撮影って笑わなきゃいけないの？いい、今夜鏡の前で練習しておく"}],
   fah:[{n:"fah",f:"pout",l:"casual",t:"ふん！ファーは別にドキドキなんかしてないからね！"},
        {n:"fah",f:"flustered",l:"casual",t:"…あんた、ファーと契約書のツーショット撮って。おばあちゃんに送るの。誰にも言わないでよ！"}]};
+/* a contract that ended badly: a short, quiet scene the player can choose to walk into */
+const PSP_SAD={
+  kati:[{n:"nar",t:"カティはリング脇に一人で座り、トランクスから店のロゴを一針ずつほどいている"},{n:"kati",f:"sad",l:"casual",t:"糸がすごくきついんです…縫ったとき、うれしくて思いっきり引っ張ったから"},{n:"kati",f:"happy",l:"casual",t:"大丈夫です！ここ空きましたから。勝って、貼りたいって人を呼びます！"}],
+  mali:[{n:"nar",t:"マリは店のポスターをそっと丸めて箱にしまっている"},{n:"mali",f:"sad",l:"casual",t:"捨てられないです。この写真、マリがいちばんきれいに笑えてるから…"},{n:"mali",f:"flustered",l:"casual",t:"少しだけ静かにさせてください。マネージャーさんは隣にいてもいいですよ"}],
+  rin:[{n:"nar",t:"机の上の手紙。すべての行に下線が引いてある"},{n:"rin",f:"sad",l:"casual",t:"確認しました。向こうの理由は全部正しいです"},{n:"rin",f:"sad",l:"casual",t:"…でも、全部正しいからって、痛くないわけじゃないんです"}],
+  ploy:[{n:"nar",t:"プロイは店のロゴ入りシャツを棚に掛け、ゆっくり扉を閉めた"},{n:"ploy",f:"sad",l:"casual",t:"向こうは悪くない。約束を守れなかったのは私だから"},{n:"ploy",f:"sad",l:"casual",t:"…来てくれてありがとう。何も言わなくていいよ"}],
+  fah:[{n:"fah",f:"pout",l:"casual",t:"ふん！あんなスポンサー、誰がいるもんか！"},{n:"nar",t:"ファーはサンドバッグを三回蹴って、そのまま額を押し当てて動かない"},{n:"fah",f:"sad",l:"fight",t:"…ねえ、おばあちゃんにはまだ言わないで。先に新しいとこ見つけるから"}]};
 {const _s=ACT.pspsign;ACT.pspsign=function(d){const f=G&&G.F[d.v],had=!!(f&&pspOf(G,f));const r=_s.apply(this,arguments);if(!f||had||!pspOf(G,f))return r;
   const D=PSP[pspOf(G,f).k],R=PSP_REACT[f.id]||[{n:"nar",t:`${f.name}満面の笑みで、グローブより強く契約書を握りしめる`}];UI.modal=null;
-  playScene([{n:"nar",t:`${D.ic} ${D.n} が契約に来た。お相手は${f.name}、場所はジム`},...R],()=>{UI.modal={type:"sponsor"};render();},{bg:"camp",look:"casual"});return r;};}
+  playScene([{n:"nar",t:`${D.n} が契約に来た。お相手は${f.name}、場所はジム`},...R],()=>{UI.modal=null;render();},{bg:"camp",look:"casual"});return r;};}
 {const _o=ACT.spopen;ACT.spopen=function(){const S=G&&spbState(G);if(S&&!S.intro){S.intro=1;save();UI.modal=null;
     playScene([{n:"coach",t:G=>`${ME(G)} ちょっと来い。スポンサーには2種類ある。ごっちゃにするなよ`},
       {n:"coach",t:"1つ目 🏠 はジム全体のもの。ジムの看板とチームTシャツにロゴを貼る。ジムが有名になるほど大手が来る"},
-      {n:"coach",t:"2つ目 👤 は選手1人のもの。お店は腕を見てる。よく勝って、ベルトを取れば、向こうからドアを叩きに来る"},
+      {n:"coach",t:"二つ目は👤選手個人のもの。店は実力を見る。よく勝ってベルトを取れば、向こうから手紙が来るさ"},
       {n:"coach",t:"金が多いほど条件も多い。契約する前に必ずオレンジの帯を読め …ワシは一度読まずにサインしたことがある。それ以上聞くな"}],()=>{_o.apply(this,[]);},{bg:"camp",look:"casual"});return;}
   return _o.apply(this,arguments);};}
 {const _pw=pspWeek;pspWeek=function(G){const before=Object.assign({},(spbState(G).pd)||{});const r=_pw.apply(this,arguments);const after=spbState(G).pd||{};
-  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&typeof addMail==="function"){const D=PSP[before[id].k];addMail(G,{kind:"spb",from:D.n,title:`契約解除：${G.F[id].name}`,body:`条件未達成「${D.cost[D.cost.length-1]}」が2回続いたため、契約を終了させていただきます。成績が上がったら、またお話ししましょう`});}return r;};}
+  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`契約解除：${G.F[id].name}`,body:`条件未達成「${D.cost[D.cost.length-1]}」が2回続いたため、契約を終了させていただきます。成績が上がったら、またお話ししましょう`});}return r;};}
 {const _bw=spbWeek;spbWeek=function(G){const before=((G.spb&&G.spb.deals)||[]).slice();const r=_bw.apply(this,arguments);const after=(G.spb&&G.spb.deals)||[];
   for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"ジムのスポンサーが撤退",body:`条件未達成「${SPB[d.k].cost[0]}」が2回続いたため、今シーズンの契約を終了させていただきます。ジムのスポンサー枠が空いたので、新しい相手を選べる`});return r;};}
 

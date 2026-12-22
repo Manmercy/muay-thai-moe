@@ -59,7 +59,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapAct("loadslot",()=>{if(typeof G!=="undefined"&&G&&G.player){wk0=gameWeek(G);lastSeen=Object.keys(G.seen||{}).length;track("game_loaded",{weeks:gameWeek(G)});}});
   /* feature use */
   const FEAT={minibag:"minigame",qsgo:"quiz_show",petsopen:"pets",petgo:"pet_play",giftpick:"gift_menu",give:"gift_given",sign:"sign_fighter",
-    dmpick:"deathmatch_menu",dmstart:"deathmatch_start",campacts:"camp_activities",date:"date",chat:"chat",tab:"tab",
+    dmpick:"deathmatch_menu",dmletter:"deathmatch_menu",dmstart:"deathmatch_start",campacts:"camp_activities",date:"date",chat:"chat",tab:"tab",
     evxmas:"xmas_gifts",xgopen:"xmas_gang",xmaswalk:"xmas_walk",xdecget:"xmas_free_decor",xtumgo:"xmas_reindeer",xbget:"xmas_best_card",xdressgo:"xmas_dress"};
   for(const k in FEAT)wrapAct(k,d=>{if(k==="tab"){const now=Date.now();track("tab_open",{tab:d&&d.v,prev:lastTab,prev_s:lastTabT?Math.round((now-lastTabT)/1000):null});lastTab=d&&d.v;lastTabT=now;return;}track("feature",{name:FEAT[k],id:d&&(d.id||d.v)||null});});
   /* v1.91.320: the first fight of a save, which box is opened, codes typed (kind only) */

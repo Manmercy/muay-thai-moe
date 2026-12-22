@@ -120,7 +120,7 @@ function rkHTML(){if(!rkOn(G))return "";const L=rkList(G),cap=rkCap(G),R=roster(
   const row=k=>{const f=rkF(G,k);if(!f)return "";const m=k.mentor&&G.F[k.mentor],f5=(f.form||[]).slice(-5),up=f5.filter(x=>x==="W").length>=3,dn=f5.slice(-3).join("")==="LLL",loy=k.loy>=70?"สูง":k.loy>=35?"กลาง ๆ":"ต่ำ";
     const top=ATTRS.slice().sort((x,y)=>f.a[y[0]]-f.a[x[0]]).slice(0,2).map(([a,n])=>`${n} ${Math.round(f.a[a]*2)/2}`).join(" · ");
     return `<div class="item nw rkrow"><div class="l"><button class="rkface" data-act="fighter" data-id="${f.id}" aria-label="${esc(f.name)}">${faceImg(f)}</button><div><div class="t"><button class="linkbtn" data-act="fighter" data-id="${f.id}">${esc(f.name)}</button> <span class="meta">Lv.${f.lvl}</span> ${dn?`<span class="pill sm red">⚠ แพ้ 3 ติด</span>`:up?`<span class="pill sm gold">ฟอร์มดี</span>`:""}${f.injury>0?` <span class="pill sm red">เจ็บ</span>`:""}</div>
-     <div class="meta">${styleOf(f.a)} · เด่น: ${top} · ศักยภาพ ${Math.round(f.potential)}</div>
+     <div class="meta">${(FSTYLE[fightStyle(f)]||"")} · เด่น: ${top} · ศักยภาพ ${Math.round(f.potential)}</div>
      <div class="meta">${f.rec.w}-${f.rec.l} · ${f5.map(x=>x==="W"?'<b class="pos">▲</b>':'<b class="neg">▼</b>').join("")||"ยังไม่เคยชก"} · ภักดี ${loy} · ท่า: ${(f.nlsk||[]).map(x=>x.name).join(", ")}</div>
      <div class="meta">ครูพี่เลี้ยง: ${m?`<b>${esc(m.name)}</b>`:`<span class="goldt">ยังไม่มี</span>`}</div></div>
      </div><div class="brbtns"><button class="btn sm ${m?"":"gold"}" data-act="rkpick" data-v="${k.id}">${m?"เปลี่ยนครู":"เลือกครู"}</button></div></div>

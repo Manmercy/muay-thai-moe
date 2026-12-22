@@ -2311,7 +2311,7 @@ EVENTS.push(
  {id:"rin_note",look:"casual",when:G=>G.week>=11&&G.seen.rin_corner&&G.F.rin.camp!=="player"&&G.bookings.some(b=>G.F[b.a].camp==="player"&&b.week>G.week),bg:"camp",steps:[
   {n:"nar",t:"Monday morning, a sheet folded in three is tucked into the mailbox. No sender. The handwriting is tiny and precise, like print."},
   {inject:G=>{const b=G.bookings.filter(b=>G.F[b.a].camp==="player"&&b.week>G.week).sort((x,y)=>x.week-y.week)[0];G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=absWeek(G);const op=G.F[b.b];
-   return [{n:"nar",t:`"${op.name} · ${styleOf(op.a)} · strongest early in each round, clearly slower in the late rounds." Columns of numbers fill the page.`},{n:"coach",t:"Who on earth wrote this… It's more thorough than my own tape study."},{n:"nar",t:"(Free scouting info on the next opponent)"}];}},
+   return [{n:"nar",t:`"${op.name} · ${(FSTYLE[fightStyle(op)]||"")} · strongest early in each round, clearly slower in the late rounds." Columns of numbers fill the page.`},{n:"coach",t:"Who on earth wrote this… It's more thorough than my own tape study."},{n:"nar",t:"(Free scouting info on the next opponent)"}];}},
   {fx:G=>{add(G,"rin","bond",3);}}]},
  {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5,bg:"camp",steps:[
   {n:"nar",t:"Mali arrives with a backpack bigger than she is, a potted jasmine, and a bag of sticky rice from home."},

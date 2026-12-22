@@ -2311,7 +2311,7 @@ EVENTS.push(
  {id:"rin_note",look:"casual",when:G=>G.week>=11&&G.seen.rin_corner&&G.F.rin.camp!=="player"&&G.bookings.some(b=>G.F[b.a].camp==="player"&&b.week>G.week),bg:"camp",steps:[
   {n:"nar",t:"เช้าวันจันทร์ มีกระดาษพับสามทบเสียบอยู่ที่ตู้จดหมาย ไม่มีชื่อผู้ส่ง ลายมือเล็กเป๊ะเหมือนพิมพ์"},
   {inject:G=>{const b=G.bookings.filter(b=>G.F[b.a].camp==="player"&&b.week>G.week).sort((x,y)=>x.week-y.week)[0];G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=absWeek(G);const op=G.F[b.b];
-   return [{n:"nar",t:`"${op.name} · ${styleOf(op.a)} · ถนัดออกอาวุธช่วงต้นยก ยกท้าย ๆ ช้าลงชัดเจน" ตัวเลขยาวเหยียดเต็มหน้ากระดาษ`},{n:"coach",t:"ใครเขียนวะเนี่ย… ละเอียดกว่าที่ครูดูเทปเองอีก"},{n:"nar",t:"(ได้ข้อมูลคู่ชกไฟต์ถัดไปฟรี)"}];}},
+   return [{n:"nar",t:`"${op.name} · ${(FSTYLE[fightStyle(op)]||"")} · ถนัดออกอาวุธช่วงต้นยก ยกท้าย ๆ ช้าลงชัดเจน" ตัวเลขยาวเหยียดเต็มหน้ากระดาษ`},{n:"coach",t:"ใครเขียนวะเนี่ย… ละเอียดกว่าที่ครูดูเทปเองอีก"},{n:"nar",t:"(ได้ข้อมูลคู่ชกไฟต์ถัดไปฟรี)"}];}},
   {fx:G=>{add(G,"rin","bond",3);}}]},
  {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5,bg:"camp",steps:[
   {n:"nar",t:"มะลิมาถึงค่ายพร้อมกระเป๋าเป้ใบใหญ่กว่าตัว กระถางต้นมะลิหนึ่งกระถาง และถุงข้าวเหนียวจากบ้าน"},

@@ -2311,7 +2311,7 @@ EVENTS.push(
  {id:"rin_note",look:"casual",when:G=>G.week>=11&&G.seen.rin_corner&&G.F.rin.camp!=="player"&&G.bookings.some(b=>G.F[b.a].camp==="player"&&b.week>G.week),bg:"camp",steps:[
   {n:"nar",t:"月曜の朝、郵便受けに三つ折りの紙が差しこまれていた。差出人の名前はなく、小さな字は印刷のように正確だ"},
   {inject:G=>{const b=G.bookings.filter(b=>G.F[b.a].camp==="player"&&b.week>G.week).sort((x,y)=>x.week-y.week)[0];G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=absWeek(G);const op=G.F[b.b];
-   return [{n:"nar",t:`"${op.name} · ${styleOf(op.a)}・ラウンド序盤に攻めるのが得意、終盤は明らかに遅くなる" ページいっぱいに数字が並んでいる`},{n:"coach",t:"誰が書いたんだ、こりゃ…ワシが自分で映像を見るより細かいぞ"},{n:"nar",t:"（次の対戦相手のデータをタダで手に入れた）"}];}},
+   return [{n:"nar",t:`"${op.name} · ${(FSTYLE[fightStyle(op)]||"")}・ラウンド序盤に攻めるのが得意、終盤は明らかに遅くなる" ページいっぱいに数字が並んでいる`},{n:"coach",t:"誰が書いたんだ、こりゃ…ワシが自分で映像を見るより細かいぞ"},{n:"nar",t:"（次の対戦相手のデータをタダで手に入れた）"}];}},
   {fx:G=>{add(G,"rin","bond",3);}}]},
  {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5,bg:"camp",steps:[
   {n:"nar",t:"マリが体より大きいリュックと、ジャスミンの鉢植え一つと、家から持ってきたもち米の袋を抱えてジムにやってきた"},
