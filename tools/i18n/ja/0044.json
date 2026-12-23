@@ -407,5 +407,20 @@
 "ติด 4 อันดับแรก": "ベスト4に入る",
 "<small class=\"mlock\">🔒 จดหมายอีเวนต์ ลบไม่ได้</small>": "<small class=\"mlock\">🔒 イベントの手紙は削除できません</small>",
 "นำนิดเดียว": "がわずかにリード",
-"</span></b><em class=\"skread\">อ่าน</em>": "</span></b><em class=\"skread\">読む</em>"
+"</span></b><em class=\"skread\">อ่าน</em>": "</span></b><em class=\"skread\">読む</em>",
+")\"><div class=\"ch-top\"><button class=\"pill gold lvbtn\" data-act=\"camplv\">ค่าย Lv.": ")\"><div class=\"ch-top\"><button class=\"pill gold lvbtn\" data-act=\"camplv\">ジム Lv.",
+"\n    <div class=\"pn-h out\"><b>เงินออก</b><b class=\"num neg\">-": "\n    <div class=\"pn-h out\"><b>出ていくお金</b><b class=\"num neg\">-",
+"</b></div><p class=\"pn-s\">ค่าเรียน ": "</b></div><p class=\"pn-s\">月謝 ",
+"</b></div>\n    <div class=\"pn-h in\"><b>เงินเข้า</b><b class=\"num pos\">+": "</b></div>\n    <div class=\"pn-h in\"><b>入ってくるお金</b><b class=\"num pos\">+",
+"<div class=\"pnote\"><div class=\"pn-net\"><h3>เหลือต่อสัปดาห์</h3><b class=\"num ": "<div class=\"pnote\"><div class=\"pn-net\"><h3>毎週の残り</h3><b class=\"num ",
+"<span>เส้นทางเนื้อเรื่อง</span><i class=\"sl-bar\" aria-hidden=\"true\"><u style=\"width:": "<span>ストーリー</span><i class=\"sl-bar\" aria-hidden=\"true\"><u style=\"width:",
+" จาก 100\"><small>ความล้า</small>": " / 100\"><small>疲労</small>",
+"</span>\n    <span class=\"fcl fcx\" aria-label=\"ความล้า ": "</span>\n    <span class=\"fcl fcx\" aria-label=\"疲労 ",
+"<em>★ สกิล ": "<em>★ ",
+"</span></span>\n    <span class=\"fcl\"><small>ฝึก</small><span>": "</span></span>\n    <span class=\"fcl\"><small>練習</small><span>",
+"</span>\n    <span class=\"fcl\"><small>ไฟต์</small><span>": "</span>\n    <span class=\"fcl\"><small>試合</small><span>",
+"\" alt=\"\"><b>ครูแดงแนะนำ</b></span><span class=\"hc-t\">": "\" alt=\"\"><b>クルー・デーン</b></span><span class=\"hc-t\">",
+"<button class=\"btn ghost\" data-act=\"hideguide\">ซ่อนสัปดาห์นี้</button></div>": "<button class=\"btn ghost\" data-act=\"hideguide\">今週は非表示</button></div>",
+"แนะนำ</h2><div class=\"ctip big\"><img src=\"": "の助言</h2><div class=\"ctip big\"><img src=\"",
+"นักเรียน": "生徒"
 }

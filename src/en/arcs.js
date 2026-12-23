@@ -186,7 +186,7 @@ if(typeof homeHTML==="function"){const oh=homeHTML;window.homeHTML=homeHTML=func
 if(typeof campHTML==="function"){const oc=campHTML;window.campHTML=campHTML=function(){const h=oc.apply(this,arguments);if(!upgOn()||!G||G.casual)return h;
   /* v1.91.517 (Man): no banner — one quiet line: how far the story is, and a button */
   const c=saCurArc(G),pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100),nw=saMapNew(G);
-  const card=`<div class="storyln${nw?" new":""}"><span>Story</span><i class="sl-bar" aria-hidden="true"><u style="width: ${pc}%"></u></i><b class="num">${pc}%</b><button class="btn sm" data-act="arcmap" data-src="camp" data-v="${c}">View ${nw?'<i class="sl-dot"></i>':""}</button></div>`;
+  const card=`<button class="btn storyln${nw?" new":""}" data-act="arcmap" data-src="camp" data-v="${c}">${SA_MAP_PX}<span>Story path</span><i class="sl-bar" aria-hidden="true"><u style="width: ${pc}%"></u></i><b class="num">${pc}%</b><em aria-hidden="true">▸</em>${nw?'<i class="sl-dot"></i>':""}</button>`;
   const i=h.indexOf("</section>");return i<0?h:h.slice(0,i+10)+card+h.slice(i+10);};}
 /* a "📘 ARC n" tag on story bookings and offers — opens the map */
 function saStoryTagHTML(b){return "";try{if(!upgOn()||!G||G.casual||!b)return "";const o=G.F[b.b];if(!(b.tg||b.vc||b.region||b.tier==="tigerfin"||(o&&saStoryOpp(G,o))))return "";const c=saCurArc(G);

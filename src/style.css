@@ -5712,7 +5712,8 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .pill.lvbtn.lvbtn,
 .hstep.hs-camp.hs-camp.hs-camp,
 .gidx.gidx button,
-
+.hduo.hduo>button,
+.petbtn.campact.campact.campact,
 .corner .cfoot .towel.towel.towel,
 .tcard .tc-h .fpbtn.fpbtn{
   --o:#5d4f92;--h:#54478a;--d:#1b1533;--c:#33295a;
@@ -5781,3 +5782,48 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 html[lang=ja] .fc>.bk-btns .btn{font-size:14px;letter-spacing:-.02em}
 .gov .gov-road .last i{background:#4a2408;box-shadow:inset 0 0 0 2px #d9942a}.gov .gov-road li,.gov .gov-week li{align-content:start}.modal:has(.gov) .gsub.gsub{margin:2px 0 -4px}
 .corner .opts.opts button:not([aria-pressed=true]){--o:#5d4f92;--h:#2c2449;--d:#1b1530;--c:#211a38}
+/* camp page (Man: "too much empty space, the story button is too small, the numbers below are hard to read") */
+.camphead.camphead:not(.brhead){padding:9px 10px 10px}
+.ch-top{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+.ch-top .lvbtn.lvbtn{grid-row:1/3;min-height:44px;margin:0;padding:0 11px 3px;font-size:15px}
+.camphead .ch-top h3{margin:0;font-size:17px;line-height:1.3}.camphead .ch-top .meta{margin:0;font-size:13.5px;line-height:1.3}
+.camphead .ch-top~.cstats button{gap:0;padding:4px 8px 5px}.camphead .ch-top~.cstats b{font-size:23px}
+.storyln.storyln.storyln{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;margin:7px 0;padding:0 12px 4px;font-size:15px;color:#fff;text-align:left}
+.storyln.storyln .mappx{flex:none;width:24px;height:24px}.storyln.storyln span{flex:none}.storyln.storyln .sl-bar{flex:1;min-width:30px;height:10px}.storyln.storyln em{font-style:normal;color:var(--gold)}
+.storyln.storyln.new{--o:#f2c14e}
+/* the week's money: what is left first, then in and out; plain paper, no ruled lines behind the words */
+.pnote.pnote{padding:12px 14px 16px;background:#f6ecd6}
+.pnote .pn-net.pn-net{margin:0;padding:0 0 9px;border:0;border-bottom:3px solid #7a4a1c}.pnote .pn-net h3{margin:0;font-size:16px;text-align:left}.pnote .pn-net .num{font-size:26px}
+.pnote div.pn-h{display:flex;justify-content:space-between;align-items:center;margin:0;padding:9px 0 0;font-size:16px;color:#33230f}.pnote div.pn-h.out{margin-top:9px;border-top:2px solid #d9c08c}.pnote .pn-h .num{font-size:19px}
+.pnote .pn-s,.pnote p.meta{margin:0;padding:0;font-size:14px;line-height:1.5;color:#5c4524;opacity:1}
+.pnote .kvd .kv-row{align-items:center;min-height:40px;padding:0;font-size:15px}.pnote .kvd+.kvd{border-top:2px dotted #d9c08c}.pnote .kvd .kv-row .num{font-size:16px}.pnote .kvd>summary small.meta{display:inline-block;font-size:15px;opacity:1;color:#8a4310}.pnote .kvd[open]>summary small.meta{display:inline-block;transform:rotate(180deg)}.pnote .kv-sub.kv-sub{padding:0 0 8px 12px;font-size:14px}.pnote .kv-sub .num{font-size:14px}
+.camphead~.storyln.storyln.storyln{margin:-4px 0}
+.csubs.csubs button{letter-spacing:-.01em}.cgroups.cgroups button[data-v=hall]{font-size:12px}
+/* home: advice left, pets right, one row of two buttons */
+.hduo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px}
+.hduo.hduo>button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;width:auto;min-width:0;min-height:96px;margin:0;padding:8px 10px 10px;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.hduo .hcoach.hcoach{--o:#c9962e;--h:#54478a}
+.hc-h{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--gold)}.hc-h img{width:32px;height:32px;box-shadow:0 0 0 2px var(--gold)}
+.hc-h::after{content:"▸";margin-left:auto}
+.hc-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.5}
+.hduo .petbtn.petbtn .peticons{display:flex;justify-content:space-between;align-items:flex-end;gap:2px;height:32px}.hduo .petbtn .psp,.hduo .petbtn .peti{flex:0 1 27px;width:27px;min-width:0}
+.hduo .petbtn.petbtn>span:last-child{display:grid;gap:1px;margin:0;padding:0}.hduo .petbtn small{font-size:13.5px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hduo .petbtn b{font-size:15px;line-height:1.35}
+.petbtn.campact.campact.campact:active,.hduo.hduo>button:active{--h:var(--d);transform:translateY(2px)}
+@media (max-width:979px){.homegrid .hduo{order:1}}
+.ctbtns{display:grid;gap:8px;margin-top:12px}
+/* home: fighter cards */
+.homegrid .fchip.fchip,.fchip.fchip{grid-template-columns:92px minmax(0,1fr)!important;gap:12px!important;align-items:stretch;padding:8px 12px 8px 8px!important;min-height:0}
+.fchip.fchip .fcf{position:relative;width:92px;height:auto;min-height:108px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(color-mix(in srgb,var(--fc) 55%,#1a1430),#1a1430);box-shadow:inset 0 0 0 2px var(--fc)}
+.fchip.fchip .fcf.bust img{position:absolute;left:50%;top:4px;width:auto;height:290px;max-width:none;margin:0;transform:translateX(var(--cx,-50%))}
+.fchip.fchip .fcf.bust::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--fc)}
+.fchip.fchip .fcf:not(.bust) .face{width:80px;height:80px}
+.fchip.fchip .fci{align-content:center;gap:4px}.fchip.fchip .nm{gap:7px;font-size:17px}.fchip .nm .stybadge{margin-left:auto;font-size:12.5px}
+.fcl{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;line-height:1.45;color:var(--fg)}.fcl small{flex:0 0 46px;font-size:13px;color:var(--muted)}.fcl>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcl em{margin-left:auto;flex:none;font-style:normal;font-weight:700;color:var(--gold)}
+.fchip.fchip .fcx{display:flex;gap:8px;text-align:left}.fchip.fchip .fcx .mini{flex:1;width:auto;margin:0}.fchip.fchip .fcx b{flex:none}
+html[lang=ja] .fcl small,html[lang=en] .fcl small{flex-basis:50px}
+.homegrid .hweek.slim .hstep{min-height:46px;padding:5px 14px 8px}
+@media (max-width:979px){.homegrid.homegrid,.homegrid>.camp-wrap.camp-wrap{gap:7px}.homegrid>.camp-wrap>.hlvrow{margin-top:-7px}}
+.hduo.hduo>button{min-height:82px;gap:2px;padding:7px 10px 9px}.hc-h img{width:26px;height:26px}.hc-t{line-height:1.45}.hduo .petbtn.petbtn .peticons{height:27px}
+.fchip.fchip .nm{flex-wrap:nowrap}
+@media (max-width:379px){.homegrid .fchip.fchip,.fchip.fchip{grid-template-columns:82px minmax(0,1fr)!important;gap:10px!important}.fchip.fchip .fcf{width:82px}}
+html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] .fchip.fchip .nm{gap:5px;font-size:15px}

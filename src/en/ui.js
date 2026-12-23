@@ -755,11 +755,13 @@ function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<(typeof lean2==="funct
     <ul>${typeof lean2==="function"&&lean2()?"":"<li><b>Kru Daeng's advice</b> shows on the camp page every week</li>"}<li><b>Boxing news</b> runs along the top, with what's going on around the camp</li>${typeof xmasOn==="function"&&xmasOn()?`<li>The <b>Christmas event</b> is open</li>`:""}<li>Name and dress your manager in <b>Settings → Edit character</b></li></ul></div>
     <button class="xbtn" data-act="obseen" aria-label="Close">✕</button></section>`;}
 function homeHTML(){const R=roster(G);
-  let guide="";const nb=coachOn()&&G.guideHidden!==G.week&&typeof nbStep==="function"?nbStep():null;
+  let guide="",pets=petsRowHTML();const nb=coachOn()&&G.guideHidden!==G.week&&typeof nbStep==="function"?nbStep():null;
   if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)&&!nb){
     guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Kru Daeng"><div class="gtxt"><b>Kru Daeng</b><p>Three things each week: set her training, pick a camp activity, take a fight. Then end the week.</p></div><button class="xbtn" data-act="hideguide" aria-label="Hide this week's tip">✕</button></section>`;}
   else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips(),urgent=T.find(x=>x.p>=9);const i=UI.tipIdx%T.length;const t=nb&&!urgent?nb:T[i]; /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
-    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng</b><p>${esc(t.t)}</p>
+    /* v1.91.522 (Man: "Kru Daeng's advice on the left, the pets on the right, both looking like buttons"): two tiles share one row; the full advice opens in a popup */
+    if(typeof XMODAL!=="undefined"&&pets){UI.tipCur=t;guide=`<div class="hduo"><button class="hcoach" data-act="tipopen"><span class="hc-h"><img src="${faceSrc("coach")}" alt=""><b>Kru Daeng's tip</b></span><span class="hc-t">${esc(t.t)}</span></button>${pets}</div>`;pets="";}
+    else guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="Coach Daeng"><div class="gtxt"><b>Coach Daeng</b><p>${esc(t.t)}</p>
       <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}</div></div>
       <button class="xbtn" data-act="hideguide" aria-label="Hide this week's tips">✕</button></section>`;}
   // v1.39: while Kru Daeng is on leave, Kati "runs" the camp and it shows
@@ -771,7 +773,7 @@ function homeHTML(){const R=roster(G);
   return `${rinNoteHTML()}${sgoalHTML()}${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" and ")} wants to join</b><small>Tap to see the contract</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="Sirichai camp overview · tap for the camp menu"></canvas><button class="campcam" data-act="showcase" aria-label="Camp card">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 Camp card</button><button class="btn sm" data-act="merchopen">📦 Stockroom</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 Trophy room</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 Decorate camp</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="Travel to fight for the Four Regions title"><span class="triptag">Travel</span></button>`:""}
     </div>
-    <div class="hlvrow">${homeLvHTML(lv)}${ytChipHTML()}</div>${homeWeekHTML()}${petsRowHTML()}</section>
+    <div class="hlvrow">${homeLvHTML(lv)}${ytChipHTML()}</div>${homeWeekHTML()}${pets}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
 /* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
@@ -789,9 +791,12 @@ function fighterMini(f){const c=condition(f);const nb=nextBooking(f);
     <span class="meta">${f.injury?"<span class=\"redt\">Injured</span>":nb?`Fights week ${nb.week}`:"Empty"}${skReady(f)?" · <span class=\"goldt\">Skill!</span>":""}</span><span class="fmore">▸</span></button>`;}
 /* v1.91.517 (Man: "too much empty space, put the status in order"): who and her next bout on the left, how tired she is in its own column on the right so the rows line up */
 function fighterChip(f){const nb=G.bookings.find(b=>b.a===f.id),v=Math.round(f.fatigue),cl=f.injury||v>55?"redt":v>30?"warnt":"greent";
-  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="See status and info of ${esc(f.name)}"><span class="fcf">${faceImg(f)}</span><span class="fci"><span class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${recChip(f)}</span>
-    <span class="meta fcst">${nb?`${nb.week===G.week?"This week":`${nb.week-G.week} weeks`} vs ${esc(G.F[nb.b].name)}`:"No fight yet"}</span></span>
-    <span class="fcx" aria-label="Fatigue ${v} of 100"><b class="${cl}">${f.injury?`Hurt ${f.injury} weeks`:fatWord(f.fatigue)}</b>${f.injury?"":mini(f.fatigue,v>55?"var(--red)":v>30?"var(--warn)":"var(--green)")}</span></button>`;}
+  /* v1.91.522 (Man: "bigger picture, more detail"): a bust from her own full-size art (never enlarged), then one line each for the next bout, this week's training and how tired she is */
+  const src=f.canon&&typeof STANDFIT!=="undefined"?stand(f.id,"fight","happy"):"",fit=src&&STANDFIT[src.split("/").pop().replace(/\.webp.*$/,"")],aw=isAway(G,f.id);
+  return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="See status and info of ${esc(f.name)}" style="--fc:${f.color||"var(--line)"}"><span class="fcf${fit?" bust":""}">${fit?`<img src="${src}" alt="" loading="lazy" style="--cx:${-fit[2]*100}%">`:faceImg(f)}</span><span class="fci"><span class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${recChip(f)}${styleBadge(f)}</span>
+    <span class="fcl"><small>Fight</small><span>${nb?`${nb.week===G.week?"This week":`${nb.week-G.week} weeks`} vs ${esc(G.F[nb.b].name)}`:"No fight yet"}</span></span>
+    <span class="fcl"><small>Train</small><span>${aw?"Away":f.injury?"Recovering":PRESETS[f.plan.preset].name+(f.plan.preset==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}</span>${skReady(f)?`<em>★ ${f.sp}</em>`:""}</span>
+    <span class="fcl fcx" aria-label="Fatigue ${v} of 100"><small>Fatigue</small>${mini(f.fatigue,v>55?"var(--red)":v>30?"var(--warn)":"var(--green)")}<b class="${cl}">${f.injury?`Hurt ${f.injury} weeks`:fatWord(f.fatigue)}</b></span></span></button>`;}
 /* v1.91.284 (Man): hover help on desktop — what each stat does */
 const ATTR_TIP={punch:"Punching skill",kick:"Kicking skill",knee:"Knee skill",elbow:"Elbow skill",clinch:"Neck-wrestling in close",guard:"Blocking the opponent's strikes",foot:"Movement and range control",counter:"Timing for counters",power:"How hard strikes land",speed:"How fast strikes come out",stamina:"Stamina · size of the energy tank in a fight",dur:"Toughness when hit",iq:"Reading the fight and choosing moves",comp:"Staying calm under pressure"};
 function projFatigue(f){return fatigueAfter(G,f,f.plan.preset,f.plan.intensity);}
@@ -1347,9 +1352,9 @@ function facPageHTML(){const E=Object.entries(FACILITIES),dots=(n,m)=>`<span cla
    ${lk.length?`<h4 class="fgrp">Unlocks next</h4><div class="frows">${lk.slice(0,1).map(row).join("")}</div>`:""}</section>`;}
 /* v1.91.517 (Man): the week's money as a paper note — what comes in, what goes out, what is left */
 function moneyNoteHTML(inc,up,wg){const net=weeklyNet(G);
-  return `<div class="pnote"><h3>Weekly camp accounts</h3><p class="pn-h">Money in</p><div class="kv-row"><span>Class fees ${students(G)} × ${fmt(studentFee(G))}</span><b class="num pos">+${fmt(inc)}</b></div>${incNote(G)}
-    <p class="pn-h">Money out</p>${kvDetails("Camp upkeep",up,upkeepParts(G))}${kvDetails("Everyone's wages",wg,wageParts(G))}
-    <div class="pn-net"><b>Left each week</b><b class="num ${net<0?"neg":"pos"}">${net<0?"":"+"}${fmt(net)}</b></div></div>`;}
+  return `<div class="pnote"><div class="pn-net"><h3>Left each week</h3><b class="num ${net<0?"neg":"pos"}">${net<0?"":"+"}${fmt(net)}</b></div>
+    <div class="pn-h in"><b>Money in</b><b class="num pos">+${fmt(inc)}</b></div><p class="pn-s">Class fees ${students(G)} × ${fmt(studentFee(G))}</p>${incNote(G)}
+    <div class="pn-h out"><b>Money out</b><b class="num neg">-${fmt(up+wg)}</b></div>${kvDetails("Camp upkeep",up,upkeepParts(G))}${kvDetails("Everyone's wages",wg,wageParts(G))}</div>`;}
 /* the debt: whose it is, how far it is paid, and the button. Why Grandpa borrowed stays hidden until Kati tells it (debt_visit). */
 function debtHTML(){const d=G.debt||0,tot=Math.max(120000,d),paid=tot-d,pc=Math.floor(paid/tot*100),told=G.seen&&G.seen.debt_visit;
   if(d<=0)return `<div class="debtc done"><div class="dc-h"><b>Grandpa Chai's debt</b><span class="goldt">Paid off ✓</span></div></div>`;
@@ -1364,8 +1369,8 @@ function cstatHTML(k){const n=students(G),cap=studentCap(G),d=studentDemand(G),w
 function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLevel(G),cs=(c=>typeof featOn==="function"&&FEAT_WK[c]!=null&&!featOn(c)?"money":typeof campSubOn==="function"&&!campSubOn(c)?"money":c)(UI.csub==="keeper"?(UI.stTab="keeper",UI.csub="staff"):UI.csub||"money"); /* v1.91.493: a sub-tab that is not open (no pets, no branch yet) falls back to money */
   const recs=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free");
   const dots=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
-  return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div><button class="pill gold lvbtn" data-act="camplv">Camp Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
-    <p class="meta">${lv<CAMP_LV_MAX?`${campNextText(lv)} ▸`:"Highest level for now"}</p></div>
+  return `<section class="px card camphead" style="background-image:linear-gradient(90deg,rgba(20,16,32,.95),rgba(20,16,32,.6)),url(${ASSET}${gymBg()})"><div class="ch-top"><button class="pill gold lvbtn" data-act="camplv">Camp Lv.${lv} ▸</button><h3>${CAMP_LV_NAME[lv]}</h3>
+    <p class="meta">${lv<CAMP_LV_MAX?campNextText(lv):"Highest level for now"}</p></div>
     ${(()=>{/* v1.91.514 (Man: "the camp page should clearly show the camp level, how many students, how many more want to learn") */const n=students(G),cap=studentCap(G),d=studentDemand(G),want=Math.max(0,d-n),full=want>0&&n>=cap;
       const c=(k,t,v,x="")=>`<button data-act="cstat" data-v="${k}" aria-label="${t} – what is it"><small>${t}<i class="csq" aria-hidden="true">?</i></small><b class="num ${x}">${v}</b></button>`; /* v1.91.517 (Man): big numbers, a "?" on each that says what it is and what it does */
       return `<div class="cstats">${c("stu","Students",`${n}<i>/${cap}</i>`)}${c("want","Want to join",want,full?"warn":"")}${c("rep","Fame",(G.rep||0).toFixed(1))}</div>`;})()}</section>
@@ -3431,7 +3436,7 @@ const ACT={
   consider:d=>{UI.modal={type:"consider",id:d.v};render();},
   accept:d=>{const o=G.offers.find(x=>x.id===d.v),result=acceptOffer(G,d.v);UI.modal=null;save();if(!result.ok){toast(result.reason);render();return;}toast(`Fight booked: ${G.F[o.a].name} vs ${G.F[o.b].name} week ${o.week}`);render();},
   fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},cgroup:d=>{const g=CAMP_GROUPS.find(x=>x[0]===d.v);if(!g)return;const L=g[3].filter(([k])=>campSubOn(k));const last=(UI.cgLast||{})[d.v];UI.csub=L.some(([k])=>k===last)?last:(L[0]||[])[0]||"money";if(UI.csub==="merch")merchHelpMaybe();render();},csub:d=>{UI.csub=d.v;(UI.cgLast=UI.cgLast||{})[(CAMP_GROUPS.find(x=>x[3].some(([k])=>k===d.v))||[])[0]]=d.v;if(d.v==="merch")merchHelpMaybe();render();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
-  tipnext:()=>{UI.tipIdx++;render();},hideguide:()=>{G.guideHidden=G.week;save();render();},
+  tipnext:()=>{UI.tipIdx++;render();},hideguide:()=>{G.guideHidden=G.week;UI.modal=null;save();render();},tipopen:()=>{UI.modal={type:"coachtip"};render();},tipgo:d=>{UI.modal=null;ACT.tipact(d);},
   tipact:d=>{if(d.k==="setrest"||d.k==="setprep"){ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}}
     else if(d.k==="tab"&&d.sub){UI.csub=d.sub;ACT.tab({v:d.v});}
     else if(d.k==="fighter")ACT.fighter({id:d.id,v:d.v});else if(d.k==="tab")ACT.tab({v:d.v});else if(d.k==="campacts")ACT.campacts();else if(d.k==="loan")ACT.loan();else if(d.k==="lossrev")ACT.lossrev();else if(d.k==="endweek")ACT.endweek();else if(d.k==="dmletter")ACT.dmletter();},
