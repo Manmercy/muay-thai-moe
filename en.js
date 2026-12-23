@@ -10510,8 +10510,8 @@ function albBoxesHTML(){const P=f=>{const A=Object.keys(CARDS).filter(k=>f(CARDS
   const tile=(box,img,name,sub,btn,soon)=>`<button class="gbtile ${box}${soon?" soon":""}" ${soon?"disabled":`data-act="gopen" data-v="${box}"`} style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 30%,rgba(14,10,24,.35)),url(${ASSET+img})"><b>${name}</b><small>${sub}</small><i>${btn}</i></button>`;
   if(typeof xmasOn==="function"&&xmasOn()){const [o,a]=P(C=>C.xg),fr=G.xmasFree||0;T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box",`Until 4 Jan · ${o}/${a} more`,fr?`Free ${fr}`:`${XG_COST}✦`));}
   else if(typeof xmasSoon==="function"&&xmasSoon())T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box","Opens 4 Dec","🔒",1));
-  if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Until 7 Dec · ${o}/${a} more`,`${LG_COST}✦`));}
-  else if(typeof loySoon==="function"&&loySoon())T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box","Opens 18 Nov","🔒",1));
+  if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Until ${dayTxt(LOY_FEST.to)} · ${o}/${a} more`,`${LG_COST}✦`));}
+  else if(typeof loySoon==="function"&&loySoon())T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Opens ${dayTxt(LOY_FEST.from)}`,"🔒",1));
   {const [o,a]=P(C=>!C.lg&&!C.xg);T.push(tile("n","bg_fair.webp","🎰 Gacha box",`Regular cards · ${o}/${a} more`,`${GACHA_COST}✦`));}
   const has=f=>Object.keys(CARDS).some(k=>f(CARDS[k])&&cardOpen(G,k)&&((G.cards||{})[k]||UI.albAll)),F=[["all","All"],["n","Normal"]].concat(has(C=>C.lg)?[["loy","Loy Krathong"]]:[]).concat(has(C=>C.xg)?[["xmas","Christmas"]]:[]),AF=UI.albF||"all";
   return `<div class="gbtiles">${T.join("")}</div>${F.length>2?`<div class="albf" role="tablist">${F.map(([k,n])=>`<button class="${AF===k?"on":""}" role="tab" aria-selected="${AF===k}" data-act="albf" data-v="${k}">${n}</button>`).join("")}</div>`:""}`;}
@@ -12771,7 +12771,7 @@ const ACT={
   closeModal:()=>{const m=UI.modal;if(m&&m.type==="stylehelp"&&m.back){UI.modal=m.back;render();return;} /* the style help sheet goes back to where it was opened */if(m&&/^xmas(gang|tum)$/.test(m.type)&&typeof xopenHub==="function"&&xmasOf(G)&&(G.mail||[]).some(x=>x.ev==="xmas")){xopenHub();return;} /* v1.91.379 (Man): ✕ on the Santa siege / fake-reindeer page goes back to the Christmas event page, not the camp */if(m&&m.type==="letter"&&m.box){ACT.mail();return;} /* v1.91.517 (Man): ✕ on any letter opened from the mailbox goes back to the mailbox */if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
   trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name} now uses the hidden power "${t.name}"`);},
-  gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"The Christmas box opens at noon on 4 Dec":"The Christmas box is closed. See you next year");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?"The Loy Krathong gacha opens Nov 18 at 00:00":"The Loy Krathong machine is closed. See you next festival!");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
+  gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"The Christmas box opens at noon on 4 Dec":"The Christmas box is closed. See you next year");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?`The Loy Krathong gacha opens ${dayTxt(LOY_FEST.from)}`:"The Loy Krathong machine is closed. See you next festival!");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
   gpull:()=>{if(GB.st)return;const cost=gbCost();if((G.dust||0)<cost){AU.sfx("ui");toast(`Not enough stardust. You need ${cost}✦ · earn it by winning fights, getting new cards and breaking down spares`);return;}
     const r=GB.box==="loy"?loyPull(G):GB.box==="xmas"?xmasPull(G):gachaPull(G);if(!r)return;save();const rr=CARDS[r.id].r;
     GB.st={res:r,id:r.id,r:rr,T:gbTimeline(rr),t0:performance.now(),fired:{},upg:rr==="SSR"&&Math.random()<.5};GB.ps=[];UI.gq=false;
@@ -15045,6 +15045,15 @@ function evTest(){try{return !/github\.io$/.test(location.hostname)||/evtest/.te
 /* v1.91.363 (Man): Quick Mode is a closed one-year run — no live calendar events (Christmas, Loy Krathong, thieves) in it */
 const liveEvOff=()=>typeof G!=="undefined"&&!!G&&!!G.casual;
 function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+/* v1.91.526 (Man, 24 Dec: "ตั้งให้วนมาตามวันปีจริงไปเลย"): the festivals come round every real year by themselves.
+   Loy Krathong follows the moon (full moon of the 12th Thai month), so its real dates are listed — add more years before 2041; a year past the list uses 15 Nov.
+   A festival's "current" window stays the last one until 30 days before the next, so "opens on…" only shows shortly before and "closed" the rest of the year. */
+const LOY_DAY={2026:"11-24",2027:"11-13",2028:"11-01",2029:"11-20",2030:"11-09",2031:"10-30",2032:"11-17",2033:"11-06",2034:"11-25",2035:"11-14",2036:"11-03",2037:"11-22",2038:"11-11",2039:"10-31",2040:"11-18"};
+const dayAdd=(s,n)=>{const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10);};
+const loyDay=y=>`${y}-${LOY_DAY[y]||"11-15"}`;
+const festYear=fromOf=>{const t=todayStr();let y=+t.slice(0,4);while(y>2026&&t<dayAdd(fromOf(y),-30))y--;return Math.max(2026,y);};
+const loyFrom=y=>dayAdd(loyDay(y),-6),loyYr=()=>festYear(loyFrom),xmasYr=()=>festYear(y=>`${y}-12-04`);
+const dayTxt=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString({en:"en-GB",ja:"ja-JP"}[typeof CUR_LANG!=="undefined"?CUR_LANG:"th"]||"th-TH",{day:"numeric",month:"short"});};
 const LOY_LADDER=["gang1","gang1","gang2","gang2","gang3","gang3","gang4","gang6","gang5"];
 const LOY_TIERS=[["gold","Gold",1200],["silver","Silver",800],["bronze","Bronze",400]]; /* v1.89.31: easier so most players see more than one ending */
 const loyOf=G=>(G.ev||{}).loy||null;
@@ -15064,6 +15073,7 @@ function kruRedeem(v){const w=kruWeek();for(const wk of [w,w-1])for(const tier o
     G.kru.push(v);if(G.kru.length>40)G.kru.shift();const n=KRU_DUST[tier];G.dust=(G.dust||0)+n;save();AU.sfx("level");
     toast(tier==="W"?`Coach Daeng's prize for the challenge winner: Stardust ✦ ${n}`:`Thanks for joining the challenge! Stardust ✦ ${n}`);return true;}
   if(/^KRU[PW][0-9A-Z]{5}$/.test(v)){toast("This Coach Daeng code has expired. Catch next week's challenge!");return true;}return false;}
+const loyInvite=G=>addMail(G,{kind:"event",ev:"loy",from:"Auntie Taew, som tam stall by the temple",title:"Loy Krathong at the floating market tonight!",body:"Manager dear, tonight I'm selling krathong at the floating-market fair. Bring the girls! Lots of food, and the som tam's on me! But I hear the helmet gang plans to make trouble… I'd feel much safer with you all there."});
 function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v)return;let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
   if(!R&&kruRedeem(v))return;
   if(!R){AU.sfx("miss");toast("Code not found. Check the spelling and try again");return;}
@@ -15071,8 +15081,8 @@ function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!
   if(R.k==="gate"){G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}save();AU.sfx("level");toast("Year 2 unlocked!");return;}
   if(R.k==="loy"){const t=todayStr();if(!evTest()){if(t<R.from){toast("This code opens on Nov 18. Watch the page and Discord for the announcement");return;}/* v1.89.19: the Loy Krathong code stays redeemable after the festival (only the gacha machine is seasonal) */}
     if(loyOf(G)){toast("This save already used that code. Find the invitation in your mailbox");return;}
-    G.ev=G.ev||{};G.ev.loy={got:G.week,season:G.season||1,best:0,tiers:{},runs:0};
-    addMail(G,{kind:"event",ev:"loy",from:"Auntie Taew, som tam stall by the temple",title:"Loy Krathong at the floating market tonight!",body:"Manager dear, tonight I'm selling krathong at the floating-market fair. Bring the girls! Lots of food, and the som tam's on me! But I hear the helmet gang plans to make trouble… I'd feel much safer with you all there."});
+    G.ev=G.ev||{};G.ev.loy={got:G.week,season:G.season||1,best:0,tiers:{},runs:0,yr:loyYr()};
+    loyInvite(G);
     G.chatIn=G.chatIn||{};for(const id of CANON_IDS){const f=G.F[id];if(f&&f.met&&(f.bond||0)>=8&&!G.chatIn[id])G.chatIn[id]=G.week;}
     save();AU.sfx("level");toast("You got a Loy Krathong event invitation! Check your mailbox");}}
 /* v1.89.26: fetch the event's art up front (sprites, specials, ring art, portraits) so the first scene and bout don't pop in */
@@ -15336,7 +15346,7 @@ Object.assign(ACT,{
 /* ===== v1.81: Loy Krathong round 2 — Thai-dress scenes, SR cards, the krathong thief, the otter, Thai dress off-stage ===== */
 const LOY_CARDS=["lk_kati","lk_mali","lk_rin","lk_ploy","lk_fah"];
 (()=>{
-const LOY_HINT="Loy Krathong 2026 event · from the Riverside Brawl",LG_HINT="Loy Krathong gacha · festival only, Nov 18 – Dec 7";
+const LOY_HINT="Loy Krathong event · from the Riverside Brawl",LG_HINT="Loy Krathong gacha · open during the festival every year";
 const T=(n,f,t)=>({n,f,l:"thai",t}),N=t=>({n:"nar",t}),P=(who,t)=>({n:"npc",who,t});
 Object.assign(CARDS,{
  lk_kati:{c:"kati",r:"SR",ev:1,t:"Lost at Loy Krathong",hint:LOY_HINT,bg:"loy_night",need:()=>false,steps:[
@@ -15529,7 +15539,7 @@ const loyThaiLook=G=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.tiers&&G.ev.loy.tiers.silver
 const THIEF_WK=[24,27];
 /* v1.90.8 (Man): Tum comes (1) once a real day 20–23 Nov 2026, (2) every week for the 4 game weeks after you first start the riverside brawl —
    saves that already played it without meeting him get those 4 weeks from now — and (3) game weeks 24–27 every year (was 24–28) */
-const THIEF_DAYS=["2026-11-20","2026-11-23"];
+const THIEF_DAYS={get 0(){return dayAdd(loyDay(loyYr()),-4);},get 1(){return dayAdd(loyDay(loyYr()),-1);}}; /* the four days before Loy Krathong, every year (2026: 20–23 Nov) */
 const thiefDaily=()=>{if(liveEvOff())return false;const t=todayStr();return t>=THIEF_DAYS[0]&&t<=THIEF_DAYS[1];};
 const thiefWin=G=>{const L=loyOf(G);if(!L)return false;const w=absWeek(G);return (G.week>=THIEF_WK[0]&&G.week<=THIEF_WK[1])||(L.thiefFrom!=null&&w>=L.thiefFrom&&w<L.thiefFrom+4);};
 /* v1.90.9 (Man): the real-day visits go to Tuy, Tum's younger brother (red mask, own sprite + portrait) — stronger, 3 rounds, bigger reward, once a real day.
@@ -15539,7 +15549,7 @@ const thiefReady=G=>{const L=loyOf(G);return thiefOn(G)&&L.thiefWk!==absWeek(G);
 const thiefAgain=G=>"back next week";
 const tuyOn=G=>!!loyOf(G)&&thiefDaily();
 const tuyReady=G=>{const L=loyOf(G);return tuyOn(G)&&L.tuyDay!==todayStr();};
-function thiefFix(G){const L=loyOf(G);if(!L)return;if(L.thiefFrom==null&&L.runs>0&&L.thiefWk==null)L.thiefFrom=absWeek(G);thiefMail(G);tuyMail(G);}
+function thiefFix(G){const L=loyOf(G);if(!L)return;loyYear(G);if(L.thiefFrom==null&&L.runs>0&&L.thiefWk==null)L.thiefFrom=absWeek(G);thiefMail(G);tuyMail(G);}
 function tuyMail(G){if(!tuyReady(G))return;if((G.mail||[]).some(m=>m.ev==="tuy"&&!m.done&&!m.expired))return;
   addMail(G,{kind:"event",ev:"tuy",from:"Auntie Taew, som tam stall by the temple",title:"Tum's little brother Tuy is here!",exp:G.week+1,
     body:"Manager dear, it's not Tum this time. It's his little brother, Tuy the Red Mask, and he's worse than his brother. Carried off a whole sack of krathongs. Auntie only ever sees him around these few days. Send your best kids to help, would you?"});}
@@ -15554,7 +15564,7 @@ function evThief(G,f,tuy){const K=QK.gang1,target=Math.max(6,thiefBase(G,f)*(tuy
   for(const [x] of ATTRS)a[x]=clamp(t+(K.tilt[x]||0)+(rng()*1.2-.6),3,19.5);const id="q_evthief";
   const nm=tuy?LOY_TUY.name:LOY_THIEF.name;const o=baseFighter(id,{name:nm,full:nm,div:"X",camp:"quest",color:tuy?"#a8202c":"#6b7a2e",potential:t+2,a});
   o.vet=Math.min(12,Math.max(0,target-ovr(a)));o.nlsk=QSK.gang.slice(0,tuy?3:2);o.sprite=tuy?"thief2":"thief";o.kind="gang1";o.grp="gang";o.lvl=campLv(G)+(tuy?2:1);o.fatigue=0;o.morale=70;G.F[id]=o;return id;}
-function thiefHTML(){const pool=gauntPool(),tuy=UI.thiefK==="tuy";return `${tuy?`<h2>Catch Tuy the Red Mask</h2><p class="meta">A 3-round bout, no injuries · tougher than Tum, bigger rewards · win for EXP and stardust ✦ (a little stardust even if you lose) · only on 20–23 Nov, once a day</p>`:`<h2>Catch the Krathong Thief</h2><p class="meta">A 2-round bout, no injuries · win for EXP and stardust ✦ (a little stardust even if you lose) · Tum gets tougher as your camp does · only during Loy Krathong, once a week</p>`}
+function thiefHTML(){const pool=gauntPool(),tuy=UI.thiefK==="tuy";return `${tuy?`<h2>Catch Tuy the Red Mask</h2><p class="meta">A 3-round bout, no injuries · tougher than Tum, bigger rewards · win for EXP and stardust ✦ (a little stardust even if you lose) · only on ${dayTxt(THIEF_DAYS[0])} – ${dayTxt(THIEF_DAYS[1])}, once a day</p>`:`<h2>Catch the Krathong Thief</h2><p class="meta">A 2-round bout, no injuries · win for EXP and stardust ✦ (a little stardust even if you lose) · Tum gets tougher as your camp does · only during Loy Krathong, once a week</p>`}
   <div class="gpick">${pool.map(f=>`<button class="gpk" data-act="thiefgo" data-v="${f.id}">${faceImg(f)}<span><b>${esc(f.name)}</b><small>${isLoyGuest(f)?"Guest · ":""}Lv.${f.lvl}</small></span></button>`).join("")}</div>
   <div class="center endbtns"><button class="btn" data-act="closeModal">Later</button></div>`;}
 function thiefGo(fid){const L=loyOf(G);if(!L)return;const f=G.F[fid];if(!f)return;UI.modal=null;const tuy=UI.thiefK==="tuy",X=tuy?LOY_TUY:LOY_THIEF;
@@ -15585,7 +15595,9 @@ Object.assign(ACT,{
 });
 
 /* ===== v1.82: code-content replay in settings + the Loy Krathong gacha (festival only) ===== */
-const LOY_FEST={from:"2026-11-18",to:"2026-12-07"};
+const LOY_FEST={get from(){return loyFrom(loyYr());},get to(){return dayAdd(loyDay(loyYr()),13);}}; /* 2026: 18 Nov – 7 Dec */
+/* a save that already has the event is invited again every real year; scores, outfits and cards stay */
+function loyYear(G){const L=loyOf(G);if(!L||G.casual||!loyFest())return;const y=loyYr();if((L.yr||2026)>=y)return;L.yr=y;G.mail=(G.mail||[]).filter(m=>m.ev!=="loy");loyInvite(G);}
 function loyFest(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=LOY_FEST.from&&t<=LOY_FEST.to);}
 const LG_COST=30,LG_PITY=10;
 function loyPull(G){if(!loyFest()||(G.dust||0)<LG_COST)return null;G.dust-=LG_COST;G.lgPity=(G.lgPity||0)+1;G.lgPulls=(G.lgPulls||0)+1;G.cards=G.cards||{};
@@ -15597,14 +15609,14 @@ function loyPull(G){if(!loyFest()||(G.dust||0)<LG_COST)return null;G.dust-=LG_CO
 // v1.87.3: before the festival the box is on show but locked, with its opening time
 function loySoon(){if(liveEvOff())return false;const t=todayStr();return !evTest()&&t<LOY_FEST.from;}
 function loyGachaHTML(){if(loySoon()){const all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
-    return `<div class="gacha loyg soon"><span><b class="goldt">Loy Krathong gacha</b> <small>Opens Nov 18 at 00:00 until Dec 7 · Thai-dress cards: ${all} cards · save up your stardust</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens Nov 18</button></div>`;}
+    return `<div class="gacha loyg soon"><span><b class="goldt">Loy Krathong Machine</b> <small>Open ${dayTxt(LOY_FEST.from)} to ${dayTxt(LOY_FEST.to)} · Thai-dress cards ${all} cards · save up your stardust</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens ${dayTxt(LOY_FEST.from)}</button></div>`;}
   if(!loyFest())return "";const own=Object.keys(CARDS).filter(k=>CARDS[k].lg&&(G.cards||{})[k]).length,all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
-  return `<div class="gacha loyg"><span><b class="goldt">Loy Krathong Machine</b> <small>Open until Dec 7 only · Thai-dress cards ${own}/${all} cards · guaranteed SSR in ${Math.max(1,LG_PITY-(G.lgPity||0))} left · cards you get stay in your album forever</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 Loy Krathong machine ${LG_COST}✦</button></div>`;}
+  return `<div class="gacha loyg"><span><b class="goldt">Loy Krathong Machine</b> <small>Open until ${dayTxt(LOY_FEST.to)} only · Thai-dress cards ${own}/${all} cards · guaranteed SSR in ${Math.max(1,LG_PITY-(G.lgPity||0))} left · cards you get stay in your album forever</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 Loy Krathong machine ${LG_COST}✦</button></div>`;}
 function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(!L&&!X)return "";
-  return `<div class="set"><span><b>Code content</b><small>Go back to events you unlocked with a code at any time</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">Christmas 2026 ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">Loy Krathong 2026 ▸</button>`:""}</span></div>`;}
+  return `<div class="set"><span><b>Code content</b><small>Go back to events you unlocked with a code at any time</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">Christmas ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">Loy Krathong ▸</button>`:""}</span></div>`;}
 function loyHubHTML(){return `<h2>Riverside Brawl on Loy Krathong Night</h2><p class="meta">Event from code LOYKRATHONG69 · replay the brawl, rewatch the opening and endings, and catch the thief here</p><div class="center endbtns col">${evMailAct({})}</div>${loyGachaHTML()}`;}
 Object.assign(ACT,{
-  loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast("The Loy Krathong gacha opens Nov 18 at 00:00");else if(!loyFest())toast("The Loy Krathong machine is closed. See you next festival!");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
+  loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast(`The Loy Krathong gacha opens ${dayTxt(LOY_FEST.from)}`);else if(!loyFest())toast("The Loy Krathong machine is closed. See you next festival!");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
   loyhub:()=>{UI.modal={type:"loyhub"};render();},
   xmhub:()=>{const m=(G.mail||[]).find(x=>x.kind==="event"&&x.ev==="xmas");if(m)ACT.mopen({v:m.id});else{UI.modal={type:"xmhub"};render();}}, /* v1.91.520 (Man): the Christmas event was missing from the code list */
 });
@@ -21162,7 +21174,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
    for the kids' party (story scenes in the Christmas outfits), a gift-handing mini-game with three endings, a walk under the
    city lights with one girl, and a seasonal gacha machine. Event and machine run 20 Dec – 4 Jan; the code works any time.
    Cast: the five heroines + Kru Daeng in every save; Baiyok (once she is free), Pailin (once met) and Nang Tani (shrine built) join. */
-const XMAS_FEST={from:"2026-12-04",to:"2027-01-04"}; /* Man (3 Dec 2026): opens 4 Dec, the day of release; the round-up still waits for 25 Dec */
+const XMAS_FEST={get from(){return xmasYr()+"-12-04";},get to(){return (xmasYr()+1)+"-01-04";}}; /* v1.91.526 (Man): every real year */ /* Man (3 Dec 2026): opens 4 Dec, the day of release; the round-up still waits for 25 Dec */
 /* Man (3 Dec 2026): the event opens at noon on 4 Dec, together with Coach Daeng's announcement */
 const xmasBeforeNoon=()=>todayStr()===XMAS_FEST.from&&new Date().getHours()<12;
 function xmasOn(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=XMAS_FEST.from&&t<=XMAS_FEST.to&&!xmasBeforeNoon());}
@@ -21183,12 +21195,17 @@ const xmasNewLook=ids=>{G.newLook=G.newLook||{};for(const id of ids)if(G.F[id])G
 const XW_NEED=3;
 
 /* ---------- code + letter ---------- */
+const xmasInvite=G=>addMail(G,{kind:"event",ev:"xmas",from:"Teacher Nuch · Ban Doi Hom School",title:"Could We Borrow a Camp of Santas?",
+    body:"Dear manager of Sirichai camp, every year on the 24th our school throws a Christmas party for the kids. This year our usual Santa (Uncle Chan, the caretaker) has a bad back and can't bend down to hand out presents in the suit. Forty-odd kids from Grades 1–6 have already written letters asking for presents, and the gifts donated by the villagers are all wrapped — we just need someone to hand them out. Many of the kids watch the Sirichai girls fight on community TV. If you could bring them along as Santas, the kids would be so happy. P.S. The school has a Santa suit ready, but only one in adult size"});
 function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("This code opens at noon on 4 Dec · follow the page and Discord for the announcement");return;}
   if(xmasOf(G)){toast("This save has already used this code. Check the letter in your mailbox");return;}
-  G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0};
-  addMail(G,{kind:"event",ev:"xmas",from:"Teacher Nuch · Ban Doi Hom School",title:"Could We Borrow a Camp of Santas?",
-    body:"Dear manager of Sirichai camp, every year on the 24th our school throws a Christmas party for the kids. This year our usual Santa (Uncle Chan, the caretaker) has a bad back and can't bend down to hand out presents in the suit. Forty-odd kids from Grades 1–6 have already written letters asking for presents, and the gifts donated by the villagers are all wrapped — we just need someone to hand them out. Many of the kids watch the Sirichai girls fight on community TV. If you could bring them along as Santas, the kids would be so happy. P.S. The school has a Santa suit ready, but only one in adult size"});
+  G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0,yr:xmasYr()};
+  xmasInvite(G);
   save();AU.sfx("level");toast("A letter from Ban Doi Hom School! Check your mailbox");}
+/* v1.91.526 (Man): next December the same save starts a new round — the joy gauge, its rewards and the finale can be earned again and Kru Nuch writes again; best scores, medals, outfits, hat, theme and cards stay */
+function xmasYear(G){const L=xmasOf(G);if(!L||G.casual||!xmasOn())return;const y=xmasYr();if((L.yr||2026)>=y)return;L.yr=y;L.pts=0;L.fin=0;L.xw=[];L.xdec=0;L.grun=null;L.gdays=0;
+  if(L.rew)for(const k of Object.keys(L.rew))if(/^t\d+$/.test(k))delete L.rew[k];
+  if(G.flags){delete G.flags.xpop;delete G.flags.xpopN;}G.mail=(G.mail||[]).filter(m=>!["xmas","xtum","xrem"].includes(m.ev));xmasInvite(G);}
 const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasOn()&&L.day!==todayStr();}; /* = the first round of the day (fills the joy meter) */
 /* v1.91.319 (Man): the gift game can be played again and again, like the Loy Krathong gauntlet — only the first round of the day fills the joy meter and gives the daily dust */
 const xmasCan=G=>!!xmasOf(G)&&xmasOn();
@@ -21558,13 +21575,13 @@ function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div
 /* ---------- v1.91.288 (Man): the Christmas Day brawl with the Gold Helmet's fake Santas + Tum the reindeer thief ----------
    Both open once the school party is done (L.runs>0). The fake Santas: three bouts in a row from 25 Dec (once a real day),
    one girl per bout, lose and the night ends. Tum: one 2-round bout once a real day for the whole festival. No injuries (ev bouts). */
-const XMAS_GANG_FROM="2026-12-25";
+const xgangFrom=()=>xmasYr()+"-12-25";
 /* v1.91.319 (Man): the round-up opens after three days of handing out gifts (the 25th was too late — everyone is busy that day); the 25th still opens it for everyone */
 const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
 /* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก") on at least the second day of handing out gifts — keeps a reason to come back tomorrow; the 25th opens it for everyone */
 /* v1.91.474 (Man, 15 Dec): PostHog showed 13 of 17 players hand out gifts on one day only, so the round-up never opened for them — reaching the top step is enough now */
 const XG_DAYS=1,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
-const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM);
+const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=xgangFrom());
 const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}”".replace("{t}",XMAS_TIERS[2].n);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
@@ -21974,8 +21991,8 @@ function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.t
 /* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
-const XFIN_DAY="2026-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
-const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=XFIN_DAY||evTest());};
+const xfinDay=()=>xmasYr()+"-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
+const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=xfinDay()||evTest());};
 const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name stitched at the wrist."],["flustered","…the letters are a bit crooked. The needle was stubborn."]],
  mali:[["happy","Gingerbread cookies~ Mali baked them at 5 am. The one shaped like you is the biggest."],["happy","Don't eat them all yourself~ share some with Kru Daeng."]],
  rin:[["happy","The camp's statistics for the whole year. Every fight, every decision you made."],["flustered","I wrote a summary on the last page… don't read it in front of me."]],
@@ -22073,7 +22090,7 @@ function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun"
   if(sw){const f=G.F[sw];return [XN(`Everyone heads off to bed, leaving ${f.name} sitting with you, clearing the plates at the table in the yard.`),{n:sw,f:"happy",l:lk(sw),relook:true,t:XFIN_PACT[sw]},XN(`🤝 ${f.name} clinks mugs of Ovaltine with you, then helps you carry the table back.`)];}
   return [];}
 /* the letter: every save, from the day the finale opens */
-function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
+function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!xmasOn())return;G.flags.xfunMail=1;
   addMail(G,{kind:"event",ev:"xfun",from:"Kru Daeng",title:"Your Christmas gift is waiting in the finale",
     body:"This year I had funny costumes made for everyone in camp: a Christmas tree, a snowman, a reindeer, a gift box, gingerbread, a bell and a penguin. You can wear them in training and in fights. Fill the Christmas happiness bar, then come watch Christmas night at camp. Your gift is waiting there · And the costume party photo I sneaked, I've put in this letter. It's a free card for every camp"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
@@ -22156,7 +22173,7 @@ function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin)return;c
   addMail(G,{kind:"event",ev:"xrem",from:"Teacher Nuch · Ban Doi Hom School",title:"The Christmas event is still waiting for you today",body:"Hello, manager! Today there are still "+R.length+" things you can still do.\n\n"+R.map(x=>"• "+x).join("\n")+"\n\nThe children send their thanks to Sirichai camp."});}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 Go to the Christmas page</button>`;return _a(m);};}
 ACT.xremgo=()=>{const m=(G.mail||[]).find(x=>x.ev==="xrem");if(m){m.read=true;m.done=true;}xopenHub();};
-{const _f=thiefFix;thiefFix=function(G){_f(G);try{xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){console.error("xtum mail",e);}};}
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xmasYear(G);xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){console.error("xtum mail",e);}};}
 {const _e=evSettle;evSettle=function(m){if(m&&!m.done&&m.kind==="event"&&m.ev==="xtum"&&!xtumReady(G))m.done=true;return _e(m);};}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xtum"){const L=xmasOf(G);return m.done||!L||!xtumReady(G)?`<p class="meta center">Reindeer caught · Christmas joy added to the gauge</p>`:`<button class="btn primary" data-act="xtumopen">🦌 Go catch ${xthief(L).name.split(" ")[0]}</button><p class="meta center">2-round fight, no injuries · Win: Christmas joy +60 (lose: +20)</p>`;}return _a(m);};}
 /* the manager's Santa hat (chibi) and the Christmas camp-card theme */
@@ -22171,8 +22188,8 @@ function xpopHTML(){const L=xmasOf(G),own=xmasPool(G).filter(k=>(G.cards||{})[k]
    <div class="xpbtns">${L?`<button class="btn primary" data-act="xpopgo">Go to the event</button>`:`<button class="btn primary" data-act="xpopgo">Use the code and join</button>`}<button class="btn gold" data-act="xpopbox">🎄 See the Christmas box</button></div>
    <button class="btn ghost sm" data-act="closeModal">Later</button></div>`;}
 /* v1.91.395 (journey test): the poster shows once per device, not once per save; the event stays in the mail and the event button */
-const xpopSeen=()=>{try{localStorage.setItem("mtm_xpop_seen","1");}catch(e){}};
-const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!(function(){try{return localStorage.getItem("mtm_xpop_seen");}catch(e){return null;}})()&&((G.flags&&G.flags.xpopN)||0)<3&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&!newQuiet(G)&&obOpen("xpop"));}catch(e){return false;}};
+const xpopSeen=()=>{try{localStorage.setItem("mtm_xpop_seen",String(xmasYr()));}catch(e){}};
+const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!(function(){try{const v=+localStorage.getItem("mtm_xpop_seen")||0;return v&&(v>1?v:2026)>=xmasYr();}catch(e){return null;}})()&&((G.flags&&G.flags.xpopN)||0)<3&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&!newQuiet(G)&&obOpen("xpop"));}catch(e){return false;}};
 /* Man (3 Dec 2026): light snow over the game while the event runs; off in scenes and fights, with reduced motion, or from Settings */
 let xrDay="";
 /* the v2.2 "what's new" card is the Christmas popup in the game (Rin posts the long version on Discord) */
@@ -22183,7 +22200,7 @@ function xsnowSync(){try{let el=document.getElementById("xsnow");const rm=typeof
   for(let i=0;i<26;i++){const x=(i*37+11)%100,d=9+(i*7)%9,dl=-((i*13)%17),z=2+(i*5)%4,o=(.3+(i%4)*.12).toFixed(2);
     s+=`<i style="left:${x}%;width:${z}px;height:${z}px;opacity:${o};animation-duration:${d}s,${(d/3).toFixed(1)}s;animation-delay:${dl}s,${dl}s"></i>`;}
   el.innerHTML=s;document.body.appendChild(el);}catch(e){}}
-{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
+{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xmasYear(G);xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
 const xopenHub=()=>{if(!xmasOf(G))xmasRedeem();const m=(G.mail||[]).find(x=>x.ev==="xmas");if(m){UI.modal={type:"letter",id:m.id};render();save();}};
 Object.assign(ACT,{xpopgo:()=>{G.flags.xpop=1;xpopSeen();UI.modal=null;xopenHub();},xpopbox:()=>{G.flags.xpop=1;xpopSeen();UI.modal=null;if(!xmasOf(G))xmasRedeem();ACT.gopen({v:"xmas"});},xhome:()=>xopenHub(),xpopshow:()=>{UI.modal={type:"xpop"};render();}});
 {const _cm=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="xpop"&&G){G.flags=G.flags||{};G.flags.xpop=1;xpopSeen();}return _cm.apply(this,arguments);};}
@@ -26268,14 +26285,14 @@ DATE_MOM.push(
 {const near=(G,k,n)=>{for(const f of roster(G))add(G,f.id,k,n);};
 if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
  {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2,steps:[
-  {n:"nar",t:"Monday morning. Every phone in camp buzzes at once. Kru Daeng has sent the group a picture of a yellow rose that says 'Happy Monday'."},
+  {n:"nar",cg:"coach_mon_card",t:"Monday morning, and every phone in camp buzzes at once. Kru Daeng has sent the group a picture of himself with yellow roses, captioned 'Happy Monday'"},
   {n:"kati",f:"surprised",l:"casual",t:"Kru only learned to use chat yesterday… and that's seventeen pictures already today"},
   {n:"coach",t:"Pretty, eh? I picked every one myself. Tomorrow's Tuesday, I've got the pink ones ready"},
   {choice:[{t:"Send a flower back",fx:G=>near(G,"morale",2),then:[
     {n:"coach",t:"Hey, you get it! …Now, this button that sent it to everyone in the district. How do I undo that?"},
     {n:"nar",t:"That afternoon the District Chief, Auntie Taew and the Golden Tiger owner all send Kru Daeng flowers back."}]},
    {t:"Quietly mute the group",fx:G=>{},then:[
-    {n:"nar",t:"Next day at five in the morning Kru Daeng is standing by your bed. In person, out loud: 'Happy Tuesday.'"}]}]}]},
+    {n:"nar",cg:"coach_tue_card",t:"Next day at five in the morning Kru Daeng is standing by your bed. In person, out loud: 'Happy Tuesday.'"}]}]}]},
  {id:"h_th_truck",look:"casual",bg:"camp_day",need:G=>G.week>=3&&G.cash>=2000,steps:[
   {n:"nar",t:"An old grocery pickup stops outside, so covered in hanging bags of vegetables you can't see the truck. A crackly speaker calls: 'Fresh greens, fresh mackerel, fresh gossip!'"},
   {n:"npc",who:"Veggie-truck Uncle",t:"Greens ten baht a bunch, news on your opponents free. I drive past their gyms every morning, I see everything"},
@@ -26324,6 +26341,7 @@ if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
  {id:"h_th_shoe",look:"casual",bg:"temple",need:G=>G.week>=8,steps:[
   {n:"nar",t:"The whole camp makes merit at the temple. Coming out of the hall, one of your flip-flops is gone, and the one that's left isn't yours either."},
   {n:"kati",f:"surprised",l:"casual",t:"One's green, one's pink… and they're both left feet!"},
+  {n:"npc",who:"Auntie Taew",t:"There he is! Tum, the village krathong thief, standing right there grinning!"},
   {n:"npc",who:"Tum the Krathong Thief",t:"Why's everyone looking at me?! I steal krathongs, not shoes. A man has his pride!"},
   {choice:[{t:"Just wear these home",fx:G=>near(G,"morale",3),then:[
     {n:"nar",t:"You limp home leaning left and meet the old monk coming the other way, wearing the green right one. He smiles: 'You picked up the wrong pair too, did you?'"}]},

@@ -3,7 +3,7 @@
    for the kids' party (story scenes in the Christmas outfits), a gift-handing mini-game with three endings, a walk under the
    city lights with one girl, and a seasonal gacha machine. Event and machine run 20 Dec – 4 Jan; the code works any time.
    Cast: the five heroines + Kru Daeng in every save; Baiyok (once she is free), Pailin (once met) and Nang Tani (shrine built) join. */
-const XMAS_FEST={from:"2026-12-04",to:"2027-01-04"}; /* Man (3 Dec 2026): opens 4 Dec, the day of release; the round-up still waits for 25 Dec */
+const XMAS_FEST={get from(){return xmasYr()+"-12-04";},get to(){return (xmasYr()+1)+"-01-04";}}; /* v1.91.526 (Man): every real year */ /* Man (3 Dec 2026): opens 4 Dec, the day of release; the round-up still waits for 25 Dec */
 /* Man (3 Dec 2026): the event opens at noon on 4 Dec, together with Coach Daeng's announcement */
 const xmasBeforeNoon=()=>todayStr()===XMAS_FEST.from&&new Date().getHours()<12;
 function xmasOn(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=XMAS_FEST.from&&t<=XMAS_FEST.to&&!xmasBeforeNoon());}
@@ -24,12 +24,17 @@ const xmasNewLook=ids=>{G.newLook=G.newLook||{};for(const id of ids)if(G.F[id])G
 const XW_NEED=3;
 
 /* ---------- code + letter ---------- */
+const xmasInvite=G=>addMail(G,{kind:"event",ev:"xmas",from:"ครูนุช · โรงเรียนบ้านดอยหอม",title:"ขอยืมซานต้าหนึ่งค่ายค่ะ",
+    body:"เรียนผู้จัดการค่ายศิริชัย วันที่ 24 นี้โรงเรียนจัดปาร์ตี้คริสต์มาสให้เด็ก ๆ ทุกปีค่ะ ปีนี้ซานต้าคนเดิมของเรา (ภารโรงลุงจันทร์) ปวดหลัง ใส่ชุดแล้วก้มแจกของไม่ไหว เด็ก ป.1 – ป.6 สี่สิบกว่าคนเขียนจดหมายขอของขวัญไว้แล้ว ของที่ชาวบ้านบริจาคก็ห่อไว้ครบ ขาดแต่คนแจก เด็กหลายคนดูน้อง ๆ ค่ายศิริชัยชกทางทีวีชุมชน ถ้าพาน้อง ๆ มาเป็นซานต้าได้ เด็ก ๆ คงดีใจมากค่ะ ปล. ชุดซานต้าทางโรงเรียนเตรียมไว้ให้แล้ว แต่ขนาดผู้ใหญ่มีชุดเดียวนะคะ"});
 function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("โค้ดนี้เปิดใช้วันที่ 4 ธ.ค. เที่ยงตรง ติดตามประกาศที่เพจและ Discord นะ");return;}
   if(xmasOf(G)){toast("เซฟนี้ใช้โค้ดนี้ไปแล้ว ดูจดหมายในกล่องจดหมายได้เลย");return;}
-  G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0};
-  addMail(G,{kind:"event",ev:"xmas",from:"ครูนุช · โรงเรียนบ้านดอยหอม",title:"ขอยืมซานต้าหนึ่งค่ายค่ะ",
-    body:"เรียนผู้จัดการค่ายศิริชัย วันที่ 24 นี้โรงเรียนจัดปาร์ตี้คริสต์มาสให้เด็ก ๆ ทุกปีค่ะ ปีนี้ซานต้าคนเดิมของเรา (ภารโรงลุงจันทร์) ปวดหลัง ใส่ชุดแล้วก้มแจกของไม่ไหว เด็ก ป.1 – ป.6 สี่สิบกว่าคนเขียนจดหมายขอของขวัญไว้แล้ว ของที่ชาวบ้านบริจาคก็ห่อไว้ครบ ขาดแต่คนแจก เด็กหลายคนดูน้อง ๆ ค่ายศิริชัยชกทางทีวีชุมชน ถ้าพาน้อง ๆ มาเป็นซานต้าได้ เด็ก ๆ คงดีใจมากค่ะ ปล. ชุดซานต้าทางโรงเรียนเตรียมไว้ให้แล้ว แต่ขนาดผู้ใหญ่มีชุดเดียวนะคะ"});
+  G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0,yr:xmasYr()};
+  xmasInvite(G);
   save();AU.sfx("level");toast("ได้รับจดหมายจากโรงเรียนบ้านดอยหอม! ดูที่กล่องจดหมาย");}
+/* v1.91.526 (Man): next December the same save starts a new round — the joy gauge, its rewards and the finale can be earned again and Kru Nuch writes again; best scores, medals, outfits, hat, theme and cards stay */
+function xmasYear(G){const L=xmasOf(G);if(!L||G.casual||!xmasOn())return;const y=xmasYr();if((L.yr||2026)>=y)return;L.yr=y;L.pts=0;L.fin=0;L.xw=[];L.xdec=0;L.grun=null;L.gdays=0;
+  if(L.rew)for(const k of Object.keys(L.rew))if(/^t\d+$/.test(k))delete L.rew[k];
+  if(G.flags){delete G.flags.xpop;delete G.flags.xpopN;}G.mail=(G.mail||[]).filter(m=>!["xmas","xtum","xrem"].includes(m.ev));xmasInvite(G);}
 const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasOn()&&L.day!==todayStr();}; /* = the first round of the day (fills the joy meter) */
 /* v1.91.319 (Man): the gift game can be played again and again, like the Loy Krathong gauntlet — only the first round of the day fills the joy meter and gives the daily dust */
 const xmasCan=G=>!!xmasOf(G)&&xmasOn();
@@ -399,13 +404,13 @@ function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div
 /* ---------- v1.91.288 (Man): the Christmas Day brawl with the Gold Helmet's fake Santas + Tum the reindeer thief ----------
    Both open once the school party is done (L.runs>0). The fake Santas: three bouts in a row from 25 Dec (once a real day),
    one girl per bout, lose and the night ends. Tum: one 2-round bout once a real day for the whole festival. No injuries (ev bouts). */
-const XMAS_GANG_FROM="2026-12-25";
+const xgangFrom=()=>xmasYr()+"-12-25";
 /* v1.91.319 (Man): the round-up opens after three days of handing out gifts (the 25th was too late — everyone is busy that day); the 25th still opens it for everyone */
 const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
 /* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก") on at least the second day of handing out gifts — keeps a reason to come back tomorrow; the 25th opens it for everyone */
 /* v1.91.474 (Man, 15 Dec): PostHog showed 13 of 17 players hand out gifts on one day only, so the round-up never opened for them — reaching the top step is enough now */
 const XG_DAYS=1,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
-const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM);
+const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=xgangFrom());
 const xgNeed=()=>((xgL()||{}).tier||0)>=3?"พรุ่งนี้มาแจกของอีกวัน":"แจกของถึงขั้น “{t}”".replace("{t}",XMAS_TIERS[2].n);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
@@ -815,8 +820,8 @@ function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.t
 /* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
-const XFIN_DAY="2026-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
-const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=XFIN_DAY||evTest());};
+const xfinDay=()=>xmasYr()+"-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
+const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=xfinDay()||evTest());};
 const XFIN_GIFT={kati:[["happy","ผ้าพันมือค่ะ หนูเย็บเอง ปักชื่อผู้จัดการไว้ตรงข้อมือด้วย"],["flustered","…ตัวหนังสือเบี้ยวนิดหน่อยนะคะ เข็มมันดื้อ"]],
  mali:[["happy","คุกกี้ขิงค่ะ~ มะลิอบตั้งแต่ตีห้า ชิ้นรูปผู้จัดการใหญ่ที่สุดเลย"],["happy","อย่ากินคนเดียวหมดนะคะ แบ่งครูแดงด้วย~"]],
  rin:[["happy","สมุดสถิติของค่ายทั้งปีค่ะ ทุกไฟต์ ทุกการตัดสินใจของคุณ"],["flustered","หน้าสุดท้ายฉันเขียนสรุปไว้… ไม่ต้องเปิดอ่านต่อหน้าฉันนะ"]],
@@ -914,7 +919,7 @@ function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun"
   if(sw){const f=G.F[sw];return [XN(`ทุกคนแยกย้ายไปนอน เหลือ${f.name}นั่งเก็บจานอยู่กับคุณที่โต๊ะกลางลาน`),{n:sw,f:"happy",l:lk(sw),relook:true,t:XFIN_PACT[sw]},XN(`🤝 ${f.name}ชนแก้วโอวัลตินกับคุณ แล้วช่วยกันยกโต๊ะเข้าที่`)];}
   return [];}
 /* the letter: every save, from the day the finale opens */
-function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
+function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!xmasOn())return;G.flags.xfunMail=1;
   addMail(G,{kind:"event",ev:"xfun",from:"ครูแดง",title:"ของขวัญคริสต์มาสรออยู่ในฉากจบ",
     body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น · ส่วนรูปปาร์ตี้ชุดตลกที่ข้าแอบถ่ายไว้ ข้าแนบมาในจดหมายนี้เลย เป็นการ์ดให้ทุกค่ายฟรี"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
@@ -997,7 +1002,7 @@ function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin)return;c
   addMail(G,{kind:"event",ev:"xrem",from:"ครูนุช · โรงเรียนบ้านดอยหอม",title:"วันนี้งานคริสต์มาสยังรออยู่นะคะ",body:"สวัสดีค่ะผู้จัดการ วันนี้ยังมีเรื่องที่ทำได้อีก "+R.length+" อย่างค่ะ\n\n"+R.map(x=>"• "+x).join("\n")+"\n\nเด็ก ๆ ฝากขอบคุณค่ายศิริชัยด้วยนะคะ"});}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 ไปหน้างานคริสต์มาส</button>`;return _a(m);};}
 ACT.xremgo=()=>{const m=(G.mail||[]).find(x=>x.ev==="xrem");if(m){m.read=true;m.done=true;}xopenHub();};
-{const _f=thiefFix;thiefFix=function(G){_f(G);try{xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){console.error("xtum mail",e);}};}
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xmasYear(G);xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){console.error("xtum mail",e);}};}
 {const _e=evSettle;evSettle=function(m){if(m&&!m.done&&m.kind==="event"&&m.ev==="xtum"&&!xtumReady(G))m.done=true;return _e(m);};}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xtum"){const L=xmasOf(G);return m.done||!L||!xtumReady(G)?`<p class="meta center">จับกวางปลอมแล้ว · ได้ความสุขคริสต์มาสเข้าเกจ</p>`:`<button class="btn primary" data-act="xtumopen">🦌 ไปไล่จับ${xthief(L).name.split(" ")[0]}</button><p class="meta center">ไฟต์ 2 ยก ไม่บาดเจ็บ · ชนะได้ความสุขคริสต์มาส +60 (แพ้ +20)</p>`;}return _a(m);};}
 /* the manager's Santa hat (chibi) and the Christmas camp-card theme */
@@ -1012,8 +1017,8 @@ function xpopHTML(){const L=xmasOf(G),own=xmasPool(G).filter(k=>(G.cards||{})[k]
    <div class="xpbtns">${L?`<button class="btn primary" data-act="xpopgo">ไปหน้าอีเวนต์</button>`:`<button class="btn primary" data-act="xpopgo">ใช้โค้ด รับอีเวนต์เลย</button>`}<button class="btn gold" data-act="xpopbox">🎄 ดูตู้คริสต์มาส</button></div>
    <button class="btn ghost sm" data-act="closeModal">ไว้ทีหลัง</button></div>`;}
 /* v1.91.395 (journey test): the poster shows once per device, not once per save; the event stays in the mail and the event button */
-const xpopSeen=()=>{try{localStorage.setItem("mtm_xpop_seen","1");}catch(e){}};
-const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!(function(){try{return localStorage.getItem("mtm_xpop_seen");}catch(e){return null;}})()&&((G.flags&&G.flags.xpopN)||0)<3&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&!newQuiet(G)&&obOpen("xpop"));}catch(e){return false;}};
+const xpopSeen=()=>{try{localStorage.setItem("mtm_xpop_seen",String(xmasYr()));}catch(e){}};
+const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!(function(){try{const v=+localStorage.getItem("mtm_xpop_seen")||0;return v&&(v>1?v:2026)>=xmasYr();}catch(e){return null;}})()&&((G.flags&&G.flags.xpopN)||0)<3&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&!newQuiet(G)&&obOpen("xpop"));}catch(e){return false;}};
 /* Man (3 Dec 2026): light snow over the game while the event runs; off in scenes and fights, with reduced motion, or from Settings */
 let xrDay="";
 /* the v2.2 "what's new" card is the Christmas popup in the game (Rin posts the long version on Discord) */
@@ -1024,7 +1029,7 @@ function xsnowSync(){try{let el=document.getElementById("xsnow");const rm=typeof
   for(let i=0;i<26;i++){const x=(i*37+11)%100,d=9+(i*7)%9,dl=-((i*13)%17),z=2+(i*5)%4,o=(.3+(i%4)*.12).toFixed(2);
     s+=`<i style="left:${x}%;width:${z}px;height:${z}px;opacity:${o};animation-duration:${d}s,${(d/3).toFixed(1)}s;animation-delay:${dl}s,${dl}s"></i>`;}
   el.innerHTML=s;document.body.appendChild(el);}catch(e){}}
-{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
+{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xmasYear(G);xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
 const xopenHub=()=>{if(!xmasOf(G))xmasRedeem();const m=(G.mail||[]).find(x=>x.ev==="xmas");if(m){UI.modal={type:"letter",id:m.id};render();save();}};
 Object.assign(ACT,{xpopgo:()=>{G.flags.xpop=1;xpopSeen();UI.modal=null;xopenHub();},xpopbox:()=>{G.flags.xpop=1;xpopSeen();UI.modal=null;if(!xmasOf(G))xmasRedeem();ACT.gopen({v:"xmas"});},xhome:()=>xopenHub(),xpopshow:()=>{UI.modal={type:"xpop"};render();}});
 {const _cm=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="xpop"&&G){G.flags=G.flags||{};G.flags.xpop=1;xpopSeen();}return _cm.apply(this,arguments);};}

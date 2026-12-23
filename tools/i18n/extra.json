@@ -47557,5 +47557,22 @@
  "หลานป้าคงหล่อนะ": "The nephew must be handsome",
  "เฮ้ย! …แต่ก็คงหล่อจริงแหละ หน้าเหมือนฟ้านี่": "Hey! …Well, he must be, with Fah's face",
  "ยี่สิบเอง": "It's only twenty",
- "มันอยู่ที่น้ำใจเว้ย!": "It's the thought that counts!"
+ "มันอยู่ที่น้ำใจเว้ย!": "It's the thought that counts!",
+ "ตู้ลอยกระทงเปิด ": "The Loy Krathong gacha opens ",
+ "เปิด ": "Opens ",
+ "ถึง ": "Until ",
+ "<button class=\"btn sm\" data-act=\"loyhub\">ลอยกระทง ▸</button>": "<button class=\"btn sm\" data-act=\"loyhub\">Loy Krathong ▸</button>",
+ "<button class=\"btn sm\" data-act=\"xmhub\">คริสต์มาส ▸</button>": "<button class=\"btn sm\" data-act=\"xmhub\">Christmas ▸</button>",
+ " เท่านั้น · การ์ดชุดไทย ": " only · Thai-dress cards ",
+ "<div class=\"gacha loyg\"><span><b class=\"goldt\">ตู้ลอยกระทง</b> <small>เปิดถึง ": "<div class=\"gacha loyg\"><span><b class=\"goldt\">Loy Krathong Machine</b> <small>Open until ",
+ " ใบ · เก็บเศษดาวรอไว้ได้เลย</small></span><button class=\"btn sm\" disabled aria-disabled=\"true\">🔒 เปิด ": " cards · save up your stardust</small></span><button class=\"btn sm\" disabled aria-disabled=\"true\">🔒 Opens ",
+ " · การ์ดชุดไทย ": " · Thai-dress cards ",
+ " ถึง ": " to ",
+ "<div class=\"gacha loyg soon\"><span><b class=\"goldt\">ตู้ลอยกระทง</b> <small>เปิด ": "<div class=\"gacha loyg soon\"><span><b class=\"goldt\">Loy Krathong Machine</b> <small>Open ",
+ " วันละครั้ง</p>": ", once a day</p>",
+ "<h2>ไล่จับไอ้ตุ๋ย หน้ากากแดง</h2><p class=\"meta\">ไฟต์ 3 ยก ไม่บาดเจ็บ · เก่งกว่าไอ้ตุ่ม รางวัลก็มากกว่า · ชนะได้ EXP กับเศษดาว ✦ (แพ้ก็ได้เศษดาวปลอบใจ) · มาเฉพาะ ": "<h2>Catch Tuy the Red Mask</h2><p class=\"meta\">A 3-round bout, no injuries · tougher than Tum, bigger rewards · win for EXP and stardust ✦ (a little stardust even if you lose) · only on ",
+ "ตู้กาชาลอยกระทง · เปิดเฉพาะช่วงเทศกาลทุกปี": "Loy Krathong gacha · open during the festival every year",
+ "อีเวนต์ลอยกระทง · ได้จากศึกริมน้ำ": "Loy Krathong event · from the Riverside Brawl",
+ "นั่นไง! ไอ้ตุ่ม โจรขโมยกระทงประจำหมู่บ้าน ยืนยิ้มอยู่ตรงนั้น!": "There he is! Tum, the village krathong thief, standing right there grinning!",
+ "เช้าวันจันทร์ มือถือทุกเครื่องในค่ายสั่นพร้อมกัน ครูแดงส่งรูปตัวเองกับกุหลาบเหลืองมาในกลุ่ม เขียนว่า 'สวัสดีวันจันทร์'": "Monday morning, and every phone in camp buzzes at once. Kru Daeng has sent the group a picture of himself with yellow roses, captioned 'Happy Monday'"
 }

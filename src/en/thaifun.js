@@ -3,14 +3,14 @@
 {const near=(G,k,n)=>{for(const f of roster(G))add(G,f.id,k,n);};
 if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
  {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2,steps:[
-  {n:"nar",t:"Monday morning. Every phone in camp buzzes at once. Kru Daeng has sent the group a picture of a yellow rose that says 'Happy Monday'."},
+  {n:"nar",cg:"coach_mon_card",t:"Monday morning, and every phone in camp buzzes at once. Kru Daeng has sent the group a picture of himself with yellow roses, captioned 'Happy Monday'"},
   {n:"kati",f:"surprised",l:"casual",t:"Kru only learned to use chat yesterday… and that's seventeen pictures already today"},
   {n:"coach",t:"Pretty, eh? I picked every one myself. Tomorrow's Tuesday, I've got the pink ones ready"},
   {choice:[{t:"Send a flower back",fx:G=>near(G,"morale",2),then:[
     {n:"coach",t:"Hey, you get it! …Now, this button that sent it to everyone in the district. How do I undo that?"},
     {n:"nar",t:"That afternoon the District Chief, Auntie Taew and the Golden Tiger owner all send Kru Daeng flowers back."}]},
    {t:"Quietly mute the group",fx:G=>{},then:[
-    {n:"nar",t:"Next day at five in the morning Kru Daeng is standing by your bed. In person, out loud: 'Happy Tuesday.'"}]}]}]},
+    {n:"nar",cg:"coach_tue_card",t:"Next day at five in the morning Kru Daeng is standing by your bed. In person, out loud: 'Happy Tuesday.'"}]}]}]},
  {id:"h_th_truck",look:"casual",bg:"camp_day",need:G=>G.week>=3&&G.cash>=2000,steps:[
   {n:"nar",t:"An old grocery pickup stops outside, so covered in hanging bags of vegetables you can't see the truck. A crackly speaker calls: 'Fresh greens, fresh mackerel, fresh gossip!'"},
   {n:"npc",who:"Veggie-truck Uncle",t:"Greens ten baht a bunch, news on your opponents free. I drive past their gyms every morning, I see everything"},
@@ -59,6 +59,7 @@ if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
  {id:"h_th_shoe",look:"casual",bg:"temple",need:G=>G.week>=8,steps:[
   {n:"nar",t:"The whole camp makes merit at the temple. Coming out of the hall, one of your flip-flops is gone, and the one that's left isn't yours either."},
   {n:"kati",f:"surprised",l:"casual",t:"One's green, one's pink… and they're both left feet!"},
+  {n:"npc",who:"Auntie Taew",t:"There he is! Tum, the village krathong thief, standing right there grinning!"},
   {n:"npc",who:"Tum the Krathong Thief",t:"Why's everyone looking at me?! I steal krathongs, not shoes. A man has his pride!"},
   {choice:[{t:"Just wear these home",fx:G=>near(G,"morale",3),then:[
     {n:"nar",t:"You limp home leaning left and meet the old monk coming the other way, wearing the green right one. He smiles: 'You picked up the wrong pair too, did you?'"}]},
