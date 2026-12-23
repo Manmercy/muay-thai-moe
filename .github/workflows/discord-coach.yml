@@ -1,12 +1,21 @@
 name: Coach Daeng daily tip
-# One play tip a day in Discord, 15:47 Thailand time (tries again 16:53 and 18:29 in case GitHub skips a run;
-# the script stops if today's tip is already posted). "Run workflow" sends today's tip by hand.
+# Man (24 Dec 2026): one play tip a day in Discord, at noon Thailand time, never at night.
+# GitHub starts scheduled runs many hours late (7-10 h in December: the 15:47 run arrived at 23:00 and one after midnight),
+# so runs are asked for through the night and morning; the script waits for 12:00 if it is early, sends only between
+# 12:00 and 15:00, and stops if today's tip is already posted. "Run workflow" sends today's tip by hand at any hour.
 on:
   schedule:
-    - cron: '47 8 * * *'
-    - cron: '53 9 * * *'
-    - cron: '29 11 * * *'
+    - cron: '23 17 * * *'
+    - cron: '41 19 * * *'
+    - cron: '17 21 * * *'
+    - cron: '43 23 * * *'
+    - cron: '29 1 * * *'
+    - cron: '11 3 * * *'
+    - cron: '49 4 * * *'
   workflow_dispatch:
+concurrency:
+  group: coach-tip
+  cancel-in-progress: false
 jobs:
   tip:
     runs-on: ubuntu-latest
@@ -19,4 +28,4 @@ jobs:
         env:
           DISCORD_COACH: ${{ secrets.DISCORD_COACH }}
           DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
-        run: node tools/discord-coach.js --send
+        run: node tools/discord-coach.js --send ${{ github.event_name == 'workflow_dispatch' && '--now' || '' }}
