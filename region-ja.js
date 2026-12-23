@@ -2094,7 +2094,7 @@ const RG_SING={st:null,N:28,
 #rgsing .sbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}#rgsing .sbtns button{padding:16px;font-size:18px}#rgsing .shud{display:flex;justify-content:space-between}`;document.head.appendChild(s);},
   el(){return document.getElementById("rgsing");},
   hate:["Pretty, but can't fight","Why is an idol boxing?","Just sing, stay out of boxing","All looks, nothing else","Feel sorry for the sponsor"],
-  cheer:[["Mabelle","Go Alicia!! We ride together!","m"],["Minnie","Whoever's dissing my friend gets dunked on!","m"],["Fan","Such a good voice","c"],["Fan","A real Muay Thai princess","c"],["Fan","Thank you for still singing for us","c"],["Mabelle","Sportygal never leaves anyone behind!","m"]],
+  cheer:[["Mabelle","Go Alicia!! We ride together!","m"],["Minnie","Whoever's dissing my friend gets dunked on!","m"],["ファン","Such a good voice","c"],["ファン","A real Muay Thai princess","c"],["ファン","Thank you for still singing for us","c"],["Mabelle","Sportygal never leaves anyone behind!","m"]],
   open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsing";el.className="mgame";document.body.appendChild(el);}
     this.st={phase:"intro",done};this.draw();
     el.onclick=e=>{const b=e.target.closest("[data-sg]");if(!b)return;const a=b.dataset.sg;if(a==="go")this.start();else if(a==="end")this.close();};
@@ -4738,7 +4738,7 @@ rgdRegister(c,{
    ["The label says this song won't sell. There's no hook for people to dance to.",[["It doesn't have to sell.",2,"…Just sing for the people who want to listen, right?"],["Add a hook.",0,"…やりません"],["The label won't understand.",1,"They haven't understood since year one."]]],
    ["There's no last verse yet. I've written and erased it for two months.",[["No need to hurry.",2,"…The last verse has to be the truest. That's why it's hard."],["Want help thinking?",1,"…No. This song has to be mine."],["Just write anything.",0,"…I can't."]]]]},
   {id:"ald_lopburi",x:[
-   ["The old gym in Lopburi is closing. Uncle Mat is seventy-five now.",[["Who's Uncle Mat?",2,"My first teacher. The only one who told me at fifteen, 'A pretty face won't help when you get punched.'"],["Shall we visit?",2,"…Let's go. I'll bring him sweets."],["Lots of old gyms are closing.",0,"…Yes."]]],
+   ["The old gym in Lopburi is closing. Uncle Mat is seventy-five now.",[["Who's Uncle Mat?",2,"My first teacher. The only one who told me at fifteen, 'A pretty face won't help when you get punched.'"],["Shall we visit?",2,"…Let's go. I'll bring him sweets."],["Lots of old gyms are closing.",0,"…はい、そうです"]]],
    ["Uncle Mat is the only person who's never taken a photo with me, even now I'm famous.",[["Because he sees you as a fighter.",2,"…Yes. I only just understood."],["That's unusual.",1,"Uncle doesn't have a phone."],["That's a shame.",0,"No regrets."]]],
    ["If the gym closes, I'll buy the gym's sign to keep.",[["Buy the whole gym?",2,"…You're joking, right? I'm thinking seriously."],["A sign means something too.",1,"A wooden sign. Hand-painted."],["Why keep it?",0,"…Because I want to keep it."]]]]},
   {id:"ald_words",x:[

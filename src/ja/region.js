@@ -1817,7 +1817,7 @@ const RG_SING={st:null,N:28,
 #rgsing .sbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}#rgsing .sbtns button{padding:16px;font-size:18px}#rgsing .shud{display:flex;justify-content:space-between}`;document.head.appendChild(s);},
   el(){return document.getElementById("rgsing");},
   hate:["Pretty, but can't fight","Why is an idol boxing?","Just sing, stay out of boxing","All looks, nothing else","Feel sorry for the sponsor"],
-  cheer:[["Mabelle","Go Alicia!! We ride together!","m"],["Minnie","Whoever's dissing my friend gets dunked on!","m"],["Fan","Such a good voice","c"],["Fan","A real Muay Thai princess","c"],["Fan","Thank you for still singing for us","c"],["Mabelle","Sportygal never leaves anyone behind!","m"]],
+  cheer:[["Mabelle","Go Alicia!! We ride together!","m"],["Minnie","Whoever's dissing my friend gets dunked on!","m"],["ファン","Such a good voice","c"],["ファン","A real Muay Thai princess","c"],["ファン","Thank you for still singing for us","c"],["Mabelle","Sportygal never leaves anyone behind!","m"]],
   open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsing";el.className="mgame";document.body.appendChild(el);}
     this.st={phase:"intro",done};this.draw();
     el.onclick=e=>{const b=e.target.closest("[data-sg]");if(!b)return;const a=b.dataset.sg;if(a==="go")this.start();else if(a==="end")this.close();};
