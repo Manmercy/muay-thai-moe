@@ -5499,8 +5499,6 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .modal .acts{gap:8px}.modal .acts .actbtn{align-content:start;gap:3px;padding:10px 10px 12px;min-height:76px}.modal .acts .actbtn b{font-size:16px;line-height:1.3}.modal .acts .actbtn small{font-size:14px;line-height:1.35;color:#cfc8e6}.modal .acts .mgtag{font-size:12px;margin:0}.actbtn .clockpx{position:absolute;right:8px;bottom:10px;width:20px;height:20px}.actbtn:has(.clockpx) small{padding-right:24px}
 /* fights: tabs, one-line goal, compact cards */
 .ftabs{display:flex;gap:6px;margin-bottom:6px}.ftabs button{min-width:0;padding-left:4px;padding-right:4px}.ftabs .fspb{position:relative;flex:0 0 52px;display:grid;place-items:center;gap:0;padding:2px;line-height:1.1}.ftabs .fspb small{font-size:11px}html.dk .ftabs .fspb{display:none}
-.ftabs+.qg2.sroad{padding:4px 10px;min-height:36px;margin-bottom:6px}
-@media (max-width:979px){.ftabs+.qg2.sroad .qg2-road{display:none}.ftabs+.qg2.sroad .qg2-now{display:flex;align-items:center;gap:8px;white-space:nowrap}.ftabs+.qg2.sroad .qg2-now b{order:1;overflow:hidden;text-overflow:ellipsis}.ftabs+.qg2.sroad .qg2-now small{order:2;font-size:0;flex:none}.ftabs+.qg2.sroad .qg2-now em{font-size:12px}.ftabs+.qg2.sroad .qg2-rk{order:3;margin:0 0 0 auto;font-size:12px;overflow:hidden;text-overflow:ellipsis}}
 .fc.bookcard,.fc.item.offer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center;padding:6px 8px;position:relative}
 .fc .vsstage{gap:0;padding:0}.fc.bookcard .vsstage canvas{width:56px;height:56px}.fc.bookcard .vsx{font-size:13px}
 .fc.item.offer>.face,.fc.item.offer>.npcf,.fc.item.offer>canvas,.fc.item.offer>img{width:56px;height:56px;margin:0}
@@ -5556,14 +5554,6 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
   .toast,.updbar{bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px))}
   .hud .endweek{min-height:46px}
 }
-/* the goal: words on one line, the year as a gauge under it */
-.qg2.sroad,.ftabs+.qg2.sroad{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 12px 10px;min-height:0}
-.qg2.sroad .qg2-now{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.qg2.sroad .qg2-now b{order:1;font-size:16px;overflow:hidden;text-overflow:ellipsis}.qg2.sroad .qg2-now small{order:2;font-size:0;margin-left:auto;flex:none}.qg2.sroad .qg2-now em{font-size:14px}.qg2.sroad .qg2-rk{display:none}
-.qg2.sroad .qg2-road,.ftabs+.qg2.sroad .qg2-road{position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:calc(100% - 13px);height:26px;align-items:center}
-.qg2.sroad .qg2-road::before,.qg2.sroad .qg2-road::after{content:"";position:absolute;left:0;top:8px;height:10px;width:100%;background:#120e20;box-shadow:inset 0 0 0 2px var(--line)}
-.qg2.sroad .qg2-road::after{width:var(--gp);background:var(--gold);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
-.qg2.sroad .qg2-road li{position:relative;z-index:1;justify-content:flex-end}.qg2.sroad .qg2-road li::before{display:none}
-.qg2.sroad .qg2-road li i{transform:translateX(13px)}.qg2.sroad .qg2-road li.now i{background:#2a2140}
 /* fights: no frame around the frames, bigger words on the buttons */
 @media (max-width:760px){.px.card.fcsec{background:none;box-shadow:none;clip-path:none;padding:0!important;gap:0}.px.card.fcsec::before,.px.card.fcsec::after{display:none}.px.card.fcsec h3{font-size:15px;margin:2px 0 5px!important;color:var(--gold)}.px.card.fcsec .card-h{margin:0;align-items:center}}
 .fc.bookcard .vsstage{gap:0}.fc.bookcard .vsstage canvas{width:46px;height:52px}
@@ -5603,3 +5593,22 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 @media (prefers-reduced-motion:reduce){.ptpop{animation:none}}
 /* v1.91.517: on the bottom menu the padlock sits on the icon's corner, not beside it */
 @media (max-width:979px){.tabs button.tlk{position:relative}.tabs button.tlk .tlki{position:absolute;left:50%;right:auto;top:6px;bottom:auto;margin:0 0 0 5px;width:15px;height:15px;transform:none;line-height:0}.tabs button.tlk .tlki svg{width:15px;height:15px;display:block}}
+/* v1.91.518 (Man): the goal reads left to right, words then the four milestones; End week sits above the bottom menu; fight cards get more air */
+.qg2.sroad{display:flex;align-items:center;gap:12px;padding:9px 12px;margin:0 0 10px}
+.qg2.sroad .qg2-now{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}.qg2.sroad .qg2-now small{font-size:13.5px}.qg2.sroad .qg2-now em{font-size:13.5px}.qg2.sroad .qg2-now b{font-size:16px;line-height:1.35}.qg2.sroad .qg2-rk{font-size:14px;margin:0}
+@media (max-width:979px){
+  :root{--ew-h:58px}
+  .shell:has(>.hud .endweek)>main{margin-bottom:calc(var(--nav-h) + var(--ew-h) + env(safe-area-inset-bottom,0px))}
+  .hud .endweek{position:fixed;z-index:21;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--nav-h) + 8px + env(safe-area-inset-bottom,0px));width:auto;min-height:44px;margin:0}
+  .hud .endweek.ready{position:fixed}
+  .hud:has(.endweek) .tabs{box-shadow:none}
+  .hud:has(.endweek) .tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--ew-h);background:#141020;box-shadow:0 -3px 0 var(--edge);pointer-events:none}
+  .shell:has(>.hud .endweek)~.toast,body:has(.hud .endweek) .toast,body:has(.hud .endweek) .updbar{bottom:calc(var(--nav-h) + var(--ew-h) + 12px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:760px){
+  .fc.bookcard{padding:11px 10px 10px;gap:10px}.px.card.fcsec .list{gap:12px}.px.card.fcsec+.px.card.fcsec{margin-top:6px}
+  .fc.bookcard .bk-info{gap:7px}.fc .bk-tags{gap:6px}.fc .fcm{font-size:15px}
+  .fcinfo{top:9px;right:9px}
+}
+.fc .bk-tags{flex-wrap:wrap;height:24px;overflow:hidden}
+@media (max-width:760px){.qg2.sroad+*{margin-top:-6px}}
