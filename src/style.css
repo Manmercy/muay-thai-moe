@@ -5601,3 +5601,5 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .ptpop.a{color:#ffd65a}.ptpop.b{color:#d9b8ff;font-size:20px}
 @keyframes ptpop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1.2)}30%{transform:translate(-50%,-4px) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-38px)}}
 @media (prefers-reduced-motion:reduce){.ptpop{animation:none}}
+/* v1.91.517: on the bottom menu the padlock sits on the icon's corner, not beside it */
+@media (max-width:979px){.tabs button.tlk{position:relative}.tabs button.tlk .tlki{position:absolute;left:50%;right:auto;top:6px;bottom:auto;margin:0 0 0 5px;width:15px;height:15px;transform:none;line-height:0}.tabs button.tlk .tlki svg{width:15px;height:15px;display:block}}
