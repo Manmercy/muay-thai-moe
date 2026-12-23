@@ -152,7 +152,7 @@ function guideOverHTML(){if(typeof G!=="undefined"&&G&&G.casual)return "";
   const step=[["train","Train","Get stronger"],["fights","Fights","Earn money and fame"],["people","People","Hang out"],["home","End week","Then start again"]];
   return `<section class="gov"><div class="gov-pic" style="background-image:linear-gradient(180deg,rgba(18,13,31,0) 30%,rgba(18,13,31,.92)),url(${ASSET}bg_camp_day.webp)"><div class="gov-f">${["kati","mali","rin","ploy","fah"].map(id=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}</div><b>Make Grandpa's old Muay Thai camp famous again</b><small>Together with girls who each have a dream of their own</small></div>
    <h3>The goal in one year</h3><ol class="gov-road">${road.map(([w,a,b],i)=>`<li class="${i===3?"last":""}"><i>${i===3?PIX_CUP:w}</i><b>${a}</b><small>${b}</small><em>Week ${w}</em></li>`).join("")}</ol>
-   <h3>What to do each week</h3><ol class="gov-week">${step.map(([k,t,d],i)=>`<li>${icon(k)}<b>${t}</b><small>${d}</small></li>`).join("")}</ol>
+   <h3>What to do each week</h3><ol class="gov-week">${step.map(([k,t,d],i)=>`<li>${icon(k,1)}<b>${t}</b><small>${d}</small></li>`).join("")}</ol>
    <ul class="gov-tip"><li>Tired fighters get hurt easily, so let them rest</li><li>Keep enough cash for wages every week</li><li>Losing is not the end. Try again next year</li></ul></section>`;}
 const PIX_CUP=pxIcon(["yyyyyyyy","y.yyyy.y","y.yyyy.y",".yyyyyy.","..yyyy..","...yy...","...yy...","..yyyy.."],{y:"#ffd34a"});
 function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev;

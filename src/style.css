@@ -5683,7 +5683,6 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
    Colours: --o outline, --h light edge, --d foot, --c fill */
 .btn.btn.btn:not(:where(.mgame *)),
 .slot .sl-go.sl-go,
-.hud .tabs.tabs button,
 .xbtn.xbtn,
 .oxbtn.oxbtn,
 .skx.skx,
@@ -5694,8 +5693,8 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .skplus.skplus,
 .skeq.skeq,
 .fcinfo.fcinfo,
-.seg.seg button:not(:where(.cq-tabs *)),
-.subtabs.subtabs button,
+.seg.seg:not(.csubs) button:not(:where(.cq-tabs *)),
+.subtabs.subtabs:not(.csubs) button,
 .ftabs.ftabs button,
 .corner .opts.opts button,
 .pf-dd.pf-dd summary,
@@ -5712,8 +5711,6 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .pill.lvbtn.lvbtn,
 .hstep.hs-camp.hs-camp.hs-camp,
 .gidx.gidx button,
-.hduo.hduo>button,
-.petbtn.campact.campact.campact,
 .corner .cfoot .towel.towel.towel,
 .tcard .tc-h .fpbtn.fpbtn{
   --o:#5d4f92;--h:#54478a;--d:#1b1533;--c:#33295a;
@@ -5729,11 +5726,9 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .btn.btn.btn.primary,.btn.btn.btn.danger,.slot .sl-go.sl-go.warn{--o:#6b1424;--h:#ff8794;--d:#8f1e30;--c:#d63a4e}
 .btn.btn.btn.gold,.slot .sl-go.sl-go:not(.warn),.skplus.skplus,.skeq.skeq.on,.spchip.spchip,.plus.plus:not(:disabled){--o:#6e4a0c;--h:#ffe9a6;--d:#b9811f;--c:#f5c34f}
 .btn.btn.btn.ghost{--o:#5d4f92;--h:#352c58;--d:#17122a;--c:#241d3c}
-.seg.seg button:not(:where(.cq-tabs *))[aria-pressed=true],.subtabs.subtabs button[aria-pressed=true],.ftabs.ftabs button[aria-pressed=true],.subtabs.subtabs button[aria-current],.ftabs.ftabs button[aria-current]{--o:#6b1424;--h:#ff8794;--d:#8f1e30;--c:#d63a4e}
-.seg.seg button:not(:where(.cq-tabs *)):not([aria-pressed=true]),.subtabs.subtabs button:not([aria-pressed=true]),.ftabs.ftabs button:not([aria-pressed=true]),.corner .opts.opts button,.pf-dd.pf-dd summary,.sphrow.sphrow,.rg-tb.rg-tb.rg-tb{--o:#4a3f72;--h:#332a55;--d:#130f22;--c:#211a38}
+.seg.seg:not(.csubs) button:not(:where(.cq-tabs *))[aria-pressed=true],.subtabs.subtabs:not(.csubs) button[aria-pressed=true],.ftabs.ftabs button[aria-pressed=true],.subtabs.subtabs:not(.csubs) button[aria-current],.ftabs.ftabs button[aria-current]{--o:#6b1424;--h:#ff8794;--d:#8f1e30;--c:#d63a4e}
+.seg.seg:not(.csubs) button:not(:where(.cq-tabs *)):not([aria-pressed=true]),.subtabs.subtabs:not(.csubs) button:not([aria-pressed=true]),.ftabs.ftabs button:not([aria-pressed=true]),.corner .opts.opts button,.pf-dd.pf-dd summary,.sphrow.sphrow,.rg-tb.rg-tb.rg-tb{--o:#4a3f72;--h:#332a55;--d:#130f22;--c:#211a38}
 .corner .opts.opts button[aria-pressed=true],.rg-tb.rg-tb.rg-tb.on,.rg-tb.rg-tb.rg-tb[aria-pressed=true]{--o:#f2c14e;--h:#6b5426;--d:#2a1f0c;--c:#46371a}
-.hud .tabs.tabs button{--o:#4a3f78;--h:#40356b;--d:#151026;--c:#292146}
-.hud .tabs.tabs button[aria-current=page]{--o:#ffb0b8;--h:#ff7f8d;--d:#7a1628;--c:#c43248}
 .xbtn.xbtn,.oxbtn.oxbtn,.skx.skx,.inapp .inx.inx,.chead .chmore.chmore,.newsbar .nclose.nclose,.newspop .nclose.nclose{--o:#8172ba;--h:#6f5fae;--d:#1f1838;--c:#463a78}
 .fcinfo.fcinfo,.gq.gq,.skread{--o:#a77b1c;--h:#7a6230;--d:#241a0c;--c:#463a20}
 .skeq.skeq:not(.on){--o:#142c5c;--h:#8db6ff;--d:#1d4488;--c:#3673d6}
@@ -5744,18 +5739,16 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .gbfoot.xmas .btn.btn.btn.gold{--o:#5c0f1c;--h:#ff9aa3;--d:#7a1020;--c:#c8323c}
 
 /* pressed: the light goes out and the block sinks */
-.btn.btn:not(:disabled):active,.hud .tabs.tabs button:active,.slot:active .sl-go.sl-go,.xbtn.xbtn:active,.oxbtn.oxbtn:active,.skx.skx:active,.seg.seg button:active,.fcinfo.fcinfo:active,.skplus.skplus:not(:disabled):active,.iconbtn.iconbtn:active{--h:var(--d);transform:translateY(2px);filter:brightness(1.08)}
+.btn.btn:not(:disabled):active,.slot:active .sl-go.sl-go,.xbtn.xbtn:active,.oxbtn.oxbtn:active,.skx.skx:active,.seg.seg:not(.csubs) button:active,.fcinfo.fcinfo:active,.skplus.skplus:not(:disabled):active,.iconbtn.iconbtn:active{--h:var(--d);transform:translateY(2px);filter:brightness(1.08)}
 .hud .endweek.endweek:active{transform:translateY(2px)}
-.btn.btn:focus-visible,.hud .tabs.tabs button:focus-visible,.xbtn.xbtn:focus-visible,.seg.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.btn:focus-visible,.xbtn.xbtn:focus-visible,.seg.seg:not(.csubs) button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .slot .sl-go.sl-go{min-width:78px;min-height:46px;padding:0 12px 3px;color:#2a1b02}.slot .sl-go.warn.warn{color:#fff}
 .gq.gq{width:24px;height:24px;padding-bottom:2px}.campmap.campmap,.campcam.campcam{width:32px;height:32px;display:grid;place-items:center;line-height:1;opacity:.95}.campmap.campmap{right:calc(1.8% + 38px)}
 .xbtn.xbtn,.oxbtn.oxbtn,.skx.skx{color:#fff}
 .fcinfo.fcinfo{padding-bottom:3px}
 /* menu icons */
-.ic.pxic{shape-rendering:crispEdges;overflow:visible}.tabs .ic.pxic{width:24px;height:24px}
-.hud .tabs.tabs button:not([aria-current=page]) .pxic{filter:saturate(.7) brightness(.86)}.hud .tabs.tabs button[aria-current=page]{color:#fff}
-@media (max-width:979px){.hud .tabs.tabs{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));gap:5px}.hud .tabs.tabs button{padding:4px 2px 6px}.hud .tabs .ic.pxic{width:30px;height:28px}}
-@media (max-width:979px) and (max-height:600px){.hud .tabs .ic.pxic{width:26px;height:24px}}
+.ic.pxic{shape-rendering:crispEdges;overflow:visible}
+@media (max-width:979px){.hud .tabs.tabs{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}}
 .gov-week .ic.pxic{width:30px;height:28px}
 /* skills: a word on the row that says it can be read */
 .skread{flex:none;display:grid;place-items:center;min-width:52px;min-height:34px;padding:0 9px 3px;font:700 14px/1.2 var(--f-display);font-style:normal;color:var(--gold);white-space:nowrap}
@@ -5764,11 +5757,10 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .hstep.hs-camp.hs-camp.hs-camp.ok{--o:#3f3566;--h:#2c2449;--d:#130f22;--c:#1f1934}
 .tcard .tc-h .fpbtn.fpbtn{--o:#e23b4e;--h:#74303f;--d:#2b1019;--c:#46202b}
 .tcard .tc-h .fpbtn.fpbtn.ok{--o:#4cc38a;--h:#2f6b50;--d:#10261c;--c:#1f4233}
-.csubs.csubs button[aria-pressed=true]{color:#fff}.pf-dd.pf-dd summary{color:var(--fg)}
 .skplus.skplus{padding:0 0 4px;color:#2a1b02}
 /* a locked move can still be read: dim the move, not the button */
 .skn2.mini.lock{filter:none;opacity:1}.skn2.mini.lock .ic{filter:grayscale(1);opacity:.55}.skn2.mini.lock .nm{opacity:.6}
-@media (prefers-reduced-motion:reduce){.btn.btn.btn:active,.hud .tabs.tabs button:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.btn.btn.btn:active{transform:none}}
 /* guide overview: one sheet of paper to read, clearly not a button; the topics below are the buttons */
 .gov.gov{gap:5px;margin:2px 0 0;padding:8px 10px 9px;color:#3a2412;background:#f6ecd6;box-shadow:inset 0 0 0 2px #c9a86a,inset 0 0 0 4px #fbf5e6}
 .gov.gov h3{margin:3px 0 0;font-size:15px;color:#8a4310}
@@ -5791,26 +5783,7 @@ html[lang=ja] .fc>.bk-btns .btn{font-size:14px;letter-spacing:-.02em}
 .storyln.storyln.storyln{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;margin:7px 0;padding:0 12px 4px;font-size:15px;color:#fff;text-align:left}
 .storyln.storyln .mappx{flex:none;width:24px;height:24px}.storyln.storyln span{flex:none}.storyln.storyln .sl-bar{flex:1;min-width:30px;height:10px}.storyln.storyln em{font-style:normal;color:var(--gold)}
 .storyln.storyln.new{--o:#f2c14e}
-/* the week's money: what is left first, then in and out; plain paper, no ruled lines behind the words */
-.pnote.pnote{padding:12px 14px 16px;background:#f6ecd6}
-.pnote .pn-net.pn-net{margin:0;padding:0 0 9px;border:0;border-bottom:3px solid #7a4a1c}.pnote .pn-net h3{margin:0;font-size:16px;text-align:left}.pnote .pn-net .num{font-size:26px}
-.pnote div.pn-h{display:flex;justify-content:space-between;align-items:center;margin:0;padding:9px 0 0;font-size:16px;color:#33230f}.pnote div.pn-h.out{margin-top:9px;border-top:2px solid #d9c08c}.pnote .pn-h .num{font-size:19px}
-.pnote .pn-s,.pnote p.meta{margin:0;padding:0;font-size:14px;line-height:1.5;color:#5c4524;opacity:1}
-.pnote .kvd .kv-row{align-items:center;min-height:40px;padding:0;font-size:15px}.pnote .kvd+.kvd{border-top:2px dotted #d9c08c}.pnote .kvd .kv-row .num{font-size:16px}.pnote .kvd>summary small.meta{display:inline-block;font-size:15px;opacity:1;color:#8a4310}.pnote .kvd[open]>summary small.meta{display:inline-block;transform:rotate(180deg)}.pnote .kv-sub.kv-sub{padding:0 0 8px 12px;font-size:14px}.pnote .kv-sub .num{font-size:14px}
 .camphead~.storyln.storyln.storyln{margin:-4px 0}
-.csubs.csubs button{letter-spacing:-.01em}.cgroups.cgroups button[data-v=hall]{font-size:12px}
-/* home: advice left, pets right, one row of two buttons */
-.hduo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px}
-.hduo.hduo>button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;width:auto;min-width:0;min-height:96px;margin:0;padding:8px 10px 10px;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
-.hduo .hcoach.hcoach{--o:#c9962e;--h:#54478a}
-.hc-h{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--gold)}.hc-h img{width:32px;height:32px;box-shadow:0 0 0 2px var(--gold)}
-.hc-h::after{content:"▸";margin-left:auto}
-.hc-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.5}
-.hduo .petbtn.petbtn .peticons{display:flex;justify-content:space-between;align-items:flex-end;gap:2px;height:32px}.hduo .petbtn .psp,.hduo .petbtn .peti{flex:0 1 27px;width:27px;min-width:0}
-.hduo .petbtn.petbtn>span:last-child{display:grid;gap:1px;margin:0;padding:0}.hduo .petbtn small{font-size:13.5px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hduo .petbtn b{font-size:15px;line-height:1.35}
-.petbtn.campact.campact.campact:active,.hduo.hduo>button:active{--h:var(--d);transform:translateY(2px)}
-@media (max-width:979px){.homegrid .hduo{order:1}}
-.ctbtns{display:grid;gap:8px;margin-top:12px}
 /* home: fighter cards */
 .homegrid .fchip.fchip,.fchip.fchip{grid-template-columns:92px minmax(0,1fr)!important;gap:12px!important;align-items:stretch;padding:8px 12px 8px 8px!important;min-height:0}
 .fchip.fchip .fcf{position:relative;width:92px;height:auto;min-height:108px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(color-mix(in srgb,var(--fc) 55%,#1a1430),#1a1430);box-shadow:inset 0 0 0 2px var(--fc)}
@@ -5823,7 +5796,14 @@ html[lang=ja] .fc>.bk-btns .btn{font-size:14px;letter-spacing:-.02em}
 html[lang=ja] .fcl small,html[lang=en] .fcl small{flex-basis:50px}
 .homegrid .hweek.slim .hstep{min-height:46px;padding:5px 14px 8px}
 @media (max-width:979px){.homegrid.homegrid,.homegrid>.camp-wrap.camp-wrap{gap:7px}.homegrid>.camp-wrap>.hlvrow{margin-top:-7px}}
-.hduo.hduo>button{min-height:82px;gap:2px;padding:7px 10px 9px}.hc-h img{width:26px;height:26px}.hc-t{line-height:1.45}.hduo .petbtn.petbtn .peticons{height:27px}
 .fchip.fchip .nm{flex-wrap:nowrap}
 @media (max-width:379px){.homegrid .fchip.fchip,.fchip.fchip{grid-template-columns:82px minmax(0,1fr)!important;gap:10px!important}.fchip.fchip .fcf{width:82px}}
 html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] .fchip.fchip .nm{gap:5px;font-size:15px}
+/* a new chat is waiting (Man: "make it sparkle in a rhythm"): pink button, three pixel sparks one after another, then a rest; the bubble hops once */
+.btn.btn.btn.chatb:has(.spk){--o:#7a1648;--h:#ffb3d4;--d:#a8296a;--c:#e84f94;position:relative;overflow:visible;color:#fff;opacity:1}
+.chatb .spk{position:absolute;z-index:2;width:15px;height:15px;pointer-events:none;opacity:0;animation:spk 2.4s steps(1,end) infinite;
+  background:linear-gradient(#fff,#fff) center/3px 15px no-repeat,linear-gradient(#fff,#fff) center/15px 3px no-repeat,linear-gradient(#ffe48a,#ffe48a) center/9px 9px no-repeat}
+.chatb .spk.a{right:-5px;top:-7px}.chatb .spk.b{left:-5px;bottom:-4px;animation-delay:.3s}.chatb .spk.c{right:18%;top:-8px;animation-delay:.6s}
+@keyframes spk{0%{opacity:1;transform:scale(.4)}6%{opacity:1;transform:scale(1)}16%{opacity:1;transform:scale(.6)}22%,100%{opacity:0;transform:scale(.4)}}
+.chatb:has(.spk) svg{animation:chop 2.4s steps(1,end) infinite}@keyframes chop{0%,24%,100%{transform:none}8%,16%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.chatb .spk{animation:none}.chatb .spk.a{opacity:1}.chatb:has(.spk) svg{animation:none}}

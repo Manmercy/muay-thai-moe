@@ -152,7 +152,7 @@ function guideOverHTML(){if(typeof G!=="undefined"&&G&&G.casual)return "";
   const step=[["train","練習","強くなる"],["fights","試合","お金と名声を得る"],["people","人物","一緒に過ごす"],["home","週を終える","そしてまた次の週へ"]];
   return `<section class="gov"><div class="gov-pic" style="background-image:linear-gradient(180deg,rgba(18,13,31,0) 30%,rgba(18,13,31,.92)),url(${ASSET}bg_camp_day.webp)"><div class="gov-f">${["kati","mali","rin","ploy","fah"].map(id=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}</div><b>おじいちゃんの古いムエタイジムを、もう一度有名に</b><small>それぞれの夢を持つ女の子たちと一緒に</small></div>
    <h3>1年間の目標</h3><ol class="gov-road">${road.map(([w,a,b],i)=>`<li class="${i===3?"last":""}"><i>${i===3?PIX_CUP:w}</i><b>${a}</b><small>${b}</small><em>第${w}</em></li>`).join("")}</ol>
-   <h3>毎週やること</h3><ol class="gov-week">${step.map(([k,t,d],i)=>`<li>${icon(k)}<b>${t}</b><small>${d}</small></li>`).join("")}</ol>
+   <h3>毎週やること</h3><ol class="gov-week">${step.map(([k,t,d],i)=>`<li>${icon(k,1)}<b>${t}</b><small>${d}</small></li>`).join("")}</ol>
    <ul class="gov-tip"><li>疲れがたまるとケガしやすい。休みも大事</li><li>毎週の給料を払える現金を残しておく</li><li>負けても終わりではない。来年また挑戦できる</li></ul></section>`;}
 const PIX_CUP=pxIcon(["yyyyyyyy","y.yyyy.y","y.yyyy.y",".yyyyyy.","..yyyy..","...yy...","...yy...","..yyyy.."],{y:"#ffd34a"});
 function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev;
