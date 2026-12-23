@@ -24,9 +24,10 @@ function ui2Decorate(){if(!UI2||typeof document==="undefined")return;
   document.querySelectorAll(".hud .tabs button[data-v]").forEach(b=>{const k=b.dataset.v,s=b.querySelector("svg.ic");if(s&&UI2_ICON[k]&&!s.classList.contains("ui2ic"))s.outerHTML=`<svg class="ic ui2ic" viewBox="0 0 24 24" aria-hidden="true">${UI2_ICON[k]}</svg>`;});
   if(ew&&!ew.dataset.ui2){ew.dataset.ui2="1";const ready=ew.classList.contains("ready"),n=(()=>{try{return weekTodo().length}catch(e){return 0}})(),qq=typeof qqDue==="function"&&qqDue(G);
     /* short label only: the full to-do list is in Kru's line and the warning sheet */
-    const main=qq?ew.textContent.replace(/[▸()]/g,"").trim():CUR_LANG!=="en"?"จบสัปดาห์":"End week",left=n?(CUR_LANG!=="en"?`เหลือ ${n} อย่าง`:`${n} left`):"";
+    const fn=typeof fightsNow==="function"&&!qq?fightsNow():0; /* v1.91.526: a fight this week → "ขึ้นชก" */
+    const main=qq?ew.textContent.replace(/[▸()]/g,"").trim():fn?(CUR_LANG!=="en"?"ขึ้นชก":"Fight!")+(fn>1?` (${fn})`:""):CUR_LANG!=="en"?"จบสัปดาห์":"End week",left=n?(CUR_LANG!=="en"?`เหลือ ${n} อย่าง`:`${n} left`):"";
     ew.classList.add("ui2-ew","ui2-shine");ew.setAttribute("aria-label",ew.textContent.replace(/\s+/g," ").trim());
-    ew.innerHTML=`<span class="ew-t"><b>${main}</b>${ready||!left?'<small class="en">NEXT WEEK</small>':`<small>${esc(left)}</small>`}</span><span class="ew-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></span>`;}
+    ew.innerHTML=`<span class="ew-t"><b>${main}</b>${ready||!left?(fn?'<small class="en">TONIGHT</small>':'<small class="en">NEXT WEEK</small>'):`<small>${esc(left)}</small>`}</span><span class="ew-go" aria-hidden="true">${fn&&typeof EW_GLOVE!=="undefined"?EW_GLOVE:'<svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>'}</span>`;}
   let k=document.querySelector(".ui2-kru");const line=ew?ui2KruLine():"";
   if(ew&&line){if(!k){k=document.createElement("button");k.className="ui2-kru";k.type="button";k.addEventListener("click",()=>{document.documentElement.classList.toggle("ui2-guide");if(UI.tab!=="home"){UI.tab="home";render();}});document.querySelector(".shell")?.appendChild(k);}
     k.innerHTML=`<img src="${faceSrc("coach")}" alt=""><span>${esc(line)}</span>`;k.setAttribute("aria-label",(CUR_LANG!=="en"?"ครูแดง: ":"Kru Daeng: ")+line);}

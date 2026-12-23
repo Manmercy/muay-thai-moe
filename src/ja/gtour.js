@@ -22,17 +22,23 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   /* first level-up: ring one "+" so the skill page isn't a wall */
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="lvgo"]'))
     return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"<b>スキルポイント</b>を獲得！<b>スキルを習得</b>をタップ"};
+  /* v1.91.526 (Man: "too many steps before the first fight — teach it short"): week 1 is only Fights tab → accept → ขึ้นชก.
+     Kati's week-1 training is set for her (balanced, gtW1Auto); how to train is taught in week 2, after she has fought. */
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
-    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b>":"練習終了。<b>OK</b>をタップ"};
-    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>確定</b>をタップ"};
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"そのまま<b>週を終えよう</b>"};
     if(UI.modal)return null;
-    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"まずは<b>カティ</b>の練習だ"};
-      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"<b>練習メニュー</b>をタップ"};}
     const o=(G.offers||[]).find(x=>x.first);
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"今夜、お寺の祭りでカティが<b>試合</b>だ"};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"負けても順位は下がらない。<b>試合を受ける</b>をタップ"};}
-    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"準備OK。試合へ行こう！"};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"<b>試合へ！</b>をタップ、行こう！":"<b>週を終える</b>をタップ"};}
+  /* v1.91.526: week 2 — now that she has fought, set her training (short: Train tab → programme → confirm) */
+  if(G.week===2&&!gtDone("t2")){const k=G.F.kati;
+    if(!k||k.camp!=="player"||trLocked(k)){gtMark("t2");}
+    else{if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b>":"<b>次へ</b>をタップ"};
+      if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>確定</b>をタップ"};
+      if(UI.modal)return null;
+      if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"次の試合に勝ちたいなら<b>練習</b>で強くなろう"};
+      return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"<b>練習メニュー</b>をタップ"};}}
   if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"<b>確定</b>をタップ"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"<b>特別クラス</b>なら、すぐお金が入る"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"<b>ホーム</b>に新しいものがある"};
     return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"<b>ジム活動</b>は週に1つ"};}}
@@ -98,7 +104,23 @@ Object.assign(ACT,{gtnext:d=>{gtMark(d.v);try{save();}catch(e){}render();},
 {const _ln=ACT.learn;if(_ln)ACT.learn=function(){if(gtOn())gtMark("lv");return _ln.apply(this,arguments);};}
 {const _cg=ACT.cgo;ACT.cgo=function(){if(gtOn()&&UI.fight&&UI.fight.b&&UI.fight.b.id===GT_BOUT&&UI.fight.pick)gtMark("f_corner");return _cg.apply(this,arguments);};}
 {const _t=tick;tick=function(){const U=UI.fight;if(U&&U.stage==="playing"&&gtHold()){clearTimeout(U.timer);U.timer=setTimeout(tick,250);return;}return _t.apply(this,arguments);};}
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{gtPaint();}catch(e){}return r;};}
+/* v1.91.526: in week 1 of a guided camp Kati's training is set for her (her current programme, confirmed), so the first fight comes first */
+function gtW1Auto(){try{if(!gtOn()||G.week!==1)return;const k=G.F.kati;if(!k||k.camp!=="player"||trLocked(k)||k.injury)return;k.lockWeek=gameWeek(G);k.drillBonus=0;}catch(e){}}
+/* v1.91.526 (Man: "teach it roughly — if the player looks stuck, a finger pops up and points"): a pixel finger taps at the ringed button
+   after a few seconds without a press; for new camps it also points at "ขึ้นชก" when a fight is waiting and nothing happens for a while */
+const GT_FINGER=`<svg viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1b1222" d="M3 0h2v1h1v3h3v1h1v5H9v1H8v1H3v-1H2V9H1V8H0V6h2v1h1V1h0z"/><path fill="#fff" d="M4 1h1v5h1V5h1v1h1V5h1v5H8v1H4v-1H3V9H2V8H1V7h1v1h1V1h1z"/><path fill="#f2c14e" d="M4 1h1v1H4z"/></svg>`;
+let gtIdleT=null,gtIdleK=null;
+function gtFinger(el){document.querySelectorAll(".gt-finger").forEach(e=>e.remove());if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;
+  const d=document.createElement("div");d.className="gt-finger";d.innerHTML=GT_FINGER;const x=Math.min(innerWidth-46,r.left+r.width*.62),y=Math.min(innerHeight-56,r.top+r.height*.55);
+  d.style.left=Math.round(x)+"px";d.style.top=Math.round(y)+"px";document.body.appendChild(d);}
+function gtIdleArm(){ /* re-renders keep the same countdown; only a new step or a press starts it again */
+  let key=null,el=null;
+  if(gtCur&&gtCur.mode==="tap"){key="t:"+gtCur.k;}
+  else{try{if(G&&G.player&&G.gt&&(G.season||1)===1&&gameWeek(G)<=12&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!weekTodo().length&&fightsNow())key="ew:"+gameWeek(G);}catch(e){}}
+  if(key===gtIdleK)return;gtIdleK=key;clearTimeout(gtIdleT);document.querySelectorAll(".gt-finger").forEach(e=>e.remove());if(!key)return;
+  gtIdleT=setTimeout(()=>{if(gtIdleK!==key)return;const t=key[0]==="t"?(gtCur&&gtFind(gtCur)):document.querySelector(".endweek");if(t)gtFinger(t);},key[0]==="t"?3500:9000);}
+if(typeof window!=="undefined")["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{document.querySelectorAll(".gt-finger").forEach(e=>e.remove());gtIdleK=null;setTimeout(()=>{try{gtIdleArm();}catch(e){}},50);},true));
+{const _r=render;render=function(){gtW1Auto();const r=_r.apply(this,arguments);try{gtPaint();gtIdleArm();}catch(e){}return r;};}
 if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint();});addEventListener("scroll",()=>{if(gtCur&&!gtPaint.again){gtPaint.again=2;requestAnimationFrame(()=>{gtPaint();gtPaint.again=0;});}},true);
   /* keys can't jump past a ringed button: only Enter on a "ต่อไป" step goes through */
   document.addEventListener("keydown",e=>{if(!gtCur)return;if(e.key==="Enter"&&gtCur.mode==="info"){e.preventDefault();e.stopImmediatePropagation();ACT.gtnext({v:gtCur.k});return;}if(e.key!=="Tab"){e.preventDefault();e.stopImmediatePropagation();}},true);}

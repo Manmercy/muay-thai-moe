@@ -47238,5 +47238,12 @@
  "เดินช้าลง ยื่นแขนให้เธอเกาะ": "Slow down and offer your arm",
  "เกาะแขนคุณไว้ แม้ไฟจะติดคืนมาแล้วก็ยังไม่ปล่อย": " holds on to your arm, and doesn't let go even after the lights come back.",
  "เปิดไฟมือถือ แล้วเล่าเรื่องผีของครูแดง": "Turn on a phone light and tell Kru Daeng's ghost story",
- "ขำจนลืมกลัว แล้วเล่าต่อเองอีกเรื่อง น่ากลัวกว่าเดิม": " laughs so much that she forgets to be scared, then tells another one that's even scarier."
+ "ขำจนลืมกลัว แล้วเล่าต่อเองอีกเรื่อง น่ากลัวกว่าเดิม": " laughs so much that she forgets to be scared, then tells another one that's even scarier.",
+ " <small>(เหลือ: ": " <small>(left: ",
+ " ไฟต์)": " fights)",
+ "ขึ้นชก": "Fight!",
+ "อยากชนะไฟต์หน้า ต้อง<b>ซ้อม</b>ให้เก่งขึ้น": "Want to win the next fight? <b>Train</b> her up",
+ "กด<b>ต่อไป</b>": "Tap <b>Next</b>",
+ "กด<b>จบสัปดาห์</b>": "Tap <b>End week</b>",
+ "กด<b>ขึ้นชก</b> ไปกันเลย!": "Tap <b>Fight!</b> Let's go!"
 }

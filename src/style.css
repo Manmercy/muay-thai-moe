@@ -5841,3 +5841,13 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
 .fchip.fchip .fci{min-width:0}
 @media (max-width:979px){.homegrid .camp-wrap.camp-wrap{grid-template-columns:minmax(0,1fr)}.homegrid .hlvrow .hlv{min-width:0}.homegrid .hlvrow .hlv b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.homegrid .hlvrow .hlv-t{min-width:0;overflow:hidden}
  .pcard .pbody.pbody{grid-template-columns:minmax(0,1fr);min-width:0}.pcard .hearts{min-width:0}.pcard .hearts small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* v1.91.526: End Week reads "ขึ้นชก" when a fight is waiting — a pixel glove and a soft glow; a pixel finger points when a new player looks stuck */
+.endweek .ewglove{width:18px;height:18px;vertical-align:-3px;margin-right:6px;image-rendering:pixelated}
+.endweek.ew-fight{box-shadow:0 0 0 2px rgba(242,193,78,.55),0 0 16px rgba(226,59,59,.55);animation:ewfight 1.6s ease-in-out infinite}
+.ui2-ew .ew-go .ewglove{width:22px;height:22px;margin:0}
+@keyframes ewfight{50%{box-shadow:0 0 0 2px rgba(242,193,78,.9),0 0 22px rgba(226,59,59,.8)}}
+.gt-finger{position:fixed;z-index:10050;width:40px;height:48px;pointer-events:none;animation:gtfinger .9s ease-in-out infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.gt-finger svg{width:100%;height:100%;image-rendering:pixelated}
+@keyframes gtfinger{0%,100%{transform:translate(0,0)}50%{transform:translate(-5px,-8px)}}
+@media (prefers-reduced-motion:reduce){.endweek.ew-fight,.gt-finger{animation:none}}
