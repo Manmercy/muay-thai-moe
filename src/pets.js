@@ -161,7 +161,7 @@ function keeperHTML(){const K=kOf(G),L=K?KEEPER[K.lv]:null,nx=KEEPER[(K?K.lv:0)+
 Object.assign(ACT,{
   keephire:()=>{const K=kOf(G),lv=(K?K.lv:0)+1,L=KEEPER[lv];if(!L)return;if(G.cash<L.cost){toast("เงินไม่พอ");return;}G.cash-=L.cost;
     if(K){K.lv=lv;}else G.petKeeper={lv,wk:gameWeek(G),paid:0,last:[]};  /* the hiring fee covers this week's wage */
-    const got=keeperPlay(G);AU.sfx&&AU.sfx("level");
+    const got=keeperPlay(G);AU.sfx&&AU.sfx("gift");
     toast(`${K?`${KEEPER_NAME}อัปเป็น Lv.${lv} แล้ว`:`จ้าง${KEEPER_NAME}แล้ว`}${got.length?` · พา${got.join(", ")}ไปเล่นเลย`:""}`);got.length&&AU.petVoice&&AU.petVoice((pv(G).find(p=>p.name===got[0])||{}).k);save();render();},
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME}ลากลับบ้านแล้ว`);save();render();}});
 window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */

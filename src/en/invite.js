@@ -81,7 +81,7 @@ function invRefresh(G,quiet){if(!G||!G.inv||!INV_RE.test(G.inv.code||"")||invBus
     const got=[];if(G.inv.p>=1&&before.p<1&&!G.invBy)got.push(OUTFITS.pal.name);
     if(G.inv.n>=1&&!G.inv.d1){G.inv.d1=1;G.dust=(G.dust||0)+INV_SHARDS;got.push(`✦ ${INV_SHARDS} star shards`);}
     if(G.inv.n>=3&&before.n<3)got.push(OUTFITS.gang.name);if(G.inv.n>=5&&before.n<5)got.push(OUTFITS.star.name+` · Title “${INV_TITLE}”`);
-    if(got.length){toast("🎁 Invite reward: "+got.join(" · "));try{AU.sfx&&AU.sfx("level");}catch(e){}}
+    if(got.length){toast("🎁 Invite reward: "+got.join(" · "));try{AU.sfx&&AU.sfx("gift");}catch(e){}}
     try{save();}catch(e){}if(UI.modal&&UI.modal.type==="invite"||got.length)render();}).catch(()=>{invBusy=false;});}catch(e){invBusy=false;}}
 /* a quiet check every 10 minutes once the player has shared her link */
 if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined"&&G&&G.inv&&G.inv.sh&&(!G.inv.at||Date.now()-G.inv.at>600000))invRefresh(G,true);}catch(e){}},60000);

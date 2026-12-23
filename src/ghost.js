@@ -749,7 +749,7 @@ const ghRitLeft=F=>{const R=F.rit||{used:[]};return ghSlv(G)+ghTk(G).ch-R.used.l
   const blk=`<div class="care ghrit"><div class="need"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>${cur?`${cur.n}แล้ว · ${cur.d}`:left>0?`พิธีหน้าศาล ยกละ 1 อย่าง · เหลือ ${left} ครั้งในไฟต์นี้`:"ใช้พิธีครบแล้วในไฟต์นี้"}</span></div><div class="carebtns five">${btns}</div></div>`;
   return h.includes('<div class="ohead">')?h.replace('<div class="ohead">',blk+'<div class="ohead">'):h.replace('<div class="opts">',blk+'<div class="opts">');};}
 Object.assign(ACT,{ghrit:d=>{const U=UI.fight,F=U&&U.F;if(!F||!F.rit||F.rit.now||ghRitLeft(F)<=0)return;const r=GH_RIT.find(x=>x.k===d.v);if(!r||ghSlv(G)<r.lv||F.rit.used.includes(r.k))return;
-  r.fx(F,r.lv===1?ghTk(G).rit:1);F.rit.used.push(r.k);F.rit.now=r.k;F.rit.r=F.round;U.caption={text:`${TANI}: “${r.t}”`,side:"A"};try{AU.sfx("level");}catch(e){}render();}});
+  r.fx(F,r.lv===1?ghTk(G).rit:1);F.rit.used.push(r.k);F.rit.now=r.k;F.rit.r=F.round;U.caption={text:`${TANI}: “${r.t}”`,side:"A"};try{AU.sfx("skillup");}catch(e){}render();}});
 /* --- the shrine panel: level, upgrade, Tani's skills --- */
 function ghShrineHTML(){const S=ghSt(G),lv=ghSlv(G),L=GH_SLV[lv],nx=GH_SLV[lv+1],pts=ghTkPts(G),sp=ghTkSpent(G),T=S.tk||{};
   const node=n=>{const on=!!T[n.k],ok=!n.pre||T[n.pre],can=!on&&ok&&pts-sp>=n.c;return `<button class="ghnode ${on?"on":""}" data-act="ghtk" data-v="${n.k}" ${can?"":"disabled"}><b>${n.n}</b><small>${n.d}</small><i>${on?"✓ ได้แล้ว":`${n.c} แต้ม`}</i></button>`;};
@@ -763,7 +763,7 @@ function ghShrineHTML(){const S=ghSt(G),lv=ghSlv(G),L=GH_SLV[lv],nx=GH_SLV[lv+1]
   ${sp?`<div class="center endbtns"><button class="btn ghost" data-act="ghtkreset">คืนแต้มทั้งหมด</button></div>`:""}`;}
 Object.assign(ACT,{
  ghshrine:()=>{if(!ghSlv(G))return;UI.modal={type:"ghshrine"};render();},
- ghtk:d=>{const S=ghSt(G),n=GH_TREE.find(x=>x.k===d.v);if(!n)return;S.tk=S.tk||{};if(S.tk[n.k]||(n.pre&&!S.tk[n.pre])||ghTkPts(G)-ghTkSpent(G)<n.c)return;S.tk[n.k]=1;try{AU.sfx("level");}catch(e){}save();render();},
+ ghtk:d=>{const S=ghSt(G),n=GH_TREE.find(x=>x.k===d.v);if(!n)return;S.tk=S.tk||{};if(S.tk[n.k]||(n.pre&&!S.tk[n.pre])||ghTkPts(G)-ghTkSpent(G)<n.c)return;S.tk[n.k]=1;try{AU.sfx("skillup");}catch(e){}save();render();},
  ghtkreset:()=>{ghSt(G).tk={};save();render();},
  ghslvup:()=>{const S=ghSt(G),lv=ghSlv(G),nx=GH_SLV[lv+1];if(!nx||G.cash<nx.c)return;G.cash-=nx.c;S.slv=lv+1;save();UI.modal=null;const L=GH_SLV_UP[lv+1];
    playScene([N(`ช่างไม้มาปรับศาลทั้งสัปดาห์ · ${nx.n}`),TN(L[0],L[1]),N(`🏮 ศาล Lv.${lv+1} · ${nx.d}`)],()=>{UI.modal={type:"ghshrine"};render();},{bg:"camp_night",look:"casual"});}});

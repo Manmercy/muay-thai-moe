@@ -48133,5 +48133,8 @@
  "เข็มขัด ": "Belts ",
  "สำเร็จแล้ว": "Achieved",
  "<button class=\"sgline\" data-act=\"mail\"><b>🎯 เป้าหมายปีนี้</b><span>ยังไม่ได้เลือก · ครูแดงถามไว้ในจดหมาย ▸</span></button>": "<button class=\"sgline\" data-act=\"mail\"><b>🎯 This year's goal</b><span>Not chosen yet · Kru Daeng asked by letter ▸</span></button>",
- "\" data-v=\"no\">ปีนี้ไม่ตั้งเป้า</button></div></div>": "\" data-v=\"no\">No goal this year</button></div></div>"
+ "\" data-v=\"no\">ปีนี้ไม่ตั้งเป้า</button></div></div>": "\" data-v=\"no\">No goal this year</button></div></div>",
+ "</em><i class=\"sgstamp\">รับแล้ว!</i></div>": "</em><i class=\"sgstamp\">SIGNED!</i></div>",
+ "</p><em>สัปดาห์ ": "</p><em>Week ",
+ "<div class=\"sgpaper\"><small>สัญญาชก</small><div class=\"sgvs\">": "<div class=\"sgpaper\"><small>Fight contract</small><div class=\"sgvs\">"
 }

@@ -438,7 +438,7 @@ Object.assign(ACT,{
   mdelok:d=>{UI.mdelAsk=null;if(mailDel([d.v])){toast("ลบจดหมายแล้ว");}UI.modal={type:"mail"};render();save();},
   mdelall:()=>{UI.mdelAll=1;render();},
   mdelallok:()=>{UI.mdelAll=0;const n=mailDel((G.mail||[]).filter(m=>m.read).map(m=>m.id));toast(`ลบจดหมายแล้ว ${n} ฉบับ`);render();save();},
-  mtake:d=>{const m=G.mail.find(x=>x.id===d.v);if(!m||m.done)return;G.cash+=m.amt;m.done=true;AU.sfx("level");toast(`ได้รับ ${fmt(m.amt)}`);save();render();},
+  mtake:d=>{const m=G.mail.find(x=>x.id===d.v);if(!m||m.done)return;G.cash+=m.amt;m.done=true;AU.sfx("gift");toast(`ได้รับ ${fmt(m.amt)}`);save();render();},
   mpay:d=>{const m=G.mail.find(x=>x.id===d.v);if(!m||m.done||G.cash<m.amt)return;G.cash-=m.amt;m.done=true;m.paid=true;AU.sfx("ui");save();render();},
   mskip:d=>{const m=G.mail.find(x=>x.id===d.v);if(!m||m.done)return;G.rep=Math.max(0,G.rep-.3);m.done=true;save();render();},
   mquiz:d=>{const m=G.mail.find(x=>x.id===d.v);if(!m||m.done)return;m.done=true;m.ok=+d.k===m.ans;if(m.ok){G.cash+=m.amt;AU.sfx("level");}else AU.sfx("miss");save();render();},
@@ -1609,7 +1609,7 @@ const kruWeek=t=>Math.floor(((t||Date.now())+7*3600e3-KRU_EPOCH)/(7*864e5));
 function kruCode(wk,tier){let h=0x811c9dc5;const s=KRU_SALT+"|"+wk+"|"+tier;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return "KRU"+tier+(h.toString(36).toUpperCase()+"00000").slice(0,5);}
 function kruRedeem(v){const w=kruWeek();for(const wk of [w,w-1])for(const tier of ["P","W"])if(kruCode(wk,tier)===v){
     G.kru=G.kru||[];if(G.kru.includes(v)){toast("เซฟนี้ใช้โค้ดนี้ไปแล้ว");return true;}
-    G.kru.push(v);if(G.kru.length>40)G.kru.shift();const n=KRU_DUST[tier];G.dust=(G.dust||0)+n;save();AU.sfx("level");
+    G.kru.push(v);if(G.kru.length>40)G.kru.shift();const n=KRU_DUST[tier];G.dust=(G.dust||0)+n;save();AU.sfx("gift");
     toast(tier==="W"?`ครูแดงให้รางวัลผู้ชนะกิจกรรม ได้เศษดาว ✦ ${n}`:`ขอบคุณที่มาร่วมกิจกรรมนะ ได้เศษดาว ✦ ${n}`);return true;}
   if(/^KRU[PW][0-9A-Z]{5}$/.test(v)){toast("โค้ดครูแดงนี้หมดอายุแล้ว รอกิจกรรมสัปดาห์หน้านะ");return true;}return false;}
 const loyInvite=G=>addMail(G,{kind:"event",ev:"loy",from:"ป้าแต๋ว ร้านส้มตำหน้าวัด",title:"คืนนี้งานลอยกระทงตลาดน้ำ!",body:"ผู้จัดการจ๋า คืนนี้ป้าไปเปิดแผงขายกระทงที่งานตลาดน้ำ พาเด็ก ๆ ในค่ายมาเที่ยวกันนะ มีของกินเพียบ ป้าเลี้ยงส้มตำเอง! แต่ได้ยินว่าแก๊งหมวกกันน็อกจะมาป่วนงานด้วย… ถ้ามากันได้ป้าอุ่นใจขึ้นเยอะเลย"});
@@ -2285,7 +2285,7 @@ const LOTTO_COACH={first:["หกหลักตรงทุกตัว!? ผ�
 function lottoPending(G){if(!G||G.ended)return null;const L=G.lotto;if(L&&L.ask!=null&&!lottoDraw(G,L.ask))return {type:"lotto",i:L.ask};const m=(G.mail||[]).find(x=>x.kind==="lotto"&&!x.read);return m?{type:"letter",id:m.id}:null;}
 XMODAL.lotto=m=>({body:lottoPickHTML(m.i),foot:false});
 Object.assign(ACT,{
-  lottobuy:d=>{const L=lottoSt(G),i=L.ask;if(i==null||G.cash<LOTTO_COST)return;const dd=lottoBuy(G,i,+d.v);AU.sfx("level");UI.modal=null;save();render();toast(`ซื้อสลากเลข ${dd.pick} · ลุ้นผลอีก 2 สัปดาห์`);},
+  lottobuy:d=>{const L=lottoSt(G),i=L.ask;if(i==null||G.cash<LOTTO_COST)return;const dd=lottoBuy(G,i,+d.v);AU.sfx("paid");UI.modal=null;save();render();toast(`ซื้อสลากเลข ${dd.pick} · ลุ้นผลอีก 2 สัปดาห์`);},
   lottoskip:()=>{const L=lottoSt(G),i=L.ask;if(i!=null)lottoBuy(G,i,null);UI.modal=null;save();render();},
   lottoclaim:d=>{const m=(G.mail||[]).find(x=>x.id===d.v);if(!m)return;const [s,i]=String(m.draw).split("_").map(Number),dd=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);if(!dd||!dd.res||dd.done)return;
     dd.done=true;m.done=true;if(dd.res.prize){G.cash+=dd.res.prize;AU.sfx("level");}else AU.sfx("miss");save();const Ls=LOTTO_COACH[dd.res.out],line=Ls[(dd.i+dd.season)%Ls.length];

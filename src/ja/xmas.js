@@ -780,7 +780,7 @@ function xmasHard(){if(!xhOn(G))return;UI.modal=null;render();XG.start(S=>xmasHa
 function xmasHardResult(S){const L=xmasOf(G);if(!L)return;L.hruns=(L.hruns||0)+1;L.hb=Math.max(L.hb||0,S.score);
   L.hs=(L.hs||[]).concat([{s:S.score,d:todayStr()}]).sort((a,b)=>b.s-a.s).slice(0,5);
   const g=xhGain(S.score);G.decorUnlocks=G.decorUnlocks||{};for(const [n,slot,key] of g){G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);}
-  save();if(g.length){AU.sfx("level");toast(`🏮 New camp decor: ${g.map(xhName).join(" · ")} · use it in Camp › Decor`);}xopenHub();}
+  save();if(g.length){AU.sfx("gift");toast(`🏮 New camp decor: ${g.map(xhName).join(" · ")} · use it in Camp › Decor`);}xopenHub();}
 Object.assign(ACT,{xhard:()=>xmasHard(),xtumletter:()=>{const m=(G.mail||[]).find(x=>x.ev==="xtum"&&!x.done&&!x.expired);if(m){UI.modal={type:"letter",id:m.id};render();}}});
 
 /* ---------- v1.91.326 (Man: "I don't know what to press") — the hub becomes one list of what can be done today:
@@ -1110,7 +1110,7 @@ function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const w
    :`<p class="meta xdec-line">🎄 One free camp decor piece a week ${got?` · claimed: ${got} 個`:""} · come back next week for the next one</p>`;
   return h+box;};}
 ACT.xdecget=()=>{const L=xmasOf(G),c=xdecClaimable(G);if(!L||!c)return;const [slot,key]=c;L.xdec=(L.xdec||0)+1;G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];
-  if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("level");render();toast(`Got “${CAMP_DECOR[slot].items[key].name}” — it's up in your camp now`);};
+  if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("gift");render();toast(`Got “${CAMP_DECOR[slot].items[key].name}” — it's up in your camp now`);};
 
 /* v1.91.340 (Man): Nang Tani's Christmas outfit — once per festival-time camp, leave her a present at the banana grove (or her shrine).
    Pick one of three; whichever it is, she turns up in the dream that night wearing the outfit, and wears it in dream fights during the festival. */

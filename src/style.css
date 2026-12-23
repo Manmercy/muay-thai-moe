@@ -5856,3 +5856,20 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
 .sgline{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px 9px;margin:0 0 8px;font-size:13px;background:var(--surface2,#1b1630)}
 .sgline span{color:var(--muted);text-align:right}.sgline::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--gold)}.sgline.ok span{color:var(--gold)}
 button.sgline{width:100%;border:0;color:var(--fg);text-align:left;font:inherit;font-size:13px;min-height:44px;cursor:pointer}
+/* v1.91.531: management-side feedback (src/juice.js) */
+.cashout{position:fixed;z-index:9999;pointer-events:none;font:700 14px/1 var(--f-pixel);color:#ff7a86;text-shadow:0 2px 0 #120d1f,0 0 4px #120d1f;white-space:nowrap;animation:cashout .95s ease-out forwards}
+@keyframes cashout{0%{opacity:0;transform:translateY(-8px)}18%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+.cashbtn.cbroke{animation:cbroke .4s linear}.cashbtn.cbroke b.num{color:#ff5d6c!important}
+@keyframes cbroke{0%,100%{transform:none}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.signfx{position:fixed;inset:0;z-index:125;pointer-events:none;display:grid;place-items:center;padding-bottom:12vh}
+.sgpaper{position:relative;width:min(270px,80vw);padding:12px 14px 14px;text-align:center;background:#f6ecd2;color:#3a2618;box-shadow:0 0 0 3px #3a2618,inset 0 0 0 3px #d9c49a,6px 6px 0 rgba(0,0,0,.45);animation:sgin 1.45s cubic-bezier(.2,.9,.3,1) both}
+.sgpaper small{display:block;font-weight:700;font-size:13px;padding-bottom:6px;border-bottom:2px dashed #c9b184}
+.sgvs{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 6px}.sgvs b{font:700 20px/1 var(--f-pixel);color:#a8231f}
+.sgpaper p{margin:0;font-weight:700;font-size:15px}.sgpaper em{font-style:normal;font-size:13px}
+.sgstamp{position:absolute;right:-8px;bottom:-26px;padding:5px 12px;font-style:normal;font-weight:800;font-size:22px;color:#c8201c;background:rgba(246,236,210,.92);border:4px solid #c8201c;transform:rotate(-10deg);animation:sgstamp .22s cubic-bezier(.3,0,.6,1) .22s both}
+@keyframes sgin{0%{opacity:0;transform:translateY(26px)}12%{opacity:1;transform:none}29%{transform:none}32%{transform:translateY(4px)}37%{transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-18px)}}
+@keyframes sgstamp{0%{opacity:0;transform:rotate(-10deg) scale(2.4)}60%{opacity:1}100%{opacity:1;transform:rotate(-10deg) scale(1)}}
+.skflash{animation:skflash .6s ease-out}@keyframes skflash{0%{filter:brightness(2.1) drop-shadow(0 0 10px #ffd65a)}100%{filter:none}}
+.pippop{animation:pippop .45s cubic-bezier(.2,1.8,.4,1)}@keyframes pippop{0%{transform:scale(2.6)}100%{transform:none}}
+.spbump{display:inline-block;animation:spbump .4s ease-out}@keyframes spbump{0%{transform:translateY(-5px) scale(1.35);color:#fff}100%{transform:none}}
+.toast.low.low.low.low.low{top:calc(86px + env(safe-area-inset-top,0px))}

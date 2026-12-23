@@ -147,14 +147,14 @@ Object.assign(ACT,{
   scequip:d=>{const f=UI.modal&&G.F[UI.modal.id];if(!f||!CARDS[d.v])return;const D=scDraft(f);if(D.pk==null)return;
     const L=(f.scards||[]).slice(),i=Math.min(D.pk,L.length);L[i]=d.v;const NL=L.filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j).slice(0,scSlots(f)),df=scDiff(G,f,NL);
     if(G.cash<df.fee){toast(`Not enough cash. Short by ${fmt(df.fee-G.cash)}`);return;}
-    G.cash-=df.fee;const h=scHolder(G,d.v);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==d.v);f.scards=NL;UI.scd=null;AU.sfx("level");
+    G.cash-=df.fee;const h=scHolder(G,d.v);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==d.v);f.scards=NL;UI.scd=null;AU.sfx("wear");
     toast(`Equipped ${CARDS[d.v].t} · ${f.name}${df.fee?" · paid "+fmt(df.fee):""}`);if(typeof save==="function")save();render();},
   sccancel:()=>{UI.scd=null;render();},
   scok:d=>{const f=G.F[d.id];if(!f)return;const D=scDraft(f),df=scDiff(G,f,D.L);if(G.cash<df.fee){toast(`Not enough cash. Short by ${fmt(df.fee-G.cash)}`);return;}
-    G.cash-=df.fee;for(const id of D.L){const h=scHolder(G,id);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==id);}f.scards=D.L.slice();UI.scd=null;AU.sfx("level");
+    G.cash-=df.fee;for(const id of D.L){const h=scHolder(G,id);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==id);}f.scards=D.L.slice();UI.scd=null;AU.sfx("wear");
     toast(df.fee?`Cards equipped · ${f.name} · paid ${fmt(df.fee)}`:`Cards set · ${f.name}`);if(typeof save==="function")save();render();},
   scunlock:d=>{const f=G.F[d.id];if(!f)return;const i=scSlots(f);if(i>=SC_MAX||lvOf(f)<SC_LV[i])return;if(G.cash<SC_COST[i]){toast(`Not enough cash. Need ${fmt(SC_COST[i])}`);return;}
-    G.cash-=SC_COST[i];f.cslot=i+1;AU.sfx("level");toast(`Unlocked card slot ${i+1} · ${f.name}`);if(typeof save==="function")save();render();},
+    G.cash-=SC_COST[i];f.cslot=i+1;AU.sfx("skillup");toast(`Unlocked card slot ${i+1} · ${f.name}`);if(typeof save==="function")save();render();},
   scauto:d=>{const f=G.F[d.id];if(!f)return;const D=scDraft(f);D.L=scAuto(G,f);D.pk=null;if(!D.L.length)toast("No free cards to equip yet");render();},
   schow:()=>{G.flags=G.flags||{};G.flags.scHow=1;UI.scHowOpen=false;render();},
   schelp:()=>{UI.scHowOpen=!UI.scHowOpen;render();}});

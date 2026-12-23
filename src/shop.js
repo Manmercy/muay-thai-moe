@@ -39,5 +39,5 @@ function shopHTML(m){const c=m.cur||"tower",C=SHOP_CUR[c],bal=shopBal(G,c);
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.shop=shopHTML;
 if(typeof ACT!=="undefined")Object.assign(ACT,{
   shopopen:d=>{const [c,back,bv]=String(d.v||"tower").split(":");UI.modal={type:"shop",cur:c,back:back?{act:back,v:bv}:null};render();},
-  shopbuy:d=>{const [c,id]=String(d.v).split(":");if(!upgOn())return;if(shopBuy(G,c,id)){const it=SHOP_ITEMS[c].find(x=>x.id===id);save();toast(`แลก ${it.n} แล้ว`);try{AU.sfx&&AU.sfx("level");}catch(e){}}render();},
+  shopbuy:d=>{const [c,id]=String(d.v).split(":");if(!upgOn())return;if(shopBuy(G,c,id)){const it=SHOP_ITEMS[c].find(x=>x.id===id);save();toast(`แลก ${it.n} แล้ว`);try{AU.sfx&&AU.sfx("gift");}catch(e){}}render();},
 });

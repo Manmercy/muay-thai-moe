@@ -42,7 +42,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   /* v1.91.180: soft typewriter tick */
   tick(){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t=this.ctx.currentTime+.005;this.tone(t,{f:1700+Math.random()*300,type:"square",dur:.018,peak:.05});},
   coin(i){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t=this.ctx.currentTime+.01,f=988*Math.pow(2,Math.min(i,12)/12);this.tone(t,{f,type:"square",dur:.05,peak:.18});this.tone(t+.05,{f:f*1.5,type:"square",dur:.07,peak:.14});},
-  sfx(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t=this.ctx.currentTime+.01;
+  sfx(kind){if(kind!=="ui"&&kind!=="tick")this.lastFx=Date.now();if(!this.init()||this.muted||!SETTINGS.sfx)return;const t=this.ctx.currentTime+.01;
     if(kind==="punch"){this.noiseHit(t,{f:1400,dur:.09,peak:.9});this.tone(t,{f:120,to:55,dur:.12,peak:.8});}
     if(kind==="kick"){this.noiseHit(t,{f:3000,type:"bandpass",q:.8,dur:.16,peak:.5,sweep:.25});this.noiseHit(t+.08,{f:900,dur:.1,peak:.9});this.tone(t+.08,{f:95,to:45,dur:.16,peak:.9});}
     if(kind==="knee"){this.tone(t,{f:80,to:40,dur:.18,peak:1});this.noiseHit(t,{f:500,dur:.12,peak:.7});}
@@ -69,6 +69,16 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     if(kind==="whflame"){this.noiseHit(t,{f:1800,type:"bandpass",q:.6,dur:.28,peak:.18,sweep:.5});this.tone(t+.05,{f:660,to:1320,type:"triangle",dur:.18,peak:.1});}
     if(kind==="tick"){this.tone(t,{f:1500,type:"triangle",dur:.03,peak:.14});}
     if(kind==="choose"){this.tone(t,{f:660,type:"square",dur:.05,peak:.14});this.tone(t+.05,{f:990,type:"square",dur:.06,peak:.12});}
+    /* v1.91.531 (Man): "level" was the sound of everything. It now means a level or a win; each of these has its own short one */
+    if(kind==="skillup"){this.tone(t,{f:330,to:990,type:"triangle",dur:.16,peak:.16});[988,1319].forEach((f,i)=>this.tone(t+.13+i*.07,{f,type:"square",dur:i?.22:.06,peak:.1}));this.noiseHit(t+.12,{f:5200,type:"highpass",dur:.2,peak:.07});}
+    if(kind==="hire"){[659,523].forEach((f,i)=>{this.tone(t+i*.16,{f,type:"sine",dur:.38,peak:.22});this.tone(t+i*.16,{f:f*2,type:"triangle",dur:.2,peak:.05});});this.tone(t+.36,{f:784,type:"triangle",dur:.3,peak:.13});}
+    if(kind==="build"){[0,.13].forEach(o=>{this.noiseHit(t+o,{f:1900,type:"bandpass",q:2,dur:.06,peak:.55});this.tone(t+o,{f:190,to:110,type:"square",dur:.07,peak:.18});});this.tone(t+.28,{f:1175,type:"triangle",dur:.35,peak:.14});this.tone(t+.28,{f:2350,type:"sine",dur:.25,peak:.04});}
+    if(kind==="paid"){this.tone(t,{f:1319,type:"square",dur:.045,peak:.1});this.tone(t+.06,{f:988,type:"square",dur:.045,peak:.1});this.tone(t+.12,{f:740,type:"square",dur:.09,peak:.09});}
+    if(kind==="plan"){this.noiseHit(t,{f:2600,type:"bandpass",q:1.5,dur:.05,peak:.3});this.tone(t+.05,{f:587,type:"triangle",dur:.09,peak:.15});this.tone(t+.14,{f:880,type:"triangle",dur:.2,peak:.14});}
+    if(kind==="gift"){[1047,1319,1568,2093].forEach((f,i)=>this.tone(t+i*.05,{f,type:"triangle",dur:i===3?.35:.08,peak:.12}));}
+    if(kind==="wear"){this.noiseHit(t,{f:3400,type:"bandpass",q:.8,dur:.14,peak:.22,sweep:.5});this.tone(t+.1,{f:880,type:"triangle",dur:.12,peak:.13});this.tone(t+.17,{f:1175,type:"triangle",dur:.18,peak:.11});}
+    if(kind==="sign"){this.noiseHit(t,{f:4200,type:"bandpass",q:.7,dur:.13,peak:.12,sweep:.6});this.tone(t+.24,{f:120,to:55,type:"square",dur:.16,peak:.32});this.noiseHit(t+.24,{f:900,dur:.12,peak:.55});}
+    if(kind==="nomoney"){this.tone(t,{f:196,type:"square",dur:.08,peak:.13});this.tone(t+.1,{f:165,type:"square",dur:.13,peak:.13});}
     if(kind==="level"){[523,659,784,1046].forEach((f,i)=>this.tone(t+i*.09,{f,type:"square",dur:.12,peak:.15}));}
   },
   cheer(level){if(!this.init())return;const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
