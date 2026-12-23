@@ -30215,13 +30215,19 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
       track("snapshot",{weeks:w,cards_owned:nCards(),train_cards:Object.keys(sc).join(",").slice(0,200),train_cards_used:Object.values(sc).reduce((a,b)=>a+b,0),
         decor_unlocked:G.decorUnlocks?Object.keys(G.decorUnlocks).length:0,decor_spent:G.decorSpent||0,pets:(G.pets||[]).length,camp_lv:typeof campLevel==="function"?campLevel(G):null,
         staff:G.staff?Object.keys(G.staff).length:null,region_joined:rg.joined?Object.keys(rg.joined).length:0,region_champ:!!rg.champ,region_final:!!rg.final,region_ep:rg.ep||null,
-        quick_girl:G.casual?G.casual.pick:null,quick_fail:G.casual?G.casual.fail||0:null,ghost_on:!!(G.gh&&G.gh.on),shrine:!!(G.gh&&G.gh.shrine)});},0);}catch(e){}return r;};}
+        quick_girl:G.casual?G.casual.pick:null,quick_fail:G.casual?G.casual.fail||0:null,ghost_on:!!(G.gh&&G.gh.on),shrine:!!(G.gh&&G.gh.shrine)});
+        /* v1.91.525: how each of our fighters is being built — stats, style, trait and skills, once every 4 game weeks */
+        try{for(const f of R.filter(x=>x&&x.camp==="player").slice(0,8)){const a=f.a||{},top=Object.keys(a).filter(k=>typeof a[k]==="number").sort((x,y)=>a[y]-a[x]).slice(0,3);const sk=f.skills||{};
+          const P={fighter:f.id,weeks:w,lv:typeof lvOf==="function"?lvOf(f):null,ovr:typeof ovr==="function"?Math.round(ovr(a)*10)/10:null,top3:top.join(","),style:typeof mainStyle==="function"?mainStyle(f):null,
+            trait:typeof traitOf==="function"?traitOf(f):null,trait_lv:f.trLv||null,skills:Object.keys(sk).filter(k=>sk[k]>0).map(k=>k+":"+sk[k]).join(",").slice(0,300),skill_pts:Object.values(sk).reduce((x,y)=>x+(y||0),0),
+            sp_left:f.sp||0,equip:(f.equip||[]).join(",").slice(0,120),fatigue:Math.round(f.fatigue||0),season:G.season||1};
+          for(const k of Object.keys(a))if(typeof a[k]==="number")P["a_"+k]=Math.round(a[k]*10)/10;track("fighter_build",P);}}catch(e){}},0);}catch(e){}return r;};}
   /* 7. side features opened or used */
   const FEAT2={ecor:"decor_open",ecorbuyok:"decor_buy",campact:"camp_action",hosp:"hospital_visit",scout:"scout_tape",buyfac:"facility_buy",hirestaff:"staff_hire",firestaff:"staff_fire",
     loanyes:"loan_take",repayloan:"loan_repay",merchbuy:"merch_buy",outfit:"outfit",trait:"trait",trup:"trait_up",learn:"skill_learn",coachall:"coach_all",autotr:"auto_train",preset:"train_preset",
     intensity:"train_intensity",staffcourse:"staff_course",newseason:"new_season",ghtalk:"ghost_talk",ghgift:"ghost_gift",ghhelp:"ghost_help",ghcheer:"ghost_cheer",petren:"pet_rename",
     showcase:"showcase",xshowAsk:"xshow_ask",xshowGo:"xshow_send",contestone:"camp_contest",album:"album",trophy:"trophy",souvpick:"souvenir",equip:"equip_card",rambook:"rambook",gacha:"gacha_open"};
-  setTimeout(()=>{for(const k in FEAT2)wrapAct(k,d=>track("feature",{name:FEAT2[k],id:d&&(d.id||d.v)||null}));},60);
+  setTimeout(()=>{for(const k in FEAT2)wrapAct(k,d=>track("feature",{name:FEAT2[k],id:d&&(d.id||d.v)||null,v:d&&d.id&&d.v!=null?String(d.v).slice(0,60):null}));},60); /* v1.91.525: v = which skill / trait / card / facility, so we can see how players build fighters */
   /* 9. performance: device capacity once a session, and the page's frame rate on the camp screen once a minute (first 5 minutes) */
   setTimeout(()=>{try{const nc=navigator.connection||{};track("device_info",{mem_gb:navigator.deviceMemory||null,cpus:navigator.hardwareConcurrency||null,net:nc.effectiveType||null,save_data:!!nc.saveData,dpr:window.devicePixelRatio||1,
       w:innerWidth,h:innerHeight,ui2:document.documentElement.classList.contains("ui2"),heap_mb:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null});}catch(e){}},4000);
@@ -32266,7 +32272,7 @@ DATE_MOM.push(
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="c488728436";
+var B="07c24fed8c";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";
