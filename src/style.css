@@ -5837,3 +5837,7 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
  html[lang=ja] .fight.incorner .corner .cst .cardbtn.cardbtn{font-size:11.5px;padding:2px 6px;letter-spacing:-.04em}
  html[lang=ja] .fight.incorner .corner .opts.opts button{font-size:12.5px;letter-spacing:-.05em;padding-left:7px;padding-right:5px}html[lang=ja] .corner .opts.opts button small,html[lang=ja] .corner .opts.opts button i,html[lang=ja] .corner .opts.opts button span{letter-spacing:-.05em}
 }
+@media (max-width:979px){.homegrid.homegrid{grid-template-columns:minmax(0,1fr)}.homegrid.homegrid .fgrid{grid-template-columns:minmax(0,1fr)}.homegrid>*{min-width:0}}
+.fchip.fchip .fci{min-width:0}
+@media (max-width:979px){.homegrid .camp-wrap.camp-wrap{grid-template-columns:minmax(0,1fr)}.homegrid .hlvrow .hlv{min-width:0}.homegrid .hlvrow .hlv b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.homegrid .hlvrow .hlv-t{min-width:0;overflow:hidden}
+ .pcard .pbody.pbody{grid-template-columns:minmax(0,1fr);min-width:0}.pcard .hearts{min-width:0}.pcard .hearts small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
