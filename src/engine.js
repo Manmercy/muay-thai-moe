@@ -828,7 +828,7 @@ function grapEx(F,at,df,rng,log,md){const nm=v=>Array.isArray(v)?v[Math.floor(rn
   const defv=d.clinch*.35+d.foot*.25+d.power*.2+d.iq*.2+(df.gprep==="sprawl"?3:0)+(df.sk.sprawl||0);
   const p=clamp(GR.tdBase+(at.f.grap-defv)*GR.tdD-(100-at.sta)/400+(100-df.sta)/500-(md.evade||0)+(bT?.12*bT.pw:0),.08,.85);
   at.sta=clamp(at.sta-4,0,100);at.thrown++;at.rthrown++;
-  if(rng()<p){F.gnd={top:at,bot:df,t:0};const dmg=2+a.power*.15;df.hp-=dmg;df.sta=clamp(df.sta-5,0,100);at.pts+=1.5;at.rpts+=1.5;at.landed++;at.rlanded++;at.dmgDealt+=dmg;at.rdmg+=dmg;
+  if(rng()<p){F.gnd={top:at,bot:df,t:0};const dmg=2+a.power*.15;df.hp-=dmg;df.sta=clamp(df.sta-5,0,100);/* WMC 14.3.5: a throw without a Muay Thai weapon scores nothing */at.landed++;at.rlanded++;at.dmgDealt+=dmg;at.rdmg+=dmg;
     const TN=at.f.tdName,tdi=Array.isArray(TN)?Math.floor(rng()*TN.length):-1; /* v1.91.65: the throw picked for the commentary also tells the ring how the victim flies */
     L(at,`${at.name} ${(tdi>=0?TN[tdi]:TN)||"พุ่งจับขา"} ทุ่ม${df.name}ลงพื้น!`,"big","takedown",{an:at.name,dn:df.name,tdSt:(at.f.tdSty&&at.f.tdSty[tdi])||null});
     if(df.hp<=0){F.over=true;F.gnd=null;F.result={win:at===F.A?"A":"B",type:"KO",round:F.round};L(at,`${df.name} กระแทกพื้นแล้วลุกไม่ไหว!`,"big","ko",{an:at.name,dn:df.name});}
@@ -945,6 +945,8 @@ function roundFinish(F){const log=F.rlog,kd0=F.kd0;for(const s of [F.A,F.B])s.bu
   const dif=(F.A.rpts-F.B.rpts)+(F.B.kd-kd0.B-(F.A.kd-kd0.A))*3;
   let card=[10,10];if(dif>.4)card=[10,9];if(dif<-.4)card=[9,10];
   if(F.B.kd>kd0.B&&dif>4)card=[10,8];if(F.A.kd>kd0.A&&dif<-4)card=[8,10];
+  /* v1.91.521 (Man: "score by the real Muay Thai rules"; WMC rule 14.4.7): counted twice in the round and lost it = 10–7 */
+  if(F.B.kd-kd0.B>=2&&dif>4)card=[10,7];if(F.A.kd-kd0.A>=2&&dif<-4)card=[7,10];
   F.cards.push(card);F.logs.push(log);
   /* v1.87.2: a fighter gets her breath back between rounds — tougher fighters recover more — so long bouts are not just a slow knockout
      v1.88: stamina no longer refills by itself. A break gives back a little (conditioning, last week's fight prep), the corner does the rest:
