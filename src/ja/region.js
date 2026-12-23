@@ -3624,7 +3624,7 @@ function rgClipSteps(G){const A=rgLine("alicia");return [
 RG_TRIPX.nan={bg:"rg_north",steps:G=>{const B=rgLine("baibua"),t=rgTopGirl(G),k=rgInT(G,"kati")?"kati":(t&&t.id)||null,who=k?G.F[k].name:"a kid from a small camp";return [
  {n:"nar",t:`Before heading back to the hotel, there's a green-and-gold Naka Energy Drink booth outside the Nan ring. A crewman with a camera heads straight for ${who}`},
  {n:"npc",who:"Naka crew",t:"Hi there! Quick interview about a poor little camp fighting up from nothing? Could you cry a little? Clips like that get great views."},
- ...(k?[{n:k,f:"surprised",l:"casual",t:k==="kati"?"Huh… I didn't…":"…Huh?"}]:[]),
+ ...(k?[{n:k,f:"surprised",l:"casual",t:k==="kati"?"Huh… I didn't…":"…え？"}]:[]),
  {n:"nar",show:[{id:"baibua",l:"casual"}],t:"Before anyone can answer, Baibua steps in between — half a head shorter than the crewman."},
  B("flustered","Sorry, jao… truly sorry. But she didn't agree to this, jao. Could you lower the camera first?"),
  {n:"npc",who:"Naka crew",t:"Baibua, Naka is sponsoring this tournament, you know. Just five minutes—"},
