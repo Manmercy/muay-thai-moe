@@ -10028,7 +10028,7 @@ function hubHTML(){
     <div class="wk"><strong class="num">Week ${Math.min(G.week,52)}<small> / ${typeof seasonWord==="function"?seasonWord():"Year"} ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
     <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>Cash ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="Money runs out in about ${weeksLeft()} weeks">⚠</i>`:""}</b></button><button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>Fame ▸</span><b class="num">${G.rep.toFixed(1)}</b></button></div>
     <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="Daily gifts">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="Mailbox ${mailBadge()?`, ${mailBadge()} new`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div>
-    <button class="btn primary endweek ${weekTodo().length?"":"ready"}" data-act="endweek"${weekTodo().length?` title="Left: ${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`To the qualifier ▸`:weekTodo().length?`End week ▸ <small>(Left: ${todoBtn()})</small>`:"Ready · End week ▸"}</button>
+    <button class="btn primary endweek ${weekTodo().length?"":"ready"}${fightsNow()?" ew-fight":""}" data-act="endweek"${weekTodo().length?` title="Left: ${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`To the qualifier ▸`:fightsNow()?`${EW_GLOVE} Fight!${fightsNow()>1?` (${fightsNow()} fights)`:""} ▸${weekTodo().length?` <small>(left: ${todoBtn()})</small>`:""}`:weekTodo().length?`End week ▸ <small>(Left: ${todoBtn()})</small>`:"Ready · End week ▸"}</button>
   </div>
   <nav class="tabs${G.casual?" qtabs":""}" aria-label="Menu">${(G.casual?QTABS:TABS).map(([k,t])=>tlk(k)?`<button class="tlk" data-act="tablock" data-v="${k}" aria-label="${t} · not open yet">${icon(k)}<span>${t}</span><i class="tlki" aria-hidden="true">${typeof TLOCK_PX!=="undefined"?TLOCK_PX:""}</i></button>`:`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav>${typeof bustBannerHTML==="function"?bustBannerHTML():""}</header>
   <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · Week ${Math.min(G.week,52)}</h1>${G.casual?qhubHTML():({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
@@ -10315,6 +10315,9 @@ function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.prese
    and her fight plan is filled with the coach's pick, so nothing asks to be confirmed. Untick any time. */
 const autoOn=f=>!!(f&&f.autoTr&&gameWeek(G)<=f.autoTr);
 const autoLeft=f=>autoOn(f)?f.autoTr-gameWeek(G)+1:0;
+/* v1.91.526: how many of our fighters fight this week — the End Week button then reads "ขึ้นชก" */
+const EW_GLOVE=`<svg class="ewglove" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a0f18" d="M2 1h5v1h1v1h1v4H8v1H7v1H2V8H1V2h1z"/><path fill="#e23b3b" d="M2 2h5v1h1v4H7v1H2V7H1V3h1z"/><path fill="#ff8a7a" d="M3 2h2v1H3z"/><path fill="#f2ede4" d="M2 8h5v1H2z"/></svg>`;
+const fightsNow=()=>{try{return (G.bookings||[]).filter(b=>b&&b.week===G.week&&G.F[b.a]&&G.F[b.a].camp==="player").length;}catch(e){return 0;}};
 const trLocked=f=>f?(f.lockWeek===gameWeek(G)||autoOn(f)||isAway(G,f.id)):false;
 const handLocked=f=>!!f&&f.lockWeek===gameWeek(G)&&!autoOn(f);
 function autoPlans(){if(!G||!G.bookings)return;for(const b of G.bookings){const f=G.F[b.a];if(!f||f.camp!=="player"||b.planSet||!autoOn(f))continue;
@@ -10562,8 +10565,8 @@ function albBoxesHTML(){const P=f=>{const A=Object.keys(CARDS).filter(k=>f(CARDS
   const tile=(box,img,name,sub,btn,soon)=>`<button class="gbtile ${box}${soon?" soon":""}" ${soon?"disabled":`data-act="gopen" data-v="${box}"`} style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 30%,rgba(14,10,24,.35)),url(${ASSET+img})"><b>${name}</b><small>${sub}</small><i>${btn}</i></button>`;
   if(typeof xmasOn==="function"&&xmasOn()){const [o,a]=P(C=>C.xg),fr=G.xmasFree||0;T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box",`Until 4 Jan · ${o}/${a} more`,fr?`Free ${fr}`:`${XG_COST}✦`));}
   else if(typeof xmasSoon==="function"&&xmasSoon())T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box","Opens 4 Dec","🔒",1));
-  if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Until 7 Dec · ${o}/${a} more`,`${LG_COST}✦`));}
-  else if(typeof loySoon==="function"&&loySoon())T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box","Opens 18 Nov","🔒",1));
+  if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Until ${dayTxt(LOY_FEST.to)} · ${o}/${a} more`,`${LG_COST}✦`));}
+  else if(typeof loySoon==="function"&&loySoon())T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Opens ${dayTxt(LOY_FEST.from)}`,"🔒",1));
   {const [o,a]=P(C=>!C.lg&&!C.xg);T.push(tile("n","bg_fair.webp","🎰 Gacha box",`Regular cards · ${o}/${a} more`,`${GACHA_COST}✦`));}
   const has=f=>Object.keys(CARDS).some(k=>f(CARDS[k])&&cardOpen(G,k)&&((G.cards||{})[k]||UI.albAll)),F=[["all","All"],["n","Normal"]].concat(has(C=>C.lg)?[["loy","Loy Krathong"]]:[]).concat(has(C=>C.xg)?[["xmas","Christmas"]]:[]),AF=UI.albF||"all";
   return `<div class="gbtiles">${T.join("")}</div>${F.length>2?`<div class="albf" role="tablist">${F.map(([k,n])=>`<button class="${AF===k?"on":""}" role="tab" aria-selected="${AF===k}" data-act="albf" data-v="${k}">${n}</button>`).join("")}</div>`:""}`;}
@@ -12823,7 +12826,7 @@ const ACT={
   closeModal:()=>{const m=UI.modal;if(m&&m.type==="stylehelp"&&m.back){UI.modal=m.back;render();return;} /* the style help sheet goes back to where it was opened */if(m&&/^xmas(gang|tum)$/.test(m.type)&&typeof xopenHub==="function"&&xmasOf(G)&&(G.mail||[]).some(x=>x.ev==="xmas")){xopenHub();return;} /* v1.91.379 (Man): ✕ on the Santa siege / fake-reindeer page goes back to the Christmas event page, not the camp */if(m&&m.type==="letter"&&m.box){ACT.mail();return;} /* v1.91.517 (Man): ✕ on any letter opened from the mailbox goes back to the mailbox */if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
   trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("level");save();render();const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name} now uses the hidden power "${t.name}"`);},
-  gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"The Christmas box opens at noon on 4 Dec":"The Christmas box is closed. See you next year");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?"The Loy Krathong gacha opens Nov 18 at 00:00":"The Loy Krathong machine is closed. See you next festival!");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
+  gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"The Christmas box opens at noon on 4 Dec":"The Christmas box is closed. See you next year");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?`The Loy Krathong gacha opens ${dayTxt(LOY_FEST.from)}`:"The Loy Krathong machine is closed. See you next festival!");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
   gpull:()=>{if(GB.st)return;const cost=gbCost();if((G.dust||0)<cost){AU.sfx("ui");toast(`Not enough stardust. You need ${cost}✦ · earn it by winning fights, getting new cards and breaking down spares`);return;}
     const r=GB.box==="loy"?loyPull(G):GB.box==="xmas"?xmasPull(G):gachaPull(G);if(!r)return;save();const rr=CARDS[r.id].r;
     GB.st={res:r,id:r.id,r:rr,T:gbTimeline(rr),t0:performance.now(),fired:{},upg:rr==="SSR"&&Math.random()<.5};GB.ps=[];UI.gq=false;
@@ -15097,6 +15100,15 @@ function evTest(){try{return !/github\.io$/.test(location.hostname)||/evtest/.te
 /* v1.91.363 (Man): Quick Mode is a closed one-year run — no live calendar events (Christmas, Loy Krathong, thieves) in it */
 const liveEvOff=()=>typeof G!=="undefined"&&!!G&&!!G.casual;
 function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+/* v1.91.526 (Man, 24 Dec: "ตั้งให้วนมาตามวันปีจริงไปเลย"): the festivals come round every real year by themselves.
+   Loy Krathong follows the moon (full moon of the 12th Thai month), so its real dates are listed — add more years before 2041; a year past the list uses 15 Nov.
+   A festival's "current" window stays the last one until 30 days before the next, so "opens on…" only shows shortly before and "closed" the rest of the year. */
+const LOY_DAY={2026:"11-24",2027:"11-13",2028:"11-01",2029:"11-20",2030:"11-09",2031:"10-30",2032:"11-17",2033:"11-06",2034:"11-25",2035:"11-14",2036:"11-03",2037:"11-22",2038:"11-11",2039:"10-31",2040:"11-18"};
+const dayAdd=(s,n)=>{const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10);};
+const loyDay=y=>`${y}-${LOY_DAY[y]||"11-15"}`;
+const festYear=fromOf=>{const t=todayStr();let y=+t.slice(0,4);while(y>2026&&t<dayAdd(fromOf(y),-30))y--;return Math.max(2026,y);};
+const loyFrom=y=>dayAdd(loyDay(y),-6),loyYr=()=>festYear(loyFrom),xmasYr=()=>festYear(y=>`${y}-12-04`);
+const dayTxt=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString({en:"en-GB",ja:"ja-JP"}[typeof CUR_LANG!=="undefined"?CUR_LANG:"th"]||"th-TH",{day:"numeric",month:"short"});};
 const LOY_LADDER=["gang1","gang1","gang2","gang2","gang3","gang3","gang4","gang6","gang5"];
 const LOY_TIERS=[["gold","Gold",1200],["silver","Silver",800],["bronze","Bronze",400]]; /* v1.89.31: easier so most players see more than one ending */
 const loyOf=G=>(G.ev||{}).loy||null;
@@ -15116,6 +15128,7 @@ function kruRedeem(v){const w=kruWeek();for(const wk of [w,w-1])for(const tier o
     G.kru.push(v);if(G.kru.length>40)G.kru.shift();const n=KRU_DUST[tier];G.dust=(G.dust||0)+n;save();AU.sfx("level");
     toast(tier==="W"?`Coach Daeng's prize for the challenge winner: Stardust ✦ ${n}`:`Thanks for joining the challenge! Stardust ✦ ${n}`);return true;}
   if(/^KRU[PW][0-9A-Z]{5}$/.test(v)){toast("This Coach Daeng code has expired. Catch next week's challenge!");return true;}return false;}
+const loyInvite=G=>addMail(G,{kind:"event",ev:"loy",from:"Auntie Taew, som tam stall by the temple",title:"Loy Krathong at the floating market tonight!",body:"Manager dear, tonight I'm selling krathong at the floating-market fair. Bring the girls! Lots of food, and the som tam's on me! But I hear the helmet gang plans to make trouble… I'd feel much safer with you all there."});
 function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v)return;let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
   if(!R&&kruRedeem(v))return;
   if(!R){AU.sfx("miss");toast("Code not found. Check the spelling and try again");return;}
@@ -15123,8 +15136,8 @@ function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!
   if(R.k==="gate"){G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}save();AU.sfx("level");toast("Year 2 unlocked!");return;}
   if(R.k==="loy"){const t=todayStr();if(!evTest()){if(t<R.from){toast("This code opens on Nov 18. Watch the page and Discord for the announcement");return;}/* v1.89.19: the Loy Krathong code stays redeemable after the festival (only the gacha machine is seasonal) */}
     if(loyOf(G)){toast("This save already used that code. Find the invitation in your mailbox");return;}
-    G.ev=G.ev||{};G.ev.loy={got:G.week,season:G.season||1,best:0,tiers:{},runs:0};
-    addMail(G,{kind:"event",ev:"loy",from:"Auntie Taew, som tam stall by the temple",title:"Loy Krathong at the floating market tonight!",body:"Manager dear, tonight I'm selling krathong at the floating-market fair. Bring the girls! Lots of food, and the som tam's on me! But I hear the helmet gang plans to make trouble… I'd feel much safer with you all there."});
+    G.ev=G.ev||{};G.ev.loy={got:G.week,season:G.season||1,best:0,tiers:{},runs:0,yr:loyYr()};
+    loyInvite(G);
     G.chatIn=G.chatIn||{};for(const id of CANON_IDS){const f=G.F[id];if(f&&f.met&&(f.bond||0)>=8&&!G.chatIn[id])G.chatIn[id]=G.week;}
     save();AU.sfx("level");toast("You got a Loy Krathong event invitation! Check your mailbox");}}
 /* v1.89.26: fetch the event's art up front (sprites, specials, ring art, portraits) so the first scene and bout don't pop in */
@@ -15389,7 +15402,7 @@ Object.assign(ACT,{
 /* ===== v1.81: Loy Krathong round 2 — Thai-dress scenes, SR cards, the krathong thief, the otter, Thai dress off-stage ===== */
 const LOY_CARDS=["lk_kati","lk_mali","lk_rin","lk_ploy","lk_fah"];
 (()=>{
-const LOY_HINT="Loy Krathong 2026 event · from the Riverside Brawl",LG_HINT="Loy Krathong gacha · festival only, Nov 18 – Dec 7";
+const LOY_HINT="Loy Krathong event · from the Riverside Brawl",LG_HINT="Loy Krathong gacha · open during the festival every year";
 const T=(n,f,t)=>({n,f,l:"thai",t}),N=t=>({n:"nar",t}),P=(who,t)=>({n:"npc",who,t});
 Object.assign(CARDS,{
  lk_kati:{c:"kati",r:"SR",ev:1,t:"Lost at Loy Krathong",hint:LOY_HINT,bg:"loy_night",need:()=>false,steps:[
@@ -15582,7 +15595,7 @@ const loyThaiLook=G=>!!(G&&G.ev&&G.ev.loy&&G.ev.loy.tiers&&G.ev.loy.tiers.silver
 const THIEF_WK=[24,27];
 /* v1.90.8 (Man): Tum comes (1) once a real day 20–23 Nov 2026, (2) every week for the 4 game weeks after you first start the riverside brawl —
    saves that already played it without meeting him get those 4 weeks from now — and (3) game weeks 24–27 every year (was 24–28) */
-const THIEF_DAYS=["2026-11-20","2026-11-23"];
+const THIEF_DAYS={get 0(){return dayAdd(loyDay(loyYr()),-4);},get 1(){return dayAdd(loyDay(loyYr()),-1);}}; /* the four days before Loy Krathong, every year (2026: 20–23 Nov) */
 const thiefDaily=()=>{if(liveEvOff())return false;const t=todayStr();return t>=THIEF_DAYS[0]&&t<=THIEF_DAYS[1];};
 const thiefWin=G=>{const L=loyOf(G);if(!L)return false;const w=absWeek(G);return (G.week>=THIEF_WK[0]&&G.week<=THIEF_WK[1])||(L.thiefFrom!=null&&w>=L.thiefFrom&&w<L.thiefFrom+4);};
 /* v1.90.9 (Man): the real-day visits go to Tuy, Tum's younger brother (red mask, own sprite + portrait) — stronger, 3 rounds, bigger reward, once a real day.
@@ -15592,7 +15605,7 @@ const thiefReady=G=>{const L=loyOf(G);return thiefOn(G)&&L.thiefWk!==absWeek(G);
 const thiefAgain=G=>"back next week";
 const tuyOn=G=>!!loyOf(G)&&thiefDaily();
 const tuyReady=G=>{const L=loyOf(G);return tuyOn(G)&&L.tuyDay!==todayStr();};
-function thiefFix(G){const L=loyOf(G);if(!L)return;if(L.thiefFrom==null&&L.runs>0&&L.thiefWk==null)L.thiefFrom=absWeek(G);thiefMail(G);tuyMail(G);}
+function thiefFix(G){const L=loyOf(G);if(!L)return;loyYear(G);if(L.thiefFrom==null&&L.runs>0&&L.thiefWk==null)L.thiefFrom=absWeek(G);thiefMail(G);tuyMail(G);}
 function tuyMail(G){if(!tuyReady(G))return;if((G.mail||[]).some(m=>m.ev==="tuy"&&!m.done&&!m.expired))return;
   addMail(G,{kind:"event",ev:"tuy",from:"Auntie Taew, som tam stall by the temple",title:"Tum's little brother Tuy is here!",exp:G.week+1,
     body:"Manager dear, it's not Tum this time. It's his little brother, Tuy the Red Mask, and he's worse than his brother. Carried off a whole sack of krathongs. Auntie only ever sees him around these few days. Send your best kids to help, would you?"});}
@@ -15607,7 +15620,7 @@ function evThief(G,f,tuy){const K=QK.gang1,target=Math.max(6,thiefBase(G,f)*(tuy
   for(const [x] of ATTRS)a[x]=clamp(t+(K.tilt[x]||0)+(rng()*1.2-.6),3,19.5);const id="q_evthief";
   const nm=tuy?LOY_TUY.name:LOY_THIEF.name;const o=baseFighter(id,{name:nm,full:nm,div:"X",camp:"quest",color:tuy?"#a8202c":"#6b7a2e",potential:t+2,a});
   o.vet=Math.min(12,Math.max(0,target-ovr(a)));o.nlsk=QSK.gang.slice(0,tuy?3:2);o.sprite=tuy?"thief2":"thief";o.kind="gang1";o.grp="gang";o.lvl=campLv(G)+(tuy?2:1);o.fatigue=0;o.morale=70;G.F[id]=o;return id;}
-function thiefHTML(){const pool=gauntPool(),tuy=UI.thiefK==="tuy";return `${tuy?`<h2>Catch Tuy the Red Mask</h2><p class="meta">A 3-round bout, no injuries · tougher than Tum, bigger rewards · win for EXP and stardust ✦ (a little stardust even if you lose) · only on 20–23 Nov, once a day</p>`:`<h2>Catch the Krathong Thief</h2><p class="meta">A 2-round bout, no injuries · win for EXP and stardust ✦ (a little stardust even if you lose) · Tum gets tougher as your camp does · only during Loy Krathong, once a week</p>`}
+function thiefHTML(){const pool=gauntPool(),tuy=UI.thiefK==="tuy";return `${tuy?`<h2>Catch Tuy the Red Mask</h2><p class="meta">A 3-round bout, no injuries · tougher than Tum, bigger rewards · win for EXP and stardust ✦ (a little stardust even if you lose) · only on ${dayTxt(THIEF_DAYS[0])} – ${dayTxt(THIEF_DAYS[1])}, once a day</p>`:`<h2>Catch the Krathong Thief</h2><p class="meta">A 2-round bout, no injuries · win for EXP and stardust ✦ (a little stardust even if you lose) · Tum gets tougher as your camp does · only during Loy Krathong, once a week</p>`}
   <div class="gpick">${pool.map(f=>`<button class="gpk" data-act="thiefgo" data-v="${f.id}">${faceImg(f)}<span><b>${esc(f.name)}</b><small>${isLoyGuest(f)?"Guest · ":""}Lv.${f.lvl}</small></span></button>`).join("")}</div>
   <div class="center endbtns"><button class="btn" data-act="closeModal">Later</button></div>`;}
 function thiefGo(fid){const L=loyOf(G);if(!L)return;const f=G.F[fid];if(!f)return;UI.modal=null;const tuy=UI.thiefK==="tuy",X=tuy?LOY_TUY:LOY_THIEF;
@@ -15638,7 +15651,9 @@ Object.assign(ACT,{
 });
 
 /* ===== v1.82: code-content replay in settings + the Loy Krathong gacha (festival only) ===== */
-const LOY_FEST={from:"2026-11-18",to:"2026-12-07"};
+const LOY_FEST={get from(){return loyFrom(loyYr());},get to(){return dayAdd(loyDay(loyYr()),13);}}; /* 2026: 18 Nov – 7 Dec */
+/* a save that already has the event is invited again every real year; scores, outfits and cards stay */
+function loyYear(G){const L=loyOf(G);if(!L||G.casual||!loyFest())return;const y=loyYr();if((L.yr||2026)>=y)return;L.yr=y;G.mail=(G.mail||[]).filter(m=>m.ev!=="loy");loyInvite(G);}
 function loyFest(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=LOY_FEST.from&&t<=LOY_FEST.to);}
 const LG_COST=30,LG_PITY=10;
 function loyPull(G){if(!loyFest()||(G.dust||0)<LG_COST)return null;G.dust-=LG_COST;G.lgPity=(G.lgPity||0)+1;G.lgPulls=(G.lgPulls||0)+1;G.cards=G.cards||{};
@@ -15650,14 +15665,14 @@ function loyPull(G){if(!loyFest()||(G.dust||0)<LG_COST)return null;G.dust-=LG_CO
 // v1.87.3: before the festival the box is on show but locked, with its opening time
 function loySoon(){if(liveEvOff())return false;const t=todayStr();return !evTest()&&t<LOY_FEST.from;}
 function loyGachaHTML(){if(loySoon()){const all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
-    return `<div class="gacha loyg soon"><span><b class="goldt">Loy Krathong gacha</b> <small>Opens Nov 18 at 00:00 until Dec 7 · Thai-dress cards: ${all} cards · save up your stardust</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens Nov 18</button></div>`;}
+    return `<div class="gacha loyg soon"><span><b class="goldt">Loy Krathong Machine</b> <small>Open ${dayTxt(LOY_FEST.from)} to ${dayTxt(LOY_FEST.to)} · Thai-dress cards ${all} cards · save up your stardust</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens ${dayTxt(LOY_FEST.from)}</button></div>`;}
   if(!loyFest())return "";const own=Object.keys(CARDS).filter(k=>CARDS[k].lg&&(G.cards||{})[k]).length,all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
-  return `<div class="gacha loyg"><span><b class="goldt">Loy Krathong Machine</b> <small>Open until Dec 7 only · Thai-dress cards ${own}/${all} cards · guaranteed SSR in ${Math.max(1,LG_PITY-(G.lgPity||0))} left · cards you get stay in your album forever</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 Loy Krathong machine ${LG_COST}✦</button></div>`;}
+  return `<div class="gacha loyg"><span><b class="goldt">Loy Krathong Machine</b> <small>Open until ${dayTxt(LOY_FEST.to)} only · Thai-dress cards ${own}/${all} cards · guaranteed SSR in ${Math.max(1,LG_PITY-(G.lgPity||0))} left · cards you get stay in your album forever</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 Loy Krathong machine ${LG_COST}✦</button></div>`;}
 function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(!L&&!X)return "";
-  return `<div class="set"><span><b>Code content</b><small>Go back to events you unlocked with a code at any time</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">Christmas 2026 ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">Loy Krathong 2026 ▸</button>`:""}</span></div>`;}
+  return `<div class="set"><span><b>Code content</b><small>Go back to events you unlocked with a code at any time</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">Christmas ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">Loy Krathong ▸</button>`:""}</span></div>`;}
 function loyHubHTML(){return `<h2>Riverside Brawl on Loy Krathong Night</h2><p class="meta">Event from code LOYKRATHONG69 · replay the brawl, rewatch the opening and endings, and catch the thief here</p><div class="center endbtns col">${evMailAct({})}</div>${loyGachaHTML()}`;}
 Object.assign(ACT,{
-  loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast("The Loy Krathong gacha opens Nov 18 at 00:00");else if(!loyFest())toast("The Loy Krathong machine is closed. See you next festival!");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
+  loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast(`The Loy Krathong gacha opens ${dayTxt(LOY_FEST.from)}`);else if(!loyFest())toast("The Loy Krathong machine is closed. See you next festival!");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
   loyhub:()=>{UI.modal={type:"loyhub"};render();},
   xmhub:()=>{const m=(G.mail||[]).find(x=>x.kind==="event"&&x.ev==="xmas");if(m)ACT.mopen({v:m.id});else{UI.modal={type:"xmhub"};render();}}, /* v1.91.520 (Man): the Christmas event was missing from the code list */
 });
@@ -21215,7 +21230,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
    for the kids' party (story scenes in the Christmas outfits), a gift-handing mini-game with three endings, a walk under the
    city lights with one girl, and a seasonal gacha machine. Event and machine run 20 Dec – 4 Jan; the code works any time.
    Cast: the five heroines + Kru Daeng in every save; Baiyok (once she is free), Pailin (once met) and Nang Tani (shrine built) join. */
-const XMAS_FEST={from:"2026-12-04",to:"2027-01-04"}; /* Man (3 Dec 2026): opens 4 Dec, the day of release; the round-up still waits for 25 Dec */
+const XMAS_FEST={get from(){return xmasYr()+"-12-04";},get to(){return (xmasYr()+1)+"-01-04";}}; /* v1.91.526 (Man): every real year */ /* Man (3 Dec 2026): opens 4 Dec, the day of release; the round-up still waits for 25 Dec */
 /* Man (3 Dec 2026): the event opens at noon on 4 Dec, together with Coach Daeng's announcement */
 const xmasBeforeNoon=()=>todayStr()===XMAS_FEST.from&&new Date().getHours()<12;
 function xmasOn(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=XMAS_FEST.from&&t<=XMAS_FEST.to&&!xmasBeforeNoon());}
@@ -21236,12 +21251,17 @@ const xmasNewLook=ids=>{G.newLook=G.newLook||{};for(const id of ids)if(G.F[id])G
 const XW_NEED=3;
 
 /* ---------- code + letter ---------- */
+const xmasInvite=G=>addMail(G,{kind:"event",ev:"xmas",from:"Teacher Nuch · Ban Doi Hom School",title:"Could We Borrow a Camp of Santas?",
+    body:"Dear manager of Sirichai camp, every year on the 24th our school throws a Christmas party for the kids. This year our usual Santa (Uncle Chan, the caretaker) has a bad back and can't bend down to hand out presents in the suit. Forty-odd kids from Grades 1–6 have already written letters asking for presents, and the gifts donated by the villagers are all wrapped — we just need someone to hand them out. Many of the kids watch the Sirichai girls fight on community TV. If you could bring them along as Santas, the kids would be so happy. P.S. The school has a Santa suit ready, but only one in adult size"});
 function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("This code opens at noon on 4 Dec · follow the page and Discord for the announcement");return;}
   if(xmasOf(G)){toast("This save has already used this code. Check the letter in your mailbox");return;}
-  G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0};
-  addMail(G,{kind:"event",ev:"xmas",from:"Teacher Nuch · Ban Doi Hom School",title:"Could We Borrow a Camp of Santas?",
-    body:"Dear manager of Sirichai camp, every year on the 24th our school throws a Christmas party for the kids. This year our usual Santa (Uncle Chan, the caretaker) has a bad back and can't bend down to hand out presents in the suit. Forty-odd kids from Grades 1–6 have already written letters asking for presents, and the gifts donated by the villagers are all wrapped — we just need someone to hand them out. Many of the kids watch the Sirichai girls fight on community TV. If you could bring them along as Santas, the kids would be so happy. P.S. The school has a Santa suit ready, but only one in adult size"});
+  G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0,yr:xmasYr()};
+  xmasInvite(G);
   save();AU.sfx("level");toast("A letter from Ban Doi Hom School! Check your mailbox");}
+/* v1.91.526 (Man): next December the same save starts a new round — the joy gauge, its rewards and the finale can be earned again and Kru Nuch writes again; best scores, medals, outfits, hat, theme and cards stay */
+function xmasYear(G){const L=xmasOf(G);if(!L||G.casual||!xmasOn())return;const y=xmasYr();if((L.yr||2026)>=y)return;L.yr=y;L.pts=0;L.fin=0;L.xw=[];L.xdec=0;L.grun=null;L.gdays=0;
+  if(L.rew)for(const k of Object.keys(L.rew))if(/^t\d+$/.test(k))delete L.rew[k];
+  if(G.flags){delete G.flags.xpop;delete G.flags.xpopN;}G.mail=(G.mail||[]).filter(m=>!["xmas","xtum","xrem"].includes(m.ev));xmasInvite(G);}
 const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasOn()&&L.day!==todayStr();}; /* = the first round of the day (fills the joy meter) */
 /* v1.91.319 (Man): the gift game can be played again and again, like the Loy Krathong gauntlet — only the first round of the day fills the joy meter and gives the daily dust */
 const xmasCan=G=>!!xmasOf(G)&&xmasOn();
@@ -21611,13 +21631,13 @@ function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div
 /* ---------- v1.91.288 (Man): the Christmas Day brawl with the Gold Helmet's fake Santas + Tum the reindeer thief ----------
    Both open once the school party is done (L.runs>0). The fake Santas: three bouts in a row from 25 Dec (once a real day),
    one girl per bout, lose and the night ends. Tum: one 2-round bout once a real day for the whole festival. No injuries (ev bouts). */
-const XMAS_GANG_FROM="2026-12-25";
+const xgangFrom=()=>xmasYr()+"-12-25";
 /* v1.91.319 (Man): the round-up opens after three days of handing out gifts (the 25th was too late — everyone is busy that day); the 25th still opens it for everyone */
 const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="undefined"&&G?xmasOf(G):null;
 /* v1.91.319 (Man): with the gift game replayable, the round-up opens once the gifts reach the top step ("นวมคู่แรก") on at least the second day of handing out gifts — keeps a reason to come back tomorrow; the 25th opens it for everyone */
 /* v1.91.474 (Man, 15 Dec): PostHog showed 13 of 17 players hand out gifts on one day only, so the round-up never opened for them — reaching the top step is enough now */
 const XG_DAYS=1,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
-const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=XMAS_GANG_FROM);
+const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=xgangFrom());
 const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}”".replace("{t}",XMAS_TIERS[2].n);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
@@ -22027,8 +22047,8 @@ function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.t
 /* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
-const XFIN_DAY="2026-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
-const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=XFIN_DAY||evTest());};
+const xfinDay=()=>xmasYr()+"-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
+const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=xfinDay()||evTest());};
 const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name stitched at the wrist."],["flustered","…the letters are a bit crooked. The needle was stubborn."]],
  mali:[["happy","Gingerbread cookies~ Mali baked them at 5 am. The one shaped like you is the biggest."],["happy","Don't eat them all yourself~ share some with Kru Daeng."]],
  rin:[["happy","The camp's statistics for the whole year. Every fight, every decision you made."],["flustered","I wrote a summary on the last page… don't read it in front of me."]],
@@ -22126,7 +22146,7 @@ function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun"
   if(sw){const f=G.F[sw];return [XN(`Everyone heads off to bed, leaving ${f.name} sitting with you, clearing the plates at the table in the yard.`),{n:sw,f:"happy",l:lk(sw),relook:true,t:XFIN_PACT[sw]},XN(`🤝 ${f.name} clinks mugs of Ovaltine with you, then helps you carry the table back.`)];}
   return [];}
 /* the letter: every save, from the day the finale opens */
-function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<XFIN_DAY||!xmasOn())return;G.flags.xfunMail=1;
+function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!xmasOn())return;G.flags.xfunMail=1;
   addMail(G,{kind:"event",ev:"xfun",from:"Kru Daeng",title:"Your Christmas gift is waiting in the finale",
     body:"This year I had funny costumes made for everyone in camp: a Christmas tree, a snowman, a reindeer, a gift box, gingerbread, a bell and a penguin. You can wear them in training and in fights. Fill the Christmas happiness bar, then come watch Christmas night at camp. Your gift is waiting there · And the costume party photo I sneaked, I've put in this letter. It's a free card for every camp"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
@@ -22209,7 +22229,7 @@ function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin)return;c
   addMail(G,{kind:"event",ev:"xrem",from:"Teacher Nuch · Ban Doi Hom School",title:"The Christmas event is still waiting for you today",body:"Hello, manager! Today there are still "+R.length+" things you can still do.\n\n"+R.map(x=>"• "+x).join("\n")+"\n\nThe children send their thanks to Sirichai camp."});}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 Go to the Christmas page</button>`;return _a(m);};}
 ACT.xremgo=()=>{const m=(G.mail||[]).find(x=>x.ev==="xrem");if(m){m.read=true;m.done=true;}xopenHub();};
-{const _f=thiefFix;thiefFix=function(G){_f(G);try{xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){console.error("xtum mail",e);}};}
+{const _f=thiefFix;thiefFix=function(G){_f(G);try{xmasYear(G);xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){console.error("xtum mail",e);}};}
 {const _e=evSettle;evSettle=function(m){if(m&&!m.done&&m.kind==="event"&&m.ev==="xtum"&&!xtumReady(G))m.done=true;return _e(m);};}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xtum"){const L=xmasOf(G);return m.done||!L||!xtumReady(G)?`<p class="meta center">Reindeer caught · Christmas joy added to the gauge</p>`:`<button class="btn primary" data-act="xtumopen">🦌 Go catch ${xthief(L).name.split(" ")[0]}</button><p class="meta center">2-round fight, no injuries · Win: Christmas joy +60 (lose: +20)</p>`;}return _a(m);};}
 /* the manager's Santa hat (chibi) and the Christmas camp-card theme */
@@ -22224,8 +22244,8 @@ function xpopHTML(){const L=xmasOf(G),own=xmasPool(G).filter(k=>(G.cards||{})[k]
    <div class="xpbtns">${L?`<button class="btn primary" data-act="xpopgo">Go to the event</button>`:`<button class="btn primary" data-act="xpopgo">Use the code and join</button>`}<button class="btn gold" data-act="xpopbox">🎄 See the Christmas box</button></div>
    <button class="btn ghost sm" data-act="closeModal">Later</button></div>`;}
 /* v1.91.395 (journey test): the poster shows once per device, not once per save; the event stays in the mail and the event button */
-const xpopSeen=()=>{try{localStorage.setItem("mtm_xpop_seen","1");}catch(e){}};
-const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!(function(){try{return localStorage.getItem("mtm_xpop_seen");}catch(e){return null;}})()&&((G.flags&&G.flags.xpopN)||0)<3&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&!newQuiet(G)&&obOpen("xpop"));}catch(e){return false;}};
+const xpopSeen=()=>{try{localStorage.setItem("mtm_xpop_seen",String(xmasYr()));}catch(e){}};
+const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!(function(){try{const v=+localStorage.getItem("mtm_xpop_seen")||0;return v&&(v>1?v:2026)>=xmasYr();}catch(e){return null;}})()&&((G.flags&&G.flags.xpopN)||0)<3&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&!newQuiet(G)&&obOpen("xpop"));}catch(e){return false;}};
 /* Man (3 Dec 2026): light snow over the game while the event runs; off in scenes and fights, with reduced motion, or from Settings */
 let xrDay="";
 /* the v2.2 "what's new" card is the Christmas popup in the game (Rin posts the long version on Discord) */
@@ -22236,7 +22256,7 @@ function xsnowSync(){try{let el=document.getElementById("xsnow");const rm=typeof
   for(let i=0;i<26;i++){const x=(i*37+11)%100,d=9+(i*7)%9,dl=-((i*13)%17),z=2+(i*5)%4,o=(.3+(i%4)*.12).toFixed(2);
     s+=`<i style="left:${x}%;width:${z}px;height:${z}px;opacity:${o};animation-duration:${d}s,${(d/3).toFixed(1)}s;animation-delay:${dl}s,${dl}s"></i>`;}
   el.innerHTML=s;document.body.appendChild(el);}catch(e){}}
-{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
+{const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xmasYear(G);xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
 const xopenHub=()=>{if(!xmasOf(G))xmasRedeem();const m=(G.mail||[]).find(x=>x.ev==="xmas");if(m){UI.modal={type:"letter",id:m.id};render();save();}};
 Object.assign(ACT,{xpopgo:()=>{G.flags.xpop=1;xpopSeen();UI.modal=null;xopenHub();},xpopbox:()=>{G.flags.xpop=1;xpopSeen();UI.modal=null;if(!xmasOf(G))xmasRedeem();ACT.gopen({v:"xmas"});},xhome:()=>xopenHub(),xpopshow:()=>{UI.modal={type:"xpop"};render();}});
 {const _cm=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="xpop"&&G){G.flags=G.flags||{};G.flags.xpop=1;xpopSeen();}return _cm.apply(this,arguments);};}
@@ -23865,17 +23885,23 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   /* first level-up: ring one "+" so the skill page isn't a wall */
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="lvgo"]'))
     return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"You got <b>skill points</b>! Tap <b>Learn skills</b>"};
+  /* v1.91.526 (Man: "too many steps before the first fight — teach it short"): week 1 is only Fights tab → accept → ขึ้นชก.
+     Kati's week-1 training is set for her (balanced, gtW1Auto); how to train is taught in week 2, after she has fought. */
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
-    if(UI.modal&&UI.modal.type==="drill")return {k:"w1_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>":"Training done. Press <b>OK</b>."};
-    if(UI.modal&&UI.modal.type==="tpick"&&!trLocked(k))return {k:"w1_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Confirm</b>"};
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"Tap <b>End the week</b>"};
     if(UI.modal)return null;
-    if(!trLocked(k)){if(UI.tab!=="train")return {k:"w1_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"First, let's train <b>Kati</b>"};
-      return {k:"w1_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}
     const o=(G.offers||[]).find(x=>x.first);
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to <b>fight</b> tonight"};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"Losing won't hurt your rank. Tap <b>Accept</b>"};}
-    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:"Ready. Let's fight!"};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"Tap <b>Fight!</b> Let's go!":"Tap <b>End week</b>"};}
+  /* v1.91.526: week 2 — now that she has fought, set her training (short: Train tab → programme → confirm) */
+  if(G.week===2&&!gtDone("t2")){const k=G.F.kati;
+    if(!k||k.camp!=="player"||trLocked(k)){gtMark("t2");}
+    else{if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>":"Tap <b>Next</b>"};
+      if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Confirm</b>"};
+      if(UI.modal)return null;
+      if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"Want to win the next fight? <b>Train</b> her up"};
+      return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}}
   if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"Tap <b>Confirm</b>"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"Try the <b>special class</b>: instant cash"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new on <b>Home</b>"};
     return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"One <b>camp activity</b> a week"};}}
@@ -23941,7 +23967,23 @@ Object.assign(ACT,{gtnext:d=>{gtMark(d.v);try{save();}catch(e){}render();},
 {const _ln=ACT.learn;if(_ln)ACT.learn=function(){if(gtOn())gtMark("lv");return _ln.apply(this,arguments);};}
 {const _cg=ACT.cgo;ACT.cgo=function(){if(gtOn()&&UI.fight&&UI.fight.b&&UI.fight.b.id===GT_BOUT&&UI.fight.pick)gtMark("f_corner");return _cg.apply(this,arguments);};}
 {const _t=tick;tick=function(){const U=UI.fight;if(U&&U.stage==="playing"&&gtHold()){clearTimeout(U.timer);U.timer=setTimeout(tick,250);return;}return _t.apply(this,arguments);};}
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{gtPaint();}catch(e){}return r;};}
+/* v1.91.526: in week 1 of a guided camp Kati's training is set for her (her current programme, confirmed), so the first fight comes first */
+function gtW1Auto(){try{if(!gtOn()||G.week!==1)return;const k=G.F.kati;if(!k||k.camp!=="player"||trLocked(k)||k.injury)return;k.lockWeek=gameWeek(G);k.drillBonus=0;}catch(e){}}
+/* v1.91.526 (Man: "teach it roughly — if the player looks stuck, a finger pops up and points"): a pixel finger taps at the ringed button
+   after a few seconds without a press; for new camps it also points at "ขึ้นชก" when a fight is waiting and nothing happens for a while */
+const GT_FINGER=`<svg viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1b1222" d="M3 0h2v1h1v3h3v1h1v5H9v1H8v1H3v-1H2V9H1V8H0V6h2v1h1V1h0z"/><path fill="#fff" d="M4 1h1v5h1V5h1v1h1V5h1v5H8v1H4v-1H3V9H2V8H1V7h1v1h1V1h1z"/><path fill="#f2c14e" d="M4 1h1v1H4z"/></svg>`;
+let gtIdleT=null,gtIdleK=null;
+function gtFinger(el){document.querySelectorAll(".gt-finger").forEach(e=>e.remove());if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;
+  const d=document.createElement("div");d.className="gt-finger";d.innerHTML=GT_FINGER;const x=Math.min(innerWidth-46,r.left+r.width*.62),y=Math.min(innerHeight-56,r.top+r.height*.55);
+  d.style.left=Math.round(x)+"px";d.style.top=Math.round(y)+"px";document.body.appendChild(d);}
+function gtIdleArm(){ /* re-renders keep the same countdown; only a new step or a press starts it again */
+  let key=null,el=null;
+  if(gtCur&&gtCur.mode==="tap"){key="t:"+gtCur.k;}
+  else{try{if(G&&G.player&&G.gt&&(G.season||1)===1&&gameWeek(G)<=12&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!weekTodo().length&&fightsNow())key="ew:"+gameWeek(G);}catch(e){}}
+  if(key===gtIdleK)return;gtIdleK=key;clearTimeout(gtIdleT);document.querySelectorAll(".gt-finger").forEach(e=>e.remove());if(!key)return;
+  gtIdleT=setTimeout(()=>{if(gtIdleK!==key)return;const t=key[0]==="t"?(gtCur&&gtFind(gtCur)):document.querySelector(".endweek");if(t)gtFinger(t);},key[0]==="t"?3500:9000);}
+if(typeof window!=="undefined")["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{document.querySelectorAll(".gt-finger").forEach(e=>e.remove());gtIdleK=null;setTimeout(()=>{try{gtIdleArm();}catch(e){}},50);},true));
+{const _r=render;render=function(){gtW1Auto();const r=_r.apply(this,arguments);try{gtPaint();gtIdleArm();}catch(e){}return r;};}
 if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint();});addEventListener("scroll",()=>{if(gtCur&&!gtPaint.again){gtPaint.again=2;requestAnimationFrame(()=>{gtPaint();gtPaint.again=0;});}},true);
   /* keys can't jump past a ringed button: only Enter on a "ต่อไป" step goes through */
   document.addEventListener("keydown",e=>{if(!gtCur)return;if(e.key==="Enter"&&gtCur.mode==="info"){e.preventDefault();e.stopImmediatePropagation();ACT.gtnext({v:gtCur.k});return;}if(e.key!=="Tab"){e.preventDefault();e.stopImmediatePropagation();}},true);}
@@ -25791,9 +25833,10 @@ function ui2Decorate(){if(!UI2||typeof document==="undefined")return;
   document.querySelectorAll(".hud .tabs button[data-v]").forEach(b=>{const k=b.dataset.v,s=b.querySelector("svg.ic");if(s&&UI2_ICON[k]&&!s.classList.contains("ui2ic"))s.outerHTML=`<svg class="ic ui2ic" viewBox="0 0 24 24" aria-hidden="true">${UI2_ICON[k]}</svg>`;});
   if(ew&&!ew.dataset.ui2){ew.dataset.ui2="1";const ready=ew.classList.contains("ready"),n=(()=>{try{return weekTodo().length}catch(e){return 0}})(),qq=typeof qqDue==="function"&&qqDue(G);
     /* short label only: the full to-do list is in Kru's line and the warning sheet */
-    const main=qq?ew.textContent.replace(/[▸()]/g,"").trim():CUR_LANG!=="en"?"จบสัปดาห์":"End week",left=n?(CUR_LANG!=="en"?`เหลือ ${n} อย่าง`:`${n} left`):"";
+    const fn=typeof fightsNow==="function"&&!qq?fightsNow():0; /* v1.91.526: a fight this week → "ขึ้นชก" */
+    const main=qq?ew.textContent.replace(/[▸()]/g,"").trim():fn?(CUR_LANG!=="en"?"ขึ้นชก":"Fight!")+(fn>1?` (${fn})`:""):CUR_LANG!=="en"?"จบสัปดาห์":"End week",left=n?(CUR_LANG!=="en"?`เหลือ ${n} อย่าง`:`${n} left`):"";
     ew.classList.add("ui2-ew","ui2-shine");ew.setAttribute("aria-label",ew.textContent.replace(/\s+/g," ").trim());
-    ew.innerHTML=`<span class="ew-t"><b>${main}</b>${ready||!left?'<small class="en">NEXT WEEK</small>':`<small>${esc(left)}</small>`}</span><span class="ew-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></span>`;}
+    ew.innerHTML=`<span class="ew-t"><b>${main}</b>${ready||!left?(fn?'<small class="en">TONIGHT</small>':'<small class="en">NEXT WEEK</small>'):`<small>${esc(left)}</small>`}</span><span class="ew-go" aria-hidden="true">${fn&&typeof EW_GLOVE!=="undefined"?EW_GLOVE:'<svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>'}</span>`;}
   let k=document.querySelector(".ui2-kru");const line=ew?ui2KruLine():"";
   if(ew&&line){if(!k){k=document.createElement("button");k.className="ui2-kru";k.type="button";k.addEventListener("click",()=>{document.documentElement.classList.toggle("ui2-guide");if(UI.tab!=="home"){UI.tab="home";render();}});document.querySelector(".shell")?.appendChild(k);}
     k.innerHTML=`<img src="${faceSrc("coach")}" alt=""><span>${esc(line)}</span>`;k.setAttribute("aria-label",(CUR_LANG!=="en"?"ครูแดง: ":"Kru Daeng: ")+line);}
@@ -26392,7 +26435,7 @@ const funOK=(G,w)=>((G.season||1)>1||G.week>=w)&&gameWeek(G)-((G.flags||{}).funA
 const funMark={fx:G=>{G.flags=G.flags||{};G.flags.funAbs=gameWeek(G);}};
 const funCheer=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+n);};
 EVENTS.push(
- {id:"fun_line",pri:1,look:"casual",bg:"camp_day",when:G=>funOK(G,9)&&inCamp(G,"kati"),steps:[funMark,
+ {id:"fun_line",pri:1,look:"casual",bg:"camp_day",when:G=>funOK(G,9)&&inCamp(G,"kati")&&!G.seen.h_th_monday,steps:[funMark,
   {n:"nar",t:"Six a.m. The group chat \"Sirichai Camp (No Leaving)\" pings. A picture of a lotus, with rainbow letters: \"Happy Monday\""},
   {n:"nar",t:"Five past six. Another one. A rose this time, with glitter running round it"},
   {n:"kati",f:"surprised",l:"casual",t:"Kru, today is Wednesday"},
@@ -26428,7 +26471,7 @@ EVENTS.push(
   {n:"kati",f:"flustered",l:"casual",t:"(whispering) Manager… this one's the free sample, right?"},
   {choice:[{t:"Tell her to down it in one, like a pro",fx:funCheer(3),then:[{n:"kati",f:"sad",l:"casual",t:"It's SO bitter!!"},{n:"nar",t:"Fah laughs so hard the whole shop turns round, while quietly tearing her sixth sugar packet into her own cup"}]},
     {t:"Order two iced pink milks",fx:funCheer(3),then:[{n:"nar",t:"The pink milks arrive. Kati and Fah finish them at the same moment, in six seconds"},{n:"fah",f:"flustered",l:"casual",t:"…I was just helping you finish it! I don't like it or anything!"}]}]}]},
- {id:"fun_scam",pri:1,look:"casual",bg:"camp",when:G=>funOK(G,31)&&inCamp(G,"kati"),steps:[funMark,
+ {id:"fun_scam",pri:1,look:"casual",bg:"camp",when:G=>funOK(G,31)&&inCamp(G,"kati")&&!G.seen.h_th_call,steps:[funMark,
   {n:"nar",t:"Kru Daeng's phone rings in the afternoon. He puts it on speaker because he can't find any other button"},
   {n:"npc",who:"Stern voice on the phone",t:"Sir, there are illegal goods in your parcel. You must transfer money for inspection immediately"},
   {n:"coach",t:"Is that so. Have you eaten yet, child?"},
@@ -26595,4 +26638,238 @@ EVENTS.push(
   {choice:[{t:"Say it's yours",fx:funCheer(3),then:[{n:"nar",t:"Ploy says nothing. That evening there is a hot cup of oolong tea on your desk"},{n:"fah",f:"happy",l:"casual",t:"YOU use ducks!? …That's cute. No! I mean funny!"}]},
     {t:"Look quietly at Ploy",fx:funCheer(3),then:[{n:"ploy",f:"sad",l:"casual",t:"…Ducks are good swimmers. I respect skill"},{n:"nar",t:"And the moment the laundry is in, the rain stops"}]}]}]}
 );
+
+/* v1.91.526 (Man: "more Thai jokes, sprinkle them in"): small, very Thai gags in the slots the game already has —
+   one-off happenings (only on weeks with no story scene), camp banter bubbles and the village news line. No new popups or screens. */
+{const near=(G,k,n)=>{for(const f of roster(G))add(G,f.id,k,n);};
+if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
+ {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2&&!(G.seen&&G.seen.fun_line),steps:[
+  {n:"nar",cg:"coach_mon_card",t:"Monday morning, and every phone in camp buzzes at once. Kru Daeng has sent the group a picture of himself with yellow roses, captioned 'Happy Monday'"},
+  {n:"kati",f:"surprised",l:"casual",t:"Kru only learned to use chat yesterday… and that's seventeen pictures already today"},
+  {n:"coach",t:"Pretty, eh? I picked every one myself. Tomorrow's Tuesday, I've got the pink ones ready"},
+  {choice:[{t:"Send a flower back",fx:G=>near(G,"morale",2),then:[
+    {n:"coach",t:"Hey, you get it! …Now, this button that sent it to everyone in the district. How do I undo that?"},
+    {n:"nar",t:"That afternoon the District Chief, Auntie Taew and the Golden Tiger owner all send Kru Daeng flowers back."}]},
+   {t:"Quietly mute the group",fx:G=>{},then:[
+    {n:"nar",cg:"coach_tue_card",t:"Next day at five in the morning Kru Daeng is standing by your bed. In person, out loud: 'Happy Tuesday.'"}]}]}]},
+ {id:"h_th_truck",look:"casual",bg:"camp_day",need:G=>G.week>=3&&G.cash>=2000,steps:[
+  {n:"nar",t:"An old grocery pickup stops outside, so covered in hanging bags of vegetables you can't see the truck. A crackly speaker calls: 'Fresh greens, fresh mackerel, fresh gossip!'"},
+  {n:"npc",who:"Veggie-truck Uncle",t:"Greens ten baht a bunch, news on your opponents free. I drive past their gyms every morning, I see everything"},
+  {n:"kati",f:"surprised",l:"casual",t:"Really, Uncle?! What's my next opponent like?"},
+  {choice:[{t:"Buy a big bunch and hear the news (฿300)",fx:G=>{G.cash-=300;near(G,"morale",2);},then:[
+    {n:"npc",who:"Veggie-truck Uncle",t:"Heavy kicks! The bag shakes the whole street! …Or hang on, was that the sugarcane truck?"},
+    {n:"nar",t:"The tip is useless, but the cabbage soup that evening is delicious."}]},
+   {t:"No news, just one mackerel (฿50)",fx:G=>{G.cash-=50;},then:[
+    {n:"npc",who:"Veggie-truck Uncle",t:"Mackerel go in pairs. They've been squashed in that basket together since the sea. Split them up and they get lonely"},
+    {n:"kati",f:"sad",l:"casual",t:"Manager… please, let's buy two"}]}]}]},
+ {id:"h_th_mic",look:"casual",bg:"camp_day",need:G=>G.week>=5,steps:[
+  {n:"nar",t:"Half past five. The village loudspeaker comes on. Headman Jamnong finishes his fertiliser announcement and forgets to switch off the mic."},
+  {n:"npc",who:"Village Headman Jamnong (loudspeaker)",t:"…Yes dear, yes. I didn't go anywhere last night, honestly. Just watched the boxing at Sirichai… and no, I did not sneak off for larb"},
+  {n:"kati",f:"surprised",l:"casual",t:"Manager! The whole village can hear him! And our lights were out by eight last night!"},
+  {choice:[{t:"Run and tell him the mic is on",fx:G=>{G.rep+=1;},then:[
+    {n:"npc",who:"Village Headman Jamnong (loudspeaker)",t:"Thank you, dear… Hello, hello, residents. That was just a sound check"},
+    {n:"nar",t:"Nobody in the village believes it, but everyone agrees to pretend."}]},
+   {t:"Make coffee and keep listening",fx:G=>near(G,"morale",3),then:[
+    {n:"nar",t:"The whole camp sits in a circle and listens to the end. Verdict: the headman's wife, by first-round KO."},
+    {n:"coach",t:"Counter timing like hers? She'd have been a champion here years ago"}]}]}]},
+ {id:"h_th_call",look:"casual",bg:"camp",need:G=>G.week>=6&&!(G.seen&&G.seen.fun_scam),steps:[
+  {n:"nar",t:"The camp phone rings. The caller sounds very official, except ten other people behind him are saying the exact same sentence."},
+  {n:"npc",who:"Voice on the phone",t:"Good morning. Your parcel has been seized. It contains forty pairs of illegal boxing gloves. Please transfer money to confirm your identity"},
+  {n:"coach",t:"Forty pairs?! I only ordered two! …What was that account number? Let me write it down"},
+  {n:"kati",f:"angry",l:"casual",t:"Kru, don't transfer anything! It's a phone scam gang!"},
+  {inject:G=>[{choice:[
+   inCamp(G,"rin")?{t:"Hand the phone to Rin",fx:G=>add(G,"rin","bond",2),then:[
+    {n:"rin",f:"happy",l:"casual",t:"Tracking number, your name, and the section of the law, please. …That's three laws you've got wrong so far"},
+    {n:"npc",who:"Voice on the phone",t:"…Ma'am, it's my first day. Is it okay if I quit?"}]}
+   :{t:"Hand the phone to Kati",fx:G=>add(G,"kati","bond",2),then:[
+    {n:"kati",f:"angry",l:"casual",t:"Forty pairs of gloves? Great! Bring them to Sirichai yourself. I'll be waiting in the ring!"},
+    {n:"npc",who:"Voice on the phone",t:"…beep, beep, beep"}]},
+   {t:"Invite the caller to join a class",fx:G=>near(G,"morale",3),then:[
+    {n:"npc",who:"Voice on the phone",t:"Do you have weekend classes? …I sit all day, my back is killing me"},
+    {n:"coach",t:"We do! But come in person. I don't take transfers up front, people might think it's a scam"}]}]}]}]},
+ {id:"h_th_table",look:"casual",bg:"fair",need:G=>G.week>=7,steps:[
+  {n:"nar",t:"Auntie Sai's niece is getting married. Sirichai gets a banquet table right by the speakers. Nobody can hear a word, but everyone hears a dish lid open."},
+  {n:"npc",who:"Auntie Taew",t:"I came prepared: ten takeaway bags and a fistful of rubber bands. Whatever's left over is mine"},
+  {n:"nar",t:"The last prawn sits in the middle of the table. Everyone eyes everyone. Nobody moves first."},
+  {choice:[{t:"Give the prawn to Kati",fx:G=>add(G,"kati","bond",2),then:[
+    {n:"kati",f:"flustered",l:"casual",t:"For me…? Thank you! …Wait, where did the prawn go?"},
+    {n:"npc",who:"Auntie Taew",t:"Oops, I thought that was a leftover (snap of a rubber band)"}]},
+   {t:"Spin the tray away from Auntie Taew",fx:G=>near(G,"morale",3),then:[
+    {n:"nar",t:"The tray spins three times. Auntie Taew circles it three times. Her footwork is so good Kru Daeng stands up to applaud."},
+    {n:"coach",t:"Watch her! THAT is what I call controlling distance"}]}]}]},
+ {id:"h_th_shoe",look:"casual",bg:"temple",need:G=>G.week>=8,steps:[
+  {n:"nar",t:"The whole camp makes merit at the temple. Coming out of the hall, one of your flip-flops is gone, and the one that's left isn't yours either."},
+  {n:"kati",f:"surprised",l:"casual",t:"One's green, one's pink… and they're both left feet!"},
+  {n:"npc",who:"Auntie Taew",t:"There he is! Tum, the village krathong thief, standing right there grinning!"},
+  {n:"npc",who:"Tum the Krathong Thief",t:"Why's everyone looking at me?! I steal krathongs, not shoes. A man has his pride!"},
+  {choice:[{t:"Just wear these home",fx:G=>near(G,"morale",3),then:[
+    {n:"nar",t:"You limp home leaning left and meet the old monk coming the other way, wearing the green right one. He smiles: 'You picked up the wrong pair too, did you?'"}]},
+   {t:"Pay Tum to look for it (฿100)",fx:G=>{G.cash-=100;},then:[
+    {n:"nar",t:"Five minutes later Tum is back with twelve flip-flops. None of them is yours."},
+    {n:"npc",who:"Tum the Krathong Thief",t:"I found some, didn't I? The twelve owners chasing me are not my problem"}]}]}]},
+ {id:"h_th_mlm",look:"casual",bg:"food",need:G=>G.week>=10,steps:[
+  {n:"nar",t:"A school friend you haven't spoken to in ten years messages 'How are you? Miss you!' and wants to meet at the khao soi shop right away."},
+  {n:"npc",who:"Old friend",t:"Ever thought about financial freedom? I only need five minutes… hang on, let me set up the whiteboard"},
+  {n:"coach",t:"New formula liniment, three thousand a bottle, rub it on and get rich… Rub it where, exactly?"},
+  {choice:[{t:"Counter: sell them the camp's own liniment",fx:G=>{G.cash+=200;near(G,"morale",2);},then:[
+    {n:"npc",who:"Old friend",t:"…Okay, yours is only a hundred and it smells better. I'll take two"},
+    {n:"nar",t:"Your old friend goes home with two bottles of our liniment and leaves the whiteboard behind."}]},
+   {t:"Say you have to pick up your dog at the temple",fx:G=>{},then:[
+    {n:"npc",who:"Old friend",t:"Your dog? Perfect! We have supplements for dogs too"}]}]}]},
+ {id:"h_th_pants",look:"casual",bg:"gym",need:G=>G.week>=9,steps:[
+  {n:"nar",t:"Six tourists come to try Muay Thai for a day. Every one of them is wearing the same baggy elephant-print pants."},
+  {n:"npc",who:"Tourist",t:"The market said this is the traditional Muay Thai uniform! I bought seven, one for each day!"},
+  {n:"kati",f:"surprised",l:"casual",t:"Manager… should we tell them?"},
+  {choice:[{t:"Break it to them gently",fx:G=>{G.rep+=1;},then:[
+    {n:"npc",who:"Tourist",t:"It isn't…? But they're really comfy to kick in!"},
+    {n:"coach",t:"…Huh. He's right, nothing catches on a high kick. How much a pair?"}]},
+   {t:"Whole camp trains in elephant pants",fx:G=>near(G,"morale",4),then:[
+    {n:"nar",t:"That evening a photo of Kru Daeng kicking the bag in elephant pants goes up. The tourists bury it in hearts."},
+    {n:"coach",t:"If that photo isn't deleted, it's ten extra laps tomorrow!"}]}]}]});
+/* camp banter: c = Kru Daeng, k Kati, m Mali, r Rin, p Ploy, f Fah, s a student */
+if(typeof CTALK_DAY!=="undefined")CTALK_DAY.push(
+ [["c","Happy Monday! I sent you all a flower"],["k","Kru, it's Thursday…"]],
+ [["c","Who took my flip-flops?!"],["s","Kru… you're wearing them"]],
+ [["k","Kru, your inhaler's gone!"],["c","It's up my nose, look"]],
+ [["s","Kru, my tummy hurts, can I go home?"],["c","If your tummy hurts, why the meatballs?"]],
+ [["m","It's lottery day today~"],["c","Train first! …What number came up?"]],
+ [["r","A caller said I'd won a prize"],["k","What did you tell them, Rin?"],["r","I asked for a tax invoice. They hung up"]],
+ [["f","Who ate Fah's instant noodles?!"],["m","Mali was only checking it hadn't gone off~"]],
+ [["p","I don't eat spicy food"],["f","You just ordered ten chillies"],["p","…I ordered wrong"]],
+ [["k","Auntie Taew says it's not spicy"],["c","If Taew says that, get the water ready"]],
+ [["s","Kru, are we there yet?"],["c","Five more minutes! …You only just started running!"]],
+ [["m","Kru, any discount on the laps~?"],["c","This is a gym, not a flea market!"]],
+ [["f","Fah's almost there!"],["k","Fah, you're still brushing your teeth!"]]);
+/* the village news line */
+if(typeof FUNNY_NEWS!=="undefined")FUNNY_NEWS.push(
+ "Headman Jamnong leaves the village loudspeaker on. Everyone hears all three of his bathroom songs",
+ "The veggie-truck uncle claims the most accurate news in the district, after getting one tip right out of twenty",
+ "Kru Daeng posts a 'Happy Monday' flower in the District Chief's group. The Chief replies with a lotus",
+ "Phone scammers call Auntie Taew and hang up with a papaya salad recipe and two jars of fermented fish on order",
+ "Seven flip-flops vanish from outside the temple hall. Police are baffled: the thief only takes left ones",
+ "Auntie Sai's banquet is over in 12 minutes. Guests report 'the takeaway bags arrived before the food'",
+ "Tourist in elephant pants chases an ice-cream cart for two kilometres. Three gyms are fighting to sign him",
+ "The red light by the market is so long that the garland seller now knows every driver by name",
+ "The auntie next door asks a Sirichai fighter 'so when are you getting a boyfriend?' The fighter runs straight back to training",
+ "Temple-gate fortune teller predicts customers today. None come. He insists 'the stars are running late'",
+ "Builder says 'done tomorrow, for sure' for the fourth month running. The homeowner has started calling him 'son'",
+ "Noodle shop puts up a sign: 'Special: with egg'. A customer asks what the ordinary one comes with. The owner needs time to think",
+ "A parade sound truck got stuck at the red light outside Sirichai. The fighters trained to the beat until Kru Daeng requested two more songs");
+}
+/* second helping (Man: "I like them all, find lots of places for them") — callbacks to the first scenes, and one funny chat topic per girl */
+{const near=(G,k,n)=>{for(const f of roster(G))add(G,f.id,k,n);};
+if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
+ {id:"h_th_call2",look:"casual",bg:"camp",need:G=>!!(G.seen&&G.seen.h_th_call)&&G.week>=9,steps:[
+  {n:"nar",t:"A young man in a smart shirt is hovering outside the camp. His voice is very familiar, but nobody has ever seen his face."},
+  {n:"npc",who:"Familiar-voiced young man",t:"Good morning, your parcel has been… I mean! I'm here to sign up for Muay Thai. I quit my old job"},
+  {n:"coach",t:"It's YOU! The one who wanted me to pay for forty pairs of gloves!"},
+  {choice:[{t:"Sign him up, but no touching the camp phone",fx:G=>{G.rep+=1;},then:[
+    {n:"nar",t:"He becomes the hardest worker in his class. One habit remains: before every punch he says 'this call is being recorded'."}]},
+   {t:"Make him call Auntie Taew and apologise first",fx:G=>near(G,"morale",3),then:[
+    {n:"npc",who:"Auntie Taew",t:"Oh, you're the two-jars-of-fermented-fish boy! I'm still waiting for your transfer, dear"},
+    {n:"npc",who:"Familiar-voiced young man",t:"…Now I'm the one being asked for money"}]}]}]},
+ {id:"h_th_icecream",look:"casual",bg:"camp_day",need:G=>!!(G.seen&&G.seen.h_th_truck)&&G.week>=8,steps:[
+  {n:"nar",t:"The veggie truck and the ice-cream cart park outside at the same time. With both speakers on, it comes out as 'fresh greens, vanilla, fresh mackerel, fresh kati!'"},
+  {n:"kati",f:"surprised",l:"casual",t:"Did somebody just put me up for sale?!"},
+  {n:"npc",who:"Veggie-truck Uncle",t:"This street is my turf! Loudest speaker gets the parking spot!"},
+  {choice:[{t:"Settle it in the ring: one round of arm wrestling",fx:G=>near(G,"morale",4),then:[
+    {n:"coach",t:"Ready… box! I mean, wrestle!"},
+    {n:"nar",t:"It's a draw, because the ice cream started melting. They agree to split the days and give the whole camp free coconut ice cream."}]},
+   {t:"Buy from both (฿400)",fx:G=>{G.cash-=400;near(G,"morale",5);},then:[
+    {n:"nar",t:"That evening the camp has cabbage soup, then ice cream in bread. Kru Daeng adds mackerel to his and says it's good."}]}]}]},
+ {id:"h_th_mic2",look:"casual",bg:"camp_day",need:G=>!!(G.seen&&G.seen.h_th_mic)&&G.week>=11,steps:[
+  {n:"npc",who:"Village Headman Jamnong (loudspeaker)",t:"Hello, hello. An announcement: the Sirichai manager left something at the flower shop. It's a note that reads 'which flower would make her smile?'"},
+  {n:"kati",f:"flustered",l:"casual",t:"M-Manager… 'her'… who would that be?"},
+  {n:"npc",who:"Village Headman Jamnong (loudspeaker)",t:"I repeat: make her smile. I'd go with marigolds. They last, and you can offer them at the temple afterwards"},
+  {choice:[{t:"Say they're for everyone in camp",fx:G=>near(G,"bond",1),then:[
+    {n:"nar",t:"That day there's a marigold on every bed. Kru Daeng gets the biggest garland, because the headman picked it out."}]},
+   {t:"Hand Kati the flowers right there",fx:G=>add(G,"kati","bond",3),then:[
+    {n:"kati",f:"flustered",l:"casual",t:"For me…! Thank you! …But is the headman's mic still on?"},
+    {n:"npc",who:"Village Headman Jamnong (loudspeaker)",t:"It is. The whole village is waiting for the next episode"}]}]}]},
+ {id:"h_th_tree",look:"casual",bg:"gym",need:G=>G.week>=7,steps:[
+  {n:"nar",t:"This morning twenty villagers are standing around our old punching bag, each with a tin of talcum powder. Someone has already lit incense."},
+  {n:"npc",who:"Auntie Taew",t:"The cracks on this bag are lottery numbers, clear as day! I've powdered it: seven-four, or possibly a duck"},
+  {n:"kati",f:"surprised",l:"casual",t:"That's my shin mark from yesterday! I just kicked it crooked!"},
+  {choice:[{t:"Have Kati kick in one more digit",fx:G=>near(G,"morale",4),then:[
+    {n:"nar",t:"Kati kicks. Thwack! The crowd yells 'NINE!' and runs to the lottery stall together."},
+    {n:"nar",t:"Every other number comes up that draw. Auntie Taew concludes that Kati didn't kick hard enough."}]},
+   {t:"Put a donation box next to the bag",fx:G=>{G.cash+=500;},then:[
+    {n:"nar",t:"It brings in five hundred baht, three garlands, and a bottle of red soda that Kru Daeng finishes before anyone can stop him."}]}]}]},
+ {id:"h_th_photo",look:"casual",bg:"camp_day",need:G=>G.week>=6,steps:[
+  {n:"nar",t:"Kru Daeng wants a group photo for the wall. Everyone lines up smiling in the noon sun, with the motorbike-taxi uncle as photographer."},
+  {n:"npc",who:"Uncle Wang, motorbike taxi",t:"One, two… wait, one more, in case someone blinked"},
+  {n:"nar",t:"Forty-seven photos later nobody is blinking, because nobody can feel their eyelids."},
+  {choice:[{t:"Hold on for just one more",fx:G=>{G.rep+=1;},then:[
+    {n:"nar",t:"Photo forty-eight is perfect. Everyone smiling, lovely light, and Uncle Wang's thumb covering all of Kru Daeng."}]},
+   {t:"Use the one where everyone is arguing",fx:G=>near(G,"morale",3),then:[
+    {n:"coach",t:"…This is the one. It looks the most like us"}]}]}]},
+ {id:"h_th_bargain",look:"casual",bg:"market",need:G=>G.week>=5&&G.cash>=2000,steps:[
+  {n:"nar",t:"Weekend market. A tank top is tagged two hundred baht. The seller has her guard up high. Kru Daeng says this bout is yours."},
+  {n:"npc",who:"Clothes vendor",t:"Two hundred, final price! Good fabric. Makes you slimmer, makes you richer, gets you a sweetheart"},
+  {n:"coach",t:"Open at fifty! Then walk away! Footwork is everything!"},
+  {choice:[{t:"Haggle and walk away",fx:G=>{G.cash-=120;near(G,"morale",3);},then:[
+    {n:"npc",who:"Clothes vendor",t:"One-fifty! …One-thirty! …Wait, come back! One-twenty, take it, I give up!"},
+    {n:"coach",t:"Unanimous decision! Remember that feeling. Next time we take on the landlady"}]},
+   {t:"Pay full price, you feel sorry for her",fx:G=>{G.cash-=200;G.rep+=1;},then:[
+    {n:"npc",who:"Clothes vendor",t:"…You're not even going to haggle? (hands trembling) Twenty years, this has never happened. Take some socks! Two pairs!"}]}]}]},
+ {id:"h_th_lemongrass",look:"casual",bg:"camp_day",need:G=>G.week>=10,steps:[
+  {n:"nar",t:"The camp has an outdoor event tomorrow, but dark clouds are rolling in. Auntie Taew comes running with a bunch of lemongrass."},
+  {n:"npc",who:"Auntie Taew",t:"Plant lemongrass upside down and it won't rain! But it has to be planted by someone Kru Daeng has never told off"},
+  {n:"nar",t:"The camp goes quiet. Everyone looks at each other. Not one hand goes up. Even the orange cat slinks away."},
+  {choice:[{t:"Let Kru Daeng plant it himself",fx:G=>near(G,"morale",3),then:[
+    {n:"coach",t:"I've never told myself off. I qualify!"},
+    {n:"nar",t:"It really doesn't rain. Auntie Taew says the clouds must be scared of him too."}]},
+   {t:"Put the lemongrass in tom yum instead",fx:G=>near(G,"morale",4),then:[
+    {n:"nar",t:"It pours all night, but everyone sits slurping hot tom yum and listening to the rain. Nobody complains."}]}]}]},
+ {id:"h_th_fan",look:"casual",bg:"dorm_room",need:G=>G.week>=4&&G.cash>=2000,steps:[
+  {n:"nar",t:"It's a hot night and the dorm has one oscillating fan. Everyone lies in a row waiting for their three seconds of breeze."},
+  {n:"kati",f:"pout",l:"casual",t:"Who stopped it turning?! No air is coming my way!"},
+  {n:"coach",t:"…I was just testing the button"},
+  {choice:[{t:"Buy a second fan (฿600)",fx:G=>{G.cash-=600;near(G,"morale",4);},then:[
+    {n:"nar",t:"You get the new fan, but there's only one socket. That night it's a choice between the fan and the rice cooker."}]},
+   {t:"Tie a string to it and share the breeze evenly",fx:G=>near(G,"morale",3),then:[
+    {n:"nar",t:"Everyone takes a ten-minute turn on the string. Equal breeze, bigger arms. Kru Daeng wants it in the training programme."}]}]}]});
+if(typeof CTALK_DAY!=="undefined")CTALK_DAY.push(
+ [["c","Tomorrow's Tuesday, get ready for pink flowers!"],["m","You already sent them, Kru. Three times~"]],
+ [["s","What do the numbers on the bag mean?"],["k","They mean I kicked it crooked"]],
+ [["r","The snack budget is 14% over this month"],["m","Mali calls it the happiness budget~"]],
+ [["f","This sun is nothing. Fah's not hot!"],["p","Then why are you in front of the fan?"],["f","…Guarding it"]],
+ [["c","Who took a coat hanger to scratch their back?!"],["s","Kru, it's still hanging on your back"]],
+ [["k","The taxi uncle says it's close by"],["r","From him, that means four kilometres"]]);
+if(typeof CTALK_NIGHT!=="undefined")CTALK_NIGHT.push(
+ [["k","The gecko chirped at us, Kru! That's an omen!"],["c","It's telling you to go to bed!"]],
+ [["m","Who opened the fridge~?"],["c","Just checking the light goes off"]],
+ [["r","Nine mosquito bites so far"],["k","You count those too, Rin?!"]],
+ [["f","Noodles at midnight have no calories!"],["p","…Give me half"]]);
+if(typeof FUNNY_NEWS!=="undefined")FUNNY_NEWS.push(
+ "Villagers rub powder on Sirichai's punching bag looking for lottery numbers. The kicker says 'I just missed a bit'",
+ "Motorbike-taxi Uncle Wang takes 48 group photos for a gym. One is usable. His thumb is in all of them",
+ "New barber shop opens with one hairstyle. Customers may choose to have it or not",
+ "Auntie Taew guarantees her salad is 'not spicy'. The first customer couldn't speak until three in the afternoon",
+ "Downpour five minutes after man washes car. The weather office asks for his number to help with forecasts",
+ "Camp's orange cat falls asleep on a fighter's application form. Kru Daeng: 'We wait until he wakes up'",
+ "Headman Jamnong asks everyone to keep the noise down, over the loudest speaker in the district",
+ "Temple boy swears he didn't eat the monks' sweets, with golden threads of dessert all over his cheeks");
+if(typeof CHAT!=="undefined"){
+CHAT.kati.push({id:"k_thfun",when:G=>inCamp(G,"kati"),x:[
+ ["Manager! A lady on our street asked 'have you eaten yet?' I said no, and now I have five boxes of rice",[["Save me a box",2,"Sure! I already put aside the one with the fried egg for you!"],["Say you've eaten next time",1,"I tried that. She said 'then eat again'"],["Eat them all.",0,"All five…? I'll do my best"]]],
+ ["I waved at the bus today and it didn't stop. So I ran after it, and then I overtook it",[["Impressive. No need for the bus then",2,"Right? I got to the market first. The conductor clapped!"],["That's dangerous, wait for the next one",1,"Okay… but the driver promised to stop next time"],["Did they charge you?",0,"I never got on!"]]],
+ ["Kru Daeng asked me 'was there traffic?' I've been in camp all day",[["He just wants to chat",2,"…You're right. Then I'll say it was terrible and go sit with him"],["Just say yes",1,"I did. He said 'I knew it'"],["Too much sun, maybe",0,"Manager! He's standing right next to me!"]]]]});
+CHAT.mali.push({id:"m_thfun",when:G=>inCamp(G,"mali"),x:[
+ ["Mali went out for one bag of ice and came back with fried bananas, meatballs and grilled squid~",[["And the ice?",2,"…Ah! Mali forgot the ice! Now she has to go again. Want to come along~?"],["Any left for me?",1,"The meatball sticks are~ Kidding! It's all here"],["The snack money is all gone",0,"Aww… Mali can pay for it herself"]]],
+ ["A market lady called Mali 'beautiful', so Mali bought everything. Next stall over, a man with a moustache got called 'beautiful' too",[["But you really are beautiful",2,"…Hehe, then Mali's not returning anything. Worth every baht~"],["I bet it made his day",1,"He bought two bags!"],["You got sold to",0,"Mali knows… but it's so tasty"]]],
+ ["Mali dreamed of three snakes. Auntie Taew says it's a lottery number, Kru Daeng says it's a soulmate, Rin says Mali went to bed too late",[["I say soulmate",2,"Three of them?! …One is enough for Mali. The one she's texting right now"],["Listen to Rin",1,"Then Mali will sleep at nine tonight~ …or ten"],["Buy a ticket",0,"Mali did. Nothing. The snakes lied"]]]]});
+CHAT.rin.push({id:"r_thfun",when:G=>inCamp(G,"rin"),x:[
+ ["I analysed Kru Daeng's 'in a minute' across 40 samples. The average is two hours and seventeen minutes",[["And my 'in a minute'?",2,"…Four minutes. The fastest in camp. I wrote it in red ink"],["You could make a chart",1,"I did. He asked to see it, then said 'in a minute'"],["Not busy, are you?",0,"…I call it research"]]],
+ ["Auntie Taew said she adds 'just a little' fish sauce. I asked to weigh it. One hundred and twenty grams",[["Her 'a little' isn't a metric unit",2,"Correct. I've defined a new one. One Taew equals 120 grams"],["Was it good?",1,"Delicious, which contradicts every theory I have"],["Don't weigh her cooking",0,"That's what she said, while holding the pestle"]]],
+ ["My family group chat says boiled durian leaves cure every disease. I sent six research papers. My aunt replied with a bear sticker bowing",[["A bowing bear means she gave up",2,"Really…? Then that's my first win in three years"],["Send her a flower back",1,"I did. She sent twelve"],["So does it work?",0,"…I'll pretend I didn't read that"]]]]});
+CHAT.ploy.push({id:"p_thfun",x:[
+ ["I went to a made-to-order place and said 'anything is fine'. She asked, 'does your anything come with an egg?'",[["With a fried egg, runny",2,"…How did you know that's what I ordered?"],["Ordering isn't your strong suit",1,"I fight better than I order. I admit it"],["You shouldn't have said that",0,"Yes, that's what she said"]]],
+ ["An old man asked whose daughter I am. I gave my father's name and he said 'ah, the noodle seller'. He isn't, but the man gave me extra meatballs, so I didn't correct him",[["Your secret's safe with me",2,"Thank you… Next time I'll share the meatballs with whoever keeps my secret"],["How many did you get?",1,"Four. So good I feel slightly guilty"],["You should tell him the truth",0,"…Yes. I'll tell him tomorrow, after one more bowl"]]],
+ ["Someone at the market asked for a photo with me. Afterwards they said, 'so, who are you?'",[["What did you reply?",2,"The noodle seller's daughter… Don't laugh"],["They must have thought you were pretty",1,"…Let's change the subject"],["Bit of a blow",0,"A little"]]]]});
+CHAT.fah.push({id:"f_thfun",x:[
+ ["Hey, you! A dog chased Fah for three blocks! …Not scared! Just leading the race!",[["Who won?",2,"Fah did! …The dog stopped for grilled pork, but it counts!"],["Are you hurt?",1,"Lost one shoe. No problem, Fah's got another one!"],["Big dog or small dog?",0,"…Chihuahua. No more questions"]]],
+ ["Fah ordered the spiciest noodles in the shop. He asked 'are you sure?' Fah's sure! Now she's typing with one hand and holding ice with the other",[["I'll bring you some pink milk",2,"…Hurry! Not because it's spicy! Fah just wants pink milk!"],["Just give up",1,"Never! Only… the whole bowl left"],["I told you not to show off",0,"You never told me anything!"]]],
+ ["An auntie said Fah looks just like her nephew, then stuffed a twenty in her hand for sweets",[["Did you take it?",2,"Of course! She was sweet. Fah bought snacks and shared them with her"],["The nephew must be handsome",1,"Hey! …Well, he must be, with Fah's face"],["It's only twenty",0,"It's the thought that counts!"]]]]});}
+}
 

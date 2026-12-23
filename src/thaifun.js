@@ -2,7 +2,7 @@
    one-off happenings (only on weeks with no story scene), camp banter bubbles and the village news line. No new popups or screens. */
 {const near=(G,k,n)=>{for(const f of roster(G))add(G,f.id,k,n);};
 if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
- {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2,steps:[
+ {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2&&!(G.seen&&G.seen.fun_line),steps:[
   {n:"nar",cg:"coach_mon_card",t:"เช้าวันจันทร์ มือถือทุกเครื่องในค่ายสั่นพร้อมกัน ครูแดงส่งรูปตัวเองกับกุหลาบเหลืองมาในกลุ่ม เขียนว่า 'สวัสดีวันจันทร์'"},
   {n:"kati",f:"surprised",l:"casual",t:"ครูเพิ่งหัดเล่นไลน์เมื่อวานเองนะคะ… วันนี้ส่งมาสิบเจ็ดรูปแล้ว"},
   {n:"coach",t:"สวยไหมล่ะ ข้าเลือกเองทุกดอก พรุ่งนี้วันอังคาร ข้าเตรียมดอกสีชมพูไว้แล้ว"},
@@ -31,7 +31,7 @@ if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
    {t:"ชงกาแฟ นั่งฟังต่อ",fx:G=>near(G,"morale",3),then:[
     {n:"nar",t:"ทั้งค่ายนั่งล้อมวงฟังจนจบ สรุปว่าเมียผู้ใหญ่ชนะน็อกยกหนึ่ง"},
     {n:"coach",t:"จังหวะสวนกลับแบบนั้น ถ้ามาอยู่ค่ายเรา ได้แชมป์ไปนานแล้ว"}]}]}]},
- {id:"h_th_call",look:"casual",bg:"camp",need:G=>G.week>=6,steps:[
+ {id:"h_th_call",look:"casual",bg:"camp",need:G=>G.week>=6&&!(G.seen&&G.seen.fun_scam),steps:[
   {n:"nar",t:"โทรศัพท์ค่ายดัง ปลายสายเสียงขรึม แต่มีเสียงคนอีกสิบคนพูดประโยคเดียวกันอยู่ข้างหลัง"},
   {n:"npc",who:"เสียงปลายสาย",t:"สวัสดีครับ พัสดุของคุณถูกอายัด ภายในมีนวมผิดกฎหมายสี่สิบคู่ กรุณาโอนเงินเพื่อยืนยันตัวตน"},
   {n:"coach",t:"สี่สิบคู่! ข้าสั่งไปแค่สองคู่เองนะเว้ย! …บัญชีอะไรนะ เดี๋ยวข้าจดก่อน"},

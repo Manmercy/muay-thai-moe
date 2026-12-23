@@ -2,7 +2,7 @@
    one-off happenings (only on weeks with no story scene), camp banter bubbles and the village news line. No new popups or screens. */
 {const near=(G,k,n)=>{for(const f of roster(G))add(G,f.id,k,n);};
 if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
- {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2,steps:[
+ {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2&&!(G.seen&&G.seen.fun_line),steps:[
   {n:"nar",cg:"coach_mon_card",t:"Monday morning, and every phone in camp buzzes at once. Kru Daeng has sent the group a picture of himself with yellow roses, captioned 'Happy Monday'"},
   {n:"kati",f:"surprised",l:"casual",t:"Kru only learned to use chat yesterday… and that's seventeen pictures already today"},
   {n:"coach",t:"Pretty, eh? I picked every one myself. Tomorrow's Tuesday, I've got the pink ones ready"},
@@ -31,7 +31,7 @@ if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
    {t:"Make coffee and keep listening",fx:G=>near(G,"morale",3),then:[
     {n:"nar",t:"The whole camp sits in a circle and listens to the end. Verdict: the headman's wife, by first-round KO."},
     {n:"coach",t:"Counter timing like hers? She'd have been a champion here years ago"}]}]}]},
- {id:"h_th_call",look:"casual",bg:"camp",need:G=>G.week>=6,steps:[
+ {id:"h_th_call",look:"casual",bg:"camp",need:G=>G.week>=6&&!(G.seen&&G.seen.fun_scam),steps:[
   {n:"nar",t:"The camp phone rings. The caller sounds very official, except ten other people behind him are saying the exact same sentence."},
   {n:"npc",who:"Voice on the phone",t:"Good morning. Your parcel has been seized. It contains forty pairs of illegal boxing gloves. Please transfer money to confirm your identity"},
   {n:"coach",t:"Forty pairs?! I only ordered two! …What was that account number? Let me write it down"},

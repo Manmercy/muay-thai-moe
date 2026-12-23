@@ -387,7 +387,7 @@ const funOK=(G,w)=>((G.season||1)>1||G.week>=w)&&gameWeek(G)-((G.flags||{}).funA
 const funMark={fx:G=>{G.flags=G.flags||{};G.flags.funAbs=gameWeek(G);}};
 const funCheer=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+n);};
 EVENTS.push(
- {id:"fun_line",pri:1,look:"casual",bg:"camp_day",when:G=>funOK(G,9)&&inCamp(G,"kati"),steps:[funMark,
+ {id:"fun_line",pri:1,look:"casual",bg:"camp_day",when:G=>funOK(G,9)&&inCamp(G,"kati")&&!G.seen.h_th_monday,steps:[funMark,
   {n:"nar",t:"朝6時。グループチャット「シリチャイジム（退会禁止）」が鳴る。蓮の花の画像に、虹色の文字で「月曜日おはよう」"},
   {n:"nar",t:"6時5分、もう一枚。今度はバラで、まわりをラメがぐるぐる回っている"},
   {n:"kati",f:"surprised",l:"casual",t:"クルー、今日は水曜日です"},
@@ -423,7 +423,7 @@ EVENTS.push(
   {n:"kati",f:"flustered",l:"casual",t:"（ひそひそ）マネージャー…これって、試飲ですよね？"},
   {choice:[{t:"かっこよく一気に、と勧める",fx:funCheer(3),then:[{n:"kati",f:"sad",l:"casual",t:"にっっっがい！！"},{n:"nar",t:"ファーは店じゅうに響く声で笑いながら、自分のカップに六袋目の砂糖をこっそり入れていた"}]},
     {t:"冷たいピンクミルクを二つ頼む",fx:funCheer(3),then:[{n:"nar",t:"ピンクミルクが届く。カティとファーは同時に、6秒で飲み干した"},{n:"fah",f:"flustered",l:"casual",t:"…手伝って飲んであげただけなんだからね！好きなわけじゃないから！"}]}]}]},
- {id:"fun_scam",pri:1,look:"casual",bg:"camp",when:G=>funOK(G,31)&&inCamp(G,"kati"),steps:[funMark,
+ {id:"fun_scam",pri:1,look:"casual",bg:"camp",when:G=>funOK(G,31)&&inCamp(G,"kati")&&!G.seen.h_th_call,steps:[funMark,
   {n:"nar",t:"午後、クルー・デーンの電話が鳴る。ほかのボタンが見つからず、スピーカーで出た"},
   {n:"npc",who:"電話の低い声",t:"お宅の荷物から違法な物が見つかりました。確認のため、今すぐお金を振り込んでください"},
   {n:"coach",t:"そうか。ところでお前、飯は食ったか"},

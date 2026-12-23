@@ -387,7 +387,7 @@ const funOK=(G,w)=>((G.season||1)>1||G.week>=w)&&gameWeek(G)-((G.flags||{}).funA
 const funMark={fx:G=>{G.flags=G.flags||{};G.flags.funAbs=gameWeek(G);}};
 const funCheer=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+n);};
 EVENTS.push(
- {id:"fun_line",pri:1,look:"casual",bg:"camp_day",when:G=>funOK(G,9)&&inCamp(G,"kati"),steps:[funMark,
+ {id:"fun_line",pri:1,look:"casual",bg:"camp_day",when:G=>funOK(G,9)&&inCamp(G,"kati")&&!G.seen.h_th_monday,steps:[funMark,
   {n:"nar",t:"Six a.m. The group chat \"Sirichai Camp (No Leaving)\" pings. A picture of a lotus, with rainbow letters: \"Happy Monday\""},
   {n:"nar",t:"Five past six. Another one. A rose this time, with glitter running round it"},
   {n:"kati",f:"surprised",l:"casual",t:"Kru, today is Wednesday"},
@@ -423,7 +423,7 @@ EVENTS.push(
   {n:"kati",f:"flustered",l:"casual",t:"(whispering) Manager… this one's the free sample, right?"},
   {choice:[{t:"Tell her to down it in one, like a pro",fx:funCheer(3),then:[{n:"kati",f:"sad",l:"casual",t:"It's SO bitter!!"},{n:"nar",t:"Fah laughs so hard the whole shop turns round, while quietly tearing her sixth sugar packet into her own cup"}]},
     {t:"Order two iced pink milks",fx:funCheer(3),then:[{n:"nar",t:"The pink milks arrive. Kati and Fah finish them at the same moment, in six seconds"},{n:"fah",f:"flustered",l:"casual",t:"…I was just helping you finish it! I don't like it or anything!"}]}]}]},
- {id:"fun_scam",pri:1,look:"casual",bg:"camp",when:G=>funOK(G,31)&&inCamp(G,"kati"),steps:[funMark,
+ {id:"fun_scam",pri:1,look:"casual",bg:"camp",when:G=>funOK(G,31)&&inCamp(G,"kati")&&!G.seen.h_th_call,steps:[funMark,
   {n:"nar",t:"Kru Daeng's phone rings in the afternoon. He puts it on speaker because he can't find any other button"},
   {n:"npc",who:"Stern voice on the phone",t:"Sir, there are illegal goods in your parcel. You must transfer money for inspection immediately"},
   {n:"coach",t:"Is that so. Have you eaten yet, child?"},

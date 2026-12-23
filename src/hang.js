@@ -387,7 +387,7 @@ const funOK=(G,w)=>((G.season||1)>1||G.week>=w)&&gameWeek(G)-((G.flags||{}).funA
 const funMark={fx:G=>{G.flags=G.flags||{};G.flags.funAbs=gameWeek(G);}};
 const funCheer=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+n);};
 EVENTS.push(
- {id:"fun_line",pri:1,look:"casual",bg:"camp_day",when:G=>funOK(G,9)&&inCamp(G,"kati"),steps:[funMark,
+ {id:"fun_line",pri:1,look:"casual",bg:"camp_day",when:G=>funOK(G,9)&&inCamp(G,"kati")&&!G.seen.h_th_monday,steps:[funMark,
   {n:"nar",t:"หกโมงเช้า ไลน์กลุ่ม \"ค่ายศิริชัย (ห้ามออก)\" เด้งขึ้นมา เป็นรูปดอกบัว มีตัวหนังสือสีรุ้งว่า \"สวัสดีวันจันทร์\""},
   {n:"nar",t:"หกโมงห้านาที มาอีกรูป คราวนี้เป็นดอกกุหลาบ มีกากเพชรวิ่งรอบ"},
   {n:"kati",f:"surprised",l:"casual",t:"ครูคะ วันนี้วันพุธค่ะ"},
@@ -423,7 +423,7 @@ EVENTS.push(
   {n:"kati",f:"flustered",l:"casual",t:"(กระซิบ) ผู้จัดการคะ… อันนี้เขาให้ชิมก่อนใช่ไหมคะ"},
   {choice:[{t:"บอกให้กินรวดเดียวแบบเท่ ๆ",fx:funCheer(3),then:[{n:"kati",f:"sad",l:"casual",t:"ขมปี๋เลยค่ะ!!"},{n:"nar",t:"ฟ้าหัวเราะลั่นร้าน พลางแอบฉีกน้ำตาลซองที่หกใส่แก้วตัวเอง"}]},
     {t:"สั่งนมเย็นมาสองแก้ว",fx:funCheer(3),then:[{n:"nar",t:"นมเย็นสีชมพูมาถึง กะทิกับฟ้าดูดหมดพร้อมกันในหกวินาที"},{n:"fah",f:"flustered",l:"casual",t:"…ฟ้าแค่ช่วยกินนะ! ไม่ได้ชอบ!"}]}]}]},
- {id:"fun_scam",pri:1,look:"casual",bg:"camp",when:G=>funOK(G,31)&&inCamp(G,"kati"),steps:[funMark,
+ {id:"fun_scam",pri:1,look:"casual",bg:"camp",when:G=>funOK(G,31)&&inCamp(G,"kati")&&!G.seen.h_th_call,steps:[funMark,
   {n:"nar",t:"โทรศัพท์ครูแดงดังตอนบ่าย ครูเปิดลำโพง เพราะหาปุ่มอื่นไม่เจอ"},
   {n:"npc",who:"ปลายสายเสียงเข้ม",t:"พัสดุของคุณลุงมีของผิดกฎหมาย ต้องโอนเงินมาให้เราตรวจสอบเดี๋ยวนี้"},
   {n:"coach",t:"เหรอ แล้วหนูกินข้าวรึยัง"},

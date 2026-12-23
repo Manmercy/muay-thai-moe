@@ -2,7 +2,7 @@
    one-off happenings (only on weeks with no story scene), camp banter bubbles and the village news line. No new popups or screens. */
 {const near=(G,k,n)=>{for(const f of roster(G))add(G,f.id,k,n);};
 if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
- {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2,steps:[
+ {id:"h_th_monday",look:"casual",bg:"camp_day",need:G=>G.week>=2&&!(G.seen&&G.seen.fun_line),steps:[
   {n:"nar",cg:"coach_mon_card",t:"月曜の朝、ジム中のスマホが一斉に鳴る。クルー・デーンがグループに、黄色いバラと自分の写真を送ってきた。「月曜日おはよう」と書いてある"},
   {n:"kati",f:"surprised",l:"casual",t:"先生、昨日LINEを覚えたばかりなのに…今日もう17枚目です"},
   {n:"coach",t:"きれいだろ？全部俺が選んだ。明日は火曜だから、ピンクの花を用意してある"},
@@ -31,7 +31,7 @@ if(typeof HAPPENINGS!=="undefined")HAPPENINGS.push(
    {t:"コーヒーを淹れて続きを聴く",fx:G=>near(G,"morale",3),then:[
     {n:"nar",t:"ジム全員が輪になって最後まで聴いた。結果、村長の奥さんの1ラウンドKO勝ち。"},
     {n:"coach",t:"あのカウンターの間合い、うちのジムならとっくに王者だ"}]}]}]},
- {id:"h_th_call",look:"casual",bg:"camp",need:G=>G.week>=6,steps:[
+ {id:"h_th_call",look:"casual",bg:"camp",need:G=>G.week>=6&&!(G.seen&&G.seen.fun_scam),steps:[
   {n:"nar",t:"ジムの電話が鳴る。重々しい声だが、後ろで10人ほどが同じセリフを話している。"},
   {n:"npc",who:"電話の声",t:"お荷物を差し押さえました。中に違法グローブが40組入っています。本人確認のためお振り込みを"},
   {n:"coach",t:"40組だと！俺が頼んだのは2組だぞ！…口座は何番だ、今メモする"},
