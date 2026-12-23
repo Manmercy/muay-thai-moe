@@ -300,7 +300,7 @@ add2(c,{
   N("A sportswear magazine cover shoot. The studio lights are blinding, and the photographer asks for the usual poses: sweet smile, head tilt, a look over the shoulder."),
   A("happy","Can I try one other pose? Just one."),
   N("Alicia wraps her own hands, raises her guard, elbows tight, eyes locked on the lens. The photographer lowers the camera, lifts it again, and fires off a burst."),
-  {n:"npc",who:"Photographer",t:"…That's the cover. We're done shooting."},
+  {n:"npc",who:"カメラマン",t:"…That's the cover. We're done shooting."},
   A("flustered","It's the first cover where I'm not smiling at all. And it's my favourite.")]},
  rgd2_al_ssr2:{r:"SSR",t:"Three Names in Lights",hint:"Finish Sportygal's light-sign story",bg:"sunflower_stage",need:G=>!!(G.region&&G.region.arc&&G.region.arc.alicia&&G.region.arc.alicia.i>=6),steps:[
   N("A concert in the sunflower field. First song: Alicia runs out to centre stage, winks at the front row, and raises a fist instead of blowing a kiss."),

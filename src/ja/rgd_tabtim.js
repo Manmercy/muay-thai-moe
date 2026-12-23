@@ -19,7 +19,7 @@ rgdRegister(c,{
    ["If you ever go quiet on me, tell me why first. That's all I ask.",[["Promise. I'll tell you every time.",2,"…Thank you. I'll keep that in my heart."],["I'll never go quiet on you.",1,"That's not true, but I love hearing it."],["Sure",0,"…わかった"]]]]},
   {id:"ttd_ploy",x:[
    ["Ploy's Korat like me, but so quiet! I say ten sentences, Ploy answers with one word.",[["You complement each other.",2,"Yes! I do the talking, Ploy does the thinking."],["Does Ploy get annoyed?",1,"Ploy says it doesn't annoy her… with an annoyed face, haha."],["Can you two even talk?",1,"We talk with knees. We train knees together every morning."]]],
-   ["Today Ploy laughed at my joke about eating meatballs standing up. I'm so proud.",[["Ploy doesn't laugh easily.",2,"Yes! I wrote down the date!"],["What joke?",1,"Can't tell. Korat joke — nobody else gets it."],["Great job",1,"Haha, thanks!"]]],
+   ["Today Ploy laughed at my joke about eating meatballs standing up. I'm so proud.",[["Ploy doesn't laugh easily.",2,"Yes! I wrote down the date!"],["What joke?",1,"Can't tell. Korat joke — nobody else gets it."],["すごいね",1,"Haha, thanks!"]]],
    ["Ploy told me about her knee. I cried for her.",[["You're so kind.",2,"…I cry easily, but I really was crying because it hurt for her."],["What did Ploy say?",1,"Ploy handed me a tissue and said, 'The one telling it doesn't cry, the one listening does', haha."],["You cry easily.",0,"…Yes. I cry easily."]]]]},
   {id:"ttd_law",x:[
    ["My little brother came third in his year in the law midterms!",[["I'm proud for you.",2,"I'm crying! Crying in front of the heavy bag!"],["Because his sister paid for school.",2,"…No, it's because he works hard. I just pay the fees."],["Only third?",0,"Third out of three hundred!"]]],
@@ -34,7 +34,7 @@ rgdRegister(c,{
    ["As a kid I wanted to be a mo lam dancer, even before I wanted to be a fighter.",[["What changed?",1,"Because long legs kick further than they dance, haha."],["You still can be, in your heart.",2,"…Yes! I dance alone every night."],["I can picture it.",1,"And pretty, I guarantee it."]]],
    ["If our camp has a party, can I play mo lam sing?",[["Sure, play it loud.",2,"Yay! I'll hire a mo lam band myself — kidding… or not."],["Something quieter, please.",1,"There's no such thing as quiet mo lam."],["Kru Daeng will complain.",0,"Kru Daeng dances better than anyone. I've seen it!"]]]]},
   {id:"ttd_somtam",x:[
-   ["Somtam with ten chillies — how many can you handle?",[["Two is enough.",1,"Weak! I'll make you three."],["Ten, like you.",2,"Whoa! Brave! But don't cry."],["I don't eat spicy",0,"…I'll make you a sweet Thai-style one."]]],
+   ["Somtam with ten chillies — how many can you handle?",[["Two is enough.",1,"Weak! I'll make you three."],["Ten, like you.",2,"Whoa! Brave! But don't cry."],["辛いのは食べない",0,"…I'll make you a sweet Thai-style one."]]],
    ["Auntie Daeng banned me from pounding in the kitchen. She says the chilli dust makes everyone cough.",[["Pound it outside.",2,"I moved my mortar outside the camp. People walking by stop to buy some!"],["Use fewer chillies.",1,"Not cutting down! I can only cut down my feelings."],["Auntie Daeng's right.",0,"…True. The whole camp was coughing."]]],
    ["Today Fah ate ten chillies to match me and cried all evening, haha.",[["Fah won't give up, surely.",2,"Fah says eleven tomorrow! I love Fah."],["Teasing Fah again.",1,"I didn't tease her! Fah dared me!"],["Poor Fah.",1,"I already gave her a pink milk."]]]]},
   {id:"ttd_cry",x:[

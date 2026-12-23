@@ -108,7 +108,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"The cup stays in Chiang Mai… but I really enjoyed fighting Sirichai Camp."},{n:"baibua",f:"flustered",l:"fight",t:"Whenever you're ready, write and tell me. I'll be waiting."},{n:"nar",t:"Baibua wais everyone before she leaves the ring, then turns back to look at the Manager once more."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Northern title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Northern Regional Cup of the Four Regions Cup goes to… ${me.name}、シリチャイジム！`},
+   {n:"npc",who:"司会者",img:"gala_mc_hype",t:`Ladies and gentlemen! The Northern Regional Cup of the Four Regions Cup goes to… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"Khun Krerk hands over a golden cup in the middle of the ring. Hundreds of Yi Peng lanterns rise into the sky at once."},
    {n:"baibua",f:"happy",l:"fight",t:"Congratulations… Manager, tonight there's a place I'd like to take you… if you don't mind."},
    {n:"baibua",f:"flustered",l:"fight",t:"There's something I want to tell you… Um, never mind. Later is fine."},
@@ -140,7 +140,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"tabtim",f:"happy",l:"fight",t:"Haha, the cup's still in Korat! But Sirichai Camp is fierce. Tabtim hurts all over."},{n:"tabtim",f:"flustered",l:"fight",t:"Come back, okay! I'll be waiting. I'll definitely miss you, just so you know. Haha!"},{n:"nar",t:"Tabtim waves so loudly the MC has to move the mic away."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.isan.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Isan title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Isan Regional Cup goes to… ${me.name}、シリチャイジム！`},
+   {n:"npc",who:"司会者",img:"gala_mc_hype",t:`Ladies and gentlemen! The Isan Regional Cup goes to… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"Tabtim runs over and hugs the Manager in the middle of the ring in front of everyone, so tight that Khun Krerk has to stand there holding the cup."},
    {n:"tabtim",f:"happy",l:"fight",t:"A loss is a loss! But I'm taking a hug back, okay? Haha… just a bit longer."},
    {n:"nar",t:"At the back, a dark-skinned middle-aged man stands still behind the crowd, nods once to Tabtim, then walks out."},
@@ -169,7 +169,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"alicia",f:"happy",l:"fight",t:"The cup is still mine. Thanks for making tonight the best content of the year."},{n:"alicia",f:"flustered",l:"fight",t:"…No, wait. It's not about content. I really want to fight your camp again."},{n:"nar",t:"Alicia switches off her camera before she leaves the ring. The first time all night."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.central.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Central title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Central Regional Cup goes to… ${me.name}、シリチャイジム！`},
+   {n:"npc",who:"司会者",img:"gala_mc_hype",t:`Ladies and gentlemen! The Central Regional Cup goes to… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"Camera flashes swarm in. Khun Krerk smiles for the cameras as he hands over the cup. Alicia pushes past the photographers and stops right in front of the Manager."},
    {n:"alicia",f:"happy",l:"fight",t:"Congratulations… And also, I haven't signed with anyone yet."},
    {n:"alicia",f:"flustered",l:"fight",t:"…Understand? You don't have to answer now."},
@@ -197,7 +197,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"chaba",f:"happy",l:"fight",t:"…Cup stays here."},{n:"chaba",f:"flustered",l:"fight",t:"Come again. …I want you to."},{n:"nar",t:"That's all Chaba says before she walks out of the ring. Everyone at camp looks at each other."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.south.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Southern title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The Southern Regional Cup goes to… ${me.name}、シリチャイジム！`},
+   {n:"npc",who:"司会者",img:"gala_mc_hype",t:`Ladies and gentlemen! The Southern Regional Cup goes to… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"Beside the ring, a young man in a wheelchair claps slowly. Chaba goes to him first, then comes back to the Manager."},
    {n:"nar",t:"Chaba grips the Manager's hand hard, says nothing, and just walks off without letting go, so you have to follow three steps."},
    {n:"chaba",f:"flustered",l:"fight",t:"…My brother. Wants to meet you."},
@@ -310,7 +310,7 @@ const DUEL={st:null,
       if(won){G.region.duelWon=G.region.duelWon||{};G.region.duelWon[cid]=(G.region.duelWon[cid]||0)+1;}}
     S.out=out;save();this.draw();AU.sfx&&AU.sfx(won?"level":"ui");},
   dots(){const S=this.st;return `<div class="duel-dots">${[0,1,2].map(i=>{const L=S.log[i];return `<i class="dd${L?(L.win?" w":" l"):""}"></i>`;}).join("")}</div>`;},
-  fmt(v){const C=DUEL_CFG[this.st.r];return C.game==="live"?Math.floor(v)+" sold":C.game==="run"?v.toFixed(2)+" s":Math.round(v*100)+"%";},
+  fmt(v){const C=DUEL_CFG[this.st.r];return C.game==="live"?Math.floor(v)+" 個":C.game==="run"?v.toFixed(2)+" 秒":Math.round(v*100)+"%";},
   draw(){const S=this.st,el=this.el();if(!S||!el)return;const C=DUEL_CFG[S.r],T=DUEL_TALK[S.r],champ=RG[S.r].champ,me=G.F[S.id];
     const vs=`<div class="duel-vs"><div><img src="${faceSrc(S.id,"happy")}" alt=""><br><b>${esc(me.name)}</b></div><b class="goldt">${S.w} : ${S.l}</b><div><img src="${faceSrc(S.cid,"happy")}" alt=""><br><b>${esc(champ)}</b></div></div>`;
     if(S.phase==="intro"){const F=bagFighters(G).filter(f=>C.game!=="live"||f.canon),tg=this.target();
@@ -325,7 +325,7 @@ const DUEL={st:null,
        <p class="center"><i>${esc(champ)}: "${esc(L.win?T.rw:T.rl)}"</i></p>
        <div class="mfoot roadbtns"><button class="btn primary" data-du="next">Next ▸</button></div></div>`;return;}
     if(S.phase==="end"){const won=S.w>=2;
-      el.innerHTML=`<div class="mbox px"><h2>${won?`Duel won ${S.w}-${S.l}!`:`${esc(champ)} wins ${S.l}-${S.w}`}</h2>${this.dots()}${vs}
+      el.innerHTML=`<div class="mbox px"><h2>${won?`Duel won ${S.w}-${S.l}!`:`${esc(champ)}先に ${S.l}-${S.w}`}</h2>${this.dots()}${vs}
        <p class="center"><i>${esc(champ)}: "${esc(won?T.win:T.lose)}"</i></p>${S.out&&S.out.length?`<p class="center"><span class="rwl">${S.out.map(x=>`<span class="rwi">${x}</span>`).join("")}</span></p>`:""}
        <div class="mfoot roadbtns"><button class="btn primary" data-du="end">Back to camp</button></div></div>`;}}};
 
@@ -425,24 +425,24 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"You said it was a party! Why is everyone dressed for a wedding? Fah came in a tracksuit!"}]),
  ...rgIf(fah&&rgIn(G,"kati"),[{n:"kati",f:"happy",l:"casual",t:"I told you the invitation said \"smart dress\"… and Fah said \"tracksuits are smart\"."}]),
  {n:"nar",show:[],t:"The ballroom lights dim. A long drum roll starts, and the MC walks out to centre stage."},
- {n:"npc",who:"MC",t:"Welcome, everyone, to the Four Regions Cup, the first in Thailand! Please welcome the chairman of Naga Energy Drink, once the nation's Olympic medal hope… Khun Krerk!"},
+ {n:"npc",who:"司会者",t:"Welcome, everyone, to the Four Regions Cup, the first in Thailand! Please welcome the chairman of Naga Energy Drink, once the nation's Olympic medal hope… Khun Krerk!"},
  {n:"nar",show:[{id:"npc:krerk"}],t:"A man in a dark green suit embroidered with a golden naga walks on stage, smiling wide, and gently raises a hand to quiet the applause."},
  {n:"npc",who:"Khun Krerk",t:"The Olympics was a long time ago. Today belongs to the young fighters, not to an old man who can't fight anymore."},
  {n:"npc",who:"Khun Krerk",t:"The rules are simple. Each region has four provinces. Collect all four provincial champion belts and you earn the right to challenge the regional champion. Three bouts, win two, take the cup."},
  {n:"npc",who:"Khun Krerk",t:"Camps pay their own way while collecting belts. For the cup bouts, Naga Energy covers everything… Drink Naga, never run out of gas!"},
  {n:"nar",show:[],t:"Laughter fills the room. Four spotlights fall on the stage, and the MC reads out the regional champions one by one."},
  {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
- {n:"npc",who:"MC",show:[{id:"baibua",l:"casual"}],t:"The champion of the North, the lotus with hidden thorns of Lanna… Baibua!"},
+ {n:"npc",who:"司会者",show:[{id:"baibua",l:"casual"}],t:"The champion of the North, the lotus with hidden thorns of Lanna… Baibua!"},
  {n:"baibua",f:"happy",l:"casual",t:"Hello… I'm Baibua, from Bua Tha Sao Camp in Chiang Mai."},
  {n:"nar",t:"So quiet that the MC has to hold the mic right up close. Baibua smiles sweetly."},
  {n:"baibua",f:"happy",l:"casual",t:"My elbows aren't very strong… it's just that people tend not to get up afterwards."},
- {n:"npc",who:"MC",show:[{id:"tabtim",l:"casual"}],t:"The champion of Isan, the Ruby of the Isan Plains… Tabtim!"},
+ {n:"npc",who:"司会者",show:[{id:"tabtim",l:"casual"}],t:"The champion of Isan, the Ruby of the Isan Plains… Tabtim!"},
  {n:"tabtim",f:"happy",l:"casual",t:"Hello, everybody! The air-con is freezing, colder than Korat in winter! Hahaha!"},
  {n:"nar",t:"Tabtim laughs so loud the whole room laughs with her, but all the while she's quietly pacing out the width of the ring."},
- {n:"npc",who:"MC",show:[{id:"alicia",l:"casual"}],t:"The champion of the Central Plains, the Muay Thai Princess… Alicia!"},
+ {n:"npc",who:"司会者",show:[{id:"alicia",l:"casual"}],t:"The champion of the Central Plains, the Muay Thai Princess… Alicia!"},
  {n:"nar",t:"Camera flashes light up the whole room. Alicia smiles at every lens, one by one, without missing a single one."},
  {n:"alicia",f:"happy",l:"casual",t:"Thank you. Thank you, everyone. I'm not here for photos this year. I'm here to win."},
- {n:"npc",who:"MC",show:[{id:"chaba",l:"casual"}],t:"And the champion of the South, the Typhoon Fist… Chaba!"},
+ {n:"npc",who:"司会者",show:[{id:"chaba",l:"casual"}],t:"And the champion of the South, the Typhoon Fist… Chaba!"},
  {n:"chaba",f:"happy",l:"casual",t:"…I came to fight, not to talk."},
  {n:"nar",t:"The room goes silent for three seconds, then the MC hurriedly calls for applause."},
  {n:"nar",t:"Once the opening is over, the four champions step down from the stage and head straight for Sirichai's table.",choice:[
@@ -461,7 +461,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  ...rgIf(fah,[{n:"fah",f:"pout",l:"casual",t:"Wait! Baibua has Kati, Tabtim has Ploy, Alicia has Rin, Chaba has Mali… and Fah?! Why doesn't Fah get a single style sibling!"},
    {n:"coach",t:"Then give your style a name yourself."}]),
  ...(top?[{n:top.id,f:"pout",l:"casual",t:rgJeal(top.id,"all four champions")}]:[]),
- {n:"npc",who:"MC",img:"gala_mc_hype",show:[],t:"And one more big announcement! Naga Energy presents a special guest camp that will fight in every region… Vector Camp, Bangkok!"},
+ {n:"npc",who:"司会者",img:"gala_mc_hype",show:[],t:"And one more big announcement! Naga Energy presents a special guest camp that will fight in every region… Vector Camp, Bangkok!"},
  {n:"nar",t:ploy?"Pailin walks onstage in a purple-and-black suit. Her gaze sweeps the room and stops on Ploy longer than anyone else.":"Pailin walks onstage in a purple-and-black suit. Her gaze sweeps the room and stops at the Sirichai table."},
  {n:"pailin",f:"happy",t:"Every camp in this room is already on my tablet. …Enjoy the trip."},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"Khun Krerk walks over and shakes Pailin's hand, patting her shoulder twice, like two people who have known each other far longer than anyone here knows."},
@@ -552,7 +552,7 @@ const RG_CHAT={
   {id:"bb_dad",x:[
    ["Dad walked around the camp twice today, jao! The doctor says his knee is getting better.",[["That's great news!",1,"Thank you, jao. I was so happy I cried."],["Tell him the whole of Sirichai is cheering for him.",2,"I told him, jao. He smiled and said that camp has a kind heart."],["Don't let him overdo it.",1,"Yes. I walk right beside him the whole time."]]],
    ["Dad wants me to go back to school and stop fighting… what do you think, Manager?",[["Ask your own heart what you want first.",2,"…My heart wants to fight, jao. I already knew. I just wanted to hear someone say it."],["You could study and fight at the same time.",1,"Can I really? …I'll think about it."],["Your dad's right.",0,"…Yes. I'll think about it."]]],
-   ["Thank you for listening, jao. I don't have many people to tell this to.",[["You can tell me anything.",2,"…Then I'll tell you things often. No getting annoyed."],["Always",1,"Yes, thank you, jao."],["No problem",0,"またしても、うちの"]]]]},
+   ["Thank you for listening, jao. I don't have many people to tell this to.",[["You can tell me anything.",2,"…Then I'll tell you things often. No getting annoyed."],["Always",1,"Yes, thank you, jao."],["どういたしまして",0,"またしても、うちの"]]]]},
   {id:"bb_food",x:[
    ["I made a huge pot of gaeng hung lay, jao. Dad and I can't finish it.",[["Send some to the camp!",2,"Sure! I'll post it… can you post curry, jao?"],["That sounds delicious.",1,"It's so good, jao. My mum's recipe."],["Put it in the fridge.",0,"Yes, I was going to put it in there."]]],
    ["What's your favourite food, Manager?",[["Baibua's khao tom mat.",2,"…If you say that, I'll wrap them for you every week, jao."],["The chicken rice by the market.",1,"The one Kati likes? I'll go try it too."],["Anything",0,"Eating anything is good too, jao."]]],
@@ -626,9 +626,9 @@ RG_CHAT.tabtim=[
  {id:"tt_dad",x:[
   ["Dad called today to ask if Tabtim had eaten… he's never called before.",[["Your dad's starting to open up.",2,"…That's what Tabtim thinks too. Tabtim told him yes, even though Tabtim hadn't eaten yet, haha."],["So have you eaten?",1,"Not yet! You asked just like Dad."],["I'm glad",1,"Thanks. Tabtim's been smiling all day."]]],
   ["Do you think Dad will come to watch Tabtim fight one day?",[["He'll come for sure, if you keep kicking like that.",2,"…Then Tabtim will keep kicking until Dad comes to watch."],["Invite him.",1,"Yeah, Tabtim'll try inviting him… and if Dad doesn't come, you come instead."],["I'm not sure.",0,"…Okay"]]],
-  ["Thanks for listening. You're the only one Tabtim can talk to about this.",[["You can tell me anytime.",2,"…Haha, not funny anymore. Tabtim's embarrassed."],["Always",1,"Thanks!"],["No problem",0,"Okay"]]]]},
+  ["Thanks for listening. You're the only one Tabtim can talk to about this.",[["You can tell me anytime.",2,"…Haha, not funny anymore. Tabtim's embarrassed."],["Always",1,"Thanks!"],["どういたしまして",0,"Okay"]]]]},
  {id:"tt_kick",x:[
-  ["Tabtim's flying kick is a hand-span higher than before! Almost reaching the light bulb!",[["Don't break the light bulb.",1,"One already broke, haha. Don't tell Dad."],["Higher than the rockets yet?",2,"…You still remember the rockets? Tabtim's so happy."],["Great job",1,"Tabtim's amazing, right? More praise, more!"]]],
+  ["Tabtim's flying kick is a hand-span higher than before! Almost reaching the light bulb!",[["Don't break the light bulb.",1,"One already broke, haha. Don't tell Dad."],["Higher than the rockets yet?",2,"…You still remember the rockets? Tabtim's so happy."],["すごいね",1,"Tabtim's amazing, right? More praise, more!"]]],
   ["If Tabtim met Ploy in the ring, who do you think would win?",[["Tabtim wins on kicks, Ploy wins on punches.",2,"Nobody gets upset with that answer. You're so smart."],["Ploy, she's from our camp.",1,"Ugh! Siding with your own camp. Tabtim's telling Ploy."],["さあね",0,"Such a middle-of-the-road answer. No fun at all."]]],
   ["Back to training! A hundred more kicks!",[["Kick one for me too",2,"The hundredth kick is for you!"],["Don't overdo it.",1,"I know, I know"],["OK",0,"Yeah!"]]]]}];
 CHAT.tabtim=RG_CHAT.tabtim;
@@ -683,7 +683,7 @@ RG_CHAT.chaba=[
  {id:"cb_bro",x:[
   ["My brother stood up for ten seconds. Today.",[["Amazing! Tell him I said so.",2,"Told him. He cried. …Me too. A little."],["He's getting better and better.",1,"…Mm. Doctor says so."],["Only ten seconds?",0,"…Ten seconds is long."]]],
   ["My brother wants to see Sirichai Camp.",[["Anytime. I'll build a ramp for him.",2,"…A ramp. Will tell him. He'll be happy."],["He's always welcome.",1,"うん、ありがと"],["It's far",0,"…I know."]]],
-  ["Thanks, Manager.",[["No need to thank me.",1,"…Thanks anyway."],["Message me more often, Chaba.",2,"…Will try."],["No problem",0,"Mm."]]]]},
+  ["Thanks, Manager.",[["No need to thank me.",1,"…Thanks anyway."],["Message me more often, Chaba.",2,"…Will try."],["どういたしまして",0,"Mm."]]]]},
  {id:"cb_food",x:[
   ["Had gaeng tai pla yet?",[["Never had it.",1,"…Never? Come to Phuket. I'll take you."],["Too spicy for me.",1,"Weak."],["Send some to the camp.",2,"…Sent. Two jars. Arrives tomorrow."]]],
   ["The kopi shop by my house. Best hot tea there is.",[["I'd love to sit there with you.",2,"…There's a free seat. One. Next to me."],["Hot tea in the morning is nice.",1,"Mm. Every morning."],["I prefer coffee.",0,"…Fine"]]],
@@ -809,7 +809,7 @@ const ADD={
    ["Rin made me a training schedule. With graphs. Who does that?",[["That's Rin.",2,"Ha. Fair. It's a good schedule too, better than my old camp's."],["Just follow Rin's plan.",1,"Already am. She's stricter than my trainer in Korea."],["Don't tell Rin you complained.",1,"My lips are sealed."]]],
    ["Nobody tells me to smile here. It's... weird. In a good way.",[["Smile when you feel like it. That's enough.",2,"...Thank you. That's what I've wanted all along."],["But you look pretty when you smile.",1,"Don't push it. ...Thank you."],["This isn't an agency.",2,"Yeah. This is a boxing camp. I love it."]]]]},
   {id:"al_j_song",when:inJ("alicia"),x:[
-   ["I've written half a verse. Nobody wrote it for me. I wrote it myself.",[["Can I hear it?",2,"Not yet. When it's done, you'll be the first to hear it. Promise."],["What's it about?",1,"About someone who ran away to become a fighter. ...Too obvious?"],["Great job",1,"Thanks. You haven't even heard it yet, ha."]]],
+   ["I've written half a verse. Nobody wrote it for me. I wrote it myself.",[["Can I hear it?",2,"Not yet. When it's done, you'll be the first to hear it. Promise."],["What's it about?",1,"About someone who ran away to become a fighter. ...Too obvious?"],["すごいね",1,"Thanks. You haven't even heard it yet, ha."]]],
    ["The label called. They say there's a concert waiting if I want to go back.",[["Do you want to go back?",2,"...Not now. Right now I want to finish the season fighting."],["You can do both.",2,"Boxing and music. Why not both? You sound just like Mabelle, ha."],["Stay at the camp.",1,"I'm staying. Don't worry."]]],
    ["Fans have started sending me pictures of me wearing a mongkol. Not concert stage photos anymore.",[["Real fans follow you anywhere.",2,"...Yeah. They've always been with me. I'm lucky."],["The mongkol really suits you.",2,"I know, right? Ha ha."],["ならいいわ",1,"Mm."]]]]},
   {id:"al_j_love",when:L("alicia"),x:[
@@ -957,7 +957,7 @@ function rgCup2(G){const R=G.region,rin=rgIn(G,"rin");return [
      rin?{n:"rin",f:"sad",l:"casual",t:"…Let Rin read the contract before you sign. At least then Rin will know what we just sold"}:{n:"coach",t:"Money this big, I've never seen anyone hand it out for free"}]},
    {t:"Let me think about it",fx:G2=>{G2.region.c2="later";},then:[
      {n:"npc",who:"Khun Krerk",t:"Of course. My door is always open"}]},
-   {t:"Refuse",fx:G2=>{G2.region.c2="no";},then:[
+   {t:"断る",fx:G2=>{G2.region.c2="no";},then:[
      {n:"npc",who:"Khun Krerk",t:"A pity… but I respect that"},
      {n:"nar",t:"He keeps smiling the same way, but the hand pulling the folder back grips it until his knuckles go white"}]}]},
  {n:"nar",t:"While you wait for the lift down, the doors of the lift opposite are closing. Inside stands a single woman with green hair. The doors shut before you can see her face."},
@@ -998,7 +998,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
     no signing on stage; the four champions walk over afterwards to say no, and Krerk hands it to Ladda. Tense, no smiling faces; the beatings are text only. */
  return [
  {n:"nar",bg:"closing_ceremony",show:[],t:"The closing ceremony of the Four Regions Championship. A grand hall in central Bangkok, every table full: provincial sports officials, promoters from all four regions, old-school teachers, and every camp that took part."},
- {n:"npc",who:"MC",img:"gala_mc_hype",t:"A big round of applause for the four regional champions! North, Baibua · Isan, Tabtim · Central, Alicia · South, Chaba"},
+ {n:"npc",who:"司会者",img:"gala_mc_hype",t:"A big round of applause for the four regional champions! North, Baibua · Isan, Tabtim · Central, Alicia · South, Chaba"},
  {n:"nar",show:four,t:"All four step up together to receive their plaques of honour. Camera flashes light up the hall, and the old-school teachers rise to applaud, table by table."},
  {n:"npc",who:"Sports official",t:"Provincial and regional boxing are the roots of Muay Thai. Thank you to every camp, big and small, and thank you to our host for backing the regional rings for three years."},
  {n:"npc",who:"Khun Krerk",t:"I just pay the electricity bill for the ring. The people who gave this tournament meaning are every fighter and every teacher in this room."},
@@ -1437,7 +1437,7 @@ const RG_DATEP={};
  RG_DATE.surat=G=>[{n:"nar",bg:"night_south",t:"The walking street along the Tapi River. Chaba passes a toy shop, stops at a round seal plushie for three seconds, then walks on as if nothing happened.",choice:[
     {t:"Go back and buy it for her",fx:G2=>rgMeet(G2,"chaba",3),then:[C("flustered","…Didn't want it."),{n:"nar",t:"But Chaba hugs the seal tight all the way to the hotel."}]},
     {t:"\"You like that one?\"",fx:G2=>rgMeet(G2,"chaba",2),then:[C("flustered","…No."),C("flustered","…A little.")]},
-    {t:"Pretend you didn't see",fx:G2=>rgMeet(G2,"chaba",1),then:[{n:"nar",t:"Chaba looks back at the toy shop twice more before they reach the hotel."}]}]}];
+    {t:"気づかないふりをする",fx:G2=>rgMeet(G2,"chaba",1),then:[{n:"nar",t:"Chaba looks back at the toy shop twice more before they reach the hotel."}]}]}];
  RG_DATE.nakhonsi=G=>[{n:"nar",bg:"night_south",t:"A late-night tea shop in Nakhon. The place is full of people watching football. Chaba orders two hot teas and a plate of roti mataba."},
    C("happy","…Tea shop. Southerners talk about everything here. Politics, boxing, dogs."),
    C("happy","…What should we talk about.",{choice:[
@@ -1663,7 +1663,7 @@ const RG_RKT={st:null,MARK:240,mk(){return this.st&&this.st.mark||this.MARK;},
     if(S.phase==="aim"||S.phase==="pow"){el.innerHTML=this.frame(`${this.sky(`<div class="rgauge"></div><div class="rpad" id="rkpad"><i></i></div>`)}
       <div class="rbar" id="rkbar"><u></u><b id="rkpow" style="width:0"></b></div><button class="btn primary rbig" data-rk="lock">${S.phase==="aim"?"Lock the angle!":"Light the fuse!"}</button>`);return;}
     if(S.phase==="fly"){const sh=S.shots[S.shots.length-1];el.innerHTML=this.frame(`${this.sky(`<div class="rfly" id="rkfly" style="transform:rotate(${sh.ang.toFixed(1)}deg)"></div>`)}
-      <p class="center"><b>${sh.boom?"Packed too tight. The rocket burst halfway!":`${sh.h} m`}</b> · ${esc(sh.line)}</p><button class="btn primary rbig" data-rk="next">${S.n>=3?"See result ▸":"Next rocket ▸"}</button>`);
+      <p class="center"><b>${sh.boom?"Packed too tight. The rocket burst halfway!":`${sh.h} m走`}</b> · ${esc(sh.line)}</p><button class="btn primary rbig" data-rk="next">${S.n>=3?"See result ▸":"Next rocket ▸"}</button>`);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=document.getElementById("rkfly");if(f){const up=sh.boom?35:Math.min(96,sh.h/340*86);const dx=Math.tan(sh.ang*Math.PI/180)*up*3;f.style.transform=`translate(${dx.toFixed(0)}px,-${(up*3.4).toFixed(0)}px) rotate(${sh.ang.toFixed(1)}deg)`;}}));return;}
     if(S.phase==="end"){const ok=S.best>=this.mk();el.innerHTML=this.frame(`<h3 class="center">${ok?(this.st.who?"Target reached!":"Higher than Petch's!"):(this.st.who?"Not at the target yet":"Not as high as Petch's yet")}</h3><p class="center">${S.shots.map((s,i)=>`Rocket ${i+1}: ${s.boom?"burst":s.h+" m"}`).join(" · ")}</p><button class="btn primary rbig" data-rk="end">Back to the fair ▸</button>`);}},
   aim(){const S=this.st;S.phase="aim";this.draw();const t0=performance.now(),sp=1.6+S.n*.35;
@@ -3448,7 +3448,7 @@ The cup is still mine. Send a fighter again whenever you're ready
   genCup(G2,r,J){const R=G2.region,me=G2.F[R.champ[r].fid],ed=rgEd(G2),n=(R.hall||[]).filter(h=>h.k==="cup"&&h.r===r).length+1,top=typeof rgTopGirl==="function"?rgTopGirl(G2):null;
     const who=this.spk(r,"happy","fight");
     return [{n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me?me.name:""}`},{n:"nar",t:`${RG_TITLE[r]}, Edition ${ed} · ${J.w}-${J.l}`},
-      {n:"npc",who:"MC",img:"gala_mc_hype",t:`Ladies and gentlemen! The champion's cup of ${RG0[r].name}, Edition ${ed} is… ${me?me.name:""}、シリチャイジム！`},
+      {n:"npc",who:"司会者",img:"gala_mc_hype",t:`Ladies and gentlemen! The champion's cup of ${RG0[r].name}, Edition ${ed} is… ${me?me.name:""}、シリチャイジム！`},
       {...who,t:R.nc&&R.nc[r]?"Congratulations. Sirichai Camp really is as strong as they say":"…Lost again, but I went further this time. Congratulations"},
       ...(top?[{n:top.id,f:"happy",l:"fight",t:"You're the best! Another cup for our camp!"}]:[]),
       {n:"coach",t:`This region's cup no. ${n} for the camp… Grandpa Chai wouldn't believe his eyes`}];},

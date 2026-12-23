@@ -48,7 +48,7 @@ rgdRegister(c,{
   {id:"ald_words",x:[
    ["Have you noticed I mix in English when I'm flustered?",[["Noticed from the start.",2,"…Oh no. From the very start?"],["Never noticed.",0,"…Good."],["いい友だちだね",1,"I'm not trying to be cute!"]]],
    ["As an idol, the team made me speak English on lives to seem international. Now it slips out when I'm flustered.",[["It's a handy flustered signal.",2,"…Then you'd catch me every time. Not fair."],["Can you stop?",1,"I'm trying."],["That's funny",0,"…"]]],
-   ["Today I spoke only Thai with you all day. That means I wasn't flustered at all.",[["Really?",1,"Really… totally."],["One slipped out just now.",2,"…That doesn't count!"],["Great job",1,"Thank— thank you."]]]]},
+   ["Today I spoke only Thai with you all day. That means I wasn't flustered at all.",[["Really?",1,"Really… totally."],["One slipped out just now.",2,"…That doesn't count!"],["すごいね",1,"Thank— thank you."]]]]},
   {id:"ald_fans",x:[
    ["A fan wrote to say they've stopped supporting me because I cut my hair short.",[["Are you sad?",1,"…A little. They'd cheered for five years."],["Short hair suits boxing.",2,"It does. No tying it back, nothing to grab."],["Why did you cut it?",0,"…Because I wanted to."]]],
    ["But someone else wrote saying she started boxing because she watched my fight. She's thirteen.",[["That's the fan who matters.",2,"…Yes. I wrote that kid back. Two pages."],["I'm happy for you",1,"I'm so happy."],["Thirteen is still young.",0,"I started at fifteen. Not that young."]]],

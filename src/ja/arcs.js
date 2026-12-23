@@ -48,13 +48,13 @@ const STORY_ARCS=[
    {k:"f",t:"県王座を獲得",w:2,bg:"final",ev:"final_result",done:G=>saArcProvT(G),hint:"地区 → 郡 → 年末の県チャンピオン決定戦と勝ち上がる",go:"fights"},
    {k:"f",t:"プロイに勝つ",bg:"final",ev:"night_final",w:2,done:G=>saArcPloyW(G),hint:"年末の県チャンピオン決定戦でプロイと戦う。負けても来年また挑める",go:"fights"}],
   next:"地方最強のジムがこちらを見ている…"},
- {n:2,title:"強敵のライバルジム",sub:"ゴールデンタイガーが契約と金と、より重い拳を持ってやって来る",bg:"bg_camp_night",art:["fah_fight_angry","npc_petchara"],col:"#d4a017",
+ {n:2,title:"強敵のライバルジム",sub:"黄金虎が契約と金と、より重い拳を持ってやって来る",bg:"bg_camp_night",art:["fah_fight_angry","npc_petchara"],col:"#d4a017",
   open:G=>saArc1Won(G)||saArcOpen(G,3),done:G=>saArc2Won(G),
   nodes:[
    {k:"s",t:"ファーがうちのジムへ",bg:"rooftop",ev:"fah_join",done:G=>saArcIn(G,"fah")||!!saArcTg(G).tgEnd,hint:"ファーとの関係とジムの実績"},
    {k:"s",t:"プロイ、チームに加入",bg:"camp_day",ev:"ploy_join",done:G=>saArcIn(G,"ploy")||!!saArcTg(G).tgEnd,hint:"プロイとケガをしたヒザの物語"},
    {k:"h",t:"プロイのケガが治り、リングに立てる",bg:"gym",done:G=>!!saArcTg(G).tgEnd||saArcIn(G,"ploy")&&!(G.F.ploy&&G.F.ploy.injury>0)&&G.flags&&G.flags.ployJoinedAbs!=null,hint:"プロイを完治まで休ませる"},
-   {k:"s",t:"ゴールデンタイガーの挑戦",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
+   {k:"s",t:"黄金虎の挑戦",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
    {k:"f",t:"ファーの契約試合",bg:"ring",ev:"tg_contract",done:G=>!!saArcTg(G).tgContract||!!saArcTg(G).tgEnd,hint:"試合は自動で組まれる。「試合」画面で確認",go:"fights"},
    {k:"f",t:"挑戦試合 その1",bg:"ring",done:G=>saArcTgN(G)>=1,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
    {k:"f",t:"挑戦試合 その2",bg:"district",done:G=>saArcTgN(G)>=2,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
@@ -63,13 +63,13 @@ const STORY_ARCS=[
    {k:"f",t:"挑戦試合 その3",bg:"hall",done:G=>saArcTgN(G)>=3,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
    {k:"f",t:"挑戦試合 その4",bg:"gym_night",done:G=>saArcTgN(G)>=4,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
    {k:"s",t:"決着戦の挑戦状",bg:"letter",ev:"tg_final",done:G=>saArcSeenK(G,"tg_final")||!!saArcTg(G).tgEnd,hint:"挑戦試合を4つ終えると届く"},
-   {k:"f",t:"ゴールデンタイガーに勝つ · 3対3の決着戦",bg:"final",ev:"tg_after",w:2,done:G=>saArcTg(G).tgEnd==="won"||!!G.vec,hint:"3つのうち2つ勝つ · 負けても来年また挑める",go:"train"},
-   {k:"s",t:"バイヨク、ゴールデンタイガーを去る",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"ゴールデンタイガーに勝つと自然に起きる"}],
+   {k:"f",t:"黄金虎に勝つ · 3対3の決着戦",bg:"final",ev:"tg_after",w:2,done:G=>saArcTg(G).tgEnd==="won"||!!G.vec,hint:"3つのうち2つ勝つ · 負けても来年また挑める",go:"train"},
+   {k:"s",t:"バイヨク、黄金虎を去る",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"黄金虎に勝つと自然に起きる"}],
   next:"銀色のバンがジムの前に… 誰かの姉がやって来た"},
  {n:3,title:"姉の襲来",sub:"パイリンがプロイをベクターへ連れて行こうとする — 善意で",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
   open:G=>!!G.vec||saArcOpen(G,4),done:G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")))||saArcOpen(G,4),
   nodes:[
-   {k:"s",opt:1,t:"バイヨク、ジムに加入（十分に親しければ）",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"ゴールデンタイガーを去ったバイヨクをよく訪ねる"},
+   {k:"s",opt:1,t:"バイヨク、ジムに加入（十分に親しければ）",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"黄金虎を去ったバイヨクをよく訪ねる"},
    {k:"s",t:"パイリン到着",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
    {k:"f",t:"ベクターとの挑戦試合 1回目",bg:"ring",done:G=>saArcVecN(G)>=1,hint:"試合は自動で組まれる。「試合」画面で確認",go:"fights"},
    {k:"s",t:"姉妹の家",bg:"camp",ev:"vec_home",done:G=>saArcSeenK(G,"vec_home")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
@@ -265,7 +265,7 @@ if(typeof cupWeekly==="function"){const o=cupWeekly;window.cupWeekly=cupWeekly=f
    A lost showdown is no longer the end: the next season Golden Tiger challenges again (from week 3), until we win. */
 if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||e.id!=="by_leave"||e.__saGate2)continue;const w=e.when;e.__saGate2=1;e.when=G=>{if(upgOn()&&!G.casual&&G.flags&&G.flags.tgAbs!=null&&G.flags.tgEnd!=="won")return false;return w(G);};}
 if(typeof vecWeekly==="function"){const o=vecWeekly;window.vecWeekly=vecWeekly=function(G){try{if(upgOn()&&G&&!G.casual&&!G.vec){const F=saArcTg(G);
-  if(F.tgEnd==="lost"&&Math.ceil(absWeek(G)/52)>Math.ceil((F.tgEndAbs||1)/52)&&G.week>=3){F.tgEnd=null;F.tgFinalTry=0;F.tgFinalOn=0;F.tgFinalR=[];F.tgFinalNext=absWeek(G);if(G.seen){delete G.seen.tg_final;delete G.seen.tg_final_res;}G.log=G.log||[];G.log.push("🐯 ゴールデンタイガーが再び決着戦を挑んできた · 今年こそ勝つ");}
+  if(F.tgEnd==="lost"&&Math.ceil(absWeek(G)/52)>Math.ceil((F.tgEndAbs||1)/52)&&G.week>=3){F.tgEnd=null;F.tgFinalTry=0;F.tgFinalOn=0;F.tgFinalR=[];F.tgFinalNext=absWeek(G);if(G.seen){delete G.seen.tg_final;delete G.seen.tg_final_res;}G.log=G.log||[];G.log.push("🐯 黄金虎が再び決着戦を挑んできた · 今年こそ勝つ");}
   if(!saArc2Won(G))return;}}catch(e){}return o.apply(this,arguments);};}
 /* the old year-5 fallback (Vector comes even if the tiger arc stalls) is off while the upgrade is on: Pailin waits for Arc 2 */
 if(typeof arcGate==="function"){const o=arcGate;window.arcGate=arcGate=function(G,id){if(id==="vector"&&upgOn()&&G&&!G.casual&&!saArc2Won(G))return false;return o.apply(this,arguments);};}

@@ -750,7 +750,7 @@ const CTALK_RING=[[["c","ラウンド終了！水休憩！"]],[["c","最終ラ�
 /* v1.91.443 (Man: "let people see their charm, lots of it"): camp lines that only appear after each girl's knot is untied */
 const CTALK_AFTER=[
  {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["b", "今日の私はいい試合をした…誰かみたいにいいんじゃない、私らしくいい"], ["k", "バイヨクが自分を褒めてる！"]]},
- {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["p", "バイヨク、ゴールデンタイガーにいた頃、私の試合のたびにリングサイドでウォームアップして待ってたよね"], ["b", "…先輩、見てたんですか"], ["p", "毎回見てた。一度も言わなくてごめんね"]]},
+ {need:G=>!!(G.flags&&G.flags.ybSeen),sk:[["p", "バイヨク、黄金虎にいた頃、私の試合のたびにリングサイドでウォームアップして待ってたよね"], ["b", "…先輩、見てたんですか"], ["p", "毎回見てた。一度も言わなくてごめんね"]]},
  {need:G=>!!(G.flags&&G.flags.ybWater),sk:[["b", "ファー、じっとしてて。あなたの色を描くから"], ["f", "ファーって何色！"], ["b", "オレンジ、黒、それから稲妻"]]},
  {need:G=>!!(G.flags&&G.flags.ybWater),sk:[["b", "（ジム全員の集合絵を描く。真ん中には透明なコップがひとつ）"]]},
  {need:G=>!!(G.seen&&G.seen.kati_lang),sk:[["s", "カティ先輩、わたし、パンチで先輩に伝えられるようになったよ"], ["k", "いちばんはっきり聞こえたよ！"]]},

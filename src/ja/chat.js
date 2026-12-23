@@ -6,47 +6,47 @@ const nearFinal=G=>G.week>=42&&G.week<=49;
 const CHAT={
  kati:[
   {id:"k_lv1",need:G=>romOf(G,"kati"),x:[
-   ["Darling… I mean, Manager! Typo! …Not really a typo",[["Feel free to make that typo often",2,"…Then I'll make it every day"],["That made me smile",1,"How big? Send a photo"],["Focus on training",0,"Yes… Mister Manager"]]],
-   ["Mali teased me all day about walking around smiling to myself",[["Well, it's a nice smile",2,"…Now you're doing it! No teasing after Mali!"],["Mali knows?",1,"The whole camp knows. Even Coach Daeng nodded at me"],["Try to play it cool",0,"I tried. It won't go away"]]]]},
+   ["あなた…じゃなくて、マネージャー！ 打ち間違えました！ …本当は、間違いじゃないですけど",[["こういう打ち間違い、もっとしていいよ",2,"…じゃあ、毎日間違えます"],["読んで笑顔になった",1,"どのくらいの笑顔ですか？ 写真を送ってください"],["まず練習に集中して",0,"はーい…マネージャーさん"]]],
+   ["一日じゅうマリにからかわれてます。一人でにやにやしながら歩いてるって",[["だって、いい笑顔だから",2,"…マネージャーまで！ マリに続いてからかうの禁止です！"],["マリにもうばれたの？",1,"ジムのみんな知ってます。クルー・デーンまでうなずいてきました"],["少しは隠して",0,"頑張ってます。でも直らないんです"]]]]},
   {id:"k_student",need:G=>G.seen&&G.seen.first_student,x:[
-   ["Manager, Auntie Saeng's boy showed up at dawn. He was waiting at the gate at six",[["Just like someone I know as a kid",2,"…Coach Daeng told you?! I was waiting from five, actually."],["Hard worker",1,"Yes, harder than me at that age"],["Isn't that too early?",0,"Fighters get up early"]]],
-   ["He asked me 'Kati, were you ever scared?' I didn't know what to say",[["Tell him yes, and that you fight anyway",2,"…Okay. I'll say that. It's the truest answer"],["Well, were you?",1,"Every fight. Don't tell Coach Daeng"],["Say you weren't",0,"I'm bad at lying"]]],
-   ["It feels strange being called 'teacher'. Like I have to get even better",[["You can teach because you've fallen before",2,"…I'll remember that. Teacher Kati won't let her student down"],["Teacher Kati. Sounds good",1,"Don't call me that, it's embarrassing!"],["Don't get cocky",0,"Okaaay…"]]]]},
+   ["マネージャー、セーンおばさんのお子さんが朝早くから練習に来てます。六時からジムの前で待ってたんです",[["子どもの頃の誰かさんみたいだね",2,"…クルー・デーンから聞いたんですか！ わたしは朝の五時から待ってましたよ"],["熱心だね",1,"はい、子どもの頃のわたしより熱心です"],["早すぎない？",0,"選手は早起きしないとです"]]],
+   ["あの子に「カティお姉ちゃんは怖くなったことある？」って聞かれて、うまく答えられませんでした",[["怖いけど、それでもリングに上がるって言えばいい",2,"…はい、そう答えます。それが一番本当ですから"],["カティは怖いの？",1,"怖いです。毎試合。でもクルー・デーンには内緒ですよ"],["怖くないって言わないと",0,"うそは苦手です"]]],
+   ["「先生」って呼ばれると、不思議な気持ちです。もっと強くならなきゃって",[["教えられるのは、カティが前に倒れたことがあるからだよ",2,"…覚えておきます。カティ先生は、教え子をがっかりさせません"],["カティ先生か、いい響きだね",1,"呼ばないでください、恥ずかしい！"],["調子に乗らないで",0,"はーい…"]]]]},
   {id:"k_gang",need:G=>G.gang&&G.gang.st>=1,x:[
-   ["Auntie Sri brought a whole basket of vegetables to the camp. A thank-you for the helmet gang",[["Well deserved. Muay Thai is for protecting people.",2,"Yes! Today I feel like all that training wasn't for nothing."],["Stir-fried vegetables tonight, then",1,"Mali already claimed all the morning glory"],["Cash would've been better",0,"Manager! She's struggling too"]]],
-   ["I was scared at first, honestly. There were ten of them",[["But you stepped up before anyone",2,"…My legs just moved. I didn't even think"],["Who wouldn't be, they fight in helmets",1,"Haha, kicking a helmet really hurts"],["Next time, call the police",0,"The police are slower than the interest"]]],
-   ["If they come back, will we help again?",[["Every time, until the market is safe",2,"Yes! I'll practice helmet kicks"],["If you're not hurt",1,"I can handle it, I promise"],["Depends on the pay",0,"…Manager, really"]]]]},
+   ["シーおばさんが、かごいっぱいの野菜をジムに持ってきてくれました。ヘルメット団のことのお礼だって",[["当然だよ。ムエタイは人を守るためにあるから",2,"はい！ 今日は、ムエタイを練習してきてよかったって思えました"],["今夜は野菜炒めだね",1,"空心菜はもうマリに全部予約されてます"],["お金の方がよかったのに",0,"マネージャー！ おばさんだって大変なんですよ"]]],
+   ["最初は怖かったです。十人くらいで来たんですもん",[["でも、誰よりも先に前に出たよ",2,"…足が勝手に動いたんです。考える前に"],["ヘルメットで殴り合いに来る人たち、怖くないわけないよ",1,"アハハ、ヘルメットを蹴ると足がすごく痛いです"],["次は警察を呼ぼう",0,"警察は利息より遅いです"]]],
+   ["あの人たちがまた来たら、また助けますか？",[["何度でも。市場が安全になるまで",2,"はい！ ヘルメットを蹴る練習、増やします"],["カティがけがをしないならね",1,"大丈夫です、約束します"],["まず報酬しだいかな",0,"…マネージャー"]]]]},
   {id:"k_lost",need:G=>recentRes(G,"kati","L"),x:[
-   ["Manager… I can't sleep. I let everyone down in yesterday's fight",[["Nobody's let down. We saw you fight to the last bell",2,"…Really? Then I'll keep that sentence for the hard training days"],["It's just one loss, go to sleep",1,"Okay… but I still keep thinking about that kick"],["You have to win next time",0,"Okay… (sends a bowing-cat sticker)"]]],
-   ["If Grandpa were still here, what would he say?",[["Grandpa would say: fall down if you must, but don't stay down long",2,"Hngh… that's his voice exactly, like I can really hear him"],["He'd take you out for chicken rice",1,"Haha, yes, Grandpa always comforted with food"],["No idea. I hadn't seen Grandpa in years.",0,"Oh… right, true"]]],
-   ["Five a.m. tomorrow, want to run together?",[["Sure, I'll ride a bike behind you and carry the water",2,"It's a promise! Not even a minute late!"],["Five a.m.?… Okay, okay",1,"You sound like you don't want to go at all, haha"],["I'd rather sleep",0,"It's fine, I can run alone"]]]]},
+   ["マネージャー…眠れません。昨日の試合、みんなをがっかりさせちゃいました",[["誰もがっかりしてない。最後のゴングまで戦うのを見てたよ",2,"…本当ですか。じゃあこの言葉、練習がつらいときのために取っておきます"],["たった一回の負けだよ。もう寝よう",1,"はい…でも、あのキックのことをまだ考えちゃいます"],["次は勝たないとね",0,"はい…（うつむく猫のスタンプを送る）"]]],
+   ["おじいちゃんが生きてたら、何て言うでしょう",[["転んでもいい、でも長く寝てるなって言うんじゃないかな",2,"ぐす…おじいちゃんの声だ。本当に聞こえたみたいです"],["カオマンガイを食べに連れていってくれるよ",1,"アハハ、そうです。おじいちゃん、いつも食べ物で慰めてくれました"],["わからない。もう長いこと会ってないから",0,"あ…はい、そうですよね"]]],
+   ["明日の朝五時、一緒に走りませんか？",[["行くよ。自転車でついていって、水を持つね",2,"約束ですよ！ 一分でも遅刻しちゃだめです！"],["五時か…わかったよ",1,"全然行きたくなさそうな声です、アハハ"],["寝かせてほしい",0,"大丈夫です、一人で走ってきます"]]]]},
   {id:"k_won",need:G=>recentRes(G,"kati","W"),x:[
-   ["Manager!! Did you see my kick in round three! My hands are still shaking!",[["I did. The whole arena stood up",2,"Kyaaa! I'll remember tonight until I'm old!"],["Great job",1,"Just 'great job'~? Add a little more"],["But your guard still drops",0,"…Okay, I'll fix it (but let me be happy for five minutes first)"]]],
-   ["I bought grilled pork to celebrate, one skewer left. Want it, Manager?",[["Split it?",2,"Okay! My half's a little bigger, hehe"],["Eat it, the winner deserves it",1,"Then I won't hold back, nom!"],["No thanks, I'm full",0,"Oh… then it goes to the orange cat"]]],
-   ["Nun watched the live too. She sent thirty stickers… I'm definitely not sleeping tonight.",[["Your parents would be so proud",2,"…Thank you. Let me be quiet for a moment"],["That's great.",1,"Yes! Auntie Daeng even called from the khao soi shop."],["Go to sleep, training tomorrow",0,"Okay, good night"]]]]},
+   ["マネージャー！！ 三ラウンドのわたしのキック、見ました！？ まだ手が震えてます！",[["見たよ。会場じゅうが立ち上がってた",2,"きゃー！ この夜のこと、おばあちゃんになっても忘れません！"],["すごいね",1,"すごいだけですか～ もう少し足してくださいよ"],["でも、まだガードが下がってる",0,"…はい、直します（でも先に五分だけ喜ばせてください）"]]],
+   ["お祝いにムーピンを買いました。最後の一本、マネージャーいりますか？",[["半分こしよう",2,"いいですね！ わたしの半分、ちょっとだけ大きいです、えへへ"],["食べて。勝った人のものだよ",1,"じゃあ遠慮しませんよ。ぱくっ！"],["いいや、おなかいっぱい",0,"そうですか…じゃあ茶トラの猫にあげます"]]],
+   ["ヌンも配信を見てくれてました。スタンプが三十個も届いて…今夜は絶対眠れません",[["ご両親もきっとすごく誇らしいよ",2,"…ありがとうございます。ちょっとだけ、黙っててもいいですか"],["よかったね",1,"はい！ デーンおばさんまで、カオソーイのお店から電話をくれました"],["もう寝よう。明日は練習だよ",0,"はい、おやすみなさい"]]]]},
   {id:"k_final",need:G=>nearFinal(G),x:[
-   ["Only a few weeks until the final… I'm scared. First time I've admitted it",[["It's okay to be scared. I'm scared too, but we'll be scared together",2,"…Together. Hearing that, my hands stopped shaking"],["You've trained a lot, don't be scared",1,"Okay, I'll try to believe that"],["Whoever's scared loses",0,"…はい"]]],
-   ["If I beat Ploy, what would you want, Manager?",[["A photo of you holding the belt in front of the camp sign",2,"Deal! I'll give my prettiest smile"],["You don't need to give me anything",1,"So modest. Then I'll choose myself"],["The prize money",0,"Haha, refreshingly honest"]]],
-   ["I wrote your name on my hand wraps, Manager. You don't mind, right?",[["Write your mom's name next to it too.",2,"…Already did. Since day one"],["I don't mind",1,"Yay, then I'll write it big"],["Why would you write that",0,"Eh… well… it's nothing!"]]]]},
+   ["あと数週間で決勝です…怖いです。初めて認めました",[["怖くていいよ。こっちも怖い。でも、一緒に怖がろう",2,"…一緒に。それを聞いたら、手の震えが止まりました"],["たくさん練習してきたんだから、怖がらなくていい",1,"はい、そう信じるようにします"],["怖がった方が負けるよ",0,"…はい"]]],
+   ["プロイ先輩に勝ったら、マネージャーは何が欲しいですか？",[["ジムの看板の前で、ベルトを掲げたカティの写真が欲しい",2,"決まりです！ 一番きれいな笑顔で写りますね"],["何もいらないよ",1,"遠慮しすぎです。じゃあ、わたしが自分で選びますね"],["賞金かな",0,"アハハ、正直でいいですね"]]],
+   ["マネージャーの名前をバンデージに書きました。怒らないでくださいね",[["お母さんの名前も隣に書いたら？",2,"…もう書いてあります。最初の日から"],["怒らないよ",1,"やった、じゃあもっと大きく書きますね"],["なんで書いたの",0,"えっ…その…何でもないです！"]]]]},
   {id:"k_grandpa",x:[
-   ["I found Grandpa's diary in the storeroom. Nothing but messy handwriting",[["Want to read it together?",2,"Let's! The first page says 'Don't forget to feed the cat', haha"],["What's inside?",1,"Training plans and a muay oil recipe. Very strong smell"],["Guard it well",0,"です"]]],
-   ["Grandpa wrote 'A good fighter isn't one who never loses, but one who never runs.' What do you think?",[["That's you exactly",2,"Me?… Then I really can't run away now"],["Sharp words",1,"Right? I'll stick it on the gym door"],["But losing isn't good either",0,"Haha, that's true"]]],
-   ["Manager, do you think I can be a fighter like Grandpa?",[["You'll be a fighter like Kati, one Grandpa's proud of",2,"…Like Kati. I love that phrase most of all"],["Definitely",1,"Thank you! I'll make it happen"],["Grandpa was really good, it'll be hard",0,"…Yes, I know"]]]]},
+   ["物置でおじいちゃんのノートを見つけました。走り書きばっかりです",[["一緒に読もうか？",2,"読みましょう！ 最初のページに「猫のえさを忘れるな」って、アハハ"],["中には何が書いてあるの？",1,"練習の計画と、ムエタイオイルの作り方です。匂いがすごく強いやつ"],["大事に取っておいて",0,"です"]]],
+   ["「いい選手とは、負けない者ではない。逃げない者だ」って書いてあります。どう思いますか？",[["カティにぴったりの言葉だね",2,"わたしですか…じゃあ、本当に逃げちゃだめですね"],["かっこいいね",1,"ですよね、練習場の前に貼ります"],["でも、負けるのもよくないよ",0,"アハハ、それもそうです"]]],
+   ["わたし、おじいちゃんみたいな選手になれると思いますか？",[["カティらしい選手になるよ。おじいさんが誇りに思うような",2,"…カティらしい。その言葉が一番好きです"],["絶対になれる",1,"ありがとうございます！ 頑張ります"],["おじいさんはすごく強かったから、難しいかも",0,"…はい、よくわかってます"]]]]},
   {id:"k_food",x:[
-   ["Manager! Auntie Taew launched a new 'Kati-level spicy som tam', she used my name!",[["Let's go eat it, see if it's really that spicy",2,"Deal! Whoever cries from the spice first pays!"],["You're famous now",1,"Haha, famous for spiciness?"],["Too spicy is bad for your stomach",0,"You sound just like Coach Daeng"]]],
-   ["Do you know how spicy I can handle?",[["The level where even Auntie Taew gives up",2,"Correct! Auntie says I'm not human, haha"],["About ten chilies",1,"Ten chilies is a snack"],["No idea",0,"Then I'll prove it to you"]]],
-   ["And can you handle spicy, Manager?",[["Not at all, but I'll try for you",2,"So sweet… I'll order you a non-spicy plate"],["まあまあ",1,"Somewhat like a Northerner or like an Isan person?"],["I don't eat spicy",0,"Oh, then have an omelet"]]]]},
+   ["マネージャー！ テーウおばさんが新メニュー「カティ級の辛さのソムタム」を出しました。わたしの名前、使われてます！",[["一緒に食べに行って、本当に辛いか確かめよう",2,"決まりです！ 辛くて先に泣いた方がおごりですよ！"],["有名になったね",1,"アハハ、辛さで有名になるなんて"],["辛すぎるとおなかに悪いよ",0,"クルー・デーンみたいです"]]],
+   ["わたしがどのくらい辛いのを食べられるか、知ってますか？",[["テーウおばさんも降参するくらい",2,"正解です！ おばさんに、あんたは人間じゃないって言われました、アハハ"],["唐辛子十本くらい",1,"十本はおやつです"],["わからない",0,"じゃあ、証明してみせます"]]],
+   ["マネージャーは辛いの、食べられますか？",[["全然だめ。でもカティのためなら試すよ",2,"かわいい…じゃあ、辛くないのを一皿頼んでおきますね"],["まあまあ",1,"北部くらいの「そこそこ」ですか、イサーンくらいですか？"],["辛いのは食べない",0,"あれ、じゃあ卵焼きを食べてください"]]]]},
   {id:"k_rest",x:[
-   ["Coach Daeng ordered rest today, I can't sit still. What should I do?",[["Go sit by the river. Don't think about Muay Thai for one day",2,"…Not think about Muay Thai, is that even possible? I'll try"],["Watch Ploy's old fights",1,"That's still thinking about Muay Thai! But… it's good"],["Sleep",0,"I've already slept twelve hours"]]],
-   ["I'm bad at resting. I feel guilty every time I don't train",[["Rest is a kind of training too",2,"Rest is training… I'll remember that"],["You'll get used to it",1,"Yeah, I hope so"],["Then go train",0,"Coach Daeng will scold you, Manager, haha"]]],
-   ["Thanks for messaging me. I'm not lonely today",[["Message me anytime",2,"Then I'll message you a lot. No getting annoyed!"],["No problem",1,"Okay, good night"],["うむ",0,"…はい"]]]]}],
+   ["今日はクルー・デーンにお休みって言われました。じっとしていられません。何をしましょう",[["川辺に座って、一日だけムエタイのことを忘れよう",2,"…ムエタイのことを忘れる。そんなこと、できるんですか？ やってみます"],["プロイの昔の試合を見たら？",1,"それって、ムエタイのことを考えるってことです！ でも…いいですね"],["寝たら？",0,"もう十二時間寝ました"]]],
+   ["休むのが本当に下手なんです。練習しないと、いつも悪いことをしてる気がして",[["休むのも練習のうちだよ",2,"休むのも練習…覚えておきます"],["そのうち慣れるよ",1,"はい、そうだといいです"],["じゃあ練習しに行こう",0,"クルー・デーンに怒られますよ、アハハ"]]],
+   ["連絡をくれてありがとうございます。おかげで、今日は寂しくなかったです",[["いつでも連絡して",2,"じゃあ、たくさん連絡しますね。嫌がっちゃだめですよ！"],["どういたしまして",1,"はい、おやすみなさい"],["うむ",0,"…はい"]]]]}],
  mali:[
   {id:"m_lv1",need:G=>romOf(G,"mali"),x:[
-   ["Manager~ Mali saved your name in her phone as 'Mali's Khanom Khrok'",[["Then you're 'My Som Tam'",2,"Hehe, spicy, just like the name!"],["That's cute",1,"Right!? Mali thought for three days"],["Use my normal name",0,"No! It's permanent now!"]]],
-   ["If Mali wins next fight, can she have one reward?",[["Sure, what do you want?",2,"Go to the night market together and hold hands the whole way! So everyone sees!"],["Win first, then we'll talk",1,"Then Mali's finishing it in round one!"],["You'll ask for a lot",0,"Just a tiny bit!"]]]]},
+   ["マネージャー～ 電話帳の名前、「マリのカノムクロック」にしましたよ",[["じゃあ、マリは「うちのソムタム」だね",2,"えへへ、名前のとおり辛いですよ！"],["かわいい名前だね",1,"でしょう！ 三日も考えたんです"],["普通の名前に戻して",0,"戻しません！ もう変えられません！"]]],
+   ["次の試合に勝ったら、ごほうびをひとつもらってもいいですか？",[["いいよ、何が欲しい？",2,"一緒に市場へ行って、端から端まで手をつないで歩きます！ みんなに見えるように！"],["まず勝ってからね",1,"じゃあ一ラウンドで終わらせます！"],["高いものを頼まれそう",0,"ほんのちょっとですよ！"]]]]},
   {id:"m_join",need:G=>G.F.mali&&G.F.mali.camp==="player",x:[
-   ["Manager~ Mali's room at camp has a window! At the last place Mali slept in the glove room",[["This is your home now. Decorate it however you like",2,"Then Mali's hanging frangipani everywhere!"],["It's a small window",1,"Small is still a window! Mali can see stars"],["Keep it tidy",0,"Okaaay… (hides the snack bags under the bed)"]]],
-   ["Kati gave Mali half a roll of hand wraps, even though hers are worn out",[["Kati's happy she's not training alone anymore",2,"Mali's happy too! Mali will be the best sparring partner"],["I'll buy you both new rolls",1,"Yay! Pink, please"],["Use them sparingly",0,"Okay, Mali will wrap thin"]]],
+   ["マネージャー～ ジムのマリの部屋、窓があります！ 前のところでは、グローブの物置で寝てました",[["ここはもうマリの家だよ。好きなように飾って",2,"じゃあ、部屋じゅうにプルメリアを飾ります！"],["小さい窓だけどね",1,"小さくても窓です！ 星も見えます"],["散らかさないで",0,"はーい…（お菓子の袋をベッドの下に隠す）"]]],
+   ["カティ先輩がバンデージを半分くれました。自分のだってもう古いのに",[["カティは、もう一人で練習しなくていいのがうれしいんだよ",2,"マリもうれしいです！ 一番の練習相手になります"],["二人に新しいのを買ってあげる",1,"やった！ ピンクがいいです"],["Use them sparingly",0,"Okay, Mali will wrap thin"]]],
    ["Mali still remembers the day you watched her at the temple fair. Nobody had ever asked Mali to join before",[["They looked at your height, not your kicks",2,"Sniff… Mali will make every centimeter count!"],["Our camp got lucky",1,"Mali's the lucky one~"],["We were short on fighters",0,"Oh… is that all"]]]]},
   {id:"m_family",need:G=>G.seen&&G.seen.mali_family,x:[
    ["Manager… about that call with Mom you overheard. Please don't tell anyone",[["I won't. But tell me first when something's wrong",2,"…Okay. Mali's not used to having someone to tell"],["Of course not",1,"ありがとうございます"],["The camp should know",0,"No! Mali doesn't want pity"]]],
@@ -66,7 +66,7 @@ const CHAT={
    ["Once I'm champion, I'm taking you home to eat Mum's kaeng tai pla!",[["Deal, I'll definitely go",2,"It's a promise! Mom will be so happy"],["Is it spicy?",1,"Spicy enough to make Kati cry!"],["Let's talk about it later",0,"No, we talk about it now!"]]]]},
   {id:"m_karaoke",x:[
    ["Can you sing, Manager? Mali wants to go to karaoke!",[["I can, let's sing a duet",2,"Yay! Mali's booking the biggest room!"],["I can, but off-key",1,"It's fine, Mali will sing over you"],["I don't sing",0,"Then sit and clap for Mali"]]],
-   ["Guess Mali's signature song",[["A sad luk thung song, sung like a party",2,"Correeect! You know Mali best!"],["An English pop song",1,"Wrong! But she can sing those too, badly"],["No idea",0,"Guess!"]]],
+   ["Guess Mali's signature song",[["A sad luk thung song, sung like a party",2,"Correeect! You know Mali best!"],["An English pop song",1,"Wrong! But she can sing those too, badly"],["わからない",0,"Guess!"]]],
    ["The karaoke bar banned fighters from singing after 10 p.m., because of Mali",[["Why not open a karaoke room in camp?",2,"Haha, great idea! The gym at night becomes Mali's stage!"],["You really do sing too loud",1,"But it's fun!"],["Serves you right",0,"Hmmmph"]]]]},
   {id:"m_small",x:[
    ["Someone said Mali is too small to be a fighter…",[["Your kicks don't listen to talk about height",2,"Haha, love that line! Mali will kick even louder!"],["They don't know anything",1,"Right! Don't care!"],["Well, you are small",0,"I knooow"]]],
@@ -87,10 +87,10 @@ const CHAT={
   {id:"r_lost",need:G=>recentRes(G,"rin","L"),x:[
    ["I miscalculated. 62% chance to win, and we landed in the 38%",[["38% is still a reality that can happen. It's not your fault",2,"…Good reasoning. I accept it, and I feel strangely better"],["Recalculate",1,"Already doing it. Table number 14"],["Numbers don't matter",0,"They matter to me"]]],
    ["Should I rely on data less?",[["Keep using data, but listen to your body too",2,"Data plus body… an equation I've never tried. I'll try"],["No, you're great as you are",1,"Thank you, but I'll keep thinking about it"],["Yes, fighting with heart is better",0,"Heart can't be measured…"]]],
-   ["Thank you for not scolding me",[["No reason to scold someone who tries like you",2,"I've saved that sentence (private file)"],["No problem",1,"です"],["I'll scold you later",0,"Noted…"]]]]},
+   ["Thank you for not scolding me",[["No reason to scold someone who tries like you",2,"I've saved that sentence (private file)"],["どういたしまして",1,"です"],["I'll scold you later",0,"Noted…"]]]]},
   {id:"r_won",need:G=>recentRes(G,"rin","W"),x:[
    ["We won, matching my 71% calculation. I'm happy… within acceptable limits",[["Smile all the way for once, no need to measure it",2,"…(sends one photo of a huge smile, then deletes it within five seconds)"],["I'm happy for you",1,"ありがとうございます"],["Only 71%?",0,"71% is high, statistically"]]],
-   ["I made a chart of this fight. Want to see?",[["I do, explain it to me",2,"Okay! (sends 9 pages, with 400 words of explanation per page)"],["Send it",1,"Sent. Please read it all"],["No problem",0,"Okay. Filed under 'nobody reads this'"]]],
+   ["I made a chart of this fight. Want to see?",[["I do, explain it to me",2,"Okay! (sends 9 pages, with 400 words of explanation per page)"],["Send it",1,"Sent. Please read it all"],["どういたしまして",0,"Okay. Filed under 'nobody reads this'"]]],
    ["At Golden Tiger nobody ever asked my opinion. It's different here",[["Your opinions really make our camp stronger",2,"…I'll do even better"],["It's small here, so everyone has to pitch in",1,"An advantage I hadn't anticipated"],["Is that so",0,"です"]]]]},
   {id:"r_glasses",x:[
    ["My glasses broke again. Third time this month",[["Let's go to the optician together, I'll help pick frames",2,"…Deal. But I'm getting exactly the same frame. I'm used to it."],["Wear contact lenses",1,"I'm afraid of poking my eye. Tried once, 0% success"],["Buy ten spares",0,"Over budget"]]],
@@ -118,7 +118,7 @@ const CHAT={
   {id:"p_beaten",need:G=>G.flags&&G.flags.beat_ploy>=1,x:[
    ["Manager, sorry for messaging so late. I can't sleep",[["It's okay, tell me",2,"…Thank you. My first loss in years. I feel strangely light"],["Thinking about the fight?",1,"Yes, every moment of it"],["It's late",0,"Sorry. Another time"]]],
    ["That last strike — I saw it coming and still couldn't get out of the way… Strange that it makes me happy.",[["Happy to have a rival who makes you grow",2,"Yes. That's exactly the word I searched for all night"],["Because you truly love Muay Thai",1,"I suppose so"],["A loss is a loss",0,"Yes. I won't argue"]]],
-   ["Please tell your fighter that next time, I won't be the same.",[["I will. And she won't be the same either.",2,"Good. See you in the final… I'm truly looking forward to it"],["I'll tell her",1,"ありがとうございます"],["She'll know without being told",0,"Okay, good night"]]]]},
+   ["Please tell your fighter that next time, I won't be the same.",[["I will. And she won't be the same either.",2,"Good. See you in the final… I'm truly looking forward to it"],["I'll tell her",1,"ありがとうございます"],["She'll know without being told",0,"はい、おやすみなさい"]]]]},
   {id:"p_captain",x:[
    ["A junior in my camp cried today because the boss scolded her. I'm not good at comforting",[["Just sitting beside her is enough",2,"…Just sitting beside her. I tried, and she fell asleep on my shoulder"],["Tell her it'll pass",1,"I did, but it sounded a little cold"],["Make her train more",0,"Not every problem is solved by training"]]],
    ["Being captain is more tiring than fighting",[["You're doing better than you think",2,"No one has ever told me that"],["Rest sometimes",1,"Yes, I'm trying"],["You chose it yourself",0,"The boss chose it for me"]]],
@@ -153,7 +153,7 @@ const CHAT={
   {id:"f_grandma",x:[
    ["Grandma called complaining Fah's too skinny, even though Fah eats five meals a day!",[["Your grandma must love you a lot",2,"…I know that! Grandma's the only one who calls to ask how every single fight went."],["Five meals?!",1,"Fighters have to eat a lot! You know nothing"],["You are skinny",0,"Not skinny! All muscle!"]]],
    ["Grandma wants to watch Fah fight at the provincial, but nobody can bring her",[["If you don't mind, our camp's songthaew can pick her up",2,"Really!? Wait… why are you so nice to Fah, don't make Fah tear up"],["Ask your boss",1,"The boss doesn't care"],["She can watch the livestream",0,"Grandma can't use a phone!"]]],
-   ["Grandma says thanks for the snacks your camp sent back then",[["Tell her it's always a pleasure",2,"I did. Grandma said 'this one's alright' …Grandma said it, not Fah!"],["No problem",1,"うむ"],["What snacks?",0,"You don't remember?! Hmph!"]]]]},
+   ["Grandma says thanks for the snacks your camp sent back then",[["Tell her it's always a pleasure",2,"I did. Grandma said 'this one's alright' …Grandma said it, not Fah!"],["どういたしまして",1,"うむ"],["What snacks?",0,"You don't remember?! Hmph!"]]]]},
   {id:"f_rival",x:[
    ["Why does everyone like Kati and Mali, but nobody likes Fah",[["I like how straightforward you are, Fah",2,"…!! Don't just say stuff like that out of nowhere! (disappears for ten minutes, then sends a red-faced tiger sticker)"],["Lots of people like you, they're just shy",1,"Really… who? Give me names"],["Because you've got a sharp tongue",0,"Sharp tongue, kind heart!"]]],
    ["Ploy wins at everything. Fah's always just 'the other one' at camp",[["You're not the other one. You're Fah, with a style like no one else",2,"Yeah, right! Fah is Fah! Fah's gonna make the whole province know!"],["Ploy respects you, you know",1,"I know… but sometimes Fah wants to beat Ploy just once"],["That's true",0,"You're no help at all!"]]],
@@ -314,7 +314,7 @@ const CHAT_LOY={
    ["Mali secretly sewed sabai for everyone at camp. There's one for you too, Manager, same color as Mali's~",[["Let's wear matching ones.",2,"…Really? You'll really wear it! Mali will remember you promised."],["You finished in time?",1,"Mali sewed every night. Her eyes are barely open~"],["Can guys even wear a sabai?",0,"It's a waist sash! Mali isn't making you wear a sabai!"]]]]},
   {id:"m_loyw",need:loyRan,x:[
    ["That day Mali kicked so hard her sandal flew off and floated away with the krathongs~",[["I bet it went to make a wish for you.",2,"Haha~ Then it must be wishing for Mali to win every fight next year!"],["Want me to buy you new ones?",1,"No need. Mali can sew her own cloth shoes~"],["So clumsy.",0,"Nngh… anyone could kick one off."]]],
-   ["Manager, did you see Mali in the pageant… You don't have to answer.",[["Saw it. Off-beat, but the prettiest one there.",2,"…Off-beat but beautiful. Mali's embroidering that on her pillow."],["Saw it. You sewed that sash so fast.",1,"All Mom's skill~"],["Don't notice",0,"…It's okay. Make it in time to watch next year."]]]]}],
+   ["Manager, did you see Mali in the pageant… You don't have to answer.",[["Saw it. Off-beat, but the prettiest one there.",2,"…Off-beat but beautiful. Mali's embroidering that on her pillow."],["Saw it. You sewed that sash so fast.",1,"All Mom's skill~"],["見逃す",0,"…It's okay. Make it in time to watch next year."]]]]}],
  rin:[{id:"r_loy",need:loyHas,x:[
    ["I ran a risk assessment for the Loy Krathong fair. 87% chance the helmet gang shows up to cause trouble.",[["Glad I've got you analyzing things.",2,"…I've made an opponent table already. Sent to your email, file name 'For the Manager'."],["And the other 13%?",1,"Rain. Which is worse than the helmet gang."],["Don't overthink it.",0,"Not thinking is the highest risk of all."]]],
    ["I measured the pha sin Auntie Taew lent me. Max stride: 40 centimeters.",[["Then let's walk slowly together.",2,"Our average speeds would match exactly. A reasonable proposal."],["Can you still fight?",1,"I'll use punches more than kicks. Plan adjusted."],["You don't have to wear it.",0,"…But I want to wear it. Didn't I say?"]]]]},
@@ -358,7 +358,7 @@ CHAT.kati.push(
   {id:"k_h14",need:G=>hAt(G,"kati")>=14,x:[
    ["Manager, there's something I've never told anyone. I'm scared of silence",[["You can tell me. I'm listening",2,"When I was the only one left, the only sound all day was the heavy bag…"],["Is that why you talk so much?",1,"…Maybe. I never thought of it like that"],["Silence is nice. It's restful",0,"For you, maybe"]]],
    ["Back then I left the radio on all night, just to hear people talking",[["The camp isn't quiet anymore",2,"Nope! So loud Kru Daeng complains every day. I love it"],["Which station?",1,"The farm news one. I know longan prices by grade now"],["That wastes electricity",0,"…Spoken like a true manager"]]],
-   ["Thanks for listening. I feel so much lighter",[["Whenever it gets too quiet, message me",2,"Even at 3 a.m.?"],["No problem",1,"です"],["Didn't think you were scared of anything",0,"I'm a person too, you know…"]]]]},
+   ["Thanks for listening. I feel so much lighter",[["Whenever it gets too quiet, message me",2,"Even at 3 a.m.?"],["どういたしまして",1,"です"],["Didn't think you were scared of anything",0,"I'm a person too, you know…"]]]]},
   {id:"k_h15",need:G=>hAt(G,"kati")>=15,x:[
    ["Did you know my birthday is right on Songkran? April 13",[["Of course. It's in the camp calendar",2,"Really?! Nobody remembered when I was a kid. Everyone was busy splashing water"],["So you get soaked every birthday",1,"Yep! Wet cake, candles out"],["I had no idea",0,"Well, now you do. Don't forget!"]]],
    ["Every birthday, Mom video-calls to pour blessing water for me through the screen. She holds the silver bowl right up to the camera.",[["Can I be the one to bless you this year?",2,"…Yes. But gently. Not a splash like Mali does"],["Your mom must love you a lot.",1,"He did… a lot"],["Songkran's for splashing, not pouring",0,"You don't get the romance of Mom's generation at all, Manager!"]]],
@@ -498,7 +498,7 @@ CHAT.mali.push(
    ["Then get ready. Mom will feed you until you can't walk",[["Very ready",2,"Good~ future… uh, Manager!"],["I can handle it",1,"You can't. Nobody can"],["Better diet first",0,"No dieting! Go get fattened by Mom!"]]]]},
   {id:"m_c_rain",need:G=>[5,6,7,8,9].includes(weekDate(G.week).m),rep:10,x:[
    ["Rain like this reminds me of monsoon season back home. Big waves, no boats going out",[["What did your family do then?",2,"Thread garlands with Mom all day, listening to rain on the tin roof~ my favourite"],["Homesick?",1,"A little"],["Rain here isn't as bad",0,"Not as bad, but the camp roof leaks just as much"]]],
-   ["I made roti for everyone to warm up from the rain. One piece left",[["Split it?",2,"Your half gets more condensed milk~"],["Give it to Kati",1,"Kati already had five!"],["Not hungry",0,"Then it's mine!"]]],
+   ["I made roti for everyone to warm up from the rain. One piece left",[["半分こしよう",2,"Your half gets more condensed milk~"],["Give it to Kati",1,"Kati already had five!"],["Not hungry",0,"Then it's mine!"]]],
    ["Don't forget your umbrella! I hung it by the door for you",[["Thanks. I'd have been soaked",2,"I know you~"],["Whose umbrella?",1,"My flowery one. It'll do~"],["No need",0,"You do! Who'll book my fights if you're sick?"]]]]},
   {id:"m_c_cold",need:G=>[10,11,0,1].includes(weekDate(G.week).m),rep:10,x:[
    ["So coooold. I'm a southerner, I've never felt weather like this. Two jackets on already",[["I'll get you a down blanket",2,"Kindest person in all of the north!"],["It's not that cold",1,"For northerners! I'm shivering"],["Train hard and you'll warm up",0,"I did… the moment I stop, I freeze"]]],
@@ -572,7 +572,7 @@ CHAT.rin.push(
   {id:"r_h16",need:G=>hAt(G,"rin")>=16,x:[
    ["I made a mistake in a spreadsheet today. One wrong formula and the whole table went off",[["You're human. You're allowed",2,"…I used to lose a whole night's sleep. Today I fixed it and went to eat. I think I've changed"],["Can you fix it?",1,"Fixed. Four minutes"],["Can't believe you slipped up",0,"Thanks for making it worse"]]],
    ["I think it's because here, when you make a mistake nobody yells. They help fix it",[["We mess up a lot here, so we help each other",2,"Ha. True. Kru Daeng breaks the stopwatch weekly"],["That's how it should be everywhere",1,"It should"],["I yell in my head though",0,"…I won't ask what you yell"]]],
-   ["Thank you for making mistakes less frightening",[["Thank you for being brave enough to mess up in front of me",2,"Now I want to make more mistakes. Joking"],["No problem",1,"です"],["Don't make a habit of it",0,"Noted"]]]]},
+   ["Thank you for making mistakes less frightening",[["Thank you for being brave enough to mess up in front of me",2,"Now I want to make more mistakes. Joking"],["どういたしまして",1,"です"],["Don't make a habit of it",0,"Noted"]]]]},
   {id:"r_h18",need:G=>hAt(G,"rin")>=18,x:[
    ["Manager, my parents are coming to my next fight. The first since the one where I got knocked out",[["I'll pick them up myself and sit with them",2,"…Thank you. If you're beside them, I think I won't keep looking at the stands"],["Nervous?",1,"Very. I've repacked my bag three times, and I'm not going anywhere."],["They don't have to come",0,"I want them to. I'm just scared"]]],
    ["That time my mother cried when I went down. I remember that more clearly than the punch",[["This time let's make her cry from joy",2,"I'll calculate everything. And trust my instinct. Both"],["You've changed a lot since then",1,"I hope she'll see it"],["Don't dwell on the past",0,"I'm trying"]]],
@@ -640,12 +640,12 @@ CHAT.rin.push(
   {id:"r_h30",need:G=>hAt(G,"rin")>=30&&!topLock(G,"rin"),x:[
    ["Manager, you can finally see my 'Special data' file (file attached)",[["Opened… it's so long",2,"2,847 rows. Every line you said that I thought about all night, since day one"],["Thank you for showing me",1,"You should see it"],["You logged all this?",0,"…Yes. Don't tease me"]]],
    ["Row one says, 'Nobody here fights hurt.' You said that the day I applied",[["I remember. It's still true.",2,"…Row 2,848, saved"],["覚えててくれたの？",1,"Every word"],["I said that?",0,"…I'm adding a 'Things the manager forgot' column"]]],
-   ["I'll never delete this file. I'll keep adding to it. It'll never be finished",[["Then I'll keep giving you things to log",2,"…It's the only file in my life I never want to finish"],["Guard it well",1,"Backed up in three places"],["It'll get huge",0,"I bought more storage"]]]]});
+   ["I'll never delete this file. I'll keep adding to it. It'll never be finished",[["Then I'll keep giving you things to log",2,"…It's the only file in my life I never want to finish"],["大事に取っておいて",1,"Backed up in three places"],["It'll get huge",0,"I bought more storage"]]]]});
 CHAT.ploy.push(
   {id:"p_h11",need:G=>hAt(G,"ploy")>=11,x:[
    ["You've been on time for every meeting. I counted. Not once late",[["Because I know time matters to you",2,"…Most people think I'm too strict. But you follow along without me saying a word."],["Luck, maybe",1,"Nobody's lucky ten times running"],["I usually have to run to make it",0,"Then leave five minutes earlier"]]],
    ["My father used to say punctual people respect other people's time",[["He sounds very disciplined",2,"A PE teacher at the district school. Woke me at five every day from age five"],["Sounds strict",1,"Strict. But never late"],["Sometimes late's fine",0,"I'll pretend I didn't hear that"]]],
-   ["Thank you for respecting my time",[["Thank you for spending it on me",2,"…I don't know how to answer that"],["No problem",1,"うむ"],["It's just being on time",0,"To me it's not 'just'"]]]]},
+   ["Thank you for respecting my time",[["Thank you for spending it on me",2,"…I don't know how to answer that"],["どういたしまして",1,"うむ"],["It's just being on time",0,"To me it's not 'just'"]]]]},
   {id:"p_h12",need:G=>hAt(G,"ploy")>=12,x:[
    ["I just finished sewing my three-hundredth pair of hand wraps. One for every junior I've ever trained",[["Three hundred. Do you remember whose is whose?",2,"Every one. I stitch their initials at the end, and the date of their first fight"],["How long does each take?",1,"Two nights a pair"],["Easier to buy some?",0,"Bought wraps weren't made for anyone"]]],
    ["The first junior I sewed for teaches in Phuket now. Still teaches in that pair",[["You've built more people than you realise",2,"…I never thought of it that way. I just didn't want anyone hurt from loose wraps"],["He must think of you",1,"He sends a photo every New Year"],["Can wraps that old still work?",0,"I sew them tight"]]],
@@ -717,7 +717,7 @@ CHAT.ploy.push(
   {id:"p_h19",need:G=>hAt(G,"ploy")>=19,x:[
    ["I gave the juniors the whole day off today. First time in five years",[["Did you rest too?",2,"…I watched them play football all afternoon. No drills, no orders. Just watched. Smiled all afternoon"],["They must've been shocked",1,"One asked if I was ill"],["A whole day off is a lot",0,"I used to think so"]]],
    ["One junior said, 'Today Ploy feels like a big sister, not a captain.' I didn't know how to feel",[["You're allowed to feel good",2,"…I do. Very good. Good enough to want every day like this"],["You're both",1,"I hope so"],["Captains should stay strict",0,"…Back to strict tomorrow"]]],
-   ["Thank you for teaching me rest isn't weakness",[["You taught yourself",2,"I learned watching you. You know how to rest. I didn't"],["No problem",1,"うむ"],["I'm just lazy",0,"…That's not it"]]]]},
+   ["Thank you for teaching me rest isn't weakness",[["You taught yourself",2,"I learned watching you. You know how to rest. I didn't"],["どういたしまして",1,"うむ"],["I'm just lazy",0,"…That's not it"]]]]},
   {id:"p_h22",need:G=>hAt(G,"ploy")>=22,x:[
    ["I've decided. Next year I'm taking the muay thai instructor certification",[["You'll be a great teacher. Three hundred juniors prove it",2,"…You counted my wraps? I thought no one remembered"],["Great",1,"I'll study every night"],["Wouldn't you rather keep fighting?",0,"I'll do both"]]],
    ["I chose it myself. I didn't ask anyone, and I didn't look at what anyone expected.",[["How does it feel?",2,"Scary, but light. Like a pre-dawn run when you know you don't have to be back for anyone"],["I'm glad",1,"ありがとう"],["What does your dad think?",1,"He said, 'Ten years late, but good'"]]],
@@ -725,7 +725,7 @@ CHAT.ploy.push(
   {id:"p_h24",need:G=>hAt(G,"ploy")>=24,x:[
    ["My father called. He watched my last fight and said, 'You fight like you're enjoying it.' First time he's ever said that",[["Because you are now",2,"…Yes. I'm not afraid of losing anymore. So all that's left is the fun"],["He's perceptive",1,"He's watched me for sixteen years"],["Did you win?",0,"That doesn't matter anymore"]]],
    ["I just realised in sixteen years I never smiled in the ring. Father kept a photo of every fight. Not one smile",[["Next fight I'll photograph you smiling, for him",2,"…If I smile in the ring, take it. He'll finally have one"],["Smiling might break focus",1,"I'll smile at the final bell"],["No smile looks cool",0,"Cool, but lonely"]]],
-   ["Thank you for making me enjoy the thing I've done all my life",[["Enjoy it for a long time",2,"I promise. And I never break promises"],["No problem",1,"うむ"],["You did that",1,"We did"]]]]},
+   ["Thank you for making me enjoy the thing I've done all my life",[["Enjoy it for a long time",2,"I promise. And I never break promises"],["どういたしまして",1,"うむ"],["You did that",1,"We did"]]]]},
   {id:"p_h27",need:G=>hAt(G,"ploy")>=27&&!topLock(G,"ploy"),x:[
    ["Temple at 5 a.m. today. The old monk asked again who I keep coming with",[["What did you say this time?",2,"…I said, 'The person who made me unafraid to lose.' He smiled and said, 'Good'"],["He still remembers",1,"He remembers everyone"],["Same answer as before?",0,"Different"]]],
    ["He gave me two amulets. One for me, one for 'that person'",[["I'll wear it always",2,"…I'll wear mine too. Two amulets, two people"],["Thank him for me",1,"Thank him yourself. Tomorrow, 5 a.m."],["I don't really wear amulets",0,"Keep it in your pocket then"]]],
@@ -805,7 +805,7 @@ CHAT.fah.push(
    ["Hey. Long hair or short on me? Just asking",[["Either, as long as it's you",2,"…That's cheating!! But I'll keep it the same"],["Short like now",1,"I think so too"],["Long would be prettier",0,"…Not happening!"]]]]},
   {id:"f_sausage",x:[
    ["Grandma taught me to make Isan sausage! I burst ten of them stuffing",[["Number eleven worked though?",2,"How'd you know!! Eleven's the prettiest. I saved it for you"],["Was Grandma patient?",1,"She laughed at every burst"],["Easier to just buy hers",0,"I want to know how!"]]],
-   ["Grandma says this recipe only passes to family",[["I won't ask for it, then",2,"…She said you're the exception. Don't read into it!"],["Guard it well",1,"I wrote it in my tiger book"],["Can I have the recipe?",0,"No! …Not yet"]]],
+   ["Grandma says this recipe only passes to family",[["I won't ask for it, then",2,"…She said you're the exception. Don't read into it!"],["大事に取っておいて",1,"I wrote it in my tiger book"],["Can I have the recipe?",0,"No! …Not yet"]]],
    ["Tomorrow Fah is bringing her homemade sausages for everyone at Sirichai Camp to try.",[["I want to taste first",2,"…Already reserved since number eleven"],["Everyone's waiting",1,"If it's bad, keep quiet!"],["Better keep the bathroom free",0,"YOU!!!"]]]]},
   {id:"f_mali",x:[
    ["Mali tucked flowers behind my ear while I slept! I woke up looking like a Thai dancer!",[["Send a photo. I want to see the silver-haired dancer",2,"No!! …Sent. No saving, no showing anyone"],["Mali's sneaky",1,"Revenge tomorrow. Fermented fish in her shoes"],["It's cute",1,"…Cute?"]]],
@@ -830,7 +830,7 @@ CHAT.fah.push(
   {id:"f_h30",need:G=>hAt(G,"fah")>=30&&!topLock(G,"fah"),x:[
    ["Grandma gave the old motorbike key to you, not me. She said, 'For the one who'll always bring my grandchild home'",[["I'll always bring you home",2,"…!!! You!!! Now I'm crying again. I'm way over my yearly quota!"],["Grandma trusts me that much?",1,"More than she trusts me"],["But I can't ride well",1,"I'll teach you!"]]],
    ["Grandma says tigers mean protection. Now I have a tiger protecting me, not just me protecting others",[["We protect each other",2,"…Two tigers. Fifty-four will be that"],["Glad you feel safe",1,"Safest I've ever felt"],["I'm no tiger",0,"You are! I say so!"]]],
-   ["Hey… thank you for staying. Always. I can type it now. No deleting",[["Thank you for letting me stay",2,"…I never once managed to chase you off. Good"],["I'm not going anywhere",2,"Remember that. I screenshotted it."],["No problem",0,"…Your answers are so unromantic"]]]]});
+   ["Hey… thank you for staying. Always. I can type it now. No deleting",[["Thank you for letting me stay",2,"…I never once managed to chase you off. Good"],["I'm not going anywhere",2,"Remember that. I screenshotted it."],["どういたしまして",0,"…Your answers are so unromantic"]]]]});
 
 // Ringside details and camp life; these topics do not expire with a season.
 CHAT.kati.push({id:'k_ringcraft_102',need:G=>inCamp(G,'kati'),x:[

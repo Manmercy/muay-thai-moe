@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.523";
+const VERSION="1.91.524";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -3865,7 +3865,7 @@ function whPlay(){const H=document.querySelector(".modal .whero");if(!H)return;c
    and a small copy on the pre-fight screen. Ordinary fights get none, so a poster always means "this one matters".
    The weigh-in is atmosphere only: a scale, her weight and the class limit; she always makes weight. */
 const POSTER=b=>!!b&&(BIGFIGHT(b)||["semi","tigerfin"].includes(b.tier));
-const POSTER_VENUE={semi:"県のお祭りリング",final:"県のお祭りリング",champ:"タイトルマッチのリング",tigerfin:"ゴールデンタイガーのリング",dream:"夢のリング",lab:"ベクターのテストリング"};
+const POSTER_VENUE={semi:"県のお祭りリング",final:"県のお祭りリング",champ:"タイトルマッチのリング",tigerfin:"黄金虎のリング",dream:"夢のリング",lab:"ベクターのテストリング"};
 const WCLASS={A:{lb:130,kg:58.97,name:"スーパーフェザー級"},B:{lb:118,kg:53.52,name:"バンタム級"}};
 const POSTER_SCALE_PX=pxIcon(["....kkkk....","....kyyk....","..kkkkkkkk..",".kwwwwwwwwk.",".kwkkkkkkwk.",".kwkyyyykwk.",".kwkkkkkkwk.",".kwwwwwwwwk.",".kwwwwwwwwk.",".kkkkkkkkkk.","..kk....kk..","............"],{"k":"#2a2140","w":"#e9e4f5","y":"#ffd34d"});
 function posterDue(G){return (G.bookings||[]).find(b=>POSTER(b)&&!b.pst&&G.F[b.a]&&G.F[b.a].camp==="player"&&G.F[b.b]&&b.week>=G.week)||null;}

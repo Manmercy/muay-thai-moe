@@ -185,7 +185,7 @@ CHAT.pailin=[
  {id:"pl_ploy",x:[
   ["Is Ploy eating three meals a day? Don't tell her I asked.",[["All three, and she steals Fah's sausages too.",2,"…Good. As a kid she only ate rice with omelette."],["Why not ask her yourself?",1,"If I ask, she'll say 'Stay out of it, sis.' I know."],["Not sure.",0,"You should know. You're the manager."]]],
   ["When Ploy won by first-round knockout at ten, everyone called her a prodigy. Nobody asked if she was tired.",[["You were the first to ask, weren't you?",2,"…Yes. And then I went to Bangkok and left her alone with that word."],["Ploy's stronger than you think.",1,"I know. Too strong, even."],["Talent's a good thing.",0,"…Good for the audience."]]],
-  ["Thank you for looking after my sister. I'll only say this once.",[["Took it once and I'll remember it",2,"…You answer so well it's annoying."],["Ploy can look after herself.",1,"Yes. But it's better with someone helping."],["No problem",0,"です"]]]]},
+  ["Thank you for looking after my sister. I'll only say this once.",[["Took it once and I'll remember it",2,"…You answer so well it's annoying."],["Ploy can look after herself.",1,"Yes. But it's better with someone helping."],["どういたしまして",0,"です"]]]]},
  {id:"pl_run",x:[
   ["5:20 a.m., ten kilometres, average heart rate 148. Just sharing.",[["Faster than yesterday, too.",2,"…You remember yesterday's?"],["You're up early.",1,"I wake up before every one of my watches."],["Isn't 148 a bit high?",0,"It's within range. Don't worry."]]],
   ["Why do people keep asking why I run, when I don't fight much any more?",[["Because running clears your head.",2,"Correct. You're the first person who's answered it for me."],["Because you still want to fight, right?",2,"…You've read me already. That's not fair."],["さあね",0,"That's fine."]]],
@@ -372,7 +372,7 @@ CHAT.pailin.push(
  {id:"pl_miss",need:G=>missGap(G,"pailin")>=4,rep:6,x:[
   ["The time since we last talked is now twice the average.",[["Sorry. I miss you too.",2,"…'Too'. I'll log that word."],["I've been really busy.",1,"I understand. I'm busy too, but I still count."],["You count them?",0,"I count."]]],
   ["I have a flight to Chiang Mai on Friday. …Not to see anyone. A site visit.",[["Then have dinner with me after.",2,"The visit ends at five. I've already booked a table for six."],["A site visit to what?",1,"…I haven't decided yet."],["Have a safe trip.",0,"ありがとうございます"]]],
-  ["Ploy says you've looked tired lately. Eat properly. That isn't advice. It's an order.",[["Understood, doctor.",2,"I'm not a doctor. But I am certified in nutrition."],["You worry about me?",1,"That data hasn't been released."],["No problem",0,"It is."]]]]},
+  ["Ploy says you've looked tired lately. Eat properly. That isn't advice. It's an order.",[["Understood, doctor.",2,"I'm not a doctor. But I am certified in nutrition."],["You worry about me?",1,"That data hasn't been released."],["どういたしまして",0,"It is."]]]]},
  {id:"pl_l1",when:G=>xlLov(G,"pailin"),x:[
   ["For the first time in my life I've made a folder on my computer called 'Not Work'.",[["What's in it?",2,"Thirty-two photos of sunsets at your camp."],["Good. Something besides work.",1,"Yes. My team asked if I was ill."],["That's odd.",0,"です"]]],
   ["My team caught me smiling at my phone during the budget meeting.",[["And what did you tell them?",1,"I said the budget chart was beautiful. Nobody believed me."],["Were you smiling at me?",2,"…That question isn't on the meeting agenda."],["Focus on the meeting.",0,"I am focused."]]],
@@ -654,7 +654,7 @@ function ybgRun(next){const ids=ybgFoes(G),R={i:0,hp:100,sta:100,res:[]};const y
     G.xlProof=G.xlProof||{};G.xlProof.prod_B=Object.assign(G.xlProof.prod_B||{from:absWeek(G),at:-99},{won:absWeek(G),gaunt:1});
     add(G,"prod_B","bond",5);yb.morale=clamp((yb.morale||0)+20,0,100);if(G.flags)delete G.flags.ybgGo;save();
     const hug=R.res.map(x=>x[0]).filter(k=>YBG_HUG[k]).flatMap(k=>YBG_HUG[k].map((t,i)=>({n:k,f:i?"happy":"sad",l:"fight",t})));
-    playScene([{n:"nar",bg:"gym_night",t:`After ${R.res.length} bouts · our camp won ${won} · ${ybgN(G)} wins ${lost}${R.res.length-won-lost?` · 引き分け ${R.res.length-won-lost}`:""}`},
+    playScene([{n:"nar",bg:"gym_night",t:`After ${R.res.length} bouts · our camp won ${won} · ${ybgN(G)}先に ${lost}${R.res.length-won-lost?` · 引き分け ${R.res.length-won-lost}`:""}`},
       she?yF("sad","…I won. So why does it feel like I lost?"):yF("sad","…I lost. Good. At least now I know how strong this place is."),
       xN(`Before she can even leave the ring, everyone climbs through the ropes and surrounds ${ybgN(G)} in the middle of the ring`),...hug,
       xN(`Tears from ${ybgN(G)} are falling, even though she's still smiling`),{n:"prod_B",f:"cry",l:"fight",t:"…You lot. I spent an hour wrapping my hands just to cry here?"},

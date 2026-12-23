@@ -126,16 +126,16 @@ Object.assign(ACT,{
 PETS.mudlek={name:"白い靴下の銀色の猫",food:120,eff:"全員の士気 +1 · ファーの士気 +3"};PET_NAMES.mudlek=["テッケン"];
 PX.mudlek={pas:p=>`全員の士気 +1${p.lv>=5?"~2":""} （毎週ランダム）`,tal:["ファーの見守り猫：ファーの練習効果 +3%","ファーの見守り猫：ファーの練習効果 +5%","本物のテッケン：ファーの練習効果 +8%"],
   modes:[["猫ボクシング",5,20,0],["頭をなでる",15,10,0],["ツナ缶をあげる",25,6,60]],bg:"bg_camp_day.webp"};
-PLINE.mudlek=[["前足2本でガードを構えて、あなたの手をパシパシ連打。練習中のファーみたい","頭をあなたの手に押しつけて、縄張りの主らしいかすれ声で鳴く","ツナ缶をたいらげて、ファーのグローブの上へ寝に行く"],"背中を向けて座り、一人で練習するファーを見ている。あなたには知らんぷり","柵を飛び越えてゴールデンタイガーのジムの方へ… 古巣を訪ねに行ったのかも"];
+PLINE.mudlek=[["前足2本でガードを構えて、あなたの手をパシパシ連打。練習中のファーみたい","頭をあなたの手に押しつけて、縄張りの主らしいかすれ声で鳴く","ツナ缶をたいらげて、ファーのグローブの上へ寝に行く"],"背中を向けて座り、一人で練習するファーを見ている。あなたには知らんぷり","柵を飛び越えて黄金虎のジムの方へ… 古巣を訪ねに行ったのかも"];
 CFX.pet_mudlek={bg:"bg_camp_day.webp",cap:"",row:"idle",fx:"hearts"};CFX.pet_mudlek_no={bg:"bg_camp_day.webp",cap:"",row:"idle",fx:"z"};CFX.pet_mudlek_run={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};
 {const _w=petsWeekly;petsWeekly=function(G){_w(G);const p=pv(G).find(x=>x.k==="mudlek");if(!p||away(G,p)||!G.petLast||G.petLast.mudlek!=="")return;
   const R=roster(G),amt=(p.lv>=5&&Math.random()<.5?2:1)*(p.joy<30?.5:1);R.forEach(f=>f.morale=clamp(f.morale+amt,0,100));const fah=G.F.fah;if(fah&&fah.camp==="player")fah.morale=clamp(fah.morale+3,0,100);G.petLast.mudlek=`士気 +${amt} · ファー +3`;};}
 {const _t=trainWeek;trainWeek=function(G,f,rng){const r=_t(G,f,rng);try{if(f.id==="fah"&&f.camp==="player"&&f.gains){const p=pv(G).find(x=>x.k==="mudlek");if(p&&!away(G,p)&&tier(p)){
   const pc=[0,.03,.05,.08][tier(p)]*(p.joy<30?.5:1);for(const x of Object.keys(f.gains)){const d=f.gains[x];if(d>0){const add=d*pc;f.a[x]=Math.min(stCap(f),f.a[x]+add);f.gains[x]=d+add;}}}}}catch(e){}return r;};}
 EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah")&&!hasPet(G,"mudlek"),steps:[
-  {n:"nar",t:"ファーはゴールデンタイガーのジムに最後の荷物を取りに行った。帰りはスーツケース1つと、布ですっぽり覆った籐のかごを1つ引きずってきた"},
+  {n:"nar",t:"ファーは黄金虎のジムに最後の荷物を取りに行った。帰りはスーツケース1つと、布ですっぽり覆った籐のかごを1つ引きずってきた"},
   {n:"nar",t:"籐のかごが勝手に動いて、かすれた声で「ニャア」と鳴いた"},
-  {n:"fah",f:"flustered",l:"casual",t:"…そんな目で見ないでよ！テッケンはもうゴールデンタイガーのじゃない。ファーが移ったんだから、この子も一緒に移るの。以上"},
+  {n:"fah",f:"flustered",l:"casual",t:"…そんな目で見ないでよ！テッケンはもう黄金虎のじゃない。ファーが移ったんだから、この子も一緒に移るの。以上"},
   {n:"nar",t:"ファーが布をめくると、ファーの髪とそっくりな銀色の毛の猫が飛び出した。4本の足は靴下をはいたように白く、片耳が少し欠けている。黄色い目でみんなを見回す。まるで対戦相手を値踏みしているみたいに"},
   {n:"coach",t:"飼い主とおんなじ色… うちのジム、動物園になっちゃいましたね、マネージャー"},
   {inject:G=>hasPet(G,"cat")?[{n:"nar",t:`テッケンはまっすぐサンドバッグへ向かった。そこには${petIntro(G,"cat")}が寝ていた。2匹の猫が丸10秒にらみ合う…`},{n:"nar",t:`${petName(G,"cat")}は反対側へずれて、サンドバッグを半分ずつ分け合った`},{n:"fah",f:"happy",l:"casual",t:"見た！？テッケン、1ラウンド目で勝った"}]:[{n:"fah",f:"happy",l:"casual",t:"真ん中のサンドバッグを選んだね。あれはこの子の寝床だから。誰も取らないでよ"}]},

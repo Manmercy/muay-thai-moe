@@ -35,7 +35,7 @@ rgdRegister(c,{
   {id:"cbd_words",x:[
    ["You talk a lot.",[["You talk little.",1,"…Just right."],["Annoyed?",2,"…No. I like listening."],["What's 'laeng'?",1,"…Talk."]]],
    ["At home, Dad says ten words a day. Mum talks for the whole house.",[["You're like your dad.",2,"…Mm. Dad and I talk by fixing boats."],["Your mum must get tired.",1,"…Mum likes talking."],["A quiet house.",1,"…A house full of waves."]]],
-   ["…I talked a lot today. Thirty words already.",[["You count them?",1,"…Mali counted."],["Glad to hear it.",2,"…Thirty-one tomorrow."],["Great job",0,"…Mm."]]]]},
+   ["…I talked a lot today. Thirty words already.",[["You count them?",1,"…Mali counted."],["Glad to hear it.",2,"…Thirty-one tomorrow."],["すごいね",0,"…Mm."]]]]},
   {id:"cbd_boat",x:[
    ["The little sailboat at the dam. Torn sail. I sewed it.",[["You can sew sails too?",2,"…Dad taught me. At seven."],["Want to go sailing again?",2,"…Sunday. Good wind."],["Does the owner know?",0,"…He knows. He's given it to me now."]]],
    ["On a boat I'm not scared, because I have to keep my hands steady.",[["Steady hands like when you fight.",2,"…Mm. Wind and opponents. Same."],["But you're scared in the water?",1,"…In the water there's nothing to hold."],["Boats are risky too.",0,"…I know."]]],
@@ -49,7 +49,7 @@ rgdRegister(c,{
    ["Kati's gloves have the most patches. I stitched more on.",[["Does Kati know?",1,"…She doesn't know. Don't tell."],["You quietly look after everyone.",2,"…Looking after things is easier than looking after people."],["You could buy her a new pair.",0,"…That pair was Grandpa Chai's."]]],
    ["…Looking after people, hard. I'm not good at it.",[["You're better than you think.",2,"…Don't know."],["Learn slowly.",1,"…Mm."],["That's true",0,"…Mm."]]]]},
   {id:"cbd_storm",x:[
-   ["Storm coming. Checked the camp roof. Added more ropes.",[["Come down, it's dangerous.",2,"…Down. All tied."],["Great job",1,"…Mm."],["Why go up during a storm?",1,"…Before the storm. Not during."]]],
+   ["Storm coming. Checked the camp roof. Added more ropes.",[["Come down, it's dangerous.",2,"…Down. All tied."],["すごいね",1,"…Mm."],["Why go up during a storm?",1,"…Before the storm. Not during."]]],
    ["Storm nights, I can't sleep. Since that night.",[["Was there a storm the night the boat capsized?",2,"…Mm. Wind like this."],["Let's talk before bed",2,"…Talk until the storm stops."],["Go to sleep.",0,"…Can't sleep."]]],
    ["…Wind's stopped.",[["You can sleep now.",2,"…Will try… thanks for talking."],["Nothing broke, right?",1,"…Not broken. Tied down."],["ならいいわ",0,"…Mm."]]]]},
   {id:"cbd_smile",x:[

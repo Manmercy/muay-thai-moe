@@ -39,7 +39,7 @@ function xmasMailAct(m){const L=xmasOf(G);if(!L)return "";const T=XMAS_TIERS[L.t
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
   const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 Fake Santa round-up · ${xgNeed()}</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 Round up the fake Santas · Fight ${L.grun.k+1}/9 (continue)`:"🎅 Round up the fake Santas · Tha Phae Gate"}</button>`}
     <button class="btn gold" data-act="xtumopen" ${xtumReady(G)?"":"disabled"}>${xtumReady(G)?`🦌 Catch ${xthief(L).name}`:"Reindeer caught today (come back tomorrow)"}</button></div>`:"";
-  return `${L.runs?`<p class="meta center">Best score <b class="goldt num">${L.best}</b>${T?` · ${T.n}`:""}</p>`:""}${play}${ex}
+  return `${L.runs?`<p class="meta center">最高得点 <b class="goldt num">${L.best}</b>${T?` · ${T.n}`:""}</p>`:""}${play}${ex}
    ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">Watch the opening again</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.tier>=1?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 See the lights in town</button>`:""}</div>`:""}`;}
 
 /* ---------- story ---------- */
@@ -394,7 +394,7 @@ function xmasPull(G){const free=(G.xmasFree||0)>0;if(!xmasOn()||(!free&&(G.dust|
   res.xmas=1;return res;}
 function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div class="gacha loyg xmg-box soon"><span><b class="goldt">Christmas box</b> <small>Open 4 Dec to 4 Jan · Christmas cards ${all} cards · save up stardust for it</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens 4 Dec</button></div>`;
   if(!xmasOn())return "";const own=xmasPool(G).filter(k=>(G.cards||{})[k]).length,free=G.xmasFree||0;
-  return `<div class="gacha loyg xmg-box"><span><b class="goldt">Christmas box</b> <small>Open until 4 Jan only · Christmas cards ${own}/${all} cards · guaranteed SSR in ${Math.max(1,XG_PITY-(G.xgPity||0))}回${free?` · free pull ${free}回`:""}</small></span><button class="btn sm gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${free?"無料":XG_COST+"✦"}</button></div>`;}
+  return `<div class="gacha loyg xmg-box"><span><b class="goldt">Christmas box</b> <small>Open until 4 Jan only · Christmas cards ${own}/${all} 種類 · SSR確定まであと ${Math.max(1,XG_PITY-(G.xgPity||0))}回${free?` · free pull ${free}回`:""}</small></span><button class="btn sm gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${free?"無料":XG_COST+"✦"}</button></div>`;}
 
 /* ---------- v1.91.288 (Man): the Christmas Day brawl with the Gold Helmet's fake Santas + Tum the reindeer thief ----------
    Both open once the school party is done (L.runs>0). The fake Santas: three bouts in a row from 25 Dec (once a real day),
@@ -431,7 +431,7 @@ const XG_TAUNT={gang1:"I'm just a regular Santa! …Don't believe me? Fine. You'
  gang6:"To get to the boss you go through his right hand first. A Santa suit doesn't make me any nicer"};
 const XG_BOSS_IN=[{n:"nar",t:"His goons sit slumped on the brick ground. Boss Gold Helmet rips off his fake beard and tosses it, clamping the donation box tight under his arm"},
  {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
-const XG_TIERS=[["gold","Gold",1200,60,5000],["silver","お金",800,40,2000],["bronze","Bronze",400,20,0]];
+const XG_TIERS=[["gold","金",1200,60,5000],["silver","お金",800,40,2000],["bronze","銅",400,20,0]];
 const xgTier=(sc,boss)=>{for(const T of XG_TIERS)if(sc>=T[2]&&(T[0]!=="gold"||boss))return T;return null;};
 const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it back right now!",mali:"What kind of Santa takes kids' money~? Mali'll deliver your present by elbow",
  rin:"No foundation registration number, no receipts. Three laws broken. Too late to run",ploy:"…That way's a dead end. Don't bother running",fah:"Running again?! Fah'll kick your beard off right here in the square!",
@@ -461,19 +461,19 @@ const XGANG_LOSE=[{n:"nar",bg:"xmas_gate",t:"The fake Santa gang pushes through 
 function xgangHTML(){const L=xmasOf(G);if(!L)return "";const R=L.grun;
   const head=`<h2>🎅 Round Up the Fake Santas · Tha Phae Gate</h2><p class="meta">Three fighters, three fights each in a row. Strength doesn't fully refill between fights; when one loses, the next steps in · The last fight is Boss Gold Helmet (3 rounds) · No injuries · Everyone fights in Santa outfits</p>`;
   const ladder=cur=>`<div class="gl">${XLAD.map((k,i)=>{const lg=R&&R.log[i];const st=lg?(lg.res==="W"?"ok":lg.res==="D"?"dr":"ng"):R&&i===cur?"now":"";
-    return `<div class="glr ${st}"><canvas width="40" height="40" data-qsprite="${QK[k].sprite}_xmas"></canvas><span><b>${i+1}. ${esc(XSANTA[k])}</b><small>${lg?lg.txt:R&&(R.done||i<cur)?"Skipped (previous fighter lost)":i===8?"Boss · 3 rounds":"2 rounds"}</small></span><i>${lg?(lg.res==="W"?"+"+lg.pts:lg.res==="D"?"+"+lg.pts:"✕"):""}</i></div>`;}).join("")}</div>`;
+    return `<div class="glr ${st}"><canvas width="40" height="40" data-qsprite="${QK[k].sprite}_xmas"></canvas><span><b>${i+1}. ${esc(XSANTA[k])}</b><small>${lg?lg.txt:R&&(R.done||i<cur)?"飛ばす（前の選手が敗退）":i===8?"ボス · 3ラウンド":"2ラウンド"}</small></span><i>${lg?(lg.res==="W"?"+"+lg.pts:lg.res==="D"?"+"+lg.pts:"✕"):""}</i></div>`;}).join("")}</div>`;
   if(!R){const pool=xmasPool2(),P=L.gpick||[],need=Math.min(3,pool.length);
-    return head+`<p><b>Choose your fighter order</b> <small class="meta">(${P.length}/${need}) tap fighters in the order they go in</small></p><div class="gpick">${pool.map(f=>{const i=P.indexOf(f.id);
+    return head+`<p><b>選手の順番を選ぶ</b> <small class="meta">（${P.length}/${need}）出場する順にタップ</small></p><div class="gpick">${pool.map(f=>{const i=P.indexOf(f.id);
       return `<button class="gpk ${i>=0?"on":""}" data-act="xgpick" data-v="${f.id}">${faceImg(f)}<span><b>${esc(f.name)}</b><small>Lv.${f.lvl}</small></span>${i>=0?`<i>${i+1}</i>`:""}</button>`;}).join("")}</div>
-      ${pool.length<3?`<p class="meta">Your camp has fewer than three fighters, so some will go again (full HP each new turn)</p>`:""}
+      ${pool.length<3?`<p class="meta">ジムの選手が3人未満のため、同じ選手が再び出場する（出場し直すたびに体力は満タン）</p>`:""}
       <div class="center endbtns"><button class="btn primary" data-act="xgstart" ${P.length<need?"disabled":""}>Start the round-up</button><button class="btn" data-act="closeModal">Later</button></div>
-      <p class="meta">First-time reward for each tier: Bronze ${XG_TIERS[2][2]}+ stardust ✦ ${XG_TIERS[2][3]} · money ${XG_TIERS[1][2]}+ stardust ✦ ${XG_TIERS[1][3]} + ${fmt(XG_TIERS[1][4])} · Gold ${XG_TIERS[0][2]}+ and beat the boss: stardust ✦ ${XG_TIERS[0][3]} + ${fmt(XG_TIERS[0][4])}${L.gbest?` · Best ${L.gbest}`:""}</p>${ladder(-1)}`;}
-  if(R.done){const T=xgTier(R.score,R.boss);return head+`<div class="gres2"><p class="meta">Total score</p><p class="gsc num">${R.score}</p>${T?`<span class="pill gold">Tier ${T[1]}</span>`:`<span class="pill">No reward tier yet (Bronze ${XG_TIERS[2][2]})</span>`}
-    ${(R.got||[]).length?`<ul class="glist">${R.got.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<p class="meta">Best ${L.gbest||0} · Gold needs ${XG_TIERS[0][2]}+ and beat Boss Gold Helmet</p></div>
+      <p class="meta">First-time reward for each tier: Bronze ${XG_TIERS[2][2]}+ stardust ✦ ${XG_TIERS[2][3]} · money ${XG_TIERS[1][2]}+ stardust ✦ ${XG_TIERS[1][3]} + ${fmt(XG_TIERS[1][4])} · 金 ${XG_TIERS[0][2]}+ and beat the boss: stardust ✦ ${XG_TIERS[0][3]} + ${fmt(XG_TIERS[0][4])}${L.gbest?` · Best ${L.gbest}`:""}</p>${ladder(-1)}`;}
+  if(R.done){const T=xgTier(R.score,R.boss);return head+`<div class="gres2"><p class="meta">合計得点</p><p class="gsc num">${R.score}</p>${T?`<span class="pill gold">Tier ${T[1]}</span>`:`<span class="pill">まだ賞に届いていない（銅 ${XG_TIERS[2][2]})</span>`}
+    ${(R.got||[]).length?`<ul class="glist">${R.got.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<p class="meta">最高 ${L.gbest||0} · Gold needs ${XG_TIERS[0][2]}+ and beat Boss Gold Helmet</p></div>
     <div class="center endbtns"><button class="btn primary" data-act="xgretry">Round them up again</button><button class="btn" data-act="closeModal">Close</button></div>${ladder(-1)}`;}
   const f=G.F[R.order[R.slot]];
-  return head+`<div class="gnow"><p class="meta">Score <b class="goldt num">${R.score}</b> · Fighter ${R.slot+1}/3 · Bout ${R.k+1}/9</p>
-    <div class="gcur">${faceImg(f)}<span><b>${esc(f.name)}</b><small>HP ${Math.round(R.hp)} · Stamina ${Math.round(R.sta)}</small><div class="meter"><i style="--v:${clamp(R.hp,0,100)}%;--bc:${R.hp>50?"var(--green)":R.hp>25?"var(--warn)":"var(--red)"}"></i></div></span></div></div>
+  return head+`<div class="gnow"><p class="meta">得点 <b class="goldt num">${R.score}</b> · 選手 ${R.slot+1}/3 · 試合 ${R.k+1}/9</p>
+    <div class="gcur">${faceImg(f)}<span><b>${esc(f.name)}</b><small>体力 ${Math.round(R.hp)} · スタミナ ${Math.round(R.sta)}</small><div class="meter"><i style="--v:${clamp(R.hp,0,100)}%;--bc:${R.hp>50?"var(--green)":R.hp>25?"var(--warn)":"var(--red)"}"></i></div></span></div></div>
     <div class="center endbtns"><button class="btn primary" data-act="xgfight">Take fight ${R.k+1}</button><button class="btn" data-act="xgquit">Call it (keep your score)</button></div>${ladder(R.k)}`;}
 /* lines between bouts: the corner story on the first bout, each helmet's first taunt, the hand-over when the next girl steps in, the boss's own entrance */
 function xgBanter(L,R,f){const S=[],kind=XLAD[R.k];R.seenK=R.seenK||{};
@@ -482,7 +482,7 @@ function xgBanter(L,R,f){const S=[],kind=XLAD[R.k];R.seenK=R.seenK||{};
     S.push(LOY_OUT[pid]?{n:pid,f:lost?"sad":"happy",l:"xmas",t:LOY_OUT[pid][lost?0:1]}:{n:"nar",t:`${p.name} steps out of the circle and tags in the next fighter`});
     S.push(LOY_IN[f.id]?{n:f.id,f:"angry",l:"xmas",t:LOY_IN[f.id]}:{n:"nar",t:`${f.name} steps into the circle`});}}
   if(!R.seenK[kind]){R.seenK[kind]=1;
-    if(kind==="gang5"){S.push(...XG_BOSS_IN);S.push(XGANG_REPLY[f.id]?xSay(f.id,"angry",XGANG_REPLY[f.id]):{n:"nar",t:`${f.name} doesn't answer, just raises her guard`});}
+    if(kind==="gang5"){S.push(...XG_BOSS_IN);S.push(XGANG_REPLY[f.id]?xSay(f.id,"angry",XGANG_REPLY[f.id]):{n:"nar",t:`${f.name}答えず、ただガードを上げる`});}
     else S.push({n:"npc",who:XSANTA[kind],img:QK[kind].sprite+"_xmas",t:XG_TAUNT[kind]});}
   return S;}
 function xgFoe(R,f){const kind=XLAD[R.k],id=evGang(G,R.k,f),o=G.F[id];o.sprite=QK[kind].sprite+"_xmas";o.name=o.full=XSANTA[kind];return id;}
@@ -499,8 +499,8 @@ function xgFinish(L,R){R.done=true;if(L.gpd!==todayStr()){L.gpd=todayStr();xpAdd
   playScene(R.boss&&L.gwin>1?[sc[0],sc[sc.length-1]]:sc,()=>{UI.modal={type:"xmasgang"};render();},{bg:"xmas_gate",look:"xmas"});}
 function xgAfter(){const L=xmasOf(G),R=L&&L.grun,F=LASTF;if(!R||!F){UI.modal={type:"xmasgang"};render();return;}
   const r=F.result,res=r.win==="D"?"D":r.win==="A"?"W":"L",rds=R.k===8?3:2;let pts=0,txt="";
-  if(res==="W"){pts=100+(/KO|น็อก/.test(r.type||"")?60:0)+Math.max(0,rds-F.round)*30+Math.round(Math.max(0,F.A.hp)*.6);txt=/KO|น็อก/.test(r.type||"")?`Won by KO, round ${F.round}`:"判定勝ち";if(R.k===8)R.boss=1;}
-  else if(res==="D"){pts=30;txt="引き分け";}else txt=/KO|น็อก/.test(r.type||"")?`Lost by KO, round ${F.round}`:"Lost on points";
+  if(res==="W"){pts=100+(/KO|น็อก/.test(r.type||"")?60:0)+Math.max(0,rds-F.round)*30+Math.round(Math.max(0,F.A.hp)*.6);txt=/KO|น็อก/.test(r.type||"")?`KO勝ち ラウンド ${F.round}`:"判定勝ち";if(R.k===8)R.boss=1;}
+  else if(res==="D"){pts=30;txt="引き分け";}else txt=/KO|น็อก/.test(r.type||"")?`KO負け ラウンド ${F.round}`:"判定負け";
   R.log[R.k]={res,pts,txt};R.score+=pts;const f=G.F[R.order[R.slot]];if(f&&f.camp==="player")gainXP(G,f,res==="W"?12:4);
   if(res==="L")xgNextSlot(L,R);
   else{R.hp=Math.min(100,Math.max(0,F.A.hp)+20);R.sta=Math.min(100,Math.max(0,F.A.sta)+20);R.j++;R.k++;if(R.k>=9)xgFinish(L,R);else if(R.j>=3)xgNextSlot(L,R);}
@@ -540,13 +540,13 @@ const xtumPre=L=>{const T=xthief(L),n=Math.floor((L.tumC||0)/2);if(!n)return T.p
   return [{n:"nar",bg:"camp_night",t:R[0]},{n:"npc",who:T.name,img:T.img,t:R[1]}];};
 function xtumHTML(){const L=xmasOf(G),T=L?xthief(L):XTUM,tuy=T===XTUY;return `<h2>🦌 Catch ${T.name.split(" ")[0]} the Reindeer</h2><p class="meta">2-round fight, no injuries · Win for EXP, money and stardust ✦ (a little stardust even if you lose) · Scales with the fighter you send ${tuy?" · Tuy is a little stronger than his big brother":""} · Tum and Tuy take turns, one a night, once a day</p>
   <div class="gpick">${xmasPool2().map(f=>`<button class="gpk" data-act="xtumgo" data-v="${f.id}">${faceImg(f)}<span><b>${esc(f.name)}</b><small>Lv.${f.lvl}</small></span></button>`).join("")}</div>
-  <div class="center endbtns"><button class="btn" data-act="closeModal">Later</button></div>${L&&L.tumN?`<p class="meta">Fake reindeer caught: ${L.tumN} times</p>`:""}`;}
+  <div class="center endbtns"><button class="btn" data-act="closeModal">また今度</button></div>${L&&L.tumN?`<p class="meta">Fake reindeer caught: ${L.tumN} times</p>`:""}`;}
 function xtumGo(fid){const L=xmasOf(G);const f=G.F[fid];if(!L||!f||!xtumReady(G))return;UI.modal=null;xmasSweep(G);const T=xthief(L),tuy=T===XTUY,P0=xtumPre(L);L.tumC=(L.tumC||0)+1;L.tday=todayStr();save();
   const pre=[...P0,T.line[fid]?xSay(fid,"angry",T.line[fid]):{n:"nar",t:`${f.name} runs out after him by the fence`}];
   playScene(pre,()=>{const qid=xmasFoe(G,f,"gang1",tuy?THIEF_SCALE.mt:THIEF_SCALE.m,T.name,T.sprite,"q_evxtum",tuy?2:1);
     openFight2({id:"bxtum",a:fid,b:qid,week:G.week,tier:"evxmas",rounds:2,ev:1,xev:1,bg:"bg_camp_night.webp"},()=>{const F=LASTF,win=F&&F.result&&F.result.win==="A";delete G.F[qid];
       const yr=G.season||1,xp=win?30+10*yr+(tuy?10:0):10,du=win?(tuy?7:5):1,cash=win?(tuy?500:300):0;if(f.camp==="player")gainXP(G,f,xp);G.dust=(G.dust||0)+du;G.cash+=cash;if(win)L.tumN=(L.tumN||0)+1;(G.mail||[]).forEach(m=>{if(m.ev==="xtum"&&!m.done)m.done=true;});xpAdd(G,win?60:20,"Catch the fake reindeer");save();
-      const rw=[cash?`Cash +${fmt(cash)}`:"",f.camp==="player"?`${f.name} EXP +${xp}`:"",`Stardust ✦ +${du}`].filter(Boolean).join(" · ");
+      const rw=[cash?`お金 +${fmt(cash)}`:"",f.camp==="player"?`${f.name} EXP +${xp}`:"",`星のかけら ✦ +${du}`].filter(Boolean).join(" · ");
       playScene([...(win?T.win:T.lose),{n:"nar",t:(win?`Fake reindeer caught: ${L.tumN}回 · `:"")+rw}],()=>{AU.startMusic("hub");UI.tab="home";render();},{bg:"camp_night",look:"xmas"});});},{bg:"camp_night",look:"xmas"});}
 Object.assign(ACT,{
   xgopen:()=>{const L=xmasOf(G);if(!L||!xgangReady(G))return;for(const k of ["gang1","gang2","gang3","gangsilver","gang4","gang5"])img(k+"_xmas_sheet.webp");if(!L.grun||L.grun.done){L.grun=null;L.gpick=[];}UI.modal={type:"xmasgang"};render();},
@@ -1041,7 +1041,7 @@ async function xbestOk(v){try{const r=await fetch("discord/xbest.json",{cache:"n
   const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mtm-xbest|"+v));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
   return Array.isArray(j.h)&&j.h.includes(h);}catch(e){return false;}}
 function xcRedeem(v){if(!G)return false;G.flags=G.flags||{};
-  if(v===xcampCode()){if(G.flags.xcamp){toast("This save has already used this code.");return true;}
+  if(v===xcampCode()){if(G.flags.xcamp){toast("このセーブではすでに使用済みのコードです");return true;}
     G.flags.xcamp=1;G.dust=(G.dust||0)+130;save();AU.sfx("level");toast("Thanks for showing off your camp! Stardust ✦ 130");return true;}
   if(/^XBEST[0-9A-Z]{6}$/.test(v)){if(G.flags.xbest){toast("This save already claimed the Best Camp prize");return true;}
     xbestOk(v).then(ok=>{if(!ok){AU.sfx("miss");toast("This code isn't active yet. If Coach Daeng just sent it, wait 5 minutes and try again");return;}
@@ -1077,7 +1077,7 @@ const XDEC={tree:{xfir:{name:"Santa Christmas Tree",r:"SR",price:38000,art:1},xb
 for(const [slot,O] of Object.entries(XDEC))for(const [k,v] of Object.entries(O))CAMP_DECOR[slot].items[k]={...v,shop:1,xm:1};
 /* v1.91.326 (Man: "is there enough camp decor in the event?") — the round-up medals and the joy-gauge finale give decor too; those pieces leave the shop */
 const XG_MED_DEC={bronze:["bags","xever"],silver:["track","xever"],gold:["ring","xever"]},XFIN_DEC=["tree","xholly"];
-for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Fake Santa round-up medal: ${{bronze:"Bronze",silver:"お金",gold:"Gold"}[m]}`;}
+for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Fake Santa round-up medal: ${{bronze:"銅",silver:"お金",gold:"金"}[m]}`;}
 {const D=CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]];D.shop=0;D.xq="Christmas night scene (full joy gauge)";}
 function xUnlockDec(slot,key){G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];if(G.decorUnlocks[slot].includes(key))return false;G.decorUnlocks[slot].push(key);return true;}
 /* v1.91.326: the starlight set (and the golden bells tree) leave the shop — they come only from the hard gift mode (XH_DEC) */
@@ -1102,7 +1102,7 @@ function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const w
 {const _xa=xpAdd;xpAdd=function(G,n){const L=xmasOf(G);if(L&&n){L.xw=L.xw||[];const w=xwk();if(!L.xw.includes(w))L.xw.push(w);}return _xa.apply(this,arguments);};}
 {const _xg=xpGaugeHTML;xpGaugeHTML=function(L){const h=_xg.apply(this,arguments);const c=xdecClaimable(G),got=L.xdec||0;
   const box=c?`<div class="xdec"><span class="xdec-ic">🎁</span><span><b>Decor of the week</b><small>${esc(CAMP_DECOR[c[0]].items[c[1]].name)} · free for playing the event this week</small></span><button class="btn sm gold" data-act="xdecget">Claim</button></div>`
-   :`<p class="meta xdec-line">🎄 One free camp decor piece a week ${got?` · claimed: ${got} sold`:""} · come back next week for the next one</p>`;
+   :`<p class="meta xdec-line">🎄 One free camp decor piece a week ${got?` · claimed: ${got} 個`:""} · come back next week for the next one</p>`;
   return h+box;};}
 ACT.xdecget=()=>{const L=xmasOf(G),c=xdecClaimable(G);if(!L||!c)return;const [slot,key]=c;L.xdec=(L.xdec||0)+1;G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];
   if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("level");render();toast(`Got “${CAMP_DECOR[slot].items[key].name}” — it's up in your camp now`);};
