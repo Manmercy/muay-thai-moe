@@ -5722,13 +5722,13 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
   --o:#5d4f92;--h:#54478a;--d:#1b1533;--c:#33295a;
   border:0;border-radius:0;clip-path:none;box-shadow:none;
   background:
-    linear-gradient(var(--o),var(--o)) left 3px top 3px/3px 3px no-repeat,linear-gradient(var(--o),var(--o)) right 3px top 3px/3px 3px no-repeat,
-    linear-gradient(var(--o),var(--o)) left 3px bottom 3px/3px 3px no-repeat,linear-gradient(var(--o),var(--o)) right 3px bottom 3px/3px 3px no-repeat,
-    linear-gradient(var(--o),var(--o)) center top/calc(100% - 6px) 3px no-repeat,linear-gradient(var(--o),var(--o)) center bottom/calc(100% - 6px) 3px no-repeat,
-    linear-gradient(var(--o),var(--o)) left center/3px calc(100% - 6px) no-repeat,linear-gradient(var(--o),var(--o)) right center/3px calc(100% - 6px) no-repeat,
-    linear-gradient(var(--h),var(--h)) center top 3px/calc(100% - 6px) 3px no-repeat,linear-gradient(var(--d),var(--d)) center bottom 3px/calc(100% - 6px) 4px no-repeat,
-    linear-gradient(var(--h),var(--h)) left 3px center/3px calc(100% - 6px) no-repeat,
-    linear-gradient(var(--c),var(--c)) center/calc(100% - 6px) calc(100% - 6px) no-repeat}
+    linear-gradient(var(--o),var(--o)) left 2px top 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) right 2px top 2px/2px 2px no-repeat,
+    linear-gradient(var(--o),var(--o)) left 2px bottom 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) right 2px bottom 2px/2px 2px no-repeat,
+    linear-gradient(var(--o),var(--o)) center top/calc(100% - 4px) 2px no-repeat,linear-gradient(var(--o),var(--o)) center bottom/calc(100% - 4px) 2px no-repeat,
+    linear-gradient(var(--o),var(--o)) left center/2px calc(100% - 4px) no-repeat,linear-gradient(var(--o),var(--o)) right center/2px calc(100% - 4px) no-repeat,
+    linear-gradient(var(--h),var(--h)) center top 2px/calc(100% - 4px) 2px no-repeat,linear-gradient(var(--d),var(--d)) center bottom 2px/calc(100% - 4px) 3px no-repeat,
+    linear-gradient(var(--h),var(--h)) left 2px center/2px calc(100% - 4px) no-repeat,
+    linear-gradient(var(--c),var(--c)) center/calc(100% - 4px) calc(100% - 4px) no-repeat}
 .btn.btn.btn.primary,.btn.btn.btn.danger,.slot .sl-go.sl-go.warn{--o:#6b1424;--h:#ff8794;--d:#8f1e30;--c:#d63a4e}
 .btn.btn.btn.gold,.slot .sl-go.sl-go:not(.warn),.skplus.skplus,.skeq.skeq.on,.spchip.spchip,.plus.plus:not(:disabled){--o:#6e4a0c;--h:#ffe9a6;--d:#b9811f;--c:#f5c34f}
 .btn.btn.btn.ghost{--o:#5d4f92;--h:#352c58;--d:#17122a;--c:#241d3c}
@@ -5807,11 +5807,11 @@ html[lang=ja] .fcl small,html[lang=en] .fcl small{flex-basis:50px}
 html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] .fchip.fchip .nm{gap:5px;font-size:15px}
 /* a new chat is waiting (Man: "a gleam that sweeps past, no pink"): the button keeps its colour; a stepped band of light crosses it, a pixel spark pops where it leaves, then a rest */
 .btn.btn.btn.chatb:has(.shn){position:relative;overflow:visible;color:#fff;opacity:1}
-.chatb .shn{position:absolute;inset:3px;overflow:hidden;pointer-events:none}
+.chatb .shn{position:absolute;inset:2px;overflow:hidden;pointer-events:none}
 .chatb .shn::before{content:"";position:absolute;top:0;bottom:0;left:-40px;width:36px;animation:shn 2.4s steps(14,end) infinite;
   background:linear-gradient(115deg,transparent 0 28%,rgba(255,255,255,.35) 28% 38%,rgba(255,255,255,.85) 38% 58%,rgba(255,255,255,.35) 58% 68%,transparent 68%)}
 @keyframes shn{0%{left:-40px}26%,100%{left:100%}}
-.chatb .spk{position:absolute;z-index:2;right:-5px;top:-7px;width:15px;height:15px;pointer-events:none;opacity:0;animation:spk 2.4s steps(1,end) infinite;
+.chatb .spk{position:absolute;z-index:2;right:-5px;bottom:-5px;width:15px;height:15px;pointer-events:none;opacity:0;animation:spk 2.4s steps(1,end) infinite;
   background:linear-gradient(#fff,#fff) center/3px 15px no-repeat,linear-gradient(#fff,#fff) center/15px 3px no-repeat,linear-gradient(#ffe48a,#ffe48a) center/9px 9px no-repeat}
 @keyframes spk{0%,19%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(.6)}24%{opacity:1;transform:scale(1)}32%{opacity:1;transform:scale(.6)}38%,100%{opacity:0;transform:scale(.4)}}
 @media (prefers-reduced-motion:reduce){.chatb .shn{display:none}.chatb .spk{animation:none;opacity:1}}
@@ -16570,7 +16570,7 @@ function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G
   return `<div class="card-h">${hg?`<p class="meta">ใช้เวลาด้วยกันสัปดาห์ละ 1 คน · พอสนิทกัน เธอจะทักแชทมาเองเป็นครั้งคราว</p>`:""}${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 อัลบั้มการ์ด ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${!hg?"":G.freeUsed?'<span class="pill">เวลาว่าง: ใช้แล้ว</span>':'<span class="pill gold">เวลาว่าง: เหลือ 1</span>'}</div>
    <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="ดูโปรไฟล์${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?'<i class="tdot2 nlk" aria-label="มีชุดใหม่"></i>':""}</button>
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"ค่ายศิริชัย"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"พยัคฆ์ทอง":"อิสระ"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
-      <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">ประวัติ</button>${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"เจอได้ตอนไปภาคเธอ":isAway(G,f.id)?"ไม่อยู่":"ใช้เวลาด้วยกัน"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"ให้แล้ว":"ของขวัญ"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"แชทใหม่":isAway(G,f.id)?"ไม่ตอบแชท":canChatLov(f)||canChatTell(f)?"แชท":(f.bond||0)<CHAT_BOND?"ยังไม่สนิท":"ไม่มีข้อความ"}</span>${nw?'<i class="shn"></i><i class="spk"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">ขอเลิก</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">ขอเลิก</button>`:""}</div></div></section>`).join("")}</div>`;}
+      <div class="pbtns"><button class="btn sm" data-act="fighter" data-id="${f.id}" data-v="rel">ประวัติ</button>${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"เจอได้ตอนไปภาคเธอ":isAway(G,f.id)?"ไม่อยู่":"ใช้เวลาด้วยกัน"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"ให้แล้ว":"ของขวัญ"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"แชทใหม่":isAway(G,f.id)?"ไม่ตอบแชท":canChatLov(f)||canChatTell(f)?"แชท":(f.bond||0)<CHAT_BOND?"ยังไม่สนิท":"ไม่มีข้อความ"}</span>${nw?'<i class="shn"></i><i class="dot"></i><i class="spk"></i>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">ขอเลิก</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">ขอเลิก</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?'<i class="likeb">ชอบ</i>':f.know["act_"+k]==="dislike"?'<i class="disb">ไม่ชอบ</i>':"";
   return `<h2>ใช้เวลากับ${esc(f.name)}</h2><p class="meta">เลือกที่ที่อยากไปด้วยกัน</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>ไปเยี่ยมที่โรงพยาบาล</b><small>เจ็บอีก ${f.injury} สัปดาห์ · ฟรี</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 ปลดที่ ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"ฟรี"}</small></button>`;}).join("")}</div>`;}
 // v1.33: what each camp level brings, so upgrades feel like a goal
@@ -31934,7 +31934,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="1a762d4155";
+var B="3e617650e9";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";
