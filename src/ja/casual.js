@@ -8,7 +8,7 @@ const QGYM="Red Line Gym";
 const QP_CAMP={kati:{n:"シリチャイジム",at:"チェンマイ",w:0,cash:40000,debt:30000,edge:"Composure +1.5",fx:f=>{f.a.comp+=1.5;}},
  mali:{n:"Don Sak Seaside Camp",at:"スラーターニー",w:0,cash:35000,debt:0,edge:"Stamina +1.5",fx:f=>{f.a.stamina+=1.5;}},
  fah:{n:"Ping Riverside Shophouse Camp",at:"チェンマイ",w:1,cash:70000,debt:0,edge:"Power +1",fx:f=>{f.a.power+=1;}},
- ploy:{n:"School Gym Camp",at:"Korat",w:1,cash:70000,debt:0,edge:"Durability +1",fx:f=>{f.a.dur+=1;}},
+ ploy:{n:"School Gym Camp",at:"コラート",w:1,cash:70000,debt:0,edge:"Durability +1",fx:f=>{f.a.dur+=1;}},
  rin:{n:"City Camp",at:"Bangkok",w:2,cash:110000,debt:0,edge:"Fight IQ +1",fx:f=>{f.a.iq+=1;}},
  prod_B:{n:"黄金虎ジム",at:"チェンマイ",w:3,cash:160000,debt:0,edge:"Starts at level 2",fx:f=>{f.lvl=2;}},
  pailin:{n:"ベクタージム",at:"Bangkok",w:4,cash:220000,debt:0,edge:"Speed +1 · low starting morale",fx:f=>{f.a.speed+=1;f.morale=60;}}};
@@ -119,7 +119,7 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   if(G.casual&&!G.casual.legacyDone)qLegacyAdd(G,champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth");
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth",title=champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"県大会準優勝":semi?"Made the semifinal":"A first year of training";
   return {key,title,steps:[
-   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} 試合、勝ち ${w} 負け ${l}`},
+   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}、会場は${QGYM}: fought ${w+l} 試合、勝ち ${w} 負け ${l}`},
    {n:p,f:champ?"happy":"sad",l:"casual",t:(champ?CAS_WIN:CAS_LOSE)[p]},
    {n:"coach",t:champ?"A one-year contract and a belt. No new gym gets that lucky.":"One year wasn't enough. No shame in that. Muay Thai is measured by who keeps training."},
    {n:"coach",f:"happy",t:"The contract's up… but someone else is waiting to sign next year. Still free, manager?"},
@@ -462,14 +462,14 @@ function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]
   if(D.done){const lab=["out in the first round","through · out in the semi-final","through · runner-up","won the qualifier!"][D.best];
     foot=`<div class="dmend ${D.best===3?"champ":""}"><b>${D.best>=1?"✓ ":"✕ "}${esc(G.F[p].name)} ${lab}</b><span>${D.best>=1?(D.qq===20?"On to the district round":"Into the provincial semi-final"):"The road ends here this year"}${D.prize?` · prize ${fmt(D.prize)}`:""}</span></div><button class="btn primary big" data-act="qqclose">${D.best>=1?"Back to camp":"続ける"}</button>`;}
   else if(nx){const a=nx[0]===p?nx[0]:nx[1],b=nx[0]===p?nx[1]:nx[0];
-    foot=`<button class="btn primary big" data-act="dmgo" data-id="${a}" data-v="${b}">Fight! ${nm(a)} vs ${nm(b)} ▸</button><p class="meta center">${["Last 8 · win this bout = through","Semi-final · another win pays and earns a better seed","Final of the qualifier"][D.r]}</p>`;}
+    foot=`<button class="btn primary big" data-act="dmgo" data-id="${a}" data-v="${b}">リングへ！ ${nm(a)} vs ${nm(b)} ▸</button><p class="meta center">${["Last 8 · win this bout = through","Semi-final · another win pays and earns a better seed","Final of the qualifier"][D.r]}</p>`;}
   else if(through&&!D.done)foot=`<button class="btn primary big" data-act="qqrest">See the rest ▸</button>`;
   return `<h2>${Q.n}</h2><p class="meta">8 fighters from the division, knockout, all this week · win the first bout = through · ${esc(G.F[p].name)} is seed ${D.seed}</p>
-   <div class="dmb">${col(D.slots,0,"Last 8")}${col(pad(D.w[0],4),1,"Last 4")}${col(pad(D.w[1],2),2,"Final")}<div class="dmcol"><h4>Champ</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
+   <div class="dmb">${col(D.slots,0,"8人")}${col(pad(D.w[0],4),1,"Last 4")}${col(pad(D.w[1],2),2,"決勝")}<div class="dmcol"><h4>優勝</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
 {const _ew=ACT.endweek;ACT.endweek=function(...a){if(qqDue(G)){ACT.qqopen();return;}return _ew.apply(this,a);};}
 Object.assign(ACT,{
   qqopen:()=>{if(!qqDue(G))return;if(!(G.dm&&G.dm.qq===G.week)){const p=casPick(G);G.dm=qqBuild(G);save();
-      const Q=QQ[G.week];playScene([{n:"npc",who:"Ring announcer",img:"caster_shout",t:`${Q.n}! Eight fighters from the division, all done in one day — win your first bout and you go through!`},
+      const Q=QQ[G.week];playScene([{n:"npc",who:"リングアナウンサー",img:"caster_shout",t:`${Q.n}! Eight fighters from the division, all done in one day — win your first bout and you go through!`},
         {n:"coach",t:`The first bout is the one that matters. Win it and the rest is a bonus.`},{n:p,f:"angry",l:"fight",t:"This is the day. Everything I trained for was for today."}],
         ()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"hall",look:"fight"});return;}
     dmAdvance();UI.modal={type:"dm"};render();},

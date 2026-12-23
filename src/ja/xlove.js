@@ -654,7 +654,7 @@ function ybgRun(next){const ids=ybgFoes(G),R={i:0,hp:100,sta:100,res:[]};const y
     G.xlProof=G.xlProof||{};G.xlProof.prod_B=Object.assign(G.xlProof.prod_B||{from:absWeek(G),at:-99},{won:absWeek(G),gaunt:1});
     add(G,"prod_B","bond",5);yb.morale=clamp((yb.morale||0)+20,0,100);if(G.flags)delete G.flags.ybgGo;save();
     const hug=R.res.map(x=>x[0]).filter(k=>YBG_HUG[k]).flatMap(k=>YBG_HUG[k].map((t,i)=>({n:k,f:i?"happy":"sad",l:"fight",t})));
-    playScene([{n:"nar",bg:"gym_night",t:`After ${R.res.length} bouts · our camp won ${won} · ${ybgN(G)} wins ${lost}${R.res.length-won-lost?` · draws ${R.res.length-won-lost}`:""}`},
+    playScene([{n:"nar",bg:"gym_night",t:`After ${R.res.length} bouts · our camp won ${won} · ${ybgN(G)} wins ${lost}${R.res.length-won-lost?` · 引き分け ${R.res.length-won-lost}`:""}`},
       she?yF("sad","…I won. So why does it feel like I lost?"):yF("sad","…I lost. Good. At least now I know how strong this place is."),
       xN(`Before she can even leave the ring, everyone climbs through the ropes and surrounds ${ybgN(G)} in the middle of the ring`),...hug,
       xN(`Tears from ${ybgN(G)} are falling, even though she's still smiling`),{n:"prod_B",f:"cry",l:"fight",t:"…You lot. I spent an hour wrapping my hands just to cry here?"},

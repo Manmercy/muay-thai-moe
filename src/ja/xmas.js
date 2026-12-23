@@ -957,7 +957,7 @@ const xmasRew=k=>{try{const L=xmasOf(G);return !!(L&&L.rew&&L.rew[k]);}catch(e){
 function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.pts=was+n;L.rew=L.rew||{};const got=[];
   for(const T of XP_TRACK){if(was<T.at&&L.pts>=T.at&&!L.rew["t"+T.at]){L.rew["t"+T.at]=1;
     if(T.k==="dust")G.dust=(G.dust||0)+T.n;else if(T.k==="free")G.xmasFree=(G.xmasFree||0)+T.n;else if(T.k==="hat")L.rew.hat=1;else if(T.k==="theme")L.rew.theme=1;else if(T.k==="srpick")L.rew.srpick=(L.rew.srpick||0)+1;got.push(T.t);}}
-  try{toast(`🎄 Christmas joy +${n}${why?` (${why})`:""}${got.length?` · earned ${got.join(" · ")}`:""}`);}catch(e){}}
+  try{toast(`🎄 Christmas joy +${n}${why?` (${why})`:""}${got.length?` · 獲得 ${got.join(" · ")}`:""}`);}catch(e){}}
 function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
   return `<div class="xhgauge"><div class="xhgh"><b>🎄 Christmas Joy</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
    <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} pts: ${T.t}${p>=T.at?" (collected)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
@@ -977,7 +977,7 @@ Object.assign(ACT,{
 const xdays=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
 function xtumMail(G){const L=xmasOf(G);if(!L||!xtumReady(G))return;if((G.mail||[]).some(m=>m.ev==="xtum"&&!m.done&&!m.expired))return;const t=todayStr();if(L.tmail&&xdays(L.tmail,t)<2)return;
   L.tmail=t;const T=xthief(L),tuy=T===XTUY;
-  addMail(G,{kind:"event",ev:"xtum",from:"Auntie Taew, som tam stall by the temple",title:tuy?"Tuy's in a reindeer suit too!":"A fake reindeer is stealing presents!",
+  addMail(G,{kind:"event",ev:"xtum",from:"お寺の前のソムタム屋、テーウおばさん",title:tuy?"Tuy's in a reindeer suit too!":"A fake reindeer is stealing presents!",
     body:tuy?"Manager dear, Tum's agreed to wash dishes, but his little brother Tuy in the red mask is sneaking round the camp in a reindeer suit too, with a sack even bigger than his brother's. Send the kids to catch him. I saw him circling the back fence today":"Manager dear, it's Tum the krathong-coin thief again. This year he's in a red-nosed reindeer suit dragging off a sack of the villagers' presents. I heard his bells out behind your camp. Send the kids to catch him, would you? Get the presents back and I'll treat everyone to moo kratha"});}
 /* v1.91.326 (Man: "a letter that reminds the player what is still waiting in the event and what it gives; the button goes to the overview") —
    at most one a real day, the old reminder is taken away when a new one comes, Tum keeps his own letter */

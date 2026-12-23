@@ -52,7 +52,7 @@ function dgDayTab(){const S=dailyState(G),streak=S.claimed?S.day:S.day-1;
   const btn=S.claimed?`<button class="btn dgmain" disabled>受取済み · 次まで <b data-cd="mid">${dgClock(dgToMidnight())}</b></button>`:`<button class="btn primary dgmain" data-act="dgiftday">受け取る：${rewLabel(DAY_REW[S.day-1])}</button>`;
   return `${dgHead(`🔥 連続 <b>${streak}</b> 日`,S.reset?"昨日お休み、1日目から":"1日空くと最初から")}<ol class="dgtiles">${rows}</ol>${strip}${btn}`;}
 function dgPlayTab(){const P=playGet(),got=playGot(G),nxt=PLAY_TIERS.findIndex(T=>P.sec<T.min*60),rdy=PLAY_TIERS.findIndex((T,i)=>P.sec>=T.min*60&&!got.includes(i)),full=P.sec>=PLAY_MAX;
-  const rows=PLAY_TIERS.map((T,i)=>dgTile(got.includes(i)?"done":P.sec>=T.min*60?"now":"lock",`プレイ ${T.min} min`,T)).join("");
+  const rows=PLAY_TIERS.map((T,i)=>dgTile(got.includes(i)?"done":P.sec>=T.min*60?"now":"lock",`プレイ ${T.min}分`,T)).join("");
   const strip=`<div class="dgsr"><span class="dgsrt">${full?"1時間達成":"プレイ中のみカウント"}</span><span class="dgsrn"><b data-cd="played">${Math.floor(P.sec/60)}</b> / 60分</span><i class="dgsrbar"><s style="width:${Math.min(100,P.sec/PLAY_MAX*100)}%"></s></i></div>`;
   const btn=rdy>=0?`<button class="btn primary dgmain" data-act="dgiftplay" data-v="${rdy}">受け取る：${rewLabel(PLAY_TIERS[rdy])}</button>`:nxt>=0?`<button class="btn dgmain" disabled>次のギフトまで <b data-cd="play" data-min="${PLAY_TIERS[nxt].min}">${dgClock(PLAY_TIERS[nxt].min*60-P.sec)}</b></button>`:`<button class="btn dgmain" disabled>全部受取済み · 更新まで <b data-cd="mid">${dgClock(dgToMidnight())}</b></button>`;
   return `${dgHead(`⏱ 今日のプレイ <b data-cd="played">${Math.floor(P.sec/60)}</b>分`,"1日1時間まで")}<ol class="dgtiles two">${rows}</ol>${strip}${btn}`;}

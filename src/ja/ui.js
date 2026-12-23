@@ -208,7 +208,7 @@ function formHTML(f){return `<span class="form">${f.form.map(r=>`<i class="${r}"
 const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
 /* v1.91.514 (Man: "it's hard to find my fighters' win/loss record — it matters a lot in Muay Thai"): the record shown big on the profile and small on every fighter chip */
 const recKO=f=>{try{return ((G.ms&&G.ms.f&&G.ms.f[f.id])||{}).kos||0;}catch(e){return 0;}};
-const recChip=f=>{const r=f.rec||{w:0,l:0,d:0};return `<span class="frec" title="勝 ${r.w} · 敗 ${r.l} · draws ${r.d}"><b class="w">${r.w}</b>-<b class="l">${r.l}</b>${r.d?`-<b>${r.d}</b>`:""}</span>`;};
+const recChip=f=>{const r=f.rec||{w:0,l:0,d:0};return `<span class="frec" title="勝 ${r.w} · 敗 ${r.l} · 引き分け ${r.d}"><b class="w">${r.w}</b>-<b class="l">${r.l}</b>${r.d?`-<b>${r.d}</b>`:""}</span>`;};
 const recStrip=f=>{const r=f.rec||{w:0,l:0,d:0},n=r.w+r.l+r.d,ko=f.camp==="player"?recKO(f):null,pct=n?Math.round(r.w/n*100):0;
   /* v1.91.514 (Man: "don't let the record wreck the old layout"): one line in the header's own meta style, no boxes */
   return `<div class="frecs meta">勝 <b class="w">${r.w}</b> · 敗 <b class="l">${r.l}</b> · 引き分け <b>${r.d}</b>${ko?` · KO勝ち <b class="k">${ko}</b>`:""}${n?` · 勝利 ${pct}%`:""}${(f.wst||0)>=2?` · <b class="hot">連勝 ${f.wst}</b>`:""}</div>`;};
@@ -1492,7 +1492,7 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
      <div><p class="meta">${PRESETS[f.plan.preset].desc} · 来週の疲労 ${Math.round(projFatigue(f))}</p>${presetPicker(f)}${radarSVG(f,200)}</div></div>`;}
   if(t==="skill"&&hasTree(f.id))body=(typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"")+skillGrid(f,mine);else if(t==="skill")body=skillGrid(f,mine)+(SIGNATURE[f.id]?`<details class="sigcard ${hasSignature(f)?"on":""}"><summary><b>${hasSignature(f)?"✦":"🔒"} 必殺技：${SIGNATURE[f.id].name}</b></summary><span class="meta">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · いま ♥ Lv.${heartLv(f).lv}/7`}</span></details>`:"")+`<details class="skhelp"><summary>スキルの仕組みは？</summary><p class="meta">レベルアップごとにスキルpt 1 · 新しい技はレベルで解放 · 技は3段階まで強化できる · 試合で使えるのは「使用」中の3つだけ · 技名をタップで詳細</p></details>`;
   if(t==="skill")body=traitHTML(f,mine)+body+(mine?ramCardHTML(f):"");
-  if(t==="rel")body=relHTML(f)+(mine&&typeof pspFold==="function"?pspFold(f):"")+`<details class="pfold" name="pf"><summary>選手データ</summary><div class="pf-kv">${[["年齢",f.age!=null?`${f.age}歳`:""],["ジム",f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):f.lab?"バンコクのベクタージム":f.camp==="rival"&&!f.indie?"黄金虎ジム":f.camp==="rookie"?"シリチャイジムの後輩":"フリーの選手"],["階級",f.div],["スタイル",styName(f)],["KO勝ち",recKO(f)],["レーティング",ratingOf(f)],["報酬",f.camp==="player"?`×${fameMult(f).toFixed(2)} 名声による`:""],["",f.belts&&!bt?"元スタジアム王者":""]].filter(x=>x[1]!=="").map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${tierYearNote(f)}</details>`;
+  if(t==="rel")body=relHTML(f)+(mine&&typeof pspFold==="function"?pspFold(f):"")+`<details class="pfold" name="pf"><summary>選手データ</summary><div class="pf-kv">${[["年齢",f.age!=null?`${f.age}歳`:""],["ジム",f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):f.lab?"バンコクのベクタージム":f.camp==="rival"&&!f.indie?"黄金虎ジム":f.camp==="rookie"?"シリチャイジムの後輩":"フリーの選手"],["階級",f.div],["スタイル",styName(f)],["KO勝ち",recKO(f)],["レーティング",ratingOf(f)],["報酬",f.camp==="player"?`×${fameMult(f).toFixed(2)} 名声による`:""],["ベルト",f.belts&&!bt?"元スタジアム王者":""]].filter(x=>x[1]!=="").map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${tierYearNote(f)}</details>`;
   if(t==="card"&&typeof scTabHTML==="function")body=scTabHTML(f);
   return head+`<div class="fp-body"${t==="skill"||t==="look"?' data-sk="fpb"':""}>${body}</div>`;}
 const SK_AN=Object.fromEntries(ATTRS);
@@ -1577,7 +1577,7 @@ function skTreeHTML(f,li,mine,lines,path){const L=skillList(f.id).filter(s=>s.li
       <div class="skpop-r"><span class="pips">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span><small>段階 ${t.r}/3</small></div>
       <p class="skc-d">${sel.desc}</p>${sel.passive?"":skCostLine(sel,t.r)}${ftxt}
       <p class="skc-s">${t.st==="can"?"":t.st==="max"?"<span class=\"goldt\">最大まで強化済み</span>":t.st==="nosp"?"<span class=\"dim\">スキルptなし · レベルアップ待ち</span>":t.st==="has"?"":t.B?`<span class="no">まだ強化できない：${why(t)}</span>`:""}</p>
-      ${mine?`<div class="skdet-b">${t.r&&!sel.passive?`<button class="btn eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${sel.id}">${eq?"Unequip":"試合で使う"}</button>`:""}${t.st==="can"?`<button class="btn gold" data-act="learn" data-id="${f.id}" data-v="${sel.id}">+ 強化：段階 ${t.r+1}</button>`:""}</div>`:""}</div></div>`;}
+      ${mine?`<div class="skdet-b">${t.r&&!sel.passive?`<button class="btn eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${sel.id}">${eq?"外す":"試合で使う"}</button>`:""}${t.st==="can"?`<button class="btn gold" data-act="learn" data-id="${f.id}" data-v="${sel.id}">+ 強化：段階 ${t.r+1}</button>`:""}</div>`:""}</div></div>`;}
   const sig=SIGNATURE[f.id]?`<details class="pfold"><summary>✦ ${SIGNATURE[f.id].name} <small>${hasSignature(f)?"必殺技":`親しさ60で解放 · 現在 ${Math.round(f.bond||0)}`}</small></summary><p>${SIGNATURE[f.id].desc}</p></details>`:"";
   return `<div class="sktree">${L.map(node).join("")}${split}</div>${sig}${det}`;}
 /* v1.87: innate traits — two per girl, pick one */
@@ -1585,7 +1585,7 @@ function traitHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";con
   const extra=t=>t.id==="grit"&&f.grit?` <b class="goldt">蓄積 +${Math.round(f.grit*100)}%</b>`:"";
   /* v1.91.517 (Man): two buttons, a level bar and "?" — the reading is in the popup */
   const q=UI.trQ===f.id?`<div class="skpop-ov" data-act="trqbg"><div class="px skpop" role="dialog" aria-modal="true" aria-label="秘めた力"><div class="skdet-h trqh"><div><b>秘めた力</b></div><button class="skx" data-act="trq" data-id="${f.id}" aria-label="詳細を閉じる">✕</button></div>${L.map(t=>`<p class="skc-d"><b class="${t.id===cur?"goldt":""}">${t.name}${t.id===cur?" · 使用中":""}</b><br>${t.desc}${t.id===cur?extra(t):""}</p>`).join("")}${f.camp==="player"?`<p class="meta">${trStrength(lv,Math.round(traitK(f)*100))}${lv<TR_MAX?` · 強化に ${TR_COST}pt`:""}</p>`:""}</div></div>`:"";
-  return `<div class="trbox tr3"><div class="trt"><b>秘めた力</b>${f.camp==="player"?`<span class="trbar" role="img" aria-label="Lv.${lv}/${TR_MAX}">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><span class="num">Lv.${lv}</span>`:""}<button class="gq" data-act="trq" data-id="${f.id}" aria-label="秘めた力とは">?</button>${mine&&f.camp==="player"&&!b?`<button class="skplus" data-act="trup" data-id="${f.id}" aria-label="Level up hidden power (5 skill points)">+</button>`:""}</div>
+  return `<div class="trbox tr3"><div class="trt"><b>秘めた力</b>${f.camp==="player"?`<span class="trbar" role="img" aria-label="Lv.${lv}/${TR_MAX}">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><span class="num">Lv.${lv}</span>`:""}<button class="gq" data-act="trq" data-id="${f.id}" aria-label="秘めた力とは">?</button>${mine&&f.camp==="player"&&!b?`<button class="skplus" data-act="trup" data-id="${f.id}" aria-label="潜在パワーを上げる・スキルポイント5消費">+</button>`:""}</div>
    ${mine?`<div class="seg trseg" role="group" aria-label="潜在能力を選ぶ">${L.map(t=>`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${cur===t.id}">${TRAIT_PX[t.id]||""}<span>${t.name}</span></button>`).join("")}</div>`:`<span class="trone">${TRAIT_PX[T.id]||""}${T.name}</span>`}</div>${q}`;}
 /* v1.91.45: hidden power Lv.1–10 · 5 skill points a level · the numbers above are Lv.3 (100%) */
 /* v1.91.80 (Man): keep the percentage players know, just say plainly what it is: 100% = the numbers written above; it powers this hidden power only, not the moves */
@@ -2916,7 +2916,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   const rcs=F.cards.map((k,i)=>`<span class="rc ${k[0]>k[1]?"w":k[0]<k[1]?"l":"d"}"><small>R${i+1}</small>${k[0]}–${k[1]}</span>`).join("");
   /* v1.91.512 (Man): one slim line — round, score, lead; round-by-round folds away behind a tap */
   const score=`<div class="cscore"><div class="cst"><b class="crn">インターバル ${F.round}</b><b class="num big">${tA}<i>–</i>${tB}</b>${lead}${A.scN?`<span class="scchip" title="この試合で働くカード">🃏×${A.scN}</span>`:""}<button class="chip cardbtn" data-act="cshow" aria-expanded="${!!U.cshow}">${U.cshow?"閉じる ▴":"各ラウンド ▾"}</button></div>
-    ${U.cshow?`<div class="crds">${rcs}<span class="meta">${left>0?`${left} ラウンド`:"最終ラウンド終了"} · このラウンドの有効打 ${A.rlanded}–${B.rlanded}</span></div>`:""}</div>`;
+    ${U.cshow?`<div class="crds">${rcs}<span class="meta">${left>0?`残り ${left} ラウンド`:"最終ラウンド終了"} · このラウンドの有効打 ${A.rlanded}–${B.rlanded}</span></div>`:""}</div>`;
   return `<div class="corner px">${score}
    ${C.mode==="off"?"":C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}手当て済み · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span class="ctxt">${C.done?(C.q>=1?"すっかりリフレッシュ！":C.q>0?"少し良くなった":"あまり良くならない"):"この順番でやる"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
@@ -3043,7 +3043,7 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
   const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
-    W.push([3,`相性負け：相手の${FSTYLE[A.fst]}はこちらの負け、相手の系統：${FSTYLE[B.fst]}の`,"",`次は系統：${fstLoses(B.fst).replace("と"," or ")}を育てて対策`,`相性負け：${FSTYLE[A.fst]}負け${FSTYLE[B.fst]}`]);
+    W.push([3,`相性負け：相手の${FSTYLE[A.fst]}はこちらの負け、相手の系統：${FSTYLE[B.fst]}の`,"",`次は系統：${fstLoses(B.fst).replace("と","または")}を育てて対策`,`相性負け：${FSTYLE[A.fst]}負け${FSTYLE[B.fst]}`]);
   if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`倒された ${A.kd}回、原因：${ATTR_LABEL[k]} ${v(k)}では耐えられなかった${bwn?` · 相手の得意技：${bwn}`:""}`,"",`練習${ATTR_LABEL[k]}をもっと鍛える${bwn?`、防御の指示：${bwn}`:""}`,`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`]);}
   if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`攻撃を受けすぎた（${B.landed} 対 ${A.landed}）原因：${ATTR_LABEL[k]} ${v(k)}では防ぎきれなかった`,"",`練習${ATTR_LABEL[k]}をもっと鍛え、距離を保つよう指示`,`攻撃を受けすぎた · ${ATTR_LABEL[k]}不足`]);}
   if(A.sta<30)W.push([2.2,`最後まで体力がもたなかった（残り ${Math.round(A.sta)}%）持久力 ${v("stamina")}では足りなかった`,"","持久力をもっと鍛えるか、リード中は体力温存を指示","最後まで体力がもたなかった · 持久力不足"]);
@@ -3062,7 +3062,7 @@ function lossCmpHTML(L){const X=L.x;if(!X)return L.fnum||"";const me=G.F[L.a],op
   const bar=(a,b,lbl)=>{const m=Math.max(a,b,1),hi=b-a>=1?" lose":a-b>=1?" win":"";return `<div class="lcr${hi}"><span class="lcl">${lbl}</span><span class="lcb a"><i style="width:${Math.round(a/m*100)}%"></i><b>${a}</b></span><span class="lcb b"><i style="width:${Math.round(b/m*100)}%"></i><b>${b}</b></span></div>`;};
   const e=X.fa&&X.fb?styleEdge(X.fa,X.fb):0;
   const sty=X.fa&&X.fb?`<div class="lsty"><div><small>こちら</small><b>${FSTYLE[X.fa]}</b></div><span class="lvs ${e>0?"win":e<0?"lose":""}">${e>0?"こちらが有利":e<0?"相手が有利":"有利なし"}</span><div><small>相手</small><b>${FSTYLE[X.fb]}</b></div></div>
-    <p class="meta">${FSTYLE[X.fa]}に勝ち ${fstBeats(X.fa)} · weak against ${fstLoses(X.fa)}${e<0?`<br><b class="goldt">相手が${FSTYLE[X.fb]}には、${fstLoses(X.fb)}が有利</b>`:e>0?"<br>スタイルはこちらが有利だった。負けた原因は別にある":"<br>どちらのスタイルも有利ではない。勝負は実力と作戦で決まった"}</p>`:"";
+    <p class="meta">${FSTYLE[X.fa]}に勝ち ${fstBeats(X.fa)} · 相性不利：${fstLoses(X.fa)}${e<0?`<br><b class="goldt">相手が${FSTYLE[X.fb]}には、${fstLoses(X.fb)}が有利</b>`:e>0?"<br>スタイルはこちらが有利だった。負けた原因は別にある":"<br>どちらのスタイルも有利ではない。勝負は実力と作戦で決まった"}</p>`:"";
   const weak=ATTR_GROUPS.map(([n],i)=>[n,X.gb[i]-X.ga[i]]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]);
   /* v1.91.514 (Man: "fix the loss review" — it ran two screens): the style matchup stays open, the stat side-by-side folds */
   return `<section class="lcmp px"><b class="lwh">ファイトスタイル</b>${sty||"<p class=\"meta\">この試合のスタイル情報はありません</p>"}</section>
@@ -3115,7 +3115,7 @@ function tapePanelHTML(){const U=UI.fight,T=U.tape,L=U.loss,me=G.F[L.a],op=G.F[L
   if(U.stage==="tpre"){const e=X&&X.fa&&X.fb?styleEdge(X.fa,X.fb):0;let adv=null;try{adv=adviseCached(L.a,L.b,T.r);}catch(_){}
     const diff=X&&X.aa?ATTRS.map(([k,n],i)=>[n,X.aa[i],X.ab[i]]):[];
     return `<div class="tapep px"><h3>ゴング前 · ${esc(me.name)} vs ${esc(op.name)}</h3>
-     ${X&&X.fa&&X.fb?kru(e<0?`流${FSTYLE[X.fb]}スタイルはこちらの${FSTYLE[X.fa]}に不利で、ゴング前から劣勢だった。次は別の系統を使おう：${fstLoses(X.fb).replace("と"," or ")}`:e>0?`流${FSTYLE[X.fa]}スタイルは相手の${FSTYLE[X.fb]}に有利だった。スタイルで負けたわけじゃない。能力値とコーナーの指示を見よう`:`流${FSTYLE[X.fa]}と${FSTYLE[X.fb]}に相性の差はない。この試合は能力値とコーナーの指示で決まった`):kru("相手がいつ何の技を出すか、よく見ておけ")}
+     ${X&&X.fa&&X.fb?kru(e<0?`流${FSTYLE[X.fb]}スタイルはこちらの${FSTYLE[X.fa]}に不利で、ゴング前から劣勢だった。次は別の系統を使おう：${fstLoses(X.fb).replace("と","または")}`:e>0?`流${FSTYLE[X.fa]}スタイルは相手の${FSTYLE[X.fb]}に有利だった。スタイルで負けたわけじゃない。能力値とコーナーの指示を見よう`:`流${FSTYLE[X.fa]}と${FSTYLE[X.fb]}に相性の差はない。この試合は能力値とコーナーの指示で決まった`):kru("相手がいつ何の技を出すか、よく見ておけ")}
      <div class="ctrl"><button class="btn" data-act="tapeend">閉じる</button><button class="btn primary big" data-act="tapego">テープを再生 ▸</button></div>
      ${X?`<div class="tpgrid">${row("総合力 こちら · 相手",`${X.ea} · ${X.eb}`)}${row("レベル こちら · 相手",`${X.la} · ${X.lb}`)}</div>`:""}
      ${diff.length?`<div class="tpstat"><div class="tph"><span></span><span>こちら</span><span>相手</span></div>${diff.map(([n,a,b])=>`<div class="${b-a>=1?"lose":a-b>=1?"win":""}"><span>${n}</span><b>${a}</b><b>${b}</b></div>`).join("")}</div><p class="meta">赤 = 相手がはっきり上 · 緑 = こちらがはっきり上</p>`:""}

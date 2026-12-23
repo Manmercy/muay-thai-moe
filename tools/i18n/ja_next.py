@@ -20,6 +20,6 @@ for f,v in miss:
     out.append({'f':f,'th':v,'en':D.get(v,'')})
     if len(out)>=N:break
 json.dump(out,open('/tmp/jb.json','w'),ensure_ascii=False)
-for i,x in enumerate(out):print(i,x['f'][:4],json.dumps(x['th'],ensure_ascii=False)+(('  |EN '+json.dumps(x['en'],ensure_ascii=False)) if len(x['th'])<16 else ''))
+for i,x in enumerate(out):print(i,x["th"].replace("\n","\\n"))
 left=sum(1 for f,v in miss if v not in have)
 print('remaining',left)

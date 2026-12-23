@@ -164,10 +164,10 @@ function casualEnding(G){const p=casPick(G),champ=Object.values(G.champ||{}).inc
   const miss=G.casual&&G.casual.fail!=null?(typeof qGoals==="function"?qGoals(G):QGOALS)[G.casual.fail]:null;
   const key=champ?"champion":miss?"missed":fin?"final":semi?"semi":"growth";
   const H=G.casual?qHallAdd(G,key,w,l):{rec:{g:"G",st:1},fresh:[]},g=H.rec.g;
-  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"県大会準優勝":semi?"Made the semifinal":"A first year of training")+` · grade ${g}`;
+  const title=(champ?"Provincial champion in one year!":miss?`Missed goal: ${miss.t}`:fin?"県大会準優勝":semi?"Made the semifinal":"A first year of training")+` · 評価 ${g}`;
   const E=(QEND[p]||QEND.kati)[champ?"champion":miss?"missed":fin?"final":"lose"]||[];
   return {key,title,grade:g,steps:[
-   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}${QGYM}: fought ${w+l} 試合、勝ち ${w} 負け ${l}`},
+   {n:"nar",bg:qcKey(G),t:`${casName(G,p)}、会場は${QGYM}: fought ${w+l} 試合、勝ち ${w} 負け ${l}`},
    ...E.map((s,i)=>i===0?{...s,bg:s.bg||qcHome(G)}:s),
    {n:"coach",f:"happy",bg:qcKey(G),t:"The one-year contract is up… but someone else is waiting to sign next year. Still free, manager?"},
    ...(typeof qHeartSteps==="function"?qHeartSteps(G,champ||fin):[]), /* v1.91.400: her heart epilogue when the bond is high enough */
@@ -211,7 +211,7 @@ const QRES_T={champion:"チャンピオン",final:"Runner-up",semi:"Semi-final",
 
 
 /* ---- v1.91.401 (Man): the player's own Quick Mode numbers — heart scenes, results per girl, time per run; backup to a file ---- */
-const qMin=ms=>{const m=Math.max(1,Math.round(ms/60000));return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;};
+const qMin=ms=>{const m=Math.max(1,Math.round(ms/60000));return m>=60?`${Math.floor(m/60)} h ${m%60}分`:`${m}分`;};
 const qHeartsOf=(H,id)=>[...new Set(H.filter(r=>r.p===id&&r.hv).map(r=>r.hv))];
 function qStatsHTML(H){if(!H.length)return "";const timed=H.filter(r=>r.ms>60000),avg=timed.length?timed.reduce((a,r)=>a+r.ms,0)/timed.length:0,best=timed.length?Math.min(...timed.map(r=>r.ms)):0;
   const hearts=CASUAL_IDS.reduce((a,id)=>a+qHeartsOf(H,id).length,0),cnt=k=>H.filter(r=>r.res===k).length;

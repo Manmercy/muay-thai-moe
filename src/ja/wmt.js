@@ -23,7 +23,7 @@ function wmtCall(F){if(!F||F.round!==1||!WMT_TIERS[F.tier])return "";const id=(F
 
 /* ---- quiz show: real history, checked against news and the Ministry of Culture ---- */
 if(typeof QS_Q!=="undefined"&&Array.isArray(QS_Q)&&QS_Q.length>=3){QS_Q[1].push(
- ["On what date is Thailand's National Muay Thai Day?",["February 6","March 17","4月13日","1 May"],0,"The day King Suea, the Father of Muay Thai, came to the throne"],
+ ["On what date is Thailand's National Muay Thai Day?",["2月6日","3月17日","4月13日","1 May"],0,"The day King Suea, the Father of Muay Thai, came to the throne"],
  ["Which king is honored as the “Father of Muay Thai”?",["King Suea (the Tiger King)","King Ramkhamhaeng","King Taksin","King Narai"],0,""]);QS_Q[2].push(
  ["For about how long did Rajadamnern Stadium bar women fighters before letting them fight for the first time?",["About 77 years","5 years","It never banned them","200 years"],0,"Thailand's first stadium opened its ring to women at RWS"],
  ["In RWS 2023, how did the women's champion's prize compare with the men's?",["Exactly the same","Half as much","No prize money","A gift instead"],0,"Both tournament champions got 3 million baht"],

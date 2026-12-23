@@ -148,7 +148,7 @@ const GUIDE=[
 const guideCh=id=>GUIDE.find(c=>c.id===id&&(!c.on||c.on()));
 /* v1.91.520 (Man: "open the guide with an overview: what the goal is, what the player should do — use visuals"): one picture, the year's road, the week's four steps, three things to watch */
 function guideOverHTML(){if(typeof G!=="undefined"&&G&&G.casual)return "";
-  const road=[[20,"ベスト4に入る","地区大会"],[40,"ベスト4に入る","郡大会"],[44,"準決勝に勝つ","県"],[49,"Final","県"]];
+  const road=[[20,"ベスト4に入る","地区大会"],[40,"ベスト4に入る","郡大会"],[44,"準決勝に勝つ","県"],[49,"王座決定戦","県"]];
   const step=[["train","練習","強くなる"],["fights","試合","お金と名声を得る"],["people","人物","一緒に過ごす"],["home","週を終える","そしてまた次の週へ"]];
   return `<section class="gov"><div class="gov-pic" style="background-image:linear-gradient(180deg,rgba(18,13,31,0) 30%,rgba(18,13,31,.92)),url(${ASSET}bg_camp_day.webp)"><div class="gov-f">${["kati","mali","rin","ploy","fah"].map(id=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}</div><b>おじいちゃんの古いムエタイジムを、もう一度有名に</b><small>それぞれの夢を持つ女の子たちと一緒に</small></div>
    <h3>1年間の目標</h3><ol class="gov-road">${road.map(([w,a,b],i)=>`<li class="${i===3?"last":""}"><i>${i===3?PIX_CUP:w}</i><b>${a}</b><small>${b}</small><em>第${w}</em></li>`).join("")}</ol>

@@ -237,7 +237,7 @@ function brMonthly(G){const L=brList(G);if(!L.length)return;const parts=[];let t
     const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,2).map(l=>`  • ${l.t}`);
     parts.push([`━━ Branch: ${RG[r].name} · ${Lc.n} ━━`,
       `Money: in ${fmt(M.inc)} · 支払い ${fmt(M.out)} · ${net>=0?"profit":"loss"} ${fmt(Math.abs(net))}${prev?` (last month ${fmt(prev.inc-prev.out)})`:""}`,
-      `Tuition: ${B.stu}/${brCap(B)} · fame ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · morale ${Math.round(B.mood)}`,
+      `生徒 ${B.stu}/${brCap(B)} · fame ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · morale ${Math.round(B.mood)}`,
       `Fighters: ${F.length}/${brDorm(B)} · this month won ${M.w} 負け ${M.l}${best?` · best: ${best.x.name} Lv.${best.x.lvl} (${best.x.rec.w}-${best.x.rec.l})`:""}${hurt.length?` · hurt: ${hurt.map(o=>o.x.name).join(", ")}`:""}`,
       `Staff: manager ${st("mgr")} · coach ${st("coach")} · class teacher ${st("teacher")}`,
       `Buildings: ${Object.entries(BR_FAC).map(([k,Fx])=>`${Fx.n} ${B.fac[k]||0}/${Lc.cap[k]}`).join(" · ")}`,
