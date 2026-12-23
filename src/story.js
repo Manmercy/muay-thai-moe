@@ -1077,7 +1077,7 @@ function dateScene(G,id,act){
   if(T1)mid=talkStep(T1);
   else{f.momentIdx=f.momentIdx||0;const M=MOMENTS[id];
     const quiet=[`คุณกับ${f.name}ใช้เวลาด้วยกันแบบไม่ต้องพูดอะไรมาก แค่นั้นก็พอแล้ว`,`${f.name}เล่าเรื่องซ้อมวันนี้ให้ฟังยาวเหยียด คุณฟังจนจบ`,`ระหว่างทางกลับ ${f.name}เดินช้าลงนิดหนึ่ง เหมือนไม่อยากให้วันนี้จบเร็ว`,`${f.name}หัวเราะกับเรื่องเล็ก ๆ ที่คุณเล่า แล้วบอกว่าวันนี้ดีจัง`];
-    mid=f.momentIdx<M.length?[{n:"nar",t:M[f.momentIdx++]}]:[{n:"nar",t:freshLine(f,"quiet",quiet,rng)}];D.score+=1;}
+    mid=f.momentIdx<M.length?[{n:"nar",t:M[f.momentIdx++]}]:[{n:"nar",t:typeof HANG_QUIET!=="undefined"&&HANG_QUIET[id]?[...HANG_QUIET[id],...M][(f.quietN=(f.quietN||0)+1,f.quietN-1)%(HANG_QUIET[id].length+M.length)]:freshLine(f,"quiet",quiet,rng)}];D.score+=1;}
   const intro=freshOnce(f,"in_"+act,A.intro,rng)||(A.intro&&A.intro.length?freshLine(f,"inr_"+act,A.intro,rng):null), /* v1.91.176 (Man): once every opening of a spot has been seen, they come round again instead of only the spot name */opener=freshOnce(f,"op_"+pref,OPENERS[id][pref],rng);
   const steps=[{n:"nar",bg:A.bg,t:intro||`${A.name}`},...(opener?[{n:id,f:pref==="dislike"?"sad":"happy",l:look,t:opener}]:[]),
     ...spotSteps(f,act),...mid,...dateTwist(G,f,D,look),
@@ -1521,7 +1521,7 @@ const DATE_TWISTS=[
 ];
 function dateTwist(G,f,D,look){const r=srand(G,(f.twists||[]).length*13+f.id.charCodeAt(0));if(r>.4)return [];f.twists=f.twists||[];
   const pool=DATE_TWISTS.filter(x=>!f.twists.includes(x.id));if(!pool.length)return [];const T=pool[Math.floor(srand(G,f.id.charCodeAt(1)+97)*pool.length)];f.twists.push(T.id);
-  return [{n:"nar",t:T.t(f)},{choice:T.choice.map(c=>({t:c.t,fx:()=>{D.score+=c.sc;},then:[{n:f.id,f:c.sc>=2?"flustered":c.sc<0?"pout":"happy",l:look,t:c.rep}]}))}];}
+  return [{n:"nar",t:T.t(f)},{choice:T.choice.map(c=>({t:c.t,fx:()=>{D.score+=c.sc;},then:[{n:f.id,f:c.sc>=2?"flustered":c.sc<0?"pout":"happy",l:look,t:c.by&&c.by[f.id]||c.rep}]}))}];}
 
 // ================= v1.13 temptations — someone else wants your time =================
 const topBond=G=>Math.max(...CANON_IDS.map(id=>G.F[id].met?G.F[id].bond:0));
@@ -1800,7 +1800,8 @@ const DATE_BEATS={
        {n:"คุณสองคนจอดจักรยานนั่งพักบนท่าน้ำ เท้าแกว่งเหนือผิวน้ำ",q:"…เงียบดีนะคะ ตรงนี้ หนูชอบมาคนเดียวบ่อย ๆ",o:[["งั้นต่อไปมาสองคนก็ได้",2,"…อื้อ สัญญาแล้วนะคะ"],["ขอบคุณที่พามาที่ลับนะ",1,"ที่ลับของหนู… ตอนนี้ก็เป็นของผู้จัดการด้วยแล้ว"]]}],
  spar:[{n:"สองคนยืนกลางเวทีซ้อม ถุงมือเป้าคู่หนึ่งกับนวมคู่หนึ่ง",q:"ผู้จัดการถือเป้าให้หนูหน่อยนะ ระวังมือด้วยล่ะ!",o:[["ถือนิ่ง ๆ ให้เธอปล่อยเต็มแรง",2,"เสียงดังดีมาก! อีกชุด!"],["ขอให้เบามือหน่อยนะ…",1,"ฮ่า ๆ ไม่ต้องกลัว หนูคุมแรงได้"]]}]};
 const _dateScene=dateScene;
-dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L||typeof TALK==="undefined"||!TALK[id])return steps; /* v1.91.451: the shared date questions are written in the five girls' voice (คะ) — Baiyok / Pailin skip them */const f=G.F[id];f.beats=f.beats||{};const k=(f.beats[act]||0)%L.length;f.beats[act]=k+1;const B=L[k];
+dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L&&!(typeof HANG_BEATS!=="undefined"&&HANG_BEATS[id])||typeof TALK==="undefined"||!TALK[id])return steps; /* v1.91.451: the shared date questions are written in the five girls' voice (คะ) — Baiyok / Pailin skip them */const f=G.F[id];f.beats=f.beats||{};const kb=f.beats[act]||0,own=typeof hangBeat==="function"&&HANG_BEATS[id];/* v1.91.523: the shared lines are written in Kati's voice, so they stay hers (each once, then her own rows); the other four have their own */
+  let B;if(own&&(id!=="kati"||!L||kb>=L.length||romOf(G,id)&&Math.random()<.5))B=hangBeat(G,f,act);if(!B){if(!L)return steps;f.beats[act]=kb+1;B=L[kb%L.length];}
   const look=act==="spar"?"train":"casual";const D=G._date;
   const beat=[{n:"nar",t:B.n},{n:id,f:"happy",l:look,t:B.q},{choice:B.o.map(([t,sc,rep])=>({t,fx:()=>{if(D)D.score+=sc;},then:[{n:id,f:sc>=2?"flustered":"happy",l:look,t:rep}]}))}];
   const at=steps.findIndex(s=>s&&s.inject);steps.splice(at<0?steps.length:at,0,...beat);return steps;};

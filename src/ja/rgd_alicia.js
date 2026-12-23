@@ -8,7 +8,7 @@ rgdRegister(c,{
   {id:"ald_clips",x:[
    ["It's two a.m. and I'm still editing training clips. Not insomnia. Just… working.",[["What clip?",1,"This morning's kick practice, cut so you can see the hip turn clearly… I'm not going to post it."],["You can sleep now.",1,"Five more minutes. …Ten."],["Send it to me.",2,"…Sent. Watch alone. Don't forward it."]]],
    ["I have over four hundred clips like this on my phone. Never posted one.",[["Why not post them?",2,"…Because every time I post, the comments talk about my face, not my kick."],["Four hundred is a lot.",1,"Four hundred and seventeen. I counted yesterday."],["Keeping them for yourself is nice too.",0,"…True."]]],
-   ["The clip I sent… is the kick okay? Asking like a coach, not a fan.",[["Your hip turn is beautiful.",2,"…That's what I wanted to hear."],["Good",1,"Very good how? Be specific."],["Cute",0,"…I asked about the kick, not about cute."]]]]},
+   ["The clip I sent… is the kick okay? Asking like a coach, not a fan.",[["Your hip turn is beautiful.",2,"…That's what I wanted to hear."],["Good",1,"Very good how? Be specific."],["いい友だちだね",0,"…I asked about the kick, not about cute."]]]]},
   {id:"ald_wraps",x:[
    ["These hand wraps are half torn, but I bring them to every fight.",[["Your first pair?",2,"…Yes. I bought them myself at fifteen with money from singing at the Lopburi market."],["Buy new ones?",0,"I have new ones. This pair isn't for using."],["Sounds like there's a lot of stories.",1,"Plenty. I'll tell you sometime."]]],
    ["At fifteen I sang by the monkey stall at the Phra Kan shrine. Three hundred baht a day.",[["Did the monkeys steal your money?",1,"They did! Snatched my money box twice, haha."],["You've sung since you were a kid.",2,"I sang because I wanted to buy hand wraps. I never wanted to be a singer."],["You're good.",0,"…Thank you."]]],
@@ -46,7 +46,7 @@ rgdRegister(c,{
    ["Uncle Mat is the only person who's never taken a photo with me, even now I'm famous.",[["Because he sees you as a fighter.",2,"…Yes. I only just understood."],["That's unusual.",1,"Uncle doesn't have a phone."],["That's a shame.",0,"No regrets."]]],
    ["If the gym closes, I'll buy the gym's sign to keep.",[["Buy the whole gym?",2,"…You're joking, right? I'm thinking seriously."],["A sign means something too.",1,"A wooden sign. Hand-painted."],["Why keep it?",0,"…Because I want to keep it."]]]]},
   {id:"ald_words",x:[
-   ["Have you noticed I mix in English when I'm flustered?",[["Noticed from the start.",2,"…Oh no. From the very start?"],["Never noticed.",0,"…Good."],["Cute",1,"I'm not trying to be cute!"]]],
+   ["Have you noticed I mix in English when I'm flustered?",[["Noticed from the start.",2,"…Oh no. From the very start?"],["Never noticed.",0,"…Good."],["いい友だちだね",1,"I'm not trying to be cute!"]]],
    ["As an idol, the team made me speak English on lives to seem international. Now it slips out when I'm flustered.",[["It's a handy flustered signal.",2,"…Then you'd catch me every time. Not fair."],["Can you stop?",1,"I'm trying."],["That's funny",0,"…"]]],
    ["Today I spoke only Thai with you all day. That means I wasn't flustered at all.",[["Really?",1,"Really… totally."],["One slipped out just now.",2,"…That doesn't count!"],["Great job",1,"Thank— thank you."]]]]},
   {id:"ald_fans",x:[

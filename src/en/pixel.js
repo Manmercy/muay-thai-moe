@@ -649,7 +649,7 @@ const CTALK_DAY=[
  [["f","Rin! This omelette isn't burnt!"],["r","I listened to the oil. I didn't even look at the clock."]],
  [["k","You're watching my tapes again, Ploy?"],["p","…You raised your elbow late last fight."],["k","That's not true! …Is it?"]],
  [["f","Ploy, sing us a song!"],["p","Delete the clip first."],["f","Not deleting it!"]],
- [["b","(photographing a cat on the sandbag)"],["k","What are you taking pictures of, Baiyok?"],["b","Photo twenty-three."]],,
+ [["b","(photographing a cat on the sandbag)"],["k","What are you taking pictures of, Baiyok?"],["b","Photo twenty-three."]],
  [["k", "(stops in front of the sky-blue house at the end of the village for a moment, then runs on)"]],
  [["k", "I'm not the best fighter in this camp."], ["c", "But you train the most."], ["k", "…You've been counting, Kru?"]],
  [["s", "Kati, I'm not good at talking."], ["k", "That's okay. Hit the pad. I'm listening."]],
@@ -681,7 +681,7 @@ const CTALK_NIGHT=[
  [["f","Fah's not scared of the dark! Just… walk closer."]],
  [["p","Lights off in the gym. I'll lock up."]],
  [["c","The crickets sound nice tonight."],["k","Grandpa loved this sound too."]],
- [["d","Woof! Woof!"],["c","Who are you barking at… it's pitch dark."]],,
+ [["d","Woof! Woof!"],["c","Who are you barking at… it's pitch dark."]],
  [["r", "(sits in the dark analysis room, black notebook closed on her lap)"]],
  [["k", "(whispers to the first pair of gloves under her pillow)"]],
  [["f", "(watches far-off lightning, hugging her tiger-print blanket)"], ["p", "…Want to sit over here?"]]

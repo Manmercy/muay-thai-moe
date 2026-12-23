@@ -275,7 +275,7 @@ function pspWeek(G){const S=spbState(G),P=S.pd||{},now=gameWeek(G);
 function pspEnd(G,f,d){const D=PSP[d.k],r=fRec(f),w=r.w-(d.cw||0),n=r.n-(d.cn||0),happy=!d.miss&&w*2>=n;delete spbState(G).pd[f.id];G.log.push(`Sponsor contract ended: ${D.n} · ${f.name}`);pspLetter(G,f,happy?{keep:d.k}:{left:d.k});}
 function pspLetter(G,f,o={}){const L=pspOffers(G,f,o.keep).filter(k=>k!==o.left),S=spbState(G);if(!L.length&&!o.left)return null;for(const m of G.mail||[])if(m.kind==="spb"&&m.psp===f.id&&!m.done)m.done=true;
   (S.mL=S.mL||{})[f.id]=gameWeek(G);const old=PSP[o.keep||o.left];if(o.left){add(G,f.id,"morale",-3);}
-  return addMail(G,{kind:"spb",psp:L.length?f.id:null,sad:o.left?f.id:null,who:f.id,opts:L,keep:o.keep||null,from:o.keep?old.n:o.left?old.n:L.length>1?"Coach Daeng":PSP[L[0]].n,
+  return addMail(G,{kind:"spb",psp:L.length?f.id:null,sad:o.left?f.id:null,who:f.id,opts:L,keep:o.keep||null,from:o.keep?old.n:o.left?old.n:L.length>1?"Kru Daeng":PSP[L[0]].n,
     title:o.keep?`Can we renew with ${f.name}`:o.left?`Not renewing with ${f.name}`:L.length>1?`Sponsors: ${L.length} interested in ${f.name}`:`Offer to sponsor ${f.name}`,
     body:o.keep?`The 24 weeks are up. We loved standing beside ${f.name}. We would like another term.${L.length>1?` Other shops interested: ${L.length-1}. Pick whoever you like`:""}`:o.left?`The 24 weeks are up and recent results fell short, so we will not renew with ${f.name}${L.length?`. Still, ${L.length} other shop(s) want her`:""}`:
       `${(f.belts||0)>0?`We saw ${f.name} with a belt now.`:`The name ${f.name} is on everyone's lips now.`} ${L.length>1?"Read each shop's terms first, she can sign with only one":PSP_WHY[L[0]]||""}`});}
@@ -311,7 +311,7 @@ Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G)
 /* frequency (Man: "ถ้ามาเยอะเกินคนเล่นจะมึน"): at most one sponsor letter every 4 weeks, warnings aside · a new season sends ONE letter that covers camp and personal offers
    · personal offers wait for week 8 of the first year and two wins, so a new player meets them only after the basics */
 function spbMailWeek(G){if(!G||G.casual||typeof addMail!=="function")return;const S=spbState(G),sl=spbSlots(G),now=gameWeek(G),since=S.mAbs==null?99:now-S.mAbs;
-  const send=(title,body)=>{addMail(G,{kind:"spb",from:"Coach Daeng",title,body});S.mAbs=now;};
+  const send=(title,body)=>{addMail(G,{kind:"spb",from:"Kru Daeng",title,body});S.mAbs=now;};
   if(since>=4&&sl>(S.mSlots||0)){const first=!S.mSlots;S.mSlots=sl;S.mSeason=G.season||1;
     send(first?"Sponsors have started calling":`The camp has grown: sponsor slots ${sl} now`,first?"The camp is famous enough that shops and brands want their logo on it. Each one wants something different in return — pick on the board.":`The camp has grown. You can now take camp sponsors: ${sl} at once.`);return;}
   if(since>=4&&sl&&S.mSeason!==(G.season||1)&&G.week>=2){S.mSeason=G.season||1;send("New season sponsor offers","New season: a new set of camp sponsors are offering deals. Last season's camp contracts ended with it.");return;}

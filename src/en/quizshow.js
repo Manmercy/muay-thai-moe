@@ -269,7 +269,7 @@ const QS={st:null,tm:null,
     const lines=[...P.hi.map(s=>this.fill(s)),this.fill(sure?P.sure:P.unsure,{x:xs,p}),this.fill(P.bye)];return {id,x,p,lines};},
   /* what the host says about HOW you answered: on the buzzer, in a hurry, with or against your phone friend / the audience */
   reactTo(d,ok){const S=this.st,m=this.m(),R=[];if(d<0)return "";const tot=QS_TIME[qsTier(m.k)]*1000,left=S.ansLeft||0;
-    if(m.hint){const nm=(SPK[m.hint.id]||{name:"Coach Daeng"}).name,fol=d===m.hint.x,xs=QS_ABC[m.hint.x];
+    if(m.hint){const nm=(SPK[m.hint.id]||{name:"Kru Daeng"}).name,fol=d===m.hint.x,xs=QS_ABC[m.hint.x];
       R.push(ok&&fol?QSL.fRight:ok?QSL.fIgnoreRight:fol?(QSL.fWrong[m.hint.id]||QSL.fWrong.coach):QSL.fIgnoreWrong);S._f={f:nm,x:xs};}
     else if(m.aud){const top=m.aud.indexOf(Math.max(...m.aud)),fol=d===top;if(!ok&&fol)R.push(QSL.audWrong);else if(ok&&!fol)R.push(QSL.audAgainst);}
     if(!R.length&&left>tot-3000&&qsTier(m.k)>0)R.push(this.line(QSL.fast));
@@ -299,13 +299,13 @@ const QS={st:null,tm:null,
       const timer=S.phase==="q"||S.phase==="phone"||S.phase==="call"||S.phase==="quitask"?`<div class="qs-time ${S.phase!=="q"?"pause":""}"><i style="width:${Math.max(0,lf/tot*100)}%"></i><b>${Math.ceil(lf/1000)}</b></div>`:"";
       const opts=`<div class="qs-opts">${ord.map((oi,d)=>{const c=[cut.includes(d)?"cut":"",S.sel===d&&S.phase==="lock"?"lock":"",(S.phase==="right"||S.phase==="end")&&d===S.rightD?"right":"",S.phase==="end"&&S.sel===d&&d!==S.rightD?"bad":""].join(" ");
         return `<button class="qs-o ${c}" data-qs="ans" data-v="${d}" ${!live||cut.includes(d)?"disabled":""}><i>${QS_ABC[d]}</i><span>${cut.includes(d)?"":esc(Q.o[oi])}</span>${m.aud&&!cut.includes(d)&&S.phase!=="right"?`<em style="--p:${m.aud[d]}%">${m.aud[d]}%</em>`:""}</button>`;}).join("")}</div>`;
-      const hint=m.hint&&S.phase==="q"?`<p class="qs-hint">📞 ${esc((SPK[m.hint.id]||{name:"Coach Daeng"}).name)}: ${QS_ABC[m.hint.x]}${m.hint.p?` (${m.hint.p}%)`:""}</p>`:"";
+      const hint=m.hint&&S.phase==="q"?`<p class="qs-hint">📞 ${esc((SPK[m.hint.id]||{name:"Kru Daeng"}).name)}: ${QS_ABC[m.hint.x]}${m.hint.p?` (${m.hint.p}%)`:""}</p>`:"";
       let ctl="";
       if(S.phase==="q")ctl=`<div class="qs-life"><button class="qs-l" data-qs="cut" ${m.used.c?"disabled":""}>✂️<small>Cut to 2</small></button><button class="qs-l" data-qs="aud" ${m.used.a?"disabled":""}>📣<small>Ask the audience</small></button><button class="qs-l" data-qs="phone" ${m.used.p?"disabled":""}>📞<small>Phone a friend</small></button><button class="qs-l stop" data-qs="quit">🏳️<small>${k?`Stop, take ${fmt(m.bank)}`:"Go home"}</small></button></div>`;
       if(S.phase==="quitask")ctl=`<div class="qs-foot"><button class="btn" data-qs="quitNo">Keep going!</button><button class="btn primary" data-qs="quitYes">Take ${fmt(m.bank)} home</button></div>`;
       if(S.phase==="right")ctl=`${S.safe?`<p class="qs-safe">🛡️ ${esc(S.safe)}</p>`:""}${S.fact?`<p class="qs-fact">💡 ${esc(S.fact)}</p>`:""}<div class="qs-foot"><button class="btn primary" data-qs="go">Next question for ${fmt(QS_LAD[k])} ▸</button></div><p class="meta center">Want to stop? Tap 🏳️ on the next question — you are holding ${fmt(m.bank)}</p>`;
-      if(S.phase==="phone")ctl=`<div class="qs-phone"><p class="meta center">Who will you call? (the clock stops while you talk)</p><div class="qs-fr">${this.friends().map(id=>`<button class="qs-f" data-qs="call" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><small>${esc((SPK[id]||{name:"Coach Daeng"}).name)}</small></button>`).join("")}</div><div class="qs-foot"><button class="btn ghost" data-qs="phoneBack">Never mind</button></div></div>`;
-      if(S.phase==="call"){const c=S.call,nm=(SPK[c.id]||{name:"Coach Daeng"}).name,last=S.callI>=c.lines.length-1;ctl=`<div class="qs-callbox"><img src="${faceSrc(c.id,S.callI===c.lines.length-2?"happy":"flustered")}" alt=""><div><small>📞 ${esc(nm)}</small><p>${esc(c.lines[S.callI])}</p></div></div><div class="qs-foot"><button class="btn primary" data-qs="callNext">${last?"Hang up ▸":"Next ▸"}</button></div>`;}
+      if(S.phase==="phone")ctl=`<div class="qs-phone"><p class="meta center">Who will you call? (the clock stops while you talk)</p><div class="qs-fr">${this.friends().map(id=>`<button class="qs-f" data-qs="call" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><small>${esc((SPK[id]||{name:"Kru Daeng"}).name)}</small></button>`).join("")}</div><div class="qs-foot"><button class="btn ghost" data-qs="phoneBack">Never mind</button></div></div>`;
+      if(S.phase==="call"){const c=S.call,nm=(SPK[c.id]||{name:"Kru Daeng"}).name,last=S.callI>=c.lines.length-1;ctl=`<div class="qs-callbox"><img src="${faceSrc(c.id,S.callI===c.lines.length-2?"happy":"flustered")}" alt=""><div><small>📞 ${esc(nm)}</small><p>${esc(c.lines[S.callI])}</p></div></div><div class="qs-foot"><button class="btn primary" data-qs="callNext">${last?"Hang up ▸":"Next ▸"}</button></div>`;}
       body=`${info}${timer}<div class="qs-q"><p>${esc(Q.q)}</p></div>${hint}${opts}${ctl}`;}
     el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>Ultimate Fan<br><b>Seven Mortars Muay</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
     S.shake=0;const on=el.querySelector('.qs-lad li.on');if(on&&getComputedStyle(el.querySelector('.qs-lad')).flexDirection==='row-reverse'){const L=on.parentElement;L.scrollLeft=on.offsetLeft-L.clientWidth/2+on.clientWidth/2;}}
@@ -335,7 +335,7 @@ const QS_ME={
   const p=document.createElement("p");p.className="qs-my";const b=document.createElement("b");b.textContent=`${ME(G)}: `;p.appendChild(b);p.appendChild(document.createTextNode(S.my));box.appendChild(p);}catch(e){}};}
 
 /* v1.91.155 (Man): phone calls and Pa Piak's jokes play as ordinary story cutscenes (the show steps aside, then comes back) */
-const QS_CUT=(steps,done,bg)=>{try{const S=QS.st;if(S){S.log=S.log||[];for(const x of steps){if(!x.t||typeof x.t!=="string")continue;const who=x.n==="npc"?x.who:x.n==="me"?""+ME(G):x.n==="nar"?"":x.n==="coach"?"Coach Daeng":((SPK[x.n]||{}).name||"");if(who&&who!==QS_HOST)S.log.push({who,t:x.t,c:x.n==="me"?"m":"f"});}}}catch(e){}document.body.classList.add("qs-cutting");   /* the show dims behind; the scene's own background is hidden */
+const QS_CUT=(steps,done,bg)=>{try{const S=QS.st;if(S){S.log=S.log||[];for(const x of steps){if(!x.t||typeof x.t!=="string")continue;const who=x.n==="npc"?x.who:x.n==="me"?""+ME(G):x.n==="nar"?"":x.n==="coach"?"Kru Daeng":((SPK[x.n]||{}).name||"");if(who&&who!==QS_HOST)S.log.push({who,t:x.t,c:x.n==="me"?"m":"f"});}}}catch(e){}document.body.classList.add("qs-cutting");   /* the show dims behind; the scene's own background is hidden */
   const back=()=>{document.body.classList.remove("qs-cutting");QS.arm();done&&done();};
   try{playScene(steps,back,{bg:bg||"tvstudio",look:"casual"});}catch(e){console.error("qs cut",e);back();}};
 const QS_PICK=a=>a[Math.floor(Math.random()*a.length)];
@@ -343,7 +343,7 @@ const QS_TEASE=["Before I reveal it… you said “{c}”, {n} — how sure are 
 const QS_ME_TEASE=["Confident… about half.","Pa, just reveal it, please","(Nods, legs shaking)","Ten out of ten! …Nine and a half, fine.","Pa, stop looking at me like that!"];
 const QS_DRAG=["The correct answer is… da… da-da… da-da-da-da-da…","Easy now, {n}… da-da-da-da-da… da-da-da-da…","Your answer, {n}… is… (holds his breath for three seconds) …da-da-da-da…","Everyone at home, hold your breath with me… da… da… da-da-da-da-da-da…","No sound effects budget — Pa does them himself… da-da-da-da-da… DUN!"];
 {const _d=QS.draw;QS.draw=function(){const S=this.st,m=this.m();
-  if(S&&m&&S.phase==="call"&&S.call&&!S.callScene){S.callScene=1;const c=S.call,n=c.lines.length,nm=(SPK[c.id]||{name:"Coach Daeng"}).name;
+  if(S&&m&&S.phase==="call"&&S.call&&!S.callScene){S.callScene=1;const c=S.call,n=c.lines.length,nm=(SPK[c.id]||{name:"Kru Daeng"}).name;
     const say=(t,i)=>c.id==="coach"?{n:"coach",t}:{n:c.id,f:i===n-2?"happy":i===0?"surprised":"flustered",l:"casual",t};
     QS_CUT([{n:"nar",t:`📞 Ring… ring… calling ${nm} at Sirichai camp`},...c.lines.map(say)],()=>{if(this.st!==S)return;S.callScene=0;S.callI=n-1;this.act("callNext");});_d.call(this);return;}
   _d.call(this);

@@ -202,7 +202,7 @@ function brKidOffer(G){const L=brList(G);if(!L.length||typeof students!=="functi
   if((G.brKid[S]||0)>=2||(G.mail||[]).some(m=>m.ev==="br"&&m.ek==="kid"&&!m.done&&!m.expired))return;if(Math.random()>.05)return;
   G.brKid[S]=(G.brKid[S]||0)+1;const o={f:brRnd(400),k:brRnd(3),p:brRnd(3),home:"lampang"},yrs=3+brRnd(4),nm=typeof rgNm==="function"?rgNm(o,"lampang"):"";
   const opts=L.map(r=>{const B=G.branch[r],room=(B.fighters||[]).length<brDorm(B);return ["send_"+r,`Send to the branch: ${RG[r].name}${room?"":" (dorm full)"}`,0];}).concat([["no","Keep studying at the main camp for now",0]]);
-  addMail(G,{kind:"camp",ev:"br",ek:"kid",d:{o,nm},opts,from:"Coach Daeng",title:`${nm} wants to be a fighter`,
+  addMail(G,{kind:"camp",ev:"br",ek:"kid",d:{o,nm},opts,from:"Kru Daeng",title:`${nm} wants to be a fighter`,
     body:`${nm} has taken courses at our camp for ${yrs} years. Now she's old enough to fight for real, and told the coach she wants to be a Sirichai fighter.
 
 She's not as skilled as the fighters we hire, but she costs half the wage and loves our camp. Which branch should she go to?`,exp:G.week+3});}

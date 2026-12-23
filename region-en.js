@@ -3634,7 +3634,7 @@ Object.assign(REGION,{
   breakC(G,cid){const R=G.region,f=G.F[cid];if(!this.isLovC(G,cid))return;delete R.lov[cid];(R.ex=R.ex||{})[cid]=gameWeek(G);if(R.twoQ&&R.twoQ.cid===cid)delete R.twoQ;if(f)add(G,cid,"bond",-35);},
   hangC(G,cid){const f=G.F[cid];if(!f||G.freeUsed||isAway(G,cid))return;if(typeof hospDue==="function"&&hospDue(G,cid)){const st=hospScene(G,cid);save();playScene(st,()=>{save();render();},{bg:"hospital",look:"casual"});return;}const J=RG_JOIN[cid],R=G.region;R.hangI=R.hangI||{};const i=R.hangI[cid]||0,lov=this.isLovC(G,cid);
     R.hangF=R.hangF||{};const H=[...J.hang,...(RG_HANG2[cid]||[])],A=RG_AGAIN[cid]||J.hang;if(R.hangF[cid]==null)R.hangF[cid]=Math.min(Math.ceil(i/(lov?2:1)),J.hang.length);
-    let P;if(lov&&i%2===1)P=J.love;else if(R.hangF[cid]<H.length)P=H[R.hangF[cid]++];else{R.hangAI=R.hangAI||{};P=A[(R.hangAI[cid]=(R.hangAI[cid]||0)+1)%A.length];}R.hangI[cid]=i+1;G.freeUsed=true;f.hangWk=G.week;
+    let P;if(lov&&i%2===1){const V=typeof RG_LOVE_MORE!=="undefined"&&RG_LOVE_MORE[cid]||[],k=(i-1)/2%(V.length+1);P=k?hangScene(cid,V[k-1],5):J.love;}else if(R.hangF[cid]<H.length)P=H[R.hangF[cid]++];else{R.hangAI=R.hangAI||{};P=A[(R.hangAI[cid]=(R.hangAI[cid]||0)+1)%A.length];}R.hangI[cid]=i+1;G.freeUsed=true;f.hangWk=G.week;
     const S=P.map(x=>x.choice?{...x,choice:x.choice.map(o=>({t:o.t,fx:G2=>{add(G2,cid,"bond",o.b);add(G2,cid,"morale",3);},then:o.then}))}:{...x});
     if(!S.some(x=>x.choice))S.push({fx:G2=>{add(G2,cid,"bond",5);add(G2,cid,"morale",3);}});
     save();playScene(S,()=>{save();render();},{bg:"camp",look:"casual"});},
@@ -5582,6 +5582,93 @@ const RL_TALK=[
   if(typeof RG_DATEP!=="undefined")for(const c in RL_DATEP)if(RG_DATEP[c]&&RG_DATEP[c].length<6)RG_DATEP[c].push(...RL_DATEP[c]);
   if(typeof CTALK_AFTER!=="undefined")CTALK_AFTER.push(...RL_TALK);})();
 
+// ================= v1.91.523 more to say for the four champions: outings after the first five, couple outings, camp chatter, training replies =================
+const RG_MORE={
+ baibua:[
+  ["kitchen","Baibua wraps herbal compresses one by one, tying every top into matching rabbit ears.","Mother says if the knot's too tight it hurts, and if it's too loose the herbs run away, jao.","Tie one yourself","This one only has one ear, jao. It's sweet. I'm keeping it for myself.","Lie down and wait for one","Lie down, jao. Tell me if it's too hot. Don't act tough."],
+  ["camp_day","The neighbour's hen is sitting on Baibua's gloves. She's been politely asking for them back for five minutes.","I'm sorry, Mrs Hen, I need those for training… She won't move, jao.","Tempt her with corn","She's up, jao! …There's an egg in my glove.","Borrow the camp's gloves","Then she can keep that pair till the chick hatches."],
+  ["gym_night","Baibua apologises to the bag once, then drives in an elbow that sends it into the wall.","It's a habit, jao. If I say sorry first, the elbow lands harder. I don't know why.","Try it without the sorry","Oh. It's exactly as hard, jao. Then why have I been apologising all this time?","It's cute, keep doing it","The bag doesn't think it's cute, jao."],
+  ["night_north","Baibua walks you down the walking street, greeting every stallholder, until you can't carry all the freebies.","I didn't buy a thing, jao. Why are our hands full?","Carry half","Still heavy. Let's sit here and eat till it's lighter.","The whole street loves you","I've been saying hello since I was this small, jao. I'm just happy they remember."],
+  ["camp","Baibua sets up her grandmother's little loom, pink threads pulled tight.","Grandma says if you weave it wrong, don't undo it. Keep going and it turns into a pattern, jao.","Weave one row","This row's crooked, jao. I'll make the next ones lean the same way.","Have you ever got it wrong?","That cloth I wipe my sweat with every day, jao. The whole thing."],
+  ["kitchen","Baibua serves green chili dip in a small bowl, with cucumber ready beside it.","Is it hot, jao? I put in less chili for you.","Just right","A face that red isn't \"just right\", jao. Here, cucumber.","Full strength next time","How brave. I'll remember you said that."],
+  ["camp_night","Baibua opens her father's old ring journal. There's a photo of her at six, in gloves bigger than her head.","He wrote under it: \"good elbows, but shy\". …Sixteen years later, he's still right about both, jao.","Add: \"brave heart\"","I'll send him a picture of this. He'll be so happy, jao.","Those giant gloves are adorable","Don't zoom in! It's embarrassing, jao."]],
+ tabtim:[
+  ["kitchen","Tabtim pounds two mortars of som tam at once, a different recipe in each hand.","This one's mine, that one's yours. Don't mix 'em up, de. You could die!","Taste hers","Boss! Swallow first! Your face just changed colour, haha!","Which one's better?","The one you eat with somebody. What a question!"],
+  ["camp_day","Tabtim calls her younger siblings one after another to ask if they've eaten.","That last one lied! I could hear the stomach growling down the line!","Order food for the kid","Here's the photo: two whole plates! Thank you so much, Boss.","And have you eaten?","…I forgot, haha! Come on, let's eat. I never eat alone, de."],
+  ["gym_night","Tabtim chalks seven lines on the ring floor and tilts her head at them.","People say I kick wild. Never once! Every kick has its own line, de.","Stand there as the target","Line four, spot on. My toes are a hand's width from your nose. …You can breathe.","Teach me the lines","Line one's for running away. Line four's for kicking. Line seven's for laughing at 'em."],
+  ["fair","Tabtim wins so much at the ring toss that the owner begs her to take a break.","Two more orange cats! This one looks like me, don't it?","Like you when you're hungry","Hahaha, so true! Then its name is Hungry.","This one's cuter","Boss! You owe me meatballs for that. Two sticks!"],
+  ["camp","Tabtim unfolds a letter from her mum with a scrap of silk inside.","Mum calls this colour \"Daughter Red\". She dyed it this year. It ain't for sale.","Beautiful, like you in the ring","Say things like that and I nearly get teary, Boss. …Nearly.","What will you do with it?","Tie it round my waist for the next fight, so Mum can see it on the stream."],
+  ["night","Tabtim gives you a ride to drop snacks at a student dorm, singing louder than the engine.","Hold on tight, Boss! Next corner comes right on the chorus!","Sing the chorus with her","Every dog on the street's barking, haha! That means it's good!","Slow down a bit","This is slow, Boss! The speedo's just broken."],
+  ["somtam_stall","Tabtim shows you her som tam stamp card. Nine stamps, one space left.","The tenth plate's free. I've been saving that last one a long time, de.","Use it today","She stamped it! We're splitting this plate. Nobody gets a free one alone.","Save it for a big day","Today ain't big enough? …Kidding. When we win the title, then."]],
+ chaba:[
+  ["camp_day","Chaba takes apart the camp's old fan, parts laid out neatly on a cloth.","…One screw left over.","Switch it on","It's spinning. …Keep the screw. In case it sulks.","Look for where it goes","Right there. Good eyes."],
+  ["night","Chaba stands looking at a shelf of plush toys until the shop starts turning off its lights.","…Don't want one. Checking the seams.","Buy that one for her","Good seams. …I'll look at them more in my room.","Nice tight seams","Mm. See? I was looking at the seams."],
+  ["reservoir","Chaba ties a knot slowly to show you, then undoes it all with one pull.","My brother taught me. A good knot holds when you need it and lets go when you don't.","Try to copy it","That's a rubbish knot. But it's tight. …I can't undo it.","What can you tie up?","Hammocks. Boats. Fences. …Not people. I've tried."],
+  ["kitchen","Chaba makes rice salad, sets the vegetables in a ring around the plate, then mixes it all up in three seconds.","Neat, for Mali's photo. Mixed, for people to eat.","Mix it her way","Good, right? Don't say it. It's on your face.","What a waste of a pattern","Can't eat a pattern."],
+  ["camp_rain","The sky darkens. Chaba checks every window, then sits beside you without saying why.","…Strong wind.","Stay until it calms down","I'm not scared. …But stay.","Play some quiet music","A bit louder than the wind. …Good. Just that."],
+  ["gym_night","In the middle of shadow boxing Chaba shifts into hauling a sail, then back again.","Boxing and boats use the same hips. Pull.","Pull, copying her stance","Not with your arms. …There. You've caught the wind.","I could watch this all day","Watching costs money. …One glass of ice water."],
+  ["camp_night","Chaba texts \"you free?\" You come down to find her sitting with two cups of Ovaltine.","…Made too much.","Drink with her","I'll probably make too much tomorrow as well. …Just so you know.","Too much, or on purpose?","Drink. Too many questions."]],
+ alicia:[
+  ["gym_night","Alicia practises a dance to her own group's song at the mirror, dropping a straight right on every fourth beat.","My choreographer says it's not in the routine. But it feels right. What do you think?","Keep it. That's yours alone","Okay. Front row at the next concert, watch yourselves.","Dance along for a bit","Stop, stop! Your hips are on a completely different song, haha."],
+  ["market","Alicia walks the market in a cap and mask. The fruit lady says hello to her by name.","My disguise failed again. How?","You walk like you're going on stage","Fair. Should I slouch, then? Like this?","She remembers her best mangosteen buyer","A kilo, twice a week. I'm more famous in this market than on the charts."],
+  ["camp","Alicia is answering fan letters by hand. She's on number forty and still going.","Mint told me to use a stamp. But they wrote it by hand, too.","Help fold them into envelopes","That one's crooked. …Leave it. They'll know someone helped me.","Rest your hand first","Five minutes. Then this hand has to go hit a bag. Busy hand."],
+  ["rooftop","Alicia lies watching the sky, lifts her phone to take a photo, and puts it down again.","Some things get smaller when you photograph them.","Then we keep it to ourselves","Deal. Tonight isn't on anybody's timeline.","One photo wouldn't hurt","Then I'll take your shadow on the roof. Nobody will know."],
+  ["kitchen","Alicia calls her mum for the Sunday pancake recipe. She writes, crosses out, and writes again.","She says to add milk until it feels like enough. What does that even mean?","Until you smile","Okay, enough! …I smiled too late. It's all runny now.","Half a cup","Thank you. Finally, someone who speaks in numbers."],
+  ["camp_day","A kid from the Saturday class wants her gloves signed. Alicia signs, then adds: \"Guard up\".","I've signed for thousands of people, but my hand shakes on a kid's glove. Weird, right?","Because it means something to you","It does. If she wins a title one day, I'll tell everyone my name's on that glove.","Sign something for me too","On what? …Your arm? Okay. I'll write: property of Sirichai Camp."],
+  ["cafe","The café plays the new Sportygal song. Alicia slides down until she's almost under the table.","That part took me twenty-nine takes. Don't listen to the breathing.","It sounds beautiful","That's take twenty-nine. Mabelle sat with me till three in the morning.","Sing it live for me","One line, softly. If anyone looks, you say it's the radio."]],
+};
+/* as a couple, every other outing was the same single scene */
+const RG_LOVE_MORE={
+ baibua:[
+  ["night_north","Baibua takes out one single shawl and drapes it over you both.","It isn't very big, jao… We'll have to walk close together.","Walk closer than you need to","I don't mind, jao. It really is a narrow one.","Let her have it all","No. I picked the small one on purpose."],
+  ["camp_night","Baibua gets halfway through braiding her hair, then turns her back to you.","Could you help me, jao? I can't see behind me.","Braid it slowly","It's very loose, jao… But I'm not fixing it. I'll train just like this.","Put her hairpin in","Your hands are warm, jao. Even the cold pin's warm now."],
+  ["doisuthep","Baibua writes a wish on a golden bodhi leaf and covers it with her hand.","You can't look, jao… But if you guess, I'll say right or wrong.","My name's on it","That was too easy, wasn't it, jao. I wrote it a bit too big.","To win every fight","Wrong, jao. Try again. A clue: it's right in front of me."],
+  ["camp_rain","It's raining. Baibua is asleep on your shoulder, murmuring softly in northern dialect.","Love you… Oh! Did I say that out loud, jao?","I heard every word","Then I don't have to say it again. I've no strength left to be shy, jao.","I didn't hear a thing","That's a fib, jao. Your ears are bright red."]],
+ tabtim:[
+  ["river","Tabtim takes you to sit by the water, puts her hand near yours and clears her throat three times.","Boss… This hand's free, de. Just sayin'.","Put your hand on hers","My heart's louder than a mor lam band. Lemme laugh first, haha!","Then go wash the dishes","Boss! It took me all day to get that brave!"],
+  ["camp_night","Tabtim sends you a voice clip while sitting right next to you. It's a mor lam song with your name in it.","Never play this for Fah, de! It's for when you miss me.","Make it your ringtone","Are you crazy?! For real? …Go on, call it. Haha, so embarrassing!","Play it three times","By the third time I wanted to crawl into the ground, Boss."],
+  ["kitchen","Tabtim rolls a little ball of sticky rice, dips it, and holds it up to your lips.","Where I'm from, feeding somebody means love. Did you know that, Boss?","Open wide","You ate it. That's a yes, de. No returns!","Feed her back","You're feeding me back… I can't even chew, I'm so shy."],
+  ["night","Tabtim stops under a street lamp and turns to you without laughing.","I laugh to hide everything. You know that already. …But I don't wanna hide this.","Then don't","I love you, de. …See? I said it and didn't laugh once.","You can laugh. I know you mean it","Hahaha… *sniff* You know me way too well, Boss."]],
+ chaba:[
+  ["reservoir","Chaba leans her back against yours. You face opposite ways, looking at opposite shores.","Don't turn round. …Hard to talk if I see your face.","Don't turn. I'm listening","Being together like this. It's the best. …There, I said it.","Sneak a look","I said don't turn! …You saw me blush, didn't you."],
+  ["camp_night","Chaba gives you a seashell wind chime, strung on the same cord as her brother's.","Hang it by your door. When the wind blows, that's me saying hi.","Hang it right now","It rang. …That's me saying hello.","Sounds pretty, like you","My voice isn't pretty. Your ears are broken."],
+  ["night","Chaba catches the hem of your shirt as you're about to part, and says nothing for ten seconds.","…Not yet.","Then one more loop","Two. …The first one was too short.","Not yet what?","I don't want you to go. Do I have to say all of it?"],
+  ["camp_rain","It's raining. Chaba shares half her cat blanket and wraps it so tight that you can't move.","This knot holds in a storm.","I like it like this","Mm. …Not untying it, then.","I can't breathe","A bit looser. …Just a bit."]],
+ alicia:[
+  ["rooftop","Alicia gives you one earphone. It's a demo with no words yet.","I can't write this part, because every word I think of has you in it.","Then write that","It will be so obvious. …Good. Let it be obvious.","Hum it for me first","Like this… Don't look at me. I went off-key."],
+  ["camp_night","Alicia's back from a concert. Make-up still on, she comes straight to you before her own room.","Three thousand people shouted my name, but I wanted to hear it from one.","Say her name softly","Yeah. That one. …The loudest of the whole night.","Welcome back","I'm home. …Those words beat any encore."],
+  ["market","Alicia takes your hand in the middle of the market, and doesn't let go even when phones come up.","Let them film. This hand isn't a secret.","Hold it tighter","Good answer. If it's in the news tomorrow, I want this angle.","Aren't you scared?","I am. But I'm more scared of letting go."],
+  ["kitchen","Alicia sets a single sunflower in a glass of water in front of you.","My mum buys me one every year. This year I wanted to be the one giving.","It's turned towards me","Of course. It follows the sun. …So do I.","I'll take good care of it","Change the water every morning. I'll come and check. …Every morning."]],
+};
+for(const c in RG_MORE)RG_AGAIN[c].push(...RG_MORE[c].map(x=>hangScene(c,x,5)));
+if(typeof TR_SAY!=="undefined")Object.assign(TR_SAY,{
+ baibua:{rest:["Rest, jao… Then I'll give the others a massage."],prep:["The fight's close, jao. I'm ready, even if my voice is quiet."],tired:["I can manage, jao… Just let me sit a moment."],again:["The same again, jao. I like it. It calms me."],balanced:["Everything evenly, like weaving cloth, jao."],punch:["Punches, jao… I'll say sorry to the bag first."],kick:["Kicks, jao. Tha Sao legs must be quick."],knee:["Knees, jao… Being that close makes me shy."],elbow:["Elbows! …Um, elbows, jao. My favourite."],defense:["I'll let her come first, then say sorry, jao."],cond:["Running, jao. Can we go up the hill?"],heavy:["Hard is fine, jao. I'm not that delicate."],light:["Lightly, jao. I'll save the thorns for fight day."]},
+ tabtim:{rest:["Rest? Then I'm makin' som tam for the whole camp, de!"],prep:["Fight's close! I've measured every distance already."],tired:["I'm beat… but I can still laugh, so I'm fine."],again:["Same again, and just as fun!"],balanced:["A bit of everything, like a long table feast!"],punch:["Dad's Korat punch. I've got it too, de!"],kick:["Kicks! That's what I've been waitin' for!"],knee:["Knees. Hug 'em tight, de!"],elbow:["Elbows. Mind that pretty face!"],defense:["Defence. …I won't laugh till she slips up."],cond:["Run! Loser buys grilled chicken!"],heavy:["Hard, huh? Bring it on!"],light:["Easy's fine. Just enough to sweat today."]},
+ chaba:{rest:["…Rest. Okay. Cats rest too."],prep:["Soon. Ready."],tired:["I'm fine. …One glass of water."],again:["Again. …Good."],balanced:["Everything. Slowly."],punch:["Punches. Fast."],kick:["Kicks. Wind's from the left."],knee:["Knees. …Hold tight, like a mast."],elbow:["Elbows. Short. Done."],defense:["Dodge first. Then hit."],cond:["Run. Not by the sea. …Kidding. Fine."],heavy:["Hard. …Bring it."],light:["Light. Good for the strength."]},
+ alicia:{rest:["Rest day. I won't touch my phone at all. …For two hours."],prep:["Fight week. All notifications are off."],tired:["I'm fine. …Could I have a chair, please?"],again:["Once more, just like dance practice."],balanced:["Balanced. No blind spots, no bad angles."],punch:["Punches. My favourite track."],kick:["Kicks. Put some music on, please."],knee:["Clinch. I set the rhythm in this ring."],elbow:["Elbows. Mind the poster of my face."],defense:["Defence. This face still has a cover shoot. …Kidding."],cond:["Running. I can sing two verses while I do it."],heavy:["Hard. Six hours? Easy."],light:["Light. I'm saving my voice and my strength for the real night."]},
+});
+CTALK_DAY.push(
+ [["baibua","I'm sorry, jao"],["k","Who are you saying sorry to?"],["baibua","…The bag, jao."]],
+ [["baibua","Sore shoulders? Come here, jao"],["f","Fah!"],["c","Me first!"]],
+ [["baibua","Kati, a Tha Sao stance goes like this, jao"],["k","That's how I stand too!"],["baibua","…That's right, jao."]],
+ [["m","All the towels are folded into lotuses."],["baibua","I had some time, jao…"]],
+ [["baibua","Am I any louder today, jao?"],["r","The same."],["baibua","…Jao."]],
+ [["tabtim","Food's up, de! Come or I'm eatin' it all!"],["f"," is here!"]],
+ [["tabtim","Ploy, wanna go a few rounds?"],["p","Punches or kicks?"],["tabtim","Laughin'! First to stop loses."]],
+ [["f","Tabtim, how many chilies?"],["tabtim","Ten!"],["f","Eleven for Fah!"],["c","There's only one toilet!"]],
+ [["r","Eighty decibels."],["tabtim","Thanks! I sing pretty good, right?"]],
+ [["tabtim","The boss is smilin'!"],["k","Where, where?!"],["tabtim","Gone now…"]],
+ [["m","Chaba's hungry."],["chaba","…How did you know?"]],
+ [["k","The door doesn't squeak any more!"],["chaba","…Oiled it."]],
+ [["f","Did Chaba just say meow?"],["chaba","Didn't."]],
+ [["chaba","Rain's coming."],["r","The forecast says sunny."],["chaba","…Bring the washing in."]],
+ [["chaba","…"],["s","Chaba's smiling!"],["chaba","No."]],
+ [["alicia","One more round!"],["c","What does it mean?"],["k","One more round, Kru!"]],
+ [["alicia","Who filmed a clip with my gloves?"],["m","That was me…"],["alicia","…Was it a good angle?"]],
+ [["r","Alicia, it's your turn for the dishes."],["alicia","I know, I know."]],
+ [["f","Alicia, sing something!"],["alicia","I'm expensive."],["f","Two sausages."],["alicia","Deal."]],
+ [["s","Alicia, dance for us!"],["alicia","A hundred kicks first. Then I dance."]]);
+
 // ================= v1.92 (hidden with the regional chapter) สาขาย่อย — branch camps =================
 /* Man (9 Dec 2026): late-game money goes into small branch camps, one per region whose champion we beat.
    The champion shows us around for the land; the branch then runs itself with hired NPCs and standing orders.
@@ -5786,7 +5873,7 @@ function brKidOffer(G){const L=brList(G);if(!L.length||typeof students!=="functi
   if((G.brKid[S]||0)>=2||(G.mail||[]).some(m=>m.ev==="br"&&m.ek==="kid"&&!m.done&&!m.expired))return;if(Math.random()>.05)return;
   G.brKid[S]=(G.brKid[S]||0)+1;const o={f:brRnd(400),k:brRnd(3),p:brRnd(3),home:"lampang"},yrs=3+brRnd(4),nm=typeof rgNm==="function"?rgNm(o,"lampang"):"";
   const opts=L.map(r=>{const B=G.branch[r],room=(B.fighters||[]).length<brDorm(B);return ["send_"+r,`Send to the branch: ${RG[r].name}${room?"":" (dorm full)"}`,0];}).concat([["no","Keep studying at the main camp for now",0]]);
-  addMail(G,{kind:"camp",ev:"br",ek:"kid",d:{o,nm},opts,from:"Coach Daeng",title:`${nm} wants to be a fighter`,
+  addMail(G,{kind:"camp",ev:"br",ek:"kid",d:{o,nm},opts,from:"Kru Daeng",title:`${nm} wants to be a fighter`,
     body:`${nm} has taken courses at our camp for ${yrs} years. Now she's old enough to fight for real, and told the coach she wants to be a Sirichai fighter.
 
 She's not as skilled as the fighters we hire, but she costs half the wage and loves our camp. Which branch should she go to?`,exp:G.week+3});}

@@ -4159,7 +4159,7 @@ function dateScene(G,id,act){
   if(T1)mid=talkStep(T1);
   else{f.momentIdx=f.momentIdx||0;const M=MOMENTS[id];
     const quiet=[`あなたと${f.name}はたくさん話さなくても一緒に過ごせた。それだけで十分だった`,`${f.name}は今日の練習の話を長々としてくれた。あなたは最後まで聞いた`,`帰り道、${f.name}は少し歩みをゆるめた。今日が早く終わってほしくないみたいに`,`${f.name}はあなたが話した小さなことに笑って、今日は楽しかったと言った`];
-    mid=f.momentIdx<M.length?[{n:"nar",t:M[f.momentIdx++]}]:[{n:"nar",t:freshLine(f,"quiet",quiet,rng)}];D.score+=1;}
+    mid=f.momentIdx<M.length?[{n:"nar",t:M[f.momentIdx++]}]:[{n:"nar",t:typeof HANG_QUIET!=="undefined"&&HANG_QUIET[id]?[...HANG_QUIET[id],...M][(f.quietN=(f.quietN||0)+1,f.quietN-1)%(HANG_QUIET[id].length+M.length)]:freshLine(f,"quiet",quiet,rng)}];D.score+=1;}
   const intro=freshOnce(f,"in_"+act,A.intro,rng)||(A.intro&&A.intro.length?freshLine(f,"inr_"+act,A.intro,rng):null), /* v1.91.176 (Man): once every opening of a spot has been seen, they come round again instead of only the spot name */opener=freshOnce(f,"op_"+pref,OPENERS[id][pref],rng);
   const steps=[{n:"nar",bg:A.bg,t:intro||`${A.name}`},...(opener?[{n:id,f:pref==="dislike"?"sad":"happy",l:look,t:opener}]:[]),
     ...spotSteps(f,act),...mid,...dateTwist(G,f,D,look),
@@ -4603,7 +4603,7 @@ const DATE_TWISTS=[
 ];
 function dateTwist(G,f,D,look){const r=srand(G,(f.twists||[]).length*13+f.id.charCodeAt(0));if(r>.4)return [];f.twists=f.twists||[];
   const pool=DATE_TWISTS.filter(x=>!f.twists.includes(x.id));if(!pool.length)return [];const T=pool[Math.floor(srand(G,f.id.charCodeAt(1)+97)*pool.length)];f.twists.push(T.id);
-  return [{n:"nar",t:T.t(f)},{choice:T.choice.map(c=>({t:c.t,fx:()=>{D.score+=c.sc;},then:[{n:f.id,f:c.sc>=2?"flustered":c.sc<0?"pout":"happy",l:look,t:c.rep}]}))}];}
+  return [{n:"nar",t:T.t(f)},{choice:T.choice.map(c=>({t:c.t,fx:()=>{D.score+=c.sc;},then:[{n:f.id,f:c.sc>=2?"flustered":c.sc<0?"pout":"happy",l:look,t:c.by&&c.by[f.id]||c.rep}]}))}];}
 
 // ================= v1.13 temptations — someone else wants your time =================
 const topBond=G=>Math.max(...CANON_IDS.map(id=>G.F[id].met?G.F[id].bond:0));
@@ -4882,7 +4882,8 @@ const DATE_BEATS={
        {n:"二人は自転車を止め、船着き場に座って休んだ。足が水面の上でぶらぶら揺れる",q:"…静かでしょう、ここ。よく一人で来るんです",o:[["じゃあこれからは二人で来よう",2,"…うん。約束ですよ"],["秘密の場所に連れてきてくれてありがとう",1,"わたしの秘密の場所…今はもう、マネージャーのものでもあります"]]}],
  spar:[{n:"二人は練習用のリングの真ん中に立った。ミット一組とグローブ一組",q:"マネージャー、ミット持ってください。手に気をつけてくださいね！",o:[["しっかり構えて、思いきり打たせる",2,"いい音！もう一セット！"],["お手柔らかに頼むよ…",1,"あはは、心配いりません。力加減はできますから"]]}]};
 const _dateScene=dateScene;
-dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L||typeof TALK==="undefined"||!TALK[id])return steps; /* v1.91.451: the shared date questions are written in the five girls' voice (คะ) — Baiyok / Pailin skip them */const f=G.F[id];f.beats=f.beats||{};const k=(f.beats[act]||0)%L.length;f.beats[act]=k+1;const B=L[k];
+dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L&&!(typeof HANG_BEATS!=="undefined"&&HANG_BEATS[id])||typeof TALK==="undefined"||!TALK[id])return steps; /* v1.91.451: the shared date questions are written in the five girls' voice (คะ) — Baiyok / Pailin skip them */const f=G.F[id];f.beats=f.beats||{};const kb=f.beats[act]||0,own=typeof hangBeat==="function"&&HANG_BEATS[id];/* v1.91.523: the shared lines are written in Kati's voice, so they stay hers (each once, then her own rows); the other four have their own */
+  let B;if(own&&(id!=="kati"||!L||kb>=L.length||romOf(G,id)&&Math.random()<.5))B=hangBeat(G,f,act);if(!B){if(!L)return steps;f.beats[act]=kb+1;B=L[kb%L.length];}
   const look=act==="spar"?"train":"casual";const D=G._date;
   const beat=[{n:"nar",t:B.n},{n:id,f:"happy",l:look,t:B.q},{choice:B.o.map(([t,sc,rep])=>({t,fx:()=>{if(D)D.score+=sc;},then:[{n:id,f:sc>=2?"flustered":"happy",l:look,t:rep}]}))}];
   const at=steps.findIndex(s=>s&&s.inject);steps.splice(at<0?steps.length:at,0,...beat);return steps;};
@@ -7667,7 +7668,7 @@ const CTALK_DAY=[
  [["f","リン先輩、この卵焼き焦げてない！"],["r","油の音を聞きました。時計は見ていません"]],
  [["k","プロイ先輩、またわたしの映像見てたんですか"],["p","…前の試合、ヒジを上げるのが遅かった"],["k","そんなことない！…本当ですか"]],
  [["f","プロイ先輩、歌って！"],["p","先に動画を消して"],["f","消さない！"]],
- [["b","（サンドバッグの上の猫を撮る）"],["k","バイヨク、何撮ってるの"],["b","23枚目"]],,
+ [["b","（サンドバッグの上の猫を撮る）"],["k","バイヨク、何撮ってるの"],["b","23枚目"]],
  [["k", "（村はずれの水色の家の前で少し立ち止まり、また走り出す）"]],
  [["k", "わたしはジムで一番強いわけじゃありません"], ["c", "でも、練習は一番してる"], ["k", "…クルー、数えてたんですか"]],
  [["s", "カティ先輩、わたし話すのが苦手で"], ["k", "大丈夫。ミットを打って。ちゃんと聞いてるから"]],
@@ -7699,7 +7700,7 @@ const CTALK_NIGHT=[
  [["f","ファーは暗いのが怖いわけじゃないからね！ただ…ちょっと近くを歩いて"]],
  [["p","練習場の電気を消しておいて。鍵は私がかける"]],
  [["c","今夜はコオロギの声がきれいだね"],["k","おじいちゃんもこの音が好きなんです"]],
- [["d","ワン！ワン！"],["c","誰に吠えてるの…真っ暗だよ"]],,
+ [["d","ワン！ワン！"],["c","誰に吠えてるの…真っ暗だよ"]],
  [["r", "（分析室で電気を消して座っている。膝の上には閉じた黒いノート）"]],
  [["k", "（枕の下の最初のグローブに小さく話しかける）"]],
  [["f", "（虎柄の毛布を抱いて、遠くの稲光を眺めている）"], ["p", "…ここに座る？"]]
@@ -9345,7 +9346,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.522";
+const VERSION="1.91.523";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10333,8 +10334,7 @@ function fatGauge(now,nx){now=Math.round(clamp(now,0,100));nx=Math.round(clamp(n
   return `<div class="fatg2" data-tip="いまの疲労 ${now} → 今週の練習後 ${nx}${nx>70?" · 70超でケガの危険":""}"><span class="fl">疲労</span><i class="fg2 ${d>0?"up":"down"}" style="--lo:${Math.min(now,nx)}%;--hi:${Math.max(now,nx)}%;--bc:${bc}"></i><span class="fv fw ${nx>55?"redt":nx>30?"warnt":"greent"}">${fatWord(nx)}</span></div>`;}
 /* v1.91.352 (Man: picking her programme yourself should feel alive) — her one-line reaction when you confirm a programme on her card */
 const TR_SAY={"kati":{"rest":["お休みですか…わかりました。でもストレッチはさせてくださいね","しっかり寝て、もっと強くなって戻ってきます！"],"prep":["試合が近いです。準備できてます。じいちゃんもきっと見てます","作戦を体に叩き込みます。リングに上がったら迷いません"],"tired":["大丈夫です…たぶん","足がちょっと重いけど、マネージャーの指示なら行きます！"],"again":["また同じメニュー！ いいですね、まだやりきれてないので"],"balanced":["全部まんべんなく。じいちゃんに教わったとおりです"],"punch":["パンチはいい。でも当てどころが大事。覚えてます！"],"kick":["キックですか！ 今日のサンドバッグは覚悟したほうがいいです"],"knee":["ヒザと首相撲。誰にも首を外させません"],"elbow":["ヒジ！ 一週間ずっとこのメニューを待ってました！"],"defense":["防御とカウンター…落ち着いてやります。約束します"],"cond":["ランニングですか？ お寺の鐘より先に着いてみせます！"],"heavy":["ハード！ こういうの好きです！","全力でいきます。マネージャーは心配しないでください！"],"light":["軽めでもいいです。力をためておきます"]},"mali":{"rest":["お休みですか～？ じゃあマリはデーンおばさんのお菓子作りを手伝ってきますね","マリ、お昼寝をたっぷりしま～す"],"prep":["試合が近いので、マリは足さばきをいちばん軽くしておきます","試合準備～ マリ、作戦は絶対忘れません"],"tired":["マリは笑ってますよ…でもマリの足はもう笑ってません","いいですよ～ マリがリングで寝ちゃっても笑わないでくださいね"],"again":["前と同じメニュー～ 先週よりうまくやります！"],"balanced":["バランスですね～ マーライと同じで、どの花もそろえなきゃ"],"punch":["パンチです！ マーライを編んでるから手が速いんですよ～"],"kick":["キック～ マリは小さいけど、キックの音は大きいんです！"],"knee":["ヒザですか？ マリ、高く跳ばなきゃ～"],"elbow":["接近戦のヒジ～ 気づかれないようにそっと近づきます"],"defense":["防御とカウンター～？ マリ、もう逃げませんよ！"],"cond":["ランニング～？ 三万歩くらい楽勝です"],"heavy":["ハードですか～ はい、マリはぐずりません！","こんなにハードなら、お父さんもきっと喜びます～"],"light":["軽めで～ マリは歌いながら練習します"]},"rin":{"rest":["休養ですね。データ的にも正しいです。反論しません","休みの日は相手の映像を見ます。…それも休みに入りますか"],"prep":["作戦はノート3ページ分まとめました。この試合は計算できます","試合準備です。防げるミスは全部防ぎます"],"tired":["私の疲労は推奨値を超えています。…でもあなたが確信しているなら、信じます","やります。ただ、注意はしたと記録しておきます"],"again":["同じメニューですね。サンプルが増えます"],"balanced":["バランス。ばらつきが小さい。好きです"],"punch":["パンチ。一発ずつリズムを数えます"],"kick":["キック。腰の角度は45度。測ります"],"knee":["ヒザと首相撲。重心がすべて。低く保ちます"],"elbow":["接近戦のヒジ。最短距離、ミスも最小です"],"defense":["防御とカウンター。試合を読むのは私の一番の得意です"],"cond":["ランニング。歩数の目標はもう設定済みです"],"heavy":["ハード。文句は言いません。記録はしますが","体はこの負荷に耐えられます。確認済みです"],"light":["軽く正確に。消費あたりの効率が一番いいです"]},"ploy":{"rest":["休み…慣れないけど、休む","休んでもいい。でも朝5時には起きてる"],"prep":["試合が近い。目をつぶってもできるまで作戦を練習する","試合準備。父さんに教わったとおり、手順は飛ばさない"],"tired":["ヒザはまだ大丈夫…ちゃんと見ててね","ちょっときついけど、引かない"],"again":["もう一本。父さんみたいだね、あなた"],"balanced":["バランス。いい。基礎を固めるのが先"],"punch":["パンチ。いいよ。軽く、でも芯を入れて"],"kick":["キック。遠い間合いは得意"],"knee":["ヒザと首相撲。首はしっかり押さえておく"],"elbow":["ヒジ。いいね。接近戦は誰も好きじゃないけど、できなきゃ"],"defense":["防御とカウンター。相手のミスを待つ"],"cond":["ランニング。いいね。足は走るのを断ったことがない"],"heavy":["ハード。いいよ。がっかりはさせない","ハード…父さんが見たら笑うだろうな"],"light":["軽め。わかった。試合の日のために力をためる"]},"fah":{"rest":["休み!? …まあいいけど。べ、別に疲れてないんだからね！","休むなら休む！ ファーの寝っぷりを見せてやる！"],"prep":["試合が近い！ 作戦を頭に叩き込む。あんたに言われたからじゃないんだからね！","試合準備！ ファーの邪魔する奴は蹴っとばす！"],"tired":["ファーは平気！！ …そんな目で見ないでよ！","またハード…いいわよ！ でも晩ごはんはあんたのおごりね！"],"again":["また同じ！ 飽きてなんかないし…ちょっとだけ"],"balanced":["バランス？ 退屈！ …でもまあ、いいか"],"punch":["パンチ！ サンドバッグ破ってやる！"],"kick":["キック！ ファーの得意技！ あんた、ちゃんと見てなさいよ！"],"knee":["ヒザ！ ファーの首をつかんだ奴は後悔するわよ！"],"elbow":["ヒジ！ 虎には牙がなきゃ！"],"defense":["防御…待つのは嫌い！ でもやってみる"],"cond":["ランニング!? ファーは隣の犬だって追い抜けるんだから！"],"heavy":["ハードでしょ！ 軽いのはファーの性に合わない！","ハードならハード！ あんたのためにやるんじゃないからね！"],"light":["軽め…ファーじゃ無理だと思ってるの!? …まあいいけど"]},"any":{"rest":["まず休みます。そしたら全力で戻ります"],"prep":["試合が近い。準備OK！"],"tired":["ちょっと疲れたけど、大丈夫"],"again":["前と同じメニュー、了解！"],"balanced":["バランス、了解"],"punch":["パンチ、いきます！"],"kick":["キック、いくぞ！"],"knee":["ヒザと首相撲、了解！"],"elbow":["接近戦のヒジ、いきます！"],"defense":["防御とカウンター、落ち着いていきます"],"cond":["ランニング！ 行ってきます"],"heavy":["ハードならハード、平気です！"],"light":["軽めで、力をためておきます"]}};
-const TR_SAY_IDS=["kati","mali","rin","ploy","fah"];
-function trSayPick(f){const S=TR_SAY[TR_SAY_IDS.includes(f.id)?f.id:"any"],p=f.plan.preset,it=f.plan.intensity,T=f.trainLog||[],r=Math.random();
+function trSayPick(f){const S=TR_SAY[f.id]||TR_SAY.any,p=f.plan.preset,it=f.plan.intensity,T=f.trainLog||[],r=Math.random();
   const k=p==="rest"?"rest":p==="prep"?"prep":it==="heavy"&&(f.fatigue>=55||heavyRun(f)>=2)?"tired":T[T.length-1]===p&&r<.5?"again":it==="heavy"&&r<.4?"heavy":it==="light"&&r<.4?"light":p;
   const a=S[k]||S[p]||S.balanced;let t=a[Math.floor(Math.random()*a.length)];if(a.length>1&&t===UI.trSayLast)t=a[(a.indexOf(t)+1)%a.length];UI.trSayLast=t;return t;}
 const trSayHTML=f=>`<div class="trsay"><img class="cav" src="${faceSrc(f.id,"happy")}" alt=""><p>${esc(UI.trSay.t)}</p></div>`;
@@ -16281,7 +16281,7 @@ CHAT.kati.push(
    ["If someone made a movie about our camp, who'd play you?",[["Anyone, as long as you play yourself",2,"I can do that! No stunt double for the kicks"],["Some handsome star",1,"Ha! Someone who can pull your bookkeeping face"],["Nobody would watch",0,"I would! Ten times!"]]]]},
   {id:"k_kru",x:[
    ["Did you know Kru Daeng secretly feeds the cats behind the camp every night? He tells everyone he hates cats",[["We have to keep this secret for him",2,"Okay! But I took photos, for when he's extra harsh"],["He's softer than he looks",1,"Very. His face is still scary though"],["Too many cats will mess up the camp",0,"The cats are cleaner than Kru Daeng!"]]],
-   ["The fat orange one sleeps on Kru's bag. He doesn't shoo it, just stands there waiting",[["Has it got a name?",2,"Kru calls it 'Jab', because it scratched his face on day one"],["Cute",1,"Both of them are"],["He should spend more time on fighters",0,"He gives us all day! Let him have five minutes for the cat"]]],
+   ["The fat orange one sleeps on Kru's bag. He doesn't shoo it, just stands there waiting",[["Has it got a name?",2,"Kru calls it 'Jab', because it scratched his face on day one"],["いい友だちだね",1,"Both of them are"],["He should spend more time on fighters",0,"He gives us all day! Let him have five minutes for the cat"]]],
    ["I think Kru Daeng is lonely. Since Grandpa's gone he's had no one to share a drink with",[["I'll invite him to dinner tonight",2,"Manager!! He'll be thrilled. He'll just pretend he isn't"],["You really care about him",1,"He raised half of me. Grandpa raised the other half"],["He's a grown man",0,"Grown-ups get lonely too"]]]]},
   {id:"k_phone",x:[
    ["My phone screen cracked. Dropped it while skipping rope",[["Can you still type? I care more about our chats",2,"I can! Even if I have to tilt the screen. I'm not going quiet"],["Go get it fixed",1,"Expensive… clear tape for now"],["Why bring your phone skipping?",0,"It's my timer!"]]],
@@ -16454,7 +16454,7 @@ CHAT.rin.push(
    ["I analysed every shaved-ice stall in the market. Auntie Taew's is best value",[["Let's go then",2,"I've reserved the table under the fan"],["How'd you analyse that?",1,"Ice volume per baht, and topping count"],["They're all the same",0,"They're not. Up to 23% difference"]]],
    ["Manager, have you put on sunscreen?",[["Not yet. Thanks for the reminder",2,"It's on your desk. SPF 50. Reapply every two hours"],["Already did",1,"よろしい"],["Guys don't need it",0,"Skin doesn't care about gender"]]]]},
   {id:"r_coffee",x:[
-   ["The café down the lane changed beans. I could tell on the first sip",[["Better or worse?",2,"Better. Less acidic. I give it 8.5 out of 10… Everyone else laughs, but you asked more. I'll remember that."],["How can you tell?",1,"My tongue remembers flavours better than anything"],["Coffee's coffee",0,"…We can't discuss this"]]],
+   ["The café down the lane changed beans. I could tell on the first sip",[["Better or worse?",2,"Better. Less acidic. I give it 8.5 out of 10… Everyone else laughs, but you asked more. I'll remember that."],["なんでわかるの？",1,"My tongue remembers flavours better than anything"],["Coffee's coffee",0,"…We can't discuss this"]]],
    ["I tested ten brewing recipes to find the best one before training",[["And the winner?",2,"Recipe 7. Slow drip, 92°C water. I named it 'The Manager' because you liked it"],["Ten?",1,"Twelve really. Two failed"],["Canned is easier",0,"No comment"]]],
    ["I'll make you one tomorrow morning",[["Thanks. No sugar, like yours",2,"…You've switched to how I drink it? That's very interesting data"],["ありがとう",1,"です"],["Extra sweet please",0,"I'll add it… with a leaflet on sugar"]]]]},
   {id:"r_library",x:[
@@ -16491,7 +16491,7 @@ CHAT.rin.push(
    ["I'm going to Bangkok for New Year. Mother says bring you",[["Definitely",2,"Then the chicken rice place, as promised. Status: about to be completed"],["If I'm not intruding",1,"She's the one inviting"],["Next year?",0,"…Okay. I'll tell her"]]]]},
   {id:"r_h30",need:G=>hAt(G,"rin")>=30&&!topLock(G,"rin"),x:[
    ["Manager, you can finally see my 'Special data' file (file attached)",[["Opened… it's so long",2,"2,847 rows. Every line you said that I thought about all night, since day one"],["Thank you for showing me",1,"You should see it"],["You logged all this?",0,"…Yes. Don't tease me"]]],
-   ["Row one says, 'Nobody here fights hurt.' You said that the day I applied",[["I remember. It's still true.",2,"…Row 2,848, saved"],["You remember that?",1,"Every word"],["I said that?",0,"…I'm adding a 'Things the manager forgot' column"]]],
+   ["Row one says, 'Nobody here fights hurt.' You said that the day I applied",[["I remember. It's still true.",2,"…Row 2,848, saved"],["覚えててくれたの？",1,"Every word"],["I said that?",0,"…I'm adding a 'Things the manager forgot' column"]]],
    ["I'll never delete this file. I'll keep adding to it. It'll never be finished",[["Then I'll keep giving you things to log",2,"…It's the only file in my life I never want to finish"],["Guard it well",1,"Backed up in three places"],["It'll get huge",0,"I bought more storage"]]]]});
 CHAT.ploy.push(
   {id:"p_h11",need:G=>hAt(G,"ploy")>=11,x:[
@@ -16552,7 +16552,7 @@ CHAT.ploy.push(
    ["If you want to learn, I can teach you. Fifteen minutes",[["Teach me",2,"Give me your hand. …Warmer than I expected. Ignore that. Keep wrapping"],["Tell me when you're free",1,"Tomorrow, six"],["No need",0,"うむ"]]]]},
   {id:"p_kati",x:[
    ["I watched Kati's latest fight. She still drops her left guard when she's tired",[["Why not tell her yourself?",2,"…Can I? Won't she think I'm looking down on her?"],["You pay close attention to Kati",1,"She's my best rival"],["Kati knows",0,"Knows and still does it"]]],
-   ["When Kati was little, Grandpa Chai brought her to watch me fight. She hung on the ropes and didn't blink",[["You've always inspired her",2,"I had no idea. I thought she hated me for beating her"],["Little Kati must've been cute",1,"Missing front teeth"],["You remember that?",0,"I remember everyone who watches me"]]],
+   ["When Kati was little, Grandpa Chai brought her to watch me fight. She hung on the ropes and didn't blink",[["You've always inspired her",2,"I had no idea. I thought she hated me for beating her"],["Little Kati must've been cute",1,"Missing front teeth"],["覚えててくれたの？",0,"I remember everyone who watches me"]]],
    ["When you see Kati, tell her: left guard. Don't say it was me",[["I'll tell her it was you. She'll be thrilled",2,"…If she's really happy, I'll watch more of her fights"],["Okay, I won't say",1,"ありがとう"],["Better from you",1,"I'm not brave enough yet"]]]]},
   {id:"p_korat",x:[
    ["The pad mee here is too soupy. Pad mee Korat should be drier",[["Teach me the real Korat way",2,"…I'm not much of a cook, but I can do pad mee. Kitchen, this Saturday"],["Homesick?",1,"A little"],["It's edible",0,"Edible isn't delicious"]]],
@@ -16646,7 +16646,7 @@ CHAT.fah.push(
   {id:"f_tiger",x:[
    ["My sketchbook's full of tigers. Fifty-two",[["Show me your favourite",2,"…Number fifty-two. Drew it yesterday. It's sleeping next to a tiny cat. Don't ask who the cat is"],["Fifty-two!",1,"All different"],["Draw something else",0,"No! Tigers are the best!"]]],
    ["Kru Daeng asked me to paint a tiger on the new heavy bag. Says it'll fire people up",[["He's admitting you're good",2,"…Yes!! First time he's ever praised me. In front of everyone!"],["Which one?",1,"The fiercest, so whoever kicks it gets scared"],["Won't it peel off?",0,"Waterproof paint! I thought of that!"]]],
-   ["If I ever stop fighting, I'll open a tattoo shop",[["I'll be your first customer. Tiger number fifty-two",2,"…You'd really get my design?! …Free, for life"],["You've got the skill",1,"Obviously!"],["Does it hurt?",0,"Wimp!"]]]]},
+   ["If I ever stop fighting, I'll open a tattoo shop",[["I'll be your first customer. Tiger number fifty-two",2,"…You'd really get my design?! …Free, for life"],["You've got the skill",1,"Obviously!"],["痛い？",0,"Wimp!"]]]]},
   {id:"f_moto",x:[
    ["Grandma's motorbike died on the road again!! I pushed it two kilometres!",[["Send me your location. I'll come help push",2,"…No need! …(location sent)"],["What broke this time?",1,"Spark plug. I know. Just complaining"],["Just get a new one",0,"No!! This is Grandma's!!"]]],
    ["The mechanic says parts are hard to find now. I have to hunt the whole city",[["Let's hunt together. I want to see the old parts shops",2,"…You'd spend all day in parts shops with me? Your hands will get filthy"],["Order online?",1,"Tried. Fakes"],["Leave it for now",0,"No way! I have to take Grandma to the market on it."]]],
@@ -16722,7 +16722,7 @@ CHAT.kati.push(
  {id:"k_market",x:[["I went to the market this morning. The banana lady gave me a whole bunch free. She said 'Grandpa Chai's girl eats free.'",[["Everyone at the market still remembers Grandpa.",2,"Yes… and now they know me too, so I'd better fight well enough not to embarrass the banana lady."],["How many bananas?",1,"Fourteen. I shared them with everyone. Two left for you."],["Don't take free stuff too often.",0,"I know… tomorrow I'll go back and buy two bunches."]]],["But you're Grandpa's real grandchild. The banana lady should give you free ones too.",[["I think she picked the right one.",2,"…If you say things like that I'm going to cry in the middle of the market."],["Then let's go together tomorrow.",1,"Yes! I'll introduce you as the real grandson. She'll be shocked."],["I'm not really a banana person.",0,"Then I'm eating your two."]]],["She said if I win the title, she'll make bananas in coconut milk for the whole camp.",[["Then you have to win. The whole camp is hungry.",2,"Right! New goal: the belt and the bananas."],["She's so kind.",1,"Kindest at the market. Second only to Pa Daeng."],["We can just buy them if you don't win.",0,"It's not the same, Manager!!"]]]]},
  {id:"k_alarm",x:[["I set five alarms. Woke up before all of them, so I lay there waiting for them to ring.",[["Why wait? Turn them off and go run.",2,"I wanted to hear them ring… like I beat the clock."],["Five is a lot.",1,"The third one was Mom's. I'm not throwing it out."],["Five alarms must wake up everyone next door.",0,"Mali already complained… I said sorry."]]],["Mom's clock plays a luk thung song. Every time it goes off, Kru Daeng sings along from the next room.",[["Does Kru Daeng sing well?",2,"Off-key… but I love it most. It's like mornings at the old house, when Mom and Dad were still here."],["What's she singing?",1,"A really old one. Nobody knows the name. Kru Daeng gets the words wrong."],["Switch it to a normal alarm.",0,"Never! Then Kru Daeng won't sing."]]],["What time do you wake up? I can call you. Free of charge.",[["Call me. Your voice beats any alarm.",2,"…! Five a.m. sharp, then! Don't you dare hang up!"],["Depends how late I'm doing the books.",1,"Then I'll call later on nights your light stays on."],["I can wake up on my own.",0,"Okay… I just wanted an excuse to call."]]]]},
  {id:"k_kids",x:[["The Saturday class kids drew me a picture. My fist is bigger than my head.",[["Means they think you're the strongest.",2,"…Yeah. I stuck it by my bed, next to my first gloves."],["Did they draw me too?",1,"They did. A tiny dot holding a notebook in the corner."],["Does it look like you?",0,"Not really. I don't have a mustache."]]],["The littlest one asked, 'Does it hurt when you fight?' I said, 'It hurts, but a proud kind of hurt.' She looked so confused.",[["She'll get it when she's older. Like you did.",2,"Yeah… I asked Grandpa the same thing once and he said that exact answer. I just realized."],["Good answer.",1,"Made it up on the spot. A little proud of myself."],["Should've said it doesn't hurt.",0,"You can't lie to kids. They catch it faster than adults."]]],["Come help me teach next Saturday? The kids want to meet 'the notebook guy.'",[["I'll be there. I'll hold pads for the whole class.",2,"Twelve of them! Your arms had better hold up!"],["Sure, but let me watch first.",1,"Okay, but they'll drag you into the ring within five minutes."],["I can't teach boxing.",0,"You don't have to. Just smile… you do know how to smile, right?"]]]]},
- {id:"k_mango",x:[["Mali and I are arguing. Mango sticky rice: should the coconut cream be salty or sweet?",[["A little salty, to cut the sweetness.",2,"See! I win! I'm screenshotting this for Mali!"],["Both are good.",1,"You have to pick! No middle ground!"],["I don't eat mango sticky rice.",0,"…Don't tell Mali. She'd faint."]]],["And my name IS Kati. Of course you're on Team Coconut Cream.",[["I'm on Team Kati for everything.",2,"…Manager! I was asking about dessert! Why is my face hot?"],["Nice pun.",1,"Grandpa taught me. He named me himself and laughed for three days."],["Kati and Mali are both dessert names.",0,"…True. The whole camp's a dessert shop."]]],["The mango tree in front of camp is almost ripe. The one Grandpa planted. I'll save the first one for you.",[["We'll split it.",2,"Deal. I get the half with the seed, so I can gnaw on it longer."],["Watch out for squirrels.",1,"I guard it every morning. I know that squirrel's face now."],["Give it to Mali first.",0,"Nope. Mali gets the second one. It goes by who replies fastest."]]]]},
+ {id:"k_mango",x:[["Mali and I are arguing. Mango sticky rice: should the coconut cream be salty or sweet?",[["A little salty, to cut the sweetness.",2,"See! I win! I'm screenshotting this for Mali!"],["Both are good.",1,"You have to pick! No middle ground!"],["I don't eat mango sticky rice.",0,"…Don't tell Mali. She'd faint."]]],["And my name IS Kati. Of course you're on Team Coconut Cream.",[["I'm on Team Kati for everything.",2,"…Manager! I was asking about dessert! Why is my face hot?"],["Nice pun.",1,"Grandpa taught me. He named me himself and laughed for three days."],["Kati and Mali are both dessert names.",0,"…True. The whole camp's a dessert shop."]]],["The mango tree in front of camp is almost ripe. The one Grandpa planted. I'll save the first one for you.",[["半分ずつにする",2,"Deal. I get the half with the seed, so I can gnaw on it longer."],["Watch out for squirrels.",1,"I guard it every morning. I know that squirrel's face now."],["Give it to Mali first.",0,"Nope. Mali gets the second one. It goes by who replies fastest."]]]]},
  {id:"k_roof",x:[["I climbed up on the camp roof tonight. You can see the lights on Doi Suthep so clearly.",[["Can I come up too?",2,"Yes! There's a spot next to me. That tile doesn't crack."],["Careful not to fall.",1,"I've been coming up here since I was ten. With Nun."],["Come down. That roof's old.",0,"Okay… five more minutes."]]],["When we were little, Nun and I thought the lights on the mountain were stars that fell and got stuck. Nobody ever corrected us.",[["Someone probably wanted you to believe that for a long time.",2,"…Nun still believes it. Just yesterday she was pointing them out to me."],["Do you still believe it?",1,"Half. I still call the brightest one Nun's star."],["They're just house lights.",0,"I KNOW!! You didn't have to say it!"]]],["If I ever win a big title, I'm coming up here to shout it so the mountain hears.",[["I'll shout with you.",2,"Promise! You have to be louder than me!"],["The neighbors will wake up.",1,"Let them! The whole district should know!"],["You could just shout in the group chat.",0,"That doesn't reach the mountain, Manager."]]]]},
  {id:"k_bangs",x:[["Manager… I trimmed my own bangs. The left side is shorter than the right.",[["It'll grow back. No one'll notice.",2,"FAH noticed!! She sent me ten laughing stickers!"],["Why not go to a salon?",1,"Salons are expensive. A hundred fifty baht. Couldn't do it."],["Send a photo.",0,"Not sending it!! Absolutely not!!"]]],["Kru Daeng said it looks like a kick grazed my face. I told him it's on purpose. Fighter style.",[["Fighter style suits you.",2,"…Really? Then I'll stop wearing a cap over it."],["Kru Daeng's honest.",1,"Too honest. He's never wrapped a word in his life."],["It does look like you got kicked.",0,"Manager!! Don't side with him!!"]]],["Next time, will you cut it for me? I trust your hands.",[["Sure. If it goes wrong again, we go down together.",2,"Deal! Matching disasters. The Sirichai cut."],["I've never cut anyone's hair.",1,"Neither had I. Didn't stop me."],["Just go to the salon. It's only 150.",0,"Yes… Mr. Accounting Department."]]]]},
  {id:"k_radio",x:[["Grandpa's old radio in the training room turned on by itself last night. Playing an old song through static.",[["Someone forgot to turn it off. Or Grandpa wanted some music.",2,"…I went with the second one. So I sat and listened till the song ended."],["Were you scared?",1,"A little. But the song was nice, so the fear lost."],["It's probably broken. Toss it.",0,"Never! If it's broken, it's broken Grandpa's way."]]],["Kru Daeng says the knob is loose and a breeze can switch it on. But he won't fix it either.",[["He wants it to turn on by itself sometimes too.",2,"Right! I caught him smiling when he said it."],["Want a repairman to look?",1,"No. He'd make it normal. I don't want normal."],["It could short out.",0,"Kru Daeng unplugs it in the day. At night he plugs it back in… secretly."]]],["Do you know what station Grandpa liked? I've looked for years.",[["I don't. But we can turn the dial together.",2,"Tonight! I've got snacks ready. We're finding it."],["Ask Kru Daeng.",1,"He said 'the one with boxing on' and walked off."],["Just use streaming.",0,"No static. Not Grandpa's."]]]]},
@@ -19840,7 +19840,7 @@ CHAT.pailin.push(
   ["My opponent is twenty and definitely faster. The data gives me a thirty-one percent chance.",[["Thirty-one isn't low",2,"…The same as my age. I'll take it as a good sign — which is not how I think at all."],["Will you withdraw?",0,"No. I don't fight for odds."],["You have more experience",1,"Experience in losing, too. Which is useful."]]],
   ["Result: lost on points. But in round three I landed three clean kicks, none of them planned.",[["Round three was really your boxing",2,"…I won't watch the tape of this one. I want to remember it the way I remember it."],["Losing is fine",1,"I know. I just wanted to hear someone say it."],["The data was right again",0,"Yes. The data's always right. So boring."]]]]},
  {id:"pl_ploy2",x:[
-  ["Ploy sent me a sticker for the first time in three years. A cat giving a thumbs up. No message.",[["Did you reply?",2,"I typed seven replies and deleted them all. In the end I sent the same thumbs-up cat back."],["What does it mean?",1,"I've analysed it for twenty minutes. I think it means 'okay.'"],["It's just a sticker",0,"For Ploy, it's not 'just' anything."]]],
+  ["Ploy sent me a sticker for the first time in three years. A cat giving a thumbs up. No message.",[["Did you reply?",2,"I typed seven replies and deleted them all. In the end I sent the same thumbs-up cat back."],["どういう意味だ",1,"I've analysed it for twenty minutes. I think it means 'okay.'"],["It's just a sticker",0,"For Ploy, it's not 'just' anything."]]],
   ["Today Ploy actually texted. Three words: 'Sis, eaten yet?' …She used Mum's question.",[["Answer honestly",2,"…I said not yet. Ploy sent a photo of omelette rice and said, 'Then look at this for now.'"],["That's sweet",1,"Sweet. I've read it ten times."],["Say you've eaten",0,"I can lie to Mum. I can't lie to Ploy."]]],
   ["Ploy and I talk every day now. All small things. No boxing at all.",[["Small things matter most",2,"…Yes. Yesterday we talked about the dogs near Mum's house for an hour."],["You don't talk boxing at all?",1,"Not yet. We both know if we start, it'll never end."],["ならいいわ",1,"Good. Very good."]]]]},
  {id:"pl_bkk",x:[
@@ -20096,7 +20096,7 @@ const X2_CHATS={
   {id:"yb2_rain",x:[["It's raining, no outdoor training. I've counted two hundred drops on the roof.",[["Why count?",1,"Don't know. Habit. …But now I count because it's fun, not because I'm told."],["Want to paint the rain?",2,"…Okay. I'll paint the camp roof and the person standing under the eaves watching the rain."],["It's good to rest sometimes.",1,"I am resting. Counting and resting."]]],["At Golden Tiger, on rainy days we ran a hundred laps in the gym and weren't allowed to look out the window.",[["Here you can look all you like.",2,"…I know. I've been looking for half an hour."],["That's strict.",1,"I was used to it, so I only just realised it was strict."],["A hundred laps?",0,"A hundred laps. Counted myself."]]],["The rain stopped. …I want it to rain a bit more.",[["Why do you think?",2,"Because you're still talking to me."],["It'll rain again soon.",1,"It's the rainy season. True."],["Let's go train.",0,"…行く"]]]]},
   {id:"yb2_menu",x:[["Today I chose from the menu by myself in ten seconds.",[["Well done. What did you order?",2,"Chicken rice, because you had it yesterday. I wanted to know what it tastes like."],["No more closing your eyes and pointing.",1,"Mali says I've graduated."],["Ten seconds is still long.",0,"…Nine seconds next time."]]],["The vendor asked if I wanted chicken skin. I said yes without thinking.",[["You like chicken skin?",2,"Don't know, but I wanted to try. I never got to try things that weren't on the schedule."],["ならいいわ",1,"Good. …Tasty too."],["That's a lot of fat.",0,"…Tasty is enough."]]],["Next time will you choose for me? I want to know what you think I like.",[["Sure, every meal.",1,"Not every meal. I still want to choose sometimes."],["I think you like sweets.",2,"…Right. But don't tell anyone."],["Better to choose yourself.",0,"Okay."]]]]},
   {id:"yb2_kids",x:[["The Saturday kids call me Robot Sis.",[["Don't you like it?",1,"I do. I play along and go 'beep.'"],["You're good with kids.",2,"…I never had an older kid play with me, so I play the way I wanted someone to play with me."],["Isn't that too much teasing?",0,"No. I started it."]]],["A kid couldn't get his kick up. I drew the move in my notebook and then he could.",[["You're a great teacher.",2,"…I just drew what I saw. He did it all himself."],["Show me sometime.",1,"Tomorrow. I'll draw you too."],["ならいいわ",0,"グッド"]]],["If I opened a class teaching kids to draw boxing moves, would anyone come?",[["Of course. I'll be first.",2,"…You can't draw, but you can come."],["Do it.",1,"Saturday after boxing class. Okay?"],["That's hard.",0,"…I'll think about it."]]]]},
-  {id:"yb2_fah",x:[["Fah taught me to ride a motorbike. I fell three times.",[["Does it hurt?",1,"No. Fah got hurt more, running to catch me."],["Fah's kind.",2,"Fah shouted for an hour, but never let go."],["Don't ride fast.",0,"Not fast enough to be fast yet."]]],["Fah said I'm like the little sister she never had.",[["What did you say?",2,"…I said Fah is like the big sister I never had, and Fah ran off to fix the bike."],["Cute",1,"Fah doesn't like being called cute, but I'll say it."],["That's nice.",0,"グッド"]]],["I drew Fah fixing the bike and stuck it on the mirror.",[["Has Fah seen it?",1,"She saw it. She keeps it in her wallet."],["You two are close now.",2,"…Yes. I have a friend now."],["Draw me too.",1,"Drawn already. Not showing you yet."]]]]},
+  {id:"yb2_fah",x:[["Fah taught me to ride a motorbike. I fell three times.",[["痛い？",1,"No. Fah got hurt more, running to catch me."],["Fah's kind.",2,"Fah shouted for an hour, but never let go."],["Don't ride fast.",0,"Not fast enough to be fast yet."]]],["Fah said I'm like the little sister she never had.",[["What did you say?",2,"…I said Fah is like the big sister I never had, and Fah ran off to fix the bike."],["いい友だちだね",1,"Fah doesn't like being called cute, but I'll say it."],["That's nice.",0,"グッド"]]],["I drew Fah fixing the bike and stuck it on the mirror.",[["Has Fah seen it?",1,"She saw it. She keeps it in her wallet."],["You two are close now.",2,"…Yes. I have a friend now."],["Draw me too.",1,"Drawn already. Not showing you yet."]]]]},
   {id:"yb2_grandma",x:[["Grandma called to ask how many meals I ate today.",[["What did you say?",1,"Three meals and a snack. Grandma was happier than when I win a fight."],["Grandma worries about you a lot.",2,"…Grandma worries every day. I've only just learned to answer so she feels at ease."],["Are three meals enough?",0,"Enough."]]],["Grandma says she wants to see me fight once, but she can't manage the long ride.",[["I'll livestream it for Grandma.",2,"…Grandma can't watch livestreams, but I'll video-call her every fight."],["Shall we go and bring Grandma here?",2,"Really? …I'll ask Grandma."],["また今度",0,"うむ"]]],["Grandma says thank you for looking after her granddaughter.",[["Tell Grandma you take good care of yourself.",1,"Grandma won't believe it."],["Always happy to.",2,"…I'll tell Grandma that, and she'll make rice soup for you."],["No problem",0,"Grandma will make rice soup for you anyway."]]]]},
   {id:"yb2_count",x:[["Today I trained without counting a single kick.",[["How did it feel?",2,"…Light. Like putting down a heavy bag."],["Great job",1,"Not well done. I just forgot."],["Then how do you know it's enough?",0,"My legs tell me."]]],["But I counted something else instead. You smiled four times watching me train.",[["You're counting me?",2,"…Five, counting this one."],["Only four?",1,"Four times that I saw."],["You don't need to count.",0,"…Already counted."]]],["I'll turn my kick-count notebook into a good-things notebook.",[["What's the first entry?",2,"Today I didn't count kicks, and nobody scolded me."],["Good idea.",1,"Mali said to add stickers too."],["Don't forget to train.",0,"…I won't."]]]]},
   {id:"yb2_color",x:[["Today I see you as a colour.",[["What colour?",2,"Pale yellow, like the porch light at night that nobody turns off."],["What colours are the others?",1,"Kati is red-orange, Mali is pink. I told you already."],["I don't have a colour.",0,"Yes, you do. Everyone does."]]],["Pale yellow is hard to paint. You need lots of water.",[["Lots of water, like you.",2,"…I didn't think of it like that. But yes, it needs water."],["Can you paint it for me?",1,"I'm painting it. Not done yet."],["How hard?",0,"むずかしい"]]],["When it's done I'll give it to you, but don't put it where others can see.",[["I promise, jao.",2,"…A drawer is enough."],["Can I put it up in the office?",1,"…Your office has lots of people, but fine."],["Why not?",0,"Shy."]]]]},
@@ -20109,7 +20109,7 @@ const X2_CHATS={
   {id:"pl2_vector",x:[["At Vector everyone calls me 'Chief.' Nobody uses my name.",[["Would you like them to use your name?",2,"…I'd like that. But I'm afraid orders won't sound as sacred once they use my name."],["Well, you are the head.",1,"Yes. By rank."],["That's cool.",0,"Cool, but lonely."]]],["Night and Vega asked to pick their own fights. I agreed.",[["You did the right thing.",2,"The data says I should choose for them, but my heart says they're grown up."],["Are you worried?",1,"Seventy-three percent worried."],["Isn't it risky?",0,"Risky. But the risk is theirs."]]],["If one day I stepped down as head, would you still talk to me?",[["Of course I would.",2,"…I asked because I wanted to know the answer in advance."],["Why would you step down?",1,"I haven't stepped down. I've just calculated it."],["さあね",0,"…Never mind."]]]]},
   {id:"pl2_mew",x:[["The coconut cake from Mew arrived. She still remembers I don't eat the crust.",[["Mew is so kind.",1,"Kind. We broke up as friends."],["Doesn't it bother you that I know?",2,"No. I told you because I don't want anything I have to hide from you."],["Can I have the crust?",2,"Yes. The crust is yours."]]],["Mew asked if I'm happy now.",[["What do you say?",2,"Forty percent more than last year. And she laughed."],["And are you happy?",1,"…I am."],["Is Mew still interested in you?",0,"Interested as a friend. No need to be jealous."]]],["Share the cake with Ploy, but say you bought it.",[["Why lie?",1,"Ploy would ask about Mew for another three hours."],["Fine, I'll take the blame.",2,"…Thank you. You're a good accomplice."],["Better to be honest.",1,"Fine. Then you tell her."]]]]},
   {id:"pl2_arm",x:[["I beat Mesa at arm-wrestling yesterday. The first time in five years I didn't let anyone win.",[["Great job",1,"I know."],["How did it feel?",2,"…Like getting myself back."],["Was Mesa angry?",0,"She asked for three rematches. Lost all three."]]],["If you lost an arm-wrestle to me, would you feel less of a man?",[["Not at all. It's good that you're strong.",2,"…I've waited five years for that answer."],["Try it first.",1,"Sure. But I won't go easy."],["I probably won't lose.",0,"…We'll see."]]],["You lost. Three seconds.",[["Again.",1,"Another round is three seconds too."],["You're really strong.",2,"Strong. And glad you're still smiling."],["Doesn't count, I wasn't ready.",0,"It counts. I timed it."]]]]},
-  {id:"pl2_ploy",x:[["Ploy sent a photo of her vegetable patch. The chillies are flowering.",[["Cute",1,"Ploy sends them to Dad and me every week. Like a progress report."],["You're proud of your sister.",2,"…Proud since she was ten. I only managed to say it this year."],["Send them to me too.",0,"Ask her yourself. I don't forward."]]],["When Ploy hurt her knee I was in Bangkok. All I could do was pay.",[["That helped a lot already.",2,"…Money helps, but it can't hug."],["Does Ploy know?",1,"She knows. She cried at me for an hour."],["Why didn't you come?",0,"…I was scared."]]],["Today I'll call Ploy with no work to talk about.",[["What will you talk about?",2,"The romance novels Ploy secretly reads. I've known for ages."],["ならいいわ",1,"…More nervous than getting in the ring."],["Nothing to talk about?",0,"There is. I'm just not used to talking without numbers."]]]]},
+  {id:"pl2_ploy",x:[["Ploy sent a photo of her vegetable patch. The chillies are flowering.",[["いい友だちだね",1,"Ploy sends them to Dad and me every week. Like a progress report."],["You're proud of your sister.",2,"…Proud since she was ten. I only managed to say it this year."],["Send them to me too.",0,"Ask her yourself. I don't forward."]]],["When Ploy hurt her knee I was in Bangkok. All I could do was pay.",[["That helped a lot already.",2,"…Money helps, but it can't hug."],["Does Ploy know?",1,"She knows. She cried at me for an hour."],["Why didn't you come?",0,"…I was scared."]]],["Today I'll call Ploy with no work to talk about.",[["What will you talk about?",2,"The romance novels Ploy secretly reads. I've known for ages."],["ならいいわ",1,"…More nervous than getting in the ring."],["Nothing to talk about?",0,"There is. I'm just not used to talking without numbers."]]]]},
   {id:"pl2_bus",x:[["Today I passed the same bus stop. They've added lights.",[["Are you glad?",2,"Glad. Six lights. I counted. That year there was one."],["Are you still scared?",1,"Not scared. But I remember."],["What a coincidence.",0,"Not a coincidence. I wrote three letters of complaint."]]],["A young woman was waiting for the bus alone, so I waited with her until it came.",[["You've always been like this.",2,"…Yes. Some call it nosy. I call it fair."],["Did she know?",1,"No. I pretended to play on my phone."],["Be careful, though.",0,"I can take care of myself. Don't worry."]]],["If someone like you had been at the bus stop that day, I wouldn't have had to fight alone.",[["From now on you won't have to fight alone.",2,"…I'll remember that sentence. No need to write it down."],["You fought well.",1,"Fine. My ribs disagree."],["I might be scared too.",0,"…At least you're honest."]]]]},
   {id:"pl2_clinic",x:[["The little room I rented in Chiang Mai has one physio bed now.",[["You're really opening a clinic?",2,"Really. A place where the fighter owns her own data, not the camp."],["Close to the camp.",1,"4.2 km from the camp. Pure coincidence."],["Tired?",0,"Tiring, but it's mine."]]],["Rin's friend Praew helps on Saturdays. She's better than me with knees.",[["You admit it?",2,"I admit it. Fair to the numbers."],["Nice to have help.",1,"Good. She talks three times more than me."],["Hire her, then.",0,"Calculating a salary now."]]],["Will you cut the ribbon on opening day?",[["Yes. It'd be an honour.",2,"…I've already booked your time. I'm not asking, just informing."],["Let Ploy cut it.",1,"Ploy cuts the other end. The ribbon's long enough."],["If I'm free.",0,"You're free. I checked your schedule."]]]]},
   {id:"pl2_fight",x:[["Some nights I dream I'm still fighting and wake with my fists clenched.",[["You still want to fight, don't you?",2,"…The data says I'm thirty-one. My heart doesn't listen to data."],["Good dream or bad?",1,"Good. In the dream I win."],["You must miss the ring.",1,"I miss the sound of the bell."]]],["At eighteen I hung up the gloves for money, not because I wanted to.",[["It's not too late.",2,"…If you keep saying that, I'll start believing it."],["You gave up a lot.",1,"I don't call it sacrifice. I call it calculation."],["It's fine as it is now.",0,"…Yes. It's fine."]]],["If I fight again, I want to fight at a camp where nobody orders me to win.",[["Our camp doesn't order anyone.",2,"…I know. That's why I'm telling you."],["What about Vector?",1,"At Vector I'm the one giving orders."],["Think it over carefully.",0,"I've thought about it for thirteen years."]]]]},
@@ -25940,4 +25940,294 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
   /* ---------- story map replays ---------- */
   wrapAct("smreplay",d=>{const [n,i]=String(d&&d.v||"").split(":").map(Number);T("story_replay",{feat:"story_map",arc:n,step:i});});
 })();
+
+// ================= v1.91.523 more to say (Man, 23 Dec: "are the lines repeating? write more for each girl, so it stays fun for a long time") =================
+// Measured first: with one girl, an outing was all new for the first 13, then three quarters of it had been heard before; five girls shared the same twelve date lines, all in Kati's voice.
+// Each row: [place ("" = anywhere, "lov" = only as a couple), what happens, her line, reply 1 (warmest), her answer, reply 2, her answer]. Append only: saves remember rows by index.
+const HANG_BEATS={
+ kati:[
+  ["jog","カティは二馬身ほど先を走り、後ろ向きに走りながら待っている。汗ひとつかいていない","あと二周です！それとも、これを二周目ってことにします？","二周なら二周で","息の音が靴の音より大きいですよ。でも好きです、ゼーゼー言いながらやめない人","二周目ってことで","ずるいですよ！…わかりました。今日だけです。クルー・デーンには内緒ですよ"],
+  ["cat","茶トラの猫がカティの膝に飛び乗った。カティは固まって動けない","寝ちゃいました。足もしびれてきました、どうしましょう","起きるまで付き合う","じゃあ、まだしばらくここですね。うれしいな","そっと抱えて下ろす","だめです！この寝顔、見てください。わたし、耐えられます"],
+  ["stars","カティが山の小さな灯りを指さす。ヌンは今でもあれを星だと信じているらしい","人の家の灯りだって、ヌンに言えないんです。言った方がいいと思います？","家の灯りだって星になれるよ","そんなふうに言われたら、わたしまで信じちゃいます","本当のことを言ってあげよう","三日はすねますよ。誕生日が終わってからにします"],
+  ["cook","カティが唐辛子を力いっぱいつぶし、ひとつがあなたの服に飛んできた","ごめんなさい！蹴るときみたいに腰を使っちゃいました。やりすぎですよね","杵を分けてもらって一緒につぶす","わたしがつぶすので、混ぜてください。いち、に…息ぴったり！","臼が割れるよ","この臼は丈夫なんです。子どものころから、わたしに耐えてきましたから"],
+  ["","カティが給水機の前で、長いこと小銭を数えている","一バーツ足りません…たったの一バーツ！","一バーツ玉を渡す","一バーツの借りですね。メモしておいてください、ピンクミルクで返します","一本まるごとおごる","だめです！選手は自分で払うんです。でも、そっちを一口もらっていいですか？"],
+  ["","近くのラジオからルークトゥンが流れ、カティが大声で歌う。全部音程が外れている","音痴ですよね。でもサビは自信あるんです！","もっと外して一緒に歌う","あははは！二人でこれじゃ、みんな逃げちゃいました！","外れてるけど元気が出る","じゃああと三曲歌いますね。取り消しはなしです"],
+  ["","土曜クラスの子が抜けた歯を見せに走ってきて、また母親のところへ戻っていった","昨日は歯が抜けるのが怖くて泣いてたんです。歯抜けの選手はすごくかっこいいよって言ってあげました","いい先生だね","先生…そう聞いたら、勝手に背筋が伸びました","カティも歯抜けだったことある？","ありますよ、前歯！写真もあります。見せませんけど"],
+  ["","カティがスマホでランニングシューズの写真を開き、値段を見てすぐ閉じた","今のでもあと一年は走れます。底がほんのちょっと薄いだけです","今度一緒に試しに行こう","試すだけですよ、試すだけ…赤ってあるのかな","底が薄いと足首を痛めるよ","クルー・デーンにも言われました。両方から叱られちゃった"],
+  ["","カティが手のひらを見せてくれた。指の付け根にマメがきれいに並んでいる","わたしの手、広告の女の人とは全然違いますね","毎日練習してる手だ","じゃあハンドクリームはもういりませんね。…うそです、まだ塗ってます","痛い？","もう平気です。お皿を洗うとき、ちょっとしみますけど"],
+  ["","カティがココナッツアイスを差し出す。あなたの方だけ、明らかにピーナッツが多い","おばさんに多めにしてもらいました。好きなの、忘れてませんよ","覚えててくれたの？","ジムのみんなのことなら、全部覚えてます","ピーナッツを半分返す","分け合ってたら、結局ちょうど同じになりました！"],
+  ["","しばらく黙っていたカティが、真剣な顔で聞いてきた","マネージャー、ムエタイのないお休みの日って、みんな何をしてるんですか？","朝寝坊して、罪悪感を持たない","どっちもできません。教えてもらえますか？","今日みたいなことをする","それなら、お休みも悪くないですね"],
+  ["","近くの子どものボールがカティの足元に転がってきた。全力で蹴り返したら、塀を越えていった","わざとじゃないんです！勝手に飛んでいきました！","一緒に塀を登って取りに行く","下で待っててください、わたしの方が軽いので…笑わないで！ズボンが引っかかりました！","いい蹴りだけど競技が違う","うう、まずあの子に謝ってきます"],
+  ["lov","カティが少しずつ近づいてきて、手の甲が触れた。そして知らん顔でよそを向く","今日、ちょっと冷えますね…冷えませんか？","彼女の手を握る","あったかくなりました。思ってたより大きい手ですね","ものすごく暑いけど","もう！せっかく口実を探したのに"],
+  ["lov","カティが小さなノートを出した。一ページ目に「一緒に食べに行くお店」と書いてある","十二軒書きました。週に一軒なら、三か月かかりますね","終わったら次のページを始めよう","このノート、八十ページありますよ。言いましたからね","一番高い店から行こう","だめです！おいしい順です"],
+  ["lov","カティはあなたの肩で眠っていた。動いたとたん飛び起きて、口元を確かめる","わたし、よだれ垂らしてませんよね？","全然。かわいい寝顔だった","じゃあ、あと五分だけ寝させてください","ちょっとだけ","うそですよね？ね？…ティッシュください"],
+  ["lov","カティが赤と白の古い髪ひもを、あなたの手首に巻いてくれた","勝った試合で全部つけてたひもです。預かっててください。わたしが一緒にいるみたいに","ずっと外さない","お風呂では外していいですよ。…でも、うれしいです","髪は何で結ぶの？","もう一本あります。おそろいなんです。おそろいにしたかったんです"],
+  ["win","電柱を通るたびに、カティが勝者のように片腕を突き上げる","すみません、まだうれしさが収まらなくて。あと三本だけ！","一緒に片腕を上げる","二人でやったら、電柱がレフェリーになっちゃいますね！","電柱を数えてあげる","いち、に、さん…おまけにもう一本いいですか？"],
+  ["win","カティの試合を見たというおじさんが、水を一本おごってくれた","試合を見たら腰痛が治ったんですって。どういう関係があるんでしょう","立ち上がって応援したからだよ","そっか！じゃあ、おじさんの腰のために、もっと試合しないと","カティは人を元気にするね","そんなこと言われたら、今すぐ練習したくなります"],
+  ["loss","カティはいつもより静かで、顔を上げずに話しだした","負けた試合を四回見ました。最後のラウンドだけ、まだ見られません","今夜一緒に見よう","はい。…隣に誰かいてくれたら、最後まで見られそうです","今日は見なくていいよ","じゃあ一時間だけ、選手じゃないカティでいさせてください"],
+  ["loss","ヌンから励ましの音声が届いた。再生すると、音程の外れた歌だった","負けたときはこれを聞けって。わたしの試合よりひどいです","もう一回聞かせて","あはは、二回目はもっとひどい！ありがとうございます、笑えました","いい友だちだね","最高の友だちです。小さいころは、ヌンしかいませんでした"],
+  ["rain","大粒の雨が落ちてきた。カティは靴を脱いで手に持ち、はだしで水の中を歩く","靴は濡れるとなかなか乾きません。足ならすぐ乾きます","自分も靴を脱ぐ","気持ちいいでしょう！カエルに気をつけて。あの子、見てますよ","傘をさしてあげる","全部こっちに傾いてます。肩がびしょ濡れですよ！"],
+  ["cold","冷たい風が吹き、カティは指先だけ残して手を袖にしまった","冬はサンドバッグが石みたいに硬いんです。蹴ると歯まで響きます","生姜湯を買ってあげる","足の先まであったかい！クルー・デーンが、生姜は選手の薬だって","バンデージを厚く巻いたら？","手は巻けますけど、すねはだめだって言われてて。気合いで乗り切ります"],
+  ["hot","道に陽炎が立つほどの日差し。カティがバナナの葉をあなたの頭にかざしてくれた","このごろ練習が終わると、シャツからコップ一杯分しぼれます","かき氷を探しに行こう","赤いシロップ多めで！わたしのパンツと同じ色です！","まず木陰で休もう","五分だけ。…十五分でもいいです、風が気持ちいいので"],
+  ["","カティがかばんから古い応援ボードを取り出した。一文字だけ間違っている","初試合のときヌンが作ってくれました。ジムの名前を間違えてますけど、直させません","間違いが逆にご利益ありそう","ですよね！持ってない日は、マウスピースを忘れたみたいで落ち着かなくて","大事に取ってあるんだね","好きなものは、一度もなくしたことがないんです"],
+  ["","カティが露店でスターみたいなサングラスをかけ、渋い顔で決めている","百万バーツの選手に見えますか？","二百万","じゃあ今日はわたしのおごりです！…肉団子一本ですけど","海に行ったクルー・デーンみたい","ああっ！外します、今すぐ外します"],
+  ["","カティが橋を渡る間、息を止めて自分と勝負している。顔がどんどん赤くなる","ぷはっ！渡れました！新記録です。やってみます？","帰りに息を止めてみる","早く歩いてください！…生きてる！すごいです！","何のためにやるの？","最終ラウンドの練習です。肺がびっくりしないように"],
+  ["","カティが壁に描かれたワイクルーの絵を見つけ、ゆっくり同じ形をとった","左手が違いますね。大事なものを支えるみたいに、上を向けるんです","まねしてみる","肩をもう少し下げて。そう、きれいです","直してもらう？","いいんです。ムエタイを一生懸命描いてくれただけで、うれしいですから"],
+  ["","カティが最後のお菓子を手に取り、お菓子を見て、あなたを見て、またお菓子を見た","じゃんけんします？","グーを出す","パーです！やった！…半分こでもいいですよ。小さい方をどうぞ","譲ってあげる","だめです。勝負しないで勝っても、おいしくありません"]],
+ mali:[
+  ["eat","デーンおばさんが伝票を置く。マリは一目見て、電卓より先に合計を言った","百九十五バーツです！氷二杯分、つけ忘れてますよ、おばさん","ジムの帳簿も見てもらおうかな","任せてください！でも謎のおやつ代があったら、聞きますからね","言わなくてもよかったのに","だめです。おばさんだって氷代を払ってるんですから"],
+  ["market","マリが髪留めを三つ百バーツから四つ八十バーツに値切った。店の人はまだ笑顔だ","マネージャー、値切りすぎでした？","笑ってるなら上手だった証拠だよ","コツは、先にほめてから数字を言うことです。やってみます？","ちょっと怖い","えへへ～ マリも売る側でしたから。まだもうけが出てるの、わかるんです"],
+  ["temple","マリが花輪の屋台で足を止め、黙っておばあさんの手伝いを始めた","ちょっとゆるいですね。仏さまに届く前にほどけちゃいます。二つください、おばあちゃん","自分も編んでみる","針はこう持って…きゃっ！自分の指に刺すんじゃないですよ！","かごを持つ","ありがとうございます。こんなにいい匂いのかごだと、気分がよくなりますよね"],
+  ["cafe","マリがこっそり昨夜のドラマを開き、音を消して主人公の口の動きを読んでいる","今から告白するところです！しゃべらないでください、ドキドキしてるんです","イヤホンを片方ずつ使う","ほらね！三話から好きだったって言ったでしょう","試合を見に来たんだけど","五分だけ。五分だけです。…十分でもいいですか"],
+  ["river","マリは自転車を止め、目を閉じて水の音を聞き、首を振った","海の音とは全然違います。うちの海はザーッと来て引くんです。川は流れるだけ","今度一緒に海の音を聞きに行こう","言いましたね！母がゲーン・タイプラーを大鍋で作りますよ","どっちが好き？","海です。でも今日の川は、点数が上がりました"],
+  ["jog","マリは走りながらしゃべり続け、半周過ぎてもドラマの話が終わらない","そこへお姑さんが入ってきたんです！マネージャー、なんで静かなんですか？","疲れたけど、続けて","じゃあゆっくり走りますね。一話も聞き逃さないように","マリは疲れないの？","しゃべるのをやめたら疲れます。変ですか？"],
+  ["cat","マリが猫たちにカノムクロックの具の名前をつけていき、最後の一匹になった","ねぎ、コーン、タロイモ…この子は何にしましょう","塩たまご","塩たまご！こっち向きましたよ。決まりですね","黒猫","マネージャー、それは名前じゃなくて色です"],
+  ["stars","マリは寝転んで星を数え、四十まで来ると分からなくなって最初からやり直す","おつりの計算は一度も間違えたことないのに、なんで星は数えられないんでしょう","星はおつりがいらないからかな","あはは、ほんとだ。空では誰も誰にも借りがないんですね","空を半分ずつ数えよう","マリの方は四十八個！そっちは何個ですか？"],
+  ["cook","マリはソムタムを味見して三秒固まり、ヤシ砂糖に手を伸ばした","こういうの、母は「仲の悪いソムタム」って言うんです。すっぱいのが遠くからわかります","お母さんのレシピで直してもらう","ちょっと甘くて、次に塩味、辛さは最後。ほら、仲良くなりました","もうおいしいよ","優しすぎます。マリの舌が許しません"],
+  ["spar","マリの蹴りがいつもより軽い。首をかしげて、あなたの顔をのぞきこむ","強く蹴ったら痛いですか？正直に言ってください","痛い。でももう一回","じゃあ先に謝っておきますね！バシッ！わあ、いい音","こっちは気にしないで","気にしてるのはミットです。高かったので。…冗談です、あなたもです"],
+  ["","マリが塩卵を一ダース買い、ひとつずつ耳元で振っている","これは不合格です。音がゆるいんです。こういうふうに詰まった音じゃないと。聞いてみてください","自分も振ってみる","正解！それはいい卵です。マネージャー、商売の耳を持ってますね","どれも同じに聞こえる","ああ、チャイヤーの町じゅうが悲しみますよ"],
+  ["","マリは三人続けて写真を頼まれた。三枚とも、まったく同じ笑顔だった","今のはお仕事の笑顔です。どれが本物か、マネージャーはわかります？","カノムクロックを食べてるときの顔","そんなに見てたんですか…じゃあ、もう何も隠せませんね","どれもかわいい","答えになってません。でも、もらっておきます"],
+  ["","マリのスマホが鳴りやまない。弟と妹の三人が同時に算数の宿題を送ってきた","一番下の子が、また同じ問題を間違えてます。マネージャー、説明してもらえませんか？","電話に出て教える","マリよりわかりやすいって言ってます。怒ってませんよ、怒ってません","答えを送ってあげる","だめです！テストでまた間違えちゃいます"],
+  ["","マリが弁当箱から謎のカノムクロックを差し出した。目がきらきらしている","中身を当ててください。ヒントは南の味です","一口で食べてから答える","ゲーン・タイプラーです！…そんなに真っ赤になるなら、このレシピは不合格ですね","まず匂いをかぐ","かいでその顔なら、もう答えはわかりました"],
+  ["","若者がおばあさんの前に割りこんだ。マリはにっこり笑って、その肩を叩きに行く","すみません、列の後ろはあちらです。…ありがとうございます！","今のかっこよかった","手が震えてます、触ってみてください。でもおばあちゃんが先にご飯をもらえたから、いいんです","もめごとに気をつけて","マリ、戦えますよ。忘れてました？"],
+  ["","マリが実家の貯金箱の写真を見せてくれた。四つ並んでいる","ひとつは「台所の床」、ひとつは「屋根」って書いてあります","五つ目は「マリの分」だね","マリの分…何がほしいのか、まだ自分でもわかりません。ちょっと考えさせてください","一番いっぱいなのは？","お風呂場のドアです。あと二試合"],
+  ["","小雨が降ってきた。マリは手のひらで雨を受けて笑う","うちの方は、降りだすと一か月続くんです。だから子どもはみんな雨遊びの名人ですよ","雨の中を一緒に歩く","この水たまり、跳びますよ！いち、に…あっ、全部かけちゃいました","屋根の下へ、風邪をひくよ","母みたいな叱り方です。でも、そうしましょう"],
+  ["","マリが珍しく長いこと黙っていて、それから笑ってごまかした","マネージャー、笑いたくない日はどうしてますか？","笑わなくていい。ここでは誰も気にしない","じゃあ十分だけ、普通の顔でいさせてください。びっくりしないでくださいね","おいしいものを食べる","それ、効きますよね！マリもやってます"],
+  ["lov","マリが余った花で手首用の花輪を二つ編んだ。ひとつは自分のより大きい","車で寝てる間にサイズを測りました。ぴったりですか？","つけたまま外さない","明日にはしおれちゃいますよ。毎日新しいのを編んでもいいですけど","マリの花輪を結んであげる","曲がってます。すごく曲がってます。ジムのみんなに自慢してきますね"],
+  ["lov","誰かがマリを振り返った。マリはあなたの腕に抱きつき、何事もない顔で歩き続ける","マリ、やきもち焼きですよ。先に言っておきます。にこにこしてますけど、焼きます","こっちも同じ","もう一回言ってもらえますか？録音します","見られてたのはマリの方だよ","だからです。相手がいるって、わかってもらわないと"],
+  ["lov","マリが母親に電話をかけ、スピーカーにして、あなたの前に差し出した","母が、この人は辛いもの平気なのって聞いてます","マリが作るなら平気、と答える","母が大笑いしてます！一次審査は合格だそうです","まだ心の準備が、とささやく","遅いです、全部聞こえてました。かわいい人ねって言ってます"],
+  ["lov","マリがお菓子を一口食べさせてくれて、ドラマの主人公みたいに真剣な顔をした","これからは、一人で食べるの禁止だ。…昨日の主人公のせりふです。かっこよかったですか？","ヒロインは何て答えたの？","ヒロインは…待ってください。自分のせりふで照れちゃいました","主人公よりうまい","じゃあ次回はマリが生で演じますね。台本なしで"],
+  ["win","マリが勝った試合の動画を開き、自分が笑ったところで止めた","見てください。手を上げてもらったとき、ご飯を大盛りにしてもらった人の顔です","本物の笑顔だね","一番本物です。待ち受けにしました","本当に大盛りにしてもらえた？","デーンおばさんが、しゃもじ二杯おまけしてくれました！"],
+  ["win","マリが実家への送金を終え、ほっとした長い息をついた","今回のファイトマネーで、タイルがたくさん買えました。妹が花柄を選んだんです","今度一緒に見に行こう","入る前に靴を脱いでくださいね。一枚残らず大事なので","自分の分も残してね","残しました！…百バーツだけ。でも残しました"],
+  ["loss","マリの笑顔はいつもより大きく、声もいつもより大きい","一回負けただけですよ。全然平気です。ちっとも平気です","無理に笑わなくていいよ","じゃあ三分だけ愚痴らせてください。腕も痛いし、心も痛いし、おなかもすきました","まずおいしいものを食べよう","はい。空腹と悲しいのは、ちょうど同時にできますから"],
+  ["loss","マリが腕のあざを数え、スマホの地図と見比べている","これはサムイ島そっくりです。こっちはパンガン島","じゃあ実家はすぐそこだ","ほんとだ。負けたら、ちょっとだけ里帰りできましたね","すごく痛い？","押すと痛いので、もう押しません。…今また押しちゃいました"],
+  ["rain","空が暗くなった。マリは上を向いて空気の匂いをかぎ、数えだした","さん、に、いち…ほら、ぴったり。海の近くの人にはわかるんです","拍手する","ありがとうございます。天気予報、副業にしますね","それなら傘を持ってくればよかったのに","この占い師の弱点です。…走って！"],
+  ["cold","マリは上着を二枚、靴下も二枚重ねているのに、まだ震えている","チャイヤーに「寒い」はないんです。「暑い」と「暑くて雨」だけです","マフラーを貸す","あったかい！三月まで返しませんからね","一周走れば温まるよ","マネージャーの方が、気温より冷たいです！"],
+  ["hot","マリが自分のおでこに氷をひとつ当て、もうひとつを差し出した","こうやって当てるんです。頭の芯まで冷えますよ","まねする","あはは、ユニコーンが二頭いるみたいです！","食べる","それ、マリのおでこに当てたやつです…"],
+  ["","マリが試食のナムプリックを全部味見し、うなずきながら点をつけている","三つ目は砂糖が多いです。五つ目は、つぶした人の機嫌が悪かったですね","なんでわかるの？","唐辛子がつぶれすぎです。怒りながらつぶすとこうなります","全部おいしいけど","マネージャーは、お店の人に一番愛されるお客さんですね"],
+  ["","道ばたで胡弓を弾くおじいさんの曲を、マリは最後まで聞いて小銭を入れた","これ、父が帰り道によく口笛で吹いてた曲なんです","もう一度弾いてもらう","ありがとうございます。…今度は口笛で合わせられました","明るいお父さんだったんだね","はい。本人より先に口笛が帰ってきて、それでご飯を炊き始めるんです"],
+  ["","停めてある車の窓に向かって、マリが怖い顔の練習をしている","これなら相手は怖がりますか？がおー！","怖くてお菓子をあげたくなる","ああ、また不合格！じゃあ、いつもの作戦で。笑って蹴ります","もう少し眉を寄せて","おでこが痛いです。プロイ姉はどうして一日じゅうできるんでしょう"],
+  ["","マリがお菓子の包み紙で小さな舟を折り、水に浮かべた","この舟の名前は「チャンピオン・カノムクロック号」です。着いた先でお店を開きます","船員になりたい","採用です！味見係で、お給料はカノムクロックです","沈んでるよ","一号店はだいたいつぶれるんです。もう一隻折りますね"],
+  ["","マリが涙の出るほどあくびをした。昨夜、ドラマの最終回を二回見たらしい","一回目は話を追うため、二回目は泣くためです","今夜は早く寝てね","はい。…でも特別編があるんです。一話だけ、本当に一話だけです","結末を教えて","二人は一緒になれたんです！うう、話してたらまた涙が"]],
+ rin:[
+  ["eat","リンは薬味を入れる順番に一列に並べた。漬物は最後尾だ","唐辛子ペーストより先にライムを入れると、味が落ち着きません。九通り試しました","リンの順番で食べる","そうですよね。私の思い込みではありませんよね","全部一気に入れる","少し目を閉じています。終わったら教えてください"],
+  ["market","リンが中古ボードゲームの店で足を止め、契約書より長く箱の裏を読んでいる","このゲーム、運の要素は一割だけです。残りは実力です","買って今夜遊ぼう","負ける覚悟をしてください。…もしあなたが勝ったら、もう一回です","その一割に負けたら？","数字が正しくなるまで、再戦を申し込みます"],
+  ["temple","リンがおみくじの筒を振ると、棒が二本同時に落ちた。リンはじっと見つめている","この場合は規則に書かれていません。どちらを読むべきですか？","いい方を読む","それは都合のいいデータの抜き取りです。でも今日は許可します","両方読む","一枚は「待て」、一枚は「急げ」。平均すると、普通に歩けです"],
+  ["cafe","リンは店の新しいコーヒーを一口飲み、ランキング帳を取り出した","七位から四位に上がりました。大事件なのに、店主は気づいていないでしょうね","教えてあげなよ","喜んでクッキーをくれました。クッキーの心の準備はしていませんでした","一位はどこ？","まだ言いません。私が連れていきたいので"],
+  ["river","リンが速度を落として隣に並び、水面に映る二台の影を眺めた","十二キロ走る予定でした。もう距離を見るのを忘れています","じゃあ暗くなるまで","数字がひとつもない計画ですね。…賛成です","七キロちょっと。見ておいたよ","見ていてくれたんですか？いつもは私の役目なのに"],
+  ["jog","リンの足取りは一歩も乱れず、道ばたの鳥も逃げない","話す文がだんだん短くなっています。体力がもうすぐ切れますね","まだ…平気","四文字です。今すぐ休んでください。まだ完全な文を話せる者としての命令です","先に行って、追いつくから","あと四周ですが、一緒に歩くのも一周に数えられます"],
+  ["cat","黒猫がリンの正面に座った。どちらもまばたきせずに見つめ合っている","もう二分見つめ合っています。先に目をそらした方が負けです","リンを応援する","勝ちました。涙は出ていますが、勝ちです","猫を応援する","味方する側を間違えないでください、マネージャー"],
+  ["stars","リンは星座をひとつずつ指し、空の真ん中の暗いところで止まった","ここには名前がありません。子どものころ自分でつけて、誰にも言わなかったんです","何ていう名前？","めがね座です。笑わないでください","言わなくてもいいよ","ありがとうございます。でも今は、聞いてほしいです"],
+  ["cook","リンがナンプラーを計量スプーンに注ぎ、最後の一滴でふちぴったりにした","レシピには「山盛り大さじ一」とあります。山盛りとは何グラムですか。そんな単位は存在しません","味見すればいいよ","しょっぱいです。またデーンおばさんが正しかった。本人には言いません","勘で入れてあげる","スプーンを見てもいませんよね！…どうしてこっちの方がおいしいんですか"],
+  ["spar","リンの拳がミットの二センチ手前で止まり、すっと引いた","当たる前に毎回目を閉じています。もう一度。あなたには絶対に当てません","信じて目を開けておく","ほら、閉じませんでした。とてもいいです","どうしても閉じちゃう","直せますよ。私もそうでした。一年かかりました"],
+  ["","リンはプレーウの電話に出て、三秒聞いて、何も言わずに切った","ズンバのお誘いです。前回は一時間ずっと、私だけ反対側にいました","一緒に行こう。こっちも踊れないし","二人なら、間違いが振り付けに見えます。興味深いですね","リンって踊れるの？","クラスのあと、プレーウにも同じことを聞かれました"],
+  ["","子どもがリンのめがねを指さし、同じのがほしいと母親に言った","試験に受かったとき、母が選んでくれたフレームです。ほしがる人は初めてです","似合ってると思う","フレームは変えません。賛成票が二票になりましたから","店を教えてあげて","もう閉店しました。だから、本を読む人のめがねは何でもかっこいいよ、と伝えました"],
+  ["","リンは手にスマホがあるのに、紙の地図を広げた","スマホは一番早い道しか教えてくれません。今日は急ぎたくないんです","一番遠回りの道で帰る","古本屋まで見つかりました。まっすぐ帰っていたら知らないままでしたね","絶対迷うよ","道を覚えている人と迷うのは、観光といいます"],
+  ["","リンが弁当箱を差し出した。卵焼きはふちが黒く、真ん中はきれいな黄色だ","十九回目です。焦げはふちだけになりました。切り落としましょうか","ふちごと食べる","ふちは苦いですよ。どうしてかみながら笑ってるんですか","すごく上達したね","ノートに書いておきます。「焦げたもの」のページではなく、新しいページに"],
+  ["","リンが自分のペンでメニュー看板の誤字を直し、素早くペンをしまった","我慢できませんでした。一単語に二か所も間違いがあって","見張り役をする","早く！店主がこっちを見ています。…親指を立ててくれました","放っておこう","もう三軒見逃しました。今日の限度です"],
+  ["","黙っていたリンが、こちらを見ずに口を開いた","ほめられたとき、何と答えればいいのかわかりません。いつもは「了解です」と言っています","「ありがとう」って言ってみて","ありがとうございます。…まだほめられていません。先にそちらがほめてください","「了解です」もかわいいよ","了解です。…あ"],
+  ["","リンが新しいノートで三本のペンを試し、同じ言葉を書いている","〇・三八ミリが一番なめらかです。何か書いてみてください","「リン」と書く","このペンにします。それから、そのページもください","「おなかすいた」と書く","明確なデータですね。何か食べに行きましょう"],
+  ["","遠くからダンス曲が聞こえてくる。リンのつま先が、本人も知らないうちに動いていた","何を見ているんですか","足がリズムにぴったりだよ","これはフットワークです。ダンスではありません。…違います","なんでもない","笑っていますよ。なんでもあるという意味です"],
+  ["lov","リンが来週の予定表を見せてくれた。色だけ塗って、何も書いていない枠がある","ここはあなたの枠です。予定は入れていません。あなたがいれば十分なので","毎週予約したい","承認します。…実は一年分、もう塗ってあります","「デート」って書こう","その言葉は略語でお願いします。小さめに"],
+  ["lov","リンがめがねを外して拭き、かけ直さずに、いつもより近くであなたを見た","この距離なら、めがねなしでもはっきり見えます。なので、この距離にいたいです","もう少し近づく","近すぎます。ぼやけました。…でも、下がらなくていいです","めがねをかけてあげる","ありがとうございます。どの距離でもはっきり見えます。あなたの赤い耳も"],
+  ["lov","隣に座っているのに、リンからメッセージが届いた","声に出しにくいので、読んでください。「今日、私は幸せです」","「こっちも」と返す","ハートのスタンプまで。スクリーンショットを撮らせてください","声に出してみてと頼む","今日、私は…し、しあ…わせです。合格ですか？"],
+  ["lov","リンがあなたの手を取り、重要書類のように手のひらを調べている","手相は信じていません。長く握っている理由を探しているだけです","理由なんていらないよ","それは私にとって、とても危険な一文です","何て書いてある？","この線は長いですね。私の小言をこの先も長く聞く、という意味です。…作り話です"],
+  ["win","リンがノートに最新の試合結果を書き、小さな丸で囲んだ","モデルの予測では勝率五十八パーセントでした。残りがどこから来たのか、わかりません","リンの心から","単位がありませんね。…でも、欄を空けておきます","練習の成果","それは五十八の中に含まれています。でも、ありがとうございます"],
+  ["win","プレーウから十二通続けてメッセージが来た。全部「あああああ」だけだ","喜んでいるという意味です。確認済みです。十二通は、とても喜んでいます","十三通返す","電話がかかってきました。副作用を計算に入れていませんでした","いい友だちだね","本人には言いません。二十通になるので"],
+  ["loss","リンが負けた試合のグラフを開いた。終盤で赤い線が落ちている","あの瞬間は見えていました。でも一秒ためらいました","一秒なら直せる","はい。…たった一秒なら、私のすべてが間違っていたわけではありませんね","グラフは休もう","ファイルを閉じました。予想より気分がいいです"],
+  ["loss","リンがカロリーを見ずにお菓子を二つ注文した","負けた日は、計算しなくていいことにしています","もう一つ頼む","上限を超えています。…でも計算していないので、超えたとは言えません","分け合う","最初の一口をどうぞ。食べて幸せそうな顔が見たいです"],
+  ["rain","雨がトタン屋根を叩く。リンは耳を澄ませ、指でリズムを追っている","規則性がまったくありません。十分聞いていますが、いらいらしません","ただ聞けばいいんだよ","ただ聞く。…できます。思ったより難しいですが、できます","目を閉じてみて","音が大きくなりました。あなたの呼吸も聞こえます"],
+  ["cold","熱いお茶でリンのめがねが曇った。拭かずにじっとしている","十一秒で自然に晴れます。その間、あなたはぼやけた塊です","手を振る","ぼやけた塊が手を振っています。…かわいいですね。あ、晴れました","拭こうか？","あと三秒です。でも、拭きたいなら止めません"],
+  ["hot","リンが日傘を開き、角度を計算してあなたの方へ傾けた","この角度なら、あなたは九割、私は六割が日陰です。最適です","同じくらいにしよう","もっと近くに立つ必要があります。…その条件をのみます","涼しいところへ行こう","四十歩先に冷房の効いた店があります。下見は済んでいます"],
+  ["","リンが上着のポケットからジグソーパズルのピースを取り出し、首をかしげた","千ピースの最後の一枚です。三日探しました。ずっと自分が持っていたんです","大事なものは案外近くにある","パズルには深すぎる言葉です。…でも、覚えておきます","何の絵？","空です。全面が青、千ピース。おすすめしません"],
+  ["","花売りの子に「オーケー」と答えたら、リンの手に花が一輪渡ってしまった","「聞こえました」という意味でした。買うとは言っていません","持ってると似合うよ","では、この間違いは良い結果になりました","代わりに払う","これでは、あなたが私に花をくれたように見えます。…これも偶然ですね"],
+  ["","本を抱えて一人で歩く生徒とすれ違い、リンの歩みが少しゆっくりになった","笑いかけてみました。口角が正しかったかは不明です","笑い返してたよ","はい。そういうのだけで十分な日もあります","昔のリンに似てた？","髪は私より短いです。それに、笑うのが上手です"],
+  ["","リンがダーツに挑戦。一投目は外れ、二投目も外れ、三投目は真ん中に刺さった","最初の二投はデータ収集です","あと五投集めよう","五本とも入りました。すみません、もうやめます","外れは外れだよ","四投目が外れたら認めます。…ほら、外れませんでした"],
+  ["","ゆっくり食べすぎてアイスが溶けた。リンが残念そうに見つめている","今日の気温は、見込みより高かったようです","こっちのと交換しよう","そちらは半分しかありませんが、まだアイスですね。…成立です","飲んじゃえば","ミルクシェイクです。名前を変えれば、失敗ではなくなります"]],
+ ploy:[
+  ["eat","プロイが大きな鶏もも入りの器を、黙ってあなたのと取り替えた","こっちの方が肉が多い。…食べて。痩せたでしょ","半分ずつにする","頑固だね。…いいよ、半分","ありがとう","お礼はいい。全部食べて"],
+  ["market","プロイが種の屋台で足を止め、対戦相手を選ぶみたいに袋をひとつずつ読んでいる","ナスか四角豆。植える場所はひとつ分。選んで","四角豆","つるが伸びるよ。高い支柱がいる。…じゃあ、作るの手伝って","両方","畑は小さいんだけど。…詰めてみる"],
+  ["temple","プロイは長いこと目を閉じて座っている。呼吸が静かで、あなたまでつられてしまう","ちょうど十分。一度も動かなかったね。いいよ","あと十分座る","一緒に黙って座れる人って、なかなかいないんだ","足がしびれた","ふふ。腕につかまって。ゆっくり立って"],
+  ["cafe","コーヒーを勧められたプロイは、見もせずにメニューの最後のお茶を指さした","お茶をちゃんと淹れられるコーヒー屋は少ない。ここは悪くない","同じのを頼む","葉が開くまで待って。急ぐと味がわからない","お茶もコーヒーも同じだよ","コラートの母さんの前で言ったら、カップを取り上げられるよ"],
+  ["river","プロイがハンドルから手を離し、両腕を広げて風を受ける。まっすぐ、少しも傾かない","子どものころ、バランスの練習をさせられた。…楽しいなんて、誰も教えてくれなかった","手を離してみる","遠くを見て。車輪は見ない。…いいね、三秒近くいった","転ばないでね","転んだら立つよ。でも、ありがとう"],
+  ["jog","プロイはあなたと同じ速さまで落とし、一周ずっと隣を走った","昔はみんな後ろを走ってた。…隣同士だと、景色がよく見える","待ってくれなくていいのに","待ってない。走ってる","毎朝こうやって走ろう","五時ね。…顔が青いよ。冗談。五時半"],
+  ["cat","子猫がプロイの足をよじ登る。無表情のまま、指をかませてやっている","いい牙だ。大きくなったら選手だね","笑ってるよ","違う。口の端が勝手に動いただけ","強くかまれないように","ファーのスパーリングに比べたら、何でもない"],
+  ["stars","プロイは腕枕で寝転び、古い歌を小さく口ずさんで、途中でやめた","…聞こえた？","続けて。誰もいないよ","一番だけ。ファーには言わないで","何の歌？","母さんがアイロンをかけるときに流してた歌。二人の年よりも古い"],
+  ["cook","プロイが自分の畑のトマトを、包丁も見ずにきっちり同じ厚さに切っていく","一番先に赤くなったやつ。一緒に食べる人がいる日まで取っておいた","最初の一切れはそのまま食べる","甘いでしょ。…毎朝五時に水をやってる。これがお返し","臼に入れて混ぜる","任せる。でも一個はクルー・デーンに残しておいて"],
+  ["spar","プロイがあなたの手首を取り、ミットをほんの少し立てた","こう持てば肩を壊さない。打つ方より、持つ方がよくけがするって知ってた？","一ラウンド持ちきる","次は全力。…受けたね。うまくなった","少し休んでいい？","いいよ。座って。肩をほぐすから、力を抜いて"],
+  ["","プロイは新刊の恋愛小説の表紙を見つめ、隣のムエタイ雑誌へ目をそらした","…雑誌を見てた","あれ、新刊？","四巻。主人公がいなくなったところ。…らしいよ。人から聞いた","両方買ってあげる","中が見えない袋にして。…ありがとう"],
+  ["","女の子の手から風船が離れた。プロイが跳んで、ひもをぎりぎりでつかむ","背が高いのも役に立つね","かっこいい","そんなに言うと、だめになるよ。…こっちがね","膝は大丈夫？","痛くない。両足で着地した。…先に聞いてくれて、ありがとう"],
+  ["","プロイはメニューを手に取り、そのままあなたに渡した","一日じゅう、どうするか聞かれてた。今は決めてほしい","好きなものを全部頼む","全部覚えてるんだ。一言も言ってないのに","一番変なものを頼む","ふふ、いいよ。残した方が皿洗いね"],
+  ["","あなたの靴ひもがほどけていた。気づく前に、プロイがしゃがんで結んでいる","二重にした。つまずかないように","自分で結べるよ","知ってる。…もう結んだけど","お姉さんがいるみたいだ","お姉さん、か。…うん、今日のところはそれで"],
+  ["","プロイが父親に畑の写真を送ると、三秒でスタンプが返ってきた","試合の結果より返事が早い","お父さん、会いたいんだよ","もう何枚か撮って送る。あなたが立ってるのも、入れていいよね","お父さんも野菜を育ててるの？","育てるのは下手。でも写真は全部とってある"],
+  ["","あの天才選手ですか、と声をかけられ、プロイはうなずいて歩き続けた","その天才、今朝サンドバッグを蹴り損ねて転んだ。誰も見てない","見られなくて残念","明日の五時、また転ぶかも。…見に来ていいよ","痛かった？","お尻が少し。プライドの方がもっと"],
+  ["","プロイが大きな木を指さし、てっぺんを見上げた","十歳のころ、こういう木に毎日登ってた。練習じゃない。逃げて、ぼんやりしてただけ","登ろうか","先に行って。受け止められるように。…そんな顔しない、本当にできるから","木の下に座るのもいいね","いいね。寄りかかって。木か肩か、選んで"],
+  ["","雨が落ちてきた。プロイが顔も見ずに上着を差し出す","着て。あなたが風邪をひくたび、大騒ぎになる","プロイは？","もう温まってる。今朝走ったから","二人でかぶる","少しゆっくり歩いて。歩幅を合わせないと"],
+  ["lov","プロイがあなたの横の壁に腕をつき、いつもより静かに顔を近づけた","すぐ赤くなるね。まだ何もしてないのに","からかってるでしょ","うん、からかってる。…半分はね","目をそらさない","度胸あるね。…今度は私の方が目をそらす番だ"],
+  ["lov","プロイの方が背が高いのに、体を傾けて、あなたの肩に頭をのせた","一日じゅう、みんなの姉さんだから。…ここで五分だけ","そっと髪をなでる","十分にする。気が変わった","その体勢、つらくない？","つらい。でも動かない"],
+  ["lov","プロイが湯のみを差し出した。自分が今飲んだ側が、あなたの方を向いている","飲んで。…わざと回した。気になってるなら言うけど","そこから飲む","本当にやるとは思わなかった。返して、熱いから。…お茶がね","反対側に回す","照れ屋だね。…いいよ、待てるから"],
+  ["lov","プロイが読みかけの恋愛小説を出し、角を折ったページを見せてくれた","ここで「追い出されるまでここにいる」って言うんだ。…古くさいよね。三回読んだけど","そのせりふを言ってみる","本は閉じた。もう読まなくていい。…本物を聞いたから","こういうの好きなんだ","誰にも言わないで。特にファーには"],
+  ["win","プロイがポケットからお金を出すと、メダルまで一緒に出てきた","これで水代を払うところだった","飾ればいいのに","歩くと音がするのが嫌で。…あなたが持ってて","いい試合だったね","三発目のパンチのこと？…うん、あれは気に入ってる"],
+  ["win","子どもが三人、プロイの後ろで歩き方を一歩ずつまねしている","振り向かないで。ばれてないと思ってるから","変な歩き方をしてみて","見てて。左、左、一回跳ぶ。…ふふ、みんなやった","憧れてるんだよ","知ってる。だから背筋を伸ばしてる。けっこう疲れるんだ"],
+  ["loss","プロイが無表情で肩に氷を当てている","あの日は相手が強かった。それだけ。…そんな心配そうな顔しなくていい","みんなにそう言ってるの？","ほかの人にはそこまで。あなたには、もう一言。…悔しい","氷を当ててあげる","そこ。…氷より優しいね"],
+  ["loss","プロイに誘われ、いつもの倍も遠回りして歩いている。理由は言わない","負けると歩きたくなる。…足が止まったら、練習に戻る","止まるまで一緒に歩く","まだ遠いよ。…一人じゃなくてよかった","口に出してもいいんだよ","今話してる。足で"],
+  ["rain","土砂降りになった。プロイは眺めて、満足そうにうなずく","よし。今日は水やりがいらない","文句を言うかと思った","走る人は文句を言う。育てる人は言わない。…今日は育てる人","野菜は傷まない？","溝を掘ってある。…あの子たちまで心配してくれて、ありがとう"],
+  ["cold","プロイが手袋を片方だけはめ、もう片方をあなたに差し出した","一組しかない。片方ずつ。歩きながら手を替えよう","空いた方の手は？","ポケットがある。…どっちのでもいい","両方プロイが使って","だめ。手がかじかむとミットが持てない。はめて"],
+  ["hot","プロイは大きなスイカを片手で持ち、汗ひとつかいていない","八キロ。…量ってない。腕でわかる","一緒に持つ","そっち持って。二人だと遅くなるね。それも悪くない","今切って食べよう","殴って割る？…冗談。包丁がある"],
+  ["","プロイが子どものグローブにサインし、名前の下に「5:00」と書いた","本気で強くなりたいなら、そのうち意味がわかる","厳しくない？","あの子、笑ってた。この数字に笑える子は遠くまで行く","こっちにも書いて","あなたのは「9:00」。…ちゃんと寝て"],
+  ["","プロイが扉を押さえている間に、七人続けて出ていった。誰も代わらない","店の人だと思われてる気がしてきた","代わりに押さえる","ありがとう。…七人は気づかなかった。あなたは気づいた","優しすぎるよ","腕が長いだけ"],
+  ["","どこかの家から九十年代の歌が聞こえる。プロイがつま先でリズムをとった","次のところ、母さんは毎回間違える。…聞いてて","お母さんの歌い方で歌って","（母親そっくりに間違えて歌い、笑う）…録音はなし","ここ、いいね","母さんが喜ぶよ。同じところが好きな人がいて"],
+  ["","バッタがあなたの肩に止まった。プロイが手を伸ばし、そっと弾いた","動かないで。…行った","ありがとう、びっくりした","昔、パイリンを驚かそうとした。叫びもしないで、箱に入れて名前をつけてた","顔に触られるのかと思った","触るときは、先に言う"],
+  ["","あなたの三度目のあくびを見て、プロイは黙って近道へ曲がった","昨日、帳簿は何時に終わった？","夜中の一時","今夜は十時。…頼んでない。言ってるだけ","全然眠くないよ","四回目のあくび。数えてるから"]],
+ fah:[
+  ["eat","ファーが四杯目の唐辛子を入れた。顔は赤くなってきたが、胸は張ったままだ","ファーより先に泣いたら、あんたのおごりだからね！","五杯目を入れる","うわっ、正気！？おばちゃん！氷水二つ、急いで！","普通に払うよ","簡単に降参したらつまんない。…でも、ありがと"],
+  ["market","コルク銃の屋台でファーがねらいを定め、人形を三つ続けて倒した。拍手が起こる","どれがほしい？言って、ファーが落としてあげる","小さい猫","小さいのが一番難しいんだって！…取った！はい、なくさないでよ","自分の好きなのを","ピンクのうさぎ。おばあちゃんにあげるの！本当におばあちゃんに！"],
+  ["temple","ファーは仏さまの前でじっとしていたが、一分もしないうちに足がそわそわし始めた","お祈り終わり。ひとつだけお願いした。すっごく短いやつ","おばあちゃんが元気でいますように？","盗み聞きしたの！？心の中で言ったのに！","勝てますように？","勝つのは自分でできる。仏さまに頼むことじゃないし"],
+  ["cafe","ファーが紙ナプキンに絵を描いている。めがねをかけてコーヒーを持った虎だ","この子の名前はマネージャー。寝坊する虎","もらっていい？","ただの紙ナプキンだよ。…それで口を拭かないでよね","寝坊なんてしてない","あんたの朝九時は、ファーのお昼だから！"],
+  ["river","自転車のチェーンが外れた。ファーがしゃがみ、五秒で戻す。手は油で真っ黒だ","できた！チェーンがゆるんでる。今度ファーの家に持ってきて","手を拭いてあげる","ちょっと、いいって！タオルが汚れる…ほら、汚れたじゃん","うまいね、どこで習ったの？","ジョー兄さん。授業料は犬三匹のシャンプー"],
+  ["jog","ファーは三つ数える前に飛び出し、振り返って舌を出した","さん！遅い！あの大きな木に着くのが後の方が、子犬ね！","芝生を横切って近道する","あっ、ずるい！…あはは！いいよ、一回だけ許す","のんびり歩いていく","子犬が来た。ほら、鳴いてみて"],
+  ["cat","猫が全部ファーのところへ来る。迷惑そうな顔をしながら、座って全員を登らせている","ほかの人のとこ行きなよ！…そっとだってば、服に爪が引っかかってる","猫は優しい人がわかるんだ","優しくない！ファーは怖いの！…ほら、足の上で寝ちゃったし","どかそうか？","だめ！起きちゃう"],
+  ["stars","ファーはペンの先をかみ、ノートに星から星へ線を引いていく","ほら、こうつなぐと虎。しっぽが山の上に来てる","隣に小さいのも描いて","子虎？あはは、いいよ。そしたら一匹で座ってなくていいもんね","猫に見える","下で寝たいわけ！？"],
+  ["cook","ファーが強くつぶしすぎて臼が歩きだす。足で押さえるはめになった","前に働いてた焼肉屋のやり方。早くつぶして早く出せば、誰も文句言わない！","臼を押さえる","しっかり持って！…ちょっと、手！危なかった、心臓止まるかと思った","あとで皿を洗うよ","うわ、最高の申し出。皿洗いは一生分やったから"],
+  ["spar","ファーがラウンドの途中で構えを左右入れ替え、眉を上げてみせた","今の、だまされたでしょ？だまされたって言って！","だまされた。逆に動いた","あはは！メモしといて。ファーが考えた技だよ。名前はまだない","肩が動いたのが見えた","うそ、どっちの肩？教えて、もう一回！"],
+  ["","焼肉屋のおばさんが遠くから「ファーちゃん！」と叫び、肉の袋を押しつけてきた","おばちゃん！もうここで働いてないんだから、いいってば！","もらっておきなよ、喜んでるから","わかった、おばちゃん。今度皿洗いに来るよ。一日だけだからね！","すごく大事にされてるね","わかってるよ。…そんな大声で言わないで"],
+  ["","パンクした自転車を押す子を見て、ファーは何も聞かずに自転車をひっくり返した","どこが痛いのか、ファー先生に言ってごらん。…うわ、でっかい釘","懐中電灯で照らす","もうちょっと傾けて。よし、いい助手だ。給料はアイスね","修理代はいくら？","笑顔ひとつ。…待って！今の、絶対誰にも言わないで！"],
+  ["","ファーがクレーンゲームに六枚目のコインを入れ、ガラスを叩いた","絶対インチキ！このアーム、酔っぱらったクルー・デーンの首より弱い！","もう一枚渡す","取れた！取れたー！…こほん。まあ、ファーの実力だけど","もうやめよう、破産する","氷水代の五バーツは残してある。計算済みだって"],
+  ["","おばあちゃんから電話だ。ファーは背を向け、声が半分になった","うん、おばあちゃん、食べたよ。ジムの人といる…違う！そういうんじゃないってば！","おばあちゃんに大声であいさつする","大笑いしてる！ナムプリックを食べに連れておいでって。どうしてくれるの","静かに待つ","何か見た？…見てないよね。よし"],
+  ["","髪留めの屋台で、ファーは銀の星を髪に当ててみて、慌てて戻した","値段を見ただけ！これ、高すぎない？","すごく似合ってる","目が悪くなったんじゃない？貸して。間違ってるって証明するために買うから","二十バーツなら高くないよ","じゃあ二つ。…もうひとつはカティに！ファーからって言わないで"],
+  ["","ジョー兄さんから新しい図案が届いた。ファーは線を一本ずつ拡大して見ている","しっぽが硬い。本物の虎はこう立たないの。どれがいいと思う？","ファーが描いてるやつの方がいい","まだできてないし！いつ見たの！…本当にいいと思う？","左のやつ","見る目あるね。ファーも左。しっぽだけちょっと直してあげよう"],
+  ["","塀の中で大きな犬がほえている。ファーがほえ返すと、犬が黙った","ね、同じ言葉で話さないと","ほえ方を教えて","おなかから出すの。ワン！…弱い。それじゃ子犬も聞かないよ","みんな見てるよ","見せとけばいいの。この子はもうファーの友達"],
+  ["","ファーが両腕を広げ、綱渡りみたいに歩道のふちを歩いている","あの電柱まで行く前に落ちたら、質問ひとつ答えてあげる。何でもいいよ","は今日楽しかったかと聞いてきた","簡単すぎない？楽しいに決まってるじゃん！でなきゃ、こんなにゆっくり歩かないし","軽く押す","ちょっと！反則！…いいよ、聞いて。ひとつだけだからね"],
+  ["lov","ファーがあなたの小指に指をからめ、看板を読むふりをしている","何も言わないで！今、読んでるんだから","黙って、強く結び返す","この看板、長いね。…もうちょっと読む","左官屋の求人だけど","左官に興味があるの！何か文句ある！？"],
+  ["lov","ファーがヘルメットを投げてよこした。新品で、小さな虎のステッカーがついている","これ、あんたの。誰にも貸さないで。ステッカーもファーが描いた","すぐかぶる","ちょっとかっこよくなった。ちょっとだけ！乗って。しっかりつかまらないと落ちるよ","そっちの柄は？","そ、それは…同じやつ。うるさい！"],
+  ["lov","道中ずっと練習の愚痴を言っていたファーが、途中でぴたりと止まった","本当に聞いてるんだ。ファーが愚痴ると、みんな逃げるのに","ファーの愚痴、好きだよ","そんなこと言われたら、もう愚痴れないじゃん！…ほんとにもう","聞いてるよ、クルー・デーンのところまで来た","覚えてる！じゃあ続きね、クルー・デーンがさ、クルー・デーンが！"],
+  ["lov","ファーが背伸びしてあなたの髪に星の髪留めをつけ、下がって眺めた","あははは！すっごくかわいい！…あ、髪留めがね","ファーもつけて","おそろいだ。通りすがりのみんな、見ないでよね！","一日つけておく","本気？…あんたには毎回負ける"],
+  ["win","ファーが肩で風を切って歩き、スマホで自分の入場曲を流している","みんな道を開けて！この通りのチャンピオンのお通りだよ！","ボディーガードみたいについていく","あはははは！もっと怖い顔して！いいね！採用！","音を少し下げて","あとちょっとだけ！ここが一番かっこいいの"],
+  ["win","近所の人から、空のお皿を持ったおばあちゃんの写真が届いた","試合の結果を聞いて、ご飯を二皿食べたって。…いつもは全然食べないのに","じゃあもっと勝たないと","だね！おばあちゃんをまるまる太らせるから、見てて","会いに行く？","明日の朝！焼き豚串を持ってく。脂身のとこが好きなの"],
+  ["loss","ファーが空き缶を蹴りながら歩き、毎回拾ってごみ箱に入れている","怒ってないから！何か蹴りたいだけ","もっと空き缶を探してくる","あんたって人は。…並べて。一発で三つ飛ばすから","怒ってもいいんだよ","自分にちょっとだけ。…ちょっとだけだってば"],
+  ["loss","ファーが虎を描いている。この子は耳に包帯を巻いていた","この子は負けたの。でも目を見て、まだあきらめてない","仲間も描いてあげて","いいよ。こっちは氷のバケツを持ってる。あんたにそっくり","ファーに似てる","似てない！ファーの耳は無事。…痛いのはほっぺ"],
+  ["rain","遠くで雷が鳴った。ファーはぴたりと止まり、しゃがんで靴ひもを結び始めた","ほどけただけ！両方とも！","一緒にしゃがむ","ちょっとかかるよ。…このひも、頑固だから","中に入ろう","濡れるのが怖いんでしょ！…行くなら行くけど。腕につかまって、迷子になるから"],
+  ["cold","ファーがフードのひもを絞り、鼻しか見えない","寒い！誰がこんなに寒くしていいって言ったの！","焼き芋を買ってあげる","あつあつ！まずポケットで手を温めてから食べる。一石二鳥！","ひもをもっときつく締める","むぐっ！見えない！責任持って連れてってよ！"],
+  ["hot","ファーが日陰のコンクリートに大の字になって動かない","ここが一番涼しい。ファー、ここに住民票を移す","隣に寝転ぶ","涼しいでしょ！通る人、踏まないでね！","アイスを買いに行こう","アイス？…住民票は後でもいいか"],
+  ["","ファーが店先のかごのオウムと言い合いをしている","向こうが先に言ったの！「高すぎ」って！","値切ってみたら？","「まけて！」…「まけない」だって！飼い主の教育がすごい","鳥はしゃべってるだけだよ","鳥の味方するわけ！？"],
+  ["","ファーが子どもに借りたシャボン玉を吹く。頭と同じくらい大きい","動かないで！息しないで！…割れちゃった。あんたの息が強すぎ","やらせて","うわ、ファーのより大きい！まぐれだよ、貸して、もう一回勝負","返してあげなよ","あと一個！ねえ、あと一個だけいい？"],
+  ["","ファーが放置された古いバイクの前で止まり、タンクをそっとなでた","この子、まだ死んでない。誰も音を聞いてあげてないだけ","直せる？","二週間！持ち主が売ってくれるなら、今日からお金ためる","さびだらけだよ","さびは外側だけ。中はまだいい。人もそうでしょ。…クルー・デーンの話ね！"],
+  ["","ファーがイヤホンを片方くれた。甘い曲が流れたとたん、慌てて飛ばした","今のは広告！ファーはああいうの聞かないから！","戻して聞く","ちょっと！…いいよ、聞けば。ここ、いいよね。みんなが言ってるだけだけど","次の曲、いいね","でしょ！こういうギターがファーなの"],
+  ["","ファーが断りもなく、あなたのスマホの裏に虎のステッカーを貼った","盗難防止！見た人はみんな、ファーの知り合いだってわかるでしょ","もう一枚ほしい","二枚も！？…いいよ、これは笑ってるやつ。レアなんだから","曲がってる","芸術って言うの！"]],
+};
+/* small wordless moments, one each time once her questions have all been asked */
+const HANG_QUIET={
+ kati:["カティは話しながらバンデージを巻き、巻き終わるとほどいて、また巻く。それを三回くり返した",
+  "カティが、初勝利のあとヌンと行った店を指さした。あの日はご飯を四皿食べたそうだ",
+  "店のガラスに映る自分に向かって、カティが構えをとる。ガラスの中のあなたに気づいて、慌てて手を下ろした",
+  "カティがイヤホンを片方くれた。一曲目はピー・チャワー。二曲目もピー・チャワーだった",
+  "朝ご飯を食べたか聞かれた。まだだと答えると、カティはすぐ引き返して、もち米と焼き豚串を買ってきた",
+  "カティが赤い葉を一枚拾ってポケットに入れた。自分のコーナーの色だという",
+  "カティが今朝クルー・デーンに叱られた話をする。声まねがそっくりで、後ろの人が振り返った"],
+ mali:["マリがドラマの主題歌を口ずさむ。悲しいところで歌が止まり、鼻をすする音がした",
+  "マリが油断したあなたの写真をこっそり撮り、「この顔見て」と家族のグループに送った",
+  "マリが泣いている子にお菓子を分け、しゃっくりが出るまで変な顔をしてみせた",
+  "マリが南部の言葉をひとつ教えてくれた。あなたが間違えると、腕につかまって笑い転げた",
+  "マリが母親のマンゴーを選んでいる。ひとつずつ匂いをかいで、大事なことのようにあなたにもかがせてくれる",
+  "マリは手の中のおつりを数え、多かった五バーツを返しに戻っていった",
+  "マリが静かに夕日を見て、チャイヤーの塩卵の黄身とちょうど同じ色だと言った"],
+ rin:["リンがプレーウから届いた面白画像を見せ、真剣な顔で一行ずつ笑いどころを解説してくれた",
+  "リンはいつも道の端を歩く。日陰の側をあなたに空けてくれていたことに、今気づいた",
+  "リンはお寺の由来書きを一行残らず読み、二文にまとめて聞かせてくれた",
+  "リンがノートに水をこぼした。落ち着いて乾くのを見届け、「このページには物語がある」と書いた",
+  "リンはルービックキューブを四十秒でそろえ、また崩して、黙ってあなたに渡した",
+  "何時間寝たか聞かれた。答えると、リンは牛乳パックを差し出し、それきり何も言わなかった",
+  "リンがスマホを見て微笑んでいる。ちらりと見えたのは、ジムの集合写真だった"],
+ ploy:["プロイは道の木の名札を全部読んで、あなたが好きだと言った木の名前を覚えていた",
+  "転がってきたボールをプロイが片足で止め、三回リフティングして、何事もなかったように子どもへ蹴り返した",
+  "プロイがあなたを先に歩かせた。たまには誰かについて歩くのも気楽でいい、と言う",
+  "汗をかいたと気づく前に、プロイがタオルを差し出していた",
+  "プロイは目を閉じて風に当たっている。立とうとすると、目を閉じたまま「あと五分」と言った",
+  "プロイが果物を二袋買った。ひとつは後輩に。もうひとつは、何も言わずあなたの膝に置いた",
+  "学生時代の後輩がプロイに駆け寄ってきた。「うん」とだけ答えたが、「伝説の先輩」と呼ばれて耳が少し赤くなった"],
+ fah:["ファーは歩きながら柵を一本ずつ触っていく。一本飛ばすと、わざわざ戻って触った",
+  "通り過ぎた車の音を聞いて、ファーがプラグの寿命だと言った。三百メートル先で、本当に止まった",
+  "ファーが自分の試合ポスターにひげを描き、しばらく作品を眺めていた",
+  "ファーが眠っている子犬に帽子をかぶせ、振り返って「しーっ」と言った",
+  "ファーが先にアイスを食べ終え、あなたのをじっと見ている。渡すまで見ていた",
+  "ファーが虎の頭みたいな形の石をポケットに入れた。ジョー兄さんの店の前に置くそうだ",
+  "あなたの冗談にファーが大声で笑い、慌てて「面白くないし」と言った"],
+};
+/* the five little surprises on the way (rain, fan, vendor, cat, rival) answered in her own voice: two replies each */
+const TWIST_SAY={
+ rin:["…ありがとうございます。でも、今あなたは私の二倍濡れています","まったく合理的ではありません。…はい、走りましょう","私、正しく笑えていますか。…合っているそうです。よかった","サインは四秒で終わります。あの子のための時間はあります","花輪はいい香りです。質問の方は、ノーコメントで","結論が早すぎます。まだデータが足りません。…ですよね？","知らない人二人におなかを見せるなんて、危機管理がひどすぎます。…かわいい","どこが似ていますか。三点挙げてください","言い返さずにいてくれて、ありがとうございます。私の答えはリングの上です","声が大きすぎます。…でも、内容は正確です"],
+ ploy:["自分でかぶりなよ。…ありがとう","いいよ、走ろう。滑らないでね","試合より緊張する。…ちょっとここにいて","大丈夫、書けるよ。おいで","恋人じゃない。…でもこの花輪はもらっておく","あの人、からかうのがうまいね。そっちも赤いよ","あなたのことも選んだんだ。見る目がある猫だね","どこが太ってるって？もう一回言って","そうやって立っててくれるだけでいい。…ありがとう","もう十分。あの子たちはまだ若い。…いい言い方だったけどね"],
+ fah:["あんたがびしょ濡れじゃん！…ありがと","行くよ！後に着いた方がおかゆをおごる！","手が震える…ファー、自分の名前間違えてない？","追い返さないで！おいで、書いてあげる。虎の絵もつけるから","恋人じゃないってば、おばちゃん！…貸して、花がつぶれる","適当なこと言って！ね？…ね、そうでしょ","このおなか見て！あ、あんたのことも好きみたい","はあ！？太ってる！？一人で歩いて帰って！","ふん、落ち着いてるじゃん。続きはファーがリングでやるから","あはは！いいね！次はファーに言わせて"],
+};
+if(typeof DATE_TWISTS!=="undefined")DATE_TWISTS.forEach((T,i)=>T.choice.forEach((c,j)=>{c.by={};for(const id in TWIST_SAY)c.by[id]=TWIST_SAY[id][i*2+j];}));
+/* season by the game's calendar: week 1 is June */
+const HANG_ON=["帰り道、","散歩の続きで、","別れ際、"],HANG_OUT="一緒に水を買いに出た道で、";
+const hangNow=(G,id,act)=>{const w=G.week,k=[];if(recentRes(G,id,"W"))k.push("win");if(recentRes(G,id,"L"))k.push("loss");k.push(w<=18||w>=51?(act==="stars"?"":"rain"):w>=24&&w<=36?"cold":w>=39&&w<=50?"hot":"");return k.filter(Boolean);};
+/* which row plays next: something about right now (a fight just won or lost, the weather) now and then, else this place first, then (as a couple) every other time one of the couple rows, then anywhere; when all are heard, the one she said longest ago */
+function hangBeat(G,f,act){const L=HANG_BEATS[f.id];if(!L)return null;const lov=romOf(G,f.id),H=f.hb=f.hb||[],n=f.hbN=(f.hbN||0)+1;
+  const ix=k=>L.map((x,i)=>x[0]===k?i:-1).filter(i=>i>=0),A=ix(act),V=lov?ix("lov"):[],W=ix(""),un=a=>a.filter(i=>!H.includes(i));
+  const T=hangNow(G,f.id,act).flatMap(ix),mix=n%2?[A,W]:[W,A];let c=[];for(const a of [...(n%3===0||T.some(i=>/win|loss/.test(L[i][0])&&!H.includes(i))?[T]:[]),...(lov&&n%2?[V,...mix]:[...mix,V]),T]){c=un(a);if(c.length)break;}
+  if(!c.length)c=[...A,...V,...W,...T].sort((a,b)=>H.indexOf(a)-H.indexOf(b)).slice(0,1);if(!c.length)return null;
+  const i=c[Math.floor(Math.random()*c.length)];f.hb=H.filter(x=>x!==i).concat([i]);const x=L[i],pre=x[0]===act||x[0]==="lov"?"":["stars","cook","spar"].includes(act)?HANG_OUT:HANG_ON[n%3];return {n:pre+x[1],q:x[2],o:[[x[3],2,x[4]],[x[5],1,x[6]]],lov:x[0]==="lov"};}
+/* a small scene with one choice, for the outings that used to be three short ones in rotation */
+const hangScene=(id,x,b)=>[{n:"nar",t:x[1],bg:x[0]},{n:id,f:"happy",l:"casual",t:x[2],choice:[{t:x[3],b:b,then:[{n:id,f:"flustered",l:"casual",t:x[4]}]},{t:x[5],b:b-1,then:[{n:id,f:"happy",l:"casual",t:x[6]}]}]}];
+const XL_MORE={
+ prod_B:[
+  ["market","バイヨックが舟そばの屋台の前で、三度目のメニューを読んでいる。後ろの人がそわそわし始めた","麺が六種類ある。…どうして六種類もあるの","目をつぶって指さす","細い米の麺。…おいしい。私が選んだ。私の手が選んだ","代わりに注文する","次は自分でやらせて。今日は並んでる人が多いから"],
+  ["camp_day","バイヨックが、光のもれる破れたミットにフィルムカメラを向け、シャッターが鳴るまで息を止めた","残り二枚。…そこに立って。動かないで","じっと立つ","撮れた。三十五枚目。裏に名前を書いておく","今度はこっちが撮るよ","私、自分の写真には一度も写ってない。…ここを押して。そっと"],
+  ["camp","バイヨックが自転車を押して、あなたの前で止まった。膝にはキャラクターの絆創膏が二枚","もう乗れるって言われた。まだ信じてない。見てて","サドルを持って走る","離した？…いつ離したの。私、乗ってる！","庭の端で待つ","待ってる人がいると、勝手にまっすぐ進む。…不思議"],
+  ["river","バイヨックは川辺に絵の具を並べ、筆をひたすと、紙よりも長く水面を見つめた","水に自分の色はない。空の色を借りてる。あの雲が行くまで待たないと","一緒に待つ","雲、行った。…あとどれくらいって、一度も聞かなかったね。ありがとう","描いてくれる？","もう左の隅にいる。小さく。よく見て"],
+  ["kitchen","バイヨックが生姜を同じ細さに刻んでいく。ジムの料理係より速い","ばあちゃんに習った。手が透けるくらい薄く。やってみる？","刻んでみる","指くらい太い。でも、生姜が太い人は優しいってばあちゃんが言ってた。…今作った","食べる方がいい","味見役も大事。これ食べて、正直に言って"],
+  ["gym_night","バイヨックがクルー・デーンの歩き方をそっくりまねる。こわばった膝も、後ろに組んだ手も","誰でしょう","クルー・デーン","当たり。…もうできない。あなたの後ろに立ってる","こっちのまねもして","時計を見て、ため息をついて、みんなには笑う。…毎晩そうしてるよ"],
+  ["food","バイヨックのおばあさんがあなたに卵を二つ足し、孫の視線には気づかないふりをした","半熟が好きなの、覚えてるんだって。…私の好みは、誰も聞かない","どんなのが好き？","固ゆで。…聞いてくれてありがとう。私も今知った","一つ分けてあげる","じゃあ生姜を分ける。…これで同じ"],
+  ["camp_night","バイヨックが小さなノートを二人の間に置いた。最後のページに、好きなものが三つ書いてある","フィルム。生姜。朝。…四つ目がほしいけど、思いつかない","急がなくていい。そのうち来る","書いた。まだ読まないで。私が帰ってから","一緒に考えようか","もう手伝ってる。そこに座ってるだけで"]],
+ pailin:[
+  ["cafe","パイリンが一枚の紙を差し出した。「カフェ評価表」、全部で十問ある","最後の一問はあなたが記入してください。また来たいですか","「はい」に印をつける","この紙は保管します。統計のためではなく","先にそっちの答えを見せて","店に入る前に、もう記入済みです"],
+  ["food","隣の席のおじさんに腕相撲を挑まれ、パイリンはゆっくり箸を置いた","私が勝ったら、あの方の面目をつぶしてしまうでしょうか","勝っちゃえ","四秒でした。笑って、飲み物をおごってくれました。…うれしいものですね","代わりにやる","負けましたね。でも自分が勝つより、あなたが誇らしいです"],
+  ["river","パイリンが腕時計を二つ外し、父親の古い一つだけを残した","今日は計りません。飛行機を降りたときに決めました","ゆっくり歩こう","数字がないと、水の音が大きく聞こえますね","その一つは？","これは時間を知らせる時計ではありません。待っている人がいると、教えてくれるんです"],
+  ["camp","パイリンが木の陰から練習を見ている。背が高いので、門のあたりからもう見えていた","二時からここにいること、プロイには言わないでください","声をかけなよ","向こうが先に手を振りました。二時から気づいていたそうです","一緒に隠れる","一本の木に二人。見つかる確率は百パーセントです"],
+  ["market","パイリンがお菓子屋の前を三回通り、ココナッツケーキの前で止まった","チームへの差し入れです。メンバーは私一人ですが","二つください","では、これでメンバーは二人です。採用手続きは短いんです","今ここで食べよう","道ばたで立ったまま、お皿もなしで。…こんなこと、したことがありません"],
+  ["cafe","隣の席の客が店員に声を荒らげている。パイリンがカップを置いた","三十秒ください","隣に立つ","十九秒でした。二人の方が早いですね。店員さんに謝ってくれました","店員さんにケーキを頼む","あなたはケーキで、私はストップウォッチで解決する。いいチームですね"],
+  ["gym_night","パイリンがジムのサンドバッグを試した。一発で鎖がきしむ","今のは半分の力です。…新しい鎖を買いましょうか","全力でどうぞ","すみません、外れました。…でも私、笑っていますよね？","サンドバッグを支える","あなたが支えているなら、手加減します。サンドバッグが心配だからではありません"],
+  ["night","帰り道で車がパンクした。あなたが懐中電灯を見つける前に、パイリンが交換を終えていた","六分十秒。いつもより遅いです。見られていたので","古いタイヤを持ち上げる","ありがとうございます。普通は「どいて」と言われるんです。あなたは一言も言いませんでした","できないことってあるの？","あなたといるとき、平気な顔をすることです。…雨が来ます。乗ってください"]],
+};
+if(typeof XL_AGAIN!=="undefined")for(const id in XL_MORE)XL_AGAIN[id].push(...XL_MORE[id].map(x=>({bg:x[0],steps:()=>hangScene(id,x,0)})));
+if(typeof TR_SAY!=="undefined")Object.assign(TR_SAY,{
+ prod_B:{rest:["休み。…あまり得意じゃないけど、やってみる"],prep:["試合が近い。相手の動きは全部覚えた"],tired:["足が重い。…まだ数えられる"],again:["同じの。技は全部覚えてる"],balanced:["全部を少しずつ。…絵の具を混ぜるみたい"],punch:["パンチ。百回、それから水"],kick:["キック。一番得意"],knee:["膝。…そんなに近くか。いいよ"],elbow:["肘。マリがやるのを見た。やってみる"],defense:["防御。まず相手の動きを見る"],cond:["走る。朝は空気がいい"],heavy:["強め。…いいけど、寝る前に絵を描かせて"],light:["軽め。これ、好き"]},
+ pailin:{rest:["休むのも練習のうちです。みんなにそう言ってきました。今度は自分の番ですね"],prep:["計画は明確です。あとは実行するだけ"],tired:["データは「減らせ」と言っています。…でも、まだいけます"],again:["同じメニュー。結果を信じてくれているんですね"],balanced:["バランス型、いいですね。へこみのないグラフが好きです"],punch:["パンチですか。予備の鎖を用意しておいてください"],kick:["キックですね。忘れていないところを、父に見せます"],knee:["接近戦ですね。手加減します。…努力します"],elbow:["肘ですね。短い距離、力より角度です"],defense:["カウンターですね。三拍待って、一度で返します"],cond:["走ります。時計は一つで十分です"],heavy:["強めですね。あなたの指示だと記録しておきます"],light:["今日は軽く、試合の日に強く"]},
+});
+CTALK_DAY.push(
+ [["k","わたしの水、誰か飲みました！？"],["f","この赤いやつ？もう空だよ"]],
+ [["m","今日はすっぱいカレーですよ"],["f","マジ！？じゃあ、あと百回蹴れる"]],
+ [["r","カティ、今朝サンドバッグに笑いかけてましたね"],["k","今日はまっすぐ下がってたので！"]],
+ [["p","唐辛子に水をやったの、誰？"],["m","マリです"],["p","…ありがとう。しゃんとしてた"]],
+ [["f","リン姉！すごろくしない？"],["r","しません。…二回だけです"]],
+ [["k","クルー・デーン、膝はどうですか？"],["c","お前のガードよりましだ！"]],
+ [["s","ファー姉、その虎の名前は？"],["f","まだない。つけてよ"],["s","焼き豚！"]],
+ [["m","リン姉、37かける12は？"],["r","444です"],["m","マリの方が半秒早かったです！"]],
+ [["c","ワシのバナナを食べたのは誰だ！"],["k","わたしじゃないです！"],["f","ファーも違う！"],["c","二人とも口についとる！"]],
+ [["p","カティ、背筋"],["k","伸びてます！"],["p","もっと"],["k","後ろに倒れちゃいます！"]],
+ [["r","今日はけが人なしです。とてもいいですね"],["c","早く木を叩け！"]],
+ [["f","マリ、昨日のドラマどうなった？"],["m","ファー姉も見てるんですか！？"],["f","み、見てない！聞いただけ！"]],
+ [["b","ファー、靴ひもの結び方が逆"],["f","逆とかあるの！？"]],
+ [["m","バイヨック姉、マリも撮ってください"],["b","もう撮った。あくびしてるところ"]],
+ [["b","冗談を思いついた"],["k","聞かせて、バイヨック！"],["b","…忘れた"]],
+ [["pailin","こんにちは。通りかかっただけです"],["p","バンコクから？"]],
+ [["c","鎖を切ったのは誰だ"],["pailin","…新しいのを注文しました"]],
+ [["pailin","プロイ、ご飯食べた？"],["p","それ聞くの三回目だよ"]],
+ [["f","パイリン姉、腕相撲しよう！"],["pailin","本当にいいんですね"],["f","…また今度"]],
+ [["m","パイリン姉、一番甘い果物はどのお店ですか"],["pailin","左から二番目です。測りました"]]);
+CTALK_NIGHT.push(
+ [["k","ジムの電気、消しました？"],["p","消した。寝な"]],
+ [["f","誰か歌ってる？"],["p","…風だよ"]],
+ [["m","おなかすいた"],["r","もう十時です"],["m","半分だけ…"]],
+ [["c","まだ起きとるのは誰だ！"],["k","もう寝てます！"]]);
+/* more small moments at the end of a date (twelve now): the first answer leans towards love, the second towards friendship */
+DATE_MOM.push(
+ {t:()=>"かき氷屋のおばさんが、スプーンはいくつかと聞いた",a:["一本で十分",n=>`${n}は先にあなたへスプーンを渡し、それから同じ側を自分もすくった`],b:["大きいバケツで、ジムのみんなの分も",n=>`${n}は溶ける前にとバケツを抱えて走った。歓声が通りまで聞こえてくる`]},
+ {t:()=>"最終のソンテウは席が二つ、向かい合わせに空いている",a:["二人並んで手すりにつかまる",n=>`${n}は曲がるたびにあなたの服のすそをつかみ、手すりを握るふりをした`],b:["別々に座って変顔で勝負する",n=>`${n}の変顔に隣のおばあさんが笑いだし、勝負に加わった`]},
+ {t:()=>"道ばたに古い木のブランコベンチがあり、ちょうど空いていた",a:["座って一緒に街の灯りを見る",n=>`${n}はあなたに合わせてゆっくり足を揺らす。どちらも先に立とうとしない`],b:["思いきり高くこぐ。先に怖がった方の負け",n=>`${n}は高く上がった瞬間に叫び、すぐもう一回とせがんだ`]},
+ {t:()=>"Tシャツの店に、同じ柄が最後の二枚残っていた",a:["一枚ずつ買う",n=>`${n}は丁寧にたたんで袋に入れ、いつ一緒に着るのかと小さな声で聞いた`],b:["ジム全員分を追加で注文する",n=>`${n}は記憶だけで全員のサイズを書き出し、クルー・デーンのは一番大きいのだと言った`]},
+ {t:()=>"道ばたの東屋に、来訪者ノートとペンが置いてあった",a:["二人の名前を同じ行に書く",n=>`${n}はその行を長いこと見つめ、日付を書き足した`],b:["「シリチャイジム参上！」と書く",n=>`${n}は続けてグローブの絵を描き、みんなの分までサインした`]},
+ {t:()=>"帰り道、通り一帯が停電した。残ったのは月明かりだけだ",a:["ゆっくり歩いて、腕を差し出す",n=>`${n}はあなたの腕につかまり、灯りが戻っても離さなかった`],b:["スマホのライトをつけて、クルー・デーンの怪談を話す",n=>`${n}は怖さを忘れるほど笑い、もっと怖い話を自分から始めた`]});
 

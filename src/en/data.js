@@ -36,7 +36,7 @@ const PROFILES={
   story:"Her mother walked out on a stormy night when Fah was small. Her father drank and was in debt, but he was a good dad. Debt collectors came to her school, so she worked from a young age at a moo kata place and a bar. She once stepped in to save a friend from a teen biker gang and was badly hurt, which is why she took up Muay Thai · Her father died of cancer when she was fourteen; Grandma took her in and took her to get the tiger tattoo at fifteen, saying a tiger means protection, not ferocity.",
   secret:"Terrified of thunder, even though her name means sky · Deep down she wants to be a sweet, gentle girl, but boys tend to be scared of her and look away"},
 };
-const COACH={name:"Coach Daeng",color:"#c98a5a"};
+const COACH={name:"Kru Daeng",color:"#c98a5a"};
 // unlock thresholds (bond)
 const UNLOCK={blood:15,bday:15,hobby:15,personality:25,story:45,likesAll:55,dislikesAll:70,secret:80};
 

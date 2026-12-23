@@ -7,7 +7,7 @@ const ME=G=>G.player.name,
  MEM=(G,k)=>{G.mem=G.mem||{};G.mem[k]=absWeek(G);}, HAS=(G,k,gap)=>G.mem&&G.mem[k]!==undefined&&absWeek(G)-G.mem[k]>=(gap||0),
  CALL=(G,id)=>{const f=G.F[id],b=f?f.bond||0:0;if(isLov(G,id)||b>=75)return G.player.name;if(b>=40&&Math.random()<.35)return G.player.name;return "Manager";}, PR=G=>G.player.gender==="m"?"":"", PA=G=>G.player.gender==="m"?"":"It is";
 const SPK={kati:{name:"Kati",color:"#e23b4e"},mali:{name:"Mali",color:"#4a7fe0"},rin:{name:"Rin",color:"#3fae6a"},
-  ploy:{name:"Ploy",color:"#9b62e0"},fah:{name:"Fah",color:"#e7b443"},pailin:{name:"Pailin",color:"#8e4ac3"},baibua:{name:"Baibua",color:"#e86fa0"},tabtim:{name:"Tabtim",color:"#d23246"},alicia:{name:"Alicia",color:"#2f62c8"},chaba:{name:"Chaba",color:"#1f9a7a"},lada:{name:"Ladda",color:"#3ddc84"},coach:{get name(){return typeof coachNm==="function"?coachNm():"Coach Daeng";},get color(){return typeof qCoachOn==="function"&&qCoachOn()?"#2fb7a8":"#c98a5a";}},nar:{name:""},me:{name:"(You)"}};
+  ploy:{name:"Ploy",color:"#9b62e0"},fah:{name:"Fah",color:"#e7b443"},pailin:{name:"Pailin",color:"#8e4ac3"},baibua:{name:"Baibua",color:"#e86fa0"},tabtim:{name:"Tabtim",color:"#d23246"},alicia:{name:"Alicia",color:"#2f62c8"},chaba:{name:"Chaba",color:"#1f9a7a"},lada:{name:"Ladda",color:"#3ddc84"},coach:{get name(){return typeof coachNm==="function"?coachNm():"Kru Daeng";},get color(){return typeof qCoachOn==="function"&&qCoachOn()?"#2fb7a8":"#c98a5a";}},nar:{name:""},me:{name:"(You)"}};
 const HONOR_LABEL={local:"Subdistrict round champion",district:"District round champion",province:"Provincial champion",belt:"Tha Phae Stadium champion",defense:"Tha Phae Stadium title defense",dm:"Death Match champion",rg_north:"Northern Regional Cup",rg_isan:"Isan Regional Cup",rg_central:"Central Regional Cup",rg_south:"Southern Regional Cup",rgnat:"National champions · Four Regions Championship",rgbelt:"Province champion belt: "};
 function honorLabel(kind,venue){if(kind==="rgbelt"&&venue&&typeof ROAD_DEST!=="undefined"&&ROAD_DEST[venue])return "Province champion belt: "+ROAD_DEST[venue].name;if(venue&&typeof STADIUMS!=="undefined"&&STADIUMS[venue]&&(kind==="belt"||kind==="defense"))return (kind==="belt"?"Champion":"Defended title at ")+STADIUMS[venue].name;return HONOR_LABEL[kind]||"Champion";}
 /* v1.91.14 (Man): a real award ceremony — the commentator calls the name, fireworks, the celebration song, and lines that change with
@@ -1077,7 +1077,7 @@ function dateScene(G,id,act){
   if(T1)mid=talkStep(T1);
   else{f.momentIdx=f.momentIdx||0;const M=MOMENTS[id];
     const quiet=[`You and ${f.name} spend time together without needing to say much. That's enough`,`${f.name} tells you about today's training at great length; you listen to the end`,`On the way back, ${f.name} slows down a little, as if she doesn't want today to end`,`${f.name} laughs at the little things you say, then says today was nice`];
-    mid=f.momentIdx<M.length?[{n:"nar",t:M[f.momentIdx++]}]:[{n:"nar",t:freshLine(f,"quiet",quiet,rng)}];D.score+=1;}
+    mid=f.momentIdx<M.length?[{n:"nar",t:M[f.momentIdx++]}]:[{n:"nar",t:typeof HANG_QUIET!=="undefined"&&HANG_QUIET[id]?[...HANG_QUIET[id],...M][(f.quietN=(f.quietN||0)+1,f.quietN-1)%(HANG_QUIET[id].length+M.length)]:freshLine(f,"quiet",quiet,rng)}];D.score+=1;}
   const intro=freshOnce(f,"in_"+act,A.intro,rng)||(A.intro&&A.intro.length?freshLine(f,"inr_"+act,A.intro,rng):null), /* v1.91.176 (Man): once every opening of a spot has been seen, they come round again instead of only the spot name */opener=freshOnce(f,"op_"+pref,OPENERS[id][pref],rng);
   const steps=[{n:"nar",bg:A.bg,t:intro||`${A.name}`},...(opener?[{n:id,f:pref==="dislike"?"sad":"happy",l:look,t:opener}]:[]),
     ...spotSteps(f,act),...mid,...dateTwist(G,f,D,look),
@@ -1521,7 +1521,7 @@ const DATE_TWISTS=[
 ];
 function dateTwist(G,f,D,look){const r=srand(G,(f.twists||[]).length*13+f.id.charCodeAt(0));if(r>.4)return [];f.twists=f.twists||[];
   const pool=DATE_TWISTS.filter(x=>!f.twists.includes(x.id));if(!pool.length)return [];const T=pool[Math.floor(srand(G,f.id.charCodeAt(1)+97)*pool.length)];f.twists.push(T.id);
-  return [{n:"nar",t:T.t(f)},{choice:T.choice.map(c=>({t:c.t,fx:()=>{D.score+=c.sc;},then:[{n:f.id,f:c.sc>=2?"flustered":c.sc<0?"pout":"happy",l:look,t:c.rep}]}))}];}
+  return [{n:"nar",t:T.t(f)},{choice:T.choice.map(c=>({t:c.t,fx:()=>{D.score+=c.sc;},then:[{n:f.id,f:c.sc>=2?"flustered":c.sc<0?"pout":"happy",l:look,t:c.by&&c.by[f.id]||c.rep}]}))}];}
 
 // ================= v1.13 temptations — someone else wants your time =================
 const topBond=G=>Math.max(...CANON_IDS.map(id=>G.F[id].met?G.F[id].bond:0));
@@ -1766,7 +1766,7 @@ EVENTS.push(
   {choice:[{t:G=>`Grandpa, ${PA(G)} I'll take the best care of the camp and Kati`,fx:G=>{add(G,"kati","trust",6);add(G,"kati","bond",3);},then:[{n:"nar",t:"A breeze passes through the bodhi tree; one leaf falls right onto the gloves"},{n:"kati",f:"happy",l:"casual",t:"Grandpa heard you. I believe that"}]},
    {t:"(Say nothing, just sit down beside Kati)",fx:G=>{add(G,"kati","bond",5);},then:[{n:"nar",t:"The two of you sit in silence for a long time, until the noon temple bell rings"}]}]}]});
 // v1.40: Kru Daeng takes leave more than once; while he is away only Rin's remarks are left
-const leaveSteps=(G,why,wk,post)=>[{inject:G2=>{G2.coachAwayAbs=absWeek(G2)+wk;G2.flags.coachBack=false;if(typeof addMail==="function")addMail(G2,{kind:"letter",from:"Coach Daeng",title:post[0],body:post[1]});return [];}},
+const leaveSteps=(G,why,wk,post)=>[{inject:G2=>{G2.coachAwayAbs=absWeek(G2)+wk;G2.flags.coachBack=false;if(typeof addMail==="function")addMail(G2,{kind:"letter",from:"Kru Daeng",title:post[0],body:post[1]});return [];}},
   {n:"nar",t:`Coach Daeng is away ${wk} weeks · no coach advice for now.${inCamp(G,"rin")?" Only Rin's observations":""}`}];
 EVENTS.push(
  {id:"daeng_leave_monk",look:"fight",when:G=>G.week>=17&&G.week<=19&&!(G.coachAwayAbs&&absWeek(G)<G.coachAwayAbs),bg:"camp",steps:[
@@ -1800,7 +1800,8 @@ const DATE_BEATS={
        {n:"You both park your bikes and rest on the pier, feet dangling above the water",q:"…It's quiet here, right? I often come here alone",o:[["Then from now on we can come together",2,"…Mm. That's a promise"],["Thank you for bringing me to your secret spot",1,"My secret spot… now it's yours too, Manager"]]}],
  spar:[{n:"The two of you stand in the training ring: a pair of focus mitts and a pair of gloves",q:"Manager, hold the pads for me! Mind your hands!",o:[["Hold them steady so she can go full power",2,"Great sound! Another set!"],["Please go easy on me…",1,"Haha, don't worry, I can control my power"]]}]};
 const _dateScene=dateScene;
-dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L||typeof TALK==="undefined"||!TALK[id])return steps; /* v1.91.451: the shared date questions are written in the five girls' voice (คะ) — Baiyok / Pailin skip them */const f=G.F[id];f.beats=f.beats||{};const k=(f.beats[act]||0)%L.length;f.beats[act]=k+1;const B=L[k];
+dateScene=function(G,id,act){const steps=_dateScene(G,id,act);const L=DATE_BEATS[act];if(!L&&!(typeof HANG_BEATS!=="undefined"&&HANG_BEATS[id])||typeof TALK==="undefined"||!TALK[id])return steps; /* v1.91.451: the shared date questions are written in the five girls' voice (คะ) — Baiyok / Pailin skip them */const f=G.F[id];f.beats=f.beats||{};const kb=f.beats[act]||0,own=typeof hangBeat==="function"&&HANG_BEATS[id];/* v1.91.523: the shared lines are written in Kati's voice, so they stay hers (each once, then her own rows); the other four have their own */
+  let B;if(own&&(id!=="kati"||!L||kb>=L.length||romOf(G,id)&&Math.random()<.5))B=hangBeat(G,f,act);if(!B){if(!L)return steps;f.beats[act]=kb+1;B=L[kb%L.length];}
   const look=act==="spar"?"train":"casual";const D=G._date;
   const beat=[{n:"nar",t:B.n},{n:id,f:"happy",l:look,t:B.q},{choice:B.o.map(([t,sc,rep])=>({t,fx:()=>{if(D)D.score+=sc;},then:[{n:id,f:sc>=2?"flustered":"happy",l:look,t:rep}]}))}];
   const at=steps.findIndex(s=>s&&s.inject);steps.splice(at<0?steps.length:at,0,...beat);return steps;};
@@ -3168,7 +3169,7 @@ const DRAINS=[
  {id:"drain_cat",need:G=>hasPet(G,"cat"),steps:G=>[{n:"nar",t:`${petIntro(G,"cat")} chases a flying termite and pounces straight into the camp's new TV. The screen cracks like a spiderweb. The cat sits licking its paw like nothing happened.`},{n:"coach",t:"…Coach only paid the first installment on that TV."}],cul:G=>petName(G,"cat")},
  {id:"drain_rooster",need:G=>hasPet(G,"rooster"),steps:G=>[{n:"nar",t:`${petIntro(G,"rooster")} escapes the camp, raids the khao man gai shop by the market, and pecks the whole rack of boiled chickens down.`},{n:"npc",who:"Chicken-rice auntie",t:"A live chicken fighting the boiled chickens! Who's paying for this!?"}],cul:G=>petName(G,"rooster")},
  {id:"drain_roof",need:G=>inCamp(G,"kati"),steps:G=>[{n:"nar",t:"BOOM! Kati kicks the bag so hard the hook snaps. It flies through the tin roof and lands in the neighbor's yard."},{n:"kati",f:"flustered",l:"train",t:"I-I was just trying the kick Coach taught yesterday! I didn't think it'd work THIS well!"}],cul:G=>"Kati"},
- {id:"drain_banquet",need:G=>true,steps:G=>[{n:"nar",t:"Coach Daeng throws a reunion for Grandpa Chai's old students, orders ten tables of Chinese banquet, and signs the bill to the camp."},{n:"coach",t:"Hey… I thought it'd be three tables. Who invited the whole district!?"}],cul:G=>"Coach Daeng"},
+ {id:"drain_banquet",need:G=>true,steps:G=>[{n:"nar",t:"Coach Daeng throws a reunion for Grandpa Chai's old students, orders ten tables of Chinese banquet, and signs the bill to the camp."},{n:"coach",t:"Hey… I thought it'd be three tables. Who invited the whole district!?"}],cul:G=>"Kru Daeng"},
  {id:"drain_durian",need:G=>inCamp(G,"mali"),steps:G=>[{n:"nar",t:"A pickup truck unloads three baskets of Monthong durian at the gate. The receipt says the buyer is: Mali."},{n:"mali",f:"happy",l:"casual",t:"It's durian season! I wanted everyone to have some! …I didn't know one basket was THIS big."}],cul:G=>"Mali"},
  {id:"drain_flamingo",need:G=>inCamp(G,"fah")||inCamp(G,"kati"),steps:G=>{const w=inCamp(G,"fah")?"fah":"kati";return [{n:"nar",t:"2 a.m. Someone watched a live-selling stream and ordered with the camp card. In the morning, forty pink inflatable flamingos are piled at the gate."},{n:w,f:"flustered",l:"casual",t:w==="fah"?"They were on sale for nine baht each! …Oh. Ninety-nine. I misread it.":"I thought they were nine baht each! …Ninety-nine? I misread it."}];},cul:G=>inCamp(G,"fah")?"Fah":"Kati"}];
 DRAINS.forEach((D,k)=>{
