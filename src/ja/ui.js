@@ -202,7 +202,7 @@ function bar(label,v,color,txt){return `<div class="bar"><span>${label}</span><i
 function mini(v,color){return `<i class="mini" style="--v:${clamp(v,0,100)}%;--bc:${color}"></i>`;}
 /* v1.88: an opponent shows her strength level, coloured against our best fighter in her division (red = stronger) */
 function lvTone(f){if(!G||!f||f.camp==="player")return null;const I=lvInfo(f);if(I.rate==null)return null;
-  return I.rate<.4?{c:"red",t:"うちより格上"}:I.rate>=.6?{c:"green",t:"うちより格下"}:{c:"gold",t:"うちと互角"};}
+  return I.me?verdictOf(I.rate,I.me,f):null;}
 function xpBar(f){if(f.camp!=="player"&&!f.canon){const t=lvTone(f);return `<div class="xp"><span class="lv${t?" lt-"+t.c:""}">Lv.${lvOf(f)}</span>${t?`<span class="pill ${t.c}">${t.t}</span>`:""}</div>`;}const need=xpNeed(f.lvl);return `<div class="xp"><span class="lv">Lv.${f.lvl}</span><i style="--v:${f.lvl>=MAX_LV?100:clamp(f.xp/need*100,0,100)}%"></i><span class="num dim">${f.lvl>=MAX_LV?"MAX":`${Math.round(f.xp)}/${need}`}</span>${f.sp>0&&f.camp==="player"?`<button class="spchip" data-act="ptab" data-v="skill">★ ${f.sp} スキルpt</button>`:""}</div>`;}
 function formHTML(f){return `<span class="form">${f.form.map(r=>`<i class="${r}">${r==="W"?"勝":r==="L"?"敗":"分"}</i>`).join("")||'<span class="dim">—</span>'}</span>`;}
 const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
@@ -698,7 +698,7 @@ function coachIntel(me,op,A){const tier=scouted(op.id)||op.camp==="quest"?2:oppK
   const news=[],adv=[];
   if(tier===0){
     news.push(`業界のうわさ：${styName(op)}${op.rec?` · 戦績 ${rec(op)}`:""}`);
-    news.push(p<.2?`総合力で上回る：${me.name}（はっきり）`:p<.4?`ちょっと上に見える：${me.name}（少し）`:p<.6?`総合力は互角：${me.name}`:p<.8?`ちょっと下に見える：${me.name}（少し）`:`格下：${me.name}（はっきり）`);
+    const sg=strGap(me,op);news.push(sg>=2?`総合力で上回る：${me.name}（はっきり）`:sg>=STR_T?`ちょっと上に見える：${me.name}（少し）`:sg>-STR_T?`総合力は互角：${me.name}`:sg>-2?`ちょっと下に見える：${me.name}（少し）`:`格下：${me.name}（はっきり）`);
     news.push(`得意技は${attrName(topWeapon(op.a))}`);adv.push("まだ弱点が分からない。映像を見たら作戦と対策を教えてやる");}
   else if(tier===1){const bk=oppKnown(G,op.id),L=bk.last,dv=ovr(op.a)-L.ovr;
     news.push(`対戦 ${bk.n}回 · 最後は${L.season} 週 ${L.wk} ${L.res==="W"?"勝ち":L.res==="L"?"負け":"引き分け"}${L.type?` ${esc(L.type)}`:""}`);
@@ -715,7 +715,7 @@ function coachIntel(me,op,A){const tier=scouted(op.id)||op.camp==="quest"?2:oppK
     if(rinIn()){const R=rinRead(op);if(!R.few){const nm=RH_ROWS[R.top.i-1];adv.push(R.pace>R.avg*1.4+.005&&R.top.dv>.3?`リンいわく、この子は${nm}伸びが速くて勢いがある。打ち合いは避けて${nm}（相手と）`:R.top.dv<=.3?"リンいわく、最近は成長が止まっている。落ち着いて作戦どおりにやれば勝てる":`リンいわく${nm}がどんどん伸びている。覚悟しておいて`);}}}
   return {tier,pct,news,adv,src:["業界のうわさ","前回の試合から","映像から"][tier]};}
 // v1.14: offer advice reads fatigue, schedule, tape and money, not just the sim win-rate
-function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);const L=[];
+function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate,me,op);const L=[];
   const CI=coachIntel(me,op,A);L.push(CI.pct,...CI.news,...CI.adv);
   const pf=Math.round(projFatigue(me));if(me.injury)L.push(`${me.name}まだケガが ${me.injury}週残っている。再発の危険あり`);else if(pf>55)L.push(`いまの疲労は約 ${pf} 受けるなら試合前に練習を軽くしよう`);
   const near=G.bookings.find(b=>b.a===me.id&&Math.abs(b.week-o.week)<=2);if(near)L.push(`すでに第${near.week}週に試合がある。間隔が短いと体が回復しない`);
@@ -725,16 +725,21 @@ function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
   const r=A.bestRate,gap=near?Math.abs(near.week-o.week):9,sc=scouted(op.id)||op.camp==="quest";
   const go=me.injury&&me.injury>=o.week-G.week?`まだケガが治っていない。受けるな。治るまで待て`
     :me.injury?(r>=.6?`試合までにケガは治る。しっかり休ませれば受けていい`:`試合当日にぎりぎり治るが、体はまだ万全じゃない。見送ったほうがいい`)
-    :near&&gap<=1?(r>=.6?`格下なのは確かだが、第${near.week}週の試合と連続になる。体が回復しない。見送れ`:`第${near.week}週の試合とかぶるうえ、楽な相手でもない。見送れ`)
-    :near?(r>=.6?`楽な相手だから受けていいが、第${near.week}週の試合まで${gap}週しか空かない。その間は軽めに練習`:`第${near.week}週の試合まで${gap}週しか空かない。必要なければその後の試合を待とう`)
-    :pf>70?(r>=.6?`楽な相手だが、いまはかなり疲れている。試合前に休ませるなら受けていい`:`いまはかなり疲れている。このレベルの相手は受けるな`)
-    :r>=.6?"受けていい。楽に一勝"
+    :near&&gap<=1?(r>=.6?`勝つ見込みは高いが、第${near.week}週の試合と連続になる。体が回復しない。見送れ`:`第${near.week}週の試合とかぶるうえ、楽な相手でもない。見送れ`)
+    :near?(r>=.6?`勝つ見込みは高く、受けていいが、第${near.week}週の試合まで${gap}週しか空かない。その間は軽めに練習`:`第${near.week}週の試合まで${gap}週しか空かない。必要なければその後の試合を待とう`)
+    :pf>70?(r>=.6?`勝つ見込みは高いが、今はかなり疲れている。試合前に休ませるなら受けていい`:`いまはかなり疲れている。このレベルの相手は受けるな`)
+    :r>=.6?v.k>0?"受けていい。能力は相手が上だが、勝つ見込みは高い":"受けていい。勝つ見込みは高い"
     :r>=.4?(sc?"受けていい。対策練習をしてからな":"受けていい。ただし先に映像を見て、対策練習をしろ")
     :G.cash<8000?"負けるかもしれんが、ファイトマネーは助かる。受けるなら勝ちは期待するな":"まだ早い。高いファイトマネーに賭けたいなら別だが";
   return `<h2>${coachNm()}の見立て</h2><div class="meta">${esc(me.name)} vs ${esc(op.name)} · <b class="${v.c}t vchip">${v.t}</b> · <span class="pill sm isrc lv${CI.tier}">${CI.src}</span></div>
    <ul class="fp-list">${L.map(t=>`<li>${t}</li>`).join("")}</ul><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${go}</b></span></div>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">わかった</button></div>`;}
-function verdictOf(rate){return rate>=.6?{c:"green",t:"格下",say:"楽に勝てるがファイトマネーは少ない"}:rate>=.4?{c:"gold",t:"互角",say:"面白い。準備しだい"}:{c:"red",t:"格上",say:"危険だがファイトマネーが高く、EXPもたくさん"};}
+/* v1.91.522 (Man: "the tag must match the strength shown"): the words come from the same five bars the player sees (untaped = the middle of the range),
+   the colour from the chance to win. When the two point different ways the tag says so. Label only, no bout changes. */
+function strGap(me,op){const R=oppRead(op),oX=(op.rg||op.nl||op.camp==="region")?(op.vet||0):0;let d=0;CMP_ROWS.forEach(([,g],i)=>{const y=R.v[i];d+=(Array.isArray(y)?(y[0]+y[1])/2:y)+oX-g(me.a);});return d/CMP_ROWS.length;}
+const STR_T=.5;
+function verdictOf(rate,me,op){const c=rate>=.6?"green":rate>=.4?"gold":"red",d=strGap(me,op),k=d>=STR_T?1:d<=-STR_T?-1:0;
+  return {c,k,t:k>0?(c==="green"?"格上・でも勝てる":c==="gold"?"格上・勝機あり":"格上"):k<0?(c==="green"?"格下":c==="gold"?"格下・油断禁物":"格下・でも苦戦"):c==="green"?"互角・やや有利":c==="gold"?"互角":"互角・やや不利"};}
 
 function rinNoteHTML(){const n=G.rinNote;if(!n||!G.F.rin||G.F.rin.camp!=="player")return "";
   return `<button class="px rinnote" data-act="rinread"><img src="${faceSrc("rin")}" alt=""><span><b>リンからレポート</b><small>3週間のまとめ · タップで読む</small></span><i class="tdot2"></i></button>`;}
@@ -753,7 +758,8 @@ const OB_OPEN={tips:4,news:4,yt:4,xpop:4};
 /* v1.91.516: camps on the one-thing-a-week timetable get news, the year event and the Christmas poster at week 7, and Kru Daeng's advice from the start */
 const OB_OPEN2={tips:1,news:7,yt:7,xpop:7};
 function obOpen(k){try{return !(G&&G.ob&&(G.season||1)===1&&(G.week||1)<((typeof lean2==="function"&&lean2()?OB_OPEN2:OB_OPEN)[k]||1));}catch(e){return true;}}
-function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<(typeof lean2==="function"&&lean2()?7:4)||G.week>(typeof lean2==="function"&&lean2()?10:7)||(G.flags&&G.flags.obSeen))return "";
+/* v1.91.522: one week only — it used to stay four weeks until closed */
+function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week!==(typeof lean2==="function"&&lean2()?7:4)||(G.flags&&G.flags.obSeen))return "";
   return `<section class="px guide obnew"><img class="gface" src="${faceSrc("coach")}" alt="クルー・デーン"><div class="gtxt"><b>🔓 ジムが落ち着いてきた。新しい要素が解放</b>
     <ul>${typeof lean2==="function"&&lean2()?"":"<li><b>クルー・デーンのアドバイス</b>が毎週ホームに出ます</li>"}<li><b>ムエタイニュース</b>が画面上に流れ、ジムの周りの動きを伝えます</li>${typeof xmasOn==="function"&&xmasOn()?`<li><b>クリスマスイベント</b>が始まった</li>`:""}<li>マネージャーの名前と服装は <b>設定 → キャラを編集</b> で変えられる</li></ul></div>
     <button class="xbtn" data-act="obseen" aria-label="閉じる">✕</button></section>`;}
@@ -1117,12 +1123,12 @@ function intelHTML(op){const bk=oppKnown(G,op.id);if(!scouted(op.id))return `${b
 const BK_BIG={semi:1,final:1,tigerfin:1,region:1,beast:1,special:1,dm:1}; /* an ordinary bout does not need its tier spelled out on the card */
 function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week);
   return `${mine.length?`<section class="px card fcsec"><h3>決まった試合</h3><div class="list">${mine.map(b=>{const o=G.F[b.b],me=G.F[b.a];
-     const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate);
+     const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate,me,o);
      return `<div class="bookcard fc"><button class="fcinfo" data-act="consider" data-v="${b.id}" aria-label="データを見る：${esc(o.name)}">情報</button><div class="vsstage"><canvas width="150" height="150" data-sprite="${me.id}" data-mode="guard"></canvas><b class="vsx">VS</b><canvas width="150" height="150" data-sprite="${o.id}" data-mode="guard" data-flip="1"></canvas></div>
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(o.name)}</div><div class="bk-tags"><span class="pill ${b.week===G.week?"red":"gold"}">${b.week===G.week?"今週":`あと${b.week-G.week}週`}</span><span class="pill dtag ${v.c}">${v.t}</span>${flavChips(b)}</div>
        <div class="fcm">${b.win?`<b>${fmt(b.lose)}</b><b class="goldt">勝てば+${fmt(b.win-b.lose)}</b>`:""}${b.title||BK_BIG[b.tier]?`<span class="fcsp">${b.title||(b.tierName||TIER[b.tier].name)}</span>`:""}</div></div><div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ 作戦：${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">試合プランを立てる</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ リン分析済み":"✓ 映像チェック済み"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
    ${dmCardHTML()}<section class="px card fcsec"><div class="card-h"><h3>今週のオファー</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">敗戦を振り返る</button>`:""}</div><div class="list">${
-     [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
+     [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate,me,op);
        const sp=o.first?["rv","お寺祭りのエキシビション · 今週末に試合"]:o.xlp?["rv",o.b==="pailin"?"パイリンからの度胸試しの挑戦状":"バイヨックからの度胸試しの挑戦状"]:o.by?["rv","バイヨックからのリベンジの手紙"]:o.pc?["rv","ペッチャラーからの挑戦状"]:o.rv?["rv","リベンジマッチ · 県じゅうが注目"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"珍試合 · 人間対闘鶏":"珍試合 · ムエタイ版・牛倒し"]:o.tier==="special"?["sp","階級無差別スペシャルマッチ"]:o.rm?["hard",`雪辱戦 · 前に負けた相手${G.F[o.a]?G.F[o.a].name:""}`]:o.hard?["hard","格上に挑戦 · ファイトマネー×1.5"]:o.fair?["fair",o.cross?"お寺祭り · 階級を超えたスター！":"お寺祭りの試合 · 順位に影響なし"]:null;
        const cf=o.status==="conflict",gap=effGap(G,me,op);
        return `<div class="item offer fc ${v.c} ${sp?"spx "+sp[0]:""}"><button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="このオファーを断る">✕</button>${faceImg(op,"sm")}
@@ -1647,10 +1653,10 @@ function souvGiveHTML(k){const it=GIFTS[k];if(!it)return "";const L=roster(G).fi
 function souvHTML(id){const S=G.souv||{},L=SOUV_IDS.filter(k=>S[k]>0);if(!L.length)return "";
   return `<h3 class="souvh">遠征で買ったおみやげ</h3><div class="gifts souvg">${L.map(k=>`<button class="giftbtn souv" data-act="give" data-id="${id}" data-v="${k}"><b>${esc(GIFTS[k].name)}</b><small>おみやげ${SOUV_RN[GIFTS[k].souv]} · ${S[k]}個</small></button>`).join("")}</div>`;}
 /* when the bars and the verdict point different ways, one line says what the bars leave out */
-function vsWhy(me,op,A){const d=ovr(op.a)-ovr(me.a),r=A.bestRate;if(!((d<-.3&&r<.4)||(d>.3&&r>=.6)))return "";const e=styleEdge(fightStyle(me),fightStyle(op)),hers=r<.4;
+function vsWhy(me,op,A){const v=verdictOf(A.bestRate,me,op),r=A.bestRate;if(!((v.k<0&&r<.4)||(v.k>0&&r>=.6)))return "";const e=styleEdge(fightStyle(me),fightStyle(op)),hers=r<.4;
   const L=hers?[e<0?`相性：${styName(op)} ＞ ${styName(me)}`:"",(op.vet||0)-edgeOf(G,me)>.4?"相手の方が試合経験が多い":"",me.fatigue>=50?`${me.name}が疲れている`:""]:[e>0?`相性：${styName(me)} ＞ ${styName(op)}`:"",edgeOf(G,me)-(op.vet||0)>.4?`スキルが効いている：${me.name} `:""];
-  const t=L.filter(Boolean);return t.length?`<p class="vswhy">${hers?"数値はこちらが上。でも ":"数値は相手が上。でも "}${t.join("と")}</p>`:"";}
-function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const pct=x=>Math.round(x*100);const v=verdictOf(A.bestRate);const sc=scouted(op.id);const P=personaOf(op);
+  const t=L.filter(Boolean);return `<p class="vswhy">${hers?"数値はこちらが上。でも ":"数値は相手が上。でも "}${t.length?t.join("と"):hers?"模擬戦ではこちらのほうが多く負ける":"模擬戦ではこちらのほうが多く勝つ"}</p>`;}
+function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const pct=x=>Math.round(x*100);const v=verdictOf(A.bestRate,me,op);const sc=scouted(op.id);const P=personaOf(op);
   return `<h2>試合データ</h2><div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styName(me)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styName(op)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${flavorHTML(o)}${effGap(G,me,op)>.4?`<p class="meta goldt">★ 勝てばポイントと名声にボーナス</p>`:effGap(G,me,op)<-.6?`<p class="meta">この試合は勝っても評判はあまり上がらない</p>`:""}<div class="ocmp">${preCompare(me,op,o)}${vsWhy(me,op,A)}</div>
    ${P?`<p class="quote">“${esc(P.line)}” <span class="meta">— ${esc(P.tag)}</span></p>`:""}${h2hText(op)?`<p class="meta goldt">${h2hText(op)}</p>`:""}
    ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()} <small class="pill sm isrc lv${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
@@ -2252,7 +2258,7 @@ function sceneSkip(){let g=0;while(UI.scene&&g++<300){const s=UI.scene;if(s.cur&
 const TUTORIAL=()=>[
   {n:"coach",bg:"gym",t:`よし、${G.player.name}。ジムのオーナーが一週間に何をするのか、ワシが教えてやる`},
   {n:"coach",t:"一つ目：「練習」タブでカティのメニューを選べ。ハードは伸びるが疲れやすい。疲労が65を超えたら休ませろ"},
-  {n:"coach",t:"二つ目：「試合」タブにオファーが来る。ワシが色をつけておく。緑は格下、黄色は互角、赤は格上だ。格上ほどファイトマネーも高い。相手の手の内を詳しく知りたけりゃ、先に映像を見ろ"},
+  {n:"coach",t:"二つ目：「試合」タブに試合の申し込みがある。クルーが札をつける。言葉は相手の強さ、色は勝てる見込みだ。緑は勝てる、黄色は五分、赤は危ない。強い相手ほどファイトマネーも高い。相手の戦い方を詳しく知りたければ、先に映像を見ろ"},
   {n:"coach",t:"試合前に作戦と戦術は自分で選べ。ラウンド間にはワシがそのラウンドで何が起きたか報告する。決めるのはお前だ"},
   {n:"coach",t:"三つ目：ジムの絵の下にある金色の「ジム活動を選ぶ」ボタン。週に1つだ。お金が入るものも、かかるものもある。払いたくなけりゃ「ジムの休日」を選べ"},
   {n:"coach",t:"四つ目：下の選手カード。タップで能力、スキル、関係が見られる。自由時間には選手を外に誘え。親しくなると闘志が湧く"},
@@ -2761,7 +2767,7 @@ function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f
    <button class="btn shg" data-act="guide" data-v="style">ガイドを全部読む</button>`;}
 /* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
 function styleCardHTML(f){return `<div class="stycard"><span class="meta">ファイトスタイル</span> ${styleBadge(f)}</div>`;}
-function preCompare(me,op,b){const R=oppRead(op),v=verdictOf(adviseCached(me.id,op.id,b.rounds||3).bestRate);
+function preCompare(me,op,b){const R=oppRead(op),v=verdictOf(adviseCached(me.id,op.id,b.rounds||3).bestRate,me,op);
   /* v1.91.10 (Man): regional opponents show their real strength — ring craft (vet) on top of the 20 stat ceiling, the part past 20 in gold.
      Main-game NPCs stay as before: your own skill edge is hidden there too, so adding only theirs would mislead */
   const oX=(op.rg||op.nl||op.camp==="region")?(op.vet||0):0;

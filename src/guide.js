@@ -171,7 +171,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 
 /* v1.91.465 (Man: "a simple drawn picture for each guide chapter, so people can see it") — plain SVG, drawn in code */
 const GA_C={bg:"#1d1530",ln:"#4a3d6b",tx:"#f3ead8",dim:"#a996bb",g:"#f2b233",r:"#e8432e",b:"#5fb0ff",gr:"#5fd68a",p:"#c38bff",o:"#ff8a3d"};
-const gaT=(x,y,t,c,sz,a)=>`<text x="${x}" y="${y}" fill="${c||GA_C.tx}" font-size="${sz||11}" text-anchor="${a||"middle"}" font-family="Pixelify Sans,IBM Plex Sans Thai,sans-serif" font-weight="700" style="paint-order:stroke" stroke="#0c0816" stroke-width="3">${t}</text>`;
+const gaT=(x,y,t,c,sz,a)=>`<text x="${x}" y="${y}" fill="${c||GA_C.tx}" font-size="${sz||11}" text-anchor="${a||"middle"}" font-family="MTM Num,Pixelify Sans,IBM Plex Sans Thai,sans-serif" font-weight="700" style="paint-order:stroke" stroke="#0c0816" stroke-width="3">${t}</text>`;
 /* v1.91.466 (Man: "make it look pixel"): every shape snaps to a 4px grid with hard edges — circles become stepped pixel discs,
    lines become runs of square pixels, rounded corners go square, the frame is a chunky double pixel border */
 const GA_PX=4,gaSn=v=>Math.round(v/GA_PX)*GA_PX;

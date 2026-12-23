@@ -202,7 +202,7 @@ function bar(label,v,color,txt){return `<div class="bar"><span>${label}</span><i
 function mini(v,color){return `<i class="mini" style="--v:${clamp(v,0,100)}%;--bc:${color}"></i>`;}
 /* v1.88: an opponent shows her strength level, coloured against our best fighter in her division (red = stronger) */
 function lvTone(f){if(!G||!f||f.camp==="player")return null;const I=lvInfo(f);if(I.rate==null)return null;
-  return I.rate<.4?{c:"red",t:"เก่งกว่าค่ายเรา"}:I.rate>=.6?{c:"green",t:"อ่อนกว่าค่ายเรา"}:{c:"gold",t:"สูสีกับค่ายเรา"};}
+  return I.me?verdictOf(I.rate,I.me,f):null;}
 function xpBar(f){if(f.camp!=="player"&&!f.canon){const t=lvTone(f);return `<div class="xp"><span class="lv${t?" lt-"+t.c:""}">Lv.${lvOf(f)}</span>${t?`<span class="pill ${t.c}">${t.t}</span>`:""}</div>`;}const need=xpNeed(f.lvl);return `<div class="xp"><span class="lv">Lv.${f.lvl}</span><i style="--v:${f.lvl>=MAX_LV?100:clamp(f.xp/need*100,0,100)}%"></i><span class="num dim">${f.lvl>=MAX_LV?"MAX":`${Math.round(f.xp)}/${need}`}</span>${f.sp>0&&f.camp==="player"?`<button class="spchip" data-act="ptab" data-v="skill">★ ${f.sp} แต้มสกิล</button>`:""}</div>`;}
 function formHTML(f){return `<span class="form">${f.form.map(r=>`<i class="${r}">${r==="W"?"ช":r==="L"?"พ":"ส"}</i>`).join("")||'<span class="dim">—</span>'}</span>`;}
 const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
@@ -698,7 +698,7 @@ function coachIntel(me,op,A){const tier=scouted(op.id)||op.camp==="quest"?2:oppK
   const news=[],adv=[];
   if(tier===0){
     news.push(`ข่าวในวงการ: ${styName(op)}${op.rec?` · สถิติ ${rec(op)}`:""}`);
-    news.push(p<.2?`ฝีมือโดยรวมเหนือกว่า${me.name}ชัด`:p<.4?`ฝีมือดูสูงกว่า${me.name}อยู่บ้าง`:p<.6?`ฝีมือโดยรวมพอ ๆ กับ${me.name}`:p<.8?`ฝีมือดูด้อยกว่า${me.name}อยู่บ้าง`:`ฝีมือด้อยกว่า${me.name}ชัด`);
+    const sg=strGap(me,op);news.push(sg>=2?`ฝีมือโดยรวมเหนือกว่า${me.name}ชัด`:sg>=STR_T?`ฝีมือดูสูงกว่า${me.name}อยู่บ้าง`:sg>-STR_T?`ฝีมือโดยรวมพอ ๆ กับ${me.name}`:sg>-2?`ฝีมือดูด้อยกว่า${me.name}อยู่บ้าง`:`ฝีมือด้อยกว่า${me.name}ชัด`);
     news.push(`ได้ยินมาว่าชอบใช้${attrName(topWeapon(op.a))}`);adv.push("ยังไม่รู้จุดอ่อน ดูเทปแล้วครูจะบอกแผนกับวิธีแก้ทาง");}
   else if(tier===1){const bk=oppKnown(G,op.id),L=bk.last,dv=ovr(op.a)-L.ovr;
     news.push(`เคยเจอ ${bk.n} ครั้ง · ล่าสุดปีที่ ${L.season} สัปดาห์ ${L.wk} ${L.res==="W"?"เราชนะ":L.res==="L"?"เราแพ้":"เสมอ"}${L.type?` ${esc(L.type)}`:""}`);
@@ -715,7 +715,7 @@ function coachIntel(me,op,A){const tier=scouted(op.id)||op.camp==="quest"?2:oppK
     if(rinIn()){const R=rinRead(op);if(!R.few){const nm=RH_ROWS[R.top.i-1];adv.push(R.pace>R.avg*1.4+.005&&R.top.dv>.3?`รินว่ายัยนี่${nm}ขึ้นเร็ว กำลังมาแรง อย่าไปยืนแลก${nm}กับมัน`:R.top.dv<=.3?"รินว่าช่วงหลังหยุดพัฒนา ใจเย็น ๆ เล่นตามแผนก็ชนะ":`รินว่า${nm}ขึ้นมาเรื่อย ๆ เตรียมรับไว้ด้วย`);}}}
   return {tier,pct,news,adv,src:["ข่าวในวงการ","จากไฟต์ครั้งก่อน","จากเทป"][tier]};}
 // v1.14: offer advice reads fatigue, schedule, tape and money, not just the sim win-rate
-function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);const L=[];
+function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate,me,op);const L=[];
   const CI=coachIntel(me,op,A);L.push(CI.pct,...CI.news,...CI.adv);
   const pf=Math.round(projFatigue(me));if(me.injury)L.push(`${me.name}ยังเจ็บอยู่ ${me.injury} สัปดาห์ เสี่ยงเจ็บซ้ำ`);else if(pf>55)L.push(`ตอนนี้ล้าราว ${pf} ถ้ารับ ควรลดความหนักการฝึกก่อนวันชก`);
   const near=G.bookings.find(b=>b.a===me.id&&Math.abs(b.week-o.week)<=2);if(near)L.push(`มีไฟต์ สัปดาห์ ${near.week} อยู่แล้ว ชกถี่ไปร่างกายจะไม่ฟื้น`);
@@ -725,16 +725,21 @@ function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
   const r=A.bestRate,gap=near?Math.abs(near.week-o.week):9,sc=scouted(op.id)||op.camp==="quest";
   const go=me.injury&&me.injury>=o.week-G.week?`ยังไม่หายเจ็บ ครูไม่ให้รับ รอให้หายก่อน`
     :me.injury?(r>=.6?`จะหายเจ็บก่อนวันชก รับได้ ถ้าพักให้หายดีก่อน`:`จะหายทันวันชกพอดี แต่ร่างกายยังไม่เต็มร้อย ข้ามไปก่อนดีกว่า`)
-    :near&&gap<=1?(r>=.6?`คู่นี้อ่อนกว่าก็จริง แต่ชกติดกับไฟต์ สัปดาห์ ${near.week} ร่างกายไม่ทันฟื้น ครูว่าข้ามไปก่อน`:`ชนไฟต์ สัปดาห์ ${near.week} แถมไม่ใช่คู่ง่าย ข้ามไปก่อน`)
-    :near?(r>=.6?`คู่อ่อน รับได้ แต่ห่างไฟต์ สัปดาห์ ${near.week} แค่ ${gap} สัปดาห์ ระหว่างนั้นซ้อมเบา ๆ`:`ห่างไฟต์ สัปดาห์ ${near.week} แค่ ${gap} สัปดาห์ ถ้าไม่จำเป็นรอไฟต์หลังจากนั้นดีกว่า`)
-    :pf>70?(r>=.6?`คู่อ่อน แต่ตอนนี้ล้ามาก รับได้ถ้าให้พักก่อนวันชก`:`ตอนนี้ล้ามาก ไม่ควรรับคู่ระดับนี้`)
-    :r>=.6?"รับได้ เก็บชัยง่าย ๆ"
+    :near&&gap<=1?(r>=.6?`คู่นี้มีโอกาสชนะสูงก็จริง แต่ชกติดกับไฟต์ สัปดาห์ ${near.week} ร่างกายไม่ทันฟื้น ครูว่าข้ามไปก่อน`:`ชนไฟต์ สัปดาห์ ${near.week} แถมไม่ใช่คู่ง่าย ข้ามไปก่อน`)
+    :near?(r>=.6?`มีโอกาสชนะสูง รับได้ แต่ห่างไฟต์ สัปดาห์ ${near.week} แค่ ${gap} สัปดาห์ ระหว่างนั้นซ้อมเบา ๆ`:`ห่างไฟต์ สัปดาห์ ${near.week} แค่ ${gap} สัปดาห์ ถ้าไม่จำเป็นรอไฟต์หลังจากนั้นดีกว่า`)
+    :pf>70?(r>=.6?`มีโอกาสชนะสูง แต่ตอนนี้ล้ามาก รับได้ถ้าให้พักก่อนวันชก`:`ตอนนี้ล้ามาก ไม่ควรรับคู่ระดับนี้`)
+    :r>=.6?v.k>0?"รับได้ เขาค่าพลังสูงกว่า แต่เรามีโอกาสชนะสูง":"รับได้ มีโอกาสชนะสูง"
     :r>=.4?(sc?"รับได้ ถ้าซ้อมแก้ทางก่อน":"รับได้ แต่ดูเทปก่อน แล้วซ้อมแก้ทาง")
     :G.cash<8000?"เสี่ยงแพ้ แต่ค่าตัวช่วยเรื่องเงินได้ ถ้ารับ อย่าหวังชนะ":"ยังเร็วไป เว้นแต่อยากลุ้นค่าตัวสูง";
   return `<h2>${coachNm()}ว่าไง</h2><div class="meta">${esc(me.name)} vs ${esc(op.name)} · <b class="${v.c}t vchip">${v.t}</b> · <span class="pill sm isrc lv${CI.tier}">${CI.src}</span></div>
    <ul class="fp-list">${L.map(t=>`<li>${t}</li>`).join("")}</ul><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${go}</b></span></div>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">เข้าใจแล้ว</button></div>`;}
-function verdictOf(rate){return rate>=.6?{c:"green",t:"อ่อนกว่า",say:"ชนะได้ไม่ยาก แต่ค่าตัวน้อย"}:rate>=.4?{c:"gold",t:"สูสี",say:"น่าสนใจ ผลอยู่ที่การเตรียมตัว"}:{c:"red",t:"เก่งกว่า",say:"เสี่ยง แต่ค่าตัวสูงและได้ EXP เยอะ"};}
+/* v1.91.522 (Man: "the tag must match the strength shown"): the words come from the same five bars the player sees (untaped = the middle of the range),
+   the colour from the chance to win. When the two point different ways the tag says so. Label only, no bout changes. */
+function strGap(me,op){const R=oppRead(op),oX=(op.rg||op.nl||op.camp==="region")?(op.vet||0):0;let d=0;CMP_ROWS.forEach(([,g],i)=>{const y=R.v[i];d+=(Array.isArray(y)?(y[0]+y[1])/2:y)+oX-g(me.a);});return d/CMP_ROWS.length;}
+const STR_T=.5;
+function verdictOf(rate,me,op){const c=rate>=.6?"green":rate>=.4?"gold":"red",d=strGap(me,op),k=d>=STR_T?1:d<=-STR_T?-1:0;
+  return {c,k,t:k>0?(c==="green"?"เก่งกว่า แต่สู้ได้":c==="gold"?"เก่งกว่า พอลุ้นได้":"เก่งกว่า"):k<0?(c==="green"?"อ่อนกว่า":c==="gold"?"อ่อนกว่า แต่ไม่ง่าย":"อ่อนกว่า แต่สู้ยาก"):c==="green"?"สูสี เราได้เปรียบ":c==="gold"?"สูสี":"สูสี เราเสียเปรียบ"};}
 
 function rinNoteHTML(){const n=G.rinNote;if(!n||!G.F.rin||G.F.rin.camp!=="player")return "";
   return `<button class="px rinnote" data-act="rinread"><img src="${faceSrc("rin")}" alt=""><span><b>รินส่งรายงานมา</b><small>สรุป 3 สัปดาห์ · แตะเพื่ออ่าน</small></span><i class="tdot2"></i></button>`;}
@@ -753,7 +758,8 @@ const OB_OPEN={tips:4,news:4,yt:4,xpop:4};
 /* v1.91.516: camps on the one-thing-a-week timetable get news, the year event and the Christmas poster at week 7, and Kru Daeng's advice from the start */
 const OB_OPEN2={tips:1,news:7,yt:7,xpop:7};
 function obOpen(k){try{return !(G&&G.ob&&(G.season||1)===1&&(G.week||1)<((typeof lean2==="function"&&lean2()?OB_OPEN2:OB_OPEN)[k]||1));}catch(e){return true;}}
-function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<(typeof lean2==="function"&&lean2()?7:4)||G.week>(typeof lean2==="function"&&lean2()?10:7)||(G.flags&&G.flags.obSeen))return "";
+/* v1.91.522: one week only — it used to stay four weeks until closed */
+function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week!==(typeof lean2==="function"&&lean2()?7:4)||(G.flags&&G.flags.obSeen))return "";
   return `<section class="px guide obnew"><img class="gface" src="${faceSrc("coach")}" alt="ครูแดง"><div class="gtxt"><b>🔓 ค่ายเข้าที่แล้ว ปลดล็อกของใหม่</b>
     <ul>${typeof lean2==="function"&&lean2()?"":"<li><b>คำแนะนำครูแดง</b> ขึ้นที่หน้าค่ายทุกสัปดาห์</li>"}<li><b>ข่าวมวย</b> วิ่งด้านบน บอกความเคลื่อนไหวรอบค่าย</li>${typeof xmasOn==="function"&&xmasOn()?`<li><b>อีเวนต์คริสต์มาส</b> เปิดให้เล่นแล้ว</li>`:""}<li>ตั้งชื่อและแต่งตัวผู้จัดการได้ที่ <b>ตั้งค่า → แก้ไขตัวละคร</b></li></ul></div>
     <button class="xbtn" data-act="obseen" aria-label="ปิด">✕</button></section>`;}
@@ -1117,12 +1123,12 @@ function intelHTML(op){const bk=oppKnown(G,op.id);if(!scouted(op.id))return `${b
 const BK_BIG={semi:1,final:1,tigerfin:1,region:1,beast:1,special:1,dm:1}; /* an ordinary bout does not need its tier spelled out on the card */
 function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week);
   return `${mine.length?`<section class="px card fcsec"><h3>ไฟต์ที่รับแล้ว</h3><div class="list">${mine.map(b=>{const o=G.F[b.b],me=G.F[b.a];
-     const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate);
+     const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate,me,o);
      return `<div class="bookcard fc"><button class="fcinfo" data-act="consider" data-v="${b.id}" aria-label="ดูข้อมูล ${esc(o.name)}">ข้อมูล</button><div class="vsstage"><canvas width="150" height="150" data-sprite="${me.id}" data-mode="guard"></canvas><b class="vsx">VS</b><canvas width="150" height="150" data-sprite="${o.id}" data-mode="guard" data-flip="1"></canvas></div>
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(o.name)}</div><div class="bk-tags"><span class="pill ${b.week===G.week?"red":"gold"}">${b.week===G.week?"สัปดาห์นี้":`อีก ${b.week-G.week} สัปดาห์`}</span><span class="pill dtag ${v.c}">${v.t}</span>${flavChips(b)}</div>
        <div class="fcm">${b.win?`<b>${fmt(b.lose)}</b><b class="goldt">ชนะ +${fmt(b.win-b.lose)}</b>`:""}${b.title||BK_BIG[b.tier]?`<span class="fcsp">${b.title||(b.tierName||TIER[b.tier].name)}</span>`:""}</div></div><div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ แผน: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">ตั้งแผนไฟต์</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ รินวิเคราะห์แล้ว":"✓ ดูเทปแล้ว"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
    ${dmCardHTML()}<section class="px card fcsec"><div class="card-h"><h3>ข้อเสนอสัปดาห์นี้</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">ทบทวนความพ่ายแพ้</button>`:""}</div><div class="list">${
-     [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
+     [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate,me,op);
        const sp=o.first?["rv","ไฟต์โชว์งานวัด · ชกสิ้นสัปดาห์นี้"]:o.xlp?["rv",o.b==="pailin"?"คำท้าพิสูจน์ใจจากไพลิน":"คำท้าพิสูจน์ใจจากใบหยก"]:o.by?["rv","จดหมายนัดล้างตาจากใบหยก"]:o.pc?["rv","จดหมายท้าจากเพชรา"]:o.rv?["rv","ศึกล้างตา · ทั้งจังหวัดรอดู"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"ศึกพิสดาร · คนปะทะไก่ชน":"ศึกพิสดาร · ล้มวัวฉบับมวยไทย"]:o.tier==="special"?["sp","ศึกพิเศษข้ามรุ่น"]:o.rm?["hard",`ขอแก้มือ · เคยแพ้ให้${G.F[o.a]?G.F[o.a].name:""}`]:o.hard?["hard","ท้าชนคู่เหนือชั้น · ค่าตัว ×1.5"]:o.fair?["fair",o.cross?"งานวัด · ดาราข้ามรุ่น!":"ไฟต์งานวัด · ไม่นับอันดับ"]:null;
        const cf=o.status==="conflict",gap=effGap(G,me,op);
        return `<div class="item offer fc ${v.c} ${sp?"spx "+sp[0]:""}"><button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="ปฏิเสธข้อเสนอนี้">✕</button>${faceImg(op,"sm")}
@@ -1647,10 +1653,10 @@ function souvGiveHTML(k){const it=GIFTS[k];if(!it)return "";const L=roster(G).fi
 function souvHTML(id){const S=G.souv||{},L=SOUV_IDS.filter(k=>S[k]>0);if(!L.length)return "";
   return `<h3 class="souvh">ของฝากที่ซื้อมาจากทริป</h3><div class="gifts souvg">${L.map(k=>`<button class="giftbtn souv" data-act="give" data-id="${id}" data-v="${k}"><b>${esc(GIFTS[k].name)}</b><small>ของฝาก${SOUV_RN[GIFTS[k].souv]} · มี ${S[k]} ชิ้น</small></button>`).join("")}</div>`;}
 /* when the bars and the verdict point different ways, one line says what the bars leave out */
-function vsWhy(me,op,A){const d=ovr(op.a)-ovr(me.a),r=A.bestRate;if(!((d<-.3&&r<.4)||(d>.3&&r>=.6)))return "";const e=styleEdge(fightStyle(me),fightStyle(op)),hers=r<.4;
+function vsWhy(me,op,A){const v=verdictOf(A.bestRate,me,op),r=A.bestRate;if(!((v.k<0&&r<.4)||(v.k>0&&r>=.6)))return "";const e=styleEdge(fightStyle(me),fightStyle(op)),hers=r<.4;
   const L=hers?[e<0?`สไตล์: ${styName(op)} ชนะทาง ${styName(me)}`:"",(op.vet||0)-edgeOf(G,me)>.4?"เขาประสบการณ์บนเวทีมากกว่า":"",me.fatigue>=50?`${me.name}ล้าอยู่`:""]:[e>0?`สไตล์: ${styName(me)} ชนะทาง ${styName(op)}`:"",edgeOf(G,me)-(op.vet||0)>.4?`สกิลของ${me.name}ช่วยได้มาก`:""];
-  const t=L.filter(Boolean);return t.length?`<p class="vswhy">${hers?"ค่าพลังเราสูงกว่า แต่":"ค่าพลังเราต่ำกว่า แต่"}${t.join(" และ ")}</p>`:"";}
-function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const pct=x=>Math.round(x*100);const v=verdictOf(A.bestRate);const sc=scouted(op.id);const P=personaOf(op);
+  const t=L.filter(Boolean);return `<p class="vswhy">${hers?"ค่าพลังเราสูงกว่า แต่":"ค่าพลังเราต่ำกว่า แต่"}${t.length?t.join(" และ "):hers?"ลองชกจำลองแล้วเราแพ้บ่อยกว่า":"ลองชกจำลองแล้วเราชนะบ่อยกว่า"}</p>`;}
+function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const pct=x=>Math.round(x*100);const v=verdictOf(A.bestRate,me,op);const sc=scouted(op.id);const P=personaOf(op);
   return `<h2>ข้อมูลไฟต์</h2><div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styName(me)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styName(op)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${flavorHTML(o)}${effGap(G,me,op)>.4?`<p class="meta goldt">★ ชนะได้โบนัสแต้ม/ชื่อเสียง</p>`:effGap(G,me,op)<-.6?`<p class="meta">ไฟต์นี้ชนะแล้วได้ชื่อเสียงน้อย</p>`:""}<div class="ocmp">${preCompare(me,op,o)}${vsWhy(me,op,A)}</div>
    ${P?`<p class="quote">“${esc(P.line)}” <span class="meta">— ${esc(P.tag)}</span></p>`:""}${h2hText(op)?`<p class="meta goldt">${h2hText(op)}</p>`:""}
    ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()} <small class="pill sm isrc lv${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
@@ -2252,7 +2258,7 @@ function sceneSkip(){let g=0;while(UI.scene&&g++<300){const s=UI.scene;if(s.cur&
 const TUTORIAL=()=>[
   {n:"coach",bg:"gym",t:`เอาล่ะ ${G.player.name} ครูจะเล่าให้ฟังว่าหนึ่งสัปดาห์ของเจ้าของค่ายต้องทำอะไรบ้าง`},
   {n:"coach",t:"หนึ่ง: ไปที่แท็บ 'ฝึก' เลือกโปรแกรมให้กะทิ ซ้อมหนักได้ของเยอะแต่ล้าเร็ว ถ้าความล้าเกิน 65 ให้พักฟื้น"},
-  {n:"coach",t:"สอง: แท็บ 'ไฟต์' มีข้อเสนอให้ชก ครูจะติดสีให้ เขียวคือคู่อ่อนกว่า เหลืองคือสูสี แดงคือเก่งกว่า เก่งกว่าค่าตัวก็สูงกว่า อยากรู้ทางคู่ชกละเอียดต้องดูเทปก่อน"},
+  {n:"coach",t:"สอง: แท็บ 'ไฟต์' มีข้อเสนอให้ชก ครูจะติดป้ายให้ คำบอกว่าเขาเก่งแค่ไหน สีบอกโอกาสชนะ เขียวคือชนะได้ เหลืองคือลุ้น แดงคือเสี่ยง คู่เก่งค่าตัวก็สูงกว่า อยากรู้ทางคู่ชกละเอียดต้องดูเทปก่อน"},
   {n:"coach",t:"ก่อนขึ้นชกเลือกแผนกับแทคติกเอง ระหว่างพักยกครูจะรายงานว่ายกนั้นเกิดอะไรขึ้น ส่วนการตัดสินใจเป็นของเรา"},
   {n:"coach",t:"สาม: ปุ่มสีทอง 'เลือกกิจกรรมค่าย' ใต้ภาพค่าย เลือกได้สัปดาห์ละอย่าง บางอย่างได้เงิน บางอย่างเสียเงิน ไม่อยากจ่ายก็เลือก 'วันหยุดค่าย' ได้"},
   {n:"coach",t:"สี่: การ์ดนักมวยด้านล่าง แตะเพื่อดูค่าพลัง สกิล และความสัมพันธ์ ส่วนเวลาว่างก็ใช้ชวนนักมวยออกไปข้างนอก ความสนิททำให้ใจสู้"},
@@ -2761,7 +2767,7 @@ function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f
    <button class="btn shg" data-act="guide" data-v="style">อ่านคู่มือเต็ม</button>`;}
 /* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
 function styleCardHTML(f){return `<div class="stycard"><span class="meta">สไตล์ในไฟต์</span> ${styleBadge(f)}</div>`;}
-function preCompare(me,op,b){const R=oppRead(op),v=verdictOf(adviseCached(me.id,op.id,b.rounds||3).bestRate);
+function preCompare(me,op,b){const R=oppRead(op),v=verdictOf(adviseCached(me.id,op.id,b.rounds||3).bestRate,me,op);
   /* v1.91.10 (Man): regional opponents show their real strength — ring craft (vet) on top of the 20 stat ceiling, the part past 20 in gold.
      Main-game NPCs stay as before: your own skill edge is hidden there too, so adding only theirs would mislead */
   const oX=(op.rg||op.nl||op.camp==="region")?(op.vet||0):0;

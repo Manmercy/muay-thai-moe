@@ -1437,7 +1437,9 @@ function lvInfo(f){if(!f)return {lv:1,rate:null};if(f.camp==="player"||f.canon)r
   const g=typeof G!=="undefined"?G:null,me=lvRef(g,f);let v=powLv(f),rate=null;
   if(me){rate=lvRate(g,me,f);if(rate>=0){const r=clamp(rate,.03,.97);v=clamp(Math.round((me.lvl||1)-Math.log(r/(1-r))/LV_LOGIT),1,MAX_LV);}else rate=null;}
   if(f.plv&&f.plv>v)v=f.plv;
-  if(rate!=null&&me){const L=me.lvl||1;v=clamp(rate>=.6?Math.min(v,L-1):rate<.4?Math.max(v,L+1):clamp(v,L-1,L+1),1,MAX_LV);}f.plv=v;return {lv:v,rate,me};}
+  if(rate!=null&&me){const L=me.lvl||1;let k=null;try{if(typeof strGap==="function"&&typeof UI!=="undefined"){const d=strGap(me,f);k=d>=.5?1:d<=-.5?-1:0;}}catch(e){}
+    /* v1.91.522: the level follows the tag. Stronger and risky = above ours, weaker and winnable = below; when strength and chance disagree it stays next to ours */
+    const lo=rate>=.6?(k===1?L:-99):rate<.4?(k===-1?L:L+1):L-1,hi=rate>=.6?(k===1?L+1:L-1):rate<.4?99:L+1;v=clamp(clamp(v,lo,hi),1,MAX_LV);}f.plv=v;return {lv:v,rate,me};}
 function lvOf(f){return lvInfo(f).lv;}
 /* v1.91.517 (Man: "เวล 14 แพ้เวล 6"): the ring header and the loss reasons read an ordinary opponent the same way the offer does — by how strong she really is against us. Label only, nothing in the fight changes */
 const lvSeen=f=>f&&f.camp==="npc"?lvOf(f):(f&&f.lvl||1);
@@ -9546,7 +9548,7 @@ function bar(label,v,color,txt){return `<div class="bar"><span>${label}</span><i
 function mini(v,color){return `<i class="mini" style="--v:${clamp(v,0,100)}%;--bc:${color}"></i>`;}
 /* v1.88: an opponent shows her strength level, coloured against our best fighter in her division (red = stronger) */
 function lvTone(f){if(!G||!f||f.camp==="player")return null;const I=lvInfo(f);if(I.rate==null)return null;
-  return I.rate<.4?{c:"red",t:"Stronger than ours"}:I.rate>=.6?{c:"green",t:"Weaker than ours"}:{c:"gold",t:"Even with ours"};}
+  return I.me?verdictOf(I.rate,I.me,f):null;}
 function xpBar(f){if(f.camp!=="player"&&!f.canon){const t=lvTone(f);return `<div class="xp"><span class="lv${t?" lt-"+t.c:""}">Lv.${lvOf(f)}</span>${t?`<span class="pill ${t.c}">${t.t}</span>`:""}</div>`;}const need=xpNeed(f.lvl);return `<div class="xp"><span class="lv">Lv.${f.lvl}</span><i style="--v:${f.lvl>=MAX_LV?100:clamp(f.xp/need*100,0,100)}%"></i><span class="num dim">${f.lvl>=MAX_LV?"MAX":`${Math.round(f.xp)}/${need}`}</span>${f.sp>0&&f.camp==="player"?`<button class="spchip" data-act="ptab" data-v="skill">★ ${f.sp} skill pts</button>`:""}</div>`;}
 function formHTML(f){return `<span class="form">${f.form.map(r=>`<i class="${r}">${r==="W"?"W":r==="L"?"L":"D"}</i>`).join("")||'<span class="dim">—</span>'}</span>`;}
 const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
@@ -10042,7 +10044,7 @@ function coachIntel(me,op,A){const tier=scouted(op.id)||op.camp==="quest"?2:oppK
   const news=[],adv=[];
   if(tier===0){
     news.push(`Word around the gyms: ${styName(op)}${op.rec?` · record ${rec(op)}`:""}`);
-    news.push(p<.2?`Overall better than ${me.name} by a clear margin`:p<.4?`Looks a bit better than ${me.name} a bit`:p<.6?`Overall about level with ${me.name}`:p<.8?`Looks a bit weaker than ${me.name} a bit`:`Clearly weaker than ${me.name} by a clear margin`);
+    const sg=strGap(me,op);news.push(sg>=2?`Overall better than ${me.name} by a clear margin`:sg>=STR_T?`Looks a bit better than ${me.name} a bit`:sg>-STR_T?`Overall about level with ${me.name}`:sg>-2?`Looks a bit weaker than ${me.name} a bit`:`Clearly weaker than ${me.name} by a clear margin`);
     news.push(`I hear she likes her ${attrName(topWeapon(op.a))}`);adv.push("We don't know her weak spot. Watch the tape and I'll tell you the plan and the counter.");}
   else if(tier===1){const bk=oppKnown(G,op.id),L=bk.last,dv=ovr(op.a)-L.ovr;
     news.push(`Met ${bk.n} times · last in year ${L.season} week ${L.wk} ${L.res==="W"?"we won":L.res==="L"?"we lost":"Draw"}${L.type?` ${esc(L.type)}`:""}`);
@@ -10059,7 +10061,7 @@ function coachIntel(me,op,A){const tier=scouted(op.id)||op.camp==="quest"?2:oppK
     if(rinIn()){const R=rinRead(op);if(!R.few){const nm=RH_ROWS[R.top.i-1];adv.push(R.pace>R.avg*1.4+.005&&R.top.dv>.3?`Rin says this girl's ${nm} is rising fast. She's on the up. Don't stand and trade ${nm} with her`:R.top.dv<=.3?"Rin says she's stopped improving lately. Stay calm, follow the plan and you'll win.":`Rin says her ${nm} keeps creeping up. Be ready for it.`);}}}
   return {tier,pct,news,adv,src:["Word around","From last bout","From tape"][tier]};}
 // v1.14: offer advice reads fatigue, schedule, tape and money, not just the sim win-rate
-function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);const L=[];
+function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate,me,op);const L=[];
   const CI=coachIntel(me,op,A);L.push(CI.pct,...CI.news,...CI.adv);
   const pf=Math.round(projFatigue(me));if(me.injury)L.push(`${me.name} is still injured for ${me.injury} weeks, risk of re-injury`);else if(pf>55)L.push(`Fatigue is around ${pf}. If you accept, ease off training before fight day`);
   const near=G.bookings.find(b=>b.a===me.id&&Math.abs(b.week-o.week)<=2);if(near)L.push(`Has a fight in week ${near.week}. Fighting too often, the body won't recover`);
@@ -10069,16 +10071,21 @@ function offerTipHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
   const r=A.bestRate,gap=near?Math.abs(near.week-o.week):9,sc=scouted(op.id)||op.camp==="quest";
   const go=me.injury&&me.injury>=o.week-G.week?`Still injured. Kru won't allow it. Wait until healed`
     :me.injury?(r>=.6?`She'll heal before fight day. Fine to take if she rests until fully healed`:`She'll heal just in time, but won't be at 100%. Better to skip`)
-    :near&&gap<=1?(r>=.6?`Sure, this one's weaker, but it's right next to the week ${near.week} fight; the body won't recover in time. Kru says skip`:`Clashes with the week ${near.week} fight, and this one is no pushover. Skip it`)
-    :near?(r>=.6?`Weaker opponent, fine to take, but the fight in week ${near.week} is only ${gap} week(s) away. Train light in between`:`The fight in week ${near.week} is only ${gap} week(s) away. Unless you need it, wait until after that fight`)
-    :pf>70?(r>=.6?`Weaker opponent, but very fatigued now. Take it only if she rests before fight day`:`Too fatigued right now. Skip an opponent at this level`)
-    :r>=.6?"Take it, an easy win"
+    :near&&gap<=1?(r>=.6?`Good chance to win, but it's right next to the week ${near.week} fight; the body won't recover in time. Kru says skip`:`Clashes with the week ${near.week} fight, and this one is no pushover. Skip it`)
+    :near?(r>=.6?`Good chance to win, fine to take, but the fight in week ${near.week} is only ${gap} week(s) away. Train light in between`:`The fight in week ${near.week} is only ${gap} week(s) away. Unless you need it, wait until after that fight`)
+    :pf>70?(r>=.6?`Good chance to win, but she's very tired now. Take it if she rests before fight day`:`Too fatigued right now. Skip an opponent at this level`)
+    :r>=.6?v.k>0?"Take it. Her stats are higher, but we have a good chance to win":"Take it. Good chance to win"
     :r>=.4?(sc?"Take it, if you counter-train first":"Take it, but watch the tape first and train the counter")
     :G.cash<8000?"Likely a loss, but the purse helps with money. If you take it, don't count on winning":"Too early, unless you want to gamble for a big purse";
   return `<h2>${coachNm()}'s read</h2><div class="meta">${esc(me.name)} vs ${esc(op.name)} · <b class="${v.c}t vchip">${v.t}</b> · <span class="pill sm isrc lv${CI.tier}">${CI.src}</span></div>
    <ul class="fp-list">${L.map(t=>`<li>${t}</li>`).join("")}</ul><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${go}</b></span></div>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">Got it</button></div>`;}
-function verdictOf(rate){return rate>=.6?{c:"green",t:"Weaker",say:"Easy win, but a small purse"}:rate>=.4?{c:"gold",t:"Even",say:"Interesting. Preparation decides it"}:{c:"red",t:"Stronger",say:"Risky, but a big purse and lots of EXP"};}
+/* v1.91.522 (Man: "the tag must match the strength shown"): the words come from the same five bars the player sees (untaped = the middle of the range),
+   the colour from the chance to win. When the two point different ways the tag says so. Label only, no bout changes. */
+function strGap(me,op){const R=oppRead(op),oX=(op.rg||op.nl||op.camp==="region")?(op.vet||0):0;let d=0;CMP_ROWS.forEach(([,g],i)=>{const y=R.v[i];d+=(Array.isArray(y)?(y[0]+y[1])/2:y)+oX-g(me.a);});return d/CMP_ROWS.length;}
+const STR_T=.5;
+function verdictOf(rate,me,op){const c=rate>=.6?"green":rate>=.4?"gold":"red",d=strGap(me,op),k=d>=STR_T?1:d<=-STR_T?-1:0;
+  return {c,k,t:k>0?(c==="green"?"Stronger, but beatable":c==="gold"?"Stronger, but there's a chance":"Stronger"):k<0?(c==="green"?"Weaker":c==="gold"?"Weaker, but not easy":"Weaker, but hard to beat"):c==="green"?"Even, we have the edge":c==="gold"?"Even":"Even, we're behind"};}
 
 function rinNoteHTML(){const n=G.rinNote;if(!n||!G.F.rin||G.F.rin.camp!=="player")return "";
   return `<button class="px rinnote" data-act="rinread"><img src="${faceSrc("rin")}" alt=""><span><b>Rin sent a report</b><small>3-week summary · tap to read</small></span><i class="tdot2"></i></button>`;}
@@ -10097,7 +10104,8 @@ const OB_OPEN={tips:4,news:4,yt:4,xpop:4};
 /* v1.91.516: camps on the one-thing-a-week timetable get news, the year event and the Christmas poster at week 7, and Kru Daeng's advice from the start */
 const OB_OPEN2={tips:1,news:7,yt:7,xpop:7};
 function obOpen(k){try{return !(G&&G.ob&&(G.season||1)===1&&(G.week||1)<((typeof lean2==="function"&&lean2()?OB_OPEN2:OB_OPEN)[k]||1));}catch(e){return true;}}
-function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week<(typeof lean2==="function"&&lean2()?7:4)||G.week>(typeof lean2==="function"&&lean2()?10:7)||(G.flags&&G.flags.obSeen))return "";
+/* v1.91.522: one week only — it used to stay four weeks until closed */
+function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week!==(typeof lean2==="function"&&lean2()?7:4)||(G.flags&&G.flags.obSeen))return "";
   return `<section class="px guide obnew"><img class="gface" src="${faceSrc("coach")}" alt="Kru Daeng"><div class="gtxt"><b>🔓 The camp is settled in. New things unlocked</b>
     <ul>${typeof lean2==="function"&&lean2()?"":"<li><b>Kru Daeng's advice</b> shows on the camp page every week</li>"}<li><b>Boxing news</b> runs along the top, with what's going on around the camp</li>${typeof xmasOn==="function"&&xmasOn()?`<li>The <b>Christmas event</b> is open</li>`:""}<li>Name and dress your manager in <b>Settings → Edit character</b></li></ul></div>
     <button class="xbtn" data-act="obseen" aria-label="Close">✕</button></section>`;}
@@ -10461,12 +10469,12 @@ function intelHTML(op){const bk=oppKnown(G,op.id);if(!scouted(op.id))return `${b
 const BK_BIG={semi:1,final:1,tigerfin:1,region:1,beast:1,special:1,dm:1}; /* an ordinary bout does not need its tier spelled out on the card */
 function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week);
   return `${mine.length?`<section class="px card fcsec"><h3>Booked fights</h3><div class="list">${mine.map(b=>{const o=G.F[b.b],me=G.F[b.a];
-     const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate);
+     const v=verdictOf(adviseCached(me.id,o.id,b.rounds||3).bestRate,me,o);
      return `<div class="bookcard fc"><button class="fcinfo" data-act="consider" data-v="${b.id}" aria-label="View info ${esc(o.name)}">Info</button><div class="vsstage"><canvas width="150" height="150" data-sprite="${me.id}" data-mode="guard"></canvas><b class="vsx">VS</b><canvas width="150" height="150" data-sprite="${o.id}" data-mode="guard" data-flip="1"></canvas></div>
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(o.name)}</div><div class="bk-tags"><span class="pill ${b.week===G.week?"red":"gold"}">${b.week===G.week?"This week":`${b.week-G.week} weeks`}</span><span class="pill dtag ${v.c}">${v.t}</span>${flavChips(b)}</div>
        <div class="fcm">${b.win?`<b>${fmt(b.lose)}</b><b class="goldt">Win +${fmt(b.win-b.lose)}</b>`:""}${b.title||BK_BIG[b.tier]?`<span class="fcsp">${b.title||(b.tierName||TIER[b.tier].name)}</span>`:""}</div></div><div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ Plan: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">Set fight plan</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ Rin analyzed":"✓ Scouted"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
    ${dmCardHTML()}<section class="px card fcsec"><div class="card-h"><h3>This week's offers</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">Review the loss</button>`:""}</div><div class="list">${
-     [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate);
+     [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate,me,op);
        const sp=o.first?["rv","Temple-fair show bout · fights this weekend"]:o.xlp?["rv",o.b==="pailin"?"Pailin's challenge to prove it":"Baiyok's challenge to prove it"]:o.by?["rv","Baiyok's rematch letter"]:o.pc?["rv","Challenge letter from Petcha"]:o.rv?["rv","Grudge match · the whole province is watching"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"Wild bout · Human vs fighting rooster":"Wild bout · Bull wrestling, Muay Thai edition"]:o.tier==="special"?["sp","Special cross-division bout"]:o.rm?["hard",`Rematch · lost to ${G.F[o.a]?G.F[o.a].name:""}`]:o.hard?["hard","Punch up · purse ×1.5"]:o.fair?["fair",o.cross?"Temple fair · cross-division star!":"Temple fair bout · not ranked"]:null;
        const cf=o.status==="conflict",gap=effGap(G,me,op);
        return `<div class="item offer fc ${v.c} ${sp?"spx "+sp[0]:""}"><button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="Decline this offer">✕</button>${faceImg(op,"sm")}
@@ -10991,10 +10999,10 @@ function souvGiveHTML(k){const it=GIFTS[k];if(!it)return "";const L=roster(G).fi
 function souvHTML(id){const S=G.souv||{},L=SOUV_IDS.filter(k=>S[k]>0);if(!L.length)return "";
   return `<h3 class="souvh">Souvenirs from your trips</h3><div class="gifts souvg">${L.map(k=>`<button class="giftbtn souv" data-act="give" data-id="${id}" data-v="${k}"><b>${esc(GIFTS[k].name)}</b><small>Souvenir from ${SOUV_RN[GIFTS[k].souv]} · ×${S[k]}</small></button>`).join("")}</div>`;}
 /* when the bars and the verdict point different ways, one line says what the bars leave out */
-function vsWhy(me,op,A){const d=ovr(op.a)-ovr(me.a),r=A.bestRate;if(!((d<-.3&&r<.4)||(d>.3&&r>=.6)))return "";const e=styleEdge(fightStyle(me),fightStyle(op)),hers=r<.4;
+function vsWhy(me,op,A){const v=verdictOf(A.bestRate,me,op),r=A.bestRate;if(!((v.k<0&&r<.4)||(v.k>0&&r>=.6)))return "";const e=styleEdge(fightStyle(me),fightStyle(op)),hers=r<.4;
   const L=hers?[e<0?`style: ${styName(op)} beats ${styName(me)}`:"",(op.vet||0)-edgeOf(G,me)>.4?"she has more ring experience":"",me.fatigue>=50?`${me.name} is tired`:""]:[e>0?`style: ${styName(me)} beats ${styName(op)}`:"",edgeOf(G,me)-(op.vet||0)>.4?`the skill set of ${me.name} makes the difference`:""];
-  const t=L.filter(Boolean);return t.length?`<p class="vswhy">${hers?"Our stats are higher, but ":"Her stats are higher, but "}${t.join(" and ")}</p>`:"";}
-function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const pct=x=>Math.round(x*100);const v=verdictOf(A.bestRate);const sc=scouted(op.id);const P=personaOf(op);
+  const t=L.filter(Boolean);return `<p class="vswhy">${hers?"Our stats are higher, but ":"Her stats are higher, but "}${t.length?t.join(" and "):hers?"in practice bouts we lose more often":"in practice bouts we win more often"}</p>`;}
+function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,o.b,o.rounds||3);const pct=x=>Math.round(x*100);const v=verdictOf(A.bestRate,me,op);const sc=scouted(op.id);const P=personaOf(op);
   return `<h2>Fight info</h2><div class="vsrow"><div class="vsc">${faceImg(me)}<b>${esc(me.name)}</b>${hotBadge(me,1)}<span class="meta">${styName(me)}</span></div><span class="vs">VS</span><div class="vsc">${faceImg(op)}<b>${esc(op.name)}</b>${hotBadge(op,1)}<span class="meta">${styName(op)} · ${rec(op)}</span></div></div>${styMatchHTML(me,op)}${flavorHTML(o)}${effGap(G,me,op)>.4?`<p class="meta goldt">★ Win for bonus points and fame</p>`:effGap(G,me,op)<-.6?`<p class="meta">A win here brings little reputation</p>`:""}<div class="ocmp">${preCompare(me,op,o)}${vsWhy(me,op,A)}</div>
    ${P?`<p class="quote">“${esc(P.line)}” <span class="meta">— ${esc(P.tag)}</span></p>`:""}${h2hText(op)?`<p class="meta goldt">${h2hText(op)}</p>`:""}
    ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()} <small class="pill sm isrc lv${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
@@ -11596,7 +11604,7 @@ function sceneSkip(){let g=0;while(UI.scene&&g++<300){const s=UI.scene;if(s.cur&
 const TUTORIAL=()=>[
   {n:"coach",bg:"gym",t:`All right, ${G.player.name}, let me tell you what a camp owner does in a week`},
   {n:"coach",t:"One: in the 'Train' tab, pick Kati's program. Hard training gains more but tires fast. Over 65 fatigue, let her recover"},
-  {n:"coach",t:"Two: the 'Fights' tab has fight offers. I color them: green is weaker, yellow is even, red is stronger. Stronger pays more. To know an opponent in detail, scout the tape first"},
+  {n:"coach",t:"Two: the 'Fights' tab has offers. Kru puts a tag on each: the words say how strong she is, the colour says your chance. Green is winnable, yellow is a toss-up, red is risky. Stronger opponents pay more. To know her style in detail, watch her tape first"},
   {n:"coach",t:"Before a fight you pick the plan and tactics. Between rounds I'll report what happened, but the decisions are yours"},
   {n:"coach",t:"Three: the gold 'Choose camp activity' button under the camp picture, one per week. Some earn money, some cost money. Don't want to spend? Choose 'Camp day off'"},
   {n:"coach",t:"Four: the fighter cards below. Tap to see stats, skills and relationships. Use free time to take fighters out; bond gives them fighting heart"},
@@ -12105,7 +12113,7 @@ function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f
    <button class="btn shg" data-act="guide" data-v="style">Read the full guide</button>`;}
 /* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
 function styleCardHTML(f){return `<div class="stycard"><span class="meta">Fight style</span> ${styleBadge(f)}</div>`;}
-function preCompare(me,op,b){const R=oppRead(op),v=verdictOf(adviseCached(me.id,op.id,b.rounds||3).bestRate);
+function preCompare(me,op,b){const R=oppRead(op),v=verdictOf(adviseCached(me.id,op.id,b.rounds||3).bestRate,me,op);
   /* v1.91.10 (Man): regional opponents show their real strength — ring craft (vet) on top of the 20 stat ceiling, the part past 20 in gold.
      Main-game NPCs stay as before: your own skill edge is hidden there too, so adding only theirs would mislead */
   const oX=(op.rg||op.nl||op.camp==="region")?(op.vet||0):0;
@@ -13796,7 +13804,7 @@ function mailTone(m){if(m.tone)return m.tone;const f=String(m.from||"");if(/ไ�
 const mdelPop=(t,sub,btn)=>`<div class="skpop-ov"><div class="px skpop mdelp" role="alertdialog" aria-modal="true" aria-label="${t}"><h3>${t}</h3><p>This can't be undone ${sub?` · ${sub}`:""}</p><div class="mdelb"><button class="btn" data-act="mdelno">Keep</button>${btn}</div></div></div>`;
 function mailListHTML(){evMailSweep(G);dmMail(G);const L=G.mail||[];
   /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
-  const nd=mailDelN();const bulk=nd?`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 Delete read (${nd})</button></div>${UI.mdelAll?mdelPop(`Delete ${nd} letters?`,"Event and unanswered letters are kept",`<button class="btn primary" data-act="mdelallok">Delete ${nd} letters</button>`):""}`:"";
+  const nd=mailDelN();const bulk=nd?`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 Delete read (${nd})</button></div>${UI.mdelAll?mdelPop(`Delete read letters: ${nd}?`,"Event and unanswered letters are kept",`<button class="btn primary" data-act="mdelallok">Delete ${nd}</button>`):""}`:"";
   const rank=m=>m.done||m.expired?3:!m.read?0:mailOpen(m)?1:2,S=[0,1,2,3].flatMap(r=>L.filter(m=>rank(m)===r));
   return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"Money",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery",dm:"Special event",lg:"Special event",spb:"Sponsors"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>By week ${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"Expired · ":m.done?"Handled · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
@@ -21026,7 +21034,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 
 /* v1.91.465 (Man: "a simple drawn picture for each guide chapter, so people can see it") — plain SVG, drawn in code */
 const GA_C={bg:"#1d1530",ln:"#4a3d6b",tx:"#f3ead8",dim:"#a996bb",g:"#f2b233",r:"#e8432e",b:"#5fb0ff",gr:"#5fd68a",p:"#c38bff",o:"#ff8a3d"};
-const gaT=(x,y,t,c,sz,a)=>`<text x="${x}" y="${y}" fill="${c||GA_C.tx}" font-size="${sz||11}" text-anchor="${a||"middle"}" font-family="Pixelify Sans,IBM Plex Sans Thai,sans-serif" font-weight="700" style="paint-order:stroke" stroke="#0c0816" stroke-width="3">${t}</text>`;
+const gaT=(x,y,t,c,sz,a)=>`<text x="${x}" y="${y}" fill="${c||GA_C.tx}" font-size="${sz||11}" text-anchor="${a||"middle"}" font-family="MTM Num,Pixelify Sans,IBM Plex Sans Thai,sans-serif" font-weight="700" style="paint-order:stroke" stroke="#0c0816" stroke-width="3">${t}</text>`;
 /* v1.91.466 (Man: "make it look pixel"): every shape snaps to a 4px grid with hard edges — circles become stepped pixel discs,
    lines become runs of square pixels, rounded corners go square, the frame is a chunky double pixel border */
 const GA_PX=4,gaSn=v=>Math.round(v/GA_PX)*GA_PX;

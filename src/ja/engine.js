@@ -587,7 +587,7 @@ function aiTac(f,rng){const a=f.a;const w=[["punch",a.punch],["kick",a.kick],["k
   return {focus:rng()<.5?"auto":w,pace:["steady","steady","fast","late"][Math.floor(rng()*4)],target:["head","body","legs"][Math.floor(rng()*3)]};}
 const CORNER={
   none:{name:"今の作戦を続ける",give:"変更なし"},
-  push:{name:"攻めてプレッシャーをかける",aggr:.2,sta:1.2,give:"手数が増える",cost:"疲れやすい",hint:"ポイントは増えるが早くバテる"},
+  push:{name:"攻めて圧力をかける",aggr:.2,sta:1.2,give:"手数が増える",cost:"疲れやすい",hint:"ポイントは増えるが早くバテる"},
   counter:{name:"待ってカウンター",aggr:-.1,ctr:.1,give:"カウンターが決まる",cost:"手数が減る",hint:"安全になるが手数が減る"},
   range:{name:"間合いを保ってキック中心",w:{kick:1.5},evade:.05,give:"蹴りが増え、よけやすい",hint:"接近戦が好きな相手に有効"},
   clinch:{name:"首相撲に入る",w:{knee:1.5},cl:.2,give:"首を抱えて膝蹴り",hint:"キックがうまい相手に有効"},
@@ -1436,7 +1436,9 @@ function lvInfo(f){if(!f)return {lv:1,rate:null};if(f.camp==="player"||f.canon)r
   const g=typeof G!=="undefined"?G:null,me=lvRef(g,f);let v=powLv(f),rate=null;
   if(me){rate=lvRate(g,me,f);if(rate>=0){const r=clamp(rate,.03,.97);v=clamp(Math.round((me.lvl||1)-Math.log(r/(1-r))/LV_LOGIT),1,MAX_LV);}else rate=null;}
   if(f.plv&&f.plv>v)v=f.plv;
-  if(rate!=null&&me){const L=me.lvl||1;v=clamp(rate>=.6?Math.min(v,L-1):rate<.4?Math.max(v,L+1):clamp(v,L-1,L+1),1,MAX_LV);}f.plv=v;return {lv:v,rate,me};}
+  if(rate!=null&&me){const L=me.lvl||1;let k=null;try{if(typeof strGap==="function"&&typeof UI!=="undefined"){const d=strGap(me,f);k=d>=.5?1:d<=-.5?-1:0;}}catch(e){}
+    /* v1.91.522: the level follows the tag. Stronger and risky = above ours, weaker and winnable = below; when strength and chance disagree it stays next to ours */
+    const lo=rate>=.6?(k===1?L:-99):rate<.4?(k===-1?L:L+1):L-1,hi=rate>=.6?(k===1?L+1:L-1):rate<.4?99:L+1;v=clamp(clamp(v,lo,hi),1,MAX_LV);}f.plv=v;return {lv:v,rate,me};}
 function lvOf(f){return lvInfo(f).lv;}
 /* v1.91.517 (Man: "เวล 14 แพ้เวล 6"): the ring header and the loss reasons read an ordinary opponent the same way the offer does — by how strong she really is against us. Label only, nothing in the fight changes */
 const lvSeen=f=>f&&f.camp==="npc"?lvOf(f):(f&&f.lvl||1);
