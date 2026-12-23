@@ -3019,7 +3019,7 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"Pu
 function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];
   const acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—";
   return `<div class="result px"><div class="big ${win?"win wdrop":draw?"":"lose"}">${win?"Win!":draw?"Draw":"Loss"}</div>
-   <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"Loss").replace("\u52dd\u3061","\u8ca0\u3051"))}${r.score?` · ${r.score}`:""} · R${r.round}</div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`Purse to camp <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"Off the record · any reward arrives by mail"} · EXP gained</div>`:""}
+   <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"Loss").replace("\u52dd\u3061","\u8ca0\u3051").replace("Decision win","Decision loss"))}${r.score?` · ${r.score}`:""} · R${r.round}</div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`Purse to camp <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"Off the record · any reward arrives by mail"} · EXP gained</div>`:""}
    ${r.win==="B"?"":`<ul class="insight">${fightInsight(F,U)}</ul>`}
    <div class="rs3">${[["Landed",`${F.A.landed}/${F.A.thrown}`,`${F.B.landed}/${F.B.thrown}`],["Accuracy",acc(F.A),acc(F.B)],["Knocked down",F.A.kd,F.B.kd]].map(([t,a,b])=>`<div><small>${t}</small><span><b class="num ptA">${a}</b><i>:</i><b class="num ptB">${b}</b></span></div>`).join("")}</div>
    ${r.win==="B"?whyHTML(lossWhy(F),true):""}
