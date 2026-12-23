@@ -85,7 +85,7 @@ function lbSync(G,force){if(!G||!G.player||G.ended||!lbOn(G)||!lbLive())return;c
   if(!G.hofId){hofId(G);try{save();}catch(e){}} /* keep one id per save, or every visit would add the camp again */
   try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),...st})}).then(r=>{if(r.ok){G.lb=G.lb||{};G.lb.sent=key;}}).catch(()=>{});}catch(e){}}
 function lbLoad(withMe){UI.lbErr=false;const id=withMe&&lbMeId(),me=id?`?me=${id}`:"";
-  try{fetch(LB_URL+"/lb"+me).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){UI.lbData=j;}else UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof"||!(typeof G!=="undefined"&&G))render();}).catch(()=>{UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.lbErr=true;}}
+  try{fetch(LB_URL+"/lb"+me).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){UI.lbData=j;}else UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof"||!(typeof G!=="undefined"&&G)&&!UI.modal/* v1.91.520 (Man: "โหลดเกม" did nothing): the board arriving redrew the title under an open window, and a tap that had started on the old button was lost */)render();}).catch(()=>{UI.lbErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.lbErr=true;}}
 /* v1.91.377 (Man, from his phone: "just the most fights, 1-2-3 scrolling to 10, and the player's rank — cut the rest, it's too much for now"):
    one board, most fights. The milestone tab is gone from view (its code stays). The title screen also sends the latest save's totals,
    so a camp joins the board as soon as its player opens the new version, without pressing Continue. */

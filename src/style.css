@@ -1154,7 +1154,7 @@ details.skhelp summary{color:var(--muted);font-size:13px}
 /* ===== v1.24 pixel chat ===== */
 .chatb{position:relative}.chatb .pxi{width:18px;height:18px}.chatb .dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;background:var(--red);box-shadow:0 0 0 2px #000}
 .m-chat{padding:10px}
-.chatw{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(640px,calc(100dvh - 120px));background:#0f0c1c;box-shadow:inset 0 0 0 3px var(--line);margin-top:24px}
+.chatw{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(640px,calc(100dvh - 96px));background:#0f0c1c;box-shadow:inset 0 0 0 3px var(--line);margin-top:0}
 .chead{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--raise);box-shadow:inset 0 -3px 0 var(--line)}
 .chead img{width:40px;height:40px;object-fit:cover;object-position:top;image-rendering:auto;box-shadow:0 0 0 2px var(--gold)}
 .chead span{display:grid;flex:1;min-width:0}.chead small{color:var(--green);font-size:13px}.chead .cbond{flex:none}
@@ -2119,8 +2119,8 @@ html[lang=en] .fight .fctl2 .skbtn2 b{font-size:12px;display:-webkit-box;-webkit
 .rl-zone{position:absolute;left:72%;width:18%;top:0;bottom:0;background:#3aa65a}.rl-bar b{position:absolute;top:-10px;margin-left:-18px}.rl-bar b img{width:36px;height:36px;border-radius:50%;border:2px solid #fff}.rl-legs{display:flex;justify-content:center;gap:12px}.rl-legs span{display:flex;flex-direction:column;align-items:center;opacity:.5}.rl-legs span.on{opacity:1}.rl-legs span.done{opacity:.8}.rl-legs img{width:44px;height:44px;border-radius:50%}
 /* v1.89.11: chat ⋯ menu (break up) */
 .chead{position:relative}
-.chead .cmenu{margin-left:6px;min-width:40px;min-height:40px;border:0;background:rgba(255,255,255,.08);color:inherit;font:700 20px/1 var(--px,inherit);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
-.chead .cmenu:hover,.chead .cmenu:focus-visible{background:rgba(255,255,255,.16)}
+.chead .chmore{margin-left:6px;min-width:40px;min-height:40px;border:0;background:rgba(255,255,255,.08);color:inherit;font:700 20px/1 var(--px,inherit);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.chead .chmore:hover,.chead .chmore:focus-visible{background:rgba(255,255,255,.16)}
 .cmenupop{position:absolute;right:8px;top:calc(100% + 4px);z-index:6;padding:6px;background:#1b1530;box-shadow:inset 0 0 0 3px var(--line),0 6px 0 rgba(0,0,0,.35)}
 .cmenupop .btn{min-width:120px;min-height:44px}
 .btn.danger{background:#7a1f2b;color:#ffe3e6;box-shadow:inset 0 0 0 2px #e23b4e}
@@ -5545,7 +5545,7 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .tc-star{position:absolute;right:4px;bottom:4px;font:700 17px/22px var(--f-display);font-style:normal;color:#2a1b02;background:var(--gold);width:24px;text-align:center;box-shadow:0 0 0 2px #000}
 /* ---- v1.91.517 (Man): menu at the bottom on phones, goal gauge, one-row training tools, letters that ask ---- */
 @media (max-width:979px){
-  :root{--nav-h:56px}
+  :root{--nav-h:78px}
   .hud .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:none;margin:0;padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px));background:#141020;box-shadow:0 -3px 0 var(--edge);overflow:visible}
   .hud .tabs button{height:var(--nav-h);min-height:0;border-bottom:0;border-top:3px solid transparent;padding:4px 2px}
   .hud .tabs button[aria-current="page"]{border-top-color:var(--red);background:linear-gradient(to bottom,rgba(226,59,78,.3),rgba(226,59,78,.04))}
@@ -5597,7 +5597,7 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .qg2.sroad{display:flex;align-items:center;gap:12px;padding:9px 12px;margin:0 0 10px}
 .qg2.sroad .qg2-now{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}.qg2.sroad .qg2-now small{font-size:13.5px}.qg2.sroad .qg2-now em{font-size:13.5px}.qg2.sroad .qg2-now b{font-size:16px;line-height:1.35}.qg2.sroad .qg2-rk{font-size:14px;margin:0}
 @media (max-width:979px){
-  :root{--ew-h:64px}
+  :root{--ew-h:68px}
   .shell:has(>.hud .endweek)>main{margin-bottom:calc(var(--nav-h) + var(--ew-h) + env(safe-area-inset-bottom,0px))}
   .hud .endweek{position:fixed;z-index:21;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom,0px));width:auto;min-height:44px;margin:0}
   .hud .endweek.ready{position:fixed}
@@ -5612,3 +5612,64 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 }
 .fc .bk-tags{flex-wrap:wrap;height:24px;overflow:hidden}
 @media (max-width:760px){.qg2.sroad+*{margin-top:-6px}}
+
+/* v1.91.520 (Man): the year's theme sits small beside the camp level; no gold scroll bar over the page on phones */
+.homegrid>.camp-wrap>.hlvrow{display:flex;align-items:stretch;margin-top:-10px;background:#120f22;border-bottom:2px solid var(--line)}
+.homegrid .hlvrow .hlv{flex:1 1 0;width:auto;min-width:0;min-height:42px;border-bottom:0;background:none;margin:0}.homegrid .hlvrow .hlv .hlv-t{overflow:hidden}
+.homegrid .hlvrow .ytchip{flex:0 1 auto;width:auto;min-width:0;max-width:56%;margin:0;padding:4px 10px;gap:6px;border:0;border-left:2px solid var(--line);background:none}
+.homegrid .hlvrow .ytchip span{flex:none;font-size:14px;line-height:0}.homegrid .hlvrow .ytchip b{font-size:13px;font-weight:600;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.homegrid .hlvrow .ytchip:not(.on) b{color:var(--muted)}.homegrid .hlvrow .ytchip small{display:none}
+@media (max-width:979px){.pxbar{display:none!important}}
+/* load game */
+.slots{gap:10px}
+.slot,.slot.empty{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:88px;padding:10px 12px;border:0;font:inherit;color:var(--fg);text-align:left;cursor:pointer;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}
+.slot:disabled{cursor:default;min-height:60px}.slot:not(:disabled):active{box-shadow:inset 0 0 0 2px var(--gold)}.slot.del{box-shadow:inset 0 0 0 2px #7d2a36}
+.slot .sl-i{width:44px;height:44px}
+.slot .sl-t{display:grid;gap:2px;min-width:0}.slot .sl-t b{display:flex;align-items:baseline;gap:8px;font-size:17px;line-height:1.35;min-width:0}.slot .sl-t b em{font-style:normal;font-weight:500;font-size:14px;color:var(--muted);white-space:nowrap}
+.slot .sl-m{display:flex;gap:10px;font-size:14px;line-height:1.35}.slot .sl-m i{font-style:normal;white-space:nowrap}.slot .sl-t small{font-size:13px;line-height:1.35;color:var(--muted)}
+.slot .sl-go{display:grid;place-items:center;min-width:72px;min-height:44px;padding:0 12px;font:700 16px/1.2 var(--f-display);white-space:nowrap;color:#2a1b02;background:var(--gold);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}.slot .sl-go.warn{color:#fff;background:#a92a3a}
+.slfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.slfoot .btn{min-height:44px;font-size:15px;color:var(--fg);text-decoration:none;justify-content:center;text-align:center;display:grid;place-items:center}.slfoot .btn:only-child{grid-column:1/-1}
+/* profile: outfit list beside the picture */
+.pf-dd{position:relative;margin-top:10px}.pf-dd summary{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;min-height:44px;list-style:none;cursor:pointer;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}.pf-dd summary::-webkit-details-marker{display:none}.pf-dd summary b{padding:0 12px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-dd summary i{display:grid;place-items:center;height:44px;font-style:normal;color:var(--gold);font-size:18px;border-left:2px solid var(--line)}.pf-dd[open] summary{box-shadow:inset 0 0 0 2px var(--gold)}.pf-dd[open] summary i{transform:scaleY(-1)}
+.pf-ddl{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:9;display:grid;background:#1b1530;box-shadow:0 0 0 2px var(--gold),0 8px 18px rgba(0,0,0,.6)}.pf-ddl button{min-height:44px;padding:0 12px;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;font-size:15px;text-align:left;cursor:pointer}.pf-ddl button:first-child{border-top:0}.pf-ddl button[aria-current]{color:var(--gold);font-weight:700;background:rgba(242,193,78,.1)}
+/* v1.91.520 (Man: "make every X look like a button"): one look for all close buttons — raised block, light X, 44px to tap */
+.xbtn,.modal .x,.oxbtn,.skx,.inapp .inx,.chead .chmore{display:grid;place-items:center;padding:0 0 3px;border:0;border-radius:0;color:#fff;background:#3b2f63;box-shadow:inset 0 0 0 2px #7566ad,inset 0 -5px 0 rgba(0,0,0,.32);cursor:pointer;line-height:1}
+.xbtn,.modal .x,[data-act=closeModal][aria-label].xbtn,.skx{width:38px;height:38px;min-width:38px;min-height:38px;font-size:17px}
+.oxbtn{width:32px;height:32px;font-size:14px}.inapp .inx{width:32px;height:32px;font-size:14px}
+.xbtn::after,.skx::after,.inapp .inx::after{content:"";position:absolute;inset:-6px}.skx,.updbar .xbtn,.mhud .xbtn{position:relative}
+.xbtn:active,.oxbtn:active,.skx:active,.inapp .inx:active,.chead .chmore:active{background:var(--red);box-shadow:inset 0 0 0 2px #ff8a94;padding:2px 0 0}
+@media (hover:hover){.xbtn:hover,.oxbtn:hover,.skx:hover,.inapp .inx:hover{background:var(--red-d,#a92a3a)}}
+.newsbar .nclose,.newspop .nclose{display:grid;place-items:center;min-width:26px;height:22px;color:#fff;background:#3b2f63;border-radius:0;box-shadow:inset 0 0 0 2px #7566ad}.newsbar .nclose::after,.newspop .nclose::after{inset:-11px -9px}
+.scx{border-radius:0}.scx::after{content:"";position:absolute;inset:-10px}
+/* chat: X and the options button share the header row */
+.modal.m-chat>.xbtn{right:18px;top:19px;z-index:5}
+.m-chat .chead{padding-right:56px}.m-chat .chead:has(.chmore){padding-right:102px}.m-chat .chead .chmore{position:absolute;right:54px;top:9px;width:38px;height:38px;min-width:0;min-height:0;margin:0;font-size:18px}.m-chat .chead .chmore::after{content:"";position:absolute;inset:-6px -3px}
+.m-chat .cmenupop{right:8px;padding:0;box-shadow:none;background:none}.m-chat .cmenupop .btn{min-width:130px}
+/* people: less empty space — the hint and the album row sit together at the top, three small buttons share one row */
+@media (max-width:979px){
+  main[data-sk="main-people"]{padding-top:8px;gap:8px}main[data-sk="main-people"] .card-h{margin:0;gap:6px 10px;row-gap:6px}main[data-sk="main-people"] .card-h>.meta{margin:0;font-size:12.5px;line-height:1.35}
+  .pbtns:has(.chatb:not([disabled])):has(.giftb){grid-template-columns:repeat(3,minmax(0,1fr))}.pbtns:has(.chatb:not([disabled])) .btn{padding-left:2px;padding-right:2px;gap:4px}
+}
+@media (max-width:480px){.pbtns:has(.chatb:not([disabled])):has(.giftb) .pxi{display:none}}
+/* bottom menu for one thumb: taller tiles with their own frame, bigger icon and word (Man) */
+@media (max-width:979px){
+  .hud .tabs{gap:4px;padding-top:0}
+  .hud .tabs button{height:calc(var(--nav-h) - 6px);margin-bottom:6px;gap:5px;font-size:14px;background:#1d1732;box-shadow:inset 0 0 0 2px #3a3060;border-top:0;justify-content:center}
+  .hud .tabs button .ic{width:26px;height:26px}
+  .hud .tabs button[aria-current="page"]{background:linear-gradient(to bottom,rgba(226,59,78,.5),rgba(226,59,78,.12));box-shadow:inset 0 0 0 2px var(--red),inset 0 5px 0 var(--red)}
+  .hud .tabs button:active{background:#4a2140}
+  .hud .endweek{min-height:48px;font-size:16.5px}
+  .tabs button.tlk .tlki{top:12px;margin-left:8px}
+}
+@media (max-width:979px) and (max-height:600px){:root{--nav-h:66px}.hud .tabs button .ic{width:22px;height:22px}.hud .tabs button{font-size:13px;gap:3px}}
+/* fight result: everything on one phone screen, the way on always in reach */
+.rs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:520px;margin:2px auto}.rs3>div{display:grid;gap:1px;padding:6px 4px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px var(--line)}.rs3 small{font-size:13px;color:var(--muted)}.rs3 span{display:flex;justify-content:center;align-items:baseline;gap:5px;white-space:nowrap}.rs3 b{font-size:17px}.rs3 i{font-style:normal;color:var(--muted)}.rs3 .ptA{color:#ff8a94}.rs3 .ptB{color:#c9a3ff}
+.fight.isdone .frgo{position:sticky;bottom:0;z-index:5;margin:4px -10px -10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));width:auto;background:#1a1429;box-shadow:0 -2px 0 var(--line)}
+@media (max-width:760px){.fight.isdone .result{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;text-align:left}.fight.isdone .result>*{grid-column:1/-1}.fight.isdone .result>.big{grid-column:1;font-size:32px;line-height:1.2}.fight.isdone .result>.big+div{grid-column:2;font-size:16px}.fight.isdone .result>.meta{font-size:13px}.fight.isdone .rs3{text-align:center}.fight.isdone .rnt{display:none}}
+/* guide overview */
+.gov{display:grid;gap:8px;margin:6px 0 4px}.gov h3,.gsub{margin:6px 0 0;font-size:16px;color:var(--gold)}
+.gov-pic{display:grid;align-content:end;gap:2px;min-height:178px;padding:10px 12px;background-size:cover;background-position:center 60%;box-shadow:inset 0 0 0 2px var(--line)}.gov-pic b{font-size:18px;line-height:1.35;color:#fff}.gov-pic small{font-size:14.5px;color:#e6dcff}
+.gov-f{display:flex;gap:6px;margin-bottom:4px}.gov-f img{width:44px;height:44px;object-fit:cover;object-position:top;background:#241d3c;box-shadow:0 0 0 2px var(--gold)}
+.gov ol,.gov ul{list-style:none;margin:0;padding:0}
+.gov-road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}.gov-road::before{content:"";position:absolute;left:12.5%;right:12.5%;top:17px;height:4px;background:var(--line)}.gov-road li{display:grid;justify-items:center;text-align:center;gap:1px;position:relative;padding:0 2px}.gov-road i{display:grid;place-items:center;width:38px;height:38px;margin-bottom:4px;font:700 14px/1 var(--f-pixel);background:#120e20;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}.gov-road i svg{width:24px;height:24px}.gov-road .last i{background:#4a3512}.gov-road b{font-size:13px;line-height:1.3}.gov-road small{font-size:13px;color:var(--muted)}.gov-road em{font-style:normal;font-size:12.5px;color:var(--gold)}
+.gov-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.gov-week li{position:relative;display:grid;justify-items:center;align-content:start;text-align:center;gap:3px;padding:8px 3px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line)}.gov-week li+li::before{content:"";position:absolute;left:-10px;top:calc(50% - 5px);border:5px solid transparent;border-left:7px solid var(--gold)}.gov-week .ic{width:24px;height:24px;color:var(--gold)}.gov-week b{font-size:14px;line-height:1.25}.gov-week small{font-size:12.5px;line-height:1.3;color:var(--muted)}
+.gov-tip{display:grid;gap:4px}.gov-tip li{padding:6px 10px;font-size:14px;line-height:1.4;background:rgba(242,193,78,.08);box-shadow:inset 3px 0 0 var(--gold)}

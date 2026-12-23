@@ -146,9 +146,18 @@ const GUIDE=[
  {id:"gloss",ic:"📘",t:"用語集",h:()=>`<dl class="gdl">${GLOSS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`}
 ];
 const guideCh=id=>GUIDE.find(c=>c.id===id&&(!c.on||c.on()));
+/* v1.91.520 (Man: "open the guide with an overview: what the goal is, what the player should do — use visuals"): one picture, the year's road, the week's four steps, three things to watch */
+function guideOverHTML(){if(typeof G!=="undefined"&&G&&G.casual)return "";
+  const road=[[20,"ベスト4に入る","地区大会"],[40,"ベスト4に入る","郡大会"],[44,"準決勝に勝つ","県"],[49,"Final","県"]];
+  const step=[["train","練習","強くなる"],["fights","試合","お金と名声を得る"],["people","人物","一緒に過ごす"],["home","週を終える","そしてまた次の週へ"]];
+  return `<section class="gov"><div class="gov-pic" style="background-image:linear-gradient(180deg,rgba(18,13,31,0) 30%,rgba(18,13,31,.92)),url(${ASSET}bg_camp_day.webp)"><div class="gov-f">${["kati","mali","rin","ploy","fah"].map(id=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}</div><b>おじいちゃんの古いムエタイジムを、もう一度有名に</b><small>それぞれの夢を持つ女の子たちと一緒に</small></div>
+   <h3>1年間の目標</h3><ol class="gov-road">${road.map(([w,a,b],i)=>`<li class="${i===3?"last":""}"><i>${i===3?PIX_CUP:w}</i><b>${a}</b><small>${b}</small><em>第${w}</em></li>`).join("")}</ol>
+   <h3>毎週やること</h3><ol class="gov-week">${step.map(([k,t,d],i)=>`<li>${icon(k)}<b>${t}</b><small>${d}</small></li>`).join("")}</ol>
+   <ul class="gov-tip"><li>疲れがたまるとケガしやすい。休みも大事</li><li>毎週の給料を払える現金を残しておく</li><li>負けても終わりではない。来年また挑戦できる</li></ul></section>`;}
+const PIX_CUP=pxIcon(["yyyyyyyy","y.yyyy.y","y.yyyy.y",".yyyyyy.","..yyyy..","...yy...","...yy...","..yyyy.."],{y:"#ffd34a"});
 function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev;
   const foot=`<div class="mfoot">${C?`<button class="btn ghost" data-act="guide">目次</button>`:""}<button class="btn primary" data-act="guideclose">${back?"戻る":"閉じる"}</button></div>`;
-  if(!C)return `<h2 class="gtitle">${BOOK_PX}ゲームガイド</h2><p class="meta">Muay Thai Moe 百科 · 項目をタップして読む</p><div class="gidx">${GUIDE.filter(c=>!c.on||c.on()).map(c=>`<button class="px" data-act="guide" data-v="${c.id}"><span>${c.ic}</span><b>${c.t}</b></button>`).join("")}</div>${foot}`;
+  if(!C)return `<h2 class="gtitle">${BOOK_PX}ゲームガイド</h2>${guideOverHTML()}<h3 class="gsub">項目ごとに読む</h3><div class="gidx">${GUIDE.filter(c=>!c.on||c.on()).map(c=>`<button class="px" data-act="guide" data-v="${c.id}"><span>${c.ic}</span><b>${c.t}</b></button>`).join("")}</div>${foot}`;
   return `<h2 class="gtitle">${BOOK_PX}${C.t}</h2><div class="gbody">${typeof GUIDE_ART!=="undefined"&&GUIDE_ART[C.id]?GUIDE_ART[C.id]():""}${C.h()}</div>${foot}`;}
 /* the style line under the fight sheet: both styles, the edge, and who in the camp has the edge when ours doesn't */
 function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" data-act="guide" data-v="style" aria-label="試合スタイルとは？">?</button>`;

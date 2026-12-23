@@ -146,9 +146,18 @@ const GUIDE=[
  {id:"gloss",ic:"📘",t:"คำศัพท์ในเกม",h:()=>`<dl class="gdl">${GLOSS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`}
 ];
 const guideCh=id=>GUIDE.find(c=>c.id===id&&(!c.on||c.on()));
+/* v1.91.520 (Man: "open the guide with an overview: what the goal is, what the player should do — use visuals"): one picture, the year's road, the week's four steps, three things to watch */
+function guideOverHTML(){if(typeof G!=="undefined"&&G&&G.casual)return "";
+  const road=[[20,"ติด 4 อันดับแรก","ตำบล"],[40,"ติด 4 อันดับแรก","อำเภอ"],[44,"ชนะรอบรอง","จังหวัด"],[49,"ชิงแชมป์","จังหวัด"]];
+  const step=[["train","ฝึก","ให้เก่งขึ้น"],["fights","ไฟต์","ได้เงินและชื่อเสียง"],["people","ตัวละคร","ใช้เวลาด้วยกัน"],["home","จบสัปดาห์","แล้วเริ่มใหม่"]];
+  return `<section class="gov"><div class="gov-pic" style="background-image:linear-gradient(180deg,rgba(18,13,31,0) 30%,rgba(18,13,31,.92)),url(${ASSET}bg_camp_day.webp)"><div class="gov-f">${["kati","mali","rin","ploy","fah"].map(id=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}</div><b>ปั้นค่ายมวยเก่าของปู่ให้กลับมาดัง</b><small>ไปพร้อมกับสาว ๆ ที่มีฝันของตัวเอง</small></div>
+   <h3>เป้าหมายใน 1 ปี</h3><ol class="gov-road">${road.map(([w,a,b],i)=>`<li class="${i===3?"last":""}"><i>${i===3?PIX_CUP:w}</i><b>${a}</b><small>${b}</small><em>สัปดาห์ ${w}</em></li>`).join("")}</ol>
+   <h3>ทำอะไรในแต่ละสัปดาห์</h3><ol class="gov-week">${step.map(([k,t,d],i)=>`<li>${icon(k)}<b>${t}</b><small>${d}</small></li>`).join("")}</ol>
+   <ul class="gov-tip"><li>ล้ามากจะเจ็บง่าย ให้พักบ้าง</li><li>ดูเงินสดให้พอค่าจ้างทุกสัปดาห์</li><li>แพ้ไม่ใช่จบเกม ปีหน้าเริ่มใหม่ได้</li></ul></section>`;}
+const PIX_CUP=pxIcon(["yyyyyyyy","y.yyyy.y","y.yyyy.y",".yyyyyy.","..yyyy..","...yy...","...yy...","..yyyy.."],{y:"#ffd34a"});
 function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev;
   const foot=`<div class="mfoot">${C?`<button class="btn ghost" data-act="guide">สารบัญ</button>`:""}<button class="btn primary" data-act="guideclose">${back?"กลับ":"ปิด"}</button></div>`;
-  if(!C)return `<h2 class="gtitle">${BOOK_PX}คู่มือเกม</h2><p class="meta">สารานุกรม Muay Thai Moe · แตะหัวข้อเพื่ออ่าน</p><div class="gidx">${GUIDE.filter(c=>!c.on||c.on()).map(c=>`<button class="px" data-act="guide" data-v="${c.id}"><span>${c.ic}</span><b>${c.t}</b></button>`).join("")}</div>${foot}`;
+  if(!C)return `<h2 class="gtitle">${BOOK_PX}คู่มือเกม</h2>${guideOverHTML()}<h3 class="gsub">อ่านทีละเรื่อง</h3><div class="gidx">${GUIDE.filter(c=>!c.on||c.on()).map(c=>`<button class="px" data-act="guide" data-v="${c.id}"><span>${c.ic}</span><b>${c.t}</b></button>`).join("")}</div>${foot}`;
   return `<h2 class="gtitle">${BOOK_PX}${C.t}</h2><div class="gbody">${typeof GUIDE_ART!=="undefined"&&GUIDE_ART[C.id]?GUIDE_ART[C.id]():""}${C.h()}</div>${foot}`;}
 /* the style line under the fight sheet: both styles, the edge, and who in the camp has the edge when ours doesn't */
 function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" data-act="guide" data-v="style" aria-label="สไตล์มวยคืออะไร">?</button>`;
