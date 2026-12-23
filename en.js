@@ -3579,6 +3579,7 @@ const EVENTS=[
   {n:"nar",t:"A black sedan stops at the gate. A man in a pressed shirt steps out with a folder. He's from the cooperative Grandpa Chai borrowed from"},
   {n:"coach",t:G=>`He's here to collect the remaining ${fmt(G.debt)} …Grandpa never told anyone what he used that money for`},
   {n:"kati",f:"sad",l:"casual",with:"coach",t:"I know… Grandpa paid for my knee surgery, when I was badly hurt three years ago"},
+  {inject:G=>evSeen({id:"debt_page"})?[{n:"kati",f:"sad",l:"casual",with:"coach",t:"The page that's missing from the book… I tore it out. I didn't want anyone to see"}]:[]},
   {choice:[
    {t:"This debt belongs to the camp. We'll pay it together",fx:G=>{add(G,"kati","bond",6);add(G,"kati","trust",5);},then:[{n:"kati",f:"flustered",l:"casual",t:"…Thank you. I'll win even more so we can pay off the camp's debt faster."}]},
    {t:"Why didn't you ever tell anyone?",fx:G=>{add(G,"kati","trust",2);},then:[{n:"kati",f:"sad",l:"casual",t:"Because I was scared everyone would see me as the reason the camp collapsed"},{n:"coach",t:"No one thinks that. Grandpa chose what mattered more"}]}]}]},
@@ -4437,7 +4438,9 @@ function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==
   if(G.harem&&key!=="bankrupt")steps.push(...haremYearEnd(G));
   else if(romFirst(G)&&key!=="bankrupt")steps.push({n:romFirst(G),f:"flustered",t:{kati:"Next year… let's stay together like this, in camp and outside it",mali:"This New Year, I'm taking you to my home, Mom wants to meet you~",
     rin:"I've already planned next year. Your name is on every page",ploy:"Next year we're still rivals… and the most important people to each other",fah:"Next year you're still buying Fah sausage. Forever!"}[romFirst(G)]});
+  steps.push(...y1Close(G,key));
   steps.push(...season2Hooks(G,key));
+  steps.push(...y1Tease(G,key));
   steps.push({n:"nar",t:"— End of the year-one demo · Thank you for playing Muay Thai Moe —"});
   return {key,title,steps};
 }
@@ -4524,7 +4527,7 @@ const R_ALL=(G,fn)=>roster(G).forEach(fn);
 EVENTS.push(
  {id:"open_day",look:"fight",when:G=>G.week>=22,bg:"gym",steps:[
   {n:"nar",t:"Sunday morning, the kids from the street pack the camp fence. Some parents are filming on their phones"},
-  {n:"kati",f:"surprised",t:"Boss! More people are watching us train than ever, ever since we won the subdistrict round"},
+  {n:"kati",f:"surprised",t:G=>y1Qual(G)?"Boss! More people are watching us train than ever, ever since we won the subdistrict round":"Boss! There are so many more people watching us train than usual! And we only just got knocked out of the subdistrict round!"},
   {n:"coach",t:"We could open the camp for a free try-out day. It'll be tiring, but it wins the neighborhood's hearts"},
   {choice:[{t:"Open a kids' Muay Thai day (fame +1 · fighters fatigue +8)",fx:G=>{G.rep+=1;R_ALL(G,f=>f.fatigue=Math.min(100,f.fatigue+8));add(G,"kati","morale",5);},
       then:[{n:"kati",f:"happy",t:"Everyone, guard up like this! Hands up~ Great job!"},{n:"nar",t:"By evening, three parents come asking about regular classes"}]},
@@ -4571,6 +4574,8 @@ EVENTS.push(
   {n:"nar",show:[{id:"npc:tiger_boss"}],t:"A gold sedan stops at the gate. The Golden Tiger boss walks in with a thick brown envelope"},
   {n:"nar",t:"\"Five hundred thousand. I buy this camp's name, the fighters move to my camp at double pay, you clear your debt, everyone's happy\""},
   {n:"kati",f:"angry",t:"…"},
+  /* v1.91.526: the debt is her knee — she hears the price and blames herself */
+  {inject:G=>G.debt>0&&evSeen({id:"debt_visit"})&&inCamp(G,"kati")?[{n:"kati",f:"sad",t:"Five hundred thousand… That would clear all of Grandpa's debt"},{n:"kati",f:"sad",t:"If it weren't for my knee, the camp wouldn't have to stand here and listen to him talk like that"}]:[]},
   {choice:[{t:"This camp isn't for sale (everyone's morale +10 · trust +5)",fx:G=>R_ALL(G,f=>{f.morale=Math.min(100,f.morale+10);f.trust=Math.min(100,f.trust+5);}),
       then:[{n:"kati",f:"happy",t:"Did you hear that, boss! Sirichai is not for sale! You can leave now!"}]},
     {t:"Let me think about it (everyone's trust −6)",fx:G=>{G.cash+=10000;R_ALL(G,f=>f.trust=Math.max(0,f.trust-6));},
@@ -4836,12 +4841,12 @@ EVENTS.push(
   {n:"nar",t:"That night the photo goes up on the shrine shelf, next to Grandpa Chai's picture"}]},
  {id:"me_office",look:"casual",when:G=>G.week>=11,bg:"camp",steps:[
   {n:"nar",t:"A Bangkok number calls while you're watching the kids practice kicks. The screen says 'Boss (don't answer on weekends)'"},
-  {n:"npc",who:"Your old boss in Bangkok",t:G=>`${ME(G)}, nobody has run a campaign as well as you this quarter. Come back. The company is offering a 30 percent raise and a company car`},
+  {n:"npc",who:"Your old boss in Bangkok",t:G=>`${ME(G)}, nobody closed this quarter's books as cleanly as you used to. Come back. The company will raise your salary 30 percent, with a company car`},
   {n:"nar",t:"On the line you can hear the meeting room AC, keyboards, and someone complaining about KPIs"},
   {n:"nar",t:"Out front, Kati shouts the kick count, Mali laughs, and Coach Daeng's whistle cracks"},
   {choice:[{t:G=>`Thank you ${PA(G)}, but this is my real job now`,fx:G=>{roster(G).forEach(f=>{f.trust=Math.min(100,f.trust+3);f.morale=Math.min(100,f.morale+4);});},then:[{n:"kati",f:"flustered",l:"casual",t:"…I heard that! I wasn't eavesdropping, I just happened to be standing here!"}]},
    {t:G=>`Let me think about it ${PA(G)} (hang up)`,fx:G=>{add(G,"kati","morale",-3);},then:[{n:"coach",t:"No need to answer now. But you should know the kids look at the camp gate every morning, afraid that one day you won't be there"}]}]},
-  {n:"nar",t:"(Your Bangkok marketing know-how brings in more people. Fame +1)"},{fx:G=>{G.rep+=1;}}]},
+  {n:"nar",t:"(You put the camp's books in order, and now anyone can follow them. People around here trust the camp more. Reputation +1)"},{fx:G=>{G.rep+=1;}}]},
  {id:"me_grave",look:"casual",when:G=>G.week>=40,bg:"temple",steps:[
   {n:"nar",t:"On the holy day morning, you and Kati go to pay respects to Grandpa Chai and Grandma at the stupa behind the temple, leaving a garland and Grandpa's very first pair of gloves"},
   {n:"kati",f:"sad",l:"casual",t:G=>`Grandpa, Grandma, ${ME(G)} is back, and not just for the summer this time`},
@@ -5009,6 +5014,46 @@ function aftermathSteps(G,L){const me=G.F[L.a],op=G.F[L.b];const mates=roster(G)
       {t:"Rest today. Let's go eat something good.",fx:G=>{add(G,me.id,"bond",4);add(G,me.id,"morale",3);me.fatigue=Math.max(0,me.fatigue-5);},then:[{n:me.id,f:"flustered",l:"casual",t:{kati:"…Thank you. That's all I need today.",mali:"Can it be barbecue~? Mali's instantly cured.",rin:"…There's no statistical reason good food would help. But I'll come."}[me.id]||"…Thank you"}]}]});}
   return steps;}
 // v1.16: year-end hooks — beating them is what makes Ploy and Fah look at Sirichai
+/* ---------- v1.91.526 (Man, 23 Dec: "tighter is good, add but never cut") — year one pulled together: Boss Suea shows his face early,
+   the torn page sets up the debt, he starts taking notes on us, and the year closes on both. Nothing old was removed. ---------- */
+const y1Mine=(G,L)=>[...((L||{}).A||[]),...((L||{}).B||[])].some(id=>G.F[id]&&G.F[id].camp==="player");
+const y1Qual=G=>(G.season||1)>1||y1Mine(G,G.qual);
+const y1KatiIn=G=>{const F=((G.finalists||{}).A||[]).length?G.finalists.A:((G.semis||{}).A||[]);return F.includes("kati");};
+EVENTS.push(
+ {id:"tiger_street",pri:1,look:"casual",bg:"market_morning",when:G=>(G.season||1)===1&&G.week>=8&&G.week<=20&&inCamp(G,"kati"),steps:[
+  {n:"nar",t:"Market morning. You and Kati stop to buy ice for the camp. A gold sedan pulls up across the shop front, and the window slides halfway down"},
+  {n:"npc",who:"Boss Suea",t:"So this is old Chai's grandson. …I thought that camp had already closed"},
+  {n:"kati",f:"angry",l:"casual",t:"We are not closed! We're open every single day!"},
+  {n:"npc",who:"Boss Suea",t:"Hard work is good. I like hard workers. But hard work isn't what keeps a camp alive, my friend"},
+  {n:"nar",t:"He looks at Kati's worn-out hand wraps and slides the window up. The gold car rolls slowly away"},
+  {choice:[
+   {t:"Who was that?",fx:G=>{add(G,"kati","trust",2);},then:[{n:"kati",f:"sad",l:"casual",t:"Boss Suea. He owns Golden Tiger. He's the one who keeps asking me to move. …He looks at our camp like it's something in the sale bin"}]},
+   {t:"Let's get back to training",fx:G=>{add(G,"kati","morale",3);},then:[{n:"kati",f:"happy",l:"casual",t:"Okay! Today I'm going to kick that bag so loud they'll hear it at his camp!"}]}]}]},
+ {id:"debt_page",pri:1,look:"casual",bg:"gymdusk",when:G=>(G.season||1)===1&&G.week>=13&&G.week<=26&&G.debt>0&&inCamp(G,"kati"),steps:[
+  {n:"nar",t:"Friday evening. You go through Grandpa's old accounts page by page. You did this kind of work for years in Bangkok. Every line adds up"},
+  {n:"nar",t:"Except for one month, three years back. The whole page has been torn out. Only a strip of paper is left in the spine"},
+  {n:"coach",t:"That's the month he borrowed from the co-op. I asked him again and again, and all he'd say was 'I'm fixing something important'"},
+  {n:"nar",t:"Kati, folding hand wraps beside the ring, goes still. Then she folds the same one all over again"},
+  {choice:[
+   {t:"Kati, do you know what Grandpa was fixing?",fx:G=>{add(G,"kati","bond",2);},then:[{n:"kati",f:"flustered",l:"casual",t:"I-I don't know! I'm going to go sweep the yard!"},{n:"nar",t:"The yard was swept only this evening"}]},
+   {t:"Close the book and help her fold",fx:G=>{add(G,"kati","trust",2);},then:[{n:"kati",f:"sad",l:"casual",t:"…Manager? When something's been fixed, and it cost a whole lot… is it still worth it?"},{n:"nar",t:"She asks without looking at you. One hand is resting on her own knee"}]}]}]},
+ {id:"tiger_notice",pri:2,look:"casual",bg:"local",when:G=>(G.season||1)===1&&G.week>=21&&G.week<=26&&evSeen({id:"qual_result"}),steps:[
+  {inject:G=>y1Qual(G)?[
+    {n:"nar",t:"The subdistrict results board. Boss Suea stands with his hands behind his back, reading the name Sirichai a second time"},
+    {n:"npc",who:"Boss Suea",t:"At the start of the year I told my men to leave that camp alone, it would close by itself. …I may have to think again"}]:[
+    {n:"nar",t:"The subdistrict results board. Sirichai isn't on it, but Boss Suea is still standing there, waiting for you"},
+    {n:"npc",who:"Boss Suea",t:"Knocked out, and tomorrow you'll all be up training at five again, won't you? …A camp that loses and won't quit is more annoying than one that wins"}]},
+  {n:"nar",t:"He takes out a business card, writes your fighters' names on the back one by one, and slips it into his shirt pocket"},
+  {n:"coach",t:"A man like that never writes names down for fun. …Keep a close eye on the girls for a while"}]}
+);
+/* the year's books: the torn page goes back in */
+function y1Close(G,key){if(key==="bankrupt")return [];const S=[{n:"nar",bg:"gymdusk",t:G.debt>0?`That night you close the first year in Grandpa's old ledger. Debt still owed: ${fmt(G.debt)}`:"That night you close the first year in Grandpa's old ledger. For the first time in three years, the debt column says zero"}];
+  if(evSeen({id:"debt_page"})&&evSeen({id:"debt_visit"})&&inCamp(G,"kati"))S.push(
+    {n:"nar",t:"Kati lays down a sheet folded soft with creases, right against the torn edge. When she turns it over, there's a line in Grandpa's hand she has never seen"},
+    {n:"npc",who:"Grandpa Chai",t:"'Kati's knee. The most I ever paid for anything …and the best money I ever spent'"},
+    {n:"kati",f:"flustered",l:"casual",t:"…Oh, Grandpa. Why didn't you just tell me?"});
+  return S;}
+function y1Tease(G,key){return key==="bankrupt"?[]:[{n:"nar",bg:"night",t:"Across the district, the office light at Golden Tiger is still on. Boss Suea stands up straight, talking on the phone"},{n:"npc",who:"Boss Suea",t:"…Yes, sir. That camp still hasn't closed, sir. Give me one more year"}];}
 function season2Hooks(G,key){if(key==="bankrupt")return [];const S=[];
   const beatPloy=G.champ.A==="kati"&&G.finalists.A.includes("ploy"),beatFah=G.champ.B==="mali"&&G.finalists.B.includes("fah");
   if(beatPloy||G.F.ploy.bond>=50){S.push({n:"nar",bg:"camp",t:"Three days after the final, someone stands at the camp gate from five a.m., in the purple shorts everyone recognizes, as if ready to train on the spot",show:[{id:"ploy",back:true}]},
@@ -5018,7 +5063,9 @@ function season2Hooks(G,key){if(key==="bankrupt")return [];const S=[];
     {choice:[{t:"This camp's gate has been open for you all along",fx:G=>{add(G,"ploy","bond",6);G.s2=Object.assign(G.s2||{},{ploy:"yes"});},then:[{n:"ploy",f:"happy",l:"casual",t:"…Thank you. Then five a.m. tomorrow, I'll come run with Kati"}]},
      {t:"Think it over. Let's talk again next year",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"Fair… I'll come back"}]}]});}
   if(beatFah||G.F.fah.bond>=50)S.push({n:"fah",f:beatFah?"angry":"happy",l:"casual",t:beatFah?"That Chaiya kid kicked Fah till her ears rang! …Next year Fah's training here, or she'll never get her rematch":"Hey, can Fah move to your camp next year! Golden Tiger is boring now"});
-  if(S.length)S.push({n:"nar",t:"Next year, Sirichai may have more fighters than anyone expects…"});
+  if(!S.length&&inCamp(G,"kati")&&!inCamp(G,"ploy")&&G.F.ploy.met)S.push({n:"nar",bg:"river_dawn",t:"Five the next morning. Kati heads out to run like every day. Someone in a purple tracksuit comes the other way, and this time she doesn't run past"},
+    {n:"ploy",f:"flustered",l:"casual",t:"Kati… next year, can I run with you?"},{n:"kati",f:"happy",l:"casual",with:"ploy",t:"Five sharp, Ploy. Don't be late!"}); /* v1.91.526: nobody closes year one without a door to year two */
+  else if(S.length)S.push({n:"nar",t:"Next year, Sirichai may have more fighters than anyone expects…"});
   return S;}
 // v1.16: Rin's own arc — the analyst who left Payak Thong and has to decide whether she is a fighter
 EVENTS.push(
@@ -5257,7 +5304,7 @@ EVENTS.push(
   {n:"fah",f:"flustered",t:"Fah lost, but Fah's not sad …confusing? Fah's confused too"},
   {n:"coach",t:"Not confusing. That's called sportsmanship"}]},
  {id:"sp_mali_share",look:"train",bg:"gym",when:G=>G.week>=18&&inCamp(G,"mali"),steps:[
-  {n:"nar",t:"District weigh-in day. A small-camp fighter forgot her hand wraps and is crying at the back of the room"},
+  {n:"nar",t:G=>(G.season||1)===1&&G.week<=20?"Weigh-in day for the subdistrict round. A fighter from a small camp has forgotten her hand wraps and sits crying behind the room":"District weigh-in day. A small-camp fighter forgot her hand wraps and is crying at the back of the room"},
   {n:"mali",f:"happy",t:"Take Mali's~ Mali has two sets, one with jasmine patterns, even prettier!"},
   {n:"npc",who:"Small-camp fighter",t:"But… we have to fight each other"},
   {n:"mali",f:"happy",t:"Exactly! If you don't have wraps, beating you wouldn't be any fun~"},
@@ -5325,7 +5372,7 @@ EVENTS.push(
   {n:"npc",who:"Boss Suea, Golden Tiger Camp",t:"(in an interview) I didn't say it. I'm just 'asking questions'. An abandoned camp winning this fast, it's strange"},
   {n:"kati",f:"angry",t:"I train at five every morning! How can he say that!"},
   {choice:[{t:"Hold a press conference and test the whole camp (−฿2,000 · fame +1.5)",fx:G=>{G.cash-=2000;G.rep+=1.5;G.flags.payakShamed=true;},then:[{n:"nar",t:"Everyone tests clean. Reporters turn their questions on Boss Suea instead; the page deletes the post overnight"}]},
-   {t:"Have Rin gather evidence of who leaked it",fx:G=>{if(inCamp(G,"rin")){G.rep+=2;G.flags.payakShamed=true;add(G,"rin","bond",3);}else{G.rep+=.5;}},then:[{n:"rin",f:"happy",t:"The account logged in from Golden Tiger's Wi-Fi. I have twelve screenshots"},{n:"nar",t:"Rin's evidence is shared across the province. Boss Suea has to apologize"}]},
+   {t:G=>inCamp(G,"rin")?"Have Rin gather evidence of who leaked it":"Ask Kru Daeng to find out who spread it",fx:G=>{if(inCamp(G,"rin")){G.rep+=2;G.flags.payakShamed=true;add(G,"rin","bond",3);}else{G.rep+=.5;}},then:[{inject:G=>inCamp(G,"rin")?[{n:"rin",f:"happy",t:"The account logged in from Golden Tiger's Wi-Fi. I have twelve screenshots"},{n:"nar",t:"Rin's evidence is shared across the province. Boss Suea has to apologize"}]:[{n:"coach",t:"The kid at the internet shop says whoever posted it was wearing a Golden Tiger shirt. …But that's just talk. It won't stand up anywhere"},{n:"nar",t:"So the news walked round the market on Kru Daeng's lips instead. People there started giving the gold car sideways looks"}]}]},
    {t:"Don't respond, let the fists talk (everyone's morale +6)",fx:G=>cheer(G,6),then:[{n:"coach",t:"Good. The ones who have to shout are the ones who don't trust their own fighters"}]}]},
   {n:"nar",t:"That evening, someone stands at the camp gate… Ploy"},
   {n:"ploy",f:"sad",t:"I knew nothing about this, and I don't agree with it. I apologize on behalf of my camp"},
@@ -5333,10 +5380,10 @@ EVENTS.push(
   {fx:G=>{G.F.ploy.met=true;add(G,"ploy","trust",4);}}]},
  {id:"tw_ploy_night",look:"casual",bg:"night",when:G=>G.week>=43&&G.week<=47&&metR(G,"ploy")&&(G.F.ploy.bond||0)>=10,steps:[
   {n:"nar",t:"Three nights before the final, your phone buzzes. A message from Ploy: 'Are you free? I'm at the empty field by the temple'"},
-  {n:"ploy",f:"sad",t:"The boss ordered me to knock Kati out no matter what. He says if I lose, I'm out of the camp next year"},
+  {n:"ploy",f:"sad",t:G=>y1KatiIn(G)?"The boss ordered me to knock Kati out no matter what. He says if I lose, I'm out of the camp next year":"The boss told me to bring the belt back, whatever it takes. If I lose, I won't have a place at the camp next year"},
   {n:"ploy",f:"sad",t:"I fought because I loved it… now I'm not sure what I'm fighting for"},
   {choice:[{t:"Fight for yourself, not for the boss",fx:G=>{add(G,"ploy","trust",5);add(G,"ploy","bond",3);},then:[{n:"ploy",f:"happy",t:"For myself… yes. On final night, I'll fight the most fun fight of my life"},{n:"nar",t:"(Ploy will enter the ring with a lighter heart, and be just as frightening)"}]},
-   {t:"Kati's waiting for this fight too. She respects you deeply",fx:G=>{add(G,"ploy","trust",3);add(G,"kati","morale",4);},then:[{n:"ploy",f:"happy",t:"…Then I won't hold back. That's the highest honor I can give"}]},
+   {t:G=>y1KatiIn(G)?"Kati's waiting for this fight too. She respects you deeply":"Kati watches every one of your fights, you know. She really looks up to you",fx:G=>{add(G,"ploy","trust",3);add(G,"kati","morale",4);},then:[{n:"ploy",f:"happy",t:"…Then I won't hold back. That's the highest honor I can give"}]},
    {t:"If they don't want you there, there's always room here",fx:G=>{add(G,"ploy","bond",5);G.flags.ployInvite=true;},then:[{n:"ploy",f:"flustered",t:"…Don't say that three nights before the final, I won't be able to fight"},{n:"ploy",f:"happy",t:"After the final… I'll answer"}]}]}]}
 );
 
@@ -9346,7 +9393,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.525";
+const VERSION="1.91.526";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9442,7 +9489,7 @@ const cardBodySrc=src=>{const body=src.replace(/\/([a-z]+)_(happy|sad|flustered|
 const cardArtHTML=(C,lazy=false)=>{const art=cardFaceArt(C),f=cardFaceSrc(C),src=art?f:cardBodySrc(f);
   return `<span class="card-art${art?" art":" body"}" style="--card-scene:url('${ASSET}${BGIMG[C.bg]||BGIMG.camp}')"><img src="${src}" alt="" ${src!==f?`onerror="this.onerror=null;this.src='${f}';this.parentNode.classList.remove('body')"`:""} ${lazy?'loading="lazy" decoding="async"':""}></span>`;};
 // v1.34: portraits for the market and helmet-gang side characters (matched by speaker name, or st.img)
-const NPC_IMG=[[/ไนอา|Nia Okafor/,"nl_nia_por"],[/วาร์ยา|Varya/,"nl_varya_por"],[/เหม่ยลี่|Meili/,"nl_meili_por"],[/Corazón Rosa/,"nl_rosa_por"],[/ใบหยก|Baiyok/,()=>typeof byFree==="function"&&byFree(G)?"baiyok":"baiyok_black"],[/เพชรา|Petcha/,"petchara"],[/เถ้าแก่เสือ|เถ้าแก่พยัคฆ์ทอง|Boss Suea|Golden Tiger owner/,"tiger_boss"],[/เกริก|เกรียงไกร|Krerk|Kriangkrai/,"krerk"],[/นายอำเภอ|District Chief/,"nai"],[/แม่ค้า|ป้าศรี|Auntie Sri|vendor/,"vendor_green"],[/ป้าแต๋ว|เจ๊หมวย|ป้าขาย|Auntie Taew|Jae Muay/,"vendor_red"],[/ไอ้ตุ๋ย|Tuy the Red Mask/,"thief2"],[/ไอ้ตุ่ม|โจรงมกระทง|Krathong Thief/,"thief"],[/เสี่ยหมวกทองคำ|Big Boss Golden Helmet/,"gang_boss"],[/หมวกเงิน|Silver Helmet/,"gang_silver"],[/หมวกทองดำ|ลูกน้องหมวกทอง|Gold-Black Helmet|Golden Helmet's (man|men)|Gold Helmet/,"gang_goldblack"],[/หมวก|แจ็กเก็ต|Helmet|Jacket/,"gang_group"],[/ยาย|Grandma/,"grandma"]];
+const NPC_IMG=[[/ไนอา|Nia Okafor/,"nl_nia_por"],[/วาร์ยา|Varya/,"nl_varya_por"],[/เหม่ยลี่|Meili/,"nl_meili_por"],[/Corazón Rosa/,"nl_rosa_por"],[/ใบหยก|Baiyok|^バイヨック$/,()=>typeof byFree==="function"&&byFree(G)?"baiyok":"baiyok_black"],[/เพชรา|Petcha/,"petchara"],[/เถ้าแก่เสือ|เถ้าแก่พยัคฆ์ทอง|Boss Suea|Golden Tiger owner/,"tiger_boss"],[/เกริก|เกรียงไกร|Krerk|Kriangkrai/,"krerk"],[/นายอำเภอ|District Chief/,"nai"],[/แม่ค้า|ป้าศรี|Auntie Sri|vendor/,"vendor_green"],[/ป้าแต๋ว|เจ๊หมวย|ป้าขาย|Auntie Taew|Jae Muay/,"vendor_red"],[/ไอ้ตุ๋ย|Tuy the Red Mask/,"thief2"],[/ไอ้ตุ่ม|โจรงมกระทง|Krathong Thief/,"thief"],[/เสี่ยหมวกทองคำ|Big Boss Golden Helmet/,"gang_boss"],[/หมวกเงิน|Silver Helmet/,"gang_silver"],[/หมวกทองดำ|ลูกน้องหมวกทอง|Gold-Black Helmet|Golden Helmet's (man|men)|Gold Helmet/,"gang_goldblack"],[/หมวก|แจ็กเก็ต|Helmet|Jacket/,"gang_group"],[/ยาย|Grandma/,"grandma"]];
 NPC_IMG.unshift([/^พ่อพลอย|^พ่อของ(ไพลิน|พลอย)|^Ploy's dad|^Pailin's father/,"pailin_dad"],[/^แม่(ของ)?ใบบัว|^Baibua's mother/,"baibua_mom"],[/^แม่ทับทิม|^Tabtim's mother/,"tabtim_mom"],[/^พ่อชบา|^Chaba's father/,"chaba_dad"],[/^ลุงหมัด|^Uncle Mat/,"uncle_mat"],/* v1.91.256 (Man): five family portraits */[/^แม่มะลิ|^Mali's mom/,"mali_mom"],[/^แม่พลอย|^Ploy's mom/,"ploy_mom"],[/^นักพากย์|^Commentator|^โฆษก|announcer$/,"caster"],[/^พิธีกรขบวนแห่|^Parade announcer/,"caster"],[/^พิธีกร$|^MC$/,"gala_mc"],[/^พิธีกรสาวท้องถิ่น/,"mc_north_f"],[/^พิธีกรท้องถิ่น|^Local MC/,"mc_central"],[/^พ่อ(ของ)?ใบบัว|^Baibua's father/,"baibua_dad"],[/^พี่ชายชบา|^Chaba's brother/,"chaba_bro"],[/^พ่อทับทิม|^Tabtim's father/,"tabtim_dad"],[/^แม่(ของ)?อลิเซีย|^Alicia's mother/,"alicia_mom"],[/^มาร์ก|^Mark/,"mark_guide"]); /* v1.91.160: Man's new supporting-cast portraits */
 NPC_IMG.unshift([/มาเบลล์|Mabelle/,"mabelle"],[/มินนี่|Minnie/,"minnie"],[/คุณกฤต|Mr\. Krit/,"krit"],[/มิ้นท์|Mint/,"mint"]); /* v1.91.140 (Man): Sportygal, Alicia's managers */
 NPC_IMG.unshift([/เฮียหลง|Hia Long/,"hialong"],[/พี่เพชร|Brother Petch/,"phet"],[/พี่นิล|Brother Nil/,"nil"],[/บอริส|Boris/,"boris"],[/เสือด่าง|Seua Dang/,"suea"]); /* v1.91.136 (Man): portraits for the regional chapter's side characters */
@@ -9452,6 +9499,8 @@ NPC_IMG.unshift([/ไนท์|Knight/,"vector_knight"],[/เวกา|Vega/,"ve
 NPC_IMG.unshift([/ป้าเจ้าของร้านข้าวแกง|curry shop/,"vendor_green"]);
 NPC_IMG.unshift([/^ยายของใบหยก|^Baiyok's grand/,null],[/ผู้บรรยาย|[Rr]adio (host|announcer|narrator)/,null],[/^แม่ของมะลิ|^Mali's mother/,"mali_mom"],[/^หลวงพ่อ|^The abbot/,"luangpho"]); /* v1.91.507 (Man 18 Dec, speaker check): Baiyok's grandma showed Baiyok, the radio narrator showed a grandma ("บรรยาย" holds "ยาย"), Mali's mother and the abbot had no portrait */
 NPC_IMG.unshift([/ลูกน้องจินหลง|Jin Long thug/,"gang_group"],[/ผู้แทนการกีฬา|Sports official/,"nai"]); /* v1.91.209 regional audit: the last two speaking parts with a face to borrow — Jin Long's men wear the helmet gang's jackets until Man draws them, the sports official is the district chief's portrait */
+/* v1.91.526: speaker names as the EN and JA dictionaries write them — the pictures were matched on Thai names only, so Japanese players saw no side characters */
+NPC_IMG.unshift([/^(?:リングアナウンサー|実況|行列の司会者)$/,"caster"],[/^(?:トムさん・地区役場職員|村長チャムノン（有線放送）|郡長)$/,"nai"],[/^(?:Auntie Taeo, the som tam stall|The veg auntie|カオマンガイ屋のおかみさん|カオマンガイ屋の主人|サーイおばさん|テーウおばさん|テーウおばさん・ジム前のソムタム屋|テーウおばさん・ソムタム屋|ムアイ姉さん・地主|八百屋のおばさん)$/,"vendor_red"],[/^(?:カノムクロック売り|シーおばさん・八百屋|爆竹屋のおばさん)$/,"vendor_green"],[/^(?:司会者)$/,"gala_mc"],[/^(?:Ploy's father|プロイの父)$/,"pailin_dad"],[/^(?:マーク（ツアーガイド）)$/,"mark_guide"],[/^(?:ミント)$/,"mint"],[/^(?:Fah's grandma|お寺の隣のペンおばあちゃん|ファーのおばあちゃん)$/,"grandma"],[/^(?:Uncle Gold Hat|赤ヘルの子分|金帽子のおじさん)$/,"gang_group"],[/^(?:金ヘルメットの手下)$/,"gang_goldblack"],[/^(?:ルアンポー)$/,"luangpho"],[/^(?:スア・タオケー・黄金虎|タオケー・スア|タオケー・スア・黄金虎ジム|虎のボス|黄金虎のタオケー)$/,"tiger_boss"],[/^(?:ペッチャラー)$/,"petchara"],[/^(?:メーサー|メーサー・ベクターのスカウト)$/,"vector_mesa"],[/^(?:ヴェガ|ヴェガ・Bクラス)$/,"vector_vega"],[/^(?:Boss Gold Cap|金ヘルメットのボス)$/,"gang_boss"],[/^(?:マリのお母さん)$/,"mali_mom"],[/^(?:プロイの母)$/,"ploy_mom"],[/^(?:Coach Kraingkrai|クラインクライ・コーチ)$/,"krerk"],[/^(?:Night|Night · Division A|ナイト|ナイト・Aクラス)$/,"vector_knight"],[/^(?:Tum the Reindeer|灯籠泥棒のトゥム)$/,"thief"],[/^(?:Tuy the Reindeer|赤い覆面のトゥイ)$/,"thief2"]);
 const npcImg=st=>{let v=st.img||(st.who&&(NPC_IMG.find(([r])=>r.test(st.who))||[])[1])||null;if(typeof v==="function")v=v();return typeof v==="string"?v:null;}; /* v1.91.428: a non-string img (Minnie's line once passed {}) fell through to npcPortraitSrc and threw */
 const npcPortraitSrc=(im,st={})=>{if(im.startsWith("vector_")||im==="petchara")return `${ASSET}npc_${im}.webp`;
   if(im==="baiyok"||im==="baiyok_black"){

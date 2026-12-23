@@ -4,7 +4,7 @@
 // Afterwards Petchara stays on as Golden Tiger's captain and Baiyok walks her own road, training as a guest at other gyms.
 TIER.tiger={name:"黄金虎への挑戦状",win:16000,lose:7000,rep:3};
 TIER.tigerfin={name:"決着戦 シリチャイ × 黄金虎",win:30000,lose:12000,rep:5};
-const TG_KR="クラインクライ・コーチ",TG_BOSS="虎のボス";
+const TG_KR="クラインクライ・コーチ",TG_BOSS="タオケー・スア";
 const tgF=G=>(G.flags=G.flags||{});
 const tgReady=G=>inCamp(G,"fah")&&inCamp(G,"ploy")&&G.flags&&G.flags.ployJoinedAbs!=null&&!(G.F.ploy.injury>0);
 // arc clock in weeks since it opened (-1 = not open yet); starts the first week both are with us
