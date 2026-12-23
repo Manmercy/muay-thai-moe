@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.521";
+const VERSION="1.91.522";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -220,7 +220,15 @@ const ICON={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',train:'<path d="M2 
   fights:'<path d="M4 4h6l2 3v6l-2 2H6l-2-2zM14 9h6v6l-2 3h-4l-1-3z"/>',people:'<path d="M8 4a4 4 0 110 8 4 4 0 010-8zM2 21c0-4 3-7 6-7s6 3 6 7zM17 6a3 3 0 110 6 3 3 0 010-6zM15 14c4 0 7 2 7 7h-6"/>',
   camp:'<path d="M2 11 12 3l10 8v2h-2v8H4v-8H2zM9 21v-6h6v6"/>',gear:'<path d="M10 2h4l1 3 3 1 3-1 2 4-2 2v2l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-2L1 9l2-4 3 1 3-1zM12 8a4 4 0 100 8 4 4 0 000-8z"/>',
   up:'<path d="M12 4l7 8h-4v8H9v-8H5z"/>',down:'<path d="M12 20l-7-8h4V4h6v8h4z"/>'};
-const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+/* v1.91.522 (Man: "make the bottom menu pretty pixel art"): the five menu icons are drawn in pixels like the gift box and the mail box beside them */
+const K_={k:"#120b1f",r:"#e8485a",R:"#a82a3e",w:"#fff3dc",y:"#ffd65a",o:"#d9942a",b:"#5b8de8",B:"#3b63b8",g:"#8f86b8",G:"#d9d2f5",h:"#5a3324",j:"#ffd98a",f:"#ffd9b8",d:"#7a4a2a",s:"#c98a4a"};
+const PXTAB={
+ home:["......k......",".....krk.....","....krrrk....","...krrrrrk...","..krrrrrrrk..",".kRRRRRRRRRk.","kkkwwwwwwwkkk","..kwwkkkwwk..","..kwwkdkwwk..","..kwwkdkwwk..","..kwwkdkwwk..","..kkkkkkkkk.."],
+ train:[".kkk......kkk.","kGGgk....kGGgk","kGggkkkkkkGggk","kGggkyyyykGggk","kGggkookokGggk","kGggkkkkkkGggk","kggggk..kggggk".slice(0,5)+"...."+"kgggk",".kkk......kkk."],
+ fights:["...kkkkk....","..krrrrrkk..",".krwwrrrrrk.",".krwrrrrrrk.",".krrrrrrrrkk",".krrrrrkrrrk",".kRrrrrkrrRk","..kRrrrrkkk.","..kRRRRRk...","..kwwwwwk...","..kwwwwwk...","..kkkkkkk..."],
+ people:["...kkk........","..khhhk..kkk..",".khhhhhkkjjjk.",".khfffhkjjjjjk",".khfffkkjfffjk","..kfffk.kfffk.","..kkkkk.kkkkk.",".krrrrrkbbbbbk","krrrrrrrkbbbbk","krrrrrrrkbbbbk","kRRRRRRRkBBBBk","kkkkkkkkkkkkkk"],
+ camp:["......kk......",".....kyyk.....","....kyyyyk....","..kkyyyyyykk..",".kooooooooook.","kkkkkkkkkkkkkk",".krk.kkkk.krk.",".krk.kddk.krk.",".krk.kddk.krk.",".krkkkddkkkrk.","kssssssssssssk","kkkkkkkkkkkkkk"]};
+const icon=k=>PXTAB[k]?pxIcon(PXTAB[k],K_).replace('class="pxi"','class="ic pxic"'):`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 const moveIcon=m=>!m?'<span class="mv eq">–</span>':m>0?`<span class="mv up">▲${m}</span>`:`<span class="mv dn">▼${-m}</span>`;
 
 // ---------- root render ----------
@@ -1546,7 +1554,7 @@ function skTreeHTML(f,li,mine,lines,path){const L=skillList(f.id).filter(s=>s.li
     const cls=(t.st==="lock"||t.st==="nosp")&&t.r?"has":t.st; /* v1.91.92: a learned skill keeps its colours when you are out of points */
     /* v1.91.517 (Man): icon, name, steps, "+" and "in use" only — tap it to read what it does */
     return `<div class="skn2 mini ${cls}${s.passive?" pas":""}${s.nd===5?" leg":""}${eq?" eq":""}${cn?" "+cn:""}" style="grid-row:${r};grid-column:${c}"><button class="skopen" data-act="sksel" data-id="${f.id}" data-v="${s.id}">
-      ${skIcon(s,f.id)}<b class="nm">${s.name}<span class="pips" aria-label="ขั้น ${t.r}/3">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span></b>${eq?'<em class="skuse">ใช้อยู่</em>':""}</button>${mine&&t.st==="can"?`<button class="skplus" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="อัป ${s.name} เป็นขั้น ${t.r+1}">+</button>`:""}${t.st==="lock"?tag(s):""}</div>`;};
+      ${skIcon(s,f.id)}<b class="nm">${s.name}<span class="pips" aria-label="ขั้น ${t.r}/3">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span></b><em class="skread">อ่าน</em>${eq?'<em class="skuse">ใช้อยู่</em>':""}</button>${mine&&t.st==="can"?`<button class="skplus" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="อัป ${s.name} เป็นขั้น ${t.r+1}">+</button>`:""}${t.st==="lock"?tag(s):""}</div>`;};
   const split=R&&L.some(s=>s.br!=null)?`<div class="sksplit" style="grid-row:${last+1}" aria-hidden="false"><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V8H73V20M150 8H227V20"/></svg>
     <span class="rt a"><b>${R[0].n}</b><small>${R[0].m}</small></span><span class="rt b"><b>${R[1].n}</b><small>${R[1].m}</small></span></div>`:"";
   const why=t=>t.B.map(b=>b.t==="pre"?`ต้องมี "${skillDef(f.id,b.id).name}" ก่อน`:b.t==="lv"?`ต้อง Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="path"?`เลือก "${SK_SHARED[path-3]}" ไปแล้ว (ปั้นได้ทีละสาย)`:"").filter(Boolean).join(" · ");

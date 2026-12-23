@@ -5676,3 +5676,108 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .homegrid .guide{padding-right:54px}
 @media (max-width:979px){.homegrid>.camp-wrap>.hlvrow{margin-inline:0;width:auto;justify-self:stretch}}
 .homegrid .hlvrow .hlv small{white-space:nowrap}
+
+/* ===== v1.91.522 (Man: "check that every button looks like pretty pixel art") =====
+   One recipe for every pressable thing: a stepped outline with no gaps, a light top-left edge, a dark foot.
+   Drawn with backgrounds only (no clip-path), so tap areas wider than the picture keep working.
+   Colours: --o outline, --h light edge, --d foot, --c fill */
+.btn.btn.btn:not(:where(.mgame *)),
+.slot .sl-go.sl-go,
+.hud .tabs.tabs button,
+.xbtn.xbtn,
+.oxbtn.oxbtn,
+.skx.skx,
+.inapp .inx.inx,
+.chead .chmore.chmore,
+.newsbar .nclose.nclose,
+.newspop .nclose.nclose,
+.skplus.skplus,
+.skeq.skeq,
+.fcinfo.fcinfo,
+.seg.seg button:not(:where(.cq-tabs *)),
+.subtabs.subtabs button,
+.ftabs.ftabs button,
+.corner .opts.opts button,
+.pf-dd.pf-dd summary,
+.iconbtn.iconbtn,
+.campmap.campmap,
+.campcam.campcam,
+.sphrow.sphrow,
+.rg-tb.rg-tb.rg-tb,
+.gq.gq,
+.skread,
+.copt.copt,
+.plus.plus,
+.spchip.spchip,
+.pill.lvbtn.lvbtn,
+.hstep.hs-camp.hs-camp.hs-camp,
+.gidx.gidx button,
+.corner .carebtns.carebtns button,
+.corner .cfoot .towel.towel.towel,
+.tcard .tc-h .fpbtn.fpbtn{
+  --o:#5d4f92;--h:#54478a;--d:#1b1533;--c:#33295a;
+  border:0;border-radius:0;clip-path:none;box-shadow:none;
+  background:
+    linear-gradient(var(--o),var(--o)) left 3px top 3px/3px 3px no-repeat,linear-gradient(var(--o),var(--o)) right 3px top 3px/3px 3px no-repeat,
+    linear-gradient(var(--o),var(--o)) left 3px bottom 3px/3px 3px no-repeat,linear-gradient(var(--o),var(--o)) right 3px bottom 3px/3px 3px no-repeat,
+    linear-gradient(var(--o),var(--o)) center top/calc(100% - 6px) 3px no-repeat,linear-gradient(var(--o),var(--o)) center bottom/calc(100% - 6px) 3px no-repeat,
+    linear-gradient(var(--o),var(--o)) left center/3px calc(100% - 6px) no-repeat,linear-gradient(var(--o),var(--o)) right center/3px calc(100% - 6px) no-repeat,
+    linear-gradient(var(--h),var(--h)) center top 3px/calc(100% - 6px) 3px no-repeat,linear-gradient(var(--d),var(--d)) center bottom 3px/calc(100% - 6px) 4px no-repeat,
+    linear-gradient(var(--h),var(--h)) left 3px center/3px calc(100% - 6px) no-repeat,
+    linear-gradient(var(--c),var(--c)) center/calc(100% - 6px) calc(100% - 6px) no-repeat}
+.btn.btn.btn.primary,.btn.btn.btn.danger,.slot .sl-go.sl-go.warn{--o:#6b1424;--h:#ff8794;--d:#8f1e30;--c:#d63a4e}
+.btn.btn.btn.gold,.slot .sl-go.sl-go:not(.warn),.skplus.skplus,.skeq.skeq.on,.spchip.spchip,.plus.plus:not(:disabled){--o:#6e4a0c;--h:#ffe9a6;--d:#b9811f;--c:#f5c34f}
+.btn.btn.btn.ghost{--o:#5d4f92;--h:#352c58;--d:#17122a;--c:#241d3c}
+.seg.seg button:not(:where(.cq-tabs *))[aria-pressed=true],.subtabs.subtabs button[aria-pressed=true],.ftabs.ftabs button[aria-pressed=true],.subtabs.subtabs button[aria-current],.ftabs.ftabs button[aria-current]{--o:#6b1424;--h:#ff8794;--d:#8f1e30;--c:#d63a4e}
+.seg.seg button:not(:where(.cq-tabs *)):not([aria-pressed=true]),.subtabs.subtabs button:not([aria-pressed=true]),.ftabs.ftabs button:not([aria-pressed=true]),.corner .opts.opts button,.pf-dd.pf-dd summary,.sphrow.sphrow,.rg-tb.rg-tb.rg-tb{--o:#4a3f72;--h:#332a55;--d:#130f22;--c:#211a38}
+.corner .opts.opts button[aria-pressed=true],.rg-tb.rg-tb.rg-tb.on,.rg-tb.rg-tb.rg-tb[aria-pressed=true]{--o:#f2c14e;--h:#6b5426;--d:#2a1f0c;--c:#46371a}
+.hud .tabs.tabs button{--o:#4a3f78;--h:#40356b;--d:#151026;--c:#292146}
+.hud .tabs.tabs button[aria-current=page]{--o:#ffb0b8;--h:#ff7f8d;--d:#7a1628;--c:#c43248}
+.xbtn.xbtn,.oxbtn.oxbtn,.skx.skx,.inapp .inx.inx,.chead .chmore.chmore,.newsbar .nclose.nclose,.newspop .nclose.nclose{--o:#8172ba;--h:#6f5fae;--d:#1f1838;--c:#463a78}
+.fcinfo.fcinfo,.gq.gq,.skread{--o:#a77b1c;--h:#7a6230;--d:#241a0c;--c:#463a20}
+.skeq.skeq:not(.on){--o:#142c5c;--h:#8db6ff;--d:#1d4488;--c:#3673d6}
+.endweek.btn.btn.btn:not(.ready){--o:#e23b4e;--h:#8a3c4a;--d:#36141c;--c:#5f2833}
+.endweek.btn.btn.btn.ready{--o:#ffd65a;--h:#ff98a3;--d:#8f1e30;--c:#d63a4e}
+.campmap.campmap,.campcam.campcam{--o:#d9d2f5;--h:#5d5190;--d:#15102a;--c:#2b2250}
+.iconbtn.iconbtn.has{--o:#f2c14e;--h:#54478a;--d:#1b1533;--c:#33295a}
+.gbfoot.xmas .btn.btn.btn.gold{--o:#5c0f1c;--h:#ff9aa3;--d:#7a1020;--c:#c8323c}
+
+/* pressed: the light goes out and the block sinks */
+.btn.btn:not(:disabled):active,.hud .tabs.tabs button:active,.slot:active .sl-go.sl-go,.xbtn.xbtn:active,.oxbtn.oxbtn:active,.skx.skx:active,.seg.seg button:active,.fcinfo.fcinfo:active,.skplus.skplus:not(:disabled):active,.iconbtn.iconbtn:active{--h:var(--d);transform:translateY(2px);filter:brightness(1.08)}
+.hud .endweek.endweek:active{transform:translateY(2px)}
+.btn.btn:focus-visible,.hud .tabs.tabs button:focus-visible,.xbtn.xbtn:focus-visible,.seg.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.slot .sl-go.sl-go{min-width:78px;min-height:46px;padding:0 12px 3px;color:#2a1b02}.slot .sl-go.warn.warn{color:#fff}
+.gq.gq{width:24px;height:24px;padding-bottom:2px}.campmap.campmap,.campcam.campcam{width:32px;height:32px;display:grid;place-items:center;line-height:1;opacity:.95}.campmap.campmap{right:calc(1.8% + 38px)}
+.xbtn.xbtn,.oxbtn.oxbtn,.skx.skx{color:#fff}
+.fcinfo.fcinfo{padding-bottom:3px}
+/* menu icons */
+.ic.pxic{shape-rendering:crispEdges;overflow:visible}.tabs .ic.pxic{width:24px;height:24px}
+.hud .tabs.tabs button:not([aria-current=page]) .pxic{filter:saturate(.7) brightness(.86)}.hud .tabs.tabs button[aria-current=page]{color:#fff}
+@media (max-width:979px){.hud .tabs.tabs{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));gap:5px}.hud .tabs.tabs button{padding:4px 2px 6px}.hud .tabs .ic.pxic{width:30px;height:28px}}
+@media (max-width:979px) and (max-height:600px){.hud .tabs .ic.pxic{width:26px;height:24px}}
+.gov-week .ic.pxic{width:30px;height:28px}
+/* skills: a word on the row that says it can be read */
+.skread{flex:none;display:grid;place-items:center;min-width:52px;min-height:34px;padding:0 9px 3px;font:700 14px/1.2 var(--f-display);font-style:normal;color:var(--gold);white-space:nowrap}
+.skopen:active .skread{--h:var(--d);transform:translateY(1px)}
+.hstep.hs-camp.hs-camp.hs-camp:not(.ok){--o:#6e4a0c;--h:#ffe9a6;--d:#b9811f;--c:#f5c34f}
+.hstep.hs-camp.hs-camp.hs-camp.ok{--o:#3f3566;--h:#2c2449;--d:#130f22;--c:#1f1934}
+.tcard .tc-h .fpbtn.fpbtn{--o:#e23b4e;--h:#74303f;--d:#2b1019;--c:#46202b}
+.tcard .tc-h .fpbtn.fpbtn.ok{--o:#4cc38a;--h:#2f6b50;--d:#10261c;--c:#1f4233}
+.csubs.csubs button[aria-pressed=true]{color:#fff}.pf-dd.pf-dd summary{color:var(--fg)}
+.skplus.skplus{padding:0 0 4px;color:#2a1b02}
+/* a locked move can still be read: dim the move, not the button */
+.skn2.mini.lock{filter:none;opacity:1}.skn2.mini.lock .ic{filter:grayscale(1);opacity:.55}.skn2.mini.lock .nm{opacity:.6}
+@media (prefers-reduced-motion:reduce){.btn.btn.btn:active,.hud .tabs.tabs button:active{transform:none}}
+/* guide overview: one sheet of paper to read, clearly not a button; the topics below are the buttons */
+.gov.gov{gap:5px;margin:2px 0 0;padding:8px 10px 9px;color:#3a2412;background:#f6ecd6;box-shadow:inset 0 0 0 2px #c9a86a,inset 0 0 0 4px #fbf5e6}
+.gov.gov h3{margin:3px 0 0;font-size:15px;color:#8a4310}
+.gov .gov-pic.gov-pic{min-height:92px;padding:7px 9px;gap:0;box-shadow:inset 0 0 0 2px #7a4a1c}.gov .gov-pic b{font-size:16px}.gov .gov-pic small{font-size:13.5px}.gov .gov-f{margin-bottom:3px;gap:5px}.gov .gov-f img{width:34px;height:34px}
+.gov .gov-road::before{top:12px;background:#c9a86a}.gov .gov-road i{width:28px;height:28px;margin-bottom:2px;font-size:12px;color:#fff3dc;background:#8a4310;box-shadow:inset 0 0 0 2px #5c2b0a}.gov .gov-road .last i{background:#f5c34f;box-shadow:inset 0 0 0 2px #8a5a0c}.gov .gov-road i svg{width:18px;height:18px}.gov .gov-road li{gap:0}.gov .gov-road b{font-size:13px}.gov .gov-road small,.gov .gov-week small{color:#6b4a2c}.gov .gov-road em{color:#8a4310;font-weight:700}
+.gov .gov-week li{padding:2px;gap:1px;background:none;box-shadow:none}.gov .gov-week li+li::before{border-left-color:#8a4310;left:-9px;top:10px}.gov .gov-week .ic.pxic{width:26px;height:24px}
+.gov .gov-tip{gap:0;padding-top:5px;border-top:2px dashed #d9c08c}.gov .gov-tip li{padding:0 0 0 14px;position:relative;font-size:13.5px;line-height:1.5;background:none;box-shadow:none}.gov .gov-tip li::before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;background:#8a4310}
+.modal:has(.gov) .gtitle{margin-bottom:4px}.gsub.gsub{margin:8px 0 4px}
+.modal:has(.gov) .gidx.gidx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}.gidx.gidx button{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:7px;min-height:54px;padding:5px 9px 8px;text-align:left}.gidx.gidx button b{font-size:14px;line-height:1.3}.gidx.gidx button .pxi{width:24px;height:24px}
+@media (min-width:760px){.gov .gov-pic.gov-pic{min-height:130px}.modal:has(.gov) .gidx.gidx{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html[lang=ja] .fc>.bk-btns .btn{font-size:14px;letter-spacing:-.02em}
+.gov .gov-road .last i{background:#4a2408;box-shadow:inset 0 0 0 2px #d9942a}.gov .gov-road li,.gov .gov-week li{align-content:start}.modal:has(.gov) .gsub.gsub{margin:2px 0 -4px}
+.corner .opts.opts button:not([aria-pressed=true]),.corner .carebtns.carebtns button{--o:#5d4f92;--h:#2c2449;--d:#1b1530;--c:#211a38}
