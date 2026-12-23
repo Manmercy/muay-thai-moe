@@ -5799,11 +5799,13 @@ html[lang=ja] .fcl small,html[lang=en] .fcl small{flex-basis:50px}
 .fchip.fchip .nm{flex-wrap:nowrap}
 @media (max-width:379px){.homegrid .fchip.fchip,.fchip.fchip{grid-template-columns:82px minmax(0,1fr)!important;gap:10px!important}.fchip.fchip .fcf{width:82px}}
 html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] .fchip.fchip .nm{gap:5px;font-size:15px}
-/* a new chat is waiting (Man: "make it sparkle in a rhythm"): pink button, three pixel sparks one after another, then a rest; the bubble hops once */
-.btn.btn.btn.chatb:has(.spk){--o:#7a1648;--h:#ffb3d4;--d:#a8296a;--c:#e84f94;position:relative;overflow:visible;color:#fff;opacity:1}
-.chatb .spk{position:absolute;z-index:2;width:15px;height:15px;pointer-events:none;opacity:0;animation:spk 2.4s steps(1,end) infinite;
+/* a new chat is waiting (Man: "a gleam that sweeps past, no pink"): the button keeps its colour; a stepped band of light crosses it, a pixel spark pops where it leaves, then a rest */
+.btn.btn.btn.chatb:has(.shn){position:relative;overflow:visible;color:#fff;opacity:1}
+.chatb .shn{position:absolute;inset:3px;overflow:hidden;pointer-events:none}
+.chatb .shn::before{content:"";position:absolute;top:0;bottom:0;left:-40px;width:36px;animation:shn 2.4s steps(14,end) infinite;
+  background:linear-gradient(115deg,transparent 0 28%,rgba(255,255,255,.35) 28% 38%,rgba(255,255,255,.85) 38% 58%,rgba(255,255,255,.35) 58% 68%,transparent 68%)}
+@keyframes shn{0%{left:-40px}26%,100%{left:100%}}
+.chatb .spk{position:absolute;z-index:2;right:-5px;top:-7px;width:15px;height:15px;pointer-events:none;opacity:0;animation:spk 2.4s steps(1,end) infinite;
   background:linear-gradient(#fff,#fff) center/3px 15px no-repeat,linear-gradient(#fff,#fff) center/15px 3px no-repeat,linear-gradient(#ffe48a,#ffe48a) center/9px 9px no-repeat}
-.chatb .spk.a{right:-5px;top:-7px}.chatb .spk.b{left:-5px;bottom:-4px;animation-delay:.3s}.chatb .spk.c{right:18%;top:-8px;animation-delay:.6s}
-@keyframes spk{0%{opacity:1;transform:scale(.4)}6%{opacity:1;transform:scale(1)}16%{opacity:1;transform:scale(.6)}22%,100%{opacity:0;transform:scale(.4)}}
-.chatb:has(.spk) svg{animation:chop 2.4s steps(1,end) infinite}@keyframes chop{0%,24%,100%{transform:none}8%,16%{transform:translateY(-2px)}}
-@media (prefers-reduced-motion:reduce){.chatb .spk{animation:none}.chatb .spk.a{opacity:1}.chatb:has(.spk) svg{animation:none}}
+@keyframes spk{0%,19%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(.6)}24%{opacity:1;transform:scale(1)}32%{opacity:1;transform:scale(.6)}38%,100%{opacity:0;transform:scale(.4)}}
+@media (prefers-reduced-motion:reduce){.chatb .shn{display:none}.chatb .spk{animation:none;opacity:1}}
