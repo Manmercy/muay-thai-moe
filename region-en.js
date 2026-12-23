@@ -5669,6 +5669,16 @@ CTALK_DAY.push(
  [["f","Alicia, sing something!"],["alicia","I'm expensive."],["f","Two sausages."],["alicia","Deal."]],
  [["s","Alicia, dance for us!"],["alicia","A hundred kicks first. Then I dance."]]);
 
+/* v1.91.525 result-card lines for the four champions */
+Object.assign(BT_WIN,{baibua:["I won… I've already told her sorry three times.", "I'm still startled. That elbow went out by itself.", "I'll give everyone a massage later. I'm in such a good mood."],
+ tabtim:["What a blast! I won! Let's pound som tam!", "There's the kids' tuition! Ha ha, every kick paid off.", "I planned every step. Don't tell anyone."],
+ chaba:["Won. …Tasty.", "Good wind today.", "Manager. Lower your head. …Nothing. Just wanted to pat it."],
+ alicia:["Yes! I won! …No script. All real.", "Did you hear? They cheered my name as a fighter, not an idol.", "One hug. …Quick one! Nobody film it."]});
+Object.assign(BT_LOSE,{baibua:["It's all right. A lotus goes under, then comes back up.", "She's good. …But next time I won't apologise first.", "I'm still standing. Please don't worry."],
+ tabtim:["Ha ha, I lost! …Laugh first, think later.", "Fall, get up, eat, train. Simple.", "I'll get her back. Her name's written by my mortar."],
+ chaba:["Lost. …The wave was higher.", "It's fine. The boat still floats.", "…Sit closer. Don't ask."],
+ alicia:["Ugh… I lost. But I'm not hiding from the cameras.", "They'll say that's all an idol can do. …Then I'll quiet them next fight.", "It's okay. Encores are for people who won't leave the stage."]});
+
 // ================= v1.92 (hidden with the regional chapter) สาขาย่อย — branch camps =================
 /* Man (9 Dec 2026): late-game money goes into small branch camps, one per region whose champion we beat.
    The champion shows us around for the land; the branch then runs itself with hired NPCs and standing orders.

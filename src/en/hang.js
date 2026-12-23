@@ -287,3 +287,97 @@ DATE_MOM.push(
  {t:()=>"The T-shirt stall has two left in the same design.",a:["Buy one each",n=>`${n} folds hers neatly into the bag, then asks quietly which day you'll both wear them.`],b:["Order enough for the whole camp",n=>`${n} lists everyone's size from memory, and says Kru Daeng needs the biggest one.`]},
  {t:()=>"In a roadside shelter, someone has left a guest book and a pen.",a:["Write both your names on one line",n=>`${n} looks at that line for a long time, then adds the date.`],b:["Write: Sirichai Camp was here!",n=>`${n} draws a pair of gloves after it and signs for everyone in the camp.`]},
  {t:()=>"The power goes out along the whole street as you walk back. Only the moon is left.",a:["Slow down and offer your arm",n=>`${n} holds on to your arm, and doesn't let go even after the lights come back.`],b:["Turn on a phone light and tell Kru Daeng's ghost story",n=>`${n} laughs so much that she forgets to be scared, then tells another one that's even scarier.`]});
+
+// ================= v1.91.525 win and loss lines (Man, 23 Dec: "rotate the win and loss lines so it doesn't get boring"; losing felt heavy because the girls always cried and apologised) =================
+// ordinary bout = one short line on the result card, in her own way (no apologies) · big bout = the morning-after scene, where tears are kept
+const BT_WIN={kati:["I won! Did you see that last one, Manager?", "My legs are shaking… but it's the happy kind.", "The crowd was so loud today. My ears are still ringing.", "Noon must have lost her voice yelling my name.", "Can I have two plates of chicken rice? I did well today, right?", "What we trained really works! Let's keep going tomorrow."],
+ mali:["Yay~! Mali won! Who's buying khanom krok?", "Mom must be screaming at her screen right now~", "See? Mali can smile, kick and still win~", "So tired… could you carry Mali home~?", "My feet felt so light today, like dancing~", "I won, so I get one wish. Don't ask what~"],
+ rin:["I won, as planned. …Allow me three seconds of joy.", "The plan you helped with worked well. Thank you.", "I couldn't see the crowd without my glasses. But I heard you.", "I made decisions faster today. Without doing the math first.", "…Yes, I'm smiling. No need to point it out.", "Praew will send a meme for sure. I have a graph ready to reply with."],
+ ploy:["I won. …Today was fun.", "The knee doesn't hurt at all. Don't worry.", "I saw you holding your breath in the corner, so I didn't keep you waiting.", "My heart still races in the ring. That's nice.", "The kids were watching. I had to show them how it's done.", "Just in time to water the vegetables."],
+ fah:["See! Fah told you she'd win!", "That elbow was so cool, right? Who filmed it?", "I'm not that happy, okay! …Now go buy Fah some sausages!", "I'm calling Grandma first. …No listening.", "I'm drawing another tiger tonight. A smiling one.", "You cheered the loudest, you know. …Of course I heard you."],
+ prod_B:["I won. …That was me who won.", "I didn't copy that last move. I made it up right there.", "People called my name. Three of them. I heard it clearly.", "I'll take a photo of my gloves. This one doesn't need a number.", "You smiled before I did.", "I'll paint that ring tonight. The colours are still in my eyes."],
+ pailin:["I won. And Dad's watch is still on time.", "I didn't hold back at all. It feels wonderful.", "You look far too proud. …Never mind, I like it.", "Thirty-one and still going. Write that down.", "Ploy will say I was slow. I have my answer ready.", "Coffee for the whole camp, on me. No arguing."],
+ any:["I won! Thanks for believing in me.", "It went just like in training."]};
+const BT_LOSE={kati:["Argh, so close! Can I have a rematch?", "I saw where I slipped. That won't catch me twice.", "That stings! …It was fun, though. She's really good.", "I lost, but I never gave up in there.", "I'm hungry. Food first, payback next fight.", "I'll remember her. Next time, I win."],
+ mali:["Waah~ I lost. Let me eat first, then be sad.", "She's fast~ Mali kicked nothing but air!", "No more nice Mali next time. Fierce mode~", "Don't make that face, Manager. Mali's okay~", "One loss, one barbecue. Fair deal~?", "Mali still has a trick she didn't use. Saving it for next time~"],
+ rin:["That gave me plenty of new data. Not a wasted fight.", "I got one thing wrong. Unfortunately, the most important one.", "I'll watch the tape tonight. …Or tomorrow, if you tell me to sleep.", "I'm annoyed. Like losing a board game to Mali. I want a rematch.", "She's good. I've already filled a page about her.", "A loss is a result, not a conclusion."],
+ ploy:["I know what to fix. Tomorrow, five a.m.", "I lost, and I can still breathe easy. It never used to feel like this.", "She did well, I'll give her that. …Not next time.", "No need to find the right words. Just walk back with me.", "Even a chili plant grows back after a storm.", "Half a step too slow today. Half a step can be trained back."],
+ fah:["Doesn't count! Again! Fah wasn't even serious yet!", "Damn it! Book her again. Tomorrow's fine!", "Don't look at me like that. I'm not sad, I'm mad!", "She dodges way too well! I'll train till I catch her.", "Three sausages, your treat, and Fah will forgive the world.", "Fine, I lost! But my kick looked cooler."],
+ prod_B:["I lost. …But I've memorised all her moves.", "Next time, she'll face her own technique.", "Losing used to feel like nothing. Today it stings. So I must want to win.", "It's fine. I'm good at getting up.", "Noodles? I'll pick the place today.", "She always leads with the right. I saw it."],
+ pailin:["I lost for a reason. A fixable one.", "How annoying. I haven't felt this in ages.", "Don't tell Ploy before I do. I'll tell her myself.", "She was better today. Only today.", "Give me one minute to complain. You keep the time.", "I quit once before. A mere loss won't make me do it again."],
+ any:["So close. Give me another fight.", "Now I know what to work on."]};
+const AF_WIN={ploy:["Thanks. …But I didn't win alone. You all held pads for me all month.", "Dad called last night. He didn't ask about my time at all. Just whether it was fun.", "The morning glory looks great today. I'll stir-fry it for everyone."],
+ fah:["Obviously! …You can keep praising me, though. I won't stop you.", "Grandma called at five to ask if I won. I'd already told her twice.", "Jo put my photo up at his shop! …The goofy one! Who sent it to him?!"],
+ prod_B:["Thanks. …I'm still not used to people being happy for me.", "I painted last night. Everyone's in the corner. I'm in the middle.", "A kid asked for my autograph. I asked if she had the right person."],
+ pailin:["Thank you. I read the fight report twice this morning. The second time was just for fun.", "Dad sent a photo of my first gloves. He'd dusted them off.", "Anyone for a victory arm wrestle? …Why so quiet?"]};
+const AF_LOSE={kati:["…I cried last night. Just a little. I'm okay now. I just wanted to tell you.", "I've watched the clip four times. I couldn't finish the first. By the fourth, I could see how to win.", "Noon brought coffee this morning. She didn't say a word, just sat beside me. …So I'm already half better.", "I wanted this one so badly. So badly I still don't want to take my wraps off."],
+ mali:["Sniff… I wasn't going to cry. Then I saw your face and it just came out.", "I called Mom last night. She only asked if I'd eaten. …That was enough.", "Can I not smile today? …Just half the day. I'll be back to smiling this afternoon~", "It hurts. It really does. …That's good, though, isn't it? It means Mali's serious now."],
+ rin:["I couldn't sleep. Not because of the plan. …I was just sad.", "My stats page was blank last night. I couldn't write a thing.", "…The tears just come. I told them to stop. They won't listen.", "I wanted to win in front of you. It wasn't in the plan, but it's true."],
+ ploy:["…Let me sit here a while. You don't have to say anything. Just stay.", "I used to have to act like losing didn't hurt. …I don't have to do that here, do I?", "I am sad. My face just doesn't show it.", "I've watered the garden twice. It's a swamp. …My mind's somewhere else."],
+ fah:["I'm not crying! …I just got dust in both eyes at once.", "Don't go yet. …You don't have to cheer me up. Just don't go.", "I drew three tigers and they're all sulking! …My hand did it on its own.", "Grandma said if you lose, come home and eat. …So I had three plates."],
+ prod_B:["I couldn't paint last night. Every colour looked the same. …This morning they're coming back.", "Grandma said never to cry in front of people. …Could you turn around for a second?", "I thought I was used to losing. …Turns out I'm not.", "I lost, and everyone still called me for dinner. That never happened at the old place."],
+ pailin:["I wore sunglasses to training. …Not because of the sun. Don't tell Ploy.", "I always tell others that losing is normal. When it's me, the words won't come.", "I stopped my watch at the final bell. Only this morning did I dare start it again.", "…Lend me your shoulder for five minutes. Exactly five. I'll time it."],
+ any:["…Give me a little time. I'll be back at it soon.", "I really wanted to win this one."]};
+const AF_OPENW=["The next morning, news of {A} beating {B} is all over the village.", "It isn't even six, and the neighbourhood kids are at the fence to see {A}, who just beat {B}.", "The village radio reads out the result of {A} against {B} three times. You can hear it down the lane.", "A bag of fruit hangs at the gate with a note: \"For {A}, who beat {B}.\""],AF_OPENL=["The morning after facing {B}, {A} is first in the gym, but wraps her hands slower than usual.", "After losing to {B}, {A} goes on her morning run as usual. She just misses the camp gate twice.", "After the fight with {B}, someone has left a snack beside {A}'s gloves. Nobody will admit to it.", "Nobody mentions {B} this morning. But everyone who passes {A} gives her shoulder a pat.", "{A} sits on the edge of the ring, replaying the fight with {B} in her head."],AF_COACHL=["You lost and still showed up. That's enough to make me proud.", "When I was young I lost five in a row, and someone still bought me khao soi.", "No hard training today. Go get some air with the manager.", "You can step back. Just never turn your back. Remember that.", "Against someone like that, you win some and lose some. Back to the drawing board."];
+const AF_TEASE={ploy:["You did well last night, {A}. So calm in that last round.", "No dishes for you today, {A}. I've got them.", "Watching {A} fight makes me want to get in there too."],
+ fah:["Not bad, {A}! …Fah's still a little better, though.", "{A}! I filmed all of it. I'll edit it and add tiger roars!", "Who says I cheered for {A} till I went hoarse! …Cough."],
+ prod_B:["{A}, I shot two rolls last night. Every one came out sharp.", "{A}'s last strike was beautiful. I tried it. Not quite there yet.", "{A} won. I'm happy. …This is my happy face."],
+ pailin:["Congratulations, {A}. I was so tense I forgot to start the watch.", "{A}, I ordered a coconut cake to celebrate. A big one.", "If only Vector had three people with {A}'s heart."]};
+const AF_CARE={kati:["{A}… I'll hold pads for you today. Hit as hard as you like.", "{A}, let's get Aunt Daeng's khao soi. I already asked for an extra egg.", "I've lost like that too, {A}. It gets a little lighter the next day. Really."],
+ mali:["{A}~ Mali made you khanom krok. Eat first, be sad after.", "{A}, let's watch the drama tonight. I've got two boxes of tissues ready~", "Mali made {A} a garland. Not for winners. For fighters~"],
+ rin:["{A}, I counted. You led more often than you remember.", "{A}, I made you an omelette. …Only half of it is burnt.", "No need to feel better quickly, {A}. Nobody's timing you."],
+ ploy:["I've lost before too, {A}. Tomorrow still comes.", "Come sit, {A}. I made two cups of tea.", "You can cry, {A}. I'll stand in front of you."],
+ fah:["{A}! Don't make that face! …Here. My last sausage.", "Anyone who calls {A} weak answers to me!", "{A}, hop on! I'll ride you along the Ping for some air."],
+ prod_B:["{A}, I took one photo. When you got back up. It's beautiful.", "I was second for a long time, {A}. It doesn't mean you're not good.", "{A}, I'll sit with you today. No talking."],
+ pailin:["{A}, everyone who says losing doesn't hurt is lying. I used to say it too.", "My car's out front, {A}. Tell me where you want to go. I'll drive.", "Complain all you want, {A}. I can listen all day, free of charge."]};
+const AF_PA=["This loss tells us what to fix. Let's fix it together.", "Let's watch the tape together and find the mistake.", "You want a rematch, right? Then we start tomorrow."],AF_PB=["Rest today. Let's go eat something good.", "Let's take a walk. Not one word about fighting.", "You fought really well. I saw every round."];
+const AF_RA={kati:["…Yes! I won't lose the same way again.", "Together, then. Could you skip the part where I get hit?", "Tomorrow? …Can't we start this afternoon?!"],
+ mali:["Mm! Next time, every kick lands!", "Okay, together~ But only with snacks.", "Mali gets serious tomorrow. Don't be scared, Manager~"],
+ rin:["I'll finish a plan for my weak points tonight.", "I have it from three angles. …You may take the seat next to me.", "Nine tomorrow. It's on the schedule. Your name is in the same box."],
+ ploy:["Mm. Let's go. …I like that you said together.", "I always watch alone. Come closer today. The screen's small.", "Five a.m. Don't be late. I'll bring tea for you."],
+ fah:["Fine! But you stay till we're done. No sneaking off.", "Okay, let's watch! …No laughing when I get hit!", "Tomorrow? Today! Go get the pads!"],
+ prod_B:["Okay. …This time someone's looking with me. We'll remember it together.", "I've sketched her moves already. Tell me what's missing.", "Tomorrow. …I like that word. It means there's more."],
+ pailin:["Agreed. You take the notebook, I'll take the coffee. Work divided.", "All right. But if I grumble at the screen, pretend you didn't hear.", "I won't hold back tomorrow. Have two people on the pads."],
+ any:["Sure, let's go."]};
+const AF_RB={kati:["…Thank you. That's all I need today.", "Then let me tell you about the ginger cat behind the temple. She had kittens!", "…Every round? …Then I wasn't fighting alone."],
+ mali:["Can it be barbecue~? Mali's instantly cured.", "Let's walk slowly. …I wish the road were longer.", "…Now you've made me cry again! Waah~ you're too kind."],
+ rin:["…There's no statistical reason good food would help. But I'll come.", "An hour without any data. …I'm starting to like it.", "I'll keep that compliment. Not in a table. Just keep it."],
+ ploy:["Sure. …You haven't eaten either, have you?", "Walking quietly like this is nice. No need to hurry back.", "Every round, huh. …Then watch even closer next time."],
+ fah:["Sausages! Five! …You can have two.", "No fight talk? Then what do we talk about? …You, I guess.", "…What are you even saying! …You can say it again, though."],
+ prod_B:["I'll choose the place. …You choose my dish.", "Could we walk by the market? The light's nice now. I brought my camera.", "…You saw me every round? Not many people say that."],
+ pailin:["My treat. …Don't look so awkward. I'm older.", "Fine me ten baht every time I mention fighting. …I'll be broke.", "…You always say the right thing right on time."],
+ any:["…Thank you. I feel better."]};
+
+/* her line on the result card: picked once per bout, each list goes round before it repeats */
+function boutSay(U){if(!U||!U.F||!U.F.result)return null;const r=U.F.result,id=U.b.a;if(r.win==="D"||!G.F[id])return null;if(!U.herSay){const w=r.win==="A",T=w?BT_WIN:BT_LOSE;U.herSay={id,w,t:pickR(T[id]||T.any,G,(w?"bw_":"bl_")+id)};}return U.herSay;}
+const _resultHTML=resultHTML;
+resultHTML=function(){const h=_resultHTML.apply(this,arguments);let S=null;try{S=boutSay(UI.fight);}catch(e){}if(!S)return h;
+  const row=`<div class="ctip hersay"><img src="${!S.w&&S.id==="fah"?ASSET+"fah_angry_face.webp":faceSrc(S.id,S.w?"happy":"flustered",S.id==="prod_B"?"casual":"fight")}" alt=""><span><b>${esc(G.F[S.id].name)}:</b> ${esc(S.t)}</span></div>`;
+  const i=h.indexOf('<ul class="insight">'),j=h.indexOf('<div class="rs3">'),k=i>=0?i:j;return k<0?h:h.slice(0,k)+row+h.slice(k);};
+/* who calls whom older sister */
+const AF_ELD={kati:["rin","ploy","pailin","tabtim","chaba"],mali:["kati","rin","ploy","fah","prod_B","pailin","tabtim","chaba","alicia"],rin:["ploy","pailin"],fah:["ploy","rin","pailin"],prod_B:["ploy","pailin"]};
+const afName=(by,f)=>{const n=f.name;if(!(AF_ELD[by]||[]).includes(f.id))return n;return CUR_LANG==="ja"?n+"\u5148\u8f29":CUR_LANG==="en"?n:""+n;};
+aftermathSteps=function(G,L){const me=G.F[L.a],op=G.F[L.b],mates=roster(G).filter(f=>f.id!==me.id&&!(typeof isAway==="function"&&isAway(G,f.id)));
+  if(L.cup)return cupNewsSteps(G,L,me,mates[0]);
+  const fill=(s,a)=>s.split("{A}").join(a||me.name).split("{B}").join(op.name),S=[],one=k=>{G.rot=G.rot||{};if(G.rot[k])return false;G.rot[k]=1;return true;};
+  const pal=T=>{const M=mates.filter(f=>T[f.id]);return M.length?pickR(M,G,"afm"):null;};
+  if(L.win==="A"){const TE={...WIN_TEASE,...AF_TEASE},m=pal(TE);
+    S.push({n:"nar",t:fill(pickR(AF_OPENW,G,"afow"))});
+    if(m){const t=pickR(TE[m.id],G,"t_"+m.id),nm=afName(m.id,me);S.push({n:m.id,f:"happy",l:"train",t:typeof t==="function"?t(nm):fill(t,nm)});}
+    if(op.id==="ploy"&&me.id==="kati"&&one("kpW"))S.push({n:me.id,f:"flustered",l:"train",t:"I… really beat Ploy? All those five a.m.s weren't wasted"});
+    else S.push({n:me.id,f:"happy",l:"train",t:pickR(WIN_SELF[me.id]||AF_WIN[me.id]||BT_WIN.any,G,"s_"+me.id)});
+    if(coachOn())S.push({n:"coach",t:pickR(COACH_WIN,G,"c")});return S;}
+  const m=pal(AF_CARE),id=me.id;
+  if(op.id==="ploy"&&one("plB"))S.push({n:"nar",t:"That night, Ploy walks out of the ring without looking back once",show:[{id:"ploy",back:true}]});
+  S.push({n:"nar",t:fill(pickR(AF_OPENL,G,"afol"))});
+  S.push({n:id,f:"sad",l:"train",t:op.id==="ploy"&&id==="kati"&&one("kpL")?"Ploy is still too far… or maybe I'll never really get there":pickR(AF_LOSE[id]||AF_LOSE.any,G,"afl_"+id)});
+  if(m)S.push({n:m.id,f:m.id==="fah"?"angry":"happy",l:"train",t:fill(pickR(AF_CARE[m.id],G,"afc_"+m.id),afName(m.id,me))});
+  if(coachOn()&&!(m&&(G.rot.afcl=(G.rot.afcl||0)+1)%2))S.push({n:"coach",t:pickR(AF_COACHL,G,"afct")});
+  const k=(G.rot.afp=(G.rot.afp||0)+1)%3,ra=AF_RA[id]||AF_RA.any,rb=AF_RB[id]||AF_RB.any;
+  S.push({choice:[{t:AF_PA[k],fx:G=>{add(G,id,"morale",6);add(G,id,"trust",3);},then:[{n:id,f:"happy",l:"train",t:ra[k%ra.length]}]},
+    {t:AF_PB[k],fx:G=>{add(G,id,"bond",4);add(G,id,"morale",3);me.fatigue=Math.max(0,me.fatigue-5);},then:[{n:id,f:"flustered",l:"casual",t:rb[k%rb.length]}]}]});
+  return S;};
+/* the very first loss was written in Kati's voice; the others now speak for themselves */
+{const E=EVENTS.find(e=>e.id==="first_loss");if(E){const own=(st,f)=>{const o=st.t;st.t=G=>{const id=G.flags.firstLoss;return f(id)||o;};};const c=E.steps[2].choice,cool=["ploy","fah","prod_B"];
+  own(E.steps[1],id=>id==="kati"?null:(AF_LOSE[id]||AF_LOSE.any)[0]);
+  own(c[0].then[0],id=>cool.includes(id)?AF_RB.any[0]:null);own(c[1].then[0],id=>cool.includes(id)?AF_RA[id][0]:null);}}

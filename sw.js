@@ -1,7 +1,11 @@
 /* v1.87: Muay Thai Moe service worker — art is served from the device after the first visit.
    Images: cache first. v1.91.28: once per session each image is re-checked with its ETag (a few bytes, 304 when unchanged) instead of being downloaded again, so redrawn art still arrives without eating the player's bandwidth.
    Game code and pages: network first, cache only when offline. */
-const BUILD="57a5986956",ART="mtm-art-v1",CODE="mtm-code";
+<<<<<<< HEAD
+const BUILD="43b434b045",ART="mtm-art-v1",CODE="mtm-code";
+=======
+const BUILD="a3bb0f0eec",ART="mtm-art-v1",CODE="mtm-code";
+>>>>>>> 21c7ff1 (v1.91.525 rotating win and loss lines for every girl (TH/EN/JA): her own line on the result card, new morning-after scenes)
 const fresh=new Set();
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
