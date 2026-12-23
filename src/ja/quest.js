@@ -1640,6 +1640,7 @@ function campMailAct(m){if(m.done)return `<p class="meta center">${esc(m.res||""
    :m.ev==="vcut"?[["ads",`観光サイトに広告を出す ${fmt(m.cost)}`],["none","あきらめる"]]
    :m.ev==="poach"?[["keep",`給料を上げて引きとめる +30%（${fmt(s?Math.round(staffWage(G,m.sk)*.3/100)*100:0)}/週）`],["let",`送り出して移籍金を受け取る ${fmt(m.amt)}`]]
    :[["help","手伝いに行く（選手の疲労 +4 · 名声 +1 · 友好ジムができる）"],["no","断る"]];
+  if(m.ev==="goal")return `<div class="sgoal"><div class="sglist">${Object.entries(SGOAL).map(([k,S])=>`<button class="btn sgbtn" data-act="campans" data-id="${m.id}" data-v="${k}"><b>${S.n}</b><small>${S.d}</small><small class="goldt">報酬：${S.r}</small></button>`).join("")}<button class="btn" data-act="campans" data-id="${m.id}" data-v="no">今年は目標を立てない</button></div></div>`;
   return `<div class="qopts">${O.map(([k,t])=>`<button class="btn" data-act="campans" data-id="${m.id}" data-v="${k}" ${((k==="promo"||k==="physio"||k==="ads")&&G.cash<m.cost)||(m.ev==="host"&&HOST[k]&&G.cash<HOST[k].c)?"disabled":""}>${t}</button>`).join("")}</div>`;}
 function evMailAct(m){if(m.ev==="xmas"||m.ev==="xtum"||m.ev==="xrem")return typeof xmasMailAct==="function"?xmasMailAct(m):"";loyPreload();if(m.ev==="dress"){const f=G.F[m.fid],L=loyOf(G);if(!f||!L)return "";const has=L.dress&&L.dress[f.id];
     return has?(f.camp==="player"?`<p class="meta center">衣装は受け取り済み</p><button class="btn" data-act="loydresswear" data-v="${f.id}">${f.outfit==="loy"?"着用中":`この衣装を着せる${esc(f.name)}`}</button>`:`<p class="meta center">衣装は受け取り済み · 着られるのは${esc(f.name)}がジムに入ってから</p>`)

@@ -5851,3 +5851,8 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
 .gt-finger svg{width:100%;height:100%;image-rendering:pixelated}
 @keyframes gtfinger{0%,100%{transform:translate(0,0)}50%{transform:translate(-5px,-8px)}}
 @media (prefers-reduced-motion:reduce){.endweek.ew-fight,.gt-finger{animation:none}}
+/* v1.91.529 (Man): Rin's report sits under the camp activity; the season goal is one thin line in Camp > Honours */
+.homegrid .rinnote{box-sizing:border-box;width:auto;align-self:stretch;margin:8px 0 0;padding:5px 12px;min-height:46px}.homegrid .rinnote img{width:32px;height:32px}
+.sgline{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px 9px;margin:0 0 8px;font-size:13px;background:var(--surface2,#1b1630)}
+.sgline span{color:var(--muted);text-align:right}.sgline::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--gold)}.sgline.ok span{color:var(--gold)}
+button.sgline{width:100%;border:0;color:var(--fg);text-align:left;font:inherit;font-size:13px;min-height:44px;cursor:pointer}

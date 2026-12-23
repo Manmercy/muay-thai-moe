@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.528";
+const VERSION="1.91.529";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -748,12 +748,12 @@ function rinNoteHTML(){const n=G.rinNote;if(!n||!G.F.rin||G.F.rin.camp!=="player
 // v1.51: pets on the home card — tap once a week to play
 function petsRowHTML(){const P=G.pets||[];if(!P.length)return "";return `<div class="petrow">${P.map((p,i)=>{const done=p.wk===gameWeek(G);
   return `<span class="petg"><button class="petchip ${done?"done":""}" data-act="petplay" data-v="${i}" ${done?"disabled":""} title="${esc(PETS[p.k].eff)}"><img class="peti" src="${petIcon(p.k)}" alt=""><span><b>${esc(p.name)}</b><small>${done?"プレイ済み ✓":"遊ぶ"}</small></span></button><button class="btn sm petren" data-act="petren" data-v="${i}" aria-label="名前をつける：${esc(p.name)}">名前をつける</button></span>`;}).join("")}</div>`;}
-/* v1.91.266 season goal card on the home page */
-function sgoalHTML(){if((G.season||1)<2)return "";const g=sgOf(G);
-  if(!g){if(!sgCanPick(G))return "";return `<details class="px card sgoal"><summary><b>🎯 シーズン${G.season}の目標</b> <span class="meta">未選択 · タップで選ぶ（12週目まで）</span></summary><p class="meta">1つ選べます · 達成できなくても失うものはなし · 報酬はお金ではありません</p><div class="sglist">${Object.entries(SGOAL).map(([k,S])=>`<button class="btn sgbtn" data-act="sgpick" data-v="${k}"><b>${S.n}</b><small>${S.d}</small><small class="goldt">報酬：${S.r}</small></button>`).join("")}</div></details>`;}
-  const S=SGOAL[g.k],P=sgProgress(G),pct=Math.min(100,Math.round(P.now/P.goal*100));
-  return `<section class="px card sgoal ${g.done?"ok":""}"><h3>🎯 ${S.n}${g.done?" · 達成！":""}</h3><p class="meta">${S.d}</p>
-   ${g.done?`<p class="meta goldt">獲得：${S.r}</p>`:`<div class="ybbar"><i style="width:${g.k==="brand"?Math.max(pct,Math.min(100,Math.round(P.mr/1500))):pct}%"></i></div><p class="meta">${g.k==="star"?`現在のベスト：${P.who?esc(P.who.name)+" ":""}+${P.now}/5 レベル`:g.k==="belt"?`今年のベルト ${P.now}/2 本`:`名声 +${P.now}/15 · 売上 ${fmt(P.mr)}/${fmt(150000)}`}</p>`}</section>`;}
+/* v1.91.529 (Man): the season goal left Home — one thin line under Camp ▸ Honours */
+function sgoalHTML(){if((G.season||1)<2||G.casual)return "";const g=sgOf(G);
+  if(!g)return sgCanPick(G)?`<button class="sgline" data-act="mail"><b>🎯 今年の目標</b><span>未選択 · クルー・デーンから手紙が届いています ▸</span></button>`:"";
+  const S=SGOAL[g.k],P=sgProgress(G),pct=g.done?100:Math.min(100,Math.max(Math.round(P.now/P.goal*100),g.k==="brand"?Math.round(P.mr/1500):0));
+  const now=g.done?"達成":g.k==="star"?`${P.who?esc(P.who.name)+" ":""}+${P.now}/5 レベル`:g.k==="belt"?`ベルト ${P.now}/2 本`:`名声 +${P.now}/15 · 売上 ${fmt(P.mr)}/${fmt(150000)}`;
+  return `<div class="sgline${g.done?" ok":""}" style="--p:${pct}%"><b>🎯 ${S.n}</b><span>${now}</span></div>`;}
 /* v1.91.357 (Man: weeks 1–3 felt crowded) — a new camp sees only what it needs; the rest opens in week 4 with a card saying what's new.
    Only camps started from this version (G.ob); older saves keep everything as it was. */
 const OB_OPEN={tips:4,news:4,yt:4,xpop:4};
@@ -779,10 +779,10 @@ function homeHTML(){const R=roster(G);
   else if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week){const KS=["クルー・デーンがいないので、みんなに3周ずつ追加で走ってもらいました。…わたしも走りましたよ","クルー・デーンみたいに笛を吹いてみたら、アヒルみたいな音が出ました","クルー・デーンから電話で、みんなご飯食べたかって。今日もう4回目です","マリが練習場の音楽をこっそりルークトゥンに変えてました。止めませんでした…だってノれるから","クルー・デーンの練習表が壁に貼ってあるんですけど、字が全然読めません"];
     guide=`<section class="px guide away"><img class="gface" src="${faceSrc("kati","happy")}" alt="カティ"><div class="gtxt"><b>カティ（クルー・デーン代理 · クルーが戻るのは第${((G.coachAwayAbs-1)%52)+1})</b><p>${esc(KS[G.week%KS.length])}</p><p class="meta">この間はクルーのアドバイスなし。すべて自分で決めよう</p></div><button class="xbtn" data-act="hideguide" aria-label="閉じる">✕</button></section>`;}
   const lv=campLevel(G);
-  return `${rinNoteHTML()}${sgoalHTML()}${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
+  return `${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join("と")} が入門希望</b><small>タップで契約を見る</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="シリチャイ・ムエタイジムの全景 · タップでジムメニュー"></canvas><button class="campcam" data-act="showcase" aria-label="ジム自慢カード">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 ジム自慢カード</button><button class="btn sm" data-act="merchopen">📦 在庫</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 トロフィールーム</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ジムの飾りつけ</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="四地方王座戦へ遠征"><span class="triptag">遠征</span></button>`:""}
     </div>
-    <div class="hlvrow">${homeLvHTML(lv)}${ytChipHTML()}</div>${homeWeekHTML()}${petsRowHTML()}</section>
+    <div class="hlvrow">${homeLvHTML(lv)}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
 /* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
@@ -1402,7 +1402,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     <div class="item nw"><div><div class="t">チャイじいちゃんの借金を完済</div><div class="meta">${G.debt>0?`残り ${fmt(G.debt)} · 無利子。4週ごとに฿5,000ずつ引かれる · 一括返済すると名声+2と特別シーン`:"借金は完済済み"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>完済する</button>`:"<span class=\"pill green\">完了</span>"}</div></section>
    ${cs==="rookie"&&typeof rkHTML==="function"?rkHTML():""}${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">読み込み中…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
-   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>ジムの栄誉</h3>${hallHTML()}${achWallHTML()}</section>
+   ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>ジムの栄誉</h3>${sgoalHTML()}${hallHTML()}${achWallHTML()}</section>
 `;}
 
 // v1.18: hired trainers with their own pixel sprite

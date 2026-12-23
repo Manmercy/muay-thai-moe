@@ -48123,5 +48123,15 @@
  "นายใช้ลายเป็ดเหรอ! …น่ารักดี ไม่ใช่! น่าขำ!": "YOU use ducks!? …That's cute. No! I mean funny!",
  "มองพลอยเงียบ ๆ": "Look quietly at Ploy",
  "…เป็ดว่ายน้ำเก่ง พี่ชอบคนเก่ง": "…Ducks are good swimmers. I respect skill",
- "แล้วฝนก็หยุดตกทันทีที่เก็บผ้าเสร็จ": "And the moment the laundry is in, the rain stops"
+ "แล้วฝนก็หยุดตกทันทีที่เก็บผ้าเสร็จ": "And the moment the laundry is in, the rain stops",
+ "ปีใหม่แล้ว เลือกเป้าหมายให้ค่ายเราสักอย่างไหม ทำได้มีรางวัล ทำไม่ถึงก็ไม่เสียอะไร ตอบครูได้ถึงสัปดาห์ที่ 12 ดูความคืบหน้าได้ที่ ค่าย ▸ เกียรติประวัติ": "New year. Shall we pick a goal for the camp? Reach it and there's a reward. Miss it and you lose nothing. Answer me by week 12. You can check progress under Camp ▸ Honours",
+ " อยากให้ค่ายเราไปทางไหน": ", where shall we take the camp?",
+ "ปีนี้ไม่ได้ตั้งเป้าหมาย": "No goal set this year",
+ "เป้าหมายปีนี้: ": "This year's goal: ",
+ " · ดูได้ที่ ค่าย ▸ เกียรติประวัติ": " · See Camp ▸ Honours",
+ "/15 · ขาย ": "/15 · sales ",
+ "เข็มขัด ": "Belts ",
+ "สำเร็จแล้ว": "Achieved",
+ "<button class=\"sgline\" data-act=\"mail\"><b>🎯 เป้าหมายปีนี้</b><span>ยังไม่ได้เลือก · ครูแดงถามไว้ในจดหมาย ▸</span></button>": "<button class=\"sgline\" data-act=\"mail\"><b>🎯 This year's goal</b><span>Not chosen yet · Kru Daeng asked by letter ▸</span></button>",
+ "\" data-v=\"no\">ปีนี้ไม่ตั้งเป้า</button></div></div>": "\" data-v=\"no\">No goal this year</button></div></div>"
 }
