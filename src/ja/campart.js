@@ -21,9 +21,10 @@ function campMood(G){if(typeof window!=="undefined"&&window.__campMood)return wi
   const wk=((typeof gameWeek==="function"?gameWeek(G):1)-1)%52+1;
   if(wk>=20&&wk<=42){const h=mulberry32((G.seed||1)*7+(typeof gameWeek==="function"?gameWeek(G):1))();if(h<.4)return "rain";}
   /* v1.91.210 (Man: night-time players only ever saw night) — the camp runs its own day: it opens in daylight and cycles
-     day 150 s → sunset 30 s → night 75 s → dawn 25 s (~4.7 min a lap) instead of following the device clock */
+     day 240 s → sunset 45 s → night 160 s → dawn 40 s (~8 min a lap) instead of following the device clock.
+     v1.91.527 (Man, 24 Dec): slower, to go with the music — a night lasts three full rounds of the coded night song */
   const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [m,d] of CA_DAY){acc+=d;if(c<acc)return m;}return "day";}
-const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",150],["sunset",30],["night",75],["dawn",25]];
+const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",240],["sunset",45],["night",160],["dawn",40]];
 /* v1.91.380: how far into the current part of the day the camp is (0..1) — students leave through the sunset and come back through the dawn */
 function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)return window.__campPhase;
   const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [,d] of CA_DAY){if(c<acc+d)return (c-acc)/d;acc+=d;}return 0;}

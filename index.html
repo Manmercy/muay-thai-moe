@@ -14796,9 +14796,10 @@ function campMood(G){if(typeof window!=="undefined"&&window.__campMood)return wi
   const wk=((typeof gameWeek==="function"?gameWeek(G):1)-1)%52+1;
   if(wk>=20&&wk<=42){const h=mulberry32((G.seed||1)*7+(typeof gameWeek==="function"?gameWeek(G):1))();if(h<.4)return "rain";}
   /* v1.91.210 (Man: night-time players only ever saw night) — the camp runs its own day: it opens in daylight and cycles
-     day 150 s → sunset 30 s → night 75 s → dawn 25 s (~4.7 min a lap) instead of following the device clock */
+     day 240 s → sunset 45 s → night 160 s → dawn 40 s (~8 min a lap) instead of following the device clock.
+     v1.91.527 (Man, 24 Dec): slower, to go with the music — a night lasts three full rounds of the coded night song */
   const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [m,d] of CA_DAY){acc+=d;if(c<acc)return m;}return "day";}
-const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",150],["sunset",30],["night",75],["dawn",25]];
+const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",240],["sunset",45],["night",160],["dawn",40]];
 /* v1.91.380: how far into the current part of the day the camp is (0..1) — students leave through the sunset and come back through the dawn */
 function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)return window.__campPhase;
   const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [,d] of CA_DAY){if(c<acc+d)return (c-acc)/d;acc+=d;}return 0;}
@@ -15235,8 +15236,8 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     const get=f=>fetch(ASSET+"music/"+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no)));
     L[mode]=Promise.all([get(T.f),T.hot?get(T.hot).catch(()=>null):null]).then(([buf,hot])=>{if(hot)B[mode+"_hot"]=hot;B[mode]=buf;if(this.mode===mode&&this.playing)this.trkStart(mode);return buf;}).catch(()=>{delete L[mode];});
     return L[mode];},
-  trkStart(mode){const T=TRACKS[mode],buf=this.trkBuf&&this.trkBuf[mode];if(!T||!buf)return;if(this.trk&&this.trkMode===mode)return;this.trkStop();const c=this.ctx;
-    const g=c.createGain();g.connect(this.master);const t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(T.vol,t+.35);
+  trkStart(mode,fade){const T=TRACKS[mode],buf=this.trkBuf&&this.trkBuf[mode];if(!T||!buf)return;if(mode==="hub"&&this.hubNight)return;if(this.trk&&this.trkMode===mode)return;this.trkStop();const c=this.ctx;
+    const g=c.createGain();g.connect(this.master);const t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(T.vol,t+(fade||.35));
     const src=c.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=T.loop[0];src.loopEnd=Math.min(T.loop[1],buf.duration);const bg=c.createGain();bg.connect(g);this.trkBase=bg;src.connect(bg);src.start(t);this.trk=src;this.trkG=g;this.trkMode=mode;
     /* v1.91.363: live selling keeps its "hot stream" lift — a second, sample-aligned layer (lead an octave up, busier hats) crossfades in at heat 2+ */
     const hb=T.hot&&this.trkBuf[mode+"_hot"];if(hb){const hs=c.createBufferSource(),hg=c.createGain();hs.buffer=hb;hs.loop=true;hs.loopStart=src.loopStart;hs.loopEnd=src.loopEnd;hg.gain.value=0;hs.connect(hg);hg.connect(g);hs.start(t);this.trkHot={s:hs,g:hg};this.trkHeat();}},
@@ -15268,10 +15269,17 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   sting(k){if(!this.init()||this.muted||!SETTINGS.sfx)return;const S=this.stBuf||(this.stBuf={}),c=this.ctx;const go=b=>{const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.8;s.connect(g);g.connect(this.sfxBus);s.start();};
     if(S[k]){go(S[k]);return;}fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;go(b);}).catch(()=>{});},
   stPre(){if(!this.ctx)return;["ok","ng"].forEach(k=>{const S=this.stBuf||(this.stBuf={});if(S[k])return;fetch(ASSET+"music/sting_"+k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>this.ctx.decodeAudioData(b,ok,no))).then(b=>{S[k]=b;}).catch(()=>{});});},
-  trkStop(){if(!this.trk)return;if(this.trkHot){try{this.trkHot.s.stop(this.ctx.currentTime+.45);}catch(e){}this.trkHot=null;}this.trkBase=null;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;this.trkMode=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.4);try{src.stop(t+.45);}catch(e){}},
+  trkStop(fade){if(!this.trk)return;fade=fade||.4;if(this.trkHot){try{this.trkHot.s.stop(this.ctx.currentTime+.45);}catch(e){}this.trkHot=null;}this.trkBase=null;const c=this.ctx,src=this.trk,g=this.trkG.gain,t=c.currentTime;this.trk=null;this.trkMode=null;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+fade);try{src.stop(t+fade+.05);}catch(e){}},
+  /* v1.91.527 (Man, 24 Dec: "at night let the camp go back to the coded music, taking turns, not too fast"): by day the recorded camp theme plays, at night the camp's old
+     coded tune comes back in a slow chiptune arrangement. It changes over with the sky, fades across, holds each side for at least a minute, and never changes inside a scene or a bout. Story camps only (Quick Mode has its own music). */
+  hubNight:false,hubAt:0,
+  nightNow(){try{return typeof G!=="undefined"&&!!G&&!(typeof casualOn==="function"&&casualOn(G))&&typeof campMood==="function"&&campMood(G)==="night";}catch(e){return false;}},
+  nightSync(){if(!this.ctx||!this.playing||this.mode!=="hub")return;const n=this.nightNow(),now=Date.now();if(n===this.hubNight||now-this.hubAt<60000)return;
+    if(typeof UI!=="undefined"&&UI&&(UI.scene||UI.fight||UI.montage||(n&&UI.tab!=="home")))return;
+    this.hubNight=n;this.hubAt=now;if(n){this.trkStop(2.5);this.tempo=74;this.music.gain.setTargetAtTime(.62,this.ctx.currentTime,.3);this.step=0;this.nSec=-1;this.next=this.ctx.currentTime+1.4;}else{this.tempo=84;this.music.gain.setTargetAtTime(.2,this.ctx.currentTime,1);this.trkStart("hub",2.5);}},
   startMusic(mode="fight"){if(!this.init())return;if(QUICK_MUSIC[mode]&&typeof casualOn==="function"&&typeof G!=="undefined"&&casualOn(G))mode=QUICK_MUSIC[mode];this.resume();{const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(this.muted||mode!=="fight"?0:.03,t,.3);}if(!SETTINGS.music)return;
-    const prev=this.mode;this.mode=mode;this.fbLoad&&(TRACKS[mode]?0:this.fbLoad());if(TRACKS[mode]){this.trkFetch(mode);this.trkStart(mode);if(!this.trkPre){this.trkPre=1;setTimeout(()=>{["hub","date","victory","live"].forEach(k=>this.trkFetch(k));this.fbLoad();},15000);}}else this.trkStop();this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="parade"?132:mode==="contest"?126:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);
-    if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?.2:mode==="title"?.3:mode==="victory"?.36:mode==="parade"?.34:mode==="date"?.22:.32,this.ctx.currentTime,.4);
+    const prev=this.mode;this.mode=mode;if(mode==="hub"&&(prev!=="hub"||!this.playing)){const n=this.nightNow();if(n!==this.hubNight||!this.hubAt)this.hubAt=Date.now();this.hubNight=n;this.nSec=-1;if(n)this.trkStop();}this.fbLoad&&(TRACKS[mode]?0:this.fbLoad());if(TRACKS[mode]){this.trkFetch(mode);this.trkStart(mode);if(!this.trkPre){this.trkPre=1;setTimeout(()=>{["hub","date","victory","live"].forEach(k=>this.trkFetch(k));this.fbLoad();},15000);}}else this.trkStop();this.tempo=mode==="live"?124:mode==="hub"?84:mode==="title"?148:mode==="victory"?144:mode==="parade"?132:mode==="contest"?126:mode==="date"?70:mode==="waikhru"?62:Math.max(this.tempo,120);if(mode==="hub"&&this.hubNight)this.tempo=74;
+    if(this.music)this.music.gain.setTargetAtTime(mode==="live"?.22:mode==="hub"?(this.hubNight?.62:.2):mode==="title"?.3:mode==="victory"?.36:mode==="parade"?.34:mode==="date"?.22:.32,this.ctx.currentTime,.4);
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
     if(this.playing)return;this.playing=true;this.step=0;this.next=this.ctx.currentTime+.1;
     this.timer=setInterval(()=>this.sched(),25);},
@@ -15279,7 +15287,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   stopMusic(){this.playing=false;clearInterval(this.timer);this.trkStop();if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
   setTempo(b){this.tempo=b;},
   setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));if(this.trkHot)this.trkHeat();},
-  sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){if(!this.trk)this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
+  sched(){const c=this.ctx;const spb=60/this.tempo/2;while(this.next<c.currentTime+.12){if(!this.trk||(this.hubNight&&this.mode==="hub"))this.playStep(this.step,this.next,spb);this.next+=spb;this.step=(this.step+1)%32;}},
   HUB:[76,0,79,0,81,79,76,0,74,0,76,0,0,0,72,74,76,0,79,81,84,0,81,79,76,0,74,72,74,0,0,0],
   /* v1.91.517 (Man: "the pretty-camp contest needs a cheeky tune"): a sneaky tiptoe — tuba oom-pah, plucked lead that trips over itself, woodblock, a slide whistle at the end of every phrase. 4 bars A, 4 bars B */
   CTB:[[36,43],[36,43],[41,48],[43,38],[36,43],[33,40],[38,45],[43,47]],
@@ -15368,7 +15376,16 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     const n=this.LVM[s];if(n){const f=440*Math.pow(2,(n-69+(H>=2?12:0))/12);this.tone(t,{f,type:"triangle",dur:spb*.7,peak:.12,bus:m});this.tone(t,{f:f*2,type:"square",dur:spb*.25,peak:.025,bus:m});}
     if(st===0&&s===0)[2600,3900].forEach((f,k)=>this.tone(t,{f,dur:.5/(k+1),peak:.05/(k+1),bus:m}));
   },
-  hubStep(s,t,spb){const m=this.music,st=s%16;
+  /* the night camp: the old tune (A) with a slow bass, soft square arpeggio and an answering phrase (B) — A A B A, about 52 s before it comes round */
+  NB:[72,0,69,0,67,69,72,0,74,0,72,0,69,0,0,0,67,0,69,72,74,0,76,0,74,72,69,0,67,0,0,0],
+  NCH:[[48,64,67,72],[45,60,64,69],[41,60,65,69],[43,59,62,67]],
+  nightStep(s,t,spb){const m=this.music,st=s%8,hz=n=>440*Math.pow(2,(n-69)/12);if(s===0)this.nSec=((this.nSec==null?-1:this.nSec)+1)%4;const q=this.nSec||0,C=this.NCH[(s>>3)%4],n=(q===2?this.NB:this.HUB)[s];
+    if(st===0)this.tone(t,{f:hz(C[0]),type:"triangle",dur:spb*5.5,peak:.2,bus:m});if(st===5)this.tone(t,{f:hz(C[0]+7),type:"triangle",dur:spb*2,peak:.1,bus:m});
+    if(q>0)this.tone(t,{f:hz(C[1+[0,1,2,1][st%4]]),type:"square",dur:spb*.55,peak:st%4?.018:.026,bus:m});
+    if(s%16===0)[2600,3900].forEach((f,k)=>this.tone(t,{f,dur:.7/(k+1),peak:.03/(k+1),bus:m}));if(s%16===8)this.tone(t,{f:3100,dur:.05,peak:.028,bus:m});
+    if(s%16===0||s%16===10)this.tone(t,{f:120,to:82,dur:.22,peak:.2,bus:m});
+    if(n){this.tone(t,{f:hz(n),type:"triangle",dur:spb*1.9,peak:.15,bus:m});this.tone(t,{f:hz(n),type:"square",dur:spb*.9,peak:.022,bus:m});if(q===3)this.tone(t+spb*.5,{f:hz(n+12),type:"sine",dur:spb*.9,peak:.03,bus:m});}},
+  hubStep(s,t,spb){if(this.hubNight&&this.mode==="hub"){this.nightStep(s,t,spb);return;}const m=this.music,st=s%16;
     if(st===0)[2600,3900].forEach((f,k)=>this.tone(t,{f,dur:.6/(k+1),peak:.05/(k+1),bus:m}));
     if(st===8)this.tone(t,{f:3100,dur:.05,peak:.05,bus:m});
     if(st===0||st===10)this.tone(t,{f:120,to:85,dur:.22,peak:.35,bus:m});
@@ -15446,7 +15463,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.529";
+const VERSION="1.91.530";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -15787,7 +15804,7 @@ function pxBars(){document.querySelectorAll(".pxbar").forEach(b=>b.remove());if(
     upd(false);el.addEventListener("scroll",()=>upd(true),{passive:true});});}
 addEventListener("resize",()=>pxBars());
 /* v1.91.195 (Man): a minigame's own music must not have the scene music come back on top — the watchdog leaves the music alone while a minigame is open (closing it restarts the hub track) */
-setInterval(()=>{try{AU.watch();if(G&&SETTINGS.music&&!AU.playing&&!UI.fight&&!document.getElementById("minibag"))AU.startMusic(UI.scene&&UI.scene.music||"hub");}catch(e){}},2000);
+setInterval(()=>{try{AU.watch();AU.nightSync();if(G&&SETTINGS.music&&!AU.playing&&!UI.fight&&!document.getElementById("minibag"))AU.startMusic(UI.scene&&UI.scene.music||"hub");}catch(e){}},2000);
 
 // ---------- title ----------
 /* v1.91.321 (Man, 4 Dec): a third of visitors left the title screen without tapping — most came through the Facebook in-app browser (slow, and its save is separate from Chrome/Safari). Offer to open the game in the real browser; LINE and Android can do it with one tap, iPhone gets the steps */
@@ -32923,7 +32940,7 @@ CHAT.fah.push({id:"f_thfun",x:[
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="00f07d034f";
+var B="4a801cab37";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";
