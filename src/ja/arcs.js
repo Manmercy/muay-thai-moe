@@ -275,7 +275,7 @@ if(typeof arcGate==="function"){const o=arcGate;window.arcGate=arcGate=function(
 function saLatestArc(G){let n=3;if(typeof regionOn==="function"&&regionOn())n=4;return n;}
 function saFreeMode(G){const n=saLatestArc(G);return !!G&&saArcDone(G,n)&&saCurArc(G)<=n;}
 function saYearCardHTML(){if(!upgOn()||!G||G.casual||G.ended==="bankrupt")return null;const c=saCurArc(G),A=STORY_ARCS[c-1];
-  if(saFreeMode(G)){const N=STORY_ARCS[saLatestArc(G)];return `<section class="px card teaser"><span class="pill gold">フリーモード</span><h3>ARC ${saLatestArc(G)} クリア · 待機中 ARC ${N?N.n:""} ${esc(N?N.title:"")}</h3><p>無制限に続けられる。ライバルは毎年強くなる。リングラダー、月間リーグ、人間関係を思う存分</p><p class="meta">新しいArcが来たら、このセーブからすぐに物語が続く</p><button class="btn gold" data-act="arcmap" data-v="${c}">ストーリーマップを見る</button></section>`;}
+  if(saFreeMode(G)){const N=STORY_ARCS[saLatestArc(G)];return `<section class="px card teaser"><span class="pill gold">フリーモード</span><h3>ARC ${saLatestArc(G)} クリア · 待機中 ARC ${N?N.n:""} ${esc(N?N.title:"")}</h3><p>無制限に続けられる。ライバルは毎年強くなる。リングラダー、マスターリーグ、人間関係を思う存分</p><p class="meta">新しいArcが来たら、このセーブからすぐに物語が続く</p><button class="btn gold" data-act="arcmap" data-v="${c}">ストーリーマップを見る</button></section>`;}
   const nx=saArcNext(G,c),p=Math.round(saArcProg(G,c)*100);
   return `<section class="px card teaser"><span class="pill red">ARC ${c} · ${p}%</span><h3>${esc(A.title)}</h3>${nx?`<p>次：<b>${esc(nx.t)}</b>${nx.hint?` · ${esc(nx.hint)}`:""}</p>`:""}<button class="btn gold" data-act="arcmap" data-v="${c}">ストーリーマップを見る</button></section>`;}
 if(typeof endTeaserHTML==="function"){const o=endTeaserHTML;window.endTeaserHTML=endTeaserHTML=function(){let h=null;try{h=saYearCardHTML();}catch(e){}return h!=null?h:o.apply(this,arguments);};}

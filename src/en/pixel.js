@@ -977,8 +977,9 @@ function silFrame(sheet,row,col,color){if(!sheet||!(sheet.width||sheet.naturalWi
 const SP_PER_RD=2,SP_BONUS=.14;
 const spList=f=>f?(SPECIALS[f.id]||spExtra(f)||f.spl||null):null;
 function spSheet(id,w,kind,f){const L=SPECIALS[id]||spExtra(f)||(f&&f.spl)||[];if(kind==="def")return L.find(m=>m.dodge)||null;return L.find(m=>!m.dodge&&m.w===w)||null;}
-function spOpen(f){if(!f||!spList(f)||(!f.canon&&!f.spl&&!spExtra(f)))return false;if(f.camp!=="player"||spExtra(f))return true;
-  return hasSignature(f)||skillList(f.id).some(k=>k.row===4&&((f.skills||{})[k.id]||0)>0);}
+/* v1.91.517: since 17 Dec the side arenas had a function of the same name that replaced this one, so every girl showed her special moves from the start and each fighter in a bout got arena data written on her.
+   The arena one is now arenaOpen (pvp.js). What players see is kept as it has been since then: her moves (visual only) show from the start. The old gate was hasSignature(f) or a row-4 skill */
+function spOpen(f){return !!(f&&spList(f));}
 function spName(f,mv){const k=mv.sk&&skillList(f.id).find(x=>x.id===mv.sk);return k&&((f.skills||{})[k.id]||0)>0?k.name:mv.def;}
 /* which special (if any) this fight event sets off: {side, mv, name} */
 function spPick(e,side,F,rng){if(!e||!e.ev||!F||!F.A||!F.B)return null;const R=F.round||1;FS.spR=FS.spR||{A:-1,B:-1};

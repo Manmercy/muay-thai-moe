@@ -89,17 +89,17 @@ function spU(G){const U=G.spU=G.spU||{},now=typeof absWeek==="function"?absWeek(
   if(U.lad!=null&&U.league==null&&(now>=SP_AT.league||(ladS(G).best||0)>=10)&&now>=Math.max(U.lad,U.raid||0)+SP_GAP)U.league=now;
   if(U.pvp==null)U.pvp=now; /* v1.91.517 (Man: "เล่นได้เลย ไม่ต้องล็อคปี"): Shadow Battles are open from the first week */
   return U;}
-function spOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null||U.pvp!=null};}
+function arenaOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null||U.pvp!=null};}
 /* v1.91.514 (Man: "สนามพิเศษ dot stuck"): the dream row is "coming soon" while DREAM_LIVE is off, so its lesson can never be opened — it no longer keeps the dot lit */
-function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad&&typeof dreamOn==="function"&&dreamOn())return true;if(o.league&&!T.league)return true;if(o.pvp&&!T.pvp&&(typeof absWeek!=="function"||absWeek(G)>=SP_PVP_NOTE))return true;if(o.raid&&!T.raid)return true;return false;}
-function spHubHTML(){const o=spOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
+function spDot(G){const o=arenaOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad&&typeof dreamOn==="function"&&dreamOn())return true;if(leagueOn(G)&&!T.league)return true;if(o.pvp&&!T.pvp&&(typeof absWeek!=="function"||absWeek(G)>=SP_PVP_NOTE))return true;if(o.raid&&!T.raid)return true;return false;}
+function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
   const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sphrow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">カレンダー外の試合 · 週を使わない、疲れない、ケガしない</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","シャドウバトル（PvP）",`レーティング ${P.r|0} · 残り ${(P.max||PVP_DAY)-P.used}`,"")}
     ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>チャイじいちゃんの夢</b><small>近日公開</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","チャイじいちゃんの夢",`${esc(DR_LV[drS(G).lvl||1].n)} · 戦績 ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · 夢の途中":""}`,"1年目 第16週に解放"):row(o.lad,"ladopen","tower","🌟","リングラダー",`階 ${L.best}/${LAD_FLOORS}`,"1年目 第16週に解放")}
     ${row(o.raid,"raidopen","","💀","タッグチーム・ボスレイド",typeof rdS==="function"?`今週のボス：${esc(rdName(G,rdBossOf(G)))} · 残り ${rdMax(rdS(G))-rdS(G).tries}`:"","1年目のシーズン終了後に解放")}
-    ${row(o.league,"ladopen","month","🏆","月間マスターリーグ",`${ladStars(M)}/36 星 · 月初めにリセット`,"2年目の初めに解放")}</div>
+    ${leagueOn(G)?row(true,"ladopen","month","🏆","マスターリーグ",`${ladStars(M)}/36 スター · 最終週：${LG_WEEKS[1]}`,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星のショップ</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · 戦章ショップ</button></div></section>`;}
 /* v1.91.517: the toggle moved into fightsHTML (ui.js) as a small button. Its own ACT.fsub used to swallow "อันดับ" and "ศึกชิงเจ้าสี่ภาค" from week 16 on — gone */
 
@@ -109,9 +109,9 @@ const SP_TUT={
   ["じいちゃんが夢に来る","チャイじいちゃんが選手3人を連れて、思い出の中のリングを12階登る。じいちゃんが若かった頃のお祭りムエタイから、若き日のチャイとの対決まで"],
   ["階の間で体力は回復しない","勝つとじいちゃんの教えを1つ選べる · 区切りごとに休むか賭けるか選ぶ · 毎回1階からやり直し"],
   ["報酬がもらえるのは週1回","星コインとじいちゃんの昔話がもらえる · 目覚めても疲れもケガもない · ほかの回は練習の夢"]]},
- league:{ic:"🏆",t:"月間マスターリーグ",open:G=>ACT.ladopen({v:"month"}),steps:[
-  ["毎月リセット","毎月初めに新しい12階。1階ごとに星を1〜3個集められる"],
-  ["星で宝箱を開ける","12★ 24★ 36★ で星のかけらの宝箱 · 36★ で二つ名「今月の名人」"]]},
+ league:{ic:"🏆",t:"マスターリーグ",open:G=>ACT.ladopen({v:"month"}),steps:[
+  ["年に一度","毎年26〜29週目に12ステージ。ルールは毎回違い、1ステージで星1〜3個"],
+  ["星で宝箱を開ける","12★ 24★ 36★ で星のかけらの宝箱 · 36★ で二つ名「今年の名人」"]]},
  raid:{ic:"💀",t:"タッグチーム・ボスレイド",open:G=>ACT.raidopen(),steps:[
   ["4人でボス1体を囲む","ボスの体力は何本もあって、戦いの間ずっと回復しない · 12ラウンド以内に倒す · 挑戦は週3回"],
   ["毎ラウンド誰が出るか選ぶ","休んでいる選手は少し回復 · 同じ選手を続けて出すと疲れる · ボスの体力が半分を切るとボスが激怒"],
@@ -128,7 +128,7 @@ function spTeach(k,go){const T=G.spTut=G.spTut||{};if(T[k]){go();return true;}UI
 if(typeof ACT!=="undefined"){
   const lo=ACT.ladopen,po=ACT.pvpopen,ro=ACT.raidopen;
   if(ro)ACT.raidopen=d=>{if(upgOn()&&G&&!(G.spTut||{}).raid&&!(UI.modal&&UI.modal.type==="sptut")){spTeach("raid",()=>ro(d));return;}ro(d);};
-  ACT.ladopen=d=>{const k=d&&d.v==="month"?"league":"lad";if(upgOn()&&G&&!(G.spTut||{})[k]&&!(UI.modal&&UI.modal.type==="sptut")){spTeach(k,()=>lo(d));return;}lo(d);};
+  ACT.ladopen=d=>{const k=d&&d.v==="month"?"league":"lad";if(k==="league"&&!leagueOn(G)){UI.modal=null;toast("マスターリーグは毎年26〜29週目に開催");render();return;}if(upgOn()&&G&&!(G.spTut||{})[k]&&!(UI.modal&&UI.modal.type==="sptut")){spTeach(k,()=>lo(d));return;}lo(d);};
   ACT.pvpopen=d=>{if(upgOn()&&G&&!(G.spTut||{}).pvp&&!(UI.modal&&UI.modal.type==="sptut")){spTeach("pvp",()=>po(d));return;}po(d);};
   ACT.sptutnext=d=>{const m=UI.modal;if(!m||m.type!=="sptut")return;const T=SP_TUT[m.k];if((m.i||0)<T.steps.length-1){m.i=(m.i||0)+1;render();return;}
     G.spTut=G.spTut||{};G.spTut[m.k]=1;save();UI.modal=null;T.open(G);};
@@ -138,5 +138,5 @@ if(typeof ACT!=="undefined"){
 function spAnnounce(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.title||UI.tab!=="home")return;
   /* share Kru Daeng's one-new-feature-a-week budget with growth.js (G.featTw), and stay quiet in a big fight week */
   const gw=typeof gameWeek==="function"?gameWeek(G):0;if(G.featTw===gw||(typeof bigWeek==="function"&&bigWeek(G)))return;
-  const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&!A[k]&&(k!=="lad"||dreamOn())&&(k!=="pvp"||absWeek(G)>=SP_PVP_NOTE)){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}
+  const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","pvp"])if(U[k]!=null&&!A[k]&&(k!=="lad"||dreamOn())&&(k!=="pvp"||absWeek(G)>=SP_PVP_NOTE)){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{spAnnounce();}catch(e){}},4000);

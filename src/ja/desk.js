@@ -17,7 +17,7 @@ function dkTrainSide(main){const R=roster(G);if(!R.length)return "";const P=type
     <section class="px card dkside"><h3>スパー相手</h3>${pr}<button class="btn sm" data-act="tview" data-v="spar">ペアを組む</button></section>${m?`<div class="dkcta">${m[0]}</div>`:""}`;}
 /* Fights: the 6-week schedule and the side arenas, beside the season's fights */
 function dkFightSide(){let s="";try{if(typeof fightTimelineHTML==="function")s+=fightTimelineHTML();}catch(e){}
-  try{if(typeof upgOn==="function"&&upgOn()&&typeof spOpen==="function"&&spOpen(G).any)s+=spHubHTML();}catch(e){}return s;}
+  try{if(typeof upgOn==="function"&&upgOn()&&typeof arenaOpen==="function"&&arenaOpen(G).any)s+=spHubHTML();}catch(e){}return s;}
 /* People: closeness at a glance, the album and this week's free time */
 function dkPeopleSide(){const L=Object.values(G.F).filter(f=>f&&f.canon&&f.met).sort((a,b)=>(b.bond||0)-(a.bond||0)).slice(0,8);
   const rows=L.map(f=>{const h=typeof heartLv==="function"?heartLv(f):{lv:0};return `<button class="dkrow" data-act="fighter" data-id="${f.id}" data-v="rel"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><span><b>${esc(f.name)}</b><small>親密度 Lv.${h.lv||0}</small></span><i class="dkfat"><u style="width:${Math.min(100,Math.round((f.bond||0)))}%;background:#ff6fa3"></u></i></button>`;}).join("");

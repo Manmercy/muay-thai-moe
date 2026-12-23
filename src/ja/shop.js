@@ -1,7 +1,7 @@
 /* v1.91.494 hidden upgrade (Man, 16 Dec: "each mode its own coin, to trade for that mode's rewards — more variety in the economy").
    Three currencies in all: star shards (✦, the gacha) · tower coins (🌟, the Ladder and the monthly league) · battle marks (🏅, PvP).
    Each mode has its own shop: an outfit and a title only that mode sells, plus a few monthly-limited helpers (spark points, shards, EXP). */
-const SHOP_CUR={tower:{n:"星コイン",ic:"🌟",k:"tcoin",get from(){return typeof dreamOn==="function"&&dreamOn()?"チャイじいちゃんの夢、タッグチーム・ボスレイド、月間リーグ":"タッグチーム・ボスレイド、月間リーグ";}},pvp:{n:"戦章",ic:"🏅",k:"pmark",from:"シャドウバトル（PvP）"}};
+const SHOP_CUR={tower:{n:"星コイン",ic:"🌟",k:"tcoin",get from(){return typeof dreamOn==="function"&&dreamOn()?"チャイじいちゃんの夢、タッグチーム・ボスレイド、マスターリーグ":"タッグチーム・ボスレイド、マスターリーグ";}},pvp:{n:"戦章",ic:"🏅",k:"pmark",from:"シャドウバトル（PvP）"}};
 const shopBal=(G,c)=>(G&&G[SHOP_CUR[c].k])||0;
 function shopGain(G,c,n){if(!G||!n||!SHOP_CUR[c])return 0;const k=SHOP_CUR[c].k;G[k]=(G[k]||0)+n;return n;}
 const shopOwn=(G,id)=>!!(G.shopOwn&&G.shopOwn[id]);

@@ -1027,7 +1027,7 @@ function fightsHTML(){
   const sub=UI.fsub;
   const rg=!(typeof casualOn==="function"&&casualOn(G))&&regionOn()&&(REGION_LIVE?!!G.region:/regiondev/.test((typeof location!=="undefined"&&location.hash)||"")); /* v1.91.517 (Man: "ศึกชิงเจ้าสี่ภาคไม่ควรโชว์"): until the chapter ships the tab needs #regiondev in the address itself, a device that was once a tester no longer keeps it · v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
   /* v1.91.517 (Man): one row of tabs, the special arenas are the small button at its right end, then the goal on one line */
-  const spOK=typeof spOpen==="function"&&upgOn()&&!G.casual&&spOpen(G).any,cur=sub==="rank"?"rank":sub==="region"&&rg?"region":sub==="sp"&&spOK?"sp":"offers",tb=(k,n)=>`<button data-act="fsub" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`;
+  const spOK=typeof arenaOpen==="function"&&upgOn()&&!G.casual&&arenaOpen(G).any,cur=sub==="rank"?"rank":sub==="region"&&rg?"region":sub==="sp"&&spOK?"sp":"offers",tb=(k,n)=>`<button data-act="fsub" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`;
   return `<div class="seg subtabs ftabs">${tb("offers","ข้อเสนอ & ตาราง")}${tb("rank","อันดับ")}${rg?tb("region","ศึกชิงเจ้าสี่ภาค"):""}${spOK?`<button class="fspb" data-act="fsub" data-v="sp" aria-pressed="${cur==="sp"}" aria-label="สนามพิเศษ">⚔️<small>พิเศษ</small>${cur!=="sp"&&spDot(G)?`<i class="fdot" aria-label="มีกิจกรรมรออยู่"></i>`:""}</button>`:""}</div>${cur==="offers"?fightOverviewHTML():""}`+(cur==="rank"?rankHTML():cur==="region"?regionTabHTML():cur==="sp"?spHubHTML():offersHTML());}
 function regionTabHTML(){if(typeof REGION!=="undefined")return REGION.html();
   regionLoad().then(()=>render()).catch(()=>{UI.rgErr=1;render();});
@@ -1949,7 +1949,7 @@ const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2
  foot:"ใครยังเห็นขอบบนโดนบังอยู่ ลองปิดเกมแล้วเปิดใหม่หนึ่งครั้งนะคะ"};
 /* v3.0 (Man 19 Dec: "เตรียมโพสต์สไตล์เดิม แล้วอัปเดตในดิสคอร์ด") — the big upgrade round: special arena, camp Lv.4–5 + sponsors, fight posters, story map in the camp tab, Japanese beta */
 const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jpg",title:"สนามพิเศษ + ค่ายโตเต็มตัว",lead:"อัปเดตใหญ่ที่สุดตั้งแต่เปิดค่ายมาเลยค่ะ ผู้จัดการค่อย ๆ เข้าไปลองทีละอย่างนะคะ",items:[
- ["🏟️","สนามพิเศษ","แท็บไฟต์ ▸ สนามพิเศษ · แท็กทีมล้มบอส 4 คน · บันไดสังเวียน · ลีกเซียนรายเดือน · ศึกเงากับค่ายของผู้จัดการคนอื่น · ไม่เสียสัปดาห์ ไม่เหนื่อย ไม่เจ็บ"],
+ ["🏟️","สนามพิเศษ","แท็บไฟต์ ▸ สนามพิเศษ · แท็กทีมล้มบอส 4 คน · บันไดสังเวียน · ลีกเซียน (สัปดาห์ 26–29) · ศึกเงากับค่ายของผู้จัดการคนอื่น · ไม่เสียสัปดาห์ ไม่เหนื่อย ไม่เจ็บ"],
  ["🏯","ค่าย Lv.4 – 5 + สปอนเซอร์","ค่ายโตได้ถึงระดับตำนาน · กิจกรรมเปิดเพิ่มตามระดับค่าย · สปอนเซอร์มาเสนอให้เลือก ทุกเจ้ามีดีมีเสีย"],
  ["🥊","ใบปิดมวย","ไฟต์ใหญ่มีโปสเตอร์ของตัวเอง กดบันทึกรูปไปอวดได้"],
  ["📜","แผนที่เนื้อเรื่อง","ดูว่าเรื่องเดินไปถึงไหนได้ที่แท็บค่าย · มีด่านใหม่จะขึ้นจุดเตือน"],
@@ -2841,9 +2841,15 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>บันทึกการชกทั้งหมด</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)}เจ็บหนักแล้ว เลือดเหลือแค่ ${Math.max(1,Math.round(U.F.A.hp))} ถ้าชกต่อแล้วโดนน็อก ต้องพักหลายสัปดาห์ จะโยนผ้าไหม</span></div>`:""}<h3>🏳️ โยนผ้ายอมแพ้?</h3><p>ไฟต์นี้จะนับเป็นแพ้ทันที แต่นักมวยจะไม่เจ็บหนักกว่านี้ (กำลังใจลดลง)</p><div class="ctrl"><button class="btn" data-act="towelno">ชกต่อ</button><button class="btn primary" data-act="towelyes">ยอมแพ้</button></div></div></div>`:"";
   return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":""}" data-sk="fight" role="dialog" aria-label="การชก"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"เคลียร์กันบนเวที":b.region&&b.region.nlfinal?`ไฟต์ใต้ดิน · นัด ${NL_ORDER.indexOf(b.region.nlfinal)+1}`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">ยก ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds} ยก</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
+/* street fights and gang bouts have no judges, so no points either */
+const ptStreet=F=>F.A.f.camp==="quest"||F.B.f.camp==="quest";
 function liveStats(){const U=UI.fight,F=U.F;if(!F)return "";let la=0,lb=0;
   for(const e of U.shown){if(!e.ev)continue;const sd=sideOf(e,F);if(e.ev==="hit"||e.ev==="counter"){if(sd==="A")la++;else lb++;}}
   const ctl=la+lb?Math.round(la/(la+lb)*100):50;
+  if(U.stage==="playing"&&!U.tape&&!U.brawl&&!ptStreet(F)){let i=U.shown.length-1;while(i>=0&&!U.shown[i].bell&&!U.shown[i].pt)i--;const p=(i>=0&&U.shown[i].pt)||[0,0],a=ptN(p[0]),b=ptN(p[1]),df=p[0]-p[1];
+    const cA=F.cards.reduce((x,c)=>x+c[0],0),cB=F.cards.reduce((x,c)=>x+c[1],0),who=(df>.4?F.A.name:df<-.4?F.B.name:"").split(" ")[0],hint=(G.flags&&G.flags.ptN||0)<=3&&F.round===1;
+    return `<div class="live px pts"><b class="num ptA">${a}</b><span class="ptm"><em>${who?`${esc(who)}นำยกนี้`:"แต้มยกนี้สูสี"}</em><span class="ctlbar" style="--v:${a+b?Math.round(a/(a+b)*100):50}%"><i></i></span></span><b class="num ptB">${b}</b>
+      <small>${hint?"จบยก ใครแต้มมากกว่าได้ยกนั้นไป ไม่ต้องน็อกก็ชนะได้":`${F.cards.length?`รวมยกก่อน ${cA}–${cB} · `:""}เข้าเป้า ${la}–${lb} · ขาคู่ชก ${F.B.legs>25?"หนักมาก":F.B.legs>12?"เริ่มหนัก":"ปกติ"}`}</small></div>`;}
   return `<div class="live px"><span>เข้าเป้า <b class="num">${la}</b> – <b class="num">${lb}</b></span><span class="ctlbar" style="--v:${ctl}%"><i></i></span><span>คุมเกม <b class="num">${ctl}%</b></span><span>ขาคู่ชก ${F.B.legs>25?"หนักมาก":F.B.legs>12?"เริ่มหนัก":"ปกติ"}</span></div>`;}
 // v1.10 corner: tiny care puzzle + pick an order, then confirm
 const CARD_FACE={1.4:["star","ฟื้นเต็มที่!"],1:["water","ฟื้นปกติ"],.6:["thumb","พอไหว"],"-0.3":["cramp","ตะคริว!"]};
@@ -3136,10 +3142,21 @@ function fightStart(quick){const U=UI.fight,b=U.b;AU.resume();
 function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=false;if(U.brawl||U.b.watch){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);roundBegin(F);
   const rng=mulberry32(F.seed+F.round);U.rng=rng;U.tiredShown=false;
   F.tier=F.tier||U.b.tier;const sl=startLine(F,rng);U.pending=[{rd:`ยกที่ ${F.round}`,cap:{text:sl.text,side:"",heat:sl.heat},bell:true}];U.rban={n:F.round,t:performance.now(),last:F.round===F.rounds&&F.rounds>1};setTimeout(()=>{if(UI.fight&&UI.fight.rban)render();},1550);
+  if(F.round===1&&!U.brawl&&!U.b.watch){const fl=G.flags=G.flags||{};if((fl.ptN||0)<=3)fl.ptN=(fl.ptN||0)+1;}
   U.stage="playing";fightMusic(F);render();tick();}
+/* v1.91.517 (Man: "ควรมีเลขคะแนนเด้งขึ้น… สายเก็บแต้มก็ชนะได้"): the points the judges use, live. Same sum roundFinish() turns into 10–9: points landed this round plus 3 a knockdown, shown ×10 so there are no decimals */
+const ptNow=F=>{const k=F.kd0||{A:0,B:0};return [F.A.rpts+(F.B.kd-k.B)*3,F.B.rpts+(F.A.kd-k.A)*3];};
+const ptN=v=>Math.max(0,Math.round(v*10));
+const PT_EV={hit:1,counter:1,kd:1,ko:1,check:1};
+/* the exchange's points sit on its last scoring event, so the number pops with the blow that earned it */
+function ptMark(F,X,p0){const p1=ptNow(F);F.ptC=F.ptC||[0,0];const d=[p1[0]-p0[0]+F.ptC[0],p1[1]-p0[1]+F.ptC[1]];F.ptC=[0,0];if(!X.length){F.ptC=d;return;}
+  let i=-1;X.forEach((q,j)=>{if(q&&PT_EV[q.ev])i=j;});if(i<0)i=X.length-1;X.forEach((q,j)=>{if(q)q.pt=j>=i?p1:p0;});X[i].pd=d;}
+/* the number floats up behind the fighter who earned it (body level: render() redraws the ring) */
+function ptPop(d){if(!d||typeof document==="undefined")return;const c=document.getElementById("fstage");if(!c)return;const r=c.getBoundingClientRect();
+  d.forEach((v,i)=>{const n=ptN(v);if(n<1)return;const s=i?FS.B:FS.A,x=s&&s.x?s.x/960:(i?.61:.39),el=document.createElement("b");el.className="ptpop "+(i?"b":"a");el.textContent="+"+n;el.style.left=(r.left+r.width*(x+(i?.1:-.1))+scrollX)+"px";el.style.top=(r.top+r.height*.4+scrollY)+"px";document.body.appendChild(el);setTimeout(()=>el.remove(),1100);});}
 // v1.19: pull the next exchange only when the last one has been shown, so a skill pressed now shapes what follows
 function feedRound(){const U=UI.fight,F=U.F;if(U.tape)return U.pending.length>0;
-  while(!U.pending.length&&!roundDone(F)){const bA=(F.A.burst&&F.A.burst.k)||null,bB=(F.B.burst&&F.B.burst.k)||null,X=fightEx(F);for(const q of X)if(q&&q.ev){q.bA=bA;q.bB=bB;}U.pending.push(...X); /* v1.91.66: events carry the guard-burst state for the ring aura */
+  while(!U.pending.length&&!roundDone(F)){const bA=(F.A.burst&&F.A.burst.k)||null,bB=(F.B.burst&&F.B.burst.k)||null,p0=ptNow(F),X=fightEx(F);for(const q of X)if(q&&q.ev){q.bA=bA;q.bB=bB;}ptMark(F,X,p0);U.pending.push(...X); /* v1.91.66: events carry the guard-burst state for the ring aura */
     if(!U.tiredShown&&F.ex>=8){for(const s of [F.A,F.B])if(s.sta<30){U.pending.push({tired:true,cap:{text:COM.tired[Math.floor(U.rng()*2)].replace("{x}",s.name),side:""}});U.tiredShown=true;}}}
   return U.pending.length>0;}
 function fskill(id){const U=UI.fight;if(!U||U.stage!=="playing")return;const s0=staPts(U.F.A);const e=useSkill(U.F,U.F.A,id);if(!e)return;staPop(Math.round(staPts(U.F.A)-s0));U.pending.unshift(e);clearTimeout(U.timer);tick();}
@@ -3177,7 +3194,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
   if(U.brawl&&U.brawl.asked<BRAWL_AT.length&&(U.F.ex||0)>=BRAWL_AT[U.brawl.asked]){U.stage="talk";U.brawl.q=brawlPrompt(U);AU.sfx("ui");render();return;}
   if(U.b.think&&(U.thinkI||0)<U.b.think.length&&(U.F.ex||0)>=THINK_AT[U.thinkI||0]){U.stage="talk";U.thinkI=U.thinkI||0;if(!U.thinkMus){U.thinkMus=1;AU.startMusic("waikhru");}AU.sfx("ui");render();clearTimeout(U.thinkT);U.thinkT=setTimeout(()=>{if(UI.fight===U&&U.stage==="talk")thinkNext();},7000);return;} /* v1.91.327: her thoughts, mid-bout */
   if(!U.pending.length&&!feedRound()){if(U.tape){tapeRoundEnd();return;}roundFinish(U.F);roundEnd();return;}
-  const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;
+  const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;if(e.pd&&!ptStreet(F))setTimeout(()=>{if(UI.fight===U)ptPop(e.pd);},170);
   if(e.bell){AU.sfx("bell");U.caption=e.cap;}
   else if(e.tired){U.caption=e.cap;wait=1300;}
   else if(e.ev){const sd=sideOf(e,F);FS.play({...e,side:sd},now);if(e.sc&&typeof scPop==="function")scPop(e.sc);FS.burst&&FS.burst(e);if(e.ev==="skill"&&FS.skill)FS.skill(sd,e.skrow||0,e.skk,now);if(e.ev==="rage"&&FS.rage)FS.rage(sd,now);U.caption={text:comLine(e,F,U.rng),side:e.ev==="miss"?"":sd,heat:fightHeat(F)};

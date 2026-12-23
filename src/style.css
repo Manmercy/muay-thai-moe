@@ -5592,3 +5592,12 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .intel.locked{grid-template-columns:minmax(0,1fr)!important}.intel.locked .btn{justify-self:stretch;min-height:46px;font-size:16px;white-space:nowrap}
 .m-consider{gap:8px!important}.m-consider p{margin:0}.m-consider .oflav{margin:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.m-consider .ocmp{order:0}
 @media (max-width:979px){.ocmp{display:block;margin:0;padding:8px 10px;background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 2px var(--line)}.ocmp .pcmp{margin:0;gap:5px}.ocmp .pcr{font-size:14px;grid-template-columns:36px minmax(0,1fr) 64px minmax(0,1fr) 48px}.ocmp .pcmp-h{flex-wrap:wrap}}
+/* v1.91.517: live points under the ring, and the number that floats up behind the scorer */
+.live.pts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:6px 12px}
+.live.pts .num{font:700 26px/1 var(--f-display);min-width:52px}.live.pts .ptA{color:#ff8a94;text-align:left}.live.pts .ptB{color:#c9a3ff;text-align:right}
+.live.pts .ptm{display:grid;gap:5px;text-align:center;min-width:0}.live.pts em{font-style:normal;font-weight:700;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live.pts .ctlbar{width:100%;height:10px}.live.pts .ctlbar i{transition:width .25s steps(5)}.live.pts small{grid-column:1/-1;text-align:center;font-size:13.5px;color:var(--muted)}
+.ptpop{position:absolute;z-index:60;transform:translate(-50%,0);font:700 24px/1 var(--f-display);text-shadow:0 2px 0 #120d1f,0 0 6px #000,0 0 2px #000;pointer-events:none;animation:ptpop 1.1s ease-out forwards}
+.ptpop.a{color:#ffd65a}.ptpop.b{color:#d9b8ff;font-size:20px}
+@keyframes ptpop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1.2)}30%{transform:translate(-50%,-4px) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-38px)}}
+@media (prefers-reduced-motion:reduce){.ptpop{animation:none}}

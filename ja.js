@@ -7991,8 +7991,9 @@ function silFrame(sheet,row,col,color){if(!sheet||!(sheet.width||sheet.naturalWi
 const SP_PER_RD=2,SP_BONUS=.14;
 const spList=f=>f?(SPECIALS[f.id]||spExtra(f)||f.spl||null):null;
 function spSheet(id,w,kind,f){const L=SPECIALS[id]||spExtra(f)||(f&&f.spl)||[];if(kind==="def")return L.find(m=>m.dodge)||null;return L.find(m=>!m.dodge&&m.w===w)||null;}
-function spOpen(f){if(!f||!spList(f)||(!f.canon&&!f.spl&&!spExtra(f)))return false;if(f.camp!=="player"||spExtra(f))return true;
-  return hasSignature(f)||skillList(f.id).some(k=>k.row===4&&((f.skills||{})[k.id]||0)>0);}
+/* v1.91.517: since 17 Dec the side arenas had a function of the same name that replaced this one, so every girl showed her special moves from the start and each fighter in a bout got arena data written on her.
+   The arena one is now arenaOpen (pvp.js). What players see is kept as it has been since then: her moves (visual only) show from the start. The old gate was hasSignature(f) or a row-4 skill */
+function spOpen(f){return !!(f&&spList(f));}
 function spName(f,mv){const k=mv.sk&&skillList(f.id).find(x=>x.id===mv.sk);return k&&((f.skills||{})[k.id]||0)>0?k.name:mv.def;}
 /* which special (if any) this fight event sets off: {side, mv, name} */
 function spPick(e,side,F,rng){if(!e||!e.ev||!F||!F.A||!F.B)return null;const R=F.round||1;FS.spR=FS.spR||{A:-1,B:-1};
@@ -10368,7 +10369,7 @@ function fightsHTML(){
   const sub=UI.fsub;
   const rg=!(typeof casualOn==="function"&&casualOn(G))&&regionOn()&&(REGION_LIVE?!!G.region:/regiondev/.test((typeof location!=="undefined"&&location.hash)||"")); /* v1.91.517 (Man: "ศึกชิงเจ้าสี่ภาคไม่ควรโชว์"): until the chapter ships the tab needs #regiondev in the address itself, a device that was once a tester no longer keeps it · v1.90 (hidden): the regional chapter tab — players see it once the letter came; testers (#regiondev) always */
   /* v1.91.517 (Man): one row of tabs, the special arenas are the small button at its right end, then the goal on one line */
-  const spOK=typeof spOpen==="function"&&upgOn()&&!G.casual&&spOpen(G).any,cur=sub==="rank"?"rank":sub==="region"&&rg?"region":sub==="sp"&&spOK?"sp":"offers",tb=(k,n)=>`<button data-act="fsub" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`;
+  const spOK=typeof arenaOpen==="function"&&upgOn()&&!G.casual&&arenaOpen(G).any,cur=sub==="rank"?"rank":sub==="region"&&rg?"region":sub==="sp"&&spOK?"sp":"offers",tb=(k,n)=>`<button data-act="fsub" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`;
   return `<div class="seg subtabs ftabs">${tb("offers","オファーと日程")}${tb("rank","順位")}${rg?tb("region","四地方王座戦"):""}${spOK?`<button class="fspb" data-act="fsub" data-v="sp" aria-pressed="${cur==="sp"}" aria-label="特別アリーナ">⚔️<small>特別</small>${cur!=="sp"&&spDot(G)?`<i class="fdot" aria-label="待っているイベントがある"></i>`:""}</button>`:""}</div>${cur==="offers"?fightOverviewHTML():""}`+(cur==="rank"?rankHTML():cur==="region"?regionTabHTML():cur==="sp"?spHubHTML():offersHTML());}
 function regionTabHTML(){if(typeof REGION!=="undefined")return REGION.html();
   regionLoad().then(()=>render()).catch(()=>{UI.rgErr=1;render();});
@@ -11290,7 +11291,7 @@ const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2
  foot:"まだ上の端が隠れている人は、一度ゲームを閉じてから開き直してみてくださいね"};
 /* v3.0 (Man 19 Dec: "เตรียมโพสต์สไตล์เดิม แล้วอัปเดตในดิสคอร์ด") — the big upgrade round: special arena, camp Lv.4–5 + sponsors, fight posters, story map in the camp tab, Japanese beta */
 const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jpg",title:"特別リング + ジムが大きく成長",lead:"ジムを開いてから一番大きなアップデートです。マネージャー、ひとつずつゆっくり試してみてくださいね",items:[
- ["🏟️","特別リング","試合タブ ▸ 特別リング · 4人のタッグチーム・ボスレイド · リングラダー · 月間マスターリーグ · ほかのマネージャーのジムとシャドウバトル · 週を使わない、疲れない、ケガしない"],
+ ["🏟️","特別リング","試合タブ ▸ 特別リング · 4人のタッグチーム・ボスレイド · リングラダー · マスターリーグ（26〜29週目） · ほかのマネージャーのジムとシャドウバトル · 週を使わない、疲れない、ケガしない"],
  ["🏯","ジム Lv.4–5 + スポンサー","ジムは伝説級まで成長 · レベルに応じてジム活動が増える · スポンサーがオファーに来る。どれも長所と短所がある"],
  ["🥊","試合ポスター","大きな試合には専用のポスター。画像を保存して自慢しよう"],
  ["📜","ストーリーマップ","物語の進み具合はジムタブで確認 · 新しい段階があると印がつく"],
@@ -12182,9 +12183,15 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>試合の全記録</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)}ひどいダメージ。体力は残り ${Math.max(1,Math.round(U.F.A.hp))}。このまま戦ってKOされたら、何週間も休むことになる。タオルを投げる？</span></div>`:""}<h3>🏳️ タオルを投げる？</h3><p>この試合はすぐ負けになる。でも選手がこれ以上ひどくケガすることはない（士気は下がる）</p><div class="ctrl"><button class="btn" data-act="towelno">続ける</button><button class="btn primary" data-act="towelyes">降参する</button></div></div></div>`:"";
   return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":""}" data-sk="fight" role="dialog" aria-label="試合"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"リングで決着をつける":b.region&&b.region.nlfinal?`地下ファイト · 第${NL_ORDER.indexOf(b.region.nlfinal)+1}`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">第${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds}R</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
+/* street fights and gang bouts have no judges, so no points either */
+const ptStreet=F=>F.A.f.camp==="quest"||F.B.f.camp==="quest";
 function liveStats(){const U=UI.fight,F=U.F;if(!F)return "";let la=0,lb=0;
   for(const e of U.shown){if(!e.ev)continue;const sd=sideOf(e,F);if(e.ev==="hit"||e.ev==="counter"){if(sd==="A")la++;else lb++;}}
   const ctl=la+lb?Math.round(la/(la+lb)*100):50;
+  if(U.stage==="playing"&&!U.tape&&!U.brawl&&!ptStreet(F)){let i=U.shown.length-1;while(i>=0&&!U.shown[i].bell&&!U.shown[i].pt)i--;const p=(i>=0&&U.shown[i].pt)||[0,0],a=ptN(p[0]),b=ptN(p[1]),df=p[0]-p[1];
+    const cA=F.cards.reduce((x,c)=>x+c[0],0),cB=F.cards.reduce((x,c)=>x+c[1],0),who=(df>.4?F.A.name:df<-.4?F.B.name:"").split(" ")[0],hint=(G.flags&&G.flags.ptN||0)<=3&&F.round===1;
+    return `<div class="live px pts"><b class="num ptA">${a}</b><span class="ptm"><em>${who?`${esc(who)}がこのラウンドをリード`:"このラウンドは互角"}</em><span class="ctlbar" style="--v:${a+b?Math.round(a/(a+b)*100):50}%"><i></i></span></span><b class="num ptB">${b}</b>
+      <small>${hint?"ラウンド終了時、得点が多い方がその回を取る。KOしなくても勝てる":`${F.cards.length?`前ラウンドまで ${cA}–${cB} · `:""}命中 ${la}–${lb} · 相手の脚：${F.B.legs>25?"かなり重い":F.B.legs>12?"重くなってきた":"ふつう"}`}</small></div>`;}
   return `<div class="live px"><span>命中 <b class="num">${la}</b> – <b class="num">${lb}</b></span><span class="ctlbar" style="--v:${ctl}%"><i></i></span><span>支配 <b class="num">${ctl}%</b></span><span>相手の脚 ${F.B.legs>25?"かなり重い":F.B.legs>12?"重くなってきた":"ふつう"}</span></div>`;}
 // v1.10 corner: tiny care puzzle + pick an order, then confirm
 const CARD_FACE={1.4:["star","完全回復！"],1:["water","普通に回復"],.6:["thumb","まずまず"],"-0.3":["cramp","足がつった！"]};
@@ -12477,10 +12484,21 @@ function fightStart(quick){const U=UI.fight,b=U.b;AU.resume();
 function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=false;if(U.brawl||U.b.watch){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);roundBegin(F);
   const rng=mulberry32(F.seed+F.round);U.rng=rng;U.tiredShown=false;
   F.tier=F.tier||U.b.tier;const sl=startLine(F,rng);U.pending=[{rd:`第${F.round}`,cap:{text:sl.text,side:"",heat:sl.heat},bell:true}];U.rban={n:F.round,t:performance.now(),last:F.round===F.rounds&&F.rounds>1};setTimeout(()=>{if(UI.fight&&UI.fight.rban)render();},1550);
+  if(F.round===1&&!U.brawl&&!U.b.watch){const fl=G.flags=G.flags||{};if((fl.ptN||0)<=3)fl.ptN=(fl.ptN||0)+1;}
   U.stage="playing";fightMusic(F);render();tick();}
+/* v1.91.517 (Man: "ควรมีเลขคะแนนเด้งขึ้น… สายเก็บแต้มก็ชนะได้"): the points the judges use, live. Same sum roundFinish() turns into 10–9: points landed this round plus 3 a knockdown, shown ×10 so there are no decimals */
+const ptNow=F=>{const k=F.kd0||{A:0,B:0};return [F.A.rpts+(F.B.kd-k.B)*3,F.B.rpts+(F.A.kd-k.A)*3];};
+const ptN=v=>Math.max(0,Math.round(v*10));
+const PT_EV={hit:1,counter:1,kd:1,ko:1,check:1};
+/* the exchange's points sit on its last scoring event, so the number pops with the blow that earned it */
+function ptMark(F,X,p0){const p1=ptNow(F);F.ptC=F.ptC||[0,0];const d=[p1[0]-p0[0]+F.ptC[0],p1[1]-p0[1]+F.ptC[1]];F.ptC=[0,0];if(!X.length){F.ptC=d;return;}
+  let i=-1;X.forEach((q,j)=>{if(q&&PT_EV[q.ev])i=j;});if(i<0)i=X.length-1;X.forEach((q,j)=>{if(q)q.pt=j>=i?p1:p0;});X[i].pd=d;}
+/* the number floats up behind the fighter who earned it (body level: render() redraws the ring) */
+function ptPop(d){if(!d||typeof document==="undefined")return;const c=document.getElementById("fstage");if(!c)return;const r=c.getBoundingClientRect();
+  d.forEach((v,i)=>{const n=ptN(v);if(n<1)return;const s=i?FS.B:FS.A,x=s&&s.x?s.x/960:(i?.61:.39),el=document.createElement("b");el.className="ptpop "+(i?"b":"a");el.textContent="+"+n;el.style.left=(r.left+r.width*(x+(i?.1:-.1))+scrollX)+"px";el.style.top=(r.top+r.height*.4+scrollY)+"px";document.body.appendChild(el);setTimeout(()=>el.remove(),1100);});}
 // v1.19: pull the next exchange only when the last one has been shown, so a skill pressed now shapes what follows
 function feedRound(){const U=UI.fight,F=U.F;if(U.tape)return U.pending.length>0;
-  while(!U.pending.length&&!roundDone(F)){const bA=(F.A.burst&&F.A.burst.k)||null,bB=(F.B.burst&&F.B.burst.k)||null,X=fightEx(F);for(const q of X)if(q&&q.ev){q.bA=bA;q.bB=bB;}U.pending.push(...X); /* v1.91.66: events carry the guard-burst state for the ring aura */
+  while(!U.pending.length&&!roundDone(F)){const bA=(F.A.burst&&F.A.burst.k)||null,bB=(F.B.burst&&F.B.burst.k)||null,p0=ptNow(F),X=fightEx(F);for(const q of X)if(q&&q.ev){q.bA=bA;q.bB=bB;}ptMark(F,X,p0);U.pending.push(...X); /* v1.91.66: events carry the guard-burst state for the ring aura */
     if(!U.tiredShown&&F.ex>=8){for(const s of [F.A,F.B])if(s.sta<30){U.pending.push({tired:true,cap:{text:COM.tired[Math.floor(U.rng()*2)].replace("{x}",s.name),side:""}});U.tiredShown=true;}}}
   return U.pending.length>0;}
 function fskill(id){const U=UI.fight;if(!U||U.stage!=="playing")return;const s0=staPts(U.F.A);const e=useSkill(U.F,U.F.A,id);if(!e)return;staPop(Math.round(staPts(U.F.A)-s0));U.pending.unshift(e);clearTimeout(U.timer);tick();}
@@ -12518,7 +12536,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
   if(U.brawl&&U.brawl.asked<BRAWL_AT.length&&(U.F.ex||0)>=BRAWL_AT[U.brawl.asked]){U.stage="talk";U.brawl.q=brawlPrompt(U);AU.sfx("ui");render();return;}
   if(U.b.think&&(U.thinkI||0)<U.b.think.length&&(U.F.ex||0)>=THINK_AT[U.thinkI||0]){U.stage="talk";U.thinkI=U.thinkI||0;if(!U.thinkMus){U.thinkMus=1;AU.startMusic("waikhru");}AU.sfx("ui");render();clearTimeout(U.thinkT);U.thinkT=setTimeout(()=>{if(UI.fight===U&&U.stage==="talk")thinkNext();},7000);return;} /* v1.91.327: her thoughts, mid-bout */
   if(!U.pending.length&&!feedRound()){if(U.tape){tapeRoundEnd();return;}roundFinish(U.F);roundEnd();return;}
-  const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;
+  const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;if(e.pd&&!ptStreet(F))setTimeout(()=>{if(UI.fight===U)ptPop(e.pd);},170);
   if(e.bell){AU.sfx("bell");U.caption=e.cap;}
   else if(e.tired){U.caption=e.cap;wait=1300;}
   else if(e.ev){const sd=sideOf(e,F);FS.play({...e,side:sd},now);if(e.sc&&typeof scPop==="function")scPop(e.sc);FS.burst&&FS.burst(e);if(e.ev==="skill"&&FS.skill)FS.skill(sd,e.skrow||0,e.skk,now);if(e.ev==="rage"&&FS.rage)FS.rage(sd,now);U.caption={text:comLine(e,F,U.rng),side:e.ev==="miss"?"":sd,heat:fightHeat(F)};
@@ -13511,7 +13529,7 @@ let MAILN=0;
 function addMail(G,m){if(typeof casualOn==="function"&&casualOn(G))return m;/* v1.91.418 (Man): no letters in Quick Mode */G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
 /* v1.91.165 (Man): a daily/weekly event letter whose fight can no longer be taken (played today, or the event window has closed) settles as done — no blinking frame, no red dot, no badge */
 function evSettle(m){if(m&&!m.done&&m.kind==="event"&&((m.ev==="tuy"&&typeof tuyReady==="function"&&!tuyReady(G))||(m.ev==="thief"&&typeof thiefReady==="function"&&!thiefReady(G))))m.done=true;return m;}
-const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
+const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="lg"&&leagueOn(G)&&!((G.spTut||{}).league&&ladMS(G).best))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
 /* v1.91.32: the player may delete letters — never an event invitation, and only once a letter no longer waits on an answer */
 function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="loy"||m.ev==="xmas"))return "event";if(m.bk&&!m.done)return "event";if(m.lg)return "event";if(m.done||m.expired)return "";if(mailOpen(m))return "act";
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
@@ -13524,7 +13542,7 @@ const EV_MAIL_WEEKS=8;
 function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek(G);
   /* v1.91.514 (Man: "โจรลอยกระทงไม่ยอมหายไป"): Tum/Tuy letters leave once caught or their window has passed, and dress/wish letters already claimed go after 8 weeks (unclaimed ones stay so no reward is lost) */
   const age=m=>now-(((m.season||1)-1)*52+(m.wk||1));
-  const gone=m=>m.kind==="event"&&((m.ev==="loy"&&age(m)>=EV_MAIL_WEEKS)||((m.ev==="dress"||m.ev==="kongka")&&m.done&&age(m)>=EV_MAIL_WEEKS)||
+  const gone=m=>((m.kind==="dm"||m.kind==="lg")&&m.expAbs!=null&&now>m.expAbs)||m.kind==="event"&&((m.ev==="loy"&&age(m)>=EV_MAIL_WEEKS)||((m.ev==="dress"||m.ev==="kongka")&&m.done&&age(m)>=EV_MAIL_WEEKS)||
     (m.ev==="thief"&&(m.done||m.expired||(m.expAbs!=null&&now>m.expAbs)||!(typeof thiefReady==="function"&&thiefReady(G)))&&age(m)>=1)||
     (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
   if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
@@ -13625,7 +13643,7 @@ const LOAN_COACH=["Not yet. Check the job letters and temple-fair fights first."
 function mailWeekly(G){G.mail=G.mail||[];if(typeof thiefMail==="function"){thiefMail(G);tuyMail(G);}if(typeof regionWeek==="function")regionWeek(G);G.gang=G.gang||{st:0,next:0};G.mailSeen=G.mailSeen||{};const rng=mulberry32(G.seed+G.week*4441);
   if(typeof lottoWeekly==="function")lottoWeekly(G);
   for(const m of G.mail)if(m.expAbs!=null&&gameWeek(G)>m.expAbs&&!m.done)m.expired=true;
-  dmMail(G);
+  dmMail(G);if(typeof leagueMail==="function")leagueMail(G);
   // v1.88: every time cash dips low, the helmet gang slips a gold card into the mailbox
   if(typeof loanOk==="function"){const low=loanOk(G);
     if(low&&!G.loanMailArm){G.loanMailArm=1;const n=G.loanMailN=(G.loanMailN||0)+1,L=LOAN_MAIL[(n-1)%LOAN_MAIL.length],C=LOAN_COACH[(n-1)%LOAN_COACH.length];
@@ -13761,7 +13779,7 @@ function mailListHTML(){evMailSweep(G);dmMail(G);const L=G.mail||[];
   /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
   const nd=mailDelN();const bulk=nd?`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 既読を削除 (${nd})</button></div>${UI.mdelAll?mdelPop(`手紙${nd}通を削除しますか？`,"イベントと未返信の手紙は残ります",`<button class="btn primary" data-act="mdelallok">削除 ${nd}通</button>`):""}`:"";
   const rank=m=>m.done||m.expired?3:!m.read?0:mailOpen(m)?1:2,S=[0,1,2,3].flatMap(r=>L.filter(m=>rank(m)===r));
-  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"収入",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery",dm:"特別戦",spb:"スポンサー"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"期限切れ · ":m.done?"対応済み · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
+  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"収入",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery",dm:"特別戦",lg:"特別戦",spb:"スポンサー"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"期限切れ · ":m.done?"対応済み · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
   if(m.kind==="take")act=m.done?`<p class="meta center">Received ${fmt(m.amt)}</p>`:`<button class="btn primary" data-act="mtake" data-v="${m.id}">Collect ${fmt(m.amt)}</button>`;
   if(m.kind==="pay")act=m.done?`<p class="meta center">${m.paid?"Paid":"Didn't pay (fame −0.3)"}</p>`:m.expired?"":`<button class="btn" data-act="mskip" data-v="${m.id}">Don't pay (fame −0.3)</button><button class="btn primary" data-act="mpay" data-v="${m.id}" ${G.cash<m.amt?"disabled":""}>Pay ${fmt(m.amt)}</button>`;
@@ -13769,6 +13787,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="job"&&m.job==="run")act=m.done?`<p class="meta center">${m.declined?"Didn't take the dare":m.won?"Beat Suea Dam at the temple yard!":"Lost at the temple yard"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<span class="mgtag">${JOY_PX}MINIGAME</span><button class="btn" data-act="mrdecl" data-v="${m.id}">Decline</button><button class="btn primary" data-act="mrplay" data-v="${m.id}">${JOY_PX} Accept</button>`;
   else if(m.kind==="job")act=m.done?`<p class="meta center">${m.declined?"Didn't go":m.grade?`Helped out · grade ${m.grade}`:"Sent someone to help: ฿550"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<span class="mgtag">${JOY_PX}MINIGAME</span><button class="btn" data-act="mjdecl" data-v="${m.id}">Too busy</button><button class="btn" data-act="mjskip" data-v="${m.id}">Send someone (฿550)</button><button class="btn primary" data-act="mjplay" data-v="${m.id}">${JOY_PX} Help in person</button>`;
   if(m.kind==="dm"){if(!UI.dmSel)UI.dmSel=roster(G).filter(dmCanEnter).slice(0,1).map(f=>f.id);act=dmLetterAct(m);}
+  if(m.kind==="lg")act=leagueOn(G)?`<button class="btn primary" data-act="ladopen" data-v="month">ステージを見る ▸</button>`:`<p class="meta center">Expired</p>`;
   if(m.kind==="event")act=evMailAct(m);
   if(m.kind==="camp")act=campMailAct(m);
   if((m.bk||m.lg)&&typeof REGION!=="undefined"&&REGION.letterAct)act=REGION.letterAct(m); /* v1.91.72: Krerk's black card is the way into the warehouse */
@@ -24702,7 +24721,7 @@ if(typeof arcGate==="function"){const o=arcGate;window.arcGate=arcGate=function(
 function saLatestArc(G){let n=3;if(typeof regionOn==="function"&&regionOn())n=4;return n;}
 function saFreeMode(G){const n=saLatestArc(G);return !!G&&saArcDone(G,n)&&saCurArc(G)<=n;}
 function saYearCardHTML(){if(!upgOn()||!G||G.casual||G.ended==="bankrupt")return null;const c=saCurArc(G),A=STORY_ARCS[c-1];
-  if(saFreeMode(G)){const N=STORY_ARCS[saLatestArc(G)];return `<section class="px card teaser"><span class="pill gold">フリーモード</span><h3>ARC ${saLatestArc(G)} クリア · 待機中 ARC ${N?N.n:""} ${esc(N?N.title:"")}</h3><p>無制限に続けられる。ライバルは毎年強くなる。リングラダー、月間リーグ、人間関係を思う存分</p><p class="meta">新しいArcが来たら、このセーブからすぐに物語が続く</p><button class="btn gold" data-act="arcmap" data-v="${c}">ストーリーマップを見る</button></section>`;}
+  if(saFreeMode(G)){const N=STORY_ARCS[saLatestArc(G)];return `<section class="px card teaser"><span class="pill gold">フリーモード</span><h3>ARC ${saLatestArc(G)} クリア · 待機中 ARC ${N?N.n:""} ${esc(N?N.title:"")}</h3><p>無制限に続けられる。ライバルは毎年強くなる。リングラダー、マスターリーグ、人間関係を思う存分</p><p class="meta">新しいArcが来たら、このセーブからすぐに物語が続く</p><button class="btn gold" data-act="arcmap" data-v="${c}">ストーリーマップを見る</button></section>`;}
   const nx=saArcNext(G,c),p=Math.round(saArcProg(G,c)*100);
   return `<section class="px card teaser"><span class="pill red">ARC ${c} · ${p}%</span><h3>${esc(A.title)}</h3>${nx?`<p>次：<b>${esc(nx.t)}</b>${nx.hint?` · ${esc(nx.hint)}`:""}</p>`:""}<button class="btn gold" data-act="arcmap" data-v="${c}">ストーリーマップを見る</button></section>`;}
 if(typeof endTeaserHTML==="function"){const o=endTeaserHTML;window.endTeaserHTML=endTeaserHTML=function(){let h=null;try{h=saYearCardHTML();}catch(e){}return h!=null?h:o.apply(this,arguments);};}
@@ -24716,12 +24735,12 @@ if(typeof saArcTick==="function"){const o=saArcTick;window.saArcTick=saArcTick=f
 /* v1.91.494 (Man, 15 Dec: "a tower to climb between arcs, like Spiral Abyss" + "team combos like elemental reactions — fighters tag in one after another").
    บันไดสังเวียน — fights outside the calendar: no week passes, no fatigue, no record, nobody ages (booking.ev).
    - The ladder: 50 floors, each with its own ring rule; every 5th floor is a 3-on-3 relay. First clears pay star shards; floors 15 / 30 / 50 pay outfits and titles.
-   - The monthly league: 12 floors that reset each real month, 1–3 stars a floor, star chests at 12 / 24 / 36.
+   - The league (v1.91.517, Man: too close to Grandpa's dream, make it an event): 12 stages, weeks 26–29 of every year from year 2, invited by letter, 1–3 stars a floor, star chests at 12 / 24 / 36.
    - The relay: our three against their three, one at a time; the winner stays in with what is left of her health.
      Tagging in after a team-mate of another style sets off a style combo (the fight-style "reaction"); sparring partners hand over with a bonus.
    Hidden behind upgOn() (arcs.js). Numbers wait for Man's approval. */
 TIER.ladder={name:"リングラダー",win:0,lose:0,rep:0,off:1};
-TIER.mleague={name:"月間マスターリーグ",win:0,lose:0,rep:0,off:1};
+TIER.mleague={name:"マスターリーグ",win:0,lose:0,rep:0,off:1};
 const LAD_FLOORS=50,LAD_RELAY_EVERY=5,LAD_M_FLOORS=12;
 /* ring rules: fx applies to both corners, me to ours, foe to theirs */
 const LAD_RULES={
@@ -24755,7 +24774,11 @@ const LAD_PARTNER={n:"相棒からのタッチ",d:"一緒にスパーしてき�
 let LAD_RULE=null;
 const ladRng=s=>typeof mulberry32==="function"?mulberry32(s>>>0):Math.random;
 function ladS(G){const L=G.ladder=G.ladder||{};L.best=L.best||0;L.paid=L.paid||{};L.m=L.m||{};return L;}
-const ladMonth=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;};
+const LG_WEEKS=[26,29];
+const leagueOn=G=>!!(G&&!G.casual&&typeof upgOn==="function"&&upgOn()&&(G.season||1)>=2&&G.week>=LG_WEEKS[0]&&G.week<=LG_WEEKS[1]);
+const ladMonth=()=>`y${(typeof G!=="undefined"&&G&&G.season)||1}`; /* one league a year (was one a calendar month) */
+function leagueMail(G){if(!leagueOn(G)||typeof addMail!=="function")return null;const S=G.season||1,m=(G.mail||[]).find(x=>x.kind==="lg"&&x.season===S);if(m||(G.flags||{}).lgMail===S)return m||null;(G.flags=G.flags||{}).lgMail=S;
+  return addMail(G,{kind:"lg",from:"ムエタイ名人会",title:"マスターリーグへの招待",body:"毎年この時期、県じゅうの名人が人気ジムの腕前を見に来ます。今年は12ステージ、ルールは毎回違います。誰を出しても構いません。疲れず、週も使いません。29週目まで開催。",exp:LG_WEEKS[1]});}
 function ladMS(G){const L=ladS(G),k=ladMonth();if(L.m.key!==k)L.m={key:k,stars:{},chest:{},best:0};return L.m;}
 const ladStars=M=>Object.values(M.stars||{}).reduce((n,s)=>n+s,0);
 /* floor setup: target strength, rule, relay or single */
@@ -24830,7 +24853,7 @@ const ladPay=n=>5+n; /* tower coins for a first clear (was star shards; shards n
 const LAD_MILE={10:{coin:15},20:{dust:30},25:{coin:30},40:{dust:60},15:{outfit:"ladder",t:"ラダークライマーの衣装"},30:{title:"ラダークライマー"},50:{outfit:"ladgold",t:"黄金ラダー王者の衣装",title:"リングラダーの王者"}};
 function ladResult(fl,res,picks){const L=ladS(G),got=[];const stars=ladStarsOf(fl,res);
   if(fl.monthly){const M=ladMS(G);const was=M.stars[fl.n]||0;if(stars>was){M.stars[fl.n]=stars;const c=(stars-was)*4;shopGain(G,"tower",c);got.push(`🌟 ${c} 星コイン`);}if(res.win)M.best=Math.max(M.best||0,fl.n);
-    const tot=ladStars(M);for(const [need,dust] of [[12,30],[24,60],[36,90]])if(tot>=need&&!M.chest[need]){M.chest[need]=1;G.dust=(G.dust||0)+dust;got.push(`✦ ${dust} 星のかけら（宝箱 ${need}★)`);if(need===36){L.mTitle=L.mTitle||{};L.mTitle[M.key]=1;got.push("二つ名「今月の名人」");}}}
+    const tot=ladStars(M);for(const [need,dust] of [[12,30],[24,60],[36,90]])if(tot>=need&&!M.chest[need]){M.chest[need]=1;G.dust=(G.dust||0)+dust;got.push(`✦ ${dust} 星のかけら（宝箱 ${need}★)`);if(need===36){L.mTitle=L.mTitle||{};L.mTitle[M.key]=1;got.push("二つ名「今年の名人」");}}}
   else if(res.win&&fl.n>L.best){L.best=fl.n;if(!L.paid[fl.n]){L.paid[fl.n]=1;const d=ladPay(fl.n);shopGain(G,"tower",d);got.push(`🌟 ${d} 星コイン`);const m=LAD_MILE[fl.n];if(m){if(m.coin){shopGain(G,"tower",m.coin);got.push(`🌟 +${m.coin} 階ボーナス ${fl.n}`);}if(m.dust){G.dust=(G.dust||0)+m.dust;got.push(`✦ ${m.dust} 星のかけら（階 ${fl.n})`);}if(m.t)got.push(m.t);if(m.title){L.title=m.title;got.push(`二つ名「${m.title}”`);}}}}
   try{save();}catch(e){}
   UI.modal={type:"ladres",fl,res,stars,got,picks};render();if(res.win)try{AU.sfx&&AU.sfx("level");}catch(e){}}
@@ -24839,38 +24862,38 @@ const ladOvr=f=>Math.round(ovr(f.a)*10)/10;
 function ladRoster(){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id)));}
 function ladFloorCard(fl){const R=LAD_RULES[fl.rule],B=ladGateB(fl);
   if(B)return `<div class="ladfl gate" style="--gc:${B.col}"><span class="ladn">階 ${fl.n}</span><img class="ladgate" src="a/${B.img}" alt="" onerror="this.remove()"><span class="ladr"><b>👑 番人：${esc(B.n)}</b><small>“${esc(B.line)}”</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}🥊 シングル5ラウンド · 強さ ${fl.t.toFixed(1)}</span></div>`;
-  return `<div class="ladfl${fl.relay?" relay":""}"><span class="ladn">${fl.monthly?"階":"階"} ${fl.n}</span>
+  return `<div class="ladfl${fl.relay?" relay":""}"><span class="ladn">${fl.monthly?"ステージ":"階"} ${fl.n}</span>
   <span class="ladr"><b>${R.ic} ${esc(R.n)}</b><small>${esc(R.d)}</small></span><span class="ladk">${fl.band?`${fl.band.ic} ${esc(fl.band.n)} · `:""}${fl.relay?"⚔️ 3対3リレー":"🥊 シングル"} · 強さ ${fl.t.toFixed(1)}</span></div>`;}
 function ladderHTML(m){const L=ladS(G),M=ladMS(G),tab=m.tab||"tower",monthly=tab==="month";
   const n=monthly?Math.min(LAD_M_FLOORS,(m.n||Math.min(LAD_M_FLOORS,(M.best||0)+1))):Math.min(LAD_FLOORS,m.n||L.best+1),fl=ladFloor(G,n,monthly),need=fl.relay?3:1;
   const ros=ladRoster(),picks=(m.picks||[]).filter(id=>ros.some(f=>f.id===id)).slice(0,need);m.picks=picks; /* v1.91.504: a fighter injured since the last pick no longer stays picked */
   const done=!monthly&&L.best>=LAD_FLOORS;
-  const head=monthly?`<div class="ladhead"><b>月間マスターリーグ ${M.key}</b><small>${ladStars(M)}/36 ★ · 宝箱 12★ 24★ 36★ · 月初めにリセット</small></div>`
+  const head=monthly?`<div class="ladhead"><b>マスターリーグ</b><small>${ladStars(M)}/36 ★ · 宝箱 12★ 24★ 36★ · 最終週：${LG_WEEKS[1]}</small></div>`
     :`<div class="ladhead"><b>リングラダー</b><small>最高到達 階 ${L.best}/${LAD_FLOORS}${L.title?` · 二つ名 “${esc(L.title)}”`:""} · 週を使わない、疲れない、ケガしない</small></div>`;const shopB=typeof shopBal==="function"?`<button class="btn sm gold ladshop" data-act="shopopen" data-v="tower:ladopen:${monthly?"month":"tower"}">🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星のショップ</button>`:"";
   const floors=monthly?`<div class="ladgrid">${Array.from({length:LAD_M_FLOORS},(_,i)=>i+1).map(k=>{const s=M.stars[k]||0,open=k<=(M.best||0)+1;return `<button class="ladcell${k===n?" on":""}${open?"":" lock"}" data-act="ladpick" data-v="${k}" ${open?"":"disabled"}><b>${k}</b><i>${"★".repeat(s)}${"☆".repeat(3-s)}</i></button>`;}).join("")}</div>`
     :`<div class="ladtrack"><i style="width:${Math.round(L.best/LAD_FLOORS*100)}%"></i></div><p class="meta">10階ごとに番人 · 15階 ラダークライマーの衣装 · 30階 二つ名 · 50階 黄金ラダー王者の衣装</p>`;
   const slot=i=>{const f=G.F[picks[i]];return `<span class="ladslot">${f?`<img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small>`:`<small>空き</small>`}</span>`;};
   const combos=fl.relay&&picks.length>1?picks.slice(1).map((id,i)=>{const c=ladComboFor(G.F[picks[i]],G.F[id]),p=ladPartner(G.F[picks[i]],G.F[id]);return c||p?`<li>🤝 ${esc(G.F[picks[i]].name)} → ${esc(G.F[id].name)}: ${c?`<b>${esc(c.n)}</b> · ${esc(c.d)}`:""}${p?` ${c?"+":""} <b>${LAD_PARTNER.n} Lv.${p}</b>`:""}</li>`:"";}).join(""):"";
-  return `<div class="ladder">${typeof drS==="function"?"":`<div class="seg subtabs"><button data-act="ladtab" data-v="tower" aria-pressed="${!monthly}">🌟 リングラダー</button><button data-act="ladtab" data-v="month" aria-pressed="${monthly}">🏆 月間マスターリーグ</button></div>`}
-    ${head}${shopB}${floors}${done?`<p class="meta center">全 ${LAD_FLOORS} 階を制覇した！月間リーグもやってみよう</p>`:ladFloorCard(fl)}
+  return `<div class="ladder">${typeof drS==="function"?"":`<div class="seg subtabs"><button data-act="ladtab" data-v="tower" aria-pressed="${!monthly}">🌟 リングラダー</button><button data-act="ladtab" data-v="month" aria-pressed="${monthly}">🏆 マスターリーグ</button></div>`}
+    ${head}${shopB}${floors}${done?`<p class="meta center">全 ${LAD_FLOORS} 階を制覇した！</p>`:ladFloorCard(fl)}
     ${done?"":`<h3>${fl.relay?"出場順に選手を3人選ぶ":"選手を選ぶ"}</h3><div class="ladslots">${Array.from({length:need},(_,i)=>slot(i)).join(fl.relay?"<i class='ladarr'>→</i>":"")}</div>
     ${combos?`<ul class="ladcombo">${combos}</ul>`:fl.relay?`<p class="meta">スタイルをつなげてみよう。たとえばプレッシャー → カウンター待ちで、タッチのときにコンボが起きる</p>`:""}
     ${fl.relay?`<details class="ladguide"><summary>スタイルのコンボ一覧（${Object.keys(LAD_COMBO).length})</summary><ul>${Object.entries(LAD_COMBO).map(([k,c])=>{const [x,y]=k.split(">");return `<li><b>${esc(FSTYLE[x]||x)} → ${esc(FSTYLE[y]||y)}</b> “${esc(c.n)}” · ${esc(c.d)}</li>`;}).join("")}<li><b>${LAD_PARTNER.n}</b> · ${esc(LAD_PARTNER.d)}</li></ul></details>`:""}
     <div class="ladros">${ros.map(f=>{const i=picks.indexOf(f.id);return `<button class="ladf${i>=0?" on":""}" data-act="ladsel" data-v="${f.id}"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><b>${esc(f.name)}</b><small>${ladOvr(f)} · ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small>${i>=0?`<i>${i+1}</i>`:""}</button>`;}).join("")}</div>`}</div>
-    <div class="mfoot">${done?"":`<button class="btn" data-act="ladgo" data-v="sim" ${picks.length<need?"disabled":""}>シミュレーション</button>${ros.length<need?`<button class="btn gold need" disabled>この階は ${need} 人必要 · まだそろっていない</button>`:picks.length<need?`<button class="btn gold need" disabled>あと ${need-picks.length}人</button>`:`<button class="btn gold" data-act="ladgo" data-v="live">リングへ！</button>`}`}<button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
+    <div class="mfoot">${done?"":`<button class="btn" data-act="ladgo" data-v="sim" ${picks.length<need?"disabled":""}>シミュレーション</button>${ros.length<need?`<button class="btn gold need" disabled>必要人数 ${need} 人必要 · まだそろっていない</button>`:picks.length<need?`<button class="btn gold need" disabled>あと ${need-picks.length}人</button>`:`<button class="btn gold" data-act="ladgo" data-v="live">リングへ！</button>`}`}<button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 function ladResHTML(m){const {fl,res,stars,got}=m,R=LAD_RULES[fl.rule];
   const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"うちの選手")}</b> ${r.w==="A"?"勝ち":r.w==="B"?"負け":"引き分け"}${r.ko?" （KO）":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}${r.pl?` <em class="ladcb pl">🤝 相棒 Lv.${r.pl}</em>`:""}${r.tcombo?` <em class="ladcb foe">⚠️ 相手のコンボ ${esc(r.tcombo)}</em>`:""}</li>`).join("");
   const nC=(res.log||[]).filter(r=>r.combo).length,nP=(res.log||[]).filter(r=>r.pl).length;const cs=fl.relay?`<p class="ladcsum${nC||nP?" on":""}">${nC||nP?`🤝 コンボ発動 ${nC}回${nP?` · 相棒のタッチ ${nP}回`:""}`:"コンボなし · スタイルがつながる順に並べてみよう（例：追い込み → カウンター）"}</p>`:"";
-  return `<div class="ladres ${res.win?"win":"lose"}"><span class="ladn">${fl.monthly?"月間リーグ":"リングラダー"} · 階 ${fl.n}</span><h2>${res.win?"この階をクリア！":"まだクリアしていない"}</h2>
+  return `<div class="ladres ${res.win?"win":"lose"}"><span class="ladn">${fl.monthly?`マスターリーグ · ステージ ${fl.n}`:`リングラダー · 階 ${fl.n}`}</span><h2>${res.win?(fl.monthly?"ステージクリア！":"この階をクリア！"):"まだクリアしていない"}</h2>
     <p class="ladstars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</p><p class="meta">${R.ic} ${esc(R.n)}</p>${cs}${rows?`<ol class="ladlog">${rows}</ol>`:""}
     ${got.length?`<div class="ladgot">${got.map(g=>`<span>🎁 ${esc(g)}</span>`).join("")}</div>`:""}
     ${res.win?"":`<p class="meta">選手を替える、カードを整える、順番を変えてコンボを狙ってみよう</p>`}</div>
-    <div class="mfoot"><button class="btn gold" data-act="ladopen" data-v="${fl.monthly?"month":"tower"}">${res.win?"次の階":"もう一度"}</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
+    <div class="mfoot"><button class="btn gold" data-act="ladopen" data-v="${fl.monthly?"month":"tower"}">${res.win?(fl.monthly?"次のステージ":"次の階"):"もう一度"}</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
 UPG_MODAL.ladder=ladderHTML;UPG_MODAL.ladres=ladResHTML;
 /* entry: a card at the top of the Fights tab */
 function ladEntryHTML(){if(!upgOn()||!G||G.casual)return "";const L=ladS(G),M=ladMS(G);
   return `<section class="px ladentry"><button data-act="ladopen" data-v="tower"><span class="ladei">🌟</span><span><b>リングラダー</b><small>階 ${L.best}/${LAD_FLOORS} · 週を使わない</small></span></button>
-   <button data-act="ladopen" data-v="month"><span class="ladei">🏆</span><span><b>月間マスターリーグ</b><small>${ladStars(M)}/36 ★</small></span></button></section>`;}
+   <button data-act="ladopen" data-v="month"><span class="ladei">🏆</span><span><b>マスターリーグ</b><small>${ladStars(M)}/36 ★</small></span></button></section>`;}
 /* (v1.91.494 UX pass) the Ladder card now lives in the "สนามพิเศษ" hub on the Fights tab (pvp.js) */
 if(typeof ACT!=="undefined")Object.assign(ACT,{
   ladopen:d=>{UI.modal={type:"ladder",tab:(d&&d.v)||"tower",picks:(UI.ladPicks||[]).slice()};render();},
@@ -25012,7 +25035,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 /* v1.91.494 hidden upgrade (Man, 16 Dec: "each mode its own coin, to trade for that mode's rewards — more variety in the economy").
    Three currencies in all: star shards (✦, the gacha) · tower coins (🌟, the Ladder and the monthly league) · battle marks (🏅, PvP).
    Each mode has its own shop: an outfit and a title only that mode sells, plus a few monthly-limited helpers (spark points, shards, EXP). */
-const SHOP_CUR={tower:{n:"星コイン",ic:"🌟",k:"tcoin",get from(){return typeof dreamOn==="function"&&dreamOn()?"チャイじいちゃんの夢、タッグチーム・ボスレイド、月間リーグ":"タッグチーム・ボスレイド、月間リーグ";}},pvp:{n:"戦章",ic:"🏅",k:"pmark",from:"シャドウバトル（PvP）"}};
+const SHOP_CUR={tower:{n:"星コイン",ic:"🌟",k:"tcoin",get from(){return typeof dreamOn==="function"&&dreamOn()?"チャイじいちゃんの夢、タッグチーム・ボスレイド、マスターリーグ":"タッグチーム・ボスレイド、マスターリーグ";}},pvp:{n:"戦章",ic:"🏅",k:"pmark",from:"シャドウバトル（PvP）"}};
 const shopBal=(G,c)=>(G&&G[SHOP_CUR[c].k])||0;
 function shopGain(G,c,n){if(!G||!n||!SHOP_CUR[c])return 0;const k=SHOP_CUR[c].k;G[k]=(G[k]||0)+n;return n;}
 const shopOwn=(G,id)=>!!(G.shopOwn&&G.shopOwn[id]);
@@ -25456,17 +25479,17 @@ function spU(G){const U=G.spU=G.spU||{},now=typeof absWeek==="function"?absWeek(
   if(U.lad!=null&&U.league==null&&(now>=SP_AT.league||(ladS(G).best||0)>=10)&&now>=Math.max(U.lad,U.raid||0)+SP_GAP)U.league=now;
   if(U.pvp==null)U.pvp=now; /* v1.91.517 (Man: "เล่นได้เลย ไม่ต้องล็อคปี"): Shadow Battles are open from the first week */
   return U;}
-function spOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null||U.pvp!=null};}
+function arenaOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null||U.pvp!=null};}
 /* v1.91.514 (Man: "สนามพิเศษ dot stuck"): the dream row is "coming soon" while DREAM_LIVE is off, so its lesson can never be opened — it no longer keeps the dot lit */
-function spDot(G){const o=spOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad&&typeof dreamOn==="function"&&dreamOn())return true;if(o.league&&!T.league)return true;if(o.pvp&&!T.pvp&&(typeof absWeek!=="function"||absWeek(G)>=SP_PVP_NOTE))return true;if(o.raid&&!T.raid)return true;return false;}
-function spHubHTML(){const o=spOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
+function spDot(G){const o=arenaOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad&&typeof dreamOn==="function"&&dreamOn())return true;if(leagueOn(G)&&!T.league)return true;if(o.pvp&&!T.pvp&&(typeof absWeek!=="function"||absWeek(G)>=SP_PVP_NOTE))return true;if(o.raid&&!T.raid)return true;return false;}
+function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
   const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sphrow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">カレンダー外の試合 · 週を使わない、疲れない、ケガしない</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","シャドウバトル（PvP）",`レーティング ${P.r|0} · 残り ${(P.max||PVP_DAY)-P.used}`,"")}
     ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>チャイじいちゃんの夢</b><small>近日公開</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","チャイじいちゃんの夢",`${esc(DR_LV[drS(G).lvl||1].n)} · 戦績 ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · 夢の途中":""}`,"1年目 第16週に解放"):row(o.lad,"ladopen","tower","🌟","リングラダー",`階 ${L.best}/${LAD_FLOORS}`,"1年目 第16週に解放")}
     ${row(o.raid,"raidopen","","💀","タッグチーム・ボスレイド",typeof rdS==="function"?`今週のボス：${esc(rdName(G,rdBossOf(G)))} · 残り ${rdMax(rdS(G))-rdS(G).tries}`:"","1年目のシーズン終了後に解放")}
-    ${row(o.league,"ladopen","month","🏆","月間マスターリーグ",`${ladStars(M)}/36 星 · 月初めにリセット`,"2年目の初めに解放")}</div>
+    ${leagueOn(G)?row(true,"ladopen","month","🏆","マスターリーグ",`${ladStars(M)}/36 スター · 最終週：${LG_WEEKS[1]}`,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星のショップ</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · 戦章ショップ</button></div></section>`;}
 /* v1.91.517: the toggle moved into fightsHTML (ui.js) as a small button. Its own ACT.fsub used to swallow "อันดับ" and "ศึกชิงเจ้าสี่ภาค" from week 16 on — gone */
 
@@ -25476,9 +25499,9 @@ const SP_TUT={
   ["じいちゃんが夢に来る","チャイじいちゃんが選手3人を連れて、思い出の中のリングを12階登る。じいちゃんが若かった頃のお祭りムエタイから、若き日のチャイとの対決まで"],
   ["階の間で体力は回復しない","勝つとじいちゃんの教えを1つ選べる · 区切りごとに休むか賭けるか選ぶ · 毎回1階からやり直し"],
   ["報酬がもらえるのは週1回","星コインとじいちゃんの昔話がもらえる · 目覚めても疲れもケガもない · ほかの回は練習の夢"]]},
- league:{ic:"🏆",t:"月間マスターリーグ",open:G=>ACT.ladopen({v:"month"}),steps:[
-  ["毎月リセット","毎月初めに新しい12階。1階ごとに星を1〜3個集められる"],
-  ["星で宝箱を開ける","12★ 24★ 36★ で星のかけらの宝箱 · 36★ で二つ名「今月の名人」"]]},
+ league:{ic:"🏆",t:"マスターリーグ",open:G=>ACT.ladopen({v:"month"}),steps:[
+  ["年に一度","毎年26〜29週目に12ステージ。ルールは毎回違い、1ステージで星1〜3個"],
+  ["星で宝箱を開ける","12★ 24★ 36★ で星のかけらの宝箱 · 36★ で二つ名「今年の名人」"]]},
  raid:{ic:"💀",t:"タッグチーム・ボスレイド",open:G=>ACT.raidopen(),steps:[
   ["4人でボス1体を囲む","ボスの体力は何本もあって、戦いの間ずっと回復しない · 12ラウンド以内に倒す · 挑戦は週3回"],
   ["毎ラウンド誰が出るか選ぶ","休んでいる選手は少し回復 · 同じ選手を続けて出すと疲れる · ボスの体力が半分を切るとボスが激怒"],
@@ -25495,7 +25518,7 @@ function spTeach(k,go){const T=G.spTut=G.spTut||{};if(T[k]){go();return true;}UI
 if(typeof ACT!=="undefined"){
   const lo=ACT.ladopen,po=ACT.pvpopen,ro=ACT.raidopen;
   if(ro)ACT.raidopen=d=>{if(upgOn()&&G&&!(G.spTut||{}).raid&&!(UI.modal&&UI.modal.type==="sptut")){spTeach("raid",()=>ro(d));return;}ro(d);};
-  ACT.ladopen=d=>{const k=d&&d.v==="month"?"league":"lad";if(upgOn()&&G&&!(G.spTut||{})[k]&&!(UI.modal&&UI.modal.type==="sptut")){spTeach(k,()=>lo(d));return;}lo(d);};
+  ACT.ladopen=d=>{const k=d&&d.v==="month"?"league":"lad";if(k==="league"&&!leagueOn(G)){UI.modal=null;toast("マスターリーグは毎年26〜29週目に開催");render();return;}if(upgOn()&&G&&!(G.spTut||{})[k]&&!(UI.modal&&UI.modal.type==="sptut")){spTeach(k,()=>lo(d));return;}lo(d);};
   ACT.pvpopen=d=>{if(upgOn()&&G&&!(G.spTut||{}).pvp&&!(UI.modal&&UI.modal.type==="sptut")){spTeach("pvp",()=>po(d));return;}po(d);};
   ACT.sptutnext=d=>{const m=UI.modal;if(!m||m.type!=="sptut")return;const T=SP_TUT[m.k];if((m.i||0)<T.steps.length-1){m.i=(m.i||0)+1;render();return;}
     G.spTut=G.spTut||{};G.spTut[m.k]=1;save();UI.modal=null;T.open(G);};
@@ -25505,7 +25528,7 @@ if(typeof ACT!=="undefined"){
 function spAnnounce(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.title||UI.tab!=="home")return;
   /* share Kru Daeng's one-new-feature-a-week budget with growth.js (G.featTw), and stay quiet in a big fight week */
   const gw=typeof gameWeek==="function"?gameWeek(G):0;if(G.featTw===gw||(typeof bigWeek==="function"&&bigWeek(G)))return;
-  const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&!A[k]&&(k!=="lad"||dreamOn())&&(k!=="pvp"||absWeek(G)>=SP_PVP_NOTE)){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}
+  const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","pvp"])if(U[k]!=null&&!A[k]&&(k!=="lad"||dreamOn())&&(k!=="pvp"||absWeek(G)>=SP_PVP_NOTE)){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{spAnnounce();}catch(e){}},4000);
 
 /* v1.91.456 (Man: "a new save is still cluttered — start leaner, open new features slowly, and have Kru Daeng teach each one").
@@ -25785,7 +25808,7 @@ function dkTrainSide(main){const R=roster(G);if(!R.length)return "";const P=type
     <section class="px card dkside"><h3>スパー相手</h3>${pr}<button class="btn sm" data-act="tview" data-v="spar">ペアを組む</button></section>${m?`<div class="dkcta">${m[0]}</div>`:""}`;}
 /* Fights: the 6-week schedule and the side arenas, beside the season's fights */
 function dkFightSide(){let s="";try{if(typeof fightTimelineHTML==="function")s+=fightTimelineHTML();}catch(e){}
-  try{if(typeof upgOn==="function"&&upgOn()&&typeof spOpen==="function"&&spOpen(G).any)s+=spHubHTML();}catch(e){}return s;}
+  try{if(typeof upgOn==="function"&&upgOn()&&typeof arenaOpen==="function"&&arenaOpen(G).any)s+=spHubHTML();}catch(e){}return s;}
 /* People: closeness at a glance, the album and this week's free time */
 function dkPeopleSide(){const L=Object.values(G.F).filter(f=>f&&f.canon&&f.met).sort((a,b)=>(b.bond||0)-(a.bond||0)).slice(0,8);
   const rows=L.map(f=>{const h=typeof heartLv==="function"?heartLv(f):{lv:0};return `<button class="dkrow" data-act="fighter" data-id="${f.id}" data-v="rel"><img src="${faceSrc(f.id,"happy")}" alt="" onerror="this.remove()"><span><b>${esc(f.name)}</b><small>親密度 Lv.${h.lv||0}</small></span><i class="dkfat"><u style="width:${Math.min(100,Math.round((f.bond||0)))}%;background:#ff6fa3"></u></i></button>`;}).join("");
