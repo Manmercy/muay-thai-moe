@@ -5812,3 +5812,8 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
 @keyframes twk{0%{opacity:.6;box-shadow:none}8%{opacity:1;box-shadow:0 -3px,0 3px,-3px 0,3px 0}20%{opacity:.6;box-shadow:none}30%,100%{opacity:0;box-shadow:none}}
 .chatb .twk i{color:rgba(255,255,255,.75)}.chatb .twk i:nth-child(2),.chatb .twk i:nth-child(3){color:rgba(255,228,138,.75)}
 @media (prefers-reduced-motion:reduce){.chatb .twk i{animation:none}.chatb .twk i:nth-child(-n+2){opacity:1}}
+/* people cards: profile is a small person icon, gift and chat share the rest */
+.pbtns.hasbio.hasbio{grid-template-columns:46px minmax(0,1fr)}.pbtns.hasbio.hasbio:has(.chatb:not([disabled])):has(.giftb){grid-template-columns:46px minmax(0,1fr) minmax(0,1fr)}
+.pbtns.hasbio .btn.biob.biob{padding:0 0 2px;min-width:0}.pbtns.hasbio .biob.biob .pxi{display:block;width:24px;height:22px;margin:auto}
+@media (max-width:480px){html[lang=ja] .pbtns.hasbio .giftb,html[lang=ja] .pbtns.hasbio .chatb{font-size:12px;letter-spacing:-.04em;white-space:nowrap}}
+@media (max-width:480px){html[lang=ja] .pbtns.hasbio.hasbio:has(.chatb:not([disabled])):has(.giftb){grid-template-columns:42px minmax(0,1fr) minmax(0,1.25fr)}html[lang=ja] .pbtns.hasbio .chatb.chatb{font-size:11.5px}}

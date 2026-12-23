@@ -422,5 +422,6 @@
 "\" alt=\"\"><b>ครูแดงแนะนำ</b></span><span class=\"hc-t\">": "\" alt=\"\"><b>クルー・デーン</b></span><span class=\"hc-t\">",
 "<button class=\"btn ghost\" data-act=\"hideguide\">ซ่อนสัปดาห์นี้</button></div>": "<button class=\"btn ghost\" data-act=\"hideguide\">今週は非表示</button></div>",
 "แนะนำ</h2><div class=\"ctip big\"><img src=\"": "の助言</h2><div class=\"ctip big\"><img src=\"",
-"นักเรียน": "生徒"
+"นักเรียน": "生徒",
+"\" data-v=\"rel\" aria-label=\"ประวัติ\" title=\"ประวัติ\">": "\" data-v=\"rel\" aria-label=\"プロフィール\" title=\"プロフィール\">"
 }

@@ -45600,5 +45600,6 @@
  "</span>\n    <span class=\"fcl\"><small>ไฟต์</small><span>": "</span>\n    <span class=\"fcl\"><small>Fight</small><span>",
  "\" alt=\"\"><b>ครูแดงแนะนำ</b></span><span class=\"hc-t\">": "\" alt=\"\"><b>Kru Daeng's tip</b></span><span class=\"hc-t\">",
  "<button class=\"btn ghost\" data-act=\"hideguide\">ซ่อนสัปดาห์นี้</button></div>": "<button class=\"btn ghost\" data-act=\"hideguide\">Hide this week</button></div>",
- "แนะนำ</h2><div class=\"ctip big\"><img src=\"": "'s tip</h2><div class=\"ctip big\"><img src=\""
+ "แนะนำ</h2><div class=\"ctip big\"><img src=\"": "'s tip</h2><div class=\"ctip big\"><img src=\"",
+ "\" data-v=\"rel\" aria-label=\"ประวัติ\" title=\"ประวัติ\">": "\" data-v=\"rel\" aria-label=\"Profile\" title=\"Profile\">"
 }
