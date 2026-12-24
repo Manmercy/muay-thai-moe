@@ -36,7 +36,9 @@ function campCardHTML(){const o=ccOpt();
    the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
    First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
 const XSHOW_FROM=Date.UTC(2026,11,4,5),XSHOW_END=Date.UTC(2027,0,4,17);
-const xshowOn=()=>{const t=Date.now();return t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
+/* v1.91.537 (24 Dec: test bots posted cards named after their test camps into the staff room): only a real player on the live site can send — no test links, local servers or automated browsers */
+const xshowReal=()=>typeof TEST_HOST!=="undefined"&&!TEST_HOST&&!(typeof navigator!=="undefined"&&navigator.webdriver);
+const xshowOn=()=>{const t=Date.now();return xshowReal()&&t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
 let xshowBusy=0;
 function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F=G.flags||{},o=ccOpt();
   if(o.ask){const t1="このカードをクルー・デーンに送る？",t2="カードはスタッフにだけ届く。公開ルームには投稿されず、ジムの名前は誰にも見られない",
@@ -48,7 +50,7 @@ function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F
 async function xshowJPEG(){if(!ccURL)return "";const im=new Image();im.src=ccURL;await im.decode();
   const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");x.fillStyle="#1b1631";x.fillRect(0,0,1080,1350);x.drawImage(im,0,0,1080,1350);
   for(const q of [.86,.76,.64]){const u=c.toDataURL("image/jpeg",q);if(u.length<1300000)return u;}return "";}
-async function xshowSend(){if(xshowBusy||!G)return;xshowBusy=1;render();
+async function xshowSend(){if(xshowBusy||!G||!xshowOn())return;xshowBusy=1;render();
   let res=null;try{const img=await xshowJPEG();if(!img){xshowBusy=0;render();toast("カードが描き終わるまで待って、もう一度送ってね");return;}
     const name=(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
     const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION,lang:(window.LANG||"th")})});

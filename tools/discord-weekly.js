@@ -251,6 +251,10 @@ async function xGameEntries(gid,meId){const chs=await api('GET','/guilds/'+gid+'
   const msgs=await history(ch.id,XC_FROM,6000),E=new Map();
   for(const m of msgs){if(m.author.id!==meId)continue;for(const e of (m.embeds||[])){const f=(e.footer&&e.footer.text)||'';const k=/ค่าย ([a-z0-9]{20})/.exec(f);if(k&&!E.has(k[1]))E.set(k[1],1);}}
   console.log('in-game entries: '+E.size);return E;}
+/* 24 Dec: read-only list of the in-game cards, to tell test bots from players. The run log is public: no names, camp ids cut to 4 characters */
+async function xaudit(){const g=await guild(),me=await api('GET','/users/@me'),chs=await api('GET','/guilds/'+g.id+'/channels');const ch=(chs||[]).find(c=>c.type===0&&c.name.includes('อวดค่ายจากในเกม'));if(!ch)return;
+  for(const m of await history(ch.id,XC_FROM,6000)){if(m.author.id!==me.id)continue;for(const e of (m.embeds||[])){const f=(e.footer&&e.footer.text)||'',k=/ค่าย ([a-z0-9]{20})/.exec(f);if(k)console.log('card',m.timestamp,k[1].slice(0,4),xcHash(k[1]).slice(0,12),f.replace(/^ค่าย \S+ · /,'').replace('สัปดาห์','week').replace('ผู้เล่น','player'));}}}
+const xcHash=c=>crypto.createHash('sha256').update('mtm-xskip|'+c).digest('hex');
 async function xjudge(){const g=await guild(),ch=await xRoom(g.id),me=await api('GET','/users/@me');
   const msgs=await history(ch.id,XC_FROM,6000);if(msgs.some(m=>m.author.id===me.id&&(m.content||'').startsWith(XC_DONE))){console.log('already judged');return;}
   const pic=m=>(m.attachments||[]).some(a=>/^image\//.test(a.content_type||'')||/\.(png|jpe?g|gif|webp)$/i.test(a.filename||''))||/https?:\/\/\S+/.test(m.content||'');
@@ -325,5 +329,5 @@ async function roadmap(){const g=await guild(),me=await api('GET','/users/@me');
   if(!CFG.eventChannel&&mode!=='survey'&&mode!=='ranks'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
   if(mode==='devroom')return devroom();if(mode==='roadmap')return roadmap();
   if(mode==='survey')return survey();if(mode==='ranks')return ranks();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
-  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();if(mode==='xfix')return xfix();if(mode==='xmid')return xmid();
+  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();if(mode==='xfix')return xfix();if(mode==='xmid')return xmid();if(mode==='xaudit')return xaudit();
   console.log('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});
