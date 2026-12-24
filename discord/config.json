@@ -45,5 +45,7 @@
  "rankRoom": "ประกาศเลื่อนขั้น",
  "rankName": "🏅・ประกาศเลื่อนขั้น",
  "announce": "ประกาศสำคัญ",
- "comicRoom": "เรื่องสั้นชาวค่าย"
+ "comicRoom": "เรื่องสั้นชาวค่าย",
+  "_xmasSkipCamps": "24 Dec: test-bot camps that posted a camp card; never drawn. First 12 characters of sha256('mtm-xskip|'+camp id)",
+  "xmasSkipCamps": ["affd25687402", "7e2076ab8477", "e3259eb5c95d", "0ec1cb93655d", "8d504aac06c9", "4543896c1720", "4c2452d03816", "9313f38fca23", "e7418fde69bf"]
 }
