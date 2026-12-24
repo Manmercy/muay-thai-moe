@@ -652,17 +652,19 @@ function bagChart(G,dk,salt=0,song=null){const D0=BAG_DIFF[dk],D=song?{...D0,bpm
 /* v1.91.188 (Man: the bag drill and the somtam stall need new songs — easy/normal/hard, 3–4 each, own backgrounds, rotating, a best score per song to chase).
    Nine songs, each a fixed chart (same notes every time, so a score means something) and its own backing track synthesised in the browser:
    a phin/pi lead in a Thai pentatonic, a bass line, ching on the beat, klong accents — slow and airy on easy, driving with arpeggios on hard. */
+/* v1.91.540 (Man: "do the somtam and kick-bag backgrounds even fit?" — they didn't: a mortar in the ring, a bag on the river). bg = where the bag hangs, bgT = where the stall stands */
 const BAG_SONGS=[
- {id:"ping",dk:"easy",n:"ピン川のそよ風",sub:"朝の川辺のゆったりした曲",bpm:88,bars:8,bg:"bg_river_dawn.webp",root:62,prog:[0,4,5,3],seed:11,lead:"triangle",col:"#7fd4ff"},
- {id:"talat",dk:"easy",n:"仏日の朝市",sub:"歌いながらおつりを渡す売り子さん",bpm:96,bars:8,bg:"bg_market_morning.webp",root:60,prog:[0,5,3,4],seed:23,lead:"square",col:"#ffd36a"},
- {id:"waikru",dk:"easy",n:"昼前のワイクルー",sub:"ジャワ笛が先導し、ケーク太鼓が続く",bpm:92,bars:8,bg:"bg_camp_day.webp",root:57,prog:[0,3,0,4],seed:37,lead:"square",col:"#ffb3c8"},
- {id:"ngarnwat",dk:"normal",n:"お寺祭りのケーク太鼓",sub:"満月の夜、お祭りの真ん中のリング",bpm:108,bars:10,bg:"bg_fair.webp",root:62,prog:[0,4,5,4],seed:41,lead:"square",col:"#ff8a5a"},
- {id:"samlor",dk:"normal",n:"暴走トゥクトゥク・歩行者天国",sub:"明かり、屋台、冬の風",bpm:114,bars:10,bg:"bg_night_north.webp",root:59,prog:[0,5,3,4],seed:53,lead:"square",col:"#c89bff"},
- {id:"fontok",dk:"normal",n:"雨の日のジム",sub:"トタン屋根の下の練習",bpm:110,bars:10,bg:"bg_camp_rain.webp",root:57,prog:[0,3,4,0],seed:67,lead:"triangle",col:"#7ab4ff"},
- {id:"songkran",dk:"hard",n:"ソンクラーンかけ放題",sub:"水鉄砲、ベース音、白い粉",bpm:126,bars:12,bg:"bg_songkran.webp",root:62,prog:[0,4,5,3],seed:71,lead:"square",col:"#5ad8ff"},
- {id:"loy",dk:"hard",n:"ロイクラトン乱れ太鼓",sub:"空いっぱいのコムローイ、鳴りやまない太鼓",bpm:132,bars:12,bg:"bg_loy_night.webp",root:60,prog:[0,5,3,4],seed:83,lead:"square",col:"#ffcf5a"},
- {id:"final",dk:"hard",n:"王座決定戦の夜",sub:"会場じゅうの大歓声 · 最終ラウンド",bpm:140,bars:12,bg:"bg_final.webp",root:57,prog:[0,4,3,4],seed:97,lead:"sawtooth",col:"#ff5a6a"}];
+ {id:"ping",dk:"easy",n:"ピン川のそよ風",sub:"朝の川辺のゆったりした曲",bpm:88,bars:8,bg:"bg_river_dawn.webp",bgT:"bg_somtam_stall.webp",root:62,prog:[0,4,5,3],seed:11,lead:"triangle",col:"#7fd4ff"},
+ {id:"talat",dk:"easy",n:"仏日の朝市",sub:"歌いながらおつりを渡す売り子さん",bpm:96,bars:8,bg:"bg_temple.webp",bgT:"bg_market_morning.webp",root:60,prog:[0,5,3,4],seed:23,lead:"square",col:"#ffd36a"},
+ {id:"waikru",dk:"easy",n:"昼前のワイクルー",sub:"ジャワ笛が先導し、ケーク太鼓が続く",bpm:92,bars:8,bg:"bg_camp_day.webp",bgT:"bg_market.webp",root:57,prog:[0,3,0,4],seed:37,lead:"square",col:"#ffb3c8"},
+ {id:"ngarnwat",dk:"normal",n:"お寺祭りのケーク太鼓",sub:"満月の夜、お祭りの真ん中のリング",bpm:108,bars:10,bg:"bg_fair.webp",bgT:"bg_fair.webp",root:62,prog:[0,4,5,4],seed:41,lead:"square",col:"#ff8a5a"},
+ {id:"samlor",dk:"normal",n:"暴走トゥクトゥク・歩行者天国",sub:"明かり、屋台、冬の風",bpm:114,bars:10,bg:"bg_gym_night.webp",bgT:"bg_night_north.webp",root:59,prog:[0,5,3,4],seed:53,lead:"square",col:"#c89bff"},
+ {id:"fontok",dk:"normal",n:"雨の日のジム",sub:"トタン屋根の下の練習",subT:"Pounding away to the rain on the awning",bpm:110,bars:10,bg:"bg_camp_rain.webp",bgT:"bg_food.webp",root:57,prog:[0,3,4,0],seed:67,lead:"triangle",col:"#7ab4ff"},
+ {id:"songkran",dk:"hard",n:"ソンクラーンかけ放題",sub:"水鉄砲、ベース音、白い粉",bpm:126,bars:12,bg:"bg_songkran.webp",bgT:"bg_sea_day.webp",root:62,prog:[0,4,5,3],seed:71,lead:"square",col:"#5ad8ff"},
+ {id:"loy",dk:"hard",n:"ロイクラトン乱れ太鼓",sub:"空いっぱいのコムローイ、鳴りやまない太鼓",bpm:132,bars:12,bg:"bg_camp_night.webp",bgT:"bg_night_isan.webp",root:60,prog:[0,5,3,4],seed:83,lead:"square",col:"#ffcf5a"},
+ {id:"final",dk:"hard",n:"王座決定戦の夜",sub:"会場じゅうの大歓声 · 最終ラウンド",subT:"The fight crowd is out, and everyone's hungry",bpm:140,bars:12,bg:"bg_backstage.webp",bgT:"bg_night_central.webp",root:57,prog:[0,4,3,4],seed:97,lead:"sawtooth",col:"#ff5a6a"}];
 const BAG_SCALE=[0,2,4,7,9];
+const songBg=(x,mode)=>mode==="somtam"&&x.bgT||x.bg,songSub=(x,mode)=>mode==="somtam"&&x.subT||x.sub;
 function songsOf(dk){return BAG_SONGS.filter(x=>x.dk===dk);}
 function songBest(G,mode,id){return ((G.mini||{}).song||{})[mode+":"+id]||null;}
 /* the song of the week: rotates through each difficulty so there is always a "new" one to try */
@@ -739,7 +741,7 @@ const BAG={st:null,
        <div class="mbpick">${F.map(x=>`<button class="mbf ${x.id===S.id?"on":""}" data-mb="pick" data-v="${x.id}"><img src="${faceSrc(x.id,"happy")}" alt=""><small>${esc(x.name)}</small></button>`).join("")}</div>
        <div class="sgtabs">${Object.entries(BAG_DIFF).map(([k,d])=>`<button class="${k===S.dk?"on":""}" data-mb="dk" data-v="${k}">${d.name}</button>`).join("")}</div>
        <div class="songs">${songsOf(S.dk).map(x=>{const b=songBest(G,S.mode,x.id),on=(S.song||songPickDefault(G,S.dk).id)===x.id,rec=songPickDefault(G,S.dk).id===x.id;
-         return `<button class="songc ${on?"on":""}" data-mb="song" data-v="${x.id}" style="--bg:url(a/${x.bg});--sc:${x.col}"><span class="sgt"><b>${esc(x.n)}</b><small>${esc(x.sub)}</small><em>${x.bpm} BPM${rec?` · <i>今週の曲</i>`:""}</em></span>
+         return `<button class="songc ${on?"on":""}" data-mb="song" data-v="${x.id}" style="--bg:url(a/${songBg(x,S.mode)});--sc:${x.col}"><span class="sgt"><b>${esc(x.n)}</b><small>${esc(songSub(x,S.mode))}</small><em>${x.bpm} BPM${rec?` · <i>今週の曲</i>`:""}</em></span>
            <span class="sgb">${b?`<b class="g${b.g}">${b.g}</b><small>${b.s.toLocaleString()}</small>${b.fc?`<i>FC</i>`:""}`:`<small>まだ遊んでいません</small>`}</span></button>`;}).join("")}</div>
        <p class="meta center">${S.card?(S.practice?"カードのミニゲーム · 練習は何度でもできます":"カードのミニゲーム · 初めてクリアすると、評価に応じて星のかけら ✦ を獲得"):S.practice?"今週はもう遊びました · 今回は練習モードなので、ごほうびはありません":S.mode==="bag"?"週1回のごほうび：キック・パンチの能力値 · 士気 · 星のかけら ✦ · 評価Sでカード解放":"週1回のごほうび：テーウおばさんからの手間賃 · 名声 · 星のかけら ✦ · 評価Sでカード解放"}</p>
        <div class="mfoot roadbtns"><button class="btn" data-mb="close">あとで</button><button class="btn primary" data-mb="go">スタート！ ▸</button></div></div>`;return;}
@@ -752,7 +754,7 @@ const BAG={st:null,
       const pd=k=>e=>{e.preventDefault();this.hit(k);};document.getElementById("mbL").addEventListener("pointerdown",pd("L"));document.getElementById("mbR").addEventListener("pointerdown",pd("R"));return;}
     if(S.phase==="abort"){el.innerHTML=`<div class="mbox px"><h2>途中で止まりました</h2><p class="meta center">プレイ中にアプリを切り替えたか、画面を消したため、曲が止まりました · 今週のごほうびの権利は残っています</p><div class="mfoot roadbtns"><button class="btn" data-mb="close">閉じる</button><button class="btn primary" data-mb="again">もう一度</button></div></div>`;return;}
     if(S.phase==="result"){const R=S.res,sb=R.song?songBest(G,S.mode,R.song.id):null;
-      el.innerHTML=`<div class="mbox px mres">${R.song?`<div class="mbsong big" style="--sc:${R.song.col};--bg:url(a/${R.song.bg})"><b>${esc(R.song.n)}</b><small>${BAG_DIFF[R.song.dk].name} · ${R.song.bpm} BPM</small></div>`:`<h2>練習の結果</h2>`}
+      el.innerHTML=`<div class="mbox px mres">${R.song?`<div class="mbsong big" style="--sc:${R.song.col};--bg:url(a/${songBg(R.song,S.mode)})"><b>${esc(R.song.n)}</b><small>${BAG_DIFF[R.song.dk].name} · ${R.song.bpm} BPM</small></div>`:`<h2>練習の結果</h2>`}
        ${S.mode==="somtam"&&R.rival!=null?`<p class="center tamres">${R.score>=R.rival?`<b class="goldt">プラー姐さんの店に勝った！</b>&nbsp; 売り上げ ${Math.floor(R.score/220)}皿 対 ${Math.floor(R.rival/220)}`:`プラー姐さんの店のほうが多く売れた · ${Math.floor(R.score/220)} 対 ${Math.floor(R.rival/220)}皿`}</p>`:""}
        ${R.songBest&&R.prev&&R.prev.s?`<p class="center"><b class="newrec">この曲の新記録！</b> 前回 ${R.prev.s.toLocaleString()}</p>`:R.song&&sb&&!R.songBest?`<p class="center meta">この曲の記録 ${sb.s.toLocaleString()} · 評価 ${sb.g||"-"}</p>`:""}<div class="mgrade g${R.grade}">${R.grade}</div>
        ${R.c.miss===0&&R.maxc>0?`<div class="fullcombo">FULL COMBO!</div>`:""}<p class="center"><b>${R.score}</b> 点 · 最大コンボ ${R.maxc} · 精度 ${Math.round(R.acc*100)}%</p>
@@ -762,7 +764,7 @@ const BAG={st:null,
   start(){const S=this.st;AU.resume&&AU.resume();try{AU.stopMusic();}catch(e){}
     G.mini=G.mini||{};G.mini.bagLast=S.id;G.mini.bagDk=S.dk;
     const song=S.duel?null:(BAG_SONGS.find(x=>x.id===S.song)||songPickDefault(G,S.dk));S.songObj=song;const C=bagChart(G,S.dk,S.mode==="somtam"?5000:0,song);if(S.duel){const cut=C.beat*4*(1+S.duel.bars);C.notes=C.notes.filter(n=>n.t<cut);C.end=cut+C.beat;}S.notes=C.notes;S.end=C.end;S.beat=C.beat;S.phase="play";S.cf={};S.lead=0;S.mstreak=0;S.lastMiss=0;S.missT=0;S.leadT=0;S.score=0;S.combo=0;S.maxc=0;S.c={perfect:0,great:0,ok:0,miss:0};S.fx=[];S.hitT=-9;S.hitK="L";S.shk=null;S.cpop=null;S.rings=[]; /* v1.91.535: a miss in the last round kept shaking the next one (up to 500 px) */
-    this.draw();S.t0=this.clock()+.6;if(song){this.music(song,S.t0,S.beat,Math.round((S.end-S.beat)/(4*S.beat)));if(song.bg)S.bgImg=img(song.bg);}else{const nb=Math.round(S.end/S.beat);for(let i=0;i<nb;i++)this.ching(S.t0+i*S.beat,i%2===0);}
+    this.draw();S.t0=this.clock()+.6;if(song){this.music(song,S.t0,S.beat,Math.round((S.end-S.beat)/(4*S.beat)));S.bgN=songBg(song,S.mode);S.bgImg=img(S.bgN);}else{const nb=Math.round(S.end/S.beat);for(let i=0;i<nb;i++)this.ching(S.t0+i*S.beat,i%2===0);}
     const loop=()=>{if(!this.st||this.st.phase!=="play")return;this.frame();this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
   /* v1.91.538: the song keeps the sound card's time. If the phone holds the sound back for over a second (a call, a silent start on iOS) the drill used to freeze on "พร้อม" for good;
      now it carries on by the page's clock, without the backing track */

@@ -294,7 +294,7 @@ const DUEL={st:null,
     else if(a==="end"){const after=S.after,res={w:S.w,l:S.l};this.st=null;BAG.close();after&&after(res);}},
   target(){const S=this.st,C=DUEL_CFG[S.r],i=S.round-1;return C.target?C.target[i]:null;},
   startRound(){const S=this.st,C=DUEL_CFG[S.r],cid=S.cid;
-    if(C.game==="bag"||C.game==="somtam"){BAG.st={phase:"pick",mode:C.game,id:S.id,dk:C.dk,practice:true,duel:{bars:C.bars,opp:cid}};BAG.start();BAG.st.bgImg=img(C.game==="bag"?"bg_camp_buatasao.webp":"bg_somtam_stall.webp");}
+    if(C.game==="bag"||C.game==="somtam"){BAG.st={phase:"pick",mode:C.game,id:S.id,dk:C.dk,practice:true,duel:{bars:C.bars,opp:cid}};BAG.start();BAG.st.bgN=C.game==="bag"?"bg_camp_buatasao.webp":"bg_somtam_stall.webp";BAG.st.bgImg=img(BAG.st.bgN);}
     else if(C.game==="live"){BAG.st={phase:"live",mode:"live",id:S.id,practice:true};LIVE.st={phase:"pick",host:S.id,item:"shirt",practice:true,duel:true};LIVE.start();}
     else if(C.game==="run"){BAG.st={phase:"run",mode:"run",practice:true};RUN.pick({id:S.id,duel:{opp:{id:cid,name:RG[S.r].champ,pace:C.pace[S.round-1]},label:`Round ${S.round}/3`}});RUN.set();}},
   /* one round finished: res.win (sprint) or res.score against the champion's mark */
