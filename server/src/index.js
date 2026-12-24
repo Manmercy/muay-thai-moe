@@ -58,13 +58,23 @@ function pvpMember(m) {
   const name = BAD.test(String(m.name || "")) ? "?" : (nameOk(m.name) || "?");
   return { id, name, lv: int(m.lv, 1, 99), st: PVP_STY.includes(m.st) ? m.st : "power", a, sk };
 }
-const pvpOut = r => ({ c: r.camp, name: r.name, team: JSON.parse(r.team), pw: r.pw, r: r.r });
+/* 24 Dec: /pvp/match used to hand out the opponent's full camp id — the same string that lets a camp be taken off /lb and /hof.
+   Now it gives a ticket that only works for this pair of camps; old games send it back unchanged, so nothing changes for them. */
+async function pvpTicket(camp, opp) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pvp:" + camp + ":" + opp));
+  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+const pvpOut = async (camp, r) => ({ c: await pvpTicket(camp, r.camp), name: r.name, team: JSON.parse(r.team), pw: r.pw, r: r.r });
+// boards and shadows are written by the live game only: test bots on local servers left rows on them (env.DEV opens it for wrangler dev)
+const fromGame = (req, env) => !!env.DEV || req.headers.get("Origin") === ORIGINS[0];
+const GAME_ONLY = ["/hof", "/lb", "/qlb", "/pvp/team", "/pvp/result"];
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname;
     if (req.method === "OPTIONS") return new Response(null, { headers: head(req, { "Access-Control-Allow-Methods": "GET,POST", "Access-Control-Allow-Headers": "Content-Type" }) });
     try {
+      if (req.method === "POST" && GAME_ONLY.includes(p) && !fromGame(req, env)) return json(req, { ok: false, error: "origin" }, 403);
       if (p === "/ping") {
         await env.DB.prepare("INSERT INTO ping (t) VALUES (?)").bind(Date.now()).run();
         return json(req, { ok: true, game: "muay-thai-moe", db: true, t: Date.now() });
@@ -246,6 +256,7 @@ export default {
         const b = await body(req, 8000), id = await who(req), camp = String(b.camp || "");
         if (!/^[a-z0-9]{12,40}$/.test(camp)) return json(req, { ok: false, error: "bad camp" }, 400);
         if (!(await allow(env, "pvpt:" + id, 3600, 30))) return json(req, { ok: false, error: "slow down" }, 429);
+        if (b.remove) { await env.DB.batch([env.DB.prepare("DELETE FROM pvp WHERE camp = ?").bind(camp), env.DB.prepare("DELETE FROM pvpq WHERE camp = ? OR opp = ?").bind(camp, camp)]); return json(req, { ok: true, removed: true }); }
         const team = (Array.isArray(b.team) ? b.team : []).slice(0, 3).map(pvpMember).filter(Boolean);
         if (!team.length) return json(req, { ok: false, error: "team" }, 400);
         const name = BAD.test(String(b.name || "")) ? "ค่ายมวย" : (nameOk(b.name) || "ค่ายมวย");
@@ -267,13 +278,17 @@ export default {
         for (let i = near.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [near[i], near[j]] = [near[j], near[i]]; }
         const opp = near.slice(0, 3);
         if (opp.length) await env.DB.batch(opp.map(o => env.DB.prepare("INSERT OR IGNORE INTO pvpq (camp, opp, day) VALUES (?, ?, ?)").bind(camp, o.camp, day)));
-        return json(req, { ok: true, opp: opp.map(pvpOut) }, 200, { "Cache-Control": "no-store" });
+        return json(req, { ok: true, opp: await Promise.all(opp.map(o => pvpOut(camp, o))) }, 200, { "Cache-Control": "no-store" });
       }
       if (p === "/pvp/result" && req.method === "POST") {
-        const b = await body(req, 300), id = await who(req), camp = String(b.camp || ""), oc = String(b.opp || ""), day = pvpDay();
-        if (!/^[a-z0-9]{12,40}$/.test(camp) || !/^[a-z0-9]{12,40}$/.test(oc) || camp === oc) return json(req, { ok: false, error: "bad" }, 400);
+        const b = await body(req, 300), id = await who(req), camp = String(b.camp || ""), tk = String(b.opp || ""), day = pvpDay();
+        if (!/^[a-z0-9]{12,40}$/.test(camp) || !/^[a-z0-9]{12,40}$/.test(tk) || camp === tk) return json(req, { ok: false, error: "bad" }, 400);
         if (!(await allow(env, "pvpr:" + id, 3600, 40)) || !(await allow(env, "pvprc:" + camp + ":" + day, 86400, PVP_DAY_MAX))) return json(req, { ok: false, error: "slow down" }, 429);
-        const q = await env.DB.prepare("UPDATE pvpq SET done = 1 WHERE camp = ? AND opp = ? AND day >= ? AND done = 0 RETURNING day").bind(camp, oc, day - 1).first();
+        // which of the opponents offered to this camp is it? (the full id still counts: games open during the switch hold one)
+        let oc = "";
+        for (const o of (await env.DB.prepare("SELECT DISTINCT opp FROM pvpq WHERE camp = ? AND day >= ? AND done = 0").bind(camp, day - 1).all()).results)
+          if (o.opp === tk || await pvpTicket(camp, o.opp) === tk) { oc = o.opp; break; }
+        const q = oc && await env.DB.prepare("UPDATE pvpq SET done = 1 WHERE camp = ? AND opp = ? AND day >= ? AND done = 0 RETURNING day").bind(camp, oc, day - 1).first();
         if (!q) return json(req, { ok: false, error: "not offered" }, 400);
         const A = await env.DB.prepare("SELECT r FROM pvp WHERE camp = ?").bind(camp).first(), B = await env.DB.prepare("SELECT r FROM pvp WHERE camp = ?").bind(oc).first();
         if (!A || !B) return json(req, { ok: false, error: "unknown camp" }, 400);
