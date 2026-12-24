@@ -113,7 +113,7 @@ function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek
   const age=m=>now-(((m.season||1)-1)*52+(m.wk||1));
   const gone=m=>((m.kind==="dm"||m.kind==="lg")&&m.expAbs!=null&&now>m.expAbs)||m.kind==="event"&&((m.ev==="loy"&&age(m)>=EV_MAIL_WEEKS)||((m.ev==="dress"||m.ev==="kongka")&&m.done&&age(m)>=EV_MAIL_WEEKS)||
     (m.ev==="thief"&&(m.done||m.expired||(m.expAbs!=null&&now>m.expAbs)||!(typeof thiefReady==="function"&&thiefReady(G)))&&age(m)>=1)||
-    (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
+    (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&(todayStr()>XMAS_FEST.to||todayStr()>(((G.ev&&G.ev.xmas&&G.ev.xmas.yr)||2026)+1)+"-01-04")));
   if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
 function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read&&!m.expired).length;} /* v1.91.517 (Man): once a letter has been opened its mark goes away */
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
@@ -1603,7 +1603,7 @@ function kruRedeem(v){const w=kruWeek();for(const wk of [w,w-1])for(const tier o
     toast(tier==="W"?`クルー・デーンからイベント優勝のごほうび。星のかけら ✦ ${n}`:`イベントに参加してくれてありがとう。星のかけら ✦ ${n}`);return true;}
   if(/^KRU[PW][0-9A-Z]{5}$/.test(v)){toast("このクルー・デーンのコードは期限切れ。来週のイベントを待ってね");return true;}return false;}
 const loyInvite=G=>addMail(G,{kind:"event",ev:"loy",from:"お寺の前のソムタム屋、テーウおばさん",title:"今夜は水上マーケットのロイクラトン祭り！",body:"マネージャーさん、今夜は水上マーケットのお祭りで灯籠のお店を出すよ。ジムの子たちを連れて遊びにおいで。食べ物もいっぱい、ソムタムはおばさんのおごり！ でも、ヘルメット団が荒らしに来るって話もあってね…来てくれたら、おばさんも安心だよ"});
-function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v)return;let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
+function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v){toast("先にコードを入力してから「使う」を押してください");return;}let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
   if(!R&&kruRedeem(v))return;
   if(!R){AU.sfx("miss");toast("コードが見つかりません。つづりをもう一度確認してね");return;}
   if(R.k==="xmas"){if(typeof xmasRedeem==="function")xmasRedeem();return;}

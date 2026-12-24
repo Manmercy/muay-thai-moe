@@ -289,7 +289,7 @@ const qlbAutoName=()=>{try{const nm=x=>String((x&&x.player&&x.player.name)||"").
   return nm(c)||"ผู้จัดการ "+qlbId().slice(0,4).toUpperCase();}catch(e){return "";}};
 const qlbName=()=>{try{if(localStorage.getItem("mtm_qoff"))return "";return localStorage.getItem("mtm_qname")||qlbAutoName();}catch(e){return "";}};
 const qlbBest=()=>{const H=qHall();return H.slice().sort((a,b)=>b.sc-a.sc||(a.ms||9e9)-(b.ms||9e9))[0]||null;};
-function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b)return Promise.resolve();
+function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b||!(typeof lbLive==="function"&&lbLive()))return Promise.resolve();
   const body={id:qlbId(),name:nm,p:b.p,g:b.g,sc:b.sc,w:b.w,l:b.l,res:b.res,ms:b.ms||0,run:b.id,v:typeof VERSION!=="undefined"?VERSION:""};
   return fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).catch(()=>{});}
 function qlbLoad(){if(UI.qlbBusy)return;UI.qlbBusy=true;UI.qlbErr=false;try{fetch(QLB_URL()+"?me="+qlbId()).then(r=>r.ok?r.json():null).then(j=>{UI.qlbBusy=false;if(j&&j.ok)UI.qlbData=j;else UI.qlbErr=true;render();}).catch(()=>{UI.qlbBusy=false;UI.qlbErr=true;render();});}catch(e){UI.qlbBusy=false;UI.qlbErr=true;}}
@@ -304,7 +304,7 @@ function qlbHTML(){const D=UI.qlbData,me=qlbId().slice(0,8),L=D&&D.top||[],nm=ql
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  qlbjoin:()=>{const el=document.getElementById("qlbname"),v=(el&&el.value||"").replace(/[<>]/g,"").trim().slice(0,16);if(!v){toast("ใส่ชื่อที่จะแสดงก่อนนะ");return;}try{localStorage.setItem("mtm_qname",v);localStorage.removeItem("mtm_qoff");}catch(e){}
    try{window.MTM_STATS&&MTM_STATS.track("quick_board_join",{});}catch(e){}qlbSend().then(()=>{UI.qlbData=null;qlbLoad();});render();},
- qlboff:()=>{try{localStorage.removeItem("mtm_qname");localStorage.setItem("mtm_qoff","1");}catch(e){}fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
+ qlboff:()=>{try{localStorage.removeItem("mtm_qname");localStorage.setItem("mtm_qoff","1");}catch(e){}(typeof lbLive==="function"&&lbLive()?fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}):Promise.resolve()).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
  qlbren:()=>{UI.modal={type:"qname",ren:true,back:UI.modal&&UI.modal.back};render();setTimeout(()=>{const el=document.getElementById("qnamein");if(el){el.focus();el.select();}},60);},
  qlbretry:()=>{UI.qlbErr=false;UI.qlbData=null;qlbLoad();render();},
  qlbopen:()=>{UI.hofQ=true;UI.qlbData=null;UI.modal={type:"hof",back:"qhall"};render();}});

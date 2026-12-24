@@ -6,14 +6,16 @@ const GIFT_PX=pxIcon(["..rr....rr..","...rr..rr...","....rrrr....","kkkkkrrkkkkk
 const DAY_REW=[{dust:10},{dust:15},{card:"N"},{dust:20},{dust:30},{card:"N"},{card:"R",dust:20}] /* v1.91.238 (Man): day 7 is an R card + stardust, so the gacha keeps its SR */;
 /* v1.91.245 (Man): 28 days in a row (four full weeks, never missing a day) = one SR card on top of the day's gift */
 const RUN_SR=28;
-function dailyRun(G){const D=G.daily||{},t=dToday();if(D.last===t)return {run:D.run||D.n||0,claimed:true};
+function dailyRun(G){const D=G.daily||{},t=dToday();if(dHeld(D.last,t))return {run:D.run||D.n||0,claimed:true};
   const run=D.last===dYesterday()?(D.run||D.n||0):0;return {run,claimed:false};}
 const PLAY_TIERS=[{min:10,dust:10},{min:20,treat:1},{min:40,dust:20},{min:60,dust:30}];
 const PLAY_MAX=3600,PLAY_IDLE=120000;
 const dKey=t=>{const x=new Date(t);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
 const dToday=()=>dKey(Date.now()),dYesterday=()=>{const x=new Date();x.setDate(x.getDate()-1);return dKey(x.getTime());};
+/* v1.91.541: a gift already taken stays taken when the device clock is set back (up to 3 days — a clock that was wrong by more must not lock the box) */
+const dHeld=(last,t)=>!!last&&(last===t||(last>t&&Date.parse(last)-Date.parse(t)<=3*864e5));
 function dailyState(G){const D=G.daily||{n:0,last:null},t=dToday();
-  if(D.last===t)return {claimed:true,day:D.n};
+  if(dHeld(D.last,t))return {claimed:true,day:D.n};
   const cont=D.last===dYesterday()&&D.n<7;return {claimed:false,day:cont?D.n+1:1,reset:!!D.last&&!cont&&D.n<7};}
 /* a card of the given rarity from the gacha pool: one the player does not own if possible, otherwise a spare copy */
 function dailyCard(G,r){const pool=Object.keys(CARDS).filter(k=>CARDS[k].g&&CARDS[k].r===r&&cardOpen(G,k));if(!pool.length)return null;
@@ -22,9 +24,9 @@ function dailyCard(G,r){const pool=Object.keys(CARDS).filter(k=>CARDS[k].g&&CARD
   return {id,isNew:!o};}
 const rewLabel=r=>r.card&&r.dust?`Card ${r.card} + stardust ${r.dust}`:r.dust?`Stardust ${r.dust}`:r.card?`Card ${r.card}`:r.treat?"A treat from the girls":"";
 /* playtime: device-wide seconds for today */
-function playGet(){let P=null;try{P=JSON.parse(localStorage.getItem("mtm_play")||"null");}catch(e){}const t=dToday();if(!P||P.date!==t)P={date:t,sec:0};return P;}
+function playGet(){let P=null;try{P=JSON.parse(localStorage.getItem("mtm_play")||"null");}catch(e){}const t=dToday();if(!P||!dHeld(P.date,t))P={date:t,sec:0};return P;}
 function playPut(P){try{localStorage.setItem("mtm_play",JSON.stringify(P));}catch(e){}}
-function playGot(G){const t=dToday();if(!G.playGot||G.playGot.date!==t)G.playGot={date:t,got:[]};return G.playGot.got;}
+function playGot(G){const t=dToday();if(!G.playGot||!dHeld(G.playGot.date,t))G.playGot={date:t,got:[]};return G.playGot.got;}
 const playReady=G=>{const s=playGet().sec,got=G?playGot(G):[];return PLAY_TIERS.filter((T,i)=>s>=T.min*60&&!got.includes(i)).length;};
 function giftBadge(){if(typeof G==="undefined"||!G||!G.F)return 0;return (dailyState(G).claimed?0:1)+playReady(G);}
 let playLastAct=Date.now(),playLastReady=-1,playTickAt=Date.now();

@@ -5909,3 +5909,30 @@ p.center{display:block;text-align:center}
 /* the start button of the live page was cut off at the bottom of a phone */
 .mgame .mbox.mfull{max-height:calc(100dvh - 20px)}.mgame .mbox.mfull>.mfoot{position:sticky;bottom:-14px;z-index:4;margin:auto -14px -14px;padding:10px 14px;background:#1c1631;box-shadow:0 -2px 0 var(--px2,#4a3f6b)}
 .mgame .mres>.mfoot,.mgame .rnres>.mfoot,.mgame .mbox.sp>.mfoot{position:sticky;bottom:-10px;z-index:3;margin:0 -14px -14px;padding:10px 14px;background:#1c1631;box-shadow:0 -2px 0 var(--px2,#4a3f6b)}
+
+/* v1.91.541: phone on its side — the ring was wider than the screen is tall, so the legs and the skill buttons fell below the fold.
+   Ring on the left, points / skills / corner panel on the right; the columns are the same in the round and at the break, so the ring never changes size or place. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+.fight.inring:not(.incorner):not(.isdone) .fight-in,.fight.incorner .fight-in{max-width:none;height:100dvh;min-height:0;display:grid;gap:6px 10px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px));
+  grid-template-columns:minmax(0,calc((100dvh - 92px)*1.7778)) minmax(236px,1fr);grid-template-rows:69px minmax(0,1fr);align-content:start;justify-content:center}
+.fight.inring .fight-in>*,.fight.incorner .fight-in>*{grid-column:2;margin:0;min-width:0}
+.fight.inring .fight-in>.fhead,.fight.incorner .fight-in>.fhead{grid-column:1;grid-row:1;height:69px;position:static;overflow:hidden}
+.fight.inring .fight-in>.stagewrap,.fight.incorner .fight-in>.stagewrap{grid-column:1;grid-row:2;align-self:start}
+.fight.inring .fight-in>.live{grid-row:1;align-self:stretch;overflow:hidden;align-content:center}.fight.inring .fight-in>.live>small{display:none}
+.fight.inring .fight-in>.fctl2{grid-row:2;align-self:start;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0;position:static;background:none}
+.fight.inring .fctl2 .seg{display:grid;grid-template-columns:repeat(3,1fr)}.fight.inring .fctl2 .seg button{min-height:44px}
+.fight.inring .skbar2{grid-template-columns:1fr}.fight.inring .fctl2 .skbtn2{min-height:48px}
+.fight.inring .fight-in>.logd,.fight.incorner .fight-in>.logd{display:none}
+.fight.incorner .fight-in>.corner,.fight.inring .fight-in>.px:not(.stagewrap):not(.live){grid-row:1/3;max-height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-padding-bottom:60px;align-self:stretch;align-content:start}
+.fight.inring .fight-in>.cutin,.fight.incorner .fight-in>.cutin{grid-column:1/-1}
+.fight.incorner .corner .care:has(.cslots):has(.carebtns){display:block}.fight.incorner .corner .care:has(.cslots) .need{margin:0 0 4px}
+.fight.incorner .corner{padding:4px 8px;grid-template-columns:minmax(0,1fr)}.fight.incorner .corner .cst{gap:6px}.fight.incorner .corner .cst .cardbtn{display:none}.fight.incorner .corner .care .need .face{display:none}.fight.incorner .corner .care .need .ctxt{font-size:13px}
+.fight.incorner .corner .opts{flex:none;max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;grid-template-rows:none}.fight.incorner .corner .opts button{min-height:54px;height:auto;overflow:visible}.fight.incorner .corner .cfoot{bottom:-1px;padding:4px 0}
+.fight.incorner .corner .care .need .cslots .cslot:not(.oilcombo):not(.oiltime){width:46px;min-width:46px;height:38px}.fight.incorner .corner .care .need .cslot .pxi{width:26px;height:26px}
+.fight.incorner .corner .ohead{gap:6px}.fight.incorner .corner .ohead b{min-width:0}.fight.incorner .corner .ohead .btn{padding:2px 8px;font-size:13px;flex:none}.fight.incorner .corner .carebtns button small{line-height:1.25;font-size:12px}
+.pre.px>.ctrl{position:sticky;bottom:0;z-index:3;background:var(--panel,#221d40);padding:8px 0;margin-bottom:-4px}
+}
+/* v1.91.541: the same save is open in another tab */
+.tabwarn{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:16px;background:rgba(10,8,20,.78)}
+.tabwarn>div{max-width:360px;padding:18px;background:var(--panel,#221d40);display:grid;gap:10px;text-align:center}
+.tabwarn h3{margin:0;font-family:var(--f-display);color:var(--gold)}.tabwarn p{margin:0;line-height:1.6}.tabwarn .ctrl{display:grid;gap:8px}.tabwarn .btn{min-height:46px}

@@ -7077,6 +7077,18 @@ EVENTS.push(
   {n:"ploy",f:"pout",l:"casual",t:"…That day I was angry at myself, not you. I just didn't know how to say it."},
   {n:"nar",t:"Ploy sets the sacks down for a moment.",choice:[{t:"Pick up the other sack without a word",fx:G=>{(G.flags=G.flags||{}).ployProud=0;add(G,"ploy","bond",3);},then:[{n:"nar",t:"You walk to the patch in silence. Ploy hands you a spade: the first time she has ever shared one."},{n:"ploy",f:"happy",l:"casual",t:"…That side's channel is yours. This side's mine."}]},{t:"\"You don't have to carry it alone.\"",fx:G=>{(G.flags=G.flags||{}).ployProud=0;add(G,"ploy","bond",3);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…Dad taught me to carry things myself. Nobody taught me to ask."},{n:"ploy",f:"happy",l:"casual",t:"Then I'm asking. Help me carry this."}]}]}]});
 
+/* v1.91.541 (a real player's iPhone): iOS limits the memory of all canvases together, and the ones a redraw throws away wait for the garbage collector.
+   After a few fights getContext("2d") came back null and the fight screen crashed. Now a canvas that left the page is emptied right away (cvDrop, called by
+   render), and if there is still no room that one picture stays blank while the game goes on. */
+const CV_GONE=new Set();let cvTm=null,cvLow=0;
+function cvSweep(){cvTm=null;for(const c of [...CV_GONE]){CV_GONE.delete(c);if(c.isConnected)continue;const L=c.__ca;if(L){for(const k in L)if(L[k]&&L[k].getContext)L[k].width=L[k].height=0;c.__ca=null;}c.width=c.height=0;}}
+function cvDrop(list){let n=0;for(const c of list)if(!c.isConnected){CV_GONE.add(c);n++;}if(n&&!cvTm)cvTm=setTimeout(cvSweep,400);}
+function cvBlank(cv){const im=(w,h)=>({width:w=Math.max(1,w|0),height:h=Math.max(1,h|0),data:new Uint8ClampedArray(w*h*4)}),st={canvas:cv,globalAlpha:1,lineWidth:1,imageSmoothingEnabled:false},no=()=>{},
+    fn={measureText:()=>({width:0}),getImageData:(x,y,w,h)=>im(w,h),createImageData:(w,h)=>im(w,h)};
+  return new Proxy(st,{get:(t,k)=>k in t?t[k]:fn[k]||(/^create/.test(String(k))?()=>({addColorStop:no,setTransform:no}):no),set:(t,k,v)=>{t[k]=v;return true;}});}
+if(typeof HTMLCanvasElement!=="undefined"){const P=HTMLCanvasElement.prototype,g0=P.getContext;
+  P.getContext=function(t,o){let x=g0.call(this,t,o);if(x||t!=="2d")return x;cvSweep();x=g0.call(this,t,o);if(x)return x;
+    if(!cvLow){cvLow=1;try{window.MTM_STATS&&MTM_STATS.track("canvas_low",{});}catch(e){}}return this.__nx||(this.__nx=cvBlank(this));};}
 // ================= MUAY THAI MOE v1.2 — PIXEL SYSTEMS =================
 const ASSET="a/";
 const IMGS={};
@@ -9565,7 +9577,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.540";
+const VERSION="1.91.541";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9725,7 +9737,19 @@ function backupSlot(i){try{const raw=localStorage.getItem(slotKey(i));if(!raw)re
   localStorage.setItem(bakKey(i),JSON.stringify({ver:o.ver||"?",week:o.week,at:Date.now(),raw}));}catch(e){}}
 function bakInfo(i){try{const b=JSON.parse(localStorage.getItem(bakKey(i))||"null");return b&&b.raw?b:null;}catch(e){return null;}}
 function safeFix(s){try{return fixSave(s);}catch(e){console.error(e);return null;}}
-function save(){try{if(G&&UI.slot){if(typeof vaultOnSave==="function")vaultOnSave(UI.slot,G); /* v1.91.494 */G.savedAt=Date.now();G._lang=CUR_LANG;G.ver=VERSION;const _js=JSON.stringify(G);try{localStorage.setItem(slotKey(UI.slot),_js);}catch(e){/* v1.91.494: storage full → the rewind copies go first, the save itself must land */for(let i=1;i<=SLOTS;i++)try{localStorage.removeItem(`${slotKey(i)}-snap`);}catch(x){}localStorage.setItem(slotKey(UI.slot),_js);}cloudPush(UI.slot);}}catch(e){}}
+/* v1.91.541: 1) the same save open in two tabs — the older tab used to write its old copy over the newer one. The tab that saved last owns the slot;
+   any other tab stops saving and says so. 2) the browser's storage being full was swallowed: the player kept playing and lost it all on reload. */
+const TAB_ID=Math.random().toString(36).slice(2,10)+Date.now().toString(36);let tabSlot=null,saveWarnAt=0;
+const tabKey=i=>`${SAVE_KEY}-tab${i}`;
+function tabClaim(i){tabSlot=i;try{localStorage.setItem(tabKey(i),TAB_ID);}catch(e){}tabWarn(false);}
+function tabLost(i){if(tabSlot!==i)return false;try{const v=localStorage.getItem(tabKey(i));return !!v&&v!==TAB_ID;}catch(e){return false;}}
+function tabWarn(on){const old=document.getElementById("tabwarn");if(!on){if(old)old.remove();return;}if(old||!document.body)return;
+  const d=document.createElement("div");d.id="tabwarn";d.className="tabwarn";d.setAttribute("role","alertdialog");
+  d.innerHTML=`<div class="px"><h3>This game is open in another tab</h3><p>The latest save is in that tab. This page has stopped saving so it won't overwrite it.</p><div class="ctrl"><button class="btn primary" type="button" data-tab="load">Load the latest save</button><button class="btn" type="button" data-tab="here">Play here instead</button></div></div>`;
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;e.stopPropagation();if(b.dataset.tab==="load")location.reload();else{tabClaim(UI.slot);save();}});document.body.appendChild(d);}
+try{addEventListener("storage",e=>{if(typeof G!=="undefined"&&G&&UI.slot&&tabSlot===UI.slot&&e.key===tabKey(UI.slot)&&e.newValue&&e.newValue!==TAB_ID)tabWarn(true);});}catch(e){}
+function saveFailed(){if(Date.now()-saveWarnAt<60000)return;saveWarnAt=Date.now();toast("Couldn't save: this browser's storage is full · Back up your save as a file in Settings first");try{render();}catch(e){}}
+function save(){try{if(G&&UI.slot){if(tabSlot!==UI.slot)tabClaim(UI.slot);else if(tabLost(UI.slot)){tabWarn(true);return;}if(typeof vaultOnSave==="function")vaultOnSave(UI.slot,G); /* v1.91.494 */G.savedAt=Date.now();G._lang=CUR_LANG;G.ver=VERSION;const _js=JSON.stringify(G);try{localStorage.setItem(slotKey(UI.slot),_js);}catch(e){/* v1.91.494: storage full → the rewind copies go first, the save itself must land */for(let i=1;i<=SLOTS;i++)try{localStorage.removeItem(`${slotKey(i)}-snap`);}catch(x){}try{localStorage.setItem(slotKey(UI.slot),_js);}catch(x){saveFailed();return;}}cloudPush(UI.slot);}}catch(e){}}
 // v1.19 cloud save: browser storage can be wiped (other browser/device, private mode, cleared data), so each slot is
 // mirrored to this viewer's private space in the artifact's database; on open, whichever copy is newer wins
 const CLOUD={db:null,uid:null,ready:false,state:"off",timer:null,busy:false,again:new Set()};
@@ -9745,7 +9769,7 @@ setTimeout(cloudInit,0);
 function exportSave(){if(!G)return;const data=JSON.stringify(G),fn=`muaythaimoe-slot${UI.slot}-wk${G.week}.json`;
   (async()=>{try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(dl){await dl.save({filename:fn,data});toast("Save exported");return;}}catch(e){if(e&&e.code==="declined")return;}
     try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast("Save exported");}catch(e){toast("Export failed");}})();}
-function importSave(file){const r=new FileReader();r.onload=()=>{try{let s=JSON.parse(r.result);if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);const i=UI.slot||1;fixSave(s);G=s;UI.slot=i;save();UI.modal=null;UI.title=null;UI.tab="home";AU.startMusic("hub");render();toast(`Imported save into slot ${i}`);}catch(e){toast("Invalid save file");}};r.readAsText(file);}
+function importSave(file){const r=new FileReader();r.onload=()=>{try{let s=JSON.parse(r.result);if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);const i=UI.slot||1;fixSave(s);G=s;UI.slot=i;tabClaim(i);save();UI.modal=null;UI.title=null;UI.tab="home";AU.startMusic("hub");render();toast(`Imported save into slot ${i}`);}catch(e){toast("Invalid save file");}};r.readAsText(file);}
 function loadSlot(i){try{const s=localStorage.getItem(slotKey(i));return s?(typeof I18N_FIX==="function"?I18N_FIX(JSON.parse(s)):JSON.parse(s)):null;}catch(e){return null;}}
 function loadSave(){for(let i=1;i<=SLOTS;i++){if(loadSlot(i))return loadSlot(i);}return null;}
 function clearSave(i=UI.slot){try{if(i)localStorage.removeItem(slotKey(i));}catch(e){}}
@@ -9869,10 +9893,12 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   const albumTop=document.querySelector(".m-album")?.parentElement.scrollTop||0;
   /* v1.91.232 (Man): the screen under a scene changed on the first tap, so the whole dialogue was rebuilt and blinked. Keep the same dialogue node and patch it */
   /* v1.91.330 (Man): …and it still blinked when a line changed money or fame — the dialogue was taken off the page while the screen under it was rebuilt. Now it never leaves the page: only the nodes around it are swapped */
+  const cvOld=[...$app.querySelectorAll("canvas")]; /* v1.91.541: see cvDrop in pixel.js */
   if(vnKeep&&vnKeep.parentNode===$app){const t=document.createElement("template");t.innerHTML=h;const sl=t.content.getElementById("vnslot"),pre=[],post=[];let past=false;
     for(const n of [...t.content.childNodes]){if(n===sl){past=true;continue;}(past?post:pre).push(n);}
     for(const n of [...$app.childNodes])if(n!==vnKeep)n.remove();vnKeep.before(...pre);vnKeep.after(...post);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}
   else{$app.innerHTML=h;if(vnKeep){const sl=document.getElementById("vnslot");if(sl){sl.replaceWith(vnKeep);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}}}
+  if(cvOld.length)cvDrop(cvOld);
   {const pp=document.querySelector(".modal .skpop-ov");if(pp)$app.appendChild(pp);} /* v1.89.2: skill details pop up in the middle of the screen, outside the scrolling modal */
   document.querySelectorAll("[data-sk]").forEach(e=>{const k=e.dataset.sk;if(keep[k]!=null&&!UI.resetScroll)e.scrollTop=keep[k];});{const f2=document.querySelector(".fight");if(f2&&fsTop)f2.scrollTop=fsTop;} /* v1.80: the fight screen re-renders every beat; keep its scroll put */UI.resetScroll=false;{const cb=document.querySelector(".cbody");if(cb)cb.scrollTop=cb.scrollHeight;}
   if(albumTop&&UI.modal?.type==="album"){const modal=document.querySelector(".m-album");if(modal)modal.parentElement.scrollTop=albumTop;}
@@ -11243,7 +11269,7 @@ function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
    ${P?`<p class="quote">“${esc(P.line)}” <span class="meta">— ${esc(P.tag)}</span></p>`:""}${h2hText(op)?`<p class="meta goldt">${h2hText(op)}</p>`:""}
    ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()} <small class="pill sm isrc lv${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
    ${sc?`<div class="planbars">${Object.entries(A.rates).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="bar"><span>${PLANS[k].name}</span><i style="--v:${pct(x)}%;--bc:${k===A.best?"var(--gold)":"var(--blue)"}"></i><b class="num">${pct(x)}%</b></div>`).join("")}</div>`:""}
-   <p class="meta">Week ${o.week} · ${(o.tierName||TIER[o.tier].name)}${op.camp==="rival"?op.lab?" · Vector Gym, Bangkok":op.indie?" · Independent":" · Golden Tiger":""}${o.fair?" · not ranked · purse paid by mail":""}${o.beast?" · off the record":""} · purse ${fmt(o.lose)} · win bonus ${fmt(o.win-o.lose)}</p>
+   <p class="meta">Week ${o.week} · ${(o.tierName||TIER[o.tier].name)}${op.camp==="rival"?op.lab?" · Vector Gym, Bangkok":op.indie?" · Independent":" · Golden Tiger":""}${o.fair?" · not ranked · purse paid by mail":""}${o.beast?" · off the record":""}${o.win>=0&&o.lose>=0?` · purse ${fmt(o.lose)} · win bonus ${fmt(o.win-o.lose)}`:""}</p>
    <div class="mfoot">${coachOn()&&G.offers.some(x=>x.id===o.id)?`<button class="btn" data-act="otip" data-v="${o.id}">Ask Kru Daeng: take it?</button>`:""}${G.offers.some(x=>x.id===o.id)?`<button class="btn gold" data-act="accept" data-v="${o.id}" ${o.status==="conflict"?"disabled":""}>Accept</button>`:""}<button class="btn ghost" data-act="closeModal">Close</button></div>`;}
 function actNear(a){let s=0;if(a.w1&&(G.season||1)===1)s+=Math.max(0,a.w1-G.week);if(a.rep)s+=Math.max(0,a.rep-G.rep)*2;if(a.week)s+=Math.max(0,a.week-G.week);if(a.fac)s+=20;if(a.lv)s+=15;return s;}
 function campActsHTML(){const pk=UI.modal.pick;if(pk){const a=CAMP_ACTIONS[pk];return `<h2>Confirm activity?</h2><div class="px confirm"><b>${a.name}</b><p class="meta">${a.desc}${a.cost?` · cost ${fmt(a.cost)}`:""}</p><p class="meta">One per week</p>${a.mg?`<p class="meta">Play the minigame yourself for a skill-based result · or skip for an average one: ${a.skip}</p>`:""}</div><div class="mfoot"><button class="btn ghost" data-act="campback">Back</button>${a.mg?`<button class="btn" data-act="campok">Skip (average result)</button><button class="btn primary" data-act="campmg">${JOY_PX} Play it</button>`:`<button class="btn primary" data-act="campok">Confirm</button>`}</div>`;}
@@ -11327,17 +11353,20 @@ function reportFull(r,{hi,coachEarly,hu,tu,ann,cut,early}){return `${typeof bust
 // v1.81.1: "what's new" popup — shows once per save after loading, for players who started before this update
 /* v1.87: gacha machine popup */
 const GB_RATES={n:[["SSR",3],["SR",27],["N",70]],xmas:[["SSR",4],["SR",22],["R",34],["N",40]],loy:[["SSR",4],["SR",23],["R",38],["N",35]]};
+/* v1.91.541: Baiyok and Kru Daeng have no "<id>_casual" file — their SSR reveal asked for one that does not exist */
+const CARD_FIG={prod_B:"npc_baiyok_casual",coach:"coach",tani:"npc_tani_smile"};
+const cardFig=C=>`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c))||CARD_FIG[C.c]||C.c+"_casual"}.webp`;
 function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:GB.box==="xmas"?CARDS[k].xg:CARDS[k].g));
-  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
+  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[cardFig(C)];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
 function gbCost(){return GB.box==="loy"?LG_COST:GB.box==="xmas"?((G.xmasFree||0)>0?0:XG_COST):GACHA_COST;}
 function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):GB.box==="xmas"?Math.max(1,XG_PITY-(G.xgPity||0)):Math.max(1,GACHA_PITY-(G.pity||0));}
 function gbCutHTML(s){const C=CARDS[s.id];const team=/team/.test(s.id)?["mali","rin","kati","ploy","fah"]:null;
-  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`];const n=ims.length;
+  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[cardFig(C)];const n=ims.length;
   return `<div class="gbglow"></div><div class="gbrays"></div><div class="gbteam">${ims.map((src,i)=>{const off=i-(n-1)/2,h=n>1?74-Math.abs(off)*6:92;
     return `<div class="m" style="left:${50+off*21}%;z-index:${10-Math.abs(off)}"><img src="${src}" alt="" style="height:${h}%;animation-delay:${.12*Math.abs(off)+.05}s"></div>`;}).join("")}</div>
     <div class="gbssr"><b>SSR</b><span>${esc(C.t)}</span></div>`;}
 function gbMultiHTML(s){const RO={N:0,R:1,SR:2,SSR:3},L=s.multi,nw=L.filter(r=>r.isNew).length;
-  return `<div class="gbmulti">${L.map((r,i)=>{const C=CARDS[r.id],RR=CARD_R[C.r],a=CARD_ART[r.id];const src=a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;
+  return `<div class="gbmulti">${L.map((r,i)=>{const C=CARDS[r.id],RR=CARD_R[C.r],a=CARD_ART[r.id];const src=a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:cardFig(C);
     return `<button class="gbm" data-act="cardinfo" data-v="${r.id}" data-rarity="${C.r}" style="--rc:${RR.c};animation-delay:${.06*i}s"><span class="gbmi" style="background-image:url(${src})"></span><b>${C.r}</b>${r.isNew?'<i class="gbmn">NEW</i>':""}<small>${esc(C.t)}</small></button>`;}).join("")}</div>
    <p class="gbmsum">New cards: ${nw} · duplicates ${L.length-nw} (level up cards or turn into stardust)</p>
    <div class="gbacts" style="animation-delay:.7s"><button class="btn gold" data-act="gok">OK</button></div>`;}
@@ -11367,7 +11396,7 @@ function gboxHTML(){const loy=GB.box==="loy",xm=GB.box==="xmas",s=GB.st,cost=gbC
 const gbPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return GB.box==="loy"?C.lg:GB.box==="xmas"?(C.xg&&cardOpen(G,k)):(C.g&&!C.lg&&!C.xg);});
 function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,RO={SSR:0,SR:1,R:2,N:3};
   const feat=P.filter(k=>CARDS[k].r==="SSR"||CARDS[k].r==="SR").sort((a,b)=>RO[CARDS[a].r]-RO[CARDS[b].r]||(!!(G.cards||{})[a])-(!!(G.cards||{})[b])).slice(0,3);
-  const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;};
+  const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:cardFig(C);};
   const pity=GB.box==="loy"?LG_PITY:GB.box==="xmas"?XG_PITY:GACHA_PITY,left=gbPityLeft(),base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,c1=free?0:base,c10=base*Math.max(0,10-Math.min(free,10)),d=G.dust||0;
   return `<div class="gbfoot ${GB.box}">
    <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>1 pull · ${c1?c1+"✦":"Free!"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>10 pulls · ${c10}✦</button></div>
@@ -12454,7 +12483,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>Full fight log</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)} is badly hurt, only HP ${Math.max(1,Math.round(U.F.A.hp))}. If she gets knocked out she'll be off for weeks. Throw the towel?</span></div>`:""}<h3>🏳️ Throw in the towel?</h3><p>The fight counts as a loss right away, but she won't get hurt any worse (morale drops).</p><div class="ctrl"><button class="btn" data-act="towelno">Keep fighting</button><button class="btn primary" data-act="towelyes">Throw it</button></div></div></div>`:"";
-  return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":""}" data-sk="fight" role="dialog" aria-label="Fight"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"Settling it in the ring":b.region&&b.region.nlfinal?`Underground · bout ${NL_ORDER.indexOf(b.region.nlfinal)+1}`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">Rd ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds} rds</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
+  return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":U.stage==="pre"?"":"inring"}" data-sk="fight" role="dialog" aria-label="Fight"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"Settling it in the ring":b.region&&b.region.nlfinal?`Underground · bout ${NL_ORDER.indexOf(b.region.nlfinal)+1}`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">Rd ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds} rds</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
 /* street fights and gang bouts have no judges, so no points either */
 const ptStreet=F=>F.A.f.camp==="quest"||F.B.f.camp==="quest";
 function liveStats(){const U=UI.fight,F=U.F;if(!F)return "";let la=0,lb=0;
@@ -12602,7 +12631,7 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"Pu
   if(A.sta<25)out.push(["−","Ran out of energy before the end. Try a more economical pace"]);
   if(B.landed>A.landed+4)out.push(["−","Clearly took more. Try the Counter trap plan or controlling range"]);
   if(!win&&!scouted(B.f.id)&&B.f.camp!=="quest")out.push(["−","Went in without knowing her game. Next time scout and counter-train"]);
-  if(!win&&B.f.a&&A.f.a&&ovr(B.f)>ovr(A.f)+3)out.push(["−","The opponent's stats are quite a bit higher. Train a bit more before facing this level"]);
+  if(!win&&B.f.a&&A.f.a&&ovr(B.f.a)>ovr(A.f.a)+3)out.push(["−","The opponent's stats are quite a bit higher. Train a bit more before facing this level"]);
   const pick=win?out.filter(x=>x[0]==="+").concat(out.filter(x=>x[0]==="−")):out.filter(x=>x[0]==="−").concat(out.filter(x=>x[0]==="+"));
   return pick.slice(0,2).map(([k,t])=>`<li class="${k==="+"?"pos":"neg"}">${k==="+"?"▲":"▼"} ${t}</li>`).join("");}
 function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];
@@ -12731,7 +12760,7 @@ function tapePanelHTML(){const U=UI.fight,T=U.tape,L=U.loss,me=G.F[L.a],op=G.F[L
 function lossTapeBtn(L){const op=G.F[L.b],me=G.F[L.a];if(!op||!me||op.camp==="quest")return "";const k=G.losses.indexOf(L);
   return L.watched?`<p class="meta goldt center">✓ Watched with the team · ${esc(me.name)} reads ${esc(op.name)} better</p>${L.tape?`<button class="btn tapebtn" data-act="tapeopen" data-v="${k}">Open the tape again ▸</button>`:""}`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">Watch this fight with the team · EXP +25 · learn the opponent</button>`;}
 const TAPE_LINE={kati:"I see it now… I rushed back then. Next round I won't make that mistake again",mali:"Ah, Mali sees it! She shifts her shoulder before every strike. Next time Mali will catch it!",rin:"Recorded. The pattern repeated three times. Next time I'll use it against her"};
-function coachNote(F,me){const A=F.A,B=F.B,r=F.result,w=r.win==="A",d=r.win==="D",gap=(B.f.a&&A.f.a)?ovr(B.f)-ovr(A.f):0;
+function coachNote(F,me){const A=F.A,B=F.B,r=F.result,w=r.win==="A",d=r.win==="D",gap=(B.f.a&&A.f.a)?ovr(B.f.a)-ovr(A.f.a):0;
   // v1.82.6: draws are not losses, a clean KO is not "took a beating", and the fix names a real training program
   const W={punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"},bt=Object.entries(B.wl).sort((x,y)=>y[1]-x[1])[0],cp=typeof counterPreset==="function"?counterPreset(B.f):null,fix=cp&&PRESETS[cp]?` Try training "${PRESETS[cp].name}"`:"";
   if(w&&/KO|TKO/.test(r.type))return A.hp<55?`Beautiful, ${me.name}! But you took some damage. Rest next week`:`Beautiful finish, ${me.name}! Barely a scratch, train as normal`;
@@ -12878,7 +12907,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   const RB=U.b.region,cool=gameWeek(G)-(G.aftLast==null?-99:G.aftLast)>=4;
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
-    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
+    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b].a)-ovr(me.a)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
   U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 
@@ -12908,7 +12937,7 @@ const ACT={
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
   confirmow:()=>{const i=UI.owSlot;UI.owSlot=null;ACT.beginNew(i);},cancelow:()=>{UI.owSlot=null;render();},
   openload:()=>{UI.slotDel=false;UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"load"};render();},
-  loadslot:d=>{backupSlot(+d.v);const s0=loadSlot(+d.v);if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;const pk=G.F.ploy&&G.F.ploy.skills;if(pk&&pk.korat){G.F.ploy.skills={kr_swing:2,captain:1};}UI.slot=+d.v;UI.tab="home";UI.modal=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
+  loadslot:d=>{backupSlot(+d.v);const s0=loadSlot(+d.v);if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;const pk=G.F.ploy&&G.F.ploy.skills;if(pk&&pk.korat){G.F.ploy.skills={kr_swing:2,captain:1};}UI.slot=+d.v;tabClaim(UI.slot);UI.tab="home";UI.modal=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   slotdel:()=>{UI.slotDel=!UI.slotDel;UI.delSlot=null;render();},
   askdelslot:d=>{UI.delSlot=+d.v;render();},canceldel:()=>{UI.delSlot=null;render();},
   delslot:()=>{clearSave(UI.delSlot);UI.delSlot=null;UI.slotDel=false;if(!loadSave())UI.modal=null;render();},
@@ -12950,7 +12979,7 @@ const ACT={
   avedit:()=>{try{MGRP.warm(G.avatar);}catch(e){}UI.mgrLastU="";const o={...G.avatar,name:G.player.name,gender:G.player.gender||G.avatar.gender||"m"};UI.creator={...o,orig:o,edit:1,tab:"face"};UI.modal={type:"avedit"};render();},
   mgre:d=>{UI.mgrE=d.v;render();},
   mgrtest:()=>{const c=UI.creator;if(!c)return;c.name=((document.getElementById("pname")||{}).value||c.name||"").trim();const nm=c.name||G.player.name;const look={...c};UI.modal=null;
-    playScene([{n:"kati",f:"happy",t:"Manager! I ran all ten laps today!"},{n:"me",mf:"smile",t:"Great work, Kati. Twelve laps tomorrow."},{n:"kati",f:"sad",t:"…Twelve?"},{n:"me",mf:"serious",t:"Your next opponent has the longer reach. You need gas for round five."},{n:"kati",f:"angry",t:"Then you run with me, Manager!"},{n:"me",mf:"surprised",t:"Wait — me too?"},{n:"kati",f:"happy",t:"Yes! Five a.m. at the gate, ${nm}!"},{n:"me",mf:"flustered",t:"…Fine. Five a.m. it is."},{n:"me",mf:"sad",t:"(Farewell, sleeping in.)"}],
+    playScene([{n:"kati",f:"happy",t:"Manager! I ran all ten laps today!"},{n:"me",mf:"smile",t:"Great work, Kati. Twelve laps tomorrow."},{n:"kati",f:"sad",t:"…Twelve?"},{n:"me",mf:"serious",t:"Your next opponent has the longer reach. You need gas for round five."},{n:"kati",f:"angry",t:"Then you run with me, Manager!"},{n:"me",mf:"surprised",t:"Wait — me too?"},{n:"kati",f:"happy",t:`Yes! Five a.m. at the camp gate, ${nm}!`},{n:"me",mf:"flustered",t:"…Fine. Five a.m. it is."},{n:"me",mf:"sad",t:"(Farewell, sleeping in.)"}],
       ()=>{UI.modal={type:"avedit"};render();},{bg:"gym",mlook:look,look:"casual"});},
   avcancel:()=>{UI.creator=null;UI.modal={type:"settings"};render();},
   avsave:()=>{const c=UI.creator;if(!c||!G)return;const nm=((document.getElementById("pname")||{}).value||"").trim();
@@ -12967,7 +12996,7 @@ const ACT={
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"Ton":"Dao");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
     G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
-  continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;UI.slot=si;UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
+  continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;UI.slot=si;tabClaim(si);UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   exportsave:()=>exportSave(),
   bakslot:d=>{const i=+d.v,b=bakInfo(i);if(!b||loadSlot(i))return;UI.modal={type:"confirm",title:"Restore the old save in this slot?",text:`This save was kept when the game updated (week ${b.week} · v${b.ver}) You'll continue from there.`,yes:"bakslotyes"};UI.bakSlot=i;render();},
   bakslotyes:()=>{const i=UI.bakSlot,b=bakInfo(i);UI.bakSlot=null;if(!b||loadSlot(i))return;try{localStorage.setItem(slotKey(i),b.raw);}catch(e){toast("Couldn't restore");return;}UI.modal=null;ACT.loadslot({v:i});toast(`Restored save slot ${i}`);}, /* v1.91.495: an emptied slot (bankrupt / deleted) can bring back its pre-update copy */
@@ -13003,8 +13032,6 @@ const ACT={
   skresetgo:()=>{const m=UI.modal;if(!m)return;const f=G.F[m.id];const c=skResetCost(f);if(c&&G.cash<c)return;const n=resetAllSkills(G,m.id);if(!n){UI.modal=m.back||null;render();return;}G.cash-=c;save();UI.modal=m.back||null;toast(`Refunded ${n} points to ${f.name}. Pick a new line now`);render();},
   skresetno:()=>{const m=UI.modal;UI.modal=m&&m.back||null;render();},
   skreset:d=>{const f=G.F[d.id];if(!f||G.cash<SK_RESET_COST)return;const n=resetSharedPath(G,d.id);if(!n)return;G.cash-=SK_RESET_COST;save();toast(`Refunded ${n} points back. Pick a new build path.`);render();},
-  skauto:d=>{const f=G.F[d.id],li=+d.v;let n=0;for(let guard=0;guard<30&&f.sp>0;guard++){const s=skillList(f.id).filter(x=>x.line===li).sort((a,b)=>a.row-b.row||(f.skills[a.id]||0)-(f.skills[b.id]||0)).find(x=>!skillBlock(f,x.id).length);if(!s||!learnSkill(G,f.id,s.id))break;n++;}
-    if(n){AU.sfx("skillup");save();toast(`Up ${(SK_LINES[f.id]||[])[li]||""} ${n} times`);}render();},
   sksel:d=>{const k=d.id+":"+d.v;UI.skSel=UI.skSel===k?null:k;AU.sfx("ui");render();},
   skselx:()=>{UI.skSel=null;render();},trq:d=>{UI.trQ=UI.trQ===d.id?null:d.id;render();},trqbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.trQ=null;render();}},
   skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},
@@ -13816,7 +13843,7 @@ function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek
   const age=m=>now-(((m.season||1)-1)*52+(m.wk||1));
   const gone=m=>((m.kind==="dm"||m.kind==="lg")&&m.expAbs!=null&&now>m.expAbs)||m.kind==="event"&&((m.ev==="loy"&&age(m)>=EV_MAIL_WEEKS)||((m.ev==="dress"||m.ev==="kongka")&&m.done&&age(m)>=EV_MAIL_WEEKS)||
     (m.ev==="thief"&&(m.done||m.expired||(m.expAbs!=null&&now>m.expAbs)||!(typeof thiefReady==="function"&&thiefReady(G)))&&age(m)>=1)||
-    (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
+    (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&(todayStr()>XMAS_FEST.to||todayStr()>(((G.ev&&G.ev.xmas&&G.ev.xmas.yr)||2026)+1)+"-01-04")));
   if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
 function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read&&!m.expired).length;} /* v1.91.517 (Man): once a letter has been opened its mark goes away */
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
@@ -15306,7 +15333,7 @@ function kruRedeem(v){const w=kruWeek();for(const wk of [w,w-1])for(const tier o
     toast(tier==="W"?`Coach Daeng's prize for the challenge winner: Stardust ✦ ${n}`:`Thanks for joining the challenge! Stardust ✦ ${n}`);return true;}
   if(/^KRU[PW][0-9A-Z]{5}$/.test(v)){toast("This Coach Daeng code has expired. Catch next week's challenge!");return true;}return false;}
 const loyInvite=G=>addMail(G,{kind:"event",ev:"loy",from:"Auntie Taew, som tam stall by the temple",title:"Loy Krathong at the floating market tonight!",body:"Manager dear, tonight I'm selling krathong at the floating-market fair. Bring the girls! Lots of food, and the som tam's on me! But I hear the helmet gang plans to make trouble… I'd feel much safer with you all there."});
-function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v)return;let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
+function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v){toast("Type a code in the box first, then tap Redeem");return;}let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
   if(!R&&kruRedeem(v))return;
   if(!R){AU.sfx("miss");toast("Code not found. Check the spelling and try again");return;}
   if(R.k==="xmas"){if(typeof xmasRedeem==="function")xmasRedeem();return;}
@@ -21326,14 +21353,16 @@ const GIFT_PX=pxIcon(["..rr....rr..","...rr..rr...","....rrrr....","kkkkkrrkkkkk
 const DAY_REW=[{dust:10},{dust:15},{card:"N"},{dust:20},{dust:30},{card:"N"},{card:"R",dust:20}] /* v1.91.238 (Man): day 7 is an R card + stardust, so the gacha keeps its SR */;
 /* v1.91.245 (Man): 28 days in a row (four full weeks, never missing a day) = one SR card on top of the day's gift */
 const RUN_SR=28;
-function dailyRun(G){const D=G.daily||{},t=dToday();if(D.last===t)return {run:D.run||D.n||0,claimed:true};
+function dailyRun(G){const D=G.daily||{},t=dToday();if(dHeld(D.last,t))return {run:D.run||D.n||0,claimed:true};
   const run=D.last===dYesterday()?(D.run||D.n||0):0;return {run,claimed:false};}
 const PLAY_TIERS=[{min:10,dust:10},{min:20,treat:1},{min:40,dust:20},{min:60,dust:30}];
 const PLAY_MAX=3600,PLAY_IDLE=120000;
 const dKey=t=>{const x=new Date(t);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
 const dToday=()=>dKey(Date.now()),dYesterday=()=>{const x=new Date();x.setDate(x.getDate()-1);return dKey(x.getTime());};
+/* v1.91.541: a gift already taken stays taken when the device clock is set back (up to 3 days — a clock that was wrong by more must not lock the box) */
+const dHeld=(last,t)=>!!last&&(last===t||(last>t&&Date.parse(last)-Date.parse(t)<=3*864e5));
 function dailyState(G){const D=G.daily||{n:0,last:null},t=dToday();
-  if(D.last===t)return {claimed:true,day:D.n};
+  if(dHeld(D.last,t))return {claimed:true,day:D.n};
   const cont=D.last===dYesterday()&&D.n<7;return {claimed:false,day:cont?D.n+1:1,reset:!!D.last&&!cont&&D.n<7};}
 /* a card of the given rarity from the gacha pool: one the player does not own if possible, otherwise a spare copy */
 function dailyCard(G,r){const pool=Object.keys(CARDS).filter(k=>CARDS[k].g&&CARDS[k].r===r&&cardOpen(G,k));if(!pool.length)return null;
@@ -21342,9 +21371,9 @@ function dailyCard(G,r){const pool=Object.keys(CARDS).filter(k=>CARDS[k].g&&CARD
   return {id,isNew:!o};}
 const rewLabel=r=>r.card&&r.dust?`Card ${r.card} + stardust ${r.dust}`:r.dust?`Stardust ${r.dust}`:r.card?`Card ${r.card}`:r.treat?"A treat from the girls":"";
 /* playtime: device-wide seconds for today */
-function playGet(){let P=null;try{P=JSON.parse(localStorage.getItem("mtm_play")||"null");}catch(e){}const t=dToday();if(!P||P.date!==t)P={date:t,sec:0};return P;}
+function playGet(){let P=null;try{P=JSON.parse(localStorage.getItem("mtm_play")||"null");}catch(e){}const t=dToday();if(!P||!dHeld(P.date,t))P={date:t,sec:0};return P;}
 function playPut(P){try{localStorage.setItem("mtm_play",JSON.stringify(P));}catch(e){}}
-function playGot(G){const t=dToday();if(!G.playGot||G.playGot.date!==t)G.playGot={date:t,got:[]};return G.playGot.got;}
+function playGot(G){const t=dToday();if(!G.playGot||!dHeld(G.playGot.date,t))G.playGot={date:t,got:[]};return G.playGot.got;}
 const playReady=G=>{const s=playGet().sec,got=G?playGot(G):[];return PLAY_TIERS.filter((T,i)=>s>=T.min*60&&!got.includes(i)).length;};
 function giftBadge(){if(typeof G==="undefined"||!G||!G.F)return 0;return (dailyState(G).claimed?0:1)+playReady(G);}
 let playLastAct=Date.now(),playLastReady=-1,playTickAt=Date.now();
@@ -23325,7 +23354,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
   playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
  casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}
-  G=s;UI.slot=CASUAL_SLOT;UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
+  G=s;UI.slot=CASUAL_SLOT;tabClaim(CASUAL_SLOT);UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
 
 /* ---- v1.91.368 (Man): the Quick Mode hub — one fighter, so the home screen is her training room.
    Her pixel sprite in the middle of her own camp, training menus left and right (tap one = this week's programme, confirmed),
@@ -23968,7 +23997,7 @@ const qlbAutoName=()=>{try{const nm=x=>String((x&&x.player&&x.player.name)||"").
   return nm(c)||"Manager, "+qlbId().slice(0,4).toUpperCase();}catch(e){return "";}};
 const qlbName=()=>{try{if(localStorage.getItem("mtm_qoff"))return "";return localStorage.getItem("mtm_qname")||qlbAutoName();}catch(e){return "";}};
 const qlbBest=()=>{const H=qHall();return H.slice().sort((a,b)=>b.sc-a.sc||(a.ms||9e9)-(b.ms||9e9))[0]||null;};
-function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b)return Promise.resolve();
+function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b||!(typeof lbLive==="function"&&lbLive()))return Promise.resolve();
   const body={id:qlbId(),name:nm,p:b.p,g:b.g,sc:b.sc,w:b.w,l:b.l,res:b.res,ms:b.ms||0,run:b.id,v:typeof VERSION!=="undefined"?VERSION:""};
   return fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).catch(()=>{});}
 function qlbLoad(){if(UI.qlbBusy)return;UI.qlbBusy=true;UI.qlbErr=false;try{fetch(QLB_URL()+"?me="+qlbId()).then(r=>r.ok?r.json():null).then(j=>{UI.qlbBusy=false;if(j&&j.ok)UI.qlbData=j;else UI.qlbErr=true;render();}).catch(()=>{UI.qlbBusy=false;UI.qlbErr=true;render();});}catch(e){UI.qlbBusy=false;UI.qlbErr=true;}}
@@ -23983,7 +24012,7 @@ function qlbHTML(){const D=UI.qlbData,me=qlbId().slice(0,8),L=D&&D.top||[],nm=ql
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  qlbjoin:()=>{const el=document.getElementById("qlbname"),v=(el&&el.value||"").replace(/[<>]/g,"").trim().slice(0,16);if(!v){toast("Enter a display name first");return;}try{localStorage.setItem("mtm_qname",v);localStorage.removeItem("mtm_qoff");}catch(e){}
    try{window.MTM_STATS&&MTM_STATS.track("quick_board_join",{});}catch(e){}qlbSend().then(()=>{UI.qlbData=null;qlbLoad();});render();},
- qlboff:()=>{try{localStorage.removeItem("mtm_qname");localStorage.setItem("mtm_qoff","1");}catch(e){}fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
+ qlboff:()=>{try{localStorage.removeItem("mtm_qname");localStorage.setItem("mtm_qoff","1");}catch(e){}(typeof lbLive==="function"&&lbLive()?fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}):Promise.resolve()).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
  qlbren:()=>{UI.modal={type:"qname",ren:true,back:UI.modal&&UI.modal.back};render();setTimeout(()=>{const el=document.getElementById("qnamein");if(el){el.focus();el.select();}},60);},
  qlbretry:()=>{UI.qlbErr=false;UI.qlbData=null;qlbLoad();render();},
  qlbopen:()=>{UI.hofQ=true;UI.qlbData=null;UI.modal={type:"hof",back:"qhall"};render();}});
@@ -24546,7 +24575,7 @@ const hofWk=wk=>`Year ${Math.floor((wk-1)/52)+1} week ${(wk-1)%52+1}`;
 function hofId(G){if(!G.hofId){const a="abcdefghijklmnopqrstuvwxyz0123456789";let s="";for(let i=0;i<20;i++)s+=a[Math.floor(Math.random()*36)];G.hofId=s;}return G.hofId;}
 function hofItems(G){const best={};for(const h of G.honors||[]){if(!HOF_K.includes(h.kind)||!h.season||!h.week)continue;const wk=(h.season-1)*52+h.week;
     if(!best[h.kind]||wk<best[h.kind].wk)best[h.kind]={kind:h.kind,wk,f:(G.F[h.id]&&G.F[h.id].name)||""};}return Object.values(best);}
-async function hofPost(b){try{const r=await fetch("https://mtm-online.muaythaimoe.workers.dev/hof",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
+async function hofPost(b){if(!lbLive())return false;try{const r=await fetch("https://mtm-online.muaythaimoe.workers.dev/hof",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
 function hofSync(G){if(!G||!G.hof||!G.hof.on)return;const items=hofItems(G);G.hof.n=(G.honors||[]).length;hofPost({camp:hofId(G),name:G.hof.name,items});}
 function hofLoad(){UI.hofData=UI.hofData||null;UI.hofErr=false;try{fetch("https://mtm-online.muaythaimoe.workers.dev/hof").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok)UI.hofData=j.hof;else UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();}).catch(()=>{UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.hofErr=true;}}
 function hofFastHTML(){const D=UI.hofData,me=typeof G!=="undefined"&&G&&G.hofId?G.hofId.slice(0,8):null;
@@ -24583,6 +24612,8 @@ function lbStats(G){const cal=G.cal||[];let top=null;for(const f of Object.value
   return {name:lbName(G),fights:cal.length,wins:cal.filter(c=>c.res==="W").length,weeks:typeof gameWeek==="function"?gameWeek(G):G.week||0,lv:top?top.lvl||0:0,star:top?top.name:"",honors:(G.honors||[]).length};}
 const lbLive=()=>!!(ONL&&ONL.live)||(()=>{try{return !!localStorage.getItem("mtm_srv");}catch(e){return false;}})();
 let lbLast=0;
+/* v1.91.541: everything that WRITES to the server goes through lbLive() — test links, local servers and automated browsers read the boards but never send a camp to them */
+const netFetch=(url,opt,ms)=>{const c=typeof AbortController!=="undefined"?new AbortController():null,t=c&&setTimeout(()=>c.abort(),ms||8000);return fetch(url,c?{...opt,signal:c.signal}:opt).finally(()=>{if(t)clearTimeout(t);});};
 function lbSync(G,force){if(!G||!G.player||G.ended||!lbOn(G)||!lbLive())return;const now=Date.now();if(!force&&now-lbLast<120000)return;
   const st=lbStats(G),key=JSON.stringify(st);if(!force&&G.lb&&G.lb.sent===key)return;lbLast=now;
   if(!G.hofId){hofId(G);try{save();}catch(e){}} /* keep one id per save, or every visit would add the camp again */
@@ -24616,7 +24647,7 @@ function lbTitleSync(){if(typeof G!=="undefined"&&G||typeof loadSlot!=="function
   UI.lbMe=best.hofId;
   try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:best.hofId,...lbStats(best)})}).catch(()=>{}).finally(()=>lbLoad(true));}catch(e){lbLoad(true);}}
 if(typeof ACT!=="undefined"){
-  ACT.lboff=async()=>{if(!G)return;G.lb={off:1};save();try{await fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})});}catch(e){}
+  ACT.lboff=async()=>{if(!G)return;G.lb={off:1};save();if(lbLive())try{await fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})});}catch(e){}
     toast("Your camp is off the board");lbLoad(true);render();};
   ACT.lbon=()=>{if(!G)return;G.lb={off:0};save();lbLast=0;lbSync(G,true);toast("Your camp will be on the board in a few seconds");setTimeout(()=>lbLoad(true),2500);render();};}
 if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined")lbSync(G);}catch(e){}},30000);
@@ -25781,14 +25812,15 @@ const pvpName=G=>{try{return (typeof lbStats==="function"&&lbStats(G).name)||G.p
 function pvpTeam(G){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
 const pvpPower=T=>T.length?Math.round(T.reduce((n,f)=>n+ovr(f.a),0)/T.length*10)/10:0;
 function pvpPack(f){const a={};for(const [k] of ATTRS)a[k]=Math.round((f.a[k]||1)*10)/10;return {id:f.id,name:f.name,lv:f.lvl||1,st:fightStyle(f),a,sk:{...(f.skills||{})}};}
-async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial)return null;try{const r=await fetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
+const pvpNet=()=>typeof lbLive==="function"&&lbLive(); /* v1.91.541: test links and test bots never put a team on the live server; they fight the bot shadows */
+async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial||!pvpNet())return null;try{const r=await netFetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
   const j=r.ok?await r.json():null;if(j&&j.ok){const P=pvpS(G);P.r=j.rating;P.w=j.w;P.l=j.l;P.up=Date.now();return j;}}catch(e){}return null;}
 /* a bot shadow near our own power, so the list is never empty */
 function pvpBot(G,i,seed){const rng=mulberry32(seed+i*7919),T=pvpTeam(G),pw=pvpPower(T)||8,d=(rng()-.45)*1.6,sty=["power","pressure","counter","footwork","inside"];
   const team=[0,1,2].map(j=>{const a={};for(const [k] of ATTRS)a[k]=clamp(pw+d+(rng()*1.4-.7),3,25);const src=T[j%Math.max(1,T.length)];return {id:"",name:["Shadow One","Shadow Two","Shadow Three"][j],lv:Math.max(1,((src&&src.lvl)||8)+Math.round(d*2)),st:sty[Math.floor(rng()*5)],a,sk:{}};});
   return {c:"bot"+i,bot:1,name:PVP_BOT_NAMES[(seed+i)%PVP_BOT_NAMES.length],team,pw:Math.round((pw+d)*10)/10,r:Math.round(pvpS(G).r+d*60)};}
 async function pvpFind(G){const P=pvpS(G);UI.pvpBusy=1;render();let L=[];
-  try{if(!P.up||Date.now()-P.up>6*3600e3)await pvpUpload(G);const r=await fetch(`${PVP_URL}/pvp/match?camp=${encodeURIComponent(pvpCamp(G))}&r=${P.r|0}`);const j=r.ok?await r.json():null;if(j&&j.ok)L=j.opp||[];UI.pvpOff=!j;}catch(e){UI.pvpOff=1;}
+  if(!pvpNet())UI.pvpOff=1;else try{if(!P.up||Date.now()-P.up>6*3600e3)await pvpUpload(G);const r=await netFetch(`${PVP_URL}/pvp/match?camp=${encodeURIComponent(pvpCamp(G))}&r=${P.r|0}`);const j=r.ok?await r.json():null;if(j&&j.ok)L=j.opp||[];UI.pvpOff=!j;}catch(e){UI.pvpOff=1;}
   const seed=(G.seed||1)+P.day;for(let i=0;L.length<3;i++)L.push(pvpBot(G,i,seed));P.opp=L.slice(0,3);UI.pvpBusy=0;save();render();}
 /* the shadow fighters, built where the Ladder builds its own (q_lad_ ids are cleared after every bout) */
 function pvpFoe(G,o,i){const m=o.team[i%o.team.length],id=`q_lad_pv${i}`,a={};for(const [k] of ATTRS)a[k]=clamp(+m.a[k]||8,1,25);
@@ -25800,11 +25832,14 @@ function pvpFight(G,k,live){const P=pvpS(G),o=P.opp&&P.opp[k];if(!o||P.used>=(P.
   P.used++;ladClean(G);const foes=[0,1,2].slice(0,Math.max(1,o.team.length)).map(i=>pvpFoe(G,o,i));UI.modal=null;
   ladRelay(ours,foes,3,live,"pvp",res=>{ladClean(G);pvpDone(G,o,res);});if(!live)render();}
 async function pvpDone(G,o,res){const P=pvpS(G),win=!!res.win;let got=win?PVP_WIN:PVP_LOSS;if(win&&!P.first){P.first=1;got+=PVP_FIRST;}shopGain(G,"pvp",got);
-  if(win)P.w=(P.w||0)+1;else P.l=(P.l||0)+1;let d=0;
-  if(!o.bot){try{const r=await fetch(PVP_URL+"/pvp/result",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),opp:o.c,win:win?1:0})});const j=r.ok?await r.json():null;if(j&&j.ok){d=j.d;P.r=j.rating;}}catch(e){}}
-  else{const E=1/(1+Math.pow(10,((o.r||1000)-P.r)/400));d=Math.round(16*((win?1:0)-E));P.r=Math.max(0,P.r+d);} /* bots move the local rating half as much */
+  if(win)P.w=(P.w||0)+1;else P.l=(P.l||0)+1;let d=0;const net=!o.bot&&pvpNet();
+  if(o.bot){const E=1/(1+Math.pow(10,((o.r||1000)-P.r)/400));d=Math.round(16*((win?1:0)-E));P.r=Math.max(0,P.r+d);} /* bots move the local rating half as much */
   P.best=Math.max(P.best||0,P.r);P.opp=(P.opp||[]).filter(x=>x!==o);save();
-  UI.modal={type:"pvpres",o:{name:o.name,bot:o.bot},res,got,d};render();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}}
+  /* v1.91.541: the result shows at once; the rating fills in when the server answers (it used to wait on a slow connection with nothing on screen) */
+  const m={type:"pvpres",o:{name:o.name,bot:o.bot},res,got,d,wait:net?1:0,off:!o.bot&&!net?1:0};UI.modal=m;render();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}
+  if(!net)return;let ok=0;
+  try{const r=await netFetch(PVP_URL+"/pvp/result",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),opp:o.c,win:win?1:0})});const j=r.ok?await r.json():null;if(j&&j.ok){m.d=j.d;P.r=j.rating;P.best=Math.max(P.best||0,P.r);ok=1;save();}}catch(e){}
+  m.wait=0;if(!ok)m.off=1;if(UI.modal===m)render();}
 TIER.pvp={name:"Shadow Battle",win:0,lose:0,rep:0,off:1};
 /* ---- windows ---- */
 function pvpFace(id,dark){const src=id&&typeof faceSrc==="function"?faceSrc(id,"angry"):"";return src?`<img class="pvface${dark?" shadow":""}" src="${src}" alt="" onerror="this.remove()">`:`<span class="pvface shadow">?</span>`;}
@@ -25828,7 +25863,7 @@ function pvpHTML(m){const P=pvpS(G),T=pvpTeam(G),left=(P.max||PVP_DAY)-P.used,ta
 function pvpResHTML(m){const {o,res,got,d}=m,win=!!res.win;
   const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"")}</b> ${r.w==="A"?"Win":r.w==="B"?"Loss":"Draw"}${r.ko?" (KO)":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}</li>`).join("");
   return `<div class="ladres ${win?"win":"lose"}"><span class="ladn">Shadow Battle · ${esc(o.name)}</span><h2>${win?"Shadow beaten!":"Lost to the shadow"}</h2>
-    <p class="meta">Rating ${d>=0?"+":""}${d} → ${pvpS(G).r|0}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} Battle Marks</span></div></div>
+    <p class="meta">${m.wait?"Rating: sending the result…":m.off?`Rating unchanged at ${pvpS(G).r|0} · Couldn't send the result to the server`:`Rating ${d>=0?"+":""}${d} → ${pvpS(G).r|0}`}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} Battle Marks</span></div></div>
     <div class="mfoot"><button class="btn gold" data-act="pvpopen">Back to Shadow Battles</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
 if(typeof UPG_MODAL!=="undefined"){UPG_MODAL.pvp=pvpHTML;UPG_MODAL.pvpres=pvpResHTML;}
 function pvpTopLoad(){UI.pvpTop=null;try{fetch(`${PVP_URL}/pvp/top?camp=${encodeURIComponent(pvpCamp(G))}`).then(r=>r.ok?r.json():null).then(j=>{UI.pvpTop=j&&j.ok?j:{err:1};render();}).catch(()=>{UI.pvpTop={err:1};render();});}catch(e){UI.pvpTop={err:1};}}

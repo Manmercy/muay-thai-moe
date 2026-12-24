@@ -43,7 +43,7 @@ const hofWk=wk=>`ปีที่ ${Math.floor((wk-1)/52)+1} สัปดาห�
 function hofId(G){if(!G.hofId){const a="abcdefghijklmnopqrstuvwxyz0123456789";let s="";for(let i=0;i<20;i++)s+=a[Math.floor(Math.random()*36)];G.hofId=s;}return G.hofId;}
 function hofItems(G){const best={};for(const h of G.honors||[]){if(!HOF_K.includes(h.kind)||!h.season||!h.week)continue;const wk=(h.season-1)*52+h.week;
     if(!best[h.kind]||wk<best[h.kind].wk)best[h.kind]={kind:h.kind,wk,f:(G.F[h.id]&&G.F[h.id].name)||""};}return Object.values(best);}
-async function hofPost(b){try{const r=await fetch("https://mtm-online.muaythaimoe.workers.dev/hof",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
+async function hofPost(b){if(!lbLive())return false;try{const r=await fetch("https://mtm-online.muaythaimoe.workers.dev/hof",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
 function hofSync(G){if(!G||!G.hof||!G.hof.on)return;const items=hofItems(G);G.hof.n=(G.honors||[]).length;hofPost({camp:hofId(G),name:G.hof.name,items});}
 function hofLoad(){UI.hofData=UI.hofData||null;UI.hofErr=false;try{fetch("https://mtm-online.muaythaimoe.workers.dev/hof").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok)UI.hofData=j.hof;else UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();}).catch(()=>{UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.hofErr=true;}}
 function hofFastHTML(){const D=UI.hofData,me=typeof G!=="undefined"&&G&&G.hofId?G.hofId.slice(0,8):null;
@@ -80,6 +80,8 @@ function lbStats(G){const cal=G.cal||[];let top=null;for(const f of Object.value
   return {name:lbName(G),fights:cal.length,wins:cal.filter(c=>c.res==="W").length,weeks:typeof gameWeek==="function"?gameWeek(G):G.week||0,lv:top?top.lvl||0:0,star:top?top.name:"",honors:(G.honors||[]).length};}
 const lbLive=()=>!!(ONL&&ONL.live)||(()=>{try{return !!localStorage.getItem("mtm_srv");}catch(e){return false;}})();
 let lbLast=0;
+/* v1.91.541: everything that WRITES to the server goes through lbLive() — test links, local servers and automated browsers read the boards but never send a camp to them */
+const netFetch=(url,opt,ms)=>{const c=typeof AbortController!=="undefined"?new AbortController():null,t=c&&setTimeout(()=>c.abort(),ms||8000);return fetch(url,c?{...opt,signal:c.signal}:opt).finally(()=>{if(t)clearTimeout(t);});};
 function lbSync(G,force){if(!G||!G.player||G.ended||!lbOn(G)||!lbLive())return;const now=Date.now();if(!force&&now-lbLast<120000)return;
   const st=lbStats(G),key=JSON.stringify(st);if(!force&&G.lb&&G.lb.sent===key)return;lbLast=now;
   if(!G.hofId){hofId(G);try{save();}catch(e){}} /* keep one id per save, or every visit would add the camp again */
@@ -113,7 +115,7 @@ function lbTitleSync(){if(typeof G!=="undefined"&&G||typeof loadSlot!=="function
   UI.lbMe=best.hofId;
   try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:best.hofId,...lbStats(best)})}).catch(()=>{}).finally(()=>lbLoad(true));}catch(e){lbLoad(true);}}
 if(typeof ACT!=="undefined"){
-  ACT.lboff=async()=>{if(!G)return;G.lb={off:1};save();try{await fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})});}catch(e){}
+  ACT.lboff=async()=>{if(!G)return;G.lb={off:1};save();if(lbLive())try{await fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})});}catch(e){}
     toast("เอาค่ายของคุณออกจากกระดานแล้ว");lbLoad(true);render();};
   ACT.lbon=()=>{if(!G)return;G.lb={off:0};save();lbLast=0;lbSync(G,true);toast("ค่ายของคุณจะขึ้นกระดานในไม่กี่วินาที");setTimeout(()=>lbLoad(true),2500);render();};}
 if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined")lbSync(G);}catch(e){}},30000);

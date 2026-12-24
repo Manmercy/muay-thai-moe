@@ -49609,5 +49609,14 @@
  "ส่งการ์ดค่าย · รับเศษดาว ✦130": "Send my camp card · get ✦130",
  "<p class=\"meta center\">ครูได้รับการ์ดแล้ว ลุ้นผล 5 ม.ค. นะ</p>": "<p class=\"meta center\">Got your card. Results on 5 Jan!</p>",
  "ตำไปฟังฝนหยดบนผ้าใบไป": "Pounding away to the rain on the awning",
- "คนดูมวยเลิกแล้ว หิวกันทุกคน": "The fight crowd is out, and everyone's hungry"
+ "คนดูมวยเลิกแล้ว หิวกันทุกคน": "The fight crowd is out, and everyone's hungry",
+ "ใช่ค่ะ! ตีห้าเจอกันหน้าค่ายนะคะ ": "Yes! Five a.m. at the camp gate, ",
+ "บันทึกไม่ได้ ที่เก็บข้อมูลของเบราว์เซอร์เต็ม · สำรองเซฟเป็นไฟล์ที่หน้าตั้งค่าไว้ก่อน": "Couldn't save: this browser's storage is full · Back up your save as a file in Settings first",
+ "<div class=\"px\"><h3>เกมนี้เปิดอยู่อีกหน้าต่าง</h3><p>เซฟล่าสุดอยู่ที่หน้าต่างนั้น หน้านี้หยุดบันทึกไว้แล้ว เพื่อไม่ให้ทับของใหม่</p><div class=\"ctrl\"><button class=\"btn primary\" type=\"button\" data-tab=\"load\">โหลดเซฟล่าสุด</button><button class=\"btn\" type=\"button\" data-tab=\"here\">เล่นหน้านี้แทน</button></div></div>": "<div class=\"px\"><h3>This game is open in another tab</h3><p>The latest save is in that tab. This page has stopped saving so it won't overwrite it.</p><div class=\"ctrl\"><button class=\"btn primary\" type=\"button\" data-tab=\"load\">Load the latest save</button><button class=\"btn\" type=\"button\" data-tab=\"here\">Play here instead</button></div></div>",
+ "พิมพ์โค้ดในช่องก่อน แล้วค่อยกดใช้โค้ด": "Type a code in the box first, then tap Redeem",
+ " · ส่งผลขึ้นเซิร์ฟเวอร์ไม่ได้": " · Couldn't send the result to the server",
+ "เรตติ้งเท่าเดิม ": "Rating unchanged at ",
+ "เรตติ้ง กำลังส่งผล…": "Rating: sending the result…",
+ "กัน!": "!",
+ "สวัสดีค่ะทุกคน วันนี้มาเยี่ยมค่ายศิริชัยสาขา": "Hi everyone! Today we're visiting the Sirichai branch in "
 }
