@@ -23,7 +23,7 @@ async function api(m,p,b){for(let n=0;n<5;n++){const r=await fetch(API+p,{method
   if(r.status===429){const j=await r.json().catch(()=>({}));await new Promise(z=>setTimeout(z,((j.retry_after||1)*1000)+250));continue;}
   const t=await r.text();if(!r.ok)throw new Error(m+' '+p+' → '+r.status+' '+t.slice(0,200));return t?JSON.parse(t):null;}throw new Error('rate limited');}
 (async()=>{const g=(await api('GET','/users/@me/guilds'))[0],all=(await api('GET','/guilds/'+g.id+'/channels')).filter(c=>c.type===0||c.type===5||c.type===15);
-  const ch=all.find(c=>c.name===want)||all.find(c=>c.name.includes(want));if(!ch){console.error('room not found: '+want);process.exit(1);}
+  const ch=all.find(c=>c.name===want)||all.find(c=>c.name.includes(want));if(!ch){console.log('::error::room not found: '+want);process.exit(1);}
   /* --look: write discord/comic-room.json — which comics are already in the room. The repo is public: no names, and members' own text is never saved */
   if(LOOK){const KNOWN=JSON.parse(fs.readFileSync(path.join(ROOT,'discord','comic-index.json'),'utf8')),n=x=>String(x||'').replace(/[^\u0E00-\u0E7Fa-zA-Z0-9]/g,'');
     let ms=[];if(ch.type===15){const th=((await api('GET','/guilds/'+g.id+'/threads/active')).threads||[]).concat((await api('GET','/channels/'+ch.id+'/threads/archived/public?limit=50')).threads||[]).filter(t=>t.parent_id===ch.id);
@@ -37,4 +37,4 @@ async function api(m,p,b){for(let n=0;n<5;n++){const r=await fetch(API+p,{method
   const old=ch.type===15?[]:await api('GET','/channels/'+ch.id+'/messages?limit=50');if(old.some(m=>(m.embeds||[]).some(e=>e.footer&&(e.footer.text||'').endsWith('· '+P.id)))){console.log(P.id+' is already posted');return;}
   for(const i of P.imgs){let ok=false;for(let n=0;n<36&&!ok;n++){try{ok=(await fetch(SITE+i+'?t='+Date.now(),{method:'HEAD'})).ok;}catch(e){}if(!ok)await new Promise(z=>setTimeout(z,10000));}if(!ok){console.error('picture is not live: '+i);process.exit(1);}}
   if(ch.type===15)await api('POST','/channels/'+ch.id+'/threads',{name:P.title,message:body});else await api('POST','/channels/'+ch.id+'/messages',body);console.log('posted '+P.id+' in '+ch.name);
-})().catch(e=>{console.error(e.message);process.exit(1);});
+})().catch(e=>{console.log('::error::'+e.message);process.exit(1);});
