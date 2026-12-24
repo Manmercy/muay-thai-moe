@@ -213,6 +213,8 @@ export default {
          the camp card goes to a staff-only Discord room, never a public one. One entry per camp (a new card replaces the old one),
          at most once every 6 hours per camp and 4 a day per address. The picture must be the game's 1080×1350 JPEG. */
       if (p === "/show" && req.method === "POST") {
+        // 24 Dec: only from the live game — test bots on local servers were posting cards into the staff room
+        if (req.headers.get("Origin") !== ORIGINS[0]) return json(req, { ok: false, error: "origin" }, 403);
         const b = await body(req, 1400000), id = await who(req);
         const camp = String(b.camp || "");
         if (!/^[a-z0-9]{20}$/.test(camp)) return json(req, { ok: false, error: "camp" }, 400);
