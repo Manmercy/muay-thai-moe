@@ -26,12 +26,12 @@ const ccOpt=()=>{UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};return 
 function campCardHTML(){const o=ccOpt();
   const chip=(act,v,lab,on,ttl)=>`<button class="ccchip${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
   return `<h2>Camp Card</h2>
-   <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>${o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 The camp as it was when you snapped it · want a new moment? Close this and tap 📸 on Home again"}</p>`:""}
+   <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>${o.ltr?xshowHTML():""}${!o.ltr&&o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 The camp as it was when you snapped it · want a new moment? Close this and tap 📸 on Home again"}</p>`:""}
    <div class="ccopts">
     <div class="ccrow">${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"The camp as it was when you took the shot")+'<span class="ccsep"></span>':""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!o.snap&&!!o.lineup,o.lineup?"Line up & cheer":"Training as usual")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 Save sticker PNG</button>
-   <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>${xshowHTML()}`;}
+   <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>${o.ltr?"":xshowHTML()}`;} /* v1.91.539: ltr = opened from Kru Daeng's letter — the send question sits right under the card, no scrolling */
 /* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
    the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
    First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */

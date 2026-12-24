@@ -923,6 +923,20 @@ function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!x
   addMail(G,{kind:"event",ev:"xfun",from:"Kru Daeng",title:"Your Christmas gift is waiting in the finale",
     body:"This year I had funny costumes made for everyone in camp: a Christmas tree, a snowman, a reindeer, a gift box, gingerbread, a bell and a penguin. You can wear them in training and in fights. Fill the Christmas happiness bar, then come watch Christmas night at camp. Your gift is waiting there · And the costume party photo I sneaked, I've put in this letter. It's a free card for every camp"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+/* v1.91.539 (Man, 24 Dec: "an invitation letter with a button"): Kru Daeng asks every story save, once, to send its camp card — quietly in the mailbox, live site only.
+   The button opens the card with the send question ready. Settled once sent; the letter leaves by itself when sending closes. */
+function xcardMail(G){if(!G||G.casual||G.trial||!G.flags||G.flags.xcardMail||G.flags.xshow||!xshowOn()||!((G.season||1)>1||G.week>=3))return;G.flags.xcardMail=1;
+  addMail(G,{kind:"event",ev:"xcard",from:"Kru Daeng",title:"Let me see your camp",
+    body:"Manager, this Christmas I want to see everyone's camp. Finished decorating or not, send it over. Only the staff will see it; I won't post it anywhere. On 5 January I'll draw 3 camps to win the Christmas Best Camp prize, right in the game."});}
+{const _f=fixSave;fixSave=function(){const g=_f.apply(this,arguments);try{xcardMail(g||arguments[0]);}catch(e){console.error("xcard mail",e);}return g;};}
+{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{xcardMail(G);}catch(e){}return r;};}
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="xcard")return _a(m);const F=G.flags||{};
+  if(F.xshow)return `<p class="meta center">Got your card. Results on 5 Jan!</p>`;if(!xshowOn())return `<p class="meta center">Expired</p>`;
+  return `<button class="btn primary" data-act="xcardgo">${F.xcamp?"Send my camp card":"Send my camp card · get ✦130"}</button>`;};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.ev==="xcard"?"":_k(m);};}
+{const _s=evMailSweep;evMailSweep=function(G){_s(G);if(G&&G.mail&&Date.now()>=XSHOW_END&&G.mail.some(m=>m.ev==="xcard"))G.mail=G.mail.filter(m=>m.ev!=="xcard");};}
+{const _c=ACT.showcase;ACT.showcase=function(){ccOpt().ltr=0;return _c.apply(this,arguments);};}
+ACT.xcardgo=()=>{ACT.showcase({});if(xshowOn()){const o=ccOpt();o.ask=o.ltr=1;render();}};
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
 
 /* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */

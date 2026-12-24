@@ -9060,12 +9060,12 @@ const ccOpt=()=>{UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};return 
 function campCardHTML(){const o=ccOpt();
   const chip=(act,v,lab,on,ttl)=>`<button class="ccchip${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
   return `<h2>ジム自慢カード</h2>
-   <div class="ccprev"><img id="ccardimg" alt="ムエタイジムのカード" src=""><div class="ccwait">カードを描いています…</div></div>${o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 撮影した瞬間のジム · 別の瞬間がよければ、閉じてからホームの📸をもう一度押す"}</p>`:""}
+   <div class="ccprev"><img id="ccardimg" alt="ムエタイジムのカード" src=""><div class="ccwait">カードを描いています…</div></div>${o.ltr?xshowHTML():""}${!o.ltr&&o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 撮影した瞬間のジム · 別の瞬間がよければ、閉じてからホームの📸をもう一度押す"}</p>`:""}
    <div class="ccopts">
     <div class="ccrow">${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"撮影した瞬間のジム")+'<span class="ccsep"></span>':""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!o.snap&&!!o.lineup,o.lineup?"並んでガッツポーズ":"いつもの練習")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 PNGステッカーを保存</button>
-   <p class="meta center ccnote">背景は透明、そのままストーリーに貼れる · 画像を長押ししても保存できる</p>${xshowHTML()}`;}
+   <p class="meta center ccnote">背景は透明、そのままストーリーに貼れる · 画像を長押ししても保存できる</p>${o.ltr?"":xshowHTML()}`;} /* v1.91.539: ltr = opened from Kru Daeng's letter — the send question sits right under the card, no scrolling */
 /* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
    the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
    First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
@@ -9556,7 +9556,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.538";
+const VERSION="1.91.539";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -22319,6 +22319,20 @@ function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!x
   addMail(G,{kind:"event",ev:"xfun",from:"クルー・デーン",title:"Your Christmas gift is waiting in the finale",
     body:"This year I had funny costumes made for everyone in camp: a Christmas tree, a snowman, a reindeer, a gift box, gingerbread, a bell and a penguin. You can wear them in training and in fights. Fill the Christmas happiness bar, then come watch Christmas night at camp. Your gift is waiting there · And the costume party photo I sneaked, I've put in this letter. It's a free card for every camp"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+/* v1.91.539 (Man, 24 Dec: "an invitation letter with a button"): Kru Daeng asks every story save, once, to send its camp card — quietly in the mailbox, live site only.
+   The button opens the card with the send question ready. Settled once sent; the letter leaves by itself when sending closes. */
+function xcardMail(G){if(!G||G.casual||G.trial||!G.flags||G.flags.xcardMail||G.flags.xshow||!xshowOn()||!((G.season||1)>1||G.week>=3))return;G.flags.xcardMail=1;
+  addMail(G,{kind:"event",ev:"xcard",from:"クルー・デーン",title:"ジムを見せてくれ",
+    body:"マネージャー、今年のクリスマスはみんなのジムが見たいんだ。飾りつけが途中でもかまわん、送ってくれ。見るのはスタッフだけで、どこにも投稿しない。1月5日に抽選で3つのジムを選び、クリスマスのベストジム賞をゲーム内で贈るぞ。"});}
+{const _f=fixSave;fixSave=function(){const g=_f.apply(this,arguments);try{xcardMail(g||arguments[0]);}catch(e){console.error("xcard mail",e);}return g;};}
+{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{xcardMail(G);}catch(e){}return r;};}
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="xcard")return _a(m);const F=G.flags||{};
+  if(F.xshow)return `<p class="meta center">カードは受け取ったぞ。結果は1月5日だ</p>`;if(!xshowOn())return `<p class="meta center">期限切れです</p>`;
+  return `<button class="btn primary" data-act="xcardgo">${F.xcamp?"ジムカードを送る":"カードを送る · ✦130"}</button>`;};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.ev==="xcard"?"":_k(m);};}
+{const _s=evMailSweep;evMailSweep=function(G){_s(G);if(G&&G.mail&&Date.now()>=XSHOW_END&&G.mail.some(m=>m.ev==="xcard"))G.mail=G.mail.filter(m=>m.ev!=="xcard");};}
+{const _c=ACT.showcase;ACT.showcase=function(){ccOpt().ltr=0;return _c.apply(this,arguments);};}
+ACT.xcardgo=()=>{ACT.showcase({});if(xshowOn()){const o=ccOpt();o.ask=o.ltr=1;render();}};
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
 
 /* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */

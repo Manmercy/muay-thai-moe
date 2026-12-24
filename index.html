@@ -2809,7 +2809,7 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 .ccchip.on{background:#ffd34a;transform:translateY(1px);box-shadow:0 1px 0 #1b1230}
 .ccsw{width:2rem;height:2rem;padding:0;border:2px solid #1b1230;border-radius:0;cursor:pointer;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 2px 0 #1b1230}
 .ccsw.on{outline:3px solid #ffd34a;outline-offset:1px}
-.m-showcase .ccsave{width:100%}.m-showcase .ccsend{width:100%;margin-top:.55rem}.ccsend-ask{margin-top:.55rem;padding:.7rem .8rem;border:2px solid #c9a23c;border-radius:8px;background:rgba(232,192,64,.08)}.ccsend-ask b{display:block;margin-bottom:.25rem}.ccsend-ask p{margin:.2rem 0;font-size:.78rem;line-height:1.45}.ccsend-row{display:flex;gap:.5rem;margin-top:.5rem}.ccsend-row .btn{flex:1}.m-showcase .ccnote{margin:.3rem 0 0;font-size:.72rem}
+.lact>.meta.center{flex:1}.m-showcase .ccsave{width:100%}.m-showcase .ccsend{width:100%;margin-top:.55rem}.ccsend-ask{margin-top:.55rem;padding:.7rem .8rem;border:2px solid #c9a23c;border-radius:8px;background:rgba(232,192,64,.08)}.ccsend-ask b{display:block;margin-bottom:.25rem}.ccsend-ask p{margin:.2rem 0;font-size:.78rem;line-height:1.45}.ccsend-row{display:flex;gap:.5rem;margin-top:.5rem}.ccsend-row .btn{flex:1}.m-showcase .ccnote{margin:.3rem 0 0;font-size:.72rem}
 /* v1.91.204 400 m pace button */
 .mbtn.L.run.pz-ok{background:#2f8a4a}.mbtn.L.run.pz-hot{background:#d9782b}.mbtn.L.run.pz-slow{background:#6a4a8a}
 .mbtn.L.run.pz-ok,.mbtn.L.run.pz-hot,.mbtn.L.run.pz-slow{box-shadow:0 0 0 calc(var(--bp,0)*7px) rgba(255,255,255,calc(var(--bp,0)*.55)),inset 0 0 0 3px rgba(255,255,255,calc(var(--bp,0)*.8))}
@@ -15160,12 +15160,12 @@ const ccOpt=()=>{UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};return 
 function campCardHTML(){const o=ccOpt();
   const chip=(act,v,lab,on,ttl)=>`<button class="ccchip${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
   return `<h2>การ์ดอวดค่าย</h2>
-   <div class="ccprev"><img id="ccardimg" alt="การ์ดค่ายมวย" src=""><div class="ccwait">กำลังวาดการ์ด…</div></div>${o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 ภาพค่ายตอนที่กดถ่าย · อยากได้จังหวะใหม่ ปิดแล้วกด 📸 ที่หน้าหลักอีกครั้ง"}</p>`:""}
+   <div class="ccprev"><img id="ccardimg" alt="การ์ดค่ายมวย" src=""><div class="ccwait">กำลังวาดการ์ด…</div></div>${o.ltr?xshowHTML():""}${!o.ltr&&o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 ภาพค่ายตอนที่กดถ่าย · อยากได้จังหวะใหม่ ปิดแล้วกด 📸 ที่หน้าหลักอีกครั้ง"}</p>`:""}
    <div class="ccopts">
     <div class="ccrow">${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"ภาพค่ายตอนที่กดถ่าย")+'<span class="ccsep"></span>':""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!o.snap&&!!o.lineup,o.lineup?"เรียงแถวชูมือ":"ซ้อมตามปกติ")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 บันทึกสติกเกอร์ PNG</button>
-   <p class="meta center ccnote">พื้นหลังใส แปะสตอรี่ได้เลย · กดค้างที่รูปก็บันทึกได้</p>${xshowHTML()}`;}
+   <p class="meta center ccnote">พื้นหลังใส แปะสตอรี่ได้เลย · กดค้างที่รูปก็บันทึกได้</p>${o.ltr?"":xshowHTML()}`;} /* v1.91.539: ltr = opened from Kru Daeng's letter — the send question sits right under the card, no scrolling */
 /* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
    the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
    First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
@@ -15656,7 +15656,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.538";
+const VERSION="1.91.539";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -28418,6 +28418,20 @@ function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!x
   addMail(G,{kind:"event",ev:"xfun",from:"ครูแดง",title:"ของขวัญคริสต์มาสรออยู่ในฉากจบ",
     body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น · ส่วนรูปปาร์ตี้ชุดตลกที่ข้าแอบถ่ายไว้ ข้าแนบมาในจดหมายนี้เลย เป็นการ์ดให้ทุกค่ายฟรี"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+/* v1.91.539 (Man, 24 Dec: "an invitation letter with a button"): Kru Daeng asks every story save, once, to send its camp card — quietly in the mailbox, live site only.
+   The button opens the card with the send question ready. Settled once sent; the letter leaves by itself when sending closes. */
+function xcardMail(G){if(!G||G.casual||G.trial||!G.flags||G.flags.xcardMail||G.flags.xshow||!xshowOn()||!((G.season||1)>1||G.week>=3))return;G.flags.xcardMail=1;
+  addMail(G,{kind:"event",ev:"xcard",from:"ครูแดง",title:"ขอครูดูค่ายหน่อย",
+    body:"ผู้จัดการ คริสต์มาสปีนี้ครูอยากเห็นค่ายของทุกคน แต่งเสร็จหรือยังไม่เสร็จก็ส่งมาเถอะ เห็นแค่ทีมงาน ครูไม่เอาไปโพสต์ที่ไหน วันที่ 5 ม.ค. ครูจะสุ่ม 3 ค่าย รับรางวัลค่ายสวยประจำคริสต์มาสในเกมเลย"});}
+{const _f=fixSave;fixSave=function(){const g=_f.apply(this,arguments);try{xcardMail(g||arguments[0]);}catch(e){console.error("xcard mail",e);}return g;};}
+{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{xcardMail(G);}catch(e){}return r;};}
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="xcard")return _a(m);const F=G.flags||{};
+  if(F.xshow)return `<p class="meta center">ครูได้รับการ์ดแล้ว ลุ้นผล 5 ม.ค. นะ</p>`;if(!xshowOn())return `<p class="meta center">หมดเวลาแล้ว</p>`;
+  return `<button class="btn primary" data-act="xcardgo">${F.xcamp?"ส่งการ์ดค่าย":"ส่งการ์ดค่าย · รับเศษดาว ✦130"}</button>`;};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.ev==="xcard"?"":_k(m);};}
+{const _s=evMailSweep;evMailSweep=function(G){_s(G);if(G&&G.mail&&Date.now()>=XSHOW_END&&G.mail.some(m=>m.ev==="xcard"))G.mail=G.mail.filter(m=>m.ev!=="xcard");};}
+{const _c=ACT.showcase;ACT.showcase=function(){ccOpt().ltr=0;return _c.apply(this,arguments);};}
+ACT.xcardgo=()=>{ACT.showcase({});if(xshowOn()){const o=ccOpt();o.ask=o.ltr=1;render();}};
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
 
 /* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */
@@ -33263,7 +33277,7 @@ if(typeof window!=="undefined"){const _r=render;render=function(){const r=_r.app
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="2aba62be73";
+var B="a547e2d3c3";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja")L="th";

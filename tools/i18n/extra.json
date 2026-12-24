@@ -49602,5 +49602,10 @@
  "…ฝนตกหนัก หินถี่กว่าเดิม กดซ้ายขวาหรือลากนิ้วหลบ ลมมาเมื่อไหร่ กด กางใบ พี่จะบอกทางทางวิทยุ": "…Heavy rain, and more rocks this time. Left and right, or drag, to dodge. When the wind comes, press Sail. My brother will guide us on the radio",
  "แตะตอนบั้งไฟตั้งตรง แล้วแตะอีกทีตอนดินปืนถึงช่องทองเด้อ! ตอนอยู่บนฟ้า แตะให้ตรงวงแหวน ได้แถมอีกนิด": "Tap when the rocket stands straight, then tap again when the powder reaches the gold! Up in the sky, tap as the ring closes for a little extra",
  "เร็วไปนิด": "A bit early",
- "<button class=\"btn primary\" data-mstap>กดตรงจุด!</button>": "<button class=\"btn primary\" data-mstap>Press the point!</button>"
+ "<button class=\"btn primary\" data-mstap>กดตรงจุด!</button>": "<button class=\"btn primary\" data-mstap>Press the point!</button>",
+ "ขอครูดูค่ายหน่อย": "Let me see your camp",
+ "ผู้จัดการ คริสต์มาสปีนี้ครูอยากเห็นค่ายของทุกคน แต่งเสร็จหรือยังไม่เสร็จก็ส่งมาเถอะ เห็นแค่ทีมงาน ครูไม่เอาไปโพสต์ที่ไหน วันที่ 5 ม.ค. ครูจะสุ่ม 3 ค่าย รับรางวัลค่ายสวยประจำคริสต์มาสในเกมเลย": "Manager, this Christmas I want to see everyone's camp. Finished decorating or not, send it over. Only the staff will see it; I won't post it anywhere. On 5 January I'll draw 3 camps to win the Christmas Best Camp prize, right in the game.",
+ "ส่งการ์ดค่าย": "Send my camp card",
+ "ส่งการ์ดค่าย · รับเศษดาว ✦130": "Send my camp card · get ✦130",
+ "<p class=\"meta center\">ครูได้รับการ์ดแล้ว ลุ้นผล 5 ม.ค. นะ</p>": "<p class=\"meta center\">Got your card. Results on 5 Jan!</p>"
 }

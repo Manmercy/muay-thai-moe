@@ -26,12 +26,12 @@ const ccOpt=()=>{UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};return 
 function campCardHTML(){const o=ccOpt();
   const chip=(act,v,lab,on,ttl)=>`<button class="ccchip${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
   return `<h2>ジム自慢カード</h2>
-   <div class="ccprev"><img id="ccardimg" alt="ムエタイジムのカード" src=""><div class="ccwait">カードを描いています…</div></div>${o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 撮影した瞬間のジム · 別の瞬間がよければ、閉じてからホームの📸をもう一度押す"}</p>`:""}
+   <div class="ccprev"><img id="ccardimg" alt="ムエタイジムのカード" src=""><div class="ccwait">カードを描いています…</div></div>${o.ltr?xshowHTML():""}${!o.ltr&&o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 撮影した瞬間のジム · 別の瞬間がよければ、閉じてからホームの📸をもう一度押す"}</p>`:""}
    <div class="ccopts">
     <div class="ccrow">${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"撮影した瞬間のジム")+'<span class="ccsep"></span>':""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!o.snap&&!!o.lineup,o.lineup?"並んでガッツポーズ":"いつもの練習")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 PNGステッカーを保存</button>
-   <p class="meta center ccnote">背景は透明、そのままストーリーに貼れる · 画像を長押ししても保存できる</p>${xshowHTML()}`;}
+   <p class="meta center ccnote">背景は透明、そのままストーリーに貼れる · 画像を長押ししても保存できる</p>${o.ltr?"":xshowHTML()}`;} /* v1.91.539: ltr = opened from Kru Daeng's letter — the send question sits right under the card, no scrolling */
 /* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
    the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
    First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */

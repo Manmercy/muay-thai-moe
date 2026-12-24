@@ -923,6 +923,20 @@ function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!x
   addMail(G,{kind:"event",ev:"xfun",from:"ครูแดง",title:"ของขวัญคริสต์มาสรออยู่ในฉากจบ",
     body:"ปีนี้ข้าสั่งตัดชุดตลก ๆ ให้ทุกคนในค่าย ต้นคริสต์มาส ตุ๊กตาหิมะ กวาง กล่องของขวัญ คุกกี้ขิง ระฆัง เพนกวิน ใส่ได้ทั้งตอนซ้อมและตอนชก เติมความสุขคริสต์มาสให้เต็มหลอด แล้วมาดูฉากคืนคริสต์มาสที่ค่าย ของขวัญรออยู่ตรงนั้น · ส่วนรูปปาร์ตี้ชุดตลกที่ข้าแอบถ่ายไว้ ข้าแนบมาในจดหมายนี้เลย เป็นการ์ดให้ทุกค่ายฟรี"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+/* v1.91.539 (Man, 24 Dec: "an invitation letter with a button"): Kru Daeng asks every story save, once, to send its camp card — quietly in the mailbox, live site only.
+   The button opens the card with the send question ready. Settled once sent; the letter leaves by itself when sending closes. */
+function xcardMail(G){if(!G||G.casual||G.trial||!G.flags||G.flags.xcardMail||G.flags.xshow||!xshowOn()||!((G.season||1)>1||G.week>=3))return;G.flags.xcardMail=1;
+  addMail(G,{kind:"event",ev:"xcard",from:"ครูแดง",title:"ขอครูดูค่ายหน่อย",
+    body:"ผู้จัดการ คริสต์มาสปีนี้ครูอยากเห็นค่ายของทุกคน แต่งเสร็จหรือยังไม่เสร็จก็ส่งมาเถอะ เห็นแค่ทีมงาน ครูไม่เอาไปโพสต์ที่ไหน วันที่ 5 ม.ค. ครูจะสุ่ม 3 ค่าย รับรางวัลค่ายสวยประจำคริสต์มาสในเกมเลย"});}
+{const _f=fixSave;fixSave=function(){const g=_f.apply(this,arguments);try{xcardMail(g||arguments[0]);}catch(e){console.error("xcard mail",e);}return g;};}
+{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{xcardMail(G);}catch(e){}return r;};}
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="xcard")return _a(m);const F=G.flags||{};
+  if(F.xshow)return `<p class="meta center">ครูได้รับการ์ดแล้ว ลุ้นผล 5 ม.ค. นะ</p>`;if(!xshowOn())return `<p class="meta center">หมดเวลาแล้ว</p>`;
+  return `<button class="btn primary" data-act="xcardgo">${F.xcamp?"ส่งการ์ดค่าย":"ส่งการ์ดค่าย · รับเศษดาว ✦130"}</button>`;};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.ev==="xcard"?"":_k(m);};}
+{const _s=evMailSweep;evMailSweep=function(G){_s(G);if(G&&G.mail&&Date.now()>=XSHOW_END&&G.mail.some(m=>m.ev==="xcard"))G.mail=G.mail.filter(m=>m.ev!=="xcard");};}
+{const _c=ACT.showcase;ACT.showcase=function(){ccOpt().ltr=0;return _c.apply(this,arguments);};}
+ACT.xcardgo=()=>{ACT.showcase({});if(xshowOn()){const o=ccOpt();o.ask=o.ltr=1;render();}};
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
 
 /* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */
