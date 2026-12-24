@@ -109,7 +109,7 @@ const STORY_ARCS=[
    {k:"h",opt:1,side:1,g:"After the Naka League",t:"Four champions move in",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"After the Naka League night, the regional champions ask to join your camp one at a time"},
    {k:"h",opt:1,side:1,g:"After the Naka League",t:"Sirichai branches in four regions",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"Finish a champion's story and you can open a branch in her region at Camp ▸ Branches",go:"camp"}],
   next:"The international stage is waiting… coming soon"},
- {n:5,title:"นานาชาติ",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+ {n:5,title:"International",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
     const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Finish Arc 3",ok:saArcDone(G,3)},{t:`Province titles ${Math.min(2,prov)}/2`,ok:prov>=2}]};}

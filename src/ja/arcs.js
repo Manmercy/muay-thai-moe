@@ -109,7 +109,7 @@ const STORY_ARCS=[
    {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"四人の王者がジムへ",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"ナーカーリーグの夜のあと、各地方の王者が一人ずつジム入りを頼みに来る"},
    {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"シリチャイ四地方の支部",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"どの地方の王者の話でも終えれば、その地方の支部を ジム ▸ 支部 で開ける",go:"camp"}],
   next:"国際の舞台が待っている… 近日公開"},
- {n:5,title:"นานาชาติ",sub:"エンドゲーム · 近日公開",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+ {n:5,title:"国際編",sub:"エンドゲーム · 近日公開",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
     const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Arc 3 クリア",ok:saArcDone(G,3)},{t:`県タイトル ${Math.min(2,prov)}/2 回`,ok:prov>=2}]};}

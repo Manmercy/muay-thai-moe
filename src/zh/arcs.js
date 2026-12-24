@@ -109,7 +109,7 @@ const STORY_ARCS=[
    {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"四位冠军搬进拳馆",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"那伽联赛之夜后，各地区的冠军会一个一个来请求入馆"},
    {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"诗里猜四地区分馆",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"完成哪个地区冠军的故事，就能在 拳馆 ▸ 分馆 开设那个地区的分馆",go:"camp"}],
   next:"国际的舞台在等着……即将开放"},
- {n:5,title:"นานาชาติ",sub:"终局 · 即将开放",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+ {n:5,title:"国际篇",sub:"终局 · 即将开放",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
     const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Arc 3 通关",ok:saArcDone(G,3)},{t:`府冠军 ${Math.min(2,prov)}/2 届`,ok:prov>=2}]};}
