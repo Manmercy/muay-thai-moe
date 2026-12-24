@@ -1,0 +1,38 @@
+name: Chibi comics on Discord
+# Man (24 Dec 2026): posts the day's comic from discord/comics.json. Morning run 09:07 Thai time (again 10:37 — never posts twice).
+# Days without a comic do nothing. Changing discord/comic-run.json runs it at once: mode "look" (list the room, posts nothing) or "send" (post today's).
+on:
+  schedule:
+    - cron: '7 2 * * *'
+    - cron: '37 3 * * *'
+  push:
+    branches: [main]
+    paths: ['discord/comic-run.json']
+permissions:
+  contents: write
+concurrency: discord-comic
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Post today's comic (or look)
+        env:
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          MODE=send
+          if [ "$EVENT" = push ]; then MODE=$(node -p "require('./discord/comic-run.json').mode"); fi
+          node tools/discord-comic.js "--$MODE"
+      - name: Save what is in the room
+        run: |
+          if [ -n "$(git status --porcelain -- discord/comic-room.json)" ]; then
+            git config user.name "Coach Daeng bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add -- discord/comic-room.json
+            git commit -m "Discord bot: comic room list"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          fi
