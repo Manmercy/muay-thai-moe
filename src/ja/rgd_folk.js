@@ -184,6 +184,7 @@ const RF_GAME={st:null,
     who(me,ra,ca,ax+da,false,ta,ya);who(op,rb,cb,bx+db,true,tb,yb);
     if(X.sea){x.save();x.translate(W/2,foot-30);x.rotate(rock);x.fillStyle="#8a5a30";x.fillRect(-W*.46,-9,W*.92,18);x.fillStyle="#c48a50";x.fillRect(-W*.46,-9,W*.92,5);x.fillStyle="#5e3a1c";for(let i=0;i<9;i++)x.fillRect(-W*.44+i*66,3,30,3);x.restore();
       if(end){const cx=win?bx:ax,q=Math.min(1,(now-(A?A.t:now)-1350)/500);x.fillStyle="#e8f7ff";for(let i=0;i<14;i++){const a=i/14*Math.PI;x.fillRect(cx+Math.cos(a)*90*Math.max(.3,q)-5,350-Math.sin(a)*70*Math.max(.3,q),10,10);}}}
+    if(A&&!end&&e>120)pfxDraw(x,"crit-hit",A.ok?bx+db-40:ax+da+40,foot-h*.5,e-120,1.5,!A.ok);
     if(A&&!end&&e>120&&e<420){const cx=(A.ok?bx+db-40:ax+da+40);x.fillStyle="#fff3b0";for(let i=0;i<8;i++){const a=i/8*Math.PI*2,q=18+(e-120)/7;x.fillRect(cx+Math.cos(a)*q-5,foot-h*.5+Math.sin(a)*q-5,10,10);}}},
   close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);S.done&&S.done(S.a>=3);}}};
 const rfDance=S=>S.r==="isan";

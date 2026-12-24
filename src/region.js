@@ -294,7 +294,7 @@ const DUEL={st:null,
     else if(a==="end"){const after=S.after,res={w:S.w,l:S.l};this.st=null;BAG.close();after&&after(res);}},
   target(){const S=this.st,C=DUEL_CFG[S.r],i=S.round-1;return C.target?C.target[i]:null;},
   startRound(){const S=this.st,C=DUEL_CFG[S.r],cid=S.cid;
-    if(C.game==="bag"||C.game==="somtam"){BAG.st={phase:"pick",mode:C.game,id:S.id,dk:C.dk,practice:true,duel:{bars:C.bars}};BAG.start();}
+    if(C.game==="bag"||C.game==="somtam"){BAG.st={phase:"pick",mode:C.game,id:S.id,dk:C.dk,practice:true,duel:{bars:C.bars,opp:cid}};BAG.start();BAG.st.bgImg=img(C.game==="bag"?"bg_camp_buatasao.webp":"bg_somtam_stall.webp");}
     else if(C.game==="live"){BAG.st={phase:"live",mode:"live",id:S.id,practice:true};LIVE.st={phase:"pick",host:S.id,item:"shirt",practice:true,duel:true};LIVE.start();}
     else if(C.game==="run"){BAG.st={phase:"run",mode:"run",practice:true};RUN.pick({id:S.id,duel:{opp:{id:cid,name:RG[S.r].champ,pace:C.pace[S.round-1]},label:`รอบ ${S.round}/3`}});RUN.set();}},
   /* one round finished: res.win (sprint) or res.score against the champion's mark */
@@ -1589,93 +1589,6 @@ const RG_SIDE={
   done:(G,how)=>addMail(G,{kind:"letter",from:"ใบบัว",title:"ข่าวจากบัวท่าเสา",body:how==="news"?
    "ผู้จัดการเจ้า\n\nข่าวขึ้นหน้าหนึ่งหนังสือพิมพ์เชียงใหม่เลยเจ้า \"รีสอร์ทจ้างนักเลงป่วนสปาชาวบ้าน\" คนทั้งจังหวัดแชร์กันใหญ่ รีสอร์ทจินหลงออกมาขอโทษ แล้วถอนข้อเสนอซื้อที่ดินไปแล้วเจ้า\n\nแม่ให้ส่งบัตรนวดฟรีมาให้ทั้งค่าย ใช้ได้ตลอดชีวิตเจ้า\n\nใบบัว":
    "ผู้จัดการเจ้า\n\nตำรวจเรียกเสี่ยจินหลงไปสอบปากคำแล้วเจ้า ข้อความในโทรศัพท์เครื่องนั้นชัดเจนจนเขาเถียงบ่ได้ เมื่อเช้ารีสอร์ทส่งหนังสือมาถอนข้อเสนอซื้อที่ดินแล้วเจ้า\n\nพ่อบอกว่าวันที่ผู้จัดการยืนรอหน้าโรงพักกับหนู พ่อเห็นจากหน้าต่างรถ… พ่อยิ้มทั้งวันเลยเจ้า\n\nใบบัว"})}};
-/* v1.91.126 (Man): Baibua's minigame — traditional Thai massage at the Bua Tha Sao spa after the Jin Long fight.
-   A ring closes on each pressure point along the sen lines; tap as it meets the point. Three grades: ตรงเส้น / ใกล้เส้น / พลาด. */
-const RG_MAS={st:null,N:6,
-  css(){if(document.getElementById("rgmas-css"))return;const s=document.createElement("style");s.id="rgmas-css";s.textContent=`
-#rgmas{background:linear-gradient(rgba(10,6,22,.72),rgba(10,6,22,.88)),url(a/bg_camp_buatasao.webp) center/cover}#rgmas .mbox{gap:8px}#rgmas .mspa{position:relative;width:100%;aspect-ratio:3/4;max-height:58vh;margin:0 auto;background:linear-gradient(#3a2a22,#2a1d18);border:3px solid #6b4a32;image-rendering:pixelated;overflow:hidden}
-#rgmas .mback{position:absolute;left:22%;right:22%;top:8%;bottom:6%;background:#d9a77c;border-radius:42% 42% 18% 18%/22% 22% 10% 10%;box-shadow:inset -8px 0 0 #c48e63,inset 8px 0 0 #e6b88f}
-#rgmas .msen{position:absolute;top:14%;bottom:10%;width:2px;background:repeating-linear-gradient(#9a5b38 0 6px,transparent 6px 12px);opacity:.7}
-#rgmas .mpt{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:none;touch-action:manipulation}
-#rgmas .mpt i{position:absolute;left:14px;top:14px;width:16px;height:16px;background:#7a2f1c;border:2px solid #f6d7a8}
-#rgmas .mpt b{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #ffe08a;transform-origin:center}
-#rgmas .mpt.p i{background:#ffd34d}#rgmas .mpt.g i{background:#9bd36a}#rgmas .mpt.m i{background:#555}
-#rgmas .mpt.p b,#rgmas .mpt.g b,#rgmas .mpt.m b{display:none}
-#rgmas .mpop{position:absolute;transform:translate(-50%,-140%);font-weight:700;text-shadow:0 2px 0 #000;pointer-events:none;white-space:nowrap}
-#rgmas .mtip{min-height:2.6em;text-align:center}#rgmas .mhead{display:flex;align-items:center;gap:8px}#rgmas .mhead img{width:40px;height:40px;image-rendering:pixelated}`;document.head.appendChild(s);},
-  el(){return document.getElementById("rgmas");},
-  open(ids,done){const L=ids.filter(id=>G.F[id]);if(!L.length){done&&done(null);return;}this.css();
-    let el=this.el();if(!el){el=document.createElement("div");el.id="rgmas";el.className="mgame";document.body.appendChild(el);}
-    this.st={ids:L,i:0,hit:{p:0,g:0,m:0},per:[],done,phase:"intro"};this.draw();},
-  tips:["กดตามลมหายใจเจ้า หายใจออกค่อยกดลงไป","เส้นนี้ไล่ขึ้นจากเอว ช้า ๆ บ่ต้องรีบเจ้า","กดตรงเส้นแล้วค้างไว้ นับหนึ่งถึงสาม แบบที่แม่สอนหนู"],
-  draw(){const S=this.st,el=this.el();if(!S||!el)return;const f=G.F[S.ids[S.i]];
-    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>นวดแผนโบราณ · สปาบัวท่าเสา</h2>
-      <div class="mhead"><img src="${faceSrc("baibua","happy")}" alt=""><span>${S.i===0?"วงแหวนจะหดเข้าหาจุดบนเส้น แตะตอนที่มันทับจุดพอดีนะเจ้า":esc(this.tips[S.i%this.tips.length])}</span></div>
-      <p class="center">คนที่ ${S.i+1}/${S.ids.length} · <b>${esc(f.name)}</b> · ล้า ${Math.round(f.fatigue||0)}</p>
-      <div class="mfoot roadbtns"><button class="btn primary" data-ms="go">เริ่มนวด ▸</button></div></div>`;
-      el.onclick=e=>{const b=e.target.closest("[data-ms]");if(b&&b.dataset.ms==="go")this.start();else if(b&&b.dataset.ms==="end")this.close();};return;}
-    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="mhead"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><span style="margin-left:auto">จุดที่ <b id="msn">1</b>/${this.N}</span></div>
-      <div class="mspa" id="msspa"><div class="mback"></div><div class="msen" style="left:40%"></div><div class="msen" style="left:60%"></div></div>
-      <p class="mtip meta" id="mstip">${esc(this.tips[S.i%this.tips.length])}</p></div>`;return;}
-    if(S.phase==="end"){const R=S.res;el.innerHTML=`<div class="mbox px"><h2>${R.q>=.8?"มือหนักเบาพอดีเลยเจ้า!":R.q>=.5?"ใช้ได้เจ้า อีกนิดเดียว":"บ่เป็นหยัง ค่อย ๆ ฝึกเจ้า"}</h2>
-      <div class="mhead"><img src="${faceSrc("baibua",R.q>=.5?"happy":"flustered")}" alt=""><span>ตรงเส้น ${S.hit.p} · ใกล้เส้น ${S.hit.g} · พลาด ${S.hit.m}</span></div>
-      <p class="center">${R.lines.join("<br>")}</p><div class="mfoot roadbtns"><button class="btn primary" data-ms="end">เสร็จแล้ว ▸</button></div></div>`;}},
-  start(){const S=this.st;S.phase="play";S.k=0;S.got={p:0,g:0,m:0};this.draw();const spa=document.getElementById("msspa");
-    const P=[];for(let k=0;k<this.N;k++)P.push({x:k%2?60:40,y:24+k*11+(Math.random()*4-2)});S.pts=P;
-    const DUR=1150-S.i*120;let k=0;const spawn=()=>{if(this.st!==S||S.phase!=="play")return;if(k>=this.N)return;this.point(spa,P[k],DUR,k);k++;if(k<this.N)S.to=setTimeout(spawn,DUR*.62);};spawn();},
-  point(spa,p,DUR,k){const S=this.st,b=document.createElement("button");b.className="mpt";b.style.left=p.x+"%";b.style.top=p.y+"%";b.innerHTML="<i></i><b></b>";spa.appendChild(b);
-    const t0=performance.now(),ring=b.querySelector("b");let done=false;
-    const grade=(g)=>{if(done)return;done=true;b.classList.add(g);S.got[g]++;S.hit[g]++;const t=document.createElement("span");t.className="mpop";t.style.left=p.x+"%";t.style.top=p.y+"%";
-      t.textContent=g==="p"?"ตรงเส้น!":g==="g"?"ใกล้เส้น":"พลาด";t.style.color=g==="p"?"#ffd34d":g==="g"?"#9bd36a":"#bbb";spa.appendChild(t);setTimeout(()=>t.remove(),600);
-      AU.sfx&&AU.sfx(g==="m"?"miss":"ui");const n=document.getElementById("msn");if(n)n.textContent=Math.min(this.N,S.k+2);S.k++;if(S.k>=this.N)setTimeout(()=>this.patientDone(),550);};
-    b.addEventListener("pointerdown",e=>{e.preventDefault();const d=Math.abs(performance.now()-t0-DUR);grade(d<110?"p":d<260?"g":"m");});
-    const tick=()=>{if(done||this.st!==S)return;const u=(performance.now()-t0)/DUR;ring.style.transform=`scale(${Math.max(.36,2.4-2.04*u).toFixed(3)})`;if(u>1+260/DUR){grade("m");return;}requestAnimationFrame(tick);};tick();},
-  patientDone(){const S=this.st;if(!S||S.phase!=="play")return;const q=(S.got.p+.6*S.got.g)/this.N;S.per.push({id:S.ids[S.i],q});S.i++;
-    if(S.i<S.ids.length){S.phase="intro";this.draw();return;}this.finish();},
-  finish(){const S=this.st,tot=S.per.length*this.N,q=(S.hit.p+.6*S.hit.g)/tot,lines=[];
-    for(const P of S.per){const f=G.F[P.id];if(!f)continue;const fa=Math.round(8+16*P.q),mo=Math.round(2+4*P.q);f.fatigue=Math.max(0,(f.fatigue||0)-fa);f.morale=Math.min(100,(f.morale||0)+mo);lines.push(`${esc(f.name)} ความล้า −${fa} · กำลังใจ +${mo}`);}
-    const bd=2+Math.round(3*q);rgMeet(G,"baibua",bd);G.region.masBest=Math.max(G.region.masBest||0,q);save();S.res={q,lines};S.phase="end";this.draw();AU.sfx&&AU.sfx(q>=.8?"level":"ui");},
-  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);S.done&&S.done(S.res?S.res.q:null);}}};
-/* v1.91.128 (Man): Tabtim's minigame — light her father's bang fai. Lock the angle while the rocket sways, then the fuse power while it pulses;
-   three rockets, the best one counts against Petch's mark from last year. */
-const RG_RKT={st:null,MARK:240,mk(){return this.st&&this.st.mark||this.MARK;},
-  css(){if(document.getElementById("rgrkt-css"))return;const s=document.createElement("style");s.id="rgrkt-css";s.textContent=`
-#rgrkt{background:linear-gradient(rgba(10,6,22,.6),rgba(10,6,22,.85)),url(a/bg_night_isan.webp) center/cover}#rgrkt .mbox{gap:8px}
-#rgrkt .rsky{position:relative;width:100%;height:46vh;max-height:380px;overflow:hidden;border:3px solid #6b4a32;background:linear-gradient(#141030,#3b2c63 70%,#6b4a32 70%,#4a3322)}
-#rgrkt .rpad{position:absolute;left:50%;bottom:8%;width:6px;height:60px;margin-left:-3px;transform-origin:50% 100%}
-#rgrkt .rpad i{position:absolute;left:-5px;bottom:0;width:16px;height:54px;background:repeating-linear-gradient(#c9a25c 0 8px,#9c7a3c 8px 10px);border:2px solid #3a2a12}
-#rgrkt .rpad i:before{content:"";position:absolute;left:-2px;top:-12px;border:8px solid transparent;border-bottom:12px solid #c0392b}
-#rgrkt .rgauge{position:absolute;left:50%;bottom:8%;width:200px;height:100px;margin-left:-100px;border:2px dashed rgba(255,224,138,.35);border-bottom:0;border-radius:100px 100px 0 0;pointer-events:none}
-#rgrkt .rbar{height:18px;background:#2a1d18;border:2px solid #6b4a32;position:relative}#rgrkt .rbar b{position:absolute;left:0;top:0;bottom:0;background:#e86a2a}
-#rgrkt .rbar u{position:absolute;top:-2px;bottom:-2px;left:78%;width:14%;border:2px solid #ffe08a;text-decoration:none}
-#rgrkt .rfly{position:absolute;left:50%;bottom:8%;width:16px;height:54px;margin-left:-8px;background:repeating-linear-gradient(#c9a25c 0 8px,#9c7a3c 8px 10px);transition:transform 1.6s cubic-bezier(.2,.7,.3,1)}
-#rgrkt .rfly:after{content:"";position:absolute;left:4px;top:54px;width:8px;height:40px;background:linear-gradient(#ffd34d,rgba(255,120,40,.2))}
-#rgrkt .rmark{position:absolute;left:0;right:0;border-top:2px dashed #9bd36a;font-size:12px;color:#9bd36a;text-align:right;padding-right:4px}
-#rgrkt .rhud{display:flex;justify-content:space-between}#rgrkt .rbig{width:100%;padding:14px;font-size:18px}`;document.head.appendChild(s);},
-  el(){return document.getElementById("rgrkt");},
-  open(done,opt){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgrkt";el.className="mgame";document.body.appendChild(el);}
-    this.st={n:0,best:0,shots:[],done,phase:"intro",title:opt&&opt.title,who:opt&&opt.who,mark:opt&&opt.mark};this.draw();
-    el.onclick=e=>{const b=e.target.closest("[data-rk]");if(!b)return;const a=b.dataset.rk;if(a==="go")this.aim();else if(a==="lock")this.lock();else if(a==="next")this.next();else if(a==="end")this.close();};},
-  frame(inner){return `<div class="mbox px"><h2>${this.st.title||"จุดบั้งไฟของพ่อ"}</h2><div class="rhud"><span>ลูกที่ <b>${Math.min(3,this.st.n+1)}</b>/3</span><span>สูงสุด <b>${this.st.best}</b> ม.</span><span>${this.st.who||"พี่เพชร"} ${this.mk()} ม.</span></div>${inner}</div>`;},
-  sky(extra){const h=this.mk()/340*100;return `<div class="rsky" id="rksky"><div class="rmark" style="bottom:${(8+h*.86).toFixed(1)}%">${this.st.who||"พี่เพชร"} ${this.mk()} ม.</div>${extra||""}</div>`;},
-  draw(){const S=this.st,el=this.el();if(!S||!el)return;
-    if(S.phase==="intro"){el.innerHTML=this.frame(`<div class="mhead" style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("tabtim","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>ตอนบั้งไฟส่าย แตะตอนมันตั้งตรงที่สุดเด้อ แล้วแตะอีกทีตอนแรงดินปืนอยู่ในกรอบสีทอง!</span></div>${this.sky(`<div class="rgauge"></div><div class="rpad"><i></i></div>`)}<button class="btn primary rbig" data-rk="go">เริ่ม ▸</button>`);return;}
-    if(S.phase==="aim"||S.phase==="pow"){el.innerHTML=this.frame(`${this.sky(`<div class="rgauge"></div><div class="rpad" id="rkpad"><i></i></div>`)}
-      <div class="rbar" id="rkbar"><u></u><b id="rkpow" style="width:0"></b></div><button class="btn primary rbig" data-rk="lock">${S.phase==="aim"?"ล็อกมุม!":"จุดชนวน!"}</button>`);return;}
-    if(S.phase==="fly"){const sh=S.shots[S.shots.length-1];el.innerHTML=this.frame(`${this.sky(`<div class="rfly" id="rkfly" style="transform:rotate(${sh.ang.toFixed(1)}deg)"></div>`)}
-      <p class="center"><b>${sh.boom?"ดินปืนแน่นเกินไป บั้งไฟแตกกลางทาง!":`${sh.h} เมตร`}</b> · ${esc(sh.line)}</p><button class="btn primary rbig" data-rk="next">${S.n>=3?"ดูผล ▸":"ลูกต่อไป ▸"}</button>`);
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=document.getElementById("rkfly");if(f){const up=sh.boom?35:Math.min(96,sh.h/340*86);const dx=Math.tan(sh.ang*Math.PI/180)*up*3;f.style.transform=`translate(${dx.toFixed(0)}px,-${(up*3.4).toFixed(0)}px) rotate(${sh.ang.toFixed(1)}deg)`;}}));return;}
-    if(S.phase==="end"){const ok=S.best>=this.mk();el.innerHTML=this.frame(`<h3 class="center">${ok?(this.st.who?"ถึงเป้าแล้ว!":"สูงกว่าของพี่เพชร!"):(this.st.who?"ยังไม่ถึงเป้า":"ยังไม่ถึงของพี่เพชร")}</h3><p class="center">${S.shots.map((s,i)=>`ลูก ${i+1}: ${s.boom?"แตก":s.h+" ม."}`).join(" · ")}</p><button class="btn primary rbig" data-rk="end">กลับไปที่งานวัด ▸</button>`);}},
-  aim(){const S=this.st;S.phase="aim";this.draw();const t0=performance.now(),sp=1.6+S.n*.35;
-    const tk=()=>{if(this.st!==S||S.phase!=="aim")return;S.ang=Math.sin((performance.now()-t0)/1000*sp*Math.PI)*38;const p=document.getElementById("rkpad");if(p)p.style.transform=`rotate(${S.ang.toFixed(1)}deg)`;requestAnimationFrame(tk);};tk();},
-  lock(){const S=this.st;if(S.phase==="aim"){S.lockAng=S.ang;S.phase="pow";const pad=document.getElementById("rkpad");const btn=document.querySelector("#rgrkt [data-rk=lock]");if(btn)btn.textContent="จุดชนวน!";
-      const t0=performance.now(),sp=1.1+S.n*.25;const tk=()=>{if(this.st!==S||S.phase!=="pow")return;S.pow=(1-Math.cos((performance.now()-t0)/1000*sp*Math.PI))/2*100;const b=document.getElementById("rkpow");if(b)b.style.width=S.pow.toFixed(1)+"%";requestAnimationFrame(tk);};tk();return;}
-    if(S.phase==="pow"){const a=Math.abs(S.lockAng),p=S.pow,boom=p>95;const pf=p<78?p/78*.8:p<=92?1:1-(p-92)/20;
-      const h=boom?0:Math.round(330*Math.cos(a*Math.PI/180)**6*pf);
-      const line=boom?"ลมพัดควันดำไปทั้งลาน คนดูหัวเราะลั่น":h>=this.mk()?"คนทั้งงานวัดเงยหน้าตามจนคอตั้งบ่า":h>=180?"ขึ้นสวย แต่ยังไม่สุดฟ้า":a>20?"เอียงไปทางทุ่งนา ชาวบ้านวิ่งหลบกันวุ่น":"ขึ้นได้นิดเดียวก็หมดแรง";
-      S.shots.push({ang:S.lockAng,pow:p,h,boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="fly";AU.sfx&&AU.sfx(boom?"miss":h>=this.mk()?"level":"ui");this.draw();}},
-  next(){const S=this.st;if(S.n>=3){S.phase="end";this.draw();return;}this.aim();},
-  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S&&S.done)S.done(S.best);}};
 if(typeof QK!=="undefined")Object.assign(QK,{
   wn1:{fst:"pressure",name:"หนุ่มเสื้อกล้ามงานวัด",sprite:"rg_chaytrae1",lvl:-1.1,tilt:{punch:1.5,power:1,iq:-2,guard:-1.5},color:"#c8283c",grp:"gang"},
   wn2:{fst:"power",name:"ไอ้โต้ง เหล้าขาวหมัดหนัก",sprite:"rg_chaytrae1",lvl:-.3,tilt:{power:2,punch:1,dur:1,speed:-1,iq:-1},color:"#8a1f2a",grp:"gang"},
@@ -1725,48 +1638,6 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"ไฟต�
       {t:"\"พี่นิลจะเห็นเหมือนกันสักวัน\"",fx:G2=>rgMeet(G2,"tabtim",2),then:[{n:"tabtim",f:"sad",l:"casual",t:"พี่นิลไปไกลแล้วเด้อ ไปถึงนาคาโน่น… แต่ถ้าวันไหนเจอกันบนเวที ทับทิมจะเตะให้พี่นิลเห็นกับตา"}]}]}],cb,{bg:"fair",look:"casual"});}),{bg:"fair",look:"casual"}),
   done:(G)=>addMail(G,{kind:"letter",from:"ทับทิม",title:"ข่าวจากบ้านทับทิม",body:
    "พี่ผู้จัดการ\n\nพี่เพชรส่งคลิปบั้งไฟลงกลุ่มไลน์ครอบครัว น้อง ๆ กดหัวใจกันรัว ๆ เลยเด้อ\n\nแล้วพ่อโทรมาหาทับทิมเป็นครั้งแรกในรอบสองปี ถามคำเดียวว่า \"คนที่ยืนเล็งบั้งไฟกับเจ้าเป็นไผ\"\n\nทับทิมบอกว่าผู้จัดการค่ายศิริชัย พ่อเงียบไปนานมาก แล้วบอกว่า \"ฝากขอบใจเขาด้วย\"\n\nส่วนพี่นิลยังไม่ตอบข้อความทับทิมเลย ไว้ทับทิมจะลองใหม่เด้อ\n\nทับทิม"})};
-/* v1.91.129 (Man): Chaba's minigame — lead the gang's speedboat into the reef. Steer left/right through the rocks;
-   tap "กางใบ" while a gust passes to pull away. Keep the gap above zero for 30 seconds. */
-const RG_SAIL={st:null,T:30,tt(){return this.st&&this.st.storm?36:this.T;},
-  css(){if(document.getElementById("rgsail-css"))return;const s=document.createElement("style");s.id="rgsail-css";s.textContent=`
-#rgsail{background:linear-gradient(rgba(10,6,22,.6),rgba(10,6,22,.85)),url(a/bg_night_south.webp) center/cover}#rgsail .mbox{gap:8px}
-#rgsail canvas{width:100%;max-height:52vh;aspect-ratio:3/4;display:block;margin:0 auto;border:3px solid #2f5f7a;image-rendering:pixelated;background:#0d3550}
-#rgsail .shud{display:flex;justify-content:space-between;align-items:center;gap:8px}#rgsail .sgap{flex:1;height:14px;background:#2a1d18;border:2px solid #6b4a32;position:relative}#rgsail .sgap b{position:absolute;left:0;top:0;bottom:0;background:#4ec3e0}
-#rgsail .sbtn{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px}#rgsail .sbtn button{padding:14px 4px;font-size:16px}#rgsail .sbtn .gust{background:#e8b23a;color:#1a1208}`;document.head.appendChild(s);},
-  el(){return document.getElementById("rgsail");},
-  open(done,opt){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsail";el.className="mgame";document.body.appendChild(el);}
-    this.st={phase:"intro",done,storm:!!(opt&&opt.storm)};el.classList.toggle("storm",!!(opt&&opt.storm));this.draw();
-    el.onclick=e=>{const b=e.target.closest("[data-sl]");if(!b)return;const a=b.dataset.sl;if(a==="go")this.start();else if(a==="end")this.close();else if(a==="sail")this.sail();};
-    if(!this.keyH){this.keyH=e=>{const S=this.st;if(!S||S.phase!=="play")return;const k=e.key.toLowerCase();if(k==="arrowleft"||k==="a")S.dir=-1;else if(k==="arrowright"||k==="d")S.dir=1;else if(k===" "){e.preventDefault();this.sail();}};
-      this.keyU=e=>{const S=this.st;if(S&&(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="a"||e.key==="d"))S.dir=0;};document.addEventListener("keydown",this.keyH);document.addEventListener("keyup",this.keyU);}},
-  draw(){const S=this.st,el=this.el();if(!S||!el)return;
-    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>${S.storm?"ฝ่าพายุราไวย์":"เรือใบล่อเรือแก๊ง"}</h2><div style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("chaba","happy")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>${S.storm?"…ฝนตกหนัก หินโผล่ถี่กว่าเดิม พี่จะบอกทางทางวิทยุ ล่อเรือเร็วออกไปทางร่องน้ำลึกให้ได้":"…กดซ้ายขวาหลบหิน ลมมาเมื่อไหร่ กด กางใบ ตะ เรือเราเบา เข้าแนวหินได้ เรือมันหนัก เข้าม่ายได้"}</span></div>
-      <p class="center meta">ประคองระยะห่างให้รอดครบ ${this.tt()} วินาที</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="go">ออกเรือ ▸</button></div></div>`;return;}
-    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="shud"><span>ระยะห่าง</span><div class="sgap"><b id="slgap"></b></div><span><b id="slt">${this.tt()}</b> วิ</span></div>
-      <canvas id="slcv" width="240" height="320"></canvas><div class="sbtn"><button class="btn" id="slL">◀ ซ้าย</button><button class="btn gust" data-sl="sail">กางใบ</button><button class="btn" id="slR">ขวา ▶</button></div></div>`;
-      const hold=(id,d)=>{const b=document.getElementById(id);const on=e=>{e.preventDefault();S.dir=d;},off=()=>{if(S.dir===d)S.dir=0;};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);};
-      hold("slL",-1);hold("slR",1);return;}
-    if(S.phase==="end"){el.innerHTML=`<div class="mbox px"><h2>${S.win?(S.storm?"ล่อเรือเร็วออกไปได้แล้ว!":"เรือแก๊งชนแนวหิน!"):(S.storm?"พายุแรงเกินไป…":"เรือแก๊งตามทัน…")}</h2><p class="center">${S.win?"เรือเร็วของแก๊งพุ่งเข้าแนวหินจนใบพัดพัง ส่วนเรือใบของชบาลอยผ่านไปได้สบาย ๆ":"เรือแก๊งเข้ามาประชิดก่อนถึงแนวหิน แต่ไฟเรือตำรวจน้ำก็โผล่มาที่ขอบอ่าวพอดี"}</p>
-      <p class="center meta">ชนหิน ${S.hits} ครั้ง · กางใบรับลม ${S.gusts} ครั้ง</p><div class="mfoot roadbtns"><button class="btn primary" data-sl="end">ต่อไป ▸</button></div></div>`;}},
-  start(){const S=this.st;Object.assign(S,{phase:"play",x:120,dir:0,gap:60,t0:performance.now(),last:performance.now(),rocks:[],gust:null,nextRock:0,nextGust:2.5,hits:0,gusts:0,boost:0,scroll:0});this.draw();
-    const loop=now=>{if(this.st!==S||S.phase!=="play")return;const dt=Math.min(.05,(now-S.last)/1000);S.last=now;this.step(dt,(now-S.t0)/1000);this.paint();requestAnimationFrame(loop);};requestAnimationFrame(loop);},
-  step(dt,t){const S=this.st,sp=110+t*3+(S.boost>0?60:0);S.scroll+=sp*dt;S.x=Math.max(22,Math.min(218,S.x+S.dir*150*dt));S.boost=Math.max(0,S.boost-dt);
-    if(t>=S.nextRock){S.rocks.push({x:20+Math.random()*200,y:-20,r:10+Math.random()*10});S.nextRock=t+Math.max(.32,.8-t*.015)*(S.storm?.78:1);}
-    if(t>=S.nextGust&&!S.gust){S.gust={y:-30,used:false};S.nextGust=t+3+Math.random()*2;}
-    for(const r of S.rocks){r.y+=sp*dt;if(!r.hit&&Math.abs(r.y-262)<r.r+10&&Math.abs(r.x-S.x)<r.r+9){r.hit=1;S.hits++;S.gap-=14;AU.sfx&&AU.sfx("miss");}}
-    S.rocks=S.rocks.filter(r=>r.y<360);if(S.gust){S.gust.y+=sp*dt;if(S.gust.y>360)S.gust=null;}
-    S.gap+=(S.boost>0?4:-1.2)*dt*3;S.gap=Math.min(100,S.gap);
-    const g=document.getElementById("slgap");if(g)g.style.width=Math.max(0,S.gap)+"%";const tt=document.getElementById("slt");if(tt)tt.textContent=Math.max(0,Math.ceil(this.tt()-t));
-    if(S.gap<=0||t>=this.tt())this.finish(S.gap>0);},
-  sail(){const S=this.st;if(!S||S.phase!=="play"||!S.gust||S.gust.used)return;if(Math.abs(S.gust.y-262)<70){S.gust.used=true;S.boost=2.2;S.gusts++;S.gap=Math.min(100,S.gap+10);AU.sfx&&AU.sfx("level");}},
-  paint(){const S=this.st,c=document.getElementById("slcv");if(!c)return;const x=c.getContext("2d");x.fillStyle="#0d3550";x.fillRect(0,0,240,320);
-    x.fillStyle="#1d5778";for(let i=0;i<14;i++){const yy=((i*40+S.scroll*.9)%360)-20;x.fillRect((i*53)%220,yy,20,3);}
-    if(S.gust&&!S.gust.used){x.fillStyle="rgba(232,178,58,.35)";x.fillRect(0,S.gust.y-14,240,28);x.fillStyle="#ffe08a";x.font="bold 12px sans-serif";x.fillText("ลมมา!",96,S.gust.y+4);}
-    for(const r of S.rocks){x.fillStyle=r.hit?"#5a5a5a":"#7a6a5a";x.fillRect(r.x-r.r,r.y-r.r*.7,r.r*2,r.r*1.4);x.fillStyle="#cfe9f2";x.fillRect(r.x-r.r,r.y+r.r*.6,r.r*2,2);}
-    x.fillStyle="#f2efe6";x.fillRect(S.x-5,240,10,30);x.fillStyle=S.boost>0?"#ffe08a":"#e8e2d0";x.beginPath();x.moveTo(S.x,214);x.lineTo(S.x+16,252);x.lineTo(S.x,252);x.fill();x.fillStyle="#c0392b";x.fillRect(S.x-7,268,14,4);
-    const py=274+Math.max(0,S.gap)*1.1;if(py<320){x.fillStyle="#222";x.fillRect(S.x-12,py,24,26);x.fillStyle="#e33";x.fillRect(S.x-12,py,24,4);x.fillStyle="#cfe9f2";x.fillRect(S.x-14,py+26,28,3);}},
-  finish(win){const S=this.st;if(S.phase!=="play")return;S.phase="end";S.win=win;AU.sfx&&AU.sfx(win?"level":"ui");this.draw();},
-  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S&&S.done)S.done(!!S.win);}};
 if(typeof QK!=="undefined")Object.assign(QK,{
   ru1:{fst:"pressure",name:"การ์ดบาร์ไวต์แบร์",sprite:"rg_russian1",lvl:-.9,tilt:{punch:1.5,power:1.5,iq:-2,foot:-1},color:"#4a6fa5",grp:"gang"},
   ru2:{fst:"inside",name:"ดิมา มือขวาบาร์ไวต์แบร์",sprite:"rg_russian1",lvl:-.1,tilt:{clinch:1.5,power:1.5,dur:1,speed:-1},color:"#33507a",grp:"gang"},
@@ -1806,47 +1677,6 @@ RG_SIDE.south={cid:"chaba",bg:"pier_south",ring:"bg_pier_south.webp",title:"ไ�
   done:(G,how)=>addMail(G,{kind:"letter",from:"ชบา",title:"…จากท่าเรือ",body:how==="live"?
    "ผู้จัดการ\n\nคลิปท่าเรือมีคนดูสามล้าน\n\nบาร์ไวต์แบร์ปิดแล้ว ตำรวจน้ำมาตรวจทุกคืน\n\nพี่ชายเปิดอ่านคอมเมนต์ทุกวัน ยิ้มทั้งวัน\n\n…ขอบใจ\n\nชบา":
    "ผู้จัดการ\n\nร้านในเครือทั้งภาคใต้ม่ายจ่ายพร้อมกัน แจ้งตำรวจน้ำพร้อมกัน\n\nบาร์ไวต์แบร์ปิดแล้ว บอริสโดนจับที่ท่าเรือ\n\nแม่ให้บอก ร้านไหนในเครือ ผู้จัดการกินฟรีตลอดชีวิต\n\n…ขอบใจ\n\nชบา"})};
-/* v1.91.130 (Man): Alicia's minigame — the Sportygal live. Notes fall in two lanes; tap ซ้าย/ขวา as each crosses the line.
-   Misses bring the hate comments back; a streak brings Mabelle, Minnie and the fans. */
-const RG_SING={st:null,N:28,
-  css(){if(document.getElementById("rgsing-css"))return;const s=document.createElement("style");s.id="rgsing-css";s.textContent=`
-#rgsing{background:linear-gradient(rgba(10,6,22,.55),rgba(10,6,22,.85)),url(a/bg_tvstudio.webp) center/cover}#rgsing .mbox{gap:8px}
-#rgsing .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#rgsing canvas{width:100%;aspect-ratio:3/4;max-height:44vh;display:block;border:3px solid #ea5aa0;image-rendering:pixelated;background:#1a1030}
-#rgsing .sfeed{height:44vh;max-height:none;aspect-ratio:auto;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:12px;background:rgba(0,0,0,.35);padding:4px;border:3px solid #3a2a5a}
-#rgsing .sfeed p{margin:0;padding:3px 5px;background:rgba(255,255,255,.08)}#rgsing .sfeed p.h{color:#ff8a8a}#rgsing .sfeed p.c{color:#9be0ff}#rgsing .sfeed p.m{color:#ffd34d}
-#rgsing .sbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}#rgsing .sbtns button{padding:16px;font-size:18px}#rgsing .shud{display:flex;justify-content:space-between}`;document.head.appendChild(s);},
-  el(){return document.getElementById("rgsing");},
-  hate:["สวยแต่ชกไม่เป็น","ไอดอลมาชกมวยทำไม","ร้องเพลงไปเถอะ อย่ามายุ่งกับมวย","ขายหน้าตาล้วน ๆ","เหนื่อยแทนสปอนเซอร์"],
-  cheer:[["มาเบลล์","อลิเซียสู้ ๆ!! ปั่นไปด้วยกัน!","m"],["มินนี่","ใครแซะเพื่อนฉัน เจอดังก์!","m"],["แฟนคลับ","เสียงดีมากกก","c"],["แฟนคลับ","เจ้าหญิงมวยไทยของจริง","c"],["แฟนคลับ","ขอบคุณที่ยังร้องให้ฟัง","c"],["มาเบลล์","Sportygal ไม่ทิ้งกัน!","m"]],
-  open(done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgsing";el.className="mgame";document.body.appendChild(el);}
-    this.st={phase:"intro",done};this.draw();
-    el.onclick=e=>{const b=e.target.closest("[data-sg]");if(!b)return;const a=b.dataset.sg;if(a==="go")this.start();else if(a==="end")this.close();};
-    if(!this.keyH){this.keyH=e=>{const S=this.st;if(!S||S.phase!=="play"||e.repeat)return;const k=e.key.toLowerCase();if(k==="f"||k==="arrowleft")this.tap(0);else if(k==="j"||k==="arrowright")this.tap(1);};document.addEventListener("keydown",this.keyH);}},
-  draw(){const S=this.st,el=this.el();if(!S||!el)return;
-    if(S.phase==="intro"){el.innerHTML=`<div class="mbox px"><h2>ไลฟ์ Sportygal · ร้องคู่อลิเซีย</h2><div style="display:flex;gap:8px;align-items:center"><img src="${faceSrc("alicia","sad")}" alt="" style="width:40px;height:40px;image-rendering:pixelated"><span>…จับจังหวะให้ฉันหน่อย แตะซ้ายหรือขวาตอนโน้ตตกถึงเส้น ถ้าคุณไม่หลุด ฉันก็จะไม่หลุด</span></div><div class="mfoot roadbtns"><button class="btn primary" data-sg="go">เริ่มไลฟ์ ▸</button></div></div>`;return;}
-    if(S.phase==="play"){el.innerHTML=`<div class="mbox px"><div class="shud"><span>LIVE <b id="sgv">0</b> คนดู</span><span>คอมโบ <b id="sgc">0</b></span></div>
-      <div class="sgrid"><canvas id="sgcv" width="160" height="214"></canvas><div class="sfeed" id="sgfeed"></div></div>
-      <div class="sbtns"><button class="btn" id="sg0">ซ้าย</button><button class="btn" id="sg1">ขวา</button></div></div>`;
-      for(const i of [0,1]){const b=document.getElementById("sg"+i);b.addEventListener("pointerdown",e=>{e.preventDefault();this.tap(i);});}return;}
-    if(S.phase==="end"){const q=S.q;el.innerHTML=`<div class="mbox px"><h2>${q>=.8?"ไลฟ์ปังที่สุดของปี!":q>=.5?"ร้องจบเพลง":"เสียงสั่น แต่ร้องจนจบ"}</h2><p class="center">เพอร์เฟกต์ ${S.p} · ดี ${S.g} · หลุด ${S.m} · คอมโบสูงสุด ${S.best}</p><p class="center">คนดูสูงสุด ${S.peak.toLocaleString()} คน</p><div class="mfoot roadbtns"><button class="btn primary" data-sg="end">จบไลฟ์ ▸</button></div></div>`;}},
-  start(){const S=this.st,notes=[];let t=1.4;for(let i=0;i<this.N;i++){notes.push({t,l:Math.random()<.5?0:1});t+=i%7===6?.9:(.42+Math.random()*.28);}
-    Object.assign(S,{phase:"play",notes,t0:performance.now(),p:0,g:0,m:0,combo:0,best:0,view:1200,peak:1200,feedN:0});this.draw();
-    for(let i=0;i<2;i++)this.feed(this.hate[i],"h","คอมเมนต์");
-    const loop=()=>{if(this.st!==S||S.phase!=="play")return;const now=(performance.now()-S.t0)/1000;
-      for(const n of S.notes)if(!n.done&&now-n.t>.22){n.done=1;this.grade("m");}
-      this.paint(now);if(S.notes.every(n=>n.done)){setTimeout(()=>this.finish(),500);return;}requestAnimationFrame(loop);};requestAnimationFrame(loop);},
-  tap(l){const S=this.st;if(!S||S.phase!=="play")return;const now=(performance.now()-S.t0)/1000;let best=null;
-    for(const n of S.notes)if(!n.done&&n.l===l&&Math.abs(n.t-now)<.3&&(!best||Math.abs(n.t-now)<Math.abs(best.t-now)))best=n;
-    if(!best)return;best.done=1;const d=Math.abs(best.t-now);this.grade(d<.09?"p":"g");},
-  grade(k){const S=this.st;S[k]++;if(k==="m"){S.combo=0;S.view=Math.max(300,S.view-180);this.feed(this.hate[S.m%this.hate.length],"h","คอมเมนต์");AU.sfx&&AU.sfx("miss");}
-    else{S.combo++;S.best=Math.max(S.best,S.combo);S.view+=k==="p"?260:140;if(S.combo%4===0){const c=this.cheer[(S.combo/4-1)%this.cheer.length];this.feed(c[1],c[2],c[0]);}}
-    S.peak=Math.max(S.peak,S.view);const v=document.getElementById("sgv");if(v)v.textContent=S.view.toLocaleString();const c=document.getElementById("sgc");if(c)c.textContent=S.combo;},
-  feed(t,cls,who){const f=document.getElementById("sgfeed");if(!f)return;const p=document.createElement("p");p.className=cls;p.innerHTML=`<b>${esc(who)}</b> ${esc(t)}`;f.appendChild(p);while(f.children.length>9)f.firstChild.remove();},
-  paint(now){const c=document.getElementById("sgcv");if(!c)return;const x=c.getContext("2d");x.fillStyle="#1a1030";x.fillRect(0,0,160,214);
-    x.fillStyle="#2a1a48";x.fillRect(78,0,4,214);x.fillStyle="#ea5aa0";x.fillRect(0,184,160,4);
-    for(const n of this.st.notes){if(n.done)continue;const y=184-(n.t-now)*150;if(y<-12||y>214)continue;const xx=n.l?120:40;x.fillStyle=n.l?"#9be0ff":"#ffd34d";x.fillRect(xx-14,y-6,28,12);x.fillStyle="#fff";x.fillRect(xx-14,y-6,28,2);}},
-  finish(){const S=this.st;if(S.phase!=="play")return;S.q=(S.p+.6*S.g)/this.N;S.phase="end";AU.sfx&&AU.sfx(S.q>=.8?"level":"ui");this.draw();},
-  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S&&S.done)S.done(S.q||0);}};
 if(typeof QK!=="undefined")Object.assign(QK,{
   ss1:{fst:"pressure",name:"แฟนคลับซาแซงถือแท่งไฟ",sprite:"rg_sasaeng1",lvl:-1.2,tilt:{speed:1.5,stamina:1,power:-1,iq:-2},color:"#ea5aa0",grp:"gang"},
   ss2:{fst:"footwork",name:"ช่างภาพแอบถ่ายเลนส์ยาว",sprite:"rg_sasaeng1",lvl:-.4,tilt:{speed:2,foot:1.5,power:-1,guard:-1},color:"#7a4ab0",grp:"gang"},
@@ -2478,7 +2308,7 @@ const REGION={
 #rdcv{width:100%;height:auto;image-rendering:pixelated;background:#1b1530;box-shadow:inset 0 0 0 2px var(--line)}
 .rd-play{width:min(560px,100%)}
 /* v1.91.534: on a desktop the drive and the region mini-games use the screen instead of a phone-sized box */
-@media (min-width:900px) and (min-height:620px){.rd-play{width:min(1120px,94vw,calc((100dvh - 190px)*1.7778))}#rgsing .mbox,#rgsail .mbox,#rgrkt .mbox,#rgmas .mbox{zoom:1.2}}
+@media (min-width:900px) and (min-height:620px){.rd-play{width:min(1120px,94vw,calc((100dvh - 190px)*1.7778))}}
 .rd-say{display:flex;gap:10px;align-items:flex-start;min-height:92px;padding:10px 12px 22px;position:relative;background:var(--bg1,#231c3a);cursor:pointer}
 .rd-say img{width:56px;height:56px;object-fit:cover;object-position:top;flex:none;box-shadow:inset 0 0 0 2px #4a3f6b}
 .rd-say b{display:block;color:var(--gold)}.rd-say p{margin:2px 0 0;line-height:1.5}.rd-say.nar p{font-style:italic;color:#d8d0ec}

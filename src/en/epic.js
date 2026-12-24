@@ -536,7 +536,7 @@ EPIC.central={title:"The princess who chooses",cid:"alicia",land:0,inviteBg:"sun
   /* v1.91.388: the special round — Alicia, Mabelle and Minnie sing before the main event (RG_SING), the real fans drown out the sasaeng comments */
   pre:(G,go)=>{if(typeof RG_SING==="undefined"){go();return;}
    playScene([epN("Before the main event, Alicia asks for five minutes and hands mics to Mabelle and Minnie. \"Just one song. Let the real fans drown out those comments.\"")],()=>RG_SING.open(q=>{const ok=(q||0)>=.6;if(typeof rgMeet==="function")rgMeet(G,"alicia",ok?3:1);save();
-     playScene([epN(ok?"The whole square sings the hook until the sasaeng comments scroll away. The live passes three hundred thousand viewers.":"The singing isn't loud enough yet. Sasaeng comments still fill the screen, but the three stand holding hands and don't back down.")],go,{bg:"ayutthaya",look:"casual"});}),{bg:"ayutthaya",look:"casual"});},
+     playScene([epN(ok?"The whole square sings the hook until the sasaeng comments scroll away. The live passes three hundred thousand viewers.":"The singing isn't loud enough yet. Sasaeng comments still fill the screen, but the three stand holding hands and don't back down.")],go,{bg:"ayutthaya",look:"casual"});},{bg:"ayutthaya"}),{bg:"ayutthaya",look:"casual"});},
   win:G=>[epN("The sasaeng leader sits down in the middle of the ring, every light on him. The live passes five hundred thousand viewers"),
    epC("central","happy","Everyone watching… I fight because I love it, not because someone is watching"),
    epC("central","happy","If you really love me, don't follow me. You don't need to know which room I sleep in… just come and watch me fight in the ring. That's enough"),

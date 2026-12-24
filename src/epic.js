@@ -536,7 +536,7 @@ EPIC.central={title:"เจ้าหญิงที่เลือกเอง",
   /* v1.91.388: the special round — Alicia, Mabelle and Minnie sing before the main event (RG_SING), the real fans drown out the sasaeng comments */
   pre:(G,go)=>{if(typeof RG_SING==="undefined"){go();return;}
    playScene([epN("ก่อนคู่เอก อลิเซียขอเวลาห้านาที ยื่นไมค์ให้มาเบลล์กับมินนี่ \"เพลงเดียวค่ะ ให้แฟนคลับตัวจริงร้องกลบคอมเมนต์พวกนั้น\"")],()=>RG_SING.open(q=>{const ok=(q||0)>=.6;if(typeof rgMeet==="function")rgMeet(G,"alicia",ok?3:1);save();
-     playScene([epN(ok?"ทั้งลานร้องท่อนฮุกตามจนคอมเมนต์ซาแซงไหลหายไปจากจอ ยอดคนดูไลฟ์ทะลุสามแสน":"เสียงร้องตามยังไม่ดังพอ คอมเมนต์ซาแซงยังขึ้นเต็มจอ แต่สามคนยืนจับมือกันไม่ถอย")],go,{bg:"ayutthaya",look:"casual"});}),{bg:"ayutthaya",look:"casual"});},
+     playScene([epN(ok?"ทั้งลานร้องท่อนฮุกตามจนคอมเมนต์ซาแซงไหลหายไปจากจอ ยอดคนดูไลฟ์ทะลุสามแสน":"เสียงร้องตามยังไม่ดังพอ คอมเมนต์ซาแซงยังขึ้นเต็มจอ แต่สามคนยืนจับมือกันไม่ถอย")],go,{bg:"ayutthaya",look:"casual"});},{bg:"ayutthaya"}),{bg:"ayutthaya",look:"casual"});},
   win:G=>[epN("หัวหน้าซาแซงนั่งลงกลางเวที ไฟทุกดวงส่องลงมาที่เขา ยอดคนดูไลฟ์ทะลุห้าแสน"),
    epC("central","happy","ทุกคนที่ดูอยู่คะ…ฉันชกเพราะฉันรักมัน ไม่ใช่เพราะมีใครดู"),
    epC("central","happy","ถ้าใครรักฉันจริง ไม่ต้องตามฉัน ไม่ต้องรู้ว่าฉันนอนห้องไหน…แค่มาดูฉันชกบนเวที แค่นั้นพอแล้วค่ะ"),
