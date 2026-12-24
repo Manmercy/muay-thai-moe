@@ -87,7 +87,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   if(typeof sceneNext==="function"){const osn=sceneNext;window.sceneNext=sceneNext=function(){const r=osn.apply(this,arguments);try{const S=UI.scene;
       if(S&&S.sid==="prologue"&&typeof G!=="undefined"&&G&&!(G.flags&&G.flags.stPro)&&S.i!==S.__li){S.__li=S.i;track("prologue_step",{i:S.i,n:S.steps.length,s:Math.round((Date.now()-(S.t0||t0))/1000)});}}catch(e){}return r;};}
   /* v1.91.451: read the scene BEFORE the skip ends it (after it, UI.scene is already gone and the id came out empty) */
-  if(typeof ACT!=="undefined"&&typeof ACT.vskip==="function"){const ovs=ACT.vskip;ACT.vskip=function(){try{const S=UI.scene;track("scene_skip",{id:S&&S.sid||null,at:S&&S.steps?S.i+"/"+S.steps.length:null});}catch(e){}return ovs.apply(this,arguments);};}
+  if(typeof ACT!=="undefined"&&typeof ACT.vskip==="function"){const ovs=ACT.vskip;ACT.vskip=function(){try{const S=UI.scene;track("scene_skip",{id:S&&S.sid||null,at:S&&S.steps?S.i+"/"+S.steps.length:null,sp:S&&S.steps&&S.steps[0]?String(S.steps[0].n==="npc"?S.steps[0].img||"npc":S.steps[0].n||"").slice(0,24):null});}catch(e){}return ovs.apply(this,arguments);};}
   /* the character creator: how long it takes and how much is changed (the step many new players leave at) */
   let cr0=0,crN=0,crRoll=0,crTabs={};
   wrapAct("beginNew",()=>{cr0=Date.now();crN=0;crRoll=0;crTabs={};});

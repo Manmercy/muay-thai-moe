@@ -472,7 +472,7 @@ Object.assign(ACT,{
   calday:d=>{const w=+d.v;if(!(G.cal||[]).some(c=>c.wk===w&&(c.season===(G.season||1)||c.absWeek>=gameWeek(G)-G.week+1))&&!G.bookings.some(b=>b.week===w)&&!calEvents(w).length)return;UI.modal={type:"calday",w};render();},
   rankhelp:()=>{UI.modal={type:"rankhelp"};render();},
   declo:d=>{UI.modal={type:"declo",id:d.v};render();},
-  declyes:d=>{const o=G.offers.find(x=>x.id===d.v);if(o){G.offers=G.offers.filter(x=>x.id!==o.id);if(!o.beast&&!o.fair&&!o.lab&&o.status!=="conflict"&&!isBooked(G,o.b)){G.snub=G.snub||{};G.snub[o.b]=(G.snub[o.b]||0)+1;}}UI.modal=null;save();render();},
+  declyes:d=>{const o=G.offers.find(x=>x.id===d.v);if(o){G.offers=G.offers.filter(x=>x.id!==o.id);G.declAbs=gameWeek(G);if(!o.beast&&!o.fair&&!o.lab&&o.status!=="conflict"&&!isBooked(G,o.b)){G.snub=G.snub||{};G.snub[o.b]=(G.snub[o.b]||0)+1;}}UI.modal=null;save();render();},
 });
 // a quest sprite preview canvas (in letters)
 function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEach(cv=>{const x=cv.getContext("2d");const sh=img(cv.dataset.qsprite+"_sheet.webp");
@@ -629,9 +629,10 @@ Object.assign(ACT,{
   dmletter:()=>{const m=dmMail(G);if(!m)return;UI.dmSel=null;ACT.mopen({v:m.id});},
   dmstart:()=>{const sel=(UI.dmSel||[]).filter(id=>dmMine(id)&&dmCanEnter(G.F[id]));if(!sel.length)return;if(G.dmSeenSeason!==(G.season||1)){G.dmSeen={};G.dmSeenSeason=G.season||1;}G.dmSeen[G.week]=1;{const m=dmLetter(G);if(m)m.done=true;}
     G.dm=dmBuild(G,sel);UI.modal=null;save();
+    const dmOld=((G.vary||{}).dm1||0)>0; /* v1.91.535: after the first Death Match only the announcer speaks */
     playScene([{n:"npc",who:"リングアナウンサー",img:"caster_shout",t:vary("dm1",["お客さま！今夜に明日はありません！全階級から八人の戦士、最後の一人になるまで戦います！Death Match！！","帰ってきました！「休み」という言葉のない戦い！入るのは八人、出るのは一人！Death Match！！","疲れた方はお帰りください！今夜は王者が決まるまでノンストップ！Death Match！！","テントが壊れそうなほどの超満員！全階級の女子ムエタイ、最強の八人！Death Matchの始まりです！！"])},
-      {n:"coach",t:G=>`${ME(G)}、いいか。勝ったらすぐ次の試合だ。使ったスタミナはすぐには戻らん。最初のラウンドは力をむだ使いするな`},
-      {n:sel[0],f:"angry",l:"fight",t:"みんな強い…でも、わたしたちは勝ちに来たんです！"}],()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"hall",look:"fight"});},
+      ...(dmOld?[]:[{n:"coach",t:G=>`${ME(G)}、いいか。勝ったらすぐ次の試合だ。使ったスタミナはすぐには戻らん。最初のラウンドは力をむだ使いするな`},
+      {n:sel[0],f:"angry",l:"fight",t:"みんな強い…でも、わたしたちは勝ちに来たんです！"}])],()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"hall",look:"fight"});},
   dmopen:()=>{dmAdvance();UI.modal={type:"dm"};render();},
   dmgo:d=>dmFight(d.id,d.v),
   dmclose:()=>{UI.modal=null;playHonorQueue(()=>render());},
@@ -732,7 +733,7 @@ const BAG={st:null,
        <div class="mghub">${Object.entries(MG_MODES).map(([k,X])=>{const op=X.open(G),pl=mgPlayed(G,k);return `<button class="mgitem ${pl?"done":""}" data-mb="mode" data-v="${k}" ${op?"":"disabled"}><span class="mi">${X.icon}</span><span><b>${X.title}</b><small>${op?(pl?"今週のごほうび受け取り済み ✓":X.note):"まだ開いていません"}</small></span><span class="chev">▸</span></button>`;}).join("")}</div>
        <div class="mfoot roadbtns"><button class="btn" data-mb="close">ジムへ戻る</button></div></div>`;return;}
     if(S.phase==="pick"){const best=((G.mini&&G.mini.best)||{})[S.mode]||{};
-      el.innerHTML=`<div class="mbox px"><h2>${M.icon} ${M.title}</h2>
+      el.innerHTML=`<div class="mbox px mbpk"><h2>${M.icon} ${M.title}</h2>
        <p class="meta">流れてくる音符が円に重なったらタップ · <b class="mbL">${M.L}</b> = ${M.Ls}（左ボタン / F）· <b class="mbR">${M.R}</b> = ${M.Rs}（右ボタン / J）</p>
        <div class="mbpick">${F.map(x=>`<button class="mbf ${x.id===S.id?"on":""}" data-mb="pick" data-v="${x.id}"><img src="${faceSrc(x.id,"happy")}" alt=""><small>${esc(x.name)}</small></button>`).join("")}</div>
        <div class="sgtabs">${Object.entries(BAG_DIFF).map(([k,d])=>`<button class="${k===S.dk?"on":""}" data-mb="dk" data-v="${k}">${d.name}</button>`).join("")}</div>
@@ -759,7 +760,7 @@ const BAG={st:null,
        <div class="mfoot roadbtns"><button class="btn" data-mb="again">もう一度（練習）</button><button class="btn primary" data-mb="close">ジムへ戻る</button></div></div>`;}},
   start(){const S=this.st;AU.resume&&AU.resume();try{AU.stopMusic();}catch(e){}
     G.mini=G.mini||{};G.mini.bagLast=S.id;G.mini.bagDk=S.dk;
-    const song=S.duel?null:(BAG_SONGS.find(x=>x.id===S.song)||songPickDefault(G,S.dk));S.songObj=song;const C=bagChart(G,S.dk,S.mode==="somtam"?5000:0,song);if(S.duel){const cut=C.beat*4*(1+S.duel.bars);C.notes=C.notes.filter(n=>n.t<cut);C.end=cut+C.beat;}S.notes=C.notes;S.end=C.end;S.beat=C.beat;S.phase="play";S.cf={};S.lead=0;S.mstreak=0;S.lastMiss=0;S.missT=0;S.leadT=0;S.score=0;S.combo=0;S.maxc=0;S.c={perfect:0,great:0,ok:0,miss:0};S.fx=[];S.hitT=-9;S.hitK="L";
+    const song=S.duel?null:(BAG_SONGS.find(x=>x.id===S.song)||songPickDefault(G,S.dk));S.songObj=song;const C=bagChart(G,S.dk,S.mode==="somtam"?5000:0,song);if(S.duel){const cut=C.beat*4*(1+S.duel.bars);C.notes=C.notes.filter(n=>n.t<cut);C.end=cut+C.beat;}S.notes=C.notes;S.end=C.end;S.beat=C.beat;S.phase="play";S.cf={};S.lead=0;S.mstreak=0;S.lastMiss=0;S.missT=0;S.leadT=0;S.score=0;S.combo=0;S.maxc=0;S.c={perfect:0,great:0,ok:0,miss:0};S.fx=[];S.hitT=-9;S.hitK="L";S.shk=null;S.cpop=null;S.rings=[]; /* v1.91.535: a miss in the last round kept shaking the next one (up to 500 px) */
     this.draw();S.t0=this.clock()+.6;if(song){this.music(song,S.t0,S.beat,Math.round((S.end-S.beat)/(4*S.beat)));if(song.bg)S.bgImg=img(song.bg);}else{const nb=Math.round(S.end/S.beat);for(let i=0;i<nb;i++)this.ching(S.t0+i*S.beat,i%2===0);}
     const cv=document.getElementById("mbcv");S.x=cv.getContext("2d");S.x.imageSmoothingEnabled=false;const loop=()=>{if(!this.st||this.st.phase!=="play")return;this.frame();this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
   now(){return this.clock()-this.st.t0;},
@@ -778,7 +779,7 @@ const BAG={st:null,
     /* v1.91.185 rhythm juice (from the 4-lane rhythm demo): the whole screen pulses on the beat, a miss jolts it, the drum lights up when pressed,
        good hits burst a ring at the drum, PERFECT/GREAT pop big and settle, every 10 in a row a combo pop-up, full combo celebrated at the end */
     const RM=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-    x.save();if(!RM&&S.shk!=null&&t-S.shk<.18){const k2=1-(t-S.shk)/.18;x.translate((Math.random()-.5)*8*k2,(Math.random()-.5)*6*k2);}
+    x.save();if(!RM&&S.shk!=null&&t>=S.shk&&t-S.shk<.18){const k2=1-(t-S.shk)/.18;x.translate((Math.random()-.5)*8*k2,(Math.random()-.5)*6*k2);}
     x.clearRect(-10,-10,W+20,H+20);const bph=t>0?((t%S.beat)/S.beat):1,pul=RM?0:Math.pow(1-bph,3);x.fillStyle="#1b1530";x.fillRect(-10,-10,W+20,H+20);{const bi=S.bgImg;if(bi&&bi.complete&&bi.naturalWidth){const sc2=Math.max(W/bi.naturalWidth,222/bi.naturalHeight),bw=bi.naturalWidth*sc2,bh=bi.naturalHeight*sc2;x.imageSmoothingEnabled=true;x.drawImage(bi,(W-bw)/2,(222-bh)*.6,bw,bh);x.imageSmoothingEnabled=false;const gr=x.createLinearGradient(0,0,0,222);gr.addColorStop(0,"rgba(16,10,30,.15)");gr.addColorStop(1,"rgba(16,10,30,.75)");x.fillStyle=gr;x.fillRect(0,0,W,222);}}
     if(pul>0){x.fillStyle=`rgba(255,211,74,${.10*pul})`;x.fillRect(0,0,W,H);}
     // fighter + heavy bag (same drawing as the training drill)

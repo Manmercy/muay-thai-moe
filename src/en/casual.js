@@ -223,6 +223,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   if(f.fatigue>=65)return "She's worn out. Rest this week or she'll get hurt.";
   if(wk<=1)return "The fight is close. Fight prep: lighter load, drill the plan.";
   if(nb&&wk>=2&&wk<=3)return `${wk} weeks until she fights ${(G.F[nb.b]||{}).name||"Opponent"}. Plan it well: one more hard week, then fight prep.`;
+  if(f.fatigue<45&&typeof twCoach==="function"){const C=twCoach(f);if(C)return `Right now, training "${PRESETS[C.p].name}" helps her win a lot more: ${TW_WHY[C.p]}`;} /* v1.91.535: agrees with the marks on the menu */
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"She's fairly tired. Light training is fine this week.":`Her strength is ${({punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"})[top]}. Sharpen that first, then fill the gaps.`;}
 /* v1.91.396: Quick Mode gets the same timing drill, once a week, for the menus that hit the bag */
@@ -350,7 +351,7 @@ const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===
 const qWins=(G,ko)=>qYearFights(G).filter(c=>c.res==="W"&&(ko==null||(ko?/KO/.test(c.type||""):!/KO/.test(c.type||"")))).length;
 const QG1={kati:{wk:12,t:"Win 1 fight to prove a kid from a small camp can fight",ok:G=>qWins(G)>=1},
  mali:{wk:12,t:"Fight 2 bouts to pay for Grandma's treatment",ok:G=>qYearFights(G).length>=2},
- rin:{wk:14,t:"Win 1 fight on points, as calculated",ok:G=>qWins(G,false)>=1},
+ rin:{wk:14,t:"Win 1 fight, as calculated",ok:G=>qWins(G)>=1}, /* v1.91.535 (Man): a knockout counts too; winning on points, the way she planned it, lifts her morale (qRinPlan) */
  ploy:{wk:14,t:"Win 1 fight so Dad gets to stop the clock",ok:G=>qWins(G)>=1},
  fah:{wk:16,t:"Win 2 fights so Chiang Mai knows our camp",ok:G=>qWins(G)>=2},
  pailin:{wk:14,t:"Win 1 fight and prove the lab's graph wrong",ok:G=>qWins(G)>=1},
@@ -364,7 +365,8 @@ const QGOALS=[
  {wk:49,t:"Win the provincial championship",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
 function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return qGoals(G).map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
-function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
+function qRinPlan(G){const C=G.casual;if(!C||casPick(G)!=="rin"||C.rinPt||G.week>15||qWins(G,false)<1)return;C.rinPt=1;const f=G.F.rin;f.morale=Math.min(100,(f.morale||0)+10);G.log.push("Rin won on points, just as she calculated · morale +10");if(typeof toast==="function")try{toast("Rin won on points, just as she calculated · morale +10");}catch(e){}}
+function qGoalCheck(G){if(!G.casual||G.ended)return;qRinPlan(G);const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
 function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed); /* v1.91.398 (usability: hub too dense): one line for the goal that matters now, the year as four dots */
   const left=cur?cur.wk-G.week:0,lab=g=>g.failed?"✕":g.done?"✓":g.wk;
   return `<div class="qg2">${cur?`<div class="qg2-now"><small>Goal · week ${cur.wk} · <em>${left>0?`${left} weeks`:"This week!"}</em></small><b>${cur.t}</b></div>`:""}<ol class="qg2-road" aria-label="This year's goals">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="Week ${g.wk}: ${g.t}"><i>${lab(g)}</i><span class="sr">Week ${g.wk}: ${g.t}${g.done?" (passed)":g.failed?" (missed)":""}</span></li>`).join("")}</ol></div>`;}

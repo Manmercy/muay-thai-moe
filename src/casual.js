@@ -223,6 +223,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   if(f.fatigue>=65)return "ล้ามากแล้ว สัปดาห์นี้พักฟื้นเถอะ ไม่งั้นเจ็บแน่";
   if(wk<=1)return "ไฟต์ใกล้แล้ว เตรียมไฟต์ ลดโหลด ซ้อมแผน";
   if(nb&&wk>=2&&wk<=3)return `อีก ${wk} สัปดาห์ชกกับ${(G.F[nb.b]||{}).name||"คู่ชก"} วางแผนให้ดี ซ้อมหนักได้อีกสัปดาห์ แล้วค่อยเตรียมไฟต์`;
+  if(f.fatigue<45&&typeof twCoach==="function"){const C=twCoach(f);if(C)return `ช่วงนี้ซ้อม "${PRESETS[C.p].name}" ช่วยให้ชนะง่ายขึ้นมาก เพราะ${TW_WHY[C.p]}`;} /* v1.91.535: agrees with the marks on the menu */
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"ล้าพอสมควร ลดเป็นซ้อมเบาก็ได้":`จุดแข็งคือ${({punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก"})[top]} เน้นตรงนั้นให้คม แล้วค่อยเสริมที่ขาด`;}
 /* v1.91.396: Quick Mode gets the same timing drill, once a week, for the menus that hit the bag */
@@ -350,7 +351,7 @@ const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===
 const qWins=(G,ko)=>qYearFights(G).filter(c=>c.res==="W"&&(ko==null||(ko?/KO/.test(c.type||""):!/KO/.test(c.type||"")))).length;
 const QG1={kati:{wk:12,t:"ชนะให้ได้ 1 ไฟต์ พิสูจน์ว่าเด็กค่ายเล็กก็สู้ได้",ok:G=>qWins(G)>=1},
  mali:{wk:12,t:"ขึ้นชกให้ได้ 2 ไฟต์ หาเงินค่ารักษายาย",ok:G=>qYearFights(G).length>=2},
- rin:{wk:14,t:"ชนะคะแนนให้ได้ 1 ไฟต์ ตามแผนที่คำนวณไว้",ok:G=>qWins(G,false)>=1},
+ rin:{wk:14,t:"ชนะให้ได้ 1 ไฟต์ ตามแผนที่คำนวณไว้",ok:G=>qWins(G)>=1}, /* v1.91.535 (Man): a knockout counts too; winning on points, the way she planned it, lifts her morale (qRinPlan) */
  ploy:{wk:14,t:"ชนะให้ได้ 1 ไฟต์ ให้พ่อได้กดหยุดนาฬิกา",ok:G=>qWins(G)>=1},
  fah:{wk:16,t:"ชนะให้ได้ 2 ไฟต์ ให้คนเชียงใหม่รู้จักค่ายบ้านเรา",ok:G=>qWins(G)>=2},
  pailin:{wk:14,t:"ชนะให้ได้ 1 ไฟต์ ให้กราฟของแล็บผิด",ok:G=>qWins(G)>=1},
@@ -364,7 +365,8 @@ const QGOALS=[
  {wk:49,t:"คว้าแชมป์จังหวัด",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
 function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return qGoals(G).map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
-function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
+function qRinPlan(G){const C=G.casual;if(!C||casPick(G)!=="rin"||C.rinPt||G.week>15||qWins(G,false)<1)return;C.rinPt=1;const f=G.F.rin;f.morale=Math.min(100,(f.morale||0)+10);G.log.push("รินชนะคะแนนตามแผนที่คำนวณไว้ · กำลังใจ +10");if(typeof toast==="function")try{toast("รินชนะคะแนนตามแผนที่คำนวณไว้ · กำลังใจ +10");}catch(e){}}
+function qGoalCheck(G){if(!G.casual||G.ended)return;qRinPlan(G);const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
 function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed); /* v1.91.398 (usability: hub too dense): one line for the goal that matters now, the year as four dots */
   const left=cur?cur.wk-G.week:0,lab=g=>g.failed?"✕":g.done?"✓":g.wk;
   return `<div class="qg2">${cur?`<div class="qg2-now"><small>เป้าหมาย · สัปดาห์ ${cur.wk} · <em>${left>0?`อีก ${left} สัปดาห์`:"สัปดาห์นี้!"}</em></small><b>${cur.t}</b></div>`:""}<ol class="qg2-road" aria-label="เป้าหมายปีนี้">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="สัปดาห์ ${g.wk}: ${g.t}"><i>${lab(g)}</i><span class="sr">สัปดาห์ ${g.wk}: ${g.t}${g.done?" (ผ่าน)":g.failed?" (ไม่ผ่าน)":""}</span></li>`).join("")}</ol></div>`;}

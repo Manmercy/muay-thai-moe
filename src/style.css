@@ -5882,3 +5882,17 @@ button.sgline{width:100%;border:0;color:var(--fg);text-align:left;font:inherit;f
 @media (prefers-reduced-motion:reduce){.vfig{animation:none}}
 .rf-face{flex:0 0 44px;width:44px;height:44px;background-size:352px 528px;background-position:-20px -2px;image-rendering:pixelated;background-color:#2a2146;box-shadow:inset 0 0 0 2px #4a3f6b}
 @media (max-width:430px){.rs3 b{font-size:15px}.rs3 span{gap:3px}}
+/* v1.91.535: fixes from the full test — text that split into columns, badges and tabs that broke letter by letter, clipped score rows */
+p.center{display:block;text-align:center}
+.ftnew{white-space:nowrap}
+.xp .lv,.xp .num{white-space:nowrap;flex:none}
+.modal.fpm .xp{flex-wrap:wrap;gap:4px 8px}.modal.fpm .xp i{flex:1 1 24px;min-width:24px}
+.endpage .kv-row>span:first-child:has(.face){display:flex;align-items:center;gap:8px;min-width:0}.endpage .kv-row>span:first-child .face{flex:none}.endpage .kv-row{align-items:center}.endpage .kv-row>span+span{flex:none;max-width:56%;text-align:right}
+.fight.isdone .stagewrap .cards{top:6px;right:6px;gap:2px}.fight.isdone .stagewrap .cards span{font-size:12px;line-height:1.35;padding:0 5px}
+.mgame .mbpk .mfoot{position:sticky;bottom:-14px;z-index:4;margin:0 -14px -14px;padding:10px 14px;background:#1c1631;box-shadow:0 -2px 0 var(--px2,#4a3f6b)}
+@media (max-width:480px){.ptabs.ptabs{gap:4px}.ptabs.ptabs button{flex:1 1 auto;white-space:nowrap;padding-inline:5px}.ptabs button .tdot2{vertical-align:middle}
+ html[lang=ja] .ptabs.ptabs button{font-size:13px;letter-spacing:-.04em}html[lang=ja] .tc-h .nm{white-space:nowrap}}
+/* v1.91.535: what a training programme is worth in the ring (src/trworth.js) */
+.twp{display:flex;justify-content:center;gap:2px;height:8px;line-height:0;color:#8f86b0}.twp .pxi{width:10px;height:8px}.twp.t2{color:#9bdc8a}.twp.t3{color:#4be07f}
+.qh-pre small.twl{color:#7fe39a;opacity:1;font-weight:700}.road .twr{color:#7fe39a;font-weight:700}
+.fhead .fn .meta{white-space:nowrap;flex:none}
