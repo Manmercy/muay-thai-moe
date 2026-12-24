@@ -20,7 +20,7 @@ def scaled(k,z):
 def clip(n,i):
     fs=NFR[n]; return cv2.imread(f'cap/{n}/{max(0,min(fs-1,i)):04d}.jpg')
 NFR={os.path.basename(d):len(glob.glob(d+'/*.jpg')) for d in glob.glob('cap/*')}
-CROP=dict(folk=(455,105,1465,872),road=(253,106,1666,1046),fight=(243,0,1674,930),g_rkt=(589,40,1329,1030),g_sail=(589,97,1331,978),g_sing=(589,139,1329,935))
+CROP=dict(folk=(455,105,1465,872),road=(253,106,1666,1046),fight=(243,0,1674,930),g_rkt=(150,12,1770,1068),g_sail=(150,12,1770,1068),g_sing=(150,12,1770,1068))
 def crop(n):
     for k,v in CROP.items():
         if n.startswith(k): return v
@@ -186,7 +186,7 @@ fk=(D2b-D1b)/4
 for i,r in enumerate(('north','isan','central','south')): SH.append((f'fk{i}',D1b+i*fk,D1b+(i+1)*fk,lambda t,d,i=i,r=r:show('folk_'+r,f'c_k{i}',i,t,FO[r],1 if i%2 else -1)))
 FO=dict(north=.35,isan=.35,central=.35,south=.35)
 e0=D2b+9*P
-SH+=[('mini',D2b,e0,lambda t,d:sc_mini(t,d)),('split',e0,e0+3.3*P,lambda t,d:sc_split(t,d)),('end',e0+3.3*P,END,lambda t,d:sc_end(t,d))]
+SH+=[('mini',D2b,D2b+3*P,lambda t,d:show('g_rkt','c_m',4,t,.55)),('mi2',D2b+3*P,D2b+6*P,lambda t,d:show('g_sing','c_m',4,t,.2,-1,capt=9)),('mi3',D2b+6*P,e0,lambda t,d:show('g_sail','c_m',4,t,.9,1,capt=9)),('split',e0,e0+3.3*P,lambda t,d:sc_split(t,d)),('end',e0+3.3*P,END,lambda t,d:sc_end(t,d))]
 WIPE={'tab','vn1','en1','st1','fk0','mini','end'}           # section changes: colour bands sweep left over the cut
 CUTS=[s[1] for s in SH if s[0] in WIPE]
 BEATS=[b(k) for k in range(0,46) if b(k)<29.17]+[b(k)+JUMP for k in range(1,47)]
