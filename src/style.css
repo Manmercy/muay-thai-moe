@@ -5896,3 +5896,16 @@ p.center{display:block;text-align:center}
 .twp{display:flex;justify-content:center;gap:2px;height:8px;line-height:0;color:#8f86b0}.twp .pxi{width:10px;height:8px}.twp.t2{color:#9bdc8a}.twp.t3{color:#4be07f}
 .qh-pre small.twl{color:#7fe39a;opacity:1;font-weight:700}.road .twr{color:#7fe39a;font-weight:700}
 .fhead .fn .meta{white-space:nowrap;flex:none}
+
+/* v1.91.538 (Man: the mini-games should look better, with the same buttons): the playing screens use the whole phone and a wide stage on a computer.
+   Same order as before: name bar, picture, the caller, then the buttons under the thumbs */
+.mgame .mhud .xbtn.xbtn{top:0;right:0;margin-left:auto}.mhud #mbc{display:inline-block;min-width:1.5em;text-align:center}.mhud .mhr{margin-left:auto}
+.mplay.mbx,.mplay.rn,.mplay.tug{display:flex;flex-direction:column;gap:8px;margin:0 auto;width:min(480px,100%);height:calc(100dvh - 20px);max-height:860px}
+.mplay.mbx canvas,.mplay.rn canvas,.mplay.tug canvas{display:block;width:100%;flex:1 1 0;min-height:150px;height:auto;image-rendering:auto;box-shadow:0 0 0 2px var(--px1,#0c0818),0 0 0 4px var(--px2,#4a3f6b)}
+.mplay.mbx>*,.mplay.rn>*,.mplay.tug>*{flex:none}.mplay.mbx>canvas,.mplay.rn>canvas,.mplay.tug>canvas{flex:1 1 0}
+.mplay .rncom{margin:0}.mplay.tug{background:none;padding:0;gap:8px}.mplay.tug .tug-field{padding:10px 6px 6px}.mplay.tug .tug-zone{left:36%;width:28%}
+@media (min-width:900px) and (min-height:560px){.mplay.mbx,.mplay.rn,.mplay.tug{width:min(1080px,94vw);max-height:none}.mplay.mbx .mbtns,.mplay.rn .mbtns,.mplay.tug .mbtns,.mplay.tug .tug-field,.mplay.tug .tug-meter{width:min(720px,100%);align-self:center;margin:0 auto}.mplay .mbtn,.mplay .mbtn.L.run,.mplay .mbtn.tugbig{height:92px;min-height:0}}
+@media (max-height:640px){.mplay .mbtn{height:84px}.mplay .mbtn.L.run,.mplay .mbtn.tugbig{height:96px;min-height:0}.mplay .rncom{min-height:44px;padding:4px 8px 4px 4px}.mplay .rncom img{width:34px;height:34px}}
+/* the start button of the live page was cut off at the bottom of a phone */
+.mgame .mbox.mfull{max-height:calc(100dvh - 20px)}.mgame .mbox.mfull>.mfoot{position:sticky;bottom:-14px;z-index:4;margin:auto -14px -14px;padding:10px 14px;background:#1c1631;box-shadow:0 -2px 0 var(--px2,#4a3f6b)}
+.mgame .mres>.mfoot,.mgame .rnres>.mfoot,.mgame .mbox.sp>.mfoot{position:sticky;bottom:-10px;z-index:3;margin:0 -14px -14px;padding:10px 14px;background:#1c1631;box-shadow:0 -2px 0 var(--px2,#4a3f6b)}
