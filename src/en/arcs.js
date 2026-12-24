@@ -108,8 +108,8 @@ const STORY_ARCS=[
    {k:"f",g:"Naka League",t:"Underground 5 vs 5 · face Ladda",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"Ready a team of 5 · win 3 of 5",go:"fights"},
    {k:"h",opt:1,side:1,g:"After the Naka League",t:"Four champions move in",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"After the Naka League night, the regional champions ask to join your camp one at a time"},
    {k:"h",opt:1,side:1,g:"After the Naka League",t:"Sirichai branches in four regions",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"Finish a champion's story and you can open a branch in her region at Camp ▸ Branches",go:"camp"}],
-  next:"The national stage waits in Bangkok… coming soon"},
- {n:5,title:"National",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+  next:"The international stage is waiting… coming soon"},
+ {n:5,title:"นานาชาติ",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
     const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Finish Arc 3",ok:saArcDone(G,3)},{t:`Province titles ${Math.min(2,prov)}/2`,ok:prov>=2}]};}

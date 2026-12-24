@@ -2507,11 +2507,11 @@ function gateHTML(){return `<section class="px card gate"><span class="pill gold
   <div class="gatebtns"><a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">💬 ゲームのDiscordへ</a><button class="btn primary big" data-act="gatefree">2年目に進む ▸</button></div></section>`;}
 // v1.81.1: year 1 teases the next chapter, year 5 closes the main story (demo), later years are free mode
 function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt"||G.casual)return "";
-  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">メインストーリー 完</span><h3>Muay Thai Moe のデモをテストしてくれてありがとう！</h3>
-    <p>デモのメインストーリーは5年目で終わり。ここからは<b>フリーモード</b>。いつまでも遊べて、ライバルは毎年強くなり、パイリンとベクタージムも毎年挑戦しに戻ってくる</p>
+  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">メインストーリー 完</span><h3>Muay Thai Moe を遊んでくれてありがとう！</h3>
+    <p>現在のメインストーリーは5年目で終わり。ここからは<b>フリーモード</b>。いつまでも遊べて、ライバルは毎年強くなり、パイリンとベクタージムも毎年挑戦しに戻ってくる</p>
     <p class="meta">今後の追加コンテンツをお楽しみに。新しいストーリー、キャラクター、舞台を順次追加する予定です</p></section>`;
   if(y>=6)return `<section class="px card teaser"><span class="pill red">フリーモード</span><h3>${y+1} 年目、ライバルはさらに厳しい練習を</h3><p class="meta">新しいストーリーは制作中。新章が来たら、このセーブで続きが遊べる</p></section>`;
-  if(y===1)return `<section class="px card teaser"><span class="pill red">次章 · 近日公開</span><h3>全国の舞台への道</h3>
+  if(y===1)return `<section class="px card teaser"><span class="pill red">次章 · 2年目</span><h3>全国の舞台への道</h3>
     <ul><li>黄金虎ジムがバンコクからトレーナーを引き抜き、ファーはもう以前のファーではいられない</li><li>ターサオ流とコラート流の新人選手がジムを探している</li><li>チャイじいちゃんの借金には、カティがまだ話していない秘密がある</li></ul></section>`;
   return "";}
 /* v1.91.271 (playtest): where this year's money went — so a big drop at year end isn't a mystery */

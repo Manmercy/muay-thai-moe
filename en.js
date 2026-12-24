@@ -4447,7 +4447,6 @@ function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==
   steps.push(...y1Close(G,key));
   steps.push(...season2Hooks(G,key));
   steps.push(...y1Tease(G,key));
-  steps.push({n:"nar",t:"— End of the year-one demo · Thank you for playing Muay Thai Moe —"});
   return {key,title,steps};
 }
 
@@ -11934,11 +11933,11 @@ function gateHTML(){return `<section class="px card gate"><span class="pill gold
   <div class="gatebtns"><a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">💬 Join the game's Discord</a><button class="btn primary big" data-act="gatefree">Continue to year 2 ▸</button></div></section>`;}
 // v1.81.1: year 1 teases the next chapter, year 5 closes the main story (demo), later years are free mode
 function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt"||G.casual)return "";
-  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">Main story complete</span><h3>Thank you for playing the Muay Thai Moe demo!</h3>
-    <p>The demo's main story ends in year 5. From here on it's <b>free mode</b>: play on as long as you like. Rivals get stronger every year, and Pailin and Vector Gym come back to challenge you every year.</p>
+  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">Main story complete</span><h3>Thank you for playing Muay Thai Moe!</h3>
+    <p>The main story so far ends in year 5. From here on it's <b>free mode</b>: play on as long as you like. Rivals get stronger every year, and Pailin and Vector Gym come back to challenge you every year.</p>
     <p class="meta">Stay tuned for more. We plan to keep adding new story, characters and stages.</p></section>`;
   if(y>=6)return `<section class="px card teaser"><span class="pill red">Free mode</span><h3>Year ${y+1}: rivals train even harder</h3><p class="meta">New story chapters are in the works. This save will carry on when they arrive.</p></section>`;
-  if(y===1)return `<section class="px card teaser"><span class="pill red">Next chapter · Coming soon</span><h3>The road to the national stage</h3>
+  if(y===1)return `<section class="px card teaser"><span class="pill red">Next chapter · Year 2</span><h3>The road to the national stage</h3>
     <ul><li>Golden Tiger Gym brings in a trainer from Bangkok, and Fah won't be the same anymore</li><li>New fighters from the Tha Sao and Korat styles are looking for a camp</li><li>Grandpa Chai's debt still holds secrets Kati hasn't told</li></ul></section>`;
   return "";}
 /* v1.91.271 (playtest): where this year's money went — so a big drop at year end isn't a mystery */
@@ -24759,8 +24758,8 @@ const STORY_ARCS=[
    {k:"f",g:"Naka League",t:"Underground 5 vs 5 · face Ladda",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"Ready a team of 5 · win 3 of 5",go:"fights"},
    {k:"h",opt:1,side:1,g:"After the Naka League",t:"Four champions move in",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"After the Naka League night, the regional champions ask to join your camp one at a time"},
    {k:"h",opt:1,side:1,g:"After the Naka League",t:"Sirichai branches in four regions",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"Finish a champion's story and you can open a branch in her region at Camp ▸ Branches",go:"camp"}],
-  next:"The national stage waits in Bangkok… coming soon"},
- {n:5,title:"National",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+  next:"The international stage is waiting… coming soon"},
+ {n:5,title:"นานาชาติ",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
     const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Finish Arc 3",ok:saArcDone(G,3)},{t:`Province titles ${Math.min(2,prov)}/2`,ok:prov>=2}]};}

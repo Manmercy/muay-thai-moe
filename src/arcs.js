@@ -108,8 +108,8 @@ const STORY_ARCS=[
    {k:"f",g:"นาคาลีก",t:"ไฟต์ใต้ดิน 5 ต่อ 5 · เผชิญหน้าลดา",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"เตรียมทีม 5 คน ชนะ 3 ใน 5",go:"fights"},
    {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สี่แชมป์ย้ายเข้าค่าย",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"หลังคืนนาคาลีก แชมป์แต่ละภาคจะมาขอเข้าค่ายทีละคน"},
    {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สาขาศิริชัยสี่ภาค",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"จบเรื่องของแชมป์ภาคไหน เปิดสาขาภาคนั้นได้ที่ ค่าย ▸ สาขา",go:"camp"}],
-  next:"เวทีระดับประเทศรออยู่ที่กรุงเทพฯ… เร็ว ๆ นี้"},
- {n:5,title:"ระดับประเทศ",sub:"Endgame · เร็ว ๆ นี้",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+  next:"เวทีนานาชาติรออยู่… เร็ว ๆ นี้"},
+ {n:5,title:"นานาชาติ",sub:"Endgame · เร็ว ๆ นี้",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
     const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"จบ Arc 3",ok:saArcDone(G,3)},{t:`แชมป์จังหวัด ${Math.min(2,prov)}/2 สมัย`,ok:prov>=2}]};}

@@ -4447,7 +4447,6 @@ function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==
   steps.push(...y1Close(G,key));
   steps.push(...season2Hooks(G,key));
   steps.push(...y1Tease(G,key));
-  steps.push({n:"nar",t:"— 第一年体验版结束 · 谢谢你游玩 Muay Thai Moe —"});
   return {key,title,steps};
 }
 
@@ -11934,11 +11933,11 @@ function gateHTML(){return `<section class="px card gate"><span class="pill gold
   <div class="gatebtns"><a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">💬 进入游戏 Discord</a><button class="btn primary big" data-act="gatefree">继续第2年 ▸</button></div></section>`;}
 // v1.81.1: year 1 teases the next chapter, year 5 closes the main story (demo), later years are free mode
 function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt"||G.casual)return "";
-  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">主线剧情 完</span><h3>谢谢你试玩 Muay Thai Moe！</h3>
-    <p>试玩版的主线剧情到第5年结束，之后是<b>自由模式</b>，想玩多久都行。对手一年比一年强，派琳和维克特拳馆每年也会回来挑战</p>
+  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">主线剧情 完</span><h3>谢谢你游玩 Muay Thai Moe！</h3>
+    <p>目前的主线剧情到第5年结束，之后是<b>自由模式</b>，想玩多久都行。对手一年比一年强，派琳和维克特拳馆每年也会回来挑战</p>
     <p class="meta">敬请期待后续内容，我们会陆续加入新剧情、新角色和新舞台</p></section>`;
   if(y>=6)return `<section class="px card teaser"><span class="pill red">自由模式</span><h3>第${y+1}年  对手练得更狠了</h3><p class="meta">新剧情正在制作中，新章节上线后可以用这个存档继续</p></section>`;
-  if(y===1)return `<section class="px card teaser"><span class="pill red">下一章 · 即将推出</span><h3>通往全国舞台之路</h3>
+  if(y===1)return `<section class="px card teaser"><span class="pill red">下一章 · 第2年</span><h3>通往全国舞台之路</h3>
     <ul><li>黄金虎拳馆从曼谷挖来教练，珐再也不能是以前的珐了</li><li>他绍流和呵叻流的新人选手正在找拳馆</li><li>猜爷爷的债，藏着卡蒂还没说出口的秘密</li></ul></section>`;
   return "";}
 /* v1.91.271 (playtest): where this year's money went — so a big drop at year end isn't a mystery */
@@ -24759,8 +24758,8 @@ const STORY_ARCS=[
    {k:"f",g:"那伽联赛",t:"地下5对5 · 和拉达对决",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"准备5人的队伍，5场赢3场",go:"fights"},
    {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"四位冠军搬进拳馆",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"那伽联赛之夜后，各地区的冠军会一个一个来请求入馆"},
    {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"诗里猜四地区分馆",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"完成哪个地区冠军的故事，就能在 拳馆 ▸ 分馆 开设那个地区的分馆",go:"camp"}],
-  next:"全国的舞台在曼谷等着……即将开放"},
- {n:5,title:"全国级",sub:"终局 · 即将开放",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+  next:"国际的舞台在等着……即将开放"},
+ {n:5,title:"นานาชาติ",sub:"终局 · 即将开放",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
     const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Arc 3 通关",ok:saArcDone(G,3)},{t:`府冠军 ${Math.min(2,prov)}/2 届`,ok:prov>=2}]};}

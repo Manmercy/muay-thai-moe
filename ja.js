@@ -4447,7 +4447,6 @@ function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==
   steps.push(...y1Close(G,key));
   steps.push(...season2Hooks(G,key));
   steps.push(...y1Tease(G,key));
-  steps.push({n:"nar",t:"— 一年目デモ終了・Muay Thai Moeを遊んでくれてありがとう —"});
   return {key,title,steps};
 }
 
@@ -11934,11 +11933,11 @@ function gateHTML(){return `<section class="px card gate"><span class="pill gold
   <div class="gatebtns"><a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">💬 ゲームのDiscordへ</a><button class="btn primary big" data-act="gatefree">2年目に進む ▸</button></div></section>`;}
 // v1.81.1: year 1 teases the next chapter, year 5 closes the main story (demo), later years are free mode
 function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt"||G.casual)return "";
-  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">メインストーリー 完</span><h3>Muay Thai Moe のデモをテストしてくれてありがとう！</h3>
-    <p>デモのメインストーリーは5年目で終わり。ここからは<b>フリーモード</b>。いつまでも遊べて、ライバルは毎年強くなり、パイリンとベクタージムも毎年挑戦しに戻ってくる</p>
+  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">メインストーリー 完</span><h3>Muay Thai Moe を遊んでくれてありがとう！</h3>
+    <p>現在のメインストーリーは5年目で終わり。ここからは<b>フリーモード</b>。いつまでも遊べて、ライバルは毎年強くなり、パイリンとベクタージムも毎年挑戦しに戻ってくる</p>
     <p class="meta">今後の追加コンテンツをお楽しみに。新しいストーリー、キャラクター、舞台を順次追加する予定です</p></section>`;
   if(y>=6)return `<section class="px card teaser"><span class="pill red">フリーモード</span><h3>${y+1} 年目、ライバルはさらに厳しい練習を</h3><p class="meta">新しいストーリーは制作中。新章が来たら、このセーブで続きが遊べる</p></section>`;
-  if(y===1)return `<section class="px card teaser"><span class="pill red">次章 · 近日公開</span><h3>全国の舞台への道</h3>
+  if(y===1)return `<section class="px card teaser"><span class="pill red">次章 · 2年目</span><h3>全国の舞台への道</h3>
     <ul><li>黄金虎ジムがバンコクからトレーナーを引き抜き、ファーはもう以前のファーではいられない</li><li>ターサオ流とコラート流の新人選手がジムを探している</li><li>チャイじいちゃんの借金には、カティがまだ話していない秘密がある</li></ul></section>`;
   return "";}
 /* v1.91.271 (playtest): where this year's money went — so a big drop at year end isn't a mystery */
@@ -24759,8 +24758,8 @@ const STORY_ARCS=[
    {k:"f",g:"ナーガリーグ",t:"地下の5対5 · ラダと対決",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"5人のチームを用意し、5つのうち3つ勝つ",go:"fights"},
    {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"四人の王者がジムへ",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"ナーカーリーグの夜のあと、各地方の王者が一人ずつジム入りを頼みに来る"},
    {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"シリチャイ四地方の支部",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"どの地方の王者の話でも終えれば、その地方の支部を ジム ▸ 支部 で開ける",go:"camp"}],
-  next:"全国の舞台がバンコクで待っている… 近日公開"},
- {n:5,title:"全国レベル",sub:"エンドゲーム · 近日公開",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
+  next:"国際の舞台が待っている… 近日公開"},
+ {n:5,title:"นานาชาติ",sub:"エンドゲーム · 近日公開",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
     const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Arc 3 クリア",ok:saArcDone(G,3)},{t:`県タイトル ${Math.min(2,prov)}/2 回`,ok:prov>=2}]};}

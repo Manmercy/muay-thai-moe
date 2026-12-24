@@ -2532,11 +2532,11 @@ function gateHTML(){return `<section class="px card gate"><span class="pill gold
   <div class="gatebtns"><a class="btn gatelink" href="${GATE.url}" target="_blank" rel="noopener">💬 เข้า Discord ของเกม</a><button class="btn primary big" data-act="gatefree">เล่นต่อปีที่ 2 ▸</button></div></section>`;}
 // v1.81.1: year 1 teases the next chapter, year 5 closes the main story (demo), later years are free mode
 function endTeaserHTML(){const y=G.season||1;if(G.ended==="bankrupt"||G.casual)return "";
-  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">จบเนื้อเรื่องหลัก</span><h3>ขอบคุณที่ทดสอบเดโม Muay Thai Moe!</h3>
-    <p>เนื้อเรื่องหลักของเดโมจบที่ปีที่ 5 หลังจากนี้เป็น<b>โหมดอิสระ</b> เล่นต่อได้ไม่จำกัด คู่แข่งจะเก่งขึ้นทุกปี และไพลินกับค่ายเวกเตอร์จะกลับมาท้าทุกปี</p>
+  if(y===5)return `<section class="px card teaser demo-done"><span class="pill gold">จบเนื้อเรื่องหลัก</span><h3>ขอบคุณที่เล่น Muay Thai Moe!</h3>
+    <p>เนื้อเรื่องหลักช่วงนี้จบที่ปีที่ 5 หลังจากนี้เป็น<b>โหมดอิสระ</b> เล่นต่อได้ไม่จำกัด คู่แข่งจะเก่งขึ้นทุกปี และไพลินกับค่ายเวกเตอร์จะกลับมาท้าทุกปี</p>
     <p class="meta">โปรดติดตามเนื้อหาเพิ่มเติมในอนาคต เรามีแผนเพิ่มเนื้อเรื่อง ตัวละคร และเวทีใหม่เรื่อย ๆ ครับ</p></section>`;
   if(y>=6)return `<section class="px card teaser"><span class="pill red">โหมดอิสระ</span><h3>ปีที่ ${y+1} คู่แข่งซ้อมหนักขึ้นอีก</h3><p class="meta">เนื้อเรื่องใหม่กำลังทำอยู่ เซฟนี้จะเล่นต่อได้เมื่อบทใหม่มาถึง</p></section>`;
-  if(y===1)return `<section class="px card teaser"><span class="pill red">บทต่อไป · เร็ว ๆ นี้</span><h3>เส้นทางสู่เวทีระดับประเทศ</h3>
+  if(y===1)return `<section class="px card teaser"><span class="pill red">บทต่อไป · ปีที่ 2</span><h3>เส้นทางสู่เวทีระดับประเทศ</h3>
     <ul><li>ค่ายพยัคฆ์ทองดึงเทรนเนอร์จากกรุงเทพฯ และฟ้าจะไม่ใช่คนเดิมอีกต่อไป</li><li>นักมวยหน้าใหม่จากมวยท่าเสาและมวยโคราชกำลังมองหาค่าย</li><li>หนี้ของปู่ชัยยังมีความลับที่กะทิไม่ได้เล่าทั้งหมด</li></ul></section>`;
   return "";}
 /* v1.91.271 (playtest): where this year's money went — so a big drop at year end isn't a mystery */

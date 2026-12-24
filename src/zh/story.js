@@ -1359,7 +1359,6 @@ function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==
   steps.push(...y1Close(G,key));
   steps.push(...season2Hooks(G,key));
   steps.push(...y1Tease(G,key));
-  steps.push({n:"nar",t:"— 第一年体验版结束 · 谢谢你游玩 Muay Thai Moe —"});
   return {key,title,steps};
 }
 

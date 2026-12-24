@@ -5047,7 +5047,7 @@ add2(c,{
   G5("kati","happy","The kids don't know Sportygal at all. They only remember Alicia as the one who kicks the pads loudest."),
   A("flustered","Best review ever. …Manager, can I come again next Saturday?")]},
  rgd2_al_sr4:{r:"SR",t:"Sportygal, All Three",hint:"Very close with Alicia",bg:"gala",need:inB(c,70),steps:[
-  N("A charity mini-concert in Lopburi. The poster says Sportygal, all three of them, for the first time in two years."),
+  N("A charity mini-concert in Lopburi. The poster says: Sportygal, all three of them."),
   MN("We only rehearsed three days, so if we mess up the dance, blame Alicia. She's spent the whole year kicking bags."),
   MB("Your spin on the hook is way faster than it used to be."),
   A("happy","I spin like I'm slipping a kick. A whole year of practice."),

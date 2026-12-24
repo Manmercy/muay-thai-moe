@@ -5217,7 +5217,7 @@ add2(c,{
   G5("kati","happy","小朋友都不认识Sportygal，他们只记得艾丽西亚是踢靶最响的姐姐"),
   A("flustered","Best review ever. ……经理，下星期六我可以再来吗")]},
  rgd2_al_sr4:{r:"SR",t:"Sportygal三人到齐",hint:"跟艾丽西亚非常要好",bg:"gala",need:inB(c,70),steps:[
-  N("华富里的公益迷你演唱会，海报写着：Sportygal三人到齐，两年来第一次"),
+  N("华富里的公益迷你演唱会，海报写着：Sportygal三人全员登场"),
   MN("只排练了三天哦，跳错的话都怪艾丽西亚，她踢了一整年沙包"),
   MB("副歌的转身动作，艾丽西亚转得比以前快多了"),
   A("happy","就是闪踢腿的那种转法，练了一整年呢"),
