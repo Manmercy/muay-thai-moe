@@ -13,7 +13,7 @@ const pvpName=G=>{try{return (typeof lbStats==="function"&&lbStats(G).name)||G.p
 function pvpTeam(G){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
 const pvpPower=T=>T.length?Math.round(T.reduce((n,f)=>n+ovr(f.a),0)/T.length*10)/10:0;
 function pvpPack(f){const a={};for(const [k] of ATTRS)a[k]=Math.round((f.a[k]||1)*10)/10;return {id:f.id,name:f.name,lv:f.lvl||1,st:fightStyle(f),a,sk:{...(f.skills||{})}};}
-async function pvpUpload(G){const T=pvpTeam(G);if(!T.length)return null;try{const r=await fetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
+async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial)return null;try{const r=await fetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
   const j=r.ok?await r.json():null;if(j&&j.ok){const P=pvpS(G);P.r=j.rating;P.w=j.w;P.l=j.l;P.up=Date.now();return j;}}catch(e){}return null;}
 /* a bot shadow near our own power, so the list is never empty */
 function pvpBot(G,i,seed){const rng=mulberry32(seed+i*7919),T=pvpTeam(G),pw=pvpPower(T)||8,d=(rng()-.45)*1.6,sty=["power","pressure","counter","footwork","inside"];

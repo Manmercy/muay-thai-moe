@@ -1,0 +1,16 @@
+// v1.91.533: makes saves/trial4.json — the ready-made camp behind "ลองเล่นศึกสี่ภาค". usage: node tools/mk-trial.js <a played save at year 4 week 2, arcs 1–3 done>.json [http://127.0.0.1:8766]
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const src=process.argv[2],U=process.argv[3]||'http://127.0.0.1:8766';const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(u=>!/127\.0\.0\.1/.test(u.href),r=>r.abort());await p.goto(U+'/index.html#regiondev');await p.waitForTimeout(2000);await p.evaluate(()=>MTM_JS('region.js?v='+MTM_BUILD));await p.waitForFunction(()=>typeof REGION!=='undefined');
+const out=await p.evaluate(raw=>{let s=JSON.parse(raw);s=fixSave(s);G=s;G.season=4;G.week=2;G.ended=null;G.unlocked=true;G.bookings=[];G.offers=[];G.mail=[];G.log=[];G.losses=[];G.cal=(G.cal||[]).slice(-12);G.history=(G.history||[]).slice(-6);G.pend=null;G.awards=[];G.debt=0;G.cash=2500000;G.rep=Math.max(60,G.rep||0);G.oppHist={};G.heartNews=[];G.levelUps=[];
+ for(const id of ['mali','rin'])if(G.F[id].camp!=='player'){joinCamp(G,id,2000);G.joinLog=(G.joinLog||[]).map(x=>x.id===id?{...x,season:1,wk:12}:x);}
+ const ST={kati:[25,45],mali:[24,40],rin:[24,40],ploy:[26,40],fah:[25,40]};
+ for(const id in ST){const f=G.F[id];f.camp='player';f.met=true;f.bond=Math.max(f.bond||0,ST[id][1]);f.lvl=ST[id][0];f.exp=0;f.fatigue=0;f.injury=0;f.morale=80;for(const k in f.a)f.a[k]=Math.min(f.a[k],20);liftOpponent(f,20,12);f.vet=0;if(ovr(f.a)<19.8)for(let i=0;i<60&&ovr(f.a)<19.8;i++)for(const k in f.a)f.a[k]=Math.min(20,f.a[k]+.2);
+  f.skills={};f.equip=[];f.sp=3*(f.lvl-1);autoSkills(G,f);f.lvUp=null;}
+ for(const k of ['recovery','kitchen','gym'])if(G.fac&&G.fac[k]!=null)G.fac[k]=Math.max(G.fac[k],2);
+ delete G.region;regionStart(G);G.mail=G.mail.slice(0,1);G.region.galaAbs=gameWeek(G);genOffers(G);
+ for(const k of ['savedAt','_lang','gid','hofId','lb','inv','daily','gh','xmas','fairPay'])delete G[k];G.trial=1;G.newsSeen=null;
+ /* odds of the first belts, each girl against each province champion */
+ const R=G.region,odd={},DS=['nan','ubon','lopburi','surat'];for(const id in ST){const f=G.F[id];const avg=()=>{let w=0,n=0;for(const d of DS){const o=REGION.makeOpp(G,d,f,999);for(let i=0;i<60;i++){n++;if(quickFight(f,G.F[o],99+i*37,3).result.win==='A')w++;}delete G.F[o];}return w/n;};let lo=0,hi=6;for(let i=0;i<7;i++){f.vet=(lo+hi)/2;avg()<.62?lo=f.vet:hi=f.vet;}f.vet=+((lo+hi)/2).toFixed(2);}
+ for(const d of DS){const oid=REGION.makeOpp(G,d,G.F.kati,999),op=G.F[oid];odd[d]={lv:op.lvl};for(const id in ST){let w=0;for(let i=0;i<120;i++)if(quickFight(G.F[id],op,777+i*31,3).result.win==='A')w++;odd[d][id]=Math.round(w/1.2);}delete G.F[oid];}
+ return {json:JSON.stringify(G),odd,who:Object.keys(ST).map(id=>{const f=G.F[id];return [id,f.lvl,+ovr(f.a).toFixed(1),f.vet||0,Object.keys(f.skills).length,f.sp];}),sizes:Object.entries(G).map(([k,v])=>[k,JSON.stringify(v||'').length]).sort((a,b)=>b[1]-a[1]).slice(0,10)};},fs.readFileSync(src,'utf8'));
+fs.writeFileSync(__dirname+'/../saves/trial4.json',out.json);console.log(out.json.length,JSON.stringify(out.odd),JSON.stringify(out.who),JSON.stringify(out.sizes),errs);await b.close();})();

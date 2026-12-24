@@ -5873,3 +5873,12 @@ button.sgline{width:100%;border:0;color:var(--fg);text-align:left;font:inherit;f
 .pippop{animation:pippop .45s cubic-bezier(.2,1.8,.4,1)}@keyframes pippop{0%{transform:scale(2.6)}100%{transform:none}}
 .spbump{display:inline-block;animation:spbump .4s ease-out}@keyframes spbump{0%{transform:translateY(-5px) scale(1.35);color:#fff}100%{transform:none}}
 .toast.low.low.low.low.low{top:calc(86px + env(safe-area-inset-top,0px))}
+/* v1.91.533: "ลองเล่นศึกสี่ภาค" on the title list, its own colour so it never reads as Continue */
+.gm-trial{--rim:#f2c94c;--c1:#2f8f86;--c2:#237a73;--c3:#1b635e;--c4:#20706a;--ink:#f3fffb;--ts:rgba(0,0,0,.5);--drop:#0d2f2c}
+/* v1.91.533: a province champion's own pixel sprite — standing on the stage of her entrance (exactly 2× so the pixels stay square) and as a face on the result card */
+.vfig{position:absolute;left:50%;bottom:14px;width:256px;height:256px;margin-left:-128px;background-size:1024px 1536px;image-rendering:pixelated;animation:vfig 1.1s steps(4) infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.vfig.win{background-position-y:-1280px;animation-duration:.8s}
+@keyframes vfig{to{background-position-x:-1024px}}
+@media (prefers-reduced-motion:reduce){.vfig{animation:none}}
+.rf-face{flex:0 0 44px;width:44px;height:44px;background-size:352px 528px;background-position:-20px -2px;image-rendering:pixelated;background-color:#2a2146;box-shadow:inset 0 0 0 2px #4a3f6b}
+@media (max-width:430px){.rs3 b{font-size:15px}.rs3 span{gap:3px}}

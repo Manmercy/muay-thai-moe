@@ -9426,7 +9426,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.532";
+const VERSION="1.91.533";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11548,7 +11548,7 @@ function bgGuess(steps){let T="";for(const s of (steps||[]).slice(0,3)){if(!s||t
 /* v1.91.327 (Man): Baiyok's "happy" in fight kit is her calm face; every other line or so she breaks into the wide grin instead */
 const ybGrin=(n,f,t,look)=>{/* v1.91.327: wide grin dropped (Man) */if(1||n!=="prod_B"||f!=="happy"||look==="casual"||look==="train"||look==="xmas")return f;let h=0;for(const c of String(t||""))h=(h*31+c.charCodeAt(0))|0;return (h&1)?"grin":f;};
 function playScene(steps,done,opts={}){if(!opts.bg){const g=bgGuess(steps);if(g)opts={...opts,bg:g};}WARM_NEED=[];const noThai=sceneNoThai(steps,opts.look||"fight");THAI_HOLD=noThai;try{warmSteps(steps,opts.look||"fight");if(opts.bg&&BGIMG[opts.bg])warm(ASSET+BGIMG[opts.bg]);}finally{}const need=[...new Set(WARM_NEED)];WARM_NEED=null;
-  THAI_HOLD=false;const S=UI.scene={steps:[...steps],i:0,done,mlook:opts.mlook||null,bg:opts.bg||"night",look:opts.look||"fight",cur:null,cast:[],coachOK:!!opts.coachOK,award:opts.award||null,parade:!!opts.parade,noThai};
+  THAI_HOLD=false;const S=UI.scene={steps:[...steps],i:0,done,mlook:opts.mlook||null,bg:opts.bg||"night",look:opts.look||"fight",cur:null,cast:[],coachOK:!!opts.coachOK,award:opts.award||null,parade:!!opts.parade,fig:opts.fig||null,noThai};
   /* v1.91.30 (Man): if the scene's art isn't on the device yet, show the loading screen (bar + tip) until it is — at most 8 s, so nothing ever hangs.
      A scene whose art is already here starts at once; a short wait (<0.2 s) never flashes the loading screen. */
   const wait=need.map(u=>WARMED[u]).filter(i=>i&&!(i.complete&&i.naturalWidth));if(!wait.length){sceneNext();return;}
@@ -11627,7 +11627,7 @@ function vnPatch(old,html){try{const t=document.createElement("template");t.inne
     const keep=nis.map(ni=>{const o=got.get(ni)||ni.cloneNode(true);o.className=ni.className;if(ni.hasAttribute("style"))o.setAttribute("style",ni.getAttribute("style"));else o.removeAttribute("style");return o;});
     if(oc.className!==nc.className)oc.className=nc.className;
     /* v1.91.330 (Man): portraits still blinked on a tap (iPhone) — replaceChildren pulled every portrait out and put it back each line. Only move what is out of place */
-    keep.forEach((e,i)=>{if(oc.children[i]!==e)oc.insertBefore(e,oc.children[i]||null);});[...oc.children].forEach(e=>{if(!keep.includes(e))e.remove();});}
+    keep.forEach((e,i)=>{if(oc.children[i]!==e)oc.insertBefore(e,oc.children[i]||null);});const nf=nc.querySelector(".vfig"),of=oc.querySelector(".vfig");[...oc.children].forEach(e=>{if(!keep.includes(e)&&!(nf&&e===of))e.remove();});if(nf){if(!of)oc.appendChild(nf.cloneNode(true));else if(of.outerHTML!==nf.outerHTML)of.replaceWith(nf.cloneNode(true));}/* v1.91.533 */}
   if(ob&&nb&&ob.outerHTML!==nb.outerHTML)old.replaceChild(nb,ob);
   /* v1.91.259 (Man): the box still blinked on every tap — it was taken out and put back each line. Keep each node that is
      still there (matched by its first class) and only change what is inside the dialogue box */
@@ -11680,7 +11680,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoach
     return `<img class="stand ${pos} ${active&&!m.back?"on":"off"}${m.back?" back":""}"${sty} src="${src}" alt="">`;}).join("");
   const tag="";
   return `<div class="vn" role="dialog" aria-label="ストーリーシーン"><div class="vbg bg-${S.bg==="camp"?"gym":S.bg}" ${bgKey?`style="background-image:url(${ASSET}${bgKey})"`:""}></div>
-   ${c.cg?`<div class="vcg" style="--cg:url(${ASSET}${cardArtFile(c.cg)})"><img src="${ASSET}${cardArtFile(c.cg)}" alt=""></div>`:`<div class="cast ${nOn>2?"grp":nOn>1?"duo":""}">${cast}</div>`}
+   ${c.cg?`<div class="vcg" style="--cg:url(${ASSET}${cardArtFile(c.cg)})"><img src="${ASSET}${cardArtFile(c.cg)}" alt=""></div>`:`<div class="cast ${nOn>2?"grp":nOn>1?"duo":""}">${cast||(S.fig?`<i class="vfig${S.fig.win?" win":""}" style="background-image:url(${ASSET}${S.fig.sheet})"></i>`:"")}</div>`}
    ${S.parade?`<div class="paradefx" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</div>`:""}${S.award?`<div class="awardfx" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="--i:${i}"></i>`).join("")}${[["14%","22%","0s","#ffd45a"],["78%","16%","-.8s","#ff6b6b"],["50%","30%","-1.6s","#8fd3ff"],["30%","12%","-1.2s","#c785e6"],["66%","34%","-.4s","#9dffb0"]].map(([x,y,d,c])=>`<span class="fw" style="--x:${x};--y:${y};--d:${d};--c:${c}">${Array.from({length:12},(_,a)=>`<b style="--a:${a}"></b>`).join("")}</span>`).join("")}<div class="awardbelt${(Date.now()-(S.awT0||(S.awT0=Date.now())))>1500?" settled":""}"><span class="strap"></span><span class="seal">★</span><span class="strap"></span></div><div class="awardname${(Date.now()-(S.awT0||Date.now()))>1500?" settled":""}">${esc(honorLabel(S.award.kind,S.award.venue))}</div></div>`:""}
    ${c.choice?"":`<button class="vtap" data-act="vnext" aria-label="次へ"></button>`}
    <div class="vbox px" data-act="${c.choice?"":"vnext"}" style="--c:${sp.color||"var(--gold)"}">
@@ -22401,7 +22401,7 @@ function xtGiftScene(G){const S=G.gh,sh=!!S.shrine,give=(k,m)=>G2=>{S.xg=k;S.mer
 const VAULT_KEY="mtm-vault";
 function vaultGet(){try{return JSON.parse(localStorage.getItem(VAULT_KEY)||"null")||{cards:{},xmas:{dp:{}},loy:{}};}catch(e){return {cards:{},xmas:{dp:{}},loy:{}};}}
 const vaultCard=id=>{const C=CARDS[id];return !!C&&(!!C.xg||!!C.lg||(typeof LOY_CARDS!=="undefined"&&LOY_CARDS.includes(id))||(typeof XFUN_CARD!=="undefined"&&id===XFUN_CARD));};
-function vaultRecord(G){if(!G||G.casual||G.__tmp)return;try{const V=vaultGet();let ch=0;V.cards=V.cards||{};V.xmas=V.xmas||{dp:{}};V.xmas.dp=V.xmas.dp||{};V.loy=V.loy||{};
+function vaultRecord(G){if(!G||G.casual||G.trial||G.__tmp)return;try{const V=vaultGet();let ch=0;V.cards=V.cards||{};V.xmas=V.xmas||{dp:{}};V.xmas.dp=V.xmas.dp||{};V.loy=V.loy||{};
   for(const id in (G.cards||{}))if(!V.cards[id]&&vaultCard(id)){V.cards[id]=1;ch=1;}
   const X=G.ev&&G.ev.xmas;if(X){if(X.dress&&!V.xmas.dress){V.xmas.dress=1;ch=1;}for(const id in (X.dp||{}))if(!V.xmas.dp[id]){V.xmas.dp[id]=1;ch=1;}if(X.fun&&!V.xmas.fun){V.xmas.fun=1;ch=1;}}
   const L=G.ev&&G.ev.loy;if(L&&L.dress)for(const id in L.dress)if(!V.loy[id]){V.loy[id]=1;ch=1;}
@@ -22413,7 +22413,7 @@ const vaultLook=(k,f)=>{const V=vaultGet();if(k==="xfun")return !!(V.xmas&&V.xma
 {const _fx=fixSave;fixSave=function(s){const r=_fx(s);const g=r||s;if(g&&!g.gid)g.gid="g"+(g.seed||0)+"_"+(g.savedAt||0).toString(36);if(g)vaultApply(g);if(g&&g.loan>0&&!g.loanTier)g.loanTier=1;return r;};}
 
 /* every save: give this slot the vault's event items, add its own to the vault, keep a week-start copy for the rewind */
-function vaultOnSave(i,G){if(!G||G.casual||G.__tmp)return;vaultApply(G);vaultRecord(G);snapPush(i,G);}
+function vaultOnSave(i,G){if(!G||G.casual||G.trial||G.__tmp)return;vaultApply(G);vaultRecord(G);snapPush(i,G);}
 
 /* ---- rewind: the last few week-start states of each slot, kept beside the slot ---- */
 const snapKey=i=>`${SAVE_KEY}-s${i}-snap`;
@@ -24158,7 +24158,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const mobile=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||/Mobi|Android|iPhone/.test(ua);
   const base=()=>{const p={distinct_id:aid,$session_id:sid,v:typeof VERSION!=="undefined"?VERSION:"",lang:window.LANG||"th",
       device:mobile?"mobile":"desktop",os,app:inapp,$screen_width:screen.width,$screen_height:screen.height,$current_url:location.origin+location.pathname,$lib:"mtm"};
-    if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":"story";if(G.casual)p.girl=G.casual.pick;p.dust=G.dust||0; /* v1.91.435: star dust balance on every event */}
+    if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":G.trial?"trial":"story";if(G.casual)p.girl=G.casual.pick;p.dust=G.dust||0; /* v1.91.435: star dust balance on every event */}
     return p;};
   const send=(beacon)=>{if(!q.length)return;const body=JSON.stringify({api_key:STATS_KEY,batch:q});q=[];
     try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(STATS_HOST+"/batch/",new Blob([body],{type:"text/plain"}));return;}
@@ -24493,6 +24493,37 @@ if(typeof ACT!=="undefined")ACT.twgo=d=>twGo(d.v);
 if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;if(typeof G!=="undefined"&&G||UI.modal)return;
   const L=[...document.querySelectorAll(".tmenu button")];if(!L.length)return;e.preventDefault();const i=L.indexOf(document.activeElement);
   const n=i<0?0:Math.max(0,Math.min(L.length-1,i+(e.key==="ArrowDown"?1:-1)));L[n].focus();});
+
+/* v1.91.533 (Man 24 Dec): "ลองเล่นศึกสี่ภาค" — a camp that is ready to fight, so someone new can play the four-region chapter at once.
+   Its own save slot ("t"): never touches slots 1–3, the shared card vault, the rewind copies or the online board (G.trial).
+   Shows on the title only once the chapter is open (or with #regiondev). saves/trial4.json is made by tools/mk-trial.js. */
+const TRIAL_SLOT="t";
+const trialOn=()=>{try{return regionOn()&&(REGION_LIVE||/regiondev/.test(location.hash||""));}catch(e){return false;}};
+const trialSave=()=>{try{return loadSlot(TRIAL_SLOT);}catch(e){return null;}};
+{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"Try the Four Regions",s:s?`In progress · Year ${s.season||1} 週 ${s.week||1}`:"Camp ready to fight, start right away",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
+ const _g=twGo;twGo=function(k){if(k!=="trial"){_g(k);return;}if(!trialOn())return;
+  if(trialSave())UI.modal={type:"confirm",title:"Try the Four Regions",text:"You have a game in progress. Continue it, or start over? (Your main saves are not affected.)",ok:"続きから",yes:"trialcont",no:"Start over",noAct:"trialnew"};
+  else{trialNew();return;}render();};}
+function trialEnter(){UI.slot=TRIAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};try{AU.resume();}catch(e){}}
+function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("Opening the camp…");
+  Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
+    s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
+    trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
+    playScene(trialIntro(),()=>{playScene(rgGala(G),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+  }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("Could not open the trial. Please try again.");});}
+const trialIntro=()=>[{n:"nar",t:"Sirichai Camp, Chiang Mai · Year 4, the first morning after the invitation came"},
+ {n:"coach",t:"Welcome, Manager. We just won the province title, and now we are invited to the big one: fighting our way around all four regions of Thailand."},
+ {n:"kati",f:"happy",l:"train",t:"I'm Kati! Grandpa Chai's granddaughter. This is his camp. I'm ready!"},
+ {n:"mali",f:"happy",l:"train",t:"I'm Mali~ Best smile in the camp. Good kicks, too!"},
+ {n:"rin",f:"happy",l:"train",t:"Rin. I watch every opponent's tape and write it all in my black notebook."},
+ {n:"ploy",f:"happy",l:"train",t:"Ploy. The oldest one here. Ask me anything."},
+ {n:"fah",f:"happy",l:"train",t:"Fah! The best in this camp. Remember the name!"},
+ {n:"coach",t:"Pick a province, pick a fighter, end the week. That's all it takes to get the van moving. The rest you learn on the road."}];
+if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>trialNew(),
+ trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save cannot be opened in this version");return;}G=s;G.trial=1;trialEnter();withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
+/* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
+{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>Trying the Four Regions</b><small>Saved apart from your main game. Come back any time.</small></span><button class="btn sm" data-act="trialexit">Back to title</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
+if(typeof ACT!=="undefined")ACT.trialexit=()=>{save();UI.modal=null;UI.slot=null;ACT.restart();};
 
 /* v1.91.468 (Man, 15 Dec: "invite codes are interesting" → outfits with an effect, no new art):
    every save has a 6-letter invite code and a link. A friend who opens the link and starts a new story camp gets the lavender
@@ -25586,7 +25617,7 @@ const pvpName=G=>{try{return (typeof lbStats==="function"&&lbStats(G).name)||G.p
 function pvpTeam(G){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
 const pvpPower=T=>T.length?Math.round(T.reduce((n,f)=>n+ovr(f.a),0)/T.length*10)/10:0;
 function pvpPack(f){const a={};for(const [k] of ATTRS)a[k]=Math.round((f.a[k]||1)*10)/10;return {id:f.id,name:f.name,lv:f.lvl||1,st:fightStyle(f),a,sk:{...(f.skills||{})}};}
-async function pvpUpload(G){const T=pvpTeam(G);if(!T.length)return null;try{const r=await fetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
+async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial)return null;try{const r=await fetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
   const j=r.ok?await r.json():null;if(j&&j.ok){const P=pvpS(G);P.r=j.rating;P.w=j.w;P.l=j.l;P.up=Date.now();return j;}}catch(e){}return null;}
 /* a bot shadow near our own power, so the list is never empty */
 function pvpBot(G,i,seed){const rng=mulberry32(seed+i*7919),T=pvpTeam(G),pw=pvpPower(T)||8,d=(rng()-.45)*1.6,sty=["power","pressure","counter","footwork","inside"];
