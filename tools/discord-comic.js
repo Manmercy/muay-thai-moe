@@ -29,7 +29,7 @@ async function api(m,p,b){for(let n=0;n<5;n++){const r=await fetch(API+p,{method
       for(const t of th)for(const m of await api('GET','/channels/'+t.id+'/messages?limit=20'))ms.push(Object.assign(m,{thread:t.name}));}
     else ms=await api('GET','/channels/'+ch.id+'/messages?limit=100');
     ms.sort((x,y)=>x.timestamp<y.timestamp?1:-1);
-    const out=ms.map(m=>{const im=(m.attachments||[]).filter(a=>/^image/.test(a.content_type||'')),txt=n((m.content||'')+(m.thread||'')),hit=KNOWN.filter(k=>im.some(a=>a.filename.includes(k.id+'_')||a.filename.includes(k.id+'.'))||(txt&&(txt.includes(n(k.cap).slice(0,14))||txt.includes(n(k.title))))).map(k=>k.id);
+    const out=ms.map(m=>{const im=(m.attachments||[]).filter(a=>/^image/.test(a.content_type||'')),txt=n((m.content||'')+(m.thread||'')),hit=KNOWN.filter(k=>im.some(a=>a.filename.includes(k.id+'_')||a.filename.includes(k.id+'.'))||(txt&&(txt.includes(n(k.cap).slice(0,14))||txt.includes(n(k.title))))).map(k=>k.id);for(const e of m.embeds||[])if(m.author.bot&&e.footer)hit.push((e.footer.text||'').split('· ').pop()+' (bot)');
       return {at:m.timestamp.slice(0,16),bot:!!m.author.bot,sizes:im.map(a=>a.width+'x'+a.height),comic:hit,files:hit.length||im.some(a=>a.width===1122)?im.map(a=>a.filename):undefined,replies:!!m.thread||undefined};});
     fs.writeFileSync(path.join(ROOT,'discord','comic-room.json'),JSON.stringify({room:ch.name,type:ch.type,posts:out},null,1)+'\n');console.log('looked: '+out.length);return;}
   if(ch.type===15&&((await api('GET','/guilds/'+g.id+'/threads/active')).threads||[]).some(t=>t.parent_id===ch.id&&t.name===P.title)){console.log(P.id+' is already posted');continue;}
