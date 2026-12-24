@@ -144,7 +144,7 @@ const QUIZ=[["Before a fight, what ritual do Muay Thai fighters perform in the r
  ["What instruments are central to the music played during Muay Thai fights?",["Pi chawa, khaek drums, ching","Guitar, drum kit","Ranat, khim"],0],
  ["Under standard professional rules, how many rounds is a Muay Thai fight?",["3 rounds","5 rounds","12 rounds"],1],
  ["What is the person in the ring who enforces the rules called?",["The referee","The cornerman","The promoter"],0],
- ["On what date is National Muay Thai Day?",["February 6","March 17","April 1"],1],
+ ["On what date is National Muay Thai Day?",["February 6","March 17","April 1"],0],
  ["Which body part does the 'sok' strike use?",["Elbow","Knee","Heel"],0],
  ["What is the liniment rubbed on fighters before a bout called?",["Muay oil (namman muay)","Coconut oil","Vegetable oil"],0],
  ["What kind of strike is 'Crocodile Sweeps Its Tail'?",["Spinning back kick","Flying knee","Straight punch"],0],
