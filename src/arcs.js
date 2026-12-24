@@ -29,6 +29,9 @@ const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.
 const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")));
 const saArcVecN=G=>saArcVecEnd(G)?2:Math.min(2,((G.vec&&G.vec.done)||[]).length);
 const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];return b?Object.values(b).filter(Boolean).length:0;};
+/* v1.91.532: Arc 4's side roads on the map — each champion's own story, the top rope, the move-ins, the branches */
+const saEpN=(G,r)=>{const E=typeof EPIC!=="undefined"&&EPIC[r],S=G.region&&G.region.ep&&G.region.ep[r],all=E?E.eps.length+1:6;return {all,n:S?Math.min(all,Object.keys(S.done||{}).filter(k=>S.done[k]).length+(S.fin?1:0)):0,fin:!!(S&&S.fin)};};
+const saWayN=G=>typeof rwCount==="function"?rwCount(G):0,saJoinN=G=>Math.min(4,Object.keys((G.region&&G.region.joined)||{}).length),saBrN=G=>Math.min(4,Object.keys(G.branch||{}).length);
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
 const STORY_ARCS=[
@@ -90,14 +93,21 @@ const STORY_ARCS=[
    {k:"h",opt:1,g:"ทะลุขีดจำกัด",t:"ทะลุขีดจำกัด · ฝึกวิชานอกค่าย",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"ค่าพลังเต็ม 20 ทุกช่องแล้ว ส่งไปฝึกวิชานอกค่ายจากหน้าตัวละคร ขีดจำกัดจะขึ้นเป็น 25",go:"people"},
    {k:"f",g:"ภาคเหนือ",bg:"night_north",t:"เข็มขัดจังหวัด ภาคเหนือ",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
    {k:"f",g:"ภาคเหนือ",bg:"night_north",t:"แชมป์ภาคเหนือ · ใบบัว",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
+   {k:"h",opt:1,side:1,g:"ภาคเหนือ",bg:"night_north",t:"เงาจินหลง",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"เรื่องของใบบัวเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
    {k:"f",g:"ภาคอีสาน",bg:"temple_dusk",t:"เข็มขัดจังหวัด ภาคอีสาน",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
    {k:"f",g:"ภาคอีสาน",bg:"temple_dusk",t:"แชมป์ภาคอีสาน · ทับทิม",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
+   {k:"h",opt:1,side:1,g:"ภาคอีสาน",bg:"temple_dusk",t:"สายเลือดมวยโคราช",done:G=>saEpN(G,"isan").fin,prog:G=>{const E=saEpN(G,"isan");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"isan");return E.n/E.all;},hint:"เรื่องของทับทิมเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
    {k:"f",g:"ภาคกลาง",bg:"ayutthaya",t:"เข็มขัดจังหวัด ภาคกลาง",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
    {k:"f",g:"ภาคกลาง",bg:"ayutthaya",t:"แชมป์ภาคกลาง · อลิเซีย",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
+   {k:"h",opt:1,side:1,g:"ภาคกลาง",bg:"ayutthaya",t:"เจ้าหญิงที่เลือกเอง",done:G=>saEpN(G,"central").fin,prog:G=>{const E=saEpN(G,"central");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"central");return E.n/E.all;},hint:"เรื่องของอลิเซียเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
    {k:"f",g:"ภาคใต้",bg:"phuket_beach",t:"เข็มขัดจังหวัด ภาคใต้",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
    {k:"f",g:"ภาคใต้",bg:"phuket_beach",t:"แชมป์ภาคใต้ · ชบา",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
+   {k:"h",opt:1,side:1,g:"ภาคใต้",bg:"phuket_beach",t:"หมีขาวแห่งอันดามัน",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"เรื่องของชบาเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
+   {k:"h",opt:1,side:1,g:"วิถีหมัดหญิง",t:"เชือกเส้นบน",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"เรื่องของผู้หญิงกับเวทีมวย เดินไปเองระหว่างทริปและที่ค่าย ตอนสุดท้ายมาหลังคืนนาคาลีก"},
    {k:"s",g:"นาคาลีก",t:"จดหมายดำจากนาคาลีก",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"เปิดเมื่อเก็บแชมป์ครบสี่ภาค"},
-   {k:"f",g:"นาคาลีก",t:"ไฟต์ใต้ดิน 5 ต่อ 5 · เผชิญหน้าลดา",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"เตรียมทีม 5 คน ชนะ 3 ใน 5",go:"fights"}],
+   {k:"f",g:"นาคาลีก",t:"ไฟต์ใต้ดิน 5 ต่อ 5 · เผชิญหน้าลดา",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"เตรียมทีม 5 คน ชนะ 3 ใน 5",go:"fights"},
+   {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สี่แชมป์ย้ายเข้าค่าย",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"หลังคืนนาคาลีก แชมป์แต่ละภาคจะมาขอเข้าค่ายทีละคน"},
+   {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สาขาศิริชัยสี่ภาค",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"จบเรื่องของแชมป์ภาคไหน เปิดสาขาภาคนั้นได้ที่ ค่าย ▸ สาขา",go:"camp"}],
   next:"เวทีระดับประเทศรออยู่ที่กรุงเทพฯ… เร็ว ๆ นี้"},
  {n:5,title:"ระดับประเทศ",sub:"Endgame · เร็ว ๆ นี้",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
@@ -110,14 +120,14 @@ function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G))
 function saCurArc(G){let c=1;for(const A of STORY_ARCS)if(!A.soon&&A.open(G))c=A.n;return c;}
 /* each step's state: done (own test, or the whole arc is over, or a later story beat already happened), and how far along it is (0–1) */
 function saArcSt(G,n){const A=STORY_ARCS[n-1];if(!A||!A.nodes||A.soon)return [];const over=A.done(G),open=A.open(G);
-  const st=A.nodes.map(x=>{let d=false,f=0;try{d=over||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
-  for(let i=st.length-1,later=false;i>=0;i--){if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
+  const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
+  for(let i=st.length-1,later=false;i>=0;i--){if(st[i].x.side)continue;if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
 /* the pin: the first unfinished main step after the furthest finished one (an older step left open — Ploy still hurt — no longer holds it back) */
 function saArcPinI(st){let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
 function saArcNext(G,n){const st=saArcSt(G,n),i=saArcPinI(st);return i>=0?st[i].x:null;}
-function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
+function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
 /* the whole story so far: every released arc, weighted by its steps */
-function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
+function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
 const ARC_ICON={s:"📘",f:"🥊",h:"🏠"};
 /* ---- ages follow the arc: Arc 1 as written, a year older each arc after (birthdays still happen, the number holds) ---- */
 const ARC_AGE_ADD=[0,0,1,2,3,3,3];

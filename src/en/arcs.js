@@ -29,6 +29,9 @@ const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.
 const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")));
 const saArcVecN=G=>saArcVecEnd(G)?2:Math.min(2,((G.vec&&G.vec.done)||[]).length);
 const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];return b?Object.values(b).filter(Boolean).length:0;};
+/* v1.91.532: Arc 4's side roads on the map — each champion's own story, the top rope, the move-ins, the branches */
+const saEpN=(G,r)=>{const E=typeof EPIC!=="undefined"&&EPIC[r],S=G.region&&G.region.ep&&G.region.ep[r],all=E?E.eps.length+1:6;return {all,n:S?Math.min(all,Object.keys(S.done||{}).filter(k=>S.done[k]).length+(S.fin?1:0)):0,fin:!!(S&&S.fin)};};
+const saWayN=G=>typeof rwCount==="function"?rwCount(G):0,saJoinN=G=>Math.min(4,Object.keys((G.region&&G.region.joined)||{}).length),saBrN=G=>Math.min(4,Object.keys(G.branch||{}).length);
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
 const STORY_ARCS=[
@@ -90,14 +93,21 @@ const STORY_ARCS=[
    {k:"h",opt:1,g:"Limit break",t:"Limit break · training away from camp",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"Once every stat is 20, send her to train away from camp from the Characters tab · her ceiling rises to 25",go:"people"},
    {k:"f",g:"the North",bg:"night_north",t:"Province belts · North",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
    {k:"f",g:"the North",bg:"night_north",t:"Northern champion · Baibua",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
+   {k:"h",opt:1,side:1,g:"the North",bg:"night_north",t:"Jin Long's Shadow",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"Baibua's story opens after the trip where she asks for help. Provinces with a story waiting carry a 📜 tag on the travel page",go:"fights"},
    {k:"f",g:"Isan",bg:"temple_dusk",t:"Province belts · Isan",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
    {k:"f",g:"Isan",bg:"temple_dusk",t:"Isan champion · Tabtim",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
+   {k:"h",opt:1,side:1,g:"Isan",bg:"temple_dusk",t:"Korat Blood",done:G=>saEpN(G,"isan").fin,prog:G=>{const E=saEpN(G,"isan");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"isan");return E.n/E.all;},hint:"Tabtim's story opens after the trip where she asks for help. Provinces with a story waiting carry a 📜 tag on the travel page",go:"fights"},
    {k:"f",g:"the Central Plains",bg:"ayutthaya",t:"Province belts · Central",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
    {k:"f",g:"the Central Plains",bg:"ayutthaya",t:"Central champion · Alicia",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
+   {k:"h",opt:1,side:1,g:"the Central Plains",bg:"ayutthaya",t:"The princess who chooses",done:G=>saEpN(G,"central").fin,prog:G=>{const E=saEpN(G,"central");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"central");return E.n/E.all;},hint:"Alicia's story opens after the trip where she asks for help. Provinces with a story waiting carry a 📜 tag on the travel page",go:"fights"},
    {k:"f",g:"the South",bg:"phuket_beach",t:"Province belts · South",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,hint:"Travel from the Four Regions tab",go:"fights"},
    {k:"f",g:"the South",bg:"phuket_beach",t:"Southern champion · Chaba",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"Win all four belts and the title challenge arrives",go:"fights"},
+   {k:"h",opt:1,side:1,g:"the South",bg:"phuket_beach",t:"The White Bear of the Andaman",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"Chaba's story opens after the trip where she asks for help. Provinces with a story waiting carry a 📜 tag on the travel page",go:"fights"},
+   {k:"h",opt:1,side:1,g:"The Way of Her Fists",t:"The Top Rope",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"The story of women and the boxing ring. It moves along by itself on trips and at camp; the last part comes after the Naka League night"},
    {k:"s",g:"Naka League",t:"The black letter from the Naka League",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"Opens once you hold all four regional titles"},
-   {k:"f",g:"Naka League",t:"Underground 5 vs 5 · face Ladda",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"Ready a team of 5 · win 3 of 5",go:"fights"}],
+   {k:"f",g:"Naka League",t:"Underground 5 vs 5 · face Ladda",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"Ready a team of 5 · win 3 of 5",go:"fights"},
+   {k:"h",opt:1,side:1,g:"After the Naka League",t:"Four champions move in",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"After the Naka League night, the regional champions ask to join your camp one at a time"},
+   {k:"h",opt:1,side:1,g:"After the Naka League",t:"Sirichai branches in four regions",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"Finish a champion's story and you can open a branch in her region at Camp ▸ Branches",go:"camp"}],
   next:"The national stage waits in Bangkok… coming soon"},
  {n:5,title:"National",sub:"Endgame · coming soon",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
@@ -110,14 +120,14 @@ function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G))
 function saCurArc(G){let c=1;for(const A of STORY_ARCS)if(!A.soon&&A.open(G))c=A.n;return c;}
 /* each step's state: done (own test, or the whole arc is over, or a later story beat already happened), and how far along it is (0–1) */
 function saArcSt(G,n){const A=STORY_ARCS[n-1];if(!A||!A.nodes||A.soon)return [];const over=A.done(G),open=A.open(G);
-  const st=A.nodes.map(x=>{let d=false,f=0;try{d=over||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
-  for(let i=st.length-1,later=false;i>=0;i--){if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
+  const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
+  for(let i=st.length-1,later=false;i>=0;i--){if(st[i].x.side)continue;if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
 /* the pin: the first unfinished main step after the furthest finished one (an older step left open — Ploy still hurt — no longer holds it back) */
 function saArcPinI(st){let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
 function saArcNext(G,n){const st=saArcSt(G,n),i=saArcPinI(st);return i>=0?st[i].x:null;}
-function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
+function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
 /* the whole story so far: every released arc, weighted by its steps */
-function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
+function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
 const ARC_ICON={s:"📘",f:"🥊",h:"🏠"};
 /* ---- ages follow the arc: Arc 1 as written, a year older each arc after (birthdays still happen, the number holds) ---- */
 const ARC_AGE_ADD=[0,0,1,2,3,3,3];
