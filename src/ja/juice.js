@@ -21,7 +21,7 @@ function signJuice(o){if(JUICE_RM()||typeof document==="undefined"||UI.scene)ret
   document.querySelectorAll(".signfx").forEach(x=>x.remove());const el=document.createElement("div");el.className="signfx";el.setAttribute("aria-hidden","true");
   el.innerHTML=`<div class="sgpaper"><small>試合契約書</small><div class="sgvs">${faceImg(a,"sm")}<b>VS</b>${faceImg(b,"sm")}</div><p>${esc(a.name)} 対 ${esc(b.name)}</p><em>第${o.week}週</em><i class="sgstamp">承諾！</i></div>`;
   document.body.appendChild(el);AU.sfx("sign");setTimeout(()=>buzz(20),240);setTimeout(()=>el.remove(),1450);
-  const L=document.getElementById("live");if(L)L.textContent=`試合を受けた：${a.name} vs ${b.name} 週 ${o.week}`;return true;}
+  const L=document.getElementById("live");if(L)L.textContent=`試合を受けた：${a.name} vs ${b.name} 第${o.week}週`;return true;}
 /* a skill raised: its box lights up, the new pip pops, and the points counter bumps */
 function skillJuice(id,L){if(JUICE_RM())return;const on=(e,c)=>{if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),700);};
   on(document.querySelector(".sppx b.num"),"spbump");

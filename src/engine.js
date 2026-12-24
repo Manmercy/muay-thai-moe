@@ -986,7 +986,7 @@ function regionLoad(){if(typeof REGION!=="undefined")return Promise.resolve(REGI
   const fresh=location.protocol!=="https:"||typeof verGT!=="function"?Promise.resolve(null):fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
   REGION_P=fresh.then(j=>{let tried="";try{tried=sessionStorage.getItem("mtm_upd_try")||"";}catch(e){}
     if(j&&j.v&&tried!==j.v&&verGT(j.v,VERSION)){UPD.newer=j.v;regionLoad.stale=Date.now();throw new Error("newer version online");}
-    return window.MTM_JS((window.LANG==="en"?"region-en.js":window.LANG==="ja"?"region-ja.js":"region.js")+"?v="+(window.MTM_BUILD||""));}).then(()=>{if(typeof REGION==="undefined")throw new Error("region.js did not run");return REGION;},e=>{REGION_P=null;throw e;});return REGION_P;}
+    return window.MTM_JS((window.LANG==="en"?"region-en.js":window.LANG==="ja"?"region-ja.js":window.LANG==="zh"?"region-zh.js":"region.js")+"?v="+(window.MTM_BUILD||""));}).then(()=>{if(typeof REGION==="undefined")throw new Error("region.js did not run");return REGION;},e=>{REGION_P=null;throw e;});return REGION_P;}
 function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isan","central","south"];
   G.region={edition:1,startAbs:now,belts:Object.fromEntries(R.map(r=>[r,{}])),trip:null,nextTripAbs:now+1,galaAbs:now+1,
     champ:Object.fromEntries(R.map(r=>[r,{state:"locked",fid:null,w:0,l:0}])),cups:[],meet:{},hall:[],pend:[],gc:[]};

@@ -8,8 +8,8 @@ const ME=G=>G.player.name,
  CALL=(G,id)=>{const f=G.F[id],b=f?f.bond||0:0;if(isLov(G,id)||b>=75)return G.player.name;if(b>=40&&Math.random()<.35)return G.player.name;return "マネージャー";}, PR=G=>G.player.gender==="m"?"僕":"私", PA=G=>G.player.gender==="m"?"です":"です";
 const SPK={kati:{name:"カティ",color:"#e23b4e"},mali:{name:"マリ",color:"#4a7fe0"},rin:{name:"リン",color:"#3fae6a"},
   ploy:{name:"プロイ",color:"#9b62e0"},fah:{name:"ファー",color:"#e7b443"},pailin:{name:"パイリン",color:"#8e4ac3"},baibua:{name:"バイブア",color:"#e86fa0"},tabtim:{name:"タプティム",color:"#d23246"},alicia:{name:"アリシア",color:"#2f62c8"},chaba:{name:"チャバー",color:"#1f9a7a"},lada:{name:"ラダ",color:"#3ddc84"},coach:{get name(){return typeof coachNm==="function"?coachNm():"クルー・デーン";},get color(){return typeof qCoachOn==="function"&&qCoachOn()?"#2fb7a8":"#c98a5a";}},nar:{name:""},me:{name:"（あなた）"}};
-const HONOR_LABEL={local:"地区大会チャンピオン",district:"郡大会チャンピオン",province:"県チャンピオン",belt:"ターペー・スタジアム王者",defense:"ターペー・スタジアム王座防衛",dm:"デスマッチ王者",rg_north:"北部王者杯",rg_isan:"東北部王者杯",rg_central:"中部王者杯",rg_south:"南部王者杯",rgnat:"全国王者・四地方王者決定戦",rgbelt:"県王者ベルト"};
-function honorLabel(kind,venue){if(kind==="rgbelt"&&venue&&typeof ROAD_DEST!=="undefined"&&ROAD_DEST[venue])return "県王者ベルト"+ROAD_DEST[venue].name;if(venue&&typeof STADIUMS!=="undefined"&&STADIUMS[venue]&&(kind==="belt"||kind==="defense"))return (kind==="belt"?"チャンピオン":"王座防衛")+STADIUMS[venue].name;return HONOR_LABEL[kind]||"チャンピオン";}
+const HONOR_LABEL={local:"地区大会チャンピオン",district:"郡大会チャンピオン",province:"県チャンピオン",belt:"ターペー・スタジアム王者",defense:"ターペー・スタジアム王座防衛",dm:"デスマッチ王者",rg_north:"北部王者杯",rg_isan:"イサーン王者杯",rg_central:"中部王者杯",rg_south:"南部王者杯",rgnat:"全国王者・四地方王者決定戦",rgbelt:"県王者ベルト "};
+function honorLabel(kind,venue){if(kind==="rgbelt"&&venue&&typeof ROAD_DEST!=="undefined"&&ROAD_DEST[venue])return "県王者ベルト "+ROAD_DEST[venue].name;if(venue&&typeof STADIUMS!=="undefined"&&STADIUMS[venue]&&(kind==="belt"||kind==="defense"))return (kind==="belt"?"チャンピオン":"王座防衛")+STADIUMS[venue].name;return HONOR_LABEL[kind]||"チャンピオン";}
 /* v1.91.14 (Man): a real award ceremony — the commentator calls the name, fireworks, the celebration song, and lines that change with
    the fighter, the kind of win and how many times she has done it. Picks are fixed per award (same save, same lines) */
 const HON_GIRLS=["kati","mali","rin","ploy","fah"];
@@ -17,7 +17,7 @@ const HON_CALL={
  title:[(N,L,D)=>`決まったーっ、皆さん！${N}! ${N}、シリチャイジム所属！${L} クラス ${D}の新チャンピオン！この名前、しっかり覚えておいてください！`,
   (N,L,D)=>`試合終了！今夜は誰にも彼女を止められませんでした！盛大な拍手を、${N} ${L} クラス ${D}!`,
   (N,L,D)=>`皆さん、今まさに歴史が生まれました！${N}！シリチャイジム！${L}!`,
-  (N,L,D)=>`歓声がスタジアムの裏まで響いています！${N}、見事${L} クラス ${D}を手中に収めました！`,
+  (N,L,D)=>`歓声がスタジアムの裏まで響いています！${N}、見事に${L} クラス ${D}を手中に収めました！`,
   (N,L,D)=>`まだこの名前を知らない方、覚えてください…${N}! ${L} クラス ${D}、シリチャイという小さなジムから！`],
  defense:[(N,L,D,k,V)=>`まだ彼女のものです、皆さん！${N}、王座防衛！${V}での防衛、これで通算${k}度目！このベルトはまだどこにも行きません！`,
   (N,L,D,k)=>`彼女からベルトを奪おうとする者への答え、今夜出ました！${N}、防衛成功回数${k}!`,
@@ -418,7 +418,7 @@ const EVENTS=[
  {id:"up_rope",look:"train",when:G=>G.week>=7&&facTotal(G)<3,bg:"gym",steps:[
   {n:"nar",t:"バチン！練習中にリングの一番上のロープが切れた。もたれていたカティは仰向けにリングから落ち、サンドバッグの山に突っ込んだ"},
   {n:"kati",f:"flustered",l:"train",t:"わたしは大丈夫です！…でもサンドバッグが破れちゃいました。床が砂だらけです"},
-  {n:"coach",t:G=>`ジムの道具は、年季が入りすぎとる${ME(G)}それにな、新しい練習器具が入れば子どもらの上達もずっと早くなる。五段階全部強化すればジムの格が上がって、月謝も上がるぞ`},
+  {n:"coach",t:G=>`道具の年季が入りすぎとるぞ、${ME(G)}。おまえさんより年上じゃ。新しい練習器具が入れば子どもらの上達もずっと早くなる。五段階全部強化すればジムの格が上がって、月謝も上がるぞ`},
   {choice:[{t:"ジム強化の画面を見に行く",fx:G=>{if(typeof UI!=="undefined"){UI.tab="camp";UI.csub="fac";}},then:[{n:"coach",t:"よし、まずは見ておけ。金を貯めて一つずつ買えばいい"}]},
    {t:"とりあえずテープで直しておこう",then:[{n:"nar",t:"ガムテープ三巻は予想以上によく働いた…翌週までは"}]}]}]},
  {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2&&capWays(G)[0]==="講習場を広げる",bg:"camp",steps:[
@@ -1304,7 +1304,7 @@ function yearMemories(G,y){const M=[],nm=id=>(G.F[id]&&G.F[id].name)||"";
   const vr=(G.vecRec||{})[y];if(vr&&vr.w+vr.l>0)M.push({pri:65,wk:null,bg:"hall",txt:`今年のベクタージムとの対抗戦、シリチャイの勝ち ${vr.w} 負け ${vr.l}`});
   return M;}
 function pickMemories(M,n){return M.slice().sort((a,b)=>b.pri-a.pri).slice(0,n).sort((a,b)=>(a.wk||99)-(b.wk||99));}
-function memStep(m,y){return {n:"nar",bg:m.bg,t:`📷 ${m.wk?`第${y} 週 ${m.wk}`:`第${y}`} · ${m.txt}`};}
+function memStep(m,y){return {n:"nar",bg:m.bg,t:`📷 ${m.wk?`第${y}年目 第${m.wk}週`:`第${y}年目`} · ${m.txt}`};}
 function yearAlbumSteps(G){const y=G.season||1,mem=pickMemories(yearMemories(G,y),6),cal=(G.cal||[]).filter(c=>(c.season||1)===y);
   const w=cal.filter(c=>c.res==="W").length,l=cal.filter(c=>c.res==="L").length,hon=(G.honors||[]).filter(h=>h.season===y).length;
   const out=[{n:"nar",bg:"camp",t:`年間写真の撮影前、カティはジムの分厚いアルバムを開き、ページをめくった。シーズン ${y}`}];
@@ -1332,7 +1332,7 @@ function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G
   if(typeof loveYearEnd==="function")steps.push(...loveYearEnd(G,y)); /* v1.90.17: the route's year-end lines, and its ending from year 5 */
   steps.push({n:"nar",t:`セルフタイマーのシャッターが鳴った。シーズン ${y} の写真が、去年の写真の隣に飾られた`});
   steps.unshift(...yearAlbumSteps(G));if(y===5)steps.push(...fiveYearSteps(G));
-  return {key:"year",title:pChamp.length?`第${y}・再びチャンピオン`:`第${y}・ジムは前へ進み続ける`,steps,bg:"camp",look:"casual"};}
+  return {key:"year",title:pChamp.length?`第${y}年目・再びチャンピオン`:`第${y}年目・ジムは前へ進み続ける`,steps,bg:"camp",look:"casual"};}
 function endingScene(G){if(G.casual&&G.ended!=="bankrupt"&&typeof casualEnding==="function")return casualEnding(G); /* v1.91.361 Quick Mode */if((G.season||1)>=2&&G.ended!=="bankrupt")return yearEndScene(G);
   const pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const pFinal=[...G.finalists.A,...G.finalists.B].some(id=>G.F[id].camp==="player");
@@ -1901,7 +1901,7 @@ const CUP_AUNT=[["ブンミーおばさん・朝市",r=>`チャンピオン${r}�
   ["チャリアオおばあちゃん・カノムクロック屋",r=>`おばあちゃん、カノムクロックを二皿作ってきたよ。一皿はチャンピオンの${r}に、もう一皿はまだトロフィーを取ってない子に。力が出るようにね`],
   ["サモーンおばさん・果物売り",r=>`屋台で一番きれいなナムドクマイマンゴー、おばさんチャンピオンの${r}だけに取っておいたの。ほかの人は取っちゃだめよ`],
   ["チュックおばさん・昔ながらのコーヒー屋",r=>`このタイティーはお代いらないよ。チャンピオンの${r}は一年タダ…でも毎朝、試合の話をしに来てね`]];
-const CUP_COACH=["地方チャンピオンでも、明日はいつもどおり朝五時だ…だが今朝は、まず食べろ","しっかり食べたら、おばさんたち一人残らずにお礼を言ってこい。うちのムエタイはこの辺の人たちのおかげで成り立ってるんだ",
+const CUP_COACH=["地方王者でも、明日はいつもどおり朝五時だ…だが今朝は、まず食べろ","しっかり食べたら、おばさんたち一人残らずにお礼を言ってこい。うちのムエタイはこの辺の人たちのおかげで成り立ってるんだ",
   "チャイじいさんがワシに言ってた。おばさんたちがピントーを持ってジムの前に来た日、うちのジムは村のものになったんだって","四地方制覇だ…今朝はワシから教えることは何もない。食え"];
 const CUP_END=["その朝、ジム全員で練習用リングの上でごはんを食べた。テーウおばさんは一日だけトロフィーを借りて、ソムタム屋の前に飾った",
   G=>`残ったごはんで、ジム全員があと二食分まかなえた。${hasPet(G,"dog")?petIntro(G,"dog"):"ジムの隣の犬"}は鶏の骨を大袋一つもらった`,
@@ -2991,10 +2991,10 @@ EVENTS.push(
 EVENTS.push(
  {id:"vector_annual_return",annual:true,pri:2,look:"casual",bg:"camp",when:G=>vecPost(G)&&G.week>=5&&!!G.F.pailin,steps:[
   {inject:G=>{const y=G.season,last=vecRec(G,y-1),all=vecAll(G);
-    const open=vecPick(G,[`第${y}、あの黒と紫のワゴン車がまたジムの前に止まった。今度はナイトとヴェガがスタッフより先に降りてきた。それぞれ、自分で直した練習計画を手にしている`,
-      `第${y}、最初の月が終わらないうちに、いつものように黒と紫の封筒がジムの門の前に置かれていた。中にはパイリンの字の挑戦状`,
-      `第${y}、パイリンは朝五時にシリチャイジムに来て、挑戦しに来たのではなく一緒に練習しに来たかのように、ランニングコースで待っていた`,
-      `第${y}、ベクタージムがチェンマイに小さな分所を開いた。看板には"選手リカバリーセンター・どのジムでも利用可"`]);
+    const open=vecPick(G,[`第${y}年目、あの黒と紫のワゴン車がまたジムの前に止まった。今度はナイトとヴェガがスタッフより先に降りてきた。それぞれ、自分で直した練習計画を手にしている`,
+      `第${y}年目、最初の月が終わらないうちに、いつものように黒と紫の封筒がジムの門の前に置かれていた。中にはパイリンの字の挑戦状`,
+      `第${y}年目、パイリンは朝五時にシリチャイジムに来て、挑戦しに来たのではなく一緒に練習しに来たかのように、ランニングコースで待っていた`,
+      `第${y}年目、ベクタージムがチェンマイに小さな分所を開いた。看板には"選手リカバリーセンター・どのジムでも利用可"`]);
     const rec=last.w+last.l===0?"去年はあなたたち、私の挑戦を一試合も受けなかった。今年は逃げられないわよ"
       :last.w>last.l?`去年、シリチャイはベクターに ${last.w} 試合勝った。全部記録してある。今年は私がやり返す番`
       :last.w<last.l?`去年はベクターが ${last.l} 試合勝った。シリチャイジムがもう燃え尽きたなんて言わないでよ`
@@ -3017,8 +3017,8 @@ EVENTS.push(
 );
 function vectorFightScene(G,b){const op=G.F[b.b];if(arcYear(G,"vector")<1||!op||!op.lab||b.vc==="fin")return null;G.seenY=G.seenY||{};
   const key="vector_face_"+op.id,first=G.seenY[key]!==G.season;G.seenY[key]=G.season;const y=G.season||1,late=arcYear(G,"vector")>=3;
-  if(op.id==="pailin")return [{n:"nar",t:first?(late?`第${y}、パイリンは新しい黒と紫の衣装でリングに上がった。この戦いが毎年恒例の決戦だと誰もが知っているから、観客の声がすぐに大きくなる`:"パイリンは黒と紫の衣装でリングに上がった。分析画面には目もくれず、まっすぐシリチャイのコーナーを見つめている"):"パイリンが同じ年のうちに再びシリチャイジムに挑んできた。厳しい笑みは相変わらずだ"},
-    {n:"pailin",f:"angry",l:"fight",t:b.a==="ploy"?(first?(late?"プロイ、今年も手加減しないよ、上がってきなさい！":"プロイ、ジムの名前の陰に隠れないで。あなたのムエタイを見せなさい！"):"この前だけじゃ足りない。もう一度あなたが戦うところを見たい"):(first?(late?`第${y} 回目。まだ私に負けるのに飽きないの？…冗談、来なさい！`:"データは私が勝つと言っている。でも自分の目で確かめたい"):"前の試合のリズムは全部記録してある。上がってきなさい！")},
+  if(op.id==="pailin")return [{n:"nar",t:first?(late?`第${y}年目、パイリンは新しい黒と紫の衣装でリングに上がった。この戦いが毎年恒例の決戦だと誰もが知っているから、観客の声がすぐに大きくなる`:"パイリンは黒と紫の衣装でリングに上がった。分析画面には目もくれず、まっすぐシリチャイのコーナーを見つめている"):"パイリンが同じ年のうちに再びシリチャイジムに挑んできた。厳しい笑みは相変わらずだ"},
+    {n:"pailin",f:"angry",l:"fight",t:b.a==="ploy"?(first?(late?"プロイ、今年も手加減しないよ、上がってきなさい！":"プロイ、ジムの名前の陰に隠れないで。あなたのムエタイを見せなさい！"):"この前だけじゃ足りない。もう一度あなたが戦うところを見たい"):(first?(late?`第${y}年目 回目。まだ私に負けるのに飽きないの？…冗談、来なさい！`:"データは私が勝つと言っている。でも自分の目で確かめたい"):"前の試合のリズムは全部記録してある。上がってきなさい！")},
     {n:b.a,f:"angry",l:"fight",t:b.a==="ploy"?"私は自分の名前で戦う。姉さん、よく見てて":"シリチャイジムは準備できています"}];
   return [{n:"nar",t:first?`黒と紫の衣装のベクターの選手がリングに上がる。背後の画面には動きのグラフが映っている：${G.F[b.a].name}`:`${op.name}再びシリチャイとの対戦。今回は、ゴングの前に分析画面が消された`},
     {n:"npc",who:op.name,t:op.id==="vector_A"?(first?"あなたの映像は全ラウンド見てきた。でも、決めるのはリングに上がってから":"今回はグラフだけじゃなく、自分の目であなたを読む"):(first?"昨日、機械に休めと言われたから休んだ。今日は戦う準備ができてる":"データは助けになる。でも最後の答えはグローブの中にある")},
@@ -3352,7 +3352,7 @@ EVENTS.push({id:"nai_color",annual:true,pri:2,look:"casual",bg:"camp",when:G=>G.
   {n:"nar",t:G=>(G.season||1)===1?"郡役所のピックアップトラックがジムの前に止まり、カーキ色の制服の男性が茶色い革のファイルを持って降りてきた":`シリチャイジムのシーズン ${G.season}、郡役所の車がまたジムの前に止まった。郡長が、毎年のように満面の笑みで降りてくる`},
   {n:"npc",who:"郡長",img:"nai",t:G=>(G.season||1)===1?"こんにちは、この郡の郡長です。シリチャイジムが再開したと聞きました。おめでとうございます":"こんにちは。今年もシリチャイジムは相変わらずにぎやかですね"},
   {n:"npc",who:"郡長",img:"nai",t:G=>`今年は郡の占い師が本を開いてくれましたよ。今年の縁起のいい色は"${yearColor(G).n}" ${yearColor(G).luck}`},
-  {n:"npc",who:"郡長",img:"nai",t:`第 ${CONTEST_WEEK} 週に、私が自分で全部のジムを見て回ります。年に一度の美しいジムコンテストです。七項目、各十点で採点しますよ`},
+  {n:"npc",who:"郡長",img:"nai",t:`第${CONTEST_WEEK}週 週に、私が自分で全部のジムを見て回ります。年に一度の美しいジムコンテストです。七項目、各十点で採点しますよ`},
   {n:"npc",who:"郡長",img:"nai",t:G=>`飾り付けが${yearColor(G).n} 色だとボーナス点ですよ。それと広場の掃除も忘れずに。去年、${(G.contests&&G.contests[(G.season||1)-1]&&G.contests[(G.season||1)-1].rank===1)?"このジムはとてもよくできていました":"黄金虎は年の初めから準備していますよ"}`},
   {n:"coach",t:G=>`${yearColor(G).n}へえ…マネージャー、ジムの飾り付けのページを見てみないか。色が合っている品には札がついてるぞ`}]});
 

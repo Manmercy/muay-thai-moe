@@ -915,7 +915,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
         log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:at===F.A?"A":"B",t:`${df.name} は倒れて立てない！ レフェリーが手を振って試合を止めた`,k:"big",ev:"ko",an:at.name,dn:df.name});}
       else if(!F.over&&at.flash){at.flash=0;df.kd++;at.pts+=3;at.rpts+=3;
         if(df.hp<62||df.kd>=2||rng()<.18){F.over=true;F.result={win:at===F.A?"A":"B",type:"KO",round:F.round};
-          log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:at===F.A?"A":"B",t:`${df.name} が崩れ落ちた！ レフェリーがテンカウント。KO 第${F.round}!`,k:"big",ev:"ko",an:at.name,dn:df.name});}
+          log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:at===F.A?"A":"B",t:`${df.name} が崩れ落ちた！ レフェリーがテンカウント。KO 第${F.round}ラウンド!`,k:"big",ev:"ko",an:at.name,dn:df.name});}
         else log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:at===F.A?"A":"B",t:`${df.name} がダウン！ カウント内に立ち上がった`,k:"big",ev:"kd",an:at.name,dn:df.name});}
       else if(!F.over&&df.hp<40&&dmg>6&&rng()<.35*(1-.03*(df.buaN||0))){df.kd++;df.hp+=8;at.pts+=3;at.rpts+=3;
         log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:at===F.A?"A":"B",t:`${df.name} がダウン！ レフェリーがカウント開始… 立ち上がった`,k:"big",ev:"kd",an:at.name,dn:df.name});
@@ -981,12 +981,7 @@ const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season|
 let REGION_P=null;
 function regionLoad(){if(typeof REGION!=="undefined")return Promise.resolve(REGION);if(REGION_P)return REGION_P;
   if(typeof window==="undefined"||!window.MTM_JS)return Promise.reject(new Error("no loader"));
-  if(regionLoad.stale&&Date.now()-regionLoad.stale<60000)return Promise.reject(new Error("newer version online"));
-  /* v1.91.535: a page left open for days asked for the chapter file of a newer build and broke half way — offer the update instead */
-  const fresh=location.protocol!=="https:"||typeof verGT!=="function"?Promise.resolve(null):fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
-  REGION_P=fresh.then(j=>{let tried="";try{tried=sessionStorage.getItem("mtm_upd_try")||"";}catch(e){}
-    if(j&&j.v&&tried!==j.v&&verGT(j.v,VERSION)){UPD.newer=j.v;regionLoad.stale=Date.now();throw new Error("newer version online");}
-    return window.MTM_JS((window.LANG==="en"?"region-en.js":window.LANG==="ja"?"region-ja.js":"region.js")+"?v="+(window.MTM_BUILD||""));}).then(()=>{if(typeof REGION==="undefined")throw new Error("region.js did not run");return REGION;},e=>{REGION_P=null;throw e;});return REGION_P;}
+  REGION_P=window.MTM_JS((window.LANG==="en"?"region-en.js":window.LANG==="ja"?"region-ja.js":window.LANG==="zh"?"region-zh.js":"region.js")+"?v="+(window.MTM_BUILD||"")).then(()=>{if(typeof REGION==="undefined")throw new Error("region.js did not run");return REGION;},e=>{REGION_P=null;throw e;});return REGION_P;}
 function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isan","central","south"];
   G.region={edition:1,startAbs:now,belts:Object.fromEntries(R.map(r=>[r,{}])),trip:null,nextTripAbs:now+1,galaAbs:now+1,
     champ:Object.fromEntries(R.map(r=>[r,{state:"locked",fid:null,w:0,l:0}])),cups:[],meet:{},hall:[],pend:[],gc:[]};
@@ -995,7 +990,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
 
 県王座を何度も獲得された実績を受け、ナーガ・エナジードリンクは貴ジムを、国内初の地方レベルのトーナメント「四地方王座戦」にご招待いたします。
 
-各地方で4県の県ベルトをそろえ、北部・東北部・中部・南部それぞれの地方チャンピオンにトロフィーをかけて挑戦してください。
+各地方で4県の県ベルトをそろえ、北部・イサーン・中部・南部それぞれの地方王者にトロフィーをかけて挑戦してください。
 
 詳細と遠征の計画は 試合 › 四地方王座戦 からご覧いただけます。
 
@@ -1135,7 +1130,7 @@ const FACILITIES={
   aircon:{name:"練習場のエアコン",cost:[150000],desc:"毎年の暑季も全力で練習できる。エルニーニョの年も疲労が増えない · 暑季は電気代 ฿2,500/週",req:{week:20},prot:1},
   hall:{name:"チャイじいちゃんの栄誉コーナー",cost:[50000,80000],desc:"名声 +1.5 · 名声が下がりにくい · 士気 +1/週",req:{week:36}},
 };
-const facLocked=(G,k)=>{const lvq=FAC_LV_GATE[k]&&FAC_LV_GATE[k].find(([from,L])=>(G.fac[k]||0)>=from&&campLevel(G)<L);if(lvq)return `ジム Lv.${lvq[1]}`;const r=FACILITIES[k].req;if(!r)return "";if(r.lv&&campLevel(G)<r.lv)return `ジム Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `名声 ${r.rep}`;if(r.week&&G.week<r.week&&!(G.season>1))return `週 ${r.week}`;return "";};
+const facLocked=(G,k)=>{const lvq=FAC_LV_GATE[k]&&FAC_LV_GATE[k].find(([from,L])=>(G.fac[k]||0)>=from&&campLevel(G)<L);if(lvq)return `ジム Lv.${lvq[1]}`;const r=FACILITIES[k].req;if(!r)return "";if(r.lv&&campLevel(G)<r.lv)return `ジム Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `名声 ${r.rep}`;if(r.week&&G.week<r.week&&!(G.season>1))return `第${r.week}週`;return "";};
 // v1.18: hired trainers, each with a speciality and a face (pixel NPC sprite)
 const STAFF={
   nok:{name:"ノック先生",role:"パンチのコーチ",pre:"punch",fee:4000,wage:1500,desc:"パンチ重視の練習効果 +10%"},
@@ -1331,7 +1326,7 @@ const CAMP_ACTIONS={
 /* v1.91.516 (playtest: "too much at once"): camps started from this version (G.lean.v 2) open one activity a week in year 1; older saves keep w1 */
 const W1_V2={run:3,promo:4,merit:5,repair:6,somtam:7,live:9};
 const w1Of=(G,a)=>{if(G.lean&&G.lean.v>=2)for(const k in W1_V2)if(CAMP_ACTIONS[k]===a)return W1_V2[k];return a.w1;};
-const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`開始 第${w1Of(G,a)}`:a.yt&&!ytIn(G,a.yt)?"PM2.5の煙害シーズンのみ":a.rep&&G.rep<a.rep?`名声 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` レベル ${a.fac[1]}`:""}`:"";
+const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`開始 第${w1Of(G,a)}週`:a.yt&&!ytIn(G,a.yt)?"PM2.5の煙害シーズンのみ":a.rep&&G.rep<a.rep?`名声 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` レベル ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||(A.cost>0&&G.cash<A.cost)||campActLocked(G,A))return null; /* v1.91.470 (Man): a free activity works even when the camp is in the red */G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="みんなひと息ついた。全員の疲労 −4";}
   if(k==="ramfuk"){const t=typeof ramTeachDo==="function"?ramTeachDo(G):null;G.ramLastTeach=t;note=t?`${t.who}が型を教えた${RAM[t.k].name} · ジムが新しい型を習得、誰でも持っていける · 全員の士気 +2`:"今日は教えられるコーチがいない";}
@@ -1405,9 +1400,7 @@ const OFFER_BANDS=[-.7,.45,1.4,.9],EFF_BANDS=[-.9,-.1,.8,.3];
 /* v1.83.1: our fighters are stronger than their stats show — skills, mastery, aura, grit, facilities and the corner picking the right plan.
    Measure that edge (in stat points) by sparring a mirror with none of it but a known ring-craft lead; from year 2 matchmaking, the field and rewards all use it. */
 const _edge={};
-function hiddenEdge(f){const g=edgeRun(f);let r;do r=g.next();while(!r.done);return r.value;}
-/* v1.91.535: the same measurement in small steps, so the training menu can run it without a hitch */
-function* edgeRun(f){if(!f||f.camp!=="player")return 0;const key=(traitOf(f)||"")+traitLv(f)+":"+(f.lvl||1)+":"+Object.values(f.skills||{}).reduce((s,v)=>s+v,0)+":"+(f.equip||[]).join()+":"+Math.round(ovr(f.a)*2)/2+":"+(f.aura||0)+":"+(f.grit||0)+":"+(f.facPrep||0)+":"+hasSignature(f);
+function hiddenEdge(f){if(!f||f.camp!=="player")return 0;const key=(traitOf(f)||"")+traitLv(f)+":"+(f.lvl||1)+":"+Object.values(f.skills||{}).reduce((s,v)=>s+v,0)+":"+(f.equip||[]).join()+":"+Math.round(ovr(f.a)*2)/2+":"+(f.aura||0)+":"+(f.grit||0)+":"+(f.facPrep||0)+":"+hasSignature(f);
   if(_edge[f.id]&&_edge[f.id].k===key)return _edge[f.id].v;
   /* v1.91.116 (Man): the cache key rounds her stats to half a point (was a tenth) — the panel costs 2.5× the old clone test, so it re-measures only when she has really grown
      v1.91.116 (Man): measured against a panel of five sparring partners, one per fight style, instead of a flat-stat clone of herself.
@@ -1417,7 +1410,7 @@ function* edgeRun(f){if(!f||f.camp!=="player")return 0;const key=(traitOf(f)||""
   for(const st of Object.keys(EDGE_PANEL)){const T=EDGE_PANEL[st],a={};for(const k of Object.keys(f.a))a[k]=o+(T[k]||0);const d=o-ovr(a);for(const k in a)a[k]+=d;
     const op={...f,id:"_panel_"+st,camp:"npc",canon:false,trait:null,fstyle:st,fstyleN:null,rgSty:null,nlsk:null,vet:OFF,a,skills:{},equip:[],aura:0,grit:0,counterPrep:false,prepBonus:false,ployNotes:false,labPrep:0,morale:65,fatigue:0,injury:0};
     let best=0;for(const plan of Object.keys(PLANS)){let w=0;for(let i=0;i<n;i++){const F=newFight(me,op,{seed:7001+i*13,rounds:3,planA:plan});
-      while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}w+=F.result.win==="A"?1:F.result.win==="D"?.5:0;yield;}best=Math.max(best,w/n);}
+      while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}w+=F.result.win==="A"?1:F.result.win==="D"?.5:0;}best=Math.max(best,w/n);}
     const r=clamp(best,.03,.97);lsum+=Math.log(r/(1-r));}
   const v=Math.max(0,OFF+lsum/5/.9-EDGE_CAL);_edge[f.id]={k:key,v};return v;}
 const EDGE_PANEL={power:{punch:1.5,power:1.5,speed:-1,foot:-.5},pressure:{elbow:1,stamina:1.5,power:.5,guard:-1,counter:-.5},counter:{counter:1.5,guard:1.5,iq:1,power:-1,stamina:-.5},footwork:{foot:1.5,kick:1.5,speed:1,clinch:-1,power:-.5},inside:{knee:1.5,clinch:1.5,dur:1,foot:-1,speed:-.5}},EDGE_CAL=.55;

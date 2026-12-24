@@ -387,7 +387,7 @@ const GIFTS={
   f_buds:{name:"稲妻柄のワイヤレスイヤホン",price:1200,bond:22,only:"fah",cat:"keep"},f_jacket:{name:"「FAH」の刺繍入りボンバージャケット",price:1900,bond:40,only:"fah",cat:"wear"},
 };
 // v1.89.23: regional souvenirs — bought only at the shop before the bus leaves a trip city, kept in G.souv, given later for free (no cash at the gift screen)
-const SOUV_RN={north:"北部",isan:"東北部（イサーン）",central:"中部",south:"南部"};
+const SOUV_RN={north:"北部",isan:"イサーン",central:"中部",south:"南部"};
 Object.assign(GIFTS,{
   n_umbrella:{name:"ボーサーンの手描きの紙傘",price:2400,souv:"north",cat:"keep"},n_jok:{name:"メーチェームのティーンチョック織りの巻きスカート",price:5800,souv:"north",cat:"wear"},
   i_pillow:{name:"キット織りの三角枕",price:2200,souv:"isan",cat:"keep"},i_praewa:{name:"カーラシンのプレーワー絹織物",price:6500,souv:"isan",cat:"wear"},

@@ -291,7 +291,7 @@ function beastOffer(G,rng){const year=G.season||1,gap=year>=4?4:6;if(year===1?!B
   const win=Math.round((6000+G.week*180)*(1+K.lvl*.2)/100)*100,lose=Math.round(win*.35/100)*100;
   G.beastNextAbs=gameWeek(G)+3;G.offers.unshift({id:`ob${G.week}_${f.id}`,a:f.id,b:qid,week:wk,tier:"beast",beast:kind,bg:QGRP_BG[K.grp],win,lose});
   const ev=K.grp==="rooster"?["バーンポーンのお寺祭り","人間対軍鶏の決戦"]:["郡の年に一度の祭り","牛倒し決戦（ムエタイ版）"];
-  addMail(G,{kind:"letter",from:ev[0],title:`ご招待：「${ev[1]}"`,body:`ご招待します。選手は${f.name}、特別リングの相手は「${K.name}」、開催は週 ${wk}。出演料は普通の試合より高めです（戦績とランキングには影響しません）。申し込みは試合画面にあります。今週中に受けてください`});}
+  addMail(G,{kind:"letter",from:ev[0],title:`ご招待：「${ev[1]}"`,body:`ご招待します。選手は${f.name}、特別リングの相手は「${K.name}」、開催は第${wk}週。出演料は普通の試合より高めです（戦績とランキングには影響しません）。申し込みは試合画面にあります。今週中に受けてください`});}
 
 // ---------- quest fights ----------
 function questFighters(){return roster(G).filter(f=>!f.injury);}
@@ -348,7 +348,7 @@ function mailListHTML(){evMailSweep(G);dmMail(G);const L=G.mail||[];
   /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
   const nd=mailDelN();const bulk=nd?`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 既読を削除 (${nd})</button></div>${UI.mdelAll?mdelPop(`手紙${nd}通を削除しますか？`,"イベントと未返信の手紙は残ります",`<button class="btn primary" data-act="mdelallok">削除 ${nd}通</button>`):""}`:"";
   const rank=m=>m.done||m.expired?3:!m.read?0:mailOpen(m)?1:2,S=[0,1,2,3].flatMap(r=>L.filter(m=>rank(m)===r));
-  return `<h2 class="mailh">${MAILBOX_PX}郵便受け</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"手紙",take:"収入",pay:"請求書",quiz:"クイズ",quest:"助けを求める手紙",job:"仕事の依頼",event:"イベント",loan:"融資",lotto:"宝くじ",dm:"特別戦",lg:"特別戦",spb:"スポンサー"}[m.kind]||"手紙"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"期限切れ · ":m.done?"対応済み · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">まだ手紙はありません</p>`}${bulk}`;}
+  return `<h2 class="mailh">${MAILBOX_PX}郵便受け</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"手紙",take:"収入",pay:"請求書",quiz:"クイズ",quest:"助けを求める手紙",job:"仕事の依頼",event:"イベント",loan:"融資",lotto:"宝くじ",dm:"特別戦",lg:"特別戦",spb:"スポンサー"}[m.kind]||"手紙"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}週</em>`:""}<span>${m.expired?"期限切れ · ":m.done?"対応済み · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">まだ手紙はありません</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
   if(m.kind==="take")act=m.done?`<p class="meta center">受け取り済み ${fmt(m.amt)}</p>`:`<button class="btn primary" data-act="mtake" data-v="${m.id}">受け取る ${fmt(m.amt)}</button>`;
   if(m.kind==="pay")act=m.done?`<p class="meta center">${m.paid?"支払い済み":"払わない（名声 −0.3）"}</p>`:m.expired?"":`<button class="btn" data-act="mskip" data-v="${m.id}">払わない（名声 −0.3）</button><button class="btn primary" data-act="mpay" data-v="${m.id}" ${G.cash<m.amt?"disabled":""}>支払う ${fmt(m.amt)}</button>`;
@@ -365,7 +365,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"断った":"選手を送った"}</p>`:m.expired?`<p class="meta center">期限切れです</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">行かない</button><button class="btn primary" data-act="macc" data-v="${m.id}">引き受ける · 選手を選ぶ</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
   const kp=mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"イベントの手紙は削除できません":"この手紙の用件が済むと削除できます"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 削除</button>${UI.mdelAsk===m.id?mdelPop("この手紙を削除しますか？","",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">削除</button>`):""}`;
-  return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>差出人</small><b>${esc(m.from)}</b><small>週 ${m.wk}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):""}
+  return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>差出人</small><b>${esc(m.from)}</b><small>第${m.wk}週</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):""}
    ${m.kind==="take"||m.kind==="pay"?`<p class="lamt ${m.kind}">${m.kind==="take"?"+":"−"}${fmt(m.amt)}</p>`:""}
    ${opp&&m.kind==="quest"?`<div class="qopp">${m.qk?`<canvas width="96" height="96" data-qsprite="${QK[m.qk].sprite}"></canvas>`:faceImg(opp)}<span><b>${esc(opp.name)}</b><small>${m.q==="belt"?`5ラウンド · 相手の強さ ${ovr(opp.a).toFixed(1)}`:m.q==="challenge"?"エキシビション、戦績に数えません":"すぐに試合 · 戦績とランキングに数えません · 選手の疲労が増えます"}${m.pay?` · 手間賃 ${fmt(m.pay)}`:m.q==="gang"?" · お礼は郵便受けに届きます":""}</small></span></div>`:""}</div>
    <div class="mfoot lact">${act}</div><div class="mdelrow">${del}</div>`;}
@@ -379,9 +379,9 @@ function lineSVG(pts,key,col,fmtY){if(pts.length<2)return `<p class="meta">ま�
   const x=i=>P+(W-P-6)*i/(pts.length-1),y=v=>H-16-(H-28)*(v-mn)/(mx-mn);const d=pts.map((p,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join("");
   const z=mn<0?`<line x1="${P}" x2="${W-6}" y1="${y(0)}" y2="${y(0)}" class="g0"/>`:"";
   return `<svg class="lsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="グラフ"><line x1="${P}" x2="${W-6}" y1="${H-16}" y2="${H-16}" class="gax"/>${z}<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
-   ${pts.map((p,i)=>`<rect x="${x(i)-2}" y="${y(p[key])-2}" width="4" height="4" fill="${col}"><title>週 ${p.w}: ${fmtY(p[key])}</title></rect>`).join("")}
+   ${pts.map((p,i)=>`<rect x="${x(i)-2}" y="${y(p[key])-2}" width="4" height="4" fill="${col}"><title>第${p.w}週: ${fmtY(p[key])}</title></rect>`).join("")}
    <text x="${P-4}" y="${y(mx)+4}" text-anchor="end" class="gt">${fmtY(mx)}</text><text x="${P-4}" y="${y(mn)+4}" text-anchor="end" class="gt">${fmtY(mn)}</text>
-   <text x="${x(0)}" y="${H-3}" class="gt">週 ${pts[0].w}</text><text x="${x(pts.length-1)}" y="${H-3}" text-anchor="end" class="gt">週 ${pts[pts.length-1].w}</text></svg>`;}
+   <text x="${x(0)}" y="${H-3}" class="gt">第${pts[0].w}週</text><text x="${x(pts.length-1)}" y="${H-3}" text-anchor="end" class="gt">第${pts[pts.length-1].w}週</text></svg>`;}
 const kfmt=v=>Math.abs(v)>=1000?(v<0?"-":"")+"฿"+(Math.abs(v)/1000).toFixed(Math.abs(v)>=10000?0:1)+"k":fmt(v);
 function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upkeep(G),wg=wages(G),sp=G.sponsorWk||0,debt=G.debt>0&&(G.week%4===0)?Math.min(5000,G.debt):0,net=inc+sp-up-wg;
   const tip=net<0?(G.cash/-net<6?`固定費が収入を上回っています。お金がもつのは、およそあと ${Math.max(1,Math.floor(G.cash/-net))}週。試合を受けるか、郵便受けで収入を探しましょう`:`固定費が収入を上回っています。ファイトマネーに頼るか、生徒を増やすか、給料を減らしましょう`):`固定収入で足りています。毎週の残り ${fmt(net)}。ジムの強化のために貯められます`;
@@ -394,7 +394,7 @@ function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upke
    <h3>毎週の固定収支</h3>${row(`生徒 ${students(G)}人の月謝`,inc)}${row("スポンサー",sp)}${row("ジムの維持費",-up)}${row("選手とトレーナーの給料",-wg)}${debt?row("チャイじいちゃんの借金返済（4週ごと）",-debt):""}
    <p class="meta">${why} · 維持費は強化の数に応じて増えます · ファイトマネーと活動は、その都度計算します</p>
    ${G.merch?merchMonthHTML(G):""}
-   <h3>直近4週間のふり返り</h3>${R.length?R.map(h=>`<details class="cfw"><summary><span>週 ${h.w}${h.fight?" · ファイトマネーあり":""}</span><b class="num ${h.d<0?"negt":"post"}">${h.d<0?"−":"+"}${fmt(Math.abs(Math.round(h.d)))}</b></summary>
+   <h3>直近4週間のふり返り</h3>${R.length?R.map(h=>`<details class="cfw"><summary><span>第${h.w}週${h.fight?" · ファイトマネーあり":""}</span><b class="num ${h.d<0?"negt":"post"}">${h.d<0?"−":"+"}${fmt(Math.abs(Math.round(h.d)))}</b></summary>
      ${row("月謝",h.inc)}${row("スポンサー",h.sponsor||0)}${row("ファイトマネー",h.fight||0)}${row("ジムの維持費",-(h.up||0))}${row("給料",-(h.wg||0))}${row("借金の返済",-(h.debt||0))}${row("ジムグッズの売り上げ",h.mr||0)}${h.frn?row("外国人生徒（純額）",h.frn):""}${row("ジムグッズの製作費",-(h.mc||0))}${row("活動・強化・その他",(h.oth||0)-(h.mr||0)+(h.mc||0))}</details>`).join(""):`<p class="meta">まだ記録がありません。最初の週を終えると表示されます</p>`}`;}
 function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),pv=[...S].reverse().find(([n])=>r>=n);const lo=pv?pv[0]:0,hi=nx?nx[0]:Math.max(lo+1,r);
   return `<h2>ジムの名声 <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`あと${(nx[0]-r).toFixed(1)} 解放：${nx[1]}`:"すべてのランクを解放しました"}</span></div>
@@ -415,10 +415,10 @@ function calendarHTML(){const past={},next={};for(const c of G.cal||[])if(c.seas
   const mark={20:"地区大会の締め切り",40:"郡大会の締め切り",44:"準決勝",49:"王座決定戦"};
   return `<section class="px card cal"><div class="card-h"><h3>カレンダー・年目：${G.season||1}</h3><span class="legend"><i class="cw"></i>勝ち <i class="cl"></i>負け <i class="cn"></i>次の試合</span></div>
    <div class="calg">${Array.from({length:52},(_,i)=>i+1).map(w=>{const p=past[w],n=next[w];const r=p?(p.some(c=>c.res==="W")?(p.every(c=>c.res==="W")?"w":"m"):p.some(c=>c.res==="D")?"d":"l"):"";
-     const ev=calEvents(w);return `<button class="cday ${w<G.week?"gone":""} ${w===G.week?"now":""} ${p?"has "+r:""} ${n?"nx":""} ${mark[w]?"mk":""} ${ev.length?"ev":""}" data-act="calday" data-v="${w}" ${p||n||ev.length?"":"tabindex=\"-1\""} title="${[mark[w]||""].concat(ev.map(e=>e.t)).filter(Boolean).join(" · ")}" aria-label="週 ${w}${p?"・試合結果あり":n?"・試合予定あり":""}${ev.map(e=>" "+e.t).join("")}">${ev.length?`<u>${ev.slice(0,2).map(e=>e.ic).join("")}</u>`:""}<b>${w}</b>${p||n?`<i>${p?p.length:""}${n?"●":""}</i>`:""}${mark[w]?`<s></s>`:""}</button>`;}).join("")}</div>
+     const ev=calEvents(w);return `<button class="cday ${w<G.week?"gone":""} ${w===G.week?"now":""} ${p?"has "+r:""} ${n?"nx":""} ${mark[w]?"mk":""} ${ev.length?"ev":""}" data-act="calday" data-v="${w}" ${p||n||ev.length?"":"tabindex=\"-1\""} title="${[mark[w]||""].concat(ev.map(e=>e.t)).filter(Boolean).join(" · ")}" aria-label="第${w}週${p?"・試合結果あり":n?"・試合予定あり":""}${ev.map(e=>" "+e.t).join("")}">${ev.length?`<u>${ev.slice(0,2).map(e=>e.ic).join("")}</u>`:""}<b>${w}</b>${p||n?`<i>${p?p.length:""}${n?"●":""}</i>`:""}${mark[w]?`<s></s>`:""}</button>`;}).join("")}</div>
    <p class="meta">マスをタップすると試合結果と活動が見られます · 🎂 誕生日 · 🏮🎆💦 祭り · 🌸 美しいジムコンテスト · 金色の線＝締め切りの週（20、40）と準決勝・決勝（44、49）</p></section>`;}
 function caldayHTML(w){const p=(G.cal||[]).filter(c=>c.wk===w&&(c.season===(G.season||1)||c.absWeek>=gameWeek(G)-G.week+1)),n=G.bookings.filter(b=>b.week===w&&G.F[b.a]&&G.F[b.a].camp==="player");
-  const ev=calEvents(w);return `<h2>週 ${w}${typeof weekDateLabel==="function"?` <small class="meta">· ${weekDateLabel(w)}</small>`:""}</h2>${ev.map(e=>`<div class="calres px ev"><b>${e.ic} ${esc(e.t)}</b></div>`).join("")}${p.map(c=>{const me=G.F[c.a];return `<div class="calres px ${c.res==="W"?"w":c.res==="L"?"l":"d"}"><b>${esc(me?me.name:c.a)} ${c.res==="W"?"勝ち":c.res==="L"?"負け":"引き分け"} ${esc(c.bn)}</b><span class="meta">${TIER[c.tier]?(c.tierName||TIER[c.tier].name):""} · ${esc(c.type||"")} · 獲得 ${fmt(c.pay||0)}</span><span class="cards">${(c.cards||[]).map((k,i)=>`<i>R${i+1} ${k[0]}–${k[1]}</i>`).join("")}</span></div>`;}).join("")}
+  const ev=calEvents(w);return `<h2>第${w}週${typeof weekDateLabel==="function"?` <small class="meta">· ${weekDateLabel(w)}</small>`:""}</h2>${ev.map(e=>`<div class="calres px ev"><b>${e.ic} ${esc(e.t)}</b></div>`).join("")}${p.map(c=>{const me=G.F[c.a];return `<div class="calres px ${c.res==="W"?"w":c.res==="L"?"l":"d"}"><b>${esc(me?me.name:c.a)} ${c.res==="W"?"勝ち":c.res==="L"?"負け":"引き分け"} ${esc(c.bn)}</b><span class="meta">${TIER[c.tier]?(c.tierName||TIER[c.tier].name):""} · ${esc(c.type||"")} · 獲得 ${fmt(c.pay||0)}</span><span class="cards">${(c.cards||[]).map((k,i)=>`<i>R${i+1} ${k[0]}–${k[1]}</i>`).join("")}</span></div>`;}).join("")}
    ${n.map(b=>`<div class="calres px nx"><b>${esc(G.F[b.a].name)} vs ${esc(G.F[b.b].name)}</b><span class="meta">試合予定 · ${(b.tierName||TIER[b.tier].name)} · ${b.rounds}ラウンド</span></div>`).join("")}${!p.length&&!n.length?`<p class="meta">この週はジムの試合がありません</p>`:""}`;}
 const RANK_HELP=`<ul class="fp-list"><li><b>勝てば3ポイント</b>（格上を倒すと+1）· 引き分け1 · 負け0 — 「地区・郡レベル」の試合だけ数えます</li><li><b>1〜20週 地区大会：</b>階級の上位4名が郡大会へ</li><li><b>21〜40週 郡大会：</b>ポイントは一から。上位4名が県準決勝へ</li><li><b>44週 準決勝 · 49週 県王座決定戦</b> 高額賞金と最高の名声</li><li>お祭り、特別試合、番外試合は<b>ポイントなし</b>。お金・EXP・名声は入ります</li></ul>`;
 const XMODAL={
@@ -429,7 +429,7 @@ const XMODAL={
   repgraph:()=>({body:repgraphHTML(),foot:true}),
   calday:m=>({body:caldayHTML(m.w),foot:true}),
   rankhelp:()=>({body:`<h2>ランキングで何が変わる？</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${G.casual?`<b>${coachNm()}：</b>今年の目標は${esc(casName(G,casPick(G)))}を階級の<b>上位4名</b>に入れること。二つの予選を突破して、県王座をねらおう`:`<b>クルー・デーン：</b>今シーズンの目標はカティ${G.F.mali.camp==="player"?"とマリ":""}を階級の<b>上位4名</b>に入れることだ。二つの関門を突破して、決勝で黄金虎と当たるぞ`}</span></div>${RANK_HELP}`,foot:true}),
-  declo:m=>{const o=G.offers.find(x=>x.id===m.id);if(!o)return {body:"",foot:true};return {body:`<h2>この申し込みを断る？</h2><p>${esc(G.F[o.a].name)} vs ${esc(G.F[o.b].name)} · 週 ${o.week} · ${(o.tierName||TIER[o.tier].name)}</p><p class="meta">申し込みはリストから消えます（同じ相手を何度も断ると、挑戦状が届くかも）</p><div class="mfoot"><button class="btn ghost" data-act="closeModal">やめる</button><button class="btn primary" data-act="declyes" data-v="${o.id}">断る</button></div>`,foot:false};}};
+  declo:m=>{const o=G.offers.find(x=>x.id===m.id);if(!o)return {body:"",foot:true};return {body:`<h2>この申し込みを断る？</h2><p>${esc(G.F[o.a].name)} vs ${esc(G.F[o.b].name)} · 第${o.week}週 · ${(o.tierName||TIER[o.tier].name)}</p><p class="meta">申し込みはリストから消えます（同じ相手を何度も断ると、挑戦状が届くかも）</p><div class="mfoot"><button class="btn ghost" data-act="closeModal">やめる</button><button class="btn primary" data-act="declyes" data-v="${o.id}">断る</button></div>`,foot:false};}};
 Object.assign(ACT,{
   mail:()=>{UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"mail"};render();},
   mopen:d=>{UI.dmSel=null;UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"letter",id:d.v,box:1};render();save();},
@@ -1582,7 +1582,7 @@ const dayAdd=(s,n)=>{const [y,m,d]=s.split("-").map(Number);return new Date(Date
 const loyDay=y=>`${y}-${LOY_DAY[y]||"11-15"}`;
 const festYear=fromOf=>{const t=todayStr();let y=+t.slice(0,4);while(y>2026&&t<dayAdd(fromOf(y),-30))y--;return Math.max(2026,y);};
 const loyFrom=y=>dayAdd(loyDay(y),-6),loyYr=()=>festYear(loyFrom),xmasYr=()=>festYear(y=>`${y}-12-04`);
-const dayTxt=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString({en:"en-GB",ja:"ja-JP"}[typeof CUR_LANG!=="undefined"?CUR_LANG:"th"]||"th-TH",{day:"numeric",month:"short"});};
+const dayTxt=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString({en:"en-GB",ja:"ja-JP",zh:"zh-CN"}[typeof CUR_LANG!=="undefined"?CUR_LANG:"th"]||"th-TH",{day:"numeric",month:"short"});};
 const LOY_LADDER=["gang1","gang1","gang2","gang2","gang3","gang3","gang4","gang6","gang5"];
 const LOY_TIERS=[["gold","金",1200],["silver","お金",800],["bronze","銅",400]]; /* v1.89.31: easier so most players see more than one ending */
 const loyOf=G=>(G.ev||{}).loy||null;
@@ -1773,7 +1773,7 @@ function gauntHTML(){const L=loyOf(G);if(!L){UI.modal=null;return "";}const R=L.
   const f=G.F[R.order[R.slot]];
   return head+`<div class="gnow"><p class="meta">得点 <b class="goldt num">${R.score}</b> · 選手 ${R.slot+1}/3 · 試合 ${R.k+1}/9</p>
     <div class="gcur">${faceImg(f)}<span><b>${esc(f.name)}</b><small>体力 ${Math.round(R.hp)} · スタミナ ${Math.round(R.sta)}</small><div class="meter"><i style="--v:${clamp(R.hp,0,100)}%;--bc:${R.hp>50?"var(--green)":R.hp>25?"var(--warn)":"var(--red)"}"></i></div></span></div></div>
-    <div class="center endbtns"><button class="btn primary" data-act="gfight">次の試合へ：第${R.k+1}</button><button class="btn" data-act="gquit">決戦を終える（得点は残る）</button></div>${ladder(R.k)}`;}
+    <div class="center endbtns"><button class="btn primary" data-act="gfight">次の試合へ：第${R.k+1}試合</button><button class="btn" data-act="gquit">決戦を終える（得点は残る）</button></div>${ladder(R.k)}`;}
 /* v1.89.24: short lines between bouts — each helmet's first taunt, the hand-over when the next girl steps in, and the boss's own entrance */
 const LOY_TAUNT={gang1:"女がスカートで殴り合いか？ ハハハ、勝手に滑って転ぶだろうよ！",gang2:"このジャケットはな、ばばあの店ごと買うより高えんだ。血をつけるなよ",
  gang3:"最初の二人はただの下っ端だ。俺は副団長。赤と黒のヘルメットは誰にも引かねえ",gang4:"この銀ヘルメットは毎朝磨いてる。拳の跡なんざ一度もついたことがねえ。今夜もだ",

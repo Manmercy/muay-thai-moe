@@ -7,312 +7,312 @@ const add2=(c,D)=>{for(const k in D)CARDS[k]=Object.assign({c,rg:1},D[k]);};
 /* ---------- ใบบัว ---------- */
 {const c="baibua",B=(f,t)=>G5(c,f,t);
 add2(c,{
- rgd2_bb_n1:{r:"N",t:"Shoes in a Row",hint:"Baibua has just moved into camp",bg:"camp_day",need:inB(c,10),steps:[
-  N("On Baibua's first morning, every pair of shoes outside the training room is lined up straight, toes pointing out the door."),
-  G5("fah","surprised","Who lined up Fah's shoes!? …Can't find them at all, it's too neat!"),
-  B("flustered","Sor— I mean, I lined them up. At the spa Mom taught me guests' shoes face out so they're easy to put on."),
-  B("happy","…But nobody's a guest here, are they. Tomorrow I'll let them be crooked.")]},
- rgd2_bb_n2:{r:"N",t:"Little Bottles of Plai Oil",hint:"Get a little closer to Baibua",bg:"camp",need:inB(c,25),steps:[
-  N("After training, five little bottles of plai oil stand in a row by the heavy bag, each labelled in round handwriting."),
-  B("happy","Mom sent them from the spa. Rub it in before bed and your muscles won't be tight in the morning."),
-  G5("mali","happy","Mali's bottle has flowers on it~"),
-  B("flustered","Yours doesn't have a picture. …I couldn't think what to draw, so I just drew a heart, I mean, no, a leaf. A leaf.")]},
- rgd2_bb_n3:{r:"N",t:"Five Bowls of Khao Soi",hint:"Get closer to Baibua",bg:"food",need:inB(c,40),steps:[
-  N("Auntie Daeng's shop at noon. Baibua orders chicken khao soi with extra crispy noodles and chats with Auntie Daeng in kham mueang so fast the whole table can't keep up."),
-  G5("kati","pout","What are you two talking about? All I understand is 'jao'."),
-  B("happy","Auntie Daeng says Kati's eaten spicy food since she was little, and she said the manager…"),
-  B("flustered","…Better not say. Auntie Daeng said not to.")]},
- rgd2_bb_r1:{r:"R",t:"Tha Sao Massage",hint:"Read Baibua's fifth chapter",bg:"camp_night",need:sn("rgd_baibua_ms_4"),steps:[
-  N("Kru Daeng sits on a plastic chair, his operated leg stretched out on another. Baibua kneels beside him, slowly pressing her thumbs along the line."),
-  CO("…Grandpa Chai used to press this exact line. Hurts the exact same way."),
-  B("happy","Dad says the Tha Sao line and Grandpa Chai used to trade skills. Fighting moves for massage moves."),
-  CO("Then you're paying back the old man's debt right here. …A bit more. Right there."),
-  N("That night Kru Daeng walked down the stairs without holding the rail.")]},
- rgd2_bb_r2:{r:"R",t:"A Letter to Dad",hint:"Get very close to Baibua",bg:"camp_night",need:inB(c,55),steps:[
-  N("Baibua writes a letter at the common-room table, writing and erasing until the paper is worn thin in spots."),
-  B("sad","I wrote Dad that I'm fine, but the more I write, the more it reads like a training report."),
-  B("flustered","…Can you tell me? What do people write in letters to their dads?"),
-  N("In the end only one line at the bottom isn't erased: 'Lots of people to eat with at this camp. Don't worry, Dad.'")]},
- rgd2_bb_r3:{r:"R",t:"Half Soaked Each",hint:"Date Baibua",bg:"camp_rain",need:G=>rgdL(G,c),steps:[
-  N("It rains as training ends and there's one umbrella left. Baibua tilts it toward the manager until her own shoulder is soaked."),
-  B("flustered","It's fine. I'm used to it. At home I walk to the lotus pond in the rain every day."),
-  N("The manager pushes the umbrella back to the middle, Baibua pushes it back, all the way to the door, until they're each exactly half wet."),
-  B("happy","…Each half soaked. That's fair.")]},
- rgd2_bb_r4:{r:"R",t:"The Pink Headband",hint:"Baibua goes to sports day with the camp",bg:"sportsday",need:sn("rgd_baibua_fest_sports"),steps:[
-  N("Community sports day. Baibua is the only one from camp on pink. Everyone else is blue."),
-  B("sad","…I have to race against everyone?"),
-  G5("fah","happy","If you don't want to lose, come be blue! Fah'll swap bands with you!"),
-  B("happy","No thank you. I'll win in pink. …Sorry in advance."),
-  N("Baibua wins the relay, then wais the whole blue team in apology.")]},
- rgd2_bb_sr1:{r:"SR",t:"A Lotus Pond at Camp",hint:"Read Baibua's third chapter",bg:"camp_day",need:sn("rgd_baibua_ms_2"),steps:[
-  N("The old dragon jar behind the camp that only ever held rainwater now has two pink lotus flowers above the surface."),
-  B("flustered","I brought a shoot from the pond at home and put it in last month. I didn't think it would bloom."),
-  G5("kati","happy","Our camp has a lotus pond now! A bit small, but it's a pond!"),
-  B("happy","Lotus grows anywhere, if the water's good. …The water here is good."),
-  N("Next morning someone has stuck a little paper sign next to the jar: 'Tha Sao Lotus Pond, Sirichai Branch'.")]},
- rgd2_bb_sr2:{r:"SR",t:"Three Months, One Cloth",hint:"Date Baibua for three months",bg:"camp_night",need:sn("rgd_baibua_ann_13"),steps:[
-  N("A small tin-jok cloth lies across her lap, the lotus pattern not yet finished. Baibua counts the stitches one by one with a fingertip."),
-  B("happy","Grandma says good cloth has to be woven slowly. Too fast and it doesn't remember who wove it."),
-  B("flustered","Three months, half a cloth. …I'm weaving slowly on purpose, so I have a reason to sit next to you every night.")]},
- rgd2_bb_sr3:{r:"SR",t:"I'm Asking",hint:"Become Baibua's closest friend",bg:"night_north",need:inB(c,80),steps:[
-  N("The night before the first Saturday of the month, when Baibua goes back to teach the kids at her father's camp, she stops in front of the manager, gripping the hem of her shirt."),
-  B("flustered","I… want to ask… not to apologise, I mean. I want to ask for something."),
-  B("sad","All my life I waited for others to offer first. I've never asked anyone for anything straight out."),
-  B("happy","…Will you come with me to Dad's camp tomorrow? That's all. I asked. I actually asked."),
-  N("Next morning Baibua smiles the whole way to Bua Tha Sao camp, like someone who just won a fight.")]},
+ rgd2_bb_n1:{r:"N",t:"きれいに並んだ靴",hint:"バイブアがジムに来たばかりの頃",bg:"camp_day",need:inB(c,10),steps:[
+  N("バイブアが来て最初の朝。練習場の前の靴が全部、まっすぐ一列に並べられ、つま先は揃って出口を向いていた"),
+  G5("fah","surprised","誰よ、ファーの靴を片づけたの！？ …全然見つからない。きれいすぎて！"),
+  B("flustered","ごめ… あ、私が並べました。スパの母に、お客様の靴は外向きにって教わったんです。帰りに履きやすいように"),
+  B("happy","…でも、ここはお客様じゃないですよね。明日は、少し曲げておきます")]},
+ rgd2_bb_n2:{r:"N",t:"小さなプライ油の瓶",hint:"バイブアと少し仲良くなった",bg:"camp",need:inB(c,25),steps:[
+  N("練習のあと、サンドバッグの横に、プライ油の小瓶が五本並んでいた。一本ずつ、丸い字で名前が貼ってある"),
+  B("happy","母がスパから送ってくれました。寝る前に塗ると、朝、筋肉が張りませんよ"),
+  G5("mali","happy","マリの瓶にはお花の絵もついてます～"),
+  B("flustered","マネージャーさんのには絵がないんです …何を描けばいいか思いつかなくて、ハートだけ、じゃなくて、葉っぱです。葉っぱ")]},
+ rgd2_bb_n3:{r:"N",t:"カオソーイ五杯",hint:"バイブアとさらに仲良くなった",bg:"food",need:inB(c,40),steps:[
+  N("昼のデーンおばさんの店。バイブアは鶏のカオソーイを頼み、揚げ麺を追加した。北の言葉でデーンおばさんとすらすら話すので、テーブルの誰もついていけない"),
+  G5("kati","pout","二人で何を話してるんですか。私、「ジャーオ」しか聞き取れません"),
+  B("happy","デーンおばさんが、カティちゃんは小さい頃から辛いものが得意だったって。それから、マネージャーさんは…"),
+  B("flustered","…やっぱり言わないでおきます。デーンおばさんに止められてるので")]},
+ rgd2_bb_r1:{r:"R",t:"ターサオ流のマッサージ",hint:"バイブアの第五章を読む",bg:"camp_night",need:sn("rgd_baibua_ms_4"),steps:[
+  N("クルー・デーンがプラスチックの椅子に座り、手術した脚をもう一つの椅子に伸ばしている。バイブアは横に膝をつき、筋に沿って親指でゆっくり押していく"),
+  CO("…ここの筋、チャイじいさんも押してくれた。痛さまでそっくりだ"),
+  B("happy","父が言ってました。ターサオ流とチャイじいさんは、技を教え合ってたって。打ち方と、揉み方を"),
+  CO("じゃあ、おまえはそこで押して、じいさんに借りを返しとるわけだ …もうちょい、そこだ"),
+  N("その夜、クルー・デーンは手すりにつかまらずに階段を下りた")]},
+ rgd2_bb_r2:{r:"R",t:"お父さんへの手紙",hint:"バイブアととても仲良くなった",bg:"camp_night",need:inB(c,55),steps:[
+  N("バイブアは広間の机で手紙を書いている。書いては消し、書いては消して、紙のところどころが薄くなっていた"),
+  B("sad","お父さんに元気ですって書いてるんです。でも、書いてるうちに練習の報告書みたいになって"),
+  B("flustered","…マネージャーさん、教えてください。みんな、お父さんへの手紙に何を書くんですか"),
+  N("結局、いちばん下の行に消されずに残ったのは一文だけだった。「このジムには、一緒にご飯を食べる人がたくさんいます。お父さん、心配しないでね」")]},
+ rgd2_bb_r3:{r:"R",t:"濡れるのは半分ずつ",hint:"バイブアと恋人になった",bg:"camp_rain",need:G=>rgdL(G,c),steps:[
+  N("練習が終わる頃、雨が降ってきた。ジムの傘は一本だけ。バイブアがマネージャーのほうへ傘を傾けるので、自分の肩はびしょ濡れだ"),
+  B("flustered","大丈夫です、慣れてますから。家では毎日、雨の中を蓮池まで歩いてました"),
+  N("マネージャーが傘を真ん中へ押し戻すと、バイブアがまた押し返す。押し合いっこは部屋の前まで続き、二人はちょうど半分ずつ濡れた"),
+  B("happy","…半分ずつなら、公平ですね")]},
+ rgd2_bb_r4:{r:"R",t:"ピンクのはちまき",hint:"バイブアがジムのみんなと運動会へ行く",bg:"sportsday",need:sn("rgd_baibua_fest_sports"),steps:[
+  N("地区の運動会。ジムでピンク組になったのはバイブアだけ。ほかは全員、青組だった"),
+  B("sad","…私、みんなと戦わなきゃいけないんですか"),
+  G5("fah","happy","負けたくないなら、青組に来なさいよ！ファーのはちまきと替えてあげる！"),
+  B("happy","いえ、私はこのピンクで勝ちます …先に謝っておきますね"),
+  N("バイブアはリレーで勝ち、それから青組の全員に手を合わせて謝った")]},
+ rgd2_bb_sr1:{r:"SR",t:"ジムの蓮池",hint:"バイブアの第三章を読む",bg:"camp_day",need:sn("rgd_baibua_ms_2"),steps:[
+  N("ジムの裏の、雨水しか入っていなかった古い龍の水がめ。今日はピンクの蓮が二輪、水の上に顔を出していた"),
+  B("flustered","家の池から芽を分けてもらって、先月から入れてたんです。咲いてくれるなんて、思ってませんでした"),
+  G5("kati","happy","うちのジムにも蓮池ができました！ちょっと小さいですけど、池は池です"),
+  B("happy","蓮は、水がよければどこでも育つんです …ここの水は、いいですね"),
+  N("翌朝、誰かが小さな紙の札を水がめの横に立てていた。「ターサオの蓮池 シリチャイ支店」")]},
+ rgd2_bb_sr2:{r:"SR",t:"三か月と一枚の布",hint:"バイブアと付き合って三か月",bg:"camp_night",need:sn("rgd_baibua_ann_13"),steps:[
+  N("小さなティーンチョックの布が膝に広げてある。蓮の柄は、まだ花びらがそろっていない。バイブアは指先で一針ずつ数えた"),
+  B("happy","おばあちゃんが言ってました。いい布はゆっくり織るものだって。急ぐと、織った人のことを覚えてくれないから"),
+  B("flustered","三か月で、まだ半分です …わざとゆっくり織ってるんですよ。毎晩、マネージャーさんの隣に座る口実になりますから")]},
+ rgd2_bb_sr3:{r:"SR",t:"私からお願いする",hint:"バイブアといちばんの仲になった",bg:"night_north",need:inB(c,80),steps:[
+  N("毎月最初の土曜は、父のジムで子どもたちに教える日。その前の夜、バイブアがマネージャーの前で足を止めた。服の裾をぎゅっと握っている"),
+  B("flustered","私… お願い… ごめんなさいじゃないですよ。お願いしたいことがあるんです"),
+  B("sad","今までずっと、誰かが先に言ってくれるのを待ってました。自分からまっすぐお願いしたこと、一度もないんです"),
+  B("happy","…明日、父のジムに、一緒に行ってくれませんか。それだけです。言えました。私、言えました"),
+  N("翌朝、ブア・ターサオジムへ向かう道のあいだずっと、バイブアは満面の笑みだった。試合に勝ったばかりみたいに")]},
  /* v1.91.312 (Man): one more SR each — friends and family, not just the manager */
- rgd2_bb_sr4:{r:"SR",t:"The Lantern We Share",hint:"Very close with Baibua",bg:"night_north",need:inB(c,70),steps:[
-  N("Yi Peng night. The temple grounds are full of lanterns, and Baibua has brought all the girls from camp to release one together."),
-  B("happy","Everyone hold a corner. On three, we let go together. No rush."),
-  G5("kati","happy","What should I wish for? Can I wish to win every fight?"),
-  B("flustered","I wish that next year… I can still release lanterns with all of you, just like this."),
-  N("The lanterns rise slowly over Doi Suthep. Nobody says a word until they vanish among the stars.")]},
- rgd2_bb_sr5:{r:"SR",t:"Gently, I Promise",hint:"Get very close to Baibua",bg:"camp_night",need:inB(c,60),steps:[
-  N("After a hundred kicks, Tabtim's calves are rock-hard. Baibua brings a cup of herbal balm from her mother's spa and sits down beside her."),
-  B("happy","Sorry in advance. I'll press gently."),
-  G5("tabtim","flustered","Really gentle, okay... OW! Is this gentle up north?!"),
-  B("happy","This spot is the tightest. Just a little longer."),
-  N("Tabtim slaps the mat, laughing through tears. Baibua keeps her polite smile, and her thumbs don't give a millimetre."),
-  G5("tabtim","happy","...Can you come again tomorrow? My leg feels like it isn't even mine.")]},
- rgd2_bb_ssr:{r:"SSR",t:"The Elbow That Doesn't Apologise",hint:"Date Baibua for a year",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
-  N("The anniversary fight, round three. Baibua's counter elbow lands on the chin right on time. Her opponent staggers into the ropes."),
-  N("The whole camp holds its breath at ringside, waiting to see if she'll raise her hand to apologise like always."),
-  N("Baibua doesn't raise her hand. She steps back into her guard, waits for her opponent to come back, and nods once."),
-  B("happy","…I'll apologise once, after the fight. During the fight I'll go all out, the way she goes all out at me."),
-  B("flustered","Last year I couldn't. …This year I can, because someone sits by the ring who never once made me apologise.")]}});}
+ rgd2_bb_sr4:{r:"SR",t:"一つの天灯",hint:"バイブアととてもとても仲良くなった",bg:"night_north",need:inB(c,70),steps:[
+  N("イーペンの夜。お寺の境内は天灯でいっぱいだ。バイブアがジムの女の子たちを連れて、一緒に灯を上げに来た"),
+  B("happy","みんなで端を一か所ずつ持って、三つ数えたら同時に離しましょう。急がなくていいですよ"),
+  G5("kati","happy","何をお願いしましょう。全部の試合に勝てますように、でもいいですか"),
+  B("flustered","私は、来年も… みんなと、またこうやって灯を上げられますようにって"),
+  N("天灯はドイ・ステープの上へゆっくり昇っていった。星にまぎれて見えなくなるまで、誰も何も言わなかった")]},
+ rgd2_bb_sr5:{r:"SR",t:"軽く揉みますね",hint:"バイブアととても仲良くなった",bg:"camp_night",need:inB(c,60),steps:[
+  N("百回の蹴りの練習のあと、タプティムのふくらはぎは石みたいに固くなっていた。バイブアが母のスパの薬草軟膏を持って、隣に座った"),
+  B("happy","先に謝っておきますね。軽く押しますから"),
+  G5("tabtim","flustered","ほんとに軽くね… いたっ！これが北の人の「軽く」！？"),
+  B("happy","ここがいちばん固いですね。もう少しだけ我慢してください"),
+  N("タプティムはござを叩き、泣きながら笑った。バイブアは礼儀正しくにっこりしたまま、指は一ミリも引かなかった"),
+  G5("tabtim","happy","…明日もお願いしていい？足が軽くて、自分の足じゃないみたい")]},
+ rgd2_bb_ssr:{r:"SSR",t:"謝らないヒジ",hint:"バイブアと付き合って一年",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
+  N("一周年の試合、第三ラウンド。バイブアのカウンターのヒジが、ぴったりのタイミングで相手のあごに入った。相手はよろけてロープにつかまる"),
+  N("ジムのみんながリングの横で見守った。いつもみたいに、手を合わせて謝るだろうか"),
+  N("バイブアは手を合わせなかった。下がってガードを構え、相手が戻ってくるのを待ち、一度だけうなずいた"),
+  B("happy","…試合が終わってから、一回だけ謝ります。試合のあいだは全力で打ちます。向こうも全力で打ってくれてるんですから"),
+  B("flustered","去年はできませんでした …今年できたのは、一度も私に謝らせなかった人が、リングの横に座ってるからです")]}});}
 
 /* ---------- ทับทิม ---------- */
 {const c="tabtim",T=(f,t)=>G5(c,f,t);
 add2(c,{
- rgd2_tt_n1:{r:"N",t:"A Table Too Long",hint:"Tabtim has just moved into camp",bg:"kitchen",need:inB(c,10),steps:[
-  N("At Tabtim's first dinner, she drags two tables together and moves everyone to sit on the same side."),
-  G5("rin","surprised","…Why do we have to sit in a row?"),
-  T("happy","So we can all see each other! With two sides, the head of the table can't talk to the end!"),
-  N("In the end everyone ate the whole meal turned sideways, but nobody moved back to their old seat.")]},
- rgd2_tt_n2:{r:"N",t:"The Third Mortar",hint:"Get a little closer to Tabtim",bg:"somtam_stall",need:inB(c,25),steps:[
-  N("Tabtim pounds three mortars of som tam in a row: the first mild, the second medium, the third so red you can't see the papaya."),
-  T("happy","First mortar for Kati, second for Mali, third for me and Ploy!"),
-  G5("ploy","happy","I didn't ask for it this spicy."),
-  T("happy","A Korat girl who can't eat spicy isn't a Korat girl, Ploy!"),
-  N("Ten minutes later both of them sit silent and sweating. Neither will put her spoon down first.")]},
- rgd2_tt_n3:{r:"N",t:"The Youngest's Tuition",hint:"Get closer to Tabtim",bg:"camp_night",need:inB(c,40),steps:[
-  N("Tabtim sits on her bed counting prize money into big and small piles, each labelled with a sibling's name."),
-  T("happy","The big pile's my youngest brother's tuition. He got into law school. Smarter than all of us."),
-  T("flustered","…The smallest pile is mine. Enough for one glove of a new pair."),
-  T("happy","No problem, I mostly fight with my feet anyway, ha ha.")]},
- rgd2_tt_r1:{r:"R",t:"Mom's Silk",hint:"Read Tabtim's fifth chapter",bg:"home_tabtim",need:sn("rgd_tabtim_ms_4"),steps:[
-  N("A parcel from Phimai arrives: six lengths of brick-orange mudmee silk, neatly folded, each with a name tag for someone in camp."),
-  T("flustered","Mom wove one for everyone. I tell her about the camp every night, so she remembers all the names."),
-  G5("mali","happy","Mali's has flowers~ How did Tabtim's mom know?"),
-  T("happy","I said Mali likes flowers, so Mom wove flowers. …I said Kati likes khanom krok, Mom didn't know how to weave that, so she wove circles.")]},
- rgd2_tt_r2:{r:"R",t:"Ten Minutes of Quiet",hint:"Get very close to Tabtim",bg:"rooftop",need:inB(c,55),steps:[
-  N("On the camp roof at sunset, Tabtim sits hugging her knees. She hasn't said anything for five minutes."),
-  N("The manager sits beside her, also saying nothing. The only sound is a motorbike far away."),
-  T("happy","…Ten minutes! I stayed quiet for ten minutes. New record!"),
-  T("flustered","Before, every time it went quiet I'd think of when Dad wouldn't talk to me. But today I didn't. …Today it's just quiet.")]},
- rgd2_tt_r3:{r:"R",t:"Orange Cat and Orange Cat",hint:"Date Tabtim",bg:"camp_day",need:G=>rgdL(G,c),steps:[
-  N("A fat orange cat from the shop next door comes to sleep on Tabtim's lap every afternoon, like they made a date."),
-  T("happy","It knows I'm called Orange Cat too! We're the same kind!"),
-  G5("fah","pout","It's never come to sleep on Fah… Fah's not jealous!"),
-  T("flustered","…Manager, can you call me Orange Cat again? When nobody else is around. Softly.")]},
- rgd2_tt_r4:{r:"R",t:"Cheering Both Colours",hint:"Tabtim goes to sports day with the camp",bg:"sportsday",need:sn("rgd_tabtim_fest_sports"),steps:[
-  N("Community sports day. Tabtim can't compete because she twisted her ankle yesterday, so she cheers from the edge of the field."),
-  N("The blue side shouts Kati's name, the pink side shouts Mali's. Tabtim shouts both, back and forth, until she's hoarse."),
-  T("happy","No need to pick a colour! Cheer for everyone in our camp!"),
-  CO("Only one person here ever cheered this loud: Grandpa Chai, when Kati won her first fight.")]},
- rgd2_tt_sr1:{r:"SR",t:"Dad's Phin",hint:"Read Tabtim's sixth chapter",bg:"home_tabtim",need:sn("rgd_tabtim_ms_5"),steps:[
-  N("An old three-string phin leans against Tabtim's wall. One string is new, shinier silver than the other two."),
-  T("happy","Dad sent it. No letter, no call. Just the phin."),
-  T("flustered","Dad changed that new string himself. He's never changed strings for anyone but himself."),
-  N("That night a halting phin played in Tabtim's room until midnight. Nobody in camp complained.")]},
- rgd2_tt_sr2:{r:"SR",t:"Three Months of Dinners",hint:"Date Tabtim for three months",bg:"kitchen",need:sn("rgd_tabtim_ann_13"),steps:[
-  N("Tabtim opens a little notebook on the dinner table. Every page has a date and one small tick."),
-  T("happy","Three months, ninety dinners, zero eaten alone!"),
-  T("flustered","…One night the manager was stuck in a meeting but video-called in to eat with me. I'm counting it. Counting it as eating together.")]},
- rgd2_tt_sr3:{r:"SR",t:"My Own Heavy Hands",hint:"Become Tabtim's closest friend",bg:"gymdusk",need:inB(c,80),steps:[
-  N("Tabtim stands at the heavy bag. No kicks, no teeps, just heavy straight punches one by one, Korat heavy-hands style like her family's."),
-  T("sad","Since I was twelve I never punched like this again. Scared people would say I gave in to Dad."),
-  T("happy","But today I want to punch because I want to, not because anyone told me to."),
-  N("The bag swings until the chain clanks. Tabtim laughs out loud with tears running down."),
-  T("happy","Kicks are mine, punches are mine. …I'm taking both, P'.")]},
- rgd2_tt_sr4:{r:"SR",t:"A Rocket Named Orange Cat",hint:"Very close with Tabtim, once Nil accepts her",bg:"fair_fest",need:G=>inB(c,70)(G)&&(sn("rgd_tabtim_ms_1")(G)||!!(G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin)),steps:[
-  N("Rocket festival. Phet and Nil drive their pickup all the way to the camp to fetch Tabtim — this year the family rocket has their little sister's name on it."),
-  {n:"npc",who:"Brother Petch",t:"This one's called 'Orange Cat'. If it doesn't go high, blame Nil."},
-  {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"I just mixed the powder. The one who names it owns it."},
-  T("happy","Up! Up it goes! Orange Cat is higher than the house next door!"),
-  N("The rocket punches up through the smoke until they lose sight of it. Three siblings hug in the middle of the field, and nobody cares which village won.")]},
- rgd2_tt_sr5:{r:"SR",t:"The Orange Cat from the Ring Toss",hint:"Get very close to Tabtim",bg:"fair",need:inB(c,55),steps:[
-  N("Friday night at the temple fair, Tabtim has spent ten rounds of rings and won a single keychain."),
-  T("flustered","Last round, okay? If I miss, I'm going to sit in the car and sulk."),
-  N("The last ring drops over the neck of the biggest bottle. The stall owner hauls down an orange cat plush as big as a person."),
-  T("happy","Got it! The orange cat got an orange cat! Awesome!"),
-  T("happy","One ring left. Manager, you throw it. We paid, so we use them all.")]},
- rgd2_tt_ssr:{r:"SSR",t:"The Long Table at Phimai",hint:"Date Tabtim for a year",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
-  N("On the anniversary, a long table stands in the middle of the Mat Nak Phimai yard, six tables joined end to end."),
-  N("Every seat is full: Phet, Mom, the little ones, everyone from Sirichai, and at the head of the table, Tabtim's father scooping sticky rice onto each plate."),
-  T("sad","…Dad put rice on my plate himself. First time since that year, phi."),
-  T("happy","We don't have to say anything. Sitting at the same table is enough."),
-  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("Nil's seat is empty while the rice goes round, but before dessert he walks in and sits down without a word."),T("happy","I saved the biggest piece of grilled chicken for him since the start of dinner.")]:[N("The only empty seat is Nil's. Tabtim sets a plate there anyway, with the biggest piece of grilled chicken.")]}]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
+ rgd2_tt_n1:{r:"N",t:"長すぎるテーブル",hint:"タプティムがジムに来たばかりの頃",bg:"kitchen",need:inB(c,10),steps:[
+  N("タプティムが来て最初の夕食。彼女はテーブルを二つ引きずってきてつなげ、全員を同じ側に座らせた"),
+  G5("rin","surprised","…どうして横一列に座るんですか"),
+  T("happy","みんなの顔が見えるでしょ！両側に座ったら、端の人と反対の端の人がしゃべれないもん！"),
+  N("結局、全員が横を向いたまま夕食を食べた。でも、元の席に戻る人は一人もいなかった")]},
+ rgd2_tt_n2:{r:"N",t:"三つ目のソムタム",hint:"タプティムと少し仲良くなった",bg:"somtam_stall",need:inB(c,25),steps:[
+  N("タプティムがソムタムを三つ並べて作った。一つ目は少し辛い、二つ目は中辛、三つ目は真っ赤でパパイヤが見えない"),
+  T("happy","一つ目はカティ、二つ目はマリ、三つ目はあたしとプロイの！"),
+  G5("ploy","happy","こんなに辛いの、頼んでないよ"),
+  T("happy","コラートの人が辛いの食べられなかったら、コラートの人じゃないよ、プロイ！"),
+  N("十分後、二人は黙って汗だくで座っていた。どちらも先にスプーンを置こうとしない")]},
+ rgd2_tt_n3:{r:"N",t:"末っ子の学費",hint:"タプティムとさらに仲良くなった",bg:"camp_night",need:inB(c,40),steps:[
+  N("タプティムはベッドの上で賞金を数えていた。大小の山に分け、弟妹の名前を書いた紙を一枚ずつ貼っていく"),
+  T("happy","大きい山が、末っ子の学費だよ。法学部に受かったんだ。家じゅうの誰よりも頭がいいの"),
+  T("flustered","…いちばん小さいのが、あたしの。新しいグローブが片方買えるくらい"),
+  T("happy","いいの。あたしは足で戦うのがメインだから、あはは")]},
+ rgd2_tt_r1:{r:"R",t:"お母さんの絹",hint:"タプティムの第五章を読む",bg:"home_tabtim",need:sn("rgd_tabtim_ms_4"),steps:[
+  N("ピマーイからジムに荷物が届いた。中には、れんが色の絣の絹が六枚。きちんとたたまれ、ジムのみんなの名前の紙が貼ってある"),
+  T("flustered","母ちゃんが、みんなの分を織ってくれたんだ。毎晩ジムの話をしてたら、名前を全部覚えちゃって"),
+  G5("mali","happy","マリのはお花の柄です～タプティムのお母さん、どうしてわかったんですか"),
+  T("happy","マリはお花が好きって言ったから、お花を織ったの …カティはカノムクロックが好きって言ったら、どう織ればいいかわからなくて、丸を織ってた")]},
+ rgd2_tt_r2:{r:"R",t:"十分間、静かにできた",hint:"タプティムととても仲良くなった",bg:"rooftop",need:inB(c,55),steps:[
+  N("夕暮れのジムの屋上。タプティムが膝を抱えて座っている。もう五分、何もしゃべっていない"),
+  N("マネージャーも隣に座り、同じように黙っていた。聞こえるのは、遠くのバイクの音だけ"),
+  T("happy","…十分たったよ。あたし、十分も静かにできた。新記録！"),
+  T("flustered","前は静かになると、父ちゃんが口をきいてくれなかった頃を思い出してた。でも今日は思い出さなかった …今日は、ただ静かなだけ")]},
+ rgd2_tt_r3:{r:"R",t:"茶トラ猫と茶トラ猫",hint:"タプティムと恋人になった",bg:"camp_day",need:G=>rgdL(G,c),steps:[
+  N("ジムの隣の店の太った茶トラ猫が、毎日昼過ぎになるとタプティムの膝の上に寝に来る。まるで約束しているみたいに"),
+  T("happy","この子、わかってるんだよ。あたしも茶トラ猫って名前だって！仲間だもん！"),
+  G5("fah","pout","ファーのとこには一回も来たことない …うらやましくなんかないからね！"),
+  T("flustered","…ねえ、もう一回、茶トラ猫って呼んでくれる？ほかの人がいないときに。小さい声でね")]},
+ rgd2_tt_r4:{r:"R",t:"両方の組を応援",hint:"タプティムがジムのみんなと運動会へ行く",bg:"sportsday",need:sn("rgd_tabtim_fest_sports"),steps:[
+  N("地区の運動会。タプティムは昨日足をひねって出られないので、グラウンドの端で応援している"),
+  N("青組の側はカティの名前を、ピンク組の側はマリの名前を叫ぶ。タプティムは両方の名前を代わりばんこに、声がかれるまで叫んだ"),
+  T("happy","色なんて選ばなくていいの！うちのジムの子は全員応援！"),
+  CO("ここでこんなに大きな応援を聞いたのは、一度だけだ。カティが初めて勝ったときの、チャイじいさんだ")]},
+ rgd2_tt_sr1:{r:"SR",t:"お父さんのピン",hint:"タプティムの第六章を読む",bg:"home_tabtim",need:sn("rgd_tabtim_ms_5"),steps:[
+  N("三弦の古いピンが、タプティムの部屋の壁に立てかけてある。一本だけ張り替えたばかりで、ほかの二本より銀色に光っている"),
+  T("happy","父ちゃんが送ってきたの。手紙も電話もなし。ピンだけ"),
+  T("flustered","その新しい弦、父ちゃんが自分で張ったんだよ。自分以外の人に弦を張ってあげたことなんて、一度もないのに"),
+  N("その夜、タプティムの部屋から、たどたどしいピンの音が真夜中まで聞こえていた。文句を言う人は、ジムに一人もいなかった")]},
+ rgd2_tt_sr2:{r:"SR",t:"三か月と、全部の夕ご飯",hint:"タプティムと付き合って三か月",bg:"kitchen",need:sn("rgd_tabtim_ann_13"),steps:[
+  N("タプティムが食卓で小さなノートを開いた。どのページにも日付と、小さな線が一本ずつ引いてある"),
+  T("happy","三か月、夕ご飯九十回。あたしが一人で食べたのは、ゼロ回！"),
+  T("flustered","…一回だけ、マネージャーさんが会議だったけど、ビデオ通話で一緒に食べてくれたでしょ。あれも数えてる。一緒に食べたってことで")]},
+ rgd2_tt_sr3:{r:"SR",t:"あたし自身の、重いパンチ",hint:"タプティムといちばんの仲になった",bg:"gymdusk",need:inB(c,80),steps:[
+  N("タプティムがサンドバッグの前に立っている。蹴りも前蹴りも出さない。重いストレートを一発ずつ打っていく。実家のコラート流の重いパンチだ"),
+  T("sad","十二のときから、こんなふうに打ったこと一度もなかったんだ。父ちゃんに降参したって言われるのが怖くて"),
+  T("happy","でも今日は打ちたい。打ちたいから打つんだ。誰かに言われたからじゃない"),
+  N("サンドバッグが揺れて鎖が鳴る。タプティムは涙を流しながら、大きな声で笑っていた"),
+  T("happy","蹴りもあたしの。パンチもあたしの …あたし、両方もらうよ")]},
+ rgd2_tt_sr4:{r:"SR",t:"「茶トラ猫」という名のロケット",hint:"タプティムととてもとても仲良くなり、ニン兄ちゃんにも認められた",bg:"fair_fest",need:G=>inB(c,70)(G)&&(sn("rgd_tabtim_ms_1")(G)||!!(G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin)),steps:[
+  N("ロケット祭り。ペット兄ちゃんとニン兄ちゃんがピックアップでジムまで迎えに来た。今年の家のロケットには、妹の名前がついているという"),
+  {n:"npc",who:"ペット兄ちゃん",t:"こいつの名前は「茶トラ猫」。高く上がらなかったら、全部ニンのせいだ"},
+  {n:"npc",who:"ニン兄ちゃん",img:"nil_smirk",t:"俺は火薬を混ぜただけだ。名前をつけたのは持ち主だ"},
+  T("happy","上がれ！もっと上がれ！茶トラ猫、隣の家のより高いよ！"),
+  N("ロケットは煙を突き抜け、見えなくなるまで昇っていった。三人の兄妹は田んぼの真ん中で肩を組んだ。どの家が勝ったかなんて、誰も気にしていなかった")]},
+ rgd2_tt_sr5:{r:"SR",t:"輪投げの茶トラ猫",hint:"タプティムととても仲良くなった",bg:"fair",need:inB(c,55),steps:[
+  N("金曜の夜の縁日。タプティムは輪投げに十回もお金を使い、手に入れたのはキーホルダー一つだけ"),
+  T("flustered","これで最後。取れなかったら、車の中で悲しむからね"),
+  N("最後の輪が、いちばん大きな瓶の首にかかった。店の人は、人と同じ大きさの茶トラ猫のぬいぐるみを下ろしてくれた"),
+  T("happy","取れた！茶トラ猫が、茶トラ猫をゲット！最高！"),
+  T("happy","輪があと一つ残ってる。マネージャーさん、投げて。お金払ったんだから、全部使わなきゃ")]},
+ rgd2_tt_ssr:{r:"SSR",t:"ピマーイの長いテーブル",hint:"タプティムと付き合って一年",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
+  N("一周年の日。ピマーイの重いパンチのジムの庭に、長いテーブルが置かれた。六つつなげて、庭の端まで続いている"),
+  N("席は全部埋まっていた。ペット兄ちゃん、母、弟妹、シリチャイジムのみんな。そしてテーブルの端では、タプティムの父が一人ずつの皿にもち米をよそっている"),
+  T("sad","…父ちゃんが、自分であたしのお皿によそってくれた。あの年から、初めてだよ"),
+  T("happy","何も言わなくていいの。同じテーブルに座ってるだけで、もう十分"),
+  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("よそうあいだ、ニン兄ちゃんの席は空いていた。でもデザートの前に、ニン兄ちゃんが静かに来て座った。一言もしゃべらずに"),T("happy","タプティムが、いちばん大きな焼き鳥を差し出した。最初からずっと取っておいたのだ")]:[N("空いているのは、ニン兄ちゃんの席だけ。タプティムはそこにお皿を置いた。いちばん大きな焼き鳥をのせて")]}]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
 
 /* ---------- ชบา ---------- */
 {const c="chaba",S=(f,t)=>G5(c,f,t);
 add2(c,{
- rgd2_cb_n1:{r:"N",t:"The Hinge That Doesn't Creak",hint:"Chaba has just moved into camp",bg:"camp_day",need:inB(c,10),steps:[
-  N("The camp bathroom door that has creaked for ten years opens silently this morning."),
-  G5("kati","surprised","The door's quiet! …I thought it was a ghost."),
-  S("happy","…Chaba. Oiled it."),
-  CO("Grandpa Chai meant to fix that door since before Kati came. He let it creak until it became the sound of the camp."),
-  S("flustered","…Make it creak again. No?")]},
- rgd2_cb_n2:{r:"N",t:"Fish From Home",hint:"Get a little closer to Chaba",bg:"kitchen",need:inB(c,25),steps:[
-  N("A foam box from Phuket arrives before dawn, packed with Spanish mackerel and prawns on ice."),
-  S("happy","From the family restaurants. …Every month."),
-  G5("mali","happy","Chaba! Can you make spanish mackerel gaeng som like when we were little~"),
-  S("happy","…Can. Tastier than when we were kids."),
-  N("That meal Kru Daeng had three helpings of gaeng som, then sat silent because it was too spicy to speak.")]},
- rgd2_cb_n3:{r:"N",t:"The Wobbly Chair",hint:"Get closer to Chaba",bg:"camp",need:inB(c,40),steps:[
-  N("Chaba crouches in front of an old wooden chair with a wobbly leg, screwdriver frozen in her hand for three minutes."),
-  S("sad","…This one, Grandpa Chai sat in. Yes?"),
-  CO("Yep, wobbly since the old man was alive. He said rocking helped him sleep."),
-  N("Chaba puts down the screwdriver, strokes the back of the chair once, and goes to fix something else."),
-  S("happy","…Some things don't need fixing.")]},
- rgd2_cb_r1:{r:"R",t:"The Patched Sail",hint:"Read Chaba's fifth chapter",bg:"pier_south",need:sn("rgd_chaba_ms_4"),steps:[
-  N("An old canvas sail lies spread on the camp yard with a long tear down it. Chaba patches it stitch by stitch with a sail needle."),
-  S("happy","Brother's boat. …His first, when he was fifteen."),
-  G5("rin","happy","Every stitch is exactly the same distance apart. Three millimetres exactly."),
-  S("flustered","…Brother taught Chaba when she was eight. He said fixing a sail takes more patience than the wind.")]},
- rgd2_cb_r2:{r:"R",t:"Saying 'Tired' a Second Time",hint:"Get very close to Chaba",bg:"camp_night",need:inB(c,55),steps:[
-  N("After a late training session, Chaba sits against the gym wall, unwrapping her hands slower than usual."),
-  S("sad","…Tired."),
-  N("The manager hands her a water bottle. Chaba takes it and just holds it without drinking."),
-  S("happy","Second time saying it. …Easier than the first.")]},
- rgd2_cb_r3:{r:"R",t:"Whose Lap Does Som Sleep On",hint:"Date Chaba",bg:"camp_day",need:G=>rgdL(G,c),steps:[
-  N("Chaba's cat Som has picked a regular spot: the manager's lap, during the three o'clock accounts."),
-  S("flustered","…Som. Come here."),
-  N("Som won't move. Chaba sits down beside them, reaches over to stroke the cat's head, and doesn't get up again all afternoon."),
-  S("flustered","…Chaba just came for the cat.")]},
- rgd2_cb_r4:{r:"R",t:"The Last Leg",hint:"Chaba goes to sports day with the camp",bg:"sportsday",need:sn("rgd_chaba_fest_sports"),steps:[
-  N("The sports-day relay. Team blue is half a lap behind when the last baton reaches Chaba's hand."),
-  N("Chaba isn't the fastest on the field, but she never loses her rhythm once. She passes them one by one and crosses the line first."),
-  G5("mali","happy","Chaba's run like this since we were kids! When she chased Mali on the beach!"),
-  S("flustered","…Back then, let Mali win.")]},
- rgd2_cb_sr1:{r:"SR",t:"Sailing on the Reservoir",hint:"Read Chaba's sixth chapter",bg:"river",need:sn("rgd_chaba_ms_5"),steps:[
-  N("A reservoir near camp, a light breeze. Chaba teaches the manager to hold the sheet of a little sailboat borrowed from a club nearby."),
-  S("happy","Pull gently… listen to the wind, don't fight it."),
-  N("The boat tilts a little. Chaba reaches over to the hand holding the rope, sets the tension just right, and doesn't let go."),
-  S("sad","The sea, Chaba's still scared of. …But here the water's still, and someone's sitting with her."),
-  S("happy","…Can try.")]},
- rgd2_cb_sr2:{r:"SR",t:"Three Months, Three Words",hint:"Date Chaba for three months",bg:"camp_night",need:sn("rgd_chaba_ann_13"),steps:[
-  N("Chaba hands over a folded note in neat, straight handwriting. There's just one line inside."),
-  N("'Three months. Chaba talks more. Three more words a day.'"),
-  S("flustered","…Counted. It's true."),
-  S("happy","Next year… five words a day.")]},
- rgd2_cb_sr3:{r:"SR",t:"Wheelchair Up the Slope",hint:"Become Chaba's closest friend",bg:"camp_day",need:inB(c,80),steps:[
-  N("Chaba's brother visits the camp for the first time. The way in is a dirt slope and three steps."),
-  N("That morning there's a wooden ramp just wide enough for a wheelchair, painted white, with rails on both sides. Nobody saw who built it."),
-  {n:"npc",who:"Chaba's brother",t:"You did this all night?"},
-  S("happy","…Manager held the torch. Chaba hammered the nails."),
-  S("flustered","Can't fix you, brother. …But can make a way for you.")]},
- rgd2_cb_sr4:{r:"SR",t:"In the Same Boat Again",hint:"Very close with Chaba, once she sails at sea again",bg:"pier_south",need:G=>inB(c,70)(G)&&(sn("rgd_chaba_ms_6")(G)||!!(G.region&&G.region.ep&&G.region.ep.south&&G.region.ep.south.fin)),steps:[
-  N("The sailing club in Phuket has a two-seater rigged so someone in a wheelchair can steer. Chaba booked one."),
-  {n:"npc",who:"Chaba's brother",t:"…You really want me on the helm? I haven't touched a boat in years."},
-  S("happy","You take the helm, I'll trim the sail. Like when I was eight."),
-  N("The little boat leaves the pier and runs slowly with the wind. Her brother laughs so loudly that people on shore turn to look."),
-  S("flustered","…Hearing that laugh, I don't want to beat anyone today.")]},
- rgd2_cb_sr5:{r:"SR",t:"Not Chaba's Cat",hint:"Get very close to Chaba",bg:"camp_day",need:inB(c,55),steps:[
-  N("A grey tabby kitten from who-knows-where has been curled up on Chaba's lap on the bench under the camp roof since three in the afternoon."),
-  S("flustered","...Not Chaba's cat. It came and slept here by itself."),
-  G5("mali","happy","Chaba's been sitting still like this for two hours. She won't get up to train at all."),
-  S("flustered","If I get up it wakes up. ...Not that I care. Chaba's just lazy."),
-  N("In the evening a little bowl of rice sits outside the camp, with a note beside it in big letters: 'Its. Not Chaba's.'")]},
- rgd2_cb_ssr:{r:"SSR",t:"Chaba Talks a Long Time",hint:"Date Chaba for a year",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
-  N("The beach at dusk. Chaba sits facing the sea, not turning her back on it like she used to."),
-  S("happy","Last year Chaba barely talked, because she was scared talking would break things. Like her brother. Like the boat. Like everything."),
-  S("happy","But at your camp, when Chaba says the wrong thing, nothing breaks. Mali laughs, Kru Daeng grumbles, everyone's still here."),
-  S("flustered","…That's the longest Chaba's ever talked. Remember it. Next year she won't talk this long again."),
-  N("Then Chaba leans her head on a shoulder and watches the waves in silence until it's dark.")]}});}
+ rgd2_cb_n1:{r:"N",t:"鳴らない蝶番",hint:"チャバーがジムに来たばかりの頃",bg:"camp_day",need:inB(c,10),steps:[
+  N("十年間ぎいぎい鳴っていたジムの洗面所の扉が、今朝は音もなく開いた"),
+  G5("kati","surprised","扉が静か！ …おばけかと思いました"),
+  S("happy","…私。油、さした"),
+  CO("あの扉はな、カティが来る前からチャイじいさんが直すと言っとったんだ。鳴りっぱなしで、ジムの音になっとった"),
+  S("flustered","…前みたいに、鳴るようにする？")]},
+ rgd2_cb_n2:{r:"N",t:"家から来た魚",hint:"チャバーと少し仲良くなった",bg:"kitchen",need:inB(c,25),steps:[
+  N("夜明け前、プーケットから発泡スチロールの箱が届いた。中には、氷詰めのサワラとエビがぎっしり"),
+  S("happy","家の店が、くれた …毎月"),
+  G5("mali","happy","チャバーお姉ちゃん！子どもの頃みたいな、サワラのゲーンソム作ってくれますか～"),
+  S("happy","…作る。子どもの頃より、おいしい"),
+  N("その食事で、クルー・デーンはゲーンソムを三杯食べた。それから、辛さで口がきけずに黙って座っていた")]},
+ rgd2_cb_n3:{r:"N",t:"脚のがたつく椅子",hint:"チャバーとさらに仲良くなった",bg:"camp",need:inB(c,40),steps:[
+  N("チャバーは脚のがたつく古い木の椅子の前にしゃがみ、三分間ドライバーを持ったまま止まっていた"),
+  S("sad","…これ、チャイじいさんが座ってた椅子？"),
+  CO("そうだ。じいさんがいた頃から、がたついとる。揺れてよく眠れるんだとさ"),
+  N("チャバーはドライバーを置き、背もたれを一回なでて、別の物を直しに行った"),
+  S("happy","…直さなくて、いいものもある")]},
+ rgd2_cb_r1:{r:"R",t:"つぎを当てた帆",hint:"チャバーの第五章を読む",bg:"pier_south",need:sn("rgd_chaba_ms_4"),steps:[
+  N("ジムの広場に、古い布の帆が広げてある。長く裂けたところを、チャバーが帆用の針で一針ずつ縫っていた"),
+  S("happy","兄さんの舟 …最初の。十五のとき"),
+  G5("rin","happy","針目が全部、同じ間隔ですね。ちょうど三ミリです"),
+  S("flustered","…兄さんが、教えてくれた。八歳のとき。帆を直すなら、風より落ち着けって")]},
+ rgd2_cb_r2:{r:"R",t:"二度目の「疲れた」",hint:"チャバーととても仲良くなった",bg:"camp_night",need:inB(c,55),steps:[
+  N("夜の練習のあと、チャバーは練習場の壁にもたれ、いつもよりゆっくりバンテージをほどいていた"),
+  S("sad","…疲れた"),
+  N("マネージャーが水を差し出す。チャバーは受け取って、飲まずにただ持っていた"),
+  S("happy","二回目。言ったの …最初より、簡単だった")]},
+ rgd2_cb_r3:{r:"R",t:"ナオは誰の膝で寝る？",hint:"チャバーと恋人になった",bg:"camp_day",need:G=>rgdL(G,c),steps:[
+  N("チャバーの猫ナオが、いつもの寝床を決めた。午後三時、帳簿をつけるマネージャーの膝の上だ"),
+  S("flustered","…ナオ、おいで"),
+  N("ナオは動かない。チャバーは隣に来て座り、手を伸ばして猫の頭をなでた。それから午後じゅう、どこへも行かなかった"),
+  S("flustered","…私、猫を迎えに来ただけ")]},
+ rgd2_cb_r4:{r:"R",t:"最後の走者",hint:"チャバーがジムのみんなと運動会へ行く",bg:"sportsday",need:sn("rgd_chaba_fest_sports"),steps:[
+  N("運動会のリレー。青組は半周遅れていた。最後のバトンがチャバーの手に渡る"),
+  N("チャバーはグラウンドでいちばん速いわけじゃない。でも、一歩もリズムを崩さなかった。一人ずつ抜いて、一位でゴールした"),
+  G5("mali","happy","チャバーお姉ちゃん、子どもの頃からこの走り方なんです！浜辺でマリを追いかけっこしてたときから！"),
+  S("flustered","…あのとき、マリに勝たせてあげた")]},
+ rgd2_cb_sr1:{r:"SR",t:"貯水池のヨット",hint:"チャバーの第六章を読む",bg:"river",need:sn("rgd_chaba_ms_5"),steps:[
+  N("ジムの近くの貯水池。風は弱い。近くのクラブで借りた小さなヨットで、チャバーがマネージャーに帆の綱の持ち方を教えている"),
+  S("happy","そっと引いて …風を、聴いて。風と戦わない"),
+  N("舟が少し傾いた。チャバーが綱を持つ手に手を重ね、ちょうどいい張りに直す。その手は、離れなかった"),
+  S("sad","海は、まだ怖い …でも、ここは水が静か。一緒に乗ってる人もいる"),
+  S("happy","…やってみて、いい")]},
+ rgd2_cb_sr2:{r:"SR",t:"三か月と、三つの言葉",hint:"チャバーと付き合って三か月",bg:"camp_night",need:sn("rgd_chaba_ann_13"),steps:[
+  N("チャバーが二つ折りの紙を差し出した。まっすぐな字で、中には一行だけ書いてある"),
+  N("「三か月で、私、前よりしゃべるようになった。一日三語ぶん」"),
+  S("flustered","…数えた。ほんと"),
+  S("happy","来年は …一日、五語ぶん")]},
+ rgd2_cb_sr3:{r:"SR",t:"坂をのぼる車椅子",hint:"チャバーといちばんの仲になった",bg:"camp_day",need:inB(c,80),steps:[
+  N("チャバーの兄が、初めてジムを訪ねてくる。ジムの入口は土の坂で、階段が三段ある"),
+  N("その朝、車椅子がちょうど通れる幅の、木のスロープができていた。白く塗られ、両側に手すりもある。誰が作ったのか、見た人はいない"),
+  {n:"npc",who:"チャバーの兄",t:"一晩中やっとったのか"},
+  S("happy","…マネージャーさんが、懐中電灯。私が、釘"),
+  S("flustered","兄さんは、直せない …でも、兄さんの道は作れる")]},
+ rgd2_cb_sr4:{r:"SR",t:"もう一度、同じ舟に",hint:"チャバーととてもとても仲良くなり、海でまた舟に乗れるようになった",bg:"pier_south",need:G=>inB(c,70)(G)&&(sn("rgd_chaba_ms_6")(G)||!!(G.region&&G.region.ep&&G.region.ep.south&&G.region.ep.south.fin)),steps:[
+  N("プーケットのヨットクラブに、車椅子の人が舵を取れるように改造した二人乗りの舟がある。チャバーが一艘予約した"),
+  {n:"npc",who:"チャバーの兄",t:"…本当に俺が舵を取っていいのか。もう何年も舟に触ってないんだぞ"},
+  S("happy","兄さんが舵。私が帆。八歳のときみたいに"),
+  N("小さな舟は港を出て、風に乗ってゆっくり進んだ。兄の笑い声が大きくて、岸の人たちが振り返った"),
+  S("flustered","…この声、聞けた。今日は、誰にも勝たなくていい")]},
+ rgd2_cb_sr5:{r:"SR",t:"私の猫じゃない",hint:"チャバーととても仲良くなった",bg:"camp_day",need:inB(c,55),steps:[
+  N("どこから来たのか、灰色のしま模様の子猫が、ジムの軒下のベンチにいるチャバーの膝で丸くなって寝ている。午後三時からずっと"),
+  S("flustered","…私の猫じゃない。勝手に来て、寝てる"),
+  G5("mali","happy","チャバーお姉ちゃん、もう二時間もこのままなんです。全然練習に行ってくれません"),
+  S("flustered","立ったら、起きる …心配してるんじゃない。めんどくさいだけ"),
+  N("夕方、ジムの前に小さなご飯の器が置いてあった。横の紙に大きな字で「この子の。私のじゃない」")]},
+ rgd2_cb_ssr:{r:"SSR",t:"チャバーの長い話",hint:"チャバーと付き合って一年",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
+  N("夕暮れの浜辺。チャバーは海のほうを向いて座っている。前みたいに、背中を向けたりしない"),
+  S("happy","去年は、あんまりしゃべらなかった。しゃべったら、壊れる気がして。兄さんみたいに。舟みたいに。全部みたいに"),
+  S("happy","でも、ここでは、まちがえても何も壊れない。マリが笑って、クルー・デーンがぼやいて、みんな、まだいる"),
+  S("flustered","…これ、今までで、いちばん長い話。覚えといて。来年はもう、こんなに長くしゃべらない"),
+  N("そしてチャバーは肩に頭を預け、空が暗くなるまで静かに波を見ていた")]}});}
 
 /* ---------- อลิเซีย ---------- */
-{const c="alicia",A=(f,t)=>G5(c,f,t),MB=t=>({n:"npc",who:"Mabelle",t}),MN=t=>({n:"npc",who:"Minnie",t});
+{const c="alicia",A=(f,t)=>G5(c,f,t),MB=t=>({n:"npc",who:"メイベル",t}),MN=t=>({n:"npc",who:"ミニー",t});
 add2(c,{
- rgd2_al_n1:{r:"N",t:"The Ring Light",hint:"Alicia has just moved into camp",bg:"camp_day",need:inB(c,10),steps:[
-  N("Alicia drags in two bags. One is clothes. The other is a ring light, a tripod and a mic."),
-  G5("fah","surprised","Did you come to train or to open a studio!?"),
-  A("pout","Both, obviously. …The ring light is for wrapping my hands too. The training room here is so dark."),
-  N("A week later the ring light was hanging over the heavy bag for good. Everyone in camp admits it's really bright.")]},
- rgd2_al_n2:{r:"N",t:"Mint Spills the Coffee",hint:"Get a little closer to Alicia",bg:"camp",need:inB(c,25),steps:[
-  N("Mint brings next month's schedule to the camp and spills coffee over the whole sheet while bowing to Kru Daeng."),
-  {n:"npc",who:"ミント",t:"I-I'm so sorry! I'll print it again!"},
-  A("happy","Mint, it's fine. Any day with coffee on it, I'm free. That's the deal."),
-  N("That month Alicia got three extra days off. Nobody asked why the coffee spilled right on the Saturdays.")]},
- rgd2_al_n3:{r:"N",t:"Live, No Makeup",hint:"Get closer to Alicia",bg:"camp_night",need:inB(c,40),steps:[
-  N("A 10 p.m. live. Alicia turns on the camera bare-faced, hair tied up messily, wrapping her hands on the training-room floor."),
-  A("happy","No singing tonight. I'm just going to wrap my hands. Thirty minutes."),
-  N("Half as many viewers as a normal live, but longer comments than ever. More than ten people seriously asked how to wrap a wrist the Lopburi way."),
-  A("flustered","…These people didn't come to see my face. They came to see my hands. I like them.")]},
- rgd2_al_r1:{r:"R",t:"The Lopburi Monkey Stole My Glove",hint:"Read Alicia's sixth chapter",bg:"lopburi_monkeys",need:sn("rgd_alicia_ms_5"),steps:[
-  N("In front of Uncle Mat's gym, a big monkey grabs Alicia's pink glove and leaps onto the roof."),
-  A("pout","That's limited edition! Get down here right now!"),
-  {n:"npc",who:"Uncle Mat",t:"When you were little this happened every week. You cried every time."},
-  A("happy","…I don't cry anymore, Uncle. Now I climb after them."),
-  N("Ten minutes later Alicia has her glove back, a scraped knee, and her most-watched clip of the month.")]},
- rgd2_al_r2:{r:"R",t:"Four and a Half Verses",hint:"Get very close to Alicia",bg:"rooftop",need:inB(c,55),steps:[
-  N("On the camp roof, Alicia hums the song she wrote, the same four verses she's never sung to the end."),
-  A("flustered","I only wrote half of the fifth verse. Last night."),
-  A("happy","It's about a small camp with a ring light hanging over the heavy bag. …Don't make that face. It isn't about anyone."),
-  N("Then she sang that half verse softly, once. No camera recorded it.")]},
- rgd2_al_r3:{r:"R",t:"A Day With the Phone Off",hint:"Date Alicia",bg:"market",need:G=>rgdL(G,c),steps:[
-  N("Her first day off in a month, Alicia hands her switched-off phone to the manager to hold."),
-  A("happy","No filming today, no posting, no checking views. Deal?"),
-  N("They spent the whole day at Warorot Market, ate sai ua, tried on three woven hats. Alicia couldn't reach for her phone, so she just kept pointing at things."),
-  A("flustered","…I didn't take a single photo, but I remember everything. Strange, isn't it.")]},
- rgd2_al_r4:{r:"R",t:"Sportygal Cheers Sports Day",hint:"Alicia goes to sports day with the camp",bg:"sportsday",need:sn("rgd_alicia_fest_sports"),steps:[
-  N("This year's community sports day has two uninvited guests: one with blue hair and a horn, the other with pink hair and taller than everyone on the field."),
-  MB("Sportygal never leaves anyone behind! Go blue!"),
-  MN("Alicia, can we help pull in the tug of war? Slam dunk!"),
-  A("flustered","No! This is a community sports day, not the national team!"),
-  N("In the end Minnie refereed the tug of war, Mabelle cheered for both colours, and Kru Daeng got Minnie's autograph on his tank top.")]},
- rgd2_al_sr1:{r:"SR",t:"The Light Stick in Mom's Bag",hint:"Read Alicia's fifth chapter",bg:"gym",need:sn("rgd_alicia_ms_4"),steps:[
-  N("After the fight in Lopburi, in the fighters' room, a neatly dressed woman in her fifties waits by the door, a Sportygal light stick poking out of her handbag."),
-  {n:"npc",who:"Alicia's mother",t:"It's my first time watching you. I didn't know what to bring, so I grabbed this. But I didn't dare switch it on the whole fight."},
-  A("flustered","...Where were you sitting, Mom? I didn't see you at all."),
-  {n:"npc",who:"Alicia's mother",t:"The very last row, next to Uncle Mat. He told me to sit still and not scream."},
-  N("Mom sits down by the bench and unwinds the hand wraps one turn at a time, her hands steady like someone who taped her feet for dance practice for six years."),
-  A("happy","...Next time turn it on, Mom. I want to see it.")]},
- rgd2_al_sr2:{r:"SR",t:"Three Months of 2 a.m. Clips",hint:"Date Alicia for three months",bg:"dorm_room",need:sn("rgd_alicia_ann_13"),steps:[
-  N("A new folder on Alicia's laptop is called 'Not posting — ours'. It has ninety-something short clips."),
-  A("flustered","Still 2 a.m. clips. But they aren't training clips anymore."),
-  N("The first clip is the manager asleep on the accounts desk. The latest is two hands holding on a table at the khao soi shop."),
-  A("happy","This one isn't for anyone else. Just for us.")]},
- rgd2_al_sr3:{r:"SR",t:"Saturday Class",hint:"Become Alicia's closest friend",bg:"camp_day",need:inB(c,80),steps:[
-  N("Kati's Saturday kids' class has a blonde assistant today, in an old T-shirt and track pants, no makeup."),
-  {n:"npc",who:"Kid in the class",t:"Is the blonde girl a real boxer? How come she's never on TV?"},
-  A("happy","…Yes, really. Not very famous. Look, guard up like this, elbows in."),
-  G5("kati","happy","The kids don't know Sportygal at all. They only remember Alicia as the one who kicks the pads loudest."),
-  A("flustered","Best review ever. …Manager, can I come again next Saturday?")]},
- rgd2_al_sr4:{r:"SR",t:"Sportygal, All Three",hint:"Very close with Alicia",bg:"gala",need:inB(c,70),steps:[
-  N("A charity mini-concert in Lopburi. The poster says Sportygal, all three of them, for the first time in two years."),
-  MN("We only rehearsed three days, so if we mess up the dance, blame Alicia. She's spent the whole year kicking bags."),
-  MB("Your spin on the hook is way faster than it used to be."),
-  A("happy","I spin like I'm slipping a kick. A whole year of practice."),
-  N("On the last chorus the three of them stand in a row, Alicia in the middle. She raises a fist instead of blowing a kiss, and the other two raise theirs without being told."),
-  A("flustered","…We never rehearsed that. Everyone just knew.")]},
- rgd2_al_sr5:{r:"SR",t:"A Cover With Her Guard Up",hint:"Get very close to Alicia",bg:"tvstudio",need:inB(c,55),steps:[
-  N("A sportswear magazine cover shoot. The studio lights are blinding, and the photographer asks for the usual poses: sweet smile, head tilt, a look over the shoulder."),
-  A("happy","Can I try one other pose? Just one."),
-  N("Alicia wraps her own hands, raises her guard, elbows tight, eyes locked on the lens. The photographer lowers the camera, lifts it again, and fires off a burst."),
-  {n:"npc",who:"カメラマン",t:"…That's the cover. We're done shooting."},
-  A("flustered","It's the first cover where I'm not smiling at all. And it's my favourite.")]},
- rgd2_al_ssr2:{r:"SSR",t:"Three Names in Lights",hint:"Finish Sportygal's light-sign story",bg:"sunflower_stage",need:G=>!!(G.region&&G.region.arc&&G.region.arc.alicia&&G.region.arc.alicia.i>=6),steps:[
-  N("A concert in the sunflower field. First song: Alicia runs out to centre stage, winks at the front row, and raises a fist instead of blowing a kiss."),
-  A("happy","I'm opening the first song myself. The last song isn't mine anymore."),
-  N("Last song. Signs with Mabelle's name, Minnie's name and Alicia's name trade places across the whole field. Alicia sings to the end of the verse while wiping away tears."),
-  MN("I got seventeen signs. I counted. Three were spelled wrong. I'm keeping every one."),
-  MB("Mine got nineteen. ...Not that it's a contest. Just saying."),
-  A("flustered","The seats weren't full. But the signs had all three names. Next year we sell it ourselves.")]},
- rgd2_al_ssr:{r:"SSR",t:"A Stage Without a Script",hint:"Date Alicia for a year",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
-  N("Sportygal's big concert, last song. Alicia asks for the mic and signals the band to stop."),
-  A("happy","This song isn't in the script. It's my song, but tonight it has five verses. I only finished the last one last night."),
-  N("She sang about a small camp and a ring light, and ended the last verse by raising her fist instead of blowing a kiss like always."),
-  MB("…This girl's crying on stage. First time ever."),
-  A("flustered","I'm not crying. It's sweat. …Fine, a little. Because someone by the stage cried first.")]}});}
+ rgd2_al_n1:{r:"N",t:"撮影用のリングライト",hint:"アリシアがジムに来たばかりの頃",bg:"camp_day",need:inB(c,10),steps:[
+  N("アリシアはスーツケースを二つ引いてきた。一つは服。もう一つはリングライトと三脚とマイク"),
+  G5("fah","surprised","ムエタイの練習に来たの、それともスタジオを開きに来たの！？"),
+  A("pout","Both, obviously. …このライト、バンテージを巻くときにも使えますよ。ここの練習場、すごく暗いので"),
+  N("翌週、リングライトはサンドバッグの上にずっと取りつけられていた。本当によく見えると、ジムの全員が認めた")]},
+ rgd2_al_n2:{r:"N",t:"ミントがコーヒーをこぼした",hint:"アリシアと少し仲良くなった",bg:"camp",need:inB(c,25),steps:[
+  N("ミントが来月の予定表をジムへ届けに来て、クルー・デーンにお辞儀した拍子に、予定表全体にコーヒーをこぼした"),
+  {n:"npc",who:"ミント",t:"も、申し訳ございません！すぐに印刷し直します！"},
+  A("happy","Mint, it's fine. コーヒーのついた日は、私のお休み。それで決まりです"),
+  N("その月、アリシアの休みは三日増えた。どうしてコーヒーがちょうど土曜にこぼれたのか、誰も聞かなかった")]},
+ rgd2_al_n3:{r:"N",t:"すっぴん配信",hint:"アリシアとさらに仲良くなった",bg:"camp_night",need:inB(c,40),steps:[
+  N("夜十時の配信。アリシアはすっぴんで、髪を無造作に結び、練習場の床に座ってバンテージを巻いている"),
+  A("happy","今夜は歌いませんよ。バンテージを巻くところだけ、三十分お見せします"),
+  N("見ている人はいつもの半分。でもコメントはどの配信よりも長かった。ロッブリー式の手首の巻き方を真剣に聞く人が、十人以上もいた"),
+  A("flustered","…この人たちは、私の顔じゃなくて、手を見に来てくれたんですね。I like them.")]},
+ rgd2_al_r1:{r:"R",t:"グローブを盗んだロッブリーの猿",hint:"アリシアの第六章を読む",bg:"lopburi_monkeys",need:sn("rgd_alicia_ms_5"),steps:[
+  N("マットおじさんのジムの前。大きな猿がアリシアのピンクのグローブをつかんで、屋根へ飛び上がった"),
+  A("pout","That's limited edition! 今すぐ下りてきなさい！"),
+  {n:"npc",who:"マットおじさん",t:"子どもの頃も毎週やられて、そのたびに泣いとったなあ"},
+  A("happy","…もう泣きませんよ、おじさん。今は、自分で登って追いかけます"),
+  N("十分後。アリシアは取り返したグローブと、すりむいた膝と、その月いちばん再生された動画を手に入れた")]},
+ rgd2_al_r2:{r:"R",t:"四番と半分の歌",hint:"アリシアととても仲良くなった",bg:"rooftop",need:inB(c,55),steps:[
+  N("ジムの屋上。アリシアが自分で作った歌を口ずさんでいる。いつもの四節、まだ最後まで歌ったことがない"),
+  A("flustered","五節目は、半分だけ書けたんです。昨日の夜に"),
+  A("happy","サンドバッグの上にリングライトが掛かってる、小さなジムの歌なんです …そんな顔しないでください。誰のことでもありませんから"),
+  N("そして彼女は、その半節を一度だけ小さく歌った。どのカメラも、録っていなかった")]},
+ rgd2_al_r3:{r:"R",t:"一日だけスマホを切る",hint:"アリシアと恋人になった",bg:"market",need:G=>rgdL(G,c),steps:[
+  N("一か月ぶりの休み。アリシアが電源を切ったスマホを、マネージャーに預けた"),
+  A("happy","今日は撮らない、投稿しない、再生数も見ない。Deal?"),
+  N("一日中ワローロット市場を歩き、サイウアを食べ、編み笠を三つかぶってみた。スマホを出せないアリシアは、ずっとあれこれ指さしていた"),
+  A("flustered","…写真を一枚も撮らなかったのに、全部覚えてます。不思議ですね")]},
+ rgd2_al_r4:{r:"R",t:"Sportygal、運動会で応援",hint:"アリシアがジムのみんなと運動会へ行く",bg:"sportsday",need:sn("rgd_alicia_fest_sports"),steps:[
+  N("今年の地区の運動会に、招いていないお客が二人いた。一人は青い髪でラッパを持ち、もう一人はピンクの髪で、グラウンドの誰よりも背が高い"),
+  MB("Sportygalは仲間を見捨てない！青組、がんばれー！"),
+  MN("アリシア、綱引き手伝っていい？ダンク決めちゃうよ！"),
+  A("flustered","だめ！地区の運動会なの、代表チームじゃないんだから！"),
+  N("結局、ミニーは綱引きの審判に、メイベルは両方の組の応援団になった。クルー・デーンは、タンクトップにミニーのサインをもらった")]},
+ rgd2_al_sr1:{r:"SR",t:"お母さんのかばんのペンライト",hint:"アリシアの第五章を読む",bg:"gym",need:sn("rgd_alicia_ms_4"),steps:[
+  N("ロッブリーの試合のあと、選手控室。きちんとした服の五十代の女性が扉の前で待っていた。ハンドバッグから、Sportygalのペンライトがのぞいている"),
+  {n:"npc",who:"アリシアの母",t:"母さん、初めて見に来たの。何を持てばいいかわからなくて、これを持ってきたんだけど、試合のあいだ一度もつけられなくて"},
+  A("flustered","…お母さん、どこに座ってたんですか。全然気づきませんでした"),
+  {n:"npc",who:"アリシアの母",t:"いちばん後ろの列、マットおじさんの隣。じっと座って叫ぶなって言われたわ"},
+  N("母はベンチの横に座り、娘のバンテージを一周ずつゆっくりほどいた。踊りの練習で六年間、娘の足を巻いてきた人の、落ち着いた手つきで"),
+  A("happy","…次は、つけてくださいね、お母さん。見たいです")]},
+ rgd2_al_sr2:{r:"SR",t:"三か月と、午前二時の動画",hint:"アリシアと付き合って三か月",bg:"dorm_room",need:sn("rgd_alicia_ann_13"),steps:[
+  N("アリシアのノートパソコンに、新しいフォルダができた。名前は「投稿しない ― 二人の」。短い動画が九十本以上入っている"),
+  A("flustered","前と同じ、午前二時の動画です。でも、もう練習の動画じゃありません"),
+  N("最初の動画は、帳簿の机で寝てしまったマネージャー。最新の動画は、カオソーイ屋のテーブルの上でつないだ二つの手"),
+  A("happy","これは誰かに見せるためじゃないんです。Just for us.")]},
+ rgd2_al_sr3:{r:"SR",t:"土曜日のクラス",hint:"アリシアといちばんの仲になった",bg:"camp_day",need:inB(c,80),steps:[
+  N("カティの土曜の子どもクラス。今日は金髪の助手の先生がいる。着古したTシャツにジャージ、すっぴんで"),
+  {n:"npc",who:"クラスの子",t:"金髪のお姉ちゃん、ほんとに選手なの？テレビで見たことないよ"},
+  A("happy","…本当ですよ。そんなに有名じゃないんです。見てて、ガードはこう。ヒジを閉めて"),
+  G5("kati","happy","子どもたち、Sportygalを知らないんです。アリシアさんのこと、ミットの音がいちばん大きいお姉さんって覚えてました"),
+  A("flustered","Best review ever. …マネージャーさん、来週の土曜も来ていいですか")]},
+ rgd2_al_sr4:{r:"SR",t:"Sportygal、三人そろう",hint:"アリシアととてもとても仲良くなった",bg:"gala",need:inB(c,70),steps:[
+  N("ロッブリーのチャリティーミニコンサート。ポスターには「Sportygal 二年ぶりに三人そろう」とある"),
+  MN("練習は三日だけだからね。振りを間違えたら、一年ずっとサンドバッグを蹴ってたアリシアのせい"),
+  MB("サビのターン、アリシアは前よりずっと速く回った"),
+  A("happy","蹴りをよける回り方なんです。一年ずっと練習してましたから"),
+  N("最後の一節。三人が並び、真ん中のアリシアが投げキスの代わりに拳を上げた。あとの二人も、打ち合わせなしに拳を上げた"),
+  A("flustered","…この動き、練習してないんです。でも、みんなわかってました")]},
+ rgd2_al_sr5:{r:"SR",t:"ガードを構えた表紙",hint:"アリシアととても仲良くなった",bg:"tvstudio",need:inB(c,55),steps:[
+  N("雑誌のスポーツ特集、表紙の撮影。スタジオの照明がまぶしい。カメラマンはいつものポーズを頼む。にっこり、首をかしげて、目線をください"),
+  A("happy","別のポーズも試していいですか。一つだけ"),
+  N("アリシアは自分でバンテージを巻き、ガードを構え、ヒジを閉めてレンズを見すえた。カメラマンは一度下ろしたカメラを構え直し、立て続けにシャッターを切った"),
+  {n:"npc",who:"カメラマン",t:"…これが表紙だ。もう撮らなくていい"},
+  A("flustered","一度も笑わなかった、初めての表紙です。でも、いちばん好き")]},
+ rgd2_al_ssr2:{r:"SSR",t:"三人の名前のボード",hint:"Sportygalのボードの物語が完結",bg:"sunflower_stage",need:G=>!!(G.region&&G.region.arc&&G.region.arc.alicia&&G.region.arc.alicia.i>=6),steps:[
+  N("ひまわり畑の真ん中のコンサート。一曲目、アリシアが舞台の真ん中に走り出て、最前列にウインクし、投げキスの代わりに拳を上げた"),
+  A("happy","一曲目は、私に始めさせてください。最後の曲は、もう私だけのものじゃないので"),
+  N("最後の曲。メイベルのボード、ミニーのボード、アリシアのボードが、畑いっぱいに入りまじった。アリシアは涙を拭きながら最後まで歌った"),
+  MN("私のボード、十七枚あったよ。数えたもん。三枚は字が間違ってたけど、全部もらった"),
+  MB("私は十九枚 …張り合ってるんじゃないよ。言っただけ"),
+  A("flustered","席はまだ埋まりませんでした。でも、ボードは三人分そろいました。来年は、自分たちで売りましょう")]},
+ rgd2_al_ssr:{r:"SSR",t:"台本のない舞台",hint:"アリシアと付き合って一年",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
+  N("Sportygalの大きなコンサート、最後の曲。アリシアがマイクを求め、バンドに止まるよう合図した"),
+  A("happy","この曲は台本にないんです。私のいつもの歌。でも今日は五節あります。最後の一節は、昨日の夜に書き終わりました"),
+  N("彼女は小さなジムとリングライトの歌を歌った。そして最後は、いつもの投げキスの代わりに拳を上げて終わった"),
+  MB("…この子、舞台で泣いてる。初めてだよ"),
+  A("flustered","I'm not crying. 汗です …わかりました、ちょっとだけ泣きました。舞台の横の人が先に泣いたからですよ")]}});}
 }

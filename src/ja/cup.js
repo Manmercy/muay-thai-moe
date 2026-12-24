@@ -44,7 +44,7 @@ EVENTS.push(
  /* rounds 1 and 2: the line-up, two weeks before */
  ...[1,2].map(n=>({id:"cup_r"+n,pri:4,look:"casual",bg:"camp",when:G=>cupOn(G)&&!G.cup.out&&G.week>=CUP_WK[n-1]-2&&G.cup.round===(n===1?.5:1.5),steps:[
   {inject:G=>{const L=cupBook(G,n),foe=CUP_TEAM[n-1];
-    const head=[{n:"nar",t:n===1?`1回戦の抽選が終わった。シリチャイの相手は${foe}、試合週 ${CUP_WK[0]}`:`準決勝、シリチャイの相手は${foe}。3対0で勝ち上がってきたチームだ。試合週 ${CUP_WK[1]}`}];
+    const head=[{n:"nar",t:n===1?`1回戦の抽選が終わった。シリチャイの相手は${foe}、試合第${CUP_WK[0]}週`:`準決勝、シリチャイの相手は${foe}。3対0で勝ち上がってきたチームだ。試合第${CUP_WK[1]}週`}];
     if(!L.length)return [...head,{n:"coach",t:"試合に出られる者が一人もいない …今回は棄権だ"}];
     return [...head,{n:"nar",t:`（出場：${cupNames(G,n)}${L.length<3?` · 不足 ${3-L.length} 人、負け扱い）`:""})`},
      ...(L.length<3?[{n:"coach",t:"人が足りなければ1点くれてやるのと同じだ。残りは全部勝たねばならん"}]:[]),
@@ -86,7 +86,7 @@ function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.m
    {n:"nar",t:"部屋の隅で、黄金虎のヘッドコーチが腕を組んで立ち、プロイが脚を動かすたびにタブレットに何かを書きこんでいる"},
    {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…プロイ先輩の左ヒザ、体重をかけきれていない。私に見えるなら、あのコーチにも見えているはず"}]:[{n:"kati",f:"sad",l:"casual",t:"クルー、プロイ先輩の歩き方、変じゃないですか。わたしの気のせいかな"}]},
    {n:"coach",t:"今はリングの上のことだけ見ていろ。向こうのジムのことは、そのうちわかる"},
-   {n:"nar",t:L.length?`（決勝 · 週 ${C.wk[3]}: ${bouts}${L.length<3?` · 不足 ${3-L.length} 人、負け扱い）`:""})`:"（出られる者がおらず、シリチャイは決勝を棄権）"}];}
+   {n:"nar",t:L.length?`（決勝 · 第${C.wk[3]}週: ${bouts}${L.length<3?` · 不足 ${3-L.length} 人、負け扱い）`:""})`:"（出られる者がおらず、シリチャイは決勝を棄権）"}];}
 
 function cupFinalResult(G){const C=G.cup,R=C.res[3]||[],w=R.filter(r=>r.w).length,won=w>=2;C.done=1;C.doneAbs=absWeek(G);C.won=won?1:0;
   const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"勝ち":"負け"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy");

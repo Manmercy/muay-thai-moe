@@ -24,13 +24,13 @@ const xmasNewLook=ids=>{G.newLook=G.newLook||{};for(const id of ids)if(G.F[id])G
 const XW_NEED=3;
 
 /* ---------- code + letter ---------- */
-const xmasInvite=G=>addMail(G,{kind:"event",ev:"xmas",from:"Teacher Nuch · Ban Doi Hom School",title:"Could We Borrow a Camp of Santas?",
-    body:"Dear manager of Sirichai camp, every year on the 24th our school throws a Christmas party for the kids. This year our usual Santa (Uncle Chan, the caretaker) has a bad back and can't bend down to hand out presents in the suit. Forty-odd kids from Grades 1–6 have already written letters asking for presents, and the gifts donated by the villagers are all wrapped — we just need someone to hand them out. Many of the kids watch the Sirichai girls fight on community TV. If you could bring them along as Santas, the kids would be so happy. P.S. The school has a Santa suit ready, but only one in adult size"});
-function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("This code opens at noon on 4 Dec · follow the page and Discord for the announcement");return;}
-  if(xmasOf(G)){toast("This save has already used this code. Check the letter in your mailbox");return;}
+const xmasInvite=G=>addMail(G,{kind:"event",ev:"xmas",from:"ヌット先生 · ドイホーム村の学校",title:"サンタをジムごと貸してください",
+    body:"シリチャイジム マネージャー様　学校では毎年24日に、子どもたちのクリスマス会を開いています。今年はいつものサンタ（用務員のジャンおじさん）が腰を痛めてしまい、衣装を着てかがんで配ることができません。小学1年から6年まで四十人あまりが、もうほしいものを手紙に書きました。村の皆さんからの贈り物も包み終わっています。足りないのは配る人だけです。シリチャイジムの選手の試合を、地域のテレビで見ている子もたくさんいます。皆さんがサンタになって来てくださったら、きっと大喜びします。追伸：サンタの衣装は学校で用意しましたが、大人用は一着だけです。"});
+function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("このコードは12月4日の正午から使えます。お知らせはページとDiscordで");return;}
+  if(xmasOf(G)){toast("このセーブではもうコードを使いました。手紙は郵便受けにあります");return;}
   G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0,yr:xmasYr()};
   xmasInvite(G);
-  save();AU.sfx("level");toast("A letter from Ban Doi Hom School! Check your mailbox");}
+  save();AU.sfx("level");toast("ドイホーム村の学校から手紙が届いた！郵便受けを見てみよう");}
 /* v1.91.526 (Man): next December the same save starts a new round — the joy gauge, its rewards and the finale can be earned again and Kru Nuch writes again; best scores, medals, outfits, hat, theme and cards stay */
 function xmasYear(G){const L=xmasOf(G);if(!L||G.casual||!xmasOn())return;const y=xmasYr();if((L.yr||2026)>=y)return;L.yr=y;L.pts=0;L.fin=0;L.xw=[];L.xdec=0;L.grun=null;L.gdays=0;
   if(L.rew)for(const k of Object.keys(L.rew))if(/^t\d+$/.test(k))delete L.rew[k];
@@ -39,13 +39,13 @@ const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasOn()&&L.day!==todayStr();}
 /* v1.91.319 (Man): the gift game can be played again and again, like the Loy Krathong gauntlet — only the first round of the day fills the joy meter and gives the daily dust */
 const xmasCan=G=>!!xmasOf(G)&&xmasOn();
 function xmasMailAct(m){const L=xmasOf(G);if(!L)return "";const T=XMAS_TIERS[L.tier-1];
-  const play=!xmasOn()?`<p class="meta center">${xmasSoon()?"The Christmas event starts 4 Dec":"This year's Christmas party is over. Thank you for helping!"}</p>`
-    :`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to Ban Doi Hom School":xmasReady(G)?"Go help hand out presents again":"Hand out gifts again"}</button>`;
-  const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
-  const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 Fake Santa round-up · ${xgNeed()}</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 Round up the fake Santas · Fight ${L.grun.k+1}/9 (continue)`:"🎅 Round up the fake Santas · Tha Phae Gate"}</button>`}
-    <button class="btn gold" data-act="xtumopen" ${xtumReady(G)?"":"disabled"}>${xtumReady(G)?`🦌 Catch ${xthief(L).name}`:"Reindeer caught today (come back tomorrow)"}</button></div>`:"";
+  const play=!xmasOn()?`<p class="meta center">${xmasSoon()?"クリスマスイベントは12月4日スタート":"今年のクリスマスイベントは終了しました。来てくれてありがとうございました"}</p>`
+    :`<button class="btn primary" data-act="evxmas">${!L.runs?"ドイホーム村の学校へ行く":xmasReady(G)?"もう一度プレゼントを配りに行く":"もう一度配る"}</button>`;
+  const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">エンディング · ${t.n}</button>`).join("");
+  const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 ニセサンタ包囲作戦 · ${xgNeed()}</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 ニセサンタ包囲作戦 · 第${L.grun.k+1}/9戦（続きから）`:"🎅 ニセサンタ包囲作戦 · ターペー門"}</button>`}
+    <button class="btn gold" data-act="xtumopen" ${xtumReady(G)?"":"disabled"}>${xtumReady(G)?`🦌 追いかける${xthief(L).name}`:"今日はもうニセトナカイを捕まえた（明日また来よう）"}</button></div>`:"";
   return `${L.runs?`<p class="meta center">最高得点 <b class="goldt num">${L.best}</b>${T?` · ${T.n}`:""}</p>`:""}${play}${ex}
-   ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">Watch the opening again</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.tier>=1?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 See the lights in town</button>`:""}</div>`:""}`;}
+   ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">オープニングをもう一度見る</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">24日の夜のパーティー</button>`:""}${L.tier>=1?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 街のイルミネーションを見に行く</button>`:""}</div>`:""}`;}
 
 /* ---------- story ---------- */
 const XL=(n,f,t,l="xmas")=>({n,f,l,t});
@@ -54,135 +54,135 @@ const XC=t=>({n:"coach",l:"xmas",t});
 const XNPC=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
 function xmasGuests(G){return XMAS_GIRLS.filter(id=>!inCamp(G,id)).map(id=>G.F[id]&&G.F[id].name).filter(Boolean);}
 function xmasIntro(G){const g=xmasGuests(G);const A=[
-  XN("On the morning of 24 December a box from Ban Doi Hom School arrives at the camp. Inside: one adult Santa suit, one red hat and one fake white beard","camp_day"),
-  ...(g.length?[XN(`${g.join(" ")} heard from Auntie Taew that the Sirichai camp was playing Santa, and dropped by to help`)]:[]),
-  XL("fah","happy","Only one suit! Then we fight for it! Winner gets to be Santa!","casual"),
-  XL("rin","happy","This suit has a 120-centimetre chest. Only one person here fits it","casual"),
-  XN("Everyone turns to look at Coach Daeng at once"),
-  {n:"coach",t:"No way! I'm a Muay Thai coach, not some uncle handing out sweets!"},
-  XL("mali","happy","But Coach, Santa's big, stern-faced, white-haired… you fit every requirement~","casual"),
-  XL("kati","happy","Forty-odd kids are waiting for Santa, Coach. If nobody goes, this year's party has no Santa at all","casual"),
-  XN("Coach Daeng is silent for a long time"),
-  {n:"coach",t:"…One hour only. Anyone who posts a photo on Facebook runs ten laps of the mountain"},
-  XL("ploy","happy","…So what do we wear?","casual"),
-  XN("Auntie Taew turns up outside the camp lugging three big bags"),
-  XNPC("テーウおばさん","Wear what you've got on to the school, girls, and help Coach Daeng hand out the presents! The bags have Christmas outfits from my niece's costume rental — save them for the camp party tonight. No peeking!"),
-  XL("mali","flustered","…That bag's awfully small, Auntie, for six outfits","casual")];
-  if(xmasBy(G))A.push(XN("Baiyok has been wrapping presents in front of the camp since dawn. Auntie Taew dragged her in to help"),
-    {n:"prod_B",f:"happy",t:"I've wrapped 47 presents. Average 2 minutes 10 seconds each"},
-    {n:"prod_B",f:"flustered",t:"…Grandma never did Christmas, so I don't know what face to make. But I've written down that today is the 24th"});
-  if(xmasPl(G))A.push(XN("Vector's black van pulls up outside the camp. Pailin gets out with two cardboard crates"),
-    {n:"pailin",f:"happy",t:"Vector's sponsor donated two crates of toys. I'm just dropping them off"},
-    {n:"pailin",f:"flustered",t:"…Auntie Taew said there's a party tonight. I didn't plan to stay, Ploy. Don't look at me like that"});
+  XN("12月24日の朝。ドイホーム村の学校から、朝早く箱が届いた。中には大人用のサンタの衣装が一着、赤い帽子が一つ、白いつけひげが一つ","camp_day"),
+  ...(g.length?[XN(`${g.join(" ")}は、シリチャイジムがサンタになるとテーウおばさんから聞いて、手伝いに来てくれた。`)]:[]),
+  XL("fah","happy","一着だけ！じゃあ勝負！勝った人がサンタよ！","casual"),
+  XL("rin","happy","この衣装は胸囲120センチです。ぴったり着られる人は、ここに一人しかいません","casual"),
+  XN("全員が一斉にクルー・デーンを見た"),
+  {n:"coach",t:"断る！ワシはムエタイの先生だ。お菓子配りのおじさんじゃねえ！"},
+  XL("mali","happy","でもクルー、体が大きくて、顔が怖くて、白髪で…全部条件にぴったりです～","casual"),
+  XL("kati","happy","四十人以上の子どもたちがサンタを待ってるんですよ、クルー。誰も行かなかったら、今年はサンタなしになっちゃいます","casual"),
+  XN("クルー・デーンは長いこと黙っていた"),
+  {n:"coach",t:"…一時間だけだぞ。写真をネットに上げたやつは、山を十周だ"},
+  XL("ploy","happy","…それで、私たちは何を着るの？","casual"),
+  XN("テーウおばさんが、大きな袋を三つ抱えてジムの前に現れた"),
+  XNPC("テーウおばさん","学校へはその格好のままでいいのよ。クルー・デーンのお手伝いだからね！この袋は、うちの姪の貸衣装屋のクリスマス衣装。今夜のジムのパーティーで着てちょうだい。先に見ちゃだめよ！"),
+  XL("mali","flustered","…ずいぶん小さい袋ですね、おばさん。六着分にしては","casual")];
+  if(xmasBy(G))A.push(XN("バイヨックは、鶏が鳴く頃からジムの前でプレゼントを包んでいる。テーウおばさんに連れてこられたのだ"),
+    {n:"prod_B",f:"happy",t:"もう47個包んだ。1個平均2分10秒"},
+    {n:"prod_B",f:"flustered",t:"…ばあちゃんはクリスマスをしたことがない。だから、どんな顔をすればいいかわからない。でも今日が24日だとは書いておいた"});
+  if(xmasPl(G))A.push(XN("ベクターの黒いバンがジムの前に止まり、パイリンが段ボール箱を二つ持って降りてきた"),
+    {n:"pailin",f:"happy",t:"ベクターのスポンサーからおもちゃの寄付が二箱あります。届けに来ただけです"},
+    {n:"pailin",f:"flustered",t:"…今夜パーティーがあるとテーウおばさんから聞きました。残るつもりはありませんよ。プロイ、そんな目で見ないで"});
   return A;}
 /* v1.91.288 (Man): no Santa outfits in front of the kids — the girls go to the school in their own clothes (only Kru Daeng wears the school's Santa suit);
    the Christmas outfits come out at the camp party that night (xmasParty), the city walk and the event bouts */
 function xmasOpening(after){playScene(xmasIntro(G),()=>playScene(xmasSchool(),after,{bg:"xmas_school",look:"casual"}),{bg:"camp_day",look:"casual"});}
-function xmasParty(G){const S=[XN("That night at camp, Auntie Taew sets up a moo kratha grill in the yard, fairy lights wound round every ring post","camp_night"),
-  XNPC("テーウおばさん","Right! Open the bags, girls, go change quickly, the pork's about to burn!"),
-  XN("Ten minutes later, everyone comes out in Christmas outfits"),
-  XL("fah","happy","This outfit! This red! Fah was born for this outfit!"),
-  XL("rin","flustered","It came with antlers… Auntie Taew says the reindeer has to lead the way. I'm not sure that's a compliment"),
-  XL("ploy","pout","…The skirt's shorter than I thought. With a bag that small, it figures"),
-  XL("mali","happy","Mali's has a hooded cape~ Like Little Red Riding Hood, Christmas version!"),
-  XL("kati","flustered","Manager… don't stare so long. I've never worn anything this short"),
-  XC("…I haven't even taken the Santa suit off. I've been in it all day. Too late now")];
-  if(xmasBy(G))S.push({n:"prod_B",f:"flustered",l:"xmas",t:"Auntie Taew said there was one outfit left over. I put it on… I don't know what face to make anymore"});
-  if(xmasPl(G))S.push({n:"pailin",f:"flustered",l:"xmas",t:"I didn't mean to stay, but Auntie Taew locked the van door… and she made me wear this"});
-  S.push(XNPC("テーウおばさん","Looking good, everyone! Glasses up — to the Sirichai Santas!"));return S;}
-const xmasSchool=()=>[XN("Ban Doi Hom School's hall is decorated with fairy lights and a Christmas tree made of pine branches. Forty-odd kids sit waiting on the floor","xmas_school"),
-  XN("Coach Daeng walks in wearing the school's Santa suit, the Sirichai girls behind him carrying sacks of presents. The front row goes completely silent, and one kid starts crying"),
-  XC("…Ho ho ho, I… er, Santa's here"),
-  XNPC("Teacher Nuch","The kids have written what they want on cards. Call them up one at a time, read the card and pick the matching box. No two presents are the same, so be careful not to mix them up"),
-  XL("rin","happy","Forty-two kids, forty-two presents, one hour before lunch… doable","casual")];
-const xmasAgain=()=>[XN("Teacher Nuch calls again: the branch school up the mountain wants the Sirichai Santas to hand out presents there too","xmas_school"),
-  XC("Ho ho ho… I'm getting used to this. Don't tell anyone")];
-const XMAS_TIERS=[{n:"Every Hand Filled",min:250,dust:20,re:5},{n:"Songs from the Kids",min:600,dust:40,re:10},{n:"最初のグローブ",min:900,dust:60,re:15}];
+function xmasParty(G){const S=[XN("その夜のジム。テーウおばさんが広場の真ん中にムーガタの鍋を置き、リングの柱にはどれも電飾が巻かれた","camp_night"),
+  XNPC("テーウおばさん","さあ！袋を開けていいわよ。早く着替えておいで、お肉が焦げちゃうわ！"),
+  XN("十分後、全員がクリスマス衣装で出てきた"),
+  XL("fah","happy","この服！この赤！ファーはこの服のために生まれてきたの！"),
+  XL("rin","flustered","トナカイの角までついています…道案内はトナカイの役目だと、テーウおばさんが。褒め言葉かどうかはわかりません"),
+  XL("ploy","pout","…スカートが思ったより短い。あの小さい袋だもの、当然ね"),
+  XL("mali","happy","マリのはフードつきのケープです～。クリスマス版の赤ずきんちゃんですね！"),
+  XL("kati","flustered","マネージャー…あんまり見ないでくださいね。こんなに短いの、着たことないんです"),
+  XC("…ワシはまだサンタの服も脱いでねえ。一日中着てるんだぞ。今さら脱ぐ暇があるか")];
+  if(xmasBy(G))S.push({n:"prod_B",f:"flustered",l:"xmas",t:"一着余っているとテーウおばさんに言われて、着た。…また、どんな顔をすればいいかわからない"});
+  if(xmasPl(G))S.push({n:"pailin",f:"flustered",l:"xmas",t:"残るつもりはなかったのですが、テーウおばさんにバンの鍵をかけられました。…この服も、おばさんに着せられたんです"});
+  S.push(XNPC("テーウおばさん","みんなきれいよ！さあ、グラスを上げて。シリチャイジムのサンタに乾杯！"));return S;}
+const xmasSchool=()=>[XN("ドイホーム村の学校の講堂は、電飾と松の枝で作ったツリーで飾られていた。四十人あまりの子どもたちが、床に座って待っている","xmas_school"),
+  XN("学校のサンタの衣装を着たクルー・デーンが入ってくる。シリチャイジムの女の子たちが、プレゼントの袋を持って後に続いた。前の列の子どもたちが静まり返り、一人が泣き出した"),
+  XC("…ホー、ホー、ホー。ワシ…じゃねえ、サンタが来たぞ"),
+  XNPC("ヌット先生","ほしいものは、子どもたちがカードに書いてくれました。一人ずつ呼ぶので、カードを見て、合う箱を渡してください。同じ物は一つもありません。取り違えないように気をつけてくださいね"),
+  XL("rin","happy","四十二人にプレゼントが四十二個。お昼休みまで一時間…できます","casual")];
+const xmasAgain=()=>[XN("ヌット先生からまた電話が来た。山の上の分校も、シリチャイジムのサンタに来てほしいそうだ","xmas_school"),
+  XC("ホー、ホー、ホー…だんだん慣れてきちまった。誰にも言うなよ")];
+const XMAS_TIERS=[{n:"全員の手に",min:250,dust:20,re:5},{n:"子どもたちの歌",min:600,dust:40,re:10},{n:"最初のグローブ",min:900,dust:60,re:15}];
 const xmasTierOf=sc=>XMAS_TIERS.reduce((t,T,i)=>sc>=T.min?i+1:t,0);
 /* v1.91.326 (Man: "this time it's all confusing — what did I get?") — every step names its prize up front, and the result card lists what this round gave */
-const XT_REW=["🚶 Unlocks the city-lights walk with the girls","🎄 The girls' Christmas outfits (in-ring outfit + scene art)","🎁 1 free Christmas machine pull"];
+const XT_REW=["🚶 女の子たちとイルミネーション散歩が解放","🎄 女の子たちのクリスマス衣装（試合用＋場面の絵）","🎁 クリスマスガチャ1回無料"];
 function xmasGain(sc){const L=xmasOf(G);if(!L)return null;const k=xmasTierOf(sc),was=L.tier||0,fresh=L.day!==todayStr(),it=[];let dust=0;
   if(k>was){for(let i=was;i<k;i++){dust+=XMAS_TIERS[i].dust;if(XT_REW[i])it.push(XT_REW[i]);}}else if(k)dust=fresh?XMAS_TIERS[k-1].re:0;
   return {k,was,dust,it,fresh,next:XMAS_TIERS[k]||null};}
 const XMAS_END=[
-  ()=>[XN("The last present reaches a child just as the lunch bell rings. A few got mixed up, but the kids swapped among themselves until everyone had theirs","xmas_school"),
-    XN("Coach Daeng's white beard falls on the floor. The whole room bursts out laughing"),
-    XC("…Nobody saw that. Nobody saw"),
-    XNPC("Teacher Nuch","Thank you so much. Please come again next year — Uncle Chan says he's retiring from being Santa")],
-  ()=>[XN("Before you leave, the whole Grade 2 class stands up and sings Jingle Bells in northern dialect, Teacher Nuch's own version. Off-key the whole way through, but nobody wants it to stop"),
-    XL("fah","flustered","…Fah's not crying. Dust in her eye. Dust from Coach Daeng's beard","casual"),
-    XNPC("テーウおばさん","(calling on the way back) Those Christmas outfits from the party — my niece says you can keep them, dear. Wear them for New Year photos. You can even fight in them!")],
-  ()=>[XN("A small boy is still sitting at the back of the room. His card says, in pencil, \"I want boxing gloves so I can fight as good as the Sirichai girls\""),
-    XN("There was only one pair of boxing gloves in the pile, and it's already gone to another child"),
-    XL("kati","happy","(takes her own training gloves out of her bag) These are mine. I've used them three years… wait, everyone sign them too!","casual"),
-    XN("Everyone signs the gloves. Coach Daeng signs biggest of all"),
-    XC("Kiddo, when you're bigger, come train at my camp. No fees"),
-    XN("The boy hugs the gloves tight, speechless, then runs to tell his mum waiting at the door"),
-    XL("rin","flustered","I got one calculation wrong: today didn't count as work","casual")]];
-const XMAS_SHORT=["Every child got a present. The kids run back to class hugging their boxes","The kids sing the Sirichai Santas off once more, off-key as ever","Every child got the right present. Teacher Nuch keeps thanking everyone until she forgets her lunch break"];
+  ()=>[XN("最後のプレゼントが子どもの手に渡ったちょうどその時、お昼休みのチャイムが鳴った。二つ三つ取り違えもあったけれど、子どもたちが自分で交換して、全員にそろった","xmas_school"),
+    XN("クルー・デーンの白いひげが床に落ち、教室中が大笑いになった"),
+    XC("…誰も見てねえな。誰も見てねえぞ"),
+    XNPC("ヌット先生","本当にありがとうございました。来年もぜひ来てくださいね。ジャンおじさんは、もうサンタを引退するそうです")],
+  ()=>[XN("帰る前に、二年生が全員立ち上がり、ヌット先生が北部の言葉に直したジングルベルを歌ってくれた。最初から最後まで音が外れていたけれど、誰もやめてほしいとは思わなかった"),
+    XL("fah","flustered","…ファーは泣いてない。目にゴミが入ったの。クルー・デーンのひげのゴミ","casual"),
+    XNPC("テーウおばさん","（帰り道に電話で）パーティーで着たクリスマス衣装ね、姪があげるって。お正月の写真にも使えるし、試合で着てもいいわよ！")],
+  ()=>[XN("小さな男の子が一人、まだ教室の後ろに座っていた。カードには鉛筆で「ムエタイのグローブがほしい。シリチャイジムのおねえさんたちみたいにつよくなりたい」と書いてある"),
+    XN("プレゼントの中にグローブは一組だけ。それはもう別の子に渡してしまった"),
+    XL("kati","happy","（自分の練習用グローブをかばんから出して）これ、わたしのです。三年使いました。…ちょっと待って、みんなサインしてください！","casual"),
+    XN("みんながグローブにサインした。クルー・デーンの字がいちばん大きい"),
+    XC("坊主、大きくなったらワシのジムに来い。月謝は取らねえ"),
+    XN("その子はグローブをぎゅっと抱きしめ、何も言えないまま、入り口で待っているお母さんのところへ走っていった"),
+    XL("rin","flustered","一つ計算を間違えました。今日は、仕事に数えません","casual")]];
+const XMAS_SHORT=["全員に配り終えた。子どもたちはプレゼントの箱を持って教室へ走っていく","子どもたちはもう一度、シリチャイジムのサンタのために歌ってくれた。やっぱり音は外れていた","全員のほしいものがぴったり届いた。ヌット先生は手を合わせてお礼を言い続け、お昼休みを忘れてしまった"];
 /* the walk under the city lights — one girl, two lines */
-const XMAS_WALK={kati:[["happy","I've never come to see the Christmas lights in town before. I thought it was a city-people thing… but it's pretty"],["flustered","Manager… next year, can we come again? You don't have to dress as Santa"]],
-  mali:[["happy","The Christmas tree's bigger than Mali's house~ Take a photo for me, get the whole tree in"],["flustered","…You don't have to get the whole tree. Just make sure the Manager's in the photo too"]],
-  rin:[["happy","There are about thirty thousand lights on this street. I couldn't count them all because people kept walking in front"],["flustered","…I mean I couldn't finish counting because I kept looking at you. That's a flaw in the data collection method, nothing else"]],
-  ploy:[["happy","There are no light streets like this in Korat… I'm not used to crowds"],["flustered","But walking next to you, I'm not looking at anyone else"]],
-  fah:[["pout","It's freezing! Why doesn't the Santa outfit have long sleeves!"],["flustered","…Then I'm borrowing your arm instead of a sleeve. No complaints"]],
-  prod_B:[["happy","I counted two hundred and ten people smiling on this street"],["flustered","…Two hundred and eleven. I forgot to count myself"]],
-  pailin:[["happy","I didn't open my tablet once today. First time all year"],["flustered","Today's data, I'll just remember myself"]]};
+const XMAS_WALK={kati:[["happy","わたし、街のクリスマスのイルミネーションを見に来るの、初めてです。街の人のためのものだと思ってました…でも、きれいですね"],["flustered","マネージャー、来年も…来ていいですか？サンタの格好はしなくていいので"]],
+  mali:[["happy","このツリー、マリのおうちより大きいです～。写真撮ってください、全部入るように"],["flustered","…やっぱり全部入らなくてもいいです。マネージャーが一緒に写ってくれれば"]],
+  rin:[["happy","この通りの電飾はおよそ三万個です。人が歩いて隠れるので、全部は数えられませんでした"],["flustered","…いえ、あなたばかり見ていたから数えられなかったんです。データの集め方のミスです。ほかの意味はありません"]],
+  ploy:[["happy","コラートには、こんな光の通りはないわ…人の多い場所には慣れてないの"],["flustered","でも、あなたの隣を歩いてると、ほかの人は目に入らない"]],
+  fah:[["pout","寒すぎ！なんでサンタの服に長袖がないの！"],["flustered","…じゃあ、袖の代わりにあんたの腕を借りる。文句は禁止"]],
+  prod_B:[["happy","この通りで笑っている人を、二百十人数えた"],["flustered","…二百十一人。自分を数え忘れてた"]],
+  pailin:[["happy","今日は一度もタブレットを開いていません。今年初めてです"],["flustered","今日のデータは、自分で覚えておきます"]]};
 /* v1.91.329 (Man): Baiyok and Pailin walk the lights (and cheer, give a finale gift) only once their relationship is open — met alone is not enough. An outfit already earned keeps her. */
 const xmasRel=(G,id)=>!!(G.F[id]&&G.F[id].met&&((typeof xlOn==="function"&&xlOn(G,id))||inCamp(G,id)||((xmasOf(G)||{}).dp||{})[id]));
 const xmasWalkers=G=>[...XMAS_GIRLS.filter(id=>G.F[id]&&(G.F[id].met||inCamp(G,id))), /* v1.91.303 (Man): only girls you have met walk with you (and cheer in the gift game) */...["prod_B","pailin"].filter(id=>xmasRel(G,id))];
 /* v1.91.319 (Man): "after the walk, what then? so little story, and it drops you on the home screen" — each walk is now a short scene with a choice of where to go (everyone has a favourite spot), the first walk with each girl gives closeness + ✦30, walking with everyone gives a free Christmas pull, and the walk ends back on the event page */
-const XW_SPOTS=[["tree","🎄 The giant Christmas tree outside the mall"],["cocoa","☕ The hot cocoa stall by the moat"],["bridge","🌉 Nawarat Bridge, lights on the Ping"]];
+const XW_SPOTS=[["tree","🎄 デパート前の大きなクリスマスツリー"],["cocoa","☕ お堀沿いのココアの店"],["bridge","🌉 ナワラット橋 ピン川に映る光"]];
 const XW_FAV={kati:"cocoa",mali:"tree",rin:"bridge",ploy:"bridge",fah:"cocoa",prod_B:"tree",pailin:"bridge"};
 const XW_RE={
- kati:{tree:[["happy","It's as tall as two camp roofs! Let me stand here a moment. I want to remember it."]],
-  cocoa:[["happy","So warm… I hardly ever just sit like this. Normally I'd be running laps round the camp by now."],["flustered","Can we sit a little longer tonight, manager?"]],
-  bridge:[["happy","The lights on the Ping look like golden skipping ropes… I'm thinking about training again. Sorry."]]},
- mali:{tree:[["happy","Take Mali's picture~ This angle, bend your knees a bit… oh no, the manager cut Mali's head off again!"],["flustered","…but this blurry one is Mali's favourite."]],
-  cocoa:[["happy","Cocoa with five marshmallows~ Mali counted. The manager's got four — not fair!"]],
-  bridge:[["flustered","The river wind is so cold… can Mali walk a little closer~? Just to block the wind."]]},
- rin:{tree:[["happy","The baubles come in three colours. Twelve more red than gold… I like that they're uneven."]],
-  cocoa:[["happy","Sixty-five baht a cup. Three times the cost price… I'm ordering a second one anyway."]],
-  bridge:[["happy","The lights on the bridge and the lights in the water come out exactly even. I like things balanced like that."],["flustered","…Two of us standing here. Two of us in the water too."]]},
- ploy:{tree:[["happy","Too many people taking photos. This corner is fine… I can only see half the tree, but I can see all of you."]],
-  cocoa:[["happy","I don't do sweet… that cup's yours. Just one sip."]],
-  bridge:[["happy","Quiet here. Just the water."],["flustered","In Korat I used to sit by the Lam Takhong… this feels the same, except someone is sitting next to me."]]},
- fah:{tree:[["happy","Fah's climbing up to touch the star on top! …Kidding. The guard is looking. Go, go!"]],
-  cocoa:[["happy","Hot! Hot! But so good! Fah wants the biggest cup — manager's paying!"],["flustered","…Cold hands? You can hold the cup with me. Fah's not being nice, the cup's just big."]],
-  bridge:[["pout","River wind! It's even colder! Why did you bring me here!"]]},
- prod_B:{tree:[["happy","The lights on this tree blink every seven seconds. I've counted thirty rounds."],["flustered","…I usually count because I can't settle. Tonight I'm counting because I don't want it to end."]],
-  cocoa:[["happy","Grandma puts a pinch of salt in her cocoa every New Year. This place doesn't… but drinking it with you, it's just as good."]],
-  bridge:[["happy","The bridge rail has forty-eight posts. I'll count them on the way back too, if you're not in a hurry."]]},
- pailin:{tree:[["happy","About twelve metres tall. That's by eye, not measured… tonight I'm going on feeling."]],
-  cocoa:[["happy","Ploy likes it unsweetened. I like it as sweet as it gets. Don't tell anyone."]],
-  bridge:[["happy","The Ping is flowing slower than usual tonight. Or maybe I'm the one walking slower."],["flustered","You don't have to answer. I already know."]]}};
+ kati:{tree:[["happy","ジムの屋根二階分の高さがありますよ！ちょっとだけここに立っててもいいですか。覚えておきたいんです"]],
+  cocoa:[["happy","あったかい…こんなふうにじっと座ってること、あんまりないんです。いつもならジムの周りを走ってる時間なので"],["flustered","今日はもう少しだけ座っててもいいですか、マネージャー"]],
+  bridge:[["happy","光がピン川に筋になって映ってます。金色の縄跳びみたい…また練習のこと考えちゃいました。ごめんなさい"]]},
+ mali:{tree:[["happy","マリを撮ってください～。ここです、ちょっと膝を曲げて…もう、またマリの頭が切れてます！"],["flustered","…でも、このぼやけた一枚が、マリはいちばん好きです"]],
+  cocoa:[["happy","マシュマロが五個入ってます～。数えました。マネージャーのは四個。ずるいですね、マリ！"]],
+  bridge:[["flustered","川の風が冷たいです…もうちょっとくっついて歩いてもいいですか～？風よけです、風よけ"]]},
+ rin:{tree:[["happy","このツリーの玉は三色です。赤が金より十二個多い…そろっていないところが好きです"]],
+  cocoa:[["happy","一杯六十五バーツ。原価から計算すると三倍です…でも、おかわりを注文します"]],
+  bridge:[["happy","橋の光と水の中の光、数はぴったり同じです。こういうつり合いが好きです"],["flustered","…ここに二人立っていて、水の中の影も二人ですね"]]},
+ ploy:{tree:[["happy","写真を撮る人が多すぎる。私はこの隅でいいわ…ツリーは半分しか見えないけど、あなたは全部見える"]],
+  cocoa:[["happy","甘いのは飲まないの…これはあなたの分。私は一口でいい"]],
+  bridge:[["happy","ここは静かでいい。水の音しか聞こえない"],["flustered","コラートでは、よくラムタコン川のほとりに座ってた…ここは似てる。違うのは、隣に人がいること"]]},
+ fah:{tree:[["happy","ファー、登って上の星に触ってくる！…冗談。警備の人がこっち見てる、早く行くわよ！"]],
+  cocoa:[["happy","熱い！熱い！でもおいしい！ファーはいちばん大きいの。マネージャーのおごりね！"],["flustered","…手、冷たい？一緒にカップ持ってもいいわよ。優しいんじゃないから。カップが大きいだけ"]],
+  bridge:[["pout","川の風！さっきより寒いじゃない！なんでこんな所に連れてきたの！"]]},
+ prod_B:{tree:[["happy","このツリーの光は七秒に一回またたく。もう三十回数えた"],["flustered","…いつもは落ち着かないから数える。今夜は、終わってほしくないから数えてる"]],
+  cocoa:[["happy","ばあちゃんはお正月になると、ココアに塩をひとつまみ入れる。この店は入れない…でも、あなたと飲むと同じくらいおいしい"]],
+  bridge:[["happy","橋の手すりの柱は四十八本。帰りも数える。あなたが急いでいなければ"]]},
+ pailin:{tree:[["happy","高さは十二メートルほどでしょうか。目測です。測っていません…今日は感覚を使ってみます"]],
+  cocoa:[["happy","プロイは甘くないのが好きで、私はとびきり甘いのが好きです。誰にも言わないでくださいね"]],
+  bridge:[["happy","今夜のピン川はいつもより流れが遅いです。それとも、私の歩くのが遅くなったのでしょうか"],["flustered","答えなくていいですよ。もうわかっていますから"]]}};
 const XW_DUST=30,XW_BOND=4,XW_FAVB=3;
 function xmasWalkScene(id){const L=xmasOf(G),first=!(L&&L.walk[id]),W=XMAS_WALK[id],nm=G.F[id]?G.F[id].name:"";
   const pick=sp=>({t:XW_SPOTS.find(x=>x[0]===sp)[1],fx:G=>{const L=xmasOf(G);if(!L)return;const fav=XW_FAV[id]===sp;if(first){add(G,id,"bond",XW_BOND+(fav?XW_FAVB:0));G.dust=(G.dust||0)+XW_DUST;}else if(fav&&!(L.wfav||{})[id]){L.wfav=L.wfav||{};L.wfav[id]=1;add(G,id,"bond",XW_FAVB);}L.walk[id]=1;save();},
     then:[...XW_RE[id][sp].map(([f,t])=>({n:id,f,l:"xmas",t})),{n:id,f:W[1][0],l:"xmas",t:W[1][1]},
-      ...(XW_FAV[id]===sp?[{n:"nar",t:"Looks like this is a favourite spot of "+nm}]:[]),
-      ...(first?[{n:"nar",t:"親密度："+nm+" went up · ✦ "+XW_DUST}]:[])]});
-  return [XN("That evening the streets of Chiang Mai are lit from end to end, and a cold wind blows down from the mountains","xmas_lights"),{n:id,f:W[0][0],l:"xmas",t:W[0][1]},
-    {n:"nar",t:"Where will you take "+nm+"?"},{choice:XW_SPOTS.map(([k])=>pick(k))}];}
-const xmasTaniScene=()=>[XN("Late at night, a red Santa hat sits on the shrine by the banana grove. Nobody remembers putting it there","night"),
-  XNPC("ナーン・ターニー","I could hear the children singing all the way out here… Next year, could I have a card too? Nobody has ever written me a letter asking for anything","tani_xmas"),
-  XN("The next morning every banana by the shrine ripens at once")];
+      ...(XW_FAV[id]===sp?[{n:"nar",t:"ここがお気に入りの場所みたい："+nm}]:[]),
+      ...(first?[{n:"nar",t:"親密度："+nm+" アップ · 星のかけら ✦ 獲得 "+XW_DUST}]:[])]});
+  return [XN("その日の夕方。チェンマイの街は通りいっぱいに明かりがともり、山から冷たい風が吹いてくる","xmas_lights"),{n:id,f:W[0][0],l:"xmas",t:W[0][1]},
+    {n:"nar",t:"今夜は"+nm+"と、どこへ行こう？"},{choice:XW_SPOTS.map(([k])=>pick(k))}];}
+const xmasTaniScene=()=>[XN("真夜中。バナナの木のそばの祠に、赤いサンタ帽が置かれていた。誰が置いたのか、誰も覚えていない","night"),
+  XNPC("ナーン・ターニー","子どもらの歌が、ここまで聞こえてきたよ…来年は、わらわにもカードを一枚くれぬか。わらわに贈り物をねだる手紙をくれた者は、一人もおらぬのでな","tani_xmas"),
+  XN("次の朝、祠の前のバナナが、一房まるごと熟していた")];
 /* v1.91.326 (Man): no shrine yet? she still drops by once in the festival — a stranger under the banana leaves for a new camp,
    a few shy words for a camp that has met her (the shrine scene above still plays later if the shrine goes up in time) */
-const xmasTaniPeek=G=>G.gh&&G.gh.on?[XN("Late at night, a red Santa hat hangs from a banana stalk beside the camp. Nobody remembers hanging it there.","night"),
-  XNPC("ナーン・ターニー","Those children sang loud enough to reach all the way here… I wasn't eavesdropping. I was just passing by.","tani_xmas"),
-  XNPC("ナーン・ターニー","Someone left this hat lying around. I'm only trying it on… don't stare.","tani_xmas"),
-  XN("A cold wind passes, the banana leaves sway, and the spot is empty again, with only a faint scent of incense. With a shrine for her, she might stay to talk longer.")]
- :[XN("That night, walking back into camp, you hear a faint bell from the banana grove behind the camp.","night"),
-  XN("Under the banana leaves stands a long-haired woman in a Santa hat. She looks your way and smiles."),
-  XNPC("Woman in the banana grove","The children sang so sweetly today… thank them for me.","tani_xmas"),
-  XN("You blink, and there's only a red hat hanging from a banana stalk."),
-  {n:"coach",l:"xmas",t:"Why're you staring at the banana grove? …Best keep clear of it at night."}];
+const xmasTaniPeek=G=>G.gh&&G.gh.on?[XN("真夜中。ジムのそばのバナナの茎に、赤いサンタ帽がぶら下がっていた。誰がかけたのか、誰も覚えていない","night"),
+  XNPC("ナーン・ターニー","あの子らの歌が、ここまで響いてきた…盗み聞きに来たのではないよ。通りかかっただけ","tani_xmas"),
+  XNPC("ナーン・ターニー","誰が置いていった帽子やら。かぶってみただけだよ…そんなに見ないでおくれ","tani_xmas"),
+  XN("冷たい風が吹き抜け、バナナの葉が揺れた。気づけばそこには誰もおらず、かすかな線香の香りだけが残っていた。祠があれば、もっと長く話せたのかもしれない")]
+ :[XN("その夜、ジムへ戻る道で、裏のバナナの木立から小さな鈴の音が聞こえた","night"),
+  XN("バナナの葉の下に、サンタ帽をかぶった髪の長い娘が立っている。こちらを見て、ほほえんだ"),
+  XNPC("バナナの木立の娘","今日の子どもらの歌、よかったねえ…ありがとうと伝えておくれ","tani_xmas"),
+  XN("まばたきをすると、そこには赤い帽子がバナナの茎にかかっているだけだった"),
+  {n:"coach",l:"xmas",t:"なんでバナナの木立なんか見てる？…夜はあのへんは避けておけ"}];
 
 /* ---------- mini-game: hand each kid the gift on their card ---------- */
-const XG_ITEMS=[["🧸","Teddy bear"],["🚗","RC car"],["🥊","Boxing gloves"],["🖍","Crayons"],["⚽","Ball"],["📚","Storybook"],["🪁","Kite"],["🎸","Toy guitar"],["🦖","Dinosaur"]];
-const XG_KIDS=["Tonkhao, Grade 1","Praewa, Grade 2","Boss, Grade 3","Baitoey, Grade 1","Guy, Grade 4","Muk, Grade 2","Keng, Grade 5","Namwan, Grade 3","Pan, Grade 6","Ob-un, Grade 1","Jedi, Grade 4","Khaohom, Grade 2","Itim, Grade 3","Phupha, Grade 5"];
-const XG_CHEER={kati:"Great job! Almost there!",mali:"They're smiling~ Keep going!",rin:"Hit rate's very high right now. Keep it up",ploy:"…Good. Next",fah:"Combo! Fah told you we're good!",prod_B:"I'm counting. That's a streak",pailin:"Very good data"};
+const XG_ITEMS=[["🧸","くまのぬいぐるみ"],["🚗","ラジコンカー"],["🥊","グローブ"],["🖍","クレヨン"],["⚽","ボール"],["📚","絵本"],["🪁","凧"],["🎸","おもちゃのギター"],["🦖","恐竜"]];
+const XG_KIDS=["トンカーオちゃん 小1","プレーワーちゃん 小2","ボスくん 小3","バイトゥーイちゃん 小1","ガーイくん 小4","ムックちゃん 小2","ケンくん 小5","ナムワーンちゃん 小3","パンくん 小6","オープウンちゃん 小1","ジェダイくん 小4","カーオホームちゃん 小2","アイティムくん 小3","プーパーくん 小5"];
+const XG_CHEER={kati:"すごいです！あと少し！",mali:"笑ってくれました～。次、次！",rin:"正解率がとても高いです。その調子で",ploy:"…いいわ。次",fah:"コンボ！ファーたちはすごいって言ったでしょ！",prod_B:"数えてる。連続正解中",pailin:"とても良いデータです"};
 const XG={st:null,
   start(done,o){const L=xmasOf(G);this.st={hard:!!(o&&o.hard),t0:0,left:60,score:0,combo:0,best:0,served:0,miss:0,kid:null,done,over:false,cheer:null,cheerT:0,tick:null};
     let el=document.getElementById("xmg");if(!el){el=document.createElement("div");el.id="xmg";el.className="xmg";document.body.appendChild(el);}
@@ -215,20 +215,20 @@ const XG={st:null,
   draw(){const S=this.st,el=document.getElementById("xmg");if(!S||!el)return;
     if(!S.phase&&S.hard){el.innerHTML=xhIntroHTML();return;}
     if(S.over&&S.hard){el.innerHTML=xhOverHTML(S);return;}
-    if(!S.phase){el.innerHTML=`<div class="xmg-card px"><h2>🎁 Gift Hand-out</h2><p>Children come up one at a time with a card showing what they want. Tap the matching box as fast as you can.</p>
-      <ul class="xmg-rules"><li>Matches in a row build a combo, and the score shoots up</li><li>Kids can't wait long; too slow and they sulk off</li><li>Near the end the cards are words; you'll have to read them</li><li>60 seconds</li></ul>
-      <div class="xmg-tiers">${XMAS_TIERS.map((t,i)=>{const got=((xmasOf(G)||{}).tier||0)>i;return `<div class="${got?"got":""}"><b>${t.min}+ · ${t.n}</b><span>${got?`Got it ✓ · replay on a new day ✦${t.re}`:`✦${t.dust}${XT_REW[i]?" · "+XT_REW[i]:""}`}</span></div>`;}).join("")}</div>
-      <button class="btn primary big" data-xg="go">Start handing out! ▸</button></div>`;return;}
+    if(!S.phase){el.innerHTML=`<div class="xmg-card px"><h2>🎁 プレゼント配り</h2><p>子どもたちが、ほしいもののカードを持って一人ずつ歩いてくる。カードと同じ箱をできるだけ早くタップしよう</p>
+      <ul class="xmg-rules"><li>連続で当てるとコンボで得点アップ</li><li>子どもは長く待てない。遅いとすねて行ってしまう</li><li>終盤のカードは文字だけ。自分で読もう</li><li>60秒</li></ul>
+      <div class="xmg-tiers">${XMAS_TIERS.map((t,i)=>{const got=((xmasOf(G)||{}).tier||0)>i;return `<div class="${got?"got":""}"><b>${t.min}+ · ${t.n}</b><span>${got?`獲得済み ✓ · 日が変わればまた ✦${t.re}`:`✦${t.dust}${XT_REW[i]?" · "+XT_REW[i]:""}`}</span></div>`;}).join("")}</div>
+      <button class="btn primary big" data-xg="go">配り始める！ ▸</button></div>`;return;}
     if(S.over){const k=xmasTierOf(S.score),T=XMAS_TIERS[k-1];
-      el.innerHTML=`<div class="xmg-card px"><h2>${T?`🎄 ${T.n}`:"Not everyone got a present…"}</h2><p class="xmg-big num">${S.score}</p>
-       <p class="meta">Right presents ${S.served} · best combo ${S.best} · kids who sulked ${S.miss}人</p>${T?"":`<p class="meta">You need ${XMAS_TIERS[0].min} points or more · This round doesn't count, try again</p>`}
-       ${(()=>{const R=xmasGain(S.score);if(!R||!T)return "";const got=[...(R.dust?[`✦ Stardust ${R.dust}`]:[]),...R.it];
-         return `<div class="xmg-rew"><b>You got</b>${got.length?got.map(x=>`<div>${x}</div>`).join(""):`<div class="meta">${R.fresh?"—":"You've had today's stardust. Come back tomorrow to hand out more."}</div>`}
-          ${R.next?`<small>${R.next.min-S.score} more points to “${R.next.n}” → ${XT_REW[R.k]||"✦"+R.next.dust}</small>`:""}</div>`;})()}
-       <button class="btn primary big" data-xg="end">Continue ▸</button></div>`;return;}
+      el.innerHTML=`<div class="xmg-card px"><h2>${T?`🎄 ${T.n}`:"まだ配り終わっていない…"}</h2><p class="xmg-big num">${S.score}</p>
+       <p class="meta">正しく配れた：${S.served}人 · 最高コンボ ${S.best} · すねた子：${S.miss}人</p>${T?"":`<p class="meta">クリアには${XMAS_TIERS[0].min}点以上が必要 · 今回は数えないので、もう一度挑戦しよう</p>`}
+       ${(()=>{const R=xmasGain(S.score);if(!R||!T)return "";const got=[...(R.dust?[`✦ 星のかけら ${R.dust}`]:[]),...R.it];
+         return `<div class="xmg-rew"><b>獲得</b>${got.length?got.map(x=>`<div>${x}</div>`).join(""):`<div class="meta">${R.fresh?"—":"今日の星のかけらは受け取り済み。明日また配りに来よう"}</div>`}
+          ${R.next?`<small>あと${R.next.min-S.score}点で「${R.next.n}” → ${XT_REW[R.k]||"✦"+R.next.dust}</small>`:""}</div>`;})()}
+       <button class="btn primary big" data-xg="end">次へ ▸</button></div>`;return;}
     const K=S.kid,fr=K?Math.max(0,1-(performance.now()-K.born)/1000/K.pat):0,[ic,nm]=K?XG_ITEMS[K.want]:["",""];
     S.key=(K?K.born+K.mood:"")+"|"+S.score+"|"+(S.cheer?S.cheerT:"");
-    el.innerHTML=`<div class="xmg-top"><span class="num xmg-clock">⏱ ${Math.ceil(S.left)}</span><b class="num">${S.score}</b><span class="xmg-combo${S.combo>=5?" hot":""}">Combo ×${S.combo}</span></div>
+    el.innerHTML=`<div class="xmg-top"><span class="num xmg-clock">⏱ ${Math.ceil(S.left)}</span><b class="num">${S.score}</b><span class="xmg-combo${S.combo>=5?" hot":""}">コンボ ×${S.combo}</span></div>
      ${K?`<div class="xmg-kid ${K.mood}"><small>${esc(K.name)}</small><div class="xmg-wish">${K.text?`<b class="xmg-txt">${nm}</b>`:`<span class="xmg-ic">${ic}</span><b>${nm}</b>`}</div><i class="xmg-pat" style="--v:${Math.round(fr*100)}%"></i></div>`:""}
      ${S.cheer?`<div class="xmg-cheer"><img src="${faceSrc(S.cheer.id,"happy","casual")}" alt=""><span>${esc(S.cheer.t)}</span></div>`:""}
      <div class="xmg-boxes n${K?K.boxes.length:0}">${K?K.boxes.map((b,i)=>`<button data-xg="${i}" aria-label="${XG_ITEMS[b][1]}"><span class="xmg-bow"></span><span class="xmg-ic">${XG_ITEMS[b][0]}</span></button>`).join(""):""}</div>`;}};
@@ -239,15 +239,15 @@ function xmasRun(){const L=xmasOf(G);if(!L||!xmasCan(G))return;UI.modal=null;
   if(!L.intro)xmasOpening(()=>{L.intro=1;save();go();});
   else playScene(xmasAgain(),go,{bg:"xmas_school",look:"casual"});}
 function xmasResult(S){const L=xmasOf(G);if(!L)return;const k=xmasTierOf(S.score);
-  if(!k){render();toast("Not every kid got a present. Try again — this round doesn't count");return;}
-  const gw=xgangOpen(),fresh=L.day!==todayStr();if(fresh)L.gdays=xgDays(L)+1;L.runs++;L.day=todayStr();L.best=Math.max(L.best,S.score);if(fresh)xpAdd(G,Math.min(300,Math.floor(S.score/10)),"Hand out presents");const was=L.tier;let dust=0;const msg=[];
+  if(!k){render();toast("まだ配り終わっていない。今回は数えないので、もう一度挑戦しよう");return;}
+  const gw=xgangOpen(),fresh=L.day!==todayStr();if(fresh)L.gdays=xgDays(L)+1;L.runs++;L.day=todayStr();L.best=Math.max(L.best,S.score);if(fresh)xpAdd(G,Math.min(300,Math.floor(S.score/10)),"プレゼント配り");const was=L.tier;let dust=0;const msg=[];
   if(k>was){for(let i=was;i<k;i++)dust+=XMAS_TIERS[i].dust;L.tier=k;
-    if(k>=3&&was<3){G.xmasFree=(G.xmasFree||0)+1;msg.push("1 free Christmas box pull");}}
+    if(k>=3&&was<3){G.xmasFree=(G.xmasFree||0)+1;msg.push("クリスマスガチャ1回無料");}}
   else dust=fresh?XMAS_TIERS[k-1].re:0;
-  if(Math.max(k,L.tier||0)>=2&&!L.dress){L.dress=1;L.dressNew=1;msg.push("Christmas outfits");xmasNewLook(xmasWalkers(G).filter(id=>!(L.dp||{})[id]));}
-  if(!gw&&xgangOpen())msg.push("🎅 The fake Santa round-up is open!");
+  if(Math.max(k,L.tier||0)>=2&&!L.dress){L.dress=1;L.dressNew=1;msg.push("クリスマス衣装");xmasNewLook(xmasWalkers(G).filter(id=>!(L.dp||{})[id]));}
+  if(!gw&&xgangOpen())msg.push("🎅 ニセサンタ包囲作戦が解放！");
   G.dust=(G.dust||0)+dust;save();
-  const tail0=()=>{if(!gw&&xgangOpen())toast("🎅 The fake Santa round-up is open!");
+  const tail0=()=>{if(!gw&&xgangOpen())toast("🎅 ニセサンタ包囲作戦が解放！");
     if(xmasTani(G)&&!L.tani){L.tani=1;save();playScene(xmasTaniScene(),rest,{bg:"night",look:"xmas"});return;}
     if(!xmasTani(G)&&!L.taniPeek&&L.runs>=2){L.taniPeek=1;save();playScene(xmasTaniPeek(G),rest,{bg:"night",look:"xmas"});return;}
     rest();};
@@ -259,30 +259,30 @@ function xmasResult(S){const L=xmasOf(G);if(!L)return;const k=xmasTierOf(S.score
   else playScene([XN(XMAS_SHORT[k-1],"xmas_school")],tail,{bg:"xmas_school",look:"casual"});}
 function xmasWalkHTML(){const L=xmasOf(G);if(!L)return "";const W=xmasWalkers(G);
   const left=W.filter(id=>!L.walk[id]).length;
-  return `<h2>🎄 A walk under the city lights</h2><p class="meta">Tonight every street in town is strung with lights. Who will you ask along?</p>
-   <ul class="xwrew"><li>💗 First walk with each girl: closeness up + ✦ ${XW_DUST}</li><li>📍 Everyone has a favourite spot — take her there for extra closeness</li><li>🎄 Walk with everyone: one free Christmas pull ${L.wall?" · got it ✓":left?` · ${left}人`:""}</li></ul>
-   ${L.dress?"":`<p class="xwdp">🎄 Walk ${XW_NEED} days (once a day) with someone to earn her Christmas outfit</p>`}
+  return `<h2>🎄 街のイルミネーションを見に行く</h2><p class="meta">今夜は街の通りがずっとライトアップ。誰と歩く？</p>
+   <ul class="xwrew"><li>💗 それぞれの子と初めて歩く：親密度アップ + ✦ ${XW_DUST}</li><li>📍 子によってお気に入りの場所がある。当たるとさらに仲良しに</li><li>🎄 全員と歩く：クリスマスガチャ1回無料${L.wall?" · 獲得済み ✓":left?` · 残り ${left}人`:""}</li></ul>
+   ${L.dress?"":`<p class="xwdp">🎄 同じ子と${XW_NEED}日歩くと（1日1回）、その子のクリスマス衣装がもらえる</p>`}
    <div class="xmw">${W.map(id=>{const n=Math.min(XW_NEED,(L.wn||{})[id]||0),dd=xmasDressed(id),tdy=(L.wd||{})[id]===todayStr();
-     return `<button class="px" data-act="xmaswalk" data-v="${id}">${`<img src="${faceSrc(id,"happy","xmas")}" alt="">`}<b>${esc(G.F[id].name)}</b>${L.dress?(L.walk[id]?"<small class=\"meta\">Already walked</small>":""):dd?"<small class=\"goldt\">Outfit unlocked ✓</small>":`<small class="${tdy?"meta":"goldt"}">Dates ${n}/${XW_NEED}${tdy?" · walked today":""}</small>`}</button>`;}).join("")}</div>`;}
+     return `<button class="px" data-act="xmaswalk" data-v="${id}">${`<img src="${faceSrc(id,"happy","xmas")}" alt="">`}<b>${esc(G.F[id].name)}</b>${L.dress?(L.walk[id]?"<small class=\"meta\">もう一緒に歩いた</small>":""):dd?"<small class=\"goldt\">衣装獲得済み ✓</small>":`<small class="${tdy?"meta":"goldt"}">デート ${n}/${XW_NEED}${tdy?" · 今日はもう歩いた":""}</small>`}</button>`;}).join("")}</div>`;}
 /* v1.91.318 (Man): unlocking the girls' Christmas outfits gets its own popup that says where to change them (a toast was easy to miss) */
 function xDressHTML(){const L=xmasOf(G);if(!L)return "";const one=UI.modal&&UI.modal.one,ids=one?[one]:xmasWalkers(G).slice(0,7);
-  if(one){const f=G.F[one],ring=LOY_SP.includes(one);return `<h2>🎄 Christmas outfit unlocked: ${esc(f.name)}!</h2><div class="xdr"><img src="${faceSrc(one,"happy","xmas")}" alt="${esc(f.name)}"></div>
-   <p>You walked the lights together for ${XW_NEED} days</p><ul class="xwrew">${ring?`<li>🥊 <b>In-ring fight outfit</b> · ${esc(f.name)}'s profile › “Outfit” tab › Christmas Santa outfit ${f.camp==="player"?"":` <small class="meta">(wearable once she's in your camp)</small>`}</li>`:""}
-    <li>🖼 <b>Scene and profile art</b> · the “Christmas” button under the profile picture</li></ul>
-   <div class="row"><button class="btn primary" data-act="xdressall" data-v="${one}">Wear it now</button><button class="btn ghost" data-act="xdressok">Later</button></div>`;}
+  if(one){const f=G.F[one],ring=LOY_SP.includes(one);return `<h2>🎄 クリスマス衣装を獲得：${esc(f.name)}！</h2><div class="xdr"><img src="${faceSrc(one,"happy","xmas")}" alt="${esc(f.name)}"></div>
+   <p>一緒にイルミネーションを見た日数：${XW_NEED}日</p><ul class="xwrew">${ring?`<li>🥊 <b>試合用の衣装</b> · プロフィール${esc(f.name)} › 「衣装」タブ › クリスマスのサンタ衣装${f.camp==="player"?"":` <small class="meta">（ジムにいる時だけ着られる）</small>`}</li>`:""}
+    <li>🖼 <b>場面とプロフィールの絵</b> · プロフィールの絵の下の「クリスマス」ボタン</li></ul>
+   <div class="row"><button class="btn primary" data-act="xdressall" data-v="${one}">今すぐ着る</button><button class="btn ghost" data-act="xdressok">あとで</button></div>`;}
   const go=ids.find(id=>G.F[id].camp==="player"&&LOY_SP.includes(id))||ids.find(id=>G.F[id].camp==="player")||ids[0];
-  return `<h2>🎄 The girls' Christmas outfits are unlocked!</h2><div class="xdr">${ids.map(id=>`<img src="${faceSrc(id,"happy","xmas")}" alt="${esc(G.F[id].name)}">`).join("")}</div>
-   <p>Unlocked for everyone at once. Two ways to wear it:</p>
-   <ul class="xwrew"><li>🥊 <b>In-ring fight outfit</b> · Fighters › tap a fighter › “Outfit” tab › Christmas Santa outfit <small class="meta">(Kati, Mali, Rin, Ploy and Fah, while in your camp)</small></li>
-    <li>🖼 <b>Scene and profile art</b> · the “Christmas” button under the profile picture</li></ul>
-   <div class="row"><button class="btn primary" data-act="xdressall">Dress everyone now</button><button class="btn" data-act="xdressgo" data-v="${go}">Choose one by one</button><button class="btn ghost" data-act="xdressok">Later</button></div>`;}
+  return `<h2>🎄 女の子たちのクリスマス衣装を獲得！</h2><div class="xdr">${ids.map(id=>`<img src="${faceSrc(id,"happy","xmas")}" alt="${esc(G.F[id].name)}">`).join("")}</div>
+   <p>全員分がまとめて解放。着方は2通り</p>
+   <ul class="xwrew"><li>🥊 <b>試合用の衣装</b> · キャラ › 選手をタップ › 「衣装」タブ › クリスマスのサンタ衣装 <small class="meta">（ジムにいるカティ、マリ、リン、プロイ、ファー）</small></li>
+    <li>🖼 <b>場面とプロフィールの絵</b> · プロフィールの絵の下の「クリスマス」ボタン</li></ul>
+   <div class="row"><button class="btn primary" data-act="xdressall">全員に着せる</button><button class="btn" data-act="xdressgo" data-v="${go}">一人ずつ選ぶ</button><button class="btn ghost" data-act="xdressok">あとで</button></div>`;}
 Object.assign(ACT,{
   evxmas:()=>xmasRun(),
   xdressgo:d=>{const id=d.v,f=G.F[id];UI.tab="people";ACT.fighter({id,v:f&&f.camp==="player"&&f.canon&&KIT_MASK[id]?"look":undefined});ACT.plook({v:"xmas"});},
   xdressall:d=>{let n=0;for(const id of (d&&d.v?[d.v]:xmasWalkers(G))){const f=G.F[id];if(!f||!xmasDressed(id))continue;let did=0;
       if(f.camp==="player"&&LOY_SP.includes(id)&&outfitOk(G,f,"xmas")){f.outfit="xmas";did=1;}
       if(f.canon||(f.camp==="player"&&CHAMP_IDS.includes(id))||id==="prod_B"||id==="pailin"){G.pLook=G.pLook||{};G.pLook[id]="xmas";did=1;}if(id==="prod_B"||id==="pailin"){xlOutOf(id);G.xlOut[id]="xmas";}if(did&&G.newLook)delete G.newLook[id];n+=did;}
-    save();toast(`🎄 Christmas outfits on: ${n} dressed · change back in their profile`);ACT.xdressok();},
+    save();toast(`🎄 クリスマス衣装に着替えた人数：${n}人 · プロフィールで元に戻せる`);ACT.xdressok();},
   xdressok:()=>{const M=UI.modal||{},nx=M.next;UI.modal=nx?{type:"xmaswalk"}:null;if(M.one){xopenHub();return;}render();},
   xmasintro:()=>{UI.modal=null;xmasOpening(()=>render());},
   xmasend:d=>{const k=+d.v;UI.modal=null;const steps=[];for(let i=0;i<k;i++)steps.push(...XMAS_END[i]());playScene(steps,()=>render(),{bg:"xmas_school",look:"casual"});},
@@ -291,103 +291,103 @@ Object.assign(ACT,{
   xmaswalk:d=>{const L=xmasOf(G);if(!L||!XMAS_WALK[d.v]||!G.F[d.v])return;UI.modal=null;playScene(xmasWalkScene(d.v),()=>{
     {const id=d.v,td=todayStr();L.wd=L.wd||{};L.wn=L.wn||{};if(L.wd[id]!==td){L.wd[id]=td;L.wn[id]=(L.wn[id]||0)+1;}
      if(!xmasDressed(id)&&L.wn[id]>=XW_NEED){L.dp=L.dp||{};L.dp[id]=1;xmasNewLook([id]);save();UI.modal={type:"xdress",one:id};render();return;}save();}
-    if(!L.wall&&xmasWalkers(G).every(id=>L.walk[id])){L.wall=1;G.xmasFree=(G.xmasFree||0)+1;save();toast("🎄 You walked with everyone! One free Christmas pull");}
+    if(!L.wall&&xmasWalkers(G).every(id=>L.walk[id])){L.wall=1;G.xmasFree=(G.xmasFree||0)+1;save();toast("🎄 全員とイルミネーションを見た！クリスマスガチャ1回無料を獲得");}
     xopenHub();},{bg:"xmas_lights",look:"xmas"});}});
 
 /* ---------- the Christmas gacha machine (xg:1) — 20 Dec – 4 Jan, cards stay in the album for good ---------- */
-const XG_COST=30,XG_PITY=10,XG_HINT="From the Christmas box (festival only, 4 Dec – 4 Jan)";
+const XG_COST=30,XG_PITY=10,XG_HINT="クリスマスガチャで入手（期間 12月4日～1月4日）";
 const XT=(n,f,t)=>({n,f,l:"xmas",t}),XNa=t=>({n:"nar",t}),XB=(f,t)=>({n:"prod_B",f,l:"xmas",t}),XPl=(f,t)=>({n:"pailin",f,l:"xmas",t});
 Object.assign(CARDS,{
- xg_kati_r:{c:"kati",r:"R",xg:1,t:"Wrapped Like Hand Wraps",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("That night's party has a gift-swap draw. Kati finishes wrapping hers first: layer after layer of paper wound round the box, tight as a drum"),
-  XT("kati","happy","I wrapped it like hand wraps before a fight. Three times round the wrist, twice over the knuckles, crossed in the middle. It's not coming off!"),
-  XNa("Ten minutes later Coach Daeng, who drew that box, is trying to open it with his teeth"),
-  XT("kati","flustered","…Manager, could you find Coach a box cutter? It's a little tight")]},
- xg_mali_r:{c:"mali",r:"R",xg:1,t:"Luk Thung Jingle Bells",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Auntie Taew's Bluetooth speaker plays Jingle Bells. Mali listens for two lines, then grabs the karaoke mic"),
-  XT("mali","happy","This line needs a luk thung slide~ Jingle bells, jingle bells, oh-oh-oh-oi~"),
-  XNa("The whole camp sings along. Auntie Taew laughs so hard she has to sit down by the grill"),
-  XT("mali","flustered","Manager, if anyone recorded that, please tell them not to send it to Mali's mum. She'll post it in the village LINE group")]},
- xg_rin_r:{c:"rin",r:"R",xg:1,t:"Santa Has to Be a Team",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("The party's winding down. Rin sits doing sums at a table covered in scraps of wrapping paper. The reindeer antlers on her head wobble every time she presses the calculator"),
-  XT("rin","happy","About two billion kids in the world, one night. Santa would have to hand out over twenty thousand presents a second"),
-  XT("rin","happy","Only one conclusion: Santa can't do it alone. It has to be a team"),
-  XT("rin","flustered","…Just like our camp. That's not me being sentimental. It's a mathematical conclusion")]},
- xg_ploy_r:{c:"ploy",r:"R",xg:1,t:"A Hat and Two Braids",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Ploy's Santa hat falls off every time she leans in for the pork, because her two braids are heavier than the hat"),
-  XT("ploy","pout","…This hat wasn't made for people with long hair"),
-  XNa("Auntie Taew comes up behind her, takes two red hairpins from her shirt pocket and pins the hat to both braids"),
-  XT("ploy","flustered","…Thank you, Auntie. Mum in Korat used to pin it like this too")]},
- xg_fah_r:{c:"fah",r:"R",xg:1,t:"Santa's High Kick",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Someone dares Santa to show off some Muay Thai mid-party. Fah is on her feet at once"),
-  XT("fah","happy","Watch closely! The Santa edition neck kick!"),
-  XNa("Fah's Santa hat flies up and lands right on top of the pine in front of the camp, as if planned. The whole camp applauds"),
-  XT("fah","flustered","…On purpose! Fah kicked the hat up next to the star on purpose! Who said she hit it with her elbow by mistake!")]},
- xg_coach_r:{c:"coach",r:"R",xg:1,face:"coach_xmas_face",t:"The Spare Beard",hint:XG_HINT,bg:"night",need:()=>false,steps:[
-  XNa("Back at camp that evening, Coach Daeng folds the Santa suit into its box, but the fake white beard isn't in the box"),
-  {n:"coach",t:"The beard? I threw it out. Who'd keep a silly thing like that"},
-  XNa("When Coach Daeng digs for a lighter for the mosquito coil, a fluffy tuft of white pokes out of his shirt pocket"),
-  {n:"coach",t:"…In case of next year. Uncle Chan's back still isn't better. Not that I like it"}]},
- xg_kati_sr:{c:"kati",r:"SR",xg:1,t:"The Red Sack Under the Bed",hint:XG_HINT,bg:"night",need:()=>false,steps:[
-  XNa("Before the party you walk past Kati's room. The door's ajar, and a big red cloth sack is poking out of the wooden chest under her bed"),
-  XT("kati","flustered","Ah! Manager! Don't look yet! …Fine, come in. But don't tell anyone"),
-  XT("kati","happy","I saved a little of my fight money every month to buy presents for everyone in camp. Knitted gloves for Ploy — I knitted them myself. A new notebook for Rin. Pink hand wraps for Fah…"),
-  XT("kati","flustered","And this Santa hat I sewed myself, for Coach Daeng, because the school's suit has to go back… but it's a bit lopsided"),
-  {choice:[{t:"\"Wonky like that, he'll love it\"",fx:G=>add(G,"kati","bond",3),then:[XT("kati","happy","Really? Then I won't unpick it. So Coach knows I really made it myself")]},
-   {t:"Help Kati wrap the rest",fx:G=>add(G,"kati","bond",2),then:[XNa("You and Kati sit on the floor wrapping until nearly 8 p.m. She ties the ribbons so tight every one has to be cut with scissors")]}]},
-  XT("kati","flustered","…And the Manager's is at the bottom of the sack. No feeling around for it!")]},
- xg_mali_sr:{c:"mali",r:"SR",xg:1,t:"A Thousand Paper Birds",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("It's late, the party long over. Mali still sits cross-legged on the mat in front of the camp, folding one paper bird after another"),
-  XT("mali","happy","At the school today Mali taught the kids to fold birds. I got so into it I couldn't stop~"),
-  XT("mali","pout","When I was little Mum said if you fold a thousand you get one wish. Mali never finished — I always had to help Mum string garlands to sell first"),
-  {choice:[{t:"Sit down and help Mali fold",fx:G=>add(G,"mali","bond",3),then:[XNa("You fold thirty wonky birds. Mali puts every one of them in the jar with hers. She doesn't throw out a single one")]},
-   {t:"Ask what she'll wish for this year",fx:G=>add(G,"mali","bond",2),then:[XT("mali","flustered","It's a secret~ All I can say is it's about Mum's new house in Chaiya… and one more thing. No asking")]}]},
-  XT("mali","flustered","Manager, tonight Mali got more presents than anyone. No idea why")]},
- xg_rin_sr:{c:"rin",r:"SR",xg:1,t:"The Card She Didn't Calculate",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("While everyone fights over the moo kratha, Rin stands under the fairy lights in a corner of the camp, hugging a handmade card to her chest"),
-  XT("rin","flustered","…This afternoon the kids at the school made cards for Coach Daeng. I tried too. It came out asymmetrical. Nobody should see it"),
-  XT("rin","happy","But statistically, people keep handmade cards about three times longer than shop-bought ones. So I… made you one"),
-  {choice:[{t:"Open it right in front of Rin",fx:G=>add(G,"rin","bond",3),then:[XNa("Inside, in careful handwriting: \"Thank you for never asking why I'm always doing sums.\" Rin turns away so fast the antlers on her head wobble")]},
-   {t:"Keep it to open alone later",fx:G=>add(G,"rin","bond",2),then:[XT("rin","happy","…The right choice. Then I don't have to watch your face while you read it")]}]},
-  XT("rin","flustered","I won't log this card in my work schedule")]},
- xg_ploy_sr:{c:"ploy",r:"SR",xg:1,t:"Christmas in Korat",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
-  XNa("Ploy stands in front of the mall's Christmas tree for a long time, holding a hot cocoa she hasn't drunk"),
-  XT("ploy","happy","In Korat we never had a Christmas tree, just one string of fairy lights Mum wrapped round the post of the house"),
-  XT("ploy","pout","The year Pailin went to Bangkok, half that string stopped working. Nobody fixed it"),
-  {choice:[{t:"Buy Ploy a string of fairy lights",fx:G=>add(G,"ploy","bond",3),then:[XT("ploy","flustered","…I'll wrap them round the post outside my room. I don't need a tree")]},
-   {t:"Ask Ploy to stay and look at the tree a little longer",fx:G=>add(G,"ploy","bond",2),then:[XNa("Ploy finishes her cocoa without a word, but stands half a step closer to you")]}]},
-  XT("ploy","flustered","This year my lights aren't broken anymore")]},
- xg_fah_sr:{c:"fah",r:"SR",xg:1,t:"The Star on the Pine",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Before the party starts, the little pine in front of the camp is already wrapped in lights. Only the star on top is missing. Fah stands, hands on hips, holding a gold paper star"),
-  XT("fah","happy","A little wooden ladder, nobody needs to hold it! Fah can do it herself! A tree this short, she could kick the top!"),
-  XNa("Fah reaches the top rung, and the wooden ladder starts leaning the same way Fah does"),
-  {choice:[{t:"Hold the ladder steady at the bottom",fx:G=>add(G,"fah","bond",3),then:[XT("fah","flustered","Hold it tight! If Fah falls, you catch her! …Not that she wants you to!")]},
-   {t:"Lift Fah so she can place the star from the ground",fx:G=>add(G,"fah","bond",2),then:[XT("fah","flustered","Huh!? Wait! …Fine, it's on! Put me down now! Right now!")]}]},
-  XT("fah","happy","The star on top is Fah, the lights round the tree are everyone else. That's fair!")]},
- xg_by_sr:{c:"prod_B",r:"SR",xg:1,xlg:1,t:"The 24th in the Notebook",hint:XG_HINT,bg:"night",need:()=>false,steps:[
-  XNa("Baiyok sits on the camp's front steps with her thirteenth notebook open. The page for 24 December is still blank"),
-  XB("happy","Every day I write down what I trained and how many times. Today I didn't train. I don't know what to write"),
-  XB("flustered","Grandma used to say that on days with nothing to count, you count the people who smiled at you"),
-  {choice:[{t:"\"Then count today\"",fx:G=>add(G,"prod_B","bond",3),then:[XB("happy","Forty-two kids, plus Teacher Nuch, plus Auntie Taew, plus everyone in camp… plus you")]},
-   {t:"Write one line in her notebook for her",fx:G=>add(G,"prod_B","bond",2),then:[XNa("You write \"Today Baiyok was Santa\". Baiyok reads it and doesn't erase it")]}]},
-  XB("flustered","…I won't tear this page out")]},
- xg_pl_sr:{c:"pailin",r:"SR",xg:1,xlg:1,t:"A Gift With No Data",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
-  XNa("Pailin hands you a small box in silver paper. Under the bow, Ploy's name is written in tiny handwriting"),
-  XPl("happy","Please give this to Ploy. Don't say who it's from"),
-  XPl("flustered","Inside is a string of fairy lights, the same kind Mum used to wrap round the post at our house in Korat… I couldn't find the old kind. There's no data online"),
-  {choice:[{t:"\"Better to give it yourself\"",fx:G=>add(G,"pailin","bond",3),then:[XPl("flustered","…Next year. This year I just want it to get there")]},
-   {t:"Take the box quietly",fx:G=>add(G,"pailin","bond",2),then:[XNa("Pailin nods once, then walks back to the black van without turning round")]}]},
-  XPl("happy","Merry Christmas, manager of Sirichai camp")]},
+ xg_kati_r:{c:"kati",r:"R",xg:1,t:"バンデージ巻きの包み方",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("その夜のパーティーには、くじ引きのプレゼント交換があった。いちばんに包み終わったのはカティ。包み紙が箱に何重にも、ぎっちり巻かれている"),
+  XT("kati","happy","試合前のバンデージと同じ巻き方です。手首に三周、拳に二周、真ん中で交差。絶対に外れません！"),
+  XNa("十分後、その箱を引き当てたクルー・デーンが、歯で開けようとしていた"),
+  XT("kati","flustered","…マネージャー、クルーにカッターを探してあげてください。ちょっときつく巻きすぎました")]},
+ xg_mali_r:{c:"mali",r:"R",xg:1,t:"ルークトゥン風ジングルベル",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("テーウおばさんのスピーカーからジングルベルが流れた。マリは少し聴いてから、カラオケのマイクをつかんだ"),
+  XT("mali","happy","ここはルークトゥンみたいに声をのばすんです～。ジンゴ～ベ～ル、ジンゴ～ベ～ル、オ～ウ～オイ～"),
+  XNa("ジムのみんなが一緒に歌い、テーウおばさんは笑いすぎてムーガタの鍋の横に座り込んだ"),
+  XT("mali","flustered","マネージャー、もし誰かが録画してたら、マリのお母さんには送らないでって言ってください。村のグループに載せられちゃいます")]},
+ xg_rin_r:{c:"rin",r:"R",xg:1,t:"サンタはチームであるべし",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("パーティーも終わりかけ。包み紙の切れ端だらけの机で、リンが計算をしている。電卓を押すたびに、頭のトナカイの角が揺れる"),
+  XT("rin","happy","世界の子どもはおよそ二十億人。一晩で配るなら、サンタは一秒に二万個以上です"),
+  XT("rin","happy","結論は一つ。サンタ一人では不可能です。チームでなければ"),
+  XT("rin","flustered","…私たちのジムみたいに。感動的な意味ではありません。数学的な結論です")]},
+ xg_ploy_r:{c:"ploy",r:"R",xg:1,t:"帽子と二本のおさげ",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("プロイが肉を取ろうとかがむたびに、サンタ帽が落ちる。帽子より二本のおさげのほうが重いのだ"),
+  XT("ploy","pout","…この帽子、髪の長い人のことを考えてないわね"),
+  XNa("テーウおばさんが後ろから来て、胸ポケットから赤いヘアピンを二本出し、帽子を両方のおさげに留めてくれた"),
+  XT("ploy","flustered","…ありがとうございます、おばさん。コラートの母も、よくこうしてくれました")]},
+ xg_fah_r:{c:"fah",r:"R",xg:1,t:"サンタのハイキック",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("パーティーの最中、サンタの技を見せろと誰かが言った。ファーがすぐに立ち上がる"),
+  XT("fah","happy","よーく見てなさい！サンタ版ハイキック！"),
+  XNa("ファーのサンタ帽が飛んで、ジムの前の松の木のてっぺんにすぽっと引っかかった。まるで狙ったみたいに。みんなが拍手した"),
+  XT("fah","flustered","…狙ったの！星の隣に飛ばそうと思って蹴ったの！失敗だって言った人は、ヒジだからね！")]},
+ xg_coach_r:{c:"coach",r:"R",xg:1,face:"coach_xmas_face",t:"予備のひげ",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("夕方ジムに戻ると、クルー・デーンはサンタの衣装をたたんで箱にしまった。でも、白いつけひげだけが箱にない"),
+  {n:"coach",t:"ひげ？捨てた。あんな馬鹿げたもん、誰が取っておくか"},
+  XNa("クルー・デーンが蚊取り線香に火をつけようとライターを探すと、胸ポケットから白くてふわふわの毛がひと束、顔を出した"),
+  {n:"coach",t:"…来年のためだ。ジャンおじさんの腰がまだ治らねえからな。気に入ったわけじゃねえぞ"}]},
+ xg_kati_sr:{c:"kati",r:"SR",xg:1,t:"ベッドの下の赤い袋",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("パーティーの前、カティの部屋の前を通ると、ドアが少し開いていた。ベッドの下の木箱から、大きな赤い布の袋がのぞいている"),
+  XT("kati","flustered","あっ！マネージャー！まだ見ちゃだめです！…もう、入ってください。でも誰にも内緒ですよ"),
+  XT("kati","happy","毎月、賞金を少しずつ貯めて、ジムのみんなにプレゼントを買ったんです。プロイさんには毛糸の手袋。これはわたしが編みました。リンさんには新しいノート、ファーさんにはピンクのバンデージ…"),
+  XT("kati","flustered","それから、このサンタ帽は自分で縫いました。クルー・デーンにです。学校の衣装は返さなきゃいけないので…でも、片方ゆがんじゃって"),
+  {choice:[{t:"「そのゆがみがいいんだよ。クルーはきっと喜ぶ」",fx:G=>add(G,"kati","bond",3),then:[XT("kati","happy","ほんとですか！じゃあ縫い直しません。手作りだって、クルーにわかるように")]},
+   {t:"残りを包むのを手伝う",fx:G=>add(G,"kati","bond",2),then:[XNa("カティと二人、床に座って夜の八時近くまでプレゼントを包んだ。カティのリボンはきつすぎて、一本ずつはさみで切らないといけない")]}]},
+  XT("kati","flustered","…マネージャーの分は袋のいちばん下です。手探りしちゃだめですよ！")]},
+ xg_mali_sr:{c:"mali",r:"SR",xg:1,t:"千羽の折り鶴",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("もう夜も遅い。パーティーはとっくに終わったのに、マリはまだジムの前のござにあぐらをかいて、鶴を一羽、また一羽と折っている"),
+  XT("mali","happy","今日、学校で小さい子に折り鶴を教えたんです。楽しくて止まらなくなっちゃいました～"),
+  XT("mali","pout","千羽折ると願いが一つ叶うって、小さい頃お母さんが教えてくれました。でもマリ、千羽まで折れたことないんです。いつもその前に、売りに行く花輪を作るお手伝いがあって"),
+  {choice:[{t:"座って一緒に折る",fx:G=>add(G,"mali","bond",3),then:[XNa("ゆがんだ鶴を三十羽折った。マリは一羽も捨てずに、自分の鶴と同じ瓶に全部入れてくれた")]},
+   {t:"今年は何をお願いするのか聞く",fx:G=>add(G,"mali","bond",2),then:[XT("mali","flustered","秘密です～。チャイヤーのお母さんの新しいおうちのこと、とだけ言っておきます…あともう一つ。聞いちゃだめです")]}]},
+  XT("mali","flustered","マネージャー、今夜はマリがいちばんたくさんプレゼントをもらった気がします。どうしてでしょうね")]},
+ xg_rin_sr:{c:"rin",r:"SR",xg:1,t:"計算していないカード",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("みんながムーガタの肉を奪い合っている時、リンはジムの隅の電飾の下で、手作りのカードを一枚、胸に抱えて立っていた"),
+  XT("rin","flustered","…昼に、学校の子たちがクルー・デーンにカードを作っていました。真似してみたら、左右対称になりませんでした。誰にも見せるべきではありません"),
+  XT("rin","happy","でも統計では、手作りのカードは市販のカードの三倍ほど長く取っておかれるそうです。だから…あなたに作りました"),
+  {choice:[{t:"リンの前で開いて読む",fx:G=>add(G,"rin","bond",3),then:[XNa("中には丁寧な字で「私がいつも計算している理由を、一度も聞かないでいてくれてありがとう」と書いてあった。リンは顔をそむけ、頭の角が揺れた")]},
+   {t:"あとで一人の時に開ける",fx:G=>add(G,"rin","bond",2),then:[XT("rin","happy","…正しい選択です。読んでいる時のあなたの顔を、見なくて済みます")]}]},
+  XT("rin","flustered","このカードのことは、仕事の表には記録しません")]},
+ xg_ploy_sr:{c:"ploy",r:"SR",xg:1,t:"コラートのクリスマス",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("プロイはデパートの前のツリーを、長いこと見上げていた。手のココアには、まだ口をつけていない"),
+  XT("ploy","happy","コラートのうちには、クリスマスツリーなんてなかった。母が家の柱に巻いた電飾が一本だけ"),
+  XT("ploy","pout","パイリンがバンコクへ行った年、その電飾が半分つかなくなった。誰も直さなかった"),
+  {choice:[{t:"プロイに電飾を一本買う",fx:G=>add(G,"ploy","bond",3),then:[XT("ploy","flustered","…部屋の前の柱に巻くわ。ツリーはなくてもいい")]},
+   {t:"もう少しこのツリーを一緒に見る",fx:G=>add(G,"ploy","bond",2),then:[XNa("プロイは何も言わずにココアを飲み干した。でも、半歩だけこちらに近づいた")]}]},
+  XT("ploy","flustered","今年の私の明かりは、もう消えてないわ")]},
+ xg_fah_sr:{c:"fah",r:"SR",xg:1,t:"松のてっぺんの星",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("パーティーが始まる前。ジムの前の小さな松には電飾が巻かれ、足りないのはてっぺんの星だけ。ファーが金色の紙の星を持って、腰に手を当てている"),
+  XT("fah","happy","こんな木のはしご、誰も押さえなくていい！ファーが一人で上る！この高さならキックでも届くし！"),
+  XNa("ファーがいちばん上の段に着くと、はしごがファーと同じ方向に傾き始めた"),
+  {choice:[{t:"下ではしごを押さえる",fx:G=>add(G,"fah","bond",3),then:[XT("fah","flustered","しっかり押さえてよ！落ちたらあんたが受け止めるの！…受け止めてほしいわけじゃないからね！")]},
+   {t:"ファーを持ち上げて、下から星をつけさせる",fx:G=>add(G,"fah","bond",2),then:[XT("fah","flustered","はあ！？ちょっと！…わ、わかった、つけた！もう下ろして！今すぐ！")]}]},
+  XT("fah","happy","てっぺんの星がファーで、周りの明かりがほかのみんな。うん、公平！")]},
+ xg_by_sr:{c:"prod_B",r:"SR",xg:1,xlg:1,t:"ノートの24日",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("バイヨックがジムの前の階段に座って、十三冊目のノートを開いている。12月24日のページはまだ白い"),
+  XB("happy","毎日、何の練習を何回したか書いてる。今日は練習してない。何を書けばいいかわからない"),
+  XB("flustered","ばあちゃんが前に言ってた。数えるものがない日は、笑ってくれた人を数えなさいって"),
+  {choice:[{t:"「じゃあ、今日を数えてみなよ」",fx:G=>add(G,"prod_B","bond",3),then:[XB("happy","四十二人、ヌット先生も、テーウおばさんも、ジムのみんなも…それから、あなた")]},
+   {t:"ノートに一行書いてあげる",fx:G=>add(G,"prod_B","bond",2),then:[XNa("「今日、バイヨックはサンタだった」と書いた。バイヨックはそれを読んで、消さなかった")]}]},
+  XB("flustered","…このページは、破かない")]},
+ xg_pl_sr:{c:"pailin",r:"SR",xg:1,xlg:1,t:"データのないプレゼント",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("パイリンが銀色の紙に包んだ小さな箱を差し出した。リボンの下に、とても小さな字でプロイの名前が書いてある"),
+  XPl("happy","プロイに渡してもらえますか。誰からかは言わないでください"),
+  XPl("flustered","中は電飾です。母がコラートの家の柱に巻いていたのと同じような…同じ物は見つかりませんでした。ネットにもデータがなくて"),
+  {choice:[{t:"「自分で渡したほうがいいよ」",fx:G=>add(G,"pailin","bond",3),then:[XPl("flustered","…来年にします。今年は、届いてくれればそれで")]},
+   {t:"黙って箱を受け取る",fx:G=>add(G,"pailin","bond",2),then:[XNa("パイリンは一度だけうなずいて、振り返らずに黒いバンへ戻っていった")]}]},
+  XPl("happy","メリークリスマス、シリチャイジムのマネージャーさん")]},
  xg_team_ssr:{c:"kati",r:"SSR",xg:1,t:"シリチャイジムのサンタ",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("On New Year's Eve everyone sits round the moo kratha in front of the camp again, a red box of names beside them"),
-  {n:"coach",l:"xmas",t:"Gift swap draw! No complaining about what you get. I stuck to the 150-baht budget"},
-  XT("fah","happy","Fah got Coach Daeng's! …Two rolls of hand wraps. Coach, that's training gear, not a present!"),
-  XT("rin","happy","I got Mali's: dried jasmine in a glass jar labelled \"Our camp's scent\" …full marks"),
-  XT("ploy","flustered","…Kati's: hand-knitted gloves. The left thumb's a bit longer than the right. I'll wear them every day"),
-  XT("mali","happy","Mali got Rin's! A training planner… but every Sunday page says \"day off\"~"),
-  XT("kati","flustered","And I got the Manager's… I'm not telling what it is. I'm keeping it"),
-  {n:"coach",l:"xmas",t:"Come on, squeeze in, I'll take it… no need to put me in it. My face breaks cameras"},
-  XNa("Coach Daeng's phone flash goes off: the first group photo of the Sirichai girls in Santa outfits. Everyone throws up a peace sign, except Ploy, who manages half of one")]}});
+  XNa("大みそかの夜。みんなはまたジムの前でムーガタの鍋を囲んだ。そばには、くじの入った赤い箱が一つ"),
+  {n:"coach",l:"xmas",t:"くじ引きでプレゼント交換だ。気に入らなくても文句は言うなよ。ワシの予算は百五十だ"},
+  XT("fah","happy","ファー、クルー・デーンの当てた！…バンデージ二巻き。クルー、これ練習用品でしょ、プレゼントじゃないわよ！"),
+  XT("rin","happy","私はマリのです。ガラス瓶に入った乾燥ジャスミン。ラベルに「わたしたちのジムの匂い」…満点です"),
+  XT("ploy","flustered","…カティのだった。手編みの毛糸の手袋。左の親指が右より少し長い。毎日使うわ"),
+  XT("mali","happy","マリはリン先輩のです！練習表のノート…でも中を見たら、日曜のページが全部「お休み」って書いてあります～"),
+  XT("kati","flustered","わたしはマネージャーのが当たりました…何だったかは言いません。大事にしまっておきます"),
+  {n:"coach",l:"xmas",t:"ほら、もっと寄れ。ワシが撮ってやる…ワシは入らなくていい。カメラが壊れる"},
+  XNa("クルー・デーンのスマホのフラッシュが光った。シリチャイジムの女の子たちの、サンタ衣装での初めての集合写真。みんなピースをしている。プロイだけは、半分くらいのピースで")]}});
 Object.assign(CARD_ART,{xg_kati_sr:{f:"sr_xg_kati",at:1},xg_mali_sr:{f:"sr_xg_mali",at:1},xg_rin_sr:{f:"sr_xg_rin",at:1},xg_ploy_sr:{f:"sr_xg_ploy",at:1},xg_fah_sr:{f:"sr_xg_fah",at:2},
  xg_by_sr:{f:"sr_xg_by",at:1},xg_pl_sr:{f:"sr_xg_pl",at:1},xg_team_ssr:{f:"ssr_xg_team",at:8}});
 const xmasPool=G=>Object.keys(CARDS).filter(k=>CARDS[k].xg&&cardOpen(G,k));
@@ -397,9 +397,9 @@ function xmasPull(G){const free=(G.xmasFree||0)>0;if(!xmasOn()||(!free&&(G.dust|
   let L=by(r);if(pity){const nw=L.filter(k=>!G.cards[k]);if(nw.length)L=nw;}if(!L.length)L=by("R");if(!L.length)L=by("N");const id=L[Math.floor(srand(G,G.xgPulls*97+7)*L.length)];
   const o=G.cards[id];let res;if(!o){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};res={id,isNew:true};}else{o.n=(o.n||1)+1;o.spare=(o.spare||0)+1;res={id,spare:o.spare,canUp:(o.lv||1)<3};}
   res.xmas=1;return res;}
-function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div class="gacha loyg xmg-box soon"><span><b class="goldt">Christmas box</b> <small>Open 4 Dec to 4 Jan · Christmas cards ${all} cards · save up stardust for it</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens 4 Dec</button></div>`;
+function xmasGachaHTML(){const all=xmasPool(G).length;if(xmasSoon())return `<div class="gacha loyg xmg-box soon"><span><b class="goldt">クリスマスガチャ</b> <small>12月4日～1月4日 · クリスマス衣装カード ${all}枚 · 星のかけらをためておこう</small></span><button class="btn sm" disabled aria-disabled="true">🔒 12月4日スタート</button></div>`;
   if(!xmasOn())return "";const own=xmasPool(G).filter(k=>(G.cards||{})[k]).length,free=G.xmasFree||0;
-  return `<div class="gacha loyg xmg-box"><span><b class="goldt">Christmas box</b> <small>Open until 4 Jan only · Christmas cards ${own}/${all} 種類 · SSR確定まであと ${Math.max(1,XG_PITY-(G.xgPity||0))}回${free?` · free pull ${free}回`:""}</small></span><button class="btn sm gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${free?"無料":XG_COST+"✦"}</button></div>`;}
+  return `<div class="gacha loyg xmg-box"><span><b class="goldt">クリスマスガチャ</b> <small>1月4日まで限定 · クリスマス衣装カード ${own}/${all} 種類 · SSR確定まであと ${Math.max(1,XG_PITY-(G.xgPity||0))}回${free?` · 無料 ${free}回`:""}</small></span><button class="btn sm gold" data-act="gopen" data-v="xmas">🎄 クリスマスガチャ ${free?"無料":XG_COST+"✦"}</button></div>`;}
 
 /* ---------- v1.91.288 (Man): the Christmas Day brawl with the Gold Helmet's fake Santas + Tum the reindeer thief ----------
    Both open once the school party is done (L.runs>0). The fake Santas: three bouts in a row from 25 Dec (once a real day),
@@ -411,7 +411,7 @@ const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="unde
 /* v1.91.474 (Man, 15 Dec): PostHog showed 13 of 17 players hand out gifts on one day only, so the round-up never opened for them — reaching the top step is enough now */
 const XG_DAYS=1,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
 const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=xgangFrom());
-const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}”".replace("{t}",XMAS_TIERS[2].n);
+const xgNeed=()=>((xgL()||{}).tier||0)>=3?"明日また配りに来る":"配達ランク「{t}」に到達".replace("{t}",XMAS_TIERS[2].n);
 const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
 const xtumReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&L.tday!==todayStr();};
@@ -423,69 +423,69 @@ function xmasFoe(G,f,kind,mul,name,sprite,id,lv,tint){const K=QK[kind],target=Ma
   const o=baseFighter(id,{name,full:name,div:"X",camp:"quest",color:K.color,potential:t+2,a});o.vet=Math.min(12,Math.max(0,target-ovr(a)));
   o.nlsk=QSK.gang.slice(0,lv);o.sprite=sprite;if(tint!=null)o.tintHue=tint;o.kind=kind;o.grp="gang";o.lvl=campLv(G)+lv;o.fatigue=0;o.morale=70;G.F[id]=o;return id;}
 const xmasPool2=()=>{const R=roster(G).filter(f=>!f.injury);return R.length?R:roster(G);};
-const xSay=(id,f,t)=>G.F[id]&&G.F[id].canon?{n:id,f,l:"xmas",t}:{n:"nar",t:`${G.F[id]?G.F[id].name:""} steps into the ring`};
+const xSay=(id,f,t)=>G.F[id]&&G.F[id].canon?{n:id,f,l:"xmas",t}:{n:"nar",t:`${G.F[id]?G.F[id].name:""}リングに上がる`};
 /* the gang */
 /* v1.91.288 (Man): the gang has been beaten before, so they don't call anyone out — they try to blend into the crowd and slip away,
    get spotted and cornered by the old city wall, and only then fight their way out. No ring: the bouts happen on the square itself.
    Man: run it like the Loy Krathong gauntlet he liked — nine helmets in Santa suits, three girls, three bouts each in a row,
    health and stamina only partly back between bouts, the next girl steps in when one falls; score tiers bronze / silver / gold (gold needs the boss). */
 const XLAD=["gang1","gang1","gang2","gang2","gang3","gang3","gang4","gang6","gang5"];
-const XSANTA={gang1:"Fake Santa, Red Helmet",gang2:"Fake Santa, Black Jacket",gang3:"Fake Santa, Black-and-Red Helmet",gang4:"Silver Helmet Santa",gang6:"Black-and-Gold Helmet Santa",gang5:"Boss Gold Helmet (Golden Santa)"};
-const XG_TAUNT={gang1:"I'm just a regular Santa! …Don't believe me? Fine. You'll have to catch me first!",gang2:"This leather jacket under the Santa suit is roasting. Don't make me take it off!",
- gang3:"A lieutenant like me never runs! …That was just walking fast",gang4:"A silver helmet under the Santa hat. I polished it all night for this. Not one punch mark",
- gang6:"To get to the boss you go through his right hand first. A Santa suit doesn't make me any nicer"};
-const XG_BOSS_IN=[{n:"nar",t:"His goons sit slumped on the brick ground. Boss Gold Helmet rips off his fake beard and tosses it, clamping the donation box tight under his arm"},
- {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"Last year I lost to your camp by the river! Tonight I'm not giving up a single box!"}];
+const XSANTA={gang1:"ニセサンタ 赤ヘルメット",gang2:"ニセサンタ 黒ジャケット",gang3:"ニセサンタ 黒赤ヘルメット",gang4:"銀ヘルメットのサンタ",gang6:"金黒ヘルメットのサンタ",gang5:"金ヘルメットの親分（黄金サンタ）"};
+const XG_TAUNT={gang1:"オレはただのサンタだって！…信じない？いいさ、捕まえられるもんなら捕まえてみな！",gang2:"サンタの服の下の革ジャンが、もう暑くて死にそうなんだよ。脱がせる気か！",
+ gang3:"副団長のこの俺が逃げるわけないだろ！…さっきのは早歩きだ",gang4:"サンタ帽の下の銀ヘルメット、今夜のために一晩中磨いたんだ。パンチの跡をつけるなよ",
+ gang6:"親分のところへ行くには、まず右腕の俺を倒してからだ。サンタの服を着たって優しくはならねえぞ"};
+const XG_BOSS_IN=[{n:"nar",t:"子分たちは力尽きてレンガの上に座り込んだ。金ヘルメットの親分はつけひげをむしり取って投げ捨て、募金箱を脇にしっかり抱え込んだ"},
+ {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"去年は川辺でてめえらのジムに負けた！今夜こそ、この箱は渡さねえぞ！"}];
 const XG_TIERS=[["gold","金",1200,60,5000],["silver","お金",800,40,2000],["bronze","銅",400,20,0]];
 const xgTier=(sc,boss)=>{for(const T of XG_TIERS)if(sc>=T[2]&&(T[0]!=="gold"||boss))return T;return null;};
-const XGANG_REPLY={kati:"That money belongs to the kids at the school! Give it back right now!",mali:"What kind of Santa takes kids' money~? Mali'll deliver your present by elbow",
- rin:"No foundation registration number, no receipts. Three laws broken. Too late to run",ploy:"…That way's a dead end. Don't bother running",fah:"Running again?! Fah'll kick your beard off right here in the square!",
- prod_B:"I've counted what you collected: thirty-two thousand four hundred baht. I'm getting every baht back",pailin:"The data says real Santas don't wear motorbike helmets"};
-const XGANG_IN=[{n:"nar",bg:"xmas_gate",t:"Saturday night, the square at Tha Phae Gate is packed with people out to see the lights. Several Santas walk round with red donation boxes labelled \"Help the kids of Ban Doi Hom School\""},
- {n:"npc",who:"テーウおばさん",t:"Wait… Ban Doi Hom School? Teacher Nuch never mentioned anyone collecting for them"},
- {n:"rin",f:"pout",l:"xmas",t:"The middle Santa's hat bulges oddly. Under it is something round and hard… and gold"},
- {n:"nar",t:"That Santa turns and sees you, then quickly turns away, pulls his hat down over his eyes and whispers to the Santa beside him"},
- {n:"npc",who:"Fake Santa",img:"gang5_xmas",t:"(quietly) Sirichai camp…! Split up, act natural, walk slowly, don't run. Just regular Santas. Ho… ho…"},
- {n:"nar",t:"The Santa gang slowly slip into the crowd, boxes clutched tight, but every way out is blocked by people looking at the lights. They back up until they hit the city wall"},
- {n:"npc",who:"Black-and-Gold Helmet Santa",img:"gang4_xmas",t:"Boss! There's a wall behind us! We're trapped!"},
- {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"…Fine! We're caught anyway! One at a time — whoever breaks through, grab the boxes and run!"},
- {n:"coach",l:"xmas",t:"The crowd's made a circle already, no ring needed. Send three in, three each. When one runs out of gas, the next takes over"}];
+const XGANG_REPLY={kati:"それは学校の子どもたちのお金です！今すぐ返してください！",mali:"子どものお金を取るサンタなんて、どこにいるんですか～。マリからのプレゼントは、ヒジです",
+ rin:"箱に団体の登録番号がない。領収書もない。違反は三件です。もう逃げられません",ploy:"…そっちは行き止まりよ。走っても無駄",fah:"また逃げるの！広場の真ん中で、そのひげ蹴り飛ばしてやる！",
+ prod_B:"あなたたちが集めたお金は数えた。三万二千四百バーツ。全部返してもらう",pailin:"データによると、本物のサンタはヘルメットをかぶりません"};
+const XGANG_IN=[{n:"nar",bg:"xmas_gate",t:"土曜の夜。ターペー門の広場は、イルミネーションを見に来た人でいっぱいだ。何人ものサンタが赤い募金箱を持って歩いている。箱には「ドイホーム村の学校の子どもたちのために」とある"},
+ {n:"npc",who:"テーウおばさん",t:"待ってください…ドイホーム村の学校？募金を頼んだなんて、ヌット先生は言ってませんでしたよ"},
+ {n:"rin",f:"pout",l:"xmas",t:"真ん中のサンタの帽子、不自然にふくらんでいます。下に丸くて硬いものが…金色の"},
+ {n:"nar",t:"そのサンタはこちらに気づくと、慌てて背を向け、帽子を目深にかぶり直して、隣のサンタに何かささやいた"},
+ {n:"npc",who:"ニセサンタ",img:"gang5_xmas",t:"（小声で）シリチャイジムだ…！散れ。自然にしろ。ゆっくり歩け、走るな。普通のサンタのふりだ。ホー…ホー…"},
+ {n:"nar",t:"サンタの一団は募金箱を抱えたまま、少しずつ人ごみに紛れていく。だが出口はどこも見物客でふさがっていて、とうとう城壁まで追い詰められた"},
+ {n:"npc",who:"金黒ヘルメットのサンタ",img:"gang4_xmas",t:"親分！後ろは壁です！もう逃げられません！"},
+ {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"…いいだろう！どうせバレたんだ！一人ずつかかれ。突破できたやつは、箱を抱えて全部持って逃げろ！"},
+ {n:"coach",l:"xmas",t:"もう人だかりが輪になってやがる。リングなんざいらねえ。三人出すぞ。一人三戦だ。力尽きたら次の者が引き継げ"}];
 /* later nights: the gang tries a new disguise each time, gets spotted again */
-const XGANG_RE=[["The fake Santas move to another corner of the square to collect, now wearing sunglasses over their Santa hats","I'm not the boss! I'm Sunglasses Santa! …Damn, they recognised me again! Surround them!"],
- ["The fake Santas' donation box now says \"Help Tha Phae's Stray Cats\", but the one holding it still wears a motorbike helmet under his Santa hat","Cats need to eat too! …Don't look at me like that! Get 'em!"],
- ["The fake Santa gang is back, this time the whole gang dressed as reindeer","Tum said the reindeer costume was the best disguise! …Tum lied to me!"],
- ["It's New Year now, and the fake Santas have switched to god-of-fortune costumes. Same box, fresh coat of gold paint","I changed outfits! I changed festivals! How do you still recognise me?!"]];
+const XGANG_RE=[["ニセサンタたちは広場の別の角に移って募金中。今度はサンタ帽の上に黒いサングラス","俺様は親分じゃねえ！サングラスのサンタだ！…くそっ、またバレた！囲め！"],
+ ["ニセサンタの募金箱が「ターペーの野良猫のために」に変わった。でも持っている人は、サンタ帽の下にまだヘルメットをかぶっている","猫だって飯を食うんだよ！…そんな目で見るな！かかれ！"],
+ ["ニセサンタ団がまた現れた。今度は全員トナカイの格好だ","トナカイならいちばん自然だってトゥムが言ったんだ！…トゥムのやつ、だましやがったな！"],
+ ["年が明けて、ニセサンタは福の神の衣装に変わった。箱は同じ。金色に塗り直してある","衣装を変えたぞ！季節も変わったぞ！なんでまだわかるんだよ！"]];
 const xgangIntro=L=>{if(!L.gtry)return XGANG_IN;const R=XGANG_RE[(L.gtry-1)%XGANG_RE.length];
-  return [{n:"nar",bg:"xmas_gate",t:R[0]},{n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:R[1]},{n:"coach",l:"xmas",t:"Same three as before. Go"}];};
-const XGANG_WIN=[{n:"nar",bg:"xmas_gate",t:"Boss Gold Helmet hits the brick ground. His fake beard flies off and catches on the Christmas tree. The crowd round the square bursts into applause"},
- {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"The donation boxes… take them! Take them all! But you're not getting my helmet!"},
- {n:"npc",who:"テーウおばさん",t:"I've called Teacher Nuch! All the money's going on school shoes for every kid in the school!"},
- {n:"coach",l:"xmas",t:"…Ho ho ho, this year the Sirichai Santas give out presents twice"}];
-const XGANG_LOSE=[{n:"nar",bg:"xmas_gate",t:"The fake Santa gang pushes through the crowd and escapes with the donation boxes into a lane by the wall"},
- {n:"npc",who:"テーウおばさん",t:"Never mind, dear. That money won't even cover his helmet. He'll be back collecting in this square for sure. I'll come lie in wait with you"}];
+  return [{n:"nar",bg:"xmas_gate",t:R[0]},{n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:R[1]},{n:"coach",l:"xmas",t:"いつも通り三人だ。行くぞ"}];};
+const XGANG_WIN=[{n:"nar",bg:"xmas_gate",t:"金ヘルメットの親分がレンガの上に倒れ、つけひげが飛んでクリスマスツリーに引っかかった。広場の人だかりから大きな拍手が起こる"},
+ {n:"npc",who:"金ヘルメットのボス",img:"gang5_xmas",t:"募金箱は…持ってけ！全部持ってけ！でもヘルメットは渡さねえ！"},
+ {n:"npc",who:"テーウおばさん",t:"ヌット先生には電話しておいたよ！お金は全部、学校の子どもたちみんなの靴になるんだって！"},
+ {n:"coach",l:"xmas",t:"…ホー、ホー、ホー。今年のシリチャイジムのサンタは、二回も配ったな"}];
+const XGANG_LOSE=[{n:"nar",bg:"xmas_gate",t:"ニセサンタ団は人だかりを突破し、募金箱を抱えて城壁の横の路地に消えた"},
+ {n:"npc",who:"テーウおばさん",t:"大丈夫よ。あれっぽっちじゃヘルメット代にもならないからね。きっとまたこの広場に集めに来るわ。おばさんも一緒に張り込むよ"}];
 function xgangHTML(){const L=xmasOf(G);if(!L)return "";const R=L.grun;
-  const head=`<h2>🎅 Round Up the Fake Santas · Tha Phae Gate</h2><p class="meta">Three fighters, three fights each in a row. Strength doesn't fully refill between fights; when one loses, the next steps in · The last fight is Boss Gold Helmet (3 rounds) · No injuries · Everyone fights in Santa outfits</p>`;
+  const head=`<h2>🎅 ニセサンタ包囲作戦 · ターペー門</h2><p class="meta">三人で、一人3連戦。試合の間に体力は全回復しない。負けたら次の選手に交代 · 最後の相手は金ヘルメットの親分（3ラウンド） · けがなし · 全員サンタ衣装で戦う</p>`;
   const ladder=cur=>`<div class="gl">${XLAD.map((k,i)=>{const lg=R&&R.log[i];const st=lg?(lg.res==="W"?"ok":lg.res==="D"?"dr":"ng"):R&&i===cur?"now":"";
     return `<div class="glr ${st}"><canvas width="40" height="40" data-qsprite="${QK[k].sprite}_xmas"></canvas><span><b>${i+1}. ${esc(XSANTA[k])}</b><small>${lg?lg.txt:R&&(R.done||i<cur)?"飛ばす（前の選手が敗退）":i===8?"ボス · 3ラウンド":"2ラウンド"}</small></span><i>${lg?(lg.res==="W"?"+"+lg.pts:lg.res==="D"?"+"+lg.pts:"✕"):""}</i></div>`;}).join("")}</div>`;
   if(!R){const pool=xmasPool2(),P=L.gpick||[],need=Math.min(3,pool.length);
     return head+`<p><b>選手の順番を選ぶ</b> <small class="meta">（${P.length}/${need}）出場する順にタップ</small></p><div class="gpick">${pool.map(f=>{const i=P.indexOf(f.id);
       return `<button class="gpk ${i>=0?"on":""}" data-act="xgpick" data-v="${f.id}">${faceImg(f)}<span><b>${esc(f.name)}</b><small>Lv.${f.lvl}</small></span>${i>=0?`<i>${i+1}</i>`:""}</button>`;}).join("")}</div>
       ${pool.length<3?`<p class="meta">ジムの選手が3人未満のため、同じ選手が再び出場する（出場し直すたびに体力は満タン）</p>`:""}
-      <div class="center endbtns"><button class="btn primary" data-act="xgstart" ${P.length<need?"disabled":""}>Start the round-up</button><button class="btn" data-act="closeModal">Later</button></div>
-      <p class="meta">First-time reward for each tier: Bronze ${XG_TIERS[2][2]}+ stardust ✦ ${XG_TIERS[2][3]} · money ${XG_TIERS[1][2]}+ stardust ✦ ${XG_TIERS[1][3]} + ${fmt(XG_TIERS[1][4])} · 金 ${XG_TIERS[0][2]}+ and beat the boss: stardust ✦ ${XG_TIERS[0][3]} + ${fmt(XG_TIERS[0][4])}${L.gbest?` · Best ${L.gbest}`:""}</p>${ladder(-1)}`;}
-  if(R.done){const T=xgTier(R.score,R.boss);return head+`<div class="gres2"><p class="meta">合計得点</p><p class="gsc num">${R.score}</p>${T?`<span class="pill gold">Tier ${T[1]}</span>`:`<span class="pill">まだ賞に届いていない（銅 ${XG_TIERS[2][2]})</span>`}
-    ${(R.got||[]).length?`<ul class="glist">${R.got.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<p class="meta">最高 ${L.gbest||0} · Gold needs ${XG_TIERS[0][2]}+ and beat Boss Gold Helmet</p></div>
-    <div class="center endbtns"><button class="btn primary" data-act="xgretry">Round them up again</button><button class="btn" data-act="closeModal">Close</button></div>${ladder(-1)}`;}
+      <div class="center endbtns"><button class="btn primary" data-act="xgstart" ${P.length<need?"disabled":""}>包囲を始める</button><button class="btn" data-act="closeModal">あとで</button></div>
+      <p class="meta">各ランクの初回報酬：ブロンズ ${XG_TIERS[2][2]}+ 星のかけら ✦ ${XG_TIERS[2][3]} · シルバー ${XG_TIERS[1][2]}+ 星のかけら ✦ ${XG_TIERS[1][3]} + ${fmt(XG_TIERS[1][4])} · 金 ${XG_TIERS[0][2]}+ かつ親分を倒す 星のかけら ✦ ${XG_TIERS[0][3]} + ${fmt(XG_TIERS[0][4])}${L.gbest?` · 自己ベスト ${L.gbest}`:""}</p>${ladder(-1)}`;}
+  if(R.done){const T=xgTier(R.score,R.boss);return head+`<div class="gres2"><p class="meta">合計得点</p><p class="gsc num">${R.score}</p>${T?`<span class="pill gold">ランク${T[1]}</span>`:`<span class="pill">まだ賞に届いていない（銅 ${XG_TIERS[2][2]})</span>`}
+    ${(R.got||[]).length?`<ul class="glist">${R.got.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<p class="meta">最高 ${L.gbest||0} · ゴールドは ${XG_TIERS[0][2]}+ かつ金ヘルメットの親分を倒すこと</p></div>
+    <div class="center endbtns"><button class="btn primary" data-act="xgretry">もう一度包囲する</button><button class="btn" data-act="closeModal">閉じる</button></div>${ladder(-1)}`;}
   const f=G.F[R.order[R.slot]];
   return head+`<div class="gnow"><p class="meta">得点 <b class="goldt num">${R.score}</b> · 選手 ${R.slot+1}/3 · 試合 ${R.k+1}/9</p>
     <div class="gcur">${faceImg(f)}<span><b>${esc(f.name)}</b><small>体力 ${Math.round(R.hp)} · スタミナ ${Math.round(R.sta)}</small><div class="meter"><i style="--v:${clamp(R.hp,0,100)}%;--bc:${R.hp>50?"var(--green)":R.hp>25?"var(--warn)":"var(--red)"}"></i></div></span></div></div>
-    <div class="center endbtns"><button class="btn primary" data-act="xgfight">Take fight ${R.k+1}</button><button class="btn" data-act="xgquit">Call it (keep your score)</button></div>${ladder(R.k)}`;}
+    <div class="center endbtns"><button class="btn primary" data-act="xgfight">次の試合へ：第${R.k+1}戦</button><button class="btn" data-act="xgquit">ここで終える（スコアは残る）</button></div>${ladder(R.k)}`;}
 /* lines between bouts: the corner story on the first bout, each helmet's first taunt, the hand-over when the next girl steps in, the boss's own entrance */
 function xgBanter(L,R,f){const S=[],kind=XLAD[R.k];R.seenK=R.seenK||{};
   if(R.k===0&&R.j===0&&!R.intro){R.intro=1;S.push(...xgangIntro(L));L.gtry=(L.gtry||0)+1;}
   if(R.slot>0&&R.j===0){const pid=R.order[R.slot-1],p=G.F[pid];if(p&&pid!==f.id){const prev=R.log[R.k-1],lost=!prev||prev.res==="L";
-    S.push(LOY_OUT[pid]?{n:pid,f:lost?"sad":"happy",l:"xmas",t:LOY_OUT[pid][lost?0:1]}:{n:"nar",t:`${p.name} steps out of the circle and tags in the next fighter`});
-    S.push(LOY_IN[f.id]?{n:f.id,f:"angry",l:"xmas",t:LOY_IN[f.id]}:{n:"nar",t:`${f.name} steps into the circle`});}}
+    S.push(LOY_OUT[pid]?{n:pid,f:lost?"sad":"happy",l:"xmas",t:LOY_OUT[pid][lost?0:1]}:{n:"nar",t:`${p.name}が輪から下がり、タッチして交代`});
+    S.push(LOY_IN[f.id]?{n:f.id,f:"angry",l:"xmas",t:LOY_IN[f.id]}:{n:"nar",t:`${f.name}が輪の真ん中へ`});}}
   if(!R.seenK[kind]){R.seenK[kind]=1;
     if(kind==="gang5"){S.push(...XG_BOSS_IN);S.push(XGANG_REPLY[f.id]?xSay(f.id,"angry",XGANG_REPLY[f.id]):{n:"nar",t:`${f.name}答えず、ただガードを上げる`});}
     else S.push({n:"npc",who:XSANTA[kind],img:QK[kind].sprite+"_xmas",t:XG_TAUNT[kind]});}
@@ -495,9 +495,9 @@ function xgNextSlot(L,R){R.slot++;R.j=0;R.k=R.slot*3;R.hp=100;R.sta=100;if(R.slo
 function xgFinish(L,R){R.done=true;if(L.gpd!==todayStr()){L.gpd=todayStr();xpAdd(G,Math.min(250,Math.floor(R.score/6)),"ニセサンタ包囲作戦");} /* joy points once a day; replays stay free */L.gruns=(L.gruns||0)+1;L.gbest=Math.max(L.gbest||0,R.score);R.got=[];L.gtiers=L.gtiers||{};
   const T=xgTier(R.score,R.boss);
   if(T){for(const X of XG_TIERS.slice(XG_TIERS.indexOf(T)))if(!L.gtiers[X[0]]){L.gtiers[X[0]]=1;G.dust=(G.dust||0)+X[3];G.cash+=X[4];G.rep+=X[0]==="gold"?1:.3;
-      R.got.push(`Tier ${X[1]} first time: stardust ✦ +${X[3]}${X[4]?` · money +${fmt(X[4])}`:""}`);
-      {const d=XG_MED_DEC[X[0]];if(d&&xUnlockDec(d[0],d[1]))R.got.push(`🏮 Camp decor “${CAMP_DECOR[d[0]].items[d[1]].name}”`);}}
-    if(!R.got.length&&L.gdd!==todayStr()){L.gdd=todayStr();G.dust=(G.dust||0)+5;R.got.push("First round-up of the day: stardust ✦ +5");}}
+      R.got.push(`ランク${X[1]}初回：星のかけら ✦ +${X[3]}${X[4]?` · お金 +${fmt(X[4])}`:""}`);
+      {const d=XG_MED_DEC[X[0]];if(d&&xUnlockDec(d[0],d[1]))R.got.push(`🏮 ジムの飾り「${CAMP_DECOR[d[0]].items[d[1]].name}”`);}}
+    if(!R.got.length&&L.gdd!==todayStr()){L.gdd=todayStr();G.dust=(G.dust||0)+5;R.got.push("今日最初の包囲：星のかけら ✦ +5");}}
   if(R.boss)L.gwin=(L.gwin||0)+1;
   for(let i=0;i<9;i++)delete G.F["q_evloy_"+i];save();
   const sc=R.boss?XGANG_WIN:XGANG_LOSE;R.endSeen=0;
@@ -511,48 +511,48 @@ function xgAfter(){const L=xmasOf(G),R=L&&L.grun,F=LASTF;if(!R||!F){UI.modal={ty
   else{R.hp=Math.min(100,Math.max(0,F.A.hp)+20);R.sta=Math.min(100,Math.max(0,F.A.sta)+20);R.j++;R.k++;if(R.k>=9)xgFinish(L,R);else if(R.j>=3)xgNextSlot(L,R);}
   save();if(!R.done){UI.modal={type:"xmasgang"};render();}}
 /* Tum (green balaclava) and his little brother Tuy (red balaclava, the tougher one — same as Loy Krathong) take turns: one reindeer a night, Man's portraits and sprites */
-const XTUM={name:"Tum the Reindeer",img:"thief_xmas",sprite:"thief_xmas",
- pre:[{n:"nar",bg:"camp_night",t:"Late at night, bells jingle behind the camp. A shadow with two antlers is dragging a red sack of presents toward the fence"},
-  {n:"npc",who:"テーウおばさん",t:"Tum!! Diving for krathong coins wasn't enough, now you dress up as a reindeer to steal Christmas presents!"},
-  {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"Santa has reindeer to pull the sleigh, right?! I'm a reindeer, so I can pull stuff too! Want it back? Come get it!"}],
- re:[["Tum is back again, this time with three more bells tied round his neck","I'm the lead reindeer! The bells show the way, not that I'm coming!"],
-  ["Tum stands outside the camp holding a paper sign: \"Reindeer will mind your presents\"","I'm here to help deliver them! Every Santa needs a reindeer!"],
-  ["Tum has repainted his red nose with somebody's lipstick","Tonight I'm Rudolph! The real red-nosed reindeer gets the biggest present!"],
-  ["Tum turns up in a freshly washed reindeer suit, smelling of fabric softener","Auntie Taew hired me to wash dishes, so I washed them! But after that I was gonna take the sack with me!"]],
- win:[{n:"nar",bg:"camp_night",t:"Tum lands hard on his backside, antlers knocked sideways. The sack rolls back"},
-  {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"…I just wanted a present too. Nobody's ever given me one, not one year"},
-  {n:"npc",who:"テーウおばさん",t:"Well then! Sit down for moo kratha with us tonight, come help me wash dishes at the stall tomorrow, and then go find yourself a proper job!"}],
- lose:[{n:"nar",bg:"camp_night",t:"Tum leaps the fence. The sack rips on the way and presents scatter down the lane"},
-  {n:"npc",who:"Tum the Reindeer",img:"thief_xmas",t:"Hey! Those are mine!! …I'll be back tomorrow!"},{n:"npc",who:"テーウおばさん",t:"We got almost everything back, dear. It's fine"}]};
-const XTUY={name:"Tuy the Reindeer",img:"thief2_xmas",sprite:"thief2_xmas",
- pre:[{n:"nar",bg:"camp_night",t:"Tonight the bell behind the camp rings again, but this reindeer wears a red knitted balaclava and stands on the pile of presents, finger to his lips"},
-  {n:"npc",who:"テーウおばさん",t:"Tuy, Tum's little brother! His brother gets caught every night, so they've sent the little one again!"},
-  {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"Shh… brother Tum's soft. A real reindeer is quiet like me. Come and get it back if you're so tough!"}],
- re:[["Tuy is back, this time with a green cloth sack twice the size of his brother's","Brother Tum's sack is too small, so I brought a big one. One trip and done!"],
-  ["Tuy creeps in over the roof, the bell at his neck wrapped in cloth so it won't ring","No bells this time! …How did you know?! Oh, the antlers caught the fairy lights"],
-  ["Tuy came with brother Tum, but Tum is washing dishes at Auntie Taew's stall and won't join him","Brother Tum's quit! One plate of moo kratha and he went soft! I won't!"]],
- win:[{n:"nar",bg:"camp_night",t:"Tuy falls flat on his back, red balaclava sliding down over his eyes. The sack slips from his hands and rolls back"},
-  {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"…Fine, fine, I give up. But can I have moo kratha like brother Tum got?"},
-  {n:"npc",who:"テーウおばさん",t:"Both brothers! Tomorrow you can both go wash dishes!"}],
- lose:[{n:"nar",bg:"camp_night",t:"Tuy steps off the wall and hops the fence without a sound. Half the sack of presents goes with him"},
-  {n:"npc",who:"Tuy the Reindeer",img:"thief2_xmas",t:"Shh… told you I'm not like my brother!"},{n:"npc",who:"テーウおばさん",t:"Never mind, dear. I saw him run toward the market. I'll go collect tomorrow"}]};
-XTUM.line={kati:"I wrapped every present in that sack myself! Put it down right now!",mali:"What reindeer has a red nose from drinking~? Give the sack back",rin:"Real reindeer run 80 km an hour. You can't do ten. Don't bother running",
-  ploy:"…Take the antlers off first. They'll break",fah:"A fake reindeer! Fah's gonna kick his antlers clean off!",prod_B:"That sack has 14 presents in it. I wrapped them myself. Put it down",pailin:"The camp's front camera got all of it"};
+const XTUM={name:"トゥム（トナカイ）",img:"thief_xmas",sprite:"thief_xmas",
+ pre:[{n:"nar",bg:"camp_night",t:"真夜中、ジムの裏で鈴がチリンチリンと鳴った。角が二本ある影が、赤いプレゼント袋を引きずって柵のほうへ向かっている"},
+  {n:"npc",who:"テーウおばさん",t:"トゥム！！ロイクラトンの小銭さらいだけじゃ足りなくて、クリスマスはトナカイになってプレゼント泥棒かい！"},
+  {n:"npc",who:"トゥム（トナカイ）",img:"thief_xmas",t:"サンタにはそりを引くトナカイがいるだろ！オレはトナカイ。だから荷物を引いてっていいんだ！返してほしけりゃついてきな！"}],
+ re:[["またトゥムが来た。今度は首の鈴が三つ増えている","オレは道案内のトナカイなんだよ！この鈴は道を知らせるためで、オレが来たって知らせるためじゃねえ！"],
+  ["トゥムがジムの前に立っている。紙の看板には「トナカイがプレゼントお預かりします」","運ぶのを手伝いに来たんだよ！どのサンタにだってトナカイはいるもんだろ！"],
+  ["トゥムが誰かの口紅で鼻を赤く塗り直してきた","今夜のオレはルドルフ！本物の赤鼻トナカイには、いちばんでかいプレゼントだ！"],
+  ["トゥムが、洗濯したてのトナカイの衣装で来た。柔軟剤のいい匂いがする","テーウおばさんに皿洗いを頼まれたから、洗ったさ！でも洗い終わったら、ついでに袋ももらうつもりだったんだ！"]],
+ win:[{n:"nar",bg:"camp_night",t:"トゥムは尻もちをつき、角が片方傾いた。プレゼントの袋が転がって戻ってくる"},
+  {n:"npc",who:"トゥム（トナカイ）",img:"thief_xmas",t:"…オレもプレゼントがほしかっただけだよ。今まで一度も、誰にももらったことねえんだ"},
+  {n:"npc",who:"テーウおばさん",t:"はいはい！じゃあ今夜はうちらとムーガタを囲みなさい。明日は店で皿洗いを手伝って、それからちゃんとした仕事を探すんだよ！"}],
+ lose:[{n:"nar",bg:"camp_night",t:"トゥムは柵を跳び越えた。途中で袋が破れ、プレゼントが路地に散らばっていく"},
+  {n:"npc",who:"トゥム（トナカイ）",img:"thief_xmas",t:"あっ！オレのが！！…明日また来るからな！"},{n:"npc",who:"テーウおばさん",t:"ほとんど拾って戻せたからね。大丈夫よ"}]};
+const XTUY={name:"トゥイ（トナカイ）",img:"thief2_xmas",sprite:"thief2_xmas",
+ pre:[{n:"nar",bg:"camp_night",t:"今夜もジムの裏で鈴が鳴った。でも今日のトナカイは赤い毛糸の帽子で顔を隠し、プレゼントの山の上で口に指を当てている"},
+  {n:"npc",who:"テーウおばさん",t:"トゥムの弟のトゥイだね！お兄ちゃんが毎晩捕まるから、また弟が代わりに来たのかい！"},
+  {n:"npc",who:"トゥイ（トナカイ）",img:"thief2_xmas",t:"しーっ…兄ちゃんは甘いんだよ。本物のトナカイは、オイラみたいに静かなのさ。腕に自信があるなら取り返しに来な！"}],
+ re:[["トゥイが戻ってきた。今度は兄の袋の二倍もある緑の布袋を持っている","兄ちゃんの袋は小さいから、オイラは大きいのを持ってきた。一回で全部運べるぜ！"],
+  ["トゥイが屋根から忍び込んできた。首の鈴は、鳴らないように布で包んである","今度は鈴の音なし！…なんでまたバレたんだ！あっ、角が電線に引っかかってる"],
+  ["トゥイは兄のトゥムと一緒に来るはずだった。でもトゥムは、テーウおばさんの店で皿を洗っていて来なかった","兄ちゃんはもうやめたんだ！ムーガタ一皿でほだされやがって！オイラはほだされないからな！"]],
+ win:[{n:"nar",bg:"camp_night",t:"トゥイはひっくり返り、赤い毛糸の帽子が目までずり落ちた。プレゼントの袋が手から離れて転がってくる"},
+  {n:"npc",who:"トゥイ（トナカイ）",img:"thief2_xmas",t:"…わかったよ、降参。でもオイラにも、兄ちゃんみたいにムーガタくれる？"},
+  {n:"npc",who:"テーウおばさん",t:"兄弟そろっておいで！明日は二人で皿洗いだよ！"}],
+ lose:[{n:"nar",bg:"camp_night",t:"トゥイは壁を蹴って、音もなく柵を跳び越えた。プレゼントも袋半分が消えた"},
+  {n:"npc",who:"トゥイ（トナカイ）",img:"thief2_xmas",t:"しーっ…オイラは兄ちゃんとは違うって言っただろ！"},{n:"npc",who:"テーウおばさん",t:"大丈夫よ。市場のほうへ走っていくのを見たからね。明日おばさんが取り返してくるわ"}]};
+XTUM.line={kati:"その袋の中身、全部わたしが包んだんです！今すぐ下ろしてください！",mali:"お酒で鼻が赤いトナカイなんて、いませんよ～。袋を返してくださいね",rin:"本物のトナカイは時速80キロで走ります。あなたは十キロ以下です。逃げても無駄です",
+  ploy:"…先に角を外して。折れるわよ",fah:"ニセトナカイ！角が取れるまで蹴り飛ばしてやる！",prod_B:"その袋の中身は14個。私が包んだ。下ろして",pailin:"ジムの前のカメラに全部映っていますよ"};
 XTUY.line=XTUM.line;
 /* nights go Tum, Tuy, Tum, Tuy… — the first visit of each plays the full set-up, later ones a new excuse */
 const xthief=L=>(L.tumC||0)%2?XTUY:XTUM;
 const xtumPre=L=>{const T=xthief(L),n=Math.floor((L.tumC||0)/2);if(!n)return T.pre;const R=T.re[(n-1)%T.re.length];
   return [{n:"nar",bg:"camp_night",t:R[0]},{n:"npc",who:T.name,img:T.img,t:R[1]}];};
-function xtumHTML(){const L=xmasOf(G),T=L?xthief(L):XTUM,tuy=T===XTUY;return `<h2>🦌 Catch ${T.name.split(" ")[0]} the Reindeer</h2><p class="meta">2-round fight, no injuries · Win for EXP, money and stardust ✦ (a little stardust even if you lose) · Scales with the fighter you send ${tuy?" · Tuy is a little stronger than his big brother":""} · Tum and Tuy take turns, one a night, once a day</p>
+function xtumHTML(){const L=xmasOf(G),T=L?xthief(L):XTUM,tuy=T===XTUY;return `<h2>🦌 追いかけろ：${T.name.split(" ")[0]}（トナカイ）</h2><p class="meta">2ラウンド · けがなし · 勝つとEXP、お金、星のかけら ✦（負けても残念賞の星のかけら） · 送り出した選手に合わせて強くなる${tuy?" · トゥイは兄より少し強い":""} · トゥムとトゥイが一晩ずつ交代で来る。1日1回</p>
   <div class="gpick">${xmasPool2().map(f=>`<button class="gpk" data-act="xtumgo" data-v="${f.id}">${faceImg(f)}<span><b>${esc(f.name)}</b><small>Lv.${f.lvl}</small></span></button>`).join("")}</div>
-  <div class="center endbtns"><button class="btn" data-act="closeModal">また今度</button></div>${L&&L.tumN?`<p class="meta">Fake reindeer caught: ${L.tumN} times</p>`:""}`;}
+  <div class="center endbtns"><button class="btn" data-act="closeModal">また今度</button></div>${L&&L.tumN?`<p class="meta">ニセトナカイを捕まえた回数：${L.tumN}回</p>`:""}`;}
 function xtumGo(fid){const L=xmasOf(G);const f=G.F[fid];if(!L||!f||!xtumReady(G))return;UI.modal=null;xmasSweep(G);const T=xthief(L),tuy=T===XTUY,P0=xtumPre(L);L.tumC=(L.tumC||0)+1;L.tday=todayStr();save();
-  const pre=[...P0,T.line[fid]?xSay(fid,"angry",T.line[fid]):{n:"nar",t:`${f.name} runs out after him by the fence`}];
+  const pre=[...P0,T.line[fid]?xSay(fid,"angry",T.line[fid]):{n:"nar",t:`${f.name}柵のほうへ追いかける`}];
   playScene(pre,()=>{const qid=xmasFoe(G,f,"gang1",tuy?THIEF_SCALE.mt:THIEF_SCALE.m,T.name,T.sprite,"q_evxtum",tuy?2:1);
     openFight2({id:"bxtum",a:fid,b:qid,week:G.week,tier:"evxmas",rounds:2,ev:1,xev:1,bg:"bg_camp_night.webp"},()=>{const F=LASTF,win=F&&F.result&&F.result.win==="A";delete G.F[qid];
-      const yr=G.season||1,xp=win?30+10*yr+(tuy?10:0):10,du=win?(tuy?7:5):1,cash=win?(tuy?500:300):0;if(f.camp==="player")gainXP(G,f,xp);G.dust=(G.dust||0)+du;G.cash+=cash;if(win)L.tumN=(L.tumN||0)+1;(G.mail||[]).forEach(m=>{if(m.ev==="xtum"&&!m.done)m.done=true;});xpAdd(G,win?60:20,"Catch the fake reindeer");save();
+      const yr=G.season||1,xp=win?30+10*yr+(tuy?10:0):10,du=win?(tuy?7:5):1,cash=win?(tuy?500:300):0;if(f.camp==="player")gainXP(G,f,xp);G.dust=(G.dust||0)+du;G.cash+=cash;if(win)L.tumN=(L.tumN||0)+1;(G.mail||[]).forEach(m=>{if(m.ev==="xtum"&&!m.done)m.done=true;});xpAdd(G,win?60:20,"ニセトナカイを追いかける");save();
       const rw=[cash?`お金 +${fmt(cash)}`:"",f.camp==="player"?`${f.name} EXP +${xp}`:"",`星のかけら ✦ +${du}`].filter(Boolean).join(" · ");
-      playScene([...(win?T.win:T.lose),{n:"nar",t:(win?`Fake reindeer caught: ${L.tumN}回 · `:"")+rw}],()=>{AU.startMusic("hub");UI.tab="home";render();},{bg:"camp_night",look:"xmas"});});},{bg:"camp_night",look:"xmas"});}
+      playScene([...(win?T.win:T.lose),{n:"nar",t:(win?`ニセトナカイを捕まえた：${L.tumN}回 · `:"")+rw}],()=>{AU.startMusic("hub");UI.tab="home";render();},{bg:"camp_night",look:"xmas"});});},{bg:"camp_night",look:"xmas"});}
 Object.assign(ACT,{
   xgopen:()=>{const L=xmasOf(G);if(!L||!xgangReady(G))return;for(const k of ["gang1","gang2","gang3","gangsilver","gang4","gang5"])img(k+"_xmas_sheet.webp");if(!L.grun||L.grun.done){L.grun=null;L.gpick=[];}UI.modal={type:"xmasgang"};render();},
   xgpick:d=>{const L=xmasOf(G);if(!L)return;const P=L.gpick=L.gpick||[];const i=P.indexOf(d.v);if(i>=0)P.splice(i,1);else if(P.length<Math.min(3,xmasPool2().length))P.push(d.v);render();},
@@ -568,166 +568,166 @@ Object.assign(ACT,{
 /* v1.91.288 (Man): seven more Christmas cards — 21 in the machine */
 const XC2=(n,f,t)=>({n,f,l:"casual",t});
 Object.assign(CARDS,{
- xg_by_r:{c:"prod_B",r:"R",xg:1,xlg:1,t:"Counting the Moo Kratha",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Baiyok sits by the moo kratha grill, placing pork on the pan one piece at a time in a perfectly straight row"),
-  XB("happy","Twelve pieces per round, all done at once. Exactly two each"),
-  XNa("Fah grabs three pieces in a row. Baiyok stares at Fah for a long time"),
-  XB("flustered","…I've noted it. Fah owes me one piece of pork")]},
- xg_pl_r:{c:"pailin",r:"R",xg:1,xlg:1,t:"Santa Hat Data",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Pailin stands exactly three steps from the party circle, holding a soda she doesn't drink"),
-  XPl("happy","I'm not here for the party. I'm here to collect data on why this camp improves every month"),
-  XNa("Ploy walks over and puts a Santa hat on her older sister's head without a word, then goes back to the grill"),
-  XPl("flustered","…First data point: people here don't ask before they act")]},
- xg_mali_school:{c:"mali",r:"SR",xg:1,ci:"mali_casual",face:"mali_casual_face",t:"Teach the Kids to Fold Birds",hint:XG_HINT,bg:"xmas_school",need:()=>false,steps:[
-  XNa("The presents are handed out half an hour early. Teacher Nuch passes over a big stack of coloured paper. \"Could you play with the kids a little longer?\""),
-  XC2("mali","happy","Shall we fold paper birds~? Mali's the best folder in the whole camp!"),
-  {n:"npc",who:"Muk, Grade 2",t:"Miss, why is my bird's head stuck in the ground?"},
-  XC2("mali","flustered","Oh… your bird's bending down to look for worms! It's the hardest-working bird in the room"),
-  {choice:[{t:"Help fold birds for the kids who can't yet",fx:G=>add(G,"mali","bond",3),then:[XNa("Every one of your birds nosedives. The kids name them \"Big Santa's birds\". Mali laughs till she has to wipe her eyes")]},
-   {t:"Take a photo of Mali with the kids",fx:G=>add(G,"mali","bond",2),then:[XNa("In the photo Mali sits in the middle of the kids, hands full of coloured paper, smiling wider than after any win")]}]},
-  XC2("mali","happy","Manager, next year can Mali come back to teach origami birds? We don't even need to bring presents~")]},
- xg_kati_sr2:{c:"kati",r:"SR",xg:1,t:"Christmas Night Punch",hint:XG_HINT,bg:"xmas_gate",need:()=>false,steps:[
-  XNa("In the square at Tha Phae Gate, people out to see the lights stop and form a circle. In the middle: Kati in her Santa outfit, and the fake Santa gang cornered against the city wall"),
-  XT("kati","flustered","Manager… there's a bigger crowd than any fight I've ever had. No ring, no referee, and I'm wearing this"),
-  XT("kati","happy","But it's okay. The money in those boxes belongs to the kids we gave presents to yesterday. I'm getting it back"),
-  {choice:[{t:"\"Brick ground's fine for fighting. Same as always\"",fx:G=>add(G,"kati","bond",3),then:[XT("kati","happy","Yes! Same as always! …Except the skirt. I won't kick high")]},
-   {t:"Wrap Kati's hands yourself",fx:G=>add(G,"kati","bond",2),then:[XNa("You wrap Kati's hands yourself: three turns round the wrist, two over the knuckles, crossed in the middle — the way she teaches everyone in camp. She makes a fist, then nods")]}]},
-  XT("kati","happy","Merry Christmas, all you fake Santas! Put the boxes down first, please!")]},
- xg_rin_sr2:{c:"rin",r:"SR",xg:1,t:"A Donation Box Without Receipts",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
-  XNa("After the fake Santas are rounded up, Rin carries the red donation box to a bench by the moat to count it, calculator in her other hand"),
-  XT("rin","happy","Thirty-two thousand four hundred baht, three buttons, and a lottery ticket that won the last-two-digits prize"),
-  XT("rin","pout","Someone put buttons in a charity box… humans are the least predictable data there is"),
-  {choice:[{t:"Help Rin with a second count",fx:G=>add(G,"rin","bond",3),then:[XT("rin","flustered","…They match. Normally I don't trust anyone's count but mine, but this time they match")]},
-   {t:"Bring her a hot cocoa",fx:G=>add(G,"rin","bond",2),then:[XNa("For the first time since the brawl, Rin puts the calculator down and holds the cup in both hands")]}]},
-  XT("rin","flustered","I'll cash that ticket in for the school. Not that I want to know how much it won")]},
- xg_ploy_sr2:{c:"ploy",r:"SR",xg:1,t:"One Antler",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("The night Tum is caught, Ploy sits on the camp's front steps holding a felt antler with one prong snapped off"),
-  XT("ploy","happy","He ran so hard his antler came off… I kept it for him. Nobody should lose things on Christmas night, not even a thief"),
-  XNa("Beside Ploy sits a plate of sticky rice and grilled pork that nobody has touched"),
-  {choice:[{t:"\"Is that plate for Tum?\"",fx:G=>add(G,"ploy","bond",3),then:[XT("ploy","flustered","…He said nobody's ever given him a present. I'm not going soft. I just had rice left over")]},
-   {t:"Sit down quietly beside Ploy",fx:G=>add(G,"ploy","bond",2),then:[XNa("At 1 a.m. the plate of sticky rice is gone from the step. So are the antlers she'd left beside it")]}]},
-  XT("ploy","happy","He'll probably come again next year… I'll make extra")]},
- xg_fah_sr2:{c:"fah",r:"SR",xg:1,t:"Santa Chases the Reindeer",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
-  XNa("Tum, in a reindeer suit, drags the sack of presents along the lit-up moat road. Fah is right behind him in her Santa outfit"),
-  XT("fah","happy","Stop! No story has Santa chasing her own reindeer, but tonight does!"),
-  XNa("Three lanes later Tum runs out of steam and slumps against a lamppost. Fah snatches the sack back, then keeps running another fifty metres because she can't stop in time"),
-  {choice:[{t:"Shout to Fah that she's run past him",fx:G=>add(G,"fah","bond",3),then:[XT("fah","flustered","On purpose! Fah meant to do a cool-down run! …Don't laugh!")]},
-   {t:"Run after her and help carry the sack",fx:G=>add(G,"fah","bond",2),then:[XT("fah","happy","No need! Fah can carry it! …Fine, half each. Don't tell anyone Fah got tired")]}]},
-  XT("fah","happy","Next year let Fah be the reindeer! She runs way faster than Tum!")]}});
+ xg_by_r:{c:"prod_B",r:"R",xg:1,xlg:1,t:"ムーガタを数える",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("バイヨックはムーガタの鍋の横に座り、箸で肉を一枚ずつ、一直線に並べている"),
+  XB("happy","一回に十二枚。同時に焼ける。ちょうど一人二枚ずつ"),
+  XNa("ファーがいきなり三枚さらっていった。バイヨックは長いことファーの顔を見つめた"),
+  XB("flustered","…書いておいた。ファーは私に、肉一枚の借り")]},
+ xg_pl_r:{c:"pailin",r:"R",xg:1,xlg:1,t:"サンタ帽のデータ",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("パイリンはパーティーの輪からちょうど三歩離れて、炭酸のコップを持ったまま飲まずに立っている"),
+  XPl("happy","パーティーに来たのではありません。このジムの成績が毎月上がる理由を調べに来たんです"),
+  XNa("プロイが来て、何も言わずに姉の頭にサンタ帽をかぶせ、鍋のほうへ戻っていった"),
+  XPl("flustered","…一つ目のデータ。ここの人は、聞く前に行動する")]},
+ xg_mali_school:{c:"mali",r:"SR",xg:1,ci:"mali_casual",face:"mali_casual_face",t:"折り鶴教室",hint:XG_HINT,bg:"xmas_school",need:()=>false,steps:[
+  XNa("プレゼントは予定より三十分早く配り終わった。ヌット先生が色紙の束を差し出す。「もう少しだけ、子どもたちと遊んでもらえませんか」"),
+  XC2("mali","happy","みんな、鶴を折りましょう～。マリお姉さんはジムでいちばん上手なんですよ！"),
+  {n:"npc",who:"ムックちゃん 小2",t:"おねえさん、どうしてわたしの鶴は頭が下を向いてるの？"},
+  XC2("mali","flustered","あっ…その子は下を向いて虫を探してるんです！教室でいちばん働き者の鶴ですよ"),
+  {choice:[{t:"まだ折れない子を手伝う",fx:G=>add(G,"mali","bond",3),then:[XNa("こちらの鶴は全部頭から突っ込んだ形になり、子どもたちに「おおきいサンタの鶴」と名づけられた。マリは涙をふくほど笑った")]},
+   {t:"マリと子どもたちの写真を撮る",fx:G=>add(G,"mali","bond",2),then:[XNa("写真の中のマリは子どもたちの真ん中に座り、手いっぱいに色紙を持って、どの試合に勝った時よりも大きく笑っている")]}]},
+  XC2("mali","happy","マネージャー、来年も折り鶴を教えに来たいです。プレゼントは配らなくてもいいので～")]},
+ xg_kati_sr2:{c:"kati",r:"SR",xg:1,t:"クリスマスの夜のパンチ",hint:XG_HINT,bg:"xmas_gate",need:()=>false,steps:[
+  XNa("ターペー門の広場。イルミネーションを見ていた人たちが足を止め、丸い輪になった。真ん中にいるのは、サンタ衣装のカティと、城壁の前に追い詰められたニセサンタ団"),
+  XT("kati","flustered","マネージャー…今まで出たどの試合より、人が多いです。リングも審判もなくて、しかもわたし、この格好です"),
+  XT("kati","happy","でも大丈夫です。あの箱のお金は、昨日プレゼントを配った子たちのもの。必ず取り返します"),
+  {choice:[{t:"「レンガの上でも戦える。いつも通り」",fx:G=>add(G,"kati","bond",3),then:[XT("kati","happy","はい！いつも通り！…スカート以外は。ハイキックはやめておきますね")]},
+   {t:"カティのバンデージを巻いてあげる",fx:G=>add(G,"kati","bond",2),then:[XNa("手首に三周、拳に二周、真ん中で交差。カティがジムのみんなに教えた巻き方だ。カティは拳を握ってみて、うなずいた")]}]},
+  XT("kati","happy","メリークリスマス、ニセサンタのみなさん！まず箱を下ろしてくださいね！")]},
+ xg_rin_sr2:{c:"rin",r:"SR",xg:1,t:"領収書のない募金箱",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("ニセサンタを捕まえたあと、リンは赤い募金箱をお堀のそばのベンチへ運び、電卓を片手に数え始めた"),
+  XT("rin","happy","三万二千四百バーツ。それとボタンが三つ、下二桁が当たっている宝くじが一枚"),
+  XT("rin","pout","募金箱にボタンを入れる人がいるんですね…人間は、いちばん予測の難しいデータです"),
+  {choice:[{t:"二回目を一緒に数える",fx:G=>add(G,"rin","bond",3),then:[XT("rin","flustered","…一致しました。普段は自分以外の計算を信じません。でも今回は、一致しました")]},
+   {t:"温かいココアを買ってくる",fx:G=>add(G,"rin","bond",2),then:[XNa("戦いが終わってから初めて、リンは電卓を置き、両手でカップを持った")]}]},
+  XT("rin","flustered","あの宝くじは学校のために換金します。いくら当たったか、気になるわけではありませんよ")]},
+ xg_ploy_sr2:{c:"ploy",r:"SR",xg:1,t:"片方だけの角",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("トゥムを捕まえた夜。プロイはジムの前の階段に座り、片方が折れた布の角を手にしていた"),
+  XT("ploy","happy","逃げる時に落としていったの…取っておいてあげる。クリスマスの夜に、物をなくしていい人なんていない。泥棒でもね"),
+  XNa("プロイの隣には、もち米と串焼きの皿が一つ。まだ誰も手をつけていない"),
+  {choice:[{t:"「それ、トゥムの分？」",fx:G=>add(G,"ploy","bond",3),then:[XT("ploy","flustered","…誰にもプレゼントをもらったことがないって言ってたから。情けをかけたんじゃない。ご飯が余っただけ")]},
+   {t:"プロイの隣に静かに座る",fx:G=>add(G,"ploy","bond",2),then:[XNa("夜中の一時。もち米の皿が階段から消えていた。隣に置いた角も、一緒になくなっていた")]}]},
+  XT("ploy","happy","来年もまた来るわね…その分も作っておく")]},
+ xg_fah_sr2:{c:"fah",r:"SR",xg:1,t:"トナカイを追うサンタ",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("トナカイ姿のトゥムがプレゼント袋を引きずって、お堀沿いの光の道を逃げていく。サンタ衣装のファーがすぐ後ろを追う"),
+  XT("fah","happy","待ちなさい！自分のトナカイを追いかけるサンタなんて、どの絵本にも載ってないけど、今夜はここにいるの！"),
+  XNa("路地を三つ抜けたところで、トゥムは力尽きて電柱にもたれた。ファーは袋を取り返し、止まりきれずに五十メートル先まで走っていった"),
+  {choice:[{t:"行き過ぎたよ、とファーに叫ぶ",fx:G=>add(G,"fah","bond",3),then:[XT("fah","flustered","わざと！クールダウンのランニングなの！…笑わないでよ！")]},
+   {t:"追いかけて袋を持つのを手伝う",fx:G=>add(G,"fah","bond",2),then:[XT("fah","happy","いらない！ファー一人で持てる！…わかったわよ、半分ずつ。ファーが疲れてたなんて、誰にも言わないで")]}]},
+  XT("fah","happy","来年はファーがトナカイね！トゥムよりずっと速いんだから！")]}});
 Object.assign(CARD_ART,{xg_mali_school:{f:"sr_xg_mali_school",at:1},xg_kati_sr2:{f:"sr_xg_kati2",at:1},xg_rin_sr2:{f:"sr_xg_rin2",at:1},xg_ploy_sr2:{f:"sr_xg_ploy2",at:1},xg_fah_sr2:{f:"sr_xg_fah2",at:1}});
 /* v1.91.288 (Man): a proper rarity pyramid — N 19 · R 14 · SR 13 · SSR 1 — and Nang Tani's own Christmas cards: in the machine once you have met her (gh:1), not only after the shrine — the machine is only open for the festival */
 const XTN=(t,img="tani_xmas")=>({n:"npc",who:"ナーン・ターニー",img,t});
 Object.assign(CARDS,{
- xg_kati_n1:{c:"kati",r:"N",xg:1,t:"Leftover Ribbon",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("After wrapping there's a whole roll of red ribbon left over. Kati ties bows on both her training gloves"),
-  XT("kati","happy","Pretty, right? Christmas gloves! …Coach Daeng says I have to take them off before sparring or the bows'll go in my partner's eyes")]},
- xg_kati_n2:{c:"kati",r:"N",xg:1,t:"Socks by the Bed",hint:XG_HINT,bg:"night",need:()=>false,steps:[
-  XNa("Kati hangs her running socks at the head of her bed. \"That's what they do in movies. So Santa knows where to put things\""),
-  XT("kati","flustered","In the morning there were two sweets and a banana… nobody will admit who put them there")]},
- xg_kati_n3:{c:"kati",r:"N",xg:1,face:"kati_casual_face",t:"Boxes Taller Than Her",hint:XG_HINT,bg:"xmas_school",need:()=>false,steps:[
-  XNa("At the school, Kati carries five present boxes stacked so high she can't see where she's going"),
-  {n:"kati",f:"flustered",l:"casual",t:"Manager, give me directions! Left… right… oh, that's a pillar, not Teacher Nuch!"}]},
- xg_mali_n1:{c:"mali",r:"N",xg:1,t:"Jasmine on a Santa Hat",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Mali tucks a fresh jasmine flower into the white pom-pom of her Santa hat. The scent drifts round the whole group"),
-  XT("mali","happy","A Chaiya Santa has to smell like this~ A red hat on its own is missing something")]},
- xg_mali_n2:{c:"mali",r:"N",xg:1,t:"Reindeer Cookies",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Mali bakes reindeer cookies in Auntie Taew's oven. Every one comes out looking like a temple dog"),
-  XT("mali","pout","…The antlers melted, okay? It's not that Mali can't shape them. Taste it first — definitely reindeer flavour~")]},
- xg_mali_n3:{c:"mali",r:"N",xg:1,t:"Video Call to Chaiya",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Mali twirls to show Mum her Santa outfit over video call. Her three younger siblings squeeze into the screen"),
-  XT("mali","flustered","Mum asked just one thing: \"Aren't you cold, dear?\" …Back in Chaiya she's never seen anyone wear a short skirt in the cool season")]},
- xg_rin_n1:{c:"rin",r:"N",xg:1,t:"The 150-Baht Budget",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Rin opens the gift-swap budget sheet. Everyone agreed on 150 baht"),
-  XT("rin","pout","Coach Daeng spent 153 baht. Three over… I won't chase it, but I'm writing it down")]},
- xg_rin_n2:{c:"rin",r:"N",xg:1,t:"Antlers vs Glasses",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Rin's antler headband slides down and pushes her glasses every three minutes"),
-  XT("rin","flustered","I timed it: three minutes ten seconds, very consistent… at least it's good data")]},
- xg_rin_n3:{c:"rin",r:"N",xg:1,t:"Round-Timer Lights",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("The fairy lights round the camp ring blink in an odd rhythm: three minutes on, one minute off"),
-  XT("rin","happy","I set them to match sparring rounds, so anyone shadowboxing knows when to rest… pretty and useful")]},
- xg_ploy_n1:{c:"ploy",r:"N",xg:1,t:"The Extra Cocoa",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Ploy brings two hot cocoas and hands you one without looking at you"),
-  XT("ploy","flustered","…I made too much. I didn't make it for you. Drink it")]},
- xg_ploy_n2:{c:"ploy",r:"N",xg:1,t:"Ninety-Degree Corners",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Every present Ploy wraps has corners folded as if with a ruler"),
-  XT("ploy","happy","Hand wraps have to be tight, presents have to be tight… same principle")]},
- xg_ploy_n3:{c:"ploy",r:"N",xg:1,t:"Jingle Bells, Korat Style",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Washing up, Ploy hums Jingle Bells under her breath, but the last line turns into a Korat folk tune"),
-  XT("ploy","flustered","…That's how Mum sang it, so that's how I sing it. Don't laugh")]},
- xg_fah_n1:{c:"fah",r:"N",xg:1,t:"Sparkler at Arm's Length",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Fah holds a sparkler out at arm's length, leaning away at forty-five degrees"),
-  XT("fah","flustered","Fah's not scared! She just wants the sparks to look pretty from far away! …Too close isn't pretty!")]},
- xg_fah_n2:{c:"fah",r:"N",xg:1,t:"Baubles Aren't Targets",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Three red baubles go missing from the Christmas tree. They turn up behind the heavy bag"),
-  {n:"coach",l:"xmas",t:"Fah! The tree baubles are not kick targets!"},XT("fah","happy","But it was hanging right at neck height, Coach!")]},
- xg_fah_n3:{c:"fah",r:"N",xg:1,t:"Santa on a Motorbike",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
-  XNa("The ice runs out mid-party. Fah grabs the motorbike keys and goes to buy more, still in her Santa outfit, hat blown back onto her neck"),
-  XT("fah","happy","Modern Santas don't use reindeer! They use a Wave 110!")]},
- xg_coach_n:{c:"coach",r:"N",xg:1,face:"coach_xmas_face",t:"Jingle Bells Ringtone",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Coach Daeng's phone rings in the middle of the moo kratha circle: a luk thung version of Jingle Bells"),
-  {n:"coach",l:"xmas",t:"Who changed my ringtone?! …Mali! I don't know how to change it back!"}]},
- xg_by_n:{c:"prod_B",r:"N",xg:1,xlg:1,t:"Three Bells",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Baiyok watches Tum run off over the fence, counting the bells at his neck"),
-  XB("happy","Three bells, three rings a step. I know where he is with every step… no need to hurry after him")]},
- xg_pl_n:{c:"pailin",r:"N",xg:1,xlg:1,t:"The Midnight Message",hint:XG_HINT,bg:"night",need:()=>false,steps:[
-  XNa("At midnight on the 24th Pailin types a long message to Ploy, then deletes all of it"),
-  XPl("flustered","…I sent a single dot: \".\" Ploy replied \"same\". I don't know how we communicate, but we do")]},
- xg_tani_n:{c:"tani",r:"N",xg:1,gh:1,face:"npc_tani_xmas_face",t:"A Whole Bunch of Bananas",hint:XG_HINT,bg:"night",need:()=>false,steps:[
-  XNa("Christmas morning: every banana on the grove behind the camp has ripened at once, a red bow tied to the stalk"),
-  XTN("A present… I saw humans tie bows, so I tied one too")]},
- xg_kati_r2:{c:"kati",r:"R",xg:1,t:"Laps at 9 p.m.",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("The party's still going, but Kati has vanished. You find her running laps of the camp alone in her Santa outfit"),
-  XT("kati","flustered","Three plates of moo kratha… I have to run it all off before Monday's weigh-in"),
-  XNa("You follow her for two more laps. Kati laughs so hard she has to stop"),
-  XT("kati","happy","Didn't you eat four plates, Manager? Then you have to run two more laps than me!")]},
- xg_mali_r2:{c:"mali",r:"R",xg:1,t:"The First Piece",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Mali mans the moo kratha grill and places the first perfectly cooked piece of pork on your plate before anyone else's"),
-  XT("mali","happy","The first piece goes to the hardest-working person in camp~"),
-  XNa("Fah asks why it didn't go to Coach Daeng"),
-  XT("mali","flustered","…Coach Daeng gets the second piece! Don't overthink it, just eat!")]},
- xg_rin_r2:{c:"rin",r:"R",xg:1,t:"Santa's Chiang Mai Route",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Rin spreads a map of Chiang Mai on the table and draws a red-pen loop all over the city"),
-  XT("rin","happy","If Santa delivered to all of Chiang Mai in one night, this is the shortest route. It starts at our camp"),
-  XNa("You ask why it starts at the camp"),
-  XT("rin","flustered","…Because the most important presents are here. Logistically speaking")]},
- xg_ploy_r2:{c:"ploy",r:"R",xg:1,face:"ploy_casual_face",t:"New Year's Morning Gloves",hint:XG_HINT,bg:"camp_day",need:()=>false,steps:[
-  {n:"nar",t:"New Year's morning, thick with mist. Ploy comes out to run in her tracksuit, wearing the knitted gloves Kati made her"},
-  {n:"ploy",f:"happy",l:"casual",t:"The left thumb's a bit long… but they're the warmest I've ever worn"},
-  {n:"nar",t:"Kati peeks from her bedroom window, then ducks away when Ploy turns round"},
-  {n:"ploy",f:"flustered",l:"casual",t:"…I saw you. No need to hide. Thanks"}]},
- xg_fah_r2:{c:"fah",r:"R",xg:1,t:"Lend Me Your Antlers",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
-  XNa("Fah walks up to Rin with her hand held out"),
-  XT("fah","happy","Lend me your antlers! Tonight Fah's dressing as a reindeer to ambush Tum. A reindeer meeting a reindeer — he'll be so confused!"),
-  XT("rin","pout","The chance he gets confused is very low. The chance you snap my antlers is very high"),
-  XT("fah","flustered","…Fah'll give them both back! Unless Tum grabs them first!")]},
- xg_tani_r:{c:"tani",r:"R",xg:1,gh:1,face:"npc_tani_xmas_face",t:"Merry… What Was It?",hint:XG_HINT,bg:"night",need:()=>false,steps:[
-  XNa("Late at night, a whisper repeats over and over from the banana grove"),
-  XTN("Mer… Merry… Chris… I've practised for three nights. Farang words are hard"),
-  XNa("You say it for her slowly, once. The banana leaves sway gently"),
-  XTN("Merry Christmas …did I say it right? Don't tell anyone I practised")]},
- xg_tani_sr:{c:"tani",r:"SR",xg:1,gh:1,face:"npc_tani_xmas_face",t:"Nang Tani's First Card",hint:XG_HINT,bg:"night",need:()=>false,steps:[
-  XNa("Mali writes a little card and leaves it at the banana grove behind the camp. \"Nang Tani's been here so long. I bet nobody's ever written her a card\""),
-  XNa("Late at night the fairy lights wound round the banana trees switch on by themselves, one by one. Nang Tani sits at the foot of a trunk, holding the card in both hands"),
-  XTN("\"Thank you for looking after our camp. May every bunch of bananas ripen next year\" …this human's handwriting is as round as a banana"),
-  {choice:[{t:"\"Next year everyone will write you one each\"",fx:G=>add(G,"mali","bond",1),then:[XTN("Everyone? …Then I need somewhere to keep them. One banana sheath won't be enough")]},
-   {t:"Ask what she'd like as a present",then:[XTN("I got it… I used to be here all alone. Now people walk past every day and say hello every day")]}]},
-  XNa("The next morning Mali's card is gone from the banana grove. In its place sits a banana leaf folded into a heart"),
-  {n:"mali",f:"flustered",l:"xmas",t:"…Manager, Nang Tani wrote back to Mali! Mali's keeping it forever~"}]}});
+ xg_kati_n1:{c:"kati",r:"N",xg:1,t:"余ったリボン",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("プレゼントを包み終わっても、赤いリボンが一巻き余った。カティは練習用グローブの両方に、リボンを結んだ"),
+  XT("kati","happy","かわいいですよね！クリスマスグローブです！…クルー・デーンには、練習の前に外せって言われました。相手の目に入るからって")]},
+ xg_kati_n2:{c:"kati",r:"N",xg:1,t:"ベッドのくつ下",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("カティがランニング用のくつ下を枕元につるしている。「映画でこうしてたんです。サンタさんがどこに入れればいいかわかるように」"),
+  XT("kati","flustered","朝になったら、あめが二つとバナナが一本入ってました…誰が入れたのか、誰も白状してくれません")]},
+ xg_kati_n3:{c:"kati",r:"N",xg:1,face:"kati_casual_face",t:"頭より高い箱",hint:XG_HINT,bg:"xmas_school",need:()=>false,steps:[
+  XNa("学校で、カティはプレゼントの箱を五つ重ねて運んでいる。高すぎて前が見えない"),
+  {n:"kati",f:"flustered",l:"casual",t:"マネージャー、道を教えてください！左…右…あっ、これは柱です。ヌット先生じゃありません！"}]},
+ xg_mali_n1:{c:"mali",r:"N",xg:1,t:"サンタ帽のジャスミン",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("マリはサンタ帽の白いふわふわに、生のジャスミンを挿した。いい香りがみんなに広がる"),
+  XT("mali","happy","チャイヤーのサンタは、いい匂いじゃないとだめなんです～。赤い帽子だけだと、ちょっと何か足りなくて")]},
+ xg_mali_n2:{c:"mali",r:"N",xg:1,t:"トナカイのクッキー",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("マリがテーウおばさんのオーブンでトナカイのクッキーを焼いた。出てきたのは、どれもお寺の横の犬そっくりだった"),
+  XT("mali","pout","…角が溶けちゃったんです。マリが下手なわけじゃないですよ。まず食べてみてください。味は絶対トナカイです～")]},
+ xg_mali_n3:{c:"mali",r:"N",xg:1,t:"チャイヤーへのビデオ通話",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("マリはくるりと回って、ビデオ通話でお母さんにサンタの衣装を見せた。画面には弟と妹、三人がぎゅうぎゅうに詰まっている"),
+  XT("mali","flustered","お母さんは一言だけ、「寒くないの？」って…チャイヤーでは、冬に短いスカートで歩いてる人なんて見たことないので")]},
+ xg_rin_n1:{c:"rin",r:"N",xg:1,t:"予算は百五十",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("リンはプレゼント交換の予算表を開いた。一人百五十バーツと決めてある"),
+  XT("rin","pout","クルー・デーンは百五十三バーツ使っています。三バーツの超過です…請求はしません。でも記録しておきます")]},
+ xg_rin_n2:{c:"rin",r:"N",xg:1,t:"眼鏡を押す角",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("リンのトナカイの角のカチューシャは、三分おきにずり落ちてきて眼鏡を押す"),
+  XT("rin","flustered","計りました。三分十秒ごとです。とても安定しています…少なくとも、良いデータではあります")]},
+ xg_rin_n3:{c:"rin",r:"N",xg:1,t:"タイマーの電飾",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("ジムのリングの電飾が、変わったリズムで光っている。三分ついて、一分消える"),
+  XT("rin","happy","練習のラウンドに合わせました。シャドーをしている人に、休憩の時間がわかります…きれいで、役にも立ちます")]},
+ xg_ploy_n1:{c:"ploy",r:"N",xg:1,t:"多めのココア",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("プロイが温かいココアを二杯持ってきて、目を合わせずに一杯差し出した"),
+  XT("ploy","flustered","…作りすぎただけ。あなたの分も作ったわけじゃない。飲んで")]},
+ xg_ploy_n2:{c:"ploy",r:"N",xg:1,t:"九十度の角",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("プロイが包んだプレゼントは、どれも紙の角が定規で測ったようにぴったりだ"),
+  XT("ploy","happy","バンデージもぴんと張る。包み紙もぴんと張る…同じ原則よ")]},
+ xg_ploy_n3:{c:"ploy",r:"N",xg:1,t:"コラートなまりのジングルベル",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("皿を洗いながら、プロイが小さくジングルベルを口ずさんでいる。でも最後のほうは、いつの間にかコラートの民謡になっていた"),
+  XT("ploy","flustered","…母がこう歌うから、私もこう歌うの。笑わないで")]},
+ xg_fah_n1:{c:"fah",r:"N",xg:1,t:"腕いっぱいの線香花火",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("ファーは線香花火を持つ腕を精いっぱい伸ばし、体は四十五度に傾いて逃げている"),
+  XT("fah","flustered","怖いんじゃない！火花は遠くから見るほうがきれいなの！…近いときれいじゃないんだから！")]},
+ xg_fah_n2:{c:"fah",r:"N",xg:1,t:"飾りの玉は的じゃない",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("クリスマスツリーの赤い玉が三つ消えた。見つかった場所は、サンドバッグの裏だった"),
+  {n:"coach",l:"xmas",t:"ファー！ツリーの飾りはキックの的じゃねえぞ！"},XT("fah","happy","だって、ちょうど首の高さにぶら下がってるんだもん、クルー！")]},
+ xg_fah_n3:{c:"fah",r:"N",xg:1,t:"バイクに乗ったサンタ",hint:XG_HINT,bg:"xmas_lights",need:()=>false,steps:[
+  XNa("パーティーの途中で氷がなくなった。ファーはサンタの衣装のままバイクの鍵をつかんで飛び出し、帽子は飛んで首の後ろに引っかかった"),
+  XT("fah","happy","今どきのサンタはトナカイなんか使わないの！百十ccのバイクよ！")]},
+ xg_coach_n:{c:"coach",r:"N",xg:1,face:"coach_xmas_face",t:"ジングルベルの着信音",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("ムーガタの輪の真ん中で、クルー・デーンのスマホが鳴った。着信音はルークトゥン版のジングルベル"),
+  {n:"coach",l:"xmas",t:"誰だ、ワシの着信音を変えたのは！…マリ！ワシは戻し方を知らねえぞ！"}]},
+ xg_by_n:{c:"prod_B",r:"N",xg:1,xlg:1,t:"三つの鈴",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("バイヨックは、トゥムが柵を越えて逃げるのを見ながら、首の鈴の音を数えていた"),
+  XB("happy","鈴が三つ。一歩で三回鳴る。どこにいるか全部わかる…急いで追わなくていい")]},
+ xg_pl_n:{c:"pailin",r:"N",xg:1,xlg:1,t:"真夜中のメッセージ",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("24日の真夜中。パイリンはプロイに長いメッセージを打ち、全部消した"),
+  XPl("flustered","…「.」一つだけ送りました。プロイの返事は「同じ」。どうして通じたのかわかりません。でも、通じたんです")]},
+ xg_tani_n:{c:"tani",r:"N",xg:1,gh:1,face:"npc_tani_xmas_face",t:"バナナがまるごと一房",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("クリスマスの朝、ジムの裏のバナナが一房まるごと熟していた。茎には赤いリボンが結んである"),
+  XTN("贈り物だよ…人間がリボンを結んでいたから、わらわも結んでみた")]},
+ xg_kati_r2:{c:"kati",r:"R",xg:1,t:"夜九時のランニング",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("パーティーはまだ続いているのに、カティがいない。見つけた時、カティはサンタの衣装のまま、一人でジムの周りを走っていた"),
+  XT("kati","flustered","ムーガタ三皿…月曜の体重測定までに走って消さなきゃいけないんです"),
+  XNa("一緒にもう二周走った。カティは笑いすぎて足が止まった"),
+  XT("kati","happy","マネージャーは四皿食べてましたよね！じゃあ、わたしより二周多く走らないと！")]},
+ xg_mali_r2:{c:"mali",r:"R",xg:1,t:"最初の一枚",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("ムーガタの鍋番をしているマリが、ちょうどよく焼けた最初の一枚を、誰よりも先にこちらの皿に置いてくれた"),
+  XT("mali","happy","最初の一枚は、ジムでいちばん頑張ってる人のものです～"),
+  XNa("なんでクルー・デーンじゃないの、とファーが聞いた"),
+  XT("mali","flustered","…クルー・デーンは二枚目です！考えすぎないで、食べてください！")]},
+ xg_rin_r2:{c:"rin",r:"R",xg:1,t:"チェンマイのサンタの道",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("リンは机にチェンマイの地図を広げ、赤いペンで街中をぐるりと線でつないだ"),
+  XT("rin","happy","サンタが一晩でチェンマイ全部に配るなら、最短の道はこれです。出発点は私たちのジム"),
+  XNa("どうしてジムから始まるのか、と聞いた"),
+  XT("rin","flustered","…いちばん大事なプレゼントがここにあるからです。物流の意味で")]},
+ xg_ploy_r2:{c:"ploy",r:"R",xg:1,face:"ploy_casual_face",t:"元日の朝の手袋",hint:XG_HINT,bg:"camp_day",need:()=>false,steps:[
+  {n:"nar",t:"元日の朝、濃い霧。プロイはトレーニングウェアに、カティが編んだ毛糸の手袋で走りに出てきた"},
+  {n:"ploy",f:"happy",l:"casual",t:"左の親指が少し長い…でも、今まででいちばん温かい"},
+  {n:"nar",t:"カティは部屋の窓からこっそり見ていて、プロイが振り向くと慌てて隠れた"},
+  {n:"ploy",f:"flustered",l:"casual",t:"…見えてる。隠れなくていい。ありがとう"}]},
+ xg_fah_r2:{c:"fah",r:"R",xg:1,t:"角を貸して",hint:XG_HINT,bg:"camp_night",need:()=>false,steps:[
+  XNa("ファーが手を差し出しながら、リンのところへ来た"),
+  XT("fah","happy","トナカイの角、貸して！今夜はファーがトナカイになって、トゥムを待ち伏せするの。トナカイがトナカイに会ったら、絶対混乱するでしょ！"),
+  XT("rin","pout","彼が混乱する確率はとても低いです。ですが、あなたが私の角を折る確率はとても高いです"),
+  XT("fah","flustered","…ちゃんと二本そろえて返すってば！先にトゥムにもぎ取られなければね！")]},
+ xg_tani_r:{c:"tani",r:"R",xg:1,gh:1,face:"npc_tani_xmas_face",t:"メリー…なんだっけ",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("真夜中、バナナの木立から、何度も繰り返すささやき声が聞こえた"),
+  XTN("メリ…メリー…クリス…もう三晩も稽古しておるのに、異国の言葉は難しいねえ"),
+  XNa("ゆっくり一度言って聞かせると、バナナの葉がそっと揺れた"),
+  XTN("メリークリスマス…これで合っているかえ。稽古していたことは、誰にも言わないでおくれ")]},
+ xg_tani_sr:{c:"tani",r:"SR",xg:1,gh:1,face:"npc_tani_xmas_face",t:"ナーン・ターニーの初めてのカード",hint:XG_HINT,bg:"night",need:()=>false,steps:[
+  XNa("マリが小さなカードを書いて、ジムの裏のバナナの木立に置いた。「ナーン・ターニーさんは昔からここにいるのに、カードをもらったことなんてないと思うんです」"),
+  XNa("夜が更けると、バナナの木に巻いた電飾が一つずつひとりでに灯った。根元に座ったナーン・ターニーは、両手でカードを持っている"),
+  XTN("「ジムを見守ってくれてありがとうございます。来年もバナナが全部の房で熟しますように」…この人間の字は、バナナのように丸いねえ"),
+  {choice:[{t:"「来年はみんなが一枚ずつ書くよ」",fx:G=>add(G,"mali","bond",1),then:[XTN("みんなが…では、しまう場所を探さねば。バナナの皮一枚では足りないね")]},
+   {t:"プレゼントに何がほしいか聞く",then:[XTN("もう、もらったよ…昔はここに一人きりだった。今は毎日誰かが通って、毎日声をかけてくれる")]}]},
+  XNa("次の朝、マリのカードはバナナの木立から消えていて、代わりに、ハートの形に折ったバナナの葉が置いてあった"),
+  {n:"mali",f:"flustered",l:"xmas",t:"…マネージャー、ナーン・ターニーさんがお返事をくれました。マリ、一生大事にします～"}]}});
 Object.assign(CARD_ART,{xg_tani_sr:{f:"sr_xg_tani",at:1}});
 
 /* ---------- v1.91.29x (Man, 3 Dec 2026): the Christmas letter opens as an event hub — banner and countdown, the three-step track, one card per activity, shortcuts, and the replays and the letter folded away ---------- */
-const XH_REW=["✦ 20 · city-lights walk","✦ 40 · Christmas outfit","✦ 60 · free pull"];
+const XH_REW=["✦ 20 · イルミネーション散歩","✦ 40 · クリスマス衣装","✦ 60 · 無料ガチャ"];
 function xmasDaysLeft(){const t=todayStr(),a=new Date(t+"T00:00:00"),b=new Date(XMAS_FEST.to+"T00:00:00");return Math.max(0,Math.round((b-a)/864e5)+1);}
 /* v1.91.304 (Man): "I don't know what to do next" — a short what's-next list at the top of the hub; the walk button glows while someone is still waiting */
 function xmasNextHTML(L,on){if(!on||!L.runs)return "";const R=[];const T=XMAS_TIERS[L.tier||0];
-  if(xmasReady(G))R.push(`<li>🎁 You can hand out gifts at the school again today<button class="btn sm primary xglow" data-act="evxmas">Go</button></li>`);
+  if(xmasReady(G))R.push(`<li>🎁 今日も学校でプレゼントを配れる<button class="btn sm primary xglow" data-act="evxmas">配りに行く</button></li>`);
   const td=todayStr(),W=(L.tier||0)>=1?xmasWalkers(G).filter(id=>L.dress?!L.walk[id]:!xmasDressed(id)&&(L.wd||{})[id]!==td):[];
-  if(W.length)R.push(`<li>${(L.dress?"🌃 You can invite {n} for a walk under the lights":"🌃 Take {n} to see the lights today · 3 days with someone earns her Christmas outfit").replace("{n}",W.map(id=>esc(G.F[id].name)).join(" · "))}<button class="btn sm gold xglow" data-act="xmaswalkopen">Invite</button></li>`);
-  if((G.xmasFree||0)>0)R.push(`<li>${"🎄 {n} free Christmas pulls".replace("{n}",G.xmasFree)}<button class="btn sm gold xglow" data-act="gopen" data-v="xmas">Pull</button></li>`);
-  if(T&&!xmasReady(G))R.push(`<li>${"{n} more points to “{t}” · play another round".replace("{n}",Math.max(0,T.min-(L.best||0))).replace("{t}",T.n)}<button class="btn sm primary xglow" data-act="evxmas">Hand out gifts</button></li>`);
-  if(!xgangOpen())R.push(`<li class="meta">🎅 Fake Santa round-up · ${xgNeed()}</li>`);
-  if(!R.some(x=>x.includes("xglow")))R.unshift(`<li>✅ Joy meter filled for today · come back tomorrow for the day's first round</li>`);
-  return `<div class="px xhnext"><b>What's next</b><ul>${R.join("")}</ul></div>`;}
+  if(W.length)R.push(`<li>${(L.dress?"🌃 {n}を街のイルミネーションに誘える":"🌃 今日は{n}をイルミネーションに誘おう · 3日歩くとその子のクリスマス衣装がもらえる").replace("{n}",W.map(id=>esc(G.F[id].name)).join(" · "))}<button class="btn sm gold xglow" data-act="xmaswalkopen">散歩に誘う</button></li>`);
+  if((G.xmasFree||0)>0)R.push(`<li>${"🎄 クリスマスガチャ無料：あと{n}回".replace("{n}",G.xmasFree)}<button class="btn sm gold xglow" data-act="gopen" data-v="xmas">引きに行く</button></li>`);
+  if(T&&!xmasReady(G))R.push(`<li>${"「{t}」まであと{n}点 · もう一度配ろう".replace("{n}",Math.max(0,T.min-(L.best||0))).replace("{t}",T.n)}<button class="btn sm primary xglow" data-act="evxmas">配りに行く</button></li>`);
+  if(!xgangOpen())R.push(`<li class="meta">🎅 ニセサンタ包囲作戦 · ${xgNeed()}</li>`);
+  if(!R.some(x=>x.includes("xglow")))R.unshift(`<li>✅ 今日の幸せゲージは補充済み · 明日また最初のプレゼントを配りに来よう</li>`);
+  return `<div class="px xhnext"><b>次は何をする？</b><ul>${R.join("")}</ul></div>`;}
 function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   /* v1.91.326 (Man reached 900+ before the outfit reward existed and never got it): a save past the second step always holds the outfit */
   if((L.tier||0)>=2&&!L.dress){L.dress=1;xmasNewLook(xmasWalkers(G));save();setTimeout(()=>{UI.modal={type:"xdress"};render();},0);}
@@ -735,24 +735,24 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   for(const [md,[slot,key]] of Object.entries(XG_MED_DEC))if((L.gtiers||{})[md]&&xUnlockDec(slot,key))save(); /* medals won before the decor came with them */m.read=true;const on=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
   const pct=Math.min(100,best/top*100),nx=XMAS_TIERS[tier],dl=xmasDaysLeft();
   const ban=`<div class="xhban" style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 0%,rgba(14,10,24,.55) 55%,rgba(14,10,24,.15)),url(${ASSET+"bg_xmas_lights.webp"})">
-    <div class="xhbt"><small>Christmas event</small><h2>Sirichai Camp's Santas</h2><span class="xhcd">${on?(evTest()&&!(todayStr()>=XMAS_FEST.from)?"🎄 Test mode · ":(dl<=1?"🎄 Last day · ":`🎄 ${dl} days left · `))+" 4 Dec – 4 Jan":soon?"🎄 Starts 4 Dec":"This year's event is over. Thank you for helping!"}</span></div>
+    <div class="xhbt"><small>クリスマスイベント</small><h2>シリチャイジムのサンタ</h2><span class="xhcd">${on?(evTest()&&!(todayStr()>=XMAS_FEST.from)?"🎄 テストモード · ":(dl<=1?"🎄 最終日 · ":`🎄 残り${dl}日 · `))+"12月4日～1月4日":soon?"🎄 12月4日スタート":"今年のイベントは終了しました。来てくれてありがとうございました"}</span></div>
     <div class="xhfaces">${["fah","ploy","kati","mali","rin"].map(id=>`<img src="${ASSET}${id}_xmas_face.webp" alt="">`).join("")}</div></div>`;
-  const track=tier>=XMAS_TIERS.length?`<div class="xhdone px">🎁 Gift hand-out: all 3 steps done ✓ · best score <b class="goldt num">${best.toLocaleString()}</b></div>`:`<div class="xhtrack"><div class="xhbar"><i style="width:${pct}%"></i>${XMAS_TIERS.map((T,i)=>`<span class="xhnode ${tier>i?"on":""}" style="left:${T.min/top*100}%"><b>${tier>i?"✓":i+1}</b></span>`).join("")}</div>
+  const track=tier>=XMAS_TIERS.length?`<div class="xhdone px">🎁 プレゼント配り：3段階すべて達成 ✓ · 最高得点 <b class="goldt num">${best.toLocaleString()}</b></div>`:`<div class="xhtrack"><div class="xhbar"><i style="width:${pct}%"></i>${XMAS_TIERS.map((T,i)=>`<span class="xhnode ${tier>i?"on":""}" style="left:${T.min/top*100}%"><b>${tier>i?"✓":i+1}</b></span>`).join("")}</div>
     <div class="xhsteps">${XMAS_TIERS.map((T,i)=>`<div class="${tier>i?"on":""}"><b>${T.n}</b><small>${T.min}+ · ${XH_REW[i]}</small></div>`).join("")}</div>
-    <p class="meta">${best?`Best score <b class="goldt num">${best}</b>`:"No presents handed out yet"}${nx?` · <b class="num">${Math.max(0,nx.min-best)}</b> points to “${nx.n}”`:" · every tier done!"}</p></div>`;
+    <p class="meta">${best?`最高得点 <b class="goldt num">${best}</b>`:"まだ配っていない"}${nx?` · あと<b class="num">${Math.max(0,nx.min-best)}</b>点で「${nx.n}”`:" · 全段階達成！"}</p></div>`;
   const card=(img,title,desc,st,stc,btn)=>`<div class="xhact"><div class="xhimg" style="background-image:url(${ASSET}${img});${/^npc_/.test(img)?"background-position:center 12%":""}"></div><div class="xhbody"><b>${title}</b><small>${desc}</small><span class="xhst ${stc}">${st}</span>${btn}</div></div>`;
   const gOpen=xgangOpen(),gRun=L.grun&&!L.grun.done,med=XG_TIERS.slice().reverse().map(T=>`<i class="xmed ${T[0]} ${(L.gtiers||{})[T[0]]?"got":""}" title="${T[1]}"></i>`).join("");
   const acts0=on?`<div class="xhacts">
-    ${card("bg_xmas_school.webp","🎁 Hand Out Presents at the School","60-second minigame · replay as often as you like · your best score sets the reward step · the first round of the day fills the joy meter",xmasReady(G)?(L.runs?"Ready":"Start here"):"Replay","go",`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to Ban Doi Hom School":"Hand out again"}</button>`)}
-    ${card("bg_xmas_gate.webp","🎅 Round Up the Fake Santas","9 fights back to back at Tha Phae Gate · win bronze, silver and gold medals",!L.runs?"Hand out presents first":!gOpen?`🔒 ${xgNeed()}`:gRun?`Fighting ${L.grun.k+1}/9`:`Best ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"Continue":"Round up"}</button>`)}
+    ${card("bg_xmas_school.webp","🎁 学校でプレゼントを配る","60秒のミニゲーム · 何度でも遊べる · 最高得点で報酬段階が決まる · 1日の最初の1回で幸せゲージ補充",xmasReady(G)?(L.runs?"準備OK":"ここから始めよう"):"何度でも遊べる","go",`<button class="btn primary" data-act="evxmas">${!L.runs?"ドイホーム村の学校へ行く":"もう一度配りに行く"}</button>`)}
+    ${card("bg_xmas_gate.webp","🎅 ニセサンタ包囲作戦","ターペー門で9連戦 · ブロンズ、シルバー、ゴールドのメダルを集めよう",!L.runs?"先に一度プレゼントを配ろう":!gOpen?`🔒 ${xgNeed()}`:gRun?`挑戦中 ${L.grun.k+1}/9`:`最高 ${L.gbest||0}`,!L.runs||!gOpen?"lock":gRun?"go":"",`<div class="xmeds">${med}</div><button class="btn red" data-act="xgopen" ${xgangReady(G)?"":"disabled"}>${gRun?"続きから":"包囲する"}</button>`)}
    </div>${xpGaugeHTML(L)}`:"";
   const own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length,all=xmasPool(G).length;
   const acts=on?xpGaugeHTML(L):"";
-  const links0=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 Christmas box ${(G.xmasFree||0)>0?` · <b>free pulls ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button>${L.tier>=1&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 Walk under the lights</button>`:""}</div>`;
-  const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
-  const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
-  const letter=m.gone?"":`<details class="xhmore" ${L.runs?"":"open"}><summary>Letter from ${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
-  return `<button class="btn sm ghost mback" data-act="mail">◂ Mailbox</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button></div>${letter}${reps}${m.gone?"":`<small class="mlock">🔒 イベントの手紙は削除できません</small>`}</div>`;}
+  const links0=`<div class="xhlinks">${on?`<button class="btn gold" data-act="gopen" data-v="xmas">🎄 クリスマスガチャ${(G.xmasFree||0)>0?` · <b>無料 ${G.xmasFree}</b>`:""}</button>`:""}<button class="btn" data-act="album">🃏 クリスマスカード ${own}/${all}</button>${L.tier>=1&&on?`<button class="btn${xmasWalkers(G).some(id=>!L.walk[id])?" gold xglow":""}" data-act="xmaswalkopen">🌃 街のイルミネーションを見に行く</button>`:""}</div>`;
+  const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">エンディング · ${t.n}</button>`).join("");
+  const reps=L.intro?`<details class="xhmore"><summary>場面をもう一度見る</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">オープニング</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">24日の夜のパーティー</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
+  const letter=m.gone?"":`<details class="xhmore" ${L.runs?"":"open"}><summary>手紙：${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
+  return `<button class="btn sm ghost mback" data-act="mail">◂ 郵便受け</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 クリスマスカード ${own}/${all}</button></div>${letter}${reps}${m.gone?"":`<small class="mlock">🔒 イベントの手紙は削除できません</small>`}</div>`;}
 
 /* ---------- v1.91.326 (Man: "a harder mode people can keep replaying, best scores, rare decor as the prize — only from this quest") ----------
    Opens once the gift game reaches its top step. Six boxes from the first kid, word cards only, kids wait about half as long,
@@ -763,165 +763,165 @@ const xhOn=G=>{const L=xmasOf(G);return !!L&&(L.tier||0)>=3&&xmasOn();};
 const xhGot=G=>XH_DEC.filter(([n,s,k])=>decorOwned(G,s,k)).length;
 const xhName=([n,s,k])=>CAMP_DECOR[s].items[k].name;
 function xhIntroHTML(){const L=xmasOf(G),hs=L.hs||[];
-  return `<div class="xmg-card px xmg-hard"><h2>🔥 Gift Hand-out: Hard Mode</h2><p>The kids are in a hurry, every card is words from the first kid, and there are six boxes all game.</p>
-   <ul class="xmg-rules"><li>Combo counts up to ×20 · a wrong box costs 15 points</li><li>60 seconds · replay as often as you like</li></ul>
-   <div class="xmg-tiers">${XH_DEC.map(d=>{const got=decorOwned(G,d[1],d[2]);return `<div class="${got?"got":""}"><b>${d[0].toLocaleString()}+</b><span>${got?"Got ✓ · ":"🏮 "}${esc(xhName(d))}</span></div>`;}).join("")}</div>
-   ${hs.length?`<div class="xmg-hs"><b>Best scores on this device</b>${hs.map((h,i)=>`<div><span>${i+1}.</span><b class="num">${h.s.toLocaleString()}</b><small>${h.d.slice(8)}/${h.d.slice(5,7)}</small></div>`).join("")}</div>`:""}
-   <button class="btn primary big" data-xg="go">Start! ▸</button></div>`;}
+  return `<div class="xmg-card px xmg-hard"><h2>🔥 プレゼント配り ハードモード</h2><p>子どもたちはもっとせっかち。カードは最初の子から文字だけ。箱はずっと6つ</p>
+   <ul class="xmg-rules"><li>コンボは最大×20 · 間違えると-15点</li><li>60秒 · 何度でも遊べる</li></ul>
+   <div class="xmg-tiers">${XH_DEC.map(d=>{const got=decorOwned(G,d[1],d[2]);return `<div class="${got?"got":""}"><b>${d[0].toLocaleString()}+</b><span>${got?"獲得済み ✓ · ":"🏮 "}${esc(xhName(d))}</span></div>`;}).join("")}</div>
+   ${hs.length?`<div class="xmg-hs"><b>この端末の最高得点</b>${hs.map((h,i)=>`<div><span>${i+1}.</span><b class="num">${h.s.toLocaleString()}</b><small>${h.d.slice(8)}/${h.d.slice(5,7)}</small></div>`).join("")}</div>`:""}
+   <button class="btn primary big" data-xg="go">スタート！ ▸</button></div>`;}
 function xhGain(sc){return XH_DEC.filter(([n,s,k])=>sc>=n&&!decorOwned(G,s,k));}
 function xhOverHTML(S){const L=xmasOf(G),hs=(L.hs||[]).concat([{s:S.score,d:todayStr(),now:1}]).sort((a,b)=>b.s-a.s).slice(0,5),rank=hs.findIndex(h=>h.now)+1,g=xhGain(S.score),nx=XH_DEC.find(([n,s,k])=>!decorOwned(G,s,k)&&S.score<n);
-  return `<div class="xmg-card px xmg-hard"><h2>${rank===1&&S.score>0?"🏆 New record!":"🔥 Hard mode"}</h2><p class="xmg-big num">${S.score.toLocaleString()}</p>
-   <p class="meta">Right gifts: ${S.served} · best combo ${S.best} · kids who sulked ${S.miss}人${rank?` · rank ${rank} on this device`:""}</p>
-   <div class="xmg-rew"><b>You got</b>${g.length?g.map(d=>`<div>🏮 ${esc(xhName(d))} <small class="meta">(camp decor)</small></div>`).join(""):`<div class="meta">—</div>`}
-    ${nx?`<small>${(nx[0]-S.score).toLocaleString()} points → ${esc(xhName(nx))}</small>`:xhGot(G)+g.length>=XH_DEC.length?`<small>Full starlight decor set collected!</small>`:""}</div>
-   <div class="xmg-hs"><b>Best scores on this device</b>${hs.map((h,i)=>`<div class="${h.now?"now":""}"><span>${i+1}.</span><b class="num">${h.s.toLocaleString()}</b><small>${h.now?"this run":h.d.slice(8)+"/"+h.d.slice(5,7)}</small></div>`).join("")}</div>
-   <button class="btn primary big" data-xg="end">Continue ▸</button></div>`;}
+  return `<div class="xmg-card px xmg-hard"><h2>${rank===1&&S.score>0?"🏆 新記録！":"🔥 ハードモード"}</h2><p class="xmg-big num">${S.score.toLocaleString()}</p>
+   <p class="meta">正しく配れた：${S.served}人 · 最高コンボ ${S.best} · すねた子：${S.miss}人${rank?` · 順位 ${rank}（この端末）`:""}</p>
+   <div class="xmg-rew"><b>獲得</b>${g.length?g.map(d=>`<div>🏮 ${esc(xhName(d))} <small class="meta">（ジムの飾り）</small></div>`).join(""):`<div class="meta">—</div>`}
+    ${nx?`<small>あと${(nx[0]-S.score).toLocaleString()}点 → ${esc(xhName(nx))}</small>`:xhGot(G)+g.length>=XH_DEC.length?`<small>星明かりの飾りは全部そろった！</small>`:""}</div>
+   <div class="xmg-hs"><b>この端末の最高得点</b>${hs.map((h,i)=>`<div class="${h.now?"now":""}"><span>${i+1}.</span><b class="num">${h.s.toLocaleString()}</b><small>${h.now?"今回":h.d.slice(8)+"/"+h.d.slice(5,7)}</small></div>`).join("")}</div>
+   <button class="btn primary big" data-xg="end">次へ ▸</button></div>`;}
 function xmasHard(){if(!xhOn(G))return;UI.modal=null;render();XG.start(S=>xmasHardResult(S),{hard:1});}
 function xmasHardResult(S){const L=xmasOf(G);if(!L)return;L.hruns=(L.hruns||0)+1;L.hb=Math.max(L.hb||0,S.score);
   L.hs=(L.hs||[]).concat([{s:S.score,d:todayStr()}]).sort((a,b)=>b.s-a.s).slice(0,5);
   const g=xhGain(S.score);G.decorUnlocks=G.decorUnlocks||{};for(const [n,slot,key] of g){G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);}
-  save();if(g.length){AU.sfx("gift");toast(`🏮 New camp decor: ${g.map(xhName).join(" · ")} · use it in Camp › Decor`);}xopenHub();}
+  save();if(g.length){AU.sfx("gift");toast(`🏮 ジムの飾りを獲得：${g.map(xhName).join(" · ")} · ジム管理 › 飾りつけ で使える`);}xopenHub();}
 Object.assign(ACT,{xhard:()=>xmasHard(),xtumletter:()=>{const m=(G.mail||[]).find(x=>x.ev==="xtum"&&!x.done&&!x.expired);if(m){UI.modal={type:"letter",id:m.id};render();}}});
 
 /* ---------- v1.91.326 (Man: "I don't know what to press") — the hub becomes one list of what can be done today:
    one button per thing, a dot on what is still waiting, finished things dimmed with when they come back, the gift-step track
    folds to one line once all three steps are done ---------- */
-function xmasTomorrow(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),h=Math.ceil((m-n)/36e5);return h<=1?"Back in under an hour":`Back tomorrow (in ${h} h)`;}
+function xmasTomorrow(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),h=Math.ceil((m-n)/36e5);return h<=1?"1時間以内にまた遊べる":`また明日遊べる（あと${h}時間）`;}
 function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
   const row=(o)=>rows.push(o);
   /* gifts */
   {const T=XMAS_TIERS[L.tier||0],ready=xmasReady(G);
-   row({ic:"🎁",t:"学校でプレゼント配り",s:!L.runs?"Start the event here":ready?"Today's first round fills the joy gauge "+(T?`・あと ${Math.max(0,T.min-(L.best||0))} to “${T.n}”`:""):T?`あと${Math.max(0,T.min-(L.best||0))} points to “${T.n}” · replay any time`:"Joy gauge filled today · "+xmasTomorrow(),
-     todo:!L.runs||ready||!!T,btn:`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to the school":"Hand out gifts"}</button>`,cool:!ready&&!T&&L.runs});}
+   row({ic:"🎁",t:"学校でプレゼント配り",s:!L.runs?"ここからイベントスタート":ready?"1日の最初の1回で幸せゲージ補充"+(T?`・あと ${Math.max(0,T.min-(L.best||0))}・次は「${T.n}”`:""):T?`あと${Math.max(0,T.min-(L.best||0))}点で「${T.n}」 · 何度でも遊べる`:"今日は補充済み · "+xmasTomorrow(),
+     todo:!L.runs||ready||!!T,btn:`<button class="btn primary" data-act="evxmas">${!L.runs?"学校へ行く":"配りに行く"}</button>`,cool:!ready&&!T&&L.runs});}
   if(!L.runs)return xmasRowsHTML(rows);
-  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"Christmas Night",s:xfinDue(G)?"The joy gauge is full · everyone has a gift ready for you (including Comedy Christmas Outfits)":"The joy gauge is full · everyone has something ready for you… come back on 16 Dec",todo:xfinDue(G),cool:!xfinDue(G),btn:xfinDue(G)?`<button class="btn gold" data-act="xfinale">${xfinLb()}</button>`:""});
+  if((L.pts||0)>=XP_MAX&&!L.fin)row({ic:"🎄",t:"クリスマスの夜",s:xfinDue(G)?"幸せゲージが満タン · みんながマネージャーにプレゼントを用意してくれた（クリスマスのおもしろ衣装も）":"幸せゲージが満タン · みんながマネージャーのために何か準備中…12月16日にまた来てね",todo:xfinDue(G),cool:!xfinDue(G),btn:xfinDue(G)?`<button class="btn gold" data-act="xfinale">${xfinLb()}</button>`:""});
   /* hard mode */
   if(xhOn(G)){const g=xhGot(G),nx=XH_DEC.find(([n,s,k])=>!decorOwned(G,s,k));
-   row({ic:"🔥",t:"プレゼント配り・ハードモード",s:`Best ${(L.hb||0).toLocaleString()} · starlight decor ${g}/${XH_DEC.length}${nx?` · next ${nx[0].toLocaleString()}+`:" · full set!"}`,todo:!!nx&&!L.hruns,btn:`<button class="btn" data-act="xhard">Try hard mode</button>`,isNew:!L.hruns});}
+   row({ic:"🔥",t:"プレゼント配り・ハードモード",s:`最高 ${(L.hb||0).toLocaleString()} · 星明かりの飾り ${g}/${XH_DEC.length}${nx?` · 次は ${nx[0].toLocaleString()}+`:" · コンプリート！"}`,todo:!!nx&&!L.hruns,btn:`<button class="btn" data-act="xhard">ハードモードに挑戦</button>`,isNew:!L.hruns});}
   /* round-up */
   {const open=xgangOpen(),run=L.grun&&!L.grun.done,meds=XG_TIERS.slice().reverse().map(T=>`<i class="xmed ${T[0]} ${(L.gtiers||{})[T[0]]?"got":""}" title="${T[1]} ${T[2]}+"></i><small>${T[2]}</small>`).join(""),allMed=XG_TIERS.every(T=>(L.gtiers||{})[T[0]]),today=L.gday===td||L.gpd===td;
-   row({ic:"🎅",t:"ニセサンタ包囲作戦",s:!open?`🔒 ${xgNeed()}`:run?`In progress · fight ${L.grun.k+1}/9`:`<span class="xmeds">${meds}</span>`+(L.gbest?` · Best ${L.gbest}`:" · 9 fights, score points for medals"),
-     todo:open&&(run||!allMed||!today),isNew:open&&!L.gruns,lock:!open,btn:open?`<button class="btn red" data-act="xgopen">${run?"Continue":"Go"}</button>`:"",cool:open&&allMed&&today});}
+   row({ic:"🎅",t:"ニセサンタ包囲作戦",s:!open?`🔒 ${xgNeed()}`:run?`挑戦中 第${L.grun.k+1}/9`:`<span class="xmeds">${meds}</span>`+(L.gbest?` · 自己ベスト ${L.gbest}`:" · 9連戦でスコアを集めてメダルをもらう"),
+     todo:open&&(run||!allMed||!today),isNew:open&&!L.gruns,lock:!open,btn:open?`<button class="btn red" data-act="xgopen">${run?"続きから":"包囲に行く"}</button>`:"",cool:open&&allMed&&today});}
   /* reindeer */
   /* v1.91.326 (Man: "how does catching the reindeer work? it should come by letter, like Loy Krathong") — the row only opens Aunt Taew's letter */
   {const mt=(G.mail||[]).find(m=>m.ev==="xtum"&&!m.done&&!m.expired),r=!!mt&&xtumReady(G);
-   row({ic:"🦌",t:`Catch ${xthief(L).name.split(" ")[0]} (fake reindeer)`,s:r?"Aunt Taew's letter is here · a short 2-round fight for cash, ✦ and joy points":"The fake reindeer comes by letter from Aunt Taew every 2 days · wait for the next one",todo:r,cool:!r,btn:r?`<button class="btn" data-act="xtumletter">Open letter</button>`:""});}
+   row({ic:"🦌",t:`捕まえる：${xthief(L).name.split(" ")[0]}ニセトナカイ`,s:r?"テーウおばさんから手紙が届いた · 2ラウンドの短い試合。お金、✦、幸せポイントがもらえる":"ニセトナカイはテーウおばさんの手紙で2日ごとに現れる · 次の手紙を待とう",todo:r,cool:!r,btn:r?`<button class="btn" data-act="xtumletter">手紙を開ける</button>`:""});}
   /* walk */
   if((L.tier||0)>=1){const W=xmasWalkers(G),wait=L.dress?W.filter(id=>!L.walk[id]):W.filter(id=>!xmasDressed(id)&&(L.wd||{})[id]!==td);
-   row({ic:"🌃",t:"City-lights walk",s:wait.length?`Waiting for a walk: ${wait.map(id=>esc(G.F[id].name)).join(" · ")}${L.dress?"":" · 3 days earns her outfit"}`:L.dress?"Walked with everyone · you can walk again":"Walked with everyone today · "+xmasTomorrow(),todo:wait.length>0,cool:!wait.length,btn:`<button class="btn" data-act="xmaswalkopen">Invite</button>`});}
+   row({ic:"🌃",t:"街のイルミネーションを見に行く",s:wait.length?`まだ歩いていない子：${wait.map(id=>esc(G.F[id].name)).join(" · ")}${L.dress?"":" · 3日歩くとその子の衣装"}`:L.dress?"全員と歩いた · 何度でも歩ける":"今日はもう全員と歩いた · "+xmasTomorrow(),todo:wait.length>0,cool:!wait.length,btn:`<button class="btn" data-act="xmaswalkopen">散歩に誘う</button>`});}
   /* machine */
-  {const fr=G.xmasFree||0;row({ic:"🎰",t:"クリスマスガチャ",s:fr?`Free pulls: ${fr}回`:`Costs ✦${XG_COST} per pull · you have ✦${G.dust||0}`,todo:fr>0,btn:`<button class="btn" data-act="gopen" data-v="xmas">Open machine</button>`});}
+  {const fr=G.xmasFree||0;row({ic:"🎰",t:"クリスマスガチャ",s:fr?`無料 ${fr}回`:`星のかけら ✦${XG_COST}で1回 · 所持 ✦${G.dust||0}`,todo:fr>0,btn:`<button class="btn" data-act="gopen" data-v="xmas">ガチャへ</button>`});}
   return xmasRowsHTML(rows);}
 function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.todo);let first=true;
   const one=r=>{const b=r.todo&&first&&r.btn?r.btn.replace(/class="btn( [a-z]+)?"/,'class="btn primary"'):r.btn;if(r.todo&&r.btn)first=false;
-    return `<div class="xtd ${r.todo?"todo":"done"} ${r.lock?"lock":""}">${r.todo?"<i class=\"tdot2\" aria-label=\"Not done yet\"></i>":""}<span class="xtd-ic">${r.ic}</span><span class="xtd-b"><b>${r.t}${r.isNew?" <em class=\"xnew\">New!</em>":""}</b><small>${r.s}</small></span>${b||""}</div>`;};
-  return `<div class="px xtoday"><h3>🎄 What you can do today</h3>${A.map(one).join("")}${B.length?`<div class="xtd-sep">Done / back tomorrow</div>${B.map(one).join("")}`:""}</div>`;}
+    return `<div class="xtd ${r.todo?"todo":"done"} ${r.lock?"lock":""}">${r.todo?"<i class=\"tdot2\" aria-label=\"まだやっていない\"></i>":""}<span class="xtd-ic">${r.ic}</span><span class="xtd-b"><b>${r.t}${r.isNew?" <em class=\"xnew\">新！</em>":""}</b><small>${r.s}</small></span>${b||""}</div>`;};
+  return `<div class="px xtoday"><h3>🎄 今日できること</h3>${A.map(one).join("")}${B.length?`<div class="xtd-sep">済み / 明日まで待つ</div>${B.map(one).join("")}`:""}</div>`;}
 
 /* ---------- v1.91.326 (Man: "when the joy gauge is full, a special ending — a recap of the camp, and each girl gives the player a present her own way") ----------
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
 const xfinDay=()=>xmasYr()+"-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
 const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=xfinDay()||evTest());};
-const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name stitched at the wrist."],["flustered","…the letters are a bit crooked. The needle was stubborn."]],
- mali:[["happy","Gingerbread cookies~ Mali baked them at 5 am. The one shaped like you is the biggest."],["happy","Don't eat them all yourself~ share some with Kru Daeng."]],
- rin:[["happy","The camp's statistics for the whole year. Every fight, every decision you made."],["flustered","I wrote a summary on the last page… don't read it in front of me."]],
- ploy:[["pout","(Holds out a box without looking at you) …Winter gloves."],["flustered","Chiang Mai gets cold. If you get sick, nobody plans our training. That's all."]],
- fah:[["happy","Fah's is the biggest! A teddy bear as tall as a person!"],["happy","If you don't know where to put it, keep it in your room. Then Fah can visit it a lot."]],
- prod_B:[["happy","A boxing-glove keyring. I bought two."],["flustered","…the other one's with me. That's all. It doesn't mean anything."]],
- pailin:[["happy","A pen. By my calculation you lose two pens a month on average."],["flustered","This one has a lanyard… not because I worry. It's about efficiency."]]};
+const XFIN_GIFT={kati:[["happy","バンデージです。自分で縫いました。手首のところに、マネージャーの名前も刺繍してあります"],["flustered","…字がちょっと曲がってます。針が言うことを聞かなくて"]],
+ mali:[["happy","ジンジャークッキーです～。朝五時から焼きました。マネージャーの形のがいちばん大きいんですよ"],["happy","ひとりで全部食べちゃだめですよ。クルー・デーンにも分けてくださいね～"]],
+ rin:[["happy","一年分のジムの記録ノートです。全試合と、あなたの判断のすべて"],["flustered","最後のページにまとめを書きました…私の前で開かなくていいですからね"]],
+ ploy:[["pout","（顔をそむけたまま箱を差し出して）…防寒用の手袋"],["flustered","チェンマイは寒いから。風邪をひかれたら、練習の予定を組む人がいなくなる。それだけよ"]],
+ fah:[["happy","ファーのがいちばん大きい！人と同じ背のくまのぬいぐるみ！"],["happy","置き場所がないなら、マネージャーの部屋に置けばいいでしょ。ファーがしょっちゅう会いに行ってあげるから"]],
+ prod_B:[["happy","グローブのキーホルダー。二つ買った"],["flustered","…もう一つは私が持ってる。それだけ。意味はない"]],
+ pailin:[["happy","ペンです。計算したところ、あなたは月に平均二本ペンをなくします"],["flustered","これは首からかけられます…心配しているからではありません。効率の問題です"]]};
 function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().reverse().filter(T=>(L.gtiers||{})[T[0]]).map(T=>T[1]),walk=W.filter(id=>L.walk[id]).length,own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length;
-  const recap=[`🎁 Gift rounds at the school: ${L.runs||0} rounds · best score ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 Best hard-mode score ${L.hb.toLocaleString()}`]:[]),
-    ...(L.gruns?[`🎅 Fake Santa round-up nights: ${L.gruns} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`]:[]),...(L.tumC?[`🦌 Fake reindeer caught: ${L.tumC}回`]:[]),...(walk?[`🌃 Walked the lights with ${walk}人`]:[]),...(own?[`🃏 Christmas cards: ${own}枚`]:[])]; /* v1.91.483 (Man: "make it fun"): only what you did — no "0 times" lines */
-  const S=[XN("Christmas night at camp. The lights around the camp blink slowly, and Coach Daeng calls everyone to sit around the table in the yard.","camp_night"),
-   XC("This year our camp played Santa for a whole month. I wrote it all down. Listen."),{n:"nar",t:recap.join("\n")},
-   XC("…I've never seen a camp work this hard for something that pays nothing. But it was worth it."),
-   XN("Then the girls, one by one, bring out the boxes they'd hidden under the table.")];
+  const recap=[`🎁 学校でプレゼント配り ${L.runs||0}回 · 最高得点 ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 ハードモード最高 ${L.hb.toLocaleString()}`]:[]),
+    ...(L.gruns?[`🎅 ニセサンタ包囲作戦 ${L.gruns}晩${med.length?` · メダル${med.join(" ")}`:""}`]:[]),...(L.tumC?[`🦌 捕まえたニセトナカイ ${L.tumC}回`]:[]),...(walk?[`🌃 一緒にイルミネーション散歩 ${walk}人`]:[]),...(own?[`🃏 クリスマスカード ${own}枚`]:[])]; /* v1.91.483 (Man: "make it fun"): only what you did — no "0 times" lines */
+  const S=[XN("ジムのクリスマスの夜。飾りの明かりがゆっくりまたたく中、クルー・デーンがみんなを広場のテーブルに集めた","camp_night"),
+   XC("今年はジム中でまる一か月サンタをやったな。ワシが全部書いておいた。聞けよ"),{n:"nar",t:recap.join("\n")},
+   XC("…金にならねえことで、こんなにくたくたになるジムは見たことがねえ。でもな、やった甲斐はあったと思うぞ"),
+   XN("すると女の子たちが、テーブルの下に隠していた箱を、一人一つずつ取り出した")];
   for(const id of W){const g=XFIN_GIFT[id];if(!g)continue;for(const [f,t] of g)S.push({n:id,f,l:"xmas",t});S.push(...(XFIN_TEASE[id]||[]).filter(x=>W.includes(x.n)).map(x=>({...x,l:"xmas"})));}
-  if(G.gh&&G.gh.on){S.push(XN("A cool wind passes the banana grove. A whole bunch of bananas sits at the end of the table, and nobody saw who put it there."));
-    if(G.gh.shrine)S.push(XNPC("ナーン・ターニー","Mine needs no wrapping… happy whatever-day-it-is to you all.","tani_xmas"));}
+  if(G.gh&&G.gh.on){S.push(XN("バナナの木立を冷たい風が吹き抜けた。テーブルの端に、バナナがまるごと一房置いてある。誰が持ってきたのか、誰も見ていなかった"));
+    if(G.gh.shrine)S.push(XNPC("ナーン・ターニー","わらわのは、包まなくてよいね…そなたたちも、その何とかいう日、おめでとう","tani_xmas"));}
   S.push(...xfunReveal(G,W));
-  S.push(XC("And mine… (pulls an old Santa hat from his shirt) I sewed the camp's name on the back. Next year, you wear it instead of me."),
-   {choice:[{t:"Thank you, everyone. Let's be Santas together again next year.",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","That's a promise! Whoever breaks it wears Kru Daeng's beard!")]},
-    {t:"(Hug the presents tight) …I don't know what to say.",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","You don't have to say anything~ your face says it all.")]},
-    {t:"Wait, I haven't got a present for anyone yet!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","You don't need to… you've given us plenty this year.")]}]},
+  S.push(XC("それからワシのは…（服の中から古いサンタ帽を出して）後ろにジムの名前を縫いつけておいた。来年はワシの代わりにお前がかぶれ"),
+   {choice:[{t:"みんなありがとう。来年もまた一緒にサンタをやろう",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","約束だからね！破った人はクルー・デーンのひげをつけるのよ！")]},
+    {t:"（プレゼントをぎゅっと抱きしめて）…言葉が出てこない",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","言わなくてもいいですよ～。マネージャーの顔に全部書いてあります")]},
+    {t:"待って、誰にもプレゼントを用意してない！",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","いいんです…今年はもう、マネージャーからたくさんもらいましたから")]}]},
    ...xfinPhoto(G,W),...xfinMoment(G,W),
-   XN("The holly frangipani everyone decorated together stands in the middle of the camp from that night on."),
-   XN(`🎄 New camp decor: “${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · closeness +3 with everyone who brought a present`));
+   XN("みんなで飾ったプルメリア・ホーリーの木は、その夜からジムの広場の真ん中に置かれた"),
+   XN(`🎄 ジムの飾りを獲得「${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}」 · プレゼントをくれた全員との親密度 +3`));
   return S;}
 
 /* ---------- v1.91.483 (Man, 15 Dec): "ชุดตลกคริสต์มาส" — Codex's comedy costumes (tree, snowman, reindeer, gift box, gingerbread, giant bell, penguin),
    to celebrate the friendship route and as a gentler alternative to the Santa dresses. A gift in the Christmas finale (gauge full) — the finale opens on 16 Dec;
    a letter from Kru Daeng tells every save about it, with a preview of the costumes. Worn from the "ชุด" button like the Santa outfit; portraits as the "ชุดตลก" look. */
-const xfinLb=()=>"Watch the finale",xfinLb2=()=>"Christmas Night";
+const xfinLb=()=>"エンディングを見る",xfinLb2=()=>"クリスマスの夜";
 const XFUN_IDS=["kati","mali","rin","ploy","fah","prod_B","pailin"];
 const xfunHave=G=>{try{const L=xmasOf(G);return !!(L&&L.fun);}catch(e){return false;}};
 const xfunArt=id=>id==="prod_B"?"npc_baiyok_xfun":XFUN_IDS.includes(id)?id+"_xfun":null;
 const xfunOk=(G,id)=>!!G&&xfunHave(G)&&XFUN_IDS.includes(id)&&!!G.F[id]&&(id!=="prod_B"||xmasBy(G))&&(id!=="pailin"||xmasPl(G));
-const XFUN_LINE={kati:"A Christmas tree! …The star on top is a bit small, but I can balance. Look, I can even stand on one leg.",
- mali:"Mali the snowman~ I can only walk half a step at a time. Someone please lead me.",
- rin:"…A reindeer. Mali picked it. I did not consent, but the data says everyone here is smiling, so I'm wearing it.",
- ploy:"A gift box. No opening, no shaking. …And no photos either. Fah, put the phone down.",
- fah:"A gingerbread cookie! You can bite me… kidding! Whoever bites Fah gets punched for real!",
- prod_B:"A penguin. They said I have to walk like this. I practiced for three days.",
- pailin:"A bell. Three rings for every step, I counted. …Ploy, don't laugh."};
+const XFUN_LINE={kati:"クリスマスツリーです！…頭の星がちょっと小さいですけど、バランスは取れますよ。ほら、片足でも立てます",
+ mali:"雪だるまはマリです～。半歩ずつしか歩けません。誰か手を引いてください",
+ rin:"…トナカイの衣装です。マリが選びました。同意はしていません。でもデータによると広場の全員が笑っているので、着ることにしました",
+ ploy:"プレゼントの箱。開けるの禁止、振るのも禁止…写真も禁止。ファー、スマホを下ろして",
+ fah:"ジンジャークッキー！かじってもいいわよ…冗談！ほんとにかじったら殴るからね！",
+ prod_B:"ペンギン。こう歩くものだと聞いた。三日練習した",
+ pailin:"鐘です。一歩で三回鳴ります。数えました…プロイ、笑わないで"};
 function xfunReveal(G,W){const ids=XFUN_IDS.filter(id=>W.includes(id)&&G.F[id]);if(!ids.length)return [];const has=id=>ids.includes(id),lk=xfunHave(G)||true;
-  const Y=(n,f,t)=>({n,f,l:"xfun",relook:true,t});const out=[{fx:()=>{try{if(UI.scene)UI.scene.cast=[];}catch(e){}}},XC("Wait, it's not over. I sent them off to change. I had these made myself this year."),
-   XN("The back door of the camp opens, and one by one they step out, in outfits nobody in Chiang Mai has ever seen.")];
+  const Y=(n,f,t)=>({n,f,l:"xfun",relook:true,t});const out=[{fx:()=>{try{if(UI.scene)UI.scene.cast=[];}catch(e){}}},XC("待て、まだ終わりじゃねえ。こいつらを着替えに行かせた。今年はワシが注文して作らせたんだ"),
+   XN("ジムの裏口が開いて、一人ずつ出てくる。チェンマイの誰も見たことがない衣装を着て")];
   if(has("kati"))out.push(Y("kati","happy",XFUN_LINE.kati));
   if(has("mali"))out.push(Y("mali","happy",XFUN_LINE.mali));
-  if(has("kati")&&has("mali"))out.push(Y("mali","happy","Kati, lead me please~"),Y("kati","flustered","I'm standing on one leg too! Wait, wait, whoa!"),XN("The Christmas tree and the snowman tumble over together in the middle of the yard. The star on Kati's head flies off and lands on the plate of khanom khrok."));
+  if(has("kati")&&has("mali"))out.push(Y("mali","happy","カティ先輩、マリの手を引いてください～"),Y("kati","flustered","わたしも片足で立ってるんだよ！待って待って、わっ！"),XN("クリスマスツリーと雪だるまが、一緒に広場の真ん中を転がった。カティの頭の星が飛んで、カノムクロックの皿に落ちた"));
   if(has("rin"))out.push(Y("rin","pout",XFUN_LINE.rin));
   if(has("fah"))out.push(Y("fah","happy",XFUN_LINE.fah));
-  if(has("rin")&&has("fah"))out.push(Y("fah","happy","Rin, nice antlers. Can I hang my jacket on them?"),Y("rin","pout","Don't touch. There's a bell. If it rings, I'll lose focus for the whole night."),XN("Fah flicks the bell. Jingle. Rin slowly turns her head without a word. Fah backs off three steps."));
+  if(has("rin")&&has("fah"))out.push(Y("fah","happy","リン、その角きれいね。服をかけるのに貸してよ"),Y("rin","pout","触らないでください。鈴がついています。鳴ったら、一晩中集中できなくなります"),XN("ファーが鈴をつついた。チリンチリン。リンは一言も言わず、ゆっくりと振り向いた。ファーは三歩下がった"));
   if(has("ploy"))out.push(Y("ploy","pout",XFUN_LINE.ploy));
   if(has("pailin"))out.push(Y("pailin","happy",XFUN_LINE.pailin));
-  if(has("ploy")&&has("pailin"))out.push(XN("Ploy, in her gift box, spins around and her corner clangs into Pailin's bell."),Y("pailin","happy","Exactly three times. Whoever shut their eyes first, I've got your face memorized."),Y("ploy","flustered","…Sis, don't count."));
-  if(has("prod_B"))out.push(Y("prod_B","happy",XFUN_LINE.prod_B),XN("Baiyok waddles once around the table, deadpan with every step."+(has("fah")?" Fah laughs so hard she falls off her chair.":"")));
-  out.push(XN("The whole camp laughs until they cry. The kids next door run over to cling to the fence. Coach Daeng laughs so hard his mustache shakes."),
-   XC("Right. Who's the funniest? The manager decides. The winner gets the last plate of khanom khrok."));
+  if(has("ploy")&&has("pailin"))out.push(XN("プレゼントの箱のプロイがくるりと回り、箱の角がパイリンの鐘に当たって、カーンと鳴った"),Y("pailin","happy","ちょうど三回です。最初にこっそり目を閉じた人、顔は覚えましたからね"),Y("ploy","flustered","…姉さん、数えないで"));
+  if(has("prod_B"))out.push(Y("prod_B","happy",XFUN_LINE.prod_B),XN("バイヨックはよちよちとテーブルの周りを一周した。一歩ごとに、ずっと真顔のまま"+(has("fah")?" ファーは笑いすぎて椅子から落ちた":"")));
+  out.push(XN("広場中が涙を流して笑った。近所の子どもたちが走ってきて柵にしがみつき、クルー・デーンはひげを震わせて笑っている"),
+   XC("よし、いちばんおもしろいのは誰か、マネージャーが決めろ。勝ったやつに最後のカノムクロックをやる"));
   const pick=["mali","fah","prod_B","rin","kati","ploy","pailin"].filter(has).slice(0,3);
   out.push({choice:[...pick.map(id=>({t:XFUN_VOTE[id][0],fx:G2=>add(G2,id,"bond",2),then:[Y(id,"happy",XFUN_VOTE[id][1])]})),
-   {t:"Everyone's equally funny. One khanom khrok each.",then:[XN("Everyone boos you at once, then fights over the last plate of khanom khrok until it's gone in five seconds."),XC("You really are the manager. Never picking just one.")]}]},
-   XC("They can wear these all year. To train, to fight, I don't care."),
-   XN("🎁 Got everyone's “Comedy Christmas Outfit” · change outfits with the “Outfit” button on a character's page"));
+   {t:"みんな同じくらいおもしろい。カノムクロックは一人一つずつ",then:[XN("全員からいっせいにブーイングが飛び、最後のカノムクロックの皿は五秒で空になった"),XC("お前は本当に、根っからのマネージャーだな。誰か一人を選んだことがねえ")]}]},
+   XC("この衣装は一年中着せて遊んでいいぞ。練習で着ようが、試合で着ようが、ワシは何も言わん"),
+   XN("🎁 全員の「クリスマスおもしろ衣装」を獲得 · キャラ画面の「衣装」ボタンで着替えられる"));
   return out;}
-const XFUN_VOTE={kati:["The Christmas tree that fell over","I win! …Wait, I won for being funny? Not for being cute?"],
- mali:["The snowman walking half-steps","Yay~ Mali wins! Is the prize getting out of the costume first? It's so hot in here."],
- rin:["The most deadpan reindeer in the world","…I object to this result. But I accept that the vote was transparent."],
- ploy:["The gift box you can't open","…Remember this. Next year I'm wearing a normal outfit."],
- fah:["The gingerbread cookie threatening to punch biters","Fah wins! Of course the funniest one is Fah! …Wait, was that a compliment?"],
- prod_B:["The penguin waddling round the table","First place… the first time in my life. I'll write it on the back of a photo."],
- pailin:["The bell that counts its own rings","I miscalculated. I thought I was three percent less funny than Ploy."]};
+const XFUN_VOTE={kati:["転がったクリスマスツリー","わたしの勝ち！…待ってください、おもしろかったからですか？かわいかったからじゃなくて？"],
+ mali:["半歩ずつ歩く雪だるま","やったー～、マリの勝ち！ごほうびは、先に着替えていいってことですよね？中がすっごく暑いんです"],
+ rin:["世界一無表情なトナカイ","…この結果に異議を申し立てます。ただし、投票が公正だったことは認めます"],
+ ploy:["開けてはいけないプレゼントの箱","…覚えておいて。来年は普通の服を着る"],
+ fah:["かじったら殴るジンジャークッキー","ファーの勝ち！おもしろいのはファーに決まってるでしょ！…待って、それ褒めてる？"],
+ prod_B:["テーブルを一周するペンギン","一位…生まれて初めて。写真の裏に書いておく"],
+ pailin:["自分の音を数える鐘","計算を間違えました。プロイより三パーセントおもしろくないと思っていたのに"]};
 /* small teases during the gifts (only when both are there) */
-const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"What does the last page say, Rin?"},{n:"rin",f:"flustered",t:"…It's blank. Nothing at all."}],
- fah:[{n:"ploy",f:"pout",t:"Fah, that bear is bigger than the manager's bed."},{n:"fah",f:"angry",t:"Then the bear sleeps on the bed and the manager sleeps on the floor. Easy!"}]};
+const XFIN_TEASE={rin:[{n:"mali",f:"happy",t:"最後のページには何て書いてあるんですか、リンさん"},{n:"rin",f:"flustered",t:"…白紙です。何も書いてありません"}],
+ fah:[{n:"ploy",f:"pout",t:"ファーさん、あのくま、マネージャーのベッドより大きいですよ"},{n:"fah",f:"angry",t:"くまがベッドで寝て、マネージャーが床で寝ればいいの。簡単でしょ！"}]};
 /* after the hat: the whole camp in one photo, still in costume */
 function xfinPhoto(G,W){const has=id=>W.includes(id)&&G.F[id];const lead=has("mali")?"mali":has("kati")?"kati":W[0];if(!lead)return [];
-  return [XN("Before everyone heads off, "+G.F[lead].name+" props her phone on a hay bale and sets a ten-second timer. Everyone is still in costume."),
-   {n:lead,f:"happy",l:"xfun",relook:true,t:lead==="mali"?"Everyone smile~ Three, two…":"Everyone smile! Three, two…"},
-   XN("The flash goes off "+(has("pailin")?" along with three rings of Pailin's bell":"")+(has("prod_B")?" Baiyok is the only one who didn't blink.":"")),
-   ...(has("fah")?[{n:"fah",f:"angry",l:"xfun",relook:true,t:"Who closed their eyes?! Again!"},XC("Enough, I'm tired. That's the best one.")]:[XC("That's the best one. Frame it and hang it in the gym.")])];}
+  return [XN("解散する前に、"+G.F[lead].name+"がわらの山にスマホを立て、タイマーを十秒にした。みんなまだおもしろ衣装のままだ"),
+   {n:lead,f:"happy",l:"xfun",relook:true,t:lead==="mali"?"みんな笑ってくださいね～。さん、に…":"みなさん笑ってください！さん、に…"},
+   XN("フラッシュが光る"+(has("pailin")?"と同時に、パイリンの鐘が三回鳴った":"")+(has("prod_B")?" 目を閉じなかったのはバイヨックだけ":"")),
+   ...(has("fah")?[{n:"fah",f:"angry",l:"xfun",relook:true,t:"誰よ、目をつぶったの！撮り直し！"},XC("もういい、ワシは疲れた。この写真がいちばんだ")]:[XC("この写真がいちばんだ。額に入れてジムに飾ろう")])];}
 /* the last moment of the night goes to the one closest to you: your love, your team, or your truest friend */
-const XFIN_LOVE={kati:"I already got the best present this year… you're still here. You didn't leave.",mali:"Next year's Christmas tree, I'll put just one big star on top. One for the two of us~",
- rin:"I didn't write anything down tonight. …I wanted to remember it myself for once.",ploy:"Your hands are freezing. Wear the gloves I gave you… or I could just hold them instead.",fah:"Fah doesn't like Christmas… but this year I do. You know why already, don't make me say it!"};
-const XFIN_PACT={kati:"This year someone turns off the gym lights with me. …The promise still stands. We get there together.",mali:"Has the wrist garland wilted yet? For New Year I'll string you a new one, a gift from family~",
- rin:"Our deal still stands: we always tell the truth. …The truth is, tonight was the most fun night of the year.",ploy:"Tomorrow at five, we still run together. Not even Christmas is a day off.",
- fah:"Friends for life! Next year too, okay? Don't you disappear.",prod_B:"Photo number 1 is still in my bag. Tonight, let's take another one. Number 2.",
- pailin:"I timed tonight with Dad's watch. Four hours and twelve minutes. Not a single minute wasted."};
+const XFIN_LOVE={kati:"今年いちばんのプレゼントは、もうもらいました…あなたがここにいて、どこにも行かないことです",mali:"来年のクリスマスツリーには、大きな星を一つだけつけます。二人の星です～",
+ rin:"今夜は何も書きませんでした…たまには自分で覚えておきたくて",ploy:"手がこんなに冷えてる。あげた手袋、使って…代わりに握っていてほしいなら、それでもいいけど",fah:"ファー、クリスマスなんて好きじゃない…でも今年は好き。理由はわかってるでしょ。言わせないでよ！"};
+const XFIN_PACT={kati:"今年はもう、一緒にジムの明かりを消してくれる人がいます…約束、まだ有効ですからね。一緒に向こう岸まで",mali:"手首の花輪、もうしおれました？お正月に新しいのを作りますね。家族からの贈り物です～",
+ rin:"私たちの取り決めはまだ有効です。いつも本当のことを言うこと…本当のことを言うと、今夜が今年いちばん楽しかったです",ploy:"明日も朝五時に一緒に走るわよ。クリスマスでも休みなし",
+ fah:"一生の仲間！来年も一生の仲間だからね。勝手にいなくなるの禁止！",prod_B:"1番の写真は、まだかばんの中。今夜もう一枚撮った。2番",
+ pailin:"今夜の時間を父の時計で計っていました。四時間十二分。無駄な時間は一分もありません"};
 function xfinMoment(G,W){const lk=id=>xfunOk(G,id)||XFUN_IDS.includes(id)?"xfun":"xmas";
   const lov=typeof romFirst==="function"?romFirst(G):null;
-  if(lov&&W.includes(lov)&&G.F[lov]){const f=G.F[lov];return [XN(`The party ends at midnight. ${f.name} tugs your sleeve and leads you out behind the camp, just the two of you.`,"xmas_lights"),
-    XFIN_LOVE[lov]?{n:lov,f:"flustered",l:lk(lov),relook:true,t:XFIN_LOVE[lov]}:XN(`${f.name} leans her head on your shoulder. Nobody says a word.`),XN("The lights around the camp blink far away, as if trying not to disturb you.")];}
+  if(lov&&W.includes(lov)&&G.F[lov]){const f=G.F[lov];return [XN(`パーティーは真夜中に終わった。${f.name}はこちらの袖を引いて、二人でジムの裏へ抜け出した`,"xmas_lights"),
+    XFIN_LOVE[lov]?{n:lov,f:"flustered",l:lk(lov),relook:true,t:XFIN_LOVE[lov]}:XN(`${f.name}は肩に頭をあずけた。二人とも何も言わない`),XN("ジムの明かりが遠くでまたたいている。邪魔をしないように気をつかっているみたいに")];}
   if(G.harem&&typeof hmList==="function"&&hmList(G).some(k=>W.includes(k))){const T=hmList(G).filter(k=>W.includes(k)&&G.F[k]);
-    return [XN("The party ends at midnight. The manager's team drags you up to sit on the camp roof, all squeezed under one blanket.","xmas_lights"),
-     ...T.slice(0,2).map((k,i)=>({n:k,f:i?"flustered":"happy",l:lk(k),relook:true,t:i?"Who stole the whole blanket?! …Never mind. Let's sit like this again next year.":"This is the first Christmas that's cold but not lonely."}))];}
+    return [XN("パーティーは真夜中に終わった。マネージャーチームに引っぱられてジムの屋根に上がり、みんなで一枚の毛布にくっついて座った","xmas_lights"),
+     ...T.slice(0,2).map((k,i)=>({n:k,f:i?"flustered":"happy",l:lk(k),relook:true,t:i?"毛布を全部取ったの誰よ！…もういいわ。来年もこうやって座ろうね":"寒いのに寂しくないクリスマスは、今年が初めて"}))];}
   const sw=W.filter(k=>isPact(G,k)&&!isLovAny(G,k)&&G.F[k]&&XFIN_PACT[k]).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0))[0];
-  if(sw){const f=G.F[sw];return [XN(`Everyone heads off to bed, leaving ${f.name} sitting with you, clearing the plates at the table in the yard.`),{n:sw,f:"happy",l:lk(sw),relook:true,t:XFIN_PACT[sw]},XN(`🤝 ${f.name} clinks mugs of Ovaltine with you, then helps you carry the table back.`)];}
+  if(sw){const f=G.F[sw];return [XN(`みんな寝に帰った。残ったのは${f.name}だけ。広場のテーブルで、一緒にお皿を片づけている`),{n:sw,f:"happy",l:lk(sw),relook:true,t:XFIN_PACT[sw]},XN(`🤝 ${f.name}はオバルチンのカップで乾杯して、テーブルを戻すのを手伝ってくれた`)];}
   return [];}
 /* the letter: every save, from the day the finale opens */
 function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!xmasOn())return;G.flags.xfunMail=1;
-  addMail(G,{kind:"event",ev:"xfun",from:"クルー・デーン",title:"Your Christmas gift is waiting in the finale",
-    body:"This year I had funny costumes made for everyone in camp: a Christmas tree, a snowman, a reindeer, a gift box, gingerbread, a bell and a penguin. You can wear them in training and in fights. Fill the Christmas happiness bar, then come watch Christmas night at camp. Your gift is waiting there · And the costume party photo I sneaked, I've put in this letter. It's a free card for every camp"});}
+  addMail(G,{kind:"event",ev:"xfun",from:"クルー・デーン",title:"クリスマスプレゼントがエンディングで待っている",
+    body:"今年はジムのみんなにおもしろ衣装を注文して作らせた。クリスマスツリー、雪だるま、トナカイ、プレゼントの箱、ジンジャークッキー、鐘、ペンギン。練習でも試合でも着られるぞ。クリスマスの幸せゲージを満タンにして、ジムのクリスマスの夜を見に来い。プレゼントはそこにある · それと、ワシがこっそり撮ったおもしろ衣装パーティーの写真を、この手紙に入れておいた。カードにして全部のジムに無料でやる"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
 /* v1.91.539 (Man, 24 Dec: "an invitation letter with a button"): Kru Daeng asks every story save, once, to send its camp card — quietly in the mailbox, live site only.
    The button opens the card with the send question ready. Settled once sent; the letter leaves by itself when sending closes. */
@@ -941,23 +941,23 @@ ACT.xcardgo=()=>{ACT.showcase({});if(xshowOn()){const o=ccOpt();o.ask=o.ltr=1;re
 
 /* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */
 const XFUN_CARD="xfun_team",XF=(n,f,t)=>({n,f,l:"xfun",t});
-CARDS[XFUN_CARD]={c:"kati",r:"SR",t:"Comedy Costume Party",hint:"Christmas 2026 gift from Coach Daeng's letter",bg:"dorm_room",need:()=>false,steps:[
-  XNa("The night after the costume vote, nobody would take their funny outfit off. The camp's living room turned into a party, and Coach Daeng secretly set a camera on the bookshelf"),
-  XF("fah","happy","The last drumstick is Fah's! A gingerbread cookie is supposed to do the eating, not get eaten!"),
-  XF("mali","happy","Mali already bit the little gingerbread cookie~ Its face looks just like Fah's"),
-  XF("ploy","happy","…Who chose a box for me? I'm keeping my arms crossed until someone confesses"),
-  XF("rin","happy","(laughing so hard she covers her mouth) …Sorry, Ploy. I calculated that I wouldn't laugh. The data was wrong"),
-  XNa("Baiyok lies on the rug in her penguin suit, chin in her hands. Pailin in her bell costume lifts her glass of soda high, and the bell rings every time she laughs"),
-  XF("kati","happy","Everyone, look at the camera! Coach is about to press it!"),
-  {choice:[{t:"Raise your cocoa and clink mugs with everyone",fx:G=>["kati","mali","rin","ploy","fah"].forEach(id=>{if(G.F[id]&&G.F[id].camp==="player")add(G,id,"bond",1);}),then:[XNa("The cocoa mugs clink, Pailin's bell rings along, and Ploy cracks a smile right as the flash goes off")]},
-   {t:"Sneak one more photo of Ploy's grumpy face",fx:G=>{if(G.F.ploy)add(G,"ploy","bond",1);},then:[XF("ploy","happy","…Don't send that picture to Mum. …You already did? Fine. She'll probably like it")]}]},
-  XNa("Coach Daeng framed that photo and hung it next to the timer group shot. Under the frame, in his wobbly handwriting: \"Our first Christmas together\"")]};
+CARDS[XFUN_CARD]={c:"kati",r:"SR",t:"おもしろ衣装パーティー",hint:"2026年のクリスマスプレゼント（クルー・デーンの手紙から）",bg:"dorm_room",need:()=>false,steps:[
+  XNa("衣装の投票が終わった夜、誰もおもしろ衣装を脱ごうとしなかった。ジムの居間はそのままパーティー会場に。クルー・デーンは本棚の上にこっそりカメラを置いた"),
+  XF("fah","happy","最後の骨つきチキンはファーの！ジンジャークッキーは食べる側なの、食べられる側じゃないから！"),
+  XF("mali","happy","マリ、小さいジンジャークッキーをかじっちゃいました～。顔がファーさんにそっくりです"),
+  XF("ploy","happy","…私を箱にしたのは誰。白状するまで腕を組んで座ってるから"),
+  XF("rin","happy","（手で口を押さえながら笑って）…すみません、プロイ。笑わない計算だったんです。データが間違っていました"),
+  XNa("ペンギン姿のバイヨックは、じゅうたんの真ん中で頬づえをついて寝そべっている。鐘姿のパイリンは炭酸のコップを高く掲げ、笑うたびに鐘が鳴る"),
+  XF("kati","happy","みなさん、カメラを見てください！クルー・デーンが撮りますよ！"),
+  {choice:[{t:"ココアのカップでみんなと乾杯する",fx:G=>["kati","mali","rin","ploy","fah"].forEach(id=>{if(G.F[id]&&G.F[id].camp==="player")add(G,id,"bond",1);}),then:[XNa("カップがカチンと鳴り、パイリンの鐘も続いて鳴った。フラッシュが光った瞬間、プロイがうっかり笑った")]},
+   {t:"むすっとしたプロイの写真をこっそりもう一枚撮る",fx:G=>{if(G.F.ploy)add(G,"ploy","bond",1);},then:[XF("ploy","happy","…その写真、母には送らないで…もう送ったの？じゃあいいわ。母は喜びそうだし")]}]},
+  XNa("クルー・デーンはその写真を額に入れて、タイマーで撮った集合写真の隣に飾った。額の下には、曲がった字で「わしらの初めてのクリスマス」と書いてある")]};
 Object.assign(CARD_ART,{[XFUN_CARD]:{f:"sr_xfun_team",at:6}});
 function xfunCardGive(G){if(!G)return false;G.cards=G.cards||{};if(G.cards[XFUN_CARD])return false;G.cards[XFUN_CARD]={n:1,lv:1,wk:absWeek(G),seen:false};try{save();}catch(e){}return true;}
 function xfunLetterHTML(m){m.read=true;const newCard=xfunCardGive(G);const L=xmasOf(G),got=xfunHave(G),full=!!L&&(L.pts||0)>=XP_MAX;
-  const st=got?"✅ Comedy Christmas Outfits received · change outfits with the “Outfit” button on a character's page":!L?"You haven't started the Christmas event yet · tap below to begin":full?"The joy gauge is full · go watch the Christmas night scene and get your gift":`Christmas joy ${L.pts||0} / ${XP_MAX} · fill it up, then come watch the finale`;
-  const mb="Mailbox",kx="クリスマス",alt="Preview of the Comedy Christmas Outfits: portraits and pixel sprites";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"Watch the finale, get your gift":"Go to the Christmas event"}</button>`;
-  const fr="、",cardTxt=newCard?"The SR card “Comedy Costume Party” is in your album · a free gift from Coach Daeng":"The SR card “Comedy Costume Party” is already in your album",cardBtn="View card";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+  const st=got?"✅ クリスマスのおもしろ衣装を獲得済み · キャラ画面の「衣装」ボタンで着替えられる":!L?"クリスマスイベントはまだ始めていない · 下のボタンで始めよう":full?"幸せゲージが満タン · クリスマスの夜の場面でプレゼントを受け取ろう":`クリスマスの幸せ ${L.pts||0} / ${XP_MAX} · 満タンにするとエンディングが見られる`;
+  const mb="郵便受け",kx="クリスマス",alt="クリスマスのおもしろ衣装の見本：キャラの絵とドット絵";const btn=got?`<button class="btn" data-act="mail">◂ ${mb}</button>`:!xmasOn()?"":`<button class="btn primary" data-act="${full?"xfinale":"evxmasmail"}">${full?"エンディングを見てプレゼントをもらう":"クリスマスイベントへ"}</button>`;
+  const fr="、",cardTxt=newCard?"SRカード「おもしろ衣装パーティー」がアルバムに入った。クルー・デーンからの無料プレゼント":"SRカード「おもしろ衣装パーティー」はもうアルバムにある",cardBtn="カードを見る";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
    <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
    <p class="meta center">${cardTxt}</p><div class="center endbtns"><button class="btn sm gold" data-act="cardinfo" data-v="xfun_team">${cardBtn}</button></div>
    <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
@@ -970,66 +970,66 @@ Object.assign(ACT,{xfinale:()=>xmasFinaleGo()});
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xmas"&&xmasOf(G))return xmasHubHTML(m);}catch(e){console.error("xmas hub",e);}return _l(m);};}
 
 /* ---------- v1.91.29x (Man, 3 Dec 2026): the Christmas joy gauge, Tum/Tuy by letter, the manager's Santa hat, a Christmas camp-card theme ---------- */
-const XP_TRACK=[{at:100,k:"dust",n:20,t:"Stardust ✦ 20"},{at:250,k:"hat",t:"The manager's Santa hat"},{at:450,k:"free",n:1,t:"1 free Christmas box pull"},{at:700,k:"theme",t:"Camp card theme “Christmas”"},{at:1000,k:"dust",n:80,t:"Stardust ✦ 80"},{at:1300,k:"srpick",t:"Pick 1 Christmas SR card"}];
+const XP_TRACK=[{at:100,k:"dust",n:20,t:"星のかけら ✦ 20"},{at:250,k:"hat",t:"マネージャーのサンタ帽"},{at:450,k:"free",n:1,t:"クリスマスガチャ1回無料"},{at:700,k:"theme",t:"ジムカードのテーマ「クリスマス」"},{at:1000,k:"dust",n:80,t:"星のかけら ✦ 80"},{at:1300,k:"srpick",t:"クリスマスのSRカードを1枚選ぶ"}];
 const XP_MAX=XP_TRACK[XP_TRACK.length-1].at;
 const xmasRew=k=>{try{const L=xmasOf(G);return !!(L&&L.rew&&L.rew[k]);}catch(e){return false;}};
 function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.pts=was+n;L.rew=L.rew||{};const got=[];
   for(const T of XP_TRACK){if(was<T.at&&L.pts>=T.at&&!L.rew["t"+T.at]){L.rew["t"+T.at]=1;
     if(T.k==="dust")G.dust=(G.dust||0)+T.n;else if(T.k==="free")G.xmasFree=(G.xmasFree||0)+T.n;else if(T.k==="hat")L.rew.hat=1;else if(T.k==="theme")L.rew.theme=1;else if(T.k==="srpick")L.rew.srpick=(L.rew.srpick||0)+1;got.push(T.t);}}
-  try{toast(`🎄 Christmas joy +${n}${why?` (${why})`:""}${got.length?` · 獲得 ${got.join(" · ")}`:""}`);}catch(e){}}
+  try{toast(`🎄 クリスマスの幸せ +${n}${why?` (${why})`:""}${got.length?` · 獲得 ${got.join(" · ")}`:""}`);}catch(e){}}
 function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
-  return `<div class="xhgauge"><div class="xhgh"><b>🎄 Christmas Joy</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
-   <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} pts: ${T.t}${p>=T.at?" (collected)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
-   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · ${L.fin?"":"Gauge full: the Christmas night scene + gifts from everyone (Comedy Christmas Outfits) · "} Earn points from gifts, the Santa round-up and catching the fake reindeer (Aunt Taew's letters)</p>
-   ${pick?`<button class="btn gold" data-act="xsrpick">🎁 Pick a Christmas SR card (${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 Pick your Best Camp card</button>`:""}</div>`;}
+  return `<div class="xhgauge"><div class="xhgh"><b>🎄 クリスマスの幸せ</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
+   <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at}ポイント：${T.t}${p>=T.at?"（獲得済み）":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
+   <p class="meta">${nx?`あと<b class="num">${nx.at-p}</b>で ${nx.t}`:"全段階の報酬を獲得済み！"} · ${L.fin?"":"満タンで：クリスマスの夜の場面 + みんなからのプレゼント（クリスマスのおもしろ衣装） · "}プレゼント配り、ニセサンタ包囲作戦、ニセトナカイ捕まえ（テーウおばさんの手紙）でポイントがたまる</p>
+   ${pick?`<button class="btn gold" data-act="xsrpick">🎁 クリスマスのSRカードを選ぶ（${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 美しいジムの賞品カードを選ぶ</button>`:""}</div>`;}
 /* the last step: the player picks one Christmas SR they do not own yet */
 function xsrPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&CARDS[k].r==="SR"&&cardOpen(G,k)&&!(G.cards||{})[k]);
-  return `<h2>🎁 Pick 1 Christmas SR Card</h2><p class="meta">The last reward on the Christmas joy gauge · only cards you don't have yet</p>
+  return `<h2>🎁 クリスマスのSRカードを1枚選ぶ</h2><p class="meta">クリスマスの幸せゲージの最終報酬 · まだ持っていないカードだけ選べる</p>
    ${P.length?`<div class="gbmulti xsrp">${P.map(k=>{const C=CARDS[k],a=CARD_ART[k];return `<button class="gbm" data-act="xsrget" data-v="${k}" data-rarity="SR" style="--rc:${CARD_R.SR.c};opacity:1;animation:none"><span class="gbmi" style="background-image:url(${a&&a.f?ASSET+a.f+(/\./.test(a.f)?"":".webp"):ASSET+xmasArt(C.c)+".webp"})"></span><b>SR</b><small>${esc(C.t)}</small></button>`;}).join("")}</div>`
-   :`<p>You already have every Christmas SR card. Take ✦ 120 stardust instead</p><div class="center endbtns"><button class="btn gold" data-act="xsrget" data-v="dust">Take stardust</button></div>`}`;}
+   :`<p>クリスマスのSRカードは全部持っている。代わりに星のかけら ✦ 120を受け取ろう</p><div class="center endbtns"><button class="btn gold" data-act="xsrget" data-v="dust">星のかけらを受け取る</button></div>`}`;}
 Object.assign(ACT,{
- xpnode:d=>{const T=XP_TRACK.find(x=>x.at===+d.v);if(T)toast(`🎁 ${T.at} pts: ${T.t}${(xmasOf(G).pts||0)>=T.at?" · collected":""}`);},
+ xpnode:d=>{const T=XP_TRACK.find(x=>x.at===+d.v);if(T)toast(`🎁 ${T.at}ポイント：${T.t}${(xmasOf(G).pts||0)>=T.at?" · 獲得済み":""}`);},
  xsrpick:()=>{const L=xmasOf(G);if(!L||!(L.rew&&L.rew.srpick))return;UI.modal={type:"xsrpick"};render();},
- xsrget:d=>{const L=xmasOf(G);if(!L||!(L.rew&&L.rew.srpick))return;L.rew.srpick--;if(d.v==="dust"){G.dust=(G.dust||0)+120;save();UI.modal=null;render();toast("Stardust ✦ +120");return;}
-   const C=CARDS[d.v];if(!C||!C.xg||(G.cards||{})[d.v]){L.rew.srpick++;return;}G.cards=G.cards||{};G.cards[d.v]={lv:1,n:1,spare:0,at:G.week};save();UI.modal={type:"card",id:d.v};render();toast(`Got the card “${C.t}”`);}});
+ xsrget:d=>{const L=xmasOf(G);if(!L||!(L.rew&&L.rew.srpick))return;L.rew.srpick--;if(d.v==="dust"){G.dust=(G.dust||0)+120;save();UI.modal=null;render();toast("星のかけら ✦ +120");return;}
+   const C=CARDS[d.v];if(!C||!C.xg||(G.cards||{})[d.v]){L.rew.srpick++;return;}G.cards=G.cards||{};G.cards[d.v]={lv:1,n:1,spare:0,at:G.week};save();UI.modal={type:"card",id:d.v};render();toast(`カードを獲得「${C.t}”`);}});
 /* Tum and Tuy come by letter now, every other day while the event runs (after the first present run) */
 const xdays=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
 function xtumMail(G){const L=xmasOf(G);if(!L||!xtumReady(G))return;if((G.mail||[]).some(m=>m.ev==="xtum"&&!m.done&&!m.expired))return;const t=todayStr();if(L.tmail&&xdays(L.tmail,t)<2)return;
   L.tmail=t;const T=xthief(L),tuy=T===XTUY;
-  addMail(G,{kind:"event",ev:"xtum",from:"お寺の前のソムタム屋、テーウおばさん",title:tuy?"Tuy's in a reindeer suit too!":"A fake reindeer is stealing presents!",
-    body:tuy?"Manager dear, Tum's agreed to wash dishes, but his little brother Tuy in the red mask is sneaking round the camp in a reindeer suit too, with a sack even bigger than his brother's. Send the kids to catch him. I saw him circling the back fence today":"Manager dear, it's Tum the krathong-coin thief again. This year he's in a red-nosed reindeer suit dragging off a sack of the villagers' presents. I heard his bells out behind your camp. Send the kids to catch him, would you? Get the presents back and I'll treat everyone to moo kratha"});}
+  addMail(G,{kind:"event",ev:"xtum",from:"お寺の前のソムタム屋、テーウおばさん",title:tuy?"トナカイ姿のトゥイまで現れた！":"ニセトナカイがプレゼントを盗みに来た！",
+    body:tuy?"マネージャーちゃん、トゥムは皿洗いする気になってくれたんだけどね、今度は弟のほうよ。赤い覆面のトゥイがトナカイの格好でジムのあたりに来てるの。お兄ちゃんより大きい袋を担いでね。女の子たちを捕まえに行かせておくれ。今日はジムの裏の柵のあたりをうろうろしてたよ":"マネージャーちゃん、灯籠の小銭をさらってたあの泥棒のトゥムがね、今年は赤鼻のトナカイの格好で、村の人のプレゼント袋を引きずってるの。ジムの裏のほうで鈴の音がしたわ。女の子たちを捕まえに行かせておくれ。取り返してくれたら、おばさんがムーガタをごちそうするよ"});}
 /* v1.91.326 (Man: "a letter that reminds the player what is still waiting in the event and what it gives; the button goes to the overview") —
    at most one a real day, the old reminder is taken away when a new one comes, Tum keeps his own letter */
 function xremList(G){const L=xmasOf(G),td=todayStr(),R=[];if(!L||!xmasOn()||!L.runs)return R;
-  if(xmasReady(G))R.push("🎁 Today's first gift round · fills the joy gauge");
-  {const T=XMAS_TIERS[L.tier||0];if(T)R.push(`🎁 Reach ${T.min} points · gives ✦${T.dust}${XT_REW[L.tier||0]?" · "+XT_REW[L.tier||0]:""}`);}
-  if(xgangOpen()&&!(L.grun&&!L.grun.done)){const left=XG_TIERS.slice().reverse().filter(T=>!(L.gtiers||{})[T[0]]);if(left.length)R.push(`🎅 Fake Santa round-up · ${left.map(T=>`Medal: ${T[1]} ${T[2]}+ gives ✦${T[3]}${T[4]?" ฿"+T[4].toLocaleString():""}`).join(" · ")}`);}
-  else if(L.grun&&!L.grun.done)R.push(`🎅 Fake Santa round-up · unfinished, fight ${L.grun.k+1}/9`);
-  if((L.tier||0)>=1){const W=xmasWalkers(G).filter(id=>L.dress?!L.walk[id]:!xmasDressed(id)&&(L.wd||{})[id]!==td);if(W.length)R.push(`🌃 Walk the lights with ${W.map(id=>G.F[id].name).join(" · ")}${L.dress?" · closeness up + ✦":" · 3 days earns her Christmas outfit"}`);}
-  if(xhOn(G)){const nx=XH_DEC.find(([n,s2,k])=>!decorOwned(G,s2,k));if(nx)R.push(`🔥 Gift hand-out hard mode ${nx[0].toLocaleString()}+ · earns the camp decor “${xhName(nx)}” (not sold in the shop)`);}
-  if((G.xmasFree||0)>0)R.push(`🎰 Free Christmas machine pulls: ${G.xmasFree}回`);
+  if(xmasReady(G))R.push("🎁 今日最初のプレゼント配り · 幸せゲージを補充");
+  {const T=XMAS_TIERS[L.tier||0];if(T)R.push(`🎁 プレゼント配りの目標：${T.min}点 · 獲得 ✦${T.dust}${XT_REW[L.tier||0]?" · "+XT_REW[L.tier||0]:""}`);}
+  if(xgangOpen()&&!(L.grun&&!L.grun.done)){const left=XG_TIERS.slice().reverse().filter(T=>!(L.gtiers||{})[T[0]]);if(left.length)R.push(`🎅 ニセサンタ包囲作戦 · ${left.map(T=>`メダル：${T[1]} ${T[2]}+ 獲得 ✦${T[3]}${T[4]?" ฿"+T[4].toLocaleString():""}`).join(" · ")}`);}
+  else if(L.grun&&!L.grun.done)R.push(`🎅 ニセサンタ包囲作戦 · 途中の試合：第${L.grun.k+1}/9`);
+  if((L.tier||0)>=1){const W=xmasWalkers(G).filter(id=>L.dress?!L.walk[id]:!xmasDressed(id)&&(L.wd||{})[id]!==td);if(W.length)R.push(`🌃 一緒にイルミネーションを見る：${W.map(id=>G.F[id].name).join(" · ")}${L.dress?" · 親密度アップ + ✦":" · 3日歩くとその子のクリスマス衣装がもらえる"}`);}
+  if(xhOn(G)){const nx=XH_DEC.find(([n,s2,k])=>!decorOwned(G,s2,k));if(nx)R.push(`🔥 プレゼント配り ハードモード ${nx[0].toLocaleString()}+ · ジムの飾りを獲得「${xhName(nx)}」（店では買えない）`);}
+  if((G.xmasFree||0)>0)R.push(`🎰 クリスマスガチャ無料 ${G.xmasFree}回`);
   return R;}
 /* v1.91.517 (Man): the finale has been seen = the event is done for this player. No more daily reminder from Kru Nuch, and the other Christmas letters arrive already read (still there to open and play) */
 function xfinQuiet(G){const L=xmasOf(G);if(!L||!L.fin||!G.mail)return false;if(G.mail.some(m=>m.ev==="xrem"))G.mail=G.mail.filter(m=>m.ev!=="xrem");for(const m of G.mail)if(m.kind==="event"&&(m.ev==="xmas"||m.ev==="xtum"))m.read=true;return true;}
 function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin)return;const td=todayStr();if(L.remD===td)return;const R=xremList(G);L.remD=td;if(!R.length)return;
   G.mail=(G.mail||[]).filter(m=>m.ev!=="xrem");
-  addMail(G,{kind:"event",ev:"xrem",from:"Teacher Nuch · Ban Doi Hom School",title:"The Christmas event is still waiting for you today",body:"Hello, manager! Today there are still "+R.length+" things you can still do.\n\n"+R.map(x=>"• "+x).join("\n")+"\n\nThe children send their thanks to Sirichai camp."});}
-{const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 Go to the Christmas page</button>`;return _a(m);};}
+  addMail(G,{kind:"event",ev:"xrem",from:"ヌット先生 · ドイホーム村の学校",title:"今日もクリスマスイベントが待っていますよ",body:"マネージャーさん、こんにちは。今日まだできることは"+R.length+"つあります\n\n"+R.map(x=>"• "+x).join("\n")+"\n\n子どもたちがシリチャイジムにお礼を言っています"});}
+{const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 クリスマスイベントへ</button>`;return _a(m);};}
 ACT.xremgo=()=>{const m=(G.mail||[]).find(x=>x.ev==="xrem");if(m){m.read=true;m.done=true;}xopenHub();};
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xmasYear(G);xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){console.error("xtum mail",e);}};}
 {const _e=evSettle;evSettle=function(m){if(m&&!m.done&&m.kind==="event"&&m.ev==="xtum"&&!xtumReady(G))m.done=true;return _e(m);};}
-{const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xtum"){const L=xmasOf(G);return m.done||!L||!xtumReady(G)?`<p class="meta center">Reindeer caught · Christmas joy added to the gauge</p>`:`<button class="btn primary" data-act="xtumopen">🦌 Go catch ${xthief(L).name.split(" ")[0]}</button><p class="meta center">2-round fight, no injuries · Win: Christmas joy +60 (lose: +20)</p>`;}return _a(m);};}
+{const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xtum"){const L=xmasOf(G);return m.done||!L||!xtumReady(G)?`<p class="meta center">ニセトナカイを捕まえた · クリスマスの幸せがゲージに入った</p>`:`<button class="btn primary" data-act="xtumopen">🦌 追いかける：${xthief(L).name.split(" ")[0]}</button><p class="meta center">2ラウンド、けがなし · 勝つとクリスマスの幸せ +60（負け +20）</p>`;}return _a(m);};}
 /* the manager's Santa hat (chibi) and the Christmas camp-card theme */
 
 /* ---------- v1.91.29x (Man, 3 Dec 2026): the event announces itself — a one-time popup with the poster and the code, and a slim banner on the home screen ---------- */
 const XMAS_CODE="XMASMOE69";
 function xpopHTML(){const L=xmasOf(G),own=xmasPool(G).filter(k=>(G.cards||{})[k]).length;
-  return `<div class="xpop"><img class="xpopimg" src="${ASSET+"xmas_pop.webp"}" alt="Christmas event poster: the Sirichai camp in Santa outfits">
-   <h2>🎄 The Christmas event is here!</h2><p class="meta">Sirichai Camp's Santas · 4 Dec – 4 Jan</p>
-   <ul class="xpopl"><li>🎁 Help hand out presents at Ban Doi Hom School (replayable)</li><li>🦌 Catch the fake reindeer · 🎅 Round up the fake Santas</li><li>🃏 Christmas card box: ${xmasPool(G).length} cards · a Santa hat for the manager</li></ul>
-   <div class="xpcode"><small>Event code</small><b>${XMAS_CODE}</b></div>
-   <div class="xpbtns">${L?`<button class="btn primary" data-act="xpopgo">Go to the event</button>`:`<button class="btn primary" data-act="xpopgo">Use the code and join</button>`}<button class="btn gold" data-act="xpopbox">🎄 See the Christmas box</button></div>
-   <button class="btn ghost sm" data-act="closeModal">Later</button></div>`;}
+  return `<div class="xpop"><img class="xpopimg" src="${ASSET+"xmas_pop.webp"}" alt="クリスマスイベントのポスター。サンタ衣装のシリチャイジムの5人">
+   <h2>🎄 クリスマスイベント開催！</h2><p class="meta">シリチャイジムのサンタ · 12月4日～1月4日</p>
+   <ul class="xpopl"><li>🎁 ドイホーム村の学校でプレゼント配り（何度でも遊べる）</li><li>🦌 ニセトナカイを捕まえろ · 🎅 ニセサンタ包囲作戦</li><li>🃏 クリスマスガチャのカード ${xmasPool(G).length}枚 · マネージャーのサンタ帽</li></ul>
+   <div class="xpcode"><small>イベントコード</small><b>${XMAS_CODE}</b></div>
+   <div class="xpbtns">${L?`<button class="btn primary" data-act="xpopgo">イベントページへ</button>`:`<button class="btn primary" data-act="xpopgo">コードを使ってイベント開始</button>`}<button class="btn gold" data-act="xpopbox">🎄 クリスマスガチャを見る</button></div>
+   <button class="btn ghost sm" data-act="closeModal">あとで</button></div>`;}
 /* v1.91.395 (journey test): the poster shows once per device, not once per save; the event stays in the mail and the event button */
 const xpopSeen=()=>{try{localStorage.setItem("mtm_xpop_seen",String(xmasYr()));}catch(e){}};
 const xpopDue=()=>{try{return !!(G&&xmasOn()&&!(G.flags&&G.flags.xpop)&&!(function(){try{const v=+localStorage.getItem("mtm_xpop_seen")||0;return v&&(v>1?v:2026)>=xmasYr();}catch(e){return null;}})()&&((G.flags&&G.flags.xpopN)||0)<3&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&UI.tab==="home"&&!newQuiet(G)&&obOpen("xpop"));}catch(e){return false;}};
@@ -1061,16 +1061,16 @@ async function xbestOk(v){try{const r=await fetch("discord/xbest.json",{cache:"n
   return Array.isArray(j.h)&&j.h.includes(h);}catch(e){return false;}}
 function xcRedeem(v){if(!G)return false;G.flags=G.flags||{};
   if(v===xcampCode()){if(G.flags.xcamp){toast("このセーブではすでに使用済みのコードです");return true;}
-    G.flags.xcamp=1;G.dust=(G.dust||0)+130;save();AU.sfx("level");toast("Thanks for showing off your camp! Stardust ✦ 130");return true;}
-  if(/^XBEST[0-9A-Z]{6}$/.test(v)){if(G.flags.xbest){toast("This save already claimed the Best Camp prize");return true;}
-    xbestOk(v).then(ok=>{if(!ok){AU.sfx("miss");toast("This code isn't active yet. If Coach Daeng just sent it, wait 5 minutes and try again");return;}
-      G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 Congratulations! Best Christmas Camp 2026");});return true;}
+    G.flags.xcamp=1;G.dust=(G.dust||0)+130;save();AU.sfx("level");toast("ジムを見せに来てくれてありがとう！星のかけら ✦ 130を獲得");return true;}
+  if(/^XBEST[0-9A-Z]{6}$/.test(v)){if(G.flags.xbest){toast("このセーブでは、美しいジムの賞品を受け取り済み");return true;}
+    xbestOk(v).then(ok=>{if(!ok){AU.sfx("miss");toast("このコードはまだ使えない。クルー・デーンから受け取ったばかりなら、5分ほど待ってからもう一度試そう");return;}
+      G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 おめでとう！2026年クリスマスの美しいジム");});return true;}
   return false;}
 {const _rc=redeemCode;redeemCode=function(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(v&&xcRedeem(v))return;return _rc.apply(this,arguments);};}
 function xbPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&(CARDS[k].r==="SR"||CARDS[k].r==="SSR")&&!(G.cards||{})[k]).sort((a,b)=>(CARDS[b].r==="SSR")-(CARDS[a].r==="SSR"));
-  return `<h2>🏆 Best Christmas Camp 2026</h2><p class="meta">Your camp card now has a gold frame and the title · pick 1 Christmas card you don't have yet</p>
+  return `<h2>🏆 2026年クリスマスの美しいジム</h2><p class="meta">ジムカードに金の枠と称号がついた · まだ持っていないクリスマスカードを1枚選ぼう</p>
    ${P.length?`<div class="gbmulti xsrp">${P.map(k=>{const C=CARDS[k],a=CARD_ART[k];return `<button class="gbm" data-act="xbget" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c};opacity:1;animation:none"><span class="gbmi" style="background-image:url(${a&&a.f?ASSET+a.f+(/\./.test(a.f)?"":".webp"):ASSET+xmasArt(C.c)+".webp"})"></span><b>${C.r}</b><small>${esc(C.t)}</small></button>`;}).join("")}</div>`
-   :`<p>You already own every Christmas SR and SSR card — take Stardust ✦ 300 instead</p><div class="center endbtns"><button class="btn gold" data-act="xbget" data-v="dust">Take Stardust</button></div>`}`;}
+   :`<p>クリスマスのSRとSSRカードは全部持っている。代わりに星のかけら ✦ 300を受け取ろう</p><div class="center endbtns"><button class="btn gold" data-act="xbget" data-v="dust">星のかけらを受け取る</button></div>`}`;}
 /* v1.91.469 (Man, 15 Dec): players who sent their camp card from the game (privately) are in the same 5 Jan draw.
    Their prize arrives in the game: discord/xwin.json holds only SHA-256 hashes of the winning camps' ids (the repo is public). */
 let xwinDone="";
@@ -1078,29 +1078,29 @@ async function xwinCheck(){if(typeof G==="undefined"||!G||!G.flags||!G.flags.xsh
   try{const r=await fetch("discord/xwin.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
     const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mtm-xwin|"+G.hofId));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
     if(!Array.isArray(j.h)||!j.h.includes(h)||G.flags.xbest)return;
-    G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 Congratulations! Coach Daeng drew your camp as Best-Decorated Camp of Christmas 2026");}catch(e){}}
+    G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 おめでとう！クルー・デーンの抽選で、あなたのジムが2026年クリスマスの美しいジムに選ばれた");}catch(e){}}
 setInterval(()=>{if(typeof UI!=="undefined"&&!UI.scene&&!UI.fight&&!UI.modal)xwinCheck();},20000);
 Object.assign(ACT,{
  xbpick:()=>{if(G&&G.flags&&G.flags.xbpick){UI.modal={type:"xbpick"};render();}},
- xbget:d=>{if(!G.flags||!G.flags.xbpick)return;if(d.v==="dust"){G.flags.xbpick--;G.dust=(G.dust||0)+300;save();UI.modal=null;render();toast("Stardust ✦ +300");return;}
-   const C=CARDS[d.v];if(!C||!C.xg||(G.cards||{})[d.v])return;G.flags.xbpick--;G.cards=G.cards||{};G.cards[d.v]={lv:1,n:1,spare:0,at:G.week};save();UI.modal={type:"card",id:d.v};render();toast(`Got the card “${C.t}”`);}});
+ xbget:d=>{if(!G.flags||!G.flags.xbpick)return;if(d.v==="dust"){G.flags.xbpick--;G.dust=(G.dust||0)+300;save();UI.modal=null;render();toast("星のかけら ✦ +300");return;}
+   const C=CARDS[d.v];if(!C||!C.xg||(G.cards||{})[d.v])return;G.flags.xbpick--;G.cards=G.cards||{};G.cards[d.v]={lv:1,n:1,spare:0,at:G.week};save();UI.modal={type:"card",id:d.v};render();toast(`カードを獲得「${C.t}”`);}});
 
 /* ---------- Man (3 Dec 2026): Christmas camp decor — the shop sells all of it during the event; one piece a week is free for playing the event ----------
    Man drew all 24 pieces (+ the 4 matching training yards and the event versions of the buildings); art:1 pieces show once their layer is in a/camp/. */
-const XDEC={tree:{xfir:{name:"Santa Christmas Tree",r:"SR",price:38000,art:1},xbells:{name:"Golden Bells Tree",r:"SR",price:38000,art:1},xholly:{name:"Holly Frangipani",r:"R",price:30000,art:1},xblossom:{name:"Twinkle Blossom",r:"R",price:30000,art:1}},
- gate:{xsanta:{name:"Santa Arch",r:"R",price:22000,art:1},xever:{name:"Evergreen Arch",r:"R",price:22000,art:1},xcandy:{name:"Candy Cane Arch",r:"R",price:22000,art:1},xstar:{name:"Starlight Arch",r:"SR",price:32000,art:1}},
- ring:{xsanta:{name:"Santa Ring",r:"SR",price:42000,art:1},xever:{name:"Evergreen Ring",r:"SR",price:42000,art:1},xcandy:{name:"Candy Cane Ring",r:"SR",price:42000,art:1},xstar:{name:"Starlight Ring",r:"SR",price:52000,art:1}},
- vehicle:{xsanta:{name:"Santa Rot Daeng",r:"SR",price:48000,art:1},xever:{name:"Evergreen Minibus",r:"SR",price:48000,art:1},xcandy:{name:"Candy Cane Van",r:"SR",price:48000,art:1},xstar:{name:"Starlight Tuk-tuk",r:"SR",price:48000,art:1}},
- track:{xsanta:{name:"Santa Track",r:"R",price:20000,art:1},xever:{name:"Evergreen Track",r:"R",price:20000,art:1},xcandy:{name:"Candy Cane Track",r:"R",price:20000,art:1},xstar:{name:"Starlight Track",r:"SR",price:28000,art:1}},
- bags:{xsanta:{name:"Santa Bag",r:"R",price:12000,art:1},xever:{name:"Evergreen Bag",r:"R",price:12000,art:1},xcandy:{name:"Candy Cane Bag",r:"R",price:12000,art:1},xstar:{name:"Starlight Bag",r:"R",price:16000,art:1}}};
+const XDEC={tree:{xfir:{name:"サンタのクリスマスツリー",r:"SR",price:38000,art:1},xbells:{name:"金の鐘のツリー",r:"SR",price:38000,art:1},xholly:{name:"プルメリア・ホーリー",r:"R",price:30000,art:1},xblossom:{name:"電飾の桜",r:"R",price:30000,art:1}},
+ gate:{xsanta:{name:"サンタの門",r:"R",price:22000,art:1},xever:{name:"緑松と金の門",r:"R",price:22000,art:1},xcandy:{name:"キャンディの門",r:"R",price:22000,art:1},xstar:{name:"星明かりの門",r:"SR",price:32000,art:1}},
+ ring:{xsanta:{name:"サンタのリング",r:"SR",price:42000,art:1},xever:{name:"緑松と金のリング",r:"SR",price:42000,art:1},xcandy:{name:"キャンディのリング",r:"SR",price:42000,art:1},xstar:{name:"星明かりのリング",r:"SR",price:52000,art:1}},
+ vehicle:{xsanta:{name:"サンタの赤い車",r:"SR",price:48000,art:1},xever:{name:"緑松のミニバス",r:"SR",price:48000,art:1},xcandy:{name:"キャンディのバン",r:"SR",price:48000,art:1},xstar:{name:"星明かりのトゥクトゥク",r:"SR",price:48000,art:1}},
+ track:{xsanta:{name:"サンタのランニングコース",r:"R",price:20000,art:1},xever:{name:"緑松のランニングコース",r:"R",price:20000,art:1},xcandy:{name:"キャンディのランニングコース",r:"R",price:20000,art:1},xstar:{name:"星明かりのランニングコース",r:"SR",price:28000,art:1}},
+ bags:{xsanta:{name:"サンタのサンドバッグ",r:"R",price:12000,art:1},xever:{name:"緑松のサンドバッグ",r:"R",price:12000,art:1},xcandy:{name:"キャンディのサンドバッグ",r:"R",price:12000,art:1},xstar:{name:"星明かりのサンドバッグ",r:"R",price:16000,art:1}}};
 for(const [slot,O] of Object.entries(XDEC))for(const [k,v] of Object.entries(O))CAMP_DECOR[slot].items[k]={...v,shop:1,xm:1};
 /* v1.91.326 (Man: "is there enough camp decor in the event?") — the round-up medals and the joy-gauge finale give decor too; those pieces leave the shop */
 const XG_MED_DEC={bronze:["bags","xever"],silver:["track","xever"],gold:["ring","xever"]},XFIN_DEC=["tree","xholly"];
-for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Fake Santa round-up medal: ${{bronze:"銅",silver:"お金",gold:"金"}[m]}`;}
-{const D=CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]];D.shop=0;D.xq="Christmas night scene (full joy gauge)";}
+for(const [m,[slot,key]] of Object.entries(XG_MED_DEC)){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`ニセサンタ包囲作戦 メダル：${{bronze:"銅",silver:"お金",gold:"金"}[m]}`;}
+{const D=CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]];D.shop=0;D.xq="クリスマスの夜の場面（幸せゲージ満タン）";}
 function xUnlockDec(slot,key){G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];if(G.decorUnlocks[slot].includes(key))return false;G.decorUnlocks[slot].push(key);return true;}
 /* v1.91.326: the starlight set (and the golden bells tree) leave the shop — they come only from the hard gift mode (XH_DEC) */
-for(const [n,slot,key] of XH_DEC){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`Gift hard mode ${n.toLocaleString()}+ points`;D.r="SR";}
+for(const [n,slot,key] of XH_DEC){const D=CAMP_DECOR[slot].items[key];D.shop=0;D.xq=`プレゼント配り ハードモード ${n.toLocaleString()}+ 点`;D.r="SR";}
 /* colours count in the yearly camp beauty contest: santa red, evergreen green, candy cane white, starlight gold; the trees by what they look like */
 {const TC={xsanta:"red",xever:"green",xcandy:"white",xstar:"gold",xfir:"green",xbells:"gold",xholly:"white",xblossom:"pink"};
  for(const [slot,O] of Object.entries(XDEC))for(const k of Object.keys(O))DECOR_COL[slot]=Object.assign(DECOR_COL[slot]||{},{[k]:TC[k]});}
@@ -1120,30 +1120,30 @@ function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const w
   if(got>=weeks)return null;const nx=list.slice(got).find(([s,k])=>!decorOwned(G,s,k));return nx||null;}
 {const _xa=xpAdd;xpAdd=function(G,n){const L=xmasOf(G);if(L&&n){L.xw=L.xw||[];const w=xwk();if(!L.xw.includes(w))L.xw.push(w);}return _xa.apply(this,arguments);};}
 {const _xg=xpGaugeHTML;xpGaugeHTML=function(L){const h=_xg.apply(this,arguments);const c=xdecClaimable(G),got=L.xdec||0;
-  const box=c?`<div class="xdec"><span class="xdec-ic">🎁</span><span><b>Decor of the week</b><small>${esc(CAMP_DECOR[c[0]].items[c[1]].name)} · free for playing the event this week</small></span><button class="btn sm gold" data-act="xdecget">Claim</button></div>`
-   :`<p class="meta xdec-line">🎄 One free camp decor piece a week ${got?` · claimed: ${got} 個`:""} · come back next week for the next one</p>`;
+  const box=c?`<div class="xdec"><span class="xdec-ic">🎁</span><span><b>今週のジムの飾り</b><small>${esc(CAMP_DECOR[c[0]].items[c[1]].name)} · 今週イベントを遊んだ人に無料</small></span><button class="btn sm gold" data-act="xdecget">受け取る</button></div>`
+   :`<p class="meta xdec-line">🎄 ジムの飾りを毎週1つ無料${got?` · 受け取り済み ${got} 個`:""} · 次は来週</p>`;
   return h+box;};}
 ACT.xdecget=()=>{const L=xmasOf(G),c=xdecClaimable(G);if(!L||!c)return;const [slot,key]=c;L.xdec=(L.xdec||0)+1;G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks[slot]=G.decorUnlocks[slot]||[];
-  if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("gift");render();toast(`Got “${CAMP_DECOR[slot].items[key].name}” — it's up in your camp now`);};
+  if(!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);G.decor=G.decor||{};G.decor[slot]=key;save();AU.sfx("gift");render();toast(`獲得「${CAMP_DECOR[slot].items[key].name}」 ジムに飾りつけた`);};
 
 /* v1.91.340 (Man): Nang Tani's Christmas outfit — once per festival-time camp, leave her a present at the banana grove (or her shrine).
    Pick one of three; whichever it is, she turns up in the dream that night wearing the outfit, and wears it in dream fights during the festival. */
-CAMP_ACTIONS.xm_tani_gift={get name(){return typeof G!=="undefined"&&G&&G.gh&&G.gh.shrine?"Offer a Christmas present at Nang Tani's shrine":"Leave a Christmas present at the banana grove";},
-  desc:"Once only · pick a present for Nang Tani · unlocks her Christmas outfit",cost:500,
+CAMP_ACTIONS.xm_tani_gift={get name(){return typeof G!=="undefined"&&G&&G.gh&&G.gh.shrine?"ナーン・ターニーの祠にクリスマスプレゼントを供える":"バナナの木立にクリスマスプレゼントを置く";},
+  desc:"1回だけ · ナーン・ターニーへの贈り物を選ぶ · 彼女のクリスマス衣装を獲得",cost:500,
   get hidden(){try{return typeof G==="undefined"||!G||!xmasOn()||!G.gh||!G.gh.on||!!G.gh.xg;}catch(e){return true;}}};
 function xtGiftScene(G){const S=G.gh,sh=!!S.shrine,give=(k,m)=>G2=>{S.xg=k;S.merit=Math.min(100,(S.merit||0)+m);S.mw=typeof gameWeek==="function"?gameWeek(G2):S.mw;};
-  const dream={n:"nar",bg:"dream",t:"That night you dream of the banana grove, every tree wrapped in blinking red and green lights."};
-  return [XN(sh?"Christmas Eve. You carry a small gift box to Nang Tani's shrine by the banana grove. The fairy lights from the front only reach halfway.":"Christmas Eve. You carry a small gift box to the banana grove behind the camp. The fairy lights from the front only reach halfway.","camp_night"),
-    XNa("What should go in the box?"),
+  const dream={n:"nar",bg:"dream",t:"その夜、赤と緑の電飾が全部のバナナの木に巻かれている夢を見た"};
+  return [XN(sh?"クリスマスの前の夜。小さなプレゼントの箱を持って、バナナの木立の横にあるナーン・ターニーの祠へ歩いていった。ジムの明かりは、道の半分までしか届かない":"クリスマスの前の夜。小さなプレゼントの箱を持って、ジムの裏のバナナの木立へ歩いていった。ジムの明かりは、道の半分までしか届かない","camp_night"),
+    XNa("箱に何を入れよう"),
     {choice:[
-      {t:"Khanom tom wrapped in red paper with a green bow",fx:give("khanom",3),then:[XNa("You set the box at the foot of the banana trees. The leaves stir softly, though there's no wind."),dream,
-        XTN("Hmph… nicely wrapped. I haven't unwrapped a present in a long time."),XTN("Your khanom tom is a little too sweet. I ate them all anyway. Don't ask how many.")]},
-      {t:"Three-coloured silk with gold stars",fx:give("silk",8),then:[XNa("You tie the silk around the biggest banana tree. The gold stars catch the fairy lights and twinkle."),dream,
-        XTN("Silk with stars on it… tied so tight. Afraid I'll run off?"),XTN("…Prettiest tree in the grove now. The others are all jealous of me. Heh heh.")]},
-      {t:"A little Santa hat",fx:give("hat",3),then:[XNa("You set the little Santa hat on a banana stalk. The white pom-pom sways in the breeze. When you look back, the hat is gone."),dream,
-        XTN("Someone left this hat lying around. I'm only trying it on."),XTN("…Don't stare! I'm not embarrassed!")]}]},
-    XTN("I saw the children in town wearing these everywhere, so I tried one. I don't like it! I'm just trying it on."),
-    XTN("Any night I come to box your people in a dream, I'll wear this. Call it a present in return."),
-    {inject:G2=>[XNa(`🎄 Nang Tani's Christmas outfit unlocked · during the festival she wears it in dream fights · camp merit +${G2.gh.xg==="silk"?8:3}`)]}];}
+      {t:"赤い紙で包んだココナッツ団子、緑のリボンつき",fx:give("khanom",3),then:[XNa("箱をバナナの根元に置くと、風もないのに葉がそっと揺れた"),dream,
+        XTN("ふふ…きれいに包んだね。贈り物を開けるなんて、いつ以来だろう"),XTN("団子は少し甘すぎたけれど、全部いただいたよ。いくつ食べたかは聞かないでおくれ")]},
+      {t:"金の星柄の三色の絹布",fx:give("silk",8),then:[XNa("いちばん大きなバナナの木に絹布を巻いた。星の柄が明かりを受けてきらきら光る"),dream,
+        XTN("星の柄の絹布…ずいぶんきつく結んだね。わらわが逃げるとでも思うたかえ"),XTN("…これで木立でいちばんの美人だよ。ほかの木がみんな妬いておる。ふふ、ふふ")]},
+      {t:"小さなサンタ帽",fx:give("hat",3),then:[XNa("サンタ帽をバナナの葉の根元に置くと、白いふわふわが風に揺れた。もう一度振り返った時には、帽子は消えていた"),dream,
+        XTN("誰が置いていった帽子やら。ちょっとかぶってみただけだよ"),XTN("…そんなに見ないでおくれ！照れてなどおらぬよ！")]}]},
+    XTN("この服、街の子たちがみんな着ていたから、わらわも着てみたの。気に入ったわけではないよ！着てみただけ"),
+    XTN("いつかの夜、夢の中でそなたの選手と戦う時は、この服で来よう。贈り物のお返しだと思っておくれ"),
+    {inject:G2=>[XNa(`🎄 ナーン・ターニーのクリスマス衣装を獲得 · 期間中、夢の試合でこの衣装を着る · ジムの功徳 +${G2.gh.xg==="silk"?8:3}`)]}];}
 {const _c=ACT.campact;ACT.campact=function(d){if(d&&d.v==="xm_tani_gift"){UI.cfxIds=null;const note=doCampAction(G,d.v);if(note==null)return;UI.modal=null;save();
     playScene(xtGiftScene(G),()=>{save();render();},{bg:"camp_night",look:"casual"});render();return;}return _c.apply(this,arguments);};}

@@ -23,11 +23,11 @@ function xlHang(id){const f=G.F[id];if(!f||!xlOn(G,id)||G.freeUsed||isAway(G,id)
   const D=XL_DATE[id],i=f.xlDate,first=i<D.length,d=first?D[i]:XL_AGAIN[id][(i-D.length)%XL_AGAIN[id].length];f.xlDate++;
   const gain=first?7:4;save();AU.startMusic("date");
   playScene([...d.steps(G),{inject:G2=>{add(G2,id,"bond",gain);add(G2,id,"morale",4);return [{n:"nar",t:`親密度：${f.name} +${gain}`}];}}],()=>{AU.startMusic("hub");save();render();},{bg:d.bg,look:"casual"});}
-function xlHangHTML(id){const f=G.F[id],D=XL_DATE[id],i=f.xlDate||0;const nx=i<D.length?D[i].name:"A relaxed meet-up";
-  return `<h2>一緒に過ごす：${esc(f.name)}</h2><p class="meta">${id==="pailin"?"Pailin lives in Bangkok · meet when she's up in Chiang Mai":"Meet wherever suits her"} · uses this week's free time</p>
-   <div class="acts"><button class="actbtn hspot" data-act="xhanggo" data-id="${id}" ${G.freeUsed?"disabled":""}><b>${esc(nx)}</b><small>${i<D.length?`New place ${i+1}/${D.length}`:"無料"}</small></button></div>`;}
-function xlBreakAsk(id){const f=G.F[id];if(!xlLov(G,id))return;playScene([{n:"nar",t:`Really break up with ${f.name}?`,choice:[
-    {t:"別れる",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"Not now",then:[{n:"nar",t:"You put your phone away and just text that you miss her."}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
+function xlHangHTML(id){const f=G.F[id],D=XL_DATE[id],i=f.xlDate||0;const nx=i<D.length?D[i].name:"気軽に会う";
+  return `<h2>一緒に過ごす：${esc(f.name)}</h2><p class="meta">${id==="pailin"?"パイリンはバンコクにいる · チェンマイに来る時に約束しよう":"相手の都合に合わせて約束する"} · 今週の自由時間を使う</p>
+   <div class="acts"><button class="actbtn hspot" data-act="xhanggo" data-id="${id}" ${G.freeUsed?"disabled":""}><b>${esc(nx)}</b><small>${i<D.length?`新しい場所 ${i+1}/${D.length}`:"無料"}</small></button></div>`;}
+function xlBreakAsk(id){const f=G.F[id];if(!xlLov(G,id))return;playScene([{n:"nar",t:`本当に別れる？ お相手：${f.name}さん`,choice:[
+    {t:"別れる",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"今はやめておく",then:[{n:"nar",t:"スマホをしまう前に、「会いたい」とだけ打って送った"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
 /* which heart scene is due (25 / 45 / 65 closeness, in order) */
 const xlHeartDue=(G,id,k)=>xlOn(G,id)&&!isAway(G,id)&&(G.F[id].bond||0)>=XL_HEART_AT[k]&&(k===0||G.seen["xlh_"+id+"_"+(k-1)])&&gameWeek(G)-(G.xlHeartAbs||-99)>=2;
 const XL_HEART_AT=[25,45,65];
@@ -38,64 +38,64 @@ SPK.prod_B={name:"バイヨック",color:"#d9b24a"};
 /* v1.91.166 (Man): Baiyok gets a full kit like everyone else — Fah's tree (her old Division B rival line, 48 skills), Lv.42 legend tips of her own,
    two hidden powers, a signature and a hot-form title. As a rival she still fights without skills (skInert in engine.js); the kit opens when she moves in. */
 const BY_CAP={
- fah_0a5:["by_0a5","Thousand-Move Elbow","Lv.42 · Legend · a thousand copied moves folded into one elbow of her own · elbow power +22%, elbow accuracy +4% · Baiyok's signature: stamina use -1%",r=>({staSave:.01*r})],
- fah_0b5:["by_0b5","Free Elbow","Lv.42 · Legend · stops mirroring anyone and fights her own way for the first time in her life · elbow points +16%, elbow power +12%, morale effect +2% · Baiyok's signature: morale effect +1%",r=>({mor:.01*r})],
- fah_1a5:["by_1a5","Hundred-Punch Fist","Lv.42 · Legend · every punch counted until none miss · punch power +18%, punch points +10%, 4% less energy · Baiyok's mark: punch accuracy +1%",r=>({hit:{punch:.01*r}})],
- fah_1b5:["by_1b5","First Downpour","Lv.42 · Legend · punches as heavy as the first downpour over training · punch power +24%, punch accuracy +3%, +3% accuracy at low health · Baiyok's mark: evade +1%",r=>({evade:.01*r})],
- fah_2a5:["by_2a5","Jade's Mae Mai","Lv.42 · Legend · a smile nobody has seen before throws the opponent off · counter +6%, counter punch power +16%, evade +2% · Baiyok's mark: counter +1%",r=>({ctr:.01*r})],
- fah_2b5:["by_2b5","White Jade","Lv.42 · Legend · still standing at the final bell in her own white · +6% accuracy at low health, recovery +18%, morale effect +2% · Baiyok's mark: recovery +3%",r=>({regen:.03*r})]};
+ fah_0a5:["by_0a5","千手のヒジ","Lv.42 · 伝説級 · 写し取った千の技を、自分だけの一本のヒジに · ヒジ威力 +22% ヒジ精度 +4% · バイヨックの持ち味：スタミナ消費 −1%",r=>({staSave:.01*r})],
+ fah_0b5:["by_0b5","自由のヒジ","Lv.42 · 伝説級 · 誰の技も映さず、生まれて初めて思うままに戦う · ヒジの採点 +16% ヒジ威力 +12% 士気の効果 +2% · バイヨックの持ち味：士気の効果 +1%",r=>({mor:.01*r})],
+ fah_1a5:["by_1a5","百発のパンチ","Lv.42 · 伝説級 · 一発ずつ数えて、もう外さない · パンチ威力 +18% パンチの採点 +10% スタミナ消費 −4% · バイヨックの持ち味：パンチ精度 +1%",r=>({hit:{punch:.01*r}})],
+ fah_1b5:["by_1b5","最初の大雨","Lv.42 · 伝説級 · 練習中に降り出した最初の大雨のように重いパンチ · パンチ威力 +24% パンチ精度 +3% 体力が低いと精度 +3% · バイヨックの持ち味：回避 +1%",r=>({evade:.01*r})],
+ fah_2a5:["by_2a5","翡翠のメーマイ","Lv.42 · 伝説級 · 誰も見たことのない笑顔が相手の構えを崩す · カウンター +6% カウンター威力 +16% 回避 +2% · バイヨックの持ち味：カウンター +1%",r=>({ctr:.01*r})],
+ fah_2b5:["by_2b5","白い翡翠","Lv.42 · 伝説級 · 自分の白い衣装で最終ラウンドまで立ち続ける · 体力が低いと精度 +6% スタミナ回復 +18% 士気の効果 +2% · バイヨックの持ち味：スタミナ回復 +3%",r=>({regen:.03*r})]};
 const BY_NM={ /* v1.91.169 (Man): Muay Thai names — real strikes and mae mai/luk mai (only ones the five don't use), with Baiyok's story kept in the descriptions and the passives */
- tiger:["Grandma's Chopping Elbow","a downward elbow, the way Grandma taught her at seven · Elbow power +12%, accuracy +2%"],
- f_cut:["Shadow Elbow","the same angled elbow the opponent just used, sent right back · elbow power +8%, elbow accuracy +1.5%"],
- f_flex:["Wooden-Handled Rope","パッシブ · すべての練習の疲労 −5%"],
- f_storm:["Three-Beat Copy","watches the opponent's combo once, then fires the same one back: downward, slashing, spinning elbow · elbow power +12%, elbow accuracy +3%, elbow points +6%"],
- f_thunder:["Salap Fan Pla (Zigzag)","Lv.14 · mae mai · zigzags aside and elbows left-right like switching feet on the jump rope · elbow power +14%, elbow accuracy +4%"],
- f_sky:["Mid-Ring Mirror Elbow","Lv.22 · 達人級 · ヒジ威力 +16% パンチ威力 +8% ヒジ精度 +3%"],
- fah_rush:["Straight Count of Ten","walks in throwing straight punches in sets, counting under her breath · Punch accuracy +2%, punch score +8%"],
- f_blitz:["Lead Hand Forward","a lead hand that quietly pushes the opponent back all round · punch accuracy +1.5%, punch scoring +6%, stamina use -2%"],
- reckless:["Golden Tiger Iron Body","パッシブ · 攻めのスタミナ消費 −8%"],
- f_tornado:["Hook-Uppercut Combination","straight, hook, uppercut — exactly as written in her notebook · punch accuracy +3%, punch power +10%, punch scoring +8%"],
- f_hurricane:["Hooks to the Corner","Lv.14 · short hooks herding the opponent all round without fading · punch accuracy +4%, punch power +12%, stamina use -3%"],
- f_heaven:["Straight Through the Ring","Lv.22 · 達人級 · パンチ威力 +16% パンチ精度 +4% パンチの採点 +8%"],
- grin:["Still Stance","体力45未満で精度 +3%"],
- f_taunt:["Lure In, Counter","stands so still the opponent can't stand it and rushes in · counters +3%, evade +1%"],
- f_party:["Ring Teacher","パッシブ · すべての試合で得るEXP +6%"],
- f_show:["Crowd-Calling Elbow","an elbow so clean the crowd shouts her name for the first time · morale effect +2%, punch points +4%, kick points +4%, +2% accuracy at low health"],
- f_smile:["Yuan Thot Hae (Casting the Net)","Lv.14 · luk mai · spreads her arms to catch the punch, then counters inside · +5% accuracy at low health, counters +4%, morale effect +2%"],
- f_star:["Grandma's Mae Mai","Lv.22 · 達人級 · 回避 +3% カウンター +5% 体力が低いと精度 +4% スタミナ回復 +10%"],
- fah_0a1:["Copied Spear Elbow","Lv.26 · Copy Stance · sees the opponent's spear elbow once and throws it back sharper · elbow power +14%, elbow accuracy +2%"],
- fah_0a2:["写し目","Always on · Lv.30 · elbow power +3% · after each round she copies the weapon the opponent landed most; next round that weapon gets +1% accuracy and +2% power (per rank)"],
- fah_0a3:["Borrowed-Force Elbow","Lv.34 · Copy Stance · borrows the opponent's own momentum to drive an elbow back through the guard · elbow power +14%, elbow points +8%"],
- fah_0a4:["Elbow Opens for Fists","Always on · supports the Forward Fist line · Lv.38 · punch power +2.5%, stamina use -0.5%"],
- fah_0b1:["Mirror Spinning Elbow","Lv.26 · Mirror Elbow · the same spinning elbow the opponent just threw, sent straight back · elbow points +14%, morale effect +1%"],
- fah_0b2:["Shadow Overlay","Always on · the reflection looks cleaner than the original · Lv.30 · elbow points +3%, morale effect +0.4%"],
- fah_0b3:["Chang Prasan Nga (Crossing Tusks)","Lv.34 · Mirror Elbow · luk mai · a light step, then both elbows come down crossed · evade +1.5%, elbow power +10%, elbow points +6%"],
- fah_0b4:["Deadpan Elbow","Always on · supports the Still Guard line · Lv.38 · +1% accuracy at low health, morale effect +0.5%"],
- fah_1a1:["Seven-Beat Combination","Lv.26 · Counted Punches · a seven-punch combo, every count exact · punch points +10%, punch power +10%, stamina use -2%"],
+ tiger:["ばあちゃん直伝の打ちヒジ","七歳の時にばあちゃんが教えてくれた、上から打ち下ろすヒジ · ヒジ威力 +12% 精度 +2%"],
+ f_cut:["影のヒジ","相手が使ったばかりの斜めヒジを、そのまま打ち返す · ヒジ威力 +8% ヒジ精度 +1.5%"],
+ f_flex:["木の柄の縄跳び","パッシブ · すべての練習の疲労 −5%"],
+ f_storm:["三拍子写し","相手の連打を一度見ただけで、同じ連打を返す。打ちヒジ、切りヒジ、回転ヒジ · ヒジ威力 +12% ヒジ精度 +3% ヒジの採点 +6%"],
+ f_thunder:["サラップ・ファンプラー（ジグザグの歩み）","Lv.14 · メーマイ · 左右に踏み替えて避け、縄跳びの足替えのように左右のヒジ · ヒジ威力 +14% ヒジ精度 +4%"],
+ f_sky:["リング中央の反射ヒジ","Lv.22 · 達人級 · ヒジ威力 +16% パンチ威力 +8% ヒジ精度 +3%"],
+ fah_rush:["十まで数えるストレート","前に出ながら、心の中で数えてストレートを連打 · パンチ精度 +2% パンチの採点 +8%"],
+ f_blitz:["前に出るジャブ","ラウンド中、静かにジャブで相手を下がらせる · パンチ精度 +1.5% パンチの採点 +6% スタミナ消費 −2%"],
+ reckless:["黄金虎の鉄の体","パッシブ · 攻めのスタミナ消費 −8%"],
+ f_tornado:["フックとアッパーの連打","ストレート、フック、アッパー。ノートに書いた通りに全部 · パンチ精度 +3% パンチ威力 +10% パンチの採点 +8%"],
+ f_hurricane:["コーナーに追い込むフック","Lv.14 · 短いフックで追い込み続け、ラウンド中バテない · パンチ精度 +4% パンチ威力 +12% スタミナ消費 −3%"],
+ f_heaven:["接近戦を貫くストレート","Lv.22 · 達人級 · パンチ威力 +16% パンチ精度 +4% パンチの採点 +8%"],
+ grin:["静かな構え","体力45未満で精度 +3%"],
+ f_taunt:["カウンターの距離に誘う","じっと立って、相手がしびれを切らして飛び込むのを待つ · カウンター +3% 回避 +1%"],
+ f_party:["リングの達人","パッシブ · すべての試合で得るEXP +6%"],
+ f_show:["歓声を呼ぶヒジ","きれいなヒジに、初めて観客が名前を叫んだ · 士気の効果 +2% パンチの採点 +4% キックの採点 +4% 体力が低いと精度 +2%"],
+ f_smile:["ユアン・トートヘー（投網）","Lv.14 · ルークマイ · 腕を広げてパンチを受け、接近戦で返す · 体力が低いと精度 +5% カウンター +4% 士気の効果 +2%"],
+ f_star:["ばあちゃんのメーマイ","Lv.22 · 達人級 · 回避 +3% カウンター +5% 体力が低いと精度 +4% スタミナ回復 +10%"],
+ fah_0a1:["写しの飛び込みヒジ","Lv.26 · 写し · 相手の飛び込みヒジを一度見ただけで、もっと正確に返す · ヒジ威力 +14% ヒジ精度 +2%"],
+ fah_0a2:["写し目","パッシブ · Lv.30 · ヒジ威力 +3% · ラウンドごとに相手がいちばん当てた武器を覚え、次のラウンドでその武器の精度 +1% 威力 +2%（段階ごと）"],
+ fah_0a3:["力を借りるヒジ","Lv.34 · 写し · 相手の突進の力を借り、ガードを割ってヒジを突き返す · ヒジ威力 +14% ヒジの採点 +8%"],
+ fah_0a4:["パンチの道を開くヒジ","パッシブ · 前進パンチ系統を補強 · Lv.38 · パンチ威力 +2.5% スタミナ消費 −0.5%"],
+ fah_0b1:["鏡の回転ヒジ","Lv.26 · 鏡のヒジ · 相手が回したばかりの回転ヒジを、同じ形で返す · ヒジの採点 +14% 士気の効果 +1%"],
+ fah_0b2:["重なる影","パッシブ · 映し返す技は、手本よりも美しい · Lv.30 · ヒジの採点 +3% 士気の効果 +0.4%"],
+ fah_0b3:["チャーン・プラサーン・ガー（牙を合わせる象）","Lv.34 · 鏡のヒジ · ルークマイ · 軽く動いてから、両ヒジを合わせて落とす · 回避 +1.5% ヒジ威力 +10% ヒジの採点 +6%"],
+ fah_0b4:["無表情のヒジ","パッシブ · 静の守り系統を補強 · Lv.38 · 体力が低いと精度 +1% 士気の効果 +0.5%"],
+ fah_1a1:["七拍子の連打","Lv.26 · 数えるパンチ · 七発の連打を数え間違えない · パンチの採点 +10% パンチ威力 +10% スタミナ消費 −2%"],
  fah_1a2:["ランナーの肺","パッシブ · Lv.30 · スタミナ消費 −1.5% スタミナ回復 +3%"],
- fah_1a3:["Into the Corner","Lv.34 · Counted Punches · herds the opponent into the corner without a word · punch power +16%, punch accuracy +2%"],
- fah_1a4:["Pressing Walk","Always on · supports the Still Guard line · Lv.38 · +1% accuracy at low health, counters +0.6%"],
- fah_1b1:["One Big Hook","Lv.26 · Free Hands · everything into one punch — her own call, nobody's order · punch power +18%, +2% accuracy at low health"],
- fah_1b2:["Fighter's Heart","パッシブ · Lv.30 · 体力が低いと精度 +1.2% パンチ威力 +1%"],
- fah_1b3:["Trading Mid-Ring","Lv.34 · Free Hands · stands and trades in the middle without stepping back · punch power +14%, clinch defense +0.3"],
- fah_1b4:["Punch Opens the Elbow","Always on · supports the Mirror line · Lv.38 · elbow power +3%"],
- fah_2a1:["Raised-Arm Parry and Counter","Lv.26 · Lure and Counter · parries with a raised arm and counters at once · counters +4%, evade +1.5%"],
- fah_2a2:["Locked-On Eyes","パッシブ · Lv.30 · 士気の効果 +0.5% カウンター +0.6%"],
- fah_2a3:["Ka Chik Rang (Crow Tears the Nest)","Lv.34 · Lure and Counter · luk mai · splits the punches apart and counters the rush · counters +3%, counter-punch power +14%"],
- fah_2a4:["Still Elbow Range","Always on · supports the Mirror line · Lv.38 · elbow accuracy +1.5%, counter-punch power +2%"],
- fah_2b1:["Grandma's Standing Block","Lv.26 · Rooted Stance · however much it hurts, her face doesn't change · +4% accuracy at low health, recovery +10%"],
- fah_2b2:["Grandma's Steady Knees","パッシブ · Lv.30 · 体力が低いと精度 +1.5%"],
- fah_2b3:["Reset in White","Lv.34 · Rooted Stance · gets up and dusts herself off like nothing happened · recovery +15%, morale effect +1.5%"],
- fah_2b4:["Silent Walk","Always on · supports the Forward Fist line · Lv.38 · stamina use -1%, punch points +3%"]};
+ fah_1a3:["コーナーへ追い込む","Lv.34 · 数えるパンチ · 一言も話さずに、相手をコーナーへ追い詰める · パンチ威力 +16% パンチ精度 +2%"],
+ fah_1a4:["圧をかける歩み","パッシブ · 静の守り系統を補強 · Lv.38 · 体力が低いと精度 +1% カウンター +0.6%"],
+ fah_1b1:["一発だけのフック","Lv.26 · 自由のパンチ · 誰にも命令されず、思うままに打ち込む一発 · パンチ威力 +18% 体力が低いと精度 +2%"],
+ fah_1b2:["ムエタイの心","パッシブ · Lv.30 · 体力が低いと精度 +1.2% パンチ威力 +1%"],
+ fah_1b3:["リング中央の打ち合い","Lv.34 · 自由のパンチ · リング中央で下がらずに打ち合う · パンチ威力 +14% 接近戦の防御 +0.3"],
+ fah_1b4:["ヒジの道を開くパンチ","パッシブ · 映し返し系統を補強 · Lv.38 · ヒジ威力 +3%"],
+ fah_2a1:["腕で払って返す","Lv.26 · 誘い返し · 腕でパンチを払って、すぐに返す · カウンター +4% 回避 +1.5%"],
+ fah_2a2:["相手を捉える目","パッシブ · Lv.30 · 士気の効果 +0.5% カウンター +0.6%"],
+ fah_2a3:["カー・チークラン（巣を裂くカラス）","Lv.34 · 誘い返し · ルークマイ · パンチを払い分け、飛び込んできたところに返す · カウンター +3% カウンター威力 +14%"],
+ fah_2a4:["静かなヒジの間合い","パッシブ · 映し返し系統を補強 · Lv.38 · ヒジ精度 +1.5% カウンター威力 +2%"],
+ fah_2b1:["ばあちゃんの受け立ち","Lv.26 · 不動の構え · どんなに痛くても顔色を変えない · 体力が低いと精度 +4% スタミナ回復 +10%"],
+ fah_2b2:["ばあちゃんの確かなヒザ","パッシブ · Lv.30 · 体力が低いと精度 +1.5%"],
+ fah_2b3:["白い衣装の立て直し","Lv.34 · 不動の構え · 何もなかったように立ち上がり、ほこりを払う · スタミナ回復 +15% 士気の効果 +1.5%"],
+ fah_2b4:["静かな歩み","パッシブ · 前進パンチ系統を補強 · Lv.38 · スタミナ消費 −1% パンチの採点 +3%"]};
 const byFxAdd=(a,b)=>{const o={...a};for(const k in b){if(b[k]&&typeof b[k]==="object"){o[k]={...(a[k]||{})};for(const w in b[k])o[k][w]=(o[k][w]||0)+b[k][w];}else o[k]=(o[k]||0)+b[k];}return o;};
 (function byKit(){if(SKILLS.prod_B||!SKILLS.fah)return;REQ_ALIAS.prod_B="fah";
-  SK_LINES.prod_B=["Mirror Line","Forward Fist Line","Still Guard Line"];
+  SK_LINES.prod_B=["映し返し系統","前進パンチ系統","静の守り系統"];
   SKILLS.prod_B=SKILLS.fah.map(s=>{const c=BY_CAP[s.id];if(!c){const n=BY_NM[s.id];return n?{...s,name:n[0],desc:n[1]}:s;}const [id,name,desc,ad]=c;return {...s,id,name,desc,fx:r=>byFxAdd(s.fx(r),ad(r))};});
-  TRAITS.prod_B=[{id:"by_count",name:"Count to a Hundred",desc:"Punch accuracy +4% · strikes cost 5% less stamina",fx:{hit:{punch:.04},staSave:.05}},
-    {id:"by_grandma",name:"Grandma's Stance",desc:"Counter +4% · recovers 10% faster between rounds",fx:{ctr:.04,regen:.1}}];
-  SIGNATURE.prod_B={name:"Wooden-Handled Jump Rope",desc:"Bond ♥ Lv.7+ · Elbow power +12% · 5% less energy",fx:{dmg:{elbow:.12},staSave:.05}};
-  SK_ROOTS.prod_B=[[{"n":"Copy Stance","m":"sees a move once and uses it right back"},{"n":"Mirror Elbow","m":"turns the opponent's own moves back on them with elbows"}],[{"n":"Counted Punches","m":"counted combos that never miss a beat"},{"n":"Free Hands","m":"throws everything into her own punches"}],[{"n":"Lure and Counter","m":"waits, still, and counters as they rush in"},{"n":"Rooted Stance","m":"stands to the final bell in her white kit"}]];
-  HOT_TITLES.prod_B={name:"The Prodigy Who Learned to Smile",desc:"精度と回避が少しアップ",prep:.026,ev:.012};})();
+  TRAITS.prod_B=[{id:"by_count",name:"百まで数えて外さない",desc:"パンチ精度 +4% · 攻撃のスタミナ消費 −5%",fx:{hit:{punch:.04},staSave:.05}},
+    {id:"by_grandma",name:"ばあちゃんのムエタイ",desc:"カウンター +4% · インターバル回復 +10%",fx:{ctr:.04,regen:.1}}];
+  SIGNATURE.prod_B={name:"木の柄の縄跳び",desc:"親密度 ♥ Lv.7以上 · ヒジ威力 +12% · スタミナ消費 −5%",fx:{dmg:{elbow:.12},staSave:.05}};
+  SK_ROOTS.prod_B=[[{"n":"写し","m":"一度見れば、すぐに返せる"},{"n":"鏡のヒジ","m":"相手の技をヒジで映し返す"}],[{"n":"数えるパンチ","m":"数えた連打は外さない"},{"n":"自由のパンチ","m":"思うままにパンチを打ち込む"}],[{"n":"誘い返し","m":"静かに待ち、飛び込んできたところに返す"},{"n":"不動の構え","m":"白い衣装で最後まで立ち続ける"}]];
+  HOT_TITLES.prod_B={name:"笑い始めた天才",desc:"精度と回避が少しアップ",prep:.026,ev:.012};})();
 /* in the camp she fights on Fah's lines like a main-cast fighter; her points are re-spent along her home line once (on moving in, or the first load after this update) */
 function byCampKit(G){const f=G&&G.F&&G.F.prod_B;if(!f||f.camp!=="player")return;
   if(!HOME_STYLE.prod_B){HOME_LINE.prod_B=HOME_LINE.fah;HOME_STYLE.prod_B=HOME_STYLE.fah;LINE_K.prod_B=[.05,.03,.06];LINE_KR.prod_B=[0,0,0];/* v1.91.168: her own line tuning — Fah's offsets assume Fah's stronger hidden powers; with these she lands level with Fah (sim: 5 girls + Baiyok, Fah-shaped stats, Lv.25/32/42) */}
@@ -103,163 +103,163 @@ function byCampKit(G){const f=G&&G.F&&G.F.prod_B;if(!f||f.camp!=="player")return
   const L=HOME_LINE.prod_B,ord=[...skillList("prod_B")].sort((x,y)=>((x.line===L?0:x.school==="build"?1:2)-(y.line===L?0:y.school==="build"?1:2)));
   let go=true;for(let i=0;go&&f.sp>0&&i<400;i++){go=false;for(const sk of ord){if(f.sp>0&&learnSkill(G,"prod_B",sk.id)){go=true;break;}}}}
 const XL_PROF={
- prod_B:{age:20,height:"171 cm",blood:"B",bday:"14 February",home:"Chiang Mai · her grandmother's house by the Mae Kha canal",heritage:"Her grandmother's boxing (before Golden Tiger)",
-  personality:"Calm, terse, so straightforward she seems cold. Kind, without knowing how to show it. Learning to enjoy boxing for the first time.",likes:["Wooden-Handled Jump Rope","Rice soup at 5 a.m.","Training in the rain"],
-  dislikes:["Whistles","Black kit","The words 'as planned'"],hobby:"Counts her kicks a hundred at a time in a little notebook. The back half is watercolours she has never shown anyone.",
-  story:"Grandma taught her to fight at seven. Second on every school sports day, she was taken by Golden Tiger at thirteen as Ploy's backup. She copied so fast they called her a genius, but never thought she was any good, until the day she fought under her own name.",
-  secret:"Keeps the ticket of every fight against Sirichai in a shoebox, with the result written on the back."},
- pailin:{age:31,height:"175 cm",blood:"A",bday:"23 August",home:"Korat · now a condo near Vector's lab in Bangkok",heritage:"Korat boxing (same line as Ploy) + sports science",
-  personality:"Confident, thinks in numbers, a sharp teaser who hates admitting she's wrong. Always honest with data. Fiercely loyal to family and to what's fair, and has no patience at all for men who push women around. Worries about her sister more than she lets on.",likes:["砂糖なしのブラックコーヒー","Spreadsheets","The sea of mist at Khao Yai"],
-  dislikes:["People who say 'luck'","Data without units","Being called 'Ploy's sister'","Men who look down on women"],hobby:"Running at 5 a.m. with three watches",
-  story:"Eldest daughter of a PE teacher's family in Korat. Boxed before Ploy, studied sports science in Bangkok, then founded Vector with funding she later learned the source of.",
-  secret:"Still keeps Ploy's first pair of gloves in her office cabinet. Ploy thinks they were thrown out long ago."}};
+ prod_B:{age:20,height:"171cm",blood:"B",bday:"2月14日",home:"チェンマイ · メーカー運河沿いのばあちゃんの家",heritage:"ばあちゃんのムエタイ（黄金虎ジムに入る前）",
+  personality:"静かで口数が少なく、正直すぎて冷たく見える。優しいのに表し方がわからない。生まれて初めて、ムエタイを楽しむことを覚えているところ",likes:["木の柄の縄跳び","朝五時のおかゆ","練習中の雨"],
+  dislikes:["笛の音","黒い衣装","「計画通り」という言葉"],hobby:"キックを百回ずつ数えて、小さなノートに書く。ノートの後ろ半分は水彩画で、誰にも見せたことがない",
+  story:"七歳からばあちゃんにムエタイを習い、学校の体育祭では毎年二位。十三歳で黄金虎ジムにプロイの控えとして入った。技を写すのが速くて天才と呼ばれたが、自分をすごいと思ったことはない。自分の名前で戦った、あの日までは",
+  secret:"シリチャイジムと戦った試合の券を、全部くつ箱にしまっている。券の裏には結果が書いてある"},
+ pailin:{age:31,height:"175 cm",blood:"A",bday:"8月23日",home:"コラート · 今はバンコク、ベクターの研究室近くのマンション",heritage:"コラートのムエタイ（プロイと同じ流派）+ スポーツ科学",
+  personality:"自信家で、何でも数字で考え、からかうのが上手。間違いはなかなか認めないが、データにはいつも正直。家族と正義をとても大切にし、女性をいじめる男が大嫌い。口で言うよりずっと妹を心配している",likes:["砂糖なしのブラックコーヒー","表計算","カオヤイの雲海"],
+  dislikes:["「運」と言う人","単位のないデータ","プロイの姉と呼ばれること","女性を見下す男"],hobby:"朝五時のランニングに、時計を三つ持っていく",
+  story:"コラートの体育教師の家の長女。プロイより先にムエタイを始め、バンコクでスポーツ科学を学んでベクタージムを作った。その資金が誰から来たものかは、あとになって知った",
+  secret:"プロイの最初のグローブを、今も仕事部屋の棚にしまっている。プロイはとっくに捨てられたと思っている"}};
 Object.assign(GIFTS,{
- yb_rope:{name:"Wooden-handled skipping rope, engraved",price:600,bond:18,only:"prod_B",cat:"keep"},yb_ribbon:{name:"New gold silk hair ribbon",price:1500,bond:40,only:"prod_B",cat:"wear"},
- pl_pen:{name:"Engraved fountain pen",price:1400,bond:20,only:"pailin",cat:"keep"},pl_scarf:{name:"Purple Korat silk scarf",price:2600,bond:42,only:"pailin",cat:"wear"}});
+ yb_rope:{name:"名前入りの木の柄の縄跳び",price:600,bond:18,only:"prod_B",cat:"keep"},yb_ribbon:{name:"金糸の新しい髪リボン",price:1500,bond:40,only:"prod_B",cat:"wear"},
+ pl_pen:{name:"名前入りの万年筆",price:1400,bond:20,only:"pailin",cat:"keep"},pl_scarf:{name:"紫のコラートシルクのスカーフ",price:2600,bond:42,only:"pailin",cat:"wear"}});
 const XL_GPREF={prod_B:{love:["yb_rope","yb_ribbon","khanom","wrap","malai"],like:["sausage","tea","photo","shorts","mongkhon"],dislike:["stickers"]},
  pailin:{love:["pl_pen","pl_scarf","coffee","book","bracelet"],like:["tea","sketch","spa","prajiad"],dislike:["doll"]}};
-const XL_GLINES={prod_B:{love:"…For me? No one's ever bought me something just because they wanted to. I'll use it every day.",like:"Thanks. …I'll keep it safe.",ok:"Thanks.",dislike:"…I don't know where to stick these. But thanks."},
- pailin:{love:"…Your data on me is more accurate than I thought. I'll use it every day, and count how many days.",like:"Not bad. I'd give it eight out of ten.",ok:"ありがとうございます",dislike:"A doll… I'll send it to Ploy. She likes pretending she doesn't like things like this."}};
-const XL_GAGAIN={prod_B:{food:["{g} again… I finished the last one in one night.","I'll share half with Grandma. She asked who gave it. I haven't answered yet."],wear:["The old one isn't worn through, but I'll use this one on fight days.","Another {g}. …Now I can swap them."],keep:["{g} again. I keep it in the same box as the fight tickets.","You remembered I like it. …Not many people remember things about me."],exp:["Again? …Fine. I won't train that day."]},
- pailin:{food:["{g} again. I've started tracking how many weeks apart you buy them.","I'll share this batch with the lab team, so they know someone sends me things."],wear:["Another {g}. I alternate them, Mondays and Thursdays.","The old one's still in good shape, but I'll take this one too. That doesn't mean I wanted it."],keep:["{g} again. I keep it on my desk. My team asks about it every day.","Data confirmed again: you remember what I like."],exp:["Again? I'll clear my schedule."]}};
+const XL_GLINES={prod_B:{love:"…私に？ただあげたいからって物をくれた人は、今までいなかった。毎日使う",like:"ありがとう…大切にする",ok:"ありがとう",dislike:"…どこに貼ればいいかわからない。でも、ありがとう"},
+ pailin:{love:"…思ったより正確に、私のデータを集めていますね。毎日使います。何日使ったかも数えます",like:"悪くありません。十点満点の八点です",ok:"ありがとうございます",dislike:"ぬいぐるみ…プロイに送ります。こういうのが好きじゃないふりをするのが好きな子なので"}};
+const XL_GAGAIN={prod_B:{food:["また{g}…前のは、一晩で全部食べた","半分はばあちゃんに分ける。誰にもらったのか聞かれたけど、まだ答えてない"],wear:["前のはまだ破れてない。でもこれは、試合の日に使う","{g}がもう一つ…これで交互に使える"],keep:["また{g}。券と同じ箱にしまっておく","好きだって覚えててくれた…覚えてくれる人は、あまりいない"],exp:["またか…いい。その日は練習しない"]},
+ pailin:{food:["また{g}ですね。何週間おきに買ってくれるか、記録をつけ始めました","今回の分は研究室のみんなに分けます。私にも贈り物をくれる人がいると、わかるように"],wear:["{g}がもう一つ。月曜と木曜で使い分けます","前のもまだきれいです。でも、これもいただきます。ほしかったという意味ではありませんよ"],keep:["また{g}。仕事机に置いています。毎日みんなに聞かれます","データの再確認：あなたは私の好きなものを覚えている"],exp:["またですか？予定を空けておきます"]}};
 for(const id of XL_IDS){if(typeof PROFILES!=="undefined"&&!PROFILES[id])PROFILES[id]=XL_PROF[id];if(!GIFT_PREF[id])GIFT_PREF[id]=XL_GPREF[id];if(!GIFT_LINES[id])GIFT_LINES[id]=XL_GLINES[id];if(!GIFT_AGAIN[id])GIFT_AGAIN[id]=XL_GAGAIN[id];if(typeof SOUV_LOVE!=="undefined"&&!SOUV_LOVE[id])SOUV_LOVE[id]=id==="prod_B"?["n_umbrella","p_lampang"]:["c_bencharong","i_praewa"];}
-Object.assign(TELL_MEET,{prod_B:"…Fine. The riverside temple ground. I'll be there first.",pailin:"Yes. I'll take the 6 p.m. flight. Nine o'clock at the café under my friend's condo."});
-Object.assign(TELL_SPOT,{prod_B:"the riverside temple ground",pailin:"a late-night café in the middle of Nimman"});
-const XL_YES={prod_B:"…I don't know how to answer. No one taught me this. …But my heart's beating faster than in round five, so I guess that means yes.",
- pailin:"I'd calculated you would say it today. …I hadn't calculated I'd be this happy. Yes."};
-const XL_WAIT={prod_B:"…I don't know what I feel yet. Give me time. It doesn't mean no.",pailin:"Not enough data yet. …Let me collect a little more. Don't misunderstand. It doesn't mean no."};
-const XL_BREAK={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…わかった"},{n:"prod_B",f:"pout",l:"casual",t:"I won't cry in front of anyone, Grandma taught me. …But tonight I'll kick the bag a little longer."}],
- pailin:[{n:"pailin",f:"sad",l:"casual",t:"…I've seen the signs for a while. I just didn't want to believe my own data."},{n:"pailin",f:"sad",l:"casual",t:"Thank you for being honest. Go, before I change my mind and ask you to stay."}]};
+Object.assign(TELL_MEET,{prod_B:"…いい。川辺のお寺の広場。先に行ってる",pailin:"いいですよ。夕方六時の便に乗ります。夜九時に、友人のマンションの下のカフェで会いましょう"});
+Object.assign(TELL_SPOT,{prod_B:"川辺のお寺の広場",pailin:"ニマーンの真ん中の深夜カフェ"});
+const XL_YES={prod_B:"…どう答えればいいかわからない。誰も教えてくれなかった…でも、第五ラウンドより心臓が速い。だからたぶん、答えは「はい」",
+ pailin:"今日あなたが言うことは計算済みでした…でも、自分がこんなに嬉しくなることは計算していませんでした。お受けします"};
+const XL_WAIT={prod_B:"…自分の気持ちが、まだわからない。少し時間がほしい。だめという意味じゃない",pailin:"データがまだ足りません…もう少し集めさせてください。誤解しないでくださいね。だめという意味ではありません"};
+const XL_BREAK={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…わかった"},{n:"prod_B",f:"pout",l:"casual",t:"人前では泣かない。ばあちゃんにそう教わった…でも今夜は、少し長くサンドバッグを蹴る"}],
+ pailin:[{n:"pailin",f:"sad",l:"casual",t:"…兆候は前から見えていました。自分のデータを信じたくなかっただけです"},{n:"pailin",f:"sad",l:"casual",t:"正直に言ってくれてありがとうございます。行ってください。私の気が変わって、引き止めてしまう前に"}]};
 
 /* the opening scenes — after 6 bouts and 4 losses she comes to find out why */
 EVENTS.push({id:"xl_open_prod_B",look:"casual",bg:"camp_night",pri:45,when:G=>xlDue(G,"prod_B"),steps:[
- {inject:G=>{const r=xlRec(G,"prod_B");return [{n:"nar",t:"Past nine at night, the training-yard lights are off. Someone is standing at the camp gate holding a small notebook."},
-  {n:"prod_B",f:"happy",l:"casual",t:`I counted. Fought this camp ${r.n} times, won ${r.n-r.w} 負け ${r.w}`}];}},
- {n:"prod_B",f:"pout",l:"casual",t:"At Golden Tiger, lose twice in a row and you train three extra hours. I've added so much I don't know where to add any more."},
- {n:"prod_B",f:"happy",l:"casual",t:"So I came to ask the one who stands in the corner of the girls who beat me. …What does this camp train that I don't?"},
+ {inject:G=>{const r=xlRec(G,"prod_B");return [{n:"nar",t:"夜の九時過ぎ。練習場の明かりはもう消えている。ジムの前に、小さなノートを持った人影が立っていた"},
+  {n:"prod_B",f:"happy",l:"casual",t:`数えてある。このジムとの試合は${r.n}回。勝ったのは${r.n-r.w} 負け ${r.w}`}];}},
+ {n:"prod_B",f:"pout",l:"casual",t:"黄金虎ジムでは、二回続けて負けたら三時間の追加練習。もう、どこを増やせばいいかわからないくらい増やした"},
+ {n:"prod_B",f:"happy",l:"casual",t:"だから、私に勝った選手のコーナーに立っていた人に聞きに来た…このジムは、私がやっていない何を練習してる？"},
  {n:"nar",t:"何と答える？",choice:[
-  {t:"\"Train to enjoy it first, then train hard.\"",fx:G=>add(G,"prod_B","bond",4),then:[{n:"prod_B",f:"pout",l:"casual",t:"Fun… I've written it down. I don't understand it yet, but it's written down."}]},
-  {t:"\"There's someone waiting to eat with them after training.\"",fx:G=>add(G,"prod_B","bond",6),then:[{n:"prod_B",f:"flustered",l:"casual",t:"…Dinner counts? I never thought it counted."}]},
-  {t:"\"Come and see for yourself. Sunday.\"",fx:G=>add(G,"prod_B","bond",5),then:[{n:"prod_B",f:"happy",l:"casual",t:"Sunday… fine. I'll come before anyone wakes up."}]}]},
- {n:"prod_B",f:"pout",l:"casual",t:"…Can I have your number? In case I have a boxing question. Only boxing."},
- {fx:G=>xlOpen(G,"prod_B")},{n:"nar",t:"Baiyok added you as a friend · chat, gifts and time together are in the Characters tab"}]});
+  {t:"「まず楽しく練習して、それから厳しく練習する」",fx:G=>add(G,"prod_B","bond",4),then:[{n:"prod_B",f:"pout",l:"casual",t:"楽しく…書いておいた。まだわからない。でも、書いておいた"}]},
+  {t:"「練習のあとに、一緒にご飯を食べる人が待ってる」",fx:G=>add(G,"prod_B","bond",6),then:[{n:"prod_B",f:"flustered",l:"casual",t:"…夕飯も入るの？それが練習に入るなんて、考えたこともなかった"}]},
+  {t:"「自分で見においで。日曜日に」",fx:G=>add(G,"prod_B","bond",5),then:[{n:"prod_B",f:"happy",l:"casual",t:"日曜…わかった。みんなが起きる前に来る"}]}]},
+ {n:"prod_B",f:"pout",l:"casual",t:"…番号を聞いてもいい？ムエタイのことで聞きたいことができるかもしれない。ムエタイのことだけ"},
+ {fx:G=>xlOpen(G,"prod_B")},{n:"nar",t:"バイヨックと友達になった · キャラのタブからチャット、贈り物、一緒に過ごすことができる"}]});
 EVENTS.push({id:"xl_open_pailin",look:"casual",bg:"cafe",pri:45,when:G=>xlDue(G,"pailin"),steps:[
- {n:"nar",t:"📱 A message from an unsaved Bangkok number: \"I'm in Chiang Mai tomorrow. The café by the university, ten o'clock. Not coming counts as a forfeit.\""},
- {inject:G=>{const r=xlRec(G,"pailin");return [{n:"nar",t:"Pailin is already waiting, her tablet face-down on the table, her second black coffee half gone."},
-  {n:"pailin",f:"happy",l:"casual",t:`${r.n} fights the data said I should win, and I lost ${r.w}. …Today I'm not here as the head of Vector.`}];}},
- {n:"pailin",f:"pout",l:"casual",t:"I came as someone who wants to know what the variable I can't measure is, and why it's in your camp and not in my lab."},
+ {n:"nar",t:"📱 登録していないバンコクの番号から：「明日チェンマイにいます。大学前のカフェに十時。来なければ、負けを認めたとみなしますね」"},
+ {inject:G=>{const r=xlRec(G,"pailin");return [{n:"nar",t:"パイリンは先に来て待っていた。タブレットは机に伏せてあり、二杯目のブラックコーヒーは半分減っている"},
+  {n:"pailin",f:"happy",l:"casual",t:`${r.n}試合、データでは私が勝つはずでした。負けたのは${r.w}試合…今日は、ベクターの代表として来たのではありません`}];}},
+ {n:"pailin",f:"pout",l:"casual",t:"私に測れない変数が何なのか、そしてなぜそれが私の研究室ではなくあなたのジムにあるのか、知りたい一人として来ました"},
  {n:"nar",t:"何と答える？",choice:[
-  {t:"\"If you could measure it, it wouldn't be boxing.\"",fx:G=>add(G,"pailin","bond",4),then:[{n:"pailin",f:"pout",l:"casual",t:"The answer I hate most. …But I still have no data to argue with it."}]},
-  {t:"\"Because they fight for the people waiting for them, not for the numbers.\"",fx:G=>add(G,"pailin","bond",6),then:[{n:"pailin",f:"flustered",l:"casual",t:"…Ploy said that sentence to me ten years ago. Word for word."}]},
-  {t:"\"It's no fun if I tell you now.\"",fx:G=>add(G,"pailin","bond",5),then:[{n:"pailin",f:"happy",l:"casual",t:"That's cheating. Then I'll just have to keep collecting data on you."}]}]},
- {n:"pailin",f:"happy",l:"casual",t:"Let's swap LINE. Purely for research. …And don't tell Ploy I came up to Chiang Mai."},
- {fx:G=>xlOpen(G,"pailin")},{n:"nar",t:"Pailin added you as a friend · chat, gifts and time together are in the Characters tab"}]});
+  {t:"「測れたら、それはもうムエタイじゃないよ」",fx:G=>add(G,"pailin","bond",4),then:[{n:"pailin",f:"pout",l:"casual",t:"いちばん嫌いな答えです…でも、まだ反論できるデータがありません"}]},
+  {t:"「待っている人のために戦ってるからだよ。数字のためじゃなく」",fx:G=>add(G,"pailin","bond",6),then:[{n:"pailin",f:"flustered",l:"casual",t:"…十年前、プロイに同じことを言われました。一字一句同じです"}]},
+  {t:"「今言ったらつまらないでしょ」",fx:G=>add(G,"pailin","bond",5),then:[{n:"pailin",f:"happy",l:"casual",t:"ずるいですね。では、これからもあなたのデータを集め続けるしかありませんね"}]}]},
+ {n:"pailin",f:"happy",l:"casual",t:"連絡先を交換しましょう。純粋に研究のためです…チェンマイに来たこと、プロイには言わないでくださいね"},
+ {fx:G=>xlOpen(G,"pailin")},{n:"nar",t:"パイリンと友達になった · キャラのタブからチャット、贈り物、一緒に過ごすことができる"}]});
 
 /* ---------- chats (5 topics each · a reply moves her closeness a little) ---------- */
 CHAT.prod_B=[
  {id:"yb_count",x:[
-  ["Three hundred left kicks, three hundred right. Done. …No one counts for me, so I'm sending them to you to count.",[["Counted. Exactly six hundred. Well done.",2,"…It feels strangely lighter with someone counting."],["Rest your legs a bit.",1,"No one has ever worried about my legs. Thanks."],["Why not seven hundred?",0,"Fine. Seven hundred tomorrow."]]],
-  ["At Golden Tiger, if your kicks weren't done, the coach blew the whistle until they were. I still hear it in my sleep.",[["There are no whistles here. Just Auntie Daeng yelling that dinner's ready.",2,"…Being called to eat. I'd rather hear that instead."],["Let it fade slowly.",1,"I'm trying."],["Good for discipline, though.",0,"…ふうん"]]],
-  ["Going to sleep. Five a.m. tomorrow.",[["Sweet dreams. Don't dream about whistles.",2,"…If I do, I'll think of Auntie Daeng's voice instead."],["Five a.m. at the temple ground.",1,"Fine. Don't be late."],["Mm.",0,"Mm."]]]]},
+  ["左キック三百、右三百、終わった…数えてくれる人がいないから、あなたに送って数えてもらう",[["数えた。ぴったり六百。すごいよ",2,"…数えてくれる人がいると、なぜか軽くなる"],["脚も休ませてあげて",1,"私の脚を心配してくれた人は、いなかった。ありがとう"],["どうして七百じゃないの？",0,"わかった。明日は七百"]]],
+  ["黄金虎ジムでは、キックの数が足りないと、足りるまで笛が長く鳴る。今でも寝ている時に聞こえる",[["ここに笛はないよ。デーンおばさんがご飯だよって呼ぶ声だけ",2,"…ご飯だよって呼ぶ声。そっちを聞きたい"],["少しずつ忘れていこう",1,"そうしようとしてる"],["規律の練習にはなったね",0,"…ふうん"]]],
+  ["もう寝る。明日は五時",[["おやすみ。笛の夢を見ませんように",2,"…もし見たら、代わりにデーンおばさんの声を思い出す"],["五時にお寺の広場で会おう",1,"わかった。遅れないで"],["うん",0,"うん"]]]]},
  {id:"yb_grandma",x:[
-  ["Grandma asked why I've been eating more slowly lately.",[["So what did you tell her?",1,"I said someone taught me a meal doesn't have ten minutes. Grandma laughed until she coughed."],["Your grandma notices a lot.",2,"Grandma notices everything. …She also asked the teacher's name."],["Eating fast isn't wrong.",0,"…I like it slow better now."]]],
-  ["The elbow I close rounds with, Grandma taught me at seven, before anyone called me a prodigy.",[["Your grandma's boxing is the most beautiful thing about how you fight.",2,"I'll tell Grandma. She'll be so happy."],["I'd love to meet your grandma.",2,"Grandma wants to meet you too. She said to bring you for rice soup."],["Golden Tiger didn't teach that move?",0,"They told me to drop it. I didn't."]]],
-  ["On Sunday Grandma's making sour curry. If you're free…",[["I'm free! I'll be there.",2,"…I'll tell Grandma to make it less spicy."],["Let me check my schedule.",1,"It's fine. Next time."],["I can't eat spicy food.",0,"Grandma will make clear soup for you. …Grandma's kinder than me."]]]]},
+  ["最近ご飯を食べるのがゆっくりになったのはなぜかって、ばあちゃんに聞かれた",[["それで何て答えたの？",1,"ご飯は十分で食べるものじゃないって教えてくれた人がいる、と言った。ばあちゃんは咳き込むくらい笑った"],["おばあちゃん、よく見てるね",2,"ばあちゃんは何でも見てる…教えてくれた人の名前も聞かれた"],["早く食べるのも悪くないよ",0,"…もう、ゆっくりのほうが好き"]]],
+  ["ラウンドの最後に使うヒジは、七歳の時にばあちゃんが教えてくれた。誰かが私を天才と呼ぶより、前のこと",[["おばあちゃんのムエタイが、バイヨックの中でいちばんきれいだよ",2,"ばあちゃんに言っておく。きっとすごく喜ぶ"],["おばあちゃんに会ってみたいな",2,"ばあちゃんもあなたに会いたがってる。おかゆを食べに連れておいでって"],["黄金虎ジムで教わったんじゃないの？",0,"捨てろと言われた。捨てなかった"]]],
+  ["日曜にばあちゃんがゲーンソム（すっぱいカレー）を作る。もし空いてたら…",[["空いてる！絶対行く",2,"…辛さを控えめにするよう、ばあちゃんに言っておく"],["予定を見てみるね",1,"大丈夫。また今度でいい"],["辛いのはあまり食べないんだ",0,"ばあちゃんが澄んだスープを作ってくれる…ばあちゃんは私より優しい"]]]]},
  {id:"yb_fah",x:[
-  ["Fah sent a photo of the white hand wraps with gold trim and asked if I still use them.",[["You still use them every fight, right?",2,"Every fight. But don't tell Fah, she'll get smug."],["Fah worries about you.",1,"…I know. I just don't know how to answer someone who worries."],["Message her back.",0,"I've typed and deleted three times."]]],
-  ["At Golden Tiger the coach made me watch Fah's tapes every night. Said I had to fight like her.",[["But now you fight as yourself.",2,"Yes. I chose my kit myself, my moves myself. And who I want to talk to, myself."],["Fah really is good.",1,"She's good. But I'll beat her one day."],["That must have been exhausting.",0,"I'm used to it."]]],
-  ["If I beat Fah next time, will you be angry?",[["I'll be happy for whoever fights better.",2,"…The fairest answer I've ever heard."],["I'm cheering for Fah, of course.",0,"Fair enough. She's in your camp."],["Try it.",1,"I will."]]]]},
+  ["ファーが、白地に金の縁のバンデージの写真を送ってきて、まだ使ってるかって",[["今も全部の試合で使ってるよね？",2,"全部の試合で使ってる。でもファーには言わないで。調子に乗るから"],["ファーは心配してるんだよ",1,"…わかってる。心配してくれる人に何て返せばいいか、わからないだけ"],["声をかけてみなよ",0,"三回打って、三回消した"]]],
+  ["黄金虎ジムにいた頃は、毎晩ファーの映像を見せられた。ファーのように戦え、と言われて",[["でも今は、自分の戦い方をしてるよ",2,"うん。衣装は自分で選んだ。技も自分で選んだ。話したい相手も、自分で選んだ"],["ファーは本当に強いよ",1,"強い。でも、いつか必ず勝つ"],["大変だったでしょ",0,"もう慣れた"]]],
+  ["次に私がファーに勝ったら、怒る？",[["いい試合をしたほうを喜ぶよ",2,"…今まで聞いた中で、いちばん公平な答え"],["もちろんファーを応援するよ",0,"当然だ。ファーはあなたのジムだから"],["やってみなよ",1,"やってみる"]]]]},
  {id:"yb_rain",x:[
-  ["It's raining, the temple ground is mud. I'm still training.",[["You can train under the camp roof.",2,"…Really? I'll wipe my feet before I come in."],["Careful not to slip",1,"I've slipped twice. It didn't hurt."],["Rest when it rains.",0,"I don't know how to rest."]]],
-  ["When I was little, Grandma said rain is the angels clapping, so I like training in the rain.",[["Then the angels must be your fan club.",2,"You say strange things. But I like it."],["Your grandma says such lovely things.",1,"Grandma says everything beautifully, except about money."],["You'll catch a cold if you get soaked.",0,"I never do."]]],
-  ["The rain's stopped. The sky's so orange… I took a photo, I'm sending it.",[["Beautiful. Thanks for sending it.",2,"I've never taken a photo of the sky to send anyone before."],["It's the same colour over the camp.",1,"Then we're looking at the same sky."],["Your phone takes sharp photos.",0,"…Grandma bought it for me."]]]]},
+  ["雨が降ってる。お寺の広場は泥だらけ。まだ練習してる",[["ジムの屋根の下で練習してもいいよ",2,"…本当に？入る前に足をふく"],["滑らないように気をつけて",1,"もう二回すべった。痛くない"],["雨の日は休みなよ",0,"休み方がわからない"]]],
+  ["小さい頃、雨は天使の拍手だとばあちゃんが言ってた。だから雨の日の練習が好き",[["じゃあ天使はバイヨックのファンなんだね",2,"あなたは変なことを言う。でも、好き"],["おばあちゃん、素敵なことを言うね",1,"ばあちゃんの言葉は何でもきれい。お金の話以外は"],["濡れると風邪をひくよ",0,"ひいたことがない"]]],
+  ["雨がやんだ。空がすごくオレンジ色…写真を撮った。送る",[["すごくきれい。送ってくれてありがとう",2,"空の写真を誰かに送ったのは、初めて"],["ジムの空も同じ色だよ",1,"じゃあ、同じ空を見てる"],["スマホのカメラ、きれいだね",0,"…ばあちゃんが買ってくれた"]]]]},
  {id:"yb_smile",x:[
-  ["I won at the temple fair today, and the crowd said I smiled when they raised my hand. I didn't even notice.",[["I want to see! Send me the clip.",2,"…Don't laugh. I'm not good at smiling."],["Congratulations!",1,"Thanks."],["Careful smiling in the ring, you'll get countered.",1,"I know. …I'll be careful."]]],
-  ["At my old camp, smiling in the ring wasn't in the manual, so I thought I didn't know how.",[["Of course you can. You just had no one to smile with.",2,"Now there is."],["You can learn slowly.",1,"I practised in the mirror. Grandma said it was scary."],["No smile looks cool",0,"Then I won't smile for you."]]],
-  ["If I smiled more often, would you be happy?",[["I'd be happiest of all.",2,"…Then I'll smile more. Only when you're there."],["Smile for yourself first.",2,"Myself first… I've written it down."],["Up to you.",0,"うむ"]]]]}];
+  ["今日、お寺の祭りの試合に勝った。手を上げた時に笑ってたって、観客に言われた。自分では気づかなかった",[["見たいな。動画を送って",2,"…笑わないで。笑うのは苦手"],["おめでとう！",1,"ありがとう"],["リングで笑うと打ち返されるよ",1,"わかってる…気をつける"]]],
+  ["前のジムの教本に、リングで笑うことは載ってなかった。だから、私は笑えないんだと思ってた",[["笑えるよ。一緒に笑う人がいなかっただけ",2,"今は、いる"],["少しずつ練習すればいいよ",1,"鏡の前で練習した。怖いって、ばあちゃんに言われた"],["笑わないのもかっこいいよ",0,"じゃあ、あなたには笑わない"]]],
+  ["私がもっと笑うようになったら、あなたは嬉しい？",[["いちばん嬉しいよ",2,"…じゃあ、もっと笑う。あなたがいる時だけ"],["まず自分のために笑ってね",2,"まず自分のため…書いておいた"],["好きにすればいいよ",0,"うむ"]]]]}];
 CHAT.pailin=[
  {id:"pl_data",x:[
-  ["Your camp, three months: you lose the first round 12% more often than average but win the fifth 31% more. What do you do to them?",[["I tell them to breathe long and enjoy the first round.",2,"…Enjoy the first round. I'll add that column to the spreadsheet."],["Camp secret.",1,"So possessive. Then I'll analyse it myself."],["Luck, maybe",0,"Nothing is a coincidence at 31%."]]],
-  ["My lab team calls your camp 'the outlier' in every meeting.",[["Sounds like a compliment.",2,"…It is a compliment. Don't let it go to your head."],["Off the chart is good.",1,"Good for you. A headache for me."],["Why call it that?",0,"Because it can't be predicted. Obviously."]]],
-  ["Tonight I'll watch your camp's tapes until two. Don't worry, I have coffee.",[["Get some sleep. The tapes aren't going anywhere.",2,"…You sound just like Ploy. Fine. One a.m."],["Send me your notes in exchange.",1,"夢でも見ててください"],["がんばれ！",1,"ありがとうございます"]]]]},
+  ["そちらのジムの三か月の記録です。第一ラウンドを落とす割合は平均より12%高いのに、第五ラウンドを取る割合は31%高い。彼女たちに何をしたんですか",[["深く息をして、第一ラウンドを楽しめって言ってるだけ",2,"…第一ラウンドを楽しむ。その列を表に追加します"],["ジムの秘密",1,"けちですね。では自分で分析します"],["たまたまだよ",0,"31%の偶然はありません"]]],
+  ["うちの研究室では、会議のたびにあなたのジムを「グラフから外れた値」と呼んでいます",[["褒め言葉に聞こえるね",2,"…褒め言葉です。まだ調子に乗らないでください"],["グラフから外れてるくらいがいいよ",1,"あなたには良くても、私には頭痛の種です"],["どうしてそう呼ぶの？",0,"予測できないからです。わかりきったことでしょう"]]],
+  ["今夜は二時まで、そちらのジムの映像を見ます。心配はいりません。コーヒーがありますから",[["少しは寝なよ。映像は逃げないから",2,"…プロイみたいなことを言いますね。わかりました。一時まで"],["メモを交換しようよ",1,"夢でも見ててください"],["がんばれ！",1,"ありがとうございます"]]]]},
  {id:"pl_ploy",x:[
-  ["Is Ploy eating three meals a day? Don't tell her I asked.",[["All three, and she steals Fah's sausages too.",2,"…Good. As a kid she only ate rice with omelette."],["Why not ask her yourself?",1,"If I ask, she'll say 'Stay out of it, sis.' I know."],["Not sure.",0,"You should know. You're the manager."]]],
-  ["When Ploy won by first-round knockout at ten, everyone called her a prodigy. Nobody asked if she was tired.",[["You were the first to ask, weren't you?",2,"…Yes. And then I went to Bangkok and left her alone with that word."],["Ploy's stronger than you think.",1,"I know. Too strong, even."],["Talent's a good thing.",0,"…Good for the audience."]]],
-  ["Thank you for looking after my sister. I'll only say this once.",[["Took it once and I'll remember it",2,"…You answer so well it's annoying."],["Ploy can look after herself.",1,"Yes. But it's better with someone helping."],["どういたしまして",0,"です"]]]]},
+  ["プロイは三食きちんと食べていますか。私が聞いたとは言わないでくださいね",[["食べてる。ファーのソーセージまで盗んでるよ",2,"…よかったです。小さい頃は、卵焼きとご飯しか食べない子でした"],["どうして自分で聞かないの？",1,"私が聞いたら「姉さんは口を出さないで」と言われます。わかっていますから"],["まだわからない",0,"知っておくべきですよ。マネージャーなんですから"]]],
+  ["プロイが十歳で第一ラウンドKO勝ちをした時、みんなが才能だと言いました。疲れていないかと聞いた人は、一人もいませんでした",[["最初に聞いたのは、パイリンなんだね",2,"…そうです。それなのに、私はバンコクへ行きました。あの子をその言葉と二人きりにして"],["プロイは思ってるより強いよ",1,"知っています。強すぎるくらいです"],["才能があるのはいいことだよ",0,"…見る人にとっては"]]],
+  ["妹を見ていてくれて、ありがとうございます。この言葉は一度しか言いません",[["一度で十分。覚えておくよ",2,"…腹が立つくらい、返事が上手ですね"],["プロイは自分で自分の面倒を見られるよ",1,"そうですね。でも、助けてくれる人がいるほうがいいです"],["どういたしまして",0,"です"]]]]},
  {id:"pl_run",x:[
-  ["5:20 a.m., ten kilometres, average heart rate 148. Just sharing.",[["Faster than yesterday, too.",2,"…You remember yesterday's?"],["You're up early.",1,"I wake up before every one of my watches."],["Isn't 148 a bit high?",0,"It's within range. Don't worry."]]],
-  ["Why do people keep asking why I run, when I don't fight much any more?",[["Because running clears your head.",2,"Correct. You're the first person who's answered it for me."],["Because you still want to fight, right?",2,"…You've read me already. That's not fair."],["さあね",0,"That's fine."]]],
-  ["Come running with me sometime? I'll slow down for you. …A little.",[["Yes! But don't leave me behind.",2,"I'll wait at every kilometre marker. Promise."],["Can I follow on a bicycle?",1,"That's cheating. But I'll allow it."],["I can't keep up.",0,"Then I'll run alone."]]]]},
+  ["五時二十分、十キロ走って平均心拍数148。見せたかっただけです",[["昨日より速いね",2,"…昨日の記録まで覚えているんですか"],["早起きだね",1,"どの時計よりも先に起きます"],["148って高くない？",0,"基準内です。心配いりません"]]],
+  ["もうあまり試合に出ていないのに、なぜ走るのかとよく聞かれます。なぜでしょうね",[["走ると頭がすっきりするから",2,"正解です。代わりに答えられたのは、あなたが初めてです"],["まだ試合に出たいからでしょ",2,"…もう私のことが読めるんですね。不公平です"],["さあね",0,"大丈夫です"]]],
+  ["今度、一緒に走りませんか。速度は落としてあげます…少しだけ",[["行く！でも置いていかないでよ",2,"一キロごとに待っています。約束します"],["自転車でついていってもいい？",1,"反則です。でも、許可します"],["無理だよ",0,"では、一人で走ります"]]]]},
  {id:"pl_vector",x:[
-  ["Today I signed away another of the old funding contracts. The whole lab went quiet.",[["You did the right thing.",2,"…Thank you. I wanted to hear someone say that."],["Will Vector be all right?",1,"I don't know. But I'll find a way that doesn't mean selling myself."],["Shame about the money.",0,"…That money had a higher price."]]],
-  ["My team asked why I don't just move the camp to Chiang Mai. I told them it's none of their business.",[["Then whose business is it?",2,"…Mine. I haven't answered myself yet."],["Bangkok's fine as it is.",1,"Yes. The data says so too."],["Come to Chiang Mai. The weather's nice.",1,"You're a good salesman."]]],
-  ["I still believe science can make fighting safer. We just can't forget that fighters are people.",[["That's exactly what makes you different.",2,"…I'll remember that sentence when I'm ready to give up."],["Agreed.",1,"Good. Then we're on the same team."],["People are just a set of numbers.",0,"…I used to think that. It led me the wrong way."]]]]},
+  ["今日、これまでの出資契約をもう一件、解約しました。研究室が静まり返りました",[["正しいことをしたよ",2,"…ありがとうございます。誰か一人に、そう言ってほしかったんです"],["ベクターは大丈夫なの？",1,"わかりません。でも、自分を売らずに済む道を探します"],["お金がもったいないよ",0,"…あのお金には、もっと高い代償がついていました"]]],
+  ["いっそチェンマイに移ればいいのに、とみんなに言われました。あなたたちには関係ない、と答えました",[["じゃあ誰に関係あるの？",2,"…私にです。まだ自分にも答えていません"],["バンコクもいい所だよ",1,"そうですね。データもそう言っています"],["チェンマイにおいでよ。空気がいいよ",1,"売り込みが上手ですね"]]],
+  ["科学は選手をもっと安全にできると、今も信じています。ただ、選手が人間だということを忘れなければ",[["それがパイリンの違うところだよ",2,"…くじけた時のために、その言葉を覚えておきます"],["賛成",1,"よかったです。では、同じチームですね"],["人間も一組の数字だよ",0,"…昔はそう考えていました。そのせいで、道を間違えたんです"]]]]},
  {id:"pl_korat",x:[
-  ["Mum sent a three-tier tiffin all the way to my condo. I can't eat it fast enough.",[["Send one tier up to Chiang Mai.",2,"It can't go by post. …I'll carry it onto the plane for you."],["Your mum worries about you.",1,"Mum worries about everyone except herself."],["Put it in the fridge.",0,"Already done."]]],
-  ["When we were kids, Dad timed Ploy and me running up the hill. I won every time until Ploy was thirteen. Never again after that.",[["So you stopped racing your sister?",1,"So I switched to competing in things I could win. Mathematics, for example."],["Do you miss those days?",2,"…Every time I see the mist on Khao Yai."],["Ploy really is good.",1,"My sister. Of course."]]],
-  ["If one day I took you to Khao Yai when the mist comes down, would you come?",[["Definitely. Name the day.",2,"…I'll check ten years of weather records to find the best day."],["Shall we bring the whole camp?",1,"No. This one isn't a camp trip."],["Let me think about it",0,"No rush."]]]]}];
+  ["母が三段のお弁当箱をマンションまで送ってきました。食べきれません",[["一段、チェンマイに送ってよ",2,"郵便では送れません…飛行機で持っていきます"],["お母さん、心配してるんだよ",1,"母はみんなの心配をします。自分以外の"],["冷蔵庫に入れておきなよ",0,"もう入れました"]]],
+  ["小さい頃、父が山道のタイムを計ってくれました。私がいつも勝っていたのは、プロイが十三歳になるまでです。それからは一度も勝てません",[["それで妹と競走するのをやめたの？",1,"私が勝てることで競うようにしました。たとえば数学です"],["あの頃が恋しい？",2,"…カオヤイの霧を見るたびに"],["プロイは本当に強いね",1,"私の妹ですから。当然です"]]],
+  ["いつか、霧の出る頃にカオヤイへ連れていくと言ったら、来てくれますか",[["絶対行く。日にちを教えて",2,"…いちばんいい日を探すために、過去十年の気象データを調べます"],["ジムのみんなで行く？",1,"いいえ。今回はジムの旅行ではありません"],["少し考えさせて",0,"急ぎませんよ"]]]]}];
 
 /* ---------- time together: five places each, then short visits ---------- */
 const xB=(f,t)=>({n:"prod_B",f,l:"casual",t}),xP=(f,t)=>({n:"pailin",f,l:"casual",t}),xN=t=>({n:"nar",t});
 const XL_DATE={
  prod_B:[
-  {name:"The riverside temple ground, 5 a.m.",bg:"river_dawn",steps:G=>[xN("The sky isn't light yet. Baiyok has one heavy bag hung from a tamarind branch, a skipping rope around her neck."),xB("happy","You're on time. …I thought you wouldn't get up."),
-   xN("She hands you an old skipping rope, its wooden handles worn into fingerprints."),xB("pout","A hundred, no stopping. …I'm joking. Fifty is fine."),xN("When you stop, gasping, at thirty, she lets out a short laugh and quickly turns away."),xB("flustered","I wasn't laughing. …It was the wind.")]},
-  {name:"Grandma's rice-soup stall",bg:"food",steps:G=>[xN("An old shophouse rice-soup stall. Baiyok's grandmother serves you fish rice soup in a bowl twice the size of her granddaughter's."),xB("pout","Grandma never serves me this much."),
-   xN("Grandma whispers that her granddaughter got up at four to slice ginger the moment she knew you were coming."),xB("flustered","Grandma! …You don't have to tell everything."),xB("happy","…Eat slowly. Nobody counts the time here.")]},
-  {name:"Old tapes while the rain falls",bg:"camp_rain",steps:G=>[xN("The rain is so heavy you shelter under the camp eaves. Baiyok opens a clip of an old fight on her phone: black kit, no smile."),
-   xB("sad","The one in this clip won every fight, but I can't remember what she felt at all."),{n:"nar",t:"What do you say?",choice:[
-    {t:"\"What do you feel now?\"",fx:G2=>add(G2,"prod_B","bond",2),then:[xB("flustered","…Cold. And I don't want the rain to stop.")]},
-    {t:"\"The one in the clip is very good. But I like the one beside me better.\"",fx:G2=>add(G2,"prod_B","bond",3),then:[xB("flustered","…The clip's closed. We don't need to watch it.")]}]}]},
-  {name:"A Chiang Mai temple fair",bg:"fair",steps:G=>[xN("A Saturday night temple fair. Baiyok stands stock-still in front of the dart stall with the dolls."),xB("happy","I hit every balloon, but they won't give me the big doll."),
-   xN("You buy another set of darts and miss every one. She laughs so loudly people turn to look."),xB("flustered","…Sorry. I haven't laughed that loud in a long time."),xN("On the way back she holds the smallest doll she won tight the whole way.")]},
-  {name:"Doi Suthep at dusk",bg:"mountain",steps:G=>[xN("The viewpoint on Doi Suthep. The lights of Chiang Mai come on one by one."),xB("happy","Seven years at Golden Tiger and I never once came up here, because Sundays were for training too."),
-   xB("pout","Now I have Sundays of my own. …I want to spend them like this."),xN("The wind is so strong the gold ribbon in her hair flies loose. You catch it in time."),xB("flustered","…Thanks. Can you tie it for me? I can't see behind me.")]}],
+  {name:"川辺のお寺の広場、朝五時",bg:"river_dawn",steps:G=>[xN("空はまだ暗い。バイヨックはタマリンドの枝にサンドバッグを一つつるし、縄跳びを首にかけていた"),xB("happy","時間通り…起きられないと思ってた"),
+   xN("古い縄跳びを差し出してくれた。木の柄はすり減って、指の跡がついている"),xB("pout","百回。止まるの禁止…冗談。五十回でいい"),xN("三十回で息を切らして止まると、バイヨックは短く笑い、慌てて顔をそむけた"),xB("flustered","笑ってない…風の音")]},
+  {name:"ばあちゃんのおかゆ屋",bg:"food",steps:G=>[xN("古い長屋のおかゆ屋。バイヨックのばあちゃんが、孫の二倍も大きな丼に魚のおかゆをよそってくれた"),xB("pout","ばあちゃん、私にはこんなにくれたことない"),
+   xN("来ると聞いてから、孫は四時に起きて生姜を切っていたんだよ、とばあちゃんがささやいた"),xB("flustered","ばあちゃん！…全部話さなくていい"),xB("happy","…ゆっくり食べて。ここでは誰も時間を数えないから")]},
+  {name:"雨宿りで見る古い映像",bg:"camp_rain",steps:G=>[xN("雨が強くなり、ジムの軒下に逃げ込んだ。バイヨックはスマホで昔の自分の試合を開いた。黒い衣装。笑顔はない"),
+   xB("sad","この動画の人は、全部勝ってる。でも、何を感じてたのか、少しも思い出せない"),{n:"nar",t:"何て言う？",choice:[
+    {t:"「じゃあ、今は何を感じてる？」",fx:G2=>add(G2,"prod_B","bond",2),then:[xB("flustered","…寒い。それから、雨がやんでほしくない")]},
+    {t:"「動画の人もすごい。でも、今隣にいる人のほうが好きだよ」",fx:G2=>add(G2,"prod_B","bond",3),then:[xB("flustered","…動画は閉じた。もう見なくていい")]}]}]},
+  {name:"チェンマイのお寺の祭り",bg:"fair",steps:G=>[xN("土曜の夜のお寺の祭り。バイヨックは、ぬいぐるみが当たるダーツの屋台の前で、じっと立っていた"),xB("happy","全部当てた。でも、大きいぬいぐるみはくれなかった"),
+   xN("もう一回分の券を買って投げたら、全部外れた。バイヨックは、周りの人が振り向くほど大きな声で笑った"),xB("flustered","…ごめん。こんなに大きな声で笑ったの、久しぶり"),xN("帰り道、もらったいちばん小さなぬいぐるみを、バイヨックはずっとしっかり握っていた")]},
+  {name:"夕方のドイステープ",bg:"mountain",steps:G=>[xN("ドイステープの展望台。チェンマイの街の明かりが、一つずつゆっくり灯っていく"),xB("happy","黄金虎ジムに七年いて、ここに上ったことは一度もなかった。日曜も練習だったから"),
+   xB("pout","今は、自分の日曜がある…こういうふうに使いたい"),xN("風が強くて、髪の金色のリボンが飛んだ。とっさにつかまえた"),xB("flustered","…ありがとう。結んでくれる？後ろは見えないから")]}],
  pailin:[
-  {name:"A late-night café in Nimman",bg:"cafe",steps:G=>[xN("Pailin orders two black coffees, one for you and one for her, then a spare."),xP("happy","I've prepared twenty questions. About your camp."),
-   xN("By question three, they've turned into what food you like, what you do on days off, and why you became a camp manager."),xP("flustered","…Questions four to twenty were filed under the wrong heading. You don't have to answer."),xP("happy","But if you'd like to answer, I have until the café closes.")]},
-  {name:"A morning run around the old city moat",bg:"river",steps:G=>[xN("Five-thirty a.m. Pailin, wearing three watches, stretches while she waits at Tha Phae Gate."),xP("happy","I've slowed down for you. 5:30 per kilometre."),
-   xN("At the third kilometre you start gasping. She jogs backwards to wait and laughs."),xP("pout","Your heart rate is 172. You can stop. I won't record it."),xN("You both sit by the moat to rest. She hands you the water bottle, the only one she brought."),xP("flustered","…I miscalculated. I should have brought two.")]},
-  {name:"Vector's Chiang Mai lab, not yet open",bg:"vector_lab",steps:G=>[xN("An empty second floor in an old building. A treadmill and two motion-capture cameras still in plastic."),
-   xP("happy","I've rented it for three months. I haven't told anyone, not even Ploy."),xP("sad","I want a place where science helps small camps without anyone having to sell anything to anyone."),{n:"nar",t:"What do you say?",choice:[
-    {t:"\"Sirichai will be your first client.\"",fx:G2=>add(G2,"pailin","bond",3),then:[xP("flustered","…There's no staff discount. But I'll give you the friendliest price.")]},
-    {t:"\"Then why tell me before Ploy?\"",fx:G2=>add(G2,"pailin","bond",2),then:[xP("flustered","…That data isn't ready for release.")]}]}]},
-  {name:"Warorot Market",bg:"market",steps:G=>[xN("Pailin walks the fruit stalls like someone with a planned route. Every stall has a note on her phone."),xP("happy","The longans here are 1.5 Brix sweeter than next door. I measured them last year."),
-   xN("The vendor asks if you're her boyfriend. Pailin answers 'business partner' a little too quickly."),xP("flustered","…Academic partner. Don't smile like that."),xP("happy","Take some back for the camp. Tell Ploy you bought them yourself.")]},
-  {name:"The rooftop after the rain",bg:"camp_night",steps:G=>[xN("Her flight back to Bangkok is delayed three hours. Pailin calls to tell you in a voice that doesn't sound sorry at all."),xP("happy","I have free time I didn't plan for. …It feels strange."),
-   xN("The camp rooftop is still wet with rain. She sits on the one plastic chair and never once opens her tablet."),xP("sad","Since founding Vector I've never sat still for more than five minutes."),xP("flustered","…Forty minutes have passed. I wasn't counting. My watch told me.")]}]};
+  {name:"ニマーンの深夜カフェ",bg:"cafe",steps:G=>[xN("パイリンはブラックコーヒーを二つ頼んだ。一つはこちらに、一つは自分に。それから、予備にもう一つ"),xP("happy","あなたのジムについて、質問を二十個用意してきました"),
+   xN("三つ目あたりから、質問が変わってきた。好きな食べ物、休日の過ごし方、どうしてムエタイジムのマネージャーになったのか"),xP("flustered","…四つ目から二十個目は、分類を間違えました。答えなくても構いません"),xP("happy","でも、答えたいなら…閉店まで時間はありますよ")]},
+  {name:"朝のお堀一周ランニング",bg:"river",steps:G=>[xN("五時半。パイリンは腕時計を三つつけ、ターペー門でストレッチをしながら待っていた"),xP("happy","速度は落としておきました。1キロ5:30です"),
+   xN("三キロで息が切れ始めた。パイリンは後ろ向きに走って待ちながら笑った"),xP("pout","あなたの心拍数、172です。休んでいいですよ。記録にはつけませんから"),xN("二人でお堀のふちに座って休んだ。パイリンが水を差し出す。彼女が持ってきた、たった一本の水だ"),xP("flustered","…計算ミスです。二本持ってくるべきでした")]},
+  {name:"まだ開いていないベクターのチェンマイ研究室",bg:"vector_lab",steps:G=>[xN("古いビルの二階の空き部屋。ランニングマシンと動作解析カメラが二台、まだビニールに包まれている"),
+   xP("happy","三か月前から借りています。まだ誰にも言っていません。プロイにも"),xP("sad","誰にも何も売らずに、科学で小さなジムを助けられる場所がほしいんです"),{n:"nar",t:"何て言う？",choice:[
+    {t:"「シリチャイが最初のお客になるよ」",fx:G2=>add(G2,"pailin","bond",3),then:[xP("flustered","…身内割引はありませんよ。でも、いちばん友好的な値段にします")]},
+    {t:"「どうしてプロイより先に教えてくれたの？」",fx:G2=>add(G2,"pailin","bond",2),then:[xP("flustered","…その部分のデータは、まだ公開できません")]}]}]},
+  {name:"ワロロット市場",bg:"market",steps:G=>[xN("パイリンは、経路を決めてきた人の足取りで果物の屋台を回っていく。どの屋台もスマホにメモがある"),xP("happy","この店の竜眼は、隣より糖度が1.5高いです。去年測りました"),
+   xN("店のおばさんに恋人かと聞かれ、パイリンは「取引先です」と答えた。少しだけ、早すぎた"),xP("flustered","…学術上の取引先です。そんなふうに笑わないでください"),xP("happy","ジムにもお土産に買っていってください。プロイには、自分で買ったと言ってくださいね")]},
+  {name:"雨上がりの屋上",bg:"camp_night",steps:G=>[xN("バンコク行きの便が三時間遅れることになった。電話で知らせるパイリンの声は、ちっとも残念そうではなかった"),xP("happy","予定になかった自由時間ができました…不思議と、いい気分です"),
+   xN("ジムの屋上はまだ雨でぬれている。パイリンは一つだけのプラスチックの椅子に座り、一度もタブレットを開かなかった"),xP("sad","ベクターを作ってから、五分以上じっと座っていたことがないんです"),xP("flustered","…もう四十分たちました。数えていませんよ。時計が勝手に知らせたんです")]}]};
 const XL_AGAIN={
- prod_B:[{bg:"river_dawn",steps:G=>[xN("Five a.m. at the temple ground again. Baiyok shows you her kick count, then has you count for her."),xB("happy","Two hundred… you didn't lose count today.")]},
-  {bg:"food",steps:G=>[xN("Grandma's rice soup. Your bowl is even bigger than last time."),xB("pout","Grandma loves you more than me now.")]},
-  {bg:"camp",steps:G=>[xN("Baiyok drops by camp on Sunday and cleans the ring until it's cleaner than before."),xB("happy","I came before everyone woke up again.")]}],
- pailin:[{bg:"cafe",steps:G=>[xN("The same café. Pailin arrives ten minutes early, as always."),xP("happy","My third coffee of the day. This one counts as yours.")]},
-  {bg:"river",steps:G=>[xN("Another run around the moat. Today she's brought two bottles of water."),xP("happy","I've corrected the error.")]},
-  {bg:"camp_night",steps:G=>[xN("A video call at ten at night. Pailin is still in the lab, but turns the camera to show you the Bangkok skyline."),xP("flustered","…Nothing. I just wanted you to see the lights.")]}]};
+ prod_B:[{bg:"river_dawn",steps:G=>[xN("またお寺の広場で朝五時。バイヨックはキックを数えて見せ、それからこちらに数えさせた"),xB("happy","二百…今日は一回も数え間違えなかった")]},
+  {bg:"food",steps:G=>[xN("ばあちゃんのおかゆ。こちらの丼は前よりもっと大きい"),xB("pout","ばあちゃんはもう、私よりあなたのほうが好き")]},
+  {bg:"camp",steps:G=>[xN("バイヨックは日曜にジムへ寄り、リングを前よりきれいに片づけてくれた"),xB("happy","また、みんなが起きる前に来た")]}],
+ pailin:[{bg:"cafe",steps:G=>[xN("いつものカフェ。パイリンはいつも通り十分前に着いていた"),xP("happy","今日三杯目のコーヒーです。この一杯は、あなたの分として数えます")]},
+  {bg:"river",steps:G=>[xN("もう一度お堀を一周。今日のパイリンは水を二本持ってきた"),xP("happy","ミスは修正しました")]},
+  {bg:"camp_night",steps:G=>[xN("夜十時のビデオ通話。パイリンはまだ研究室にいるけれど、カメラを回してバンコクの夜景を見せてくれた"),xP("flustered","…何でもありません。明かりを見せたかっただけです")]}]};
 
 /* ---------- heart scenes (closeness 25 / 45 / 65) ---------- */
 const XL_HEART={
  prod_B:[
-  [xN("Baiyok texts at midnight: \"Come out to the camp gate.\""),xN("She's standing under the streetlight with an old shoebox in her hands."),xB("happy","I've kept the ticket from every fight against this camp, with the result written on the back."),
-   xB("pout","At first I wrote 'lost, fix it'. Now I write 'fun'. …I don't know when it changed."),{n:"nar",t:"What do you say?",choice:[
-    {t:"\"It changed when you chose to fight as yourself.\"",fx:G=>add(G,"prod_B","bond",3),then:[xB("flustered","…Or when someone stood in my corner without me asking.")]},
-    {t:"\"Fill the whole box.\"",fx:G=>add(G,"prod_B","bond",2),then:[xB("happy","I've already bought the second box.")]}]}],
-  [xN("The night before a big fight, Baiyok calls and says nothing for almost a minute."),xB("sad","…Grandma's in hospital. The doctor says it's not serious, but I'm sitting outside the room alone."),
-   xN("You drive there in twenty minutes. She stands the moment she sees you, then doesn't know what to do with her hands."),xB("sad","At my old camp, if anyone had trouble at home, the coach said leave it outside the ring. So I don't know where to put being scared."),
-   {n:"nar",t:"What do you do?",choice:[{t:"Sit beside her in silence until morning",fx:G=>add(G,"prod_B","bond",4),then:[xN("At six the doctor says her grandmother is awake. Baiyok is asleep, head drooped on your shoulder.")]},
-    {t:"\"Leave it with me for now.\"",fx:G=>add(G,"prod_B","bond",4),then:[xB("flustered","…It's heavy."),xN("She rests her head on your shoulder until morning.")]}]}],
-  [xN("Baiyok wins by knockout in the third. She runs down from the ring to the Sirichai corner, though it isn't her corner."),xB("happy","Did you see? …I smiled when they raised my hand. I knew it this time."),
-   xB("flustered","I smiled because I looked for you in the crowd, and found you."),xN("The referee calls her back to the ring three times. She still won't let go of your hand."),xB("pout","…Go on. Don't you disappear anywhere.")]],
+  [xN("真夜中、バイヨックからメッセージが来た。「ちょっとジムの前に出てきて」"),xN("街灯の下に、古いくつ箱を持ったバイヨックが立っていた"),xB("happy","このジムと戦った試合の券を全部取ってある。裏に結果を書いて"),
+   xB("pout","最初は「負け。直すこと」と書いてた。今は「楽しい」と書いてる…いつ変わったのか、わからない"),{n:"nar",t:"何て言う？",choice:[
+    {t:"「自分の戦い方を選んだ時に変わったんだよ」",fx:G=>add(G,"prod_B","bond",3),then:[xB("flustered","…それか、頼まなくてもコーナーに立ってくれる人ができた時")]},
+    {t:"「箱がいっぱいになるまでためよう」",fx:G=>add(G,"prod_B","bond",2),then:[xB("happy","二つ目の箱は、もう買ってある")]}]}],
+  [xN("大きな試合の前の夜。バイヨックから電話が来たのに、一分近く何も話さなかった"),xB("sad","…ばあちゃんが入院した。お医者さんは大したことないって。でも、病室の前に一人で座ってる"),
+   xN("車で二十分で着いた。こちらを見るとバイヨックはすぐに立ち上がり、それから、自分の手をどうすればいいかわからなくなった"),xB("sad","前のジムでは、家のことはリングの外に置いてこいと言われた。だから、怖い気持ちをどこに置けばいいかわからない"),
+   {n:"nar",t:"どうする？",choice:[{t:"隣に座って、朝まで静かにそばにいる",fx:G=>add(G,"prod_B","bond",4),then:[xN("朝六時、おばあちゃんが目を覚ましたと医者が教えてくれた。バイヨックは肩にもたれて眠り込んでいた")]},
+    {t:"「とりあえず、こっちに預けて」",fx:G=>add(G,"prod_B","bond",4),then:[xB("flustered","…重いよ"),xN("バイヨックは朝まで、肩に頭をあずけていた")]}]}],
+  [xN("第三ラウンドでKO勝ちした試合。バイヨックはリングを降りて、自分のコーナーではないシリチャイジムの側へ走ってきた"),xB("happy","見た？…手を上げた時、笑ってた。今度は自分でわかった"),
+   xB("flustered","笑ったのは、客席であなたを探して、見つけたから"),xN("審判が三回リングに呼び戻したのに、バイヨックはまだ手を離そうとしなかった"),xB("pout","…行ってくる。どこにも行かないで")]],
  pailin:[
-  [xN("Pailin sends a file at one in the morning, named 'outlier_v7'."),xN("It isn't camp statistics. It's a blurry photo of you and the fighters laughing at the ringside."),
-   xP("flustered","Wrong file. Delete it."),xP("pout","…If you haven't deleted it, then tell me why everyone in the photo looks so happy. I can't find the variable."),{n:"nar",t:"何と答える？",choice:[
-    {t:"\"Because no one was being measured right then.\"",fx:G=>add(G,"pailin","bond",3),then:[xP("sad","…A conclusion I didn't want to hear. But I'll note it.")]},
-    {t:"\"Come sit there with us. Then you'll know.\"",fx:G=>add(G,"pailin","bond",3),then:[xP("flustered","…That's not proper research methodology. But I'll try it.")]}]}],
-  [xN("Pailin fights a warm-up bout in Bangkok and loses on points to a nineteen-year-old."),xN("That night she video-calls from the athletes' room, her hand wraps still on."),
-   xP("sad","The data says I should have retired three years ago. My speed drops 4% a year."),xP("sad","But today, losing, I was glad to still be standing in the ring. …I don't understand myself."),
-   {n:"nar",t:"What do you say?",choice:[{t:"\"Some things you don't have to understand. You just keep going.\"",fx:G=>add(G,"pailin","bond",4),then:[xP("flustered","…You sound like someone who has never opened a spreadsheet. But I'll believe you.")]},
-    {t:"\"I'm glad you're still fighting.\"",fx:G=>add(G,"pailin","bond",4),then:[xP("flustered","…No one has said that to me since my father.")]}]}],
-  [xN("Pailin comes up to Chiang Mai unannounced. She's waiting at the camp gate at sunset with one small bag."),xP("happy","I cancelled three meetings, pushed back a lab test, and lied to my team that I was on a site visit."),
-   xP("flustered","All this to watch a sunset with you, which has no statistical value whatsoever."),xN("She stops talking and looks at the sky instead."),xP("pout","…I'm losing control of my variables. And I don't want to control them.")]]};
+  [xN("夜中の一時、パイリンからファイルが届いた。名前は「グラフから外れた値_v7」"),xN("開いてみると、ジムの統計ではなかった。リングの横で選手たちと笑っている、ぼやけたあなたの写真だった"),
+   xP("flustered","送るファイルを間違えました。消してください"),xP("pout","…まだ消していないなら、教えてください。写真の全員が、どうしてこんなに幸せそうなのか。変数が見つからないんです"),{n:"nar",t:"何と答える？",choice:[
+    {t:"「あの時は、誰も測られていなかったからだよ」",fx:G=>add(G,"pailin","bond",3),then:[xP("sad","…聞きたくなかった結論です。でも、書いておきます")]},
+    {t:"「そこに一緒に座ってみなよ。そうしたらわかる」",fx:G=>add(G,"pailin","bond",3),then:[xP("flustered","…正しい研究方法ではありません。でも、試してみます")]}]}],
+  [xN("パイリンはバンコクで調整試合に出て、十九歳の選手に判定で負けた"),xN("その夜、選手の控室からビデオ通話が来た。バンデージはまだ巻いたままだ"),
+   xP("sad","データでは、三年前に引退するべきでした。速さは年に4%ずつ落ちています"),xP("sad","でも今日は、負けたのに、まだリングに立てたことが嬉しかった…自分がわかりません"),
+   {n:"nar",t:"何て言う？",choice:[{t:"「わからなくてもいいこともあるよ。続ければいい」",fx:G=>add(G,"pailin","bond",4),then:[xP("flustered","…表計算を一度も開いたことのない人の言い方ですね。でも、信じます")]},
+    {t:"「まだ戦っていてくれて嬉しいよ」",fx:G=>add(G,"pailin","bond",4),then:[xP("flustered","…そんなことを言ってくれた人は、父以来です")]}]}],
+  [xN("パイリンが予告なしにチェンマイへ来た。日が沈む頃、小さなかばん一つでジムの前に立って待っていた"),xP("happy","会議を三つ取り消し、研究室の試験を一つ延期し、みんなには視察に行くと嘘をつきました"),
+   xP("flustered","全部、あなたと夕日を見るためです。統計的には、何の役にも立ちません"),xN("パイリンは話すのをやめて、代わりに空を見上げた"),xP("pout","…変数を制御できなくなっています。それに、制御したいとも思いません")]]};
 for(const id of XL_IDS)XL_HEART[id].forEach((st,k)=>EVENTS.push({id:"xlh_"+id+"_"+k,look:"casual",bg:id==="pailin"?["cafe","night","camp"][k]:["camp_night","hospital","hall"][k],pri:30,
   when:G=>xlHeartDue(G,id,k),steps:[{fx:G=>{G.xlHeartAbs=gameWeek(G);}},...st,{inject:G=>{add(G,id,"bond",3);return [{n:"nar",t:`親密度：${G.F[id].name} +3`}];}}]}));
 
@@ -267,36 +267,36 @@ for(const id of XL_IDS)XL_HEART[id].forEach((st,k)=>EVENTS.push({id:"xlh_"+id+"_
    — v1.91.327: if she moves in before the camp has beaten her dare, the "fight everyone" event (xl_yb_gaunt, below) stands in for it ---------- */
 const xlJoinDue=G=>{const f=G.F.prod_B;return !!f&&xlOn(G,"prod_B")&&(xlLov(G,"prod_B")?absWeek(G)-G.xlov.prod_B>=4:(f.bond||0)>=60&&absWeek(G)-G.xl.prod_B.open>=8)&&f.camp!=="player"&&byFree(G)&&!(G.xlJoinNo&&absWeek(G)-G.xlJoinNo<8);};
 EVENTS.push({id:"xl_join_prod_B",look:"casual",bg:"camp",pri:40,when:xlJoinDue,steps:[
- xN("Sunday morning. Baiyok reaches camp before anyone else, as always, but today there's an old suitcase beside her."),xB("pout","They're repairing the pavilion at the temple ground. No training for three months."),
- xB("flustered","…I lied. The pavilion isn't being repaired. I just want to train here every day, not only on Sundays."),
- {inject:G=>dormUsed(G)>=dormRooms(G)?[xN(`The dorm is full (${dormRooms(G)} rooms) · upgrade the dorm and she'll ask again`),{fx:G2=>{G2.xlJoinNo=absWeek(G2);if(G2.seen)delete G2.seen.xl_join_prod_B;}}]:[{n:"nar",t:"何と答える？",choice:[
-  {t:"\"There's a free room upstairs. Move in.\"",fx:G2=>{joinCamp(G2,"prod_B",2500);const f=G2.F.prod_B;f.indie=false;f.full="バイヨック";xlJoinDrop(f);byCampKit(G2);add(G2,"prod_B","bond",5);add(G2,"prod_B","morale",15);},
-   then:[xB("happy","…I won't let anyone down."),xB("flustered","Except oversleeping. I have never overslept."),xN("Baiyok moves into Sirichai Camp · she fights Division B for us")]},
-  {t:"\"Not just yet.\"",fx:G2=>{G2.xlJoinNo=absWeek(G2);if(G2.seen)delete G2.seen.xl_join_prod_B;},then:[xB("pout","…All right. I'll wait. But I'm still coming Sundays.")]}]}]}]});
+ xN("日曜の朝。バイヨックはいつも通り誰よりも早くジムに来た。でも今日は、古いスーツケースを持っている"),xB("pout","お寺の広場のあずまやが修理になる。三か月、練習できない"),
+ xB("flustered","…嘘。修理はない。ここで毎日練習したいだけ。日曜だけじゃなく"),
+ {inject:G=>dormUsed(G)>=dormRooms(G)?[xN(`寮が満室（${dormRooms(G)}部屋） · 先に寮をアップグレードすれば、また聞きに来る`),{fx:G2=>{G2.xlJoinNo=absWeek(G2);if(G2.seen)delete G2.seen.xl_join_prod_B;}}]:[{n:"nar",t:"何と答える？",choice:[
+  {t:"「二階に空き部屋があるよ。引っ越しておいで」",fx:G2=>{joinCamp(G2,"prod_B",2500);const f=G2.F.prod_B;f.indie=false;f.full="バイヨック";xlJoinDrop(f);byCampKit(G2);add(G2,"prod_B","bond",5);add(G2,"prod_B","morale",15);},
+   then:[xB("happy","…誰もがっかりさせない"),xB("flustered","寝坊のこと以外は。寝坊はしたことがない"),xN("バイヨックがシリチャイジムに引っ越してきた · Bクラスでうちのジムの選手として戦う")]},
+  {t:"「今はまだ」",fx:G2=>{G2.xlJoinNo=absWeek(G2);if(G2.seen)delete G2.seen.xl_join_prod_B;},then:[xB("pout","…わかった。待ってる。でも、日曜は今まで通り来る")]}]}]}]});
 
 /* ---------- two sisters (Pailin and Ploy) ---------- */
 const xlPloyNear=G=>G.F.ploy&&G.F.ploy.met&&(G.F.ploy.bond||0)>=40;
 EVENTS.push({id:"xl_sis1",look:"casual",bg:"camp",pri:35,when:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=45&&xlPloyNear(G)&&!isAway(G,"ploy"),steps:[
- xN("Ploy sets her phone down in front of you, open to her sister's chat. The latest message: \"Your camp manager runs very slowly. Pass that on.\""),
- {n:"ploy",f:"pout",l:"casual",t:"My sister hasn't messaged me first in three years. She's messaged about you three days running."},{n:"ploy",f:"pout",l:"casual",t:"…When did you go running with my sister?"},
- {n:"nar",t:"何と答える？",choice:[{t:"\"Pailin misses you. She just doesn't know how to start.\"",fx:G=>{add(G,"ploy","bond",3);add(G,"pailin","bond",2);},then:[{n:"ploy",f:"sad",l:"casual",t:"…I don't know either."},{n:"ploy",f:"happy",l:"casual",t:"Tell her this Saturday, if she's free, to come run the hill here. The three of us."}]},
-  {t:"\"Jealous?\"",fx:G=>add(G,"ploy","bond",1),then:[{n:"ploy",f:"flustered",l:"casual",t:"Jealous of my sister or jealous of you, I haven't decided. Don't ask yet."}]}]}]});
+ xN("プロイがスマホを目の前に置いた。画面には姉とのチャット。最新の一言は「あなたのジムのマネージャーは走るのがとても遅い。伝えておいて」"),
+ {n:"ploy",f:"pout",l:"casual",t:"姉さんは三年間、自分から連絡してこなかったのに。あなたのことだと三日続けて来るの"},{n:"ploy",f:"pout",l:"casual",t:"…いつ姉さんと走りに行ったの"},
+ {n:"nar",t:"何と答える？",choice:[{t:"「パイリンはプロイに会いたいんだよ。始め方がわからないだけ」",fx:G=>{add(G,"ploy","bond",3);add(G,"pailin","bond",2);},then:[{n:"ploy",f:"sad",l:"casual",t:"…私もわからない"},{n:"ploy",f:"happy",l:"casual",t:"今週の土曜、空いてたらここの山道を走りに来てって、姉さんに伝えて。三人で走る"}]},
+  {t:"「やきもち？」",fx:G=>add(G,"ploy","bond",1),then:[{n:"ploy",f:"flustered",l:"casual",t:"姉さんになのか、あなたになのか、まだ決めてない。今は聞かないで"}]}]}]});
 EVENTS.push({id:"xl_sis2",look:"casual",bg:"night",pri:36,when:G=>xlOn(G,"pailin")&&G.F.ploy&&G.F.ploy.met&&!isAway(G,"ploy")&&
   ((xlLov(G,"pailin")&&(G.F.ploy.bond||0)>=45)||(isPartner(G,"ploy")&&(G.F.pailin.bond||0)>=45)),steps:[
- {inject:G=>{const withP=xlLov(G,"pailin");return [xN("That night the two sisters sit on opposite sides of the camp dinner table. Neither touches her plate."),
-  withP?{n:"ploy",f:"sad",l:"casual",t:"You always got everything before me. Fought first, went to Bangkok first… and now again."}:{n:"pailin",f:"sad",l:"casual",t:"Ploy always got everything I wanted. The talent, the punch… and now this person too."},
-  withP?{n:"pailin",f:"sad",l:"casual",t:"…I'm not taking anything from you, Ploy. I've just never dared ask for something I really wanted. Until now."}:{n:"ploy",f:"sad",l:"casual",t:"…I never knew what you wanted from me, because you never said."},
-  {n:"nar",t:"They both turn to look at you.",choice:[
-   {t:"\"You two matter to me in different ways.\"",fx:G2=>{add(G2,"ploy","bond",2);add(G2,"pailin","bond",2);},then:[{n:"pailin",f:"pout",l:"casual",t:"A very diplomatic answer. I'd give it six out of ten."},{n:"ploy",f:"pout",l:"casual",t:"…Five out of ten. But I'll give you today."}]},
-   {t:"\"Talk it out first. I'll wait outside.\"",fx:G2=>{add(G2,"ploy","bond",3);add(G2,"pailin","bond",3);},then:[xN("Twenty minutes later, both sisters' laughter drifts out of the room. The first time you've heard them laugh together."),{n:"ploy",f:"happy",l:"casual",t:"…We've worked it out. The details are classified."}]}]}];}}]});
+ {inject:G=>{const withP=xlLov(G,"pailin");return [xN("その夜、姉妹はジムの食卓の向かい合わせに座っていた。どちらも皿に手をつけていない"),
+  withP?{n:"ploy",f:"sad",l:"casual",t:"姉さんはいつも、何でも先に持っていく。試合も先、バンコクも先…今度もまた"}:{n:"pailin",f:"sad",l:"casual",t:"プロイはいつも、私のほしいものを全部持っていた。才能も、パンチも…今度は、この人まで"},
+  withP?{n:"pailin",f:"sad",l:"casual",t:"…奪うつもりはないの、プロイ。本当にほしいものをほしいと言う勇気が、今までなかっただけ。今回までは"}:{n:"ploy",f:"sad",l:"casual",t:"…姉さんが私の何をほしがってたのか、全然知らなかった。何も言わなかったから"},
+  {n:"nar",t:"二人が同時にこちらを見た",choice:[
+   {t:"「二人とも大事だよ。それぞれ違う形で」",fx:G2=>{add(G2,"ploy","bond",2);add(G2,"pailin","bond",2);},then:[{n:"pailin",f:"pout",l:"casual",t:"ずいぶん外交的な答えですね。十点満点の六点です"},{n:"ploy",f:"pout",l:"casual",t:"…五点。でも今日は許す"}]},
+   {t:"「まず二人で話して。外で待ってるから」",fx:G2=>{add(G2,"ploy","bond",3);add(G2,"pailin","bond",3);},then:[xN("二十分後、部屋から姉妹の笑い声がもれてきた。二人が一緒に笑うのを聞いたのは、初めてだ"),{n:"ploy",f:"happy",l:"casual",t:"…話はつきました。内容は秘密です"}]}]}];}}]});
 
 /* ---------- when a heroine notices (once per new romance, if she is close to you) ---------- */
-const XL_TWO={kati:"Manager… I've seen you smiling at your phone all day. I don't have to ask. But I know.",mali:"Mali heard you go running in the mornings with someone… Mali's not upset. She's just kicking a little harder in training~",
- rin:"For three weeks you have left camp every Sunday morning. I've logged it. I'm not asking for an explanation.",ploy:"…Don't say it. I've seen it",fah:"Hey! You think Fah doesn't know who's been texting you every night!? …Don't answer. Fah's going to train."};
+const XL_TWO={kati:"マネージャー…わたし、気づいてますからね。一日中スマホを見て笑ってるの。聞きませんけど、わかってますよ",mali:"マネージャー、朝に誰かと走りに行ってるって聞きました…マリ、悲しくなんてないですよ。ちょっとキックの練習が強くなっただけです～",
+ rin:"この三週間、あなたは日曜の朝に毎回外出しています。記録してあります。説明は求めていません",ploy:"…言わなくていい。もう見えてるから",fah:"ちょっと！毎晩誰からメッセージが来てるか、ファーが知らないと思ってるの！…答えなくていい。練習してくる"};
 const xlTwoWho=(G,id)=>{if(G.harem&&G.xlHm&&G.xlHm[id]!=null)return null;const P=partners(G).filter(k=>XL_TWO[k]&&G.F[k]&&G.F[k].camp==="player"&&!isAway(G,k));if(P.length)return P[0];
   const L=["kati","mali","rin","ploy","fah"].map(k=>G.F[k]).filter(f=>f&&f.camp==="player"&&f.met&&(f.bond||0)>=50&&!isAway(G,f.id)&&!(id==="pailin"&&f.id==="ploy")).sort((a,b)=>(b.bond||0)-(a.bond||0));return L.length?L[0].id:null;};
 for(const id of XL_IDS)EVENTS.push({id:"xl_two_"+id,look:"casual",bg:"camp",pri:34,when:G=>xlLov(G,id)&&absWeek(G)-G.xlov[id]>=1&&!!xlTwoWho(G,id),
- steps:[{inject:G=>{const k=xlTwoWho(G,id);add(G,k,"bond",-2);return [{n:k,f:"pout",l:"casual",t:XL_TWO[k]},xN(`${G.F[k].name} knows about you and ${xlWho(id)}`)];}}]});
+ steps:[{inject:G=>{const k=xlTwoWho(G,id);add(G,k,"bond",-2);return [{n:k,f:"pout",l:"casual",t:XL_TWO[k]},xN(`${G.F[k].name}は知っている。あなたと${xlWho(id)}`)];}}]});
 Object.assign(TELL_WAIT,XL_WAIT);
 /* test host only (loadTestSave): Vector and Baiyok exist and the camp already has 6 bouts / 4 wins against each, so both opening scenes play at the end of the first week */
 function xlTestSetup(G){try{G.arcs=G.arcs||{};if(!G.arcs.vector){G.arcs.vector=G.season||1;ensureVector(G);}if(!G.F.prod_B&&G.F.fah){makeProdigy(G,"B","fah");}G.flags=G.flags||{};if(G.flags.byFree==null)G.flags.byFree=absWeek(G);fixProdigies(G);
@@ -315,76 +315,76 @@ function xlProofWeekly(G){G.xlProof=G.xlProof||{};for(const id of XL_IDS){const 
   const me=roster(G).filter(x=>!x.injury&&!isAway(G,x.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0];if(!me)continue;const wk=[G.week+3,G.week+4,G.week+2].find(w=>w<=48&&!isBooked(G,id,w)&&!G.bookings.some(b=>b.a===me.id&&Math.abs(b.week-w)<=1));if(!wk)continue;
   P.at=gameWeek(G);G.offers.push({id:`o${G.week}_${me.id}_xlp`,a:me.id,b:id,week:wk,tier:"special",rv:1,xlp:1,win:Math.round(TIER.special.win*1.5/100)*100,lose:Math.round(TIER.special.lose*1.3/100)*100});
   if(typeof chatNote==="function")chatNote(G,id,XL_DARE[id](me.name));}}
-const XL_DARE={prod_B:n=>`I've sent the challenge to your camp. ${n} against me, five rounds. …If you've got something to say to me, beat me first. Then say it.`,
- pailin:n=>`I've booked the ring. ${n} against me. If your camp wins, I'll admit my data was wrong… and I'll listen to everything you want to say.`};
-Object.assign(TELL_WAIT,{prod_B:G=>G.tellAbs&&G.tellAbs.prod_B!=null&&!xlProofWon(G,"prod_B")?"…I told you. Beat me in the ring first. Not because I don't want to hear it. I want to know how hard you'll fight for it.":XL_WAIT.prod_B,
- pailin:G=>G.tellAbs&&G.tellAbs.pailin!=null&&!xlProofWon(G,"pailin")?"The last variable hasn't passed. Your camp has to beat me in the ring first. …I need proof, not words.":XL_WAIT.pailin});
+const XL_DARE={prod_B:n=>`挑戦状をジムに送った。${n}と私、五ラウンド…私に言いたいことがあるなら、まず私に勝って。話はそれから`,
+ pailin:n=>`リングは予約してあります。${n}と私です。あなたのジムが勝てば、私のデータが間違っていたと認めます…そして、あなたの話を全部聞きます`};
+Object.assign(TELL_WAIT,{prod_B:G=>G.tellAbs&&G.tellAbs.prod_B!=null&&!xlProofWon(G,"prod_B")?"…言ったはず。まずリングで私に勝って。聞きたくないからじゃない。あなたがそのために、どこまで戦えるか知りたい":XL_WAIT.prod_B,
+ pailin:G=>G.tellAbs&&G.tellAbs.pailin!=null&&!xlProofWon(G,"pailin")?"最後の変数がまだです。あなたのジムが、リングで私に勝ってからです…必要なのは言葉ではなく、証拠です":XL_WAIT.pailin});
 /* on the harem route neither of them joins the group */
-const XL_HAREM_NO={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…I heard about it at the camp. That you have more than one."},{n:"prod_B",f:"sad",l:"casual",t:"I grew up as one of twenty the coach had to choose from. …I don't want to be one of many again."},{n:"prod_B",f:"pout",l:"casual",t:"If you really want me there, don't say it. Show me I'm not just one of many."},{n:"prod_B",f:"happy",l:"casual",t:"I'll still come on Sundays."}],
- pailin:[{n:"pailin",f:"pout",l:"casual",t:"I've analysed the relationships in your camp. …Too many variables."},{n:"pailin",f:"sad",l:"casual",t:"I don't take part in experiments where I'm not the main variable. I'm sorry."},{n:"pailin",f:"pout",l:"casual",t:"If you want me to be the main variable in a system with many variables… prove it with time. Not words."},{n:"pailin",f:"happy",l:"casual",t:"We can still have coffee, though. I'll keep coming up to Chiang Mai like before."}]};
-{const _tell=tellSteps;tellSteps=function(G,id){if(xlIs(id)&&G.harem)return [{n:"nar",t:`その夜、あなたは約束の場所へ向かった：${TELL_SPOT[id]}`},{fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}},...XL_HAREM_NO[id],{n:"nar",t:`${G.F[id].name} won't join the harem · you can stay friends ${id==="prod_B"?" and she can still move into the camp":""}`}];return _tell(G,id);};}
+const XL_HAREM_NO={prod_B:[{n:"prod_B",f:"pout",l:"casual",t:"…ジムの話は聞いた。相手が何人もいるって"},{n:"prod_B",f:"sad",l:"casual",t:"私は、コーチに選ばれる二十人のうちの一人として育った…もう、何人もの中の一人にはなりたくない"},{n:"prod_B",f:"pout",l:"casual",t:"本当に私にそこにいてほしいなら、言葉はいらない。私が何人もの中の一人じゃないって、見せて"},{n:"prod_B",f:"happy",l:"casual",t:"日曜は、今まで通り来るから"}],
+ pailin:[{n:"pailin",f:"pout",l:"casual",t:"あなたのジムの人間関係を分析しました…変数が多すぎます"},{n:"pailin",f:"sad",l:"casual",t:"自分が主要変数ではない実験には参加しません。すみません"},{n:"pailin",f:"pout",l:"casual",t:"変数の多い系の中で、それでも私を主要変数にしたいなら…時間で証明してください。言葉ではなく"},{n:"pailin",f:"happy",l:"casual",t:"コーヒーはこれからも一緒に飲めますよ。チェンマイにも、今まで通り来ます"}]};
+{const _tell=tellSteps;tellSteps=function(G,id){if(xlIs(id)&&G.harem)return [{n:"nar",t:`その夜、あなたは約束の場所へ向かった：${TELL_SPOT[id]}`},{fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}},...XL_HAREM_NO[id],{n:"nar",t:`${G.F[id].name}マネージャーチームには入らない · これからも友達でいられる${id==="prod_B"?" · ジムへの移籍もできる":""}`}];return _tell(G,id);};}
 
 /* ---------- v1.91.124: chats for when she is yours, and chats that follow what happens ---------- */
 const xlLast=(G,id)=>{const L=(G.cal||[]).filter(c=>c.b===id);return L[L.length-1]||null;};
 const xlFresh=(G,id,res)=>{const c=xlLast(G,id);return !!c&&c.res===res&&gameWeek(G)-(c.absWeek||0)<=2;};
 CHAT.prod_B.push(
  {id:"yb_lost",need:G=>xlFresh(G,"prod_B","W"),rep:4,x:[
-  ["Lost again. …I've watched the tape three times and still can't find where I went wrong.",[["You didn't make a mistake. Today was just our day.",2,"…You sound like Grandma. She says boxing has its days."],["Rest first, then watch.",1,"Fine. I'll watch it at five tomorrow."],["Train harder, then.",0,"I'm already training more."]]],
-  ["The strange thing is I'm not as upset as I used to be. I just want to fight your camp again.",[["That's what fun is.",2,"…Fun. I'm starting to understand that word."],["See you next time.",1,"Next time I won't lose."],["ならいいわ",0,"うむ"]]],
-  ["Tell the one who beat me her round-three elbow was beautiful.",[["I'll tell her. She'll be thrilled.",2,"Don't say it was me. Say the crowd said it."],["Tell her yourself.",1,"I'm not good with words."],["OK",0,"Thanks."]]]]},
+  ["また負けた…映像を三回見た。どこで間違えたのか、まだ見つからない",[["間違えてないよ。今日はうちの日だっただけ",2,"…ばあちゃんみたいなことを言う。ムエタイにはそれぞれの日がある、って"],["休んでから見ればいいよ",1,"わかった。明日の五時に見る"],["もっと練習しなよ",0,"もう増やしてる"]]],
+  ["不思議なのは、前みたいに悲しくないこと。あなたのジムと、また戦いたいだけ",[["それが「楽しい」だよ",2,"…楽しい。その言葉が、わかり始めた"],["また今度ね",1,"次は負けない"],["ならいいわ",0,"うむ"]]],
+  ["私に勝った子に伝えて。第三ラウンドのヒジ、すごくきれいだった",[["伝えるよ。きっと喜ぶ",2,"私が褒めたとは言わないで。観客が褒めてたって言って"],["自分で言いなよ",1,"話すのは苦手"],["わかった",0,"ありがとう"]]]]},
  {id:"yb_won",need:G=>xlFresh(G,"prod_B","L"),rep:4,x:[
-  ["I won today. …But when they raised my hand I looked at your camp's corner, not the crowd.",[["I saw. You smiled too.",2,"…I know. You don't have to say it."],["Congratulations. Great fight.",1,"Thanks. Your camp fought well too."],["We'll get you back.",0,"Bring it."]]],
-  ["Look after the one who lost. My knee in round four landed hard.",[["She's being looked after. Nothing serious.",2,"Good. I worried all night."],["You worry about your opponent?",1,"I don't want to win because the other one is hurt."],["That's boxing.",0,"…ふうん"]]],
-  ["Don't comfort me today. Comfort your fighter first.",[["So kind",2,"I'm not kind. …I just lost once and nobody comforted me."],["Okay, let's talk later.",1,"Mm. Five a.m. tomorrow."],["OK",0,"うむ"]]]]},
+  ["今日は勝った…でも審判が私の手を上げた時、見てたのはあなたのコーナー。観客じゃなくて",[["見えたよ。笑ってたね",2,"…自分でもわかってる。言わなくていい"],["おめでとう。いい試合だった",1,"ありがとう。そちらも強かった"],["今度お返しするよ",0,"いつでも"]]],
+  ["負けた子を見てあげて。第四ラウンドの私のヒザ、強く入った",[["見てるよ。大したことない",2,"よかった。一晩中心配してた"],["相手の心配までするの？",1,"相手がけがをしたせいで勝つのは、嫌だ"],["ムエタイではよくあることだよ",0,"…ふうん"]]],
+  ["今日は私を慰めなくていい。先にジムの子を慰めてあげて",[["優しいね",2,"優しいわけじゃない…負けたのに誰も慰めてくれなかったことが、私にもあるだけ"],["わかった。あとでまた話そう",1,"うん。明日、五時"],["わかった",0,"うむ"]]]]},
  {id:"yb_miss",need:G=>missGap(G,"prod_B")>=4,rep:6,x:[
-  ["Weeks without seeing you. …I did all my kicks every day. I can count without anyone.",[["Sorry, I've been really busy.",1,"Don't apologise. I'm just telling you."],["I miss you.",2,"…I've been counting the days we haven't met too."],["Well done.",0,"…ふうん"]]],
-  ["Grandma asked about you. I said you're busy. She said busy people still have to eat.",[["Let's have rice soup this Sunday.",2,"…I'll tell Grandma to get the big bowl ready."],["Thank your grandma for me.",1,"Sure"],["When I'm free.",0,"Fine… I can wait."]]],
-  ["I'm not messaging because I'm lonely.",[["I know. But I'm glad you did.",2,"Fine. A little lonely."],["Then why did you message?",1,"I don't know. My finger pressed it."],["OK",0,"うむ"]]]]},
+  ["何週間も会ってない…キックは毎日数え終わってる。誰も数えてくれなくても、数えられる",[["ごめんね、最近すごく忙しくて",1,"謝らなくていい。言っただけ"],["会いたいよ",2,"…私も、会えない日を数えてる"],["強くなったね",0,"…ふうん"]]],
+  ["ばあちゃんにあなたのことを聞かれた。忙しいと答えたら、忙しい人もご飯は食べなきゃって",[["今度の日曜、おかゆを食べに行くよ",2,"…大きい丼を用意するよう、ばあちゃんに言っておく"],["おばあちゃんにお礼を言っておいて",1,"わかった"],["時間ができたらね",0,"わかった…待てる"]]],
+  ["寂しくて送ったんじゃない",[["わかってる。でも送ってくれて嬉しい",2,"わかった。少し寂しい"],["じゃあどうして送ったの？",1,"わからない。指が勝手に押した"],["わかった",0,"うむ"]]]]},
  {id:"yb_l1",when:G=>xlLov(G,"prod_B"),x:[
-  ["If someone asks what I am to you now, what do I say?",[["Say girlfriend.",2,"…Girlfriend. I tried saying it in my head. My ears went hot."],["Answer however you want.",1,"I want to say 'the one who counts my kicks'."],["You don't have to answer.",0,"…ふうん"]]],
-  ["Grandma knows. She made a big pot of hang lay curry to celebrate, but won't say what for.",[["Your grandma is the cutest.",2,"Grandma says you have to come and eat it all. No leftovers."],["How did Grandma know?",1,"I smiled while eating. Grandma said she hadn't seen that in seven years."],["Is hang lay curry spicy?",0,"Not spicy."]]],
-  ["…Can I just call you by your name? Not 'manager'.",[["Of course.",2,"I'll type it now. But I won't send it. I can't. Too embarrassing."],["Call me whatever you like.",1,"Then I'll say 'you' for now."],["'Manager' is fine.",0,"…Fine"]]]]},
+  ["今、私はあなたの何なのかって聞かれたら、何て答えればいい？",[["恋人だって答えて",2,"…恋人。心の中で言ってみた。耳が熱い"],["答えたいように答えて",1,"「キックを数えてくれる人」と答えたい"],["答えなくてもいいよ",0,"…ふうん"]]],
+  ["ばあちゃんはもう知ってる。お祝いに大きな鍋でゲーンハンレーを作ってた。何のお祝いかは言わなかった",[["おばあちゃん、最高にかわいいね",2,"全部食べに来なさいって。残すのは禁止"],["どうしてわかったんだろう？",1,"ご飯の時、私が笑ってたから。七年間見たことがないって"],["そのゲーンハンレー、辛い？",0,"辛くない"]]],
+  ["…名前で呼んでもいい？マネージャーじゃなくて",[["いいよ",2,"今打ってる。でも送れない。恥ずかしい"],["好きに呼んでいいよ",1,"じゃあ、しばらくは「あなた」で"],["マネージャーのままでいいよ",0,"…わかりました"]]]]},
  {id:"yb_l2",when:G=>xlLov(G,"prod_B"),x:[
-  ["Training finished early today. I'm free. …Not inviting you. Just saying.",[["Then let's go out and eat.",2,"…Fine. I got dressed before I even typed."],["休もう",1,"I don't know how to rest, but I'll try."],["ならいいわ",0,"…ふうん"]]],
-  ["I bought a shirt that isn't white. Blue. I don't know if it suits me.",[["It'll suit you for sure. Wear it for me.",2,"…I'll wear it the day we meet. Don't laugh."],["Any colour suits you.",1,"That's too easy an answer."],["White's better.",0,"Then I'll put it away for now."]]],
-  ["These days I wake at five because I want to, not because I have to.",[["That's the best news of the day.",2,"I just wanted you to be the first to know."],["You've come a long way.",1,"Because of you."],["Sleep in sometimes.",0,"No. I've never overslept."]]]]},
+  ["今日は練習が早く終わった。暇…誘ってるわけじゃない。言っただけ",[["じゃあ何か食べに行こう",2,"…行く。これを打つ前から、もう着替えて待ってた"],["休もう",1,"休み方はわからない。でも、試してみる"],["ならいいわ",0,"…ふうん"]]],
+  ["白以外の服を一枚買った。水色。似合うかどうかわからない",[["絶対似合うよ。着て見せて",2,"…会う日に着る。笑わないで"],["何色でも似合うよ",1,"簡単に答えすぎ"],["白のほうがいいよ",0,"じゃあ、しばらくしまっておく"]]],
+  ["今は、起きたいから五時に起きてる。起きなきゃいけないからじゃなくて",[["今日いちばんのいい知らせだよ",2,"最初に、あなたに知ってほしかった"],["ずいぶん良くなったね",1,"あなたのおかげ"],["たまには寝坊してもいいよ",0,"だめ。寝坊はしたことがない"]]]]},
  {id:"yb_l3",when:G=>xlLov(G,"prod_B"),x:[
-  ["If I quit fighting one day, would you still be here?",[["I'll stay, fighting or not.",2,"…I'll keep fighting a long time. But thank you for that answer."],["Why ask that?",1,"I just want to know what I am if I'm not fighting."],["Don't think about it yet.",0,"…ふうん"]]],
-  ["At Golden Tiger, my worth was my last fight result.",[["It isn't like that here.",2,"…I know now. I lost two fights and you still sent me rice soup."],["You're worth much more than that.",2,"You're too direct. I wasn't ready."],["Results matter too.",0,"…Yes. It matters."]]],
-  ["On the back of my next fight ticket I'll write 'someone is waiting'.",[["Write it, and keep it in the box.",2,"That's the third box now. …I bought a bigger one."],["Why not write the result?",1,"Because the result isn't as important."],["OK",0,"うむ"]]]]});
+  ["いつか私がムエタイをやめても、あなたはそばにいる？",[["いるよ。戦っても戦わなくても",2,"…まだ当分は続ける。でも、そう答えてくれてありがとう"],["どうしてそんなことを聞くの？",1,"戦わない私は何なのか、知りたかっただけ"],["まだ考えなくていいよ",0,"…ふうん"]]],
+  ["黄金虎ジムでは、私の価値はいちばん新しい試合の結果だった",[["ここはそうじゃないよ",2,"…もうわかってる。二試合負けても、あなたはおかゆを届けてくれた"],["バイヨックにはもっとずっと価値があるよ",2,"まっすぐ言いすぎ。心の準備ができてない"],["試合の結果も大事だよ",0,"…うん。大事"]]],
+  ["次の券の裏には「待ってる人がいる」と書く",[["書いて。箱にしまっておこう",2,"もう三つ目の箱…前より大きいのを買った"],["どうして結果を書かないの？",1,"結果より大事だから"],["わかった",0,"うむ"]]]]});
 CHAT.pailin.push(
  /* v1.91.447 (Man: justice and family first; the arm-wrestle heartbreak; she has loved men and women) */
  {id:"pl_mute",need:G=>(G.F.pailin.bond||0)>=15,x:[
-  ["Vector has one rule that didn't come from data: anyone who catcalls a female athlete at our gate never comes in again.",[["Who made that rule?",1,"Me. I wrote it in marker and stuck it on the door myself."],["Good rule.",2,"…You're the second person to praise it. The first was my mother."],["Isn't that a bit strict?",0,"No. If you heard what they say, you'd think I'm being kind."]]],
-  ["Someone tried yesterday. I didn't say a word. I just went and stood next to him until he walked off.",[["Just stood there?",1,"A hundred and seventy-five centimetres. Words aren't needed."],["Wish I'd seen his face.",2,"I noted it. His expression changed three times in eight seconds."],["Be careful, though.",2,"…Worried about me? I'll keep that as a favourite data point."]]]]},
+  ["ベクタージムには、データから生まれたのではない規則が一つだけあります。門の前で女子選手をからかった人は、二度と出入り禁止です",[["誰が決めたの？",1,"私です。自分でマジックで書いて、門に貼りました"],["すごくいい規則だよ",2,"…その規則を褒めたのは、あなたが二人目です。一人目は母でした"],["厳しすぎない？",0,"いいえ。あの人たちの言葉を聞けば、私は優しいほうだと思うはずです"]]],
+  ["昨日、試した人がいました。私は何も言わず、隣へ歩いていって立っていただけです。自分から帰っていきました",[["立ってただけ？",1,"身長百七十五センチです。言葉はいりません"],["その時のその人の顔、見たかったな",2,"書いておきました。八秒間に表情が三回変わりました"],["気をつけてね",2,"…心配してくれるんですか。お気に入りのデータとして保存しておきます"]]]]},
  {id:"pl_arm",need:G=>(G.F.pailin.bond||0)>=40&&!!G.seen.plk_hint,x:[
-  ["Have you ever arm-wrestled anyone? I gave it up five years ago.",[["Why'd you give it up?",2,"My ex lost to me in front of his friends. A week later he broke up with me."],["Want to arm-wrestle me?",1,"No. …Not yet."],["You'd beat everyone, I bet.",1,"Almost everyone. That was the problem."]]],
-  ["He said, 'Being with you makes me feel like less of a man.' I remember every word because I wrote it down.",[["That's his problem, not your strength.",2,"…Back then I thought the opposite. I made myself lighter in everything, until my next partner said I looked tired."],["Were you hurt?",2,"Three months. I counted."],["He was probably just embarrassed.",0,"Maybe. But I didn't do anything wrong."]]],
-  ["The one before him was a woman. She liked that I was strong. Said I could open every jar. …We ended well. She still sends me a cake every birthday.",[["She sounds lovely.",2,"She is. We met on one of the worst nights of my life. I'll tell you about it someday."],["Thanks for telling me.",2,"…Easier than I expected. You didn't make a strange face."],["What flavour cake?",1,"Coconut, every year. She remembers."]]]]},
+  ["誰かと腕相撲をしたことはありますか。私は五年前にやめました",[["どうしてやめたの？",2,"前の恋人が、友人たちの前で私に負けたんです。次の週に別れようと言われました"],["腕相撲する？",1,"いいえ…今は、まだ"],["きっと誰にでも勝つんだろうね",1,"ほとんどの人には。それが問題なんです"]]],
+  ["「君といると男じゃない気がする」と言われました。一語残らず覚えています。書いておきましたから",[["問題は向こうにあるよ。パイリンの力じゃなくて",2,"…当時は逆だと思いました。だから何でも控えめにしたんです。次の恋人に、疲れて見えると言われるまで"],["悲しかった？",2,"三か月。数えました"],["その人は恥ずかしかっただけだよ",0,"恥ずかしがるのは自由です。でも、私は何も悪いことをしていません"]]],
+  ["その前の恋人は女性でした。私の力が強いところが好きで、どんな瓶のふたも開けてくれるって…円満に別れました。今でも誕生日には毎年ケーキを送ってくれます",[["いい人そうだね",2,"とても。私にとって最悪の夜の一つに、出会った人です。いつか話します"],["話してくれてありがとう",2,"…思ったより話しやすいですね。変な顔をしないので"],["何味のケーキ？",1,"ココナッツです。毎年。私が好きなのを覚えていてくれるんです"]]]]},
  {id:"pl_lost",need:G=>xlFresh(G,"pailin","W"),rep:4,x:[
-  ["I lost to your camp again. My lab team was silent the whole van ride back to Bangkok.",[["You fought really well. It just wasn't your day.",2,"…'Not your day' isn't a measurable variable. But I'll accept it tonight."],["Are you all right, though?",2,"Better than the data says, because someone asked."],["Next time, try again.",1,"Of course. It's noted."]]],
-  ["The part that can't be predicted is why I still fight myself. I said that once, didn't I?",[["Yes, and it's still true.",2,"…Yes. It's still true."],["Not sure.",0,"I said it. I remember."],["I remember.",1,"Good. You really listen to me."]]],
-  ["Tell Ploy I'm not sad. …Actually, don't. She already knows.",[["I'll tell her her sister fought beautifully.",2,"…Thank you."],["Tell her yourself.",1,"I'm typing it now. I've deleted it twice."],["OK",0,"です"]]]]},
+  ["またあなたのジムに負けました。バンコクへ帰るバンの中、研究室のみんなはずっと黙っていました",[["すごくいい試合だった。今日はパイリンの日じゃなかっただけだよ",2,"…「あなたの日」は測れる変数ではありません。でも、今夜だけは認めます"],["それで、大丈夫？",2,"データが示すよりは大丈夫です。聞いてくれる人がいたので"],["また次に頑張ろう",1,"もちろんです。もう書いておきました"]]],
+  ["予測できない部分があるから、今も自分でリングに上がるんです。前にも言いましたよね",[["言ってた。今でも本当だよ",2,"…はい。今でも本当です"],["まだわからない",0,"言いましたよ。覚えています"],["覚えてるよ",1,"よかった。ちゃんと聞いてくれているんですね"]]],
+  ["プロイに、姉さんは悲しんでいないと伝えてください…言わなくてもいいです。もうわかっているでしょうから",[["姉さんの試合はきれいだったって伝えるよ",2,"…ありがとうございます"],["自分で言いなよ",1,"打っているところです。もう二回消しました"],["わかった",0,"です"]]]]},
  {id:"pl_won",need:G=>xlFresh(G,"pailin","L"),rep:4,x:[
-  ["Today my data was right. …But I'm not as happy as I expected.",[["Why?",1,"Because the one who lost is someone in the camp you love."],["Being right is good, isn't it?",0,"Yes. It's good."],["You didn't want to win like that, did you?",2,"…You've read me again."]]],
-  ["I've sent you a file analysing your fighters' weak spots. Free.",[["Why give it away for free?",1,"Because next time I want to beat your best, not someone with weak spots."],["Thank you so much.",2,"No need for thanks. Just beat me."],["It's fine, you don't have to.",0,"Already sent. It can't be deleted."]]],
-  ["Tonight I won't watch tapes. First time in three years.",[["Good. Get some rest.",2,"…I'll sleep at ten. And I won't log the stats."],["Why not?",1,"Because I'd rather talk to you."],["That's odd.",0,"です"]]]]},
+  ["今日は私のデータが正しかったです…でも、思ったほど嬉しくありません",[["どうして？",1,"負けたのが、パイリンの大切な人のいるジムの子だから"],["データが正しければいいじゃない",0,"そうですね。それでいいんです"],["そういう勝ち方はしたくなかったんでしょ",2,"…また読まれてしまいました"]]],
+  ["あなたの選手の弱点を分析したファイルを送りました。無料です",[["どうして無料なの？",1,"次は、あなたのいちばん強い選手に勝ちたいからです。弱点のある人にではなく"],["本当にありがとう",2,"お礼はいりません。私に勝ってくれれば、それで"],["大丈夫、いらないよ",0,"もう送りました。取り消せません"]]],
+  ["今夜は映像を見ません。三年ぶりです",[["よかった。たまには休んで",2,"…十時に寝ます。記録もつけません"],["どうして？",1,"あなたと話すほうがいいからです"],["不思議だね",0,"です"]]]]},
  {id:"pl_miss",need:G=>missGap(G,"pailin")>=4,rep:6,x:[
-  ["The time since we last talked is now twice the average.",[["Sorry. I miss you too.",2,"…'Too'. I'll log that word."],["I've been really busy.",1,"I understand. I'm busy too, but I still count."],["You count them?",0,"I count."]]],
-  ["I have a flight to Chiang Mai on Friday. …Not to see anyone. A site visit.",[["Then have dinner with me after.",2,"The visit ends at five. I've already booked a table for six."],["A site visit to what?",1,"…I haven't decided yet."],["Have a safe trip.",0,"ありがとうございます"]]],
-  ["Ploy says you've looked tired lately. Eat properly. That isn't advice. It's an order.",[["Understood, doctor.",2,"I'm not a doctor. But I am certified in nutrition."],["You worry about me?",1,"That data hasn't been released."],["どういたしまして",0,"It is."]]]]},
+  ["私たちが話していない時間が、平均の二倍を超えました",[["ごめんね。こっちも会いたかった",2,"…「こっちも」。その言葉を記録しておきます"],["最近すごく忙しくて",1,"わかります。私も忙しいです。でも、私は数えていました"],["数えてたの？",0,"数えました"]]],
+  ["金曜にチェンマイ行きの便があります…誰かに会いに行くわけではありませんよ。視察です",[["じゃあ視察が終わったらご飯を食べよう",2,"視察は五時に終わります。店はもう六時に予約してあります"],["何の視察？",1,"…まだ考えていません"],["気をつけて来てね",0,"ありがとうございます"]]],
+  ["最近あなたが疲れて見えると、プロイが言っていました。ご飯を食べてください。助言ではなく、命令です",[["了解です、先生",2,"医者ではありません。でも、栄養学の資格はあります"],["心配してくれるの？",1,"その部分のデータは未公開です"],["どういたしまして",0,"心配しています"]]]]},
  {id:"pl_l1",when:G=>xlLov(G,"pailin"),x:[
-  ["For the first time in my life I've made a folder on my computer called 'Not Work'.",[["What's in it?",2,"Thirty-two photos of sunsets at your camp."],["Good. Something besides work.",1,"Yes. My team asked if I was ill."],["That's odd.",0,"です"]]],
-  ["My team caught me smiling at my phone during the budget meeting.",[["And what did you tell them?",1,"I said the budget chart was beautiful. Nobody believed me."],["Were you smiling at me?",2,"…That question isn't on the meeting agenda."],["Focus on the meeting.",0,"I am focused."]]],
-  ["I haven't officially told Ploy yet.",[["Tell her slowly.",2,"…I'll tell her the day the mist falls on Khao Yai, so she can't see my face clearly."],["Just tell her.",1,"I'm a little scared of my own sister."],["She'll figure it out herself.",0,"…Yes. Probably."]]]]},
+  ["パソコンに新しいフォルダを作りました。名前は「仕事ではない」。人生で初めてです",[["中には何が入ってるの？",2,"あなたのジムの夕焼けの写真が、三十二枚です"],["仕事以外のこともできてよかったね",1,"はい。病気なのかとみんなに聞かれました"],["不思議だね",0,"です"]]],
+  ["予算会議中にスマホを見て笑っているのを、みんなに気づかれました",[["何て答えたの？",1,"予算のグラフがきれいだったから、と。誰も信じませんでした"],["こっちを見て笑ったんでしょ",2,"…その質問は議題にありません"],["会議に集中しなよ",0,"集中していますよ"]]],
+  ["プロイにはまだ正式に話していません",[["ゆっくり話せばいいよ",2,"…カオヤイに霧が出る日に話します。私の顔がはっきり見えないように"],["言っちゃえばいいのに",1,"自分の妹が、少し怖いんです"],["そのうち自分で気づくよ",0,"…そうですね。たぶん"]]]]},
  {id:"pl_l2",when:G=>xlLov(G,"pailin"),x:[
-  ["I bought a fourth watch. This one doesn't track heart rate or steps. It only tells the time.",[["Why'd you buy it?",1,"To count the time left until I see you. That's all."],["That's sweet",2,"…I won't be replying to this message."],["Isn't four watches heavy?",0,"It is. But I wear them."]]],
-  ["Today I ate a whole meal without opening my tablet.",[["I'm so proud of you.",2,"…It's easier when I imagine you sitting across from me."],["Was the food good?",1,"I don't know. I was thinking about something else."],["How did you manage?",0,"Practice."]]],
-  ["If Vector has to close, will you think I failed?",[["Not at all. You'd just have chosen the right path.",2,"…I'll remember that if the day comes."],["It won't close.",1,"The data doesn't say that. But thank you."],["It depends on the outcome.",0,"…はい"]]]]},
+  ["四つ目の時計を買いました。心拍も歩数も計りません。時間がわかるだけです",[["どうして買ったの？",1,"次にあなたに会うまでの時間を数えるためです。それだけ"],["かわいいお母さんだね",2,"…このメッセージには返事をしません"],["四つもつけて重くない？",0,"重いです。でも、つけます"]]],
+  ["今日は、タブレットを開かずに一食食べ終えました",[["パイリンが誇らしいよ",2,"…向かいにあなたが座っていると思うと、簡単になりました"],["ご飯はおいしかった？",1,"わかりません。別のことを考えていたので"],["どうやってできたの？",0,"練習です"]]],
+  ["もしベクターを閉じることになったら、私は失敗したと思いますか",[["全然。正しい道を選んだだけだよ",2,"…その日が来たら、その言葉を思い出します"],["閉じたりしないよ",1,"データはそうは言っていません。でも、ありがとうございます"],["結果次第だね",0,"…はい"]]]]},
  {id:"pl_l3",when:G=>xlLov(G,"pailin"),x:[
-  ["I used to think love was a decision made without enough data.",[["And now?",2,"Now I think it's the decision where data isn't necessary."],["That's true.",1,"Yes. And I've decided."],["You're overthinking.",0,"I always overthink."]]],
-  ["Mum asked why Ploy and I both look happier, and what happened.",[["What did you tell her?",1,"I said 'Sirichai Camp'. Mum laughed and said she already knew."],["I'm glad you two sisters are doing well.",2,"…That's a gift I didn't expect."],["Luck, maybe",0,"Nothing is a coincidence."]]],
-  ["Tonight I'll write the last research note of the year. Title: 'The Variable That Can't Be Measured'.",[["What's the conclusion?",2,"Conclusion: found. It's in Chiang Mai. No further measurement needed."],["Send it to me to read.",1,"One page. But it took three years to write."],["がんばれ！",1,"ありがとうございます"]]]]});
+  ["昔は、恋とは十分なデータがないまま下す決断だと思っていました",[["じゃあ今は？",2,"今は、データのいらない決断なのだと思います"],["それもそうだね",1,"はい。そして、私はもう決めました"],["考えすぎだよ",0,"考えすぎるのは、いつものことです"]]],
+  ["私もプロイも最近幸せそうだけど何があったの、と母に聞かれました",[["お母さんに何て答えたの？",1,"「シリチャイジム」と答えたら、母は笑って、知ってたわ、と"],["二人とも元気そうで嬉しいよ",2,"…予想していなかった贈り物です"],["たまたまだよ",0,"偶然なんてありませんよ"]]],
+  ["今夜、今年最後の研究日誌を書きます。題は「測れない変数」",[["結論は？",2,"結論：発見済み。場所はチェンマイ。これ以上の測定は不要です"],["読ませて",1,"一ページだけです。でも、書くのに三年かかりました"],["がんばれ！",1,"ありがとうございます"]]]]});
 {const _w=xlWeekly;xlWeekly=function(G){_w(G);for(const id of XL_IDS){if(!xlOn(G,id)||G.chatIn[id]||isAway(G,id))continue;const seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};
   if((CHAT[id]||[]).some(t=>t.need&&(!t.when||t.when(G))&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep))))G.chatIn[id]=G.week;}};}
 
@@ -393,28 +393,28 @@ const XL_LOVE_AT=[2,8,16];
 const xlLoveDue=(G,id,k)=>xlLov(G,id)&&!isAway(G,id)&&absWeek(G)-G.xlov[id]>=XL_LOVE_AT[k]&&(k===0||G.seen["xll_"+id+"_"+(k-1)])&&gameWeek(G)-(G.xlHeartAbs||-99)>=2;
 const XL_LOVE={
  prod_B:[
-  [xN("Baiyok asks to meet at the temple ground at five as always, but today there's no bag and no rope, only a tiffin and a small mat."),xB("flustered","Grandma says a couple should have breakfast together at least once. I don't know if that's true, but Grandma never lies."),
-   xN("You eat slowly, and so does she, though her chopsticks shake a little."),xB("happy","…Fifteen minutes and still no whistle."),{n:"nar",t:"What do you say?",choice:[
-    {t:"\"There won't be any more of that.\"",fx:G=>add(G,"prod_B","bond",3),then:[xB("flustered","…I know. But can you say it again? I want to remember this voice instead.")]},
-    {t:"Feed her a bite",fx:G=>add(G,"prod_B","bond",3),then:[xN("Baiyok freezes for a full three seconds, then takes the bite and turns away at once."),xB("flustered","…Not in front of Grandma.")]}]}],
-  [xN("Baiyok's big fight tonight. She asks you to stand in her red corner, though Sirichai has no one on the card."),xB("pout","The rules say someone has to be in the corner. …This time I'm not borrowing anyone. I chose."),
-   xN("Round five: a kick to the ribs drops her. She comes back to the corner with blood at her lip."),xB("sad","…If I lose, will you be disappointed?"),{n:"nar",t:"What do you say before the bell?",choice:[
-    {t:"\"I'm here for you, not for the result.\"",fx:G=>add(G,"prod_B","bond",4),then:[xN("She's up the moment the bell rings and wins the last round on points."),xB("happy","…That line hit harder than my opponent.")]},
-    {t:"\"Those three hundred left kicks you counted. Use them now.\"",fx:G=>add(G,"prod_B","bond",4),then:[xN("Her left kick ends it midway through round five. The whole arena is on its feet."),xB("happy","You really did count every time.")]}]}],
-  [xN("A rainy night. Baiyok opens all three shoeboxes on her floor. Fight tickets cover the floor."),xB("happy","I counted. Since last month, tickets that say 'fun' outnumber 'lost, fix it'."),
-   xB("flustered","On the newest one I wrote something else."),xN("On the back of the newest ticket, in tiny handwriting: 'I have a home to go back to now.'"),xB("pout","…Don't read it aloud.")]],
+  [xN("いつも通り、朝五時にお寺の広場で待ち合わせ。でも今日はサンドバッグも縄跳びもなく、あるのは弁当箱と小さなござだけ"),xB("flustered","恋人なら一度は一緒に朝ご飯を食べるものだって、ばあちゃんが。本当かどうか知らない。でも、ばあちゃんは嘘をつかない"),
+   xN("ゆっくり食べると、バイヨックも同じようにゆっくり食べた。箸を持つ手が、少し震えている"),xB("happy","…もう十五分。まだ、誰も笛を吹かない"),{n:"nar",t:"何て言う？",choice:[
+    {t:"「これからは、もう鳴らないよ」",fx:G=>add(G,"prod_B","bond",3),then:[xB("flustered","…わかってる。でも、もう一回言ってくれる？代わりにこの声を覚えておきたい")]},
+    {t:"ご飯を一口食べさせてあげる",fx:G=>add(G,"prod_B","bond",3),then:[xN("バイヨックはたっぷり三秒固まってから、口を開けて食べ、すぐに顔をそむけた"),xB("flustered","…ばあちゃんの前では禁止")]}]}],
+  [xN("今夜はバイヨックの大きな試合。シリチャイジムからは誰も出ないのに、赤コーナーに立ってほしいと頼まれた"),xB("pout","コーナーには誰かいなきゃいけない決まり…今回は借りたんじゃない。私が選んだ"),
+   xN("第五ラウンド。あばらを蹴られて崩れ落ち、口に血をにじませてコーナーに戻ってきた"),xB("sad","…負けたら、がっかりする？"),{n:"nar",t:"鐘の前に何て言う？",choice:[
+    {t:"「バイヨックのために来たんだよ。結果のためじゃない」",fx:G=>add(G,"prod_B","bond",4),then:[xN("鐘が鳴ると同時に立ち上がり、バイヨックは最終ラウンドで判定勝ちをつかんだ"),xB("happy","…その言葉、相手のキックより効いた")]},
+    {t:"「数えてきた左キック三百回、今使って」",fx:G=>add(G,"prod_B","bond",4),then:[xN("第五ラウンドの途中、バイヨックの左キックが試合を決めた。会場中が総立ちになった"),xB("happy","本当に、全部数えてくれてたんだ")]}]}],
+  [xN("雨の夜。バイヨックは部屋の床にくつ箱を三つとも開け、試合の券を床いっぱいに並べた"),xB("happy","数えた。「楽しい」と書いた券が「負け。直すこと」より多くなったのは、先月から"),
+   xB("flustered","いちばん新しいのには、違うことを書いた"),xN("最新の券の裏には、小さな字で「帰る家ができた」と書いてあった"),xB("pout","…声に出して読まないで")]],
  pailin:[
-  [xN("Pailin flies up on a Friday night and opens her tablet in front of you. On screen: a timetable for the next six months."),xP("happy","I've drawn up a schedule. Chiang Mai twice a month, Friday to Sunday."),
-   xP("flustered","…If you're not free I can delete every slot. I don't want it to look like a contract."),{n:"nar",t:"何と答える？",choice:[
-    {t:"\"Don't delete them. Add one more.\"",fx:G=>add(G,"pailin","bond",3),then:[xP("flustered","…I'll add a Wednesday slot. My team will definitely get suspicious.")]},
-    {t:"Close the tablet and take her hand",fx:G=>add(G,"pailin","bond",3),then:[xN("She looks at the dark tablet longer than she should, then doesn't open it again all night.")]}]}],
-  [xN("A funders' meeting at Vector in Bangkok. Pailin video-calls from a twentieth-floor restroom, so quietly you can barely hear her."),xP("sad","They say if I don't take Naka's funding back, Vector has eight months."),
-   xP("sad","I can calculate every option. I can't calculate which one I won't hate myself for."),{n:"nar",t:"What do you say?",choice:[
-    {t:"\"Eight months is enough to find another way. We'll find it together.\"",fx:G=>add(G,"pailin","bond",4),then:[xP("flustered","…'We'. I'll walk back into the meeting with that word.")]},
-    {t:"\"You turned that money down once. You can do it again.\"",fx:G=>add(G,"pailin","bond",4),then:[xP("happy","…The historical data supports you. I'll trust my past self.")]}]}],
-  [xN("Thick mist on Khao Yai at 5 a.m. Pailin brought you as promised, on the day she picked from ten years of forecasts."),xP("happy","The probability of mist today was 83%. …And it came."),
-   xN("Ploy is standing on the far side of the viewpoint. She came too. Pailin invited her."),{n:"ploy",f:"happy",l:"casual",t:"My sister told me. …Congratulations. Don't you dare make her cry."},
-   xP("flustered","No plan of mine has ever turned out better than calculated. …Until today.")]]};
+  [xN("金曜の夜にチェンマイへ飛んできたパイリンが、目の前でタブレットを開いた。画面にはこの先六か月の予定表"),xP("happy","予定を組みました。月に二回、金曜から日曜までチェンマイに来ます"),
+   xP("flustered","…都合が悪ければ、どの欄でも消せます。契約みたいに見えるのは嫌なので"),{n:"nar",t:"何と答える？",choice:[
+    {t:"「消さなくていい。もう一つ増やして」",fx:G=>add(G,"pailin","bond",3),then:[xP("flustered","…水曜の欄を足します。みんなに絶対怪しまれますね")]},
+    {t:"タブレットを閉じて、手を握る",fx:G=>add(G,"pailin","bond",3),then:[xN("パイリンは暗くなったタブレットを必要以上に長く見つめ、それから一晩中、二度と開かなかった")]}]}],
+  [xN("バンコクでベクターの出資者会議。パイリンが二十階のトイレからビデオ通話をかけてきた。ほとんど聞こえないくらい小さな声で"),xP("sad","ナーガの出資を受け直さなければ、ベクターはあと八か月しか持たないと言われました"),
+   xP("sad","選択肢は全部計算できます。でも、どれを選べば自分を嫌いにならずに済むか、それだけは計算できません"),{n:"nar",t:"何て言う？",choice:[
+    {t:"「八か月あれば新しい道を探せる。一緒に探そう」",fx:G=>add(G,"pailin","bond",4),then:[xP("flustered","…「一緒に」。その言葉を持って、会議室に戻ります")]},
+    {t:"「そのお金は一度断ったんだから、今度もできるよ」",fx:G=>add(G,"pailin","bond",4),then:[xP("happy","…過去のデータはあなたの味方です。過去の自分を信じます")]}]}],
+  [xN("朝五時、カオヤイは濃い霧に包まれていた。約束通り、パイリンが連れてきてくれた。過去十年の気象データから選んだ日だ"),xP("happy","今日霧が出る確率は83%でした…そして、本当に出ました"),
+   xN("展望台の反対側にはプロイが立っていた。パイリンが誘ったのだ"),{n:"ploy",f:"happy",l:"casual",t:"姉さんから聞いたわ…おめでとう。姉さんを泣かせないで"},
+   xP("flustered","計算より良くなった計画なんて、一度もありませんでした…今日までは")]]};
 for(const id of XL_IDS)XL_LOVE[id].forEach((st,k)=>EVENTS.push({id:"xll_"+id+"_"+k,look:"casual",bg:id==="pailin"?["cafe","night","mountain"][k]:["river_dawn","hall","camp_rain"][k],pri:30,
   when:G=>xlLoveDue(G,id,k),steps:[{fx:G=>{G.xlHeartAbs=gameWeek(G);}},...st,{inject:G=>{add(G,id,"bond",3);return [{n:"nar",t:`親密度：${G.F[id].name} +3`}];}}]}));
 
@@ -422,36 +422,36 @@ for(const id of XL_IDS)XL_LOVE[id].forEach((st,k)=>EVENTS.push({id:"xll_"+id+"_"
 const XL_BDAY={prod_B:[14,1],pailin:[23,7]};
 const xlBdayDue=(G,id)=>{const x=XL_BDAY[id],w=dateWeek(x[0],x[1]);return xlOn(G,id)&&(G.F[id].bond||0)>=30&&!isAway(G,id)&&G.week>=w&&G.week<=w+1;};
 EVENTS.push({id:"xl_bday_prod_B",annual:true,look:"casual",bg:"food",pri:33,when:G=>xlBdayDue(G,"prod_B"),steps:[
- {inject:G=>xlLov(G,"prod_B")?[xN("14 February: Valentine's Day, and Baiyok's birthday. She's never told anyone. Her grandmother whispered it to you."),xB("pout","Grandma's a tattletale."),
-   xB("flustered","Every year I hate this day. The whole city is roses and nobody knows it's my birthday."),{n:"nar",t:"What do you give her?",choice:[
-    {t:"A handful of jasmine, not roses",fx:G2=>add(G2,"prod_B","bond",5),then:[xB("flustered","…You remembered I like jasmine better. I never said. I only looked at the garland stall a bit too long, once.")]},
-    {t:"One candle stuck in a bowl of Grandma's rice soup",fx:G2=>add(G2,"prod_B","bond",5),then:[xN("Baiyok blows out the candle and stays still for a long time."),xB("happy","I wished that next year… I won't say. It won't come true if I do.")]}]}]
-  :[xN("Baiyok's grandmother messages you: \"Today is my granddaughter's birthday. She never tells anyone, so I'm telling you.\""),xN("You send her a birthday message. Five minutes later she replies."),xB("flustered","…Grandma told you, didn't she. Thanks. This year two people remembered."),{fx:G2=>add(G2,"prod_B","bond",3)}]}]});
+ {inject:G=>xlLov(G,"prod_B")?[xN("2月14日。バレンタインデーで、バイヨックの誕生日。本人は誰にも言ったことがなく、教えてくれたのはおばあちゃんのささやきだった"),xB("pout","ばあちゃん、言いつけた"),
+   xB("flustered","毎年、この日は好きじゃない。街中バラだらけなのに、私の誕生日だとは誰も知らない"),{n:"nar",t:"何をあげる？",choice:[
+    {t:"バラじゃなくて、ジャスミンをひと握り",fx:G2=>add(G2,"prod_B","bond",5),then:[xB("flustered","…私がジャスミンのほうを好きだって、覚えてたんだ。言ったことないのに。一度だけ、花輪の屋台を長く見すぎただけ")]},
+    {t:"おばあちゃんのおかゆの丼に、ろうそくを一本",fx:G2=>add(G2,"prod_B","bond",5),then:[xN("バイヨックはろうそくを吹き消して、長いこと黙っていた"),xB("happy","来年も…ってお願いした。言わない。言ったら叶わないから")]}]}]
+  :[xN("バイヨックのおばあちゃんからメッセージが来た。「今日は孫の誕生日だよ。誰にも言わないから、ばあちゃんが言うね」"),xN("お祝いのメッセージを送ると、五分後に返事が来た"),xB("flustered","…ばあちゃんが言ったんでしょ。ありがとう。今年は、覚えててくれる人が二人になった"),{fx:G2=>add(G2,"prod_B","bond",3)}]}]});
 EVENTS.push({id:"xl_bday_pailin",annual:true,look:"casual",bg:"cafe",pri:33,when:G=>xlBdayDue(G,"pailin"),steps:[
- {inject:G=>xlLov(G,"pailin")?[xN("23 August, Pailin's birthday. She tells everyone she's working as usual, but her flight to Chiang Mai was booked three months ago."),xP("happy","I'm not here to celebrate. I'm here for a meeting. …The only item on the agenda is you."),
-   {n:"nar",t:"What do you give her?",choice:[{t:"A cake with a candle for every year",fx:G2=>add(G2,"pailin","bond",5),then:[xP("pout","Thirty-one candles… you actually counted. Nobody's ever dared do this to me."),xP("happy","…All in one breath. My lung data is still good.")]},
-    {t:"A blank notebook, its first page titled 'What Doesn't Need Measuring'",fx:G2=>add(G2,"pailin","bond",5),then:[xP("flustered","…I'll write the first page right now."),xN("She writes a single word and closes the notebook before you can see.")]}]}]
-  :[xN("📱 Pailin sends a photo of a small slice of cake on her desk. No candle, just a note: '23/8'."),xN("You call to wish her happy birthday. The line is silent for two seconds."),xP("flustered","…I didn't send it for birthday wishes. I just sent it. …But thank you."),{fx:G2=>add(G2,"pailin","bond",3)}]}]});
+ {inject:G=>xlLov(G,"pailin")?[xN("8月23日はパイリンの誕生日。みんなには普段通り仕事をすると言っていたのに、チェンマイ行きの航空券は三か月前に予約してあった"),xP("happy","お祝いに来たのではありません。会議です…議題は一つ、あなたです"),
+   {n:"nar",t:"何をあげる？",choice:[{t:"年の数だけろうそくを立てたケーキ",fx:G2=>add(G2,"pailin","bond",5),then:[xP("pout","三十一本…本当に数えたんですね。私にこんなことをした人は、今までいませんでした"),xP("happy","…一息で消えました。肺のデータはまだ良好です")]},
+    {t:"最初のページに「測らなくていいもの」と書いた、白紙のノート",fx:G2=>add(G2,"pailin","bond",5),then:[xP("flustered","…最初のページは今すぐ書きます"),xN("パイリンは一言だけ書き、こちらが見る前にノートを閉じた")]}]}]
+  :[xN("📱 パイリンから、仕事机の上の小さなケーキの写真が届いた。ろうそくはなく、「23/8」というメモだけ"),xN("電話でお祝いを言うと、相手は二秒黙った"),xP("flustered","…お祝いしてほしくて送ったのではありませんよ。ただ送っただけです…でも、ありがとうございます"),{fx:G2=>add(G2,"pailin","bond",3)}]}]});
 
 /* ---------- v1.91.124 (Man): her cards stay out of the album (and its count) until she has opened up and you are close (25) ---------- */
 const xlShow=(G,id)=>xlOn(G,id)&&((G.F[id].bond||0)>=25||Object.keys(G.cards||{}).some(k=>CARDS[k]&&CARDS[k].c===id));
 Object.assign(CARDS,{
- xl_by_n:{c:"prod_B",xl:1,r:"N",t:"The Kick-Count Notebook",hint:"Get to know Baiyok (acquaintance)",bg:"river_dawn",need:G=>xlOn(G,"prod_B")&&(G.F.prod_B.bond||0)>=25,steps:[
-  xN("A little brown notebook left on the temple-ground bench. Inside, nothing but 300 / 300, hundreds of lines."),xB("pout","Don't read it. …It's only numbers. Nothing interesting."),xN("The last line has something added in faint pencil: 'Someone counted for me today.'"),xB("flustered","…I told you not to read it.")]},
- xl_by_r:{c:"prod_B",xl:1,r:"R",t:"Wooden-Handled Jump Rope",hint:"Grow close to Baiyok (close friend)",bg:"river_dawn",need:G=>xlOn(G,"prod_B")&&(G.F.prod_B.bond||0)>=40,steps:[
-  xN("Baiyok teaches you crossover skips with her grandmother's old rope, the wooden handles worn deep by thumbs."),xB("happy","Grandma skipped with this rope when she was young. She says she was better than me."),xB("flustered","…I've never let anyone touch this rope. You're the first. Don't feel special.")]},
- xl_by_sr:{c:"prod_B",xl:1,r:"SR",t:"Beat Me First",hint:"Our camp wins Baiyok's challenge",bg:"hall",need:G=>xlProofWon(G,"prod_B"),steps:[
-  xN("After the fight, Baiyok sits against the ropes, her white hand wraps with gold trim still on."),xB("sad","Lost again. …I didn't hold back for a single round."),xB("happy","Good. If your camp had won because I held back, I wouldn't believe a word you said."),xB("flustered","…Now, say whatever you want to say.")]},
- xl_by_ssr:{c:"prod_B",xl:1,r:"SSR",t:"A Home to Go Back To",hint:"Baiyok is your girlfriend",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
-  xN("Heavy rain at the temple ground. Baiyok stops training and shelters in your car for the first time."),xB("happy","When it rained I used to keep training, because I had nowhere to go."),xB("flustered","…Now I do, so I can stop.")]},
- xl_pl_n:{c:"pailin",xl:1,r:"N",t:"The Third Cup",hint:"Get to know Pailin (acquaintance)",bg:"cafe",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=25,steps:[
-  xN("A window table, three black coffees: one for Pailin, one for you, and one 'spare'."),xP("happy","The spare cup is for when the conversation runs longer than calculated."),xP("flustered","…Which it is, every time.")]},
- xl_pl_r:{c:"pailin",xl:1,r:"R",t:"Three Watches",hint:"Grow close to Pailin (close friend)",bg:"river",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=40,steps:[
-  xN("Pailin takes off her watches one by one and lays them on the table. One tracks heart rate, one counts steps, one was her father's."),xP("sad","Dad timed Ploy and me running up the hill with this one. It's been two minutes slow for ten years."),xP("happy","I've never reset it. …Some things don't need to be accurate.")]},
- xl_pl_sr:{c:"pailin",xl:1,r:"SR",t:"Proof",hint:"Our camp wins Pailin's challenge",bg:"vector_lab",need:G=>xlProofWon(G,"pailin"),steps:[
-  xN("Vector's lab late at night. Pailin replays the fight she just lost for the tenth time."),xP("pout","My data was wrong. I admit it."),xP("flustered","And as agreed… I'm ready to hear everything you want to say.")]},
- xl_pl_ssr:{c:"pailin",xl:1,r:"SSR",t:"What Doesn't Need Measuring",hint:"Pailin is your girlfriend",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
-  xN("The sea of mist at Khao Yai. Pailin isn't wearing a single watch."),xP("happy","Today I don't know the time. I don't know my heart rate."),xP("flustered","…All I know is I want to stay here longer than planned.")]}});
+ xl_by_n:{c:"prod_B",xl:1,r:"N",t:"キックを数えるノート",hint:"バイヨックと「知り合い」になる",bg:"river_dawn",need:G=>xlOn(G,"prod_B")&&(G.F.prod_B.bond||0)>=25,steps:[
+  xN("お寺の広場のベンチに、茶色い表紙の小さなノートが置き忘れてあった。中は数字だけ。300 / 300が何百行も並んでいる"),xB("pout","読まないで…数字だけ。おもしろいものは何もない"),xN("いちばん新しい行の終わりに、鉛筆で薄く「今日は数えてくれる人がいた」と書いてあった"),xB("flustered","…読まないでって言ったのに")]},
+ xl_by_r:{c:"prod_B",xl:1,r:"R",t:"木の柄の縄跳び",hint:"バイヨックと「親しい仲」になる",bg:"river_dawn",need:G=>xlOn(G,"prod_B")&&(G.F.prod_B.bond||0)>=40,steps:[
+  xN("バイヨックが交差跳びを教えてくれた。おばあちゃんの古い縄で、木の柄には親指の跡が深くすり減っている"),xB("happy","ばあちゃんが若い頃に跳んでた縄。私より上手だったって"),xB("flustered","…この縄を誰かに触らせたことはない。あなたが初めて。特別だと思わなくていい")]},
+ xl_by_sr:{c:"prod_B",xl:1,r:"SR",t:"まず私に勝って",hint:"うちのジムがバイヨックの「気持ちの証明」の挑戦に勝つ",bg:"hall",need:G=>xlProofWon(G,"prod_B"),steps:[
+  xN("試合のあと、バイヨックはロープにもたれて座っていた。白地に金の縁のバンデージは、まだ巻いたままだ"),xB("sad","また負けた…どのラウンドも手加減しなかった"),xB("happy","それでいい。私の手加減で勝ったなら、あなたの言葉を信じなかった"),xB("flustered","…もう、何を言ってもいい")]},
+ xl_by_ssr:{c:"prod_B",xl:1,r:"SSR",t:"帰る家がある",hint:"バイヨックと恋人になる",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
+  xN("お寺の広場に強い雨。バイヨックは練習をやめて、初めてあなたの車へ雨宿りに来た"),xB("happy","前は、雨でも練習を続けてた。ほかに行く所がなかったから"),xB("flustered","…今はある。だから、やめられる")]},
+ xl_pl_n:{c:"pailin",xl:1,r:"N",t:"三杯目のコーヒー",hint:"パイリンと「知り合い」になる",bg:"cafe",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=25,steps:[
+  xN("窓際の席に、ブラックコーヒーが三つ。一つはパイリン、一つはあなた、もう一つは「予備」"),xP("happy","予備は、会話が計算より長くなった時のためです"),xP("flustered","…毎回、長くなりますけど")]},
+ xl_pl_r:{c:"pailin",xl:1,r:"R",t:"三つの腕時計",hint:"パイリンと「親しい仲」になる",bg:"river",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=40,steps:[
+  xN("パイリンは腕時計を一つずつ外して机に置いた。一つは心拍、一つは歩数、一つは父親のもの"),xP("sad","これは父が、私とプロイの坂道のタイムを計っていた時計です。もう十年、二分遅れています"),xP("happy","直したことはありません…正確でなくていいものもあります")]},
+ xl_pl_sr:{c:"pailin",xl:1,r:"SR",t:"証拠",hint:"うちのジムがパイリンの「気持ちの証明」の挑戦に勝つ",bg:"vector_lab",need:G=>xlProofWon(G,"pailin"),steps:[
+  xN("深夜のベクターの研究室。パイリンは負けたばかりの試合を、もう十回も見返していた"),xP("pout","私のデータが間違っていました。認めます"),xP("flustered","そして約束通り…あなたの話を、全部聞く用意ができています")]},
+ xl_pl_ssr:{c:"pailin",xl:1,r:"SSR",t:"測らなくていいもの",hint:"パイリンと恋人になる",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
+  xN("カオヤイの雲海。パイリンは腕時計を一つもつけていない"),xP("happy","今日は何時なのかも、心拍がいくつなのかもわかりません"),xP("flustered","…わかるのは、予定より長くここにいたいということだけです")]}});
 
 /* ---------- v1.91.271 (Man): Baiyok and Pailin can join the harem — the hard way. The first time on the harem route she still says no
    ("not one of many"). After that: closeness 85, the camp has beaten her in her challenge, 8 weeks since the no, three more times together,
@@ -460,57 +460,57 @@ const XL_HM_BOND=85,XL_HM_WK=8,XL_HM_DATES=3,XL_HM_GIRL=60;
 const xlInHm=(G,id)=>!!(G&&G.harem&&xlLov(G,id)&&G.xlHm&&G.xlHm[id]!=null);
 function xlHmLeft(G,id){const f=G.F[id],N=(G.xlHmNo||{})[id],L=[];if(!N)return L;
   if((f.bond||0)<XL_HM_BOND)L.push(`親密度 ${Math.floor(f.bond||0)}/${XL_HM_BOND}`);
-  if(!xlProofWon(G,id))L.push("The camp hasn't beaten her challenge yet");
-  const d=XL_HM_DATES-((f.xlDate||0)-N.d);if(d>0)L.push(`Spend time with her ${d}回`);
-  const w=XL_HM_WK-(absWeek(G)-N.abs);if(w>0)L.push(`Wait ${w}週`);
-  const low=hmList(G).filter(k=>!isAway(G,k)&&(G.F[k].bond||0)<XL_HM_GIRL).map(k=>G.F[k].name);if(low.length)L.push(`${low.join(" ")} need closeness with you of ${XL_HM_GIRL}`);
+  if(!xlProofWon(G,id))L.push("うちのジムがまだ挑戦に勝っていない");
+  const d=XL_HM_DATES-((f.xlDate||0)-N.d);if(d>0)L.push(`もっと一緒に過ごす：あと ${d}回`);
+  const w=XL_HM_WK-(absWeek(G)-N.abs);if(w>0)L.push(`あと ${w}週`);
+  const low=hmList(G).filter(k=>!isAway(G,k)&&(G.F[k].bond||0)<XL_HM_GIRL).map(k=>G.F[k].name);if(low.length)L.push(`${low.join(" ")} との親密度が必要： ${XL_HM_GIRL}`);
   return L;}
 const xlHmReady=(G,id)=>!!(G.xlHmNo||{})[id]&&!xlHmLeft(G,id).length;
-const XL_HM_WAIT={prod_B:"I told you. Don't talk — show me… I'm still watching.",pailin:"The data isn't complete yet. I'm not in a hurry. You don't need to be either."};
-const XL_HM_OPEN={prod_B:"After evening training, Baiyok asks everyone on the manager's team to stay. She stands in the middle of the training yard, changed out of her gear, her hair still damp with sweat.",
- pailin:"Pailin flies up to Chiang Mai without warning. She asks for the camp's small room and invites everyone on the manager's team in. There's no tablet on the table."};
-const XL_HM_ASK={prod_B:"I didn't come to ask for anything. I came to ask a question… if I'm here too, can everyone accept that?",
- pailin:"I prepared twelve slides. I decided not to open them… I'll ask plainly. Will everyone accept me?"};
-const XL_HM_SAY={prod_B:{kati:"There's nothing for me to accept or not. Baiyok gets up at five like me. That's enough to share a camp.",
-  mali:"Come live with us, Baiyok~ Then Mali has someone to help eat the second tray of khanom krok.",
-  rin:"I have no objection. Baiyok has come here every Sunday for months. I think she's been here longer than she realises.",
-  ploy:"Golden Tiger taught us to fight each other for a place to stand. Not here… I promise you that.",
-  fah:"Baiyok! Fah's fine with it… but in the ring Fah's still going to beat you. Don't think Fah'll go easy just because we're on the same team!"},
- pailin:{kati:"I never thought I'd share a table with the head of Vector… but if the manager is happy, I'm happy too. Welcome, Pailin.",
-  mali:"Pailin's here~ Mali has one condition: whenever you come up to Chiang Mai, you eat mookata with everyone. No living on black coffee.",
-  rin:"Pailin and I use numbers very differently… but arguing about fight tapes over dinner sounds fun. Welcome.",
-  ploy:"Sis… I never thought I'd have this talk with my own sister. But if you're happy, I won't stand in the way. One rule: don't analyse me in front of them.",
-  fah:"Pailin runs a rival camp! …But if you've chosen, Fah won't mind. Just don't play Fah's tapes at the dinner table."}};
-const XL_HM_PLOY="Deal. I promise… you've grown up a lot, Ploy.";
-const XL_HM_CLOSE={prod_B:"Golden Tiger had twenty of us. Nobody ever asked if I wanted to stay… here, everyone asks.",
- pailin:"I've planned my whole life. This time I let other people answer… it's not as scary as I thought."};
-const XL_HM_CH={prod_B:[{t:"\"You're not one of twenty. You're Baiyok\"",then:[xB("flustered","…Saying that in front of everyone — where am I supposed to look?")]},
-  {t:"Hold out your hand to her",then:[xN("Baiyok looks at your hand for a long moment, then takes it in front of everyone. Her hand is still warm from training.")]}],
- pailin:[{t:"\"No slides. Just stay\"",then:[xP("flustered","…An offer with no conditions. I accept.")]},
-  {t:"Slide the empty chair next to you toward her",then:[xN("Pailin sits down without asking whose chair it is. The first time she doesn't ask.")]}]};
+const XL_HM_WAIT={prod_B:"言ったはず。言葉じゃなくて、見せて…まだ見てる",pailin:"データがまだそろっていません。私は急ぎません。あなたも急がなくていいですよ"};
+const XL_HM_OPEN={prod_B:"夕方の練習のあと、バイヨックがマネージャーチームの全員に残ってほしいと頼んだ。練習場の真ん中に立つ彼女は、着替えは済んでいるのに、髪はまだ汗で湿っている",
+ pailin:"パイリンが予告なしにチェンマイへ飛んできた。ジムの小部屋を借りて、マネージャーチームの全員を呼んだ。机の上に、タブレットはない"};
+const XL_HM_ASK={prod_B:"お願いしに来たんじゃない。聞きに来た…私もここにいていい？みんな、受け入れられる？",
+ pailin:"スライドを十二枚用意してきました。でも、使わないことにしました…まっすぐ聞きます。皆さんは、私を受け入れてくれますか"};
+const XL_HM_SAY={prod_B:{kati:"受け入れるも何もないですよ。バイヨックさんは、わたしと同じで朝五時起きです。それだけで、もう同じジムの仲間です",
+  mali:"バイヨックさん、一緒にいてください～。カノムクロックの二皿目、手伝ってくれる人ができました",
+  rin:"異議はありません。バイヨックは何か月も前から、毎週日曜に来ています。本人が思うより、長くここにいますよ",
+  ploy:"黄金虎ジムでは、居場所を奪い合えと教えられた。ここではその必要はない…私が保証する",
+  fah:"バイヨック！ファーは認める…でもリングでは今まで通り勝つから。同じチームになったからって、手加減すると思わないでよ！"},
+ pailin:{kati:"ベクターの代表と同じテーブルに座る日が来るなんて、思ってもみませんでした…でも、マネージャーが幸せなら、わたしも嬉しいです。パイリンさん",
+  mali:"パイリンさん、いらっしゃい～。マリからのお願いは一つだけ。チェンマイに来たら、必ずみんなとムーガタを食べること。ブラックコーヒーだけはだめですよ",
+  rin:"パイリンさんと私では、数字の使い方が違います…でも、食事の時に試合映像で議論できるのは楽しそうです。ようこそ",
+  ploy:"姉さん…自分の姉とこの話をするなんて思わなかった。でも姉さんが幸せなら、邪魔はしない。条件は一つ。この人の前で私を分析しないこと",
+  fah:"パイリンはライバルジムのトップでしょ！…でも、あんたが決めたなら文句は言わない。ファーの試合映像を食卓で流さないでくれれば、それでいいわ"}};
+const XL_HM_PLOY="わかった。約束する…大人になったわね、プロイ";
+const XL_HM_CLOSE={prod_B:"黄金虎ジムには二十人いた。いたいかどうか、聞いてくれた人はいなかった…ここでは、みんなが聞いてくれる",
+ pailin:"ずっと人生を計画してきました。今回は、ほかの人に答えてもらうことにしました…思ったほど、怖くありませんね"};
+const XL_HM_CH={prod_B:[{t:"「二十人のうちの一人じゃない。バイヨックだよ」",then:[xB("flustered","…みんなの前でそんなことを言われたら、どんな顔をすればいいかわからない")]},
+  {t:"手を差し出す",then:[xN("バイヨックは長いこと手を見つめ、それからみんなの前でそっと握った。練習のあとの手は、まだ温かい")]}],
+ pailin:[{t:"「スライドはいらない。いてくれるだけでいい」",then:[xP("flustered","…無条件の提案ですね。お受けします")]},
+  {t:"隣の空いた椅子を引いてあげる",then:[xN("パイリンは、誰の椅子か聞かずに座った。彼女が聞かなかったのは、これが初めてだ")]}]};
 function xlHmMeet(G,id){const P=hmList(G).filter(k=>!isAway(G,k)),who=xlWho(id);
   const out=[{...xN(XL_HM_OPEN[id]),bg:id==="pailin"?"camp":"gym_night"},{n:id,f:"pout",l:"casual",t:XL_HM_ASK[id]}];
   for(const k of P)if(XL_HM_SAY[id][k])out.push({n:k,f:"happy",l:"casual",t:XL_HM_SAY[id][k],with:id});
   if(id==="pailin"&&P.includes("ploy"))out.push(xP("flustered",XL_HM_PLOY));
-  out.push({n:id,f:"happy",l:"casual",t:XL_HM_CLOSE[id]},{n:"nar",t:"What will you do?",choice:XL_HM_CH[id].map(o=>({t:o.t,then:o.then}))},
+  out.push({n:id,f:"happy",l:"casual",t:XL_HM_CLOSE[id]},{n:"nar",t:"どうする？",choice:XL_HM_CH[id].map(o=>({t:o.t,then:o.then}))},
     {fx:G2=>{xlTake(G2,id);(G2.xlHm=G2.xlHm||{})[id]=absWeek(G2);if(G2.xlHmNo)delete G2.xlHmNo[id];add(G2,id,"bond",3);hmList(G2).forEach(k=>add(G2,k,"bond",2));}},
-    xN(`${who} joins the manager's team ♥ · closeness with everyone on the team +2${id==="pailin"?" · Pailin still works at Vector in Bangkok":""}`));
+    xN(`${who}がマネージャーチームに加わった ♥ · チーム全員との親密度 +2${id==="pailin"?" · パイリンはこれからもバンコクのベクタージムで働く":""}`));
   return out;}
 {const _t=tellSteps;tellSteps=function(G,id){if(!(xlIs(id)&&G.harem))return _t(G,id);
   const f=G.F[id],open=xN(`その夜、あなたは約束の場所へ向かった：${TELL_SPOT[id]}`),mark={fx:G2=>{(G2.tellAbs=G2.tellAbs||{})[id]=absWeek(G2);}};
   G.xlHmNo=G.xlHmNo||{};
   if(!G.xlHmNo[id]&&G.tellAbs&&G.tellAbs[id]!=null)G.xlHmNo[id]={abs:G.tellAbs[id],d:f.xlDate||0}; /* saves where she already said no the old way */
   if(!G.xlHmNo[id])return [open,mark,{fx:G2=>{(G2.xlHmNo=G2.xlHmNo||{})[id]={abs:absWeek(G2),d:G2.F[id].xlDate||0};}},...XL_HAREM_NO[id],
-    xN(`${f.name} won't join the manager's team yet · needs closeness ${XL_HM_BOND} · win her challenge · spend time with her ${XL_HM_DATES} more times · everyone on the team close to you at ${XL_HM_GIRL} · 再告白まであと ${XL_TELL_CD}週`)];
+    xN(`${f.name}はまだマネージャーチームに加わっていない · 必要な親密度 ${XL_HM_BOND} · 挑戦に勝つ · もっと一緒に過ごす：あと ${XL_HM_DATES}回 · チーム全員との親密度 ${XL_HM_GIRL} · 再告白まであと ${XL_TELL_CD}週`)];
   if(!xlHmReady(G,id))return [open,mark,{n:id,f:"pout",l:"casual",t:XL_HM_WAIT[id]},xN(`${f.name}はまだ心の準備ができていない · ${xlHmLeft(G,id).join(" · ")} · 再告白まであと ${XL_TELL_CD}週`)];
   return xlHmMeet(G,id);};} /* v1.91.327: no "that night you went to the temple" line before a scene set at the training yard after practice */
 {const _b=xlBreak;xlBreak=function(G,id){_b(G,id);if(G.xlHm)delete G.xlHm[id];};}
 Object.assign(ACT,{xbreak:d=>xlBreakAsk(d.v)});
 /* she turns up in the group scenes: Baiyok in person, Pailin by message from Bangkok */
-const XL_HM_LINE={prod_B:["I'm late… not late. I ran here from the temple yard. It's far.","How does everyone talk at once? I can't keep count of the rhythm.","Next time I'll talk more… no promises."],
- pailin:["I'm watching on video call. Everyone's laughing so loudly the lab turned to look.","Send a photo too, everyone in it. Nobody missing.","I'm coming up next weekend. Save me a seat."]};
+const XL_HM_LINE={prod_B:["遅れた…遅れてない。お寺の広場から走ってきた。遠い","みんな、どうして一緒に話せるの。リズムを数えきれない","次はもっと話す…約束はしない"],
+ pailin:["ビデオ通話で見ていました。皆さんの笑い声が大きくて、研究室の人が振り向きました","写真も送ってくださいね。全員です。一人も欠けないように","来週末はそちらへ行きます。席を一つ取っておいてください"]};
 {const _h=hmSteps;hmSteps=function(G,S,rot){const out=_h(G,S,rot);try{const n=hmList(G).filter(k=>!isAway(G,k)).length,ex=[];let i=(G.hmXlN=(G.hmXlN||0)+1);
-  for(const id of XL_IDS)if(xlInHm(G,id)&&!isAway(G,id)){const t=XL_HM_LINE[id][i++%3];if(id==="pailin")ex.push(xN("📱 Pailin messages the group"),xP("happy",t));else ex.push(xB("happy",t));}
+  for(const id of XL_IDS)if(xlInHm(G,id)&&!isAway(G,id)){const t=XL_HM_LINE[id][i++%3];if(id==="pailin")ex.push(xN("📱 パイリンがグループにメッセージを送った"),xP("happy",t));else ex.push(xB("happy",t));}
   if(ex.length)out.splice(1+n,0,...ex);}catch(e){console.error("xl hm",e);}return out;};}
 
 /* ---------- v1.91.271 (Man): one love with Baiyok or Pailin —
@@ -521,29 +521,29 @@ const xlSoloOf=G=>{if(!G||G.harem||partners(G).length)return null;const L=Object
 function xlSoloSync(G){const id=xlSoloOf(G);if(!id){if(G.xlSolo)delete G.xlSolo;return null;}
   if(!G.xlSolo||G.xlSolo.id!==id)G.xlSolo={id,abs:G.xlSolo==null&&!G.xlSoloInit?G.xlov[id]:absWeek(G)};G.xlSoloInit=1;return id;}
 const XL_SOLO={
- prod_B:{52:[xN("Baiyok messages you at five in the morning, shorter than usual."),xB("flustered","A whole year of not sharing with anyone… I've never had anything I didn't have to share.")],
-  104:[xN("Two years. At five in the morning in the temple yard, Baiyok hands you a small cloth bundle. Inside is a pair of white hand wraps edged in gold thread."),
-   xB("flustered","I've wrapped my hands every day since I was seven. This is the first pair I've wrapped to keep for someone else."),xB("happy","They're not for fighting. They're for keeping… whenever I'm in the ring, just hold them in my corner."),{n:"nar",t:"What will you do?",choice:[
-    {t:"Wrap her hands for her",then:[xN("You get it wrong from the first loop. Baiyok doesn't correct you — she lets you finish, then trains in that pair all morning.")]},
-    {t:"\"It's been two years\"",then:[xB("happy","The first year I crossed off every day. This year I forgot a lot of days… because I'm not afraid it'll disappear anymore.")]}]}],
-  yr:[[xN("This year Baiyok doesn't wait for her grandmother to remind her. She writes the year on the back of her latest fight ticket and hands it to you to keep."),xB("happy","The fourth shoebox is full… I'll have to buy a fifth.")],
-   [xN("At five on the morning of your anniversary, Baiyok finishes three hundred skips with her grandmother's wooden-handled rope, then hands it to you."),xB("happy","Ten is enough… I'll count for you.")]],
-  ye:"Same place at five next year… I'm not asking. Just telling you.",
-  end:[xN("The fifth yearly photo. Baiyok stands in the front row, her whites dusty from morning training, and she doesn't ask to change."),
-   xB("sad","At Golden Tiger I was afraid of every photo, because it showed whether I was good enough that day."),xB("happy","This photo doesn't have to prove anything… it's just me, and the one who counts my kicks."),
-   xN("Baiyok asks for a copy and keeps it in a new shoebox — the first one with no fight tickets in it.")]},
- pailin:{52:[xN("📱 A message from Pailin at eleven on the night of your first anniversary"),xP("flustered","One year with no other variables. I checked… no, I didn't. I just know.")],
-  104:[xN("On the night of your second anniversary Pailin calls — but not about the anniversary."),xP("sad","Ploy's birthday is in a few days. Every year I give her something she needs — a watch, running shoes, a heart-rate strap."),
-   xP("flustered","This year I want to give her something she wants… but I don't know what my own sister wants."),{n:"nar",t:"What will you suggest?",choice:[
-    {t:"Oolong tea from Mum, and a handwritten card",then:[xP("happy","…A gift with no specs at all. I'll try.")]},
-    {t:"\"Just ask Ploy\"",then:[xP("flustered","Ask her straight… twenty-six years, and I've never asked once."),xN("Two days later Ploy messages you: 'My sister called to ask what I want… you taught her that, didn't you?'")]}]}],
-  yr:[[xN("This anniversary Pailin sends a photo of her fourth watch — the one that only tells time. Its hands have stopped at half past five."),xP("happy","The battery died yesterday. I'm not replacing it… half past five is when we first ran the moat together.")],
-   [xN("Pailin calls at eleven on the night of your anniversary. No work, no tapes."),xP("flustered","Nothing. I just wanted to hear your voice.")]],
-  ye:"I've booked a flight to Chiang Mai for every month next year. They're non-refundable. I checked.",
-  end:[xN("Pailin comes up for Sirichai's yearly photo for the fifth time. She stands at the edge as always — this year someone pulls her by the arm into the middle."),
-   xP("happy","Five years. If I treated it as data, this is the steadiest thing in my life."),xP("flustered","…But I stopped counting in the second year."),
-   xN("The self-timer clicks. Pailin isn't looking at the camera. She's looking at you.")]}};
-const XL_SOLO_T={pailin:{t:"Pailin's Data",d:"Every fighter in the camp lands +1% (one year with Pailin as your only love)",get:"New title: Pailin's Data · every fighter in the camp lands +1%"}};
+ prod_B:{52:[xN("朝五時、バイヨックからメッセージが来た。いつもより短い"),xB("flustered","誰とも分けなくていい一年…分けなくていいものなんて、今まで何も持ってなかった")],
+  104:[xN("二年目の記念日。朝五時のお寺の広場で、バイヨックが小さな布の包みを差し出した。中には、白地に金糸で縁取ったバンデージが一組"),
+   xB("flustered","七歳から毎日バンデージを巻いてきた。誰かのために巻いてしまっておくのは、これが初めて"),xB("happy","戦うためじゃない。しまっておくため…私がリングに上がる日に、コーナーで持っていてくれればいい"),{n:"nar",t:"どうする？",choice:[
+    {t:"今度はこちらがバンデージを巻いてあげる",then:[xN("一周目から巻き方が間違っていた。バイヨックは直さずに、最後まで巻かせてくれた。そして午前中ずっと、そのまま練習した")]},
+    {t:"「もう二年だね」",then:[xB("happy","一年目は毎日、カレンダーに印をつけてた。今年は何日も忘れてた…なくなるのが、もう怖くないから")]}]}],
+  yr:[[xN("今年の記念日、バイヨックはおばあちゃんに言われるのを待たなかった。いちばん新しい試合の券の裏に何年目かを書いて、しまっておいてと差し出した"),xB("happy","四つ目のくつ箱がいっぱいになった…五つ目を買わないと")],
+   [xN("記念日の朝五時。バイヨックはおばあちゃんの木の柄の縄で三百回跳び、その縄を差し出した"),xB("happy","十回でいい…私が数える")]],
+  ye:"来年も同じ場所で五時…聞いてるんじゃない。言っただけ",
+  end:[xN("五年目の記念写真。バイヨックは前の列に立っている。白い衣装は朝の練習の土で汚れていて、着替えに行くとは言わなかった"),
+   xB("sad","黄金虎ジムにいた頃は、どの写真も怖かった。その日の私が十分強かったかどうか、写ってしまうから"),xB("happy","この写真は、何も証明しなくていい…私と、キックを数えてくれる人がいるだけ"),
+   xN("バイヨックは写真を一枚もらい、新しいくつ箱にしまった。試合の券が入っていない、初めての箱に")]},
+ pailin:{52:[xN("📱 一周年の夜十一時、パイリンからのメッセージ"),xP("flustered","ほかの変数が一つもない一年でした。確認済みです…確認なんてしていません。わかっていただけです")],
+  104:[xN("二周年の夜。パイリンから電話が来た。でも、記念日の話ではなかった"),xP("sad","もうすぐプロイの誕生日です。毎年、必要な物を贈ってきました。時計、ランニングシューズ、心拍計"),
+   xP("flustered","今年は、あの子がほしい物を贈りたいんです…でも、妹が何をほしがっているのか、私は知りません"),{n:"nar",t:"何てすすめる？",choice:[
+    {t:"お母さんがいれるウーロン茶と、手書きのカード",then:[xP("happy","…仕様書のない贈り物ですね。試してみます")]},
+    {t:"「プロイに直接聞いてみなよ」",then:[xP("flustered","直接…二十六年間、一度も聞いたことがありませんでした"),xN("二日後、プロイからメッセージが来た。「姉さんから電話で、何がほしいか聞かれた…あなたが教えたんでしょう」")]}]}],
+  yr:[[xN("今年の記念日、パイリンは四つ目の時計の写真を送ってきた。時間しかわからない、あの時計だ。針は五時半で止まっている"),xP("happy","昨日から電池が切れています。替えません…五時半は、私たちが初めてお堀を走った時間なので")],
+   [xN("記念日の夜十一時、パイリンから電話が来た。仕事の話でも、映像の話でもない"),xP("flustered","何でもありません。声が聞きたかっただけです")]],
+  ye:"来年のチェンマイ行きの券は、もう全部の月で予約してあります。キャンセル不可です。確認しました",
+  end:[xN("パイリンがシリチャイジムの記念写真に来るのは五年目。いつもいちばん端に立っているのに、今年は誰かに腕を引かれて、真ん中に立った"),
+   xP("happy","五年です。データとして数えるなら、私の人生でいちばん安定しているものです"),xP("flustered","…でも、二年目からはもう数えていません"),
+   xN("タイマーのカメラがカシャッと鳴った。パイリンが見ていたのはカメラではなく、あなただった")]}};
+const XL_SOLO_T={pailin:{t:"パイリンのデータ",d:"ジムの全選手の命中率 +1%（パイリン一人と付き合って一年たつと）",get:"新しい称号：パイリンのデータ · ジムの全選手の命中率 +1%"}};
 const xlSoloMile=r=>r>=52?Math.floor(r/52)*52:0;
 function xlSoloDue(G){const id=xlSoloSync(G);if(!id||isAway(G,id)||!G.xlSolo)return null;const r=absWeek(G)-G.xlSolo.abs,m=xlSoloMile(r);
   if(!m||m<=((G.xlSoloAnn||{})[id]||0)||r-m>=13||gameWeek(G)-(G.xlHeartAbs||-99)<2)return null;return m;}
@@ -560,27 +560,27 @@ const everLov=G=>{const fl=G.flags||{},n=o=>Object.keys(o||{}).length;return !!(
 const singleOn=G=>!!G&&!everLov(G);
 const SG_IDS=["kati","mali","rin","ploy","fah"];
 const sgHere=G=>SG_IDS.filter(k=>{const f=G.F[k];return f&&f.camp==="player"&&f.met&&!isAway(G,k);});
-const SG_T={t:"Everyone's Manager",d:"Every fighter in the camp lands +1% and recovers +2 between rounds · lost if you take a lover"};
-const SG_MEET={kati:"I told you the manager isn't lonely! The manager's just busy with all of us.",
- mali:"Mali lost three bags of khanom krok to Fah~ Mali bet the manager would secretly get a girlfriend within three months.",
- rin:"Meeting is open. Over the past year, the manager hasn't dated anyone. I checked.",
- ploy:"I don't think we should pry… someone who gives the camp a whole year like this isn't missing anything.",
- fah:"Fah won the bet! …Not that Fah's happy you're alone! Fah just likes winning."};
-const SG_GIFT={kati:"We all sewed it. It says 'Everyone's Manager'… don't lend it to anyone, okay?",mali:"We all sewed it~ The wonky part isn't Mali's, okay?",
- rin:"We each sewed a section. I measured the letter spacing so it's even — except Fah's part.",ploy:"We all sewed it. I did the last letter. Wear it.",fah:"We all sewed it! The prettiest section is Fah's — don't ask!"};
-const SG_YE={kati:"Next year the manager still belongs to everyone, okay? I'll be watching.",mali:"Mali hasn't given up on the bet~ Next year there has to be someone!",
- rin:"This year's summary: the manager dated 0 people and stayed with the camp all 52 weeks.",ploy:"The armband is fading. Next year I'll sew you a new one.",fah:"You're still wearing that armband! …Good."};
-const SG_END={kati:"Five years now. Nobody got the manager all to herself… and I think that's the best thing for this camp.",mali:"Mali has quit betting~ Five years and nobody ever won.",
- rin:"Five years. The data is clear: the manager is married to this camp.",ploy:"I used to think family meant people of the same blood. This camp changed my mind.",
- fah:"Five years without a girlfriend! …But you've got all of us. That's no loss."};
+const SG_T={t:"みんなのマネージャー",d:"ジムの全選手の命中率 +1%、インターバル回復 +2 · 恋人ができると消える"};
+const SG_MEET={kati:"言ったじゃないですか、マネージャーは寂しくなんてないって！わたしたち全員の相手で忙しいだけです",
+ mali:"マリ、ファーさんとの賭けに負けて、カノムクロック三袋取られちゃいました～。三か月以内にこっそり恋人ができるほうに賭けてたのに",
+ rin:"会議を始めます。この一年、マネージャーは誰とも交際していません。確認済みです",
+ ploy:"個人的なことは聞かなくていいと思うわ…一年ずっとジムと一緒にいた人だもの。何も足りなくなんてない",
+ fah:"ファーの勝ち！…あんたに恋人がいないのが嬉しいわけじゃないからね！勝つのが好きなだけ！"};
+const SG_GIFT={kati:"みんなで刺繍しました。「みんなのマネージャー」って書いてあります…誰にも貸しちゃだめですよ",mali:"みんなで刺繍しました～。曲がってるところはマリのじゃないですよ",
+ rin:"全員で少しずつ刺繍しました。文字の間隔は私が測ってそろえました。ファーの部分を除いて",ploy:"みんなで刺繍したの。最後の一文字は私。つけておいて",fah:"みんなで刺繍したの！いちばんきれいなところがファーの。聞くまでもないでしょ！"};
+const SG_YE={kati:"来年も、マネージャーはみんなのものですからね。わたし、見張ってますよ",mali:"マリ、まだ賭けはあきらめてませんからね～。来年こそ絶対誰かいます！",
+ rin:"今年のまとめです。マネージャーの恋人は0人、ジムと過ごしたのは52週です",ploy:"腕章の色があせてきたわね。来年、新しく刺繍してあげる",fah:"その腕章、まだつけてるの！…ならいいわ"};
+const SG_END={kati:"もう五年です。マネージャーを独り占めした人はいません…このジムには、これがいちばんいいんだと思います",mali:"マリはもう賭けをやめました。五年間、誰も勝てなかったので～",
+ rin:"五年。データは明らかです。マネージャーは、もうこのジムと結婚しています",ploy:"家族は血のつながった人のことだと思ってた。このジムのおかげで、考えが変わったわ",
+ fah:"五年も恋人なし！…でもファーたちが全員いるんだから、損はしてないでしょ"};
 EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)>=2&&singleOn(G)&&!(G.flags||{}).single1y&&!lvBusyWeek(G)&&sgHere(G).filter(k=>(G.F[k].bond||0)>=60).length>=3,
  steps:[{inject:G=>{const P=sgHere(G),g=P.includes("kati")?"kati":P[0];G.lvEvAbs=absWeek(G);
-  const out=[xN("Friday evening, you're called into the camp's small room. The board says 'Special agenda: the manager'. Everyone is already seated.")];
+  const out=[xN("金曜の夕方、ジムの小部屋に呼ばれた。黒板には「特別議題：マネージャー」。みんなはもう座って待っている")];
   for(const k of ["rin",...P.filter(x=>x!=="rin")])if(P.includes(k))out.push({n:k,f:k==="fah"?"pout":"happy",l:"casual",t:SG_MEET[k]});
-  out.push(xN(`${G.F[g].name} hands you a red cloth armband, stitched in many colours — clearly sewn by different hands.`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
-   {n:"nar",t:"What will you do?",choice:[{t:"\"Then look after me next year too, everyone\"",then:[xN("Everyone answers at once, so loudly the auntie next door leans over to look.")]},
-    {t:"Put the armband on right away",then:[xN("You put the armband on right away. One thread comes loose, and nobody will admit it was their section.")]}]},
-   {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`Closeness with everyone +3 · New title: ${SG_T.t} · ${SG_T.d}`));return out;}}]});
+  out.push(xN(`${G.F[g].name}が赤い布の腕章を差し出した。何色もの糸で刺繍してあり、少しずつ交代で縫ったのがよくわかる`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
+   {n:"nar",t:"どうする？",choice:[{t:"「じゃあ来年もよろしくね、みんな」",then:[xN("全員がいっせいに大きな声で返事をしたので、隣のおばさんがのぞきに来た")]},
+    {t:"すぐに腕章をつける",then:[xN("その場で腕章をつけると、糸が一本ほつれて出てきた。誰も、それが自分の縫ったところだとは認めなかった")]}]},
+   {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`全員との親密度 +3 · 新しい称号： ${SG_T.t} · ${SG_T.d}`));return out;}}]});
 
 /* titles, perks and year-end lines for the three new routes */
 {const _lt=loveTitle;loveTitle=function(G,f){const T=_lt(G,f);if(T||!G||!f||!f.id)return T;const fl=G.flags||{},x=xlSoloOf(G);
@@ -593,10 +593,10 @@ EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)
   if(T&&T.k==="single")return {prep:.01,brk:2};if(T&&T.k==="pdata")return {prep:.01,brk:0};}}catch(e){}return _lp(f);};}
 {const _ye=loveYearEnd;loveYearEnd=function(G,y){const out=_ye(G,y);if(out.length)return out;const fl=G.flags||{},x=xlSoloOf(G);
   if(x&&XL_SOLO[x]){const D=XL_SOLO[x];if(y>=5&&!fl.loveEnd&&(fl.xlSolo1y||{})[x]!=null)return [...D.end,{fx:G2=>{G2.flags.loveEnd="mono_"+x;}}];
-    return x==="pailin"?[xN("📱 A message from Pailin"),xP("happy",D.ye)]:[xB("happy",D.ye)];}
+    return x==="pailin"?[xN("📱 パイリンからのメッセージ"),xP("happy",D.ye)]:[xB("happy",D.ye)];}
   if(fl.single1y!=null&&singleOn(G)){const P=sgHere(G);if(!P.length)return out;
-    if(y>=5&&!fl.loveEnd)return [xN("The fifth yearly photo. The red cloth armband has faded almost to pink, but you still wear it for every photo."),...P.map(k=>({n:k,f:"happy",l:"casual",t:SG_END[k]})),
-      xN("The self-timer clicks. In the fifth-year photo nobody gets to stand next to the manager alone; everyone squeezes in until the frame barely fits."),{fx:G2=>{G2.flags.loveEnd="single";}}];
+    if(y>=5&&!fl.loveEnd)return [xN("五年目の記念写真。赤い腕章は色あせてピンクに近くなったけれど、写真を撮る時は今も必ずつけている"),...P.map(k=>({n:k,f:"happy",l:"casual",t:SG_END[k]})),
+      xN("タイマーのカメラがカシャッと鳴った。五年目の写真で、マネージャーの隣を独り占めした人はいない。みんなぎゅうぎゅうに集まって、画面から出てしまいそうだ"),{fx:G2=>{G2.flags.loveEnd="single";}}];
     const k=P[y%P.length];return [{n:k,f:"happy",l:"casual",t:SG_YE[k]}];}
   return out;};}
 /* weekly: once anyone has been your lover, the manager-of-everyone route is closed for good; keep the one-love clock in step */
@@ -610,55 +610,55 @@ const YBG_IDS=["kati","mali","rin","ploy","fah"],YBG_MAX=5,YBG_WAIT=4;
 function ybgFoes(G){const ok=f=>f&&f.camp==="player"&&f.id!=="prod_B"&&!f.injury&&!isAway(G,f.id);
   const L=YBG_IDS.map(k=>G.F[k]).filter(ok);for(const f of roster(G).filter(ok).sort((a,b)=>ovr(b.a)-ovr(a.a)))if(L.length<YBG_MAX&&!L.includes(f))L.push(f);return L.slice(0,YBG_MAX).map(f=>f.id);}
 const ybgDue=G=>{const f=G.F.prod_B;return !!f&&f.camp==="player"&&xlOn(G,"prod_B")&&!xlProofWon(G,"prod_B")&&!f.injury&&!isAway(G,"prod_B")&&(f.bond||0)>=75&&!!G.seen["xlh_prod_B_2"]&&ybgFoes(G).length>=1;};
-const YBG_PRE={kati:"This is Grandpa's ring. I don't go easy on anyone here… including you, Baiyok.",mali:"Mali's smaller, sure, but Mali doesn't run! Come on~",
- rin:"I've studied twelve of your fights. Today I'd like a closer look.",ploy:"I've waited for this since White Team stood in the other corner.",fah:"Bring it! Fah's owed you one since last year!"};
-const YBG_AFTER={W:{kati:"…You're still standing, Baiyok?",mali:"Waah, Mali won! …Mali's hands hurt.",rin:"Exactly as calculated. …Almost exactly.",ploy:"You're not done yet. Don't fall over before the next one.",fah:"See!? Fah told you!"},
- L:{kati:"…You're really good. I give.",mali:"Mali lost… but that was so fun!",rin:"My data was off in two places. Interesting.",ploy:"Good… better than I thought.",fah:"Hmph! Fah just wasn't awake yet today!"},
- D:{kati:"A draw… let's finish it another day.",mali:"A draw? Then we're both great~",rin:"A draw. That's fair.",ploy:"A draw. I'll take it.",fah:"A draw doesn't count! Rematch!"}};
+const YBG_PRE={kati:"ここはおじいちゃんのリングです。誰にも手加減しません…バイヨックさんにも",mali:"マリは小さいですけど、逃げませんよ！どうぞ～",
+ rin:"あなたの試合は十二試合見ました。今日は、近くから見せてもらいます",ploy:"白い衣装のあなたが、まだ反対のコーナーにいた頃から、この日を待ってた",fah:"来なさいよ！去年から一試合、貸しがあるんだからね！"};
+const YBG_AFTER={W:{kati:"…バイヨックさん、まだ立っていられるんですか",mali:"うう、勝ちました！…手がすっごく痛いです",rin:"計算通りです…ほぼ計算通り",ploy:"まだ力は残ってるでしょう。次の相手まで倒れないで",fah:"ほらね！言ったでしょ！"},
+ L:{kati:"…本当に強いです。わたしの負けです",mali:"マリの負けです…でも、すっごく楽しかったです",rin:"私のデータは二か所間違っていました。興味深いです",ploy:"いいわ…思ってたより、いい",fah:"ふん！今日はまだ目が覚めてないだけ！"},
+ D:{kati:"引き分け…じゃあ、続きはまた今度ですね",mali:"引き分けですか？じゃあ二人とも強いってことです～",rin:"引き分けです。公平な結果ですね",ploy:"引き分け。私はそれでいい",fah:"引き分けは数に入らない！またやるわよ！"}};
 /* v1.91.327 (Man): what each of them was thinking, told only at the end, when they gather round her */
-const YBG_HUG={kati:["The whole fight, I kept thinking: this place has been yours since the day you carried your bag in.","We accepted you on day one. We were just waiting for you to accept yourself."],
- mali:["You don't have to thank anyone for that rice. Family doesn't say thank you.","That third plate of som tam on the table every evening? Mali's been making it for you all along. Just waiting for you to sit down and eat with us~"],
- rin:["I read you in the first month. That you were scared there'd be no place here for you.","Your name's been on the training schedule for ages. All that was missing was your own signature."],
- ploy:["I still hear the White Team coach too… but I chose to listen to the people here instead.","So you used to be the enemy. So was I. Family doesn't ask where you came from."],
- fah:["Fah's been waiting at the ropes this whole time! You're the one who never turned around!","…Fine! Fah's only saying this once! You've been part of this house for ages, dummy!"]};
+const YBG_HUG={kati:["戦ってる間、ずっと考えてました。この場所は、荷物を持って入ってきた日から、もうバイヨックさんのものだったんだって","わたしたちは最初の日から受け入れてました。バイヨックさんが自分を受け入れるのを、待ってただけです"],
+ mali:["あの日のご飯のお礼なんていりませんよ。同じ家の人同士は、お礼を言わないんです","毎日夕方の、テーブルの三つ目のソムタム。あれはずっと、バイヨックさんの分だったんですよ。一緒に座って食べてくれるのを待ってました～"],
+ rin:["最初の月から読めていました。ここに自分の居場所がないんじゃないかと、怖がっていたことを","練習表には、ずっと前からあなたの名前がありました。足りなかったのは、あなた自身のサインだけです"],
+ ploy:["白い服のコーチの声は、私も今でも聞こえる…でも私は、代わりにここの人の声を聞くことにしたの","昔は敵だった。それが何。私もそうだった。家族は、どこから来たかなんて聞かないわ"],
+ fah:["ファーはずっとリングの横で待ってたの！振り向かなかったのは、そっちでしょ！","…もう！一回しか言わないからね！とっくにこの家の人なのよ、ばか！"]};
 /* her thoughts in the box during each bout */
-const YBG_THINK={kati:["Kati… you've been with the manager since day one, back when nobody knew this camp.","I'm jealous of you… so jealous I couldn't admit it, even to myself.","But I want a place beside him too."],
- mali:["Mali… the day I moved in, you were the first to hand me a plate of rice.","I never thanked you. All I know is how to fight.","Sorry… I won't hold back today."],
- rin:["Rin… you read everyone. You must have read me a long time ago.","How scared I am that one day there won't be a place here for me.","If you've read it already… don't tell anyone yet."],
- ploy:["Ploy… we both used to stand in someone else's corner.","How did you cross over? I still hear the White Team coach every time I close my eyes.","Today I'll fight until that voice goes quiet."],
- fah:["Fah… however many times you lose, you get back up, and every time someone's waiting at the ropes.","I always won, and nobody ever waited for me. Not once.","…Today the manager is standing at the ropes. That's all I ask."]};
-const ybgThink=(G,fid)=>(YBG_THINK[fid]||[`${G.F[fid].name}… I don't even know you well enough yet.`,"But I want everyone to see how serious I am.","I love him as much as anyone."]).map(t=>({n:"prod_B",f:"sad",t}));
+const YBG_THINK={kati:["カティ…最初の日からマネージャーと一緒にいる。このジムを、まだ誰も知らなかった頃から","うらやましかった…自分でも認められないくらい、うらやましかった","でも私も、あの人の隣に立つ場所がほしい"],
+ mali:["マリ…私が引っ越してきた日、最初にご飯をくれたのはマリだった","一度もお礼を言ってない。私が知ってるのは、戦い方だけだから","ごめん…今日は手加減しない"],
+ rin:["リン…みんなのことが読めるんだから、私のこともとっくに読めてたはず","いつかここに私の居場所がなくなるんじゃないかって、どれだけ怖がってたか","もう読めてたなら…まだ、誰にも言わないで"],
+ ploy:["プロイ…私たちは二人とも、誰かのコーナーに立ってたことがある","どうやって、こちら側に渡ってきた？私は今でも、目を閉じるたびに白い服のコーチの声が聞こえる","今日は、その声が静かになるまで戦う"],
+ fah:["ファー…何度負けても立ち上がる。そしていつも、リングの横で待ってる人がいた","私はずっと勝ってきた。でも、待っててくれた人は一度もいなかった","…今日は、マネージャーがリングの横に立ってる。それだけでいい"]};
+const ybgThink=(G,fid)=>(YBG_THINK[fid]||[`${G.F[fid].name}…まだ、あなたのことをよく知らない`,"でも、私がどれだけ本気か、みんなに見てほしい","あの人を好きな気持ちは、誰にも負けない"]).map(t=>({n:"prod_B",f:"sad",t}));
 const ybgN=G=>G.F.prod_B.name||"バイヨック";
 const yF=(f,t)=>({n:"prod_B",f,l:"fight",t});
 /* she doesn't ask you — she has already dared all of them; you find out at the ropes */
 EVENTS.push({id:"xl_yb_gaunt",look:"fight",bg:"gym_night",pri:38,when:ybgDue,steps:[
- xN("Friday night. Training ended hours ago, but you can hear gloves thudding from the ring."),
+ xN("金曜の夜。練習はとっくに終わったのに、リングからグローブのぶつかる音が聞こえる"),
  {inject:G=>{const L=ybgFoes(G),k=L[0],n=L.map(x=>G.F[x].name).join(" ");return [
-   xN(`Baiyok stands in the red corner in full fight gear. Around the ring, ${n} have all wrapped their hands and are waiting`),
-   {n:k,f:"surprised",l:"fight",t:"Manager… Baiyok challenged all of us this morning. She said not to tell you, no matter what."}];}},
- yF("angry","…Who told him?"),
- yF("sad","I came after everyone. I used to stand on the other side of the ring. Everyone's kind to me… too kind."),
- yF("angry","I don't want anyone to be kind. I want to prove I love you as much as anyone in this camp."),
- yF("flustered","…Just stand there and watch. Don't you dare stop it."),
- xN("You stand at the ropes. Nobody says another word. Then the bell rings."),
+   xN(`試合の衣装を着たバイヨックが、赤コーナーで待っていた。リングの周りには${n}。みんなもう、バンデージを巻いて待っている`),
+   {n:k,f:"surprised",l:"fight",t:"マネージャー…今朝、バイヨックさんがわたしたち全員に挑戦してきたんです。マネージャーには絶対に言わないでって"}];}},
+ yF("angry","…誰が言ったの"),
+ yF("sad","私はいちばん最後に来た。前はリングの反対側にいた。それなのに、みんな優しくしてくれる…優しすぎる"),
+ yF("angry","優しくしてほしいんじゃない。証明したい。あなたを好きな気持ちは、このジムの誰にも負けないって"),
+ yF("flustered","…そこで見てて。止めるのは絶対禁止"),
+ xN("ロープの横に立つと、もう誰も何も言わなかった。そして鐘が鳴った"),
  {fx:G=>{UI.evThen=ybgRun;}}]});
 /* the run: our fighters in turn (you watch), she keeps her damage, a little breath between bouts */
 function ybgRun(next){const ids=ybgFoes(G),R={i:0,hp:100,sta:100,res:[]};const yb=G.F.prod_B;
   const bout=()=>{const fid=ids[R.i];if(!fid||!G.F[fid]){fin();return;}const f=G.F[fid];
-    const pre=[{n:"nar",bg:"gym_night",t:`Bout ${R.i+1}位、${ids.length} · ${f.name} steps in · ${ybgN(G)} energy left: ${Math.round(R.hp)}%`},YBG_PRE[fid]?{n:fid,f:"angry",l:"fight",t:YBG_PRE[fid]}:{n:"nar",t:`${f.name} gives a quick wai, then raises her guard`}];
+    const pre=[{n:"nar",bg:"gym_night",t:`試合 ${R.i+1}位、${ids.length} · ${f.name}がリングへ · ${ybgN(G)}残り体力 ${Math.round(R.hp)}%`},YBG_PRE[fid]?{n:fid,f:"angry",l:"fight",t:YBG_PRE[fid]}:{n:"nar",t:`${f.name}は短くワイクルーをしてから、ガードを上げた`}];
     playScene(pre,()=>openFight2({id:"bybg"+R.i,a:fid,b:"prod_B",week:G.week,tier:"evybg",rounds:2,ev:1,watch:1,waiDone:true,think:ybgThink(G,fid),carryB:{hp:R.hp,sta:R.sta},bg:"bg_gym_night.webp"},()=>{
       const F=LASTF,w=F&&F.result&&F.result.win,r=w==="A"?"W":w==="B"?"L":"D";R.res.push([fid,r]);
       if(F&&F.B){R.hp=Math.max(8,F.B.hp);R.sta=Math.max(10,F.B.sta);}
-      const L=(YBG_AFTER[r]||{})[fid];playScene([L?{n:fid,f:r==="W"?"happy":r==="L"?"pout":"surprised",l:"fight",t:L}:{n:"nar",t:`${f.name}${r==="W"?"勝ち":r==="L"?"負け":"Tied with"}${ybgN(G)}`}],()=>{R.i++;bout();},{bg:"gym_night",look:"fight"});}),{bg:"gym_night",look:"fight"});};
+      const L=(YBG_AFTER[r]||{})[fid];playScene([L?{n:fid,f:r==="W"?"happy":r==="L"?"pout":"surprised",l:"fight",t:L}:{n:"nar",t:`${f.name}${r==="W"?"勝ち":r==="L"?"負け":"引き分け：対 "}${ybgN(G)}`}],()=>{R.i++;bout();},{bg:"gym_night",look:"fight"});}),{bg:"gym_night",look:"fight"});};
   const fin=()=>{const won=R.res.filter(x=>x[1]==="W").length,lost=R.res.filter(x=>x[1]==="L").length,she=lost>won;
     G.xlProof=G.xlProof||{};G.xlProof.prod_B=Object.assign(G.xlProof.prod_B||{from:absWeek(G),at:-99},{won:absWeek(G),gaunt:1});
     add(G,"prod_B","bond",5);yb.morale=clamp((yb.morale||0)+20,0,100);if(G.flags)delete G.flags.ybgGo;save();
     const hug=R.res.map(x=>x[0]).filter(k=>YBG_HUG[k]).flatMap(k=>YBG_HUG[k].map((t,i)=>({n:k,f:i?"happy":"sad",l:"fight",t})));
-    playScene([{n:"nar",bg:"gym_night",t:`After ${R.res.length} bouts · our camp won ${won} · ${ybgN(G)}先に ${lost}${R.res.length-won-lost?` · 引き分け ${R.res.length-won-lost}`:""}`},
-      she?yF("sad","…I won. So why does it feel like I lost?"):yF("sad","…I lost. Good. At least now I know how strong this place is."),
-      xN(`Before she can even leave the ring, everyone climbs through the ropes and surrounds ${ybgN(G)} in the middle of the ring`),...hug,
-      xN(`Tears from ${ybgN(G)} are falling, even though she's still smiling`),{n:"prod_B",f:"cry",l:"fight",t:"…You lot. I spent an hour wrapping my hands just to cry here?"},
-      {n:"prod_B",f:"cry",l:"fight",t:"I don't want to be the guest everyone's kind to anymore."},{n:"prod_B",f:"flustered",l:"fight",t:"Can I stay here… as family?"},
-      xN("Nobody answers in words. Everyone just holds her tighter."),yF("flustered","…And you. You saw it, right? How serious I am."),
-      xN(`${ybgN(G)} has chosen this camp as her family · dare passed · closeness +5`)],()=>{AU.startMusic&&AU.startMusic("hub");next&&next();},{bg:"gym_night",look:"fight"});};
+    playScene([{n:"nar",bg:"gym_night",t:`全${R.res.length}試合終了 · うちのジムの勝ち ${won} · ${ybgN(G)}先に ${lost}${R.res.length-won-lost?` · 引き分け ${R.res.length-won-lost}`:""}`},
+      she?yF("sad","…勝った。なのに、どうして負けたみたいな気持ちなんだろう"):yF("sad","…負けた。それでいい。このジムがどれだけ強いか、わかったから"),
+      xN(`リングを降りる前に、みんながロープをくぐって集まってきた${ybgN(G)}をリングの真ん中で囲んだ`),...hug,
+      xN(`は、${ybgN(G)}まだ笑っているのに、涙をこぼしていた`),{n:"prod_B",f:"cry",l:"fight",t:"…何なの、みんな。私、ここで泣くために一時間もバンデージを巻いてたの？"},
+      {n:"prod_B",f:"cry",l:"fight",t:"もう、みんなに優しくされるお客さんでいたくない"},{n:"prod_B",f:"flustered",l:"fight",t:"ここにいたい。家族として…いい？"},
+      xN("誰も言葉では答えなかった。ただ、前よりもっと強く抱きしめた"),yF("flustered","…それで、あなた。見えたでしょ。私がどれだけ本気か"),
+      xN(`${ybgN(G)}このジムを家族に選んだ · 挑戦クリア · 親密度 +5`)],()=>{AU.startMusic&&AU.startMusic("hub");next&&next();},{bg:"gym_night",look:"fight"});};
   bout();}

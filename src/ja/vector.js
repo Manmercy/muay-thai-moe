@@ -5,8 +5,8 @@
    Ploy wins → she stays · Pailin wins but Ploy's heart is here (stay ≥ 60) → Pailin lets her go · otherwise Ploy keeps her word and
    spends sixteen weeks at Vector, then comes home on her own. Seeds for Arc 4: the green-gold sponsor on Vector's van, a call Pailin won't take.
    Saves that were already in the old two-year Vector story (or with no Ploy in camp) keep that version (G.vec.legacy). */
-TIER.vec={name:"Vector Challenge",win:16000,lose:7000,rep:3};
-TIER.vecfin={name:"Sisters' Bout · Korat Stadium",win:30000,lose:12000,rep:5};
+TIER.vec={name:"ベクター挑戦戦",win:16000,lose:7000,rep:3};
+TIER.vecfin={name:"姉妹対決 · コラートのリング",win:30000,lose:12000,rep:5};
 const VEC_OLD=["y4_pailin_arrive","y4_pailin_sister","y4_pailin_warning","y5_vector_arrive","y5_vector_fighters","y5_vector_contract","y5_vector_challenge","y5_vector_resolve"];
 function vecInit(G){if(G.vec)return G.vec;const seen=k=>!!(G.seen&&G.seen[k]);
   G.vec=(VEC_OLD.some(seen)||arcYear(G,"vector")>=2||!inCamp(G,"ploy")||(G.week||1)>8)?{legacy:1}:{stay:50,start:absWeek(G)};return G.vec;}
@@ -27,7 +27,7 @@ function vecBook(G,a,b,n){const wk=vecWeek(G,a,b,n==="fin"||n==="re"?48:46);if(!
   G.bookings.push({id:`vc${n}_${absWeek(G)}_${a}`,a,b,week:wk,tier,rounds:5,win:T.win,lose:T.lose,vc:n});return wk;}
 /* Ploy's heart: a line only when it moves enough to notice */
 const vecMove=n=>({fx:G=>{const V=G.vec;if(V)V.stay=Math.max(0,Math.min(100,(V.stay??50)+n));}});
-const vecFeel=n=>n>=5?{n:"nar",t:"(Ploy's heart leans toward Sirichai)"}:n<=-5?{n:"nar",t:"(Ploy's heart leans toward Vector)"}:null;
+const vecFeel=n=>n>=5?{n:"nar",t:"（プロイの心がシリチャイに傾いた）"}:n<=-5?{n:"nar",t:"（プロイの心がベクターに傾いた）"}:null;
 const vecThen=(n,arr)=>[vecMove(n),...arr,...(vecFeel(n)?[vecFeel(n)]:[])];
 /* who answers each data challenge: Night takes our best A who isn't Ploy, Vega our best B */
 function vecPair(G,n){const op=G.F[n===1?"vector_A":"vector_B"];if(!op)return null;const div=n===1?"A":"B";
@@ -36,167 +36,167 @@ const vecOdds=(G,p)=>Math.round(Math.max(56,Math.min(88,62+(ovr(G.F[p.b].a)-ovr(
 function vecRecord(G,b,res){const V=G.vec;if(!V)return;V.done=V.done||[];if(V.done.includes(b.id))return;V.done.push(b.id);
   if(b.vc==="fin"){V.fin=res==="W"?"W":"L";return;}if(b.vc==="re"){V.re=res;return;}V["r"+b.vc]=res;if(res==="W")V.stay=Math.min(100,(V.stay??50)+4);}
 function vecResultScene(G,b,win){if(!b||!b.vc||b.vc==="fin")return null;
-  if(b.vc==="re")return win==="A"?[{n:"nar",t:"The final bell. Ploy is standing. Pailin sits against the ropes, laughing. One apiece."},{n:"pailin",f:"happy",t:"…We're even. Next year's the decider."},{n:"ploy",f:"happy",l:"fight",t:"Bring it, Sis."}]
-   :[{n:"nar",t:"Pailin wins again. This time they leave the ring together, and nobody has to move anywhere."},{n:"ploy",f:"pout",l:"fight",t:"Next year."},{n:"pailin",f:"happy",t:"Next year."}];const W=win==="A",me=G.F[b.a],n=b.vc;
-  return W?[{n:"nar",t:`Vector's prediction is still folded in the shorts pocket of ${me.name}. The corner is so damp with sweat the numbers have run.`},
-     {n:"npc",who:n===1?"ナイト":"ヴェガ",t:n===1?"…You changed rhythm in round three. That's nowhere in the file.":"My legs were fine. You just didn't move the way the graph said."},
-     ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",l:"casual",t:"See? Your numbers never count the heart of whoever's in the corner."}]:[])]
-   :[{n:"nar",t:"The referee raises the Vector fighter's hand. Mesa files the prediction without a word. Nobody on Vector's side celebrates, as if they'd known since yesterday."},
-     ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",l:"casual",t:`…${me.name} fought well. Much better than that sheet said.`}]:[])];}
+  if(b.vc==="re")return win==="A"?[{n:"nar",t:"最後の鐘が鳴った。プロイは立ち、パイリンはロープにもたれて座って笑っている。一勝一敗"},{n:"pailin",f:"happy",t:"…これで引き分け。来年、決着をつけましょう"},{n:"ploy",f:"happy",l:"fight",t:"来なよ、姉さん"}]
+   :[{n:"nar",t:"またパイリンの勝ち。今度は二人一緒にリングを下りた。もう誰も、どこへも移らなくていい"},{n:"ploy",f:"pout",l:"fight",t:"来年"},{n:"pailin",f:"happy",t:"来年"}];const W=win==="A",me=G.F[b.a],n=b.vc;
+  return W?[{n:"nar",t:`ベクターの予測の紙はまだ折られたまま、${me.name}のズボンのポケットにある。紙の隅は汗で濡れ、数字がにじんでいた`},
+     {n:"npc",who:n===1?"ナイト":"ヴェガ",t:n===1?"…第三ラウンドでリズムを変えましたね。ファイルのどこにもない動きです":"私の脚はまだ大丈夫です。ただ、相手がグラフ通りに歩いてくれなかっただけで"},
+     ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",l:"casual",t:"ほらね。姉さんの数字は、コーナーにいる人の気持ちを数えたことがない"}]:[])]
+   :[{n:"nar",t:"審判がベクター側の手を上げた。メーサーは何も言わず、予測の紙をファイルにしまった。ベクターの誰も喜ばなかった。昨日から結果を知っていたみたいに"},
+     ...(inCamp(G,"ploy")?[{n:"ploy",f:"happy",l:"casual",t:`…${me.name}いい試合だった。あの紙に書いてあったより、ずっと`}]:[])];}
 
 /* ---------- the scenes ---------- */
 const vecGap=(G,k,w)=>vecSeen(G,k)&&vecW(G)>=w;
 EVENTS.push(
  /* 1 · the van at the gate (week 3) */
  {id:"vec_arrive",pri:4,look:"casual",bg:"camp_day",when:G=>vecOn(G)&&vecW(G)>=3&&!!G.F.pailin&&!isAway(G,"ploy"),steps:[
-  {inject:G=>typeof tgDone==="function"&&tgDone(G)?[{n:"nar",t:"The banner from the Golden Tiger reckoning is still rolled up beside the camp ring. Nobody has had the heart to throw it out."}]:[]},
-  {n:"nar",t:"Seven a.m. A black-and-purple van with Bangkok plates sits motionless at the camp gate. Nobody gets out until Ploy comes back from her morning run."},
-  {n:"nar",t:"On the side of the van is a sponsor sticker that didn't peel off cleanly, leaving a faded green-gold edge in the shape of some kind of tail."},
-  {n:"nar",t:"A woman in a black coat steps out. Long hair tied low. On her left wrist, an old man's watch too big for it."},
-  {n:"ploy",f:"surprised",l:"casual",t:"…Pailin."},
-  {n:"pailin",f:"happy",t:"Eleven forty. Thirty seconds slower than three years ago. The left knee stopped taking full weight from the second bend."},
-  {n:"ploy",f:"angry",l:"casual",t:"You show up and start timing me? Just like Dad."},
-  {n:"pailin",f:"happy",t:"I'm here on business. Not to fight."},
-  {n:"pailin",f:"happy",t:"I'm Pailin, head of Vector Camp in Bangkok. I'd like five minutes with the manager."},
-  {n:"nar",t:"She hands over a purple folder. Ploy's name is on the first page. Under it is a long list: knee surgeon, personal physio, lab, a national fight schedule."},
-  {n:"pailin",f:"happy",t:"The knee Golden Tiger wrecked can't be fixed here. This camp has no machines, no doctors, no money. I'm not blaming anyone. That's just what the numbers say."},
-  {n:"pailin",f:"sad",t:"A knee like that has a few serious years left. I don't want my sister spending them all on a provincial ring."},
-  {n:"coach",t:"…Five minutes, and she's already found three things wrong with my camp."},
-  {n:"nar",t:"Ploy says nothing. Her eyes are on the purple folder, not on her sister.",choice:[
-   {t:"\"This is Ploy's to answer.\"",fx:G=>add(G,"ploy","trust",3),then:vecThen(5,[{n:"ploy",f:"flustered",l:"casual",t:"…Thanks."},
-     {n:"ploy",l:"casual",t:"Leave the folder. I'll read it. Not today."}])},
-   {t:"\"This camp has looked after Ploy's knee just fine.\"",then:vecThen(2,[{n:"pailin",f:"happy",t:"Looked after it with what? Cold towels and tiger balm?"},
-     {n:"nar",t:"Ploy's fist tightens, but she doesn't argue."}])},
-   {t:"Ask to read the folder first",then:vecThen(-4,[{n:"pailin",f:"happy",t:"At least the manager can read numbers."},
-     {n:"nar",t:"Ploy looks at the folder in your hands longer than she should, then goes inside ahead of everyone."}])}]},
-  {n:"nar",t:"Pailin gets back in the van. The purple folder is left on the bench outside. That night the light in Ploy's room stays on until two."},
-  {n:"nar",t:"The next week Vector signs up for the provincial ring all year, bringing Night in Division A and Vega in Division B. A scout called Mesa hands out business cards all over the fight market."}]},
+  {inject:G=>typeof tgDone==="function"&&tgDone(G)?[{n:"nar",t:"黄金虎との決着戦の横断幕は、まだ丸めてリングの横に立てかけてある。誰も捨てる勇気がなかった"}]:[]},
+  {n:"nar",t:"朝七時、バンコクナンバーの黒と紫のバンが、ジムの門の前にじっと停まっていた。誰も降りてこない。プロイが朝のランニングから戻ってくるまでは"},
+  {n:"nar",t:"車の横には、はがしきれなかったスポンサーのステッカーの跡があった。何かの尾のような形の、薄い緑と金の縁が残っている"},
+  {n:"nar",t:"黒いコートの女性が降りてきた。長い髪を低く結び、左の手首には、大きすぎる男物の古い時計"},
+  {n:"ploy",f:"surprised",l:"casual",t:"…パイリン姉さん"},
+  {n:"pailin",f:"happy",t:"十一分四十秒。三年前より三十秒遅い。二つ目のカーブから、左膝に体重を乗せきれていません"},
+  {n:"ploy",f:"angry",l:"casual",t:"来た途端に時間を計るの？父さんにそっくり"},
+  {n:"pailin",f:"happy",t:"用があって来ました。喧嘩しに来たのではありません"},
+  {n:"pailin",f:"happy",t:"パイリンです。バンコクのベクタージムの代表です。マネージャーさんに五分だけお時間をいただきたいです"},
+  {n:"nar",t:"パイリンは紫のファイルを差し出した。一ページ目にはプロイの名前。その下に長い一覧が続く。膝の外科医、専属の理学療法士、ラボ、全国規模の試合日程"},
+  {n:"pailin",f:"happy",t:"黄金虎が壊した膝は、ここでは治せません。機器も、医者も、お金もない。誰かを責めているのではありません。数字がそう言っているだけです"},
+  {n:"pailin",f:"sad",t:"この膝で本気で戦えるのは、あと数年です。それを県の大会で使い切ってほしくないんです"},
+  {n:"coach",t:"…たった五分で、ワシのジムに三つもケチをつけおったな"},
+  {n:"nar",t:"プロイは何も言わなかった。目は姉ではなく、紫のファイルに向いていた",choice:[
+   {t:"「プロイのことは、プロイが自分で答えるよ」",fx:G=>add(G,"ploy","trust",3),then:vecThen(5,[{n:"ploy",f:"flustered",l:"casual",t:"…ありがとう"},
+     {n:"ploy",l:"casual",t:"ファイルは置いていって。読むから。でも、今日じゃない"}])},
+   {t:"「プロイの膝なら、このジムがずっと守ってきたよ」",then:vecThen(2,[{n:"pailin",f:"happy",t:"何で守るんですか。冷たいタオルと、塗り薬ですか"},
+     {n:"nar",t:"プロイは拳を強く握った。それでも、何も言い返さなかった"}])},
+   {t:"先にファイルを読ませてもらう",then:vecThen(-4,[{n:"pailin",f:"happy",t:"少なくとも、マネージャーさんは数字が読めるようですね"},
+     {n:"nar",t:"プロイはあなたの手のファイルを必要以上に長く見つめ、それから先にジムへ入っていった"}])}]},
+  {n:"nar",t:"パイリンは車に乗って去った。紫のファイルはジムの前のベンチに置かれたまま。その夜、プロイの部屋の明かりは二時までついていた"},
+  {n:"nar",t:"翌週、ベクターは県のリングの一年分に出場登録した。Aクラスのナイトと、Bクラスのヴェガも連れて。スカウトのメーサーは、ムエタイ市場中に名刺を配り歩いた"}]},
 
  /* 2 · Night's challenge (week 6) */
  {id:"vec_ch1",pri:3,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",6)&&!!vecPair(G,1)&&!!vecWeek(G,vecPair(G,1).a,"vector_A"),steps:[{inject:G=>vecChallenge(G,1)}]},
 
  /* 3 · the parents come (week 10) */
  {id:"vec_home",pri:4,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_arrive",10)&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"Five a.m. A man with a full head of white hair stands beside the camp's running track, holding a silver stopwatch worn down to bare metal."},
-  {n:"nar",t:"Ploy comes out of the dorm for her run and stops dead."},
-  {n:"ploy",f:"surprised",l:"casual",t:"…Dad."},
-  {n:"npc",who:"Ploy's dad",t:"Run."},
-  {n:"nar",t:"Ploy runs. Nobody tells her how many laps. She runs until her father clicks the watch, and then he doesn't tell her the time."},
-  {n:"nar",t:"Pailin's car is at the gate. Ploy's mom gets out with a three-tier tiffin and a flask of oolong tea."},
-  {n:"npc",who:"プロイの母",t:"I told Pailin not to come yet, but your father got on the bus at ten last night. He wouldn't listen."},
-  {n:"nar",bg:"kitchen",t:"Lunch in the camp kitchen. Nobody mentions the purple folder, until Dad puts down his spoon."},
-  {n:"npc",who:"Ploy's dad",t:"Go stay with your sister. They've got doctors there."},
-  {n:"ploy",f:"sad",l:"casual",t:"Dad, you rode nine hours to say that?"},
-  {n:"npc",who:"Ploy's dad",t:"I don't know how to say long things."},
-  {n:"ploy",f:"sad",l:"casual",t:"When I was ten you didn't say much either. 'Too slow.' 'Again.' 'Not enough.' When Pailin went to Bangkok, you didn't say anything at all."},
-  {n:"ploy",f:"sad",l:"casual",t:"When my knee tore, Dad called to ask how many months the doctor said. …That's all he asked."},
-  {n:"npc",who:"プロイの母",t:"Ploy…"},
-  {n:"nar",t:"Dad gets up from the table and goes to stand out front. Pailin follows him. Mom keeps her head down clearing plates, her hands shaking so hard the tiffin lids clatter."},
-  {n:"nar",bg:"rooftop",t:"That evening, Ploy sits on the gym roof looking at the lights of Chiang Mai, her left leg stretched straight out in front of her."},
-  {n:"ploy",f:"sad",l:"casual",t:"My family's choosing for me again. At ten Dad chose that I'd fight. At fifteen the family chose Golden Tiger because they paid for school."},
-  {n:"ploy",f:"sad",l:"casual",t:"…The worst part is, she might be right. About the knee."},
-  {n:"nar",t:"What do you say?",choice:[
-   {t:"\"I'll talk to your dad myself and get him to stop pressuring you.\"",then:vecThen(-4,[
-     {n:"ploy",f:"sad",l:"casual",t:"Don't. Don't go fight with Dad for me."},{n:"ploy",f:"sad",l:"casual",t:"…Everyone in my life likes to speak for me. Don't you be one more."}])},
-   {t:"\"Go or stay, nobody here will be angry. I just want you to be the one who chooses, for once.\"",fx:G=>add(G,"ploy","trust",5),then:vecThen(8,[
-     {n:"ploy",f:"sad",l:"casual",t:"…Nobody's ever said that to me."},{n:"ploy",l:"casual",t:"Everyone wants me to be something. You're the first one who asked what I want to be."}])},
-   {t:"\"Stay. This camp needs you.\"",fx:G=>add(G,"ploy","bond",3),then:vecThen(1,[
-     {n:"ploy",f:"flustered",l:"casual",t:"…It's nice, being wanted."},{n:"ploy",f:"sad",l:"casual",t:"But Dad wants me, Pailin wants me. I'm tired of being the thing everyone fights over."}])},
-   {t:"\"Go and see Vector first. Decide from the real thing.\"",fx:G=>add(G,"ploy","trust",3),then:vecThen(-4,[
-     {n:"ploy",f:"surprised",l:"casual",t:"…You're not scared I'll go and not come back?"},{n:"ploy",f:"sad",l:"casual",t:"You make it sound so easy."}])}]},
-  {n:"nar",t:"The van leaves the next morning before dawn. On the bench outside the camp sits one flask of oolong tea. No note."}]},
+  {n:"nar",t:"朝五時、髪の真っ白な男の人が、ジムのランニングコースの横に立っていた。手には、塗装がはげて地金の見える銀色のストップウォッチ"},
+  {n:"nar",t:"寮から走って出てきたプロイが、ちょうど出くわして、その場で立ち止まった"},
+  {n:"ploy",f:"surprised",l:"casual",t:"…父さん"},
+  {n:"npc",who:"プロイの父",t:"走れ"},
+  {n:"nar",t:"プロイは走った。何周とも言われないまま、お父さんが時計を押すまで走り続けた。お父さんは、タイムを言わなかった"},
+  {n:"nar",t:"パイリンは門のところに車を停めていた。プロイのお母さんが、三段の弁当箱と烏龍茶の水筒を持って降りてきた"},
+  {n:"npc",who:"プロイの母",t:"パイリンにはまだ行かないでって言ったのよ。でもお父さんが、夜の十時から車に乗っちゃって。止めても聞かないの"},
+  {n:"nar",bg:"kitchen",t:"ジムの食堂での昼食。お父さんがスプーンを置くまで、誰も紫のファイルのことを口にしなかった"},
+  {n:"npc",who:"プロイの父",t:"姉さんのところへ行け。あそこには医者がいる"},
+  {n:"ploy",f:"sad",l:"casual",t:"九時間も車に乗って、言いに来たのはそれだけ？"},
+  {n:"npc",who:"プロイの父",t:"父さんは、長く話せん"},
+  {n:"ploy",f:"sad",l:"casual",t:"十歳の時も長くは話さなかったよね。「遅い」「もう一回」「まだ足りん」。パイリン姉さんがバンコクへ行った時も、何も言わなかった"},
+  {n:"ploy",f:"sad",l:"casual",t:"私の膝が切れた時、電話してきて、医者は何か月と言ったかって聞いた…それだけだった"},
+  {n:"npc",who:"プロイの母",t:"プロイ…"},
+  {n:"nar",t:"お父さんは席を立ち、ジムの前に出ていった。パイリンがあとを追う。お母さんはうつむいて皿を片づけた。手が震えて、弁当箱のふたがかちゃかちゃ鳴っていた"},
+  {n:"nar",bg:"rooftop",t:"その夜、プロイは練習場の屋根に座って、チェンマイの街の明かりを見ていた。左膝をまっすぐ前に伸ばして"},
+  {n:"ploy",f:"sad",l:"casual",t:"また家族が私の代わりに選んだ。十歳の時は、父さんが私は戦うんだって決めた。十五歳の時は、奨学金が出るからって、家が黄金虎へ行かせた"},
+  {n:"ploy",f:"sad",l:"casual",t:"…嫌なのは、パイリン姉さんの言う通りかもしれないってこと。膝のことは"},
+  {n:"nar",t:"何て言う？",choice:[
+   {t:"「プロイを追い詰めるのはやめてって、お父さんに話してくる」",then:vecThen(-4,[
+     {n:"ploy",f:"sad",l:"casual",t:"だめ。私の代わりに父さんと喧嘩しないで"},{n:"ploy",f:"sad",l:"casual",t:"…私の人生にいる人は、みんな私の代わりに話したがる。あなたまで、そうならないで"}])},
+   {t:"「行っても残っても、ジムは怒らないよ。ただ一度くらい、プロイに自分で選んでほしい」",fx:G=>add(G,"ploy","trust",5),then:vecThen(8,[
+     {n:"ploy",f:"sad",l:"casual",t:"…そんなふうに言ってくれた人、今までいなかった"},{n:"ploy",l:"casual",t:"みんな、私に何かになってほしがる。何になりたいかって聞いてくれたのは、あなたが初めて"}])},
+   {t:"「残ってよ。このジムにはプロイが必要なんだ」",fx:G=>add(G,"ploy","bond",3),then:vecThen(1,[
+     {n:"ploy",f:"flustered",l:"casual",t:"…嬉しいよ。必要だって言ってもらえるのは"},{n:"ploy",f:"sad",l:"casual",t:"でも父さんも必要だって言うし、パイリン姉さんも必要だって言う。みんなが取り合う物でいるのに、疲れた"}])},
+   {t:"「先にベクターを見に行ってもいいよ。本物を見て決めればいい」",fx:G=>add(G,"ploy","trust",3),then:vecThen(-4,[
+     {n:"ploy",f:"surprised",l:"casual",t:"…行ったまま、帰ってこなくなるって怖くないの？"},{n:"ploy",f:"sad",l:"casual",t:"簡単に言うね"}])}]},
+  {n:"nar",t:"翌朝、バンは空が白む前に出ていった。ジムの前のベンチに、烏龍茶の水筒が一つ置いてあった。書き置きはなかった"}]},
 
  /* 4 · the lab in Bangkok (week 14) */
  {id:"vec_lab",pri:4,look:"casual",bg:"vector_lab",when:G=>vecOn(G)&&vecGap(G,"vec_home",14)&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"Vector's lab, fourteenth floor, central Bangkok. The air-con is so cold Ploy pulls her sleeves over her hands. Pailin shows them every room herself."},
-  {n:"nar",t:"Ploy runs on a treadmill watched by six motion-capture cameras. Ten minutes later the screen shows her left knee as an orange line, three degrees off as her foot lands."},
-  {n:"pailin",f:"happy",t:"Those three degrees are why you hurt after every fight. Surgery fixes it. Six months of rehab, and you'll have six more years of fighting instead of three."},
-  {n:"nar",t:"Ploy stares at the screen. In her whole life nobody has ever explained her knee in this much detail."},
-  {n:"nar",t:"In the next room, Vega sits with her ankle in an ice bucket. A staff member stands over her holding a tablet."},
-  {n:"npc",who:"Vector staff",show:[{id:"npc:vector_vega"}],t:"Inflammation's not in the red. She can spar two more rounds."},
-  {n:"ploy",f:"sad",l:"casual",t:"…I've heard that line before. At Golden Tiger, the night before my knee went."},
-  {n:"pailin",f:"angry",t:"Vega, out of the bucket. No sparring today."},
-  {n:"pailin",f:"sad",t:"A number that isn't red doesn't mean it doesn't hurt. I've told the team a hundred times."},
-  {n:"nar",t:"While Pailin talks to the staff, Mesa walks past, stops beside you for half a second, and leaves a folded sheet of paper on the table."},
-  {n:"nar",t:"It's a list of eleven provincial fighters. Every name is crossed out. The last column reads 'Withdrawn: failed testing · data retained under clause 9'."},
-  {n:"nar",t:"Ploy is still staring at the image of her own knee. What do you do?",choice:[
-   {t:"Tell Ploy straight that the machines here are far better than ours",fx:G=>add(G,"ploy","trust",4),then:vecThen(3,[
-     {n:"ploy",f:"surprised",l:"casual",t:"…You just admit it, like that?"},{n:"ploy",l:"casual",t:"My sister has never once admitted anyone else had something better."}])},
-   {t:"Hand Mesa's list to Ploy",fx:G=>{add(G,"ploy","trust",-1);add(G,"pailin","bond",-2);},then:vecThen(5,[
-     {n:"ploy",f:"angry",l:"casual",t:"Eleven people."},{n:"ploy",f:"sad",l:"casual",t:"…I'll ask Pailin myself. Nobody needs to carry evidence to me."}])},
-   {t:"Keep the list for now. Let Ploy see everything with her own eyes",fx:G=>{add(G,"ploy","trust",3);G.vec.list=1;},then:vecThen(4,[
-     {n:"nar",t:"Ploy spends another hour walking the lab, asking about every machine, and the last room she stops in front of is Vega's ice bucket."},
-     {n:"ploy",f:"sad",l:"casual",t:"They don't make you train hurt here. …They just measure until they find a reason you can."}])}]},
-  {n:"nar",t:"On the way out, Pailin walks them to the lift. The phone in her hand buzzes twice. The screen says 'Sponsor'. She declines the call."},
-  {n:"pailin",f:"happy",t:"Fighters' rooms are on the twelfth floor. The end room is empty. I haven't let anyone have it."}]},
+  {n:"nar",t:"バンコクの真ん中、十四階のベクターのラボ。冷房が強くて、プロイは袖を手の先まで引っぱった。パイリンが自分で全部の部屋を案内した"},
+  {n:"nar",t:"プロイは動きを測るカメラが六台ついたランニングマシンで走った。十分後、画面に左膝がオレンジの線で映った。着地の時、曲がる角度が三度ずれている"},
+  {n:"pailin",f:"happy",t:"この三度のせいで、毎試合あとに痛むんです。手術で治せます。リハビリに六か月。そうすれば、残り三年ではなく、あと六年戦えます"},
+  {n:"nar",t:"プロイは画面をじっと見つめた。自分の膝をこんなに細かく説明してくれた人は、今まで一人もいなかった"},
+  {n:"nar",t:"次の部屋では、ヴェガが氷のバケツに足首を入れて座っていた。スタッフが一人、タブレットを持って立っている"},
+  {n:"npc",who:"ベクターのスタッフ",show:[{id:"npc:vector_vega"}],t:"炎症の値はまだ赤じゃない。スパーリング、あと二ラウンドいけるよ"},
+  {n:"ploy",f:"sad",l:"casual",t:"…その言葉、聞いたことがある。黄金虎で。膝が切れる前の晩に"},
+  {n:"pailin",f:"angry",t:"ヴェガ、バケツから出て。今日はスパーリングなしです"},
+  {n:"pailin",f:"sad",t:"数字が赤くないことは、痛くないという意味ではありません。チームには百回も言っています"},
+  {n:"nar",t:"パイリンがスタッフと話している間に、メーサーが通りかかり、あなたの横で半秒止まって、折った紙を机に置いていった"},
+  {n:"nar",t:"地方出身の選手十一人の名簿だった。どの名前も線で消されている。最後の欄には「退団 ― 検査不合格 · データは契約第九条により保存を継続」"},
+  {n:"nar",t:"プロイはまだ自分の膝の映像を見ている。どうする？",choice:[
+   {t:"ここの機器はうちのジムよりずっといいと、正直にプロイに言う",fx:G=>add(G,"ploy","trust",4),then:vecThen(3,[
+     {n:"ploy",f:"surprised",l:"casual",t:"…あっさり認めるんだ"},{n:"ploy",l:"casual",t:"パイリン姉さんは、人のもののほうがいいなんて、一度も認めたことがないのに"}])},
+   {t:"メーサーの名簿をプロイに見せる",fx:G=>{add(G,"ploy","trust",-1);add(G,"pailin","bond",-2);},then:vecThen(5,[
+     {n:"ploy",f:"angry",l:"casual",t:"十一人"},{n:"ploy",f:"sad",l:"casual",t:"…パイリン姉さんには、私が自分で聞く。誰かに証拠を持ってきてもらわなくていい"}])},
+   {t:"名簿はしまっておいて、プロイに全部を自分の目で見てもらう",fx:G=>{add(G,"ploy","trust",3);G.vec.list=1;},then:vecThen(4,[
+     {n:"nar",t:"プロイはもう一時間ラボを見て回り、機器のことを全部聞いて、最後にヴェガの氷のバケツの前で立ち止まった"},
+     {n:"ploy",f:"sad",l:"casual",t:"ここでは、痛い時に練習を続けろとは命令しない…続けていい理由が見つかるまで、測るだけなんだ"}])}]},
+  {n:"nar",t:"帰り際、パイリンはエレベーターまで見送りに来た。手の中の携帯が二回震え、画面に「スポンサー」と出た。パイリンは電話を切った"},
+  {n:"pailin",f:"happy",t:"十二階の選手寮。いちばん端の部屋が空いています。まだ誰も入れていません"}]},
 
  /* 5 · Vega's challenge (week 17) */
  {id:"vec_ch2",pri:3,look:"casual",bg:"night",when:G=>vecOn(G)&&vecGap(G,"vec_lab",17)&&vecSeen(G,"vec_ch1")&&!!vecPair(G,2)&&!!vecWeek(G,vecPair(G,2).a,"vector_B"),steps:[{inject:G=>vecChallenge(G,2)}]},
 
  /* 6 · the contract and the price (week 21) */
  {id:"vec_offer",pri:4,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_lab",21)&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"A black-and-purple envelope arrives at the manager's office. Inside is the full contract and one undated cheque."},
-  {n:"nar",t:"Compensation to her current camp: three hundred thousand baht."},
-  {n:"pailin",f:"happy",t:"(Letter) A small camp losing a fighter should be compensated. I'm not buying my sister. I'm paying for the time this camp spent looking after her."},
-  {n:"coach",t:"Three hundred thousand. …Grandpa Chai turned down money like this once. I was young. I argued with him all night."},
-  {n:"nar",t:"The office door is ajar. The manager has no idea how long Ploy has been standing outside.",choice:[
-   {t:"Tear the cheque up on the spot. \"This camp doesn't sell people.\"",fx:G=>add(G,"ploy","bond",4),then:vecThen(8,[
-     {n:"nar",t:"The cheque comes apart in two pieces. The door swings open. Ploy is standing right there."},
-     {n:"ploy",f:"sad",l:"casual",t:"You tore it too fast. You didn't even ask me if I wanted to go."},
-     {n:"ploy",f:"flustered",l:"casual",t:"…But thanks. For not hesitating."}])},
-   {t:"\"Money has nothing to do with it. Ploy decides.\"",fx:G=>add(G,"ploy","trust",4),then:vecThen(6,[
-     {n:"nar",t:"The door opens. Ploy walks in, picks up the cheque, looks at it, and slides it back into the envelope."},
-     {n:"ploy",l:"casual",t:"Pailin priced me at three hundred thousand. …Dad would probably say it's not enough."},
-     {n:"ploy",f:"happy",l:"casual",t:"Put it in the drawer for now. I haven't answered anyone yet. Including myself."}])},
-   {t:"Say nothing. Look at the cheque too long",fx:G=>{add(G,"ploy","bond",-5);G.vec.hes=1;},then:vecThen(-12,[
-     {n:"nar",t:"Footsteps move away from the door. The manager looks up just in time to see the end of Ploy's ponytail."},
-     {n:"coach",t:"…Don't go after her now. I made that mistake once too."}])}]}]},
+  {n:"nar",t:"黒と紫の封筒がマネージャー室に届いた。中には契約書の全文と、まだ日付のない小切手が一枚"},
+  {n:"nar",t:"所属ジムへの補償金、三十万バーツ"},
+  {n:"pailin",f:"happy",t:"（手紙）小さなジムが選手を一人失うのですから、補償を受け取るべきです。妹を買うのではありません。妹を見てくださった時間への支払いです"},
+  {n:"coach",t:"三十万か…チャイじいさんも昔、こういう金を断ったことがある。ワシもまだ若くてな、一晩中言い争ったもんだ"},
+  {n:"nar",t:"部屋のドアは少し開いていた。プロイがいつから外に立っていたのか、あなたは知らない",choice:[
+   {t:"その場で小切手を破る。「このジムは人を売らない」",fx:G=>add(G,"ploy","bond",4),then:vecThen(8,[
+     {n:"nar",t:"小切手は真っ二つになった。ドアが開き、そこにプロイが立っていた"},
+     {n:"ploy",f:"sad",l:"casual",t:"破るの早すぎ。私が行きたいかどうか、まだ聞いてもないのに"},
+     {n:"ploy",f:"flustered",l:"casual",t:"…でも、ありがとう。少しも迷わないでくれて"}])},
+   {t:"「お金は関係ない。プロイに決めてもらう」",fx:G=>add(G,"ploy","trust",4),then:vecThen(6,[
+     {n:"nar",t:"ドアが開いてプロイが入ってきた。小切手を手に取って眺め、封筒に戻した"},
+     {n:"ploy",l:"casual",t:"パイリン姉さんは、私に三十万って値段をつけたんだ…父さんなら、まだ足りんって言うだろうな"},
+     {n:"ploy",f:"happy",l:"casual",t:"引き出しにしまっておいて。まだ誰にも答えてないから。自分にも"}])},
+   {t:"黙ったまま、小切手を見つめすぎる",fx:G=>{add(G,"ploy","bond",-5);G.vec.hes=1;},then:vecThen(-12,[
+     {n:"nar",t:"足音がドアから遠ざかっていった。顔を上げた時には、もうプロイの髪の先しか見えなかった"},
+     {n:"coach",t:"…今は追わんでいい。ワシもな、昔これで間違えたことがある"}])}]}]},
 
  /* 7 · the night the sisters say it all (week 25) */
  {id:"vec_storm",pri:5,look:"casual",bg:"camp_rain",when:G=>vecOn(G)&&vecGap(G,"vec_offer",25)&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"Heavy rain since dusk. The black-and-purple van pulls up at the gate unannounced. Pailin gets out without an umbrella."},
-  {n:"pailin",f:"angry",t:"Last fight you threw your left knee while it was swollen. I watched the clip. How does this camp let you do that?"},
-  {n:"ploy",f:"angry",l:"casual",t:"I chose it. Here I get to choose."},
-  {n:"pailin",f:"angry",t:"So you choose to wreck yourself slowly instead of letting me help?"},
-  {n:"ploy",f:"sad",l:"casual",t:"Help? You went to Bangkok when I was thirteen and left me with Dad and his stopwatch. Five a.m. every morning, for over ten years. You never came back to watch one fight."},
-  {n:"ploy",f:"sad",l:"casual",t:"When my knee tore, Golden Tiger ripped up my contract in a single day. Where were you?"},
-  {n:"nar",t:"Pailin is silent a long time. Rain runs from the ends of her hair and drips onto the face of Dad's watch."},
-  {n:"pailin",f:"sad",t:"Your knee surgery. Ninety-four thousand baht. Mom told you it was her savings, didn't she?"},
+  {n:"nar",t:"日が暮れてからの大雨。黒と紫のバンが、約束もなくジムの前に停まった。パイリンが傘も差さずに降りてきた"},
+  {n:"pailin",f:"angry",t:"前の試合、腫れている左膝で戦いましたね。映像を見ました。このジムは、どうしてそんなことをさせるんですか"},
+  {n:"ploy",f:"angry",l:"casual",t:"私が選んだ。ここでは、自分で選べる"},
+  {n:"pailin",f:"angry",t:"私に助けさせるより、ゆっくり自分を壊すほうを選ぶというんですか"},
+  {n:"ploy",f:"sad",l:"casual",t:"助ける？姉さんは私が十三歳の時にバンコクへ行った。父さんとストップウォッチと一緒に私を置いて。毎朝五時、十年以上。一度だって試合を見に来なかった"},
+  {n:"ploy",f:"sad",l:"casual",t:"私の膝が切れた時、黄金虎は一日で契約を破り捨てた。姉さんはどこにいたの"},
+  {n:"nar",t:"パイリンは長く黙っていた。雨が髪の先を伝い、父の時計の文字盤に落ちた"},
+  {n:"pailin",f:"sad",t:"あなたの膝の手術代は九万四千バーツ。お母さんは、自分の貯金だと言ったでしょう？"},
   {n:"ploy",f:"surprised",l:"casual",t:"…"},
-  {n:"pailin",f:"sad",t:"A PE teacher's salary can't feed two fighters, Ploy. I quit at eighteen and took a lab job in Bangkok because there was someone better than me in the house. I didn't get back in the ring until I had a camp of my own."},
-  {n:"pailin",f:"sad",t:"I never came to a single fight because if I had, I'd have wanted to fight again."},
-  {n:"nar",t:"Ploy turns and walks out into the rain. Nobody follows. Pailin stands under the eaves until the van has to honk for her."},
-  {n:"nar",bg:"rooftop",t:"One a.m. The rain has stopped. Ploy sits in the same spot on the gym roof, soaked through."},
-  {n:"ploy",f:"sad",l:"casual",t:"I was angry at Pailin for over ten years. Angry at the person who paid for my knee."},
-  {n:"ploy",f:"sad",l:"casual",t:"If I go to Vector, it'd be like paying off a debt. …Sounds reasonable, doesn't it."},
-  {n:"nar",t:"What do you say?",choice:[
-   {t:"\"Sisters don't pay back a debt by handing over a whole life.\"",fx:G=>add(G,"ploy","trust",4),then:vecThen(8,[
-     {n:"ploy",f:"sad",l:"casual",t:"…Pailin didn't even ask to be paid back. She just wanted her little sister's knee to be okay."},{n:"ploy",l:"casual",t:"I have to find a way to thank her that isn't throwing myself away."}])},
-   {t:"\"Nobody's taking you anywhere. I won't let them.\"",then:vecThen(-5,[
-     {n:"ploy",f:"sad",l:"casual",t:"…There. You sound exactly like Pailin."},{n:"ploy",f:"sad",l:"casual",t:"Everyone wants to keep me somewhere. Just different places."}])},
-   {t:"\"The camp will help find the money to pay Pailin back.\"",then:vecThen(2,[
-     {n:"ploy",f:"sad",l:"casual",t:"Money's the easy part."},{n:"ploy",f:"sad",l:"casual",t:"…The hard part is the ten-odd years I was angry at the wrong person."}])},
-   {t:"\"If going makes your heart lighter, then go.\"",fx:G=>add(G,"ploy","trust",2),then:vecThen(-6,[
-     {n:"ploy",f:"sad",l:"casual",t:"…Lighter?"},{n:"nar",t:"Ploy gives a short laugh. She isn't amused at all."}])}]}]},
+  {n:"pailin",f:"sad",t:"体育教師の給料では、選手を二人は養えないんです、プロイ。私は十八歳で試合をやめて、バンコクのラボで働きました。家に、私より強い子がいたからです。もう一度リングに上がれたのは、自分のジムを持ってからでした"},
+  {n:"pailin",f:"sad",t:"一度も見に行かなかったのは、見たら、自分が戦いたくなってしまうからです"},
+  {n:"nar",t:"プロイは背を向けて、雨の中へ出ていった。誰も追わなかった。パイリンは、バンがクラクションを鳴らすまで軒下に立っていた"},
+  {n:"nar",bg:"rooftop",t:"夜中の一時。雨はやんだ。プロイはずぶ濡れのまま、練習場の屋根のいつもの場所に座っていた"},
+  {n:"ploy",f:"sad",l:"casual",t:"十年以上、パイリン姉さんを怒ってた。膝のお金を出してくれた人を、怒ってた"},
+  {n:"ploy",f:"sad",l:"casual",t:"ベクターに行けば、借りを返せるのかも…そう聞くと、筋は通ってるよね"},
+  {n:"nar",t:"何て言う？",choice:[
+   {t:"「姉妹なんだから、人生を丸ごと渡して借りを返さなくてもいいんだよ」",fx:G=>add(G,"ploy","trust",4),then:vecThen(8,[
+     {n:"ploy",f:"sad",l:"casual",t:"…姉さんも、返してとは言ってない。ただ、妹の膝を治したいだけ"},{n:"ploy",l:"casual",t:"お礼の仕方を見つけないと。自分を捨てるんじゃない方法で"}])},
+   {t:"「プロイは誰にも渡さない。許さないよ」",then:vecThen(-5,[
+     {n:"ploy",f:"sad",l:"casual",t:"…ほら。それ、パイリン姉さんにそっくり"},{n:"ploy",f:"sad",l:"casual",t:"みんな私をどこかにしまっておきたがる。場所が違うだけ"}])},
+   {t:"「パイリンに返すお金なら、ジムも一緒に集めるよ」",then:vecThen(2,[
+     {n:"ploy",f:"sad",l:"casual",t:"お金はいちばん簡単な部分だよ"},{n:"ploy",f:"sad",l:"casual",t:"…難しいのは、十年以上、怒る相手を間違えてたこと"}])},
+   {t:"「行って気持ちが軽くなるなら、行きなよ」",fx:G=>add(G,"ploy","trust",2),then:vecThen(-6,[
+     {n:"ploy",f:"sad",l:"casual",t:"…軽くなる、か"},{n:"nar",t:"プロイは短く笑った。少しも楽しそうではなかった"}])}]}]},
 
  /* 8 · mother comes alone (week 29) */
  {id:"vec_mom",pri:4,look:"casual",bg:"camp_day",when:G=>vecOn(G)&&vecGap(G,"vec_storm",29)&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"Saturday afternoon, Ploy's mom steps off the coach at the market stop alone, with a tea flask and a bag of pork cracklings. She told no one she was coming."},
-  {n:"nar",t:"Inside, Ploy is running six primary-school kids through pad kicks. One misses and lands on her bottom. Ploy laughs so loud the whole line laughs with her."},
-  {n:"npc",who:"Trainee",show:[{id:"ploy",l:"casual",f:"happy"}],t:"Tall Big Sister! Again! One more time!"},
-  {n:"nar",t:"Mom stands behind the fence for a long time and won't come in, until the manager walks out to her."},
-  {n:"npc",who:"プロイの母",t:"I haven't heard her laugh in training since she was ten."},
-  {n:"npc",who:"プロイの母",t:"Her father isn't cruel. He's scared. When Pailin quit, he kept her first pair of gloves under the bed. They're still there."},
-  {n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"I don't know which place is better. Doctors, machines, I don't understand any of that. I only know that here, my girl can laugh."},
-  {n:"nar",t:"What do you do?",choice:[
-   {t:"Invite her in to sit close and watch Ploy teach",fx:G=>{G.vec.mom=1;add(G,"ploy","bond",3);},then:vecThen(6,[
-     {n:"nar",t:"Ploy turns and sees her mother sitting by the mat. Her kick freezes half a beat."},{n:"ploy",f:"flustered",l:"casual",t:"…Mom, how long have you been here? Why didn't you say?"},
-     {n:"npc",who:"プロイの母",t:"Tell her I'm here and she'll stop laughing."}])},
-   {t:"Ask her to come and watch Ploy fight one more time",fx:G=>{G.vec.mom=1;},then:vecThen(5,[
-     {n:"npc",who:"プロイの母",t:"I stopped watching her fight years ago. My heart couldn't take it."},{n:"npc",who:"プロイの母",t:"…But if there's ever a fight my girl takes because she wants to, I'll sit in the front row."}])},
-   {t:"Tell Mom that Ploy is happier here than at home",then:vecThen(-4,[
-     {n:"npc",who:"プロイの母",t:"…I know. You don't have to tell me."},{n:"nar",t:"Mom turns back toward the coach stop, the tea flask still in her hand. She doesn't leave it for anyone."}])},
-   {t:"Let her keep watching quietly",then:vecThen(3,[{n:"nar",t:"Mom watches until the last kid has gone home, then leaves the tea flask at the guard hut without saying a word to her daughter."}])}]}]},
+  {n:"nar",t:"土曜の午後。プロイのお母さんが市場前の停留所で、一人で長距離バスを降りた。お茶の水筒と、豚皮揚げの袋を持って。来ることは誰にも言っていなかった"},
+  {n:"nar",t:"ジムではプロイが、六人の小学生のミット蹴りを見ていた。一人が空振りして尻もちをつき、プロイが大きな声で笑うと、列の子どもたちもつられて笑った"},
+  {n:"npc",who:"練習生の子",show:[{id:"ploy",l:"casual",f:"happy"}],t:"背の高いお姉ちゃん！もう一回！もう一回やらせて！"},
+  {n:"nar",t:"お母さんは柵の外から長いこと見ていて、中に入ろうとしなかった。あなたが迎えに出ていくまで"},
+  {n:"npc",who:"プロイの母",t:"あの子が練習しながら笑う声なんて、十歳の時から聞いてなかったわ"},
+  {n:"npc",who:"プロイの母",t:"お父さんはひどい人じゃないの。怖いのよ。パイリンが試合をやめた時のグローブ、最初の一組を、今でもベッドの下にしまってるんだから"},
+  {n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"どっちがいいのか、私にはわからないわ。お医者さんも機械もさっぱり。わかるのは、ここにいると、うちの子が笑えるってことだけ"},
+  {n:"nar",t:"どうする？",choice:[
+   {t:"中に入って、子どもに教えるプロイを近くで見ませんかと誘う",fx:G=>{G.vec.mom=1;add(G,"ploy","bond",3);},then:vecThen(6,[
+     {n:"nar",t:"プロイが振り返ってマットの端のお母さんに気づき、蹴りが半拍止まった"},{n:"ploy",f:"flustered",l:"casual",t:"…母さん、いつ来たの。どうして言わないの"},
+     {n:"npc",who:"プロイの母",t:"言ったら、笑うのをやめちゃうでしょう"}])},
+   {t:"もう一度プロイの試合を見に来てほしいと頼む",fx:G=>{G.vec.mom=1;},then:vecThen(5,[
+     {n:"npc",who:"プロイの母",t:"娘の試合は、もう何年も見てないの。心臓が持たなくて"},{n:"npc",who:"プロイの母",t:"…でも、あの子が自分で戦いたくて戦う試合があったら、一番前に座るわ"}])},
+   {t:"プロイは実家よりここのほうが幸せだと伝える",then:vecThen(-4,[
+     {n:"npc",who:"プロイの母",t:"…わかってる。言わなくてもいいのよ"},{n:"nar",t:"お母さんは停留所のほうへ引き返していった。お茶の水筒は手に持ったまま、誰にも預けなかった"}])},
+   {t:"お母さんが静かに見ているのを、そのままにしておく",then:vecThen(3,[{n:"nar",t:"お母さんは子どもたちが全員帰るまで見ていて、お茶の水筒を守衛所に預けた。娘には一言も声をかけずに"}])}]}]},
 
  /* 9 · Pailin calls it: the sisters fight in Korat (week 33) */
  {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},
@@ -211,38 +211,38 @@ EVENTS.push(
 
 function vecChallenge(G,n){const p=vecPair(G,n),me=G.F[p.a],op=G.F[p.b],odds=vecOdds(G,p),V=G.vec,prev=V.r1;
   const head=n===1?[
-    {n:"nar",t:"Mesa, Vector's scout, is waiting at the camp gate with one clear envelope. Inside is a single printed sheet."},
-    {n:"npc",who:"メーサー",t:`The boss sent a challenge. Night wants to fight ${me.name} …and she sent this too.`},
-    {n:"nar",t:`At the top it says 'Prediction'. Underneath are two graphs and one line in big type: ${me.name} loses ${odds}%`},
-    {n:"npc",who:"ナイト",t:"I'm from a little camp in Ubon. My old coach never had time to tell me where I went wrong. Vector's machines tell me everything. …I'm not looking down on anyone. Just telling you."},
-    ...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:"Pailin sent those numbers more for me than for you lot. She wants me to see this camp lose."}]:[])]
-   :[{n:"nar",t:"Friday night, another clear envelope is tucked into the camp gate. The writing on it is Vega's, round and childlike."},
-    {n:"npc",who:"ヴェガ",t:`(Note) I'd like to fight ${me.name}. My ankle's healed. The boss wouldn't let me spar until it really was. …Please tell Ploy thank you.`},
-    {n:"nar",t:`The prediction is attached as before: ${me.name} loses ${odds}%`},
-    ...(prev==="W"?[{n:"nar",t:"In the bottom corner, Pailin has added in her own hand: 'Last time the numbers were wrong. This time they're adjusted.'"}]:prev==="L"?[{n:"nar",t:"In the bottom corner, Pailin has added in her own hand: 'Last time it was right. This time it will be too.'"}]:[])];
-  return [...head,{choice:[{t:`挑戦を受ける：${me.name} 対 ${op.name}`,fx:G2=>{const wk=vecBook(G2,p.a,p.b,n);if(!wk){delete G2.seen["vec_ch"+n];}},then:[{n:"nar",t:`(${TIER.vec.name} · within six weeks · win purse ฿${TIER.vec.win.toLocaleString()})`},
-      {n:"coach",t:"Keep that prediction safe. When we win, we're framing it."}]},
-    {t:"Decline. Let the numbers do all the talking",fx:G2=>{G2.rep=Math.max(0,G2.rep-1.5);},then:vecThen(-3,[{n:"nar",t:"A Bangkok fight page posts the prediction with the line 'Provincial camp won't touch the data.' The whole market shares it."}])}]}];}
+    {n:"nar",t:"ベクターのスカウト、メーサーが、透明な封筒を一つ持ってジムの前で待っていた。中には印刷された紙が一枚"},
+    {n:"npc",who:"メーサー",t:`代表から挑戦状です。ナイトの指名は、${me.name}です…それと、これも預かってきました`},
+    {n:"nar",t:`紙の上には「予測結果」とある。その下にグラフの線が二本、そして大きな数字が一行：${me.name}敗北 ${odds}%`},
+    {n:"npc",who:"ナイト",t:"私はウボンの小さなジムの出です。昔の先生は忙しくて、どこで間違えたのか教えてくれる時間がありませんでした。ベクターの機械は全部教えてくれます…ばかにしてるんじゃなくて、ただの話です"},
+    ...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:"あの数字は、みんなより私に見せるために送ってきたんだよ。このジムが負けるところを、私に見せたいの"}]:[])]
+   :[{n:"nar",t:"金曜の夜、また透明な封筒がジムの門に挟んであった。封筒の字はヴェガのもの。子どもが書いたような丸い字だ"},
+    {n:"npc",who:"ヴェガ",t:`（メモ）私の相手は、${me.name}さんがいいです。足首は治りました。代表は、完全に治るまでスパーリングをさせてくれませんでした…プロイさんに、ありがとうって伝えてください`},
+    {n:"nar",t:`予測の紙は今回も入っていた：${me.name}敗北 ${odds}%`},
+    ...(prev==="W"?[{n:"nar",t:"紙の下の隅に、パイリンの字で書き足してある。「前回は数字が外れました。今回は調整済みです」"}]:prev==="L"?[{n:"nar",t:"紙の下の隅に、パイリンの字で書き足してある。「前回は当たりました。今回も当たります」"}]:[])];
+  return [...head,{choice:[{t:`挑戦を受ける：${me.name} 対 ${op.name}`,fx:G2=>{const wk=vecBook(G2,p.a,p.b,n);if(!wk){delete G2.seen["vec_ch"+n];}},then:[{n:"nar",t:`(${TIER.vec.name} · 六週間以内 · 勝利ボーナス ฿${TIER.vec.win.toLocaleString()})`},
+      {n:"coach",t:"予測の紙は大事に取っておく。勝ったら額に入れよう"}]},
+    {t:"受けない。数字にだけしゃべらせておく",fx:G2=>{G2.rep=Math.max(0,G2.rep-1.5);},then:vecThen(-3,[{n:"nar",t:"バンコクのムエタイページが「県のジムはデータに触れる勇気なし」と書いて予測の紙を投稿し、市場中に拡散された"}])}]}];}
 
 function vecFinalSteps(G){const V=G.vec;V.finOn=1;
-  if(V.reTry)return [{n:"nar",t:"A black-and-purple envelope arrives at the camp. One sheet inside: a date, a ring and two names."},{n:"ploy",f:"sad",l:"casual",t:"…You went and asked her, didn't you?"},
-   ...(["kati","mali","rin","fah"].some(id=>vg(G,id))?[{n:["fah","kati","mali","rin"].find(id=>vg(G,id)),l:"casual",f:"flustered",t:"…We didn't ask for you. We asked for ourselves."}]:[]),
-   {n:"ploy",f:"happy",l:"casual",t:"This whole camp really is bad at lying."},
+  if(V.reTry)return [{n:"nar",t:"黒と紫の封筒がジムに届いた。中には紙が一枚だけ。日付とリング、そして二つの名前が書いてある"},{n:"ploy",f:"sad",l:"casual",t:"…みんなで姉さんに頼みに行ったんでしょ"},
+   ...(["kati","mali","rin","fah"].some(id=>vg(G,id))?[{n:["fah","kati","mali","rin"].find(id=>vg(G,id)),l:"casual",f:"flustered",t:"…プロイの代わりに頼んだんじゃないよ。自分のために頼んだの"}]:[]),
+   {n:"ploy",f:"happy",l:"casual",t:"ほんと、ジム中みんな嘘が下手だね"},
    {fx:G2=>{const V2=G2.vec,wk=vecBook(G2,"ploy","pailin","fin");if(!wk){V2.finOn=0;V2.finNext=absWeek(G2)+1;}else V2.finWk=wk;}},
-   {inject:G2=>G2.vec.finOn?[{n:"nar",t:`(${TIER.vecfin.name} · rematch · Ploy vs Pailin · five rounds)`}]:[]}];
-  return [{n:"nar",t:"Pailin drives herself. No crew, no folder, no tablet. She stands in the middle of the empty camp ring."},
-   {n:"pailin",f:"angry",t:"Ploy, I've talked all year. Numbers, machines, doctors. You listened to all of it, and you still haven't answered."},
-   {n:"pailin",f:"angry",t:"Then we answer it the way our family does. Korat stadium, three weeks from now. You and me, five rounds."},
-   {n:"pailin",f:"happy",t:"If I win, you come to Vector for one season. Surgery, rehab, then you decide again. If you win, I stop asking, and I'll never send you another folder as long as I live."},
-   {n:"coach",t:"You quit fighting for ten years. You've only been back in the ring a few."},
-   {n:"pailin",f:"happy",t:"Ten years of running every morning, Kru. Dad taught us both the same way. And I came back to fighting to learn what the machines I built can't measure."},
-   {n:"ploy",f:"happy",l:"casual",t:"Accepted."},
-   {n:"nar",t:"What do you say?",choice:[
-    {t:"\"Ploy isn't something to bet.\"",then:vecThen(3,[{n:"ploy",l:"casual",t:"It's not a bet. It's an answer. I'll answer Pailin in the ring, because our family never talks things out anywhere else."}])},
-    {t:"\"The camp will be in your corner for all five rounds.\"",fx:G2=>add(G2,"ploy","bond",3),then:vecThen(4,[{n:"ploy",f:"happy",l:"casual",t:"…Five rounds. No sneaking out to buy ice halfway through."}])},
-    {t:"\"The camp accepts on Ploy's behalf.\"",then:vecThen(-6,[{n:"ploy",f:"happy",l:"casual",t:"Ploy just answered for herself. Did you hear her?"},{n:"pailin",f:"happy",t:"…See, Ploy? Here, too, someone answers for you."}])}]},
+   {inject:G2=>G2.vec.finOn?[{n:"nar",t:`(${TIER.vecfin.name} · 再戦 · プロイ 対 パイリン · 五ラウンド）`}]:[]}];
+  return [{n:"nar",t:"パイリンは自分で車を運転してきた。スタッフも、ファイルも、タブレットもない。誰もいないジムのリングの真ん中に立っていた"},
+   {n:"pailin",f:"angry",t:"プロイ、私は一年中話してきました。数字も、機器も、医者も。あなたは全部聞いて、それでもまだ答えていません"},
+   {n:"pailin",f:"angry",t:"だったら、うちの家のやり方で答えなさい。コラートのリングで三週間後。私とあなたで、五ラウンド"},
+   {n:"pailin",f:"happy",t:"私が勝ったら、一シーズン、ベクターに来ること。手術をして、リハビリをして、それから決め直せばいい。あなたが勝ったら、もう聞きません。ファイルも、一生送りません"},
+   {n:"coach",t:"お前さん、十年も試合をやめておったろう。リングに戻ったのは、ここ数年だ"},
+   {n:"pailin",f:"happy",t:"毎朝ランニングマシンで走った十年です、先生。父から同じことを教わりました。それに、試合に戻ったのは、自分の作った機械に何が測れないのかを知るためです"},
+   {n:"ploy",f:"happy",l:"casual",t:"受ける"},
+   {n:"nar",t:"何て言う？",choice:[
+    {t:"「プロイは賭けの景品じゃない」",then:vecThen(3,[{n:"ploy",l:"casual",t:"賭けじゃないよ。答えなんだ。パイリン姉さんには、リングで答える。うちの家族は、リングの上じゃないと話が通じないから"}])},
+    {t:"「五ラウンド全部、ジムがプロイのコーナーにいるよ」",fx:G2=>add(G2,"ploy","bond",3),then:vecThen(4,[{n:"ploy",f:"happy",l:"casual",t:"…五ラウンドだからね。途中で氷を買いに行くの禁止"}])},
+    {t:"「プロイの代わりに、ジムが受ける」",then:vecThen(-6,[{n:"ploy",f:"happy",l:"casual",t:"私が今、自分で答えたばかりなんだけど。聞こえた？"},{n:"pailin",f:"happy",t:"…ほらね、プロイ。ここにも、あなたの代わりに答える人がいる"}])}]},
    {fx:G2=>{const V2=G2.vec,wk=vecBook(G2,"ploy","pailin","fin");V2.finTry=(V2.finTry||0)+1;if(!wk){V2.finOn=0;V2.finNext=absWeek(G2)+1;}else V2.finWk=wk;}},
-   {inject:G2=>G2.vec.finOn?[{n:"nar",t:`(${TIER.vecfin.name} · Ploy vs Pailin · five rounds)`}]:[{n:"nar",t:"(The calendar is full. Pailin will pick a new date next week)"}]}];}
+   {inject:G2=>G2.vec.finOn?[{n:"nar",t:`(${TIER.vecfin.name} · プロイ 対 パイリン · 五ラウンド）`}]:[{n:"nar",t:"（試合の予定がいっぱい。来週、パイリンが別の日を選びに戻ってくる）"}]}];}
 
 function vecEnd(G,how){const V=G.vec;V.end=how;V.endAbs=absWeek(G);V.finOn=0;
   if(how==="won"){G.rep+=5;add(G,"ploy","bond",8);add(G,"ploy","trust",6);V.stay=100;const f=G.F.ploy;if(f){f.a.punch=Math.min(20,f.a.punch+1);f.a.power=Math.min(20,f.a.power+1);f.morale=100;}}
@@ -251,88 +251,88 @@ function vecEnd(G,how){const V=G.vec;V.end=how;V.endAbs=absWeek(G);V.finOn=0;
 
 function vecFinalResult(G){const V=G.vec,mom=!!V.mom;
   if(V.fin==null){/* the bout fell through (injury, calendar) — Pailin reschedules once more, then the heart decides */
-    if((V.finTry||0)<3&&vecW(G)<=50){V.finOn=0;V.finNext=absWeek(G)+2;return [{n:"nar",t:"The sisters' fight is postponed. Pailin sends a short message: 'I can wait. I've waited over ten years.'"}];}
+    if((V.finTry||0)<3&&vecW(G)<=50){V.finOn=0;V.finNext=absWeek(G)+2;return [{n:"nar",t:"姉妹の試合は延期になった。パイリンから短いメッセージが届いた。「待てます。十年以上待ってきましたから」"}];}
     return vecLapse(G);}
-  const head=[{n:"nar",t:"Korat stadium, Saturday night. A hot wind blows dust from the car park right up to the apron. Every seat is taken and people stand in the aisles."},
-   ...(mom?[{n:"nar",t:"Front row, ringside: Ploy's mom sits bolt upright, a handkerchief balled in her fist. Next to her is Dad, a silver stopwatch in his hand."}]:[{n:"nar",t:"Alone at the very back, Ploy's dad leans against a pillar, a silver stopwatch in his hand."}])];
+  const head=[{n:"nar",t:"土曜の夜のコラートのリング。熱い風が駐車場の土ぼこりをリングの縁まで運んでくる。席は埋まり、通路にまで人が立っていた"},
+   ...(mom?[{n:"nar",t:"リングサイドの最前列。プロイのお母さんは背筋を伸ばして座り、ハンカチを握りしめている。隣にはお父さん。手には銀色のストップウォッチ"}]:[{n:"nar",t:"いちばん後ろで、プロイのお父さんが一人、柱にもたれて立っている。手には銀色のストップウォッチ"}])];
   if(V.fin==="W"){vecEnd(G,"won");return [...head,
-   {n:"nar",t:"Round five. Pailin throws her left knee on empty legs. Ploy takes it on the guard, steps inside and lets go one overhand right."},
-   {n:"nar",t:"Pailin sits down on the canvas. She doesn't fall. She sits, like someone who has just reached the finish line."},
-   {n:"nar",t:"Below the ring, Dad clicks the stopwatch and puts it back in his shirt pocket without looking at the time."},
-   {n:"pailin",f:"sad",t:"…My data has never been able to measure that punch."},
-   {n:"ploy",f:"sad",l:"fight",t:"Because you never asked what I fight for."},
-   {n:"ploy",l:"fight",t:"I fight for the people in my corner. Kru Daeng, who won't let me train on a swollen knee. Six kids who call me Tall Big Sister. People who never once asked how many minutes I can run."},
-   {n:"pailin",f:"happy",t:"…Go on. Your corner's waiting."},
-   {n:"nar",t:"Pailin holds out a hand and her sister pulls her up. They stand leaning on each other in the middle of the ring. All of Korat is on its feet, clapping."},
-   ...(mom?[{n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"…My girls. Both of them."}]:[]),
-   {n:"nar",t:"(Ploy stays at Sirichai · Fame +5 · Bond with Ploy +8 · Ploy Punch +1 · Power +1)"}];}
+   {n:"nar",t:"第五ラウンド。力尽きたパイリンが、それでも左の膝を振るった。プロイはガードで受け、中へ踏み込み、水牛の振り回しを一発だけ放った"},
+   {n:"nar",t:"パイリンはリングに座り込んだ。倒れたのではない。ゴールまで走ってきた人のように、座ったのだ"},
+   {n:"nar",t:"リングの下で、お父さんはストップウォッチを押し、数字を見ずに胸ポケットへ戻した"},
+   {n:"pailin",f:"sad",t:"…私のデータは、このパンチの重さを一度も測れませんでした"},
+   {n:"ploy",f:"sad",l:"fight",t:"私が何のために戦うのか、姉さんが一度も聞かなかったからだよ"},
+   {n:"ploy",l:"fight",t:"私は、コーナーにいる人たちのために戦ってる。膝が腫れたら練習させないデーン先生。背の高いお姉ちゃんって呼んでくれる六人の子ども。何分で走れるかなんて、一度も聞かない人"},
+   {n:"pailin",f:"happy",t:"…行きなさい。あなたのコーナーの人たちが、待っていますよ"},
+   {n:"nar",t:"パイリンが手を差し出し、妹が引っぱり起こした。二人はリングの真ん中で支え合って立ち、コラートの観客が総立ちで拍手した"},
+   ...(mom?[{n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"…お母さんの娘よ。二人とも"}]:[]),
+   {n:"nar",t:"（プロイはシリチャイに残る · 名声 +5 · プロイとの絆 +8 · プロイのパンチ +1 · パンチ力 +1）"}];}
   if((V.stay??50)>=60){vecEnd(G,"kept");return [...head,
-   {n:"nar",t:"Round five. Pailin reads every step her sister takes half a beat early. The bell goes. The referee raises Pailin's hand."},
-   {n:"nar",t:"Pailin takes the mic from the announcer. The whole crowd goes quiet. Everyone knows what this fight was for."},
-   {n:"pailin",f:"sad",t:"I won. …But I'm not taking you."},
-   {n:"pailin",f:"sad",t:"Your pulse drops every time you look over at that camp's corner. I've watched your numbers for over ten years. I've never seen them drop like that."},
-   {n:"pailin",f:"happy",t:"The numbers told me in round two that you answered long ago. I just didn't want to hear it."},
-   {n:"ploy",f:"sad",l:"fight",t:"…Sis."},
-   {n:"nar",t:"Below the ring, Dad clicks the stopwatch and puts it back in his shirt pocket without looking at the time."},
-   ...(mom?[{n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"…My girls. Both of them."}]:[]),
-   {n:"nar",t:"(Ploy stays at Sirichai · Fame +2 · Bond with Ploy +6)"}];}
+   {n:"nar",t:"第五ラウンド。パイリンは妹の動きを、いつも半拍先に読んでいた。鐘が鳴り、審判がパイリンの手を上げた"},
+   {n:"nar",t:"パイリンがアナウンサーからマイクを受け取ると、会場中が静まり返った。この試合に何がかかっているのか、みんな知っていたから"},
+   {n:"pailin",f:"sad",t:"私の勝ちです…でも、あなたは連れていきません"},
+   {n:"pailin",f:"sad",t:"あのジムのコーナーを見るたびに、あなたの心拍が下がりました。十年以上あなたの数字を見てきて、こんな下がり方は一度も見たことがありません"},
+   {n:"pailin",f:"happy",t:"第二ラウンドから、数字は教えてくれていました。あなたはもう、とっくに答えていたって。私が聞きたくなかっただけです"},
+   {n:"ploy",f:"sad",l:"fight",t:"…姉さん"},
+   {n:"nar",t:"リングの下で、お父さんはストップウォッチを押し、数字を見ずに胸ポケットへ戻した"},
+   ...(mom?[{n:"npc",who:"プロイの母",img:"ploy_mom_cry",t:"…お母さんの娘よ。二人とも"}]:[]),
+   {n:"nar",t:"（プロイはシリチャイに残る · 名声 +2 · プロイとの絆 +6）"}];}
   if((V.stay??50)>=40&&!V.reTry)return vecAgain(G,head);
-  vecEnd(G,"loan");return [...(V.reTry?[{n:"nar",t:"Same ring, a full house again. This time nobody from the camp says anything before she goes up."}]:head),
-   {n:"nar",t:"Round five. Pailin reads every step her sister takes half a beat early. The bell goes. The referee raises Pailin's hand."},
-   ...(V.reTry?[{n:"ploy",f:"sad",l:"fight",t:"Twice now. …You lot asked for me once. I won't ask for more."}]:[]),
-   {n:"ploy",f:"sad",l:"fight",t:"…I gave my word. I'll go for one season."},
-   {n:"nar",t:"Ploy turns to Sirichai's corner and smiles at Kru Daeng, the smile of someone who has decided and isn't waiting for anyone to stop her."},
-   {n:"ploy",f:"sad",l:"fight",t:"Look after the kids. Tell them Tall Big Sister went to see a doctor. She hasn't gone anywhere."},
-   {n:"coach",t:"…Let the doctors have a look, then come back and tell me what their machines can measure."},
-   {n:"nar",t:"(Ploy goes to Vector for 16 weeks)"}];}
+  vecEnd(G,"loan");return [...(V.reTry?[{n:"nar",t:"同じリング、同じ満員の客席。今度は試合の前、ジムの誰も何も言わなかった"}]:head),
+   {n:"nar",t:"第五ラウンド。パイリンは妹の動きを、いつも半拍先に読んでいた。鐘が鳴り、審判がパイリンの手を上げた"},
+   ...(V.reTry?[{n:"ploy",f:"sad",l:"fight",t:"二回目です…もう一度と、みなさんに一度頼まれました。これ以上は、私からは求めません"}]:[]),
+   {n:"ploy",f:"sad",l:"fight",t:"…約束したから。一シーズン、行ってくる"},
+   {n:"nar",t:"プロイはシリチャイのコーナーを振り返り、クルー・デーンに笑いかけた。もう決めた人の笑顔だった。誰かに止めてもらうのを待っている顔ではなかった"},
+   {n:"ploy",f:"sad",l:"fight",t:"子どもたちをよろしくね。背の高いお姉ちゃんはお医者さんのところへ行くだけで、いなくなるんじゃないって伝えて"},
+   {n:"coach",t:"…医者に診てもらってこい。戻ったら、あそこの機械が何を測れるのか、ワシに聞かせろ"},
+   {n:"nar",t:"（プロイがベクタージムへ 16週間）"}];}
 
 /* v1.91.254 (Man): lost in Korat, heart half here (stay 40–59) — the girls go to Pailin and ask for one more bout, same stakes */
 function vecAgain(G,head){const V=G.vec;V.reTry=1;V.fin=null;V.finOn=0;V.finNext=absWeek(G)+2;
   const who=["kati","mali","rin","fah"].filter(id=>vg(G,id)),lead=who[0];
-  return [...head,{n:"nar",t:"Round five. Pailin reads every step her sister takes half a beat early. The bell goes. The referee raises Pailin's hand."},
-   {n:"ploy",f:"sad",l:"fight",t:"…I gave my word."},
-   {n:"nar",bg:"night",t:"Eleven p.m. Outside Pailin's room at the hotel by the stadium, people are standing in a row at her door."},
-   ...(lead?[]:[{n:"coach",t:"I'll ask myself. I'm old. Nothing to lose."}]),
-   ...vgIf(G,"fah",[{n:"fah",f:"angry",l:"casual",t:"One more bout! Ploy's knee wasn't a hundred percent tonight, and you saw it in the data!"}]),
-   ...vgIf(G,"rin",[{n:"rin",l:"casual",t:"Round four: Ploy's heart rate dropped every time she looked at our corner. If you're reading the same numbers I am, you know she hasn't answered yet."}]),
-   ...vgIf(G,"mali",[{n:"mali",f:"pout",l:"casual",t:"Mali doesn't have data. Mali only has plate number twenty of pad mi. …Just one more bout."}]),
-   ...vgIf(G,"kati",[{n:"kati",f:"sad",l:"casual",t:"Grandpa wrote that our camp's door has no lock. Ploy can go if she wants. But let her go after she's answered every round herself, not because she lost by half a beat."}]),
-   {n:"nar",t:"Pailin leans in the doorway and looks at each of them in turn. Her father's watch ticks on for almost a minute."},
-   {n:"pailin",f:"sad",t:"…You've come to ask on Ploy's behalf?"},
-   {inject:G2=>lead?[{n:lead,l:"casual",f:"angry",t:"No. Ploy doesn't know we're here. We're asking for ourselves."}]:[{n:"coach",t:"No. Ploy doesn't know I came. I'm asking for myself."}]},
-   {n:"pailin",f:"happy",t:"One more bout. Same ring, same stakes. If she loses again, there's no third."},
-   {n:"pailin",f:"sad",t:"…Tell Ploy I envy her. Nobody has ever stood outside my door like this."},
-   {n:"nar",t:"(A rematch in Korat · Pailin will send the date soon)"}];}
+  return [...head,{n:"nar",t:"第五ラウンド。パイリンは妹の動きを、いつも半拍先に読んでいた。鐘が鳴り、審判がパイリンの手を上げた"},
+   {n:"ploy",f:"sad",l:"fight",t:"…約束したから"},
+   {n:"nar",bg:"night",t:"夜十一時、会場近くのホテル。パイリンの部屋のドアの前に、何人もが並んで立っていた"},
+   ...(lead?[]:[{n:"coach",t:"ワシが自分で頼みに来た。もう年だ、失うものなんぞない"}]),
+   ...vgIf(G,"fah",[{n:"fah",f:"angry",l:"casual",t:"もう一戦！今日のプロイの膝は万全じゃなかったの！パイリンさんだって、データで見たでしょ！"}]),
+   ...vgIf(G,"rin",[{n:"rin",l:"casual",t:"第四ラウンド、プロイさんの心拍は、私たちのコーナーを見るたびに下がりました。私と同じ数字を見ていたなら、プロイさんがまだ答えていないと、わかるはずです"}]),
+   ...vgIf(G,"mali",[{n:"mali",f:"pout",l:"casual",t:"マリにはデータがないです〜。あるのは二十皿目の焼き麺だけです…もう一戦だけ、お願いします"}]),
+   ...vgIf(G,"kati",[{n:"kati",f:"sad",l:"casual",t:"うちの門にはかんぬきがないって、おじいちゃんが書いてました。プロイさんは行ってもいいんです。でも行くなら、全部のラウンドで自分で答えてからにしてほしいです。半拍の差で負けたからじゃなくて"}]),
+   {n:"nar",t:"パイリンはドアの枠にもたれて、一人ずつ顔を見た。手首の父の時計が、一分近く進んだ"},
+   {n:"pailin",f:"sad",t:"…プロイの代わりに頼みに来たんですか"},
+   {inject:G2=>lead?[{n:lead,l:"casual",f:"angry",t:"違います。プロイさんは、私たちが来たことを知りません。自分たちのために頼みに来たんです"}]:[{n:"coach",t:"いいや、プロイはワシが来たことを知らん。ワシは自分のために頼みに来た"}]},
+   {n:"pailin",f:"happy",t:"もう一戦だけです。同じリング、同じ条件で。また負けたら、三度目はありません"},
+   {n:"pailin",f:"sad",t:"…プロイに伝えてください。うらやましいと。私の部屋の前には、こんなふうに誰かが立ってくれたことがありません"},
+   {n:"nar",t:"（コラートで再戦 · 近いうちにパイリンから試合日が届く）"}];}
 function vecLapse(G){const V=G.vec;V.finOn=0;
-  if((V.stay??50)>=50){vecEnd(G,"kept");return [{n:"nar",t:"Year's end, and the sisters' fight never happened. Pailin sends one last black-and-purple envelope. No contract inside, just a single sheet."},
-   {n:"pailin",f:"sad",t:"(Letter) I waited all year for you to step into the ring, and then I realised you'd been answering me every week. Every morning you chose to get up at five at that camp with nobody making you."},
-   {n:"pailin",f:"happy",t:"(Letter) I'll stop asking. I won't stop watching."},{n:"nar",t:"(Ploy stays at Sirichai · Bond with Ploy +6)"}];}
-  vecEnd(G,"loan");return [{n:"nar",t:"Year's end, and the sisters' fight never happened. Ploy comes to the manager with a single bag."},
-   {n:"ploy",f:"sad",l:"casual",t:"I'm going to try Vector for one season. Not because my sister won. Because I still can't answer myself."},
-   {n:"ploy",l:"casual",t:"If it's not the place, I'll come back on my own. Don't come get me."},{n:"nar",t:"(Ploy goes to Vector for 16 weeks)"}];}
+  if((V.stay??50)>=50){vecEnd(G,"kept");return [{n:"nar",t:"年の瀬。姉妹の試合はまだ実現していない。パイリンから最後の黒と紫の封筒が届いた。中に契約書はなく、紙が一枚だけ"},
+   {n:"pailin",f:"sad",t:"（手紙）一年中、あなたがリングに上がるのを待っていました。そして気づいたんです。あなたは毎週、もう答えてくれていたと。誰にも強制されずに、あのジムで朝五時に起きることを選んだ時に"},
+   {n:"pailin",f:"happy",t:"（手紙）もう聞くのはやめます。でも、見るのはやめません"},{n:"nar",t:"（プロイはシリチャイに残る · プロイとの絆 +6）"}];}
+  vecEnd(G,"loan");return [{n:"nar",t:"年の瀬。姉妹の試合はまだ実現していない。プロイがかばんを一つ持って、あなたのところへ来た"},
+   {n:"ploy",f:"sad",l:"casual",t:"一シーズン、ベクターで試してくる。姉さんが勝ったからじゃない。まだ、自分に答えが出せてないから"},
+   {n:"ploy",l:"casual",t:"あそこじゃないって思ったら、自分で帰ってくる。迎えに来なくていいよ"},{n:"nar",t:"（プロイがベクタージムへ 16週間）"}];}
 
 function vecAfter(G){const V=G.vec;V.end2=1;V.end2Abs=absWeek(G);
-  return [{n:"nar",t:"Two weeks later, Mesa posts a photo of a new sign outside Vector's gym, in Pailin's sharp handwriting: 'A fighter may stop any test, stop any session, and take her own data home.'"},
-   {n:"npc",who:"メーサー",t:"Clause 9 was torn up in front of everyone. All eleven names on that list, the boss called each one herself."},
-   {n:"npc",who:"ヴェガ",t:"Night and I pick our own fights and rest days now. …Ploy told the boss before she left."},
-   {n:"nar",t:"That evening Pailin drops by the camp. She and Ploy eat Auntie Daeng's khao soi on the bench out front. The sisters don't say one word about knees."},
-   {n:"ploy",f:"happy",l:"casual",t:"You never take Dad's watch off."},
-   {n:"pailin",f:"happy",t:"Dad gave it to me when I moved to Bangkok. He said one thing: 'Time your sister for me.'"},
-   {n:"ploy",f:"sad",l:"casual",t:"…That's longer than Dad's ever talked to me in a whole year."},
-   {n:"nar",t:"Pailin's phone buzzes on the table. The screen says 'Sponsor', the fourth time today. She turns it face down."},
-   ...(V.fin==="L"?[{n:"ploy",f:"pout",l:"casual",t:"Don't you smile. You won in Korat because you read me half a beat early. Next year I'm taking it back."},{n:"pailin",f:"happy",t:"I'll be waiting. Bring new data."}]:[]),
-   {n:"pailin",f:"angry",t:"Vector will be back next year to challenge Sirichai. Every year, until we beat this whole camp."},
-   {n:"coach",t:"Ha! Now we've got a rival for keeps. Then we'll have to train harder every year too."}];}
+  return [{n:"nar",t:"二週間後、メーサーがベクターの練習場の前の新しい掲示を投稿した。パイリンのきりっとした字で「選手には、検査を止め、練習を止め、自分のデータを持ち帰る権利がある」"},
+   {n:"npc",who:"メーサー",t:"契約の第九条は、みんなの前で破り捨てられました。あの名簿の十一人には、代表が自分で電話をかけました"},
+   {n:"npc",who:"ヴェガ",t:"これからは、ナイトと私も、試合と休む日を自分で選べるんです…プロイさんが帰る前に、代表に言ってくれました"},
+   {n:"nar",t:"その日の夕方、パイリンがジムに寄り、門の前のベンチでプロイと一緒にデーンおばさんのカオソーイを食べた。膝の話は、一言も出なかった"},
+   {n:"ploy",f:"happy",l:"casual",t:"姉さん、ずっと父さんの時計つけてるね"},
+   {n:"pailin",f:"happy",t:"バンコクへ引っ越す時に父さんがくれたの。一言だけ、「妹の時間も計ってやれ」って"},
+   {n:"ploy",f:"sad",l:"casual",t:"…それ、父さんが一年で私に話すより長いよ"},
+   {n:"nar",t:"パイリンの携帯がテーブルの上で震えた。画面に「スポンサー」。今日四回目だ。パイリンはそれを伏せた"},
+   ...(V.fin==="L"?[{n:"ploy",f:"pout",l:"casual",t:"笑わないでよ。コラートで勝ったのは、半拍先に読んだからでしょ。来年は返してもらうから"},{n:"pailin",f:"happy",t:"待っています。新しいデータも持ってきなさい"}]:[]),
+   {n:"pailin",f:"angry",t:"来年もベクターは、シリチャイに挑戦しに来ます。毎年です。ジム全員に勝てるまで"},
+   {n:"coach",t:"ハッハッハ、ジムに宿敵ができたな。なら、うちも毎年もっと練習せんとな"}];}
 
 function vecBack(G){const V=G.vec;V.end="back";V.endAbs=absWeek(G);V.end2=1;V.end2Abs=absWeek(G);V.stay=100;add(G,"ploy","bond",6);add(G,"ploy","trust",6);
-  return [{n:"nar",t:"Monday morning, Ploy steps off the coach at the market stop with the same bag. Her left knee is taped in Vector purple."},
-   {n:"ploy",f:"happy",l:"casual",t:"The knee really is better. Those three degrees could be fixed. Pailin wasn't lying."},
-   {n:"ploy",l:"casual",t:"Everything there gets measured. Pulse, knee angle, hours of sleep… except whether you wake up wanting to train. There's no box for that."},
-   {n:"ploy",f:"flustered",l:"casual",t:"She drove me to the bus station herself. She said, 'Go home.' …She used the word home."},
-   {n:"npc",who:"Trainee",show:[{id:"ploy",l:"casual",f:"happy"}],t:"Tall Big Sister's back!!"},
-   {n:"nar",t:"(Ploy is back at Sirichai · Bond with Ploy +6)"},
-   {n:"nar",t:"The same week, Mesa's page posts the new sign outside Vector's gym: 'A fighter may stop any test, stop any session, and take her own data home.'"},
-   {n:"pailin",f:"angry",t:"(Message) Vector will be back next year to challenge Sirichai. Every year. Tell my sister I'll beat her, in the ring and out of it."}];}
+  return [{n:"nar",t:"月曜の朝。プロイは同じかばんを持って、市場前の停留所で長距離バスを降りた。左膝にはベクターの紫のテープ"},
+   {n:"ploy",f:"happy",l:"casual",t:"膝、本当によくなったよ。あの三度、直せるんだね。パイリン姉さんは嘘をついてなかった"},
+   {n:"ploy",l:"casual",t:"あそこでは何でも測れる。心拍も、膝の角度も、睡眠時間も…でも、起きて練習したいと思うかどうかは測れない。書き込む欄がないんだ"},
+   {n:"ploy",f:"flustered",l:"casual",t:"姉さんが自分で運転して、ターミナルまで送ってくれた。「あなたの家に帰りなさい」って…家って言ったんだ"},
+   {n:"npc",who:"練習生の子",show:[{id:"ploy",l:"casual",f:"happy"}],t:"背の高いお姉ちゃんが帰ってきたー！！"},
+   {n:"nar",t:"（プロイがシリチャイに戻った · プロイとの絆 +6）"},
+   {n:"nar",t:"同じ週、ベクターの練習場の前の新しい掲示が、メーサーのページに載った。「選手には、検査を止め、練習を止め、自分のデータを持ち帰る権利がある」"},
+   {n:"pailin",f:"angry",t:"（メッセージ）来年もベクターはシリチャイに挑戦しに行きます。毎年です。妹に伝えてください。リングの中でも外でも、必ず勝つと"}];}
 
 /* ---------- v1.91.253 (Man): the girls try to keep Ploy — five scenes where the camp talks to her and to each other ---------- */
 const vg=(G,id)=>inCamp(G,id)&&!isAway(G,id);
@@ -341,120 +341,120 @@ const vgIf=(G,id,arr)=>vg(G,id)?arr:[];
 EVENTS.push(
  /* the secret meeting at 1 a.m. (week 8) */
  {id:"vec_girls",pri:3,look:"casual",bg:"kitchen",when:G=>vecOn(G)&&vecGap(G,"vec_ch1",8)&&vgN(G)>=2&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"One a.m. The kitchen light is still on. On the table is a big sheet of paper headed in marker: 'Mission: Ploy Stays'."},
-  {inject:G=>[...vgIf(G,"kati",[{n:"kati",f:"surprised",l:"casual",t:"Kru, perfect timing. Secret meeting. Don't tell Ploy."}]),
-   ...vgIf(G,"rin",[{n:"rin",l:"casual",t:"Vector's offer beats us on everything that can be measured. Doctors, machines, money, I counted. …We have to compete on what can't be."}]),
-   ...vgIf(G,"fah",[{n:"fah",f:"angry",l:"casual",t:"What's the thing you can't measure?! I say we challenge Pailin to a fight. Win and it's over!"}]),
-   ...vgIf(G,"mali",[{n:"mali",f:"happy",l:"casual",t:"Mali says start with food~ Pad mi Korat. Mali will call Ploy's mom for the recipe."}]),
-   ...vgIf(G,"kati",[{n:"kati",l:"casual",t:"I'll ask Ploy to run with me every morning. Without a watch."}])]},
-  {n:"nar",t:"The kitchen door opens. Ploy is standing there in her pyjamas, holding an empty glass."},
-  {n:"ploy",f:"surprised",l:"casual",t:"…Mission what?"},
-  {inject:G=>vg(G,"fah")?[{n:"fah",f:"flustered",l:"casual",t:"Nothing! It's a meeting about the camp menu!"}]:[{n:"mali",f:"flustered",l:"casual",t:"A meeting about the camp menu~"}]},
-  {n:"nar",t:"Ploy walks over to read the paper. Her finger stops at rule four."},
-  {n:"ploy",l:"casual",t:"'Rule 4: Ploy may not open the purple folder for more than an hour a day.' …Who wrote this?"},
-  {inject:G=>vg(G,"rin")?[{n:"rin",f:"flustered",l:"casual",t:"Me. I already made it a whole hour."}]:[]},
-  {n:"ploy",f:"sad",l:"casual",t:"You're all sitting up at one a.m. planning my life. Just like my family always did."},
-  {n:"nar",t:"The kitchen goes quiet. Everyone turns to the manager.",choice:[
-   {t:"\"It really is just a meeting about the camp menu.\"",then:vecThen(-4,[{n:"ploy",f:"pout",l:"casual",t:"This whole camp is bad at lying."},{n:"nar",t:"Ploy puts down her glass and walks out."},
-     {inject:G=>vg(G,"fah")?[{n:"fah",f:"sad",l:"casual",t:"…The plan fell apart at step one."}]:[]}])},
-   {t:"\"Let them tell you themselves.\"",then:vecThen(4,[{inject:G=>[
-     ...vgIf(G,"kati",[{n:"kati",f:"happy",l:"casual",t:"You were the first person to watch every one of my fight tapes. Back when we were still rivals."}]),
-     ...vgIf(G,"mali",[{n:"mali",f:"happy",l:"casual",t:"When I cried after losing, you didn't comfort me. You just sat next to me until I stopped on my own. …I liked that."}]),
-     ...vgIf(G,"rin",[{n:"rin",f:"sad",l:"casual",t:"You never asked why I left Golden Tiger without saying goodbye. I still owe you that explanation."}]),
-     ...vgIf(G,"fah",[{n:"fah",f:"sad",l:"casual",t:"If you go, who's going to stop me?"}]),
-     {n:"ploy",f:"flustered",l:"casual",t:"…You lot, honestly."}]}])},
-   {t:"\"Yes. We really were planning. Because we're scared of losing you.\"",then:vecThen(6,[{n:"ploy",f:"surprised",l:"casual",t:"…Scared of losing me?"},
-     {n:"nar",t:"Ploy sits down, takes the marker, crosses out rule four, and adds rule five underneath: 'Ask Ploy first.'"},
-     {inject:G=>vg(G,"mali")?[{n:"ploy",f:"happy",l:"casual",t:"And Mali, Mom's pad mi has a lot of sugar. Don't trust the recipe she tells you on the phone. She always says less than she uses."},{n:"mali",f:"happy",l:"casual",t:"Already written down~"}]:[{n:"ploy",f:"happy",l:"casual",t:"Thanks. …But I'm not following rule four."}]}])}]}]},
+  {n:"nar",t:"夜中の一時。食堂の明かりがまだついている。机の上の大きな紙には、マジックで「作戦：プロイさんに残ってもらう」と書いてあった"},
+  {inject:G=>[...vgIf(G,"kati",[{n:"kati",f:"surprised",l:"casual",t:"ちょうどよかったです。秘密会議なんです。プロイさんには内緒ですよ"}]),
+   ...vgIf(G,"rin",[{n:"rin",l:"casual",t:"測れるものでは、ベクターの条件が全部勝っています。医者も、機器も、お金も。数えました…私たちは、測れないところで勝負するしかありません"}]),
+   ...vgIf(G,"fah",[{n:"fah",f:"angry",l:"casual",t:"測れないところって何よ！パイリンに試合を申し込めばいいじゃない！勝って終わり！"}]),
+   ...vgIf(G,"mali",[{n:"mali",f:"happy",l:"casual",t:"マリは食べ物からがいいと思います〜。コラート風焼き麺！プロイさんのお母さんに、電話で作り方を聞きます〜"}]),
+   ...vgIf(G,"kati",[{n:"kati",l:"casual",t:"わたしは毎朝、プロイさんを走りに誘います。時計なしで"}])]},
+  {n:"nar",t:"食堂のドアが開いた。寝間着姿のプロイが、水のグラスを持って立っていた"},
+  {n:"ploy",f:"surprised",l:"casual",t:"…何の作戦？"},
+  {inject:G=>vg(G,"fah")?[{n:"fah",f:"flustered",l:"casual",t:"なんでもない！ジムの献立の会議！"}]:[{n:"mali",f:"flustered",l:"casual",t:"献立の会議です〜"}]},
+  {n:"nar",t:"プロイが来て紙を読み、指が四番で止まった"},
+  {n:"ploy",l:"casual",t:"「四、プロイさんが紫のファイルを開くのは一日一時間まで」…誰が書いたの？"},
+  {inject:G=>vg(G,"rin")?[{n:"rin",f:"flustered",l:"casual",t:"私です。一時間もあげたんですよ"}]:[]},
+  {n:"ploy",f:"sad",l:"casual",t:"みんなで夜中の一時に、私の人生の計画を立ててたんだ。うちの家族が、ずっとしてきたみたいに"},
+  {n:"nar",t:"食堂が静まり返り、みんながあなたを見た",choice:[
+   {t:"「本当に、ただの献立の会議だよ」",then:vecThen(-4,[{n:"ploy",f:"pout",l:"casual",t:"ジム中みんな、嘘が下手だね"},{n:"nar",t:"プロイはグラスを置いて出ていった"},
+     {inject:G=>vg(G,"fah")?[{n:"fah",f:"sad",l:"casual",t:"…作戦、一番から失敗です"}]:[]}])},
+   {t:"「みんなが自分で話したほうがいいよ」",then:vecThen(4,[{inject:G=>[
+     ...vgIf(G,"kati",[{n:"kati",f:"happy",l:"casual",t:"わたしの試合の映像を全部見てくれたのは、プロイさんが初めてでした。まだライバルだった頃から"}]),
+     ...vgIf(G,"mali",[{n:"mali",f:"happy",l:"casual",t:"負けてマリが泣いた時、プロイさんは慰めたりしませんでした。マリが泣き止むまで、隣に座ってくれただけで…マリは、それが好きです"}]),
+     ...vgIf(G,"rin",[{n:"rin",f:"sad",l:"casual",t:"どうして私がさよならも言わずに黄金虎を出たのか、一度も聞きませんでしたね。まだ、説明の借りが残っています"}]),
+     ...vgIf(G,"fah",[{n:"fah",f:"sad",l:"casual",t:"プロイがいなくなったら、誰がファーを止めるのよ"}]),
+     {n:"ploy",f:"flustered",l:"casual",t:"…みんな、もう"}]}])},
+   {t:"「うん、本当に作戦を立ててた。プロイを失うのが怖かったから」",then:vecThen(6,[{n:"ploy",f:"surprised",l:"casual",t:"…私を失うのが、怖いの？"},
+     {n:"nar",t:"プロイは座って、マジックで四番を線で消し、その下に五番を書き足した。「まずプロイに聞く」"},
+     {inject:G=>vg(G,"mali")?[{n:"ploy",f:"happy",l:"casual",t:"それからマリ、母さんの焼き麺は砂糖が多いから。電話で聞いた作り方は信じちゃだめ。いつも本当より少なく言うんだ"},{n:"mali",f:"happy",l:"casual",t:"メモしました〜"}]:[{n:"ploy",f:"happy",l:"casual",t:"ありがとう…でも、四番は守らないからね"}]}])}]}]},
 
  /* Rin's black notebook (week 16) */
  {id:"vec_rin",pri:3,look:"casual",bg:"dorm_room",when:G=>vecOn(G)&&vecGap(G,"vec_lab",16)&&vg(G,"rin")&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"Rin calls Ploy and the manager to her room. On the desk are the same black notebook and a laptop with a graph open."},
-  {n:"rin",l:"casual",t:"I've logged your knee every day since you came here, Ploy. The pain number you give Kru Daeng each morning, one to ten."},
-  {n:"rin",l:"casual",t:"Vector's machines measure knee angle. Mine only measure the number you say out loud. …But look at this."},
-  {n:"nar",t:"One line, rising and falling all year. The lowest points match the weeks Ploy taught the primary kids. The highest don't match the heavy training weeks."},
-  {n:"rin",f:"sad",l:"casual",t:"The week your knee hurt most all year was the week your dad came."},
-  {n:"ploy",f:"surprised",l:"casual",t:"…You write down things like that?"},
-  {n:"rin",f:"flustered",l:"casual",t:"At Golden Tiger I only wrote down what the boss wanted to know. I left without saying goodbye because I didn't know how to explain."},
-  {n:"rin",l:"casual",t:"This time I wanted to record what you need to know. Vector's data is better. I admit it. But mine has a column theirs doesn't."},
-  {n:"nar",t:"What do you do with the file?",choice:[
-   {t:"Use the file to argue back at Pailin, show her our camp has data too",then:vecThen(-4,[{n:"ploy",f:"sad",l:"casual",t:"Don't make my knee a contest for one more person."},
-     {n:"rin",f:"sad",l:"casual",t:"…Sorry. I didn't make it so anyone could win."}])},
-   {t:"Have Rin send the file to Pailin too",fx:G=>{add(G,"rin","trust",3);G.vec.rinFile=1;},then:vecThen(5,[{n:"ploy",l:"casual",t:"…Send it. She loves reading data she doesn't have."},
-     {n:"rin",f:"happy",l:"casual",t:"I'll add citations. Vector's boss will like that."}])},
-   {t:"Let Ploy keep the file herself",fx:G=>add(G,"rin","bond",2),then:vecThen(4,[{n:"nar",t:"Rin tears that page out and hands it over. Ploy folds it in four and tucks it in her shirt pocket."},
-     {n:"ploy",f:"happy",l:"casual",t:"…You still owe me an explanation, Rin. Tell me when you're ready. I'm not going anywhere. …Tonight, at least."}])}]}]},
+  {n:"nar",t:"リンがプロイとあなたを部屋に呼んだ。机にはいつもの黒いノートと、グラフを開いたままのパソコンがある"},
+  {n:"rin",l:"casual",t:"プロイさんがここに来た日から、毎日膝のことを書いていました。朝、クルー・デーンに言う痛みの数字です。一から十で"},
+  {n:"rin",l:"casual",t:"ベクターの機器は膝の角度が測れます。私に測れるのは、プロイさんが口で言った数字だけです…でも、これを見てください"},
+  {n:"nar",t:"一本の線が一年中上下している。いちばん低いのは、プロイが小学生に教えた週。いちばん高いのは、厳しい練習の週ではなかった"},
+  {n:"rin",f:"sad",l:"casual",t:"一年で膝がいちばん痛かったのは、お父さんが来た週です"},
+  {n:"ploy",f:"surprised",l:"casual",t:"…そんなことまで書いてたの？"},
+  {n:"rin",f:"flustered",l:"casual",t:"黄金虎にいた頃は、親方の知りたいことしか書いていませんでした。何も言わずに出ていったのは、どう説明すればいいのかわからなかったからです"},
+  {n:"rin",l:"casual",t:"今度は、プロイさんが知るべきことを書きたかったんです。ベクターのデータのほうが優れています。認めます。でも私のデータには、あそこにはない欄があります"},
+  {n:"nar",t:"このファイルをどうする？",choice:[
+   {t:"パイリンに突きつけて、うちのジムにもデータがあると教える",then:vecThen(-4,[{n:"ploy",f:"sad",l:"casual",t:"私の膝で勝負する人を、これ以上増やさないでよ"},
+     {n:"rin",f:"sad",l:"casual",t:"…すみません。誰かに勝つために作ったのではありません"}])},
+   {t:"リンに、パイリンへも送ってもらう",fx:G=>{add(G,"rin","trust",3);G.vec.rinFile=1;},then:vecThen(5,[{n:"ploy",l:"casual",t:"…送ってあげて。姉さんは、自分の持ってないデータを読むのが好きだから"},
+     {n:"rin",f:"happy",l:"casual",t:"脚注と出典もつけておきます。ベクターの代表なら、喜ぶと思います"}])},
+   {t:"プロイ本人に持っていてもらう",fx:G=>add(G,"rin","bond",2),then:vecThen(4,[{n:"nar",t:"リンはそのページを破って渡した。プロイは四つに折って、胸ポケットにしまった"},
+     {n:"ploy",f:"happy",l:"casual",t:"…まだ説明の借りがあるからね、リン。話せる日が来たら話して。私はどこにも行かない…少なくとも、今夜は"}])}]}]},
 
  /* Fah hears about the cheque (two weeks after it) */
  {id:"vec_fah",pri:4,look:"casual",bg:"rooftop",when:G=>vecOn(G)&&vecGap(G,"vec_offer",23)&&vg(G,"fah")&&!isAway(G,"ploy"),steps:[
-  {inject:G=>G.vec.hes?[{n:"nar",bg:"camp",t:"The manager's door is shoved open so hard it bangs the wall. Fah stands there panting."},
-    {n:"fah",f:"angry",l:"casual",t:"How long did you stare at that cheque?! Ploy saw! Mali saw her sitting on the roof all night!"},
-    {n:"fah",f:"angry",l:"casual",t:"If this camp can sell Ploy, it can sell me too, right?!"},
-    {n:"nar",t:"Fah turns and runs up the stairs toward the roof."}]
-   :[{n:"nar",bg:"camp",t:"Mali whispers about the three-hundred-thousand cheque to Fah over dinner. Fah puts down her spoon and goes up to the roof with her plate half full."}]},
-  {n:"nar",bg:"rooftop",t:"On the gym roof, Ploy sits in her usual spot. Fah drops down beside her without asking."},
-  {n:"fah",f:"angry",l:"casual",t:"Everyone who matters leaves. Mom left on a stormy night, Dad's gone, Grandpa Chai's gone… and now you're leaving too."},
-  {n:"ploy",f:"sad",l:"casual",t:"I haven't gone anywhere, Fah."},
-  {n:"fah",f:"sad",l:"casual",t:"But you didn't say you won't!"},
-  {n:"ploy",f:"sad",l:"casual",t:"…I can't promise. Promising and not doing it is worse than not promising."},
-  {n:"fah",f:"sad",l:"casual",t:"Then promise one thing. If you're going, tell me first. Don't leave while I'm asleep."},
-  {n:"ploy",l:"casual",t:"…Promise."},
-  {n:"nar",t:"The manager reaches the roof just then. Both of them turn to look.",choice:[
-   {t:"\"Nobody's going anywhere, Fah.\"",then:vecThen(-5,[{n:"ploy",f:"sad",l:"casual",t:"Don't promise for me."},{n:"fah",f:"sad",l:"casual",t:"…Grown-ups always say that, and then they go."}])},
-   {t:"\"Fah, tell Ploy straight how you feel.\"",fx:G=>add(G,"fah","trust",4),then:vecThen(5,[{n:"fah",f:"flustered",l:"casual",t:"…I don't want you to go! Happy now?!"},
-     {n:"nar",t:"Ploy laughs, eyes red, and pulls Fah's head onto her shoulder."},{n:"ploy",f:"happy",l:"casual",t:"The whole subdistrict heard that."}])},
-   {t:"Sit down beside them both and say nothing",fx:G=>add(G,"fah","bond",2),then:vecThen(3,[{n:"nar",t:"The three of them watch the lights of Chiang Mai until the wind turns cool. Fah falls asleep on Ploy's shoulder first."},
-     {n:"ploy",l:"casual",t:"(Whispering) …Not going anywhere tonight. Fah's asleep."}])}]},
-  {inject:G=>vg(G,"mali")?[{n:"nar",t:"Footsteps on the stairs. Mali's head pops up with a plate of pad mi Korat."},{n:"mali",f:"happy",l:"casual",t:"Plate number twelve~ Have a taste."},
-    {n:"ploy",f:"happy",l:"casual",t:"…Too sweet."},{n:"ploy",f:"sad",l:"casual",t:"Just like Mom's."}]:[]}]},
+  {inject:G=>G.vec.hes?[{n:"nar",bg:"camp",t:"マネージャー室のドアが、壁にぶつかる勢いで開いた。ファーが息を切らして立っていた"},
+    {n:"fah",f:"angry",l:"casual",t:"小切手をどれだけ長く見てたのよ！プロイ、見てたんだからね！マリが、プロイが一晩中屋根に座ってたって！"},
+    {n:"fah",f:"angry",l:"casual",t:"プロイを売れるジムなら、ファーのことも売れるってこと！？"},
+    {n:"nar",t:"ファーは背を向けて、屋根への階段を駆け上がっていった"}]
+   :[{n:"nar",bg:"camp",t:"食事中、マリが三十万の小切手のことをファーに耳打ちした。ファーはスプーンを置き、ご飯を残したまま屋根へ上がっていった"}]},
+  {n:"nar",bg:"rooftop",t:"練習場の屋根。プロイはいつもの場所に座っていた。ファーは断りもなく、その隣にどさっと座り込んだ"},
+  {n:"fah",f:"angry",l:"casual",t:"大事な人は、みんないなくなる。お母さんは嵐の夜にいなくなって、お父さんもいなくなって、チャイじいちゃんも…それで今度は、あんたまで"},
+  {n:"ploy",f:"sad",l:"casual",t:"まだどこにも行ってないよ、ファー"},
+  {n:"fah",f:"sad",l:"casual",t:"でも、行かないとも言ってないじゃない！"},
+  {n:"ploy",f:"sad",l:"casual",t:"…約束はできない。約束して守れなかったら、約束しないよりひどいから"},
+  {n:"fah",f:"sad",l:"casual",t:"じゃあ一つだけ約束して。行く時は、いちばん最初にファーに言うこと。ファーが寝てる間に行くのは禁止"},
+  {n:"ploy",l:"casual",t:"…約束する"},
+  {n:"nar",t:"ちょうど屋根に上がったところで、二人がこちらを見た",choice:[
+   {t:"「誰もどこにも行かないよ、ファー」",then:vecThen(-5,[{n:"ploy",f:"sad",l:"casual",t:"私の代わりに約束しないで"},{n:"fah",f:"sad",l:"casual",t:"…大人はみんなそう言うの。それで、いっつもいなくなる"}])},
+   {t:"「ファー、どう思ってるのか、プロイに正直に言いなよ」",fx:G=>add(G,"fah","trust",4),then:vecThen(5,[{n:"fah",f:"flustered",l:"casual",t:"…ファーは、行ってほしくないの！これで満足！？"},
+     {n:"nar",t:"プロイは赤い目のまま笑い、ファーの頭を引き寄せて肩にもたれさせた"},{n:"ploy",f:"happy",l:"casual",t:"町じゅうに聞こえたんじゃない？"}])},
+   {t:"二人の隣に座って、何も言わない",fx:G=>add(G,"fah","bond",2),then:vecThen(3,[{n:"nar",t:"三人でチェンマイの街の明かりを見ているうちに、風が冷たくなり、ファーがプロイの肩で先に眠ってしまった"},
+     {n:"ploy",l:"casual",t:"（小声で）…今夜は絶対に行かない。ファーが寝てるから"}])}]},
+  {inject:G=>vg(G,"mali")?[{n:"nar",t:"階段を上る足音がして、マリがコラート風焼き麺の皿を持って顔を出した"},{n:"mali",f:"happy",l:"casual",t:"もう十二皿目です〜。味見してください〜"},
+    {n:"ploy",f:"happy",l:"casual",t:"…甘すぎ"},{n:"ploy",f:"sad",l:"casual",t:"母さんのとそっくり"}]:[]}]},
 
  /* Kati and Grandpa Chai's letter (week 31) */
  {id:"vec_kati",pri:3,look:"casual",bg:"river_dawn",when:G=>vecOn(G)&&vecGap(G,"vec_mom",31)&&vg(G,"kati")&&!isAway(G,"ploy"),steps:[
-  {n:"nar",t:"Five a.m. Kati is waiting on the track by the Ping, no watch on her wrist."},
-  {n:"kati",l:"casual",t:"Ploy, can I run with you today? And after… can you teach me your overhand?"},
-  {n:"ploy",f:"surprised",l:"casual",t:"Why all of a sudden?"},
-  {n:"kati",f:"sad",l:"casual",t:"If you go, I want your punch to still be at this camp."},
-  {n:"nar",t:"They run until the sun is up. Then Ploy takes Kati's hands and sets the punch joint by joint, slow and patient, the way nobody ever taught Ploy."},
-  {n:"kati",l:"casual",t:G=>G.flags&&G.flags.glPloy?"I brought the copy from Grandpa's tin. The letter he sent you when you were fifteen.":"Yesterday I went through Grandpa's drawer and found a copy of the letter he sent you when you were fifteen."},
-  {n:"kati",f:"sad",l:"casual",t:"Grandpa's last line says, 'This camp's door has no lock. Come whenever you like. Leave whenever you like.'"},
-  {n:"ploy",f:"sad",l:"casual",t:"…I know that line. I have the original in my bag. I've read it for over ten years."},
-  {n:"ploy",f:"sad",l:"casual",t:"In my family there was never a door without a lock."},
-  {n:"nar",t:"What do you do?",choice:[
-   {t:"Step in and hold pads so Ploy can keep teaching Kati",fx:G=>{add(G,"kati","bond",2);add(G,"ploy","bond",2);},then:vecThen(4,[{n:"nar",t:"Kati's first punch twists her whole body. By the tenth, the pad cracks so loud the birds leave the tree."},
-     {n:"ploy",f:"happy",l:"casual",t:"…Not bad. Your grandpa's laughing somewhere."}])},
-   {t:"Watch from a distance and leave the two of them to it",then:vecThen(3,[{n:"nar",t:"From here all you can hear is pads and laughter, back and forth, until seven."}])}]}]},
+  {n:"nar",t:"朝五時。カティがピン川沿いのランニングコースで待っていた。手首に時計はない"},
+  {n:"kati",l:"casual",t:"プロイさん、今日は一緒に走らせてください。それで、走ったあとに…プロイさんの「水牛の振り回し」を教えてほしいんです"},
+  {n:"ploy",f:"surprised",l:"casual",t:"どうして急に"},
+  {n:"kati",f:"sad",l:"casual",t:"プロイさんが行ってしまっても、あのパンチはこのジムに残っていてほしいからです"},
+  {n:"nar",t:"二人は日が昇るまで走った。それからプロイはカティの手を取り、関節を一つずつ、ゆっくり、根気よく直していった。プロイ自身は、そんなふうに教わったことが一度もなかった"},
+  {n:"kati",l:"casual",t:G=>G.flags&&G.flags.glPloy?"おじいちゃんの箱から、手紙の写しを持ってきました。プロイさんが十五歳の時に、おじいちゃんが送った手紙です":"昨日おじいちゃんの引き出しを探したら、プロイさんが十五歳の時に送った手紙の写しが出てきました"},
+  {n:"kati",f:"sad",l:"casual",t:"おじいちゃんは最後の行に「このジムの門にはかんぬきがない。いつ来てもいい。いつ行ってもいい」と書いていました"},
+  {n:"ploy",f:"sad",l:"casual",t:"…その行、覚えてる。本物はまだ、かばんの中にあるよ。十年以上、読んできた"},
+  {n:"ploy",f:"sad",l:"casual",t:"私の家には、かんぬきのない扉なんて一つもなかった"},
+  {n:"nar",t:"どうする？",choice:[
+   {t:"ミットを持って入り、プロイがカティに教えるのを手伝う",fx:G=>{add(G,"kati","bond",2);add(G,"ploy","bond",2);},then:vecThen(4,[{n:"nar",t:"カティの一発目は、体ごとすっぽ抜けた。十発目には、木の鳥が飛び立つほど大きなミットの音がした"},
+     {n:"ploy",f:"happy",l:"casual",t:"…合格。おじいさん、どこかで笑ってるだろうね"}])},
+   {t:"離れて見守り、二人だけにしておく",then:vecThen(3,[{n:"nar",t:"ここから聞こえるのは、七時までずっと、ミットの音と笑い声が交互に続くだけだった"}])}]}]},
 
  /* the dressing room in Korat (the day before the bout) */
  {id:"vec_eve",pri:6,look:"casual",bg:"backstage",when:G=>{const V=G.vec;return vecNew(G)&&!V.end&&!!V.finOn&&V.fin==null&&!!V.finWk&&G.week>=V.finWk-1&&G.bookings.some(b=>b.vc==="fin");},steps:[
-  {n:"nar",t:"The dressing room at Korat. The ceiling fan turns slowly. The smell of boxing liniment fills the room."},
-  {inject:G=>[...vgIf(G,"fah",[{n:"fah",f:"happy",l:"casual",t:"Ploy! Look at my sign! 'Tall Big Sister, Chiang Mai–Korat'! I made it myself, all night!"}]),
-   ...vgIf(G,"mali",[{n:"mali",f:"happy",l:"casual",t:"Sticky rice and grilled chicken~ Only eat half. Save the rest for after."}]),
-   ...vgIf(G,"rin",[{n:"rin",l:"casual",t:G.vec.rinFile?"Vector's boss answered my email last night. One word: 'Thanks.' …Round three: when Pailin breathes out long, the left kick follows.":"Round three: when Pailin breathes out long, the left kick follows. I watched her old tapes all week."}]),
-   ...vgIf(G,"kati",[{n:"kati",l:"casual",t:"I'll hold pads for your warm-up. I can take your overhand now."}])]},
-  {n:"nar",t:"The door opens and Ploy's dad is standing there. Everyone in the room gets up as if they'd planned it, and files out one by one."},
-  {n:"nar",t:"Dad picks up a roll of hand wraps. Ploy holds out her hands without a word."},
-  {n:"nar",t:"Dad wraps slowly, one turn at a time, the same way as when she was ten. Tight over the knuckles, loose at the wrist."},
-  {n:"ploy",f:"sad",l:"casual",t:"…Don't tell me the time today, Dad."},
-  {n:"npc",who:"Ploy's dad",t:"I haven't looked at the numbers since you were fifteen."},
-  {n:"npc",who:"Ploy's dad",img:"pailin_dad_soft",t:"I just press it so you can hear I'm still watching."},
-  {n:"nar",t:"Dad pats the back of each finished hand twice, then walks out. Ploy sits very still for a long time, until the manager knocks.",choice:[
-   {t:"\"Ready?\"",then:vecThen(2,[{n:"ploy",l:"fight",t:"…Ready. Let's go answer her."}])},
-   {t:"Go in and sit beside her quietly until she gets up on her own",then:vecThen(3,[{n:"nar",t:"Two minutes later, Ploy stands and wipes her eyes with the back of the hand her father wrapped."},{n:"ploy",l:"fight",t:"Let's go. My corner."}])}]}]},
+  {n:"nar",t:"コラートの会場の控え室。天井の扇風機がゆっくり回り、ムエタイの塗り油の匂いが部屋いっぱいに漂っている"},
+  {inject:G=>[...vgIf(G,"fah",[{n:"fah",f:"happy",l:"casual",t:"プロイ！ファーの横断幕、見て！「背の高いお姉ちゃん チェンマイ―コラート」！ファーが一晩中かけて書いたんだから！"}]),
+   ...vgIf(G,"mali",[{n:"mali",f:"happy",l:"casual",t:"もち米と焼き鳥です〜。食べるのは半分だけですよ。残りの半分は試合のあとです"}]),
+   ...vgIf(G,"rin",[{n:"rin",l:"casual",t:G.vec.rinFile?"昨夜、ベクターの代表からメールの返事が来ました。一言だけ、「ありがとう」と…第三ラウンド、パイリンさんが長く息を吐いたら、左のキックが来ます":"第三ラウンド、パイリンさんが長く息を吐いたら、左のキックが来ます。昔の映像を一週間ずっと見ていました"}]),
+   ...vgIf(G,"kati",[{n:"kati",l:"casual",t:"ミットはわたしが持ちます。プロイさんの振り回し、もう受けられます"}])]},
+  {n:"nar",t:"ドアが開き、プロイのお父さんが立っていた。みんな示し合わせたように立ち上がり、一人ずつ部屋を出ていった"},
+  {n:"nar",t:"お父さんがバンデージを手に取り、プロイは何も言わずに手を差し出した"},
+  {n:"nar",t:"お父さんはゆっくりと、一巻きずつ巻いていった。十歳の時と同じやり方で。指の関節はきつく、手首はゆるく"},
+  {n:"ploy",f:"sad",l:"casual",t:"…今日は、タイムを言わないでね、父さん"},
+  {n:"npc",who:"プロイの父",t:"お前が十五の時から、父さんは数字を見とらん"},
+  {n:"npc",who:"プロイの父",img:"pailin_dad_soft",t:"ただ押すだけだ。父さんがまだ見てると、お前に聞こえるように"},
+  {n:"nar",t:"お父さんは巻き終えた手の甲を二回たたき、出ていった。プロイは長いことじっと座っていた。あなたがドアを叩くまで",choice:[
+   {t:"「準備はいい？」",then:vecThen(2,[{n:"ploy",l:"fight",t:"…いいよ。姉さんに、答えに行こう"}])},
+   {t:"入って隣に静かに座り、プロイが自分で立つのを待つ",then:vecThen(3,[{n:"nar",t:"二分後、プロイは立ち上がり、お父さんが巻いてくれた手の甲で目を拭いた"},{n:"ploy",l:"fight",t:"行こう。私のコーナーの人"}])}]}]},
 
  /* the rematch a year later (only after a loss in Korat) */
  {id:"vec_rematch",pri:3,look:"casual",bg:"camp",when:G=>{const V=G.vec;return vecNew(G)&&V.fin==="L"&&!!V.end2&&!V.reBook&&absWeek(G)>=(V.end2Abs||0)+20&&G.week<=40&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin;},steps:[
-  {n:"nar",t:"The thinnest black-and-purple envelope she's ever sent. One sheet inside. No prediction."},
-  {n:"pailin",f:"happy",t:"(Letter) I haven't predicted this fight. This time I want to find out the result with you."},
-  {n:"ploy",f:"happy",l:"casual",t:"No stakes this time. This one's purely to get it back."},
-  {choice:[{t:"Take the rematch: Ploy vs Pailin",fx:G2=>{const wk=vecBook(G2,"ploy","pailin","re");if(wk)G2.vec.reBook=1;else delete G2.seen.vec_rematch;},then:[{n:"nar",t:`(Sisters' rematch · within six weeks)`},
-     ...[{inject:G2=>vg(G2,"fah")?[{n:"fah",f:"happy",l:"casual",t:"The old banner's still here! I kept it under my bed!"}]:[]}]]},
-   {t:"Not this year",fx:G2=>{G2.vec.reBook=1;},then:[{n:"ploy",f:"pout",l:"casual",t:"…Fine. But I'll keep training for it."}]}]}]},
+  {n:"nar",t:"今まででいちばん薄い黒と紫の封筒。中には紙が一枚だけ。予測の紙はなかった"},
+  {n:"pailin",f:"happy",t:"（手紙）この試合は予測していません。今回は、結果をあなたと一緒に知りたいからです"},
+  {n:"ploy",f:"happy",l:"casual",t:"もう何も賭けてない。今度は、ただの借り返し"},
+  {choice:[{t:"再戦を受ける：プロイ 対 パイリン",fx:G2=>{const wk=vecBook(G2,"ploy","pailin","re");if(wk)G2.vec.reBook=1;else delete G2.seen.vec_rematch;},then:[{n:"nar",t:`（姉妹の雪辱戦 · 六週間以内）`},
+     ...[{inject:G2=>vg(G2,"fah")?[{n:"fah",f:"happy",l:"casual",t:"あの横断幕、まだあるよ！ファーがベッドの下にしまっておいたの！"}]:[]}]]},
+   {t:"今年はまだやめておく",fx:G2=>{G2.vec.reBook=1;},then:[{n:"ploy",f:"pout",l:"casual",t:"…わかった。でも、練習しながら待ってるから"}]}]}]},
 
  /* letters home while Ploy is at Vector */
- ...[[4,"First week here. Every morning someone takes my pulse before I'm fully awake. The end room she told me about is very quiet. So quiet I can't sleep.","fah","Tell Ploy nobody here sleeps either! I guard the gate every night!"],
-   [9,"Surgery's done. The knee really is better. The doctors here are brilliant and everyone's kind to me. …Today Vega asked if anyone in Chiang Mai runs with me at five. I couldn't answer. My throat went dry.","kati","I run every morning. No watch. So when you're back we'll keep pace."],
-   [13,"Rehab's almost done. Pailin's stopped asking if I'll sign on. Last night she asked instead, 'Who cooks at that camp?' I answered for ages. So long she laughed.","mali","Mali's got pad mi ready~ Plate number twenty. The sweetness is just right now, too."]]
+ ...[[4,"ここに来て最初の週。毎朝、目がちゃんと覚める前に心拍を測られる。姉さんの言ってた端の部屋は、とても静か。静かすぎて眠れない","fah","プロイに言っといて！こっちだって誰も眠れてないんだから！ファーが毎晩、門を見張ってるの！"],
+   [9,"手術が終わった。膝は本当によくなった。ここの医者は腕がいいし、みんな親切…今日ヴェガに、チェンマイでは朝五時に誰かと走ってたのって聞かれた。答えられなかった。喉が乾いてたから","kati","わたしは毎朝走ってます。時計なしで。プロイさんが帰ってきた時、一緒に走れるように"],
+   [13,"リハビリはもうすぐ終わり。姉さんは、契約を続けるかって聞かなくなった。昨夜は代わりに「あのジムでは誰がご飯を作るの」って。長く答えすぎて、姉さんに笑われた","mali","マリ、焼き麺を作って待ってます〜。二十皿目です。甘さもちょうどいいですよ"]]
   .map(([wk,msg,who,reply],k)=>({id:"vec_loan"+k,pri:2,look:"casual",bg:"camp",when:G=>vecNew(G)&&G.vec.end==="loan"&&isAway(G,"ploy")&&absWeek(G)>=(G.vec.endAbs||0)+wk,steps:[
-   {n:"nar",t:"A message from Ploy pops up in the camp group chat."},{n:"ploy",show:[],l:"casual",t:"(Message) "+msg},
-   {inject:G=>vg(G,who)?[{n:who,l:"casual",f:"happy",t:reply}]:[{n:"coach",t:"Write back. Tell her her bed's still waiting here."}]}]}))
+   {n:"nar",t:"ジムのグループチャットに、プロイからメッセージが届いた"},{n:"ploy",show:[],l:"casual",t:"（メッセージ）"+msg},
+   {inject:G=>vg(G,who)?[{n:who,l:"casual",f:"happy",t:reply}]:[{n:"coach",t:"返事してやれ。ベッドはまだ空けてあるとな"}]}]}))
 );

@@ -65,7 +65,7 @@ function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.
 const nbRank=()=>{const f=roster(G)[0];if(!f)return null;const i=standings(G,f.div||"A").findIndex(r=>r.f.id===f.id);return i<0?null:i+1;}; /* the same rank the home goal shows */
 function nbq(){return lean2()&&(G.season||1)===1&&G.week<=5;}
 {const _r=render;render=function(){try{document.documentElement.classList.toggle("nbq",!!nbq());if(lean2()&&G.week===1&&G.lean.c1==null){G.lean.c1=G.cash;G.lean.r1=nbRank();}}catch(e){}return _r.apply(this,arguments);};}
-Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"ジムのページ":"立ち絵"}開始 第${TAB_WK[d.v]}`);}});
+Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"ジムのページ":"立ち絵"}開始 第${TAB_WK[d.v]}週`);}});
 {const _t=ACT.tab;ACT.tab=function(d,e){if(d&&d.key&&tabLocked(d.v))return ACT.tablock(d);return _t.apply(this,arguments);};}
 
 /* ================= v1.91.516 (playtest: "why do the camp activities, what do I get?") — everyone: the card says what it gives (green) and costs (orange),

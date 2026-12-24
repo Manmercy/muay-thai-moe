@@ -34,23 +34,23 @@ AU.ghostStep=function(s,t,spb){const m=this.music,st=s%16;
 const GMON=()=>({inject:()=>{try{AU.startMusic("ghost");if(UI.scene)UI.scene.music="ghost";}catch(e){}return [];}}),GMOFF=()=>({inject:()=>{try{AU.startMusic("hub");if(UI.scene)UI.scene.music=null;}catch(e){}return [];}});
 const ghPlay=(steps,done,opts)=>{playScene([GMON(),...steps],()=>{try{AU.startMusic("hub");}catch(e){}done&&done();},opts);};
 {const _fs=fightStart;fightStart=function(q){_fs(q);try{if(UI.fight&&UI.fight.b&&UI.fight.b.dream)AU.startMusic("ghost");}catch(e){}};}
-const TANI="ナーン・ターニー",LP="ルアンポー",MP="Mor Phi Plian";
+const TANI="ナーン・ターニー",LP="ルアンポー",MP="悪霊祓いのプリアン";
 const TN=(t,img)=>({n:"npc",who:TANI,img:"tani_"+(img||ghMood(G)),t}),N=t=>({n:"nar",t}),C=t=>({n:"coach",t}),MY=t=>({n:"me",t});
 const GL=(id,f,t,l)=>({n:id,f,l:l||"casual",t});
 
 /* ---------- ghost fighters ---------- */
 Object.assign(QK,{
- tani:{fst:"counter",name:"Nang Tani (dream)",sprite:"tani",lvl:0,tilt:{speed:1.5,kick:1.5,foot:1,counter:1,dur:-1,power:-.5},color:"#3f8a4f",grp:"ghost"},
- krasue:{fst:"pressure",name:"Krasue",sprite:"krasue",lvl:.3,tilt:{speed:2,elbow:1.5,dur:-2,clinch:-1.5},color:"#b04fd0",grp:"ghost"},
- krahang:{fst:"footwork",name:"Krahang",sprite:"krahang",lvl:.3,tilt:{speed:1.5,kick:2,foot:1.5,power:-1},color:"#8a5a2b",grp:"ghost"},
- mabong:{fst:"power",name:"Phi Ma Bong",sprite:"mabong",lvl:.5,tilt:{power:2,kick:2,dur:1.5,iq:-1.5,guard:-1},color:"#3c3550",grp:"ghost"},
- phiphong:{fst:"inside",name:"Phi Phong",sprite:"phiphong",lvl:.4,tilt:{clinch:2,knee:1.5,power:1,foot:-1.5},color:"#d0602a",grp:"ghost"}});
-const GSK={tani:[{id:"g_t_leaf",name:"Banana-leaf slap",k:"atk",w:"kick"},{id:"g_t_sabai",name:"Sabai wrap",k:"def"},{id:"g_t_lol",name:"Midnight giggle",k:"atk",w:"elbow"}],
- krasue:[{id:"g_k_fly",name:"Flying head-butt",k:"atk",w:"elbow"},{id:"g_k_glow",name:"Glowing entrails",k:"def"}],
- krahang:[{id:"g_h_fan",name:"Winnowing-basket gust",k:"atk",w:"kick"},{id:"g_h_fly",name:"Fly off to the roof",k:"def"}],
- mabong:[{id:"g_m_hoof",name:"Thunder-hoof kick",k:"atk",w:"kick"},{id:"g_m_neigh",name:"Terrifying neigh",k:"rec"}],
- phiphong:[{id:"g_p_light",name:"Phong-light in the eyes",k:"def"},{id:"g_p_grab",name:"Fishy clinch",k:"atk",w:"knee"}]};
-TIER.dream={name:"Dream ghost fight",win:0,lose:0,rep:0,off:1};
+ tani:{fst:"counter",name:"ナーン・ターニー（夢の中）",sprite:"tani",lvl:0,tilt:{speed:1.5,kick:1.5,foot:1,counter:1,dur:-1,power:-.5},color:"#3f8a4f",grp:"ghost"},
+ krasue:{fst:"pressure",name:"クラスー",sprite:"krasue",lvl:.3,tilt:{speed:2,elbow:1.5,dur:-2,clinch:-1.5},color:"#b04fd0",grp:"ghost"},
+ krahang:{fst:"footwork",name:"クラハン",sprite:"krahang",lvl:.3,tilt:{speed:1.5,kick:2,foot:1.5,power:-1},color:"#8a5a2b",grp:"ghost"},
+ mabong:{fst:"power",name:"ピーマーボン",sprite:"mabong",lvl:.5,tilt:{power:2,kick:2,dur:1.5,iq:-1.5,guard:-1},color:"#3c3550",grp:"ghost"},
+ phiphong:{fst:"inside",name:"ピーポーン",sprite:"phiphong",lvl:.4,tilt:{clinch:2,knee:1.5,power:1,foot:-1.5},color:"#d0602a",grp:"ghost"}});
+const GSK={tani:[{id:"g_t_leaf",name:"バナナの葉のビンタ",k:"atk",w:"kick"},{id:"g_t_sabai",name:"絹の布で巻きつけ",k:"def"},{id:"g_t_lol",name:"真夜中のクスクス笑い",k:"atk",w:"elbow"}],
+ krasue:[{id:"g_k_fly",name:"飛ぶ生首の体当たり",k:"atk",w:"elbow"},{id:"g_k_glow",name:"内臓のちらつく光",k:"def"}],
+ krahang:[{id:"g_h_fan",name:"ざるの風打ち",k:"atk",w:"kick"},{id:"g_h_fly",name:"屋根へ飛んで逃げる",k:"def"}],
+ mabong:[{id:"g_m_hoof",name:"ひづめのキック",k:"atk",w:"kick"},{id:"g_m_neigh",name:"ヒヒーンと威嚇",k:"rec"}],
+ phiphong:[{id:"g_p_light",name:"目を照らす鬼火",k:"def"},{id:"g_p_grab",name:"生臭い首相撲",k:"atk",w:"knee"}]};
+TIER.dream={name:"夢の中で幽霊と戦う",win:0,lose:0,rep:0,off:1};
 TIER_BG.dream="bg_camp_night.webp";
 /* the ghost is as strong as the fighter she meets, a little stronger when the camp's merit is low */
 function ghFoe(G,kind,f){const K=QK[kind],S=ghSt(G),adj=(S.merit<25?1.2:S.merit<45?.5:S.merit>=70?-.5:0)-(kind!=="tani"&&S.shrine?.6:0),t=Math.min(19.2,qTarget(G,f.id)+adj+(K.lvl||0)),rng=mulberry32((G.seed^0x6a05)+gameWeek(G)*31+kind.length);const a={};
@@ -61,57 +61,57 @@ function ghFoe(G,kind,f){const K=QK[kind],S=ghSt(G),adj=(S.merit<25?1.2:S.merit<
 
 /* ---------- merit sources ---------- */
 const GH_ACT={
- bigmerit:{name:"Big merit: host monks for a meal at camp",desc:"Camp merit +16 · everyone's morale +4",cost:8000,merit:16},
- phapa:{name:"Join a pha pa offering at the temple nearby",desc:"Camp merit +12 · fame +0.3",cost:4000,merit:12,gap:6},
- kathin:{name:"Host a kathin ceremony",desc:"Camp merit +30 · everyone's morale +6 · fame +1 (once a year, after the Rains Retreat)",cost:20000,merit:30,win:GH_KATHIN,yearly:1},
- ordain:{name:"Sponsor summer novice ordination",desc:"Camp merit +24 · fame +1 (once a year, April)",cost:15000,merit:24,win:GH_ORDAIN,yearly:1},
- morphi:{name:"Hire a mor phi for an exorcism",desc:"The ghosts go quiet for a while… if the ritual works (no guarantee)",cost:6000,merit:0},
- shrine:{name:"Build Nang Tani's shrine by the banana grove",desc:"A permanent shrine · Nang Tani guards the camp, hints lottery numbers, keeps the fighters healthy",cost:60000,merit:5},
- offer:{name:"Make offerings at Nang Tani's shrine",desc:"Camp merit +4 · Nang Tani's in a good mood",cost:300,merit:4}};
+ bigmerit:{name:"ジムにお坊さんを招いて大きなタンブン",desc:"ジムの功徳 +16 · 全員の士気 +4",cost:8000,merit:16},
+ phapa:{name:"近くのお寺の寄進の列に加わる",desc:"ジムの功徳 +12 · 名声 +0.3",cost:4000,merit:12,gap:6},
+ kathin:{name:"カティン祭（僧衣を贈る儀式）の主催者になる",desc:"ジムの功徳 +30 · 全員の士気 +6 · 名声 +1（年1回、雨安居明け）",cost:20000,merit:30,win:GH_KATHIN,yearly:1},
+ ordain:{name:"夏の少年僧の出家を主催する",desc:"ジムの功徳 +24 · 名声 +1（年1回、4月頃）",cost:15000,merit:24,win:GH_ORDAIN,yearly:1},
+ morphi:{name:"悪霊祓いを雇って儀式をしてもらう",desc:"幽霊がしばらく静かになる…儀式がうまくいけば（保証なし）",cost:6000,merit:0},
+ shrine:{name:"バナナの木立の横にナーン・ターニーの祠を建てる",desc:"祠はずっと残る · ナーン・ターニーがジムを守り、宝くじのヒントをくれ、選手が強くなる",cost:60000,merit:5},
+ offer:{name:"ナーン・ターニーの祠にお供えをする",desc:"ジムの功徳 +4 · ナーン・ターニーのごきげんアップ",cost:300,merit:4}};
 const ghActOpen=(G,k)=>{const S=ghSt(G),A=GH_ACT[k];if(!S.on)return false;S.done=S.done||{};
   if(k==="morphi")return !S.shrine;if(k==="shrine")return S.shrineOK&&!S.shrine;if(k==="offer")return !!S.shrine;
   if(A.win&&!ghIn(G,A.win()))return false;if(A.yearly&&S.done[k]===(G.season||1))return false;if(A.gap&&S.done[k+"Abs"]!=null&&gameWeek(G)-S.done[k+"Abs"]<A.gap)return false;return true;};
 for(const k of Object.keys(GH_ACT)){const A=GH_ACT[k];CAMP_ACTIONS["gh_"+k]={name:A.name,desc:A.desc,cost:A.cost,get hidden(){return typeof G==="undefined"||!G||!ghActOpen(G,k);}};}
 const GH_MERIT_ACTS={merit:6,waikhru:10};
 {const _d=doCampAction;doCampAction=function(G,k){const note=_d(G,k);if(note==null)return note;const S=ghSt(G);let add="";
-  if(GH_MERIT_ACTS[k]){ghAdd(G,GH_MERIT_ACTS[k]);if(S.on)add=` · camp merit +${GH_MERIT_ACTS[k]}`;}
+  if(GH_MERIT_ACTS[k]){ghAdd(G,GH_MERIT_ACTS[k]);if(S.on)add=` · ジムの功徳 +${GH_MERIT_ACTS[k]}`;}
   if(k.startsWith("gh_")){const kk=k.slice(3),A=GH_ACT[kk],R=roster(G);S.done=S.done||{};S.done[kk]=G.season||1;S.done[kk+"Abs"]=gameWeek(G);if(A.merit)ghAdd(G,A.merit);
-    if(kk==="bigmerit"){R.forEach(f=>f.morale=clamp(f.morale+4,0,100));add="Monks come to the camp for the midday meal. Kru Daeng kneels so long his legs go numb. Everyone smiles all day";}
-    if(kk==="phapa"){G.rep+=.3;add="Everyone helps parade the pha pa tree. Kati plays the long drum off-beat the whole way, but everyone has fun";}
-    if(kk==="kathin"){G.rep+=1;R.forEach(f=>f.morale=clamp(f.morale+6,0,100));add="Sirichai camp's kathin procession is nearly half a kilometre long. The whole subdistrict talks about it";}
-    if(kk==="ordain"){G.rep+=1;add="Three temple boys are ordained as summer novices. They cry when their heads are shaved and beam once they can chant";}
-    if(kk==="morphi"){const ok=Math.random()<.55;S.mp=(S.mp||0)+1;if(ok){S.calm=gameWeek(G)+6;add="Mor Phi Plian dances with a sword round the banana grove and sprays holy water until Kru Daeng is soaked. That night is perfectly quiet… for now at least";}
-      else{S.mpFail=1;add="Mor Phi Plian gets halfway through the ritual, then flees the camp still holding a boiled chicken, leaving one sandal behind";}}
-    if(kk==="shrine"){S.shrine=gameWeek(G);S.pendShrine=1;add="A small wooden shrine painted green, three-coloured silk tied round the banana tree. Kru Daeng lights the first incense";}
-    if(kk==="offer"){S.tb=clamp((S.tb||0)+2,0,ghCap(G));add="Khanom tom, bananas and red soda laid before the shrine. The wind stirs the leaves, as if someone nodded";}
-    return add+(A.merit?` · camp merit +${A.merit}`:"");}
+    if(kk==="bigmerit"){R.forEach(f=>f.morale=clamp(f.morale+4,0,100));add="お坊さんたちがジムで昼の食事をとった。クルー・デーンは長く横座りしすぎて足がしびれたけれど、みんな一日中笑顔だった";}
+    if(kk==="phapa"){G.rep+=.3;add="みんなで寄進の木をかついで行列した。カティの長太鼓は最初から最後までずれていたけれど、みんな楽しそうだった";}
+    if(kk==="kathin"){G.rep+=1;R.forEach(f=>f.morale=clamp(f.morale+6,0,100));add="シリチャイジムのカティンの行列は五百メートル近くも続き、村中の話題になった";}
+    if(kk==="ordain"){G.rep+=1;add="お寺の子ども三人が、夏の少年僧になった。髪をそられて泣いていたのに、お経を覚えたら満面の笑みになった";}
+    if(kk==="morphi"){const ok=Math.random()<.55;S.mp=(S.mp||0)+1;if(ok){S.calm=gameWeek(G)+6;add="悪霊祓いのプリアンがバナナの木立の周りで剣の舞を踊り、聖水をまいて、クルー・デーンをずぶ濡れにした。その夜は、しんと静かだった…少なくとも、しばらくの間は";}
+      else{S.mpFail=1;add="悪霊祓いのプリアンは儀式の途中で、ゆで鶏を持ったままジムから逃げ出した。片方だけの靴を残して";}}
+    if(kk==="shrine"){S.shrine=gameWeek(G);S.pendShrine=1;add="緑に塗った小さな木の祠。バナナの木には三色の絹布を巻いた。最初に線香をあげたのはクルー・デーンだった";}
+    if(kk==="offer"){S.tb=clamp((S.tb||0)+2,0,ghCap(G));add="祠の前に、ココナッツ団子とバナナと赤いジュースを供えた。風がバナナの葉をそっと揺らす。まるで誰かがうなずいたように";}
+    return add+(A.merit?` · ジムの功徳 +${A.merit}`:"");}
   return note+add;};}
 /* the merit bar sits on top of the camp-activity list once Tani is awake */
 {const _h=campActsHTML;campActsHTML=function(){const h=_h();if(typeof G==="undefined"||!G||UI.modal.pick)return h;const S=ghSt(G);if(!S.on)return h;
-  const m=S.merit,lab=m>=70?"Merit carries you":m>=45?"Cool and calm":m>=25?"Getting eerie":"Goosebumps everywhere";
-  return h.replace("</h2>",`</h2><div class="ghbar" title="Camp merit"><span>🪷 Camp merit</span><i><b style="width: ${m}%"></b></i><em>${m} · ${lab}</em></div>`);};}
+  const m=S.merit,lab=m>=70?"功徳の加護":m>=45?"おだやか":m>=25?"少し不気味":"ジム中が鳥肌";
+  return h.replace("</h2>",`</h2><div class="ghbar" title="ジムの功徳"><span>🪷 ジムの功徳</span><i><b style="width:${m}%"></b></i><em>${m} · ${lab}</em></div>`);};}
 
 /* ---------- Tani wakes up ---------- */
 const ghReady=G=>{try{return G.week>=6&&roster(G).length>=4&&students(G)>=15&&facTotal(G)>=8;}catch(e){return false;}};
 EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).on&&ghReady(G),steps:[
- N("Sirichai camp is busier than ever: rooms full, kids kicking pads in the course yard every evening. And the banana grove behind camp… gets kicked every day too"),
- C("Kicking banana trees, that's the real thing! When Kru was a kid there were no heavy bags — Kru kicked banana trees till his shins were like wood"),
- N("That night the wind stops at one a.m. The crickets go quiet. The dog next door howls three times and hides under the house"),
- GMON(),N("You open your eyes in the dream. You can't move. A woman in green stands by the bed, hair to the floor, glowing faint green"),
- TN("Who… kicks… my… banana trees…","scary"),
- MY("(You try to answer, but your mouth won't move)"),
- TN("Kicked every day… three hundred times a day… and at Loy Krathong… who made krathongs out of my trunks!!","scary"),
- TN("Three of them floated off… one with a crooked incense stick… I remember everything…","angry"),
- N("Then she sits on your chest, heavy as a fifty-kilo bag. You jolt awake at three a.m., pillow soaked in sweat"),
- GMOFF(),{n:"nar",t:"— The next morning —",bg:"camp",show:[]},
- C("Kru had a strange dream last night. A woman in green scolding Kru about banana trees…"),
- MY("…I had the same dream, Kru"),
+ N("今のシリチャイジムは、これまででいちばんにぎやかだ。部屋は満室、教室には毎日夕方、子どもたちがミットを蹴りに来る。そしてジムの裏のバナナの木立は…やっぱり毎日蹴られている"),
+ C("バナナの木を蹴るのが本物だ！ワシが子どもの頃はサンドバッグなんてなかった。すねが木みたいに硬くなるまで蹴ったもんだ"),
+ N("その夜は、一時から風がやんだ。コオロギも黙り、近所の犬は三回遠ぼえして、縁の下に逃げ込んだ"),
+ GMON(),N("夢の中で目を開けると、体が動かない。ベッドの横に、緑の服の女が立っていた。髪は床まで届き、体は淡い緑に光っている"),
+ TN("誰だい…わらわの…バナナの木を…蹴っているのは…","scary"),
+ MY("（答えようとしたが、口が動かない）"),
+ TN("毎日…毎日三百回も…しかもロイクラトンの時…わらわの葉で灯籠を作ったのは、誰だい！！","scary"),
+ TN("三つも流して…一つは線香が曲がって立っておった…全部覚えておるぞ…","angry"),
+ N("そして女は、あなたの胸の上に座った。五十キロのサンドバッグのように重い。夜中の三時に飛び起きると、枕は汗でびっしょりだった"),
+ GMOFF(),{n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]},
+ C("ゆうべ、変な夢を見た。緑の服の女が、バナナの木のことでワシを叱りに来て…"),
+ MY("…同じ夢を見ました、クルー"),
  C("……"),
- N("The whole camp goes silent for three seconds, then everyone starts talking at once. Same dream for all — the only difference is who got sat on longer"),
- C("That's Nang Tani! The banana-tree ghost! We kick her home every day and float her trunks down the river… we need to make merit, fast"),
- C("Alms in the morning, the wai kru, pha pa offerings — anything that's merit. With plenty of camp merit, ghosts calm down. When it drops… she'll visit again"),
- N("🪷 “Camp merit” unlocked — see it in camp activities. Make merit, hold the wai kru or big merit events to raise it. Do nothing and it slowly runs down"),
- C("Kru will chant before bed tonight… every night, loudly. Apologies in advance to whoever's next door"),
+ N("ジム中が三秒静まり返り、それからみんなが一斉に話し始めた。全員が同じ夢。違うのは、どれだけ長く上に座られていたかだけ"),
+ C("そりゃナーン・ターニーだ！バナナの木の霊だ！毎日家を蹴って、おまけに葉っぱを川に流したんだぞ…こりゃ早くタンブンしねえと"),
+ C("托鉢でも、ワイクルーでも、お寺への寄進でも、功徳になることなら何でもいい。ジムの功徳がたまれば、幽霊も落ち着く。もし減ったら…きっとまた来るぞ"),
+ N("🪷「ジムの功徳」が解放 ― ジム活動で見られる。タンブンやワイクルー、大きな功徳の行事で増える。何もしないと少しずつ減っていく"),
+ C("今夜からワシは寝る前にお経を唱える…毎晩だ。大声でな。隣の部屋のやつには、先に謝っておく"),
 ],fx:null});
 /* the wake event turns the system on (events have no fx, so a watcher does it right after) */
 {const _rv=runEvents;runEvents=function(done){_rv(function(n){try{const S=ghSt(G);if(!S.on&&G.seen&&G.seen.gh_wake){S.on=1;G.ghTut=1;S.wakeAbs=gameWeek(G);S.last=gameWeek(G);save();}}catch(e){}if(done)done(n);});};}
@@ -127,61 +127,61 @@ function ghWeekly(G){const S=ghSt(G);if(!S.on&&G.seen&&G.seen.gh_wake){S.on=1;S.
 
 /* ---------- the haunting: weekly extra scene ---------- */
 const GH_OPEN=[
- [N("2:15 a.m. You wake to banana leaves rustling, though there's no wind at all"),N("You can't move. The blanket is heavy as lead. A green shadow crouches at the foot of the bed")],
- [N("Tonight Kru Daeng gets halfway through his chant and falls asleep on the prayer book"),N("You dream you're standing in a ring roped with banana trees. The referee is a human-sized gecko")],
- [N("The smell of khanom tom drifts into the bedroom at three a.m. Who makes sweets at three a.m."),N("You can't move your toes. Long hair slowly pours down from the ceiling")]];
-const GH_TANI_LINE=[["Right… tonight I've come to collect the banana-tree rent","Someone kicked my tree again yesterday… one hundred and twelve times. I counted!","That's all the merit you made? I smelled one incense stick"],
- ["Back again… not because I missed you. I came because your camp's merit is low","Didn't losing to me last time teach you? Or did you win… I forget. Again, tonight!"],
- ["I'm still angry, you know. Just… a little less","Who left red soda in front of the banana grove… I'm not thanking you. Just asking"]];
-const GH_ENTER={kati:"Kati bursts through the door of the dream in bear-print pyjamas. “Ghosts can be punched! Manager, stand back!”",
- mali:"Mali pops into the dream, crying and putting her guard up. “Mali is scared of ghosts more than anything… but nobody touches the manager!”",
- rin:"Rin walks into the dream with a notebook. “Ghosts aren't real, scientifically… so why are my legs shaking?”",
- ploy:"Ploy stands in the middle of the dream, arms crossed. “You're disturbing my camp's sleep? Get in the ring and we'll talk.”",
- fah:"Fah yawns. “Hmph, a ghost? Waking Fah at two a.m.?… Fine, Fah's awake now.”",
- prod_B:"Baiyok appears in the dream, standing at attention: “Anomaly detected in the manager's dream. Commencing elimination.” Then she whispers: “…Kidding. I'm not a robot. Fah just likes it.”",
- _:"{f} wanders into the dream, rubbing their eyes: “Manager… why are we on a banana-tree ring?”"};
-const GH_MORN={kati:{w:"Last night Kati dreamt she fought a ghost lady in green — and won! …Why are you making that face, manager? You had the same dream!?",l:"Kati's burning up… dreamt a ghost kicked her with a banana leaf and woke up with a fever. Achoo!"},
- mali:{w:"Mali dreamt she beat the ghost! But Mali cried the whole fight… woke up with a soaked pillow",l:"Mali… shook all night. Dreamt she lost to the ghost in green, and she giggled in Mali's ear all night…"},
- rin:{w:"I dreamt I beat something… green. Scientifically, dreams are the brain sorting memories …right? Right?",l:"I have a fever. 38.4 degrees. Definitely nothing to do with ghosts… Manager, could you leave the light on for me?"},
- ploy:{w:"Last night Ploy dreamt she beat a ghost …stop smiling. Ploy wasn't scared",l:"…Ploy is a little unwell. Definitely not because of a dream. Don't tell anyone"},
- fah:{w:"Fah dreamt she kicked a ghost into a mango tree. Easy. So why is Fah so tired",l:"Achoo! …Fah didn't lose to a ghost. Fah let the ghost win out of pity"},
- prod_B:{w:"Dream log: victory. Target retreated toward the banana clump. …I'm watching banana trees from now on. Not a joke.",l:"…Fever. I'm resting a week. Training waits."},
- _:{w:"Last night I dreamt I fought a ghost — and won. Weird",l:"I've got a fever. Last night I dreamt a ghost slapped me with a banana leaf…"}};
-const GH_CHEER={push:"Shout “Punch it! Ghosts have faces too!”",counter:"Rapid-chant “Itipiso…” for moral support",range:"Shout “Don't let it get close! It's freeezing!”",
- clinch:"Shout “Hold it!” …then change your mind: “Wait! Don't hug it!”",defend:"Shout “Guard up! You can wai while you're at it!”"};
-const GH_CHEER_TANI=["“I heard you!”","“Quiet, I'm being cool”","“You shout more off-key than your kru chants”","“Hee hee, cheer me louder!”"];
-const GH_CHEER_BACK=["“I knooow!”","“Manager, could you be quiet for a sec!”","“Why are you chanting Itipiso NOW!”","“I heard you! The whole dream heard you!”","(Nods while getting whacked by a ghost)"];
+ [N("夜中の二時十五分。少しも風がないのに、バナナの葉がこすれ合う音で目が覚めた"),N("体が動かない。毛布は鉛のように重く、ベッドの足元に緑の影がしゃがんでいた")],
+ [N("今夜のクルー・デーンはお経を半分まで唱えて、経本を開いたまま寝てしまった"),N("夢の中で、ロープの代わりにバナナの木に囲まれたリングに立っていた。審判は人間サイズのトッケイヤモリだ")],
+ [N("夜中の三時、寝室にココナッツ団子の匂いが漂ってきた。夜中の三時に団子を作るのは誰だろう"),N("足の指も動かせない。長い髪が、天井からゆっくりと流れ落ちてきた")]];
+const GH_TANI_LINE=[["さて…今夜は、バナナの木の家賃をもらいに来たよ","昨日もまた、わらわの木を蹴った者がおる…百十二回。数えたぞ！","タンブンはこれだけかい…線香の匂いが一本しかせぬよ"],
+ ["また来たよ…会いたかったからではないぞ。そなたのジムの功徳が少ないからじゃ","この前わらわに負けたのでは足りぬのか。それとも、わらわが負けたのだったか…もう忘れたが、今日はもう一度じゃ！"],
+ ["まだ怒っておるよ。ただ…ほんの少しだけ、ましになった","バナナの木立の前に赤いジュースを置いたのは誰だい…礼を言っているのではないよ。聞いただけじゃ"]];
+const GH_ENTER={kati:"カティがくま柄のパジャマで夢のドアを破って入ってきた。「幽霊だって殴れます！マネージャーは下がってください！」",
+ mali:"マリが夢に現れ、泣きながらガードを構えた。「マリ、世界でいちばん幽霊が怖いです…でも、マネージャーに触る人は許しません！」",
+ rin:"リンがノートを持って夢に入ってきた。「科学的に、幽霊は存在しません…では、どうして私の脚は震えているんですか」",
+ ploy:"プロイが夢の真ん中で腕を組んでいる。「うちのジムの人の眠りを邪魔しに来たの？リングに上がって。話はそこで」",
+ fah:"ファーが大きなあくびをした。「ふん、幽霊？夜中の二時にファーを起こすなんて…まあいいわ。もう目が覚めた」",
+ prod_B:"バイヨックが夢の中に直立して現れた。「マネージャーの夢に異常を検知。排除を開始する」そしてささやいた。「…冗談。私はロボットじゃない。でも、ファーが喜ぶから」",
+ _:"{f}が目をこすりながら夢に入ってきた。「マネージャー…どうしてバナナの木のリングにいるんですか」"};
+const GH_MORN={kati:{w:"ゆうべ、緑の服の幽霊と戦う夢を見ました。しかも勝ったんです！…マネージャー、どうしてそんな顔をしてるんですか。まさか、同じ夢を！？",l:"体がかっかします…ゆうべ、幽霊にバナナの葉で蹴られる夢を見て、起きたら熱が出てました。はくしょん！"},
+ mali:{w:"マリも幽霊に勝つ夢を見ました！…でも試合中ずっと泣いてたので、起きたら枕がびしょびしょでした",l:"マリ…一晩中震えてました。緑の服の幽霊に負ける夢で、耳元でずっとクスクス笑われて…"},
+ rin:{w:"何か…緑色のものに勝つ夢を見ました。夢とは、脳が記憶を整理しているだけで…そうですよね。そうですよね？",l:"熱があります。38.4度です。幽霊とは絶対に関係ありません…マネージャー、明かりをつけたままにしてもらえますか"},
+ ploy:{w:"ゆうべ、幽霊に勝つ夢を見た…笑うのはやめて。怖がってなんかいなかったから",l:"…少し具合が悪いだけ。夢とは絶対に関係ない。誰にも言わないで"},
+ fah:{w:"幽霊を蹴り飛ばして、マンゴーの木に引っかける夢を見た。楽勝。でも、起きたらなんでこんなに疲れてるの",l:"はくしょん！…ファーは幽霊に負けたんじゃない。かわいそうだから、勝たせてあげたの！"},
+ prod_B:{w:"夢の記録：勝ち。相手はバナナの木立の方向へ退却…これからはバナナの木に気をつける。これは冗談じゃない",l:"…熱が出た。一週間休む。練習の予定はあとに回す"},
+ _:{w:"ゆうべ、幽霊と戦う夢を見ました。しかも勝ちました。不思議ですね",l:"体が熱いです。ゆうべ、幽霊にバナナの葉でたたかれる夢を見て…"}};
+const GH_CHEER={push:"「やっちまえ！幽霊にだって殴る顔はある！」と叫ぶ",counter:"お経を早口で唱えて応援する",range:"「近づけるな！あいつ、冷たいぞー！」と叫ぶ",
+ clinch:"「組みつけ！」と叫び…考え直して「待った！組むな！」",defend:"「ガードを上げて！ついでに拝んでもいい！」と叫ぶ"};
+const GH_CHEER_TANI=["「聞こえておるよ！」","「少し静かにしておくれ。今、かっこいいところなのだから」","「そなたの叫びは、先生のお経よりも調子っぱずれじゃ」","「ひひ、わらわをもっと大きな声で応援しておくれ！」"];
+const GH_CHEER_BACK=["「わかってるーー！」","「マネージャー、ちょっと静かにして！」","「今お経なんて唱えないで！」","「聞こえてる！夢中に響いてる！」","（幽霊にたたかれながら、うなずいた）"];
 function ghHauntDue(G,rng){const S=ghSt(G);if(!S.on||S.shrine)return false;if(gameWeek(G)-S.last<GH_CD)return false;if(S.calm&&gameWeek(G)<S.calm)return false;
   const R=roster(G).filter(f=>!f.injury);if(!R.length)return false;const p=S.merit<25?.55:S.merit<45?.38:S.merit<70?.22:.12;return rng()<p;} /* even at merit 100 she still drops by now and then */
 function ghPickFighter(G){const R=roster(G).filter(f=>!f.injury);const named=R.filter(f=>GH_ENTER[f.id]);const L=named.length&&Math.random()<.8?named:R;return L[Math.floor(Math.random()*L.length)];}
 function ghHaunt(done){const S=ghSt(G),f=ghPickFighter(G);if(!f){done();return;}S.last=gameWeek(G);S.haunts++;save();
   const nm=f.name,enter=(GH_ENTER[f.id]||GH_ENTER._).replace(/\{f\}/g,nm),open=GH_OPEN[S.haunts%GH_OPEN.length],tl=GH_TANI_LINE[Math.min(2,S.stage)];
-  const steps=[...open,TN(tl[S.haunts%tl.length]),N(enter),MY("(Want to help, but only your mouth can move… so, cheering only)"),
-   {choice:[{t:`Cheer ${nm} with all your heart (dream fight)`,fx:()=>{UI.ghGo={fid:f.id,live:1};},then:[TN("Good… get up here!")]},
-    {t:"Rapid-chant Itipiso with your eyes squeezed shut (skip the fight, let it resolve)",fx:()=>{UI.ghGo={fid:f.id,live:0};},then:[N("You get the Itipiso chant to its seventeenth round. The thumping in the dream slowly fades…")]}]}];
+  const steps=[...open,TN(tl[S.haunts%tl.length]),N(enter),MY("（助けたいのに、動くのは口だけ…なら応援するしかない）"),
+   {choice:[{t:`応援する：${nm}全力で（夢の中の試合）`,fx:()=>{UI.ghGo={fid:f.id,live:1};},then:[TN("よし…上がっておいで！")]},
+    {t:"早口でお経を唱えて、ぎゅっと目をつぶる（試合をとばして結果だけ見る）",fx:()=>{UI.ghGo={fid:f.id,live:0};},then:[N("お経が十七回目に入った頃、夢の中のドタバタという音が、少しずつ静かになっていった…")]}]}];
   ghPlay(steps,()=>{const go=UI.ghGo;UI.ghGo=null;if(!go){done();return;}ghFight(go.fid,go.live,done);},{bg:"dream_room",look:"casual"});}
 /* with her shrine up, Nang Tani sometimes takes the dream fight herself — a little stronger than the fighter she stands in for */
 function ghAlly(G,f){const K=QK.tani,t=Math.min(19.4,qTarget(G,f.id)+.8),rng=mulberry32((G.seed^0x7a11)+gameWeek(G));const a={};
   for(const [x] of ATTRS)a[x]=clamp(t+(K.tilt[x]||0)+(rng()*1.2-.6),3,19.5);const d=t-ovr(a);for(const [x] of ATTRS)a[x]=clamp(a[x]+d,3,19.5);
   const id="q_tani_ally",o=baseFighter(id,{name:TANI,full:TANI,div:"X",camp:"quest",color:K.color,potential:t+2,a});{const short=t-ovr(a);if(short>.05)o.vet=+Math.min(Q_VET_MAX,short).toFixed(2);}
   o.sprite="tani";o.kind="tani";o.grp="ghost";o.fstyle=K.fst;o.nlsk=GSK.tani.slice();o.lvl=clamp(Math.round(t-6),1,10);o.fatigue=0;o.morale=90;G.F[id]=o;syncFighterAges(G);return id;}
-const GH_TANI_WIN=["I kicked it into the rice paddy. No need to thank me …you may, if it comes with red soda","Hmph! Country ghosts. Don't they know this camp has a guardian?","Crocodile Whips Its Tail! …I watch your boxers train every day — I know all the moves"];
-function ghFight(fid,live,done,kind,taniOn){kind=kind||"tani";const f=G.F[fid],qid=ghFoe(G,kind,f),gn=GH_NAME[kind]||"the ghost",ally=taniOn?ghAlly(G,f):null;
+const GH_TANI_WIN=["田んぼまで蹴り落としておいたよ。礼はいらぬ…赤いジュースを持ってくるなら、礼を言ってくれてもよいがね","ふん！田舎の幽霊どもめ、このジムに主がおることも知らぬのか","ワニの尾打ち！…そなたの選手の練習を毎日見ておるから、技は全部覚えたよ"];
+function ghFight(fid,live,done,kind,taniOn){kind=kind||"tani";const f=G.F[fid],qid=ghFoe(G,kind,f),gn=GH_NAME[kind]||"幽霊の",ally=taniOn?ghAlly(G,f):null;
   if(ally){const fin=win=>{const S=ghSt(G);delete G.F[qid];delete G.F[ally];if(win){S.wins++;S.tb=clamp((S.tb||0)+2,0,ghCap(G));}else S.merit=clamp(S.merit-3,0,GH_MAX);save();
-      ghPlay([N(win?`Nang Tani spins and whips a banana leaf. ${gn} flies off into the dark`:`${gn} laughs out loud. Nang Tani staggers back against the corner post`),TN(win?GH_TANI_WIN[S.wins%GH_TANI_WIN.length]:"It was stronger than I thought tonight… make me a little more merit so I have the strength",win?"angry_smile":"angry"),
-        GMOFF(),{n:"nar",t:"— The next morning —",bg:"camp",show:[]},GH_ENTER[f.id]?GL(f.id,"happy",`Last night I dreamt Nang Tani fought ${gn} for us — so cool! Nobody got a fever`):{n:"nar",t:`The whole camp wakes up refreshed. Nobody has a fever`}],done,{bg:"dream",look:"casual"});};
+      ghPlay([N(win?`ナーン・ターニーがくるりと回り、バナナの葉で打ちつけた。${gn}は闇の中へ吹き飛んで消えた`:`${gn}が大笑いし、ナーン・ターニーはよろめいてコーナーの柱にもたれた`),TN(win?GH_TANI_WIN[S.wins%GH_TANI_WIN.length]:"今夜のは思ったより強い…もう少しタンブンしておくれ。そうすれば力が出る",win?"angry_smile":"angry"),
+        GMOFF(),{n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]},GH_ENTER[f.id]?GL(f.id,"happy",`ゆうべ、ナーン・ターニーが戦ってくれる夢を見ました。相手は${gn}。すっごくかっこよかったです！誰も熱を出してません`):{n:"nar",t:`ジム中がすっきり目を覚ました。熱を出した人は一人もいない`}],done,{bg:"dream",look:"casual"});};
     if(!live){const F=quickFight(G.F[ally],G.F[qid],(G.seed^0xd2eb)+gameWeek(G)*13,GH_ROUNDS);fin(dmWinFrom(F)==="A");return;}
     const bk={id:"bdream"+gameWeek(G),a:ally,b:qid,week:G.week,tier:"dream",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:ghCtrl(G,1),waiDone:true,bg:"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF;fin(!!(F&&F.result&&F.result.win==="A"));});return;}
-  const fin=win=>{const S=ghSt(G);delete G.F[qid];let sick=0;if(win)S.wins++;else if(!S.sick&&((S.fy&&S.fy[G.season||1])||0)<GH_FEVER_MAX){sick=S.merit<20?2:1;S.fy=S.fy||{};S.fy[G.season||1]=(S.fy[G.season||1]||0)+sick;f.injury=Math.max(f.injury||0,sick);S.sick=f.id;G.log.push(`${f.name} caught a fever after the haunting; out of training for ${sick}週`);}
+  const fin=win=>{const S=ghSt(G);delete G.F[qid];let sick=0;if(win)S.wins++;else if(!S.sick&&((S.fy&&S.fy[G.season||1])||0)<GH_FEVER_MAX){sick=S.merit<20?2:1;S.fy=S.fy||{};S.fy[G.season||1]=(S.fy[G.season||1]||0)+sick;f.injury=Math.max(f.injury||0,sick);S.sick=f.id;G.log.push(`${f.name}幽霊の金縛りで発熱、練習を休む ${sick}週`);}
     if(win)S.merit=clamp(S.merit+1,0,GH_MAX);save();
     const T=kind==="tani",M=T?(GH_MORN[f.id]||GH_MORN._):(GH_MORN2[f.id]||GH_MORN2._),line=pk(win?M.w:M.l).replace(/\{f\}/g,f.name).replace(/\{g\}/g,gn);
-    const steps=[...(T?[N(win?`${f.name} swats the banana leaf away. Nang Tani retreats into her grove, leaving a giggle behind`:`${f.name} falls on the banana-tree ring. Nang Tani giggles and vanishes in a cold gust`),
-      TN(win?"…I'll let it go today… I didn't lose, I'm just sleepy":"Hee hee hee. Make plenty of merit, then come challenge me again")]
-      :[N(win?`${f.name} sends ${gn} flying off the stage. The ${GH_SOUND[kind]} fades into silence`:`${gn} laughs and vanishes into the dark. ${f.name} sinks to the canvas`),...(ghSt(G).shrine?[TN(win?"Begone! Don't let me see you round here again":"I couldn't stop it in time… I'll watch over the child myself tonight",win?"angry":"neutral")]:[])]),
-      GMOFF(),{n:"nar",t:"— The next morning —",bg:"camp",show:[]},
+    const steps=[...(T?[N(win?`${f.name}がバナナの葉を打ち払った。ナーン・ターニーは木立へ退き、クスクス笑いだけを残していった`:`${f.name}がバナナの木のリングに倒れた。ナーン・ターニーはクスクス笑い、冷たい風とともに消えた`),
+      TN(win?"…今日は引いてやろう…負けたのではないよ。眠いだけじゃ":"ひひひ。たんとタンブンしてから、また挑んでおいで")]
+      :[N(win?`${f.name}の一撃！${gn}がリングの外へ吹き飛んだ。声は${GH_SOUND[kind]}少しずつ遠ざかり、やがて静かになった`:`${gn}は大笑いして闇の中へ消えた。${f.name}はリングの真ん中に崩れ落ちた`),...(ghSt(G).shrine?[TN(win?"お行き！二度とこのあたりに姿を見せるでない":"間に合わなかった…今夜はわらわが、あの子に付き添ってやろう",win?"angry":"neutral")]:[])]),
+      GMOFF(),{n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]},
       GH_ENTER[f.id]?GL(f.id,win?"happy":"sad",line):{n:"nar",t:line},
-      ...(sick?[C(`${f.name} has a fever. Kru's giving her ${sick>1?"two weeks":"a week"} off …and Kru thinks it's time we made merit. Camp merit is only ${S.merit} now`)]:[C(win?"Beat a ghost in a dream… Kru has no idea how to log that":"")].filter(s=>s.t))];
+      ...(sick?[C(`${f.name}は発熱。クルーから休養の指示：${sick>1?"二週間":"一週間"} …それと、そろそろタンブンしねえとな。ジムの功徳は今 ${S.merit}しかねえぞ`)]:[C(win?"夢の中で幽霊に勝った…記録にどう書けばいいんだ":"")].filter(s=>s.t))];
     ghPlay(steps,done,{bg:"dream",look:"casual"});};
   if(!live){const F=quickFight(f,G.F[qid],(G.seed^0xd2ea)+gameWeek(G)*13,GH_ROUNDS);fin(dmWinFrom(F)==="A");return;}
   const bk={id:"bdream"+gameWeek(G),a:fid,b:qid,week:G.week,tier:"dream",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:ghCtrl(G,0),waiDone:true,bg:"bg_dream.webp"};ghCtrlToast(bk);
@@ -189,7 +189,7 @@ function ghFight(fid,live,done,kind,taniOn){kind=kind||"tani";const f=G.F[fid],q
   openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF;fin(!!(F&&F.result&&F.result.win==="A"));});}
 /* in a dream fight the manager can only shout — the corner becomes a row of (useless, loud) cheers */
 {const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream)return _c(F);if(U.b.ctrl)return _c(F).replace(/src="[^"]*q_tani_ally[^"]*"/g,`src="${ASSET+"npc_tani_face.webp"}"`);
-  return `<div class="corner px"><div class="chead"><b>Dream break ${F.round}</b><span class="chip">Landed ${F.A.rlanded}–${F.B.rlanded}</span><span class="chip warn">Can't move — you can only shout</span><span class="chip">🪷 Merit 60+ or the shrine lets you command the corner</span></div>
+  return `<div class="corner px"><div class="chead"><b>夢の中のインターバル ${F.round}</b><span class="chip">命中 ${F.A.rlanded}–${F.B.rlanded}</span><span class="chip warn">体が動かない。叫ぶことしかできない</span><span class="chip">🪷 功徳60以上か祠があれば、自分で指示を出せる</span></div>
    <div class="opts">${Object.entries(GH_CHEER).map(([k,t])=>`<button data-act="ghcheer" data-v="${k}">${t}</button>`).join("")}</div></div>`;};}
 Object.assign(ACT,{ghcheer:d=>{const U=UI.fight;if(!U||!U.b||!U.b.dream)return;const C=U.care;if(C&&!C.done){C.q=.5;C.done=true;try{applyCare(U.F,.5);}catch(e){}}
   U.pick=d.v;const L=U.F.A.f.id==="q_tani_ally"?GH_CHEER_TANI:GH_CHEER_BACK;U.caption={text:`${U.F.A.f.name}: ${L[Math.floor(Math.random()*L.length)]}`,side:"A"};ACT.cgo();}});
@@ -203,26 +203,26 @@ Object.assign(ACT,{ghcheer:d=>{const U=UI.fight;if(!U||!U.b||!U.b.dream)return;c
 
 /* ---------- story beats (played as weekly extras so they can carry state) ---------- */
 function ghStory(done){const S=ghSt(G);if(!S.on)return false;
-  if(S.mpFail===1){S.mpFail=2;save();playScene([N("Three days after the exorcism, a letter in messy handwriting arrives at camp"),{n:"npc",who:MP,img:"morphi",t:"Your camp has something strong. I can't continue. I'm keeping the fee to restore my own spirits. And… my left sandal — please post it to me"},C("Kru told you… make merit. It's cheaper too")],done,{bg:"camp",look:"casual"});return true;}
-  if(S.shrineOK===1){S.shrineOK=2;S.sq=1;S.sqAbs=gameWeek(G);save();playScene([N("On a holy-day afternoon, Luang Pho from the temple next door walks by and stands looking at the banana grove for a long time"),
-    {n:"npc",who:LP,img:"luangpho",t:"This camp makes a lot of merit; I see it every time… but this banana grove — someone lives here"},C("You can see her too, Luang Pho!"),
-    {n:"npc",who:LP,img:"luangpho",t:"She isn't wicked. She's just hurt. Her home gets kicked every day and nobody ever apologised… build her a shrine. She'll look after this place"},
-    C("Nang Tani's shrine… Kru thinks that's good, manager. Tie three-coloured silk, offer khanom tom, and… stop kicking the trees near it"),
-    N("🏮 Nang Tani's shrine quest begins — first step: find a spot for the shrine (it happens by itself next week)")],done,{bg:"temple",look:"casual"});return true;}
-  if(S.pendShrine){S.pendShrine=0;S.stage=3;save();playScene([N("The first night after the shrine goes up, a cool breeze blows. No howling dogs. No smell of khanom tom at three a.m."),
-    N("But you still dream of her… this time she sits on the wooden shrine's ledge, swinging her feet, not on your chest"),
-    TN("…A green shrine, three-coloured silk, and the khanom tom is still warm","shy"),TN("I'm not touched! It's just… nobody ever built me a house before","angry_smile"),
-    MY("I'm sorry about the banana trees — the kicking, and the krathongs"),
-    TN("Hmph… an apology years too late. Still better than none","neutral"),
-    TN("Very well. From now on I'll look after this camp. Any ghost who wants trouble goes through me first. I'll keep the children here from injury and fever","smile"),
-    TN("And if your kru wants a lottery ticket… whisper to me first. No guarantees, but I often see numbers floating in the dew","smile"),
-    TN("Oh, and the tree next to the shrine — never kick it! The others you may. Gently","angry_smile"),
-    N("🏮 Nang Tani's shrine stands: she guards the camp · fighters recover from fatigue faster every week · she hints lottery numbers when Kru Daeng asks you to buy · make offerings at the shrine in camp activities")],done,{bg:"camp_night",look:"casual"});return true;}
+  if(S.mpFail===1){S.mpFail=2;save();playScene([N("儀式の三日後、走り書きの手紙がジムに届いた"),{n:"npc",who:MP,img:"morphi",t:"そちらのジムには強いものがおります。私にはもう無理です。儀式の代金は、自分の心のお見舞いにいただいておきますね。それから…左の靴を、郵便で送っていただけますか"},C("ワシの言った通りだろう…タンブンしようや。そのほうが安いしな")],done,{bg:"camp",look:"casual"});return true;}
+  if(S.shrineOK===1){S.shrineOK=2;S.sq=1;S.sqAbs=gameWeek(G);save();playScene([N("仏日の午後。ジムの隣のお寺のルアンポー（和尚さん）が通りかかり、足を止めてバナナの木立を長いこと見つめていた"),
+    {n:"npc",who:LP,img:"luangpho",t:"このジムはよく功徳を積んでおるな。いつも見ておるよ…だが、このバナナの木立には、どなたかおられるのう"},C("ルアンポーにも見えるんですか！"),
+    {n:"npc",who:LP,img:"luangpho",t:"悪いお方ではない。すねておられるだけじゃ。毎日家を蹴られて、誰も謝ってくれんからのう…祠を一つ建てておあげなさい。ここを守ってくださるよ"},
+    C("ナーン・ターニーの祠…いいと思うぞ、マネージャー。三色の絹布を結んで、ココナッツ団子を供えて、それから…祠の近くの木を蹴るのはやめような"),
+    N("🏮 ナーン・ターニーの祠クエスト開始 ― 最初の段階：祠の場所を探す（話は来週に自動で進む）")],done,{bg:"temple",look:"casual"});return true;}
+  if(S.pendShrine){S.pendShrine=0;S.stage=3;save();playScene([N("祠を建てて最初の夜。涼しい風が吹いて、犬の遠ぼえも、夜中三時の団子の匂いもしなかった"),
+    N("それでも、また彼女の夢を見た…今度は胸の上ではなく、木の祠の縁に座って、足をぶらぶらさせている"),
+    TN("…緑の祠、三色の絹布、団子もまだ温かい","shy"),TN("感動してなどおらぬよ！ただ…わらわに家を建ててくれた者は、今まで一人もおらなんだ","angry_smile"),
+    MY("バナナの木のこと、ごめんなさい。蹴ったことも、灯籠にしたことも"),
+    TN("ふん…何年も遅い詫びじゃ。だが、詫びぬよりはましかね","neutral"),
+    TN("よし、これからはわらわがこのジムを守ろう。どんな幽霊が騒ぎに来ても、まずわらわを通ってもらう。ジムの子らが、けがも病気もせぬように見ていてあげる","smile"),
+    TN("それと、そなたの先生が宝くじを買うなら…先にわらわにこっそり聞いてもよいよ。約束はせぬが、朝露の中に数字が浮かぶのを、よう見るのでな","smile"),
+    TN("そうそう、祠の隣の木は、絶対に蹴ってはならぬ！ほかの木はよい。そっとな","angry_smile"),
+    N("🏮 ナーン・ターニーの祠が建った：ナーン・ターニーがジムを守る · 選手の疲労が毎週早く回復 · クルー・デーンが宝くじを買う時にヒント · ジム活動で祠にお供えができる")],done,{bg:"camp_night",look:"casual"});return true;}
   return false;}
 
 /* ---------- the shrine whispers a lottery number ---------- */
 {const _p=lottoPickHTML;lottoPickHTML=function(i){const h=_p(i);const S=G&&G.gh;if(!S||!S.shrine)return h;const k=ghLottoK(G,i);
-  return h.replace('<div class="ltgrid">',`<p class="ghhint"><img src="${ASSET+"npc_tani_face.webp"}" alt="">Nang Tani whispers as Kru Daeng lights incense at the shrine: “Ticket ${k+1}… I saw this number floating in the dew this morning”</p><div class="ltgrid">`).replace(`data-v="${k}"`,`data-v="${k}" style="outline:3px solid #6fcf7f;outline-offset:2px"`);};}
+  return h.replace('<div class="ltgrid">',`<p class="ghhint"><img src="${ASSET+"npc_tani_face.webp"}" alt="">クルー・デーンが祠で線香をあげていると、ナーン・ターニーがささやいた。「…番目：${k+1}…けさ、朝露にこの数字が浮かんでおったよ」</p><div class="ltgrid">`).replace(`data-v="${k}"`,`data-v="${k}" style="outline:3px solid #6fcf7f;outline-offset:2px"`);};}
 const ghLottoK=(G,i)=>((G.seed||1)+(G.season||1)*7+i*3)%6;
 {const _b=lottoBuy;lottoBuy=function(G,i,k){const d=_b(G,i,k);try{if(d&&G.gh&&G.gh.shrine&&k===ghLottoK(G,i))d.tani=1;}catch(e){}return d;};}
 {const _r=lottoResult;lottoResult=function(G,d){const R=_r(G,d);if(d.tani&&R.out==="none"){const r=mulberry32((G.seed||1)*131+d.season*17+d.i);const x=r(),p=d.pick||"000000";
@@ -235,51 +235,51 @@ const ghLottoK=(G,i)=>((G.seed||1)+(G.season||1)*7+i*3)%6;
 /* v1.91.144 (Man): through the Rains Retreat Luang Pho must stay at his temple and can't come out to help — the other ghosts come out then, and often */
 const GH_SEASON=()=>GH_LENT();
 const GH_OTHER=["krasue","krahang","mabong","phiphong"];
-const GH_NAME={krasue:"Krasue",krahang:"Krahang",mabong:"Phi Ma Bong",phiphong:"Phi Phong",tani:"ナーン・ターニー"};
-const GH_SOUND={krasue:"Hee… hee… hee…",krahang:"Flap! Flop! Flap! Flop!",mabong:"Neeeeigh!",phiphong:"Sniff… sniff… smells like pla ra…"};
+const GH_NAME={krasue:"クラスー",krahang:"クラハン",mabong:"ピーマーボン",phiphong:"ピーポーン",tani:"ナーン・ターニー"};
+const GH_SOUND={krasue:"くすくす…くすくす…くすくす…",krahang:"バサッ！バサッ！バサッ！バサッ！",mabong:"ヒヒヒヒーン！",phiphong:"くんくん…くんくん…発酵魚の匂い…"};
 EVENTS.push({id:"gh_lp_go",annual:true,look:"casual",bg:"temple",pri:3,when:G=>ghSt(G).on&&ghIn(G,GH_SEASON()),steps:[
- N("First day of the Rains Retreat: the whole camp offers a Lent candle at the temple next door. Luang Pho walks you to the temple gate"),
- {n:"npc",who:LP,img:"luangpho",t:"For these three months I must stay in the temple for the Rains Retreat. I can't spend a night outside — if something troubles you at night, I can't come to help"},
- C("Three whole months, Luang Pho… Kru will chant twice a day"),
- {n:"npc",who:LP,img:"luangpho",t:"Chant by all means, but the right one — last time I heard you doing the victory blessing before bed …Bad things know the monks won't leave the temple now, so they like to wander. Make merit and your heart won't waver"},
- N("🌙 During the Rains Retreat (late Jul–late Oct) Luang Pho stays in his temple, and other ghosts come out often — high camp merit or Nang Tani's shrine helps a lot")]});
+ N("雨安居に入る日。ジムのみんなで隣のお寺に大きなろうそくを納めた。ルアンポーが門まで見送ってくれた"),
+ {n:"npc",who:LP,img:"luangpho",t:"これから三か月は寺にこもらねばならん。外に泊まることもできんのじゃ。夜に何かが騒ぎに来ても、助けには出られんぞ"},
+ C("三か月もですか、ルアンポー…ワシは一日二回お経を唱えます"),
+ {n:"npc",who:LP,img:"luangpho",t:"唱えるのはよいが、正しいお経をな。この前は寝る前に、お祝いのお経を唱えておったぞ…この時期、よくないものたちは坊主が寺から出ないのを知っていて、よく散歩に来る。功徳を積んでおけば、心も揺れんじゃろう"},
+ N("🌙 雨安居の間（7月末～10月末）、ルアンポーはお寺にこもる。ほかの幽霊がよく出るようになる ― ジムの功徳が高いか、ナーン・ターニーの祠があると大きく助かる")]});
 EVENTS.push({id:"gh_lp_back",annual:true,look:"casual",bg:"temple",pri:2,when:G=>{const S=ghSt(G),L=GH_LENT();return S.on&&G.seenY&&G.seenY.gh_lp_go===(G.season||1)&&G.week>L[1]&&G.week<=L[1]+6;},steps:[
- N("End of the Rains Retreat: the Tak Bat Devo alms round at dawn. Luang Pho smiles wider than ever"),
- {n:"npc",who:LP,img:"luangpho",t:"The Retreat is over. I can go where I like again …I hear a lot came visiting your camp these three months"},
- C("Plenty, Luang Pho. Kru chanted until he knows the whole book by heart")]});
+ N("雨安居が明ける日。朝早くの托鉢で、ルアンポーはいつもより大きな笑顔だった"),
+ {n:"npc",who:LP,img:"luangpho",t:"安居が明けたぞ。もうどこへでも歩いていける…この三か月、ジムにいろいろ訪ねてきたそうじゃな"},
+ C("たくさん来ましたよ、ルアンポー。おかげでワシは経本を丸ごと覚えました")]});
 const ghSight={
- krasue:f=>[N(`One a.m. ${f} gets up for the bathroom and sees a purple light floating low by the chicken coop behind camp`),{n:"_f",t:"Manager! A lost lantern… wait, why does the lantern have a face!"},
-   N("The light turns and smiles. Long hair spills out, something glittering dangles below — then it shoots off into the dark"),C("Krasue! Cover every water jar, bring in the laundry! …Kru's pha khao ma is still out — someone grab it")],
- krahang:f=>[N("Flapping on the camp roof all night, like someone fanning with two winnowing baskets"),{n:"_f",t:"Manager… someone can fly! Winnowing baskets for wings, riding a rice pestle!"},
-   C("Krahang! Never leave baskets and pestles outside …Kru bets it borrowed Auntie Taew's"),N("Next morning Auntie Taew comes complaining that two of her winnowing baskets and a pestle are missing")],
- mabong:f=>[N("In the dead of night a “NEIGH!” comes from the field behind camp, then hooves galloping three times round the camp"),{n:"_f",t:"Whose horse is running around at two a.m.? Are there even horses in Chiang Mai?"},
-   C("Phi ma bong… a true northern ghost. Whoever it possesses runs and neighs like a horse all night …who ran round the camp last night? Hands up"),N("Nobody raises a hand, but two morning-course students have legs as sore as if they ran a marathon")],
- phiphong:f=>[N("An orange light flickers by the ditch, and a fishy smell drifts over in waves"),{n:"_f",t:"Such a big firefly… why does it have a nose, and why is the light coming out of it"},
-   C("Phi phong! The light comes out of its nostrils and it loves raw, fishy things. Lid on the pla ra in the kitchen!"),N("In the morning half the camp's small jar of pla ra is gone, greasy fingerprints on the lid")]};
-const GH_GOPEN={krasue:[N("You dream you're standing in a ring in the middle of a rice field. A woman's head floats around it, its entrails glittering like fairy lights")],
- krahang:[N("In the dream the ring sits on the camp roof. A thin man spreads two rice-winnowing baskets and glides down into the blue corner")],
- mabong:[N("In the dream, hooves stamp the canvas — thud, thud. A black, red-eyed horse stands on two legs with its guard up")],
- phiphong:[N("In the dream every light in the arena goes out, except an orange glow from someone's nose in the blue corner")]};
-const GH_MORN2={kati:{w:"Kati dreamt she punched {g} until it ran away! Cool-season ghosts aren't scary at all",l:"Achoo… Kati dreamt she lost to {g} and woke up with a fever. Not fair!"},
- mali:{w:"Mali beat {g} too! …but can Mali sleep in Kru Daeng's room one more night?",l:"Mali's not feeling well… dreamt about {g} all night"},
- rin:{w:"I dreamt I beat {g}. I noted its features in case there's research on this",l:"38.2 degrees. Definitely nothing to do with {g} …Manager, close the window please"},
- ploy:{w:"Last night Ploy beat {g}. No need to tell anyone",l:"Ploy's a little unwell …{g} was only a dream"},
- fah:{w:"Fah kicked {g} two rice fields away. Easy",l:"Achoo! Fah didn't lose to {g}. Fah was just sleepy"},
- prod_B:{w:"In the dream I chased off {g}. …I've memorised its moves.",l:"…Fever. I'd never met {g} before, so I couldn't block it in time."},
- _:{w:"Last night I dreamt I beat {g}",l:"I've got a fever. Last night I dreamt I lost to {g}"}};
+ krasue:f=>[N(`夜中の一時。${f}がトイレに起きると、ジム裏の鶏小屋のあたりに、紫の火の玉が低く浮かんでいた`),{n:"_f",t:"マネージャー！迷子のランタンが…待って、なんでランタンに顔があるの！"},
+   N("火の玉は振り返ってにっこり笑った。長い髪が広がり、その下に何かきらきらしたものがぶら下がっている。そして闇の中へ飛び去った"),C("クラスーだ！水がめには全部ふたをして、洗濯物は家に入れろ！…ワシの腰布がまだ干してある。誰か取ってきてくれ")],
+ krahang:f=>[N("ジムの屋根で一晩中バサバサと音がした。誰かがざる二枚であおいでいるみたいに"),{n:"_f",t:"マネージャー…空を飛ぶ人がいます！ざるを羽にして、杵に乗ってます！"},
+   C("クラハンだ！ざると杵を家の外に置くな！…テーウおばさんのを借りていったに違いねえ"),N("次の朝、テーウおばさんが、ざるが二枚と杵が一本なくなったと文句を言いに来た")],
+ mabong:f=>[N("真夜中、ジム裏の田んぼから「ヒヒーン！」という声。続いて、ひづめの音がジムの周りを三周した"),{n:"_f",t:"夜中の二時に走る馬って何ですか。チェンマイに馬なんています？"},
+   C("ピーマーボン…正真正銘、北部の幽霊だ。取りつかれると一晩中、馬みたいにいなないて走り回る…ゆうべジムの周りを走ったやつ、手を上げろ"),N("誰も手を上げなかった。でも朝の教室の生徒が二人、マラソンのあとのように脚がくたくただった")],
+ phiphong:f=>[N("水路のあたりでオレンジの光がちらちらと漂い、魚の生臭さが波のように流れてきた"),{n:"_f",t:"ずいぶん大きいホタルだね…なんで鼻があるの。なんで鼻から光が出てるの"},
+   C("ピーポーンだ！鼻の穴から光が出るやつで、生臭い物が好きなんだ。台所の発酵魚にしっかりふたをしろ！"),N("朝になると、ジムの小さなかめの発酵魚が半分なくなっていて、ふたには脂ぎった指の跡がついていた")]};
+const GH_GOPEN={krasue:[N("田んぼの真ん中のリングに立つ夢を見た。女の生首がリングの周りを漂い、内臓が電飾のように光っている")],
+ krahang:[N("夢の中のリングはジムの屋根の上。やせた男がざるを両腕に広げて舞い降り、青コーナーに立った")],
+ mabong:[N("夢の中、ひづめがリングの床をドンドンと踏み鳴らす。赤い目の黒い馬が、二本足で立ってガードを構えていた")],
+ phiphong:[N("夢の中、会場の明かりが全部消えた。残ったのは、青コーナーの誰かの鼻からもれるオレンジの光だけ")]};
+const GH_MORN2={kati:{w:"{g}と戦って、追い払う夢を見ました！冬の幽霊なんて怖くないです",l:"はくしょん…{g}に負ける夢を見て、起きたら熱が出てました。ずるいです！"},
+ mali:{w:"マリも{g}に勝ちました！…でも今夜も、クルー・デーンの部屋で寝ていいですか",l:"マリ、具合が悪いです…一晩中{g}の夢を見てました"},
+ rin:{w:"{g}に勝つ夢を見ました。特徴は書いておきました。研究に使えるかもしれないので",l:"38.2度です。{g}とは絶対に関係ありません…マネージャー、窓を閉めてください"},
+ ploy:{w:"ゆうべ、{g}に勝った。誰にも言わないで",l:"少し具合が悪いだけ…{g}はただの夢よ"},
+ fah:{w:"{g}を田んぼ二枚分蹴り飛ばした。余裕",l:"はくしょん！ファーは{g}に負けたんじゃない。眠かっただけ！"},
+ prod_B:{w:"夢の中で{g}を追い払った…あの技は、もう覚えた",l:"…熱が出た。{g}に会ったのは初めてだったから、防げなかった"},
+ _:{w:"ゆうべ、{g}に勝つ夢を見ました",l:"体が熱いです。ゆうべ、{g}に負ける夢を見て"}};
 function ghOtherDue(G,rng){const S=ghSt(G);if(!S.on||!ghIn(G,GH_SEASON()))return null;S.og=S.og||{};const yr=G.season||1;
   if(gameWeek(G)-(S.lastO??-99)<3)return null;S.ogSeen=S.ogSeen||{};const fresh=GH_OTHER.filter(k=>S.ogSeen[k]!==yr),left=fresh.length&&rng()<.5?fresh:GH_OTHER;
   const p=(S.merit<40?.6:S.merit<70?.45:.3)*(S.shrine?.6:1)*((S.th||0)>=3?.75:1);if(rng()>=p)return null;return left[Math.floor(rng()*left.length)];} /* v1.91.144 (Man): often, all Lent long, and never quite gone even at merit 100 */
 function ghOther(kind,done){const S=ghSt(G),yr=G.season||1;S.lastO=gameWeek(G);S.og=S.og||{};S.ogSeen=S.ogSeen||{};const seen=S.ogSeen[kind]===yr;
   const R=roster(G).filter(f=>!f.injury);if(!R.length){done();return;}const named=R.filter(f=>GH_ENTER[f.id]),f=(named.length?named:R)[Math.floor(Math.random()*(named.length?named:R).length)];
   if(!seen){S.ogSeen[kind]=yr;save();const st=ghSight[kind](f.name).map(s=>s.n==="_f"?(GH_ENTER[f.id]?GL(f.id,"surprised",s.t):{n:"nar",t:`${f.name}: ${s.t}`}):s);
-    ghPlay([N("— Something strange in the night —"),...st,...(S.shrine?[TN("Hmph… the Rains Retreat lot have arrived. I'll keep an eye out","angry_smile")]:[])],done,{bg:"camp_night",look:"casual"});return;}
+    ghPlay([N("― 真夜中の不思議な話 ―"),...st,...(S.shrine?[TN("ふん…安居の時期の連中が来たね。わらわが見てこよう","angry_smile")]:[])],done,{bg:"camp_night",look:"casual"});return;}
   S.og[kind]=yr;save();const enter=(GH_ENTER[f.id]||GH_ENTER._).replace(/\{f\}/g,f.name),tani=S.shrine&&Math.random()<.45;
   const steps=[pk(GH_GOPEN[kind]),{n:"npc",who:GH_NAME[kind],t:GH_SOUND[kind]},
-   ...(tani?[TN("Stand back, children. Tonight I'll handle this myself!","angry"),N("A green light shoots down into the ring. Nang Tani tucks up her sarong and raises a guard she's learned from watching the camp train every day")]
-     :[N(enter),...(S.shrine?[TN("Stop right there! This camp already has a guardian… me!","angry"),TN("Boxer, hit it! I'll hold the ring for you — it'll weaken on its own","angry_smile")]:[])]),
-   MY("(Can't move again… so, shouting only)"),
-   {choice:[{t:tani?"Cheer Nang Tani with all your heart (dream fight)":`Cheer ${f.name} with all your heart (dream fight)`,fx:()=>{UI.ghGo={fid:f.id,live:1,tani};}},{t:"Rapid-chant Itipiso (skip the fight, let it resolve)",fx:()=>{UI.ghGo={fid:f.id,live:0,tani};},then:[N("You chant Itipiso twelve times. The sounds in the dream fade little by little…")]}]}];
+   ...(tani?[TN("みんな下がっておいで。今夜はわらわが片づけるよ！","angry"),N("緑の光がリングの真ん中に降りてきた。ナーン・ターニーは腰布の裾をまくって腰にはさみ、毎日こっそり見ていた選手たちの構えを取った")]
+     :[N(enter),...(S.shrine?[TN("そこまでじゃ！このジムにはもう主がおる…このわらわがね！","angry"),TN("選手や、やっておしまい。リングはわらわが抑えておく。あやつは勝手に弱っていくよ","angry_smile")]:[])]),
+   MY("（また動けない…なら叫ぶしかない）"),
+   {choice:[{t:tani?"ナーン・ターニーを全力で応援する（夢の中の試合）":`応援する：${f.name}全力で（夢の中の試合）`,fx:()=>{UI.ghGo={fid:f.id,live:1,tani};}},{t:"早口でお経を唱える（試合をとばして結果だけ見る）",fx:()=>{UI.ghGo={fid:f.id,live:0,tani};},then:[N("お経が十二回目に入ると、夢の中の音が少しずつ静かになっていった…")]}]}];
   ghPlay(steps,()=>{const go=UI.ghGo;UI.ghGo=null;if(!go){done();return;}ghFight(go.fid,go.live,done,kind,go.tani);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- the girls' ghost stories (one each, once Tani is awake) ---------- */
@@ -287,147 +287,147 @@ const ghGirl=(id,b=12)=>G=>{const S=ghSt(G);return S.on&&inCamp(G,id)&&(G.F[id].
 const BOND=(id,v)=>({inject:G=>{add(G,id,"bond",v);return [];}});
 EVENTS.push(
  {id:"gh_kati",look:"casual",bg:"camp_night",when:ghGirl("kati"),steps:[
-  N("One a.m. You find Kati patrolling the camp with a coconut-rib broom as a weapon and a headlamp on"),
-  GL("kati","happy","Manager! Kati will guard the camp. If a ghost comes, Kati will hit it with the broom like Crocodile Whips Its Tail!"),
-  MY("Can you hit a ghost with a broom?"),GL("kati","flustered","Dunno. But grandma said ghosts are scared of brooms… or was it witches… which one?"),
-  N("The leaves behind camp sway though there's no wind. Kati whirls round, broom up in guard"),TN("…Whack who with a broom?","angry_smile"),
-  GL("kati","surprised","…M-m-manager, RUN!!"),N("Kati runs three steps, then turns back and drags you along by the arm. The broom lies in the middle of the yard"),
-  N("The next morning the broom is propped neatly against Kati's door, a green ribbon tied round the handle"),GL("kati","flustered","…She even gave it back. So kind. Kati's sorry she was going to whack you!"),BOND("kati",2)]},
+  N("夜中の一時、ジムを見回っているカティに会った。武器はココナッツのほうき、頭にはライト"),
+  GL("kati","happy","マネージャー！ジムはわたしが見張ります。幽霊が来たら、このほうきでワニの尾打ちです！"),
+  MY("幽霊ってほうきでたたけるの？"),GL("kati","flustered","わかりません。でも、幽霊はほうきが怖いっておばあちゃんが…それとも、怖がるのは魔女だったかな…どっちでしたっけ"),
+  N("風もないのに、ジム裏のバナナの葉がざわりと揺れた。カティはさっと振り向き、ほうきを構えた"),TN("…そのほうきで、誰をたたくって？","angry_smile"),
+  GL("kati","surprised","…マ、マ、マネージャー、逃げて！！"),N("カティは三歩走ってから戻ってきて、あなたの腕も引っぱっていった。ほうきは広場の真ん中に落ちたまま"),
+  N("次の朝、そのほうきはカティの部屋のドアにきちんと立てかけてあった。柄には緑のリボンが一つ結んである"),GL("kati","flustered","…返してくれたんだ。優しいですね。たたこうとして、ごめんなさい！"),BOND("kati",2)]},
  {id:"gh_mali",look:"casual",bg:"camp_night",when:ghGirl("mali"),steps:[
-  N("Mali knocks on your door at eleven, hugging a bolster pillow"),GL("mali","sad","Manager… Mali can't sleep. Someone's giggling in the banana grove"),
-  MY("Maybe you heard wrong. Could be a cat"),GL("mali","sad","Can cats laugh “hee hee hee”…?"),
-  N("Mali asks to sit and read comics with you until midnight, then dozes off in the chair, still mouthing the Itipiso chant"),
-  TN("…This child is that scared of me?","neutral"),N("A thin blanket floats over and settles on Mali's shoulders by itself. You look, but see no one"),
-  GL("mali","happy","(Next morning) Did the manager put a blanket on Mali? Thank you!"),MY("…Mm, yeah, yeah"),BOND("mali",2)]},
+  N("夜の十一時、マリが抱き枕を抱えて部屋のドアをたたいた"),GL("mali","sad","マネージャー…眠れません。バナナの木立から、クスクス笑う声が聞こえるんです"),
+  MY("聞き間違いじゃない？猫かもしれないよ"),GL("mali","sad","猫って「ひひひ」って笑うんですか…"),
+  N("マリは真夜中まで一緒に漫画を読ませてもらい、椅子の上でこてんと眠ってしまった。口だけは、まだもごもごとお経を唱えている"),
+  TN("…この子は、そんなにわらわが怖いのかい","neutral"),N("薄い毛布がふわりと飛んできて、ひとりでにマリの肩にかかった。目で追っても、誰もいない"),
+  GL("mali","happy","（朝起きて）マネージャーが毛布をかけてくれたんですか？ありがとうございます！"),MY("…うん、そうそう"),BOND("mali",2)]},
  {id:"gh_rin",look:"casual",bg:"camp_night",when:ghGirl("rin"),steps:[
-  GL("rin","happy","I set up three infrared cameras around the banana grove. If there's a ghost, we'll have proof. If not, everyone can stop being scared"),
-  N("The next morning Rin calls everyone to watch the clip"),GL("rin","surprised","…There's only one thing in the footage all night"),
-  N("On screen: Kru Daeng in elephant-print pyjamas, walking seven times around the banana grove with incense, mumbling chants, at 2:15 a.m."),C("…Kru was making merit. You can make merit at two a.m."),
-  GL("rin","flustered","But camera three… someone covered the lens with a banana leaf from three a.m. till morning. There are green fingerprints"),N("The room goes silent. Rin deletes the file in front of everyone"),
-  GL("rin","sad","No evidence, no ghost. The end …Manager, would you walk me to my room tonight?"),BOND("rin",2)]},
+  GL("rin","happy","バナナの木立の周りに赤外線カメラを三台つけました。幽霊が本当にいれば証拠になります。いなければ、みんなが怖がらなくて済みます"),
+  N("次の朝、リンはみんなを集めて映像を見せた"),GL("rin","surprised","…一晩中、映っていたのは一つだけです"),
+  N("画面の中、象柄のパジャマのクルー・デーンが線香を持って、バナナの木立の周りを七周していた。口ではぶつぶつお経を唱えている。時刻は夜中の二時十五分"),C("…タンブンだ。夜中の二時にタンブンしたっていいだろうが"),
+  GL("rin","flustered","でも、三台目のカメラが…三時から朝まで、誰かがバナナの葉でレンズをふさいでいました。緑色の指の跡もあります"),N("部屋中が静まり返った。リンはみんなの前でそのファイルを消した"),
+  GL("rin","sad","証拠なし。幽霊なし。以上です…マネージャー、今夜は部屋まで送ってもらえますか"),BOND("rin",2)]},
  {id:"gh_ploy",look:"casual",bg:"camp_night",when:ghGirl("ploy"),steps:[
-  N("Ploy's room has a dim light on all night. You only notice walking past"),GL("ploy","angry","A dim light helps you sleep. Nothing to do with ghosts"),
-  N("Suddenly a horse's “NEIGH!!” rings out from the rice field. Ploy grabs your arm so hard her nails dig in"),MY("…Ploy. My arm"),
-  GL("ploy","flustered","Ploy was just… checking the manager's pulse, to see if you were scared …your pulse is racing, manager"),
-  N("The sound turns out to be Uncle Khiao's horse from next door, loose from its pen — not a horse ghost"),GL("ploy","pout","Don't tell anyone. If you do, Ploy will say the manager screamed"),BOND("ploy",2)]},
+  N("通りかかって初めて気づいた。プロイの部屋は、一晩中薄い明かりがついている"),GL("ploy","angry","薄い明かりのほうが寝つきがいいだけ。幽霊とは関係ない"),
+  N("突然、田んぼから「ヒヒーン！！」と大きな声がした。プロイはつめが食い込むほど強く、あなたの腕をつかんだ"),MY("…プロイ、腕"),
+  GL("ploy","flustered","私はただ…マネージャーの脈を診てるの。驚いてないかと思って…すごく驚いてるわね。脈が速い"),
+  N("声の正体は、小屋から逃げた近所のキアオおじさんの馬だった。ピーマーボンではなかった"),GL("ploy","pout","このことは誰にも言わないで。言ったら、マネージャーが悲鳴を上げたって言うから"),BOND("ploy",2)]},
  {id:"gh_fah",look:"casual",bg:"camp_night",when:ghGirl("fah"),steps:[
-  GL("fah","happy","Fah will sleep under the banana grove for one night. If there's no ghost, everyone buys Fah a milk tea"),N("One a.m. Fah lies on a mat under the banana trees playing on her phone. You watch from the window"),
-  TN("…What are you playing, shining light in my face?","angry"),GL("fah","surprised","…Whoa, a real ghost. Nice dress. Can we take a selfie?"),TN("If you take it, will I show up on your camera…","neutral"),
-  N("The two of them talk until three. Fah teaches Nang Tani a match-three game; Nang Tani teaches Fah how to pick lottery numbers"),
-  GL("fah","happy","(Morning) Fah lost the bet — the ghost is real …but Fah made a new friend. She's better at the game than Fah. Annoying"),BOND("fah",2)]},
+  GL("fah","happy","ファー、バナナの木の下で一晩寝る。幽霊が出なかったら、全員ファーにミルクティーおごりね"),N("夜中の一時。ファーはバナナの木の下のござでスマホをいじっている。あなたは窓からこっそり見ていた"),
+  TN("…何をしておるのだい。わらわの顔をまぶしく照らして","angry"),GL("fah","surprised","…うわ、本物の幽霊だ。その服いいじゃん。一緒に写真撮っていい？"),TN("わらわは写真に写るのだろうか…","neutral"),
+  N("二人は三時まで話し込んだ。ファーはナーン・ターニーに玉をそろえるゲームを教え、ナーン・ターニーはファーに宝くじの数字の選び方を教えた"),
+  GL("fah","happy","（朝）賭けはファーの負け。本物が出たから…でも、新しい友達ができた。あの人、ファーよりゲームがうまいの。腹立つ"),BOND("fah",2)]},
  {id:"gh_baiyok",look:"casual",bg:"camp_night",when:G=>ghGirl("prod_B",10)(G)&&ghSt(G).shrine,steps:[
-  {n:"npc",who:"バイヨック",t:"I've watched Nang Tani's shrine three nights. It's colder round there than anywhere else. …Even Grandma can't explain it."},
-  TN("This robot girl has been staring at me for three nights…","angry_smile"),{n:"npc",who:"バイヨック",t:"…Someone's talking. There's no one there."},
-  N("Baiyok's ponytail slowly braids itself into two plaits before your eyes. Baiyok stands perfectly still"),{n:"npc",who:"バイヨック",t:"……Error. Error. …I'm not joking this time. I'm actually scared."},
-  TN("Hee hee, cute. Such long pretty hair, I just helped braid it","smile"),
-  {n:"npc",who:"バイヨック",t:"(Morning comes and Baiyok's hair is still braided.) …I'm not undoing it. …It looks good."}]});
+  {n:"npc",who:"バイヨック",t:"ナーン・ターニーの祠を三晩見張った。祠の周りはほかより寒い…ばあちゃんにも説明できない"},
+  TN("このロボット娘、三晩もわらわを見つめておる…","angry_smile"),{n:"npc",who:"バイヨック",t:"…人の声がした。でも、人はいない"},
+  N("バイヨックのポニーテールが、目の前でひとりでにほどけ、二本の三つ編みになっていく。バイヨックはじっと立ったまま動かない"),{n:"npc",who:"バイヨック",t:"……エラー、エラー…今回は冗談じゃない。本当に怖い"},
+  TN("ひひ、かわいいねえ。髪が長くてきれいだから、編んであげただけだよ","smile"),
+  {n:"npc",who:"バイヨック",t:"（朝、バイヨックはまだ三つ編みのまま）…ほどかない…いい感じだから"}]});
 
 /* ---------- odd happenings (light, every so often; more of them when merit is low) ---------- */
 const GH_ODD=[
- f=>[N("Two a.m. A light blinking three colours hangs still over the rice field behind camp for almost an hour"),{n:"_f",t:"UFO! Manager, a UFO!"},C("That's a drone filming Uncle Khiao's ordination party… probably. Kru's not sure. Do they ordain at night?")],
- f=>[N("The whole camp hears a ranat playing the Sarama faintly at midnight, though there's no temple fair nearby"),C("…That's my phone. I set an alarm and forgot to turn it off. Sorry")],
- f=>[N("This morning there are tiny footprints on the kitchen ceiling, walking from the corner to the rice pot"),{n:"_f",t:"Must be a ghost child!"},N("A gecko as big as an arm pokes its head from behind the cupboard, looks at everyone, and calls “To-kay!” once")],
- f=>[N("Kru Daeng has chanted before bed every night for three weeks. Tonight he's extra loud"),C("Itipiso bhagava… who turned on Kru's fan! Kru didn't turn it on! Araham!"),N("That fan has been broken for two months")],
- f=>[N("Auntie Taew's rooster crows three times at midnight. The dog next door howls back twice. The cat says nothing"),C("They say a rooster crowing at midnight is a bad omen… or the rooster set its clock wrong")],
- f=>[N("Someone has written three digits on a banana leaf at the camp gate in white powder"),C("What number is that… Kru's just writing it down. Not buying. Just writing"),N("The whole camp copies it down. Auntie Taew does too. Uncle Khiao posts a photo in the village group")],
- f=>[N("A black cat climbs into the middle of the camp ring and sits there all afternoon. Nobody can shoo it away"),{n:"_f",t:"Is it here to sign up as a boxer?"},C("If it can box, I'll sign it. One mackerel a day")],
- f=>[N("The community radio in the kitchen turns itself on at four a.m. and plays the same country song on repeat until morning"),{n:"_f",t:"This song… is it “Butterfly Tears”?"},C("Ghosts like sad songs. Let's put on something upbeat instead")],
- f=>[N("The evening course kids say they saw a monk walk past the camp at nine, while Luang Pho is staying inside his temple for the Rains Retreat"),C("…A monk from another temple, maybe, out on alms at the wrong hour. Don't overthink it. And… let's all sleep in one room tonight")]];
+ f=>[N("夜中の二時。三色にまたたく光が、ジム裏の田んぼの上に一時間近くじっと浮かんでいた"),{n:"_f",t:"UFOです！マネージャー、UFO！"},C("あれはキアオおじさんの家の出家式を撮るドローンだ…たぶんな。ワシも自信はねえが、出家式って夜にやるもんか？")],
+ f=>[N("真夜中、木琴の古い調べがかすかに聞こえてきた。このあたりでお寺の祭りはないはずなのに"),C("…ワシのスマホだ。目覚ましを止め忘れてた。すまん")],
+ f=>[N("今朝、台所の天井に小さな足跡があった。部屋の隅から、ご飯の釜まで続いている"),{n:"_f",t:"絶対、子どもの幽霊です！"},N("腕ほどもあるトッケイヤモリが棚の後ろから顔を出し、みんなを見回して「トッケー！」と一声鳴いた")],
+ f=>[N("クルー・デーンが寝る前にお経を唱えるようになって三週間。今夜はいつもより声が大きい"),C("イティピソー、パガワー…誰だ、ワシの部屋の扇風機をつけたのは！まだつけてねえぞ！アラハン！"),N("その扇風機は、二か月前から壊れている")],
+ f=>[N("テーウおばさんの鶏が真夜中に三回鳴き、近所の犬が二回遠ぼえで答えた。猫は何も言わなかった"),C("真夜中に鶏が鳴くのは縁起が悪いって言うぞ…それとも、鶏が時計を合わせ間違えたのか")],
+ f=>[N("誰かがジムの前のバナナの葉に、白い粉で三桁の数字を書いていった"),C("何番だ…とりあえず書いておこう。買うんじゃねえぞ。書くだけだ"),N("ジムのみんなも書き写し、テーウおばさんも書き写し、キアオおじさんは写真を撮って村のグループに投稿した")],
+ f=>[N("黒猫がジムのリングの真ん中に座り込んだ。午後の間ずっと座っていて、誰が追い払っても動かない"),{n:"_f",t:"選手になりたくて来たんでしょうか"},C("戦えるなら入れてやる。ギャラは一日アジ一匹だ")],
+ f=>[N("台所の地域ラジオが朝四時に勝手に鳴り出し、同じルークトゥンの曲を朝まで繰り返した"),{n:"_f",t:"この曲…「蝶々の涙」？"},C("幽霊は悲しい歌が好きなんだな。もっと楽しい曲に変えたほうがいいと思うが")],
+ f=>[N("夕方の教室の生徒が、夜九時にジムの前を通るお坊さんを見たという。ルアンポーは雨安居でお寺にこもっているはずなのに"),C("…ほかの寺のお坊さんだろ。それか、遠くの寺から時間を間違えて托鉢に来たんだ。気にするな。それと…今夜はみんなで一緒に寝ような")]];
 function ghOdd(G,rng){const S=ghSt(G);if(!S.on||gameWeek(G)-(S.lastOdd??-99)<3)return false;if(rng()>=(S.merit<30?.16:S.merit<60?.09:.05))return false;return true;}
 function ghOddPlay(done){const S=ghSt(G);S.lastOdd=gameWeek(G);S.oddI=((S.oddI??-1)+1)%GH_ODD.length;save();const R=roster(G).filter(f=>GH_ENTER[f.id]),f=R[Math.floor(Math.random()*R.length)];
-  const st=GH_ODD[S.oddI](f?f.name:"").map(s=>s.n==="_f"?(f?GL(f.id,"surprised",s.t):{n:"nar",t:"A course kid: "+s.t}):s);ghPlay([N("— Strange things in camp —"),...st],done,{bg:"camp_night",look:"casual"});}
+  const st=GH_ODD[S.oddI](f?f.name:"").map(s=>s.n==="_f"?(f?GL(f.id,"surprised",s.t):{n:"nar",t:"教室の生徒："+s.t}):s);ghPlay([N("― ジムの不思議な話 ―"),...st],done,{bg:"camp_night",look:"casual"});}
 
 
 /* ================= Phase 3: sitting with Nang Tani at her shrine (friendship, not romance) ================= */
 /* once a week, in place of spending time with a fighter; topics never repeat until all are heard; heart scenes at 20/40/70 */
 const TT=[
- {k:"green",o:[TN("Why are you staring at my dress… I've worn green since I was born. I was born from a banana tree — should I wear red?","angry_smile")],
-  c:[["Green suits you",3,"…Sweet talker. I won't fall for it, but thank you","shy"],["Ever tried another colour?",0,"If I wore yellow, people would think I'm a banana-flower ghost. Never","angry"],["How do you wash hair that long?",2,"Morning dew. Free. No shampoo. Humans are so pitiful","smile"]]},
- {k:"lotto",o:[TN("I've wondered for ages… why do people scratch my tree looking for lottery numbers? It hurts, you know","angry")],
-  c:[["I'm sorry on everyone's behalf",3,"Hmph… you're the first to apologise on everyone else's behalf. Strange","shy"],["So what's next draw's number?",-1,"See! Only ever asking for numbers! …The last two digits have a seven. Off you go","angry_smile"],["I'll put up a ‘no scratching’ sign",2,"Make it big, and write ‘Owner of this tree is fierce’","smile"]]},
- {k:"daeng",o:[TN("Your kru… chants every night, but half the chants are wrong. Last night he did the merit-sharing water chant before bed","neutral")],
-  c:[["The kru's just scared",2,"I know. That's why I turned his fan on as a joke, hee hee… oh, should I not have said that?","angry_smile"],["Teach the kru the right chant, please",3,"I'm a ghost, not a monk! …but I'll go whisper in his ear tonight","smile"],["No pranking the kru",1,"Fine, no tricks… I'll just turn the fan on to keep him cool","neutral"]]},
- {k:"snack",o:[TN("The khanom tom offered yesterday… who made it? The coconut was a bit too sweet, but I ate it all","smile")],
-  c:[["What sweets do you like best?",2,"Khanom tom, khao tom mat, bananas in coconut milk… wait, no bananas in coconut milk. That's like eating a relative","angry"],["Next time I'll bring fried bananas",-2,"……How about I deep-fry your bones","scary"],["And red soda?",2,"Red soda must be cold, lots of ice. Ghosts get hot too","smile"]]},
- {k:"radio",o:[TN("Last night I listened to the community radio in the kitchen. A game show — someone got question two wrong and still went home with balm. I laughed till my tree shook","smile")],
-  c:[["I've been on that show",3,"Really!? Did the seventh mortar really pound by itself? …Don't tell me. I don't want to know. I want to believe","shy"],["Ghosts can listen to the radio?",1,"I can, but I can't change the station, so it's country music all night","neutral"],["Next time I'll call you as my lifeline",2,"Call, then… I don't have a phone, but I'll whisper in your ear","angry_smile"]]},
- {k:"girls",o:[TN("The girls in your camp… I've been watching a long time. Some sneak looks at you during training. I see everything","angry_smile")],
-  c:[["Who?",1,"I won't tell. I'm a ghost, not a matchmaker …but the one with the red-and-white cord looks most often","smile"],["Don't tease them",2,"I don't tease them. I just tuck them in while they sleep… sometimes I braid their hair","shy"],["Are you lonely?",3,"……You ask far too directly","shy"]]},
- {k:"fear",o:[TN("Do you know what I'm most afraid of?","neutral")],
-  c:[["Chanting?",0,"Not at all, I like listening — even if your kru chants off-key","smile"],["Termites?",2,"…Yes! They eat my trees! No ghost is as scary as a big swarm of termites","scary"],["A chainsaw",3,"Don't say that word… I get goosebumps, and I'm a real ghost","angry"]]},
- {k:"moon",o:[TN("On full-moon nights I'm strongest. If any ghost wanders around that night, I'll kick it into the rice paddy","smile")],
-  c:[["You can kick?",2,"Boxers have kicked me for a hundred years — I know every move! Crocodile Whips Its Tail… whoosh!","angry_smile"],["Come and teach the kids sometime",3,"I could teach. But the kids wouldn't sleep for three nights","smile"],["Don't kick too hard",1,"Not hard. Just enough to remember it in their next life","neutral"]]},
- {k:"slang",o:[TN("I heard the course kids say “lit” and “queen” …what do they mean? I want to use them","neutral")],
-  c:[["“Queen” means the best at something",3,"Then I'm the queen of banana-tree ghosts in Chiang Mai! …Did I say it right? Is it lit?","smile"],["Don't. It doesn't suit a ghost",0,"Hmph. People turn ghosts into memes these days — I have to keep up","angry"],["“Lit” means really good",2,"My shrine… is lit! Hee hee","shy"]]},
- {k:"kicks",o:[TN("The kids kicked the back tree today… but they came and bowed at the shrine first, so I let it go","smile")],
-  c:[["I told everyone to ask permission before kicking",3,"…Thank you. Just ask first, and I'd give you the whole grove","shy"],["Can they kick the other trees instead?",1,"You may. But not the one that's flowering — the little one will get scared","neutral"],["Better buy more heavy bags",2,"Good! Spend the money on bags. My banana trees can live in peace","smile"]]}];
+ {k:"green",o:[TN("なぜわらわの服をじっと見る…この緑は生まれた時からじゃ。わらわはバナナの木から生まれたのだよ。赤い服でも着ろと言うのかえ","angry_smile")],
+  c:[["緑がよく似合ってるよ",3,"…口が上手だねえ。だまされはせぬよ。でも、ありがとう","shy"],["たまには色を変えてみない？",0,"黄色なぞ着たら、バナナの実の幽霊だと思われる。まっぴらじゃ","angry"],["そんなに長い髪、どうやって洗うの？",2,"毎朝の朝露だよ。ただで、シャンプーもいらぬ。人間は気の毒だねえ","smile"]]},
+ {k:"lotto",o:[TN("前から不思議だったのだが…なぜ人間は、わらわの木をこすって数字を探すのだい。痛いのだよ","angry")],
+  c:[["みんなの代わりに謝るよ",3,"ふん…ほかの者の代わりに詫びたのは、そなたが初めてだよ。変わった人だ","shy"],["それで、次の当たり番号は？",-1,"ほら見い！数字のことばかり！…下二桁に七が入る。もうお行き","angry_smile"],["「こすらないで」って看板を立てるよ",2,"大きな字で頼むよ。それから「木の主は怖い」と書いておくれ","smile"]]},
+ {k:"daeng",o:[TN("そなたの先生は…毎晩お経を唱えておるが、半分は間違っておるよ。ゆうべは寝る前に、供養のお経を唱えておった","neutral")],
+  c:[["怖いだけなんだよ",2,"知っておるよ。だから扇風機をつけてやったのさ。ひひ…おや、言わぬほうがよかったかえ","angry_smile"],["正しいお経を教えてあげてよ",3,"わらわは幽霊だよ。坊さんではない！…だがまあ、今夜耳元でささやいてあげよう","smile"],["クルーをからかわないでよ",1,"からかわぬよ…涼しいように、扇風機をつけてあげるだけさ","neutral"]]},
+ {k:"snack",o:[TN("昨日供えてくれたココナッツ団子…誰が作ったのだい。ちと甘すぎたが、全部いただいたよ","smile")],
+  c:[["いちばん好きなお菓子は？",2,"ココナッツ団子、バナナのちまき、バナナのココナッツ煮…待っておくれ。バナナの煮物はだめだ。親戚を食べるようなものだからね","angry"],["今度は揚げバナナを持ってくるよ",-2,"……そなたの骨を揚げてみるかえ？","scary"],["赤いジュースは？",2,"赤いジュースは冷たく、氷をたっぷり。幽霊だって暑いのだよ","smile"]]},
+ {k:"radio",o:[TN("ゆうべ、台所の地域ラジオでクイズ番組を聞いたよ。二問目で間違えた人にも、軟膏がもらえるのだと。笑いすぎて木が揺れてしまった","smile")],
+  c:[["その番組に出たことがあるよ",3,"本当かえ！七番目の石臼がひとりでに動くというのは本当か！…言わないでおくれ。知りたくない。信じていたいのだ","shy"],["幽霊もラジオを聞くの？",1,"聞くとも。だが局が変えられぬから、一晩中ルークトゥンを聞くはめになる","neutral"],["次はあなたに電話して助けてもらうよ",2,"かけておいで…電話は持っておらぬが、耳元でささやきに行ってあげる","angry_smile"]]},
+ {k:"girls",o:[TN("そなたのジムの娘たち…ずっと見ておるよ。練習中にそなたをこっそり見ておる子もいる。全部お見通しさ","angry_smile")],
+  c:[["誰のこと？",1,"言わぬよ。わらわは幽霊で、縁結びの婆ではないからね…だが、赤と白のひもを結んだ子が、いちばんよく見ておるねえ","smile"],["みんなをからかわないでね",2,"からかわぬよ。寝ておる時に毛布をかけてやるだけさ…たまに髪も編んでやるがね","shy"],["寂しがり屋なの？",3,"……そなたは、まっすぐ聞きすぎるよ","shy"]]},
+ {k:"fear",o:[TN("わらわがいちばん怖いものは何だと思う？","neutral")],
+  c:[["お経の声？",0,"いいや、むしろ聞くのは好きだよ。そなたの先生のは調子っぱずれだがね","smile"],["シロアリ？",2,"…そうだよ！わらわの木を食べてしまう！どんな幽霊も、シロアリの大群ほど怖くはない","scary"],["チェーンソー",3,"その言葉を言わないでおくれ…鳥肌が立った。幽霊なのに","angry"]]},
+ {k:"moon",o:[TN("満月の夜は、わらわがいちばん強いのだよ。その夜にうろつく幽霊がおったら、田んぼまで蹴り落としてやるさ","smile")],
+  c:[["キックもできるの？",2,"百年も選手に蹴られてきたのだ。技は全部覚えておるよ！ワニの尾打ち…ひゅっ！","angry_smile"],["みんなに教えてあげてよ",3,"教えられるが、あの子らは三晩眠れなくなるよ","smile"],["強く蹴りすぎないでね",1,"強くはないさ。来世まで忘れぬ程度にね","neutral"]]},
+ {k:"slang",o:[TN("教室の子らが「神ってる」だの「女王」だのと言っておった…どういう意味だい。わらわも使ってみたい","neutral")],
+  c:[["「女王」は、そのことでいちばんすごい人って意味だよ",3,"ではわらわは、チェンマイのバナナの霊の女王だね！…合っておるかえ？神ってるかえ？","smile"],["使わないほうがいいよ。幽霊には似合わない",0,"ちぇっ。今どきの人間は、幽霊までネタ画像にするのだよ。わらわも遅れてはおれぬ","angry"],["「神ってる」は、すごくいいって意味だよ",2,"わらわの祠は…神ってる！ひひ","shy"]]},
+ {k:"kicks",o:[TN("今日、ジムの子が奥の木を蹴っておった…だが先に祠を拝みに来たので、何も言わなかったよ","smile")],
+  c:[["蹴る前にお願いするように、みんなに言っておいたよ",3,"…ありがとう。先に頼んでくれさえすれば、木立を丸ごと貸してやるとも","shy"],["ほかの木を蹴ってもいい？",1,"よいとも。だが、花芽が出ておる木はだめだよ。子どもがびっくりするからね","neutral"],["サンドバッグを増やしたほうがいいね",2,"それはよい！サンドバッグにお金を使っておくれ。木たちが穏やかに暮らせる","smile"]]}];
 const TH=[
- {at:20,steps:()=>[N("Tonight you sit at the shrine longer than usual. Nang Tani sits on its roof, swinging her feet"),
-  TN("Do you know… who planted this banana grove?","neutral"),MY("No idea"),
-  TN("Your own grandfather. When he was young — no camp, no heavy bags, just banana trees and a dream","smile"),
-  TN("Every morning before kicking, he'd raise his hands in a wai and say, ‘May I borrow your tree, lady? Three hundred kicks today’ — and in the evening he'd water it","shy"),
-  TN("After he died… nobody asked me again. They just kicked, and then floated me down the river","neutral"),
-  MY("So when you were haunting everyone…"),TN("I just wanted someone to remember that somebody lives here… even a ghost gets lonely","shy"),
-  N("The wind stirs the banana leaves gently, as if someone is nodding"),N("💚 Your bond with Nang Tani grows")]},
- {at:40,steps:()=>{const f=roster(G).find(x=>x.injury>0)||roster(G)[0];const nm=f?f.name:"one of the kids";return [
-  N(`That night ${nm} was down with a fever. You went to check on her late at night`),N("Beside the mattress, Nang Tani kneels, slowly fanning with a banana leaf"),
-  TN("Shh… keep it down. She just fell asleep","neutral"),MY("You were the one giving everyone fevers at first, you know"),
-  TN("I know… back then I was angry. Now I sit with them to pay it back","shy"),TN("The fever's down. She can eat rice porridge this morning. Don't make her train hard, or I'll haunt you instead","angry_smile"),
-  N(`The next morning, ${nm} woke up refreshed, saying she dreamt a woman in green sang lullabies all night — slightly off-key`),N("💚 Your bond with Nang Tani grows")];}},
- {at:70,steps:()=>[N("Loy Krathong night. The whole camp went to the river; you come back to the shrine holding one bread krathong"),
-  TN("…A bread krathong. Not banana trunk","shy"),MY("This year I made everyone use bread. The fish can eat them too"),
-  TN("Hee hee hee… you really are crazy","smile"),N("Nang Tani floats down and sits beside you — the closest she has ever sat. She's cool as morning dew"),
-  TN("I'm a ghost, you're a person. I'll be here another hundred years; you've got a few decades","neutral"),
-  TN("But I think… we can be friends. Friends who watch over this camp together, until you're too old to kick a banana tree","smile"),
-  MY("Friends it is"),TN("Good! Then a friend brings red soda every Buddhist holy day. Don't forget!","angry_smile"),
-  N("Far away, fireworks burst over the river. A faint green light rises from the banana grove and mixes with the sparks"),N("💚 Nang Tani is your close friend now — she'll guard the camp even harder")]}];
+ {at:20,steps:()=>[N("今夜はいつもより長く、祠の縁に座っていた。ナーン・ターニーは祠の屋根に座って、足をぶらぶらさせている"),
+  TN("知っておるかえ…この木立を、誰が植えたのか","neutral"),MY("全然知らない"),
+  TN("そなたの祖父だよ。まだ若くて、ジムもサンドバッグもなく、バナナの木と夢だけがあった頃のことさ","smile"),
+  TN("毎朝蹴る前に手を合わせて、こう言うのだ。「木をお借りします、お嬢さん。今日は三百回蹴らせてください」。そして夕方には、水をやりに来てくれた","shy"),
+  TN("あの人が亡くなってから…誰も、わらわに頼んでくれなくなった。ただ蹴って、おまけに川に流すだけ","neutral"),
+  MY("じゃあ、みんなを金縛りにしたのは…"),TN("ここに誰かがおると、覚えていてほしかっただけさ…わらわのような幽霊だって、寂しくなるのだよ","shy"),
+  N("風がバナナの葉をそっと揺らした。まるで誰かがうなずいているように"),N("💚 ナーン・ターニーとの絆が深まった")]},
+ {at:40,steps:()=>{const f=roster(G).find(x=>x.injury>0)||roster(G)[0];const nm=f?f.name:"ジムの子";return [
+  N(`その夜、${nm}は熱で寝込んでいた。夜更けに様子を見に行くと`),N("布団の横にナーン・ターニーがきちんと座り、バナナの葉のうちわでゆっくりとあおいでいた"),
+  TN("しーっ…静かに。今眠ったところだよ","neutral"),MY("最初にみんなに熱を出させたのは、あなたなのにね"),
+  TN("わかっておるよ…あの時は怒っていたのさ。だから今は、借りを返しに看病しておる","shy"),TN("熱は下がったよ。朝にはおかゆが食べられる。きつい練習をさせるでないよ。さもないと、今度はそなたを金縛りにするからね","angry_smile"),
+  N(`次の朝、${nm}はすっきり目を覚まし、緑の服の女の人が一晩中子守歌を歌ってくれる夢を見たと言った。ちょっと調子っぱずれだったらしい`),N("💚 ナーン・ターニーとの絆が深まった")];}},
+ {at:70,steps:()=>[N("ロイクラトンの夜。みんなは川辺の祭りに出かけた。あなたはパンの灯籠を一つ持って、祠へ戻ってきた"),
+  TN("…パンの灯籠。バナナの葉ではないのだね","shy"),MY("今年はみんなパンにしてもらったんだ。魚も食べられるしね"),
+  TN("ひひひ…そなたは本当に、おかしな人だねえ","smile"),N("ナーン・ターニーがふわりと降りてきて隣に座った。こんなに近くに座ったのは初めてだ。その体は、朝露のようにひんやりしている"),
+  TN("わらわは幽霊で、そなたは人間。わらわはここにあと百年おるが、そなたはあと何十年かだ","neutral"),
+  TN("それでも…友達にはなれると思うよ。このジムを一緒に見守っていく友達さ。そなたが年を取って、バナナの木を蹴れなくなるまで","smile"),
+  MY("友達だよ"),TN("よし！では友達は、仏日のたびに赤いジュースを持ってくること。忘れるでないよ！","angry_smile"),
+  N("遠くで花火が川の上に上がった。淡い緑の光が木立から立ちのぼり、花火の光に混ざっていった"),N("💚 ナーン・ターニーがあなたの親友になった ― ジムをもっと強く守ってくれる")]}];
 /* v1.91.331 (Man): Tani's own route past "best friend" — never the harem, the girls never learn of it, no clash with anyone.
    Two more heart scenes (85, 100) end in a status of its own: คู่บุญ (souls bound by merit made together). */
 const TH_KB=[
- {at:85,steps:()=>[N("It's late. The whole camp is asleep, only crickets left. Out of habit, you go sit on the shrine's step."),
-  TN("Give me your hand. Left wrist.","neutral"),MY("What are you doing?"),
-  N("Nang Tani draws a white thread from the edge of her sash, yellowed with age."),
-  TN("The last sacred thread your grandfather tied to my tree. I've kept it fifty years.","shy"),
-  TN("With this, other spirits will know this one… has a guardian. Hands off.","angry_smile"),
-  N("Her hands are cool as dew, but she ties the knot very slowly, as if she doesn't want to finish."),
-  MY("And if the kids ask?"),TN("Say you went to the temple! What happens at this shrine is between us two. The living don't need to know everything.","shy"),
-  TN("…You sit here every night like this, and I've got used to it. If you ever don't come, I'll sit counting banana leaves until you do.","neutral"),
-  N("The thread on your wrist glows faint green for a moment, then it's just thread again."),N("💚 Nang Tani tied a sacred thread on your wrist.")]},
- {at:100,steps:()=>[N("A holy night under a full moon. You bring a bowl of water and a lotus to the shrine. This morning you made merit at the temple."),
-  TN("A bowl of water… you're dedicating merit to me?","neutral"),
-  MY("All the merit from this year, the camp's and mine. May it reach you."),
-  TN("You fool… don't you know a ghost given enough merit can be reborn?","shy"),
-  N("The water trickles from the bowl onto the roots. The green light around Nang Tani grows brighter until the whole grove glows."),
-  MY("……Are you leaving?"),
-  TN("I get to choose. And I've chosen.","neutral"),
-  TN("I'm staying. I'll keep the merit you gave me, and we'll make merit together like this every year, until you're old.","smile"),
-  TN("The old folks call it being merit-bound. Make merit together, and you meet again in every life.","shy"),
-  TN("Wherever you're born next, I'll be the banana tree in front of your house. No kicking! …You can kick, but ask first.","angry_smile"),
-  MY("Deal. Merit-bound."),
-  N("In the camp everyone sleeps soundly. No one knows the banana grove behind the camp glowed all night."),
-  N("🪷 You and Nang Tani are now merit-bound."),{inject:G=>{ghSt(G).kb=1;return [];}}]}];
+ {at:85,steps:()=>[N("夜も更けて、ジムのみんなは眠っている。聞こえるのはコオロギの声だけ。いつものように、祠の縁に腰を下ろした"),
+  TN("手をお出し。左の手首だよ","neutral"),MY("何をするの？"),
+  N("ナーン・ターニーは肩の布の端から、白い糸を一本抜き取った。古びて、やわらかい黄色になった糸だ"),
+  TN("そなたの祖父が、わらわの木に結んでくれた最後の聖糸だよ。五十年しまっておいた","shy"),
+  TN("結んでおけば、ほかの幽霊にもわかる。この人には…守り主がおる、触れてはならぬ、とね","angry_smile"),
+  N("その手は朝露のように冷たい。けれど、結ぶのはとてもゆっくりだった。終わらせたくないみたいに"),
+  MY("みんなに聞かれたらどうしよう？"),TN("寺に行ったと言えばよい！この祠でのことは、二人だけのものさ。生きた人間が何もかも知る必要はないよ","shy"),
+  TN("…そなたが毎晩こうして座ってくれるから、慣れてしまったよ。来ない日には、バナナの葉を数えて待っておる","neutral"),
+  N("手首の聖糸がしばらく淡い緑に光り、それから普通の糸に戻った"),N("💚 ナーン・ターニーが聖糸を結んでくれた")]},
+ {at:100,steps:()=>[N("満月の仏日の夜。水の器と蓮の花を持って祠へ来た。朝のうちに、お寺でタンブンも済ませてある"),
+  TN("水の器…わらわに功徳を送ってくれるのかえ","neutral"),
+  MY("この一年積んだ功徳が、ジムの分も自分の分も、あなたに届きますように"),
+  TN("ばかだねえ…知っておるかえ。十分に功徳をもらった幽霊は、生まれ変われるのだよ","shy"),
+  N("水が器からバナナの根元へゆっくり流れた。ナーン・ターニーを包む緑の光がだんだん明るくなり、木立全体が輝き出した"),
+  MY("……行ってしまうの？"),
+  TN("選べるのだよ。そして、もう選んだ","neutral"),
+  TN("ここに残るよ。そなたのくれた功徳は、取っておこう。こうして毎年、一緒にタンブンしていこう。そなたが年を取るまで","smile"),
+  TN("昔の人は「クーブン」と呼んだ。一緒に功徳を積んだ者同士は、どの世に生まれてもまためぐり会うのさ","shy"),
+  TN("来世でそなたがどこに生まれても、わらわは家の前のバナナの木になってあげる。蹴ってはだめだよ！…蹴ってもよいが、先に頼むこと","angry_smile"),
+  MY("約束する。クーブンだね"),
+  N("ジムのみんなはぐっすり眠っていて、今夜、裏のバナナの木立が一晩中輝いていたことを、誰も知らない"),
+  N("🪷 あなたとナーン・ターニーは、功徳で結ばれた「クーブン」になった"),{inject:G=>{ghSt(G).kb=1;return [];}}]}];
 /* after คู่บุญ, a talk at the shrine can be one of these */
 const TT_KB=[
- {k:"kb_thread",o:[TN("Do you still have the sacred thread? Let me see.","neutral")],
-  c:[["Still here. I never take it off.",3,"…Good. Don't take it off. Five knots, you couldn't if you tried. Hehe.","shy"],["It slipped off in the shower.",1,"What?! …Come here. I'll tie a new one. Seven knots this time.","angry"],["The kids asked who tied it.",2,"And what did you say? …The temple? That's half true.","smile"]]},
- {k:"kb_next",o:[TN("What do you want to be born as in your next life?","neutral")],
-  c:[["A world champion fighter.",2,"Fine, I'll be your heavy bag… no, that hurts. I'll stay a banana tree.","smile"],["The same person I am now.",3,"…That answer was too good. I don't know what to say.","shy"],["A banana tree next to yours.",3,"No copying! …but if you grew close by, I wouldn't mind.","shy"]]},
- {k:"kb_merit",o:[TN("Tomorrow is a holy day. Are you going to the temple?","neutral")],
-  c:[["I'll go, and pour the merit water for you.",3,"I'll be waiting at the foot of my tree. I like the water cool.","smile"],["Can Coach Daeng go instead?",1,"Your coach spills the merit water on his own feet every time. No. You go yourself.","angry_smile"],["Want to come with me?",2,"Ghosts can only go as far as the temple gate… but I can wait for you at the gate.","shy"]]}];
+ {k:"kb_thread",o:[TN("聖糸はまだあるかえ。見せておくれ","neutral")],
+  c:[["あるよ。一度も外してない",3,"…よし。外すでないよ。五重に結んだから外れはせぬがね。ひひ","shy"],["お風呂で取れちゃった",1,"何だって！…こっちへおいで。結び直してあげる。今度は七重だよ","angry"],["誰に結んでもらったのって、みんなに聞かれたよ",2,"それで何と答えたのだい…お寺？まあ、半分は当たりだね","smile"]]},
+ {k:"kb_next",o:[TN("来世は何に生まれたい？","neutral")],
+  c:[["世界チャンピオンの選手",2,"よし、ではわらわはサンドバッグになってあげよう…いや、痛いからやめた。やっぱりバナナの木がよい","smile"],["今のままの自分がいい",3,"…答えが上手すぎるよ。何と返せばよいかわからぬ","shy"],["あなたの隣のバナナの木",3,"まねをするでない！…だが、近くに植わるなら、文句は言わぬよ","shy"]]},
+ {k:"kb_merit",o:[TN("明日は仏日だね。お寺へ行くかえ","neutral")],
+  c:[["行くよ。功徳の水を注いであげる",3,"根元で待っておるよ。冷たい水が好きだからね","smile"],["クルー・デーンに代わりに行ってもらっていい？",1,"そなたの先生は、いつも自分の足に水をこぼすからね。だめだ。そなたがお行き","angry_smile"],["一緒に行かない？",2,"幽霊が入れるのは寺の門までだよ…だが、門のところに座って待っていてもよいがね","shy"]]}];
 function ghTalk(){const S=ghSt(G);if(!S.shrine||G.freeUsed)return;G.freeUsed=true;S.tb=S.tb||0;S.th=S.th||0;S.tt=S.tt||[];
   const heart=TH.find((h,i)=>i>=S.th&&S.tb>=h.at);
   /* คู่บุญ route: its own counter (S.kh), opens once she is a best friend (3 hearts, the last on Loy Krathong night) */
-  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("You walk to Nang Tani's shrine"),...kh.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}}
-  if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("You walk to Nang Tani's shrine"),...heart.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}
+  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("ナーン・ターニーの祠へ行って座った"),...kh.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}}
+  if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("ナーン・ターニーの祠へ行って座った"),...heart.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}
   const TTx=S.kb?[...TT,...TT_KB]:TT;let pool=TTx.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TTx;}const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
-  playScene([N("You walk to Nang Tani's shrine and light one incense stick. A soft green glow drifts down to sit on the shrine's ledge"),...T.o,
+  playScene([N("ナーン・ターニーの祠へ行って座り、線香を一本あげた。緑の光がゆっくり降りてきて、祠の縁に腰かけた"),...T.o,
    {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},
-   {inject:()=>[N(`💚 Closeness with Nang Tani ${S.tb}`)]}],()=>render(),{bg:"camp_night",look:"casual"});}
+   {inject:()=>[N(`💚 ナーン・ターニーとの親密度 ${S.tb}`)]}],()=>render(),{bg:"camp_night",look:"casual"});}
 Object.assign(ACT,{ghtalk:()=>{UI.modal=null;ghTalk();}});
 /* she sits at the end of the people list once the shrine stands */
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();const S=G&&G.gh;if(!S||!S.shrine)return h;const tb=S.tb||0;
-  return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>Nang Tani</b><small>The camp's guardian spirit · closeness ${tb}/100${S.kb?" · 🪷 Merit-bound":S.th>=3?" · best friends":""}</small></div>
-   <button class="btn sm primary" data-act="ghtalk" ${G.freeUsed?"disabled":""}>Sit at the shrine</button></div>`;};}
+  return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>ナーン・ターニー</b><small>ジムの守り神 · 親密度 ${tb}/100${S.kb?" · 🪷 クーブン":S.th>=3?" · 親友":""}</small></div>
+   <button class="btn sm primary" data-act="ghtalk" ${G.freeUsed?"disabled":""}>祠へ行って話す</button></div>`;};}
 
 
 /* ================= Phase 4 (v1.91.144, Man): a three-year Tani arc, then a merit-keeping loop =================
@@ -441,61 +441,61 @@ const LPS=t=>({n:"npc",who:LP,img:"luangpho",t});
 
 /* --- more variety for every repeating beat --- */
 GH_OPEN.push(
- [N("Three a.m. exactly. The kitchen clock ticks backward twice, then stops."),N("Your blanket is being pulled down, little by little, as if someone wants you awake.")],
- [N("A light rain falls all night, but the drops on the window run upward."),N("The shadow of a banana leaf on the wall stretches and stretches until it becomes a woman's hand.")],
- [N("You dream you're eating sticky rice with Kru Daeng. He turns and smiles, and his face slowly goes green."),N("\"Hee hee, just kidding, it's me,\" says a woman's voice from Kru Daeng's mouth.")],
- [N("A cold breath brushes your neck though the window is shut. The ceiling fan turns slowly though it isn't plugged in."),N("At the foot of the bed lie three banana sheaths in a row, chalked: 3… 2… 1…")]);
-GH_TANI_LINE[0].push("I saw you in the daytime… walking past my grove in flip-flops without so much as a wai.","The moon's not full tonight, but my temper is.");
-GH_TANI_LINE[1].push("Your fighters kicked my tree three hundred times. Tonight I pay back three hundred and one.","Your Kru chants every night… says 'Bhagava' as 'Bhagavow'. I laughed so hard I nearly fell out of my tree.");
-GH_TANI_LINE[2].push("You're making more merit, I know… but I still have to come. Ghosts have jobs too.","I came tonight… in case you were lonely. Not because I am.");
-const GH_SULK=["Three inches of dust on my shrine! The last khanom tom has gone hard as a rock. I'm sulking!","Your camp's merit dropped so low I'm hungry. Hungry ghosts get mean.","I'm not haunting you because I'm angry… I'm here because I miss the khanom tom."];
-const MORE_W={kati:["Kati dreamt again! This time the lady in green wanted to swap kicks. Kati taught her the crocodile tail-whip…","How many ghosts has Kati beaten now? Lost count. Manager, write it down for me!"],
- mali:["Mali won! And the ghost patted Mali's head before it left… should Mali be happy or scared?","Mali dreamt she beat a ghost and then treated it to milk tea. It said too sweet."],
- rin:["I won again. My record against ghosts is now winning. Publishable… kidding, no journal would take it.","In the dream I kept my range. The ghost couldn't adjust. Great data, all noted."],
- ploy:["Ploy won. The ghost even bowed… Ploy bowed back. Manners.","Again? …A win's a win. Ploy wants one more hour of sleep."],
- fah:["Fah beat a ghost again. Boring. Aren't there any tougher ghosts in Chiang Mai?","Fah took a selfie with the ghost in the dream, but woke up with a dead battery. Ugh."],
- prod_B:["Won again… I'm starting to enjoy it. Ghosts shouldn't be this fun.","New algorithm applied. Ghost defeated in one round. Efficiency up 34 percent. …I counted the punches myself, okay. No processing."],
- _:["I beat a ghost again. Not scared anymore, just sleepy."]};
-const MORE_L={kati:"Achoo… Kati lost because the ghost tickled! Cheater!",mali:"Mali's sick… dreamt a ghost braided Mali's hair all night. It's all tangled.",rin:"I've got a fever… in the dream the ghost read my game. I need to rewatch my tapes.",
- ploy:"Ploy is unwell. Don't ask why.",fah:"Achoo… don't feel sorry for Fah. Fah just slipped up in a dream.",prod_B:"…System entering maintenance mode. …No, I really have a fever. A week off.",_:"I've got a fever… dreamt a ghost kicked soft but accurate."};
-const MORE2={kati:["Last night Kati punched {g} till it begged for its life! …Do ghosts have lives?","{g} cheats! It kept floating away, Kati couldn't catch it. Achoo."],mali:["Mali beat {g}! But I punched with my eyes shut the whole time, no idea what I hit.","Mali's got a fever… {g} was scarier than I thought."],
- rin:["{g} drops its left guard. I've noted it.","I misread {g}… and caught a fever. Double loss."],ploy:["{g} is no match for Ploy.","…{g} got lucky. Ploy hadn't had dinner yet."],
- fah:["{g}? Fah can't even remember its name. Too easy.","Fah didn't lose to {g}. Fah just wanted a rest."],prod_B:["{g} eliminated. Added to the database. …The database is my sketchbook.","Error… {g} out of range. …Its moves really are hard to memorise."],
- _:["I beat {g}. I never want to meet it again.","I lost to {g}. I'm burning up."]};
+ [N("夜中の三時ちょうど。台所の時計の針が二回さかのぼり、それきり止まった"),N("毛布が少しずつ、少しずつ、下へ引っぱられていく。誰かが起きてほしがっているみたいに")],
+ [N("一晩中小雨が降っている。でも窓の雨粒は、上に向かって流れていた"),N("部屋の壁に映ったバナナの葉の影がゆっくり伸びて、女の手の形になった")],
+ [N("クルー・デーンともち米を食べる夢を見た。クルーが振り向いて笑うと、顔がだんだん緑色になっていく"),N("「ひひ、冗談だよ。わらわさ」。クルー・デーンの口から、女の声がした")],
+ [N("首筋を冷たい風がなでた。窓はしっかり閉まっている。天井の扇風機は、コンセントを抜いたままゆっくり回っていた"),N("ベッドの足元に、バナナの葉の皮が三枚並んでいた。白い粉で「3… 2… 1…」と書いてある")]);
+GH_TANI_LINE[0].push("昼間、見ておったよ…サンダルでわらわの木立の前を通ったのに、手も合わせなんだね","今夜の月はまだ満ちておらぬが、わらわの機嫌は満点さ");
+GH_TANI_LINE[1].push("そなたの選手がわらわの木を三百回蹴った。今夜は三百一回にして返すよ","そなたの先生は毎晩お経を唱えておるが…「パガワー」を「パガワーウ」と言うのでね。笑いすぎて木から落ちるところだったよ");
+GH_TANI_LINE[2].push("タンブンが増えたね、わかっておるよ…それでも勤めだから来るのさ。幽霊にも仕事があるのでね","今夜来たのは…そなたが寂しいかもしれぬからだよ。わらわが寂しいのではないからね");
+const GH_SULK=["祠に埃が三寸も積もっておる！最後の団子は石のように固くなった。わらわはすねておるよ！","ジムの功徳が減って、お腹がすいた。腹ぺこの幽霊は怖いのだよ","怒って金縛りに来たのではないよ…ココナッツ団子が恋しくて来たのさ"];
+const MORE_W={kati:["また夢を見ました！今度は緑の服の幽霊に、蹴り技の交換をしてって頼まれて、ワニの尾打ちを教えてあげちゃいました…","幽霊に勝つの、これで何回目でしたっけ。数えきれないので、マネージャーが書いておいてください！"],
+ mali:["マリの勝ちです！そしたら幽霊さん、帰る前にマリの頭をなでてくれました…喜べばいいんでしょうか、怖がればいいんでしょうか","幽霊に勝って、そのあとミルクティーをおごってあげる夢を見ました。甘すぎるって言われました"],
+ rin:["また勝ちました。今のところ、幽霊には勝ち越しています。論文にできそうです…冗談です。受け付ける雑誌がありません","夢の中で距離を保つ作戦を使ったら、幽霊は対応できませんでした。とても良いデータです。書いておきました"],
+ ploy:["勝った。幽霊が頭を下げてきたから…私も下げ返した。礼儀よ","またなの…勝ちは勝ち。あと一時間寝かせて"],
+ fah:["また幽霊に勝った。つまんない。チェンマイにはもっと強い幽霊いないの？","夢の中で幽霊と一緒に写真撮ったのに、起きたらスマホの電池切れ。最悪"],
+ prod_B:["また勝った…楽しくなってきた。幽霊の話がこんなに楽しいなんて","新アルゴリズムを適用。1ラウンドで幽霊に勝利。効率34パーセント向上…パンチは自分で数えた。計算処理はしてない"],
+ _:["また幽霊に勝ちました。もう怖くないです。眠いだけです"]};
+const MORE_L={kati:"はくしょん…負けたのは、くすぐられたからです！ずるいです！",mali:"マリ、具合が悪いです…幽霊に三つ編みにされる夢で、一晩中髪が絡まってました",rin:"熱が出ました…夢の中で、幽霊に作戦を読まれました。自分の映像を見直さなければ",
+ ploy:"具合が悪い。理由は聞かないで",fah:"はくしょん…同情しなくていいから。夢の中でちょっとドジっただけ",prod_B:"…システム、整備モードに移行…じゃなくて、本当に熱がある。一週間休ませて",_:"熱が出ました…軽いのに正確なキックをする幽霊の夢でした"};
+const MORE2={kati:["ゆうべ、{g}が命乞いするまでパンチしました！…幽霊に命ってあるんでしたっけ","{g}はずるいです！ずっと逃げ回って、追いつけませんでした。はくしょん"],mali:["{g}に勝ちました！でもずっと目をつぶって戦ってたので、どこに当たったのかわかりません","マリ、熱が出ました…{g}は思ったより怖かったです"],
+ rin:["{g}の弱点は左のガードです。書いておきました","{g}の分析を間違えました…熱も出ました。二重の失敗です"],ploy:["{g}は、私の相手じゃない","…{g}は運がよかった。私がまだ夕飯を食べてなかったから"],
+ fah:["{g}？名前も覚えてない。楽勝すぎて","{g}に負けたんじゃない。休みたかっただけ"],prod_B:["{g}を排除。データベースに追加した…データベースっていうのは、私のスケッチブックのこと","エラー…{g}は想定範囲外…あの技は、本当に覚えにくい"],
+ _:["{g}に勝ちました。もう会いたくないです","{g}に負けました。体がすごく熱いです"]};
 for(const k of Object.keys(GH_MORN)){const M=GH_MORN[k];M.w=[M.w,...(MORE_W[k]||[])];M.l=[M.l,MORE_L[k]].filter(Boolean);}
 for(const k of Object.keys(GH_MORN2)){const M=GH_MORN2[k],X=MORE2[k];if(X){M.w=[M.w,X[0]];M.l=[M.l,X[1]];}}
-GH_GOPEN.krasue.push(N("In the dream the ring floats in mid-air. A sweetly smiling woman's head drifts over to the blue corner post, her innards twinkling like temple-fair lights."),N("In the dream a floating head giggles three laps round your head before drifting down… to hover in the blue corner."));
-GH_GOPEN.krahang.push(N("In the dream two winnowing baskets glide down onto the ring, and a rice pestle stands planted in the centre like a flag."),N("In the dream a skinny man flaps his winnowing baskets till the ring dust swirls — \"flap! flap!\" — his warm-up."));
-GH_GOPEN.mabong.push(N("In the dream a black horse gallops three laps round the ring, then leaps the ropes and puts up its guard."),N("In the dream a 'NEIGH!' shakes the ropes. The Ma Bong raises its front legs in a wai khru."));
-GH_GOPEN.phiphong.push(N("In the dream the smell of pla ra arrives before he does; orange light beams out of his nostrils onto the ring like a torch."),N("In the dream the blue corner is pitch black, just two orange dots blinking… no, those are nostrils."));
+GH_GOPEN.krasue.push(N("夢の中、リングは空に浮かんでいる。にっこり笑った女の生首が青コーナーの柱に止まり、内臓がお祭りの電飾のようにきらめいた"),N("夢の中、漂う生首がクスクス笑いながらあなたの頭の周りを三周し、それから青コーナーに降り…たというより、浮かんだ"));
+GH_GOPEN.krahang.push(N("夢の中、二枚のざるがリングに舞い降り、杵が旗のように真ん中に突き立った"),N("夢の中、やせた男がざるをはばたかせて、リングの埃を舞い上げる。「バサッ！バサッ！」。準備運動らしい"));
+GH_GOPEN.mabong.push(N("夢の中、黒い馬がリングの周りを三周して、ロープを跳び越え、ガードを構えた"),N("夢の中、「ヒヒーン！」という声でロープが震えた。ピーマーボンは前足を上げ、ワイクルーのまねをしている"));
+GH_GOPEN.phiphong.push(N("夢の中、姿より先に発酵魚の匂いがした。鼻の穴からもれるオレンジの光が、懐中電灯のようにリングを照らす"),N("夢の中、青コーナーは真っ暗。オレンジの光が二つだけ、またたいている…いや、あれは鼻の穴だ"));
 const ghSight2={
- krasue:[f=>[N("Tonight a purple light drifts over to the clothesline behind camp and studies Kru Daeng's pha khao ma with great interest."),{n:"_f",t:"Manager… is the krasue picking out clothes?"},C("Don't you take my pha khao ma! I've used that one for ten years!"),N("In the morning Kru Daeng's pha khao ma is gone, leaving a heart-shaped scorch mark on the line.")],
-  f=>[N("The purple light circles the banana grove three times, then hangs still as if waiting to be invited."),{n:"_f",t:"I heard two women arguing about the clothesline… are two ghosts fighting?"},C("Better this year. At least they're arguing with each other instead of haunting us.")]],
- krahang:[f=>[N("In the middle of the night a winnowing basket glides down into the camp yard. Written on it: 'Thanks for the loan.'"),{n:"_f",t:"He returned it… better manners than some people."},C("Pa Taew got her winnowing basket back, but not the pestle!")],
-  f=>[N("Tonight the flapping on the roof keeps time with the Sarama tune."),{n:"_f",t:"Is the Krahang practising flying to the pi-klong beat… or does he want to learn Muay Thai?"},C("If he wants to learn, he pays the course fee. Fifteen hundred a course.")]],
- mabong:[f=>[N("Tonight the hoofbeats circle the camp only twice, then stop at the training yard."),{n:"_f",t:"Is it coming to watch us run? This morning it felt like someone was running behind us the whole way."},C("The Ma Bong is fast. If it weren't a ghost, I'd sign it up as a running partner.")],
-  f=>[N("Hoofprints all over the training yard this morning, spelling out 'race me?'"),{n:"_f",t:"A ghost challenging us to a race… who'd accept?"},C("Nobody's going! …Let me think. What's the prize?")]],
- phiphong:[f=>[N("The pla ra jar was hidden on top of the kitchen cupboard, but by morning half of it was still gone."),{n:"_f",t:"The Phi Phong can climb cupboards too…"},C("Next year I'll ferment two jars. One for the ghost, one for the people.")],
-  f=>[N("A little orange light stops in front of the kitchen and leaves a tiny jar of pla ra at the door."),{n:"_f",t:"He brought the pla ra back… or brought us some. It smells better than ours."},C("The Phi Phong ferments pla ra better than I do… I won't stand for it. Next year, a contest.")]]};
+ krasue:[f=>[N("今夜は紫の火の玉が、ジム裏の物干しに止まって、クルー・デーンの腰布を興味深そうに照らしていた"),{n:"_f",t:"マネージャー…クラスーは服を選びに来たんですか？"},C("ワシの腰布を持っていくな！十年使ってるんだぞ！"),N("朝になるとクルー・デーンの腰布は消えていて、物干しにはハート形の焦げ跡が残っていた")],
+  f=>[N("紫の火の玉がバナナの木立の周りを三周して、招かれるのを待つように止まった"),{n:"_f",t:"物干しのことで言い争う、女の人二人の声がしました…幽霊同士でけんかしてるんでしょうか"},C("今年はましだな。少なくとも幽霊同士でもめてて、ワシらを金縛りにしに来ねえ")]],
+ krahang:[f=>[N("真夜中、ざるが一枚ジムの広場に舞い降りてきた。「貸してくれてありがとう」と書いてある"),{n:"_f",t:"ちゃんと返してくれるなんて…その辺の人間より礼儀正しいですね"},C("テーウおばさんのざるは戻ったが、杵はまだ返してもらってねえぞ！")],
+  f=>[N("今夜の屋根のバサバサという音は、ムエタイの伴奏曲のリズムだった"),{n:"_f",t:"クラハンが笛と太鼓に合わせて飛ぶ練習を…それとも、ムエタイを習いに来たんでしょうか"},C("習いに来るなら受講料を払えよ。一コース千五百だ")]],
+ mabong:[f=>[N("今夜のひづめの音はジムの周りを二周だけして、練習場の前で止まった"),{n:"_f",t:"わたしたちのランニングを見に来たんでしょうか。今朝、ずっと後ろから誰かが走ってくる気がしたんです"},C("ピーマーボンは足が速いからな。幽霊じゃなきゃ、ランニングの相手に誘うんだが")],
+  f=>[N("朝の練習場はひづめの跡だらけ。並びが文字になっていて「競走する？」と読めた"),{n:"_f",t:"幽霊からランニングの挑戦状…誰が受けるんですか"},C("誰も受けるな！…いや、少し考えさせろ。賞金はいくらだ")]],
+ phiphong:[f=>[N("台所の発酵魚のかめを棚の上に隠したのに、朝になるとやっぱり半分なくなっていた"),{n:"_f",t:"ピーポーンって、棚にも登れるんだ…"},C("来年はかめを二つ漬けるか。一つは幽霊用、一つは人間用だ")],
+  f=>[N("小さなオレンジの光が台所の前で止まり、ちっちゃな発酵魚のかめを入り口に置いていった"),{n:"_f",t:"発酵魚を返しに来たんでしょうか…それともお土産？うちのよりいい匂いですよ"},C("ピーポーンのほうがワシより漬けるのがうまい…許せん。来年は勝負だ")]]};
 GH_ODD.push(
- f=>[N("Pa Taew says she saw a shadow kicking the banana tree at 3 a.m. When she shone a torch, the tree was kicking the shadow back."),C("…How many glasses of rice whisky did Pa Taew have?")],
- f=>[N("This morning every pair of fighters' shoes in camp has been lined up pointing out the door."),{n:"_f",t:"Who did this? So neat."},C("They say shoes pointing out means 'guests, go home'… or maybe someone's just tidy.")],
- f=>[N("The middle heavy bag swings gently all night, as if someone were punching it in rhythm."),C("If ghosts train here too, I'm charging equipment rental.")],
- f=>[N("This morning three jasmine petals are floating in the tin of boxing liniment."),{n:"_f",t:"Smells lovely. Who put it there?"},C("Nobody… just use it. Smells nice.")],
- f=>[N("The TV in the dorm turns itself on at 1 a.m., replaying old fights on the boxing channel."),C("That's my fight! Who wants to see your Kru when he was young? Hands up.")],
- f=>[N("The dog next to camp sits facing the banana grove, wagging its tail all night."),{n:"_f",t:"Is it seeing someone?"},C("Dogs know. Whoever's kind, they wag for.")],
- f=>[N("The bathroom light flickers in a rhythm: short-long-short."),{n:"_f",t:"Morse code?"},C("I can't read it, but it probably means 'change the bulb already'.")],
- f=>[N("This morning every banana-leaf packet of sticky rice has been folded into a bird."),C("…Whoever did it, thanks. Very pretty. But one packet of sticky rice is missing.")],
- f=>[N("The morning-course kids say a lady in green held pads for them. They kicked and her hands didn't even budge."),C("We don't have a female trainer in green… never mind. Thank her for me.")],
- f=>[N("A bicycle bell rings outside camp at midnight. There isn't a single bicycle."),{n:"_f",t:"Late delivery tonight."},C("The post doesn't come at midnight… go to bed.")],
- f=>[N("The changing-room mirror has green lipstick on it: 'Wear sunscreen.'"),{n:"_f",t:"The ghost worries about our skin too?"},C("Our house ghost is kind. Just a bit blunt.")]);
+ f=>[N("テーウおばさんの話では、夜中の三時に人影がバナナの木を蹴っていて、明かりで照らしてみたら、バナナの木が人影を蹴り返していたそうだ"),C("…テーウおばさん、焼酎を何杯飲んだんですか")],
+ f=>[N("今朝、ジム中の選手の靴が、つま先を外に向けてきれいに並べてあった"),{n:"_f",t:"誰が並べたんですか？すごくきれいです"},C("靴を外に向けるのは客を追い返す意味だって言うが…ただの働き者かもしれねえな")],
+ f=>[N("真ん中のサンドバッグが一晩中、ひとりでにそっと揺れていた。誰かがリズムよく打っているように"),C("幽霊も練習するなら、道具の使用料をもらうからな")],
+ f=>[N("今朝、マッサージオイルの缶にジャスミンの花びらが三枚浮かんでいた"),{n:"_f",t:"いい匂いですね。誰が入れたんですか"},C("誰も入れてねえ…まあ塗っておけ。いい匂いだしな")],
+ f=>[N("休憩室のテレビが夜中の一時に勝手につき、昔のムエタイの再放送が流れた"),C("この試合、ワシが出てるじゃねえか！若い頃のワシを見たいやつ、手を上げろ")],
+ f=>[N("近所の犬がバナナの木立のほうを向いて座り、一晩中しっぽを振っていた"),{n:"_f",t:"誰かが見えてるんでしょうか"},C("犬にはわかるんだ。優しい相手には、しっぽを振る")],
+ f=>[N("トイレの電気が、短く、長く、短く、とまたたいた"),{n:"_f",t:"モールス信号ですか？"},C("ワシには読めねえが、たぶん「電球を替えろ」だな")],
+ f=>[N("今朝のもち米の包みは、どれもバナナの葉が鳥の形に折ってあった"),C("…誰の仕業か知らねえが、ありがとよ。きれいだ。でも、もち米が一包みなくなってるぞ")],
+ f=>[N("朝の教室の生徒が、緑の服のお姉さんがミットを持ってくれたと言う。蹴っても手がびくともしなかったそうだ"),C("うちに緑の服の女の先生はいねえ…まあいい。礼を言っておけ")],
+ f=>[N("真夜中、ジムの前で自転車のベルが鳴った。自転車は一台もない"),{n:"_f",t:"ずいぶん遅い配達だね"},C("郵便は真夜中には来ねえ…もう寝ろ")],
+ f=>[N("更衣室の鏡に、緑の口紅で「日焼け止めも塗ること」と書いてあった"),{n:"_f",t:"幽霊さん、マリたちのお肌まで心配してくれるんですか"},C("うちの幽霊は優しいからな。口が悪いだけだ")]);
 
 /* --- Luang Pho's Lent visits change with the years --- */
 {const go=EVENTS.find(e=>e.id==="gh_lp_go"),bk=EVENTS.find(e=>e.id==="gh_lp_back");const g1=go.steps,b1=bk.steps;
- go.steps=[{inject:G=>{const y=ghYear(G);return y<=1?g1:y===2?[N("Another Lent. Luang Pho smiles at you from far off."),LPS("You've made more merit this year, I can see… but the bad things still come. They remember the way from last year."),C("I bought a new chanting book, Luang Pho. Big print."),LPS("Good. Then you won't chant the victory blessing at bedtime again."),N("🌙 Buddhist Lent: Luang Pho stays in the temple; the other ghosts will come often")]
-   :y===3?[N("This Lent, Luang Pho lingers in front of Nang Tani's shrine longer than ever."),LPS("This Lent I'm not worried. This camp has a good guardian."),C("Luang Pho knows her better than I do."),LPS("I've watched her since your grandfather was a young man… back then she smiled a lot."),N("🌙 Buddhist Lent: the other ghosts will come often")]
-   :[N("Another Lent. The whole camp parades the Lent candle to the temple like every year."),LPS(pk(["Merit is like boxing liniment, my child. Rub it in every day and it stays warm; stop and it goes cold.","I keep the Rains Retreat for three months, so you keep the camp's merit up for three months. The bad things know monks don't leave the temple now.","And this year please remind Kru Daeng: chanting is fine, but not loudly past midnight. The neighbours have complained."])),N("🌙 Buddhist Lent: the other ghosts will come often")];}}];
- bk.steps=[{inject:G=>{const y=ghYear(G),S=ghSt(G);return y<=1?b1:[N("The end of Lent. Tak Bat Thewo alms at dawn."),LPS(S.shrine?pk(["Your shrine by the grove was lively this Lent. I heard laughing every night.","I hear your guardian chased the Phi Phong into the ditch twice… good. Your pla ra will stop disappearing."]):(S.merit>=50?"Lent is over and I can leave the temple… I'll drop by the camp in a few days. We need to talk about the banana grove.":"Lent is over, my child. I'd like to help with the banana grove, but your camp's merit is still low. Bring it to fifty, then I'll come.")),C("Yes, Luang Pho.")];}}];}
+ go.steps=[{inject:G=>{const y=ghYear(G);return y<=1?g1:y===2?[N("また雨安居の季節。ルアンポーは遠くから笑いかけてくれた"),LPS("今年はよく功徳を積んでおるな。見えておるよ…だが、よくないものたちはまだ来るじゃろう。去年の道を覚えておるからの"),C("ルアンポー、ワシは新しい経本を買いました。字の大きいやつです"),LPS("よろしい。もう寝る前にお祝いのお経を唱えんで済むのう"),N("🌙 雨安居：ルアンポーはお寺にこもる。ほかの幽霊がよく来るようになる")]
+   :y===3?[N("今年の雨安居、ルアンポーはナーン・ターニーの祠の前に、いつもの年より長く立っていた"),LPS("この安居は、もう心配しておらんよ。このジムには良い守り手がおるからの"),C("ルアンポーのほうが、ワシらより彼女をよくご存じですね"),LPS("マネージャーのおじいさんが若い頃から見ておるよ…あの頃は、よく笑うお方じゃった"),N("🌙 雨安居：ほかの幽霊がよく来るようになる")]
+   :[N("また一年たって雨安居。ジムのみんなで、いつものように大きなろうそくをお寺へ運んだ"),LPS(pk(["功徳はマッサージオイルのようなものじゃ。毎日塗れば温かい。塗るのをやめれば冷えてしまう","わしは三か月寺にこもる。その三か月、ジムの功徳を守りなさい。よくないものたちは、坊主が寺を出ない時期を知っておるからの","今年はクルー・デーンにも言っておくれ。お経はよいが、真夜中過ぎに大声はいかん。村の人から苦情が来ておる"])),N("🌙 雨安居：ほかの幽霊がよく来るようになる")];}}];
+ bk.steps=[{inject:G=>{const y=ghYear(G),S=ghSt(G);return y<=1?b1:[N("雨安居が明けて、朝早くから托鉢が始まった"),LPS(S.shrine?pk(["この安居の間、バナナの木立の祠はにぎやかだったのう。毎晩、笑い声が聞こえたよ","そちらの守り神がピーポーンを二度も水路に落としたそうじゃな…よろしい。発酵魚がなくならずに済む"]):(S.merit>=50?"安居が明けた。これで寺を出られる…何日かしたらジムに寄ろう。バナナの木立のことで話がある":"安居が明けたぞ。バナナの木立のことを助けてあげたいが、ジムの功徳がまだ足りん。五十まで積みなさい。そうしたら訪ねていこう")),C("はい、ルアンポー")];}}];}
 
 /* --- weekly arc state --- */
 {const _w=ghWeekly;ghWeekly=function(G){const S=ghSt(G),was=S.shrineOK;_w(G);if(!S.on)return;const y=ghYear(G);
@@ -507,10 +507,10 @@ GH_ODD.push(
   if(S.shrine){S.lowW=S.merit<25?(S.lowW||0)+1:0;if(!S.sulk&&S.lowW>=3)S.sulk=1;if(S.sulk===1&&S.merit>=45)S.sulk=2;}};}
 {const _d=ghHauntDue;ghHauntDue=function(G,rng){const S=ghSt(G);if(S.on&&S.shrine&&S.sulk===1){if(gameWeek(G)-S.last<GH_CD)return false;return rng()<.45;}return _d(G,rng);};}
 /* the shrine needs the year-2 quest; the teak is a camp action */
-GH_ACT.wood={name:"Order shrine teak from a Phrae carpenter",desc:"Step 2 of Nang Tani's shrine quest",cost:15000,merit:3};
+GH_ACT.wood={name:"プレーの大工に祠のチーク材を注文",desc:"ナーン・ターニーの祠クエスト 第2段階",cost:15000,merit:3};
 CAMP_ACTIONS.gh_wood={name:GH_ACT.wood.name,desc:GH_ACT.wood.desc,cost:15000,get hidden(){return typeof G==="undefined"||!G||!ghSt(G).on||ghSt(G).sq!==2;}};
 {const A=CAMP_ACTIONS.gh_shrine;Object.defineProperty(A,"hidden",{get(){if(typeof G==="undefined"||!G)return true;const S=ghSt(G);return !S.on||S.shrine||(S.sq||0)<4;}});}
-{const _d=doCampAction;doCampAction=function(G,k){const n=_d(G,k);if(n!=null&&k==="gh_wood"){const S=ghSt(G);S.sq=3;S.sqAbs=gameWeek(G);save();return "The Phrae carpenter sends a whole truckload of teak; Kru Daeng haggles until the man nearly cries · Next: Nang Tani will test your heart in a dream";}return n;};}
+{const _d=doCampAction;doCampAction=function(G,k){const n=_d(G,k);if(n!=null&&k==="gh_wood"){const S=ghSt(G);S.sq=3;S.sqAbs=gameWeek(G);save();return "プレーの大工からトラックいっぱいのチーク材が届いた。クルー・デーンは大工が泣きそうになるまで値切った · 次の段階：ナーン・ターニーが夢であなたの心を試しに来る";}return n;};}
 
 /* --- a generic dream duel for the big nights --- */
 function ghDuel(o,cb){const f=G.F[o.fid];const S=ghSt(G),save0=S.merit;if(o.adj)S.merit=clamp(S.merit-(o.adj*20),0,GH_MAX);const qid=ghFoe(G,o.kind,f);S.merit=save0;
@@ -519,56 +519,56 @@ function ghDuel(o,cb){const f=G.F[o.fid];const S=ghSt(G),save0=S.merit;if(o.adj)
   const bk={id:"bduel"+gameWeek(G)+o.kind,a,b:qid,week:G.week,tier:"dream",rounds:o.rounds||GH_ROUNDS,ev:1,dream:1,ctrl:ghCtrl(G,o.tani?1:0),waiDone:true,bg:"bg_dream.webp"};ghCtrlToast(bk);
   try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF;clean();cb(!!(F&&F.result&&F.result.win==="A"));});}
 const CHOOSE=(t1,t2)=>({choice:[{t:t1,fx:()=>{UI.ghLive=1;}},{t:t2,fx:()=>{UI.ghLive=0;}}]});
-const MORNING=()=>({n:"nar",t:"— The next morning —",bg:"camp",show:[]});
+const MORNING=()=>({n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]});
 
 /* --- story beats across the three years (weekly extras) --- */
 {const _s=ghStory;ghStory=function(done){const S=ghSt(G);if(!S.on)return false;const y=ghYear(G),L=GH_LENT(),R=roster(G).filter(f=>!f.injury);
   /* year 1 finale: the dark-moon brawl after Lent */
   if(!S.f1&&!S.shrine&&S.haunts>=2&&G.week>L[1]&&(y>=2||Object.keys(S.ogSeen||{}).length>=1)&&R.length){S.f1=1;save();const f=ghPickFighter(G)||R[0];
-    ghPlay([N("A moonless night after Lent. Every light in camp goes out at midnight."),{n:"nar",t:"In the dream the whole camp stands on a banana-tree ring. Around it: purple light, orange light, hoofbeats and flapping… all four ghosts have come at once.",bg:"dream"},
-     {n:"npc",who:"Phi Ma Bong",t:"Neigh! This camp has far too much merit. We'll stamp the whole place flat!"},TN("…Who's flattening what?","scary"),
-     N("A streak of green light drops into the middle of the ring. Nang Tani stands with her arms folded, her long hair spread across the ring."),TN("This spot is mine to haunt! You country bumpkins go haunt somewhere else!","angry"),
-     MY("(…Is she protecting us?)"),TN(`I'm not protecting you! I'm just territorial! … ${f.name}, I'll handle the little ones. You take that crazy horse.`,"angry_smile"),
-     CHOOSE(`Cheer on ${f.name} against the Ma Bong ghost (dream fight)`,"Chant the Itipiso and let it play out")],()=>{const live=UI.ghLive;UI.ghLive=null;
+    ghPlay([N("雨安居明けの新月の夜。真夜中、ジムの明かりがいっせいに消えた"),{n:"nar",t:"夢の中、ジムのみんながバナナの木のリングに立っていた。周りには紫の光、オレンジの光、ひづめの音、バサバサという羽音…四人の幽霊が勢ぞろいしていた",bg:"dream"},
+     {n:"npc",who:"ピーマーボン",t:"ヒヒーン！このジムは功徳が多すぎる。オレたちがぺしゃんこに踏みつぶしてやる！"},TN("…誰が、何を踏みつぶすと？","scary"),
+     N("緑の光がリングの真ん中に割って入った。ナーン・ターニーが腕を組んで立ち、長い髪がリングいっぱいに広がる"),TN("ここで金縛りにするのは、わらわだけの権利だよ！田舎者はよそでやりな！","angry"),
+     MY("（…かばってくれてるの？）"),TN(`かばってなどおらぬ！縄張りを譲りたくないだけさ！…${f.name}、小さいのはわらわが片づける。そなたはあの馬を頼むよ`,"angry_smile"),
+     CHOOSE(`応援する：${f.name}対ピーマーボン（夢の中の試合）`,"お経を唱えて、結果だけ見る")],()=>{const live=UI.ghLive;UI.ghLive=null;
       ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
-        ghPlay([N(win?"The Ma Bong ghost bolts out of camp, neighing all the way. The other three scatter after it.":"The Ma Bong ghost kicks the fighter flying, but Nang Tani charges in with her banana sheath until it bolts."),
-          TN(win?"Hmph… not bad.":"See? Without me you'd all be done for.",win?"angry_smile":"angry"),
-          TN("Don't think I helped you… but if you make enough merit next year, I might think about moving somewhere with a roof.","shy"),
-          GMOFF(),MORNING(),C("Last night I dreamt Nang Tani helped us… I think next year we really need to make merit."),
-          N("📜 Your first year with Nang Tani is over — next year: get through the second Lent. If camp merit is 50 after Lent, Luang Pho will come to help with a shrine")],done,{bg:"dream",look:"casual"});});},{bg:"dream_room",look:"casual"});return true;}
+        ghPlay([N(win?"ピーマーボンはヒヒーンといななきながらジムの外へ逃げていった。残りの三人も、散り散りに後を追う":"ピーマーボンに選手が蹴り飛ばされた。でもナーン・ターニーが飛び込み、バナナの葉でたたいて追い払ってくれた"),
+          TN(win?"ふん…まあまあだね":"ほらね。わらわがおらねば、そなたたちは危なかったよ",win?"angry_smile":"angry"),
+          TN("助けたと思うでないよ…だが来年、そなたたちが十分に功徳を積んだら、屋根のあるところに移るのを考えてもよいがね","shy"),
+          GMOFF(),MORNING(),C("ゆうべ、ナーン・ターニーが助けてくれる夢を見た…来年は本気でタンブンしねえとな"),
+          N("📜 ナーン・ターニーとの一年目が終わった ― 来年：二年目の雨安居を乗り切ろう。安居明けにジムの功徳が50あれば、ルアンポーが祠のことで助けに来てくれる")],done,{bg:"dream",look:"casual"});});},{bg:"dream_room",look:"casual"});return true;}
   /* year 2: the shrine quest — Luang Pho (old beat, now sq=1), the spot, the teak (camp action), Tani's test */
   if(S.sq===1&&gameWeek(G)-(S.sqAbs||0)>=1){S.sq=2;S.sqAbs=gameWeek(G);save();
-    playScene([N("Kru Daeng has been walking round camp with a tape measure since morning, looking for a place for the shrine."),C("Where do you think, manager? I reckon we should ask the owner of the house too…"),
-     {choice:[{t:"By the grove, under the biggest tree",then:[N("The whole grove's leaves sway gently, though there's no wind."),C("…I think she just nodded.")]},
-      {t:"By the ring, so she can watch fights every day",then:[N("Kru Daeng's tape measure snaps back by itself with a smack, catching his finger."),C("Ow! …Fine, not the ring. By the grove, then.")]},
-      {t:"By the kitchen, so the offerings stay hot",then:[N("The smell of fried bananas drifts from the kitchen, and a wok flips over all by itself."),C("…There are fried bananas by the kitchen. She won't like it. By the grove, then.")]}]},
-     N("🏮 Nang Tani's shrine quest: the spot is chosen — next, order the teak from Phrae (camp activity)")],done,{bg:"camp",look:"casual"});return true;}
+    playScene([N("クルー・デーンは朝から巻き尺を持ってジムの周りを歩き、祠の場所を探している"),C("マネージャー、どこがいいと思う？家主にも聞かねえとな…"),
+     {choice:[{t:"バナナの木立の横、いちばん大きな木の下",then:[N("風もないのに、木立中の葉がそっと揺れた"),C("…今、うなずいたよな")]},
+      {t:"リングの横。毎日試合が見られるように",then:[N("クルー・デーンの巻き尺がひとりでにパチンと巻き戻り、指をしっかりはさんだ"),C("いてっ！…リングはやめておこう。バナナの木立の横だな")]},
+      {t:"台所の横。お供えが温かいうちに届くように",then:[N("台所から揚げバナナの匂いが漂ってきた。すると、鍋が一つひとりでにひっくり返った"),C("…台所には揚げバナナがある。気に入らねえだろうな。バナナの木立の横にしよう")]}]},
+     N("🏮 ナーン・ターニーの祠クエスト：場所が決まった ― 次の段階はプレーのチーク材を注文（ジム活動）")],done,{bg:"camp",look:"casual"});return true;}
   if(S.sq===3&&gameWeek(G)-(S.sqAbs||0)>=1){S.sqAbs=gameWeek(G);let ok=0;const Q=(_,o)=>({choice:o.map(([t,good,reply,img])=>({t,fx:()=>{if(good)ok++;},then:[TN(reply,img)]}))});save();
-    ghPlay([N("The night the teak arrives, you dream of Nang Tani sitting cross-legged on the timber pile."),TN("You'd build me a house? …First I need to know how well you know me. Answer three questions.","angry_smile"),
-     TN("First: what's my favourite offering?","neutral"),Q(0,[["Khanom tom",1,"Right… and the coconut not too sweet.","smile"],["Fried bananas",0,"……Do you want three more years of haunting?","scary"],["Pizza",0,"What's a pizza… doesn't sound like a ghost thing.","angry"]]),
-     TN("Second: what cloth should be tied round my tree?","neutral"),Q(1,[["Three-colour silk",1,"Yes… green, yellow and pink. The prettiest.","shy"],["Kru Daeng's pha khao ma",0,"That cloth smells of ten years of boxing liniment. No!","angry"],["Pink ribbon with little hearts",0,"…Not bad, but no.","angry_smile"]]),
-     TN("Last one… why do you want to build me a shrine?","neutral"),Q(2,[["To thank you, and to say sorry about the banana trees",1,"…A better answer than I expected.","shy"],["I want lucky numbers",0,"I knew it! The whole village thinks that way.","angry"],["Because I'm scared of ghosts",0,"You're scared, so you build a ghost a house? …Human logic is so strange.","angry_smile"]]),
-     {inject:()=>{if(ok>=2){S.sq=4;save();return [TN(`Got ${ok} right… you pass! You may build me a shrine. But paint it green. No other colour.`,"smile"),GMOFF(),N("🏮 Test passed — \"Build Nang Tani's shrine\" is unlocked in camp activities")];}
-       return [TN(`Only ${ok} right… go get to know me better, then come back.`,"angry"),GMOFF(),N("Nang Tani will come to test you again in a few weeks.")];}}],done,{bg:"dream",look:"casual"});
+    ghPlay([N("チーク材がジムに届いた夜。夢の中で、ナーン・ターニーが材木の山の上に脚を組んで座っていた"),TN("わらわに家を建ててくれるのかえ…その前に、そなたがわらわをどれだけ知っておるか確かめるよ。三つ答えておくれ","angry_smile"),
+     TN("一つ目。わらわがいちばん好きなお供えは？","neutral"),Q(0,[["ココナッツ団子",1,"正解…甘さは控えめにね","smile"],["揚げバナナ",0,"……あと三年、金縛りになりたいのだね？","scary"],["ピザ",0,"ピザとは何だい…幽霊の食べ物ではなさそうだね","angry"]]),
+     TN("二つ目。わらわの木に結ぶとよい布は？","neutral"),Q(1,[["三色の絹布",1,"そうとも…緑と黄色と桃色。いちばんきれいだよ","shy"],["クルー・デーンの腰布",0,"あれは十年分のマッサージオイルの匂いがする。お断りだよ！","angry"],["ハート柄のピンクのリボン",0,"…悪くはないね。だが、違うよ","angry_smile"]]),
+     TN("最後の問いだよ…なぜ、わらわに祠を建てたいのだい","neutral"),Q(2,[["お礼を言いたいし、バナナの木のことを謝りたいから",1,"…思っていたより、よい答えだね","shy"],["当たり番号がほしいから",0,"わかっておったよ！村中がそう思っておるのだから","angry"],["幽霊が怖いから",0,"怖いのに幽霊の家を建てるとは…人間の理屈は変わっておるねえ","angry_smile"]]),
+     {inject:()=>{if(ok>=2){S.sq=4;save();return [TN(`正解は${ok}問…合格だよ！祠を建ててよろしい。ただし緑に塗ること。ほかの色はだめだよ`,"smile"),GMOFF(),N("🏮 試験に合格 ― ジム活動で「ナーン・ターニーの祠を建てる」が解放")];}
+       return [TN(`正解はたったの${ok}問…もっとわらわのことを知ってから、出直しておいで`,"angry"),GMOFF(),N("数週間後、ナーン・ターニーがまた試しに来る")];}}],done,{bg:"dream",look:"casual"});
     S.sqAbs=gameWeek(G)+1;return true;} /* sq stays 3 unless she passes you inside the scene; a retry comes two weeks on */
   /* the shrine is neglected: she sulks, then makes up once merit comes back */
-  if(S.sulk===2){S.sulk=0;S.lowW=0;save();playScene([N("The shrine has been wiped till it shines. A fresh plate of khanom tom is still warm, and the red soda is full of ice."),TN("…Hmph. That's better.","angry_smile"),TN("I'm not over it because of the snacks. I'm over it because you remembered me again.","shy"),N("🏮 Nang Tani has stopped sulking — she's guarding the camp again.")],done,{bg:"camp_night",look:"casual"});return true;}
+  if(S.sulk===2){S.sulk=0;S.lowW=0;save();playScene([N("祠の埃はぴかぴかにふき取られ、新しい団子はまだ温かく、赤いジュースには氷がたっぷり入っている"),TN("…ふん。まあ、ましになったね","angry_smile"),TN("団子で機嫌が直ったのではないよ。そなたが、またわらわを思い出してくれたからさ","shy"),N("🏮 ナーン・ターニーの機嫌が直った ― また今まで通りジムを守ってくれる")],done,{bg:"camp_night",look:"casual"});return true;}
   /* year 3 finale: the Lent truce — your fighter, then Tani against the phi phong elder */
   if(!S.f3&&S.shrine&&y>=3&&G.week>L[1]&&R.length){S.f3=1;S.f3Abs=gameWeek(G);save();const f=ghPickFighter(G)||R[0];let w1=false;
-    ghPlay([N("The end of the third Lent. That night the wind is strangely strong; the whole grove rustles like a hundred people whispering at once."),{n:"nar",t:"In the dream, all four ghosts stand in a line across the ring. In the middle is a Phi Phong bigger than ever, his nose glowing bright enough to sting your eyes.",bg:"dream"},
-     {n:"npc",who:"Elder Phi Phong",t:"Sniff sniff… three years this camp has kept us from our pla ra. Tonight we settle it. Win two fights and we won't bother you again."},
-     TN("Challenge accepted! The first fight goes to a fighter of this house. The second one's mine.","angry"),MY("(This time nobody needs to tell me… cheer as loud as I can)"),
-     CHOOSE(`Cheer on ${f.name} against the krasue (dream fight)`,"Chant the Itipiso and let it play out")],()=>{const live=UI.ghLive;UI.ghLive=null;
+    ghPlay([N("三年目の雨安居明け。その夜はいつになく風が強く、木立中の葉が、何百人もの人がいっせいにささやくような音を立てた"),{n:"nar",t:"夢の中、四人の幽霊がリングに横一列に並んでいた。真ん中にいるのは、これまででいちばん大きなピーポーン。鼻の光がまぶしくて目が痛い",bg:"dream"},
+     {n:"npc",who:"ピーポーンの長老",t:"くんくん…三年間、このジムのせいで発酵魚にありつけなかった。今夜で決着じゃ。二試合勝ったら、もう騒ぎには来ん"},
+     TN("受けて立つよ！一試合目はこの家の選手、二試合目はわらわじゃ","angry"),MY("（今度は言われるまでもない…声の限り応援するだけ）"),
+     CHOOSE(`応援する：${f.name}対クラスー（夢の中の試合）`,"お経を唱えて、結果だけ見る")],()=>{const live=UI.ghLive;UI.ghLive=null;
       ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
-        ghPlay([N(win?`${f.name} sends the krasue spinning off over the rice fields`:`The krasue giggles; ${f.name} sinks to the canvas`),TN(win?"Brilliant! My turn now.":"Never mind… I'll win the second one back for you.",win?"smile":"angry"),
-          CHOOSE("Cheer on Nang Tani against the Elder Phi Phong (dream fight)","Chant the Itipiso and let it play out")],()=>{const live2=UI.ghLive;UI.ghLive=null;
+        ghPlay([N(win?`${f.name}の一撃で、クラスーはくるくる回りながら田んぼの向こうへ飛んでいった`:`クラスーはクスクス笑った。${f.name}はリングの真ん中に崩れ落ちた`),TN(win?"見事だよ！次はわらわの番だね":"気にするでない…次の試合で、わらわが取り返してあげる",win?"smile":"angry"),
+          CHOOSE("ナーン・ターニー対ピーポーンの長老を応援する（夢の中の試合）","お経を唱えて、結果だけ見る")],()=>{const live2=UI.ghLive;UI.ghLive=null;
           ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
-            ghPlay([N(win2?"Nang Tani spins and swings her banana sheath with everything she has. The Elder Phi Phong rolls into the ditch and the orange glow goes out.":"The Elder Phi Phong shoves Nang Tani back to the corner post, but she stays on her feet."),
-              {n:"npc",who:"Elder Phi Phong",t:win2?"Sniff sniff… I yield, I yield. A promise is a promise. We'll only drop by once in a while… just leave a cup of pla ra by the kitchen.":"Sniff sniff… this house's guardian has spirit. I'm not giving up, but I'll come round a little less."},
-              TN(win2?"Hear that? This house has a guardian!":"…I'll train more next year.",win2?"angry_smile":"angry"),
-              TN("Three years now, of you kicking, causing trouble, making merit, talking to me… I've never had years so un-lonely.","shy"),
-              GMOFF(),MORNING(),C(both?"Last night I dreamt we beat the ghosts two fights straight… I'm writing it on the last page of the record book, the one nobody reads.":"I had another strange dream last night… but I woke up feeling lighter somehow."),
-              N("📜 Three years of Nang Tani's story are complete — from now on keep the camp's merit up. If it drops, her shrine gathers dust and she sulks. The Lent ghosts will still drop by now and then.")],done,{bg:"dream",look:"casual"});});},{bg:"dream",look:"casual"});});},{bg:"dream_room",look:"casual"});return true;}
+            ghPlay([N(win2?"ナーン・ターニーがくるりと回ってバナナの葉で力いっぱい打つと、ピーポーンの長老は水路に転げ落ち、オレンジの光がふっと消えた":"ピーポーンの長老に押されて、ナーン・ターニーはコーナーの柱まで下がった。それでも、まだ立っている"),
+              {n:"npc",who:"ピーポーンの長老",t:win2?"くんくん…参った、参った。約束は約束じゃ。これからはたまにしか寄らん…台所の前に、発酵魚を一杯置いてくれればよい":"くんくん…この家の守り神は根性があるのう。負けは認めんが、来る回数は少し減らしてやろう"},
+              TN(win2?"聞いたかえ！この家には守り神がおるのだよ！":"…来年はもっと稽古するよ",win2?"angry_smile":"angry"),
+              TN("もう三年だね。そなたがここへ来て、蹴って、騒いで、タンブンして、わらわと話して…こんなに寂しくない三年は、今までなかったよ","shy"),
+              GMOFF(),MORNING(),C(both?"ゆうべ、幽霊に二試合続けて勝つ夢を見た…記録ノートの最後のページに書いておく。誰も見ないページにな":"ゆうべもまた変な夢を見た…でも起きたら、なんだか心が軽いんだ"),
+              N("📜 ナーン・ターニーの三年の物語が完結 ― これからもジムの功徳を守ろう。功徳が減ると祠に埃が積もって彼女がすねる。雨安居の幽霊も、ときどき立ち寄る")],done,{bg:"dream",look:"casual"});});},{bg:"dream",look:"casual"});});},{bg:"dream_room",look:"casual"});return true;}
   return _s(done);};}
 /* once the truce stands, the Lent ghosts drop by less */
 {const _o=ghOtherDue;ghOtherDue=function(G,rng){const S=ghSt(G);if(S.truce&&rng()<.3)return null;if(S.sulk===1)return _o(G,()=>rng()*.8);return _o(G,rng);};}
@@ -579,22 +579,22 @@ const MORNING=()=>({n:"nar",t:"— The next morning —",bg:"camp",show:[]});
 
 /* --- Tani's year-3 talks, hearts gated by year, and her yearly days --- */
 const TT3=[
- {k:"fights",o:[TN("A hundred years ago there was a temple fair here every month. Men fought with bound hands in the temple yard. I watched every fight from the grove.","smile")],
-  c:[["Was Muay Thai different back then?",3,"No rounds, no gloves. You fought till one side gave up, then ate together… that's the part I loved most.","smile"],["Who's the best you ever saw?",2,"One man kicked my tree in half. I was furious… but I'll admit he was good.","angry_smile"],["You like Muay Thai too?",1,"I was born beside a ring. How could I not?","neutral"]]},
- {k:"name",o:[TN("I don't have a real name. 'Nang Tani' is just what people call me… if you gave me a name, what would it be?","shy")],
-  c:[["Tani is a lovely name already.",3,"…Then I'll like this name even more.","shy"],["Emerald Green",1,"Sounds like the gold shop at the market, but… not bad.","angry_smile"],["Little Banana",-1,"……Do you want me to go back to haunting you?","scary"]]},
- {k:"future",o:[TN("Yesterday a man in a suit came to measure the land next to camp… will they cut down the grove?","neutral")],
-  c:[["I won't let anyone cut this banana grove.",4,"…You sound just like your grandpa. The exact same words.","shy"],["They're only measuring the plot next door.",1,"I'm possessive. Even next door, I'm possessive.","angry"],["If they cut it, we move the shrine together.",3,"Move house with you… doesn't sound bad.","smile"]]},
- {k:"jealous",o:[TN("I'm not jealous. Ghosts don't get jealous… I just want to know who you've been going out with lately.","angry_smile")],
-  c:[["Just the kids in camp.",2,"Good. Look after them well. I'm watching.","neutral"],["Sitting here talking to you, mostly.",3,"…Sweet talker again. But it's true.","shy"],["Why do you want to know?",1,"I'm the house spirit! The house spirit has to know everything in the house!","angry"]]},
- {k:"sleep",o:[TN("Ghosts don't sleep, but some nights I close my eyes and listen to you all snore… your Kru snores in luk thung.","smile")],
-  c:[["Can you dream?",3,"I dream in the daytime… that I finally get to kick the heavy bag.","smile"],["Who snores loudest in camp?",2,"Kru Daeng. Second is the one with the red-and-white rope… don't tell her.","angry_smile"],["Don't you get lonely at night?",2,"Lonely… but now I've got snores to count, so not as lonely as before.","shy"]]},
- {k:"grandpa",o:[TN("Your grandpa, when he was young, lost a temple-fair fight once. He came and cried by my banana grove all night.","neutral")],
-  c:[["What did you do?",3,"I covered him with banana leaves… the next day he kicked my tree five hundred times. I let him.","shy"],["My grandpa was a crybaby?",1,"Everyone's a crybaby when they lose. You too. I've seen it.","angry_smile"],["Thank you for looking after my grandpa.",4,"…I look after everyone in this house. You too.","smile"]]},
- {k:"scared",o:[TN("Are you still scared of me? Be honest.","neutral")],
-  c:[["Not anymore.",2,"Good… but don't forget I can still haunt you.","angry_smile"],["A little, at 3 a.m.",3,"Hee hee, at 3 a.m. I'm a little scared of myself too.","smile"],["That one day you'll be gone.",4,"……I'm not going anywhere. Not while someone still remembers me.","shy"]]},
- {k:"promise",o:[TN("Will you promise me one thing?","neutral")],
-  c:[["I'll promise anything.",3,"Bring red soda every Buddhist holy day, and tell the kids to wai before they kick… that's all. Easy, right?","smile"],["Depends what the promise is.",1,"Careful, aren't you. I like that.","angry_smile"],["No promises about lottery numbers.",2,"Hmph! That's not what I was going to ask… but maybe I'll drop you a hint anyway.","shy"]]}];
+ {k:"fights",o:[TN("百年前、このあたりでは毎月お寺の祭りがあってね。麻ひもを拳に巻いた者たちが境内で戦うのを、わらわは木立から全部見ておったよ","smile")],
+  c:[["昔のムエタイは今と違った？",3,"ラウンドもグローブもなく、相手が参ったと言うまで戦って、それから一緒に飯を食べに行くのさ…わらわは、そこがいちばん好きだった","smile"],["今まで見た中で、いちばん強かった人は？",2,"わらわの木を半分に蹴り折った者がおった。腹が立ったよ…だが、強いのは認めた","angry_smile"],["ムエタイが好きなの？",1,"リングのそばで生まれたのだよ。好きにならぬわけがなかろう","neutral"]]},
+ {k:"name",o:[TN("わらわには本当の名がない。「ナーン・ターニー」は人が呼ぶ名さ…そなたが名をくれるなら、何とつける？","shy")],
+  c:[["ターニーのままできれいだよ",3,"…ではこの名を、今までより好きになることにしよう","shy"],["エメラルド",1,"市場の前の金屋みたいだね。だが…悪くない","angry_smile"],["バナナちゃん",-1,"……また金縛りに来てほしいのかえ？","scary"]]},
+ {k:"future",o:[TN("昨日、背広の者がジムの隣の土地を測りに来ておった…木立は切られるのかえ","neutral")],
+  c:[["この木立は誰にも切らせないよ",4,"…そなたの祖父とそっくりだ。一字一句、同じことを言う","shy"],["隣を測りに来ただけだよ",1,"わらわは嫌だよ。隣だって嫌だ","angry"],["切られるなら、祠と一緒に引っ越そう",3,"そなたと引っ越すのかえ…悪くない響きだね","smile"]]},
+ {k:"jealous",o:[TN("やきもちではないよ。幽霊は妬かぬ…ただ、近頃そなたが誰とよく出かけておるのか、知りたいだけさ","angry_smile")],
+  c:[["ジムの子たちだよ",2,"それならよい。大事にしておやり。見ておるからね","neutral"],["いちばんよく話しに来るのはここだよ",3,"…また口が上手だねえ。だが、本当のことだ","shy"],["どうして知りたいの？",1,"わらわは守り神だよ！家のことは何でも知っておらねば！","angry"]]},
+ {k:"sleep",o:[TN("幽霊は眠らぬが、目を閉じてそなたたちのいびきを聞く夜もある…そなたの先生のは、ルークトゥンの節回しだね","smile")],
+  c:[["夢は見られるの？",3,"昼間に見るよ…サンドバッグを蹴ってみる夢さ","smile"],["ジムでいちばんいびきが大きいのは誰？",2,"クルー・デーンだね。次は、赤と白のひもを結んだ子…あの子には言わないでおくれ","angry_smile"],["夜は寂しくない？",2,"寂しいさ…だが今は、数えるいびきがある。前ほど寂しくはないよ","shy"]]},
+ {k:"grandpa",o:[TN("そなたの祖父はね、若い頃、祭りの試合に負けて、わらわの木の横で一晩中泣いておったよ","neutral")],
+  c:[["それで、どうしたの？",3,"バナナの葉をかけてやったよ…次の日、わらわの木を五百回蹴ったが、蹴らせてやった","shy"],["じいちゃんも泣き虫だったんだね",1,"負ければ誰だって泣くさ。そなたもね。見ておったよ","angry_smile"],["じいちゃんを見守ってくれてありがとう",4,"…この家の者は、みんな見守っておるよ。そなたもね","smile"]]},
+ {k:"scared",o:[TN("今でもわらわが怖いかえ。正直にお言い","neutral")],
+  c:[["もう怖くないよ",2,"よろしい…だが、金縛りはまだできるからね。お忘れでないよ","angry_smile"],["夜中の三時だけ、ちょっと怖い",3,"ひひ、三時には、わらわも自分が少し怖いよ","smile"],["いつかいなくなっちゃうのが怖い",4,"……どこへも行かぬよ。わらわを覚えていてくれる人がおる限りはね","shy"]]},
+ {k:"promise",o:[TN("一つ、約束してくれるかえ","neutral")],
+  c:[["どんな約束でもするよ",3,"仏日のたびに赤いジュースを持ってきて、あの子らに、蹴る前に手を合わせるよう言っておくれ…それだけさ。簡単だろう？","smile"],["約束の中身によるよ",1,"そうやって用心するところ、好きだよ","angry_smile"],["宝くじの番号のことなら約束しないよ",2,"ふん！そんなことを頼むつもりはないよ…だが、手がかりくらいはあげてもよいがね","shy"]]}];
 for(const t of TT3)t.y=3;TT.push(...TT3);
 TH[0].need=G=>!!ghSt(G).shrine;TH[1].need=G=>ghYear(G)>=3;TH[1].at=35;TH.splice(2,1); /* the third heart now plays on Loy Krathong night */
 {const _t=ghTalk;ghTalk=function(){const S=ghSt(G),y=ghYear(G),keepTT=TT.slice(),keepTH=TH.slice();
@@ -603,19 +603,19 @@ TH[0].need=G=>!!ghSt(G).shrine;TH[1].need=G=>ghYear(G)>=3;TH[1].at=35;TH.splice(
 const GH_SONG=()=>[ghWk(12,3),ghWk(16,3)],GH_BLOSSOM=()=>[ghWk(10,7),ghWk(17,7)],GH_LOY=()=>[ghWk(20,10),ghWk(28,10)];
 EVENTS.push(
  {id:"gh_songkran",annual:true,look:"casual",bg:"camp",pri:2,when:G=>{const S=ghSt(G);return S.on&&S.shrine&&ghYear(G)>=2&&ghIn(G,GH_SONG());},steps:[{inject:G=>{const S=ghSt(G),first=!S.songN;S.songN=(S.songN||0)+1;S.merit=clamp(S.merit+5,0,GH_MAX);S.tb=clamp((S.tb||0)+2,0,ghCap(G));
-   return first?[N("Songkran. The whole camp brings Thai scented water to bathe Nang Tani's shrine. Kru Daeng pours slowly and carefully."),N("Then Kati throws a whole bowl at the shrine… at the banana tree… at Kru Daeng."),TN("Hee hee hee hee! So cool! Another bowl!","smile"),C("Why does it feel like someone's splashing back from the banana grove…"),N("🪷 Camp merit +5 · Closeness with Nang Tani +2")]
-    :[N("Another Songkran. The whole camp pours water over Nang Tani's shrine like every year."),TN(pk(["More scented water this year, please. I like that smell.","Don't splash as hard as last year. My silk ribbons were wet for three days.","Every Songkran it feels like my one bath of the year… kidding."]),"smile"),N("🪷 Camp merit +5")];}}]},
+   return first?[N("ソンクラーン。ジムのみんなが香り水を持ってきて、ナーン・ターニーの祠にかけた。クルー・デーンはゆっくりと、心を込めて水を注ぐ"),N("そこへカティが、桶いっぱいの水をざばっとかけた…祠に、バナナの木に、そしてクルー・デーンに"),TN("ひひひひ！涼しいねえ！もう一杯！","smile"),C("なんで木立のほうから水をかけ返された気がするんだ…"),N("🪷 ジムの功徳 +5 · ナーン・ターニーとの親密度 +2")]
+    :[N("また一年たってソンクラーン。ジムのみんなで、いつものようにナーン・ターニーの祠に水をかけた"),TN(pk(["今年は香り水を多めにしておくれ。この匂いが好きなのだよ","去年みたいに乱暴にかけないでおくれ。絹布が三日も乾かなかったよ","ソンクラーンになると、年に一度の風呂に入った気分だよ…冗談さ"]),"smile"),N("🪷 ジムの功徳 +5")];}}]},
  {id:"gh_blossom",annual:true,look:"casual",bg:"camp_night",pri:2,when:G=>{const S=ghSt(G);return S.on&&S.shrine&&ghYear(G)>=3&&ghIn(G,GH_BLOSSOM());},steps:[{inject:G=>{const S=ghSt(G),first=!S.bloN;S.bloN=(S.bloN||0)+1;S.tb=clamp((S.tb||0)+3,0,ghCap(G));
-   return first?[N("The banana tree by the shrine puts out the year's first purple-red blossom. Kru Daeng says it's a good omen."),TN("…Today's my birthday. Every year the first blossom comes out, I count myself a year older.","shy"),MY("So how old are you now?"),TN("Asking a lady her age… even a ghost lady, that's rude!","angry"),
-     N("That night the whole camp lights little candles round the shrine. Mali brings a tray of khanom tom. Kati sings happy birthday off-key the whole way through."),TN("…Thank you, everyone.","smile"),N("💚 Closeness with Nang Tani +3")]
-    :[N("The first banana blossom of the year is out again. Nang Tani's birthday comes round once more."),TN(pk(["The khanom tom is just sweet enough this year. You pass.","I'm a year older again… but don't you count!","More candles than last year. I saw. I counted."]),"smile"),N("💚 Closeness with Nang Tani +3")];}}]},
+   return first?[N("祠の横の木が、今年最初の赤紫の花芽をつけた。縁起がいい、とクルー・デーンが言った"),TN("…今日はわらわの誕生日だよ。毎年、最初の花芽が出る日に、一つ年を取ると数えておる","shy"),MY("それで、今いくつなの？"),TN("女に年を聞くとは…幽霊相手でも失礼だよ！","angry"),
+     N("その夜、みんなは祠の周りに小さなろうそくを灯した。マリはお盆いっぱいの団子を作り、カティは最初から最後まで音の外れた誕生日の歌を歌った"),TN("…ありがとうね。みんな","smile"),N("💚 ナーン・ターニーとの親密度 +3")]
+    :[N("今年も最初の花芽が出た。ナーン・ターニーの誕生日が、また巡ってきた"),TN(pk(["今年の団子は甘さがちょうどよい。合格だよ","また一つ年を取ったよ…だが、数えるでないよ！","今年のろうそくは去年より多いね。見ておるよ。数えたからね"]),"smile"),N("💚 ナーン・ターニーとの親密度 +3")];}}]},
  {id:"gh_loy",annual:true,look:"casual",bg:"camp_night",pri:3,when:G=>{const S=ghSt(G);return S.on&&S.shrine&&ghYear(G)>=3&&ghIn(G,GH_LOY());},steps:[{inject:G=>{const S=ghSt(G);
-   if(!S.loyHeart&&(S.tb||0)>=55){S.loyHeart=1;S.th=Math.max(S.th||0,3);S.tb=clamp(S.tb+5,0,ghCap(G));return [GMON(),N("Loy Krathong night. The whole camp went to the river; you come back to the shrine holding one bread krathong"),
-     TN("…A bread krathong. Not banana trunk","shy"),MY("This year I made everyone use bread. The fish can eat them too"),TN("Hee hee hee… you really are crazy","smile"),
-     N("Nang Tani floats down and sits beside you — the closest she has ever sat. She's cool as morning dew"),TN("I'm a ghost, you're a person. I'll be here another hundred years; you've got a few decades","neutral"),
-     TN("But I think… we can be friends. Friends who watch over this camp together, until you're too old to kick a banana tree","smile"),MY("Friends it is"),
-     TN("Good! Then a friend brings red soda every Buddhist holy day. Don't forget!","angry_smile"),N("Far away, fireworks burst over the river. A faint green light rises from the banana grove and mixes with the sparks"),GMOFF(),N("💚 Nang Tani is your close friend now — she'll guard the camp even harder")];}
-   return [N("Loy Krathong night. Everyone floats bread krathongs. Nobody touches a single banana sheath."),TN(pk(["Kati's bread krathong sank fastest this year, hee hee.","The fish in the canal get fatter every year thanks to your camp.","I floated a krathong too this year… not telling you which one."]),"smile")];}}]});
+   if(!S.loyHeart&&(S.tb||0)>=55){S.loyHeart=1;S.th=Math.max(S.th||0,3);S.tb=clamp(S.tb+5,0,ghCap(G));return [GMON(),N("ロイクラトンの夜。みんなは川辺の祭りに出かけた。あなたはパンの灯籠を一つ持って、祠へ戻ってきた"),
+     TN("…パンの灯籠。バナナの葉ではないのだね","shy"),MY("今年はみんなパンにしてもらったんだ。魚も食べられるしね"),TN("ひひひ…そなたは本当に、おかしな人だねえ","smile"),
+     N("ナーン・ターニーがふわりと降りてきて隣に座った。こんなに近くに座ったのは初めてだ。その体は、朝露のようにひんやりしている"),TN("わらわは幽霊で、そなたは人間。わらわはここにあと百年おるが、そなたはあと何十年かだ","neutral"),
+     TN("それでも…友達にはなれると思うよ。このジムを一緒に見守っていく友達さ。そなたが年を取って、バナナの木を蹴れなくなるまで","smile"),MY("友達だよ"),
+     TN("よし！では友達は、仏日のたびに赤いジュースを持ってくること。忘れるでないよ！","angry_smile"),N("遠くで花火が川の上に上がった。淡い緑の光が木立から立ちのぼり、花火の光に混ざっていった"),GMOFF(),N("💚 ナーン・ターニーがあなたの親友になった ― ジムをもっと強く守ってくれる")];}
+   return [N("ロイクラトンの夜。みんながパンの灯籠を流し、バナナの葉には誰も触れなかった"),TN(pk(["今年いちばん早く沈んだのは、カティのパンの灯籠だね。ひひ","そなたたちのおかげで、川の魚が毎年太っていくよ","今年はわらわも灯籠を流したよ…どれかは教えてあげない"]),"smile")];}}]});
 
 
 /* ================= Phase 5 (v1.91.144, Man): a side story that guides the player and never crowds the main game =================
@@ -627,72 +627,72 @@ EVENTS.push(
 const GH_GAP=3,GH_FEVER_MAX=6,GH_ROUNDS=3; /* v1.91.144 (Man): dream fights go three rounds */
 const ghCapY=G=>{const y=ghYear(G);return y>=3?100:y===2?40:20;},ghCap=G=>Math.max(ghCapY(G),ghSt(G).tb||0); /* never takes back closeness an older save already has */
 const ghCtrl=(G,tani)=>{const S=ghSt(G);return tani?(S.th||0)>=2:(S.merit>=60||!!S.shrine);};
-const ghCtrlToast=bk=>{try{if(bk.ctrl)setTimeout(()=>toast(bk.a==="q_tani_ally"?"💚 Nang Tani listens to you now — full corner commands for her":"🪷 The camp's merit is strong — you can move in the dream. Full corner commands"),400);}catch(e){}};
+const ghCtrlToast=bk=>{try{if(bk.ctrl)setTimeout(()=>toast(bk.a==="q_tani_ally"?"💚 ナーン・ターニーはあなたの言葉を聞いてくれる ― 指示を全部出せる":"🪷 ジムの功徳が十分ある。夢の中でも体が動く ― 指示を全部出せる"),400);}catch(e){}};
 
 /* what to do next — shown on the merit bar, in the help and in Kru Daeng's tips */
 function ghGoal(G){const S=ghSt(G),y=ghYear(G);if(!S.on)return "";
-  if(S.shrine&&S.sulk===1)return "Nang Tani is sulking, her shrine is dusty — raise camp merit back to 45";
-  if(y<=1)return S.f1?"Next year: get through Lent; with merit 50 after Lent, Luang Pho will come about a shrine":"Year one: keep camp merit high — fewer ghosts, fewer fevers";
-  if(!S.shrine){if(!S.sq)return y===2&&G.week<=GH_LENT()[1]?"Wait for Lent to end and keep camp merit at 50 — Luang Pho will come about a shrine":"Raise camp merit to 50 — Luang Pho will come about a shrine";
-    return ["","Wait for Kru Daeng to find a spot for the shrine (next week)","Order teak from Phrae — in camp activities","Wait for Nang Tani to test you in a dream","Build Nang Tani's shrine, ฿60,000 — in camp activities"][S.sq]||"";}
-  if(y===2)return "Talk or make offerings at her shrine — Characters tab (closeness can reach 40 this year)";
-  if(!S.f3)return "Year three: grow close to Nang Tani, float a krathong together, and get ready for the challenge after Lent";
-  return "Keep camp merit at 25 or above — or her shrine gathers dust and Nang Tani sulks";}
-const GH_HELP=G=>{const S=ghSt(G);return [N("🪷 What is camp merit?"),
-  N(`Camp merit now ${S.merit}/100 · Shown on the home screen (Camp activity button) and above the camp activity list. Merit at 50 or more holds steady; below 50 it drops by 1 in any week without a merit activity`),
-  N("High merit: fewer, weaker ghosts and fewer fevers · merit 60+: you command the corner in dream fights · below 25: frequent, stronger ghosts and longer fevers"),
-  N("Make merit through \"Camp activities\" (one a week): morning alms +6 · wai kru +10 · shrine offering +4 · pha pa +12 (every 6 weeks) · big merit meal +16 · summer ordination +24 (April) · kathin +30 (after Lent)"),
-  N("During Buddhist Lent (late July–late October) Luang Pho stays in the temple and the other ghosts come out often."),
-  N(`🎯 Now: ${ghGoal(G)}`)];};
+  if(S.shrine&&S.sulk===1)return "ナーン・ターニーがすねて、祠に埃が積もっている ― タンブンしてジムの功徳を45まで戻そう";
+  if(y<=1)return S.f1?"来年：雨安居を乗り切ろう。安居明けに功徳が50あれば、ルアンポーが祠のことで来てくれる":"一年目：タンブンしてジムの功徳を高く保とう。幽霊が来にくくなり、選手も熱を出しにくい";
+  if(!S.shrine){if(!S.sq)return y===2&&G.week<=GH_LENT()[1]?"雨安居が明けるのを待ち、ジムの功徳を50に保とう ― ルアンポーが祠のことを教えてくれる":"タンブンしてジムの功徳を50にしよう ― ルアンポーが祠のことを教えてくれる";
+    return ["","クルー・デーンが祠の場所を探すのを待つ（来週）","プレーのチーク材を注文 ― ジム活動で","ナーン・ターニーが夢で試しに来るのを待つ","ナーン・ターニーの祠を建てる ฿60,000 ― ジム活動で"][S.sq]||"";}
+  if(y===2)return "祠へ話しに行くか、お供えをする ― キャラのタブ（今年の親密度は40まで）";
+  if(!S.f3)return "三年目：ナーン・ターニーと仲良くなり、一緒に灯籠を流し、安居明けの挑戦に備えよう";
+  return "ジムの功徳を25より下げないこと ― 下がると祠に埃が積もり、ナーン・ターニーがすねる";}
+const GH_HELP=G=>{const S=ghSt(G);return [N("🪷 ジムの功徳って何？"),
+  N(`今のジムの功徳 ${S.merit}/100 · ホーム（ジム活動のボタン）とジム活動の一覧の上で見られる。50以上なら変わらない。50未満だと、タンブンしなかった週に1減る`),
+  N("功徳が高い：幽霊が来にくく弱くなり、選手も熱を出しにくい · 60以上：夢の試合で自分から指示を出せる · 25未満：幽霊がよく来て強くなり、熱も長引く"),
+  N("「ジム活動」（週に1つ）でタンブンできる：朝の托鉢 +6 · ワイクルー +10 · 祠へのお供え +4 · 寄進の列 +12（6週間ごと） · 大きなタンブン +16 · 夏の少年僧の出家 +24（4月） · カティン祭 +30（雨安居明け）"),
+  N("雨安居の間（7月末～10月末）、ルアンポーはお寺にこもり、ほかの幽霊がよく出るようになる"),
+  N(`🎯 今は： ${ghGoal(G)}`)];};
 Object.assign(ACT,{ghhelp:()=>{UI.modal=null;playScene(GH_HELP(G),()=>render(),{bg:"temple",look:"casual"});}});
 {const _h=campActsHTML;campActsHTML=function(){const h=_h();if(typeof G==="undefined"||!G||UI.modal.pick)return h;const S=ghSt(G);if(!S.on)return h;
-  return h.replace(/(<div class="ghbar"[^]*?<\/div>)/,`$1<div class="ghgoal"><span>🎯 ${ghGoal(G)}</span><button class="btn sm" data-act="ghhelp">What is camp merit?</button></div>`);};}
+  return h.replace(/(<div class="ghbar"[^]*?<\/div>)/,`$1<div class="ghgoal"><span>🎯 ${ghGoal(G)}</span><button class="btn sm" data-act="ghhelp">ジムの功徳って何？</button></div>`);};}
 {const _h=homeHTML;homeHTML=function(){const h=_h();try{const S=G&&G.gh;if(!S||!S.on)return h;const m=S.merit,c=m<25?"ghlow":"";
-  return h.replace("<small>This week's camp activity",`<small><em class="ghm ${c}">🪷 Merit ${m}</em> · This week's camp activity`);}catch(e){return h;}};}
+  return h.replace("<small>今週のジム活動",`<small><em class="ghm ${c}">🪷 ジムの功徳 ${m}</em> · 今週のジム活動`);}catch(e){return h;}};}
 {const _t=coachTips;coachTips=function(force){const T=_t(force);try{const S=G&&G.gh;if(!S||!S.on||(!coachOn()&&!force))return T;
-  if(S.merit<25)T.push({p:7,t:`Camp merit is down to ${S.merit}. Ghosts will come often and fighters will fall sick — pick morning alms or wai kru in camp activities, manager.`,act:{k:"campacts",label:"活動を選ぶ"}});
-  else if(S.sq===2||(S.sq===4&&!S.shrine))T.push({p:5,t:`Nang Tani's shrine: ${ghGoal(G)}`,act:{k:"campacts",label:"ジム活動"}});
+  if(S.merit<25)T.push({p:7,t:`ジムの功徳が残り ${S.merit}。幽霊がよく来て、選手が熱を出すぞ ― ジム活動で朝の托鉢かワイクルーを選んでくれ、マネージャー`,act:{k:"campacts",label:"活動を選ぶ"}});
+  else if(S.sq===2||(S.sq===4&&!S.shrine))T.push({p:5,t:`ナーン・ターニーの祠： ${ghGoal(G)}`,act:{k:"campacts",label:"ジム活動"}});
   return T.sort((a,b)=>b.p-a.p);}catch(e){return T;}};}
 /* the camp actions that make merit say so */
-for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)continue;const d0=A.desc;Object.defineProperty(A,"desc",{configurable:true,get(){try{return G&&G.gh&&G.gh.on?`${d0} · 🪷 Camp merit +${v}`:d0;}catch(e){return d0;}}});}
+for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)continue;const d0=A.desc;Object.defineProperty(A,"desc",{configurable:true,get(){try{return G&&G.gh&&G.gh.on?`${d0} · 🪷 ジムの功徳 +${v}`:d0;}catch(e){return d0;}}});}
 {const _w=ghWeekly;ghWeekly=function(G){const S=ghSt(G),m0=S.merit;_w(G);if(!S.on)return;
   S.lowRun=S.merit<25?(S.lowRun||0)+1:0;
-  if(m0>=25&&S.merit<25)try{setTimeout(()=>toast("🪷 Camp merit below 25 — ghosts will come more often. See how to make merit in camp activities"),600);}catch(e){}};}
+  if(m0>=25&&S.merit<25)try{setTimeout(()=>toast("🪷 ジムの功徳が25未満 ― 幽霊がよく来るようになる。タンブンのやり方はジム活動で"),600);}catch(e){}};}
 
 /* Kru Daeng's nudge, and the loop's wandering ghosts */
 {const _s=ghStory;ghStory=function(done){const S=ghSt(G);if(!S.on)return false;
   if(S.lowRun>=8&&gameWeek(G)-(S.nudge??-99)>=20){S.nudge=gameWeek(G);save();
-    playScene([C("Manager… can we talk about the camp's merit?"),C(`Our camp merit is down to ${S.merit}. Ghosts every month, the kids down with fevers one after another, and I've chanted myself hoarse.`),
-      C("No need for anything big. Morning alms every other week is enough, and it's cheap — three hundred baht. A wai kru is even better."),C("It's in camp activities — the 🪷 camp merit bar is at the top."),
-      {choice:[{t:"わかりました、クルー",then:[C("Good! I'll get up at five and buy the alms food.")]},{t:"What is camp merit, again?",then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
+    playScene([C("マネージャー…ジムの功徳のことで話がある"),C(`今のうちの功徳は残り ${S.merit}しかねえ。幽霊は毎月来るし、みんな次々に熱を出してる。ワシはお経の唱えすぎで声がかれちまった`),
+      C("大きなタンブンじゃなくていい。朝の托鉢を一週おきにするだけで十分だ。三百バーツと安いしな。ワイクルーならもっといい"),C("ジム活動で見られるぞ。上のほうに 🪷 ジムの功徳のゲージがある"),
+      {choice:[{t:"わかりました、クルー",then:[C("よし！ワシは明日五時に起きて、お供えの買い物に行ってくる")]},{t:"ジムの功徳って何だっけ",then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
   const y=ghYear(G);
   if(y>=4&&S.shrine&&S.f3&&!S.sulk&&!ghIn(G,GH_LENT())&&gameWeek(G)-(S.chAbs??(S.f3Abs||-99))>=16&&Math.random()<.2){S.chAbs=gameWeek(G);save();ghWander(done);return true;}
   return _s(done);};}
-const GH_WANDER=[["krasue","Young Krasue from Ban Pong","I hear this camp's guardian can fight. I've come to test her!"],["krahang","Drifting Krahang from Ayutthaya","I've flown three days and nights… one round, then some rice, please."],
- ["mabong","Speed-demon Ma Bong from Korat","Neigh! Who says I can run but can't fight? Try me!"],["phiphong","Young Phi Phong from Ubon","Sniff sniff… I smelled this camp's pla ra three provinces away. One fight for it."]];
+const GH_WANDER=[["krasue","バーンポーンのクラスー娘","このジムには強い守り神がいるって聞いたわ。手合わせをお願い！"],["krahang","アユタヤのさすらいクラハン","三日三晩飛んできた…一ラウンド頼む。それと、飯も食わせてくれ"],
+ ["mabong","コラートの暴走ピーマーボン","ヒヒーン！足が速いだけで戦えないなんて言ったのは誰だ。試してみろ！"],["phiphong","ウボンの若いピーポーン","くんくん…三つの県の向こうから、ここの発酵魚が匂ってきた。一試合と交換だ"]];
 function ghWander(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury);if(!R.length){done();return;}const [kind,name,taunt]=GH_WANDER[Math.floor(Math.random()*GH_WANDER.length)],f=R[Math.floor(Math.random()*R.length)];
-  ghPlay([N("2 a.m. Nang Tani's shrine flashes green. In the dream she's waiting in front of the banana-tree ring.",),{n:"nar",t:"Beside her a stranger stands with arms folded.",bg:"dream"},{n:"npc",who:name,t:taunt},
-   TN(pk(["A wandering ghost wants a fight… accept? I think it'll be fun.","Another visitor. Who will you send — or shall I play?","I was getting bored… accept? Winners usually get left something nice."]),"angry_smile"),
-   {choice:[{t:`派遣：${f.name} into the ring`,fx:()=>{UI.ghW={who:"f"};}},{t:"Let Nang Tani fight",fx:()=>{UI.ghW={who:"t"};}},{t:"Decline — keep sleeping",fx:()=>{UI.ghW=null;},then:[TN("Hmph, boring… then I'll send them home myself.","neutral")]}]}],()=>{
+  ghPlay([N("夜中の二時、ナーン・ターニーの祠が緑にぱっと光った。夢の中で、彼女がバナナの木のリングの前に立って待っている",),{n:"nar",t:"その隣には、見慣れない客が腕を組んで立っていた",bg:"dream"},{n:"npc",who:name,t:taunt},
+   TN(pk(["流れ者の幽霊が勝負を挑みに来たよ…受けるかえ。おもしろそうだと思うがね","また客が来たよ。誰を出すのだい。それとも、わらわがやろうか","ちょうど退屈しておったところさ…受けるかえ。勝てば、たいていよい物を置いていくよ"]),"angry_smile"),
+   {choice:[{t:`派遣：${f.name}が出る`,fx:()=>{UI.ghW={who:"f"};}},{t:"ナーン・ターニーに任せる",fx:()=>{UI.ghW={who:"t"};}},{t:"断って寝直す",fx:()=>{UI.ghW=null;},then:[TN("ふん、つまらないねえ…では、わらわが追い返しておくよ","neutral")]}]}],()=>{
    const w=UI.ghW;UI.ghW=null;if(!w){done();return;}
    ghDuel({fid:f.id,kind,adj:.4,live:1,tani:w.who==="t"},win=>{const gift=win?1500+Math.floor(Math.random()*4)*500:0;if(win){G.cash+=gift;S.merit=clamp(S.merit+4,0,GH_MAX);S.tb=clamp((S.tb||0)+3,0,ghCap(G));}save();
-     ghPlay([N(win?`${name} gives up laughing and leaves an old cloth pouch in the middle of the ring`:`${name} wins, bows once, and floats off into the dark`),
-       TN(win?pk(["Excellent! I told you this camp is no ordinary camp.","Hee hee, that wanderer was just a warm-up.","And a gift too… don't spend it all on lottery tickets."]):pk(["Never mind. Some wandering ghosts really are strong.","We'll get it back next time.","Losing was fun too. Nobody gets a fever — I'll see to it."]),win?"smile":"neutral"),
-       GMOFF(),MORNING(),N(win?`In the morning there's an old cloth pouch in front of the shrine. Inside: ฿${gift.toLocaleString()} · Camp merit +4 · Closeness +3`:"In the morning everyone is fine, nobody has a fever — they just dreamt of losing to a strange ghost.")],done,{bg:"dream",look:"casual"});});},{bg:"dream_room",look:"casual"});}
+     ghPlay([N(win?`${name}は降参して大笑いし、リングの真ん中に古い布袋を置いていった`:`${name}が勝ち、一度お辞儀をして闇の中へ消えていった`),
+       TN(win?pk(["見事だよ！このジムはただものではないと言っただろう","ひひ、今回の流れ者はただの準備運動だね","土産までもらって…全部宝くじに使うでないよ"]):pk(["気にするでない。流れ者には本当に強いのもおる","次は取り返そう","負けても楽しかったね。誰も熱は出さぬよ。わらわが見ておくから"]),win?"smile":"neutral"),
+       GMOFF(),MORNING(),N(win?`朝起きると、祠の前に古い布袋が置いてあった。中にはお金が ฿${gift.toLocaleString()} · ジムの功徳 +4 · 親密度 +3`:"朝起きると、みんなすっきりしていて、誰も熱を出していない。ただ、知らない幽霊に負ける夢を見ただけだ")],done,{bg:"dream",look:"casual"});});},{bg:"dream_room",look:"casual"});}
 
 /* offerings at her card, like gifts — once a week, does not use the week's free time */
-const GH_GIFTS=[{k:"tom",n:"Khanom tom, coconut, not too sweet",c:200,tb:4,m:3,img:"smile",r:["Khanom tom! …Just sweet enough. You know me now.","Hee hee, khanom tom again. I'll never get tired of it."]},
- {k:"red",n:"Red soda on ice",c:100,tb:3,m:2,img:"smile",r:["Red soda… refreshing. Ghosts get hot too, you know.","Lots of ice, just like this. I like it."]},
- {k:"jas",n:"Jasmine garland",c:150,tb:3,m:2,img:"shy",r:["Jasmine… lovely. I'll wear it all night.","I'm not blushing! …It is pretty, though."]},
- {k:"silk",n:"New three-colour silk",c:800,tb:6,m:4,img:"shy",r:["New cloth! So much brighter than the old one… thank you.","Green, yellow, pink… you've learned to pick colours."]},
- {k:"boba",n:"Bubble milk tea",c:120,tb:2,m:1,img:"neutral",r:["What are these black balls… chewy. I haven't decided if I like them.","People these days eat such strange things… can I have another cup?"]},
- {k:"fry",n:"Fried bananas",c:80,tb:-2,m:0,img:"angry",r:["……Fried bananas. For the banana-tree ghost. What were you thinking?","You want me to eat my own relatives?!"]}];
+const GH_GIFTS=[{k:"tom",n:"甘さ控えめのココナッツ団子",c:200,tb:4,m:3,img:"smile",r:["ココナッツ団子！…甘さもちょうどよい。わらわの好みがわかってきたね","ひひ、また団子だね。飽きないよ。飽きる日など来ないさ"]},
+ {k:"red",n:"氷入りの赤いジュース",c:100,tb:3,m:2,img:"smile",r:["赤いジュース…生き返るよ。幽霊だって暑いのさ","そう、これくらい氷をたっぷりね。好きだよ"]},
+ {k:"jas",n:"ジャスミンの花輪",c:150,tb:3,m:2,img:"shy",r:["ジャスミン…いい香りだね。一晩中かけておこう","照れてなどおらぬよ！…だが、きれいだね"]},
+ {k:"silk",n:"新しい三色の絹布",c:800,tb:6,m:4,img:"shy",r:["新しい布！前のよりずっと鮮やかだ…ありがとうね","緑、黄色、桃色…色の選び方がわかってきたじゃないか"]},
+ {k:"boba",n:"タピオカミルクティー",c:120,tb:2,m:1,img:"neutral",r:["この黒い粒は何だい…もちもちしておる。好きかどうか、まだ決めかねるね","今どきの人間は変わった物を飲むねえ…もう一杯くれるかえ"]},
+ {k:"fry",n:"揚げバナナ",c:80,tb:-2,m:0,img:"angry",r:["……揚げバナナ。バナナの霊に供えるとは、何を考えておるのだい","わらわに親戚を食べさせる気かえ！"]}];
 function ghGift(){const S=ghSt(G);if(!S.shrine||S.giftW===gameWeek(G))return;
-  playScene([N("You walk over to Nang Tani's shrine. What will you offer?"),{choice:[...GH_GIFTS.map(g=>({t:`${g.n} · ฿${g.c}`,fx:()=>{if(G.cash<g.c){UI.ghG=-1;return;}G.cash-=g.c;S.giftW=gameWeek(G);S.tb=clamp((S.tb||0)+g.tb,0,ghCap(G));S.merit=clamp(S.merit+g.m,0,GH_MAX);UI.ghG=g;save();},
-     then:[{inject:()=>{const x=UI.ghG;UI.ghG=null;if(x===-1)return [N("Not enough money… next time.")];return [TN(pk(x.r),x.img),N(`💚 Closeness ${x.tb>0?"+":""}${x.tb}${x.m?` · 🪷 Camp merit +${x.m}`:""}`)];}}]})),{t:"また今度",then:[]}]}],()=>render(),{bg:"camp_night",look:"casual"});}
+  playScene([N("ナーン・ターニーの祠へ行った。何を供えよう"),{choice:[...GH_GIFTS.map(g=>({t:`${g.n} · ฿${g.c}`,fx:()=>{if(G.cash<g.c){UI.ghG=-1;return;}G.cash-=g.c;S.giftW=gameWeek(G);S.tb=clamp((S.tb||0)+g.tb,0,ghCap(G));S.merit=clamp(S.merit+g.m,0,GH_MAX);UI.ghG=g;save();},
+     then:[{inject:()=>{const x=UI.ghG;UI.ghG=null;if(x===-1)return [N("お金が足りない…また今度")];return [TN(pk(x.r),x.img),N(`💚 親密度 ${x.tb>0?"+":""}${x.tb}${x.m?` · 🪷 ジムの功徳 +${x.m}`:""}`)];}}]})),{t:"また今度",then:[]}]}],()=>render(),{bg:"camp_night",look:"casual"});}
 Object.assign(ACT,{ghgift:()=>{UI.modal=null;ghGift();}});
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const S=G&&G.gh;if(!S||!S.shrine)return h;const used=S.giftW===gameWeek(G);
-  return h.replace(/(data-act="ghtalk"[^>]*>[^<]*<\/button>)/,`$1<button class="btn sm" data-act="ghgift" ${used?"disabled":""}>${used?"Offered this week":"Make an offering"}</button>`).replace(/(ความสนิท|closeness) (\d+)\/100/,(a,w,n)=>w+" "+n+"/"+(+n>ghCapY(G)?100:ghCapY(G)));}catch(e){return h;}};}
+  return h.replace(/(data-act="ghtalk"[^>]*>[^<]*<\/button>)/,`$1<button class="btn sm" data-act="ghgift" ${used?"disabled":""}>${used?"今週はお供え済み":"お供えをする"}</button>`).replace(/(ความสนิท|closeness) (\d+)\/100/,(a,w,n)=>w+" "+n+"/"+(+n>ghCapY(G)?100:ghCapY(G)));}catch(e){return h;}};}
 
 /* ================= Phase 6 (Man, 3 Dec 2026): the shrine grows with money, Tani gets her own skills, a ritual corner, and ghosts come in waves =================
    - shrine Lv.1–5 (money): Tani a little stronger each level, more rituals per fight, small camp perks
@@ -701,29 +701,29 @@ Object.assign(ACT,{ghgift:()=>{UI.modal=null;ghGift();}});
    - with the shrine up, the Lent ghosts no longer haunt one by one: they come as a wave every ~11 weeks (every ~4 in Lent) and Tani fights them back to back */
 const W4=["punch","kick","knee","elbow"];
 const GH_SLV=[null,
- {n:"Small teak shrine",c:0,d:"Nang Tani fights ghosts for the camp · 1 rite per fight (incense · khanom tom)"},
- {n:"Shrine with a wooden porch and courtyard",c:40000,d:"Nang Tani stronger · 2 rites per fight · Unlocks the red soda offering"},
- {n:"Two-storey shrine with a bamboo fence round the grove",c:90000,d:"Nang Tani stronger again · 3 rites per fight · Unlocks chanting · Fighters recover from fatigue faster"},
- {n:"Carved banana-leaf shrine with seven-colour silks",c:160000,d:"Nang Tani stronger again · 4 rites per fight · Unlocks the sacred thread · Camp merit never drops"},
- {n:"A beautiful Thai-house shrine whose flowers never wilt",c:250000,d:"Nang Tani at full power · 5 rites per fight · Ghost-raid rewards +50%"}];
+ {n:"小さなチークの祠",c:0,d:"ナーン・ターニーがジムの代わりに幽霊と戦う · インターバルの儀式は1試合1回（線香をあげる・団子を供える）"},
+ {n:"木の縁側と前庭のある祠",c:40000,d:"ナーン・ターニーが強くなる · 儀式は1試合2回 · 赤いジュースを供える儀式が解放"},
+ {n:"二階建ての祠。竹垣が木立を囲む",c:90000,d:"ナーン・ターニーがさらに強くなる · 儀式は1試合3回 · お経の儀式が解放 · 選手の疲労回復がもっと早くなる"},
+ {n:"バナナの葉を彫った木の祠と、七色の絹布",c:160000,d:"ナーン・ターニーがさらに強くなる · 儀式は1試合4回 · 聖糸の儀式が解放 · ジムの功徳が減らなくなる"},
+ {n:"美しいタイ様式の祠。前の花は決してしおれない",c:250000,d:"ナーン・ターニーが全開 · 儀式は1試合5回 · 幽霊襲来の報酬が1.5倍"}];
 const GH_SLV_UP=[null,null,
- ["A new porch! …Now I can swing my legs and don't have to sit on anyone's chest.","smile"],
- ["Two floors! I sleep upstairs, guests downstairs… no ghost guests, though.","angry_smile"],
- ["Banana-leaf carvings… prettier than my real stalks. Hmph, I'm not jealous.","shy"],
- ["A whole Thai house… you really are crazy. I'll guard this camp for a hundred years.","smile"]];
+ ["新しい縁側！…足をぶらぶらできるね。もう誰かの頭の上に座らずにすむ","smile"],
+ ["二階建て！上は寝る所、下は客を迎える所…幽霊の客はお断りだよ","angry_smile"],
+ ["バナナの葉の彫刻…本物のわらわの葉よりきれいに彫るとは。ふん、妬いてなどおらぬよ","shy"],
+ ["家を丸ごと一軒…そなたは本当に、おかしな人だねえ。百年でもこのジムを守ってあげるよ","smile"]];
 const ghSlv=G=>{const S=ghSt(G);return S.shrine?clamp(S.slv||1,1,5):0;};
 /* --- Tani's own skills --- */
 const GH_TREE=[
- {k:"leaf1",b:0,c:1,n:"Banana-stalk lash",d:"Kick power +6% · Kick accuracy +2%",fx:{dmg:{kick:.06},hit:{kick:.02}}},
- {k:"leaf2",b:0,c:1,pre:"leaf1",n:"Banana-leaf wrap",d:"Evasion +2.5% · Starting HP +6",fx:{evade:.025},hp:6},
- {k:"leaf3",b:0,c:2,pre:"leaf2",n:"Banana grove around the ring",d:"All weapons +5% power, +1% accuracy",fx:{dmg:{punch:.05,kick:.05,knee:.05,elbow:.05},hit:{punch:.01,kick:.01,knee:.01,elbow:.01}}},
- {k:"dew1",b:1,c:1,n:"Morning dew",d:"Recovers stamina during exchanges",fx:{regen:.1}},
- {k:"dew2",b:1,c:1,pre:"dew1",n:"Cool breath of banana leaves",d:"Incense and khanom tom rites are 50% stronger",rit:1.5},
- {k:"dew3",b:1,c:2,pre:"dew2",n:"Call the field's dew",d:"Starting HP +10 · 1 extra rite per fight",hp:10,ch:1},
- {k:"ex1",b:2,c:1,n:"Sacred thread on her wrist",d:"Ghosts dodge 3% less",gfx:{evade:-.03}},
- {k:"ex2",b:2,c:1,pre:"ex1",n:"Knows what ghosts fear",d:"Ghost accuracy −2.5%",gfx:{hit:-.025}},
- {k:"ex3",b:2,c:2,pre:"ex2",n:"Luang Pho's warding spell",d:"Ghosts hit 6% softer",gfx:{dmg:-.06}}];
-const GH_BR=["🍃 Banana · attack","💧 Dew · recovery","🧵 Exorcism · counters"];
+ {k:"leaf1",b:0,c:1,n:"バナナの葉打ち",d:"キック威力 +6% · キック精度 +2%",fx:{dmg:{kick:.06},hit:{kick:.02}}},
+ {k:"leaf2",b:0,c:1,pre:"leaf1",n:"葉の巻きつけ",d:"回避 +2.5% · 開始体力 +6",fx:{evade:.025},hp:6},
+ {k:"leaf3",b:0,c:2,pre:"leaf2",n:"リングを囲む木立",d:"全攻撃の威力 +5% 精度 +1%",fx:{dmg:{punch:.05,kick:.05,knee:.05,elbow:.05},hit:{punch:.01,kick:.01,knee:.01,elbow:.01}}},
+ {k:"dew1",b:1,c:1,n:"朝露",d:"打ち合いの間にスタミナ回復",fx:{regen:.1}},
+ {k:"dew2",b:1,c:1,pre:"dew1",n:"バナナの葉の冷気",d:"線香と団子の儀式の効果が1.5倍",rit:1.5},
+ {k:"dew3",b:1,c:2,pre:"dew2",n:"田んぼ中の朝露を呼ぶ",d:"開始体力 +10 · 儀式の回数 1試合 +1回",hp:10,ch:1},
+ {k:"ex1",b:2,c:1,n:"身につけた聖糸",d:"幽霊の回避 −3%",gfx:{evade:-.03}},
+ {k:"ex2",b:2,c:1,pre:"ex1",n:"幽霊の弱みを知る",d:"幽霊の精度 −2.5%",gfx:{hit:-.025}},
+ {k:"ex3",b:2,c:2,pre:"ex2",n:"ルアンポーの魔よけの経",d:"幽霊の威力 −6%",gfx:{dmg:-.06}}];
+const GH_BR=["🍃 バナナの木 · 攻め","💧 朝露 · 回復","🧵 魔よけ · 対策"];
 const ghTkPts=G=>Math.floor((ghSt(G).tb||0)/10),ghTkSpent=G=>GH_TREE.reduce((s,n)=>s+((ghSt(G).tk||{})[n.k]?n.c:0),0);
 const ghTk=G=>{const S=ghSt(G),T=S.tk||{},o={fx:{hit:{},dmg:{},evade:0,regen:0},g:{hit:0,dmg:0,evade:0},hp:0,ch:0,rit:1};
   for(const n of GH_TREE){if(!T[n.k])continue;if(n.fx)for(const x in n.fx){if(typeof n.fx[x]==="object")for(const w in n.fx[x])o.fx[x][w]=(o.fx[x][w]||0)+n.fx[x][w];else o.fx[x]+=n.fx[x];}
@@ -736,61 +736,61 @@ const ghTk=G=>{const S=ghSt(G),T=S.tk||{},o={fx:{hit:{},dmg:{},evade:0,regen:0},
   for(const w of W4){F.B.sk.hit[w]=(F.B.sk.hit[w]||0)+g.hit;F.B.sk.dmg[w]=(F.B.sk.dmg[w]||0)+g.dmg;}F.B.sk.evade+=g.evade;}}catch(e){}return F;};}
 /* --- the ritual corner --- */
 const GH_RIT=[
- {k:"incense",lv:1,n:"Incense",ic:"🕯️",d:"Nang Tani recovers stamina",t:"The smell of incense… I'm not tired anymore.",fx:(F,m)=>{staAddPts(F.A,22*m);}},
- {k:"tom",lv:1,n:"Khanom tom",ic:"🍡",d:"Nang Tani recovers HP",t:"Khanom tom! Just sweet enough. I could go ten more rounds.",fx:(F,m)=>{F.A.hp=clamp(F.A.hp+Math.round(12*m),0,Math.max(100,F.A.hp0||100));}},
- {k:"red",lv:2,n:"Red soda",ic:"🥤",d:"Nang Tani hits harder for the rest of the fight",t:"Ice-cold red soda! Now I'm hitting for real.",fx:F=>{for(const w of W4)F.A.sk.dmg[w]=(F.A.sk.dmg[w]||0)+.12;}},
- {k:"chant",lv:3,n:"Chant",ic:"📿",d:"The ghost misses more for the rest of the fight",t:"Hear that chanting? That ghost's ears must be ringing.",fx:F=>{for(const w of W4)F.B.sk.hit[w]=(F.B.sk.hit[w]||0)-.06;}},
- {k:"thread",lv:4,n:"Sacred thread",ic:"🧵",d:"The ghost dodges less and loses stamina",t:"The sacred thread rings the stage now. You can't run from me!",fx:F=>{F.B.sk.evade-=.08;staAddPts(F.B,-15);}}];
+ {k:"incense",lv:1,n:"線香をあげる",ic:"🕯️",d:"ナーン・ターニーのスタミナ回復",t:"線香の匂い…疲れが飛んだよ",fx:(F,m)=>{staAddPts(F.A,22*m);}},
+ {k:"tom",lv:1,n:"団子を供える",ic:"🍡",d:"ナーン・ターニーの体力回復",t:"団子！甘さもちょうどよい。あと十ラウンドは立てるよ",fx:(F,m)=>{F.A.hp=clamp(F.A.hp+Math.round(12*m),0,Math.max(100,F.A.hp0||100));}},
+ {k:"red",lv:2,n:"赤いジュースを供える",ic:"🥤",d:"試合終了までナーン・ターニーの威力アップ",t:"冷たい赤いジュース！今度は本気で打つからね",fx:F=>{for(const w of W4)F.A.sk.dmg[w]=(F.A.sk.dmg[w]||0)+.12;}},
+ {k:"chant",lv:3,n:"お経を唱える",ic:"📿",d:"試合終了まで幽霊が外しやすくなる",t:"お経が聞こえたよ。あやつの耳は、もう何も聞こえておらぬさ",fx:F=>{for(const w of W4)F.B.sk.hit[w]=(F.B.sk.hit[w]||0)-.06;}},
+ {k:"thread",lv:4,n:"聖糸を張る",ic:"🧵",d:"幽霊が避けにくくなり、スタミナも減る",t:"リングを聖糸で囲んだよ。もう逃げられはせぬ！",fx:F=>{F.B.sk.evade-=.08;staAddPts(F.B,-15);}}];
 const ghRitLeft=F=>{const R=F.rit||{used:[]};return ghSlv(G)+ghTk(G).ch-R.used.length;};
 {const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream||!F||F.A.f.id!=="q_tani_ally"||typeof G==="undefined"||!G||!ghSlv(G))return _c(F);
   if(U.care&&!U.care.done){U.care.mode="off";U.care.done=true;U.care.q=0;}
   const R=F.rit||(F.rit={used:[],r:-1,now:null});if(R.r!==F.round)R.now=null;const h=_c(F),lv=ghSlv(G),left=ghRitLeft(F),cur=R.now&&GH_RIT.find(r=>r.k===R.now);
-  const btns=GH_RIT.map(r=>{const lock=lv<r.lv,used=R.used.includes(r.k);return `<button data-act="ghrit" data-v="${r.k}" ${lock||used||left<=0||R.now?"disabled":""} class="${R.now===r.k?"picked":""}"><span>${r.ic}</span><small>${lock?`🔒 Shrine Lv.${r.lv}`:r.n}</small></button>`;}).join("");
-  const blk=`<div class="care ghrit"><div class="need"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>${cur?`${cur.n} done · ${cur.d}`:left>0?`Shrine rites, one per break · ${left} left this fight`:"All rites used this fight"}</span></div><div class="carebtns five">${btns}</div></div>`;
+  const btns=GH_RIT.map(r=>{const lock=lv<r.lv,used=R.used.includes(r.k);return `<button data-act="ghrit" data-v="${r.k}" ${lock||used||left<=0||R.now?"disabled":""} class="${R.now===r.k?"picked":""}"><span>${r.ic}</span><small>${lock?`🔒 祠 Lv.${r.lv}`:r.n}</small></button>`;}).join("");
+  const blk=`<div class="care ghrit"><div class="need"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>${cur?`${cur.n}済み · ${cur.d}`:left>0?`祠の儀式は1ラウンド1つ · 残り ${left}回（この試合）`:"この試合の儀式は全部使った"}</span></div><div class="carebtns five">${btns}</div></div>`;
   return h.includes('<div class="ohead">')?h.replace('<div class="ohead">',blk+'<div class="ohead">'):h.replace('<div class="opts">',blk+'<div class="opts">');};}
 Object.assign(ACT,{ghrit:d=>{const U=UI.fight,F=U&&U.F;if(!F||!F.rit||F.rit.now||ghRitLeft(F)<=0)return;const r=GH_RIT.find(x=>x.k===d.v);if(!r||ghSlv(G)<r.lv||F.rit.used.includes(r.k))return;
   r.fx(F,r.lv===1?ghTk(G).rit:1);F.rit.used.push(r.k);F.rit.now=r.k;F.rit.r=F.round;U.caption={text:`${TANI}: “${r.t}”`,side:"A"};try{AU.sfx("skillup");}catch(e){}render();}});
 /* --- the shrine panel: level, upgrade, Tani's skills --- */
 function ghShrineHTML(){const S=ghSt(G),lv=ghSlv(G),L=GH_SLV[lv],nx=GH_SLV[lv+1],pts=ghTkPts(G),sp=ghTkSpent(G),T=S.tk||{};
-  const node=n=>{const on=!!T[n.k],ok=!n.pre||T[n.pre],can=!on&&ok&&pts-sp>=n.c;return `<button class="ghnode ${on?"on":""}" data-act="ghtk" data-v="${n.k}" ${can?"":"disabled"}><b>${n.n}</b><small>${n.d}</small><i>${on?"✓ Learned":`${n.c}pt`}</i></button>`;};
+  const node=n=>{const on=!!T[n.k],ok=!n.pre||T[n.pre],can=!on&&ok&&pts-sp>=n.c;return `<button class="ghnode ${on?"on":""}" data-act="ghtk" data-v="${n.k}" ${can?"":"disabled"}><b>${n.n}</b><small>${n.d}</small><i>${on?"✓ 習得済み":`${n.c}pt`}</i></button>`;};
   const wk=S.wvAbs!=null?Math.max(0,ghWaveGap(G)-(gameWeek(G)-S.wvAbs)):null;
-  return `<h2>🏮 Nang Tani's Shrine</h2>
-  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>Shrine Lv.${lv}/5 · 💚 Closeness ${S.tb||0}${S.kb?" · Merit-bound":""} · 🪷 Camp merit ${S.merit}</small><small>${L.d}</small></div></div>
-  ${nx?`<div class="ghup"><div><b>Next: ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>Upgrade ${fmt(nx.c)}</button></div>`:`<p class="meta">The shrine is fully upgraded</p>`}
-  <h3>Nang Tani's skills · Points left ${pts-sp}/${pts}</h3><p class="meta">Points come from closeness (1 per 10) · They work whenever Nang Tani fights a ghost · The higher the shrine, the stronger she gets on her own</p>
+  return `<h2>🏮 ナーン・ターニーの祠</h2>
+  <div class="ghsh"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${L.n}</b><small>祠 Lv.${lv}/5 · 💚 親密度 ${S.tb||0}${S.kb?" · クーブン":""} · 🪷 ジムの功徳 ${S.merit}</small><small>${L.d}</small></div></div>
+  ${nx?`<div class="ghup"><div><b>次の段階： ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>アップグレード ${fmt(nx.c)}</button></div>`:`<p class="meta">祠は最大まで成長した</p>`}
+  <h3>ナーン・ターニーの技 · 残りポイント ${pts-sp}/${pts}</h3><p class="meta">ポイントは親密度10ごとに1つもらえる · ナーン・ターニーが幽霊と戦うたびに使われる · 祠が立派なほど、ナーン・ターニー自身も強くなる</p>
   <div class="ghtree">${GH_BR.map((b,i)=>`<div class="ghbr"><h4>${b}</h4>${GH_TREE.filter(n=>n.b===i).map(node).join("")}</div>`).join("")}</div>
-  ${wk!=null?`<p class="meta">👻 Next ghost raid in about ${wk}週${ghIn(G,GH_LENT())?" (more often during Lent)":""} · Cleared ${S.wvWin||0} raids</p>`:`<p class="meta">👻 During Buddhist Lent the ghosts raid more often, and Nang Tani fights several in a row</p>`}
-  ${sp?`<div class="center endbtns"><button class="btn ghost" data-act="ghtkreset">Refund all points</button></div>`:""}`;}
+  ${wk!=null?`<p class="meta">👻 次の幽霊襲来まで約 ${wk}週${ghIn(G,GH_LENT())?"（雨安居の間は頻繁）":""} · 撃退した回数：${S.wvWin||0}</p>`:`<p class="meta">👻 雨安居の間は幽霊がよく襲来する。ナーン・ターニーが何人もの幽霊と連戦する</p>`}
+  ${sp?`<div class="center endbtns"><button class="btn ghost" data-act="ghtkreset">ポイントを全部戻す</button></div>`:""}`;}
 Object.assign(ACT,{
  ghshrine:()=>{if(!ghSlv(G))return;UI.modal={type:"ghshrine"};render();},
  ghtk:d=>{const S=ghSt(G),n=GH_TREE.find(x=>x.k===d.v);if(!n)return;S.tk=S.tk||{};if(S.tk[n.k]||(n.pre&&!S.tk[n.pre])||ghTkPts(G)-ghTkSpent(G)<n.c)return;S.tk[n.k]=1;try{AU.sfx("skillup");}catch(e){}save();render();},
  ghtkreset:()=>{ghSt(G).tk={};save();render();},
  ghslvup:()=>{const S=ghSt(G),lv=ghSlv(G),nx=GH_SLV[lv+1];if(!nx||G.cash<nx.c)return;G.cash-=nx.c;S.slv=lv+1;save();UI.modal=null;const L=GH_SLV_UP[lv+1];
-   playScene([N(`The carpenters work on the shrine all week · ${nx.n}`),TN(L[0],L[1]),N(`🏮 Shrine Lv.${lv+1} · ${nx.d}`)],()=>{UI.modal={type:"ghshrine"};render();},{bg:"camp_night",look:"casual"});}});
-{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{if(!G||!ghSlv(G))return h;return h.replace(/(<button class="btn sm primary" data-act="ghtalk")/,`<button class="btn sm gold" data-act="ghshrine">🏮 Shrine Lv.${ghSlv(G)}</button>$1`);}catch(e){return h;}};}
+   playScene([N(`大工が一週間かけて祠を直した · ${nx.n}`),TN(L[0],L[1]),N(`🏮 祠 Lv.${lv+1} · ${nx.d}`)],()=>{UI.modal={type:"ghshrine"};render();},{bg:"camp_night",look:"casual"});}});
+{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{if(!G||!ghSlv(G))return h;return h.replace(/(<button class="btn sm primary" data-act="ghtalk")/,`<button class="btn sm gold" data-act="ghshrine">🏮 祠 Lv.${ghSlv(G)}</button>$1`);}catch(e){return h;}};}
 /* --- camp perks of the higher shrine --- */
 {const _w=ghWeekly;ghWeekly=function(G){_w(G);const S=ghSt(G);if(!S.on||!S.shrine)return;if(ghSlv(G)>=3)for(const f of roster(G))f.fatigue=clamp(f.fatigue-1,0,100);};}
 /* --- ghost waves --- */
 const ghWaveGap=G=>ghIn(G,GH_LENT())?4:11;
 const ghWaveDue=G=>{const S=ghSt(G);if(!S.on||!S.shrine||S.sulk===1||S.pendShrine)return false;const w=gameWeek(G);if(w-S.shrine<3)return false;return w-(S.wvAbs??S.shrine)>=ghWaveGap(G);};
 {const _o=ghOtherDue;ghOtherDue=function(G,rng){const S=ghSt(G);if(S.shrine&&S.sulk!==1)return null;return _o(G,rng);};} /* with the shrine up, the Lent ghosts come as waves */
-const GH_WV_IN=[["2 a.m. Green light flickers at the shrine three times. You open your eyes in a dream — Nang Tani is waiting on the banana-tree ring.","Wake up! They've come in a whole parade tonight. Help me with the rites in my corner."],
- ["A moonless night. A cold wind blows through the banana grove though every door is shut. In the dream, the shrine bell won't stop ringing.","Uninvited guests are knocking at your camp's door… I'll chase them off one at a time. Hold that incense steady."],
- ["Three dogs next to the camp howl at once, then fall dead silent. In the dream you stand by the shrine and see shadows lined up at the edge of the field.","Hmph… what a crowd. Did you think this camp has no guardian spirit? Come on! I'm ready."]];
-const GH_WV_NEXT=["Next one! Pass me some khanom tom, I'm hungry.","Not done yet… another one's waiting with its arms crossed.","I can still go! Cheer louder!"];
-const GH_WV_WIN=["That's the whole parade! Go tell your friends — this camp has me guarding it.","Hee hee hee, I won all night! Bring me two bottles of red soda tomorrow.","The kids are sleeping soundly now… you go to bed too. I'll keep watch."];
-const GH_WV_LOSE=["One got past me… it slipped off to haunt one of your kids. I'm sorry.","I wasn't strong enough tonight… upgrade my shrine, or make more merit. I'll come back stronger."];
+const GH_WV_IN=[["夜中の二時、祠の緑の光が三回またたいた。夢の中で目を開けると、バナナの木のリングでナーン・ターニーが待っている","起きておくれ！今夜はあやつらが行列で来るよ。コーナーで儀式を手伝っておくれ"],
+ ["月のない夜。戸は全部閉まっているのに、冷たい風が木立を吹き抜けた。夢の中で、祠の鈴が鳴りやまない","招かれざる客が、そなたのジムの戸をたたいておる…一人ずつ追い返してやろう。線香をしっかり持っておいで"],
+ ["近所の犬が三匹いっせいに遠ぼえし、ぴたりと黙った。夢の中、祠の横に立つと、田んぼの端に影がいくつも並んでいるのが見えた","ふん…ずいぶん大勢で来たね。このジムに守り神がおらぬとでも思ったのかえ。おいで！準備はできておるよ"]];
+const GH_WV_NEXT=["次！団子も頼むよ。お腹がすいた","まだおるね…もう一人、腕を組んで待っておる","まだいけるよ！もっと大きな声で応援しておくれ"];
+const GH_WV_WIN=["行列はこれでおしまい！仲間たちにも伝えておおき。このジムは、わらわが守っておるとね","ひひひ、一晩中わらわの勝ちさ！明日は赤いジュースを二本頼むよ","ジムの子らはぐっすり眠っておる…そなたもお休み。見張りはわらわがするから"];
+const GH_WV_LOSE=["もう一人残っておった…追い払いきれず、ジムの子を驚かせに行ってしまった。すまないね","今夜は力が足りなかったよ…祠をもっと立派にしておくれ。タンブンでもよい。前より強くなって戻ってくるから"];
 function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=>ovr(b.a)-ovr(a.a)),ref=R[0];S.wvAbs=gameWeek(G);save();if(!ref){done();return;}
   const lent=ghIn(G,GH_LENT()),n=lent?3:2,pool=GH_OTHER.slice().sort(()=>Math.random()-.5),kinds=pool.slice(0,n),wv=S.wvN=(S.wvN||0)+1;
   const I=GH_WV_IN[wv%GH_WV_IN.length],W={k:0,hp:100,sta:100,beat:0,live:1};
-  const intro=[N(I[0]),TN(I[1],"angry_smile"),N(`👻 Ghost raid × ${n}${lent?" (Buddhist Lent)":""}: ${kinds.map(k=>GH_NAME[k]).join(" → ")} · Nang Tani fights them back to back; HP and stamina don't fully refill in between`),
-   ...(ghSlv(G)?[N(`🏮 Shrine Lv.${ghSlv(G)}: rites between rounds × ${ghSlv(G)+ghTk(G).ch} per ghost`)]:[]),
-   {choice:[{t:"Stand by Nang Tani and perform rites in her corner (dream fight)",fx:()=>{W.live=1;}},{t:"Let Nang Tani handle it (auto result)",fx:()=>{W.live=0;},then:[N("You sit lighting incense at the shrine, listening to the thuds of the dream far away…")]}]}];
-  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"Ringleader · ":"")+GH_NAME[kinds[k]];return qid;};
+  const intro=[N(I[0]),TN(I[1],"angry_smile"),N(`👻 幽霊襲来 ${n}人${lent?"（雨安居の間）":""}: ${kinds.map(k=>GH_NAME[k]).join(" → ")} · ナーン・ターニーの連戦。次の相手までに体力とスタミナは全回復しない`),
+   ...(ghSlv(G)?[N(`🏮 祠 Lv.${ghSlv(G)}：インターバルで儀式ができる回数 ${ghSlv(G)+ghTk(G).ch}回（1人につき）`)]:[]),
+   {choice:[{t:"ナーン・ターニーの隣に立ち、コーナーで儀式をする（夢の中の試合）",fx:()=>{W.live=1;}},{t:"ナーン・ターニーに任せる（結果だけ見る）",fx:()=>{W.live=0;},then:[N("祠の前で線香をあげながら、遠い夢の中のドタバタという音を聞いていた…")]}]}];
+  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"親玉 · ":"")+GH_NAME[kinds[k]];return qid;};
   const end=()=>{const S2=ghSt(G),all=W.beat===n,boost=ghSlv(G)>=5?1.5:1,cash=Math.round((W.beat*1500+(all?3000:0))*boost);G.cash+=cash;S2.tb=clamp((S2.tb||0)+W.beat*2+(all?3:0),0,ghCap(G));S2.merit=clamp(S2.merit+W.beat*2-(all?0:3),0,GH_MAX);if(all)S2.wvWin=(S2.wvWin||0)+1;
-    let sick=null;if(!all&&!S2.sick&&((S2.fy&&S2.fy[G.season||1])||0)<GH_FEVER_MAX){const P=roster(G).filter(f=>!f.injury);sick=P[Math.floor(Math.random()*P.length)];if(sick){S2.fy=S2.fy||{};S2.fy[G.season||1]=(S2.fy[G.season||1]||0)+1;sick.injury=Math.max(sick.injury||0,1);S2.sick=sick.id;G.log.push(`${sick.name} caught a fever after the ghost raid · 1 week off training`);}}
-    save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 Ghosts beaten: ${W.beat}/${n} · ฿${cash.toLocaleString()} · 💚 Closeness +${W.beat*2+(all?3:0)}${all?"":" · 🪷 Camp merit −3"}`),GMOFF(),MORNING(),
-      sick?(GH_ENTER[sick.id]?GL(sick.id,"sad",`Achoo… last night I dreamed of a ${GH_NAME[kinds[W.beat]]||"the ghost"} standing at the foot of my bed, and I woke up with a fever`):N(`${sick.name} has a fever and needs a week off`)):(all?C("Best night's sleep I've had all year… but why is every khanom tom at the shrine gone?"):N("The whole camp wakes up quietly. Nobody mentions last night's dream."))],done,{bg:"dream",look:"casual"});};
+    let sick=null;if(!all&&!S2.sick&&((S2.fy&&S2.fy[G.season||1])||0)<GH_FEVER_MAX){const P=roster(G).filter(f=>!f.injury);sick=P[Math.floor(Math.random()*P.length)];if(sick){S2.fy=S2.fy||{};S2.fy[G.season||1]=(S2.fy[G.season||1]||0)+1;sick.injury=Math.max(sick.injury||0,1);S2.sick=sick.id;G.log.push(`${sick.name}幽霊襲来のあとの発熱、1週間休養`);}}
+    save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 追い払った幽霊 ${W.beat}/${n}人 · ฿${cash.toLocaleString()} · 💚 親密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 ジムの功徳 −3"}`),GMOFF(),MORNING(),
+      sick?(GH_ENTER[sick.id]?GL(sick.id,"sad",`はくしょん…ゆうべ、${GH_NAME[kinds[W.beat]]||"幽霊の"}がベッドの足元に立つ夢を見て、起きたら熱が出てました`):N(`${sick.name}は発熱。一週間休む必要がある`)):(all?C("ゆうべは今年いちばんよく眠れた…でも、祠の団子がきれいになくなってるのはなんでだ"):N("ジムのみんなは静かに起きてきた。ゆうべの夢のことは、誰も口にしなかった"))],done,{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
     const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
@@ -798,7 +798,7 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
   ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
-{const _g=ghGoal;ghGoal=function(G){const S=ghSt(G),g=_g(G);return S.shrine&&S.sulk!==1?`${g} · Upgrade the shrine and Nang Tani's skills from her card (People tab)`:g;};}
+{const _g=ghGoal;ghGoal=function(G){const S=ghSt(G),g=_g(G);return S.shrine&&S.sulk!==1?`${g} · 祠とナーン・ターニーの技は、彼女のカード（キャラのタブ）で強化できる`:g;};}
 
 /* Man (3 Dec 2026): Tani's card always sits last in the People tab, even if a later module adds people — this wrapper goes on after every file has loaded */
 setTimeout(()=>{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const m=h.match(/<div class="pcard ghcard">[\s\S]*?<\/div>[\s\S]*?<\/div>/);if(!m)return h;const rest=h.slice(0,m.index)+h.slice(m.index+m[0].length);return rest+m[0];}catch(e){return h;}};},0);
@@ -807,41 +807,41 @@ setTimeout(()=>{const _p=peopleHTML;peopleHTML=function(){const h=_p();try{const
    calls her moves (always — no closeness needed), or watches from behind a post. Low stakes: he drops his fee when he loses,
    nobody gets a fever when he wins. Art: npc_morphi{,_confident,_scared}, morphi_sheet, morphi_water / morphi_rice specials. */
 QK.morphi={fst:"pressure",name:MP,sprite:"morphi",lvl:.2,tilt:{punch:1.5,elbow:1.5,power:1,iq:1,kick:-1,foot:-1.5},color:"#3b3f8f",grp:"ghost"};
-GSK.morphi=[{id:"g_mp_water",name:"七寺の聖水まき",k:"atk",w:"punch"},{id:"g_mp_rice",name:"お清めの米つぶて",k:"atk",w:"elbow"},{id:"g_mp_chant",name:"Ghost-Warding Chant",k:"def"}];
-GH_NAME.morphi=MP;TIER.mpduel={...TIER.dream,name:"悪霊祓いが挑戦してくる"};TIER_BG.mpduel="bg_camp_night.webp";GH_SOUND.morphi="Jingle… jingle…";
+GSK.morphi=[{id:"g_mp_water",name:"七寺の聖水まき",k:"atk",w:"punch"},{id:"g_mp_rice",name:"お清めの米つぶて",k:"atk",w:"elbow"},{id:"g_mp_chant",name:"魔よけのお経を唱える",k:"def"}];
+GH_NAME.morphi=MP;TIER.mpduel={...TIER.dream,name:"悪霊祓いが挑戦してくる"};TIER_BG.mpduel="bg_camp_night.webp";GH_SOUND.morphi="チリンチリン…チリンチリン…";
 const MPS=(t,e)=>({n:"npc",who:MP,img:e?"morphi_"+e:"morphi",t});
 const MP_AGAIN=[
- [N("Buddhist holy-day night. The bells ring at the gate again: Mor Phi Plian is back, with a new, bigger bowl of holy water."),MPS("I've trained under a master at Khao Yai. This time you're done for!","confident"),{tani:["You again… I was just about to sleep.","neutral"]}],
- [N("1 am. Grains of rice tap against your window. Tik, tik, tik."),MPS("Wake up, manager! I'm here to challenge Nang Tani again. Tell her to come out!","confident"),{tani:["That exorcist again. Doesn't he have any other work?","angry_smile"]}],
- [N("After training, Mor Phi Plian has been squatting by the banana grove since dusk, two hands of bananas beside him."),MPS("These aren't an offering! I brought them as bait… er, as a greeting. Tonight, another round!","confident"),{tani:["…I'm keeping the bananas. As for you, get in the ring.","smile"]}],
- [N("The rain has just stopped. Mor Phi Plian wades through the mud into camp, in two sandals of different colours."),MPS("Don't look at my feet! I lost both of my old sandals running from you. Tonight I'm taking them back!","confident"),{tani:["Hee hee, your sandals are hanging up on that banana tree. Beat me and you can fetch them.","angry_smile"]}]];
-const MP_SHRINE=[N("Mor Phi Plian stands before the shrine with palms pressed together for a long time, then slowly rolls up his sleeves."),MPS("A new shrine deserves a test. Let's see how strong this camp's guardian really is.","confident"),{tani:["If you came to visit my shrine, pay respects and go home. Why roll up your sleeves?","smile"]}];
-const MP_LOSE=["My bowl ran dry! Doesn't count! Next time I'm bringing a whole water jar!","Wait! My rice got damp, it rained today. Doesn't count!","What ghost kicks harder than a boxer?! I'll go and regroup first.","I yield… but only for tonight!"];
-const MP_FLEE=["Mor Phi Plian grabs his bowl and flees the camp, leaving yet another sandal behind.","Mor Phi Plian runs so fast his sash falls off. He comes back for it, then keeps running.","The jingle of his amulets fades further and further away, until it's gone."];
-const MP_TWIN=["Hee hee… his holy water is nice and cool. I like it.","You call timing better than I thought. Stand in my corner again next time.","He'll be back, I know it… good. I was getting bored."];
-const MP_WIN=["See?! My magic is the real thing! Tomorrow the whole market will hear about it.","Ha! So that's all a banana ghost has! …Don't look at me like that."];
-const MP_TLOSE=["I was just sleepy! Tomorrow night I'll be far stronger.","…Don't tell anyone I lost to a man with a topknot.","Next time I'm serious. And you, shout louder."];
+ [N("仏日の夜、ジムの前からまた鈴の音がした。悪霊祓いのプリアンが、前より大きな聖水の器を持って戻ってきた"),MPS("カオヤイの師匠のところで修行してきた。今度こそ逃がさんぞ！","confident"),{tani:["また、そなたかえ…ちょうど寝るところだったのに","neutral"]}],
+ [N("夜中の一時、小さな米粒が部屋の窓に当たった。コツ、コツ、コツ"),MPS("起きろ！マネージャー、ナーン・ターニーにもう一度挑みに来た。出てくるように言ってくれ","confident"),{tani:["またあの祓い屋かい。ほかに仕事はないのかねえ","angry_smile"]}],
+ [N("練習のあと、悪霊祓いのプリアンは日が暮れる前から木立の横にしゃがんで待っていた。バナナが二房置いてある"),MPS("これは供え物じゃない！おびき出す…じゃなくて、挨拶に持ってきたんだ。今夜、もう一勝負しよう","confident"),{tani:["…バナナはいただいておくよ。そなたは、リングにお上がり","smile"]}],
+ [N("雨がやんだばかり。悪霊祓いのプリアンが、泥の中をジムへ入ってきた。左右で色の違うサンダルをはいて"),MPS("足を見るな！前のは、お前から逃げる時に両方なくしたんだ。今夜は取り返しに来た！","confident"),{tani:["ひひ、そなたの靴なら、ほれ、あのバナナの木にかけてあるよ。わらわに勝ったら、自分で取りに行くんだね","angry_smile"]}]];
+const MP_SHRINE=[N("悪霊祓いのプリアンは祠の前で長いこと手を合わせ、それからゆっくり袖をまくった"),MPS("祠があるなら、試練もなくてはな。このジムの守り神がどれほどのものか、試させてもらおう","confident"),{tani:["祠に来たのなら、拝んで帰ればよいものを。なぜ袖をまくるのだい","smile"]}];
+const MP_LOSE=["聖水が空になった！今のはなしだ！次は水がめごと持ってくるぞ！","待った！米が湿ってる。今日は雨だった。なしだ、なし！","選手より強く蹴る幽霊がどこにいる…いったん帰って出直す","参ったよ…だが、今夜だけだからな！"];
+const MP_FLEE=["悪霊祓いのプリアンは器をつかんでジムから走り去り、サンダルをもう片方置いていった","悪霊祓いのプリアンは腰布が脱げるほど必死に逃げ、拾いに戻って、また走っていった","お守りの鈴の音が、チリンチリンと遠ざかり、やがて聞こえなくなった"];
+const MP_TWIN=["ひひひ、あの人の聖水は冷たくて気持ちがよいね","思ったより合図が上手だね。次もわらわのコーナーに立っておくれ","あの人はきっとまた来るよ、わかっておる…よいさ。ちょうど退屈していたのだから"];
+const MP_WIN=["見たか！わしの術は本物だ！明日、市場中に言いふらしてやる","はっはっは、バナナの霊などこんなものか！…そんな目で見るのはやめてくれ"];
+const MP_TLOSE=["眠かっただけさ！明日の夜はずっと強いよ","…まげを結った男に負けたなどと、誰にも言わないでおくれ","次は本気を出すよ。そなたももっと大きな声でね"];
 const ghMpDue=G=>{const S=ghSt(G);if(!S.on||S.pendShrine||S.sulk===1)return false;const w=gameWeek(G);if(w-(S.wakeAbs||0)<4)return false;return w-(S.mpdW??-99)>=(S.mpd?9:0);};
 function ghMp(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=>ovr(b.a)-ovr(a.a)),ref=R[0];if(!ref){done();return;}
   const n=S.mpd=(S.mpd||0)+1;S.mpdW=gameWeek(G);save();const W={live:1};
-  const tl=([t,m])=>TN(t,m),open=n===1?[N("11 pm. Amulets jingle at the camp gate. A man with a white-streaked topknot stands under the streetlight, holding a bowl of holy water."),
-     MPS("This is Sirichai camp? I am Mor Phi Plian. Word is a banana-grove ghost goes about scaring the kids here.","confident"),
-     S.mp?MPS("Last time I only slipped a little. I still haven't got my left sandal back. Tonight I've come for my honour.","confident"):MPS("Tonight I'll exorcise it for free. No fee… just a good story to tell at the market.","confident"),
-     N("Every leaf in the grove sways at once, though there's no wind."),TN("Who's shouting at my banana grove in the dead of night?","angry"),
-     MPS("So you show yourself! Nang Tani, I challenge you, one on one. Whoever loses leaves this camp.","confident"),
-     TN("Hmph… fine. You there, stand in my corner and shout the timing. I've never fought a living man before.","angry_smile")]
+  const tl=([t,m])=>TN(t,m),open=n===1?[N("夜の十一時、ジムの前からお守りの鈴がチリンチリンと聞こえた。白髪まじりのまげの男が、聖水の器を持って街灯の下に立っている"),
+     MPS("シリチャイジムだな。わしは悪霊祓いのプリアン。ここのバナナの霊が、ジムの子どもたちを脅かしていると聞いた","confident"),
+     S.mp?MPS("この前は、ほんの少ししくじっただけだ。左の靴もまだ返してもらっておらん。今夜は名誉を取り返しに来た","confident"):MPS("今夜はただで祓ってやろう。金はいらん…市場で評判を広めてくれれば、それでいい","confident"),
+     N("風もないのに、木立中の葉がいっせいに揺れた"),TN("こんな夜更けに、わらわの木立の前で叫んでおるのは誰だい","angry"),
+     MPS("出てきたな！ナーン・ターニー、一対一の勝負を申し込む。負けたほうがこのジムを出ていくのだ","confident"),
+     TN("ふん…よかろう。そこのそなた、わらわのコーナーに立って、合図を叫んでおくれ。生きた人間と戦うのは初めてなのだよ","angry_smile")]
    :(S.shrine&&n%2===0?MP_SHRINE:MP_AGAIN[(n-2)%MP_AGAIN.length]).map(x=>x.tani?tl(x.tani):x);
-  const intro=[...open,N(`🔔 Mor Phi Plian's challenge no. ${n} · Nang Tani has won ${S.mpW||0}回`),
-   {choice:[{t:"Stand in Nang Tani's corner and call her moves (control Nang Tani)",fx:()=>{W.live=1;}},
-     {t:"Watch from a distance (auto result)",fx:()=>{W.live=0;},then:[N("You watch from behind a post. For a long while there's nothing but splashing water and slapping banana bark…")]}]}];
+  const intro=[...open,N(`🔔 悪霊祓いのプリアンの挑戦 第${n}回 · ナーン・ターニーの勝ち ${S.mpW||0}回`),
+   {choice:[{t:"ナーン・ターニーのコーナーに立ち、合図を出す（自分で操作する）",fx:()=>{W.live=1;}},
+     {t:"離れて見ている（結果だけ見る）",fx:()=>{W.live=0;},then:[N("柱の陰から見ていると、水のはねる音と、バナナの葉がぶつかる音がしばらく続いた…")]}]}];
   const qid=ghFoe(G,"morphi",ref),o=G.F[qid],m0=S.merit,d=Math.min(.6,.12*(n-1))-(m0<25?1.2:m0<45?.5:m0>=70?-.5:0); /* he is no ghost: camp merit does not feed him */for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=MP;
   let a=null;const clean=()=>{delete G.F[qid];if(a)delete G.F[a];};
   const end=win=>{clean();const S2=ghSt(G);if(win){S2.mpW=(S2.mpW||0)+1;G.cash+=1000;S2.tb=clamp((S2.tb||0)+3,0,ghCap(G));S2.merit=clamp(S2.merit+1,0,GH_MAX);}save();
     const steps=win?[MPS(pk(MP_LOSE),"scared"),N(pk(MP_FLEE)),TN(pk(MP_TWIN),"smile"),
-        ...(S2.mpW===3?[MPS("…Fine, I admit it. You're the strongest guardian spirit I've ever met. But I'll keep coming back until I win!","confident"),TN("Then I'll wait… and don't forget to bring bananas.","shy")]:[]),
-        N("💚 Closeness with Nang Tani +3 · 🪷 Camp merit +1 · You pick up the ฿1,000 he dropped")]
-      :[MPS(pk(MP_WIN),"confident"),N("Mor Phi Plian strides out of camp like a champion… and trips over a banana root, face-first, right at the gate."),TN(pk(MP_TLOSE),"angry"),
-        N("Nobody's hurt, nobody catches a fever. Only Nang Tani, who sulks all night.")];
+        ...(S2.mpW===3?[MPS("…認めよう。お前は、わしが会った中でいちばん強い守り神だ。だが、勝つまで何度でも来るからな！","confident"),TN("では待っておるよ…バナナを忘れるでないよ","shy")]:[]),
+        N("💚 ナーン・ターニーとの親密度 +3 · 🪷 ジムの功徳 +1 · 悪霊祓いが落としたお金を拾った ฿1,000")]
+      :[MPS(pk(MP_WIN),"confident"),N("悪霊祓いのプリアンは勝者らしくジムを出ていき…門のところでバナナの根につまずいて、顔から転んだ"),TN(pk(MP_TLOSE),"angry"),
+        N("けが人も、熱を出した人もいない。ただナーン・ターニーが、一晩中すねていただけ")];
     ghPlay(steps,done,{bg:"night",look:"casual"});};
   const go=()=>{a=ghAlly(G,ref);
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x6f0e)+gameWeek(G)*23,2);end(dmWinFrom(F)==="A");return;}
@@ -853,74 +853,74 @@ function ghMp(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b)=
 /* ================= v1.91.331 (Man): Tani's story with the camp and the community, by closeness =================
    Six one-off scenes, comedy first and sweeter as she warms up. Never the harem: the girls stay out of it.
    One at a time, at least four weeks apart and never in the same week as another ghost scene. */
-const TS_GAP=4,LV="Banana-fritter vendor",tsOK=(G,n,at,more)=>{const S=ghSt(G);return S.on&&S.shrine&&(S.tb||0)>=at&&(n===1||G.seen["gh_ts"+(n-1)])&&gameWeek(G)-(S.tsW??-99)>=TS_GAP&&gameWeek(G)-(S.lastAny??-99)>=1&&(!more||more(S));},
- TSEND=n=>({inject:G=>{const S=ghSt(G);S.tsW=gameWeek(G);S.tb=clamp((S.tb||0)+2,0,ghCap(G));return [N("💚 Closeness with Nang Tani +2")];}});
+const TS_GAP=4,LV="揚げバナナ屋のおばさん",tsOK=(G,n,at,more)=>{const S=ghSt(G);return S.on&&S.shrine&&(S.tb||0)>=at&&(n===1||G.seen["gh_ts"+(n-1)])&&gameWeek(G)-(S.tsW??-99)>=TS_GAP&&gameWeek(G)-(S.lastAny??-99)>=1&&(!more||more(S));},
+ TSEND=n=>({inject:G=>{const S=ghSt(G);S.tsW=gameWeek(G);S.tb=clamp((S.tb||0)+2,0,ghCap(G));return [N("💚 ナーン・ターニーとの親密度 +2")];}});
 EVENTS.push(
  /* 1 · funny · Kru Daeng's chanting */
  {id:"gh_ts1",look:"casual",bg:"camp_night",pri:2,when:G=>tsOK(G,1,15),steps:[
-  N("9 p.m. Coach Daeng chants in front of Nang Tani's shrine as he does every night. His deep voice carries across the camp."),
-  C("Itipi so bhagava… araham… samma… samma…"),N("Coach Daeng stops and frowns. He can't remember the next line."),
-  TN("…Sammasambuddho.","neutral"),C("Sammasambuddho! Thanks…"),
-  N("Coach Daeng goes still for three seconds, then slowly turns to look at you."),C("Just now… that was you prompting me, right?"),MY("I've been standing right here the whole time, Coach."),
-  C("……"),N("Coach Daeng chants to the end, twice as fast and three times as loud as usual."),
-  TN("Your coach drops that line every single night. I couldn't take it anymore.","angry_smile"),MY("He'll definitely bring a chant book tomorrow."),
-  TN("Good! And tell him being off-key is fine. I like listening.","smile"),TSEND(1)]},
+  N("夜の九時。クルー・デーンがいつものようにナーン・ターニーの祠の前でお経を唱えている。低い声がジム中に響く"),
+  C("イティピソー、パガワー…アラハン…サンマー…サンマー…"),N("クルー・デーンは言葉に詰まり、眉をひそめた。続きが出てこない"),
+  TN("…サンマー・サンプットー","neutral"),C("サンマー・サンプットー！ありがとよ…"),
+  N("クルー・デーンは三秒固まり、それからゆっくりとこちらを向いた"),C("今の…お前が教えてくれたんだよな？"),MY("ずっとここに立っていただけですよ、クルー"),
+  C("……"),N("クルー・デーンはいつもの二倍の速さで、いつもの三倍の大声で、残りのお経を唱え終えた"),
+  TN("あの人は毎晩その行を抜かすのだよ。もう我慢できなくてね","angry_smile"),MY("明日はきっと経本を持ってくるね"),
+  TN("よいことだ！それと、調子っぱずれでも構わぬと伝えておくれ。聞くのは好きだからね","smile"),TSEND(1)]},
  /* 2 · funny · Mor Phi Plian comes to "save" the manager */
  {id:"gh_ts2",look:"casual",bg:"camp_day",pri:2,when:G=>tsOK(G,2,30),steps:[
-  N("Late morning, Mor Phi Plian walks into the camp with his shoulder bag, more serious than ever."),
-  {n:"npc",who:MP,img:"morphi_confident",t:"Listen! I read your fortune last night. A woman ghost is clinging to your side. Clinging tight."},
-  MY("A woman ghost in green who likes red soda, right?"),{n:"npc",who:MP,img:"morphi",t:"……How do you know that?"},
-  MY("Last night she complained to me about termites for two hours."),
-  {n:"npc",who:MP,img:"morphi_confident",t:"Danger! I must cut the bond. Three handfuls of blessed rice…"},
-  N("Mor Phi Plian's bag feels oddly light. He reaches in and pulls out a bunch of bananas."),
-  {n:"npc",who:MP,img:"morphi_scared",t:"Where's my rice!! Who turned it into bananas!"},
-  TN("Your blessed rice? I fed it to the neighbour's chickens. They're nice and plump now.","angry_smile"),
-  {n:"npc",who:MP,img:"morphi_scared",t:"……No need to cut this one loose. I can't. I'll cut myself loose from this camp instead."},
-  N("Mor Phi Plian leaves very fast, but doesn't forget to take the bananas."),TSEND(2)]},
+  N("昼前、悪霊祓いのプリアンが肩かけ袋を下げてジムに来た。いつになく真剣な顔だ"),
+  {n:"npc",who:MP,img:"morphi_confident",t:"そこの方！ゆうべあなたを占ったところ、女の幽霊がそばに取りついておる。しっかりとな"},
+  MY("緑の服で、赤いジュースが好きな女の人ですよね"),{n:"npc",who:MP,img:"morphi",t:"……どうして知っておる"},
+  MY("ゆうべも、シロアリの愚痴を二時間聞かされたので"),
+  {n:"npc",who:MP,img:"morphi_confident",t:"危険だ！縁切りの儀式をせねば。まじない米を三つかみ…"},
+  N("プリアンの袋はふわりと軽かった。手を入れて出てきたのは、バナナが一房"),
+  {n:"npc",who:MP,img:"morphi_scared",t:"米はどこへ行った！！誰がバナナに変えたのだ！"},
+  TN("まじない米なら、近所の鶏にあげておいたよ。よく太っておる","angry_smile"),
+  {n:"npc",who:MP,img:"morphi_scared",t:"……この幽霊は切らずともよい。わしには切れん。代わりに、わしがこのジムと縁を切ることにする"},
+  N("悪霊祓いのプリアンは足早に出ていった。それでも、あのバナナの房を持っていくのは忘れなかった"),TSEND(2)]},
  /* 3 · community · the banana-fritter vendor and the missing bananas */
  {id:"gh_ts3",look:"casual",bg:"market_morning",pri:2,when:G=>tsOK(G,3,45),steps:[
-  N("A holy-day morning at the market by the temple. Your usual banana-fritter vendor waves you over."),
-  {n:"npc",who:LV,img:"vendor_red",t:"Boxing camp boss! A bunch of my bananas goes missing every holy day lately. Nobody sees who takes them."},
-  {n:"npc",who:LV,img:"vendor_red",t:"But in the morning there's a quarter-baht coin in the basket instead. Very old. No idea which reign it's from."},
-  MY("……I'll pay you back for the bananas."),{n:"npc",who:LV,img:"vendor_red",t:"Why would you pay? You didn't take them."},
-  MY("I know who took them. She… doesn't really get out to shop in the daytime."),
-  N("That night there are two bunches of bananas at the shrine. One has a note stuck on it: “The boss's. Paid.”"),
-  TN("I did pay! I've kept those coins since the camp was first built. They're worth far more than bananas.","angry"),
-  MY("Nobody uses quarter-baht coins anymore."),TN("……Really? Then what money do I pay with now?","shy"),
-  MY("I'll pay for you. One bunch a month, on holy days."),TN("……Then I owe you. A ghost's debt must be repaid. What should I repay you with?","smile"),TSEND(3)]},
+  N("仏日の朝、お寺の横の朝市へ行くと、いつもの揚げバナナ屋のおばさんが手招きした"),
+  {n:"npc",who:LV,img:"vendor_red",t:"ムエタイジムの大将！最近ね、仏日になるとうちのバナナが一房なくなるの。誰が持ってくのか、誰も見てないのよ"},
+  {n:"npc",who:LV,img:"vendor_red",t:"でも朝になると、かごのところに小銭が置いてあるの。すごく古いお金でね、いつの時代のだかわかりゃしない"},
+  MY("……今までの分のバナナ代、払いますね"),{n:"npc",who:LV,img:"vendor_red",t:"なんで大将が払うのさ。大将が持ってったわけじゃないのに"},
+  MY("持っていった人を知ってるんです。あの人…昼間はあまり買い物に出られなくて"),
+  N("その夜の祠には、バナナが二房置いてあった。一房には「大将の分　お代は済み」と紙が貼ってある"),
+  TN("ちゃんと払ったよ！あの小銭は、最初のジムができた頃に拾った物でね。バナナよりずっと値打ちがある","angry"),
+  MY("今はもう、あのお金は使えないんだよ"),TN("……本当かえ。ではこれから、何で払えばよいのだい","shy"),
+  MY("代わりに払うよ。毎月一房、仏日に"),TN("……ではわらわは、そなたに借りができたね。幽霊の借りは返さねばならぬ。何で返そうか","smile"),TSEND(3)]},
  /* 4 · gentle · Luang Pho on people and spirits */
  {id:"gh_ts4",look:"casual",bg:"temple",pri:2,when:G=>tsOK(G,4,60,S=>S.th>=3),steps:[
-  N("A holy-day afternoon. You help wash alms bowls at the temple. The abbot rests under the bodhi tree and calls you over."),
-  {n:"npc",who:LP,img:"luangpho",t:"I see you go sit at the shrine every night. Your flashlight flickers past while I do walking meditation."},
-  MY("Are you going to scold me, Luang Pho?"),
-  {n:"npc",who:LP,img:"luangpho",t:"Why would I? People and spirits can be friends, as long as neither harms the other."},
-  {n:"npc",who:LP,img:"luangpho",t:"But I'll tell you this. A spirit stays because something binds it. Some are bound by anger, some by worry."},
-  {n:"npc",who:LP,img:"luangpho",t:"Your Nang Tani used to be bound by loneliness. Now, I think… she's bound by something else."},
-  MY("Something else like what?"),{n:"npc",who:LP,img:"luangpho",t:"Go ask her yourself. I'm a monk, not a matchmaker."},
-  N("That night at the shrine, you tell Nang Tani."),TN("The abbot said that……?","shy"),
-  TN("I'm not answering! Go to bed. The kids train early tomorrow.","angry"),
-  N("You walk back to your room. When you look back, the green light at the shrine is still on, like someone sitting there smiling to herself."),TSEND(4)]},
+  N("仏日の午後、お寺で鉢を洗うのを手伝った。菩提樹の下で休んでいたルアンポーが、一緒に座るよう呼んでくれた"),
+  {n:"npc",who:LP,img:"luangpho",t:"毎晩あの祠に座っておるな。歩く瞑想をしておると、懐中電灯がちらちら光るのが見えるよ"},
+  MY("叱られますか、ルアンポー"),
+  {n:"npc",who:LP,img:"luangpho",t:"なぜ叱る。人と幽霊が友になってもよかろう。互いに苦しめ合わねばな"},
+  {n:"npc",who:LP,img:"luangpho",t:"だが、これは言っておこう。幽霊がこの世に残るのは、何かに結ばれておるからじゃ。怒りに結ばれた者もおれば、気がかりに結ばれた者もおる"},
+  {n:"npc",who:LP,img:"luangpho",t:"あなたのナーン・ターニーは、昔は寂しさに結ばれておった。今はどうやら…別のものに結ばれておるようじゃ"},
+  MY("別のものって、何ですか"),{n:"npc",who:LP,img:"luangpho",t:"それは本人に聞きなさい。わしは坊主で、縁結びではないからの"},
+  N("その夜の祠で、ナーン・ターニーにその話をした"),TN("ルアンポーが、そんなことを……","shy"),
+  TN("答えぬよ！もうお休み。明日の朝は、子どもらの練習があるのだから","angry"),
+  N("部屋へ戻る途中で振り返ると、祠の緑の光はまだ消えていなかった。まるで、誰かが一人でほほえんでいるみたいに"),TSEND(4)]},
  /* 5 · sweet · a blackout in the rain */
  {id:"gh_ts5",look:"casual",bg:"camp_rain",pri:2,when:G=>tsOK(G,5,80,S=>S.th>=3),steps:[
-  N("A storm hits at 11 p.m. and the whole subdistrict loses power. You go out with a flashlight to check the gym roof. The rain is so heavy you can't see the path."),
-  N("The flashlight flickers twice and dies."),
-  N("Beside you a soft green light slowly brightens, just enough to see the path."),
-  TN("Bought a cheap flashlight again.","angry_smile"),MY("……Why are you out in the rain?"),
-  TN("Ghosts don't get wet. The rain goes right through me. …But you do.","neutral"),
-  N("Nang Tani picks the biggest leaf in the grove and holds it over your head. One banana leaf, wide enough for two."),
-  TN("Careful, it's slippery here.","shy"),N("You check the whole roof. The two of you walk back slower than you came, though the rain is heavier."),
-  MY("Thank you."),TN("…Don't thank me. You're mine to look after.","shy"),
-  N("The power comes back at 1 a.m. In the morning you find that banana leaf leaning by your door, still fresh."),TSEND(5)]},
+  N("夜の十一時、嵐が来て村中が停電した。懐中電灯を持ってジムの屋根を見に出たけれど、雨が強くて前が見えない"),
+  N("懐中電灯が二回またたいて、消えた"),
+  N("すると体の横に、やわらかな緑の光がゆっくりと灯り、足元の道が見えるようになった"),
+  TN("また安い懐中電灯を買ったね","angry_smile"),MY("……雨にぬれるのに、どうして出てきたの？"),
+  TN("幽霊はぬれぬよ。雨は体を通り抜けていくだけさ…だが、そなたはぬれておる","neutral"),
+  N("ナーン・ターニーは木立でいちばん大きな葉を一枚ちぎり、頭の上にかざしてくれた。バナナの葉一枚。二人には、ちょうどいい広さだった"),
+  TN("足元に気をつけて。そこは滑るよ","shy"),N("屋根を全部見て回った。帰り道は、雨が強くなっていたのに、二人とも来る時よりゆっくり歩いた"),
+  MY("ありがとう"),TN("…礼はいらぬ。わらわの人だもの、わらわが面倒を見ねばね","shy"),
+  N("電気が戻ったのは夜中の一時。朝、部屋の前に、あのバナナの葉が立てかけてあった。まだ少しもしおれていない"),TSEND(5)]},
  /* 6 · funny + warm · the village rumour, after คู่บุญ */
  {id:"gh_ts6",look:"casual",bg:"camp_day",pri:2,when:G=>tsOK(G,6,90,S=>S.kb),steps:[
-  N("Coach Daeng walks into the office, shuts the door and sits across from you, face tense like before a big fight."),
-  C("The village says the owner of Sirichai camp talks to a banana tree every night. And laughs alone."),MY("……"),
-  C("The som tam stall says they saw you hand red soda to a banana tree, and half the glass vanished."),
-  C("So I told everyone you're rehearsing a radio drama. Love in the Banana Grove. Very sad ending."),
-  MY("Since when are you this good at making things up, Coach?"),C("Since your grandfather talked to that same banana tree. I made up stories for him for forty years."),
-  N("Coach Daeng gets up, walks to the door, and stops."),
-  C("……This evening I'll bring her a glass of red soda too. Tell her I'm grateful she looks after the camp."),
-  N("That night there are two glasses of red soda at the shrine. One is yours. The other has a note in scrawled handwriting: “From Daeng.”"),
-  TN("Your coach knew all along……?","shy"),TN("Most embarrassing thing in a hundred years! …But the red soda is good.","smile"),TSEND(6)]});
+  N("クルー・デーンが事務所に入ってきてドアを閉め、向かいに座った。大きな試合の前のような険しい顔だ"),
+  C("村で噂になってるぞ。シリチャイジムの主が、毎晩バナナの木と話してるってな。一人で笑ってるって"),MY("……"),
+  C("ソムタム屋は、お前がバナナの木に赤いジュースを差し出したら、半分なくなったのを見たそうだ"),
+  C("だからワシがみんなに言っておいた。お前はラジオドラマの稽古をしてるんだとな。題は「バナナの木立の恋」。結末がすごく悲しいやつだ"),
+  MY("いつからそんなに話を作るのがうまくなったんですか、クルー"),C("お前のじいさんが、同じ木と話してた頃からだよ。ワシは四十年、じいさんのために話を作ってきたんだ"),
+  N("クルー・デーンは立ち上がり、ドアのところで足を止めた"),
+  C("……夕方、ワシも赤いジュースを一杯供えに行く。ジムを見守ってくれてありがとうと、伝えておいてくれ"),
+  N("その夜の祠には、赤いジュースが二杯あった。一杯はあなたの、もう一杯には走り書きの紙。「デーンより」"),
+  TN("そなたの先生は、ずっと知っておったのかえ……","shy"),TN("この百年でいちばん恥ずかしいよ！…だが、ジュースはおいしいね","smile"),TSEND(6)]});
 try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghWander,ghGift,ghCap,ghWave,ghWaveDue,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

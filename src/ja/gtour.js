@@ -132,22 +132,22 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
   const open=(k,t1,t2)=>{if(M)return null;if(UI.tab!=="home")return {k:k+"_home",mode:"tap",sel:[home],t:t1};return {k:k+"_act",mode:"tap",sel:[".hs-camp"],t:t2};};
   if(!gtDone("gh_t9")){
     if(M&&M.type==="campacts"){
-      if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"Tap <b>Confirm</b>. Tomorrow morning the whole camp gives alms together"}:null;
-      if(!gtDone("gh_bar")&&document.querySelector(".ghbar"))return {k:"gh_bar",mode:"info",sel:[".ghbar"],t:"This is <b>camp merit 🪷</b>. The higher it is, the calmer Nang Tani gets<br>Under <b>50</b> it drops by 1 a week · under <b>25</b> she haunts more often and fights harder"};
-      if(!gtDone("gh_did")&&!G.campUsed)return {k:"gh_pick",mode:"tap",sel:['[data-act="campick"][data-v="merit"]:not([disabled])'],t:"Start simple: tap <b>Morning alms</b> ฿300 · camp merit <b>+6</b>, any week"};
+      if(M.pick)return M.pick==="merit"&&!gtDone("gh_did")?{k:"gh_ok",mode:"tap",sel:['[data-act="campok"]'],t:"<b>決定</b>を押すと、明日の朝、ジムのみんなで托鉢のお坊さんにお供えに行きます"}:null;
+      if(!gtDone("gh_bar")&&document.querySelector(".ghbar"))return {k:"gh_bar",mode:"info",sel:[".ghbar"],t:"これが<b>ジムの功徳 🪷</b>。高いほどナーン・ターニーは穏やかです<br><b>50</b> 未満だと週に 1 ずつ減り、<b>25</b> 未満だと幽霊がよく出て、強くなります"};
+      if(!gtDone("gh_did")&&!G.campUsed)return {k:"gh_pick",mode:"tap",sel:['[data-act="campick"][data-v="merit"]:not([disabled])'],t:"まずは簡単なものから。<b>朝の托鉢のお供え</b>を押す ฿300 · ジムの功徳 <b>+6</b>。毎週できます"};
       return null;}
-    if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","Nang Tani came in a dream. Make merit, quick! Tap the <b>Home</b> tab","All merit-making is in <b>camp activities</b>. Tap to open");
-    if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"Almost there. Tap the <b>Home</b> tab"};
-    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".hs-camp"],t:(gtDone("gh_did")?"Nice! Camp merit +6<br>":"This week's camp activity is used. You can give alms next week<br>")+" There are more ways to make merit in camp activities: <b>Wai kru</b> +10 · <b>feed the monks at camp</b> +16 · <b>pha pa offering</b> +12<br>Seasonal ones, <b>Kathin</b> (after Lent) +30 and <b>novice ordination</b> (April) +24, appear by themselves when it's time"};
-    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".hs-camp"],t:"The long-term goal is <b>Nang Tani's shrine 🏮</b><br>This year: keep camp merit high so she haunts less and fighters rarely fall ill<br>Next year: after Lent, if camp merit reaches <b>50</b>, Luang Pho comes about the shrine, and the game walks you through it step by step"};
-    return {k:"gh_t9",mode:"info",sel:[".hs-camp"],t:"If she haunts a dream, a fighter has to box the ghost. <b>Losing means a week with a fever</b> · a <b>mor phi</b> can chase her off, but it may not work<br>Read this again from <b>What is camp merit?</b> in camp activities, or in the <b>Game guide</b>"};}
+    if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","ナーン・ターニーが夢に出ました。急いで功徳を積もう！<b>ホーム</b>のタブをタップ","功徳を積む行事はすべて<b>ジムの活動</b>にあります。タップして開こう");
+    if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"あと少し。<b>ホーム</b>のタブをタップ"};
+    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".hs-camp"],t:(gtDone("gh_did")?"できました！ジムの功徳 +6<br>":"今週はもうジムの活動をしました。お供えは来週できます<br>")+"功徳はジムの活動でほかにも増やせます：<b>ワイクルー</b> +10 · <b>ジムで僧侶にお食事</b> +16 · <b>トート・パーパー</b> +12<br>季節の行事の <b>カティン</b>（雨安居明け）+30 · <b>少年僧の得度</b>（4月）+24 は、時期が来ると出てきます"};
+    if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".hs-camp"],t:"長い目で見た目標は<b>ナーン・ターニーの祠 🏮</b><br>今年：ジムの功徳を高く保てば、幽霊が減り、選手が熱を出しにくくなります<br>来年：雨安居明けにジムの功徳が <b>50</b> あると、ルアンポーが祠のことを教えに来て、ゲームが順番に案内します"};
+    return {k:"gh_t9",mode:"info",sel:[".hs-camp"],t:"夢で幽霊に襲われると、選手は幽霊と戦います。<b>負けると1週間熱が出ます</b> · <b>悪霊祓い</b>を雇えますが、効果は保証されません<br>ジムの活動の<b>ジムの功徳って何？</b>か、<b>ゲームガイド</b>でいつでも読み返せます"};}
   /* the shrine quest, step by step: teak from Phrae (sq 2) → Tani's test in a dream (sq 3) → build it (sq 4) */
   if(!S.shrine&&(S.sq===2||S.sq===4)){const k=S.sq===2?"gh_w":"gh_s",act=S.sq===2?"gh_wood":"gh_shrine";if(gtDone(k))return null;
-    if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"Shrine quest step 2: <b>order teak from Phrae</b> ฿15,000<br>The week after, Nang Tani tests you in a dream. Get <b>2 or more</b> right to pass":"You passed her test! <b>Build Nang Tani's shrine</b> ฿60,000 (once)<br>No more haunting · fighters shake off fatigue faster every week · she whispers lucky numbers when Kru Daeng buys lottery tickets<br>"+(G.cash>=60000?"You have enough. Tap to build the shrine":"Save up, then come back and tap here")};}
-    return open(k,"Nang Tani's shrine story moves on. Tap the <b>Home</b> tab","The next step is in <b>camp activities</b>. Tap to open");}
+    if(M&&M.type==="campacts"){if(M.pick)return null;return {k,mode:"info",sel:[`[data-act="campick"][data-v="${act}"]`],t:S.sq===2?"祠クエスト 2段階目：<b>プレーからチーク材を注文</b> ฿15,000<br>注文の翌週、ナーン・ターニーが夢で試験をします。<b>2問以上</b>正解で合格です":"試験に合格！<b>ナーン・ターニーの祠を建てる</b> ฿60,000（一回だけ）<br>幽霊が出なくなる · 選手の疲労が毎週早く回復 · クルー・デーンが宝くじに誘う時、ナーン・ターニーが当たりの数字をささやく<br>"+(G.cash>=60000?"お金は足りています。今すぐ建てられます":"お金をためてから、またここを押してください")};}
+    return open(k,"ナーン・ターニーの祠の話が進みました。<b>ホーム</b>のタブをタップ","次は<b>ジムの活動</b>の中です。タップして開こう");}
   /* the shrine stands: show the offering once, next time the list is open */
   if(S.shrine&&!gtDone("gh_o")&&M&&M.type==="campacts"&&!M.pick&&document.querySelector('[data-act="campick"][data-v="gh_offer"]'))
-    return {k:"gh_o",mode:"info",sel:['[data-act="campick"][data-v="gh_offer"]'],t:"<b>Offering at the shrine</b> ฿300 · camp merit +4<br>Make offerings often and Nang Tani stays in a good mood and looks after your fighters"};
+    return {k:"gh_o",mode:"info",sel:['[data-act="campick"][data-v="gh_offer"]'],t:"<b>祠にお供えする</b> ฿300 · ジムの功徳 +4<br>よくお供えすると、ナーン・ターニーが機嫌よく選手を見守ってくれます"};
   return null;}
 {const _s=gtStep;gtStep=function(){return _s()||ghTutStep();};}
 {const _d=doCampAction;doCampAction=function(G2,k){const r=_d(G2,k);try{if(k==="merit"&&G2.ghTut)gtMark("gh_did");}catch(e){}return r;};}
@@ -158,13 +158,13 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
 function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done")||UI.scene||UI.fight)return null;
   const M=UI.modal;if(!M||M.type!=="fighter"||UI.ptab!=="card")return null;const f=G.F[M.id];if(!f||f.camp!=="player"||!Object.keys(G.cards||{}).length)return null;
   const D=UI.scd&&UI.scd.fid===f.id?UI.scd:null;
-  if(gtDone("sc_on")){if(document.querySelector(".scsum .scp"))return {k:"sc_done",mode:"info",sel:[".scsum"],t:"Done! This shows <b>what</b> the cards add · <b>Training</b> means stats grow faster · the rest works in <b>fights</b><br>Up to 5 slots open with level · tap <b>?</b> to read this again"};return null;}
+  if(gtDone("sc_on")){if(document.querySelector(".scsum .scp"))return {k:"sc_done",mode:"info",sel:[".scsum"],t:"つけました！ここでカードが<b>何を</b>伸ばすかわかります · <b>練習</b>は能力値が早く上がる · ほかは<b>試合</b>で効きます<br>枠はレベルに応じて5つまで · <b>?</b> を押すと読み返せます"};return null;}
   /* v1.91.356: a camp that already wears cards never gets the lesson (it used to jump in when such a player opened a slot) */
   if(!G.scTutGo){if(Object.values(G.F).some(x=>x.camp==="player"&&(x.scards||[]).length)){gtMark("sc_done");return null;}G.scTutGo=1;}
-  if(!D||D.pk==null)return {k:"sc_slot",mode:"tap",sel:[".scbtn.empty"],t:"Let's give a <b>training card</b> to "+esc(f.name)+". Tap an <b>empty slot</b>"};
-  if(!D.sel)return {k:"sc_pick",mode:"tap",sel:[".scsheet .sct"],t:"The first row is the coach's pick. Tap a card to see what it gives"};
-  if(document.querySelector('[data-act="scequip"]:not([disabled])'))return {k:"sc_eq",mode:"tap",sel:['[data-act="scequip"]'],t:"Press <b>Equip this card</b>. You pay the fee once and can take it off for free any time"};
-  return {k:"sc_cash",mode:"area",sel:[".scsheet"],t:"Not enough money for this one. Try an <b>N</b> or <b>R</b> card, they cost less to equip"};}
+  if(!D||D.pk==null)return {k:"sc_slot",mode:"tap",sel:[".scbtn.empty"],t:"<b>練習カード</b>をつけよう： "+esc(f.name)+" 。<b>空き枠</b>をタップ"};
+  if(!D.sel)return {k:"sc_pick",mode:"tap",sel:[".scsheet .sct"],t:"いちばん上の列が先生のおすすめ。カードをタップすると効果が見られます"};
+  if(document.querySelector('[data-act="scequip"]:not([disabled])'))return {k:"sc_eq",mode:"tap",sel:['[data-act="scequip"]'],t:"<b>このカードをつける</b>を押す。費用は一回だけ、外すのはいつでも無料"};
+  return {k:"sc_cash",mode:"area",sel:[".scsheet"],t:"このカードはまだお金が足りません。<b>N</b> か <b>R</b> のカードなら安くつけられます"};}
 {const _s=gtStep;gtStep=function(){return _s()||scTutStep();};}
 {const _e=ACT.scequip;if(_e)ACT.scequip=function(){const r=_e.apply(this,arguments);try{if(!G.scTutOff&&!gtDone("sc_done")&&Object.values(G.F).some(x=>(x.scards||[]).length)){gtMark("sc_on");render();}}catch(e){}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){if(gtCur&&/^sc_/.test(gtCur.k)){G.scTutOff=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}

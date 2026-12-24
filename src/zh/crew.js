@@ -1,0 +1,59 @@
+/* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
+   Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:
+   - the corner crew (hired for the camp, paid a small retainer every week plus a fee for each fight they work)
+   - a care team per fighter, opened by her rating (pay weekly while she has it, drop it any time)
+   Nothing here is needed early on; every hook in the engine is a no-op when nobody is hired. */
+const CREW={
+ main:{name:"阿猪哥",role:"首席角落助手",fee:3000,wage:800,per:2250,fx:[.15,.25],desc:"回合间指令效果提高",lv:["+15%","+25%"]},
+ cut:{name:"皮亚叔",role:"止血师",fee:2000,wage:400,per:1200,fx:[.5,.65],desc:"因割伤被医生终止的机会降低",lv:["−50%","−65%"]},
+ rub:{name:"诗姨",role:"台边按摩师",fee:2000,wage:400,per:1200,fx:[.10,.15],desc:"回合间恢复增加",lv:["+10%","+15%"]}};
+const CREW_TRAIN=20000,CREW_AWAY=2;
+const crewOf=(G,k)=>(G.crew||{})[k]||null;
+const crewHas=(G,k)=>{const c=crewOf(G,k);return !!c&&!(c.awayAbs>absWeek(G));};
+const crewWeekly=G=>Object.keys(G.crew||{}).reduce((s,k)=>s+(CREW[k]?CREW[k].wage:0),0)+careWeekly(G);
+/* a big night takes the whole crew, an ordinary one only the head of the corner (the player can change it on the fight plan) */
+const crewBig=b=>!!b&&((b.rounds||3)>=5||!!b.title||!!b.region||!!b.cup||!!b.vc||!!b.tg||["final","semi","special"].includes(b.tier));
+const crewPick=(G,b)=>(b&&b.crew?b.crew:crewBig(b)?Object.keys(CREW):["main"]).filter(k=>crewHas(G,k));
+const crewCost=(G,b)=>crewPick(G,b).reduce((s,k)=>s+CREW[k].per,0);
+function crewApply(G,S,b){if(!S||!b)return;const ks=crewPick(G,b);if(!ks.length)return;
+  const lv=k=>crewOf(G,k).lv>=2?1:0;
+  if(ks.includes("main"))S.crewMain=CREW.main.fx[lv("main")];if(ks.includes("cut"))S.crewCut=CREW.cut.fx[lv("cut")];if(ks.includes("rub"))S.crewRub=CREW.rub.fx[lv("rub")];
+  if(!b.crewPaid){const c=crewCost(G,b);G.cash-=c;b.crewPaid=c;G.log.push(`角落团队同行：${G.F[b.a]?G.F[b.a].name:""} (${ks.map(k=>CREW[k].role).join(" · ")}）费用 ${fmt(c)}`);}}
+function crewHire(G,k){const C=CREW[k];if(!C||crewOf(G,k)||G.cash<C.fee)return false;G.cash-=C.fee;G.crew=G.crew||{};G.crew[k]={lv:1,awayAbs:0};G.log.push(`${C.name} 加入角落团队了（${C.role})`);return true;}
+function crewFire(G,k){if(!crewOf(G,k))return false;delete G.crew[k];return true;}
+function crewTrain(G,k){const c=crewOf(G,k);if(!c||c.lv>=2||c.awayAbs>absWeek(G)||G.cash<CREW_TRAIN)return false;G.cash-=CREW_TRAIN;c.lv=2;c.awayAbs=absWeek(G)+CREW_AWAY;G.log.push(`派 ${CREW[k].name} 去进修 ${CREW_AWAY} 周`);return true;}
+
+/* ---- care team per fighter, opened by her rating ---- */
+const CARETEAM={
+ spar:{name:"雇来的对练",elo:1250,wage:1000,desc:"训练 +5%"},
+ physio:{name:"物理治疗师",elo:1400,wage:2400,desc:"赛后受伤概率 −30% · 伤好得更快"},
+ nutri:{name:"营养师",elo:1550,wage:3000,desc:"每周疲劳再 −3"},
+ team:{name:"专属照护团队",elo:1700,wage:5000,desc:"输了士气几乎不会下降"}};
+const careOpen=(f,k)=>(f.elo||1000)>=CARETEAM[k].elo;
+const careOn=(f,k)=>!!f&&f.camp==="player"&&!!(f.care&&f.care[k])&&careOpen(f,k);
+const careWeekly=G=>roster(G).reduce((s,f)=>s+Object.keys(CARETEAM).reduce((t,k)=>t+(careOn(f,k)?CARETEAM[k].wage:0),0),0);
+const careParts=G=>{const P=[];for(const f of roster(G))for(const k in CARETEAM)if(careOn(f,k))P.push([`${f.name} · ${CARETEAM[k].name}`,CARETEAM[k].wage]);return P;};
+/* engine hooks (all 1 / 0 when nothing is hired) */
+const careTrainMul=f=>careOn(f,"spar")?1.05:1;
+const careInjMul=f=>careOn(f,"physio")?.7:1;
+
+function crewHTML(){const c0=G.crew||{};
+  return `<h3>角落团队</h3><p class="meta">回合间在角落陪着选手 · 不占教练名额 · 每周付薪水，另付随队比赛的费用 · 可在比赛计划里选择哪场带谁去（默认：大赛全带，一般比赛只带首席助手）</p>
+   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],away=c&&c.awayAbs>absWeek(G);
+    return `<div class="item nw crew ${c?"on":""}"><img class="crewface" src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><div class="t">${C.role} · ${C.name}${c&&c.lv>=2?" <span class=\"pill\">等级2</span>":""}${away?` <span class="pill">进修到第${c.awayAbs-absWeek(G)+G.week}周 </span>`:""}</div>
+     <div class="meta">${C.desc} ${C.lv[c&&c.lv>=2?1:0]}${!c||c.lv<2?` （2阶：${C.lv[1]})`:""}</div><div class="meta">薪水 ${fmt(C.wage)}/周 · 每场 ${fmt(C.per)}${c?"":` · 签约费 ${fmt(C.fee)}`}</div></div>
+     <div class="rbtns">${c?`${c.lv<2&&!away?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>送去进修 ${fmt(CREW_TRAIN)}</button>`:""}<button class="btn sm" data-act="crewfire" data-v="${k}">解雇</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>雇用</button>`}</div></div>`;}).join("")}</div>${careTeamHTML()}`;}
+function crewPlanHTML(b){const ks=Object.keys(G.crew||{});if(!ks.length||!b)return "";const pick=crewPick(G,b);
+  return `<h3>本场角落团队</h3><div class="tgrid three">${ks.map(k=>{const ok=crewHas(G,k);return `<button data-act="crewtog" data-id="${b.id}" data-v="${k}" aria-pressed="${pick.includes(k)}" ${ok?"":"disabled"}>${CREW[k].role}${ok?"":" （进修中）"}</button>`;}).join("")}</div><p class="meta tdesc">本场费用 ${fmt(crewCost(G,b))}${b.crewPaid?" （已付款）":""}</p>`;}
+/* v1.91.517 (Man): moved out of the fighter page into Camp › Staff, one fold per fighter */
+function careTeamHTML(){const R=roster(G);if(!R.length)return "";return `<h3>选手照护团队</h3><p class="meta">为个别选手雇用，每周付费，随时可以解雇</p><div class="cares">${R.map(careHTML).join("")}</div>`;}
+function careHTML(f){if(!f||f.camp!=="player")return "";const any=Object.keys(CARETEAM).some(k=>careOpen(f,k)),n=Object.keys(CARETEAM).filter(k=>careOn(f,k)).length;
+  return `<details class="care pfold" name="care"${UI.careOpen===f.id?" open":""}><summary>${faceImg(f,"sm")}<b>${esc(f.name)}</b><small>${n?`雇用中 ${n}`:any?"可以雇用":`积分 ${ratingOf(f)}/${CARETEAM.spar.elo}`}</small></summary>
+   ${Object.entries(CARETEAM).map(([k,C])=>{const open=careOpen(f,k),on=careOn(f,k);
+    return `<div class="kv-row"><span><b>${C.name}</b> <small class="meta">${C.desc} · ${fmt(C.wage)}/周</small></span>${open?`<button class="btn sm ${on?"":"gold"}" data-act="caretog" data-id="${f.id}" data-v="${k}" aria-pressed="${on}">${on?"解雇：":"雇用"}</button>`:`<span class="pill">积分 ${C.elo}</span>`}</div>`;}).join("")}</details>`;}
+Object.assign(ACT,{
+ crewhire:d=>{crewHire(G,d.v);save();render();},
+ crewfire:d=>{crewFire(G,d.v);save();render();},
+ crewtrain:d=>{crewTrain(G,d.v);save();render();},
+ crewtog:d=>{const b=G.bookings.find(x=>x.id===d.id)||(UI.qb&&UI.qb.id===d.id?UI.qb:null);if(!b||b.crewPaid)return;const cur=crewPick(G,b);b.crew=cur.includes(d.v)?cur.filter(k=>k!==d.v):cur.concat([d.v]);render();},
+ caretog:d=>{const f=G.F[d.id];if(!f||!CARETEAM[d.v]||!careOpen(f,d.v))return;f.care=f.care||{};f.care[d.v]=!f.care[d.v];UI.careOpen=f.id;save();render();}});

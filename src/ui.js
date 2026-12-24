@@ -3,7 +3,7 @@ const VERSION="1.91.541";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
-function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"],["ja","日本語 β"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
+function langSwitch(cls){return `<div class="langsw ${cls||""}" role="group" aria-label="Language">${[["th",TH_LABEL],["en","EN"],["ja","日本語 β"],["zh","中文 β"]].map(([k,l])=>`<button class="lsb ${CUR_LANG===k?"on":""}" data-act="setlang" data-v="${k}" aria-pressed="${CUR_LANG===k}">${l}</button>`).join("")}</div>`;}
 const SAVE_KEY="mtm-save-v13";
 const CANON_IDS=["kati","mali","rin","ploy","fah"];
 /* v1.91.122: main-fighter rooms in use — the five heroines in camp plus regional champions who joined */
@@ -200,7 +200,7 @@ function slotInfo(s){if(!s)return "ว่าง";const d=s.savedAt?new Date(s.sa
 /* v1.91.520 (Man): one save = one card = one big button; deleting is a separate mode so it can't be hit by accident */
 function slotsHTML(mode){const rows=[],load=mode==="load",dm=load&&UI.slotDel;for(let i=1;i<=SLOTS;i++){const s=loadSlot(i),bk=!s&&load?bakInfo(i):null,d=s&&s.savedAt?new Date(s.savedAt):null;
     const act=load?(s?(dm?"askdelslot":"loadslot"):bk?"bakslot":""):"pickslot",lab=load?(s?(dm?"ลบ":"โหลด"):bk?"กู้เซฟเก่า":""):s?"เขียนทับ":"เลือก";
-    const info=s?`<b>${esc(s.player.name)}<em>สัปดาห์ ${Math.min(s.week,52)}</em></b><span class="sl-m"><i class="goldt">${fmt(s.cash)}</i><i>ค่าย Lv.${campLevel(s)}</i></span>${d?`<small>${d.toLocaleDateString(CUR_LANG==="en"?"en-GB":CUR_LANG==="ja"?"ja-JP":"th-TH",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})}</small>`:""}`:`<b>ว่าง</b>${bk?`<small>มีเซฟเก่าสัปดาห์ ${bk.week} (v${esc(String(bk.ver))}) ให้กู้คืน</small>`:""}`;
+    const info=s?`<b>${esc(s.player.name)}<em>สัปดาห์ ${Math.min(s.week,52)}</em></b><span class="sl-m"><i class="goldt">${fmt(s.cash)}</i><i>ค่าย Lv.${campLevel(s)}</i></span>${d?`<small>${d.toLocaleDateString(CUR_LANG==="en"?"en-GB":CUR_LANG==="ja"?"ja-JP":CUR_LANG==="zh"?"zh-CN":"th-TH",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})}</small>`:""}`:`<b>ว่าง</b>${bk?`<small>มีเซฟเก่าสัปดาห์ ${bk.week} (v${esc(String(bk.ver))}) ให้กู้คืน</small>`:""}`;
     rows.push(`<button class="slot ${s?"":"empty"}${dm?" del":""}" ${act?`data-act="${act}" data-v="${i}"`:"disabled"}><span class="sl-i">${i}</span><span class="sl-t">${info}</span>${lab?`<span class="sl-go ${load&&!dm?"":s?"warn":""}">${lab}</span>`:""}</button>`);}
   const del=UI.delSlot?`<div class="confirm px"><b>ลบช่องเซฟ ${UI.delSlot}?</b><p class="meta">ลบแล้วกู้คืนไม่ได้</p><div class="mfoot"><button class="btn ghost" data-act="canceldel">ยกเลิก</button><button class="btn primary" data-act="delslot">ลบเลย</button></div></div>`:"";
   const ow=UI.owSlot?`<div class="confirm px"><b>เขียนทับช่องเซฟ ${UI.owSlot}?</b><p class="meta">เกมเดิมในช่องนี้จะหายไป</p><div class="mfoot"><button class="btn ghost" data-act="cancelow">ยกเลิก</button><button class="btn primary" data-act="confirmow">เริ่มเกมใหม่ที่ช่องนี้</button></div></div>`:"";

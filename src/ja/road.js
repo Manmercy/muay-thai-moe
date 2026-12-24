@@ -8,7 +8,7 @@
 const ROAD_FUEL_BASE=35; // ฿ per litre at an average week
 /* kmL = km per litre (rises with price) · seats = riders who fit (the rest ride the public bus) · fat = fatigue multiplier on the road */
 const ROAD_CAR={
- none:{name:"Intercity bus",kmL:0,seats:0,fat:1.25},
+ none:{name:"路線バス",kmL:0,seats:0,fat:1.25},
  songthaew:{kmL:10.5,seats:10,fat:1.15,fuel:"diesel"},
  yellowthaew:{kmL:11,seats:10,fat:1.15,fuel:"diesel"},
  rotdaeng:{kmL:11,seats:10,fat:1.12,fuel:"diesel"},
@@ -26,12 +26,12 @@ const ROAD_CAR={
  evsuv:{kmL:6.5,seats:5,fat:.68,fuel:"ev",fast:1},
  evvan:{kmL:5,seats:9,fat:.8,fuel:"ev"}};
 /* v1.91.78 (Man): a Thai pump sign — each fuel has its own price; electricity is per unit (kWh) and moves less */
-const ROAD_FUELS={diesel:{n:"Diesel B7",base:32.9,u:"litre"},g95:{n:"Gasohol 95",base:37.3,u:"litre"},g91:{n:"Gasohol 91",base:36.9,u:"litre"},e20:{n:"E20",base:34.6,u:"litre"},lpg:{n:"LPG",base:21.2,u:"litre"},ev:{n:"Electricity (fast charge)",base:7.5,u:"unit",calm:1}};
+const ROAD_FUELS={diesel:{n:"ディーゼルB7",base:32.9,u:"リットル"},g95:{n:"ガソホール95",base:37.3,u:"リットル"},g91:{n:"ガソホール91",base:36.9,u:"リットル"},e20:{n:"E20",base:34.6,u:"リットル"},lpg:{n:"LPガス",base:21.2,u:"リットル"},ev:{n:"電気（急速充電）",base:7.5,u:"kWh",calm:1}};
 const ROAD_SIGN=["diesel","g95","g91","e20","lpg","ev"];
 const roadFuelOf=k=>(ROAD_CAR[k]&&ROAD_CAR[k].fuel)||"diesel";
 const ROAD_BUS_PER_KM=1.1,ROAD_TOLL_PER_KM=.35,ROAD_ROOM=650,ROAD_FOOD=180; // per person per km / per km / per room per night / per person per day
 
-const ROAD_REGION={north:{name:"北部",tag:"North"},isan:{name:"東北部（イサーン）",tag:"イサーン"},central:{name:"中部",tag:"Central"},south:{name:"南部",tag:"South"}};
+const ROAD_REGION={north:{name:"北部",tag:"北部"},isan:{name:"イサーン",tag:"イサーン"},central:{name:"中部",tag:"中部"},south:{name:"南部",tag:"南部"}};
 /* v1.91.16 (Man): the camp is in Chiang Mai, so these are rough road distances from Chiang Mai. final:1 = the regional title ring.
    Real distances are longer overall, so ROAD_KM_K scales the per-km costs and road fatigue to keep a full regional run about as dear as before
    (the north is now the cheap starter region and the south the long haul). Fuel stays honest: litres = km ÷ km/L, with km/L raised to match. */
@@ -50,12 +50,12 @@ function roadFuel(G,wk,type){const t=ROAD_FUELS[type||"diesel"]||ROAD_FUELS.dies
 const roadFuelBand=(p,type)=>{const b=(ROAD_FUELS[type||"diesel"]||ROAD_FUELS.diesel).base;return p<b*.94?"cheap":p>b*1.07?"high":"mid";};
 /* the news ticker guesses next week right about three times in four */
 function roadFuelHint(G){const w=G?gameWeek(G):1,now=roadFuelK(G,w),nx=roadFuelK(G,w+1);let up=nx>now;if(mulberry32((((G&&G.seed)||1)%997)*17+w*31)()<.25)up=!up;
-  return up?"Energy news: fuel looks set to go up next week ▲":"Energy news: fuel looks set to go down next week ▼";}
+  return up?"エネルギーニュース：来週の燃料は 値上がりの見込み ▲":"エネルギーニュース：来週の燃料は 値下がりの見込み ▼";}
 
 function roadSignHTML(G){const w=G?gameWeek(G):1,mine=roadFuelOf(roadCarKey(G)),car=roadCarKey(G);
-  return `<div class="pump-sign" role="img" aria-label="This week's fuel prices"><div class="ps-top">⛽ Fuel prices today <small>week ${((w-1)%52)+1}</small></div>${ROAD_SIGN.map(t=>{const p=roadFuel(G,w,t),b=roadFuelBand(p,t),d=p-roadFuel(G,w-1,t);
+  return `<div class="pump-sign" role="img" aria-label="今週の燃料価格の看板"><div class="ps-top">⛽ 今日の燃料価格 <small>第${((w-1)%52)+1}週</small></div>${ROAD_SIGN.map(t=>{const p=roadFuel(G,w,t),b=roadFuelBand(p,t),d=p-roadFuel(G,w-1,t);
     return `<div class="ps-row ${car!=="none"&&t===mine?"mine":""}"><span>${esc(ROAD_FUELS[t].n)}</span><b class="ps-led ${b}">${p.toFixed(2)}</b><i class="${d>0.004?"up":d<-0.004?"dn":""}">${d>0.004?"▲":d<-0.004?"▼":"–"}</i></div>`;}).join("")}
-    <div class="ps-foot">${car==="none"?"No camp vehicle · taking the bus":`The camp vehicle runs on ${esc(ROAD_FUELS[mine].n)}`} · ${esc(roadFuelHint(G).replace(/^[^:]*:\s*/,""))}</div></div>`;}
+    <div class="ps-foot">${car==="none"?"ジムにはまだ車がない · バスで移動":`ジムの車の燃料：${esc(ROAD_FUELS[mine].n)}`} · ${esc(roadFuelHint(G).replace(/^[^:]*:\s*/,""))}</div></div>`;}
 function roadCarKey(G){return G?decorChoice(G,"vehicle"):"none";}
 function roadCarName(k){return k==="none"?ROAD_CAR.none.name:((CAMP_DECOR.vehicle.items[k]||{}).name||k);}
 function roadRiders(G){if(!G)return [];const all=roster(G).filter(f=>!f.injury||f.injury<3);
@@ -78,41 +78,41 @@ function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||road
 
 // ---------- driving scene: lines ----------
 const ROAD_SCENERY={
- north:["The road starts winding up the mountain. Thin mist hangs over the pine tops, cold enough that we close the windows.","Terraced fields step down into the valley, the road signs carrying the Lanna script everyone at camp is used to by now."],
- isan:["Rice fields stretch to the horizon, sugar palms standing far apart. The sky is so wide you can see every whole cloud.","Smoke billows from a roadside grilled-chicken stall, and the smell of sticky rice drifts in through the window."],
- central:["Green rice paddies on both sides, an irrigation canal running beside the road as far as the eye can see.","We pass roadside temples with orange-and-green roofs shining in the sun, souvenir stalls lined up out front."],
- south:["Limestone hills stand in a row, and a jade-green sea peeks out now and then between the rubber trees.","Palm plantations and rubber groves take turns forever. It drizzles for a minute, then the sun comes back out."]};
+ north:["道が山へ向かって曲がりくねり始めた。薄い霧が松の梢をなでていく。寒くて窓を閉めたほどだ","棚田が谷へと段々に下りていく。道の案内板には、もう見慣れたラーンナー文字が添えられている"],
+ isan:["見渡す限りの田んぼ。サトウヤシがぽつぽつと離れて立ち、空が広くて雲がまるごと見える","道沿いの焼き鳥屋から煙がもうもうと上がり、もち米の匂いが窓から入ってきた"],
+ central:["両側に青い稲田。用水路が道と並んで、どこまでも続いている","道沿いの寺を通り過ぎる。橙と緑の屋根が日差しに光り、土産物屋がずらりと並んでいる"],
+ south:["石灰岩の山が一列に並び、ゴム園の合間から青緑の海がときどき顔を出す","ヤシ園とゴム園がどこまでも交互に続く。小雨が一分だけ降って、また日が差した"]};
 const ROAD_CAR_GAG={
- none:"The camp has no vehicle yet, so everyone takes the intercity bus. The seats barely recline and the air con is arctic.",
- songthaew:"The wind whips everyone's hair into a mess and the canvas roof flaps the whole way.",yellowthaew:"The wind whips everyone's hair into a mess and the canvas roof flaps the whole way.",rotdaeng:"Wherever the red truck goes, people flag it down thinking it's a taxi.",
- tuktuk:"The tuk-tuk only seats three. Everyone else follows by bus and keeps complaining on LINE.",
- minibus:"The van hums along with the air con on cold. Two people are asleep before we've even left the province.",bluevan:"The van hums along with the air con on cold. Two people are asleep before we've even left the province.",pinkvan:"Wherever the pink van goes, kids by the road wave the whole way.",
- tourbus:"The camp bus has room to stretch out and a karaoke screen up front. Nobody will let go of the mic.",
- limo:"The limousine is so smooth you can't tell it's moving. The car alongside slows down to stare the whole way.",
- goldvan:"The gold van flashes in the sun so much the car behind keeps its distance. People by the road keep snapping photos."};
+ none:"ジムにはまだ車がないので、みんなで路線バス。座席はほんの少ししか倒れず、冷房は北極みたいに寒い",
+ songthaew:"風が顔に当たって、みんなの髪がぐちゃぐちゃ。屋根の幌が道中ずっとばたばた鳴っていた",yellowthaew:"風が顔に当たって、みんなの髪がぐちゃぐちゃ。屋根の幌が道中ずっとばたばた鳴っていた",rotdaeng:"赤い乗り合いトラックは、どこを走っても客車と間違えられて手を上げられる",
+ tuktuk:"トゥクトゥクに乗れるのは三人だけ。残りは路線バスで追いかけ、ときどきLINEで文句を送ってくる",
+ minibus:"バンは静かに走り、冷房も快適。県を出る前に、もう二人眠ってしまった",bluevan:"バンは静かに走り、冷房も快適。県を出る前に、もう二人眠ってしまった",pinkvan:"ピンクのバンがどこを通っても、道端の子どもたちがずっと手を振ってくれる",
+ tourbus:"ジムのバスは足を伸ばして寝られる広さ。前にはカラオケの画面があり、誰もマイクを手放さない",
+ limo:"リムジンは走っているのがわからないほどなめらか。隣の車が速度を落としてずっと見てくる",
+ goldvan:"金色のバンが日差しを反射して、後ろの車が距離を取るほど。道端の人がときどきスマホで写真を撮る"};
 /* {km} is filled with the distance. Voices follow the heroines' chats: Kati หนู/ค่ะ, Mali มะลิ~, Rin ฉัน/ค่ะ + numbers, Ploy ฉัน/เธอ, Fah ฟ้า/นาย */
 const ROAD_TALK={
- kati:{any:["Manager, sleepy? I'll unwrap a candy for you. The driver has to stay awake!","I wrote down which petrol stations have the cleanest toilets. Let's stop at the next one."],
-  isan:"Grilled chicken… Manager, can we stop for a second? Just one second, really.",south:"The sea!! Manager, it's the sea! …Sorry. I've never been this way before."},
- mali:{any:["Mali packed sticky rice and fried pork for everyone~ No fighting over it.","Shall we sing~? Mali will put on some luk thung."],
-  south:"We're close to Mali's home now~ I can smell the sea. I miss Mom.",north:"So cold~ Can Mali borrow somebody's jacket?"},
- rin:{any:["{km} kilometres. If we hold this speed, we'll arrive seventeen minutes early.","I've summarised the stats for the ring we're heading to. I can read in the car. I don't get carsick. …Probably."],
-  north:"There are thirty-two bends on this stretch. I counted. …Nineteen to go."},
- ploy:{any:["At my old camp I always sat alone on trips. A full car like this is… not bad.","You drive smoothly. I can sleep."],
-  isan:"Everyone says Korat means heavy punches. …I'd rather see where it comes from with my own eyes."},
- fah:{any:["Hey! Put on Fah's song! You have to sing this one while the car's going fast!","Who ate Fah's snacks!! The bag's nothing but crumbs!"],
-  central:"These rice fields look just like Grandma's. …Don't look at me like that, Fah's not homesick!"}};
+ kati:{any:["マネージャー、眠くないですか？飴の包み、むきますね。運転する人は目を覚ましてないと！","トイレがいちばんきれいなガソリンスタンド、メモしてあります。次のスタンドに寄ってくださいね"],
+  isan:"焼き鳥の匂い…マネージャー、ちょっとだけ止まれませんか？本当にちょっとだけです",south:"海！！マネージャー、海です！…すみません、こっちのほうは初めてで"},
+ mali:{any:["みんなの分も、もち米と豚の揚げ物を包んできました～。取り合いはだめですよ","みんなで歌いませんか～？マリがルークトゥンをかけますね"],
+  south:"このへん、もうマリのおうちの近くです～。海の匂いがすると、お母さんに会いたくなっちゃう",north:"寒い～。誰でもいいので、マリに上着を貸してください"},
+ rin:{any:["距離は{km}キロ。この速度を保てば、予定より十七分早く着きます","行き先の会場のデータはまとめてあります。車の中で読めますよ。私は車酔いしません…たぶん"],
+  north:"この区間のカーブは三十二か所です。数えておきました…今、残り十九です"},
+ ploy:{any:["前のジムにいた頃は、移動のたびに一人で黙って座ってた。こうやって大勢で乗るのも…悪くない","運転、落ち着いてるね。安心して眠れる"],
+  isan:"みんな、コラートといえば重いパンチって言うけど…本家は自分の目で見に行ったほうがいいよ"},
+ fah:{any:["あんた！ファーの曲かけてよ！この曲は車が速い時に歌うものなの！","ファーのお菓子食べたの誰！！袋にくずしか残ってない！"],
+  central:"田んぼ、おばあちゃんちみたい…そんな目で見ないでよ。ファー、ホームシックじゃないから！"}};
 const ROAD_SHOTGUN={
- kati:"I really get the front seat? …Then I'll read the map! …Manager, you should've turned left back there.",
- mali:"I get to sit up front with you~ Want Mali to feed you a snack? Say aah~",
- rin:"I'm only in front because I don't get carsick. …No other reason. Really, none.",
- ploy:"Quiet like this is nice. …If you get sleepy, say so. I can take the wheel.",
- fah:"The front seat is Fah's! Got a problem?! …Drive carefully, okay. Not that Fah's scared. Just saying."};
+ kati:"本当に前に座っていいんですか…じゃあ、わたしが地図を見ますね！…マネージャー、さっきのところ左でした",
+ mali:"マネージャーと一緒に前に座れるなんて～。お菓子、食べさせてあげましょうか？あーん～",
+ rin:"前に座るのは車酔いしないからです、それだけですよ…ほかの理由はありません。本当にありません",
+ ploy:"こうやって静かなのもいいね…眠くなったら言って。代わりに運転できるから",
+ fah:"前の席はファーのもの！文句ある！？…安全運転しなさいよね。怖いんじゃないからね、言っただけ"};
 
-const ROAD_STOP=["A stop at a pump halfway. Everyone stretches their legs and Kru Daeng buys canned coffee for the whole car","A stop for khao man gai by the road. The manager falls asleep at the table for five minutes","A stop at a viewpoint for a group photo. Kru Daeng refuses to smile","A stop at the pump toilets, the queue so long the fighters take turns timing it"];
+const ROAD_STOP=["途中でガソリンスタンドに寄り、みんな降りて足を伸ばした。クルー・デーンが全員に缶コーヒーを買ってくれた","道沿いのカオマンガイ屋に寄った。マネージャーはテーブルで五分間、座ったまま眠ってしまった","展望台で休憩。みんなで集合写真を撮った。クルー・デーンはどうしても笑わない","ガソリンスタンドのトイレに寄った。列が長すぎて、選手たちは交代でタイムを計っていた"];
 function roadLines(S){const P=S.plan,D=P.D,r=D.r,rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],L=[];
-  L.push({n:"nar",t:`${roadCarName(P.car)} of Sirichai Camp sets off in ${S.time==="night"?"the afternoon":"the small hours"}, heading for ${D.name}, ${D.km} km away.`});
-  if(P.car!=="none"&&P.band!=="mid")L.push({n:"nar",t:`${P.ft==="ev"?`Stopped to charge, per unit ${fmt(P.price)}`:`Stopped to fill up with ${(ROAD_FUELS[P.ft]||ROAD_FUELS.diesel).n} per litre ${fmt(P.price)}`} ${P.band==="high"?"— so pricey this week the manager lets out a long sigh":P.band==="cheap"?"— cheaper than last week, everyone cheers":"— a normal price, nobody complains"}`});
+  L.push({n:"nar",t:`${roadCarName(P.car)}はシリチャイジムの車。出発は${S.time==="night"?"昼過ぎ":"夜明け前"}、行き先は${D.name}、距離 ${D.km}キロ`});
+  if(P.car!=="none"&&P.band!=="mid")L.push({n:"nar",t:`${P.ft==="ev"?`充電に寄る。1kWhあたり ${fmt(P.price)}`:`給油に寄る：${(ROAD_FUELS[P.ft]||ROAD_FUELS.diesel).n}、1リットル ${fmt(P.price)}`} ${P.band==="high"?" 今週は高くて、マネージャーが長いため息をついた":P.band==="cheap"?" 先週より安くて、みんな歓声を上げた":" いつもの値段。文句を言う人はいない"}`});
   L.push({n:"nar",t:ROAD_CAR_GAG[P.car]||ROAD_CAR_GAG.minibus});
   L.push({n:"nar",t:pick(ROAD_SCENERY[r])});
   const ids=S.riders.filter(id=>ROAD_TALK[id]);
@@ -120,11 +120,11 @@ function roadLines(S){const P=S.plan,D=P.D,r=D.r,rng=mulberry32(S.seed),pick=a=>
   const others=ids.filter(id=>id!==S.front);for(let i=others.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[others[i],others[j]]=[others[j],others[i]];}
   /* v1.91.82 (Man): the talk in the car runs as long as the road — a short hop gets one chat, the far south up to four, with a rest stop on the long hauls */
   const nTalk=D.km<250?1:D.km<700?2:D.km<1200?3:4,hrs=Math.max(1,Math.round(D.km/75));
-  L.push({n:"nar",t:`Distance ${D.km} km · about ${hrs} hours`});
+  L.push({n:"nar",t:`距離 ${D.km}km · 運転 約${hrs}時間`});
   others.slice(0,nTalk).forEach((id,i)=>{const T=ROAD_TALK[id],own=T[r],used=L.map(x=>x.t);let t=(own&&i===0&&rng()<.6?own:pick(T.any));if(used.includes(t.replace("{km}",D.km)))t=pick(T.any);L.push({n:id,t:t.replace("{km}",D.km)});
     if(i===1&&D.km>=700)L.push({n:"nar",t:pick(ROAD_STOP)});if(i===2&&D.km>=1200)L.push({n:"nar",t:pick(ROAD_SCENERY[r])});});
-  if(S.wet)L.push({n:"nar",t:"The rain pours so hard the wipers can't keep up. Nobody in the car says a word."});
-  L.push({n:"nar",t:S.time==="night"?`The lights of ${D.name} glow up ahead. Only a few more kilometres to the hotel.`:`A "Welcome to ${D.name}" sign slides past on the right. The ring is only a few kilometres away.`,sign:1});
+  if(S.wet)L.push({n:"nar",t:"雨が激しく、ワイパーが追いつかない。車内の全員が息をひそめた"});
+  L.push({n:"nar",t:S.time==="night"?`街の灯り：${D.name} が前に見えてきた。宿まであと数キロだ`:`「ようこそ ${D.name}」の看板が右を通り過ぎた。会場まであと数キロだ`,sign:1});
   return L;}
 
 // ---------- driving scene: drawing (320×180 units, ×2 on canvas, like the camp) ----------
@@ -150,7 +150,7 @@ function roadDraw(ctx,S,t){const F=decorPainter(ctx,RS),dim=ROAD_DIM[S.wet?"wet"
   for(let i=0;i<4;i++){const x=wrapX(i*90+20-dist,360)-20;P(x,125,3,9,"#f2f2f2");P(x,125,3,2,"#c8283c");}
   // welcome sign rolls in for the last line
   if(S.signAt!=null){const sx=RW+10-(t-S.signAt)*v/1000;if(sx>-110){P(sx+6,100,2.5,34,"#6a6a72");P(sx+91,100,2.5,34,"#6a6a72");F.box(sx,74,100,28,dk("#2c5fb3"),"#120c1c",dk("#5a8ae0"));F(sx+2,76,96,.5,dk("#f2f2f2"));F(sx+2,99.5,96,.5,dk("#f2f2f2"));
-    F.text("Welcome to",sx+50,82.5,6,dk("#ffffff"));F.text(S.plan.D.name,sx+50,93,S.plan.D.name.length>9?6:7.5,dk("#ffe9a0"));}}
+    F.text("ようこそ",sx+50,82.5,6,dk("#ffffff"));F.text(S.plan.D.name,sx+50,93,S.plan.D.name.length>9?6:7.5,dk("#ffe9a0"));}}
   // the camp's own car (or the public bus)
   roadCar(F,S,t,dk);
   // puffs behind the car
@@ -193,7 +193,7 @@ const ROAD_LAYERS={
 function roadCar(F,S,t,dk){const k=S.plan.car,bob=Math.sin(t/90)>.6?-.5:0,ctx=F.ctx;
   if(k==="none"){const x=S.carX-34,y=140+bob,ol="#120c1c";F.shadow(x+34,y+27,36,2.5);
     F.box(x,y,68,22,dk("#f2f2f2"),ol);F(x,y+13,68,3,dk("#2c5fb3"));F(x,y+16.5,68,1,dk("#c8283c"));for(let i=0;i<6;i++)F(x+3+i*9.5,y+3,8,7,dk("#2c3a4a"));F(x+60,y+3,7,9,dk("#2c3a4a"));
-    F.text("Bus",x+30,y+19.5,3.4,dk("#2c5fb3"));for(const wx of [x+9,x+54]){F.disc(wx,y+22,4,ol);F.disc(wx,y+22,2.2,"#9aa0aa");}if(S.time==="night")F.glow(x+74,y+16,18,"rgba(255,240,180,.35)");return;}
+    F.text("バス",x+30,y+19.5,3.4,dk("#2c5fb3"));for(const wx of [x+9,x+54]){F.disc(wx,y+22,4,ol);F.disc(wx,y+22,2.2,"#9aa0aa");}if(S.time==="night")F.glow(x+74,y+16,18,"rgba(255,240,180,.35)");return;}
   const CX={songthaew:253,rotdaeng:253,yellowthaew:253,minibus:253,pinkvan:253,bluevan:253,tuktuk:259,tourbus:246,limo:249,goldvan:253}[k]||253;
   ctx.save();ctx.translate(S.carX*RS,(166+bob)*RS);ctx.scale(1.3,1.3);ctx.translate(-CX*RS,-178*RS);
   decorVehicle(null,{decor:{vehicle:k},decorUnlocks:{vehicle:[k]}},t,F);
@@ -217,40 +217,40 @@ const ROAD={st:null,
     if(a==="front"){S.front=S.front===v?null:v;return this.draw();}
     if(a==="region"){S.region=v;return this.draw();}if(a==="time"){S.time=v;return this.draw();}if(a==="wet"){S.wet=!S.wet;return this.draw();}if(a==="car"){S.car=v;return this.draw();}
     if(a==="go"){if(S.demo){const dk=Object.keys(ROAD_DEST).find(k=>ROAD_DEST[k].r===S.region&&ROAD_DEST[k].final);return this.drive(roadPlan(G,dk,S.car),S.time,S.wet);}
-      const P=S.opts.plan||roadPlan(G,S.dest,S.car);if(S.opts.charge!==false&&!S.opts.paid){if(G.cash<P.total){toast("Not enough money for the trip");return;}G.cash-=P.total;}
+      const P=S.opts.plan||roadPlan(G,S.dest,S.car);if(S.opts.charge!==false&&!S.opts.paid){if(G.cash<P.total){toast("移動費が足りない");return;}G.cash-=P.total;}
       const w=G?gameWeek(G):1,rr=mulberry32((G.seed||1)+w*13)(),D=P.D,wetW=((w-1)%52)+1>=20&&((w-1)%52)+1<=40;
       return this.drive(P,D.km>=1100?"night":D.km>=600?"dusk":"day",wetW&&rr<(D.r==="south"?.5:.3));}},
-  sheetHTML(P,S){const band={cheap:["cheap","cheap"],mid:["ふつう","mid"],high:["pricey","high"]}[P.band],pos=Math.max(4,Math.min(96,50+(P.price/(ROAD_FUELS[P.ft]||ROAD_FUELS.diesel).base-1)*250)),U=P.unit||"litre";
+  sheetHTML(P,S){const band={cheap:["安い","cheap"],mid:["ふつう","mid"],high:["高い","high"]}[P.band],pos=Math.max(4,Math.min(96,50+(P.price/(ROAD_FUELS[P.ft]||ROAD_FUELS.diesel).base-1)*250)),U=P.unit||"リットル";
     const row=(a,b)=>`<div class="kv-row"><span>${a}</span><span>${b}</span></div>`;
-    return `<div class="rd-car"><b>${esc(roadCarName(P.car))}</b><small>${P.car==="none"?"The camp has no vehicle yet · everyone buys a bus ticket":`${esc((ROAD_FUELS[P.ft]||ROAD_FUELS.diesel).n)} · ${P.C.kmL} km/${U} · seats ${P.C.seats}人${P.C.fast?" · strong, gets there sooner":""}`}</small></div>
+    return `<div class="rd-car"><b>${esc(roadCarName(P.car))}</b><small>${P.car==="none"?"ジムにはまだ車がない · みんなでバスの切符を買う":`${esc((ROAD_FUELS[P.ft]||ROAD_FUELS.diesel).n)} · ${P.C.kmL} km/${U} · 定員 ${P.C.seats}人${P.C.fast?" · 馬力があり、早く着く":""}`}</small></div>
      <div class="rd-fuel ${band[1]}"><span class="rd-pump">⛽</span><div class="rd-gauge"><i style="left:${pos}%"></i></div><b>${fmt(P.price)}/${U} · ${band[0]}</b></div>
      ${G?`<p class="meta center">${roadFuelHint(G)}</p>`:""}
-     <div class="px rd-bill">${P.fuel?row(`${P.ft==="ev"?"Electricity":"Fuel"} (round trip ${P.rt.toLocaleString("en-US")} km · ${Math.round(P.litres)} ${U})`,fmt(P.fuel)):""}${P.toll?row("Tolls",fmt(P.toll)):""}
-      ${P.bus?row(`Bus tickets ${P.onBus}人${P.car!=="none"?" (not enough seats)":""}`,fmt(P.bus)):""}${P.lodge?row(`Lodging ${P.nights} night(s)`,fmt(P.lodge)):""}${row(`Food ${P.people}人`,fmt(P.food))}
-      <div class="kv-row rd-total"><span>Total</span><b class="goldt">${fmt(P.total)}</b></div></div>
-     <p class="meta center">Road fatigue +${P.fat} each ${P.nights?` · stay ${P.nights} night(s)`:" · day trip"}</p>`;},
+     <div class="px rd-bill">${P.fuel?row(`${P.ft==="ev"?"電気代":"燃料代"}（往復 ${P.rt.toLocaleString("en-US")}km · ${Math.round(P.litres)} ${U})`,fmt(P.fuel)):""}${P.toll?row("高速料金",fmt(P.toll)):""}
+      ${P.bus?row(`バスの切符 ${P.onBus}人${P.car!=="none"?"（車に乗りきれない）":""}`,fmt(P.bus)):""}${P.lodge?row(`宿泊 ${P.nights}晩`,fmt(P.lodge)):""}${row(`食費 ${P.people}人`,fmt(P.food))}
+      <div class="kv-row rd-total"><span>合計</span><b class="goldt">${fmt(P.total)}</b></div></div>
+     <p class="meta center">移動の疲労 +${P.fat}/人${P.nights?` · 泊数 ${P.nights}晩`:" · 日帰り"}</p>`;},
   frontHTML(S){const ids=S.riders.filter(id=>ROAD_SHOTGUN[id]);if(!ids.length||(S.car==="none"))return "";
-    return `<p class="meta center">Who rides shotgun?</p><div class="mbpick">${ids.map(id=>`<button class="mbf ${S.front===id?"on":""}" data-rd="front" data-v="${id}"><img src="${faceSrc(id,"happy","casual")}" alt=""><small>${esc(G&&G.F[id]?G.F[id].name:id)}</small></button>`).join("")}</div>`;},
+    return `<p class="meta center">助手席に座るのは？</p><div class="mbpick">${ids.map(id=>`<button class="mbf ${S.front===id?"on":""}" data-rd="front" data-v="${id}"><img src="${faceSrc(id,"happy","casual")}" alt=""><small>${esc(G&&G.F[id]?G.F[id].name:id)}</small></button>`).join("")}</div>`;},
   draw(){const S=this.st,el=this.el();if(!S)return;
     if(S.phase==="sheet"){const P=S.opts.plan||roadPlan(G,S.dest,S.car),D=P.D,poor=!S.opts.paid&&S.opts.charge!==false&&G.cash<P.total;
-      el.innerHTML=`<div class="mbox px"><h2>🚐 Trip to ${esc(D.name)}</h2><p class="meta center">${ROAD_REGION[D.r].name} · ${D.km} km ${D.final?" · regional title ring":""}</p>
+      el.innerHTML=`<div class="mbox px"><h2>🚐 出発 ▸ ${esc(D.name)}</h2><p class="meta center">${ROAD_REGION[D.r].name} · ${D.km} km${D.final?" · 地方王座戦の会場":""}</p>
        ${this.sheetHTML(P,S)}${this.frontHTML(S)}
-       ${S.opts.paid?`<p class="meta center">${S.opts.sponsor?"NAGA Energy Drink covers travel for camps in a regional title fight":"Travel cost already paid when you planned the trip"}</p><div class="mfoot roadbtns"><button class="btn primary" data-rd="go">Set off ▸</button></div></div>`
-        :`<div class="mfoot roadbtns"><button class="btn" data-rd="close">Not now</button><button class="btn primary" data-rd="go" ${poor?"disabled":""}>${poor?"お金が足りない":`Set off · ${fmt(P.total)}`}</button></div></div>`}`;return;}
+       ${S.opts.paid?`<p class="meta center">${S.opts.sponsor?"地方王座に挑むジムの移動費は、ナーガ・エナジードリンクが負担":"移動費は計画の時に支払い済み"}</p><div class="mfoot roadbtns"><button class="btn primary" data-rd="go">出発 ▸</button></div></div>`
+        :`<div class="mfoot roadbtns"><button class="btn" data-rd="close">あとで</button><button class="btn primary" data-rd="go" ${poor?"disabled":""}>${poor?"お金が足りない":`出発 · ${fmt(P.total)}`}</button></div></div>`}`;return;}
     if(S.phase==="demo"){const cars=["none",...Object.keys(CAMP_DECOR.vehicle.items).filter(k=>k!=="none"&&ROAD_CAR[k])];
       const dk=Object.keys(ROAD_DEST).find(k=>ROAD_DEST[k].r===S.region&&ROAD_DEST[k].final),P=roadPlan(G,dk,S.car);
       const seg=(a,list,cur)=>`<div class="rd-seg">${list.map(([k,n])=>`<button class="btn sm ${k===cur?"primary":""}" data-rd="${a}" data-v="${k}">${n}</button>`).join("")}</div>`;
-      el.innerHTML=`<div class="mbox px"><h2>🚐 Driving scene preview</h2><p class="meta center">Free · see the scene and compare each vehicle's trip cost</p>
+      el.innerHTML=`<div class="mbox px"><h2>🚐 運転シーンの試し見</h2><p class="meta center">お金はかからない · 場面の確認と、車ごとの移動費の比較用</p>
        ${seg("region",Object.entries(ROAD_REGION).map(([k,R])=>[k,R.tag]),S.region)}
-       ${seg("time",[["day","Day"],["dusk","Dusk"],["night","Night"]],S.time)}
-       <div class="rd-seg"><button class="btn sm ${S.wet?"primary":""}" data-rd="wet">🌧 Rain</button></div>
+       ${seg("time",[["day","昼"],["dusk","夕方"],["night","夜"]],S.time)}
+       <div class="rd-seg"><button class="btn sm ${S.wet?"primary":""}" data-rd="wet">🌧 雨</button></div>
        ${seg("car",cars.map(k=>[k,roadCarName(k)]),S.car)}
-       <p class="meta center">Sample trip cost to ${esc(ROAD_DEST[dk].name)} (${ROAD_DEST[dk].km} km)</p>${this.sheetHTML(P,S)}${this.frontHTML(S)}
-       <div class="mfoot roadbtns"><button class="btn" data-rd="close">Close</button><button class="btn primary" data-rd="go">Set off ▸</button></div></div>`;return;}
+       <p class="meta center">移動費の例 ▸ ${esc(ROAD_DEST[dk].name)} (${ROAD_DEST[dk].km}km）</p>${this.sheetHTML(P,S)}${this.frontHTML(S)}
+       <div class="mfoot roadbtns"><button class="btn" data-rd="close">閉じる</button><button class="btn primary" data-rd="go">出発 ▸</button></div></div>`;return;}
     if(S.phase==="drive"){const L=S.lines[S.i],who=L.n!=="nar"&&(G&&G.F[L.n]?G.F[L.n].name:({kati:"カティ",mali:"マリ",rin:"リン",ploy:"プロイ",fah:"ファー"})[L.n]||L.n);
-      el.innerHTML=`<div class="mplay rd-play"><div class="mhud"><b>🚐 ${esc(S.plan.D.name)}</b><span>${ROAD_REGION[S.plan.D.r].name}</span><button class="btn sm" data-rd="skip">Skip ▸▸</button></div>
+      el.innerHTML=`<div class="mplay rd-play"><div class="mhud"><b>🚐 ${esc(S.plan.D.name)}</b><span>${ROAD_REGION[S.plan.D.r].name}</span><button class="btn sm" data-rd="skip">スキップ ▸▸</button></div>
        <canvas id="rdcv" width="${RW*RS}" height="${RH*RS}"></canvas>
-       <div class="rd-say px ${L.n==="nar"?"nar":""}">${who?`<img src="${faceSrc(L.n,"happy","casual")}" alt=""><div><b>${esc(who)}</b><p>${esc(L.t)}</p></div>`:`<p>${esc(L.t)}</p>`}<small>${S.i+1}/${S.lines.length} · tap to continue</small></div></div>`;
+       <div class="rd-say px ${L.n==="nar"?"nar":""}">${who?`<img src="${faceSrc(L.n,"happy","casual")}" alt=""><div><b>${esc(who)}</b><p>${esc(L.t)}</p></div>`:`<p>${esc(L.t)}</p>`}<small>${S.i+1}/${S.lines.length} · タップして進む</small></div></div>`;
       const cv=document.getElementById("rdcv");S.x=cv.getContext("2d");}},
   drive(P,time,wet){const S=this.st;S.phase="drive";S.plan=P;S.time=time;S.wet=!!wet;S.r=P.D.r;S.v=60;S.carX=150;S.seed=((G&&G.seed)||7)+(G?gameWeek(G):0)*7+P.D.km;
     S.lines=roadLines(S);S.i=0;S.signAt=null;S.t0=performance.now();S.lineAt=S.t0;try{AU.startMusic&&AU.startMusic("date");}catch(e){}

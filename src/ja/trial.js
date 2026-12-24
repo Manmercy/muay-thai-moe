@@ -4,27 +4,27 @@
 const TRIAL_SLOT="t";
 const trialOn=()=>{try{return regionOn()&&(REGION_LIVE||/regiondev/.test(location.hash||""));}catch(e){return false;}};
 const trialSave=()=>{try{return loadSlot(TRIAL_SLOT);}catch(e){return null;}};
-{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"Try the Four Regions",s:s?`In progress · Year ${s.season||1} 週 ${s.week||1}`:"Camp ready to fight, start right away",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
+{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"四地方の戦いを試す",s:s?`途中のデータ · 年目：${s.season||1} 第${s.week||1}週`:"ジムの準備は万全。すぐに始められる",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
  const _g=twGo;twGo=function(k){if(k!=="trial"){_g(k);return;}if(!trialOn())return;
-  if(trialSave())UI.modal={type:"confirm",title:"Try the Four Regions",text:"You have a game in progress. Continue it, or start over? (Your main saves are not affected.)",ok:"続きから",yes:"trialcont",no:"Start over",noAct:"trialnew"};
+  if(trialSave())UI.modal={type:"confirm",title:"四地方の戦いを試す",text:"途中のゲームがあります。続けますか、最初から始めますか？（メインのセーブとは関係ありません）",ok:"続きから",yes:"trialcont",no:"最初から",noAct:"trialnew"};
   else{trialNew();return;}render();};}
 function trialEnter(){UI.slot=TRIAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};try{AU.resume();}catch(e){}}
-function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("Opening the camp…");
+function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("ジムを開いています…");
   Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
     playScene(trialIntro(),()=>{playScene(rgGala(G),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
-  }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("Could not open the trial. Please try again.");});}
-const trialIntro=()=>[{n:"nar",t:"Sirichai Camp, Chiang Mai · Year 4, the first morning after the invitation came"},
- {n:"coach",t:"Welcome, Manager. We just won the province title, and now we are invited to the big one: fighting our way around all four regions of Thailand."},
- {n:"kati",f:"happy",l:"train",t:"I'm Kati! Grandpa Chai's granddaughter. This is his camp. I'm ready!"},
- {n:"mali",f:"happy",l:"train",t:"I'm Mali~ Best smile in the camp. Good kicks, too!"},
- {n:"rin",f:"happy",l:"train",t:"Rin. I watch every opponent's tape and write it all in my black notebook."},
- {n:"ploy",f:"happy",l:"train",t:"Ploy. The oldest one here. Ask me anything."},
- {n:"fah",f:"happy",l:"train",t:"Fah! The best in this camp. Remember the name!"},
- {n:"coach",t:"Pick a province, pick a fighter, end the week. That's all it takes to get the van moving. The rest you learn on the road."}];
+  }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("お試しモードを開けませんでした。もう一度お試しください");});}
+const trialIntro=()=>[{n:"nar",t:"チェンマイのシリチャイジム · 4年目、招待状が届いた次の朝"},
+ {n:"coach",t:"ようこそ、マネージャー。うちのジムは県王者になったばかりだ。今度は大きな戦いに招かれた。全国四つの地方を回って戦うぞ"},
+ {n:"kati",f:"happy",l:"train",t:"カティです！ジムを作ったチャイじいちゃんの孫です。準備できてます！"},
+ {n:"mali",f:"happy",l:"train",t:"マリです～。ジムでいちばん笑顔が得意です。キックも得意ですよ"},
+ {n:"rin",f:"happy",l:"train",t:"リンです。対戦相手の映像は全員分見て、全部黒いノートに書いています"},
+ {n:"ploy",f:"happy",l:"train",t:"プロイ。ここではいちばん年上。何でも聞いて"},
+ {n:"fah",f:"happy",l:"train",t:"ファー！ジムでいちばん強いの。名前、覚えときなさい！"},
+ {n:"coach",t:"県を選んで、戦う選手を選んで、週を終える。それだけで車は出る。残りは道の上で覚えろ"}];
 if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>trialNew(),
- trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save cannot be opened in this version");return;}G=s;G.trial=1;trialEnter();withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
+ trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("このセーブは、このバージョンでは開けません");return;}G=s;G.trial=1;trialEnter();withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
-{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>Trying the Four Regions</b><small>Saved apart from your main game. Come back any time.</small></span><button class="btn sm" data-act="trialexit">Back to title</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
+{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>四地方の戦いをお試し中</b><small>メインのセーブとは別に保存。続きからまた遊べる</small></span><button class="btn sm" data-act="trialexit">最初の画面へ</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
 if(typeof ACT!=="undefined")ACT.trialexit=()=>{save();UI.modal=null;UI.slot=null;ACT.restart();};

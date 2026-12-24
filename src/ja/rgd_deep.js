@@ -18,212 +18,212 @@ const rdChatSeen=(G,c,id)=>!!(G.chatSeen&&Array.isArray(G.chatSeen[c])&&G.chatSe
 /* ---------- chats ---------- */
 const RD_CHATS={
  baibua:{id:"bbx_smile",need:G=>rdIn(G,"baibua")&&rdWk(G,"baibua")>=3&&rdB(G,"baibua")>=40&&!!(G.seen&&G.seen.bbx_hint),x:[
-  ["At home I've stood at the spa's front desk since I was fifteen. 'Hello, welcome.' Over a hundred times a day.",[["Standing all day?",1,"Nine in the morning to six in the evening. Weekends too."],["You must be good at smiling.",2,"…I smile until my cheeks cramp. At night I have to massage my own cheeks."],["Sounds like an easy job.",0,"…Yes. Easy."]]],
-  ["A customer threw a cold towel in my face for waiting too long. I still smiled and said sorry to him.",[["You did nothing wrong at all.",2,"…Mum says a spa family's daughter has to be sweet. She isn't unkind. She just wants the customers to love me."],["He was awful.",1,"That day I kicked the bag behind the house until it split."],["Customers come in all kinds.",0,"…はい"]]],
-  ["Sometimes I wonder. The one who smiles at the counter, or the one who shouts in the ring. Which is me?",[["We'll find the answer slowly, together.",2,"…I still don't know. But asking you makes it a little lighter."],["It's both of them.",1,"…Maybe."],["Maybe you're overthinking it.",0,"…Sorry."]]]]},
+  ["家にいた頃は、十五歳からスパの受付に立っていました。いらっしゃいませ、ようこそ。一日に百回以上",[["一日じゅう立ってたの？",1,"朝九時から夕方六時までです。土日も"],["きっと笑顔が上手なんだね",2,"…笑いすぎて頬がつりました。夜は自分で頬をもんでました"],["楽な仕事だね",0,"…はい。楽です"]]],
+  ["待たされたからって、おしぼりを顔に投げつけたお客さんがいて。それでも私、笑って謝ったんですよ",[["君は何も悪くないよ",2,"…母が、スパの家の娘はやさしくしていなさいって。意地悪じゃないんです。お客さんに私を好きになってほしかっただけで"],["ひどい人だ",1,"その日は、家の裏でサンドバッグを破れるまで蹴りました"],["いろんなお客さんがいるからね",0,"…はい"]]],
+  ["ときどき、わからなくなるんです。受付で笑っている私と、リングで叫んでいる私。どっちが私なのかなって",[["ゆっくり、一緒に答えを探そう",2,"…はい。まだわからないけど、マネージャーさんに聞いてもらったら、少し軽くなりました"],["どっちもだよ",1,"…そうかもしれませんね"],["考えすぎじゃない？",0,"…すみません"]]]]},
  tabtim:{id:"ttx_enough",need:G=>rdIn(G,"tabtim")&&rdWk(G,"tabtim")>=3&&rdB(G,"tabtim")>=40&&!!(G.seen&&G.seen.ttx_hint),x:[
-  ["Manager, if someone's a regional champion and still feels like she's rubbish, is that normal?",[["It's normal. Good fighters often think that.",2,"…Really? I thought I was the only weird one."],["Bad at what?",1,"Left kick half a beat slow, lead punch too light, footwork like a buffalo ploughing a field. I have a list, haha."],["You're amazing.",0,"Haha, you sound like my mum."]]],
-  ["There are a dozen fighters in Isan better than me who just didn't enter. Nil says a regional belt is just a regional belt.",[["He's wrong.",1,"…I know. But that line rings in my head every time I win."],["Then how far do you want to go?",2,"The national top! I want the whole country to know what the Orange Cat's kick is like."],["Don't listen to him.",0,"Haha, I already listened."]]],
-  ["But don't tell anyone, manager. Everyone thinks Tabtim never gets stressed.",[["I promise, jao.",2,"…Thanks. In this camp only you know."],["Why keep it to yourself?",1,"Because I'm the one who makes everyone laugh. If I'm stressed, the long table goes quiet."],["You can tell me when you're stressed.",1,"…I just did, haha."]]]]},
+  ["マネージャーさん。地方王者になっても、自分がへっぽこだって思うの、これって普通？",[["普通だよ。強い人ほどそう思うんだ",2,"…そうなの？あたしだけ変なのかと思ってた"],["どこがへっぽこなの？",1,"左の蹴りは半拍遅いし、ジャブは軽いし、足さばきは田んぼを耕す水牛。リストがあるんだよ、あはは"],["すごく強いのに",0,"あはは、母ちゃんみたいなこと言うね"]]],
+  ["イサーンには、あたしより強いのに大会に出てない人が、まだ何十人もいるんだ。ニン兄ちゃんが、地方のベルトなんてただの地方のベルトだって",[["それは違うよ",1,"…わかってる。でも勝つたびに、その言葉が頭の中で鳴るんだ"],["どこまで行きたい？",2,"全国！茶トラ猫キックがどんなものか、国じゅうに見せてやるんだ！"],["気にしなくていいよ",0,"あはは、もう聞いちゃったよ"]]],
+  ["でも、誰にも言わないでね。みんな、タプティムは悩まないって思ってるから",[["約束する",2,"…ありがと。このジムで知ってるの、マネージャーさんだけだよ"],["どうして隠すの？",1,"だって、みんなを笑わせるのがあたしの役だから。あたしが落ち込んだら、長いテーブルが静かになっちゃう"],["つらいときは言ってね",1,"…今、言ったじゃん。あはは"]]]]},
  alicia:{id:"alx_choose",need:G=>rdIn(G,"alicia")&&rdWk(G,"alicia")>=3&&rdB(G,"alicia")>=40&&!!(G.seen&&G.seen.alx_hint),x:[
-  ["You know, every interview has the same question: 'If you had to choose between the band and boxing, which would it be?'",[["What do you say?",2,"I say I don't choose. And the headline always says 'Alicia still can't decide'."],["How often do they ask?",1,"Sixty-one times. I counted."],["Just pick one and be done.",0,"…That's exactly what they say."]]],
-  ["Nobody asks a singer who loves cooking to choose. But when it's a woman who boxes, everyone rushes her to choose.",[["Because you're too good at both.",2,"…Huh. That's a new answer. Let me write it down for the next interview."],["That's really unfair.",1,"Not fair at all. But I'll make it look normal."],["Maybe they worry about your health.",1,"For some of them, yes. I know."]]],
-  ["Some nights I finish singing at one and have to get up to train at five. I secretly think too that it'd be easier with just one.",[["Thinking it doesn't mean you lost.",2,"…Thank you. I was afraid that just thinking it meant I'd given up."],["Which one would you keep?",0,"…No. I don't want only one. I'm just tired."],["Tell me when you're tired.",2,"Deal. But you have to pick up at one in the morning."]]]]},
+  ["知ってますか？インタビューでは毎回、同じことを聞かれるんです。「バンドとムエタイ、どちらかを選ぶなら？」って",[["何て返したの？",2,"選びません、って答えると、見出しはいつも「アリシア、まだ決められず」になるんです"],["どのくらい聞かれるの？",1,"六十一回です。数えてます"],["さっと選べば終わりだよ",0,"…That's exactly what they say."]]],
+  ["料理好きの歌手には、誰も選べなんて言わない。でもムエタイをする女の子には、みんなすぐ選ばせたがるんです",[["二つとも、うますぎるからだよ",2,"…ふふ、その答え、新しいですね。次のインタビュー用にメモしておきます"],["それは不公平だね",1,"Not fair at all. でも、おかしくないって思わせてみせます"],["体を心配してるんだよ",1,"そういう人もいます。わかってます"]]],
+  ["歌い終わるのが夜中の一時で、朝五時から練習っていう日もあって。私もこっそり思うんです、一つだけなら楽だったのにって",[["思うだけなら、負けじゃない",2,"…ありがとうございます。思っただけで、もう負けなんじゃないかって怖かったんです"],["どっちを残したい？",0,"…いいえ。一つにしたいんじゃないんです。ただ、疲れただけ"],["疲れたら、話してよ",2,"Deal. でも、夜中の一時でも電話に出てくださいね"]]]]},
  chaba:{id:"cbx_friends",need:G=>rdIn(G,"chaba")&&rdWk(G,"chaba")>=3&&rdB(G,"chaba")>=40&&!!(G.seen&&G.seen.cbx_hint),x:[
-  ["…Karaoke. How do you sing it?",[["Pick a song and sing along with the screen.",1,"…That's all? Not hard."],["You've never been?",2,"…Never."],["Why do you ask?",1,"…Nothing."]]],
-  ["As a kid, up at four, out on the boat with Dad, back to train, train again in the evening. School friends went to the night market on Fridays. Chaba never went.",[["Nobody invited you?",2,"…They asked once. Chaba said she was busy. Then nobody asked again."],["That's a tiring life.",1,"…Not tired. Used to it."],["A night market is just a market.",0,"…Mm."]]],
-  ["Mali cried today. Chaba asked why she was crying and she cried harder. …Chaba said the wrong thing again, didn't she?",[["Not wrong, but try asking 'Are you okay?'",2,"…'Are you okay.' …Got it."],["Mali probably wanted a hug more.",2,"…Hugs. Chaba isn't good at hugs. Is three seconds enough?"],["Forget it.",0,"…Mm."]]]]}};
+  ["…カラオケって、どうやって歌うの",[["曲を選んで、画面を見ながら歌うんだよ",1,"…それだけ。簡単だね"],["行ったことないの？",2,"…ない"],["どうして聞くの？",1,"…なんでもない"]]],
+  ["子どもの頃は四時に起きて、お父さんと船に乗って、帰ったら練習、夕方もまた練習。学校の友達は金曜に市場へ行ってた。私は行ったことない",[["誰も誘ってくれなかった？",2,"…一度だけ。時間がないって言ったら、もう誰も誘わなくなった"],["大変だったね",1,"…大変じゃない。慣れてる"],["市場なんて、ただの市場だよ",0,"…うん"]]],
+  ["今日、マリが泣いてた。なんで泣いてるのって聞いたら、もっと泣いた。…私、また言い方まちがえた？",[["まちがってないよ。でも「大丈夫？」って聞いてみて",2,"…大丈夫？ …覚えた"],["抱きしめてほしかったんじゃないかな",2,"…抱きしめる。私、苦手。三秒でいい？"],["気にしなくていいよ",0,"…うん"]]]]}};
 
 /* ---------- scenes ---------- */
 const RD_EV=[
 /* ===== Baibua ===== */
  {id:"bbx_hint",look:"fight",bg:"gym",pri:22,when:G=>rdIn(G,"baibua")&&rdWk(G,"baibua")>=2&&rdGo(G),steps:[rdMk,
-  {n:"nar",t:"Thursday-afternoon sparring. Baibua and Kati are in the ring. Kati mistimes a kick."},
-  {n:"baibua",f:"angry",t:"Come on! Is that all? Again!"},
-  {n:"nar",t:"It's loud enough that the kids hitting bags all turn at once. Baibua steps in again, an elbow missing Kati's chin by a hair."},
-  {n:"nar",t:"The bell ends the round. Baibua ducks through the ropes and bows to Kati at once."},
-  {n:"baibua",f:"flustered",t:"Sorry, sorry! Does it hurt? Want some cold water? I'll get it."},
-  {n:"kati",f:"surprised",t:"Wait, who was that just now?"},
-  {n:"baibua",f:"happy",t:"It was me… I think."},
-  {n:"nar",t:"Baibua laughs softly and goes for water, but the hand holding the glass is still shaking."}]},
+  {n:"nar",t:"木曜の午後のスパーリング。リングの上はバイブアとカティ。カティの蹴りが一度、空を切った"},
+  {n:"baibua",f:"angry",t:"来なさいよ！その程度！？もう一発！"},
+  {n:"nar",t:"その声が大きくて、サンドバッグを叩いていた子たちが一斉に振り向いた。バイブアが踏み込み、ヒジがカティのあごをかすめる"},
+  {n:"nar",t:"終わりのゴング。バイブアはロープをくぐって出てくると、すぐカティに頭を下げた"},
+  {n:"baibua",f:"flustered",t:"すみません、すみません。痛くないですか、お水いりますか、私、取ってきます"},
+  {n:"kati",f:"surprised",t:"待って、さっきの、誰？"},
+  {n:"baibua",f:"happy",t:"私です …たぶん"},
+  {n:"nar",t:"バイブアは小さく笑って、水を取りに行った。でも、コップを持つ手はまだ震えていた"}]},
  {id:"bbx_two",look:"casual",bg:"night",pri:22,when:G=>rdIn(G,"baibua")&&rdWk(G,"baibua")>=6&&rdB(G,"baibua")>=50&&!!(G.seen&&G.seen.bbx_hint)&&rdChatSeenAny(G,"baibua","bbx_smile")&&rdGo(G),steps:[rdMk,
-  {n:"nar",t:"Baibua's latest fight clip is all over the feed, the moment she shouts at her opponent cut into a loop."},
-  {n:"nar",t:"Top comment: 'Rough as a man, not cute at all.' Second: 'Different person in and out of the ring. Fake much?'"},
-  {n:"nar",t:"That evening Baibua's mother calls. You hear her through the speaker as you pass the room."},
-  {n:"nar",t:"'A customer at the spa saw the clip and asked if that was our Bua from the front desk. I said yes… When you come down from the ring, come back as our Bua, all right?'"},
-  {n:"baibua",f:"happy",l:"casual",t:"Yes, Mum. I know."},
-  {n:"nar",t:"Ten at night, the dressing-room light is still on. You see Baibua at the mirror, giving the spa-counter smile, then the ring face, back and forth."},
-  {n:"baibua",f:"surprised",l:"casual",t:"…Manager, I'm not doing anything strange."},
-  {n:"baibua",f:"pout",l:"casual",t:"I'm just… trying to see which face is really me."},
-  {n:"baibua",f:"pout",l:"casual",t:"In the ring I can shout and I'm not afraid of anyone. Out of it I say sorry to everyone and smile at everyone. People like the Bua who smiles. But the Bua who smiles is tired."},
-  {n:"baibua",f:"pout",l:"casual",t:"And if the one who shouts is really me, then I'm not the good girl my mother wants, am I?"},
-  {n:"nar",t:"Baibua looks in the mirror, not smiling.",choice:[
-   {t:"No need to rush to decide which one is the real you. Here at the camp you don't have to smile to please anyone. If you don't feel like smiling, don't.",fx:G=>{add(G,"baibua","bond",4);add(G,"baibua","trust",4);rdSet(G,"bbFree",1);},then:[
-    {n:"baibua",f:"surprised",l:"casual",t:"…I don't have to smile?"},
-    {n:"nar",t:"Baibua tries a blank face in the mirror. Not a receptionist, not a fighter, just a sleepy young woman."},
-    {n:"baibua",f:"happy",l:"casual",t:"…My face isn't scary when I don't smile."},
-    {n:"nar",t:"And then she laughs, louder than you've ever heard her, without covering her mouth."},
-    {n:"baibua",f:"happy",l:"casual",t:"Tomorrow I'll try not to say sorry first, if I haven't done anything wrong. …Just one day, to try."}]},
-   {t:"Off the stage, just be the sweet Bua you've always been. Everyone likes that.",fx:G=>{add(G,"baibua","bond",1);add(G,"baibua","morale",-2);rdSet(G,"bbMaskCold",1);},then:[
-    {n:"baibua",f:"happy",l:"casual",t:"Yes. You sound just like my mother. I'll do that."},
-    {n:"nar",t:"Baibua smiles at you, exactly the spa-counter smile, and switches off the dressing-room light."}]}]}]},
+  {n:"nar",t:"バイブアの最新の試合動画がフィードに上がった。相手に叫んだ場面だけが切り取られ、何度も繰り返されている"},
+  {n:"nar",t:"いちばん上のコメントは「男みたいに荒っぽい。かわいくない」。二番目は「リングの上と外で別人。猫かぶり？」"},
+  {n:"nar",t:"その夜、バイブアの母から電話が来た。部屋の前を通りかかると、スピーカーから声が聞こえた"},
+  {n:"nar",t:"「スパのお客さんが動画を見てね、受付の子よねって聞くから、そうですって言ったの。…リングを下りたら、いつものバイブアに戻るのよ」"},
+  {n:"baibua",f:"happy",l:"casual",t:"はい、お母さん。わかってます"},
+  {n:"nar",t:"夜十時、更衣室の明かりがまだついていた。鏡の前にバイブアがいる。スパの受付の笑顔、それからリングの上の顔。交互に作っている"},
+  {n:"baibua",f:"surprised",l:"casual",t:"…マネージャーさん。私、変なことなんてしてませんよ"},
+  {n:"baibua",f:"pout",l:"casual",t:"ただ…見てただけです。どの顔が本当の私なのかなって"},
+  {n:"baibua",f:"pout",l:"casual",t:"リングの上なら叫べます。誰も怖くない。下りたら、みんなに謝って、みんなに笑う。みんな、笑ってる私が好きなんです。でも、笑ってる私は疲れます"},
+  {n:"baibua",f:"pout",l:"casual",t:"叫んでるほうが本当の私だったら、私、母が望むようないい娘じゃないってことですよね"},
+  {n:"nar",t:"バイブアは鏡を見た。笑っていなかった",choice:[
+   {t:"どれが本物か、急いで答えを出さなくていい。このジムでは、誰かのために笑わなくていいんだ。笑いたくなければ、笑わなくていい",fx:G=>{add(G,"baibua","bond",4);add(G,"baibua","trust",4);rdSet(G,"bbFree",1);},then:[
+    {n:"baibua",f:"surprised",l:"casual",t:"…笑わなくても、いいんですか"},
+    {n:"nar",t:"バイブアは鏡に向かって、何もない顔をしてみた。受付でも選手でもない。ただの、眠そうな女の子の顔"},
+    {n:"baibua",f:"happy",l:"casual",t:"…笑ってない私の顔、別に怖くないですね"},
+    {n:"nar",t:"そして彼女は笑い出した。今まで聞いたどの笑い声より大きく、口も隠さずに"},
+    {n:"baibua",f:"happy",l:"casual",t:"明日は、先に謝るのをやめてみます。何も悪いことをしてないなら。…まずは、一日だけ"}]},
+   {t:"リングを下りたら、いつものかわいいバイブアでいればいいよ。みんな、それが好きなんだから",fx:G=>{add(G,"baibua","bond",1);add(G,"baibua","morale",-2);rdSet(G,"bbMaskCold",1);},then:[
+    {n:"baibua",f:"happy",l:"casual",t:"はい。マネージャーさん、母と同じことを言いますね。そうします"},
+    {n:"nar",t:"バイブアは君に笑いかけた。スパの受付と寸分違わない笑顔だった。それから、更衣室の明かりを消した"}]}]}]},
  {id:"bbx_two2",look:"casual",bg:"camp",pri:2,when:G=>rdIn(G,"baibua")&&rdFl(G,"bbMaskCold")&&pairAfter(G,"bbx_two",4),steps:[rdMk,
-  {n:"nar",t:"A delivery man tosses a box of gloves at the gate and it splits. Baibua runs to pick it up, smiling and apologising to him, though he threw it."},
-  {n:"nar",t:"Late that night you hear the bag thudding without a pause. Baibua is kicking alone, until the chain rattles, then stops and bows to the bag."},
-  {n:"baibua",f:"pout",l:"casual",t:"…Sorry."},
-  {n:"nar",t:"She is apologising to the sandbag.",choice:[
-   {t:"I was wrong that day. At this camp you don't have to smile for anyone, or say sorry when you did nothing wrong.",fx:G=>{rdSet(G,"bbMaskCold",0);rdSet(G,"bbFree",1);add(G,"baibua","bond",3);},then:[
-    {n:"baibua",f:"surprised",l:"casual",t:"…You remember that?"},
-    {n:"baibua",f:"happy",l:"casual",t:"Then tomorrow, if the delivery man throws a box again, I'll tell him 'Put it down gently, please.' …Without smiling."}]},
-   {t:"Good kicks. Go to sleep now.",fx:G=>{add(G,"baibua","bond",1);},then:[{n:"baibua",f:"happy",l:"casual",t:"Yes. Good night."},{n:"nar",t:"She smiles at you, then smiles at the bag."}]}]}]},
+  {n:"nar",t:"配達の人がグローブの箱を入口に放り投げ、箱が割れた。バイブアが急いで拾いに走る。投げたのは相手なのに、笑って謝っていた"},
+  {n:"nar",t:"その深夜、サンドバッグの音がやまなかった。バイブアが一人で蹴っている。鎖が震えるほど蹴って、止まり、サンドバッグに頭を下げた"},
+  {n:"baibua",f:"pout",l:"casual",t:"…すみません"},
+  {n:"nar",t:"彼女は、サンドバッグに謝っていた",choice:[
+   {t:"あの日の言葉はまちがいだった。このジムでは、誰にも笑わなくていいし、悪くないなら謝らなくていい",fx:G=>{rdSet(G,"bbMaskCold",0);rdSet(G,"bbFree",1);add(G,"baibua","bond",3);},then:[
+    {n:"baibua",f:"surprised",l:"casual",t:"…覚えててくれたんですか"},
+    {n:"baibua",f:"happy",l:"casual",t:"じゃあ明日また配達の人が箱を投げたら、「丁寧に置いてください」って言います …笑わないで"}]},
+   {t:"いい蹴りだね。もう寝なさい",fx:G=>{add(G,"baibua","bond",1);},then:[{n:"baibua",f:"happy",l:"casual",t:"はい、おやすみなさい"},{n:"nar",t:"彼女は君に笑いかけ、それからサンドバッグにも笑いかけた"}]}]}]},
 
 /* ===== Tabtim ===== */
  {id:"ttx_hint",look:"casual",bg:"night",pri:22,when:G=>rdIn(G,"tabtim")&&rdWk(G,"tabtim")>=2&&rdGo(G),steps:[rdMk,
-  {n:"nar",t:"The night of a win, the long table is the loudest it's been all month. Tabtim laughs loudest of all and clinks her red soda with everyone twice."},
-  {n:"nar",t:"Eleven at night. You pass the tape room and the light is still on. Tabtim is watching her own fight at quarter speed, paused on a single kick."},
-  {n:"tabtim",f:"surprised",l:"casual",t:"Oh, manager! I wasn't doing anything. Just watching for fun."},
-  {n:"tabtim",f:"happy",l:"casual",t:"We won, haha… but this kick was half a beat slow. A better opponent would have countered me flat."},
-  {n:"nar",t:"She shuts the screen faster than usual, laughs it off, and heads back to the long table."}]},
+  {n:"nar",t:"試合に勝った夜。長いテーブルは今月いちばんのにぎやかさだった。タプティムは誰よりも大きく笑い、赤いジュースで全員と二回ずつ乾杯した"},
+  {n:"nar",t:"夜十一時、ビデオ室の前を通ると、まだ明かりがついていた。タプティムが自分の試合を四分の一の速さで見て、ひとつの蹴りで止めている"},
+  {n:"tabtim",f:"surprised",l:"casual",t:"あ、マネージャーさん！何もしてないよ。ただ見てただけ"},
+  {n:"tabtim",f:"happy",l:"casual",t:"勝ったんだけどね、あはは …でもこの蹴り、半拍遅い。もっと強い相手だったら、カウンターでやられてた"},
+  {n:"nar",t:"いつもより早く画面を消し、笑ってごまかすと、長いテーブルへ戻っていった"}]},
  {id:"ttx_enough",look:"casual",bg:"gym_night",pri:22,when:G=>rdIn(G,"tabtim")&&rdWk(G,"tabtim")>=6&&rdB(G,"tabtim")>=50&&!!(G.seen&&G.seen.ttx_hint)&&rdChatSeenAny(G,"tabtim","ttx_enough")&&rdGo(G),steps:[rdMk,
-  {n:"nar",t:"A big women's Muay Thai page publishes its yearly national ranking. Tabtim is ninth."},
-  {n:"tabtim",f:"happy",l:"casual",t:"Ninth! Haha, better than I thought! I didn't think I'd make the top ten!"},
-  {n:"nar",t:"The whole table claps. Tabtim laughs loudly, then turns in early."},
-  {n:"nar",t:"Four in the morning. You wake to the steady thud of pads. Tabtim is kicking a pad hung on a post, alone. There's blood on the knuckles of her wraps."},
-  {n:"tabtim",f:"surprised",l:"casual",t:"…Manager, why are you up? Go back to bed. I'm just doing a little extra."},
-  {n:"nar",t:"She smiles, but it doesn't reach her eyes."},
-  {n:"tabtim",f:"sad",l:"casual",t:"…Ninth means eight people are better than me. Nil texted: 'Only ninth?'"},
-  {n:"tabtim",f:"sad",l:"casual",t:"I laugh every time I lose, manager. If I don't laugh, I'll cry. Everyone thinks Tabtim never gets stressed."},
-  {n:"tabtim",f:"sad",l:"casual",t:"I'm not enough. I want to reach the national top, but the more I train, the further away it looks."},
-  {n:"nar",t:"Blood seeps through the wrap in one more spot.",choice:[
-   {t:"You're good already, and you can get better still. Both are true at once. We'll go for the national top together, but without hurting yourself.",fx:G=>{add(G,"tabtim","bond",4);add(G,"tabtim","trust",4);rdSet(G,"ttGoal",1);},then:[
-    {n:"tabtim",f:"surprised",l:"casual",t:"…Good already, and can get better. Both at once?"},
-    {n:"nar",t:"You help her unwrap her hands. Tabtim sits down on the ring floor, still for a long time, and then the tears come with no laugh to cover them."},
-    {n:"tabtim",f:"happy",l:"casual",t:"…Ha. Cried after all. So embarrassing, manager."},
-    {n:"nar",t:"That morning the whiteboard outside the training room says in big letters 'Orange Cat → National Top', with a small line below: 'Rest on Sundays (manager's orders)'."}]},
-   {t:"Ninth in the country is already really good. Be happy with it.",fx:G=>{add(G,"tabtim","bond",1);add(G,"tabtim","morale",-2);rdSet(G,"ttEnoughCold",1);},then:[
-    {n:"tabtim",f:"happy",l:"casual",t:"Haha, right, I'm happy with it. Let's go to bed."},
-    {n:"nar",t:"She laughs at all the right moments, but all that week the training-room light comes on at four every night."}]}]}]},
+  {n:"nar",t:"有名な女子ムエタイのページが、今年の全国女子選手ランキングを発表した。タプティムは九位だった"},
+  {n:"tabtim",f:"happy",l:"casual",t:"九位！あはは、思ったよりいいじゃん。十位にも入らないかと思ってた！"},
+  {n:"nar",t:"長いテーブルのみんなが拍手した。タプティムは大声で笑って、早めに寝ると席を立った"},
+  {n:"nar",t:"午前四時。ミットの音が一定のリズムで響き、君は目を覚ました。タプティムが柱に吊ったミットを一人で蹴っている。バンテージの指の関節に、血がにじんでいた"},
+  {n:"tabtim",f:"surprised",l:"casual",t:"…マネージャーさん、なんで起きてるの。寝てよ。ちょっと多めに練習してるだけだから"},
+  {n:"nar",t:"彼女は笑った。でもその笑顔は、目まで届いていなかった"},
+  {n:"tabtim",f:"sad",l:"casual",t:"…九位ってことはさ、あたしより強い人が八人いるってことだよね。ニン兄ちゃんから「たった九位か」ってメッセージが来た"},
+  {n:"tabtim",f:"sad",l:"casual",t:"負けるたびに笑うのはね、笑わなかったら泣いちゃうからだよ。みんな、タプティムは悩まないって思ってる"},
+  {n:"tabtim",f:"sad",l:"casual",t:"まだ足りないんだ。全国まで行きたい。でも練習するほど、自分がまだ遠いってわかるの"},
+  {n:"nar",t:"バンテージの別のところにも、血がにじんできた",choice:[
+   {t:"もう十分強いよ。そして、まだまだ強くなれる。二つとも本当だ。全国へ一緒に行こう。でも、自分を傷つけないやり方で",fx:G=>{add(G,"tabtim","bond",4);add(G,"tabtim","trust",4);rdSet(G,"ttGoal",1);},then:[
+    {n:"tabtim",f:"surprised",l:"casual",t:"…もう強い、と、まだ強くなれる。両方いっしょでもいいの？"},
+    {n:"nar",t:"バンテージをほどくのを手伝った。タプティムはリングの床に座り込み、長いこと黙っていた。やがて涙がこぼれた。笑い声でごまかさずに"},
+    {n:"tabtim",f:"happy",l:"casual",t:"…はは、泣いちゃった。マネージャーさんの前で、恥ずかしいな"},
+    {n:"nar",t:"その朝、練習場の前のホワイトボードに大きな字があった。「茶トラ猫 → 全国」。その下に小さく「日曜は休み（マネージャー命令）」"}]},
+   {t:"全国九位だって、もう十分すごいよ。満足していいんじゃない？",fx:G=>{add(G,"tabtim","bond",1);add(G,"tabtim","morale",-2);rdSet(G,"ttEnoughCold",1);},then:[
+    {n:"tabtim",f:"happy",l:"casual",t:"あはは、そうだよね。満足してるよ。さ、寝よ寝よ"},
+    {n:"nar",t:"彼女はいつもどおりのところで笑った。でもその週、練習場の明かりは毎晩午前四時についていた"}]}]}]},
  {id:"ttx_enough2",look:"casual",bg:"camp",pri:2,when:G=>rdIn(G,"tabtim")&&rdFl(G,"ttEnoughCold")&&pairAfter(G,"ttx_enough",4),steps:[rdMk,
-  {n:"nar",t:"Dinner at the long table. Fah tells the joke that always makes Tabtim laugh till she cries. Tonight Tabtim laughs two seconds late."},
-  {n:"fah",f:"pout",l:"casual",t:"Tabtim! That's Fah's best joke!"},
-  {n:"tabtim",f:"happy",l:"casual",t:"Haha, it's funny, it's funny."},
-  {n:"nar",t:"After dinner you see three new plasters on her knuckles.",choice:[
-   {t:"I was wrong that day. You're good already, and you can get better. We'll go for the national top together, but Sunday is rest.",fx:G=>{rdSet(G,"ttEnoughCold",0);rdSet(G,"ttGoal",1);add(G,"tabtim","bond",3);},then:[
-    {n:"tabtim",f:"surprised",l:"casual",t:"…You remembered."},
-    {n:"tabtim",f:"happy",l:"casual",t:"Then let me write it on the board, big, 'Orange Cat → National Top', so everyone sees it. Then I won't have to sneak out at four."}]},
-   {t:"What happened to your hands?",fx:G=>{add(G,"tabtim","bond",1);},then:[{n:"tabtim",f:"happy",l:"casual",t:"Fell while running. Haha, so clumsy."}]}]}]},
+  {n:"nar",t:"長いテーブルの夕食。ファーが、いつもならタプティムが涙を流して笑うネタを話した。今日は、笑うのが二秒遅かった"},
+  {n:"fah",f:"pout",l:"casual",t:"タプティム！これ、ファーのいちばん面白いネタなんだからね！"},
+  {n:"tabtim",f:"happy",l:"casual",t:"あはは、面白い面白い"},
+  {n:"nar",t:"夕食のあと、彼女の指の関節に新しい絆創膏が三枚貼ってあるのが見えた",choice:[
+   {t:"あの日の言葉はまちがいだった。もう十分強いし、まだ強くなれる。一緒に全国へ行こう。でも日曜は休むこと",fx:G=>{rdSet(G,"ttEnoughCold",0);rdSet(G,"ttGoal",1);add(G,"tabtim","bond",3);},then:[
+    {n:"tabtim",f:"surprised",l:"casual",t:"…覚えててくれたんだ"},
+    {n:"tabtim",f:"happy",l:"casual",t:"じゃあ、ボードに書いていい？「茶トラ猫 → 全国」って、大きな字で。みんなに見えたら、もう四時にこっそり練習しなくていいし"}]},
+   {t:"手、どうしたの？",fx:G=>{add(G,"tabtim","bond",1);},then:[{n:"tabtim",f:"happy",l:"casual",t:"走ってて転んだんだ、あはは。ほんとドジだよね"}]}]}]},
 
 /* ===== Alicia ===== */
  {id:"alx_hint",look:"casual",bg:"camp",pri:22,when:G=>rdIn(G,"alicia")&&rdWk(G,"alicia")>=2&&rdGo(G),steps:[rdMk,
-  {n:"nar",t:"Alicia is doing a radio interview by phone outside the camp, switching between English and Thai, laughing prettily on cue."},
-  {n:"alicia",f:"happy",l:"casual",t:"…I don't choose. Both are my dream. Thank you for having me."},
-  {n:"nar",t:"After she hangs up, she opens a notes app. You glimpse the top line before she turns the screen away: 'Asked to choose: 60'. She deletes the zero and types a one."},
-  {n:"alicia",f:"flustered",l:"casual",t:"…You didn't see that, right? Good."}]},
+  {n:"nar",t:"アリシアがジムの前で、ラジオの電話インタビューに答えていた。英語とタイ語を混ぜながら、合いの手のようにきれいに笑う"},
+  {n:"alicia",f:"happy",l:"casual",t:"…選びません。どちらも私の夢ですから。呼んでいただいて、ありがとうございました"},
+  {n:"nar",t:"電話を切ると、スマホのメモを開いた。画面をそらされる前に、いちばん上の行が見えた。「選べと言われた回数：60」。彼女はゼロを消して、一を打った"},
+  {n:"alicia",f:"flustered",l:"casual",t:"…見てませんよね？ Good."}]},
  {id:"alx_both",look:"casual",bg:"gym",pri:22,when:G=>rdIn(G,"alicia")&&rdWk(G,"alicia")>=6&&rdB(G,"alicia")>=50&&!!(G.seen&&G.seen.alx_hint)&&rdChatSeenAny(G,"alicia","alx_choose")&&rdGo(G),steps:[rdMk,
-  {n:"nar",t:"Five in the morning. The label's van stops at the gate. Alicia steps out still in stage make-up, glitter on her cheek, and walks straight over to wrap her hands."},
-  {n:"alicia",f:"happy",l:"casual",t:"Morning. The show ended at one, I slept three hours in the van. That's enough. Kicks today."},
-  {n:"nar",t:"She gets one hand wrapped, then falls asleep sitting on the bench. The other roll of wrap rolls onto the floor."},
-  {n:"nar",t:"At seven Kru Daeng finds her, puts a towel over her, and says quietly to you, 'One body, you know,' before going to switch on the training-room lights."},
-  {n:"alicia",f:"surprised",l:"casual",t:"…What time is it? Seven!? I missed the morning session."},
-  {n:"alicia",f:"pout",l:"casual",t:"Kru Daeng said it, didn't he? One body. Everyone says that. The show director says it. Even my mother said it once."},
-  {n:"alicia",f:"pout",l:"casual",t:"I'm tired. So tired. …But if I stop either one, the people who told me to choose will say 'See?' and I'll have lost to them."},
-  {n:"alicia",f:"sad",l:"casual",t:"I don't want to choose. I love the band and boxing. I love both. Why does loving two things have to be this tiring?"},
-  {n:"nar",t:"The glitter on her cheek runs with tears.",choice:[
-   {t:"You don't have to prove anything to them. Doing both because you love both is enough. On tired days, rest. Resting doesn't mean you lost to anyone.",fx:G=>{add(G,"alicia","bond",4);add(G,"alicia","trust",4);rdSet(G,"alBoth",1);},then:[
-    {n:"alicia",f:"surprised",l:"casual",t:"…Resting doesn't mean losing."},
-    {n:"alicia",f:"happy",l:"casual",t:"You're the first who didn't tell me to choose. You told me to rest. …And it's the easiest answer of all."},
-    {n:"nar",t:"That afternoon, you and Alicia sit down and make a schedule together: in concert weeks she trains light but never skips, and trains hard the week after."},
-    {n:"alicia",f:"happy",l:"casual",t:"Training at half isn't giving up. It's a plan. I'll use that line for interview number sixty-two."}]},
-   {t:"If you're this tired, why not pick one path?",fx:G=>{add(G,"alicia","bond",1);add(G,"alicia","morale",-3);rdSet(G,"alChooseCold",1);},then:[
-    {n:"alicia",f:"sad",l:"casual",t:"…You sound like everyone else."},
-    {n:"nar",t:"Alicia finishes wrapping the other hand and walks into the training room without another word. The glitter stays on her cheek all day."}]}]}]},
+  {n:"nar",t:"午前五時、レコード会社のバンがジムの前に止まった。アリシアはステージの化粧のまま、頬にラメをつけて降りてきて、まっすぐバンテージを巻きに行った"},
+  {n:"alicia",f:"happy",l:"casual",t:"Morning. コンサートが終わったのが一時。車で三時間寝ました。十分です。今日はキックの練習ですね"},
+  {n:"nar",t:"片手だけバンテージを巻いたところで、ベンチに座ったまま眠ってしまった。もう一巻きが床に転がっていく"},
+  {n:"nar",t:"朝七時、クルー・デーンが見つけてタオルをかけてやり、「体は一つしかないんだぞ」と小声で言ってから、練習場の明かりをつけに行った"},
+  {n:"alicia",f:"surprised",l:"casual",t:"…何時ですか。七時！？朝の練習、逃しちゃった"},
+  {n:"alicia",f:"pout",l:"casual",t:"クルー・デーンが言ってたんですね。体は一つしかないって。みんなそう言います。ショーの監督も、母も一度だけ"},
+  {n:"alicia",f:"pout",l:"casual",t:"疲れました。すごく疲れた …でも、どっちかをやめたら、選べって言った人たちに「ほらね」って言われる。そしたら、私の負けです"},
+  {n:"alicia",f:"sad",l:"casual",t:"選びたくないんです。バンドもムエタイも好き。I love both. 二つ好きなだけで、どうしてこんなに疲れるの"},
+  {n:"nar",t:"頬のラメが、涙でにじんでいた",choice:[
+   {t:"あの人たちに証明しなくていい。好きだから二つやる、それで十分だ。疲れた日は休んでいい。休んでも、誰にも負けたことにならないよ",fx:G=>{add(G,"alicia","bond",4);add(G,"alicia","trust",4);rdSet(G,"alBoth",1);},then:[
+    {n:"alicia",f:"surprised",l:"casual",t:"…休んでも、負けじゃない"},
+    {n:"alicia",f:"happy",l:"casual",t:"選べじゃなくて、休めって言ってくれたの、あなたが初めてです …考えてみたら、いちばん簡単な答えなのに"},
+    {n:"nar",t:"その日の昼前、アリシアと二人で予定表を作った。コンサートのある週は、軽めでも練習は続ける。次の週にしっかりやる"},
+    {n:"alicia",f:"happy",l:"casual",t:"半分の練習は、あきらめじゃない。It's a plan. 六十二回目のインタビューで、そう答えます"}]},
+   {t:"そんなに疲れるなら、どちらか選んでみたら？",fx:G=>{add(G,"alicia","bond",1);add(G,"alicia","morale",-3);rdSet(G,"alChooseCold",1);},then:[
+    {n:"alicia",f:"sad",l:"casual",t:"…あなたも、みんなと同じこと言うんですね"},
+    {n:"nar",t:"アリシアはもう片方の手にもバンテージを巻き終え、何も言わずに練習場へ入っていった。頬のラメは、一日中ついたままだった"}]}]}]},
  {id:"alx_both2",look:"casual",bg:"night",pri:2,when:G=>rdIn(G,"alicia")&&rdFl(G,"alChooseCold")&&pairAfter(G,"alx_both",4),steps:[rdMk,
-  {n:"nar",t:"One in the morning. Your phone rings. Alicia, calling from backstage after a concert."},
-  {n:"alicia",f:"sad",l:"casual",t:"…Sorry for calling so late. The show just ended and I remembered I have to train at five tomorrow, and I didn't want to ask anyone what I should choose."},
-  {n:"alicia",f:"sad",l:"casual",t:"That day you told me to choose and I was angry. …But I still called you. Funny, isn't it?"},
-  {n:"nar",t:"Behind her you can hear the crew taking down the stage.",choice:[
-   {t:"I was wrong that day. You don't have to choose. Don't come at five tomorrow. Rest first, then we'll make a schedule together.",fx:G=>{rdSet(G,"alChooseCold",0);rdSet(G,"alBoth",1);add(G,"alicia","bond",3);},then:[
-    {n:"alicia",f:"happy",l:"casual",t:"…I can sleep until eight?"},
-    {n:"alicia",f:"happy",l:"casual",t:"Deal. But it has to be a pretty schedule. I'll stick it up in both dressing rooms."}]},
-   {t:"Go to sleep. We'll talk tomorrow.",fx:G=>{add(G,"alicia","bond",1);},then:[{n:"alicia",f:"happy",l:"casual",t:"…Okay. Good night."}]}]}]},
+  {n:"nar",t:"午前一時、電話が鳴った。コンサートの舞台裏にいるアリシアからだった"},
+  {n:"alicia",f:"sad",l:"casual",t:"…夜遅くにすみません。今日、歌い終わって思い出したんです。明日は五時から練習だって。そしたら、どっちを選べばいいのって、もう誰にも聞きたくなくなって"},
+  {n:"alicia",f:"sad",l:"casual",t:"あの日、選べって言われて、私、怒ってました …なのに、まだあなたに電話してる。変ですよね"},
+  {n:"nar",t:"彼女の後ろで、舞台を片づける音がしていた",choice:[
+   {t:"あの日の言葉はまちがいだった。選ばなくていい。明日の五時は来なくていいから、まず休んで。それから一緒に予定表を作ろう",fx:G=>{rdSet(G,"alChooseCold",0);rdSet(G,"alBoth",1);add(G,"alicia","bond",3);},then:[
+    {n:"alicia",f:"happy",l:"casual",t:"…八時まで寝てても、いいんですか？"},
+    {n:"alicia",f:"happy",l:"casual",t:"Deal. でも、予定表はきれいに作ってくださいね。両方の楽屋に貼りますから"}]},
+   {t:"もう寝なさい。明日また話そう",fx:G=>{add(G,"alicia","bond",1);},then:[{n:"alicia",f:"happy",l:"casual",t:"…はい。Good night."}]}]}]},
 
 /* ===== Chaba ===== */
  {id:"cbx_hint",look:"casual",bg:"camp",pri:22,when:G=>rdIn(G,"chaba")&&rdWk(G,"chaba")>=2&&rdGo(G),steps:[rdMk,
-  {n:"nar",t:"Friday evening. The girls are off to karaoke behind the market, loud enough to hear from the gate."},
-  {n:"nar",t:"Chaba sits on a bench nearby folding hand wraps, folding the same one for the third time."},
-  {n:"nar",t:"Nobody invites her. Not because they don't want to, but because everyone thinks Chaba doesn't like that sort of thing."},
-  {n:"nar",t:"The van drives off. Chaba looks at the camp gate for a long time, then bends to fold the same hand wrap a fourth time."},
-  {n:"chaba",f:"happy",l:"casual",t:"…Nothing."}]},
+  {n:"nar",t:"金曜の夕方、女の子たちが市場の裏のカラオケに行く約束をして、ジムの前はにぎやかだった"},
+  {n:"nar",t:"チャバーは近くのベンチで、バンテージをたたんでいた。同じ一本を、三回目"},
+  {n:"nar",t:"誰も彼女を誘わなかった。誘いたくないからではなく、チャバーはこういうのが好きじゃないと、みんな思っていたから"},
+  {n:"nar",t:"車が出ていった。チャバーは長いことジムの門を見つめ、それから同じバンテージを、四回目にたたみ始めた"},
+  {n:"chaba",f:"happy",l:"casual",t:"…なんでもない"}]},
  {id:"cbx_alone",look:"casual",bg:"river_night",pri:22,when:G=>rdIn(G,"chaba")&&rdWk(G,"chaba")>=6&&rdB(G,"chaba")>=50&&!!(G.seen&&G.seen.cbx_hint)&&rdChatSeenAny(G,"chaba","cbx_friends")&&rdGo(G),steps:[rdMk,
-  {n:"nar",t:"Mali loses a temple-fair fight on points and sits crying backstage. Everyone gathers round to comfort her."},
-  {n:"chaba",f:"happy",l:"casual",t:"Lost because the guard dropped. Dropped it twelve times in round three."},
-  {n:"nar",t:"Everyone goes quiet. Mali cries harder. Chaba looks around, not understanding why, and walks off."},
-  {n:"nar",t:"At eight, the girls go to the night market to cheer Mali up. Nobody calls Chaba."},
-  {n:"nar",t:"You find Chaba alone by the river behind the camp, fixing an old fan nobody uses anymore."},
-  {n:"chaba",f:"happy",l:"casual",t:"…Chaba told the truth. Why did everyone go quiet?"},
-  {n:"chaba",f:"pout",l:"casual",t:"Chaba never understands how other people feel. Every time. Says it, then finds out it was wrong. …Then is alone."},
-  {n:"chaba",f:"pout",l:"casual",t:"Growing up it was only boats and boxing. Never went to a night market with friends. Never went to karaoke."},
-  {n:"chaba",f:"pout",l:"casual",t:"…Chaba wants to go once. Like a normal person."},
-  {n:"nar",t:"The screwdriver in her hand stops turning.",choice:[
-   {t:"Let's go to the night market. Right now. On the way I'll help you read how others feel, and then you tell Mali sorry yourself.",fx:G=>{add(G,"chaba","bond",4);add(G,"chaba","trust",4);rdSet(G,"cbFriend",1);},then:[
-    {n:"chaba",f:"surprised",l:"casual",t:"…Right now?"},
-    {n:"nar",bg:"night_north",t:"The night market is packed. Chaba walks close beside you. On the way you explain that someone crying after a loss doesn't want to hear why she lost, just that someone is there."},
-    {n:"chaba",f:"happy",l:"casual",t:"…Got it."},
-    {n:"nar",t:"They find the girls at the grilled meatball stall. Chaba walks straight to Mali."},
-    {n:"chaba",f:"pout",l:"casual",t:"…Sorry. Chaba said it too hard. Mali fought well. The first round was very good."},
-    {n:"mali",f:"surprised",l:"casual",t:"…Chaba."},
-    {n:"nar",t:"Mali hugs Chaba. Chaba stands stiff as a post."},
-    {n:"chaba",f:"flustered",l:"casual",t:"…Three seconds. …Five is fine."},
-    {n:"nar",t:"That night Chaba tries every stall she's never tried, carries five bags of snacks, and finishes two before they reach the camp."}]},
-   {t:"She was right, though. The others are just too sensitive.",fx:G=>{add(G,"chaba","bond",1);add(G,"chaba","morale",-2);rdSet(G,"cbAloneCold",1);},then:[
-    {n:"chaba",f:"happy",l:"casual",t:"…Mm."},
-    {n:"nar",t:"Chaba keeps fixing the fan until it works. It turns, but nobody uses it. The next week she sits at the far end of the long table, one seat further than before."}]}]}]},
+  {n:"nar",t:"マリが縁日の試合に判定負けして、舞台裏で泣いていた。みんなが囲んで慰めている"},
+  {n:"chaba",f:"happy",l:"casual",t:"負けたのは、ガードが下がったから。三ラウンドで十二回"},
+  {n:"nar",t:"みんなが黙った。マリの泣き声が大きくなる。チャバーはまわりを見回し、わけがわからないまま、その場を離れた"},
+  {n:"nar",t:"夜八時、女の子たちはマリを元気づけようと夜市へ出かけた。チャバーに声をかけた人はいなかった"},
+  {n:"nar",t:"君は、ジムの裏の水辺で一人座っているチャバーを見つけた。もう誰も使っていない古い扇風機を直している"},
+  {n:"chaba",f:"happy",l:"casual",t:"…本当のことを言った。なんでみんな黙るの"},
+  {n:"chaba",f:"pout",l:"casual",t:"人の気持ちが、わからない。いつも、言ってからまちがいだって気づく …それで、一人になる"},
+  {n:"chaba",f:"pout",l:"casual",t:"子どもの頃は、船とムエタイしかなかった。友達と夜市に行ったことない。カラオケも行ったことない"},
+  {n:"chaba",f:"pout",l:"casual",t:"…一度だけ、行ってみたい。普通の人みたいに"},
+  {n:"nar",t:"手の中のドライバーが止まった",choice:[
+   {t:"夜市に行こう。今から。道々、みんながどう思ってるか教えるから、マリに自分でごめんって言ってみて",fx:G=>{add(G,"chaba","bond",4);add(G,"chaba","trust",4);rdSet(G,"cbFriend",1);},then:[
+    {n:"chaba",f:"surprised",l:"casual",t:"…今から"},
+    {n:"nar",bg:"night_north",t:"夜市は人でいっぱい。チャバーはぴったり横を歩いた。負けて泣いている人は、負けた理由を聞きたいわけじゃない。ただ、そばに誰かがいるって知りたいだけだと、歩きながら話した"},
+    {n:"chaba",f:"happy",l:"casual",t:"…覚えた"},
+    {n:"nar",t:"焼き団子の屋台で女の子たちに会った。チャバーはまっすぐマリのところへ歩いていく"},
+    {n:"chaba",f:"pout",l:"casual",t:"…ごめん。言い方、きつかった。マリ、いい試合だった。一ラウンド目、すごくよかった"},
+    {n:"mali",f:"surprised",l:"casual",t:"…チャバー先輩"},
+    {n:"nar",t:"マリがチャバーを抱きしめた。チャバーは棒立ちになった"},
+    {n:"chaba",f:"flustered",l:"casual",t:"…三秒 …五秒でもいい"},
+    {n:"nar",t:"その夜、チャバーはまだ試したことのない屋台を全部回った。お菓子の袋が五つ。ジムに着く前に二つ食べきった"}]},
+   {t:"言ったことは正しいよ。みんなが気にしすぎなんだ",fx:G=>{add(G,"chaba","bond",1);add(G,"chaba","morale",-2);rdSet(G,"cbAloneCold",1);},then:[
+    {n:"chaba",f:"happy",l:"casual",t:"…うん"},
+    {n:"nar",t:"チャバーは扇風機を直しきった。羽根は回る。でも使う人はいない。翌週、長いテーブルの彼女の席は、もうひとつ端へずれていた"}]}]}]},
  {id:"cbx_alone2",look:"casual",bg:"camp",pri:2,when:G=>rdIn(G,"chaba")&&rdFl(G,"cbAloneCold")&&pairAfter(G,"cbx_alone",4),steps:[rdMk,
-  {n:"nar",t:"Everyone comes back from karaoke, still singing loudly in the van. Chaba waits to open the camp gate for them, like always."},
-  {n:"nar",t:"Mali hands Chaba a little karaoke light stick. 'I got you this.' Chaba takes it, and doesn't know what to say."},
-  {n:"chaba",f:"pout",l:"casual",t:"…Manager. That day you said the others were too sensitive. But Mali bought me something. What should Chaba say?"},
-  {n:"nar",t:"Chaba looks at the light stick in her hand.",choice:[
-   {t:"I was wrong that day. Try saying 'Thanks. Next time, can Chaba come too?'",fx:G=>{rdSet(G,"cbAloneCold",0);rdSet(G,"cbFriend",1);add(G,"chaba","bond",3);},then:[
-    {n:"chaba",f:"flustered",l:"casual",t:"…Mali. Thanks. Next time, can Chaba come too?"},
-    {n:"mali",f:"happy",l:"casual",t:"Sure, Chaba! Next Friday!"},
-    {n:"chaba",f:"happy",l:"casual",t:"…Next Friday. Noted."}]},
-   {t:"Just say thanks.",fx:G=>{add(G,"chaba","bond",1);},then:[{n:"chaba",f:"happy",l:"casual",t:"…ありがと"},{n:"nar",t:"Mali smiles and goes into her room. Chaba stands at the door holding the light stick for a long while."}]}]}]}];
+  {n:"nar",t:"みんながカラオケから帰ってきた。車の中でもまだ大声で歌っている。チャバーはいつものように、ジムの門を開けて待っていた"},
+  {n:"nar",t:"マリがチャバーに、カラオケの小さなペンライトを渡した。「おみやげです～」チャバーは受け取り、何と言えばいいかわからなかった"},
+  {n:"chaba",f:"pout",l:"casual",t:"…マネージャー。あの日、みんなが気にしすぎだって言ってた。でも、マリがおみやげをくれた。何て言えばいい"},
+  {n:"nar",t:"チャバーは手の中のペンライトを見つめた",choice:[
+   {t:"あの日の言葉はまちがいだった。「ありがとう。次は一緒に行ってもいい？」って言ってみて",fx:G=>{rdSet(G,"cbAloneCold",0);rdSet(G,"cbFriend",1);add(G,"chaba","bond",3);},then:[
+    {n:"chaba",f:"flustered",l:"casual",t:"…マリ、ありがとう。次、一緒に行ってもいい？"},
+    {n:"mali",f:"happy",l:"casual",t:"もちろんです、チャバー先輩！次の金曜にもう行きましょう！"},
+    {n:"chaba",f:"happy",l:"casual",t:"…次の金曜。書いた"}]},
+   {t:"ありがとうって言えばいいよ",fx:G=>{add(G,"chaba","bond",1);},then:[{n:"chaba",f:"happy",l:"casual",t:"…ありがと"},{n:"nar",t:"マリは笑って、部屋へ入っていった。チャバーはペンライトを持ったまま、しばらく扉の前に立っていた"}]}]}]}];
 
 const rdChatSeenAny=rdChatSeen;
 
 /* ---------- camp talk once resolved ---------- */
 const RD_TALK=[
- {need:G=>rdFl(G,"bbFree")&&rdIn(G,"baibua"),sk:[["baibua","Put it down gently, please."],["k","Baibua isn't smiling!"],["baibua","I don't feel like smiling today… but the khao soi is good, so a little smile."]]},
- {need:G=>rdFl(G,"bbFree")&&rdIn(G,"baibua"),sk:[["k","Baibua only said sorry three times today. I counted!"],["baibua","Those three times I really was wrong."]]},
- {need:G=>rdFl(G,"ttGoal")&&rdIn(G,"tabtim"),sk:[["tabtim","Lost a spar to Ploy today. No laughing it off. Rematch!"],["p","…Come on, then."]]},
- {need:G=>rdFl(G,"ttGoal")&&rdIn(G,"tabtim"),sk:[["tabtim","(Adds one more line under 'Orange Cat → National Top' on the board)"],["tabtim","Sunday is rest day, the manager said so!"]]},
- {need:G=>rdFl(G,"alBoth")&&rdIn(G,"alicia"),sk:[["alicia","Concert this week, so light training. It's a plan."],["r","Her schedule is more precise than mine."]]},
- {need:G=>rdFl(G,"alBoth")&&rdIn(G,"alicia"),sk:[["alicia","(Hums a Sportygal song in time with the pads)"]]},
- {need:G=>rdFl(G,"cbFriend")&&rdIn(G,"chaba"),sk:[["chaba","…Mali. How do you feel today?"],["m","Chaba asked! I'm good~ really good."]]},
- {need:G=>rdFl(G,"cbFriend")&&rdIn(G,"chaba"),sk:[["tabtim","Chaba scored thirty-eight! Haha!"],["chaba","…One more song."]]}];
+ {need:G=>rdFl(G,"bbFree")&&rdIn(G,"baibua"),sk:[["baibua","丁寧に置いてください"],["k","バイブアが笑ってない！"],["baibua","今日は笑いたくないんです …でもカオソーイがおいしかったので、ちょっとだけ笑いました"]]},
+ {need:G=>rdFl(G,"bbFree")&&rdIn(G,"baibua"),sk:[["k","バイブア先輩、今日謝ったのたったの三回です！数えました！"],["baibua","その三回は、本当に私が悪かったんです"]]},
+ {need:G=>rdFl(G,"ttGoal")&&rdIn(G,"tabtim"),sk:[["tabtim","今日はプロイに練習で負けた。笑ってごまかさないよ。もう一回！"],["p","…来な"]]},
+ {need:G=>rdFl(G,"ttGoal")&&rdIn(G,"tabtim"),sk:[["tabtim","（ボードの「茶トラ猫 → 全国」の横に、もう一本線を引く）"],["tabtim","日曜は休みだよ、マネージャー命令！"]]},
+ {need:G=>rdFl(G,"alBoth")&&rdIn(G,"alicia"),sk:[["alicia","今週はコンサートなので、軽めの練習です。It's a plan."],["r","彼女の予定表、私のより正確です"]]},
+ {need:G=>rdFl(G,"alBoth")&&rdIn(G,"alicia"),sk:[["alicia","（Sportygalの曲を口ずさみながら、ミットを叩く）"]]},
+ {need:G=>rdFl(G,"cbFriend")&&rdIn(G,"chaba"),sk:[["chaba","…マリ、今日はどんな気持ち？"],["m","チャバー先輩が聞いてくれた！元気です～！すっごく元気！"]]},
+ {need:G=>rdFl(G,"cbFriend")&&rdIn(G,"chaba"),sk:[["tabtim","チャバー、三十八点！あはは"],["chaba","…もう一曲"]]}];
 
 /* ---------- Alicia's concert weeks ---------- */
-const AL_GIG_PLACE=["ロッブリー","Bangkok","コーンケン","Hat Yai","チェンマイ","Pattaya"];
+const AL_GIG_PLACE=["ロッブリー","バンコク","コーンケン","ハートヤイ","チェンマイ","パタヤ"];
 const alGigS=G=>(G.alGig=G.alGig||{n:0,next:null,ann:null});
 const alGigShare=G=>Math.min(40000,20000+2000*alGigS(G).n);
 function alGigOn(G){return rdIn(G,"alicia");}
 function alGigBooked(G,abs){return (G.bookings||[]).some(b=>(b.a==="alicia"||b.b==="alicia")&&absWeek(G)+(b.week-G.week)===abs);}
 function alGigPlan(G,rng){const S=alGigS(G),now=absWeek(G);S.next=now+4+Math.floor((rng?rng():Math.random())*3);while(alGigBooked(G,S.next))S.next++;}
 /* fights can't be booked for her in a concert week (acceptOffer asks) */
-function alGigBlock(G,id,week){if(id!=="alicia"||!G.alGig||G.alGig.next==null)return null;return absWeek(G)+(week-G.week)===G.alGig.next?"Alicia has a Sportygal concert that week. She can't take a fight.":null;}
+function alGigBlock(G,id,week){if(id!=="alicia"||!G.alGig||G.alGig.next==null)return null;return absWeek(G)+(week-G.week)===G.alGig.next?"アリシアはその週Sportygalのコンサートがあって、試合に出られない":null;}
 /* runs after the week's training (engine.weekTrain) */
 function alGigWeek(G,rng){if(!alGigOn(G))return;const S=alGigS(G),now=absWeek(G),f=G.F.alicia;
   if(S.next==null||S.next<now){alGigPlan(G,rng);return;}
   if(S.next===now){const both=rdFl(G,"alBoth"),mul=both?.6:.5;
     for(const k in (f.gains||{})){const cut=f.gains[k]*(1-mul);f.a[k]=Math.max(0,f.a[k]-cut);f.gains[k]-=cut;}
     f.fatigue=Math.min(100,(f.fatigue||0)+(both?6:12));const sh=alGigShare(G);G.cash+=sh;G.rep=Math.round(((G.rep||0)+.1)*100)/100;S.n++;
-    (G.log=G.log||[]).push(`♪ Alicia sang a Sportygal concert in ${AL_GIG_PLACE[(S.n-1)%AL_GIG_PLACE.length]} The camp took a share of ฿${sh.toLocaleString()}${both?" · Light training, as planned":" · Half training, more fatigue"}`);
+    (G.log=G.log||[]).push(`♪ アリシアがSportygalのコンサートで歌った：${AL_GIG_PLACE[(S.n-1)%AL_GIG_PLACE.length]} ジムの取り分 ฿${sh.toLocaleString()}${both?" · 決めた予定表どおり軽めの練習":" · 練習は半分、疲労が増える"}`);
     alGigPlan(G,rng);return;}
   if(S.next-now===2&&S.ann!==S.next){while(alGigBooked(G,S.next))S.next++;if(S.next-now!==2)return;S.ann=S.next;(G.pops=G.pops||[]).push({id:"al_gig",k:"al_gig",at:S.next});}}
 const alGigWkLabel=(G,abs)=>{let w=G.week+(abs-absWeek(G));while(w>52)w-=52;return w;};
 if(typeof POP_DYN!=="undefined")POP_DYN.al_gig=(G,q)=>{const f=G.F.alicia;if(!f)return null;const S=alGigS(G),both=rdFl(G,"alBoth");
-  return {ic:"♪",t:"Alicia's concert week",d:`Alicia has a Sportygal concert in ${AL_GIG_PLACE[S.n%AL_GIG_PLACE.length]}年目 第${alGigWkLabel(G,q.at)} · No fights can be booked for her that week. ${both?"Light training, as planned":"Half training, and more fatigue"}`,
-    res:`The camp will take a share: ฿${alGigShare(G).toLocaleString()}`,faces:[f]};};
+  return {ic:"♪",t:"アリシアのコンサートの予定",d:`アリシアのSportygalコンサート：${AL_GIG_PLACE[S.n%AL_GIG_PLACE.length]}年目 第${alGigWkLabel(G,q.at)}週 · その週は試合を入れられない ${both?"決めた予定表どおり軽めの練習":"練習は半分、疲労も増える"}`,
+    res:`ジムの取り分 ฿${alGigShare(G).toLocaleString()}`,faces:[f]};};
 
 /* ---------- register ---------- */
 (function(){for(const c in RD_CHATS){if(typeof CHAT!=="undefined"){CHAT[c]=CHAT[c]||[];if(!CHAT[c].some(x=>x.id===RD_CHATS[c].id))CHAT[c].push(RD_CHATS[c]);}}

@@ -54,11 +54,11 @@ function dossierHTML(f){const B=dsBio(f),H=f.hist||[],hon=dsHonors(G,f),st=fight
   return `<div class="dsier">
    <div class="ds-bio"><p><b>二つ名「${B.nick}」</b> · 出身 ${B.home}</p><p class="meta">性格：${B.quirk}</p><p class="meta">エピソード：${B.tale}</p></div>
    ${hon.length?`<div class="ds-hon">${hon.map(h=>`<span class="pill sm gold">${h}</span>`).join(" ")}</div>`:""}
-   ${f.adapt?`<p class="meta warnt">⚠ 対策練習中${FSTYLE[f.adapt.vs]||""} · 戦い方を変更：${FSTYLE[f.adapt.to]||""} （年度 ${f.adapt.s} 週 ${f.adapt.w})</p>`:""}
+   ${f.adapt?`<p class="meta warnt">⚠ 対策練習中${FSTYLE[f.adapt.vs]||""} · 戦い方を変更：${FSTYLE[f.adapt.to]||""} （年度 ${f.adapt.s} 第${f.adapt.w}週)</p>`:""}
    <div class="ds-tape">${sc?`<b>映像より</b> 今のスタイル：<b>${FSTYLE[st]||st}</b> · 対策している相手：<b>${ct.map(s=>FSTYLE[s]).join(", ")||"-"}</b>${ours.length?` · うちのジム：${ours.join(", ")}`:""}`
      :`<span class="meta">映像研究で今のスタイルと対策相手がわかる</span>`}</div>
    <h4>最近の試合 ${f.rec?`<span class="meta">(${rec(f)})</span>`:""}</h4>
-   ${H.length?`<div class="ds-hist">${H.map(x=>`<div class="ds-row"><b class="${x.res==="W"?"pos":x.res==="L"?"neg":""}">${x.res==="W"?"勝ち":x.res==="L"?"負け":"引き分け"}</b><span>${esc(x.o)}${x.os&&FSTYLE[x.os]?` <small class="meta">(${FSTYLE[x.os]})</small>`:""}</span><small class="meta">${esc(x.how||"")}${x.rd?` · R${x.rd}`:""} · 年度 ${x.s} 週 ${x.w}</small></div>`).join("")}</div>`:`<p class="meta">試合記録はまだない</p>`}</div>`;}
+   ${H.length?`<div class="ds-hist">${H.map(x=>`<div class="ds-row"><b class="${x.res==="W"?"pos":x.res==="L"?"neg":""}">${x.res==="W"?"勝ち":x.res==="L"?"負け":"引き分け"}</b><span>${esc(x.o)}${x.os&&FSTYLE[x.os]?` <small class="meta">(${FSTYLE[x.os]})</small>`:""}</span><small class="meta">${esc(x.how||"")}${x.rd?` · R${x.rd}`:""} · 年度 ${x.s} 第${x.w}週</small></div>`).join("")}</div>`:`<p class="meta">試合記録はまだない</p>`}</div>`;}
 {const r0=relHTML;relHTML=function(f){return dsHas(f)?dossierHTML(f):r0.apply(this,arguments);};}
 /* the booking card's intel strip links to the dossier, and the tape adds the style read */
 {const i0=intelHTML;intelHTML=function(op){const h=i0.apply(this,arguments);if(!dsHas(op))return h;

@@ -6,30 +6,30 @@
 
 /* ---------- places ---------- */
 Object.assign(RING_COND,{
- boat:{n:"Ring on a rocking boat",d:"Kicks miss more · tire faster, both sides"},
- dirt:{n:"Dirt ring at the temple",d:"Harder to dodge · knees land easier, both sides"},
- slope:{n:"Sloped dirt yard",d:"Kicks lose balance · heavier punches, both sides"},
- dim:{n:"Dim warehouse",d:"Weapons miss more, both sides"},
- lot:{n:"Car park at midnight",d:"Cold air · sharper elbows, both sides"},
- kids:{n:"Kids cheering ringside",d:"Our morale +"},
- charity:{n:"Strict charity referee",d:"Breaks clinches fast · knees harder, both sides"},
- fairloud:{n:"Temple fair, loud music",d:"Can't hear the corner · morale −, both sides"},
- wood:{n:"Old camp's wooden floor",d:"Sure footing · kicks land more, both sides"},
- shop:{n:"Narrow shopfront",d:"Harder to dodge · more clinching, both sides"},
- yard:{n:"Dirt yard under the house",d:"Harder to dodge, both sides"},
- pier:{n:"The pier at 2 a.m.",d:"Wet boards · kicks miss more, both sides"},
- lamp:{n:"Temple yard by lamplight",d:"Weapons miss more, both sides"},
- lotsouth:{n:"Car park outside the shop",d:"Hot concrete · slow recovery, both sides"},
- monkey:{n:"Monkeys causing chaos ringside",d:"Easily distracted · weapons miss more, both sides"},
- track:{n:"Cycle-track rubber floor",d:"Light feet · easier to dodge, both sides"},
- sand:{n:"Beach ring, deep sand",d:"Kicks miss more · slow recovery, both sides"},
- lights:{n:"Light sticks in the eyes",d:"Our side misses more"},
- court:{n:"Slippery basketball court",d:"両者ともキックを外しやすい"},
- gala_phone:{n:"Phone torches across the room",d:"Low light, but the whole camp's cheering · our morale +"},
- gala_lit:{n:"Ballroom lights are back",d:"Fight at full strength"},
- studio:{n:"Scorching studio lights",d:"Slow recovery, both sides"},
- storm:{n:"Pier in a storm",d:"Heavy rain · every weapon misses more, both sides"},
- live:{n:"Live in the Ayutthaya square",d:"Tens of thousands watching · both sides fired up"}});
+ boat:{n:"揺れる船の上のリング",d:"キックを外しやすい · 二人とも早く疲れる"},
+ dirt:{n:"寺の前の土のリング",d:"二人とも避けにくい · ヒザが入りやすい"},
+ slope:{n:"山の斜面の土の広場",d:"二人ともキックで体勢を崩しやすい · パンチが重くなる"},
+ dim:{n:"薄暗い倉庫",d:"二人とも攻撃を外しやすい"},
+ lot:{n:"真夜中の駐車場",d:"空気が冷たい · 二人ともヒジが鋭くなる"},
+ kids:{n:"子どもたちがリングサイドで応援",d:"こちらの士気 +"},
+ charity:{n:"慈善試合の厳しい審判",d:"組み合いをすぐ離す · 二人ともヒザが入りにくい"},
+ fairloud:{n:"音楽が鳴り響く縁日の広場",d:"コーナーの声が聞こえにくい · 二人の士気 −"},
+ wood:{n:"古いジムの板の床",d:"足元がしっかり · 二人ともキックが当たりやすい"},
+ shop:{n:"狭い店先",d:"避けにくい · 二人とも組み合いになりやすい"},
+ yard:{n:"高床の家の下の土間",d:"二人とも避けにくい"},
+ pier:{n:"午前二時の港",d:"床が濡れている · 二人ともキックを外しやすい"},
+ lamp:{n:"灯りに照らされた寺の広場",d:"二人とも攻撃を外しやすい"},
+ lotsouth:{n:"店の前の駐車場",d:"熱いコンクリートの床 · 二人とも体力の戻りが遅い"},
+ monkey:{n:"リングサイドで猿が大暴れ",d:"集中が切れやすい · 二人とも攻撃を外しやすい"},
+ track:{n:"自転車競技場のゴムの床",d:"足が軽い · 二人とも避けやすい"},
+ sand:{n:"砂の深い浜辺のリング",d:"キックを外しやすい · 二人とも体力の戻りが遅い"},
+ lights:{n:"目に刺さるペンライト",d:"こちらの攻撃が外れやすい"},
+ court:{n:"滑るバスケットコート",d:"両者ともキックを外しやすい"},
+ gala_phone:{n:"会場いっぱいのスマホの明かり",d:"暗いけれど、ジムのみんなが応援している · こちらの士気 +"},
+ gala_lit:{n:"宴会場の明かりが戻った",d:"思いきり戦える"},
+ studio:{n:"熱すぎるスタジオの照明",d:"二人とも体力の戻りが遅い"},
+ storm:{n:"嵐の中の港",d:"大雨 · 二人ともすべての攻撃を外しやすい"},
+ live:{n:"アユタヤの広場から生中継",d:"視聴者は数万人 · 二人の士気 +"}});
 const EP_ARENA={n1:"boat",n2:"dirt",n3:"slope",n4:"dim",n5:"lot",i1:"kids",i2:"charity",i3:"fairloud",i4:"fairloud",i5:"wood",
  s1:"shop",s2:"yard",s3:"pier",s4:"lamp",s5:"lotsouth",c1:"monkey",c2:"track",c3:"sand",c4:"lights",c5:"court",
  fin_isan:"studio",fin_south:"storm",fin_central:"live"};
@@ -61,15 +61,15 @@ const EP_CONDFX={
 
 /* ---------- the bosses' own moves (opponent side only) ---------- */
 const EP_SIG={
- ep_n5:{n:"Hired Elbows",d:"Unusually heavy elbows",fx:(B,ad)=>{ad(B,"dmg","elbow",.08);}},
- ep_n6:{n:"Suit-On Punches",d:"Very heavy punches, but slow to recover",fx:(B,ad)=>{ad(B,"dmg","punch",.1);B.brk*=.9;}},
- ep_i3:{n:"Hired Clinch",d:"Accurate, heavy inside knees",fx:(B,ad)=>{ad(B,"hit","knee",.05);ad(B,"dmg","knee",.04);}},
- ep_i4:{n:"Scout's Eye",d:"Reads the fight · dodges well",fx:(B)=>{B.sk.evade=(B.sk.evade||0)+.05;}},
- ep_s3:{n:"The bear's right hand",d:"Heavy right hand",fx:(B,ad)=>{ad(B,"dmg","punch",.08);}},
- ep_s3b:{n:"The new right hand",d:"Heavy right hand",fx:(B,ad)=>{ad(B,"dmg","punch",.08);}},
- ep_s4:{n:"White Bear Hug",d:"Bear-hug clinch · heavy knees",fx:(B,ad)=>{ad(B,"hit","knee",.05);ad(B,"dmg","knee",.06);}},
- ep_c3:{n:"Counter on cue",d:"Precise counters",fx:(B,ad)=>{for(const w of ["punch","elbow"])ad(B,"hit",w,.04);}},
- ep_c4:{n:"Smile for the camera",d:"Won't lose heart · dodges well",fx:(B)=>{B.mor+=.08;B.sk.evade=(B.sk.evade||0)+.03;}}};
+ ep_n5:{n:"雇われのヒジ",d:"ヒジが異常に重い",fx:(B,ad)=>{ad(B,"dmg","elbow",.08);}},
+ ep_n6:{n:"スーツを脱がないパンチ",d:"パンチは重いが、体力の戻りが遅い",fx:(B,ad)=>{ad(B,"dmg","punch",.1);B.brk*=.9;}},
+ ep_i3:{n:"雇われのクリンチ",d:"内側のヒザが正確で重い",fx:(B,ad)=>{ad(B,"hit","knee",.05);ad(B,"dmg","knee",.04);}},
+ ep_i4:{n:"スカウトの目",d:"試合を完全に読む。避けるのがうまい",fx:(B)=>{B.sk.evade=(B.sk.evade||0)+.05;}},
+ ep_s3:{n:"白熊の右腕",d:"右のパンチが重い",fx:(B,ad)=>{ad(B,"dmg","punch",.08);}},
+ ep_s3b:{n:"新しい右腕",d:"右のパンチが重い",fx:(B,ad)=>{ad(B,"dmg","punch",.08);}},
+ ep_s4:{n:"白熊の抱擁",d:"息ができないほどのクリンチ · ヒザが重い",fx:(B,ad)=>{ad(B,"hit","knee",.05);ad(B,"dmg","knee",.06);}},
+ ep_c3:{n:"台本どおりのカウンター",d:"カウンターが正確",fx:(B,ad)=>{for(const w of ["punch","elbow"])ad(B,"hit",w,.04);}},
+ ep_c4:{n:"カメラに向かって笑う",d:"士気が下がらない · 避けるのがうまい",fx:(B)=>{B.mor+=.08;B.sk.evade=(B.sk.evade||0)+.03;}}};
 
 /* what a bout of the story carries: the place, the boss move, and the edge the approach bought */
 function epEdge(e,F,last){const id=e.id==="fin"?"fin_"+(e.__r||""):e.id,w=(e.__way&&e.__way.fx)||{};
@@ -84,7 +84,7 @@ function epEdge(e,F,last){const id=e.id==="fin"?"fin_"+(e.__r||""):e.id,w=(e.__w
 function epPreHTML(b){if(!b||(!b.sig&&!b.epx&&!b.region))return "";const out=[];
   if(b.region&&b.cond&&RING_COND[b.cond])out.push(`<span class="pill sm red" title="${RING_COND[b.cond].d}">⚠ ${RING_COND[b.cond].n}</span>`);
   if(b.sig&&EP_SIG[b.sig])out.push(`<span class="pill sm red" title="${EP_SIG[b.sig].d}">💀 ${EP_SIG[b.sig].n}</span>`);
-  const x=b.epx||{};if(x.amor>0||x.bmor>0||x.intel)out.push(`<span class="pill sm gold">★ ${x.intel?"Knows their game":x.bmor>=x.amor?"Opponent rattled":"Fired up"}</span>`);
+  const x=b.epx||{};if(x.amor>0||x.bmor>0||x.intel)out.push(`<span class="pill sm gold">★ ${x.intel?"相手の手を読んだ":x.bmor>=x.amor?"相手の心が揺らいだ":"こちらが奮い立った"}</span>`);
   const d=[b.cond&&RING_COND[b.cond]?RING_COND[b.cond].d:"",b.sig&&EP_SIG[b.sig]?EP_SIG[b.sig].d:""].filter(Boolean).join(" · ");
   return out.length?`<div class="oflav center">${out.join("")}${d?`<small class="meta">${d}</small>`:""}</div>`:"";}
 
@@ -92,143 +92,143 @@ function epPreHTML(b){if(!b||(!b.sig&&!b.epx&&!b.region))return "";const out=[];
    fx: skip (start from the 2nd bout) · cond (change/clear the place) · amor (our heart) · bmor (their nerve) · intel (we know their game)
        allySk (the local ally comes away more impressed) · rep · cost (baht) */
 const EP_WAYS={
- n1:[{t:"Board from the front and challenge the boss in front of the crowd",fx:{amor:.05,rep:1},then:[epN("The whole boat turns to look. The casino boss laughs and tosses over gloves.")]},
-  {t:"Have Uncle Kham pull alongside the stern and force the cabinet before anyone notices",fx:{skip:1,cost:8000},then:[epN("Uncle Kham's boat scrapes the casino boat's side; the steel cabinet opens… but the best guard hears it and blocks the way out.")],wx:[epNpc("Uncle Kham","My boat lost a strip of paint. Eight thousand to fix… worth it.")]},
-  {t:"Have Kati look at the ledger on the banker's table",need:"kati",fx:{intel:1,bmor:.05},then:[{n:"kati",l:"casual",f:"sad",t:"Grandpa's debt book looked just like this… every line is somebody's home."},{n:"kati",l:"casual",f:"angry",t:"The casino boss drops his guard when he's tired — I saw it when he threw people off the boat."}]}],
- n2:[{t:"Fight on the dirt ring at the temple, as Kru Paeng says",fx:{allySk:1},then:[epNpc("Teacher Paeng","Take your shoes off. The dirt will tell you where to stand.")]},
-  {t:"Ask the whole village to stand around the ring",fx:{amor:.06,bmor:.06},then:[epN("The villagers pack in around the dirt ring with brooms and salt pots. The leather jackets look at each other.")]},
-  {t:"Take the deeds to the district office first, then come back",fx:{skip:1,cost:5000},then:[epN("The land office confirms the deed number is fake. One of the men with files hears and drives off; only the guard who won't back down remains.")]}],
- n3:[{t:"Walk up the main path, past the guards one by one",fx:{amor:.04}},
-  {t:"Have Nam Phueng lead you up the shortcut behind the orchard",fx:{skip:1,cond:"slope"},then:[epN("The shortcut is so steep you grab durian roots. You come out right where the last guard is waiting on the hillside.")]},
-  {t:"Stop at Kru Tha Sao's shrine with Kati before climbing the hill",need:"kati",fx:{amor:.12},then:[{n:"kati",l:"casual",f:"happy",t:"Kru Tha Sao, please lend me some strength. Today I'm not fighting for myself."}]}],
- n4:[{t:"Smash through the front door",fx:{amor:.05},then:[epN("The steel door crashes down; every guard runs out at once.")]},
-  {t:"Cut the warehouse power and go in the back",fx:{skip:1},then:[epN("The whole factory goes dark. The first guard runs to the fuse box; the back way is clear… but inside the warehouse you can only see shadows.")]},
-  {t:"Have Fah pull the spark-plug leads on the three vans",need:"fah",fx:{skip:1,bmor:.08},then:[{n:"fah",l:"casual",f:"angry",t:"Black-plated vans standing guard… when I was a kid, Dad's debt collectors parked like that outside my school. Give me five minutes."},{n:"nar",t:"The three vans won't start. The first guard runs out to check them; fewer people guard the warehouse door."}]}],
- n5:[{t:"Accept the challenge and show up on time",fx:{amor:.05}},
-  {t:"Go half an hour early and check the escape routes",fx:{bmor:.08},then:[epN("When Hia Long arrives, both exits already have camp people standing in them. He stops half a step.")]},
-  {t:"Have Baibua talk to Hia Long before it starts",need:"baibua",fx:{bmor:.12},then:[epC("north","angry","Hia Long, your boss has never once come to watch you fight, has he?"),epNpc("Hia Long","…Shut up.","hialong_angry")]}],
- i1:[{t:"Challenge the scout in front of all the parents",fx:{rep:1,amor:.04}},
-  {t:"Have Kru Somporn read clause 14.3 to the parents first",fx:{bmor:.1,allySk:1},then:[epNpc("Teacher Somporn","If your child quits before eighteen, you repay every baht Naka gave, plus a fine three times over… who's read this clause?"),epN("The parents fall silent. The scout starts packing his files.")]},
-  {t:"Have Tabtim teach the kids to kick for ten minutes before the fight",need:"tabtim",fx:{amor:.1},then:[epC("isan","happy","Knees up high, then kick! Great! Tabtim trained like this when she was your size!"),epN("Half the kids move over to stand by the Sirichai corner.")]},
-  {t:"Have Mali talk to the mothers at the back",need:"mali",fx:{bmor:.08,amor:.05},then:[{n:"mali",l:"casual",f:"sad",t:"My mum raised us kids on her own… if someone had held out a wad of cash back then, she might have signed."},{n:"mali",l:"casual",f:"happy",t:"But my siblings want to fight because they want to, not because they owe anyone… read the contract first, okay?"},epN("Three mothers fold the forms back into their bags.")]}],
- i2:[{t:"Step in and fight in the kid's place right away",fx:{amor:.06}},
-  {t:"Let Dr Praew collect all the evidence first, then fight",fx:{allySk:1,bmor:.05},then:[epNpc("Dr. Praew","Weigh-in, urine test, photos of the cutting schedule… done. Go.")]},
-  {t:"Have Rin talk weight-cut charts with Dr Praew",need:"rin",fx:{intel:1,bmor:.05},then:[{n:"rin",l:"casual",f:"sad",t:"My old camp sent injured fighters into the ring too… I quit that night. Didn't say goodbye to anyone."},{n:"rin",l:"casual",f:"angry",t:"Clause 14.3 in this kid's contract… is the clause Mr Krerk once wanted me to write. The hired fighter cut weight on the same chart. He'll be empty by round three."}]}],
- i3:[{t:"Have Suea Dang cheer in our corner",fx:{amor:.08},then:[epNpc("Seua Dang","I once stood in this corner cheering my son… today I'm cheering your camp.","suea")]},
-  {t:"Pretend to sell a fighter to Naka to get him to open the envelope",fx:{skip:1,rep:-1},then:[epN("The scout counts out the cash. When he realises he's been tricked, he's so angry he sends his best hired fighter straight in."),epN("Some people at the fair saw the camp sitting with Naka. The whispers spread across the grounds.")]},
-  {t:"Have Ploy talk to the parents in Korat dialect",need:"ploy",fx:{bmor:.08,rep:1},then:[{n:"ploy",l:"casual",t:"Our kids aren't for sale, Mae. Train at home and they can still be champions."},epN("Several parents hand the envelopes back to the scout in front of everyone.")]}],
- i4:[{t:"Fight where Nil can see every second",fx:{amor:.04}},
-  {t:"Message Nil before stepping into the ring",fx:{bmor:.08},then:[epN("Nil reads the message and turns his phone face down. No reply. The Naka fighter beside him gives him an odd look.")]},
-  {t:"Have Tabtim go sit beside Nil before it starts",need:"tabtim",fx:{amor:.12},then:[epC("isan","sad","You don't have to say anything… Tabtim just wants to sit here for a minute."),epNpc("Brother Nil","…Sit, then.","nil")]}],
- i5:[{t:"Throw Naka's men out directly",fx:{amor:.04}},
-  {t:"Help the coach unload the heavy bags from the truck first",fx:{amor:.06,bmor:.06},then:[epN("The whole camp lifts the bags down one by one. Naka's men watch until the last bag hangs in its old place.")]},
-  {t:"Have Tabtim kick the pads so the coach can see her dad's kick",need:"tabtim",fx:{amor:.12},then:[epN("The old coach watches Tabtim kick three times and laughs through tears: \"Kicks just like your dad — left leg floats a little too.\"")]}],
- s1:[{t:"Wait in the shop until they come to collect",fx:{amor:.04}},
-  {t:"Have Je Huai pay in a whole bag of one-baht coins to stall them",fx:{bmor:.08,allySk:1},then:[epNpc("Je Huay","Count it all, you. I counted three nights."),epN("The collector counts coins till he's sweating; the whole shop is laughing.")]},
-  {t:"Have Fah stand blocking the shop door",need:"fah",fx:{bmor:.1,amor:.05},then:[{n:"fah",l:"casual",f:"angry",t:"When I was ten I stood blocking the school gate just like this… \"I'll bring the money tomorrow.\""},{n:"fah",l:"casual",t:"Today there's no tomorrow. You don't pay a single baht, Jae."},epNpc("Je Huay","Girl… you stand like a tiger."),epN("The collector stops at the shop front, stares at the tiger on Fah's arm for a long time, then turns to call his fighter instead.")]},
-  {t:"Have Chaba rattle off southern dialect at them",need:"chaba",fx:{bmor:.1},then:[epC("south","angry","…You can't collect from this shop. Get lost."),epN("The two foreigners don't understand a word, but they get every word.")]}],
- s2:[{t:"The whole camp stands guard in front of Mali's mother's house",fx:{amor:.05}},
-  {t:"Follow the pickup and cut it off at the pier",fx:{skip:1},then:[epN("The camp catches the pickup at the pier; the second driver's still in it. Back home, Mali's mother sits watch alone.")],wx:[epNpc("マリのお母さん","…I sat under the house hugging the curry pot all night, dear.")]},
-  {t:"Have Mali bring Chaba into the house",need:"mali",fx:{amor:.12},then:[{n:"mali",l:"casual",f:"happy",t:"Chaba… your bed's still here. Mum never put it away."},epC("south","sad","…Mm.")]}],
- s3:[{t:"Wait behind the crates and strike as the boat docks",fx:{bmor:.08}},
-  {t:"Tip off the marine police first so Dima has to rush",fx:{skip:1,rep:1},then:[epN("Marine police sirens come from the bay mouth. The crew flee on the speedboat; Dima has no choice but to fight right now.")]},
-  {t:"Have Chaba listen to the engines and say who's on which boat",need:"chaba",fx:{intel:1},then:[epC("south","angry","…Left boat's engine is louder, more people. Right one's quiet. Dima's on the right.")]}],
- s4:[{t:"Go up behind the shadow-puppet screen head on",fx:{amor:.04}},
-  {t:"Ask the puppeteer to play the story of the gang seizing the boats",fx:{amor:.06,bmor:.08},then:[epN("A white-bear puppet appears on the screen. The villagers boo; the gang at the back start edging away.")]},
-  {t:"Have Chaba voice the puppets herself",need:"chaba",fx:{amor:.12},then:[epC("south","happy","…The white bear seized the boats, but the sea won't have it."),epN("The whole yard laughs. Chaba narrates slowly, but every line lands.")]}],
- s5:[{t:"Open the shop as usual and let them come",fx:{amor:.04}},
-  {t:"Have Kru Amy translate the gang's voice messages first",fx:{intel:1,allySk:1},then:[epNpc("Teacher Amy","They're saying the lefty goes first, then the big one kicks low.")]},
-  {t:"Have Chaba call her dad first",need:"chaba",fx:{amor:.12},then:[epNpc("Chaba's father","Open, the shop's yours… closed, I still have you."),epC("south","sad","…Mm.")]}],
- c1:[{t:"Storm the fake-clip shoot head on",fx:{amor:.04}},
-  {t:"Have Oat stream the whole thing live",fx:{bmor:.08,rep:1},then:[epN("Oat's live hits ten thousand viewers in five minutes. The fake crew tries to cover the lens.")]},
-  {t:"Have Alicia go stand beside the actress dressed as her",need:"alicia",fx:{bmor:.12},then:[epC("central","happy","Hi. Lovely hair — but I never wear just one earring."),epN("The fake actress goes pale. The whole crew freezes.")]}],
- c2:[{t:"Go after whoever cut the brakes right away",fx:{amor:.05}},
-  {t:"Have Rin match the tent camera against the fans' clips",need:"rin",fx:{skip:1,intel:1},then:[{n:"rin",l:"casual",t:"Frame 212: someone in a green cap crouches by the bike… a fan's clip from this angle shows the face clearly."},epC("central","happy","Lopburi-smart by the numbers."),{n:"rin",l:"casual",t:"…Lopburi-smart by camera, you mean."},epN("The camp walks straight up to the one who did it; his friend runs first.")]},
-  {t:"Have Mabelle point out who's been photographing her at every race",fx:{bmor:.08},then:[epNpc("Mabelle","Him… and him. I've seen those faces at every race for three months.","mabelle")]}],
- c3:[{t:"Lure the Sasaeng out onto the beach",fx:{amor:.04}},
-  {t:"Quietly move the changing room and see who finds out",fx:{intel:1},then:[epN("Within ten minutes, light sticks gather outside the new room. The schedule really is leaking from inside.")]},
-  {t:"Have Alicia walk out to them herself",need:"alicia",fx:{amor:.1,bmor:.05},then:[epC("central","angry","Film it. Film it clearly — I'm not scared.")]}],
- c4:[{t:"Go down to the parking lot as arranged",fx:{amor:.04}},
-  {t:"Ask hotel security to close the exits first",fx:{bmor:.1},then:[epN("The lot's gates close one by one. The Sasaeng leader glances at the exit once, then smiles to cover it.")]},
-  {t:"Have Alicia go live as she walks down",need:"alicia",fx:{amor:.1,rep:1},then:[epC("central","happy","Everyone, tonight I'll show you the person who's followed me all year."),epN("The live viewer count keeps climbing. One by one, the light sticks in the lot go down.")]}],
- c5:[{t:"Chase off the people photographing the kids",fx:{amor:.04}},
-  {t:"Have Minnie take the kids to the changing room first",fx:{amor:.08},then:[epNpc("Minnie","Into the changing room, everyone. Leave the balls, I'll get them.")]},
-  {t:"Have Alicia sit hugging her knees beside Minnie first",need:"alicia",fx:{amor:.1,allySk:1},then:[epC("central","sad","Minnie… you did nothing wrong."),epNpc("Minnie","…I know. Just let me sit like this a bit longer.")]},
-  {t:"Have Ploy take the kids running on the far track",need:"ploy",fx:{amor:.08,allySk:1},then:[{n:"ploy",l:"casual",t:"My dad used to paint these lanes for kids like you… slow start, run it again."},{n:"ploy",l:"casual",f:"angry",t:"Don't look at those cameras. Look at the finish line."},epN("The kids run to the far side of the field; the cameramen are left with empty stands.")]}]};
+ n1:[{t:"正面から船に乗り込み、客の前で賭場の番人に勝負を挑む",fx:{amor:.05,rep:1},then:[epN("船じゅうが振り向いた。番人は笑って、グローブを投げてよこした")]},
+  {t:"カムおじさんに船尾へつけてもらい、気づかれる前に金庫をこじ開ける",fx:{skip:1,cost:8000},then:[epN("カムおじさんの船が賭場の船にこすれて、塗装がはげた。金庫は開いた…でも、いちばん強い番人が音を聞きつけて、出口をふさいだ")],wx:[epNpc("カムおじさん","わしの船の塗装が一筋はげた。直すのに八千…だが、その価値はあった")]},
+  {t:"カティに胴元の机の帳簿を見に行ってもらう",need:"kati",fx:{intel:1,bmor:.05},then:[{n:"kati",l:"casual",f:"sad",t:"じいちゃんの借金帳も、こんな感じでした…一行一行が、誰かの家なんです"},{n:"kati",l:"casual",f:"angry",t:"賭場の番人は、疲れるとガードが下がります。船から人を追い出すときに見ました"}]}],
+ n2:[{t:"ペーン先生の言うとおり、寺の前の土のリングで戦う",fx:{allySk:1},then:[epNpc("ペーン先生","靴を脱ぎな。どこに立てばいいかは、土が教えてくれる")]},
+  {t:"村じゅうの人に、リングを囲んで立ってもらう",fx:{amor:.06,bmor:.06},then:[epN("村の人たちが、ほうきや塩炊きの鍋を手に、土のリングをぎっしり囲んだ。革ジャンの男たちは顔を見合わせた")]},
+  {t:"先に郡役所で権利書を調べてから、戻ってくる",fx:{skip:1,cost:5000},then:[epN("土地課が、権利書の番号は偽物だと確かめた。知らせを聞いて、書類を持った男の一人は車で逃げた。残ったのは、引き下がらない番人だけだ")]}],
+ n3:[{t:"正面の道から山を登り、番人を一人ずつ越えていく",fx:{amor:.04}},
+  {t:"ナムプンの案内で、果樹園の裏の近道を行く",fx:{skip:1,cond:"slope"},then:[epN("近道は、ドリアンの根につかまらないと登れないほど急だった。登りきると、ちょうど斜面の広場で最後の番人が待っていた")]},
+  {t:"山に登る前に、カティとターサオ師範の祠にお参りする",need:"kati",fx:{amor:.12},then:[{n:"kati",l:"casual",f:"happy",t:"ターサオ師範、少しだけ力を貸してください。今日は、自分のために戦うんじゃないんです"}]}],
+ n4:[{t:"正面の門を破って入る",fx:{amor:.05},then:[epN("鉄の門が、工場じゅうに響く音を立てて倒れた。見張りが一斉に走り出てくる")]},
+  {t:"倉庫の電気を切り、裏から入る",fx:{skip:1},then:[epN("工場じゅうが真っ暗になった。最初の見張りは配電盤を見に走り、裏はがら空き…でも倉庫の中は暗くて、影しか見えない")]},
+  {t:"ファーがバン三台のプラグコードをこっそり抜く",need:"fah",fx:{skip:1,bmor:.08},then:[{n:"fah",l:"casual",f:"angry",t:"黒いナンバーのバンが見張ってる…子どもの頃、パパの借金取りも学校の前にこうやって停めてた。五分ちょうだい"},{n:"nar",t:"バンは三台ともエンジンがかからない。最初の見張りが車を見に走り、倉庫の入口の守りが薄くなった"}]}],
+ n5:[{t:"挑戦を受け、時間どおりに行く",fx:{amor:.05}},
+  {t:"三十分早く行き、逃げ道を確かめておく",fx:{bmor:.08},then:[epN("ロン兄貴が来た時には、出口の二か所にもうジムの人が立っていた。彼の足が半歩止まった")]},
+  {t:"始まる前に、バイブアがロン兄貴に話しかける",need:"baibua",fx:{bmor:.12},then:[epC("north","angry","ロン兄貴、あなたの親分は、一度も試合を見に来てくれたことがないんでしょう？"),epNpc("ロン兄貴","…黙れ","hialong_angry")]}],
+ i1:[{t:"保護者みんなの前で、スカウトに勝負を挑む",fx:{rep:1,amor:.04}},
+  {t:"先にソムポーン先生に、14.3条を保護者へ読み聞かせてもらう",fx:{bmor:.1,allySk:1},then:[epNpc("ソムポーン先生","十八歳になる前にやめたら、ナーガからもらったお金を全額返し、その三倍の違約金も払うこと…この条項、読んだ方はいますか？"),epN("広場の保護者が静まり返った。スカウトは書類を片づけ始めた")]},
+  {t:"試合の前に、タプティムが子どもたちに十分間キックを教える",need:"tabtim",fx:{amor:.1},then:[epC("isan","happy","ヒザを高く上げて、蹴る！いいよ、すごい！タプティムもみんなくらいの頃、こうやって練習したんだよ"),epN("子どもの半分が、シリチャイジムのコーナーのそばに移ってきた")]},
+  {t:"マリが、広場の後ろに立っているお母さんたちと話す",need:"mali",fx:{bmor:.08,amor:.05},then:[{n:"mali",l:"casual",f:"sad",t:"マリのお母さんも、一人で弟や妹を育ててくれました…あの頃、誰かに大金を差し出されていたら、お母さんもサインしたかもしれません"},{n:"mali",l:"casual",f:"happy",t:"でも、子どもたちは戦いたいから戦うんです。誰かに借りがあるからじゃありません…契約書、読んでくださいね、お母さん"},epN("三人のお母さんが、申込書をたたんでかばんにしまった")]}],
+ i2:[{t:"その子の代わりに、すぐリングに上がる",fx:{amor:.06}},
+  {t:"先にプレーオ先生に証拠をそろえてもらってから戦う",fx:{allySk:1,bmor:.05},then:[epNpc("プレーオ先生","体重を量って、尿検査をして、減量表の写真も撮って…終わりました。行ってください")]},
+  {t:"リンがプレーオ先生と減量表について話す",need:"rin",fx:{intel:1,bmor:.05},then:[{n:"rin",l:"casual",f:"sad",t:"前のジムも、けがをした選手を試合に出してた…私はその夜に辞めた。誰にも挨拶しないで"},{n:"rin",l:"casual",f:"angry",t:"この子の契約の14.3条は…クルークさんが前に、私に書かせようとした条項です。雇われ選手も同じ表で減量しています。三ラウンドで力尽きます"}]}],
+ i3:[{t:"スアダーンにこちらのコーナーで応援してもらう",fx:{amor:.08},then:[epNpc("スアダーン","このコーナーで、昔わしは自分の子を応援した…今日はお前さんのジムを応援する","suea")]},
+  {t:"選手をナーガに売るふりをして、封筒を開けさせる",fx:{skip:1,rep:-1},then:[epN("スカウトは目の前で封筒を開けて金を数えた。だまされたと知ると怒り、いちばん強い雇われ選手をすぐに上げてきた"),epN("シリチャイジムがナーガと話しているのを見た客もいて、広場じゅうでひそひそ話が広がった")]},
+  {t:"プロイが、子どもの親たちにコラートの言葉で話しかける",need:"ploy",fx:{bmor:.08,rep:1},then:[{n:"ploy",l:"casual",t:"うちの子たちは、誰にも売らなくていいんだよ、お母さん。地元で練習しても、王者になれる"},epN("何人もの親が、スカウトの目の前で封筒を返した")]}],
+ i4:[{t:"ニン兄ちゃんによく見えるように、リングに上がる",fx:{amor:.04}},
+  {t:"リングに上がる前に、ニン兄ちゃんにメッセージを送る",fx:{bmor:.08},then:[epN("ニン兄ちゃんはメッセージを読んで、スマホを伏せた。返事はない。隣のナーガの選手が、変な目で彼を見た")]},
+  {t:"始まる前に、タプティムがニン兄ちゃんの隣に座りに行く",need:"tabtim",fx:{amor:.12},then:[epC("isan","sad","兄ちゃん、何も言わなくていいよ…タプティム、一分だけここに座りたいんだ"),epNpc("ニン兄ちゃん","…座ってろ","nil")]}],
+ i5:[{t:"ナーガの人たちを、正面から追い返す",fx:{amor:.04}},
+  {t:"先に、先生のサンドバッグを車から下ろすのを手伝う",fx:{amor:.06,bmor:.06},then:[epN("ジムのみんなで、サンドバッグを一つずつ下ろした。ナーガの人たちは、最後の一つが元の場所に吊られるまで、黙って見ていた")]},
+  {t:"タプティムがミットを蹴って、父のキックを先生に見せる",need:"tabtim",fx:{amor:.12},then:[epN("老先生はタプティムのキックを三回見て、泣きながら笑った。「親父さんにそっくりだ。左足が少し浮くところまでな」")]}],
+ s1:[{t:"店の中で座って、集金に来るのを待つ",fx:{amor:.04}},
+  {t:"フアイ姐さんに、一袋ぶんの一バーツ硬貨で払ってもらい、時間を稼ぐ",fx:{bmor:.08,allySk:1},then:[epNpc("フアイ姐さん","ちゃんと全部数えておくれよ。あたしは三晩かけて数えたんだからね"),epN("集金係は汗だくで硬貨を数えた。店じゅうのお客が笑った")]},
+  {t:"ファーが店の入口に立ちふさがる",need:"fah",fx:{bmor:.1,amor:.05},then:[{n:"fah",l:"casual",f:"angry",t:"ファー、十歳の時も、こうやって学校の門の前に立ったの…「明日、ファーが自分でお金持ってくる」って"},{n:"fah",l:"casual",t:"今日はもう、明日なんてない。姐さん、一バーツも払わなくていいから"},epNpc("フアイ姐さん","お嬢ちゃん…あんた、虎みたいな立ち方だね"),epN("集金係は店の前で足を止め、ファーの腕の虎の模様をしばらく見つめてから、代わりに自分たちの選手を呼んだ")]},
+  {t:"チャバーが南部の言葉で、早口でまくしたてる",need:"chaba",fx:{bmor:.1},then:[epC("south","angry","…この店からは一バーツも取らせない。とっとと失せな"),epN("外国人の男二人は一言もわからなかった。でも、全部伝わった")]}],
+ s2:[{t:"ジムのみんなで、マリのお母さんの家の前を守る",fx:{amor:.05}},
+  {t:"ピックアップを追って、港で待ち伏せる",fx:{skip:1},then:[epN("ジムは港でピックアップに追いついた。二人目の運転手はまだ車の中だ。一方、マリの家では、お母さんが一人で番をしている")],wx:[epNpc("マリのお母さん","…お母さん、カレーの鍋を抱えて、一晩中縁の下で待ってたのよ")]},
+  {t:"マリがチャバーを連れて家に入る",need:"mali",fx:{amor:.12},then:[{n:"mali",l:"casual",f:"happy",t:"チャバー…この家には、まだチャバーの寝る場所があるのよ。お母さん、一度も片づけてないの"},epC("south","sad","…うん")]}],
+ s3:[{t:"木箱の陰に隠れて待ち、船が着いたところを襲う",fx:{bmor:.08}},
+  {t:"先に水上警察へ通報して、ディーマを焦らせる",fx:{skip:1,rep:1},then:[epN("湾の入口から水上警察のサイレンが響いた。船員は高速艇で逃げ出す。ディーマは自分で戦うしかなくなった")]},
+  {t:"チャバーが船のエンジン音を聞いて、誰がどの船にいるか当てる",need:"chaba",fx:{intel:1},then:[epC("south","angry","…左の船は音が大きい、人が多い。右は静か。ディーマは右の船だ")]}],
+ s4:[{t:"影絵芝居の幕の裏のリングへ、正面から上がる",fx:{amor:.04}},
+  {t:"人形遣いに頼んで、船を奪うならず者の話を演じてもらう",fx:{amor:.06,bmor:.08},then:[epN("白熊の影絵が幕に現れると、広場じゅうが野次を飛ばした。後ろにいた一味の男たちが後ずさりする")]},
+  {t:"チャバーが自分で影絵の語りをする",need:"chaba",fx:{amor:.12},then:[epC("south","happy","…白熊は船を奪った。でも、海が許さない"),epN("広場じゅうが笑った。チャバーの語りはゆっくりだけど、一言一言が効いた")]}],
+ s5:[{t:"いつもどおり店を開けて、向こうから来るのを待つ",fx:{amor:.04}},
+  {t:"先にエイミー先生に、一味の音声メッセージを訳してもらう",fx:{intel:1,allySk:1},then:[epNpc("エイミー先生","左利きの人が先に出て、大きい人はローキックを狙うって言ってるわ")]},
+  {t:"先にチャバーがお父さんに電話する",need:"chaba",fx:{amor:.12},then:[epNpc("チャバーの父","店が開けられるなら、開けなさい…店が閉まっても、お父さんにはまだ娘がいる"),epC("south","sad","…うん")]}],
+ c1:[{t:"偽動画の撮影現場に、正面から乗り込む",fx:{amor:.04}},
+  {t:"オートさんにずっと生配信してもらい、視聴者に全部見せる",fx:{bmor:.08,rep:1},then:[epN("オートさんの配信は五分で視聴者が一万人を超えた。偽の撮影班が、手でカメラを隠そうとしている")]},
+  {t:"アリシアが、自分に扮した役者の隣に立ちに行く",need:"alicia",fx:{bmor:.12},then:[epC("central","happy","Hi. その髪型、すてきですね。でも私、片方だけのピアスはしたことないんです"),epN("偽物の役者が青ざめ、撮影班全員の動きが止まった")]}],
+ c2:[{t:"ブレーキのワイヤーを切った犯人を、すぐ追いかける",fx:{amor:.05}},
+  {t:"リンに、テント前のカメラとファンの動画を照らし合わせてもらう",need:"rin",fx:{skip:1,intel:1},then:[{n:"rin",l:"casual",t:"212コマ目。緑の帽子の人が自転車のそばにかがんでいます…このファンの動画なら、顔がはっきり見えます"},epC("central","happy","ロッブリー流の賢さ、数字版ですね"),{n:"rin",l:"casual",t:"…カメラ版の間違いですよ"},epN("ジムは手を下した本人のところへ、まっすぐ向かった。仲間の一人は先に逃げていた")]},
+  {t:"どの会場でも自分を撮っていた人を、メイベルに指さしてもらう",fx:{bmor:.08},then:[epNpc("メイベル","あの人…と、あの人。三か月間、どの会場でも見てる顔","mabelle")]}],
+ c3:[{t:"サセンたちを浜辺におびき出す",fx:{amor:.04}},
+  {t:"こっそり楽屋を移して、誰が気づくか見る",fx:{intel:1},then:[epN("十分もしないうちに、ペンライトを持った人が新しい部屋の前に現れた。予定は本当に、内部の人間から漏れていた")]},
+  {t:"アリシアが、自分から相手の前へ出ていく",need:"alicia",fx:{amor:.1,bmor:.05},then:[epC("central","angry","どうぞ、撮ってください。私が怖がっていないって、はっきり写して")]}],
+ c4:[{t:"約束どおり、駐車場へ下りる",fx:{amor:.04}},
+  {t:"先に、ホテルの警備員に出口を閉めてもらう",fx:{bmor:.1},then:[epN("駐車場の扉が一枚ずつ閉まっていく。サセンのリーダーは一度だけ出口を振り返り、笑ってごまかした")]},
+  {t:"アリシアが生配信をしながら下りていく",need:"alicia",fx:{amor:.1,rep:1},then:[epC("central","happy","みなさん、今夜は一年間ずっと私をつけてきた人たちを、お見せします"),epN("視聴者は増える一方。駐車場のペンライトが、一本また一本と消えていった")]}],
+ c5:[{t:"子どもを撮っている人を、コートから追い出す",fx:{amor:.04}},
+  {t:"先に、ミニーに子どもたちを更衣室へ連れていってもらう",fx:{amor:.08},then:[epNpc("ミニー","みんな、部屋に入って。ボールは片づけなくていいよ、あとでやっておくから")]},
+  {t:"先に、アリシアがミニーの隣で膝を抱えて座る",need:"alicia",fx:{amor:.1,allySk:1},then:[epC("central","sad","ミニー…あなたは、何も悪くないからね"),epNpc("ミニー","…わかってる。でも、もうちょっとだけ、こうしていさせて")]},
+  {t:"プロイが子どもたちを連れて、コートの反対側のレーンへ走りに行く",need:"ploy",fx:{amor:.08,allySk:1},then:[{n:"ploy",l:"casual",t:"このレーンの線はね、父さんがみんなみたいな子のために引いたことがあるんだ…出遅れた人は、走り直しだよ"},{n:"ploy",l:"casual",f:"angry",t:"あのカメラは見なくていい。ゴールだけ見て"},epN("子どもたちは反対側へ走っていった。カメラを持った人に残ったのは、空っぽの観客席だけ")]}]};
 
 /* ---------- the big clash: which piece of evidence goes in front of the boss before the main event ---------- */
 const EP_EVID={
- north:{q:"Before the last bout, Baibua's father opens the file… which evidence goes in front of Hia Long first?",best:3,
-  good:[epNpc("Hia Long","…This signature.","hialong"),epC("north","angry","Your boss's signature is on every page, but your name isn't on a single one… he planned to drop you from the start."),epN("Hia Long stares up at the VIP room on the second floor for a long time, then slowly takes off his suit jacket and drapes it over the ropes.")],
-  meh:[epNpc("Hia Long","I've seen this stuff. It won't make me lose.","hialong")]},
- isan:{q:"Before the main event Tabtim gets the mic for one minute… which evidence goes in front of the camera?",best:1,
-  good:[epN("Tabtim holds the thirteen-year-old's medical report up to the studio's big screen. Messages flood in until the system crashes."),epNpc("Brother Petch","…The whole country's seen it.","phet"),epN("The Naka head scout looks at the control room. Nobody dares cut the feed.")],
-  meh:[epN("Tabtim holds the file up to the camera. Some viewers look confused; the control room cuts to an ad.")],
-  note:{3:[epC("isan","sad","…This is Nil's letter. Tabtim will keep it for him to read himself. It's not going on screen.")]}},
- south:{q:"Before the main event with Boris, Chaba's brother holds the radio… which evidence goes out across the pier?",best:2,
-  good:[epN("Tai Mad's voice comes out of every radio on the pier: \"I saw it with my own eyes. The night they seized the boats, I was there.\""),epN("Every fisherman on the Rawai pier stands up in the rain. Boris looks around — for the first time he looks small.")],
-  meh:[epNpc("Chaba's brother","He won't listen… the rain drowns everything.")]},
- central:{q:"Before the main event, Mint holds the tablet backstage… which evidence goes up on the live?",best:3,
-  good:[epN("Krit's voice rings across the Ayutthaya square: \"Even fired, the band's shared calendar still opens for me.\""),epN("The live chat freezes for a moment, then explodes by the tens of thousands. The Sasaeng leader stops smiling for the first time.")],
-  meh:[epN("The evidence goes up on the live. Viewers send hearts, but the Sasaeng leader keeps smiling at the camera.")]}};
+ north:{q:"最後の一組の前に、バイブアの父がファイルを開いた…どの証拠を先にロン兄貴に見せる？",best:3,
+  good:[epNpc("ロン兄貴","…このサイン","hialong"),epC("north","angry","どのページにも親分のサインがあります。でも、ロン兄貴の名前は一枚もない…最初から、あなたを切り捨てるつもりだったんですよ"),epN("ロン兄貴は二階のVIPルームを長いこと見つめ、それからゆっくり上着を脱いで、ロープに掛けた")],
+  meh:[epNpc("ロン兄貴","そんなものは、もう見た。それで俺が負けるわけじゃない","hialong")]},
+ isan:{q:"メインの前に、タプティムが一分だけマイクをもらった…どの証拠をカメラに見せる？",best:1,
+  good:[epN("タプティムが、十三歳の子の診断書をスタジオの大画面に映した。視聴者のメッセージが殺到し、システムが落ちた"),epNpc("ペット兄ちゃん","…国じゅうが見たよ","phet"),epN("ナーガのスカウト長が調整室を振り返った。映像を切れと言える人は、誰もいない")],
+  meh:[epN("タプティムがファイルを画面に映した。戸惑う視聴者もいて、調整室は急いでCMに切り替えた")],
+  note:{3:[epC("isan","sad","…この手紙はニン兄ちゃんのだ。タプティム、兄ちゃんに自分で読んでもらうまで取っとく。画面には出さないよ")]}},
+ south:{q:"ボリスとのメインの前に、チャバーの兄が無線を握った…どの証拠を港じゅうに流す？",best:2,
+  good:[epN("港じゅうの無線から、マットさんの声が響いた。「この目で見た。奴らが船を奪った夜、わしはあそこにいた」"),epN("ラワイの漁師たちが、雨の中で一斉に立ち上がった。ボリスはあたりを見回した。初めて、彼が小さく見えた")],
+  meh:[epNpc("チャバーの兄","聞いちゃいねえ…雨の音で全部消えちまう")]},
+ central:{q:"メインの前、舞台裏でミントがタブレットを持っている…どの証拠を配信に流す？",best:3,
+  good:[epN("アユタヤの広場にクリット氏の声が響いた。「クビになっても、バンドの共有カレンダーはまだ開けるんだよ」"),epN("配信のコメントが一瞬止まり、それから一気に一万件を超えた。サセンのリーダーの笑顔が、初めて消えた")],
+  meh:[epN("証拠が配信の画面に映り、視聴者がハートを送った。でもサセンのリーダーは、まだカメラに笑っている")]}};
 function epEvidence(G,e,r,next){const E=EPIC[r],V=EP_EVID[r],C=E.eps.filter(x=>x.clue).map(x=>x.clue);let pick=-1;
-  playScene([{n:"nar",t:V.q,choice:[...C.map((c,k)=>({t:c,fx:()=>{pick=k;}})),{t:"Show nothing. Let the boxing speak.",fx:()=>{pick=-1;}}]}],()=>{
+  playScene([{n:"nar",t:V.q,choice:[...C.map((c,k)=>({t:c,fx:()=>{pick=k;}})),{t:"何も見せなくていい。拳で語ろう",fx:()=>{pick=-1;}}]}],()=>{
     const good=pick===V.best;e.__ev=good?{amor:.06,bmor:.15}:pick>=0?{amor:.02,bmor:.04}:{amor:.05,bmor:0};
-    const L=good?V.good:pick>=0?((V.note&&V.note[pick])||V.meh):[epN("The whole camp nods together. Nobody says another word.")];
+    const L=good?V.good:pick>=0?((V.note&&V.note[pick])||V.meh):[epN("ジムのみんなが同時にうなずいた。もう誰も、何も言わなかった")];
     if(good){G.rep=(G.rep||0)+1;if(typeof rgMeet==="function")rgMeet(G,epCid(r),1);}
     playScene(L.filter(Boolean),()=>{save();next();},{bg:E.fin.bg,look:"casual"});},{bg:E.fin.bg,look:"casual"});}
 {const f0=epFinal;epFinal=function(G,r,done){/* the big clash knows its region (for its place) */const F=EPIC[r].fin;F.__r=r;return f0.call(this,G,r,done);};}
 
 /* ---------- the champion calls: the moment her story opens, and again if it waits too long ---------- */
 const EP_CALL={
- north:"I heard from Dad… Jinlong's men are back. Not on their own — in someone else's shadow.",
- isan:"Manager… Tabtim needs your help. It's about the Isan kids and the Naka League. And… Nil.",
- central:"Manager… Sasaeng is back. This time he's not only after me — he's after my friends too.",
- south:"…The bar's closed, but the bear isn't dead. I heard that speedboat again."};
+ north:"お父さんから知らせがありました…ジンロンの手下が戻ってきたそうです。本人じゃなくて、誰かの影に隠れて",
+ isan:"マネージャーさん…タプティム、手伝ってほしいことがあるんだ。イサーンの子どもたちとナーガリーグのこと。それと…ニン兄ちゃんのこと",
+ central:"あの…サセンが戻ってきました。今度は私だけじゃなくて、友達までつけ回してるんです",
+ south:"…バーは閉まった。でも、熊はまだ死んでない。あの高速艇の音、また聞こえるんだ"};
 function epCallScene(G,done){const R=G.region,now=gameWeek(G);if(!R)return false;
   for(const r of RG_ORDER){if(!EPIC[r]||!epStarted(G,r))continue;const S=epS(G,r);if(S.fin)continue;const o=epOpen(G,r)[0];if(!o)continue;
     const D=ROAD_DEST[o.dest],where=D?D.name:"";const last=Math.max(S.call||0,...Object.values(S.done||{}).map(Number));
     if(!S.call&&Object.keys(S.done||{}).length){S.call=now;continue;} /* an old save already into the story: no 'first chapter' call */
-    if(!S.call){S.call=now;playScene([{n:epCid(r),l:"casual",f:"sad",t:EP_CALL[r]},epN(`The first story is waiting in ${where} · plan a trip to ${where} now (look for the 📜 mark on the trip planner)`)],()=>{save();done();},{bg:REGION.hotelBg[r]||"camp",look:"casual"});return true;}
-    if(now-last>=16&&(!S.nudge||now-S.nudge>=16)){S.nudge=now;playScene([{n:epCid(r),l:"casual",f:"sad",t:EP_NUDGE[r](where)},epN(`${E_TITLE(r)} · next chapter in ${where}`)],()=>{save();done();},{bg:REGION.hotelBg[r]||"camp",look:"casual"});return true;}}
+    if(!S.call){S.call=now;playScene([{n:epCid(r),l:"casual",f:"sad",t:EP_CALL[r]},epN(`最初の話が待つ場所：${where} · 旅の計画で行き先に選べる：${where}（旅の計画画面に 📜 の印がある）`)],()=>{save();done();},{bg:REGION.hotelBg[r]||"camp",look:"casual"});return true;}
+    if(now-last>=16&&(!S.nudge||now-S.nudge>=16)){S.nudge=now;playScene([{n:epCid(r),l:"casual",f:"sad",t:EP_NUDGE[r](where)},epN(`${E_TITLE(r)} · 次の話の場所：${where}`)],()=>{save();done();},{bg:REGION.hotelBg[r]||"camp",look:"casual"});return true;}}
   return false;}
 const E_TITLE=r=>EPIC[r].title;
-const EP_NUDGE={north:w=>`Manager… the villagers in ${w} are still waiting for us. I can't sleep.`,isan:w=>`Manager! ${w} is still waiting for us! Tabtim's already packed.`,
- south:w=>`…${w} is still waiting.`,central:w=>`Manager… the story in ${w} isn't over yet. I check the news every night.`};
+const EP_NUDGE={north:w=>`マネージャーさん…村の人たちが待っています。場所は${w}。心配で、眠れません`,isan:w=>`マネージャーさん！まだ待ってる人たちがいるよ。場所は${w}。タプティム、もう荷物まとめたよ`,
+ south:w=>`…${w}が、まだ待ってる`,central:w=>`あの…まだ終わっていない件があります。場所は${w}。毎晩ニュースを確認しています`};
 {const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epCallScene(G,done))return;return w0.call(this,G,done);};}
 
 /* v1.91.469 (Man): the big clash's thank-you visit is where the champion asks to come to our camp (the contract letter follows next week);
    not close enough yet → she says so, and asks again once she is */
 const EP_ASK={
- north:["One more thing… if I asked to train at Sirichai, beside Kati, would you take me?","Sirichai… one day I'd like to train there too. I just don't dare ask yet."],
- isan:["Manager… can Tabtim move to Sirichai? Dad says the camp that helped our family is the camp Tabtim should fight for.","Tabtim wants to join your camp… but let's get to know each other a bit more first, haha."],
- south:["…I'll come to Sirichai, if you'll have me.","…Sirichai. I want to go. Not yet, though."],
- central:["Manager… I want to fight for the camp that protected my friends. May I join Sirichai?","Someday I'd like to join your camp… for now, let's get closer first."]};
-const EP_CUP={north:"But the northern cup is still with me… win it first, then I'll think about Sirichai.",isan:"But the Isan cup's still Tabtim's! Come take it first, haha.",
- south:"…The southern cup's still with me. Come take it first.",central:"But the Central cup is still mine… beat me first, then we'll talk."};
+ north:["もうひとつ、聞きたいことがあって…もしシリチャイジムで練習したい、カティの隣で戦いたいって言ったら、受け入れてくれますか？","シリチャイジムで…いつか、一緒に練習したいです。でも、まだお願いする勇気がなくて"],
+ isan:["マネージャーさん…タプティム、シリチャイジムに移ってもいい？父ちゃんがね、うちを助けてくれたジムのために戦ってこいって","タプティム、マネージャーさんのジムに行きたいんだ…でも、もうちょっと仲よくなってからね！あはは"],
+ south:["…シリチャイジムに行く。マネージャーが受け入れてくれるなら","…シリチャイジム、行きたい。でも、まだその時じゃない"],
+ central:["あの…友達を守ってくれたジムのために戦いたいんです。シリチャイジムに行ってもいいですか？","いつか、あなたのジムに行きたいです…今は、もっと仲よくなってからにさせてください"]};
+const EP_CUP={north:"でも、北部のカップはまだ私のものですよ…先に勝ち取ってください。そしたらシリチャイジムのこと、考えます",isan:"でもイサーンのカップは、まだタプティムのものだよ！先に取りに来なよ、あはは",
+ south:"…南部のカップはまだここにある。先に取りに来な",central:"でも中部のカップは、まだ私のものです…先に勝ってから、お話ししましょう"};
 for(const r of Object.keys(EP_ASK)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
   E.invite=G=>{const L=inv(G),R=G.region||{},cid=epCid(r);if(R.joined&&R.joined[cid])return L;
-    const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("Win her cup first, and she'll ask to join the camp herself.")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("Her contract letter will reach the camp next week."):epN("You're not close enough yet · go on outings, chat, and take her on trips often, and she'll ask herself.")];};}
+    const close=((R.meet||{})[cid]||0)>=RG_JOIN_MIN;if(!(R.champ&&R.champ[r]&&R.champ[r].state==="won"))return [...L,{n:cid,l:"casual",f:"happy",t:EP_CUP[r]},epN("先に彼女のカップを勝ち取ろう。そうすれば、向こうからジムに来たいと言ってくる")];return [...L,{n:cid,l:"casual",f:close?"flustered":"sad",t:EP_ASK[r][close?0:1]},close?epN("来週、彼女から契約の手紙がジムに届く"):epN("まだ親密度が足りない · 出かける、チャットする、旅に連れていくを重ねると、向こうから言ってくる")];};}
 
 /* v1.91.480 (Man, option A): the chapters can run while she is still our cup rival — she says so on the first one,
    and once the evidence is in she wants the cup settled before the big clash */
-const EP_CUPWAIT={north:"The evidence is complete… but the northern cup isn't decided yet. Beat me in the ring first, then we deal with the big boss together.",
- isan:"All done! But the Isan cup is still Tabtim's. Win it first, then we wreck Naka's stage together.",
- south:"…Evidence complete. But the southern cup isn't settled. Fight me first, then we go after the bear together.",
- central:"The evidence is all here… but the Central cup is still mine. Beat me first, then we go live together."};
-const EP_RIVAL={n1:["north","The cup we'll settle in the ring… but this, I need your help with first."],i1:["isan","We're still fighting over the Isan cup, haha. But the kids matter more than a cup."],
- s1:["south","…The southern cup, we fight for it later. This first."],c1:["central","On the ring we're still rivals… but off it, I trust your camp."]};
+const EP_CUPWAIT={north:"証拠はそろいました…でも、北部のカップはまだ決着がついていません。先にリングで勝ってください。それから、一緒に黒幕を片づけましょう",
+ isan:"そろったよ！でもイサーンのカップは、まだタプティムのところだ。先に取りに来て、それからナーガのリングをぶっ壊しに行こう！",
+ south:"…証拠はそろった。でも、南部のカップはまだ決まってない。先に戦おう。熊のところへは、それから一緒に行く",
+ central:"証拠はそろいました…でも、中部のカップはまだ私のものです。先に勝ってください。それから、一緒に配信に出ましょう"};
+const EP_RIVAL={n1:["north","カップの決着は、いずれリングで…でも、今はこのことを先に手伝ってください"],i1:["isan","イサーンのカップは、まだ取り合いの最中だけどさ、あはは。でも、子どもたちのことはカップより大事なんだ"],
+ s1:["south","…南部のカップは、あとで戦えばいい。こっちが先"],c1:["central","リングの上では、まだライバルです…でもリングの外では、あなたのジムを信じています"]};
 for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps||[]).find(x=>x.id===id);if(!e)continue;const i0=e.intro;
   e.intro=(G,T)=>{const L=i0(G,T);const R=G.region||{};if(R.champ&&R.champ[r]&&R.champ[r].state==="won")return L;const k=L.findIndex(x=>x&&x.n===epCid(r));const line=epC(r,"sad",t);if(k<0)return [...L,line];L.splice(k+1,0,line);return L;};}
 
 /* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
 for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
-  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`${RG[r].champ}'s family is holding the land for us · branches open after winning the Naka final`);return L;};}
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`家族から：${RG[r].champ}が土地を取っておいてくれた · 支部はナーガリーグ優勝後に開ける`);return L;};}
 /* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
 const EP_HINT={kati:"カティ",mali:"マリ",ploy:"プロイ",rin:"リン",fah:"ファー"};
 {const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
   const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
-  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting · ${esc(nm)} would like to come</small>`);}}catch(x){}
+  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 待っている話がある</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 待っている話がある · ${esc(nm)}も行きたいはず</small>`);}}catch(x){}
   /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
   try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
-    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} km</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} km · 📜 Story waiting ${nm?` · ${esc(nm)} would like to come`:""}</small>`);}}catch(x){}return h;};}
+    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} km</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} km · 📜 待っている話がある${nm?` · ${esc(nm)}も行きたいはず`:""}</small>`);}}catch(x){}return h;};}

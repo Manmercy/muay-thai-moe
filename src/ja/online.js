@@ -39,7 +39,7 @@ ONL.load();
    the fastest camps (in game weeks) to reach each milestone, top 5 each, 👑 on the first camp ever. Opt-in per save, removable; only the chosen name and the fighter's name go up. */
 const HOF_K=["local","district","province","belt","dm","rgbelt"];
 const HOF_N={local:"地区大会チャンピオン",district:"郡大会チャンピオン",province:"県チャンピオン",belt:"スタジアムのチャンピオンベルト",dm:"デスマッチ王者",rgbelt:"他県のチャンピオンベルト"};
-const hofWk=wk=>`第${Math.floor((wk-1)/52)+1} 週 ${(wk-1)%52+1}`;
+const hofWk=wk=>`第${Math.floor((wk-1)/52)+1}年目 第${(wk-1)%52+1}週`;
 function hofId(G){if(!G.hofId){const a="abcdefghijklmnopqrstuvwxyz0123456789";let s="";for(let i=0;i<20;i++)s+=a[Math.floor(Math.random()*36)];G.hofId=s;}return G.hofId;}
 function hofItems(G){const best={};for(const h of G.honors||[]){if(!HOF_K.includes(h.kind)||!h.season||!h.week)continue;const wk=(h.season-1)*52+h.week;
     if(!best[h.kind]||wk<best[h.kind].wk)best[h.kind]={kind:h.kind,wk,f:(G.F[h.id]&&G.F[h.id].name)||""};}return Object.values(best);}
@@ -142,7 +142,7 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
 function twItems(sv){const it=[];
   if(sv){let best=null,bi=0;for(let i=1;i<=3;i++){const x=loadSlot(i);if(x&&(!best||(x.savedAt||0)>(best.savedAt||0))){best=x;bi=i;}}
     const n=[1,2,3].filter(i=>loadSlot(i)).length;
-    it.push({k:"cont",t:"続きから",s:best?`第${best.season||1} · 週 ${best.week||1}${best.player&&best.player.name?` · ${best.player.name}`:""}`:"",slot:bi,multi:n>1});}
+    it.push({k:"cont",t:"続きから",s:best?`第${best.season||1}年目 · 第${best.week||1}週${best.player&&best.player.name?` · ${best.player.name}`:""}`:"",slot:bi,multi:n>1});}
   it.push({k:"new",t:"はじめから"});
   let nw=true;try{nw=!localStorage.getItem("mtm-quick-seen");}catch(e){} /* v1.91.387 (Man): a NEW tag and a soft glow on Quick Mode until it is opened once */
   if(QUICK_ON)it.push({k:"quick",t:"Quick Mode",nw});return it;}

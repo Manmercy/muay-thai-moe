@@ -10,188 +10,188 @@ const pL=(G,a,b)=>plL(G)?a:b;
 const plOK=G=>typeof xlOn==="function"&&xlOn(G,"pailin")&&!isAway(G,"pailin");
 const plGap=G=>gameWeek(G)-(G.xlHeartAbs??-99)>=2;
 const plMark=G=>{G.xlHeartAbs=gameWeek(G);};
-const plBond=(G,n)=>{add(G,"pailin","bond",n);return [{n:"nar",t:`Closeness with Pailin +${n}`}];};
+const plBond=(G,n)=>{add(G,"pailin","bond",n);return [{n:"nar",t:`パイリンとの親密度 +${n}`}];};
 const plNpc=(who,t)=>({n:"npc",who,t});
 
 /* ---------- twenty more chats ---------- */
 CHAT.pailin.push(
  {id:"pl_sheet",x:[
-  ["The oldest file on my computer is called 'ploy_training.xls.' I started it at nineteen.",[["What did you record?",2,"…Pulse after hill runs, weight, hours of sleep. Every day Mum called and told me."],["Spreadsheets at nineteen?",1,"I've used them since fifteen. This is just the file I never deleted."],["Does Ploy know?",1,"No. And she doesn't need to."]]],
-  ["When I went to Bangkok to study, Ploy was twelve. I thought if I kept the data, it would be like still being home.",[["Did it help?",2,"…No. The numbers never told me when she cried."],["You've always worried about her",1,"Worried in a way she couldn't see. Which isn't very useful."],["Going to study wasn't wrong",1,"I know. But knowing doesn't stop the feeling."]]],
-  ["The last row is dated five years ago. I stopped because I couldn't stand looking at numbers I wasn't part of.",[["Try opening a new row",2,"…Today's data: Ploy won on points, ate omelette rice. I got it from you. Logged."],["Just delete the file",0,"I can't. It's the only thing I did for my sister back then."],["I get it",1,"ありがとうございます"]]]]},
+  ["パソコンでいちばん古いファイルの名前は「プロイ_練習.xls」です。十九歳の時に作り始めました",[["何を記録してたの？",2,"…山道を走ったあとの心拍、体重、睡眠時間。母が電話で話してくれたことを、毎日"],["十九歳でもう表計算を使ってたんだ",1,"使い始めたのは十五歳です。これは、まだ消していないファイルというだけです"],["プロイは知ってるの？",1,"知りません。知らなくていいんです"]]],
+  ["私がバンコクへ進学した時、プロイは十二歳でした。データを取っていれば、まだ家にいるのと同じだと思っていたんです",[["役に立った？",2,"…いいえ。あの子がいつ泣いたのか、数字は一度も教えてくれませんでした"],["ずっと妹を心配してきたんだね",1,"妹には見えない心配の仕方です。だから、あまり役に立ちません"],["進学したのは悪いことじゃないよ",1,"わかっています。わかっていても、感じるんです"]]],
+  ["ファイルの最後の行は五年前の日付です。私のいない数字を見ているのがつらくなって、そこでやめました",[["新しい行を足してみたら？",2,"…今日のデータ。プロイは判定勝ち、卵焼きのご飯を食べた。情報源はあなたです。書きました"],["ファイルを消しちゃえばいいよ",0,"消せません。あの頃、私が妹のためにした、たった一つのことなので"],["わかるよ",1,"ありがとうございます"]]]]},
  {id:"pl_mesa",x:[
-  ["Mesa was one of Vector's A-division fighters. I cut her name because of a knee test.",[["Is she still hurt?",2,"…Her knee healed long ago. But her name never went back on the roster."],["Was the test wrong?",1,"The result was right. But I never once asked her if she wanted to rest."],["Rules are rules",0,"…I said exactly that sentence to her."]]],
-  ["Mesa scouts for me now. Best in the team, and she's never mentioned it.",[["Talk to her directly once",2,"…I've drafted three apologies. Haven't sent any."],["She's probably forgotten",0,"Mesa isn't one to forget. She keeps better notes than I do."],["You're giving her a chance",1,"Or I gave her a job so I wouldn't have to apologise. I'm not sure."]]],
-  ["Mesa asked for Friday off. I approved it without asking why. The whole team was stunned.",[["ならいいわ",2,"…I'll start with small things like this."],["Why were they shocked?",1,"Normally I ask for three reasons and one document."],["Others will want leave too",0,"Then let them. Rested people come back working better. The data says so."]]]]},
+  ["メーサーは昔、ベクターのAクラスの選手でした。膝の検査結果を見て、私が名簿から外しました",[["まだ痛むの？",2,"…膝はとっくに治っています。でも、名前は一度も名簿に戻りませんでした"],["検査が間違ってたの？",1,"検査は正しかったです。でも、休みたいかどうか、本人に一言も聞きませんでした"],["規則は規則だよ",0,"…私も彼女に、そっくり同じことを言いました"]]],
+  ["今メーサーは、私のために選手を探す仕事をしています。チームでいちばん仕事ができて、あのことは一度も口にしません",[["一度ちゃんと話してみなよ",2,"…謝罪文の下書きが三通あります。まだ一通も送っていません"],["もう忘れてるよ",0,"メーサーは忘れる人ではありません。私より記録が上手なんです"],["ちゃんと機会をあげてるじゃない",1,"それとも、謝らずに済むように仕事をあげたのか。自分でもわかりません"]]],
+  ["メーサーが金曜に休みたいと言ったので、理由を聞かずに認めました。部屋中がざわつきました",[["ならいいわ",2,"…こういう小さなことから始めます"],["どうしてみんな驚いたの？",1,"普段は、理由を三つと書類を一枚もらうので"],["みんなが休み始めるよ",0,"休ませます。休んだ人のほうがよく働きます。データもそう言っています"]]]]},
  {id:"pl_kids",x:[
-  ["Night and Vega want to choose their own opponents next month. Night handed me a two-page handwritten letter.",[["Have you finished reading it?",2,"Three times. Four spelling mistakes on page two, but not one flaw in the reasoning."],["Let them choose",1,"I want to say yes right away. But I'm still scared."],["Kids can't choose yet",0,"I said the same at your age… and I was wrong."]]],
-  ["Vega asked why my lab has no windows. I couldn't answer.",[["So you don't get distracted?",1,"That was the answer when we designed it. Now it sounds strange."],["Put in a window",2,"…I've called the contractor. Vega asked for one that looks out on a tree."],["Windows are expensive",0,"Not as expensive as a team that doesn't want to come to work."]]],
-  ["Night won, then looked to the corner for me before looking at the referee. I've never seen anyone do that for me.",[["She trusts you",2,"…Or she's scared I'll log something wrong. I want to believe the first one."],["Young fighters do that",1,"Yes. But I've never been the one people look for."],["Good that she won",0,"です"]]]]},
+  ["来月はナイトとヴェガが自分で相手を選びたいそうです。ナイトは手書きの手紙を二枚持ってきました",[["もう読み終わった？",2,"三回読みました。二枚目に誤字が四つ。でも、理由に間違いは一つもありません"],["選ばせてあげなよ",1,"すぐに「いいですよ」と答えたいです。でも、まだ怖いんです"],["まだ子どもだから選べないよ",0,"あなたくらいの歳の頃、私もそう言っていました…そして、間違っていました"]]],
+  ["どうして私のラボには窓がないのかとヴェガに聞かれました。答えられませんでした",[["気が散るのが怖いから？",1,"設計した時の答えはそれです。今聞くと、少し変ですね"],["窓をつけようよ",2,"…もう業者に電話しました。ヴェガは、木の見える窓がいいそうです"],["窓は高いよ",0,"働きに来たくないチームよりは安いです"]]],
+  ["ナイトが勝って、審判より先に、コーナーにいる私を見ました。あんなふうにしてくれた人は、今までいません",[["信頼されてるんだよ",2,"…それとも、私が何か間違えて記録しないか怖いのか。前者だと信じたいです"],["子どもの選手はみんなそうだよ",1,"そうですね。でも私は、探される側になったことがないんです"],["勝ってよかったね",0,"です"]]]]},
  {id:"pl_coffee",x:[
-  ["The doctor told me to cut from five coffees to two. I tried to negotiate three and a half.",[["Did the doctor agree?",1,"The doctor says I'm the first patient to negotiate with a graph."],["Two means two",2,"…Fine. My third will be tea, and I'll count it as zero point five."],["Five cups isn't much",0,"It is. My hand's shaking as I type this."]]],
-  ["I had my second cup at ten. The whole rest of the day without coffee. I don't know how to plan my life.",[["Go for a walk instead",2,"I walked round the building three times. Found two cats I never knew lived here."],["Sneak another one",0,"…I log every cup. I can't sneak one."],["You can do it, I believe in you",1,"Thank you. I'll use that faith instead of caffeine."]]],
-  ["The lab team bought me a tea maker with a label: 'Head only. No coffee.'",[["Your team's sweet",1,"Sweet in a fault-finding way. They also log how many times I walk past the coffee machine."],["Is the tea good?",2,"Oolong from Chiang Mai… I picked it for reasons unrelated to taste."],["They care about you",1,"I'm learning to accept it without arguing."]]]]},
+  ["医者に、コーヒーを一日五杯から二杯に減らすよう言われました。三杯半で交渉しています",[["聞いてくれた？",1,"グラフで交渉してきた患者は私が初めてだそうです"],["二杯なら二杯にしなよ",2,"…はい。三杯目はお茶にして、〇・五と数えます"],["五杯くらい多くないよ",0,"多いです。この文を打つ手が震えています"]]],
+  ["今日は十時に二杯目を飲みました。残り一日、コーヒーなしです。どう生きればいいのかわかりません",[["代わりに散歩しなよ",2,"ビルの周りを三周しました。猫が二匹いました。ここにいるとは知りませんでした"],["もう一杯こっそり飲んじゃえ",0,"…全部の杯を記録しているので、こっそりは無理です"],["大丈夫。できるって信じてる",1,"ありがとうございます。カフェインの代わりに、その言葉をいただきます"]]],
+  ["ラボのチームがティーポットをくれました。「室長専用。コーヒー禁止」と貼ってあります",[["いいチームだね",1,"監視つきの優しさです。私がコーヒーメーカーの前を何回通ったかも記録されています"],["お茶、おいしい？",2,"チェンマイの烏龍茶です…味とは関係のない理由で、自分で選びました"],["心配してるんだよ",1,"言い返さずに受け取る練習をしているところです"]]]]},
  {id:"pl_mom",x:[
-  ["Mum calls every Sunday at six p.m. and asks the same three questions: eaten yet, what time did you sleep, how's Ploy.",[["What do you tell her?",2,"First one, lie. Second one, lie. Third one, true — because you told me."],["Your mum loves both her daughters",1,"I know. Mum just doesn't know what else to ask me."],["Only three?",0,"Three questions, ten years, never changed."]]],
-  ["Today Mum asked a fourth question: 'Are you happy?' I went quiet for seven seconds.",[["What did you answer?",2,"…I said I'm starting to be. Mum cried. I don't know if that was the right answer."],["You counted seven seconds?",1,"The watch counted. I didn't mean to."],["That's a hard question",1,"Harder than my thesis."]]],
-  ["Mum asks how spicy you can take Korat noodles. She'll send some with me next time.",[["As spicy as she likes",1,"Mum will believe you. I've warned you."],["Medium spicy, and thank her for me",2,"…Mum says people who say thank you before eating were raised well. She likes you already."],["Don't go to any trouble",0,"Mum didn't ask if it was trouble."]]]]},
+  ["母は毎週日曜の夕方六時に電話してきて、同じ質問を三つします。ご飯は食べたか、何時に寝たか、プロイはどうか",[["何て答えてるの？",2,"一つ目は嘘、二つ目も嘘、三つ目はあなたが教えてくれるので、本当のことを答えています"],["お母さんは二人とも大事なんだよ",1,"わかっています。母は、ほかに何を聞けばいいのかわからないだけなんです"],["三つだけ？",0,"三つ。十年間、一度も変わっていません"]]],
+  ["今日、母が四つ目を聞きました。「幸せ？」と。私は七秒黙りました",[["それで何て答えたの？",2,"…「なり始めたところ」と答えました。母は泣きました。正解だったのかどうか、わかりません"],["七秒って、数えてたの？",1,"時計が数えたんです。わざとではありません"],["難しい質問だね",1,"私の論文より難しいです"]]],
+  ["母が、コラート風焼き麺の辛さはどのくらい平気かと聞いています。次に私に持たせるそうです",[["思いっきり辛くていい",1,"母は本気にしますよ。忠告はしました"],["中辛で。お母さんにありがとうって伝えて",2,"…食べる前にお礼を言う人は、育ちのいい人だそうです。母はもうあなたが気に入ったみたいです"],["わざわざいいよ",0,"母は、わざわざかどうかは聞いていません"]]]]},
  {id:"pl_dad",x:[
-  ["Dad retired from coaching and grows mangoes in Pak Chong. He says trees don't argue.",[["Does he like it?",2,"Dad sends a mango photo every morning. No message, just the photo. That means he loves it."],["Trees can be stubborn",1,"Dad says that too. Tree number three still won't fruit."],["Sounds boring",0,"For you. For Dad it's heaven."]]],
-  ["Dad's never said he's proud of me. He only says 'Pailin thinks too much.'",[["That's his way of praising you",2,"…I only figured that out last year, at thirty."],["You do think a lot",1,"Thank you for confirming the data."],["Your dad's tough.",0,"Dad isn't hard. He just can't talk."]]],
-  ["Dad sent ten mangoes to the lab. On the box: 'Share with whoever makes Pailin come home more often.'",[["I'll take two",2,"…Dad already wrote a two under the box lid. He knew before I did."],["Who does he mean?",1,"The team asked that too. I said the airline."],["What kind of mango?",0,"Nam Dok Mai. Not the point."]]]]},
+  ["父はムエタイの先生を辞めて、パークチョンでマンゴーを育てています。木は口答えしないからだそうです",[["お父さん、楽しんでる？",2,"毎朝マンゴーの写真が届きます。文章はなく、写真だけ。とても気に入っているという意味です"],["木も頑固だよ",1,"父もそう言っています。三本目がまだ実をつけてくれないそうです"],["退屈そう",0,"あなたにとってはそうでしょうね。父にとっては天国です"]]],
+  ["父は、私を誇りに思うと言ったことがありません。「パイリンは考えすぎる」と言うだけです",[["それがお父さんの褒め言葉だよ",2,"…私がそう思えたのは、去年です。三十歳の時でした"],["本当に考えすぎだね",1,"データの裏付け、ありがとうございます"],["お父さん、冷たいね",0,"冷たいのではありません。言葉にできないだけです"]]],
+  ["父からラボにマンゴーが十個届きました。箱に「パイリンを前より家に帰らせてくれた人に分けること」と書いてあります",[["二個ちょうだい",2,"…箱のふたの裏に、もう「二」と書いてありました。父は私より先に知っていたんですね"],["お父さん、誰のこと言ってるの？",1,"チームにも同じことを聞かれました。航空会社だと答えておきました"],["何の種類のマンゴー？",0,"ナムドークマイです。そこは要点ではありません"]]]]},
  {id:"pl_battery",x:[
-  ["My heart-rate watch died mid-meeting. I feel like I forgot to put on shoes.",[["Try a day without measuring",2,"…A whole day? I'll try until noon first."],["You've got two others",1,"One counts steps, one is Dad's, two minutes slow. No help at all."],["Charge it",0,"The charger's at my condo. I miscalculated."]]],
-  ["It's noon. I don't know my heart rate, but I know the khao man gai downstairs is better than I thought.",[["Because you weren't looking at your wrist",2,"…Possibly. I saw the vendor's face for the first time in two years."],["How good?",1,"Eight out of ten. No instruments. Tongue only."],["Charge it now",0,"Not yet. I want to see what the afternoon is like."]]],
-  ["Half-day experiment result: slightly less stressed. No evidence… only a feeling.",[["Feelings are data too",2,"…I'm using that sentence in my research. Without your name."],["Do it again tomorrow",1,"Sunday. I don't dare on a weekday yet."],["Luck, maybe",0,"I'm afraid of that too."]]]]},
+  ["会議中に心拍計の電池が切れました。靴を履き忘れたような気分です",[["一日測らずに過ごしてみたら？",2,"…一日中ですか。まずは昼まで試します"],["あと二本あるじゃない",1,"一本は歩数用、もう一本は二分遅れる父の時計です。何の助けにもなりません"],["充電しなよ",0,"充電器はマンションです。計算を誤りました"]]],
+  ["昼になりました。心拍数はわかりませんが、ビルの下のカオマンガイが思ったよりおいしいことはわかりました",[["手首を見てなかったからだよ",2,"…そうかもしれません。二年ぶりに、というより初めて、お店の人の顔を見ました"],["どのくらいおいしかった？",1,"十点中八点です。測定器はなし。舌だけの判定です"],["もう充電できるよ",0,"まだです。午後がどうなるのか知りたいので"]]],
+  ["半日の実験結果：ストレスは少しだけ減少。証拠はありません…感覚だけです",[["感覚もデータだよ",2,"…その言葉、研究で使わせてもらいます。あなたの名前は載せませんよ"],["明日もやろう",1,"日曜にします。平日はまだ勇気がありません"],["たまたまだよ",0,"私もそうなるのが怖いんです"]]]]},
  {id:"pl_flight",x:[
-  ["Seat 12A, the Friday evening flight, Bangkok–Chiang Mai. I book the same seat every time.",[["Why 12A?",2,"The wing doesn't block the view of Doi Suthep when we land. I've tried every row."],["Weren't you bored?",1,"No. The same seat means I don't have to think."],["The bus is cheaper",0,"Ten hours. I only get two days there."]]],
-  ["The cabin crew know me now. Today they brought water before I asked.",[["That means you fly a lot",2,"Seventeen trips this year. I still don't dare add up the fares."],["Good service",1,"Good. But I'm a little embarrassed."],["Try another airline?",0,"Why?"]]],
-  ["The flight's delayed again. I'm waiting at gate nine, opening my work files and closing them, opening and closing.",[["Let's talk on the phone until you board",2,"…All right. But if they call boarding mid-sentence, don't be upset."],["Read a book",1,"I brought one. The same book I haven't finished in three months."],["Take a nap",0,"I can't sleep in airports. Personal data."]]]]},
+  ["金曜夜、バンコク発チェンマイ行き、座席12A。毎回同じ席を予約しています",[["どうして12Aなの？",2,"着陸の時、翼に邪魔されずにドーイステープが見えるんです。全部の列を試しました"],["飽きない？",1,"飽きません。同じ席なら、考えなくて済みます"],["バスのほうが安いよ",0,"十時間かかります。そちらにいられるのは二日だけなんです"]]],
+  ["客室乗務員に顔を覚えられました。今日は頼む前に水が出てきました",[["それだけよく乗ってるってことだね",2,"今年で十七便です。航空券代の合計は、まだ怖くて出していません"],["いいサービスだね",1,"はい。でも、少し照れます"],["航空会社を変えてみたら？",0,"どうしてですか"]]],
+  ["また遅延です。九番ゲートで待っています。仕事のファイルを開いては閉じ、開いては閉じています",[["搭乗まで電話で話そう",2,"…はい。でも、話の途中で搭乗になっても怒らないでくださいね"],["本でも読んだら？",1,"持ってきました。三か月読み終わらない、いつもの一冊です"],["少し寝なよ",0,"空港では眠れないんです。個人情報です"]]]]},
  {id:"pl_paper",x:[
-  ["My study on fatigue in women fighters was rejected. The reviewer said the sample was too small.",[["How big was the sample?",1,"Twelve. That's how many women fighters in this country would agree to be measured."],["Try another journal?",1,"Sent it. Third journal. I don't give up that easily."],["Can our camp help?",2,"…Yes. If your fighters agree themselves, and every line of the data is theirs."]]],
-  ["Another reviewer wrote, 'Why study women's boxing separately?' I typed four pages, then deleted down to one line.",[["What did the line say?",2,"'Because nobody has studied it before.' Short and true."],["Send the four pages",1,"I want to send it. But the reviewer isn't the one who has to change. The work is."],["You don't have to answer.",0,"I have to. Otherwise the next one will ask again."]]],
-  ["I'll put every fighter's name in the acknowledgements, not a participant code.",[["That's the difference",2,"…Five years ago I used codes. P01 to P12. I couldn't even remember all their names."],["Will they agree?",1,"I asked. They all agreed. Vega wants her nickname spelled out too."],["That's not formal",0,"Then I'll make it formal."]]]]},
+  ["女子選手の疲労についての論文が不採択になりました。査読者によれば、標本が小さすぎるそうです",[["何人？",1,"十二人です。この国で測定に協力してくれる女子選手は、それだけなんです"],["別のところに出してみる？",1,"もう出しました。三か所目です。そんなに簡単にはあきらめません"],["うちのジムが協力しようか？",2,"…お願いします。選手本人が同意してくれて、データは一行残らず本人のものなら"]]],
+  ["別の査読者には「なぜ女子を分けて研究する必要があるのか」と書かれました。四ページの返答を書いて、一行だけ残して消しました",[["何て一行？",2,"「今まで誰も研究していないから」です。短くて、事実です"],["四ページ送っちゃえばいいのに",1,"送りたいです。でも、変わるべきなのは査読者ではなく、研究のほうです"],["答えなくてもいいよ",0,"答えなくてはいけません。次の人もまた聞きますから"]]],
+  ["謝辞には選手全員の名前を書きます。参加者番号ではなく",[["そこが違うところだね",2,"…五年前は番号でした。P01からP12まで。名前を全部は覚えてもいませんでした"],["みんな許してくれるかな？",1,"聞きました。全員いいそうです。ヴェガは、あだ名も載せてほしいそうです"],["正式じゃないよ",0,"私が正式なものにします"]]]]},
  {id:"pl_sleep",x:[
-  ["Two a.m. I've counted two hundred and fourteen ceiling tiles.",[["Count your breaths instead",2,"…Four seconds in, six out. I know the theory. I've just never done it while someone's talking to me."],["How many tiles are there?",1,"Two hundred and sixteen. The last two are behind the wardrobe."],["Take a sleeping pill?",0,"No. I'm afraid I'd miss my seven a.m. meeting."]]],
-  ["Whenever I can't sleep I put on fight tapes, and then I sleep even less.",[["Don't open them tonight",2,"…Then let's talk about anything without numbers. I'll try to listen."],["Which tapes?",1,"The fights I lost to your camp. All of them. I know the crowd noise by heart."],["Watch it to the end, then sleep",0,"It never ends. I always open the next one."]]],
-  ["Last night I fell asleep at half past midnight. The last thing on my phone was a half-sent message to you.",[["What was the sentence?",2,"'Tomorrow I'll' …and then I fell asleep. I don't know what I was going to type."],["Good that you slept",1,"Good. Six full hours. Best this month."],["Why didn't you finish typing?",0,"Because I fell asleep."]]]]},
+  ["夜中の二時です。天井板を二百十四枚まで数えました",[["代わりに息を数えようか？",2,"…四秒吸って、六秒吐く。理論は知っています。でも、誰かと話しながらやったことはありません"],["天井板は全部で何枚？",1,"二百十六枚です。最後の二枚は棚の裏でした"],["睡眠薬は？",0,"飲みません。七時の会議に起きられないのが怖いので"]]],
+  ["眠れないたびに、試合の映像を見てしまいます。見ると、もっと眠れなくなるのに",[["今夜は見なくていいよ",2,"…では、数字の出てこない話をしてください。聞いてみます"],["どの映像？",1,"あなたのジムに負けた試合です。全部。観客の声まで覚えてしまいました"],["最後まで見たら寝なよ",0,"最後にならないんです。いつも次を見てしまうので"]]],
+  ["昨夜は十二時半に眠りました。携帯の最後の文は、あなた宛ての途中までの文です",[["何て書いてあったの？",2,"「明日は私」…そこで寝ていました。続きに何を書くつもりだったのか、わかりません"],["眠れてよかった",1,"はい。まるまる六時間。今月の最高記録です"],["どうして最後まで書かなかったの？",0,"寝てしまったからです"]]]]},
  {id:"pl_cook",x:[
-  ["I can't cook. Yesterday I tried boiling eggs and got three different levels of done.",[["Three levels is great — you got to try them all",2,"…How do you see the world like that? I'm writing it down."],["Use a timer",1,"I did. The problem is the pot, not the time."],["Just eat out",0,"I've done that for ten years. I want to try."]]],
-  ["Mum sent me her Korat stir-fried noodle recipe. It says 'about right' twelve times.",[["'About right' is Mum's heart",2,"…That unit isn't in the metric system. But I'll try measuring by heart."],["Call your mum and ask one by one",1,"I did. She said 'about right' another twelve times."],["Just buy them",0,"There's no Korat noodle place near my condo."]]],
-  ["My first plate of noodles was salty. I ate it all and sent Mum a photo of the empty plate.",[["What did your mum say?",2,"Mum sent three crying stickers and said next time use less fish sauce — 'about right.'"],["You ate it all even though it was salty?",1,"I couldn't throw it away. I made it."],["Make some for me next time",1,"…All right. But only from attempt five onwards."]]]]},
+  ["料理はできません。昨日は卵をゆでてみて、火の通り方が三段階に分かれた卵ができました",[["三段階、いいじゃない。全部試せる",2,"…どうしてそういうふうに考えられるんですか。書いておきます"],["時間を計りなよ",1,"計りました。問題は時間ではなく鍋です"],["外で食べればいいよ",0,"もう十年そうしています。一度やってみたいんです"]]],
+  ["母からコラート風焼き麺の作り方が届きました。「適量」が十二回出てきます",[["適量っていうのは、お母さんの心だよ",2,"…メートル法にはない単位ですね。でも、心で量ってみます"],["一つずつ電話で聞いてみたら？",1,"聞きました。「だから適量よ」と、また十二回言われました"],["買ったほうがいいよ",0,"マンションの近くに、コラート風焼き麺のお店はないんです"]]],
+  ["私の最初の焼き麺はしょっぱくできました。全部食べて、空のお皿の写真を母に送りました",[["お母さんは何て？",2,"泣いているスタンプが三つ。それから、次はナンプラーを「適量」に減らすようにと"],["しょっぱいのに全部食べたの？",1,"捨てられませんでした。自分で作ったので"],["次は食べさせて",1,"…いいですよ。ただし、五回目以降です"]]]]},
  {id:"pl_ring",x:[
-  ["There's a warm-up fight at Lumpinee next month. I've already signed up. My team doesn't know.",[["Tell your team",1,"If I tell them, someone will measure everything. Just once I want to fight without a graph."],["I'll come cheer",2,"…Sit anywhere, but not where I can see you between rounds. I'll lose focus."],["Careful not to get hurt.",1,"I'm thirty-one. I'm careful about everything already — except this."]]],
-  ["My opponent is twenty and definitely faster. The data gives me a thirty-one percent chance.",[["Thirty-one isn't low",2,"…The same as my age. I'll take it as a good sign — which is not how I think at all."],["Will you withdraw?",0,"No. I don't fight for odds."],["You have more experience",1,"Experience in losing, too. Which is useful."]]],
-  ["Result: lost on points. But in round three I landed three clean kicks, none of them planned.",[["Round three was really your boxing",2,"…I won't watch the tape of this one. I want to remember it the way I remember it."],["Losing is fine",1,"I know. I just wanted to hear someone say it."],["The data was right again",0,"Yes. The data's always right. So boring."]]]]},
+  ["来月、ルンピニーで非公式の試合があります。もう申し込みました。チームはまだ知りません",[["チームに言いなよ",1,"言うと、全部測られてしまいます。一度くらい、グラフなしで戦いたいんです"],["応援に行くよ",2,"…どこに座ってもいいです。でも、休憩の時に私から見える席はやめてください。集中できなくなります"],["けがに気をつけてね",1,"三十一歳です。何にでも気をつけています。今回以外は"]]],
+  ["相手は二十歳。私より速いのは確実です。データ上、私の勝率は三十一パーセントです",[["三十一なら、低くはないよ",2,"…私の歳と同じですね。いい前触れだと思うことにします。まったく私らしくない考え方ですが"],["棄権する？",0,"しません。確率のために戦うのではないので"],["経験ならパイリンのほうがあるよ",1,"負ける経験もです。それも役に立ちますけれど"]]],
+  ["試合の結果：判定負け。でも第三ラウンドに、キックがきれいに三発入りました。一つも計画していませんでした",[["第三ラウンドは、本当にパイリンのムエタイだったね",2,"…この試合の映像は見ません。覚えているままで覚えていたいので"],["負けても大丈夫だよ",1,"わかっています。誰かに言ってもらいたかっただけです"],["またデータが当たったね",0,"はい。データはいつも正しいです。とても退屈です"]]]]},
  {id:"pl_ploy2",x:[
-  ["Ploy sent me a sticker for the first time in three years. A cat giving a thumbs up. No message.",[["Did you reply?",2,"I typed seven replies and deleted them all. In the end I sent the same thumbs-up cat back."],["どういう意味だ",1,"I've analysed it for twenty minutes. I think it means 'okay.'"],["It's just a sticker",0,"For Ploy, it's not 'just' anything."]]],
-  ["Today Ploy actually texted. Three words: 'Sis, eaten yet?' …She used Mum's question.",[["Answer honestly",2,"…I said not yet. Ploy sent a photo of omelette rice and said, 'Then look at this for now.'"],["That's sweet",1,"Sweet. I've read it ten times."],["Say you've eaten",0,"I can lie to Mum. I can't lie to Ploy."]]],
-  ["Ploy and I talk every day now. All small things. No boxing at all.",[["Small things matter most",2,"…Yes. Yesterday we talked about the dogs near Mum's house for an hour."],["You don't talk boxing at all?",1,"Not yet. We both know if we start, it'll never end."],["ならいいわ",1,"Good. Very good."]]]]},
+  ["三年ぶりに、プロイからスタンプが届きました。親指を立てた猫です。文章はなし",[["もう返事した？",2,"七通り書いて、全部消しました。最後に、同じ猫を送り返しました"],["どういう意味だ",1,"二十分分析しました。「オーケー」という意味だと思います"],["ただのスタンプだよ",0,"プロイの場合、「ただの」ではありません"]]],
+  ["今日はプロイから、本当に文章が届きました。「姉さん、ご飯食べた？」…母の質問を使ってきました",[["正直に答えなよ",2,"…まだだと答えました。すると卵焼きご飯の写真が届いて、「じゃあ、とりあえず写真見てて」と"],["かわいいお母さんだね",1,"かわいいです。もう十回読みました"],["食べたって答えなよ",0,"母には嘘をつけます。でも、プロイにはつけません"]]],
+  ["プロイと毎日話せるようになりました。小さな話ばかりで、ムエタイの話は一つもありません",[["小さな話がいちばん大事だよ",2,"…そうですね。昨日は、実家の近所の犬の話を一時間しました"],["ムエタイの話は全然しないの？",1,"まだです。始めたら終わらないと、お互いにわかっているので"],["ならいいわ",1,"はい。とても、いいです"]]]]},
  {id:"pl_bkk",x:[
-  ["Forty minutes of Sukhumvit traffic. I got out of the taxi and ran to the lab. Beat the car.",[["You ran in heels?",1,"Sneakers. I keep heels in my bag and change in the lift."],["You run everywhere",2,"There's only one place I can't run to. Chiang Mai. I've done the maths."],["Isn't it hot?",0,"Hot. But on time."]]],
-  ["Bangkok is never quiet. Twelve years and I'm still not used to it.",[["Chiang Mai isn't quiet either",1,"But quiet in a way I can hear myself."],["Do you miss Korat?",2,"…I miss the roosters at five a.m. I never thought I'd say that."],["Move here",1,"You say that a lot. I've been counting."]]],
-  ["My condo is on the thirty-second floor with a river view, but I've never opened the curtains.",[["Open them one day",2,"…I opened them. The first ferry leaves at five-fifty. I only just found out."],["Why not put music on?",1,"Sun glare on the screen. A very sad reason."],["That's an expensive place",0,"It's close to the lab. That's the only reason."]]]]},
+  ["スクンビットで四十分の渋滞。タクシーを降りて、ラボまで走りました。車より先に着きました",[["ヒールで走ったの？",1,"スニーカーです。ヒールはかばんに入れておいて、エレベーターで履き替えます"],["どこへでも走っていくんだね",2,"走っていけない場所が一つだけあります。チェンマイです。計算してみました"],["暑くない？",0,"暑いです。でも、時間通りです"]]],
+  ["バンコクは静かになることがありません。十二年住んでも慣れません",[["チェンマイも静かじゃないよ",1,"でも、自分の声が聞こえる静けさがあります"],["コラートが恋しい？",2,"…朝五時の鶏の声が恋しいです。自分がこんなことを言う日が来るとは思いませんでした"],["引っ越しておいでよ",1,"その言葉、よく言いますね。数えていますよ"]]],
+  ["部屋は三十二階で、川が見えます。でも、カーテンを開けたことがありません",[["一日くらい開けてみなよ",2,"…開けました。始発の渡し船は五時五十分に出るんですね。初めて知りました"],["どうして開けないの？",1,"画面に日が当たるからです。とても悲しい理由です"],["高そうな部屋だね",0,"ラボに近いんです。理由はそれだけです"]]]]},
  {id:"pl_math",x:[
-  ["As a kid I loved maths because the answers don't fool anyone. Wrong is wrong.",[["Boxing isn't like that",2,"Yes. So I ran to maths, and in the end I brought it back to boxing."],["Do you still like it?",1,"I do. But I'm not running to it anymore."],["I hate maths",0,"Statistics say most people hate it too. No need to feel bad."]]],
-  ["Night asked me to tutor her maths for the equivalency exam. I taught for two hours and never looked at a watch.",[["You're a good teacher",2,"…Night says I explain like I'm teaching a technique, in counts. I hadn't noticed."],["Will Night pass?",1,"The exam's next week. I'm more nervous than when she fights."],["You've got enough work already",0,"Those two hours weren't work."]]],
-  ["Night passed — the top maths score in the exam room. She brought me the result before she showed her mother.",[["You're the first person she wanted to tell",2,"…I've framed it on my desk. Next to Ploy's photo."],["You're both good",1,"Night did well. I just taught slowly."],["What score?",0,"Ninety-four."]]]]},
+  ["子どもの頃、数学が好きでした。答えが誰も騙さないからです。間違いは間違い",[["ムエタイはそうじゃないね",2,"はい。だから数学に逃げました。そして結局、それをムエタイに使うために持ち帰りました"],["今も好き？",1,"好きです。でも、もう逃げ込む先ではありません"],["数字は嫌い",0,"統計的には、ほとんどの人が嫌いです。気にしなくて大丈夫ですよ"]]],
+  ["ナイトに、高卒認定試験の数学を教えてほしいと頼まれました。二時間教えて、時計を一度も見ませんでした",[["教えるのうまいね",2,"…ムエタイの技を教えているみたいだと言われました。リズムに分けて。自分では気づいていませんでした"],["ナイトは受かった？",1,"試験は来週です。あの子がリングに上がる時より心配です"],["仕事、もう十分多いのに",0,"あの二時間は仕事ではありません"]]],
+  ["ナイトが合格しました。数学は会場で最高点。お母さんより先に、私に成績表を見せに来てくれました",[["いちばん最初に伝えたい人だったんだね",2,"…もう額に入れて、机に置きました。プロイの写真の隣です"],["二人ともすごい",1,"すごいのはナイトです。私は、ゆっくり教えただけです"],["何点だった？",0,"九十四点です"]]]]},
  /* when she is yours */
  {id:"pl_l4",when:plL,x:[
-  ["The lab team knows I have a partner now. They've opened a betting pool on how many times I'll fly to Chiang Mai this month.",[["What's the stake?",1,"Bubble tea. Mesa bet on six trips. Best in the team."],["Tell them every week",2,"…If I tell them, Mesa wins. I don't want her winning that easily."],["Ignore them",0,"I'm the boss. I care about every bet in my lab."]]],
-  ["Night asked, 'Does your partner know boxing?' I said yes, and Night looked unconvinced.",[["Send her a clip of me in the corner",2,"…Sent. Night watched and said, 'Pailin was telling the truth.' I don't know whether to be proud or annoyed."],["I only know half of it",1,"The other half you watch people, which I can't."],["It doesn't matter",0,"It does. Night will tell the whole lab."]]],
-  ["I changed my laptop wallpaper from a graph to Doi Suthep. The team asked if I was ill again.",[["The one taken from 12A?",2,"…You remember the seat number too? Yes. The photo's from landing."],["Nice photo.",1,"Taken through the plane window. A bit blurry."],["Graphs are better",0,"The graphs are on the second monitor."]]]]},
+  ["私に恋人がいることを、チームに知られました。今月、私がチェンマイへ何回飛ぶか、賭けをしています",[["何を賭けてるの？",1,"タピオカミルクティーです。メーサーは六回に賭けました。チームでいちばん正確です"],["毎週だって教えてあげなよ",2,"…教えたら、メーサーが勝ってしまいます。そんなに簡単には勝たせたくありません"],["気にしなくていいよ",0,"私は室長です。ラボの賭けはすべて気にします"]]],
+  ["ナイトに「パイリンさんの恋人って、ムエタイわかるんですか」と聞かれました。わかると答えたら、信じない顔をされました",[["コーナーでの動画を送って見せてあげるよ",2,"…送りました。ナイトは見て「本当だったんだ」と。誇るべきなのか、怒るべきなのか、わかりません"],["半分しかわからないよ",1,"残りの半分で、あなたは人を見ています。それは、私にはできません"],["大したことじゃないよ",0,"大事です。ナイトがラボ中に話しますから"]]],
+  ["パソコンの壁紙を、グラフからドーイステープの写真に変えました。また、病気ですかと聞かれました",[["12Aから撮った写真でしょ？",2,"…座席番号まで覚えているんですか。はい。着陸の時の写真です"],["きれいな写真だね",1,"飛行機の窓越しに撮りました。少しぼやけています"],["グラフのほうがいいのに",0,"グラフは二つ目の画面にあります"]]]]},
  {id:"pl_l5",when:plL,x:[
-  ["The lab aircon is freezing. I wore the purple silk scarf you gave me all day. Mesa says I look three levels softer.",[["How do you measure three levels?",1,"Mesa made up her own scale, one to five. I'm usually a five."],["Is it warm?",2,"Warm. Korat silk. Mum says it was woven in the same village she grew up in. You picked the right house."],["Turn up the aircon",0,"The lab equipment needs twenty degrees. I need a scarf."]]],
-  ["The fountain pen you gave me — I only sign documents I agree with line by line.",[["Good rule",2,"…This month I've used it twice. The other eleven documents went back for revisions."],["The ink will last ages",1,"Very slowly. Which is good."],["Use it for all of them",0,"No. My name's engraved on it."]]],
-  ["I've started keeping my boarding passes in my desk drawer. No statistics. Just keeping them.",[["Count them when it's a year",2,"…I've forbidden myself from counting before the year's up. Harder than cutting coffee."],["Why keep them?",1,"I don't know. I've never used that answer before."],["You could just photograph them",0,"Paper smells like the airport. Photos don't."]]]]},
+  ["ラボの冷房がとても寒いです。あなたがくれた紫の絹のスカーフを、一日中巻いていました。メーサーに、三段階やわらかく見えると言われました",[["三段階って、どう測るの？",1,"メーサーが作った尺度です。一から五まで。普段の私は五だそうです"],["暖かい？",2,"暖かいです。コラートの絹ですね。母が育った家で織られたものだそうです。よりによって、その家のものを選ぶなんて"],["冷房を調整しなよ",0,"ラボの機器には二十度が必要なんです。私にはスカーフが必要です"]]],
+  ["いただいた万年筆は、一行残らず納得した書類にだけ使っています",[["いい決まりだね",2,"…今月使ったのは二回です。残りの十一通は、直しに戻しました"],["インクが長持ちするね",1,"とても。それでいいんです"],["全部の書類に使えばいいのに",0,"だめです。私の名前が彫ってあるので"]]],
+  ["航空券の半券を、机の引き出しに取っておくようになりました。統計のためではなく、ただ取っておくだけです",[["一年たったら数えよう",2,"…一年たつまで数えるのは禁止、と自分に言い聞かせています。コーヒーを減らすより難しいです"],["どうして取っておくの？",1,"わかりません。今まで使ったことのない答えです"],["写真に撮っておけばいいよ",0,"紙には空港の匂いがあります。写真にはありません"]]]]},
  {id:"pl_l6",when:plL,x:[
-  ["This Sunday I sat doing nothing for an hour and fifteen minutes without opening anything. New record.",[["What did you do in that time?",2,"I watched the ferries. Counted eleven… no. Didn't count. Just saw them."],["すごいね",1,"Thank you. I'll try for two hours."],["Weren't you bored?",0,"Bored. Which is a feeling I haven't had in ten years."]]],
-  ["If one day Vector doesn't need me, I don't know who I'd be.",[["Ploy's sister, your parents' daughter, the one who runs at five a.m.",2,"…That list is longer than I thought. Thank you."],["Vector will always need you",1,"I don't want it to be like that. A good team should work without its head."],["That's a long way off",1,"I know. But I plan everything ten years ahead."]]],
-  ["Mesa says that since I got a partner, I say 'I don't know' four times as often.",[["It's fine not to know",2,"…I'm learning. It's actually lighter than I thought."],["Mesa counts that?",1,"Mesa learned from me. I created a monster."],["Does that mean worse?",0,"I don't know… oh. That's the fifth time today."]]]]},
+  ["今日の日曜は、何も開かずに一時間十五分座っていられました。新記録です",[["その間、何してたの？",2,"渡し船を見ていました。十一隻数えて…いえ、数えたのではなく、見えただけです"],["すごいね",1,"ありがとうございます。二時間を目指してみます"],["飽きない？",0,"退屈です。十年間感じたことのなかった感覚です"]]],
+  ["いつかベクターに私が必要なくなったら、自分が誰なのか、わからなくなりそうです",[["プロイのお姉さんで、ご両親の娘で、朝五時に走る人だよ",2,"…思ったより長いリストですね。ありがとうございます"],["ベクターにはずっとパイリンが必要だよ",1,"そうはしたくないんです。いいチームは、上に立つ人がいなくてもやっていけるものですから"],["まだまだ先の話だよ",1,"わかっています。でも私は、何でも十年先まで計画するので"]]],
+  ["恋人ができてから、私が「わかりません」と言う回数が四倍に増えたと、メーサーに言われました",[["わからなくてもいいんだよ",2,"…勉強中です。実は、思っていたより軽いんですね"],["メーサーも数えてるの？",1,"私から学んだんです。自分で怪物を育ててしまいました"],["悪くなったってこと？",0,"わかりません…あ、今日五回目です"]]]]},
  {id:"pl_l7",when:plL,x:[
-  ["How many times have I told you 'that data hasn't been disclosed yet'? Do you remember?",[["Too many to count",1,"Nine times. I counted."],["Why do you ask?",2,"Because today I'm disclosing one item. Listen carefully."],["I don't remember",0,"Nine times."]]],
-  ["Disclosed: when I asked what the variable I couldn't measure was, I knew the answer by the second month.",[["Then why didn't you say?",2,"…Because if I'd said, I'd have no excuse to get on a plane."],["What is it?",1,"You already know. I don't need to type it."],["I could guess anyway",0,"So I disclosed it for nothing, then."]]],
-  ["Eight more items are still undisclosed. One at a time. No rush.",[["I can wait",2,"…The next one's on the day the fog comes down at Khao Yai. If the forecast's right."],["Tell me two",1,"No. I have a plan."],["You don't have to",0,"I want to. Don't stop me."]]]]},
+  ["「その情報はまだ非公開です」と、私が何回答えたか覚えていますか",[["数えきれないくらい",1,"九回です。自分で数えました"],["どうして聞くの？",2,"今日、一つ公開するからです。よく聞いてくださいね"],["覚えてない",0,"九回です"]]],
+  ["公開する情報：測れない変数とは何かと聞いた時、私は二か月目から、もう答えを知っていました",[["じゃあどうして言わなかったの？",2,"…言ってしまったら、もう飛行機に乗る口実がなくなるからです"],["答えは何？",1,"もう知っているでしょう。書かなくても"],["なんとなくわかってたよ",0,"では、公開した意味がありませんでしたね"]]],
+  ["残り八つはまだ非公開です。一つずつ、急がずに",[["待てるよ",2,"…次は、カオヤイに霧が出る日です。天気予報が当たれば"],["二つちょうだい",1,"だめです。計画があるので"],["公開しなくてもいいよ",0,"公開したいんです。まだ止めないでください"]]]]},
  {id:"pl_l8",when:plL,x:[
-  ["I had three Chiang Mai condo sites open, though I'm not planning to move. The team saw my screen.",[["Thinking of moving?",1,"No. Vector still needs me in Bangkok… but I wanted to know the prices."],["Look near the moat — good for running",2,"…I've already filtered by distance to the moat. Under five hundred metres."],["What did the team say?",0,"Mesa's opened a new betting pool."]]],
-  ["Today I couldn't pick fights for my fighters because I was thinking about you mid-meeting.",[["Sorry",0,"No need to apologise. I'm just reporting."],["So how did you decide in the end?",2,"I let Night and Vega choose. It went better than when I choose."],["Focus on work",1,"I am concentrating. Just not on one thing."]]],
-  ["The second-floor room in Chiang Mai — I still pay the rent every month. The treadmill's still in its plastic.",[["Tell me when it opens",2,"…You'll be the first to know. Before Ploy, even. Don't tell Ploy."],["Isn't the rent a waste?",1,"It is. I pay twelve thousand a month in rent on hope."],["Should you cancel it?",0,"いやです"]]]]}
+  ["引っ越すつもりもないのに、チェンマイの部屋探しのサイトを三つ開いていました。ちょうど画面をチームに見られました",[["引っ越す気になった？",1,"いいえ。ベクターにはまだ、バンコクの私が必要です…でも、値段は知りたいんです"],["お堀のあたりがいいよ。走りやすいから",2,"…もう、お堀からの距離で絞り込みました。五百メートル以内です"],["チームは何て？",0,"メーサーが新しい賭けを始めました"]]],
+  ["今日は選手の相手を決められませんでした。会議中に、あなたのことを考えていたので",[["ごめんね",0,"謝らなくていいです。報告しただけです"],["それで結局どうやって決めたの？",2,"ナイトとヴェガに自分で選んでもらいました。私が選ぶより、いい結果になりました"],["仕事に集中しなよ",1,"集中しています。一人ではなくなっただけです"]]],
+  ["チェンマイの二階の部屋、今も毎月家賃を払っています。ランニングマシンはビニールに包まれたままです",[["開ける時は教えてね",2,"…いちばん最初に知らせます。プロイよりも先に。プロイには言わないでくださいね"],["家賃がもったいなくない？",1,"もったいないです。希望に月一万二千払っています"],["もう解約する？",0,"いやです"]]]]}
 );
 
 /* ---------- two more heart scenes (closeness 35 between the first two · 85 after the third) ---------- */
 EVENTS.push(
  {id:"plh_a",look:"casual",bg:"night",pri:30,when:G=>plOK(G)&&!!G.seen["xlh_pailin_0"]&&(plF(G).bond||0)>=35&&plGap(G),steps:[{fx:plMark},
-  xN("Two-ten a.m. Your phone buzzes. Pailin is calling from a Bangkok hospital lobby, queue announcements in the background."),
-  xP("sad","Night twisted her ankle in tonight's fight. My model said the risk was low, so I didn't stop her."),
-  xP("sad","I've been going through the data since eleven, looking for where I went wrong. I still can't find it."),
-  {n:"nar",t:"What do you say?",choice:[
-   {t:"\"How is Night?\"",fx:G=>add(G,"pailin","bond",3),then:[xP("sad","…"),xN("The line goes quiet longer than ever before."),xP("flustered","The doctor says it's a sprain, not a fracture. Six weeks' rest. She's asleep now. Mesa's sitting with her."),xP("sad","…I've been on the phone three minutes. You're the first to ask about Night before the model. Including me.")]},
-   {t:"\"Close the laptop first, then go sit by her bed\"",fx:G=>add(G,"pailin","bond",3),then:[xN("You hear a laptop lid close, then footsteps on a hospital floor."),xP("flustered","…I'm sitting now. Night is mumbling in her sleep that she wants khao man gai."),xP("happy","I'll buy it in the morning. Two packs. One for Mesa.")]}]},
-  xP("happy","Thank you for picking up… the model can wait till tomorrow."),
+  xN("夜中の二時十分、電話が震えた。パイリンが、バンコクの病院のロビーからかけている。後ろで順番を呼ぶ放送が響いていた"),
+  xP("sad","今夜の試合で、ナイトが足首をひねりました。私のモデルは危険が低いと言ったので、止めませんでした"),
+  xP("sad","十一時からずっと、どこで間違えたのかデータを調べています。まだ見つかりません"),
+  {n:"nar",t:"何て言う？",choice:[
+   {t:"「ナイトの具合は？」",fx:G=>add(G,"pailin","bond",3),then:[xP("sad","…"),xN("電話の向こうが、いつもより長く静かになった"),xP("flustered","捻挫で、ひびはないそうです。六週間休みます。今は眠っています。メーサーがそばに付いています"),xP("sad","…電話して三分。モデルのことより先にナイトのことを聞いたのは、あなたが初めてです。私自身を含めて")]},
+   {t:"「まずパソコンを閉じて、ベッドのそばに座ってあげて」",fx:G=>add(G,"pailin","bond",3),then:[xN("パソコンの閉じる音がして、それから、病院の床を歩く靴音が聞こえた"),xP("flustered","…座りました。ナイトが寝言で、カオマンガイが食べたいと言っています"),xP("happy","朝になったら買ってきます。二つ。一つはメーサーの分です")]}]},
+  xP("happy","電話に出てくれて、ありがとうございます…モデルは、明日直します"),
   {inject:G=>plBond(G,3)}]},
  {id:"plh_b",look:"casual",bg:"river_dawn",pri:30,when:G=>plOK(G)&&!!G.seen["xlh_pailin_2"]&&(plF(G).bond||0)>=85&&plGap(G),steps:[{fx:plMark},
-  xN("The rooftop of the Vector building at five a.m. Pailin worked all night to finish the annual report. You flew in last night as planned, but she hasn't left her office yet."),
-  xN("She takes off her watches one by one and lines them up on the ledge: heart rate, step counter, the new one, and her father's."),
-  xP("pout","I wear watches because I'm afraid of wasting time. My whole life I've never let a minute go to waste."),
-  xP("flustered","This morning I want to try wasting time… can you tell me when it's time to go down?"),
+  xN("朝五時、ベクターのビルの屋上。パイリンは徹夜で年次報告書を仕上げた。約束通り昨夜着いたのに、パイリンはまだ一度も部屋から出ていなかった"),
+  xN("パイリンは時計を一本ずつ外し、手すりの上に並べた。心拍計、歩数計、新しく買った時計、そして父の時計"),
+  xP("pout","時計をつけるのは、時間を無駄にするのが怖いからです。生まれてから一分だって、無駄にしたことがありません"),
+  xP("flustered","今朝は、少し無駄にしてみたいんです…いつ下りればいいか、教えてくれますか"),
   {n:"nar",t:"何と答える？",choice:[
-   {t:"\"No need to go down yet\"",fx:G=>add(G,"pailin","bond",4),then:[xN("Sunlight creeps up from the river to the rooftop. Neither of you says anything for a long time."),xP("happy","…I have no idea how many minutes have passed. Strange. It isn't as scary as I thought.")]},
-   {t:"\"A bit longer, then rice porridge at the place downstairs\"",fx:G=>add(G,"pailin","bond",4),then:[xP("happy","That place opens at six… oh. I know the time without looking at a watch. Terrible habit."),xN("On the way down she puts every watch in her bag except her father's.")]}]},
+   {t:"「まだ下りなくていい」",fx:G=>add(G,"pailin","bond",4),then:[xN("日の光が川からゆっくり上ってきて、ビルの屋上まで届いた。二人とも、長いこと何も言わなかった"),xP("happy","…何分たったのか、まったくわかりません。不思議です。思ったほど怖くありませんでした")]},
+   {t:"「もう少ししたら、下のお店におかゆを食べに行こう」",fx:G=>add(G,"pailin","bond",4),then:[xP("happy","あのお店は六時に開きます…あ、時計を見なくても時間がわかってしまいました。悪い癖です"),xN("下りる時、パイリンは父の時計以外を全部かばんにしまった")]}]},
   {inject:G=>plBond(G,3)}]});
 
 /* ---------- seven chapters of her own (a lover, or a close friend at 60) ---------- */
 const PL_MS=[
- {bg:"vector_lab",steps:G=>[xN("Nine p.m. at the Vector lab in Bangkok. Pailin puts 'ploy_training.xls' up on the big screen; the text is so small she has to zoom."),
-   xP("sad","Five years of entries, and I've never shown anyone. Not even my team."),
-   xN("The first row is dated twelve years ago: 'Ploy, 12, hill run 11:40, pulse 182, ate omelette rice.' The notes column says: 'Mum says she cried in the evening, don't know why.'"),
-   xN("In that same notes column, the words 'don't know' repeat on more than forty rows."),
-   xP("sad","I got every number. But every time she cried, all I could write was 'don't know.'"),
-   {n:"nar",t:"What do you do?",choice:[
-    {t:"\"Show Ploy this file someday\"",fx:G2=>add(G2,"pailin","bond",4),then:[xP("flustered","…She'll laugh. Then she'll probably be angry I never once called myself."),xP("happy","Both of those are fair. I'll send it when I'm ready.")]},
-    {t:"\"Add a new column: 'Ask Ploy myself'\"",fx:G2=>add(G2,"pailin","bond",4),then:[xN("Pailin types the new column heading slowly, then scrolls to the last row."),xP("happy","First entry in this column… I'll call tonight and ask if she's tired today.")]}]},
-   xP("happy",pL(G,"I used to think this file was something I did for Ploy… really, I did it so I wouldn't have to feel guilty. Thank you for looking at it with me.","I used to think this file was something I did for Ploy… really, I did it so I wouldn't have to feel guilty."))]},
- {bg:"gymdusk",steps:G=>[xN("Vector's training room at six p.m. Everyone has gone home except Mesa, kicking a bag alone, her left knee taped."),
-   plNpc("メーサー","You don't need to stand there, Pailin. I can train on my own. I'm not using the lab equipment either."),
-   xP("sad","…Mesa, I've come to apologise. For cutting your name four years ago. I never asked you a single thing."),
-   xN("Mesa stops kicking, one hand still on the bag, and looks at you by the door instead of at Pailin."),
-   plNpc("メーサー","…You brought an outsider because you were scared I'd shout?"),
-   {n:"nar",t:"Mesa is still waiting for an answer.",choice:[
-    {t:"\"I came because she asked, but the apology is Pailin's alone\" — and step outside",fx:G2=>add(G2,"pailin","bond",5),then:[xN("You wait on the fire stairs for twenty minutes. Inside it's so quiet you hear only the bag swinging."),xN("When Pailin comes out, her eyes are red, but she's standing straighter than when she went in."),xP("happy","Mesa asked to fight once more. One fight, her choice. I've signed off on it.")]},
-    {t:"\"I came because she was scared she couldn't get the words out, not scared of you shouting\"",fx:G2=>add(G2,"pailin","bond",4),then:[plNpc("メーサー","…You can't find the words either? I thought you could talk about anything."),xP("flustered","Not everything. I wrote this one three times and threw them all away."),plNpc("メーサー","Then say it without a draft. I'm listening.")]}]},
-   plNpc("メーサー","I want one more fight. Not to get back on the roster. I just want to end it myself."),
-   xP("happy","I'll watch that fight as a spectator. No tablet."),
-   xP("happy",pL(G,"…Next month I'm making Mesa responsible for fighters' rights at Vector. She knows better than anyone why it matters.","…Next month I'm making Mesa responsible for fighters' rights at Vector."))]},
- {bg:"market",steps:G=>[xN("A shophouse watch-repair stall in Warorot Market. The old owner wears a loupe in one eye. Pailin lays her father's watch on the glass; it stopped three days ago."),
-   xP("pout","I want it to run like before. Two minutes slow, exactly. Don't set it right."),
-   plNpc("Watch repairman","…Dear, this one isn't slow from wear. Someone wound the hands back two minutes and put a rubber band on the gear so it wouldn't creep back. Done when it was new."),
-   xN("Pailin goes still for so long the old man looks up."),
-   xP("sad","Dad timed Ploy and me up the hill with this watch every morning. My times were always better than I really was."),
-   {n:"nar",t:"What do you say?",choice:[
-    {t:"\"Call your dad and ask\"",fx:G2=>add(G2,"pailin","bond",4),then:[xN("Pailin calls right there, back turned to the shop. On the other end, a man's voice says a few slow words."),xP("flustered","…Dad says, 'The eldest thinks too much. If she knew she was slow, she'd stop running.' Then he hung up to go look at his mangoes."),xP("happy","Dad read me when I was eight, without a single spreadsheet.")]},
-    {t:"\"So he wanted you to keep running, not to win\"",fx:G2=>add(G2,"pailin","bond",4),then:[xP("sad","…I built a whole lab to measure as precisely as possible, but what kept me running was a wrong number."),xP("happy","I won't put this in a table. I'll just keep it.")]}]},
-   plNpc("Watch repairman","Want me to set it right?"),
-   xP("happy","No. Two minutes slow, same as before… and the same rubber band, if it still works."),
-   xN("On the way back she wears only that watch. None of the others.")]},
- {bg:"mountain",steps:G=>[xN("Five-thirty a.m. at the Khao Yai viewpoint. The fog is so thick you can see only the wooden rail in front of you. Pailin checked ten years of weather records to pick today."),
-   xP("happy","The probability of fog today was eighty-seven percent… and it came. I'm happier than when my paper got accepted."),
-   xN("She takes out her phone. The screen is open on 'Ploy', her thumb hovering over the call button."),
-   xP("flustered",pL(G,"I told myself I'd tell Ploy about us on a day the fog came down here, so we wouldn't have to see each other's faces clearly.","I told myself I'd call Ploy on a day the fog came down here, the place Dad ran us up.")),
-   {n:"nar",t:"What do you do?",choice:[
-    {t:"Stand beside her and wait until she presses it herself",fx:G2=>add(G2,"pailin","bond",4),then:[xN("Almost a minute passes before she presses call and puts it on speaker. Ploy's sleepy voice rises out of the fog."),{n:"ploy",f:"pout",l:"casual",t:"…Sis, it's five-thirty. What is it?"},
-     xP("flustered",pL(G,"Ploy, I'm at Khao Yai, the spot Dad used to run us up… I'm here with your camp's manager. Not for work.","Ploy, I'm at Khao Yai, the spot Dad used to run us up. The fog's everywhere. I wanted you to see.")),
-     {n:"ploy",f:"happy",l:"casual",t:pL(G,"…I've known for ages. The whole camp knows. I was just waiting to see when you'd dare say it.","…Send a photo. Next year I'm coming. You're not allowed to win.")}]},
-    {t:"\"Run to the top first, then call\"",fx:G2=>add(G2,"pailin","bond",4),then:[xN("You both run the last steep stretch. Pailin overtakes you on the final bend and waits at the top, panting like a kid."),xP("happy","Eleven minutes forty. Exactly Ploy's time at twelve… by Dad's watch, which is two minutes slow."),xN("She laughs until she can't breathe, then calls Ploy while still panting.")]}]},
-   xP("happy","Undisclosed data, item two: I'm more afraid of my sister than of losing every fight put together… less afraid now.")]},
- {bg:"food",steps:G=>[xN("A stilted wooden house in a Pak Chong mango orchard. Pailin's mother has laid lunch on the platform under the house: three plates of Korat noodles, one visibly spicier than the other two."),
-   plNpc("Pailin's mother","That plate's for our guest. Pailin called a week ago to order it medium-spicy, no hotter."),
-   xP("flustered","Mum."),
-   xN("Pailin's father eats quietly at the end of the platform. He hasn't said anything since you arrived except one nod."),
-   xP("sad","(whispering) Dad says fewer than twenty words a day. He's used three already — 'You've come, then.'"),
-   {n:"nar",t:"After the meal her father gets up and walks into the orchard without asking anyone along.",choice:[
-    {t:"Follow him and help pick mangoes",fx:G2=>add(G2,"pailin","bond",5),then:[xN("Her father hands you a basket without a word. The two of you pick mangoes tree by tree to the end of the row."),plNpc("Pailin's father","…Pailin thinks too much. Help her think a bit less."),xN("Then her father walks back to the house. That was the longest thing he said all day."),xP("happy","(on the way back) Dad said nine words to you. I counted… with me he's never gone past five.")]},
-    {t:"Stay and help her mother with the dishes",fx:G2=>add(G2,"pailin","bond",4),then:[plNpc("Pailin's mother","Pailin's been calling me more since last year. Asking for recipes, asking if I'm well."),plNpc("Pailin's mother","I don't know who did it, but I'm grateful to them."),xP("flustered","Mum, just wash the dishes. Don't talk.")]}]},
-   xN("As the car pulls away, her father stands out front, slowly raises one hand, and points to his own wrist where the watch used to be."),
-   xP("happy","…Dad knows I took the watch to be fixed, and knows that I know. We don't need to say a word.")]},
- {bg:"ring",steps:G=>[xN("A suburban Bangkok ring. Night and Vega chose their own opponents. Pailin sits ringside with a towel and a water bottle. No tablet."),
-   xP("pout","The team offered to feed opponent data into my earpiece between rounds. I said no. Tonight I'm the one holding the water."),
-   xN("Round three, Night takes a body kick that rocks her. She comes back to the corner gasping and looks to Pailin like she's waiting for orders."),
-   xP("sad","(turning to you) Normally I'd give numbers — output rate, weak spots… but tonight I promised no numbers. What should I say?"),
-   {n:"nar",t:"Ten seconds to the bell.",choice:[
-    {t:"\"Ask her how she wants to fight this round\"",fx:G2=>add(G2,"pailin","bond",4),then:[xP("flustered","Night, how do you want to fight this round?"),plNpc("ナイト","…I want to go inside. I think she's scared of my knees."),xP("happy","Then go in. I trust you."),xN("In round four Night drives inside and lands two full knees. The judges give her the round clearly.")]},
-    {t:"\"Tell her that whatever happens, she already chose\"",fx:G2=>add(G2,"pailin","bond",4),then:[xP("happy","Night, tonight you chose everything yourself. The rest is just fight and have fun."),xN("Night smiles for the first time since she climbed in, bounces twice on her feet, and the bell rings.")]}]},
-   xN("That night Night wins on points and Vega loses a close one, but both come down from the ring and hug Pailin before going to their coach."),
-   xP("happy",pL(G,"One loss, one win. If I'd picked for them, the data says both would have won… but I've never been hugged after any fight before. Thank you for sitting with me.","One loss, one win. If I'd picked for them, the data says both would have won… but I've never been hugged after any fight before."))]},
- {bg:"vector_lab",steps:G=>[xN("The second-floor room of an old building in Chiang Mai. The plastic is off the treadmill; two motion-capture cameras stand by a wall where a window has just been cut."),
-   xN("A cardboard sign on the door in Pailin's crisp handwriting: 'Small-camp clinic. Two days a month. Free · Every line of data belongs to the fighter.'"),
-   plNpc("メーサー","The queue's full, Pailin. Two camps from Lamphun, one from Mae Hong Son, and one that walked over from the market after seeing the sign."),
-   xP("flustered","I rented this room for eleven months before I dared take the plastic off. The most expensive hope I've ever paid rent on."),
-   xN("The first fighter is a fourteen-year-old girl from a small camp that doesn't even own a scale. Pailin takes her pulse and prints her one result sheet."),
-   xP("happy","This sheet belongs to you. Take it home. Anyone who wants to see it has to ask you first. Even me."),
-   {n:"nar",t:"The girl walks out with a single sheet of paper. Pailin turns to you.",choice:[
-    {t:"\"Sirichai wants to be the first client — at full price\"",fx:G2=>{add(G2,"pailin","bond",5);G2.rep=(G2.rep||0)+2;},then:[xP("happy","…You remember asking for a discount. Refused. The clinic is free for every camp, yours included."),xN("Next month, small camps in the north start mentioning the second-floor room and Sirichai in the same breath. (Reputation +2)")]},
-    {t:"\"Say nothing\" and help move the queue along",fx:G2=>add(G2,"pailin","bond",5),then:[xN("All afternoon you call names from the queue, Pailin measures, Mesa explains rights. Nobody looks at a clock until the sun goes."),xP("happy","Seventeen. I didn't count. Mesa did.")]}]},
-   xP("happy",pL(G,"This room won't make me move to Chiang Mai. Vector still needs me… but now I have a reason to fly up twice a month without lying to my team.","This room isn't for any one person… I just wanted that fourteen-year-old not to have to be code P01.")),
-   xN("(All seven chapters of Pailin's story are complete)")]}];
+ {bg:"vector_lab",steps:G=>[xN("夜九時、バンコクのベクターのラボ。パイリンが「プロイ_練習.xls」を大画面に開いた。字が小さすぎて、拡大しないと読めない"),
+   xP("sad","五年分の記録です。誰にも見せたことがありません。チームにも"),
+   xN("最初の行の日付は十二年前。「プロイ 12歳、山道 11:40、心拍 182、卵焼きのご飯」。備考欄には「夕方に泣いたと母が言う。理由はわからない」とある"),
+   xN("その同じ備考欄に、「わからない」の文字が四十行あまり並んでいた"),
+   xP("sad","数字は全部手に入りました。でもあの子が泣くたびに、書けたのは「わからない」だけでした"),
+   {n:"nar",t:"どうする？",choice:[
+    {t:"「いつかこのファイル、プロイに送って見せてあげなよ」",fx:G2=>add(G2,"pailin","bond",4),then:[xP("flustered","…笑うと思います。それから、一度くらい自分で電話してきなよって、怒るでしょうね"),xP("happy","どちらも、もっともです。準備ができた日に送ります")]},
+    {t:"「新しい列を足そう。『プロイ本人に聞く』」",fx:G2=>add(G2,"pailin","bond",4),then:[xN("パイリンは新しい列の見出しをゆっくりと打ち、いちばん下の行まで動かした"),xP("happy","この列の最初の行は…今夜電話して、今日は疲れたかと聞きます")]}]},
+   xP("happy",pL(G,"このファイルは、プロイのために作ったものだと思っていました…本当は、私が罪悪感を持たずに済むためでした。一緒に見てくれて、ありがとうございます","このファイルは、プロイのために作ったものだと思っていました…本当は、私が罪悪感を持たずに済むためでした"))]},
+ {bg:"gymdusk",steps:G=>[xN("夕方六時、ベクターの練習場。みんな帰ったあと、メーサーだけが一人でサンドバッグを蹴っていた。左の膝にはテープが巻いてある"),
+   plNpc("メーサー","パイリンさん、立って待ってなくていいですよ。一人で練習できます。ラボの測定器も使ってませんし"),
+   xP("sad","…メーサー。謝りに来ました。四年前、あなたを名簿から外したこと。一言も、あなたに聞きませんでした"),
+   xN("メーサーは蹴るのをやめ、サンドバッグに手を置いたまま、パイリンではなく、ドアのそばに立つあなたのほうを見た"),
+   plNpc("メーサー","…よその人まで連れてきたのは、私が騒ぐと思ったからですか"),
+   {n:"nar",t:"メーサーはまだ答えを待っている",choice:[
+    {t:"「来たのは頼まれたから。でも謝るのは、パイリン一人の仕事だよ」と言って、外へ出る",fx:G2=>add(G2,"pailin","bond",5),then:[xN("非常階段で二十分待った。部屋の声はとても小さくて、サンドバッグの揺れる音しか聞こえなかった"),xN("出てきたパイリンの目は赤かった。それでも背中は、入る前よりまっすぐだった"),xP("happy","メーサーが、もう一度戦いたいそうです。一試合だけ、自分で選んで。もう許可のサインをしました")]},
+    {t:"「来たのは、騒がれるのが怖いからじゃなくて、パイリンが言葉に詰まるのが怖いからだよ」",fx:G2=>add(G2,"pailin","bond",4),then:[plNpc("メーサー","…パイリンさんでも、言葉に詰まるんですか。何でも話せる人だと思ってました"),xP("flustered","何でもではありません。このことは、三通下書きして、全部捨てました"),plNpc("メーサー","じゃあ、下書きなしで話してください。聞きますから")]}]},
+   plNpc("メーサー","もう一試合だけ戦いたいです。名簿に戻るためじゃなくて、自分で終わりにしたいだけです"),
+   xP("happy","その試合は、観客として見ます。タブレットは持ちません"),
+   xP("happy",pL(G,"…来月、メーサーをベクターの選手の権利を守る担当にします。それがどれほど大切か、誰よりも知っている人ですから","…来月、メーサーをベクターの選手の権利を守る担当にします"))]},
+ {bg:"market",steps:G=>[xN("ワロロット市場の長屋の時計屋。店主のおじさんは、片目に拡大鏡をつけている。パイリンは父の時計をガラスの上に置いた。三日前から止まっているのだ"),
+   xP("pout","元通りに動くようにしてほしいんです。二分遅れのまま、同じように。合わせなくていいです"),
+   plNpc("時計職人","…お嬢さん、これは壊れて遅れてるんじゃないよ。誰かが針を二分戻して、歯車を輪ゴムで押さえて、元に戻らないようにしてある。新品の頃からずっとだ"),
+   xN("パイリンは、おじさんが顔を上げるほど長いこと黙っていた"),
+   xP("sad","父は毎朝この時計で、私とプロイが山道を走る時間を計っていました。私は今までずっと、本当の私より速い記録をもらっていたんですね"),
+   {n:"nar",t:"何て言う？",choice:[
+    {t:"「お父さんに電話して聞いてみよう」",fx:G2=>add(G2,"pailin","bond",4),then:[xN("パイリンはその場で電話をかけ、店に背を向けて立った。電話の向こうで、男の人の声がゆっくり、ほんの二言三言話した"),xP("flustered","…「上の子は考えすぎる。自分が遅いと知ったら、走るのをやめてしまう」と言って、マンゴーを見に戻っていきました"),xP("happy","父は私が八歳の時から、私のことを読めていたんですね。表計算のファイルなんて、一つも持っていないのに")]},
+    {t:"「お父さんは、勝ってほしかったんじゃなくて、走り続けてほしかったんだよ」",fx:G2=>add(G2,"pailin","bond",4),then:[xP("sad","…いちばん正確に測るために、ラボを丸ごと作りました。でも、私を走らせてくれたのは、間違った数字でした"),xP("happy","このデータは表に入れません。ただ、取っておきます")]}]},
+   plNpc("時計職人","正しい時間に合わせとくかい？"),
+   xP("happy","いいえ。今まで通り、二分遅れで…輪ゴムも同じものでお願いします。まだ使えるなら"),
+   xN("帰り道、パイリンの手首にはその時計一本だけがあった。ほかの時計は、一つもつけていなかった")]},
+ {bg:"mountain",steps:G=>[xN("朝五時半、カオヤイの展望台。霧が濃くて、目の前の木の手すりしか見えない。パイリンは過去十年分の天気予報を調べて、この日を選んだ"),
+   xP("happy","今日、霧が出る確率は八十七パーセントでした…そして、本当に出ました。論文が通った時よりうれしいです"),
+   xN("パイリンは携帯を取り出した。画面には「プロイ」の名前が開いたまま。親指が、通話ボタンの上で止まっている"),
+   xP("flustered",pL(G,"ここに霧が出た日に、私たちのことをプロイに話すと決めていました。お互いの顔が、はっきり見えないように","ここに霧が出た日に、プロイに電話すると決めていました。父と一緒に走って登った、この場所に")),
+   {n:"nar",t:"どうする？",choice:[
+    {t:"隣に立って、パイリンが自分で押すまで待つ",fx:G2=>add(G2,"pailin","bond",4),then:[xN("一分近くたって、パイリンはようやく通話を押し、スピーカーにした。霧の中に、プロイの眠そうな声が響いた"),{n:"ploy",f:"pout",l:"casual",t:"…姉さん。五時半。何かあった？"},
+     xP("flustered",pL(G,"プロイ、今カオヤイにいます。父さんと走ったあの場所…あなたのジムのマネージャーと一緒に来ました。仕事ではないほうの意味で","プロイ、今カオヤイにいます。父さんと走ったあの場所。すごい霧です。あなたに見せたくて")),
+     {n:"ploy",f:"happy",l:"casual",t:pL(G,"…とっくに知ってたよ。ジムのみんなも知ってる。いつ自分で言うのか、待ってただけ","…写真送って。来年は私も行く。姉さんは勝つの禁止")}]},
+    {t:"「頂上まで走ってから、電話しよう」",fx:G2=>add(G2,"pailin","bond",4),then:[xN("二人は最後の急な坂を駆け上がった。パイリンは最後のカーブであなたを抜き、頂上で待っていた。子どもの頃みたいに息を切らして"),xP("happy","十一分四十秒。十二歳のプロイとちょうど同じです…父の時計では。二分遅れの時計ですけれど"),xN("パイリンは息ができなくなるほど笑い、まだ息を切らしたまま、プロイに電話をかけた")]}]},
+   xP("happy","非公開だった情報、二つ目：全部の試合の負けを合わせたより、妹のほうが怖かったです…今は、前ほど怖くありません")]},
+ {bg:"food",steps:G=>[xN("パークチョンのマンゴー畑の中に立つ、高床の木の家。パイリンのお母さんが床下の縁台にご飯を並べた。コラート風焼き麺が三皿。一皿だけ、見るからにほかの二皿より辛そうだ"),
+   plNpc("パイリンの母","そのお皿はお客さんの分。中辛で、それ以上はだめだって、先週からパイリンが電話で言ってきたのよ"),
+   xP("flustered","お母さん"),
+   xN("パイリンのお父さんは縁台の端で静かに食べている。着いてから一度うなずいただけで、何も言わない"),
+   xP("sad","（小声で）父は一日に二十語も話しません。今日はもう三語使いました。「よく来たな」の時に"),
+   {n:"nar",t:"食事のあと、お父さんは立ち上がって畑へ歩いていった。誰も誘わずに",choice:[
+    {t:"ついていって、マンゴーの収穫を手伝う",fx:G2=>add(G2,"pailin","bond",5),then:[xN("お父さんは何も言わずに籠を渡した。二人で一本ずつ、一列分のマンゴーを採り終えた"),plNpc("パイリンの父","…パイリンは考えすぎる。少し減らしてやってくれ"),xN("そしてお父さんは家へ戻っていった。それが、その日いちばん長い言葉だった"),xP("happy","（帰り道で）父はあなたに九語も話しました。数えました…私には、五語を超えたことがないのに")]},
+    {t:"残ってお母さんと皿を洗う",fx:G2=>add(G2,"pailin","bond",4),then:[plNpc("パイリンの母","去年から、パイリンがよく電話をくれるようになったの。ご飯の作り方を聞いたり、お母さん元気かって聞いたり"),plNpc("パイリンの母","誰のおかげかは知らないけど、その人にお礼を言うわ"),xP("flustered","お母さん、お皿を洗って。何も言わなくていいから")]}]},
+   xN("車が出る時、家の前に立ったお父さんは、ゆっくりと片手を上げ、それから自分の手首を指さした。昔、時計をつけていた場所を"),
+   xP("happy","…時計を直しに出したことを、父はもう知っています。私が知ったことも、知っています。私たちは何も言わなくていいんです")]},
+ {bg:"ring",steps:G=>[xN("バンコク郊外のリング。ナイトとヴェガが自分で相手を選んだ試合だ。パイリンはタオルと水のボトルを持って、リングサイドに座っていた。タブレットはない"),
+   xP("pout","チームが、ラウンドの間にイヤホンへ相手のデータを送ると言ってくれましたが、断りました。今夜の私は、水を持つ係です"),
+   xN("ナイトの第三ラウンド。胴にキックをもらってよろめき、息を切らしてコーナーに戻った。指示を待つように、パイリンのほうを見ている"),
+   xP("sad","（あなたを振り返って）いつもなら数字を言います。手数や、弱点を…でも今夜は、数字を言わないと約束しました。何を言えばいいんでしょう"),
+   {n:"nar",t:"鐘まであと十秒",choice:[
+    {t:"「このラウンド、どう戦いたいか聞いてあげて」",fx:G2=>add(G2,"pailin","bond",4),then:[xP("flustered","ナイト、このラウンドはどう戦いたいですか"),plNpc("ナイト","…中に入りたいです。相手、膝が怖いんだと思います"),xP("happy","では、入りましょう。私はあなたを信じます"),xN("第四ラウンド、ナイトは接近戦に入り、膝をまともに二発決めた。採点は、はっきりとナイトのラウンドだった")]},
+    {t:"「結果がどうなっても、自分で選んだんだって伝えてあげて」",fx:G2=>add(G2,"pailin","bond",4),then:[xP("happy","ナイト、今夜は全部、自分で選びましたね。あとは楽しんで戦ってください"),xN("ナイトはリングに上がってから初めて笑い、鐘の前に、その場で二回ぴょんと跳んだ")]}]},
+   xN("その夜、ナイトは判定で勝ち、ヴェガは僅差の判定で負けた。それでも二人とも、リングを下りるとコーチのところへ行く前に、パイリンに抱きついた"),
+   xP("happy",pL(G,"一勝一敗。私が選んでいれば、データ上は二人とも勝てたはずです…でも、試合のあとに抱きしめられたことなんて、一度もありませんでした。隣に座ってくれて、ありがとうございます","一勝一敗。私が選んでいれば、データ上は二人とも勝てたはずです…でも、試合のあとに抱きしめられたことなんて、一度もありませんでした"))]},
+ {bg:"vector_lab",steps:G=>[xN("チェンマイの古いビルの二階の部屋。ランニングマシンを包んでいたビニールは、もうはがされていた。新しく開けた窓のある壁のそばに、動きを測るカメラが二台立っている"),
+   xN("ドアに貼られた厚紙には、パイリンのきりっとした字。「小さなジムのための相談室　月二日・無料 · データは一行残らず選手のもの」"),
+   plNpc("メーサー","パイリンさん、もう順番がいっぱいです。ランプーンから二つ、メーホンソーンから一つ、それから、看板を見て市場から歩いてきたジムも"),
+   xP("flustered","ビニールをはがす勇気が出るまで、十一か月この部屋を借りていました。人生でいちばん高い、希望の家賃です"),
+   xN("最初の選手は、体重計もない小さなジムの十四歳の女の子だった。パイリンは心拍を測り、結果を一枚印刷して渡した"),
+   xP("happy","この紙は、あなたのものです。持って帰っていいですよ。見せてほしいと言う人がいたら、まずあなたに聞かないといけません。私でもです"),
+   {n:"nar",t:"女の子は一枚の紙を持って出ていき、パイリンがこちらを振り返った",choice:[
+    {t:"「シリチャイジムを最初のお客にしてほしい。ただし、正規料金で」",fx:G2=>{add(G2,"pailin","bond",5);G2.rep=(G2.rep||0)+2;},then:[xP("happy","…値引きを頼んだこと、覚えていたんですね。お断りします。ここは、どのジムも無料です。あなたのジムも"),xN("翌月から、北部の小さなジムの間で、二階の部屋とシリチャイジムのことが一緒に語られるようになった（名声 +2）")]},
+    {t:"「何も言わなくていいよ」と言って、次の人を呼ぶのを手伝う",fx:G2=>add(G2,"pailin","bond",5),then:[xN("午後じゅう、あなたが順番に名前を呼び、パイリンが測り、メーサーが権利を説明した。日が暮れるまで、誰も時計を見なかった"),xP("happy","十七人です。私は数えていません。メーサーが数えてくれました")]}]},
+   xP("happy",pL(G,"この部屋があっても、チェンマイには引っ越しませんよ。ベクターにはまだ私が必要ですから…でもこれからは、チームに嘘をつかずに、月に二回飛行機に乗る理由ができました","この部屋は、誰か一人のためのものではありません…ただ、あの十四歳の子に、P01という番号でいてほしくないだけです")),
+   xN("（パイリンの物語は全七章で完結）")]}];
 PL_MS.forEach((M,k)=>EVENTS.push({id:"pl_ms_"+k,look:"casual",bg:M.bg,pri:24,
   when:G=>plOK(G)&&(plL(G)||(plF(G).bond||0)>=60)&&plGap(G)&&absWeek(G)-(G.plMsAbs??-99)>=7&&
    (k===0?absWeek(G)-((G.xl&&G.xl.pailin&&G.xl.pailin.open)||0)>=10:!!G.seen["pl_ms_"+(k-1)])&&(k!==3||!!(G.F.ploy&&G.F.ploy.met)),
@@ -199,71 +199,71 @@ PL_MS.forEach((M,k)=>EVENTS.push({id:"pl_ms_"+k,look:"casual",bg:M.bg,pri:24,
 
 /* ---------- four festivals and three anniversaries once she is yours ---------- */
 const PL_FEST=[
- ["sports",25,"camp",G=>[xN("Vector's annual sports day on the field behind the building. Pailin invited you to fly down for the purple team; the whole lab staff is on yellow."),
-   xP("pout","Yellow has won tug-of-war three years running, with Mesa as anchor. My analysis says we lose. But this year I have a new variable."),
-   {n:"nar",t:"Tug-of-war final. The rope is taut on the centre line.",choice:[
-    {t:"Pull to Pailin's count",fx:G2=>add(G2,"pailin","bond",4),then:[xN("'One, two, pull!' Pailin counts louder than anyone in the lab has ever heard. Purple drags the rope over the line on the seventh pull."),xP("happy","…I shouted. The whole lab saw. I'll have no authority left.")]},
-    {t:"Secretly tell Mesa that Pailin will count to three, then pull",fx:G2=>add(G2,"pailin","bond",3),then:[xN("Yellow pulls back on two-and-a-half. Both teams collapse in a heap mid-field. Mesa laughs so hard she can't get up."),xP("pout","…You sold data to the other side."),xP("happy","I'm impressed. Next year you're on my team again — but you're not allowed to talk to Mesa.")]}]}]],
- ["loy",27,"river_night",G=>[xN("Loy Krathong at the Chao Phraya pier in front of Pailin's condo. She has bought two krathong made of bread."),
-   xP("happy","Bread krathong break down fastest and the fish can eat them. I read three studies."),
-   xN("She trims a fingernail into the krathong the way her mother taught her, then goes still, holding it just above the water."),
-   {n:"nar",t:"What will you wish for?",choice:[
-    {t:"\"I wish for one night where you don't have to calculate anything\"",fx:G2=>add(G2,"pailin","bond",4),then:[xP("flustered","…Just tonight is fine."),xN("You both let go at once. Pailin's krathong spins in front of the pier a long while before it drifts away.")]},
-    {t:"Say nothing and let the krathong go together",fx:G2=>add(G2,"pailin","bond",4),then:[xN("The two krathong drift apart, then circle back and meet mid-river in an eddy."),xP("happy","The current here turns clockwise. I've always known… but tonight I won't explain it.")]}]}]],
- ["newyear",33,"camp_night",G=>[xN("New Year's Eve at Sirichai. Pailin lands at ten p.m., Vector staff badge still round her neck."),
-   xP("flustered","I left the year-end review twenty minutes early. First time in my working life. Mesa closed the meeting for me."),
-   xN("The camp starts counting down. Pailin looks at her father's watch on her wrist and laughs softly."),
-   xP("happy","By this watch, there are still two minutes left."),
-   {n:"nar",t:"Everyone shouts 'Happy New Year.'",choice:[
-    {t:"\"Then let's wait two more minutes. Our own New Year\"",fx:G2=>add(G2,"pailin","bond",5),then:[xN("The whole camp is already celebrating. You and Pailin stand watching the old watch's second hand go round twice."),xP("happy","…Happy New Year. Two minutes behind everyone. The most on time I've ever been.")]},
-    {t:"Pull her into the crowd with everyone",fx:G2=>add(G2,"pailin","bond",3),then:[xN("Fah hangs streamers round Pailin's neck, Mali pushes khanom khrok into her hand, and Ploy passes her a glass of orange juice without a word."),xP("flustered","…The loudest New Year since I left Korat.")]}]}]],
- ["songkran",48,"food",G=>[xN("Songkran at the mango orchard in Pak Chong. Pailin and Ploy kneel to pour water for their parents, passing the same silver bowl back and forth."),
-   plNpc("Pailin's mother","This year both my daughters came home together. That's all I want. You don't need to give me anything else."),
-   xN("Their father sprinkles water back on everyone, pausing on you one beat longer than the others."),
-   {n:"nar",t:"Out front, Ploy is already waiting with a hose.",choice:[
-    {t:"Shield Pailin",fx:G2=>add(G2,"pailin","bond",4),then:[xN("You're drenched before you can speak. Pailin laughs behind you, then grabs the hose from Ploy and fires back."),xP("happy","My aim's still good. Ploy is soaked.")]},
-    {t:"Hand Pailin the bowl and step back so the sisters can play",fx:G2=>add(G2,"pailin","bond",4),then:[xN("The two sisters chase each other round the orchard with water like ten-year-olds. Their father watches from the platform, smiling wider than you've ever seen."),xP("happy","(soaked) …The last time we played like this was twenty years ago. Thank you for stepping back.")]}]}]]];
+ ["sports",25,"camp",G=>[xN("ビルの裏のグラウンドで、ベクターの年に一度の運動会。紫組に入ってほしいとパイリンに誘われ、飛行機で来た。ラボのチームは全員黄組だ"),
+   xP("pout","黄組は綱引きで三連覇中です。先頭はメーサー。分析では、私たちは確実に負けます。でも今年は、新しい変数があります"),
+   {n:"nar",t:"綱引きの決勝。綱は真ん中でぴんと張っている",choice:[
+    {t:"パイリンの数えるリズムで引く",fx:G2=>add(G2,"pailin","bond",4),then:[xN("「いち、に、引いて」。パイリンは、ラボの誰も聞いたことのない大声で数えた。七回目で、紫組は綱を線の向こうまで引ききった"),xP("happy","…叫んでしまいました。ラボ中に見られました。もう、私の威厳は少しも残っていません")]},
+    {t:"パイリンは三で引くよと、こっそりメーサーに教える",fx:G2=>add(G2,"pailin","bond",3),then:[xN("黄組は二と半分で引き返した。両チームともグラウンドの真ん中で折り重なって倒れ、メーサーは笑いすぎて起き上がれなくなった"),xP("pout","…相手に情報を売りましたね"),xP("happy","感心しました。来年もうちの組に入ってください。ただし、メーサーと話すのは禁止です")]}]}]],
+ ["loy",27,"river_night",G=>[xN("ロイクラトンの夜、パイリンのマンションの前のチャオプラヤー川の船着き場。パイリンはパンの灯籠を二つ買ってきた"),
+   xP("happy","パンの灯籠はいちばん早く分解されて、魚も食べられます。論文を三本読みました"),
+   xN("母に教わった通りに爪を切って灯籠に入れ、それから長いこと黙っていた。灯籠を持つ手が、水の上で止まっている"),
+   {n:"nar",t:"何をお願いする？",choice:[
+    {t:"「パイリンが、一晩だけでも何も計算しなくて済みますように」",fx:G2=>add(G2,"pailin","bond",4),then:[xP("flustered","…今夜だけなら、できそうです"),xN("二人で同時に灯籠を放した。パイリンの灯籠は、船着き場の前で長いことくるくる回ってから流れていった")]},
+    {t:"何も言わず、同時に灯籠を流す",fx:G2=>add(G2,"pailin","bond",4),then:[xN("二つの灯籠は別々のほうへ流れ、渦に巻かれて、川の真ん中でまた出会った"),xP("happy","ここの流れは時計回りなんです。ずっと知っていました…でも今夜は、説明しません")]}]}]],
+ ["newyear",33,"camp_night",G=>[xN("シリチャイジムの大みそかの夜。パイリンは夜十時に着いた。ベクターの社員証を、まだ首から下げたまま"),
+   xP("flustered","年末の総括会議を、終わる二十分前に抜けてきました。働き始めてから初めてです。最後はメーサーが締めてくれました"),
+   xN("ジムのみんながカウントダウンを始めた。パイリンは手首の父の時計を見て、小さく笑った"),
+   xP("happy","この時計では、あと二分あります"),
+   {n:"nar",t:"みんなはもう「あけましておめでとう」と叫んでいる",choice:[
+    {t:"「じゃあ、あと二分待とう。二人だけの新年」",fx:G2=>add(G2,"pailin","bond",5),then:[xN("ジム中がお祝いをしている中、二人で古い時計の秒針が二周するのを見ていた"),xP("happy","…あけましておめでとうございます。みんなより二分遅れて。人生でいちばん、時間通りです")]},
+    {t:"みんなの輪の中へ引っぱっていく",fx:G2=>add(G2,"pailin","bond",3),then:[xN("ファーがパイリンの首に飾りリボンをかけ、マリがカノムクロックを手に押しつけ、プロイが何も言わずにオレンジジュースを一杯差し出した"),xP("flustered","…コラートを出てから、いちばんにぎやかな新年です")]}]}]],
+ ["songkran",48,"food",G=>[xN("パークチョンのマンゴー畑のソンクラーン。パイリンとプロイはひざまずき、一つの銀の器を渡し合いながら、両親の手に水をかけた"),
+   plNpc("パイリンの母","今年は娘が二人そろって帰ってきた。お母さんはそれだけでいいの。もう何もくれなくていいわ"),
+   xN("お父さんはみんなに水を振りかけ、あなたのところだけ、ほかの人より一拍長く止まった"),
+   {n:"nar",t:"家の前に出ると、プロイがもうホースを持って待っていた",choice:[
+    {t:"パイリンの前に立ってかばう",fx:G2=>add(G2,"pailin","bond",4),then:[xN("何か言う前にずぶ濡れになった。パイリンは後ろで笑い、それからプロイのホースを奪って撃ち返した"),xP("happy","私の精度は落ちていません。プロイはもう全身びしょ濡れです")]},
+    {t:"パイリンに水の器を渡し、後ろに下がって、姉妹だけで遊ばせる",fx:G2=>add(G2,"pailin","bond",4),then:[xN("姉妹は十歳の子どものように、畑を駆け回って水をかけ合った。お父さんは縁台に座り、今まで見た中でいちばん大きな笑顔で眺めていた"),xP("happy","（全身びしょ濡れで）…最後にこうして遊んだのは、二十年前です。譲ってくれて、ありがとうございます")]}]}]]];
 PL_FEST.forEach(([k,wk,bg,S])=>EVENTS.push({id:"pl_fest_"+k,annual:true,look:"casual",bg,pri:29,
   when:G=>plL(G)&&!G.harem&&!isAway(G,"pailin")&&absWeek(G)-G.xlov.pailin>=3&&G.week>=wk&&G.week<=wk+2&&plGap(G),
   steps:[{fx:plMark},{inject:G=>S(G)},{inject:G=>plBond(G,2)}]}));
 const PL_ANNIV=[
- [13,"camp",G=>[xN("Three months after Pailin said yes, she gets out of a car at the camp gate with a three-tier tiffin carrier she hand-carried onto the plane from Bangkok."),
-   xP("flustered","I didn't know what you do for three months together. I looked it up and got forty answers, so I called Mum."),
-   xN("Top tier: Korat stir-fried noodles. Middle: chicken curry. Bottom: mango sticky rice from Dad's orchard. Each tier has a note in Mum's handwriting."),
-   xP("happy","I made the top tier — attempt six, Mum taught me over video call… Mum made the middle and bottom. Don't tell me which tastes better."),
-   {n:"nar",t:"What do you say?",choice:[
-    {t:"Finish the top tier first",fx:G2=>add(G2,"pailin","bond",4),then:[xP("flustered","…No need to answer. The behavioural data is clear enough.")]},
-    {t:"\"Number seven, we make together here\"",fx:G2=>add(G2,"pailin","bond",4),then:[xP("happy","Auntie Daeng's kitchen? I'll ask her permission in writing.")]}]}]],
- [26,"river_dawn",G=>[xN("Half a year together. Five-thirty a.m. at the Chiang Mai moat. Pailin warms up under a streetlight, no heart-rate watch on her wrist."),
-   xP("happy","Ten kilometres. Today I have no pace target, no heart rate, no distance on a screen… I'll run at your rhythm."),
-   xN("At kilometre six you slow down. Pailin doesn't pass you or jog backwards to wait — she just matches your stride."),
-   {n:"nar",t:"The finish line nobody drew is at Tha Phae Gate.",choice:[
-    {t:"Race the last hundred metres",fx:G2=>add(G2,"pailin","bond",3),then:[xN("Pailin wins by half a body length and raises her arms like she's won a fight."),xP("happy","…Sorry. Korat runner's instinct.")]},
-    {t:"Cross the line together",fx:G2=>add(G2,"pailin","bond",4),then:[xN("You stop together in front of Tha Phae Gate. A flock of pigeons takes off."),xP("happy","I don't know how many minutes, and I don't want to… first time I've ever finished a run and not wanted to know.")]}]}]],
- [52,"cafe",G=>[xN("One year. The late-night café in Nimman, the same table as the first day she sat waiting with twenty questions."),
-   xN("She sets a brown envelope on the table. Inside are boarding passes in date order, every one seat 12A."),
-   xP("happy","Twenty-eight. I wouldn't let myself count until today… I've worked out what they cost in total, but I'm not telling."),
-   xP("flustered","Questions four to twenty that I filed in the wrong category that day — I've got answers to all of them now. Except one."),
+ [13,"camp",G=>[xN("パイリンが「はい」と答えた日から三か月。バンコクから機内に持ち込んだ三段の弁当箱を提げて、パイリンがジムの前で車を降りた"),
+   xP("flustered","三か月の記念日に何をすればいいのか、わかりませんでした。調べたら答えが四十通りあったので、母に電話しました"),
+   xN("上の段はコラート風焼き麺、真ん中は鶏のカレー、下の段はお父さんの畑のマンゴーともち米。どの段にも、お母さんの字の紙が貼ってある"),
+   xP("happy","上の段は私が作りました。六回目です。母がビデオ通話で教えてくれて…真ん中と下は母です。どの段がおいしいかは言わないでください"),
+   {n:"nar",t:"何て言う？",choice:[
+    {t:"まず上の段を全部食べる",fx:G2=>add(G2,"pailin","bond",4),then:[xP("flustered","…もう答えなくていいです。行動データが十分はっきりしていますから")]},
+    {t:"「七回目は、ここで一緒に作ろう」",fx:G2=>add(G2,"pailin","bond",4),then:[xP("happy","デーンおばさんの台所ですよね。書面で使用許可をいただきます")]}]}]],
+ [26,"river_dawn",G=>[xN("付き合って半年。朝五時半、チェンマイのお堀。パイリンは街灯の下で体をほぐしていた。手首に心拍計はない"),
+   xP("happy","十キロです。今日は、速さの目標も、心拍も、画面の距離もありません…あなたのリズムに合わせて走ります"),
+   xN("六キロ目で、あなたのペースが落ちてきた。パイリンは追い越しもせず、後ろ向きに走って待ちもせず、ただ歩幅を合わせた"),
+   {n:"nar",t:"誰も線を引いていないゴールは、ターペー門の前",choice:[
+    {t:"最後の百メートルを競走する",fx:G2=>add(G2,"pailin","bond",3),then:[xN("パイリンが体半分の差で勝ち、試合に勝った時のように手を上げた"),xP("happy","…すみません。コラートの走り屋の本能です")]},
+    {t:"同時にゴールする",fx:G2=>add(G2,"pailin","bond",4),then:[xN("ターペー門の前で同時に止まると、鳩が群れごと飛び立った"),xP("happy","何分かかったのかわかりません。知りたくもないです…走り終えて知りたくないと思ったのは、初めてです")]}]}]],
+ [52,"cafe",G=>[xN("一周年。ニマンの深夜営業のカフェ。パイリンが初めて、二十の質問を持って待っていた日と同じテーブル"),
+   xN("パイリンは茶色い封筒をテーブルに置いた。中には航空券の半券が日付順に並んでいる。どれも座席は12A"),
+   xP("happy","二十八枚です。今日まで数えるのを自分に禁じていました…航空券代の合計も計算しましたが、教えません"),
+   xP("flustered","あの日、分類を間違えて書いた質問四番から二十番まで、もう全部答えが出ました。一つを除いて"),
    {n:"nar",t:"何と答える？",choice:[
-    {t:"\"Next year, I'll fly to Bangkok half the time\"",fx:G2=>add(G2,"pailin","bond",5),then:[xP("happy","…That's the one. Question nineteen: 'If one day I'm tired of flying, will you fly to me?' Answered."),xP("flustered","Seat 12A. I'll book it for you.")]},
-    {t:"\"Ask me the rest next year\"",fx:G2=>add(G2,"pailin","bond",4),then:[xP("happy","All right. I'll bring twenty new questions, every one in the wrong category from the very first."),xN("She puts the boarding passes back in the envelope, keeps out just the first one, and hands it to you.")]}]}]]];
+    {t:"「来年は、半分はこっちがバンコクへ飛んでいくよ」",fx:G2=>add(G2,"pailin","bond",5),then:[xP("happy","…それです。十九番。「いつか私が飛ぶのに疲れたら、あなたが飛んできてくれますか」。回答済みです"),xP("flustered","座席は12Aですよ。予約しておきます")]},
+    {t:"「残りの質問は、また来年聞いて」",fx:G2=>add(G2,"pailin","bond",4),then:[xP("happy","わかりました。新しい質問を二十個用意します。最初の一問から全部、分類を間違えて"),xN("パイリンは半券を封筒に戻し、最初の一枚だけを残して、あなたに手渡した")]}]}]]];
 PL_ANNIV.forEach(([n,bg,S])=>EVENTS.push({id:"pl_ann_"+n,look:"casual",bg,pri:31,
   when:G=>plL(G)&&!isAway(G,"pailin")&&absWeek(G)-G.xlov.pailin>=n&&absWeek(G)-G.xlov.pailin<=n+6&&plGap(G),
   steps:[{fx:plMark},{inject:G=>S(G)},{inject:G=>plBond(G,3)}]}));
 
 /* ---------- five more cards (hidden like her others until she has opened up) ---------- */
 Object.assign(CARDS,{
- xl_pl_n2:{c:"pailin",xl:1,r:"N",t:"ploy_training.xls",hint:"Read Pailin's first chapter",bg:"vector_lab",need:G=>!!G.seen.pl_ms_0,steps:[
-  xN("The big screen in the lab. The newest column is 'Ask Ploy myself.' First entry: 'Tired? — No, but hungry.'"),xP("happy","The best data in this file. I got it by calling and asking, once.")]},
- xl_pl_r2:{c:"pailin",xl:1,r:"R",t:"Mesa's Last Fight",hint:"Pailin makes peace with Mesa",bg:"ring",need:G=>!!G.seen.pl_ms_1,steps:[
-  xN("Round five. Mesa raises her arms at the final bell, not knowing the scores, not caring."),xN("Pailin sits in the crowd, no tablet, clapping until her hands go red."),plNpc("メーサー","It's over. I ended it myself.")]},
- xl_pl_r3:{c:"pailin",xl:1,r:"R",t:"Two Minutes Slow",hint:"Take Pailin's father's watch to be repaired",bg:"market",need:G=>!!G.seen.pl_ms_2,steps:[
-  xN("An old watch face under a loupe. A faded little rubber band still wraps the gear where it always has."),xP("happy","Dad lied to me for twenty years with one rubber band."),xP("flustered","…I'll keep it another twenty years.")]},
- xl_pl_sr2:{c:"pailin",xl:1,r:"SR",t:"Two Sisters on the Hill",hint:"Pailin calls Ploy from Khao Yai",bg:"mountain",need:G=>!!G.seen.pl_ms_3,steps:[
-  xN("A phone screen in the fog. A two-way video call: Pailin on the summit, Ploy under a blanket."),{n:"ploy",f:"happy",l:"casual",t:"Next year I'm running too. You're not allowed to time it with Dad's watch."},xP("happy","…Deal. We'll use one that's accurate.")]},
- xl_pl_ssr2:{c:"pailin",xl:1,r:"SSR",t:"The Second-Floor Room",hint:"Pailin's last chapter — the small-camp clinic",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
-  xN("A new window in the second-floor room. Afternoon sun falls on the treadmill, plastic just off. The first result sheet is folded into a fourteen-year-old's bag."),
-  xP("happy","This room has no participant codes. Only names."),xP("flustered","I made a copy of the first result sheet… with its owner's permission.")]}});
+ xl_pl_n2:{c:"pailin",xl:1,r:"N",t:"プロイ_練習.xls",hint:"パイリンの第一章を読む",bg:"vector_lab",need:G=>!!G.seen.pl_ms_0,steps:[
+  xN("ラボの大画面。いちばん新しい列の名前は「プロイ本人に聞く」。最初の行には「疲れた？ ― ううん。でもお腹すいた」とある"),xP("happy","このファイルでいちばんいいデータです。一度、直接電話して聞いただけで手に入りました")]},
+ xl_pl_r2:{c:"pailin",xl:1,r:"R",t:"メーサーの最後の試合",hint:"パイリンがメーサーと仲直りする",bg:"ring",need:G=>!!G.seen.pl_ms_1,steps:[
+  xN("第五ラウンド。最後の鐘が鳴った時、メーサーは手を上げた。採点は知らない。どちらでもよかった"),xN("パイリンは観客席で、タブレットも持たず、手が赤くなるまで拍手した"),plNpc("メーサー","終わりました。自分で、終わらせました")]},
+ xl_pl_r3:{c:"pailin",xl:1,r:"R",t:"二分遅れ",hint:"パイリンの父の時計を直しに行く",bg:"market",need:G=>!!G.seen.pl_ms_2,steps:[
+  xN("拡大鏡の下の古い文字盤。色あせた細い輪ゴムが、今も同じ場所で歯車を押さえている"),xP("happy","父は輪ゴム一本で、二十年も私に嘘をついていました"),xP("flustered","…あと二十年、取っておきます")]},
+ xl_pl_sr2:{c:"pailin",xl:1,r:"SR",t:"山の上の姉妹",hint:"パイリンがカオヤイからプロイに電話する",bg:"mountain",need:G=>!!G.seen.pl_ms_3,steps:[
+  xN("霧の中の携帯画面。ビデオ通話の枠は二つ。一つには頂上のパイリン、もう一つには布団をかぶったプロイ"),{n:"ploy",f:"happy",l:"casual",t:"来年は私も走る。姉さん、父さんの時計で計るの禁止"},xP("happy","…わかりました。正確なほうを使いましょう")]},
+ xl_pl_ssr2:{c:"pailin",xl:1,r:"SSR",t:"二階の部屋",hint:"パイリンの最終章 ― 小さなジムのための相談室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
+  xN("二階の部屋の新しい窓。ビニールをはがしたばかりのランニングマシンに、午後の日が差している。最初の結果の紙は、折りたたまれて、十四歳の女の子のかばんに入った"),
+  xP("happy","この部屋に、参加者番号はありません。あるのは名前だけです"),xP("flustered","最初の結果の紙は、写しを取ってあります…持ち主の許可をいただいて")]}});
 
 /* v1.91.447 (Man): Pailin is grown-up about it — she loves her family and what's fair, and hates scumbag men. Charm first (she silences
    a rude man with a stopwatch), then the arm-wrestle heartbreak and her exes (a woman, then a man — told plainly, not a twist),
@@ -271,35 +271,35 @@ Object.assign(CARDS,{
    Ploy finds out last, from a birthday cake. Every bad choice has a second chance. */
 EVENTS.push(
  {id:"plk_hint",look:"casual",bg:"cafe",pri:30,when:G=>plOK(G)&&(G.F.pailin.bond||0)>=15&&plGap(G),steps:[{fx:plMark},
-  xN("The late-night café in Nimman. Pailin is explaining a punch-speed graph on her tablet. At the next table a man snaps his fingers at the young waitress: 'Oi, girl, you're slow.'"),
-  xN("Pailin puts the tablet down, goes and stands beside his table without a word, and starts the stopwatch on her wrist where he can see it."),
-  xP("pout","Thirty seconds. Apologise to her."),
-  xN("He apologises at second eleven, pays fast and leaves. Pailin sits back down and scrolls the graph as if nothing happened."),
-  {n:"nar",t:"What do you say?",choice:[{t:"\"Do you do that a lot?\"",fx:G=>{add(G,"pailin","bond",2);},then:[xP("happy","More often than the data says I should. …Back to the graph.")]},{t:"\"That was really cool.\"",fx:G=>{add(G,"pailin","bond",2);},then:[xP("flustered","…I didn't do it to look cool. I did it because I couldn't stand it.")]}]},
-  xN("When you pay, the waitress has written 'Thank you, sis' on the receipt. Pailin folds it into her breast pocket instead of throwing it away."),
+  xN("ニマンの深夜営業のカフェ。パイリンがタブレットでパンチ速度のグラフを説明している。隣のテーブルの男が指を鳴らして、若い女性の店員を呼んだ。「おい、姉ちゃん。遅いぞ」"),
+  xN("パイリンはタブレットを置き、男のテーブルのそばに立った。何も言わず、腕時計の計測ボタンを押して見せた"),
+  xP("pout","三十秒です。彼女に謝ってください"),
+  xN("男は十一秒で謝り、慌てて会計をして出ていった。パイリンは席に戻り、何もなかったようにグラフの続きを動かした"),
+  {n:"nar",t:"何て言う？",choice:[{t:"「よくこういうことするの？」",fx:G=>{add(G,"pailin","bond",2);},then:[xP("happy","データが示すべき回数よりは多いです…グラフの続きですが")]},{t:"「今の、すごくかっこよかった」",fx:G=>{add(G,"pailin","bond",2);},then:[xP("flustered","…かっこつけたのではありません。我慢できなかっただけです")]}]},
+  xN("会計の時、店員がこっそりレシートに「ありがとうございました」と書いてくれた。パイリンはそれを捨てずに、折って胸ポケットにしまった"),
   {inject:G=>plBond(G,3)}]},
  {id:"plk_bus",look:"casual",bg:"night",pri:30,when:G=>plOK(G)&&!!G.seen.plk_hint&&!!((G.chatSeen||{}).pailin||[]).includes("pl_arm")&&(G.F.pailin.bond||0)>=55&&plGap(G),steps:[{fx:plMark},
-  xN("11 p.m., the bus stop outside the café. A drunk man grabs the arm of a woman waiting for the bus. Pailin is there before you can move; she turns his wrist half a circle and he staggers off."),
-  xN("The woman has boarded her bus. Pailin is still standing there, hands shaking so badly she pushes them into her coat pockets."),
-  xP("sad","…Nine years ago, a bus stop like this in Bangkok. Five conscripts on leave were pulling a woman around by the arms. Nobody else at that stop moved."),
-  xP("pout","I was twenty-two and hadn't fought in four years. I went in alone. One nose broken. Two of my ribs cracked."),
-  xP("sad","I sat in the police station till morning. My lab boss nearly fired me. The settlement ate the savings I'd been sending home. I never told my parents. Never told Ploy."),
-  xP("flustered","Her name was Mew. …She's the ex who sends a coconut cake every year."),
-  xP("sad","Some nights I still think, if I'd just walked past that day, life would've been easier."),
-  {n:"nar",t:"Pailin doesn't look at you. She waits for your answer the way she waits for a test result.",choice:[{t:"\"You did the right thing, and none of it was your fault.\"",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plJust=1;},then:[xN("Pailin lets out a long breath, as if she'd been holding it for nine years."),xP("flustered","…Nobody ever said that to me. The police said I used excessive force. My boss said I didn't think."),xP("happy","I did think. For half a second. And I'd do it the same every time.")]},{t:"\"Maybe you should have called the police instead.\"",fx:G=>{add(G,"pailin","bond",1);(G.flags=G.flags||{}).plCold=1;},then:[xP("pout","…I did call. They arrived forty minutes later. By then Mew wouldn't have been at the stop any more."),xN("Pailin hails a taxi and leaves alone, without saying goodbye.")]}]},
+  xN("夜十一時、カフェの前のバス停。酔った男が、バスを待つ女性の腕をつかんだ。あなたが動くより先にパイリンが近づき、男の手首を半回転ひねった。男はよろけながら逃げていった"),
+  xN("女性はもうバスに乗っていった。パイリンはまだそこに立っている。震える手を、コートのポケットに入れなければならなかった"),
+  xP("sad","…九年前、バンコクの、こんなバス停でした。非番の兵士五人が、一人の女性の腕を引っぱっていました。バス停の誰一人、動かなかった"),
+  xP("pout","二十二歳でした。試合をやめて四年。一人で入っていきました。相手は一人が鼻を骨折。私はあばらに二本ひびが入りました"),
+  xP("sad","その夜は朝まで警察署にいました。ラボの上司には辞めさせられかけました。払うことになった治療費は、実家に送るはずの貯金でした。両親にもプロイにも、一度も話していません"),
+  xP("flustered","その女性の名前はミウ…毎年ココナッツケーキを送ってくれる、昔の恋人です"),
+  xP("sad","今でも夜に考えることがあります。あの日、黙って通り過ぎていたら、人生はもっと楽だったのだろうかと"),
+  {n:"nar",t:"パイリンはこちらを見ない。実験の結果を待つように、答えを待っている",choice:[{t:"「パイリンは正しいことをした。パイリンは何も悪くないよ」",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plJust=1;},then:[xN("パイリンは九年間止めていたみたいに、長く息を吐いた"),xP("flustered","…そう言ってくれた人は、一人もいませんでした。警察には、やりすぎだと言われました。上司には、考えなしだと"),xP("happy","考えました。半秒だけ。それでも、何度でも同じことをします")]},{t:"「警察を呼べばよかったのに」",fx:G=>{add(G,"pailin","bond",1);(G.flags=G.flags||{}).plCold=1;},then:[xP("pout","…呼びました。警察が来たのは四十分後です。その頃には、ミウはもうバス停にいなかったでしょう"),xN("パイリンは一人でタクシーに乗って行ってしまった。さよならも言わずに")]}]},
   {inject:G=>plBond(G,3)}]},
  {id:"plk_bus2",look:"casual",bg:"cafe",pri:30,when:G=>plOK(G)&&!!(G.flags&&G.flags.plCold)&&!!G.seen.plk_bus&&plGap(G)&&gameWeek(G)-((G.seenAbs||{}).plk_bus||0)>=4,steps:[{fx:plMark},
-  xN("Pailin puts her phone on the table: a news clip of a woman harassed on a bus. Everyone filmed. Nobody helped."),
-  xP("pout","At the bus stop you said I should've called the police. …Everyone in this clip thought the same."),
-  {n:"nar",t:"Pailin waits.",choice:[{t:"\"I was wrong. You did the right thing, and none of it was your fault.\"",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plCold=0;G.flags.plJust=1;},then:[xP("flustered","…Thank you. I've waited four weeks for you to correct that dataset.")]},{t:"\"If it happens again, I'll be standing right next to you.\"",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plCold=0;G.flags.plJust=1;},then:[xP("happy","…Two is better than one. That one doesn't need data.")]}]},
+  xN("パイリンが携帯をテーブルに置いた。女性がバスの中で痴漢に遭ったというニュース。乗客はみんな動画を撮るだけで、誰も助けなかった"),
+  xP("pout","バス停の夜、警察を呼べばよかったと言いましたね…この動画の人たちも、みんなそう思っていたんです"),
+  {n:"nar",t:"パイリンが待っている",choice:[{t:"「間違ってた。パイリンは正しいことをした。何も悪くないよ」",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plCold=0;G.flags.plJust=1;},then:[xP("flustered","…ありがとうございます。そのデータが訂正されるのを、四週間待っていました")]},{t:"「次に同じことがあったら、隣に立つよ」",fx:G=>{add(G,"pailin","bond",4);(G.flags=G.flags||{}).plCold=0;G.flags.plJust=1;},then:[xP("happy","…一人より二人のほうがいい。これは、データがなくてもわかります")]}]},
   {inject:G=>plBond(G,3)}]},
  {id:"plk_sisters",look:"casual",bg:"camp",pri:30,when:G=>plOK(G)&&!!(G.flags&&G.flags.plJust)&&xlPloyNear(G)&&!isAway(G,"ploy")&&(G.F.pailin.bond||0)>=70&&plGap(G),steps:[{fx:plMark},
-  xN("A parcel reaches camp on Pailin's birthday: a coconut cake addressed to Pailin, care of Ploy. The card says: 'Thank you for the bus stop, nine years ago. Mew.'"),
-  {n:"ploy",f:"angry",l:"casual",t:"Pailin. What bus stop?"},
-  xP("sad","…I didn't want home to worry. You were seventeen, about to fight for a title."),
-  xN("Pailin tells it all again. This time without a single number. Ploy listens without interrupting to the end."),
-  {n:"ploy",f:"sad",l:"casual",t:"Dad taught us both never to bully anyone weaker, and to protect whoever's being bullied. …You're the only one of us who actually did it."},
-  {n:"ploy",f:"flustered",l:"casual",t:"The money home went missing that year. I was angry at you for ages. I thought you'd spent it on yourself."},
-  {n:"nar",t:"Both sisters turn to look at you at once.",choice:[{t:"\"You two are more alike than you think. Both of you carry it all alone.\"",fx:G=>{add(G,"pailin","bond",3);add(G,"ploy","bond",3);(G.flags=G.flags||{}).plSisters=1;},then:[{n:"ploy",f:"happy",l:"casual",t:"…From now on, for things like this, I stand next to you. You don't go in alone again."},xP("flustered","…Agreed. No — agreed, Ploy.")]},{t:"Cut the cake for them both and step away to let them talk",fx:G=>{add(G,"pailin","bond",3);add(G,"ploy","bond",3);(G.flags=G.flags||{}).plSisters=1;},then:[xN("Half an hour later you see the sisters arm-wrestling on the dining table. Ploy loses, and laughs louder than she has since she joined camp."),xP("happy","Five years since I arm-wrestled anyone. …It's fine to lose, Ploy. I won't break up with you.")]}]},
-  xN("Pailin saves the last slice of coconut cake in the fridge with a note: 'The manager's.'"),
+  xN("パイリンの誕生日、ジムに荷物が届いた。プロイ気付、パイリン宛てのココナッツケーキ。カードには「九年前のバス停、ありがとう ― ミウ」とある"),
+  {n:"ploy",f:"angry",l:"casual",t:"姉さん、バス停って何のこと"},
+  xP("sad","…家に心配をかけたくなかったんです。あの時あなたは十七歳で、王座戦の直前でした"),
+  xN("パイリンはもう一度、全部話した。今度は数字が一つも出てこなかった。プロイは最後まで、一度も口を挟まずに聞いていた"),
+  {n:"ploy",f:"sad",l:"casual",t:"父さんは私たちに、弱い人をいじめるな、いじめられてる人は守れって教えた…本当に守ったのは、姉さんだけだったんだ"},
+  {n:"ploy",f:"flustered",l:"casual",t:"あの年、家への仕送りが止まった。私はずっと怒ってた。姉さんが自分で使ったんだと思って"},
+  {n:"nar",t:"姉妹がそろってこちらを見た",choice:[{t:"「二人は思ったより似てるね。どっちも一人で抱え込む」",fx:G=>{add(G,"pailin","bond",3);add(G,"ploy","bond",3);(G.flags=G.flags||{}).plSisters=1;},then:[{n:"ploy",f:"happy",l:"casual",t:"…これからこういう時は、私が隣に立つ。姉さんはもう、一人で行かなくていい"},xP("flustered","…わかりました。いえ、わかった、プロイ")]},{t:"ケーキを二つに切り分けて、二人で話せるように席を外す",fx:G=>{add(G,"pailin","bond",3);add(G,"ploy","bond",3);(G.flags=G.flags||{}).plSisters=1;},then:[xN("三十分後、食卓で腕相撲をしている姉妹を見かけた。プロイは負けて、ジムに来てからいちばん大きな声で笑った"),xP("happy","誰かと腕相撲をしたのは五年ぶり…負けても大丈夫よ、プロイ。姉さんは縁を切ったりしないから")]}]},
+  xN("パイリンはココナッツケーキの最後の一切れを冷蔵庫に残し、「マネージャーの分」と書いた紙を貼っておいた"),
   {inject:G=>plBond(G,3)}]});

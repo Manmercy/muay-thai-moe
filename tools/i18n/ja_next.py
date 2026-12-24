@@ -2,6 +2,7 @@
 # usage: ja_next.py N  -> writes /tmp/jb.json (the next N untranslated Thai segments, priority order) and prints them with the English line for reference
 import json,sys,os,re
 N=int(sys.argv[1]) if len(sys.argv)>1 else 120
+only=set(sys.argv[2].split(',')) if len(sys.argv)>2 else None  # e.g. epic,branch
 here=os.path.dirname(os.path.abspath(__file__))
 miss=json.load(open(os.path.join(here,'missing_ja.json')))
 D={}
@@ -16,7 +17,7 @@ for fn in sorted(os.listdir(os.path.join(here,'ja'))):
     if fn.endswith('.json'):have.update(json.load(open(os.path.join(here,'ja',fn))))
 out=[];
 for f,v in miss:
-    if v in have:continue
+    if v in have or (only and f not in only):continue
     out.append({'f':f,'th':v,'en':D.get(v,'')})
     if len(out)>=N:break
 json.dump(out,open('/tmp/jb.json','w'),ensure_ascii=False)

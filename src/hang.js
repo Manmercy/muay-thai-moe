@@ -356,7 +356,7 @@ resultHTML=function(){const h=_resultHTML.apply(this,arguments);let S=null;try{S
   const i=h.indexOf('<ul class="insight">'),j=h.indexOf('<div class="rs3">'),k=i>=0?i:j;return k<0?h:h.slice(0,k)+row+h.slice(k);};
 /* who calls whom older sister */
 const AF_ELD={kati:["rin","ploy","pailin","tabtim","chaba"],mali:["kati","rin","ploy","fah","prod_B","pailin","tabtim","chaba","alicia"],rin:["ploy","pailin"],fah:["ploy","rin","pailin"],prod_B:["ploy","pailin"]};
-const afName=(by,f)=>{const n=f.name;if(!(AF_ELD[by]||[]).includes(f.id))return n;return CUR_LANG==="ja"?n+"\u5148\u8f29":CUR_LANG==="en"?n:"\u0e1e\u0e35\u0e48"+n;};
+const afName=(by,f)=>{const n=f.name;if(!(AF_ELD[by]||[]).includes(f.id))return n;return CUR_LANG==="ja"?n+"\u5148\u8f29":CUR_LANG==="zh"?n+"\u59d0":CUR_LANG==="en"?n:"\u0e1e\u0e35\u0e48"+n;};
 aftermathSteps=function(G,L){const me=G.F[L.a],op=G.F[L.b],mates=roster(G).filter(f=>f.id!==me.id&&!(typeof isAway==="function"&&isAway(G,f.id)));
   if(L.cup)return cupNewsSteps(G,L,me,mates[0]);
   const fill=(s,a)=>s.split("{A}").join(a||me.name).split("{B}").join(op.name),S=[],one=k=>{G.rot=G.rot||{};if(G.rot[k])return false;G.rot[k]=1;return true;};
