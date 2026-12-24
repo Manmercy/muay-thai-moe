@@ -2755,7 +2755,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
 .lb-n{font-weight:700;text-align:center}.lb-mv{font-style:normal;font-size:.72rem;opacity:.7}.lb-mv.up{color:#7aff9a;opacity:1}.lb-mv.dn{color:#ff7a6a;opacity:1}.lb-mv.new{color:#ffcf4a;opacity:1}
 .lb-who{display:flex;align-items:center;gap:.35rem;min-width:0}.lb-who>span{display:grid;min-width:0}.lb-who small{opacity:.7;font-size:.72rem}.lb-who img{width:26px;height:26px}
 .lb-rec{display:grid;justify-items:end;font-size:.82rem}.lb-rec small{opacity:.7;font-size:.7rem}.lb-fm{display:flex;gap:1px}.lb-fm .fm{font-size:.62rem;padding:0 2px}.fm.W{background:#2f8a4f}.fm.L{background:#8a2f3a}.fm.D{background:#6a6a7a}.lb-pts{text-align:right;color:var(--gold,#ffcf4a);font-size:1.05rem}
-@media (prefers-reduced-motion:reduce){.rg-finbtn.hot,.rg-nstrip{animation:none}}.rg-pairtag small{color:#ffd36a}.rgt-dev{margin-top:.6rem;padding:.5rem;border:2px dashed #8fd3ff;display:grid;gap:.4rem}.rgt-dev>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.rgt-dev small{opacity:.75;margin-right:4px}.rgt-reg{border-left:6px solid var(--rc);padding:.3rem .5rem;background:rgba(0,0,0,.12)}.rgt-pv{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rgt-pv .btn{display:grid;text-align:left}.rgt-pv .btn small{opacity:.75}.rg-load{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#07040c url(${ASSET}bg_naka_underground.webp) center/cover}.rgl-in{background:rgba(8,4,10,.82);box-shadow:inset 0 0 0 3px #c41d33;padding:1rem 1.2rem;max-width:min(90vw,520px);display:grid;gap:.6rem;color:#f3e9ff}.rgl-in b{color:#ff5a6c;font-size:1.2rem}.rgl-in p{margin:0;line-height:1.5}.rgl-bar{height:10px;background:#2a0d14;box-shadow:inset 0 0 0 2px #5a1520}.rgl-bar i{display:block;height:100%;width:0;background:#e0283c;transition:width .2s}.fprep3{display:grid;gap:6px;margin:.4rem 0}.fprep3 h4{margin:0;color:#ff7a8a}.fprep3 .btn{text-align:left;display:grid;justify-items:start;padding:.5rem .8rem}.fprep3 .btn.gold{box-shadow:inset 0 0 0 3px #ffcf4a}.fprep3 .btn small{opacity:.8}.rg-show{position:fixed;inset:0;z-index:9000;background:#07040c;display:flex;align-items:center;justify-content:center}.rgs-in{position:relative;width:min(100vw,960px)}.rg-show canvas{width:100%;height:auto;display:block;image-rendering:auto}.rgs-cap{min-height:3.2em;padding:.7rem 1rem;color:#f3e9ff;font-size:1.05rem;line-height:1.5;background:linear-gradient(180deg,#1a1028,#0d0815);border-top:3px solid #ff4d6d}.rgs-skip{position:absolute;top:.5rem;right:.5rem}.rg-quick{display:grid;grid-template-columns:auto 1fr;column-gap:.5rem;align-items:center;margin:.6rem 0;cursor:pointer}.rg-quick small{grid-column:2}.rg-pick{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
+.rg-path{display:grid;gap:.45rem}.rg-path h3{margin:0}.rgp-row{border-left:4px solid var(--rc);background:rgba(0,0,0,.18);padding:.45rem .55rem}.rgp-h{display:flex;align-items:center;gap:.5rem;font-size:.92rem}.rgp-h b{min-width:4.6em}.rgp-h em{display:inline-flex;gap:4px}.rgp-h em i{width:10px;height:10px;border:2px solid var(--rc);box-sizing:border-box}.rgp-h em i.on{background:var(--rc)}.rgp-h span{margin-left:auto;text-align:right;font-size:.85rem}.rgp-row.lock{opacity:.62}.rgp-row .ep-line{margin:.35rem 0 0;font-size:.82rem}.rg-path .mfoot{display:flex;gap:.5rem;margin:0}.rg-path .mfoot .btn{flex:1}.rgt-lock small{opacity:.8}.rg-more summary{padding:.6rem .3rem;cursor:pointer}@media (prefers-reduced-motion:reduce){.rg-finbtn.hot,.rg-nstrip{animation:none}}.rg-pairtag small{color:#ffd36a}.rgt-dev{margin-top:.6rem;padding:.5rem;border:2px dashed #8fd3ff;display:grid;gap:.4rem}.rgt-dev>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.rgt-dev small{opacity:.75;margin-right:4px}.rgt-reg{border-left:6px solid var(--rc);padding:.3rem .5rem;background:rgba(0,0,0,.12)}.rgt-pv{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rgt-pv .btn{display:grid;text-align:left}.rgt-pv .btn small{opacity:.75}.rg-load{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#07040c url(${ASSET}bg_naka_underground.webp) center/cover}.rgl-in{background:rgba(8,4,10,.82);box-shadow:inset 0 0 0 3px #c41d33;padding:1rem 1.2rem;max-width:min(90vw,520px);display:grid;gap:.6rem;color:#f3e9ff}.rgl-in b{color:#ff5a6c;font-size:1.2rem}.rgl-in p{margin:0;line-height:1.5}.rgl-bar{height:10px;background:#2a0d14;box-shadow:inset 0 0 0 2px #5a1520}.rgl-bar i{display:block;height:100%;width:0;background:#e0283c;transition:width .2s}.fprep3{display:grid;gap:6px;margin:.4rem 0}.fprep3 h4{margin:0;color:#ff7a8a}.fprep3 .btn{text-align:left;display:grid;justify-items:start;padding:.5rem .8rem}.fprep3 .btn.gold{box-shadow:inset 0 0 0 3px #ffcf4a}.fprep3 .btn small{opacity:.8}.rg-show{position:fixed;inset:0;z-index:9000;background:#07040c;display:flex;align-items:center;justify-content:center}.rgs-in{position:relative;width:min(100vw,960px)}.rg-show canvas{width:100%;height:auto;display:block;image-rendering:auto}.rgs-cap{min-height:3.2em;padding:.7rem 1rem;color:#f3e9ff;font-size:1.05rem;line-height:1.5;background:linear-gradient(180deg,#1a1028,#0d0815);border-top:3px solid #ff4d6d}.rgs-skip{position:absolute;top:.5rem;right:.5rem}.rg-quick{display:grid;grid-template-columns:auto 1fr;column-gap:.5rem;align-items:center;margin:.6rem 0;cursor:pointer}.rg-quick small{grid-column:2}.rg-pick{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
 .rg-pick button{display:flex;align-items:center;gap:.35rem}.rg-pick button[aria-pressed="true"]{outline:3px solid var(--gold,#d9a21b)}
 .rg-bill .kv-row{padding:.15rem 0}.rg-fuel.cheap{color:#2f8a50}.rg-fuel.high{color:#c8283c}
 #rdcv{width:100%;height:auto;image-rendering:pixelated;background:#1b1530;box-shadow:inset 0 0 0 2px var(--line)}
@@ -2802,18 +2802,18 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
   boardHTML2(G){const R=G.region,L=this.lb(G),S=this.lbSorted(G);
     const mv=k=>{const p=L.prev[k],c=S.indexOf(k)+1;return !p?`<i class="lb-mv new">new</i>`:p>c?`<i class="lb-mv up">▲${p-c}</i>`:p<c?`<i class="lb-mv dn">▼${c-p}</i>`:`<i class="lb-mv">–</i>`;};
     const rows=S.map((k,i)=>{const N=this.lbName(G,k),fm=(L.form[k]||[]).map(x=>`<b class="fm ${x}">${x==="W"?"勝":x==="L"?"敗":"分"}</b>`).join("");
-      return `<div class="lb-row ${N.us?"us":""}" style="--rc:${N.col||"#c8283c"}"><span class="lb-n">${i+1}</span>${mv(k)}<span class="lb-who">${N.f?faceImg(N.f,"sm"):""}<span><b>${esc(N.n)}</b><small>${esc(N.c)}</small></span></span><span class="lb-rec">${L.w[k]||0}-${L.l[k]||0}${L.d[k]?`-${L.d[k]}`:""}<small>${L.ko[k]?`KO ${L.ko[k]}`:""}</small><span class="lb-fm">${fm}</span></span><b class="lb-pts">${L.pts[k]||0}</b></div>`;}).join("");
+      return `<div class="lb-row ${N.us?"us":""}" style="--rc:${N.col||"#c8283c"}"><span class="lb-n">${i+1}</span>${mv(k)}<span class="lb-who">${N.f?faceImg(N.f,"sm"):""}<span><b>${esc(N.n)}</b><small>${esc(N.c)}</small></span></span><span class="lb-rec">${L.w[k]||0}-${L.l[k]||0}${L.d[k]?`-${L.d[k]}`:""}<small>${L.ko[k]?`KO ${L.ko[k]}`:""}</small><span class="lb-fm">${fm}</span></span><b class="lb-pts">${L.pts[k]||0}</b></div>`;}),top=rows.filter((x,i)=>i<5||this.lbName(G,S[i]).us).join(""),rest=rows.filter((x,i)=>!(i<5||this.lbName(G,S[i]).us)).join("");
     const nm=k=>esc(this.lbName(G,k).n);
     const log=L.log.length?L.log.slice(0,10).map(x=>`<div class="kv-row"><span><small>Week ${x.wk}</small> ${nm(x.a)} <b>${x.r==="W"?"勝ち":x.r==="L"?"負け":"引き分け"}</b> ${nm(x.b)}${x.stop&&x.r!=="D"?" <small>(inside the distance)</small>":""}</span><span class="num">+${x.pa} / +${x.pb}</span></div>`).join(""):`<p class="meta">No bouts yet this edition</p>`;
     return `<section class="px card rg-head"><div><h3>Four Regions Championship standings</h3><span class="meta">Edition ${R.edition||1}${this.nextEdTxt(G)}</span></div>
-      <p class="meta">Win 3 pts · win inside the distance +1 · draw 1 · province and regional champions fight each other twice a week · arrows compare with the start of the week · travel from the 🚐 button by the camp vehicle on the home screen</p>
+      <p class="meta">Win 3 points · early finish +1 · draw 1 · the province and regional champions fight each other twice a week · arrows compare with the start of the week</p>
       ${this.overTime(G)?`<p class="meta redt">This edition has run out of time</p>`:""}</section>
-      <section class="px card"><div class="lb-head"><span>#</span><span></span><span>Fighter</span><span>Record</span><span>Pts</span></div>${rows}</section>
+      <section class="px card"><div class="lb-head"><span>#</span><span></span><span>Fighter</span><span>Record</span><span>Pts</span></div>${top}${rest?`<details class="rg-more"><summary>See the full table</summary>${rest}</details>`:""}</section>
       <section class="px card"><h4>Latest bouts</h4>${log}</section>`;},
   html(){this.css();
     if(!G.region){const t=(G.honors||[]).filter(h=>h.kind==="province").length;
-      return `<section class="px card"><h3>Four Regions Championship</h3><p>The national tournament sends its invitation once year 5 is over and the camp has won 3 provincial titles.</p>
-       <div class="kv-row"><span>Year</span><b>${G.season||1} / 6</b></div><div class="kv-row"><span>Provincial titles</span><b>${t} / 3</b></div>
+      return `<section class="px card"><h3>The Four Regions</h3><p>A national tournament will send you an invitation once Arc 3 is finished and the camp has won the provincial title twice</p>
+       <div class="kv-row"><span>Provincial titles</span><b>${Math.min(2,t)} / 2</b></div>
        ${!REGION_LIVE?`<div class="mfoot"><button class="btn gold" data-act="rgdevstart">Open the chapter now (test mode)</button></div>`:""}</section>`;}
     rgApply(G);const R=G.region,T=R.trip,cups=(R.cups||[]).length,belts=this.beltTotal(G),nx=T?null:this.tripWeek(G);
     const tripCard=T?`<section class="px card rg-trip"><h3>Planned trip</h3><div class="kv-row"><span>${esc(ROAD_DEST[T.dest].name)} · ${esc(RG[ROAD_DEST[T.dest].r].name)}</span><b>Week ${T.wk}</b></div>
@@ -2825,7 +2825,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
         const P=R.pc&&R.pc[p];return `<div class="rg-prov"><span><b>${esc(D.name)}</b> <small>${D.km} km · ${nights?`Stay ${nights} night(s)`:"Day trip"}</small>${P?this.histHTML(P,p,`Provincial champion: ${rgNm(P,p)}`):""}</span>${got?`<span class="rg-belt">${rgPx("belt")} Belt won ${R.hardB&&R.hardB[p]?" 👑":""}</span>`:`<button class="btn sm${T||!nx?"":" primary"}" data-act="rgplan" data-v="${p}" ${T||!nx?"disabled":""}>Plan</button>`}</div>`;}).join("");
       const fin=this.finRow(r);
       return `<section class="px card rg-reg" style="--rc:${C.col}"><h3>${esc(C.name)}</h3><div class="rg-champ">Regional champion: <b>${esc(C.champ)}</b> · ${esc(C.nick)}${R.nc&&R.nc[r]?this.histHTML(R.nc[r],R.nc[r].home,"The new regional champion's story"):""}</div>${rows}${fin}</section>`;}).join("");
-    return `${rgTierHTML(G)}${!R.gala?`<p class="meta rg-gala">${rgPx("party")} The Four Regions Cup opening gala in Bangkok ${R.galaAbs!=null&&gameWeek(G)<R.galaAbs?"is held at the end of next week":"is held at the end of this week"} · the whole camp is invited</p>`:""}${this.nagaStrip(G)}${this.boardHTML2(G)}
+    return `${this.pathHTML(G)}${!R.gala?`<p class="meta rg-gala">${rgPx("party")} The Four Regions Cup opening gala in Bangkok ${R.galaAbs!=null&&gameWeek(G)<R.galaAbs?"is held at the end of next week":"is held at the end of this week"} · the whole camp is invited</p>`:""}${this.nagaStrip(G)}${this.boardHTML2(G)}${rgTierHTML(G)}
      ${!REGION_LIVE?`<p class="meta">Test mode: <button class="btn sm" data-act="rggala" data-v="gala">Watch the gala</button> <button class="btn sm" data-act="rgclosetest">Watch the closing</button> Underground test fight (open rules): ${NL_ORDER.map(k=>`<button class="btn sm" data-act="nltest" data-v="${k}">${esc(NL[k].name)}</button>`).join(" ")}${(R.cups||[]).length?` <button class="btn sm" data-act="rggala" data-v="c1">Watch the green envelope scene</button>`:""}</p>`:""}${!REGION_LIVE?`<details class="rg-dev"><summary>Test mode: old cards</summary>${this.finalCard(G)}${this.legendCard(G)}<div class="rg-grid">${regs}</div></details>`:""}`;},
   /* v1.91.85 (Man): the warehouse 5v5 also sits as a strip on the regional tab (not only in the black letter); after the first win it opens the other levels */
   nagaStrip(G){const R=G.region,F=R&&R.final;if(!F)return "";const now=gameWeek(G);
@@ -2873,9 +2873,22 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
   finBtn(G,r){const c=G.region.champ[r]||{};if(this.beltCount(G,r)<4||c.state==="won"||c.state==="locked")return "";const C=RG[r],hot=c.state==="letter"||(c.state==="series"&&c.visit==="due");
     return `<button class="btn rg-finbtn ${hot?"hot":""}" data-act="rgfinopen" data-v="${r}">${rgPx("vs")} Title match · ${esc(C.name)} · ${esc(C.champ)}<small>${c.state==="letter"?"Pick your title fighter":c.state==="series"?`${c.w}-${c.l}${c.next?` · bout ${c.next.n} 週 ${c.next.wk}`:""}${c.visit==="due"?" · she'll drop by the camp":""}`:c.state==="lost"?"Waiting for a new challenge":"Waiting for her letter"}</small></button>`;},
   finHTML(r){const C=RG[r];return `<h2>${rgPx("vs")}王座決定戦${esc(C.name)}</h2><div class="rg-reg" style="--rc:${C.col}">${this.finRow(r)}</div><div class="mfoot"><button class="btn" data-act="rgtravel">◂ Back</button></div>`;},
+  /* v1.91.532 (Man 24 Dec: "systems open bit by bit, in step with the story map"): the first tournament opens region by region in the map's order —
+     the next one once the one before it has two belts (never closes again; later editions are all open) */
+  regOpen(G,r){const R=G.region,i=RG_ORDER.indexOf(r);if(!R)return false;if(i<1||rgEd(G)>1||R.close!=null||(R.cups||[]).includes(r)||this.beltCount(G,r)||(R.arrived||{})[r])return true;
+    const pv=RG_ORDER[i-1];return this.beltCount(G,pv)>=2||(R.cups||[]).includes(pv);},
+  regNeed(r){const i=RG_ORDER.indexOf(r);return i<1?"":`Win 2 belts in ${RG[RG_ORDER[i-1]].name} first`;},
+  /* the four regions at a glance on the regional tab: belts, the champion, her story, and the way out of the gate */
+  pathHTML(G){const R=G.region;if(!R)return "";const ok=this.travelOk(G);
+    const rows=RG_ORDER.map(r=>{const C=RG[r],n=this.beltCount(G,r),c=(R.champ||{})[r]||{},open=this.regOpen(G,r);
+      if(!open)return `<div class="rgp-row lock" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><span>${rgPx("lock")}${esc(this.regNeed(r))}</span></div></div>`;
+      const st=c.state==="won"?`${rgPx("cup")} Cup won`:c.state==="series"?`${rgPx("vs")} Title series vs ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")} Ready to challenge ${esc(C.champ)}`:c.state==="lost"?"Waiting for a new challenge":`ベルト ${n}/4`;
+      const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
+      return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
+    return `<section class="px card rg-path"><h3>The road through four regions</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">Story map</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>Hit the road ▸</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 Travel · Four Regions Championship</h2><p>Trip booked to <b>${esc(D?D.name:"")}</b> week ${T.wk} booked · ${esc(G.F[T.fid]?G.F[T.fid].name:"")} fights</p><p class="meta">When that week comes, end the week to set off</p><div class="mfoot"><button class="btn" data-act="rgcancel">Cancel trip (refund)</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
-    const rows=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{};return `<div class="rgt-reg" style="--rc:${C.col}"><b>${esc(C.name)}</b><div class="rgt-pv">${C.prov.map(p=>{const D=ROAD_DEST[p];if(!D)return "";const got=!!B[p];
+    const rows=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{};if(!this.regOpen(G,r))return `<div class="rgt-reg rgt-lock" style="--rc:${C.col}"><b>${esc(C.name)}</b><small>${rgPx("lock")}${esc(this.regNeed(r))}</small></div>`;return `<div class="rgt-reg" style="--rc:${C.col}"><b>${esc(C.name)}</b><div class="rgt-pv">${C.prov.map(p=>{const D=ROAD_DEST[p];if(!D)return "";const got=!!B[p];
       return `<button class="btn sm ${got?"":"gold"}" data-act="rgtravelto" data-v="${p}">${esc(D.name)}<small>${got?`holiday · local ring`:`${D.km} km`}</small></button>`;}).join("")}</div>${this.finBtn(G,r)}</div>`;}).join("");
     return `<h2>🚐 Travel · Four Regions Championship</h2>${roadSignHTML(G)}<p class="meta">${!wk?"No free week left to travel this year":now?"Pick a province and set off this week":`Can't leave this week · next possible week ${wk} (you can book ahead)`}</p>
       <div class="rgt-list">${rows}</div>${G.devTravel?this.travelDevHTML(G):""}<div class="mfoot"><button class="btn" data-act="closeModal">Close</button></div>`;},
@@ -5697,11 +5710,13 @@ const rwMor=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+
 const rwRep=n=>G=>{G.rep=Math.round(((G.rep||0)+n)*100)/100;};
 const rwAll=(...a)=>G=>a.forEach(f=>f(G));
 const rwPick=(k,v,fx)=>G=>{rwSt(G).ch[k]=v;if(fx)fx(G);};
+/* a later edition of the tournament empties the belts: the thread keeps counting from the first one */
+const rwBt=G=>rgEd(G)>1?16:rgB(G),rwCt=G=>rgEd(G)>1?4:rgC(G);
 const RW_U=["Uncle Maen","Uncle Muean","Uncle Muan"];
 
 /* ---------- 1) the top rope: on the road ---------- */
 const RW_TRIP={
- w1:{need:G=>rgB(G)>=1,bg:"temple_dusk",s:(G,D,h)=>[
+ w1:{need:G=>rwBt(G)>=1,bg:"temple_dusk",s:(G,D,h)=>[
   rwN(`That evening in ${D.name}, the uncle who looks after the ring by the temple lets the camp train there for free. He has one condition, written on a red wooden sign`),
   rwN("\"Women boxers must not cross the ropes. Please use the bottom rope\""),
   ...(h("kati")?[rwS("kati","sad","…That sign again. At my first temple fair fight, they made me go under too")]:[]),
@@ -5718,7 +5733,7 @@ const RW_TRIP={
   ...(h("fah")?[rwS("fah","angry","Who's boring?! You, uncle, come here and hold the pads for me right now!"),rwN("Thirty seconds later Uncle Muan is wide awake, sitting on the ground, the pad still on his hand")]
    :[rwN("The first kick cracks into the pads. Uncle Maen spills cane juice down his trousers, and Uncle Muan is wide awake")]),
   rwP(RW_U[2],"…What time's training tomorrow?")]},
- w2:{need:G=>rwDone(G,"w1")&&rgB(G)>=3&&rwGap(G,3),bg:"fair",s:(G,D,h)=>[
+ w2:{need:G=>rwDone(G,"w1")&&rwBt(G)>=3&&rwGap(G,3),bg:"fair",s:(G,D,h)=>[
   rwN(`At ringside in ${D.name}, a huge banner hangs over the front row, spray-painted: "GO GO SIRI-GUY CAMP"`),
   ...(h("mali")?[rwS("mali","surprised","Siri… guy~? It sounds familiar, but I don't think that's us")]:[rwC("Siri-guy… whose camp is that?")]),
   rwP(RW_U[0],"There they are! Our Siri-guy Camp! We were on the bus for nine hours!"),
@@ -5730,7 +5745,7 @@ const RW_TRIP={
    {t:"Tell him it's misspelled",fx:rwPick("w2","fix",rwMor(2)),then:[rwP(RW_U[0],"Oh! I'll fix it!"),rwN("Uncle Maen crosses it out, writes \"Srichai\", and steps back to admire it. Nobody has the heart to tell him again · Morale +2")]},
    {t:"Pose with the \"Siri-guy\" banner",fx:rwPick("w2","photo",rwRep(.1)),then:[rwN("The photo spreads everywhere. The top comment: \"Women boxers from 'Siri-guy' Camp. Confused, but cheering\" · Reputation +0.1")]},
    {t:"Ask why they came all this way",fx:rwPick("w2","why",rwMor(3)),then:[rwP(RW_U[2],"My wife's gone. The kids work in Bangkok… That day one of your girls threw one kick and I laughed for the first time in a year"),rwN("Uncle Maen and Uncle Muean slurp their cane juice loudly at the same moment, pretending they didn't hear · Morale +3")]}]})]},
- w4:{need:G=>rwDone(G,"w2")&&rgB(G)>=6&&rwGap(G,3),bg:"night",s:(G,D,h)=>[
+ w4:{need:G=>rwDone(G,"w2")&&rwBt(G)>=6&&rwGap(G,3),bg:"night",s:(G,D,h)=>[
   rwN(`Backstage in ${D.name}, a promoter in a Hawaiian shirt hands over the envelope for the special bout. It is half as thick as agreed`),
   rwP("Promoter Pong","Don't take it to heart, Manager. That's the rate for women everywhere. Men fight longer, hurt more, draw more"),
   ...(h("ploy")?[rwS("ploy","sad","I've been hearing that line since I was seventeen. …Word for word")]:[rwC("I've heard that line for thirty years. Word for word")]),
@@ -5740,7 +5755,7 @@ const RW_TRIP={
      rwP("Promoter Pong","…Fine, fine, full pay. Next time I'll put that book away first"),rwN("Paid in full · Cash +฿12,000")]},
    {t:"\"Shall we ask the audience?\"",fx:rwPick("w4","crowd",rwRep(.3)),then:[rwN("You pull back the curtain. The three uncles are standing right there. No telling how long they've been listening"),rwP(RW_U[0],"Then give us half our money back too! We came to see the women!"),rwP(RW_U[1],"Refund! Refund!"),rwN("The whole row joins in without knowing what it's about. Promoter Pong hurriedly finds a second envelope · Reputation +0.3")]},
    {t:"Take the half, and give it to the girl who fought the opening bout",fx:rwPick("w4","kid",rwAll(rwMor(5),rwB(["kati","ploy"],2))),then:[rwN("She fought the first bout, before the crowd arrived, for one boxed meal. She takes the envelope with both hands and bows until her gloves touch the floor"),rwP("Girl from the opening bout","I'm going to buy shin guards! …And give half to my mum"),rwN("Promoter Pong watches from behind and says nothing · Whole camp's morale +5")]}]})]},
- w6:{need:G=>rwDone(G,"w4")&&rgB(G)>=10&&rwGap(G,3),bg:"temple",s:(G,D,h)=>{const g=["kati","mali","ploy","rin","fah"].find(h)||null,L=g?G.F[g].name:"クルー・デーン";return [
+ w6:{need:G=>rwDone(G,"w4")&&rwBt(G)>=10&&rwGap(G,3),bg:"temple",s:(G,D,h)=>{const g=["kati","mali","ploy","rin","fah"].find(h)||null,L=g?G.F[g].name:"クルー・デーン";return [
   rwN("Before dawn Uncle Chuai, the ring's caretaker, calls. He doesn't sound the way he did that day"),
   rwP("Uncle Chuai","Manager… my granddaughter's eight. She saw your camp on TV and she wants to fight. I took her to the ring yesterday"),
   rwP("Uncle Chuai","She can read the sign now. She asked me, \"Grandpa, why do I have to go under?\" …I had no answer"),
@@ -5756,7 +5771,7 @@ const RW_TRIP={
   rwN("Uncle Chuai turns his back to everyone and says there's dust in his eye. The dust settled a while ago")];}}};
 /* ---------- 1) the top rope: at home, one a month at most ---------- */
 const RW_CAMP={
- w3:{need:G=>rwDone(G,"w2")&&rgB(G)>=4&&rwGap(G,3),bg:"camp_day",s:(G,h)=>[
+ w3:{need:G=>rwDone(G,"w2")&&rwBt(G)>=4&&rwGap(G,3),bg:"camp_day",s:(G,h)=>[
   rwN("Sunday morning. A tiny white-haired woman carrying boiled eggs stops at the camp gate and looks at the name on the sign for a long time"),
   rwP("Grandma Bunma","This is Chai's camp, isn't it… Is he still around?"),
   rwC("…Grandpa Chai passed away years ago, ma'am"),
@@ -5789,7 +5804,7 @@ const RW_CAMP={
    {t:"Help Kru Daeng shelve all fourteen kinds",fx:rwPick("w5","shelf",rwB(["kati","mali","rin","ploy","fah"],1)),then:[rwN("The gym's medicine shelf has a new row, lined up by size like the gloves. Nobody has to whisper about it any more"),...(h("rin")?[rwS("rin","happy","I've made a restocking table. …Kru Daeng bought enough night ones to last until next year")]:[])]}]}),
   rwC("This is why they never let women cross the ropes in the old days. …Fifty years in boxing, and I never once asked if you girls were hurting. Today's the first time"),
   g==="fah"?rwS("fah","flustered","…Thanks, Kru. …The chocolate's good. That's not a compliment"):rwS(g,"happy","…Thank you, Kru")];}},
- w7:{need:G=>rwDone(G,"w3")&&(rwDone(G,"w6")||!!(G.region.final&&G.region.final.won))&&rgC(G)>=3&&rwGap(G,3),bg:"letter",s:(G,h)=>[
+ w7:{need:G=>rwDone(G,"w3")&&(rwDone(G,"w6")||!!(G.region.final&&G.region.final.won))&&rwCt(G)>=3&&rwGap(G,3),bg:"letter",s:(G,h)=>[
   rwN("A letter with a gold heading comes from Bangkok. Ratchaphruek Stadium: an old, famous ring that has not let a woman up in more than seventy years"),
   rwN("\"This year Ratchaphruek Stadium will hold its first women's night. The prize money equals the men's, to the last baht. We invite Sirichai Camp to open the show\"",{bg:"camp_night"}),
   ...(h("kati")?[rwS("kati","surprised","Equal… every single baht?")]:[]),
@@ -5829,15 +5844,18 @@ const RW_CAMP={
   ...(!rwDone(G,"w6")?[]:[rwN(W.w6==="screw"?"Uncle Chuai sends a photo. That red sign is a plant shelf in front of the ring now. Little Khaochao waters it every morning":"Uncle Chuai sends a photo. Little Khaochao is crossing the top rope by herself. Her legs are so short she has to jump")]),
   rwN("The Top Rope · The End · Camp reputation +1 · Whole camp's morale +10")];}}};
 /* on the road: a tied moment of the trip (one a trip, after the girls' own growth scenes) */
-for(const k in RW_TRIP)RG_WARM.push({id:"way_"+k,g:[],tie:1,bg:RW_TRIP[k].bg,ok:G=>!rwDone(G,k)&&RW_TRIP[k].need(G),
+for(const k in RW_TRIP)RG_WARM.push({id:"way_"+k,g:[],tie:1,bg:RW_TRIP[k].bg,ok:G=>{const T=G.region.trip;/* one big thing a night: not on a night a champion's own chapter plays */if(k!=="w1"&&T&&typeof epDueAt==="function"&&epDueAt(G,T.dest))return false;return !rwDone(G,k)&&RW_TRIP[k].need(G);},
   s:(G,D,T)=>{const P=(T&&T.party)||[],h=id=>P.includes(id)&&!!G.F[id]&&G.F[id].camp==="player";const st=RW_TRIP[k].s(G,D,h);rwMark(G,k);return st;}});
 /* at home: only on a week when the chapter has nothing else to show */
 function rwCampDue(G){const R=G&&G.region;if(!R||!R.galaDone||(R.trip&&R.trip.abs===gameWeek(G))||(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs))return null;for(const k of ["w3","w5","w7","w8"])if(!rwDone(G,k)&&RW_CAMP[k].need(G))return k;return null;}
+const rwCampPlay=(G,k,done)=>{const h=id=>!!G.F[id]&&G.F[id].camp==="player"&&!isAway(G,id),st=RW_CAMP[k].s(G,h);rwMark(G,k);save();
+  playScene(st,()=>{save();done();},{bg:RW_CAMP[k].bg==="letter"?"camp":RW_CAMP[k].bg,look:"casual"});};
 {const o=REGION.weekScene;REGION.weekScene=function(G,done){let sync=true,idle=false;
+  /* a busy camp (hearts, calls, concerts) used to push these back most of a year: after two weeks of waiting the scene goes first */
+  {const k=rwCampDue(G);if(k){const W=rwSt(G);W.due=W.due||{};if(W.due[k]==null)W.due[k]=gameWeek(G);if(gameWeek(G)-W.due[k]>=2){rwCampPlay(G,k,done);return;}}}
   o.call(this,G,()=>{if(sync)idle=true;else done();});sync=false;if(!idle)return;
   const k=rwCampDue(G);if(!k){done();return;}
-  const h=id=>!!G.F[id]&&G.F[id].camp==="player"&&!isAway(G,id),st=RW_CAMP[k].s(G,h);rwMark(G,k);save();
-  playScene(st,()=>{save();done();},{bg:RW_CAMP[k].bg==="letter"?"camp":RW_CAMP[k].bg,look:"casual"});};}
+  rwCampPlay(G,k,done);};}
 
 /* ---------- 2) after they move in ---------- */
 const rwIn=(G,...c)=>c.every(x=>rgdIn(G,x)),rwWk=(G,c)=>{const f=G.F[c],j=f&&f.joinAbs!=null?f.joinAbs:(G.region&&G.region.joined||{})[c];return j!=null?gameWeek(G)-j:-1;};

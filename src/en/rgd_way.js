@@ -16,11 +16,13 @@ const rwMor=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+
 const rwRep=n=>G=>{G.rep=Math.round(((G.rep||0)+n)*100)/100;};
 const rwAll=(...a)=>G=>a.forEach(f=>f(G));
 const rwPick=(k,v,fx)=>G=>{rwSt(G).ch[k]=v;if(fx)fx(G);};
+/* a later edition of the tournament empties the belts: the thread keeps counting from the first one */
+const rwBt=G=>rgEd(G)>1?16:rgB(G),rwCt=G=>rgEd(G)>1?4:rgC(G);
 const RW_U=["Uncle Maen","Uncle Muean","Uncle Muan"];
 
 /* ---------- 1) the top rope: on the road ---------- */
 const RW_TRIP={
- w1:{need:G=>rgB(G)>=1,bg:"temple_dusk",s:(G,D,h)=>[
+ w1:{need:G=>rwBt(G)>=1,bg:"temple_dusk",s:(G,D,h)=>[
   rwN(`That evening in ${D.name}, the uncle who looks after the ring by the temple lets the camp train there for free. He has one condition, written on a red wooden sign`),
   rwN("\"Women boxers must not cross the ropes. Please use the bottom rope\""),
   ...(h("kati")?[rwS("kati","sad","…That sign again. At my first temple fair fight, they made me go under too")]:[]),
@@ -37,7 +39,7 @@ const RW_TRIP={
   ...(h("fah")?[rwS("fah","angry","Who's boring?! You, uncle, come here and hold the pads for me right now!"),rwN("Thirty seconds later Uncle Muan is wide awake, sitting on the ground, the pad still on his hand")]
    :[rwN("The first kick cracks into the pads. Uncle Maen spills cane juice down his trousers, and Uncle Muan is wide awake")]),
   rwP(RW_U[2],"…What time's training tomorrow?")]},
- w2:{need:G=>rwDone(G,"w1")&&rgB(G)>=3&&rwGap(G,3),bg:"fair",s:(G,D,h)=>[
+ w2:{need:G=>rwDone(G,"w1")&&rwBt(G)>=3&&rwGap(G,3),bg:"fair",s:(G,D,h)=>[
   rwN(`At ringside in ${D.name}, a huge banner hangs over the front row, spray-painted: "GO GO SIRI-GUY CAMP"`),
   ...(h("mali")?[rwS("mali","surprised","Siri… guy~? It sounds familiar, but I don't think that's us")]:[rwC("Siri-guy… whose camp is that?")]),
   rwP(RW_U[0],"There they are! Our Siri-guy Camp! We were on the bus for nine hours!"),
@@ -49,7 +51,7 @@ const RW_TRIP={
    {t:"Tell him it's misspelled",fx:rwPick("w2","fix",rwMor(2)),then:[rwP(RW_U[0],"Oh! I'll fix it!"),rwN("Uncle Maen crosses it out, writes \"Srichai\", and steps back to admire it. Nobody has the heart to tell him again · Morale +2")]},
    {t:"Pose with the \"Siri-guy\" banner",fx:rwPick("w2","photo",rwRep(.1)),then:[rwN("The photo spreads everywhere. The top comment: \"Women boxers from 'Siri-guy' Camp. Confused, but cheering\" · Reputation +0.1")]},
    {t:"Ask why they came all this way",fx:rwPick("w2","why",rwMor(3)),then:[rwP(RW_U[2],"My wife's gone. The kids work in Bangkok… That day one of your girls threw one kick and I laughed for the first time in a year"),rwN("Uncle Maen and Uncle Muean slurp their cane juice loudly at the same moment, pretending they didn't hear · Morale +3")]}]})]},
- w4:{need:G=>rwDone(G,"w2")&&rgB(G)>=6&&rwGap(G,3),bg:"night",s:(G,D,h)=>[
+ w4:{need:G=>rwDone(G,"w2")&&rwBt(G)>=6&&rwGap(G,3),bg:"night",s:(G,D,h)=>[
   rwN(`Backstage in ${D.name}, a promoter in a Hawaiian shirt hands over the envelope for the special bout. It is half as thick as agreed`),
   rwP("Promoter Pong","Don't take it to heart, Manager. That's the rate for women everywhere. Men fight longer, hurt more, draw more"),
   ...(h("ploy")?[rwS("ploy","sad","I've been hearing that line since I was seventeen. …Word for word")]:[rwC("I've heard that line for thirty years. Word for word")]),
@@ -59,7 +61,7 @@ const RW_TRIP={
      rwP("Promoter Pong","…Fine, fine, full pay. Next time I'll put that book away first"),rwN("Paid in full · Cash +฿12,000")]},
    {t:"\"Shall we ask the audience?\"",fx:rwPick("w4","crowd",rwRep(.3)),then:[rwN("You pull back the curtain. The three uncles are standing right there. No telling how long they've been listening"),rwP(RW_U[0],"Then give us half our money back too! We came to see the women!"),rwP(RW_U[1],"Refund! Refund!"),rwN("The whole row joins in without knowing what it's about. Promoter Pong hurriedly finds a second envelope · Reputation +0.3")]},
    {t:"Take the half, and give it to the girl who fought the opening bout",fx:rwPick("w4","kid",rwAll(rwMor(5),rwB(["kati","ploy"],2))),then:[rwN("She fought the first bout, before the crowd arrived, for one boxed meal. She takes the envelope with both hands and bows until her gloves touch the floor"),rwP("Girl from the opening bout","I'm going to buy shin guards! …And give half to my mum"),rwN("Promoter Pong watches from behind and says nothing · Whole camp's morale +5")]}]})]},
- w6:{need:G=>rwDone(G,"w4")&&rgB(G)>=10&&rwGap(G,3),bg:"temple",s:(G,D,h)=>{const g=["kati","mali","ploy","rin","fah"].find(h)||null,L=g?G.F[g].name:"Kru Daeng";return [
+ w6:{need:G=>rwDone(G,"w4")&&rwBt(G)>=10&&rwGap(G,3),bg:"temple",s:(G,D,h)=>{const g=["kati","mali","ploy","rin","fah"].find(h)||null,L=g?G.F[g].name:"Kru Daeng";return [
   rwN("Before dawn Uncle Chuai, the ring's caretaker, calls. He doesn't sound the way he did that day"),
   rwP("Uncle Chuai","Manager… my granddaughter's eight. She saw your camp on TV and she wants to fight. I took her to the ring yesterday"),
   rwP("Uncle Chuai","She can read the sign now. She asked me, \"Grandpa, why do I have to go under?\" …I had no answer"),
@@ -75,7 +77,7 @@ const RW_TRIP={
   rwN("Uncle Chuai turns his back to everyone and says there's dust in his eye. The dust settled a while ago")];}}};
 /* ---------- 1) the top rope: at home, one a month at most ---------- */
 const RW_CAMP={
- w3:{need:G=>rwDone(G,"w2")&&rgB(G)>=4&&rwGap(G,3),bg:"camp_day",s:(G,h)=>[
+ w3:{need:G=>rwDone(G,"w2")&&rwBt(G)>=4&&rwGap(G,3),bg:"camp_day",s:(G,h)=>[
   rwN("Sunday morning. A tiny white-haired woman carrying boiled eggs stops at the camp gate and looks at the name on the sign for a long time"),
   rwP("Grandma Bunma","This is Chai's camp, isn't it… Is he still around?"),
   rwC("…Grandpa Chai passed away years ago, ma'am"),
@@ -108,7 +110,7 @@ const RW_CAMP={
    {t:"Help Kru Daeng shelve all fourteen kinds",fx:rwPick("w5","shelf",rwB(["kati","mali","rin","ploy","fah"],1)),then:[rwN("The gym's medicine shelf has a new row, lined up by size like the gloves. Nobody has to whisper about it any more"),...(h("rin")?[rwS("rin","happy","I've made a restocking table. …Kru Daeng bought enough night ones to last until next year")]:[])]}]}),
   rwC("This is why they never let women cross the ropes in the old days. …Fifty years in boxing, and I never once asked if you girls were hurting. Today's the first time"),
   g==="fah"?rwS("fah","flustered","…Thanks, Kru. …The chocolate's good. That's not a compliment"):rwS(g,"happy","…Thank you, Kru")];}},
- w7:{need:G=>rwDone(G,"w3")&&(rwDone(G,"w6")||!!(G.region.final&&G.region.final.won))&&rgC(G)>=3&&rwGap(G,3),bg:"letter",s:(G,h)=>[
+ w7:{need:G=>rwDone(G,"w3")&&(rwDone(G,"w6")||!!(G.region.final&&G.region.final.won))&&rwCt(G)>=3&&rwGap(G,3),bg:"letter",s:(G,h)=>[
   rwN("A letter with a gold heading comes from Bangkok. Ratchaphruek Stadium: an old, famous ring that has not let a woman up in more than seventy years"),
   rwN("\"This year Ratchaphruek Stadium will hold its first women's night. The prize money equals the men's, to the last baht. We invite Sirichai Camp to open the show\"",{bg:"camp_night"}),
   ...(h("kati")?[rwS("kati","surprised","Equal… every single baht?")]:[]),
@@ -148,15 +150,18 @@ const RW_CAMP={
   ...(!rwDone(G,"w6")?[]:[rwN(W.w6==="screw"?"Uncle Chuai sends a photo. That red sign is a plant shelf in front of the ring now. Little Khaochao waters it every morning":"Uncle Chuai sends a photo. Little Khaochao is crossing the top rope by herself. Her legs are so short she has to jump")]),
   rwN("The Top Rope · The End · Camp reputation +1 · Whole camp's morale +10")];}}};
 /* on the road: a tied moment of the trip (one a trip, after the girls' own growth scenes) */
-for(const k in RW_TRIP)RG_WARM.push({id:"way_"+k,g:[],tie:1,bg:RW_TRIP[k].bg,ok:G=>!rwDone(G,k)&&RW_TRIP[k].need(G),
+for(const k in RW_TRIP)RG_WARM.push({id:"way_"+k,g:[],tie:1,bg:RW_TRIP[k].bg,ok:G=>{const T=G.region.trip;/* one big thing a night: not on a night a champion's own chapter plays */if(k!=="w1"&&T&&typeof epDueAt==="function"&&epDueAt(G,T.dest))return false;return !rwDone(G,k)&&RW_TRIP[k].need(G);},
   s:(G,D,T)=>{const P=(T&&T.party)||[],h=id=>P.includes(id)&&!!G.F[id]&&G.F[id].camp==="player";const st=RW_TRIP[k].s(G,D,h);rwMark(G,k);return st;}});
 /* at home: only on a week when the chapter has nothing else to show */
 function rwCampDue(G){const R=G&&G.region;if(!R||!R.galaDone||(R.trip&&R.trip.abs===gameWeek(G))||(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs))return null;for(const k of ["w3","w5","w7","w8"])if(!rwDone(G,k)&&RW_CAMP[k].need(G))return k;return null;}
+const rwCampPlay=(G,k,done)=>{const h=id=>!!G.F[id]&&G.F[id].camp==="player"&&!isAway(G,id),st=RW_CAMP[k].s(G,h);rwMark(G,k);save();
+  playScene(st,()=>{save();done();},{bg:RW_CAMP[k].bg==="letter"?"camp":RW_CAMP[k].bg,look:"casual"});};
 {const o=REGION.weekScene;REGION.weekScene=function(G,done){let sync=true,idle=false;
+  /* a busy camp (hearts, calls, concerts) used to push these back most of a year: after two weeks of waiting the scene goes first */
+  {const k=rwCampDue(G);if(k){const W=rwSt(G);W.due=W.due||{};if(W.due[k]==null)W.due[k]=gameWeek(G);if(gameWeek(G)-W.due[k]>=2){rwCampPlay(G,k,done);return;}}}
   o.call(this,G,()=>{if(sync)idle=true;else done();});sync=false;if(!idle)return;
   const k=rwCampDue(G);if(!k){done();return;}
-  const h=id=>!!G.F[id]&&G.F[id].camp==="player"&&!isAway(G,id),st=RW_CAMP[k].s(G,h);rwMark(G,k);save();
-  playScene(st,()=>{save();done();},{bg:RW_CAMP[k].bg==="letter"?"camp":RW_CAMP[k].bg,look:"casual"});};}
+  rwCampPlay(G,k,done);};}
 
 /* ---------- 2) after they move in ---------- */
 const rwIn=(G,...c)=>c.every(x=>rgdIn(G,x)),rwWk=(G,c)=>{const f=G.F[c],j=f&&f.joinAbs!=null?f.joinAbs:(G.region&&G.region.joined||{})[c];return j!=null?gameWeek(G)-j:-1;};

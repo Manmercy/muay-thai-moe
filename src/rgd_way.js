@@ -150,15 +150,18 @@ const RW_CAMP={
   ...(!rwDone(G,"w6")?[]:[rwN(W.w6==="screw"?"ลุงช่วยส่งรูปมาทางมือถือ ป้ายแดงแผ่นนั้นกลายเป็นที่วางกระถางต้นไม้หน้าเวทีไปแล้ว น้องข้าวจ้าวรดน้ำให้ทุกเช้า":"ลุงช่วยส่งรูปมาทางมือถือ น้องข้าวจ้าวกำลังข้ามเชือกเส้นบนเอง ขาสั้นจนต้องกระโดด")]),
   rwN("เชือกเส้นบน · จบบริบูรณ์ · ชื่อเสียงค่าย +1 · กำลังใจทั้งค่าย +10")];}}};
 /* on the road: a tied moment of the trip (one a trip, after the girls' own growth scenes) */
-for(const k in RW_TRIP)RG_WARM.push({id:"way_"+k,g:[],tie:1,bg:RW_TRIP[k].bg,ok:G=>{const T=G.region.trip;/* one big thing a night: not on a night a champion's own chapter plays */if(T&&typeof epDueAt==="function"&&epDueAt(G,T.dest))return false;return !rwDone(G,k)&&RW_TRIP[k].need(G);},
+for(const k in RW_TRIP)RG_WARM.push({id:"way_"+k,g:[],tie:1,bg:RW_TRIP[k].bg,ok:G=>{const T=G.region.trip;/* one big thing a night: not on a night a champion's own chapter plays */if(k!=="w1"&&T&&typeof epDueAt==="function"&&epDueAt(G,T.dest))return false;return !rwDone(G,k)&&RW_TRIP[k].need(G);},
   s:(G,D,T)=>{const P=(T&&T.party)||[],h=id=>P.includes(id)&&!!G.F[id]&&G.F[id].camp==="player";const st=RW_TRIP[k].s(G,D,h);rwMark(G,k);return st;}});
 /* at home: only on a week when the chapter has nothing else to show */
 function rwCampDue(G){const R=G&&G.region;if(!R||!R.galaDone||(R.trip&&R.trip.abs===gameWeek(G))||(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs))return null;for(const k of ["w3","w5","w7","w8"])if(!rwDone(G,k)&&RW_CAMP[k].need(G))return k;return null;}
+const rwCampPlay=(G,k,done)=>{const h=id=>!!G.F[id]&&G.F[id].camp==="player"&&!isAway(G,id),st=RW_CAMP[k].s(G,h);rwMark(G,k);save();
+  playScene(st,()=>{save();done();},{bg:RW_CAMP[k].bg==="letter"?"camp":RW_CAMP[k].bg,look:"casual"});};
 {const o=REGION.weekScene;REGION.weekScene=function(G,done){let sync=true,idle=false;
+  /* a busy camp (hearts, calls, concerts) used to push these back most of a year: after two weeks of waiting the scene goes first */
+  {const k=rwCampDue(G);if(k){const W=rwSt(G);W.due=W.due||{};if(W.due[k]==null)W.due[k]=gameWeek(G);if(gameWeek(G)-W.due[k]>=2){rwCampPlay(G,k,done);return;}}}
   o.call(this,G,()=>{if(sync)idle=true;else done();});sync=false;if(!idle)return;
   const k=rwCampDue(G);if(!k){done();return;}
-  const h=id=>!!G.F[id]&&G.F[id].camp==="player"&&!isAway(G,id),st=RW_CAMP[k].s(G,h);rwMark(G,k);save();
-  playScene(st,()=>{save();done();},{bg:RW_CAMP[k].bg==="letter"?"camp":RW_CAMP[k].bg,look:"casual"});};}
+  rwCampPlay(G,k,done);};}
 
 /* ---------- 2) after they move in ---------- */
 const rwIn=(G,...c)=>c.every(x=>rgdIn(G,x)),rwWk=(G,c)=>{const f=G.F[c],j=f&&f.joinAbs!=null?f.joinAbs:(G.region&&G.region.joined||{})[c];return j!=null?gameWeek(G)-j:-1;};

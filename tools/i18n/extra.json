@@ -48953,5 +48953,17 @@
  "คราวหน้าดูป้ายด้วย": "Watch the signs next time",
  "ค่ะ ฟ้าก็หลับเลยป้ายเหมือนกัน เราเดินกลับด้วยกันโดยทำเป็นบังเอิญเจอ": "I will. Fah fell asleep and missed the stop too. We walked home together and pretended we'd met by chance",
  "แล้วคิ้วเธอหายหรือยัง": "Has your eyebrow healed?",
- "ยังค่ะ แต่คิ้วเพื่อนใหม่สองร้อยคนช่วยให้เจ็บน้อยลง": "Not yet. But two hundred new friends' eyebrows make it hurt less"
+ "ยังค่ะ แต่คิ้วเพื่อนใหม่สองร้อยคนช่วยให้เจ็บน้อยลง": "Not yet. But two hundred new friends' eyebrows make it hurt less",
+ ">ออกเดินทาง ▸</button></div></section>": ">Hit the road ▸</button></div></section>",
+ "<div class=\"mfoot\"><button class=\"btn\" data-act=\"arcmap\" data-v=\"4\">แผนที่เนื้อเรื่อง</button><button class=\"btn primary\" data-act=\"rgtravel\" ": "<div class=\"mfoot\"><button class=\"btn\" data-act=\"arcmap\" data-v=\"4\">Story map</button><button class=\"btn primary\" data-act=\"rgtravel\" ",
+ "<section class=\"px card rg-path\"><h3>เส้นทางสี่ภาค</h3>": "<section class=\"px card rg-path\"><h3>The road through four regions</h3>",
+ "ท้าชิง": "Challenge ",
+ "ชิงแชมป์กับ": "Title series vs ",
+ "ได้ถ้วยแล้ว": "Cup won",
+ "เก็บเข็มขัด": "Win 2 belts in ",
+ "ให้ได้ 2 เส้นก่อน": " first",
+ "<details class=\"rg-more\"><summary>ดูอันดับทั้งหมด</summary>": "<details class=\"rg-more\"><summary>See the full table</summary>",
+ "</span></div>\n      <p class=\"meta\">ชนะ 3 แต้ม · ชนะก่อนครบยก +1 · เสมอ 1 · แชมป์จังหวัดกับแชมป์ภาคชกกันเองสัปดาห์ละ 2 ไฟต์ · ลูกศรเทียบกับต้นสัปดาห์</p>\n      ": "</span></div>\n      <p class=\"meta\">Win 3 points · early finish +1 · draw 1 · the province and regional champions fight each other twice a week · arrows compare with the start of the week</p>\n      ",
+ "พร้อมท้าชิง": "Ready to challenge ",
+ "<section class=\"px card\"><h3>ศึกชิงเจ้าสี่ภาค</h3><p>ทัวร์นาเมนต์ระดับประเทศจะส่งจดหมายเชิญมา เมื่อจบ Arc 3 และค่ายได้แชมป์จังหวัดครบ 2 ครั้ง</p>\n       <div class=\"kv-row\"><span>แชมป์จังหวัด</span><b>": "<section class=\"px card\"><h3>The Four Regions</h3><p>A national tournament will send you an invitation once Arc 3 is finished and the camp has won the provincial title twice</p>\n       <div class=\"kv-row\"><span>Provincial titles</span><b>"
 }
