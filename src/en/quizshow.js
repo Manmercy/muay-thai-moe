@@ -46,7 +46,7 @@ const QS_Q=[
 ["What is the tune the pi-klong band plays during a Muay Thai fight?",["“Sarama”","“Lao Duang Duean”","“Elephant Song”","“Bat Eats Banana”"],0,"Slow during the wai kru, then faster as the fight heats up"],
 ["Why do Thai boxers usually step over the top rope instead of ducking under?",["The head is sacred and shouldn't go low","The bottom rope is electrified","Too lazy to bend","To show off long legs"],0,""],
 ["What is “Muay Khat Chueak”?",["Ancient boxing with rope-bound hands instead of gloves","Boxing on a tightrope","Boxing while dragging a rope","Jump rope to warm up"],0,"Later replaced by gloves for safety"],
-["The old Muay verse says “heavy fists, ___; clever, Lopburi; good form, Chaiya; quick, Tha Sao.” Which region fills the blank?",["Korat","Phuket","Rayong","Bangkok"],0,"Muay Korat is famous for heavy swinging punches"],
+["The old Muay verse says “heavy fists, ___; clever, Lopburi; good form, Chaiya; quick, Tha Sao.” Which town fills the blank?",["Korat","Phuket","Rayong","Bangkok"],0,"Muay Korat is famous for heavy swinging punches"],
 ["What is “Jorakhe Fad Hang” (Crocodile Whips Its Tail)?",["Spinning back kick","Ducking low","Flying knee","Lying down and playing dead"],0,"One of the Mae Mai Muay Thai"],
 ["What is a “krachap” in boxing?",["A groin protector","An ancient weapon","A Thai dessert","A freshwater fish"],0,"The most essential item in a male boxer's life — Papa confirms"],
 ["Boxers from which country did Nai Khanom Tom famously defeat?",["Burma","Japan","Portugal","Mars"],0,"He won ten in a row before King Mangra"],

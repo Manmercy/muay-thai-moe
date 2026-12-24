@@ -375,7 +375,7 @@ EPIC.south={title:"アンダマンの白熊",cid:"chaba",land:2,inviteBg:"pier_s
     (epHas(G,T,"mali")&&(G.flags||{}).chabaMali)?{n:"chaba",l:"casual",f:"sad",t:"…マリ。チャイヤー、二人で帰ってくるの、久しぶりだね",with:"mali"}:epHas(G,T,"mali")?epN("チャバーは家の前の垣根のところで立ったまま、中へ入ろうとしない。マリはちらっと振り返り、またお母さんのほうを向いた"):epC("south","sad","…チャイヤー。もうずっと帰ってなかった")],
    win:(G,T)=>[epN("黒いピックアップ二台が港のほうへ引いていった。運転手が紙を一枚落とした。午前二時にドンサック港を出入りする船の時刻表だ"),
     epNpc("マリのお母さん","ありがとうね…ジムのみんなも、本当にありがとう","mali_mom_tear"),
-    (epHas(G,T,"mali")&&(G.flags||{}).chabaMali)?{n:"mali",l:"casual",f:"happy",t:"チャバー…今夜はマリのおうちに泊まっていって。子どもの頃みたいに",with:"chaba"}:null,
+    (epHas(G,T,"mali")&&(G.flags||{}).chabaMali)?{n:"mali",l:"casual",f:"happy",t:"チャバーさん…今夜はマリのおうちに泊まっていってください。子どもの頃みたいに",with:"chaba"}:null,
     (epHas(G,T,"mali")&&(G.flags||{}).chabaMali)?{n:"chaba",l:"casual",f:"flustered",t:"…うん",with:"mali"}:null,
     epN("二つ目の手がかり：密輸船の時刻表。ホワイトベアは毎晩、ドンサック港から荷を運んでいる")],
    lose:()=>[epN("ジムはいったん引き上げた。マリのお母さんは、一晩中縁の下で家の番をしていた")]},

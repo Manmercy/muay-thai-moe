@@ -123,7 +123,7 @@ EVENTS.push(
 const PL_MS=[
  {bg:"vector_lab",steps:G=>[xN("Nine p.m. at the Vector lab in Bangkok. Pailin puts 'ploy_training.xls' up on the big screen; the text is so small she has to zoom."),
    xP("sad","Five years of entries, and I've never shown anyone. Not even my team."),
-   xN("The first row is dated twelve years ago: 'Ploy, 12, hill run 11:40, pulse 182, ate omelette rice.' The notes column says: 'Mum says she cried in the evening, don't know why.'"),
+   xN("The first row is dated fourteen years ago: 'Ploy, 12, hill run 11:40, pulse 182, ate omelette rice.' The notes column says: 'Mum says she cried in the evening, don't know why.'"),
    xN("In that same notes column, the words 'don't know' repeat on more than forty rows."),
    xP("sad","I got every number. But every time she cried, all I could write was 'don't know.'"),
    {n:"nar",t:"What do you do?",choice:[
